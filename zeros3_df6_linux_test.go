@@ -4,12 +4,16 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"crypto/sha256"
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -217,4 +221,181 @@ func TestDF6NativeParsePanel(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestDF6ProjectedAuthority(t *testing.T) {
+	root := os.Getenv("ZEROS3_DF6_DEVELOPMENT")
+	if root == "" {
+		t.Skip("requires DF6 development package archives")
+	}
+	fixtures := df6Fixtures(t, "dev")
+	for _, f := range []df6Fixture{fixtures["jq"][1], fixtures["zstd"][1]} {
+		t.Run(f.family, func(t *testing.T) {
+			raw := f.read(t, root)
+			for _, span := range []int64{4 << 10, 32 << 10} {
+				t.Run(fmt.Sprint(span), func(t *testing.T) {
+					l := newAuthLab(t)
+					l.put("target", raw)
+					mustOK(t, l.s.ensureFeature(agFeature))
+					ctx, cancel := context.WithTimeout(t.Context(), time.Minute)
+					defer cancel()
+					var before, after runtime.MemStats
+					runtime.ReadMemStats(&before)
+					ioStart := satCounterFile("/proc/self/io")
+					cpu, start := fb13CPU(), time.Now()
+					proj, err := l.s.publishZstdWindowProjection(ctx, l.man("target"), raw, 0, span, false)
+					if errors.Is(err, errRepUnsupported) || errors.Is(err, errRepLimit) {
+						df0Log(t, "DF6PROJECTIONREFUSAL", map[string]any{"file": f.name, "frame": span, "error": err.Error()})
+						return
+					}
+					mustOK(t, err)
+					usedCPU, elapsed := fb13CPU()-cpu, time.Since(start)
+					ioStaged := satCounterFile("/proc/self/io")
+					runtime.ReadMemStats(&after)
+					_, err = l.s.finishAuthorityArchivePlacement(ctx, 0, true, 0)
+					mustOK(t, err)
+					ioFinal := satCounterFile("/proc/self/io")
+					l.offline(func() {})
+					l.verifyOK("DF6 projected authority deep proof")
+					read := gf2SignedReader(t, l)
+					for _, window := range [][2]int{{0, 0}, {1, 11}, {5, 1}, {17, 4 << 10}, {len(raw) - 4096, 4096}} {
+						offset, size := window[0], window[1]
+						end := offset + size
+						if size == 0 {
+							end = len(raw)
+						}
+						if got := read("target", offset, size); !bytes.Equal(got, raw[offset:end]) {
+							t.Fatalf("native signed projection gave different compressed bytes at %d (%d)", offset, size)
+						}
+					}
+					target := mustLoad(t, l.s, sha256.Sum256(raw))
+					if target.Form != authFormDelta || len(target.Bases) != 1 {
+						t.Fatal("projection did not publish the composed authority form")
+					}
+					basis := mustLoad(t, l.s, target.Bases[0].SHA)
+					if basis.Form != authFormRep || basis.Root == nil || basis.SHA != sha256.Sum256(proj.wire) {
+						t.Fatal("projection dependency did not match the bounded wire image")
+					}
+					physical, packs, manifests := fb13Allocation(t, l.dir)
+					df0Log(t, "DF6PROJECTION", map[string]any{"file": f.name, "frame": span, "wire_bytes": len(raw),
+						"declared_window": proj.declared, "working_window": proj.working, "plaintext_bytes": proj.plain, "actual_max_distance": proj.backwardDistance,
+						"physical_bytes": physical, "pack_bytes": packs, "manifest_bytes": manifests, "stage_io": satDiff(ioStart, ioStaged),
+						"finalize_io": satDiff(ioStaged, ioFinal), "CPU_ns": usedCPU.Nanoseconds(), "wall_ns": elapsed.Nanoseconds(),
+						"allocated_bytes": after.TotalAlloc - before.TotalAlloc, "heap_end_bytes": after.HeapAlloc})
+				})
+			}
+		})
+	}
+}
+
+func df6RawFrame(payload []byte, descriptor byte, checked bool) []byte {
+	raw := binary.LittleEndian.AppendUint32(nil, repZSmagicStd)
+	flags := byte(0)
+	if checked {
+		flags = 4
+	}
+	raw = append(raw, flags, descriptor)
+	size := uint32(len(payload))<<3 | 1
+	raw = append(raw, byte(size), byte(size>>8), byte(size>>16))
+	raw = append(raw, payload...)
+	if checked {
+		h := repZSnewXXH64()
+		h.write(payload)
+		raw = binary.LittleEndian.AppendUint32(raw, uint32(h.sum()))
+	}
+	return raw
+}
+
+func TestDF6WindowProjectionBounds(t *testing.T) {
+	body := []byte("DF6 original wire proof with a small raw block")
+	raw := df6RawFrame(body, 120, true)
+	p, err := prepareZstdWindowProjection(t.Context(), raw)
+	mustOK(t, err)
+	if p.declared != 32<<20 || p.working != repZSmaxBlock || p.plain != int64(len(body)) || p.backwardDistance != 0 {
+		t.Fatalf("incorrect bounded window: %v", p)
+	}
+	wire := slices.Clone(p.wire)
+	wire[5] = raw[5]
+	if !bytes.Equal(wire, raw) {
+		t.Fatal("projection changed more than the window byte")
+	}
+	faults := []struct {
+		name  string
+		bytes []byte
+	}{
+		{"concat", append(slices.Clone(raw), raw...)},
+		{"truncated", raw[:len(raw)-1]},
+		{"wide-bound", df6RawFrame(body, 160, true)},
+		{"dictionary", append(append(slices.Clone(raw[:4]), 0x01, 0x78, 0x04), raw[6:]...)},
+		{"native", df6RawFrame(body, 64, true)},
+	}
+	bad := slices.Clone(raw)
+	bad[len(bad)-1] ^= 1
+	faults = append(faults, struct {
+		name  string
+		bytes []byte
+	}{"checksum", bad})
+	for _, test := range faults {
+		t.Run(test.name, func(t *testing.T) {
+			if _, err := prepareZstdWindowProjection(t.Context(), test.bytes); err == nil {
+				t.Fatal("projection admitted an invalid or ineligible stream")
+			}
+		})
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	if _, err := prepareZstdWindowProjection(ctx, raw); !errors.Is(err, context.Canceled) {
+		t.Fatalf("projection did not honor cancellation: %v", err)
+	}
+}
+
+func TestDF6ProjectedEntropyRefusal(t *testing.T) {
+	root := os.Getenv("ZEROS3_DF6_DEVELOPMENT")
+	if root == "" {
+		t.Skip("requires a pinned DF6 development archive")
+	}
+	f := df6Fixtures(t, "dev")["jq"][1]
+	raw := f.read(t, root)
+	proj, err := prepareZstdWindowProjection(t.Context(), raw)
+	mustOK(t, err)
+	parsed := df6Parse(t, proj.wire, true)
+	skeleton := parsed.result.Skeleton
+	cut := false
+	for i := range skeleton.Frames[0].Blocks {
+		b := &skeleton.Frames[0].Blocks[i]
+		if b.Type == repZSBlockCompressed && b.NSeq > 0 {
+			b.Modes, b.TabBytes = 0xfc, nil // first sequence block has no tables to inherit
+			cut = true
+			break
+		}
+	}
+	if !cut {
+		t.Fatal("entropy fault fixture has no compressed sequence block")
+	}
+	var out bytes.Buffer
+	if _, err := repZSReplay(&out, skeleton.Marshal(), bytes.NewReader(parsed.units), bytes.NewReader(parsed.plain), repZstdLimits()); err == nil {
+		t.Fatal("replay accepted an inherited entropy table without a predecessor")
+	}
+}
+
+func TestDF6ProjectedOldReader(t *testing.T) {
+	root, binaryPath := os.Getenv("ZEROS3_DF6_DEVELOPMENT"), os.Getenv("ZEROS3_DF6_OLD_READER")
+	if root == "" || binaryPath == "" {
+		t.Skip("requires DF6 development files and the before-DF6 reader")
+	}
+	f := df6Fixtures(t, "dev")["jq"][1]
+	raw := f.read(t, root)
+	l := newAuthLab(t)
+	l.put("target", raw)
+	mustOK(t, l.s.ensureFeature(agFeature))
+	_, err := l.s.publishZstdWindowProjection(t.Context(), l.man("target"), raw, 0, 32<<10, true)
+	mustOK(t, err)
+	_, err = l.s.finishAuthorityArchivePlacement(t.Context(), 0, true, 0)
+	mustOK(t, err)
+	l.close()
+	out, stderr, code := runZeros3CLI(t, binaryPath, "verify", "-deep", "-store", l.dir)
+	if code != 0 {
+		t.Fatalf("existing-format projection could not be opened by old reader: %d %s %s", code, out, stderr)
+	}
+	df0Log(t, "DF6OLDREADER", map[string]any{"code": code, "release": f.name, "deep_verification": true})
 }

@@ -51393,20 +51393,21 @@ func (bd *repBudget) entries(n int) error {
 // CAS batch (nothing is durable or visible until flush), remembers the
 // descriptors of the virtual components it creates and proves children as it goes.
 type repBuilder struct {
-	s       *Store
-	reserve uint64
-	big     bool // large object: components stream into immutable packs, not loose files
-	size    int64
-	sink    chunkSink
-	descs   map[[32]byte]*repDesc
-	written map[[32]byte]struct{}
-	budget  repBudget
-	depth   int  // analysis nesting; default 3, decode hard limit remains 4
-	seek    bool // a top-level gzip or zstd container records a seek index (authority representations)
-	src     *storeRepSource
-	env     *repEnv
-	cat     *repCatalog
-	canon   *repCanon // B8: a top-level codec container references its plaintext as a body
+	s            *Store
+	reserve      uint64
+	big          bool // large object: components stream into immutable packs, not loose files
+	size         int64
+	sink         chunkSink
+	descs        map[[32]byte]*repDesc
+	written      map[[32]byte]struct{}
+	budget       repBudget
+	depth        int  // analysis nesting; default 3, decode hard limit remains 4
+	seek         bool // a top-level gzip or zstd container records a seek index (authority representations)
+	zstdExplicit bool // projection research can admit an explicit seekable decision stream
+	src          *storeRepSource
+	env          *repEnv
+	cat          *repCatalog
+	canon        *repCanon // B8: a top-level codec container references its plaintext as a body
 }
 
 // repCanon is the canonical stream a canonical build split off: the decoded plaintext of a top-level codec
@@ -52072,6 +52073,187 @@ func (b *repBuilder) encodeGzip(src io.ReaderAt, size int64) (*repObject, error)
 func repZstdLimits() repZSLimits {
 	return repZSLimits{MaxFrames: 4096, MaxBlocks: 1 << 16, MaxWindow: 16 << 20, MaxFrameDecoded: repMaxInspect, MaxTotalDecoded: repMaxInspect, MaxLiterals: repMaxInspect, MaxSequences: 1 << 28, MaxSkippable: 1 << 20, MaxIRBytes: 32 << 20, MaxRatio: MaxZstdRatio}
 }
+
+// zstdWindowProjection is a bounded encoder-side view of a single frame.
+// Only the window byte changes. The published target retains the original
+// byte, exact compressed output and its ordinary authoritative identity.
+type zstdWindowProjection struct {
+	wire                    []byte
+	declared, working       int64
+	plain, backwardDistance int64
+}
+
+func prepareZstdWindowProjection(ctx context.Context, raw []byte) (zstdWindowProjection, error) {
+	var out zstdWindowProjection
+	if err := ctx.Err(); err != nil {
+		return out, err
+	}
+	if len(raw) < 6 || len(raw) > bitPatchMaxObject || binary.LittleEndian.Uint32(raw) != repZSmagicStd ||
+		raw[4]&0x20 != 0 || raw[4]&3 != 0 {
+		return out, errRepUnsupported
+	}
+	const descriptorCap = 64 << 20
+	native := repZstdLimits()
+	lim := native
+	lim.MaxWindow = descriptorCap
+	lim.MaxFrameDecoded, lim.MaxTotalDecoded = native.MaxWindow, native.MaxWindow
+	var units bytes.Buffer
+	wide, err := repZSParse(&zstdProjectionReader{ctx: ctx, input: bytes.NewReader(raw)}, nil, &units,
+		repZSOptions{repZSLimits: lim, NoSeqModel: true})
+	if err != nil {
+		return out, err
+	}
+	if wide.Stats.Frames != 1 || wide.Stats.Skippable != 0 {
+		return out, errRepUnsupported
+	}
+	frame := wide.Skeleton.Frames[0]
+	h, err := repZSparseFrameHeader(frame.Header, lim)
+	if err != nil {
+		return out, err
+	}
+	if h.window <= native.MaxWindow {
+		return out, errRepUnsupported
+	}
+	// An explicit decision tape recovers the resolved match distances,
+	// including zero-literal repeat offsets. A fallback block still permits
+	// the proven total decoded extent as a conservative window bound.
+	var distance uint32
+	if wide.Stats.FallbackBytes == 0 {
+		repeats := [3]uint32{1, 4, 8}
+		r := bytes.NewReader(units.Bytes())
+		for _, block := range frame.Blocks {
+			if err := ctx.Err(); err != nil {
+				return out, err
+			}
+			if block.NSeq == 0 {
+				continue
+			}
+			triples, err := repZSreadTriples(r, int(block.NSeq))
+			if err != nil {
+				return out, err
+			}
+			for _, triple := range triples {
+				off, err := repZSresolveOffset(&repeats, triple)
+				if err != nil {
+					return out, err
+				}
+				distance = max(distance, off)
+			}
+		}
+		if r.Len() != 0 {
+			return out, errRepMismatch
+		}
+	} else {
+		distance = uint32(wide.Stats.PlainBytes)
+	}
+	need := max(int64(distance), repZSmaxBlock)
+	// Keep the original maximum block size. A smaller advertised history
+	// changes allowable offsets, never the plaintext of an already proven one.
+	for wd := range 256 {
+		base := int64(1) << (10 + uint(wd>>3))
+		window := base + base/8*int64(wd&7)
+		if window < need {
+			continue
+		}
+		if window > native.MaxWindow {
+			return out, errRepLimit
+		}
+		projected := bytes.Clone(raw)
+		projected[5] = byte(wd)
+		return zstdWindowProjection{projected, h.window, window, wide.Stats.PlainBytes, int64(distance)}, nil
+	}
+	return out, errRepLimit
+}
+
+type zstdProjectionReader struct {
+	ctx   context.Context
+	input *bytes.Reader
+}
+
+func (r *zstdProjectionReader) Read(p []byte) (int, error) {
+	if err := r.ctx.Err(); err != nil {
+		return 0, err
+	}
+	return r.input.Read(p)
+}
+
+// publishZstdWindowProjection is opt-in offline candidate publication.
+// It uses a synthetic, un-named exact Zstandard basis for the window-reduced
+// wire image and the existing restartable authority COPY/ADD record for the
+// original. Both forms already have normal retention and repair contracts.
+func (s *Store) publishZstdWindowProjection(ctx context.Context, man manifestV1, raw []byte, reserve uint64, frameSpan int64, explicit bool) (zstdWindowProjection, error) {
+	var empty zstdWindowProjection
+	id := sha256.Sum256(raw)
+	if man.TotalLength != int64(len(raw)) || man.ObjectSHA256 != hex.EncodeToString(id[:]) || frameSpan <= 0 {
+		return empty, errAuthMismatch
+	}
+	projected, err := prepareZstdWindowProjection(ctx, raw)
+	if err != nil {
+		return empty, err
+	}
+	cur, err := s.authLoad(id)
+	if err != nil {
+		return empty, err
+	}
+	gen := uint64(1)
+	if cur != nil {
+		gen = cur.Gen + 1
+	}
+	basisID := sha256.Sum256(projected.wire)
+	basis, err := s.authLoad(basisID)
+	if err != nil {
+		return empty, err
+	}
+	var planned *authRecord
+	if basis == nil {
+		basisMan := manifestV1{
+			ManifestUUID: newUUIDv7(), ObjectSHA256: hex.EncodeToString(basisID[:]), TotalLength: int64(len(raw)),
+		}
+		root, _, err := s.repConstructOpt(basisMan, bytes.NewReader(projected.wire), nil, reserve, true, nil, nil, explicit)
+		if err != nil {
+			return empty, err
+		}
+		planned = &authRecord{SHA: basisID, Size: int64(len(raw)), Gen: 1, Form: authFormRep, Root: root}
+		basis = planned
+	}
+	if basis.Size != int64(len(raw)) || basis.Depth >= authHardDepth {
+		return empty, errAuthLimit
+	}
+	ops := []xdOp{
+		{tpos: 0, n: 5, base: 0, off: 0},
+		{tpos: 5, n: 1, base: -1, lit: raw[5:6]},
+		{tpos: 6, n: int64(len(raw) - 6), base: 0, off: 6},
+	}
+	blob, refs, err := xdEncodeOpsSum([]xdSrc{{sha: basisID, data: projected.wire}}, ops, raw, id, frameSpan)
+	if err != nil {
+		return empty, err
+	}
+	if err := s.checkAuthDiskReserve(reserve, uint64(len(blob)), uint64(len(authPieceEnds(blob)))); err != nil {
+		return empty, err
+	}
+	pieces, err := s.authWritePieces(ctx, blob)
+	if err != nil {
+		return empty, err
+	}
+	target := &authRecord{SHA: id, Size: int64(len(raw)), Gen: gen, Form: authFormDelta, Depth: basis.Depth + 1, Bases: refs, Pieces: pieces}
+	pins := map[[32]byte]*authRecord{basisID: basis}
+	if _, _, err := s.authProveContext(ctx, target, pins, 0); err != nil {
+		return empty, err
+	}
+	if err := ctx.Err(); err != nil {
+		return empty, err
+	}
+	if planned != nil {
+		if err := s.authPublish(planned); err != nil {
+			return empty, err
+		}
+	}
+	if err := s.authPublish(target); err != nil {
+		return empty, err
+	}
+	return projected, nil
+}
+
 func (b *repBuilder) encodeZstd(src io.ReaderAt, size int64) (*repObject, error) {
 	if err := b.budget.inspect(size); err != nil {
 		return nil, err
@@ -52093,13 +52275,15 @@ func (b *repBuilder) encodeZstd(src io.ReaderAt, size int64) (*repObject, error)
 	defer repRemoveTemp(units)
 	sink := &repCodecSink{b: b, plain: plain, max: min(int64(MaxZstdPlain), size*MaxZstdRatio+1<<20), digest: sha256.New()}
 	unitWriter := repCodecTempWriter{b.s, units, b.reserve}
-	result, err := repZSParse(io.NewSectionReader(src, 0, size), sink, unitWriter, repZSOptions{repZSLimits: repZstdLimits()})
+	explicit := b.depth == 1 && b.zstdExplicit
+	result, err := repZSParse(io.NewSectionReader(src, 0, size), sink, unitWriter, repZSOptions{repZSLimits: repZstdLimits(), NoSeqModel: explicit})
 	if err != nil {
 		return nil, fmt.Errorf("%w: zstd analysis: %w", errRepUnsupported, err)
 	}
 	if _, err := units.Seek(0, io.SeekStart); err != nil {
 		return nil, err
 	}
+	var packedUnits int64
 	for i, n := range result.UnitSizes {
 		if n > 1<<20 {
 			return nil, fmt.Errorf("%w: zstd unit length", errRepLimit)
@@ -52111,8 +52295,16 @@ func (b *repBuilder) encodeZstd(src io.ReaderAt, size int64) (*repObject, error)
 		if err := sink.Unit(i, data); err != nil {
 			return nil, err
 		}
+		if explicit && len(data) >= zsUnitInline {
+			packedUnits += packPriceLen(data) + packRecordBytes
+		}
 	}
-	if err := sink.admitDescription(size, len(result.Raw)); err != nil {
+	if explicit {
+		metadata := int64(len(result.Raw) + len(sink.meta) + 20)
+		if metadata > maxZsTable || packedUnits+metadata > size+64<<10 {
+			return nil, fmt.Errorf("%w: explicit zstd side data exceeds the projection budget", errRepUnsupported)
+		}
+	} else if err := sink.admitDescription(size, len(result.Raw)); err != nil {
 		return nil, err
 	}
 	var plainSHA [32]byte
@@ -52827,14 +53019,14 @@ func (s *Store) repConstructAt(man manifestV1, src io.ReaderAt, live func() bool
 // repConstructMem is repConstructAt; with mem non-nil, components the store lacks are kept in mem (a
 // planning build: proven over the overlay, nothing written).
 func (s *Store) repConstructMem(man manifestV1, src io.ReaderAt, live func() bool, reserve uint64, seek bool, mem map[[32]byte][]byte) (*repRoot, int, error) {
-	return s.repConstructOpt(man, src, live, reserve, seek, mem, nil)
+	return s.repConstructOpt(man, src, live, reserve, seek, mem, nil, false)
 }
 
 // repConstructCanon builds the canonical representation of a codec container (B8): its recipe with the decoded
 // plaintext as a body reference. The returned canon holds the plaintext; the caller closes it.
 func (s *Store) repConstructCanon(man manifestV1, src io.ReaderAt, reserve uint64, mem map[[32]byte][]byte, exe bool) (*repRoot, *repCanon, error) {
 	canon := &repCanon{Exe: exe}
-	root, _, err := s.repConstructOpt(man, src, nil, reserve, true, mem, canon)
+	root, _, err := s.repConstructOpt(man, src, nil, reserve, true, mem, canon, false)
 	if err == nil && canon.File == nil {
 		err = fmt.Errorf("%w: not a codec container", errRepUnsupported)
 	}
@@ -52845,7 +53037,7 @@ func (s *Store) repConstructCanon(man manifestV1, src io.ReaderAt, reserve uint6
 	return root, canon, nil
 }
 
-func (s *Store) repConstructOpt(man manifestV1, src io.ReaderAt, live func() bool, reserve uint64, seek bool, mem map[[32]byte][]byte, canon *repCanon) (*repRoot, int, error) {
+func (s *Store) repConstructOpt(man manifestV1, src io.ReaderAt, live func() bool, reserve uint64, seek bool, mem map[[32]byte][]byte, canon *repCanon, zstdExplicit bool) (*repRoot, int, error) {
 	if man.TotalLength < 1 {
 		return nil, 0, errRepUnsupported
 	}
@@ -52874,6 +53066,7 @@ func (s *Store) repConstructOpt(man manifestV1, src io.ReaderAt, live func() boo
 	t0 := time.Now()
 	b := s.newRepBuilder(man.TotalLength, s.repDescLookup, nil)
 	b.reserve, b.seek, b.canon = reserve, seek, canon
+	b.zstdExplicit = zstdExplicit
 	if mem != nil {
 		b.sink.Abort()
 		b.src.mem = mem
@@ -83076,7 +83269,12 @@ func gf2Word(raw []byte, bit int) uint64 {
 func gf2IndexSource(base []byte, cfg gf2MatchConfig) gf2Index {
 	slots := len(base) * cfg.alignments / cfg.stride
 	index := make(gf2Index, slots)
-	for start := 0; start+8 < len(base); start += cfg.stride {
+	gf2IndexSourceRange(index, base, 0, len(base), cfg)
+	return index
+}
+
+func gf2IndexSourceRange(index gf2Index, base []byte, lo, hi int, cfg gf2MatchConfig) {
+	for start := lo; start+8 < hi; start += cfg.stride {
 		for shift := 0; shift < cfg.alignments; shift++ {
 			bit := start*8 + shift
 			key := gf2Word(base, bit)
@@ -83088,7 +83286,6 @@ func gf2IndexSource(base []byte, cfg gf2MatchConfig) gf2Index {
 			index[key] = hit
 		}
 	}
-	return index
 }
 
 func gf2MatchLength(base, target []byte, bit int) int {
