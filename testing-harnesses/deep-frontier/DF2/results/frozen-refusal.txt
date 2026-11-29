@@ -1,0 +1,23 @@
+    zeros3_df2_history_linux_test.go:348: representation: corrupt: invalid DEFLATE translation
+    zeros3_df2_history_linux_test.go:348: representation: corrupt: invalid DEFLATE translation
+    zeros3_df2_history_linux_test.go:348: representation: corrupt: invalid DEFLATE translation
+    zeros3_df2_history_linux_test.go:348: representation: corrupt: invalid DEFLATE translation
+    zeros3_df2_history_linux_test.go:348: representation: corrupt: invalid DEFLATE translation
+    zeros3_df2_history_linux_test.go:348: representation: corrupt: invalid DEFLATE translation
+    zeros3_df2_history_linux_test.go:348: representation: corrupt: invalid DEFLATE translation
+    zeros3_df2_history_linux_test.go:348: representation: corrupt: invalid DEFLATE translation
+    zeros3_df2_history_linux_test.go:348: representation: corrupt: invalid DEFLATE translation
+    zeros3_df2_history_linux_test.go:348: representation: corrupt: invalid DEFLATE translation
+    zeros3_df2_history_linux_test.go:348: representation: corrupt: invalid DEFLATE translation
+    zeros3_df2_history_linux_test.go:348: representation: corrupt: invalid DEFLATE translation
+    zeros3_df2_history_linux_test.go:348: representation: corrupt: invalid DEFLATE translation
+    zeros3_df2_history_linux_test.go:348: representation: corrupt: invalid DEFLATE translation
+--- FAIL: TestDF2NativeHistory (179.48s)
+=== RUN   TestDF2DiagnoseZlib
+    zeros3_df2_diagnose_temp_test.go:25: source blocks=59 target blocks=72 source=26 target=26 consumption=1497411/1497411
+    zeros3_df2_diagnose_temp_test.go:41: frame 45 phase=5 bits=2320458 kind=2 tokens=288592 program=296815 stats={Tokens:288592 Matched:272558 CoveredBits:2191238 Corrections:0 PlannedBlocks:0} header=<nil> replay=representation: corrupt: invalid DEFLATE translation raw=290058 got=0
+    zeros3_df2_diagnose_temp_test.go:48: representation: corrupt: invalid DEFLATE translation
+--- FAIL: TestDF2DiagnoseZlib (0.55s)
+FAIL
+FAIL	zeros3	0.554s
+FAIL
