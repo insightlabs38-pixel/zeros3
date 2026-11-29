@@ -206,7 +206,7 @@ func df8PriorBytePhrases(t *testing.T, split, env string) {
 		t.Run(family, func(t *testing.T) {
 			var input [][]byte
 			for _, f := range byFamily[family] {
-				wire, _, _ := f.read(t, root)
+				wire := f.original(t, root)
 				input = append(input, wire)
 			}
 			gf3NativePhraseCase(t, family, input, 384<<10, []string{"phrase-locality"})

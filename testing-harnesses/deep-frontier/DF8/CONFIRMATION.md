@@ -41,3 +41,29 @@ GOMAXPROCS=2 ZEROS3_DF8_ISOLATE_COLD=1 ZEROS3_DF8_CONFIRMATION=/tmp/df8-confirm-
 GOMAXPROCS=2 ZEROS3_DF8_ISOLATE_COLD=1 ZEROS3_DF8_CONFIRMATION=/tmp/df8-confirm-b ZEROS3_DF8_REVERSE=1 \
   /tmp/df8.test -test.v -test.run '^TestDF8(FrozenConfirmation|PriorBytePhrasesConfirmation)$' -test.timeout=19m
 ```
+
+## Eligibility amendment
+
+The first frozen run retained the M4 1.4.19 refusal at the existing
+4,096-block translator limit. Keep both native constraints and
+candidate choices fixed. The new driver preserves each capped input's
+wire pin, evaluates its non-token native arms as usual, and offers
+detached candidates only to eligible cohorts. Finish the M4 pair using
+the original digest-checked bytes. Run the preregistered gawk reserve
+with the same detached compiler and strongest native controls to
+replace the missing long-history token comparison.
+
+In the initial directory, M4 was read for digest and two eligible
+token parses before the refusal. Continue the unaffected GNU patch
+arm from that original binary and repeat it in reverse. The driver
+change alters routing and the reporting of limits. It leaves compiled
+programs, candidate selection, and request schedules as frozen.
+
+```sh
+python3 "$df8/fetch.py" reserve /tmp/df8-reserve-a
+python3 "$df8/fetch.py" reserve /tmp/df8-reserve-b
+GOMAXPROCS=2 ZEROS3_DF8_ISOLATE_COLD=1 ZEROS3_DF8_RESERVE=/tmp/df8-reserve-a \
+  /tmp/df8.test -test.v -test.run '^TestDF8ReserveConfirmation$/^gawk$/^n4$/^(cdc|archive|relative-oldest|detached-overlap-shared)$' -test.timeout=12m
+GOMAXPROCS=2 ZEROS3_DF8_ISOLATE_COLD=1 ZEROS3_DF8_RESERVE=/tmp/df8-reserve-b ZEROS3_DF8_REVERSE=1 \
+  /tmp/df8.test -test.v -test.run '^TestDF8ReserveConfirmation$/^gawk$/^n4$/^(cdc|archive|relative-oldest|detached-overlap-shared)$' -test.timeout=12m
+```

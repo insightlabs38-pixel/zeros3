@@ -38,7 +38,7 @@ func df8Fixtures(t *testing.T, split string) map[string][]df8Fixture {
 	return out
 }
 
-func (f df8Fixture) read(t *testing.T, root string) ([]byte, int, *repDFStream) {
+func (f df8Fixture) original(t *testing.T, root string) []byte {
 	t.Helper()
 	raw, err := os.ReadFile(filepath.Join(root, f.name))
 	mustOK(t, err)
@@ -46,8 +46,20 @@ func (f df8Fixture) read(t *testing.T, root string) ([]byte, int, *repDFStream) 
 	if hex.EncodeToString(wire[:]) != f.wire {
 		t.Fatalf("wrong wire for %s", f.name)
 	}
+	return raw
+}
+
+func (f df8Fixture) read(t *testing.T, root string) ([]byte, int, *repDFStream) {
+	t.Helper()
+	raw := f.original(t, root)
 	start, st, err := splitTranslationGzip(raw)
 	mustOK(t, err)
+	f.prove(t, raw, start, st)
+	return raw, start, st
+}
+
+func (f df8Fixture) prove(t *testing.T, raw []byte, start int, st *repDFStream) {
+	t.Helper()
 	plain := sha256.Sum256(st.Plain)
 	if hex.EncodeToString(plain[:]) != f.plain {
 		t.Fatalf("native parser disagrees with independent inflate for %s", f.name)
@@ -79,7 +91,6 @@ func (f df8Fixture) read(t *testing.T, root string) ([]byte, int, *repDFStream) 
 		t.Fatalf("native token replay differs for %s", f.name)
 	}
 	st.Plain = nil
-	return raw, start, st
 }
 
 const df8ShapeMask = (1 << 14) - 1
