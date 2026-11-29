@@ -9,5 +9,6 @@
 | [DF3](DF3/README.md) | INTEGRATED | Complete. Native mixed candidate generation, opt-in pack planning, and independent retention and access evidence. |
 | [DF4](DF4/README.md) | INTEGRATED | Complete. Bounded opt-in verified replay and range reuse, independently confirmed QoS, and measured offline transition costs. |
 | [DF5](DF5/README.md) | INTEGRATED | Complete. Opt-in exact scoped repair, operation-local dependency discovery, and verified physical closure recovery. |
+| [DF6](DF6/PREREGISTRATION.md) | OPEN | Preregistered independent exact Zstandard reconstruction and placement research. |
 
 The Grand Frontier baseline is `f02fa499fc88f273ce2455e41712cc484afe86c0`.
