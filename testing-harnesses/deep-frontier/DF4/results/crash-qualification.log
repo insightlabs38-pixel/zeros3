@@ -1,0 +1,13 @@
+=== RUN   TestAuthorityCrashMatrix
+=== RUN   TestAuthorityCrashMatrix/revert/auth-revert-materialized#1
+=== RUN   TestAuthorityCrashMatrix/revert/cas-before-rename#1
+=== RUN   TestAuthorityCrashMatrix/revert/auth-before-retire#1
+=== RUN   TestAuthorityCrashMatrix/revert/auth-after-retire#1
+=== NAME  TestAuthorityCrashMatrix
+    zeros3_g1_test.go:32: G1 covered: rep-crash-publication
+--- PASS: TestAuthorityCrashMatrix (1.42s)
+    --- PASS: TestAuthorityCrashMatrix/revert/auth-revert-materialized#1 (0.31s)
+    --- PASS: TestAuthorityCrashMatrix/revert/cas-before-rename#1 (0.31s)
+    --- PASS: TestAuthorityCrashMatrix/revert/auth-before-retire#1 (0.32s)
+    --- PASS: TestAuthorityCrashMatrix/revert/auth-after-retire#1 (0.48s)
+PASS

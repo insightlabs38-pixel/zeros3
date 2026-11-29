@@ -52,6 +52,9 @@ func TestDF4Confirmation(t *testing.T) {
 			for _, clients := range []int{2, 8, 32} {
 				t.Run(fmt.Sprint(clients), func(t *testing.T) {
 					modes := []string{"baseline", "merge", "fixed-hot", "lru", "two-hit", "lru-ranges"}
+					if os.Getenv("ZEROS3_DF4_NATIVE_CHECK") == "1" {
+						modes = []string{"lru-ranges", "native-ranges"}
+					}
 					if round == 1 {
 						slices.Reverse(modes)
 					}

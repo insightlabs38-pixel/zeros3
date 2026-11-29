@@ -184,3 +184,66 @@ func TestDF4TransitionCosts(t *testing.T) {
 	}
 	df4AnalyzeMigration(t, compact, cache, direct, toDirect, toCompact)
 }
+
+func TestDF4DeferredFinalization(t *testing.T) {
+	fixtures := os.Getenv("ZEROS3_DF4_DEVELOPMENT")
+	if fixtures == "" {
+		t.Skip("requires pinned DF3 libevent development releases")
+	}
+	seed, objects := df4LibeventSeed(t, fixtures)
+	target := objects[1]
+	targetID := sha256.Sum256(target.raw)
+	for _, mode := range []string{"finalize-each", "defer-finalize", "wait-for-expiry", "keep-compact"} {
+		t.Run(mode, func(t *testing.T) {
+			l := &authLab{t: t, dir: t.TempDir()}
+			mustOK(t, os.CopyFS(l.dir, os.DirFS(seed.dir)))
+			l.open()
+			defer l.close()
+			entries, err := l.s.captureSnapshotEntries("b", "version")
+			mustOK(t, err)
+			snapshot := newUUIDv7()
+			mustOK(t, l.s.publishSnapshot(snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion,
+				SnapshotID: snapshot, CreatedAt: time.Now().UTC(), SourceBucket: "b", SourcePrefix: "version", Entries: entries}))
+			for _, o := range objects {
+				if o.key != target.key {
+					mustOK(t, l.s.DeleteObject("b", o.key))
+				}
+			}
+			readAndAllocate := func(state string) {
+				t.Helper()
+				total, packs, manifests := fb13Allocation(t, l.dir)
+				got := gf2SignedReader(t, l)(target.key, 0, 0)
+				if sha256.Sum256(got) != targetID {
+					t.Fatalf("%s did not preserve the surviving body", state)
+				}
+				l.verifyOK(state)
+				df0Log(t, "DF4RETENTION", map[string]any{"mode": mode, "state": state, "allocation": total,
+					"packs": packs, "manifests": manifests})
+			}
+			promote := func(context.Context) { mustOK(t, l.s.AuthorityRevert(targetID)) }
+			switch mode {
+			case "finalize-each":
+				df4Move(t, l, mode+"-before-expiry", promote)
+			case "defer-finalize":
+				before := satCounterFile("/proc/self/io")
+				cpu, start := fb13CPU(), time.Now()
+				promote(t.Context())
+				df0Log(t, "DF4DEFER", map[string]any{"mode": mode, "cpu_ns": int64(fb13CPU() - cpu),
+					"wall_ns": time.Since(start).Nanoseconds(), "io": satDiff(before, satCounterFile("/proc/self/io"))})
+			}
+			readAndAllocate("snapshot-retained")
+			mustOK(t, l.s.deleteSnapshot(snapshot))
+			l.offline(func() {
+				_, err := pruneHistoryStore(l.dir, historyPruneOptions{Bucket: "b", KeepLast: pruneKeep(0)}, true)
+				mustOK(t, err)
+			})
+			publish := func(context.Context) {}
+			if mode == "wait-for-expiry" {
+				publish = promote
+			}
+			df4Move(t, l, mode+"-after-expiry", publish)
+			l.offline(func() {})
+			readAndAllocate("pruned-survivor")
+		})
+	}
+}

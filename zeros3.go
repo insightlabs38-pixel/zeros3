@@ -9822,11 +9822,13 @@ func (c *manifestCache) get(sha [32]byte, id string, load func() (*servedManifes
 	return sm, err
 }
 
-// purgeReadCaches drops the manifest and chunk caches (see sections 5b and 14a).
+// purgeReadCaches drops the manifest and chunk caches (see sections 5b and 14a)
+// and advances the generation for explicitly enabled replay tiers.
 func (s *Store) purgeReadCaches() {
 	s.mcache.purge()
 	s.ccache.purge()
 	s.fds.purge()
+	s.replayCacheEpoch.Add(1)
 }
 
 // peek returns a cached entry without loading, inserting or marking it used.
@@ -12227,7 +12229,8 @@ type Store struct {
 
 	// mcache holds verified, immutable served manifests for the read path
 	// (section 5b). It is per Store, bounded, and never authoritative.
-	mcache *manifestCache
+	mcache           *manifestCache
+	replayCacheEpoch atomic.Uint64
 	// ccache holds recently re-read, digest-verified chunks (section 14a).
 	ccache *chunkCache
 	// pipeStreams counts the large responses (pipelined or not) currently streaming (section 14b).
@@ -19509,7 +19512,8 @@ type Server struct {
 	researchReplay func(context.Context, string, string, *servedManifest) (objectReader, error)
 	// Experimental range reuse consults an already-verified body. The ordinary
 	// range reader remains responsible for a miss.
-	researchRange func(context.Context, string, string, *servedManifest, byteRange) (objectReader, error)
+	researchRange  func(context.Context, string, string, *servedManifest, byteRange) (objectReader, error)
+	verifiedReplay *verifiedReplayTier
 
 	store  *Store
 	creds  Credentials
@@ -20237,6 +20241,452 @@ func parseGetCondition(r *http.Request) (getCondition, error) {
 	return cond, nil
 }
 
+// Verified replay tier. Enabled explicitly before the server starts.
+const (
+	verifiedReplaySlots     = 2
+	verifiedReplayWaiters   = 128
+	verifiedReplayFollowers = 64
+)
+
+type verifiedReplayRevision struct {
+	bucket, key, manifest string
+	manifestSHA, rep      [32]byte
+	cacheEpoch            uint64
+}
+
+type verifiedReplayFlight struct {
+	key      verifiedReplayRevision
+	done     chan struct{}
+	cancel   context.CancelFunc
+	refs     int
+	finished bool
+	data     []byte
+	err      error
+}
+
+type verifiedReplayStats struct {
+	Producers, Joined, WaitersHigh, ActiveHigh, PlaysCanceled int
+	AdmissionNS                                               int64
+}
+
+type verifiedReplayScheduler struct {
+	mu              sync.Mutex
+	merge           bool
+	changed         chan struct{}
+	jobs            map[verifiedReplayRevision]*verifiedReplayFlight
+	admission       chan struct{} // FIFO control uses the Go channel's blocked senders
+	active, waiting int
+	stats           verifiedReplayStats
+}
+
+func (s *verifiedReplayScheduler) retireLocked() {
+	s.active--
+	if s.admission != nil {
+		<-s.admission
+	}
+}
+
+var errVerifiedReplayQueue = errors.New("experimental replay queue is full")
+
+func newVerifiedReplayScheduler(merge bool) *verifiedReplayScheduler {
+	return &verifiedReplayScheduler{merge: merge, changed: make(chan struct{}), jobs: make(map[verifiedReplayRevision]*verifiedReplayFlight)}
+}
+
+func (s *verifiedReplayScheduler) signalLocked() {
+	close(s.changed)
+	s.changed = make(chan struct{})
+}
+
+func (s *verifiedReplayScheduler) acquire(ctx context.Context, key verifiedReplayRevision, work func(context.Context) ([]byte, error)) (*verifiedReplayFlight, error) {
+	s.mu.Lock()
+	if s.waiting >= verifiedReplayWaiters {
+		s.mu.Unlock()
+		return nil, errVerifiedReplayQueue
+	}
+	s.waiting++
+	s.stats.WaitersHigh = max(s.stats.WaitersHigh, s.waiting)
+	started := time.Now()
+	defer func() {
+		s.mu.Lock()
+		s.waiting--
+		s.stats.AdmissionNS += time.Since(started).Nanoseconds()
+		s.mu.Unlock()
+	}()
+	if s.admission != nil {
+		s.mu.Unlock()
+		select {
+		case s.admission <- struct{}{}:
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		}
+		s.mu.Lock()
+	}
+	for {
+		if err := ctx.Err(); err != nil {
+			if s.admission != nil {
+				<-s.admission
+			}
+			s.mu.Unlock()
+			return nil, err
+		}
+		if f := s.jobs[key]; s.merge && f != nil && f.refs < verifiedReplayFollowers {
+			f.refs++
+			s.stats.Joined++
+			s.mu.Unlock()
+			return f, nil
+		}
+		if s.active < verifiedReplaySlots && (!s.merge || s.jobs[key] == nil) {
+			runCtx, cancel := context.WithCancel(context.Background())
+			f := &verifiedReplayFlight{key: key, done: make(chan struct{}), cancel: cancel, refs: 1}
+			s.active++
+			s.stats.Producers++
+			s.stats.ActiveHigh = max(s.stats.ActiveHigh, s.active)
+			if s.merge {
+				s.jobs[key] = f
+			}
+			s.signalLocked()
+			s.mu.Unlock()
+			go s.run(runCtx, f, work)
+			return f, nil
+		}
+		changed := s.changed
+		s.mu.Unlock()
+		select {
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		case <-changed:
+			s.mu.Lock()
+		}
+	}
+}
+
+func (s *verifiedReplayScheduler) run(ctx context.Context, f *verifiedReplayFlight, work func(context.Context) ([]byte, error)) {
+	data, err := work(ctx)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	f.data, f.err, f.finished = data, err, true
+	f.cancel()
+	if s.jobs[f.key] == f {
+		delete(s.jobs, f.key)
+	}
+	if f.refs == 0 {
+		s.retireLocked()
+	}
+	close(f.done)
+	s.signalLocked()
+}
+
+func (s *verifiedReplayScheduler) release(f *verifiedReplayFlight) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	f.refs--
+	if f.refs == 0 {
+		if s.jobs[f.key] == f {
+			delete(s.jobs, f.key)
+		}
+		if f.finished {
+			s.retireLocked()
+		} else {
+			f.cancel()
+			s.stats.PlaysCanceled++
+		}
+	}
+	s.signalLocked()
+}
+
+type verifiedReplayReader struct {
+	f      *verifiedReplayFlight
+	replay *verifiedReplayScheduler
+	pos    int
+}
+
+func (r *verifiedReplayReader) next() ([]byte, error) {
+	if r.pos == len(r.f.data) {
+		return nil, io.EOF
+	}
+	at := r.pos
+	r.pos = min(at+repStreamPiece, len(r.f.data))
+	return r.f.data[at:r.pos], nil
+}
+func (r *verifiedReplayReader) close() {
+	if r.f != nil {
+		r.replay.release(r.f)
+		r.f = nil
+	}
+}
+
+func (s *verifiedReplayScheduler) open(ctx context.Context, key verifiedReplayRevision, work func(context.Context) ([]byte, error)) (*verifiedReplayReader, error) {
+	f, err := s.acquire(ctx, key, work)
+	if err != nil {
+		return nil, err
+	}
+	select {
+	case <-ctx.Done():
+		s.release(f)
+		return nil, ctx.Err()
+	case <-f.done:
+		if err := ctx.Err(); err != nil {
+			s.release(f)
+			return nil, err
+		}
+		if f.err != nil {
+			s.release(f)
+			return nil, f.err
+		}
+		return &verifiedReplayReader{f: f, replay: s}, nil
+	}
+}
+
+func planVerifiedDeflateReplay(store *Store, bucket, key string, man *servedManifest) (verifiedReplayRevision, func(context.Context) ([]byte, error)) {
+	if man.man.TotalLength <= 0 || man.man.TotalLength > bitPatchMaxObject || !store.authMay() {
+		return verifiedReplayRevision{}, nil
+	}
+	id, err := decodeHexSHA256(man.man.ObjectSHA256)
+	if err != nil {
+		return verifiedReplayRevision{}, nil
+	}
+	rec, err := store.authLoad(id)
+	if err != nil || rec == nil || rec.Form != authFormRep || rec.Root == nil || len(rec.Bases) != 0 ||
+		rec.Root.ObjSHA != id || rec.Size != man.man.TotalLength || rec.Root.ObjSize != rec.Size {
+		return verifiedReplayRevision{}, nil
+	}
+	root := rec.Root
+	rep := store.repCache().getRep(root.Rep)
+	if rep == nil {
+		src := store.newRepSource(root.Descs, nil)
+		env := &repEnv{Src: src, Limits: repProdLimits, Cache: store.repCache()}
+		call, err := env.open(root.Rep)
+		src.close()
+		if err != nil {
+			return verifiedReplayRevision{}, nil
+		}
+		rep = call.Rep
+	}
+	if rep.Kind != repKindDeflateTranslate || rep.Size != rec.Size {
+		return verifiedReplayRevision{}, nil
+	}
+	return verifiedReplayRevision{bucket: bucket, key: key, manifest: man.man.ManifestUUID, manifestSHA: man.sha, rep: root.Rep}, func(ctx context.Context) ([]byte, error) {
+		src := store.newRepSource(root.Descs, nil)
+		defer src.close()
+		env := &repEnv{Src: src, Limits: repProdLimits, Cache: store.repCache(), replayCtx: ctx}
+		var data bytes.Buffer
+		data.Grow(int(root.ObjSize))
+		n, sha, err := env.reconstruct(root.Rep, &data)
+		if err != nil {
+			return nil, err
+		}
+		if n != root.ObjSize || sha != root.ObjSHA {
+			return nil, fmt.Errorf("%w: reconstructed replay differs", errRepMismatch)
+		}
+		return data.Bytes(), nil
+	}
+}
+
+const verifiedBodyMaxEntries = 128
+
+// verifiedBodyCache retains exact immutable bodies for an already authorized
+// namespace revision and representation root. Reservations for producers and
+// slow flight readers are independent of this cache, whose byte budget charges
+// the full capacity of resident entries, including entries pinned by readers.
+type verifiedBodyCache struct {
+	mu          sync.Mutex
+	cache       map[verifiedReplayRevision]*verifiedBody
+	size, limit int
+	clock       uint64
+	stats       verifiedBodyStats
+}
+
+type verifiedBody struct {
+	data    []byte
+	seq     uint64
+	refs    int
+	buildNS int64
+}
+
+type verifiedBodyStats struct {
+	Hits, Misses, Inserted, Evicted, Refused uint64
+	RangeHits, RangeMisses                   uint64
+	Resident, Peak                           int
+}
+
+func newVerifiedBodyCache(limit int) *verifiedBodyCache {
+	return &verifiedBodyCache{cache: make(map[verifiedReplayRevision]*verifiedBody), limit: limit}
+}
+
+func (c *verifiedBodyCache) putLocked(key verifiedReplayRevision, data []byte, elapsed int64, price func(verifiedReplayRevision, int64, int) float64) {
+	n := cap(data)
+	if len(data) == 0 || n > c.limit || c.cache[key] != nil {
+		c.stats.Refused++
+		return
+	}
+	if c.size > c.limit-n || len(c.cache) >= verifiedBodyMaxEntries {
+		type candidate struct {
+			key  verifiedReplayRevision
+			body *verifiedBody
+			rank float64
+		}
+		victims := make([]candidate, 0, len(c.cache))
+		for k, body := range c.cache {
+			if body.refs > 0 {
+				continue
+			}
+			rank := float64(body.seq)
+			if price != nil {
+				rank = price(k, body.buildNS, cap(body.data))
+			}
+			victims = append(victims, candidate{k, body, rank})
+		}
+		slices.SortFunc(victims, func(a, b candidate) int {
+			if a.rank < b.rank || a.rank == b.rank && a.body.seq < b.body.seq {
+				return -1
+			}
+			if a.rank > b.rank || a.rank == b.rank && a.body.seq > b.body.seq {
+				return 1
+			}
+			return 0
+		})
+		var reclaimed int
+		var displaced float64
+		var needed int
+		for c.size-reclaimed > c.limit-n || len(c.cache)-needed >= verifiedBodyMaxEntries {
+			if needed == len(victims) {
+				c.stats.Refused++
+				return
+			}
+			v := victims[needed]
+			reclaimed += cap(v.body.data)
+			displaced += v.rank * float64(cap(v.body.data))
+			needed++
+		}
+		if price != nil && price(key, elapsed, n)*float64(n) <= displaced {
+			c.stats.Refused++
+			return
+		}
+		for _, v := range victims[:needed] {
+			delete(c.cache, v.key)
+			c.stats.Evicted++
+		}
+		c.size -= reclaimed
+	}
+	c.cache[key] = &verifiedBody{data: data, seq: c.clock, buildNS: elapsed}
+	c.size += n
+	c.stats.Inserted++
+	c.stats.Resident = c.size
+	c.stats.Peak = max(c.stats.Peak, c.size)
+}
+
+type verifiedBodyReader struct {
+	body     *verifiedBody
+	cache    *verifiedBodyCache
+	pos, end int
+}
+
+func (r *verifiedBodyReader) next() ([]byte, error) {
+	if r.pos == r.end {
+		return nil, io.EOF
+	}
+	start := r.pos
+	r.pos = min(r.pos+repStreamPiece, r.end)
+	return r.body.data[start:r.pos], nil
+}
+
+func (r *verifiedBodyReader) close() {
+	if r.body == nil {
+		return
+	}
+	r.cache.mu.Lock()
+	r.body.refs--
+	r.cache.mu.Unlock()
+	r.body = nil
+}
+
+// verifiedReplayTier is opt-in. Cache misses for sparse requests go straight
+// to the normal range reader. Whole requests can share one verified replay.
+type verifiedReplayTier struct {
+	*verifiedBodyCache
+	flights *verifiedReplayScheduler
+}
+
+// enableVerifiedReplayTier opts a server into the in-memory replay tier.
+// Call it during setup, before giving the server to a listener.
+func (srv *Server) enableVerifiedReplayTier(byteLimit int) error {
+	if byteLimit <= 0 {
+		return errors.New("verified replay tier requires a positive byte budget")
+	}
+	srv.verifiedReplay = &verifiedReplayTier{newVerifiedBodyCache(byteLimit), newVerifiedReplayScheduler(true)}
+	return nil
+}
+
+func (s *verifiedReplayTier) open(store *Store, ctx context.Context, bucket, key string, man *servedManifest, rng byteRange, partial bool) (objectReader, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if man.man.TotalLength > int64(s.limit) {
+		return nil, nil
+	}
+	epoch := store.replayCacheEpoch.Load()
+	id, plan := planVerifiedDeflateReplay(store, bucket, key, man)
+	if plan == nil {
+		return nil, nil
+	}
+	id.cacheEpoch = epoch
+	s.mu.Lock()
+	if err := ctx.Err(); err != nil {
+		s.mu.Unlock()
+		return nil, err
+	}
+	if store.replayCacheEpoch.Load() != epoch {
+		s.mu.Unlock()
+		return nil, nil
+	}
+	if body := s.cache[id]; body != nil && rng.start >= 0 && rng.start <= rng.end && rng.end < int64(len(body.data)) {
+		s.clock++
+		body.seq = s.clock
+		body.refs++
+		if partial {
+			s.stats.RangeHits++
+		} else {
+			s.stats.Hits++
+		}
+		s.mu.Unlock()
+		return &verifiedBodyReader{body: body, cache: s.verifiedBodyCache, pos: int(rng.start), end: int(rng.end) + 1}, nil
+	}
+	if partial {
+		s.stats.RangeMisses++
+		s.mu.Unlock()
+		return nil, nil
+	}
+	s.clock++
+	s.stats.Misses++
+	s.mu.Unlock()
+	rd, err := s.flights.open(ctx, id, func(ctx context.Context) ([]byte, error) {
+		data, err := plan(ctx)
+		if err == nil && ctx.Err() == nil && store.replayCacheEpoch.Load() == epoch {
+			s.mu.Lock()
+			s.putLocked(id, data, 0, nil)
+			s.mu.Unlock()
+		}
+		return data, err
+	})
+	if errors.Is(err, errVerifiedReplayQueue) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return rd, nil
+}
+
+func (s *verifiedReplayTier) counts() (verifiedBodyStats, verifiedReplayStats) {
+	s.mu.Lock()
+	a := s.stats
+	s.mu.Unlock()
+	s.flights.mu.Lock()
+	b := s.flights.stats
+	s.flights.mu.Unlock()
+	return a, b
+}
+
 // handleGetObject dispatches to a full-object 200 response, unless the
 // request carries a satisfiable single-range Range header, in which case
 // it serves a manifest-driven 206 (see Section 14). A Range header this
@@ -20296,22 +20746,21 @@ func (srv *Server) handleGetObject(w http.ResponseWriter, r *http.Request, bucke
 // aborts the response short of its Content-Length, which clients observe
 // as a truncated body rather than a complete one.
 func (srv *Server) streamObject(ctx context.Context, w http.ResponseWriter, bucket, key string, entry *objectEntry, man *servedManifest, rng byteRange, partial bool) {
-	var rd objectReader
-	if !partial && srv.researchReplay != nil {
-		var err error
+	var (
+		rd  objectReader
+		err error
+	)
+	switch {
+	case srv.verifiedReplay != nil:
+		rd, err = srv.verifiedReplay.open(srv.store, ctx, bucket, key, man, rng, partial)
+	case !partial && srv.researchReplay != nil:
 		rd, err = srv.researchReplay(ctx, bucket, key, man)
-		if err != nil {
-			writeGetObjectError(w, bucket, key, err)
-			return
-		}
-	}
-	if partial && srv.researchRange != nil {
-		var err error
+	case partial && srv.researchRange != nil:
 		rd, err = srv.researchRange(ctx, bucket, key, man, rng)
-		if err != nil {
-			writeGetObjectError(w, bucket, key, err)
-			return
-		}
+	}
+	if err != nil {
+		writeGetObjectError(w, bucket, key, err)
+		return
 	}
 	if rd == nil {
 		rd = srv.store.openServedReader(man, rng)

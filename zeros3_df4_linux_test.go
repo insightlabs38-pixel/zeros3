@@ -286,6 +286,12 @@ func df4Trial(t *testing.T, seed *authLab, objs []df0Object, mode string, client
 	switch mode {
 	case "baseline", "merge":
 		counters = satConfigure(t, srv, mode)
+	case "native-ranges":
+		mustOK(t, srv.enableVerifiedReplayTier(budget))
+		counters = func() any {
+			body, flights := srv.verifiedReplay.counts()
+			return map[string]any{"cache": body, "flights": flights}
+		}
 	default:
 		policy := mode
 		if mode == "fixed-hot" {
@@ -394,7 +400,7 @@ func TestDF4ShiftPanel(t *testing.T) {
 				t.Run(fmt.Sprintf("round-%d", round), func(t *testing.T) {
 					modes := []string{"baseline", "merge", "lru", "two-hit", "rent"}
 					if count > 112 {
-						modes = append(modes, "lru-unmerged", "fixed-hot", "lru-ranges")
+						modes = append(modes, "lru-unmerged", "fixed-hot", "lru-ranges", "native-ranges")
 					}
 					if round == 1 {
 						slices.Reverse(modes)

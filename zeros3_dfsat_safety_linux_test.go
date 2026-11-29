@@ -13,7 +13,7 @@ import (
 )
 
 func TestDFSatFlightCancellationAndCapacity(t *testing.T) {
-	s := newSatReplay(true)
+	s := newVerifiedReplayScheduler(true)
 	workStop := make(chan struct{})
 	work := func(ctx context.Context) ([]byte, error) {
 		select {
@@ -23,7 +23,7 @@ func TestDFSatFlightCancellationAndCapacity(t *testing.T) {
 			return nil, ctx.Err()
 		}
 	}
-	key := satReplayKey{bucket: "b", key: "object", manifest: "v1"}
+	key := verifiedReplayRevision{bucket: "b", key: "object", manifest: "v1"}
 	leader, err := s.acquire(t.Context(), key, work)
 	mustOK(t, err)
 	follower, err := s.acquire(t.Context(), key, work)
@@ -44,7 +44,7 @@ func TestDFSatFlightCancellationAndCapacity(t *testing.T) {
 	}
 
 	cancellationObserved := make(chan struct{})
-	other, err := s.acquire(t.Context(), satReplayKey{bucket: "b", key: "object", manifest: "v2"}, func(ctx context.Context) ([]byte, error) {
+	other, err := s.acquire(t.Context(), verifiedReplayRevision{bucket: "b", key: "object", manifest: "v2"}, func(ctx context.Context) ([]byte, error) {
 		<-ctx.Done()
 		close(cancellationObserved)
 		return nil, ctx.Err()
@@ -55,7 +55,7 @@ func TestDFSatFlightCancellationAndCapacity(t *testing.T) {
 	}
 	expired, cancel := context.WithTimeout(t.Context(), 10*time.Millisecond)
 	defer cancel()
-	if _, err := s.acquire(expired, satReplayKey{bucket: "b", key: "other"}, work); !errors.Is(err, context.DeadlineExceeded) {
+	if _, err := s.acquire(expired, verifiedReplayRevision{bucket: "b", key: "other"}, work); !errors.Is(err, context.DeadlineExceeded) {
 		t.Fatalf("a third lease escaped the cap: %v", err)
 	}
 	s.release(other)
@@ -102,7 +102,7 @@ func TestDFSatSignedScopeAndCorruption(t *testing.T) {
 	_, err := l.s.finishAuthorityArchive(t.Context(), 0)
 	mustOK(t, err)
 	srv, signer := newTestServerAndSignerFor(t, l.s)
-	replay := newSatReplay(true)
+	replay := newVerifiedReplayScheduler(true)
 	srv.researchReplay = func(ctx context.Context, bucket, key string, m *servedManifest) (objectReader, error) {
 		return replay.serve(l.s, ctx, bucket, key, m)
 	}
@@ -180,24 +180,24 @@ func TestDFSatSignedScopeAndCorruption(t *testing.T) {
 }
 
 func TestDFSatChannelAdmissionCancellation(t *testing.T) {
-	s := newSatReplay(false)
-	s.admission = make(chan struct{}, satReplaySlots)
+	s := newVerifiedReplayScheduler(false)
+	s.admission = make(chan struct{}, verifiedReplaySlots)
 	work := func(context.Context) ([]byte, error) { return []byte("verified"), nil }
-	var held []*satReplayReader
-	for range satReplaySlots {
-		reader, err := s.open(t.Context(), satReplayKey{}, work)
+	var held []*verifiedReplayReader
+	for range verifiedReplaySlots {
+		reader, err := s.open(t.Context(), verifiedReplayRevision{}, work)
 		mustOK(t, err)
 		held = append(held, reader)
 	}
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Millisecond)
 	defer cancel()
-	if _, err := s.open(ctx, satReplayKey{}, work); !errors.Is(err, context.DeadlineExceeded) {
+	if _, err := s.open(ctx, verifiedReplayRevision{}, work); !errors.Is(err, context.DeadlineExceeded) {
 		t.Fatalf("unreleased output leases failed to bound admission: %v", err)
 	}
 	for _, r := range held {
 		r.close()
 	}
-	reader, err := s.open(t.Context(), satReplayKey{}, work)
+	reader, err := s.open(t.Context(), verifiedReplayRevision{}, work)
 	mustOK(t, err)
 	reader.close()
 	if len(s.admission) != 0 {

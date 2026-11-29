@@ -5,10 +5,11 @@ package main
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
-	"sync"
 	"testing"
 	"time"
 )
@@ -17,27 +18,10 @@ import (
 // prices in-progress producers. The cache is bounded separately and accounts
 // for readers whose entries remain pinned through a slow delivery.
 type df4Overlay struct {
-	mu          sync.Mutex
-	cache       map[satReplayKey]*df4Body
-	seen        map[satReplayKey]df4Demand
-	size, limit int
-	clock       uint64
-	policy      string
-	flights     *satReplay
-	stats       df4OverlayStats
-}
-
-type df4OverlayStats struct {
-	Hits, Misses, Inserted, Evicted, Refused uint64
-	RangeHits, RangeMisses                   uint64
-	Resident, Peak                           int
-}
-
-type df4Body struct {
-	data    []byte
-	seq     uint64
-	refs    int
-	buildNS int64
+	*verifiedBodyCache
+	seen    map[verifiedReplayRevision]df4Demand
+	policy  string
+	flights *verifiedReplayScheduler
 }
 
 type df4Demand struct {
@@ -46,14 +30,14 @@ type df4Demand struct {
 }
 
 func newDF4Overlay(policy string, limit int) *df4Overlay {
-	return &df4Overlay{cache: make(map[satReplayKey]*df4Body), seen: make(map[satReplayKey]df4Demand), policy: policy, limit: limit, flights: newSatReplay(policy != "lru-unmerged")}
+	return &df4Overlay{verifiedBodyCache: newVerifiedBodyCache(limit), seen: make(map[verifiedReplayRevision]df4Demand), policy: policy, flights: newVerifiedReplayScheduler(policy != "lru-unmerged")}
 }
 
 func (s *df4Overlay) serve(store *Store, ctx context.Context, bucket, key string, man *servedManifest) (objectReader, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	identity, replay := satWholePlan(store, bucket, key, man)
+	identity, replay := planVerifiedDeflateReplay(store, bucket, key, man)
 	if replay == nil {
 		return nil, nil
 	}
@@ -69,7 +53,7 @@ func (s *df4Overlay) serve(store *Store, ctx context.Context, bucket, key string
 		body.refs++
 		s.note(identity)
 		s.mu.Unlock()
-		return &df4OverlayReader{body: body, cache: s, end: len(body.data)}, nil
+		return &verifiedBodyReader{body: body, cache: s.verifiedBodyCache, end: len(body.data)}, nil
 	}
 	s.stats.Misses++
 	s.note(identity)
@@ -88,7 +72,7 @@ func (s *df4Overlay) serveRange(store *Store, ctx context.Context, bucket, key s
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	identity, replay := satWholePlan(store, bucket, key, man)
+	identity, replay := planVerifiedDeflateReplay(store, bucket, key, man)
 	if replay == nil {
 		return nil, nil
 	}
@@ -106,10 +90,10 @@ func (s *df4Overlay) serveRange(store *Store, ctx context.Context, bucket, key s
 	s.clock++
 	body.seq = s.clock
 	body.refs++
-	return &df4OverlayReader{body: body, cache: s, pos: int(rng.start), end: int(rng.end) + 1}, nil
+	return &verifiedBodyReader{body: body, cache: s.verifiedBodyCache, pos: int(rng.start), end: int(rng.end) + 1}, nil
 }
 
-func (s *df4Overlay) note(key satReplayKey) {
+func (s *df4Overlay) note(key verifiedReplayRevision) {
 	d, exists := s.seen[key]
 	if !exists && len(s.seen) == 256 {
 		for candidate, last := range s.seen {
@@ -129,70 +113,26 @@ func (s *df4Overlay) note(key satReplayKey) {
 	s.seen[key] = d
 }
 
-func (s *df4Overlay) score(key satReplayKey, cost int64, n int) float64 {
+func (s *df4Overlay) score(key verifiedReplayRevision, cost int64, n int) float64 {
 	d := s.seen[key]
 	return float64(cost) * float64(d.warm) / (float64(n) * float64(1+(s.clock-d.last)/8))
 }
 
-func (s *df4Overlay) insert(key satReplayKey, data []byte, elapsed int64) {
+func (s *df4Overlay) insert(key verifiedReplayRevision, data []byte, elapsed int64) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	n := cap(data)
-	if len(data) == 0 || n > s.limit || s.cache[key] != nil ||
-		(s.policy == "two-hit" || s.policy == "rent") && s.seen[key].warm < 2 {
+	if (s.policy == "two-hit" || s.policy == "rent") && s.seen[key].warm < 2 {
 		s.stats.Refused++
 		return
 	}
-	// Price all evictions before applying any. A pinned reader keeps its
-	// bytes charged even when a different revision becomes popular.
-	var victims []satReplayKey
-	var reclaimed int
-	var displaced float64
-	for s.size-reclaimed+n > s.limit {
-		var victim satReplayKey
-		var oldest *df4Body
-		best := float64(0)
-		for k, b := range s.cache {
-			already := false
-			for _, v := range victims {
-				already = already || v == k
-			}
-			if already || b.refs > 0 {
-				continue
-			}
-			score := float64(b.seq)
-			if s.policy == "rent" {
-				score = s.score(k, b.buildNS, cap(b.data))
-			}
-			if oldest == nil || score < best || score == best && b.seq < oldest.seq {
-				oldest, victim, best = b, k, score
-			}
-		}
-		if oldest == nil {
-			s.stats.Refused++
-			return
-		}
-		victims = append(victims, victim)
-		reclaimed += cap(oldest.data)
-		displaced += best * float64(cap(oldest.data))
+	var price func(verifiedReplayRevision, int64, int) float64
+	if s.policy == "rent" {
+		price = s.score
 	}
-	if s.policy == "rent" && s.score(key, elapsed, n)*float64(n) <= displaced {
-		s.stats.Refused++
-		return
-	}
-	for _, victim := range victims {
-		s.size -= cap(s.cache[victim].data)
-		delete(s.cache, victim)
-		s.stats.Evicted++
-	}
-	s.cache[key] = &df4Body{data: data, seq: s.clock, buildNS: elapsed}
-	s.size += n
-	s.stats.Inserted++
-	s.stats.Resident = s.size
-	s.stats.Peak = max(s.stats.Peak, s.size)
+	s.putLocked(key, data, elapsed, price)
 }
 
-func (s *df4Overlay) counts() (df4OverlayStats, satReplayStats) {
+func (s *df4Overlay) counts() (verifiedBodyStats, verifiedReplayStats) {
 	s.mu.Lock()
 	a := s.stats
 	s.mu.Unlock()
@@ -202,40 +142,14 @@ func (s *df4Overlay) counts() (df4OverlayStats, satReplayStats) {
 	return a, b
 }
 
-type df4OverlayReader struct {
-	body  *df4Body
-	cache *df4Overlay
-	pos   int
-	end   int
-}
-
-func (r *df4OverlayReader) next() ([]byte, error) {
-	if r.pos == r.end {
-		return nil, io.EOF
-	}
-	start := r.pos
-	r.pos = min(r.pos+repStreamPiece, r.end)
-	return r.body.data[start:r.pos], nil
-}
-
-func (r *df4OverlayReader) close() {
-	if r.body == nil {
-		return
-	}
-	r.cache.mu.Lock()
-	r.body.refs--
-	r.cache.mu.Unlock()
-	r.body = nil
-}
-
 func TestDF4OverlayChargePinnedReader(t *testing.T) {
 	cache := newDF4Overlay("lru", 80)
-	prior := satReplayKey{bucket: "b", key: "k", manifest: "old"}
-	current := satReplayKey{bucket: "b", key: "k", manifest: "new"}
+	prior := verifiedReplayRevision{bucket: "b", key: "k", manifest: "old"}
+	current := verifiedReplayRevision{bucket: "b", key: "k", manifest: "new"}
 	payload := make([]byte, 40, 60)
 	cache.insert(prior, payload, 10)
 	cache.cache[prior].refs++
-	reader := &df4OverlayReader{body: cache.cache[prior], cache: cache}
+	reader := &verifiedBodyReader{body: cache.cache[prior], cache: cache.verifiedBodyCache}
 	cache.insert(current, payload, 10)
 	a, _ := cache.counts()
 	if a.Resident != 60 || a.Refused != 1 || cache.cache[current] != nil {
@@ -254,6 +168,29 @@ func TestDF4OverlayChargePinnedReader(t *testing.T) {
 	}
 }
 
+func TestDF4VerifiedTierLimits(t *testing.T) {
+	srv := &Server{}
+	if err := srv.enableVerifiedReplayTier(0); err == nil || srv.verifiedReplay != nil {
+		t.Fatal("accepted an invalid byte budget")
+	}
+	mustOK(t, srv.enableVerifiedReplayTier(4096))
+	oversized := &servedManifest{man: manifestV1{TotalLength: 4097}}
+	if rd, err := srv.verifiedReplay.open(nil, t.Context(), "b", "key", oversized, byteRange{start: 0, end: 4096}, false); rd != nil || err != nil {
+		t.Fatalf("body beyond tier capacity should fall back, got %v %v", rd, err)
+	}
+	cache := srv.verifiedReplay.verifiedBodyCache
+	for i := range verifiedBodyMaxEntries + 8 {
+		cache.clock++
+		cache.putLocked(verifiedReplayRevision{bucket: "b", key: fmt.Sprint(i)}, []byte{0}, 0, nil)
+	}
+	if len(cache.cache) != verifiedBodyMaxEntries || cache.stats.Evicted != 8 || cache.stats.Resident != verifiedBodyMaxEntries {
+		t.Fatalf("entry cap was bypassed by small objects: %+v", cache.stats)
+	}
+	if cache.cache[verifiedReplayRevision{bucket: "b", key: "0"}] != nil {
+		t.Fatal("the least recently used entry was not evicted")
+	}
+}
+
 func TestDF4RangeReuseTracksSignedRevision(t *testing.T) {
 	raw := gf2TarFixture(t, false)
 	base := gf2GzipFixture(t, raw, 1, 65<<10, "basis.tar")
@@ -265,14 +202,11 @@ func TestDF4RangeReuseTracksSignedRevision(t *testing.T) {
 	gf7Publish(t, l, base, target, l.man("base"), l.man("target"))
 	_, err := l.s.finishAuthorityArchive(t.Context(), 0)
 	mustOK(t, err)
-	overlay := newDF4Overlay("lru", 4<<20)
 	srv, signer := newTestServerAndSignerFor(t, l.s)
-	srv.researchReplay = func(ctx context.Context, bucket, key string, man *servedManifest) (objectReader, error) {
-		return overlay.serve(l.s, ctx, bucket, key, man)
+	if srv.verifiedReplay != nil {
+		t.Fatal("replay tier is enabled without an explicit opt-in")
 	}
-	srv.researchRange = func(ctx context.Context, bucket, key string, man *servedManifest, rng byteRange) (objectReader, error) {
-		return overlay.serveRange(l.s, ctx, bucket, key, man, rng)
-	}
+	mustOK(t, srv.enableVerifiedReplayTier(4<<20))
 	server := httptest.NewServer(srv)
 	defer server.Close()
 	read := func(rng string, status int, want []byte) {
@@ -293,12 +227,54 @@ func TestDF4RangeReuseTracksSignedRevision(t *testing.T) {
 	read("", http.StatusOK, target)
 	read("bytes=0-127", http.StatusPartialContent, target[:128])
 	read("bytes=-121", http.StatusPartialContent, target[len(target)-121:])
+	unsigned, err := server.Client().Get(server.URL + "/b/target")
+	mustOK(t, err)
+	_ = unsigned.Body.Close()
+	if unsigned.StatusCode != http.StatusForbidden {
+		t.Fatalf("unsigned warmed object returned %d", unsigned.StatusCode)
+	}
+	l.verifyOK("DF4 warmed body before cache invalidation")
+	read("bytes=0-127", http.StatusPartialContent, target[:128])
+	read("", http.StatusOK, target)
+	cache, flights := srv.verifiedReplay.counts()
+	if cache.RangeHits != 2 || cache.RangeMisses != 2 || flights.Producers != 2 {
+		t.Fatalf("expected 2 range hits, 2 range misses and 2 producers, got %+v %+v", cache, flights)
+	}
+
+	// A warm verified body must not hide physical damage from Verify or
+	// service after Verify invalidates the serving caches.
+	var closure bytes.Buffer
+	id := sha256.Sum256(target)
+	mustOK(t, l.s.ExportAuthorityClosure(id, &closure))
+	peer := newAuthLab(t)
+	mustOK(t, peer.s.ImportAuthorityClosure(&closure))
+	peer.put("target", target)
+	_, config := fb16TestServer(t, peer, "df4-cached-body", true, false)
+	config.Key = "target"
+	record, err := l.s.authLoad(id)
+	mustOK(t, err)
+	wire, err := l.s.casRead(record.Root.Rep)
+	mustOK(t, err)
+	rep, err := unmarshalRep(wire, repProdLimits)
+	mustOK(t, err)
+	plan, err := parseDeflateTranslate(rep.Recipe)
+	mustOK(t, err)
+	removeChunkAnyLayout(t, l.s, plan.index.Frames[0].Program)
+	verified, err := l.s.Verify(true)
+	mustOK(t, err)
+	if verified.OK() {
+		t.Fatal("physical fault was not found by Verify")
+	}
+	broken := doSignedRequest(t, server.Client(), server.URL, signer, "GET", "/b/target", nil, nil)
+	_ = broken.Body.Close()
+	if broken.StatusCode < http.StatusBadRequest {
+		t.Fatalf("read after Verify returned cached success for a damaged closure, status %d", broken.StatusCode)
+	}
+	mustOK(t, l.s.recoverAuthorityFromPeer("b", "target", "", config))
+	read("", http.StatusOK, target)
+
 	l.put("target", base)
 	read("bytes=0-127", http.StatusPartialContent, base[:128])
 	read("", http.StatusOK, base)
-	cache, flights := overlay.counts()
-	if cache.RangeHits != 2 || cache.RangeMisses != 1 || flights.Producers != 1 {
-		t.Fatalf("expected 2 range hits, 1 range miss and 1 producer, got %+v %+v", cache, flights)
-	}
 	l.verifyOK("DF4 range cache revision replacement")
 }

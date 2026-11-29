@@ -355,9 +355,9 @@ func satConfigure(t *testing.T, srv *Server, mode string) func() any {
 	case "", "baseline":
 		return func() any { return nil }
 	case "gate", "fifo", "merge":
-		replay := newSatReplay(mode == "merge")
+		replay := newVerifiedReplayScheduler(mode == "merge")
 		if mode == "fifo" {
-			replay.admission = make(chan struct{}, satReplaySlots)
+			replay.admission = make(chan struct{}, verifiedReplaySlots)
 		}
 		srv.researchReplay = func(ctx context.Context, bucket, key string, man *servedManifest) (objectReader, error) {
 			return replay.serve(srv.store, ctx, bucket, key, man)
