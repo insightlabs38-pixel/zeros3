@@ -37,6 +37,15 @@ func TestDF3CompiledOptimizer(t *testing.T) {
 	if apply.Applied == 0 {
 		t.Fatalf("no compiled candidate published: %+v", apply.Changes)
 	}
+	g, err := l.s.rgBuild(t.Context(), pol.norm())
+	mustOK(t, err)
+	defer g.close()
+	sum, err := decodeHexSHA256(l.man("history/1").ObjectSHA256)
+	mustOK(t, err)
+	current := g.nodes[g.idx[sum]].opts[0]
+	if current.kind != rgKeep || len(current.units) < 2 || len(current.units) != len(current.compiledCPU) {
+		t.Fatal("the kept representation must use frame-granular read pricing")
+	}
 	mustOK(t, l.s.DeleteObject("b", "history/0"))
 	delete(l.want, "history/0")
 	l.offline(func() {

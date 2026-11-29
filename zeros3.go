@@ -74982,6 +74982,21 @@ func (g *rgGraph) keepOpt(nd *rgNode) (*rgOpt, error) {
 	default:
 		g.layoutLinear(o, nd.size)
 		if k, plain, err := g.s.repTopCodec(r.Root); err == nil && k != 0 {
+			if g.pol.CompiledTransforms && (k == repKindBitPatch || k == repKindDeflateTranslate) {
+				wire, e := g.s.casRead(r.Root.Rep)
+				if e != nil {
+					return nil, e
+				}
+				rep, e := unmarshalRep(wire, repProdLimits)
+				if e != nil {
+					return nil, e
+				}
+				frames, e := profileCompiledAuthority(context.Background(), rep, g.s.casRead)
+				if e != nil {
+					return nil, e
+				}
+				return o, g.layoutCompiled(o, r.Root.Rep, frames)
+			}
 			o.structured = k == repKindParquet || k == repKindSST
 			o.replay, o.plain = rgReplayOf(k), plain
 			if k == repKindSplice {
@@ -75724,16 +75739,32 @@ func (g *rgGraph) addCompiledOpt(nd *rgNode, c *compiledAuthCandidate, label str
 			o.write += g.cphys[component]
 		}
 	}
-	o.hdr = []int32{g.cid[c.root.Rep]}
-	for _, f := range c.frames {
+	if err := g.layoutCompiled(o, c.root.Rep, c.frames); err != nil {
+		return err
+	}
+	nd.opts = append(nd.opts, o)
+	return nil
+}
+
+func (g *rgGraph) layoutCompiled(o *rgOpt, root [32]byte, frames []compiledAuthFrame) error {
+	id, ok := g.cid[root]
+	if !ok {
+		return errRepMismatch
+	}
+	o.hdr = []int32{id}
+	o.pieces, o.units, o.compiledCPU = nil, nil, nil
+	for _, f := range frames {
 		p := int32(len(o.pieces))
 		for _, id := range f.components {
-			o.pieces = append(o.pieces, g.cid[id])
+			component, ok := g.cid[id]
+			if !ok {
+				return errRepMismatch
+			}
+			o.pieces = append(o.pieces, component)
 		}
 		o.units = append(o.units, rgUnit{f.start, f.end, p, int32(len(o.pieces))})
 		o.compiledCPU = append(o.compiledCPU, f.replayUS)
 	}
-	nd.opts = append(nd.opts, o)
 	return nil
 }
 
@@ -83073,7 +83104,6 @@ func prepareCompiledAuthority(ctx context.Context, baseMan, targetMan manifestV1
 	out := &compiledAuthCandidate{basis: baseID, records: make(map[[32]byte][]byte)}
 	add := func(data []byte) [32]byte { id := sha256.Sum256(data); out.records[id] = data; return id }
 	var members []repMember
-	var ends []int
 	var off int
 	for _, chunk := range baseMan.Chunks {
 		if chunk.Length < 1 || chunk.Length > int64(len(base)-off) {
@@ -83086,34 +83116,10 @@ func prepareCompiledAuthority(ctx context.Context, baseMan, targetMan manifestV1
 			return nil, errRepMismatch
 		}
 		members = append(members, repMember{Role: repStored, SHA: id, Size: chunk.Length})
-		ends = append(ends, end)
 		off = end
 	}
 	if off != len(base) {
 		return nil, errRepMismatch
-	}
-	sourceCount := len(members)
-	makeFrame := func(start, end int64, id [32]byte, replay float64) (*compiledAuthFrame, func(int, int) ([]byte, error)) {
-		out.frames = append(out.frames, compiledAuthFrame{start: start, end: end, components: [][32]byte{id}, replayUS: replay})
-		f := &out.frames[len(out.frames)-1]
-		seen := map[[32]byte]bool{id: true}
-		load := func(off, n int) ([]byte, error) {
-			if off < 0 || n < 1 || off > len(base) || n > len(base)-off {
-				return nil, errRepShort
-			}
-			for k := sort.SearchInts(ends, off+1); k < sourceCount; k++ {
-				src := members[k].SHA
-				if !seen[src] {
-					seen[src] = true
-					f.components = append(f.components, src)
-				}
-				if ends[k] >= off+n {
-					break
-				}
-			}
-			return base[off : off+n], nil
-		}
-		return f, load
 	}
 	var content []byte
 	if mode == "bitpatch" {
@@ -83123,23 +83129,11 @@ func prepareCompiledAuthority(ctx context.Context, baseMan, targetMan manifestV1
 		}
 		content = patch.record
 		out.kind = repKindBitPatch
-		for i, prog := range patch.programs {
-			if err := ctx.Err(); err != nil {
-				return nil, err
-			}
-			start, end := i*bitPatchFrameSize, min((i+1)*bitPatchFrameSize, len(target))
-			_, load := makeFrame(int64(start), int64(end), add(prog), float64(end-start)*0.003)
-			data, err := bitPatchApplyFrame(prog, end-start, len(base), load)
-			if err != nil || !bytes.Equal(data, target[start:end]) {
-				return nil, errRepMismatch
-			}
+		for _, prog := range patch.programs {
+			add(prog)
 		}
 	} else {
 		wire, closure, _, err := compileDeflateTranslation(ctx, base, target, mode, members, add)
-		if err != nil {
-			return nil, err
-		}
-		plan, err := parseDeflateTranslate(wire)
 		if err != nil {
 			return nil, err
 		}
@@ -83149,22 +83143,133 @@ func prepareCompiledAuthority(ctx context.Context, baseMan, targetMan manifestV1
 		if err != nil {
 			return nil, err
 		}
-		for _, f := range plan.index.Frames {
-			if err := ctx.Err(); err != nil {
-				return nil, err
-			}
-			start, end := plan.index.HeaderLen+f.Start/8, plan.index.HeaderLen+(f.End+7)/8
-			_, load := makeFrame(int64(start), int64(end), f.Program, float64(f.Header.NTokens)*0.04)
-			get := func(off, n int) ([]byte, error) { return load(plan.baseOffset+off, n) }
-			data, err := translateReplayFrameMode(out.records[f.Program], f, plan.index.SourceTables, get, plan.mode)
-			if err != nil || sha256.Sum256(data) != f.Sum {
-				return nil, errRepMismatch
-			}
-		}
 	}
+	rep, err := unmarshalRep(content, repProdLimits)
+	if err != nil {
+		return nil, err
+	}
+	out.frames, err = profileCompiledAuthority(ctx, rep, func(id [32]byte) ([]byte, error) {
+		if data, ok := out.records[id]; ok {
+			return data, nil
+		}
+		return nil, errRepMismatch
+	})
+	if err != nil {
+		return nil, err
+	}
+
 	id := add(content)
 	out.root = &repRoot{Rep: id, ObjSHA: targetID, ObjSize: int64(len(target)), ManifestUUID: targetMan.ManifestUUID}
 	return out, nil
+}
+
+// profileCompiledAuthority uses the exact replay recipes for both staged and
+// current authority. In particular a kept GF7 range need not read every
+// member of its closure. Record and replay work are modeled separately.
+func profileCompiledAuthority(ctx context.Context, rep *repObject, fetch func([32]byte) ([]byte, error)) ([]compiledAuthFrame, error) {
+	var frames []compiledAuthFrame
+	var ends []int
+	var sources [][32]byte
+	cache := make(map[[32]byte][]byte)
+	get := func(id [32]byte) ([]byte, error) {
+		if data, ok := cache[id]; ok {
+			return data, nil
+		}
+		data, err := fetch(id)
+		if err != nil {
+			return nil, err
+		}
+		cache[id] = data
+		return data, nil
+	}
+	makeFrame := func(start, end int64, id [32]byte, replay float64) func(int, int) ([]byte, error) {
+		frames = append(frames, compiledAuthFrame{start: start, end: end, components: [][32]byte{id}, replayUS: replay})
+		frame := &frames[len(frames)-1]
+		seen := map[[32]byte]bool{id: true}
+		return func(off, n int) ([]byte, error) {
+			if off < 0 || n < 1 || len(ends) == 0 || off > ends[len(ends)-1] || n > ends[len(ends)-1]-off {
+				return nil, errRepShort
+			}
+			first, last := sort.SearchInts(ends, off+1), sort.SearchInts(ends, off+n)
+			var joined []byte
+			for k := first; k <= last; k++ {
+				id := sources[k]
+				if !seen[id] {
+					seen[id] = true
+					frame.components = append(frame.components, id)
+				}
+				lower := 0
+				if k > 0 {
+					lower = ends[k-1]
+				}
+				data, err := get(id)
+				if err != nil {
+					return nil, err
+				}
+				if len(data) != ends[k]-lower {
+					return nil, errRepMismatch
+				}
+				part := data[max(0, off-lower):min(len(data), off+n-lower)]
+				if first == last {
+					return part, nil
+				}
+				joined = append(joined, part...)
+			}
+			return joined, nil
+		}
+	}
+	switch rep.Kind {
+	case repKindBitPatch:
+		p, err := parseBitPatchLayout(rep)
+		if err != nil {
+			return nil, err
+		}
+		ends = p.sourceEnd
+		for _, m := range rep.Members[:len(ends)] {
+			sources = append(sources, m.SHA)
+		}
+		hashes := rep.Recipe[len(rep.Recipe)-p.frames*sha256.Size:]
+		for i, m := range rep.Members[len(ends):] {
+			if err := ctx.Err(); err != nil {
+				return nil, err
+			}
+			start, end := i*bitPatchFrameSize, min((i+1)*bitPatchFrameSize, int(rep.Size))
+			data, err := get(m.SHA)
+			if err != nil {
+				return nil, err
+			}
+			load := makeFrame(int64(start), int64(end), m.SHA, float64(end-start)*0.003)
+			out, err := bitPatchApplyFrame(data, end-start, ends[len(ends)-1], load)
+			if err != nil || sha256.Sum256(out) != [32]byte(hashes[i*32:i*32+32]) {
+				return nil, errRepMismatch
+			}
+		}
+	case repKindDeflateTranslate:
+		p, err := parseDeflateTranslate(rep.Recipe)
+		if err != nil {
+			return nil, err
+		}
+		ends, sources = p.index.sourceEnds, p.index.Sources
+		for _, f := range p.index.Frames {
+			if err := ctx.Err(); err != nil {
+				return nil, err
+			}
+			data, err := get(f.Program)
+			if err != nil {
+				return nil, err
+			}
+			start, end := p.index.HeaderLen+f.Start/8, p.index.HeaderLen+(f.End+7)/8
+			load := makeFrame(int64(start), int64(end), f.Program, float64(f.Header.NTokens)*0.04)
+			getSource := func(off, n int) ([]byte, error) { return load(p.baseOffset+off, n) }
+			out, err := translateReplayFrameMode(data, f, p.index.SourceTables, getSource, p.mode)
+			if err != nil || sha256.Sum256(out) != f.Sum {
+				return nil, errRepMismatch
+			}
+		}
+	default:
+		return nil, errRepUnsupported
+	}
+	return frames, nil
 }
 
 // stageCompiledAuthority prepares a verified candidate's immutable closure before
