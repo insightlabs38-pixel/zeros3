@@ -1,0 +1,9 @@
+# DF2 development checkpoint
+
+Confirmation fixture bytes are pinned but their storage and read behavior remain unmeasured. Initial native development ran CDC, archive, GF2, adjacent GF7, a fixed oldest anchor and periodic anchors on curl, Lua and nginx. The core native history test passed independently. The first packet panel used an out-of-bounds single-record mock source and was rerun using bounded records. Its first TypeScript row used releases 0 and 1. The held-adjacent releases are 1 and 2 and are used by the checked-in harness for subsequent measurements.
+
+On four curl releases, adjacent GF7 charged 8,297,801 B of additional basis records and 2,428,101 B of target program payload. Oldest-anchor GF7 removed the additional basis charge, raised target program payload to 3,557,836 B, and allocated 7,991,296 B in the complete store versus 15,175,680 B adjacent and 6,463,488 B archive. The original encoding and retains are separate levers.
+
+The packet subtraction control shows that sparse arithmetic changes in actual LZ distance reduce the three oldest-anchor curl packet files by roughly 622 KB before native history overhead. This is the strongest live coding candidate and justifies measuring a direct decoder rather than timing an expansion prototype. Sparse XOR, run-local XOR prediction and bitspan selection save materially less. Reusing predecessor program dictionaries requires extra pinning and loses when those dependencies are charged. Composed adjacent reconstruction priced near archive and incurred wide ancestor work even on a 4 KiB read. A follow-up request-local verified-frame cache probes whether repeated replay explains that range cost.
+
+The next checkpoint will qualify direct arithmetic decoding, compare original and compact anchor spans, and freeze a selection policy before opening confirmation.
