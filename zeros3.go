@@ -68497,8 +68497,10 @@ type AuthPolicy struct {
 	// fraction of the group's reclaimable CDC bytes. A policy heuristic, not a
 	// bound: it can skip a representation that would have won.
 	RepSkipIfDeltaAtMost float64 `json:"rep_skip_if_delta_at_most"`
-	cache                *authPlanCache
-	similarity           *authSimilarityQuery
+	// CompactNumericBases prices and retains only the ZN7 sources used by the final program.
+	CompactNumericBases bool `json:"compact_numeric_bases,omitempty"`
+	cache               *authPlanCache
+	similarity          *authSimilarityQuery
 }
 
 // authPlanCache carries the expensive results of a plan-only pass into the
@@ -90886,6 +90888,8 @@ type ncNumcoreEncOpts struct {
 	Exhaustive bool  // oracle: choose each tensor's base by coding every candidate in full
 	NoVerify   bool  // skip the decode-and-compare of every window
 	SampleEl   int   // elements sampled per tensor for candidate ranking (default 8192)
+
+	CompactBases bool // omit unused base slots without changing the payload
 }
 
 // EncStats reports the outcome.
@@ -90904,7 +90908,9 @@ type ncNumcoreEncStats struct {
 	FullEvals  int64 // full candidate evaluations (oracle / structured)
 	Depth      []int // per tensor dependency depth of the result
 	GapDepth   int
-	Picks      []int // per tensor chosen candidate index (-1 none)
+	Picks      []int         // per tensor chosen candidate index (-1 none)
+	BaseSlots  []int         // original slots retained when CompactBases is enabled
+	AuxIDs     []ncNumcoreID // auxiliary IDs actually recorded by the encoder
 }
 
 type ncNumcore_tplan struct {
@@ -91972,6 +91978,10 @@ func ncNumcoreEncode(ctx context.Context, w io.Writer, target io.ReaderAt, lay *
 	}
 	h.Sum(obj.FileSHA[:0])
 	obj.Aux = e.auxIDs
+	if o.CompactBases {
+		st.BaseSlots = obj.compactBaseSlots()
+		st.AuxIDs = obj.Aux
+	}
 	dir := obj.marshalDir()
 	dirOff := cw.n
 	var tr [ncNumcore_zTrailLen]byte
@@ -94365,6 +94375,41 @@ type ncNumcoreObject struct {
 	DirLen  int64
 }
 
+// compactBaseSlots retains the inputs referenced by the finalized gap and
+// tensor descriptors. Window payloads contain no base slot numbers.
+func (o *ncNumcoreObject) compactBaseSlots() []int {
+	used := make([]bool, len(o.Bases))
+	if o.GapMode == 1 {
+		used[o.GapSlot] = true
+	}
+	for i := range o.T {
+		if ref := o.T[i].Ref; ref != nil {
+			used[ref.Slot] = true
+		}
+	}
+
+	remap := make([]uint8, len(o.Bases))
+	slots := make([]int, 0, len(o.Bases))
+	for old, base := range o.Bases {
+		if used[old] {
+			newSlot := len(slots)
+			remap[old] = uint8(newSlot)
+			o.Bases[newSlot] = base
+			slots = append(slots, old)
+		}
+	}
+	o.Bases = o.Bases[:len(slots)]
+	if o.GapMode == 1 {
+		o.GapSlot = remap[o.GapSlot]
+	}
+	for i := range o.T {
+		if ref := o.T[i].Ref; ref != nil {
+			ref.Slot = remap[ref.Slot]
+		}
+	}
+	return slots
+}
+
 func ncNumcore_sum16(b []byte) (s [16]byte) {
 	h := sha256.Sum256(b)
 	copy(s[:], h[:16])
@@ -95358,24 +95403,50 @@ func (m *authMigrator) tryZN7(i int, o *authObj, plan AuthPlan, finish func(Auth
 			}
 		}
 	}
-	opts := ncNumcoreEncOpts{Workers: pol.workers()}
+	opts := ncNumcoreEncOpts{Workers: pol.workers(), CompactBases: pol.CompactNumericBases}
+	var usedAux []int
 	var added int64
-	if c := pol.cache; c != nil && c.znAdded[o.sha] != 0 {
+	if c := pol.cache; c != nil && !pol.CompactNumericBases && c.znAdded[o.sha] != 0 {
 		added = c.znAdded[o.sha]
 	} else {
 		var cw authCountWriter
-		if _, err := ncNumcoreEncode(m.ctx, &cw, tgt, tinfo.lay, bases, cands, aux, opts); err != nil {
+		stats, err := ncNumcoreEncode(m.ctx, &cw, tgt, tinfo.lay, bases, cands, aux, opts)
+		if err != nil {
 			return false, nil // not codable as a container: the generic paths decide
 		}
 		added = cw.n + 96 + 160
-		if c != nil && !pol.Apply {
+		if pol.CompactNumericBases {
+			used := make([]int, 0, len(stats.BaseSlots))
+			depth = 0
+			for _, slot := range stats.BaseSlots {
+				j := js[slot]
+				used = append(used, j)
+				depth = max(depth, m.depth[j]+1)
+			}
+			js = used
+			for _, id := range stats.AuxIDs {
+				for k, source := range aux {
+					if source.ID == id {
+						j := auxObjs[k]
+						usedAux = append(usedAux, j)
+						depth = max(depth, m.depth[j]+1)
+						break
+					}
+				}
+			}
+			if depth == 0 || depth > pol.MaxDepth {
+				return false, nil
+			}
+		} else if c != nil && !pol.Apply {
 			c.znAdded[o.sha] = added
 		}
 	}
 	var pinCost int64
-	for _, j := range js {
-		if !m.order[j].hasRec {
-			pinCost += int64(len(m.order[j].man.Chunks)) * 36
+	for _, selection := range [2][]int{js, usedAux} {
+		for _, j := range selection {
+			if !m.order[j].hasRec {
+				pinCost += int64(len(m.order[j].man.Chunks)) * 36
+			}
 		}
 	}
 	added += pinCost
@@ -95424,7 +95495,10 @@ func (m *authMigrator) tryZN7(i int, o *authObj, plan AuthPlan, finish func(Auth
 	}
 	var refs []xdBaseRef
 	pins := append([]int(nil), js...)
-	for _, b := range obj.Bases {
+	for k, b := range obj.Bases {
+		if pol.CompactNumericBases && (k >= len(js) || [32]byte(b.ID) != m.order[js[k]].sha) {
+			return false, nil
+		}
 		refs = append(refs, xdBaseRef{[32]byte(b.ID), b.Len})
 	}
 	for _, a := range obj.Aux {
@@ -95436,7 +95510,8 @@ func (m *authMigrator) tryZN7(i int, o *authObj, plan AuthPlan, finish func(Auth
 			}
 		}
 	}
-	if len(refs) != len(obj.Bases)+len(obj.Aux) || len(refs) > authZN7MaxRefs {
+	if len(refs) != len(obj.Bases)+len(obj.Aux) || len(refs) > authZN7MaxRefs ||
+		pol.CompactNumericBases && (len(obj.Bases) != len(js) || len(obj.Aux) != len(usedAux)) {
 		return false, nil
 	}
 	rec := &authRecord{SHA: o.sha, Size: o.man.TotalLength, Gen: 1, Form: authFormDelta, Depth: byte(depth), Bases: refs, Pieces: ps}

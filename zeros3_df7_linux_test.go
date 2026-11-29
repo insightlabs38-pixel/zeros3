@@ -70,10 +70,11 @@ func df7NativeHistory(t *testing.T, lineage, lane string, inputs []df0Object) {
 			p.ReadWeight, p.WholeWeight = 0, 0
 		}
 		df3Optimize(t, l, lineage, lane, "visible", p)
-	case "zn7":
+	case "zn7", "zn7-compact":
 		report, err := l.s.AuthorityMigrateContext(ctx, AuthPolicy{
 			AllowDelta: true, NoReadCost: true, Apply: true, Order: "oldest",
 			MaxDepth: 2, MaxBases: 3, Candidates: 3, Workers: 2, MinSaving: 0.005,
+			CompactNumericBases: lane == "zn7-compact",
 		})
 		mustOK(t, err)
 		reasons := map[string]int{}
@@ -189,6 +190,9 @@ func df7Retained(t *testing.T, l *authLab, lineage, lane, state string, count in
 				}
 			}
 			numericUsed = len(used)
+			if lane == "zn7-compact" && (len(obj.Bases) != numericUsed || len(rep.Bases) != numericUsed+len(obj.Aux)) {
+				t.Fatal("the authority graph retains an unused compressed base")
+			}
 		}
 	}
 	df0Log(t, "DF7ALLOC", map[string]any{"lineage": lineage, "lane": lane, "state": state, "count": count,
@@ -199,7 +203,7 @@ func df7Retained(t *testing.T, l *authLab, lineage, lane, state string, count in
 	// Cover different tensor regions, avoiding a query panel concentrated near the header.
 	layout, err := repSTParse(bytes.NewReader(latest.raw), int64(len(latest.raw)), repSTOptions{})
 	mustOK(t, err)
-	queries := []df0Query{{kind: "head"}, {kind: "whole"}}
+	queries := []df0Query{{kind: "head"}}
 	for i, tensor := range layout.Tensors {
 		length := tensor.End - tensor.Begin
 		start := layout.DataStart + tensor.Begin
@@ -214,7 +218,9 @@ func df7Retained(t *testing.T, l *authLab, lineage, lane, state string, count in
 			queries = append(queries, df0Query{kind: kind, id: i + 1, off: int(start + (length-n)/2), n: int(n)})
 		}
 	}
-	queries = append(queries, df0Query{kind: "whole", id: len(queries)})
+	for range 2 {
+		queries = append(queries, df0Query{kind: "whole", id: len(queries)})
+	}
 	l.close()
 	eviction := df0DropPages(t, l.dir)
 	l.open()
@@ -237,11 +243,102 @@ func TestDF7DevelopmentControls(t *testing.T) {
 	}
 	for lineage, input := range df7Histories(t, root, "development") {
 		for _, n := range []int{2, 3, 4} {
-			for _, lane := range []string{"cdc", "archive", "archive-read", "zn7"} {
+			for _, lane := range []string{"cdc", "archive", "archive-read", "zn7", "zn7-compact"} {
 				t.Run(fmt.Sprintf("%s/n%d/%s", lineage, n, lane), func(t *testing.T) {
 					df7NativeHistory(t, lineage, lane, input[:n])
 				})
 			}
 		}
+	}
+}
+
+func TestDF7CompactNumericSlots(t *testing.T) {
+	var bases []ncNumcoreBaseInfo
+	for i := range 4 {
+		bases = append(bases, ncNumcoreBaseInfo{ID: ncNumcoreID{byte(i + 1)}, Len: 4096})
+	}
+	o := ncNumcoreObject{Bases: bases, GapMode: 1, GapSlot: 2, T: []ncNumcoreTDir{
+		{Ref: &ncNumcoreRef{Slot: 3}}, {Ref: &ncNumcoreRef{Slot: 1}}, {Ref: &ncNumcoreRef{Slot: 3}}, {},
+	}}
+	if got := o.compactBaseSlots(); !slices.Equal(got, []int{1, 2, 3}) {
+		t.Fatalf("wrong retained slots: %v", got)
+	}
+	if o.GapSlot != 1 || o.T[0].Ref.Slot != 2 || o.T[1].Ref.Slot != 0 || o.T[2].Ref.Slot != 2 ||
+		o.Bases[0].ID[0] != 2 || o.Bases[1].ID[0] != 3 || o.Bases[2].ID[0] != 4 {
+		t.Fatalf("the gap or tensor references changed source identity: %+v", o)
+	}
+	if got := (&ncNumcoreObject{Bases: bases}).compactBaseSlots(); len(got) != 0 {
+		t.Fatal("a direct program retains unused source slots")
+	}
+}
+
+func TestDF7CompactedOldReader(t *testing.T) {
+	root, binary := os.Getenv("ZEROS3_DF7_DEVELOPMENT"), os.Getenv("ZEROS3_DF7_OLD_READER")
+	if root == "" || binary == "" {
+		t.Skip("requires DF7 development samples and the previous single-file reader")
+	}
+	inputs := df7Histories(t, root, "development")["olmo"]
+	l := newAuthLab(t)
+	mustOK(t, l.s.ensureFeature(agFeature))
+	for _, sample := range inputs {
+		l.put(sample.key, sample.raw)
+	}
+	ctx := t.Context()
+	_, err := l.s.AuthorityMigrateContext(ctx, AuthPolicy{
+		AllowDelta: true, NoReadCost: true, Apply: true, Order: "oldest", MaxDepth: 2, MaxBases: 3,
+		Candidates: 3, Workers: 2, MinSaving: 0.005, CompactNumericBases: true,
+	})
+	mustOK(t, err)
+	final := inputs[len(inputs)-1]
+	rec, err := l.s.authLoad(sha256.Sum256(final.raw))
+	mustOK(t, err)
+	if rec == nil || rec.Form != authFormDelta || len(rec.Bases) != 1 || !authZN7IsContainer(l.s.newAuthCtx(), rec) {
+		t.Fatal("expected one reachable base for the last compacted ZN7 record")
+	}
+	for _, sample := range inputs[:len(inputs)-1] {
+		mustOK(t, l.s.DeleteObject("b", sample.key))
+		delete(l.want, sample.key)
+	}
+	l.offline(func() {
+		_, err := pruneHistoryStore(l.dir, historyPruneOptions{Bucket: "b", KeepLast: pruneKeep(0)}, true)
+		mustOK(t, err)
+	})
+	_, err = l.s.finishAuthorityArchivePlacement(ctx, 0, true, 0)
+	mustOK(t, err)
+	l.exact("compacted numeric read with retired predecessors")
+	l.verifyOK("compacted numeric closure")
+	l.close()
+	stdout, stderr, status := runZeros3CLI(t, binary, "verify", "-deep", "-store", l.dir)
+	if status != 0 {
+		t.Fatalf("previous engine could not verify compacted ZN7 store: %d %s %s", status, stdout, stderr)
+	}
+	df0Log(t, "DF7OLD_READER", map[string]any{"code": status, "bases": len(rec.Bases), "deep_verification": true})
+}
+
+func TestDF7IndependentHistories(t *testing.T) {
+	root := os.Getenv("ZEROS3_DF7_CONFIRMATION")
+	if root == "" {
+		t.Skip("requires frozen DF7 confirmation samples")
+	}
+	inputs := df7Histories(t, root, "confirmation")
+	lineages := []string{"smollm", "stanford-moments"}
+	lanes := []string{"cdc", "archive", "archive-read", "zn7", "zn7-compact", "oracle", "partial-oracle"}
+	counts := []int{2, 3, 4}
+	if os.Getenv("ZEROS3_DF7_REVERSE") == "1" {
+		slices.Reverse(lineages)
+		slices.Reverse(lanes)
+		slices.Reverse(counts)
+	}
+	for _, lineage := range lineages {
+		t.Run(lineage, func(t *testing.T) {
+			df7NumericLanes(t, lineage, inputs[lineage])
+			for _, n := range counts {
+				for _, lane := range lanes {
+					t.Run(fmt.Sprintf("n%d/%s", n, lane), func(t *testing.T) {
+						df7NativeHistory(t, lineage, lane, inputs[lineage][:n])
+					})
+				}
+			}
+		})
 	}
 }
