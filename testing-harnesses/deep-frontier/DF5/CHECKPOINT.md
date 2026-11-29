@@ -1,34 +1,36 @@
 # DF5 checkpoint
 
-Status OPEN. The preregistration is committed separately at `ef61e81`.
-The new discovery path currently runs as a read-only engine function.
-The dispatcher, transfer and publication work remains in development.
+Status OPEN. The native scoped repair and first frozen confirmation
+landed after the preregistration. Exact recovery is available offline
+through `repair -authority-bucket` on the research branch.
 
-## First native evidence
+## Evidence so far
 
-- The GF8 prepared fixture retires the named bases through snapshot
-  deletion, compacts the compiled closure, moves it between tiers and
-  restarts before damage. This is an actual engine fixture.
-- Generic repair repaired a damaged shared source in both compiled kinds
-  when the peer carried the same physical record. Against exact CDC peers
-  it sometimes recovered the object by publishing a pin without restoring
-  its old compiled source. Both outcomes were checked after reopen.
-- Missing frame constituent cases reported fetched repair bytes with no
-  unresolved chunk errors. The store still failed deep verification after
-  reopen, using either an identical compiled peer or an exact CDC peer.
-  The signed, explicitly selected closure control repaired the frame.
-- The operation-local discovery matched a deliberately independent
-  per-root closure walk over a real shared authority history. Three live
-  bodies were affected across four records, three edges and 19 component
-  references. Bounds, cancellation and bucket-local enumeration passed.
+- The incumbent reports fetched or repaired digests while compiled frame
+  losses can leave the authoritative body broken. Its conservative
+  reachability fallback can name obsolete CDC digests when representation
+  metadata is unreadable.
+- The new operation-local graph resolves live candidates once per
+  authority identity and distinguishes a structural fault from a known
+  missing digest. At 8,192 aliases, discovery took about 126 ms wall and
+  allocated 36.5 MB versus about 305 ms and 124.2 MB for a per-root walk.
+- Shared snapshot-base repair preserved the downstream two-base plan.
+  Disappearance of an unused part of a hidden base still damaged the
+  declared closure, even though replay of the target passed. Checking
+  required damaged inputs before deciding recovery was complete caught it.
+- The libarchive pair confirmed all three compiler variants. Both
+  recovery orders completed every scoped lane with exact signed reads and
+  clean verification after reopen. The metadata-first arm preserved the
+  bitpatch root with 14,440 B of peer payload versus 5,463,933 B for
+  digest-first. The two DEFLATE modes showed the same mechanism.
+- The in-scope process refused a competing shared store lock. Both
+  before-write and after-publish process cuts recovered the expected
+  generation. Qualified race cases also covered stream truncation, trailing
+  data, incorrect bytes, redirects, stale generation and DF4 invalidation.
 
 ## Continuation
 
-Track canonical authority faults separately from missing digests that
-the ordinary scan names. Study the compiled-root metadata that becomes
-unwalkable and explains a repair reporting digest success without serving
-the current object. Compare compatible signed closure preservation with
-one exact signed named-body stream into the local verified chunk plan.
-Keep rebinding offline and recheck generation before publication. Measure
-scaling, multi-base and snapshot behavior, test interruption and scope,
-then freeze the confirmation on the unopened pinned authentic histories.
+Libexpat was over the existing 8 MiB compiler limit. Preserve both sets of
+refusals. Run the newly registered independent libyaml pair using the same
+frozen policy and independently downloaded copies. Summarize actual transfer,
+storage, safety, and scope limitations before closing DF5.

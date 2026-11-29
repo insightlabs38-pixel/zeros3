@@ -35,3 +35,16 @@ GOMAXPROCS=2 ZEROS3_DF5_CONFIRMATION=/tmp/zeros3-df5-confirm-a \
 GOMAXPROCS=2 ZEROS3_DF5_CONFIRMATION=/tmp/zeros3-df5-confirm-b ZEROS3_DF5_REVERSE=1 \
   /tmp/zeros3-df5.test -test.v -test.run '^TestDF5AuthenticConfirmation$' -test.timeout=10m
 ```
+
+## Additional independent eligibility coverage
+
+Both libexpat archives exceeded the existing 8 MiB compiled input cap.
+Keep the three refusals from each copy as a boundary result. The libyaml
+0.2.4 and 0.2.5 upstream wire hashes are now registered in the manifest
+before compilation. Apply the unmodified recovery, comparison and
+fault protocol to this additional independent pair with reversed order.
+Do not change the size limit or retune on libarchive.
+
+Use `-test.run '^TestDF5AuthenticConfirmation$/^libyaml$'` for the
+additional pair only. Each directory must contain its own independently
+downloaded and verified wire archives.

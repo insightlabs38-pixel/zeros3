@@ -26,6 +26,7 @@ func TestDF5AuthenticConfirmation(t *testing.T) {
 	}{
 		{"libexpat", [2]string{"libexpat-2.6.2.tar.gz", "libexpat-2.6.3.tar.gz"}, [2]string{"fbd032683370d761ba68dba2566d3280a154f5290634172d60a79b24d366d9dc", "2dbff05dad8ccf08a24d2858c2c16802c22a22db6526db32ecb0fa17eea2ae61"}},
 		{"libarchive", [2]string{"libarchive-3.7.4.tar.gz", "libarchive-3.7.5.tar.gz"}, [2]string{"cf7fc85b9f663c06dc2b7036b7ee54d02712167e04b07bdcc4c27553abf2d6ff", "79b012035506c709495e982c36248253337c88e2e162636ec0505edff40f00d1"}},
+		{"libyaml", [2]string{"libyaml-0.2.4.tar.gz", "libyaml-0.2.5.tar.gz"}, [2]string{"02265e0229675aea3a413164b43004045617174bdb2c92bf6782f618f8796b55", "fa240dbf262be053f3898006d502d514936c818e422afdcf33921c63bed9bf2e"}},
 	} {
 		t.Run(family.name, func(t *testing.T) {
 			var archives [2][]byte
