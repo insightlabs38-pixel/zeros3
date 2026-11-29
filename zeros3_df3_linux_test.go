@@ -19,13 +19,13 @@ func df3Policy(lane string) OptimizePolicy {
 		Profile:    "archive", Canonical: true, Splice: true, Executables: true, SparseFiles: true, FastReencode: true,
 	}
 	p.CompiledTransforms = lane != "archive" && lane != "archive-packed" && lane != "archive-read" && lane != "archive-joint-read"
-	p.PackSmall = lane == "archive-packed" || lane == "archive-joint-read" || lane == "joint" || lane == "sequential" || lane == "joint-read" || lane == "joint-no-cohort"
-	p.JointPlacement = lane == "archive-joint-read" || lane == "joint" || lane == "joint-stock" || lane == "joint-read" || lane == "joint-no-cohort"
-	p.layoutNoCohort = lane == "joint-no-cohort"
-	if lane == "joint-read" || lane == "archive-read" || lane == "archive-joint-read" {
+	p.PackSmall = lane == "sequential-read" || lane == "joint-read-no-cohort" || lane == "archive-packed" || lane == "archive-joint-read" || lane == "joint" || lane == "sequential" || lane == "joint-read" || lane == "joint-no-cohort"
+	p.JointPlacement = lane == "joint-read-no-cohort" || lane == "archive-joint-read" || lane == "joint" || lane == "joint-stock" || lane == "joint-read" || lane == "joint-no-cohort"
+	p.layoutNoCohort = lane == "joint-no-cohort" || lane == "joint-read-no-cohort"
+	if lane == "sequential-read" || lane == "joint-read-no-cohort" || lane == "joint-read" || lane == "archive-read" || lane == "archive-joint-read" {
 		p.ReadWeight, p.WholeWeight = 2, 3
 	}
-	p.Oracle = p.JointPlacement && lane != "archive-joint-read"
+	p.Oracle = p.JointPlacement && lane != "archive-joint-read" && lane != "joint-read-no-cohort"
 	return p
 }
 
@@ -421,9 +421,9 @@ func TestDF3ServiceControls(t *testing.T) {
 	}
 }
 
-// Same read preferences on the incumbent candidate set separate selection
-// weights and packing from access gains that require a compiled option.
-func TestDF3ReadMatchedIncumbent(t *testing.T) {
+// Same read weights isolate candidate generation, joint placement and
+// cohort exchange at the signed-read frontier.
+func TestDF3ReadMatchedControls(t *testing.T) {
 	root := os.Getenv("ZEROS3_DF3_FIXTURES")
 	if root == "" || os.Getenv("ZEROS3_DF3_CONFIRM") == "" {
 		t.Skip("requires confirmation fixtures")
@@ -434,7 +434,7 @@ func TestDF3ReadMatchedIncumbent(t *testing.T) {
 		}
 		t.Run(r.family, func(t *testing.T) {
 			objs := df2Inputs(t, r.family, root+"/"+r.family, r.files...)
-			for _, lane := range []string{"archive-read", "archive-joint-read"} {
+			for _, lane := range []string{"archive-read", "archive-joint-read", "sequential-read", "joint-read-no-cohort"} {
 				t.Run(lane, func(t *testing.T) { df3History(t, r.family, lane, objs) })
 			}
 		})

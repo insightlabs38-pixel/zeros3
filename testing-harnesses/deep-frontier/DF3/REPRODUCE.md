@@ -18,7 +18,7 @@ ZEROS3_DF3_CONFIRM=1 go test -v -run '^TestDF3FixedBaselines$/^(jq|libevent)$' -
 ZEROS3_DF3_CONFIRM=1 ZEROS3_DF3_REVERSE=1 go test -v \
   -run '^TestDF3NativePanel$/^(jq|libevent)$/^n[24]$/^(archive|archive-packed|joint|joint-read)$' -timeout 25m .
 ZEROS3_DF3_CONFIRM=1 go test -v -run '^TestDF3ServiceControls$' -timeout 10m .
-ZEROS3_DF3_CONFIRM=1 go test -v -run '^TestDF3ReadMatchedIncumbent$' -timeout 15m .
+ZEROS3_DF3_CONFIRM=1 go test -v -run '^TestDF3ReadMatchedControls$' -timeout 15m .
 
 go test -race -run '^(TestDF3(CompiledOptimizer|AllocationThreshold)|TestGF7(TranslatedAuthority|PublicationCuts)|TestDF2(RelativeAuthorityNegotiation|CompactAuthorityEdges|LargeLegalFrame)|TestGF8CompiledSnapshotRepair|TestDF0GenericRepairDiscovery)$' -timeout 15m .
 go build .
