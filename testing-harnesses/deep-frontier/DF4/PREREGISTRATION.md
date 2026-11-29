@@ -15,3 +15,21 @@ Use known curl, nginx, jq or cmark and existing GF4 traces only for development.
 | libuv/libuv v1.49.2 | 388ffcf3370d4cf7c4b3a3205504eea06c4be5f9e80d2ab32d19f8235accc1cf |
 | ninja-build/ninja v1.11.1 | 31747ae633213f1eda3842686f83c2aa1412e0f5691d1c14dbbcc67fe7400cea |
 | ninja-build/ninja v1.12.1 | 821bdff48a3f683bc4bb3b6f0b5fe7b2d647cf65d52aeb63328c91a6c6df285a |
+
+## Confirmation coverage amendment
+
+Add the nearest earlier and later registered releases to both holdout families
+so each store contains four distinct authentic versions. Their exact pinned
+archives and independent fetch procedure are in `confirmation-fixtures.tsv`
+and `fetch-confirmation.sh`. The additions were downloaded and hashed only.
+
+Register two independent shift shapes before any timing on these families.
+Crossfade migrates demand progressively from version 1 to version 2 while
+native maintenance works. Alternating revisits versions in the sequence
+1, 3, 1, 2, 2, 3, 0, 1 in equal-width epochs. The supporting paced and
+signed revision traces supply queue and correctness controls. Use a 2 MiB
+cache cap on libuv and 384 KiB on Ninja, with the same cap for each lane
+within the family. Freeze the candidate and comparators separately after
+the development range and migration evidence, then run independent copies
+with reversed lane ordering. Keep any homogeneous palette selected by the
+optimizer in the results and report candidate applicability directly.

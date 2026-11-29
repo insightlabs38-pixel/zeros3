@@ -3,9 +3,13 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"io"
+	"net/http"
+	"net/http/httptest"
 	"sync"
+	"testing"
 	"time"
 )
 
@@ -25,6 +29,7 @@ type df4Overlay struct {
 
 type df4OverlayStats struct {
 	Hits, Misses, Inserted, Evicted, Refused uint64
+	RangeHits, RangeMisses                   uint64
 	Resident, Peak                           int
 }
 
@@ -41,15 +46,22 @@ type df4Demand struct {
 }
 
 func newDF4Overlay(policy string, limit int) *df4Overlay {
-	return &df4Overlay{cache: make(map[satReplayKey]*df4Body), seen: make(map[satReplayKey]df4Demand), policy: policy, limit: limit, flights: newSatReplay(true)}
+	return &df4Overlay{cache: make(map[satReplayKey]*df4Body), seen: make(map[satReplayKey]df4Demand), policy: policy, limit: limit, flights: newSatReplay(policy != "lru-unmerged")}
 }
 
 func (s *df4Overlay) serve(store *Store, ctx context.Context, bucket, key string, man *servedManifest) (objectReader, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	identity, replay := satWholePlan(store, bucket, key, man)
 	if replay == nil {
 		return nil, nil
 	}
 	s.mu.Lock()
+	if err := ctx.Err(); err != nil {
+		s.mu.Unlock()
+		return nil, err
+	}
 	s.clock++
 	if body := s.cache[identity]; body != nil {
 		s.stats.Hits++
@@ -57,7 +69,7 @@ func (s *df4Overlay) serve(store *Store, ctx context.Context, bucket, key string
 		body.refs++
 		s.note(identity)
 		s.mu.Unlock()
-		return &df4OverlayReader{body: body, cache: s}, nil
+		return &df4OverlayReader{body: body, cache: s, end: len(body.data)}, nil
 	}
 	s.stats.Misses++
 	s.note(identity)
@@ -70,6 +82,31 @@ func (s *df4Overlay) serve(store *Store, ctx context.Context, bucket, key string
 		}
 		return data, err
 	})
+}
+
+func (s *df4Overlay) serveRange(store *Store, ctx context.Context, bucket, key string, man *servedManifest, rng byteRange) (objectReader, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	identity, replay := satWholePlan(store, bucket, key, man)
+	if replay == nil {
+		return nil, nil
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	body := s.cache[identity]
+	if body == nil || rng.start < 0 || rng.start > rng.end || rng.end >= int64(len(body.data)) {
+		s.stats.RangeMisses++
+		return nil, nil
+	}
+	s.stats.RangeHits++
+	s.clock++
+	body.seq = s.clock
+	body.refs++
+	return &df4OverlayReader{body: body, cache: s, pos: int(rng.start), end: int(rng.end) + 1}, nil
 }
 
 func (s *df4Overlay) note(key satReplayKey) {
@@ -102,7 +139,7 @@ func (s *df4Overlay) insert(key satReplayKey, data []byte, elapsed int64) {
 	defer s.mu.Unlock()
 	n := cap(data)
 	if len(data) == 0 || n > s.limit || s.cache[key] != nil ||
-		s.policy != "lru" && s.seen[key].warm < 2 {
+		(s.policy == "two-hit" || s.policy == "rent") && s.seen[key].warm < 2 {
 		s.stats.Refused++
 		return
 	}
@@ -169,14 +206,15 @@ type df4OverlayReader struct {
 	body  *df4Body
 	cache *df4Overlay
 	pos   int
+	end   int
 }
 
 func (r *df4OverlayReader) next() ([]byte, error) {
-	if r.pos == len(r.body.data) {
+	if r.pos == r.end {
 		return nil, io.EOF
 	}
 	start := r.pos
-	r.pos = min(r.pos+repStreamPiece, len(r.body.data))
+	r.pos = min(r.pos+repStreamPiece, r.end)
 	return r.body.data[start:r.pos], nil
 }
 
@@ -188,4 +226,79 @@ func (r *df4OverlayReader) close() {
 	r.body.refs--
 	r.cache.mu.Unlock()
 	r.body = nil
+}
+
+func TestDF4OverlayChargePinnedReader(t *testing.T) {
+	cache := newDF4Overlay("lru", 80)
+	prior := satReplayKey{bucket: "b", key: "k", manifest: "old"}
+	current := satReplayKey{bucket: "b", key: "k", manifest: "new"}
+	payload := make([]byte, 40, 60)
+	cache.insert(prior, payload, 10)
+	cache.cache[prior].refs++
+	reader := &df4OverlayReader{body: cache.cache[prior], cache: cache}
+	cache.insert(current, payload, 10)
+	a, _ := cache.counts()
+	if a.Resident != 60 || a.Refused != 1 || cache.cache[current] != nil {
+		t.Fatalf("cache reused the pinned reader's budget: %+v", a)
+	}
+	reader.close()
+	cache.insert(current, payload, 10)
+	a, _ = cache.counts()
+	if cache.cache[prior] != nil || a.Resident != 60 || a.Peak != 60 || a.Evicted != 1 {
+		t.Fatalf("closed reader did not release its budget: %+v", a)
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	if _, err := cache.serve(nil, ctx, "b", "k", nil); err != context.Canceled {
+		t.Fatalf("canceled lookup returned %v", err)
+	}
+}
+
+func TestDF4RangeReuseTracksSignedRevision(t *testing.T) {
+	raw := gf2TarFixture(t, false)
+	base := gf2GzipFixture(t, raw, 1, 65<<10, "basis.tar")
+	target := gf2GzipFixture(t, raw, 9, 83<<10, "target.tar")
+	l := newAuthLab(t)
+	l.put("base", base)
+	l.put("target", target)
+	mustOK(t, l.s.ensureFeature(agFeature))
+	gf7Publish(t, l, base, target, l.man("base"), l.man("target"))
+	_, err := l.s.finishAuthorityArchive(t.Context(), 0)
+	mustOK(t, err)
+	overlay := newDF4Overlay("lru", 4<<20)
+	srv, signer := newTestServerAndSignerFor(t, l.s)
+	srv.researchReplay = func(ctx context.Context, bucket, key string, man *servedManifest) (objectReader, error) {
+		return overlay.serve(l.s, ctx, bucket, key, man)
+	}
+	srv.researchRange = func(ctx context.Context, bucket, key string, man *servedManifest, rng byteRange) (objectReader, error) {
+		return overlay.serveRange(l.s, ctx, bucket, key, man, rng)
+	}
+	server := httptest.NewServer(srv)
+	defer server.Close()
+	read := func(rng string, status int, want []byte) {
+		t.Helper()
+		headers := map[string]string{}
+		if rng != "" {
+			headers["Range"] = rng
+		}
+		resp := doSignedRequest(t, server.Client(), server.URL, signer, "GET", "/b/target", nil, headers)
+		defer resp.Body.Close()
+		got, err := io.ReadAll(resp.Body)
+		mustOK(t, err)
+		if resp.StatusCode != status || !bytes.Equal(got, want) {
+			t.Fatalf("range %q returned status %d and %d bytes, want %d and %d bytes", rng, resp.StatusCode, len(got), status, len(want))
+		}
+	}
+	read("bytes=0-127", http.StatusPartialContent, target[:128])
+	read("", http.StatusOK, target)
+	read("bytes=0-127", http.StatusPartialContent, target[:128])
+	read("bytes=-121", http.StatusPartialContent, target[len(target)-121:])
+	l.put("target", base)
+	read("bytes=0-127", http.StatusPartialContent, base[:128])
+	read("", http.StatusOK, base)
+	cache, flights := overlay.counts()
+	if cache.RangeHits != 2 || cache.RangeMisses != 1 || flights.Producers != 1 {
+		t.Fatalf("expected 2 range hits, 1 range miss and 1 producer, got %+v %+v", cache, flights)
+	}
+	l.verifyOK("DF4 range cache revision replacement")
 }

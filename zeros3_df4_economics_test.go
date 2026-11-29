@@ -29,10 +29,11 @@ func df4Hindsight(costs []df4EpochCost, moves df4MoveCost) float64 {
 
 // The policy observes an epoch before updating its next action. A one-epoch
 // burst cannot immediately become the same epoch's durable write.
-func df4Online(costs []df4EpochCost, moves df4MoveCost, mode string) (float64, int) {
+func df4Online(costs []df4EpochCost, moves df4MoveCost, mode string) (float64, [df4EconomicStates]int) {
 	var total float64
 	var debt df4EpochCost
-	at, switches := 0, 0
+	var switches, consecutive [df4EconomicStates]int
+	at := 0
 	for _, observed := range costs {
 		total += observed[at]
 		next := at
@@ -45,6 +46,16 @@ func df4Online(costs []df4EpochCost, moves df4MoveCost, mode string) (float64, i
 			switch mode {
 			case "immediate":
 				benefit -= moves[at][to]
+			case "consecutive":
+				benefit -= moves[at][to]
+				if benefit > 0 {
+					consecutive[to]++
+				} else {
+					consecutive[to] = 0
+				}
+				if consecutive[to] < 2 {
+					continue
+				}
 			case "rent":
 				debt[to] = max(0, debt[to]+benefit)
 				benefit = debt[to] - moves[at][to] - moves[to][at]
@@ -57,9 +68,10 @@ func df4Online(costs []df4EpochCost, moves df4MoveCost, mode string) (float64, i
 		}
 		if next != at {
 			total += moves[at][next]
-			switches++
+			switches[next]++
 			at = next
 			debt = df4EpochCost{}
+			consecutive = [df4EconomicStates]int{}
 		}
 	}
 	return total, switches
@@ -83,7 +95,7 @@ func TestDF4HindsightOracle(t *testing.T) {
 	if got := df4Hindsight(costs, moves); got != want {
 		t.Fatalf("hindsight %.3f differs from enumerated minimum %.3f", got, want)
 	}
-	for _, policy := range []string{"keep", "immediate", "rent"} {
+	for _, policy := range []string{"keep", "immediate", "consecutive", "rent"} {
 		if cost, _ := df4Online(costs, moves, policy); cost < want {
 			t.Fatalf("online %s priced %.3f below hindsight %.3f", policy, cost, want)
 		}

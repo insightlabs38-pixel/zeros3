@@ -19507,6 +19507,9 @@ type Server struct {
 	// Experimental whole-read scheduling is installed only by research
 	// harnesses before serving. Authorization and object selection precede it.
 	researchReplay func(context.Context, string, string, *servedManifest) (objectReader, error)
+	// Experimental range reuse consults an already-verified body. The ordinary
+	// range reader remains responsible for a miss.
+	researchRange func(context.Context, string, string, *servedManifest, byteRange) (objectReader, error)
 
 	store  *Store
 	creds  Credentials
@@ -20297,6 +20300,14 @@ func (srv *Server) streamObject(ctx context.Context, w http.ResponseWriter, buck
 	if !partial && srv.researchReplay != nil {
 		var err error
 		rd, err = srv.researchReplay(ctx, bucket, key, man)
+		if err != nil {
+			writeGetObjectError(w, bucket, key, err)
+			return
+		}
+	}
+	if partial && srv.researchRange != nil {
+		var err error
+		rd, err = srv.researchRange(ctx, bucket, key, man, rng)
 		if err != nil {
 			writeGetObjectError(w, bucket, key, err)
 			return
