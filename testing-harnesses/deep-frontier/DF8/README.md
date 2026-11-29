@@ -133,3 +133,163 @@ read and depended on recursively producing prior compressed wire.
 The detached tape accesses independent records. The GF3 384 KiB
 byte-phrase lane used 16,633,856 B on curl under its native locality
 bank. [Development receipts](results/) · [Composed control](../DF2/README.md)
+
+## Independent eligibility and different release structure
+
+GNU patch has far less demonstrated long-phrase recurrence than curl.
+With the same 128-boundary typed projection, 150,124 of 2,098,426
+decisions were covered by phrases found in multiple releases.
+Only 63,603 had three-release support. More source entropy or faster
+rule navigation would still leave most of this catalog target-private.
+The oldest and adjacent native GF7 controls also carry substantial
+original wire for their smaller reconstruction coverage.
+
+The original GNU M4 run stopped at the existing 4,096-block limit.
+Both 1.4.19 and 1.4.20 refuse at that limit. Release 1.4.18 has 4,049
+blocks and parses, yet the shared detached recipe is 377,925 B after
+index compression and 3,870,097 B expanded. It exceeds the
+256 KiB native direct-record limit. The native wire-preserving
+standalone catalog validates that pair by storing its directory in
+bounded parts. The native flat tape also fit through the old index
+limit. These results separate a format eligibility limit from a
+lack of repetition. Within the eligible pair, 254,580 of 2,189,609
+typed decisions have two-version support under the registered parse.
+
+For the complete M4 history the actual native CDC store used
+10,330,112 B and allocation-priced archive used 5,861,376 B.
+All later compressed replay refusals are recorded. The final M4
+mixed control was stopped after its planner context deadline
+without an optimizer report, after the complete history had already
+refused the detached token lanes. The preregistered gawk reserve
+retains a separate long-history comparison.
+
+### Repeated principal comparisons
+
+The original GNU patch run and its reverse-order repeat gave identical
+allocation results in all 60 native state receipts. All 30 comparable
+M4 pair receipts also matched with the amended refusal routing.
+Exact signed request counts include isolated first requests for each
+size and the two common 22-query rounds per lane.
+
+| History and lane | Visible (B) | Pruned (B) |
+| --- | ---: | ---: |
+| Patch, two, CDC | 2,326,528 | 1,220,608 |
+| Patch, two, archive | 1,658,880 | 1,552,384 |
+| Patch, two, relative oldest | 2,535,424 | 2,531,328 |
+| Patch, two, detached flat tape | 2,777,088 | 1,478,656 |
+| Patch, two, shared detached cells | 2,846,720 | 1,953,792 |
+| Patch, three, CDC | 3,743,744 | 1,445,888 |
+| Patch, three, archive | 2,523,136 | 2,310,144 |
+| Patch, three, relative oldest | 4,333,568 | 2,932,736 |
+| Patch, three, detached flat tape | 4,481,024 | 1,757,184 |
+| Patch, three, shared detached cells | 4,530,176 | 1,880,064 |
+| M4, two, CDC | 3,862,528 | 2,039,808 |
+| M4, two, archive | 2,580,480 | 2,482,176 |
+| M4, two, detached flat tape | 4,403,200 | 2,564,096 |
+
+The mixed planner chose stock CDC for the Patch cohorts under the
+read-priced policy. The more costly native detached arms could still
+beat relative GF7 on retirement space, but ordinary CDC used less
+space and replay work on the same pruned survivors. The measured
+whole-history archive remains a separate smaller but slower point.
+The M4 shared variant's latest target stayed on CDC because of the
+recipe refusal. Its measured allocation includes the earlier
+independently published source candidate.
+
+### Long-history reserve
+
+All four preregistered gawk releases fit the existing compiler limits.
+At parameter 128, 7,322,414 of 14,639,904 typed decisions had
+two-version support and 2,082,734 had four-version support. Both
+download orders produced identical native allocation for every lane
+and retention phase.
+
+| Four gawk releases | Visible (B) | Snapshot (B) | Pruned (B) |
+| --- | ---: | ---: | ---: |
+| CDC | 25,239,552 | 25,243,648 | 6,291,456 |
+| Archive | 9,744,384 | 9,748,480 | 9,015,296 |
+| Relative GF7, oldest | 19,279,872 | 19,251,200 | 11,247,616 |
+| Shared detached cells | 19,578,880 | 19,537,920 | 10,018,816 |
+
+The detached lane costs 299,008 additional visible bytes against
+relative oldest. It frees 1,228,800 B of the original relative
+retirement cost. On the two warmed signed rounds it used approximately
+874–925 ms of process CPU against 1,003–1,039 ms. Warm 4 KiB medians
+were 0.725–0.779 ms against 1.007–1.149 ms, and whole medians were
+133–135 ms against 144–150 ms. The standalone cold whole traces do
+not demonstrate the same improvement. Archive remains smaller for
+full-history retention and uses much more replay CPU on this host.
+For a single pruned target, CDC used less space and less CPU.
+
+Across the comparable Patch, M4 pair and gawk repeats, all 102 native
+allocated-byte receipts matched. The signed traces verified 3,196
+observations, apart from the extra one-order M4 baseline, publisher
+integration tests and the sampled heap diagnostics.
+
+A separate instrumented Patch trace sampled live Go heap objects at
+20 ms intervals, alongside total request allocation. Across its two
+mixed rounds, visible sampled peaks were up to 43.4 MB for CDC,
+76.3 MB for archive, 48.0 MB for relative oldest and 43.4 MB for the
+shared detached tape. Opening independently and prior allocation
+leave different starting conditions. These are sampled host peaks,
+with precise phase inputs and start values in the receipts.
+
+### Block-boundary sensitivity
+
+Allowing the nominal 128-boundary shape diagnostic to continue across
+Huffman block boundaries increased M4 pair coverage from 254,580 to
+263,765 decisions out of 2,189,609. On GNU patch it fell from 150,124
+to 147,259 out of 2,098,426. These are alternative disjoint parses
+within each gzip member, with stored blocks still breaking the
+sequence. Under this particular parser, removing the artificial
+restart cut did not expose a large hidden portfolio on either
+confirmation lineage.
+
+## Native decision and qualification
+
+Retain the shared overlapping-cell compiler as a callable opt-in
+capability in `zeros3.go` through `prepareDetachedDeflate`. Callers
+order and price a bounded cohort and use the existing stage,
+proof, publication, capability, repair and reclamation paths.
+The compiler verifies input manifest sizes and hashes, observes
+cancellation and checks existing representation bounds before returning
+any candidate set. It emits the existing relative translation format.
+On both development families it produced exactly the frozen root
+and every immutable byte record across seven targets. It handled the
+two M4 limits without publication. The extracted engine reproduced
+the independent gawk sizes and verified exact signed output after
+native reopen and retention. Isolated gawk compiler and proof
+CPU were about 4.62 s and 0.61 s for all four inputs on this host.
+There is no new automatic candidate-selection policy.
+
+This is a specialized visible-history/access and retirement trade-off.
+It depends on enough recurrence to reuse compact decision cells and
+on reconstructing the visible anchor from those same cells. The
+architecture can release complete original wire inputs without
+recursively generating earlier objects. The independent results
+show the continued cost of materializing explicit decisions,
+private packet bytes after a release shift, and short native
+block/record limits. Flat detached, standalone typed grammar, cut
+selection, alternative sources and bitspan prototypes remain
+isolated research controls.
+
+## Implications for subsequent review
+
+- **DF9** should optimize over fixed native and detached candidates
+  with explicit page activation costs. A shorter private program
+  can activate more physical bytes. Keep selection quality separate
+  from candidate coverage, and compare short- and long-span choices
+  against available raw fallbacks.
+- **DF10** should separate source decoding, target emission, record
+  reads and hash verification with isolated cold requests. A smaller
+  warm range in this experiment still decodes synthetic source
+  codewords and replays an authenticated block. High block counts
+  also expose a separate index-layout limit.
+- **DF11** should measure residual coding only against the complete
+  retained basis. Curl's approximately 40 KB of corrections require a
+  1.88 MB detached distance witness for the aligned regions. Coding a
+  smaller correction stream can leave that structural cost intact.
+
+DF8 closes with the qualified specialized engine path and the
+negative results for general detached-phrase or grammar substitution.
+[Native and standalone receipts](results/) · [Reproduction](REPRODUCE.md)

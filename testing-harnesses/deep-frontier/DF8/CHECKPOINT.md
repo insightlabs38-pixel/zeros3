@@ -1,47 +1,40 @@
 # DF8 checkpoint
 
-Status OPEN. Only DF8 is authorized. The five-hour reminder is enabled.
-The [frozen protocol](CONFIRMATION.md) preserves the selected lanes.
+Status CLOSED. The qualified result is a specialized native opt-in
+compiler for immutable shared DEFLATE decision cells. Owner review
+precedes DF9. [Report](README.md) · [Reproduction](REPRODUCE.md)
 
-## Verified development findings
+## Durable progression
 
-- `2b15a6b` preregistered the task, audited the literature and prior
-  storage paths, and pinned original and independent inflated digests.
-- `8dda6ad` byte-verified seven authentic gzip streams and measured
-  their decision fields. On four curl releases, 128-boundary typed
-  shape covered 72.4% with two-version support and 33.3% with
-  four-version support. Exact support was 58.6% and 15.0%.
-- Curl's short matched-shape pair needed 39,762 B of packed distance
-  corrections and 1,876,342 B of distance witness for those regions.
-  Cross-release matched shape fell to 38.1%. Independent distance
-  phrases priced 7,112,958 B before skeleton, indexing or packing.
-- The fixed-page minimum-cut formulation was checked by exhaustive
-  enumeration. At 128, the best bitspan flat and hierarchy lanes
-  both allocated 14,753,792 B on four curl releases. Hierarchy
-  can reduce private locators while carrying the same leaf pages.
-- Matching incumbent runs with overlapping detached cells improved
-  visible curl from 16,289,792 B to 11,530,240 B. Reconstructing
-  the visible source itself from the same synthetic cells brought
-  it to 7,573,504 B. Relative oldest was 7,360,512 B and archive
-  6,455,296 B. After prune the detached result was 5,566,464 B.
-- Native detached source IDs exclude the original compressed CDC
-  records. The existing reader proved, exported, imported and
-  identified the detached dependencies using scoped repair discovery.
-  A previous binary deep-verified the detached store.
+- `2b15a6b` registered the protocol, literature, prior engine paths and
+  authentic fixture hashes. `8dda6ad` verified output and profiled fields.
+- `f6cd872` froze candidate choice before independent confirmation.
+  `609ff62` and `3a445f9` recorded existing native limits and fallback.
+  `6c649ee` preserved development and the first confirmation pass.
+- `ee62aed` extracted the shared cell compiler into the native engine.
+  Across seven curl and Lua targets it emitted the frozen prototype's
+  exact roots and record bytes. The existing format and defaults hold.
 
-## Confirmation in progress
+## Evidence and limits
 
-The frozen candidate selection is `f6cd872`. The initial run preserves
-M4's 4,096-block parser refusal and the completed GNU patch subtests.
-M4 1.4.19 and 1.4.20 exceed the cap. The eligible pair also exposed
-a native recipe refusal for the overlapping tape on M4 1.4.18.
-The amended drivers retain these cases and use ordinary CDC fallback
-on rejected candidates. No candidate tuning followed the freeze.
+- Both gawk orders reproduced 19,578,880 B visible and 10,018,816 B
+  after retirement, snapshot expiry, prune and GC. Against relative
+  oldest, the visible premium was 299,008 B and the pruned saving
+  was 1,228,800 B. Warm 4 KiB medians were 0.725–0.779 ms versus
+  1.007–1.149 ms. Archive led full-history allocation and CDC led
+  the isolated surviving target.
+- GNU patch, the eligible GNU M4 pair and gawk matched in all 102
+  comparable allocation receipts and verified 3,196 signed observations.
+  Sparse sharing limited Patch. M4 hit distinct block and recipe
+  bounds. Its full-history mixed baseline stopped at the planner
+  deadline without a result. The preregistered gawk reserve supplied
+  the complete independent long-history comparison.
+- The flat and bounded grammar controls charged all used pages,
+  private records and navigation. They shared too little of the
+  expensive terminal decisions to compete with native archive.
+- Focused race, exact whole and ranges, reopen, durability lifecycle,
+  Lua export/import and scoped dependency discovery, older-reader
+  deep verification and single-file build all passed.
 
-## Next
-
-Complete the reverse GNU patch and eligible M4 pair runs. Use the
-preregistered gawk reserve for the long-history token comparison.
-Run the focused old-reader, closure, malformed data and race checks.
-Compare the dependency costs and access results before deciding
-whether the reusable native engine warrants a new encoder.
+DF9–DF11 design implications are in the report. This checkpoint
+authorizes no further batch work. [Raw receipts](results/)
