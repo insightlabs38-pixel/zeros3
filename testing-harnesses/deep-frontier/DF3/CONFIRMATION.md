@@ -13,3 +13,5 @@ Before any confirmation run, the read model was made symmetric for already-publi
 The additional matched incumbent comparison uses the exact access weights above on the native archive candidate set, once with its stock physical policy and once with the same joint placement objective. This is a control for interpreting the access-weighted finalist. It leaves the frozen candidate policy and principal confirmation inputs intact.
 
 The read-matched control also tests the enlarged candidate set with sequential packing and with cohort exchange disabled. These additional diagnostic arms assign credit for a mixed read frontier. They do not change the frozen finalist or any weights.
+
+Cohort exchange is exposed separately under `-cohort-exchange`. The main confirmation checkout has the earlier ablation switch. The lanes preserve identical enablement semantics after exposing the explicit flag. The report distinguishes this exploratory search from the physical placement objective.

@@ -21,7 +21,7 @@ func df3Policy(lane string) OptimizePolicy {
 	p.CompiledTransforms = lane != "archive" && lane != "archive-packed" && lane != "archive-read" && lane != "archive-joint-read"
 	p.PackSmall = lane == "sequential-read" || lane == "joint-read-no-cohort" || lane == "archive-packed" || lane == "archive-joint-read" || lane == "joint" || lane == "sequential" || lane == "joint-read" || lane == "joint-no-cohort"
 	p.JointPlacement = lane == "joint-read-no-cohort" || lane == "archive-joint-read" || lane == "joint" || lane == "joint-stock" || lane == "joint-read" || lane == "joint-no-cohort"
-	p.layoutNoCohort = lane == "joint-no-cohort" || lane == "joint-read-no-cohort"
+	p.CohortExchange = p.JointPlacement && lane != "joint-no-cohort" && lane != "joint-read-no-cohort"
 	if lane == "sequential-read" || lane == "joint-read-no-cohort" || lane == "joint-read" || lane == "archive-read" || lane == "archive-joint-read" {
 		p.ReadWeight, p.WholeWeight = 2, 3
 	}

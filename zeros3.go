@@ -73338,6 +73338,7 @@ func runAuthority(args []string) {
 	wholeReadBudget := fs.Float64("whole-read-budget", 0, "optimize: maximum modeled whole-read cost relative to ordinary CDC")
 	packSmall := fs.Bool("pack-small", false, "optimize finalize: pack small cohorts when measured savings cover their rewrite")
 	jointPlacement := fs.Bool("joint-placement", false, "optimize: include pack allocation and small-cohort placement in representation selection")
+	cohortExchange := fs.Bool("cohort-exchange", false, "optimize: try additional shared-source group moves with joint placement")
 	compiledTransforms := fs.Bool("compiled-transforms", false, "optimize: include exact compressed-output transform candidates")
 	retainCanonicalPlans := fs.Bool("retain-canonical-plans", false, "optimize apply: reuse bounded verified canonical recipe components")
 	sparseFiles := fs.Bool("sparse-files", false, "optimize: also price sparse 1–32 MiB file deltas using same-bucket nonzero pages")
@@ -73559,7 +73560,7 @@ func runAuthority(args []string) {
 			PriceCurrentStorage: *priceCurrent, CodecReplay: *codecReplay}, Profile: *profile, ReadWeight: *readWeight, ReadBudget: *readBudget, Algorithm: *algorithm,
 			Discovery: *discovery, AnchorBytes: *anchorBytes, Canonical: *canonical || *execs, Executables: *execs, Splice: *splice, MaxTargets: *maxTargets,
 			FastReencode: *fastReencode, RetainDeltaPlans: *retainDeltaPlans, SparseFiles: *sparseFiles,
-			MigrationWeight: *migrationWeight, WholeWeight: *wholeReadWeight, WholeBudget: *wholeReadBudget, RetainCanonicalPlans: *retainCanonicalPlans, CompiledTransforms: *compiledTransforms, PackSmall: *packSmall, JointPlacement: *jointPlacement}
+			MigrationWeight: *migrationWeight, WholeWeight: *wholeReadWeight, WholeBudget: *wholeReadBudget, RetainCanonicalPlans: *retainCanonicalPlans, CompiledTransforms: *compiledTransforms, PackSmall: *packSmall, JointPlacement: *jointPlacement, CohortExchange: *cohortExchange}
 		var hintSeconds float64
 		if *indexedDiscovery && pol.AllowDelta {
 			start := time.Now()
@@ -73730,7 +73731,7 @@ type OptimizePolicy struct {
 	Discovery            string                              `json:"discovery"`         // candidate discovery: region (B7) | sketch (B6)
 	AnchorBytes          int                                 `json:"anchor_bytes"`      // windowed bases: bytes per COPY anchor (B7 default 8; 1024 = B6)
 	PackSmall            bool                                `json:"pack_small,omitempty"`
-	layoutNoCohort       bool                                // ablation: use ordinary search with the same joint layout objective
+	CohortExchange       bool                                `json:"cohort_exchange,omitempty"`
 	JointPlacement       bool                                `json:"joint_placement,omitempty"`
 	CompiledTransforms   bool                                `json:"compiled_transforms,omitempty"`
 	FastReencode         bool                                `json:"fast_reencode,omitempty"`
@@ -77008,7 +77009,7 @@ func (g *rgGraph) solve(alg string, readWeight float64) (*rgEval, int) {
 				restoreSel(e, part, generic)
 			}
 		}
-		if alg == "global" && g.pol.JointPlacement && !g.pol.layoutNoCohort {
+		if alg == "global" && g.pol.JointPlacement && g.pol.CohortExchange {
 			e.exchangeCompiledCohorts(part)
 		}
 		// Preserve a valid current selection when a search loses it. Archive
