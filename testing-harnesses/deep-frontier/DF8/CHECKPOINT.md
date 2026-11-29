@@ -29,10 +29,19 @@ The [frozen protocol](CONFIRMATION.md) preserves the selected lanes.
   identified the detached dependencies using scoped repair discovery.
   A previous binary deep-verified the detached store.
 
+## Confirmation in progress
+
+The frozen candidate selection is `f6cd872`. The initial run preserves
+M4's 4,096-block parser refusal and the completed GNU patch subtests.
+M4 1.4.19 and 1.4.20 exceed the cap. The eligible pair also exposed
+a native recipe refusal for the overlapping tape on M4 1.4.18.
+The amended drivers retain these cases and use ordinary CDC fallback
+on rejected candidates. No candidate tuning followed the freeze.
+
 ## Next
 
-Run the frozen GNU M4 and GNU patch histories twice. Compare exact
-physical and signed standalone access costs to the native incumbent.
-Determine whether the overlapping detached cells establish a
-defensible operating region worthy of a reusable native encoder.
-Preserve the standalone grammar and negative evidence separately.
+Complete the reverse GNU patch and eligible M4 pair runs. Use the
+preregistered gawk reserve for the long-history token comparison.
+Run the focused old-reader, closure, malformed data and race checks.
+Compare the dependency costs and access results before deciding
+whether the reusable native engine warrants a new encoder.
