@@ -421,3 +421,32 @@ func TestDF6UnwrappedProjectionControl(t *testing.T) {
 		})
 	}
 }
+
+func TestDF6ProjectedOptimizerEligibility(t *testing.T) {
+	root := os.Getenv("ZEROS3_DF6_DEVELOPMENT")
+	if root == "" {
+		t.Skip("requires DF6 development archive pins")
+	}
+	families := df6Fixtures(t, "dev")
+	for _, family := range []string{"jq", "zstd"} {
+		t.Run(family, func(t *testing.T) {
+			l := newAuthLab(t)
+			mustOK(t, l.s.ensureFeature(agFeature))
+			for i, f := range families[family] {
+				raw := f.read(t, root)
+				projected, err := prepareZstdWindowProjection(t.Context(), raw)
+				mustOK(t, err)
+				l.put(fmt.Sprintf("normalized/%02d", i), projected.wire)
+			}
+			policy := df3Policy("archive-joint-read")
+			policy.ReadWeight, policy.WholeWeight, policy.Apply = 0, 0, false
+			found, err := l.s.AuthorityOptimize(t.Context(), policy)
+			mustOK(t, err)
+			if found.Canon == nil {
+				t.Fatal("native eligibility comparison did not reach the canonical planner")
+			}
+			df0Log(t, "DF6OPT_ELIGIBILITY", map[string]any{"family": family, "canon": found.Canon,
+				"options": found.Options, "changes": found.Changes, "selected": found.Planned, "direct": found.CDCOnly})
+		})
+	}
+}

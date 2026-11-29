@@ -1,0 +1,25 @@
+=== RUN   TestDF6WindowProjectionBounds
+=== RUN   TestDF6WindowProjectionBounds/concat
+=== RUN   TestDF6WindowProjectionBounds/truncated
+=== RUN   TestDF6WindowProjectionBounds/wide-bound
+=== RUN   TestDF6WindowProjectionBounds/dictionary
+=== RUN   TestDF6WindowProjectionBounds/native
+=== RUN   TestDF6WindowProjectionBounds/checksum
+--- PASS: TestDF6WindowProjectionBounds (0.03s)
+    --- PASS: TestDF6WindowProjectionBounds/concat (0.00s)
+    --- PASS: TestDF6WindowProjectionBounds/truncated (0.01s)
+    --- PASS: TestDF6WindowProjectionBounds/wide-bound (0.00s)
+    --- PASS: TestDF6WindowProjectionBounds/dictionary (0.00s)
+    --- PASS: TestDF6WindowProjectionBounds/native (0.00s)
+    --- PASS: TestDF6WindowProjectionBounds/checksum (0.01s)
+=== RUN   TestDF6ProjectedEntropyRefusal
+--- PASS: TestDF6ProjectedEntropyRefusal (0.45s)
+=== RUN   TestDF6ProjectedOldReader
+DF6OLDREADER {"code":0,"deep_verification":true,"release":"jq-1.7.1-2-x86_64.pkg.tar.zst"}
+--- PASS: TestDF6ProjectedOldReader (1.65s)
+=== RUN   TestRepStructuredZstdWindowBeforeAllocation
+--- PASS: TestRepStructuredZstdWindowBeforeAllocation (0.00s)
+=== RUN   TestRepStructuredZstdAdmissionBounds
+--- PASS: TestRepStructuredZstdAdmissionBounds (0.00s)
+PASS
+ok  	zeros3	3.179s
