@@ -136,7 +136,7 @@ func df8TapeCorrect(t *testing.T, def *df8Definition, use df8Use, packet []byte)
 
 // The source address space is a concatenation of independent synthetic
 // decision pages. It holds neither the original gzip bytes nor plaintext.
-func df8TapeAuthority(t *testing.T, catalog *df8Physical, tape df8Tape, v int, target df0Object, manifest manifestV1) *compiledAuthCandidate {
+func df8TapeAuthority(t *testing.T, catalog *df8Physical, tape df8Tape, v int, target df0Object, manifest manifestV1) (*compiledAuthCandidate, error) {
 	t.Helper()
 	plan := catalog.plans[v]
 	idx := translateIndex{Size: len(target.raw), Header: plan.header, HeaderLen: len(plan.header),
@@ -218,7 +218,7 @@ func df8TapeAuthority(t *testing.T, catalog *df8Physical, tape df8Tape, v int, t
 	}
 	source(make([]byte, 8))
 	if idx.BaseSize > bitPatchMaxObject || len(idx.Sources) > bitPatchMaxSourceRecords {
-		t.Fatalf("detached tape exceeds native translator bound: %d bytes, %d parts", idx.BaseSize, len(idx.Sources))
+		return nil, fmt.Errorf("%w: detached tape has %d bytes and %d parts", errRepLimit, idx.BaseSize, len(idx.Sources))
 	}
 
 	var rawFrames, packetPacked int
@@ -245,13 +245,19 @@ func df8TapeAuthority(t *testing.T, catalog *df8Physical, tape df8Tape, v int, t
 	recipe := binary.LittleEndian.AppendUint32(nil, 10)
 	recipe = append(recipe, translateRelativeMode)
 	recipe = append(recipe, xdDeflate(raw, packPriceLevel)...)
+	if len(recipe) > repDirectMax || len(raw) > 4<<20 {
+		return nil, fmt.Errorf("%w: detached index is %d B on disk and %d B expanded", errRepLimit, len(recipe), len(raw))
+	}
+	if _, err := parseDeflateTranslate(recipe); err != nil {
+		return nil, err
+	}
 	rep := repObject{Kind: repKindDeflateTranslate, Size: int64(len(target.raw)), Members: members, Recipe: recipe}
 	wire, err := rep.marshal()
 	mustOK(t, err)
 	id := sha256.Sum256(wire)
 	out.records[id] = wire
 	out.root = &repRoot{Rep: id, ObjSHA: idx.Root, ObjSize: int64(idx.Size), ManifestUUID: manifest.ManifestUUID}
-	return out
+	return out, nil
 }
 
 func df8RunTape(t *testing.T, split, env string, average int) {
@@ -300,14 +306,18 @@ func df8TapeHistory(t *testing.T, family, lane string, input []df8Compressed, ob
 			if i == 0 && lane == "detached-tape-anchor-cdc" {
 				continue
 			}
-			c := df8TapeAuthority(t, &catalog, tape, i, object, l.man(object.key))
+			c, err := df8TapeAuthority(t, &catalog, tape, i, object, l.man(object.key))
+			if err != nil {
+				df0Log(t, "DF8_CONTROL_REFUSAL", map[string]any{"family": family, "lane": lane, "key": object.key, "error": err.Error()})
+				continue
+			}
 			df8AssertDetached(t, l, objects, c)
 			df0Log(t, "DF8_CONTROL_PHASE", map[string]any{"family": family, "lane": lane, "key": object.key, "phase": "compile",
 				"wall_ns": time.Since(start).Nanoseconds(), "cpu_ns": (fb13CPU() - cpu).Nanoseconds()})
 			start, cpu = time.Now(), fb13CPU()
 			mustOK(t, l.s.stageCompiledAuthority(ctx, c, 0))
 			rec := &authRecord{SHA: c.root.ObjSHA, Size: c.root.ObjSize, Gen: 1, Form: authFormRep, Root: c.root}
-			_, _, err := l.s.authProveContext(ctx, rec, nil, 0)
+			_, _, err = l.s.authProveContext(ctx, rec, nil, 0)
 			mustOK(t, err)
 			df0Log(t, "DF8_CONTROL_PHASE", map[string]any{"family": family, "lane": lane, "key": object.key, "phase": "stage-and-proof",
 				"wall_ns": time.Since(start).Nanoseconds(), "cpu_ns": (fb13CPU() - cpu).Nanoseconds()})
@@ -539,11 +549,12 @@ func TestDF8DetachedTapeExactTransfer(t *testing.T) {
 	catalog := df8IncumbentCatalog(t, input, "detached-overlap-runs")
 	tape := df8DecisionTape(t, &catalog, true)
 	target := objects[1]
-	c := df8TapeAuthority(t, &catalog, tape, 1, target, l.man(target.key))
+	c, err := df8TapeAuthority(t, &catalog, tape, 1, target, l.man(target.key))
+	mustOK(t, err)
 	df8AssertDetached(t, l, objects, c)
 	mustOK(t, l.s.stageCompiledAuthority(t.Context(), c, 0))
 	record := &authRecord{SHA: c.root.ObjSHA, Size: c.root.ObjSize, Gen: 1, Form: authFormRep, Root: c.root}
-	_, _, err := l.s.authProveContext(t.Context(), record, nil, 0)
+	_, _, err = l.s.authProveContext(t.Context(), record, nil, 0)
 	mustOK(t, err)
 	mustOK(t, l.s.authPublish(record))
 	dst := newAuthLab(t)

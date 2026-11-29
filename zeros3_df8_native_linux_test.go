@@ -148,7 +148,7 @@ func df8SignedHistoryRead(t *testing.T, l *authLab, family, lane, state string, 
 			l.close()
 			cold := df0DropPages(t, l.dir)
 			l.open()
-			row := df0SignedRun(t, l, last, []df0Query{first}, 1, false)
+			row := df8MeasuredSigned(t, l, last, []df0Query{first})
 			row["family"], row["lane"], row["state"], row["versions"] = family, lane, state, n
 			row["cold_class"], row["initial_eviction"] = first.kind, cold
 			df0Log(t, "DF8_SIGNED_COLD", row)
@@ -163,13 +163,33 @@ func df8SignedHistoryRead(t *testing.T, l *authLab, family, lane, state string, 
 		if round == 1 {
 			slices.Reverse(q)
 		}
-		row := df0SignedRun(t, l, last, q, 1, false)
+		row := df8MeasuredSigned(t, l, last, q)
 		row["family"], row["lane"], row["state"], row["versions"], row["round"] = family, lane, state, n, round
 		if round == 0 {
 			row["initial_eviction"] = eviction
 		}
 		df0Log(t, "DF8_SIGNED", row)
 	}
+}
+
+func df8MeasuredSigned(t *testing.T, l *authLab, object df0Object, q []df0Query) (result map[string]any) {
+	t.Helper()
+	if os.Getenv("ZEROS3_DF8_HEAP") != "1" {
+		return df0SignedRun(t, l, object, q, 1, false)
+	}
+	var start runtime.MemStats
+	runtime.ReadMemStats(&start)
+	done, peak := make(chan struct{}), make(chan uint64, 1)
+	go df4HeapPeak(done, peak)
+	defer func() {
+		close(done)
+		high := <-peak
+		if result != nil {
+			result["heap_start_bytes"] = start.HeapAlloc
+			result["heap_peak_sampled_bytes"] = high
+		}
+	}()
+	return df0SignedRun(t, l, object, q, 1, false)
 }
 
 func TestDF8DevelopmentNativeControls(t *testing.T) {

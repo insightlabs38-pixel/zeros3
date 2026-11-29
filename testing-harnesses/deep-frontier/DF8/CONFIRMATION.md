@@ -67,3 +67,13 @@ GOMAXPROCS=2 ZEROS3_DF8_ISOLATE_COLD=1 ZEROS3_DF8_RESERVE=/tmp/df8-reserve-a \
 GOMAXPROCS=2 ZEROS3_DF8_ISOLATE_COLD=1 ZEROS3_DF8_RESERVE=/tmp/df8-reserve-b ZEROS3_DF8_REVERSE=1 \
   /tmp/df8.test -test.v -test.run '^TestDF8ReserveConfirmation$/^gawk$/^n4$/^(cdc|archive|relative-oldest|detached-overlap-shared)$' -test.timeout=12m
 ```
+
+M4 1.4.20 also reaches the parser cap. The first eligible-pair run
+exposed a separate native recipe validator refusal on M4 1.4.18
+for the overlapping tape. Keep the candidate rule fixed and record
+the refusal as a normal CDC fallback for the affected target.
+Retain the original run. Repeat unaffected choices independently.
+The complete M4 physical baseline uses the initial amended run,
+with the eligible pair repeated in reverse. Use gawk for the
+second long-history token comparison. Treat separately sampled
+heap peaks as instrumented requests rather than timing controls.
