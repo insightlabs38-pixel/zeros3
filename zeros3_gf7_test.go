@@ -180,6 +180,11 @@ func gf7Compile(t *testing.T, base, target []byte, mode string, parts []repMembe
 			idx.SourceTables = append(idx.SourceTables, gf7SourceBlock{lit, dist})
 		}
 	}
+	addFrame := func(f gf7Frame, data []byte) {
+		f.Program = emit(data)
+		members = append(members, repMember{Role: repStored, SHA: f.Program, Size: int64(len(data))})
+		idx.Frames = append(idx.Frames, f)
+	}
 	var stats gf7Stats
 	for _, block := range stream.Blocks {
 		first, last := int(block.StartBit), int(block.EndBit)
@@ -195,7 +200,8 @@ func gf7Compile(t *testing.T, base, target []byte, mode string, parts []repMembe
 			meta := repIRBlockMeta{Final: block.Final, Kind: block.Kind, NTokens: len(block.Tokens),
 				HLIT: block.HLIT, HDIST: block.HDIST, HCLEN: block.HCLEN, CLLens: block.CLLens, CLSyms: block.CLSyms}
 			metaBytes := len(repIRencodeBlockMeta(nil, &meta, 0))
-			if packPriceLen(r)+int64(metaBytes)+32 < packPriceLen(raw) {
+			if len(r) <= translateMaxFramePacket && last-first <= translateMaxFrameBits &&
+				packPriceLen(r)+int64(metaBytes)+32 < packPriceLen(raw) {
 				f.Raw, f.Header = false, meta
 				encoded = r
 				load := func(off, n int) ([]byte, error) { return baseBits[off : off+n], nil }
@@ -207,9 +213,16 @@ func gf7Compile(t *testing.T, base, target []byte, mode string, parts []repMembe
 				stats.PlannedBlocks++
 			}
 		}
-		f.Program = emit(encoded)
-		members = append(members, repMember{Role: repStored, SHA: f.Program, Size: int64(len(encoded))})
-		idx.Frames = append(idx.Frames, f)
+		if f.Raw && len(raw) > translateMaxFramePacket {
+			for at := first; at < last; {
+				end := min(last, (at/8+translateMaxFramePacket)*8)
+				part := gf7RawBlock(targetBits, at, end)
+				addFrame(gf7Frame{Start: at, End: end, Raw: true, Sum: sha256.Sum256(part)}, part)
+				at = end
+			}
+		} else {
+			addFrame(f, encoded)
+		}
 	}
 	// Store the base header size alongside the checksummed catalog. The
 	// fixed-width prefix carries the source offset without retaining tokens.

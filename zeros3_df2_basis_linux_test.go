@@ -167,6 +167,8 @@ func df2PublishVariant(t *testing.T, l *authLab, base, target df0Object, family 
 		load := func(off, n int) ([]byte, error) { return basis[offset+off : offset+off+n], nil }
 		alternative := slices.Clone(selected)
 		var delta int64
+		var rescued int
+		valid := true
 		for i, packet := range alternative {
 			if packet.frame.Raw {
 				continue
@@ -176,12 +178,12 @@ func df2PublishVariant(t *testing.T, l *authLab, base, target df0Object, family 
 			mustOK(t, err)
 			sparse = append([]byte{1}, sparse...)
 			dense := append([]byte{0}, packet.data...)
-			if len(sparse) <= 256<<10 && packPriceLen(sparse) < packPriceLen(dense) {
+			if len(sparse) <= translateMaxFramePacket && packPriceLen(sparse) < packPriceLen(dense) {
 				packet.data = sparse
-			} else if len(dense) <= 256<<10 {
+			} else if len(dense) <= translateMaxFramePacket {
 				packet.data = dense
 			} else {
-				delta = 1
+				valid = false
 				break
 			}
 			delta += packPriceLen(packet.data) - packPriceLen(selected[i].data)
@@ -192,10 +194,15 @@ func df2PublishVariant(t *testing.T, l *authLab, base, target df0Object, family 
 			}
 			alternative[i] = packet
 		}
-		if delta < 0 {
+		if valid && compact == nil {
+			var saved int64
+			alternative, saved, rescued = df2LargeFrameAlternatives(t, base.raw, target.raw, alternative, index.SourceTables)
+			delta -= saved
+		}
+		if valid && delta < 0 {
 			mode, selected = translateRelativeMode, alternative
 		}
-		df0Log(t, "DF2RELATIVE", map[string]any{"family": family, "target": target.key, "mode": mode, "estimated_program_payload_change": delta})
+		df0Log(t, "DF2RELATIVE", map[string]any{"family": family, "target": target.key, "mode": mode, "estimated_program_payload_change": delta, "oversized_frames_rescued": rescued})
 	}
 	b := l.s.newCASBatch()
 	defer b.Abort()
@@ -211,8 +218,10 @@ func df2PublishVariant(t *testing.T, l *authLab, base, target df0Object, family 
 		index.Sources = append(index.Sources, emit(part))
 		index.SourceSizes = append(index.SourceSizes, len(part))
 	}
-	for j, p := range selected {
-		index.Frames[j].Program = emit(p.data)
+	index.Frames = make([]translateFrame, 0, len(selected))
+	for _, p := range selected {
+		p.frame.Program = emit(p.data)
+		index.Frames = append(index.Frames, p.frame)
 	}
 	wire, err := json.Marshal(index)
 	mustOK(t, err)

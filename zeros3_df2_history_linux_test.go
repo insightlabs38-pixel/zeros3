@@ -330,6 +330,12 @@ func TestDF2NativeHistory(t *testing.T) {
 				files      []string
 			}{"make", confirm, []string{"make-4.2.1.tar.gz", "make-4.3.tar.gz", "make-4.4.tar.gz", "make-4.4.1.tar.gz"}})
 	}
+	if supplemental := os.Getenv("ZEROS3_DF2_CMARK"); supplemental != "" {
+		fixtures = append(fixtures, struct {
+			name, root string
+			files      []string
+		}{"cmark", supplemental, []string{"cmark-0.30.2.tar.gz", "cmark-0.30.3.tar.gz", "cmark-0.31.0.tar.gz", "cmark-0.31.1.tar.gz"}})
+	}
 	for _, fixture := range fixtures {
 		t.Run(fixture.name, func(t *testing.T) {
 			objects := df2Inputs(t, fixture.name, fixture.root, fixture.files...)

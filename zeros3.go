@@ -81786,7 +81786,7 @@ func translateMatchAtDistance(token repDFToken, distance int) repDFToken {
 }
 
 func translateReplayFrameMode(data []byte, f translateFrame, tables []translateSourceBlock, load func(int, int) ([]byte, error), mode byte) ([]byte, error) {
-	if f.Start < 0 || f.End <= f.Start || f.End-f.Start > 4<<20 || len(data) > 256<<10 {
+	if f.Start < 0 || f.End <= f.Start || f.End-f.Start > translateMaxFrameBits || len(data) > translateMaxFramePacket {
 		return nil, errDeflateTranslate
 	}
 	if f.Raw {
@@ -81956,7 +81956,11 @@ func translateReplayFrameMode(data []byte, f translateFrame, tables []translateS
 const repKindDeflateTranslate repKind = 18
 const deflateTranslateFeature = "deflate-translate-v1"
 const deflateTranslateRelativeFeature = "deflate-translate-relative-v1"
-const translateRelativeMode = byte(2)
+const (
+	translateRelativeMode   = byte(2)
+	translateMaxFrameBits   = 4 << 20
+	translateMaxFramePacket = 256 << 10
+)
 
 var errDeflateTranslate = fmt.Errorf("%w: invalid DEFLATE translation", errRepCorrupt)
 
@@ -82044,7 +82048,7 @@ func parseDeflateTranslate(raw []byte) (*deflateTranslatePlan, error) {
 	}
 	last := 0
 	for _, f := range m.Frames {
-		if f.Start != last || f.End <= f.Start || f.End > m.DeflateLen*8 || f.End-f.Start > 4<<20 {
+		if f.Start != last || f.End <= f.Start || f.End > m.DeflateLen*8 || f.End-f.Start > translateMaxFrameBits {
 			return nil, errDeflateTranslate
 		}
 		last = f.End

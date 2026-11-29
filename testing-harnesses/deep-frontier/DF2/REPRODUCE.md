@@ -22,3 +22,12 @@ go test -run '^$' -fuzz '^FuzzGF8TranslateIndex$' -fuzztime 5s -parallel 2 .
 The prototype panels are small standalone packs and compiled replay probes. Compare their file and payload figures within the panel. Use `DF2STORAGE` for full native allocation. The latter includes closed-store pack and metadata blocks using `st_blocks × 512`. The most recent attribution records contain the count, logical bytes, packed payload and loose allocation in that order. Historical receipts have three columns and omit loose allocation. Locate the digest once in each state and assign visible CDC before additional basis, before program and recipe. `other` includes the B9/B10 authority closure and objects kept only by an old snapshot. Snapshot stages repeat finalization and can alter pack rounding.
 
 The one-client reads use an ordinary signed loopback server and exact per-request body comparison. `DF2READ` process CPU, allocation, GC and I/O span the whole mix. Each round has eight samples per class. Use the samples and cross-round medians for comparison. The maxima from these small mixes give no reliable p99 estimate. The service controls report page eviction, cold reads, and mixed activity independently. Namespace probes use separate store clones.
+
+The original frozen run includes the zlib compiler refusal. For the compatibility case, run the corresponding command from the revision described in [COMPATIBILITY.md](COMPATIBILITY.md). `ZEROS3_DF2_CMARK` points at the independently pinned cmark tag archives.
+
+```sh
+go test -v -run '^TestDF2LargeLegalFrame$' .
+ZEROS3_DF2_SERVICE=1 go test -v -timeout 25m -run '^TestDF2NativeHistory$/^(zlib|cmark)$' .
+ZEROS3_DF2_REVERSE=1 go test -v -timeout 25m \
+  -run '^TestDF2NativeHistory$/^(make|cmark)$/^prefix-(2|4)$/^(archive|relative-oldest)$' .
+```

@@ -12,3 +12,5 @@ Preserve the original [first confirmation evidence](results/confirmation-frozen.
 | cmark-0.31.1.tar.gz | 3da93db5469c30588cfeb283d9d62edfc6ded9eb0edc10a4f5bbfb7d722ea802 |
 
 Get each archive from `https://codeload.github.com/commonmark/cmark/tar.gz/refs/tags/<tag>`. The code and policy must be committed before opening these native performance results. Preserve the original archive, GF2, CDC, adjacent GF7 and oldest GF7 baselines and the full retention states.
+
+The narrowed compiler policy checks the existing reader cap before accepting dense frames. Literal fallbacks larger than the cap are split on byte boundaries and hashed per output slice. Within the original DEFLATE frame span limit, the relative candidate may recover an oversized block when its sparse packet can be proved exact and beats the split raw payload including its record and target metadata costs. This preserves the reader's old bounds and keeps the original policy for ordinary input frames. The test with an independently constructed 300 KiB fixed block exercises both paths.
