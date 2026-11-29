@@ -227,7 +227,7 @@ def sample_moments(source):
                 start = member_start + (tensor.offset + first) * 4
                 yield region(
                     f"{name}@{first}", "F32", [n], start, source.take(start, n * 4),
-                    source_tensor=name, source_shape=tensor.shape, first_word=first,
+                    source_tensor=name, source_shape=list(tensor.shape), first_word=first,
                     source_archive_member=member.filename, rank=0,
                     source_partition_count=model["partition_count"],
                     source_metadata_sha256=sha(raw),

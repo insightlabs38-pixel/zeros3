@@ -95028,6 +95028,131 @@ func zn7DerivesIQ3(blob *pieceSeq) (bool, error) {
 }
 
 // authZN7Locked serializes ReadAt for readers shared by window workers.
+// numericPrefixAnchor retains the selected float tensor prefixes in a
+// separate model-shaped byte sequence. It preserves headers and geometry.
+// The projection is a prediction basis, never the target's reconstruction.
+func numericPrefixAnchor(ctx context.Context, raw []byte, layout *ncNumcoreLayout, mantissaQuarters int, selected []bool) ([]byte, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if int64(len(raw)) > repMaxInspect {
+		return nil, errRepLimit
+	}
+	if err := layout.Validate(); err != nil || layout.Size != int64(len(raw)) ||
+		mantissaQuarters < 0 || mantissaQuarters > 4 || selected != nil && len(selected) != len(layout.T) {
+		return nil, ncNumcoreErrLayout7
+	}
+	anchor := bytes.Clone(raw)
+	for i, tensor := range layout.T {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		if !tensor.DT.IsFloat() {
+			return nil, errRepUnsupported
+		}
+		data := anchor[tensor.Off : tensor.Off+tensor.Len]
+		if selected != nil && !selected[i] {
+			clear(data)
+			continue
+		}
+		frac, _ := ncNumcore_expShiftMask(tensor.DT)
+		drop := int(frac) - int(frac)*mantissaQuarters/4
+		mask := ^(uint32(1)<<drop - 1)
+		width := tensor.DT.Width()
+		for begin := 0; begin < len(data); begin += 128 << 10 {
+			if err := ctx.Err(); err != nil {
+				return nil, err
+			}
+			block := data[begin:min(begin+(128<<10), len(data))]
+			for n := range len(block) / width {
+				ncNumcorePutLE(block, width, n, ncNumcoreLE(block, width, n)&mask)
+			}
+		}
+	}
+	return anchor, nil
+}
+
+// publishDetachedZN7 installs a single-base, no-aux ZN7 program with a
+// separately retained prediction anchor. The caller holds the exclusive
+// maintenance lock. The existing authority proof checks the whole exact
+// target against its manifest before any authoritative publication.
+func (s *Store) publishDetachedZN7(ctx context.Context, man manifestV1, program, anchor []byte, reserve uint64) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if len(anchor) == 0 || int64(len(anchor)) > repMaxInspect || int64(len(program)) > repMaxInspect ||
+		man.TotalLength < 1 || man.TotalLength > repMaxInspect {
+		return errRepLimit
+	}
+	targetID, err := decodeHexSHA256(man.ObjectSHA256)
+	if err != nil {
+		return err
+	}
+	obj, err := ncNumcoreOpenObject(bytes.NewReader(program), int64(len(program)))
+	if err != nil {
+		return err
+	}
+	anchorID := sha256.Sum256(anchor)
+	if obj.FileSHA != ncNumcoreID(targetID) || obj.FileLen != man.TotalLength || targetID == anchorID ||
+		len(obj.Bases) != 1 || len(obj.Aux) != 0 || obj.Bases[0].ID != ncNumcoreID(anchorID) ||
+		obj.Bases[0].Len != int64(len(anchor)) || len(obj.compactBaseSlots()) != 1 {
+		return errAuthMismatch
+	}
+	current, err := s.authLoad(targetID)
+	if err != nil {
+		return err
+	}
+	gen := uint64(1)
+	if current != nil {
+		gen = current.Gen + 1
+	}
+	base, err := s.authLoad(anchorID)
+	if err != nil {
+		return err
+	}
+	var pending map[[32]byte]*authRecord
+	charge, parts := len(program), len(authPieceEnds(program))
+	if base == nil {
+		charge += len(anchor)
+		parts += len(authPieceEnds(anchor))
+	}
+	if err := s.checkAuthDiskReserve(reserve, uint64(charge), uint64(parts+3)); err != nil {
+		return err
+	}
+	if base == nil {
+		pieces, err := s.authWritePieces(ctx, anchor)
+		if err != nil {
+			return err
+		}
+		base = &authRecord{SHA: anchorID, Size: int64(len(anchor)), Gen: 1, Form: authFormPin, Pieces: pieces}
+		if _, _, err := s.authProveContext(ctx, base, nil, 0); err != nil {
+			return err
+		}
+		pending = map[[32]byte]*authRecord{anchorID: base}
+	}
+	if base.Size != int64(len(anchor)) || base.Depth >= authHardDepth {
+		return errAuthLimit
+	}
+	pieces, err := s.authWritePieces(ctx, program)
+	if err != nil {
+		return err
+	}
+	rec := &authRecord{SHA: targetID, Size: man.TotalLength, Gen: gen, Form: authFormDelta, Depth: base.Depth + 1,
+		Bases: []xdBaseRef{{anchorID, base.Size}}, Pieces: pieces}
+	if _, _, err := s.authProveContext(ctx, rec, pending, 0); err != nil {
+		return err
+	}
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if pending != nil {
+		if err := s.authPublish(base); err != nil {
+			return err
+		}
+	}
+	return s.authPublish(rec)
+}
+
 type authZN7Locked struct {
 	mu sync.Mutex
 	r  io.ReaderAt

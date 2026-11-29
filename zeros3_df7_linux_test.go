@@ -342,3 +342,30 @@ func TestDF7IndependentHistories(t *testing.T) {
 		})
 	}
 }
+
+func TestDF7CompactedNumericRetainsImportanceMatrix(t *testing.T) {
+	source, matrix, target := zn7QuantFixture(t, ncQcoreQ4_K, 12, ncQcoreStrict)
+	l := newAuthLab(t)
+	l.put("model/00-basis.gguf", source)
+	l.put("model/01-imatrix.dat", matrix)
+	l.put("model/02-target.gguf", target)
+	l.migrate(AuthPolicy{
+		MinSaving: 0.05, MaxDepth: 2, MaxBases: 2, MaxReadAmp: -1,
+		AllowDelta: true, CompactNumericBases: true,
+	})
+	rec := mustLoad(t, l.s, sha256.Sum256(target))
+	if len(rec.Bases) != 2 || rec.Bases[0].SHA != sha256.Sum256(source) || rec.Bases[1].SHA != sha256.Sum256(matrix) {
+		t.Fatalf("missing required source or importance matrix: %+v", rec.Bases)
+	}
+	for _, key := range []string{"model/00-basis.gguf", "model/01-imatrix.dat"} {
+		mustOK(t, l.s.DeleteObject("b", key))
+		delete(l.want, key)
+	}
+	l.offline(func() {
+		_, err := pruneHistoryStore(l.dir, historyPruneOptions{Bucket: "b", KeepLast: pruneKeep(0)}, true)
+		mustOK(t, err)
+	})
+	l.reclaim()
+	l.verifyOK("compacted quantized closure keeps source and matrix")
+	l.exact("compacted quantized signed exactness")
+}

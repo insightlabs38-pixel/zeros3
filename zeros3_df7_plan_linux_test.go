@@ -7,6 +7,7 @@ import (
 	"cmp"
 	"context"
 	"crypto/sha256"
+	"errors"
 	"fmt"
 	"math"
 	"os"
@@ -60,20 +61,8 @@ func df7PiecePrices(data []byte) []df7Component {
 // reconstructed bit for bit by the existing native numeric decoder.
 func df7MaskedAnchor(t *testing.T, raw []byte, lay *ncNumcoreLayout, retain int) *df7Anchor {
 	t.Helper()
-	masked := bytes.Clone(raw)
-	for _, tensor := range lay.T {
-		if !tensor.DT.IsFloat() {
-			t.Fatal("unsupported sampled basis type")
-		}
-		frac, _ := ncNumcore_expShiftMask(tensor.DT)
-		drop := int(frac) - (int(frac)*retain)/4
-		mask := ^df7Mask(drop)
-		data := masked[tensor.Off : tensor.Off+tensor.Len]
-		width := tensor.DT.Width()
-		for i := range len(data) / width {
-			ncNumcorePutLE(data, width, i, ncNumcoreLE(data, width, i)&mask)
-		}
-	}
+	masked, err := numericPrefixAnchor(t.Context(), raw, lay, retain, nil)
+	mustOK(t, err)
 	return &df7Anchor{data: masked, id: sha256.Sum256(masked), components: df7PiecePrices(masked), layout: lay}
 }
 
@@ -130,20 +119,19 @@ func df7TensorPayloads(t *testing.T, program []byte) []int64 {
 func df7SelectAnchorRegions(t *testing.T, anchor *df7Anchor, gains []int64) *df7Anchor {
 	t.Helper()
 	regionMask := make([]bool, len(gains))
-	masked := bytes.Clone(anchor.data)
 	useful := 0
 	for i, tensor := range anchor.layout.T {
-		region := masked[tensor.Off : tensor.Off+tensor.Len]
+		region := anchor.data[tensor.Off : tensor.Off+tensor.Len]
 		if gains[i] > packPriceLen(region) {
 			regionMask[i] = true
 			useful++
-		} else {
-			clear(region)
 		}
 	}
 	if useful == 0 || useful == len(gains) {
 		return nil
 	}
+	masked, err := numericPrefixAnchor(t.Context(), anchor.data, anchor.layout, 4, regionMask)
+	mustOK(t, err)
 	return &df7Anchor{data: masked, id: sha256.Sum256(masked), components: df7PiecePrices(masked), layout: anchor.layout, eligible: regionMask}
 }
 
@@ -381,13 +369,8 @@ func df7Materialize(t *testing.T, ctx context.Context, l *authLab, inputs []df0O
 			continue
 		}
 		if c.anchor != nil {
-			old, err := s.authLoad(c.anchor.id)
-			mustOK(t, err)
-			if old == nil {
-				ps, err := s.authWritePieces(ctx, c.anchor.data)
-				mustOK(t, err)
-				publish(c.anchor.id, int64(len(c.anchor.data)), authFormPin, ps, nil, 0, nil)
-			}
+			mustOK(t, s.publishDetachedZN7(ctx, l.man(inputs[i].key), c.program, c.anchor.data, 0))
+			continue
 		}
 		obj, err := ncNumcoreOpenObject(bytes.NewReader(c.program), int64(len(c.program)))
 		mustOK(t, err)
@@ -462,5 +445,78 @@ func TestDF7DevelopmentClosure(t *testing.T) {
 		for _, lane := range strings.Fields(cmp.Or(os.Getenv("ZEROS3_DF7_ORACLE_MODE"), "oracle partial-oracle full-oracle")) {
 			t.Run(lineage+"/"+lane, func(t *testing.T) { df7NativeHistory(t, lineage, lane, inputs) })
 		}
+	}
+}
+
+func TestDF7DetachedNumericPublication(t *testing.T) {
+	weights, unrelated := make([]byte, 64<<10), make([]byte, 64<<10)
+	target := make([]byte, len(weights))
+	for i := range len(weights) / 4 {
+		word := uint32(125+i%7)<<23 | uint32(i%65536)
+		ncNumcorePutLE(weights, 4, i, word)
+		ncNumcorePutLE(target, 4, i, word^3)
+		ncNumcorePutLE(unrelated, 4, i, uint32(i))
+	}
+	order := []string{"weights", "unrelated"}
+	original := gf5ControlFile(t, "F32", order, map[string][]byte{"weights": weights, "unrelated": unrelated})
+	want := gf5ControlFile(t, "F32", order, map[string][]byte{"weights": target, "unrelated": unrelated})
+	lay, err := authZN7Layout(bytes.NewReader(original), int64(len(original)))
+	mustOK(t, err)
+	ctx := t.Context()
+	projected, err := numericPrefixAnchor(ctx, original, lay, 0, []bool{true, false})
+	mustOK(t, err)
+	if !bytes.Equal(projected[:lay.T[0].Off], original[:lay.T[0].Off]) {
+		t.Fatal("numeric source projection changed the exact header")
+	}
+	for i, tensor := range lay.T {
+		part := projected[tensor.Off : tensor.Off+tensor.Len]
+		if i == 1 && !allZero(part) {
+			t.Fatal("unused tensor bytes remain in the coarse basis")
+		}
+		if i == 0 && ncNumcoreLE(part, 4, 0) != 125<<23 {
+			t.Fatal("coarse basis changed the first retained prefix")
+		}
+	}
+	anchor := &df7Anchor{data: projected, layout: lay, id: sha256.Sum256(projected), eligible: []bool{true, false}}
+	blob, used := df7NumericProgram(t, ctx, want, lay, anchor)
+	if !used {
+		t.Fatal("projection fixture did not produce a useful reference")
+	}
+
+	l := newAuthLab(t)
+	l.put("model", want)
+	mustOK(t, l.s.ensureFeature(agFeature))
+	man := l.man("model")
+	badAnchor := bytes.Clone(anchor.data)
+	badAnchor[len(badAnchor)-1] ^= 1
+	if err := l.s.publishDetachedZN7(ctx, man, blob, badAnchor, 0); !errors.Is(err, errAuthMismatch) {
+		t.Fatalf("wrong anchor identity: %v", err)
+	}
+	canceled, cancel := context.WithCancel(ctx)
+	cancel()
+	if _, err := numericPrefixAnchor(canceled, original, lay, 0, nil); !errors.Is(err, context.Canceled) {
+		t.Fatalf("canceled basis projection: %v", err)
+	}
+	if err := l.s.publishDetachedZN7(canceled, man, blob, projected, 0); !errors.Is(err, context.Canceled) {
+		t.Fatalf("canceled numeric publication: %v", err)
+	}
+	unexpected, err := l.s.authLoad(anchor.id)
+	mustOK(t, err)
+	if unexpected != nil {
+		t.Fatal("a refused publication changed authority")
+	}
+	mustOK(t, l.s.publishDetachedZN7(ctx, man, blob, projected, 0))
+	_, err = l.s.finishAuthorityArchivePlacement(ctx, 0, true, 0)
+	mustOK(t, err)
+	l.offline(func() {})
+	l.verifyOK("detached coarse basis after GC")
+	l.exact("detached coarse basis exact signed bytes")
+	if binary := os.Getenv("ZEROS3_DF7_OLD_READER"); binary != "" {
+		l.close()
+		out, stderr, code := runZeros3CLI(t, binary, "verify", "-deep", "-store", l.dir)
+		if code != 0 {
+			t.Fatalf("previous engine could not verify detached numeric basis: %d %s %s", code, out, stderr)
+		}
+		df0Log(t, "DF7DETACHED_OLD_READER", map[string]any{"code": code, "deep_verification": true})
 	}
 }

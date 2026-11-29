@@ -83,6 +83,11 @@ func TestDF7ExactCoarsePlanes(t *testing.T) {
 			ncNumcorePutLE(target, spec.width, i, v)
 			ncNumcorePutLE(base, spec.width, i, rng.Uint32())
 		}
+		if spec.width == 4 {
+			for i, v := range []uint32{0, 0x80000000, 0x7f800000, 0xff800000, 0x7fc00001, 0x7f800003, 0xffc00005} {
+				ncNumcorePutLE(target, spec.width, i, v)
+			}
+		}
 		for drop := 0; drop <= spec.frac; drop++ {
 			copy(masked, base)
 			for i := range spec.count {
