@@ -11,6 +11,7 @@
 | [DF5](DF5/README.md) | INTEGRATED | Complete. Opt-in exact scoped repair, operation-local dependency discovery, and verified physical closure recovery. |
 | [DF6](DF6/README.md) | NEGATIVE-WITH-EVIDENCE | Callable exact window projection, with no storage or access advantage over the strongest native controls. |
 | [DF7](DF7/README.md) | INTEGRATED | Qualified opt-in numeric basis publication and closure, with independent BF16 and optimizer-state evidence. |
+| [DF8](DF8/PREREGISTRATION.md) | OPEN | Preregistered detached decision phrases and hierarchical sharing with independent release histories. |
 
 The Grand Frontier baseline is `f02fa499fc88f273ce2455e41712cc484afe86c0`.
 
