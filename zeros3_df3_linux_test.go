@@ -392,3 +392,31 @@ func TestDF3PlacementOrder(t *testing.T) {
 		})
 	}
 }
+
+func TestDF3ServiceControls(t *testing.T) {
+	root := os.Getenv("ZEROS3_DF3_FIXTURES")
+	if root == "" || os.Getenv("ZEROS3_DF3_CONFIRM") == "" {
+		t.Skip("requires frozen confirmation inputs")
+	}
+	for _, row := range df3FixtureRows() {
+		if row.family != "libevent" {
+			continue
+		}
+		objs := df2Inputs(t, row.family, root+"/"+row.family, row.files...)
+		last := objs[len(objs)-1]
+		for _, lane := range []string{"archive-packed", "joint-read"} {
+			t.Run(lane, func(t *testing.T) {
+				l := newAuthLab(t)
+				l.s.writeBinaryManifests = true
+				for _, o := range objs {
+					l.put(o.key, o.raw)
+				}
+				mustOK(t, l.s.ensureFeature(agFeature))
+				df3Optimize(t, l, row.family, lane, "service-seed", df3Policy(lane))
+				l.close()
+				t.Run("mixed-maintenance", func(t *testing.T) { df0Trial(t, l, last, lane, 0, 2, 24, false, true) })
+				t.Run("namespace", func(t *testing.T) { df2NamespaceControl(t, l, row.family, lane, last) })
+			})
+		}
+	}
+}
