@@ -1,36 +1,34 @@
 # DF4 checkpoint
 
-Status OPEN. The initial development arm tests short-lived reuse over the
-existing DF3 native heterogeneous plan and the DF2 active-flight prototype.
-The optimizer published three relative GF7 targets for the libevent fixture.
-The confirmation families in the preregistration remain untouched.
+Status OPEN. Native workload and migration comparisons are recorded in
+[development evidence](DEVELOPMENT.md). The [confirmation protocol](CONFIRMATION.md)
+was frozen before the first timed access to either holdout family.
 
-## First development observations
+## Verified so far
 
-At eight clients, all five arms completed the signed exact checks and final
-verification. This arm has 112 requests per phase, including 56 whole reads
-and 14 each for 4 KiB, 64 KiB, HEAD and PUT. Tail estimates are descriptive.
+- The native DF3 planner selected three relative targets for libuv and two
+  for Ninja. It kept ordinary paths in both portfolios. Each request reached
+  the actual signed path with verified response bytes or metadata.
+- The first independent confirmation completed 129,024 signed requests
+  without a recorded mismatch. The raw receipt has 144 complete phase rows.
+- The candidate used less CPU than whole-only LRU in all 24 matched phases
+  from that confirmation. The median ratios were 0.66 for libuv and 0.35 for
+  Ninja. Several p99 comparisons favored whole-only LRU.
+- With the retained libevent snapshot, direct CDC used 614,400 B more store
+  allocation than keeping the compact plan. Direct conversion cost
+  2,572,288 B of writes and restoring the compact plan cost 20,234,240 B.
+- The compact -> direct -> compact test preserved exact signed identities
+  after reopening. The prototype cache range test checked fallback, slices,
+  replacement and charged pins.
 
-| Arm | Stable CPU (ms) | Distinct plus maintenance CPU (ms) | Stable whole p95 (ms) |
-| --- | ---: | ---: | ---: |
-| ordinary | 1389 | 1087 | 74.7 |
-| active share | 520 | 1229 | 33.7 |
-| LRU | 228 | 464 | 31.5 |
-| two-hit | 207 | 519 | 30.7 |
-| replay-price admission | 228 | 706 | 32.7 |
+## Resume here
 
-Maintenance returned successfully in each distinct phase. The replay-price arm
-reused 52 of 56 whole reads in the stable phase. Its extra retention during
-the burst came with more CPU than LRU. It needs a trace with enough evidence to
-separate admission decisions from burst and maintenance timing.
-
-## Continuation
-
-- Exercise all four concurrency levels and track more per-class tail samples.
-- Test pinning, revision retirement, producer cancellation and bypass accounting.
-- Add a longer hot-to-cold trace with balanced keys across classes, and report
-  each policy's whole-read and unrelated-request costs.
-- Price native direct conversion and actual offline optimizer staging separately
-  from runtime cache policy. Calibrate the sampled hindsight oracle.
-- Commit the frozen confirmation procedure before running the pinned inputs.
-- Keep the completion decision open until the preregistration gates are met.
+1. Complete the reversed independent confirmation and preserve its raw
+   receipts. If the process or local inputs were lost, use the frozen
+   transcript and fetch script for a fresh verified run, without tuning.
+2. Qualify the bounded opt-in implementation against the frozen range
+   prototype and focused signed, race, cancellation and interruption tests.
+3. Finish the deferred-finalization comparison and distinguish native
+   callable choices from the isolated policy prototypes.
+4. Report uncertainty, queue trade-offs, eligibility and scope of resource
+   accounting. Close DF4 only after the evidence gates have been met.
