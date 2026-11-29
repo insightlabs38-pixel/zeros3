@@ -61,3 +61,13 @@ force because the online policy cannot see the trace ending. This calculation
 supplies hypotheses about residency and migration thresholds. Physical
 evidence is one target with a snapshot, plus DF3's separate retention
 economics. Demand, price and additional representations remain to be tested.
+
+The focused range ablation completed at 8 and 32 clients. With 8 clients,
+verified range hits reduced stable mixed CPU from 1.17 to 0.46 s and 4 KiB
+p99 from 17.5 to 5.1 ms versus whole-only LRU. During the paced phase the
+offered whole p99, inclusive of client-side backlog, fell from 196.9 to
+55.8 ms. Whole response p99 after dispatch was 27.6 and 28.7 ms. The
+32-client distinct phase remained a trade-off. Range reuse used 2.17 s
+of CPU versus 2.13 s and its whole p99 was 107.0 versus 91.8 ms.
+The native candidate remains scoped to existing reachable translated
+targets. Use the registered independent drives to quantify that limit.
