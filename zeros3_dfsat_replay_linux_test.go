@@ -204,18 +204,18 @@ func (s *satReplay) open(ctx context.Context, key satReplayKey, work func(contex
 	}
 }
 
-func (s *satReplay) serve(store *Store, ctx context.Context, bucket, key string, man *servedManifest) (objectReader, error) {
+func satWholePlan(store *Store, bucket, key string, man *servedManifest) (satReplayKey, func(context.Context) ([]byte, error)) {
 	if man.man.TotalLength <= 0 || man.man.TotalLength > bitPatchMaxObject || !store.authMay() {
-		return nil, nil
+		return satReplayKey{}, nil
 	}
 	id, err := decodeHexSHA256(man.man.ObjectSHA256)
 	if err != nil {
-		return nil, nil
+		return satReplayKey{}, nil
 	}
 	rec, err := store.authLoad(id)
 	if err != nil || rec == nil || rec.Form != authFormRep || rec.Root == nil || len(rec.Bases) != 0 ||
 		rec.Root.ObjSHA != id || rec.Size != man.man.TotalLength || rec.Root.ObjSize != rec.Size {
-		return nil, nil
+		return satReplayKey{}, nil
 	}
 	root := rec.Root
 	rep := store.repCache().getRep(root.Rep)
@@ -225,14 +225,14 @@ func (s *satReplay) serve(store *Store, ctx context.Context, bucket, key string,
 		call, err := env.open(root.Rep)
 		src.close()
 		if err != nil {
-			return nil, nil
+			return satReplayKey{}, nil
 		}
 		rep = call.Rep
 	}
 	if rep.Kind != repKindDeflateTranslate || rep.Size != rec.Size {
-		return nil, nil
+		return satReplayKey{}, nil
 	}
-	return s.open(ctx, satReplayKey{bucket, key, man.man.ManifestUUID, root.Rep}, func(ctx context.Context) ([]byte, error) {
+	return satReplayKey{bucket, key, man.man.ManifestUUID, root.Rep}, func(ctx context.Context) ([]byte, error) {
 		src := store.newRepSource(root.Descs, nil)
 		defer src.close()
 		env := &repEnv{Src: src, Limits: repProdLimits, Cache: store.repCache(), replayCtx: ctx}
@@ -246,5 +246,13 @@ func (s *satReplay) serve(store *Store, ctx context.Context, bucket, key string,
 			return nil, fmt.Errorf("%w: reconstructed replay differs", errRepMismatch)
 		}
 		return data.Bytes(), nil
-	})
+	}
+}
+
+func (s *satReplay) serve(store *Store, ctx context.Context, bucket, key string, man *servedManifest) (objectReader, error) {
+	id, work := satWholePlan(store, bucket, key, man)
+	if work == nil {
+		return nil, nil
+	}
+	return s.open(ctx, id, work)
 }
