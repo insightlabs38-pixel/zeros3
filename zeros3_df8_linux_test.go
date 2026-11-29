@@ -7,6 +7,7 @@ import (
 	"crypto/sha256"
 	"encoding/binary"
 	"encoding/hex"
+	"errors"
 	"maps"
 	"math"
 	"math/bits"
@@ -314,6 +315,58 @@ func TestDF8DevelopmentCharacterization(t *testing.T) {
 			}
 			for _, avg := range []int{32, 128, 512} {
 				df8Coverage(t, family, versions, avg, df8Shape)
+			}
+		})
+	}
+}
+
+// Diagnose whether the whole-block restart constraint is responsible
+// for the narrow phrase portfolio. Stored blocks stay as hard splits,
+// and concatenation never crosses a gzip member or an object.
+func TestDF8CrossBlockSensitivity(t *testing.T) {
+	split, root := "development", os.Getenv("ZEROS3_DF8_DEVELOPMENT")
+	if confirm := os.Getenv("ZEROS3_DF8_CONFIRMATION"); confirm != "" {
+		split, root = "confirmation", confirm
+	}
+	if root == "" {
+		t.Skip("requires pinned DF8 inputs")
+	}
+	meta := df8Fixtures(t, split)
+	for _, family := range slices.Sorted(maps.Keys(meta)) {
+		t.Run(family, func(t *testing.T) {
+			var blocks, members []*repDFStream
+			for _, f := range meta[family] {
+				wire := f.original(t, root)
+				start, parsed, err := splitTranslationGzip(wire)
+				if errors.Is(err, repDFErrLimit) {
+					continue
+				}
+				mustOK(t, err)
+				f.prove(t, wire, start, parsed)
+				joined := &repDFStream{}
+				var sequence []repDFToken
+				for _, b := range parsed.Blocks {
+					if b.Kind == repDFStored {
+						if len(sequence) > 0 {
+							joined.Blocks = append(joined.Blocks, repDFBlock{Tokens: sequence})
+							sequence = nil
+						}
+					} else {
+						sequence = append(sequence, b.Tokens...)
+					}
+				}
+				if len(sequence) > 0 {
+					joined.Blocks = append(joined.Blocks, repDFBlock{Tokens: sequence})
+				}
+				blocks = append(blocks, parsed)
+				members = append(members, joined)
+			}
+			if len(members) < 2 {
+				t.Skip("only one release within the existing token cap")
+			}
+			for _, width := range []int{32, 128, 512} {
+				df8Coverage(t, family+"-blocks", blocks, width, df8Shape)
+				df8Coverage(t, family+"-member", members, width, df8Shape)
 			}
 		})
 	}

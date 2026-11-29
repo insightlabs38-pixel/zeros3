@@ -71,7 +71,7 @@ func df8NativeHistory(t *testing.T, family, lane string, objects []df0Object, in
 				"wall_ns": time.Since(when).Nanoseconds(), "cpu_ns": (fb13CPU() - cpu).Nanoseconds()})
 			mustOK(t, l.s.authPublish(rec))
 		}
-	case "detached-tape", "detached-tape-anchor-cdc", "detached-incumbent-runs", "detached-incumbent-adjacent", "detached-neighbor-frames", "detached-overlap-runs", "detached-overlap-shared":
+	case "detached-native", "detached-tape", "detached-tape-anchor-cdc", "detached-incumbent-runs", "detached-incumbent-adjacent", "detached-neighbor-frames", "detached-overlap-runs", "detached-overlap-shared":
 		install(ctx, l)
 	case "cdc":
 	default:
@@ -98,6 +98,7 @@ func df8NativeHistory(t *testing.T, family, lane string, objects []df0Object, in
 	id := newUUIDv7()
 	mustOK(t, l.s.publishSnapshot(snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion,
 		SnapshotID: id, CreatedAt: time.Now().UTC(), SourceBucket: "b", SourcePrefix: "version", Entries: entries}))
+	retireIO := satCounterFile("/proc/self/io")
 	for _, o := range objects[:len(objects)-1] {
 		mustOK(t, l.s.DeleteObject("b", o.key))
 		delete(l.want, o.key)
@@ -110,6 +111,7 @@ func df8NativeHistory(t *testing.T, family, lane string, objects []df0Object, in
 	mustOK(t, err)
 	l.verifyOK("native DF8 snapshot-pinned history")
 	df8ControlReceipt(t, l, family, lane, "snapshot", len(objects), last)
+	snapshotIO := satCounterFile("/proc/self/io")
 	mustOK(t, l.s.deleteSnapshot(id))
 	_, err = l.s.finishAuthorityArchivePlacement(ctx, 0, true, 0)
 	mustOK(t, err)
@@ -117,6 +119,8 @@ func df8NativeHistory(t *testing.T, family, lane string, objects []df0Object, in
 	l.verifyOK("native DF8 closure after source retirement")
 	l.exact("native DF8 signed survivor exactness")
 	df8ControlReceipt(t, l, family, lane, "pruned", len(objects), last)
+	df0Log(t, "DF8_RETIRE_IO", map[string]any{"family": family, "lane": lane, "versions": len(objects),
+		"prune_under_snapshot": satDiff(retireIO, snapshotIO), "expire_and_gc": satDiff(snapshotIO, satCounterFile("/proc/self/io"))})
 }
 
 func df8ControlReceipt(t *testing.T, l *authLab, family, lane, state string, n int, last df0Object) {

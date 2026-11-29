@@ -578,7 +578,8 @@ func df8MaterializeCatalog(t *testing.T, lane string, input []df8Compressed, s *
 						t.Fatal("detached catalog range changed target bytes")
 					}
 					df0Log(t, "DF8_CATALOG_RANGE", map[string]any{"lane": lane, "width": width, "offset": point,
-						"frames": work.frames, "definition_pages": work.pages})
+						"frames": work.frames, "definition_pages": work.pages, "rules": work.rules, "depth": work.maxDepth,
+						"definition_bytes": work.definitionBytes, "program_bytes": work.programBytes})
 				}
 			}
 		}

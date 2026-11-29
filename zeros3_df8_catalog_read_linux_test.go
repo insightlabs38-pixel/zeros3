@@ -39,6 +39,7 @@ type df8Replay struct {
 	directory df8Directory
 	fetch     func([32]byte) ([]byte, error)
 	cache     map[int][]byte
+	work      df8ReadWork
 }
 
 func (r *df8Replay) definition(id uint32) ([]byte, error) {
@@ -57,6 +58,7 @@ func (r *df8Replay) definition(id uint32) ([]byte, error) {
 			return nil, errDeflateTranslate
 		}
 		r.cache[loc.Page] = part
+		r.work.definitionBytes += len(part)
 	}
 	if loc.Start > len(part) || loc.Size > len(part)-loc.Start {
 		return nil, errDeflateTranslate
@@ -82,7 +84,9 @@ func (r *df8Replay) expand(id uint32, program *repWireReader, remaining, depth i
 	if c.err != nil || count < 1 {
 		return 0, errDeflateTranslate
 	}
+	r.work.maxDepth = max(r.work.maxDepth, depth)
 	if raw[0] == df8RecordRule {
+		r.work.rules++
 		covered := 0
 		for c.pos < len(c.b) {
 			child := uint32(c.uv(uint64(id - 1)))
@@ -161,6 +165,7 @@ func (r *df8Replay) frame(frame translateFrame) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
+	r.work.programBytes += len(program)
 	if frame.Raw {
 		return translateReplayFrameMode(program, frame, nil, nil, 0)
 	}
@@ -253,7 +258,10 @@ func (r *df8Replay) frame(frame translateFrame) ([]byte, error) {
 	return out.Bytes(), nil
 }
 
-type df8ReadWork struct{ frames, pages int }
+type df8ReadWork struct {
+	frames, pages, rules, maxDepth int
+	definitionBytes, programBytes  int
+}
 
 func df8ReplayCatalog(d df8Directory, fetch func([32]byte) ([]byte, error)) ([]byte, error) {
 	if len(d.Frames) < 1 {
@@ -320,6 +328,8 @@ func df8ReplayCatalogRange(d df8Directory, start, n int, fetch func([32]byte) ([
 		place(from, output, true)
 	}
 	work.pages = len(rep.cache)
+	work.rules, work.maxDepth = rep.work.rules, rep.work.maxDepth
+	work.definitionBytes, work.programBytes = rep.work.definitionBytes, rep.work.programBytes
 	if d.Padding != 0 {
 		place(len(d.Header)+deflateLen-1, []byte{d.Tail << (bits % 8)}, true)
 	}

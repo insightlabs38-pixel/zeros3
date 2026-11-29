@@ -546,11 +546,12 @@ func TestDF8DetachedTapeExactTransfer(t *testing.T) {
 	for _, o := range objects {
 		l.put(o.key, o.raw)
 	}
-	catalog := df8IncumbentCatalog(t, input, "detached-overlap-runs")
-	tape := df8DecisionTape(t, &catalog, true)
 	target := objects[1]
-	c, err := df8TapeAuthority(t, &catalog, tape, 1, target, l.man(target.key))
+	native := []detachedDeflateInput{{manifest: l.man(objects[0].key), wire: input[0].wire},
+		{manifest: l.man(target.key), wire: input[1].wire}}
+	candidates, err := prepareDetachedDeflate(t.Context(), native)
 	mustOK(t, err)
+	c := candidates[1]
 	df8AssertDetached(t, l, objects, c)
 	mustOK(t, l.s.stageCompiledAuthority(t.Context(), c, 0))
 	record := &authRecord{SHA: c.root.ObjSHA, Size: c.root.ObjSize, Gen: 1, Form: authFormRep, Root: c.root}
