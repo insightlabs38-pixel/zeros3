@@ -155,7 +155,7 @@ func df2CachedChainOutput(node df2ChainVersion, version, start, length int, fetc
 			if err != nil {
 				return nil, err
 			}
-			verified, err = translateReplayFrame(wire, f, m.SourceTables, load, p.corrected)
+			verified, err = translateReplayFrameMode(wire, f, m.SourceTables, load, p.mode)
 			if err != nil || sha256.Sum256(verified) != f.Sum {
 				return nil, errDeflateTranslate
 			}

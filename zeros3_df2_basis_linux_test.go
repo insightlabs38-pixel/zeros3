@@ -8,10 +8,13 @@ import (
 	"crypto/sha256"
 	"encoding/binary"
 	"encoding/json"
+	"errors"
 	"hash/crc32"
 	"io"
+	"os"
 	"slices"
 	"sort"
+	"strings"
 	"testing"
 )
 
@@ -128,28 +131,71 @@ func df2CompactBasis(t *testing.T, base []byte, plan *deflateTranslatePlan, orig
 	return compact, packets, lowerBound, len(spans)
 }
 
-func df2PublishCompact(t *testing.T, l *authLab, base, target df0Object, prefix string, baseVisible bool) {
+func df2PublishVariant(t *testing.T, l *authLab, base, target df0Object, family string, compactSource, relative bool) {
 	t.Helper()
 	original, _, plan := df2Packets(t, base.raw, target.raw, "distance-corrected")
-	compact, selected, covered, regions := df2CompactBasis(t, base.raw, plan, original)
-	baseParts := gf1NativeParts(t, base.raw, l.man(base.key))
 	index := plan.index
-	useCompact := !baseVisible && len(compact) < len(base.raw)
-	if !useCompact {
-		selected = original
+	selected := original
+	var compact []byte
+	var covered, regions int
+	if compactSource {
+		compact, selected, covered, regions = df2CompactBasis(t, base.raw, plan, original)
+		if len(compact) >= len(base.raw) {
+			compact = nil
+			selected = original
+		}
 	}
 	var parts [][]byte
 	offset := plan.baseOffset
-	if useCompact {
+	if compact != nil {
 		offset = 10
 		index.BaseSize = len(compact)
 		for cursor := 0; cursor < len(compact); cursor += 64 << 10 {
 			parts = append(parts, compact[cursor:min(cursor+64<<10, len(compact))])
 		}
 	} else {
-		for _, p := range baseParts {
+		for _, p := range gf1NativeParts(t, base.raw, l.man(base.key)) {
 			parts = append(parts, p.payload)
 		}
+	}
+	mode := byte(1)
+	if relative {
+		basis := base.raw
+		if compact != nil {
+			basis = compact
+		}
+		load := func(off, n int) ([]byte, error) { return basis[offset+off : offset+off+n], nil }
+		alternative := slices.Clone(selected)
+		var delta int64
+		for i, packet := range alternative {
+			if packet.frame.Raw {
+				continue
+			}
+			source := df2SourceTokens(t, packet, index.SourceTables, load)
+			sparse, _, err := df2Corrections(packet.data, packet.frame.Header.NTokens, "relative", false, source)
+			mustOK(t, err)
+			sparse = append([]byte{1}, sparse...)
+			dense := append([]byte{0}, packet.data...)
+			if len(sparse) <= 256<<10 && packPriceLen(sparse) < packPriceLen(dense) {
+				packet.data = sparse
+			} else if len(dense) <= 256<<10 {
+				packet.data = dense
+			} else {
+				delta = 1
+				break
+			}
+			delta += packPriceLen(packet.data) - packPriceLen(selected[i].data)
+			got, err := translateReplayFrameMode(packet.data, packet.frame, index.SourceTables, load, translateRelativeMode)
+			mustOK(t, err)
+			if sha256.Sum256(got) != packet.frame.Sum {
+				t.Fatal("relative correction changed compressed bytes")
+			}
+			alternative[i] = packet
+		}
+		if delta < 0 {
+			mode, selected = translateRelativeMode, alternative
+		}
+		df0Log(t, "DF2RELATIVE", map[string]any{"family": family, "target": target.key, "mode": mode, "estimated_program_payload_change": delta})
 	}
 	b := l.s.newCASBatch()
 	defer b.Abort()
@@ -170,7 +216,7 @@ func df2PublishCompact(t *testing.T, l *authLab, base, target df0Object, prefix 
 	}
 	wire, err := json.Marshal(index)
 	mustOK(t, err)
-	offsetWire := append(binary.LittleEndian.AppendUint32(nil, uint32(offset)), 1)
+	offsetWire := append(binary.LittleEndian.AppendUint32(nil, uint32(offset)), mode)
 	rep := repObject{Kind: repKindDeflateTranslate, Recipe: append(offsetWire, xdDeflate(wire, packPriceLevel)...), Members: members, Size: int64(len(target.raw))}
 	content, err := rep.marshal()
 	mustOK(t, err)
@@ -182,7 +228,9 @@ func df2PublishCompact(t *testing.T, l *authLab, base, target df0Object, prefix 
 	_, _, err = l.s.authProve(rec, 8)
 	mustOK(t, err)
 	mustOK(t, l.s.authPublish(rec))
-	df0Log(t, "DF2BASIS", map[string]any{"family": prefix, "target": target.key, "compacted": useCompact, "source_bytes": len(base.raw), "compact_bytes": len(compact), "coverage_bytes": covered, "coalesced_regions": regions, "recipe_bytes": len(rep.Recipe)})
+	if compactSource {
+		df0Log(t, "DF2BASIS", map[string]any{"family": family, "target": target.key, "compacted": compact != nil, "source_bytes": len(base.raw), "compact_bytes": len(compact), "coverage_bytes": covered, "coalesced_regions": regions, "recipe_bytes": len(rep.Recipe)})
+	}
 }
 
 func TestDF2CompactBasis(t *testing.T) {
@@ -236,7 +284,7 @@ func TestDF2CompactAuthorityEdges(t *testing.T) {
 	l.put(base.key, base.raw)
 	l.put(target.key, target.raw)
 	mustOK(t, l.s.ensureFeature(agFeature))
-	df2PublishCompact(t, l, base, target, "qualification", false)
+	df2PublishVariant(t, l, base, target, "qualification", true, true)
 	mustOK(t, l.s.DeleteObject("b", base.key))
 	delete(l.want, base.key)
 	l.offline(func() {
@@ -262,8 +310,8 @@ func TestDF2CompactAuthorityEdges(t *testing.T) {
 	mustOK(t, err)
 	plan, err := parseDeflateTranslate(rep.Recipe)
 	mustOK(t, err)
-	if plan.index.BaseSize >= len(base.raw) {
-		t.Fatal("compact branch was not exercised")
+	if plan.index.BaseSize >= len(base.raw) || plan.mode != translateRelativeMode {
+		t.Fatal("fixture did not exercise compact basis and relative replay together")
 	}
 	if len(plan.index.Frames) < 2 || slices.IndexFunc(plan.index.Frames, func(f translateFrame) bool { return f.Start%8 != 0 }) < 0 {
 		t.Fatal("fixture requires a non-byte-aligned frame boundary")
@@ -291,4 +339,83 @@ func TestDF2CompactAuthorityEdges(t *testing.T) {
 	peer.put(target.key, target.raw)
 	peer.exact("compact authority transfer")
 	peer.verifyOK("compact authority transfer")
+	_, repair := fb16TestServer(t, peer, "df2-relative-repair", true, false)
+	repair.Key = target.key
+	victim := plan.index.Sources[0]
+	reach, err := l.s.reachabilityScan(false, nil)
+	mustOK(t, err)
+	_, err = l.s.compactLive(reach.liveSet(), compactOptions{TargetBytes: 1 << 20, MinBytes: 1})
+	mustOK(t, err)
+	location, found := l.s.packLookup(victim)
+	if !found {
+		t.Fatal("compacted source was not packed")
+	}
+	pack := l.s.packSnap().packs[location.pack]
+	to := tierCold
+	if pack.tier == tierCold {
+		to = tierHot
+	}
+	mustOK(t, l.s.movePack(pack.id, pack.tier, to))
+	mustOK(t, l.s.reloadPacks())
+	l.s.purgeReadCaches()
+	l.exact("relative output after pack relocation")
+	removeChunkAnyLayout(t, l.s, victim)
+	l.close()
+	l.open()
+	verified, err := l.s.Verify(true)
+	mustOK(t, err)
+	if verified.OK() {
+		t.Fatal("missing compact source passed deep verification")
+	}
+	mustOK(t, l.s.recoverAuthorityFromPeer("b", target.key, "", repair))
+	l.close()
+	l.open()
+	l.exact("relative output after signed leaf repair")
+	l.verifyOK("relative output after signed leaf repair")
+}
+
+func TestDF2RelativeAuthorityNegotiation(t *testing.T) {
+	root := os.Getenv("ZEROS3_DF0_INPUT")
+	if root == "" {
+		t.Skip("requires the pinned curl pair")
+	}
+	pair := df2Inputs(t, "curl", root, "curl-8.10.0.tar.gz", "curl-8.10.1.tar.gz")
+	l := newAuthLab(t)
+	base, target := pair[0], pair[1]
+	l.put(base.key, base.raw)
+	l.put(target.key, target.raw)
+	mustOK(t, l.s.ensureFeature(agFeature))
+	df2PublishVariant(t, l, base, target, "curl", false, true)
+	if !slices.Contains(l.s.formatSnapshot().Features, deflateTranslateRelativeFeature) {
+		t.Fatal("relative authority did not fence old implementations")
+	}
+	id := sha256.Sum256(target.raw)
+	legacy := l.s.AuthorityCaps()
+	legacy.Features = slices.DeleteFunc(legacy.Features, func(s string) bool { return s == deflateTranslateRelativeFeature })
+	var transfer bytes.Buffer
+	if err := l.s.ExportAuthorityClosureFor(id, legacy, nil, &transfer); !errors.Is(err, errAuthTransferUnsupported) || transfer.Len() != 0 {
+		t.Fatalf("relative authority was offered as legacy-compatible: %v", err)
+	}
+	if old := os.Getenv("ZEROS3_DF2_LEGACY"); old != "" {
+		l.close()
+		out, stderr, status := runZeros3CLI(t, old, "verify", "-store", l.dir, "-deep")
+		if status == 0 || !strings.Contains(out+stderr, deflateTranslateRelativeFeature) {
+			t.Fatalf("prior GF7 reader did not refuse relative authority: %d %s %s", status, out, stderr)
+		}
+		l.open()
+	}
+	mustOK(t, l.s.ExportAuthorityClosure(id, &transfer))
+	peer := newAuthLab(t)
+	mustOK(t, peer.s.ImportAuthorityClosure(&transfer))
+	peer.put(target.key, target.raw)
+	got := gf2SignedReader(t, peer)(target.key, 0, 0)
+	if !bytes.Equal(got, target.raw) {
+		t.Fatal("relative authority transfer changed exact signed output")
+	}
+	peer.verifyOK("relative authority transfer")
+	_, err := peer.s.AuthorityRevertAll()
+	mustOK(t, err)
+	if slices.Contains(peer.s.formatSnapshot().Features, deflateTranslateRelativeFeature) {
+		t.Fatal("relative feature survived a full authority revert")
+	}
 }

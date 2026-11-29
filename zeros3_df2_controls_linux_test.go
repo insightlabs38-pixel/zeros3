@@ -73,6 +73,26 @@ func df2Zstd(t *testing.T, objects []df0Object, anchor string) {
 	}
 }
 
+func df2DirectXD(t *testing.T, objects []df0Object) {
+	t.Helper()
+	base := objects[0].raw
+	sum := sha256.Sum256(base)
+	rows := [][]byte{base}
+	for i := 1; i < len(objects); i++ {
+		data := objects[i].raw
+		blob, refs, err := xdEncode([]xdSrc{{sha: sum, data: base}}, data, 64<<10)
+		mustOK(t, err)
+		got, err := xdApplyForTest(blob, base)
+		mustOK(t, err)
+		if !bytes.Equal(got, data) {
+			t.Fatal("native XD direct patch changed compressed bytes")
+		}
+		rows = append(rows, blob)
+		df0Log(t, "DF2XD", map[string]any{"family": "curl", "target": i, "patch_bytes": len(blob), "basis_refs": len(refs),
+			"prefix_pack": df2PackNumbers(t, rows), "isolated_pack": df2PackNumbers(t, [][]byte{base, blob})})
+	}
+}
+
 // The exact reconstruction witness is the GF2 Preflate-style control.
 // Independent inflation plus a bytewise comparison checks the reconstructed
 // gzip member. Canonical CDC boundaries are those of an ordinary native PUT.
@@ -123,5 +143,6 @@ func TestDF2ExternalControls(t *testing.T) {
 		df2Zstd(t, objects, "oldest")
 		df2Zstd(t, objects, "adjacent")
 	})
+	t.Run("xd", func(t *testing.T) { df2DirectXD(t, objects) })
 	t.Run("witness", func(t *testing.T) { df2WitnessControl(t, "curl", objects) })
 }

@@ -7,6 +7,7 @@ import (
 	"compress/flate"
 	"crypto/sha256"
 	"encoding/binary"
+	"encoding/json"
 	"io"
 	"os"
 	"slices"
@@ -284,6 +285,54 @@ func df2PacketDictionary(t *testing.T, input, basis []byte) []byte {
 	return append(packet, out.Bytes()...)
 }
 
+func df2DictionaryCandidates(input []byte, index int, previous []df2Packet, sketches [][]uint64) []int {
+	var candidates []int
+	for k := max(0, index-1); k < min(len(previous), index+2); k++ {
+		if !previous[k].frame.Raw {
+			candidates = append(candidates, k)
+		}
+	}
+	if len(previous) == 0 {
+		return candidates
+	}
+	type match struct{ index, hits int }
+	var ranked []match
+	features := authFeatures(input, 8)
+	for i, sketch := range sketches {
+		if slices.Contains(candidates, i) {
+			continue
+		}
+		hits := 0
+		for _, f := range features {
+			if _, ok := slices.BinarySearch(sketch, f); ok {
+				hits++
+			}
+		}
+		if hits > 0 {
+			ranked = append(ranked, match{i, hits})
+		}
+	}
+	slices.SortStableFunc(ranked, func(a, b match) int { return b.hits - a.hits })
+	for _, m := range ranked[:min(2, len(ranked))] {
+		candidates = append(candidates, m.index)
+	}
+	return candidates
+}
+
+func df2PanelIndex(t *testing.T, plan *deflateTranslatePlan, records [][]byte) []byte {
+	t.Helper()
+	idx := plan.index
+	idx.Frames = slices.Clone(idx.Frames)
+	for i, frame := range idx.Frames {
+		frame.Program = sha256.Sum256(records[i])
+		idx.Frames[i] = frame
+	}
+	data, err := json.Marshal(idx)
+	mustOK(t, err)
+	wire := append(binary.LittleEndian.AppendUint32(nil, uint32(plan.baseOffset)), plan.mode)
+	return append(wire, xdDeflate(data, packPriceLevel)...)
+}
+
 func df2RunProgramPanel(t *testing.T, family string, objects []df0Object) {
 	t.Helper()
 	for _, anchor := range []string{"adjacent", "oldest"} {
@@ -291,7 +340,9 @@ func df2RunProgramPanel(t *testing.T, family string, objects []df0Object) {
 			continue
 		}
 		var previous []df2Packet
-		var independentHistory, sharedHistory [][]byte
+		var sketches [][]uint64
+		var independentHistory, sharedHistory, admittedHistory [][]byte
+		retained := make(map[[32]byte]bool)
 		for i := 1; i < len(objects); i++ {
 			baseIndex := i - 1
 			if anchor == "oldest" {
@@ -301,7 +352,8 @@ func df2RunProgramPanel(t *testing.T, family string, objects []df0Object) {
 			packets, index, plan := df2Packets(t, base, target, "distance-corrected")
 			exact, indexExact, _ := df2Packets(t, base, target, "exact")
 			program := map[string][][]byte{"incumbent": {index}, "sparse": {index}, "predict": {index}, "relative": {index}, "share": {index}, "share-closure": {index}, "exact-distance": {indexExact}, "hybrid": {index}}
-			var rawBlocks, rawBytes, bits, headers, dependencyBytes, referenced, hybridFrames int
+			var rawBlocks, rawBytes, bits, headers, dependencyBytes, referenced, hybridFrames, admitted int
+			var admittedRows [][]byte
 			dependencies := make(map[[32]byte][]byte)
 			cost := df2ProgramCost{}
 			load := func(off, n int) ([]byte, error) { return base[plan.baseOffset+off : plan.baseOffset+off+n], nil }
@@ -335,6 +387,7 @@ func df2RunProgramPanel(t *testing.T, family string, objects []df0Object) {
 				if p.frame.Raw {
 					rawBlocks++
 					rawBytes += len(p.data)
+					admittedRows = append(admittedRows, p.data)
 					for _, mode := range []string{"sparse", "predict", "relative", "share", "share-closure"} {
 						program[mode] = append(program[mode], p.data)
 					}
@@ -371,15 +424,29 @@ func df2RunProgramPanel(t *testing.T, family string, objects []df0Object) {
 					program[mode] = append(program[mode], encoded)
 				}
 				residual := append([]byte{0}, p.data...)
+				admittedPacket := residual
+				direct := packPriceLen(residual)
+				admittedPrice := direct
 				var parent []byte
-				for k := max(0, j-1); k < min(len(previous), j+2); k++ {
-					if previous[k].frame.Raw {
-						continue
-					}
+				for _, k := range df2DictionaryCandidates(p.data, j, previous, sketches) {
 					candidate := df2PacketDictionary(t, p.data, previous[k].data)
-					if packPriceLen(candidate) < packPriceLen(residual) {
+					price := packPriceLen(candidate)
+					if price < packPriceLen(residual) {
 						residual, parent = candidate, previous[k].data
 					}
+					// Only dictionaries already retained as independently usable
+					// packets can be free. No additional graph edge is hidden.
+					if retained[sha256.Sum256(previous[k].data)] && price < admittedPrice {
+						admittedPrice, admittedPacket = price, candidate
+					}
+				}
+				if admittedPrice < direct {
+					admitted++
+					admittedRows = append(admittedRows, admittedPacket)
+				} else {
+					retained[sha256.Sum256(p.data)] = true
+					// Leave the independent packet's exact digest available to later targets.
+					admittedRows = append(admittedRows, p.data)
 				}
 				if parent != nil {
 					referenced++
@@ -401,6 +468,11 @@ func df2RunProgramPanel(t *testing.T, family string, objects []df0Object) {
 				dependencyBytes += len(parent)
 				program["share-closure"] = append(program["share-closure"], parent)
 			}
+			for _, mode := range []string{"sparse", "predict", "relative", "share", "share-closure", "hybrid"} {
+				program[mode][0] = df2PanelIndex(t, plan, program[mode][1:])
+			}
+			admittedHistory = append(admittedHistory, df2PanelIndex(t, plan, admittedRows))
+			admittedHistory = append(admittedHistory, admittedRows...)
 			sizes := make(map[string][3]int64)
 			for _, mode := range []string{"incumbent", "sparse", "predict", "relative", "share", "share-closure", "exact-distance", "hybrid"} {
 				allocated, file, payload := df2FilePack(t, program[mode])
@@ -410,10 +482,17 @@ func df2RunProgramPanel(t *testing.T, family string, objects []df0Object) {
 			sharedHistory = append(sharedHistory, program["share-closure"]...)
 			sizes["history-incumbent"] = df2PackNumbers(t, independentHistory)
 			sizes["history-shared"] = df2PackNumbers(t, sharedHistory)
+			sizes["history-share-admission"] = df2PackNumbers(t, admittedHistory)
 			df0Log(t, "DF2PROGRAM", map[string]any{"family": family, "target": i, "anchor": anchor, "basis": baseIndex,
 				"bits": bits, "raw_frames": rawBlocks, "raw_frame_bytes": rawBytes, "frames": len(packets), "uncompressed_header_metadata": headers, "index_wire": len(index),
-				"program": cost, "packs_allocated_file_payload": sizes, "shared_parent_records": len(ids), "shared_parent_logical_bytes": dependencyBytes, "shared_frames": referenced, "hybrid_frames": hybridFrames})
+				"program": cost, "packs_allocated_file_payload": sizes, "shared_parent_records": len(ids), "shared_parent_logical_bytes": dependencyBytes, "shared_frames": referenced, "hybrid_frames": hybridFrames, "admitted_shared_frames": admitted})
 			previous = packets
+			sketches = make([][]uint64, len(packets))
+			for j, p := range packets {
+				if !p.frame.Raw {
+					sketches[j] = authFeatures(p.data, 8)
+				}
+			}
 		}
 	}
 }

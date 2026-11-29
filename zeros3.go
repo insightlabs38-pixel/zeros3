@@ -70720,7 +70720,7 @@ func (s *Store) AuthorityCaps() AuthCaps {
 	return AuthCaps{
 		Version: authXferVersion, StoreFormat: storeFormatVersionSupported, MaxDepth: authHardDepth,
 		Forms:    []string{"pin", "rep", "delta"},
-		Features: []string{authHardFeature, authStreamFeature, authZN7Feature, authIQ3Feature, authZW2Feature, authSeekFeature, authReachFeature, authCanonFeature, authExeFeature, spliceFeature, bitPatchFeature, deflateTranslateFeature},
+		Features: []string{authHardFeature, authStreamFeature, authZN7Feature, authIQ3Feature, authZW2Feature, authSeekFeature, authReachFeature, authCanonFeature, authExeFeature, spliceFeature, bitPatchFeature, deflateTranslateFeature, deflateTranslateRelativeFeature},
 	}
 }
 
@@ -70898,6 +70898,9 @@ func (s *Store) authorityClosureFor(sha [32]byte, dst AuthCaps, destHas func([32
 			}
 			if need.translate {
 				addFeature(deflateTranslateFeature)
+			}
+			if need.translateRelative {
+				addFeature(deflateTranslateRelativeFeature)
 			}
 		}
 	}
@@ -81763,6 +81766,26 @@ func translateWriteToken(w *repDFStreamWriter, token repDFToken) error {
 }
 
 func translateReplayFrame(data []byte, f translateFrame, tables []translateSourceBlock, load func(int, int) ([]byte, error), corrected bool) ([]byte, error) {
+	mode := byte(0)
+	if corrected {
+		mode = 1
+	}
+	return translateReplayFrameMode(data, f, tables, load, mode)
+}
+
+// Distances 1 through 4 each have their own code. Higher codes occur in
+// pairs of equal widths, with the high bit following the leading one
+// selecting the member of the pair.
+func translateMatchAtDistance(token repDFToken, distance int) repDFToken {
+	code := distance - 1
+	if distance > 4 {
+		log := bits.Len(uint(distance-1)) - 1
+		code = 2*log + (((distance - 1) >> (log - 1)) & 1)
+	}
+	return repDFMatch(token.Sym(), token.LenExtra(), code, uint32(distance-repDFdistBase[code]))
+}
+
+func translateReplayFrameMode(data []byte, f translateFrame, tables []translateSourceBlock, load func(int, int) ([]byte, error), mode byte) ([]byte, error) {
 	if f.Start < 0 || f.End <= f.Start || f.End-f.Start > 4<<20 || len(data) > 256<<10 {
 		return nil, errDeflateTranslate
 	}
@@ -81772,6 +81795,14 @@ func translateReplayFrame(data []byte, f translateFrame, tables []translateSourc
 			return nil, errDeflateTranslate
 		}
 		return data, nil
+	}
+	relative := false
+	if mode == translateRelativeMode {
+		if len(data) < 2 || data[0] > 1 {
+			return nil, errDeflateTranslate
+		}
+		relative = data[0] == 1
+		data = data[1:]
 	}
 	var out bytes.Buffer
 	start := f.Start % 8
@@ -81857,12 +81888,42 @@ func translateReplayFrame(data []byte, f translateFrame, tables []translateSourc
 		if _, err := r.bits(uint(offset % 8)); err != nil {
 			return nil, err
 		}
-		for range count {
+		var events, next, priorDelta int
+		if relative {
+			events = int(c.uv(uint64(count)))
+			if events > 0 {
+				next = int(c.uv(uint64(count - events)))
+			}
+			if c.err != nil {
+				return nil, errDeflateTranslate
+			}
+		}
+		for i := range count {
 			token, err := translateNext(&r, pair.l, pair.d)
 			if err != nil {
 				return nil, err
 			}
-			if corrected {
+			if relative {
+				if events > 0 && i == next {
+					v := c.uv(4 * 32767)
+					priorDelta += int(v>>1) ^ -int(v&1)
+					if c.err != nil || token.IsLiteral() || priorDelta == 0 {
+						return nil, errDeflateTranslate
+					}
+					distance := token.Distance() + priorDelta
+					if distance < 1 || distance > 32768 {
+						return nil, errDeflateTranslate
+					}
+					token = translateMatchAtDistance(token, distance)
+					events--
+					if events > 0 {
+						next += 1 + int(c.uv(uint64(count-1-i-events)))
+						if c.err != nil {
+							return nil, errDeflateTranslate
+						}
+					}
+				}
+			} else if mode != 0 {
 				delta := c.uv((1 << 18) - 1)
 				if c.err != nil {
 					return nil, errDeflateTranslate
@@ -81894,6 +81955,8 @@ func translateReplayFrame(data []byte, f translateFrame, tables []translateSourc
 
 const repKindDeflateTranslate repKind = 18
 const deflateTranslateFeature = "deflate-translate-v1"
+const deflateTranslateRelativeFeature = "deflate-translate-relative-v1"
+const translateRelativeMode = byte(2)
 
 var errDeflateTranslate = fmt.Errorf("%w: invalid DEFLATE translation", errRepCorrupt)
 
@@ -81901,6 +81964,7 @@ type deflateTranslatePlan struct {
 	index      translateIndex
 	baseOffset int
 	corrected  bool
+	mode       byte
 }
 
 func translateHeader(m repIRBlockMeta) (repDFBlock, error) {
@@ -81945,10 +82009,10 @@ func translateHeader(m repIRBlockMeta) (repDFBlock, error) {
 }
 
 func parseDeflateTranslate(raw []byte) (*deflateTranslatePlan, error) {
-	if len(raw) < 5 || len(raw) > repDirectMax || raw[4] > 1 {
+	if len(raw) < 5 || len(raw) > repDirectMax || raw[4] > translateRelativeMode {
 		return nil, errDeflateTranslate
 	}
-	p := &deflateTranslatePlan{baseOffset: int(binary.LittleEndian.Uint32(raw)), corrected: raw[4] != 0}
+	p := &deflateTranslatePlan{baseOffset: int(binary.LittleEndian.Uint32(raw)), corrected: raw[4] == 1, mode: raw[4]}
 	plain, err := xdInflate(raw[5:], 4<<20)
 	if err != nil {
 		return nil, err
@@ -82008,7 +82072,7 @@ func (p *deflateTranslatePlan) read(start, length, wireSize int, fetch func([32]
 }
 
 func (p *deflateTranslatePlan) readContext(ctx context.Context, start, length, wireSize int, fetch func([32]byte) ([]byte, error)) ([]byte, int64, error) {
-	m, baseOffset, corrected := &p.index, p.baseOffset, p.corrected
+	m, baseOffset := &p.index, p.baseOffset
 	if start < 0 || length < 0 || start > m.Size || length > m.Size-start {
 		return nil, 0, errDeflateTranslate
 	}
@@ -82090,7 +82154,7 @@ func (p *deflateTranslatePlan) readContext(ctx context.Context, start, length, w
 			return nil, work, err
 		}
 		work += int64(len(program))
-		output, err := translateReplayFrame(program, f, m.SourceTables, load, corrected)
+		output, err := translateReplayFrameMode(program, f, m.SourceTables, load, p.mode)
 		if err != nil {
 			return nil, work, err
 		}
@@ -93061,7 +93125,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != manifestBinFeature && x != journalBinFeature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != manifestBinFeature && x != journalBinFeature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature {
 			return x
 		}
 	}
@@ -93093,7 +93157,7 @@ func (s *Store) authRecordFeatures(rec *authRecord) ([]string, error) {
 		for _, f := range []struct {
 			on   bool
 			name string
-		}{{need.hard, authHardFeature}, {need.stream, authStreamFeature}, {need.seek, authSeekFeature}, {need.reach, authReachFeature}, {need.canon || len(rec.Bases) > 0, authCanonFeature}, {need.exe, authExeFeature}, {need.splice, spliceFeature}, {need.bitPatch, bitPatchFeature}, {need.translate, deflateTranslateFeature}} {
+		}{{need.hard, authHardFeature}, {need.stream, authStreamFeature}, {need.seek, authSeekFeature}, {need.reach, authReachFeature}, {need.canon || len(rec.Bases) > 0, authCanonFeature}, {need.exe, authExeFeature}, {need.splice, spliceFeature}, {need.bitPatch, bitPatchFeature}, {need.translate, deflateTranslateFeature}, {need.translateRelative, deflateTranslateRelativeFeature}} {
 			if f.on {
 				out = append(out, f.name)
 			}
@@ -101580,15 +101644,16 @@ func (s *Store) repPublicationFloor(r *repRoot) (int, error) {
 // seek reports a codec container with a seek index anywhere in the closure.
 // repReplayNeeds is what replaying a representation closure requires of a reader.
 type repReplayNeeds struct {
-	hard, stream bool // hard codecs; streaming-Brotli Parquet pages
-	codec        bool // the root itself is a gzip or zstd representation
-	seek         bool // a gzip or zstd recipe carries a seek index
-	reach        bool // a zstd recipe carries the per-block model reach (after its seek index)
-	canon        bool // B8: body references or ZIP representations
-	exe          bool // B9: normalized executable representations
-	splice       bool // B10: deep canonical streams (kind 16)
-	bitPatch     bool // GF2: exact compressed output frames
-	translate    bool // GF7: exact translated DEFLATE blocks
+	hard, stream      bool // hard codecs; streaming-Brotli Parquet pages
+	codec             bool // the root itself is a gzip or zstd representation
+	seek              bool // a gzip or zstd recipe carries a seek index
+	reach             bool // a zstd recipe carries the per-block model reach (after its seek index)
+	canon             bool // B8: body references or ZIP representations
+	exe               bool // B9: normalized executable representations
+	splice            bool // B10: deep canonical streams (kind 16)
+	bitPatch          bool // GF2: exact compressed output frames
+	translate         bool // GF7: exact translated DEFLATE blocks
+	translateRelative bool // DF2: sparse arithmetic distance corrections
 }
 
 func (s *Store) repRootReplay(r *repRoot) (need repReplayNeeds, err error) {
@@ -101620,6 +101685,7 @@ func (s *Store) repRootReplay(r *repRoot) (need repReplayNeeds, err error) {
 		need.splice = need.splice || obj.Kind == repKindSplice
 		need.bitPatch = need.bitPatch || obj.Kind == repKindBitPatch
 		need.translate = need.translate || obj.Kind == repKindDeflateTranslate
+		need.translateRelative = need.translateRelative || obj.Kind == repKindDeflateTranslate && len(obj.Recipe) >= 5 && obj.Recipe[4] == translateRelativeMode
 		need.hard = need.hard || obj.Kind == repKindSplice && splNeedsHard(env, id, obj)
 		switch obj.Kind {
 		case repKindGzip:
