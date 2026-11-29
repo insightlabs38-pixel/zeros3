@@ -36631,6 +36631,10 @@ func fetchSyncDescriptorVersion(cfg syncClientConfig, components bool, version s
 }
 
 func requestSyncDescriptor(cfg syncClientConfig, components, bases bool, version string) (syncObjectDescriptor, error) {
+	return requestSyncDescriptorContext(context.Background(), cfg, components, bases, version)
+}
+
+func requestSyncDescriptorContext(ctx context.Context, cfg syncClientConfig, components, bases bool, version string) (syncObjectDescriptor, error) {
 	q := url.Values{"bucket": {cfg.Bucket}, "key": {cfg.Key}}
 	if components {
 		q.Set("closure", "1")
@@ -36641,7 +36645,7 @@ func requestSyncDescriptor(cfg syncClientConfig, components, bases bool, version
 	if version != "" {
 		q.Set("retained-version", version)
 	}
-	resp, body, err := cfg.signAndDo(context.Background(), http.MethodGet, zeros3SyncObjectPath+"?"+q.Encode(), nil, nil)
+	resp, body, err := cfg.signAndDo(ctx, http.MethodGet, zeros3SyncObjectPath+"?"+q.Encode(), nil, nil)
 	if err != nil {
 		return syncObjectDescriptor{}, fmt.Errorf("source object descriptor request failed: %w", err)
 	}
@@ -37726,9 +37730,14 @@ type RepairFinding struct {
 // (A3) -- computeReachability's ReferencedChunks/ValidChunks are already
 // digest-keyed sets, so this de-duplication falls out for free.
 func (s *Store) repairFindings() ([]RepairFinding, error) {
+	findings, _, err := s.repairFindingsWithAuthority(true)
+	return findings, err
+}
+
+func (s *Store) repairFindingsWithAuthority(annotate bool) ([]RepairFinding, bool, error) {
 	rr, err := s.computeReachability(true)
 	if err != nil {
-		return nil, err
+		return nil, false, err
 	}
 	var bad []RepairFinding
 	for sha := range rr.ReferencedChunks {
@@ -37744,8 +37753,10 @@ func (s *Store) repairFindings() ([]RepairFinding, error) {
 		bad = append(bad, RepairFinding{SHA256: sha, Length: rr.ChunkLength[sha], Kind: kind})
 	}
 	sort.Slice(bad, func(i, j int) bool { return bad[i].SHA256 < bad[j].SHA256 })
-	s.annotateAffectedObjects(bad)
-	return bad, nil
+	if annotate {
+		s.annotateAffectedObjects(bad)
+	}
+	return bad, rr.AuthFaults > 0, nil
 }
 
 // annotateAffectedObjects fills in each finding's AffectedObjects: which
@@ -37918,6 +37929,9 @@ func fetchRepairChunk(ctx context.Context, cfg syncClientConfig, hexDigest strin
 type repairConfig struct {
 	Peer syncClientConfig
 	Out  io.Writer
+	// ExactAuthority opts into offline, named recovery confined to Peer.Bucket.
+	ExactAuthority bool
+	metadataLast   bool // research control for comparing repair order
 
 	// Workers bounds repairFromPeer's concurrent peer-chunk transfers
 	//. Zero (every M8B caller, unchanged) means "use
@@ -37936,16 +37950,17 @@ type repairFailure struct {
 // here is persisted -- like syncStats, this describes one repair run,
 // never a lifetime counter.
 type repairStats struct {
-	Source           string          `json:"source"`
-	BadChunks        int             `json:"bad_chunks"`
-	Repaired         int             `json:"repaired"`
-	Unresolved       int             `json:"unresolved"`
-	PayloadFetched   int64           `json:"payload_fetched_bytes"`
-	AffectedObjects  int             `json:"affected_objects"`
-	ObjectsRepaired  int             `json:"objects_repaired,omitempty"` // contents rebuilt by the object-level fallback
-	Failures         []repairFailure `json:"failures,omitempty"`
-	PostRepairOK     bool            `json:"post_repair_ok"`
-	PostRepairResult VerifyResult    `json:"post_repair_result"`
+	Source           string                 `json:"source"`
+	BadChunks        int                    `json:"bad_chunks"`
+	Repaired         int                    `json:"repaired"`
+	Unresolved       int                    `json:"unresolved"`
+	PayloadFetched   int64                  `json:"payload_fetched_bytes"`
+	AffectedObjects  int                    `json:"affected_objects"`
+	ObjectsRepaired  int                    `json:"objects_repaired,omitempty"` // contents rebuilt by the object-level fallback
+	ScopedAuthority  *scopedAuthorityRepair `json:"scoped_authority,omitempty"`
+	Failures         []repairFailure        `json:"failures,omitempty"`
+	PostRepairOK     bool                   `json:"post_repair_ok"`
+	PostRepairResult VerifyResult           `json:"post_repair_result"`
 }
 
 // repairFromPeer is M8B's complete pipeline: find the deduplicated set of
@@ -37959,21 +37974,63 @@ type repairStats struct {
 // every other digest is still attempted, and the ones that failed are
 // reported honestly in Failures, never silently dropped or claimed fixed.
 func (s *Store) repairFromPeer(cfg repairConfig) (repairStats, error) {
+	if cfg.ExactAuthority {
+		if cfg.Peer.Bucket == "" {
+			return repairStats{}, errors.New("repair: authority repair requires an explicit peer bucket")
+		}
+		client := *cfg.Peer.client()
+		client.CheckRedirect = func(_ *http.Request, _ []*http.Request) error { return http.ErrUseLastResponse }
+		cfg.Peer.HTTPClient = &client
+	}
 	s.purgeReadCaches()
 	defer s.purgeReadCaches()
-	findings, err := s.repairFindings()
+	findings, authorityFaults, err := s.repairFindingsWithAuthority(!cfg.ExactAuthority)
 	if err != nil {
 		return repairStats{}, fmt.Errorf("repair: %w", err)
 	}
 
 	stats := repairStats{Source: cfg.Peer.Endpoint, BadChunks: len(findings)}
+	var scopeCtx context.Context
+	if cfg.ExactAuthority {
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+		defer cancel()
+		scopeCtx = ctx
+	}
+	runScoped := func(bad map[string]bool) int {
+		if stats.ScopedAuthority == nil {
+			stats.ScopedAuthority = &scopedAuthorityRepair{}
+		}
+		scoped := stats.ScopedAuthority
+		prior := scoped.Preserved + scoped.LocallyProven + scoped.Streamed
+		if err := s.repairScopedAuthority(scopeCtx, cfg.Peer, bad, scoped); err != nil {
+			scoped.Refusals = append(scoped.Refusals, err.Error())
+		}
+		stats.AffectedObjects = scoped.Candidates
+		return scoped.Preserved + scoped.LocallyProven + scoped.Streamed - prior
+	}
+	if cfg.ExactAuthority && authorityFaults && !cfg.metadataLast {
+		// When a representation's metadata is missing, conservative GC
+		// reachability may name its old CDC chunks. Resolve those faults
+		// before using that fallback list for network or publication work.
+		stats.ScopedAuthority = &scopedAuthorityRepair{InitialBadChunks: len(findings)}
+		stats.ObjectsRepaired += runScoped(nil)
+		if stats.ObjectsRepaired > 0 || stats.ScopedAuthority.RecoveredDigests > 0 {
+			findings, authorityFaults, err = s.repairFindingsWithAuthority(false)
+			if err != nil {
+				return stats, fmt.Errorf("repair: rechecking structural faults: %w", err)
+			}
+			stats.BadChunks = len(findings)
+		}
+	}
 	affectedSet := map[string]bool{}
 	for _, f := range findings {
 		for _, obj := range f.AffectedObjects {
 			affectedSet[obj] = true
 		}
 	}
-	stats.AffectedObjects = len(affectedSet)
+	if stats.ScopedAuthority == nil {
+		stats.AffectedObjects = len(affectedSet)
+	}
 
 	if len(findings) > 0 {
 		discovery, derr := discoverZeroS3Sync(cfg.Peer)
@@ -38074,16 +38131,20 @@ func (s *Store) repairFromPeer(cfg repairConfig) (repairStats, error) {
 		}
 	}
 	stats.Unresolved = len(findings) - stats.Repaired
-	if stats.Unresolved > 0 && s.authMay() {
-		// Components of authoritative bodies the peer cannot supply by digest: rebuild those contents from the
-		// CDC chunks their manifests list, then recount what is still broken.
+	if s.authMay() && (stats.Unresolved > 0 || cfg.ExactAuthority && authorityFaults) {
 		bad := map[string]bool{}
 		for _, f := range stats.Failures {
 			bad[f.SHA256] = true
 		}
-		if fixed := s.repairObjectsFromPeer(context.Background(), cfg, bad); fixed > 0 {
-			stats.ObjectsRepaired = fixed
-			if again, aerr := s.repairFindings(); aerr == nil {
+		var fixed int
+		if cfg.ExactAuthority {
+			fixed = runScoped(bad)
+		} else {
+			fixed = s.repairObjectsFromPeer(context.Background(), cfg, bad)
+		}
+		if fixed > 0 {
+			stats.ObjectsRepaired += fixed
+			if again, _, aerr := s.repairFindingsWithAuthority(!cfg.ExactAuthority); aerr == nil {
 				still := map[string]bool{}
 				for _, f := range again {
 					still[f.SHA256] = true
@@ -38122,6 +38183,12 @@ func printRepairStats(w io.Writer, s repairStats) {
 	fmt.Fprintf(w, "Unresolved:          %d\n", s.Unresolved)
 	fmt.Fprintf(w, "Payload fetched:     %s\n", humanBytes(s.PayloadFetched))
 	fmt.Fprintf(w, "Affected objects:    %d\n", s.AffectedObjects)
+	if scoped := s.ScopedAuthority; scoped != nil {
+		fmt.Fprintf(w, "Scoped recovery:     %d preserved, %d locally proven, %d streamed, %s peer bytes\n", scoped.Preserved, scoped.LocallyProven, scoped.Streamed, humanBytes(scoped.PeerBytes))
+		for _, refusal := range scoped.Refusals {
+			fmt.Fprintf(w, "Authority refusal:   %s\n", refusal)
+		}
+	}
 	if len(s.Failures) > 0 {
 		fmt.Fprintln(w)
 		fmt.Fprintln(w, "FAILED:")
@@ -38156,6 +38223,7 @@ func runRepair(args []string) {
 	region := fs.String("region", defaultRegion, "SigV4 region (default: AWS_REGION)")
 	asJSON := fs.Bool("json", false, "emit JSON instead of human-readable text")
 	workers := fs.Int("workers", defaultTransferWorkers, "maximum concurrent chunk transfers from the peer (bounded 1..32; bulk transport runs at most 4 batches at once)")
+	authorityBucket := fs.String("authority-bucket", "", "offline exact authority recovery from the same named bucket on the trusted peer")
 	scrubResult := fs.String("scrub-report", "", "repair indexed raw or independent DEFLATE records from a physical scrub report while offline")
 	fs.Parse(args)
 	applyCredentialEnvFallback(fs, accessKey, secretKey, region)
@@ -38183,14 +38251,23 @@ func runRepair(args []string) {
 		os.Exit(2)
 	}
 
-	lock, err := acquireStoreLock(*storeDir, false)
+	exactAuthority := *authorityBucket != ""
+	lock, err := acquireStoreLock(*storeDir, exactAuthority)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "zeros3: repair: %v -- repair requires the store not be exclusively locked (a `gc -apply` may currently be running against it)\n", err)
+		if exactAuthority {
+			fmt.Fprintf(os.Stderr, "zeros3: repair: %v -- scoped authority recovery requires an offline store\n", err)
+		} else {
+			fmt.Fprintf(os.Stderr, "zeros3: repair: %v -- repair requires the store not be exclusively locked (a `gc -apply` may currently be running against it)\n", err)
+		}
 		os.Exit(1)
 	}
 	defer lock.release()
 
-	store, err := OpenStoreShared(*storeDir)
+	open := OpenStoreShared
+	if exactAuthority {
+		open = OpenStore
+	}
+	store, err := open(*storeDir)
 	if err != nil {
 		log.Fatalf("zeros3: failed to open store: %v", err)
 	}
@@ -38199,10 +38276,12 @@ func runRepair(args []string) {
 	cfg := repairConfig{
 		Peer: syncClientConfig{
 			Endpoint: *from,
+			Bucket:   *authorityBucket,
 			Creds:    Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey},
 			Region:   *region,
 		},
-		Workers: *workers,
+		Workers:        *workers,
+		ExactAuthority: exactAuthority,
 	}
 	if !*asJSON {
 		cfg.Out = os.Stdout
@@ -48660,6 +48739,9 @@ type storeRepSource struct {
 	local map[[32]byte]*repDesc
 	base  func([32]byte) *repDesc
 	mem   map[[32]byte][]byte // components a planning (dry) build holds in memory instead of staging
+	// missing is installed only by exclusive repair. A digest is supplied
+	// here only after the production representation walker tries CAS.
+	missing func([32]byte, int64) ([]byte, error)
 
 	mu    sync.Mutex
 	st    *packState // one locator snapshot for the whole request
@@ -48775,6 +48857,13 @@ func (src *storeRepSource) Size(id [32]byte) (int64, error) {
 	src.mu.Unlock()
 	n, err := src.s.casStat(id)
 	if err != nil {
+		if src.missing != nil {
+			data, restoreErr := src.missing(id, -1)
+			if restoreErr == nil {
+				return int64(len(data)), nil
+			}
+			return 0, restoreErr
+		}
 		return 0, repClassifyCAS(id, err)
 	}
 	return n, nil
@@ -48874,7 +48963,11 @@ func (src *storeRepSource) chunk(sum [32]byte, length int64) ([]byte, error) {
 	}
 	if data == nil {
 		var err error
-		if data, err = src.s.casRead(sum); err != nil {
+		data, err = src.s.casRead(sum)
+		if err != nil && src.missing != nil {
+			data, err = src.missing(sum, length)
+		}
+		if err != nil {
 			return nil, repClassifyCAS(sum, err)
 		}
 		src.note(data, nil)
@@ -53425,6 +53518,10 @@ func (s *Store) repClosureMem(root *repRoot, mem map[[32]byte][]byte) (*repClosu
 	src := s.newRepSource(root.Descs, nil)
 	src.mem = mem
 	defer src.close()
+	return repClosureFromSource(root, src)
+}
+
+func repClosureFromSource(root *repRoot, src *storeRepSource) (*repClosure, error) {
 	env := &repEnv{Src: src, Limits: repProdLimits}
 	reach, err := env.reachable(root.Rep)
 	if err != nil {
@@ -68438,6 +68535,7 @@ type authObj struct {
 type liveMan struct {
 	bucket, key string
 	man         manifestV1
+	hash        [32]byte
 }
 
 // liveManifests returns every manifest some live root (current, history,
@@ -68465,7 +68563,7 @@ func (s *Store) eachLiveManifest(want func(bucket, key string) bool, fn func(liv
 			return fmt.Errorf("live root %s/%s: manifest %s: %w", bucket, key, uuid, err)
 		}
 		seen[uuid] = true
-		return fn(liveMan{bucket, key, man})
+		return fn(liveMan{bucket, key, man, sha})
 	}
 	err := s.nsEachRoot(nil, func(_ bool, ck, uuid []byte, sha [32]byte) error {
 		bucket, key, _ := bytes.Cut(ck, []byte{0})
@@ -71886,7 +71984,11 @@ func (s *Store) AuthorityRepairObjectFrom(sha [32]byte, fetch func(sum [32]byte,
 	if man == nil {
 		return fmt.Errorf("repair %x: no live manifest names this content", sha[:6])
 	}
-	ps, err := chunkPieces(*man)
+	return s.installExactAuthorityRepair(sha, *man, cur, recoverCorrupt, fetch, nil)
+}
+
+func (s *Store) installExactAuthorityRepair(sha [32]byte, man manifestV1, cur *authRecord, recoverCorrupt bool, fetch func([32]byte, int64) ([]byte, error), finish func() error) error {
+	ps, err := chunkPieces(man)
 	if err != nil {
 		return err
 	}
@@ -71919,6 +72021,11 @@ func (s *Store) AuthorityRepairObjectFrom(sha [32]byte, fetch func(sum [32]byte,
 	if !bytes.Equal(whole.Sum(nil), sha[:]) {
 		return fmt.Errorf("repair %x: the fetched chunks do not hash to the content", sha[:6])
 	}
+	if finish != nil {
+		if err := finish(); err != nil {
+			return err
+		}
+	}
 	if err := b.Flush(); err != nil {
 		return err
 	}
@@ -71934,11 +72041,12 @@ func (s *Store) AuthorityRepairObjectFrom(sha [32]byte, fetch func(sum [32]byte,
 // only a discovery result. Publication must revalidate its identity and proof.
 type authorityRepairCandidate struct {
 	bucket, key, manifest string
-	identity              [32]byte
+	identity, manifestSHA [32]byte
 	size                  int64
 	generation            uint64
 	depth                 byte
 	ownsDamage            bool
+	metadataFault         bool
 }
 
 type authorityRepairDiscovery struct {
@@ -71953,6 +72061,7 @@ type authorityRepairNode struct {
 	present    bool
 	direct     bool
 	affected   bool
+	metadata   bool
 	err        error
 }
 
@@ -71964,7 +72073,7 @@ var errAuthorityRepairDiscoveryLimit = errors.New("authority repair discovery wo
 // The graph consumes the same size and exact component checks as reachability.
 func (s *Store) discoverAuthorityRepair(ctx context.Context, bucket string, damage map[string]bool, limit int) (authorityRepairDiscovery, error) {
 	var out authorityRepairDiscovery
-	if len(damage) == 0 || !s.authMay() {
+	if !s.authMay() {
 		return out, nil
 	}
 	if limit <= 0 {
@@ -72006,6 +72115,12 @@ func (s *Store) discoverAuthorityRepair(ctx context.Context, bucket string, dama
 				node.err = authRepBasesMatch(record, cl)
 				chunks = cl.chunks
 			}
+			// If a required representation record is unreadable, the DAG can
+			// no longer identify all exact physical digests. The already
+			// verified outer record can still name a safe logical repair.
+			if node.err != nil {
+				node.metadata, node.err = true, nil
+			}
 		} else {
 			chunks, node.err = s.authRecordChunks(record)
 		}
@@ -72016,7 +72131,7 @@ func (s *Store) discoverAuthorityRepair(ctx context.Context, bucket string, dama
 		for _, chunk := range chunks {
 			node.direct = node.direct || damage[chunk.SHA256]
 		}
-		node.affected = node.direct
+		node.affected = node.direct || node.metadata
 		maxDepth := byte(0)
 		for _, base := range record.Bases {
 			out.edges++
@@ -72025,12 +72140,17 @@ func (s *Store) discoverAuthorityRepair(ctx context.Context, bucket string, dama
 				node.err = ancestor.err
 				return node
 			}
-			if !ancestor.present || ancestor.size != base.Size {
+			if !ancestor.present {
+				node.metadata, node.affected = true, true
+				continue
+			}
+			if ancestor.size != base.Size {
 				node.err = fmt.Errorf("%w: repair ancestor %x does not match the dependency", errAuthMismatch, base.SHA[:6])
 				return node
 			}
 			maxDepth = max(maxDepth, ancestor.depth)
 			node.affected = node.affected || ancestor.affected
+			node.metadata = node.metadata || ancestor.metadata
 		}
 		if len(record.Bases) > 0 && record.Depth <= maxDepth ||
 			len(record.Bases) == 0 && (record.Form == authFormDelta || record.Depth != 0) {
@@ -72061,8 +72181,8 @@ func (s *Store) discoverAuthorityRepair(ctx context.Context, bucket string, dama
 			return fmt.Errorf("%w: repair manifest for %x has the wrong length", errAuthMismatch, id[:6])
 		}
 		out.candidates = append(out.candidates, authorityRepairCandidate{
-			bucket: lm.bucket, key: lm.key, manifest: lm.man.ManifestUUID, identity: id, size: node.size,
-			generation: node.generation, depth: node.depth, ownsDamage: node.direct,
+			bucket: lm.bucket, key: lm.key, manifest: lm.man.ManifestUUID, identity: id, manifestSHA: lm.hash, size: node.size,
+			generation: node.generation, depth: node.depth, ownsDamage: node.direct, metadataFault: node.metadata,
 		})
 		return nil
 	})
@@ -72076,6 +72196,279 @@ func (s *Store) discoverAuthorityRepair(ctx context.Context, bucket string, dama
 		return cmp.Compare(a.depth, b.depth)
 	})
 	return out, nil
+}
+
+// The work limits bound discovery metadata and remote transfer. Standard
+// digest repair keeps its original transport, lock and admission behavior.
+const (
+	scopedRepairMaxGraphWork = 250000
+	scopedRepairMaxBodyBytes = 64 << 20
+	scopedRepairMaxPeerBytes = 256 << 20
+	scopedRepairMaxFetches   = 512
+)
+
+type scopedAuthorityRepair struct {
+	InitialBadChunks int      `json:"initial_bad_chunks,omitempty"`
+	Candidates       int      `json:"candidates"`
+	Roots            int      `json:"roots"`
+	AuthorityRecords int      `json:"authority_records"`
+	Edges            int      `json:"edges"`
+	Components       int      `json:"components"`
+	MetadataFaults   int      `json:"metadata_faults"`
+	Preserved        int      `json:"preserved"`
+	RecoveredDigests int      `json:"recovered_digests"`
+	DigestRequests   int      `json:"digest_requests"`
+	Requests         int      `json:"requests"`
+	LocallyProven    int      `json:"locally_proven"`
+	Streamed         int      `json:"streamed"`
+	PeerBytes        int64    `json:"peer_bytes"`
+	Refusals         []string `json:"refusals,omitempty"`
+}
+
+// repairScopedAuthority is called with the offline authority lock held.
+// It can preserve an exact affected representation, use local verified bytes,
+// or stream a signed current object in the explicitly named scope.
+func (s *Store) repairScopedAuthority(ctx context.Context, peer syncClientConfig, bad map[string]bool, out *scopedAuthorityRepair) error {
+	if peer.Bucket == "" {
+		return errors.New("authority repair requires an explicit peer bucket")
+	}
+	client := *peer.client()
+	client.CheckRedirect = func(_ *http.Request, _ []*http.Request) error { return http.ErrUseLastResponse }
+	peer.HTTPClient = &client
+	graph, err := s.discoverAuthorityRepair(ctx, peer.Bucket, bad, scopedRepairMaxGraphWork-out.Roots-out.AuthorityRecords)
+	out.Candidates += len(graph.candidates)
+	out.Roots += graph.roots
+	out.AuthorityRecords += graph.records
+	out.Edges += graph.edges
+	out.Components += graph.components
+	if err != nil {
+		return err
+	}
+	completed := make(map[[32]byte]bool)
+	for _, c := range graph.candidates {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		if completed[c.identity] || peer.Key != "" && peer.Key != c.key {
+			continue
+		}
+		if c.metadataFault {
+			out.MetadataFaults++
+		}
+		err := s.repairScopedAuthorityCandidate(ctx, peer, c, bad, out)
+		if err == nil {
+			completed[c.identity] = true
+		} else if len(out.Refusals) < 64 {
+			out.Refusals = append(out.Refusals, fmt.Sprintf("%s/%s@%x: %v", c.bucket, c.key, c.identity[:6], err))
+		}
+	}
+	return nil
+}
+
+func (s *Store) repairScopedAuthorityCandidate(ctx context.Context, peer syncClientConfig, c authorityRepairCandidate, bad map[string]bool, out *scopedAuthorityRepair) error {
+	if c.bucket != peer.Bucket || peer.Key != "" && peer.Key != c.key {
+		return errors.New("authority repair candidate is outside the peer scope")
+	}
+	if c.size <= 0 || c.size > scopedRepairMaxBodyBytes {
+		return errAuthLimit
+	}
+	man, err := s.readVerifiedManifest(c.manifest, c.manifestSHA)
+	if err != nil {
+		return err
+	}
+	if man.ObjectSHA256 != hex.EncodeToString(c.identity[:]) || man.TotalLength != c.size {
+		return errAuthMismatch
+	}
+	cur, err := s.authLoad(c.identity)
+	if err != nil {
+		return err
+	}
+	if cur == nil || cur.Gen != c.generation || cur.Size != c.size {
+		return errAuthStale
+	}
+	if err := s.proveRepairClosure(ctx, cur, bad, c.metadataFault); err == nil {
+		return nil // a direct repair or an earlier base restored the body
+	}
+	peer.Key = c.key
+	descriptor := sync.OnceValues(func() (syncObjectDescriptor, error) {
+		if out.Requests >= scopedRepairMaxFetches {
+			return syncObjectDescriptor{}, errAuthLimit
+		}
+		out.Requests++
+		d, err := requestSyncDescriptorContext(ctx, peer, false, false, "")
+		if err != nil {
+			return d, err
+		}
+		if d.Bucket != peer.Bucket || d.Key != peer.Key || d.ObjectSHA256 != man.ObjectSHA256 ||
+			d.Size != c.size || d.VersionID == "" || d.ETag == "" {
+			return d, errAuthMismatch
+		}
+		return d, nil
+	})
+	if c.metadataFault && cur.Form == authFormRep {
+		if d, err := descriptor(); err == nil && d.Authoritative && s.restoreRepresentationInputs(ctx, peer, cur, out) == nil &&
+			s.proveRepairClosure(ctx, cur, bad, true) == nil {
+			out.Preserved++
+			return nil
+		}
+	}
+	local := func(digest [32]byte, n int64) ([]byte, error) {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		return s.casRead(digest)
+	}
+	if err := s.installExactAuthorityRepair(c.identity, man, cur, false, local, ctx.Err); err == nil {
+		out.LocallyProven++
+		return nil
+	} else if errors.Is(err, errAuthStale) || ctx.Err() != nil {
+		return err
+	}
+
+	d, err := descriptor()
+	if err != nil {
+		return err
+	}
+	if c.size >= scopedRepairMaxPeerBytes-out.PeerBytes || out.Requests >= scopedRepairMaxFetches {
+		return errAuthLimit
+	}
+	out.Requests++
+	resp, err := peer.signAndDoStream(ctx, http.MethodGet, syncObjectPath(peer.Bucket, peer.Key), nil,
+		map[string]string{"If-Match": strconv.Quote(strings.Trim(d.ETag, "\""))})
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK || resp.ContentLength >= 0 && resp.ContentLength != c.size {
+		return fmt.Errorf("exact repair stream: status %d, length %d", resp.StatusCode, resp.ContentLength)
+	}
+	fetch := func(_ [32]byte, n int64) ([]byte, error) {
+		if n <= 0 || n > cdcMaxChunkSize || n > scopedRepairMaxPeerBytes-out.PeerBytes {
+			return nil, errAuthLimit
+		}
+		data := make([]byte, n)
+		read, err := io.ReadFull(resp.Body, data)
+		out.PeerBytes += int64(read)
+		return data, err
+	}
+	finish := func() error {
+		var extra [1]byte
+		n, err := io.ReadFull(resp.Body, extra[:])
+		out.PeerBytes += int64(n)
+		if err != io.EOF {
+			return fmt.Errorf("exact repair stream: expected EOF: %v", err)
+		}
+		return ctx.Err()
+	}
+	if err := s.installExactAuthorityRepair(c.identity, man, cur, false, fetch, finish); err != nil {
+		return err
+	}
+	out.Streamed++
+	return nil
+}
+
+// proveRepairClosure checks previously damaged inputs even if the selected
+// program can reconstruct its output without using those parts of its base.
+// A recovered structural failure requires checking the newly visible leaves.
+func (s *Store) proveRepairClosure(ctx context.Context, record *authRecord, bad map[string]bool, structural bool) error {
+	closure, err := s.authClosureOrder(record.SHA, nil)
+	if err != nil {
+		return err
+	}
+	for _, rec := range closure {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		chunks, err := s.authRecordChunks(rec)
+		if err != nil {
+			return err
+		}
+		for _, c := range chunks {
+			if !structural && !bad[c.SHA256] {
+				continue
+			}
+			sum, err := decodeHexSHA256(c.SHA256)
+			if err != nil {
+				return err
+			}
+			data, err := s.casRead(sum)
+			if err != nil {
+				return err
+			}
+			if int64(len(data)) != c.Length {
+				return errAuthMismatch
+			}
+		}
+	}
+	_, _, err = s.authProveContext(ctx, record, nil, 0)
+	return err
+}
+
+// restoreRepresentationInputs follows already-committed, SHA-verified
+// representation metadata. A missing CAS input is fetched by that exact
+// physical digest. Neither peer metadata nor a wire closure selects which
+// records to write. The existing authoritative record keeps its generation.
+func (s *Store) restoreRepresentationInputs(ctx context.Context, peer syncClientConfig, record *authRecord, out *scopedAuthorityRepair) error {
+	src := s.newRepSource(record.Root.Descs, nil)
+	defer src.close()
+	src.missing = func(sum [32]byte, n int64) ([]byte, error) {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		remaining := scopedRepairMaxPeerBytes - out.PeerBytes
+		limit := min(int64(maxPackedChunkBytes), remaining-1)
+		if n >= 0 {
+			limit = min(limit, n)
+		}
+		if out.Requests >= scopedRepairMaxFetches || limit <= 0 {
+			return nil, errAuthLimit
+		}
+		out.DigestRequests++
+		out.Requests++
+		resp, err := peer.signAndDoStream(ctx, http.MethodGet, zeros3SyncChunksPrefix+hex.EncodeToString(sum[:]), nil, nil)
+		if err != nil {
+			return nil, err
+		}
+		defer resp.Body.Close()
+		if resp.StatusCode != http.StatusOK {
+			return nil, fmt.Errorf("exact dependency fetch: status %d", resp.StatusCode)
+		}
+		data, err := io.ReadAll(io.LimitReader(resp.Body, limit+1))
+		out.PeerBytes += int64(len(data))
+		if err != nil {
+			return nil, err
+		}
+		if int64(len(data)) > limit || len(data) == 0 || n >= 0 && int64(len(data)) != n || sha256.Sum256(data) != sum {
+			return nil, errAuthMismatch
+		}
+		if err := s.casRepairPublish(sum, data); err != nil {
+			return nil, err
+		}
+		if _, err := s.casRead(sum); err != nil {
+			return nil, err
+		}
+		out.RecoveredDigests++
+		return data, nil
+	}
+	closure, err := repClosureFromSource(record.Root, src)
+	if err != nil {
+		return err
+	}
+	if err := authRepBasesMatch(record, closure); err != nil {
+		return err
+	}
+	// The discovery walk may only stat some leaves. Verify each exact chunk
+	// before asking the ordinary reader to prove the full reconstructed body.
+	for _, c := range closure.chunks {
+		sum, err := decodeHexSHA256(c.SHA256)
+		if err != nil {
+			return err
+		}
+		if _, err := src.chunk(sum, c.Length); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // repairObjectsFromPeer is the object-level fallback of peer repair: for every authoritative record that owns a
