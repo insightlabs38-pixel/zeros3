@@ -18,14 +18,14 @@ func df3Policy(lane string) OptimizePolicy {
 		AuthPolicy: AuthPolicy{Apply: true, Order: "oldest", AllowDelta: true, AllowRep: true, CodecReplay: true, MaxDepth: 3, HardCodecs: true},
 		Profile:    "archive", Canonical: true, Splice: true, Executables: true, SparseFiles: true, FastReencode: true,
 	}
-	p.CompiledTransforms = lane != "archive" && lane != "archive-packed"
-	p.PackSmall = lane == "archive-packed" || lane == "joint" || lane == "sequential" || lane == "joint-read" || lane == "joint-no-cohort"
-	p.JointPlacement = lane == "joint" || lane == "joint-stock" || lane == "joint-read" || lane == "joint-no-cohort"
+	p.CompiledTransforms = lane != "archive" && lane != "archive-packed" && lane != "archive-read" && lane != "archive-joint-read"
+	p.PackSmall = lane == "archive-packed" || lane == "archive-joint-read" || lane == "joint" || lane == "sequential" || lane == "joint-read" || lane == "joint-no-cohort"
+	p.JointPlacement = lane == "archive-joint-read" || lane == "joint" || lane == "joint-stock" || lane == "joint-read" || lane == "joint-no-cohort"
 	p.layoutNoCohort = lane == "joint-no-cohort"
-	if lane == "joint-read" {
+	if lane == "joint-read" || lane == "archive-read" || lane == "archive-joint-read" {
 		p.ReadWeight, p.WholeWeight = 2, 3
 	}
-	p.Oracle = p.JointPlacement
+	p.Oracle = p.JointPlacement && lane != "archive-joint-read"
 	return p
 }
 
@@ -418,5 +418,25 @@ func TestDF3ServiceControls(t *testing.T) {
 				t.Run("namespace", func(t *testing.T) { df2NamespaceControl(t, l, row.family, lane, last) })
 			})
 		}
+	}
+}
+
+// Same read preferences on the incumbent candidate set separate selection
+// weights and packing from access gains that require a compiled option.
+func TestDF3ReadMatchedIncumbent(t *testing.T) {
+	root := os.Getenv("ZEROS3_DF3_FIXTURES")
+	if root == "" || os.Getenv("ZEROS3_DF3_CONFIRM") == "" {
+		t.Skip("requires confirmation fixtures")
+	}
+	for _, r := range df3FixtureRows() {
+		if r.family != "jq" && r.family != "libevent" {
+			continue
+		}
+		t.Run(r.family, func(t *testing.T) {
+			objs := df2Inputs(t, r.family, root+"/"+r.family, r.files...)
+			for _, lane := range []string{"archive-read", "archive-joint-read"} {
+				t.Run(lane, func(t *testing.T) { df3History(t, r.family, lane, objs) })
+			}
+		})
 	}
 }
