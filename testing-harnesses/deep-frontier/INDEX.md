@@ -6,6 +6,6 @@
 | [DF1](DF1/README.md) | INTEGRATED | Complete. Independently measured compute changes and qualified signed replay at fixed physical allocation. |
 | [DF2-SATURATION](DF2-SATURATION/README.md) | RESEARCH | Complete. CPU saturation isolated and shared replay confirmed on frozen nginx. Compression-efficiency DF2 remains separate. |
 | [DF2](DF2/README.md) | INTEGRATED | Complete. Opt-in relative replay, native retained-history costs, and verified independent confirmation. |
-| [DF3](DF3/PREREGISTRATION.md) | OPEN | Preregistered native representation and physical placement study. |
+| [DF3](DF3/README.md) | INTEGRATED | Complete. Native mixed candidate generation, opt-in pack planning, and independent retention and access evidence. |
 
 The Grand Frontier baseline is `f02fa499fc88f273ce2455e41712cc484afe86c0`.
