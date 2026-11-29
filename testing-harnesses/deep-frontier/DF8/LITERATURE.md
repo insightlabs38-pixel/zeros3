@@ -98,3 +98,27 @@ new allocation unless the data or representation actually differs.
   after retention changes. DF8 asks the equivalent lifetime question
   under exact DEFLATE wire identity with a different dependency type.
   [DF7](../DF7/README.md)
+
+## Exact selection over fixed published pages
+
+Fix one detached candidate per wire frame and its raw fallback.
+Treat private packets as per-occurrence charges. Fix an immutable
+layout, including whole pages and any co-resident unneeded content.
+For frame i let s(i) be its raw private cost less its candidate
+private cost. For detached page j let c(j) be its activation cost.
+For a selected set X the net saving is the sum of s(i) over X
+less the sum of c(j) over the page union. Drop nonpositive offers.
+
+This is maximum-weight closure. Connect a source to each beneficial
+frame with capacity s(i), each required frame-to-page edge with
+capacity greater than the sum of all frame benefits, and each page
+to a sink with capacity c(j). An optimum cut cannot cross a required
+edge because the cut that selects no frames is cheaper. Its capacity
+is the sum of benefits lost by using a raw frame plus the page cost
+of the active candidates. The source-side frames give an optimum of
+this finite model. An exhaustive implementation checks the residual
+network solver on bounded generated graphs. Whole native pack
+measurements include actual record deduplication, metadata layout and
+allocation rounding. These can move relative to the additive model.
+The cut says nothing about a different catalog, packet coder, or
+layout.
