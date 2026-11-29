@@ -30,22 +30,7 @@ type gf2Witness struct {
 }
 
 func gf2SplitGzip(raw []byte) (int, *repDFStream, error) {
-	off, err := gzipHeaderLen(raw)
-	if err != nil || len(raw) < off+8 || len(raw) > gf2MaxObject {
-		return 0, nil, gf2BadProgram
-	}
-	repDFinitFixed()
-	st := &repDFStream{}
-	p := repDFparser{br: repDFbitReader{data: raw[off : len(raw)-8]}, opt: repDFOptions{MaxOutput: gf2MaxPlain, MaxBlocks: 4096}.norm(), s: st}
-	if err := p.run(); err != nil {
-		return 0, nil, err
-	}
-	trailer := raw[len(raw)-8:]
-	if crc32.ChecksumIEEE(st.Plain) != binary.LittleEndian.Uint32(trailer) ||
-		uint32(len(st.Plain)) != binary.LittleEndian.Uint32(trailer[4:]) {
-		return 0, nil, gf2BadProgram
-	}
-	return off, st, nil
+	return splitTranslationGzip(raw)
 }
 
 func gf2WitnessBlock(block repDFBlock, plain []byte, predicted bool) []byte {

@@ -73295,6 +73295,7 @@ func runAuthority(args []string) {
 	indexedDiscovery := fs.Bool("indexed-discovery", false, "migrate or optimize: also consider verified same-bucket bases proposed by the persistent index")
 	fastReencode := fs.Bool("fast-reencode", false, "optimize apply: try an exact prefix/suffix XD program before rebuilding a single base index (research)")
 	retainDeltaPlans := fs.Bool("retain-delta-plans", false, "optimize apply: retain small native delta envelopes in a bounded plan cache (research)")
+	compiledTransforms := fs.Bool("compiled-transforms", false, "optimize: include exact compressed-output transform candidates")
 	retainCanonicalPlans := fs.Bool("retain-canonical-plans", false, "optimize apply: reuse bounded verified canonical recipe components")
 	sparseFiles := fs.Bool("sparse-files", false, "optimize: also price sparse 1–32 MiB file deltas using same-bucket nonzero pages")
 	windowKiB := fs.Int64("window-kib", 0, "migrate: ZW1 frame size in KiB (64–1024, 0 uses the default)")
@@ -73515,7 +73516,7 @@ func runAuthority(args []string) {
 			PriceCurrentStorage: *priceCurrent, CodecReplay: *codecReplay}, Profile: *profile, ReadWeight: *readWeight, ReadBudget: *readBudget, Algorithm: *algorithm,
 			Discovery: *discovery, AnchorBytes: *anchorBytes, Canonical: *canonical || *execs, Executables: *execs, Splice: *splice, MaxTargets: *maxTargets,
 			FastReencode: *fastReencode, RetainDeltaPlans: *retainDeltaPlans, SparseFiles: *sparseFiles,
-			RetainCanonicalPlans: *retainCanonicalPlans}
+			RetainCanonicalPlans: *retainCanonicalPlans, CompiledTransforms: *compiledTransforms}
 		var hintSeconds float64
 		if *indexedDiscovery && pol.AllowDelta {
 			start := time.Now()
@@ -73685,6 +73686,7 @@ type OptimizePolicy struct {
 	Oracle               bool                                `json:"oracle,omitempty"`  // also solve small partitions exhaustively and report the gap
 	Discovery            string                              `json:"discovery"`         // candidate discovery: region (B7) | sketch (B6)
 	AnchorBytes          int                                 `json:"anchor_bytes"`      // windowed bases: bytes per COPY anchor (B7 default 8; 1024 = B6)
+	CompiledTransforms   bool                                `json:"compiled_transforms,omitempty"`
 	FastReencode         bool                                `json:"fast_reencode,omitempty"`
 	RetainDeltaPlans     bool                                `json:"retain_delta_plans,omitempty"`
 	RetainCanonicalPlans bool                                `json:"retain_canonical_plans,omitempty"`
@@ -73789,33 +73791,35 @@ type rgCopy struct {
 }
 
 type rgOpt struct {
-	kind       byte
-	label      string
-	bases      []int32 // node indexes
-	enc        []int32 // bases in the encoder's order (a multi-base program is refined in this order)
-	pieces     []int32 // own components in record order
-	comps      []int32 // distinct components
-	hdr        []int32 // own pieces every read fetches (envelope header, frame table)
-	units      []rgUnit
-	copies     []rgCopy
-	meta       int64 // allocated bytes of the record file (CDC: of a pin, charged while it has dependents)
-	write      int64 // bytes a transition to the option writes
-	depth      int   // recorded depth of a kept delta (dependents' bases must stay below it)
-	loc        int   // locality slack of the encoder
-	win        bool  // windowed codec
-	sparse     bool  // XD chosen from the sparse extent matcher
-	union      bool  // multi-base program matched over the union of its bases (B7), else refined base by base
-	sum        [32]byte
-	rep        *authRepCand
-	cur        bool
-	structured bool    // legacy Parquet or SST: large requests materialize a delta base
-	chunky     bool    // pieces are CDC chunks (restartable blocks apply)
-	replay     byte    // B8 read model: the codec a read of this option replays
-	plain      int64   // decoded plaintext size of a replayed container
-	canon      bool    // a canonical wrapper: its base is the container's stream
-	splice     bool    // B10: a deep-stream representation (kind 16) over its base
-	rfix       float64 // B10: modeled fixed replay of a sparse read (µs, splice)
-	segs       []rgSeg // B10: the splice table, for the read model
+	kind        byte
+	label       string
+	bases       []int32 // node indexes
+	enc         []int32 // bases in the encoder's order (a multi-base program is refined in this order)
+	pieces      []int32 // own components in record order
+	comps       []int32 // distinct components
+	hdr         []int32 // own pieces every read fetches (envelope header, frame table)
+	units       []rgUnit
+	copies      []rgCopy
+	meta        int64 // allocated bytes of the record file (CDC: of a pin, charged while it has dependents)
+	write       int64 // bytes a transition to the option writes
+	depth       int   // recorded depth of a kept delta (dependents' bases must stay below it)
+	loc         int   // locality slack of the encoder
+	win         bool  // windowed codec
+	sparse      bool  // XD chosen from the sparse extent matcher
+	union       bool  // multi-base program matched over the union of its bases (B7), else refined base by base
+	sum         [32]byte
+	rep         *authRepCand
+	compiled    *compiledAuthCandidate
+	compiledCPU []float64
+	cur         bool
+	structured  bool    // legacy Parquet or SST: large requests materialize a delta base
+	chunky      bool    // pieces are CDC chunks (restartable blocks apply)
+	replay      byte    // B8 read model: the codec a read of this option replays
+	plain       int64   // decoded plaintext size of a replayed container
+	canon       bool    // a canonical wrapper: its base is the container's stream
+	splice      bool    // B10: a deep-stream representation (kind 16) over its base
+	rfix        float64 // B10: modeled fixed replay of a sparse read (µs, splice)
+	segs        []rgSeg // B10: the splice table, for the read model
 }
 
 // rgSeg is one splice segment as the read model sees it: output and deep-stream spans and its replay.
@@ -74395,6 +74399,9 @@ func (g *rgGraph) touch(e *rgEval, v int32, a, b int64, t rgTouch, depth int) {
 	k, _ := slices.BinarySearchFunc(o.units, a, func(u rgUnit, x int64) int { return cmp.Compare(u.tend, x+1) })
 	for ; k < len(o.units) && o.units[k].tpos < b; k++ {
 		u := o.units[k]
+		if len(o.compiledCPU) > 0 {
+			*t.replay += o.compiledCPU[k]
+		}
 		for p := u.p0; p < u.p1; p++ {
 			if o.chunky && g.model.Block > 0 && g.clen[o.pieces[p]] > g.model.Block {
 				lo, hi := max(a, u.tpos)-u.tpos, min(b, u.tend)-u.tpos
@@ -75418,10 +75425,152 @@ func (g *rgGraph) generate(ctx context.Context) error {
 		}
 	}
 	if pol.AllowRep {
+		if pol.CompiledTransforms {
+			if err := g.compiledOpts(ctx, m, eligible); err != nil {
+				return err
+			}
+		}
 		if err := g.repOpts(ctx, m, eligible); err != nil {
 			return err
 		}
 	}
+	return nil
+}
+
+// compiledOpts supplements discovery with a bounded bucket-local history search
+// for exact compressed output. Raw source records are independent CAS edges and
+// can remain live even when the source object's chosen body changes.
+func (g *rgGraph) compiledOpts(ctx context.Context, m *authMigrator, eligible []int32) error {
+	var retainedBytes int64
+	const retainedLimit = 128 << 20
+	buckets := make(map[string][]int32)
+	for _, v := range eligible {
+		nd := g.nodes[v]
+		if nd.obj != nil && nd.canon == nil && nd.size <= bitPatchMaxObject && nd.size >= 18 {
+			buckets[nd.obj.bucket] = append(buckets[nd.obj.bucket], v)
+		}
+	}
+	for _, bucket := range slices.Sorted(maps.Keys(buckets)) {
+		history := buckets[bucket]
+		slices.SortStableFunc(history, func(a, b int32) int {
+			x, y := g.nodes[a], g.nodes[b]
+			return cmp.Or(x.obj.t.Compare(y.obj.t), bytes.Compare(x.sha[:], y.sha[:]))
+		})
+		for at, v := range history {
+			if ctx.Err() != nil {
+				return ctx.Err()
+			}
+			if at == 0 || retainedBytes >= retainedLimit {
+				continue
+			}
+			nd := g.nodes[v]
+			target, err := m.source(nd.obj.man)
+			if err != nil {
+				return err
+			}
+			_, targetGzip := gzipHeaderLen(target)
+			prior := history[:at]
+			bases := []int32{prior[len(prior)-1]}
+			if prior[0] != bases[0] {
+				bases = append(bases, prior[0])
+			}
+			// Same-key and sketch matches supplement the temporal anchors.
+			ranked := slices.Clone(prior)
+			votes := make(map[int32]int)
+			for _, u := range ranked {
+				for _, sig := range g.nodes[u].sk {
+					if slices.Contains(nd.sk, sig) {
+						votes[u]++
+					}
+				}
+				if g.nodes[u].obj.key == nd.obj.key {
+					votes[u] += 16
+				}
+			}
+			slices.SortStableFunc(ranked, func(a, b int32) int { return cmp.Or(cmp.Compare(votes[b], votes[a]), cmp.Compare(b, a)) })
+			for _, u := range ranked {
+				if len(bases) >= max(2, min(g.pol.Candidates, 6)) {
+					break
+				}
+				if !slices.Contains(bases, u) && (at <= 6 || votes[u] > 0) {
+					bases = append(bases, u)
+				}
+			}
+			for _, u := range bases {
+				if retainedBytes >= retainedLimit {
+					break
+				}
+				bn := g.nodes[u]
+				base, err := m.source(bn.obj.man)
+				if err != nil {
+					return err
+				}
+				modes := []string{"bitpatch"}
+				if _, err := gzipHeaderLen(base); err == nil && targetGzip == nil {
+					modes = append(modes, "distance-corrected", "relative")
+				}
+				for _, mode := range modes {
+					t0 := time.Now()
+					c, err := prepareCompiledAuthority(ctx, bn.obj.man, nd.obj.man, base, target, mode)
+					g.encNS += time.Since(t0).Nanoseconds()
+					g.encs++
+					if err != nil {
+						if ctx.Err() != nil {
+							return ctx.Err()
+						}
+						continue
+					}
+					var memory int64
+					for _, data := range c.records {
+						memory += int64(len(data))
+					}
+					if memory > retainedLimit-retainedBytes {
+						continue
+					}
+					if err := g.addCompiledOpt(nd, c, fmt.Sprintf("%s/%x", mode, bn.sha[:4])); err != nil {
+						return err
+					}
+					retainedBytes += memory
+				}
+			}
+		}
+	}
+	return nil
+}
+
+func (g *rgGraph) addCompiledOpt(nd *rgNode, c *compiledAuthCandidate, label string) error {
+	rec := authRecord{SHA: nd.sha, Size: nd.size, Gen: 1, Form: authFormRep, Root: c.root, Sketch: make([]uint64, len(nd.sk))}
+	b, err := rec.marshal()
+	if err != nil {
+		return err
+	}
+	o := &rgOpt{kind: rgRep, label: label, meta: g.roundMeta(int64(len(b))), rep: &authRepCand{kind: c.kind, root: c.root}, compiled: c}
+	o.write = o.meta
+	for _, id := range slices.SortedFunc(maps.Keys(c.records), func(a, b [32]byte) int { return bytes.Compare(a[:], b[:]) }) {
+		data := c.records[id]
+		n := int64(len(data))
+		phys := packPriceLen(data) + packRecordBytes
+		component := g.comp(id, n, phys)
+		o.comps = append(o.comps, component)
+		if nGot, err := g.s.casStat(id); err != nil || nGot != n {
+			o.write += phys
+		}
+	}
+	o.hdr = []int32{g.cid[c.root.Rep]}
+	for _, f := range c.frames {
+		p := int32(len(o.pieces))
+		for _, id := range f.components {
+			o.pieces = append(o.pieces, g.cid[id])
+		}
+		o.units = append(o.units, rgUnit{f.start, f.end, p, int32(len(o.pieces))})
+		o.compiledCPU = append(o.compiledCPU, f.replayUS)
+	}
+	for _, prior := range nd.opts {
+		if prior.compiled != nil && prior.compiled.root.Rep == c.root.Rep {
+			return nil
+		}
+	}
+	nd.opts = append(nd.opts, o)
 	return nil
 }
 
@@ -77241,6 +77390,14 @@ func (g *rgGraph) apply(ctx context.Context, e *rgEval, rep *OptimizeReport) err
 			}
 		case rgRep:
 			root := o.rep.root
+			if o.compiled != nil {
+				if err := s.stageCompiledAuthority(ctx, o.compiled, g.pol.ReserveFreeBytes); err != nil {
+					if ctx.Err() != nil {
+						return ctx.Err()
+					}
+					return fail(err)
+				}
+			}
 			if o.splice {
 				b := g.nodes[o.bases[0]]
 				r2, err := g.spliceApply(nd, root, b.sha)
@@ -81619,6 +81776,174 @@ func bitPatchRead(c *repCall, off, n int64, w io.Writer) error {
 }
 
 // Range materialization only reads base spans touched by this frame.
+// One bounded bucket per seed keeps both an earlier and a later occurrence.
+// The key is only a proposal. Each COPY is checked against exact source bits.
+type gf2Index map[uint64][2]uint32
+
+type gf2MatchConfig struct {
+	name                        string
+	alignments, stride, minimum int
+	extendBack, relative        bool
+}
+
+func gf2Word(raw []byte, bit int) uint64 {
+	at, shift := bit/8, uint(bit%8)
+	word := binary.LittleEndian.Uint64(raw[at:])
+	if shift != 0 {
+		word = word>>shift | uint64(raw[at+8])<<(64-shift)
+	}
+	return word
+}
+
+func gf2IndexSource(base []byte, cfg gf2MatchConfig) gf2Index {
+	slots := len(base) * cfg.alignments / cfg.stride
+	index := make(gf2Index, slots)
+	for start := 0; start+8 < len(base); start += cfg.stride {
+		for shift := 0; shift < cfg.alignments; shift++ {
+			bit := start*8 + shift
+			key := gf2Word(base, bit)
+			hit := index[key]
+			if hit[0] == 0 {
+				hit[0] = uint32(bit) + 1
+			}
+			hit[1] = uint32(bit) + 1
+			index[key] = hit
+		}
+	}
+	return index
+}
+
+func gf2MatchLength(base, target []byte, bit int) int {
+	n := min(len(base)-bit/8-(bit%8+7)/8, len(target))
+	at := 0
+	for at+8 <= n && gf2Word(base, bit+8*at) == binary.LittleEndian.Uint64(target[at:]) {
+		at += 8
+	}
+	for at < n {
+		b := bit + 8*at
+		src := base[b/8] >> (b % 8)
+		if b%8 != 0 {
+			src |= base[b/8+1] << (8 - b%8)
+		}
+		if src != target[at] {
+			break
+		}
+		at++
+	}
+	return at
+}
+
+type gf2FrameStats struct{ copied, shifted int64 }
+
+// Frame program 0 stores original bytes. Program 1 alternates literal and
+// COPY operations. A COPY bit offset may be unaligned in the base, while
+// the output is always byte aligned and bounded by the expected frame size.
+func gf2FrameProgram(base, target []byte, index gf2Index, cfg gf2MatchConfig) ([]byte, gf2FrameStats) {
+	out := []byte{1}
+	if cfg.relative {
+		out[0] = 2
+	}
+	var previousSourceEnd, previousOutputEnd int
+	var stats gf2FrameStats
+	lit := 0
+	emitLiteral := func(to int) {
+		if to == lit {
+			return
+		}
+		out = binary.AppendUvarint(out, uint64(to-lit)<<1)
+		out = append(out, target[lit:to]...)
+	}
+	for at := 0; at+cfg.minimum <= len(target); {
+		n, bit, begin := 0, 0, at
+		hit := index[binary.LittleEndian.Uint64(target[at:])]
+		for _, pos := range hit {
+			if pos == 0 {
+				continue
+			}
+			candidate := int(pos) - 1
+			forward := gf2MatchLength(base, target[at:], candidate)
+			end := at + forward
+			start := at
+			for cfg.extendBack && start > lit && candidate >= 8 {
+				prev := candidate - 8
+				source := base[prev/8] >> (prev % 8)
+				if prev%8 != 0 {
+					source |= base[prev/8+1] << (8 - prev%8)
+				}
+				if source != target[start-1] {
+					break
+				}
+				candidate = prev
+				start--
+			}
+			if end-start > n {
+				n, bit, begin = end-start, candidate, start
+			}
+		}
+		if n < cfg.minimum {
+			at++
+			continue
+		}
+		emitLiteral(begin)
+		out = binary.AppendUvarint(out, uint64(n)<<1|1)
+		if cfg.relative {
+			prediction := previousSourceEnd + (begin-previousOutputEnd)*8
+			out = binary.AppendVarint(out, int64(bit-prediction))
+		} else {
+			out = binary.AppendUvarint(out, uint64(bit))
+		}
+		previousSourceEnd, previousOutputEnd = bit+8*n, begin+n
+		stats.copied += int64(n)
+		if bit%8 != 0 {
+			stats.shifted += int64(n)
+		}
+		at = begin + n
+		lit = at
+	}
+	emitLiteral(len(target))
+	if len(out) >= 1+len(target) {
+		return append([]byte{0}, target...), gf2FrameStats{}
+	}
+	return out, stats
+}
+
+type gf2NativePatch struct {
+	programs [][]byte
+	record   []byte
+}
+
+func (p gf2NativePatch) ownBytes() int64 {
+	total := packPriceLen(p.record) + packRecordBytes
+	for _, prog := range p.programs {
+		total += packPriceLen(prog) + packRecordBytes
+	}
+	return total
+}
+
+func gf2PrepareNativePatch(sources []repMember, base, target []byte, cfg gf2MatchConfig) (int64, gf2NativePatch, error) {
+	var out gf2NativePatch
+	rep := repObject{Kind: repKindBitPatch, Size: int64(len(target)), Members: slices.Clone(sources)}
+	rep.Recipe = binary.AppendUvarint(nil, uint64(len(sources)))
+	index := gf2IndexSource(base, cfg)
+	var copied int64
+	for off := 0; off < len(target); off += bitPatchFrameSize {
+		raw := target[off:min(off+bitPatchFrameSize, len(target))]
+		compiled, stats := gf2FrameProgram(base, raw, index, cfg)
+		copied += stats.copied
+		out.programs = append(out.programs, compiled)
+		id := sha256.Sum256(compiled)
+		rep.Members = append(rep.Members, repMember{Role: repStored, SHA: id, Size: int64(len(compiled))})
+		sum := sha256.Sum256(raw)
+		rep.Recipe = append(rep.Recipe, sum[:]...)
+	}
+	if _, err := parseBitPatchLayout(&rep); err != nil {
+		return 0, gf2NativePatch{}, err
+	}
+	var err error
+	out.record, err = rep.marshal()
+	return copied, out, err
+}
+
 func bitPatchApplyFrame(program []byte, size, baseSize int, load func(int, int) ([]byte, error)) ([]byte, error) {
 	if len(program) == 0 || size < 1 || size > bitPatchFrameSize || baseSize < 0 || baseSize > bitPatchMaxObject {
 		return nil, errBitPatch
@@ -82177,6 +82502,454 @@ func (p *deflateTranslatePlan) readContext(ctx context.Context, start, length, w
 		return nil, work, errDeflateTranslate
 	}
 	return out, work, nil
+}
+
+func splitTranslationGzip(raw []byte) (int, *repDFStream, error) {
+	off, err := gzipHeaderLen(raw)
+	if err != nil || len(raw) < off+8 || len(raw) > bitPatchMaxObject {
+		return 0, nil, errDeflateTranslate
+	}
+	repDFinitFixed()
+	st := &repDFStream{}
+	p := repDFparser{br: repDFbitReader{data: raw[off : len(raw)-8]}, opt: repDFOptions{MaxOutput: 64 << 20, MaxBlocks: 4096}.norm(), s: st}
+	if err := p.run(); err != nil {
+		return 0, nil, err
+	}
+	if st.Consumed != len(raw)-off-8 {
+		return 0, nil, errDeflateTranslate
+	}
+	trailer := raw[len(raw)-8:]
+	if crc32.ChecksumIEEE(st.Plain) != binary.LittleEndian.Uint32(trailer) ||
+		uint32(len(st.Plain)) != binary.LittleEndian.Uint32(trailer[4:]) {
+		return 0, nil, errDeflateTranslate
+	}
+	return off, st, nil
+}
+
+type translatePosition struct{ block, token int }
+type translateCatalog struct {
+	positions [][]int
+	index     map[uint64][2]translatePosition
+}
+
+func translateTokenLengths(b repDFBlock) ([]uint8, []uint8) {
+	if b.Kind == repDFFixed {
+		return repDFfixedLitL, repDFfixedDstL
+	}
+	return b.LitLens, b.DistLens
+}
+
+func translateTokenBits(t repDFToken, l, d []uint8) int {
+	sym := t.Sym()
+	n := int(l[sym])
+	if sym >= 257 {
+		n += int(repDFlenExtra[sym-257] + d[t.DistCode()] + repDFdistExtr[t.DistCode()])
+	}
+	return n
+}
+
+func translateTokenKey(tokens []repDFToken, mask uint32) uint64 {
+	x := uint64(uint32(tokens[0])&mask) | uint64(uint32(tokens[1])&mask)<<32
+	y := uint64(uint32(tokens[2])&mask) | uint64(uint32(tokens[3])&mask)<<32
+	return dwDcore_mix64(x) ^ dwDcore_mix64(y+0x9e3779b97f4a7c15)
+}
+
+func translateCatalogOf(s *repDFStream, mask uint32) translateCatalog {
+	result := translateCatalog{positions: make([][]int, len(s.Blocks)), index: map[uint64][2]translatePosition{}}
+	for k, b := range s.Blocks {
+		if len(b.Tokens) == 0 {
+			continue
+		}
+		l, d := translateTokenLengths(b)
+		pos := int(b.StartBit) + 3 + b.HeaderBits
+		positions := make([]int, len(b.Tokens)+1)
+		for i, token := range b.Tokens {
+			positions[i] = pos
+			pos += translateTokenBits(token, l, d)
+			if i%4 != 0 || len(b.Tokens)-i < 4 {
+				continue
+			}
+			key := translateTokenKey(b.Tokens[i:], mask)
+			row := result.index[key]
+			hit := translatePosition{k + 1, i}
+			if row[0].block == 0 {
+				row[0] = hit
+			}
+			row[1] = hit
+			result.index[key] = row
+		}
+		positions[len(b.Tokens)] = pos
+		result.positions[k] = positions
+	}
+	return result
+}
+
+// Extract the original block into the same byte geometry as an
+// independently regenerated block. Neighbouring contributions are zero.
+func translateRawBlock(raw []byte, start, end int) []byte {
+	out := slices.Clone(raw[start/8 : (end+7)/8])
+	out[0] &= byte(255 << (start % 8))
+	if end%8 != 0 {
+		out[len(out)-1] &= byte(1<<(end%8) - 1)
+	}
+	return out
+}
+
+type translateCompileStats struct {
+	Tokens, Matched, CoveredBits, Corrections int64
+	PlannedBlocks                             int
+}
+
+func translateCompileBlock(b repDFBlock, c translateCatalog, source *repDFStream, mask uint32) ([]byte, translateCompileStats) {
+	return translateCompileBlockMode(b, c, source, mask, false)
+}
+
+func translateCompileBlockMode(b repDFBlock, c translateCatalog, source *repDFStream, mask uint32, relative bool) ([]byte, translateCompileStats) {
+	l, d := translateTokenLengths(b)
+	var result []byte
+	matches := translateCompileStats{Tokens: int64(len(b.Tokens))}
+	literal := 0
+	emit := func(end int) {
+		if end <= literal {
+			return
+		}
+		result = binary.AppendUvarint(result, uint64(end-literal)<<1)
+		for _, v := range b.Tokens[literal:end] {
+			result = binary.AppendUvarint(result, uint64(v))
+		}
+	}
+	for i := 0; i+8 <= len(b.Tokens); {
+		best, at := 0, translatePosition{}
+		for _, p := range c.index[translateTokenKey(b.Tokens[i:], mask)] {
+			if p.block == 0 {
+				continue
+			}
+			src := source.Blocks[p.block-1].Tokens[p.token:]
+			n := 0
+			for n < min(len(src), len(b.Tokens)-i) && (uint32(src[n])^uint32(b.Tokens[i+n]))&mask == 0 {
+				n++
+			}
+			if n > best {
+				best, at = n, p
+			}
+		}
+		if best < 8 {
+			i++
+			continue
+		}
+		emit(i)
+		result = binary.AppendUvarint(result, uint64(best)<<1|1)
+		result = binary.AppendUvarint(result, uint64(at.block-1))
+		sourcePos := c.positions[at.block-1]
+		begin, end := sourcePos[at.token], sourcePos[at.token+best]
+		result = binary.AppendUvarint(result, uint64(begin))
+		result = binary.AppendUvarint(result, uint64(end-begin))
+		matches.Matched += int64(best)
+		var correctionEvents []byte
+		events, gap, prior := 0, 0, 0
+		for j := range best {
+			matches.CoveredBits += int64(translateTokenBits(b.Tokens[i+j], l, d))
+			if mask != ^uint32(0) {
+				diff := uint32(b.Tokens[i+j]^source.Blocks[at.block-1].Tokens[at.token+j]) >> 14
+				if diff != 0 {
+					matches.Corrections++
+				}
+				if !relative {
+					result = binary.AppendUvarint(result, uint64(diff))
+				} else if diff == 0 {
+					gap++
+				} else {
+					tgt, src := b.Tokens[i+j], source.Blocks[at.block-1].Tokens[at.token+j]
+					delta := tgt.Distance() - src.Distance()
+					correctionEvents = binary.AppendUvarint(correctionEvents, uint64(gap))
+					correctionEvents = binary.AppendVarint(correctionEvents, int64(delta-prior))
+					gap, prior = 0, delta
+					events++
+				}
+			}
+		}
+		if relative {
+			result = binary.AppendUvarint(result, uint64(events))
+			result = append(result, correctionEvents...)
+		}
+		i += best
+		literal = i
+	}
+	emit(len(b.Tokens))
+	return result, matches
+}
+
+func compileDeflateTranslation(ctx context.Context, base, target []byte, mode string, parts []repMember, emit func([]byte) [32]byte) ([]byte, []repMember, translateCompileStats, error) {
+	baseHeader, source, err := splitTranslationGzip(base)
+	if err != nil {
+		return nil, nil, translateCompileStats{}, err
+	}
+	targetHeader, stream, err := splitTranslationGzip(target)
+	if err != nil {
+		return nil, nil, translateCompileStats{}, err
+	}
+	baseBits := base[baseHeader : len(base)-8]
+	targetBits := target[targetHeader : len(target)-8]
+
+	idx := translateIndex{BaseSize: len(base), Size: len(target), HeaderLen: targetHeader, DeflateLen: len(targetBits),
+		Header: target[:targetHeader], Trailer: target[len(target)-8:], Tail: stream.TailPadBits, Pad: stream.TailPadLen, Root: sha256.Sum256(target)}
+	members := slices.Clone(parts)
+	for _, m := range parts {
+		idx.Sources = append(idx.Sources, m.SHA)
+		idx.SourceSizes = append(idx.SourceSizes, int(m.Size))
+	}
+	mask := ^uint32(0)
+	var encoding byte
+	switch mode {
+	case "distance-corrected":
+		mask, encoding = (1<<14)-1, 1
+	case "relative":
+		mask, encoding = (1<<14)-1, translateRelativeMode
+	case "direct", "exact", "token-copy":
+	default:
+		return nil, nil, translateCompileStats{}, errDeflateTranslate
+	}
+	var c translateCatalog
+	if mode != "direct" {
+		c = translateCatalogOf(source, mask)
+		for _, block := range source.Blocks {
+			lit, dist := translateTokenLengths(block)
+			idx.SourceTables = append(idx.SourceTables, translateSourceBlock{lit, dist})
+		}
+	}
+	addFrame := func(f translateFrame, data []byte) {
+		f.Program = emit(data)
+		members = append(members, repMember{Role: repStored, SHA: f.Program, Size: int64(len(data))})
+		idx.Frames = append(idx.Frames, f)
+	}
+	var stats translateCompileStats
+	for _, block := range stream.Blocks {
+		if err := ctx.Err(); err != nil {
+			return nil, nil, stats, err
+		}
+		first, last := int(block.StartBit), int(block.EndBit)
+		raw := translateRawBlock(targetBits, first, last)
+		f := translateFrame{Start: first, End: last, Raw: true, Sum: sha256.Sum256(raw)}
+		encoded := raw
+		if mode != "direct" && block.Kind != repDFStored && len(block.Tokens) > 0 {
+			r, work := translateCompileBlock(block, c, source, mask)
+			if encoding == translateRelativeMode {
+				sparse, _ := translateCompileBlockMode(block, c, source, mask, true)
+				sparse = append([]byte{1}, sparse...)
+				dense := append([]byte{0}, r...)
+				r = dense
+				if len(sparse) <= translateMaxFramePacket && (len(dense) > translateMaxFramePacket || packPriceLen(sparse) < packPriceLen(dense)) {
+					r = sparse
+				}
+			}
+			stats.Tokens += work.Tokens
+			stats.Matched += work.Matched
+			stats.CoveredBits += work.CoveredBits
+			stats.Corrections += work.Corrections
+			meta := repIRBlockMeta{Final: block.Final, Kind: block.Kind, NTokens: len(block.Tokens),
+				HLIT: block.HLIT, HDIST: block.HDIST, HCLEN: block.HCLEN, CLLens: block.CLLens, CLSyms: block.CLSyms}
+			metaBytes := len(repIRencodeBlockMeta(nil, &meta, 0))
+			if len(r) <= translateMaxFramePacket && last-first <= translateMaxFrameBits &&
+				packPriceLen(r)+int64(metaBytes)+32 < packPriceLen(raw) {
+				f.Raw, f.Header = false, meta
+				encoded = r
+				load := func(off, n int) ([]byte, error) { return baseBits[off : off+n], nil }
+				proved, err := translateReplayFrameMode(encoded, f, idx.SourceTables, load, encoding)
+				if err != nil {
+					return nil, nil, translateCompileStats{}, err
+				}
+				if !bytes.Equal(raw, proved) {
+					return nil, nil, stats, errDeflateTranslate
+				}
+				stats.PlannedBlocks++
+			}
+		}
+		if f.Raw && len(raw) > translateMaxFramePacket {
+			for at := first; at < last; {
+				end := min(last, (at/8+translateMaxFramePacket)*8)
+				part := translateRawBlock(targetBits, at, end)
+				addFrame(translateFrame{Start: at, End: end, Raw: true, Sum: sha256.Sum256(part)}, part)
+				at = end
+			}
+		} else {
+			addFrame(f, encoded)
+		}
+	}
+	// Store the base header size alongside the checksummed catalog. The
+	// fixed-width prefix carries the source offset without retaining tokens.
+	index, err := json.Marshal(idx)
+	if err != nil {
+		return nil, nil, translateCompileStats{}, err
+	}
+	wire := binary.LittleEndian.AppendUint32(nil, uint32(baseHeader))
+	wire = append(wire, encoding)
+	wire = append(wire, xdDeflate(index, packPriceLevel)...)
+	if len(wire) > repDirectMax {
+		return nil, nil, stats, errDeflateTranslate
+	}
+
+	if _, err := parseDeflateTranslate(wire); err != nil {
+		return nil, nil, stats, err
+	}
+	return wire, members, stats, nil
+}
+
+// compiledAuthCandidate owns exact programs and missing-source materialization bytes.
+// Components address the original compressed source bytes independently of how its
+// object is represented. Frames describe the CAS reads of the verified replay.
+type compiledAuthCandidate struct {
+	root    *repRoot
+	records map[[32]byte][]byte
+	frames  []compiledAuthFrame
+	kind    repKind
+}
+
+type compiledAuthFrame struct {
+	start, end int64
+	components [][32]byte
+	replayUS   float64
+}
+
+func prepareCompiledAuthority(ctx context.Context, baseMan, targetMan manifestV1, base, target []byte, mode string) (*compiledAuthCandidate, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if len(base) == 0 || len(target) == 0 || len(base) > bitPatchMaxObject || len(target) > bitPatchMaxObject {
+		return nil, errDeflateTranslate
+	}
+	targetID, err := decodeHexSHA256(targetMan.ObjectSHA256)
+	if err != nil || targetMan.TotalLength != int64(len(target)) || targetID != sha256.Sum256(target) {
+		return nil, errRepMismatch
+	}
+	out := &compiledAuthCandidate{records: make(map[[32]byte][]byte)}
+	add := func(data []byte) [32]byte { id := sha256.Sum256(data); out.records[id] = data; return id }
+	var members []repMember
+	var ends []int
+	var off int
+	for _, chunk := range baseMan.Chunks {
+		if chunk.Length < 1 || chunk.Length > int64(len(base)-off) {
+			return nil, errRepMismatch
+		}
+		end := off + int(chunk.Length)
+		data := base[off:end]
+		id, err := decodeHexSHA256(chunk.SHA256)
+		if err != nil || id != add(data) {
+			return nil, errRepMismatch
+		}
+		members = append(members, repMember{Role: repStored, SHA: id, Size: chunk.Length})
+		ends = append(ends, end)
+		off = end
+	}
+	if off != len(base) {
+		return nil, errRepMismatch
+	}
+	sourceCount := len(members)
+	makeFrame := func(start, end int64, id [32]byte, replay float64) (*compiledAuthFrame, func(int, int) ([]byte, error)) {
+		out.frames = append(out.frames, compiledAuthFrame{start: start, end: end, components: [][32]byte{id}, replayUS: replay})
+		f := &out.frames[len(out.frames)-1]
+		seen := map[[32]byte]bool{id: true}
+		load := func(off, n int) ([]byte, error) {
+			if off < 0 || n < 1 || off > len(base) || n > len(base)-off {
+				return nil, errRepShort
+			}
+			for k := sort.SearchInts(ends, off+1); k < sourceCount; k++ {
+				src := members[k].SHA
+				if !seen[src] {
+					seen[src] = true
+					f.components = append(f.components, src)
+				}
+				if ends[k] >= off+n {
+					break
+				}
+			}
+			return base[off : off+n], nil
+		}
+		return f, load
+	}
+	var content []byte
+	if mode == "bitpatch" {
+		_, patch, err := gf2PrepareNativePatch(members, base, target, gf2MatchConfig{alignments: 8, stride: 4, minimum: 8, extendBack: true, relative: true})
+		if err != nil {
+			return nil, err
+		}
+		content = patch.record
+		out.kind = repKindBitPatch
+		for i, prog := range patch.programs {
+			if err := ctx.Err(); err != nil {
+				return nil, err
+			}
+			start, end := i*bitPatchFrameSize, min((i+1)*bitPatchFrameSize, len(target))
+			_, load := makeFrame(int64(start), int64(end), add(prog), float64(end-start)*0.003)
+			data, err := bitPatchApplyFrame(prog, end-start, len(base), load)
+			if err != nil || !bytes.Equal(data, target[start:end]) {
+				return nil, errRepMismatch
+			}
+		}
+	} else {
+		wire, closure, _, err := compileDeflateTranslation(ctx, base, target, mode, members, add)
+		if err != nil {
+			return nil, err
+		}
+		plan, err := parseDeflateTranslate(wire)
+		if err != nil {
+			return nil, err
+		}
+		out.kind = repKindDeflateTranslate
+		rep := repObject{Kind: out.kind, Size: int64(len(target)), Members: closure, Recipe: wire}
+		content, err = rep.marshal()
+		if err != nil {
+			return nil, err
+		}
+		for _, f := range plan.index.Frames {
+			if err := ctx.Err(); err != nil {
+				return nil, err
+			}
+			start, end := plan.index.HeaderLen+f.Start/8, plan.index.HeaderLen+(f.End+7)/8
+			_, load := makeFrame(int64(start), int64(end), f.Program, float64(f.Header.NTokens)*0.04)
+			get := func(off, n int) ([]byte, error) { return load(plan.baseOffset+off, n) }
+			data, err := translateReplayFrameMode(out.records[f.Program], f, plan.index.SourceTables, get, plan.mode)
+			if err != nil || sha256.Sum256(data) != f.Sum {
+				return nil, errRepMismatch
+			}
+		}
+	}
+	id := add(content)
+	out.root = &repRoot{Rep: id, ObjSHA: targetID, ObjSize: int64(len(target)), ManifestUUID: targetMan.ManifestUUID}
+	return out, nil
+}
+
+// stageCompiledAuthority prepares a verified candidate's immutable closure before
+// the optimizer's ordinary proof and authority publication. GC can reclaim
+// staged components if the proof or publication is interrupted.
+func (s *Store) stageCompiledAuthority(ctx context.Context, c *compiledAuthCandidate, reserve uint64) error {
+	var stagedBytes uint64
+	var files uint64
+	var missing [][32]byte
+	for id, data := range c.records {
+		if n, err := s.casStat(id); err == nil && n == int64(len(data)) {
+			continue
+		}
+		stagedBytes += uint64(len(data))
+		files++
+		missing = append(missing, id)
+	}
+	if err := s.checkAuthDiskReserve(reserve, stagedBytes, files); err != nil {
+		return err
+	}
+	slices.SortFunc(missing, func(a, b [32]byte) int { return bytes.Compare(a[:], b[:]) })
+	b := s.newCASBatch()
+	defer b.Abort()
+	for _, id := range missing {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		if got, err := b.Add(c.records[id]); err != nil {
+			return err
+		} else if got != id {
+			return errRepMismatch
+		}
+	}
+	return b.Flush()
 }
 
 type deflateTranslateDecoder struct{}
