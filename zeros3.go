@@ -71929,6 +71929,155 @@ func (s *Store) AuthorityRepairObjectFrom(sha [32]byte, fetch func(sum [32]byte,
 	return s.authPublishChecked(rec, recoverCorrupt)
 }
 
+// authorityRepairCandidate names a verified live manifest and the committed
+// authority generation under which its closure was observed. A candidate is
+// only a discovery result. Publication must revalidate its identity and proof.
+type authorityRepairCandidate struct {
+	bucket, key, manifest string
+	identity              [32]byte
+	size                  int64
+	generation            uint64
+	depth                 byte
+	ownsDamage            bool
+}
+
+type authorityRepairDiscovery struct {
+	candidates                        []authorityRepairCandidate
+	roots, records, edges, components int
+}
+
+type authorityRepairNode struct {
+	generation uint64
+	size       int64
+	depth      byte
+	present    bool
+	direct     bool
+	affected   bool
+	err        error
+}
+
+var errAuthorityRepairDiscoveryLimit = errors.New("authority repair discovery work limit reached")
+
+// discoverAuthorityRepair joins the unresolved digest set to reachable
+// records, with one expansion per authority digest and no persisted index.
+// The caller holds an exclusive store lock for stable publication state.
+// The graph consumes the same size and exact component checks as reachability.
+func (s *Store) discoverAuthorityRepair(ctx context.Context, bucket string, damage map[string]bool, limit int) (authorityRepairDiscovery, error) {
+	var out authorityRepairDiscovery
+	if len(damage) == 0 || !s.authMay() {
+		return out, nil
+	}
+	if limit <= 0 {
+		return out, errAuthorityRepairDiscoveryLimit
+	}
+	nodes := make(map[[32]byte]authorityRepairNode)
+	active := make(map[[32]byte]bool)
+	var scan func([32]byte, int) authorityRepairNode
+	scan = func(id [32]byte, depth int) (node authorityRepairNode) {
+		if err := ctx.Err(); err != nil {
+			return authorityRepairNode{err: err}
+		}
+		if depth > authHardDepth+1 || active[id] {
+			return authorityRepairNode{err: fmt.Errorf("%w: authority repair graph at %x", errAuthCorrupt, id[:6])}
+		}
+		if node, ok := nodes[id]; ok {
+			return node
+		}
+		if out.roots+out.records >= limit {
+			return authorityRepairNode{err: errAuthorityRepairDiscoveryLimit}
+		}
+		out.records++
+		active[id] = true
+		defer func() {
+			delete(active, id)
+			nodes[id] = node
+		}()
+		record, err := s.authLoad(id)
+		node.err = err
+		if err != nil || record == nil {
+			return node
+		}
+		node.generation, node.size, node.depth, node.present = record.Gen, record.Size, record.Depth, true
+		var chunks []chunkRef
+		if record.Form == authFormRep {
+			var cl *repClosure
+			cl, node.err = s.repClosureOf(record.Root)
+			if node.err == nil {
+				node.err = authRepBasesMatch(record, cl)
+				chunks = cl.chunks
+			}
+		} else {
+			chunks, node.err = s.authRecordChunks(record)
+		}
+		if node.err != nil {
+			return node
+		}
+		out.components += len(chunks)
+		for _, chunk := range chunks {
+			node.direct = node.direct || damage[chunk.SHA256]
+		}
+		node.affected = node.direct
+		maxDepth := byte(0)
+		for _, base := range record.Bases {
+			out.edges++
+			ancestor := scan(base.SHA, depth+1)
+			if ancestor.err != nil {
+				node.err = ancestor.err
+				return node
+			}
+			if !ancestor.present || ancestor.size != base.Size {
+				node.err = fmt.Errorf("%w: repair ancestor %x does not match the dependency", errAuthMismatch, base.SHA[:6])
+				return node
+			}
+			maxDepth = max(maxDepth, ancestor.depth)
+			node.affected = node.affected || ancestor.affected
+		}
+		if len(record.Bases) > 0 && record.Depth <= maxDepth ||
+			len(record.Bases) == 0 && (record.Form == authFormDelta || record.Depth != 0) {
+			node.err = fmt.Errorf("%w: inconsistent authority depth at %x", errAuthCorrupt, id[:6])
+		}
+		return node
+	}
+	err := s.eachLiveManifest(func(b, _ string) bool { return bucket == "" || b == bucket }, func(lm liveMan) error {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		if out.roots+out.records >= limit {
+			return errAuthorityRepairDiscoveryLimit
+		}
+		out.roots++
+		id, err := decodeHexSHA256(lm.man.ObjectSHA256)
+		if err != nil {
+			return err
+		}
+		node := scan(id, 1)
+		if node.err != nil {
+			return node.err
+		}
+		if !node.affected {
+			return nil
+		}
+		if lm.man.TotalLength != node.size {
+			return fmt.Errorf("%w: repair manifest for %x has the wrong length", errAuthMismatch, id[:6])
+		}
+		out.candidates = append(out.candidates, authorityRepairCandidate{
+			bucket: lm.bucket, key: lm.key, manifest: lm.man.ManifestUUID, identity: id, size: node.size,
+			generation: node.generation, depth: node.depth, ownsDamage: node.direct,
+		})
+		return nil
+	})
+	if err != nil {
+		out.candidates = nil
+		return out, err
+	}
+	// Bases first allows a restored shared source to heal its dependents
+	// without publishing replacements for already exact bodies.
+	slices.SortStableFunc(out.candidates, func(a, b authorityRepairCandidate) int {
+		return cmp.Compare(a.depth, b.depth)
+	})
+	return out, nil
+}
+
 // repairObjectsFromPeer is the object-level fallback of peer repair: for every authoritative record that owns a
 // component the peer could not supply by digest, rebuild the content from the CDC chunks the manifest lists
 // (any peer holding the object, in whatever form, serves them) and let a pin take over. It returns the number

@@ -38,6 +38,26 @@ func TestGF8CompiledSnapshotRepair(t *testing.T) {
 
 func gf8SnapshotRepair(t *testing.T, base, target []byte, kind repKind) {
 	t.Helper()
+	l, cfg, victims := gf8PrepareSnapshotRepair(t, base, target, kind)
+	for _, victim := range victims {
+		removeChunkAnyLayout(t, l.s, victim)
+		l.close()
+		l.open()
+		verified, err := l.s.Verify(true)
+		mustOK(t, err)
+		if verified.OK() {
+			t.Fatal("missing compiled component passed verification")
+		}
+		mustOK(t, l.s.recoverAuthorityFromPeer("b", "target", "", cfg))
+		l.close()
+		l.open()
+		l.exact("peer recovered exact compiled body")
+	}
+	l.verifyOK("after repeated repair reopen")
+}
+
+func gf8PrepareSnapshotRepair(t *testing.T, base, target []byte, kind repKind) (*authLab, syncClientConfig, [2][32]byte) {
+	t.Helper()
 	l := newAuthLab(t)
 	l.put("base/anchor", base)
 	bm := l.man("base/anchor")
@@ -128,21 +148,7 @@ func gf8SnapshotRepair(t *testing.T, base, target []byte, kind repKind) {
 	mustOK(t, l.s.reloadPacks())
 	l.s.purgeReadCaches()
 	l.exact("compiled closure survived pack relocation")
-	for _, victim := range [][32]byte{frame, representation.Members[0].SHA} {
-		removeChunkAnyLayout(t, l.s, victim)
-		l.close()
-		l.open()
-		verified, err := l.s.Verify(true)
-		mustOK(t, err)
-		if verified.OK() {
-			t.Fatal("missing compiled component passed verification")
-		}
-		mustOK(t, l.s.recoverAuthorityFromPeer("b", "target", "", cfg))
-		l.close()
-		l.open()
-		l.exact("peer recovered exact compiled body")
-	}
-	l.verifyOK("after repeated repair reopen")
+	return l, cfg, [2][32]byte{frame, representation.Members[0].SHA}
 }
 
 func TestGF8BitPatchBoundaries(t *testing.T) {
