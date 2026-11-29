@@ -8,6 +8,6 @@
 | [DF2](DF2/README.md) | INTEGRATED | Complete. Opt-in relative replay, native retained-history costs, and verified independent confirmation. |
 | [DF3](DF3/README.md) | INTEGRATED | Complete. Native mixed candidate generation, opt-in pack planning, and independent retention and access evidence. |
 | [DF4](DF4/README.md) | INTEGRATED | Complete. Bounded opt-in verified replay and range reuse, independently confirmed QoS, and measured offline transition costs. |
-| [DF5](DF5/PREREGISTRATION.md) | OPEN | Preregistered canonical dependency discovery and exact repair after authority retirement. |
+| [DF5](DF5/README.md) | INTEGRATED | Complete. Opt-in exact scoped repair, operation-local dependency discovery, and verified physical closure recovery. |
 
 The Grand Frontier baseline is `f02fa499fc88f273ce2455e41712cc484afe86c0`.

@@ -1,36 +1,35 @@
 # DF5 checkpoint
 
-Status OPEN. The native scoped repair and first frozen confirmation
-landed after the preregistration. Exact recovery is available offline
-through `repair -authority-bucket` on the research branch.
+Status INTEGRATED, research branch. The [report](README.md) preserves the
+two repair outcomes and the scope of the new capability.
 
-## Evidence so far
+## Contribution
 
-- The incumbent reports fetched or repaired digests while compiled frame
-  losses can leave the authoritative body broken. Its conservative
-  reachability fallback can name obsolete CDC digests when representation
-  metadata is unreadable.
-- The new operation-local graph resolves live candidates once per
-  authority identity and distinguishes a structural fault from a known
-  missing digest. At 8,192 aliases, discovery took about 126 ms wall and
-  allocated 36.5 MB versus about 305 ms and 124.2 MB for a per-root walk.
-- Shared snapshot-base repair preserved the downstream two-base plan.
-  Disappearance of an unused part of a hidden base still damaged the
-  declared closure, even though replay of the target passed. Checking
-  required damaged inputs before deciding recovery was complete caught it.
-- The libarchive pair confirmed all three compiler variants. Both
-  recovery orders completed every scoped lane with exact signed reads and
-  clean verification after reopen. The metadata-first arm preserved the
-  bitpatch root with 14,440 B of peer payload versus 5,463,933 B for
-  digest-first. The two DEFLATE modes showed the same mechanism.
-- The in-scope process refused a competing shared store lock. Both
-  before-write and after-publish process cuts recovered the expected
-  generation. Qualified race cases also covered stream truncation, trailing
-  data, incorrect bytes, redirects, stale generation and DF4 invalidation.
+The offline scoped mode derives repair candidates from canonical live
+metadata and the committed authority graph. It can preserve a damaged
+compiled plan through exact physical recovery, or prove an exact logical
+replacement from a locally verified or signed scoped source. Its
+structural-first order avoids fetching obsolete CDC fallback data.
 
-## Continuation
+## Evidence
 
-Libexpat was over the existing 8 MiB compiler limit. Preserve both sets of
-refusals. Run the newly registered independent libyaml pair using the same
-frozen policy and independently downloaded copies. Summarize actual transfer,
-storage, safety, and scope limitations before closing DF5.
+- The complete eligible confirmation matrix covered all three compiled
+  variants on libarchive and libyaml, independently downloaded twice.
+  Both scoped orders passed all 96 eligible arms. The incumbent left
+  24 of its 48 cases unreadable after reopen.
+- With a matching libarchive peer and a missing bit-patch root,
+  structural-first repair transferred 14,440 B and wrote 16,384 B.
+  The successful digest-first control transferred 5,463,933 B and wrote
+  5,707,776 B. The smaller libyaml pair confirmed the mechanism.
+- At 8,192 native aliases the memoized exact walk took about 126 ms and
+  allocated 36.5 MB versus 305–306 ms and 124.2 MB for the per-root walk.
+- Two-base testing found that successful logical replay can skip a
+  damaged declared input. Full recovery checks cover that closure.
+- A concurrent serving lock refused offline scope. Process cuts, stale
+  generation, signed stream refusals, exact retries, focused race
+  qualification and the single-file build passed.
+
+Libexpat exceeded the compiled input cap in all fresh runs. The new
+mode refuses cases without a verifiable canonical generation and named
+peer identity. It carries an explicit recovery cost and resource
+envelope and keeps older format and signed-digest behavior available.
