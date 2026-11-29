@@ -10,6 +10,8 @@
 | [DF4](DF4/README.md) | INTEGRATED | Complete. Bounded opt-in verified replay and range reuse, independently confirmed QoS, and measured offline transition costs. |
 | [DF5](DF5/README.md) | INTEGRATED | Complete. Opt-in exact scoped repair, operation-local dependency discovery, and verified physical closure recovery. |
 | [DF6](DF6/README.md) | NEGATIVE-WITH-EVIDENCE | Callable exact window projection, with no storage or access advantage over the strongest native controls. |
-| [DF7](DF7/PREREGISTRATION.md) | OPEN | Registered FP32 development and independent BF16 weight and authentic optimizer-state confirmation lineages. |
+| [DF7](DF7/README.md) | INTEGRATED | Qualified opt-in numeric basis publication and closure, with independent BF16 and optimizer-state evidence. |
 
 The Grand Frontier baseline is `f02fa499fc88f273ce2455e41712cc484afe86c0`.
+
+The [campaign review](CAMPAIGN.md) consolidates the verified DF0–DF7 results.

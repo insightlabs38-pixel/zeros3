@@ -1,32 +1,36 @@
 # DF7 checkpoint
 
-Status OPEN. Frozen source identities and selected byte-range integrity
-are recorded before the first numeric tuning at `a8ba2e3`.
-The development history precedes independent BF16 and optimizer panels.
+Status INTEGRATED for the opt-in authority capabilities. The study and
+qualification are complete. [Report](README.md) ·
+[Reproduction](REPRODUCE.md) · [Raw receipts](results/)
 
-## Evidence
+## Source and evidence
 
-- OLMo's adjacent aligned median exact exponent match was 70.4%,
-  versus 21.5% with a row-shifted basis. Sign flips changed from 3.4%
-  to roughly 50%. The 23-bit FP32 mantissa was close to 23 bits of
-  marginal entropy even where the exponent matched.
-- Conditional native NRC beat the tested standalone packed residuals
-  at adjacent steps. Beyond 7,000 steps, standalone FPE was smaller
-  than the native one-step residual. Integer, field, sparse,
-  topology-aware and cadence-aware predictors were all exact.
-- The exact bounded closure oracle uses real native CDC, archive and
-  ZN7 candidates, including detached sign/exponent or mantissa-prefix
-  bases. Partial sources improve post-prune cost over full bases,
-  but native standalone archive still wins for the last checkpoint.
-- The four-version stock native ZN7 history used 6,246,400 B and
-  retained 4,816,896 B after prune. Just one of the two declared
-  current bases was referenced by the numeric directory. Verified
-  direct migration recovered most retained capacity and cost real
-  writes. The test receipts separate staging from pack carry.
+- `65edb52` registered OLMo FP32 weights, independent SmolLM2 BF16
+  weights, and authentic Stanford rank-0 optimizer-state samples.
+- `a8ba2e3` pinned the original byte extents and all sample SHA-256s.
+- `25fdcbf` compared exact numeric predictors, native archive and ZN7
+  candidates, and retained closure in development.
+- `786b88e` froze the signed panel and introduced compact ZN7
+  declarations. It retained actual used bases, gaps and auxiliaries.
+- Two independent fetches and opposite run orders produced 145
+  identical physical receipts and 11,940 exact signed observations.
+- Mixed selection on four SmolLM2 weight samples used 4,915,200 B.
+  The archive control used 5,197,824 B and won after prune.
+- Stanford detached selection used 10,539,008 B versus 10,559,488 B
+  for archive, with about one sixth the signed trace CPU. The
+  detached last checkpoint was 81,920 B above archive after prune.
+- A standalone reanchor freed far more storage for the full dependency
+  choice than for the detached one at comparable write cost.
 
-## Next
+## Decision
 
-Qualify exact used-basis retention in the native ZN7 writer and
-planner. Freeze the methods before reading confirmation numeric
-measurements. Compare storage, signed access, write and retirement
-costs to stock ZN7 and archive on both independent lineages.
+- Retain the separately callable native detached projection and
+  verified publication path with the existing on-disk format.
+- Retain compact declarations as an independent opt-in. They reduced
+  direct edges, with unchanged allocation where the same basis
+  remained in the transitive closure.
+- Keep finite catalog search, numeric residuals and horizon comparisons
+  as research drivers. Full checkpoints, remaining optimizer ranks and
+  production defaults are outside this qualification.
+- The [campaign review](../CAMPAIGN.md) closes the authorized queue.

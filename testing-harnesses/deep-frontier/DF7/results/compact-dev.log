@@ -1,0 +1,11 @@
+=== RUN   TestAuthorityZN7ModelHistory
+    zeros3_authority_test.go:6338: containers=3 cdc=8422490 final=3127389 (0.371x)
+2026/11/29 08:34:28 zeros3: authoritative body of manifest 01a22783-a0dc-7966-a66a-c1192664f510 unreadable, trying its CDC chunk list: authority: reconstruction does not equal the object: pack: chunk a55d093e4db2c2c813a8c08672059da92587e451daa6b924e6b3d5d8bf3699bc is corrupt (content hash mismatch)
+--- PASS: TestAuthorityZN7ModelHistory (1.25s)
+=== RUN   TestDF7CompactNumericSlots
+--- PASS: TestDF7CompactNumericSlots (0.00s)
+=== RUN   TestDF7CompactedOldReader
+DF7OLD_READER {"bases":1,"code":0,"deep_verification":true}
+--- PASS: TestDF7CompactedOldReader (0.63s)
+PASS
+ok  	zeros3	1.886s
