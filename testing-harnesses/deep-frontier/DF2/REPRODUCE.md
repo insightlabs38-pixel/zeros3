@@ -16,6 +16,7 @@ ZEROS3_DF2_REVERSE=1 go test -v -timeout 25m \
 go test -race -timeout 15m \
   -run '^(TestDF2(CompactAuthorityEdges|CompactBasis|Corrections|RelativeDistanceCodes|RelativeFrames|RelativeAuthorityNegotiation)|TestGF7(TranslatedAuthority|TranslatedControl|PublicationCuts)|TestGF8(CompiledSnapshotRepair|BitPatchBoundaries)|TestDF0GenericRepairDiscovery)$' .
 go test -run '^$' -fuzz '^FuzzDF2RelativeFrame$' -fuzztime 5s -parallel 2 .
+go test -run '^$' -fuzz '^FuzzGF7TranslatedFrame$' -fuzztime 5s -parallel 2 .
 go test -run '^$' -fuzz '^FuzzGF8TranslateIndex$' -fuzztime 5s -parallel 2 .
 ```
 

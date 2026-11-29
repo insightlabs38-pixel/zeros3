@@ -1,0 +1,30 @@
+Verified code 9360a189a7805ec624b638d508dc375ad622791d
+Cmark confirmation and zlib compatibility diagnostic passed. Reversed lanes passed and matched 48 allocation cells across three histories.
+Independent download SHA-256 and local report link checks passed.
+Production go build passed.
+ok  	zeros3	26.438s
+
+FuzzDF2RelativeFrame
+fuzz: elapsed: 0s, gathering baseline coverage: 0/3 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 3/3 completed, now fuzzing with 2 workers
+fuzz: elapsed: 3s, execs: 17683 (5893/sec), new interesting: 20 (total: 23)
+fuzz: elapsed: 5s, execs: 30825 (6347/sec), new interesting: 24 (total: 27)
+PASS
+ok  	zeros3	5.087s
+
+FuzzGF7TranslatedFrame
+fuzz: elapsed: 0s, gathering baseline coverage: 0/25 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 25/25 completed, now fuzzing with 2 workers
+fuzz: elapsed: 3s, execs: 16874 (5624/sec), new interesting: 2 (total: 27)
+fuzz: elapsed: 5s, execs: 28341 (5437/sec), new interesting: 3 (total: 28)
+PASS
+ok  	zeros3	5.122s
+
+FuzzGF8TranslateIndex
+fuzz: elapsed: 0s, gathering baseline coverage: 0/25 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 25/25 completed, now fuzzing with 2 workers
+fuzz: elapsed: 3s, execs: 114 (38/sec), new interesting: 1 (total: 26)
+fuzz: elapsed: 6s, execs: 114 (0/sec), new interesting: 1 (total: 26)
+fuzz: elapsed: 6s, execs: 114 (0/sec), new interesting: 1 (total: 26)
+PASS
+ok  	zeros3	6.016s
