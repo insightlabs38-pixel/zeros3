@@ -24624,13 +24624,15 @@ func parseLayoutFlag(v string) (packLayout, error) {
 }
 
 type compactOptions struct {
-	Tier        tier // physical tier new packs are published into (default hot)
-	TargetBytes int64
-	MinBytes    int64
-	DryRun      bool
-	Compress    bool
-	Layout      packLayout // chunk order within new packs (zero value: digest)
-	BlockLog    uint8      // > 0: compressible records longer than 1<<BlockLog are restartable (codec 2)
+	Tier            tier // physical tier new packs are published into (default hot)
+	TargetBytes     int64
+	MinBytes        int64
+	DryRun          bool
+	Compress        bool
+	Layout          packLayout // chunk order within new packs (zero value: digest)
+	PackSmall       bool
+	MigrationWeight float64
+	BlockLog        uint8 // > 0: compressible records longer than 1<<BlockLog are restartable (codec 2)
 }
 
 func defaultCompactOptions() compactOptions {
@@ -24885,6 +24887,10 @@ func (s *Store) compactLive(live *liveSet, opt compactOptions) (CompactResult, e
 	}
 
 	batches, deferred := planPackBatches(cands, opt.TargetBytes, opt.MinBytes)
+	if opt.PackSmall && len(deferred) > 0 && s.smallPackPays(opt, deferred) {
+		batches = append(batches, deferred)
+		deferred = nil
+	}
 	res.DeferredChunks = len(deferred)
 	if opt.DryRun {
 		for _, b := range batches {
@@ -24923,6 +24929,38 @@ func (s *Store) compactLive(live *liveSet, opt compactOptions) (CompactResult, e
 	}
 	fireTestHook(hookCompactDone)
 	return res, nil
+}
+
+// smallPackPays compares the loose filesystem allocations with the encoded
+// pack, including its header and index and the extra rewrite.
+func (s *Store) smallPackPays(opt compactOptions, entries []compactCandidate) bool {
+	block := int64(4096)
+	var fs syscall.Statfs_t
+	if syscall.Statfs(s.root, &fs) == nil && fs.Bsize > 0 {
+		block = int64(fs.Bsize)
+	}
+	var loose int64
+	wire := int64(packHeaderSize + packFooterSize)
+	for _, c := range entries {
+		data, err := s.casRead(c.sum)
+		if err != nil {
+			return false
+		}
+		n := int64(len(data))
+		allocated := (n + block - 1) / block * block
+		if fi, err := os.Stat(s.chunkPath(c.sum)); err == nil {
+			if st, ok := fi.Sys().(*syscall.Stat_t); ok {
+				allocated = st.Blocks * 512
+			}
+		}
+		loose += allocated
+		if opt.Compress {
+			n = packPriceLen(data)
+		}
+		wire += n + packRecordBytes
+	}
+	physical := (wire + block - 1) / block * block
+	return float64(loose-physical) > opt.MigrationWeight*float64(wire)
 }
 
 // ensureStoreFormat durably raises FORMAT.json to at least version v.
@@ -73295,6 +73333,11 @@ func runAuthority(args []string) {
 	indexedDiscovery := fs.Bool("indexed-discovery", false, "migrate or optimize: also consider verified same-bucket bases proposed by the persistent index")
 	fastReencode := fs.Bool("fast-reencode", false, "optimize apply: try an exact prefix/suffix XD program before rebuilding a single base index (research)")
 	retainDeltaPlans := fs.Bool("retain-delta-plans", false, "optimize apply: retain small native delta envelopes in a bounded plan cache (research)")
+	migrationWeight := fs.Float64("migration-weight", 0, "optimize: retained-byte price per planned transition byte")
+	wholeReadWeight := fs.Float64("whole-read-weight", 0, "optimize: retained-byte price per modeled whole-read microsecond")
+	wholeReadBudget := fs.Float64("whole-read-budget", 0, "optimize: maximum modeled whole-read cost relative to ordinary CDC")
+	packSmall := fs.Bool("pack-small", false, "optimize finalize: pack small cohorts when measured savings cover their rewrite")
+	jointPlacement := fs.Bool("joint-placement", false, "optimize: include pack allocation and small-cohort placement in representation selection")
 	compiledTransforms := fs.Bool("compiled-transforms", false, "optimize: include exact compressed-output transform candidates")
 	retainCanonicalPlans := fs.Bool("retain-canonical-plans", false, "optimize apply: reuse bounded verified canonical recipe components")
 	sparseFiles := fs.Bool("sparse-files", false, "optimize: also price sparse 1–32 MiB file deltas using same-bucket nonzero pages")
@@ -73516,7 +73559,7 @@ func runAuthority(args []string) {
 			PriceCurrentStorage: *priceCurrent, CodecReplay: *codecReplay}, Profile: *profile, ReadWeight: *readWeight, ReadBudget: *readBudget, Algorithm: *algorithm,
 			Discovery: *discovery, AnchorBytes: *anchorBytes, Canonical: *canonical || *execs, Executables: *execs, Splice: *splice, MaxTargets: *maxTargets,
 			FastReencode: *fastReencode, RetainDeltaPlans: *retainDeltaPlans, SparseFiles: *sparseFiles,
-			RetainCanonicalPlans: *retainCanonicalPlans, CompiledTransforms: *compiledTransforms}
+			MigrationWeight: *migrationWeight, WholeWeight: *wholeReadWeight, WholeBudget: *wholeReadBudget, RetainCanonicalPlans: *retainCanonicalPlans, CompiledTransforms: *compiledTransforms, PackSmall: *packSmall, JointPlacement: *jointPlacement}
 		var hintSeconds float64
 		if *indexedDiscovery && pol.AllowDelta {
 			start := time.Now()
@@ -73562,7 +73605,7 @@ func runAuthority(args []string) {
 			if rep.Failed != 0 {
 				log.Fatal("zeros3: authority finalization requires successful publication")
 			}
-			rep.Finalization, err = store.finishAuthorityArchive(ctx, pol.ReserveFreeBytes)
+			rep.Finalization, err = store.finishAuthorityArchivePlacement(ctx, pol.ReserveFreeBytes, pol.PackSmall, pol.MigrationWeight)
 			if err != nil {
 				log.Fatalf("zeros3: authority finalize: %v", err)
 			}
@@ -73686,6 +73729,9 @@ type OptimizePolicy struct {
 	Oracle               bool                                `json:"oracle,omitempty"`  // also solve small partitions exhaustively and report the gap
 	Discovery            string                              `json:"discovery"`         // candidate discovery: region (B7) | sketch (B6)
 	AnchorBytes          int                                 `json:"anchor_bytes"`      // windowed bases: bytes per COPY anchor (B7 default 8; 1024 = B6)
+	PackSmall            bool                                `json:"pack_small,omitempty"`
+	layoutNoCohort       bool                                // ablation: use ordinary search with the same joint layout objective
+	JointPlacement       bool                                `json:"joint_placement,omitempty"`
 	CompiledTransforms   bool                                `json:"compiled_transforms,omitempty"`
 	FastReencode         bool                                `json:"fast_reencode,omitempty"`
 	RetainDeltaPlans     bool                                `json:"retain_delta_plans,omitempty"`
@@ -73861,37 +73907,40 @@ type rgModel struct {
 var rgDefaultModel = rgModel{Fixed: 164, Node: 209, Rec: 128, Byte: 0.0064, RecB: 128, ByteB: 0.0064, RawByte: 0.0018, Copy: 0.0004, WRec: 340, WByte: 0.0018, WCopy: 0.0064}
 
 type rgGraph struct {
-	s         *Store
-	pol       OptimizePolicy
-	nodes     []*rgNode
-	idx       map[[32]byte]int32
-	cid       map[[32]byte]int32
-	cphys     []int64
-	csha      [][32]byte
-	clen      []int64
-	craw      []bool // stored (or priced) without compression
-	ext       []int32
-	block     int64
-	grouped   bool // B9: records are priced as group entries (agEntryCost)
-	model     rgModel
-	encs      int
-	skipped   int
-	encNS     int64
-	parts     [][]int32
-	partOf    []int32
-	wc        *authWinCache // decoded windows shared by the windowed encoders of planning and transitions
-	score     map[int32]int // candidate scoring scratch
-	rs        *rsIndex      // B7 region fingerprints (discovery region)
-	disc      *DiscoveryStats
-	vops      map[int32]map[int32][]dwDcoreOp // plain programs discovery verified (target -> base), reused by the encoder
-	plans     map[[32]byte][]byte             // bounded native envelopes for this optimizer invocation
-	planBytes int
-	bestPlan  map[[32]byte][32]byte // smallest retained envelope of each target
-	planTight bool
-	chunkRefs map[[32]byte]int32 // eligible contents holding each CDC chunk (B7 share discount)
-	canonSt   CanonStats         // B8 canonical analysis
-	splSt     SpliceStats        // B10 deep-stream analysis
-	splShared map[[32]byte]bool  // B10: nested containers several objects hold byte for byte
+	s           *Store
+	pol         OptimizePolicy
+	nodes       []*rgNode
+	idx         map[[32]byte]int32
+	cid         map[[32]byte]int32
+	cphys       []int64
+	cprice      []int64
+	cpacked     []bool
+	layoutOrder []int32
+	csha        [][32]byte
+	clen        []int64
+	craw        []bool // stored (or priced) without compression
+	ext         []int32
+	block       int64
+	grouped     bool // B9: records are priced as group entries (agEntryCost)
+	model       rgModel
+	encs        int
+	skipped     int
+	encNS       int64
+	parts       [][]int32
+	partOf      []int32
+	wc          *authWinCache // decoded windows shared by the windowed encoders of planning and transitions
+	score       map[int32]int // candidate scoring scratch
+	rs          *rsIndex      // B7 region fingerprints (discovery region)
+	disc        *DiscoveryStats
+	vops        map[int32]map[int32][]dwDcoreOp // plain programs discovery verified (target -> base), reused by the encoder
+	plans       map[[32]byte][]byte             // bounded native envelopes for this optimizer invocation
+	planBytes   int
+	bestPlan    map[[32]byte][32]byte // smallest retained envelope of each target
+	planTight   bool
+	chunkRefs   map[[32]byte]int32 // eligible contents holding each CDC chunk (B7 share discount)
+	canonSt     CanonStats         // B8 canonical analysis
+	splSt       SpliceStats        // B10 deep-stream analysis
+	splShared   map[[32]byte]bool  // B10: nested containers several objects hold byte for byte
 }
 
 // rgCandSet is what discovery hands the encoders for one target: single bases, best first, and
@@ -73909,6 +73958,11 @@ func (g *rgGraph) comp(sha [32]byte, logical, phys int64) int32 {
 	g.cid[sha] = id
 	g.csha = append(g.csha, sha)
 	raw := phys-packRecordBytes >= logical*15/16
+	if g.pol.JointPlacement {
+		_, packed := g.s.packLookup(sha)
+		g.cpacked = append(g.cpacked, packed)
+		g.cprice = append(g.cprice, phys)
+	}
 	if g.pol.PriceCurrentStorage {
 		if _, packed := g.s.packLookup(sha); !packed {
 			// Loose components occupy independent filesystem allocations. A new
@@ -73949,32 +74003,34 @@ func (g *rgGraph) roundMeta(n int64) int64 {
 // outside the model) references it. Every quantity is a function of sel, so a trial move is undone by
 // setting the old option again.
 type rgEval struct {
-	g        *rgGraph
-	sel      []int32
-	req      []int32
-	ref      []int32
-	users    [][]int32
-	metaOf   []int64
-	wrOf     []int64 // writes charged for v: its selection's, while v is required (B8: unrequired streams write nothing)
-	bytes    int64   // components + record files
-	meta     int64
-	writes   int64
-	rc       []float64
-	rcOK     []bool
-	wh       []float64 // whole-read cost cache, valid with rcOK
-	rsum     float64
-	wsum     float64
-	dirty    []int32
-	queued   []bool
-	dep      []int8
-	depOK    []bool
-	evals    int64
-	tmp      rgTouch
-	single   bool // ablation: single-node moves only
-	maxBases int  // restricted start: options with at most this many bases (0 = any)
-	noRep    bool // generic incumbent: exclude new structural options
-	noCanon  bool // B8 incumbent: canonical options excluded
-	noSplice bool // B10 incumbent: deep-stream options excluded (the B9 plan)
+	g                        *rgGraph
+	sel                      []int32
+	req                      []int32
+	ref                      []int32
+	users                    [][]int32
+	metaOf                   []int64
+	wrOf                     []int64 // writes charged for v: its selection's, while v is required (B8: unrequired streams write nothing)
+	bytes                    int64   // components + record files
+	meta                     int64
+	writes                   int64
+	rc                       []float64
+	rcOK                     []bool
+	wh                       []float64 // whole-read cost cache, valid with rcOK
+	rsum                     float64
+	wsum                     float64
+	dirty                    []int32
+	queued                   []bool
+	dep                      []int8
+	depOK                    []bool
+	evals                    int64
+	tmp                      rgTouch
+	single                   bool // ablation: single-node moves only
+	maxBases                 int  // restricted start: options with at most this many bases (0 = any)
+	noRep                    bool // generic incumbent: exclude new structural options
+	noCanon                  bool // B8 incumbent: canonical options excluded
+	noSplice                 bool // B10 incumbent: deep-stream options excluded (the B9 plan)
+	layoutValid              bool
+	layoutBytes, layoutWrite int64
 }
 
 func newRGEval(g *rgGraph, sel []int32) *rgEval {
@@ -74006,6 +74062,7 @@ func newRGEval(g *rgGraph, sel []int32) *rgEval {
 func (e *rgEval) opt(v int32) *rgOpt { return e.g.nodes[v].opts[e.sel[v]] }
 
 func (e *rgEval) addComps(o *rgOpt, d int32) {
+	e.layoutValid = false
 	for _, c := range o.comps {
 		if d > 0 {
 			if e.ref[c] == 0 {
@@ -74061,6 +74118,9 @@ func (e *rgEval) updMeta(v int32) {
 		if o.kind != rgCDC || e.req[v] > 1 || !nd.live && e.req[v] > 0 || nd.extDep > 0 {
 			m = o.meta
 		}
+	}
+	if m != e.metaOf[v] {
+		e.layoutValid = false
 	}
 	e.bytes += m - e.metaOf[v]
 	e.meta += m - e.metaOf[v]
@@ -74319,9 +74379,91 @@ func (e *rgEval) readSum() float64 {
 }
 
 // objective is storage plus priced reads and migration writes.
+// projectedPackBytes prices the current ref union with the finalizer's two
+// passes. Existing packed records and newly compacted records are separate.
+// The digest-order batches estimate pack membership; tier splitting, pack
+// encodings chosen by repack, and unchanged namespace allocation are excluded.
+func (e *rgEval) projectedPackBytes() (physical, rewrite int64) {
+	if e.layoutValid {
+		return e.layoutBytes, e.layoutWrite
+	}
+	g := e.g
+	const target = 1 << 20
+	var packedCost, looseCost, looseTail int64
+	var rawAlready, rawLoose, storedAlready, storedLoose int64
+	var doneAlready, doneLoose int64
+	var deferredLoose int64
+	var batchAlready, batchLoose int
+	round := func(n int64) int64 { return ((n + g.block - 1) / g.block) * g.block }
+	for _, c := range g.layoutOrder {
+		if e.ref[c] == 0 {
+			continue
+		}
+		if g.cpacked[c] {
+			rawAlready += g.clen[c] + packRecordHeaderSize
+			storedAlready += g.cprice[c]
+			if rawAlready >= defaultPackTargetBytes {
+				if batchAlready > 0 {
+					doneAlready += round(packedCost + packHeaderSize + packFooterSize)
+				}
+				packedCost, storedAlready = storedAlready, 0
+				rawAlready = 0
+				batchAlready++
+			}
+			continue
+		}
+		rawLoose += g.clen[c] + packRecordHeaderSize
+		storedLoose += g.cprice[c]
+		if batchLoose == 0 {
+			looseCost += round(g.clen[c])
+		}
+		if rawLoose >= target {
+			if batchLoose > 0 {
+				doneLoose += round(looseTail + packHeaderSize + packFooterSize)
+			}
+			looseTail, storedLoose = storedLoose, 0
+			rawLoose = 0
+			batchLoose++
+		}
+	}
+	if batchAlready > 0 || storedAlready > 0 {
+		doneAlready += round(packedCost + storedAlready + packHeaderSize + packFooterSize)
+	}
+	if batchLoose > 0 {
+		doneLoose += round(looseTail + storedLoose + packHeaderSize + packFooterSize)
+	} else if storedLoose > 0 {
+		file := storedLoose + packHeaderSize + packFooterSize
+		price := round(file)
+		switch {
+		case rawLoose >= target/packMinFraction:
+			doneLoose = price
+		case g.pol.PackSmall && float64(looseCost-price) > g.pol.MigrationWeight*float64(file):
+			doneLoose = price
+		default:
+			doneLoose, deferredLoose = looseCost, looseCost
+		}
+	}
+	physical = doneAlready + doneLoose + e.meta
+	rewrite = doneAlready + doneLoose - deferredLoose
+	e.layoutValid, e.layoutBytes, e.layoutWrite = true, physical, rewrite
+	return physical, rewrite
+}
+
+func (e *rgEval) retainedBytes() int64 {
+	if e.g.pol.JointPlacement {
+		value, _ := e.projectedPackBytes()
+		return value
+	}
+	return e.bytes
+}
+
 func (e *rgEval) objective() float64 {
 	p := e.g.pol
 	j := float64(e.bytes) + p.MigrationWeight*float64(e.writes)
+	if p.JointPlacement {
+		physical, rewrite := e.projectedPackBytes()
+		j = float64(physical) + p.MigrationWeight*float64(e.writes+rewrite)
+	}
 	if p.ReadWeight > 0 || p.WholeWeight > 0 {
 		j += p.ReadWeight * e.readSum()
 		j += p.WholeWeight * e.wsum
@@ -75442,6 +75584,7 @@ func (g *rgGraph) generate(ctx context.Context) error {
 // can remain live even when the source object's chosen body changes.
 func (g *rgGraph) compiledOpts(ctx context.Context, m *authMigrator, eligible []int32) error {
 	var retainedBytes int64
+	retained := make(map[[32]byte][]byte)
 	const retainedLimit = 128 << 20
 	buckets := make(map[string][]int32)
 	for _, v := range eligible {
@@ -75456,14 +75599,27 @@ func (g *rgGraph) compiledOpts(ctx context.Context, m *authMigrator, eligible []
 			x, y := g.nodes[a], g.nodes[b]
 			return cmp.Or(x.obj.t.Compare(y.obj.t), bytes.Compare(x.sha[:], y.sha[:]))
 		})
+		recentByKey := make(map[string]int32)
+		recentBySketch := make(map[uint64]int32)
 		for at, v := range history {
 			if ctx.Err() != nil {
 				return ctx.Err()
 			}
+			nd := g.nodes[v]
+			votes := make(map[int32]int)
+			if u, ok := recentByKey[nd.obj.key]; ok {
+				votes[u] += 16
+			}
+			recentByKey[nd.obj.key] = v
+			for _, sig := range nd.sk {
+				if u, ok := recentBySketch[sig]; ok {
+					votes[u]++
+				}
+				recentBySketch[sig] = v
+			}
 			if at == 0 || retainedBytes >= retainedLimit {
 				continue
 			}
-			nd := g.nodes[v]
 			target, err := m.source(nd.obj.man)
 			if err != nil {
 				return err
@@ -75475,18 +75631,12 @@ func (g *rgGraph) compiledOpts(ctx context.Context, m *authMigrator, eligible []
 				bases = append(bases, prior[0])
 			}
 			// Same-key and sketch matches supplement the temporal anchors.
-			ranked := slices.Clone(prior)
-			votes := make(map[int32]int)
-			for _, u := range ranked {
-				for _, sig := range g.nodes[u].sk {
-					if slices.Contains(nd.sk, sig) {
-						votes[u]++
-					}
-				}
-				if g.nodes[u].obj.key == nd.obj.key {
-					votes[u] += 16
+			if len(prior) <= 6 {
+				for _, u := range prior {
+					votes[u] += 0
 				}
 			}
+			ranked := slices.Collect(maps.Keys(votes))
 			slices.SortStableFunc(ranked, func(a, b int32) int { return cmp.Or(cmp.Compare(votes[b], votes[a]), cmp.Compare(b, a)) })
 			for _, u := range ranked {
 				if len(bases) >= max(2, min(g.pol.Candidates, 6)) {
@@ -75518,17 +75668,27 @@ func (g *rgGraph) compiledOpts(ctx context.Context, m *authMigrator, eligible []
 						if ctx.Err() != nil {
 							return ctx.Err()
 						}
+						if errors.Is(err, errRepMismatch) {
+							return fmt.Errorf("compile %s from %x to %x: %w", mode, bn.sha[:4], nd.sha[:4], err)
+						}
 						continue
 					}
 					var memory int64
-					for _, data := range c.records {
-						memory += int64(len(data))
+					for id, data := range c.records {
+						if existing := retained[id]; existing != nil {
+							c.records[id] = existing
+						} else {
+							memory += int64(len(data))
+						}
 					}
 					if memory > retainedLimit-retainedBytes {
 						continue
 					}
 					if err := g.addCompiledOpt(nd, c, fmt.Sprintf("%s/%x", mode, bn.sha[:4])); err != nil {
 						return err
+					}
+					for id, data := range c.records {
+						retained[id] = data
 					}
 					retainedBytes += memory
 				}
@@ -75539,6 +75699,12 @@ func (g *rgGraph) compiledOpts(ctx context.Context, m *authMigrator, eligible []
 }
 
 func (g *rgGraph) addCompiledOpt(nd *rgNode, c *compiledAuthCandidate, label string) error {
+	for _, prior := range nd.opts {
+		if prior.compiled != nil && prior.compiled.root.Rep == c.root.Rep {
+			return nil
+		}
+	}
+
 	rec := authRecord{SHA: nd.sha, Size: nd.size, Gen: 1, Form: authFormRep, Root: c.root, Sketch: make([]uint64, len(nd.sk))}
 	b, err := rec.marshal()
 	if err != nil {
@@ -75549,11 +75715,13 @@ func (g *rgGraph) addCompiledOpt(nd *rgNode, c *compiledAuthCandidate, label str
 	for _, id := range slices.SortedFunc(maps.Keys(c.records), func(a, b [32]byte) int { return bytes.Compare(a[:], b[:]) }) {
 		data := c.records[id]
 		n := int64(len(data))
-		phys := packPriceLen(data) + packRecordBytes
-		component := g.comp(id, n, phys)
+		component, known := g.cid[id]
+		if !known {
+			component = g.comp(id, n, packPriceLen(data)+packRecordBytes)
+		}
 		o.comps = append(o.comps, component)
 		if nGot, err := g.s.casStat(id); err != nil || nGot != n {
-			o.write += phys
+			o.write += g.cphys[component]
 		}
 	}
 	o.hdr = []int32{g.cid[c.root.Rep]}
@@ -75564,11 +75732,6 @@ func (g *rgGraph) addCompiledOpt(nd *rgNode, c *compiledAuthCandidate, label str
 		}
 		o.units = append(o.units, rgUnit{f.start, f.end, p, int32(len(o.pieces))})
 		o.compiledCPU = append(o.compiledCPU, f.replayUS)
-	}
-	for _, prior := range nd.opts {
-		if prior.compiled != nil && prior.compiled.root.Rep == c.root.Rep {
-			return nil
-		}
 	}
 	nd.opts = append(nd.opts, o)
 	return nil
@@ -75879,6 +76042,20 @@ func (g *rgGraph) repOpts(ctx context.Context, m *authMigrator, eligible []int32
 // partition groups nodes that interact: a base relation or a component two options share.
 func (g *rgGraph) partition() {
 	n := len(g.nodes)
+	if g.pol.JointPlacement && n > 0 {
+		g.layoutOrder = make([]int32, len(g.csha))
+		for i := range g.layoutOrder {
+			g.layoutOrder[i] = int32(i)
+		}
+		slices.SortFunc(g.layoutOrder, func(a, b int32) int { return bytes.Compare(g.csha[a][:], g.csha[b][:]) })
+		part := make([]int32, n)
+		for i := range part {
+			part[i] = int32(i)
+		}
+		g.parts = [][]int32{part}
+		g.partOf = make([]int32, n)
+		return
+	}
 	parent := make([]int32, n)
 	for i := range parent {
 		parent[i] = int32(i)
@@ -76468,35 +76645,40 @@ func (e *rgEval) feasibleAll(part []int32) bool {
 // OptimizeState summarizes a selection: storage is exact closure accounting at the pack writer's price
 // (an estimate of what a reclaimed, repacked store holds), reads are modeled.
 type OptimizeState struct {
-	Name           string  `json:"name,omitempty"`
-	ReadWeight     float64 `json:"read_weight,omitempty"`
-	Bytes          int64   `json:"bytes"`
-	ComponentBytes int64   `json:"component_bytes"`
-	MetaBytes      int64   `json:"meta_bytes"`
-	LogicalBytes   int64   `json:"logical_component_bytes"`
-	Components     int     `json:"components"`
-	Cold4KUS       float64 `json:"cold_4k_us"`
-	Cold64KUS      float64 `json:"cold_64k_us"`
-	SparseUS       float64 `json:"sparse_us"`
-	WholeUS        float64 `json:"whole_us"`
-	Records4K      float64 `json:"records_4k"`
-	Decoded4K      float64 `json:"decoded_4k"`
-	MaxDepth       int     `json:"max_depth"`
-	MeanDepth      float64 `json:"mean_depth"`
-	MaxFanout      int     `json:"max_fanout"`
-	Deltas         int     `json:"deltas"`
-	LocalDeltas    int     `json:"local_deltas"`
-	Reps           int     `json:"reps"`
-	Pins           int     `json:"pins"`
-	CDC            int     `json:"cdc"`
-	Required       int     `json:"required_nodes"`
-	WriteBytes     int64   `json:"write_bytes"`
-	Objective      float64 `json:"objective"`
+	Name             string  `json:"name,omitempty"`
+	ReadWeight       float64 `json:"read_weight,omitempty"`
+	Bytes            int64   `json:"bytes"`
+	ComponentBytes   int64   `json:"component_bytes"`
+	LayoutBytes      int64   `json:"layout_allocated_bytes,omitempty"`
+	LayoutWriteBytes int64   `json:"layout_rewrite_bytes,omitempty"`
+	MetaBytes        int64   `json:"meta_bytes"`
+	LogicalBytes     int64   `json:"logical_component_bytes"`
+	Components       int     `json:"components"`
+	Cold4KUS         float64 `json:"cold_4k_us"`
+	Cold64KUS        float64 `json:"cold_64k_us"`
+	SparseUS         float64 `json:"sparse_us"`
+	WholeUS          float64 `json:"whole_us"`
+	Records4K        float64 `json:"records_4k"`
+	Decoded4K        float64 `json:"decoded_4k"`
+	MaxDepth         int     `json:"max_depth"`
+	MeanDepth        float64 `json:"mean_depth"`
+	MaxFanout        int     `json:"max_fanout"`
+	Deltas           int     `json:"deltas"`
+	LocalDeltas      int     `json:"local_deltas"`
+	Reps             int     `json:"reps"`
+	Pins             int     `json:"pins"`
+	CDC              int     `json:"cdc"`
+	Required         int     `json:"required_nodes"`
+	WriteBytes       int64   `json:"write_bytes"`
+	Objective        float64 `json:"objective"`
 }
 
 func (e *rgEval) state(name string, whole bool) OptimizeState {
 	g := e.g
 	st := OptimizeState{Name: name, Bytes: e.bytes, MetaBytes: e.meta, ComponentBytes: e.bytes - e.meta, WriteBytes: e.writes, Objective: e.objective(), ReadWeight: g.pol.ReadWeight}
+	if g.pol.JointPlacement {
+		st.LayoutBytes, st.LayoutWriteBytes = e.projectedPackBytes()
+	}
 	for c, r := range e.ref {
 		if r > 0 {
 			st.LogicalBytes += g.clen[c]
@@ -76637,6 +76819,10 @@ type archiveFinish struct {
 // finishAuthorityArchive uses the same reachability and publication paths as offline
 // maintenance. Each completed phase is durable and can be repeated after interruption.
 func (s *Store) finishAuthorityArchive(ctx context.Context, reserve uint64) (*archiveFinish, error) {
+	return s.finishAuthorityArchivePlacement(ctx, reserve, false, 0)
+}
+
+func (s *Store) finishAuthorityArchivePlacement(ctx context.Context, reserve uint64, packSmall bool, migrationWeight float64) (*archiveFinish, error) {
 	start := time.Now()
 	out := &archiveFinish{}
 	check := func() error {
@@ -76681,7 +76867,7 @@ func (s *Store) finishAuthorityArchive(ctx context.Context, reserve uint64) (*ar
 	}
 	const packTarget = 1 << 20
 	out.Compact, err = s.compactLive(rr.liveSet(), compactOptions{TargetBytes: packTarget,
-		MinBytes: packTarget / packMinFraction, Compress: true, Layout: layoutLocality})
+		MinBytes: packTarget / packMinFraction, Compress: true, Layout: layoutLocality, PackSmall: packSmall, MigrationWeight: migrationWeight})
 	if err != nil {
 		return nil, fmt.Errorf("compact: %w", err)
 	}
@@ -76722,7 +76908,7 @@ func (g *rgGraph) solve(alg string, readWeight float64) (*rgEval, int) {
 				}
 			}
 		}
-		j0, bytes0 := e.objective(), e.bytes
+		j0, bytes0 := e.objective(), e.retainedBytes()
 		saved := slices.Clone(e.sel)
 		valid := e.feasibleAll(part)
 		switch alg {
@@ -76791,10 +76977,13 @@ func (g *rgGraph) solve(alg string, readWeight float64) (*rgEval, int) {
 				restoreSel(e, part, generic)
 			}
 		}
+		if alg == "global" && g.pol.JointPlacement && !g.pol.layoutNoCohort {
+			e.exchangeCompiledCohorts(part)
+		}
 		// Preserve a valid current selection when a search loses it. Archive
 		// also requires a non-increasing modeled retained closure.
 		if valid && alg != "local" && alg != "current" &&
-			(e.objective() > j0 || !e.feasibleAll(part) || g.pol.Profile == "archive" && e.bytes > bytes0) {
+			(e.objective() > j0 || !e.feasibleAll(part) || g.pol.Profile == "archive" && e.retainedBytes() > bytes0) {
 			restoreSel(e, part, saved)
 		}
 		// MinGain: a partition is rewritten only for a real improvement over its current form.
@@ -76815,6 +77004,61 @@ func (g *rgGraph) solve(alg string, readWeight float64) (*rgEval, int) {
 
 // searchB7 is the B6/B7 search of one partition: an arborescence start and the current start, each improved
 // by local search, plus (B7) a single-base restricted start when multi-base options exist.
+// exchangeCompiledCohorts proposes paying a source once for multiple targets.
+// It tries a deterministic best member of each source cohort, then refines
+// successful starts under the same physical and access objective.
+func (e *rgEval) exchangeCompiledCohorts(part []int32) {
+	type entry struct {
+		v, o  int32
+		price int64
+	}
+	cohorts := make(map[[32]byte][]entry)
+	g := e.g
+	for _, v := range part {
+		options := make(map[[32]byte]entry)
+		for i, o := range g.nodes[v].opts {
+			if o.compiled == nil || !e.allowed(v, int32(i)) {
+				continue
+			}
+			var price int64
+			for _, component := range o.comps {
+				price += g.cphys[component]
+			}
+			key := o.compiled.basis
+			if prior, ok := options[key]; !ok || price < prior.price {
+				options[key] = entry{v, int32(i), price}
+			}
+		}
+		for key, o := range options {
+			cohorts[key] = append(cohorts[key], o)
+		}
+	}
+	order := slices.SortedFunc(maps.Keys(cohorts), func(a, b [32]byte) int {
+		return cmp.Or(cmp.Compare(len(cohorts[b]), len(cohorts[a])), bytes.Compare(a[:], b[:]))
+	})
+	budget := max(int64(1), g.pol.MaxEvals/8)
+	start := e.evals
+	for _, key := range order {
+		group := cohorts[key]
+		if len(group) < 2 || e.evals-start >= budget {
+			break
+		}
+		old := make([]int32, len(group))
+		before := e.objective()
+		for i, x := range group {
+			old[i] = e.sel[x.v]
+			e.set(x.v, x.o)
+		}
+		if e.objective()+1 < before && e.feasibleAll(part) {
+			e.localSearch(part, budget-(e.evals-start))
+			continue
+		}
+		for i, x := range group {
+			e.set(x.v, old[i])
+		}
+	}
+}
+
 func (g *rgGraph) searchB7(e *rgEval, part []int32, saved []int32) {
 	e.arborescence(part)
 	e.localSearch(part, g.pol.MaxEvals/2)
@@ -82799,6 +83043,7 @@ func compileDeflateTranslation(ctx context.Context, base, target []byte, mode st
 // object is represented. Frames describe the CAS reads of the verified replay.
 type compiledAuthCandidate struct {
 	root    *repRoot
+	basis   [32]byte
 	records map[[32]byte][]byte
 	frames  []compiledAuthFrame
 	kind    repKind
@@ -82817,11 +83062,15 @@ func prepareCompiledAuthority(ctx context.Context, baseMan, targetMan manifestV1
 	if len(base) == 0 || len(target) == 0 || len(base) > bitPatchMaxObject || len(target) > bitPatchMaxObject {
 		return nil, errDeflateTranslate
 	}
+	baseID, err := decodeHexSHA256(baseMan.ObjectSHA256)
+	if err != nil || baseMan.TotalLength != int64(len(base)) || baseID != sha256.Sum256(base) {
+		return nil, errRepMismatch
+	}
 	targetID, err := decodeHexSHA256(targetMan.ObjectSHA256)
 	if err != nil || targetMan.TotalLength != int64(len(target)) || targetID != sha256.Sum256(target) {
 		return nil, errRepMismatch
 	}
-	out := &compiledAuthCandidate{records: make(map[[32]byte][]byte)}
+	out := &compiledAuthCandidate{basis: baseID, records: make(map[[32]byte][]byte)}
 	add := func(data []byte) [32]byte { id := sha256.Sum256(data); out.records[id] = data; return id }
 	var members []repMember
 	var ends []int

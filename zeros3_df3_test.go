@@ -58,3 +58,27 @@ func TestDF3CompiledOptimizer(t *testing.T) {
 	}
 	l.exact("native reoptimization")
 }
+
+func TestDF3AllocationThreshold(t *testing.T) {
+	makeGraph := func(small bool) *rgGraph {
+		return &rgGraph{
+			pol:   OptimizePolicy{JointPlacement: true, PackSmall: small}.norm(),
+			block: 4096, cprice: []int64{7100, 700, 700, 700}, cpacked: make([]bool, 4),
+			cphys: []int64{7100, 700, 700, 700}, clen: []int64{7000, 1000, 1000, 1000},
+			csha: [][32]byte{{1}, {2}, {3}, {4}}, ext: make([]int32, 4),
+			nodes: []*rgNode{{live: true, opts: []*rgOpt{{kind: rgCDC, comps: []int32{0}}, {kind: rgCDC, comps: []int32{1, 2, 3}}}}},
+		}
+	}
+	for _, small := range []bool{false, true} {
+		g := makeGraph(small)
+		g.partition()
+		e, _ := g.solve("oracle", 0)
+		wantBytes, wantOption := int64(8192), int32(0)
+		if small {
+			wantBytes, wantOption = 4096, 1
+		}
+		if e.retainedBytes() != wantBytes || e.sel[0] != wantOption {
+			t.Fatalf("small=%t got %d %d want %d %d", small, e.retainedBytes(), e.sel[0], wantBytes, wantOption)
+		}
+	}
+}
