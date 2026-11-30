@@ -84351,7 +84351,7 @@ func detachedDeflatePackedPrice(c *packCompressor, data []byte) int {
 // are compiler scratch. The persisted references address independent
 // decision cells, with exact target data used to check the typed choices.
 func detachedDeflateUses(source *repDFStream, prior translateCatalog, catalog *detachedDeflateCatalog,
-	version int, target []repDFToken, program []byte) ([]detachedDeflateUse, error) {
+	version, cellTokensPerSpan int, target []repDFToken, program []byte) ([]detachedDeflateUse, error) {
 	r := repWireReader{b: program}
 	var uses []detachedDeflateUse
 	for at := 0; at < len(target); {
@@ -84386,9 +84386,9 @@ func detachedDeflateUses(source *repDFStream, prior translateCatalog, catalog *d
 		basis := source.Blocks[block].Tokens
 		for covered := 0; covered < count; {
 			absolute := first + covered
-			start := absolute - absolute%detachedDeflateCellTokens
+			start := absolute - absolute%cellTokensPerSpan
 			begin := absolute - start
-			cellTokens := basis[start:min(start+detachedDeflateCellTokens, len(basis))]
+			cellTokens := basis[start:min(start+cellTokensPerSpan, len(basis))]
 			n := min(count-covered, len(cellTokens)-begin)
 			use := detachedDeflateUse{cell: catalog.cell(cellTokens, version, true),
 				begin: begin, target: terms[covered : covered+n]}
@@ -84523,13 +84523,18 @@ func detachedDeflatePacket(block detachedDeflateBlock, offsets map[int]int) []by
 	return packet
 }
 
+func detachedDeflateOffsets(pages [][]byte, selected map[int]bool) map[int]int {
+	loc := make(map[int]int, len(selected))
+	at := 0
+	for _, i := range slices.Sorted(maps.Keys(selected)) {
+		loc[i] = at * 8
+		at += len(pages[i])
+	}
+	return loc
+}
+
 func detachedDeflateCandidate(ctx context.Context, input detachedDeflateInput, plan detachedDeflatePlan,
 	pages [][]byte, table translateSourceBlock, price *packCompressor) (*compiledAuthCandidate, error) {
-	wire := input.wire
-	idx := translateIndex{Size: len(wire), HeaderLen: plan.gzipHeader,
-		DeflateLen: plan.stream.Consumed, Header: wire[:plan.gzipHeader], Trailer: wire[len(wire)-8:],
-		Pad: plan.stream.TailPadLen, Tail: plan.stream.TailPadBits, Root: sha256.Sum256(wire),
-		SourceTables: []translateSourceBlock{table}}
 	allPages := make(map[int]bool)
 	for _, block := range plan.blocks {
 		for _, use := range block.uses {
@@ -84538,18 +84543,8 @@ func detachedDeflateCandidate(ctx context.Context, input detachedDeflateInput, p
 			}
 		}
 	}
-	offsets := func(selected map[int]bool) map[int]int {
-		loc := make(map[int]int, len(selected))
-		at := 0
-		for _, i := range slices.Sorted(maps.Keys(selected)) {
-			loc[i] = at * 8
-			at += len(pages[i])
-		}
-		return loc
-	}
-	trial := offsets(allPages)
+	trial := detachedDeflateOffsets(pages, allPages)
 	active := make([]bool, len(plan.blocks))
-	selected := make(map[int]bool)
 	for i, block := range plan.blocks {
 		if err := ctx.Err(); err != nil {
 			return nil, err
@@ -84562,6 +84557,28 @@ func detachedDeflateCandidate(ctx context.Context, input detachedDeflateInput, p
 			continue
 		}
 		active[i] = true
+	}
+	return materializeDetachedDeflate(ctx, input, plan, pages, table, active)
+}
+
+func materializeDetachedDeflate(ctx context.Context, input detachedDeflateInput, plan detachedDeflatePlan,
+	pages [][]byte, table translateSourceBlock, active []bool) (*compiledAuthCandidate, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if len(active) != len(plan.blocks) {
+		return nil, errRepMismatch
+	}
+	wire := input.wire
+	idx := translateIndex{Size: len(wire), HeaderLen: plan.gzipHeader,
+		DeflateLen: plan.stream.Consumed, Header: wire[:plan.gzipHeader], Trailer: wire[len(wire)-8:],
+		Pad: plan.stream.TailPadLen, Tail: plan.stream.TailPadBits, Root: sha256.Sum256(wire),
+		SourceTables: []translateSourceBlock{table}}
+	selected := make(map[int]bool)
+	for i, block := range plan.blocks {
+		if !active[i] {
+			continue
+		}
 		for _, use := range block.uses {
 			if use.cell != nil {
 				selected[use.cell.page] = true
@@ -84591,7 +84608,7 @@ func detachedDeflateCandidate(ctx context.Context, input detachedDeflateInput, p
 	if idx.BaseSize > bitPatchMaxObject || len(idx.Sources) > bitPatchMaxSourceRecords {
 		return nil, errRepLimit
 	}
-	loc := offsets(selected)
+	loc := detachedDeflateOffsets(pages, selected)
 	for i, block := range plan.blocks {
 		if err := ctx.Err(); err != nil {
 			return nil, err
@@ -84647,79 +84664,14 @@ func detachedDeflateCandidate(ctx context.Context, input detachedDeflateInput, p
 // use the existing relative translator. A caller can price them and
 // stage and prove the complete selection before authority publication.
 func prepareDetachedDeflate(ctx context.Context, inputs []detachedDeflateInput) ([]*compiledAuthCandidate, error) {
-	if err := ctx.Err(); err != nil {
+	plans, err := parseDetachedDeflate(ctx, inputs)
+	if err != nil {
 		return nil, err
 	}
-	if len(inputs) < 2 || len(inputs) > 8 {
-		return nil, errRepLimit
-	}
-	plans := make([]detachedDeflatePlan, len(inputs))
-	seen := make(map[[32]byte]bool)
-	for i, input := range inputs {
-		if err := ctx.Err(); err != nil {
-			return nil, err
-		}
-		// Use the same per-object limits as existing translation.
-		if len(input.wire) > bitPatchMaxObject || len(input.wire) == 0 {
-			return nil, errRepLimit
-		}
-		hash := sha256.Sum256(input.wire)
-		id, err := decodeHexSHA256(input.manifest.ObjectSHA256)
-		if err != nil || id != hash || input.manifest.TotalLength != int64(len(input.wire)) {
-			return nil, errRepMismatch
-		}
-		if seen[id] {
-			return nil, errRepUnsupported
-		}
-		seen[id] = true
-		offset, stream, err := splitTranslationGzip(input.wire)
-		if err != nil {
-			return nil, err
-		}
-		stream.Plain = nil
-		plans[i] = detachedDeflatePlan{gzipHeader: offset, stream: stream}
-	}
-	catalog := detachedDeflateCatalog{bySHA: make(map[[32]byte]*detachedDeflateCell)}
-	basis := plans[0].stream
-	prior := translateCatalogOf(basis, (1<<14)-1)
 	price := newCompressor(true)
-	for i, input := range inputs {
-		p := &plans[i]
-		for _, block := range p.stream.Blocks {
-			if err := ctx.Err(); err != nil {
-				return nil, err
-			}
-			f := translateFrame{Start: int(block.StartBit), End: int(block.EndBit), Raw: true}
-			raw := translateRawBlock(input.wire[p.gzipHeader:], f.Start, f.End)
-			f.Sum = sha256.Sum256(raw)
-			item := detachedDeflateBlock{frame: f, raw: raw}
-			if i > 0 && len(block.Tokens) > 0 {
-				packet, stats := translateCompileBlockMode(block, prior, basis, (1<<14)-1, true)
-				if stats.Matched > 0 && len(packet) <= translateMaxFramePacket &&
-					detachedDeflatePackedPrice(price, packet) < detachedDeflatePackedPrice(price, raw) {
-					uses, err := detachedDeflateUses(basis, prior, &catalog, i, block.Tokens, packet)
-					if err != nil {
-						return nil, err
-					}
-					item.frame.Header, item.frame.Raw, item.uses = detachedDeflateHeader(block), false, uses
-				}
-			}
-			p.blocks = append(p.blocks, item)
-		}
-	}
-	for i, block := range basis.Blocks {
-		if err := ctx.Err(); err != nil {
-			return nil, err
-		}
-		f := &plans[0].blocks[i]
-		for lo := 0; lo < len(block.Tokens); lo += detachedDeflateCellTokens {
-			tokens := block.Tokens[lo:min(lo+detachedDeflateCellTokens, len(block.Tokens))]
-			cell := catalog.cell(tokens, 0, false)
-			if cell != nil {
-				f.frame.Raw, f.frame.Header = false, detachedDeflateHeader(block)
-			}
-			f.uses = append(f.uses, detachedDeflateUse{cell: cell, target: tokens})
-		}
+	catalog, err := buildDetachedDeflateCatalog(ctx, inputs, plans, detachedDeflateCellTokens, price)
+	if err != nil {
+		return nil, err
 	}
 	if len(catalog.cells) == 0 {
 		return nil, errRepUnsupported
@@ -84737,6 +84689,96 @@ func prepareDetachedDeflate(ctx context.Context, inputs []detachedDeflateInput) 
 		output = append(output, candidate)
 	}
 	return output, nil
+}
+
+func parseDetachedDeflate(ctx context.Context, inputs []detachedDeflateInput) ([]detachedDeflatePlan, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if len(inputs) < 2 || len(inputs) > 8 {
+		return nil, errRepLimit
+	}
+	plans := make([]detachedDeflatePlan, len(inputs))
+	seen := make(map[[32]byte]bool)
+	for i, input := range inputs {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		plan, id, err := parseDetachedDeflateInput(input)
+		if err != nil {
+			return nil, err
+		}
+		if seen[id] {
+			return nil, errRepUnsupported
+		}
+		seen[id] = true
+		plans[i] = plan
+	}
+	return plans, nil
+}
+
+func parseDetachedDeflateInput(input detachedDeflateInput) (detachedDeflatePlan, [32]byte, error) {
+	var plan detachedDeflatePlan
+	if len(input.wire) > bitPatchMaxObject || len(input.wire) == 0 {
+		return plan, [32]byte{}, errRepLimit
+	}
+	hash := sha256.Sum256(input.wire)
+	id, err := decodeHexSHA256(input.manifest.ObjectSHA256)
+	if err != nil || id != hash || input.manifest.TotalLength != int64(len(input.wire)) {
+		return plan, hash, errRepMismatch
+	}
+	offset, stream, err := splitTranslationGzip(input.wire)
+	if err != nil {
+		return plan, hash, err
+	}
+	stream.Plain = nil
+	return detachedDeflatePlan{gzipHeader: offset, stream: stream}, hash, nil
+}
+
+func buildDetachedDeflateCatalog(ctx context.Context, inputs []detachedDeflateInput, plans []detachedDeflatePlan,
+	cellTokensPerSpan int, price *packCompressor) (detachedDeflateCatalog, error) {
+	catalog := detachedDeflateCatalog{bySHA: make(map[[32]byte]*detachedDeflateCell)}
+	basis := plans[0].stream
+	prior := translateCatalogOf(basis, (1<<14)-1)
+	for i, input := range inputs {
+		p := &plans[i]
+		for _, block := range p.stream.Blocks {
+			if err := ctx.Err(); err != nil {
+				return catalog, err
+			}
+			f := translateFrame{Start: int(block.StartBit), End: int(block.EndBit), Raw: true}
+			raw := translateRawBlock(input.wire[p.gzipHeader:], f.Start, f.End)
+			f.Sum = sha256.Sum256(raw)
+			item := detachedDeflateBlock{frame: f, raw: raw}
+			if i > 0 && len(block.Tokens) > 0 {
+				packet, stats := translateCompileBlockMode(block, prior, basis, (1<<14)-1, true)
+				if stats.Matched > 0 && len(packet) <= translateMaxFramePacket &&
+					detachedDeflatePackedPrice(price, packet) < detachedDeflatePackedPrice(price, raw) {
+					uses, err := detachedDeflateUses(basis, prior, &catalog, i, cellTokensPerSpan, block.Tokens, packet)
+					if err != nil {
+						return catalog, err
+					}
+					item.frame.Header, item.frame.Raw, item.uses = detachedDeflateHeader(block), false, uses
+				}
+			}
+			p.blocks = append(p.blocks, item)
+		}
+	}
+	for i, block := range basis.Blocks {
+		if err := ctx.Err(); err != nil {
+			return catalog, err
+		}
+		f := &plans[0].blocks[i]
+		for lo := 0; lo < len(block.Tokens); lo += cellTokensPerSpan {
+			tokens := block.Tokens[lo:min(lo+cellTokensPerSpan, len(block.Tokens))]
+			cell := catalog.cell(tokens, 0, false)
+			if cell != nil {
+				f.frame.Raw, f.frame.Header = false, detachedDeflateHeader(block)
+			}
+			f.uses = append(f.uses, detachedDeflateUse{cell: cell, target: tokens})
+		}
+	}
+	return catalog, nil
 }
 
 type compiledAuthCandidate struct {

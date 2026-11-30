@@ -21,6 +21,11 @@ func df8NativeControl(t *testing.T, family, lane string, objects []df0Object) {
 
 func df8NativeHistory(t *testing.T, family, lane string, objects []df0Object, install func(context.Context, *authLab)) {
 	t.Helper()
+	df8NativeHistoryWithMode(t, family, lane, lane, objects, install)
+}
+
+func df8NativeHistoryWithMode(t *testing.T, family, lane, mode string, objects []df0Object, install func(context.Context, *authLab)) {
+	t.Helper()
 	l := newAuthLab(t)
 	l.s.writeBinaryManifests = true
 	mustOK(t, l.s.ensureFeature(agFeature))
@@ -33,7 +38,7 @@ func df8NativeHistory(t *testing.T, family, lane string, objects []df0Object, in
 	runtime.ReadMemStats(&startMem)
 	startIO := satCounterFile("/proc/self/io")
 	start, startCPU := time.Now(), fb13CPU()
-	switch lane {
+	switch mode {
 	case "archive", "archive-read", "mixed":
 		p := df3Policy("archive-joint-read")
 		if lane == "archive" {
@@ -71,7 +76,7 @@ func df8NativeHistory(t *testing.T, family, lane string, objects []df0Object, in
 				"wall_ns": time.Since(when).Nanoseconds(), "cpu_ns": (fb13CPU() - cpu).Nanoseconds()})
 			mustOK(t, l.s.authPublish(rec))
 		}
-	case "detached-native", "detached-tape", "detached-tape-anchor-cdc", "detached-incumbent-runs", "detached-incumbent-adjacent", "detached-neighbor-frames", "detached-overlap-runs", "detached-overlap-shared":
+	case "custom-detached", "detached-native", "detached-tape", "detached-tape-anchor-cdc", "detached-incumbent-runs", "detached-incumbent-adjacent", "detached-neighbor-frames", "detached-overlap-runs", "detached-overlap-shared":
 		install(ctx, l)
 	case "cdc":
 	default:
@@ -119,6 +124,9 @@ func df8NativeHistory(t *testing.T, family, lane string, objects []df0Object, in
 	l.verifyOK("native DF8 closure after source retirement")
 	l.exact("native DF8 signed survivor exactness")
 	df8ControlReceipt(t, l, family, lane, "pruned", len(objects), last)
+	if os.Getenv("ZEROS3_DF9_READ_TRACE") == "1" && df9MeasureSurvivorReads(lane) {
+		df8SignedHistoryRead(t, l, family, lane, "pruned", len(objects), last)
+	}
 	df0Log(t, "DF8_RETIRE_IO", map[string]any{"family": family, "lane": lane, "versions": len(objects),
 		"prune_under_snapshot": satDiff(retireIO, snapshotIO), "expire_and_gc": satDiff(snapshotIO, satCounterFile("/proc/self/io"))})
 }
@@ -126,6 +134,9 @@ func df8NativeHistory(t *testing.T, family, lane string, objects []df0Object, in
 func df8ControlReceipt(t *testing.T, l *authLab, family, lane, state string, n int, last df0Object) {
 	t.Helper()
 	total, packs, manifests := fb13Allocation(t, l.dir)
+	if os.Getenv("ZEROS3_DF9_READ_TRACE") == "1" {
+		df9PackCost(t, l.dir, family, lane, state, packs)
+	}
 	rec, err := l.s.authLoad(sha256.Sum256(last.raw))
 	mustOK(t, err)
 	form := "cdc"
@@ -138,6 +149,10 @@ func df8ControlReceipt(t *testing.T, l *authLab, family, lane, state string, n i
 
 func df8SignedHistoryRead(t *testing.T, l *authLab, family, lane, state string, n int, last df0Object) {
 	t.Helper()
+	var lineage *df9ReadLineage
+	if os.Getenv("ZEROS3_DF9_READ_TRACE") == "1" {
+		lineage = df9ReadMembers(t, l, last)
+	}
 	if os.Getenv("ZEROS3_DF8_ISOLATE_COLD") == "1" {
 		queries := []df0Query{{kind: "whole"}}
 		for _, size := range []int{4096, 65536} {
@@ -152,7 +167,7 @@ func df8SignedHistoryRead(t *testing.T, l *authLab, family, lane, state string, 
 			l.close()
 			cold := df0DropPages(t, l.dir)
 			l.open()
-			row := df8MeasuredSigned(t, l, last, []df0Query{first})
+			row := df8MeasuredSigned(t, l, last, []df0Query{first}, lineage)
 			row["family"], row["lane"], row["state"], row["versions"] = family, lane, state, n
 			row["cold_class"], row["initial_eviction"] = first.kind, cold
 			df0Log(t, "DF8_SIGNED_COLD", row)
@@ -167,7 +182,7 @@ func df8SignedHistoryRead(t *testing.T, l *authLab, family, lane, state string, 
 		if round == 1 {
 			slices.Reverse(q)
 		}
-		row := df8MeasuredSigned(t, l, last, q)
+		row := df8MeasuredSigned(t, l, last, q, lineage)
 		row["family"], row["lane"], row["state"], row["versions"], row["round"] = family, lane, state, n, round
 		if round == 0 {
 			row["initial_eviction"] = eviction
@@ -176,8 +191,11 @@ func df8SignedHistoryRead(t *testing.T, l *authLab, family, lane, state string, 
 	}
 }
 
-func df8MeasuredSigned(t *testing.T, l *authLab, object df0Object, q []df0Query) (result map[string]any) {
+func df8MeasuredSigned(t *testing.T, l *authLab, object df0Object, q []df0Query, lineage *df9ReadLineage) (result map[string]any) {
 	t.Helper()
+	if lineage != nil {
+		defer df9TraceSigned(l, lineage)(&result)
+	}
 	if os.Getenv("ZEROS3_DF8_HEAP") != "1" {
 		return df0SignedRun(t, l, object, q, 1, false)
 	}
