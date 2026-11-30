@@ -13,6 +13,7 @@
 | [DF7](DF7/README.md) | INTEGRATED | Qualified opt-in numeric basis publication and closure, with independent BF16 and optimizer-state evidence. |
 | [DF8](DF8/README.md) | INTEGRATED | Opt-in detached DEFLATE decision cells with independently replicated retention and signed-read results. |
 | [DF9](DF9/README.md) | NEGATIVE-WITH-EVIDENCE | Fixed-catalog global page accounting exposed carried-basis costs without full-history allocation gains. |
+| [DF10](DF10/PREREGISTRATION.md) | OPEN | Measuring uncached exact replay and bounded seeking. |
 
 The Grand Frontier baseline is `f02fa499fc88f273ce2455e41712cc484afe86c0`.
 
