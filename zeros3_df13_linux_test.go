@@ -129,6 +129,10 @@ func df13Native(t *testing.T, family, lane string, objects []df0Object, hook fun
 			p.discover = df13Chronological
 		case "region-two":
 			p.Candidates = 2
+		case "region-two-no-verify":
+			p.Candidates = 2
+			p.Region = rsDefaultParams()
+			p.Region.Verify = 0
 		case "native-mixed", "native-mixed-oracle":
 			p.AllowRep, p.CodecReplay, p.HardCodecs = true, true, true
 			p.Canonical, p.Executables, p.Splice, p.CompiledTransforms = true, true, true, true

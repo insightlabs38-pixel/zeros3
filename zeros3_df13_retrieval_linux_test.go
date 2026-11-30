@@ -3,14 +3,20 @@
 package main
 
 import (
+	"archive/tar"
 	"bytes"
 	"cmp"
 	"context"
 	"crypto/sha256"
 	"encoding/binary"
+	"fmt"
+	"io"
 	"maps"
 	"math/rand/v2"
+	"os"
+	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 )
@@ -232,6 +238,7 @@ func df13Hook(t *testing.T, family, lane string, paired, economic, diversify boo
 	var marks [][]df13Mark
 	var index map[df13Term][]int32
 	var shares map[[32]byte]int
+	trimSelf := lane == "pairs-trim" || lane == "economic-trim" || lane == "economic-residual"
 	return func(g *rgGraph, v int32) rgCandSet {
 		if graph != g {
 			graph = g
@@ -255,7 +262,11 @@ func df13Hook(t *testing.T, family, lane string, paired, economic, diversify boo
 			if economic {
 				weight = weights[i]
 			}
-			terms = append(terms, df13QueryTerm{index[mark.term], weight})
+			post := index[mark.term]
+			if trimSelf && len(post) == 1 && post[0] == v {
+				continue
+			}
+			terms = append(terms, df13QueryTerm{post, weight})
 		}
 		start := time.Now()
 		target := g.nodes[v]
@@ -267,7 +278,28 @@ func df13Hook(t *testing.T, family, lane string, paired, economic, diversify boo
 		df0Log(t, "DF13_SEARCH", map[string]any{"family": family, "lane": lane, "target": target.obj.key,
 			"postings": r.postings, "probes": r.probes, "owners": r.owners, "certified": r.certified,
 			"unseen_weight": r.unseen, "query_ns": time.Since(start).Nanoseconds()})
-		return df13Cover(r, terms, budget, diversify)
+		if lane != "economic-residual" || len(r.list) == 0 {
+			return df13Cover(r, terms, budget, diversify)
+		}
+		cs := df13Cover(r, terms, budget, false)
+		first := r.list[0]
+		residual := df13Residual(t.Context(), terms, first, 8192-r.postings, 2<<20-r.probes, eligible)
+		if len(residual.list) != 0 {
+			second := residual.list[0]
+			if second.score >= max(1024, first.score/10) {
+				cs.multi = [][]int32{{first.id, second.id}}
+				if !slices.Contains(cs.singles, second.id) {
+					if len(cs.singles) < budget {
+						cs.singles = append(cs.singles, second.id)
+					} else {
+						cs.singles[len(cs.singles)-1] = second.id
+					}
+				}
+			}
+		}
+		df0Log(t, "DF13_RESIDUAL_PLAN", map[string]any{"family": family, "target": target.obj.key,
+			"postings": residual.postings, "probes": residual.probes, "certified": residual.certified})
+		return cs
 	}
 }
 
@@ -461,5 +493,199 @@ func TestDF13Scale(t *testing.T) {
 				"threshold_certified": uni.certified, "threshold_query_ns": uniNS, "contextual_postings": pair.postings,
 				"contextual_certified": pair.certified})
 		}
+	}
+}
+
+// Search the uncovered terms again. The second search can nominate a base
+// outside any fixed whole-target shortlist. Its certificate is for the
+// best continuation of the first choice, not the best simultaneous pair.
+func df13Residual(ctx context.Context, terms []df13QueryTerm, first df13Ranked, postingCap, probeCap int, eligible func(int32) bool) df13Search {
+	remaining := slices.Clone(terms)
+	for _, i := range first.matched {
+		remaining[i].weight = 0
+	}
+	return df13Threshold(ctx, remaining, 1, postingCap, probeCap, func(id int32) bool {
+		return id != first.id && eligible(id)
+	})
+}
+
+func TestDF13ResidualCoverage(t *testing.T) {
+	unrelated := func(int32) bool { return true }
+	common := make([]int32, 12)
+	for i := range common {
+		common[i] = int32(i)
+	}
+	terms := []df13QueryTerm{{common, 95000}, {[]int32{12}, 18000}}
+	initial := df13Threshold(t.Context(), terms, 8, 256, 1024, unrelated)
+	if !initial.certified || len(initial.list) != 8 || initial.list[0].score != 95000 {
+		t.Fatalf("unexpected initial ranking: %+v", initial)
+	}
+	if got := df13Cover(initial, terms, 2, true); len(got.multi) != 0 {
+		t.Fatalf("the whole-target shortlist should have no complement: %+v", got)
+	}
+	residual := df13Residual(t.Context(), terms, initial.list[0], 256-initial.postings, 1024-initial.probes, unrelated)
+	if !residual.certified || len(residual.list) != 1 || residual.list[0].id != 12 || residual.list[0].score != 18000 {
+		t.Fatalf("residual failed to recover the planted complement: %+v", residual)
+	}
+	df0Log(t, "DF13_RESIDUAL", map[string]any{"first": initial.list[0].id, "second": residual.list[0].id,
+		"initial_coverage": initial.list[0].score, "total_coverage": initial.list[0].score + residual.list[0].score,
+		"postings": initial.postings + residual.postings, "probes": initial.probes + residual.probes})
+}
+
+func FuzzDF13Threshold(f *testing.F) {
+	f.Add([]byte{1, 7, 12, 6, 23}, uint8(4), uint8(17))
+	f.Add([]byte{255, 255, 255, 255, 255}, uint8(7), uint8(36))
+	f.Fuzz(func(t *testing.T, data []byte, requested, capHint uint8) {
+		if len(data) > 96 {
+			return
+		}
+		k := 1 + int(requested%8)
+		terms := make([]df13QueryTerm, 1+(len(data)+3)/4)
+		const documents = int32(24)
+		for i, b := range data {
+			q := &terms[i/4]
+			q.weight += int64(b >> 4)
+			q.post = append(q.post, int32(b)%documents)
+		}
+		for i := range terms {
+			slices.Sort(terms[i].post)
+			terms[i].post = slices.Compact(terms[i].post)
+		}
+		allowed := func(id int32) bool { return id%7 != 0 }
+		res := df13Threshold(t.Context(), terms, k, int(capHint), 4096, allowed)
+		if res.postings > int(capHint) || res.probes > 4096 {
+			t.Fatalf("unbounded query: %+v", res)
+		}
+		if !res.certified {
+			return
+		}
+		var oracle []df13Ranked
+		for id := range documents {
+			if !allowed(id) {
+				continue
+			}
+			var score int64
+			for _, q := range terms {
+				if slices.Contains(q.post, id) {
+					score += q.weight
+				}
+			}
+			if score > 0 {
+				oracle = append(oracle, df13Ranked{id: id, score: score})
+			}
+		}
+		slices.SortFunc(oracle, func(a, b df13Ranked) int {
+			return cmp.Or(cmp.Compare(b.score, a.score), cmp.Compare(a.id, b.id))
+		})
+		oracle = oracle[:min(k, len(oracle))]
+		if !slices.EqualFunc(oracle, res.list, func(a, b df13Ranked) bool { return a.id == b.id && a.score == b.score }) {
+			t.Fatalf("certified result does not match exhaustive oracle: got %+v, want %+v", res.list, oracle)
+		}
+	})
+}
+
+// Follow-up on a diagnosed workload. These results supplement the frozen
+// comparison and do not participate in independent confirmation.
+func TestDF13DiagnosedQuery(t *testing.T) {
+	root := os.Getenv("ZEROS3_DF13_CONFIRM")
+	if root == "" {
+		t.Skip("set ZEROS3_DF13_CONFIRM to acquired fixture directory")
+	}
+	objects := df13ConfirmationObjects(t, root, "jq")
+	for _, lane := range []string{"pairs-trim", "economic-trim", "economic-residual"} {
+		t.Run(lane, func(t *testing.T) {
+			hook := df13Hook(t, "jq-diagnosis", lane, lane == "pairs-trim", lane != "pairs-trim", true, 2)
+			df13Native(t, "jq-diagnosis", lane, objects, hook)
+		})
+	}
+}
+
+func TestDF13NativeSkew(t *testing.T) {
+	random := rand.New(rand.NewPCG(134, 594))
+	makeBytes := func(n int) []byte {
+		data := make([]byte, n)
+		for i := range data {
+			data[i] = byte(random.Uint32())
+		}
+		return data
+	}
+	a, b := makeBytes(31<<10), makeBytes(34<<10)
+	var keys []string
+	var data [][]byte
+	for i := range 20 {
+		keys = append(keys, fmt.Sprintf("a/%02d", i), fmt.Sprintf("b/%02d", i))
+		data = append(data, slices.Concat(makeBytes(2111+i), a, makeBytes(45<<10)),
+			slices.Concat(makeBytes(1597+i), b, makeBytes(43<<10)))
+	}
+	keys = append(keys, "z-basis", "z-target")
+	data = append(data, slices.Concat(makeBytes(22509), a, b, makeBytes(25981)),
+		slices.Concat(makeBytes(9073), a, b, makeBytes(19373)))
+	objects := df13Objects(keys, data...)
+	for _, lane := range []string{"region", "region-index", "region-two", "pairs-trim", "economic-residual"} {
+		t.Run(lane, func(t *testing.T) {
+			var hook func(*rgGraph, int32) rgCandSet
+			if lane == "pairs-trim" || lane == "economic-residual" {
+				hook = df13Hook(t, "posting-skew", lane, lane == "pairs-trim", lane == "economic-residual", true, 2)
+			}
+			df13Native(t, "posting-skew", lane, objects, hook)
+		})
+	}
+}
+
+func TestDF13Cohort(t *testing.T) {
+	root := os.Getenv("ZEROS3_DF13_COHORT")
+	if root == "" {
+		t.Skip("set ZEROS3_DF13_COHORT to acquired ripgrep fixture directory")
+	}
+	t.Setenv("ZEROS3_WINDOW_CACHE_MIB", "0")
+	collect := func(release string) map[string][]byte {
+		file, err := os.Open(filepath.Join(root, "ripgrep-"+release+".tar"))
+		mustOK(t, err)
+		defer file.Close()
+		tr := tar.NewReader(file)
+		members := make(map[string][]byte)
+		for {
+			h, err := tr.Next()
+			if err == io.EOF {
+				break
+			}
+			mustOK(t, err)
+			_, path, found := strings.Cut(h.Name, "/")
+			if !found || h.Typeflag != tar.TypeReg || !strings.HasSuffix(path, ".rs") || h.Size < 4096 || h.Size > 128<<10 {
+				continue
+			}
+			members[path], err = io.ReadAll(tr)
+			mustOK(t, err)
+		}
+		return members
+	}
+	a, b := collect("14.1.1"), collect("15.0.0")
+	names := slices.Sorted(maps.Keys(a))
+	names = slices.DeleteFunc(names, func(name string) bool { return b[name] == nil })
+	if len(names) < 24 {
+		t.Fatalf("registered cohort requires 24 paths, found %d", len(names))
+	}
+	names = names[:24]
+	var keys []string
+	var data [][]byte
+	for _, p := range names {
+		keys = append(keys, "old/"+p, "new/"+p)
+		data = append(data, a[p], b[p])
+		df0Log(t, "DF13_COHORT_INPUT", map[string]any{"path": p, "old_sha": fmt.Sprintf("%x", sha256.Sum256(a[p])),
+			"new_sha": fmt.Sprintf("%x", sha256.Sum256(b[p])), "old_bytes": len(a[p]), "new_bytes": len(b[p])})
+	}
+	objects := df13Objects(keys, data...)
+	lanes := []string{"region", "region-index", "region-two", "region-two-no-verify", "pairs-trim", "economic-residual"}
+	if os.Getenv("ZEROS3_DF13_REVERSE") == "1" {
+		slices.Reverse(lanes)
+	}
+	for _, lane := range lanes {
+		t.Run(lane, func(t *testing.T) {
+			var hook func(*rgGraph, int32) rgCandSet
+			if lane == "pairs-trim" || lane == "economic-residual" {
+				hook = df13Hook(t, "ripgrep", lane, lane == "pairs-trim", lane == "economic-residual", true, 2)
+			}
+			df13Native(t, "ripgrep", lane, objects, hook)
+		})
 	}
 }
