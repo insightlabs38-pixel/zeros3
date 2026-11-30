@@ -62,7 +62,13 @@ func df10Signed(t *testing.T, l *authLab, objects []df0Object, queries []df10Que
 	var traceMu sync.Mutex
 	var codec repCodecTrace
 	var records, stored, logical int64
+	ids := make(map[[32]byte]bool)
 	if sources {
+		repFetchObserver = func(id [32]byte) {
+			traceMu.Lock()
+			ids[id] = true
+			traceMu.Unlock()
+		}
 		repSourceObserver = func(s repReadStats, c repCodecTrace) {
 			traceMu.Lock()
 			defer traceMu.Unlock()
@@ -75,7 +81,7 @@ func df10Signed(t *testing.T, l *authLab, objects []df0Object, queries []df10Que
 	defer func() {
 		ts.Close()
 		if sources {
-			repSourceObserver = nil
+			repSourceObserver, repFetchObserver = nil, nil
 		}
 	}()
 	type sample struct {
@@ -148,15 +154,13 @@ func df10Signed(t *testing.T, l *authLab, objects []df0Object, queries []df10Que
 		"heap_before": memoryBefore.HeapAlloc, "heap_peak": heapPeak, "total_allocated": memoryAfter.TotalAlloc - memoryBefore.TotalAlloc,
 		"gc_cycles": memoryAfter.NumGC - memoryBefore.NumGC, "rss_before": rssStart, "rss_after": df10RSS(), "maxrss_kib": ruAfter.Maxrss,
 		"maxrss_kib_before": ruBefore.Maxrss, "io": satDiff(startIO, satCounterFile("/proc/self/io")),
-		"record_reads": records, "stored_bytes": stored, "logical_bytes": logical, "codec": codec}
+		"record_reads": records, "unique_records": len(ids), "stored_bytes": stored, "logical_bytes": logical, "codec": codec}
 }
 
 func df10Schedule(t *testing.T, mode string) {
 	t.Helper()
-	t.Setenv("ZEROS3_ARCHIVE_EXACT_CHAINS", map[string]string{"dense": "dense", "combined": "dense", "tight": "dense", "combined-sequential": "dense"}[mode])
-	t.Setenv("ZEROS3_ARCHIVE_BLOCK_REUSE", map[string]string{"combined": "1", "tight": "1", "combined-sequential": "1"}[mode])
-	t.Setenv("ZEROS3_ARCHIVE_NARROW_PLAIN", map[string]string{"tight": "1"}[mode])
-	t.Setenv("ZEROS3_GZIP_SEQUENTIAL", map[string]string{"legacy-sequential": "1", "combined-sequential": "1"}[mode])
+	t.Setenv("ZEROS3_ARCHIVE_BUCKET_REPLAY", map[string]string{"optimized": "1", "optimized-sequential": "1"}[mode])
+	t.Setenv("ZEROS3_GZIP_SEQUENTIAL", map[string]string{"legacy-sequential": "1", "optimized-sequential": "1"}[mode])
 }
 
 func TestDF10ArchiveSparseGeometry(t *testing.T) {
@@ -165,14 +169,14 @@ func TestDF10ArchiveSparseGeometry(t *testing.T) {
 			objects := df10Inputs(t, family)
 			l := df10Seed(t, family, "archive", objects)
 			for round := range 2 {
-				modes := []string{"legacy", "combined", "tight", "legacy-sequential", "combined-sequential"}
+				modes := []string{"legacy", "optimized", "legacy-sequential", "optimized-sequential"}
 				if round == 1 {
 					slices.Reverse(modes)
 				}
 				for _, mode := range modes {
 					df10Schedule(t, mode)
 					for _, class := range []string{"range4", "range64", "whole"} {
-						if (mode == "legacy-sequential" || mode == "combined-sequential") && class != "whole" || mode == "tight" && class == "whole" {
+						if (mode == "legacy-sequential" || mode == "optimized-sequential") && class != "whole" {
 							continue
 						}
 						n := 12

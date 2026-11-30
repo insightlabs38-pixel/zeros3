@@ -208,127 +208,53 @@ func TestDF10ExactChainDifferential(t *testing.T) {
 	const size = 96000
 	for _, profile := range repIRProfiles {
 		t.Run(profile.Name, func(t *testing.T) {
-			for _, strategy := range []repIRChainMode{repIRChainPrefix, repIRChainDense} {
-				for variant := range 5 {
-					plain := make([]byte, size)
-					for i := range plain {
-						switch variant {
-						case 0:
-							plain[i] = byte(rng.Intn(256))
-						case 1:
-							plain[i] = byte(rng.Intn(8))
-						case 2:
-							plain[i] = byte(i % 31)
-						case 3:
-							plain[i] = byte(i%3 + i/141%2)
-						case 4:
-							if i > 258 && rng.Intn(4) != 0 {
-								plain[i] = plain[i-251]
-							} else {
-								plain[i] = byte(rng.Intn(128))
-							}
-						}
-					}
-					base := repIRnewWindowMode(plain, 19000, len(plain)-19000, &profile, repIRChainLegacy)
-					fast := repIRnewWindowMode(plain, 19000, len(plain)-19000, &profile, strategy)
-					base.budget, fast.budget = 1<<60, 1<<60
-					for pos := 19000; pos < len(plain); {
-						capLen := min(258, len(plain)-pos)
-						a, al, ao := base.search(pos, capLen)
-						b, bl, bo := fast.search(pos, capLen)
-						if al != bl || ao != bo || !slices.Equal(a, b) || base.work > fast.work {
-							t.Fatalf("variant %d pos %d old=%v/%d/%t (%d) new=%v/%d/%t (%d)", variant, pos, a, al, ao, base.work, b, bl, bo, fast.work)
-						}
-						if profile.Lazy && pos+1 < len(plain) && al > 0 {
-							x, xl, xok := base.search(pos+1, min(258, len(plain)-pos-1))
-							y, yl, yok := fast.search(pos+1, min(258, len(plain)-pos-1))
-							if xl != yl || xok != yok || !slices.Equal(x, y) || base.work > fast.work {
-								t.Fatalf("lazy divergence at %d", pos)
-							}
-						}
-						if al >= 3 && rng.Intn(2) == 0 {
-							base.afterMatch(pos, al)
-							fast.afterMatch(pos, al)
-							pos += al
+			for variant := range 5 {
+				plain := make([]byte, size)
+				for i := range plain {
+					switch variant {
+					case 0:
+						plain[i] = byte(rng.Intn(256))
+					case 1:
+						plain[i] = byte(rng.Intn(8))
+					case 2:
+						plain[i] = byte(i % 31)
+					case 3:
+						plain[i] = byte(i%3 + i/141%2)
+					case 4:
+						if i > 258 && rng.Intn(4) != 0 {
+							plain[i] = plain[i-251]
 						} else {
-							pos++
+							plain[i] = byte(rng.Intn(128))
 						}
 					}
-					base.release()
-					fast.release()
 				}
-			}
-		})
-	}
-}
-
-func TestDF10ArchiveExactExperiment(t *testing.T) {
-	for _, family := range []string{"lua", "curl", "libiconv"} {
-		t.Run(family, func(t *testing.T) {
-			objects := df10Inputs(t, family)
-			l := df10Seed(t, family, "archive", objects)
-			target := objects[len(objects)-1]
-			for round := range 2 {
-				variant := "dense"
-				if os.Getenv("ZEROS3_DF10_TRIAL") == "prefix" {
-					variant = "exact"
-				}
-				modes := []string{"legacy", variant}
-				if round == 1 {
-					slices.Reverse(modes)
-				}
-				for _, mode := range modes {
-					t.Setenv("ZEROS3_ARCHIVE_EXACT_CHAINS", map[string]string{"legacy": "0", "exact": "1", "dense": "dense"}[mode])
-					for _, class := range []string{"range4", "range64", "whole"} {
-						n, repeats := 4096, 24
-						if class == "range64" {
-							n, repeats = 65536, 12
+				base := repIRnewWindowMode(plain, 19000, len(plain)-19000, &profile, false)
+				fast := repIRnewWindowMode(plain, 19000, len(plain)-19000, &profile, true)
+				base.budget, fast.budget = 1<<60, 1<<60
+				for pos := 19000; pos < len(plain); {
+					capLen := min(258, len(plain)-pos)
+					a, al, ao := base.search(pos, capLen)
+					b, bl, bo := fast.search(pos, capLen)
+					if al != bl || ao != bo || !slices.Equal(a, b) || base.work != fast.work {
+						t.Fatalf("variant %d pos %d old=%v/%d/%t (%d) new=%v/%d/%t (%d)", variant, pos, a, al, ao, base.work, b, bl, bo, fast.work)
+					}
+					if profile.Lazy && pos+1 < len(plain) && al > 0 {
+						x, xl, xok := base.search(pos+1, min(258, len(plain)-pos-1))
+						y, yl, yok := fast.search(pos+1, min(258, len(plain)-pos-1))
+						if xl != yl || xok != yok || !slices.Equal(x, y) || base.work != fast.work {
+							t.Fatalf("lazy divergence at %d", pos)
 						}
-						if class == "whole" {
-							n, repeats = len(target.raw), 3
-						}
-						qs := make([]df0Query, repeats)
-						n = min(n, len(target.raw))
-						for i := range qs {
-							qs[i] = df0Query{kind: class, n: n, off: (len(target.raw) - n) * i / max(1, repeats-1)}
-						}
-						if round == 1 {
-							slices.Reverse(qs)
-						}
-						runtime.GC()
-						row := df0SignedRun(t, l, target, qs, 1, false)
-						row["family"], row["round"], row["class"], row["mode"] = family, round, class, mode
-						df0Log(t, "DF10_ARCHIVE_EXACT", row)
+					}
+					if al >= 3 && rng.Intn(2) == 0 {
+						base.afterMatch(pos, al)
+						fast.afterMatch(pos, al)
+						pos += al
+					} else {
+						pos++
 					}
 				}
-			}
-		})
-	}
-}
-
-func TestDF10TranslationExperiment(t *testing.T) {
-	for _, family := range []string{"lua", "curl", "nginx"} {
-		t.Run(family, func(t *testing.T) {
-			objects := df10Inputs(t, family)
-			l := df10Seed(t, family, "relative", objects)
-			target := objects[len(objects)-1]
-			for round := range 2 {
-				modes := []string{"legacy", "bulk", "fused"}
-				if round == 1 {
-					slices.Reverse(modes)
-				}
-				for _, mode := range modes {
-					t.Setenv("ZEROS3_TRANSLATE_TRANSITION", mode)
-					qs := df0Queries(len(target.raw), 48, 530008)
-					qs = slices.DeleteFunc(qs, func(q df0Query) bool { return q.kind == "put" })
-					if round == 1 {
-						slices.Reverse(qs)
-					}
-					runtime.GC()
-					row := df0SignedRun(t, l, target, qs, 1, false)
-					row["family"], row["round"], row["mode"] = family, round, mode
-					df0Log(t, "DF10_TRANSLATE", row)
-				}
+				base.release()
+				fast.release()
 			}
 		})
 	}
@@ -387,49 +313,4 @@ func df10ArchiveGeometry(t *testing.T, l *authLab, obj df0Object) map[string]any
 	geometry["blocks"], geometry["units"], geometry["predicted_blocks"] = len(z.sk.Blocks), len(z.units), pred
 	geometry["max_units_per_predicted_block"], geometry["profiles"] = maxUnits, profiles
 	return geometry
-}
-
-func TestDF10ArchiveAdvanced(t *testing.T) {
-	for _, family := range []string{"lua", "curl", "libiconv"} {
-		t.Run(family, func(t *testing.T) {
-			objects := df10Inputs(t, family)
-			l := df10Seed(t, family, "archive", objects)
-			target := objects[len(objects)-1]
-			info := df10ArchiveGeometry(t, l, target)
-			info["family"] = family
-			df0Log(t, "DF10_ARCHIVE_GEOMETRY", info)
-			for round := range 2 {
-				modes := []string{"legacy", "dense", "shared", "reuse", "sequential"}
-				if round == 1 {
-					slices.Reverse(modes)
-				}
-				for _, mode := range modes {
-					t.Setenv("ZEROS3_ARCHIVE_EXACT_CHAINS", mode)
-					t.Setenv("ZEROS3_ARCHIVE_BLOCK_REUSE", map[string]string{"reuse": "1"}[mode])
-					t.Setenv("ZEROS3_GZIP_SEQUENTIAL", map[string]string{"sequential": "1"}[mode])
-					for _, class := range []string{"range64", "whole"} {
-						if mode == "sequential" && class == "range64" {
-							continue
-						}
-						n, repeats := 65536, 8
-						if class == "whole" {
-							n, repeats = len(target.raw), 2
-						}
-						qs := make([]df0Query, repeats)
-						n = min(n, len(target.raw))
-						for i := range qs {
-							qs[i] = df0Query{kind: class, n: n, off: (len(target.raw) - n) * i / max(1, repeats-1)}
-						}
-						if round == 1 {
-							slices.Reverse(qs)
-						}
-						runtime.GC()
-						row := df0SignedRun(t, l, target, qs, 1, false)
-						row["family"], row["round"], row["class"], row["mode"] = family, round, class, mode
-						df0Log(t, "DF10_ARCHIVE_ADVANCED", row)
-					}
-				}
-			}
-		})
-	}
 }
