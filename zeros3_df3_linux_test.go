@@ -31,7 +31,12 @@ func df3Policy(lane string) OptimizePolicy {
 
 func df3Optimize(t *testing.T, l *authLab, family, lane, state string, p OptimizePolicy) {
 	t.Helper()
-	ctx, cancel := context.WithTimeout(t.Context(), 75*time.Second)
+	df3OptimizeWithin(t, l, family, lane, state, p, 75*time.Second)
+}
+
+func df3OptimizeWithin(t *testing.T, l *authLab, family, lane, state string, p OptimizePolicy, limit time.Duration) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(t.Context(), limit)
 	defer cancel()
 	before := gf8WriteAccounting(t)
 	var memBefore, memAfter runtime.MemStats

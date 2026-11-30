@@ -54027,6 +54027,9 @@ func concatTreeRangeReader(c *repCall, off, n int64) (func(io.Writer) error, err
 	if off < 0 || n < 0 || off > c.Rep.Size || n > c.Rep.Size-off {
 		return nil, errRepMismatch
 	}
+	if n == 0 {
+		return func(io.Writer) error { return nil }, nil
+	}
 	type leaf struct {
 		member *repMember
 		start  int64

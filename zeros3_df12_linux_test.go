@@ -489,7 +489,13 @@ func df12Install(t *testing.T, ctx context.Context, l *authLab, family, lane str
 	var candidates []*compiledAuthCandidate
 	unique := make(map[[32]byte][]byte)
 	for i, o := range objects {
-		c, err := df12Candidate(l.man(o.key), o.raw, profiles[i])
+		var man manifestV1
+		if l == nil {
+			man = manifestV1{ManifestUUID: "inventory", ObjectSHA256: fmt.Sprintf("%x", sha256.Sum256(o.raw)), TotalLength: int64(len(o.raw))}
+		} else {
+			man = l.man(o.key)
+		}
+		c, err := df12Candidate(man, o.raw, profiles[i])
 		mustOK(t, err)
 		candidates = append(candidates, c)
 		for id, data := range c.records {
@@ -502,6 +508,10 @@ func df12Install(t *testing.T, ctx context.Context, l *authLab, family, lane str
 	}
 	df0Log(t, "DF12_COMPILE", map[string]any{"family": family, "lane": lane, "cpu_ns": (fb13CPU() - start).Nanoseconds(), "leaves": leafCount,
 		"root_members": nodeCount, "selected_occurrences": selected, "unique_records": len(unique), "logical_record_bytes": logical})
+	if l == nil {
+		df12Inventory(t, family, lane, profiles, candidates)
+		return
+	}
 	recs, stage, err := df9StageProve(ctx, l, candidates)
 	mustOK(t, err)
 	for _, rec := range recs {
@@ -510,6 +520,43 @@ func df12Install(t *testing.T, ctx context.Context, l *authLab, family, lane str
 	df0Log(t, "DF12_STAGE", map[string]any{"family": family, "lane": lane, "stage_ns": stage.StageCPU.Nanoseconds(),
 		"proof_ns": stage.ProofCPU.Nanoseconds(), "stage_io": stage.StageIO, "proof_io": stage.ProofIO,
 		"through_publication_io": satDiff(ioStart, satCounterFile("/proc/self/io"))})
+}
+
+func df12Inventory(t *testing.T, family, lane string, profiles [][]*df12Piece, candidates []*compiledAuthCandidate) {
+	known := make(map[[32]byte]bool)
+	leaves, recipe, prices := 0, 0, int64(0)
+	add := func(id [32]byte, wire []byte, structure bool) bool {
+		if known[id] {
+			return false
+		}
+		known[id] = true
+		if structure {
+			recipe += len(wire)
+		} else {
+			leaves += len(wire)
+		}
+		prices += packPriceLen(wire) + packRecordBytes
+		return true
+	}
+	var walk func(*df12Piece)
+	walk = func(p *df12Piece) {
+		if p.wire == nil {
+			add(p.record, p.body, false)
+		} else if add(p.record, p.wire, true) {
+			for _, child := range p.children {
+				walk(child)
+			}
+		}
+	}
+	for i, history := range profiles {
+		root := candidates[i].root.Rep
+		add(root, candidates[i].records[root], true)
+		for _, p := range history {
+			walk(p)
+		}
+		df0Log(t, "DF12_INVENTORY", map[string]any{"family": family, "lane": lane, "prefix": i + 1, "unique_payload": leaves,
+			"unique_recipe": recipe, "unique_records": len(known), "independent_record_price": prices})
+	}
 }
 
 func df12Inputs(t *testing.T, root string, names []string) []df0Object {
@@ -535,14 +582,19 @@ func df12Native(t *testing.T, family string, objects []df0Object, lanes []string
 				t.Setenv("ZEROS3_ARCHIVE_BUCKET_REPLAY", "1")
 				t.Setenv("ZEROS3_ARCHIVE_EXPLICIT_HEADERS", "1")
 				t.Setenv("ZEROS3_GZIP_SEQUENTIAL", "1")
-			case "cdc", "mixed":
+			case "cdc":
+			case "mixed":
+				mode = "custom-detached"
+				install = func(_ context.Context, l *authLab) {
+					df3OptimizeWithin(t, l, family, lane, "visible", df3Policy("joint-read"), 3*time.Minute)
+				}
 			case "delta":
 				mode = "custom-detached"
 				install = func(_ context.Context, l *authLab) {
 					p := df3Policy("archive-joint-read")
 					p.AuthPolicy.AllowRep, p.AuthPolicy.CodecReplay = false, false
 					p.Canonical, p.Splice, p.Executables, p.SparseFiles = false, false, false, false
-					df3Optimize(t, l, family, lane, "visible", p)
+					df3OptimizeWithin(t, l, family, lane, "visible", p, 3*time.Minute)
 				}
 			default:
 				mode = "custom-detached"
@@ -686,6 +738,11 @@ func df12Islands(ctx context.Context, objects []df0Object, tree bool) ([][]*df12
 	if len(objects) < 2 || len(objects) > 8 {
 		return nil, errRepLimit
 	}
+	for _, o := range objects {
+		if len(o.raw) == 0 || len(o.raw) > 32<<20 {
+			return nil, errRepLimit
+		}
+	}
 	pivot := objects[0].raw
 	bySeed := make(map[[32]byte][]int)
 	for _, at := range df12SeedPositions(pivot) {
@@ -813,6 +870,28 @@ func TestDF12Confirmation(t *testing.T) {
 	}
 }
 
+func TestDF12CatalogInventory(t *testing.T) {
+	root := os.Getenv("ZEROS3_DF12_CONFIRM")
+	if root == "" {
+		t.Skip("set ZEROS3_DF12_CONFIRM to a verified public fixture checkout")
+	}
+	for _, panel := range []struct {
+		family string
+		names  []string
+	}{
+		{"m4-tar", []string{"m4-1.4.18.tar", "m4-1.4.19.tar", "m4-1.4.20.tar"}},
+		{"busybox-elf", []string{"busybox-1.30.1.elf", "busybox-1.35.0.elf", "busybox-1.37.0.elf"}},
+		{"mdn-json", []string{"mdn-5.5.0.json", "mdn-5.6.0.json", "mdn-5.7.0.json"}},
+	} {
+		t.Run(panel.family, func(t *testing.T) {
+			objects := df12Inputs(t, root, panel.names)
+			for _, lane := range []string{"fine", "coarse", "local-tree", "adaptive", "islands", "islands-tree"} {
+				df12Install(t, t.Context(), nil, panel.family, lane, objects)
+			}
+		})
+	}
+}
+
 func df12SignedIngress(t *testing.T, family string, objects []df0Object) *authLab {
 	t.Helper()
 	l := newAuthLab(t)
@@ -925,4 +1004,30 @@ func TestDF12NativeTreeClosure(t *testing.T) {
 	d.exact("transferred and repaired document identity")
 	df0Log(t, "DF12_CLOSURE", map[string]any{"export_bytes": exported.Len(), "records": len(cl.logic),
 		"repaired": stats.Repaired, "object_repairs": stats.ObjectsRepaired, "post_verify_ok": stats.PostRepairOK})
+}
+
+// TestDF12RangePathCost compares the existing authority fallback and the
+// exact indexed-by-length descent on the same committed trees.
+func TestDF12RangePathCost(t *testing.T) {
+	root := os.Getenv("ZEROS3_DF12_DEVELOPMENT")
+	if root == "" {
+		t.Skip("set ZEROS3_DF12_DEVELOPMENT to the extracted Lua source tar pins")
+	}
+	t.Setenv("ZEROS3_WINDOW_CACHE_MIB", "0")
+	objects := df12Inputs(t, root, []string{"lua-5.4.6.tar", "lua-5.4.7.tar", "lua-5.4.8.tar"})
+	l := df12SignedIngress(t, "lua-tar-range-path", objects)
+	df12Install(t, t.Context(), l, "lua-tar-range-path", "local-tree", objects)
+	_, err := l.s.finishAuthorityArchivePlacement(t.Context(), 0, true, 0)
+	mustOK(t, err)
+	for _, kind := range []string{"range4", "range64"} {
+		for round, enable := range []string{"0", "1", "1", "0"} {
+			t.Setenv("ZEROS3_CONCAT_TREE_RANGES", enable)
+			l.offline(func() {})
+			df10WarmFiles(t, l.dir)
+			runtime.GC()
+			row := df10Signed(t, l, objects, df10ClassTrace(objects, kind, 32, false), 1, true)
+			row["family"], row["class"], row["subtree_descent"], row["round"] = "lua-tar", kind, enable, round
+			df0Log(t, "DF12_RANGE_PATH", row)
+		}
+	}
 }
