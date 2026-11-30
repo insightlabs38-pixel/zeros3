@@ -14,6 +14,7 @@
 | [DF8](DF8/README.md) | INTEGRATED | Opt-in detached DEFLATE decision cells with independently replicated retention and signed-read results. |
 | [DF9](DF9/README.md) | NEGATIVE-WITH-EVIDENCE | Fixed-catalog global page accounting exposed carried-basis costs without full-history allocation gains. |
 | [DF10](DF10/README.md) | INTEGRATED | Format-preserving opt-in archive replay, independently verified CPU and signed-access gains. |
+| [DF11](DF11/PREREGISTRATION.md) | OPEN | Exact archive context and reconstruction-cost trade-offs. |
 
 The Grand Frontier baseline is `f02fa499fc88f273ce2455e41712cc484afe86c0`.
 
