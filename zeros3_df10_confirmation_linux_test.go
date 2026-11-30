@@ -223,6 +223,12 @@ func FuzzDF10BucketReplay(f *testing.F) {
 			f.Fatal(err)
 		}
 		f.Add(data, plain, uint16(0))
+		matchPlain := bytes.Repeat([]byte("x"), 259)
+		rare, err := repIRnewPredictor(matchPlain, p.ID).encodeUnit([]repIRRun{{Lits: 1, M: repDFMatch(284, 31, 0, 0)}}, 0, len(matchPlain), nil)
+		if err != nil {
+			f.Fatal(err)
+		}
+		f.Add(rare, matchPlain, uint16(0))
 	}
 	f.Fuzz(func(t *testing.T, data, plain []byte, startBound uint16) {
 		if len(data) > 4096 || len(plain) > 16384 {

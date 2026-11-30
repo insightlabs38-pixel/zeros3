@@ -133,6 +133,9 @@ func df10Signed(t *testing.T, l *authLab, objects []df0Object, queries []df10Que
 	cpuUsed, wall := fb13CPU()-cpu, time.Since(start)
 	runtime.ReadMemStats(&memoryAfter)
 	_ = syscall.Getrusage(syscall.RUSAGE_SELF, &ruAfter)
+	// HTTP EOF can precede per-handler Source.close. Drain before
+	// reading the fetch counters, outside the response timing.
+	ts.Close()
 	close(results)
 	close(done)
 	heapPeak := <-peak
