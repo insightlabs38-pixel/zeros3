@@ -1,0 +1,91 @@
+
+libiconv optimized range4
+File: qualified.test
+Build ID: 18925c81a61d3c240746d1555aee9caf4dec90f2
+Type: cpu
+Time: 2026-11-29 21:11:16 EST
+Duration: 899.71ms, Total samples = 910ms (101.14%)
+Showing nodes accounting for 820ms, 90.11% of 910ms total
+Showing top 20 nodes out of 115
+      flat  flat%   sum%        cum   cum%
+     370ms 40.66% 40.66%      420ms 46.15%  zeros3.(*repIRwindow).denseCandidates
+      90ms  9.89% 50.55%      100ms 10.99%  zeros3.(*repIRdenseChain).build
+      50ms  5.49% 56.04%       60ms  6.59%  compress/flate.(*decompressor).huffSym
+      50ms  5.49% 61.54%      470ms 51.65%  zeros3.(*repIRwindow).search
+      50ms  5.49% 67.03%       50ms  5.49%  zeros3.repIRmatchLen
+      30ms  3.30% 70.33%      550ms 60.44%  zeros3.(*repIRpredictor).token
+      20ms  2.20% 72.53%       20ms  2.20%  compress/flate.(*dictDecoder).tryWriteCopy (inline)
+      20ms  2.20% 74.73%       20ms  2.20%  runtime.(*spanSet).push
+      20ms  2.20% 76.92%      840ms 92.31%  zeros3.(*gzTokens).decode
+      20ms  2.20% 79.12%       20ms  2.20%  zeros3.(*repIRbitModel).p (inline)
+      10ms  1.10% 80.22%       10ms  1.10%  bytes.(*Reader).ReadByte
+      10ms  1.10% 81.32%      100ms 10.99%  compress/flate.(*decompressor).huffmanBlock
+      10ms  1.10% 82.42%       10ms  1.10%  compress/flate.(*dictDecoder).availWrite (inline)
+      10ms  1.10% 83.52%       10ms  1.10%  crypto/internal/fips140/sha256.blockSHANI
+      10ms  1.10% 84.62%       10ms  1.10%  memeqbody
+      10ms  1.10% 85.71%       10ms  1.10%  runtime.(*bucket).mp
+      10ms  1.10% 86.81%       10ms  1.10%  runtime.(*mspan).init
+      10ms  1.10% 87.91%       10ms  1.10%  runtime.(*spanSet).pop
+      10ms  1.10% 89.01%       10ms  1.10%  runtime.memclrNoHeapPointers
+      10ms  1.10% 90.11%       10ms  1.10%  runtime.memmove
+
+libiconv optimized range64
+File: qualified.test
+Build ID: 18925c81a61d3c240746d1555aee9caf4dec90f2
+Type: cpu
+Time: 2026-11-29 21:11:17 EST
+Duration: 668.10ms, Total samples = 660ms (98.79%)
+Showing nodes accounting for 660ms, 100% of 660ms total
+Showing top 20 nodes out of 66
+      flat  flat%   sum%        cum   cum%
+     300ms 45.45% 45.45%      380ms 57.58%  zeros3.(*repIRwindow).denseCandidates
+     100ms 15.15% 60.61%      100ms 15.15%  zeros3.(*repIRdenseChain).build
+      80ms 12.12% 72.73%       80ms 12.12%  zeros3.repIRmatchLen
+      20ms  3.03% 75.76%       30ms  4.55%  compress/flate.(*decompressor).huffSym
+      20ms  3.03% 78.79%       20ms  3.03%  zeros3.(*repIRbitModel).update (inline)
+      20ms  3.03% 81.82%       20ms  3.03%  zeros3.repDFLengthBase (inline)
+      20ms  3.03% 84.85%       20ms  3.03%  zeros3.repIRzlibBlock
+      10ms  1.52% 86.36%       10ms  1.52%  bytes.(*Reader).ReadByte
+      10ms  1.52% 87.88%       40ms  6.06%  compress/flate.(*decompressor).huffmanBlock
+      10ms  1.52% 89.39%       10ms  1.52%  compress/flate.(*huffmanDecoder).init
+      10ms  1.52% 90.91%       10ms  1.52%  runtime.futex
+      10ms  1.52% 92.42%       10ms  1.52%  runtime.growslice
+      10ms  1.52% 93.94%       40ms  6.06%  zeros3.(*pieceSeq).ReadAt
+      10ms  1.52% 95.45%       10ms  1.52%  zeros3.(*repDFStreamWriter).Token
+      10ms  1.52% 96.97%      450ms 68.18%  zeros3.(*repIRpredictor).token
+      10ms  1.52% 98.48%       10ms  1.52%  zeros3.(*repIRrcio).tree
+      10ms  1.52%   100%      390ms 59.09%  zeros3.(*repIRwindow).search
+         0     0%   100%       10ms  1.52%  _.goready.func1
+         0     0%   100%       50ms  7.58%  compress/flate.(*decompressor).Read
+         0     0%   100%       40ms  6.06%  compress/flate.(*decompressor).nextBlock
+
+libiconv optimized whole
+File: qualified.test
+Build ID: 18925c81a61d3c240746d1555aee9caf4dec90f2
+Type: cpu
+Time: 2026-11-29 21:11:18 EST
+Duration: 6.29s, Total samples = 12.05s (191.43%)
+Showing nodes accounting for 11.21s, 93.03% of 12.05s total
+Dropped 194 nodes (cum <= 0.06s)
+Showing top 20 nodes out of 44
+      flat  flat%   sum%        cum   cum%
+     6.79s 56.35% 56.35%      7.79s 64.65%  zeros3.(*repIRwindow).denseCandidates
+     1.23s 10.21% 66.56%      1.41s 11.70%  zeros3.(*repIRdenseChain).build
+     0.90s  7.47% 74.02%      0.91s  7.55%  zeros3.repIRmatchLen
+     0.38s  3.15% 77.18%      8.93s 74.11%  zeros3.(*repIRpredictor).token
+     0.32s  2.66% 79.83%      0.32s  2.66%  zeros3.(*repDFbitWriter).putWord
+     0.21s  1.74% 81.58%      0.56s  4.65%  zeros3.(*repDFStreamWriter).Token
+     0.19s  1.58% 83.15%      7.98s 66.22%  zeros3.(*repIRwindow).search
+     0.17s  1.41% 84.56%      0.17s  1.41%  zeros3.repIRhashAt (inline)
+     0.15s  1.24% 85.81%      0.15s  1.24%  runtime.memclrNoHeapPointers
+     0.13s  1.08% 86.89%      0.13s  1.08%  runtime.memmove
+     0.11s  0.91% 87.80%      0.12s     1%  zeros3.repIRdistCodeOf (inline)
+     0.10s  0.83% 88.63%      0.11s  0.91%  compress/flate.(*decompressor).huffSym
+     0.10s  0.83% 89.46%     11.86s 98.42%  zeros3.(*gzSeek).deflate
+     0.09s  0.75% 90.21%      0.09s  0.75%  runtime.asyncPreempt
+     0.08s  0.66% 90.87%      0.08s  0.66%  zeros3.(*repIRbitModel).update (inline)
+     0.07s  0.58% 91.45%     11.03s 91.54%  zeros3.(*gzTokens).decode
+     0.07s  0.58% 92.03%      0.21s  1.74%  zeros3.(*repIRdecoder).decode
+     0.05s  0.41% 92.45%      0.10s  0.83%  zeros3.repIRzlibBlock
+     0.04s  0.33% 92.78%     10.54s 87.47%  zeros3.(*repIRpredictor).decodeUnitMode
+     0.03s  0.25% 93.03%     11.06s 91.78%  zeros3.(*gzTokens).at

@@ -1,0 +1,51 @@
+allocation	confirmation-a.log.gz	maps	2449408	2416640
+allocation	confirmation-a.log.gz	readline	3874816	3842048
+run	confirmation-a.log.gz	exact_requests	768	cold	96	resident_after_eviction	0
+allocation	confirmation-b.log.gz	readline	3874816	3842048
+allocation	confirmation-b.log.gz	maps	2449408	2416640
+run	confirmation-b.log.gz	exact_requests	768	cold	96	resident_after_eviction	0
+family	mode	regime	series	class	n	first_p50_ms	first_p95_ms	complete_p50_ms	complete_p95_ms	mean_cpu_ms_per_request_for_series	mean_plain_bytes_per_request_for_series	mean_os_read_bytes_per_request_for_series
+maps	legacy	cold	range4	range4	16	38.512	69.071	38.546	69.155	36.588	491520	680960
+maps	legacy	cold	range64	range64	16	69.064	181.465	69.185	181.612	73.517	622592	775680
+maps	legacy	cold	whole	whole	8	46.242	72.307	611.025	721.815	1207.887	7125457	2314240
+maps	legacy	warm	distinct-mixed	range4	64	50.689	103.827	50.711	109.721	202.009	1457949	0
+maps	legacy	warm	distinct-mixed	range64	32	126.059	320.086	126.114	320.405	202.009	1457949	0
+maps	legacy	warm	distinct-mixed	whole	16	231.935	393.107	2315.162	2425.959	202.009	1457949	0
+maps	legacy	warm	range4	range4	96	30.331	75.587	30.385	75.647	32.232	458752	0
+maps	legacy	warm	range64	range64	96	59.373	127.366	59.603	127.537	57.602	566145	0
+maps	legacy	warm	whole	whole	16	46.360	72.945	586.956	703.718	1157.695	7125457	0
+maps	legacy-sequential	cold	whole	whole	8	10.279	11.619	453.199	487.611	822.031	0	2314240
+maps	legacy-sequential	warm	whole	whole	16	3.703	7.048	409.897	445.796	765.424	0	0
+maps	optimized	cold	range4	range4	16	32.502	62.777	32.558	62.999	31.418	350910	607232
+maps	optimized	cold	range64	range64	16	45.866	90.855	45.976	90.972	45.307	514281	772608
+maps	optimized	cold	whole	whole	8	41.692	77.689	364.324	425.369	671.172	6601169	2314240
+maps	optimized	warm	distinct-mixed	range4	64	40.154	78.288	40.176	78.315	115.532	1273773	0
+maps	optimized	warm	distinct-mixed	range64	32	69.492	144.569	69.575	149.120	115.532	1273773	0
+maps	optimized	warm	distinct-mixed	whole	16	221.353	413.480	1260.063	1417.989	115.532	1273773	0
+maps	optimized	warm	range4	range4	96	20.169	47.832	20.211	47.868	21.502	316840	0
+maps	optimized	warm	range64	range64	96	39.510	78.722	39.635	78.806	36.144	452981	0
+maps	optimized	warm	whole	whole	16	47.667	69.475	351.850	406.757	639.345	6601169	0
+maps	optimized-sequential	cold	whole	whole	8	9.679	11.082	329.309	419.927	605.581	0	2314240
+maps	optimized-sequential	warm	whole	whole	16	3.929	10.365	318.850	363.350	579.047	0	0
+readline	legacy	cold	range4	range4	16	19.323	42.132	19.373	42.190	23.275	425984	2029824
+readline	legacy	cold	range64	range64	16	31.505	48.837	31.637	48.947	34.442	524288	2352896
+readline	legacy	cold	whole	whole	8	207.433	217.099	377.382	411.985	693.581	8508253	3751936
+readline	legacy	warm	distinct-mixed	range4	64	19.338	40.699	19.347	40.721	102.893	1559008	0
+readline	legacy	warm	distinct-mixed	range64	32	44.239	67.963	44.268	68.010	102.893	1559008	0
+readline	legacy	warm	distinct-mixed	whole	16	765.811	953.014	1256.513	1355.115	102.893	1559008	0
+readline	legacy	warm	range4	range4	96	9.295	26.841	9.331	26.867	11.097	360448	0
+readline	legacy	warm	range64	range64	96	22.589	45.622	22.660	46.690	23.534	557056	0
+readline	legacy	warm	whole	whole	16	181.339	264.487	345.095	431.107	645.280	8508253	0
+readline	legacy-sequential	cold	whole	whole	8	74.276	103.714	382.599	419.764	671.559	0	3753984
+readline	legacy-sequential	warm	whole	whole	16	55.388	69.762	334.309	370.311	611.125	0	0
+readline	optimized	cold	range4	range4	16	15.387	33.811	15.431	33.876	19.248	303895	1537280
+readline	optimized	cold	range64	range64	16	27.219	40.501	27.335	40.580	29.167	403816	2294016
+readline	optimized	cold	whole	whole	8	162.630	175.719	287.168	328.969	538.529	8508253	3753984
+readline	optimized	warm	distinct-mixed	range4	64	15.529	33.568	15.542	33.591	80.703	1474024	0
+readline	optimized	warm	distinct-mixed	range64	32	32.794	109.309	32.831	109.349	80.703	1474024	0
+readline	optimized	warm	distinct-mixed	whole	16	567.915	698.385	971.745	1059.205	80.703	1474024	0
+readline	optimized	warm	range4	range4	96	7.860	17.931	7.897	17.957	8.914	252994	0
+readline	optimized	warm	range64	range64	96	18.170	34.123	18.226	34.256	19.799	406290	0
+readline	optimized	warm	whole	whole	16	158.450	190.678	270.024	311.479	512.304	8508253	0
+readline	optimized-sequential	cold	whole	whole	8	57.862	69.639	317.385	347.688	542.215	0	3753984
+readline	optimized-sequential	warm	whole	whole	16	40.760	53.992	272.102	338.504	503.374	0	0

@@ -39,3 +39,10 @@ incumbent schedule as well as the ordinary indexed reader.
 The alternative exact-prefix map, request-wide shared index and GF7
 transition table remain historical research code at `f74e2a6`.
 No held-out measurements were read before this freeze.
+
+The initial exact results and telemetry are preserved separately.
+A service race check found that HTTP EOF could precede the source
+observer's final callback. Commit `03bebb9` drains the server
+before taking counter snapshots, outside latency and CPU timing.
+The published primary receipts rerun both original orders with
+the corrected observation boundary.
