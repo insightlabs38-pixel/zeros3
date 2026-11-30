@@ -41,3 +41,14 @@ on both families in all five sizes. Do not change the catalogs in
 response to libiconv results. Treat a larger gap between the
 page-free relaxation and fixed-page closure as a carried-basis
 cost within this catalog, with no claim for other representations.
+
+## Physical page audit
+
+The inherited DF8 placement budgets 32 KiB of decision directory
+entries. Encoded page bytes can exceed that estimate. The final
+qualification enforces the registered 32 KiB serialized ceiling
+in the DF9 arms, while the DF8 incumbent still uses its historical
+layout. It verifies the old and capped page payload lists byte for
+byte on every frozen libiconv catalog. The two affected coarse
+libsamplerate development arms are rerun with the ceiling. The
+candidate matcher, prices, order and held-out policy stay frozen.

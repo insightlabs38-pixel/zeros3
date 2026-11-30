@@ -12,7 +12,7 @@
 | [DF6](DF6/README.md) | NEGATIVE-WITH-EVIDENCE | Callable exact window projection, with no storage or access advantage over the strongest native controls. |
 | [DF7](DF7/README.md) | INTEGRATED | Qualified opt-in numeric basis publication and closure, with independent BF16 and optimizer-state evidence. |
 | [DF8](DF8/README.md) | INTEGRATED | Opt-in detached DEFLATE decision cells with independently replicated retention and signed-read results. |
-| [DF9](DF9/PREREGISTRATION.md) | OPEN | Preregistered fixed-catalog global page charges and independent detached DEFLATE lifecycle comparisons. |
+| [DF9](DF9/README.md) | NEGATIVE-WITH-EVIDENCE | Fixed-catalog global page accounting exposed carried-basis costs without full-history allocation gains. |
 
 The Grand Frontier baseline is `f02fa499fc88f273ce2455e41712cc484afe86c0`.
 

@@ -34,8 +34,13 @@ native limit regression.
 export ZEROS3_DF9_DEVELOPMENT="$scratch/dev"
 export ZEROS3_DF8_CONFIRMATION="$scratch/df8-confirmation"
 export ZEROS3_DF8_OLD_READER="$scratch/zeros3-df8"
+export ZEROS3_DF9_CONFIRMATION="$scratch/confirm-b"
+python3 testing-harnesses/deep-frontier/DF8/fetch.py confirmation "$ZEROS3_DF8_CONFIRMATION"
+git show 3078fff:zeros3.go > "$scratch/zeros3-df8.go"
+go build -o "$ZEROS3_DF8_OLD_READER" "$scratch/zeros3-df8.go"
+go test -count=1 -v -run '^TestDF9(CatalogPageDiagnostics|IsolatedReadHeap)$' -timeout 7m .
 go test -race -count=1 -v \
-  -run '^(TestDF9(ClosureExhaustive|BoundedPublication|SelectedClosureTransfer)|TestDF8NativeDetachedLimits)$' \
+  -run '^(TestDF9(ClosureExhaustive|SharedPageRebate|BoundedPublication|SelectedClosureTransfer|PerTargetParseFallback)|TestDF8NativeDetachedLimits)$' \
   -timeout 7m .
 go build -o "$scratch/zeros3" zeros3.go
 ```
@@ -45,3 +50,15 @@ The store placement receipts include physical file block counts.
 The first development receipt was collected before adding traced
 reads and the independent CDC-fallback control. Use the final
 receipt for monitored phases and exact lane aliases.
+
+The original development receipts preserve the inherited directory
+budget. The later 32 KiB byte-ceiling audit compares every frozen
+libiconv page record before and after the guard. To reproduce the
+two affected development layouts after applying the physical cap:
+
+```sh
+ZEROS3_DF9_DEVELOPMENT="$scratch/dev" go test -v -count=1 \
+  -run '^TestDF9PageAwareDevelopment$/^libsamplerate$/^(2048|4096)$' -timeout 8m .
+ZEROS3_DF9_LANES=cell1024-visible go test -race -v -count=1 \
+  -run '^TestDF9PageAwareDevelopment$/^tzdata$/^1024$/^visible$' -timeout 4m .
+```
