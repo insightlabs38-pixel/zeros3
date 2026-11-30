@@ -410,3 +410,67 @@ func TestDF13Confirmation(t *testing.T) {
 		})
 	}
 }
+
+// Reprice exactly the same native jq selection once snapshot expiry makes
+// the earlier visible bases hidden. This keeps discovery and planner
+// policy fixed across the transition.
+func TestDF13RetentionRecovery(t *testing.T) {
+	root := os.Getenv("ZEROS3_DF13_CONFIRM")
+	if root == "" {
+		t.Skip("set ZEROS3_DF13_CONFIRM to acquired fixture directory")
+	}
+	objects := df13ConfirmationObjects(t, root, "jq")
+	l := newAuthLab(t)
+	l.s.writeBinaryManifests = true
+	mustOK(t, l.s.ensureFeature(agFeature))
+	for _, object := range objects {
+		l.put(object.key, object.raw)
+	}
+	ctx := t.Context()
+	p := df13Policy()
+	optimize := func() OptimizeReport {
+		report, err := l.s.AuthorityOptimize(ctx, p)
+		mustOK(t, err)
+		if report.Failed != 0 {
+			t.Fatalf("DF13 replan failed: %+v", report.Changes)
+		}
+		return report
+	}
+	finish := func() {
+		_, err := l.s.finishAuthorityArchivePlacement(ctx, 0, true, 0)
+		mustOK(t, err)
+	}
+	optimize()
+	finish()
+	last := objects[len(objects)-1]
+	entries, err := l.s.captureSnapshotEntries("b", "version")
+	mustOK(t, err)
+	snapshot := newUUIDv7()
+	mustOK(t, l.s.publishSnapshot(snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion,
+		SnapshotID: snapshot, CreatedAt: time.Now().UTC(), SourceBucket: "b", SourcePrefix: "version", Entries: entries}))
+	for _, object := range objects[:len(objects)-1] {
+		mustOK(t, l.s.DeleteObject("b", object.key))
+		delete(l.want, object.key)
+	}
+	l.offline(func() {
+		_, err := pruneHistoryStore(l.dir, historyPruneOptions{Bucket: "b", KeepLast: pruneKeep(0)}, true)
+		mustOK(t, err)
+	})
+	finish()
+	l.verifyOK("DF13 pinned snapshot")
+	mustOK(t, l.s.deleteSnapshot(snapshot))
+	finish()
+	l.offline(func() {})
+	l.verifyOK("DF13 source retirement before replan")
+	before, _, _ := fb13Allocation(t, l.dir)
+	df8ControlReceipt(t, l, "jq-retention", "region-reprice", "pruned", len(objects), last)
+	ioStart, start := satCounterFile("/proc/self/io"), fb13CPU()
+	report := optimize()
+	finish()
+	l.offline(func() {})
+	l.verifyOK("DF13 source retirement after replan")
+	after, _, _ := fb13Allocation(t, l.dir)
+	df0Log(t, "DF13_REPRICE", map[string]any{"before": before, "after": after, "report": report,
+		"cpu_ns": (fb13CPU() - start).Nanoseconds(), "io": satDiff(ioStart, satCounterFile("/proc/self/io"))})
+	df8SignedHistoryRead(t, l, "jq-retention", "region-reprice", "repriced", 1, last)
+}

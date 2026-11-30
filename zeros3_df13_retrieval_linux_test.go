@@ -592,9 +592,12 @@ func TestDF13DiagnosedQuery(t *testing.T) {
 		t.Skip("set ZEROS3_DF13_CONFIRM to acquired fixture directory")
 	}
 	objects := df13ConfirmationObjects(t, root, "jq")
-	for _, lane := range []string{"pairs-trim", "economic-trim", "economic-residual"} {
+	for _, lane := range []string{"pairs-trim", "economic-trim", "economic-residual", "region-two-no-verify"} {
 		t.Run(lane, func(t *testing.T) {
-			hook := df13Hook(t, "jq-diagnosis", lane, lane == "pairs-trim", lane != "pairs-trim", true, 2)
+			var hook func(*rgGraph, int32) rgCandSet
+			if lane != "region-two-no-verify" {
+				hook = df13Hook(t, "jq-diagnosis", lane, lane == "pairs-trim", lane != "pairs-trim", true, 2)
+			}
 			df13Native(t, "jq-diagnosis", lane, objects, hook)
 		})
 	}
