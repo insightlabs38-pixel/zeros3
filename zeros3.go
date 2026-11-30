@@ -54203,10 +54203,20 @@ type repDFbitReader struct {
 	src  io.Reader // streaming source; data is then a refillable buffer
 	base int64     // bytes of src preceding data[0]
 	rerr error
+	bulk bool // bounded in-memory replay reservoir
 }
 
 // Port source: zeros3-z3/deflate/bits.go
 func (b *repDFbitReader) fill() {
+	if b.bulk && b.nacc <= 56 && len(b.data)-b.pos >= 8 {
+		bytes := (64 - b.nacc) / 8
+		width := 8 * bytes
+		word := binary.LittleEndian.Uint64(b.data[b.pos:])
+		b.acc |= (word & (uint64(1)<<width - 1)) << b.nacc
+		b.pos += int(bytes)
+		b.nacc += width
+		return
+	}
 	for b.nacc <= 56 {
 		if b.pos >= len(b.data) {
 			if b.src == nil || !b.refill() {
@@ -55937,16 +55947,20 @@ func (a *repIRPredStats) add(b repIRPredStats) {
 
 // Port source: zeros3-z3/ir/predict.go
 type repIRwindow struct {
-	plain     []byte
-	base, end int // window covers [base, end); candidates are searched at positions in [start, end)
-	prof      *repIRProfile
-	head      [1 << 16]int32
-	prev      [32768]int32
-	inserted  int // next position to insert
-	work      int64
-	budget    int64
-	ent       [2]repIRcentry // two-entry candidate cache (pos and its lookahead)
-	nextEvict int
+	plain      []byte
+	base, end  int // window covers [base, end); candidates are searched at positions in [start, end)
+	prof       *repIRProfile
+	head       [1 << 16]int32
+	prev       [32768]int32
+	inserted   int // next position to insert
+	work       int64
+	budget     int64
+	ent        [2]repIRcentry // two-entry candidate cache (pos and its lookahead)
+	nextEvict  int
+	exact      *repIRexactChain // optional reader-only secondary chain
+	dense      *repIRdenseChain // optional chronological bucket layout
+	denseShift int
+	ownDense   bool
 }
 
 // Port source: zeros3-z3/ir/predict.go
@@ -55958,7 +55972,20 @@ var repIRwindowPool = sync.Pool{New: func() any { return &repIRwindow{} }}
 
 // Port source: zeros3-z3/ir/predict.go
 // release returns the window to the pool; it must not be used afterwards.
-func (w *repIRwindow) release() { w.plain, w.prof = nil, nil; repIRwindowPool.Put(w) }
+func (w *repIRwindow) release() {
+	w.plain, w.prof = nil, nil
+	if w.exact != nil {
+		repIRexactPool.Put(w.exact)
+		w.exact = nil
+	}
+	if w.dense != nil {
+		if w.ownDense {
+			w.dense.release()
+		}
+		w.dense, w.ownDense = nil, false
+	}
+	repIRwindowPool.Put(w)
+}
 
 // Port source: zeros3-z3/ir/predict.go
 type repIRcentry struct {
@@ -55983,6 +56010,35 @@ func repIRhashAt(b []byte, q, n int) uint32 {
 
 // Port source: zeros3-z3/ir/predict.go
 func repIRnewWindow(plain []byte, start, plainLen int, prof *repIRProfile) *repIRwindow {
+	return repIRnewWindowMode(plain, start, plainLen, prof, repIRChainLegacy)
+}
+
+type repIRChainMode uint8
+
+const (
+	repIRChainLegacy repIRChainMode = iota
+	repIRChainPrefix
+	repIRChainDense
+	repIRChainShared
+)
+
+func repIRArchiveChains() repIRChainMode {
+	switch os.Getenv("ZEROS3_ARCHIVE_EXACT_CHAINS") {
+	case "1":
+		return repIRChainPrefix
+	case "dense":
+		return repIRChainDense
+	case "shared":
+		return repIRChainShared
+	}
+	return repIRChainLegacy
+}
+
+func repIRnewWindowMode(plain []byte, start, plainLen int, prof *repIRProfile, mode repIRChainMode) *repIRwindow {
+	return repIRnewWindowIndexed(plain, start, plainLen, prof, mode, nil, 0)
+}
+
+func repIRnewWindowIndexed(plain []byte, start, plainLen int, prof *repIRProfile, mode repIRChainMode, shared *repIRdenseChain, plainBase int) *repIRwindow {
 	w := repIRwindowPool.Get().(*repIRwindow)
 	// Every new unit starts with empty heads; stale previous links are unreachable.
 	clear(w.head[:])
@@ -56001,6 +56057,21 @@ func repIRnewWindow(plain []byte, start, plainLen int, prof *repIRProfile) *repI
 		w.inserted = from
 		w.emuWarm(from, start)
 		return w
+	}
+	if (mode == repIRChainDense || mode == repIRChainShared) && prof.MaxInsert == 0 {
+		if shared != nil {
+			w.dense, w.denseShift = shared, plainBase-shared.from
+		} else {
+			w.dense = repIRdensePool.Get().(*repIRdenseChain)
+			w.dense.build(w.plain[w.base:w.end], w.base, prof.HashLen)
+			w.denseShift, w.ownDense = -w.base, true
+		}
+		return w
+	}
+	if mode == repIRChainPrefix {
+		w.exact = repIRexactPool.Get().(*repIRexactChain)
+		clear(w.exact.latest)
+		clear(w.exact.position[:])
 	}
 	if prof.MaxInsert > 0 && start > w.base {
 		w.simulateWindow(start)
@@ -56041,8 +56112,12 @@ func (w *repIRwindow) insertTo(limit int) {
 			continue
 		}
 		h := repIRhashAt(w.plain, q, n)
-		w.prev[q&32767] = w.headGet(h)
-		w.headSet(h, int32(q-w.base+1))
+		if w.exact == nil {
+			w.prev[q&32767] = w.headGet(h)
+			w.headSet(h, int32(q-w.base+1))
+		} else {
+			w.exactInsert(q, h)
+		}
 	}
 	if limit > w.inserted {
 		w.inserted = limit
@@ -56077,13 +56152,19 @@ func (w *repIRwindow) search(pos, capLen int) ([]repIRcand, int, bool) {
 		}
 	}
 	n := w.prof.HashLen
-	w.insertTo(pos)
+	if w.dense == nil {
+		w.insertTo(pos)
+	}
 	e := &w.ent[w.nextEvict]
 	w.nextEvict ^= 1
 	e.valid = false
 	out := e.buf[:0]
 	lmax := 0
-	if capLen >= n && pos+n <= w.end {
+	if capLen >= n && pos+n <= w.end && w.dense != nil {
+		out, lmax = w.denseCandidates(out, pos, capLen)
+	} else if capLen >= n && pos+n <= w.end && w.exact != nil {
+		out, lmax = w.exactCandidates(out, pos, capLen)
+	} else if capLen >= n && pos+n <= w.end {
 		h := repIRhashAt(w.plain, pos, n)
 		q := int(w.headGet(h))
 		// The chain walk is the analysis hot loop: everything it needs is held in locals.
@@ -56132,6 +56213,166 @@ func (w *repIRwindow) search(pos, capLen int) ([]repIRcand, int, bool) {
 	}
 	e.pos, e.valid, e.n, e.lmax = pos, true, len(out), lmax
 	return out, lmax, true
+}
+
+// For all-insertion profiles the old ring represents a static
+// chronological list for each hash. Store those lists contiguously.
+type repIRdenseChain struct {
+	positions, ordinal []int32
+	from, to, hashLen  int
+	starts             [1 << 16]int32
+}
+
+var repIRdensePool = sync.Pool{New: func() any { return new(repIRdenseChain) }}
+
+func (d *repIRdenseChain) release() {
+	if cap(d.positions) <= 256<<10 {
+		repIRdensePool.Put(d)
+	}
+}
+
+func (d *repIRdenseChain) build(plain []byte, from, hashLen int) {
+	d.from, d.to, d.hashLen = from, from+len(plain), hashLen
+	count := max(0, len(plain)-hashLen+1)
+	clear(d.starts[:])
+	if cap(d.positions) < count {
+		d.positions, d.ordinal = make([]int32, count), make([]int32, count)
+	}
+	d.positions, d.ordinal = d.positions[:count], d.ordinal[:count]
+	for i := range d.ordinal {
+		h := repIRhashAt(plain, i, hashLen)
+		d.starts[h]++
+		d.ordinal[i] = int32(h)
+	}
+	var end int32
+	for h, size := range d.starts {
+		end += size
+		d.starts[h] = end
+	}
+	// Reverse scatter turns cumulative ends into starts and preserves time.
+	for i := len(d.ordinal) - 1; i >= 0; i-- {
+		h := d.ordinal[i]
+		d.starts[h]--
+		at := d.starts[h]
+		d.positions[at], d.ordinal[i] = int32(i), at
+	}
+}
+
+func (w *repIRwindow) denseCandidates(out []repIRcand, pos, capLen int) ([]repIRcand, int) {
+	d, prof, plain := w.dense, w.prof, w.plain
+	h := repIRhashAt(plain, pos, prof.HashLen)
+	end := int(d.ordinal[pos+w.denseShift])
+	first := max(int(d.starts[h]), end-prof.MaxChain)
+	candidates := d.positions[first:end]
+	lmax := 0
+	work := w.work
+	minPos := max(w.base, pos-32768)
+	for i := len(candidates) - 1; i >= 0; i-- {
+		at := int(candidates[i]) - w.denseShift
+		if at < minPos {
+			break
+		}
+		if prof.Frontier && lmax >= prof.HashLen && lmax < capLen && plain[at+lmax] != plain[pos+lmax] {
+			work++
+			continue
+		}
+		length := repIRmatchLen(plain, at, pos, capLen)
+		work += int64(length) + 1
+		if length < prof.HashLen {
+			continue
+		}
+		lmax = max(lmax, length)
+		if !prof.Frontier || length == lmax && (len(out) == 0 || out[len(out)-1].length < length) {
+			if len(out) < prof.MaxCand {
+				out = append(out, repIRcand{pos - at, length})
+			}
+		}
+		if prof.Nice > 0 && length >= prof.Nice {
+			break
+		}
+	}
+	w.work = work
+	return out, lmax
+}
+
+// The rank in the original hash bucket preserves the chain limit even
+// when a walk skips collisions. The exact heads are bounded by the ring.
+type repIRexactChain struct {
+	latest         map[uint32]int32
+	position, rank [32768]int32
+}
+
+var repIRexactPool = sync.Pool{New: func() any {
+	return &repIRexactChain{latest: make(map[uint32]int32)}
+}}
+
+func repIRprefix(p []byte, pos, n int) uint32 {
+	key := uint32(p[pos]) | uint32(p[pos+1])<<8 | uint32(p[pos+2])<<16
+	if n == 4 {
+		key |= uint32(p[pos+3]) << 24
+	}
+	return key
+}
+
+func (w *repIRwindow) exactInsert(q int, h uint32) {
+	x, slot := w.exact, q&32767
+	if old := x.position[slot]; old != 0 {
+		key := repIRprefix(w.plain, w.base+int(old)-1, w.prof.HashLen)
+		if x.latest[key] == old {
+			delete(x.latest, key)
+		}
+	}
+	key := repIRprefix(w.plain, q, w.prof.HashLen)
+	id, rank := int32(q-w.base+1), w.headGet(h)+1
+	w.prev[slot] = x.latest[key]
+	x.latest[key], x.position[slot], x.rank[slot] = id, id, rank
+	w.headSet(h, rank)
+}
+
+func (w *repIRwindow) exactCandidates(out []repIRcand, pos, capLen int) ([]repIRcand, int) {
+	prof, plain, x := w.prof, w.plain, w.exact
+	n := prof.HashLen
+	h := repIRhashAt(plain, pos, n)
+	head := int(w.headGet(h))
+	steps, visited, lmax := min(head, prof.MaxChain), 0, 0
+	for q := x.latest[repIRprefix(plain, pos, n)]; q != 0; {
+		at := w.base + int(q) - 1
+		dist := pos - at
+		if dist <= 0 || dist > 32768 {
+			break
+		}
+		slot := at & 32767
+		ordinal := head - int(x.rank[slot]) + 1
+		if ordinal > steps {
+			break
+		}
+		visited++
+		if prof.Frontier && lmax >= n && lmax < capLen && plain[at+lmax] != plain[pos+lmax] {
+			w.work++
+		} else {
+			length := n + repIRmatchLen(plain, at+n, pos+n, capLen-n)
+			w.work += int64(length) + 1
+			lmax = max(length, lmax)
+			if !prof.Frontier || length == lmax && (len(out) == 0 || out[len(out)-1].length < length) {
+				if len(out) < prof.MaxCand {
+					out = append(out, repIRcand{dist, length})
+				}
+			}
+			if prof.Nice > 0 && length >= prof.Nice {
+				steps = ordinal
+				break
+			}
+		}
+		next := w.prev[slot]
+		if next >= q {
+			break
+		}
+		q = next
+	}
+	// Collisions may charge less. A conservative refusal is retried by
+	// the original counter before it becomes a decoder error.
+	w.work += int64((steps - visited) * n)
+	return out, lmax
 }
 
 // Port source: zeros3-z3/ir/predict.go
@@ -56488,6 +56729,22 @@ func (p *repIRpredictor) encode(runs []repIRRun, start, plainLen int, cost *[rep
 
 // Port source: zeros3-z3/ir/predict.go
 func (p *repIRpredictor) decodeUnit(data []byte, start, plainLen int) ([]repIRRun, error) {
+	return p.decodeUnitMode(data, start, plainLen, repIRChainLegacy)
+}
+
+func (p *repIRpredictor) decodeUnitMode(data []byte, start, plainLen int, mode repIRChainMode) ([]repIRRun, error) {
+	runs, err := p.decodeUnitAttempt(data, start, plainLen, mode)
+	if mode == repIRChainPrefix && errors.Is(err, repIRErrLimit) {
+		return p.decodeUnitAttempt(data, start, plainLen, repIRChainLegacy)
+	}
+	return runs, err
+}
+
+func (p *repIRpredictor) decodeUnitAttempt(data []byte, start, plainLen int, mode repIRChainMode) ([]repIRRun, error) {
+	return p.decodeUnitIndexed(data, start, plainLen, mode, nil, 0)
+}
+
+func (p *repIRpredictor) decodeUnitIndexed(data []byte, start, plainLen int, mode repIRChainMode, shared *repIRdenseChain, plainBase int) ([]repIRRun, error) {
 	if len(data) < 1 || repIRCodec(data[0]&15) != repIRPred {
 		return nil, repIRcorrupt("predictive unit header")
 	}
@@ -56498,7 +56755,7 @@ func (p *repIRpredictor) decodeUnit(data []byte, start, plainLen int) ([]repIRRu
 	if start < 0 || start+plainLen > len(p.plain) {
 		return nil, repIRcorrupt("unit outside plaintext")
 	}
-	w, m := p.newState(start, plainLen)
+	w, m := repIRnewWindowIndexed(p.plain, start, plainLen, p.prof, mode, shared, plainBase), repIRnewPredModel(p.prof)
 	defer w.release()
 	io := &repIRrcio{dec: repIRnewDecoder(data[1:])}
 	var runs []repIRRun
@@ -58082,7 +58339,8 @@ func (e *repIRstreamEnc) drain(keep int) error {
 // Port source: zeros3-z3/ir/stream.go
 // StreamDecodeOptions bound the streaming reconstruction.
 type repIRStreamDecodeOptions struct {
-	MaxUnitPlain int // largest unit (plaintext bytes) accepted; default 1 MiB
+	chains       repIRChainMode // opt-in archive reader acceleration
+	MaxUnitPlain int            // largest unit (plaintext bytes) accepted; default 1 MiB
 	// Workers is how many units are decoded ahead of the token writer (0: up to four, bounded by GOMAXPROCS; 1: on
 	// the writing goroutine). A unit decodes from the plaintext alone, so the output is identical for any value.
 	Workers int
@@ -58235,7 +58493,7 @@ func repIRReconstructStream(w io.Writer, skel []byte, unit func(i int) ([]byte, 
 			k, rel, plainLen := nextIssue, int(startPos[nextIssue]-wbase), u.PlainLen
 			job := func() {
 				defer close(d.done)
-				if d.runs, d.err = repIRnewPredictor(pl, 0).decodeUnit(data, rel, plainLen); d.err != nil {
+				if d.runs, d.err = repIRnewPredictor(pl, 0).decodeUnitMode(data, rel, plainLen, opt.chains); d.err != nil {
 					d.err = fmt.Errorf("unit %d: %w", k, d.err)
 				}
 			}
@@ -62568,6 +62826,7 @@ func (gzipDecoder) Decode(c *repCall) error {
 	if c.env.gzipReplay != nil {
 		opt = *c.env.gzipReplay
 	}
+	opt.chains = repIRArchiveChains()
 	opt.UnitBits = repSeekSums(g.seek)
 	err = repIRReconstructStream(c.W, skel, func(i int) ([]byte, error) {
 		if i < 0 || i >= len(units) {
@@ -63137,12 +63396,13 @@ func repPlainRole(r repRole) bool { return r == repDerived || r == repBody }
 // repPlainWin reads the semantic plaintext from the derived child by range, keeping the latest window so the
 // overlapping warm-up windows of consecutive units are read once. Returned slices are valid until the next call.
 type repPlainWin struct {
-	c    *repCall
-	body io.ReaderAt // B8: the plaintext is a body reference
-	size int64
-	lo   int64
-	buf  []byte
-	tr   *repCodecTrace
+	c      *repCall
+	body   io.ReaderAt // B8: the plaintext is a body reference
+	size   int64
+	lo     int64
+	buf    []byte
+	tr     *repCodecTrace
+	narrow bool // request-scoped explicit plaintext extents
 }
 
 const (
@@ -63162,7 +63422,10 @@ func (p *repPlainWin) at(from, to int64) ([]byte, error) {
 		if d := from - p.lo; d > repPlainKeep {
 			p.buf, p.lo = p.buf[:copy(p.buf, p.buf[d:])], from
 		}
-		end := min(p.size, max(to, hi+repPlainAhead))
+		end := to
+		if !p.narrow {
+			end = min(p.size, max(to, hi+repPlainAhead))
+		}
 		if p.body != nil {
 			n := int(end - hi)
 			p.buf = slices.Grow(p.buf, n)
@@ -63299,7 +63562,15 @@ func (z *gzSeek) deflate(c *repCall, a, b int64, w io.Writer) error {
 	if err != nil {
 		return err
 	}
-	tk := &gzTokens{z: z, c: c, pw: pw, tr: tr}
+	if b-a <= 64<<10 && os.Getenv("ZEROS3_ARCHIVE_NARROW_PLAIN") == "1" {
+		pw.narrow = true
+	}
+	tk := &gzTokens{z: z, c: c, pw: pw, tr: tr, chains: repIRArchiveChains()}
+	if tk.chains == repIRChainShared && b-a < 32<<10 {
+		tk.chains = repIRChainDense
+	}
+	defer tk.close()
+	reuseBlock := os.Getenv("ZEROS3_ARCHIVE_BLOCK_REUSE") == "1"
 	u0 := sort.Search(len(z.bits), func(i int) bool { return z.bits[i]/8 >= a }) - 1
 	var startBit int64
 	first, bi := 0, 0
@@ -63373,9 +63644,14 @@ func (z *gzSeek) deflate(c *repCall, a, b int64, w io.Writer) error {
 				}
 				next++
 			}
-			x, err := tk.at(t)
-			if err != nil {
-				return err
+			var x repDFToken
+			if m.Pred && reuseBlock {
+				x = buf[t-z.btok[bi]]
+			} else {
+				x, err = tk.at(t)
+				if err != nil {
+					return err
+				}
 			}
 			if err := sw.Token(x); err != nil {
 				return err
@@ -63406,13 +63682,15 @@ func (z *gzSeek) deflate(c *repCall, a, b int64, w io.Writer) error {
 
 // gzTokens decodes units on demand, keeping the last few (a predicted header revisits its block's units).
 type gzTokens struct {
-	z    *gzSeek
-	c    *repCall
-	pw   *repPlainWin
-	tr   *repCodecTrace
-	keys [8]int
-	toks [8][]repDFToken
-	n, k int // units held; index of the current one
+	chains repIRChainMode
+	z      *gzSeek
+	c      *repCall
+	pw     *repPlainWin
+	tr     *repCodecTrace
+	keys   [8]int
+	toks   [8][]repDFToken
+	n, k   int // units held; index of the current one
+	shared [2]*repIRdenseChain
 }
 
 func (g *gzTokens) at(t int) (repDFToken, error) {
@@ -63445,6 +63723,35 @@ func (g *gzTokens) at(t int) (repDFToken, error) {
 	return toks[t-g.z.utok[u]], nil
 }
 
+func (g *gzTokens) close() {
+	for _, d := range g.shared {
+		if d != nil {
+			d.release()
+		}
+	}
+}
+
+func (g *gzTokens) sharedChain(data []byte, base, end int64) *repIRdenseChain {
+	if g.chains != repIRChainShared || len(data) == 0 || int(data[0]>>4) >= len(repIRProfiles) || end-base > 256<<10 {
+		return nil
+	}
+	prof := repIRProfiles[data[0]>>4]
+	if prof.MaxInsert != 0 || prof.Emu != 0 {
+		return nil
+	}
+	slot := &g.shared[prof.HashLen-3]
+	if *slot != nil && (*slot).from <= int(base) && int(end) <= (*slot).to {
+		return *slot
+	}
+	if *slot == nil {
+		*slot = repIRdensePool.Get().(*repIRdenseChain)
+	}
+	// Index only bytes the plaintext reader already fetched.
+	last := min(g.pw.lo+int64(len(g.pw.buf)), base+256<<10)
+	(*slot).build(g.pw.buf[base-g.pw.lo:last-g.pw.lo], int(base), prof.HashLen)
+	return *slot
+}
+
 func (g *gzTokens) decode(k int, toks []repDFToken) ([]repDFToken, error) {
 	u, start := g.z.sk.Units[k], g.z.upos[k]
 	wbase := max(0, start-repIRwarmMax)
@@ -63457,7 +63764,12 @@ func (g *gzTokens) decode(k int, toks []repDFToken) ([]repDFToken, error) {
 		return nil, err
 	}
 	rel := int(start - wbase)
-	runs, err := repIRnewPredictor(pl, 0).decodeUnit(data, rel, u.PlainLen)
+	var runs []repIRRun
+	if chain := g.sharedChain(data, wbase, start+int64(u.PlainLen)); chain != nil {
+		runs, err = repIRnewPredictor(pl, 0).decodeUnitIndexed(data, rel, u.PlainLen, g.chains, chain, int(wbase))
+	} else {
+		runs, err = repIRnewPredictor(pl, 0).decodeUnitMode(data, rel, u.PlainLen, g.chains)
+	}
 	if err != nil {
 		return nil, fmt.Errorf("%w: gzip unit %d: %v", errRepCorrupt, k, err)
 	}
@@ -83588,6 +83900,57 @@ func translateMatchAtDistance(token repDFToken, distance int) repDFToken {
 }
 
 func translateReplayFrameMode(data []byte, f translateFrame, tables []translateSourceBlock, load func(int, int) ([]byte, error), mode byte) ([]byte, error) {
+	return translateReplayFrameWith(data, f, tables, load, mode, translateReplayLegacy)
+}
+
+type translateReplayStrategy uint8
+
+const (
+	translateReplayLegacy translateReplayStrategy = iota
+	translateReplayBulk
+	translateReplayFused
+)
+
+func translateReadStrategy() translateReplayStrategy {
+	switch os.Getenv("ZEROS3_TRANSLATE_TRANSITION") {
+	case "bulk":
+		return translateReplayBulk
+	case "fused":
+		return translateReplayFused
+	}
+	return translateReplayLegacy
+}
+
+type translateLiteralTransition struct {
+	word           uint32
+	in, out, count uint8
+}
+
+func translateLiteralTable(l *repDFdecoder, target *repDFencoder) *[1 << repDFfastBits]translateLiteralTransition {
+	table := new([1 << repDFfastBits]translateLiteralTransition)
+	for prefix, v := range l.fast {
+		sym, n := int(v>>4), uint8(v&15)
+		if n == 0 || sym >= 256 || sym >= len(target.len) || target.len[sym] == 0 {
+			continue
+		}
+		m := translateLiteralTransition{uint32(target.code[sym]), n, target.len[sym], 1}
+		if n < repDFfastBits {
+			v2 := l.fast[prefix>>n]
+			sym2, n2 := int(v2>>4), uint8(v2&15)
+			if n2 != 0 && n+n2 <= repDFfastBits && sym2 < 256 && sym2 < len(target.len) && target.len[sym2] != 0 {
+				m.word |= uint32(target.code[sym2]) << m.out
+				m.in += n2
+				m.out += target.len[sym2]
+				m.count++
+			}
+		}
+		table[prefix] = m
+	}
+	return table
+}
+
+func translateReplayFrameWith(data []byte, f translateFrame, tables []translateSourceBlock,
+	load func(int, int) ([]byte, error), mode byte, strategy translateReplayStrategy) ([]byte, error) {
 	if f.Start < 0 || f.End <= f.Start || f.End-f.Start > translateMaxFrameBits || len(data) > translateMaxFramePacket {
 		return nil, errDeflateTranslate
 	}
@@ -83621,8 +83984,12 @@ func translateReplayFrameMode(data []byte, f translateFrame, tables []translateS
 	if tokens < 1 || tokens > 1<<20 {
 		return nil, errDeflateTranslate
 	}
-	type tablePair struct{ l, d *repDFdecoder }
+	type tablePair struct {
+		l, d     *repDFdecoder
+		literals *[1 << repDFfastBits]translateLiteralTransition
+	}
 	cached := map[int]tablePair{}
+	literalBudget := 8
 	emit := func(t repDFToken) error {
 		sym := t.Sym()
 		if sym == 256 || sym > 285 || sym < 256 && uint32(t) != uint32(sym) {
@@ -83678,7 +84045,7 @@ func translateReplayFrameMode(data []byte, f translateFrame, tables []translateS
 			if !litOK || !distOK {
 				return nil, errDeflateTranslate
 			}
-			pair = tablePair{l, d}
+			pair = tablePair{l: l, d: d}
 			cached[index] = pair
 		}
 		lo, hi := offset/8, (offset+bits+7)/8
@@ -83686,7 +84053,7 @@ func translateReplayFrameMode(data []byte, f translateFrame, tables []translateS
 		if err != nil {
 			return nil, err
 		}
-		r := repDFbitReader{data: raw}
+		r := repDFbitReader{data: raw, bulk: strategy != translateReplayLegacy}
 		if _, err := r.bits(uint(offset % 8)); err != nil {
 			return nil, err
 		}
@@ -83700,7 +84067,32 @@ func translateReplayFrameMode(data []byte, f translateFrame, tables []translateS
 				return nil, errDeflateTranslate
 			}
 		}
-		for i := range count {
+		if literalBudget > 0 && strategy == translateReplayFused && count >= 256 && (mode == 0 || relative) && pair.literals == nil {
+			pair.literals = translateLiteralTable(pair.l, w.le)
+			literalBudget--
+			cached[index] = pair
+		}
+		for i := 0; i < count; {
+			if pair.literals != nil && (mode == 0 || relative) && (events == 0 || i < next) {
+				if r.nacc < repDFmaxCodeLen {
+					r.fill()
+				}
+				m := pair.literals[r.acc&(1<<repDFfastBits-1)]
+				n := int(m.count)
+				if n > 0 && uint(m.in) <= r.nacc && i+n <= count && (events == 0 || i+n <= next) {
+					w.bw.putWord(uint64(m.word), uint(m.out))
+					if w.bw.err != nil {
+						return nil, w.bw.err
+					}
+					if w.BitPos() > int64(start+f.End-f.Start) {
+						return nil, errDeflateTranslate
+					}
+					r.acc >>= m.in
+					r.nacc -= uint(m.in)
+					i += n
+					continue
+				}
+			}
 			token, err := translateNext(&r, pair.l, pair.d)
 			if err != nil {
 				return nil, err
@@ -83735,6 +84127,7 @@ func translateReplayFrameMode(data []byte, f translateFrame, tables []translateS
 			if err := emit(token); err != nil {
 				return nil, err
 			}
+			i++
 		}
 		if r.bitPos() != int64(offset%8+bits) {
 			return nil, errDeflateTranslate
@@ -83942,6 +84335,7 @@ func (p *deflateTranslatePlan) readContext(ctx context.Context, start, length, w
 		}
 		return result, nil
 	}
+	strategy := translateReadStrategy()
 	prior := 0
 	for _, f := range m.Frames {
 		if f.Start != prior || f.End <= f.Start || f.End > m.DeflateLen*8 {
@@ -83960,7 +84354,7 @@ func (p *deflateTranslatePlan) readContext(ctx context.Context, start, length, w
 			return nil, work, err
 		}
 		work += int64(len(program))
-		output, err := translateReplayFrameMode(program, f, m.SourceTables, load, p.mode)
+		output, err := translateReplayFrameWith(program, f, m.SourceTables, load, p.mode, strategy)
 		if err != nil {
 			return nil, work, err
 		}

@@ -1,0 +1,226 @@
+
+lua-archive-range4
+File: baseline.test
+Build ID: 1555cc7c5ebe2ca9240ef3021cfacf12bf732653
+Type: cpu
+Time: 2026-11-29 20:42:23 EST
+Duration: 749.89ms, Total samples = 780ms (104.02%)
+Showing nodes accounting for 780ms, 100% of 780ms total
+Showing top 18 nodes out of 93
+      flat  flat%   sum%        cum   cum%
+     540ms 69.23% 69.23%      580ms 74.36%  zeros3.(*repIRwindow).search
+      40ms  5.13% 74.36%       40ms  5.13%  zeros3.repIRmatchLen
+      30ms  3.85% 78.21%      650ms 83.33%  zeros3.(*repIRpredictor).token
+      20ms  2.56% 80.77%       20ms  2.56%  runtime.futex
+      20ms  2.56% 83.33%      680ms 87.18%  zeros3.(*repIRpredictor).decodeUnit
+      10ms  1.28% 84.62%       10ms  1.28%  internal/runtime/syscall/linux.Syscall6
+      10ms  1.28% 85.90%       10ms  1.28%  runtime.(*sysMemStat).add
+      10ms  1.28% 87.18%       10ms  1.28%  runtime.heapArenaOf
+      10ms  1.28% 88.46%       10ms  1.28%  runtime.memclrNoHeapPointers
+      10ms  1.28% 89.74%       10ms  1.28%  runtime.memmove
+      10ms  1.28% 91.03%       10ms  1.28%  runtime.typePointers.next
+      10ms  1.28% 92.31%      720ms 92.31%  zeros3.(*gzTokens).at
+      10ms  1.28% 93.59%      710ms 91.03%  zeros3.(*gzTokens).decode
+      10ms  1.28% 94.87%       10ms  1.28%  zeros3.(*repIRwindow).insertTo
+      10ms  1.28% 96.15%       10ms  1.28%  zeros3.repDFDistBase (inline)
+      10ms  1.28% 97.44%       10ms  1.28%  zeros3.repDFLengthBase (inline)
+      10ms  1.28% 98.72%       20ms  2.56%  zeros3.repIRdistCodeOf (inline)
+      10ms  1.28%   100%       20ms  2.56%  zeros3.repIRlengthCode (inline)
+
+lua-archive-whole
+File: baseline.test
+Build ID: 1555cc7c5ebe2ca9240ef3021cfacf12bf732653
+Type: cpu
+Time: 2026-11-29 20:42:25 EST
+Duration: 933.31ms, Total samples = 950ms (101.79%)
+Showing nodes accounting for 930ms, 97.89% of 950ms total
+Showing top 18 nodes out of 75
+      flat  flat%   sum%        cum   cum%
+     560ms 58.95% 58.95%      720ms 75.79%  zeros3.(*repIRwindow).search
+     100ms 10.53% 69.47%      100ms 10.53%  zeros3.(*repIRwindow).insertTo
+      50ms  5.26% 74.74%       50ms  5.26%  zeros3.repIRmatchLen
+      40ms  4.21% 78.95%      840ms 88.42%  zeros3.(*repIRpredictor).token
+      30ms  3.16% 82.11%       40ms  4.21%  zeros3.repIRdistCodeOf (inline)
+      20ms  2.11% 84.21%      930ms 97.89%  zeros3.(*gzSeek).deflate
+      20ms  2.11% 86.32%       20ms  2.11%  zeros3.repIRrunBucket (inline)
+      10ms  1.05% 87.37%       10ms  1.05%  compress/flate.(*dictDecoder).writeByte (inline)
+      10ms  1.05% 88.42%       10ms  1.05%  runtime.(*bucket).mp
+      10ms  1.05% 89.47%       10ms  1.05%  runtime.asyncPreempt
+      10ms  1.05% 90.53%       10ms  1.05%  runtime.futex
+      10ms  1.05% 91.58%       10ms  1.05%  runtime.madvise
+      10ms  1.05% 92.63%       10ms  1.05%  runtime.memclrNoHeapPointers
+      10ms  1.05% 93.68%       10ms  1.05%  zeros3.(*repDFStreamWriter).BitPos (inline)
+      10ms  1.05% 94.74%       20ms  2.11%  zeros3.(*repDFbitWriter).putWord
+      10ms  1.05% 95.79%       10ms  1.05%  zeros3.(*repIRbitModel).update (inline)
+      10ms  1.05% 96.84%       20ms  2.11%  zeros3.(*repIRdecoder).decode
+      10ms  1.05% 97.89%       10ms  1.05%  zeros3.repDFDistBase (inline)
+
+curl-archive-range4
+File: baseline.test
+Build ID: 1555cc7c5ebe2ca9240ef3021cfacf12bf732653
+Type: cpu
+Time: 2026-11-29 20:42:52 EST
+Duration: 903.27ms, Total samples = 920ms (101.85%)
+Showing nodes accounting for 870ms, 94.57% of 920ms total
+Showing top 18 nodes out of 132
+      flat  flat%   sum%        cum   cum%
+     470ms 51.09% 51.09%      550ms 59.78%  zeros3.(*repIRwindow).search
+      50ms  5.43% 56.52%      130ms 14.13%  compress/flate.(*decompressor).huffmanBlock
+      50ms  5.43% 61.96%       50ms  5.43%  zeros3.repIRmatchLen
+      40ms  4.35% 66.30%       60ms  6.52%  compress/flate.(*decompressor).huffSym
+      40ms  4.35% 70.65%       40ms  4.35%  runtime.memmove
+      40ms  4.35% 75.00%       50ms  5.43%  zeros3.(*repIRwindow).insertTo
+      30ms  3.26% 78.26%       30ms  3.26%  runtime.memclrNoHeapPointers
+      30ms  3.26% 81.52%      600ms 65.22%  zeros3.(*repIRpredictor).token
+      20ms  2.17% 83.70%       20ms  2.17%  bytes.(*Reader).ReadByte
+      20ms  2.17% 85.87%       20ms  2.17%  crypto/internal/fips140/sha256.blockSHANI
+      10ms  1.09% 86.96%       10ms  1.09%  compress/flate.(*decompressor).moreBits
+      10ms  1.09% 88.04%       10ms  1.09%  compress/flate.(*dictDecoder).writeByte (inline)
+      10ms  1.09% 89.13%       10ms  1.09%  encoding/binary.Uvarint
+      10ms  1.09% 90.22%       10ms  1.09%  internal/runtime/syscall/linux.Syscall6
+      10ms  1.09% 91.30%       10ms  1.09%  runtime.(*bucket).mp
+      10ms  1.09% 92.39%       10ms  1.09%  runtime.(*mheap).allocMSpanLocked
+      10ms  1.09% 93.48%       10ms  1.09%  runtime.(*moduledata).textAddr
+      10ms  1.09% 94.57%       10ms  1.09%  runtime.stackcache_clear
+
+curl-archive-whole
+File: baseline.test
+Build ID: 1555cc7c5ebe2ca9240ef3021cfacf12bf732653
+Type: cpu
+Time: 2026-11-29 20:42:54 EST
+Duration: 7.03s, Total samples = 13.55s (192.78%)
+Showing nodes accounting for 12.56s, 92.69% of 13.55s total
+Dropped 144 nodes (cum <= 0.07s)
+Showing top 18 nodes out of 55
+      flat  flat%   sum%        cum   cum%
+     8.80s 64.94% 64.94%     10.24s 75.57%  zeros3.(*repIRwindow).search
+     0.77s  5.68% 70.63%      1.07s  7.90%  zeros3.(*repIRwindow).insertTo
+     0.70s  5.17% 75.79%      0.75s  5.54%  zeros3.repIRmatchLen
+     0.37s  2.73% 78.52%     11.63s 85.83%  zeros3.(*repIRpredictor).token
+     0.26s  1.92% 80.44%      0.27s  1.99%  zeros3.(*repDFbitWriter).putWord
+     0.25s  1.85% 82.29%      0.25s  1.85%  zeros3.repIRhashAt (inline)
+     0.23s  1.70% 83.99%      0.26s  1.92%  zeros3.repIRdistCodeOf (inline)
+     0.20s  1.48% 85.46%      0.38s  2.80%  zeros3.(*repIRdecoder).decode
+     0.14s  1.03% 86.49%      0.14s  1.03%  runtime.memclrNoHeapPointers
+     0.11s  0.81% 87.31%      0.11s  0.81%  runtime.memmove
+     0.11s  0.81% 88.12%     12.95s 95.57%  zeros3.(*gzTokens).at
+     0.11s  0.81% 88.93%      0.11s  0.81%  zeros3.(*repIRbitModel).update (inline)
+     0.10s  0.74% 89.67%      0.10s  0.74%  zeros3.repDFLengthBase (inline)
+     0.09s  0.66% 90.33%     13.45s 99.26%  zeros3.(*gzSeek).deflate
+     0.09s  0.66% 91.00%      0.09s  0.66%  zeros3.repIRrunBucket (inline)
+     0.08s  0.59% 91.59%      0.08s  0.59%  runtime.asyncPreempt
+     0.08s  0.59% 92.18%     12.84s 94.76%  zeros3.(*gzTokens).decode
+     0.07s  0.52% 92.69%      0.07s  0.52%  zeros3.(*repIRbitModel).p (inline)
+
+libiconv-archive-range4
+File: baseline.test
+Build ID: 1555cc7c5ebe2ca9240ef3021cfacf12bf732653
+Type: cpu
+Time: 2026-11-29 20:43:46 EST
+Duration: 1.22s, Total samples = 1.23s (100.65%)
+Showing nodes accounting for 1.14s, 92.68% of 1.23s total
+Showing top 18 nodes out of 130
+      flat  flat%   sum%        cum   cum%
+     0.76s 61.79% 61.79%      0.80s 65.04%  zeros3.(*repIRwindow).search
+     0.04s  3.25% 65.04%      0.04s  3.25%  bytes.(*Reader).ReadByte
+     0.04s  3.25% 68.29%      0.08s  6.50%  compress/flate.(*decompressor).huffSym
+     0.04s  3.25% 71.54%      0.16s 13.01%  compress/flate.(*decompressor).huffmanBlock
+     0.04s  3.25% 74.80%      0.04s  3.25%  zeros3.repIRmatchLen
+     0.03s  2.44% 77.24%      0.03s  2.44%  runtime.memclrNoHeapPointers
+     0.03s  2.44% 79.67%      0.03s  2.44%  runtime.memmove
+     0.02s  1.63% 81.30%      0.03s  2.44%  compress/flate.(*dictDecoder).tryWriteCopy (inline)
+     0.02s  1.63% 82.93%      0.02s  1.63%  crypto/internal/fips140/sha256.blockSHANI
+     0.02s  1.63% 84.55%      0.02s  1.63%  runtime.(*sweepLocked).sweep
+     0.02s  1.63% 86.18%      0.86s 69.92%  zeros3.(*repIRpredictor).token
+     0.02s  1.63% 87.80%      0.03s  2.44%  zeros3.(*repIRwindow).insertTo
+     0.01s  0.81% 88.62%      0.01s  0.81%  compress/flate.(*dictDecoder).writeByte (inline)
+     0.01s  0.81% 89.43%      0.01s  0.81%  runtime.(*bucket).mp
+     0.01s  0.81% 90.24%      0.01s  0.81%  runtime.futex
+     0.01s  0.81% 91.06%      0.01s  0.81%  runtime.heapArenaOf
+     0.01s  0.81% 91.87%      0.01s  0.81%  runtime.mallocgcSmallScanNoHeaderSC4
+     0.01s  0.81% 92.68%      0.01s  0.81%  runtime.mallocgcSmallScanNoHeaderSC5
+
+libiconv-archive-whole
+File: baseline.test
+Build ID: 1555cc7c5ebe2ca9240ef3021cfacf12bf732653
+Type: cpu
+Time: 2026-11-29 20:43:48 EST
+Duration: 15.02s, Total samples = 28.67s (190.82%)
+Showing nodes accounting for 27.07s, 94.42% of 28.67s total
+Dropped 195 nodes (cum <= 0.14s)
+Showing top 18 nodes out of 38
+      flat  flat%   sum%        cum   cum%
+    21.69s 75.65% 75.65%     24.30s 84.76%  zeros3.(*repIRwindow).search
+     1.64s  5.72% 81.37%      1.68s  5.86%  zeros3.repIRmatchLen
+     0.90s  3.14% 84.51%      1.25s  4.36%  zeros3.(*repIRwindow).insertTo
+     0.49s  1.71% 86.22%     26.11s 91.07%  zeros3.(*repIRpredictor).token
+     0.30s  1.05% 87.27%      0.33s  1.15%  zeros3.(*repDFbitWriter).putWord
+     0.26s  0.91% 88.18%      0.26s  0.91%  runtime.memclrNoHeapPointers
+     0.24s  0.84% 89.01%      0.30s  1.05%  zeros3.repIRdistCodeOf (inline)
+     0.23s   0.8% 89.82%      0.23s   0.8%  zeros3.repIRhashAt (inline)
+     0.21s  0.73% 90.55%      0.52s  1.81%  zeros3.(*repIRdecoder).decode
+     0.19s  0.66% 91.21%      0.19s  0.66%  zeros3.(*repIRbitModel).p (inline)
+     0.17s  0.59% 91.80%     27.76s 96.83%  zeros3.(*gzTokens).decode
+     0.15s  0.52% 92.33%     26.98s 94.11%  zeros3.(*repIRpredictor).decodeUnit
+     0.15s  0.52% 92.85%      0.16s  0.56%  zeros3.(*repIRwindow).headGet (inline)
+     0.13s  0.45% 93.30%      0.47s  1.64%  zeros3.(*repDFStreamWriter).Token
+     0.10s  0.35% 93.65%      0.62s  2.16%  zeros3.(*repIRrcio).bit
+     0.09s  0.31% 93.97%     27.85s 97.14%  zeros3.(*gzTokens).at
+     0.07s  0.24% 94.21%     28.48s 99.34%  zeros3.(*gzSeek).deflate
+     0.06s  0.21% 94.42%      0.24s  0.84%  compress/flate.(*decompressor).huffmanBlock
+
+lua-relative-whole
+File: baseline.test
+Build ID: 1555cc7c5ebe2ca9240ef3021cfacf12bf732653
+Type: cpu
+Time: 2026-11-29 20:42:26 EST
+Duration: 144.59ms, Total samples = 150ms (103.74%)
+Showing nodes accounting for 150ms, 100% of 150ms total
+Showing top 18 nodes out of 43
+      flat  flat%   sum%        cum   cum%
+      50ms 33.33% 33.33%       50ms 33.33%  zeros3.(*repDFbitReader).fill
+      20ms 13.33% 46.67%       90ms 60.00%  zeros3.translateNext
+      20ms 13.33% 60.00%      130ms 86.67%  zeros3.translateReplayFrameMode
+      10ms  6.67% 66.67%       10ms  6.67%  compress/flate.(*huffmanDecoder).init
+      10ms  6.67% 73.33%       10ms  6.67%  crypto/internal/fips140/sha256.blockSHANI
+      10ms  6.67% 80.00%       10ms  6.67%  runtime.persistentalloc
+      10ms  6.67% 86.67%       10ms  6.67%  zeros3.(*repDFbitReader).bits
+      10ms  6.67% 93.33%       20ms 13.33%  zeros3.(*repDFbitWriter).putWord
+      10ms  6.67%   100%       60ms 40.00%  zeros3.(*repDFdecoder).decode
+         0     0%   100%       10ms  6.67%  compress/flate.(*decompressor).Read
+         0     0%   100%       10ms  6.67%  compress/flate.(*decompressor).nextBlock
+         0     0%   100%       10ms  6.67%  compress/flate.(*decompressor).readHuffman
+         0     0%   100%       10ms  6.67%  crypto/internal/fips140/sha256.(*Digest).Write
+         0     0%   100%       10ms  6.67%  crypto/internal/fips140/sha256.block
+         0     0%   100%       10ms  6.67%  crypto/sha256.Sum256
+         0     0%   100%       10ms  6.67%  io.ReadAtLeast
+         0     0%   100%       10ms  6.67%  io.ReadFull
+         0     0%   100%       10ms  6.67%  runtime.growslice
+
+curl-relative-whole
+File: baseline.test
+Build ID: 1555cc7c5ebe2ca9240ef3021cfacf12bf732653
+Type: cpu
+Time: 2026-11-29 20:43:04 EST
+Duration: 1.50s, Total samples = 1580ms (105.60%)
+Showing nodes accounting for 1420ms, 89.87% of 1580ms total
+Showing top 18 nodes out of 148
+      flat  flat%   sum%        cum   cum%
+     180ms 11.39% 11.39%      180ms 11.39%  compress/flate.(*decompressor).huffSym
+     150ms  9.49% 20.89%      150ms  9.49%  crypto/internal/fips140/sha256.blockSHANI
+     140ms  8.86% 29.75%      390ms 24.68%  zeros3.translateNext
+     140ms  8.86% 38.61%      290ms 18.35%  zeros3.translateWriteToken
+     120ms  7.59% 46.20%      160ms 10.13%  zeros3.(*repDFbitWriter).putWord
+      90ms  5.70% 51.90%      170ms 10.76%  zeros3.(*repDFdecoder).decode
+      80ms  5.06% 56.96%       80ms  5.06%  zeros3.(*repDFbitReader).fill
+      70ms  4.43% 61.39%       70ms  4.43%  zeros3.(*deflateTranslatePlan).readContext.func1
+      70ms  4.43% 65.82%       80ms  5.06%  zeros3.(*repDFbitReader).bits
+      70ms  4.43% 70.25%      390ms 24.68%  zeros3.translateReplayFrameMode.func1
+      50ms  3.16% 73.42%       50ms  3.16%  encoding/binary.Uvarint (inline)
+      50ms  3.16% 76.58%     1040ms 65.82%  zeros3.translateReplayFrameMode
+      40ms  2.53% 79.11%       40ms  2.53%  runtime.madvise
+      40ms  2.53% 81.65%       40ms  2.53%  runtime.memmove
+      40ms  2.53% 84.18%       50ms  3.16%  zeros3.repDFbuildDecoder
+      30ms  1.90% 86.08%       30ms  1.90%  runtime.memclrNoHeapPointers
+      30ms  1.90% 87.97%       30ms  1.90%  zeros3.(*repDFStreamWriter).BitPos (inline)
+      30ms  1.90% 89.87%       80ms  5.06%  zeros3.(*repWireReader).uv
