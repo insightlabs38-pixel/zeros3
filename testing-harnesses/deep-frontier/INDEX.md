@@ -16,6 +16,7 @@
 | [DF10](DF10/README.md) | INTEGRATED | Format-preserving opt-in archive replay, independently verified CPU and signed-access gains. |
 | [DF11](DF11/README.md) | INTEGRATED | Opt-in exact dynamic headers and work-priced archive predictors, independently confirmed. |
 | [DF12](DF12/README.md) | NEGATIVE-WITH-EVIDENCE | Native storage controls beat the hierarchical catalogs. Exact concat subtree seeking qualified as an opt-in reader. |
+| [DF13](DF13/PREREGISTRATION.md) | OPEN | Native discovery opportunity, asymmetric retrieval and physical candidate value. |
 
 The Grand Frontier baseline is `f02fa499fc88f273ce2455e41712cc484afe86c0`.
 
