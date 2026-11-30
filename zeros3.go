@@ -54021,6 +54021,96 @@ func concatReadRange(c *repCall, off, n int64, w io.Writer) error {
 	return nil
 }
 
+// concatTreeRangeReader plans only the overlapping branches of an authenticated
+// unframed concat tree. Other derived members retain the ordinary fallback.
+func concatTreeRangeReader(c *repCall, off, n int64) (func(io.Writer) error, error) {
+	if off < 0 || n < 0 || off > c.Rep.Size || n > c.Rep.Size-off {
+		return nil, errRepMismatch
+	}
+	type leaf struct {
+		member *repMember
+		start  int64
+		end    int64
+	}
+	var leaves []leaf
+	work := newRepDecodeWork(n)
+	var collect func(*repObject, int, [][32]byte, int64, int64) (bool, error)
+	collect = func(rep *repObject, depth int, path [][32]byte, start, end int64) (bool, error) {
+		if rep.Kind != repKindConcat {
+			return false, nil
+		}
+		if err := work.enterMetadata(rep); err != nil {
+			return false, err
+		}
+		var pos int64
+		for i := range rep.Members {
+			if pos >= end {
+				break
+			}
+			m := &rep.Members[i]
+			next := pos + m.Size
+			if next > start && pos < next {
+				if err := work.step(1); err != nil {
+					return false, err
+				}
+				lo, hi := max(start-pos, 0), min(end-pos, m.Size)
+				switch m.Role {
+				case repStored:
+					load := hi - lo
+					if m.Size <= repDirectMax {
+						load = m.Size
+					}
+					if err := work.reserveBytes(load); err != nil {
+						return false, err
+					}
+					leaves = append(leaves, leaf{m, lo, hi})
+				case repDerived:
+					if len(m.Frame.Prefix) != 0 || m.Frame.Zeros != 0 {
+						return false, nil
+					}
+					child, err := c.env.load(m.Child, depth+1, path)
+					if err != nil {
+						return false, err
+					}
+					if child.Size != m.Size {
+						return false, errRepMismatch
+					}
+					if ok, err := collect(child, depth+1, append(path, m.Child), lo, hi); !ok || err != nil {
+						return ok, err
+					}
+				default:
+					return false, nil
+				}
+			}
+			pos = next
+		}
+		return true, nil
+	}
+	if ok, err := collect(c.Rep, c.depth, c.path, off, off+n); !ok || err != nil {
+		return nil, err
+	}
+	return func(w io.Writer) error {
+		for _, span := range leaves {
+			if span.member.Size > repDirectMax {
+				if err := concatLargeRange(c, span.member, 0, span.start, span.end, w); err != nil {
+					return err
+				}
+				continue
+			}
+			b, err := c.getExact(span.member.SHA, span.member.Size)
+			if err != nil {
+				return err
+			}
+			if wrote, err := w.Write(b[span.start:span.end]); err != nil {
+				return err
+			} else if int64(wrote) != span.end-span.start {
+				return io.ErrShortWrite
+			}
+		}
+		return nil
+	}, nil
+}
+
 // concatLargeRange serves part of a virtual member by reading only the bytes
 // asked for; every physical chunk read is verified by the Source, and the member
 // digest is not re-checked (this is a range, not the whole component).
@@ -63145,6 +63235,9 @@ func repRangeReader(c *repCall, off, n int64) (func(w io.Writer) error, error) {
 	case repKindConcat:
 		if concatRangeSupported(c.Rep, off, off+n) {
 			return func(w io.Writer) error { return concatReadRange(c, off, n, w) }, nil
+		}
+		if os.Getenv("ZEROS3_CONCAT_TREE_RANGES") == "1" {
+			return concatTreeRangeReader(c, off, n)
 		}
 	case repKindGzip, repKindZstd:
 		sk, err := repSeekerOf(c)
