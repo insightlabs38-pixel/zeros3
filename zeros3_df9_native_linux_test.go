@@ -379,7 +379,7 @@ func df9Compare(t *testing.T, root, split string, reverse bool) {
 						price := newCompressor(true)
 						catalog, err := buildDetachedDeflateCatalog(ctx, inputs, plans, size, price)
 						mustOK(t, err)
-						pages, table, err := detachedDeflateMakePages(ctx, catalog.cells)
+						pages, table, err := detachedDeflateMakePagesBounded(ctx, catalog.cells, 32<<10)
 						mustOK(t, err)
 						frames, priced := df9BuildFrames(t, plans, pages, price)
 						last := slices.Index(roots, len(objects)-1)

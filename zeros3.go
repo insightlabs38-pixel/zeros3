@@ -84408,6 +84408,12 @@ func detachedDeflateUses(source *repDFStream, prior translateCatalog, catalog *d
 }
 
 func detachedDeflateMakePages(ctx context.Context, cells []*detachedDeflateCell) ([][]byte, translateSourceBlock, error) {
+	return detachedDeflateMakePagesBounded(ctx, cells, 0)
+}
+
+// The optional byte limit bounds serialized pages in addition to the
+// incumbent directory budget. Zero preserves the DF8 layout.
+func detachedDeflateMakePagesBounded(ctx context.Context, cells []*detachedDeflateCell, byteLimit int) ([][]byte, translateSourceBlock, error) {
 	table := translateSourceBlock{Lit: repDFfixedLitL, Dist: repDFfixedDstL}
 	if len(cells) == 0 {
 		return nil, table, nil
@@ -84450,11 +84456,6 @@ func detachedDeflateMakePages(ctx context.Context, cells []*detachedDeflateCell)
 			if err := ctx.Err(); err != nil {
 				return nil, table, err
 			}
-			if logical > 0 && logical+cell.directory > 32<<10 {
-				pages = append(pages, page)
-				page, logical = nil, 0
-			}
-			cell.page, cell.bit = len(pages), len(page)*8
 			cell.positions = make([]int, len(cell.tokens)+1)
 			var coded bytes.Buffer
 			w := repDFNewStreamWriter(&coded)
@@ -84474,6 +84475,15 @@ func detachedDeflateMakePages(ctx context.Context, cells []*detachedDeflateCell)
 			if err := w.Finish(0, uint8((8-w.BitPos()%8)%8)); err != nil {
 				return nil, table, err
 			}
+			if byteLimit > 0 && coded.Len() > byteLimit {
+				return nil, table, errRepLimit
+			}
+			if logical > 0 && (logical+cell.directory > 32<<10 ||
+				byteLimit > 0 && len(page)+coded.Len() > byteLimit) {
+				pages = append(pages, page)
+				page, logical = nil, 0
+			}
+			cell.page, cell.bit = len(pages), len(page)*8
 			page = append(page, coded.Bytes()...)
 			logical += cell.directory
 		}
