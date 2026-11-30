@@ -75190,20 +75190,21 @@ type OptimizePolicy struct {
 	SparseFiles          bool                                `json:"sparse_files,omitempty"`
 	Region               rsParams                            `json:"-"`
 	discover             func(g *rgGraph, v int32) rgCandSet // research hook: replaces discovery (oracles)
-	recordBlock          int64                               // research: price record files in this allocation unit
-	noRestrictedStart    bool                                // ablation: the B6 search without the single-base start
-	StageReps            bool                                `json:"stage_reps,omitempty"`  // B6 behaviour: stage every representation candidate while planning
-	Canonical            bool                                `json:"canonical,omitempty"`   // B8: canonical streams of codec containers
-	Executables          bool                                `json:"executables,omitempty"` // B9: normalized ELF/PE executables (with Canonical)
-	Splice               bool                                `json:"splice,omitempty"`      // B10: deep streams of tar, Parquet and SST contents
-	B7Search             bool                                `json:"b7_search,omitempty"`   // B8 ablation: the B7 search (no group starts, exact search or incumbent)
-	noZip                bool                                // ablation: no ZIP adapter
-	recordGroup          int64                               // research (B8-G): price record files as grouped entries (exact bytes + this overhead)
-	canonNoDelta         bool                                // ablation: canonical streams only as CDC
-	spliceNoRep          bool                                // B10 ablation: deep streams decode no nested container
-	spliceNoPage         bool                                // B10 ablation: deep streams decode no page or block
-	spliceNoDelta        bool                                // B10 ablation: deep streams only as CDC
-	spliceAll            bool                                // B10 ablation: decode nested containers other objects also hold
+	observeDiscovery     func(g *rgGraph, v int32, found rgCandSet)
+	recordBlock          int64 // research: price record files in this allocation unit
+	noRestrictedStart    bool  // ablation: the B6 search without the single-base start
+	StageReps            bool  `json:"stage_reps,omitempty"`  // B6 behaviour: stage every representation candidate while planning
+	Canonical            bool  `json:"canonical,omitempty"`   // B8: canonical streams of codec containers
+	Executables          bool  `json:"executables,omitempty"` // B9: normalized ELF/PE executables (with Canonical)
+	Splice               bool  `json:"splice,omitempty"`      // B10: deep streams of tar, Parquet and SST contents
+	B7Search             bool  `json:"b7_search,omitempty"`   // B8 ablation: the B7 search (no group starts, exact search or incumbent)
+	noZip                bool  // ablation: no ZIP adapter
+	recordGroup          int64 // research (B8-G): price record files as grouped entries (exact bytes + this overhead)
+	canonNoDelta         bool  // ablation: canonical streams only as CDC
+	spliceNoRep          bool  // B10 ablation: deep streams decode no nested container
+	spliceNoPage         bool  // B10 ablation: deep streams decode no page or block
+	spliceNoDelta        bool  // B10 ablation: deep streams only as CDC
+	spliceAll            bool  // B10 ablation: decode nested containers other objects also hold
 }
 
 // rgProfiles are operating points, not universal constants: see testing-harnesses/next/b6.
@@ -77017,6 +77018,9 @@ func (g *rgGraph) generate(ctx context.Context) error {
 						}
 					}
 				}
+			}
+			if pol.observeDiscovery != nil {
+				pol.observeDiscovery(g, v, cs)
 			}
 			if len(cs.singles) == 0 && len(cs.multi) == 0 {
 				continue
