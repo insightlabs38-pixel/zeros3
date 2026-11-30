@@ -52003,6 +52003,8 @@ func (b *repBuilder) encodeGzip(src io.ReaderAt, size int64) (*repObject, error)
 	}()
 	var sink *repCodecSink
 	var stats *repIRStreamStats
+	workPrice, _ := strconv.ParseUint(os.Getenv("ZEROS3_ARCHIVE_WORK_PRICE"), 10, 31)
+	explicit := os.Getenv("ZEROS3_ARCHIVE_EXPLICIT_HEADERS") == "1"
 	for _, mode := range []string{"", "balanced", "fast"} {
 		if err = f.Truncate(0); err != nil {
 			return nil, err
@@ -52011,7 +52013,7 @@ func (b *repBuilder) encodeGzip(src io.ReaderAt, size int64) (*repObject, error)
 			return nil, err
 		}
 		sink = &repCodecSink{b: b, plain: f, max: min(int64(MaxGzipInflated), size*MaxGzipRatio+4096), digest: sha256.New()}
-		stats, _, err = repIREncodeStream(io.NewSectionReader(src, int64(len(header)), size-int64(len(header))), repIRStreamConfig{Target: 16 << 10, Profile: repIRAutoProfile, Mode: mode}, sink)
+		stats, _, err = repIREncodeStream(io.NewSectionReader(src, int64(len(header)), size-int64(len(header))), repIRStreamConfig{Target: 16 << 10, Profile: repIRAutoProfile, Mode: mode, ExplicitDynamic: explicit, WorkPrice: int64(workPrice)}, sink)
 		if err == nil || !errors.Is(err, repIRErrLimit) {
 			break
 		}
@@ -57770,10 +57772,12 @@ func repIRExpandLengths(m *repIRBlockMeta) (lit, dist []uint8) {
 // Port source: zeros3-z3/ir/stream.go
 // StreamConfig configures EncodeStream.
 type repIRStreamConfig struct {
-	Target       int   // token-run unit target in plaintext bytes (default 16 KiB)
-	Profile      uint8 // predictor profile, or AutoProfile
-	NoHeaderPred bool
-	Mode         string // profile set for AutoProfile: ratio | balanced | fast
+	Target          int   // token-run unit target in plaintext bytes (default 16 KiB)
+	Profile         uint8 // predictor profile, or AutoProfile
+	NoHeaderPred    bool
+	Mode            string // profile set for AutoProfile: ratio | balanced | fast
+	ExplicitDynamic bool   // keep exact dynamic headers at the existing restart points
+	WorkPrice       int64  // predictor work allowed per byte saved (zero keeps size-only profile selection)
 	// Auto profile: units 0..ProbeFirst-1 and every ProbeEvery-th unit are
 	// encoded with every profile and the smallest wins until the next probe.
 	ProbeFirst, ProbeEvery int
@@ -58066,7 +58070,7 @@ func (e *repIRstreamEnc) EndBlock(b *repDFBlock, tokens int) error {
 		m.NTokens = tokens
 		if b.Kind == repDFDynamic {
 			m.HLIT, m.HDIST, m.HCLEN, m.CLLens, m.CLSyms = e.cur.HLIT, e.cur.HDIST, e.cur.HCLEN, e.cur.CLLens, e.cur.CLSyms
-			if !e.cfg.NoHeaderPred && !e.over {
+			if !e.cfg.NoHeaderPred && !e.cfg.ExplicitDynamic && !e.over {
 				blk := e.cur
 				blk.Tokens, blk.PlainLen = e.toks, e.blkPlain
 				if repIRblockPredicted(&blk) {
@@ -58086,6 +58090,13 @@ func (e *repIRstreamEnc) EndBlock(b *repDFBlock, tokens int) error {
 
 // Port source: zeros3-z3/ir/stream.go
 // flushUnit encodes the open unit (if any) and hands it to the sink.
+func repIRProfileScore(size int, work, price int64) int64 {
+	if price <= 0 {
+		return int64(size)
+	}
+	return int64(size)*price + work
+}
+
 func (e *repIRstreamEnc) flushUnit() error {
 	e.size, e.pend = 0, false
 	if e.unitTok == 0 {
@@ -58099,7 +58110,7 @@ func (e *repIRstreamEnc) flushUnit() error {
 	plain := e.win.Read(wbase, e.unitPos+int64(plainLen))
 	rel := int(e.unitPos - wbase)
 	k := e.nunits
-	probe := e.cfg.Profile == repIRAutoProfile && (k < e.cfg.ProbeFirst || k%e.cfg.ProbeEvery == 0)
+	probe := e.cfg.Profile == repIRAutoProfile && (e.cfg.WorkPrice > 0 || k < e.cfg.ProbeFirst || k%e.cfg.ProbeEvery == 0)
 	job := &repIRunitJob{k: k, plain: plain, rel: rel, plainLen: plainLen, runs: e.runs, done: make(chan struct{})}
 	if e.workers > 1 { // the ring is overwritten as the parse continues
 		job.plain, job.runs = repIRcloneBuf(plain), slices.Clone(e.runs)
@@ -58108,12 +58119,25 @@ func (e *repIRstreamEnc) flushUnit() error {
 	case probe:
 		// every profile on the same unit; the smallest wins (the first of equals) and rules the units up to the next probe
 		ids := repIRModeProfiles(e.cfg.Mode)
-		res := make([][]byte, len(ids))
+		if e.cfg.WorkPrice > 0 {
+			ids = slices.Clone(ids)
+			for _, id := range []uint8{8, 10, 12} {
+				if !slices.Contains(ids, id) {
+					ids = append(ids, id)
+				}
+			}
+		}
+		type result struct {
+			data  []byte
+			stats repIRPredStats
+		}
+		res := make([]result, len(ids))
 		var wg sync.WaitGroup
 		for n, id := range ids {
 			run := func() {
-				if d, err := repIRnewPredictor(job.plain, id).encode(job.runs, rel, plainLen, nil); err == nil {
-					res[n] = d
+				p := repIRnewPredictor(job.plain, id)
+				if d, err := p.encode(job.runs, rel, plainLen, nil); err == nil {
+					res[n] = result{d, p.Stats}
 				}
 			}
 			if e.workers > 1 {
@@ -58131,10 +58155,16 @@ func (e *repIRstreamEnc) flushUnit() error {
 		if e.workers > 1 {
 			repIRfreeBuf(job.plain)
 		}
-		bestSize := int(^uint(0) >> 1)
-		for n, d := range res {
-			if d != nil && len(d) < bestSize {
-				bestSize, job.data, e.curProf = len(d), d, ids[n]
+		best := int64(math.MaxInt64)
+		for n, r := range res {
+			if r.data == nil {
+				continue
+			}
+			if v := repIRProfileScore(len(r.data), r.stats.Work, e.cfg.WorkPrice); v < best {
+				best, job.data, e.curProf = v, r.data, ids[n]
+				if e.cfg.WorkPrice > 0 {
+					job.pred = r.stats
+				}
 			}
 		}
 		if job.data == nil {
