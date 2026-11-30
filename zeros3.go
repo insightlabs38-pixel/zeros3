@@ -75191,6 +75191,7 @@ type OptimizePolicy struct {
 	Region               rsParams                            `json:"-"`
 	discover             func(g *rgGraph, v int32) rgCandSet // research hook: replaces discovery (oracles)
 	observeDiscovery     func(g *rgGraph, v int32, found rgCandSet)
+	compiledBases        func(g *rgGraph, v int32, earlier []int32) []int32
 	recordBlock          int64 // research: price record files in this allocation unit
 	noRestrictedStart    bool  // ablation: the B6 search without the single-base start
 	StageReps            bool  `json:"stage_reps,omitempty"`  // B6 behaviour: stage every representation candidate while planning
@@ -77115,6 +77116,9 @@ func (g *rgGraph) compiledOpts(ctx context.Context, m *authMigrator, eligible []
 				if !slices.Contains(bases, u) && (at <= 6 || votes[u] > 0) {
 					bases = append(bases, u)
 				}
+			}
+			if g.pol.compiledBases != nil {
+				bases = g.pol.compiledBases(g, v, prior)
 			}
 			for _, u := range bases {
 				if retainedBytes >= retainedLimit {

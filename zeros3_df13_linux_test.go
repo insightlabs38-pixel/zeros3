@@ -6,6 +6,7 @@ import (
 	"archive/tar"
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"fmt"
 	"io"
 	"maps"
@@ -33,7 +34,7 @@ func df13Eligible(g *rgGraph, v int32) []int32 {
 	var bases []int32
 	for i, base := range g.nodes {
 		u := int32(i)
-		if u != v && base.live && base.obj != nil && base.obj.bucket == nd.obj.bucket &&
+		if u != v && (base.live || base.canon != nil) && base.obj != nil && base.obj.bucket == nd.obj.bucket &&
 			base.sk != nil && base.size <= xdMaxObject && g.canonOrderOK(v, u) {
 			bases = append(bases, u)
 		}
@@ -126,6 +127,15 @@ func df13Native(t *testing.T, family, lane string, objects []df0Object, hook fun
 			p.discover = df13Exhaustive
 		case "chronology":
 			p.discover = df13Chronological
+		case "region-two":
+			p.Candidates = 2
+		case "native-mixed", "native-mixed-oracle":
+			p.AllowRep, p.CodecReplay, p.HardCodecs = true, true, true
+			p.Canonical, p.Executables, p.Splice, p.CompiledTransforms = true, true, true, true
+			if lane == "native-mixed-oracle" {
+				p.discover = df13Exhaustive
+				p.compiledBases = func(_ *rgGraph, _ int32, earlier []int32) []int32 { return earlier }
+			}
 		}
 		var indexBytes int64
 		if lane == "persistent" || lane == "region-index" {
@@ -312,6 +322,86 @@ func TestDF13Audit(t *testing.T) {
 		t.Run(family, func(t *testing.T) {
 			for _, lane := range []string{"sketch", "region", "persistent", "region-index", "chronology", "oracle"} {
 				t.Run(lane, func(t *testing.T) { df13Native(t, family, lane, families[family], nil) })
+			}
+		})
+	}
+}
+
+func df13ConfirmationObjects(t *testing.T, root, family string) []df0Object {
+	t.Helper()
+	var keys []string
+	var bodies [][]byte
+	read := func(name string) []byte {
+		data, err := os.ReadFile(filepath.Join(root, name))
+		mustOK(t, err)
+		df0Log(t, "DF13_INPUT", map[string]any{"family": family, "name": name, "bytes": len(data),
+			"sha256": fmt.Sprintf("%x", sha256.Sum256(data))})
+		return data
+	}
+	switch family {
+	case "jq":
+		for _, release := range []string{"1.6", "1.7.1"} {
+			tar := read("jq-" + release + ".tar")
+			keys, bodies = append(keys, release+"/container"), append(bodies, tar)
+			names := []string{"src/builtin.c", "src/jv.c", "tests/jq.test"}
+			members := df13TarMembers(t, tar, names)
+			for _, name := range names {
+				keys, bodies = append(keys, release+"/"+name), append(bodies, members[name])
+			}
+		}
+	case "unicode":
+		keys = []string{"icu/old", "data/new"}
+		bodies = [][]byte{read("icu-72-1.txt"), read("icu-76-1.txt")}
+	case "nasm":
+		keys = []string{"bin/assembler", "dist/tool"}
+		bodies = [][]byte{read("nasm-2.15.05-1.elf"), read("nasm-2.16.01-1.elf")}
+	default:
+		t.Fatal("unregistered confirmation family")
+	}
+	return df13Objects(keys, bodies...)
+}
+
+func TestDF13Confirmation(t *testing.T) {
+	root := os.Getenv("ZEROS3_DF13_CONFIRM")
+	if root == "" {
+		t.Skip("set ZEROS3_DF13_CONFIRM to acquired fixture directory")
+	}
+	t.Setenv("ZEROS3_WINDOW_CACHE_MIB", "0")
+	t.Setenv("ZEROS3_ARCHIVE_BUCKET_REPLAY", "1")
+	t.Setenv("ZEROS3_GZIP_SEQUENTIAL", "1")
+	t.Setenv("ZEROS3_CONCAT_TREE_RANGES", "1")
+	t.Setenv("ZEROS3_DF8_ISOLATE_COLD", "1")
+	t.Setenv("ZEROS3_DF8_HEAP", "1")
+	families := []string{"jq", "unicode", "nasm"}
+	reverse := os.Getenv("ZEROS3_DF13_REVERSE") == "1"
+	if reverse {
+		slices.Reverse(families)
+	}
+	for _, family := range families {
+		t.Run(family, func(t *testing.T) {
+			objects := df13ConfirmationObjects(t, root, family)
+			lanes := []string{"sketch", "persistent", "region", "region-index", "region-two", "oracle", "native-mixed",
+				"native-mixed-oracle", "landmark", "pairs", "economic", "economic-two", "pairs-diverse-two"}
+			if reverse {
+				slices.Reverse(lanes)
+			}
+			for _, lane := range lanes {
+				t.Run(lane, func(t *testing.T) {
+					var hook func(*rgGraph, int32) rgCandSet
+					switch lane {
+					case "landmark":
+						hook = df13Hook(t, family, lane, false, false, false, 4)
+					case "pairs":
+						hook = df13Hook(t, family, lane, true, false, false, 4)
+					case "economic":
+						hook = df13Hook(t, family, lane, false, true, false, 4)
+					case "economic-two":
+						hook = df13Hook(t, family, lane, false, true, true, 2)
+					case "pairs-diverse-two":
+						hook = df13Hook(t, family, lane, true, false, true, 2)
+					}
+					df13Native(t, family, lane, objects, hook)
+				})
 			}
 		})
 	}
