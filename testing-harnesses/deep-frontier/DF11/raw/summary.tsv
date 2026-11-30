@@ -1,0 +1,312 @@
+allocation	raw/development.log.gz	lua	archive	491520
+allocation	raw/development.log.gz	lua	incumbent	491520
+allocation	raw/development.log.gz	lua	select	491520
+allocation	raw/development.log.gz	lua	explicit	491520
+allocation	raw/development.log.gz	lua	cost-4096	491520
+allocation	raw/development.log.gz	lua	cost-1024	491520
+allocation	raw/development.log.gz	lua	cost-256	512000
+allocation	raw/development.log.gz	lua	joint-1024	495616
+allocation	raw/development.log.gz	lua	joint-256	516096
+allocation	raw/development.log.gz	lua	cdc	1142784
+allocation	raw/development.log.gz	lua	relative	581632
+allocation	raw/development.log.gz	lua	mixed	577536
+allocation	raw/development.log.gz	libiconv	archive	6742016
+allocation	raw/development.log.gz	libiconv	incumbent	6742016
+allocation	raw/development.log.gz	libiconv	select	6746112
+allocation	raw/development.log.gz	libiconv	explicit	6754304
+allocation	raw/development.log.gz	libiconv	cost-4096	6762496
+allocation	raw/development.log.gz	libiconv	cost-1024	6848512
+allocation	raw/development.log.gz	libiconv	cost-256	7348224
+allocation	raw/development.log.gz	libiconv	joint-1024	6864896
+allocation	raw/development.log.gz	libiconv	joint-256	7356416
+allocation	raw/development.log.gz	libiconv	cdc	15388672
+allocation	raw/development.log.gz	libiconv	relative	8179712
+allocation	raw/development.log.gz	libiconv	mixed	8171520
+run	raw/development.log.gz	682	0	0
+allocation	raw/confirmation-a.log.gz	gdbm	archive	1630208
+allocation	raw/confirmation-a.log.gz	gdbm	incumbent	1630208
+allocation	raw/confirmation-a.log.gz	gdbm	select	1634304
+allocation	raw/confirmation-a.log.gz	gdbm	explicit	1634304
+allocation	raw/confirmation-a.log.gz	gdbm	cost-4096	1634304
+allocation	raw/confirmation-a.log.gz	gdbm	cost-1024	1634304
+allocation	raw/confirmation-a.log.gz	gdbm	cost-256	1691648
+allocation	raw/confirmation-a.log.gz	gdbm	joint-1024	1634304
+allocation	raw/confirmation-a.log.gz	gdbm	joint-256	1695744
+allocation	raw/confirmation-a.log.gz	gdbm	archive	1638400
+allocation	raw/confirmation-a.log.gz	gdbm	native-rebuild	1638400
+allocation	raw/confirmation-a.log.gz	gdbm	cdc	2342912
+allocation	raw/confirmation-a.log.gz	gdbm	relative	2064384
+allocation	raw/confirmation-a.log.gz	gdbm	mixed	2060288
+allocation	raw/confirmation-a.log.gz	geosphere	archive	1105920
+allocation	raw/confirmation-a.log.gz	geosphere	incumbent	1105920
+allocation	raw/confirmation-a.log.gz	geosphere	select	1110016
+allocation	raw/confirmation-a.log.gz	geosphere	explicit	1110016
+allocation	raw/confirmation-a.log.gz	geosphere	cost-4096	1110016
+allocation	raw/confirmation-a.log.gz	geosphere	cost-1024	1110016
+allocation	raw/confirmation-a.log.gz	geosphere	cost-256	1126400
+allocation	raw/confirmation-a.log.gz	geosphere	joint-1024	1114112
+allocation	raw/confirmation-a.log.gz	geosphere	joint-256	1126400
+allocation	raw/confirmation-a.log.gz	geosphere	archive	1110016
+allocation	raw/confirmation-a.log.gz	geosphere	native-rebuild	1110016
+allocation	raw/confirmation-a.log.gz	geosphere	cdc	1638400
+allocation	raw/confirmation-a.log.gz	geosphere	relative	1474560
+allocation	raw/confirmation-a.log.gz	geosphere	mixed	1204224
+run	raw/confirmation-a.log.gz	1194	162	0
+allocation	raw/confirmation-b.log.gz	geosphere	archive	1105920
+allocation	raw/confirmation-b.log.gz	geosphere	joint-256	1126400
+allocation	raw/confirmation-b.log.gz	geosphere	joint-1024	1114112
+allocation	raw/confirmation-b.log.gz	geosphere	cost-256	1126400
+allocation	raw/confirmation-b.log.gz	geosphere	cost-1024	1110016
+allocation	raw/confirmation-b.log.gz	geosphere	cost-4096	1110016
+allocation	raw/confirmation-b.log.gz	geosphere	explicit	1110016
+allocation	raw/confirmation-b.log.gz	geosphere	select	1110016
+allocation	raw/confirmation-b.log.gz	geosphere	incumbent	1105920
+allocation	raw/confirmation-b.log.gz	geosphere	archive	1110016
+allocation	raw/confirmation-b.log.gz	geosphere	native-rebuild	1110016
+allocation	raw/confirmation-b.log.gz	geosphere	cdc	1638400
+allocation	raw/confirmation-b.log.gz	geosphere	relative	1474560
+allocation	raw/confirmation-b.log.gz	geosphere	mixed	1204224
+allocation	raw/confirmation-b.log.gz	gdbm	archive	1630208
+allocation	raw/confirmation-b.log.gz	gdbm	joint-256	1695744
+allocation	raw/confirmation-b.log.gz	gdbm	joint-1024	1634304
+allocation	raw/confirmation-b.log.gz	gdbm	cost-256	1691648
+allocation	raw/confirmation-b.log.gz	gdbm	cost-1024	1634304
+allocation	raw/confirmation-b.log.gz	gdbm	cost-4096	1634304
+allocation	raw/confirmation-b.log.gz	gdbm	explicit	1634304
+allocation	raw/confirmation-b.log.gz	gdbm	select	1634304
+allocation	raw/confirmation-b.log.gz	gdbm	incumbent	1630208
+allocation	raw/confirmation-b.log.gz	gdbm	archive	1638400
+allocation	raw/confirmation-b.log.gz	gdbm	native-rebuild	1638400
+allocation	raw/confirmation-b.log.gz	gdbm	cdc	2342912
+allocation	raw/confirmation-b.log.gz	gdbm	relative	2064384
+allocation	raw/confirmation-b.log.gz	gdbm	mixed	2060288
+run	raw/confirmation-b.log.gz	1194	162	0
+family	lane	temp	series	class	n	p50_ms	p95_ms	cpu_ms_per_request	plain_bytes_per_request
+gdbm	cdc	warm	range4	range4	28	0.227	0.566	0.376	0
+gdbm	cdc	warm	range64	range64	28	0.192	0.596	0.270	0
+gdbm	cdc	warm	whole	whole	6	1.809	2.698	1.790	0
+gdbm	cost-1024	cold	range4	range4	6	22.272	49.658	30.799	474299
+gdbm	cost-1024	cold	range64	range64	6	40.065	45.054	40.642	623406
+gdbm	cost-1024	cold	whole	whole	6	179.142	208.266	317.375	0
+gdbm	cost-1024	warm	mixed	range4	24	40.480	88.500	103.967	1903261
+gdbm	cost-1024	warm	mixed	whole	8	565.545	787.389	103.967	1903261
+gdbm	cost-1024	warm	range4	range4	28	21.541	40.306	24.113	453064
+gdbm	cost-1024	warm	range64	range64	28	34.822	62.490	39.122	707611
+gdbm	cost-1024	warm	whole	whole	6	169.383	186.764	298.735	0
+gdbm	cost-256	cold	range4	range4	6	22.178	58.723	32.036	474299
+gdbm	cost-256	cold	range64	range64	6	35.680	37.112	36.143	623406
+gdbm	cost-256	cold	whole	whole	6	167.004	237.304	292.972	0
+gdbm	cost-256	warm	mixed	range4	24	41.323	67.714	87.172	1903261
+gdbm	cost-256	warm	mixed	whole	8	541.305	612.878	87.172	1903261
+gdbm	cost-256	warm	range4	range4	28	16.393	32.253	19.779	453064
+gdbm	cost-256	warm	range64	range64	28	32.737	60.636	35.463	707611
+gdbm	cost-256	warm	whole	whole	6	161.616	184.148	277.636	0
+gdbm	cost-4096	cold	range4	range4	6	24.453	48.722	31.612	474299
+gdbm	cost-4096	cold	range64	range64	6	45.952	50.635	45.832	623406
+gdbm	cost-4096	cold	whole	whole	6	192.686	234.611	342.248	0
+gdbm	cost-4096	warm	mixed	range4	24	38.504	70.599	94.619	1903261
+gdbm	cost-4096	warm	mixed	whole	8	590.843	642.038	94.619	1903261
+gdbm	cost-4096	warm	range4	range4	28	20.240	38.980	23.232	453064
+gdbm	cost-4096	warm	range64	range64	28	35.909	50.067	38.966	707611
+gdbm	cost-4096	warm	whole	whole	6	192.097	230.764	350.063	0
+gdbm	explicit	cold	range4	range4	6	12.839	17.689	12.373	196871
+gdbm	explicit	cold	range64	range64	6	29.137	32.299	28.526	422416
+gdbm	explicit	cold	whole	whole	6	188.537	249.594	326.728	0
+gdbm	explicit	warm	mixed	range4	24	25.063	124.989	82.658	1701737
+gdbm	explicit	warm	mixed	whole	8	433.574	615.625	82.658	1701737
+gdbm	explicit	warm	range4	range4	28	6.836	10.980	7.186	192229
+gdbm	explicit	warm	range64	range64	28	20.028	27.627	21.888	435739
+gdbm	explicit	warm	whole	whole	6	170.785	191.589	293.251	0
+gdbm	incumbent	cold	range4	range4	6	37.496	68.135	41.362	474299
+gdbm	incumbent	cold	range64	range64	6	41.655	57.321	44.044	623406
+gdbm	incumbent	cold	whole	whole	6	202.711	212.383	346.048	0
+gdbm	incumbent	warm	mixed	range4	24	39.615	68.167	101.420	1903261
+gdbm	incumbent	warm	mixed	whole	8	662.828	735.559	101.420	1903261
+gdbm	incumbent	warm	range4	range4	28	21.291	39.024	23.973	453064
+gdbm	incumbent	warm	range64	range64	28	37.124	46.615	37.820	707611
+gdbm	incumbent	warm	whole	whole	6	188.790	213.244	325.498	0
+gdbm	joint-1024	cold	range4	range4	6	13.232	16.457	13.052	196871
+gdbm	joint-1024	cold	range64	range64	6	28.836	32.382	27.967	422416
+gdbm	joint-1024	cold	whole	whole	6	190.344	208.116	318.955	0
+gdbm	joint-1024	warm	mixed	range4	24	22.801	160.089	81.279	1701737
+gdbm	joint-1024	warm	mixed	whole	8	493.592	599.152	81.279	1701737
+gdbm	joint-1024	warm	range4	range4	28	6.807	11.999	7.487	192229
+gdbm	joint-1024	warm	range64	range64	28	19.047	25.669	20.931	435739
+gdbm	joint-1024	warm	whole	whole	6	190.764	205.654	330.286	0
+gdbm	joint-256	cold	range4	range4	6	11.826	15.986	11.655	196871
+gdbm	joint-256	cold	range64	range64	6	25.849	30.397	26.032	422416
+gdbm	joint-256	cold	whole	whole	6	162.397	180.250	276.420	0
+gdbm	joint-256	warm	mixed	range4	24	26.025	131.031	78.430	1701737
+gdbm	joint-256	warm	mixed	whole	8	464.402	499.560	78.430	1701737
+gdbm	joint-256	warm	range4	range4	28	5.900	10.300	6.623	192229
+gdbm	joint-256	warm	range64	range64	28	17.561	24.162	19.133	435739
+gdbm	joint-256	warm	whole	whole	6	165.476	173.154	285.761	0
+gdbm	mixed	warm	range4	range4	28	2.339	4.973	2.561	0
+gdbm	mixed	warm	range64	range64	28	3.390	5.836	3.494	0
+gdbm	mixed	warm	whole	whole	6	25.905	28.183	28.714	0
+gdbm	native-rebuild	cold	range4	range4	6	11.795	19.469	12.120	196871
+gdbm	native-rebuild	cold	range64	range64	6	27.118	66.126	35.906	422416
+gdbm	native-rebuild	cold	whole	whole	6	182.730	197.873	311.203	0
+gdbm	native-rebuild	warm	mixed	range4	24	13.036	90.893	72.109	1553932
+gdbm	native-rebuild	warm	mixed	whole	8	445.803	534.087	72.109	1553932
+gdbm	native-rebuild	warm	range4	range4	28	6.527	12.262	7.519	192229
+gdbm	native-rebuild	warm	range64	range64	28	19.548	28.069	21.754	435739
+gdbm	native-rebuild	warm	whole	whole	6	176.676	202.746	307.055	0
+gdbm	relative	warm	range4	range4	28	2.238	4.522	2.214	0
+gdbm	relative	warm	range64	range64	28	3.049	5.749	3.558	0
+gdbm	relative	warm	whole	whole	6	27.749	41.146	34.398	0
+gdbm	select	cold	range4	range4	6	21.838	44.804	26.465	428646
+gdbm	select	cold	range64	range64	6	40.485	44.566	38.463	604263
+gdbm	select	cold	whole	whole	6	194.032	225.310	336.401	0
+gdbm	select	warm	mixed	range4	24	44.137	83.473	95.950	1851084
+gdbm	select	warm	mixed	whole	8	602.720	663.689	95.950	1851084
+gdbm	select	warm	range4	range4	28	15.232	41.909	17.274	378154
+gdbm	select	warm	range64	range64	28	29.809	47.729	34.541	645274
+gdbm	select	warm	whole	whole	6	180.670	193.691	321.455	0
+geosphere	cdc	warm	range4	range4	28	0.194	0.512	0.260	0
+geosphere	cdc	warm	range64	range64	28	0.166	0.517	0.277	0
+geosphere	cdc	warm	whole	whole	6	1.093	2.419	1.962	0
+geosphere	cost-1024	cold	range4	range4	6	4.949	22.659	13.192	356001
+geosphere	cost-1024	cold	range64	range64	6	9.515	40.540	19.175	525397
+geosphere	cost-1024	cold	whole	whole	6	47.556	58.490	79.642	0
+geosphere	cost-1024	warm	mixed	range4	24	10.416	46.867	20.913	586098
+geosphere	cost-1024	warm	mixed	whole	8	92.095	148.489	20.913	586098
+geosphere	cost-1024	warm	range4	range4	28	4.592	23.843	10.229	278552
+geosphere	cost-1024	warm	range64	range64	28	6.007	39.938	15.233	456732
+geosphere	cost-1024	warm	whole	whole	6	46.739	77.354	87.919	0
+geosphere	cost-256	cold	range4	range4	6	4.177	15.943	8.343	356001
+geosphere	cost-256	cold	range64	range64	6	8.820	64.373	22.091	525397
+geosphere	cost-256	cold	whole	whole	6	41.352	48.584	74.190	0
+geosphere	cost-256	warm	mixed	range4	24	10.607	49.720	18.188	586098
+geosphere	cost-256	warm	mixed	whole	8	66.082	112.662	18.188	586098
+geosphere	cost-256	warm	range4	range4	28	4.228	17.777	7.306	278552
+geosphere	cost-256	warm	range64	range64	28	5.732	31.467	13.181	456732
+geosphere	cost-256	warm	whole	whole	6	37.727	49.211	70.223	0
+geosphere	cost-4096	cold	range4	range4	6	4.162	17.227	9.177	356001
+geosphere	cost-4096	cold	range64	range64	6	9.609	39.865	19.300	525397
+geosphere	cost-4096	cold	whole	whole	6	44.160	54.855	78.371	0
+geosphere	cost-4096	warm	mixed	range4	24	11.142	61.218	19.063	586098
+geosphere	cost-4096	warm	mixed	whole	8	91.831	111.276	19.063	586098
+geosphere	cost-4096	warm	range4	range4	28	4.045	21.539	8.178	278552
+geosphere	cost-4096	warm	range64	range64	28	5.603	38.879	15.562	456732
+geosphere	cost-4096	warm	whole	whole	6	44.507	84.556	81.595	0
+geosphere	explicit	cold	range4	range4	6	2.644	6.301	3.835	256888
+geosphere	explicit	cold	range64	range64	6	4.310	20.592	10.708	374781
+geosphere	explicit	cold	whole	whole	6	45.966	67.625	80.102	0
+geosphere	explicit	warm	mixed	range4	24	7.256	47.564	17.273	564244
+geosphere	explicit	warm	mixed	whole	8	80.695	100.509	17.273	564244
+geosphere	explicit	warm	range4	range4	28	2.464	4.682	2.960	201576
+geosphere	explicit	warm	range64	range64	28	4.048	20.969	8.923	341719
+geosphere	explicit	warm	whole	whole	6	46.799	56.496	78.723	0
+geosphere	incumbent	cold	range4	range4	6	4.537	18.188	9.291	356001
+geosphere	incumbent	cold	range64	range64	6	9.887	40.106	19.382	525397
+geosphere	incumbent	cold	whole	whole	6	48.701	54.549	81.867	0
+geosphere	incumbent	warm	mixed	range4	24	16.056	34.999	20.225	586098
+geosphere	incumbent	warm	mixed	whole	8	91.456	118.571	20.225	586098
+geosphere	incumbent	warm	range4	range4	28	4.031	21.573	7.920	278552
+geosphere	incumbent	warm	range64	range64	28	5.403	40.916	15.629	456732
+geosphere	incumbent	warm	whole	whole	6	43.684	50.359	77.135	0
+geosphere	joint-1024	cold	range4	range4	6	2.993	5.653	3.837	256888
+geosphere	joint-1024	cold	range64	range64	6	5.911	24.861	11.923	374781
+geosphere	joint-1024	cold	whole	whole	6	43.942	65.773	82.827	0
+geosphere	joint-1024	warm	mixed	range4	24	6.652	41.769	18.950	564244
+geosphere	joint-1024	warm	mixed	whole	8	114.143	150.862	18.950	564244
+geosphere	joint-1024	warm	range4	range4	28	1.933	5.567	3.014	201576
+geosphere	joint-1024	warm	range64	range64	28	4.087	23.532	9.194	341719
+geosphere	joint-1024	warm	whole	whole	6	42.101	53.756	75.781	0
+geosphere	joint-256	cold	range4	range4	6	3.428	5.166	4.289	256888
+geosphere	joint-256	cold	range64	range64	6	4.068	17.622	8.207	374781
+geosphere	joint-256	cold	whole	whole	6	38.624	59.501	73.065	0
+geosphere	joint-256	warm	mixed	range4	24	8.295	57.394	18.051	564244
+geosphere	joint-256	warm	mixed	whole	8	88.334	127.545	18.051	564244
+geosphere	joint-256	warm	range4	range4	28	2.680	4.565	3.014	201576
+geosphere	joint-256	warm	range64	range64	28	4.374	16.211	7.660	341719
+geosphere	joint-256	warm	whole	whole	6	35.833	42.694	63.491	0
+geosphere	mixed	warm	range4	range4	28	0.255	1.007	0.585	0
+geosphere	mixed	warm	range64	range64	28	0.461	1.007	0.793	0
+geosphere	mixed	warm	whole	whole	6	3.465	3.811	4.740	0
+geosphere	native-rebuild	cold	range4	range4	6	4.220	6.686	5.069	256888
+geosphere	native-rebuild	cold	range64	range64	6	4.977	20.483	10.379	374781
+geosphere	native-rebuild	cold	whole	whole	6	44.780	50.133	79.292	0
+geosphere	native-rebuild	warm	mixed	range4	24	3.019	27.402	16.662	535409
+geosphere	native-rebuild	warm	mixed	whole	8	90.882	111.125	16.662	535409
+geosphere	native-rebuild	warm	range4	range4	28	2.185	4.819	3.000	201576
+geosphere	native-rebuild	warm	range64	range64	28	4.965	19.742	8.965	341719
+geosphere	native-rebuild	warm	whole	whole	6	44.996	48.723	81.759	0
+geosphere	relative	warm	range4	range4	28	0.388	2.209	1.126	0
+geosphere	relative	warm	range64	range64	28	1.150	4.375	1.845	0
+geosphere	relative	warm	whole	whole	6	10.724	11.664	12.321	0
+geosphere	select	cold	range4	range4	6	2.623	5.629	3.310	256888
+geosphere	select	cold	range64	range64	6	5.331	23.831	11.693	384340
+geosphere	select	cold	whole	whole	6	48.660	57.323	82.037	0
+geosphere	select	warm	mixed	range4	24	9.156	31.383	19.918	583350
+geosphere	select	warm	mixed	whole	8	107.204	118.973	19.918	583350
+geosphere	select	warm	range4	range4	28	3.160	14.589	4.983	228301
+geosphere	select	warm	range64	range64	28	5.223	30.684	11.061	378315
+geosphere	select	warm	whole	whole	6	41.016	65.260	78.241	0
+libiconv	cdc	warm	range4	range4	14	0.222	0.925	0.413	0
+libiconv	cdc	warm	range64	range64	14	0.369	1.585	0.636	0
+libiconv	cdc	warm	whole	whole	3	13.552	14.737	16.975	0
+libiconv	cost-1024	warm	range4	range4	14	23.746	48.996	26.309	389225
+libiconv	cost-1024	warm	range64	range64	14	34.483	62.843	37.103	594468
+libiconv	cost-1024	warm	whole	whole	3	979.934	1032.763	1782.040	0
+libiconv	cost-256	warm	range4	range4	14	12.668	30.577	18.462	389225
+libiconv	cost-256	warm	range64	range64	14	22.320	35.131	23.940	594468
+libiconv	cost-256	warm	whole	whole	3	677.843	710.739	1188.816	0
+libiconv	cost-4096	warm	range4	range4	14	25.740	47.424	30.937	389225
+libiconv	cost-4096	warm	range64	range64	14	39.963	65.996	44.034	594468
+libiconv	cost-4096	warm	whole	whole	3	1119.488	1178.287	2039.969	0
+libiconv	explicit	warm	range4	range4	14	7.288	22.327	9.253	176642
+libiconv	explicit	warm	range64	range64	14	28.452	44.000	29.517	412762
+libiconv	explicit	warm	whole	whole	3	1164.453	1165.928	2100.792	0
+libiconv	incumbent	warm	range4	range4	14	25.324	49.853	32.696	389225
+libiconv	incumbent	warm	range64	range64	14	41.942	66.725	48.873	594468
+libiconv	incumbent	warm	whole	whole	3	1160.835	1224.510	2155.573	0
+libiconv	joint-1024	warm	range4	range4	14	7.294	22.114	8.869	176642
+libiconv	joint-1024	warm	range64	range64	14	21.917	58.750	24.445	412762
+libiconv	joint-1024	warm	whole	whole	3	940.617	1042.600	1724.621	0
+libiconv	joint-256	warm	range4	range4	14	4.080	21.003	7.149	176642
+libiconv	joint-256	warm	range64	range64	14	13.525	29.126	16.590	412762
+libiconv	joint-256	warm	whole	whole	3	618.228	626.516	1087.024	0
+libiconv	mixed	warm	range4	range4	14	1.876	10.021	3.007	0
+libiconv	mixed	warm	range64	range64	14	5.583	7.819	5.498	0
+libiconv	mixed	warm	whole	whole	3	160.282	201.448	181.318	0
+libiconv	relative	warm	range4	range4	14	1.902	10.089	2.719	0
+libiconv	relative	warm	range64	range64	14	5.637	7.627	5.521	0
+libiconv	relative	warm	whole	whole	3	156.372	170.840	169.126	0
+libiconv	select	warm	range4	range4	14	12.173	44.917	18.860	297928
+libiconv	select	warm	range64	range64	14	37.920	56.613	40.892	506496
+libiconv	select	warm	whole	whole	3	1216.397	1247.549	2161.850	0
+lua	cdc	warm	range4	range4	14	0.109	0.808	0.260	0
+lua	cdc	warm	range64	range64	14	0.152	0.698	0.269	0
+lua	cdc	warm	whole	whole	3	0.738	1.238	1.057	0
+lua	cost-1024	warm	range4	range4	14	19.371	55.641	24.564	406061
+lua	cost-1024	warm	range64	range64	14	29.335	44.560	34.232	636975
+lua	cost-1024	warm	whole	whole	3	51.300	65.559	96.300	0
+lua	cost-256	warm	range4	range4	14	15.269	26.947	18.092	406061
+lua	cost-256	warm	range64	range64	14	25.891	40.200	29.772	636975
+lua	cost-256	warm	whole	whole	3	46.472	49.993	84.372	0
+lua	cost-4096	warm	range4	range4	14	17.325	30.506	20.749	406061
+lua	cost-4096	warm	range64	range64	14	29.476	43.875	33.427	636975
+lua	cost-4096	warm	whole	whole	3	49.273	58.340	93.078	0
+lua	explicit	warm	range4	range4	14	5.335	27.787	10.806	186692
+lua	explicit	warm	range64	range64	14	18.253	20.516	19.454	418494
+lua	explicit	warm	whole	whole	3	43.326	47.388	81.456	0
+lua	incumbent	warm	range4	range4	14	17.822	28.511	20.254	406061
+lua	incumbent	warm	range64	range64	14	30.477	73.975	38.739	636975
+lua	incumbent	warm	whole	whole	3	53.445	56.835	95.186	0
+lua	joint-1024	warm	range4	range4	14	3.990	11.510	5.555	186692
+lua	joint-1024	warm	range64	range64	14	17.426	21.027	18.343	418494
+lua	joint-1024	warm	whole	whole	3	51.861	53.975	92.397	0
+lua	joint-256	warm	range4	range4	14	2.984	12.267	5.106	186692
+lua	joint-256	warm	range64	range64	14	16.026	22.214	16.975	418494
+lua	joint-256	warm	whole	whole	3	47.305	48.969	76.813	0
+lua	mixed	warm	range4	range4	14	2.287	3.901	2.810	0
+lua	mixed	warm	range64	range64	14	3.796	5.824	4.424	0
+lua	mixed	warm	whole	whole	3	12.205	12.327	13.161	0
+lua	relative	warm	range4	range4	14	2.429	5.077	2.788	0
+lua	relative	warm	range64	range64	14	3.969	5.766	4.596	0
+lua	relative	warm	whole	whole	3	12.238	12.282	12.684	0
+lua	select	warm	range4	range4	14	13.247	21.702	13.245	298123
+lua	select	warm	range64	range64	14	24.195	39.898	26.314	511160
+lua	select	warm	whole	whole	3	57.117	59.204	95.836	0

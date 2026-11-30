@@ -52003,7 +52003,10 @@ func (b *repBuilder) encodeGzip(src io.ReaderAt, size int64) (*repObject, error)
 	}()
 	var sink *repCodecSink
 	var stats *repIRStreamStats
-	workPrice, _ := strconv.ParseUint(os.Getenv("ZEROS3_ARCHIVE_WORK_PRICE"), 10, 31)
+	workPrice, parseErr := strconv.ParseUint(os.Getenv("ZEROS3_ARCHIVE_WORK_PRICE"), 10, 31)
+	if parseErr != nil {
+		workPrice = 0
+	}
 	explicit := os.Getenv("ZEROS3_ARCHIVE_EXPLICIT_HEADERS") == "1"
 	for _, mode := range []string{"", "balanced", "fast"} {
 		if err = f.Truncate(0); err != nil {
