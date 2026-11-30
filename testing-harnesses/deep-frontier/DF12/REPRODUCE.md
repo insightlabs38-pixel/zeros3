@@ -43,3 +43,16 @@ signed request. Cold cells containing a single sample are mechanism
 checks and carry no tail-latency claim. Exact request verification,
 page residency, selected fetches, peak sampled heap, stage writes,
 proof, and pack accounting are in raw logs.
+
+Use the matched read-path control to compare native fallback and subtree
+descent on the same Lua tree. The catalog inventory isolates content and
+recipe bytes from an independently priced record model.
+
+```sh
+go test -v -count=1 -run '^TestDF12RangePathCost$' -timeout 3m .
+ZEROS3_DF12_CONFIRM="$scratch/a" go test -v -count=1 -run '^TestDF12CatalogInventory$' -timeout 5m .
+```
+
+The archived first confirmation used the original 75 s mixed-optimizer
+harness limit. The completed first-run retry used the same native policy
+with the extended test deadline, as did the reverse-order run.

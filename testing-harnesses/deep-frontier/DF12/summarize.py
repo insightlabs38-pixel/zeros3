@@ -22,7 +22,7 @@ def unpack(source):
 
 
 def format_row(*fields):
-    print(*fields, sep="\t")
+    print(*(value if value != "" else "-" for value in fields), sep="\t")
 
 
 def main(files):
