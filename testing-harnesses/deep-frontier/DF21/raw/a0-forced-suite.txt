@@ -1,0 +1,8 @@
+forced-runs full suite (ZEROS3_LOCATOR_RESIDENT=64), binary built from the A0 working tree at 23:09 UTC
+top+sub PASS lines: 1809
+2025
+--- FAIL: TestDF21LocatorRunsLifecycle (2.48s)
+--- FAIL: TestPackCompression_MixedObjectReadsAndRanges (0.07s)
+exit 1
+first attempt (full-1.log) died in TestP1C_CrashMatrix_Segments: a background run write fired the locator-run-before-rename hook, which the crash harness turns into a panic in a background goroutine; fixed by firing the hook only on the foreground build.
+dispositions: TestDF21LocatorRunsLifecycle = test race (overwrites; reader now accepts the version acknowledged after its GET), fixed; TestPackCompression_MixedObjectReadsAndRanges = every open allocated the 4 MiB row cache, now lazy; both PASS in forced mode after the fixes

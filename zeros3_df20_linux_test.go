@@ -409,6 +409,11 @@ func TestDF20Lifecycle(t *testing.T) {
 
 	var logical int64
 	total := df20IO{}
+	topology := os.Getenv("ZEROS3_DF21_TOPOLOGY") != ""
+	var objects map[string]int64 // DF21: the store's files after the previous phase
+	if topology {
+		objects = df21Objects(dir)
+	}
 	var totalCPU, fgCPU, fgWall time.Duration
 	phase := func(epoch int, name string, fn func() any) {
 		t.Helper()
@@ -422,9 +427,15 @@ func TestDF20Lifecycle(t *testing.T) {
 			fgWall += wall
 		}
 		alloc, packs, _ := fb13Allocation(t, dir)
-		df20Emit(t, "DF20_PHASE", map[string]any{"set": set, "policy": policy, "place": place, "epoch": epoch, "phase": name,
+		row := map[string]any{"set": set, "policy": policy, "place": place, "epoch": epoch, "phase": name,
 			"wall_ns": wall.Nanoseconds(), "cpu_ns": cpu.Nanoseconds(), "io": d, "alloc": alloc, "packs": packs,
-			"logical_in": logical, "vm_hwm": df20HWM(), "report": rep})
+			"logical_in": logical, "vm_hwm": df20HWM(), "report": rep}
+		if topology {
+			next := df21Objects(dir)
+			row["object_ops"] = df21ObjectDiff(objects, next)
+			objects = next
+		}
+		df20Emit(t, "DF20_PHASE", row)
 	}
 	maint := func(epoch int) {
 		phase(epoch, "maint", func() any {
@@ -611,6 +622,19 @@ func TestDF20Lifecycle(t *testing.T) {
 			}
 			forms[name]++
 		}
+	}
+	if os.Getenv("ZEROS3_DF21_TOPOLOGY") != "" {
+		// DF21: the physical topology the lifecycle left, and a traced read
+		// panel over every retained version.
+		var keys []string
+		for _, f := range fams {
+			keys = append(keys, "h/"+f.name+"/v")
+		}
+		reqs := df21TraceReads(t, s, keys, 21)
+		label := set + "/" + policy + "/" + place
+		df21WriteTrace(t, label, reqs)
+		df20Emit(t, "DF21_TOPOLOGY", map[string]any{"set": set, "policy": policy, "place": place, "topology": df21Topology(t, s),
+			"reads": df21ReadSummary(reqs)})
 	}
 	df20Emit(t, "DF20_LIFECYCLE", map[string]any{"set": set, "policy": policy, "place": place, "stagger": stagger, "settle": settle, "keep": keep,
 		"epochs": len(epochs), "logical_in": logical, "io": beforeVerify, "cpu_ns": totalCPU.Nanoseconds(), "fg_cpu_ns": fgCPU.Nanoseconds(),
