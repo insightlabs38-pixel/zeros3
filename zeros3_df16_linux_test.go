@@ -1582,6 +1582,9 @@ func TestDF16Confirmation(t *testing.T) {
 	t.Setenv("ZEROS3_ARCHIVE_WORK_PRICE", "")
 	fams, by := df16ConfFamilies(t)
 	lanes := slices.Clone(df16FrozenLanes)
+	if v := os.Getenv("ZEROS3_DF16_LANES"); v != "" { // resume an interrupted run lane by lane
+		lanes = strings.Split(v, ",")
+	}
 	if f := os.Getenv("ZEROS3_DF16_FAMILY"); f != "" {
 		fams = strings.Split(f, ",")
 	}
