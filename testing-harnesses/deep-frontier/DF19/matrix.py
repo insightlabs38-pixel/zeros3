@@ -32,6 +32,18 @@ PLANS = {
             + [('mixed-hot', MIXED, 'hot', c, {}) for c in (4, 32)],
     'wide': [('mixed', MIXED, 'uniform', c, {}) for c in (128, 256)],
     'smoke': [('mixed', MIXED, 'uniform', 4, {})],
+    # Verified chunk cache budget (arms set ZEROS3_CHUNK_CACHE_MIB).
+    'cache': [('mixed', MIXED, 'uniform', 16, {}), ('mixed-zipf', MIXED, 'zipf:1.1', 16, {}),
+              ('r4k', 'r4k', 'uniform', 16, {}), ('r4k-zipf', 'r4k', 'zipf:1.1', 16, {})],
+    # Low-concurrency bulk reads (arms set ZEROS3_PIPE_WORKERS).
+    'pipe': [('whole', 'whole', 'uniform', c, {}) for c in (1, 2)] + [('seq', 'seq', 'uniform', 1, {})]
+          + [('mixed', MIXED, 'uniform', c, {}) for c in (1, 2, 8)],
+    # Frozen held-out confirmation.
+    'confirm': [('r4k', 'r4k', 'uniform', c, {}) for c in (4, 64)] + [('r64k', 'r64k', 'uniform', 16, {})]
+             + [('whole', 'whole', 'uniform', c, {}) for c in (1, 16)] + [('small', 'small', 'uniform', 16, {})]
+             + [('seq', 'seq', 'uniform', 4, {})] + [('mixed', MIXED, 'uniform', c, {}) for c in (2, 8, 32)]
+             + [('mixed-zipf', MIXED, 'zipf:1.1', 8, {}), ('mixed-hot', MIXED, 'hot', 8, {})]
+             + [('mixed-puts', MIXED, 'uniform', 8, {'ZEROS3_DF19_PUTS': '1'}), ('mixed-cold', MIXED, 'uniform', 8, {'ZEROS3_DF19_COLD': '1'})],
     'fair': [('mixed', MIXED, 'uniform', c, {}) for c in (2, 4, 16, 64)]
           + [('mixed-zipf', MIXED, 'zipf:1.1', c, {}) for c in (4, 32)],
 }

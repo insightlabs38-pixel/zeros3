@@ -8377,19 +8377,21 @@ type packRunReader struct {
 	noYield bool
 }
 
-// readYieldBytes is how much one reader decodes and verifies before it yields
-// its processor (runtime.Gosched). A request that stays below it -- every
-// small range or object -- never yields; a bulk read lets runnable requests
-// go first about every half millisecond of work instead of waiting for the
-// scheduler's 10 ms preemption, so short reads are not queued behind whole
-// ones. A yielded goroutine waits in the global run queue, which the
-// scheduler serves rarely while local queues stay busy, so on an overloaded
-// host yielding would starve bulk reads: a reader whose yield took longer
-// than readYieldMaxWait stops yielding, which bounds what one read can lose
-// to about one such wait. Zero disables yielding. ZEROS3_READ_YIELD_KIB is
-// a benchmarking switch.
+// readYieldBytes, when set, is how much one pack-run reader decodes and
+// verifies before it yields its processor (runtime.Gosched). A request that
+// stays below it -- every small range or object -- never yields; a bulk read
+// lets runnable requests go first about every half millisecond of work
+// instead of waiting for the scheduler's 10 ms preemption. A yielded
+// goroutine waits in the global run queue, which the scheduler serves rarely
+// while local queues stay busy, so on an overloaded host yielding would
+// starve bulk reads: a reader whose yield took longer than readYieldMaxWait
+// stops yielding, which bounds what one read can lose to about one such wait.
+// DF19 measured it as a research operating point, off by default: with raw
+// CDC packs at 2-16 clients it lowered small-read p99 (0.62-0.95x); on
+// DEFLATE-packed and delta stores it was neutral to worse. Zero disables it;
+// ZEROS3_READ_YIELD_KIB (256 in DF19) is the benchmarking switch.
 var (
-	readYieldBytes   = 256 << 10
+	readYieldBytes   = 0
 	readYieldMaxWait = time.Millisecond
 )
 
