@@ -66440,6 +66440,7 @@ type xdFrame struct {
 }
 
 type xdHeader struct {
+	ver    byte // xdVersion, or xdVersionExt when frame modes are flags (DF16)
 	size   int64
 	sha    [32]byte
 	bases  []xdBaseRef
@@ -66825,6 +66826,497 @@ func xdEncodeOpsSum(bases []xdSrc, ops []xdOp, target []byte, sum [32]byte, fram
 	return append(h, payload...), refs, nil
 }
 
+// xdEncOpts selects the delta framing and the DF16 frame extensions (all off: xdEncodeOpsSum).
+type xdEncOpts struct {
+	span, program       int64 // frame span; program > 0 also closes a frame at that many program bytes
+	dict, coding        bool  // base-primed frames; shift-coded copies and split literals
+	dictWindow          bool  // only one contiguous dictionary range per frame (bounded base reads)
+	altSpan, altProgram int64 // altSpan > 0: also encode with this framing and keep the smaller envelope
+}
+
+func (p AuthPolicy) xdOpts() xdEncOpts {
+	return xdEncOpts{span: p.FrameSpan, program: p.FrameProgram, dict: p.DeltaDict || p.DeltaDictWindow, dictWindow: p.DeltaDictWindow,
+		coding: p.DeltaCoding, altSpan: p.FrameAltSpan, altProgram: p.FrameAltProgram}
+}
+
+// xdEncodeOpsPol encodes a matched program under a policy's framing and frame extensions. With none
+// enabled it is xdEncodeOpsSum byte for byte; otherwise an envelope that uses no extended frame mode is
+// still written as version 1.
+func xdEncodeOpsPol(bases []xdSrc, ops []xdOp, target []byte, sum [32]byte, o xdEncOpts) ([]byte, []xdBaseRef, error) {
+	if o.program <= 0 && !o.dict && !o.coding && o.altSpan <= 0 {
+		return xdEncodeOpsSum(bases, ops, target, sum, o.span)
+	}
+	blob, refs, err := xdEncodeExt(bases, ops, target, sum, o.span, o.program, o)
+	if err != nil || o.altSpan <= 0 {
+		return blob, refs, err
+	}
+	if b2, r2, err := xdEncodeExt(bases, ops, target, sum, o.altSpan, o.altProgram, o); err == nil && len(b2) < len(blob) {
+		return b2, r2, nil
+	}
+	return blob, refs, nil
+}
+
+type xdEncFrame struct {
+	tpos, span int64
+	ops        []xdOp   // base numbers already in envelope order
+	prog       []byte   // version-1 program
+	lits       [][2]int // literal payload ranges inside prog
+}
+
+// xdEncodeExt frames ops like xdEncodeOpsSum (program > 0 also closes a frame once its version-1 program
+// holds that many bytes) and gives each frame the smallest payload among the enabled codings and
+// dictionaries. Ties keep the version-1 frame.
+func xdEncodeExt(bases []xdSrc, ops []xdOp, target []byte, sum [32]byte, frameSpan, program int64, o xdEncOpts) ([]byte, []xdBaseRef, error) {
+	if len(ops) > xdMaxOps {
+		ops = []xdOp{{base: -1, lit: target, n: int64(len(target))}}
+	}
+	used := make([]int, len(bases))
+	for i := range used {
+		used[i] = -1
+	}
+	var refs []xdBaseRef
+	var srcs [][]byte
+	for _, op := range ops {
+		if op.base >= 0 && used[op.base] < 0 {
+			used[op.base] = len(refs)
+			refs = append(refs, xdBaseRef{bases[op.base].sha, int64(len(bases[op.base].data))})
+			srcs = append(srcs, bases[op.base].data)
+		}
+	}
+	var frames []xdEncFrame
+	cur := xdEncFrame{}
+	var at int64
+	closeFrame := func() {
+		if cur.span == 0 {
+			return
+		}
+		frames = append(frames, cur)
+		cur = xdEncFrame{tpos: at}
+	}
+	for _, op := range ops {
+		if op.base < 0 {
+			for lit := op.lit; len(lit) > 0; {
+				n := min(len(lit), xdLitSplit)
+				if program > 0 {
+					n = min(n, max(1, int(program)-len(cur.prog)))
+				}
+				cur.prog = binary.AppendUvarint(append(cur.prog, 0), uint64(n))
+				cur.lits = append(cur.lits, [2]int{len(cur.prog), len(cur.prog) + n})
+				cur.prog = append(cur.prog, lit[:n]...)
+				cur.ops = append(cur.ops, xdOp{tpos: at, n: int64(n), base: -1, lit: lit[:n]})
+				cur.span += int64(n)
+				at += int64(n)
+				lit = lit[n:]
+				if cur.span >= frameSpan || len(cur.prog) >= xdLitSplit || program > 0 && int64(len(cur.prog)) >= program {
+					closeFrame()
+				}
+			}
+			continue
+		}
+		b := used[op.base]
+		cur.prog = binary.AppendUvarint(append(cur.prog, 1), uint64(b))
+		cur.prog = binary.AppendUvarint(cur.prog, uint64(op.off))
+		cur.prog = binary.AppendUvarint(cur.prog, uint64(op.n))
+		cur.ops = append(cur.ops, xdOp{tpos: at, n: op.n, base: b, off: op.off})
+		cur.span += op.n
+		at += op.n
+		if cur.span >= frameSpan || program > 0 && int64(len(cur.prog)) >= program {
+			closeFrame()
+		}
+	}
+	closeFrame()
+	if len(frames) > xdMaxFrames {
+		return nil, nil, errDelta
+	}
+	var idx *xdDictIndex
+	if o.dict && len(srcs) > 0 {
+		idx = xdBuildDictIndex(frames, srcs)
+		idx.windowOnly = o.dictWindow
+	}
+	modes := make([]byte, len(frames))
+	payloads := make([][]byte, len(frames))
+	ver := byte(xdVersion)
+	for i := range frames {
+		modes[i], payloads[i] = xdFramePayload(&frames[i], srcs, idx, o.coding)
+		if modes[i] > 1 {
+			ver = xdVersionExt
+		}
+	}
+	h := append([]byte(xdMagic), ver)
+	h = binary.AppendUvarint(h, uint64(len(target)))
+	h = append(h, sum[:]...)
+	h = append(h, byte(len(refs)))
+	for _, r := range refs {
+		h = append(h, r.SHA[:]...)
+		h = binary.AppendUvarint(h, uint64(r.Size))
+	}
+	h = binary.AppendUvarint(h, uint64(len(frames)))
+	for i, f := range frames {
+		h = binary.AppendUvarint(h, uint64(f.span))
+		h = append(h, modes[i])
+		h = binary.AppendUvarint(h, uint64(len(payloads[i])))
+	}
+	for _, p := range payloads {
+		h = append(h, p...)
+	}
+	return h, refs, nil
+}
+
+// xdRecode serializes a frame's ops with shift-coded copies, inline or split (literals first).
+func xdRecode(f *xdEncFrame, split bool) []byte {
+	var shift [xdMaxBases]int64
+	var head, lits []byte
+	for _, op := range f.ops {
+		if op.base < 0 {
+			head = binary.AppendUvarint(append(head, 0), uint64(op.n))
+			if split {
+				lits = append(lits, op.lit...)
+			} else {
+				head = append(head, op.lit...)
+			}
+			continue
+		}
+		d := op.off - (op.tpos + shift[op.base])
+		if d < -xdShiftNear || d > xdShiftNear {
+			head = binary.AppendUvarint(append(head, 1), uint64(op.base))
+			head = binary.AppendUvarint(head, uint64(op.off))
+		} else {
+			head = binary.AppendUvarint(append(head, 2), uint64(op.base))
+			head = binary.AppendUvarint(head, uint64(d<<1)^uint64(d>>63))
+		}
+		head = binary.AppendUvarint(head, uint64(op.n))
+		shift[op.base] = op.off - op.tpos
+	}
+	if !split {
+		return head
+	}
+	p := binary.AppendUvarint(nil, uint64(len(lits)))
+	return append(append(p, lits...), head...)
+}
+
+// xdDeflateDict is xdDeflate primed with dict.
+func xdDeflateDict(b, dict []byte) []byte {
+	var out bytes.Buffer
+	w, _ := flate.NewWriterDict(&out, 6, dict)
+	_, _ = w.Write(b)
+	_ = w.Close()
+	return out.Bytes()
+}
+
+// xdFramePayload picks a frame's mode and payload: the version-1 frame, then (coding) shift-coded inline
+// and split programs, then (idx) the best plain program and the split one primed with each candidate
+// dictionary. Only a strictly smaller payload replaces the incumbent.
+func xdFramePayload(f *xdEncFrame, srcs [][]byte, idx *xdDictIndex, coding bool) (byte, []byte) {
+	mode, best := byte(0), f.prog
+	if z := xdDeflate(f.prog, 6); len(z) < len(f.prog) {
+		mode, best = xdModeDeflate, z
+	}
+	progs := []struct {
+		flags byte
+		prog  []byte
+	}{{0, f.prog}}
+	bestProg := 0
+	if coding {
+		progs = append(progs, struct {
+			flags byte
+			prog  []byte
+		}{xdModeShift, xdRecode(f, false)}, struct {
+			flags byte
+			prog  []byte
+		}{xdModeShift | xdModeSplit, xdRecode(f, true)})
+		for k, p := range progs[1:] {
+			if len(p.prog) < len(best) {
+				mode, best, bestProg = p.flags, p.prog, k+1
+			}
+			if z := xdDeflate(p.prog, 6); len(z) < len(best) {
+				mode, best, bestProg = p.flags|xdModeDeflate, z, k+1
+			}
+		}
+	}
+	if idx == nil || len(f.lits) == 0 {
+		return mode, best
+	}
+	try := []int{bestProg}
+	if coding && bestProg != 2 {
+		try = append(try, 2)
+	}
+	for _, segs := range idx.candidates(f) {
+		desc := xdDictDesc(segs)
+		var dict []byte
+		for _, s := range segs {
+			dict = append(dict, srcs[s.base][s.off:s.off+s.n]...)
+		}
+		for _, k := range try {
+			z := xdDeflateDict(progs[k].prog, dict)
+			if len(desc)+len(z) < len(best) {
+				mode, best = progs[k].flags|xdModeDeflate|xdModeDict, append(slices.Clone(desc), z...)
+			}
+		}
+	}
+	return mode, best
+}
+
+// ---- dictionary selection -------------------------------------------------------
+//
+// A frame's literals are the bytes its copies could not supply. Every literal 6-gram that the program
+// does not already hold within the window is "needed"; the dictionary candidates are base ranges that
+// hold many needed grams: lazy greedy maximum coverage of 4 KiB and 8 KiB blocks (up to xdDictMax) and
+// the best 32 KiB window, each scored by exact compression in xdFramePayload. Grams seen in more than
+// xdDictGramCap base positions are common (nearly any range holds them) and do not steer the choice.
+
+const (
+	xdDictGram    = 6
+	xdDictGramCap = 64
+)
+
+type xdDictIndex struct {
+	windowOnly bool
+	srcs       [][]byte
+	pos        map[uint64][]uint32 // base<<28 | offset; nil when common
+	common     map[uint64]bool
+}
+
+func xdGram(b []byte) uint64 {
+	return uint64(b[0])<<40 | uint64(b[1])<<32 | uint64(b[2])<<24 | uint64(b[3])<<16 | uint64(b[4])<<8 | uint64(b[5])
+}
+
+// xdBuildDictIndex records, for every gram of some frame's literals, where it occurs in the sources.
+// A 2 MiB bit filter keeps the base scan to one probe per position for absent grams.
+func xdBuildDictIndex(frames []xdEncFrame, srcs [][]byte) *xdDictIndex {
+	x := &xdDictIndex{srcs: srcs, pos: map[uint64][]uint32{}, common: map[uint64]bool{}}
+	filter := make([]uint64, 1<<18)
+	slot := func(g uint64) uint64 { return (g * 0x9e3779b97f4a7c15) >> 40 }
+	for _, f := range frames {
+		for _, r := range f.lits {
+			for p := r[0]; p+xdDictGram <= r[1]; p++ {
+				g := xdGram(f.prog[p:])
+				x.pos[g] = nil
+				s := slot(g)
+				filter[s>>6] |= 1 << (s & 63)
+			}
+		}
+	}
+	if len(x.pos) == 0 {
+		return x
+	}
+	for bi, b := range srcs {
+		for p := 0; p+xdDictGram <= len(b); p++ {
+			g := xdGram(b[p:])
+			if s := slot(g); filter[s>>6]&(1<<(s&63)) == 0 {
+				continue
+			}
+			l, ok := x.pos[g]
+			if !ok || x.common[g] {
+				continue
+			}
+			if len(l) >= xdDictGramCap {
+				x.common[g], x.pos[g] = true, nil
+				continue
+			}
+			x.pos[g] = append(l, uint32(bi)<<28|uint32(p))
+		}
+	}
+	return x
+}
+
+type xdBlockKey struct {
+	base int
+	blk  int64
+}
+
+type xdBlockHeap []struct {
+	k     xdBlockKey
+	score int
+}
+
+func (h xdBlockHeap) Len() int { return len(h) }
+func (h xdBlockHeap) Less(i, j int) bool {
+	if h[i].score != h[j].score {
+		return h[i].score > h[j].score
+	}
+	if h[i].k.base != h[j].k.base {
+		return h[i].k.base < h[j].k.base
+	}
+	return h[i].k.blk < h[j].k.blk
+}
+func (h xdBlockHeap) Swap(i, j int) { h[i], h[j] = h[j], h[i] }
+func (h *xdBlockHeap) Push(v any) {
+	*h = append(*h, v.(struct {
+		k     xdBlockKey
+		score int
+	}))
+}
+func (h *xdBlockHeap) Pop() any {
+	o := *h
+	v := o[len(o)-1]
+	*h = o[:len(o)-1]
+	return v
+}
+
+// need returns the distinct literal grams of a frame that its own program does not supply within the
+// window and that some source holds rarely enough to locate.
+func (x *xdDictIndex) need(f *xdEncFrame) []uint64 {
+	seen := map[uint64]int{}
+	var out []uint64
+	for _, r := range f.lits {
+		for p := r[0]; p+xdDictGram <= r[1]; p++ {
+			g := xdGram(f.prog[p:])
+			q, ok := seen[g]
+			seen[g] = p
+			if ok && p-q <= xdDictMax || x.common[g] || len(x.pos[g]) == 0 {
+				continue
+			}
+			if !ok {
+				out = append(out, g)
+			}
+		}
+	}
+	return out
+}
+
+func (x *xdDictIndex) blocks(need []uint64, block int64) map[xdBlockKey][]int32 {
+	by := map[xdBlockKey][]int32{}
+	for i, g := range need {
+		var last xdBlockKey
+		have := false
+		for _, v := range x.pos[g] {
+			k := xdBlockKey{int(v >> 28), int64(v&(1<<28-1)) / block}
+			if have && k == last {
+				continue
+			}
+			last, have = k, true
+			by[k] = append(by[k], int32(i))
+		}
+	}
+	return by
+}
+
+func (x *xdDictIndex) segs(keys []xdBlockKey, block int64) []xdDictSeg {
+	slices.SortFunc(keys, func(a, b xdBlockKey) int {
+		if a.base != b.base {
+			return a.base - b.base
+		}
+		return int(a.blk - b.blk)
+	})
+	var out []xdDictSeg
+	for _, k := range keys {
+		off := k.blk * block
+		n := min(block, int64(len(x.srcs[k.base]))-off)
+		if l := len(out); l > 0 && out[l-1].base == k.base && out[l-1].off+out[l-1].n == off {
+			out[l-1].n += n
+			continue
+		}
+		out = append(out, xdDictSeg{k.base, off, n})
+	}
+	return out
+}
+
+// greedy is lazy greedy maximum coverage of needed grams by blocks, up to xdDictMax bytes; blocks that
+// would add fewer than two grams are not taken.
+func (x *xdDictIndex) greedy(need []uint64, block int64) []xdDictSeg {
+	by := x.blocks(need, block)
+	covered := make([]bool, len(need))
+	h := make(xdBlockHeap, 0, len(by))
+	for k, l := range by {
+		h = append(h, struct {
+			k     xdBlockKey
+			score int
+		}{k, len(l)})
+	}
+	heap.Init(&h)
+	var chosen []xdBlockKey
+	for int64(len(chosen)+1)*block <= xdDictMax && h.Len() > 0 {
+		it := heap.Pop(&h).(struct {
+			k     xdBlockKey
+			score int
+		})
+		s := 0
+		for _, i := range by[it.k] {
+			if !covered[i] {
+				s++
+			}
+		}
+		if s != it.score {
+			if s > 0 {
+				it.score = s
+				heap.Push(&h, it)
+			}
+			continue
+		}
+		if s < 2 {
+			break
+		}
+		chosen = append(chosen, it.k)
+		for _, i := range by[it.k] {
+			covered[i] = true
+		}
+	}
+	return x.segs(chosen, block)
+}
+
+// window returns the xdDictMax window, aligned to 1 KiB, whose blocks hold the most needed grams
+// (summed per block).
+func (x *xdDictIndex) window(need []uint64) []xdDictSeg {
+	const block = 1 << 10
+	by := x.blocks(need, block)
+	score := make(map[xdBlockKey]int, len(by))
+	for k, l := range by {
+		score[k] = len(l)
+	}
+	nb := int64(xdDictMax / block)
+	best, bk := 0, xdBlockKey{}
+	for k := range score {
+		for _, s := range []int64{k.blk, k.blk - nb + 1} {
+			if s < 0 {
+				continue
+			}
+			sum := 0
+			for j := s; j < s+nb; j++ {
+				sum += score[xdBlockKey{k.base, j}]
+			}
+			c := xdBlockKey{k.base, s}
+			if sum > best || sum == best && sum > 0 && (c.base < bk.base || c.base == bk.base && c.blk < bk.blk) {
+				best, bk = sum, c
+			}
+		}
+	}
+	if best == 0 {
+		return nil
+	}
+	off := bk.blk * block
+	if n := min(int64(xdDictMax), int64(len(x.srcs[bk.base]))-off); n > 0 {
+		return []xdDictSeg{{bk.base, off, n}}
+	}
+	return nil
+}
+
+func (x *xdDictIndex) candidates(f *xdEncFrame) [][]xdDictSeg {
+	need := x.need(f)
+	if len(need) == 0 {
+		return nil
+	}
+	if x.windowOnly {
+		if w := x.window(need); len(w) > 0 {
+			return [][]xdDictSeg{w}
+		}
+		return nil
+	}
+	var out [][]xdDictSeg
+	for _, c := range [][]xdDictSeg{x.greedy(need, 4<<10), x.greedy(need, 8<<10), x.window(need)} {
+		if len(c) == 0 || len(c) > xdDictMaxSegs {
+			continue
+		}
+		dup := false
+		for _, o := range out {
+			dup = dup || slices.Equal(o, c)
+		}
+		if !dup {
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
 // xdParseHeader reads the envelope header from the front of a blob. more
 // reports a truncated header that a longer prefix may complete.
 func xdParseHeader(b []byte) (h xdHeader, more bool, err error) {
@@ -66848,12 +67340,13 @@ func xdParseHeader(b []byte) (h xdHeader, more bool, err error) {
 		pos += n
 		return v, true
 	}
-	if !need(len(xdMagic)+1) || string(b[:4]) != xdMagic || b[4] != xdVersion {
+	if !need(len(xdMagic)+1) || string(b[:4]) != xdMagic || b[4] != xdVersion && b[4] != xdVersionExt {
 		if !more {
 			err = errDelta
 		}
 		return
 	}
+	h.ver = b[4]
 	pos = 5
 	sz, ok := uv()
 	if !ok || int64(sz) > xdMaxObject || sz == 0 {
@@ -66913,7 +67406,7 @@ func xdParseHeader(b []byte) (h xdHeader, more bool, err error) {
 		mode := b[pos]
 		pos++
 		pl, ok := uv()
-		if !ok || mode > 1 || int64(pl) > xdMaxObject*9 {
+		if !ok || !xdModeValid(h.ver, mode) || int64(pl) > xdMaxObject*9 {
 			if !more {
 				err = errDelta
 			}
@@ -66935,22 +67428,152 @@ func xdParseHeader(b []byte) (h xdHeader, more bool, err error) {
 	return
 }
 
+// ---- context-primed delta frames (DF16; opt-in, envelope version 2) ---------
+//
+// A version-2 envelope has the version-1 layout; only its frame mode byte is a set of flags:
+//
+//	xdModeDeflate  the payload is a DEFLATE stream (else the program itself)
+//	xdModeDict     the payload starts with a dictionary descriptor, and the stream is primed with the
+//	               dictionary it names: byte ranges of the envelope's own bases, concatenated in order
+//	xdModeSplit    the program is uvarint(literal bytes), the literal bytes, then the op stream, whose
+//	               literal ops carry only their length
+//	xdModeShift    a copy may use tag 2: base, zigzag(off - (tpos + shift)), length, where shift is
+//	               off - tpos of the previous copy from that base in this frame (0 before the first)
+//
+// A dictionary names only bases the envelope already depends on, so it adds no dependency, GC root or
+// retention, and the decoder reads at most xdDictMax bytes of those bases to rebuild it. Bases are
+// identified by content, so a dictionary is the same bytes whatever representation a base later takes.
+// Version-1 readers reject version 2, and a store holding one carries authXD2Feature.
+const (
+	xdVersionExt  = 2
+	xdModeDeflate = 1
+	xdModeDict    = 2
+	xdModeSplit   = 4
+	xdModeShift   = 8
+	xdDictMax     = 32 << 10 // DEFLATE's window: older dictionary bytes are unreachable
+	xdDictMaxSegs = 16
+	xdShiftNear   = 127 // a copy whose shift changes by more keeps an absolute offset (tag 1)
+)
+
+func xdModeValid(ver, mode byte) bool {
+	if ver == xdVersion {
+		return mode <= 1
+	}
+	return mode&^15 == 0 && (mode&xdModeDict == 0 || mode&xdModeDeflate != 0)
+}
+
+// xdDictSeg is one dictionary source range: a base of the envelope (header order), offset and length.
+type xdDictSeg struct {
+	base   int
+	off, n int64
+}
+
+// xdDictDesc serializes segments sorted by (base, offset) and disjoint: count, then per segment the base,
+// the offset (the gap after the previous segment when it is from the same base, else absolute) and length.
+func xdDictDesc(segs []xdDictSeg) []byte {
+	b := binary.AppendUvarint(nil, uint64(len(segs)))
+	prev, end := -1, int64(0)
+	for _, s := range segs {
+		off := s.off
+		if s.base == prev {
+			off -= end
+		}
+		b = binary.AppendUvarint(b, uint64(s.base))
+		b = binary.AppendUvarint(b, uint64(off))
+		b = binary.AppendUvarint(b, uint64(s.n))
+		prev, end = s.base, s.off+s.n
+	}
+	return b
+}
+
+// xdParseDictDesc reads a descriptor from the front of a primed frame's payload and checks every range
+// against the header's base sizes. It returns the segments and the stream that follows.
+func xdParseDictDesc(h *xdHeader, b []byte) ([]xdDictSeg, []byte, error) {
+	pos := 0
+	uv := func() (uint64, bool) {
+		v, n := binary.Uvarint(b[pos:])
+		if n <= 0 {
+			return 0, false
+		}
+		pos += n
+		return v, true
+	}
+	cnt, ok := uv()
+	if !ok || cnt == 0 || cnt > xdDictMaxSegs {
+		return nil, nil, errDelta
+	}
+	segs := make([]xdDictSeg, 0, cnt)
+	prev, end, total := -1, int64(0), int64(0)
+	for range cnt {
+		bi, ok1 := uv()
+		off, ok2 := uv()
+		n, ok3 := uv()
+		if !ok1 || !ok2 || !ok3 || bi >= uint64(len(h.bases)) || int(bi) < prev || n == 0 || n > xdDictMax || off > uint64(xdMaxObject) {
+			return nil, nil, errDelta
+		}
+		o := int64(off)
+		if int(bi) == prev {
+			o += end
+		}
+		total += int64(n)
+		if total > xdDictMax || o+int64(n) > h.bases[bi].Size {
+			return nil, nil, errDelta
+		}
+		segs = append(segs, xdDictSeg{int(bi), o, int64(n)})
+		prev, end = int(bi), o+int64(n)
+	}
+	return segs, b[pos:], nil
+}
+
 // xdDecodeFrame inflates and parses one frame into absolute-position ops.
-// Literals alias the returned program buffer.
+// Literals alias the returned program buffer. A primed frame needs xdDecodeFrameWith.
 func xdDecodeFrame(h *xdHeader, i int, payload []byte) ([]xdOp, error) {
+	return xdDecodeFrameWith(h, i, payload, nil)
+}
+
+// xdDecodeFrameWith is xdDecodeFrame with dict, which materializes a primed frame's dictionary from
+// the envelope's bases (nil rejects primed frames).
+func xdDecodeFrameWith(h *xdHeader, i int, payload []byte, dict func([]xdDictSeg) ([]byte, error)) ([]xdOp, error) {
 	f := h.frames[i]
-	if int64(len(payload)) != f.plen {
+	if int64(len(payload)) != f.plen || !xdModeValid(h.ver, f.mode) {
 		return nil, errDelta
 	}
 	prog := payload
-	if f.mode == 1 {
+	if f.mode&xdModeDeflate != 0 {
+		var d []byte
+		if f.mode&xdModeDict != 0 {
+			segs, rest, err := xdParseDictDesc(h, payload)
+			if err != nil || dict == nil {
+				return nil, errDelta
+			}
+			if d, err = dict(segs); err != nil {
+				return nil, err
+			}
+			var n int64
+			for _, s := range segs {
+				n += s.n
+			}
+			if int64(len(d)) != n {
+				return nil, errDelta
+			}
+			payload = rest
+		}
 		var err error
-		if prog, err = xdInflate(payload, min(8*f.span+(64<<10), xdMaxProgram)); err != nil {
+		if prog, err = xdInflateDict(payload, d, min(8*f.span+(64<<10), xdMaxProgram)); err != nil {
 			return nil, err
 		}
 	}
-	var ops []xdOp
+	var lits []byte
 	pos := 0
+	if f.mode&xdModeSplit != 0 {
+		n, w := binary.Uvarint(prog)
+		if w <= 0 || n > uint64(len(prog)-w) {
+			return nil, errDelta
+		}
+		lits, pos = prog[w:w+int(n)], w+int(n)
+	}
+	var shift [xdMaxBases]int64
+	var ops []xdOp
 	tpos := f.tpos
 	for pos < len(prog) {
 		tag := prog[pos]
@@ -66960,16 +67583,29 @@ func xdDecodeFrame(h *xdHeader, i int, payload []byte) ([]xdOp, error) {
 			return nil, errDelta
 		}
 		pos += w
-		if tag == 0 {
-			if n == 0 || n > uint64(len(prog)-pos) {
+		switch {
+		case tag == 0:
+			if n == 0 {
 				return nil, errDelta
 			}
-			ops = append(ops, xdOp{tpos: tpos, n: int64(n), base: -1, lit: prog[pos : pos+int(n)]})
-			pos += int(n)
+			var lit []byte
+			if f.mode&xdModeSplit != 0 {
+				if n > uint64(len(lits)) {
+					return nil, errDelta
+				}
+				lit, lits = lits[:n], lits[n:]
+			} else {
+				if n > uint64(len(prog)-pos) {
+					return nil, errDelta
+				}
+				lit = prog[pos : pos+int(n)]
+				pos += int(n)
+			}
+			ops = append(ops, xdOp{tpos: tpos, n: int64(n), base: -1, lit: lit})
 			tpos += int64(n)
-		} else if tag == 1 {
+		case tag == 1 || tag == 2 && f.mode&xdModeShift != 0:
 			bi := n
-			off, w := binary.Uvarint(prog[pos:])
+			v, w := binary.Uvarint(prog[pos:])
 			if w <= 0 {
 				return nil, errDelta
 			}
@@ -66979,22 +67615,52 @@ func xdDecodeFrame(h *xdHeader, i int, payload []byte) ([]xdOp, error) {
 				return nil, errDelta
 			}
 			pos += w
+			off := v
+			if tag == 2 {
+				if v>>1 > uint64(2*xdMaxObject) {
+					return nil, errDelta
+				}
+				o := tpos + shift[bi] + int64(v>>1)
+				if v&1 != 0 {
+					o = tpos + shift[bi] - int64(v>>1) - 1
+				}
+				if o < 0 {
+					return nil, errDelta
+				}
+				off = uint64(o)
+			}
 			if off > uint64(h.bases[bi].Size) || ln > uint64(h.bases[bi].Size)-off {
 				return nil, errDelta
 			}
+			shift[bi] = int64(off) - tpos
 			ops = append(ops, xdOp{tpos: tpos, n: int64(ln), base: int(bi), off: int64(off)})
 			tpos += int64(ln)
-		} else {
+		default:
 			return nil, errDelta
 		}
 		if len(ops) > xdMaxOps {
 			return nil, errDelta
 		}
 	}
-	if tpos != f.tpos+f.span {
+	if tpos != f.tpos+f.span || len(lits) != 0 {
 		return nil, errDelta
 	}
 	return ops, nil
+}
+
+// xdInflateDict is xdInflate primed with dict (nil: none).
+func xdInflateDict(b, dict []byte, limit int64) ([]byte, error) {
+	if dict == nil {
+		return xdInflate(b, limit)
+	}
+	br := bytes.NewReader(b)
+	f := flate.NewReaderDict(br, dict)
+	out, err := io.ReadAll(io.LimitReader(f, limit+1))
+	cerr := f.Close()
+	if err != nil || cerr != nil || int64(len(out)) > limit || br.Len() != 0 {
+		return nil, errDelta
+	}
+	return out, nil
 }
 
 // ---- body records ---------------------------------------------------------
@@ -67647,6 +68313,7 @@ type authReadStats struct {
 	sharedHits             atomic.Int64 // chunks served by the store's chunk cache instead
 	windows, windowBytes   atomic.Int64 // whole frames reconstructed and authenticated by their output digest
 	progs, progBytes       atomic.Int64 // delta program frames parsed and their stored payload bytes
+	dicts, dictBytes       atomic.Int64 // primed delta frames' dictionaries rebuilt from their bases (DF16)
 }
 
 const (
@@ -68342,7 +69009,7 @@ func (d *authDeltaBody) loadFrame(i int) ([]xdOp, error) {
 	if _, err := d.blob.ReadAt(buf, f.poff); err != nil && !(err == io.EOF && int64(len(buf)) == f.plen) {
 		return nil, err
 	}
-	ops, err := xdDecodeFrame(&d.hdr, i, buf)
+	ops, err := xdDecodeFrameWith(&d.hdr, i, buf, d.dict)
 	if err != nil {
 		return nil, err
 	}
@@ -68358,6 +69025,27 @@ func (d *authDeltaBody) loadFrame(i int) ([]xdOp, error) {
 	d.frames[i] = ops
 	d.order = append(d.order, i)
 	return ops, nil
+}
+
+// dict rebuilds a primed frame's dictionary from the envelope's bases (already verified dependencies).
+func (d *authDeltaBody) dict(segs []xdDictSeg) ([]byte, error) {
+	var out []byte
+	for _, s := range segs {
+		at := len(out)
+		out = append(out, make([]byte, s.n)...)
+		if n, err := d.bases[s.base].ReadAt(out[at:], s.off); int64(n) != s.n {
+			if err == nil || err == io.EOF {
+				err = errDelta
+			}
+			return nil, err
+		}
+	}
+	d.c.st.dicts.Add(1)
+	d.c.st.dictBytes.Add(int64(len(out)))
+	if d.c.trace != nil {
+		d.c.trace('d', d.rec.SHA, 0, int64(len(out)))
+	}
+	return out, nil
 }
 
 func (d *authDeltaBody) ReadAt(p []byte, off int64) (int, error) {
@@ -69432,8 +70120,18 @@ type AuthPolicy struct {
 	RepSkipIfDeltaAtMost float64 `json:"rep_skip_if_delta_at_most"`
 	// CompactNumericBases prices and retains only the ZN7 sources used by the final program.
 	CompactNumericBases bool `json:"compact_numeric_bases,omitempty"`
-	cache               *authPlanCache
-	similarity          *authSimilarityQuery
+	// DF16 delta frame extensions, all off by default. FrameProgram also closes a frame once its program
+	// holds that many bytes (DF15's rule). DeltaDict primes frames with dictionaries borrowed from the
+	// envelope's own bases; DeltaCoding lets frames shift-code copies and split literals. FrameAltSpan and
+	// FrameAltProgram name a second framing that is also encoded; the smaller envelope is kept.
+	FrameProgram    int64 `json:"frame_program,omitempty"`
+	DeltaDict       bool  `json:"delta_dict,omitempty"`
+	DeltaCoding     bool  `json:"delta_coding,omitempty"`
+	DeltaDictWindow bool  `json:"delta_dict_window,omitempty"` // DeltaDict limited to one contiguous base range per frame
+	FrameAltSpan    int64 `json:"frame_alt_span,omitempty"`
+	FrameAltProgram int64 `json:"frame_alt_program,omitempty"`
+	cache           *authPlanCache
+	similarity      *authSimilarityQuery
 }
 
 // authPlanCache carries the expensive results of a plan-only pass into the
@@ -69495,6 +70193,14 @@ func (p AuthPolicy) norm() AuthPolicy {
 	}
 	if p.FrameSpan <= 0 {
 		p.FrameSpan = 128 << 10
+	}
+	p.FrameProgram = max(p.FrameProgram, 0)
+	if p.FrameProgram > 0 {
+		p.FrameProgram = max(p.FrameProgram, 4<<10)
+	}
+	p.FrameAltSpan, p.FrameAltProgram = max(p.FrameAltSpan, 0), max(p.FrameAltProgram, 0)
+	if p.FrameAltProgram > 0 {
+		p.FrameAltProgram = max(p.FrameAltProgram, 4<<10)
 	}
 	return p
 }
@@ -71167,7 +71873,7 @@ func (m *authMigrator) bestDelta(o *authObj, target []byte, sk []uint64, srcs []
 		for n, j := range tries[k].sel {
 			ss[n] = srcs[j]
 		}
-		blob, refs, err := xdEncodeOpsSum(ss, xdFromDw(tries[k].ops), target, o.sha, pol.FrameSpan)
+		blob, refs, err := xdEncodeOpsPol(ss, xdFromDw(tries[k].ops), target, o.sha, pol.xdOpts())
 		if err != nil || len(refs) == 0 || len(refs) > pol.MaxBases {
 			continue
 		}
@@ -72444,7 +73150,7 @@ func (s *Store) AuthorityCaps() AuthCaps {
 	return AuthCaps{
 		Version: authXferVersion, StoreFormat: storeFormatVersionSupported, MaxDepth: authHardDepth,
 		Forms:    []string{"pin", "rep", "delta"},
-		Features: []string{authHardFeature, authStreamFeature, authZN7Feature, authIQ3Feature, authZW2Feature, authSeekFeature, authReachFeature, authCanonFeature, authExeFeature, spliceFeature, bitPatchFeature, deflateTranslateFeature, deflateTranslateRelativeFeature},
+		Features: []string{authHardFeature, authStreamFeature, authZN7Feature, authIQ3Feature, authZW2Feature, authXD2Feature, authSeekFeature, authReachFeature, authCanonFeature, authExeFeature, spliceFeature, bitPatchFeature, deflateTranslateFeature, deflateTranslateRelativeFeature},
 	}
 }
 
@@ -72585,7 +73291,11 @@ func (s *Store) authorityClosureFor(sha [32]byte, dst AuthCaps, destHas func([32
 			case wMagicZW2:
 				addFeature(authZW2Feature)
 			case xdMagic:
-				if header[4] != xdVersion {
+				switch header[4] {
+				case xdVersion:
+				case xdVersionExt:
+					addFeature(authXD2Feature)
+				default:
 					return nil, errAuthTransferUnsupported
 				}
 			default:
@@ -75979,13 +76689,15 @@ type rgOpt struct {
 	hdr         []int32 // own pieces every read fetches (envelope header, frame table)
 	units       []rgUnit
 	copies      []rgCopy
-	meta        int64 // allocated bytes of the record file (CDC: of a pin, charged while it has dependents)
-	write       int64 // bytes a transition to the option writes
-	depth       int   // recorded depth of a kept delta (dependents' bases must stay below it)
-	loc         int   // locality slack of the encoder
-	win         bool  // windowed codec
-	sparse      bool  // XD chosen from the sparse extent matcher
-	union       bool  // multi-base program matched over the union of its bases (B7), else refined base by base
+	dicts       []rgCopy // DF16 primed frames: frame span [tpos, tpos+n) reads base slot base at off ...
+	dictN       []int64  // ... for dictN bytes, whatever part of the frame is read
+	meta        int64    // allocated bytes of the record file (CDC: of a pin, charged while it has dependents)
+	write       int64    // bytes a transition to the option writes
+	depth       int      // recorded depth of a kept delta (dependents' bases must stay below it)
+	loc         int      // locality slack of the encoder
+	win         bool     // windowed codec
+	sparse      bool     // XD chosen from the sparse extent matcher
+	union       bool     // multi-base program matched over the union of its bases (B7), else refined base by base
 	sum         [32]byte
 	rep         *authRepCand
 	compiled    *compiledAuthCandidate
@@ -76615,15 +77327,19 @@ type rgTouch struct {
 	replay          *float64 // B8: modeled codec replay CPU of the read (µs)
 	whole           bool     // a whole-object read (replay priced per output byte)
 	structuredRange bool     // derived once from the top-level span
+	// dicts holds the primed-frame dictionary ranges (node, offset, length) already expanded: a range
+	// is the same whatever part of the frame is read, and marks are idempotent, so each is walked once.
+	dicts map[[3]int64]bool
 }
 
 func newRGTouch() rgTouch {
-	return rgTouch{m: map[int32]uint64{}, own: map[int32]bool{}, replay: new(float64)}
+	return rgTouch{m: map[int32]uint64{}, own: map[int32]bool{}, replay: new(float64), dicts: map[[3]int64]bool{}}
 }
 
 func (t rgTouch) reset() {
 	clear(t.m)
 	clear(t.own)
+	clear(t.dicts)
 	*t.replay = 0
 }
 
@@ -76699,6 +77415,19 @@ func (g *rgGraph) touch(e *rgEval, v int32, a, b int64, t rgTouch, depth int) {
 		cp := o.copies[c]
 		lo, hi := max(a, cp.tpos), min(b, cp.tpos+cp.n)
 		g.touch(e, o.bases[cp.base], cp.off+lo-cp.tpos, cp.off+hi-cp.tpos, t, depth+1)
+	}
+	dk, _ := slices.BinarySearchFunc(o.dicts, a, func(x rgCopy, y int64) int { return cmp.Compare(x.tpos+x.n, y+1) })
+	for k := dk; k < len(o.dicts) && o.dicts[k].tpos < b; k++ { // in frame order: one frame's segments are adjacent
+		if d := o.dicts[k]; a < d.tpos+d.n {
+			key := [3]int64{int64(o.bases[d.base]), d.off, o.dictN[k]}
+			if t.dicts != nil {
+				if t.dicts[key] {
+					continue
+				}
+				t.dicts[key] = true
+			}
+			g.touch(e, o.bases[d.base], d.off, d.off+o.dictN[k], t, depth+1)
+		}
 	}
 }
 
@@ -77224,10 +77953,73 @@ func (g *rgGraph) layoutDelta(o *rgOpt, blob []byte, size int64) error {
 		for p := p0; p < p1; p++ {
 			o.hdr = append(o.hdr, o.pieces[p])
 		}
+		// A primed frame's ops are read only after its dictionary is rebuilt: from the base's live bytes, or,
+		// for a base kept only as a retained body, through the authority reader.
+		srcs := map[int][]byte{}
+		var actx *authCtx
+		bodies := map[int]authBody{}
+		defer func() {
+			if actx != nil {
+				actx.close()
+			}
+		}()
+		segBytes := func(k int, off, n int64) ([]byte, error) {
+			un := g.nodes[o.bases[k]]
+			if un.obj != nil {
+				b, ok := srcs[k]
+				if !ok {
+					var err error
+					if b, err = g.s.manifestBytes(un.obj.man); err != nil {
+						return nil, err
+					}
+					srcs[k] = b
+				}
+				if off+n > int64(len(b)) {
+					return nil, errDelta
+				}
+				return b[off : off+n], nil
+			}
+			if actx == nil {
+				actx = g.s.newAuthCtx()
+			}
+			body, ok := bodies[k]
+			if !ok {
+				var err error
+				if body, _, err = actx.body(un.sha, un.size, 1); err != nil {
+					return nil, err
+				}
+				bodies[k] = body
+			}
+			buf := make([]byte, n)
+			if m, err := body.ReadAt(buf, off); int64(m) != n {
+				if err == nil || err == io.EOF {
+					err = errDelta
+				}
+				return nil, err
+			}
+			return buf, nil
+		}
 		for i, f := range h.frames {
 			p0, p1 := pr(f.poff, f.poff+max(f.plen, 1))
 			o.units = append(o.units, rgUnit{f.tpos, f.tpos + f.span, p0, p1})
-			ops, err := xdDecodeFrame(&h, i, blob[f.poff:f.poff+f.plen])
+			dict := func(segs []xdDictSeg) ([]byte, error) {
+				var d []byte
+				for _, sg := range segs {
+					if sg.base >= len(o.bases) {
+						return nil, errDelta
+					}
+					b, err := segBytes(sg.base, sg.off, sg.n)
+					if err != nil {
+						return nil, err
+					}
+					d = append(d, b...)
+					// any read of the frame rebuilds its dictionary from these base bytes
+					o.dicts = append(o.dicts, rgCopy{f.tpos, f.span, sg.off, int32(sg.base)})
+					o.dictN = append(o.dictN, sg.n)
+				}
+				return d, nil
+			}
+			ops, err := xdDecodeFrameWith(&h, i, blob[f.poff:f.poff+f.plen], dict)
 			if err != nil {
 				return err
 			}
@@ -77962,7 +78754,7 @@ func (g *rgGraph) memOpts(ctx context.Context, m *authMigrator, v int32, cs rgCa
 	var singles []single
 	enc := func(srcs []xdSrc, bases []int32, ops []dwDcoreOp, loc int, union bool) error {
 		t0 := time.Now()
-		blob, refs, err := xdEncodeOpsSum(srcs, xdFromDw(ops), target, nd.sha, g.pol.FrameSpan)
+		blob, refs, err := xdEncodeOpsPol(srcs, xdFromDw(ops), target, nd.sha, g.pol.xdOpts())
 		g.encs++
 		g.encNS += time.Since(t0).Nanoseconds()
 		if err != nil || len(refs) == 0 {
@@ -80067,7 +80859,7 @@ func (g *rgGraph) encodeFor(ctx context.Context, nd *rgNode, o *rgOpt, rep *Opti
 	if g.pol.FastReencode && len(srcs) == 1 {
 		if ops := xdSingleChange(xs[0], target); ops != nil {
 			rep.FastXDAttempts++
-			blob, _, err := xdEncodeOpsSum(srcs, ops, target, nd.sha, g.pol.FrameSpan)
+			blob, _, err := xdEncodeOpsPol(srcs, ops, target, nd.sha, g.pol.xdOpts())
 			if err == nil && sha256.Sum256(blob) == o.sum {
 				rep.FastXDHits++
 				return g.writeBlob(ctx, blob, authPieceEnds(blob))
@@ -80096,7 +80888,7 @@ func (g *rgGraph) encodeFor(ctx context.Context, nd *rgNode, o *rgOpt, rep *Opti
 			ops, _ = authRefine(ops, xk, k)
 		}
 	}
-	blob, _, err := xdEncodeOpsSum(srcs, xdFromDw(ops), target, nd.sha, g.pol.FrameSpan)
+	blob, _, err := xdEncodeOpsPol(srcs, xdFromDw(ops), target, nd.sha, g.pol.xdOpts())
 	if err != nil {
 		return nil, err
 	}
@@ -96378,6 +97170,7 @@ const (
 	authStreamFeature = "hardstream" // Parquet recipes with streaming-Brotli pages (recipe version 3)
 	authIQ3Feature    = "zn7iq3s"    // containers that derive IQ3_S tensors: builds without the quantizer refuse the store
 	authZW2Feature    = "zw2"        // windowed deltas with restartable program segments
+	authXD2Feature    = "xd2"        // DF16: version-2 delta envelopes (base-primed frames, shift-coded copies, split literals)
 	authSeekFeature   = "cxseek"     // gzip and zstd representations whose recipes carry a seek index
 	// zstd recipes with a per-block model reach after the seek index: a cxseek-only
 	// build would open the store and then reject those recipes on every read.
@@ -97114,7 +97907,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != manifestBinFeature && x != journalBinFeature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != manifestBinFeature && x != journalBinFeature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature {
 			return x
 		}
 	}
@@ -97130,6 +97923,9 @@ func (s *Store) authRecordFeatures(rec *authRecord) ([]string, error) {
 		first, err := s.casRead(rec.Pieces[0].SHA)
 		if err == nil && len(first) >= 4 && string(first[:4]) == wMagicZW2 {
 			out = append(out, authZW2Feature)
+		}
+		if err == nil && len(first) >= 5 && string(first[:4]) == xdMagic && first[4] == xdVersionExt {
+			out = append(out, authXD2Feature)
 		}
 		if err == nil && len(first) >= 4 && string(first[:4]) == ncNumcore_zMagic {
 			out = append(out, authZN7Feature)

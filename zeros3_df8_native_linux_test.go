@@ -10,6 +10,7 @@ import (
 	"os"
 	"runtime"
 	"slices"
+	"strconv"
 	"testing"
 	"time"
 )
@@ -32,7 +33,11 @@ func df8NativeHistoryWithMode(t *testing.T, family, lane, mode string, objects [
 	for _, o := range objects {
 		l.put(o.key, o.raw)
 	}
-	ctx, cancel := context.WithTimeout(t.Context(), 4*time.Minute)
+	limit := 4 * time.Minute
+	if v, err := strconv.Atoi(os.Getenv("ZEROS3_DF8_BUILD_MINUTES")); err == nil && v > 0 {
+		limit = time.Duration(v) * time.Minute // DF16: slower opt-in encoders; the default stays 4 minutes
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), limit)
 	defer cancel()
 	var startMem, endMem runtime.MemStats
 	runtime.ReadMemStats(&startMem)
