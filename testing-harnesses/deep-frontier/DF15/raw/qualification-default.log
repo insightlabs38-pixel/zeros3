@@ -1,0 +1,17 @@
+--- SKIP: TestDF15Decomposition (0.00s)
+--- PASS: TestDF15MemberBytes (0.00s)
+--- PASS: TestDF15GearMatchesNative (0.01s)
+--- SKIP: TestDF15Catalog (0.00s)
+--- SKIP: TestDF15AlignedDelta (0.00s)
+--- SKIP: TestDF15FramePlans (0.00s)
+--- SKIP: TestDF15ContextModel (0.00s)
+--- SKIP: TestDF15NativeDevelopment (0.00s)
+--- SKIP: TestDF15RetentionGranularity (0.00s)
+--- SKIP: TestDF15OracleNative (0.00s)
+--- SKIP: TestDF15Confirmation (0.00s)
+--- SKIP: TestDF15SyntheticCatalog (0.00s)
+--- SKIP: TestDF15Replan (0.00s)
+ok  	zeros3	0.018s
+engine: git diff 4361df1 -- zeros3.go is empty
+single-file build: go build zeros3.go ok
+go vet . ok
