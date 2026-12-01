@@ -7,10 +7,13 @@ import (
 	"cmp"
 	"compress/flate"
 	"container/heap"
+	"context"
+	"crypto/sha256"
 	"encoding/binary"
 	"encoding/json"
 	"fmt"
 	"io"
+	"math/rand/v2"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -1292,5 +1295,368 @@ func TestDF16Combined(t *testing.T) {
 			}
 			df0Log(t, "DF16_COMBINED", row)
 		}
+	}
+}
+
+// ---- native lanes ---------------------------------------------------------------
+
+// df16LanePolicy maps a lane to the DF15 delta policy plus DF16 extensions.
+// Lane grammar: delta[-dict][-coding][-alt][-sN][-pN] (N in KiB).
+func df16LanePolicy(t *testing.T, lane string) OptimizePolicy {
+	p := df15DeltaPolicy()
+	for _, part := range strings.Split(lane, "-")[1:] {
+		switch {
+		case part == "dict":
+			p.DeltaDict = true
+		case part == "dictw":
+			p.DeltaDictWindow = true
+		case part == "coding":
+			p.DeltaCoding = true
+		case part == "alt":
+			p.FrameAltSpan, p.FrameAltProgram = 512<<10, 32<<10
+		case strings.HasPrefix(part, "s"):
+			n, err := strconv.Atoi(part[1:])
+			mustOK(t, err)
+			p.FrameSpan = int64(n) << 10
+		case strings.HasPrefix(part, "p"):
+			n, err := strconv.Atoi(part[1:])
+			mustOK(t, err)
+			p.FrameProgram = int64(n) << 10
+		default:
+			t.Fatalf("unknown lane part %q", part)
+		}
+	}
+	return p
+}
+
+// df16ReadWork reads the newest object through a fresh authority context
+// (no shared caches) at seeded random offsets and reports the decode work a
+// request of each size does: frames inflated, program payload, primed
+// dictionaries rebuilt and their bytes, CAS pieces fetched, and CPU time.
+func df16ReadWork(t *testing.T, l *authLab, family, lane, state string, obj df0Object) {
+	sha := sha256.Sum256(obj.raw)
+	rec, err := l.s.authLoad(sha)
+	mustOK(t, err)
+	if rec == nil {
+		return
+	}
+	r := rand.New(rand.NewPCG(16, 4096))
+	for _, size := range []int{4 << 10, 64 << 10} {
+		var progs, progB, dicts, dictB, pieces, pieceB int64
+		var lat []int64
+		cpu := fb13CPU()
+		for k := 0; k < 48; k++ {
+			off := r.Int64N(max(1, int64(len(obj.raw)-size)))
+			ctx := l.s.newAuthCtx()
+			ctx.cc = nil
+			start := time.Now()
+			body, _, err := ctx.body(sha, 0, 1)
+			mustOK(t, err)
+			buf := make([]byte, min(size, len(obj.raw)))
+			_, err = body.ReadAt(buf, off)
+			if err != nil && err != io.EOF {
+				t.Fatal(err)
+			}
+			lat = append(lat, time.Since(start).Nanoseconds())
+			if !bytes.Equal(buf, obj.raw[off:off+int64(len(buf))]) {
+				t.Fatalf("%s %s: read differs", family, lane)
+			}
+			progs += ctx.st.progs.Load()
+			progB += ctx.st.progBytes.Load()
+			dicts += ctx.st.dicts.Load()
+			dictB += ctx.st.dictBytes.Load()
+			pieces += ctx.st.pieceReads.Load()
+			pieceB += ctx.st.pieceBytes.Load()
+			ctx.close()
+		}
+		slices.Sort(lat)
+		df0Log(t, "DF16_READWORK", map[string]any{"family": family, "lane": lane, "state": state, "size": size, "requests": len(lat),
+			"cpu_ns_per_request": int64(fb13CPU()-cpu) / int64(len(lat)), "p50_ns": lat[len(lat)/2], "p95_ns": lat[len(lat)*95/100],
+			"frames": progs, "program_payload_bytes": progB, "dicts": dicts, "dict_bytes": dictB, "pieces": pieces, "piece_bytes": pieceB})
+	}
+}
+
+// df16EnvelopeStats summarizes the published envelopes of every object.
+func df16EnvelopeStats(t *testing.T, l *authLab, family, lane string, objects []df0Object) {
+	for _, o := range objects {
+		rec, err := l.s.authLoad(sha256.Sum256(o.raw))
+		mustOK(t, err)
+		if rec == nil || rec.Form != authFormDelta {
+			continue
+		}
+		blob, err := l.s.authRecordBlob(rec)
+		mustOK(t, err)
+		h, more, err := xdParseHeader(blob)
+		if err != nil || more {
+			continue // windowed or numeric codecs
+		}
+		modes := map[string]int{}
+		var maxPlen, dictSegs int64
+		for _, f := range h.frames {
+			modes[strconv.Itoa(int(f.mode))]++
+			maxPlen = max(maxPlen, f.plen)
+		}
+		df0Log(t, "DF16_ENVELOPE", map[string]any{"family": family, "lane": lane, "key": o.key, "version": h.ver, "bytes": len(blob),
+			"header": h.hdrLen, "frames": len(h.frames), "modes": modes, "max_payload": maxPlen, "bases": len(h.bases), "depth": rec.Depth, "dict_segs": dictSegs})
+	}
+}
+
+// df16Native runs each lane through DF8's lifecycle (visible, snapshot,
+// pruned) with signed whole and range reads, then the DF16 read-work and
+// envelope receipts, and finally DF15's replanning-after-retirement flow.
+func df16Native(t *testing.T, family string, objects []df0Object, lanes []string) {
+	t.Helper()
+	for _, lane := range lanes {
+		t.Run(lane, func(t *testing.T) {
+			mode := "custom-detached"
+			var install func(context.Context, *authLab)
+			if lane == "cdc" {
+				mode = "cdc"
+			} else {
+				p := df16LanePolicy(t, lane)
+				install = func(ctx context.Context, l *authLab) {
+					df3OptimizeWithin(t, l, family, lane, "visible", p, 20*time.Minute)
+					df16EnvelopeStats(t, l, family, lane, objects)
+					df16ReadWork(t, l, family, lane, "visible", objects[len(objects)-1])
+				}
+			}
+			t.Setenv("ZEROS3_DF8_HEAP", "1")
+			t.Setenv("ZEROS3_DF9_READ_TRACE", "1")
+			if os.Getenv("ZEROS3_DF16_COLD") == "1" {
+				t.Setenv("ZEROS3_DF8_ISOLATE_COLD", "1")
+			}
+			var m runtime.MemStats
+			runtime.ReadMemStats(&m)
+			stop, peak := make(chan struct{}), make(chan uint64, 1)
+			go df4HeapPeak(stop, peak)
+			start := time.Now()
+			df8NativeHistoryWithMode(t, family, lane, mode, objects, install)
+			close(stop)
+			df0Log(t, "DF16_LANE", map[string]any{"family": family, "lane": lane, "elapsed_ns": time.Since(start).Nanoseconds(),
+				"heap_start": m.HeapAlloc, "heap_peak": <-peak})
+		})
+	}
+}
+
+// df16Replan: visible, retained survivor (older versions deleted, history
+// pruned), and the survivor after replanning with the same policy.
+func df16Replan(t *testing.T, family string, objects []df0Object, lane string) {
+	p := df16LanePolicy(t, lane)
+	l := newAuthLab(t)
+	l.s.writeBinaryManifests = true
+	mustOK(t, l.s.ensureFeature(agFeature))
+	for _, o := range objects {
+		l.put(o.key, o.raw)
+	}
+	df3OptimizeWithin(t, l, family, lane, "visible", p, 20*time.Minute)
+	ctx := t.Context()
+	alloc := func(state string, cpu time.Duration) {
+		l.offline(func() {})
+		l.verifyOK("DF16 replan " + state)
+		total, packs, _ := fb13Allocation(t, l.dir)
+		rec, err := l.s.authLoad(sha256.Sum256(objects[len(objects)-1].raw))
+		mustOK(t, err)
+		form := "cdc"
+		if rec != nil {
+			form = authFormName(rec.Form)
+		}
+		df0Log(t, "DF16_REPLAN", map[string]any{"family": family, "lane": lane, "state": state, "alloc": total, "packs": packs, "form": form, "cpu_ns": cpu.Nanoseconds()})
+	}
+	alloc("visible", 0)
+	for _, o := range objects[:len(objects)-1] {
+		mustOK(t, l.s.DeleteObject("b", o.key))
+		delete(l.want, o.key)
+	}
+	l.offline(func() {
+		_, err := pruneHistoryStore(l.dir, historyPruneOptions{Bucket: "b", KeepLast: pruneKeep(0)}, true)
+		mustOK(t, err)
+	})
+	_, err := l.s.finishAuthorityArchivePlacement(ctx, 0, true, 0)
+	mustOK(t, err)
+	alloc("retained", 0)
+	start := fb13CPU()
+	df3OptimizeWithin(t, l, family, lane, "replan", p, 20*time.Minute)
+	alloc("replanned", fb13CPU()-start)
+	l.exact("DF16 replanned survivor")
+}
+
+func df16NativeObjects(t *testing.T, root string, fam string) []df0Object {
+	for _, f := range df16DevFamilies {
+		if f.name == fam {
+			return df15Objects(t, filepath.Join(root, f.dir), f.files)
+		}
+	}
+	t.Fatalf("unknown family %s", fam)
+	return nil
+}
+
+// TestDF16NativeDevelopment: ZEROS3_DF16_ROOT, ZEROS3_DF16_FAMILY and
+// ZEROS3_DF16_LANES select the panel; ZEROS3_DF16_REPLAN=1 runs the replan
+// flow instead of the lifecycle.
+func TestDF16NativeDevelopment(t *testing.T) {
+	root := os.Getenv("ZEROS3_DF16_ROOT")
+	if root == "" {
+		t.Skip("set ZEROS3_DF16_ROOT")
+	}
+	t.Setenv("ZEROS3_WINDOW_CACHE_MIB", "0")
+	t.Setenv("ZEROS3_ARCHIVE_WORK_PRICE", "")
+	lanes := []string{"cdc", "delta", "delta-dict", "delta-coding", "delta-dict-coding", "delta-dict-coding-alt"}
+	if v := os.Getenv("ZEROS3_DF16_LANES"); v != "" {
+		lanes = strings.Split(v, ",")
+	}
+	fams := []string{"mdn-json", "m4-tar", "busybox", "grep-tar", "sqlite-so", "emoji-db"}
+	if f := os.Getenv("ZEROS3_DF16_FAMILY"); f != "" {
+		fams = strings.Split(f, ",")
+	}
+	for _, fam := range fams {
+		t.Run(fam, func(t *testing.T) {
+			objects := df16NativeObjects(t, root, fam)
+			if os.Getenv("ZEROS3_DF16_REPLAN") == "1" {
+				for _, lane := range lanes {
+					if lane != "cdc" {
+						t.Run(lane, func(t *testing.T) { df16Replan(t, fam, objects, lane) })
+					}
+				}
+				return
+			}
+			df16Native(t, fam, objects, lanes)
+		})
+	}
+}
+
+// TestDF16FramingEquivalence prints envelope digests of DF16's FrameProgram
+// framing for comparison with DF15/framing.patch's xdEncodeOpsFramed on the
+// same inputs (raw/framing-equivalence.txt).
+func TestDF16FramingEquivalence(t *testing.T) {
+	root := os.Getenv("ZEROS3_DF16_ROOT")
+	if root == "" {
+		t.Skip("set ZEROS3_DF16_ROOT")
+	}
+	for _, pair := range [][2]string{{"dev/mdn-5.5.0.json", "dev/mdn-5.6.0.json"}, {"dev/m4-1.4.18.tar", "dev/m4-1.4.19.tar"}, {"dev/busybox-1.30.1.elf", "dev/busybox-1.35.0.elf"}} {
+		base, err := os.ReadFile(filepath.Join(root, pair[0]))
+		mustOK(t, err)
+		target, err := os.ReadFile(filepath.Join(root, pair[1]))
+		mustOK(t, err)
+		x, _ := dwDcoreBuildIndex([][]byte{base}, dwDcoreDefaultParams())
+		ops := xdFromDw(x.Match(target))
+		for _, c := range [][2]int64{{4 << 20, 64 << 10}, {1 << 20, 32 << 10}, {128 << 10, 16 << 10}, {512 << 10, 0}} {
+			blob, _, err := xdEncodeOpsPol([]xdSrc{{sha256.Sum256(base), base}}, ops, target, sha256.Sum256(target), xdEncOpts{span: c[0], program: c[1]})
+			mustOK(t, err)
+			fmt.Printf("EQ %s %d %d %x %d\n", pair[1], c[0], c[1], sha256.Sum256(blob), len(blob))
+		}
+	}
+}
+
+// df16ConfFamilies groups the frozen confirmation registry by family, in file order.
+func df16ConfFamilies(t *testing.T) ([]string, map[string][]string) {
+	raw, err := os.ReadFile("testing-harnesses/deep-frontier/DF16/fixtures.tsv")
+	mustOK(t, err)
+	var order []string
+	by := map[string][]string{}
+	for i, line := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
+		f := strings.Split(line, "\t")
+		if i == 0 || len(f) < 2 {
+			continue
+		}
+		if by[f[1]] == nil {
+			order = append(order, f[1])
+		}
+		by[f[1]] = append(by[f[1]], f[0])
+	}
+	return order, by
+}
+
+// TestDF16Confirmation runs the frozen protocol (FROZEN.md) on one
+// acquisition: ZEROS3_DF16_CONFIRM names its directory, ZEROS3_DF16_REVERSE=1
+// reverses family and lane order, ZEROS3_DF16_REPLAN=1 runs the replanning flow.
+func TestDF16Confirmation(t *testing.T) {
+	dir := os.Getenv("ZEROS3_DF16_CONFIRM")
+	if dir == "" {
+		t.Skip("set ZEROS3_DF16_CONFIRM")
+	}
+	t.Setenv("ZEROS3_WINDOW_CACHE_MIB", "0")
+	t.Setenv("ZEROS3_ARCHIVE_WORK_PRICE", "")
+	fams, by := df16ConfFamilies(t)
+	lanes := slices.Clone(df16FrozenLanes)
+	if f := os.Getenv("ZEROS3_DF16_FAMILY"); f != "" {
+		fams = strings.Split(f, ",")
+	}
+	if os.Getenv("ZEROS3_DF16_REVERSE") == "1" {
+		slices.Reverse(fams)
+		slices.Reverse(lanes)
+	}
+	for _, fam := range fams {
+		t.Run(fam, func(t *testing.T) {
+			objects := df15Objects(t, dir, by[fam])
+			if os.Getenv("ZEROS3_DF16_REPLAN") == "1" {
+				for _, lane := range lanes {
+					if lane != "cdc" {
+						t.Run(lane, func(t *testing.T) { df16Replan(t, fam, objects, lane) })
+					}
+				}
+				return
+			}
+			df16Native(t, fam, objects, lanes)
+		})
+	}
+}
+
+// TestDF16PlanProfile time-boxes one optimize pass of a lane (for -cpuprofile).
+func TestDF16PlanProfile(t *testing.T) {
+	root := os.Getenv("ZEROS3_DF16_ROOT")
+	if root == "" {
+		t.Skip("set ZEROS3_DF16_ROOT")
+	}
+	fam, lane := os.Getenv("ZEROS3_DF16_FAMILY"), os.Getenv("ZEROS3_DF16_LANES")
+	objects := df16NativeObjects(t, root, fam)
+	l := newAuthLab(t)
+	for _, o := range objects {
+		l.put(o.key, o.raw)
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), time.Duration(df16Env("ZEROS3_DF16_SECONDS", 120))*time.Second)
+	defer cancel()
+	start := time.Now()
+	rep, err := l.s.AuthorityOptimize(ctx, df16LanePolicy(t, lane))
+	t.Logf("optimize %s %s: %v err=%v applied=%d evals=%d options=%d", fam, lane, time.Since(start), err, rep.Applied, rep.Evals, rep.Options)
+}
+
+// df16FrozenLanes is the confirmation lane set (FROZEN.md fixes it before any held-out measurement).
+var df16FrozenLanes = []string{"cdc", "delta", "delta-dict", "delta-coding", "delta-dict-coding", "delta-dict-coding-alt"}
+
+// TestDF16EncodeCost times one envelope encode per option set on the same
+// matched ops (match time reported separately), with allocated bytes.
+func TestDF16EncodeCost(t *testing.T) {
+	for _, v := range df16Versions(t) {
+		t0 := time.Now()
+		ops := df16Ops(t, v.bases, v.target, false)
+		matchNS := time.Since(t0).Nanoseconds()
+		srcs := []xdSrc{{sha256.Sum256(v.bases[0]), v.bases[0]}}
+		sum := sha256.Sum256(v.target)
+		row := map[string]any{"family": v.family, "k": v.k, "target": len(v.target), "match_ns": matchNS}
+		for _, o := range []struct {
+			name string
+			opt  xdEncOpts
+		}{{"legacy", xdEncOpts{span: 128 << 10}}, {"dict", xdEncOpts{span: 128 << 10, dict: true}}, {"coding", xdEncOpts{span: 128 << 10, coding: true}},
+			{"dict_coding", xdEncOpts{span: 128 << 10, dict: true, coding: true}}, {"dict_coding_alt", xdEncOpts{span: 128 << 10, dict: true, coding: true, altSpan: 512 << 10, altProgram: 32 << 10}}} {
+			var m0, m1 runtime.MemStats
+			runtime.GC()
+			runtime.ReadMemStats(&m0)
+			cpu := fb13CPU()
+			start := time.Now()
+			blob, _, err := xdEncodeOpsPol(srcs, ops, v.target, sum, o.opt)
+			mustOK(t, err)
+			row[o.name+"_ns"] = time.Since(start).Nanoseconds()
+			row[o.name+"_cpu_ns"] = int64(fb13CPU() - cpu)
+			runtime.ReadMemStats(&m1)
+			row[o.name+"_alloc"] = m1.TotalAlloc - m0.TotalAlloc
+			row[o.name+"_bytes"] = len(blob)
+			t1 := time.Now()
+			got, err := df16EngineDecode(blob, [][]byte{v.bases[0]})
+			if err != nil || !bytes.Equal(got, v.target) {
+				t.Fatalf("%s %d %s: decode", v.family, v.k, o.name)
+			}
+			row[o.name+"_decode_ns"] = time.Since(t1).Nanoseconds()
+		}
+		df0Log(t, "DF16_ENCODE_COST", row)
 	}
 }
