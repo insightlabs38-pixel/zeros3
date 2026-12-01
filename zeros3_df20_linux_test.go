@@ -19,15 +19,12 @@ import (
 	"bytes"
 	"cmp"
 	"context"
-	"crypto/md5"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
-	"encoding/xml"
+	"errors"
 	"fmt"
 	"io"
-	"net/http"
-	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -36,6 +33,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -168,84 +166,6 @@ func df20Emit(t *testing.T, kind string, row map[string]any) {
 		_, err = f.Write(append(b, '\n'))
 		mustOK(t, cmp.Or(err, f.Close()))
 	}
-}
-
-// df20Client issues signed requests without calling t.Fatal off the test
-// goroutine: errors come back to the caller.
-type df20Client struct {
-	t      *testing.T
-	base   string
-	signer testSigner
-	http   *http.Client
-}
-
-func newDF20Client(t *testing.T, s *Store, conns int) (*df20Client, func()) {
-	srv, signer := newTestServerAndSignerFor(t, s)
-	ts := httptest.NewServer(srv)
-	tr := http.DefaultTransport.(*http.Transport).Clone()
-	tr.MaxIdleConnsPerHost = conns + 2
-	c := &df20Client{t: t, base: ts.URL, signer: signer, http: &http.Client{Transport: tr, Timeout: 10 * time.Minute}}
-	return c, func() { tr.CloseIdleConnections(); ts.Close() }
-}
-
-func (c *df20Client) do(method, path string, body []byte) ([]byte, http.Header, error) {
-	req, err := http.NewRequest(method, c.base+path, bytes.NewReader(body))
-	if err != nil {
-		return nil, nil, err
-	}
-	signTestRequest(c.t, req, c.signer, req.URL.Path, req.URL.RawQuery, body, time.Now(), nil)
-	resp, err := c.http.Do(req)
-	if err != nil {
-		return nil, nil, err
-	}
-	defer resp.Body.Close()
-	data, err := io.ReadAll(resp.Body)
-	if err == nil && resp.StatusCode/100 != 2 {
-		err = fmt.Errorf("%s %s: status %d: %.200s", method, path, resp.StatusCode, data)
-	}
-	return data, resp.Header, err
-}
-
-// put stores body under key and checks the returned ETag (MD5 for a single
-// part, the S3 multipart form otherwise).
-func (c *df20Client) put(key string, body []byte, partSize int) error {
-	if partSize <= 0 || len(body) <= partSize {
-		_, h, err := c.do("PUT", "/b/"+key, body)
-		if err == nil {
-			if sum := md5.Sum(body); strings.Trim(h.Get("ETag"), `"`) != hex.EncodeToString(sum[:]) {
-				err = fmt.Errorf("PUT %s: ETag %s", key, h.Get("ETag"))
-			}
-		}
-		return err
-	}
-	data, _, err := c.do("POST", "/b/"+key+"?uploads", nil)
-	if err != nil {
-		return err
-	}
-	var init initiateMultipartUploadResult
-	if err := xml.Unmarshal(data, &init); err != nil {
-		return err
-	}
-	var parts []completedPartXML
-	var whole [][]byte
-	for off, n := 0, 1; off < len(body); off, n = off+partSize, n+1 {
-		part := body[off:min(off+partSize, len(body))]
-		_, h, err := c.do("PUT", fmt.Sprintf("/b/%s?partNumber=%d&uploadId=%s", key, n, init.UploadId), part)
-		if err != nil {
-			return err
-		}
-		parts = append(parts, completedPartXML{PartNumber: n, ETag: h.Get("ETag")})
-		whole = append(whole, part)
-	}
-	req, err := xml.Marshal(completeMultipartUploadXML{Part: parts})
-	if err != nil {
-		return err
-	}
-	data, _, err = c.do("POST", fmt.Sprintf("/b/%s?uploadId=%s", key, init.UploadId), req)
-	if err == nil && !bytes.Contains(data, []byte(manualMultipartETag(whole))) {
-		err = fmt.Errorf("complete %s: unexpected ETag in %.200s", key, data)
-	}
-	return err
 }
 
 type df20Object struct {
@@ -410,7 +330,7 @@ func TestDF20Ingest(t *testing.T) {
 		"logical": logical, "wall_ns": wall.Nanoseconds(), "cpu_ns": cpu.Nanoseconds(), "mb_per_s": float64(logical) / wall.Seconds() / 1e6,
 		"cpu_ns_per_mib": float64(cpu.Nanoseconds()) / (float64(logical) / (1 << 20)), "p50_p95_p99_ns": pct, "io": iod,
 		"alloc": alloc, "packs": packs, "heap_alloc_bytes": ms1.TotalAlloc - ms0.TotalAlloc, "gc_cycles": ms1.NumGC - ms0.NumGC,
-		"vm_hwm": df20HWM(), "gomaxprocs": runtime.GOMAXPROCS(0)})
+		"vm_hwm": df20HWM(), "gomaxprocs": runtime.GOMAXPROCS(0), "arm": os.Getenv("ZEROS3_DF20_ARM")})
 }
 
 // df20Schedule staggers the families: family f receives its i-th version in
@@ -448,6 +368,7 @@ func df20Maint() MaintOptions {
 //	scoped    optimization of each changed family only, then placement, every epoch
 //	settle    compress every epoch; optimize a family once it has been quiet
 //	          for ZEROS3_DF20_SETTLE epochs (default 2) since its last version
+//	settleraw settle without the per-epoch compression pass
 //	deferred  compress every epoch; optimize everything once, after the last epoch
 //	lazy      nothing per epoch; optimize then place once, after the last epoch
 //
@@ -513,7 +434,46 @@ func TestDF20Lifecycle(t *testing.T) {
 				"raw_candidate": rep.RawCandidateBytes, "raw_declined": rep.RawDeclined, "rewrite_source": rep.RewriteSourceBytes, "dead_source": rep.DeadSourceBytes}
 		})
 	}
-	optimize := func(epoch int, scope []int) {
+	// ZEROS3_DF20_INTERRUPT=E:MS cancels the background work of epoch E after
+	// MS milliseconds (optimization, else the placement that follows), then
+	// restarts the store, verifies it deeply and lets the policy retry.
+	interruptAt, interruptMS := -1, 0
+	if v := os.Getenv("ZEROS3_DF20_INTERRUPT"); v != "" {
+		_, err := fmt.Sscanf(v, "%d:%d", &interruptAt, &interruptMS)
+		mustOK(t, err)
+	}
+	restart := func(epoch int, cause error) {
+		phase(epoch, "restart", func() any {
+			stop()
+			s.Close()
+			var err error
+			s, err = openStoreWith(dir, true, true, true)
+			mustOK(t, err)
+			s.writeBinaryManifests = true
+			c, stop = newDF20Client(t, s, 1)
+			res, err := s.Verify(true)
+			if err != nil || !res.OK() {
+				t.Fatalf("deep verify after the interrupted epoch: %v %v", err, res.Issues)
+			}
+			return map[string]any{"cause": cause.Error(), "verified": true}
+		})
+	}
+	// optimize reports false when the epoch's work was interrupted.
+	optimize := func(epoch int, scope []int) bool {
+		ctx, cancel := context.WithTimeout(t.Context(), 90*time.Minute)
+		if epoch == interruptAt {
+			ctx, cancel = context.WithTimeout(t.Context(), time.Duration(interruptMS)*time.Millisecond)
+			interruptAt = -1
+		}
+		defer cancel()
+		interrupted := func(err error) bool {
+			if err != nil && ctx.Err() != nil {
+				restart(epoch, err)
+				return true
+			}
+			mustOK(t, err)
+			return false
+		}
 		for _, f := range scope {
 			p := pol
 			name := "optimize"
@@ -521,23 +481,30 @@ func TestDF20Lifecycle(t *testing.T) {
 				p.AuthPolicy.Prefix = "h/" + fams[f].name
 				name = "optimize:" + fams[f].name
 			}
+			var err error
 			phase(epoch, name, func() any {
-				ctx, cancel := context.WithTimeout(t.Context(), 90*time.Minute)
-				defer cancel()
-				rep, err := s.AuthorityOptimize(ctx, p)
-				mustOK(t, err)
-				if rep.Failed != 0 {
+				var rep OptimizeReport
+				rep, err = s.AuthorityOptimize(ctx, p)
+				if err == nil && rep.Failed != 0 {
 					t.Fatalf("optimizer publication failed: %+v", rep.Changes)
 				}
 				return map[string]any{"nodes": rep.Nodes, "changes": len(rep.Changes), "applied": rep.Applied, "candidate_s": rep.CandidateSeconds,
-					"search_s": rep.SearchSeconds, "apply_s": rep.ApplySeconds, "heap_mib": rep.HeapMiB}
+					"search_s": rep.SearchSeconds, "apply_s": rep.ApplySeconds, "heap_mib": rep.HeapMiB, "error": fmt.Sprint(err)}
 			})
+			if interrupted(err) {
+				return false
+			}
 		}
+		var err error
 		phase(epoch, "place", func() any {
-			fin, err := df20Place(t.Context(), s, place, pol)
-			mustOK(t, err)
+			var fin *archiveFinish
+			fin, err = df20Place(ctx, s, place, pol)
+			if err != nil {
+				return map[string]any{"error": err.Error()}
+			}
 			return fin
 		})
+		return !interrupted(err)
 	}
 	lastChange := make([]int, len(fams))
 	optimizedAt := make([]int, len(fams))
@@ -566,8 +533,10 @@ func TestDF20Lifecycle(t *testing.T) {
 			optimize(e, []int{-1})
 		case "scoped":
 			optimize(e, dirty)
-		case "settle":
-			maint(e)
+		case "settle", "settleraw":
+			if policy == "settle" {
+				maint(e)
+			}
 			var ready []int
 			for f := range fams {
 				if lastChange[f] >= 0 && e-lastChange[f] >= settle && optimizedAt[f] < lastChange[f] {
@@ -575,8 +544,10 @@ func TestDF20Lifecycle(t *testing.T) {
 					optimizedAt[f] = e
 				}
 			}
-			if len(ready) > 0 {
-				optimize(e, ready)
+			if len(ready) > 0 && !optimize(e, ready) {
+				for _, f := range ready {
+					optimizedAt[f] = -1 // retried at the next epoch
+				}
 			}
 		default:
 			t.Fatalf("unknown policy %q", policy)
@@ -586,7 +557,7 @@ func TestDF20Lifecycle(t *testing.T) {
 	switch policy {
 	case "deferred", "lazy":
 		optimize(end, []int{-1})
-	case "settle":
+	case "settle", "settleraw":
 		var rest []int
 		for f := range fams {
 			if optimizedAt[f] < lastChange[f] {
@@ -677,7 +648,7 @@ func df20ReadVersion(t *testing.T, s *Store, v historyVersionEntry) []byte {
 // the archive placement DF3-DF19 use (gc, repack of every partly dead or raw
 // pack with recompression, compaction, gc); "incremental" is the same with
 // repackOptions.MinBenefit (ZEROS3_DF20_MIN_BENEFIT percent, default 25).
-func df20Place(ctx context.Context, s *Store, mode string, pol OptimizePolicy) (any, error) {
+func df20Place(ctx context.Context, s *Store, mode string, pol OptimizePolicy) (*archiveFinish, error) {
 	switch mode {
 	case "full":
 		return s.finishAuthorityArchivePlacement(ctx, pol.ReserveFreeBytes, pol.PackSmall, pol.MigrationWeight)
@@ -689,4 +660,110 @@ func df20Place(ctx context.Context, s *Store, mode string, pol OptimizePolicy) (
 
 func df20MinBenefit() float64 {
 	return float64(df19EnvInt("ZEROS3_DF20_MIN_BENEFIT", 25)) / 100
+}
+
+// TestDF20DiskFull fills the small filesystem at ZEROS3_DF20_FULL (an empty
+// directory, e.g. a 48 MiB tmpfs) with distinct dev objects through the
+// signed server until PUTs are refused, then checks that refusals are clean
+// (an error status, no hang), that every acknowledged object reads back
+// exactly before and after a restart, that background optimization with a
+// free-space reserve refuses instead of staging, and that deleting objects
+// and one maintenance pass make room for new PUTs again.
+func TestDF20DiskFull(t *testing.T) {
+	dir, root := os.Getenv("ZEROS3_DF20_FULL"), os.Getenv("ZEROS3_DF20_ROOT")
+	if dir == "" || root == "" {
+		t.Skip("set ZEROS3_DF20_FULL and ZEROS3_DF20_ROOT")
+	}
+	fams := df20Load(t, root, "dev", nil)
+	objs := df20Shape(t, fams, "medium")
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	s.writeBinaryManifests = true
+	mustOK(t, s.ensureFeature(agFeature))
+	c, stop := newDF20Client(t, s, 1)
+	acked := map[string][]byte{}
+	var refusals []map[string]any
+	for _, o := range objs {
+		t0 := time.Now()
+		err := c.put(o.key, o.raw, 0)
+		if err == nil {
+			acked[o.key] = o.raw
+			continue
+		}
+		var st syscall.Statfs_t
+		mustOK(t, syscall.Statfs(dir, &st))
+		refusals = append(refusals, map[string]any{"key": o.key, "bytes": len(o.raw), "ms": time.Since(t0).Milliseconds(),
+			"error": fmt.Sprintf("%.160s", err), "free": int64(st.Bavail) * st.Bsize})
+		if len(refusals) == 4 {
+			break
+		}
+	}
+	if len(refusals) == 0 || len(acked) == 0 {
+		t.Fatalf("the filesystem must fill partway: %d acknowledged, %d refused", len(acked), len(refusals))
+	}
+	// Small objects still fail cleanly or succeed when the segment fits.
+	small := 0
+	for i := range 64 {
+		key := fmt.Sprintf("small/%d", i)
+		body := genRandomBytes(int64(9000+i), 3000)
+		if c.put(key, body, 0) == nil {
+			acked[key] = body
+			small++
+		}
+	}
+	exact := func(stage string) {
+		for k, want := range acked {
+			got, _, err := c.do("GET", "/b/"+k, nil)
+			if err != nil || !bytes.Equal(got, want) {
+				t.Fatalf("%s: acknowledged %s does not read back (%v)", stage, k, err)
+			}
+		}
+	}
+	exact("full")
+	pol := df15DeltaPolicy()
+	pol.AuthPolicy.Apply, pol.ReserveFreeBytes = true, 8<<20
+	_, optErr := s.AuthorityOptimize(t.Context(), pol)
+	if !errors.Is(optErr, syscall.ENOSPC) {
+		t.Fatalf("optimization with a reserve on a full disk: %v", optErr)
+	}
+	maintRep, maintErr := s.maintainOnline(t.Context(), df20Maint())
+	stop()
+	mustOK(t, s.Close())
+	s, err = openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	defer s.Close()
+	c, stop = newDF20Client(t, s, 1)
+	defer stop()
+	exact("reopened")
+	res, err := s.Verify(true)
+	if err != nil || !res.OK() {
+		t.Fatalf("deep verify after a full disk: %v %v", err, res.Issues)
+	}
+	// Make room: delete half of the large acknowledged objects, collect, retry.
+	deleted := 0
+	for k := range acked {
+		if strings.HasPrefix(k, "medium/") && deleted < (len(acked)-small)/2+1 {
+			_, _, err := c.do("DELETE", "/b/"+k, nil)
+			mustOK(t, err)
+			delete(acked, k)
+			deleted++
+		}
+	}
+	s.maintPruneHistory(0)
+	after, err := s.maintainOnline(t.Context(), df20Maint())
+	mustOK(t, err)
+	retry := refusals[0]["key"].(string)
+	var body []byte
+	for _, o := range objs {
+		if o.key == retry {
+			body = o.raw
+		}
+	}
+	mustOK(t, c.put(retry, body, 0))
+	acked[retry] = body
+	exact("after reclaim")
+	df20Emit(t, "DF20_DISKFULL", map[string]any{"acknowledged": len(acked), "small_acknowledged": small, "refusals": refusals,
+		"optimize_error": fmt.Sprint(optErr), "maint_error": fmt.Sprint(maintErr), "maint_written": maintRep.BytesWritten,
+		"deleted": deleted, "reclaimed_bytes": after.BytesReclaimed, "retry": retry})
 }

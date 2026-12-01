@@ -6,7 +6,8 @@ usage: attribute.py BINARY PROFILE
 Reads `go tool pprof -traces` and assigns every sample to the first rule
 that matches a frame, walking from the leaf toward the root, so a syscall
 is charged to the operation that issued it (fsync, file write, socket I/O)
-and a hash to its algorithm. Prints the share of sampled CPU per stage.
+and a hash to its algorithm. Prints the share of sampled CPU per stage, and
+the server-side share excluding the in-process client.
 """
 import re
 import subprocess
@@ -14,6 +15,10 @@ import sys
 from collections import Counter
 
 # (stage, frame regex); the first stage matching the nearest frame wins.
+# The harness client shares the process (signing, payload hash, ETag check,
+# request writing); its samples are charged to "client" before any rule.
+CLIENT = r"df20Client|signTestRequest|TestDF20Ingest|net/http\.\(\*persistConn\)|net/http\.\(\*Transport\)"
+
 RULES = [
     ("sha256", r"crypto/(internal/fips140/)?sha256"),
     ("md5", r"crypto/md5"),
@@ -48,6 +53,9 @@ def main():
         v = float(m.group(1)) * {"s": 1e3, "ms": 1.0, "us": 1e-3}[m.group(2)]
         frames = [m.group(3).strip()] + [l.strip() for l in lines[1:]]
         stage = "other"
+        if any(re.search(CLIENT, f) for f in frames):
+            frames = []
+            stage = "client"
         for f in frames:
             hit = next((name for name, rx in RULES if re.search(rx, f)), None)
             if hit:
@@ -55,8 +63,10 @@ def main():
                 break
         total[stage] += v
     s = sum(total.values())
+    server = s - total["client"]
     for stage, v in total.most_common():
-        print(f"{stage:12} {v:10.0f} ms {100*v/s:6.1f}%")
+        share = "" if stage == "client" else f"{100*v/server:6.1f}% of server"
+        print(f"{stage:12} {v:10.0f} ms {100*v/s:6.1f}% {share}")
     print(f"{'total':12} {s:10.0f} ms")
 
 

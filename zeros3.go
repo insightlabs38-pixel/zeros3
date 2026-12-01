@@ -1862,6 +1862,14 @@ type ingestOptions struct {
 	// publish the manifest while the chunks' fsyncs run. Only the loose
 	// serial path honours it.
 	overlapFlush bool
+	// known, when set, names spans the source has already verified as whole
+	// CAS records: called in stream order with a chunk's offset and length, it
+	// returns the digest when exactly that span was read and checked against
+	// it. Such a chunk is neither hashed again nor staged; its presence is
+	// confirmed under a maintenance pin. Only the serial path consults it: a
+	// pipelined ingest hashes every chunk off the request goroutine, which at
+	// one client finished DF20's 57 MiB completions sooner than skipping work.
+	known func(off, n int64) ([32]byte, bool)
 }
 
 // directPack reports whether new chunks should stream straight into
@@ -2224,9 +2232,17 @@ func (s *Store) ingestStream(r io.Reader, withMD5 bool, opt ingestOptions) (inge
 			return ingestResult{}, fmt.Errorf("chunking failed: %w", err)
 		}
 		fireTestHook(hookBeforeChunkWrite)
-		sum := sha256.Sum256(chunk)
-		if err := sink.Put(sum, chunk); err != nil {
-			return ingestResult{}, fmt.Errorf("cas write failed: %w", err)
+		sum, verified := [32]byte{}, false
+		if opt.known != nil {
+			sum, verified = opt.known(res.size, int64(len(chunk)))
+		}
+		if !verified {
+			sum = sha256.Sum256(chunk)
+		}
+		if !verified || !s.knownPresent(sum, len(chunk)) {
+			if err := sink.Put(sum, chunk); err != nil {
+				return ingestResult{}, fmt.Errorf("cas write failed: %w", err)
+			}
 		}
 		res.chunks = append(res.chunks, chunkRef{SHA256: hex.EncodeToString(sum[:]), Length: int64(len(chunk))})
 		res.size += int64(len(chunk))
@@ -2322,9 +2338,11 @@ const (
 )
 
 // ingestAblate switches individual P1A mechanisms off for benchmarking
-// (ZEROS3_INGEST_ABLATE=nopipe,syncpublish,syncwrite,fullverify); production runs with none.
+// (ZEROS3_INGEST_ABLATE=nopipe,syncpublish,syncwrite,fullverify, and DF20's
+// nopartreuse); production runs with none.
 type ingestAblation struct {
 	noPipe, syncPublish, syncWrite, fullVerify, noEarlySync, noChunkPool bool
+	noPartReuse                                                          bool
 	pipeMinMiB, pipeSlots                                                int
 }
 
@@ -2375,6 +2393,8 @@ func init() {
 			ingestAblate.noEarlySync = true
 		case "nochunkpool":
 			ingestAblate.noChunkPool = true
+		case "nopartreuse":
+			ingestAblate.noPartReuse = true
 		default:
 			if v, ok := strings.CutPrefix(strings.TrimSpace(f), "pipemin="); ok {
 				ingestAblate.pipeMinMiB, _ = strconv.Atoi(v)
@@ -23457,6 +23477,45 @@ type multipartReader struct {
 	cur      []byte
 }
 
+// knownPresent pins sum and reports whether a record of length n is present.
+func (s *Store) knownPresent(sum [32]byte, n int) bool {
+	s.mpin(sum)
+	size, err := s.casStat(sum)
+	return err == nil && size == int64(n)
+}
+
+// multipartSpans answers ingestOptions.known for a completion that reads the
+// parts through multipartReader: a re-cut chunk that coincides with one part
+// chunk holds exactly the bytes casRead verified against that chunk's digest.
+// Queries arrive in increasing offset order, so a cursor over the part chunk
+// lists answers each in amortized O(1) time and O(1) memory.
+type multipartSpans struct {
+	parts       []*multipartPart
+	part, chunk int
+	off         int64 // absolute offset of parts[part].chunks[chunk]
+}
+
+func (m *multipartSpans) known(off, n int64) ([32]byte, bool) {
+	for m.part < len(m.parts) {
+		refs := m.parts[m.part].chunks
+		if m.chunk >= len(refs) {
+			m.part, m.chunk = m.part+1, 0
+			continue
+		}
+		ref := refs[m.chunk]
+		if m.off+ref.Length > off {
+			if m.off != off || ref.Length != n {
+				return [32]byte{}, false
+			}
+			sum, err := decodeHexSHA256(ref.SHA256)
+			return sum, err == nil
+		}
+		m.off += ref.Length
+		m.chunk++
+	}
+	return [32]byte{}, false
+}
+
 func (m *multipartReader) Read(p []byte) (int, error) {
 	for len(m.cur) == 0 {
 		if m.partIdx >= len(m.parts) {
@@ -23583,7 +23642,11 @@ func (s *Store) completeMultipartUpload(bucket, key, uploadID string, requested 
 		if ck != nil {
 			src = io.TeeReader(src, ck)
 		}
-		ing, err = s.ingestStream(src, false, ingestOptions{size: total})
+		opt := ingestOptions{size: total}
+		if !ingestAblate.noPartReuse {
+			opt.known = (&multipartSpans{parts: parts}).known
+		}
+		ing, err = s.ingestStream(src, false, opt)
 		if err != nil {
 			return nil, manifestV1{}, fmt.Errorf("multipart: assembling final object failed: %w", err)
 		}
