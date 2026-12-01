@@ -1,0 +1,41 @@
+{
+  "native_locator_fixture": {
+    "generator": "df18Fixture in zeros3_df18_linux_test.go",
+    "record": "payload LE64(i), digest SHA-256(payload); sealed native pack-v1 files, hot tier",
+    "pack_records": 16384,
+    "dup_permille": 10,
+    "seed": 18,
+    "populations": [
+      1048576,
+      4194304,
+      16777216,
+      33554432
+    ],
+    "inventory_sha256": {
+      "1048576": "4252b530395b4a20ec5b07db18a8a3ca8df4ec2cf9c3bf2159ed37664ad9e18f",
+      "4194304": "4cbe7d09778a0f76731cbd4a26975f4d47927578a939eb1a47bdae28e7f89486",
+      "16777216": "b57f71da0e4e7e2bb572684011cb82e73ab19363f14f0799d26f0cd3da053978",
+      "33554432": "c6254347ee4bff54790c066ed526aee9d87440e8a57af6594b47b09c7a7cb0dc"
+    },
+    "note": "each inventory hash was produced independently by every process that regenerated that population"
+  },
+  "ingest": {
+    "added_records": "min(N/4, 4194304) in packs of 16384",
+    "duplicate_share_of_probes": 0.5,
+    "duplicate_popularity": "Zipf s=1.1 over existing records",
+    "concurrent_readers": 2
+  },
+  "retirement": "3 of every 10 original packs retired, then the native purge merge",
+  "lookup_panels": {
+    "single": 200000,
+    "cold": 20000,
+    "kinds": [
+      "positive",
+      "negative (absent)",
+      "near-miss (member with last byte flipped)"
+    ]
+  },
+  "hostile": "4096/512 digests sharing their leading 64 bits (TestDF18RunsHostilePrefixes)",
+  "bounded_memory": "cgroup v1 memory.limit_in_bytes 1024 MiB and 384 MiB, 33.5M+4.2M records",
+  "authentic_admission": "fixtures.tsv (caniuse-db 64 versions, typescript 4.0-5.9 23 versions; held-out GNU grep 3.0-3.12 11 versions), forward, reverse and interleaved upload order, native CDC and a research 8 KiB-target cut"
+}

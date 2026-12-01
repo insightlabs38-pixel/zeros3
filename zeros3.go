@@ -4443,6 +4443,11 @@ func locRunBelow(r []locRec, next *locRec) int {
 	return lo + sort.Search(hi-lo, func(i int) bool { return cmpLocRec(&r[lo+i], next) > 0 })
 }
 
+// locSyncRecordsIn counts, process-wide, the records publish-time merges
+// (locSettle) have copied; the background merger counts its own in
+// locMergeStats. Together they give the locator's copy amplification.
+var locSyncRecordsIn atomic.Int64
+
 // locSettle applies the publish-time merges to levels (oldest first) and
 // returns them. While the newest two levels are both small and unfrozen,
 // they are merged if they break the size ratio or the level bound. If the
@@ -4460,6 +4465,7 @@ func locSettle(levels []*locIndex, frozen map[*locIndex]bool, gone func(r *locRe
 	}
 	r := locRatio(total, locMaxLevels)
 	merge := func(i int) {
+		locSyncRecordsIn.Add(int64(levels[i].size() + levels[i+1].size()))
 		m := mergeLevels(levels[i:i+2], gone, true, onClash)
 		levels = slices.Concat(levels[:i], locNonEmpty(m), levels[i+2:])
 	}

@@ -1,0 +1,29 @@
+=== RUN   TestDF18Scale
+DF18_RUN {"gomaxprocs":4,"inventory":"c6254347ee4bff54790c066ed526aee9d87440e8a57af6594b47b09c7a7cb0dc","locRec_bytes":52,"spec":{"records":33554432,"pack_records":16384,"dup_permille":10,"seed":18},"status":{"VmHWM":15024128,"VmRSS":15024128}}
+DF18_OPEN {"cpu_ns":358993000,"delta_records":0,"elapsed_ns":408250194,"io":{"cancelled_write_bytes":0,"rchar":190265619,"read_bytes":190369792,"syscr":21,"syscw":0,"wchar":0,"write_bytes":0},"profile":"runs","records":38082397,"resident_arrays":190274192,"rss_delta":193073152,"runs":5,"status":{"VmHWM":401612800,"VmRSS":210305024},"temperature":"cold"}
+DF18_LOOKUP {"count":20000,"cpu_ns":520381000,"io":{"cancelled_write_bytes":0,"rchar":1132209,"read_bytes":81444864,"syscr":20218,"syscw":0,"wchar":0,"write_bytes":0},"kind":"positive","latency":{"max_ns":10588580,"p50_ns":75182,"p95_ns":148526,"p999_ns":2107276,"p99_ns":232901},"profile":"runs","rows_read":20216,"temperature":"cold"}
+DF18_LOOKUP {"count":20000,"cpu_ns":29391000,"io":{"cancelled_write_bytes":0,"rchar":116,"read_bytes":0,"syscr":2,"syscw":0,"wchar":0,"write_bytes":0},"kind":"negative","latency":{"max_ns":50336,"p50_ns":1024,"p95_ns":1745,"p999_ns":24965,"p99_ns":3480},"profile":"runs","rows_read":0,"temperature":"cold"}
+DF18_LOOKUP {"count":20000,"cpu_ns":554924000,"io":{"cancelled_write_bytes":0,"rchar":1129805,"read_bytes":81133568,"syscr":20175,"syscw":0,"wchar":0,"write_bytes":0},"kind":"near-miss","latency":{"max_ns":54927415,"p50_ns":82185,"p95_ns":157475,"p999_ns":1621904,"p99_ns":254550},"profile":"runs","rows_read":20173,"temperature":"cold"}
+DF18_EXACT {"stage":"runs-bounded-cold","verified":20000}
+DF18_OPEN {"cpu_ns":604619000,"delta_records":0,"elapsed_ns":623055699,"io":{"cancelled_write_bytes":0,"rchar":190265636,"read_bytes":190361600,"syscr":21,"syscw":0,"wchar":0,"write_bytes":0},"profile":"runs","records":38082397,"resident_arrays":190274192,"rss_delta":191070208,"runs":5,"status":{"VmHWM":403910656,"VmRSS":211513344},"temperature":"warm"}
+DF18_LOOKUP {"count":50000,"cpu_ns":1001064000,"io":{"cancelled_write_bytes":0,"rchar":2828846,"read_bytes":150466560,"syscr":50515,"syscw":0,"wchar":0,"write_bytes":0},"kind":"positive","latency":{"max_ns":4177446,"p50_ns":73834,"p95_ns":147871,"p999_ns":1621556,"p99_ns":223201},"profile":"runs","rows_read":50513,"temperature":"warm"}
+DF18_BATCH {"elapsed_ns":100343515,"kind":"positive","lookups":50000,"ns_per_lookup_wall":2006.8703,"profile":"runs","workers":1}
+DF18_BATCH {"elapsed_ns":121166514,"kind":"positive","lookups":200000,"ns_per_lookup_wall":605.83257,"profile":"runs","workers":4}
+DF18_LOOKUP {"count":50000,"cpu_ns":93172000,"io":{"cancelled_write_bytes":0,"rchar":119,"read_bytes":0,"syscr":2,"syscw":0,"wchar":0,"write_bytes":0},"kind":"negative","latency":{"max_ns":369285,"p50_ns":1326,"p95_ns":2039,"p999_ns":39640,"p99_ns":4652},"profile":"runs","rows_read":0,"temperature":"warm"}
+DF18_BATCH {"elapsed_ns":62630946,"kind":"negative","lookups":50000,"ns_per_lookup_wall":1252.61892,"profile":"runs","workers":1}
+DF18_BATCH {"elapsed_ns":64883700,"kind":"negative","lookups":200000,"ns_per_lookup_wall":324.4185,"profile":"runs","workers":4}
+DF18_LOOKUP {"count":50000,"cpu_ns":1168220000,"io":{"cancelled_write_bytes":0,"rchar":2827895,"read_bytes":179539968,"syscr":50498,"syscw":0,"wchar":0,"write_bytes":0},"kind":"near-miss","latency":{"max_ns":4568414,"p50_ns":70230,"p95_ns":141634,"p999_ns":1295732,"p99_ns":200597},"profile":"runs","rows_read":50496,"temperature":"warm"}
+DF18_BATCH {"elapsed_ns":119200848,"kind":"near-miss","lookups":50000,"ns_per_lookup_wall":2384.01696,"profile":"runs","workers":1}
+DF18_BATCH {"elapsed_ns":144373305,"kind":"near-miss","lookups":200000,"ns_per_lookup_wall":721.866525,"profile":"runs","workers":4}
+DF18_LOOKUP {"count":50000,"cpu_ns":99130000,"io":{"cancelled_write_bytes":0,"rchar":2828848,"read_bytes":0,"syscr":50515,"syscw":0,"wchar":0,"write_bytes":0},"kind":"positive","latency":{"max_ns":580336,"p50_ns":1494,"p95_ns":2099,"p999_ns":21173,"p99_ns":5314},"profile":"runs","rows_read":50513,"temperature":"repeat"}
+DF18_BATCH {"elapsed_ns":77094969,"kind":"positive","lookups":50000,"ns_per_lookup_wall":1541.89938,"profile":"runs","workers":1}
+DF18_BATCH {"elapsed_ns":115152365,"kind":"positive","lookups":200000,"ns_per_lookup_wall":575.761825,"profile":"runs","workers":4}
+DF18_LOOKUP {"count":50000,"cpu_ns":76434000,"io":{"cancelled_write_bytes":0,"rchar":120,"read_bytes":0,"syscr":2,"syscw":0,"wchar":0,"write_bytes":0},"kind":"negative","latency":{"max_ns":5412811,"p50_ns":990,"p95_ns":1789,"p999_ns":53635,"p99_ns":4031},"profile":"runs","rows_read":0,"temperature":"repeat"}
+DF18_BATCH {"elapsed_ns":53249586,"kind":"negative","lookups":50000,"ns_per_lookup_wall":1064.99172,"profile":"runs","workers":1}
+DF18_BATCH {"elapsed_ns":44798028,"kind":"negative","lookups":200000,"ns_per_lookup_wall":223.99014,"profile":"runs","workers":4}
+DF18_LOOKUP {"count":50000,"cpu_ns":137318000,"io":{"cancelled_write_bytes":0,"rchar":2827896,"read_bytes":0,"syscr":50498,"syscw":0,"wchar":0,"write_bytes":0},"kind":"near-miss","latency":{"max_ns":193155,"p50_ns":2212,"p95_ns":3000,"p999_ns":35702,"p99_ns":4616},"profile":"runs","rows_read":50496,"temperature":"repeat"}
+DF18_BATCH {"elapsed_ns":115427531,"kind":"near-miss","lookups":50000,"ns_per_lookup_wall":2308.55062,"profile":"runs","workers":1}
+DF18_BATCH {"elapsed_ns":153386809,"kind":"near-miss","lookups":200000,"ns_per_lookup_wall":766.934045,"profile":"runs","workers":4}
+DF18_EXACT {"stage":"runs-bounded-warm","verified":20000}
+--- PASS: TestDF18Scale (22.33s)
+PASS
