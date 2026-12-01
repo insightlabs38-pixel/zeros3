@@ -339,8 +339,10 @@ func TestDF16PrimedRoundTrip(t *testing.T) {
 }
 
 // df16Primed returns a version-2 envelope with primed frames and its bases (header order).
-func df16Primed(t testing.TB) ([]byte, [][]byte, []byte) {
-	_, base, target := df16History(3, 1<<20)
+func df16Primed(t testing.TB) ([]byte, [][]byte, []byte) { return df16PrimedN(t, 1<<20) }
+
+func df16PrimedN(t testing.TB, n int) ([]byte, [][]byte, []byte) {
+	_, base, target := df16History(3, n)
 	ops := df16Match(t, [][]byte{base}, target)
 	blob, _, err := xdEncodeOpsPol(df16Srcs([][]byte{base}), ops, target, sha256.Sum256(target), xdEncOpts{span: 128 << 10, dict: true, coding: true})
 	mustOKTB(t, err)
@@ -499,7 +501,7 @@ func TestDF16PrimedRejectsCorruption(t *testing.T) {
 }
 
 func FuzzDF16Frame(f *testing.F) {
-	blob, bases, _ := df16Primed(f)
+	blob, bases, _ := df16PrimedN(f, 160<<10) // small: setup runs in every fuzz worker
 	h, _, _ := xdParseHeader(blob)
 	for i, fr := range h.frames {
 		if i < 6 {

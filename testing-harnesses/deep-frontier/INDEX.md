@@ -19,6 +19,7 @@
 | [DF13](DF13/README.md) | NEGATIVE-WITH-EVIDENCE | Small authentic discovery gap, specialized contextual retrieval, and verified retention economics. |
 | [DF14](DF14/README.md) | INTEGRATED | Opt-in ordinal locator with bounded external construction and independent native evidence. |
 | [DF15](DF15/README.md) | NEGATIVE-WITH-EVIDENCE | Exact segmentation oracle and delta-frame granularity; native delta stayed smaller and program frames failed frozen confirmation. |
+| [DF16](DF16/README.md) | INTEGRATED | Opt-in base-primed delta frames (XD v2). Primary configuration failed the frozen storage rule; the alt-framing configuration passed all four. |
 
 The Grand Frontier baseline is `f02fa499fc88f273ce2455e41712cc484afe86c0`.
 
