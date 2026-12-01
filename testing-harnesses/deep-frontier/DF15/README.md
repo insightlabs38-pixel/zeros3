@@ -44,8 +44,11 @@ verified match edges. They add coarse anchor intervals and short fine
 intervals, each priced by its actual native record cost. HiGHS solved
 the joint MILP to proven optimality on 11 authentic and 10 synthetic
 instances. The solver agreed with exhaustive enumeration on 300 random
-catalogs. A twelfth authentic instance was rerun separately; see
-`raw/oracle-256k.jsonl`. Natively placed allocation, all versions visible:
+catalogs. A twelfth, M4 `tests/Makefile.in` with 794,447 edges, reached the
+30-minute limits of both the LP and the MILP with no incumbent. Its
+independent DP cost 185,120 B against 191,560 for CDC and 134,043 for
+the XD chain (`raw/oracle-unsolved.jsonl`; non-finite fields are JSON
+`Infinity`). Natively placed allocation, all versions visible:
 
 | Three-version history | CDC | Best independent | Exact joint | Native delta |
 | --- | ---: | ---: | ---: | ---: |
