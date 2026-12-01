@@ -1,0 +1,4 @@
+TestDF19InflateStoreRecords on store-cdc-z (15,721 DEFLATE records, 198,197,453 logical bytes), GOMAXPROCS=1 taskset -c 3, decode + SHA-256 per record, best of 3:
+{"records":15721,"logical":198197453,"flate_mb_s":225.8,"exact_mb_s":378.4}  (closure inflater)
+{"records":15721,"logical":198197453,"flate_mb_s":226.4,"exact_mb_s":396.4}  (register fast loop, 3 literals per refill)
+{"records":15721,"logical":198197453,"flate_mb_s":225.5,"exact_mb_s":383.3}  (resumable growth; frozen form)

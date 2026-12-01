@@ -1,0 +1,49 @@
+File: df19b.test
+Build ID: 5609a70f2ea218e7728141513dcd78bcdfeef5ae
+Type: cpu
+Time: 2026-12-01 17:16:47 UTC
+Duration: 8s, Total samples = 15.29s (191.04%)
+Showing nodes accounting for 14.37s, 93.98% of 15.29s total
+Dropped 235 nodes (cum <= 0.08s)
+Showing top 40 nodes out of 84
+      flat  flat%   sum%        cum   cum%
+     3.11s 20.34% 20.34%      3.54s 23.15%  compress/flate.(*decompressor).huffSym
+     2.72s 17.79% 38.13%      2.72s 17.79%  crypto/internal/fips140/sha256.blockSHANI
+     2.58s 16.87% 55.00%      2.58s 16.87%  internal/runtime/syscall/linux.Syscall6
+     1.92s 12.56% 67.56%      7.71s 50.43%  compress/flate.(*decompressor).huffmanBlock
+     1.28s  8.37% 75.93%      1.28s  8.37%  runtime.memmove
+     0.66s  4.32% 80.25%      0.66s  4.32%  memeqbody
+     0.59s  3.86% 84.11%      0.59s  3.86%  bytes.(*Reader).ReadByte
+     0.36s  2.35% 86.46%      1.07s  7.00%  compress/flate.(*dictDecoder).tryWriteCopy (inline)
+     0.33s  2.16% 88.62%      0.53s  3.47%  compress/flate.(*decompressor).moreBits
+     0.33s  2.16% 90.78%      0.35s  2.29%  compress/flate.(*dictDecoder).writeByte (inline)
+     0.14s  0.92% 91.69%      0.23s  1.50%  compress/flate.(*huffmanDecoder).init
+     0.08s  0.52% 92.22%      0.08s  0.52%  runtime.asyncPreempt
+     0.06s  0.39% 92.61%      0.35s  2.29%  compress/flate.(*decompressor).readHuffman
+     0.06s  0.39% 93.00%      0.22s  1.44%  compress/flate.(*dictDecoder).writeCopy (inline)
+     0.02s  0.13% 93.13%      0.22s  1.44%  runtime.mallocgc
+     0.01s 0.065% 93.20%      8.40s 54.94%  compress/flate.(*decompressor).Read
+     0.01s 0.065% 93.26%      0.98s  6.41%  internal/poll.(*FD).Read
+     0.01s 0.065% 93.33%      1.35s  8.83%  net.(*conn).Write
+     0.01s 0.065% 93.39%      0.98s  6.41%  net.(*netFD).Read
+     0.01s 0.065% 93.46%      1.35s  8.83%  net/http.(*chunkWriter).Write
+     0.01s 0.065% 93.53%      0.98s  6.41%  net/http.(*persistConn).Read
+     0.01s 0.065% 93.59%      1.34s  8.76%  net/http.checkConnErrorWriter.Write
+     0.01s 0.065% 93.66%      0.09s  0.59%  runtime.makeslice
+     0.01s 0.065% 93.72%      1.34s  8.76%  syscall.Write (inline)
+     0.01s 0.065% 93.79%     12.98s 84.89%  zeros3.(*Server).handleGetObject
+     0.01s 0.065% 93.85%     11.46s 74.95%  zeros3.(*manifestReader).fetchRun
+     0.01s 0.065% 93.92%      1.88s 12.30%  zeros3.TestDF19Load.func3
+     0.01s 0.065% 93.98%     11.16s 72.99%  zeros3.decodePackPayloadD
+         0     0% 93.98%      0.96s  6.28%  bufio.(*Reader).Read
+         0     0% 93.98%      0.09s  0.59%  bufio.(*Writer).Flush
+         0     0% 93.98%      1.35s  8.83%  bufio.(*Writer).Write
+         0     0% 93.98%      0.97s  6.34%  bytes.(*Buffer).ReadFrom
+         0     0% 93.98%      0.10s  0.65%  bytes.Clone (inline)
+         0     0% 93.98%      0.65s  4.25%  bytes.Equal (inline)
+         0     0% 93.98%      2.47s 16.15%  compress/flate.(*decompressor).nextBlock
+         0     0% 93.98%      2.72s 17.79%  crypto/internal/fips140/sha256.(*Digest).Write
+         0     0% 93.98%      2.72s 17.79%  crypto/internal/fips140/sha256.block
+         0     0% 93.98%      2.72s 17.79%  crypto/sha256.Sum256
+         0     0% 93.98%      0.28s  1.83%  internal/poll.(*FD).Pread
+         0     0% 93.98%      0.28s  1.83%  internal/poll.(*FD).Pread.func1 (inline)

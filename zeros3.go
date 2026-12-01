@@ -7144,30 +7144,10 @@ func (st *packState) readPackedRecord(sum [32]byte, loc packLoc, h *packHandles,
 	return data, nil
 }
 
-// inflaters recycles DEFLATE readers across pack records: a fresh reader
-// allocates a 32 KiB window, which dominates reading many small records.
-var inflaters sync.Pool
-
-func getInflater(r io.Reader) io.ReadCloser {
-	if v := inflaters.Get(); v != nil {
-		fr := v.(io.ReadCloser)
-		if fr.(flate.Resetter).Reset(r, nil) == nil {
-			return fr
-		}
-	}
-	return flate.NewReader(r)
-}
-
-func putInflater(fr io.ReadCloser) {
-	fr.Close()
-	inflaters.Put(fr)
-}
-
 // decodePackPayload turns one record's stored payload into its verified
 // logical bytes. The payload and lengths are untrusted: the codec length
-// rule is enforced first, a deflate stream is read for at most the declared
-// logical length (plus one probe byte proving it ends there), and the
-// SHA-256 of the decoded bytes -- not DEFLATE's own framing -- decides
+// rule is enforced first, a deflate stream must decode to exactly the declared
+// logical length and end with its input (inflateExact), and the SHA-256 of the decoded bytes -- not DEFLATE's own framing -- decides
 // integrity. dst is reused for deflate output when it is large enough.
 func decodePackPayload(codec byte, stored []byte, logical uint32, sum [32]byte, dst []byte) ([]byte, error) {
 	return decodePackPayloadD(codec, stored, logical, sum, dst, nil, false)
@@ -7207,15 +7187,8 @@ func decodePackPayloadD(codec byte, stored []byte, logical uint32, sum [32]byte,
 				return nil, fmt.Errorf("chunk %x: invalid preset dictionary size (%w)", sum, errChunkCorrupt)
 			}
 		}
-		br := bytes.NewReader(stored)
-		fr := getInflaterDict(br, prefix)
-		defer putInflater(fr)
-		if _, err := io.ReadFull(fr, data); err != nil {
-			return nil, fmt.Errorf("chunk %x: deflate payload is truncated or malformed: %v (%w)", sum, err, errChunkCorrupt)
-		}
-		var probe [1]byte
-		if n, err := fr.Read(probe[:]); n != 0 || err != io.EOF || br.Len() != 0 {
-			return nil, fmt.Errorf("chunk %x: deflate payload does not end at the declared length (%w)", sum, errChunkCorrupt)
+		if err := inflateExact(data, stored, prefix); err != nil {
+			return nil, fmt.Errorf("chunk %x: deflate payload is malformed or does not end at the declared length (%w)", sum, errChunkCorrupt)
 		}
 	}
 	if sha256.Sum256(data) != sum {
@@ -7308,35 +7281,13 @@ func parsePackBlocks(stored []byte, storedLen int, logical uint32) (packBlocks, 
 func (b *packBlocks) decodeBlock(i int, p, dict, dst []byte, check bool) error {
 	if b.lens[i]&packBlockRaw != 0 {
 		copy(dst, p)
-	} else {
-		br := bytes.NewReader(p)
-		fr := getInflaterDict(br, dict)
-		_, err := io.ReadFull(fr, dst)
-		var probe [1]byte
-		if err == nil {
-			if n, perr := fr.Read(probe[:]); n != 0 || perr != io.EOF || br.Len() != 0 {
-				err = errors.New("does not end at the block length")
-			}
-		}
-		putInflater(fr)
-		if err != nil {
-			return fmt.Errorf("block %d is truncated or malformed: %v (%w)", i, err, errChunkCorrupt)
-		}
+	} else if err := inflateExact(dst, p, dict); err != nil {
+		return fmt.Errorf("block %d is malformed or does not end at the block length (%w)", i, errChunkCorrupt)
 	}
 	if check && sha256.Sum256(dst) != b.sums[i] {
 		return fmt.Errorf("block %d is corrupt (%w)", i, errChunkCorrupt)
 	}
 	return nil
-}
-
-func getInflaterDict(r io.Reader, dict []byte) io.ReadCloser {
-	if v := inflaters.Get(); v != nil {
-		fr := v.(io.ReadCloser)
-		if fr.(flate.Resetter).Reset(r, dict) == nil {
-			return fr
-		}
-	}
-	return flate.NewReaderDict(r, dict)
 }
 
 // packDictFunc returns the verified dictionary record sha of the pack being read.
@@ -7631,6 +7582,543 @@ func (w *packWindows) readAt(path string, p []byte, off int64) error {
 }
 
 // =============================================================================
+// 4b. Exact in-memory inflate
+//
+// Every read of a DEFLATE pack record (codecs 1, 2 and 4) and of a delta frame
+// has the whole compressed payload in memory and knows its exact decoded
+// length (or a bound on it). inflateExact decodes such a payload in one pass
+// without compress/flate's io.Reader layering: a 64-bit bit buffer refilled
+// eight bytes at a time, one table lookup per symbol (a 10-bit primary
+// table for literal/length codes and an 8-bit one for distances, with
+// second-level tables for longer codes) and matches copied eight bytes at a
+// time when the distance allows it.
+//
+// It accepts exactly what the compress/flate path it replaces accepted for
+// these callers (TestDF19InflateCorruptAgrees, FuzzDF19Inflate): complete
+// codes, or as compress/flate an empty code (an error if used) or a single
+// one-bit code; HLIT <= 286 and HDIST <= 30; a stream that ends with a
+// final block at exactly the end of its input (only the pad bits of its last
+// byte unused); and exactly the expected number of output bytes, or at most
+// the bound. Integrity is still decided by the SHA-256 the caller checks: a
+// decoder fault can refuse a record, never change the bytes a verified read
+// returns. Memory is the output (a bounded decode grows it by doubling) and
+// a pooled 57 KiB table state.
+// =============================================================================
+
+const (
+	infLitBits  = 10 // primary literal/length table bits
+	infDistBits = 8  // primary distance table bits
+	infCLBits   = 7  // code-length code table bits (its codes are at most 7 bits)
+	// Table capacity: the primary table plus one second-level table per
+	// distinct primary prefix of a long code, each sized for the longest code.
+	infLitTable  = 1<<infLitBits + 288<<(15-infLitBits)
+	infDistTable = 1<<infDistBits + 32<<(15-infDistBits)
+)
+
+// An inflate table entry packs: bits 0-3 the code bits to consume (for a
+// link, the primary table bits), bits 4-7 extra bits to read after it (for a
+// link, the second-level table bits), bits 8-10 the kind and bits 16-31 the
+// value (literal byte, length or distance base, or second-level offset).
+const (
+	infKindLit  = 0 << 8
+	infKindBase = 1 << 8
+	infKindEOB  = 2 << 8
+	infKindLink = 3 << 8
+	infKindBad  = 4 << 8
+	infKindMask = 7 << 8
+)
+
+var errInflate = errors.New("deflate stream is malformed")
+
+type infState struct {
+	lit  [infLitTable]uint32
+	dist [infDistTable]uint32
+	cl   [1 << infCLBits]uint32
+	lens [286 + 30]uint8
+}
+
+var (
+	infPool      = sync.Pool{New: func() any { return new(infState) }}
+	infFixedOnce sync.Once
+	infFixedLit  *[infLitTable]uint32
+	infFixedDs   *[infDistTable]uint32
+	infLenBase   = [29]uint16{3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258}
+	infLenExtra  = [29]uint8{0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0}
+	infDistBase  = [30]uint16{1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577}
+	infDistExtra = [30]uint8{0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13}
+	infCLOrder   = [19]uint8{16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15}
+)
+
+func infLitEntry(sym int) uint32 {
+	switch {
+	case sym < 256:
+		return infKindLit | uint32(sym)<<16
+	case sym == 256:
+		return infKindEOB
+	case sym < 286:
+		return infKindBase | uint32(infLenExtra[sym-257])<<4 | uint32(infLenBase[sym-257])<<16
+	}
+	return infKindBad
+}
+
+func infDistEntry(sym int) uint32 {
+	if sym < 30 {
+		return infKindBase | uint32(infDistExtra[sym])<<4 | uint32(infDistBase[sym])<<16
+	}
+	return infKindBad
+}
+
+// infBuild fills table from canonical code lengths. Unused slots decode as
+// infKindBad. Like compress/flate it accepts a complete code, an empty one
+// (which fails when used) and a single one-bit code, and nothing else.
+func infBuild(table []uint32, lens []uint8, tb uint, entry func(int) uint32) bool {
+	var count [16]int
+	maxLen := 0
+	for _, l := range lens {
+		count[l]++
+		maxLen = max(maxLen, int(l))
+	}
+	count[0] = 0
+	left := 1
+	for l := 1; l <= 15; l++ {
+		left = left<<1 - count[l]
+		if left < 0 {
+			return false
+		}
+	}
+	if maxLen == 0 {
+		for i := range table[:1<<tb] {
+			table[i] = infKindBad
+		}
+		return true
+	}
+	if left > 0 && !(maxLen == 1 && count[1] == 1) {
+		return false
+	}
+	var next [16]int
+	code := 0
+	for l := 1; l <= 15; l++ {
+		code = (code + count[l-1]) << 1
+		next[l] = code
+	}
+	for i := range table[:1<<tb] {
+		table[i] = infKindBad
+	}
+	sub := uint(max(0, maxLen-int(tb))) // second-level table bits
+	end := 1 << tb                      // next free second-level slot
+	for sym, l := range lens {
+		if l == 0 {
+			continue
+		}
+		c := next[l]
+		next[l]++
+		r := int(bits.Reverse16(uint16(c)) >> (16 - uint(l)))
+		e := entry(sym)
+		if uint(l) <= tb {
+			for k := r; k < 1<<tb; k += 1 << l {
+				table[k] = e | uint32(l)
+			}
+			continue
+		}
+		p := r & (1<<tb - 1)
+		link := table[p]
+		if link&infKindMask != infKindLink {
+			link = infKindLink | uint32(sub)<<4 | uint32(tb) | uint32(end)<<16
+			for k := range 1 << sub {
+				table[end+k] = infKindBad
+			}
+			table[p] = link
+			end += 1 << sub
+		}
+		base, n := int(link>>16), uint(l)-tb
+		for k := r >> tb; k < 1<<sub; k += 1 << n {
+			table[base+k] = e | uint32(n)
+		}
+	}
+	return true
+}
+
+func infFixed() (*[infLitTable]uint32, *[infDistTable]uint32) {
+	infFixedOnce.Do(func() {
+		var l [288]uint8
+		for i := range l {
+			switch {
+			case i < 144:
+				l[i] = 8
+			case i < 256:
+				l[i] = 9
+			case i < 280:
+				l[i] = 7
+			default:
+				l[i] = 8
+			}
+		}
+		infFixedLit = new([infLitTable]uint32)
+		infBuild(infFixedLit[:], l[:], infLitBits, infLitEntry)
+		var d [32]uint8 // codes 30 and 31 complete the fixed code and decode as errors
+		for i := range d {
+			d[i] = 5
+		}
+		infFixedDs = new([infDistTable]uint32)
+		infBuild(infFixedDs[:], d[:], infDistBits, infDistEntry)
+	})
+	return infFixedLit, infFixedDs
+}
+
+// inflateExact decodes the raw DEFLATE stream src into all of dst, primed
+// with dict (at most the 32 KiB window; nil for none). It fails unless the
+// stream produces exactly len(dst) bytes and ends at the end of src.
+func inflateExact(dst, src, dict []byte) error {
+	out, err := inflateInto(dst, src, dict, len(dst))
+	if err == nil && len(out) != len(dst) {
+		err = errInflate
+	}
+	return err
+}
+
+// inflateBounded decodes src into a new slice of at most limit bytes. The
+// output starts at a guess and doubles (never past limit) as the stream needs.
+func inflateBounded(src, dict []byte, limit int) ([]byte, error) {
+	return inflateInto(make([]byte, min(limit, max(4*len(src), 4096))), src, dict, limit)
+}
+
+// infBits is the decoder's bit input: buf holds n valid bits, src[ip:] is not
+// yet buffered and over counts zero bits supplied past the end of src. Bits
+// of buf above n are either zero or the true next input bits, so refilling
+// with OR is exact.
+type infBits struct {
+	src  []byte
+	buf  uint64
+	n    uint
+	ip   int
+	over uint
+}
+
+// refill tops buf up to more than 56 bits, past the end of src with zeros
+// it counts so a stream that consumes them fails.
+func (b *infBits) refill() {
+	if b.ip+8 <= len(b.src) {
+		b.buf |= binary.LittleEndian.Uint64(b.src[b.ip:]) << b.n
+		b.ip += int(63-b.n) >> 3
+		b.n |= 56
+		return
+	}
+	for b.n <= 56 {
+		if b.ip < len(b.src) {
+			b.buf |= uint64(b.src[b.ip]) << b.n
+			b.ip++
+		} else {
+			b.over += 8
+		}
+		b.n += 8
+	}
+}
+
+func (b *infBits) take(k uint) uint32 {
+	v := uint32(b.buf & (1<<k - 1))
+	b.buf >>= k
+	b.n -= k
+	return v
+}
+
+// sym decodes one table entry; the caller has buffered at least 15 bits.
+func (b *infBits) sym(table []uint32, tb uint) uint32 {
+	e := table[b.buf&(1<<tb-1)]
+	if e&infKindMask == infKindLink {
+		b.buf >>= tb
+		b.n -= tb
+		e = table[int(e>>16)+int(b.buf&(1<<((e>>4)&15)-1))]
+	}
+	b.buf >>= e & 15
+	b.n -= uint(e & 15)
+	return e
+}
+
+// overrun reports that the stream has consumed bits past the end of src.
+func (b *infBits) overrun() bool { return b.over > b.n }
+
+// infCopy copies a match of length bytes from dist back, reaching into dict
+// when the distance precedes the output; false for an impossible distance.
+func infCopy(out, dict []byte, op, dist, length int) bool {
+	if dist > op+len(dict) || op+length > len(out) {
+		return false
+	}
+	if dist > op {
+		k := dist - op // bytes that start in dict
+		c := copy(out[op:op+min(k, length)], dict[len(dict)-k:])
+		op += c
+		length -= c
+		if length == 0 {
+			return true
+		}
+	}
+	s := op - dist
+	if dist >= length {
+		copy(out[op:op+length], out[s:s+length])
+	} else {
+		for i := range length {
+			out[op+i] = out[s+i]
+		}
+	}
+	return true
+}
+
+// infRoom returns out able to hold need bytes: out itself, or a copy of its
+// first op bytes grown to at most limit; false when need exceeds limit.
+func infRoom(out []byte, op, need, limit int) ([]byte, bool) {
+	if need <= len(out) {
+		return out, true
+	}
+	if need > limit {
+		return out, false
+	}
+	grown := make([]byte, min(limit, max(need, 2*len(out))))
+	copy(grown, out[:op])
+	return grown, true
+}
+
+// inflateInto is the decoder. It writes into dst, which it replaces with a
+// larger copy (at most limit bytes) when the stream needs more room, and
+// returns the decoded bytes.
+func inflateInto(dst, src, dict []byte, limit int) ([]byte, error) {
+	st := infPool.Get().(*infState)
+	defer infPool.Put(st)
+	if len(dict) > 32<<10 {
+		dict = dict[len(dict)-32<<10:]
+	}
+	br := infBits{src: src}
+	out, op := dst, 0
+	var ok bool
+	var lt *[infLitTable]uint32
+	var dt *[infDistTable]uint32
+	for final := false; !final; {
+		br.refill()
+		final = br.take(1) == 1
+		switch br.take(2) {
+		case 0: // stored: byte-align, then return the whole buffered bytes to src
+			br.take(br.n & 7)
+			if br.overrun() {
+				return nil, errInflate
+			}
+			ip := br.ip - int(br.n-br.over)>>3
+			br = infBits{src: src, ip: ip}
+			if ip+4 > len(src) {
+				return nil, errInflate
+			}
+			n := int(binary.LittleEndian.Uint16(src[ip:]))
+			if uint16(n) != ^binary.LittleEndian.Uint16(src[ip+2:]) {
+				return nil, errInflate
+			}
+			ip += 4
+			if ip+n > len(src) {
+				return nil, errInflate
+			}
+			if out, ok = infRoom(out, op, op+n, limit); !ok {
+				return nil, errInflate
+			}
+			op += copy(out[op:], src[ip:ip+n])
+			br.ip = ip + n
+			continue
+		case 1:
+			lt, dt = infFixed()
+		case 2:
+			if !infDynamic(&br, st) {
+				return nil, errInflate
+			}
+			lt, dt = &st.lit, &st.dist
+		default:
+			return nil, errInflate
+		}
+		for {
+			// Fast loop: src has 8 readable bytes and out has room for a
+			// whole match plus the 8-byte overrun of the wide copy. The bit
+			// state lives in locals so it stays in registers; one refill
+			// covers the 48 bits a match can need.
+			buf, n, ip := br.buf, br.n, br.ip
+			eob := false
+			for ip+8 <= len(src) && op+258+8 <= len(out) {
+				buf |= binary.LittleEndian.Uint64(src[ip:]) << n
+				ip += int(63-n) >> 3
+				n |= 56
+				e := lt[buf&(1<<infLitBits-1)]
+				if e&infKindMask == infKindLink {
+					buf >>= infLitBits
+					n -= infLitBits
+					e = lt[int(e>>16)+int(buf&(1<<((e>>4)&15)-1))]
+				}
+				buf >>= e & 15
+				n -= uint(e & 15)
+				if e&infKindMask == infKindLit {
+					// Up to two more literals with primary-table codes fit in
+					// the same refill (15 + 10 + 10 of at least 56 bits).
+					out[op] = byte(e >> 16)
+					op++
+					if e = lt[buf&(1<<infLitBits-1)]; e&infKindMask == infKindLit {
+						buf >>= e & 15
+						n -= uint(e & 15)
+						out[op] = byte(e >> 16)
+						op++
+						if e = lt[buf&(1<<infLitBits-1)]; e&infKindMask == infKindLit {
+							buf >>= e & 15
+							n -= uint(e & 15)
+							out[op] = byte(e >> 16)
+							op++
+						}
+					}
+					continue
+				}
+				if e&infKindMask != infKindBase {
+					if e&infKindMask == infKindEOB {
+						eob = true
+						break
+					}
+					return nil, errInflate
+				}
+				x := (e >> 4) & 15
+				length := int(e>>16) + int(buf&(1<<x-1))
+				buf >>= x
+				n -= uint(x)
+				d := dt[buf&(1<<infDistBits-1)]
+				if d&infKindMask == infKindLink {
+					buf >>= infDistBits
+					n -= infDistBits
+					d = dt[int(d>>16)+int(buf&(1<<((d>>4)&15)-1))]
+				}
+				buf >>= d & 15
+				n -= uint(d & 15)
+				if d&infKindMask != infKindBase {
+					return nil, errInflate
+				}
+				x = (d >> 4) & 15
+				dist := int(d>>16) + int(buf&(1<<x-1))
+				buf >>= x
+				n -= uint(x)
+				if dist < 8 || dist > op {
+					if !infCopy(out, dict, op, dist, length) {
+						return nil, errInflate
+					}
+					op += length
+					continue
+				}
+				// dist >= 8: each 8-byte load reads only bytes already written.
+				if s := op - dist; length <= 16 {
+					binary.LittleEndian.PutUint64(out[op:], binary.LittleEndian.Uint64(out[s:]))
+					binary.LittleEndian.PutUint64(out[op+8:], binary.LittleEndian.Uint64(out[s+8:]))
+				} else if dist >= length {
+					copy(out[op:op+length], out[s:s+length])
+				} else {
+					for k := 0; k < length; k += 8 {
+						binary.LittleEndian.PutUint64(out[op+k:], binary.LittleEndian.Uint64(out[s+k:]))
+					}
+				}
+				op += length
+			}
+			br.buf, br.n, br.ip = buf, n, ip
+			if eob {
+				break
+			}
+			// Careful path near the end of src or out.
+			if br.overrun() {
+				return nil, errInflate
+			}
+			br.refill()
+			e := br.sym(lt[:], infLitBits)
+			k := e & infKindMask
+			if k == infKindEOB {
+				break
+			}
+			if k == infKindLit {
+				if out, ok = infRoom(out, op, op+1, limit); !ok {
+					return nil, errInflate
+				}
+				out[op] = byte(e >> 16)
+				op++
+				continue
+			}
+			if k != infKindBase {
+				return nil, errInflate
+			}
+			length := int(e>>16) + int(br.take(uint(e>>4)&15))
+			d := br.sym(dt[:], infDistBits)
+			if d&infKindMask != infKindBase {
+				return nil, errInflate
+			}
+			dist := int(d>>16) + int(br.take(uint(d>>4)&15))
+			if out, ok = infRoom(out, op, op+length, limit); !ok || !infCopy(out, dict, op, dist, length) {
+				return nil, errInflate
+			}
+			op += length
+		}
+		if br.overrun() {
+			return nil, errInflate // the stream needed bits past its end
+		}
+	}
+	// The final block must end in the last byte of src: only that byte's pad
+	// bits may remain unused.
+	if used := 8*br.ip + int(br.over) - int(br.n); used > 8*len(src) || used <= 8*(len(src)-1) {
+		return nil, errInflate
+	}
+	return out[:op], nil
+}
+
+// infDynamic reads a dynamic block's code lengths and builds its tables.
+func infDynamic(br *infBits, st *infState) bool {
+	nlit, ndist, ncl := int(br.take(5))+257, int(br.take(5))+1, int(br.take(4))+4
+	if nlit > 286 || ndist > 30 {
+		return false
+	}
+	var cl [19]uint8
+	for i := range ncl {
+		if br.n < 3 {
+			br.refill()
+		}
+		cl[infCLOrder[i]] = uint8(br.take(3))
+	}
+	if !infBuild(st.cl[:], cl[:], infCLBits, func(s int) uint32 { return uint32(s) << 16 }) {
+		return false
+	}
+	lens := st.lens[:nlit+ndist]
+	for i := 0; i < len(lens); {
+		if br.n < 14 {
+			br.refill()
+		}
+		e := br.sym(st.cl[:], infCLBits)
+		if e&infKindMask == infKindBad {
+			return false
+		}
+		sym := int(e >> 16)
+		if sym < 16 {
+			lens[i] = uint8(sym)
+			i++
+			continue
+		}
+		var rep int
+		var v uint8
+		switch sym {
+		case 16:
+			if i == 0 {
+				return false
+			}
+			rep, v = 3+int(br.take(2)), lens[i-1]
+		case 17:
+			rep = 3 + int(br.take(3))
+		default:
+			rep = 11 + int(br.take(7))
+		}
+		if i+rep > len(lens) {
+			return false
+		}
+		for k := range rep {
+			lens[i+k] = v
+		}
+		i += rep
+	}
+	return lens[256] != 0 &&
+		infBuild(st.lit[:], lens[:nlit], infLitBits, infLitEntry) &&
+		infBuild(st.dist[:], lens[nlit:], infDistBits, infDistEntry)
+}
+
+// =============================================================================
 // 4c. Coalesced packed reads
 //
 // A sequential GET walks an object's chunks in manifest order. With a
@@ -7883,6 +8371,34 @@ type packRunReader struct {
 	fPack int32
 	buf   []byte
 	arena []byte
+	// decoded counts bytes decoded since this reader last yielded (readYieldBytes);
+	// noYield is set once a yield waited longer than readYieldMaxWait.
+	decoded int
+	noYield bool
+}
+
+// readYieldBytes is how much one reader decodes and verifies before it yields
+// its processor (runtime.Gosched). A request that stays below it -- every
+// small range or object -- never yields; a bulk read lets runnable requests
+// go first about every half millisecond of work instead of waiting for the
+// scheduler's 10 ms preemption, so short reads are not queued behind whole
+// ones. A yielded goroutine waits in the global run queue, which the
+// scheduler serves rarely while local queues stay busy, so on an overloaded
+// host yielding would starve bulk reads: a reader whose yield took longer
+// than readYieldMaxWait stops yielding, which bounds what one read can lose
+// to about one such wait. Zero disables yielding. ZEROS3_READ_YIELD_KIB is
+// a benchmarking switch.
+var (
+	readYieldBytes   = 256 << 10
+	readYieldMaxWait = time.Millisecond
+)
+
+func init() {
+	if v := os.Getenv("ZEROS3_READ_YIELD_KIB"); v != "" {
+		if n, err := strconv.Atoi(v); err == nil && n >= 0 {
+			readYieldBytes = n << 10
+		}
+	}
 }
 
 func newPackRunReader(st *packState, trace *packTrace, fds *packFDCache) *packRunReader {
@@ -8016,6 +8532,12 @@ func (r *packRunReader) read(sums [][32]byte, locs []packLoc) (out [][]byte, err
 			continue
 		}
 		out[k] = data
+		if r.decoded += int(l.logical); readYieldBytes > 0 && r.decoded >= readYieldBytes && !r.noYield {
+			r.decoded = 0
+			t := time.Now()
+			runtime.Gosched()
+			r.noYield = time.Since(t) > readYieldMaxWait
+		}
 	}
 	return out, errs
 }
@@ -66523,14 +67045,7 @@ func xdDeflateLen(b []byte, level int) int {
 }
 
 func xdInflate(b []byte, limit int64) ([]byte, error) {
-	br := bytes.NewReader(b)
-	f := flate.NewReader(br)
-	out, err := io.ReadAll(io.LimitReader(f, limit+1))
-	cerr := f.Close()
-	if err != nil || cerr != nil || int64(len(out)) > limit || br.Len() != 0 {
-		return nil, errDelta
-	}
-	return out, nil
+	return xdInflateDict(b, nil, limit)
 }
 
 // xdEncode emits a self-authenticating envelope. Only bases that a COPY
@@ -67656,14 +68171,8 @@ func xdDecodeFrameWith(h *xdHeader, i int, payload []byte, dict func([]xdDictSeg
 
 // xdInflateDict is xdInflate primed with dict (nil: none).
 func xdInflateDict(b, dict []byte, limit int64) ([]byte, error) {
-	if dict == nil {
-		return xdInflate(b, limit)
-	}
-	br := bytes.NewReader(b)
-	f := flate.NewReaderDict(br, dict)
-	out, err := io.ReadAll(io.LimitReader(f, limit+1))
-	cerr := f.Close()
-	if err != nil || cerr != nil || int64(len(out)) > limit || br.Len() != 0 {
+	out, err := inflateBounded(b, dict, int(min(limit, math.MaxInt32)))
+	if err != nil {
 		return nil, errDelta
 	}
 	return out, nil

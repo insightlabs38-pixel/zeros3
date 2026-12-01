@@ -1,0 +1,49 @@
+File: df19.test
+Build ID: c928119914971b87e83fc27aa2e9f3d4ae557184
+Type: cpu
+Time: 2026-12-01 17:14:51 UTC
+Duration: 8s, Total samples = 15.32s (191.41%)
+Showing nodes accounting for 13.87s, 90.54% of 15.32s total
+Dropped 319 nodes (cum <= 0.08s)
+Showing top 40 nodes out of 100
+      flat  flat%   sum%        cum   cum%
+     6.04s 39.43% 39.43%      6.04s 39.43%  crypto/internal/fips140/sha256.blockSHANI
+     5.92s 38.64% 78.07%      5.92s 38.64%  internal/runtime/syscall/linux.Syscall6
+     1.25s  8.16% 86.23%      1.25s  8.16%  memeqbody
+     0.20s  1.31% 87.53%      0.20s  1.31%  runtime.memmove
+     0.05s  0.33% 87.86%      0.10s  0.65%  zeros3.(*locIndex).find
+     0.03s   0.2% 88.05%      0.15s  0.98%  runtime.mallocgcSmallScanNoHeader
+     0.03s   0.2% 88.25%      0.09s  0.59%  runtime.selectgo
+     0.02s  0.13% 88.38%      2.08s 13.58%  bufio.(*Reader).Read
+     0.02s  0.13% 88.51%      0.18s  1.17%  bufio.(*Reader).fill
+     0.02s  0.13% 88.64%      2.12s 13.84%  bytes.(*Buffer).ReadFrom
+     0.02s  0.13% 88.77%      2.66s 17.36%  net/http.(*chunkWriter).Write
+     0.02s  0.13% 88.90%      0.08s  0.52%  runtime.makeslice
+     0.02s  0.13% 89.03%      0.08s  0.52%  runtime.mapassign_faststr
+     0.02s  0.13% 89.16%      4.77s 31.14%  syscall.Syscall
+     0.02s  0.13% 89.30%     10.40s 67.89%  zeros3.(*Server).streamObject
+     0.02s  0.13% 89.43%      7.31s 47.72%  zeros3.(*packRunReader).read
+     0.02s  0.13% 89.56%      3.78s 24.67%  zeros3.TestDF19Load.func3
+     0.01s 0.065% 89.62%      2.66s 17.36%  bufio.(*Writer).Write
+     0.01s 0.065% 89.69%      0.09s  0.59%  crypto/internal/fips140/hmac.New[go.shape.interface { BlockSize int; Reset; Size int; Sum []uint8; Write  }]
+     0.01s 0.065% 89.75%      6.05s 39.49%  crypto/internal/fips140/sha256.(*Digest).Write
+     0.01s 0.065% 89.82%      2.18s 14.23%  internal/poll.(*FD).Read
+     0.01s 0.065% 89.88%      2.19s 14.30%  net.(*netFD).Read
+     0.01s 0.065% 89.95%      2.65s 17.30%  net.(*netFD).Write
+     0.01s 0.065% 90.01%      2.09s 13.64%  net/http.(*body).readLocked
+     0.01s 0.065% 90.08%      2.10s 13.71%  net/http.(*bodyEOFSignal).Read
+     0.01s 0.065% 90.14%      0.12s  0.78%  net/http.(*conn).readRequest
+     0.01s 0.065% 90.21%     11.01s 71.87%  net/http.(*conn).serve
+     0.01s 0.065% 90.27%      2.16s 14.10%  net/http.(*persistConn).Read
+     0.01s 0.065% 90.34%      0.12s  0.78%  net/http.(*persistConn).readResponse
+     0.01s 0.065% 90.40%     10.72s 69.97%  zeros3.(*Server).ServeHTTP
+     0.01s 0.065% 90.47%      6.02s 39.30%  zeros3.decodePackPayloadD
+     0.01s 0.065% 90.54%      0.17s  1.11%  zeros3.signTestRequest
+         0     0% 90.54%      0.18s  1.17%  bufio.(*Reader).Peek
+         0     0% 90.54%      0.17s  1.11%  bufio.(*Writer).Flush
+         0     0% 90.54%      0.15s  0.98%  bytes.Clone (inline)
+         0     0% 90.54%      1.21s  7.90%  bytes.Equal (inline)
+         0     0% 90.54%      0.10s  0.65%  crypto/hmac.New
+         0     0% 90.54%      6.04s 39.43%  crypto/internal/fips140/sha256.block
+         0     0% 90.54%      6.02s 39.30%  crypto/sha256.Sum256
+         0     0% 90.54%      1.21s  7.90%  internal/poll.(*FD).Pread
