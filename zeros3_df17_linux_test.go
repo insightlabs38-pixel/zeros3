@@ -553,6 +553,45 @@ func TestDF17ReadMemoExact(t *testing.T) {
 	t.Logf("memo hits %d misses %d", g.readMemo.hits, g.readMemo.miss)
 }
 
+// TestDF17SurvivorMaskCoversClosure: rgBuild closes over record bases no
+// live manifest names after sizing survives; a state of such a graph, with
+// or without markSurvivors, must cover them (a full-suite B10 regression).
+func TestDF17SurvivorMaskCoversClosure(t *testing.T) {
+	l, objs := df17History(t)
+	pol := df15DeltaPolicy()
+	pol.Apply = true
+	if _, err := l.s.AuthorityOptimize(t.Context(), pol); err != nil {
+		t.Fatal(err)
+	}
+	var based bool
+	for _, o := range objs {
+		if rec, _ := l.s.authLoad(sha256.Sum256(o.raw)); rec != nil && len(rec.Bases) > 0 {
+			based = true
+		}
+	}
+	if !based {
+		t.Fatal("no delta records to close over")
+	}
+	for _, o := range objs[:len(objs)-1] {
+		mustOK(t, l.s.DeleteObject("b", o.key))
+	}
+	l.offline(func() {
+		_, err := pruneHistoryStore(l.dir, historyPruneOptions{Bucket: "b", KeepLast: pruneKeep(0)}, true)
+		mustOK(t, err)
+	})
+	g, err := l.s.rgBuild(t.Context(), pol.norm())
+	mustOK(t, err)
+	defer g.close()
+	if len(g.survives) >= len(g.nodes) {
+		t.Fatalf("no closure nodes after sizing: %d survives, %d nodes", len(g.survives), len(g.nodes))
+	}
+	g.partition()
+	st := newRGEval(g, g.currentSel()).state("closure", false)
+	if st.Survivors != 1 || st.SurvivorBytes <= 0 {
+		t.Fatalf("survivor report over a closed graph: %+v", st)
+	}
+}
+
 // TestDF17DefaultPlanUnchanged: without a survivor weight the planner's
 // selection and objective are those of the visible objective, and the
 // newest-order rule still keeps the newest version of a versioned key CDC.

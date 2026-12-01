@@ -80,11 +80,24 @@ peaked at 1.1 GiB RSS, driven by caniuse DB delta encoding, not search.
 
 Integrated in `zeros3.go`, opt-in, defaults unchanged. The integrated parts
 are the horizon (policy JSON `survivor_weight`, `survivor_keep`), survivor
-reporting, and the read memo. Qualification passed: race subset, affected
-suites (350 s), vet, standalone stdlib-only build, and
-[full suite](raw/qualification-full.log.gz). Frozen R4 was **NOT RUN** on the
-first A run, because a DF9 read gate skipped DF17 lanes. It passed after the
-disclosed fix on the A repeat and on B. Next steps:
+reporting, and the read memo.
+
+Qualification:
+
+- Passed: the race subset, the affected suites (350 s), vet, and the
+  standalone stdlib-only build.
+- The [full suite](raw/qualification-full-summary.txt) found one DF17
+  defect. `state()` indexed survivors past base nodes that `rgBuild` appends
+  when a caller skips `markSurvivors` (tests only; `AuthorityOptimize` was
+  unaffected). It is fixed, with a regression test.
+- Six full-suite failures remain, and all six also fail on the pre-DF17
+  baseline: journal kill recovery, two stale wire-kind tests, and three
+  DF10/DF11 tests that need an absent libiconv fixture.
+- Frozen R4 was **NOT RUN** on the first A run, because a DF9 read gate
+  skipped DF17 lanes. It passed after the disclosed fix on the A repeat and
+  on B.
+
+Next steps:
 
 1. Price staging and finalizer repack writes (7.5× gap).
 2. Rescale the read model to this host (1.8×).

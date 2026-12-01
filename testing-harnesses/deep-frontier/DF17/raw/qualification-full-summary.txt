@@ -1,0 +1,14 @@
+--- FAIL: TestDF10ExplicitArchiveHeaders (0.00s)
+--- FAIL: TestDF10ArchiveSparseGeometry (0.00s)
+--- FAIL: TestDF11Development (0.00s)
+--- FAIL: TestFB01RX14Engine (1.45s)
+--- FAIL: TestRepWireKindNumbers (0.00s)
+--- FAIL: TestRepWireCorruptionMatrix (0.00s)
+FAIL
+FAIL	zeros3	1804.633s
+FAIL
+Every failure above also fails on the pre-DF17 baseline fdca93a (checked in a worktree):
+  TestFB01RX14Engine (journal kill recovery), TestRepWireKindNumbers and TestRepWireCorruptionMatrix (kind 17 treated as future),
+  TestDF10ExplicitArchiveHeaders, TestDF10ArchiveSparseGeometry, TestDF11Development (libiconv-1.16.tar.gz fixture absent).
+First full run (qualification-full-1): DF17 defect, TestB10SpliceOptimize index out of range in rgEval.state; fixed (survivorMask) with TestDF17SurvivorMaskCoversClosure.
+Race after the fix: TestDF17 engine tests + TestB10SpliceOptimize PASS (qualification-race2).

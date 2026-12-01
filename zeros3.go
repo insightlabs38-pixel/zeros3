@@ -76947,9 +76947,18 @@ func newRGEval(g *rgGraph, sel []int32) *rgEval {
 	}
 	e := newRGEvalLive(g, sel, live)
 	if g.pol.SurvivorWeight > 0 && g.survives != nil {
-		e.surv = newRGEvalLive(g, sel, g.survives)
+		e.surv = newRGEvalLive(g, sel, g.survivorMask())
 	}
 	return e
+}
+
+// survivorMask is survives over every node: nodes appended after marking (record bases closed over in
+// rgBuild, analysis nodes) are not survivors.
+func (g *rgGraph) survivorMask() []bool {
+	if n := len(g.nodes); len(g.survives) < n {
+		g.survives = append(g.survives, make([]bool, n-len(g.survives))...)
+	}
+	return g.survives
 }
 
 // newRGEvalLive is an evaluation whose permanent requirements are the given contents. The survivor
@@ -79167,7 +79176,7 @@ func (g *rgGraph) partition() {
 // prefix, so a history of incompressible releases still keeps only its newest. O(options).
 func (g *rgGraph) markSurvivors() {
 	n := len(g.nodes)
-	g.survives = append(g.survives, make([]bool, n-len(g.survives))...)
+	g.survivorMask()
 	for i, nd := range g.nodes {
 		g.survives[i] = g.survives[i] && nd.live
 	}
@@ -79273,7 +79282,7 @@ func (e *rgEval) allowed(v, o int32) bool {
 	if e.g.pol.Order == "newest" && nd.newest && opt.kind != rgCDC && !opt.cur {
 		return false
 	}
-	if e.g.pol.survivorCDC && e.g.survives[v] && opt.kind != rgCDC && !opt.cur {
+	if e.g.pol.survivorCDC && e.g.survivorMask()[v] && opt.kind != rgCDC && !opt.cur {
 		return false
 	}
 	if !opt.cur && (e.noRep && opt.kind == rgRep || e.noCanon && opt.canon || e.noSplice && opt.splice) {
@@ -79824,14 +79833,14 @@ func (e *rgEval) state(name string, whole bool) OptimizeState {
 		}
 	}
 	if g.survives != nil {
-		sv := e.surv
+		mask, sv := g.survivorMask(), e.surv
 		if sv == nil {
-			sv = newRGEvalLive(g, e.sel, g.survives)
+			sv = newRGEvalLive(g, e.sel, mask)
 		}
 		st.SurvivorBytes = sv.bytes
 		for v, r := range sv.req {
 			switch {
-			case g.survives[v]:
+			case mask[v]:
 				st.Survivors++
 			case r > 0 && g.nodes[v].live:
 				st.SurvivorPinned++
