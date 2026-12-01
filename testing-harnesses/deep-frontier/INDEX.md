@@ -17,6 +17,7 @@
 | [DF11](DF11/README.md) | INTEGRATED | Opt-in exact dynamic headers and work-priced archive predictors, independently confirmed. |
 | [DF12](DF12/README.md) | NEGATIVE-WITH-EVIDENCE | Native storage controls beat the hierarchical catalogs. Exact concat subtree seeking qualified as an opt-in reader. |
 | [DF13](DF13/README.md) | NEGATIVE-WITH-EVIDENCE | Small authentic discovery gap, specialized contextual retrieval, and verified retention economics. |
+| [DF14](DF14/PREREGISTRATION.md) | OPEN | Native metadata inventory, compact routing and exact external indexes. |
 
 The Grand Frontier baseline is `f02fa499fc88f273ce2455e41712cc484afe86c0`.
 
