@@ -1,0 +1,14 @@
+--- FAIL: TestB9ExeRepresentation (23.07s)
+--- FAIL: TestDF10ExplicitArchiveHeaders (0.00s)
+--- FAIL: TestDF10ArchiveSparseGeometry (0.00s)
+--- FAIL: TestDF11Development (0.00s)
+--- FAIL: TestFB01RX14Engine (1.26s)
+--- FAIL: TestRepWireKindNumbers (0.00s)
+--- FAIL: TestRepWireCorruptionMatrix (0.00s)
+--- PASS (top-level): 1798
+Full suite at ada05b7 engine (zeros3.go 6e067a57) + DF19 harness, go1.27.0, -count=1, test binary run from the repo root, 19:10:08-19:39:27 UTC.
+The six DF10/DF11/FB01/RepWire failures are the DF17/DF18-documented baseline failures.
+TestB9ExeRepresentation also fails in isolation on this host for both the candidate (23.0 s) and the unmodified abb44c5 engine (22.7 s):
+a planner byte-cost decision (planned 1915884 vs 1575662 without), unrelated to decoding.
+go vet and the single-file CGO_ENABLED=0 build of zeros3.go passed; the root go.mod has no require directives.
+toc_check on zeros3.go fails identically on abb44c5 (stale source map, 49 of 50 entries) and is unchanged by DF19.

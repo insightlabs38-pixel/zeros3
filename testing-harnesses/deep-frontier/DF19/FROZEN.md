@@ -31,3 +31,5 @@ Rules, per store:
    ratio > 1.25.
 
 A rule failure is reported as such; nothing is re-run to change a verdict.
+
+Erratum (after the runs): the confirm plan has 14 points, not 15; the point list above is the one that ran.

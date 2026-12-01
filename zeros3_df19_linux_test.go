@@ -8,6 +8,7 @@ import (
 	"cmp"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
 	"math"
@@ -299,7 +300,7 @@ func df19EnvInt(key string, def int) int {
 // (after ZEROS3_DF19_WARM seconds unmeasured) over ZEROS3_DF19_MIX with key
 // popularity ZEROS3_DF19_POP. ZEROS3_DF19_COLD=1 evicts the copy's data
 // pages before opening and skips warm-up. ZEROS3_DF19_PUTS=1 adds a PUT and
-// DELETE writer. ZEROS3_DF19_PROFILE=<dir> writes CPU, heap, mutex and block
+// DELETE writer; ZEROS3_DF19_MAINT=1 adds it with online GC and repack passes. ZEROS3_DF19_PROFILE=<dir> writes CPU, heap, mutex and block
 // profiles (and an execution trace with ZEROS3_DF19_TRACE=1).
 func TestDF19Load(t *testing.T) {
 	src, root := os.Getenv("ZEROS3_DF19_STORE"), os.Getenv("ZEROS3_DF19_ROOT")
@@ -342,7 +343,14 @@ func TestDF19Load(t *testing.T) {
 		pages = df0DropPages(t, l.dir)
 		warm = 0
 	}
-	l.open()
+	maint := os.Getenv("ZEROS3_DF19_MAINT") == "1"
+	if maint {
+		s, err := openStoreWith(l.dir, true, true, true) // the maintenance owner, as a server runs it
+		mustOK(t, err)
+		l.s = s
+	} else {
+		l.open()
+	}
 	defer l.close()
 	alloc, _, _ := fb13Allocation(t, l.dir)
 	srv, signer := newTestServerAndSignerFor(t, l.s)
@@ -442,8 +450,8 @@ func TestDF19Load(t *testing.T) {
 	}
 	// The optional writer exercises PUT, overwrite and DELETE through the
 	// same signed server while reads run; every acknowledged PUT is read back.
-	var writes atomic.Int64
-	if os.Getenv("ZEROS3_DF19_PUTS") == "1" {
+	var writes, passes, reclaimed atomic.Int64
+	if os.Getenv("ZEROS3_DF19_PUTS") == "1" || maint {
 		wg.Go(func() {
 			r := rand.New(rand.NewPCG(seed, 0x9075))
 			tick := time.NewTicker(25 * time.Millisecond)
@@ -480,6 +488,18 @@ func TestDF19Load(t *testing.T) {
 					resp.Body.Close()
 				}
 				writes.Add(1)
+				// ZEROS3_DF19_MAINT: about once a second, an online GC and repack
+				// pass (B4) over the garbage the overwrites and deletes leave.
+				if maint && i%40 == 39 {
+					o := defaultMaintOptions()
+					o.Repack, o.Compress, o.Wait = true, true, 200*time.Millisecond
+					rep, err := l.s.maintainOnline(t.Context(), o)
+					if err != nil && !errors.Is(err, errMaintBusy) {
+						t.Errorf("online maintenance: %v", err)
+					}
+					passes.Add(1)
+					reclaimed.Add(rep.BytesReclaimed)
+				}
 			}
 		})
 	}
@@ -606,7 +626,8 @@ func TestDF19Load(t *testing.T) {
 	cpu := time.Duration(ruAfter.Utime.Nano()+ruAfter.Stime.Nano()) - time.Duration(ruBefore.Utime.Nano()+ruBefore.Stime.Nano())
 	row := map[string]any{
 		"store": filepath.Base(src), "mix": mixSpec, "pop": cmp.Or(pop, "uniform"), "clients": clients, "cold": cold,
-		"puts": os.Getenv("ZEROS3_DF19_PUTS") == "1", "writes": writes.Load(), "gomaxprocs": runtime.GOMAXPROCS(0),
+		"puts": os.Getenv("ZEROS3_DF19_PUTS") == "1", "writes": writes.Load(), "maint": maint,
+		"maint_passes": passes.Load(), "maint_reclaimed": reclaimed.Load(), "gomaxprocs": runtime.GOMAXPROCS(0),
 		"seconds": elapsed.Seconds(), "ops": ops, "errors": errs, "ops_per_s": float64(ops) / elapsed.Seconds(),
 		"mb_per_s": float64(bytesOut) / elapsed.Seconds() / 1e6, "cpu_s": cpu.Seconds(),
 		"cpu_ms_per_op": cpu.Seconds() * 1e3 / float64(max(ops, 1)), "cores": cpu.Seconds() / elapsed.Seconds(),

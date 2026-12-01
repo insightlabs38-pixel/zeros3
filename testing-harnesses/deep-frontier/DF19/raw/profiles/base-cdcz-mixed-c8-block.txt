@@ -1,0 +1,22 @@
+File: df19b.test
+Build ID: 5609a70f2ea218e7728141513dcd78bcdfeef5ae
+Type: delay
+Time: 2026-12-01 17:16:55 UTC
+Showing nodes accounting for 134.43s, 99.79% of 134.71s total
+Dropped 29 nodes (cum <= 0.67s)
+      flat  flat%   sum%        cum   cum%
+   134.43s 99.79% 99.79%    134.43s 99.79%  runtime.selectgo
+         0     0% 99.79%     46.75s 34.70%  net/http.(*Client).Do (inline)
+         0     0% 99.79%     46.75s 34.70%  net/http.(*Client).do
+         0     0% 99.79%     46.75s 34.70%  net/http.(*Client).send
+         0     0% 99.79%     46.75s 34.70%  net/http.(*Transport).RoundTrip
+         0     0% 99.79%     16.14s 11.98%  net/http.(*Transport).dialConn.gowrap2
+         0     0% 99.79%     63.75s 47.33%  net/http.(*Transport).dialConn.gowrap3
+         0     0% 99.79%     46.75s 34.70%  net/http.(*Transport).roundTrip
+         0     0% 99.79%     16.14s 11.98%  net/http.(*persistConn).readLoop
+         0     0% 99.79%     46.75s 34.70%  net/http.(*persistConn).roundTrip
+         0     0% 99.79%     63.75s 47.33%  net/http.(*persistConn).writeLoop
+         0     0% 99.79%     46.75s 34.70%  net/http.send
+         0     0% 99.79%     46.79s 34.73%  sync.(*WaitGroup).Go.func1
+         0     0% 99.79%     46.79s 34.73%  zeros3.TestDF19Load.func3
+         0     0% 99.79%      7.78s  5.78%  zeros3.TestDF19Load.func5

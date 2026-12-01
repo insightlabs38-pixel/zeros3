@@ -1,0 +1,29 @@
+File: df19b.test
+Build ID: 5609a70f2ea218e7728141513dcd78bcdfeef5ae
+Type: delay
+Time: 2026-12-01 17:16:55 UTC
+Showing nodes accounting for 412.86us, 100% of 412.86us total
+      flat  flat%   sum%        cum   cum%
+  374.92us 90.81% 90.81%   374.92us 90.81%  runtime.unlock (inline)
+   37.94us  9.19%   100%    37.94us  9.19%  sync.(*Mutex).Unlock (partial-inline)
+         0     0%   100%    14.51us  3.51%  net/http.(*Transport).dialConn.gowrap2
+         0     0%   100%    14.51us  3.51%  net/http.(*Transport).tryPutIdleConn
+         0     0%   100%    14.51us  3.51%  net/http.(*persistConn).readLoop
+         0     0%   100%    14.51us  3.51%  net/http.(*persistConn).readLoop.func2
+         0     0%   100%    14.51us  3.51%  runtime.deferreturn
+         0     0%   100%   178.72us 43.29%  runtime.exitsyscallNoP
+         0     0%   100%   196.20us 47.52%  runtime.incidlelocked
+         0     0%   100%   178.72us 43.29%  runtime.mcall
+         0     0%   100%   196.20us 47.52%  runtime.mstart
+         0     0%   100%   196.20us 47.52%  runtime.mstart0
+         0     0%   100%   196.20us 47.52%  runtime.mstart1
+         0     0%   100%   196.20us 47.52%  runtime.retake
+         0     0%   100%   147.96us 35.84%  runtime.stopm
+         0     0%   100%   196.20us 47.52%  runtime.sysmon
+         0     0%   100%    23.43us  5.67%  sync.(*RWMutex).Unlock
+         0     0%   100%    23.43us  5.67%  sync.(*WaitGroup).Go.func1
+         0     0%   100%    23.43us  5.67%  testing.(*common).Helper
+         0     0%   100%    23.43us  5.67%  testing.(*common).Helper.deferwrap1
+         0     0%   100%    23.43us  5.67%  zeros3.TestDF19Load.func3
+         0     0%   100%    23.43us  5.67%  zeros3.mustSignedRequest
+         0     0%   100%     3.08us  0.75%  zeros3.mustSignedRequestWithOpts

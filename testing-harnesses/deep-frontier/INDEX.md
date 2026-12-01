@@ -22,6 +22,7 @@
 | [DF16](DF16/README.md) | INTEGRATED | Opt-in base-primed delta frames (XD v2). Primary configuration failed the frozen storage rule; the alt-framing configuration passed all four. |
 | [DF17](DF17/README.md) | INTEGRATED | Opt-in survivor horizon prices post-prune retention; exact read-cost memo. Frozen rules passed; pricing beats forbidding survivor deltas at store level. |
 | [DF18](DF18/README.md) | RESEARCH | Native locator limited by resident memory and merge peaks (8.3 GB at 34M); 5 B/record fingerprint-run prototype stays exact, opens 18× faster, runs under 1 GiB. |
+| [DF19](DF19/README.md) | INTEGRATED | Exact in-memory inflate is the default read decoder: held-out DEFLATE-packed store 1.59× throughput, 0.58× p99; delta store 1.15×, 0.87×. Yield and larger chunk caches stay measured operating points. |
 
 The Grand Frontier baseline is `f02fa499fc88f273ce2455e41712cc484afe86c0`.
 

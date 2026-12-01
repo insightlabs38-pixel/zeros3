@@ -1,0 +1,9 @@
+development decoder (closure form):
+fuzz: elapsed: 5m0s, execs: 611104 (0/sec), new interesting: 184 (total: 202)
+PASS
+ok  	zeros3	300.066s
+final decoder (zeros3.go 6e067a57):
+fuzz: elapsed: 5m0s, execs: 1026842 (0/sec), new interesting: 32 (total: 234)
+PASS
+ok  	zeros3	300.050s
+race: go test -race -run 'TestDF19Inflate|TestDF19YieldExactConcurrent' (GOMAXPROCS=1): ok  	zeros3	44.146s

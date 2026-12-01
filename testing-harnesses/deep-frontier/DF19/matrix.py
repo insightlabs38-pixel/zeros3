@@ -31,6 +31,8 @@ PLANS = {
             + [('mixed-cold', MIXED, 'uniform', c, {'ZEROS3_DF19_COLD': '1'}) for c in (4, 32)]
             + [('mixed-hot', MIXED, 'hot', c, {}) for c in (4, 32)],
     'wide': [('mixed', MIXED, 'uniform', c, {}) for c in (128, 256)],
+    # Reads during PUT/overwrite/DELETE and online GC + repack passes.
+    'maint': [('mixed-maint', MIXED, 'uniform', c, {'ZEROS3_DF19_MAINT': '1'}) for c in (4, 32)],
     'smoke': [('mixed', MIXED, 'uniform', 4, {})],
     # Verified chunk cache budget (arms set ZEROS3_CHUNK_CACHE_MIB).
     'cache': [('mixed', MIXED, 'uniform', 16, {}), ('mixed-zipf', MIXED, 'zipf:1.1', 16, {}),

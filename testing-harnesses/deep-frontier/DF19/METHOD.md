@@ -62,7 +62,10 @@ PASS/FAIL/TIMEOUT for every run (`raw/receipts*.jsonl`).
 Stages: (1) profiles on the development store to find the dominant cost;
 (2) screening A/B on the development stores, one 10 s window per point;
 (3) a frozen candidate, then a confirmation on the held-out stores with two
-repetitions per point in opposite arm order.
+repetitions per point in opposite arm order. Development runs shared the
+4-vCPU host in pairs of pinned CPU sets (screens on 0–1 and 2–3, builds on
+3); a 47 s race test once overlapped the delta screen on CPUs 2–3. The
+4-core runs and the confirmation ran with nothing else active.
 
 ## Decode microbenchmark
 
@@ -70,3 +73,41 @@ repetitions per point in opposite arm order.
 packs with the replaced path (one pooled `compress/flate` reader reset per
 record, exact length and end checks) and with `inflateExact`, verifying
 SHA-256 in both, and reports MB/s (best of three, one pinned core).
+
+## Completion matrix
+
+| Item | State | Evidence |
+| --- | --- | --- |
+| Random 4/64 KiB, 1 MiB, sequential, whole, small, mixed | PASS | screen, confirm |
+| Many distinct keys; shared bases; delta chains and pins | PASS | 8,605 / 4,462 keys; delta lanes |
+| Zipf and hot keys; cold pages | PASS | screen, confirm (mixed-cold, mixed-hot) |
+| PUT/overwrite/DELETE during reads | PASS | confirm mixed-puts, maint |
+| Online GC + repack during reads | PASS (0 B reclaimed: history-retained) | maint |
+| 1, 2, 4, 8, 16, 32, 64, 128, 256 clients | PASS | screen, wide |
+| 2 and 4 cores | PASS | screen, p4 |
+| CPU, mutex, block profiles | PASS | raw/profiles |
+| Execution trace | NOT RUN in the final arms (option exists) | — |
+| Cache disabled / default / oversized | PASS | cache |
+| Bulk/small fairness (yield) | PASS, opt-in | yield-dev, yield |
+| Pipelined bulk at 2 cores | PASS, narrow | pipe |
+| DF16 dictionary-primed lane | NOT RUN | build cost; delta lane only |
+| Remote (S3-style) range coalescing, prefetch | NOT RUN | no remote pack backend |
+| Frozen held-out confirmation | PASS (all rules, both stores) | raw/confirm-verdict.md |
+| Inflate differential, corruption, fuzz (1,026,842 execs final), race | PASS | tests, raw/fuzz-race.txt |
+| Full suite, vet, single-file build | PASS except 7 baseline-identical failures | raw/qualification-full-summary.txt |
+
+## References
+
+- RFC 1951, DEFLATE: the block, Huffman and length/distance grammar the
+  decoder implements; the stored-block, HLIT/HDIST and code completeness
+  rules follow Go's `compress/flate` acceptance, which the tests pin.
+- libdeflate (E. Biggers): the branchless 64-bit refill, literal batching
+  and wide match copy are the same techniques, re-derived for Go bounds and
+  register allocation.
+- Zstandard seekable format and RFC 8878: independently decodable frames
+  with an index for range access. ZeroS3's restartable blocks (B5) and XD
+  frames are the DEFLATE analogues; DF19 sped up their decode rather than
+  changing framing.
+- Xet download protocol: multi-range reconstruction terms for remote
+  storage. ZeroS3 reads local packs, so request-count coalescing was out of
+  scope; local pack-run coalescing (section 4c) is unchanged.
