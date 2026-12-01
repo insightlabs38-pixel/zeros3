@@ -1,0 +1,54 @@
+== plans of the joint search (joint placement) and dominance
+caniuse-json visible     595906 survivor     531995 sparse   7220.4us dominated  (read,survivor) weights (0.0, 0.0)..(0.0, 0.0) [1]
+caniuse-json visible     599969 survivor     468337 sparse   7989.1us dominated  (read,survivor) weights (0.0, 0.1)..(0.0, 4.0) [6]
+caniuse-json visible     595906 survivor     531995 sparse   7079.9us frontier   (read,survivor) weights (2.0, 0.0)..(2.0, 0.1) [2]
+caniuse-json visible     599969 survivor     468337 sparse   7722.7us frontier   (read,survivor) weights (2.0, 0.25)..(2.0, 4.0) [5]
+caniuse-json visible     653488 survivor     550909 sparse   3480.7us frontier   (read,survivor) weights (20.0, 0.0)..(20.0, 1.0) [5]
+caniuse-json visible     653421 survivor     468337 sparse   5979.5us frontier   (read,survivor) weights (20.0, 2.0)..(20.0, 4.0) [2]
+caniuse-json visible    1355776 survivor     468337 sparse   2103.6us frontier   (read,survivor) weights (400.0, 0.0)..(400.0, 4.0) [7]
+typescript-js visible    1896869 survivor    1885224 sparse   1533.5us frontier   (read,survivor) weights (0.0, 0.0)..(400.0, 2.0) [21]
+typescript-js visible    1962609 survivor    1808421 sparse   1597.6us frontier   (read,survivor) weights (0.0, 2.0)..(400.0, 4.0) [7]
+sed-tar      visible    3147611 survivor    2953917 sparse   3778.7us frontier   (read,survivor) weights (0.0, 0.0)..(20.0, 0.25) [9]
+sed-tar      visible    3102418 survivor    2438886 sparse   4985.2us frontier   (read,survivor) weights (0.0, 0.5)..(20.0, 4.0) [12]
+sed-tar      visible    3578713 survivor    3204168 sparse   2237.8us frontier   (read,survivor) weights (400.0, 0.0)..(400.0, 0.5) [4]
+sed-tar      visible    5062967 survivor    2438886 sparse   1766.6us frontier   (read,survivor) weights (400.0, 1.0)..(400.0, 4.0) [3]
+sed-xz       visible    4050944 survivor    1399492 sparse    643.7us frontier   (read,survivor) weights (0.0, 0.0)..(400.0, 4.0) [28]
+libcurl-so   visible    1118208 survivor     456101 sparse   1455.5us dominated  (read,survivor) weights (0.0, 0.0)..(20.0, 4.0) [21]
+libcurl-so   visible    1111358 survivor     456101 sparse   1390.0us frontier   (read,survivor) weights (400.0, 0.0)..(400.0, 4.0) [7]
+caniuse-db   visible   13561856 survivor    4714278 sparse   1481.7us frontier   (read,survivor) weights (0.0, 0.0)..(400.0, 4.0) [28]
+pythia-dedup visible   93515776 survivor   31168195 sparse   1349.3us frontier   (read,survivor) weights (0.0, 0.0)..(400.0, 4.0) [28]
+gzip-tar     visible    1761253 survivor    1586298 sparse   4476.9us frontier   (read,survivor) weights (0.0, 0.0)..(20.0, 0.5) [10]
+gzip-tar     visible    1814505 survivor    1452449 sparse   4652.9us frontier   (read,survivor) weights (0.0, 0.5)..(20.0, 4.0) [11]
+gzip-tar     visible    2989279 survivor    1452449 sparse   1862.7us frontier   (read,survivor) weights (400.0, 0.0)..(400.0, 4.0) [7]
+mime-json    visible      29403 survivor      23444 sparse   1845.7us frontier   (read,survivor) weights (0.0, 0.0)..(20.0, 4.0) [15]
+mime-json    visible      29403 survivor      24869 sparse   1811.8us frontier   (read,survivor) weights (2.0, 0.0)..(20.0, 1.0) [6]
+mime-json    visible      69632 survivor      23444 sparse   1560.8us frontier   (read,survivor) weights (400.0, 0.0)..(400.0, 4.0) [7]
+
+== regret against the exact oracle (objective, all grid points with an oracle)
+forbid    joint=False n=196 zero=144 median 0.0000 mean 0.0075 max 0.1218 (caniuse-json rw=20 sw=0)
+forbid    joint=True  n=196 zero=138 median 0.0000 mean 0.0078 max 0.1133 (caniuse-json rw=20 sw=0)
+global    joint=False n=196 zero=196 median 0.0000 mean -0.0000 max 0.0000 (gzip-tar rw=400 sw=0)
+global    joint=True  n=196 zero=196 median 0.0000 mean -0.0000 max 0.0000 (gzip-tar rw=400 sw=0)
+heuristic joint=False n=196 zero=165 median 0.0000 mean 0.0026 max 0.0568 (sed-tar rw=20 sw=0)
+heuristic joint=True  n=196 zero=168 median 0.0000 mean 0.0025 max 0.0522 (sed-tar rw=20 sw=0)
+local     joint=False n=196 zero=  0 median 0.1608 mean 0.3085 max 1.8409 (caniuse-json rw=400 sw=0)
+local     joint=True  n=196 zero=  0 median 0.1650 mean 0.2956 max 1.7623 (caniuse-json rw=400 sw=0)
+oracle    joint=False n=196 zero=196 median 0.0000 mean 0.0000 max 0.0000 (typescript-js rw=400 sw=4)
+oracle    joint=True  n=196 zero=196 median 0.0000 mean 0.0000 max 0.0000 (typescript-js rw=400 sw=4)
+
+== survivor weight at which the default-read-weight plan changes (joint placement)
+caniuse-json changes at 0.25: visible 595906 -> 599969 (+0.7%), survivor 531995 -> 468337 (-12.0%)
+typescript-js changes at 2: visible 1896869 -> 1962609 (+3.5%), survivor 1885224 -> 1808421 (-4.1%)
+sed-tar      changes at 0.5: visible 3147611 -> 3102418 (-1.4%), survivor 2953917 -> 2438886 (-17.4%)
+sed-xz       unchanged up to 4: visible 4050944 survivor 1399492
+libcurl-so   unchanged up to 4: visible 1118208 survivor 456101
+caniuse-db   unchanged up to 4: visible 13561856 survivor 4714278
+pythia-dedup unchanged up to 4: visible 93515776 survivor 31168195
+gzip-tar     changes at 0.5: visible 1761253 -> 1814505 (+3.0%), survivor 1586298 -> 1452449 (-8.4%)
+mime-json    changes at 0.1: visible 29403 -> 29403 (+0.0%), survivor 24869 -> 23444 (-5.7%)
+
+== solve time (ms): median / max per algorithm
+global    median 0.67 max 18367
+heuristic median 0.28 max 3
+local     median 0.21 max 3
+oracle    median 0.41 max 5

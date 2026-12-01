@@ -20,6 +20,7 @@
 | [DF14](DF14/README.md) | INTEGRATED | Opt-in ordinal locator with bounded external construction and independent native evidence. |
 | [DF15](DF15/README.md) | NEGATIVE-WITH-EVIDENCE | Exact segmentation oracle and delta-frame granularity; native delta stayed smaller and program frames failed frozen confirmation. |
 | [DF16](DF16/README.md) | INTEGRATED | Opt-in base-primed delta frames (XD v2). Primary configuration failed the frozen storage rule; the alt-framing configuration passed all four. |
+| [DF17](DF17/README.md) | INTEGRATED | Opt-in survivor horizon prices post-prune retention; exact read-cost memo. Frozen rules passed; pricing beats forbidding survivor deltas at store level. |
 
 The Grand Frontier baseline is `f02fa499fc88f273ce2455e41712cc484afe86c0`.
 

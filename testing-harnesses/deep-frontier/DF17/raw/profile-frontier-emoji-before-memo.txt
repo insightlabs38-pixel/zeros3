@@ -1,0 +1,45 @@
+File: df17.test
+Build ID: e398c3b5b63cf85e62e0821e6d561ebf5effc00a
+Type: cpu
+Time: 2026-12-01 11:20:31 UTC
+Duration: 150.05s, Total samples = 148.10s (98.70%)
+Showing nodes accounting for 144.60s, 97.64% of 148.10s total
+Dropped 260 nodes (cum <= 0.74s)
+      flat  flat%   sum%        cum   cum%
+    46.34s 31.29% 31.29%     61.15s 41.29%  slices.BinarySearchFunc[go.shape.[]zeros3.rgCopy,go.shape.struct { zeros3.tpos int64; zeros3.n int64; zeros3.off int64; zeros3.base int32 },go.shape.int64]
+    24.90s 16.81% 48.10%    145.57s 98.29%  zeros3.(*rgGraph).touch
+       13s  8.78% 56.88%     31.30s 21.13%  runtime.mapassign_fast32
+    10.64s  7.18% 64.06%     14.72s  9.94%  zeros3.(*rgGraph).touch.func2
+     8.36s  5.64% 69.71%      8.36s  5.64%  internal/runtime/maps.(*groupReference).key (inline)
+     7.66s  5.17% 74.88%      9.77s  6.60%  slices.BinarySearchFunc[go.shape.[]zeros3.rgUnit,go.shape.struct { zeros3.tpos int64; zeros3.tend int64; zeros3.p0 int32; zeros3.p1 int32 },go.shape.int64]
+     6.90s  4.66% 79.54%      6.90s  4.66%  internal/runtime/maps.memHash32AES
+     6.64s  4.48% 84.02%      6.67s  4.50%  zeros3.(*rgEval).opt (inline)
+     5.92s  4.00% 88.02%      5.92s  4.00%  internal/runtime/maps.ctrlGroup.matchH2 (inline)
+     4.29s  2.90% 90.92%      4.29s  2.90%  cmp.Compare[go.shape.int64] (inline)
+     4.03s  2.72% 93.64%     11.14s  7.52%  runtime.mapaccess2_fast32
+     1.85s  1.25% 94.89%      2.09s  1.41%  zeros3.(*rgGraph).touch.func1
+     1.27s  0.86% 95.75%      1.27s  0.86%  internal/runtime/maps.(*Map).directoryIndex (inline)
+     0.96s  0.65% 96.39%      0.96s  0.65%  internal/runtime/maps.bitset.first (inline)
+     0.74s   0.5% 96.89%      1.96s  1.32%  internal/runtime/maps.(*Map).putSlotSmallFast32
+     0.62s  0.42% 97.31%     31.92s 21.55%  zeros3.rgTouch.mark (inline)
+     0.44s   0.3% 97.61%      0.76s  0.51%  zeros3.(*dwDcoreIndex).bestNear
+     0.03s  0.02% 97.63%      0.89s   0.6%  zeros3.(*dwDcoreIndex).MatchLocal
+     0.01s 0.0068% 97.64%    145.81s 98.45%  zeros3.(*rgEval).readCost
+         0     0% 97.64%    147.56s 99.64%  testing.tRunner
+         0     0% 97.64%      2.42s  1.63%  zeros3.(*rgEval).localSearch
+         0     0% 97.64%    145.81s 98.45%  zeros3.(*rgEval).objective
+         0     0% 97.64%    143.33s 96.78%  zeros3.(*rgEval).oracle
+         0     0% 97.64%    143.33s 96.78%  zeros3.(*rgEval).oracle.func1
+         0     0% 97.64%    145.81s 98.45%  zeros3.(*rgEval).readSum
+         0     0% 97.64%      2.33s  1.57%  zeros3.(*rgEval).try
+         0     0% 97.64%      1.65s  1.11%  zeros3.(*rgGraph).generate
+         0     0% 97.64%      1.16s  0.78%  zeros3.(*rgGraph).memOpts
+         0     0% 97.64%      2.45s  1.65%  zeros3.(*rgGraph).searchB7
+         0     0% 97.64%     70.51s 47.61%  zeros3.(*rgGraph).searchGroups
+         0     0% 97.64%    145.80s 98.45%  zeros3.(*rgGraph).solve
+         0     0% 97.64%     42.20s 28.49%  zeros3.(*rgGraph).sparseCost
+         0     0% 97.64%    103.60s 69.95%  zeros3.(*rgGraph).wholeCost
+         0     0% 97.64%    147.55s 99.63%  zeros3.TestDF17Frontier.func1
+         0     0% 97.64%      1.68s  1.13%  zeros3.df17Graph
+
+[exited with code 0]
