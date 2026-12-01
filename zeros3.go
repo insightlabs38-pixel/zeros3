@@ -66748,14 +66748,6 @@ func xdEncodeOps(bases []xdSrc, ops []xdOp, target []byte, frameSpan int64) ([]b
 // xdEncodeOpsSum is xdEncodeOps for a caller that knows the SHA-256 of target (the object's committed digest);
 // a wrong digest makes the envelope fail its own decode check, and the migration proof compares it again.
 func xdEncodeOpsSum(bases []xdSrc, ops []xdOp, target []byte, sum [32]byte, frameSpan int64) ([]byte, []xdBaseRef, error) {
-	return xdEncodeOpsFramed(bases, ops, target, sum, frameSpan, 0)
-}
-
-// xdEncodeOpsFramed is xdEncodeOpsSum with an optional program budget: with
-// program > 0 a frame also closes once its program holds that many bytes, so
-// sparse edits share one DEFLATE context while a range read still inflates a
-// bounded program. Zero keeps the span-only frames byte for byte.
-func xdEncodeOpsFramed(bases []xdSrc, ops []xdOp, target []byte, sum [32]byte, frameSpan, program int64) ([]byte, []xdBaseRef, error) {
 	if len(ops) > xdMaxOps {
 		ops = []xdOp{{base: -1, lit: target, n: int64(len(target))}}
 	}
@@ -66791,15 +66783,12 @@ func xdEncodeOpsFramed(bases []xdSrc, ops []xdOp, target []byte, sum [32]byte, f
 		if o.base < 0 {
 			for lit := o.lit; len(lit) > 0; {
 				n := min(len(lit), xdLitSplit)
-				if program > 0 {
-					n = min(n, max(1, int(program)-len(prog)))
-				}
 				prog = append(prog, 0)
 				prog = binary.AppendUvarint(prog, uint64(n))
 				prog = append(prog, lit[:n]...)
 				span += int64(n)
 				lit = lit[n:]
-				if span >= frameSpan || len(prog) >= xdLitSplit || program > 0 && int64(len(prog)) >= program {
+				if span >= frameSpan || len(prog) >= xdLitSplit {
 					closeFrame()
 				}
 			}
@@ -66811,7 +66800,7 @@ func xdEncodeOpsFramed(bases []xdSrc, ops []xdOp, target []byte, sum [32]byte, f
 			prog = binary.AppendUvarint(prog, uint64(o.n))
 		}
 		span += o.n
-		if span >= frameSpan || program > 0 && int64(len(prog)) >= program {
+		if span >= frameSpan {
 			closeFrame()
 		}
 	}
@@ -69430,9 +69419,8 @@ type AuthPolicy struct {
 	HardCodecs          bool   `json:"hard_codecs"`
 	MinRepGroup         int    `json:"min_rep_group"` // objects of one kind needed before structural components can amortize (default 2)
 	FrameSpan           int64  `json:"frame_span"`
-	FrameProgram        int64  `json:"frame_program,omitempty"` // 0 = off: also close a delta frame at this many program bytes (FrameSpan then defaults to 4 MiB)
-	WindowKiB           int64  `json:"window_kib,omitempty"`    // ZW1 frame size, zero uses the default
-	SegmentKiB          int64  `json:"segment_kib,omitempty"`   // restartable program segment (ZW2) size, zero uses the default, negative writes ZW1
+	WindowKiB           int64  `json:"window_kib,omitempty"`  // ZW1 frame size, zero uses the default
+	SegmentKiB          int64  `json:"segment_kib,omitempty"` // restartable program segment (ZW2) size, zero uses the default, negative writes ZW1
 	Apply               bool   `json:"apply"`
 	ReserveFreeBytes    uint64 `json:"reserve_free_bytes,omitempty"`
 	PriceCurrentStorage bool   `json:"price_current_storage,omitempty"`
@@ -69505,17 +69493,8 @@ func (p AuthPolicy) norm() AuthPolicy {
 	if p.MinRepGroup <= 0 {
 		p.MinRepGroup = 2
 	}
-	if p.FrameProgram < 0 {
-		p.FrameProgram = 0
-	}
-	if p.FrameProgram > 0 {
-		p.FrameProgram = max(p.FrameProgram, 4<<10)
-	}
 	if p.FrameSpan <= 0 {
 		p.FrameSpan = 128 << 10
-		if p.FrameProgram > 0 {
-			p.FrameSpan = 4 << 20
-		}
 	}
 	return p
 }
@@ -71188,7 +71167,7 @@ func (m *authMigrator) bestDelta(o *authObj, target []byte, sk []uint64, srcs []
 		for n, j := range tries[k].sel {
 			ss[n] = srcs[j]
 		}
-		blob, refs, err := xdEncodeOpsFramed(ss, xdFromDw(tries[k].ops), target, o.sha, pol.FrameSpan, pol.FrameProgram)
+		blob, refs, err := xdEncodeOpsSum(ss, xdFromDw(tries[k].ops), target, o.sha, pol.FrameSpan)
 		if err != nil || len(refs) == 0 || len(refs) > pol.MaxBases {
 			continue
 		}
@@ -77983,7 +77962,7 @@ func (g *rgGraph) memOpts(ctx context.Context, m *authMigrator, v int32, cs rgCa
 	var singles []single
 	enc := func(srcs []xdSrc, bases []int32, ops []dwDcoreOp, loc int, union bool) error {
 		t0 := time.Now()
-		blob, refs, err := xdEncodeOpsFramed(srcs, xdFromDw(ops), target, nd.sha, g.pol.FrameSpan, g.pol.FrameProgram)
+		blob, refs, err := xdEncodeOpsSum(srcs, xdFromDw(ops), target, nd.sha, g.pol.FrameSpan)
 		g.encs++
 		g.encNS += time.Since(t0).Nanoseconds()
 		if err != nil || len(refs) == 0 {
@@ -80088,7 +80067,7 @@ func (g *rgGraph) encodeFor(ctx context.Context, nd *rgNode, o *rgOpt, rep *Opti
 	if g.pol.FastReencode && len(srcs) == 1 {
 		if ops := xdSingleChange(xs[0], target); ops != nil {
 			rep.FastXDAttempts++
-			blob, _, err := xdEncodeOpsFramed(srcs, ops, target, nd.sha, g.pol.FrameSpan, g.pol.FrameProgram)
+			blob, _, err := xdEncodeOpsSum(srcs, ops, target, nd.sha, g.pol.FrameSpan)
 			if err == nil && sha256.Sum256(blob) == o.sum {
 				rep.FastXDHits++
 				return g.writeBlob(ctx, blob, authPieceEnds(blob))
@@ -80117,7 +80096,7 @@ func (g *rgGraph) encodeFor(ctx context.Context, nd *rgNode, o *rgOpt, rep *Opti
 			ops, _ = authRefine(ops, xk, k)
 		}
 	}
-	blob, _, err := xdEncodeOpsFramed(srcs, xdFromDw(ops), target, nd.sha, g.pol.FrameSpan, g.pol.FrameProgram)
+	blob, _, err := xdEncodeOpsSum(srcs, xdFromDw(ops), target, nd.sha, g.pol.FrameSpan)
 	if err != nil {
 		return nil, err
 	}

@@ -15,6 +15,7 @@ import (
 	"io"
 	"maps"
 	"math"
+	"math/rand/v2"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -1276,6 +1277,19 @@ func TestDF15ContextModel(t *testing.T) {
 
 // ---- Native lifecycle lanes ----
 
+// df15FrameProgram sets the program-budget frame policy. It exists only in
+// builds with DF15/framing.patch applied and -tags df15framing: the frozen
+// confirmation rejected native retention of that rule.
+var df15FrameProgram func(*AuthPolicy, int64)
+
+func df15NeedFraming(t *testing.T) func(*AuthPolicy, int64) {
+	t.Helper()
+	if df15FrameProgram == nil {
+		t.Skip("program-budget lanes need DF15/framing.patch and -tags df15framing")
+	}
+	return df15FrameProgram
+}
+
 // df15Merged joins consecutive native CDC chunks while a record stays at
 // most limit bytes: the largest records a pack can compress.
 func df15Merged(ends []int, limit int) []int {
@@ -1356,13 +1370,13 @@ func df15Native(t *testing.T, family string, objects []df0Object, lanes []string
 				install = optimize(p)
 			case lane == "delta-program64":
 				p := df15DeltaPolicy()
-				p.AuthPolicy.FrameProgram = 64 << 10
+				df15NeedFraming(t)(&p.AuthPolicy, 64<<10)
 				install = optimize(p)
 			case lane == "mixed":
 				install = optimize(df3Policy("joint-read"))
 			case lane == "mixed-program64":
 				p := df3Policy("joint-read")
-				p.AuthPolicy.FrameProgram = 64 << 10
+				df15NeedFraming(t)(&p.AuthPolicy, 64<<10)
 				install = optimize(p)
 			case lane == "coarse18":
 				// Records above repDirectMax stay raw outside packs: an invalid compression lane, kept as evidence.
@@ -1558,5 +1572,178 @@ func TestDF15Confirmation(t *testing.T) {
 			objects := df12Inputs(t, root, panel.names)
 			df15Native(t, panel.family, objects, lanes, nil)
 		})
+	}
+}
+
+// ---- Synthetic diagnostics: each isolates one mechanism for the oracle ----
+
+func df15Text(r *rand.Rand, n int) []byte {
+	words := strings.Fields("the of and storage record version boundary compress window segment chunk delta reuse pack index object region content stream byte history match literal frame value field support release")
+	var b bytes.Buffer
+	for b.Len() < n {
+		b.WriteString(words[r.IntN(len(words))])
+		if r.IntN(9) == 0 {
+			fmt.Fprintf(&b, " %d", r.IntN(1000))
+		}
+		b.WriteByte(" \n,."[r.IntN(4)])
+	}
+	return b.Bytes()[:n]
+}
+
+func df15Random(r *rand.Rand, n int) []byte {
+	b := make([]byte, n)
+	for i := range b {
+		b[i] = byte(r.Uint32())
+	}
+	return b
+}
+
+func df15Synthetic() map[string][][]byte {
+	r := rand.New(rand.NewPCG(15, 2026))
+	out := map[string][][]byte{}
+	text := df15Text(r, 192<<10)
+	edited := slices.Concat(text[:70000], []byte("EDIT"), text[70010:])
+	out["syn-compressible-edit"] = [][]byte{text, edited}
+	islands := [][]byte{df15Random(r, 8<<10), df15Random(r, 8<<10), df15Random(r, 8<<10)}
+	var objs [][]byte
+	for k := range 3 {
+		var o []byte
+		for i := range 3 {
+			o = append(o, df15Text(r, 24<<10)...)
+			o = append(o, islands[(i+k)%3]...)
+		}
+		objs = append(objs, o)
+	}
+	out["syn-entropy-islands"] = objs
+	rep := df15Text(r, 20<<10)
+	a := slices.Concat(df15Text(r, 40<<10), rep, df15Text(r, 60<<10))
+	b := slices.Concat(df15Text(r, 13<<10), rep, df15Text(r, 9<<10), rep[5000:], df15Text(r, 30<<10))
+	out["syn-cross-boundary"] = [][]byte{a, b}
+	v1 := slices.Clone(text)
+	for range 50 {
+		at := r.IntN(len(v1) - 200)
+		if r.IntN(2) == 0 {
+			v1 = slices.Insert(v1, at, df15Text(r, 1+r.IntN(100))...)
+		} else {
+			v1 = slices.Delete(v1, at, at+1+r.IntN(100))
+		}
+	}
+	out["syn-insert-delete"] = [][]byte{text, v1}
+	blocks := make([][]byte, 8)
+	for i := range blocks {
+		blocks[i] = text[i*(16<<10) : (i+1)*(16<<10)]
+	}
+	perm := r.Perm(8)
+	var moved []byte
+	for _, p := range perm {
+		moved = append(moved, blocks[p]...)
+	}
+	out["syn-reordered"] = [][]byte{text[:128<<10], moved}
+	part := slices.Clone(text[30000:150000])
+	for i := 0; i < len(part); i += 2048 {
+		part[i] ^= 0x20
+	}
+	out["syn-partial-shared"] = [][]byte{text, slices.Concat(df15Text(r, 20<<10), part)}
+	pool := make([][]byte, 12)
+	for i := range pool {
+		pool[i] = df15Random(r, 32<<10)
+	}
+	objs = nil
+	for range 6 {
+		var o []byte
+		for _, p := range r.Perm(12)[:6] {
+			o = append(o, pool[p]...)
+		}
+		objs = append(objs, o)
+	}
+	out["syn-complementary"] = objs
+	x, y, z := df15Text(r, 48<<10), df15Text(r, 48<<10), df15Text(r, 48<<10)
+	out["syn-conflicting"] = [][]byte{slices.Concat(x, y), slices.Concat(y[:40<<10], z), slices.Concat(y[20<<10:], z[:30<<10], x[:10<<10])}
+	out["syn-unrelated-random"] = [][]byte{df15Random(r, 128<<10), df15Random(r, 128<<10), df15Random(r, 128<<10)}
+	per := make([]byte, 192<<10)
+	for i := range per {
+		per[i] = byte(i % 17)
+	}
+	out["syn-periodic"] = [][]byte{per, slices.Concat(per[:99999], []byte{1, 2, 250}, per[99999:])}
+	return out
+}
+
+func TestDF15SyntheticCatalog(t *testing.T) {
+	outDir := os.Getenv("ZEROS3_DF15_OUT")
+	if outDir == "" {
+		t.Skip("set ZEROS3_DF15_OUT")
+	}
+	inst := df15Synthetic()
+	for _, name := range slices.Sorted(maps.Keys(inst)) {
+		c := df15BuildCatalog(name, inst[name], 64<<10, 256<<10)
+		raw, err := json.Marshal(c)
+		mustOK(t, err)
+		mustOK(t, os.WriteFile(filepath.Join(outDir, name+".json"), raw, 0o644))
+		for j, o := range inst[name] {
+			mustOK(t, os.WriteFile(filepath.Join(outDir, fmt.Sprintf("%s.%d.bin", name, j)), o, 0o644))
+		}
+		df0Log(t, "DF15_CATALOG", map[string]any{"name": name, "lens": c.Lens, "edges": len(c.Edges), "contents": len(c.Costs), "refs": c.Refs})
+	}
+}
+
+// TestDF15Replan retires every version but the newest, then measures the
+// survivor as retained and after the optimizer actively replans it.
+func TestDF15Replan(t *testing.T) {
+	dir := os.Getenv("ZEROS3_DF15_DIR")
+	if dir == "" {
+		t.Skip("set ZEROS3_DF15_DIR")
+	}
+	t.Setenv("ZEROS3_WINDOW_CACHE_MIB", "0")
+	t.Setenv("ZEROS3_ARCHIVE_WORK_PRICE", "")
+	fams := []string{"mdn-json", "m4-tar"}
+	if f := os.Getenv("ZEROS3_DF15_FAMILY"); f != "" {
+		fams = strings.Split(f, ",")
+	}
+	for _, fam := range fams {
+		objects := df15Objects(t, dir, df15Families[fam])
+		for _, lane := range []string{"delta", "delta-program64"} {
+			t.Run(fam+"/"+lane, func(t *testing.T) {
+				p := df15DeltaPolicy()
+				if lane == "delta-program64" {
+					df15NeedFraming(t)(&p.AuthPolicy, 64<<10)
+				}
+				l := newAuthLab(t)
+				l.s.writeBinaryManifests = true
+				mustOK(t, l.s.ensureFeature(agFeature))
+				for _, o := range objects {
+					l.put(o.key, o.raw)
+				}
+				df3OptimizeWithin(t, l, fam, lane, "visible", p, 6*time.Minute)
+				ctx := t.Context()
+				alloc := func(state string, cpu time.Duration) {
+					l.offline(func() {})
+					l.verifyOK("DF15 replan " + state)
+					total, packs, _ := fb13Allocation(t, l.dir)
+					rec, err := l.s.authLoad(sha256.Sum256(objects[len(objects)-1].raw))
+					mustOK(t, err)
+					form := "cdc"
+					if rec != nil {
+						form = authFormName(rec.Form)
+					}
+					df0Log(t, "DF15_REPLAN", map[string]any{"family": fam, "lane": lane, "state": state, "alloc": total, "packs": packs, "form": form, "cpu_ns": cpu.Nanoseconds()})
+				}
+				alloc("visible", 0)
+				for _, o := range objects[:len(objects)-1] {
+					mustOK(t, l.s.DeleteObject("b", o.key))
+					delete(l.want, o.key)
+				}
+				l.offline(func() {
+					_, err := pruneHistoryStore(l.dir, historyPruneOptions{Bucket: "b", KeepLast: pruneKeep(0)}, true)
+					mustOK(t, err)
+				})
+				_, err := l.s.finishAuthorityArchivePlacement(ctx, 0, true, 0)
+				mustOK(t, err)
+				alloc("retained", 0)
+				start := fb13CPU()
+				df3OptimizeWithin(t, l, fam, lane, "replan", p, 6*time.Minute)
+				alloc("replanned", fb13CPU()-start)
+				l.exact("DF15 replanned survivor")
+			})
+		}
 	}
 }
