@@ -1276,6 +1276,21 @@ func TestDF15ContextModel(t *testing.T) {
 
 // ---- Native lifecycle lanes ----
 
+// df15Merged joins consecutive native CDC chunks while a record stays at
+// most limit bytes: the largest records a pack can compress.
+func df15Merged(ends []int, limit int) []int {
+	var out []int
+	start := 0
+	for i, e := range ends {
+		if i+1 < len(ends) && ends[i+1]-start <= limit {
+			continue
+		}
+		out = append(out, e)
+		start = e
+	}
+	return out
+}
+
 // df15Leaves installs a flat concat of stored leaves at the given ends.
 func df15Leaves(t *testing.T, ctx context.Context, l *authLab, family, lane string, objects []df0Object, ends func(int, []byte) []int) {
 	t.Helper()
@@ -1350,8 +1365,13 @@ func df15Native(t *testing.T, family string, objects []df0Object, lanes []string
 				p.AuthPolicy.FrameProgram = 64 << 10
 				install = optimize(p)
 			case lane == "coarse18":
+				// Records above repDirectMax stay raw outside packs: an invalid compression lane, kept as evidence.
 				install = func(ctx context.Context, l *authLab) {
 					df15Leaves(t, ctx, l, family, lane, objects, func(_ int, raw []byte) []int { return df15Gear(raw, 18) })
+				}
+			case lane == "merge256":
+				install = func(ctx context.Context, l *authLab) {
+					df15Leaves(t, ctx, l, family, lane, objects, func(_ int, raw []byte) []int { return df15Merged(df15Gear(raw, 16), repDirectMax) })
 				}
 			case segs != nil && segs[lane] != nil:
 				install = func(ctx context.Context, l *authLab) {
@@ -1389,7 +1409,7 @@ func TestDF15NativeDevelopment(t *testing.T) {
 	}
 	t.Setenv("ZEROS3_WINDOW_CACHE_MIB", "0")
 	t.Setenv("ZEROS3_ARCHIVE_WORK_PRICE", "")
-	lanes := []string{"cdc", "delta", "delta-span512", "delta-program64", "mixed", "mixed-program64", "coarse18"}
+	lanes := []string{"cdc", "delta", "delta-span512", "delta-program64", "mixed", "mixed-program64", "merge256"}
 	if v := os.Getenv("ZEROS3_DF15_LANES"); v != "" {
 		lanes = strings.Split(v, ",")
 	}
@@ -1400,6 +1420,143 @@ func TestDF15NativeDevelopment(t *testing.T) {
 	for _, fam := range fams {
 		t.Run(fam, func(t *testing.T) {
 			df15Native(t, fam, df15Objects(t, dir, df15Families[fam]), lanes, nil)
+		})
+	}
+}
+
+// TestDF15RetentionGranularity bounds what referencing subranges of base
+// records (instead of whole base bodies) could free once only the newest
+// version survives: the base payload its copies touch at each granularity.
+func TestDF15RetentionGranularity(t *testing.T) {
+	dir := os.Getenv("ZEROS3_DF15_DIR")
+	if dir == "" {
+		t.Skip("set ZEROS3_DF15_DIR")
+	}
+	fams := []string{"mdn-json", "m4-tar", "busybox", "m4-gzip"}
+	if f := os.Getenv("ZEROS3_DF15_FAMILY"); f != "" {
+		fams = strings.Split(f, ",")
+	}
+	for _, fam := range fams {
+		objs := df15Objects(t, dir, df15Families[fam])
+		base, target := objs[len(objs)-2].raw, objs[len(objs)-1].raw
+		x, err := dwDcoreBuildIndex([][]byte{base}, dwDcoreDefaultParams())
+		mustOK(t, err)
+		ops := xdFromDw(x.Match(target))
+		covered := make([]bool, len(base))
+		copied := 0
+		for _, o := range ops {
+			if o.base >= 0 {
+				copied += int(o.n)
+				for i := o.off; i < o.off+o.n; i++ {
+					covered[i] = true
+				}
+			}
+		}
+		row := map[string]any{"family": fam, "base_bytes": len(base), "copied_bytes": copied}
+		n := 0
+		for _, c := range covered {
+			if c {
+				n++
+			}
+		}
+		row["base_bytes_referenced"] = n
+		for _, logT := range []uint{12, 14, 16} {
+			touched, all, payload, kept := 0, 0, 0, 0
+			for _, s := range df15Spans(df15Gear(base, logT)) {
+				p := int(packPriceLen(base[s[0]:s[1]]))
+				all++
+				payload += p
+				if slices.Contains(covered[s[0]:s[1]], true) {
+					touched++
+					kept += p
+				}
+			}
+			row[fmt.Sprintf("records_%d", logT)], row[fmt.Sprintf("touched_%d", logT)] = all, touched
+			row[fmt.Sprintf("payload_%d", logT)], row[fmt.Sprintf("touched_payload_%d", logT)] = payload, kept
+		}
+		df0Log(t, "DF15_RETENTION", row)
+	}
+}
+
+// TestDF15OracleNative places oracle and reference segmentations of each
+// solved catalog instance natively, next to CDC and native delta.
+func TestDF15OracleNative(t *testing.T) {
+	dir, sols := os.Getenv("ZEROS3_DF15_CATALOGS"), os.Getenv("ZEROS3_DF15_SOLUTIONS")
+	if dir == "" || sols == "" {
+		t.Skip("set ZEROS3_DF15_CATALOGS and ZEROS3_DF15_SOLUTIONS")
+	}
+	t.Setenv("ZEROS3_WINDOW_CACHE_MIB", "0")
+	t.Setenv("ZEROS3_ARCHIVE_WORK_PRICE", "")
+	files, err := filepath.Glob(filepath.Join(sols, "*.sol.json"))
+	mustOK(t, err)
+	for _, f := range files {
+		name := strings.TrimSuffix(filepath.Base(f), ".sol.json")
+		if only := os.Getenv("ZEROS3_DF15_ONLY"); only != "" && !strings.Contains(name, only) {
+			continue
+		}
+		t.Run(name, func(t *testing.T) {
+			raw, err := os.ReadFile(f)
+			mustOK(t, err)
+			var sol map[string][][]int
+			mustOK(t, json.Unmarshal(raw, &sol))
+			var objects []df0Object
+			for j := 0; ; j++ {
+				b, err := os.ReadFile(filepath.Join(dir, fmt.Sprintf("%s.%d.bin", name, j)))
+				if err != nil {
+					break
+				}
+				objects = append(objects, df0Object{key: fmt.Sprintf("version/%02d", j), raw: b})
+			}
+			segs := map[string][][]int{}
+			lanes := []string{"cdc", "delta"}
+			for _, k := range []string{"milp", "dp_alone", "dp_forward", "cdc16"} {
+				if sol[k] != nil {
+					segs["seg-"+k] = sol[k]
+					lanes = append(lanes, "seg-"+k)
+				}
+			}
+			df15Native(t, name, objects, lanes, segs)
+		})
+	}
+}
+
+var df15Confirm = []struct {
+	family string
+	names  []string
+}{
+	{"emoji-json", []string{"emoji-16.0.3.json", "emoji-17.0.0.json", "emoji-18.0.0.json"}},
+	{"grep-tar", []string{"grep-3.9.tar", "grep-3.10.tar", "grep-3.11.tar"}},
+	{"sqlite-so", []string{"libsqlite3-3.34.1.so", "libsqlite3-3.40.1.so", "libsqlite3-3.46.1.so"}},
+	{"emoji-db", []string{"emoji-16.0.3.db", "emoji-17.0.0.db", "emoji-18.0.0.db"}},
+	{"rfc-docs", []string{"rfc9110.txt", "rfc9111.txt", "rfc9112.txt", "rfc9113.txt", "rfc9114.txt"}},
+	{"pythia-ckpt", []string{"pythia-14m-step141000.safetensors", "pythia-14m-step142000.safetensors", "pythia-14m-step143000.safetensors"}},
+	{"grep-xz", []string{"grep-3.9.tar.xz", "grep-3.10.tar.xz", "grep-3.11.tar.xz"}},
+}
+
+// TestDF15Confirmation runs the frozen protocol (FROZEN.md) on one
+// independently fetched acquisition.
+func TestDF15Confirmation(t *testing.T) {
+	root := os.Getenv("ZEROS3_DF15_CONFIRM")
+	if root == "" {
+		t.Skip("set ZEROS3_DF15_CONFIRM to a verified fetch.py output")
+	}
+	t.Setenv("ZEROS3_WINDOW_CACHE_MIB", "0")
+	t.Setenv("ZEROS3_ARCHIVE_WORK_PRICE", "")
+	t.Setenv("ZEROS3_DF15_COLD", "1")
+	lanes := []string{"cdc", "delta", "delta-span512", "delta-program64", "mixed", "mixed-program64", "merge256"}
+	series := slices.Clone(df15Confirm)
+	reverse := os.Getenv("ZEROS3_DF15_REVERSE") == "1"
+	if reverse {
+		slices.Reverse(series)
+		slices.Reverse(lanes)
+	}
+	for _, panel := range series {
+		if f := os.Getenv("ZEROS3_DF15_FAMILY"); f != "" && !slices.Contains(strings.Split(f, ","), panel.family) {
+			continue
+		}
+		t.Run(panel.family, func(t *testing.T) {
+			objects := df12Inputs(t, root, panel.names)
+			df15Native(t, panel.family, objects, lanes, nil)
 		})
 	}
 }
