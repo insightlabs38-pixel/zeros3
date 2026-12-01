@@ -1,0 +1,16 @@
+--- FAIL: TestB9ExeRepresentation (27.42s)
+--- FAIL: TestDF10ExplicitArchiveHeaders (0.00s)
+--- FAIL: TestDF10ArchiveSparseGeometry (0.00s)
+--- FAIL: TestDF11Development (0.00s)
+--- FAIL: TestFB01RX14Engine (1.62s)
+--- FAIL: TestRepWireKindNumbers (0.00s)
+--- FAIL: TestRepWireCorruptionMatrix (0.00s)
+FAIL
+exit 1
+--- PASS (top-level): 1794
+Full suite at 3a62361 (go1.27.0, -count=1, test binary run from the repo root), 15:13-15:45 UTC.
+Six failures are the DF17-documented baseline failures (fixture absent / kind 17 / RX14 journal kill).
+TestB9ExeRepresentation failed once inside the full run and PASSED in isolation on both 3a62361 (52.7 s)
+and the pre-DF18 baseline 79cb5c1 (56.6 s); its planner decision does not touch the locator counter.
+The panic stacks are recovered, deliberate crash injections (TestRepTransferCrashAfterAuthoritativeCommit, TestCrash_AfterAck).
+Earlier attempt: a `go test` run hit the 30-minute background limit and was restarted; not counted.

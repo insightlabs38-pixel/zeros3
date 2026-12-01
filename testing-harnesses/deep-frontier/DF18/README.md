@@ -74,8 +74,11 @@ closed), a damaged resident section (falls back to pack indexes), a stale
 run after pack removal, purge, and 512 digests sharing 64 prefix bits. The
 purge test found and fixed a prototype bug: a run claimed packs it had
 dropped. Race runs covered DF18, FB03 locator, locator, tier and DF14
-ordinal tests. The single-file build and go vet passed. Full-suite results
-are in `raw/qualification-full-summary.txt`.
+ordinal tests. The single-file build and go vet passed. The full suite
+(1,794 top-level passes) failed only on the six tests that DF17 recorded as
+baseline failures. It also failed once on TestB9ExeRepresentation, which
+passed in isolation on both DF18 and the baseline
+(`raw/qualification-full-summary.txt`).
 
 ## Next architecture
 
