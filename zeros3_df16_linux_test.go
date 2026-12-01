@@ -1549,7 +1549,11 @@ func TestDF16FramingEquivalence(t *testing.T) {
 
 // df16ConfFamilies groups the frozen confirmation registry by family, in file order.
 func df16ConfFamilies(t *testing.T) ([]string, map[string][]string) {
-	raw, err := os.ReadFile("testing-harnesses/deep-frontier/DF16/fixtures.tsv")
+	path := "testing-harnesses/deep-frontier/DF16/fixtures.tsv"
+	if v := os.Getenv("ZEROS3_DF16_FIXTURES"); v != "" {
+		path = v
+	}
+	raw, err := os.ReadFile(path)
 	mustOK(t, err)
 	var order []string
 	by := map[string][]string{}
