@@ -1621,7 +1621,7 @@ func TestDF16PlanProfile(t *testing.T) {
 }
 
 // df16FrozenLanes is the confirmation lane set (FROZEN.md fixes it before any held-out measurement).
-var df16FrozenLanes = []string{"cdc", "delta", "delta-dict", "delta-coding", "delta-dict-coding", "delta-dict-coding-alt"}
+var df16FrozenLanes = []string{"cdc", "delta", "delta-coding", "delta-dict", "delta-dictw-coding", "delta-dict-coding", "delta-dict-coding-alt"}
 
 // TestDF16EncodeCost times one envelope encode per option set on the same
 // matched ops (match time reported separately), with allocated bytes.
