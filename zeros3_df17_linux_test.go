@@ -259,6 +259,7 @@ func df17Lifecycle(t *testing.T, family string, objects []df0Object, lane string
 	}
 	t.Setenv("ZEROS3_DF8_HEAP", "1")
 	t.Setenv("ZEROS3_DF9_READ_TRACE", "1")
+	t.Setenv("ZEROS3_DF9_SURVIVOR_READS", "1")
 	if os.Getenv("ZEROS3_DF17_COLD") == "1" {
 		t.Setenv("ZEROS3_DF8_ISOLATE_COLD", "1")
 	}

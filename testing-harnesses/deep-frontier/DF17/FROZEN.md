@@ -62,3 +62,12 @@ Integration decision fixed in advance: if R1–R3 and R6 pass, the survivor
 horizon stays an opt-in policy knob with its reporting always on; no
 default changes in DF17 either way (production's order differs from the
 research order, and a default change needs a separate case).
+
+## Amendment (after acquisition A run 1, before any B measurement)
+
+Run 1 on A measured no signed reads at the pruned state: DF9's survivor
+read gate (`df9MeasureSurvivorReads`) admits only its own lane names. The
+gate now also opens with `ZEROS3_DF9_SURVIVOR_READS=1`, which
+`df17Lifecycle` sets. Run 1 is repeated on A (`conf-a2`) so R4 has its
+pruned cells; R1–R3 and R5 are evaluated on the first A run as frozen, and
+the repeat is a third allocation reproduction. Rules are unchanged.

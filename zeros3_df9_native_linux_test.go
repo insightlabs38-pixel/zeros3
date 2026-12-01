@@ -509,6 +509,9 @@ func df9TraceSigned(l *authLab, lineage *df9ReadLineage) func(*map[string]any) {
 }
 
 func df9MeasureSurvivorReads(lane string) bool {
+	if os.Getenv("ZEROS3_DF9_SURVIVOR_READS") == "1" { // DF17: every lane
+		return true
+	}
 	switch lane {
 	case "cdc", "archive", "relative-oldest", "detached-native":
 		return true
