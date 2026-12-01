@@ -1,0 +1,11 @@
+--- FAIL: TestDF10ExplicitArchiveHeaders (0.00s)
+    --- FAIL: TestDF10ExplicitArchiveHeaders/libiconv (0.00s)
+        zeros3_df10_explicit_headers_linux_test.go:83: open libiconv-1.16.tar.gz: no such file or directory
+--- FAIL: TestDF10ArchiveSparseGeometry (0.00s)
+    --- FAIL: TestDF10ArchiveSparseGeometry/libiconv (0.00s)
+        zeros3_df10_service_linux_test.go:172: open libiconv-1.16.tar.gz: no such file or directory
+DF2RELATIVE {"estimated_program_payload_change":-5,"family":"qualification","mode":2,"oversized_frames_rescued":0,"target":"target"}
+DF2BASIS {"coalesced_regions":1,"compact_bytes":119,"compacted":true,"coverage_bytes":101,"family":"qualification","recipe_bytes":2163,"source_bytes":4451,"target":"target"}
+FAIL
+FAIL	zeros3	111.415s
+FAIL

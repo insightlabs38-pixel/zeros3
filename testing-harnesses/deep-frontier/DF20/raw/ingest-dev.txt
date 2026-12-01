@@ -1,0 +1,16 @@
+small    c1   part=0   n=1275      12.6MiB     9.2MB/s cpu/MiB= 58.26ms p50=    1.02ms p99=    2.79ms written=    23.8MiB syscw=7042 hwm=  224MiB
+medium   c1   part=0   n=24       171.1MiB   120.6MB/s cpu/MiB=  9.12ms p50=   74.47ms p99=  116.02ms written=   162.9MiB syscw=6403 hwm=  423MiB
+history  c1   part=0   n=24       171.1MiB   126.1MB/s cpu/MiB=  8.74ms p50=   71.25ms p99=  113.61ms written=   163.0MiB syscw=6379 hwm=  276MiB
+repeat   c1   part=0   n=48       342.2MiB   139.5MB/s cpu/MiB=  7.81ms p50=   60.03ms p99=  117.77ms written=   163.3MiB syscw=12082 hwm=  408MiB
+small    c4   part=0   n=1275      12.6MiB    25.8MB/s cpu/MiB= 41.33ms p50=    1.33ms p99=    6.07ms written=    21.7MiB syscw=6328 hwm=  224MiB
+medium   c4   part=0   n=24       171.1MiB   189.6MB/s cpu/MiB=  9.26ms p50=  174.61ms p99=  332.26ms written=   168.0MiB syscw=6363 hwm=  432MiB
+history  c4   part=0   n=24       171.1MiB   173.3MB/s cpu/MiB=  9.09ms p50=   91.04ms p99=  145.75ms written=   162.9MiB syscw=6350 hwm=  281MiB
+repeat   c4   part=0   n=48       342.2MiB   244.4MB/s cpu/MiB=  7.70ms p50=  131.28ms p99=  291.20ms written=   169.3MiB syscw=12039 hwm=  427MiB
+small    c16  part=0   n=1275      12.6MiB    40.7MB/s cpu/MiB= 29.97ms p50=    3.35ms p99=   16.99ms written=    17.4MiB syscw=4684 hwm=  223MiB
+medium   c16  part=0   n=24       171.1MiB   198.0MB/s cpu/MiB=  9.33ms p50=  768.75ms p99=  906.01ms written=   171.4MiB syscw=6363 hwm=  482MiB
+history  c16  part=0   n=24       171.1MiB   182.1MB/s cpu/MiB=  8.76ms p50=   88.11ms p99=  136.45ms written=   162.9MiB syscw=6357 hwm=  276MiB
+repeat   c16  part=0   n=48       342.2MiB   244.2MB/s cpu/MiB=  7.91ms p50=  361.22ms p99= 1036.05ms written=   170.2MiB syscw=12018 hwm=  477MiB
+large    c1   part=0   n=3        171.1MiB   162.4MB/s cpu/MiB=  8.88ms p50=  439.31ms p99=  642.94ms written=   162.7MiB syscw=6270 hwm=  632MiB
+large    c1   part=8   n=3        171.1MiB    97.5MB/s cpu/MiB= 12.28ms p50=  735.96ms p99= 1079.33ms written=   167.5MiB syscw=6384 hwm=  649MiB
+large    c4   part=0   n=3        171.1MiB   210.7MB/s cpu/MiB=  8.19ms p50=  662.70ms p99=  851.21ms written=   162.7MiB syscw=6241 hwm=  633MiB
+large    c4   part=8   n=3        171.1MiB   136.8MB/s cpu/MiB= 12.09ms p50=  979.54ms p99= 1311.75ms written=   167.5MiB syscw=6375 hwm=  689MiB

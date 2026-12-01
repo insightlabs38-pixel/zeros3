@@ -1,0 +1,91 @@
+== large-c1-p0 (cand2.test)
+sha256              520 ms   35.9%   54.7% of server
+client              500 ms   34.5% 
+md5                 230 ms   15.9%   24.2% of server
+http                 70 ms    4.8%    7.4% of server
+file-read            70 ms    4.8%    7.4% of server
+file-write           30 ms    2.1%    3.2% of server
+memmove              20 ms    1.4%    2.1% of server
+fsync                10 ms    0.7%    1.1% of server
+total              1450 ms
+== large-c1-p8 (cand2.test)
+sha256              730 ms   33.3%   44.2% of server
+client              540 ms   24.7% 
+md5                 250 ms   11.4%   15.2% of server
+cdc                 120 ms    5.5%    7.3% of server
+memmove             120 ms    5.5%    7.3% of server
+file-read           100 ms    4.6%    6.1% of server
+http                100 ms    4.6%    6.1% of server
+fs-meta              50 ms    2.3%    3.0% of server
+sched                50 ms    2.3%    3.0% of server
+fsync                40 ms    1.8%    2.4% of server
+file-write           40 ms    1.8%    2.4% of server
+gc                   30 ms    1.4%    1.8% of server
+other                10 ms    0.5%    0.6% of server
+socket               10 ms    0.5%    0.6% of server
+total              2190 ms
+== large-c1-p8-reuse (cand3.test)
+sha256              750 ms   37.1%   50.0% of server
+client              520 ms   25.7% 
+md5                 250 ms   12.4%   16.7% of server
+cdc                 180 ms    8.9%   12.0% of server
+memmove              90 ms    4.5%    6.0% of server
+file-read            60 ms    3.0%    4.0% of server
+file-write           60 ms    3.0%    4.0% of server
+other                20 ms    1.0%    1.3% of server
+fsync                20 ms    1.0%    1.3% of server
+gc                   20 ms    1.0%    1.3% of server
+http                 20 ms    1.0%    1.3% of server
+fs-meta              20 ms    1.0%    1.3% of server
+sched                10 ms    0.5%    0.7% of server
+total              2020 ms
+== medium-c4-p0 (cand2.test)
+sha256              620 ms   39.7%   59.0% of server
+client              510 ms   32.7% 
+md5                 160 ms   10.3%   15.2% of server
+cdc                  80 ms    5.1%    7.6% of server
+file-read            60 ms    3.8%    5.7% of server
+file-write           50 ms    3.2%    4.8% of server
+memmove              40 ms    2.6%    3.8% of server
+fsync                20 ms    1.3%    1.9% of server
+fs-meta              10 ms    0.6%    1.0% of server
+gc                   10 ms    0.6%    1.0% of server
+total              1560 ms
+== small-c4-p0 (cand2.test)
+client              120 ms   23.1% 
+http                100 ms   19.2%   25.0% of server
+fsync               100 ms   19.2%   25.0% of server
+file-write           50 ms    9.6%   12.5% of server
+md5                  30 ms    5.8%    7.5% of server
+encode               30 ms    5.8%    7.5% of server
+memmove              20 ms    3.8%    5.0% of server
+sched                20 ms    3.8%    5.0% of server
+gc                   10 ms    1.9%    2.5% of server
+file-read            10 ms    1.9%    2.5% of server
+other                10 ms    1.9%    2.5% of server
+fs-meta              10 ms    1.9%    2.5% of server
+journal              10 ms    1.9%    2.5% of server
+total               520 ms
+== small-c1-p0 (cand2.test)
+client              170 ms   23.0% 
+fsync               160 ms   21.6%   28.1% of server
+http                100 ms   13.5%   17.5% of server
+file-write           80 ms   10.8%   14.0% of server
+sched                60 ms    8.1%   10.5% of server
+gc                   60 ms    8.1%   10.5% of server
+sha256               30 ms    4.1%    5.3% of server
+memmove              20 ms    2.7%    3.5% of server
+md5                  20 ms    2.7%    3.5% of server
+socket               20 ms    2.7%    3.5% of server
+other                10 ms    1.4%    1.8% of server
+fs-meta              10 ms    1.4%    1.8% of server
+total               740 ms
+
+== medium-c4-p0: server SHA-256 samples by caller (10 ms each)
+     31              zeros3.(*Store).ingestStream
+     16              zeros3.newPackWriter.func3
+      9              zeros3.verifyPackExact
+== medium-c4-p0: server SHA-256 by caller (ms, share)
+ingestStream        310  50.0%
+newPackWriter       170  27.4%
+verifyPackExact     140  22.6%

@@ -1,0 +1,13 @@
+== mpab: first form: reuse forced the serial path at every size; medians of 3 interleaved reps, reuse vs nopartreuse
+large   c1  MB/s   92.9 vs   97.0 (0.958x)  CPU/MiB 11.61 vs 12.52 ms (0.927x)  p99   1160 vs   1094 ms
+large   c4  MB/s  133.4 vs  137.0 (0.974x)  CPU/MiB 11.41 vs 12.00 ms (0.951x)  p99   1345 vs   1310 ms
+medium  c1  MB/s   84.6 vs   82.2 (1.029x)  CPU/MiB 12.22 vs 12.67 ms (0.964x)  p99    175 vs    165 ms
+medium  c4  MB/s  151.0 vs  142.9 (1.057x)  CPU/MiB 11.85 vs 12.52 ms (0.946x)  p99    421 vs    389 ms
+== mpab4: final form: reuse only on the serial path (dev); medians of 3 interleaved reps, reuse vs nopartreuse
+large   c1  MB/s   93.0 vs   94.7 (0.982x)  CPU/MiB 13.00 vs 12.75 ms (1.019x)  p99   1133 vs   1116 ms
+large   c4  MB/s  133.4 vs  129.0 (1.034x)  CPU/MiB 12.47 vs 12.56 ms (0.993x)  p99   1345 vs   1391 ms
+medium  c1  MB/s   84.6 vs   80.0 (1.057x)  CPU/MiB 12.28 vs 12.87 ms (0.954x)  p99    171 vs    179 ms
+medium  c4  MB/s  141.6 vs  143.0 (0.990x)  CPU/MiB 11.97 vs 12.57 ms (0.953x)  p99    372 vs    446 ms
+== c3: final form, frozen held-out (rule 7); medians of 3 interleaved reps, reuse vs nopartreuse
+medium  c1  MB/s   90.1 vs   84.3 (1.069x)  CPU/MiB 11.58 vs 12.59 ms (0.920x)  p99    134 vs    150 ms
+medium  c4  MB/s  162.0 vs  146.4 (1.107x)  CPU/MiB 10.82 vs 11.66 ms (0.928x)  p99    286 vs    316 ms

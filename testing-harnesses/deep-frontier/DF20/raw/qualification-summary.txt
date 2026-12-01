@@ -1,0 +1,12 @@
+--- FAIL: TestDF10ExplicitArchiveHeaders (0.00s)
+--- FAIL: TestDF10ArchiveSparseGeometry (0.00s)
+--- FAIL: TestDF11Development (0.00s)
+--- FAIL: TestFB01RX14Engine (1.08s)
+--- FAIL: TestRepWireKindNumbers (0.00s)
+--- FAIL: TestRepWireCorruptionMatrix (0.00s)
+--- PASS (top-level): 1803  SKIP: 209
+Full suite at 486c605 (zeros3.go a4c6cc28360169d2), go1.27.0, -count=1 -v, from the repo root, 1698.698s wall.
+The six DF10/DF11/FB01/RepWire failures are the DF17-DF19 documented baseline failures.
+TestB9ExeRepresentation, which failed on DF19's host for base and candidate, passed in this run.
+go vet: vet exit 0. Single-file CGO_ENABLED=0 build of zeros3.go: ok. go.mod has no require directives.
+Race (-race, TestDF20|Multipart|Repack|CompactLive|Shard): ok   zeros3 110.066s, 0 DATA RACE reports.

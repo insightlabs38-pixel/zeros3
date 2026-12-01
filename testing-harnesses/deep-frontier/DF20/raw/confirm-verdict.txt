@@ -1,0 +1,11 @@
+1 correctness                PASS     19 receipts, non-PASS: []
+2 C1 writes scoped           PASS     0.847 (<= 0.9); WA 1.161 vs 1.371
+3 C1 storage scoped          PASS     final 0.750 (<= 1.02), mean 1.009 (<= 1.05)
+4 C1 cpu scoped              PASS     0.987 (<= 1.05)
+2 C1 writes settle           PASS     0.965 (<= 1.0); WA 1.252 vs 1.298
+3 C1 storage settle          PASS     final 1.001 (<= 1.02), mean 1.044 (<= 1.05)
+4 C1 cpu settle              PASS     0.984 (<= 1.05)
+5 C2 cost                    PASS     settle/deferred 1.015 (<= 1.30), settle/eager 0.235 (<= 0.50)
+6 C2 storage                 FAIL     mean settle/deferred 0.973 (<= 0.85), final settle/eager 1.045 (<= 1.10)
+7 C3 multipart               PASS     c1: cpu 0.920 thr 1.069 (n=3/3); c4: cpu 0.928 thr 1.107 (n=3/3)
+8 recovery                   PASS     restarts 1 at epoch [6], cause ['context deadline exceeded'], completed 1
