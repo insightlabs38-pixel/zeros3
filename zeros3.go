@@ -4018,7 +4018,7 @@ func (ix *locIndex) primaryCount() int {
 		if fallback := ix.disk.fallback.Load(); fallback != nil {
 			return len(fallback.recs)
 		}
-		return len(ix.disk.tags)
+		return ix.disk.count()
 	}
 	return len(ix.recs)
 }
@@ -5448,6 +5448,7 @@ type locatorTagLevel struct {
 	file     *os.File
 	packs    []packInfo
 	tags     []uint64
+	ordinal  *locatorOrdinalLevel
 	base     int64
 	fallback atomic.Pointer[locIndex]
 	once     sync.Once
@@ -5511,6 +5512,9 @@ func (ix *locIndex) findTag(sum *[32]byte) *locRec {
 	if fallback := d.fallback.Load(); fallback != nil {
 		return fallback.find(sum)
 	}
+	if d.ordinal != nil {
+		return ix.findOrdinalTag(sum)
+	}
 	b := binary.BigEndian.Uint32(sum[:4]) >> ix.shift
 	lo, hi := ix.tbl[b], ix.tbl[b+1]
 	tag := locatorTag(sum, 32-ix.shift)
@@ -5544,6 +5548,10 @@ func (ix *locIndex) iterPrimaries() iter.Seq[*locRec] {
 					return
 				}
 			}
+			return
+		}
+		if d.ordinal != nil {
+			ix.ordinalPrimaries(yield)
 			return
 		}
 		var prior [32]byte
@@ -5939,6 +5947,620 @@ func loadLocatorGenerationProfile(root, storeID string, files []packInventoryFil
 		st.levels = []*locIndex{ix}
 	}
 	return st, nil
+}
+
+// Pack ordinals refer only to an immutable locator generation. Exact identity
+// remains in the independently readable pack index and in the record itself.
+const (
+	locatorOrdinalName       = "locator-generation-ord1"
+	locatorOrdinalMagic      = "ZSLORD01"
+	locatorOrdinalHeader     = 72
+	locatorOrdinalRef        = 8
+	locatorOrdinalSpill      = 44
+	locatorOrdinalRunRecords = 32768
+	locatorOrdinalFanIn      = 32
+)
+
+type locatorOrdinalLevel struct {
+	tags []uint16
+	ends []uint32 // cumulative physical pack-index rows, including dictionary records
+	fds  *packFDCache
+}
+
+func (d *locatorTagLevel) count() int {
+	if d.ordinal != nil {
+		return len(d.ordinal.tags)
+	}
+	return len(d.tags)
+}
+
+func ordinalPack(ends []uint32, row uint32) int {
+	return sort.Search(len(ends), func(i int) bool { return ends[i] > row })
+}
+
+func locatorOrdinalGuard(row uint32, index []byte) uint32 {
+	var code [4]byte
+	binary.LittleEndian.PutUint32(code[:], row)
+	return crc32.Update(crc32.Checksum(code[:], packCRC), packCRC, index)
+}
+
+func (d *locatorTagLevel) resolveOrdinal(ref []byte) (locRec, error) {
+	var result locRec
+	row := binary.LittleEndian.Uint32(ref)
+	o := d.ordinal
+	pack := ordinalPack(o.ends, row)
+	if pack == len(o.ends) {
+		return result, errors.New("ordinal locator: row outside the pack inventory")
+	}
+	local := row
+	if pack > 0 {
+		local -= o.ends[pack-1]
+	}
+	p := d.packs[pack]
+	index := p.size - packFooterSize - int64(p.records)*packIndexEntrySize
+	descriptor, err := o.fds.get(p.path)
+	if err != nil {
+		return result, err
+	}
+	var buf [packIndexEntrySize]byte
+	_, err = descriptor.f.ReadAt(buf[:], index+int64(local)*packIndexEntrySize)
+	o.fds.put(descriptor)
+	if err != nil {
+		return result, err
+	}
+	if locatorOrdinalGuard(row, buf[:]) != binary.LittleEndian.Uint32(ref[4:]) {
+		return result, errors.New("ordinal locator: pack row checksum mismatch")
+	}
+	e := packEntry{off: binary.LittleEndian.Uint64(buf[32:]), stored: binary.LittleEndian.Uint32(buf[40:]),
+		logical: binary.LittleEndian.Uint32(buf[44:]), codec: buf[48]}
+	copy(e.sha[:], buf[:32])
+	result = mkLocRec(&e, uint32(pack), p.tier)
+	if e.codec == packCodecPresetDict || !d.validRecord(&result) || !allZero(buf[49:]) {
+		return locRec{}, errors.New("ordinal locator: invalid pack row")
+	}
+	return result, nil
+}
+
+func (ix *locIndex) findOrdinalTag(sum *[32]byte) *locRec {
+	d := ix.disk
+	prefix := 32 - ix.shift
+	b := binary.BigEndian.Uint32(sum[:4]) >> ix.shift
+	lo, hi := ix.tbl[b], ix.tbl[b+1]
+	tags, wanted := d.ordinal.tags, uint16(locatorTag(sum, prefix)>>48)
+	at, _ := slices.BinarySearch(tags[lo:hi], wanted)
+	var ref [locatorOrdinalRef]byte
+	for i := lo + uint32(at); i < hi && tags[i] == wanted; i++ {
+		off := d.base + int64(i)*locatorOrdinalRef + int64(i/locatorGenerationPage)*4
+		if _, err := d.file.ReadAt(ref[:], off); err != nil {
+			return d.rebuild().find(sum)
+		}
+		r, err := d.resolveOrdinal(ref[:])
+		if err != nil || uint16(locatorTag(&r.sum, prefix)>>48) != wanted || binary.BigEndian.Uint32(r.sum[:4])>>ix.shift != b {
+			return d.rebuild().find(sum)
+		}
+		if r.sum == *sum {
+			return &r
+		}
+	}
+	return nil
+}
+
+// Iterate the exact sorted rows, reading the compact reference section in
+// pages. Fallback preserves the already-yielded prefix if a page is damaged.
+func (ix *locIndex) ordinalPrimaries(yield func(*locRec) bool) {
+	d := ix.disk
+	var prior [32]byte
+	havePrior := false
+	good := true
+	buf := make([]byte, locatorGenerationPage*locatorOrdinalRef)
+	bucket := 0
+	for lo, hi := range locatorPageRange(d.count()) {
+		if !good || d.fallback.Load() != nil {
+			break
+		}
+		at := d.base + int64(lo)*locatorOrdinalRef + int64(lo/locatorGenerationPage)*4
+		size := (hi - lo) * locatorOrdinalRef
+		if err := readLocatorPage(io.NewSectionReader(d.file, at, int64(size+4)), buf[:size]); err != nil {
+			d.rebuild()
+			break
+		}
+		for j := lo; j < hi; j++ {
+			k := (j - lo) * locatorOrdinalRef
+			r, err := d.resolveOrdinal(buf[k : k+locatorOrdinalRef])
+			for uint32(j) >= ix.tbl[bucket+1] {
+				bucket++
+			}
+			if err != nil || binary.BigEndian.Uint32(r.sum[:4])>>ix.shift != uint32(bucket) ||
+				uint16(locatorTag(&r.sum, 32-ix.shift)>>48) != d.ordinal.tags[j] ||
+				havePrior && bytes.Compare(r.sum[:], prior[:]) <= 0 {
+				d.rebuild()
+				good = false
+				break
+			}
+			if !yield(&r) {
+				return
+			}
+			prior, havePrior = r.sum, true
+		}
+	}
+	if fallback := d.fallback.Load(); fallback != nil {
+		for r := range fallback.iterPrimaries() {
+			if (!havePrior || bytes.Compare(r.sum[:], prior[:]) > 0) && !yield(r) {
+				return
+			}
+		}
+	}
+}
+
+type locatorOrdinalRow [locatorOrdinalSpill]byte
+
+func ordinalRowCmp(a, b locatorOrdinalRow) int {
+	return cmp.Or(bytes.Compare(a[:32], b[:32]), cmp.Compare(binary.LittleEndian.Uint32(a[32:]), binary.LittleEndian.Uint32(b[32:])))
+}
+
+type ordinalRunReader struct {
+	file *os.File
+	read *bufio.Reader
+	row  locatorOrdinalRow
+}
+
+type ordinalMergeQueue []*ordinalRunReader
+
+func (q ordinalMergeQueue) Len() int           { return len(q) }
+func (q ordinalMergeQueue) Less(i, j int) bool { return ordinalRowCmp(q[i].row, q[j].row) < 0 }
+func (q ordinalMergeQueue) Swap(i, j int)      { q[i], q[j] = q[j], q[i] }
+func (q *ordinalMergeQueue) Push(value any)    { *q = append(*q, value.(*ordinalRunReader)) }
+func (q *ordinalMergeQueue) Pop() any {
+	last := len(*q) - 1
+	r := (*q)[last]
+	(*q)[last] = nil
+	*q = (*q)[:last]
+	return r
+}
+
+func mergeOrdinalRuns(ctx context.Context, paths []string, emit func(locatorOrdinalRow) error) error {
+	var readers []*ordinalRunReader
+	defer func() {
+		for _, p := range readers {
+			p.file.Close()
+		}
+	}()
+	active := make(ordinalMergeQueue, 0, len(paths))
+	for _, path := range paths {
+		f, err := os.Open(path)
+		if err != nil {
+			return err
+		}
+		p := &ordinalRunReader{file: f, read: bufio.NewReaderSize(f, 32<<10)}
+		readers = append(readers, p)
+		if _, err = io.ReadFull(p.read, p.row[:]); err == nil {
+			active = append(active, p)
+		} else if err != io.EOF {
+			return err
+		}
+	}
+	heap.Init(&active)
+	for len(active) > 0 {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		p := active[0]
+		if err := emit(p.row); err != nil {
+			return err
+		}
+		if _, err := io.ReadFull(p.read, p.row[:]); err == nil {
+			heap.Fix(&active, 0)
+		} else if err == io.EOF {
+			heap.Pop(&active)
+		} else {
+			return err
+		}
+	}
+	return nil
+}
+
+type ordinalSection struct {
+	file     *os.File
+	buf      *bufio.Writer
+	page     []byte
+	capacity int
+}
+
+func (s *ordinalSection) put(row []byte) error {
+	s.page = append(s.page, row...)
+	if len(s.page) < s.capacity {
+		return nil
+	}
+	return s.flush()
+}
+
+func (s *ordinalSection) flush() error {
+	if len(s.page) == 0 {
+		return nil
+	}
+	err := writeLocatorPage(s.buf, s.page)
+	s.page = s.page[:0]
+	return err
+}
+
+func (s *ordinalSection) appendTo(dst io.Writer) error {
+	if err := s.flush(); err != nil {
+		return err
+	}
+	if err := s.buf.Flush(); err != nil {
+		return err
+	}
+	if _, err := s.file.Seek(0, io.SeekStart); err != nil {
+		return err
+	}
+	_, err := io.Copy(dst, s.file)
+	return err
+}
+
+// buildOrdinalLocator scans canonical pack indexes, sorts bounded spills, and
+// publishes only after rechecking the immutable pack inventory. No digest
+// sequence or locator record array grows with the indexed population.
+func buildOrdinalLocator(ctx context.Context, root string, format storeFormat, runRecords int) (int, error) {
+	if runRecords < 1 || runRecords > 1<<20 {
+		return 0, errors.New("ordinal locator: invalid sort working set")
+	}
+	if err := ctx.Err(); err != nil {
+		return 0, err
+	}
+	files, err := listPackInventory(root, format.StoreFormatVersion)
+	if err != nil {
+		return 0, err
+	}
+	bindings, key, err := locatorInventory(files, format.StoreID)
+	if err != nil {
+		return 0, err
+	}
+	ends := make([]uint32, len(files))
+	var rows uint64
+	for i, b := range bindings {
+		rows += uint64(b.info.records)
+		if rows >= math.MaxUint32 {
+			return 0, errors.New("ordinal locator: too many physical rows")
+		}
+		ends[i] = uint32(rows)
+	}
+	dir, err := os.MkdirTemp(root, ".locator-ord-work-")
+	if err != nil {
+		return 0, err
+	}
+	defer os.RemoveAll(dir)
+	widths := [5]int{locatorGenerationPack, 4, 2, locatorOrdinalRef, locatorOrdinalRef}
+	var s [5]ordinalSection
+	for i, width := range widths {
+		f, err := os.CreateTemp(dir, "section-")
+		if err != nil {
+			return 0, err
+		}
+		defer f.Close()
+		s[i] = ordinalSection{file: f, buf: bufio.NewWriterSize(f, 32<<10), capacity: locatorGenerationPage * width}
+	}
+	var spills []string
+	batch := make([]locatorOrdinalRow, 0, runRecords)
+	spill := func() error {
+		if len(batch) == 0 {
+			return nil
+		}
+		slices.SortFunc(batch, ordinalRowCmp)
+		f, err := os.CreateTemp(dir, "run-")
+		if err != nil {
+			return err
+		}
+		spills = append(spills, f.Name())
+		defer f.Close()
+		w := bufio.NewWriterSize(f, 64<<10)
+		for _, r := range batch {
+			if _, err := w.Write(r[:]); err != nil {
+				return err
+			}
+		}
+		batch = batch[:0]
+		return w.Flush()
+	}
+	var base uint32
+	for i, b := range bindings {
+		info := b.info
+		f, err := os.Open(info.path)
+		if err != nil {
+			return 0, err
+		}
+		_, err = scanPackLayout(f, info.size, nil, nil, func(j uint64, e *packEntry) error {
+			if err := ctx.Err(); err != nil {
+				return err
+			}
+			info.count(e)
+			if e.codec == packCodecPresetDict {
+				return nil
+			}
+			var row locatorOrdinalRow
+			var encoded [packIndexEntrySize]byte
+			putPackIndexEntry(encoded[:], *e)
+			code := base + uint32(j)
+			copy(row[:32], e.sha[:])
+			binary.LittleEndian.PutUint32(row[32:], code)
+			binary.LittleEndian.PutUint32(row[36:], locatorOrdinalGuard(code, encoded[:]))
+			binary.LittleEndian.PutUint32(row[40:], e.logical)
+			batch = append(batch, row)
+			if len(batch) == cap(batch) {
+				return spill()
+			}
+			return nil
+		})
+		f.Close()
+		if err != nil {
+			return 0, err
+		}
+		var summary [locatorGenerationPack]byte
+		binary.LittleEndian.PutUint64(summary[:], uint64(info.stored))
+		binary.LittleEndian.PutUint64(summary[8:], uint64(info.logical))
+		binary.LittleEndian.PutUint64(summary[16:], uint64(info.dictBytes))
+		binary.LittleEndian.PutUint32(summary[24:], uint32(info.deflated))
+		binary.LittleEndian.PutUint32(summary[28:], uint32(info.dicts)<<1|uint32(btoi(info.presetDict)))
+		if err := s[0].put(summary[:]); err != nil {
+			return 0, err
+		}
+		base = ends[i]
+	}
+	if err := spill(); err != nil {
+		return 0, err
+	}
+	for len(spills) > locatorOrdinalFanIn {
+		var next []string
+		for len(spills) > 0 {
+			group := spills[:min(len(spills), locatorOrdinalFanIn)]
+			spills = spills[len(group):]
+			f, err := os.CreateTemp(dir, "merge-")
+			if err != nil {
+				return 0, err
+			}
+			w := bufio.NewWriterSize(f, 64<<10)
+			err = mergeOrdinalRuns(ctx, group, func(row locatorOrdinalRow) error { _, err := w.Write(row[:]); return err })
+			err = errors.Join(err, w.Flush(), f.Close())
+			if err != nil {
+				return 0, err
+			}
+			next = append(next, f.Name())
+			for _, path := range group {
+				if err := os.Remove(path); err != nil {
+					return 0, err
+				}
+			}
+		}
+		spills = next
+	}
+	prefix := locatorPrefixBits(rows)
+	buckets := (1 << prefix) + 1
+	var n, nd uint32
+	var last locatorOrdinalRow
+	haveLast := false
+	bucket := 0
+	tableEnd := func(end int) error {
+		var offset [4]byte
+		binary.LittleEndian.PutUint32(offset[:], n)
+		for bucket <= end {
+			if err := s[1].put(offset[:]); err != nil {
+				return err
+			}
+			bucket++
+		}
+		return nil
+	}
+	err = mergeOrdinalRuns(ctx, spills, func(row locatorOrdinalRow) error {
+		if haveLast && bytes.Equal(last[:32], row[:32]) {
+			prev, now := binary.LittleEndian.Uint32(last[32:]), binary.LittleEndian.Uint32(row[32:])
+			if !bytes.Equal(last[40:], row[40:]) || ordinalPack(ends, prev) == ordinalPack(ends, now) {
+				return errors.New("ordinal locator: conflicting duplicate identity")
+			}
+			nd++
+			last = row
+			return s[4].put(row[32:40])
+		}
+		id := (*[32]byte)(row[:32])
+		if err := tableEnd(int(binary.BigEndian.Uint32(id[:4]) >> (32 - prefix))); err != nil {
+			return err
+		}
+		var tag [2]byte
+		binary.LittleEndian.PutUint16(tag[:], uint16(locatorTag(id, prefix)>>48))
+		if err := s[2].put(tag[:]); err != nil {
+			return err
+		}
+		n++
+		last, haveLast = row, true
+		return s[3].put(row[32:40])
+	})
+	if err != nil {
+		return 0, err
+	}
+	if err := tableEnd(buckets - 1); err != nil {
+		return 0, err
+	}
+	f, err := os.CreateTemp(root, ".locator-ord1-*.tmp")
+	if err != nil {
+		return 0, err
+	}
+	defer os.Remove(f.Name())
+	defer f.Close()
+	w := bufio.NewWriterSize(f, 256<<10)
+	var hdr [locatorOrdinalHeader]byte
+	copy(hdr[:8], locatorOrdinalMagic)
+	copy(hdr[8:40], key[:])
+	binary.LittleEndian.PutUint64(hdr[40:], uint64(len(files)))
+	binary.LittleEndian.PutUint64(hdr[48:], uint64(n))
+	binary.LittleEndian.PutUint64(hdr[56:], uint64(nd))
+	hdr[64] = byte(prefix)
+	if err := writeLocatorPage(w, hdr[:]); err != nil {
+		return 0, err
+	}
+	for _, part := range s {
+		if err := part.appendTo(w); err != nil {
+			return 0, err
+		}
+	}
+	if err := errors.Join(w.Flush(), f.Sync(), f.Close()); err != nil {
+		return 0, err
+	}
+	updated, err := listPackInventory(root, format.StoreFormatVersion)
+	if err != nil {
+		return 0, err
+	}
+	_, after, err := locatorInventory(updated, format.StoreID)
+	if err != nil {
+		return 0, err
+	}
+	if after != key {
+		return 0, errors.New("ordinal locator: pack inventory changed while building")
+	}
+	if err := ctx.Err(); err != nil {
+		return 0, err
+	}
+	fireTestHook(hookLocatorBeforePublish)
+	if err := os.Rename(f.Name(), filepath.Join(root, locatorOrdinalName)); err != nil {
+		return 0, err
+	}
+	return len(files), syncDir(root)
+}
+
+func readOrdinalSection(r io.Reader, count, width int, apply func(int, []byte) error) error {
+	buf := make([]byte, locatorGenerationPage*width)
+	for lo, hi := range locatorPageRange(count) {
+		if err := readLocatorPage(r, buf[:(hi-lo)*width]); err != nil {
+			return err
+		}
+		for i := lo; i < hi; i++ {
+			if err := apply(i, buf[(i-lo)*width:(i+1-lo)*width]); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+func loadOrdinalLocator(root, storeID string, files []packInventoryFile, fds *packFDCache) (*packState, *os.File, error) {
+	f, err := os.Open(filepath.Join(root, locatorOrdinalName))
+	if err != nil {
+		return nil, nil, err
+	}
+	keep := false
+	defer func() {
+		if !keep {
+			f.Close()
+		}
+	}()
+	stat, err := f.Stat()
+	if err != nil {
+		return nil, nil, err
+	}
+	r := bufio.NewReaderSize(f, 128<<10)
+	var hdr [locatorOrdinalHeader]byte
+	if err := readLocatorPage(r, hdr[:]); err != nil {
+		return nil, nil, err
+	}
+	np, n, nd := binary.LittleEndian.Uint64(hdr[40:]), binary.LittleEndian.Uint64(hdr[48:]), binary.LittleEndian.Uint64(hdr[56:])
+	prefix := uint(hdr[64])
+	if string(hdr[:8]) != locatorOrdinalMagic || prefix > 24 || !allZero(hdr[65:]) || np != uint64(len(files)) ||
+		n >= math.MaxUint32 || nd >= math.MaxUint32 || n+nd >= math.MaxUint32 || n == 0 && nd != 0 {
+		return nil, nil, errors.New("ordinal locator: invalid header")
+	}
+	buckets := uint64(1)<<prefix + 1
+	base := uint64(locatorOrdinalHeader+4) + locatorSectionBytes(np, locatorGenerationPack) + locatorSectionBytes(buckets, 4) + locatorSectionBytes(n, 2)
+	if base+locatorSectionBytes(n, locatorOrdinalRef)+locatorSectionBytes(nd, locatorOrdinalRef) != uint64(stat.Size()) {
+		return nil, nil, errors.New("ordinal locator: invalid file length")
+	}
+	bindings, key, err := locatorInventory(files, storeID)
+	if err != nil {
+		return nil, nil, err
+	}
+	if !bytes.Equal(hdr[8:40], key[:]) {
+		return nil, nil, errors.New("ordinal locator: pack inventory changed")
+	}
+	packs := make([]packInfo, len(bindings))
+	ends := make([]uint32, len(bindings))
+	var physical, count uint64
+	err = readOrdinalSection(r, len(packs), locatorGenerationPack, func(i int, row []byte) error {
+		p := bindings[i].info
+		p.stored = int64(binary.LittleEndian.Uint64(row))
+		p.logical = int64(binary.LittleEndian.Uint64(row[8:]))
+		p.dictBytes = int64(binary.LittleEndian.Uint64(row[16:]))
+		p.deflated = int(binary.LittleEndian.Uint32(row[24:]))
+		dict := binary.LittleEndian.Uint32(row[28:])
+		p.dicts, p.presetDict = int(dict>>1), dict&1 != 0
+		if p.dicts+p.deflated > p.records || p.stored < 0 || p.stored > p.size || p.logical < 0 ||
+			p.dictBytes < 0 || p.dictBytes > p.stored || p.presetDict && p.dicts != 2 {
+			return errors.New("ordinal locator: invalid pack totals")
+		}
+		physical += uint64(p.records)
+		count += uint64(p.records)
+		if p.presetDict {
+			count -= 2
+		}
+		if physical >= math.MaxUint32 {
+			return errors.New("ordinal locator: too many physical rows")
+		}
+		ends[i], packs[i] = uint32(physical), p
+		return nil
+	})
+	if err != nil {
+		return nil, nil, err
+	}
+	if count != n+nd || locatorPrefixBits(physical) != prefix {
+		return nil, nil, errors.New("ordinal locator: incorrect row count")
+	}
+	d := &locatorTagLevel{file: f, packs: packs, base: int64(base), ordinal: &locatorOrdinalLevel{tags: make([]uint16, int(n)), ends: ends, fds: fds}}
+	ix := &locIndex{disk: d, shift: 32 - prefix, tbl: make([]uint32, int(buckets)), dups: make([]locRec, int(nd))}
+	err = readOrdinalSection(r, len(ix.tbl), 4, func(i int, row []byte) error {
+		x := binary.LittleEndian.Uint32(row)
+		if uint64(x) > n || i > 0 && x < ix.tbl[i-1] {
+			return errors.New("ordinal locator: invalid directory")
+		}
+		ix.tbl[i] = x
+		return nil
+	})
+	if err != nil {
+		return nil, nil, err
+	}
+	if ix.tbl[0] != 0 || uint64(ix.tbl[len(ix.tbl)-1]) != n {
+		return nil, nil, errors.New("ordinal locator: invalid directory boundaries")
+	}
+	err = readOrdinalSection(r, len(d.ordinal.tags), 2, func(i int, row []byte) error {
+		d.ordinal.tags[i] = binary.LittleEndian.Uint16(row)
+		return nil
+	})
+	if err != nil {
+		return nil, nil, err
+	}
+	for i := 1; i < len(ix.tbl); i++ {
+		if !slices.IsSorted(d.ordinal.tags[ix.tbl[i-1]:ix.tbl[i]]) {
+			return nil, nil, errors.New("ordinal locator: unordered tags")
+		}
+	}
+	if _, err = f.Seek(int64(base+locatorSectionBytes(n, locatorOrdinalRef)), io.SeekStart); err != nil {
+		return nil, nil, err
+	}
+	r.Reset(f)
+	err = readOrdinalSection(r, len(ix.dups), locatorOrdinalRef, func(i int, row []byte) error {
+		rec, err := d.resolveOrdinal(row)
+		if err != nil {
+			return err
+		}
+		if i > 0 && cmpLocRec(&ix.dups[i-1], &rec) >= 0 {
+			return errors.New("ordinal locator: unordered duplicate locations")
+		}
+		ix.dups[i] = rec
+		return nil
+	})
+	if err != nil {
+		return nil, nil, err
+	}
+	st := &packState{packs: packs}
+	if n != 0 {
+		st.levels = []*locIndex{ix}
+	}
+	keep = true
+	return st, f, nil
 }
 
 func buildLocatorGeneration(root string, format storeFormat) (int, error) {
@@ -12187,10 +12809,11 @@ type Store struct {
 	// replaced whole, never mutated; readers load it without locking.
 	// packMu serializes the writers that replace it, which only run in the
 	// process holding exclusive ownership while compacting.
-	packMu sync.Mutex
-	packSt atomic.Pointer[packState]
-	loc    locMerger   // background locator merges (section 4c)
-	fds    packFDCache // pack files the serving path keeps open (section 4c)
+	packMu             sync.Mutex
+	packSt             atomic.Pointer[packState]
+	loc                locMerger   // background locator merges (section 4c)
+	fds                packFDCache // pack files the serving path keeps open (section 4c)
+	ordinalLocatorFile *os.File
 
 	// reconSeen is the (authority generation, pack set) key of the last online
 	// relayout plan that found nothing to move (section 13d1).
@@ -12354,6 +12977,7 @@ func openStoreWithLocator(root string, ownSegments, useCheckpoint, maintain, loc
 
 type storeResearch struct {
 	binary, multipartPages, multipartAdopt, snapshotPages bool
+	locatorOrdinals                                       bool
 }
 
 func openStoreWithFeatures(root string, ownSegments, useCheckpoint, maintain, locatorCache, locatorTags bool, research storeResearch) (*Store, error) {
@@ -12391,7 +13015,7 @@ func openStoreWithFeatures(root string, ownSegments, useCheckpoint, maintain, lo
 	if err != nil {
 		return nil, fmt.Errorf("store: taking the writer lock: %w", err)
 	}
-	s, err := openStoreLocked(root, ownSegments, useCheckpoint, locatorCache, locatorTags)
+	s, err := openStoreLocked(root, ownSegments, useCheckpoint, locatorCache, locatorTags, research.locatorOrdinals)
 	if err != nil {
 		if lock != nil {
 			lock.release()
@@ -12437,7 +13061,7 @@ func openStoreWithFeatures(root string, ownSegments, useCheckpoint, maintain, lo
 	return s, nil
 }
 
-func openStoreLocked(root string, ownSegments, useCheckpoint, locatorCache, locatorTags bool) (*Store, error) {
+func openStoreLocked(root string, ownSegments, useCheckpoint, locatorCache, locatorTags, locatorOrdinals bool) (*Store, error) {
 	for _, sub := range []string{"", "journal", "chunks", "manifests", "tmp", "snapshots"} {
 		if err := os.MkdirAll(filepath.Join(root, sub), 0o755); err != nil {
 			return nil, fmt.Errorf("store: failed to create %s: %w", sub, err)
@@ -12496,17 +13120,28 @@ func openStoreLocked(root string, ownSegments, useCheckpoint, locatorCache, loca
 		}
 		return s.finishOpen()
 	}
-	if locatorCache || locatorTags {
+	if locatorCache || locatorTags || locatorOrdinals {
 		files, err := listPackInventory(root, format.StoreFormatVersion)
 		if err != nil {
 			j.close()
 			return nil, fmt.Errorf("store: listing packs: %w", err)
 		}
-		if st, err := loadLocatorGenerationProfile(root, format.StoreID, files, locatorTags); err == nil {
+		var st *packState
+		if locatorOrdinals {
+			st, s.ordinalLocatorFile, err = loadOrdinalLocator(root, format.StoreID, files, &s.fds)
+			if err != nil && !errors.Is(err, fs.ErrNotExist) {
+				log.Printf("zeros3: ignoring ordinal locator generation: %v", err)
+			}
+		}
+		if st == nil && (locatorCache || locatorTags) {
+			st, err = loadLocatorGenerationProfile(root, format.StoreID, files, locatorTags)
+			if err != nil && !errors.Is(err, fs.ErrNotExist) {
+				log.Printf("zeros3: ignoring locator generation: %v", err)
+			}
+		}
+		if st != nil {
 			s.packSt.Store(st)
 			s.locatorFromGeneration.Store(true)
-		} else if !errors.Is(err, fs.ErrNotExist) {
-			log.Printf("zeros3: ignoring locator generation: %v", err)
 		}
 	}
 	if !s.locatorFromGeneration.Load() {
@@ -12518,6 +13153,9 @@ func openStoreLocked(root string, ownSegments, useCheckpoint, locatorCache, loca
 	s.segs = newSegMgr(s)
 	if err := s.openSegments(); err != nil {
 		j.close()
+		if s.ordinalLocatorFile != nil {
+			s.ordinalLocatorFile.Close()
+		}
 		return nil, fmt.Errorf("store: recovering segments: %w", err)
 	}
 	return s.finishOpen()
@@ -16598,6 +17236,9 @@ func (s *Store) Close() error {
 	s.stopMaintenance()
 	s.locMergeStop()
 	defer s.fds.close()
+	if s.ordinalLocatorFile != nil {
+		defer s.ordinalLocatorFile.Close()
+	}
 	// Under mu, so no consolidation can start after the wait below begins; a
 	// running one stops at its next check and restores its overlay.
 	s.mu.Lock()
@@ -43497,6 +44138,8 @@ func runLegacyCopy(args []string) {
 func runLocatorBuild(args []string) {
 	fs := flag.NewFlagSet("locator-build", flag.ExitOnError)
 	root := fs.String("store", "./zeros3-data", "path to an existing offline store")
+	ordinal := fs.Bool("ordinals", false, "build a compact ordinal generation backed by the sealed pack indexes")
+	runRecords := fs.Int("run-records", locatorOrdinalRunRecords, "maximum records per in-memory sort run with -ordinals")
 	fs.Parse(args)
 	formatPath := filepath.Join(*root, "FORMAT.json")
 	if _, err := os.Stat(formatPath); err != nil {
@@ -43516,7 +44159,14 @@ func runLocatorBuild(args []string) {
 	if err != nil {
 		log.Fatalf("zeros3: locator-build: %v", err)
 	}
-	packs, err := buildLocatorGeneration(*root, format)
+	var packs int
+	if *ordinal {
+		ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+		defer cancel()
+		packs, err = buildOrdinalLocator(ctx, *root, format, *runRecords)
+	} else {
+		packs, err = buildLocatorGeneration(*root, format)
+	}
 	if err != nil {
 		log.Fatalf("zeros3: locator-build: %v", err)
 	}
@@ -43600,6 +44250,7 @@ func runServe(args []string) {
 	bgYield := fs.String("background-yield", "off", "online maintenance and import proofs: off, adaptive to S3 activity, or fixed delay (research control)")
 	locatorCache := fs.Bool("locator-generation", false, "use a matching sealed-pack locator generation at startup; fall back to pack indexes")
 	locatorTags := fs.Bool("locator-tags", false, "use a compact tag index with full-digest verification of every hit against a matching generation")
+	locatorOrdinals := fs.Bool("locator-ordinals", false, "use a compact ordinal generation with exact verification from pack indexes")
 	binaryManifests := fs.Bool("binary-manifests", false, "write binary manifest records with an explicit store feature marker (research)")
 	metadataPages := fs.Bool("metadata-pages", false, "build canonical visible metadata pages when publishing a namespace checkpoint (research)")
 	binaryJournal := fs.Bool("binary-journal", false, "write compact root records inside opt-in J2 groups (research)")
@@ -43691,7 +44342,7 @@ func runServe(args []string) {
 	defer lock.release()
 
 	store, err := openStoreWithFeatures(*storeDir, true, *checkpoint, *maintMode != "off", *locatorCache, *locatorTags,
-		storeResearch{binary: *binaryJournal, multipartPages: *multipartPages, multipartAdopt: *multipartAdopt, snapshotPages: *snapshotPages})
+		storeResearch{binary: *binaryJournal, multipartPages: *multipartPages, multipartAdopt: *multipartAdopt, snapshotPages: *snapshotPages, locatorOrdinals: *locatorOrdinals})
 	if err != nil {
 		log.Fatalf("zeros3: failed to open store: %v", err)
 	}

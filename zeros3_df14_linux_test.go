@@ -183,15 +183,16 @@ func df14BuildV2(t *testing.T, root string, format storeFormat, family, lane str
 	runtime.ReadMemStats(&start)
 	done, peak := make(chan struct{}), make(chan uint64, 1)
 	go df4HeapPeak(done, peak)
-	defer close(done)
 	cpu, wall, io := fb13CPU(), time.Now(), satCounterFile("/proc/self/io")
 	packs, err := buildLocatorGeneration(root, format)
+	close(done)
+	high := <-peak
 	mustOK(t, err)
 	runtime.ReadMemStats(&end)
 	wire, allocated := df14FileAllocation(t, filepath.Join(root, locatorGenerationName))
 	df0Log(t, "DF14_BUILD_V2", map[string]any{"family": family, "mode": lane, "packs": packs, "wire_bytes": wire,
 		"allocated": allocated, "cpu_ns": (fb13CPU() - cpu).Nanoseconds(), "wall_ns": time.Since(wall).Nanoseconds(),
-		"allocated_heap": end.TotalAlloc - start.TotalAlloc, "io": satDiff(io, satCounterFile("/proc/self/io"))})
+		"heap_start": start.HeapAlloc, "peak_heap": high, "allocated_heap": end.TotalAlloc - start.TotalAlloc, "io": satDiff(io, satCounterFile("/proc/self/io"))})
 }
 
 func TestDF14Inventory(t *testing.T) {
