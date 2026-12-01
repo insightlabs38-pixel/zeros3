@@ -1,0 +1,114 @@
+## build-32m.log
+DF18_OPEN cold elapsed_s=12.08 cpu_s=13.68 rss_delta_MB=112.8 peak_heap_MB=187 records=33888093 levels=33 hwm_MB=399 rd=1803550720
+DF21_LOCATOR build runs=5 runrows=33888093 resident=0 runbytes=1983007826 runRes=85487310 rowsread=0 written=3934778788 merges=4 spills=0 purges=0 dir=1983008025 hwm_MB=399 {} 3935678464
+DF18_OPEN warm elapsed_s=0.27 cpu_s=0.29 rss_delta_MB=85.8 peak_heap_MB=134 records=33888093 levels=5 hwm_MB=403 rd=0
+DF21_LOCATOR merged runs=5 runrows=33888093 resident=0 runbytes=1983007826 runRes=85487310 rowsread=0 written=0 merges=0 spills=0 purges=0 dir=1983008025 hwm_MB=403 {'run_bytes_written': 0} 
+DF18_LOOKUP warm positive p50=1592 p99=13716 max=954054 rd=0
+DF18_LOOKUP warm negative p50=868 p99=1890 max=47413 rd=0
+DF18_LOOKUP warm near-miss p50=1890 p99=11077 max=1227806 rd=0
+DF18_LOOKUP repeat positive p50=1460 p99=2866 max=241880 rd=0
+DF18_LOOKUP repeat negative p50=816 p99=1436 max=126888 rd=0
+DF18_LOOKUP repeat near-miss p50=1937 p99=3922 max=379346 rd=0
+DF18_OPEN cold elapsed_s=0.46 cpu_s=0.34 rss_delta_MB=86.8 peak_heap_MB=134 records=33888093 levels=5 hwm_MB=403 rd=41943040
+DF21_LOCATOR open-cold runs=5 runrows=33888093 resident=0 runbytes=1983007826 runRes=85487310 rowsread=0 written=0 merges=0 spills=0 purges=0 dir=1983008025 hwm_MB=403 {} 
+DF18_OPEN warm elapsed_s=0.25 cpu_s=0.26 rss_delta_MB=87.4 peak_heap_MB=134 records=33888093 levels=5 hwm_MB=403 rd=0
+DF21_LOCATOR open-warm runs=5 runrows=33888093 resident=0 runbytes=1983007826 runRes=85487310 rowsread=0 written=0 merges=0 spills=0 purges=0 dir=1983008025 hwm_MB=403 {} 
+DF18_LOOKUP warm positive p50=1550 p99=3449 max=575192 rd=0
+DF18_LOOKUP warm negative p50=833 p99=1549 max=181393 rd=0
+DF18_LOOKUP warm near-miss p50=1752 p99=5446 max=254110 rd=0
+DF18_LOOKUP repeat positive p50=1459 p99=2818 max=1766934 rd=0
+DF18_LOOKUP repeat negative p50=846 p99=1766 max=466836 rd=0
+DF18_LOOKUP repeat near-miss p50=1833 p99=3327 max=291245 rd=0
+DF21_LOCATOR after-lookups runs=5 runrows=33888093 resident=0 runbytes=1983007826 runRes=85487310 rowsread=2374420 written=0 merges=0 spills=0 purges=0 dir=1983008025 hwm_MB=403 {} 
+--- PASS: TestDF21Scale (74.32s)
+## build-4m.log
+DF18_OPEN cold elapsed_s=1.81 cpu_s=2.20 rss_delta_MB=14.6 peak_heap_MB=144 records=4235869 levels=5 hwm_MB=161 rd=225435648
+DF21_LOCATOR build runs=5 runrows=4235869 resident=0 runbytes=247867986 runRes=10685646 rowsread=0 written=247867986 merges=0 spills=0 purges=0 dir=247868184 hwm_MB=161 {} 247930880
+DF18_OPEN warm elapsed_s=0.03 cpu_s=0.03 rss_delta_MB=10.7 peak_heap_MB=20 records=4235869 levels=5 hwm_MB=161 rd=0
+DF21_LOCATOR merged runs=5 runrows=4235869 resident=0 runbytes=247867986 runRes=10685646 rowsread=0 written=0 merges=0 spills=0 purges=0 dir=247868184 hwm_MB=161 {'run_bytes_written': 0} 
+DF18_LOOKUP warm positive p50=1116 p99=3518 max=839769 rd=0
+DF18_LOOKUP warm negative p50=458 p99=857 max=267763 rd=0
+DF18_LOOKUP warm near-miss p50=1312 p99=2334 max=119700 rd=0
+DF18_LOOKUP repeat positive p50=1278 p99=2760 max=255132 rd=0
+DF18_LOOKUP repeat negative p50=500 p99=1312 max=46601 rd=0
+DF18_LOOKUP repeat near-miss p50=1321 p99=2487 max=5186761 rd=0
+DF18_OPEN cold elapsed_s=0.05 cpu_s=0.04 rss_delta_MB=11.0 peak_heap_MB=28 records=4235869 levels=5 hwm_MB=161 rd=5242880
+DF21_LOCATOR open-cold runs=5 runrows=4235869 resident=0 runbytes=247867986 runRes=10685646 rowsread=0 written=0 merges=0 spills=0 purges=0 dir=247868184 hwm_MB=161 {} 
+DF18_OPEN warm elapsed_s=0.03 cpu_s=0.03 rss_delta_MB=10.3 peak_heap_MB=20 records=4235869 levels=5 hwm_MB=161 rd=0
+DF21_LOCATOR open-warm runs=5 runrows=4235869 resident=0 runbytes=247867986 runRes=10685646 rowsread=0 written=0 merges=0 spills=0 purges=0 dir=247868184 hwm_MB=161 {} 
+DF18_LOOKUP warm positive p50=1142 p99=3794 max=126472 rd=0
+DF18_LOOKUP warm negative p50=443 p99=805 max=603328 rd=0
+DF18_LOOKUP warm near-miss p50=1315 p99=5038 max=144196 rd=0
+DF18_LOOKUP repeat positive p50=1128 p99=2255 max=1055079 rd=0
+DF18_LOOKUP repeat negative p50=448 p99=902 max=561980 rd=0
+DF18_LOOKUP repeat near-miss p50=1648 p99=3090 max=186020 rd=0
+DF21_LOCATOR after-lookups runs=5 runrows=4235869 resident=0 runbytes=247867986 runRes=10685646 rowsread=2165815 written=0 merges=0 spills=0 purges=0 dir=247868184 hwm_MB=161 {} 
+--- PASS: TestDF21Scale (13.43s)
+## cold-32m.log
+DF18_OPEN warm elapsed_s=0.26 cpu_s=0.25 rss_delta_MB=90.0 peak_heap_MB=136 records=33888093 levels=5 hwm_MB=204 rd=0
+DF18_LOOKUP cold positive p50=1601 p99=5194 max=951007 rd=0
+DF18_LOOKUP cold negative p50=991 p99=2074 max=94969 rd=0
+DF18_LOOKUP cold near-miss p50=1978 p99=3691 max=41862 rd=0
+DF21_LOCATOR after-cold-lookups runs=5 runrows=33888093 resident=0 runbytes=1983007826 runRes=85487310 rowsread=40201 written=0 merges=0 spills=0 purges=0 dir=1983008025 hwm_MB=208 {} 
+--- PASS: TestDF21Scale (6.33s)
+## ingest-32m.log
+DF18_OPEN warm elapsed_s=0.28 cpu_s=0.29 rss_delta_MB=90.2 peak_heap_MB=140 records=33888093 levels=5 hwm_MB=205 rd=0
+DF18_INGEST elapsed_s=23.6 cpu_s=70.7 probe_ns/chunk=1265 publish p99=66.2ms max=185.3ms reader p50=1803 p99=4140 max=310.0ms peak_heap_MB=695 live_after_MB=296 copyamp=8.9
+DF21_LOCATOR after-ingest runs=9 runrows=37820253 resident=262144 runbytes=2213193554 runRes=95496798 rowsread=21643764 written=230185728 merges=0 spills=4 purges=0 dir=2213193849 hwm_MB=766 {'run_rows_written_per_added': 0.9375, 'run_bytes_written': 230185728, 'elapsed_ns': 24859454282} 668729344
+DF18_RETIRE elapsed_s=8.32 peak_heap_MB=419 absent=5958 levels=11
+DF21_LOCATOR after-retire runs=9 runrows=26464200 resident=163840 runbytes=1554476528 runRes=72647292 rowsread=21716756 written=1784662256 merges=0 spills=4 purges=9 dir=1554476823 hwm_MB=766 {'run_bytes_written': 1554476528, 'purges': 9} 
+DF18_OPEN cold elapsed_s=5.75 cpu_s=5.33 rss_delta_MB=124.2 peak_heap_MB=279 records=38082397 levels=21 hwm_MB=766 rd=651157504
+DF21_LOCATOR reopen runs=7 runrows=38082397 resident=0 runbytes=2234297554 runRes=101922518 rowsread=0 written=1534291990 merges=2 spills=0 purges=0 dir=2234297801 hwm_MB=766 {} 
+--- PASS: TestDF21Scale (61.29s)
+## ingest-4m.log
+DF18_OPEN warm elapsed_s=0.04 cpu_s=0.04 rss_delta_MB=14.0 peak_heap_MB=20 records=4235869 levels=5 hwm_MB=52 rd=0
+DF18_INGEST elapsed_s=4.2 cpu_s=12.3 probe_ns/chunk=761 publish p99=43.7ms max=43.7ms reader p50=1447 p99=3687 max=46.0ms peak_heap_MB=292 live_after_MB=116 copyamp=8.8
+DF21_LOCATOR after-ingest runs=5 runrows=4235869 resident=1048576 runbytes=247867986 runRes=10685646 rowsread=4516222 written=0 merges=0 spills=0 purges=0 dir=247868184 hwm_MB=370 {'run_rows_written_per_added': 0, 'run_bytes_written': 0, 'elapsed_ns': 4419292180} 109494272
+DF18_RETIRE elapsed_s=1.65 peak_heap_MB=312 absent=6058 levels=7
+DF21_LOCATOR after-retire runs=5 runrows=2945366 resident=753664 runbytes=173011324 runRes=8089040 rowsread=4569824 written=173011324 merges=0 spills=0 purges=5 dir=173011523 hwm_MB=370 {'run_bytes_written': 173011324, 'purges': 5} 
+DF18_OPEN cold elapsed_s=1.19 cpu_s=1.31 rss_delta_MB=20.5 peak_heap_MB=145 records=5284445 levels=8 hwm_MB=370 rd=128163840
+DF21_LOCATOR reopen runs=8 runrows=5284445 resident=0 runbytes=310002450 runRes=14106330 rowsread=0 written=136991126 merges=0 spills=0 purges=0 dir=532300833 hwm_MB=370 {} 
+--- PASS: TestDF21Scale (11.36s)
+## m1024-32m.log
+DF18_OPEN cold elapsed_s=0.39 cpu_s=0.31 rss_delta_MB=89.5 peak_heap_MB=140 records=33888093 levels=5 hwm_MB=203 rd=41943040
+DF21_LOCATOR open-cold runs=5 runrows=33888093 resident=0 runbytes=1983007826 runRes=85487310 rowsread=0 written=0 merges=0 spills=0 purges=0 dir=1983008025 hwm_MB=203 {} 
+DF18_OPEN warm elapsed_s=0.23 cpu_s=0.24 rss_delta_MB=86.7 peak_heap_MB=138 records=33888093 levels=5 hwm_MB=203 rd=0
+DF21_LOCATOR open-warm runs=5 runrows=33888093 resident=0 runbytes=1983007826 runRes=85487310 rowsread=0 written=0 merges=0 spills=0 purges=0 dir=1983008025 hwm_MB=203 {} 
+DF18_LOOKUP warm positive p50=1511 p99=3960 max=157831 rd=0
+DF18_LOOKUP warm negative p50=845 p99=1784 max=41471 rd=0
+DF18_LOOKUP warm near-miss p50=1877 p99=3941 max=378833 rd=0
+DF18_LOOKUP repeat positive p50=1317 p99=2577 max=36784 rd=0
+DF18_LOOKUP repeat negative p50=850 p99=1972 max=43717 rd=0
+DF18_LOOKUP repeat near-miss p50=1730 p99=3096 max=217281 rd=0
+DF21_LOCATOR after-lookups runs=5 runrows=33888093 resident=0 runbytes=1983007826 runRes=85487310 rowsread=348741 written=0 merges=0 spills=0 purges=0 dir=1983008025 hwm_MB=216 {} 
+--- PASS: TestDF21Scale (13.79s)
+oom oom_kill_disable 0
+oom_kill 0 max_usage 333578240
+## m384-32m.log
+DF18_OPEN cold elapsed_s=0.42 cpu_s=0.32 rss_delta_MB=89.3 peak_heap_MB=140 records=33888093 levels=5 hwm_MB=202 rd=41943040
+DF21_LOCATOR open-cold runs=5 runrows=33888093 resident=0 runbytes=1983007826 runRes=85487310 rowsread=0 written=0 merges=0 spills=0 purges=0 dir=1983008025 hwm_MB=202 {} 
+DF18_OPEN warm elapsed_s=0.23 cpu_s=0.23 rss_delta_MB=86.1 peak_heap_MB=138 records=33888093 levels=5 hwm_MB=203 rd=0
+DF21_LOCATOR open-warm runs=5 runrows=33888093 resident=0 runbytes=1983007826 runRes=85487310 rowsread=0 written=0 merges=0 spills=0 purges=0 dir=1983008025 hwm_MB=203 {} 
+DF18_LOOKUP warm positive p50=1544 p99=3987 max=153753 rd=0
+DF18_LOOKUP warm negative p50=840 p99=1670 max=139850 rd=0
+DF18_LOOKUP warm near-miss p50=1900 p99=3395 max=759867 rd=0
+DF18_LOOKUP repeat positive p50=1427 p99=2792 max=45613 rd=0
+DF18_LOOKUP repeat negative p50=1044 p99=2460 max=2903347 rd=0
+DF18_LOOKUP repeat near-miss p50=2875 p99=6094 max=61438 rd=0
+DF21_LOCATOR after-lookups runs=5 runrows=33888093 resident=0 runbytes=1983007826 runRes=85487310 rowsread=350119 written=0 merges=0 spills=0 purges=0 dir=1983008025 hwm_MB=216 {} 
+--- PASS: TestDF21Scale (13.80s)
+oom oom_kill_disable 0
+oom_kill 0 max_usage 333258752
+## native-4m.log
+DF18_OPEN cold elapsed_s=0.91 cpu_s=1.91 rss_delta_MB=237.6 peak_heap_MB=250 records=4235869 levels=1 hwm_MB=271 rd=225435648
+DF21_LOCATOR open-cold runs=0 runrows=0 resident=4235869 runbytes=0 runRes=0 rowsread=0 written=0 merges=0 spills=0 purges=0 dir=0 hwm_MB=271 {} 
+DF18_OPEN warm elapsed_s=0.78 cpu_s=1.71 rss_delta_MB=234.3 peak_heap_MB=250 records=4235869 levels=1 hwm_MB=271 rd=0
+DF21_LOCATOR open-warm runs=0 runrows=0 resident=4235869 runbytes=0 runRes=0 rowsread=0 written=0 merges=0 spills=0 purges=0 dir=0 hwm_MB=271 {} 
+DF18_LOOKUP warm positive p50=466 p99=904 max=162948 rd=0
+DF18_LOOKUP warm negative p50=89 p99=427 max=82368 rd=0
+DF18_LOOKUP warm near-miss p50=483 p99=930 max=260575 rd=0
+DF18_LOOKUP repeat positive p50=447 p99=872 max=1367985 rd=0
+DF18_LOOKUP repeat negative p50=86 p99=440 max=34559 rd=0
+DF18_LOOKUP repeat near-miss p50=445 p99=860 max=241181 rd=0
+DF21_LOCATOR after-lookups runs=0 runrows=0 resident=4235869 runbytes=0 runRes=0 rowsread=0 written=0 merges=0 spills=0 purges=0 dir=0 hwm_MB=337 {} 
+--- PASS: TestDF21Scale (5.38s)

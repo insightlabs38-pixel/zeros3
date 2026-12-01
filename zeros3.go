@@ -93,52 +93,52 @@ import (
 //      582    Content-defined chunking (CDC)
 //      769    Content-addressed chunk storage (CAS)
 //     2651    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    10708    Small-object segments (inline manifests, store level 11)
-//    11990    Manifests (immutable, JSON)
-//    13013    Visibility journal (append-only, checksummed)
-//    15126    Store: format, namespace, and object CRUD
-//    15839    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    20451    Version history/restore, history pruning, ListObjectsV2
-//    21061    SigV4 authentication (header and presigned-URL)
-//    22132    Request payload checksums and S3-shaped XML error/response types
-//    22591    HTTP routing and S3 operation handlers
-//    23053    Conditional operations (PUT/GET/HEAD preconditions)
-//    24220    CopyObject
-//    24522    Multipart upload
-//    25978    Stats and reachability scanning
-//    27634    Verify
-//    27850    Store locking and safe offline GC
-//    28164    Offline compaction (`zeros3 compact`)
-//    29522    Pack reclamation and repacking (`zeros3 repack`)
-//    30454    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    30914    Online maintenance: epochs, pins, live GC and repack (B4)
-//    32865    Physical tiers: status and pack movement (`zeros3 tier`)
-//    33378    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    34444    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    35295    Delta sync client, credentials, and parallel transfer
-//    38547    Bulk logical-chunk transport (v2)
-//    39459    Recursive directory sync
-//    39764    Remote replication (`zeros3 replicate`)
-//    40872    Peer-assisted corruption repair (`zeros3 repair`)
-//    41574    Namespace (prefix/bucket) replication
-//    43565    Copy-on-write namespace fork (`zeros3 fork`)
-//    43773    Snapshots and restore
-//    45265    Structural diff and inspect (introspection)
-//    47610    Portable snapshot bundles (`zeros3 bundle`)
-//    48851    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    49723    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    68937    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    79078    Global representation-graph optimization: closure cost, search, transitions (B6)
-//    83678    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//    84238    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//    85203    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//    86371    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//    87315    Verified decoded-window cache (B9)
-//    89601    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//    90891    Windowed and estimated similarity deltas (extracted dcore)
-//    92728    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   100786    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   107058    CLI dispatch, HTTP server/startup, and main
+//    10721    Small-object segments (inline manifests, store level 11)
+//    12003    Manifests (immutable, JSON)
+//    13026    Visibility journal (append-only, checksummed)
+//    15139    Store: format, namespace, and object CRUD
+//    15852    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    20464    Version history/restore, history pruning, ListObjectsV2
+//    21074    SigV4 authentication (header and presigned-URL)
+//    22145    Request payload checksums and S3-shaped XML error/response types
+//    22604    HTTP routing and S3 operation handlers
+//    23066    Conditional operations (PUT/GET/HEAD preconditions)
+//    24233    CopyObject
+//    24535    Multipart upload
+//    25991    Stats and reachability scanning
+//    27647    Verify
+//    27863    Store locking and safe offline GC
+//    28177    Offline compaction (`zeros3 compact`)
+//    29535    Pack reclamation and repacking (`zeros3 repack`)
+//    30467    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    30927    Online maintenance: epochs, pins, live GC and repack (B4)
+//    32878    Physical tiers: status and pack movement (`zeros3 tier`)
+//    33391    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    34457    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    35308    Delta sync client, credentials, and parallel transfer
+//    38560    Bulk logical-chunk transport (v2)
+//    39472    Recursive directory sync
+//    39777    Remote replication (`zeros3 replicate`)
+//    40885    Peer-assisted corruption repair (`zeros3 repair`)
+//    41587    Namespace (prefix/bucket) replication
+//    43578    Copy-on-write namespace fork (`zeros3 fork`)
+//    43786    Snapshots and restore
+//    45278    Structural diff and inspect (introspection)
+//    47623    Portable snapshot bundles (`zeros3 bundle`)
+//    48864    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    49736    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    68950    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    79091    Global representation-graph optimization: closure cost, search, transitions (B6)
+//    83691    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//    84251    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//    85216    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//    86384    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//    87328    Verified decoded-window cache (B9)
+//    89614    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//    90904    Windowed and estimated similarity deltas (extracted dcore)
+//    92741    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   100799    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   107071    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -4992,6 +4992,7 @@ type locMerger struct {
 	closed  bool
 	wg      sync.WaitGroup
 	purge   atomic.Bool        // a retirement happened: look for levels to rewrite
+	closing atomic.Bool        // Close: a run write in progress gives up
 	frozen  map[*locIndex]bool // levels being merged; guarded by Store.packMu
 	stats   locMergeStats
 }
@@ -5041,6 +5042,7 @@ func (s *Store) locMergeKick() {
 // locMergeStop waits for a running merge to finish and starts no more.
 func (s *Store) locMergeStop() {
 	m := &s.loc
+	m.closing.Store(true)
 	m.mu.Lock()
 	m.closed = true
 	m.mu.Unlock()
@@ -6672,7 +6674,9 @@ func (s *Store) locRunOnce() bool {
 	t0 := time.Now()
 	out, err := s.writeLocRunOp(st, op, rng)
 	if err != nil {
-		log.Printf("zeros3: locator run %s: %v", op.kind, err)
+		if !errors.Is(err, errLocRunClosing) {
+			log.Printf("zeros3: locator run %s: %v", op.kind, err)
+		}
 		return false
 	}
 	ns := time.Since(t0).Nanoseconds()
@@ -6880,6 +6884,9 @@ func (s *Store) writeLocRunOp(st *packState, op locRunOp, rng []*locIndex) (*loc
 	t0 := time.Now()
 	var first locRec
 	err = emitAll(func(r *locRec) error {
+		if w.count&(1<<16-1) == 0 && s.loc.closing.Load() {
+			return errLocRunClosing
+		}
 		if w.count > 0 && r.sum == first.sum {
 			if r.logical() != first.logical() {
 				clash = append(clash, fmt.Sprintf("chunk %x has contradictory lengths %d and %d across packs %s and %s",
@@ -6921,7 +6928,10 @@ func (s *Store) writeLocRunOp(st *packState, op locRunOp, rng []*locIndex) (*loc
 	return &locRunOut{run: run, level: lv, clash: clash, rest: restLevel}, nil
 }
 
-var errLocRunRaced = errors.New("the manifest changed while the run was written")
+var (
+	errLocRunRaced   = errors.New("the manifest changed while the run was written")
+	errLocRunClosing = errors.New("the store is closing")
+)
 
 // loadPackStateRuns is loadPackState through the store's runs.
 func (s *Store) loadPackStateRuns() (*packState, error) {
@@ -8733,6 +8743,9 @@ func (s *Store) reloadPacks() error {
 		return err
 	}
 	s.packSt.Store(s.retire.hide(st))
+	if locFixedPrefix(st.levels) > 1 || s.locRunWork(st) {
+		s.locMergeKick() // runs an open built or bound may be due a merge
+	}
 	s.locatorFromGeneration.Store(false)
 	return nil
 }

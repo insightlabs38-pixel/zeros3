@@ -86,6 +86,20 @@ func TestDF21Scale(t *testing.T) {
 				}
 				mustOK(t, s.Close())
 			}
+		case "merged":
+			// Open, let the background merge the runs an open built, then
+			// look up: the steady state a long-running store reaches.
+			s := df18Open(t, dir, "canonical", "warm")
+			before := s.LocatorStats()
+			t0 := time.Now()
+			s.locMergeWait()
+			after := s.LocatorStats()
+			df21LocatorRow(t, s, "merged", map[string]any{"settle_ns": time.Since(t0).Nanoseconds(),
+				"run_bytes_written": after.BytesWritten - before.BytesWritten, "run_rows_written": after.RowsWritten - before.RowsWritten})
+			df18Lookups(t, s, "integrated", "warm", spec.Records, lookups)
+			df18Lookups(t, s, "integrated", "repeat", spec.Records, lookups)
+			df18Exact(t, s, "merged", sample)
+			mustOK(t, s.Close())
 		case "cold-lookups":
 			s := df18Open(t, dir, "canonical", "warm")
 			df18Lookups(t, s, "integrated", "cold", spec.Records, min(lookups, 20000))

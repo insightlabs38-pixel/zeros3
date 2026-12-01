@@ -354,12 +354,21 @@ func df18Ingest(t *testing.T, s *Store, population, added, packRecords int, dupS
 	close(stop)
 	readers.Wait()
 	all := slices.Concat(lat[0], lat[1])
+	var over10, over100 int
+	for _, ns := range all {
+		if ns > 10e6 {
+			over10++
+		}
+		if ns > 100e6 {
+			over100++
+		}
+	}
 	stats := &s.loc.stats
 	syncIn := locSyncRecordsIn.Load() - sync0
 	df0Log(t, "DF18_INGEST", map[string]any{"population": population, "added": added, "pack_records": packRecords,
 		"dup_share": dupShare, "packs": len(publish), "elapsed_ns": elapsed.Nanoseconds(), "cpu_ns": cost.Nanoseconds(),
 		"probe_ns_per_chunk": float64(sumInt64(probe)) / float64(added) * (1 - dupShare),
-		"publish":            df18Percentiles(publish), "reader_lookups": reads.Load(), "reader": df18Percentiles(all),
+		"publish":            df18Percentiles(publish), "reader_lookups": reads.Load(), "reader": df18Percentiles(all), "reader_over_10ms": over10, "reader_over_100ms": over100,
 		"merges": stats.Merges.Load() - merges0, "merge_records_in": stats.RecordsIn.Load() - in0,
 		"merge_ns": stats.MergeNS.Load() - ns0, "sync_records_in": syncIn,
 		"copy_amplification": float64(stats.RecordsIn.Load()-in0+syncIn) / float64(added),
