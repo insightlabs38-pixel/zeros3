@@ -77953,7 +77953,52 @@ func (g *rgGraph) layoutDelta(o *rgOpt, blob []byte, size int64) error {
 		for p := p0; p < p1; p++ {
 			o.hdr = append(o.hdr, o.pieces[p])
 		}
+		// A primed frame's ops are read only after its dictionary is rebuilt: from the base's live bytes, or,
+		// for a base kept only as a retained body, through the authority reader.
 		srcs := map[int][]byte{}
+		var actx *authCtx
+		bodies := map[int]authBody{}
+		defer func() {
+			if actx != nil {
+				actx.close()
+			}
+		}()
+		segBytes := func(k int, off, n int64) ([]byte, error) {
+			un := g.nodes[o.bases[k]]
+			if un.obj != nil {
+				b, ok := srcs[k]
+				if !ok {
+					var err error
+					if b, err = g.s.manifestBytes(un.obj.man); err != nil {
+						return nil, err
+					}
+					srcs[k] = b
+				}
+				if off+n > int64(len(b)) {
+					return nil, errDelta
+				}
+				return b[off : off+n], nil
+			}
+			if actx == nil {
+				actx = g.s.newAuthCtx()
+			}
+			body, ok := bodies[k]
+			if !ok {
+				var err error
+				if body, _, err = actx.body(un.sha, un.size, 1); err != nil {
+					return nil, err
+				}
+				bodies[k] = body
+			}
+			buf := make([]byte, n)
+			if m, err := body.ReadAt(buf, off); int64(m) != n {
+				if err == nil || err == io.EOF {
+					err = errDelta
+				}
+				return nil, err
+			}
+			return buf, nil
+		}
 		for i, f := range h.frames {
 			p0, p1 := pr(f.poff, f.poff+max(f.plen, 1))
 			o.units = append(o.units, rgUnit{f.tpos, f.tpos + f.span, p0, p1})
@@ -77963,18 +78008,11 @@ func (g *rgGraph) layoutDelta(o *rgOpt, blob []byte, size int64) error {
 					if sg.base >= len(o.bases) {
 						return nil, errDelta
 					}
-					b, ok := srcs[sg.base]
-					if !ok {
-						var err error
-						if b, err = g.s.manifestBytes(g.nodes[o.bases[sg.base]].obj.man); err != nil {
-							return nil, err
-						}
-						srcs[sg.base] = b
+					b, err := segBytes(sg.base, sg.off, sg.n)
+					if err != nil {
+						return nil, err
 					}
-					if sg.off+sg.n > int64(len(b)) {
-						return nil, errDelta
-					}
-					d = append(d, b[sg.off:sg.off+sg.n]...)
+					d = append(d, b...)
 					// any read of the frame rebuilds its dictionary from these base bytes
 					o.dicts = append(o.dicts, rgCopy{f.tpos, f.span, sg.off, int32(sg.base)})
 					o.dictN = append(o.dictN, sg.n)

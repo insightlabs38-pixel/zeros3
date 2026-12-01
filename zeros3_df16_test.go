@@ -635,6 +635,24 @@ func TestDF16NativePrimedLifecycle(t *testing.T) {
 	l.reclaim()
 	l.exact("after replanning")
 	l.verifyOK("after replanning")
+	// retire every older version so the survivor's bases are retained bodies without a live object:
+	// planning must rebuild primed dictionaries through the authority reader
+	if err := l.s.DeleteObject("b", "v1"); err != nil {
+		t.Fatal(err)
+	}
+	delete(l.want, "v1")
+	l.offline(func() {
+		_, err := pruneHistoryStore(l.dir, historyPruneOptions{Bucket: "b", KeepLast: pruneKeep(0)}, true)
+		mustOK(t, err)
+	})
+	l.reclaim()
+	l.exact("survivor over retained bases")
+	if rep := l.optimize(df16Policy(true, true, true)); rep.Failed != 0 {
+		t.Fatalf("replan over retained bases: %+v", rep)
+	}
+	l.reclaim()
+	l.exact("after replanning over retained bases")
+	l.verifyOK("after replanning over retained bases")
 }
 
 // TestDF16TransferTierRepair: a version-2 body exports with its closure and imports exactly, a peer
