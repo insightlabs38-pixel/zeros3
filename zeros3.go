@@ -76596,6 +76596,12 @@ type OptimizePolicy struct {
 	spliceNoPage         bool  // B10 ablation: deep streams decode no page or block
 	spliceNoDelta        bool  // B10 ablation: deep streams only as CDC
 	spliceAll            bool  // B10 ablation: decode nested containers other objects also hold
+	// DF17 lifecycle horizon. The visible objective prices the retained set as it is now; a prune
+	// leaves only survivors, whose selection may still pin superseded bases. SurvivorWeight prices
+	// that post-prune closure in retained bytes per byte (0: the visible state alone, as before).
+	SurvivorWeight float64 `json:"survivor_weight,omitempty"`
+	SurvivorKeep   int     `json:"survivor_keep,omitempty"` // contents of each candidate family that survive, newest first (0: every key's newest version)
+	survivorCDC    bool    // DF17 ablation: survivors keep CDC (the newest-order rule applied to the survivor set)
 }
 
 // rgProfiles are operating points, not universal constants: see testing-harnesses/next/b6.
@@ -76786,6 +76792,60 @@ type rgGraph struct {
 	canonSt     CanonStats         // B8 canonical analysis
 	splSt       SpliceStats        // B10 deep-stream analysis
 	splShared   map[[32]byte]bool  // B10: nested containers several objects hold byte for byte
+	survives    []bool             // DF17: contents the survivor horizon keeps after a prune
+	readMemo    rgReadMemo         // DF17: modeled read costs by dependency-closure selection
+}
+
+// rgReadMemo caches a content's modeled sparse and whole read costs by the selection of its dependency
+// closure: the read model reaches only the selected options of v and of the bases they name (records,
+// units, COPYs, dictionaries, depth), and the graph does not change while it searches. Entries are
+// therefore exact for acyclic closures; a cyclic closure is infeasible and never selected. The key is
+// the closure's (node, option) pairs in depth-first order, which determines the closure uniquely; a
+// closure above rgReadMemoNodes contents is not cached. The map is cleared when it reaches
+// rgReadMemoMax entries, bounding it at a few MiB.
+type rgReadMemo struct {
+	m          map[string]rgReadCosts
+	key        []byte
+	seen       []int32
+	hits, miss int64
+}
+
+type rgReadCosts struct {
+	sparse, whole float64
+	hasWhole      bool
+}
+
+const (
+	rgReadMemoMax   = 1 << 16
+	rgReadMemoNodes = 64
+)
+
+// closureKey encodes v's dependency closure under the current selection (nil: too large to cache).
+func (e *rgEval) closureKey(v int32) []byte {
+	mm := &e.g.readMemo
+	mm.key, mm.seen = mm.key[:0], mm.seen[:0]
+	var walk func(x int32)
+	walk = func(x int32) {
+		if slices.Contains(mm.seen, x) {
+			mm.key = binary.LittleEndian.AppendUint32(mm.key, ^uint32(0)) // a revisit (shared base or cycle)
+			mm.key = binary.LittleEndian.AppendUint32(mm.key, uint32(x))
+			return
+		}
+		mm.seen = append(mm.seen, x)
+		mm.key = binary.LittleEndian.AppendUint32(mm.key, uint32(x))
+		mm.key = binary.LittleEndian.AppendUint32(mm.key, uint32(e.sel[x]))
+		if e.sel[x] < 0 || len(mm.seen) > rgReadMemoNodes {
+			return
+		}
+		for _, b := range e.opt(x).bases {
+			walk(b)
+		}
+	}
+	walk(v)
+	if len(mm.seen) > rgReadMemoNodes {
+		return nil
+	}
+	return mm.key
 }
 
 // rgCandSet is what discovery hands the encoders for one target: single bases, best first, and
@@ -76876,11 +76936,27 @@ type rgEval struct {
 	noSplice                 bool // B10 incumbent: deep-stream options excluded (the B9 plan)
 	layoutValid              bool
 	layoutBytes, layoutWrite int64
+	live                     []bool  // permanently required contents (the survivor shadow: those a prune keeps)
+	surv                     *rgEval // DF17: the same selection's closure after a prune, while SurvivorWeight prices it
 }
 
 func newRGEval(g *rgGraph, sel []int32) *rgEval {
+	live := make([]bool, len(g.nodes))
+	for i, nd := range g.nodes {
+		live[i] = nd.live
+	}
+	e := newRGEvalLive(g, sel, live)
+	if g.pol.SurvivorWeight > 0 && g.survives != nil {
+		e.surv = newRGEvalLive(g, sel, g.survives)
+	}
+	return e
+}
+
+// newRGEvalLive is an evaluation whose permanent requirements are the given contents. The survivor
+// shadow uses it for byte accounting only: it never prices reads.
+func newRGEvalLive(g *rgGraph, sel []int32, live []bool) *rgEval {
 	n := len(g.nodes)
-	e := &rgEval{g: g, sel: make([]int32, n), req: make([]int32, n), ref: slices.Clone(g.ext), users: make([][]int32, n),
+	e := &rgEval{g: g, sel: make([]int32, n), req: make([]int32, n), ref: slices.Clone(g.ext), users: make([][]int32, n), live: live,
 		metaOf: make([]int64, n), wrOf: make([]int64, n), rc: make([]float64, n), rcOK: make([]bool, n), wh: make([]float64, n), queued: make([]bool, n), dep: make([]int8, n), depOK: make([]bool, n), tmp: newRGTouch()}
 	for c, r := range e.ref {
 		if r > 0 {
@@ -76891,7 +76967,7 @@ func newRGEval(g *rgGraph, sel []int32) *rgEval {
 		e.sel[i] = -1
 	}
 	for i, nd := range g.nodes {
-		if nd.live || nd.extDep > 0 {
+		if live[i] || nd.extDep > 0 {
 			e.req[i]++ // a permanent requirement; its selection's closure is added below
 		}
 	}
@@ -76960,7 +77036,7 @@ func (e *rgEval) updMeta(v int32) {
 	nd := e.g.nodes[v]
 	if e.req[v] > 0 && e.sel[v] >= 0 {
 		o := e.opt(v)
-		if o.kind != rgCDC || e.req[v] > 1 || !nd.live && e.req[v] > 0 || nd.extDep > 0 {
+		if o.kind != rgCDC || e.req[v] > 1 || !e.live[v] && e.req[v] > 0 || nd.extDep > 0 {
 			m = o.meta
 		}
 	}
@@ -77017,6 +77093,9 @@ func (e *rgEval) set(v int32, o int32) {
 	}
 	e.evals++
 	e.setRaw(v, o)
+	if e.surv != nil {
+		e.surv.setRaw(v, o)
+	}
 	e.invalidate(v)
 }
 
@@ -77195,10 +77274,28 @@ func (e *rgEval) lift(part []int32, budget int64) bool {
 
 func (e *rgEval) readCost(v int32) float64 {
 	if !e.rcOK[v] {
-		e.rc[v] = e.g.sparseCost(e, v)
-		e.wh[v] = 0
-		if p := e.g.pol; p.WholeWeight > 0 || p.WholeBudget > 0 {
-			e.wh[v] = e.g.wholeCost(e, v)
+		p, mm := e.g.pol, &e.g.readMemo
+		whole := p.WholeWeight > 0 || p.WholeBudget > 0
+		key := e.closureKey(v)
+		if c, ok := mm.m[string(key)]; key != nil && ok && (c.hasWhole || !whole) {
+			mm.hits++
+			e.rc[v], e.wh[v] = c.sparse, 0
+			if whole {
+				e.wh[v] = c.whole
+			}
+		} else {
+			mm.miss++
+			e.rc[v] = e.g.sparseCost(e, v)
+			e.wh[v] = 0
+			if whole {
+				e.wh[v] = e.g.wholeCost(e, v)
+			}
+			if key != nil {
+				if mm.m == nil || len(mm.m) >= rgReadMemoMax {
+					mm.m = make(map[string]rgReadCosts)
+				}
+				mm.m[string(key)] = rgReadCosts{e.rc[v], e.wh[v], whole}
+			}
 		}
 		e.rcOK[v] = true
 		e.rsum += e.weight(v) * e.rc[v]
@@ -77312,6 +77409,9 @@ func (e *rgEval) objective() float64 {
 	if p.ReadWeight > 0 || p.WholeWeight > 0 {
 		j += p.ReadWeight * e.readSum()
 		j += p.WholeWeight * e.wsum
+	}
+	if e.surv != nil {
+		j += p.SurvivorWeight * float64(e.surv.bytes)
 	}
 	return j
 }
@@ -77577,6 +77677,8 @@ func (s *Store) rgBuild(ctx context.Context, pol OptimizePolicy) (*rgGraph, erro
 	}
 	var outside []manifestV1
 	newestT := map[string]time.Time{}
+	latest := map[string]int32{}
+	versions := map[string]map[int32]bool{}
 	err := s.eachLiveManifest(nil, func(lm liveMan) error {
 		if err := ctx.Err(); err != nil {
 			return err
@@ -77589,52 +77691,37 @@ func (s *Store) rgBuild(ctx context.Context, pol OptimizePolicy) (*rgGraph, erro
 			outside = append(outside, lm.man)
 			return nil
 		}
-		k := lm.bucket + "\x00" + lm.key
-		if t, ok := newestT[k]; !ok || lm.man.CreatedAt.After(t) {
-			newestT[k] = lm.man.CreatedAt
-		}
-		if i, ok := g.idx[sha]; ok {
+		i, ok := g.idx[sha]
+		if ok {
 			if lm.man.CreatedAt.Before(g.nodes[i].obj.t) {
 				g.nodes[i].obj.t = lm.man.CreatedAt
 			}
-			return nil
+		} else {
+			i = int32(len(g.nodes))
+			g.idx[sha] = i
+			g.nodes = append(g.nodes, &rgNode{sha: sha, size: lm.man.TotalLength, live: true,
+				obj: &authObj{sha: sha, man: lm.man, bucket: lm.bucket, key: lm.key, t: lm.man.CreatedAt}})
 		}
-		g.idx[sha] = int32(len(g.nodes))
-		g.nodes = append(g.nodes, &rgNode{sha: sha, size: lm.man.TotalLength, live: true,
-			obj: &authObj{sha: sha, man: lm.man, bucket: lm.bucket, key: lm.key, t: lm.man.CreatedAt}})
+		k := lm.bucket + "\x00" + lm.key
+		if versions[k] == nil {
+			versions[k] = map[int32]bool{}
+		}
+		versions[k][i] = true
+		if t, ok := newestT[k]; !ok || lm.man.CreatedAt.After(t) {
+			newestT[k], latest[k] = lm.man.CreatedAt, i
+		}
 		return nil
 	})
 	if err != nil {
 		return nil, err
 	}
 	// The newest version of each history (a key with several contents) keeps CDC under the default order.
-	if pol.Order == "newest" {
-		latest := map[string]int32{}
-		lt := map[string]time.Time{}
-		versions := map[string]map[int32]bool{}
-		_ = s.eachLiveManifest(func(bucket, key string) bool { return !scoped || inScope(bucket, key) }, func(lm liveMan) error {
-			k := lm.bucket + "\x00" + lm.key
-			sha, err := decodeHexSHA256(lm.man.ObjectSHA256)
-			if err != nil {
-				return nil
-			}
-			i, ok := g.idx[sha]
-			if !ok {
-				return nil
-			}
-			if versions[k] == nil {
-				versions[k] = map[int32]bool{}
-			}
-			versions[k][i] = true
-			if t, ok := lt[k]; !ok || lm.man.CreatedAt.After(t) {
-				latest[k], lt[k] = i, lm.man.CreatedAt
-			}
-			return nil
-		})
-		for k, i := range latest {
-			if len(versions[k]) > 1 {
-				g.nodes[i].newest = true
-			}
+	// Every key's newest version survives a prune (DF17's horizon refines this per family later).
+	g.survives = make([]bool, len(g.nodes))
+	for k, i := range latest {
+		g.survives[i] = true
+		if pol.Order == "newest" && len(versions[k]) > 1 {
+			g.nodes[i].newest = true
 		}
 	}
 	// Records: current forms, and the records only other records name (pure intermediates).
@@ -79070,6 +79157,57 @@ func (g *rgGraph) partition() {
 	}
 }
 
+// markSurvivors fixes the contents the survivor horizon keeps after a prune. Every key's newest
+// version survives; with SurvivorKeep, only the newest SurvivorKeep of those survive in each candidate
+// family (live contents connected through the bases of their options). Release histories stored under
+// distinct keys are pruned that way: the family is the history, creation time its order. O(options).
+func (g *rgGraph) markSurvivors() {
+	n := len(g.nodes)
+	g.survives = append(g.survives, make([]bool, n-len(g.survives))...)
+	for i, nd := range g.nodes {
+		g.survives[i] = g.survives[i] && nd.live
+	}
+	k := g.pol.SurvivorKeep
+	if k <= 0 {
+		return
+	}
+	parent := make([]int32, n)
+	for i := range parent {
+		parent[i] = int32(i)
+	}
+	find := func(x int32) int32 {
+		for parent[x] != x {
+			parent[x] = parent[parent[x]]
+			x = parent[x]
+		}
+		return x
+	}
+	for i, nd := range g.nodes {
+		for _, o := range nd.opts {
+			for _, b := range o.bases {
+				if ra, rb := find(int32(i)), find(b); ra != rb {
+					parent[max(ra, rb)] = min(ra, rb)
+				}
+			}
+		}
+	}
+	fam := map[int32][]int32{}
+	for i := range g.nodes {
+		if g.survives[i] {
+			r := find(int32(i))
+			fam[r] = append(fam[r], int32(i))
+		}
+	}
+	for _, vs := range fam {
+		slices.SortFunc(vs, func(a, b int32) int {
+			return cmp.Or(g.nodes[b].obj.t.Compare(g.nodes[a].obj.t), bytes.Compare(g.nodes[a].sha[:], g.nodes[b].sha[:]))
+		})
+		for _, v := range vs[min(k, len(vs)):] {
+			g.survives[v] = false
+		}
+	}
+}
+
 func (g *rgGraph) currentSel() []int32 {
 	sel := make([]int32, len(g.nodes))
 	for i, nd := range g.nodes {
@@ -79101,6 +79239,9 @@ func (e *rgEval) allowed(v, o int32) bool {
 		return false
 	}
 	if e.g.pol.Order == "newest" && nd.newest && opt.kind != rgCDC && !opt.cur {
+		return false
+	}
+	if e.g.pol.survivorCDC && e.g.survives[v] && opt.kind != rgCDC && !opt.cur {
 		return false
 	}
 	if !opt.cur && (e.noRep && opt.kind == rgRep || e.noCanon && opt.canon || e.noSplice && opt.splice) {
@@ -79633,6 +79774,9 @@ type OptimizeState struct {
 	Required         int     `json:"required_nodes"`
 	WriteBytes       int64   `json:"write_bytes"`
 	Objective        float64 `json:"objective"`
+	SurvivorBytes    int64   `json:"survivor_bytes"` // DF17: closure the selection keeps after a prune to the survivors
+	Survivors        int     `json:"survivors"`
+	SurvivorPinned   int     `json:"survivor_pinned"` // superseded contents survivors still depend on
 }
 
 func (e *rgEval) state(name string, whole bool) OptimizeState {
@@ -79645,6 +79789,21 @@ func (e *rgEval) state(name string, whole bool) OptimizeState {
 		if r > 0 {
 			st.LogicalBytes += g.clen[c]
 			st.Components++
+		}
+	}
+	if g.survives != nil {
+		sv := e.surv
+		if sv == nil {
+			sv = newRGEvalLive(g, e.sel, g.survives)
+		}
+		st.SurvivorBytes = sv.bytes
+		for v, r := range sv.req {
+			switch {
+			case g.survives[v]:
+				st.Survivors++
+			case r > 0 && g.nodes[v].live:
+				st.SurvivorPinned++
+			}
 		}
 	}
 	var live int
@@ -80193,6 +80352,7 @@ func (s *Store) AuthorityOptimize(ctx context.Context, pol OptimizePolicy) (Opti
 	rep.CandidateSeconds = time.Since(t0).Seconds()
 	rep.Encodes, rep.EncodeSeconds = g.encs, float64(g.encNS)/1e9
 	rep.SkippedTargets = g.skipped
+	g.markSurvivors()
 	g.partition()
 	// CDC reads anchor the read budget: price each live node's CDC option alone.
 	cdc := g.currentSel()
@@ -80422,6 +80582,7 @@ func (s *Store) optimizeWithMemo(ctx context.Context, pol OptimizePolicy) (Optim
 // Every record is proven against the durable store first; a node that fails keeps its current record, and
 // anything planned on it waits for a base record that satisfies (a) or fails too.
 func (g *rgGraph) apply(ctx context.Context, e *rgEval, rep *OptimizeReport) error {
+	g.readMemo = rgReadMemo{} // publication can materialize options the cached closures read
 	s := g.s
 	files, err := s.authFiles()
 	if err != nil {

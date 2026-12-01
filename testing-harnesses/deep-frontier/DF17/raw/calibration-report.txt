@@ -1,0 +1,27 @@
+lanes 277 from 7 batches, 55 families
+  pack prediction within 0.5%: 229/277
+  pack prediction within 2.0%: 249/277
+  pack prediction within 10.0%: 272/277
+  >=2% misses: 28; all over-predictions: False; largest store among them 274432 B
+  signed pack error median +0.0000, mean |error| 0.0141
+  over-prediction on those: median 9045 B, max 21282 B
+
+whole-store allocation, leave-one-family-out offset (non-pack files)
+  uncalibrated mean |error| 0.0491, median 0.0137
+  held-out-family calibrated mean |error| 0.0087, median 0.0024, within 1%: 238/277
+  non-pack allocation: median 28672 B, range 24576-53248 B
+  non-pack spread across lanes of one family: median 0 B, max 16384 B
+
+lane-pair decisions (measured >= 1 block apart): predicted order agrees 282, disagrees 8, ties skipped 214
+  flip geosphere archive vs archive: measured -4096 B, predicted +0 B
+  flip emoji-db delta vs delta-span512: measured -4096 B, predicted +4131 B
+  flip emoji-db delta vs delta-program64: measured -4096 B, predicted +12290 B
+  flip emoji-db delta vs mixed-program64: measured -4096 B, predicted +12290 B
+  flip emoji-db delta-span512 vs mixed: measured +4096 B, predicted -4131 B
+  flip emoji-db delta-program64 vs mixed: measured +4096 B, predicted -12290 B
+  flip emoji-db mixed vs mixed-program64: measured -4096 B, predicted +12290 B
+  flip emoji-db delta vs delta-dict: measured -4096 B, predicted +0 B
+
+read model (modeled cold 4 KiB µs)
+  vs measured isolated cold 4 KiB p50 (146 lanes): spearman 0.851, median measured/modeled 1.80
+  vs measured warm 4 KiB p50 (262 lanes): spearman 0.638, median measured/modeled 0.27
