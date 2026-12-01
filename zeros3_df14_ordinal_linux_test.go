@@ -10,13 +10,16 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"reflect"
 	"runtime"
 	"slices"
+	"strings"
 	"sync"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -76,6 +79,16 @@ func TestDF14OrdinalExact(t *testing.T) {
 			// Tiny sorted spills exercise all intermediate merge passes.
 			_, err := buildOrdinalLocator(t.Context(), dir, fb06Format(t, dir), 7)
 			mustOK(t, err)
+			path := filepath.Join(dir, locatorOrdinalName)
+			fromSpills, err := os.ReadFile(path)
+			mustOK(t, err)
+			_, err = buildOrdinalLocator(t.Context(), dir, fb06Format(t, dir), max(1, n+32))
+			mustOK(t, err)
+			onePass, err := os.ReadFile(path)
+			mustOK(t, err)
+			if !bytes.Equal(fromSpills, onePass) {
+				t.Fatal("sort working-set or merge order changed the generation bytes")
+			}
 			old := df14Open(t, dir, "canonical")
 			store := df14Open(t, dir, "ordinals")
 			defer old.Close()
@@ -190,6 +203,47 @@ func df14OrdinalBuildReceipt(t *testing.T, dir, family, lane string, batch int) 
 	done, peak := make(chan struct{}), make(chan uint64, 1)
 	go df4HeapPeak(done, peak)
 	io, cpu, wall := satCounterFile("/proc/self/io"), fb13CPU(), time.Now()
+	var scratch, predecessor int64
+	oldHook := testHook
+	testHook = func(point string) {
+		if oldHook != nil {
+			oldHook(point)
+		}
+		if point != hookLocatorBeforePublish {
+			return
+		}
+		err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+			if err != nil || path == dir {
+				return err
+			}
+			rel, err := filepath.Rel(dir, path)
+			if err != nil {
+				return err
+			}
+			top, _, _ := strings.Cut(rel, string(os.PathSeparator))
+			if strings.HasPrefix(top, ".locator-ord-") || strings.HasPrefix(top, ".locator-ord1-") || top == locatorOrdinalName {
+				if d.Type().IsRegular() {
+					info, err := d.Info()
+					if err != nil {
+						return err
+					}
+					block := info.Sys().(*syscall.Stat_t).Blocks * 512
+					if top == locatorOrdinalName {
+						predecessor += block
+					} else {
+						scratch += block
+					}
+				}
+				return nil
+			}
+			if d.IsDir() {
+				return filepath.SkipDir
+			}
+			return nil
+		})
+		mustOK(t, err)
+	}
+	defer func() { testHook = oldHook }()
 	_, err := buildOrdinalLocator(t.Context(), dir, fb06Format(t, dir), batch)
 	close(done)
 	high := <-peak
@@ -199,6 +253,7 @@ func df14OrdinalBuildReceipt(t *testing.T, dir, family, lane string, batch int) 
 	df0Log(t, "DF14_BUILD_ORDINAL", map[string]any{"family": family, "mode": lane, "run_records": batch,
 		"wire_bytes": wire, "allocated": alloc, "wall_ns": time.Since(wall).Nanoseconds(), "cpu_ns": (fb13CPU() - cpu).Nanoseconds(),
 		"heap_start": before.HeapAlloc, "peak_heap": high, "allocated_heap": after.TotalAlloc - before.TotalAlloc,
+		"staging_allocated_at_publish": scratch, "prior_generation_allocated": predecessor,
 		"io": satDiff(io, satCounterFile("/proc/self/io"))})
 }
 
@@ -256,6 +311,11 @@ func TestDF14OrdinalOldReader(t *testing.T) {
 func FuzzDF14OrdinalFile(f *testing.F) {
 	dir := f.TempDir()
 	format := storeFormat{StoreID: "df14-fuzz", StoreFormatVersion: storeFormatVersionManaged}
+	for tier := range numTiers {
+		if err := os.MkdirAll(tierPackDir(dir, tier), 0755); err != nil {
+			f.Fatal(err)
+		}
+	}
 	if _, err := buildOrdinalLocator(context.Background(), dir, format, 8); err != nil {
 		f.Fatal(err)
 	}
@@ -283,4 +343,121 @@ func FuzzDF14OrdinalFile(f *testing.F) {
 			t.Fatal("file authorized content absent from the pack inventory")
 		}
 	})
+}
+
+func TestDF14UpdateLifecycle(t *testing.T) {
+	const n = 131073
+	dir := df14MetadataFixture(t, n, 8192, true)
+	format := fb06Format(t, dir)
+	df14BuildV2(t, dir, format, "tiny-relocation-before", "metadata")
+	df14OrdinalBuildReceipt(t, dir, "tiny-relocation-before", "metadata", locatorOrdinalRunRecords)
+	ordinalPath := filepath.Join(dir, locatorOrdinalName)
+	_, prior := df14FileAllocation(t, ordinalPath)
+	s := df14Open(t, dir, "ordinals")
+	loc, ok := s.packLookup(df14Digest(n - 1))
+	if !ok {
+		t.Fatal("small pack was absent before relocation")
+	}
+	p := s.packSnap().packs[loc.pack]
+	if p.records != 2 {
+		t.Fatalf("control moves exactly two indexed locations, got %d", p.records)
+	}
+	mustOK(t, s.movePack(p.id, tierHot, tierWarm))
+	if after, found := s.packLookup(df14Digest(n - 1)); !found || after.tier != tierWarm {
+		t.Fatal("live locator did not use exact relocated pack")
+	}
+	format = s.formatSnapshot()
+	mustOK(t, s.Close())
+	s, err := openStoreWithFeatures(dir, true, true, false, false, false, storeResearch{locatorOrdinals: true})
+	mustOK(t, err)
+	if s.locatorFromGeneration.Load() {
+		t.Fatal("relocation did not fence the previous immutable generation")
+	}
+	if loc, found := s.packLookup(df14Digest(n - 1)); !found || loc.tier != tierWarm {
+		t.Fatal("stale generation fallback lost the relocated key")
+	}
+	mustOK(t, s.Close())
+
+	df14BuildV2(t, dir, format, "tiny-relocation-rebuild", "metadata")
+	df14OrdinalBuildReceipt(t, dir, "tiny-relocation-rebuild", "metadata", locatorOrdinalRunRecords)
+	_, after := df14FileAllocation(t, ordinalPath)
+	s = df14Open(t, dir, "ordinals")
+	defer s.Close()
+	if loc, found := s.packLookup(df14Digest(n - 1)); !found || loc.tier != tierWarm || s.packSnap().distinct() != n {
+		t.Fatal("rebuilt generation differs from canonical live identities")
+	}
+	df0Log(t, "DF14_RELOCATION", map[string]any{"moved_records": p.records, "population": n,
+		"old_ordinal_allocated": prior, "new_ordinal_allocated": after, "rename_coexistence_lower_bound": prior + after,
+		"stale_generation_refused": true})
+}
+
+func TestDF14NativeGC(t *testing.T) {
+	items := df12Generated()["synthetic-edit-move"]
+	l := df14Seed(t, "ordinal-native-gc", "cdc", items)
+	snapshot := df14Snapshot(t, l)
+	format := l.s.formatSnapshot()
+	l.close()
+	_, err := buildOrdinalLocator(t.Context(), l.dir, format, 32)
+	mustOK(t, err)
+	l.s = df14Open(t, l.dir, "ordinals")
+	defer l.close()
+	for _, object := range items[:len(items)-1] {
+		mustOK(t, l.s.DeleteObject("b", object.key))
+		delete(l.want, object.key)
+	}
+	l.offline(func() {
+		_, err := pruneHistoryStore(l.dir, historyPruneOptions{Bucket: "b", KeepLast: pruneKeep(0)}, true)
+		mustOK(t, err)
+	})
+	_, err = l.s.finishAuthorityArchivePlacement(t.Context(), 0, true, 0)
+	mustOK(t, err)
+	l.verifyOK("ordinal native snapshot-pinned roots")
+	mustOK(t, l.s.deleteSnapshot(snapshot))
+	_, err = l.s.finishAuthorityArchivePlacement(t.Context(), 0, true, 0)
+	mustOK(t, err)
+	l.close()
+	l.s, err = openStoreWithFeatures(l.dir, true, true, false, false, false, storeResearch{locatorOrdinals: true})
+	mustOK(t, err)
+	if l.s.locatorFromGeneration.Load() {
+		t.Fatal("stale ordinal generation was accepted after GC")
+	}
+	l.verifyOK("ordinal native post-GC closure")
+	l.exact("ordinal native retained identity")
+}
+
+func TestDF14OrdinalPackRowCorruption(t *testing.T) {
+	dir := df14MetadataFixture(t, 400, 100, true)
+	_, err := buildOrdinalLocator(t.Context(), dir, fb06Format(t, dir), 32)
+	mustOK(t, err)
+	s := df14Open(t, dir, "ordinals")
+	defer s.Close()
+	sum := df14Digest(0)
+	loc, hit := s.packLookup(sum)
+	if !hit {
+		t.Fatal("expected repeat identity")
+	}
+	p := s.packSnap().packs[loc.pack]
+	f, err := os.OpenFile(p.path, os.O_RDWR, 0600)
+	mustOK(t, err)
+	entries, _, err := readPackLayout(f, p.size)
+	mustOK(t, err)
+	identity, err := readPackIndexIdentity(f, p.size)
+	mustOK(t, err)
+	at := slices.IndexFunc(entries, func(e packEntry) bool { return e.sha == sum })
+	if at < 0 {
+		t.Fatal("native pack did not contain its reported identity")
+	}
+	row := int64(identity.offset) + int64(at)*packIndexEntrySize
+	_, err = f.WriteAt([]byte{sum[0] ^ 1}, row)
+	mustOK(t, err)
+	mustOK(t, f.Close())
+	next, found := s.packLookup(sum)
+	if !found || next.pack == loc.pack || s.packSnap().levels[0].disk.fallback.Load() == nil {
+		t.Fatal("pack-row corruption did not recover the exact duplicate through native indexes")
+	}
+	got, err := s.casRead(sum)
+	mustOK(t, err)
+	if sha256.Sum256(got) != sum {
+		t.Fatal("wrong bytes after pack-row corruption")
+	}
 }

@@ -4,6 +4,7 @@ package main
 
 import (
 	"crypto/sha256"
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -67,10 +68,10 @@ func df14Inventory(t *testing.T, l *authLab, family, mode, state string, objects
 			cat = "similarity"
 		case strings.Contains(cat, "snapshot"):
 			cat = "snapshot"
+		case strings.Contains(rel, "namespace-") || strings.Contains(rel, "metadata-page"):
+			cat = "namespace"
 		case strings.Contains(cat, "journal"):
 			cat = "journal"
-		case strings.HasPrefix(cat, "namespace"):
-			cat = "namespace"
 		case strings.Contains(rel, "manifests"):
 			cat = "manifest"
 		case filepath.Ext(path) == ".body":
@@ -137,6 +138,31 @@ func df14Inventory(t *testing.T, l *authLab, family, mode, state string, objects
 		"locator_distinct": st.distinct(), "manifest_chunk_edges": manifestRefs, "visible_authority_records": bodies,
 		"embedded_root_bytes": rootBytes, "rep_recipe_bytes": repBytes, "structural_edges": edgeCount, "visible_rep_roots": graphs,
 		"allocated": total})
+}
+
+func TestDF14NamespaceAccounting(t *testing.T) {
+	l := newAuthLab(t)
+	l.s.writeBinaryManifests = true
+	secret := sha256.Sum256([]byte("DF14 namespace fixture"))
+	mustOK(t, os.WriteFile(filepath.Join(l.dir, "journal", "metadata-page-key"), secret[:], 0600))
+	l.s.writeMetadataPages = true
+	var visible []df0Object
+	for version := range 3 {
+		for i := range 80 {
+			key := fmt.Sprintf("version/norm-%03d", i)
+			data := []byte(fmt.Sprintf("independent small version body %d for key %d", version, i))
+			l.put(key, data)
+			if version == 2 {
+				visible = append(visible, df0Object{key: key, raw: data})
+			}
+		}
+	}
+	df14Snapshot(t, l)
+	mustOK(t, l.s.nsConsolidate(true))
+	pages, err := l.s.verifyMetadataPages()
+	mustOK(t, err)
+	df14Inventory(t, l, "namespace-history", "existing-paged", "240-versions", visible)
+	df0Log(t, "DF14_NAMESPACE", map[string]any{"visible": len(visible), "input_versions": 240, "page_geometry": pages})
 }
 
 func df14Seed(t *testing.T, family, lane string, objects []df0Object) *authLab {

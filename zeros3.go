@@ -6104,6 +6104,25 @@ type ordinalRunReader struct {
 	row  locatorOrdinalRow
 }
 
+type ordinalSpill struct {
+	path string
+	rows uint64
+}
+
+type ordinalSpills []ordinalSpill
+
+func (q ordinalSpills) Len() int           { return len(q) }
+func (q ordinalSpills) Less(i, j int) bool { return q[i].rows < q[j].rows }
+func (q ordinalSpills) Swap(i, j int)      { q[i], q[j] = q[j], q[i] }
+func (q *ordinalSpills) Push(v any)        { *q = append(*q, v.(ordinalSpill)) }
+func (q *ordinalSpills) Pop() any {
+	i := len(*q) - 1
+	out := (*q)[i]
+	(*q)[i] = ordinalSpill{}
+	*q = (*q)[:i]
+	return out
+}
+
 type ordinalMergeQueue []*ordinalRunReader
 
 func (q ordinalMergeQueue) Len() int           { return len(q) }
@@ -6239,7 +6258,7 @@ func buildOrdinalLocator(ctx context.Context, root string, format storeFormat, r
 		defer f.Close()
 		s[i] = ordinalSection{file: f, buf: bufio.NewWriterSize(f, 32<<10), capacity: locatorGenerationPage * width}
 	}
-	var spills []string
+	var spills ordinalSpills
 	batch := make([]locatorOrdinalRow, 0, runRecords)
 	spill := func() error {
 		if len(batch) == 0 {
@@ -6250,7 +6269,7 @@ func buildOrdinalLocator(ctx context.Context, root string, format storeFormat, r
 		if err != nil {
 			return err
 		}
-		spills = append(spills, f.Name())
+		spills = append(spills, ordinalSpill{f.Name(), uint64(len(batch))})
 		defer f.Close()
 		w := bufio.NewWriterSize(f, 64<<10)
 		for _, r := range batch {
@@ -6308,29 +6327,39 @@ func buildOrdinalLocator(ctx context.Context, root string, format storeFormat, r
 	if err := spill(); err != nil {
 		return 0, err
 	}
+	heap.Init(&spills)
 	for len(spills) > locatorOrdinalFanIn {
-		var next []string
-		for len(spills) > 0 {
-			group := spills[:min(len(spills), locatorOrdinalFanIn)]
-			spills = spills[len(group):]
-			f, err := os.CreateTemp(dir, "merge-")
-			if err != nil {
+		// Fit the final merge's fan-in using the shortest runs first. In
+		// particular, a tail run crossing the limit need only merge with
+		// one run, rather than making the whole catalog spill twice.
+		arity := 2 + (len(spills)-locatorOrdinalFanIn-1)%(locatorOrdinalFanIn-1)
+		group := make([]string, 0, arity)
+		var count uint64
+		for range arity {
+			spill := heap.Pop(&spills).(ordinalSpill)
+			group = append(group, spill.path)
+			count += spill.rows
+		}
+		f, err := os.CreateTemp(dir, "merge-")
+		if err != nil {
+			return 0, err
+		}
+		w := bufio.NewWriterSize(f, 64<<10)
+		err = mergeOrdinalRuns(ctx, group, func(row locatorOrdinalRow) error { _, err := w.Write(row[:]); return err })
+		err = errors.Join(err, w.Flush(), f.Close())
+		if err != nil {
+			return 0, err
+		}
+		heap.Push(&spills, ordinalSpill{f.Name(), count})
+		for _, path := range group {
+			if err := os.Remove(path); err != nil {
 				return 0, err
-			}
-			w := bufio.NewWriterSize(f, 64<<10)
-			err = mergeOrdinalRuns(ctx, group, func(row locatorOrdinalRow) error { _, err := w.Write(row[:]); return err })
-			err = errors.Join(err, w.Flush(), f.Close())
-			if err != nil {
-				return 0, err
-			}
-			next = append(next, f.Name())
-			for _, path := range group {
-				if err := os.Remove(path); err != nil {
-					return 0, err
-				}
 			}
 		}
-		spills = next
+	}
+	paths := make([]string, len(spills))
+	for i, spill := range spills {
+		paths[i] = spill.path
 	}
 	prefix := locatorPrefixBits(rows)
 	buckets := (1 << prefix) + 1
@@ -6349,7 +6378,7 @@ func buildOrdinalLocator(ctx context.Context, root string, format storeFormat, r
 		}
 		return nil
 	}
-	err = mergeOrdinalRuns(ctx, spills, func(row locatorOrdinalRow) error {
+	err = mergeOrdinalRuns(ctx, paths, func(row locatorOrdinalRow) error {
 		if haveLast && bytes.Equal(last[:32], row[:32]) {
 			prev, now := binary.LittleEndian.Uint32(last[32:]), binary.LittleEndian.Uint32(row[32:])
 			if !bytes.Equal(last[40:], row[40:]) || ordinalPack(ends, prev) == ordinalPack(ends, now) {

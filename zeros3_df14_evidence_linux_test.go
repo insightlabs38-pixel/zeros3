@@ -13,6 +13,7 @@ import (
 	"runtime"
 	"slices"
 	"strings"
+	"sync"
 	"syscall"
 	"testing"
 	"time"
@@ -178,12 +179,52 @@ func TestDF14Scale(t *testing.T) {
 						active++
 					}
 					df14LookupPanel(t, dir, family, profile, n, s.packLookup)
+					if n == 1048576 {
+						df14BatchPanel(t, family, profile, n, s.packSnap())
+					}
 				})
 			}
 			if active != 1 {
 				t.Fatal("ordinal panel did not run")
 			}
 		})
+	}
+}
+
+func df14BatchPanel(t *testing.T, family, profile string, population int, state *packState) {
+	t.Helper()
+	for _, workers := range []int{1, 4} {
+		var group sync.WaitGroup
+		start := make(chan struct{})
+		const width, batches = 64, 32
+		for i := range workers {
+			group.Go(func() {
+				var ids [width][32]byte
+				var hits [width]*locRec
+				for j := range ids {
+					ids[j] = df14Digest((i*161993 + j*11827) % population)
+					if j%2 != 0 {
+						ids[j][31] ^= 1
+					}
+				}
+				<-start
+				for range batches {
+					state.bestMany(ids[:], hits[:])
+					for j, hit := range hits {
+						if (hit != nil) != (j%2 == 0) || hit != nil && hit.sum != ids[j] {
+							t.Errorf("batched result %d differs from its exact query", j)
+							return
+						}
+					}
+				}
+			})
+		}
+		io, wall, cpu := satCounterFile("/proc/self/io"), time.Now(), fb13CPU()
+		close(start)
+		group.Wait()
+		df0Log(t, "DF14_BATCH", map[string]any{"family": family, "profile": profile, "workers": workers,
+			"requested": workers * width * batches, "elapsed_ns": time.Since(wall).Nanoseconds(),
+			"cpu_ns": (fb13CPU() - cpu).Nanoseconds(), "io": satDiff(io, satCounterFile("/proc/self/io"))})
 	}
 }
 
@@ -309,4 +350,24 @@ func TestDF14Alternatives(t *testing.T) {
 		}
 		df14PackPrototype(t, filepath.Join(t.TempDir(), fmt.Sprintf("experimental-%d.df14pack", j)), p)
 	}
+}
+
+func TestDF14MDNOpportunity(t *testing.T) {
+	root := os.Getenv("ZEROS3_DF14_MDN")
+	if root == "" {
+		t.Skip("set DF14 MDN corpus path")
+	}
+	objects := df12Inputs(t, root, []string{"mdn-5.5.0.json", "mdn-5.6.0.json", "mdn-5.7.0.json"})
+	l := df14Seed(t, "mdn-opportunity", "fine-small", objects)
+	l.close()
+	base, packs, _ := fb13Allocation(t, l.dir)
+	df14BuildV2(t, l.dir, fb06Format(t, l.dir), "mdn-opportunity", "fine-small")
+	tagged, _, _ := fb13Allocation(t, l.dir)
+	mustOK(t, os.Remove(filepath.Join(l.dir, locatorGenerationName)))
+	df14OrdinalBuildReceipt(t, l.dir, "mdn-opportunity", "fine-small", locatorOrdinalRunRecords)
+	ord, _, _ := fb13Allocation(t, l.dir)
+	l.s = df14Open(t, l.dir, "ordinals")
+	l.verifyOK("DF14 MDN original packs through ordinal locator")
+	l.exact("DF14 native MDN allocation probe")
+	df0Log(t, "DF14_MDN_OPPORTUNITY", map[string]any{"canonical": base, "tags": tagged, "ordinals": ord, "pack_allocation": packs})
 }

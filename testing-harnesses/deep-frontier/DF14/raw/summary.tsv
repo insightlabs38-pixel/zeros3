@@ -1,0 +1,239 @@
+columns	alloc	run	event	family	mode	profile	allocated	packs	manifests
+columns	build	run	event	family	mode	wire_bytes	allocated	heap_growth	wall_ns	wchar	write_bytes	staging_allocated_at_publish	prior_generation_allocated
+columns	open	run	event	family	profile	elapsed_ns	cpu_ns	resident_arrays	heap_delta	rss_bytes	rchar
+columns	lookup	run	event	family	profile	kind	temperature	count	p50_ns	p95_ns	cpu_ns	allocated_bytes	rchar	read_bytes
+columns	batch	run	event	family	profile	workers	requested	elapsed_ns	cpu_ns	rchar
+row	build	final-development	DF14_BUILD_V2	1024	metadata	66948	69632	0	1546249	66956	69632	-	-
+row	build	final-development	DF14_BUILD_ORDINAL	1024	metadata	11516	12288	0	2183199	68144	90112	-	-
+row	open	final-development	DF14_OPEN	1024	canonical	682759	398000	55664	106768	23130112	58618
+row	lookup	final-development	DF14_LOOKUP	1024	canonical	positive	advised-cold	384	80	110	73000	5400	112	0
+row	lookup	final-development	DF14_LOOKUP	1024	canonical	positive	warm	384	80	100	216000	5400	112	0
+row	lookup	final-development	DF14_LOOKUP	1024	canonical	negative	advised-cold	384	50	60	54000	5400	112	0
+row	lookup	final-development	DF14_LOOKUP	1024	canonical	negative	warm	384	50	51	50000	5400	112	0
+row	lookup	final-development	DF14_LOOKUP	1024	canonical	equal-tag-miss	advised-cold	384	80	100	70000	5400	112	0
+row	lookup	final-development	DF14_LOOKUP	1024	canonical	equal-tag-miss	warm	384	61	80	59000	5400	112	0
+row	open	final-development	DF14_OPEN	1024	generation	1177384	473000	55456	111824	21708800	129650
+row	lookup	final-development	DF14_LOOKUP	1024	generation	positive	advised-cold	384	80	110	73000	5416	117	0
+row	lookup	final-development	DF14_LOOKUP	1024	generation	positive	warm	384	70	91	63000	5416	117	0
+row	lookup	final-development	DF14_LOOKUP	1024	generation	negative	advised-cold	384	50	60	72000	5416	117	0
+row	lookup	final-development	DF14_LOOKUP	1024	generation	negative	warm	384	50	51	48000	5416	117	0
+row	lookup	final-development	DF14_LOOKUP	1024	generation	equal-tag-miss	advised-cold	384	80	110	68000	5416	117	0
+row	lookup	final-development	DF14_LOOKUP	1024	generation	equal-tag-miss	warm	384	61	81	57000	5416	117	0
+row	open	final-development	DF14_OPEN	1024	tags	1020387	366000	9376	60512	21635072	72307
+row	lookup	final-development	DF14_LOOKUP	1024	tags	positive	advised-cold	384	461	901	439000	54568	21621	61440
+row	lookup	final-development	DF14_LOOKUP	1024	tags	positive	warm	384	360	501	204000	54568	21621	0
+row	lookup	final-development	DF14_LOOKUP	1024	tags	negative	advised-cold	384	80	100	93000	54568	117	0
+row	lookup	final-development	DF14_LOOKUP	1024	tags	negative	warm	384	71	100	68000	54568	118	0
+row	lookup	final-development	DF14_LOOKUP	1024	tags	equal-tag-miss	advised-cold	384	461	811	384000	54568	21622	61440
+row	lookup	final-development	DF14_LOOKUP	1024	tags	equal-tag-miss	warm	384	360	471	195000	54568	21622	0
+row	open	final-development	DF14_OPEN	1024	ordinals	1047978	428000	3248	55016	22106112	16888
+row	lookup	final-development	DF14_LOOKUP	1024	ordinals	positive	advised-cold	384	801	1443	574000	56416	23158	77824
+row	lookup	final-development	DF14_LOOKUP	1024	ordinals	positive	warm	384	681	812	309000	56104	23158	0
+row	lookup	final-development	DF14_LOOKUP	1024	ordinals	negative	advised-cold	384	60	90	88000	5416	118	0
+row	lookup	final-development	DF14_LOOKUP	1024	ordinals	negative	warm	384	60	90	83000	5416	118	0
+row	lookup	final-development	DF14_LOOKUP	1024	ordinals	equal-tag-miss	advised-cold	384	802	1362	557000	56104	23158	77824
+row	lookup	final-development	DF14_LOOKUP	1024	ordinals	equal-tag-miss	warm	384	691	871	330000	56104	23158	0
+row	open	final-development	DF14_OPEN	1024	canonical	880125	537000	55664	111600	21716992	58624
+row	build	final-development	DF14_BUILD_ORDERED	1024	-	40971	45056	-	-	-	-	-	-
+row	lookup	final-development	DF14_LOOKUP	1024	ordered	positive	advised-cold	384	1832	3795	1014000	1057576	966145	45056
+row	lookup	final-development	DF14_LOOKUP	1024	ordered	positive	warm	384	1712	3615	846000	1057576	966146	0
+row	lookup	final-development	DF14_LOOKUP	1024	ordered	negative	advised-cold	384	3014	4487	1215000	1057576	966260	40960
+row	lookup	final-development	DF14_LOOKUP	1024	ordered	negative	warm	384	2154	4957	1712000	1057592	966260	0
+row	lookup	final-development	DF14_LOOKUP	1024	ordered	equal-tag-miss	advised-cold	384	1593	2184	819000	1057576	966135	45056
+row	lookup	final-development	DF14_LOOKUP	1024	ordered	equal-tag-miss	warm	384	1593	2013	682000	1057576	966135	0
+row	build	final-development	DF14_BUILD_V2	16384	metadata	1066540	1069056	0	3547574	1066548	1069056	-	-
+row	build	final-development	DF14_BUILD_ORDINAL	16384	metadata	181092	184320	0	10609722	1083664	1110016	-	-
+row	open	final-development	DF14_OPEN	16384	canonical	2124599	2433000	886404	963512	23953408	859030
+row	lookup	final-development	DF14_LOOKUP	16384	canonical	positive	advised-cold	384	100	210	92000	5416	124	0
+row	lookup	final-development	DF14_LOOKUP	16384	canonical	positive	warm	384	90	120	148000	5416	124	0
+row	lookup	final-development	DF14_LOOKUP	16384	canonical	negative	advised-cold	384	50	61	57000	5416	124	0
+row	lookup	final-development	DF14_LOOKUP	16384	canonical	negative	warm	384	50	60	54000	5416	124	0
+row	lookup	final-development	DF14_LOOKUP	16384	canonical	equal-tag-miss	advised-cold	384	100	211	95000	5416	124	0
+row	lookup	final-development	DF14_LOOKUP	16384	canonical	equal-tag-miss	warm	384	90	111	69000	5416	124	0
+row	open	final-development	DF14_OPEN	16384	generation	3704531	1841000	885520	969136	23441408	1186710
+row	lookup	final-development	DF14_LOOKUP	16384	generation	positive	advised-cold	384	100	230	89000	5416	127	0
+row	lookup	final-development	DF14_LOOKUP	16384	generation	positive	warm	384	80	110	67000	5416	127	0
+row	lookup	final-development	DF14_LOOKUP	16384	generation	negative	advised-cold	384	50	70	59000	5416	127	0
+row	lookup	final-development	DF14_LOOKUP	16384	generation	negative	warm	384	50	60	50000	5416	127	0
+row	lookup	final-development	DF14_LOOKUP	16384	generation	equal-tag-miss	advised-cold	384	91	200	83000	5416	127	0
+row	lookup	final-development	DF14_LOOKUP	16384	generation	equal-tag-miss	warm	384	80	100	64000	5416	127	0
+row	open	final-development	DF14_OPEN	16384	tags	2913779	1068000	148240	205504	23519232	269145
+row	lookup	final-development	DF14_LOOKUP	16384	tags	positive	advised-cold	384	792	57807	2242000	54568	21631	921600
+row	lookup	final-development	DF14_LOOKUP	16384	tags	positive	warm	384	430	591	224000	54568	21631	0
+row	lookup	final-development	DF14_LOOKUP	16384	tags	negative	advised-cold	384	90	210	79000	54568	127	0
+row	lookup	final-development	DF14_LOOKUP	16384	tags	negative	warm	384	80	110	78000	54568	127	0
+row	lookup	final-development	DF14_LOOKUP	16384	tags	equal-tag-miss	advised-cold	384	791	61062	2203000	54568	21631	921600
+row	lookup	final-development	DF14_LOOKUP	16384	tags	equal-tag-miss	warm	384	411	601	222000	54568	21631	0
+row	open	final-development	DF14_OPEN	16384	ordinals	3087471	1801000	50000	110640	22630400	138133
+row	lookup	final-development	DF14_LOOKUP	16384	ordinals	positive	advised-cold	384	1352	61633	2207000	56416	23167	1003520
+row	lookup	final-development	DF14_LOOKUP	16384	ordinals	positive	warm	384	821	1042	373000	56104	23167	0
+row	lookup	final-development	DF14_LOOKUP	16384	ordinals	negative	advised-cold	384	70	100	68000	5416	127	0
+row	lookup	final-development	DF14_LOOKUP	16384	ordinals	negative	warm	384	60	80	58000	5416	127	0
+row	lookup	final-development	DF14_LOOKUP	16384	ordinals	equal-tag-miss	advised-cold	384	1402	67232	2475000	56104	23167	991232
+row	lookup	final-development	DF14_LOOKUP	16384	ordinals	equal-tag-miss	warm	384	871	1141	473000	56104	23167	0
+row	open	final-development	DF14_OPEN	16384	canonical	3176486	3551000	886404	953088	23523328	859033
+row	build	final-development	DF14_BUILD_ORDERED	16384	-	661276	663552	-	-	-	-	-	-
+row	lookup	final-development	DF14_LOOKUP	16384	ordered	positive	advised-cold	384	3355	52769	2084000	1057576	975315	663552
+row	lookup	final-development	DF14_LOOKUP	16384	ordered	positive	warm	384	3054	4126	1731000	1057576	975315	0
+row	lookup	final-development	DF14_LOOKUP	16384	ordered	negative	advised-cold	384	2093	58038	1865000	1057576	975170	663552
+row	lookup	final-development	DF14_LOOKUP	16384	ordered	negative	warm	384	1933	3805	1517000	1057576	975170	0
+row	lookup	final-development	DF14_LOOKUP	16384	ordered	equal-tag-miss	advised-cold	384	2003	64247	1587000	1057576	975293	663552
+row	lookup	final-development	DF14_LOOKUP	16384	ordered	equal-tag-miss	warm	384	1753	2374	1050000	1057576	975294	0
+row	build	final-development	DF14_BUILD_V2	131072	metadata	8522268	8523776	6808552	34236742	8522276	8523776	-	-
+row	build	final-development	DF14_BUILD_ORDINAL	131072	metadata	1443668	1445888	2398704	68033170	9836612	8679424	-	-
+row	open	final-development	DF14_OPEN	131072	canonical	17686852	24883000	7079556	7313568	31367168	6822812
+row	lookup	final-development	DF14_LOOKUP	131072	canonical	positive	advised-cold	384	120	250	100000	5432	130	0
+row	lookup	final-development	DF14_LOOKUP	131072	canonical	positive	warm	384	90	120	69000	5432	130	0
+row	lookup	final-development	DF14_LOOKUP	131072	canonical	negative	advised-cold	384	60	170	68000	5432	130	0
+row	lookup	final-development	DF14_LOOKUP	131072	canonical	negative	warm	384	50	60	68000	5432	130	0
+row	lookup	final-development	DF14_LOOKUP	131072	canonical	equal-tag-miss	advised-cold	384	110	250	91000	5432	130	0
+row	lookup	final-development	DF14_LOOKUP	131072	canonical	equal-tag-miss	warm	384	90	110	67000	5432	130	0
+row	open	final-development	DF14_OPEN	131072	generation	11785323	6635000	7078672	7291704	30085120	7609692
+row	lookup	final-development	DF14_LOOKUP	131072	generation	positive	advised-cold	384	120	241	92000	5432	131	0
+row	lookup	final-development	DF14_LOOKUP	131072	generation	positive	warm	384	90	120	69000	5432	131	0
+row	lookup	final-development	DF14_LOOKUP	131072	generation	negative	advised-cold	384	60	90	62000	5432	131	0
+row	lookup	final-development	DF14_LOOKUP	131072	generation	negative	warm	384	50	61	52000	5432	131	0
+row	lookup	final-development	DF14_LOOKUP	131072	generation	equal-tag-miss	advised-cold	384	110	170	91000	5432	131	0
+row	lookup	final-development	DF14_LOOKUP	131072	generation	equal-tag-miss	warm	384	90	120	70000	5432	131	0
+row	open	final-development	DF14_OPEN	131072	tags	6376826	1983000	1180432	1243856	30466048	1317725
+row	lookup	final-development	DF14_LOOKUP	131072	tags	positive	advised-cold	384	101844	137658	7383000	54584	21635	1507328
+row	lookup	final-development	DF14_LOOKUP	131072	tags	positive	warm	384	531	1001	295000	54584	21635	0
+row	lookup	final-development	DF14_LOOKUP	131072	tags	negative	advised-cold	384	210	380	166000	54584	131	0
+row	lookup	final-development	DF14_LOOKUP	131072	tags	negative	warm	384	91	120	134000	54584	131	0
+row	lookup	final-development	DF14_LOOKUP	131072	tags	equal-tag-miss	advised-cold	384	101904	151348	7019000	54584	21635	1507328
+row	lookup	final-development	DF14_LOOKUP	131072	tags	equal-tag-miss	warm	384	591	1362	463000	54584	21635	0
+row	open	final-development	DF14_OPEN	131072	ordinals	7736433	3118000	394064	460864	23347200	531353
+row	lookup	final-development	DF14_LOOKUP	131072	ordinals	positive	advised-cold	384	126000	209876	9896000	56448	23171	2461696
+row	lookup	final-development	DF14_LOOKUP	131072	ordinals	positive	warm	384	1092	1943	543000	56120	23171	0
+row	lookup	final-development	DF14_LOOKUP	131072	ordinals	negative	advised-cold	384	200	351	126000	5432	131	0
+row	lookup	final-development	DF14_LOOKUP	131072	ordinals	negative	warm	384	80	110	98000	5432	131	0
+row	lookup	final-development	DF14_LOOKUP	131072	ordinals	equal-tag-miss	advised-cold	384	126761	215234	11037000	56120	23171	2461696
+row	lookup	final-development	DF14_LOOKUP	131072	ordinals	equal-tag-miss	warm	384	1322	2083	583000	56120	23171	0
+row	open	final-development	DF14_OPEN	131072	canonical	24281407	28226000	7079556	7303136	31285248	6822813
+row	build	final-development	DF14_BUILD_ORDERED	131072	-	5264742	5267456	-	-	-	-	-	-
+row	lookup	final-development	DF14_LOOKUP	131072	ordered	positive	advised-cold	384	57247	136856	7016000	1057592	970316	2486272
+row	lookup	final-development	DF14_LOOKUP	131072	ordered	positive	warm	384	2324	4177	1136000	1057592	970316	0
+row	lookup	final-development	DF14_LOOKUP	131072	ordered	negative	advised-cold	384	58137	129065	6780000	1057592	970540	2514944
+row	lookup	final-development	DF14_LOOKUP	131072	ordered	negative	warm	384	3285	4497	1366000	1057608	970540	0
+row	lookup	final-development	DF14_LOOKUP	131072	ordered	equal-tag-miss	advised-cold	384	56104	240543	13702000	1057592	970314	2494464
+row	lookup	final-development	DF14_LOOKUP	131072	ordered	equal-tag-miss	warm	384	3585	75153	5462000	1057592	970314	0
+row	build	final-development	DF14_BUILD_V2	1048576	metadata	68168092	68169728	63001976	407307579	68168108	68173824	-	-
+row	build	final-development	DF14_BUILD_ORDINAL	1048576	metadata	11544276	11546624	5525424	640658342	81951064	70688768	-	-
+row	open	final-development	DF14_OPEN	1048576	canonical	206645837	323198000	56624772	57992600	87498752	54533025
+row	lookup	final-development	DF14_LOOKUP	1048576	canonical	positive	advised-cold	384	451	791	231000	5432	135	0
+row	lookup	final-development	DF14_LOOKUP	1048576	canonical	positive	warm	384	100	201	114000	5432	135	0
+row	lookup	final-development	DF14_LOOKUP	1048576	canonical	negative	advised-cold	384	70	200	88000	5432	135	0
+row	lookup	final-development	DF14_LOOKUP	1048576	canonical	negative	warm	384	50	70	64000	5432	135	0
+row	lookup	final-development	DF14_LOOKUP	1048576	canonical	equal-tag-miss	advised-cold	384	230	480	201000	5432	135	0
+row	lookup	final-development	DF14_LOOKUP	1048576	canonical	equal-tag-miss	warm	384	100	150	86000	5432	135	0
+row	batch	final-development	DF14_BATCH	1048576	canonical	1	2048	83647	104000	135
+row	batch	final-development	DF14_BATCH	1048576	canonical	4	8192	156496	346000	135
+row	open	final-development	DF14_OPEN	1048576	generation	56663053	52926000	56623888	57982256	85291008	58993505
+row	lookup	final-development	DF14_LOOKUP	1048576	generation	positive	advised-cold	384	390	631	221000	5432	136	0
+row	lookup	final-development	DF14_LOOKUP	1048576	generation	positive	warm	384	100	200	81000	5432	136	0
+row	lookup	final-development	DF14_LOOKUP	1048576	generation	negative	advised-cold	384	70	211	70000	5432	136	0
+row	lookup	final-development	DF14_LOOKUP	1048576	generation	negative	warm	384	51	70	53000	5432	136	0
+row	lookup	final-development	DF14_LOOKUP	1048576	generation	equal-tag-miss	advised-cold	384	200	390	151000	5432	136	0
+row	lookup	final-development	DF14_LOOKUP	1048576	generation	equal-tag-miss	warm	384	100	170	79000	5432	136	0
+row	batch	final-development	DF14_BATCH	1048576	generation	1	2048	80252	88000	136
+row	batch	final-development	DF14_BATCH	1048576	generation	4	8192	141994	280000	136
+row	open	final-development	DF14_OPEN	1048576	tags	12423033	9273000	9437968	9485872	64516096	9706338
+row	lookup	final-development	DF14_LOOKUP	1048576	tags	positive	advised-cold	384	110727	132890	6241000	54584	21640	1589248
+row	lookup	final-development	DF14_LOOKUP	1048576	tags	positive	warm	384	761	1482	441000	54584	21640	0
+row	lookup	final-development	DF14_LOOKUP	1048576	tags	negative	advised-cold	384	340	571	197000	54584	136	0
+row	lookup	final-development	DF14_LOOKUP	1048576	tags	negative	warm	384	100	130	84000	54584	136	0
+row	lookup	final-development	DF14_LOOKUP	1048576	tags	equal-tag-miss	advised-cold	384	105890	126411	6718000	54584	21640	1589248
+row	lookup	final-development	DF14_LOOKUP	1048576	tags	equal-tag-miss	warm	384	711	1212	348000	54584	21640	0
+row	batch	final-development	DF14_BATCH	1048576	tags	1	2048	6990069	1450000	114824
+row	batch	final-development	DF14_BATCH	1048576	tags	4	8192	14037365	4996000	458888
+row	open	final-development	DF14_OPEN	1048576	ordinals	13143648	8102000	3146576	3213376	33505280	3283870
+row	lookup	final-development	DF14_LOOKUP	1048576	ordinals	positive	advised-cold	384	183226	245209	14025000	56448	23176	3006464
+row	lookup	final-development	DF14_LOOKUP	1048576	ordinals	positive	warm	384	1332	2464	701000	56120	23176	0
+row	lookup	final-development	DF14_LOOKUP	1048576	ordinals	negative	advised-cold	384	311	481	177000	5432	136	0
+row	lookup	final-development	DF14_LOOKUP	1048576	ordinals	negative	warm	384	80	120	107000	5432	136	0
+row	lookup	final-development	DF14_LOOKUP	1048576	ordinals	equal-tag-miss	advised-cold	384	169896	228514	10742000	56120	23176	3006464
+row	lookup	final-development	DF14_LOOKUP	1048576	ordinals	equal-tag-miss	warm	384	1332	2283	594000	56120	23176	0
+row	batch	final-development	DF14_BATCH	1048576	ordinals	1	2048	11982400	3373000	123016
+row	batch	final-development	DF14_BATCH	1048576	ordinals	4	8192	18098827	11495000	491656
+row	open	final-development	DF14_OPEN	1048576	canonical	405191852	507923000	56624772	57981288	88764416	54533026
+row	build	final-development	DF14_BUILD_ORDERED	1048576	-	42144809	42147840	-	-	-	-	-	-
+row	lookup	final-development	DF14_LOOKUP	1048576	ordered	positive	advised-cold	384	112269	132780	6753000	1057608	970981	2519040
+row	lookup	final-development	DF14_LOOKUP	1048576	ordered	positive	warm	384	4056	5718	1779000	1057592	970981	0
+row	lookup	final-development	DF14_LOOKUP	1048576	ordered	negative	advised-cold	384	112099	125719	6438000	1057608	970956	2793472
+row	lookup	final-development	DF14_LOOKUP	1048576	ordered	negative	warm	384	3755	5378	1502000	1057592	970956	0
+row	lookup	final-development	DF14_LOOKUP	1048576	ordered	equal-tag-miss	advised-cold	384	111989	133281	7299000	1057608	970995	2519040
+row	lookup	final-development	DF14_LOOKUP	1048576	ordered	equal-tag-miss	warm	384	3786	5699	1688000	1057592	970995	0
+row	build	final-development	DF14_BUILD_V2	tiny-relocation-before	metadata	8522428	8523776	6821960	26356747	8522436	8527872	-	-
+row	build	final-development	DF14_BUILD_ORDINAL	tiny-relocation-before	metadata	1443726	1445888	4193128	66898932	9836874	8679424	-	-
+row	build	final-development	DF14_BUILD_V2	tiny-relocation-rebuild	metadata	8522428	8523776	8916536	21594023	8522436	8523776	-	-
+row	build	final-development	DF14_BUILD_ORDINAL	tiny-relocation-rebuild	metadata	1443726	1445888	4538728	70006072	9836874	8679424	-	-
+row	alloc	final-confirmation-a	DF14_NATIVE_ALLOC	caniuse	cdc	canonical	839680	811008	0
+row	open	final-confirmation-a	DF14_OPEN	caniuse/cdc	canonical	1349924	555000	4396	9696	30044160	10638
+row	build	final-confirmation-a	DF14_BUILD_V2	caniuse	cdc	5432	8192	0	1080418	5440	8192	-	-
+row	alloc	final-confirmation-a	DF14_NATIVE_ALLOC	caniuse	cdc	tags	847872	811008	0
+row	open	final-confirmation-a	DF14_OPEN	caniuse/cdc	tags	1125635	513000	724	53184	32075776	11811
+row	build	final-confirmation-a	DF14_BUILD_ORDINAL	caniuse	cdc	1012	4096	0	1439949	5556	24576	-	-
+row	alloc	final-confirmation-a	DF14_NATIVE_ALLOC	caniuse	cdc	ordinals	843776	811008	0
+row	open	final-confirmation-a	DF14_OPEN	caniuse/cdc	ordinals	1112135	751000	236	47104	39710720	7391
+row	alloc	final-confirmation-a	DF14_NATIVE_ALLOC	caniuse	fine-small	canonical	2625536	2592768	0
+row	open	final-confirmation-a	DF14_OPEN	caniuse/fine-small	canonical	2100123	1098000	244588	-2979600	46227456	243335
+row	build	final-confirmation-a	DF14_BUILD_V2	caniuse	fine-small	295388	299008	507904	3216035	295396	299008	-	-
+row	alloc	final-confirmation-a	DF14_NATIVE_ALLOC	caniuse	fine-small	tags	2924544	2592768	0
+row	open	final-confirmation-a	DF14_OPEN	caniuse/fine-small	tags	2689382	1322000	40468	100352	42831872	269031
+row	build	final-confirmation-a	DF14_BUILD_ORDINAL	caniuse	fine-small	49912	53248	0	4039305	299780	315392	-	-
+row	alloc	final-confirmation-a	DF14_NATIVE_ALLOC	caniuse	fine-small	ordinals	2678784	2592768	0
+row	open	final-confirmation-a	DF14_OPEN	caniuse/fine-small	ordinals	1134248	610000	13220	63488	43642880	56802
+row	alloc	final-confirmation-a	DF14_NATIVE_ALLOC	hello	cdc	canonical	2379776	2351104	0
+row	open	final-confirmation-a	DF14_OPEN	hello/cdc	canonical	2041185	722000	6008	-6664	51265536	12271
+row	build	final-confirmation-a	DF14_BUILD_V2	hello	cdc	7416	8192	262144	1385667	7424	8192	-	-
+row	alloc	final-confirmation-a	DF14_NATIVE_ALLOC	hello	cdc	tags	2387968	2351104	0
+row	open	final-confirmation-a	DF14_OPEN	hello/cdc	tags	961789	421000	972	53504	56827904	13803
+row	build	final-confirmation-a	DF14_BUILD_ORDINAL	hello	cdc	1322	4096	0	1636586	7548	28672	-	-
+row	alloc	final-confirmation-a	DF14_NATIVE_ALLOC	hello	cdc	ordinals	2383872	2351104	0
+row	open	final-confirmation-a	DF14_OPEN	hello/cdc	ordinals	1202091	487000	298	47184	44740608	7709
+row	alloc	final-confirmation-a	DF14_NATIVE_ALLOC	hello	fine-small	canonical	5074944	5042176	0
+row	open	final-confirmation-a	DF14_OPEN	hello/fine-small	canonical	2357225	1763000	452668	-2750360	68788224	443581
+row	build	final-confirmation-a	DF14_BUILD_V2	hello	fine-small	545664	548864	0	2893399	545672	548864	-	-
+row	alloc	final-confirmation-a	DF14_NATIVE_ALLOC	hello	fine-small	tags	5623808	5042176	0
+row	open	final-confirmation-a	DF14_OPEN	hello/fine-small	tags	1040467	558000	75316	138992	58880000	269357
+row	build	final-confirmation-a	DF14_BUILD_ORDINAL	hello	fine-small	92612	94208	0	5895411	554308	573440	-	-
+row	alloc	final-confirmation-a	DF14_NATIVE_ALLOC	hello	fine-small	ordinals	5169152	5042176	0
+row	open	final-confirmation-a	DF14_OPEN	hello/fine-small	ordinals	967037	516000	25020	78416	57344000	99825
+row	build	final-confirmation-b	DF14_BUILD_ORDINAL	hello	fine-small	92612	94208	0	6565590	554316	573440	-	-
+row	alloc	final-confirmation-b	DF14_NATIVE_ALLOC	hello	fine-small	ordinals	5169152	5042176	0
+row	open	final-confirmation-b	DF14_OPEN	hello/fine-small	ordinals	1138485	647000	25020	78400	56619008	99818
+row	build	final-confirmation-b	DF14_BUILD_V2	hello	fine-small	545664	548864	0	3100680	545664	548864	-	-
+row	alloc	final-confirmation-b	DF14_NATIVE_ALLOC	hello	fine-small	tags	5623808	5042176	0
+row	open	final-confirmation-b	DF14_OPEN	hello/fine-small	tags	1073247	522000	75316	138992	55185408	269353
+row	alloc	final-confirmation-b	DF14_NATIVE_ALLOC	hello	fine-small	canonical	5074944	5042176	0
+row	open	final-confirmation-b	DF14_OPEN	hello/fine-small	canonical	2507507	1847000	452668	-2758016	64434176	443579
+row	build	final-confirmation-b	DF14_BUILD_ORDINAL	hello	cdc	1322	4096	32768	1553340	7548	28672	-	-
+row	alloc	final-confirmation-b	DF14_NATIVE_ALLOC	hello	cdc	ordinals	2383872	2351104	0
+row	open	final-confirmation-b	DF14_OPEN	hello/cdc	ordinals	944092	433000	298	46784	46850048	7710
+row	build	final-confirmation-b	DF14_BUILD_V2	hello	cdc	7416	8192	0	1036331	7424	8192	-	-
+row	alloc	final-confirmation-b	DF14_NATIVE_ALLOC	hello	cdc	tags	2387968	2351104	0
+row	open	final-confirmation-b	DF14_OPEN	hello/cdc	tags	1159847	925000	972	53456	68542464	13805
+row	alloc	final-confirmation-b	DF14_NATIVE_ALLOC	hello	cdc	canonical	2379776	2351104	0
+row	open	final-confirmation-b	DF14_OPEN	hello/cdc	canonical	1367179	674000	6008	-6136	65441792	12273
+row	build	final-confirmation-b	DF14_BUILD_ORDINAL	caniuse	fine-small	49912	53248	0	9468142	299780	315392	-	-
+row	alloc	final-confirmation-b	DF14_NATIVE_ALLOC	caniuse	fine-small	ordinals	2678784	2592768	0
+row	open	final-confirmation-b	DF14_OPEN	caniuse/fine-small	ordinals	1555793	973000	13220	63488	44916736	56805
+row	build	final-confirmation-b	DF14_BUILD_V2	caniuse	fine-small	295388	299008	0	2886088	295396	299008	-	-
+row	alloc	final-confirmation-b	DF14_NATIVE_ALLOC	caniuse	fine-small	tags	2924544	2592768	0
+row	open	final-confirmation-b	DF14_OPEN	caniuse/fine-small	tags	1211675	558000	40468	100352	46333952	269037
+row	alloc	final-confirmation-b	DF14_NATIVE_ALLOC	caniuse	fine-small	canonical	2625536	2592768	0
+row	open	final-confirmation-b	DF14_OPEN	caniuse/fine-small	canonical	1873773	1179000	244588	-2979024	50823168	243341
+row	build	final-confirmation-b	DF14_BUILD_ORDINAL	caniuse	cdc	1012	4096	0	1295711	5564	24576	-	-
+row	alloc	final-confirmation-b	DF14_NATIVE_ALLOC	caniuse	cdc	ordinals	843776	811008	0
+row	open	final-confirmation-b	DF14_OPEN	caniuse/cdc	ordinals	1091344	431000	236	47120	40697856	7401
+row	build	final-confirmation-b	DF14_BUILD_V2	caniuse	cdc	5432	8192	0	1238896	5440	8192	-	-
+row	alloc	final-confirmation-b	DF14_NATIVE_ALLOC	caniuse	cdc	tags	847872	811008	0
+row	open	final-confirmation-b	DF14_OPEN	caniuse/cdc	tags	1039876	732000	724	53200	41701376	11821
+row	alloc	final-confirmation-b	DF14_NATIVE_ALLOC	caniuse	cdc	canonical	839680	811008	0
+row	open	final-confirmation-b	DF14_OPEN	caniuse/cdc	canonical	1322112	464000	4396	10240	39407616	10661
+row	build	qualification	DF14_BUILD_V2	tiny-relocation-before	metadata	8522428	8523776	7359768	456006588	8522436	8523776	-	-
+row	build	qualification	DF14_BUILD_ORDINAL	tiny-relocation-before	metadata	1443726	1445888	4133384	653745909	9836882	8679424	8679424	0
+row	build	qualification	DF14_BUILD_V2	tiny-relocation-rebuild	metadata	8522428	8523776	8913160	383213102	8522436	8523776	-	-
+row	build	qualification	DF14_BUILD_ORDINAL	tiny-relocation-rebuild	metadata	1443726	1445888	4246824	620833542	9836874	8679424	8679424	1445888
+row	build	mdn-opportunity	DF14_BUILD_V2	mdn-opportunity	fine-small	2533320	2535424	0	14489066	2533336	2535424	-	-
+row	build	mdn-opportunity	DF14_BUILD_ORDINAL	mdn-opportunity	fine-small	424898	425984	16585456	23542624	2730454	2584576	2584576	0
