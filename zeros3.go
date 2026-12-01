@@ -1082,9 +1082,11 @@ func (s *Store) fireDirEvent(op, dir string) {
 
 // Shard directories known to exist with a durable directory entry in their
 // parent. The sets are bounded by the layout (256 + 65,536 bits) and are only
-// a fast path: a stale bit (the directory was removed by an administrative
-// operation) is detected by the failing rename, which clears it and creates
-// the directory again.
+// a fast path. Online compaction clears the bits of the directories it
+// empties and removes. A bit that is stale anyway (the directory was removed
+// by an administrative operation, or between a reader's check and its use) is
+// detected by the failing rename or by a second-level mkdir whose parent is
+// missing, which clear it and create the directories again.
 func (s *Store) aaReady(aa byte) bool { return s.shardAA[aa].Load() }
 func (s *Store) bbReady(aa, bb byte) bool {
 	i := int(aa)<<8 | int(bb)
@@ -1208,23 +1210,32 @@ func (s *Store) casEnsureShardDirs(files []casStaged) (created []string, err err
 	for i, a := range needAA {
 		aaKeys[i] = []byte{a}
 	}
-	if err := ensure(aaKeys,
-		func(k []byte) bool { return s.aaReady(k[0]) },
-		func(k []byte) string { return aaDir(k[0]) },
-		func(k []byte) string { return chunks },
-		func(k []byte, on bool) { s.shardAA[k[0]].Store(on) }); err != nil {
-		return created, err
-	}
 	bbKeys := make([][]byte, len(needBB))
 	for i, k := range needBB {
 		bbKeys[i] = []byte{k[0], k[1]}
 	}
-	err = ensure(bbKeys,
-		func(k []byte) bool { return s.bbReady(k[0], k[1]) },
-		func(k []byte) string { return bbDir(k[0], k[1]) },
-		func(k []byte) string { return aaDir(k[0]) },
-		func(k []byte, on bool) { s.setBBReady(k[0], k[1], on) })
-	return created, err
+	for retried := false; ; retried = true {
+		if err := ensure(aaKeys,
+			func(k []byte) bool { return s.aaReady(k[0]) },
+			func(k []byte) string { return aaDir(k[0]) },
+			func(k []byte) string { return chunks },
+			func(k []byte, on bool) { s.shardAA[k[0]].Store(on) }); err != nil {
+			return created, err
+		}
+		err = ensure(bbKeys,
+			func(k []byte) bool { return s.bbReady(k[0], k[1]) },
+			func(k []byte) string { return bbDir(k[0], k[1]) },
+			func(k []byte) string { return aaDir(k[0]) },
+			func(k []byte, on bool) { s.setBBReady(k[0], k[1], on) })
+		if retried || !errors.Is(err, fs.ErrNotExist) {
+			return created, err
+		}
+		// A first-level directory vanished under its readiness bit: forget the
+		// bits and create (and fsync) the missing levels once more.
+		for _, a := range needAA {
+			s.shardAA[a].Store(false)
+		}
+	}
 }
 
 // casRemoveDirs removes directories this process created for a publication
@@ -27483,6 +27494,9 @@ func (s *Store) compactBatch(t tier, batch []compactCandidate, res *CompactResul
 		dirs[filepath.Dir(p)] = struct{}{}
 	}
 	for d := range dirs {
+		// The bits go first, so a publisher that reads them afterwards creates
+		// the directory again rather than renaming into a removed one.
+		s.casForgetDirs([]string{d, filepath.Dir(d)})
 		if os.Remove(d) == nil {
 			os.Remove(filepath.Dir(d))
 		}
@@ -27639,6 +27653,12 @@ type repackOptions struct {
 	BlockLog      uint8      // restartable records in replacements (0: none)
 	Layout        packLayout // layoutRecon reorders carried records by reconstruction co-access
 	Prefix        []byte
+	// MinBenefit (0: off) keeps a selected live pack only when its rewrite is
+	// expected to free at least this fraction of its source bytes: its dead
+	// bytes plus the probed DEFLATE saving of its live raw records. Without it
+	// recompression rewrites every pack holding any raw record, so placement
+	// after each optimization rewrites the whole store (DF20).
+	MinBenefit float64
 }
 
 func (o repackOptions) encoding() packEncoding {
@@ -27653,6 +27673,12 @@ type RepackResult struct {
 	RawCarryWriterSHABytes int64 `json:"raw_carry_writer_sha_bytes,omitempty"`
 	RawCarrySealSHABytes   int64 `json:"raw_carry_seal_sha_bytes,omitempty"`
 	RawCarryFallback       bool  `json:"raw_carry_fallback,omitempty"`
+
+	// MinBenefit screening: packs left in place, their bytes, and the raw
+	// record bytes compressed to estimate the saving.
+	BenefitSkipped      int   `json:"benefit_skipped_packs,omitempty"`
+	BenefitSkippedBytes int64 `json:"benefit_skipped_bytes,omitempty"`
+	BenefitProbeBytes   int64 `json:"benefit_probe_bytes,omitempty"`
 
 	RecordGroups *AGReport     `json:"record_groups,omitempty"`
 	DryRun       bool          `json:"dry_run"`
@@ -27714,6 +27740,68 @@ func selectRepackPacks(us []packUsage, maxLivePercent int, recompress bool) []pa
 		}
 	}
 	return sel
+}
+
+// screenRepackBenefit applies repackOptions.MinBenefit to a selection. A
+// fully dead pack always stays (its removal writes nothing). For a live pack
+// the expected freed bytes are its reclaimable bytes plus, when recompressing,
+// its live raw logical bytes times the saving measured on up to three of
+// those records (each at most 512 KiB). The probe reads and compresses at most
+// 1.5 MiB per pack, and only packs that hold live raw records are probed.
+func (s *Store) screenRepackBenefit(sel []packUsage, live *liveSet, opt repackOptions, res *RepackResult) []packUsage {
+	const probeRecords, probeRecordMax = 3, 512 << 10
+	st := s.packSnap()
+	var handles packHandles
+	defer handles.close()
+	var comp *packCompressor
+	keep := sel[:0]
+	for _, u := range sel {
+		if u.fullyDead() {
+			keep = append(keep, u)
+			continue
+		}
+		freed := float64(u.Reclaimable)
+		need := opt.MinBenefit * float64(u.Size)
+		if freed < need && opt.Compress && opt.Recompress && u.CompressedRecs < u.Records {
+			var rawLive, probeIn, probeOut int64
+			_, es, err := loadPackFile(st.packs[u.idx].path)
+			for _, e := range es {
+				if err != nil || e.codec != packCodecRaw || !live.has(e.sha) {
+					continue
+				}
+				rawLive += int64(e.logical)
+				if e.logical == 0 || e.logical > probeRecordMax || probeIn >= probeRecords*probeRecordMax {
+					continue
+				}
+				loc := packLoc{pack: u.idx, tier: u.tier, codec: e.codec, logical: e.logical, stored: e.stored, off: e.off}
+				data, rerr := st.readPackedH(e.sha, loc, &handles)
+				if rerr != nil {
+					err = rerr
+					break
+				}
+				if comp == nil {
+					comp = newBlockCompressor(true, opt.BlockLog)
+				}
+				out, _ := comp.encode(data)
+				probeIn, probeOut = probeIn+int64(len(data)), probeOut+int64(len(out))
+				res.BenefitProbeBytes += int64(len(data))
+			}
+			if err != nil {
+				keep = append(keep, u) // unreadable: the rewrite reports it as before
+				continue
+			}
+			if probeIn > 0 {
+				freed += float64(rawLive) * float64(probeIn-probeOut) / float64(probeIn)
+			}
+		}
+		if freed >= need {
+			keep = append(keep, u)
+			continue
+		}
+		res.BenefitSkipped++
+		res.BenefitSkippedBytes += u.Size
+	}
+	return keep
 }
 
 // replacePacks removes the doomed packs after republishing every live chunk
@@ -28219,6 +28307,9 @@ func (s *Store) repack(rr reachabilityResult, opt repackOptions) (RepackResult, 
 		sel = slices.Clone(us)
 	} else if opt.Compress && opt.Recompress && opt.BlockLog > 0 {
 		sel = s.selectReblockable(us, sel, live, opt.BlockLog)
+	}
+	if opt.MinBenefit > 0 {
+		sel = s.screenRepackBenefit(sel, live, opt, &res)
 	}
 	enc := opt.encoding()
 	if opt.Layout == layoutRecon {
@@ -76719,6 +76810,7 @@ func runAuthority(args []string) {
 	groupsOff := fs.Bool("disable", false, "groups: write grouped records back to files and lower \"recgroup\"")
 	recGroups := fs.Bool("record-groups", false, "migrate/optimize: publish records into groups (raises \"recgroup\"; older builds refuse the store)")
 	finalize := fs.Bool("finalize", false, "optimize: after archive apply, collect, recompress packs, compact loose chunks, and collect again")
+	finalizeBenefit := fs.Float64("finalize-min-benefit", 0, "optimize finalize: rewrite a live pack only when its dead bytes plus the probed compression saving of its raw records reach this fraction of the pack (0: every partly dead or raw-holding pack, research)")
 	maxTargets := fs.Int("max-targets", 0, "optimize: analyze at most this many original contents, newest first (0 = unlimited)")
 	reuseAnalysis := fs.Bool("reuse-analysis", false, "optimize: skip a repeated no-change apply while local store metadata and policy are unchanged")
 	fs.Parse(args[1:])
@@ -76963,7 +77055,7 @@ func runAuthority(args []string) {
 			if rep.Failed != 0 {
 				log.Fatal("zeros3: authority finalization requires successful publication")
 			}
-			rep.Finalization, err = store.finishAuthorityArchivePlacement(ctx, pol.ReserveFreeBytes, pol.PackSmall, pol.MigrationWeight)
+			rep.Finalization, err = store.placeAuthorityArchive(ctx, pol.ReserveFreeBytes, pol.PackSmall, pol.MigrationWeight, *finalizeBenefit)
 			if err != nil {
 				log.Fatalf("zeros3: authority finalize: %v", err)
 			}
@@ -80502,6 +80594,15 @@ func (s *Store) finishAuthorityArchive(ctx context.Context, reserve uint64) (*ar
 }
 
 func (s *Store) finishAuthorityArchivePlacement(ctx context.Context, reserve uint64, packSmall bool, migrationWeight float64) (*archiveFinish, error) {
+	return s.placeAuthorityArchive(ctx, reserve, packSmall, migrationWeight, 0)
+}
+
+// placeAuthorityArchive collects, repacks and compacts after an optimization.
+// minBenefit is repackOptions.MinBenefit: 0 rewrites every pack that is partly
+// dead or holds a raw record, so a placement after each pass rewrites the
+// whole store; a positive value rewrites only packs whose expected freed
+// bytes reach that fraction of the pack.
+func (s *Store) placeAuthorityArchive(ctx context.Context, reserve uint64, packSmall bool, migrationWeight, minBenefit float64) (*archiveFinish, error) {
 	start := time.Now()
 	out := &archiveFinish{}
 	check := func() error {
@@ -80529,7 +80630,7 @@ func (s *Store) finishAuthorityArchivePlacement(ctx context.Context, reserve uin
 		return nil, errGCUnsafe
 	}
 	out.Repack, err = s.repack(rr, repackOptions{TargetBytes: defaultPackTargetBytes,
-		MaxLivePercent: 100, Compress: true, Recompress: true, Layout: layoutLocality})
+		MaxLivePercent: 100, Compress: true, Recompress: true, Layout: layoutLocality, MinBenefit: minBenefit})
 	if err != nil {
 		return nil, fmt.Errorf("repack: %w", err)
 	}
