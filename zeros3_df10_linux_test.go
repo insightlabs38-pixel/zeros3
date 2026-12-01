@@ -29,7 +29,17 @@ func df10Inputs(t *testing.T, family string) []df0Object {
 	case "nginx":
 		root, names = os.Getenv("ZEROS3_DF10_DF0"), []string{"nginx-1.27.2.tar.gz", "nginx-1.27.3.tar.gz"}
 	case "libiconv":
-		return df9FixtureObjects(t, os.Getenv("ZEROS3_DF10_DF9"), "confirmation")[family]
+		// An external pinned research fixture, like the DF0 families below: an
+		// unset directory is SKIP (never a vacuous pass), a set one is verified.
+		root := os.Getenv("ZEROS3_DF10_DF9")
+		if root == "" {
+			t.Skip("set ZEROS3_DF10_DF9")
+		}
+		objects := df9FixtureObjects(t, root, "confirmation")[family]
+		if len(objects) == 0 {
+			t.Fatal("the DF9 fixture list has no libiconv confirmation objects")
+		}
+		return objects
 	default:
 		t.Fatalf("unknown fixture family %s", family)
 	}
@@ -44,6 +54,16 @@ func df10Inputs(t *testing.T, family string) []df0Object {
 		objects = append(objects, df0Object{key: fmt.Sprintf("version/%02d", i), raw: wire})
 	}
 	return objects
+}
+
+// df10RequireFixtures skips a development test whose families all come from
+// the external pinned fixture directories, so an unprovisioned run reports
+// SKIP for the test itself instead of a PASS made of skipped families.
+func df10RequireFixtures(t *testing.T) {
+	t.Helper()
+	if os.Getenv("ZEROS3_DF10_DF0") == "" && os.Getenv("ZEROS3_DF10_DF9") == "" {
+		t.Skip("set ZEROS3_DF10_DF0 and ZEROS3_DF10_DF9")
+	}
 }
 
 func df10Seed(t *testing.T, family, lane string, objects []df0Object) *authLab {

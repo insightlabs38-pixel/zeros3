@@ -78,6 +78,7 @@ func df10ExplicitCandidate(t *testing.T, l *authLab, object df0Object) (authReco
 }
 
 func TestDF10ExplicitArchiveHeaders(t *testing.T) {
+	df10RequireFixtures(t)
 	for _, family := range []string{"lua", "libiconv"} {
 		t.Run(family, func(t *testing.T) {
 			objects := df10Inputs(t, family)

@@ -390,6 +390,7 @@ func df11Family(t *testing.T, family string, objects []df0Object, confirm, rever
 }
 
 func TestDF11Development(t *testing.T) {
+	df10RequireFixtures(t)
 	for _, family := range []string{"lua", "libiconv"} {
 		t.Run(family, func(t *testing.T) { df11Family(t, family, df10Inputs(t, family), false, false) })
 	}

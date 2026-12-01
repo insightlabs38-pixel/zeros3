@@ -1,0 +1,21 @@
+A0b fixture-backed run (ZEROS3_DF10_DF0/DF9 set, SHA-256-verified pins from DF0 corpus.json and DF9 fixtures.tsv)
+cmd: a0b.test -test.run '^(TestDF10ExplicitArchiveHeaders|TestDF10ArchiveSparseGeometry|TestDF11Development)$' -test.count=1
+DF10_INPUT {"bytes":363329,"name":"lua-5.4.6.tar.gz","sha256":"7d5ea1b9cb6aa0b59ca3dde1c6adcb57ef83a1ba8e5432c0ecd06bf439b3ad88"}
+DF10_INPUT {"bytes":374097,"name":"lua-5.4.7.tar.gz","sha256":"9fbf5e28ef86c69858f6d3d34eccc32e911c1a28b4120ff3e84aaa70cfbf1e30"}
+DF10_INPUT {"bytes":374332,"name":"lua-5.4.8.tar.gz","sha256":"4f18ddae154e793e46eeab727c59ef1c0c0c2b744e7b94219710d76f530629ae"}
+DF10_INPUT {"bytes":4129962,"name":"curl-8.10.1.tar.gz","sha256":"d15ebab765d793e2e96db090f0e172d127859d78ca6f6391d7eafecfd894bbc0"}
+DF10_INPUT {"bytes":4133099,"name":"curl-8.10.0.tar.gz","sha256":"58c9dcf73493ae9d181fd334b3b3987ff73124621565187ade237bff1064a716"}
+DF10_INPUT {"bytes":4167839,"name":"curl-8.11.0.tar.gz","sha256":"264537d90e58d2b09dddc50944baf3c38e7089151c8986715e2aaeaaf2b8118f"}
+PASS
+exit 0
+libiconv measurement rows: 80
+without fixtures: all three report SKIP (set ZEROS3_DF10_DF0 and ZEROS3_DF10_DF9)
+58c9dcf73493ae9d181fd334b3b3987ff73124621565187ade237bff1064a716  df0/curl-8.10.0.tar.gz
+d15ebab765d793e2e96db090f0e172d127859d78ca6f6391d7eafecfd894bbc0  df0/curl-8.10.1.tar.gz
+264537d90e58d2b09dddc50944baf3c38e7089151c8986715e2aaeaaf2b8118f  df0/curl-8.11.0.tar.gz
+7d5ea1b9cb6aa0b59ca3dde1c6adcb57ef83a1ba8e5432c0ecd06bf439b3ad88  df0/lua-5.4.6.tar.gz
+9fbf5e28ef86c69858f6d3d34eccc32e911c1a28b4120ff3e84aaa70cfbf1e30  df0/lua-5.4.7.tar.gz
+4f18ddae154e793e46eeab727c59ef1c0c0c2b744e7b94219710d76f530629ae  df0/lua-5.4.8.tar.gz
+e6a1b1b589654277ee790cce3734f07876ac4ccfaecbee8afa0b649cf529cc04  df9/libiconv-1.16.tar.gz
+8f74213b56238c85a50a5329f77e06198771e70dd9a739779f4c02f65d971313  df9/libiconv-1.17.tar.gz
+3b08f5f4f9b4eb82f151a7040bfd6fe6c6fb922efe4b1659c66ea933276965e8  df9/libiconv-1.18.tar.gz

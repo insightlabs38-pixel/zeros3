@@ -1,0 +1,27 @@
+A0b baseline failure dispositions (revision: research/next 8b56c5a + A0b test repairs, go1.27.0)
+
+TestRepWireKindNumbers, TestRepWireCorruptionMatrix: stale expectations. The registry
+  (repKind.supported) holds kinds 17 repKindBitPatch and 18 repKindDeflateTranslate. Tests now
+  assert 17/18 supported and numbered, and use 19 as the future kind. Corruption coverage kept.
+TestDF10ExplicitArchiveHeaders, TestDF10ArchiveSparseGeometry, TestDF11Development: external
+  pinned research fixtures. libiconv ignored the unset ZEROS3_DF10_DF9 and failed on a missing
+  file while lua/curl skipped. Now: unset fixtures -> SKIP of the test itself (not a PASS of
+  skipped families); set fixtures -> SHA-256 verified and run. Fixture-backed run: PASS
+  (a0b-df10-df11.txt).
+TestFB01RX14Engine: the test synthesized a lone v1 ack-watermark slot. Since c9d9f55 (FB-J2) a
+  lone or incoherent slot is only a lower bound and never authorizes a discard
+  (TestFBJ2IncompleteWatermarkEvidence); the real writer leaves a coherent generation pair once
+  a group commits after open. The fixture now writes that pair (gen 1000 at the seal, 999 at the
+  previous frame end). Outcomes: S0 process kill same boot RECOVER 4/4, restart sync RECOVER,
+  restart lazy REFUSE; every acknowledged-history damage scenario REFUSE (below watermark);
+  LOSS 0 everywhere (a0b-rx14.txt). Residual engine behaviour, disclosed not changed: a crash
+  after an O_TRUNC watermark open and before the first commit leaves one slot, so a torn first
+  group is refused (manual salvage), never silently discarded. Availability, not loss.
+TestB9ExeRepresentation: host-dependent fixture. b9GoBinaries builds in a temp module that
+  declares go 1.22, so the PATH go linked it (go1.24.7 on this host, the repo pins go1.27.0).
+  go1.27.0-linked binaries: normalization planned 1,549,962 B vs 1,660,815 B plain -> selected,
+  PASS. go1.24.7-linked: 1,915,884 vs 1,575,662 -> the planner correctly refuses a larger plan,
+  assertion fails. Fixture now links with the test binary's toolchain (GOTOOLCHAIN=runtime.Version()).
+  All TestB9* pass (102 s).
+Source maps: zeros3.go 50 entries and zeros3_test.go 40 entries regenerated with
+  testing-harnesses/z4/c1/srcmap.py; harness/toc_check PASS for both (comment-only diff).

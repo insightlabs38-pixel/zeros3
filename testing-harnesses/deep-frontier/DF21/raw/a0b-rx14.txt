@@ -1,0 +1,62 @@
+S0 process kill: final group cut at any byte               same boot     owner  OK   0 RECOVER   4 REFUSE   0 (below   0) PREFIX   0 LOSS 0 lost 0/89 discarded 639B open median 4605us
+S0 process kill: final group cut at any byte               same boot     shared OK   0 RECOVER   4 REFUSE   0 (below   0) PREFIX   0 LOSS 0 lost 0/89 discarded 0B open median 1321us
+S0 process kill: final group cut at any byte               restart lazy  owner  OK   0 RECOVER   0 REFUSE   4 (below   0) PREFIX   0 LOSS 0 lost 0/89 discarded 0B open median 332us
+S0 process kill: final group cut at any byte               restart lazy  shared OK   0 RECOVER   0 REFUSE   0 (below   0) PREFIX   4 LOSS 0 lost 0/89 discarded 0B open median 655us
+S0 process kill: final group cut at any byte               restart sync  owner  OK   0 RECOVER   4 REFUSE   0 (below   0) PREFIX   0 LOSS 0 lost 0/89 discarded 639B open median 4382us
+S0 process kill: final group cut at any byte               restart sync  shared OK   0 RECOVER   4 REFUSE   0 (below   0) PREFIX   0 LOSS 0 lost 0/89 discarded 0B open median 907us
+S1 crash: torn final group                                 same boot     owner  OK   2 RECOVER   1 REFUSE   1 (below   0) PREFIX   0 LOSS 0 lost 0/89 discarded 175B open median 3976us
+S1 crash: torn final group                                 same boot     shared OK   2 RECOVER   1 REFUSE   1 (below   0) PREFIX   0 LOSS 0 lost 0/89 discarded 0B open median 1162us
+S1 crash: torn final group                                 restart lazy  owner  OK   2 RECOVER   0 REFUSE   2 (below   0) PREFIX   0 LOSS 0 lost 0/89 discarded 0B open median 2147us
+S1 crash: torn final group                                 restart lazy  shared OK   2 RECOVER   0 REFUSE   1 (below   0) PREFIX   1 LOSS 0 lost 0/89 discarded 0B open median 4721us
+S1 crash: torn final group                                 restart sync  owner  OK   2 RECOVER   2 REFUSE   0 (below   0) PREFIX   0 LOSS 0 lost 0/89 discarded 1199B open median 8526us
+S1 crash: torn final group                                 restart sync  shared OK   2 RECOVER   2 REFUSE   0 (below   0) PREFIX   0 LOSS 0 lost 0/89 discarded 0B open median 1282us
+S2 crash: torn final group, stale garbage sectors          same boot     owner  OK   0 RECOVER   3 REFUSE   1 (below   0) PREFIX   0 LOSS 0 lost 0/89 discarded 424B open median 2990us
+S2 crash: torn final group, stale garbage sectors          same boot     shared OK   0 RECOVER   3 REFUSE   1 (below   0) PREFIX   0 LOSS 0 lost 0/89 discarded 0B open median 1617us
+S2 crash: torn final group, stale garbage sectors          restart lazy  owner  OK   0 RECOVER   0 REFUSE   4 (below   0) PREFIX   0 LOSS 0 lost 0/89 discarded 0B open median 835us
+S2 crash: torn final group, stale garbage sectors          restart lazy  shared OK   0 RECOVER   0 REFUSE   1 (below   0) PREFIX   3 LOSS 0 lost 0/89 discarded 0B open median 1039us
+S2 crash: torn final group, stale garbage sectors          restart sync  owner  OK   0 RECOVER   4 REFUSE   0 (below   0) PREFIX   0 LOSS 0 lost 0/89 discarded 1074B open median 10333us
+S2 crash: torn final group, stale garbage sectors          restart sync  shared OK   0 RECOVER   4 REFUSE   0 (below   0) PREFIX   0 LOSS 0 lost 0/89 discarded 0B open median 1025us
+S3 media: acknowledged final group damaged (clean close)   same boot     owner  OK   0 RECOVER   0 REFUSE   4 (below   4) PREFIX   0 LOSS 0 lost 0/112 discarded 0B open median 499us
+S3 media: acknowledged final group damaged (clean close)   same boot     shared OK   0 RECOVER   0 REFUSE   4 (below   4) PREFIX   0 LOSS 0 lost 0/112 discarded 0B open median 467us
+S3 media: acknowledged final group damaged (clean close)   restart lazy  owner  OK   0 RECOVER   0 REFUSE   4 (below   4) PREFIX   0 LOSS 0 lost 0/112 discarded 0B open median 388us
+S3 media: acknowledged final group damaged (clean close)   restart lazy  shared OK   0 RECOVER   0 REFUSE   4 (below   4) PREFIX   0 LOSS 0 lost 0/112 discarded 0B open median 367us
+S3 media: acknowledged final group damaged (clean close)   restart sync  owner  OK   0 RECOVER   0 REFUSE   4 (below   4) PREFIX   0 LOSS 0 lost 0/112 discarded 0B open median 464us
+S3 media: acknowledged final group damaged (clean close)   restart sync  shared OK   0 RECOVER   0 REFUSE   4 (below   4) PREFIX   0 LOSS 0 lost 0/112 discarded 0B open median 395us
+S3x media: final group damaged right after its ack         same boot     owner  OK   0 RECOVER   0 REFUSE   4 (below   4) PREFIX   0 LOSS 0 lost 0/112 discarded 0B open median 201us
+S3x media: final group damaged right after its ack         same boot     shared OK   0 RECOVER   0 REFUSE   4 (below   4) PREFIX   0 LOSS 0 lost 0/112 discarded 0B open median 382us
+S3x media: final group damaged right after its ack         restart lazy  owner  OK   0 RECOVER   0 REFUSE   4 (below   4) PREFIX   0 LOSS 0 lost 0/112 discarded 0B open median 604us
+S3x media: final group damaged right after its ack         restart lazy  shared OK   0 RECOVER   0 REFUSE   4 (below   4) PREFIX   0 LOSS 0 lost 0/112 discarded 0B open median 360us
+S3x media: final group damaged right after its ack         restart sync  owner  OK   0 RECOVER   0 REFUSE   4 (below   4) PREFIX   0 LOSS 0 lost 0/112 discarded 0B open median 273us
+S3x media: final group damaged right after its ack         restart sync  shared OK   0 RECOVER   0 REFUSE   4 (below   4) PREFIX   0 LOSS 0 lost 0/112 discarded 0B open median 458us
+S4 media: acknowledged earlier group damaged               same boot     owner  OK   0 RECOVER   0 REFUSE   4 (below   4) PREFIX   0 LOSS 0 lost 0/112 discarded 0B open median 189us
+S4 media: acknowledged earlier group damaged               same boot     shared OK   0 RECOVER   0 REFUSE   4 (below   4) PREFIX   0 LOSS 0 lost 0/112 discarded 0B open median 303us
+S4 media: acknowledged earlier group damaged               restart lazy  owner  OK   0 RECOVER   0 REFUSE   4 (below   4) PREFIX   0 LOSS 0 lost 0/112 discarded 0B open median 152us
+S4 media: acknowledged earlier group damaged               restart lazy  shared OK   0 RECOVER   0 REFUSE   4 (below   4) PREFIX   0 LOSS 0 lost 0/112 discarded 0B open median 157us
+S4 media: acknowledged earlier group damaged               restart sync  owner  OK   0 RECOVER   0 REFUSE   4 (below   4) PREFIX   0 LOSS 0 lost 0/112 discarded 0B open median 234us
+S4 media: acknowledged earlier group damaged               restart sync  shared OK   0 RECOVER   0 REFUSE   4 (below   4) PREFIX   0 LOSS 0 lost 0/112 discarded 0B open median 575us
+S5 double: crash in final group + damage to the previous   same boot     owner  OK   0 RECOVER   0 REFUSE   4 (below   4) PREFIX   0 LOSS 0 lost 0/89 discarded 0B open median 147us
+S5 double: crash in final group + damage to the previous   same boot     shared OK   0 RECOVER   0 REFUSE   4 (below   4) PREFIX   0 LOSS 0 lost 0/89 discarded 0B open median 182us
+S5 double: crash in final group + damage to the previous   restart lazy  owner  OK   0 RECOVER   0 REFUSE   4 (below   4) PREFIX   0 LOSS 0 lost 0/89 discarded 0B open median 403us
+S5 double: crash in final group + damage to the previous   restart lazy  shared OK   0 RECOVER   0 REFUSE   4 (below   4) PREFIX   0 LOSS 0 lost 0/89 discarded 0B open median 432us
+S5 double: crash in final group + damage to the previous   restart sync  owner  OK   0 RECOVER   0 REFUSE   4 (below   4) PREFIX   0 LOSS 0 lost 0/89 discarded 0B open median 204us
+S5 double: crash in final group + damage to the previous   restart sync  shared OK   0 RECOVER   0 REFUSE   4 (below   4) PREFIX   0 LOSS 0 lost 0/89 discarded 0B open median 185us
+S6 truncation at a frame boundary below the acknowledged end same boot     owner  OK   0 RECOVER   0 REFUSE   4 (below   2) PREFIX   0 LOSS 0 lost 0/112 discarded 0B open median 943us
+S6 truncation at a frame boundary below the acknowledged end same boot     shared OK   0 RECOVER   0 REFUSE   4 (below   2) PREFIX   0 LOSS 0 lost 0/112 discarded 0B open median 452us
+S6 truncation at a frame boundary below the acknowledged end restart lazy  owner  OK   0 RECOVER   0 REFUSE   4 (below   2) PREFIX   0 LOSS 0 lost 0/112 discarded 0B open median 687us
+S6 truncation at a frame boundary below the acknowledged end restart lazy  shared OK   0 RECOVER   0 REFUSE   4 (below   2) PREFIX   0 LOSS 0 lost 0/112 discarded 0B open median 668us
+S6 truncation at a frame boundary below the acknowledged end restart sync  owner  OK   0 RECOVER   0 REFUSE   4 (below   2) PREFIX   0 LOSS 0 lost 0/112 discarded 0B open median 511us
+S6 truncation at a frame boundary below the acknowledged end restart sync  shared OK   0 RECOVER   0 REFUSE   4 (below   2) PREFIX   0 LOSS 0 lost 0/112 discarded 0B open median 729us
+S7 truncation mid-frame below the acknowledged end         same boot     owner  OK   0 RECOVER   0 REFUSE   4 (below   4) PREFIX   0 LOSS 0 lost 0/112 discarded 0B open median 366us
+S7 truncation mid-frame below the acknowledged end         same boot     shared OK   0 RECOVER   0 REFUSE   4 (below   4) PREFIX   0 LOSS 0 lost 0/112 discarded 0B open median 273us
+S7 truncation mid-frame below the acknowledged end         restart lazy  owner  OK   0 RECOVER   0 REFUSE   4 (below   4) PREFIX   0 LOSS 0 lost 0/112 discarded 0B open median 659us
+S7 truncation mid-frame below the acknowledged end         restart lazy  shared OK   0 RECOVER   0 REFUSE   4 (below   4) PREFIX   0 LOSS 0 lost 0/112 discarded 0B open median 400us
+S7 truncation mid-frame below the acknowledged end         restart sync  owner  OK   0 RECOVER   0 REFUSE   4 (below   4) PREFIX   0 LOSS 0 lost 0/112 discarded 0B open median 447us
+S7 truncation mid-frame below the acknowledged end         restart sync  shared OK   0 RECOVER   0 REFUSE   4 (below   4) PREFIX   0 LOSS 0 lost 0/112 discarded 0B open median 407us
+S8 crash: torn final group, stale sectors of this journal  same boot     owner  OK   1 RECOVER   1 REFUSE   2 (below   0) PREFIX   0 LOSS 0 lost 0/89 discarded 46B open median 2516us
+S8 crash: torn final group, stale sectors of this journal  same boot     shared OK   1 RECOVER   1 REFUSE   2 (below   0) PREFIX   0 LOSS 0 lost 0/89 discarded 0B open median 1239us
+S8 crash: torn final group, stale sectors of this journal  restart lazy  owner  OK   1 RECOVER   0 REFUSE   3 (below   0) PREFIX   0 LOSS 0 lost 0/89 discarded 0B open median 962us
+S8 crash: torn final group, stale sectors of this journal  restart lazy  shared OK   1 RECOVER   0 REFUSE   2 (below   0) PREFIX   1 LOSS 0 lost 0/89 discarded 0B open median 1171us
+S8 crash: torn final group, stale sectors of this journal  restart sync  owner  OK   1 RECOVER   3 REFUSE   0 (below   0) PREFIX   0 LOSS 0 lost 0/89 discarded 3237B open median 8476us
+S8 crash: torn final group, stale sectors of this journal  restart sync  shared OK   1 RECOVER   3 REFUSE   0 (below   0) PREFIX   0 LOSS 0 lost 0/89 discarded 0B open median 1172us
+--- PASS: TestFB01RX14Engine (2.52s)
+ok  	zeros3	2.530s

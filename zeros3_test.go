@@ -79,34 +79,34 @@ import (
 //     6011    M5-B: multipart upload
 //     7289    Presigned URLs and virtual-hosted-style addressing
 //     8318    M5-C: version history, restore, GC, storage-efficiency proof
-//     9779    Z2-08: history retention (prune)
-//    10910    M5-D/P2: ListParts and ListMultipartUploads pagination
-//    12629    M6: delta sync (`zeros3 sync`)
-//    14371    M6C: recursive directory sync
-//    15431    M8A: remote-to-remote delta replication (`zeros3 replicate`)
-//    16797    M8B: peer-assisted corruption repair (`zeros3 repair`)
-//    18156    M8C: namespace (prefix/bucket) replication
-//    19197    M8D: copy-on-write namespace fork (`zeros3 fork`)
-//    20292    M8E: durable namespace snapshots and restore
-//    22371    M8F: conditional operations (Put/Get/Copy preconditions)
-//    23777    M8G: introspection (dry-run planning, diff, inspect)
-//    25729    M8H: bounded parallel chunk transfer
-//    27140    P1: environment credentials, HTTP hardening/shutdown, TLS
-//    28456    Streaming ingest: PutObject/UploadPart, CDC golden, large objects
-//    29396    Streaming reads and aws-chunked SigV4
-//    30255    Packed CAS: pack format, mixed reads, compaction, crash points
-//    31377    Pack-aware gc and immutable repacking (`zeros3 repack`)
-//    32579    Adaptive pack compression (codec 1, DEFLATE)
-//    33633    Scalable packed-chunk locator (sorted immutable levels)
-//    34119    Z2-07: bulk logical-chunk transport (v2)
-//    35570    Hot/warm/cold physical pack tiers
-//    36356    Z2-09: consumer contract (GetBucketLocation, DeleteObjects, tier init, probe, golden vectors)
-//    37111    Z2-10: content-aware tier policy and rebalance
-//    38157    Z2-11: grouped loose-CAS publication (casBatch, publication barrier)
-//    38844    Z2-12: portable snapshot bundles (format, export/import, crash, lifecycle, scale)
-//    40297    Z2-13: pack locality (layout planner, maintenance order) and coalesced packed reads
-//    41651    Z2-14: delta (thin) snapshot bundles (format, planner, identity, chains, crash, lifecycle, scale)
-//    43074    Z2-15: stream-native direct pack ingest (pack writer, sink selection, tail, dedup, crash, multipart, tiers)
+//     9798    Z2-08: history retention (prune)
+//    10929    M5-D/P2: ListParts and ListMultipartUploads pagination
+//    12648    M6: delta sync (`zeros3 sync`)
+//    14390    M6C: recursive directory sync
+//    15450    M8A: remote-to-remote delta replication (`zeros3 replicate`)
+//    16816    M8B: peer-assisted corruption repair (`zeros3 repair`)
+//    18175    M8C: namespace (prefix/bucket) replication
+//    19216    M8D: copy-on-write namespace fork (`zeros3 fork`)
+//    20311    M8E: durable namespace snapshots and restore
+//    22390    M8F: conditional operations (Put/Get/Copy preconditions)
+//    23800    M8G: introspection (dry-run planning, diff, inspect)
+//    25752    M8H: bounded parallel chunk transfer
+//    27163    P1: environment credentials, HTTP hardening/shutdown, TLS
+//    28479    Streaming ingest: PutObject/UploadPart, CDC golden, large objects
+//    29419    Streaming reads and aws-chunked SigV4
+//    30278    Packed CAS: pack format, mixed reads, compaction, crash points
+//    31400    Pack-aware gc and immutable repacking (`zeros3 repack`)
+//    32610    Adaptive pack compression (codec 1, DEFLATE)
+//    33672    Scalable packed-chunk locator (sorted immutable levels)
+//    34158    Z2-07: bulk logical-chunk transport (v2)
+//    35609    Hot/warm/cold physical pack tiers
+//    36395    Z2-09: consumer contract (GetBucketLocation, DeleteObjects, tier init, probe, golden vectors)
+//    37150    Z2-10: content-aware tier policy and rebalance
+//    38196    Z2-11: grouped loose-CAS publication (casBatch, publication barrier)
+//    38883    Z2-12: portable snapshot bundles (format, export/import, crash, lifecycle, scale)
+//    40336    Z2-13: pack locality (layout planner, maintenance order) and coalesced packed reads
+//    41690    Z2-14: delta (thin) snapshot bundles (format, planner, identity, chains, crash, lifecycle, scale)
+//    43113    Z2-15: stream-native direct pack ingest (pack writer, sink selection, tail, dedup, crash, multipart, tiers)
 // =============================================================================
 
 // TestMain makes the whole suite hermetic against the

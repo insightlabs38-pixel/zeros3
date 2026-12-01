@@ -21,22 +21,40 @@ import (
 	"time"
 )
 
-// fb01rSealFor is the slot a writer leaves when the journal ends at off.
+// fb01rSealFor is the watermark file a writer leaves when the journal ends at
+// off: the slot of generation 1000 for off, and its coherent companion,
+// generation 999 for the previous frame boundary, in the other page. Since
+// FB-J2 a lone slot is only a lower bound and never authorizes a discard
+// (TestFBJ2IncompleteWatermarkEvidence), and a real writer always holds the
+// pair once a group has committed after open.
 func fb01rSealFor(t testing.TB, b *fb01X14Base, off int64, synced bool) []byte {
 	t.Helper()
-	w := journalWatermark{Gen: 1000, Boot: currentBootID(), Store: storeTag(fb01rStoreID(t, b.dir)), Offset: off, PID: 1}
-	if synced {
-		w.Flags |= wmFlagSynced
-	}
-	if off > 0 {
-		i := slices.IndexFunc(b.frames, func(f fb01Frame) bool { return f.end == off })
-		if i < 0 {
-			t.Fatalf("no frame ends at %d", off)
+	slot := func(gen uint64, end int64) []byte {
+		w := journalWatermark{Gen: gen, Boot: currentBootID(), Store: storeTag(fb01rStoreID(t, b.dir)), Offset: end, PID: 1}
+		if synced {
+			w.Flags |= wmFlagSynced
 		}
-		w.FrameOff, w.Seq = b.frames[i].off, b.frames[i].seq
-		w.LastCRC = uint32(b.data[off-4])<<24 | uint32(b.data[off-3])<<16 | uint32(b.data[off-2])<<8 | uint32(b.data[off-1])
+		if end > 0 {
+			i := slices.IndexFunc(b.frames, func(f fb01Frame) bool { return f.end == end })
+			if i < 0 {
+				t.Fatalf("no frame ends at %d", end)
+			}
+			w.FrameOff, w.Seq = b.frames[i].off, b.frames[i].seq
+			w.LastCRC = uint32(b.data[end-4])<<24 | uint32(b.data[end-3])<<16 | uint32(b.data[end-2])<<8 | uint32(b.data[end-1])
+		}
+		return w.encode()
 	}
-	return w.encode()
+	prev := int64(0)
+	for _, f := range b.frames {
+		if f.end < off {
+			prev = max(prev, f.end)
+		}
+	}
+	const gen = 1000
+	file := make([]byte, journalWatermarkPage+journalWatermarkSlot)
+	copy(file[(gen%2)*journalWatermarkPage:], slot(gen, off))
+	copy(file[((gen-1)%2)*journalWatermarkPage:], slot(gen-1, prev))
+	return file
 }
 
 var fb01rX14Extra = []struct {

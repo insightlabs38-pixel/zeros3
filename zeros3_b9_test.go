@@ -13,6 +13,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"sync"
@@ -693,6 +694,15 @@ func b9ExpectNoTmp(t *testing.T, dir string) {
 
 // b9GoBinaries builds two releases of a small Go program for linux/amd64 (ELF) and windows/amd64 (PE); the
 // second inserts a function early so that every later address moves.
+// b9Toolchain names the release toolchain that built the running test binary,
+// or local for a development build that has no downloadable name.
+func b9Toolchain() string {
+	if v := runtime.Version(); strings.HasPrefix(v, "go1.") && !strings.ContainsAny(v, " +") {
+		return v
+	}
+	return "local"
+}
+
 func b9GoBinaries(t *testing.T) map[string][3][]byte {
 	t.Helper()
 	dir := t.TempDir()
@@ -717,7 +727,11 @@ func main() { fmt.Println(work(os.Args), a0.F(len(os.Environ()))) }
 			bin := filepath.Join(d, "a-"+goos)
 			cmd := exec.Command("go", "build", "-trimpath", "-ldflags=-w", "-o", bin, ".") // no DWARF, as Go's own tools ship
 			cmd.Dir = d
-			cmd.Env = append(os.Environ(), "GOOS="+goos, "GOARCH=amd64", "CGO_ENABLED=0", "GOFLAGS=")
+			// The fixture module declares go 1.22, so without a pin the PATH go
+			// (whatever the host has) links it, and the binaries, and so the
+			// planner's choice, change from host to host. Link with the
+			// toolchain that built this test binary.
+			cmd.Env = append(os.Environ(), "GOOS="+goos, "GOARCH=amd64", "CGO_ENABLED=0", "GOFLAGS=", "GOTOOLCHAIN="+b9Toolchain())
 			if b, err := cmd.CombinedOutput(); err != nil {
 				t.Skipf("go build unavailable: %v %s", err, b)
 			}

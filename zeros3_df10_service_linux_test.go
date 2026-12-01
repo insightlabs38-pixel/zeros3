@@ -167,6 +167,7 @@ func df10Schedule(t *testing.T, mode string) {
 }
 
 func TestDF10ArchiveSparseGeometry(t *testing.T) {
+	df10RequireFixtures(t)
 	for _, family := range []string{"lua", "curl", "libiconv"} {
 		t.Run(family, func(t *testing.T) {
 			objects := df10Inputs(t, family)
