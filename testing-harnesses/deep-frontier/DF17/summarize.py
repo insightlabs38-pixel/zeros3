@@ -41,7 +41,7 @@ def frontier(paths):
         if tag != 'DF17_FRONTIER':
             continue
         oracle_j = d['oracle']['objective'] if d.get('oracle_parts') else None
-        for alg in ('global', 'heuristic', 'local', 'oracle'):
+        for alg in ('global', 'heuristic', 'forbid', 'local', 'oracle'):
             if alg not in d:
                 continue
             st = d[alg]
@@ -84,14 +84,34 @@ def native(paths):
             p = d['p50_p95_p99_ns']
             for k in ('range4', 'range64', 'whole'):
                 r[f"{d['state']}_warm_{k}_p50_ms"] = p[k][0] / 1e6
-        elif tag == 'DF8_SIGNED_COLD':
-            pass
+                r[f"{d['state']}_warm_{k}_p99_ms"] = p[k][2] / 1e6
+        elif tag == 'DF8_SIGNED_COLD' and r is not None:
+            for cls, lat in d.get('latency_ns', {}).items():
+                r.setdefault('_cold', {}).setdefault((d['state'], cls), []).extend(lat)
+        elif tag == 'DF17_LANE' and r is not None:
+            r['heap_peak_mib'] = d['heap_peak'] >> 20
+            r['lane_s'] = d['elapsed_ns'] / 1e9
+        elif tag == 'DF17_STORE':
+            r = by.get(('store', d['lane']))
+            if r is None:
+                r = by[('store', d['lane'])] = {'family': 'store', 'lane': d['lane']}
+                rows.append(r)
+            r[d['state']] = d['alloc']
+            r[d['state'] + '_packs'] = d['packs']
+            if d['state'] in ('visible', 'replanned'):
+                r[d['state'] + '_opt_cpu_s'] = d['cpu_ns'] / 1e9
+                r[d['state'] + '_write'] = (d.get('io') or {}).get('write_bytes')
         elif tag == 'DF17_REPLAN':
             r['rp_' + d['state']] = d['alloc']
             if d['state'] == 'replanned':
                 r['rp_form'] = d['form']
                 r['rp_cpu_s'] = d['cpu_ns'] / 1e9
                 r['rp_write'] = (d.get('io') or {}).get('write_bytes')
+    for r in rows:
+        for (state, cls), lat in sorted(r.pop('_cold', {}).items()):
+            lat.sort()
+            r[f'{state}_cold_{cls}_p50_ms'] = lat[len(lat) // 2] / 1e6
+            r[f'{state}_cold_{cls}_p95_ms'] = lat[min(len(lat) - 1, len(lat) * 95 // 100)] / 1e6
     return rows
 
 

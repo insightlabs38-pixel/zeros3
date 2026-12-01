@@ -110,6 +110,13 @@ def main():
     if warm:
         p(f'  vs measured warm 4 KiB p50 ({len(warm)} lanes): spearman {spearman(*zip(*warm)):.3f}, '
           f'median measured/modeled {statistics.median(b / a for a, b in warm):.2f}')
+    # 5. transition writes
+    w = [(f(r['pred_write']), f(r['io_write'])) for r in rows if f(r.get('pred_write')) and f(r.get('io_write')) and f(r.get('applied'))]
+    if w:
+        ratios = sorted(b / a for a, b in w)
+        p(f'\ntransition writes, {len(w)} lanes that published: measured device writes / planned write bytes '
+          f'median {statistics.median(ratios):.2f}, p10 {ratios[len(ratios) // 10]:.2f}, p90 {ratios[len(ratios) * 9 // 10]:.2f}; '
+          f'spearman {spearman(*zip(*w)):.3f}')
     print('\n'.join(out))
 
 

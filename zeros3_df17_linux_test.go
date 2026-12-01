@@ -122,8 +122,9 @@ func df17Graph(ctx context.Context, t *testing.T, s *Store, pol OptimizePolicy) 
 // TestDF17Frontier plans each family once (no publication) and sweeps the
 // survivor weight for the joint search, the independent planner and the
 // exact oracle (and the joint search without its exhaustive small-partition
-// pass, "heuristic"), with joint placement (the retained set) and per family
-// partitions. It reports predicted visible allocation, survivor closure,
+// pass, "heuristic", and with survivors kept CDC, "forbid"), with joint placement (the retained set) and per family
+// partitions (ZEROS3_DF17_STORE=1: all selected families in one store). It
+// reports predicted visible allocation, survivor closure,
 // modeled reads, regret against the oracle, and planning cost.
 func TestDF17Frontier(t *testing.T) {
 	names, load := df17Panel(t)
@@ -134,9 +135,29 @@ func TestDF17Frontier(t *testing.T) {
 	if os.Getenv("ZEROS3_DF17_READ_SWEEP") == "1" {
 		readWeights = []float64{0, 2, 20, 400}
 	}
+	type panel struct {
+		name    string
+		objects func(t *testing.T) []df0Object
+	}
+	var panels []panel
 	for _, fam := range names {
+		panels = append(panels, panel{fam, func(t *testing.T) []df0Object { return load(t, fam) }})
+	}
+	if os.Getenv("ZEROS3_DF17_STORE") == "1" { // every selected family in one store: the complete retained set
+		panels = []panel{{"store", func(t *testing.T) []df0Object {
+			var all []df0Object
+			for _, fam := range names {
+				for _, o := range load(t, fam) {
+					all = append(all, df0Object{key: fam + "/" + o.key, raw: o.raw})
+				}
+			}
+			return all
+		}}}
+	}
+	for _, pn := range panels {
+		fam := pn.name
 		t.Run(fam, func(t *testing.T) {
-			objects := load(t, fam)
+			objects := pn.objects(t)
 			l := newAuthLab(t)
 			l.s.writeBinaryManifests = true
 			mustOK(t, l.s.ensureFeature(agFeature))
@@ -163,16 +184,17 @@ func TestDF17Frontier(t *testing.T) {
 						row := map[string]any{"family": fam, "joint": joint, "weight": w, "read_weight": rw, "nodes": len(g.nodes), "options": opts,
 							"partitions": len(g.parts), "build_ns": build.Nanoseconds(), "build_cpu_ns": buildCPU.Nanoseconds(),
 							"build_alloc_bytes": m1.TotalAlloc - m0.TotalAlloc}
-						for _, alg := range []string{"global", "heuristic", "local", "oracle"} {
+						for _, alg := range []string{"global", "heuristic", "forbid", "local", "oracle"} {
 							t0, c0 := time.Now(), fb13CPU()
-							// heuristic: the joint search without its exhaustive pass over small partitions
-							g.pol.B7Search = alg == "heuristic"
+							// heuristic: the joint search without its exhaustive pass over small partitions;
+							// forbid: the joint search with survivors kept CDC
+							g.pol.B7Search, g.pol.survivorCDC = alg == "heuristic", alg == "forbid"
 							solver := alg
-							if alg == "heuristic" {
+							if alg == "heuristic" || alg == "forbid" {
 								solver = "global"
 							}
 							e, solved := g.solve(solver, g.pol.ReadWeight)
-							g.pol.B7Search = false
+							g.pol.B7Search, g.pol.survivorCDC = false, false
 							st := e.state(alg, false)
 							row[alg] = st
 							row[alg+"_ns"] = time.Since(t0).Nanoseconds()
@@ -299,6 +321,79 @@ func df17Replan(t *testing.T, family string, objects []df0Object, lane string) {
 	l.exact("DF17 replanned survivor")
 }
 
+// TestDF17Store runs lanes over every selected family in one store (the
+// complete retained set): visible, every family pruned to its newest
+// release, and the survivors replanned, with allocation, exactness, planner
+// CPU and device writes.
+func TestDF17Store(t *testing.T) {
+	names, load := df17Panel(t)
+	lanes := []string{"cdc", "oldest", "forbid", "w0.5", "w1"}
+	if v := os.Getenv("ZEROS3_DF17_LANES"); v != "" {
+		lanes = strings.Split(v, ",")
+	}
+	if os.Getenv("ZEROS3_DF17_REVERSE") == "1" {
+		slices.Reverse(lanes)
+	}
+	fams := map[string][]df0Object{}
+	for _, fam := range names {
+		for _, o := range load(t, fam) {
+			fams[fam] = append(fams[fam], df0Object{key: fam + "/" + o.key, raw: o.raw})
+		}
+	}
+	for _, lane := range lanes {
+		t.Run(lane, func(t *testing.T) {
+			l := newAuthLab(t)
+			l.s.writeBinaryManifests = true
+			mustOK(t, l.s.ensureFeature(agFeature))
+			for _, fam := range names {
+				for _, o := range fams[fam] {
+					l.put(o.key, o.raw)
+					time.Sleep(time.Millisecond) // creation time orders each history
+				}
+			}
+			ctx := t.Context()
+			measure := func(state string, cpu time.Duration, io map[string]int64) {
+				_, err := l.s.finishAuthorityArchivePlacement(ctx, 0, true, 0)
+				mustOK(t, err)
+				l.offline(func() {})
+				l.verifyOK("DF17 store " + state)
+				l.exact("DF17 store " + state)
+				total, packs, _ := fb13Allocation(t, l.dir)
+				df0Log(t, "DF17_STORE", map[string]any{"lane": lane, "state": state, "alloc": total, "packs": packs,
+					"families": len(names), "cpu_ns": cpu.Nanoseconds(), "io": io})
+			}
+			optimize := func(state string) (time.Duration, map[string]int64) {
+				if lane == "cdc" {
+					return 0, nil
+				}
+				before, cpu := gf8WriteAccounting(t), fb13CPU()
+				df3OptimizeWithin(t, l, "store", lane, state, df17Policy(t, lane), 60*time.Minute)
+				d, after := fb13CPU()-cpu, gf8WriteAccounting(t)
+				for k := range after {
+					after[k] -= before[k]
+				}
+				return d, after
+			}
+			cpu, io := optimize("visible")
+			measure("visible", cpu, io)
+			for _, fam := range names {
+				objs := fams[fam]
+				for _, o := range objs[:len(objs)-1] {
+					mustOK(t, l.s.DeleteObject("b", o.key))
+					delete(l.want, o.key)
+				}
+			}
+			l.offline(func() {
+				_, err := pruneHistoryStore(l.dir, historyPruneOptions{Bucket: "b", KeepLast: pruneKeep(0)}, true)
+				mustOK(t, err)
+			})
+			measure("pruned", 0, nil)
+			cpu, io = optimize("replan")
+			measure("replanned", cpu, io)
+		})
+	}
+}
+
 // ---- engine tests (fast, CI) ------------------------------------------------------
 
 // df17History stores three related versions under distinct keys, the way release histories arrive.
@@ -326,6 +421,40 @@ func df17History(t *testing.T) (*authLab, []df0Object) {
 		time.Sleep(2 * time.Millisecond) // distinct creation times order the history
 	}
 	return l, objs
+}
+
+// TestDF17SurvivorFamilies: survivor families are candidate-linked contents
+// under one key prefix; unlinked contents form one family per prefix.
+func TestDF17SurvivorFamilies(t *testing.T) {
+	l, objs := df17History(t)
+	r := rand.New(rand.NewPCG(17, 9))
+	for i := range 2 { // incompressible, unrelated: no candidate links
+		b := make([]byte, 64<<10)
+		for k := range b {
+			b[k] = byte(r.Uint32())
+		}
+		l.put(fmt.Sprintf("noise/%d", i), b)
+		time.Sleep(2 * time.Millisecond)
+	}
+	for _, o := range objs[:2] { // the same history again under another prefix
+		l.put("copy/"+o.key, append(slices.Clone(o.raw), 'x'))
+		time.Sleep(2 * time.Millisecond)
+	}
+	pol := df15DeltaPolicy()
+	pol.Apply, pol.SurvivorKeep = false, 1
+	g := df17Graph(t.Context(), t, l.s, pol)
+	defer g.close()
+	var got []string
+	for i, nd := range g.nodes {
+		if g.survives[i] {
+			got = append(got, nd.obj.key)
+		}
+	}
+	slices.Sort(got)
+	want := []string{"copy/rel/b", "noise/1", "rel/c"}
+	if !slices.Equal(got, want) {
+		t.Fatalf("survivors %v, want %v", got, want)
+	}
 }
 
 // TestDF17SurvivorShadow checks the incremental survivor closure against a

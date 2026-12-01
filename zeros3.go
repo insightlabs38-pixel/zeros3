@@ -79159,8 +79159,12 @@ func (g *rgGraph) partition() {
 
 // markSurvivors fixes the contents the survivor horizon keeps after a prune. Every key's newest
 // version survives; with SurvivorKeep, only the newest SurvivorKeep of those survive in each candidate
-// family (live contents connected through the bases of their options). Release histories stored under
-// distinct keys are pruned that way: the family is the history, creation time its order. O(options).
+// family: live contents under the same bucket and key prefix (up to the last '/') connected through
+// the bases of their options. Release histories stored under distinct keys are pruned that way: the
+// family is the history, creation time its order. Candidate links alone would merge histories that
+// share content (two GNU source trees share gnulib); a prefix alone would merge unrelated releases
+// in one directory. Contents without a candidate link (nothing to decide) form one family per
+// prefix, so a history of incompressible releases still keeps only its newest. O(options).
 func (g *rgGraph) markSurvivors() {
 	n := len(g.nodes)
 	g.survives = append(g.survives, make([]bool, n-len(g.survives))...)
@@ -79182,12 +79186,40 @@ func (g *rgGraph) markSurvivors() {
 		}
 		return x
 	}
+	prefix := func(v int32) (string, bool) {
+		nd := g.nodes[v]
+		if !g.survives[v] || nd.obj == nil {
+			return "", false
+		}
+		return nd.obj.bucket + "\x00" + nd.obj.key[:strings.LastIndexByte(nd.obj.key, '/')+1], true
+	}
+	union := func(a, b int32) {
+		if ra, rb := find(a), find(b); ra != rb {
+			parent[max(ra, rb)] = min(ra, rb)
+		}
+	}
+	linked := make([]bool, n)
 	for i, nd := range g.nodes {
+		pi, ok := prefix(int32(i))
+		if !ok {
+			continue
+		}
 		for _, o := range nd.opts {
 			for _, b := range o.bases {
-				if ra, rb := find(int32(i)), find(b); ra != rb {
-					parent[max(ra, rb)] = min(ra, rb)
+				if pb, ok := prefix(b); ok && pb == pi {
+					union(int32(i), b)
+					linked[i], linked[b] = true, true
 				}
+			}
+		}
+	}
+	unlinked := map[string]int32{}
+	for i := range g.nodes {
+		if p, ok := prefix(int32(i)); ok && !linked[i] {
+			if first, seen := unlinked[p]; seen {
+				union(first, int32(i))
+			} else {
+				unlinked[p] = int32(i)
 			}
 		}
 	}

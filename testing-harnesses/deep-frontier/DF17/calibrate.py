@@ -49,6 +49,8 @@ def main():
                     'heap_mib': d.get('heap_mib'), 'plan_alloc_gb': (d.get('planning_allocated_bytes') or 0) / 1e9,
                     'evals': d.get('evals'), 'options': d.get('options'),
                     'pred_cold4k_us': pl.get('cold_4k_us'), 'pred_cold64k_us': pl.get('cold_64k_us'),
+                    'pred_write': pl.get('write_bytes'), 'io_write': (d.get('io') or {}).get('write_bytes'),
+                    'io_wchar': (d.get('io') or {}).get('wchar'), 'applied': d.get('applied'),
                 }
                 rows.append(r)
             elif tag == 'DF8_CONTROL_ALLOC':

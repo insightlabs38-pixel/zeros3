@@ -1,0 +1,58 @@
+== plans of the joint search (joint placement) and dominance
+mdn-json     visible    1480039 survivor    1177040 sparse   3391.4us frontier   (read,survivor) weights (0.0, 0.0)..(20.0, 0.25) [11]
+mdn-json     visible    1578831 survivor     896460 sparse   3389.5us frontier   (read,survivor) weights (0.0, 1.0)..(2.0, 4.0) [6]
+mdn-json     visible    1925430 survivor     896460 sparse   2766.0us frontier   (read,survivor) weights (20.0, 0.5)..(20.0, 4.0) [4]
+mdn-json     visible    2457600 survivor     896460 sparse   2139.8us frontier   (read,survivor) weights (400.0, 0.0)..(400.0, 4.0) [7]
+m4-tar       visible    4863398 survivor    4392764 sparse   8047.1us frontier   (read,survivor) weights (0.0, 0.0)..(20.0, 0.25) [9]
+m4-tar       visible    4867519 survivor    3722479 sparse   9364.5us frontier   (read,survivor) weights (0.0, 0.5)..(2.0, 4.0) [8]
+m4-tar       visible    5097575 survivor    3722479 sparse   7607.1us frontier   (read,survivor) weights (20.0, 0.5)..(20.0, 4.0) [4]
+m4-tar       visible    6721798 survivor    4614736 sparse   2201.0us frontier   (read,survivor) weights (400.0, 0.0)..(400.0, 0.25) [3]
+m4-tar       visible    6697251 survivor    3722479 sparse   2610.1us frontier   (read,survivor) weights (400.0, 0.5)..(400.0, 4.0) [4]
+busybox      visible    3094832 survivor    1134185 sparse   3261.3us frontier   (read,survivor) weights (0.0, 0.0)..(2.0, 4.0) [14]
+busybox      visible    3301376 survivor    1134185 sparse   1355.0us frontier   (read,survivor) weights (20.0, 0.0)..(400.0, 4.0) [14]
+emoji-json   visible     177101 survivor     137891 sparse   2850.0us frontier   (read,survivor) weights (0.0, 0.0)..(20.0, 0.25) [9]
+emoji-json   visible     181197 survivor     101315 sparse   2877.1us frontier   (read,survivor) weights (0.0, 0.5)..(20.0, 4.0) [12]
+emoji-json   visible     299008 survivor     101315 sparse   2069.3us frontier   (read,survivor) weights (400.0, 0.0)..(400.0, 4.0) [7]
+grep-tar     visible    3196621 survivor    3135503 sparse   2409.5us frontier   (read,survivor) weights (0.0, 0.0)..(20.0, 0.25) [9]
+grep-tar     visible    3233590 survivor    3007992 sparse   2480.3us frontier   (read,survivor) weights (0.0, 0.5)..(20.0, 4.0) [12]
+grep-tar     visible    3303460 survivor    3007992 sparse   2192.8us frontier   (read,survivor) weights (400.0, 0.0)..(400.0, 4.0) [7]
+sqlite-so    visible    2338816 survivor     838539 sparse   1454.9us frontier   (read,survivor) weights (0.0, 0.0)..(400.0, 4.0) [28]
+emoji-db     visible     275477 survivor     207962 sparse   2778.9us frontier   (read,survivor) weights (0.0, 0.0)..(0.0, 0.1) [2]
+emoji-db     visible     275512 survivor     137754 sparse   2873.1us frontier   (read,survivor) weights (0.0, 0.25)..(0.0, 4.0) [5]
+emoji-db     visible     275477 survivor     210900 sparse   2621.2us frontier   (read,survivor) weights (2.0, 0.0)..(2.0, 0.1) [2]
+emoji-db     visible     275547 survivor     137754 sparse   2587.1us frontier   (read,survivor) weights (2.0, 0.25)..(20.0, 4.0) [10]
+emoji-db     visible     283702 survivor     210900 sparse   2458.8us frontier   (read,survivor) weights (20.0, 0.0)..(20.0, 0.1) [2]
+emoji-db     visible     409600 survivor     137754 sparse   1466.0us frontier   (read,survivor) weights (400.0, 0.0)..(400.0, 4.0) [7]
+rfc-docs     visible     311296 survivor      47480 sparse   1087.5us frontier   (read,survivor) weights (0.0, 0.0)..(400.0, 4.0) [28]
+grep-xz      visible    5083136 survivor    1706560 sparse    589.6us frontier   (read,survivor) weights (0.0, 0.0)..(400.0, 4.0) [28]
+pythia-ckpt  visible   84516864 survivor   28170761 sparse    611.9us frontier   (read,survivor) weights (0.0, 0.0)..(400.0, 4.0) [28]
+
+== regret against the exact oracle (objective, all grid points with an oracle)
+forbid    joint=False n=224 zero=179 median 0.0000 mean 0.0043 max 0.0577 (emoji-json rw=0 sw=0)
+forbid    joint=True  n=224 zero=177 median 0.0000 mean 0.0048 max 0.0511 (mdn-json rw=0 sw=0)
+global    joint=False n=224 zero=224 median 0.0000 mean 0.0000 max 0.0000 (rfc-docs rw=400 sw=0)
+global    joint=True  n=224 zero=224 median 0.0000 mean 0.0000 max 0.0000 (rfc-docs rw=400 sw=0)
+heuristic joint=False n=224 zero=183 median 0.0000 mean 0.0031 max 0.0458 (emoji-db rw=2 sw=0)
+heuristic joint=True  n=224 zero=185 median 0.0000 mean 0.0031 max 0.0440 (emoji-db rw=0 sw=0)
+local     joint=False n=224 zero=  0 median 0.2111 mean 0.3374 max 1.3223 (busybox rw=400 sw=4)
+local     joint=True  n=224 zero=  0 median 0.2000 mean 0.3153 max 1.2745 (busybox rw=400 sw=4)
+oracle    joint=False n=224 zero=224 median 0.0000 mean 0.0000 max 0.0000 (sqlite-so rw=400 sw=4)
+oracle    joint=True  n=224 zero=224 median 0.0000 mean 0.0000 max 0.0000 (sqlite-so rw=400 sw=4)
+
+== survivor weight at which the default-read-weight plan changes (joint placement)
+mdn-json     changes at 1: visible 1480039 -> 1578831 (+6.7%), survivor 1177040 -> 896460 (-23.8%)
+m4-tar       changes at 0.5: visible 4863398 -> 4867519 (+0.1%), survivor 4392764 -> 3722479 (-15.3%)
+busybox      unchanged up to 4: visible 3094832 survivor 1134185
+emoji-json   changes at 0.5: visible 177101 -> 181197 (+2.3%), survivor 137891 -> 101315 (-26.5%)
+grep-tar     changes at 0.5: visible 3196621 -> 3233590 (+1.2%), survivor 3135503 -> 3007992 (-4.1%)
+sqlite-so    unchanged up to 4: visible 2338816 survivor 838539
+emoji-db     changes at 0.25: visible 275477 -> 275547 (+0.0%), survivor 210900 -> 137754 (-34.7%)
+rfc-docs     unchanged up to 4: visible 311296 survivor 47480
+grep-xz      unchanged up to 4: visible 5083136 survivor 1706560
+pythia-ckpt  unchanged up to 4: visible 84516864 survivor 28170761
+
+== solve time (ms): median / max per algorithm
+global    median 0.59 max 29987
+heuristic median 0.30 max 6
+local     median 0.30 max 5
+oracle    median 0.46 max 268

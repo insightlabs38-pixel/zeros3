@@ -25,3 +25,5 @@ lane-pair decisions (measured >= 1 block apart): predicted order agrees 282, dis
 read model (modeled cold 4 KiB µs)
   vs measured isolated cold 4 KiB p50 (146 lanes): spearman 0.851, median measured/modeled 1.80
   vs measured warm 4 KiB p50 (262 lanes): spearman 0.638, median measured/modeled 0.27
+
+transition writes, 182 lanes that published: measured device writes / planned write bytes median 7.49, p10 4.72, p90 41.96; spearman 0.877
