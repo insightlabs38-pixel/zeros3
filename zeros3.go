@@ -42542,7 +42542,10 @@ func replicateObject(cfg replicateConfig) (syncStats, error) {
 func runReplicate(args []string) {
 	fs := flag.NewFlagSet("replicate", flag.ExitOnError)
 	recursive := fs.Bool("recursive", false, "replicate every object under a source prefix or whole bucket into the destination prefix/bucket, instead of a single object")
-	protocol3 := fs.Bool("protocol3", false, "use independently negotiated native batches for recursive CDC replication when both peers support them")
+	// DF22: native batches are the recursive default. Under 20-50 ms RTT they
+	// replace about two requests per object with a handful per window; a peer
+	// that does not advertise them, or a failed window, takes the per-object path.
+	protocol3 := fs.Bool("protocol3", true, "replicate recursive CDC namespaces in native batches when both peers advertise them (-protocol3=false: one object at a time)")
 	incremental := fs.Bool("incremental", false, "compare verified namespace projections before recursive replication")
 	mirror := fs.Bool("mirror", false, "explicitly remove destination-only keys after verified incremental replication")
 	wireLink := fs.Int("wire-link-mbit", 0, "measured destination link rate for native wire compression (0 keeps raw streaming)")

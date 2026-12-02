@@ -376,8 +376,12 @@ server needs to make outbound requests.
 
 After commit, the destination is an ordinary S3-visible object.
 
-Recursive namespace replication adds client-side ListObjectsV2 enumeration and
-reuses the same per-object pipeline.
+Recursive namespace replication adds client-side ListObjectsV2 enumeration.
+When both peers advertise native batches (`native_batch_version`), it describes,
+negotiates and commits objects in bounded batches and streams their missing
+chunks; this is the default since DF22 (`-protocol3=false` keeps the per-object
+pipeline). A peer without native batches, and any batch window that fails, use
+the same per-object pipeline, so one failing object fails only itself.
 
 The client reads the destination through the same `/object` describe it reads
 the source through (in place of a HEAD), and compares the two by object
