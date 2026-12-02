@@ -374,3 +374,26 @@ func df21ObjectDiff(prev, next map[string]int64) df21ObjectOps {
 	}
 	return ops
 }
+
+func TestDF21ConsolidateSmallPacks(t *testing.T) {
+	u := func(idx int32, tr tier, size int64, live int) packUsage {
+		return packUsage{idx: idx, tier: tr, Size: size, LiveRecords: live, Records: max(live, 1)}
+	}
+	us := []packUsage{u(0, tierHot, 100, 1), u(1, tierHot, 200, 1), u(2, tierHot, 5000, 1), u(3, tierHot, 300, 1),
+		u(4, tierHot, 50, 0), u(5, tierWarm, 10, 1), u(6, tierHot, 400, 1)}
+	var res RepackResult
+	sel := consolidateSmallPacks(us, []packUsage{us[1]}, 1000, 4, &res)
+	var got []int32
+	for _, x := range sel {
+		got = append(got, x.idx)
+	}
+	// hot holds four live small packs (0, 1, 3, 6; 1 already selected); the
+	// dead pack 4 and the lone warm pack 5 stay out.
+	if !slices.Equal(got, []int32{1, 0, 3, 6}) || res.ConsolidatedPacks != 3 || res.ConsolidatedBytes != 800 {
+		t.Fatalf("selection %v, %+v", got, res)
+	}
+	res = RepackResult{}
+	if sel := consolidateSmallPacks(us[:3], nil, 1000, 4, &res); len(sel) != 0 {
+		t.Fatalf("three small packs were consolidated: %v", sel)
+	}
+}

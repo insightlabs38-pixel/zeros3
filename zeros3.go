@@ -110,35 +110,35 @@ import (
 //    27863    Store locking and safe offline GC
 //    28177    Offline compaction (`zeros3 compact`)
 //    29535    Pack reclamation and repacking (`zeros3 repack`)
-//    30467    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    30927    Online maintenance: epochs, pins, live GC and repack (B4)
-//    32878    Physical tiers: status and pack movement (`zeros3 tier`)
-//    33391    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    34457    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    35308    Delta sync client, credentials, and parallel transfer
-//    38560    Bulk logical-chunk transport (v2)
-//    39472    Recursive directory sync
-//    39777    Remote replication (`zeros3 replicate`)
-//    40885    Peer-assisted corruption repair (`zeros3 repair`)
-//    41587    Namespace (prefix/bucket) replication
-//    43578    Copy-on-write namespace fork (`zeros3 fork`)
-//    43786    Snapshots and restore
-//    45278    Structural diff and inspect (introspection)
-//    47623    Portable snapshot bundles (`zeros3 bundle`)
-//    48864    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    49736    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    68950    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    79091    Global representation-graph optimization: closure cost, search, transitions (B6)
-//    83691    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//    84251    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//    85216    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//    86384    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//    87328    Verified decoded-window cache (B9)
-//    89614    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//    90904    Windowed and estimated similarity deltas (extracted dcore)
-//    92741    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   100799    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   107071    CLI dispatch, HTTP server/startup, and main
+//    30511    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    30971    Online maintenance: epochs, pins, live GC and repack (B4)
+//    32922    Physical tiers: status and pack movement (`zeros3 tier`)
+//    33435    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    34501    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    35352    Delta sync client, credentials, and parallel transfer
+//    38604    Bulk logical-chunk transport (v2)
+//    39516    Recursive directory sync
+//    39821    Remote replication (`zeros3 replicate`)
+//    40929    Peer-assisted corruption repair (`zeros3 repair`)
+//    41631    Namespace (prefix/bucket) replication
+//    43622    Copy-on-write namespace fork (`zeros3 fork`)
+//    43830    Snapshots and restore
+//    45322    Structural diff and inspect (introspection)
+//    47667    Portable snapshot bundles (`zeros3 bundle`)
+//    48908    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    49780    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    68994    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    79135    Global representation-graph optimization: closure cost, search, transitions (B6)
+//    83753    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//    84313    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//    85278    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//    86446    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//    87390    Verified decoded-window cache (B9)
+//    89676    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//    90966    Windowed and estimated similarity deltas (extracted dcore)
+//    92803    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   100861    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   107133    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -29606,6 +29606,13 @@ type repackOptions struct {
 	// recompression rewrites every pack holding any raw record, so placement
 	// after each optimization rewrites the whole store (DF20).
 	MinBenefit float64
+	// ConsolidateBelow and ConsolidateMin (0: off) also select every live
+	// pack smaller than ConsolidateBelow bytes once a tier holds at least
+	// ConsolidateMin of them, so they merge into one larger pack (DF21).
+	// Benefit screening alone leaves the small packs each pass writes, and
+	// every extra pack costs a read request, an object and a seek.
+	ConsolidateBelow int64
+	ConsolidateMin   int
 }
 
 func (o repackOptions) encoding() packEncoding {
@@ -29626,6 +29633,9 @@ type RepackResult struct {
 	BenefitSkipped      int   `json:"benefit_skipped_packs,omitempty"`
 	BenefitSkippedBytes int64 `json:"benefit_skipped_bytes,omitempty"`
 	BenefitProbeBytes   int64 `json:"benefit_probe_bytes,omitempty"`
+	// Small-pack consolidation: live packs added only for their size.
+	ConsolidatedPacks int   `json:"consolidated_packs,omitempty"`
+	ConsolidatedBytes int64 `json:"consolidated_bytes,omitempty"`
 
 	RecordGroups *AGReport     `json:"record_groups,omitempty"`
 	DryRun       bool          `json:"dry_run"`
@@ -29684,6 +29694,37 @@ func selectRepackPacks(us []packUsage, maxLivePercent int, recompress bool) []pa
 		if u.fullyDead() || u.partiallyDead() && u.Utilization*100 < float64(maxLivePercent) ||
 			recompress && u.LiveRecords > 0 && u.CompressedRecs < u.Records {
 			sel = append(sel, u)
+		}
+	}
+	return sel
+}
+
+// consolidateSmallPacks adds to sel, tier by tier, every live pack smaller
+// than below once the tier holds at least minCount such packs (counting those
+// already selected): a tiered merge, so a byte of a small pack is rewritten
+// about log_minCount(below / pack size) times before its pack is large
+// enough to stay. Fully dead packs are left to the ordinary selection.
+func consolidateSmallPacks(us, sel []packUsage, below int64, minCount int, res *RepackResult) []packUsage {
+	chosen := map[int32]bool{}
+	for _, u := range sel {
+		chosen[u.idx] = true
+	}
+	small := map[tier][]packUsage{}
+	for _, u := range us {
+		if u.Size < below && u.LiveRecords > 0 {
+			small[u.tier] = append(small[u.tier], u)
+		}
+	}
+	for _, t := range slices.Sorted(maps.Keys(small)) {
+		if len(small[t]) < minCount {
+			continue
+		}
+		for _, u := range small[t] {
+			if !chosen[u.idx] {
+				sel = append(sel, u)
+				res.ConsolidatedPacks++
+				res.ConsolidatedBytes += u.Size
+			}
 		}
 	}
 	return sel
@@ -30257,6 +30298,9 @@ func (s *Store) repack(rr reachabilityResult, opt repackOptions) (RepackResult, 
 	}
 	if opt.MinBenefit > 0 {
 		sel = s.screenRepackBenefit(sel, live, opt, &res)
+	}
+	if opt.ConsolidateBelow > 0 && opt.ConsolidateMin > 0 {
+		sel = consolidateSmallPacks(us, sel, opt.ConsolidateBelow, opt.ConsolidateMin, &res)
 	}
 	enc := opt.encoding()
 	if opt.Layout == layoutRecon {
@@ -78757,7 +78801,7 @@ func runAuthority(args []string) {
 	groupsOff := fs.Bool("disable", false, "groups: write grouped records back to files and lower \"recgroup\"")
 	recGroups := fs.Bool("record-groups", false, "migrate/optimize: publish records into groups (raises \"recgroup\"; older builds refuse the store)")
 	finalize := fs.Bool("finalize", false, "optimize: after archive apply, collect, recompress packs, compact loose chunks, and collect again")
-	finalizeBenefit := fs.Float64("finalize-min-benefit", 0, "optimize finalize: rewrite a live pack only when its dead bytes plus the probed compression saving of its raw records reach this fraction of the pack (0: every partly dead or raw-holding pack, research)")
+	finalizeBenefit := fs.Float64("finalize-min-benefit", archiveMinBenefit, "optimize finalize: rewrite a live pack only when its dead bytes plus the probed compression saving of its raw records reach this fraction of the pack, and consolidate small live packs (0: rewrite every partly dead or raw-holding pack)")
 	maxTargets := fs.Int("max-targets", 0, "optimize: analyze at most this many original contents, newest first (0 = unlimited)")
 	reuseAnalysis := fs.Bool("reuse-analysis", false, "optimize: skip a repeated no-change apply while local store metadata and policy are unchanged")
 	fs.Parse(args[1:])
@@ -82541,14 +82585,28 @@ func (s *Store) finishAuthorityArchive(ctx context.Context, reserve uint64) (*ar
 }
 
 func (s *Store) finishAuthorityArchivePlacement(ctx context.Context, reserve uint64, packSmall bool, migrationWeight float64) (*archiveFinish, error) {
-	return s.placeAuthorityArchive(ctx, reserve, packSmall, migrationWeight, 0)
+	return s.placeAuthorityArchive(ctx, reserve, packSmall, migrationWeight, archiveMinBenefit)
 }
+
+// Placement after an optimization is incremental by default (DF20, DF21):
+// a live pack is rewritten only when its dead bytes plus the probed
+// compression saving reach archiveMinBenefit of the pack, and live packs
+// below the archive pack size are consolidated once archiveConsolidateMin of
+// them exist (archiveConsolidateMin 0: off; a research A/B control). A full
+// rewrite (minBenefit 0) remains an explicit operating point.
+const archiveMinBenefit = 0.25
+
+var (
+	archiveConsolidateBelow int64 = 1 << 20
+	archiveConsolidateMin         = 4
+)
 
 // placeAuthorityArchive collects, repacks and compacts after an optimization.
 // minBenefit is repackOptions.MinBenefit: 0 rewrites every pack that is partly
 // dead or holds a raw record, so a placement after each pass rewrites the
-// whole store; a positive value rewrites only packs whose expected freed
-// bytes reach that fraction of the pack.
+// whole store; a positive value (the default, archiveMinBenefit) rewrites only
+// packs whose expected freed bytes reach that fraction of the pack and
+// consolidates small live packs.
 func (s *Store) placeAuthorityArchive(ctx context.Context, reserve uint64, packSmall bool, migrationWeight, minBenefit float64) (*archiveFinish, error) {
 	start := time.Now()
 	out := &archiveFinish{}
@@ -82576,8 +82634,12 @@ func (s *Store) placeAuthorityArchive(ctx context.Context, reserve uint64, packS
 	if !rr.OK() {
 		return nil, errGCUnsafe
 	}
-	out.Repack, err = s.repack(rr, repackOptions{TargetBytes: defaultPackTargetBytes,
-		MaxLivePercent: 100, Compress: true, Recompress: true, Layout: layoutLocality, MinBenefit: minBenefit})
+	ropt := repackOptions{TargetBytes: defaultPackTargetBytes,
+		MaxLivePercent: 100, Compress: true, Recompress: true, Layout: layoutLocality, MinBenefit: minBenefit}
+	if minBenefit > 0 {
+		ropt.ConsolidateBelow, ropt.ConsolidateMin = archiveConsolidateBelow, archiveConsolidateMin
+	}
+	out.Repack, err = s.repack(rr, ropt)
 	if err != nil {
 		return nil, fmt.Errorf("repack: %w", err)
 	}

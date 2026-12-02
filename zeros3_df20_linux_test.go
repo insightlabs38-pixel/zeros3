@@ -388,6 +388,10 @@ func TestDF20Lifecycle(t *testing.T) {
 	place := cmp.Or(os.Getenv("ZEROS3_DF20_PLACE"), "full")
 	stagger := df19EnvInt("ZEROS3_DF20_STAGGER", 4)
 	settle := df19EnvInt("ZEROS3_DF20_SETTLE", 2)
+	// DF21: ZEROS3_DF20_MAXDELAY bounds settle's delay: a family with
+	// unoptimized releases is optimized once its oldest such release is that
+	// many epochs old, even if it never goes quiet (0: unbounded, DF20).
+	maxDelay := df19EnvInt("ZEROS3_DF20_MAXDELAY", 0)
 	keep := df19EnvInt("ZEROS3_DF20_KEEP", 2)
 	var only []string
 	if v := os.Getenv("ZEROS3_DF20_FAMILIES"); v != "" {
@@ -519,8 +523,9 @@ func TestDF20Lifecycle(t *testing.T) {
 	}
 	lastChange := make([]int, len(fams))
 	optimizedAt := make([]int, len(fams))
+	pendingSince := make([]int, len(fams)) // the first release not yet optimized
 	for f := range fams {
-		lastChange[f], optimizedAt[f] = -1, -1
+		lastChange[f], optimizedAt[f], pendingSince[f] = -1, -1, -1
 	}
 	for e, arrivals := range epochs {
 		phase(e, "put", func() any {
@@ -528,6 +533,9 @@ func TestDF20Lifecycle(t *testing.T) {
 				raw := fams[a[0]].versions[a[1]]
 				mustOK(t, c.put(fmt.Sprintf("h/%s/v", fams[a[0]].name), raw, 0))
 				logical += int64(len(raw))
+				if pendingSince[a[0]] < 0 || optimizedAt[a[0]] >= lastChange[a[0]] {
+					pendingSince[a[0]] = e
+				}
 				lastChange[a[0]] = e
 			}
 			return map[string]any{"arrivals": len(arrivals)}
@@ -550,7 +558,8 @@ func TestDF20Lifecycle(t *testing.T) {
 			}
 			var ready []int
 			for f := range fams {
-				if lastChange[f] >= 0 && e-lastChange[f] >= settle && optimizedAt[f] < lastChange[f] {
+				pending := lastChange[f] >= 0 && optimizedAt[f] < lastChange[f]
+				if pending && (e-lastChange[f] >= settle || maxDelay > 0 && e-pendingSince[f] >= maxDelay) {
 					ready = append(ready, f)
 					optimizedAt[f] = e
 				}
@@ -636,7 +645,7 @@ func TestDF20Lifecycle(t *testing.T) {
 		df20Emit(t, "DF21_TOPOLOGY", map[string]any{"set": set, "policy": policy, "place": place, "topology": df21Topology(t, s),
 			"reads": df21ReadSummary(reqs)})
 	}
-	df20Emit(t, "DF20_LIFECYCLE", map[string]any{"set": set, "policy": policy, "place": place, "stagger": stagger, "settle": settle, "keep": keep,
+	df20Emit(t, "DF20_LIFECYCLE", map[string]any{"set": set, "policy": policy, "place": place, "stagger": stagger, "settle": settle, "keep": keep, "max_delay": maxDelay,
 		"epochs": len(epochs), "logical_in": logical, "io": beforeVerify, "cpu_ns": totalCPU.Nanoseconds(), "fg_cpu_ns": fgCPU.Nanoseconds(),
 		"fg_wall_ns": fgWall.Nanoseconds(), "write_amp": float64(beforeVerify.WriteB-beforeVerify.Cancelled) / float64(logical),
 		"wchar_amp": float64(beforeVerify.WChar) / float64(logical), "alloc": alloc, "packs": packs, "retained_versions": retained,
@@ -675,8 +684,11 @@ func df20ReadVersion(t *testing.T, s *Store, v historyVersionEntry) []byte {
 func df20Place(ctx context.Context, s *Store, mode string, pol OptimizePolicy) (*archiveFinish, error) {
 	switch mode {
 	case "full":
-		return s.finishAuthorityArchivePlacement(ctx, pol.ReserveFreeBytes, pol.PackSmall, pol.MigrationWeight)
+		return s.placeAuthorityArchive(ctx, pol.ReserveFreeBytes, pol.PackSmall, pol.MigrationWeight, 0)
 	case "incremental":
+		if os.Getenv("ZEROS3_DF21_CONSOLIDATE") == "0" { // DF21 A/B: benefit screening only
+			archiveConsolidateMin = 0
+		}
 		return s.placeAuthorityArchive(ctx, pol.ReserveFreeBytes, pol.PackSmall, pol.MigrationWeight, df20MinBenefit())
 	}
 	return nil, fmt.Errorf("unknown placement %q", mode)
