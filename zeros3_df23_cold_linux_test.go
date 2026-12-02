@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 )
@@ -60,6 +61,17 @@ func df23ResetCaches(dir string) {
 }
 
 func df23ColdEncoding(t *testing.T, rec *df22Receipts, set, enc string, nets, ops []string, samples int) {
+	dir, objs, net := df23ColdFixture(t, rec, set, enc, samples)
+	for _, nv := range nets {
+		var rttMS, mbit int
+		fmt.Sscanf(nv, "%d:%d", &rttMS, &mbit)
+		df23ColdReads(t, rec, dir, net, []int{rttMS, mbit}, objs, set, enc, nv, ops, samples)
+	}
+}
+
+// df23ColdFixture builds the offloaded store of one encoding, recording its
+// fixture receipt and local cold reads.
+func df23ColdFixture(t *testing.T, rec *df22Receipts, set, enc string, samples int) (string, []df22Object, *df22Net) {
 	r := newDF22Remote(t)
 	net := newDF22Net(r.url)
 	proxy := httptest.NewServer(net)
@@ -147,10 +159,78 @@ func df23ColdEncoding(t *testing.T, rec *df22Receipts, set, enc string, nets, op
 		t.Fatal(err)
 	}
 	rec.add(t, fmt.Sprintf("coldfixture/%s/%s/%d", set, enc, time.Now().UnixNano()), fixture)
-	for _, nv := range nets {
-		var rttMS, mbit int
-		fmt.Sscanf(nv, "%d:%d", &rttMS, &mbit)
-		df23ColdReads(t, rec, dir, net, []int{rttMS, mbit}, objs, set, enc, nv, ops, samples)
+	return dir, objs, net
+}
+
+// TestDF23BenchConcurrent (opt-in: ZEROS3_DF23_CONC=1): 1, 2, 8 and 32
+// clients read random 64 KiB ranges (and whole objects) of an offloaded store
+// at once; each client count starts from a cold cache.
+func TestDF23BenchConcurrent(t *testing.T) {
+	if os.Getenv("ZEROS3_DF23_CONC") != "1" {
+		t.Skip("set ZEROS3_DF23_CONC=1")
+	}
+	set := cmpOr(os.Getenv("ZEROS3_DF22_SET"), "synthetic")
+	enc := cmpOr(os.Getenv("ZEROS3_DF23_ENCODINGS"), "lzrc16")
+	nv := cmpOr(os.Getenv("ZEROS3_DF22_NETS"), "20:1000")
+	var rttMS, mbit int
+	fmt.Sscanf(nv, "%d:%d", &rttMS, &mbit)
+	rec := openDF22Receipts(t)
+	dir, objs, net := df23ColdFixture(t, rec, set, enc, 20)
+	for _, op := range []string{"r64k", "whole"} {
+		for _, clients := range []int{1, 2, 8, 32} {
+			cell := fmt.Sprintf("conc/%s/%s/%s/%s/%d", set, enc, nv, op, clients)
+			if rec.have[cell] {
+				continue
+			}
+			df23ResetCaches(dir)
+			s, err := OpenStore(dir)
+			if err != nil {
+				t.Fatal(err)
+			}
+			rs, _ := remoteStoreFor(dir)
+			net.set(time.Duration(rttMS)*time.Millisecond, mbit)
+			before := rs.snapshot()
+			per := map[string]int{"r64k": 64, "whole": 4}[op]
+			var mu sync.Mutex
+			var lat []time.Duration
+			var useful int64
+			var wg sync.WaitGroup
+			cpu0, t0 := df22CPU(), time.Now()
+			for c := range clients {
+				wg.Add(1)
+				go func() {
+					defer wg.Done()
+					rng := mrand.New(mrand.NewSource(int64(c)*31 + 7))
+					for range per {
+						o := objs[rng.Intn(len(objs))]
+						lo, hi := int64(0), o.size-1
+						if op == "r64k" {
+							lo = rng.Int63n(max(1, o.size-64<<10))
+							hi = lo + 64<<10 - 1
+						}
+						st := time.Now()
+						n, err := df22ReadRange(s, o.key, lo, hi)
+						if err != nil {
+							t.Error(err)
+							return
+						}
+						mu.Lock()
+						lat = append(lat, time.Since(st))
+						useful += n
+						mu.Unlock()
+					}
+				}()
+			}
+			wg.Wait()
+			wall := time.Since(t0)
+			net.set(0, 0)
+			d := remoteStatsDelta(rs.snapshot(), before)
+			s.Close()
+			rec.add(t, cell, map[string]any{"Set": set, "Encoding": enc, "Net": nv, "Op": op, "Clients": clients, "N": len(lat),
+				"P50ms": df22Pct(lat, .5), "P95ms": df22Pct(lat, .95), "P99ms": df22Pct(lat, .99), "WallMs": wall.Milliseconds(),
+				"MBps": float64(useful) / wall.Seconds() / 1e6, "Gets": d.Gets, "GetBytes": d.GetBytes, "Waits": d.Waits,
+				"CPUms": (df22CPU() - cpu0).Milliseconds()})
+		}
 	}
 }
 

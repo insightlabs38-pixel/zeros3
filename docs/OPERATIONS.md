@@ -657,6 +657,19 @@ different tier requirements, the hottest requirement wins.
 Use `-min-misplaced-percent` when you want to avoid rewriting an almost-correct
 pack because only a small fraction of its live records are misplaced.
 
+With compression on (the default), a pack that would move whole into the cold
+tier and looks compressible is recoded there as restartable LZRC records
+(DF23); the dry run lists it as `recode`. LZRC encodes at about 4-6 MB/s per
+core, so a first cold transition of a large store is CPU-bound background work.
+When the store has a remote (`zeros3 remote init`), an applied rebalance then
+runs the ordinary `remote offload`; it refuses to start, changing nothing, when
+the remote credentials are not set. Pass `-offload=false` to keep cold packs
+local.
+
+The remote page cache lives in `remote-cache/` (1 GiB by default;
+`ZEROS3_REMOTE_DISK_CACHE_MIB`, 0 turns it off). It is disposable: deleting the
+directory while the store is stopped loses nothing.
+
 ## Replacing a failed tier device
 
 A conservative recovery sequence is:

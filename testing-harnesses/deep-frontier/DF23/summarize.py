@@ -113,7 +113,7 @@ def disk(rs):
 def main():
     kinds = collections.defaultdict(list)
     for _, r in rows(sys.argv[1:]):
-        cell = r.get("cell", "")
+        cell = r.get("cell") or r.get("Cell", "")
         if cell.startswith("codec/"):
             kinds["codec"].append(r)
         elif cell.startswith("dict/"):

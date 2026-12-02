@@ -31,7 +31,7 @@ LOGICAL CONTENT LAYER
 PHYSICAL STORAGE LAYER
   loose CAS or immutable pack-v1
        -> locality-aware order
-       -> optional per-record DEFLATE
+       -> per-record DEFLATE (hot/warm) or restartable LZRC (cold)
        -> hot / warm / cold placement
        -> GC / repack / rebalance
 ```
@@ -281,8 +281,18 @@ are disabled for the request and ordinary fallback selection resumes.
 
 ### Compression
 
-Pack records support raw and DEFLATE payloads. Adaptive compression keeps a
-compressed record only when it saves enough space to justify the representation.
+Pack records support raw and DEFLATE payloads, restartable blocked records
+(codec 2, DEFLATE blocks; codec 6, LZRC blocks) and pack-local dictionaries.
+Adaptive compression keeps a compressed record only when it saves at least
+1/16 of its logical size, block table included.
+
+Packs written into the cold tier (compaction, repack, rebalance) use LZRC
+(DF23): an LZ77 coder with adaptive binary range coding, context-modelled
+literals, repeat distances and an optimal parse, in 64 KiB restartable blocks
+primed by a pack dictionary whose own LZRC decode gives the blocks their
+starting model (codec 7). It stores 10-35% less than DEFLATE on non-random
+data but decodes at 25-90 MB/s per core instead of about 500, so hot and warm
+packs keep DEFLATE. Store feature `packlzrc` fences older binaries.
 
 Compression changes physical bytes only; logical chunk identity and manifests
 remain unchanged.
@@ -490,6 +500,17 @@ prefetches the remote ranges of the chunks ahead of it. Every record is still
 SHA-256 verified. Cold packs holding live manifests stay local. Removing or
 replacing a stub retires its sidecar; `remote collect` deletes an object only
 after a grace period and only when no live sidecar names it.
+
+DF23 adds four things. Offload hashes each pack again from its local bytes
+(they must reproduce the pack id) and writes a **read index** into the stub's
+body hole: per-page SHA-256 digests of raw records, the block tables of
+restartable records and the dictionary records. A partial read takes block
+metadata only from that local index and fetches only the covered blocks, so
+remote bytes are never trusted for metadata. Read-ahead and gap merging follow
+the measured bandwidth-delay product and split into parallel GETs on fast links.
+`remote-cache/` keeps fetched pages across restarts (CRC-checked, bounded,
+disposable). An applied `tier rebalance` recodes packs moving whole into cold as
+LZRC and, when the store has a remote, continues with the ordinary offload.
 
 ## Maintenance
 
