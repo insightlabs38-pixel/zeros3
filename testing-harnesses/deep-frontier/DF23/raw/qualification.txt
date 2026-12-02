@@ -1,0 +1,32 @@
+DF23 qualification (host: 4 vCPU Linux VM, Go 1.27.0). Code head 85fdee3; later commits are docs/receipts only.
+
+Full root suite, once, at 85fdee3:
+  go test -count=1 -timeout 6h .   ->  ok zeros3 1687.408s, exit 0 (non-verbose: per-test PASS/SKIP counts not recorded)
+
+Race (shared remote, pack, tier and codec paths), at 6f88f5f (code identical to 85fdee3 except one test's size):
+  go test -race -count=1 -run 'TestDF23|TestDF22Remote|TestB5|TestTierRebalance|TestTierPolicy|TestTierMove|TestRepack|TestCompact' .
+  -> ok zeros3 548.717s, 0 data races
+  TestFB08NativeWireSelection under -race: FAIL on its throughput assertion (selected 405 ms vs raw 429 ms), no data race.
+  Same test at the DF22 head ce32a45 under -race: FAIL twice (selected 453/459 ms vs raw 427/426 ms), no data race.
+  The test does not exist on main. Without -race it passes at 85fdee3. Pre-existing timing assertion, not weakened.
+
+Fuzz (bounded):
+  FuzzDF23LZRCDecode   60s  84,904 execs   ok
+  FuzzDF23ReadIndex    60s  594,076 execs  ok
+  FuzzDF22Sidecar      30s  442,342 execs  ok (sidecar gained read-index fields)
+  FuzzDF22ContentRange 30s  134,650 execs  ok
+
+Compatibility:
+  Store with LZRC cold packs (FORMAT.json features [packlzrc]) opened by the stable main binary 2ac9cab:
+    "store: the store requires the "packlzrc" feature, which this build does not support" (clean refusal)
+  Same store, this build: verify -deep -> result OK
+  Codecs 0-5 readers unchanged; B5 suite (codec 2/3, crash cuts) passes.
+  Single-file build: CGO_ENABLED=0 go build zeros3.go -> ok; go.mod has no require directives.
+  Source map regenerated: toc_check PASS, all 52 entries.
+
+Crash/fault (deterministic hooks, os.Exit; not power loss):
+  TestDF23RecodeCrashCuts: exit at rebalance-before-stage, pack-validated, pack-after-rename,
+    pack-after-dir-sync, before-pack-delete, pack-deleted -> reopen exact, verify -deep OK, next rebalance converges.
+  DF22 offload crash suite passes unchanged.
+
+NOT RUN: real cloud endpoints, power-loss qualification, packet loss/jitter, the 34M-record remote open.
