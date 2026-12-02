@@ -11803,7 +11803,9 @@ const packDeflateLevel = flate.DefaultCompression
 const packPriceLevel = 6
 
 // packPriceLen is the payload length packCompressor.encode stores for data:
-// deflated when that saves at least max(1, len/16) bytes, raw otherwise.
+// deflated when that saves at least max(1, len/16) bytes, raw otherwise. For a
+// cold record (LZRC) it is an upper bound: encode keeps DEFLATE whenever it is
+// shorter than the LZRC record.
 func packPriceLen(data []byte) int64 {
 	n := len(data)
 	if d := xdDeflateLen(data, packPriceLevel); d <= n-max(1, n/16) {
@@ -11883,10 +11885,16 @@ func (c *packCompressor) encode(data []byte) ([]byte, byte) {
 		return data, packCodecRaw
 	}
 	if c.native {
-		if out, ok := c.encodeNative(data); ok {
-			return out, packCodecNative
+		out, ok := c.encodeNative(data)
+		if !ok {
+			return c.encodeIndependent(data)
 		}
-		return c.encodeIndependent(data)
+		// DEFLATE wins the rare record it codes smaller, so packPriceLen (the
+		// DEFLATE price planners use) bounds every cold record from above.
+		if d, codec := c.encodeIndependentBelow(data, len(out)); codec == packCodecDeflate {
+			return d, codec
+		}
+		return out, packCodecNative
 	}
 	if c.blockLog > 0 && len(data) > 1<<c.blockLog {
 		if out, ok := c.encodeBlocked(data); ok {
@@ -11903,7 +11911,13 @@ func (c *packCompressor) encode(data []byte) ([]byte, byte) {
 }
 
 func (c *packCompressor) encodeIndependent(data []byte) ([]byte, byte) {
-	c.out.b, c.out.limit = c.out.b[:0], len(data)-max(1, len(data)/16)
+	return c.encodeIndependentBelow(data, len(data)-max(1, len(data)/16)+1)
+}
+
+// encodeIndependentBelow is encodeIndependent keeping DEFLATE only when it is
+// shorter than below bytes (and saves 1/16).
+func (c *packCompressor) encodeIndependentBelow(data []byte, below int) ([]byte, byte) {
+	c.out.b, c.out.limit = c.out.b[:0], min(below-1, len(data)-max(1, len(data)/16))
 	c.fw.Reset(&c.out)
 	if _, err := c.fw.Write(data); err != nil {
 		return data, packCodecRaw

@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"encoding/json"
 	"math/rand/v2"
 	"os"
@@ -370,4 +371,22 @@ func TestDF23NativeRemoteSpans(t *testing.T) {
 		t.Fatalf("4 KiB ranges of LZRC records fetched %d bytes each", got)
 	}
 	b5CheckAll(t, s, objs)
+}
+
+// TestDF23NativePricedByDeflate: a cold record never stores more than
+// packPriceLen, the DEFLATE price planners charge, and decodes exactly.
+func TestDF23NativePricedByDeflate(t *testing.T) {
+	c := newBlockCompressor(true, 16)
+	c.native = true
+	for name, in := range df23Inputs() {
+		payload, codec := c.encode(in)
+		if int64(len(payload)) > packPriceLen(in) {
+			t.Fatalf("%s: codec %d stored %d > price %d", name, codec, len(payload), packPriceLen(in))
+		}
+		sum := sha256.Sum256(in)
+		got, err := decodePackPayloadD(codec, slices.Clone(payload), uint32(len(in)), sum, nil, nil, true)
+		if err != nil || !bytes.Equal(got, in) {
+			t.Fatalf("%s: codec %d: %v", name, codec, err)
+		}
+	}
 }
