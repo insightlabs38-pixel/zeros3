@@ -145,6 +145,11 @@ func df23ColdFixture(t *testing.T, rec *df22Receipts, set, enc string, samples i
 		t.Fatal(err)
 	}
 	remoteReadIndexBuild = enc != "raw-noindex"
+	oldRawLog := remoteRawBlockLog
+	if enc == "raw64" {
+		remoteRawBlockLog = 16
+	}
+	defer func() { remoteRawBlockLog = oldRawLog }()
 	s, err = OpenStore(dir)
 	if err == nil {
 		opt := DefaultRemoteOffloadOptions()
