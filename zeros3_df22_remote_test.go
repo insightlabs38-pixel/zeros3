@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"encoding/json"
 	"fmt"
 	"io"
 	"math/rand/v2"
@@ -535,4 +536,36 @@ func TestDF22RemoteMultipartAndCredentials(t *testing.T) {
 		}
 		break
 	}
+}
+
+// FuzzDF22ContentRange: only the exact interval and size are accepted.
+func FuzzDF22ContentRange(f *testing.F) {
+	f.Add("bytes 0-99/100", int64(0), int64(100), int64(100))
+	f.Add("bytes 10-19/100", int64(10), int64(10), int64(100))
+	f.Add("bytes 10-19/*", int64(10), int64(10), int64(100))
+	f.Add("bytes 010-19/100", int64(10), int64(10), int64(100))
+	f.Fuzz(func(t *testing.T, h string, off, n, size int64) {
+		err := checkContentRange(h, off, n, size)
+		if err == nil && h != fmt.Sprintf("bytes %d-%d/%d", off, off+n-1, size) {
+			t.Fatalf("accepted %q for %d+%d/%d", h, off, n, size)
+		}
+	})
+}
+
+// FuzzDF22Sidecar: a sidecar that validates names a well-formed key and an
+// extent inside its object.
+func FuzzDF22Sidecar(f *testing.F) {
+	id := strings.Repeat("ab", 32)
+	f.Add(`{"version":1,"id":"` + id + `","key":"packs/` + id + `.pack","offset":0,"size":200,"index_offset":16,"object_size":200}`)
+	f.Add(`{"version":1,"id":"` + id + `","key":"bundles/` + id + `.zrb","offset":100,"size":200,"index_offset":120,"object_size":300}`)
+	f.Fuzz(func(t *testing.T, data string) {
+		var c remoteSidecar
+		if json.Unmarshal([]byte(data), &c) != nil || c.validate() != nil {
+			return
+		}
+		if !remoteObjectKeyOK(c.Key) || c.Offset < 0 || c.Offset+c.Size > c.ObjectSize || c.IndexOffset < packHeaderSize ||
+			c.IndexOffset > c.Size-packFooterSize || strings.Contains(c.Key, "..") {
+			t.Fatalf("invalid sidecar accepted: %+v", c)
+		}
+	})
 }
