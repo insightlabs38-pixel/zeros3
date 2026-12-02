@@ -2691,6 +2691,17 @@ func (s *Store) ingestPipelinedTo(r io.Reader, withMD5 bool, opt ingestOptions, 
 //	codec 3  dict     a blocked records' dictionary (raw bytes, at most 32 KiB, or
 //	                  "ZSPD" + those bytes for the pack's second copy); overhead,
 //	                  not a chunk: no root names it and usage does not count it
+//	codec 6  native   restartable LZRC record (DF23, store feature "packlzrc"):
+//	                  codec 2's header and table with coder byte 1 (LZRC, section
+//	                  4b2) in place of its reserved byte and blocks >= 1; a coded
+//	                  block is an LZRC stream whose window starts with the
+//	                  dictionary dict_sha256 (codec 7, same pack; zero: none) and
+//	                  whose model starts from the one that dictionary's decode
+//	                  leaves; 0 < stored_len < logical_len
+//	codec 7  ndict    an LZRC dictionary (at most 32 KiB): the payload is its LZRC
+//	                  stream decoded from a reset model, or "ZSND" + that stream
+//	                  for the pack's second copy, whose logical bytes are
+//	                  "ZSND" + the dictionary; overhead, like codec 3
 //
 // Any other codec is rejected, never interpreted. Records tile
 // the file exactly: the first payload follows the header and its record
@@ -2728,6 +2739,8 @@ const (
 	packCodecDict        = byte(3)
 	packCodecPreset      = byte(4)
 	packCodecPresetDict  = byte(5) // local preset context, absent from the logical CAS locator
+	packCodecNative      = byte(6) // restartable LZRC record (DF23)
+	packCodecNativeDict  = byte(7) // LZRC pack dictionary (DF23)
 	packFileSuffix       = ".pack"
 	// maxPackedChunkBytes bounds one record's logical length; it matches
 	// the largest chunk CDC v1 can emit, so no valid record is rejected.
@@ -2966,7 +2979,7 @@ func (info *packInfo) count(e *packEntry) {
 }
 
 func isPackDict(codec byte) bool {
-	return codec == packCodecDict || codec == packCodecPresetDict
+	return codec == packCodecDict || codec == packCodecPresetDict || codec == packCodecNativeDict
 }
 
 // checkPackLengths is the per-codec length rule shared by the index parser
@@ -2978,8 +2991,10 @@ func checkPackLengths(codec byte, stored, logical uint32) error {
 		ok = stored == logical
 	case packCodecDict, packCodecPresetDict:
 		ok = stored == logical && logical <= packDictMaxBytes+uint32(len(packDictCopyMagic))
-	case packCodecDeflate, packCodecBlocked:
+	case packCodecDeflate, packCodecBlocked, packCodecNative:
 		ok = stored > 0 && stored < logical
+	case packCodecNativeDict:
+		ok = stored > 0 && stored <= logical && logical <= packDictMaxBytes+uint32(len(nativeDictCopyMagic))
 	case packCodecPreset:
 		ok = stored > 0 && stored < logical && logical <= packPresetMaxRecord
 	default:
@@ -3300,10 +3315,11 @@ func repairPackDictionary(path, tmp string) (restored, rewritten int64, err erro
 	}
 	defer src.Close()
 	primary, backup := entries[0], entries[len(entries)-1]
-	dictionary, err := fileDictFunc(src, entries)(primary.sha)
+	dv, err := fileDictFunc(src, entries)(primary.sha)
 	if err != nil {
 		return 0, 0, err
 	}
+	dictionary := dv.data
 	backupPayload := append([]byte(packDictCopyMagic), dictionary...)
 	if len(dictionary) != int(primary.logical) || len(backupPayload) != int(backup.logical) || sha256.Sum256(backupPayload) != backup.sha {
 		return 0, 0, errors.New("pack: preset copies disagree with the index")
@@ -3660,12 +3676,17 @@ func checkPackRecords(path string) error {
 	}
 	for k, oi := range order {
 		e := entries[oi]
-		if e.codec == packCodecPresetDict {
+		if e.codec == packCodecPresetDict || e.codec == packCodecDict || e.codec == packCodecNativeDict {
+			// Dictionary records are no chunk's copy, so the chunk walk never reads them.
 			data := make([]byte, e.stored)
 			if _, err := f.ReadAt(data, int64(e.off)); err != nil {
-				fail(oi, fmt.Errorf("pack: reading preset context %d: %w", oi, err))
+				fail(oi, fmt.Errorf("pack: reading dictionary record %d: %w", oi, err))
+			} else if e.codec == packCodecNativeDict {
+				if _, err := decodeNativeDict(data, e.logical, e.sha); err != nil {
+					fail(oi, fmt.Errorf("pack: dictionary record %d: %w", oi, err))
+				}
 			} else if sha256.Sum256(data) != e.sha {
-				fail(oi, fmt.Errorf("pack: preset context %d digest differs", oi))
+				fail(oi, fmt.Errorf("pack: dictionary record %d digest differs", oi))
 			}
 		}
 		putPackRecordHeader(want[:], e)
@@ -8852,7 +8873,7 @@ func packUsagesForState(st *packState, live *liveSet) []packUsage {
 	}
 	hasManifests := live.anyManifests()
 	for sum, loc := range st.primaries() {
-		if st.packs[loc.pack].open || loc.codec == packCodecDict {
+		if st.packs[loc.pack].open || loc.codec == packCodecDict || loc.codec == packCodecNativeDict {
 			continue
 		}
 		if live.has(*sum) {
@@ -9074,14 +9095,20 @@ func decodePackPayloadD(codec byte, stored []byte, logical uint32, sum [32]byte,
 		return nil, fmt.Errorf("chunk %x: %w", sum, err)
 	}
 	data := stored
-	if codec == packCodecBlocked {
+	if isBlockedCodec(codec) {
 		if cap(dst) < int(logical) {
 			dst = make([]byte, logical)
 		}
 		data = dst[:logical]
-		if err := decodeBlockedPayload(stored, logical, data, dict, checkBlocks); err != nil {
+		if err := decodeBlockedPayload(codec, stored, logical, data, dict, checkBlocks); err != nil {
 			return nil, fmt.Errorf("chunk %x: %w", sum, err)
 		}
+	} else if codec == packCodecNativeDict {
+		d, err := decodeNativeDict(stored, logical, sum)
+		if err != nil {
+			return nil, fmt.Errorf("chunk %x: %w", sum, err)
+		}
+		return d.logical, nil
 	} else if codec == packCodecDeflate || codec == packCodecPreset {
 		if cap(dst) < int(logical) {
 			dst = make([]byte, logical)
@@ -9093,10 +9120,11 @@ func decodePackPayloadD(codec byte, stored []byte, logical uint32, sum [32]byte,
 				return nil, fmt.Errorf("chunk %x: preset dictionary is unavailable (%w)", sum, errChunkCorrupt)
 			}
 			var err error
-			prefix, err = dict([32]byte{}) // preset records use the owning pack's context
+			pd, err := dict([32]byte{}) // preset records use the owning pack's context
 			if err != nil {
 				return nil, err
 			}
+			prefix = pd.data
 			if len(prefix) == 0 || len(prefix) > packDictMaxBytes {
 				return nil, fmt.Errorf("chunk %x: invalid preset dictionary size (%w)", sum, errChunkCorrupt)
 			}
@@ -9135,14 +9163,21 @@ const (
 	// packBlockedFeature is the store feature a pack holding a blocked record needs:
 	// builds without it refuse the store instead of reading its chunks as missing.
 	packBlockedFeature  = "packblk"
+	// packNativeFeature is the store feature a pack holding LZRC records (codecs 6
+	// and 7) needs.
+	packNativeFeature   = "packlzrc"
+	packCoderDeflate    = byte(0)
+	packCoderLZRC       = byte(1)
+	nativeDictCopyMagic = "ZSND"
 	packPresetFeature   = "packlocaldict"
 	packPresetMaxRecord = 4 << 10
 )
 
 // packBlocks is the validated table of a blocked payload.
 type packBlocks struct {
-	log  uint8
-	dict [32]byte
+	log   uint8
+	coder byte // packCoderDeflate (codec 2) or packCoderLZRC (codec 6)
+	dict  [32]byte
 	lens []uint32   // stored length of each block, raw flag included
 	sums [][32]byte // SHA-256 of each block's logical bytes
 	offs []int      // payload offset of each block
@@ -9159,13 +9194,26 @@ func (b *packBlocks) blockSpan(i int, logical uint32) (lo, hi int) {
 // first packBlockHeader+n*packBlockEntry bytes of stored need be present when
 // storedLen gives the full payload length.
 func parsePackBlocks(stored []byte, storedLen int, logical uint32) (packBlocks, error) {
+	return parsePackBlocksCodec(packCodecBlocked, stored, storedLen, logical)
+}
+
+// parsePackBlocksCodec is parsePackBlocks for a restartable record of codec:
+// codec 2 has coder byte 0 (DEFLATE) and at least two blocks, codec 6 coder
+// byte 1 (LZRC) and at least one.
+func parsePackBlocksCodec(codec byte, stored []byte, storedLen int, logical uint32) (packBlocks, error) {
 	var b packBlocks
 	if len(stored) < packBlockHeader {
 		return b, fmt.Errorf("blocked payload header is truncated (%w)", errChunkCorrupt)
 	}
-	b.log, b.dict = stored[0], [32]byte(stored[4:36])
+	b.log, b.coder, b.dict = stored[0], stored[1], [32]byte(stored[4:36])
 	n := int(binary.LittleEndian.Uint16(stored[2:4]))
-	if b.log < packBlockMinLog || b.log > packBlockMaxLog || stored[1] != 0 || n < 2 || n != (int(logical)+b.size()-1)>>b.log {
+	coder, minBlocks := packCoderDeflate, 2
+	if codec == packCodecNative {
+		coder, minBlocks = packCoderLZRC, 1
+	} else if codec != packCodecBlocked {
+		return b, fmt.Errorf("codec %d is not restartable (%w)", codec, errChunkCorrupt)
+	}
+	if b.log < packBlockMinLog || b.log > packBlockMaxLog || b.coder != coder || n < minBlocks || n != (int(logical)+b.size()-1)>>b.log {
 		return b, fmt.Errorf("blocked payload header is invalid (%w)", errChunkCorrupt)
 	}
 	tbl := packBlockHeader + n*packBlockEntry
@@ -9190,13 +9238,32 @@ func parsePackBlocks(stored []byte, storedLen int, logical uint32) (packBlocks, 
 	return b, nil
 }
 
-// decodeBlock inflates block i (payload p, the block's stored bytes) into dst and
-// checks it against the table when check is set.
-func (b *packBlocks) decodeBlock(i int, p, dict, dst []byte, check bool) error {
-	if b.lens[i]&packBlockRaw != 0 {
+// decodeBlock decodes block i (payload p, the block's stored bytes) into dst and
+// checks it against the table when check is set. An LZRC block decodes into win
+// (the dictionary's length plus the block's, reused across blocks) first.
+func (b *packBlocks) decodeBlock(i int, p []byte, dict packDictValue, dst []byte, check bool, win []byte) error {
+	switch {
+	case b.lens[i]&packBlockRaw != 0:
 		copy(dst, p)
-	} else if err := inflateExact(dst, p, dict); err != nil {
-		return fmt.Errorf("block %d is malformed or does not end at the block length (%w)", i, errChunkCorrupt)
+	case b.coder == packCoderLZRC:
+		if len(win) != len(dict.data)+len(dst) {
+			win = make([]byte, len(dict.data)+len(dst))
+		}
+		copy(win, dict.data)
+		var m lzrcModel
+		if dict.model != nil {
+			m = *dict.model
+		} else {
+			m.reset()
+		}
+		if err := lzrcDecode(win, len(dict.data), p, &m); err != nil {
+			return fmt.Errorf("block %d: %w", i, err)
+		}
+		copy(dst, win[len(dict.data):])
+	default:
+		if err := inflateExact(dst, p, dict.data); err != nil {
+			return fmt.Errorf("block %d is malformed or does not end at the block length (%w)", i, errChunkCorrupt)
+		}
 	}
 	if check && sha256.Sum256(dst) != b.sums[i] {
 		return fmt.Errorf("block %d is corrupt (%w)", i, errChunkCorrupt)
@@ -9205,12 +9272,20 @@ func (b *packBlocks) decodeBlock(i int, p, dict, dst []byte, check bool) error {
 }
 
 // packDictFunc returns the verified dictionary record sha of the pack being read.
-type packDictFunc func(sha [32]byte) ([]byte, error)
+type packDictFunc func(sha [32]byte) (packDictValue, error)
 
-// decodeBlockedPayload decodes a whole blocked record into dst (length logical),
-// checking every block digest when checkBlocks is set; the caller checks the chunk digest.
-func decodeBlockedPayload(stored []byte, logical uint32, dst []byte, dict packDictFunc, checkBlocks bool) error {
-	b, err := parsePackBlocks(stored, len(stored), logical)
+// packDictValue is a resolved pack dictionary: its bytes and, for an LZRC
+// dictionary (codec 7), the model its decode leaves, which its blocks start from.
+type packDictValue struct {
+	data  []byte
+	model *lzrcModel
+}
+
+// decodeBlockedPayload decodes a whole restartable record of codec into dst
+// (length logical), checking every block digest when checkBlocks is set; the
+// caller checks the chunk digest.
+func decodeBlockedPayload(codec byte, stored []byte, logical uint32, dst []byte, dict packDictFunc, checkBlocks bool) error {
+	b, err := parsePackBlocksCodec(codec, stored, len(stored), logical)
 	if err != nil {
 		return err
 	}
@@ -9218,31 +9293,41 @@ func decodeBlockedPayload(stored []byte, logical uint32, dst []byte, dict packDi
 	if err != nil {
 		return err
 	}
+	var win []byte
 	for i := range b.lens {
 		lo, hi := b.blockSpan(i, logical)
-		if err := b.decodeBlock(i, stored[b.offs[i]:b.offs[i]+int(b.lens[i]&^packBlockRaw)], d, dst[lo:hi], checkBlocks); err != nil {
+		if b.coder == packCoderLZRC && b.lens[i]&packBlockRaw == 0 {
+			win = slices.Grow(win[:0], len(d.data)+hi-lo)[:len(d.data)+hi-lo]
+		}
+		if err := b.decodeBlock(i, stored[b.offs[i]:b.offs[i]+int(b.lens[i]&^packBlockRaw)], d, dst[lo:hi], checkBlocks, win); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-func (b *packBlocks) dictBytes(dict packDictFunc) ([]byte, error) {
+func (b *packBlocks) dictBytes(dict packDictFunc) (packDictValue, error) {
 	if b.dict == ([32]byte{}) {
-		return nil, nil
+		return packDictValue{}, nil
 	}
 	if dict == nil {
-		return nil, fmt.Errorf("blocked record needs dictionary %x, which this reader cannot resolve (%w)", b.dict[:6], errChunkCorrupt)
+		return packDictValue{}, fmt.Errorf("blocked record needs dictionary %x, which this reader cannot resolve (%w)", b.dict[:6], errChunkCorrupt)
 	}
-	return dict(b.dict)
+	d, err := dict(b.dict)
+	if err == nil && b.coder == packCoderLZRC && d.model == nil {
+		err = fmt.Errorf("blocked record names dictionary %x, which is not an LZRC dictionary (%w)", b.dict[:6], errChunkCorrupt)
+	} else if err == nil && b.coder == packCoderDeflate && d.model != nil {
+		err = fmt.Errorf("blocked record names dictionary %x, which is an LZRC dictionary (%w)", b.dict[:6], errChunkCorrupt)
+	}
+	return d, err
 }
 
 // packDicts caches verified pack dictionaries (32 KiB each) by pack file and digest.
 var packDicts = struct {
 	sync.Mutex
-	m     map[packDictKey][]byte
+	m     map[packDictKey]packDictValue
 	order []packDictKey
-}{m: map[packDictKey][]byte{}}
+}{m: map[packDictKey]packDictValue{}}
 
 type packDictKey struct {
 	path string
@@ -9251,11 +9336,12 @@ type packDictKey struct {
 
 const packDictCacheEntries = 64
 
-// dictFor resolves dictionary records of pack i: a raw record of that same pack, verified by its digest.
+// dictFor resolves dictionary records of pack i: a dictionary record of that
+// same pack (codec 3, or codec 7 with its model), verified by its digest.
 func (st *packState) dictFor(i int32) packDictFunc {
-	return func(sha [32]byte) ([]byte, error) {
+	return func(sha [32]byte) (packDictValue, error) {
 		if int(i) >= len(st.packs) {
-			return nil, fmt.Errorf("pack: locator is from a replaced pack set")
+			return packDictValue{}, fmt.Errorf("pack: locator is from a replaced pack set")
 		}
 		k := packDictKey{st.packs[i].path, sha}
 		packDicts.Lock()
@@ -9270,20 +9356,25 @@ func (st *packState) dictFor(i int32) packDictFunc {
 		} else {
 			var locs [4]packLoc
 			for _, loc := range st.appendLocs(locs[:0], sha) {
-				if loc.pack != i || loc.codec != packCodecDict || loc.logical > packDictMaxBytes {
+				if loc.pack != i || loc.codec != packCodecDict && loc.codec != packCodecNativeDict || loc.logical > packDictMaxBytes {
 					continue
 				}
-				if d, err = st.readPackedT(sha, loc, nil, nil); err != nil {
+				if loc.codec == packCodecNativeDict {
+					d, err = st.readNativeDict(sha, loc)
+				} else {
+					d.data, err = st.readPackedT(sha, loc, nil, nil)
+				}
+				if err != nil {
 					d, err = packDictCopy(st.packs[i].path, sha)
 				}
 				break
 			}
 		}
 		if err != nil {
-			return nil, err
+			return packDictValue{}, err
 		}
-		if d == nil {
-			return nil, fmt.Errorf("pack: dictionary %x is not a record of %s (%w)", sha[:6], st.packs[i].label(), errChunkCorrupt)
+		if d.data == nil {
+			return packDictValue{}, fmt.Errorf("pack: dictionary %x is not a record of %s (%w)", sha[:6], st.packs[i].label(), errChunkCorrupt)
 		}
 		packDicts.Lock()
 		if _, ok := packDicts.m[k]; !ok {
@@ -9298,36 +9389,114 @@ func (st *packState) dictFor(i int32) packDictFunc {
 	}
 }
 
-// packDictCopy resolves either verified copy of dictionary sha by reading
-// the pack's own index, without exposing local contexts through CAS.
-func packDictCopy(path string, sha [32]byte) ([]byte, error) {
+// readNativeDict reads and decodes the LZRC dictionary record at loc. A remote
+// body serves it from the stub's read index when the index holds it.
+func (st *packState) readNativeDict(sha [32]byte, loc packLoc) (packDictValue, error) {
+	path := st.packs[loc.pack].path
+	if b := remoteBodyAt(path); b != nil {
+		if ri := b.readIndex(path); ri != nil {
+			if e, ok := ri.find(loc.off); ok && e.kind == remoteReadRecord && len(e.data) == int(loc.stored) {
+				if r, err := decodeNativeDict(e.data, loc.logical, sha); err == nil {
+					return r.value, nil
+				}
+			}
+		}
+	}
 	f, err := openPack(path)
 	if err != nil {
-		return nil, err
+		return packDictValue{}, err
+	}
+	defer f.Close()
+	buf := make([]byte, packRecordHeaderSize+int(loc.stored))
+	if _, err := f.ReadAt(buf, int64(loc.off)-packRecordHeaderSize); err != nil {
+		return packDictValue{}, err
+	}
+	var want [packRecordHeaderSize]byte
+	putPackRecordHeader(want[:], packEntry{sha: sha, stored: loc.stored, logical: loc.logical, codec: loc.codec})
+	if [packRecordHeaderSize]byte(buf[:packRecordHeaderSize]) != want {
+		f.invalidate(int64(loc.off)-packRecordHeaderSize, int64(len(buf)))
+		return packDictValue{}, fmt.Errorf("pack: record header for dictionary %x disagrees with the index", sha[:6])
+	}
+	r, err := decodeNativeDict(buf[packRecordHeaderSize:], loc.logical, sha)
+	if err != nil {
+		f.invalidate(int64(loc.off)-packRecordHeaderSize, int64(len(buf)))
+	}
+	return r.value, err
+}
+
+// nativeDictRecord is a decoded codec-7 record: its exact logical bytes (the
+// dictionary, or the copy magic and the dictionary) and the dictionary value.
+type nativeDictRecord struct {
+	logical []byte
+	value   packDictValue
+}
+
+// decodeNativeDict decodes a codec-7 payload of the given logical length whose
+// logical bytes hash to sum: the dictionary's LZRC stream, decoded from a reset
+// model, or the copy magic followed by that stream.
+func decodeNativeDict(stored []byte, logical uint32, sum [32]byte) (nativeDictRecord, error) {
+	var r nativeDictRecord
+	if err := checkPackLengths(packCodecNativeDict, uint32(len(stored)), logical); err != nil {
+		return r, err
+	}
+	decode := func(stream []byte, n int) (packDictValue, bool) {
+		m := new(lzrcModel)
+		m.reset()
+		win := make([]byte, n)
+		if lzrcDecode(win, 0, stream, m) != nil {
+			return packDictValue{}, false
+		}
+		return packDictValue{data: win, model: m}, true
+	}
+	if v, ok := decode(stored, int(logical)); ok && sha256.Sum256(v.data) == sum {
+		return nativeDictRecord{v.data, v}, nil
+	}
+	mg := len(nativeDictCopyMagic)
+	if len(stored) > mg && int(logical) > mg && string(stored[:mg]) == nativeDictCopyMagic {
+		if v, ok := decode(stored[mg:], int(logical)-mg); ok {
+			full := append([]byte(nativeDictCopyMagic), v.data...)
+			if sha256.Sum256(full) == sum {
+				return nativeDictRecord{full, v}, nil
+			}
+		}
+	}
+	return r, fmt.Errorf("LZRC dictionary record is corrupt (%w)", errChunkCorrupt)
+}
+
+// packDictCopy resolves either verified copy of dictionary sha by reading
+// the pack's own index, without exposing local contexts through CAS.
+func packDictCopy(path string, sha [32]byte) (packDictValue, error) {
+	f, err := openPack(path)
+	if err != nil {
+		return packDictValue{}, err
 	}
 	defer f.Close()
 	fi, err := f.Stat()
 	if err != nil {
-		return nil, err
+		return packDictValue{}, err
 	}
-	entries, _, err := readPackLayout(f, fi.Size())
+	size := fi.Size()
+	if f.body != nil {
+		size = f.body.side.Size
+	}
+	entries, _, err := readPackLayout(f, size)
 	if err != nil {
-		return nil, err
+		return packDictValue{}, err
 	}
 	return fileDictFunc(f, entries)(sha)
 }
 
 // fileDictFunc resolves dictionaries of a pack file being verified from its own index.
 func fileDictFunc(f io.ReaderAt, entries []packEntry) packDictFunc {
-	cache := map[[32]byte][]byte{}
-	return func(sha [32]byte) ([]byte, error) {
+	cache := map[[32]byte]packDictValue{}
+	return func(sha [32]byte) (packDictValue, error) {
 		if sha == ([32]byte{}) && len(entries) > 0 && entries[0].codec == packCodecPresetDict {
 			sha = entries[0].sha
 		}
 		if d, ok := cache[sha]; ok {
 			return d, nil
 		}
-		// The cited copy is named by sha; the other is any raw record holding the magic and those bytes.
+		// The cited copy is named by sha; the other is any dictionary record holding the magic and those bytes.
 		for _, e := range entries {
 			if !isPackDict(e.codec) {
 				continue
@@ -9339,6 +9508,14 @@ func fileDictFunc(f io.ReaderAt, entries []packEntry) packDictFunc {
 			if _, err := f.ReadAt(d, int64(e.off)); err != nil {
 				continue
 			}
+			if e.codec == packCodecNativeDict {
+				r, err := decodeNativeDict(d, e.logical, e.sha)
+				if err != nil || sha256.Sum256(r.value.data) != sha {
+					continue
+				}
+				cache[sha] = r.value
+				return r.value, nil
+			}
 			if e.sha != sha {
 				if string(d[:len(packDictCopyMagic)]) != packDictCopyMagic || sha256.Sum256(d) != e.sha {
 					continue
@@ -9346,11 +9523,11 @@ func fileDictFunc(f io.ReaderAt, entries []packEntry) packDictFunc {
 				d = d[len(packDictCopyMagic):]
 			}
 			if sha256.Sum256(d) == sha {
-				cache[sha] = d
-				return d, nil
+				cache[sha] = packDictValue{data: d}
+				return cache[sha], nil
 			}
 		}
-		return nil, fmt.Errorf("pack: dictionary %x has no intact copy in the pack (%w)", sha[:6], errChunkCorrupt)
+		return packDictValue{}, fmt.Errorf("pack: dictionary %x has no intact copy in the pack (%w)", sha[:6], errChunkCorrupt)
 	}
 }
 
@@ -9430,7 +9607,7 @@ func (st *packState) decodeSpan(sum [32]byte, loc packLoc, b packBlocks, off, en
 	out := make([]byte, hi-lo)
 	for i := first; i <= last; i++ {
 		blo, bhi := b.blockSpan(i, loc.logical)
-		if err := b.decodeBlock(i, payload[b.offs[i]-p0:b.offs[i]-p0+int(b.lens[i]&^packBlockRaw)], dict, out[blo-lo:bhi-lo], true); err != nil {
+		if err := b.decodeBlock(i, payload[b.offs[i]-p0:b.offs[i]-p0+int(b.lens[i]&^packBlockRaw)], dict, out[blo-lo:bhi-lo], true, nil); err != nil {
 			return nil, 0, fmt.Errorf("pack: chunk %x: %w", sum, err)
 		}
 	}
@@ -10059,6 +10236,1024 @@ func infDynamic(br *infBits, st *infState) bool {
 }
 
 // =============================================================================
+// 4b2. LZRC: native LZ77 with adaptive binary range coding (DF23)
+//
+// The pack's stronger general-purpose block coder. DF23 measured DEFLATE-6 at
+// 16-64 KiB independent blocks against reference codecs: DEFLATE-9 gains
+// nothing, zstd-19 2-4%, while an LZ77 parse coded with adaptive binary models
+// (literals conditioned on the previous byte and, after a match, on the byte
+// the match predicted; repeat-distance codes; position-state contexts) gains
+// 3-26% depending on the data, and only with a price-driven optimal parse.
+// LZRC is that design, in the LZMA family (lc=3, lp=0, pb=2, 4 repeat
+// distances), implemented here from the stream's definition:
+//
+//	stream  = the range coder's bytes without its constant leading zero; it
+//	          codes exactly the block's logical length (no end marker) and must
+//	          end exactly at the end of its input
+//	window  = an optional prefix (the pack dictionary) followed by the block;
+//	          matches may reach into the prefix, never before it
+//
+// A decoder fault refuses a block; integrity is decided by the block's SHA-256.
+// Decoder memory is the output plus a fixed 15 KiB model; it never allocates
+// per symbol. The encoder is deterministic but is not part of the format: any
+// encoder whose stream decodes to the right bytes is valid.
+// =============================================================================
+
+const (
+	rcProbBits = 11
+	rcProbInit = 1 << (rcProbBits - 1)
+	rcMoveBits = 5
+	rcTop      = 1 << 24
+
+	lzrcStates      = 12
+	lzrcPosBits     = 2
+	lzrcPosStates   = 1 << lzrcPosBits
+	lzrcLitBits     = 3 // literal context: the previous byte's top bits
+	lzrcMinMatch    = 2
+	lzrcMaxMatch    = 273
+	lzrcLenStates   = 4
+	lzrcEndPosModel = 14
+	lzrcFullDist    = 128
+	lzrcAlignBits   = 4
+)
+
+// lzrcProbs is the whole adaptive model; restarting a block resets it, and a
+// pack dictionary's decode leaves the snapshot its blocks start from.
+type lzrcProbs struct {
+	isMatch    [lzrcStates << lzrcPosBits]uint16
+	isRep      [lzrcStates]uint16
+	isRepG0    [lzrcStates]uint16
+	isRepG1    [lzrcStates]uint16
+	isRepG2    [lzrcStates]uint16
+	isRep0Long [lzrcStates << lzrcPosBits]uint16
+	lit        [0x300 << lzrcLitBits]uint16
+	slot       [lzrcLenStates][64]uint16
+	special    [lzrcFullDist - lzrcEndPosModel + 1]uint16 // reverse trees of slots 4-13, indexed from base-slot
+	align      [1 << lzrcAlignBits]uint16
+	mlen, rlen lzrcLenProbs
+}
+
+type lzrcLenProbs struct {
+	choice, choice2 uint16
+	low, mid        [lzrcPosStates][8]uint16
+	high            [256]uint16
+}
+
+// lzrcModel is the coder state a block starts from.
+type lzrcModel struct {
+	p     lzrcProbs
+	state uint32
+	reps  [4]uint32 // match distances (>= 1), most recent first
+}
+
+func (m *lzrcModel) reset() {
+	m.p = lzrcInitProbs
+	m.state, m.reps = 0, [4]uint32{1, 1, 1, 1}
+}
+
+var lzrcInitProbs = func() (p lzrcProbs) {
+	fill := func(s []uint16) {
+		for i := range s {
+			s[i] = rcProbInit
+		}
+	}
+	for _, s := range [][]uint16{p.isMatch[:], p.isRep[:], p.isRepG0[:], p.isRepG1[:], p.isRepG2[:], p.isRep0Long[:], p.lit[:], p.special[:], p.align[:]} {
+		fill(s)
+	}
+	for i := range p.slot {
+		fill(p.slot[i][:])
+	}
+	for _, l := range []*lzrcLenProbs{&p.mlen, &p.rlen} {
+		l.choice, l.choice2 = rcProbInit, rcProbInit
+		for ps := range lzrcPosStates {
+			fill(l.low[ps][:])
+			fill(l.mid[ps][:])
+		}
+		fill(l.high[:])
+	}
+	return
+}()
+
+func lzrcLitState(s uint32) uint32 {
+	switch {
+	case s < 4:
+		return 0
+	case s < 10:
+		return s - 3
+	}
+	return s - 6
+}
+
+func lzrcMatchState(s uint32) uint32 { return 7 + 3*(s/7) }
+func lzrcRepState(s uint32) uint32   { return 8 + 3*(s/7) }
+func lzrcShortState(s uint32) uint32 { return 9 + 2*(s/7) }
+
+func lzrcSlot(d uint32) uint32 { // d = distance-1
+	if d < 4 {
+		return d
+	}
+	n := uint32(bits.Len32(d)) - 1
+	return 2*n + (d>>(n-1))&1
+}
+
+// ---- range decoder -----------------------------------------------------------
+
+type rcDec struct {
+	rng, code uint32
+	in        []byte
+	pos       int
+}
+
+func (d *rcDec) init(in []byte) bool {
+	if len(in) < 4 {
+		return false
+	}
+	d.in, d.pos, d.rng, d.code = in, 4, 0xFFFFFFFF, binary.BigEndian.Uint32(in)
+	return d.code != 0xFFFFFFFF
+}
+
+// next returns the next input byte; past the end it returns zero and pos
+// keeps counting, so the caller's final check fails.
+func (d *rcDec) next() uint32 {
+	p := d.pos
+	d.pos++
+	if p < len(d.in) {
+		return uint32(d.in[p])
+	}
+	return 0
+}
+
+func (d *rcDec) bit(p *uint16) uint32 {
+	bound := (d.rng >> rcProbBits) * uint32(*p)
+	var b uint32
+	if d.code < bound {
+		d.rng = bound
+		*p += (1<<rcProbBits - *p) >> rcMoveBits
+	} else {
+		d.code -= bound
+		d.rng -= bound
+		*p -= *p >> rcMoveBits
+		b = 1
+	}
+	if d.rng < rcTop {
+		d.rng <<= 8
+		d.code = d.code<<8 | d.next()
+	}
+	return b
+}
+
+func (d *rcDec) direct(n uint32) uint32 {
+	var v uint32
+	for ; n > 0; n-- {
+		d.rng >>= 1
+		var b uint32
+		if d.code >= d.rng {
+			d.code -= d.rng
+			b = 1
+		}
+		v = v<<1 | b
+		if d.rng < rcTop {
+			d.rng <<= 8
+			d.code = d.code<<8 | d.next()
+		}
+	}
+	return v
+}
+
+func (d *rcDec) tree(p []uint16, n uint32) uint32 {
+	m := uint32(1)
+	for range n {
+		m = m<<1 | d.bit(&p[m])
+	}
+	return m - 1<<n
+}
+
+func (d *rcDec) reverse(p []uint16, n uint32) uint32 {
+	m, v := uint32(1), uint32(0)
+	for i := range n {
+		b := d.bit(&p[m])
+		m = m<<1 | b
+		v |= b << i
+	}
+	return v
+}
+
+func (d *rcDec) length(l *lzrcLenProbs, ps uint32) uint32 {
+	if d.bit(&l.choice) == 0 {
+		return d.tree(l.low[ps][:], 3)
+	}
+	if d.bit(&l.choice2) == 0 {
+		return 8 + d.tree(l.mid[ps][:], 3)
+	}
+	return 16 + d.tree(l.high[:], 8)
+}
+
+var errLZRC = fmt.Errorf("lzrc block is malformed (%w)", errChunkCorrupt)
+
+// lzrcDecode decodes src into win[start:], whose prefix win[:start] is the
+// dictionary; m is the starting model and is left in its final state.
+func lzrcDecode(win []byte, start int, src []byte, m *lzrcModel) error {
+	var d rcDec
+	if !d.init(src) {
+		return errLZRC
+	}
+	p := &m.p
+	state, reps := m.state, m.reps
+	pos, end := start, len(win)
+	for pos < end {
+		ps := uint32(pos) & (lzrcPosStates - 1)
+		if d.bit(&p.isMatch[state<<lzrcPosBits+ps]) == 0 {
+			var prev uint32
+			if pos > 0 {
+				prev = uint32(win[pos-1])
+			}
+			probs := p.lit[0x300*(prev>>(8-lzrcLitBits)):][:0x300]
+			sym := uint32(1)
+			if state >= 7 {
+				mb := uint32(win[pos-int(reps[0])])
+				offs := uint32(0x100)
+				for sym < 0x100 {
+					mb <<= 1
+					bit := offs
+					offs &= mb
+					b := d.bit(&probs[offs+bit+sym])
+					sym = sym<<1 | b
+					if b == 0 {
+						offs ^= bit
+					}
+				}
+			} else {
+				for sym < 0x100 {
+					sym = sym<<1 | d.bit(&probs[sym])
+				}
+			}
+			win[pos] = byte(sym)
+			pos++
+			state = lzrcLitState(state)
+			continue
+		}
+		var n uint32
+		if d.bit(&p.isRep[state]) == 0 {
+			n = d.length(&p.mlen, ps) + lzrcMinMatch
+			ls := min(n-lzrcMinMatch, lzrcLenStates-1)
+			slot := d.tree(p.slot[ls][:], 6)
+			dist := slot
+			if slot >= 4 {
+				fb := slot>>1 - 1
+				dist = (2 | slot&1) << fb
+				if slot < lzrcEndPosModel {
+					dist += d.reverse(p.special[dist-slot:], fb)
+				} else {
+					dist += d.direct(fb-lzrcAlignBits) << lzrcAlignBits
+					dist += d.reverse(p.align[:], lzrcAlignBits)
+				}
+			}
+			if dist >= 1<<31 {
+				return errLZRC
+			}
+			reps = [4]uint32{dist + 1, reps[0], reps[1], reps[2]}
+			state = lzrcMatchState(state)
+		} else {
+			if d.bit(&p.isRepG0[state]) == 0 {
+				if d.bit(&p.isRep0Long[state<<lzrcPosBits+ps]) == 0 {
+					if int(reps[0]) > pos {
+						return errLZRC
+					}
+					win[pos] = win[pos-int(reps[0])]
+					pos++
+					state = lzrcShortState(state)
+					continue
+				}
+			} else {
+				var r uint32
+				if d.bit(&p.isRepG1[state]) == 0 {
+					r = reps[1]
+				} else {
+					if d.bit(&p.isRepG2[state]) == 0 {
+						r = reps[2]
+					} else {
+						r, reps[3] = reps[3], reps[2]
+					}
+					reps[2] = reps[1]
+				}
+				reps[1], reps[0] = reps[0], r
+			}
+			n = d.length(&p.rlen, ps) + lzrcMinMatch
+			state = lzrcRepState(state)
+		}
+		dist := int(reps[0])
+		if dist > pos || int(n) > end-pos {
+			return errLZRC
+		}
+		if dist >= int(n) {
+			copy(win[pos:pos+int(n)], win[pos-dist:])
+		} else {
+			for i := range int(n) {
+				win[pos+i] = win[pos-dist+i]
+			}
+		}
+		pos += int(n)
+	}
+	if d.pos != len(d.in) {
+		return errLZRC
+	}
+	m.state, m.reps = state, reps
+	return nil
+}
+
+// ---- range encoder -----------------------------------------------------------
+
+type rcEnc struct {
+	low       uint64
+	rng       uint32
+	cache     byte
+	cacheSize int64
+	out       []byte
+}
+
+func (e *rcEnc) reset(out []byte) {
+	e.low, e.rng, e.cache, e.cacheSize, e.out = 0, 0xFFFFFFFF, 0, 1, out[:0]
+}
+
+func (e *rcEnc) shiftLow() {
+	if uint32(e.low) < 0xFF000000 || e.low>>32 != 0 {
+		carry := byte(e.low >> 32)
+		t := e.cache
+		for {
+			e.out = append(e.out, t+carry)
+			t = 0xFF
+			if e.cacheSize--; e.cacheSize == 0 {
+				break
+			}
+		}
+		e.cache = byte(e.low >> 24)
+	}
+	e.cacheSize++
+	e.low = (e.low & 0x00FFFFFF) << 8
+}
+
+func (e *rcEnc) bit(p *uint16, b uint32) {
+	bound := (e.rng >> rcProbBits) * uint32(*p)
+	if b == 0 {
+		e.rng = bound
+		*p += (1<<rcProbBits - *p) >> rcMoveBits
+	} else {
+		e.low += uint64(bound)
+		e.rng -= bound
+		*p -= *p >> rcMoveBits
+	}
+	if e.rng < rcTop {
+		e.rng <<= 8
+		e.shiftLow()
+	}
+}
+
+func (e *rcEnc) direct(v, n uint32) {
+	for n > 0 {
+		n--
+		e.rng >>= 1
+		if v>>n&1 != 0 {
+			e.low += uint64(e.rng)
+		}
+		if e.rng < rcTop {
+			e.rng <<= 8
+			e.shiftLow()
+		}
+	}
+}
+
+// finish flushes the coder and returns the stream without its leading zero.
+func (e *rcEnc) finish() []byte {
+	for range 5 {
+		e.shiftLow()
+	}
+	return e.out[1:]
+}
+
+func (e *rcEnc) tree(p []uint16, n, v uint32) {
+	m := uint32(1)
+	for i := n; i > 0; i-- {
+		b := v >> (i - 1) & 1
+		e.bit(&p[m], b)
+		m = m<<1 | b
+	}
+}
+
+func (e *rcEnc) reverse(p []uint16, n, v uint32) {
+	m := uint32(1)
+	for range n {
+		b := v & 1
+		v >>= 1
+		e.bit(&p[m], b)
+		m = m<<1 | b
+	}
+}
+
+func (e *rcEnc) length(l *lzrcLenProbs, n, ps uint32) {
+	switch {
+	case n < 8:
+		e.bit(&l.choice, 0)
+		e.tree(l.low[ps][:], 3, n)
+	case n < 16:
+		e.bit(&l.choice, 1)
+		e.bit(&l.choice2, 0)
+		e.tree(l.mid[ps][:], 3, n-8)
+	default:
+		e.bit(&l.choice, 1)
+		e.bit(&l.choice2, 1)
+		e.tree(l.high[:], 8, n-16)
+	}
+}
+
+// ---- prices (1/16 bit) -----------------------------------------------------
+
+var rcPrices = func() (t [1 << (rcProbBits - 4)]uint32) {
+	for i := range t {
+		p := (float64(i)*16 + 8) / (1 << rcProbBits)
+		t[i] = uint32(-math.Log2(p)*16 + 0.5)
+	}
+	return
+}()
+
+func rcPrice0(p uint16) uint32 { return rcPrices[p>>4] }
+func rcPrice1(p uint16) uint32 { return rcPrices[(1<<rcProbBits-p)>>4] }
+func rcPrice(p uint16, b uint32) uint32 {
+	if b == 0 {
+		return rcPrice0(p)
+	}
+	return rcPrice1(p)
+}
+
+func rcTreePrice(p []uint16, n, v uint32) uint32 {
+	m, s := uint32(1), uint32(0)
+	for i := n; i > 0; i-- {
+		b := v >> (i - 1) & 1
+		s += rcPrice(p[m], b)
+		m = m<<1 | b
+	}
+	return s
+}
+
+func rcReversePrice(p []uint16, n, v uint32) uint32 {
+	m, s := uint32(1), uint32(0)
+	for range n {
+		b := v & 1
+		v >>= 1
+		s += rcPrice(p[m], b)
+		m = m<<1 | b
+	}
+	return s
+}
+
+// ---- encoder -------------------------------------------------------------------
+
+// lzrcEncoder holds one coder's reusable state: match finder tables over the
+// window (dictionary then block), the optimal-parse nodes and price tables.
+type lzrcEncoder struct {
+	lzrcModel
+	rc   rcEnc
+	win  []byte
+	dict int // window bytes before the block
+
+	head2, head3, head4 []int32 // window position + 1 of the newest occurrence (0: none)
+	chain                []int32
+	touched              []int32 // head slots written since the dictionary snapshot (index | table<<16)
+	dictHeads            [3][]int32
+	dictModel            *lzrcModel // the model blocks start from (nil: reset)
+
+	opts    []lzrcOpt
+	matches []lzrcMatch
+
+	lenPrices, repLenPrices [lzrcPosStates][lzrcMaxMatch + 1]uint32
+	slotPrices              [lzrcLenStates][64]uint32
+	distPrices              [lzrcLenStates][lzrcFullDist]uint32
+	alignPrices             [1 << lzrcAlignBits]uint32
+
+	Depth, Nice int // match finder chain depth and the length taken at once
+}
+
+type lzrcMatch struct{ len, dist uint32 }
+
+// lzrcOpt is one optimal-parse node: the cheapest known way to reach it.
+type lzrcOpt struct {
+	price uint32
+	prev  int32
+	op    uint32 // 0 literal, 1 short rep, 2..5 rep 0..3, 6 match
+	len   uint32
+	dist  uint32
+	state uint32
+	reps  [4]uint32
+}
+
+const (
+	lzrcOpLit   = 0
+	lzrcOpShort = 1
+	lzrcOpRep   = 2
+	lzrcOpMatch = 6
+	lzrcHashLen = 1 << 16
+	lzrcSegment = 4096
+	// lzrcPriceEvery is how many coded bytes the length and distance price
+	// tables may lag the adaptive model (literal prices are always current).
+	lzrcPriceEvery = 2048
+	lzrcInf     = 1 << 30
+)
+
+func newLZRCEncoder() *lzrcEncoder {
+	e := &lzrcEncoder{Depth: 16, Nice: 48}
+	for i := range e.dictHeads {
+		e.dictHeads[i] = make([]int32, lzrcHashLen)
+	}
+	e.head2, e.head3, e.head4 = make([]int32, lzrcHashLen), make([]int32, lzrcHashLen), make([]int32, lzrcHashLen)
+	e.reset()
+	return e
+}
+
+func lzrcH3(b []byte) uint32 {
+	return (uint32(b[0]) | uint32(b[1])<<8 | uint32(b[2])<<16) * 2654435761 >> 16
+}
+
+func lzrcH4(b []byte) uint32 {
+	return binary.LittleEndian.Uint32(b) * 2654435761 >> 16
+}
+
+// setDict primes the coder with a dictionary: its bytes join every block's
+// window and, when m is set, blocks start from model m instead of a reset one.
+func (e *lzrcEncoder) setDict(dict []byte, m *lzrcModel) {
+	e.win = append(e.win[:0], dict...)
+	e.dict, e.dictModel = len(dict), m
+	for _, h := range [][]int32{e.head2, e.head3, e.head4} {
+		clear(h)
+	}
+	e.touched = e.touched[:0]
+	e.chain = slices.Grow(e.chain[:0], len(dict))[:len(dict)]
+	for i := 0; i+4 <= len(dict); i++ {
+		e.insert(i)
+	}
+	e.touched = e.touched[:0]
+	copy(e.dictHeads[0], e.head2)
+	copy(e.dictHeads[1], e.head3)
+	copy(e.dictHeads[2], e.head4)
+}
+
+func (e *lzrcEncoder) reset() {
+	if e.dictModel != nil {
+		e.lzrcModel = *e.dictModel
+	} else {
+		e.lzrcModel.reset()
+	}
+}
+
+// restore returns the match finder to its dictionary-only state.
+func (e *lzrcEncoder) restore() {
+	heads := [3][]int32{e.head2, e.head3, e.head4}
+	for _, t := range e.touched {
+		h := t >> 16 & 3
+		heads[h][t&0xFFFF] = e.dictHeads[h][t&0xFFFF]
+	}
+	e.touched = e.touched[:0]
+}
+
+func (e *lzrcEncoder) setHead(h []int32, which, slot uint32, v int32) {
+	if h[slot] != v {
+		e.touched = append(e.touched, int32(which<<16|slot))
+		h[slot] = v
+	}
+}
+
+// insert adds window position i (which needs 4 bytes) to the hash tables.
+func (e *lzrcEncoder) insert(i int) {
+	b := e.win[i:]
+	s2 := uint32(b[0]) | uint32(b[1])<<8
+	s3, s4 := lzrcH3(b), lzrcH4(b)
+	e.chain[i] = e.head4[s4]
+	e.setHead(e.head2, 0, s2, int32(i+1))
+	e.setHead(e.head3, 1, s3, int32(i+1))
+	e.setHead(e.head4, 2, s4, int32(i+1))
+}
+
+func lzrcCommon(a, b []byte, limit int) int {
+	n := 0
+	for n+8 <= limit {
+		x := binary.LittleEndian.Uint64(a[n:]) ^ binary.LittleEndian.Uint64(b[n:])
+		if x != 0 {
+			return n + bits.TrailingZeros64(x)>>3
+		}
+		n += 8
+	}
+	for n < limit && a[n] == b[n] {
+		n++
+	}
+	return n
+}
+
+// find returns the matches at window position i, strictly increasing in
+// length, and inserts i. The position must have 4 readable bytes.
+func (e *lzrcEncoder) find(i, limit int) []lzrcMatch {
+	ms := e.matches[:0]
+	w := e.win
+	b := w[i:]
+	best := 1
+	s2 := uint32(b[0]) | uint32(b[1])<<8
+	c2, c3, c := int(e.head2[s2]), int(e.head3[lzrcH3(b)]), int(e.head4[lzrcH4(b)])
+	cands := [2]int{c2, c3}
+	if c3 == c2 {
+		cands[1] = 0
+	}
+	depth := e.Depth
+	for step := 0; best < limit; step++ {
+		var cand int
+		switch {
+		case step < 2:
+			cand = cands[step]
+		case c > 0 && depth > 0:
+			cand, c = c, int(e.chain[c-1])
+			depth--
+			if cand == c2 || cand == c3 {
+				continue
+			}
+		default:
+			step = -1
+		}
+		if step < 0 {
+			break
+		}
+		if cand <= 0 || cand > i {
+			continue
+		}
+		j := cand - 1
+		if w[j+best] != b[best] {
+			continue
+		}
+		if n := lzrcCommon(w[j:], b, limit); n > best {
+			best = n
+			ms = append(ms, lzrcMatch{uint32(n), uint32(i - j)})
+		}
+	}
+	e.insert(i)
+	// A short match far away costs more than its literals.
+	for len(ms) > 0 && ms[0].len == 2 && ms[0].dist > 128 {
+		ms = ms[1:]
+	}
+	e.matches = ms
+	return ms
+}
+
+func (e *lzrcEncoder) litPrice(state uint32, prev, cur, match byte) uint32 {
+	probs := e.p.lit[0x300*(uint32(prev)>>(8-lzrcLitBits)):][:0x300]
+	sym := uint32(cur) | 0x100
+	var s uint32
+	if state < 7 {
+		for m := uint32(1); m < 0x100; {
+			b := sym >> 7 & 1
+			s += rcPrice(probs[m], b)
+			m = m<<1 | b
+			sym <<= 1
+		}
+		return s
+	}
+	offs, mb := uint32(0x100), uint32(match)
+	for sym < 0x10000 {
+		mb <<= 1
+		s += rcPrice(probs[offs+mb&offs+sym>>8], sym>>7&1)
+		sym <<= 1
+		offs &^= mb ^ sym
+	}
+	return s
+}
+
+func (e *lzrcEncoder) encodeLit(state uint32, prev, cur, match byte) {
+	probs := e.p.lit[0x300*(uint32(prev)>>(8-lzrcLitBits)):][:0x300]
+	if state < 7 {
+		e.rc.tree(probs, 8, uint32(cur))
+		return
+	}
+	sym := uint32(cur) | 0x100
+	offs, mb := uint32(0x100), uint32(match)
+	for sym < 0x10000 {
+		mb <<= 1
+		e.rc.bit(&probs[offs+mb&offs+sym>>8], sym>>7&1)
+		sym <<= 1
+		offs &^= mb ^ sym
+	}
+}
+
+func lenPriceTable(t *[lzrcPosStates][lzrcMaxMatch + 1]uint32, l *lzrcLenProbs) {
+	for ps := range lzrcPosStates {
+		a0, a1 := rcPrice0(l.choice), rcPrice1(l.choice)
+		b0, b1 := a1+rcPrice0(l.choice2), a1+rcPrice1(l.choice2)
+		for n := uint32(0); n <= lzrcMaxMatch-lzrcMinMatch; n++ {
+			var s uint32
+			switch {
+			case n < 8:
+				s = a0 + rcTreePrice(l.low[ps][:], 3, n)
+			case n < 16:
+				s = b0 + rcTreePrice(l.mid[ps][:], 3, n-8)
+			default:
+				s = b1 + rcTreePrice(l.high[:], 8, n-16)
+			}
+			t[ps][n+lzrcMinMatch] = s
+		}
+	}
+}
+
+func (e *lzrcEncoder) updatePrices() {
+	lenPriceTable(&e.lenPrices, &e.p.mlen)
+	lenPriceTable(&e.repLenPrices, &e.p.rlen)
+	for ls := range lzrcLenStates {
+		for slot := uint32(0); slot < 64; slot++ {
+			s := rcTreePrice(e.p.slot[ls][:], 6, slot)
+			if slot >= lzrcEndPosModel {
+				s += (slot>>1 - 1 - lzrcAlignBits) << 4
+			}
+			e.slotPrices[ls][slot] = s
+		}
+		for d := uint32(0); d < lzrcFullDist; d++ {
+			slot := lzrcSlot(d)
+			s := e.slotPrices[ls][slot]
+			if slot >= 4 {
+				fb := slot>>1 - 1
+				base := (2 | slot&1) << fb
+				s += rcReversePrice(e.p.special[base-slot:], fb, d-base)
+			}
+			e.distPrices[ls][d] = s
+		}
+	}
+	for a := range uint32(1 << lzrcAlignBits) {
+		e.alignPrices[a] = rcReversePrice(e.p.align[:], lzrcAlignBits, a)
+	}
+}
+
+// distPrice is the price of coding distance-1 d under length state ls.
+func (e *lzrcEncoder) distPrice(ls, d uint32) uint32 {
+	if d < lzrcFullDist {
+		return e.distPrices[ls][d]
+	}
+	return e.slotPrices[ls][lzrcSlot(d)] + e.alignPrices[d&(1<<lzrcAlignBits-1)]
+}
+
+// repSelPrice is the price of choosing repeat distance r (0-3) for a long rep.
+func (e *lzrcEncoder) repSelPrice(r, state, ps uint32) uint32 {
+	p := &e.p
+	switch r {
+	case 0:
+		return rcPrice0(p.isRepG0[state]) + rcPrice1(p.isRep0Long[state<<lzrcPosBits+ps])
+	case 1:
+		return rcPrice1(p.isRepG0[state]) + rcPrice0(p.isRepG1[state])
+	case 2:
+		return rcPrice1(p.isRepG0[state]) + rcPrice1(p.isRepG1[state]) + rcPrice0(p.isRepG2[state])
+	}
+	return rcPrice1(p.isRepG0[state]) + rcPrice1(p.isRepG1[state]) + rcPrice1(p.isRepG2[state])
+}
+
+// encodeBlock codes src with the dictionary set by setDict, appending to dst.
+// It gives up (ok false) as soon as the output exceeds limit bytes.
+func (e *lzrcEncoder) encodeBlock(dst, src []byte, limit int) ([]byte, bool) {
+	e.restore()
+	e.win = append(e.win[:e.dict], src...)
+	e.win = append(e.win, 0, 0, 0, 0, 0, 0, 0, 0) // find reads up to 8 bytes past a short tail
+	if cap(e.chain) < len(e.win) {
+		c := make([]int32, len(e.win), 2*len(e.win))
+		copy(c, e.chain[:e.dict])
+		e.chain = c
+	}
+	e.chain = e.chain[:len(e.win)]
+	e.reset()
+	e.rc.reset(dst[len(dst):])
+	start := len(dst)
+	end := e.dict + len(src)
+	if need := lzrcSegment + lzrcMaxMatch + 1; len(e.opts) < need {
+		e.opts = make([]lzrcOpt, need)
+	}
+	stale := lzrcPriceEvery
+	for pos := e.dict; pos < end; {
+		if stale >= lzrcPriceEvery {
+			e.updatePrices()
+			stale = 0
+		}
+		n := e.parse(pos, end)
+		stale += n
+		pos = e.emit(pos, n)
+		if len(e.rc.out)+int(e.rc.cacheSize) > limit+1 {
+			return dst, false
+		}
+	}
+	out := e.rc.finish()
+	if len(out) > limit {
+		return dst, false
+	}
+	return append(dst[:start], out...), true
+}
+
+// repLen is the length of the repeat at distance r from window position i.
+func (e *lzrcEncoder) repLen(i int, r uint32, limit int) int {
+	if int(r) > i || e.win[i] != e.win[i-int(r)] || e.win[i+1] != e.win[i+1-int(r)] {
+		return 0
+	}
+	return lzrcCommon(e.win[i-int(r):], e.win[i:], limit)
+}
+
+// parse finds the cheapest coding of window positions [pos, pos+n) under the
+// current prices, n <= lzrcSegment (shorter when a long match closes it), and
+// returns n; the chosen operations are left in e.opts for emit.
+func (e *lzrcEncoder) parse(pos, end int) int {
+	opts := e.opts
+	horizon := min(lzrcSegment, end-pos)
+	for k := 1; k <= horizon; k++ {
+		opts[k].price = lzrcInf
+	}
+	opts[0] = lzrcOpt{state: e.state, reps: e.reps}
+	last := horizon
+	for k := 0; k < last; k++ {
+		o := &opts[k]
+		if k > 0 {
+			// Settle the node: its coder state after the operation that reached it.
+			pv := &opts[o.prev]
+			o.state, o.reps = pv.state, pv.reps
+			switch {
+			case o.op == lzrcOpLit:
+				o.state = lzrcLitState(o.state)
+			case o.op == lzrcOpShort:
+				o.state = lzrcShortState(o.state)
+			case o.op == lzrcOpMatch:
+				o.state = lzrcMatchState(o.state)
+				o.reps = [4]uint32{o.dist, pv.reps[0], pv.reps[1], pv.reps[2]}
+			default:
+				o.state = lzrcRepState(o.state)
+				r := o.op - lzrcOpRep
+				v := o.reps[r]
+				copy(o.reps[1:r+1], pv.reps[:r])
+				o.reps[0] = v
+			}
+		}
+		i := pos + k
+		limit := min(lzrcMaxMatch, end-i)
+		ps := uint32(i) & (lzrcPosStates - 1)
+		st := o.state
+		var ms []lzrcMatch
+		if limit >= 4 {
+			ms = e.find(i, limit)
+		} else if i+4 <= len(e.win) {
+			e.insert(i)
+		}
+		mPrice := rcPrice1(e.p.isMatch[st<<lzrcPosBits+ps])
+		// literal
+		var prev byte
+		if i > 0 {
+			prev = e.win[i-1]
+		}
+		var mb byte
+		if int(o.reps[0]) <= i {
+			mb = e.win[i-int(o.reps[0])]
+		}
+		lp := o.price + rcPrice0(e.p.isMatch[st<<lzrcPosBits+ps]) + e.litPrice(st, prev, e.win[i], mb)
+		if lp < opts[k+1].price {
+			opts[k+1] = lzrcOpt{price: lp, prev: int32(k), op: lzrcOpLit}
+		}
+		repBase := o.price + mPrice + rcPrice1(e.p.isRep[st])
+		if int(o.reps[0]) <= i && mb == e.win[i] {
+			sp := repBase + rcPrice0(e.p.isRepG0[st]) + rcPrice0(e.p.isRep0Long[st<<lzrcPosBits+ps])
+			if sp < opts[k+1].price {
+				opts[k+1] = lzrcOpt{price: sp, prev: int32(k), op: lzrcOpShort}
+			}
+		}
+		if limit < lzrcMinMatch {
+			continue
+		}
+		longest := 0
+		for r := range uint32(4) {
+			n := e.repLen(i, o.reps[r], limit)
+			if n < lzrcMinMatch {
+				continue
+			}
+			base := repBase + e.repSelPrice(r, st, ps)
+			for l := n; l >= lzrcMinMatch; l-- {
+				if k+l > horizon {
+					continue
+				}
+				p := base + e.repLenPrices[ps][l]
+				if p < opts[k+l].price {
+					opts[k+l] = lzrcOpt{price: p, prev: int32(k), op: lzrcOpRep + r, len: uint32(l)}
+				}
+			}
+			longest = max(longest, n)
+		}
+		matchBase := o.price + mPrice + rcPrice0(e.p.isRep[st])
+		lo := lzrcMinMatch
+		lens := &e.lenPrices[ps]
+		for _, m := range ms {
+			var dp [lzrcLenStates]uint32 // the distance's price under each length state
+			for ls := range uint32(lzrcLenStates) {
+				dp[ls] = matchBase + e.distPrice(ls, m.dist-1)
+			}
+			hi := min(int(m.len), horizon-k)
+			for l := lo; l <= hi; l++ {
+				p := dp[min(l-lzrcMinMatch, lzrcLenStates-1)] + lens[l]
+				if p < opts[k+l].price {
+					opts[k+l] = lzrcOpt{price: p, prev: int32(k), op: lzrcOpMatch, len: uint32(l), dist: m.dist}
+				}
+			}
+			lo = int(m.len) + 1
+			longest = max(longest, int(m.len))
+		}
+		if longest >= e.Nice && k+longest <= horizon {
+			// A long match closes the segment: the path ends where it ends, and
+			// the positions it covers are only indexed.
+			last = k + longest
+			for j := i + 1; j < pos+last && j+4 <= len(e.win); j++ {
+				e.insert(j)
+			}
+			break
+		}
+	}
+	return last
+}
+
+// emit codes the cheapest path to node n of the last parse from window
+// position pos and returns the position after it.
+func (e *lzrcEncoder) emit(pos, n int) int {
+	opts := e.opts
+	// Reverse the back links into forward order in place (prev becomes next).
+	next := int32(-1)
+	for k := int32(n); k >= 0; {
+		p := opts[k].prev
+		if k == 0 {
+			p = -1
+		}
+		opts[k].prev = next
+		next, k = k, p
+	}
+	for k := int32(0); opts[k].prev >= 0; {
+		t := opts[k].prev
+		o := &opts[t]
+		i := pos + int(k)
+		ps := uint32(i) & (lzrcPosStates - 1)
+		st := e.state
+		p := &e.p
+		switch {
+		case o.op == lzrcOpLit:
+			e.rc.bit(&p.isMatch[st<<lzrcPosBits+ps], 0)
+			var prev, mb byte
+			if i > 0 {
+				prev = e.win[i-1]
+			}
+			if int(e.reps[0]) <= i {
+				mb = e.win[i-int(e.reps[0])]
+			}
+			e.encodeLit(st, prev, e.win[i], mb)
+			e.state = lzrcLitState(st)
+		case o.op == lzrcOpShort:
+			e.rc.bit(&p.isMatch[st<<lzrcPosBits+ps], 1)
+			e.rc.bit(&p.isRep[st], 1)
+			e.rc.bit(&p.isRepG0[st], 0)
+			e.rc.bit(&p.isRep0Long[st<<lzrcPosBits+ps], 0)
+			e.state = lzrcShortState(st)
+		case o.op == lzrcOpMatch:
+			e.rc.bit(&p.isMatch[st<<lzrcPosBits+ps], 1)
+			e.rc.bit(&p.isRep[st], 0)
+			e.rc.length(&p.mlen, o.len-lzrcMinMatch, ps)
+			d := o.dist - 1
+			slot := lzrcSlot(d)
+			e.rc.tree(p.slot[min(o.len-lzrcMinMatch, lzrcLenStates-1)][:], 6, slot)
+			if slot >= 4 {
+				fb := slot>>1 - 1
+				base := (2 | slot&1) << fb
+				if slot < lzrcEndPosModel {
+					e.rc.reverse(p.special[base-slot:], fb, d-base)
+				} else {
+					e.rc.direct((d-base)>>lzrcAlignBits, fb-lzrcAlignBits)
+					e.rc.reverse(p.align[:], lzrcAlignBits, d&(1<<lzrcAlignBits-1))
+				}
+			}
+			e.reps = [4]uint32{o.dist, e.reps[0], e.reps[1], e.reps[2]}
+			e.state = lzrcMatchState(st)
+		default:
+			r := o.op - lzrcOpRep
+			e.rc.bit(&p.isMatch[st<<lzrcPosBits+ps], 1)
+			e.rc.bit(&p.isRep[st], 1)
+			if r == 0 {
+				e.rc.bit(&p.isRepG0[st], 0)
+				e.rc.bit(&p.isRep0Long[st<<lzrcPosBits+ps], 1)
+			} else {
+				e.rc.bit(&p.isRepG0[st], 1)
+				if r == 1 {
+					e.rc.bit(&p.isRepG1[st], 0)
+				} else {
+					e.rc.bit(&p.isRepG1[st], 1)
+					e.rc.bit(&p.isRepG2[st], r-2)
+				}
+				v := e.reps[r]
+				copy(e.reps[1:r+1], e.reps[:r])
+				e.reps[0] = v
+			}
+			e.rc.length(&p.rlen, o.len-lzrcMinMatch, ps)
+			e.state = lzrcRepState(st)
+		}
+		k = t
+	}
+	return pos + n
+}
+
+// =============================================================================
 // 4c. Coalesced packed reads
 //
 // A sequential GET walks an object's chunks in manifest order. With a
@@ -10485,6 +11680,14 @@ func (r *packRunReader) read(sums [][32]byte, locs []packLoc) (out [][]byte, err
 	return out, errs
 }
 
+// nativeColdRecords makes packs staged into the cold tier hold restartable
+// LZRC records (DF23); nativeBlockLog is their block size unless a caller
+// asked for one (-record-blocks). Variables so tests and harnesses vary them.
+var (
+	nativeColdRecords       = true
+	nativeBlockLog    uint8 = 15
+)
+
 // packDeflateLevel is the DEFLATE level for newly written records. Against
 // BestSpeed it saves 3-15% more on text-like chunks for under 15% more
 // compact time end to end; reads are unaffected.
@@ -10523,6 +11726,12 @@ type packCompressor struct {
 	dfw      *flate.Writer // primed with dfor's dictionary
 	dfor     *packDict
 	bbuf     []byte
+	// native writes restartable LZRC records (codec 6) of 1<<blockLog blocks,
+	// primed with blk when it is an LZRC dictionary (cold packs, DF23).
+	native bool
+	lz     *lzrcEncoder // primed with lzFor
+	lzFor  *packDict
+	lzSet  bool
 }
 
 // packDict is the dictionary of one pack being staged. It is written twice: as
@@ -10531,6 +11740,9 @@ type packCompressor struct {
 type packDict struct {
 	sha, copySHA [32]byte
 	data         []byte
+	// An LZRC dictionary (codec 7) also has its stream and the model its decode leaves.
+	stream []byte
+	model  *lzrcModel
 }
 
 const packDictCopyMagic = "ZSPD"
@@ -10564,6 +11776,12 @@ func newPackCompressor() *packCompressor {
 func (c *packCompressor) encode(data []byte) ([]byte, byte) {
 	if c == nil {
 		return data, packCodecRaw
+	}
+	if c.native {
+		if out, ok := c.encodeNative(data); ok {
+			return out, packCodecNative
+		}
+		return c.encodeIndependent(data)
 	}
 	if c.blockLog > 0 && len(data) > 1<<c.blockLog {
 		if out, ok := c.encodeBlocked(data); ok {
@@ -10658,6 +11876,62 @@ func (c *packCompressor) encodeBlocked(data []byte) ([]byte, bool) {
 		} else {
 			out = c.out.b
 			l = uint32(len(out) - start)
+		}
+		e := out[packBlockHeader+i*packBlockEntry:]
+		binary.LittleEndian.PutUint32(e, l)
+		sum := sha256.Sum256(blk)
+		copy(e[4:36], sum[:])
+		if len(out) > limit {
+			c.bbuf = out
+			return nil, false
+		}
+	}
+	c.bbuf = out
+	return out, true
+}
+
+// encodeNative writes data as a restartable LZRC record (codec 6) under the
+// compressor rule: the record, table included, must save 1/16 of the logical
+// size, and a block that does not shrink is stored raw.
+func (c *packCompressor) encodeNative(data []byte) ([]byte, bool) {
+	bs := 1 << c.blockLog
+	n := (len(data) + bs - 1) / bs
+	if len(data) == 0 || n > 0xffff {
+		return nil, false
+	}
+	if c.lz == nil {
+		c.lz = newLZRCEncoder()
+	}
+	var dsha [32]byte
+	if d := c.blk; d != nil && d.model != nil {
+		dsha = d.sha
+		if !c.lzSet || c.lzFor != d {
+			c.lz.setDict(d.data, d.model)
+			c.lzFor, c.lzSet = d, true
+		}
+	} else if !c.lzSet || c.lzFor != nil {
+		c.lz.setDict(nil, nil)
+		c.lzFor, c.lzSet = nil, true
+	}
+	limit := len(data) - max(1, len(data)/16)
+	tbl := packBlockHeader + n*packBlockEntry
+	if tbl >= limit {
+		return nil, false
+	}
+	out := slices.Grow(c.bbuf[:0], tbl+len(data))[:tbl]
+	out[0], out[1] = c.blockLog, packCoderLZRC
+	binary.LittleEndian.PutUint16(out[2:4], uint16(n))
+	copy(out[4:36], dsha[:])
+	for i := range n {
+		blk := data[i*bs : min(len(data), (i+1)*bs)]
+		start := len(out)
+		var l uint32
+		var ok bool
+		if out, ok = c.lz.encodeBlock(out, blk, len(blk)-1); ok {
+			l = uint32(len(out) - start)
+		} else {
+			out = append(out[:start], blk...)
+			l = uint32(len(blk)) | packBlockRaw
 		}
 		e := out[packBlockHeader+i*packBlockEntry:]
 		binary.LittleEndian.PutUint32(e, l)
@@ -29043,7 +30317,18 @@ func (s *Store) stagePackWithin(t tier, batch []compactCandidate, read func([32]
 		}
 	}
 	if comp != nil {
+		// Cold packs get restartable LZRC records (DF23): the strongest coder
+		// for data read rarely and in part, at background encode speed.
+		saved, savedLog := comp.native, comp.blockLog
+		comp.native = t == tierCold && nativeColdRecords && len(comp.prefix) == 0
+		if comp.native && comp.blockLog == 0 {
+			comp.blockLog = nativeBlockLog
+		}
+		defer func() { comp.native, comp.blockLog = saved, savedLog }()
 		comp.blk, comp.preset = nil, false
+		if comp.native {
+			comp.blk = stageNativeDict(b, batch, read)
+		}
 		if len(comp.prefix) > 0 {
 			comp.blk = choosePackPreset(batch, read, comp)
 			if comp.blk != nil {
@@ -29051,7 +30336,7 @@ func (s *Store) stagePackWithin(t tier, batch []compactCandidate, read func([32]
 				b.addEncoded(comp.blk.sha, len(comp.blk.data), comp.blk.data, packCodecPresetDict)
 			}
 		}
-		if comp.blk == nil && comp.blockLog > 0 {
+		if comp.blk == nil && comp.blockLog > 0 && !comp.native {
 			comp.blk = stagePackDict(b, batch, read)
 		}
 	}
@@ -29095,7 +30380,12 @@ func (s *Store) stagePackWithin(t tier, batch []compactCandidate, read func([32]
 		if comp.preset {
 			codec = packCodecPresetDict
 		}
-		b.addDictCopy(comp.blk, codec)
+		if comp.blk.model != nil {
+			cp := append([]byte(nativeDictCopyMagic), comp.blk.stream...)
+			b.addEncoded(comp.blk.copySHA, len(nativeDictCopyMagic)+len(comp.blk.data), cp, packCodecNativeDict)
+		} else {
+			b.addDictCopy(comp.blk, codec)
+		}
 	}
 	if b.Records() == 0 {
 		b.Abort()
@@ -29178,6 +30468,51 @@ func stagePackDict(b *packBuilder, batch []compactCandidate, read func([32]byte)
 	return d
 }
 
+// stageNativeDict trains the LZRC dictionary of the cold pack about to hold
+// batch, as stagePackDict does, and appends it as the pack's first record:
+// its LZRC stream from a reset model. Its decode (not the encoder) defines the
+// model the pack's blocks start from. nil when it would not shrink.
+func stageNativeDict(b *packBuilder, batch []compactCandidate, read func([32]byte) ([]byte, error)) *packDict {
+	k := min(2*packDictRecords, len(batch))
+	recs := make([][]byte, 0, k)
+	probe := newPackCompressor()
+	for i := range k {
+		data, err := read(batch[i*len(batch)/k].sum)
+		if err != nil || len(data) <= 1<<packBlockMinLog {
+			continue
+		}
+		if _, codec := probe.encodeIndependent(data[:min(len(data), 8<<10)]); codec == packCodecDeflate {
+			recs = append(recs, data)
+		}
+	}
+	if len(recs) > packDictRecords {
+		thin := make([][]byte, packDictRecords)
+		for i := range thin {
+			thin[i] = recs[i*len(recs)/packDictRecords]
+		}
+		recs = thin
+	}
+	data := trainPackDict(recs)
+	if data == nil {
+		return nil
+	}
+	stream, ok := newLZRCEncoder().encodeBlock(nil, data, len(data)-1)
+	if !ok {
+		return nil
+	}
+	sha := sha256.Sum256(data)
+	r, err := decodeNativeDict(stream, uint32(len(data)), sha)
+	if err != nil {
+		return nil
+	}
+	d := &packDict{sha: sha, copySHA: sha256.Sum256(append([]byte(nativeDictCopyMagic), data...)), data: data, stream: stream, model: r.value.model}
+	if slices.ContainsFunc(batch, func(c compactCandidate) bool { return c.sum == d.sha || c.sum == d.copySHA }) {
+		return nil // a pack names each digest once
+	}
+	b.addEncoded(d.sha, len(data), stream, packCodecNativeDict)
+	return d
+}
+
 // addDictCopy appends the second dictionary copy as the pack's last record.
 func (b *packBuilder) addDictCopy(d *packDict, codec byte) {
 	cp := append([]byte(packDictCopyMagic), d.data...)
@@ -29234,11 +30569,11 @@ func (s *Store) stageRecordsParallel(b *packBuilder, batch []compactCandidate, r
 			if !ok {
 				c = newPackCompressor()
 			}
-			c.blockLog, c.blk, c.preset = tmpl.blockLog, tmpl.blk, tmpl.preset
+			c.blockLog, c.blk, c.preset, c.native = tmpl.blockLog, tmpl.blk, tmpl.preset, tmpl.native
 			return c
 		}, func(c *packCompressor) {
 			if c != nil {
-				c.blk, c.dfor, c.preset = nil, nil, false
+				c.blk, c.dfor, c.preset, c.native = nil, nil, false, false
 				stageCompressors.Put(c)
 			}
 		}, func(comp *packCompressor, k int) {
@@ -29362,6 +30697,12 @@ func (s *Store) publishCheckedPack(t tier, staged string, entries []packEntry, i
 	if err := s.ensureStoreFormat(need); err != nil {
 		os.Remove(staged)
 		return info, fmt.Errorf("upgrading store format: %w", err)
+	}
+	if slices.ContainsFunc(entries, func(e packEntry) bool { return e.codec == packCodecNative || e.codec == packCodecNativeDict }) {
+		if err := s.ensureFeature(packNativeFeature); err != nil {
+			os.Remove(staged)
+			return info, fmt.Errorf("recording store feature %s: %w", packNativeFeature, err)
+		}
 	}
 	if slices.ContainsFunc(entries, func(e packEntry) bool { return e.codec == packCodecBlocked }) {
 		if err := s.ensureFeature(packBlockedFeature); err != nil {
@@ -35598,6 +36939,8 @@ func remoteRetireStub(path string) {
 //	        block is exactly one cache page of the object (the first and last
 //	        may be shorter)
 //	kind 1  restartable record (codec 2 or 6): its block header and table
+//	kind 2  dictionary record (codec 3 or 7): its whole payload, so the
+//	        dictionary its blocks need costs no remote request
 //
 // A partial read looks the record up locally, fetches only the covered block
 // bytes (through the page cache, so one ranged GET at most) and returns them
@@ -35618,6 +36961,7 @@ const (
 	remoteReadIndexEntry   = 16
 	remoteReadRaw          = 0
 	remoteReadTable        = 1
+	remoteReadRecord       = 2
 )
 
 var (
@@ -35669,12 +37013,9 @@ func (ri *remoteReadIndex) find(off uint64) (remoteReadEntry, bool) {
 }
 
 // isBlockedCodec reports a restartable record layout (block header and table first).
-func isBlockedCodec(codec byte) bool { return codec == packCodecBlocked }
+func isBlockedCodec(codec byte) bool { return codec == packCodecBlocked || codec == packCodecNative }
 
-// parsePackBlocksCodec parses the block table of a restartable record of codec.
-func parsePackBlocksCodec(codec byte, stored []byte, storedLen int, logical uint32) (packBlocks, error) {
-	return parsePackBlocks(stored, storedLen, logical)
-}
+
 
 // buildRemoteReadIndex proves that f (size bytes) is the pack id by hashing its
 // body, and derives the pack's read index from those verified bytes; nil when
@@ -35739,6 +37080,13 @@ func buildRemoteReadIndex(f io.ReaderAt, size int64, id string, objectOffset int
 			}
 			data = append(data, tbl...)
 			kind = remoteReadTable
+		case e.codec == packCodecDict || e.codec == packCodecNativeDict:
+			rec := make([]byte, e.stored)
+			if _, err := f.ReadAt(rec, int64(e.off)); err != nil {
+				return nil, err
+			}
+			data = append(data, rec...)
+			kind = remoteReadRecord
 		default:
 			continue
 		}
@@ -35773,7 +37121,7 @@ func parseRemoteReadIndex(b []byte) (*remoteReadIndex, error) {
 	for i := range ri.entries {
 		e := b[remoteReadIndexHeader+i*remoteReadIndexEntry:]
 		off, kind, n := binary.LittleEndian.Uint64(e), e[8], int(binary.LittleEndian.Uint32(e[12:16]))
-		if kind > remoteReadTable || e[9]|e[10]|e[11] != 0 || i > 0 && off <= ri.entries[i-1].off || n > len(b)-at {
+		if kind > remoteReadRecord || e[9]|e[10]|e[11] != 0 || i > 0 && off <= ri.entries[i-1].off || n > len(b)-at {
 			return bad(fmt.Sprintf("bad entry %d", i))
 		}
 		ri.entries[i] = remoteReadEntry{off: off, kind: kind, data: b[at : at+n : at+n]}
@@ -77640,7 +78988,9 @@ func (s *Store) authLowerFloor() (int, error) {
 	s.auth.mayHave.Store(false)
 	f := s.format
 	// Pack features describe pack records, not bodies: they stay while such packs may exist.
-	keep := slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool { return x != packBlockedFeature && x != packPresetFeature })
+	keep := slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool {
+		return x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature
+	})
 	f.StoreFormatVersion, f.RequiredLevel, f.Features = max(f.RequiredLevel, storeFormatVersion), 0, keep
 	data, err := json.MarshalIndent(f, "", "  ")
 	if err != nil {
@@ -103171,7 +104521,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != manifestBinFeature && x != journalBinFeature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != manifestBinFeature && x != journalBinFeature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature {
 			return x
 		}
 	}

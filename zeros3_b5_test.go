@@ -362,7 +362,7 @@ func TestB5EncodeBlockedRule(t *testing.T) {
 	d := &packDict{sha: sha256.Sum256(dict), data: dict}
 	c := newBlockCompressor(true, 15)
 	c.blk = d
-	get := func(sha [32]byte) ([]byte, error) { return dict, nil }
+	get := func(sha [32]byte) (packDictValue, error) { return packDictValue{data: dict}, nil }
 	for _, in := range [][]byte{b5Text(5, 200<<10), b5Text(6, 32<<10+1), append(b5Text(7, 64<<10), genRandomBytes(1, 64<<10)...), genRandomBytes(2, 100<<10)} {
 		payload, codec := c.encode(in)
 		sum := sha256.Sum256(in)
@@ -393,7 +393,7 @@ func BenchmarkB5DecodeWhole(b *testing.B) {
 		}
 		payload, codec := c.encode(data)
 		payload = slices.Clone(payload)
-		get := func([32]byte) ([]byte, error) { return dict, nil }
+		get := func([32]byte) (packDictValue, error) { return packDictValue{data: dict}, nil }
 		dst := make([]byte, len(data))
 		b.Run(mode, func(b *testing.B) {
 			b.SetBytes(int64(len(data)))
