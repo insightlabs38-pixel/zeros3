@@ -381,3 +381,59 @@ func TestDF23RebalanceRecodeOffload(t *testing.T) {
 		t.Fatalf("read %d history versions", n)
 	}
 }
+
+// TestDF23ColdManifestsSeparate: small objects keep their manifests inline in
+// segment packs. Moved cold whole and then repacked there, manifest records get
+// packs of their own, so the data packs remain offloadable. (A rebalance keeps
+// manifests hot and never mixes them into cold packs.)
+func TestDF23ColdManifestsSeparate(t *testing.T) {
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.CreateBucket("b"); err != nil {
+		t.Fatal(err)
+	}
+	for i := range 40 {
+		key := fmt.Sprintf("k%02d", i)
+		for v := range 1 {
+			if _, err := s.PutObject("b", key, b5Text(uint64(1000+10*i+v), 200<<10), "application/octet-stream", nil); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	s.Close()
+	if _, err := tierMove(dir, tierMoveOptions{From: tierHot, To: tierCold, All: true, Apply: true}); err != nil {
+		t.Fatal(err)
+	}
+	rp := b5Repack(t, dir, repackOptions{Tier: "cold", TargetBytes: 4 << 20})
+	if rp.PacksWritten < 2 {
+		t.Fatalf("repack wrote %d packs", rp.PacksWritten)
+	}
+	s, err = OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	rr, err := s.computeReachabilityObserved(false, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cold, meta int
+	for _, u := range s.packUsages(rr.live()) {
+		if u.Tier != "cold" {
+			continue
+		}
+		cold++
+		if u.LiveManifestRecords > 0 {
+			meta++
+			if u.LiveManifestRecords != u.LiveRecords {
+				t.Fatalf("cold pack %s mixes %d manifests with %d other live records", u.ID[:12], u.LiveManifestRecords, u.LiveRecords-u.LiveManifestRecords)
+			}
+		}
+	}
+	if cold < 2 || meta == 0 {
+		t.Fatalf("%d cold packs, %d with manifests", cold, meta)
+	}
+}

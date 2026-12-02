@@ -31474,9 +31474,29 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 		if enc.order != nil {
 			enc.order(t, tneed)
 		}
-		batches, tail := planPackBatches(tneed, target, target/packMinFraction)
-		if len(tail) > 0 {
-			batches = append(batches, tail)
+		// Cold manifests get packs of their own: a pack holding a live manifest
+		// stays local (remote offload), so mixing them in would keep data home.
+		groups := [][]compactCandidate{tneed}
+		if t == tierCold && live.anyManifests() {
+			var data, meta []compactCandidate
+			for _, c := range tneed {
+				if live.hasManifest(c.sum) {
+					meta = append(meta, c)
+				} else {
+					data = append(data, c)
+				}
+			}
+			if len(meta) > 0 && len(data) > 0 {
+				groups = [][]compactCandidate{data, meta}
+			}
+		}
+		var batches [][]compactCandidate
+		for _, g := range groups {
+			b, tail := planPackBatches(g, target, target/packMinFraction)
+			if len(tail) > 0 {
+				b = append(b, tail)
+			}
+			batches = append(batches, b...)
 		}
 		plans = append(plans, tierBatches{t, batches})
 	}
@@ -37369,6 +37389,43 @@ func (st *packState) spanReadable(loc packLoc) bool {
 
 var errNoSpan = errors.New("pack: no partial read for this record")
 
+// remoteSpanRange is the pack byte range a remote partial read of [lo, hi) of
+// the record at loc fetches (readRemoteSpan's), when its read index has it.
+func (st *packState) remoteSpanRange(loc packLoc, b *remoteBody, lo, hi int64) (int64, int64, bool) {
+	if !st.spanReadable(loc) || lo >= hi {
+		return 0, 0, false
+	}
+	ri := b.readIndex(st.packs[loc.pack].path)
+	if ri == nil {
+		return 0, 0, false
+	}
+	e, ok := ri.find(loc.off)
+	if !ok {
+		return 0, 0, false
+	}
+	o := int64(loc.off)
+	switch {
+	case loc.codec == packCodecRaw && e.kind == remoteReadRaw:
+		g1, _ := rawGrid(o, int64(loc.logical), ri.align, ri.rawLog)
+		start := func(k int64) int64 {
+			if k == 0 {
+				return o
+			}
+			return g1 + (k-1)<<ri.rawLog
+		}
+		first, last := rawBlock(o+lo, g1, ri.rawLog), rawBlock(o+hi-1, g1, ri.rawLog)
+		return start(first), min(o+int64(loc.logical), start(last+1)), true
+	case isBlockedCodec(loc.codec) && e.kind == remoteReadTable:
+		blk, err := parsePackBlocksCodec(loc.codec, e.data, int(loc.stored), loc.logical)
+		if err != nil {
+			return 0, 0, false
+		}
+		first, last := int(lo>>blk.log), int((hi-1)>>blk.log)
+		return o + int64(blk.offs[first]), o + int64(blk.offs[last]) + int64(blk.lens[last]&^packBlockRaw), true
+	}
+	return 0, 0, false
+}
+
 // readRemoteSpan is readPackedSpan for a remote body: block metadata from the
 // local read index, payload from the object through the page cache.
 func (st *packState) readRemoteSpan(sum [32]byte, loc packLoc, b *remoteBody, off, n int64, tr *packTrace) ([]byte, int64, error) {
@@ -39155,7 +39212,16 @@ func (m *manifestReader) prefetchRemote(i int) {
 			m.remotes[loc.pack] = b
 		}
 		if b != nil {
-			m.plan.add(b, int64(loc.off)-packRecordHeaderSize, int64(loc.off)+int64(loc.stored))
+			// A chunk the range covers only in part is read through its blocks
+			// (span): plan just those, so a range crossing chunk boundaries
+			// still costs one round trip.
+			cs := m.m.start(j)
+			lo, hi := max(m.rng.start-cs, 0), min(m.rng.end+1-cs, length)
+			if off, end, ok := m.pr.st.remoteSpanRange(loc, b, lo, hi); ok && (lo > 0 || hi < length) {
+				m.plan.add(b, off, end)
+			} else {
+				m.plan.add(b, int64(loc.off)-packRecordHeaderSize, int64(loc.off)+int64(loc.stored))
+			}
 		}
 	}
 	m.ahead, m.aheadMid = j, j
@@ -39185,6 +39251,7 @@ func (m *manifestReader) span(i int, sum [32]byte, lo, hi int64) ([]byte, bool) 
 	if _, ok := m.cc.get(&sum); ok || m.admit && m.cc.repeat(&sum) {
 		return nil, false // cached, or read recently: the whole read lets the cache admit it
 	}
+	m.prefetchRemote(i) // the range's other chunks travel with this one
 	data, at, whole, err := m.s.casReadSpan(sum, length, lo, hi-lo, nil)
 	if err != nil || whole || at > lo || at+int64(len(data)) < hi {
 		return nil, false // the whole-chunk path decides, and reports any failure

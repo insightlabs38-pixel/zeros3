@@ -65,6 +65,10 @@ func df23ColdEncoding(t *testing.T, rec *df22Receipts, set, enc string, nets, op
 	proxy := httptest.NewServer(net)
 	t.Cleanup(proxy.Close)
 	dir := t.TempDir()
+	// Manifests stay files and small objects' chunks are packed raw, so every
+	// encoding offloads the same data: no cold pack holds a live manifest.
+	oldSeg := smallObjectSegments
+	smallObjectSegments = false
 	s, err := OpenStore(dir)
 	if err != nil {
 		t.Fatal(err)
@@ -74,6 +78,12 @@ func df23ColdEncoding(t *testing.T, rec *df22Receipts, set, enc string, nets, op
 	}
 	objs := df22Corpus(t, s, set)
 	s.Close()
+	smallObjectSegments = oldSeg
+	copt := defaultCompactOptions()
+	copt.Compress = false
+	if _, err := compactStore(dir, copt); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := tierMove(dir, tierMoveOptions{From: tierHot, To: tierCold, All: true, Apply: true}); err != nil {
 		t.Fatal(err)
 	}
