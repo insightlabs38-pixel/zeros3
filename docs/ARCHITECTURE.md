@@ -473,6 +473,24 @@ For example, a chunk referenced by both a current object and old history stays
 hot while the current reference exists. Once only cold-eligible roots remain,
 rebalance can move it colder.
 
+### Remote pack bodies
+
+A cold pack's body can be offloaded to an S3-compatible bucket
+(`zeros3 remote init|offload|recall|collect|status`). Offload uploads the pack,
+or a bundle of small packs that arrived together, as one immutable object,
+reads the object back and checks its SHA-256, records a sidecar
+`<id>.remote`, and renames a sparse stub over the local pack. The stub has the
+pack's size, index and footer and a `ZSRB` header magic; store feature
+`remotepack` fences older binaries.
+
+The locator, its runs and all layout checks read the stub locally, so opening
+the store makes no remote request. `openPack` overlays the remote body: a
+bounded page cache fetches missing pages with validated ranged GETs, and a GET
+prefetches the remote ranges of the chunks ahead of it. Every record is still
+SHA-256 verified. Cold packs holding live manifests stay local. Removing or
+replacing a stub retires its sidecar; `remote collect` deletes an object only
+after a grace period and only when no live sidecar names it.
+
 ## Maintenance
 
 The maintenance commands all operate on the same logical/physical separation.

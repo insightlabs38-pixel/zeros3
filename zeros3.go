@@ -34610,6 +34610,8 @@ func (c remoteConfig) validate() error {
 		return fmt.Errorf("remote: invalid prefix %q (lower-case letters, digits, . _ - /)", c.Prefix)
 	case c.Region == "":
 		return errors.New("remote: region is required")
+	case !remoteKeyChars(c.StoreID) || c.StoreID == "" || strings.Contains(c.StoreID, "/"):
+		return fmt.Errorf("remote: invalid store id %q", c.StoreID)
 	}
 	return nil
 }
@@ -34725,12 +34727,17 @@ func (r *remoteStore) snapshot() RemoteStatsSnapshot {
 		PrefetchPages: s.PrefetchPages.Load(), Waits: s.Waits.Load(), CacheBytes: used}
 }
 
-func (r *remoteStore) fullKey(key string) string {
+// keyRoot is where this store's objects live in the bucket: the prefix, then
+// the store id, so stores sharing a bucket and prefix never see (or collect)
+// each other's objects.
+func (r *remoteStore) keyRoot() string {
 	if p := strings.Trim(r.cfg.Prefix, "/"); p != "" {
-		return p + "/" + key
+		return p + "/" + r.cfg.StoreID + "/"
 	}
-	return key
+	return r.cfg.StoreID + "/"
 }
+
+func (r *remoteStore) fullKey(key string) string { return r.keyRoot() + key }
 
 func (r *remoteStore) objectURL(key, query string) string {
 	u := strings.TrimRight(r.cfg.Endpoint, "/") + "/" + r.cfg.Bucket + "/" + r.fullKey(key)
@@ -34847,8 +34854,11 @@ func checkContentRange(h string, off, n, size int64) error {
 // getInto fetches [off, off+total(dst)) of an object of size bytes into the
 // dst buffers, in order, with one ranged GET. Every byte must arrive: a
 // response that ignores the range, names another interval or size, or is
-// longer or shorter than asked is refused.
-func (r *remoteStore) getInto(ctx context.Context, key string, size, off int64, dst [][]byte) error {
+// longer or shorter than asked is refused. When filled is set it is called as
+// each buffer completes; a retried attempt then reads the buffers already
+// handed out into scratch and requires the same bytes, so a buffer a reader
+// may hold is never written twice.
+func (r *remoteStore) getInto(ctx context.Context, key string, size, off int64, dst [][]byte, filled func(i int)) error {
 	var n int64
 	for _, d := range dst {
 		n += int64(len(d))
@@ -34857,6 +34867,7 @@ func (r *remoteStore) getInto(ctx context.Context, key string, size, off int64, 
 		return fmt.Errorf("remote: range %d+%d outside %s (%d bytes)", off, n, key, size)
 	}
 	hdr := map[string]string{"Range": fmt.Sprintf("bytes=%d-%d", off, off+n-1)}
+	published := 0
 	err := r.do(ctx, "get "+key, http.MethodGet, r.objectURL(key, ""), nil, hdr, func(resp *http.Response) error {
 		switch resp.StatusCode {
 		case http.StatusPartialContent:
@@ -34876,11 +34887,25 @@ func (r *remoteStore) getInto(ctx context.Context, key string, size, off int64, 
 			return fmt.Errorf("Content-Length %d for a %d-byte range", resp.ContentLength, n)
 		}
 		var got int64
-		for _, d := range dst {
-			k, err := io.ReadFull(resp.Body, d)
+		for i, d := range dst {
+			into := d
+			if i < published {
+				into = make([]byte, len(d))
+			}
+			k, err := io.ReadFull(resp.Body, into)
 			got += int64(k)
 			if err != nil {
 				return remoteRetryable{fmt.Errorf("body ended after %d of %d bytes: %w", got, n, err)}
+			}
+			if i < published {
+				if !bytes.Equal(into, d) {
+					return errors.New("object bytes changed between attempts")
+				}
+				continue
+			}
+			if filled != nil {
+				filled(i)
+				published++
 			}
 		}
 		if extra, _ := io.Copy(io.Discard, io.LimitReader(resp.Body, 1)); extra != 0 {
@@ -35016,8 +35041,12 @@ func (r *remoteStore) list(ctx context.Context, sub string) ([]remoteListing, er
 			return nil, err
 		}
 		for _, c := range page.Contents {
-			t, _ := time.Parse(time.RFC3339, c.LastModified)
-			out = append(out, remoteListing{Key: strings.TrimPrefix(strings.TrimPrefix(c.Key, strings.Trim(r.cfg.Prefix, "/")), "/"), Size: c.Size, LastModified: t})
+			key, ok := strings.CutPrefix(c.Key, r.keyRoot())
+			t, err := time.Parse(time.RFC3339, c.LastModified)
+			if !ok || err != nil {
+				continue // not this store's, or of unknown age: never collected
+			}
+			out = append(out, remoteListing{Key: key, Size: c.Size, LastModified: t})
 		}
 		if !page.IsTruncated || page.NextContinuationToken == "" {
 			return out, nil
@@ -35112,7 +35141,14 @@ func (r *remoteStore) fill(key string, size int64, pages []*remotePage, owned []
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			r.settle(run, r.getInto(context.Background(), key, size, run[0].k.idx*remotePageBytes, dst))
+			done := 0 // pages are published as they arrive, so a reader need not wait for the whole GET
+			err := r.getInto(context.Background(), key, size, run[0].k.idx*remotePageBytes, dst, func(i int) {
+				r.settle(run[i:i+1], nil)
+				done = i + 1
+			})
+			if done < len(run) {
+				r.settle(run[done:], cmp.Or(err, errors.New("remote: range ended early")))
+			}
 		}()
 		lo = hi
 	}
@@ -35131,7 +35167,7 @@ func (r *remoteStore) readAt(key string, size int64, p []byte, off int64, cached
 	if !cached || remoteCacheBytes <= 0 {
 		for done := int64(0); done < int64(len(p)); {
 			n := min(int64(len(p))-done, remoteMaxGetBytes)
-			if err := r.getInto(context.Background(), key, size, off+done, [][]byte{p[done : done+n]}); err != nil {
+			if err := r.getInto(context.Background(), key, size, off+done, [][]byte{p[done : done+n]}, nil); err != nil {
 				return err
 			}
 			done += n
@@ -36164,8 +36200,8 @@ func (rs *remoteStore) abortStaleUploads(grace time.Duration, apply bool) (int, 
 	n := 0
 	for _, up := range out.Uploads {
 		t, err := time.Parse(time.RFC3339, up.Initiated)
-		key := strings.TrimPrefix(strings.TrimPrefix(up.Key, strings.Trim(rs.cfg.Prefix, "/")), "/")
-		if err != nil || time.Since(t) < grace || !remoteObjectKeyOK(key) {
+		key, mine := strings.CutPrefix(up.Key, rs.keyRoot())
+		if err != nil || !mine || time.Since(t) < grace || !remoteObjectKeyOK(key) {
 			continue
 		}
 		n++
