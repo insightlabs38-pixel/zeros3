@@ -34555,11 +34555,11 @@ const (
 // Remote tunables. Variables so tests and the DF22 harness can vary them; set
 // before any reader starts. DF22 chose the defaults (see its README).
 var (
-	remotePageBytes      int64 = 64 << 10  // cache page and the alignment of every cached GET
+	remotePageBytes      int64 = 16 << 10  // cache page and the alignment of every cached GET
 	remoteCacheBytes     int64 = 64 << 20  // page cache bound (ZEROS3_REMOTE_CACHE_MIB)
 	remoteMaxGetBytes    int64 = 8 << 20   // the largest single ranged GET
 	remoteGapBytes       int64 = 256 << 10 // a prefetch merges ranges of one object this close
-	remoteAheadBytes     int64 = 16 << 20  // logical bytes a GET prefetches ahead of itself
+	remoteAheadBytes     int64 = 4 << 20   // logical bytes a GET prefetches ahead of itself
 	remoteFanout               = 8         // concurrent requests per remote store
 	remotePartBytes      int64 = 16 << 20  // multipart part size; smaller objects use one PUT
 	remoteUploadParts          = 4         // parts in flight per upload
@@ -44996,12 +44996,19 @@ func replicateNamespace(cfg namespaceReplicateConfig) (nsReplicateResult, error)
 		}
 		if src.NativeBatchVersion == nativeBatchVersion && dst.NativeBatchVersion == nativeBatchVersion &&
 			src.MaxBatchObjects > 0 && dst.MaxBatchObjects > 0 {
-			if err := replicateNativeNamespace(cfg, src, dst, objects, &result); err != nil {
+			if err := replicateNativeNamespace(cfg, src, dst, objects, &result, session); err != nil {
 				return result, err
 			}
 			return finish()
 		}
 	}
+	replicateEach(cfg, session, objects, &result)
+	return finish()
+}
+
+// replicateEach replicates objects one at a time through the M8A primitive,
+// recording each failure and continuing.
+func replicateEach(cfg namespaceReplicateConfig, session *syncSession, objects []xmlContent, result *nsReplicateResult) {
 	for _, obj := range objects {
 		dstKey, err := namespaceDestKey(cfg.SourcePrefix, cfg.DestPrefix, obj.Key)
 		if err != nil {
@@ -45033,8 +45040,6 @@ func replicateNamespace(cfg namespaceReplicateConfig) (nsReplicateResult, error)
 		result.Stats.AuthorityProbeBytes += stats.AuthorityProbeBytes
 		result.Stats.Unchanged += stats.Unchanged
 	}
-
-	return finish()
 }
 
 var errNativeBatchSize = errors.New("native batch exceeds the control message limit")
@@ -45314,7 +45319,12 @@ func nativeObjectDescription(item nativeBatchItem, requested nativeBatchObject) 
 	return desc, nil
 }
 
-func replicateNativeNamespace(cfg namespaceReplicateConfig, src, dst syncDiscoveryResponse, objects []xmlContent, result *nsReplicateResult) error {
+// replicateNativeNamespace replicates objects in native batch windows. A
+// window whose batch fails for any reason but its size is replicated again
+// object by object, so one bad object or transfer fails only itself, as on
+// the per-object path; chunks the failed batch made durable are reused there
+// through ordinary negotiation, and every commit keeps its preconditions.
+func replicateNativeNamespace(cfg namespaceReplicateConfig, src, dst syncDiscoveryResponse, objects []xmlContent, result *nsReplicateResult, session *syncSession) error {
 	width := min(src.MaxBatchObjects, dst.MaxBatchObjects, maxNativeBatchObjects)
 	workers, err := resolveTransferWorkers(cfg.Workers)
 	if err != nil {
@@ -45322,13 +45332,19 @@ func replicateNativeNamespace(cfg namespaceReplicateConfig, src, dst syncDiscove
 	}
 	for start := 0; start < len(objects); {
 		n := min(width, len(objects)-start)
-		err := replicateNativeWindow(cfg, src, dst, workers, objects[start:start+n], result)
+		window := *result
+		err := replicateNativeWindow(cfg, src, dst, workers, objects[start:start+n], &window)
 		if errors.Is(err, errNativeBatchSize) && n > 1 {
 			width = n / 2
 			continue
 		}
 		if err != nil {
-			return err
+			if cfg.Out != nil {
+				fmt.Fprintf(cfg.Out, "native batch of %d objects failed (%v); replicating them one at a time\n", n, err)
+			}
+			replicateEach(cfg, session, objects[start:start+n], result)
+		} else {
+			*result = window
 		}
 		start += n
 	}

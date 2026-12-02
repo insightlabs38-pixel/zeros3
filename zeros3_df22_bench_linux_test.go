@@ -281,7 +281,9 @@ type df22Config struct {
 	runStored, pipeRun int
 }
 
-var df22Default = df22Config{name: "default", page: 64 << 10, cache: 64 << 20, gap: 256 << 10, ahead: 16 << 20, maxGet: 8 << 20, fanout: 8}
+// df22Default is the engine's DF22 operating point; "pilot" is the first
+// candidate (64 KiB pages, 16 MiB read-ahead) it replaced.
+var df22Default = df22Config{name: "default", page: 16 << 10, cache: 64 << 20, gap: 256 << 10, ahead: 4 << 20, maxGet: 8 << 20, fanout: 8}
 
 func (c df22Config) apply(t *testing.T) {
 	old := []any{remotePageBytes, remoteCacheBytes, remoteGapBytes, remoteAheadBytes, remoteMaxGetBytes, remoteFanout}
@@ -304,6 +306,7 @@ func df22Configs() map[string]df22Config {
 	add("naive", func(c *df22Config) { c.cache, c.ahead, c.gap = 0, 0, 0 })
 	add("cache", func(c *df22Config) { c.ahead = 0 })
 	add("default", func(c *df22Config) {})
+	add("pilot", func(c *df22Config) { c.page, c.ahead = 64<<10, 16<<20 })
 	add("gap0", func(c *df22Config) { c.gap = 0 })
 	add("gap64k", func(c *df22Config) { c.gap = 64 << 10 })
 	add("gap1m", func(c *df22Config) { c.gap = 1 << 20 })
