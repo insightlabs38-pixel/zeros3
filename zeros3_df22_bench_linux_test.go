@@ -654,29 +654,64 @@ func TestDF22BenchReplication(t *testing.T) {
 // history (ZEROS3_DF22_CORPUS, set ZEROS3_DF22_SET) ingested in release order
 // across families: object count, write amplification, GETs per whole read,
 // and the dead bytes each policy retains remotely after pruning to the last
-// two versions and collecting. "mixed" gives every pack the same file time,
-// so bundles form in pack-id order across cohorts (DF21's failure mode).
+// two versions (or deleting every other family) and collecting. "time8m"
+// ignores the owning-root cohorts and groups by arrival time alone.
 func TestDF22BenchSizing(t *testing.T) {
-	if os.Getenv("ZEROS3_DF22_BENCH") != "1" || os.Getenv("ZEROS3_DF22_CORPUS") == "" {
+	set := cmpOr(os.Getenv("ZEROS3_DF22_SET"), "dev")
+	if os.Getenv("ZEROS3_DF22_BENCH") != "1" || os.Getenv("ZEROS3_DF22_CORPUS") == "" && set != "synthetic" {
 		t.Skip("set ZEROS3_DF22_BENCH=1 and ZEROS3_DF22_CORPUS")
 	}
 	rec := openDF22Receipts(t)
-	set := cmpOr(os.Getenv("ZEROS3_DF22_SET"), "dev")
-	table, err := os.ReadFile("testing-harnesses/deep-frontier/DF20/fixtures.tsv")
-	if err != nil {
-		t.Fatal(err)
-	}
+	// Small objects and small version deltas form arrival packs of their own
+	// (no segments), the DF21 condition under which small packs dominate.
+	oldSeg := smallObjectSegments
+	smallObjectSegments = false
+	t.Cleanup(func() { smallObjectSegments = oldSeg })
 	families := map[string][]string{}
+	bodies := map[string][]byte{}
 	var order []string
-	for _, line := range strings.Split(strings.TrimSpace(string(table)), "\n")[1:] {
-		f := strings.Split(line, "\t")
-		if f[2] != set {
-			continue
+	if set == "synthetic" {
+		// Eight families of eight releases: each release overwrites and
+		// inserts a few small regions, so its new chunks fill a sub-MiB pack.
+		rng := rand.New(rand.NewPCG(2203, 1))
+		random := func(n int) []byte {
+			b := make([]byte, n)
+			for i := range b {
+				b[i] = byte(rng.Uint32())
+			}
+			return b
 		}
-		if _, ok := families[f[1]]; !ok {
-			order = append(order, f[1])
+		for f := range 8 {
+			fam := fmt.Sprintf("fam%d", f)
+			order = append(order, fam)
+			cur := random(2<<20 + f*(256<<10))
+			for v := range 8 {
+				if v > 0 {
+					cur = slices.Clone(cur)
+					for range 3 {
+						copy(cur[rng.IntN(len(cur)-(48<<10)):], random(48<<10))
+					}
+				}
+				name := fmt.Sprintf("%s-v%d", fam, v)
+				families[fam] = append(families[fam], name)
+				bodies[name] = cur
+			}
 		}
-		families[f[1]] = append(families[f[1]], f[0])
+	} else {
+		table, err := os.ReadFile("testing-harnesses/deep-frontier/DF20/fixtures.tsv")
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, line := range strings.Split(strings.TrimSpace(string(table)), "\n")[1:] {
+			f := strings.Split(line, "\t")
+			if f[2] != set {
+				continue
+			}
+			if _, ok := families[f[1]]; !ok {
+				order = append(order, f[1])
+			}
+			families[f[1]] = append(families[f[1]], f[0])
+		}
 	}
 	type policy struct {
 		name          string
@@ -684,8 +719,12 @@ func TestDF22BenchSizing(t *testing.T) {
 		mixed         bool
 	}
 	for _, p := range []policy{{"separate", 0, 0, false}, {"bundle1m", 1 << 20, 1 << 20, false}, {"bundle4m", 1 << 20, 4 << 20, false},
-		{"bundle8m", 1 << 20, 8 << 20, false}, {"mixed8m", 1 << 20, 8 << 20, true}} {
+		{"bundle8m", 1 << 20, 8 << 20, false}, {"time8m", 1 << 20, 8 << 20, true}} {
+		prune := cmpOr(os.Getenv("ZEROS3_DF22_PRUNE"), "keep2")
 		cell := fmt.Sprintf("sizing/%s/%s", set, p.name)
+		if prune != "keep2" {
+			cell += "/" + prune
+		}
 		if rec.have[cell] {
 			continue
 		}
@@ -708,9 +747,12 @@ func TestDF22BenchSizing(t *testing.T) {
 						continue
 					}
 					any = true
-					body, err := os.ReadFile(filepath.Join(os.Getenv("ZEROS3_DF22_CORPUS"), families[fam][v]))
-					if err != nil {
-						t.Fatal(err)
+					body, ok := bodies[families[fam][v]]
+					if !ok {
+						var err error
+						if body, err = os.ReadFile(filepath.Join(os.Getenv("ZEROS3_DF22_CORPUS"), families[fam][v])); err != nil {
+							t.Fatal(err)
+						}
 					}
 					if _, err := s.PutObject("b", fam, body, "", nil); err != nil {
 						t.Fatal(err)
@@ -730,9 +772,6 @@ func TestDF22BenchSizing(t *testing.T) {
 			for _, path := range packs {
 				fi, _ := os.Stat(path)
 				sizes = append(sizes, fi.Size())
-				if p.mixed {
-					os.Chtimes(path, time.Unix(1e9, 0), time.Unix(1e9, 0))
-				}
 			}
 			slices.Sort(sizes)
 			small := 0
@@ -745,7 +784,7 @@ func TestDF22BenchSizing(t *testing.T) {
 				t.Fatal(err)
 			}
 			s, _ = OpenStore(dir)
-			opt := RemoteOffloadOptions{Apply: true, BundleBelow: p.below, BundleTarget: p.target, BundleSpan: 24 * time.Hour}
+			opt := RemoteOffloadOptions{Apply: true, BundleBelow: p.below, BundleTarget: p.target, BundleSpan: 24 * time.Hour, ignoreCohorts: p.mixed}
 			off, err := s.remoteOffload(opt)
 			if err != nil {
 				t.Fatal(err)
@@ -778,7 +817,26 @@ func TestDF22BenchSizing(t *testing.T) {
 			readWall, rd := time.Since(t0), remoteStatsDelta(rs.snapshot(), b0)
 			net.set(0, 0)
 			s.Close()
-			two := 2
+			two, zero := 2, 0
+			if prune == "families" { // every other family is deleted with its whole history
+				s, _ = OpenStore(dir)
+				for i, fam := range order {
+					if i%2 == 0 {
+						if err := s.DeleteObject("b", fam); err != nil {
+							t.Fatal(err)
+						}
+						delete(latest, fam)
+					}
+				}
+				s.Close()
+				for i, fam := range order {
+					if i%2 == 0 {
+						if _, err := pruneHistoryStore(dir, historyPruneOptions{Bucket: "b", Key: fam, KeepLast: &zero}, true); err != nil {
+							t.Fatal(err)
+						}
+					}
+				}
+			}
 			if _, err := pruneHistoryStore(dir, historyPruneOptions{Bucket: "b", KeepLast: &two}, true); err != nil {
 				t.Fatal(err)
 			}
@@ -804,7 +862,7 @@ func TestDF22BenchSizing(t *testing.T) {
 				"PackMedian": sizes[len(sizes)/2], "Offload": off, "WriteAmp": float64(off.ObjectBytes+off.VerifyBytes) / float64(max(1, off.PackBytes)),
 				"ReadGets": rd.Gets, "ReadGetBytes": rd.GetBytes, "ReadWallMs": readWall.Milliseconds(), "Latest": len(latest),
 				"DeletedObjects": len(col.Deleted), "RemoteObjectsAfter": len(objs), "RemoteBytesAfter": remoteBytes,
-				"LivePackBytesAfter": st.RemoteBytes, "DeadRemoteBytes": remoteBytes - st.RemoteBytes, "RemotePacksAfter": st.RemotePacks})
+				"Prune": prune, "LivePackBytesAfter": st.RemoteBytes, "DeadRemoteBytes": remoteBytes - st.RemoteBytes, "RemotePacksAfter": st.RemotePacks})
 		})
 	}
 }

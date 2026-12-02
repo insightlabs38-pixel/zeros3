@@ -35541,11 +35541,13 @@ func (p *remotePlan) flush() {
 type RemoteOffloadOptions struct {
 	Apply bool
 	// Packs smaller than BundleBelow travel in bundles of up to BundleTarget
-	// bytes, built only from packs adjacent in arrival order (file time, then
-	// id) within BundleSpan of each other, so a bundle holds one cohort.
+	// bytes, built only from packs with the same owning roots (their prune
+	// cohort) that are adjacent in arrival order (file time, then id) within
+	// BundleSpan of each other.
 	BundleBelow, BundleTarget int64
 	BundleSpan                time.Duration
 	IDs                       []string // only these packs (default: every local cold pack)
+	ignoreCohorts             bool     // DF22's control: group by arrival time alone
 }
 
 // DefaultRemoteOffloadOptions are DF22's operating point.
@@ -35568,15 +35570,36 @@ type RemoteOffloadReport struct {
 }
 
 type offloadMember struct {
-	info packInfo
-	mod  time.Time
+	info   packInfo
+	mod    time.Time
+	cohort string
+}
+
+// remoteCohortKeys bounds the owning roots tracked per pack; a pack reached
+// by more is "shared", long-lived content bundled only with its own kind.
+const remoteCohortKeys = 64
+
+// remoteCohort names a pack's prune cohort: the hash of its sorted owning roots.
+func remoteCohort(roots map[string]struct{}, ignore bool) string {
+	switch {
+	case ignore:
+		return ""
+	case len(roots) > remoteCohortKeys:
+		return "shared"
+	}
+	h := sha256.New()
+	for _, r := range slices.Sorted(maps.Keys(roots)) {
+		h.Write([]byte(r))
+		h.Write([]byte{0xff})
+	}
+	return hex.EncodeToString(h.Sum(nil))
 }
 
 // planRemoteObjects groups the candidate packs into objects (see
 // RemoteOffloadOptions); each group is one object.
 func planRemoteObjects(cands []offloadMember, opt RemoteOffloadOptions) [][]offloadMember {
 	slices.SortFunc(cands, func(a, b offloadMember) int {
-		return cmp.Or(a.mod.Compare(b.mod), cmp.Compare(a.info.id, b.info.id))
+		return cmp.Or(cmp.Compare(a.cohort, b.cohort), a.mod.Compare(b.mod), cmp.Compare(a.info.id, b.info.id))
 	})
 	var groups [][]offloadMember
 	var cur []offloadMember
@@ -35592,7 +35615,7 @@ func planRemoteObjects(cands []offloadMember, opt RemoteOffloadOptions) [][]offl
 			groups = append(groups, []offloadMember{c})
 			continue
 		}
-		if len(cur) > 0 && (curBytes+c.info.size > opt.BundleTarget || c.mod.Sub(cur[0].mod) > opt.BundleSpan) {
+		if len(cur) > 0 && (c.cohort != cur[0].cohort || curBytes+c.info.size > opt.BundleTarget || c.mod.Sub(cur[0].mod) > opt.BundleSpan) {
 			flush()
 		}
 		cur = append(cur, c)
@@ -35656,8 +35679,33 @@ func (s *Store) remoteOffload(opt RemoteOffloadOptions) (RemoteOffloadReport, er
 	}
 	s.sealSegments()
 	// Packs holding live inline manifests stay local, so listing, HEAD and
-	// planning a GET never wait on the remote store.
-	rr, err := s.computeReachability(false)
+	// planning a GET never wait on the remote store. The same scan names the
+	// roots (scope, bucket, key) that reach each cold pack: a pack's set of
+	// owning keys is its prune cohort, and only packs of one cohort share a
+	// bundle, so deleting or pruning keys retires whole bundles.
+	st := s.packSnap()
+	owners := map[int32]map[string]struct{}{}
+	rr, err := s.computeReachabilityObserved(false, func(scope rootScope, bucket, key string, chunks []chunkRef) {
+		root := fmt.Sprint(scope) + "\x00" + bucket + "\x00" + key
+		for _, c := range chunks {
+			sum, err := decodeHexSHA256(c.SHA256)
+			if err != nil {
+				continue
+			}
+			loc, ok := st.lookup(sum)
+			if !ok || st.packs[loc.pack].tier != tierCold {
+				continue
+			}
+			set := owners[loc.pack]
+			if set == nil {
+				set = map[string]struct{}{}
+				owners[loc.pack] = set
+			}
+			if len(set) <= remoteCohortKeys {
+				set[root] = struct{}{}
+			}
+		}
+	})
 	if err != nil {
 		return rep, err
 	}
@@ -35670,9 +35718,8 @@ func (s *Store) remoteOffload(opt RemoteOffloadOptions) (RemoteOffloadReport, er
 			metadata[u.ID] = true
 		}
 	}
-	st := s.packSnap()
 	var cands []offloadMember
-	for _, p := range st.packs {
+	for i, p := range st.packs {
 		if p.tier != tierCold || p.open || remoteBodyAt(p.path) != nil || len(opt.IDs) > 0 && !slices.Contains(opt.IDs, p.id) {
 			continue
 		}
@@ -35684,7 +35731,7 @@ func (s *Store) remoteOffload(opt RemoteOffloadOptions) (RemoteOffloadReport, er
 		if err != nil {
 			return rep, err
 		}
-		cands = append(cands, offloadMember{info: p, mod: fi.ModTime()})
+		cands = append(cands, offloadMember{info: p, mod: fi.ModTime(), cohort: remoteCohort(owners[int32(i)], opt.ignoreCohorts)})
 	}
 	groups := planRemoteObjects(cands, opt)
 	for _, g := range groups {

@@ -44,7 +44,8 @@ func newDF22Remote(t *testing.T) *df22Remote {
 }
 
 // df22Store builds a store whose objects live in cold packs (one small
-// arrival pack per medium object) and returns the object bodies by key.
+// arrival pack per medium object version) and returns the current body of
+// each key.
 func df22Store(t *testing.T, objects int, size int) (string, map[string][]byte) {
 	t.Helper()
 	dir := t.TempDir()
@@ -69,7 +70,9 @@ func df22Store(t *testing.T, objects int, size int) (string, map[string][]byte) 
 		if i%3 == 0 {
 			copy(body[size/4:], shared) // cross-object duplicate chunks
 		}
-		key := "obj-" + strings.Repeat("x", i%3) + string(rune('a'+i%26)) + "-" + time.Duration(i).String()
+		// Four versions per key: a key's historical versions share one prune
+		// cohort, so offload can bundle them.
+		key := "obj-" + strings.Repeat("x", i/4%3) + string(rune('a'+i/4%26)) + "-" + time.Duration(i/4).String()
 		if _, err := s.PutObject("b", key, body, "application/octet-stream", nil); err != nil {
 			t.Fatal(err)
 		}
@@ -492,14 +495,14 @@ func TestDF22RemoteMultipartAndCredentials(t *testing.T) {
 	old := remotePartBytes
 	remotePartBytes = 5 << 20
 	t.Cleanup(func() { remotePartBytes = old })
-	dir, bodies := df22Store(t, 12, 1_200_000)
+	dir, bodies := df22Store(t, 8, 2_500_000) // three historical 2.5 MB versions per key: one 7.5 MB bundle each
 	df22Init(t, dir, r, "mp")
 	s, err := OpenStore(dir)
 	if err != nil {
 		t.Fatal(err)
 	}
 	opt := DefaultRemoteOffloadOptions()
-	opt.Apply, opt.BundleBelow, opt.BundleTarget = true, 2<<20, 12<<20
+	opt.Apply, opt.BundleBelow, opt.BundleTarget = true, 4<<20, 12<<20
 	// An upload interrupted before completion is aborted by collect.
 	df22Crash(t, hookRemoteBeforeComplete, 1, func() { s.remoteOffload(opt) })
 	if n, err := s.remoteCollect(0, false); err != nil || n.AbortedUploads != 1 {
