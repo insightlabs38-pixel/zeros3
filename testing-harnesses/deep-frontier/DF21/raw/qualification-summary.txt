@@ -1,0 +1,9 @@
+--- PASS (top-level): 1814  SKIP: 215  FAIL: 0
+Full suite at 0774063 (zeros3.go 2c89ab33c18fffb9), go1.27.0, -count=1 -v, from the repo root (binary run; per-test times in the gzipped log)
+PASS
+exit 0
+go vet: exit 0
+single-file CGO_ENABLED=0 build of zeros3.go: ok (24197735 bytes)
+go.mod require lines: 0
+non-stdlib deps of zeros3.go: 0
+Race (-race, TestDF21Locator|TestFB03_Loc|TestDF18Runs|TestPackCompression|TestRepack|TestCompactLive|TestShard|TestFB03_Maint|TestDF20Multipart|TestDF21Consolidate): ok  	zeros3	196.790s, 0 DATA RACE reports.
