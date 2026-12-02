@@ -684,12 +684,11 @@ func df20ReadVersion(t *testing.T, s *Store, v historyVersionEntry) []byte {
 func df20Place(ctx context.Context, s *Store, mode string, pol OptimizePolicy) (*archiveFinish, error) {
 	switch mode {
 	case "full":
-		return s.placeAuthorityArchive(ctx, pol.ReserveFreeBytes, pol.PackSmall, pol.MigrationWeight, 0)
+		return s.placeAuthorityArchive(ctx, pol.ReserveFreeBytes, pol.PackSmall, pol.MigrationWeight, 0, 0)
 	case "incremental":
-		if os.Getenv("ZEROS3_DF21_CONSOLIDATE") == "0" { // DF21 A/B: benefit screening only
-			archiveConsolidateMin = 0
-		}
-		return s.placeAuthorityArchive(ctx, pol.ReserveFreeBytes, pol.PackSmall, pol.MigrationWeight, df20MinBenefit())
+		// DF21: ZEROS3_DF21_CONSOLIDATE=N adds small-pack consolidation (the
+		// opt-in -finalize-consolidate N); unset, the default placement.
+		return s.placeAuthorityArchive(ctx, pol.ReserveFreeBytes, pol.PackSmall, pol.MigrationWeight, df20MinBenefit(), df19EnvInt("ZEROS3_DF21_CONSOLIDATE", 0))
 	}
 	return nil, fmt.Errorf("unknown placement %q", mode)
 }

@@ -1,0 +1,33 @@
+1 writes C/B eager                  0.894  <= 0.90  PASS
+2 final alloc C/B eager             0.861  <= 0.90  PASS
+3 bg CPU C/B eager                  0.988  <= 1.10  PASS
+4a files/whole C/B eager            1.231  <= 1.30  PASS
+4b files/whole C/I eager            0.762  <= 1.00  PASS
+5a writes C/I eager                 1.042  <= 1.05  PASS
+5b final alloc C/I eager            1.148  <= 1.05  FAIL
+1 writes C/B scoped                 0.885  <= 0.90  PASS
+2 final alloc C/B scoped            0.861  <= 0.90  PASS
+3 bg CPU C/B scoped                 0.967  <= 1.10  PASS
+4a files/whole C/B scoped           1.231  <= 1.30  PASS
+4b files/whole C/I scoped           0.762  <= 1.00  PASS
+5a writes C/I scoped                1.048  <= 1.05  PASS
+5b final alloc C/I scoped           1.148  <= 1.05  FAIL
+6a mean alloc settle-D3/deferred    0.556  <= 0.85  PASS
+6b bg CPU settle-D3/eager           0.315  <= 0.50  PASS
+7 exactness (8 lanes PASS)         [('B', 'eager', 'PASS'), ('B', 'scoped', 'PASS'), ('I', 'eager', 'PASS'), ('I', 'scoped', 'PASS'), ('C', 'eager', 'PASS'), ('C', 'scoped', 'PASS'), ('C', 'deferred', 'PASS'), ('D3', 'settle', 'PASS')]  PASS
+
+raw:
+  B   eager     writes  149209088  alloc   5304320  mean     2781867  bg_cpu_s   115.4  files/whole 2.17
+  B   scoped    writes  150183936  alloc   5304320  mean     2781867  bg_cpu_s   100.7  files/whole 2.17
+  I   eager     writes  128053248  alloc   3977216  mean     2806443  bg_cpu_s   114.6  files/whole 3.50
+  I   scoped    writes  126898176  alloc   3977216  mean     2806443  bg_cpu_s    98.2  files/whole 3.50
+  C   deferred  writes  137019392  alloc   4153344  mean     8374272  bg_cpu_s    27.9  files/whole 3.17
+  C   eager     writes  133459968  alloc   4567040  mean     2785621  bg_cpu_s   114.0  files/whole 2.67
+  C   scoped    writes  132964352  alloc   4567040  mean     2785621  bg_cpu_s    97.4  files/whole 2.67
+  D3  settle    writes  140779520  alloc   4108288  mean     4658517  bg_cpu_s    36.0  files/whole 3.67
+
+15 of 17 rule checks passed
+
+Post-hoc (not frozen rules): the shipped default is arm I (benefit rule, no consolidation).
+I/B eager: writes 0.858 final alloc 0.750
+I/B scoped: writes 0.845 final alloc 0.750

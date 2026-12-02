@@ -621,3 +621,70 @@ func TestDF21LocatorRunsHostilePrefixes(t *testing.T) {
 		t.Logf("%.1f row reads per lookup in a bucket of %d equal fingerprints", per, n)
 	}
 }
+
+// FuzzDF21LocatorRun opens arbitrarily damaged run files: an open either
+// fails or yields a run whose lookups and streaming scan never panic and
+// never return a row for a digest other than the one asked.
+func FuzzDF21LocatorRun(f *testing.F) {
+	dir := f.TempDir()
+	var stats locRunStats
+	recs := make([]locRec, 64)
+	for i := range recs {
+		recs[i].sum = sha256.Sum256(binary.LittleEndian.AppendUint64(nil, uint64(i)))
+		recs[i].offLo = uint32(packHeaderSize + packRecordHeaderSize + 8*i)
+		recs[i].lc, recs[i].stored = 8, 8
+	}
+	ix := buildLocIndex(slices.Clone(recs), func(*locRec, *locRec) {})
+	w, err := newLocRunWriter(dir, len(ix.recs))
+	if err != nil {
+		f.Fatal(err)
+	}
+	for i := range ix.recs {
+		if err := w.add(&ix.recs[i]); err != nil {
+			f.Fatal(err)
+		}
+	}
+	w.packs = []locRunPack{{info: packInfo{id: fmt.Sprintf("%064x", 1), size: 1 << 20, records: len(recs)}, rows: len(recs)}}
+	if _, err := w.finish(dir, "r0000000000000001.zlr", &stats, nil); err != nil {
+		f.Fatal(err)
+	}
+	valid, err := os.ReadFile(filepath.Join(dir, "r0000000000000001.zlr"))
+	if err != nil {
+		f.Fatal(err)
+	}
+	f.Add(valid, uint16(0), byte(0))
+	f.Add(valid, uint16(100), byte(0x40))
+	f.Fuzz(func(t *testing.T, data []byte, at uint16, flip byte) {
+		data = slices.Clone(data)
+		if len(data) > 0 {
+			data[int(at)%len(data)] ^= flip
+		}
+		// One file per worker process, rewritten each time: a directory per
+		// execution would spend the budget on setup, not on the target.
+		mustOK(t, os.WriteFile(filepath.Join(dir, "r0000000000000002.zlr"), data, 0o644))
+		run, err := openLocRun(dir, "r0000000000000002.zlr", &stats, nil)
+		if err != nil {
+			return
+		}
+		defer run.f.Close()
+		bind := make([]uint32, len(run.packs))
+		lv := &locRunLevel{run: run, bind: bind, paths: make([]string, len(run.packs))}
+		for i := range recs {
+			for _, q := range [][32]byte{recs[i].sum, {byte(i)}} {
+				rows, fb := lv.rows(&q, nil)
+				for _, r := range rows {
+					if r.sum != q {
+						t.Fatalf("a row for %x answered %x", r.sum[:4], q[:4])
+					}
+				}
+				if fb != nil {
+					return // damaged rows: answered from the (here empty) pack indexes
+				}
+			}
+		}
+		c := newRunCursor(lv)
+		for len(c.head) > 0 {
+			c.advance()
+		}
+	})
+}

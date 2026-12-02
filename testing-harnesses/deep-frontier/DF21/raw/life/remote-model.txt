@@ -1,0 +1,131 @@
+### screen
+# reads: per logical request (model)
+label kind requests | gets@gap0 gets@64k gets@1m | xfer-amp@gap0 xfer-amp@1m | s3-30ms p50/p95 ms (gap 64k) | s3-100ms p95 | hdd p95 | ssd p95 | USD per 1M requests (gap 64k)
+dev/compress/full range1m 24 | 2.33 2.33 2.33 | 0.18 0.18 | 32.1/33.1 | 103.1 | 25.5 | 0.21 | 0.93
+dev/compress/full range4k 36 | 1.67 1.67 1.67 | 9.09 9.09 | 30.3/32.2 | 102.2 | 16.4 | 0.17 | 0.67
+dev/compress/full range64k 36 | 1.64 1.64 1.64 | 0.45 0.45 | 30.3/30.8 | 100.8 | 16.5 | 0.11 | 0.66
+dev/compress/full whole 9 | 2.33 2.33 2.33 | 0.08 0.08 | 37.4/43.4 | 113.4 | 48.5 | 0.65 | 0.93
+dev/deferred/full range1m 24 | 2.38 2.38 2.38 | 0.02 0.02 | 30.1/30.5 | 100.5 | 24.1 | 0.10 | 0.95
+dev/deferred/full range4k 36 | 2.31 2.31 2.31 | 3.43 3.43 | 30.1/30.6 | 100.6 | 24.3 | 0.11 | 0.92
+dev/deferred/full range64k 36 | 2.14 2.14 2.14 | 0.21 0.21 | 30.0/30.5 | 100.5 | 24.3 | 0.10 | 0.86
+dev/deferred/full whole 9 | 2.78 2.78 2.78 | 0.01 0.01 | 30.2/30.8 | 100.8 | 24.6 | 0.11 | 1.11
+dev/eager/full range1m 24 | 2.00 2.00 2.00 | 0.02 0.02 | 30.1/30.5 | 100.5 | 16.3 | 0.10 | 0.80
+dev/eager/full range4k 36 | 1.67 1.67 1.67 | 3.70 3.70 | 30.1/30.6 | 100.6 | 16.4 | 0.11 | 0.67
+dev/eager/full range64k 36 | 1.64 1.64 1.64 | 0.23 0.23 | 30.0/30.8 | 100.8 | 16.5 | 0.11 | 0.66
+dev/eager/full whole 9 | 1.67 1.67 1.67 | 0.00 0.00 | 30.3/30.8 | 100.8 | 16.5 | 0.11 | 0.67
+dev/eager/incremental range1m 24 | 3.00 3.00 3.00 | 0.03 0.03 | 30.1/30.5 | 100.5 | 40.6 | 0.10 | 1.20
+dev/eager/incremental range4k 36 | 2.28 2.28 2.28 | 4.66 4.66 | 30.1/30.6 | 100.6 | 40.5 | 0.11 | 0.91
+dev/eager/incremental range64k 36 | 2.19 2.19 2.19 | 0.29 0.29 | 30.0/30.8 | 100.8 | 40.7 | 0.11 | 0.88
+dev/eager/incremental whole 9 | 3.00 3.00 3.00 | 0.01 0.01 | 30.3/30.8 | 100.8 | 40.8 | 0.11 | 1.20
+dev/raw/full range1m 24 | 1.96 1.96 1.96 | 0.17 0.17 | 32.1/33.1 | 103.1 | 17.8 | 0.21 | 0.78
+dev/raw/full range4k 36 | 1.67 1.67 1.67 | 9.09 9.09 | 30.3/32.2 | 102.2 | 16.4 | 0.17 | 0.67
+dev/raw/full range64k 36 | 1.64 1.64 1.64 | 0.45 0.45 | 30.3/30.8 | 100.8 | 16.5 | 0.11 | 0.66
+dev/raw/full whole 9 | 1.67 1.67 1.67 | 0.08 0.08 | 37.4/43.4 | 113.4 | 23.6 | 0.65 | 0.67
+dev/scoped/full range1m 24 | 2.00 2.00 2.00 | 0.02 0.02 | 30.1/30.5 | 100.5 | 16.3 | 0.10 | 0.80
+dev/scoped/full range4k 36 | 2.00 2.00 2.00 | 3.35 3.35 | 30.1/30.6 | 100.6 | 16.4 | 0.11 | 0.80
+dev/scoped/full range64k 36 | 1.97 1.97 1.97 | 0.23 0.23 | 30.0/30.8 | 100.8 | 16.5 | 0.11 | 0.79
+dev/scoped/full whole 9 | 2.22 2.22 2.22 | 0.00 0.00 | 30.3/30.8 | 100.8 | 24.0 | 0.11 | 0.89
+dev/scoped/incremental range1m 24 | 3.00 3.00 3.00 | 0.03 0.03 | 30.1/30.5 | 100.5 | 40.6 | 0.10 | 1.20
+dev/scoped/incremental range4k 36 | 2.64 2.64 2.64 | 4.50 4.50 | 30.1/30.6 | 100.6 | 40.5 | 0.11 | 1.06
+dev/scoped/incremental range64k 36 | 2.50 2.50 2.50 | 0.29 0.29 | 30.0/30.8 | 100.8 | 40.7 | 0.11 | 1.00
+dev/scoped/incremental whole 9 | 3.56 3.56 3.56 | 0.01 0.01 | 30.3/30.8 | 100.8 | 40.8 | 0.11 | 1.42
+dev/settle/incremental range1m 24 | 2.38 2.38 2.38 | 0.02 0.02 | 30.1/30.5 | 100.5 | 24.2 | 0.10 | 0.95
+dev/settle/incremental range4k 36 | 2.31 2.31 2.31 | 3.43 3.43 | 30.1/30.6 | 100.6 | 24.3 | 0.11 | 0.92
+dev/settle/incremental range64k 36 | 2.14 2.14 2.14 | 0.22 0.22 | 30.0/30.6 | 100.6 | 24.3 | 0.11 | 0.86
+dev/settle/incremental whole 9 | 2.89 2.89 2.89 | 0.00 0.00 | 30.2/30.8 | 100.8 | 32.1 | 0.11 | 1.16
+
+# lifecycle writes as object operations (model: one file = one object)
+label | PUT requests  PUT bytes/logical  DELETEs | final objects  bytes  under-128KiB  IA-billable/actual | USD PUT
+dev/compress/full | 107  1.20  25 | 11  14805331  6  1.05 | 0.0005
+dev/deferred/full | 365  1.23  282 | 10  5980473  8  1.17 | 0.0018
+dev/eager/full | 468  1.57  377 | 8  9011830  7  1.10 | 0.0023
+dev/eager/incremental | 458  1.07  372 | 18  6301626  13  1.23 | 0.0023
+dev/raw/full | 98  1.06  16 | 8  14805085  6  1.05 | 0.0005
+dev/scoped/full | 490  1.57  388 | 9  8931593  8  1.11 | 0.0025
+dev/scoped/incremental | 480  1.07  383 | 19  6268617  14  1.26 | 0.0024
+dev/settle/incremental | 373  1.26  286 | 11  6093656  9  1.17 | 0.0019
+### consol
+# reads: per logical request (model)
+label kind requests | gets@gap0 gets@64k gets@1m | xfer-amp@gap0 xfer-amp@1m | s3-30ms p50/p95 ms (gap 64k) | s3-100ms p95 | hdd p95 | ssd p95 | USD per 1M requests (gap 64k)
+dev/eager/incremental range1m 24 | 2.54 2.54 2.54 | 0.02 0.02 | 30.1/30.5 | 100.5 | 32.5 | 0.10 | 1.02
+dev/eager/incremental range4k 36 | 2.00 2.00 2.00 | 4.41 4.41 | 30.1/30.6 | 100.6 | 32.4 | 0.11 | 0.80
+dev/eager/incremental range64k 36 | 1.92 1.92 1.92 | 0.27 0.27 | 30.0/30.8 | 100.8 | 32.6 | 0.11 | 0.77
+dev/eager/incremental whole 9 | 2.67 2.67 2.67 | 0.01 0.01 | 30.3/30.8 | 100.8 | 32.7 | 0.11 | 1.07
+dev/scoped/incremental range1m 24 | 2.54 2.54 2.54 | 0.02 0.02 | 30.1/30.5 | 100.5 | 32.5 | 0.10 | 1.02
+dev/scoped/incremental range4k 36 | 2.31 2.31 2.31 | 4.03 4.03 | 30.1/30.6 | 100.6 | 32.4 | 0.11 | 0.92
+dev/scoped/incremental range64k 36 | 2.25 2.25 2.25 | 0.27 0.27 | 30.0/30.8 | 100.8 | 32.6 | 0.11 | 0.90
+dev/scoped/incremental whole 9 | 3.22 3.22 3.22 | 0.01 0.01 | 30.3/30.8 | 100.8 | 32.7 | 0.11 | 1.29
+dev/settle/incremental range1m 24 | 2.38 2.38 2.38 | 0.02 0.02 | 30.1/30.5 | 100.5 | 24.1 | 0.10 | 0.95
+dev/settle/incremental range4k 36 | 2.31 2.31 2.31 | 3.43 3.43 | 30.1/30.6 | 100.6 | 24.3 | 0.11 | 0.92
+dev/settle/incremental range64k 36 | 2.14 2.14 2.14 | 0.21 0.21 | 30.0/30.5 | 100.5 | 24.4 | 0.10 | 0.86
+dev/settle/incremental whole 9 | 2.89 2.89 2.89 | 0.01 0.01 | 30.2/30.8 | 100.8 | 32.1 | 0.11 | 1.16
+
+# lifecycle writes as object operations (model: one file = one object)
+label | PUT requests  PUT bytes/logical  DELETEs | final objects  bytes  under-128KiB  IA-billable/actual | USD PUT
+dev/eager/incremental | 457  1.09  377 | 12  6482566  9  1.17 | 0.0023
+dev/scoped/incremental | 479  1.10  390 | 11  6423064  8  1.16 | 0.0024
+dev/settle/incremental | 373  1.26  286 | 11  6093655  9  1.17 | 0.0019
+### conf-B
+# reads: per logical request (model)
+label kind requests | gets@gap0 gets@64k gets@1m | xfer-amp@gap0 xfer-amp@1m | s3-30ms p50/p95 ms (gap 64k) | s3-100ms p95 | hdd p95 | ssd p95 | USD per 1M requests (gap 64k)
+holdout/eager/full range1m 24 | 2.08 2.08 2.08 | 0.01 0.01 | 30.0/30.6 | 100.6 | 24.2 | 0.11 | 0.83
+holdout/eager/full range4k 24 | 2.17 2.17 2.17 | 3.54 3.54 | 30.1/30.3 | 100.3 | 24.2 | 0.09 | 0.87
+holdout/eager/full range64k 24 | 2.12 2.12 2.12 | 0.28 0.28 | 30.1/30.6 | 100.6 | 24.1 | 0.11 | 0.85
+holdout/eager/full whole 6 | 2.17 2.17 2.17 | 0.00 0.00 | 30.4/30.9 | 100.9 | 24.2 | 0.12 | 0.87
+holdout/scoped/full range1m 24 | 2.08 2.08 2.08 | 0.01 0.01 | 30.0/30.6 | 100.6 | 24.2 | 0.11 | 0.83
+holdout/scoped/full range4k 24 | 2.17 2.17 2.17 | 3.54 3.54 | 30.1/30.3 | 100.3 | 24.2 | 0.09 | 0.87
+holdout/scoped/full range64k 24 | 2.12 2.12 2.12 | 0.27 0.27 | 30.1/30.6 | 100.6 | 24.1 | 0.11 | 0.85
+holdout/scoped/full whole 6 | 2.17 2.17 2.17 | 0.00 0.00 | 30.4/30.9 | 100.9 | 24.2 | 0.12 | 0.87
+
+# lifecycle writes as object operations (model: one file = one object)
+label | PUT requests  PUT bytes/logical  DELETEs | final objects  bytes  under-128KiB  IA-billable/actual | USD PUT
+holdout/eager/full | 389  1.32  337 | 9  5277937  7  1.17 | 0.0019
+holdout/scoped/full | 392  1.32  337 | 9  5277941  7  1.17 | 0.0020
+### conf-I
+# reads: per logical request (model)
+label kind requests | gets@gap0 gets@64k gets@1m | xfer-amp@gap0 xfer-amp@1m | s3-30ms p50/p95 ms (gap 64k) | s3-100ms p95 | hdd p95 | ssd p95 | USD per 1M requests (gap 64k)
+holdout/eager/incremental range1m 24 | 2.54 2.54 2.54 | 0.02 0.02 | 30.0/30.6 | 100.6 | 32.2 | 0.11 | 1.02
+holdout/eager/incremental range4k 24 | 3.00 3.00 3.00 | 4.27 4.27 | 30.1/30.3 | 100.3 | 32.2 | 0.09 | 1.20
+holdout/eager/incremental range64k 24 | 2.83 2.83 2.83 | 0.33 0.33 | 30.1/30.6 | 100.6 | 32.2 | 0.11 | 1.13
+holdout/eager/incremental whole 6 | 3.50 3.50 3.50 | 0.01 0.01 | 30.4/30.9 | 100.9 | 32.7 | 0.12 | 1.40
+holdout/scoped/incremental range1m 24 | 2.54 2.54 2.54 | 0.02 0.02 | 30.0/30.6 | 100.6 | 32.2 | 0.11 | 1.02
+holdout/scoped/incremental range4k 24 | 3.04 3.04 3.04 | 4.56 4.56 | 30.1/30.3 | 100.3 | 32.2 | 0.09 | 1.22
+holdout/scoped/incremental range64k 24 | 2.79 2.79 2.79 | 0.33 0.33 | 30.1/30.6 | 100.6 | 32.4 | 0.11 | 1.12
+holdout/scoped/incremental whole 6 | 3.50 3.50 3.50 | 0.01 0.01 | 30.4/30.9 | 100.9 | 32.7 | 0.12 | 1.40
+
+# lifecycle writes as object operations (model: one file = one object)
+label | PUT requests  PUT bytes/logical  DELETEs | final objects  bytes  under-128KiB  IA-billable/actual | USD PUT
+holdout/eager/incremental | 395  1.12  337 | 15  3942044  11  1.33 | 0.0020
+holdout/scoped/incremental | 398  1.12  337 | 15  3942041  11  1.33 | 0.0020
+### conf-C
+# reads: per logical request (model)
+label kind requests | gets@gap0 gets@64k gets@1m | xfer-amp@gap0 xfer-amp@1m | s3-30ms p50/p95 ms (gap 64k) | s3-100ms p95 | hdd p95 | ssd p95 | USD per 1M requests (gap 64k)
+holdout/deferred/incremental range1m 24 | 2.58 2.58 2.58 | 0.02 0.02 | 30.1/30.5 | 100.5 | 24.4 | 0.10 | 1.03
+holdout/deferred/incremental range4k 24 | 2.54 2.54 2.54 | 4.11 4.11 | 30.1/30.5 | 100.5 | 24.4 | 0.10 | 1.02
+holdout/deferred/incremental range64k 24 | 2.54 2.54 2.54 | 0.30 0.30 | 30.1/30.6 | 100.6 | 24.4 | 0.10 | 1.02
+holdout/deferred/incremental whole 6 | 3.17 3.17 3.17 | 0.01 0.01 | 30.3/30.9 | 100.9 | 40.7 | 0.12 | 1.27
+holdout/eager/incremental range1m 24 | 2.25 2.25 2.25 | 0.01 0.01 | 30.0/30.6 | 100.6 | 24.4 | 0.11 | 0.90
+holdout/eager/incremental range4k 24 | 2.29 2.29 2.29 | 3.79 3.79 | 30.1/30.3 | 100.3 | 24.2 | 0.09 | 0.92
+holdout/eager/incremental range64k 24 | 2.29 2.29 2.29 | 0.30 0.30 | 30.1/30.6 | 100.6 | 24.4 | 0.11 | 0.92
+holdout/eager/incremental whole 6 | 2.67 2.67 2.67 | 0.01 0.01 | 30.4/30.9 | 100.9 | 32.2 | 0.12 | 1.07
+holdout/scoped/incremental range1m 24 | 2.25 2.25 2.25 | 0.01 0.01 | 30.0/30.6 | 100.6 | 24.4 | 0.11 | 0.90
+holdout/scoped/incremental range4k 24 | 2.29 2.29 2.29 | 3.79 3.79 | 30.1/30.3 | 100.3 | 24.2 | 0.09 | 0.92
+holdout/scoped/incremental range64k 24 | 2.29 2.29 2.29 | 0.28 0.28 | 30.1/30.6 | 100.6 | 24.4 | 0.11 | 0.92
+holdout/scoped/incremental whole 6 | 2.67 2.67 2.67 | 0.01 0.01 | 30.4/30.9 | 100.9 | 32.2 | 0.12 | 1.07
+
+# lifecycle writes as object operations (model: one file = one object)
+label | PUT requests  PUT bytes/logical  DELETEs | final objects  bytes  under-128KiB  IA-billable/actual | USD PUT
+holdout/deferred/incremental | 297  1.22  242 | 11  4126690  8  1.24 | 0.0015
+holdout/eager/incremental | 394  1.17  341 | 10  4541543  7  1.19 | 0.0020
+holdout/scoped/incremental | 397  1.17  341 | 10  4541540  7  1.19 | 0.0020
+### conf-D3
+# reads: per logical request (model)
+label kind requests | gets@gap0 gets@64k gets@1m | xfer-amp@gap0 xfer-amp@1m | s3-30ms p50/p95 ms (gap 64k) | s3-100ms p95 | hdd p95 | ssd p95 | USD per 1M requests (gap 64k)
+holdout/settle/incremental range1m 24 | 2.62 2.62 2.62 | 0.02 0.02 | 30.1/30.4 | 100.4 | 32.2 | 0.10 | 1.05
+holdout/settle/incremental range4k 24 | 2.67 2.67 2.67 | 4.04 4.04 | 30.1/30.5 | 100.5 | 24.3 | 0.10 | 1.07
+holdout/settle/incremental range64k 24 | 2.54 2.54 2.54 | 0.25 0.25 | 30.1/30.4 | 100.4 | 24.3 | 0.10 | 1.02
+holdout/settle/incremental whole 6 | 3.67 3.67 3.67 | 0.01 0.01 | 30.3/30.9 | 100.9 | 49.0 | 0.12 | 1.47
+
+# lifecycle writes as object operations (model: one file = one object)
+label | PUT requests  PUT bytes/logical  DELETEs | final objects  bytes  under-128KiB  IA-billable/actual | USD PUT
+holdout/settle/incremental | 380  1.25  323 | 12  4074757  8  1.24 | 0.0019
