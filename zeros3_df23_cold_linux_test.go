@@ -236,3 +236,91 @@ func df23ColdReads(t *testing.T, rec *df22Receipts, dir string, net *df22Net, li
 		rec.add(t, cell, v)
 	}
 }
+
+// TestDF23BenchDiskCache (opt-in: ZEROS3_DF23_DISK=1) runs one read workload
+// twice over a store offloaded through the simulated network, with a process
+// restart (fresh remote store: empty memory cache) between the passes:
+//
+//	none    no page cache at all (every read is exact ranged GETs)
+//	memory  the DF22 memory page cache only
+//	disk    memory page cache plus the DF23 disk cache
+//
+// The workload is Zipf(1.2) 64 KiB ranges over the objects plus whole reads of
+// the three hottest objects.
+func TestDF23BenchDiskCache(t *testing.T) {
+	if os.Getenv("ZEROS3_DF23_DISK") != "1" {
+		t.Skip("set ZEROS3_DF23_DISK=1")
+	}
+	set := cmpOr(os.Getenv("ZEROS3_DF22_SET"), "synthetic")
+	rec := openDF22Receipts(t)
+	nv := cmpOr(os.Getenv("ZEROS3_DF22_NETS"), "50:100")
+	var rttMS, mbit int
+	fmt.Sscanf(nv, "%d:%d", &rttMS, &mbit)
+	for _, sc := range []string{"none", "memory", "disk"} {
+		if rec.have[fmt.Sprintf("disk/%s/%s/%s/restart", set, nv, sc)] {
+			continue
+		}
+		t.Run(sc, func(t *testing.T) {
+			dir, objs, net, _ := df22Fixture(t, set)
+			oldMem, oldDisk := remoteCacheBytes, remoteDiskCacheBytes
+			t.Cleanup(func() { remoteCacheBytes, remoteDiskCacheBytes = oldMem, oldDisk })
+			remoteCacheBytes, remoteDiskCacheBytes = 64<<20, 0
+			switch sc {
+			case "none":
+				remoteCacheBytes = 0
+			case "disk":
+				remoteDiskCacheBytes = 1 << 30
+			}
+			rng := mrand.New(mrand.NewSource(23))
+			zipf := mrand.NewZipf(rng, 1.2, 1, uint64(len(objs)-1))
+			type sample struct {
+				key    string
+				lo, hi int64
+			}
+			var plan []sample
+			for range 200 {
+				o := objs[zipf.Uint64()]
+				lo := rng.Int63n(max(1, o.size/(64<<10))) * (64 << 10)
+				plan = append(plan, sample{o.key, lo, lo + 64<<10 - 1})
+			}
+			for i := range min(3, len(objs)) {
+				plan = append(plan, sample{objs[i].key, 0, objs[i].size - 1})
+			}
+			for _, pass := range []string{"cold", "restart"} {
+				if v, ok := remoteStores.LoadAndDelete(filepath.Clean(dir)); ok {
+					v.(*remoteStore).disk.close()
+				}
+				df23ResetCaches(dir)
+				s, err := OpenStore(dir)
+				if err != nil {
+					t.Fatal(err)
+				}
+				rs, _ := remoteStoreFor(dir)
+				net.set(time.Duration(rttMS)*time.Millisecond, mbit)
+				before, in0 := rs.snapshot(), net.bytesIn.Load()
+				cpu0, t0 := df22CPU(), time.Now()
+				var lat []time.Duration
+				var useful int64
+				for _, p := range plan {
+					st := time.Now()
+					n, err := df22ReadRange(s, p.key, p.lo, p.hi)
+					if err != nil {
+						t.Fatal(err)
+					}
+					lat = append(lat, time.Since(st))
+					useful += n
+				}
+				wall := time.Since(t0)
+				net.set(0, 0)
+				d := remoteStatsDelta(rs.snapshot(), before)
+				s.Close()
+				rec.add(t, fmt.Sprintf("disk/%s/%s/%s/%s", set, nv, sc, pass), map[string]any{"Set": set, "Net": nv, "Scenario": sc, "Pass": pass,
+					"N": len(plan), "P50ms": df22Pct(lat, .5), "P95ms": df22Pct(lat, .95), "P99ms": df22Pct(lat, .99), "WallMs": wall.Milliseconds(),
+					"Useful": useful, "Gets": d.Gets, "GetBytes": d.GetBytes, "NetBytesIn": net.bytesIn.Load() - in0,
+					"DiskHits": d.DiskHits, "DiskWrites": d.DiskWrites, "DiskCorrupt": d.DiskCorrupt, "DiskEvictions": d.DiskEvictions,
+					"DiskBytes": d.DiskBytes, "DiskReadBytes": d.DiskHits * remotePageBytes, "DiskWriteBytes": d.DiskWrites * remotePageBytes,
+					"PageHits": d.PageHits, "PageMisses": d.PageMisses, "CPUms": (df22CPU() - cpu0).Milliseconds()})
+			}
+		})
+	}
+}

@@ -3,11 +3,13 @@ package main
 import (
 	"bytes"
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"io"
 	"math/rand/v2"
 	"net/http/httptest"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -553,5 +555,86 @@ func TestDF23DiskCacheEviction(t *testing.T) {
 	st := rs.snapshot()
 	if st.DiskEvictions == 0 || st.DiskBytes > 1<<20+2*(remotePageBytes+8) {
 		t.Fatalf("eviction: %+v", st)
+	}
+}
+
+func TestDF23HelperProcess(t *testing.T) {
+	dir := os.Getenv("ZS3_DF23_DIR")
+	if dir == "" {
+		return
+	}
+	point := os.Getenv("ZS3_DF23_POINT")
+	testHook = func(p string) {
+		if p == point {
+			os.Exit(95)
+		}
+	}
+	if _, err := tierRebalance(dir, rebalanceOptions{Apply: true, TargetBytes: defaultPackTargetBytes, Compress: true}); err != nil {
+		t.Fatal(err)
+	}
+	os.Exit(0)
+}
+
+// TestDF23RecodeCrashCuts: a process exit at each publication boundary of a
+// rebalance that recodes history into cold LZRC packs leaves a store that
+// reopens, deep-verifies and reads exactly; the next rebalance converges.
+func TestDF23RecodeCrashCuts(t *testing.T) {
+	for _, point := range []string{hookRebalanceBeforeStage, hookPackValidated, hookPackAfterRename, hookPackAfterDirSync, hookBeforePackDelete, hookPackDeleted} {
+		t.Run(point, func(t *testing.T) {
+			dir, cur := df23History(t)
+			cmd := exec.Command(os.Args[0], "-test.run=^TestDF23HelperProcess$", "-test.timeout=300s")
+			cmd.Env = append(os.Environ(), "ZS3_DF23_DIR="+dir, "ZS3_DF23_POINT="+point)
+			out, err := cmd.CombinedOutput()
+			var exit *exec.ExitError
+			if !errors.As(err, &exit) || exit.ExitCode() != 95 {
+				t.Fatalf("cut not reached: %v\n%s", err, out)
+			}
+			check := func(when string) {
+				s, err := OpenStore(dir)
+				if err != nil {
+					t.Fatalf("%s: %v", when, err)
+				}
+				defer s.Close()
+				df22ReadAll(t, s, cur)
+				if vr, err := s.Verify(true); err != nil || !vr.OK() {
+					t.Fatalf("%s: verify -deep: %v %+v", when, err, vr.Issues)
+				}
+			}
+			check("after the cut")
+			res, err := tierRebalance(dir, rebalanceOptions{Apply: true, TargetBytes: defaultPackTargetBytes, Compress: true})
+			if err != nil {
+				t.Fatal(err)
+			}
+			again, err := tierRebalance(dir, rebalanceOptions{TargetBytes: defaultPackTargetBytes, Compress: true})
+			if err != nil || again.PacksRecode+again.PacksRewrite+again.PacksWholeMove != 0 {
+				t.Fatalf("rebalance after the cut does not converge: %+v / %v (applied %+v)", again, err, res)
+			}
+			check("converged")
+		})
+	}
+}
+
+// TestDF23DiskCacheTorn: cache files cut mid-slot (a crash during a fill) read
+// as misses for the cut pages and stay exact.
+func TestDF23DiskCacheTorn(t *testing.T) {
+	dir, bodies, _ := df23DiskStore(t, 64<<20)
+	s, _ := df23Restart(t, dir)
+	df22ReadAll(t, s, bodies)
+	s.Close()
+	files, _ := filepath.Glob(filepath.Join(dir, remoteDiskCacheDir, "*.rpc"))
+	for _, path := range files {
+		fi, _ := os.Stat(path)
+		os.Truncate(path, fi.Size()/2+1234)
+	}
+	os.WriteFile(filepath.Join(dir, remoteDiskCacheDir, "stray.tmp"), []byte("x"), 0o644)
+	s, rs := df23Restart(t, dir)
+	defer s.Close()
+	df22ReadAll(t, s, bodies)
+	st := rs.snapshot()
+	if st.DiskHits == 0 || st.Gets == 0 {
+		t.Fatalf("torn cache: %+v", st)
+	}
+	if _, err := os.Stat(filepath.Join(dir, remoteDiskCacheDir, "stray.tmp")); !os.IsNotExist(err) {
+		t.Fatal("a stray file survived the cache open")
 	}
 }

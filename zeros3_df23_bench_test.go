@@ -83,6 +83,7 @@ func openDF23Receipts(t *testing.T) *df23Receipts {
 
 func (r *df23Receipts) add(t *testing.T, cell string, v map[string]any) {
 	v["cell"], v["rev"], v["go"], v["cpus"] = cell, os.Getenv("ZEROS3_DF23_REV"), runtime.Version(), runtime.NumCPU()
+	v["set"] = os.Getenv("ZEROS3_DF23_SET")
 	b, _ := json.Marshal(v)
 	f, err := os.OpenFile(r.path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
 	if err != nil {

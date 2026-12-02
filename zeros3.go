@@ -36250,16 +36250,37 @@ func (l *remoteLink) bdp() float64 {
 }
 
 // aheadBytes is how far a reader prefetches: twice the bandwidth-delay
-// product, between 1 and 16 MiB (remoteAheadBytes until the link is measured).
+// product, from remoteAheadBytes (DF22's 4 MiB, which keeps its request count
+// on slow links) to 16 MiB.
 func (r *remoteStore) aheadBytes() int64 {
 	if !remoteAdaptive {
 		return remoteAheadBytes
 	}
 	if b := r.link.bdp(); b > 0 {
-		return min(max(int64(2*b), 1<<20), 16<<20)
+		return min(max(int64(2*b), remoteAheadBytes), 16<<20)
 	}
 	return remoteAheadBytes
 }
+
+// pieceBytes is the largest single ranged GET. On a fast link (over 32 MB/s
+// measured) it is half the bandwidth-delay product, 256 KiB to
+// remoteMaxGetBytes, so a wide window travels as several concurrent requests
+// instead of one stream; a slower link is filled by one stream, and splitting
+// would only multiply requests (DF23 D1).
+func (r *remoteStore) pieceBytes() int64 {
+	if !remoteAdaptive {
+		return remoteMaxGetBytes
+	}
+	r.link.mu.Lock()
+	bw, rtt := r.link.bw, r.link.rtt
+	r.link.mu.Unlock()
+	if bw > remoteSplitBps && rtt > 0 {
+		return min(max(int64(bw*rtt/2), 256<<10), remoteMaxGetBytes)
+	}
+	return remoteMaxGetBytes
+}
+
+const remoteSplitBps = 32e6
 
 // gapBytes is the widest gap a prefetch merges: transferring it should cost
 // no more than a quarter of the round trip it saves; 16 KiB to 1 MiB.
@@ -36860,7 +36881,7 @@ func (r *remoteStore) settle(pages []*remotePage, err error) {
 // (at most remoteMaxGetBytes), runs concurrently.
 func (r *remoteStore) fill(key string, size int64, pages []*remotePage, owned []int64, first int64) {
 	var wg sync.WaitGroup
-	maxPages := max(1, remoteMaxGetBytes/remotePageBytes)
+	maxPages := max(1, r.pieceBytes()/remotePageBytes)
 	name := r.diskName(key)
 	if name != "" {
 		// Pages the disk cache holds intact are published without a request.
