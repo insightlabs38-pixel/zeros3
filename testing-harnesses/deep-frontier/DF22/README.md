@@ -105,9 +105,13 @@ Tested and passing:
 - **Multipart:** an interrupted upload is aborted by `collect`.
 - **Lifecycle:** recall, retirement through GC, no credentials (open works,
   reads fail), and per-object fallback.
-- **Fuzz** on Content-Range and sidecars; race on the remote, pack, tier,
-  locator and replication paths; vet; the stdlib-only single-file build; the
-  full root suite at the final revision.
+- **Fuzz** on Content-Range and sidecars (60 s each).
+- **Race** on the remote, pack, tier, locator and replication paths: 0 data
+  races. `TestFB08NativeWireSelection` fails under `-race`, identically at the
+  pre-DF22 baseline (a timing assertion).
+- **Static checks:** vet and the stdlib-only single-file build pass.
+- **Full root suite at a4fdabf:** 1,822 PASS, 219 SKIP, 0 FAIL. It was run in
+  two resumed segments.
 
 NOT RUN: real S3 or other providers, power loss, packet loss or jitter,
 hardware media, and the 34M-record remote open.

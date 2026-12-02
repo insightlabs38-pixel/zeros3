@@ -15,3 +15,10 @@ FuzzDF22Sidecar -v 20s: fuzz: elapsed: 20s, execs: 180498 (7682/sec), new intere
 compression must beat raw on a 10 Mbit throttle; under -race the probe is too slow).
 The same test fails identically under -race at the pre-DF22 baseline d0f476c and passes
 without -race at both revisions: pre-existing, not a DF22 regression.
+
+== full root suite at a4fdabf (engine identical to the final revision; later commits are documentation)
+go test -count=1 -v -timeout 6h .  -- stopped by the session's 30-minute background limit after
+1620 PASS, 217 SKIP, 0 FAIL; resumed with -skip naming the 1837 completed tests:
+202 PASS, 2 SKIP, 0 FAIL (ok 124.7 s). Total: 1822 PASS, 219 SKIP, 0 FAIL, no test counted twice.
+The DF22 benchmarks SKIP without ZEROS3_DF22_BENCH=1; their receipts are in this directory.
+go vet: clean. gofmt: clean. Source map: toc_check PASS (51 entries).

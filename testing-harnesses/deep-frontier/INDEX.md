@@ -25,6 +25,7 @@
 | [DF19](DF19/README.md) | INTEGRATED | Exact in-memory inflate is the default read decoder: held-out DEFLATE-packed store 1.59× throughput, 0.58× p99; delta store 1.15×, 0.87×. Yield and larger chunk caches stay measured operating points. |
 | [DF20](DF20/README.md) | INTEGRATED | Opt-in benefit-screened placement cuts lifecycle writes 1.60× → 1.10× of ingest with 25–30% smaller stores (held-out 0.85× writes). Online-compaction shard fix; exact multipart digest reuse (held-out CPU 0.92×). Settle policy failed its storage rule. |
 | [DF21](DF21/README.md) | INTEGRATED | Fingerprint runs are the native locator beyond 1 Mi records: 2.5 B/record resident, 0.46 s cold open at 34M (native 9.7 s), ingest peak heap 0.70 GB (8.3 GB). Incremental placement is the default (held-out 0.85× writes, 0.75× allocation). Six baseline failures repaired; first clean full suite. Consolidation opt-in. |
+| [DF22](DF22/README.md) | EFFECTIVE | Cold pack bodies offload to an S3-compatible bucket behind local index stubs: open makes 0 remote requests (naive 800 at 400 packs); held-out 1 MiB reads p99 214 vs 382 ms at 50 ms RTT; cohort bundles 64 → 28 objects at 1.000× dead bytes. Native batches are the recursive replication default (12–120× faster than per-object at 20–50 ms). Local S3-compatible endpoint and simulated WAN only; real cloud NOT RUN. |
 
 The Grand Frontier baseline is `f02fa499fc88f273ce2455e41712cc484afe86c0`.
 

@@ -23,7 +23,8 @@ deployment shape, and persistent-format versions. For usage, start with
 - **S3 scope:** Core Client Profile v1, not full AWS S3 parity.
 - **Content-native scope:** CDC/CAS deduplication, delta transfer, repair,
   structural history/snapshots/forks, portable snapshot bundles, packed CAS,
-  physical tiers, and content-aware placement.
+  physical tiers, content-aware placement, and cold pack bodies offloaded to
+  an S3-compatible bucket behind local index stubs (`zeros3 remote`, DF22).
 - **Experimental, default off:** optional structured representations
   (`zeros3 serve -representations shadow|prefer`) for tar, SQLite, CAR,
   Merkle snapshots, Git, Gzip/Zstd Safetensors/GGUF models, supported RocksDB/Pebble SST and Parquet pages, DEX and CLR assemblies. The ordinary CDC object stays authoritative; see
@@ -84,6 +85,8 @@ The content-native protocol is separate from S3. It is used by `zeros3 sync`,
 
 - logical sync protocol: **v1**
 - optional bulk chunk transport: **v2**
+- native batches (`native_batch_version`): the default for `replicate -recursive`
+  when both peers advertise them (DF22)
 - ordinary S3 remains the compatibility fallback where documented.
 
 The native protocol is specified in
