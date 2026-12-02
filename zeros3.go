@@ -9162,7 +9162,7 @@ const (
 	packDictRecords  = 64       // records a pack dictionary samples
 	// packBlockedFeature is the store feature a pack holding a blocked record needs:
 	// builds without it refuse the store instead of reading its chunks as missing.
-	packBlockedFeature  = "packblk"
+	packBlockedFeature = "packblk"
 	// packNativeFeature is the store feature a pack holding LZRC records (codecs 6
 	// and 7) needs.
 	packNativeFeature   = "packlzrc"
@@ -9178,9 +9178,9 @@ type packBlocks struct {
 	log   uint8
 	coder byte // packCoderDeflate (codec 2) or packCoderLZRC (codec 6)
 	dict  [32]byte
-	lens []uint32   // stored length of each block, raw flag included
-	sums [][32]byte // SHA-256 of each block's logical bytes
-	offs []int      // payload offset of each block
+	lens  []uint32   // stored length of each block, raw flag included
+	sums  [][32]byte // SHA-256 of each block's logical bytes
+	offs  []int      // payload offset of each block
 }
 
 func (b *packBlocks) size() int { return 1 << b.log }
@@ -10716,10 +10716,10 @@ type lzrcEncoder struct {
 	dict int // window bytes before the block
 
 	head2, head3, head4 []int32 // window position + 1 of the newest occurrence (0: none)
-	chain                []int32
-	touched              []int32 // head slots written since the dictionary snapshot (index | table<<16)
-	dictHeads            [3][]int32
-	dictModel            *lzrcModel // the model blocks start from (nil: reset)
+	chain               []int32
+	touched             []int32 // head slots written since the dictionary snapshot (index | table<<16)
+	dictHeads           [3][]int32
+	dictModel           *lzrcModel // the model blocks start from (nil: reset)
 
 	opts    []lzrcOpt
 	matches []lzrcMatch
@@ -10755,7 +10755,7 @@ const (
 	// lzrcPriceEvery is how many coded bytes the length and distance price
 	// tables may lag the adaptive model (literal prices are always current).
 	lzrcPriceEvery = 2048
-	lzrcInf     = 1 << 30
+	lzrcInf        = 1 << 30
 )
 
 func newLZRCEncoder() *lzrcEncoder {
@@ -37014,8 +37014,6 @@ func (ri *remoteReadIndex) find(off uint64) (remoteReadEntry, bool) {
 
 // isBlockedCodec reports a restartable record layout (block header and table first).
 func isBlockedCodec(codec byte) bool { return codec == packCodecBlocked || codec == packCodecNative }
-
-
 
 // buildRemoteReadIndex proves that f (size bytes) is the pack id by hashing its
 // body, and derives the pack's read index from those verified bytes; nil when

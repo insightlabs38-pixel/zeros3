@@ -349,7 +349,6 @@ func TestDF23BenchDict(t *testing.T) {
 	}
 }
 
-
 // df23TrainDict is trainPackDict with a larger bound: eight 128-byte samples per record.
 func df23TrainDict(recs [][]byte, max int) []byte {
 	const sample, per = 128, 8
