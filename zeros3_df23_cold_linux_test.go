@@ -1,0 +1,228 @@
+package main
+
+import (
+	"fmt"
+	mrand "math/rand"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"testing"
+	"time"
+)
+
+// TestDF23BenchCold (opt-in: ZEROS3_DF23_COLD=1) measures one workload end to
+// end under each cold encoding: PUT, move to cold, recode (repack), offload
+// through the DF22 network simulator, then cold-cache reads. Encodings:
+//
+//	raw-noindex  DF22: raw records, stubs without a read index
+//	raw          raw records with the DF23 read index
+//	deflate      cold packs recoded with DEFLATE records (codec 1, pre-DF23)
+//	lzrcN        cold packs recoded with LZRC records of 1<<N byte blocks
+//
+// ZEROS3_DF22_CORPUS/ZEROS3_DF22_SET select DF20 histories (or synthetic),
+// ZEROS3_DF22_NETS the networks ("rtt_ms:mbit"), ZEROS3_DF23_OPS the reads.
+func TestDF23BenchCold(t *testing.T) {
+	if os.Getenv("ZEROS3_DF23_COLD") != "1" {
+		t.Skip("set ZEROS3_DF23_COLD=1")
+	}
+	set := cmpOr(os.Getenv("ZEROS3_DF22_SET"), "synthetic")
+	rec := openDF22Receipts(t)
+	encs := strings.Split(cmpOr(os.Getenv("ZEROS3_DF23_ENCODINGS"), "raw-noindex,raw,deflate,lzrc15"), ",")
+	nets := strings.Split(cmpOr(os.Getenv("ZEROS3_DF22_NETS"), "50:100"), ",")
+	ops := strings.Split(cmpOr(os.Getenv("ZEROS3_DF23_OPS"), "whole,r4k,r16k,r64k,r1m,near"), ",")
+	samples := 100
+	fmt.Sscan(cmpOr(os.Getenv("ZEROS3_DF22_SAMPLES"), "100"), &samples)
+	for _, enc := range encs {
+		pending := false
+		for _, nv := range nets {
+			for _, op := range ops {
+				pending = pending || !rec.have[fmt.Sprintf("cold/%s/%s/%s/%s", set, enc, nv, op)]
+			}
+		}
+		if !pending {
+			continue
+		}
+		t.Run(enc, func(t *testing.T) { df23ColdEncoding(t, rec, set, enc, nets, ops, samples) })
+	}
+}
+
+func df23ResetCaches(dir string) {
+	remoteStores.Delete(filepath.Clean(dir))
+	packDicts.Lock()
+	clear(packDicts.m)
+	packDicts.order = nil
+	packDicts.Unlock()
+	remoteReadIndexes.Lock()
+	remoteReadIndexes.m, remoteReadIndexes.order, remoteReadIndexes.used = map[remoteReadIndexKey]*remoteReadIndex{}, nil, 0
+	remoteReadIndexes.Unlock()
+}
+
+func df23ColdEncoding(t *testing.T, rec *df22Receipts, set, enc string, nets, ops []string, samples int) {
+	r := newDF22Remote(t)
+	net := newDF22Net(r.url)
+	proxy := httptest.NewServer(net)
+	t.Cleanup(proxy.Close)
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.CreateBucket("b"); err != nil {
+		t.Fatal(err)
+	}
+	objs := df22Corpus(t, s, set)
+	s.Close()
+	if _, err := tierMove(dir, tierMoveOptions{From: tierHot, To: tierCold, All: true, Apply: true}); err != nil {
+		t.Fatal(err)
+	}
+	fixture := map[string]any{"Set": set, "Encoding": enc, "Objects": len(objs)}
+	var logical int64
+	for _, o := range objs {
+		logical += o.size
+	}
+	fixture["Logical"] = logical
+	if enc == "deflate" || strings.HasPrefix(enc, "lzrc") {
+		oldNative, oldLog := nativeColdRecords, nativeBlockLog
+		nativeColdRecords = enc != "deflate"
+		if nativeColdRecords {
+			fmt.Sscanf(enc, "lzrc%d", &nativeBlockLog)
+		}
+		cpu0, t0 := df22CPU(), time.Now()
+		res, err := repackStore(dir, repackOptions{Tier: "cold", TargetBytes: defaultPackTargetBytes, MaxLivePercent: 100, Compress: true, Recompress: true})
+		nativeColdRecords, nativeBlockLog = oldNative, oldLog
+		if err != nil {
+			t.Fatal(err)
+		}
+		fixture["RecodeWallS"], fixture["RecodeCPUS"] = time.Since(t0).Seconds(), (df22CPU() - cpu0).Seconds()
+		fixture["RecodeRead"], fixture["RecodeWritten"] = res.BytesRead, res.BytesWritten
+	}
+	s, err = OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	codecs := map[string]int{}
+	var packBytes, stored int64
+	for _, p := range s.packSnap().packs {
+		packBytes += p.size
+		_, entries, err := loadPackFile(p.path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, e := range entries {
+			codecs[fmt.Sprint(e.codec)]++
+			stored += int64(e.stored)
+		}
+	}
+	fixture["PackBytes"], fixture["StoredBytes"], fixture["Codecs"] = packBytes, stored, codecs
+	s.Close()
+	// Local cold reads first: the decode cost without a network.
+	df23ColdReads(t, rec, dir, nil, nil, objs, set, enc, "local", []string{"whole", "r4k"}, samples)
+	if err := RemoteInit(dir, remoteConfig{Endpoint: proxy.URL, Bucket: r.bucket, Region: "us-east-1"}); err != nil {
+		t.Fatal(err)
+	}
+	remoteReadIndexBuild = enc != "raw-noindex"
+	s, err = OpenStore(dir)
+	if err == nil {
+		opt := DefaultRemoteOffloadOptions()
+		opt.Apply = true
+		var rep RemoteOffloadReport
+		rep, err = s.remoteOffload(opt)
+		fixture["Offload"] = rep
+		s.Close()
+	}
+	remoteReadIndexBuild = true
+	if err != nil {
+		t.Fatal(err)
+	}
+	rec.add(t, fmt.Sprintf("coldfixture/%s/%s/%d", set, enc, time.Now().UnixNano()), fixture)
+	for _, nv := range nets {
+		var rttMS, mbit int
+		fmt.Sscanf(nv, "%d:%d", &rttMS, &mbit)
+		df23ColdReads(t, rec, dir, net, []int{rttMS, mbit}, objs, set, enc, nv, ops, samples)
+	}
+}
+
+// df23ColdReads runs each op with a cold cache (a fresh remote store per op).
+func df23ColdReads(t *testing.T, rec *df22Receipts, dir string, net *df22Net, link []int, objs []df22Object, set, enc, nv string, ops []string, samples int) {
+	for _, op := range ops {
+		cell := fmt.Sprintf("cold/%s/%s/%s/%s", set, enc, nv, op)
+		if rec.have[cell] {
+			continue
+		}
+		df23ResetCaches(dir)
+		s, err := OpenStore(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var rs *remoteStore
+		if net != nil {
+			net.set(time.Duration(link[0])*time.Millisecond, link[1])
+			rs, _ = remoteStoreFor(s.root)
+		}
+		rng := mrand.New(mrand.NewSource(int64(len(op)) * 7919))
+		type sample struct {
+			key    string
+			lo, hi int64
+		}
+		var plan []sample
+		switch op {
+		case "whole":
+			for _, o := range objs {
+				plan = append(plan, sample{o.key, 0, o.size - 1})
+			}
+		case "near": // repeated nearby 4 KiB ranges: 8 per locality
+			for range samples / 8 {
+				o := objs[rng.Intn(len(objs))]
+				base := rng.Int63n(max(1, o.size-(256<<10)))
+				for range 8 {
+					lo := base + rng.Int63n(256<<10)
+					plan = append(plan, sample{o.key, lo, lo + 4<<10 - 1})
+				}
+			}
+		default:
+			size := map[string]int64{"r4k": 4 << 10, "r16k": 16 << 10, "r64k": 64 << 10, "r1m": 1 << 20}[op]
+			for range samples {
+				o := objs[rng.Intn(len(objs))]
+				lo := rng.Int63n(max(1, o.size-size))
+				plan = append(plan, sample{o.key, lo, lo + size - 1})
+			}
+		}
+		var before RemoteStatsSnapshot
+		var req0, in0 int64
+		if rs != nil {
+			before, req0, in0 = rs.snapshot(), net.requests.Load(), net.bytesIn.Load()
+		}
+		var ms runtime.MemStats
+		runtime.ReadMemStats(&ms)
+		alloc0, cpu0, t0 := ms.TotalAlloc, df22CPU(), time.Now()
+		var lat []time.Duration
+		var useful int64
+		for _, p := range plan {
+			st := time.Now()
+			n, err := df22ReadRange(s, p.key, p.lo, p.hi)
+			if err != nil {
+				t.Fatal(err)
+			}
+			lat = append(lat, time.Since(st))
+			useful += n
+		}
+		wall := time.Since(t0)
+		runtime.ReadMemStats(&ms)
+		v := map[string]any{"Set": set, "Encoding": enc, "Net": nv, "Op": op, "N": len(plan),
+			"P50ms": df22Pct(lat, .5), "P95ms": df22Pct(lat, .95), "P99ms": df22Pct(lat, .99), "WallMs": wall.Milliseconds(),
+			"MBps": float64(useful) / wall.Seconds() / 1e6, "Useful": useful,
+			"CPUms": (df22CPU() - cpu0).Milliseconds(), "AllocMB": float64(ms.TotalAlloc-alloc0) / 1e6}
+		if rs != nil {
+			d := remoteStatsDelta(rs.snapshot(), before)
+			inBytes := net.bytesIn.Load() - in0
+			v["Gets"], v["GetBytes"], v["NetRequests"], v["NetBytesIn"] = d.Gets, d.GetBytes, net.requests.Load()-req0, inBytes
+			v["Overfetch"], v["GetsPerOp"] = float64(inBytes)/float64(max(1, useful)), float64(d.Gets)/float64(len(plan))
+			v["PageHits"], v["PageMisses"], v["Evictions"], v["PrefetchPages"] = d.PageHits, d.PageMisses, d.Evictions, d.PrefetchPages
+			net.set(0, 0)
+		}
+		s.Close()
+		rec.add(t, cell, v)
+	}
+}

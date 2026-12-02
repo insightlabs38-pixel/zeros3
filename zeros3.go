@@ -2944,6 +2944,7 @@ type packInfo struct {
 	size     int64
 	records  int
 	deflated int // chunk records with a non-raw codec
+	native   int // LZRC records (codec 6)
 	// dicts are dictionary records (dictBytes of payload): counted in records,
 	// stored and logical, but pack overhead to usage and maintenance, never chunks.
 	dicts      int
@@ -2973,6 +2974,9 @@ func (info *packInfo) count(e *packEntry) {
 		info.presetDict = info.presetDict || e.codec == packCodecPresetDict
 	} else if e.codec != packCodecRaw {
 		info.deflated++
+		if e.codec == packCodecNative {
+			info.native++
+		}
 	}
 	info.logical += int64(e.logical)
 	info.stored += int64(e.stored)
@@ -10384,22 +10388,21 @@ func (d *rcDec) next() uint32 {
 }
 
 func (d *rcDec) bit(p *uint16) uint32 {
-	bound := (d.rng >> rcProbBits) * uint32(*p)
-	var b uint32
-	if d.code < bound {
-		d.rng = bound
-		*p += (1<<rcProbBits - *p) >> rcMoveBits
-	} else {
-		d.code -= bound
-		d.rng -= bound
-		*p -= *p >> rcMoveBits
-		b = 1
-	}
+	pv := uint32(*p)
+	bound := (d.rng >> rcProbBits) * pv
+	zero := uint32((int64(d.code) - int64(bound)) >> 63) // all ones when the bit is 0
+	d.rng = bound&zero | (d.rng-bound)&^zero
+	d.code -= bound &^ zero
+	*p = uint16(pv + ((1<<rcProbBits-pv)>>rcMoveBits)&zero - (pv>>rcMoveBits)&^zero)
 	if d.rng < rcTop {
-		d.rng <<= 8
-		d.code = d.code<<8 | d.next()
+		d.fill()
 	}
-	return b
+	return 1 &^ zero
+}
+
+func (d *rcDec) fill() {
+	d.rng <<= 8
+	d.code = d.code<<8 | d.next()
 }
 
 func (d *rcDec) direct(n uint32) uint32 {
@@ -10469,6 +10472,8 @@ func lzrcDecode(win []byte, start int, src []byte, m *lzrcModel) error {
 			}
 			probs := p.lit[0x300*(prev>>(8-lzrcLitBits)):][:0x300]
 			sym := uint32(1)
+			// The literal's eight bits are the hot loop: the range coder runs in locals.
+			rng, code, in, ip := d.rng, d.code, d.in, d.pos
 			if state >= 7 {
 				mb := uint32(win[pos-int(reps[0])])
 				offs := uint32(0x100)
@@ -10476,17 +10481,46 @@ func lzrcDecode(win []byte, start int, src []byte, m *lzrcModel) error {
 					mb <<= 1
 					bit := offs
 					offs &= mb
-					b := d.bit(&probs[offs+bit+sym])
-					sym = sym<<1 | b
-					if b == 0 {
-						offs ^= bit
+					pr := &probs[offs+bit+sym]
+					pv := uint32(*pr)
+					bound := (rng >> rcProbBits) * pv
+					zero := uint32((int64(code) - int64(bound)) >> 63)
+					rng = bound&zero | (rng-bound)&^zero
+					code -= bound &^ zero
+					*pr = uint16(pv + ((1<<rcProbBits-pv)>>rcMoveBits)&zero - (pv>>rcMoveBits)&^zero)
+					sym = sym<<1 | 1&^zero
+					offs ^= bit & zero
+					if rng < rcTop {
+						var c uint32
+						if ip < len(in) {
+							c = uint32(in[ip])
+						}
+						ip++
+						rng, code = rng<<8, code<<8|c
 					}
 				}
 			} else {
 				for sym < 0x100 {
-					sym = sym<<1 | d.bit(&probs[sym])
+					// Branch-free: a literal's bits are close to unpredictable.
+					pr := &probs[sym]
+					pv := uint32(*pr)
+					bound := (rng >> rcProbBits) * pv
+					zero := uint32((int64(code) - int64(bound)) >> 63) // all ones when the bit is 0
+					rng = bound&zero | (rng-bound)&^zero
+					code -= bound &^ zero
+					*pr = uint16(pv + ((1<<rcProbBits-pv)>>rcMoveBits)&zero - (pv>>rcMoveBits)&^zero)
+					sym = sym<<1 | 1&^zero
+					if rng < rcTop {
+						var c uint32
+						if ip < len(in) {
+							c = uint32(in[ip])
+						}
+						ip++
+						rng, code = rng<<8, code<<8|c
+					}
 				}
 			}
+			d.rng, d.code, d.pos = rng, code, ip
 			win[pos] = byte(sym)
 			pos++
 			state = lzrcLitState(state)
@@ -11890,6 +11924,28 @@ func (c *packCompressor) encodeBlocked(data []byte) ([]byte, bool) {
 	return out, true
 }
 
+// lzrcWorthTrying is LZRC's cheap screen: false when b's order-0 entropy is
+// above 7.9 bits per byte, as for compressed, encrypted or random bytes, which
+// no block coder shrinks by the 1/16 the record rule asks; such blocks are
+// stored raw without spending an optimal parse on them.
+func lzrcWorthTrying(b []byte) bool {
+	if len(b) < 512 {
+		return true
+	}
+	var h [256]uint32
+	for _, c := range b {
+		h[c]++
+	}
+	n := float64(len(b))
+	var bitsTotal float64
+	for _, k := range h {
+		if k > 0 {
+			bitsTotal -= float64(k) * math.Log2(float64(k)/n)
+		}
+	}
+	return bitsTotal/n < 7.9
+}
+
 // encodeNative writes data as a restartable LZRC record (codec 6) under the
 // compressor rule: the record, table included, must save 1/16 of the logical
 // size, and a block that does not shrink is stored raw.
@@ -11926,8 +11982,11 @@ func (c *packCompressor) encodeNative(data []byte) ([]byte, bool) {
 		blk := data[i*bs : min(len(data), (i+1)*bs)]
 		start := len(out)
 		var l uint32
-		var ok bool
-		if out, ok = c.lz.encodeBlock(out, blk, len(blk)-1); ok {
+		ok := false
+		if lzrcWorthTrying(blk) {
+			out, ok = c.lz.encodeBlock(out, blk, len(blk)-1)
+		}
+		if ok {
 			l = uint32(len(out) - start)
 		} else {
 			out = append(out[:start], blk...)
@@ -35151,6 +35210,56 @@ type rebalanceOptions struct {
 	// bounds the write amplification of fixing a few records in a big pack.
 	// Zero (the default) converges exactly.
 	MinMisplacedPercent int
+	// Offload continues an applied rebalance with `remote offload` when the
+	// store has a remote (REMOTE.json): the cold packs it placed leave for
+	// the bucket under the same verified publication order (DF23).
+	Offload bool
+}
+
+// rebalanceAction is classifyPack's action under opt: with compression on, a
+// pack that would move whole into the cold tier and holds no LZRC record is
+// recoded there instead (its live records are rewritten as cold records, so
+// the move writes fewer bytes than a copy).
+func (s *Store) rebalanceAction(p packInfo, c packClass, opt rebalanceOptions) (string, tier) {
+	action, to := c.action()
+	if c.deferred(action, opt.MinMisplacedPercent) {
+		return "deferred", to
+	}
+	if action == "move" && to == tierCold && opt.Compress && nativeColdRecords && p.native == 0 && packLooksCompressible(p) {
+		return "recode", to
+	}
+	return action, to
+}
+
+// packLooksCompressible samples up to eight records of the pack: true when any
+// sample's byte histogram leaves room to compress (lzrcWorthTrying). Packs of
+// media, archives or random bytes are moved, not recoded.
+func packLooksCompressible(p packInfo) bool {
+	_, entries, err := loadPackFile(p.path)
+	if err != nil || len(entries) == 0 {
+		return false
+	}
+	f, err := openPackScan(p.path)
+	if err != nil {
+		return false
+	}
+	defer f.Close()
+	buf := make([]byte, 16<<10)
+	n := min(8, len(entries))
+	for i := range n {
+		e := entries[i*len(entries)/n]
+		if e.codec != packCodecRaw && e.codec != packCodecDeflate && e.codec != packCodecBlocked {
+			continue
+		}
+		if e.codec != packCodecRaw {
+			return true // DEFLATE already found redundancy
+		}
+		b := buf[:min(len(buf), int(e.stored))]
+		if _, err := f.ReadAt(b, int64(e.off)); err == nil && lzrcWorthTrying(b) {
+			return true
+		}
+	}
+	return false
 }
 
 // deferred reports whether a rewrite is below the churn threshold.
@@ -35203,6 +35312,7 @@ type RebalanceResult struct {
 	PacksRewrite       int   `json:"packs_rewrite"`
 	PacksRedundant     int   `json:"packs_redundant"`
 	PacksDeferred      int   `json:"packs_deferred"`
+	PacksRecode        int   `json:"packs_recode"` // whole moves into cold rewritten as LZRC records
 	DeadRecordsDropped int   `json:"dead_records_dropped"`
 	DeadBytesDropped   int64 `json:"dead_bytes_dropped"`
 
@@ -35218,6 +35328,12 @@ type RebalanceResult struct {
 	WriteAmplification    float64 `json:"write_amplification"`
 
 	Steps []RebalanceStep `json:"steps,omitempty"`
+
+	// Offload is the remote offload that continued the rebalance (nil when the
+	// store has no remote or Offload was off); a dry run plans it over the
+	// packs that are cold now.
+	Offload      *RemoteOffloadReport `json:"offload,omitempty"`
+	OffloadError string               `json:"offload_error,omitempty"`
 }
 
 // packClass is how one pack's records stand against the target map.
@@ -35415,10 +35531,7 @@ func (s *Store) rebalance(rr reachabilityResult, tg *tierTargets, opt rebalanceO
 		if err != nil {
 			return res, fmt.Errorf("tier rebalance: %w", err)
 		}
-		action, to := c.action()
-		if c.deferred(action, opt.MinMisplacedPercent) {
-			action = "deferred"
-		}
+		action, to := s.rebalanceAction(st.packs[idx], c, opt)
 		if action == "compliant" {
 			res.PacksCompliant++
 			continue
@@ -35436,7 +35549,10 @@ func (s *Store) rebalance(rr reachabilityResult, tg *tierTargets, opt rebalanceO
 			res.BytesRead += p.size
 			res.BytesWritten += p.size
 		default:
-			if action == "redundant" {
+			if action == "recode" {
+				step.To = to.String()
+				res.PacksRecode++
+			} else if action == "redundant" {
 				res.PacksRedundant++
 			} else {
 				res.PacksRewrite++
@@ -35469,6 +35585,7 @@ func (s *Store) rebalance(rr reachabilityResult, tg *tierTargets, opt rebalanceO
 	res.Estimated = false
 	res.BytesRead, res.BytesWritten, res.LogicalBytesRewritten, res.PacksRewritten = 0, 0, 0, 0
 	res.PacksWholeMove, res.PacksRewrite, res.PacksRedundant, res.DeadRecordsDropped, res.DeadBytesDropped = 0, 0, 0, 0, 0
+	res.PacksRecode = 0
 	comp := newCompressor(opt.Compress)
 	var cres CompactResult
 	for _, c := range redundantLoose {
@@ -35551,8 +35668,8 @@ func (s *Store) rebalance(rr reachabilityResult, tg *tierTargets, opt rebalanceO
 		if err != nil {
 			return res, fmt.Errorf("tier rebalance: %w", err)
 		}
-		action, to := c.action()
-		if c.deferred(action, opt.MinMisplacedPercent) {
+		action, to := s.rebalanceAction(cur.packs[idx], c, opt)
+		if action == "deferred" {
 			continue
 		}
 		switch action {
@@ -35565,10 +35682,13 @@ func (s *Store) rebalance(rr reachabilityResult, tg *tierTargets, opt rebalanceO
 			res.PacksMoved++
 			res.BytesRead += cur.packs[idx].size
 			res.BytesWritten += cur.packs[idx].size
-		case "rewrite", "redundant":
-			if action == "rewrite" {
+		case "rewrite", "redundant", "recode":
+			switch action {
+			case "rewrite":
 				res.PacksRewrite++
-			} else {
+			case "recode":
+				res.PacksRecode++
+			default:
 				res.PacksRedundant++
 			}
 			res.DeadRecordsDropped += c.dead
@@ -35623,6 +35743,20 @@ func tierRebalance(storeDir string, opt rebalanceOptions) (RebalanceResult, erro
 	if err := s.checkTierRoots(); err != nil {
 		return RebalanceResult{}, fmt.Errorf("tier rebalance: %w", err)
 	}
+	// A configured remote is checked before anything moves, so missing
+	// credentials or a broken REMOTE.json refuse the whole run instead of
+	// leaving a rebalance applied and its offload undone.
+	var rs *remoteStore
+	if opt.Offload {
+		if _, err := os.Stat(filepath.Join(s.root, remoteConfigName)); err == nil {
+			if rs, err = remoteStoreFor(s.root); err != nil {
+				return RebalanceResult{}, fmt.Errorf("tier rebalance: %w", err)
+			}
+			if rs.creds.AccessKeyID == "" || rs.creds.SecretAccessKey == "" {
+				return RebalanceResult{}, errors.New("tier rebalance: the store has a remote but ZEROS3_REMOTE_ACCESS_KEY_ID/ZEROS3_REMOTE_SECRET_ACCESS_KEY are not set (or pass -offload=false); nothing was changed")
+			}
+		}
+	}
 	tg := &tierTargets{want: map[string]chunkWant{}}
 	rr, err := s.computeReachabilityObserved(false, tg.observer(pol.resolver()))
 	if err != nil {
@@ -35630,7 +35764,21 @@ func tierRebalance(storeDir string, opt rebalanceOptions) (RebalanceResult, erro
 	}
 	res, err := s.rebalance(rr, tg, opt)
 	res.PolicyRules = len(pol.rules)
-	return res, err
+	if err != nil || rs == nil {
+		return res, err
+	}
+	// The ordinary offload: upload, read back and verify, durable sidecar, then
+	// the stub. Packs holding live manifests stay local; bundles form only
+	// within one prune cohort; nothing local is removed before verification.
+	oo := DefaultRemoteOffloadOptions()
+	oo.Apply = opt.Apply
+	rep, err := s.remoteOffload(oo)
+	res.Offload = &rep
+	if err != nil {
+		res.OffloadError = err.Error()
+		return res, fmt.Errorf("tier rebalance: placement applied; offload stopped: %w", err)
+	}
+	return res, nil
 }
 
 func printRebalanceHuman(w io.Writer, r RebalanceResult) {
@@ -35646,7 +35794,7 @@ func printRebalanceHuman(w io.Writer, r RebalanceResult) {
 	}
 	fmt.Fprintf(w, "shared           %d chunks promoted hotter than another root asked\n", r.ChunksPromotedBySharing)
 	fmt.Fprintf(w, "loose            %d stay hot | %d pack warm | %d pack cold | %d already served by a pack | %d unpackable\n", r.LooseStayHot, r.LoosePackWarm, r.LoosePackCold, r.LooseRedundant, r.LooseUnpackable)
-	fmt.Fprintf(w, "packs            %d | %d compliant | %d whole moves | %d rewrites | %d redundant | %d deferred\n", r.PacksTotal, r.PacksCompliant, r.PacksWholeMove, r.PacksRewrite, r.PacksRedundant, r.PacksDeferred)
+	fmt.Fprintf(w, "packs            %d | %d compliant | %d whole moves | %d recoded into cold | %d rewrites | %d redundant | %d deferred\n", r.PacksTotal, r.PacksCompliant, r.PacksWholeMove, r.PacksRecode, r.PacksRewrite, r.PacksRedundant, r.PacksDeferred)
 	for _, st := range r.Steps {
 		fmt.Fprintf(w, "  %-4s %.12s  %s %s | %d misplaced, %d kept, %d redundant, %d dead of %d records\n", st.Tier, st.Pack, st.Action, st.To, st.Misplaced, st.Kept, st.Redundant, st.Dead, st.Records)
 	}
@@ -35655,6 +35803,13 @@ func printRebalanceHuman(w io.Writer, r RebalanceResult) {
 	fmt.Fprintf(w, "dead dropped     %d records | %d stored bytes\n", r.DeadRecordsDropped, r.DeadBytesDropped)
 	if !r.DryRun {
 		fmt.Fprintf(w, "applied          %d packs moved | %d rewritten | %d written | %d deleted | %d loose packed | %d loose removed\n", r.PacksMoved, r.PacksRewritten, r.PacksWritten, r.PacksDeleted, r.LoosePacked, r.LooseRemoved)
+	}
+	if o := r.Offload; o != nil {
+		fmt.Fprintf(w, "remote offload   %d packs | %d objects (%d bundles) | %d pack bytes | %d uploaded | %d read back | %d kept local (manifests)\n",
+			o.Packs, o.Objects, o.Bundles, o.PackBytes, o.ObjectBytes, o.VerifyBytes, o.KeptMetadata)
+	}
+	if r.OffloadError != "" {
+		fmt.Fprintf(w, "remote offload   stopped: %s\n", r.OffloadError)
 	}
 	for _, iss := range r.Issues {
 		fmt.Fprintf(w, "  %s: %s: %s\n", iss.Kind, iss.Subject, iss.Detail)
@@ -35718,8 +35873,9 @@ func runTierRebalance(args []string) {
 	storeDir := fs.String("store", "./zeros3-data", "path to the store directory")
 	apply := fs.Bool("apply", false, "move and rewrite packs toward policy (default: dry-run, changes nothing)")
 	sizeMiB := fs.Int64("pack-size-mib", defaultPackTargetBytes>>20, "target pack size in MiB of chunk data before compression")
-	compression := fs.String("compression", "auto", "record compression for rewritten packs: auto (DEFLATE when it saves space) or off (raw records)")
+	compression := fs.String("compression", "auto", "record compression for rewritten packs: auto (DEFLATE when it saves space; restartable LZRC in cold packs) or off (raw records)")
 	minMisplaced := fs.Int("min-misplaced-percent", 0, "leave a pack alone unless this share of its live bytes is misplaced (0 = always converge exactly)")
+	offload := fs.Bool("offload", true, "when the store has a remote (zeros3 remote init), offload the cold packs afterwards")
 	asJSON := fs.Bool("json", false, "emit JSON instead of human-readable text")
 	fs.Parse(args)
 	compress, err := parseCompressionFlag(*compression)
@@ -35730,7 +35886,7 @@ func runTierRebalance(args []string) {
 		fmt.Fprintf(os.Stderr, "zeros3: tier rebalance: %v\n", err)
 		os.Exit(2)
 	}
-	res, err := tierRebalance(*storeDir, rebalanceOptions{Apply: *apply, TargetBytes: *sizeMiB << 20, Compress: compress, MinMisplacedPercent: *minMisplaced})
+	res, err := tierRebalance(*storeDir, rebalanceOptions{Apply: *apply, TargetBytes: *sizeMiB << 20, Compress: compress, MinMisplacedPercent: *minMisplaced, Offload: *offload})
 	if err != nil {
 		switch {
 		case errors.Is(err, errGCStoreInUse):
@@ -36968,6 +37124,8 @@ var (
 	// remoteRawBlockLog is the verification block of a raw remote record: one
 	// 16 KiB cache page (DF23 A3).
 	remoteRawBlockLog uint8 = 14
+	// remoteReadIndexBuild is false only in DF23's control (DF22's stubs).
+	remoteReadIndexBuild = true
 	// remoteReadIndexCacheBytes bounds the parsed read indexes kept in memory.
 	remoteReadIndexCacheBytes int64 = 32 << 20
 )
@@ -37615,6 +37773,9 @@ func (s *Store) offloadObject(rs *remoteStore, g []offloadMember) (size, verifie
 		ri, err := buildRemoteReadIndex(files[i], m.info.size, m.info.id, members[i].Offset)
 		if err != nil {
 			return size, size, stubs, err
+		}
+		if !remoteReadIndexBuild {
+			ri = nil
 		}
 		side := remoteSidecar{Version: remoteSidecarVersion, ID: m.info.id, Key: key, Offset: members[i].Offset, Size: m.info.size,
 			IndexOffset: int64(id.offset), ObjectSize: size, ObjectSHA256: sum}

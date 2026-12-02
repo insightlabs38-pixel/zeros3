@@ -2,10 +2,14 @@ package main
 
 import (
 	"bytes"
+	"fmt"
+	"io"
 	"math/rand/v2"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -251,4 +255,129 @@ func FuzzDF23ReadIndex(f *testing.F) {
 			t.Fatal("entries do not tile")
 		}
 	})
+}
+
+// df23History builds a store whose objects each have one older version (history,
+// which the default policy places cold) and returns the current bodies. Manifests
+// stay files so cold packs hold chunks only.
+func df23History(t *testing.T) (string, map[string][]byte) {
+	t.Helper()
+	old := smallObjectSegments
+	smallObjectSegments = false
+	t.Cleanup(func() { smallObjectSegments = old })
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.CreateBucket("b"); err != nil {
+		t.Fatal(err)
+	}
+	cur := map[string][]byte{}
+	for i := range 3 {
+		key := fmt.Sprintf("k%d", i)
+		v1 := b5Text(uint64(80+i), 1500<<10)
+		if _, err := s.PutObject("b", key, v1, "application/octet-stream", nil); err != nil {
+			t.Fatal(err)
+		}
+		v2 := b5Text(uint64(90+i), 1200<<10)
+		if _, err := s.PutObject("b", key, v2, "application/octet-stream", nil); err != nil {
+			t.Fatal(err)
+		}
+		cur[key] = v2
+	}
+	s.Close()
+	return dir, cur
+}
+
+// TestDF23RebalanceRecodeOffload: a rebalance moving history into cold recodes
+// it as LZRC records and, with a remote configured, offloads the cold packs;
+// without credentials it refuses before changing anything.
+func TestDF23RebalanceRecodeOffload(t *testing.T) {
+	r := newDF22Remote(t)
+	dir, cur := df23History(t)
+	if err := RemoteInit(dir, remoteConfig{Endpoint: r.url, Bucket: r.bucket, Region: "us-east-1"}); err != nil {
+		t.Fatal(err)
+	}
+	opt := rebalanceOptions{TargetBytes: defaultPackTargetBytes, Compress: true, Offload: true}
+
+	// No credentials: refused, nothing moved.
+	t.Setenv("ZEROS3_REMOTE_ACCESS_KEY_ID", "")
+	remoteStores.Delete(filepath.Clean(dir))
+	opt.Apply = true
+	if _, err := tierRebalance(dir, opt); err == nil || !strings.Contains(err.Error(), "nothing was changed") {
+		t.Fatalf("rebalance without credentials: %v", err)
+	}
+	if ps, _ := filepath.Glob(filepath.Join(tierPackDir(dir, tierCold), "*.pack")); len(ps) != 0 {
+		t.Fatalf("refused rebalance left cold packs: %v", ps)
+	}
+	t.Setenv("ZEROS3_REMOTE_ACCESS_KEY_ID", "AKIADF22REMOTEACCESS1")
+	remoteStores.Delete(filepath.Clean(dir))
+
+	opt.Apply = false
+	dry, err := tierRebalance(dir, opt)
+	if err != nil || dry.PacksRecode == 0 || dry.Offload == nil || !dry.Offload.DryRun {
+		t.Fatalf("dry run: %v %+v", err, dry)
+	}
+	opt.Apply = true
+	res, err := tierRebalance(dir, opt)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.PacksRecode == 0 || res.Offload == nil || res.Offload.Packs == 0 || res.Offload.VerifyBytes != res.Offload.ObjectBytes {
+		t.Fatalf("apply: %+v offload %+v", res, res.Offload)
+	}
+	t.Logf("recoded %d packs, wrote %d bytes for %d misplaced logical; offloaded %d packs in %d objects",
+		res.PacksRecode, res.BytesWritten, res.MisplacedLogicalBytes, res.Offload.Packs, res.Offload.Objects)
+	if res.BytesWritten*2 > res.MisplacedLogicalBytes {
+		t.Fatalf("recode wrote %d bytes for %d logical", res.BytesWritten, res.MisplacedLogicalBytes)
+	}
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	if c := df23Codecs(s); c[packCodecNative] == 0 {
+		t.Fatalf("no LZRC records after recode: %v", c)
+	}
+	if st := s.remoteStatus(); st.RemotePacks == 0 {
+		t.Fatalf("nothing offloaded: %+v", st)
+	}
+	df22ReadAll(t, s, cur)
+	if vr, err := s.Verify(true); err != nil || !vr.OK() {
+		t.Fatalf("verify -deep: %v %+v", err, vr.Issues)
+	}
+	// History versions read back exactly through the remote LZRC bodies.
+	n := 0
+	for i := range 3 {
+		key := fmt.Sprintf("k%d", i)
+		vers, _, err := s.ListVersions("b", key)
+		if err != nil || len(vers) != 1 {
+			t.Fatalf("%s: %d versions, %v", key, len(vers), err)
+		}
+		sm, err := s.servedManifest(vers[0].manifestUUID, vers[0].manifestSHA256)
+		if err != nil {
+			t.Fatal(err)
+		}
+		rd := s.newStreamReader(sm, byteRange{0, vers[0].size - 1})
+		var got []byte
+		for {
+			d, err := rd.next()
+			if err == io.EOF {
+				break
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			got = append(got, d...)
+		}
+		rd.close()
+		if !bytes.Equal(got, b5Text(uint64(80+i), 1500<<10)) {
+			t.Fatalf("history %s differs", key)
+		}
+		n++
+	}
+	if n != 3 {
+		t.Fatalf("read %d history versions", n)
+	}
 }
