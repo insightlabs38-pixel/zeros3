@@ -5,6 +5,7 @@ import (
 	"compress/flate"
 	"encoding/json"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -367,4 +368,94 @@ func df23TrainDict(recs [][]byte, max int) []byte {
 		dict = dict[len(dict)-max:]
 	}
 	return dict
+}
+
+// df23Entropy is n·H of the byte histogram h (bits) plus a code-length table of
+// 4 bits per present symbol and 8 bits of header: what a semi-static order-0
+// code of those bytes costs at best (empirical entropy, not a bound).
+func df23Entropy(h *[256]int64) float64 {
+	var n float64
+	for _, k := range h {
+		n += float64(k)
+	}
+	if n == 0 {
+		return 0
+	}
+	bits := 8.0
+	for _, k := range h {
+		if k > 0 {
+			bits += -float64(k)*math.Log2(float64(k)/n) + 4
+		}
+	}
+	return bits
+}
+
+// TestDF23BenchEntropy attributes LZRC's coded bits per information source on
+// 64 KiB independent blocks of each corpus object (first 8 MiB): literals,
+// literals coded against a repeat's prediction, new matches (length and
+// distance), repeat matches and short repeats. It compares LZRC's adaptive
+// literal cost with semi-static order-0 and order-1 (3-bit previous-byte
+// context, LZRC's) codes of the same literals, tables charged per block, and
+// reports DEFLATE-6 on the same blocks.
+func TestDF23BenchEntropy(t *testing.T) {
+	if os.Getenv("ZEROS3_DF23_BENCH") == "" {
+		t.Skip("set ZEROS3_DF23_BENCH=1")
+	}
+	rec := openDF23Receipts(t)
+	const bs = 64 << 10
+	for _, o := range df23Corpus(t) {
+		cell := "entropy/" + o.name
+		if rec.seen[cell] {
+			continue
+		}
+		data := o.data[:min(len(o.data), 8<<20)]
+		e := newLZRCEncoder()
+		x := &lzrcStats{}
+		var lzrcBytes, deflBytes, rawBytes int64
+		var o0, o1, raw0 float64
+		fw, _ := flate.NewWriter(nil, packDeflateLevel)
+		var fb packCompressorBuf
+		for i := 0; i < len(data); i += bs {
+			blk := data[i:min(len(data), i+bs)]
+			var rh [256]int64
+			for _, c := range blk {
+				rh[c]++
+			}
+			raw0 += df23Entropy(&rh)
+			x.LitBytes, x.LitPrev = x.LitBytes[:0], x.LitPrev[:0]
+			e.stats = x
+			out, ok := e.encodeBlock(nil, blk, len(blk)+len(blk)/8+64)
+			e.stats = nil
+			if !ok {
+				t.Fatal("encoder gave up")
+			}
+			lzrcBytes += int64(len(out))
+			var h0 [256]int64
+			var h1 [8][256]int64
+			for k, c := range x.LitBytes {
+				h0[c]++
+				h1[x.LitPrev[k]>>5][c]++
+			}
+			o0 += df23Entropy(&h0)
+			for c := range h1 {
+				o1 += df23Entropy(&h1[c])
+			}
+			fb.b, fb.limit = fb.b[:0], 1<<30
+			fw.Reset(&fb)
+			fw.Write(blk)
+			fw.Close()
+			deflBytes += int64(min(len(fb.b), len(blk)))
+			rawBytes += int64(len(blk))
+		}
+		lit := x.LitBits + x.MatchedLitBits
+		total := lit + x.MatchBits + x.RepBits + x.ShortBits
+		rec.add(t, cell, map[string]any{"object": o.name, "category": o.category, "logical": rawBytes,
+			"lzrc_bytes": lzrcBytes, "deflate_bytes": deflBytes, "raw_order0_bytes": raw0 / 8,
+			"price_bytes": total / 8, "lit_bytes": x.LitBits / 8, "matched_lit_bytes": x.MatchedLitBits / 8,
+			"match_bytes": x.MatchBits / 8, "rep_bytes": x.RepBits / 8, "short_bytes": x.ShortBits / 8,
+			"len_bytes": x.LenBits / 8, "dist_bytes": x.DistBits / 8,
+			"literals": x.Lits + x.MatchedLits, "matched_literals": x.MatchedLits, "matches": x.Matches, "match_len": x.MatchLen,
+			"reps": x.Reps, "rep_len": x.RepLen, "shorts": x.Shorts,
+			"static_o0_literal_bytes": o0 / 8, "static_o1_literal_bytes": o1 / 8})
+	}
 }

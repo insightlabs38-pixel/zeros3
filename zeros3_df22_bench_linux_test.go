@@ -279,6 +279,7 @@ type df22Config struct {
 	ahead, maxGet      int64
 	fanout             int
 	runStored, pipeRun int
+	adaptive           bool // DF23: read-ahead and gaps follow the measured link
 }
 
 // df22Default is the engine's DF22 operating point; "pilot" is the first
@@ -288,7 +289,10 @@ var df22Default = df22Config{name: "default", page: 16 << 10, cache: 64 << 20, g
 func (c df22Config) apply(t *testing.T) {
 	old := []any{remotePageBytes, remoteCacheBytes, remoteGapBytes, remoteAheadBytes, remoteMaxGetBytes, remoteFanout}
 	remotePageBytes, remoteCacheBytes, remoteGapBytes, remoteAheadBytes, remoteMaxGetBytes, remoteFanout = c.page, c.cache, c.gap, c.ahead, c.maxGet, c.fanout
+	oldAdaptive := remoteAdaptive
+	remoteAdaptive = c.adaptive
 	t.Cleanup(func() {
+		remoteAdaptive = oldAdaptive
 		remotePageBytes, remoteCacheBytes, remoteGapBytes = old[0].(int64), old[1].(int64), old[2].(int64)
 		remoteAheadBytes, remoteMaxGetBytes, remoteFanout = old[3].(int64), old[4].(int64), old[5].(int)
 	})
@@ -305,7 +309,8 @@ func df22Configs() map[string]df22Config {
 	// naive: every ReadAt one exact ranged GET, the DF21 zero-gap model.
 	add("naive", func(c *df22Config) { c.cache, c.ahead, c.gap = 0, 0, 0 })
 	add("cache", func(c *df22Config) { c.ahead = 0 })
-	add("default", func(c *df22Config) {})
+	add("default", func(c *df22Config) {}) // DF22's fixed operating point
+	add("adaptive", func(c *df22Config) { c.adaptive = true })
 	add("pilot", func(c *df22Config) { c.page, c.ahead = 64<<10, 16<<20 })
 	add("gap0", func(c *df22Config) { c.gap = 0 })
 	add("gap64k", func(c *df22Config) { c.gap = 64 << 10 })

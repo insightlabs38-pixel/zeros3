@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"encoding/binary"
 	"fmt"
 	"io"
 	"math/rand/v2"
@@ -181,6 +182,9 @@ func TestDF23RemoteSpanFaults(t *testing.T) {
 // their table from the stub, never from the object.
 func TestDF23RemoteSpanBlocked(t *testing.T) {
 	r := newDF22Remote(t)
+	old := smallObjectSegments
+	smallObjectSegments = false // manifests stay files, so the packs are offloadable
+	t.Cleanup(func() { smallObjectSegments = old })
 	dir := t.TempDir()
 	s, err := OpenStore(dir)
 	if err != nil {
@@ -200,7 +204,7 @@ func TestDF23RemoteSpanBlocked(t *testing.T) {
 	}
 	got := df23Ranges(t, s, objs, 16, 4096) / int64(16*len(objs))
 	t.Logf("blocked 4 KiB range: %d remote bytes per read", got)
-	if got > 2*remotePageBytes {
+	if got == 0 || got > 2*remotePageBytes {
 		t.Fatalf("4 KiB ranges of blocked records fetched %d bytes each", got)
 	}
 	b5CheckAll(t, s, objs)
@@ -435,5 +439,119 @@ func TestDF23ColdManifestsSeparate(t *testing.T) {
 	}
 	if cold < 2 || meta == 0 {
 		t.Fatalf("%d cold packs, %d with manifests", cold, meta)
+	}
+}
+
+// df23DiskStore offloads a fresh store with the disk cache bounded by limit.
+func df23DiskStore(t *testing.T, limit int64) (string, map[string][]byte, *df22Remote) {
+	t.Helper()
+	r := newDF22Remote(t)
+	remoteDiskCacheBytes = limit // newDF22Remote restores it
+	dir, bodies := df22Store(t, 6, 1_200_000)
+	s := df23Offload(t, dir, r, "")
+	s.Close()
+	return dir, bodies, r
+}
+
+func df23Restart(t *testing.T, dir string) (*Store, *remoteStore) {
+	t.Helper()
+	if v, ok := remoteStores.LoadAndDelete(filepath.Clean(dir)); ok {
+		v.(*remoteStore).disk.close()
+	}
+	df23ResetCachesMem()
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rs, err := remoteStoreFor(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return s, rs
+}
+
+func df23ResetCachesMem() {
+	packDicts.Lock()
+	clear(packDicts.m)
+	packDicts.order = nil
+	packDicts.Unlock()
+	remoteReadIndexes.Lock()
+	remoteReadIndexes.m, remoteReadIndexes.order, remoteReadIndexes.used = map[remoteReadIndexKey]*remoteReadIndex{}, nil, 0
+	remoteReadIndexes.Unlock()
+}
+
+// TestDF23DiskCacheRestart: pages fetched once are served from the disk cache
+// after a restart with no remote request, exactly.
+func TestDF23DiskCacheRestart(t *testing.T) {
+	dir, bodies, _ := df23DiskStore(t, 64<<20)
+	s, rs := df23Restart(t, dir)
+	df22ReadAll(t, s, bodies)
+	first := rs.snapshot()
+	s.Close()
+	if first.Gets == 0 || first.DiskWrites == 0 || first.DiskBytes == 0 {
+		t.Fatalf("first pass: %+v", first)
+	}
+	s, rs = df23Restart(t, dir)
+	defer s.Close()
+	df22ReadAll(t, s, bodies)
+	second := rs.snapshot()
+	if second.Gets != 0 || second.DiskHits == 0 {
+		t.Fatalf("warm restart fetched remotely: %+v", second)
+	}
+	t.Logf("cold: %d GETs, %d bytes; warm restart: %d disk hits, 0 GETs", first.Gets, first.GetBytes, second.DiskHits)
+}
+
+// TestDF23DiskCacheCorruption: a damaged cached page fails its CRC and is
+// fetched again; a page rewritten with a valid CRC but wrong bytes fails the
+// record digest, is dropped from both caches and fetched again. Reads stay exact.
+func TestDF23DiskCacheCorruption(t *testing.T) {
+	dir, bodies, _ := df23DiskStore(t, 64<<20)
+	s, _ := df23Restart(t, dir)
+	df22ReadAll(t, s, bodies)
+	s.Close()
+	files, _ := filepath.Glob(filepath.Join(dir, remoteDiskCacheDir, "*.rpc"))
+	if len(files) == 0 {
+		t.Fatal("no cache files")
+	}
+	slot := remotePageBytes + 8
+	for i, path := range files {
+		f, err := os.OpenFile(path, os.O_RDWR, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for idx := int64(1); idx < 40; idx += 3 {
+			page := make([]byte, remotePageBytes+8)
+			if _, err := f.ReadAt(page, idx*slot); err != nil || string(page[remotePageBytes:remotePageBytes+4]) != remoteDiskMagic {
+				continue
+			}
+			page[100] ^= 0x55
+			if i%2 == 1 { // forged: the CRC agrees with the wrong bytes
+				binary.LittleEndian.PutUint32(page[remotePageBytes+4:], remoteDiskCRC(idx, page[:remotePageBytes]))
+			}
+			f.WriteAt(page, idx*slot)
+		}
+		f.Close()
+	}
+	s, rs := df23Restart(t, dir)
+	defer s.Close()
+	df22ReadAll(t, s, bodies)
+	st := rs.snapshot()
+	if st.DiskCorrupt == 0 || st.Invalidated == 0 || st.Gets == 0 {
+		t.Fatalf("damaged cache pages were not detected and refetched: %+v", st)
+	}
+	t.Logf("%d CRC failures, %d pages dropped after a record check, %d GETs", st.DiskCorrupt, st.Invalidated, st.Gets)
+}
+
+// TestDF23DiskCacheEviction: a bound far below the data keeps the cache under
+// it by evicting whole object files; reads stay exact.
+func TestDF23DiskCacheEviction(t *testing.T) {
+	dir, bodies, _ := df23DiskStore(t, 1<<20)
+	s, rs := df23Restart(t, dir)
+	defer s.Close()
+	df22ReadAll(t, s, bodies)
+	df22ReadAll(t, s, bodies)
+	st := rs.snapshot()
+	if st.DiskEvictions == 0 || st.DiskBytes > 1<<20+2*(remotePageBytes+8) {
+		t.Fatalf("eviction: %+v", st)
 	}
 }

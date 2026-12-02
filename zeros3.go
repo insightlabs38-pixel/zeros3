@@ -9067,8 +9067,9 @@ func (st *packState) readPackedRecord(sum [32]byte, loc packLoc, h *packHandles,
 	}
 	var want [packRecordHeaderSize]byte
 	putPackRecordHeader(want[:], packEntry{sha: sum, stored: loc.stored, logical: loc.logical, codec: loc.codec})
-	if [packRecordHeaderSize]byte(buf[:packRecordHeaderSize]) != want {
-		f.invalidate(int64(loc.off)-packRecordHeaderSize, int64(len(buf)))
+	if [packRecordHeaderSize]byte(buf[:packRecordHeaderSize]) != want && !f.refetch(buf, int64(loc.off)-packRecordHeaderSize, func() bool {
+		return [packRecordHeaderSize]byte(buf[:packRecordHeaderSize]) == want
+	}) {
 		return nil, fmt.Errorf("pack: record header for chunk %x disagrees with the index", sum)
 	}
 	if deferRawHash && loc.codec == packCodecRaw {
@@ -9076,8 +9077,13 @@ func (st *packState) readPackedRecord(sum [32]byte, loc packLoc, h *packHandles,
 	}
 	// Maintenance and verification read through handles and also prove a blocked record's table.
 	data, err := decodePackPayloadD(loc.codec, buf[packRecordHeaderSize:], loc.logical, sum, nil, st.dictFor(loc.pack), h != nil)
+	if err != nil && f.refetch(buf, int64(loc.off)-packRecordHeaderSize, func() bool {
+		data, err = decodePackPayloadD(loc.codec, buf[packRecordHeaderSize:], loc.logical, sum, nil, st.dictFor(loc.pack), h != nil)
+		return err == nil
+	}) {
+		err = nil
+	}
 	if err != nil {
-		f.invalidate(int64(loc.off)-packRecordHeaderSize, int64(len(buf)))
 		return nil, fmt.Errorf("pack: %w", err)
 	}
 	return data, nil
@@ -10764,6 +10770,24 @@ type lzrcEncoder struct {
 	alignPrices             [1 << lzrcAlignBits]uint32
 
 	Depth, Nice int // match finder chain depth and the length taken at once
+
+	// stats, when set, attributes the coded price of each operation (DF23's
+	// entropy analysis; never set by the engine).
+	stats *lzrcStats
+}
+
+// lzrcStats is where an LZRC parse spends its bits (1/16-bit prices from the
+// model at coding time): literals coded alone or against the byte a repeat
+// distance predicts, repeat matches, short repeats and new matches.
+type lzrcStats struct {
+	Lits, MatchedLits, Shorts, Matches int64
+	Reps                               [4]int64
+	LitBytes                           []byte // the literals, in order, for static-model comparison
+	LitPrev                            []byte // the byte before each literal
+	LitBits, MatchedLitBits            float64
+	ShortBits, RepBits, MatchBits      float64
+	LenBits, DistBits                  float64
+	MatchLen, RepLen                   int64
 }
 
 type lzrcMatch struct{ len, dist uint32 }
@@ -11202,6 +11226,49 @@ func (e *lzrcEncoder) parse(pos, end int) int {
 	return last
 }
 
+// account adds the price operation o at window position i is about to cost.
+func (e *lzrcEncoder) account(x *lzrcStats, o *lzrcOpt, i int, st, ps uint32) {
+	p := &e.p
+	isM := float64(rcPrice1(p.isMatch[st<<lzrcPosBits+ps])) / 16
+	switch {
+	case o.op == lzrcOpLit:
+		var prev, mb byte
+		if i > 0 {
+			prev = e.win[i-1]
+		}
+		if int(e.reps[0]) <= i {
+			mb = e.win[i-int(e.reps[0])]
+		}
+		b := float64(rcPrice0(p.isMatch[st<<lzrcPosBits+ps])+e.litPrice(st, prev, e.win[i], mb)) / 16
+		if st >= 7 {
+			x.MatchedLits++
+			x.MatchedLitBits += b
+		} else {
+			x.Lits++
+			x.LitBits += b
+		}
+		x.LitBytes, x.LitPrev = append(x.LitBytes, e.win[i]), append(x.LitPrev, prev)
+	case o.op == lzrcOpShort:
+		x.Shorts++
+		x.ShortBits += isM + float64(rcPrice1(p.isRep[st])+rcPrice0(p.isRepG0[st])+rcPrice0(p.isRep0Long[st<<lzrcPosBits+ps]))/16
+	case o.op == lzrcOpMatch:
+		x.Matches++
+		x.MatchLen += int64(o.len)
+		l := float64(e.lenPrices[ps][o.len]) / 16
+		d := float64(e.distPrice(min(o.len-lzrcMinMatch, lzrcLenStates-1), o.dist-1)) / 16
+		x.LenBits += l
+		x.DistBits += d
+		x.MatchBits += isM + float64(rcPrice0(p.isRep[st]))/16 + l + d
+	default:
+		r := o.op - lzrcOpRep
+		x.Reps[r]++
+		x.RepLen += int64(o.len)
+		l := float64(e.repLenPrices[ps][o.len]) / 16
+		x.LenBits += l
+		x.RepBits += isM + float64(rcPrice1(p.isRep[st])+e.repSelPrice(r, st, ps))/16 + l
+	}
+}
+
 // emit codes the cheapest path to node n of the last parse from window
 // position pos and returns the position after it.
 func (e *lzrcEncoder) emit(pos, n int) int {
@@ -11223,6 +11290,9 @@ func (e *lzrcEncoder) emit(pos, n int) int {
 		ps := uint32(i) & (lzrcPosStates - 1)
 		st := e.state
 		p := &e.p
+		if x := e.stats; x != nil {
+			e.account(x, o, i, st, ps)
+		}
 		switch {
 		case o.op == lzrcOpLit:
 			e.rc.bit(&p.isMatch[st<<lzrcPosBits+ps], 0)
@@ -11719,7 +11789,7 @@ func (r *packRunReader) read(sums [][32]byte, locs []packLoc) (out [][]byte, err
 // asked for one (-record-blocks). Variables so tests and harnesses vary them.
 var (
 	nativeColdRecords       = true
-	nativeBlockLog    uint8 = 15
+	nativeBlockLog    uint8 = 16
 )
 
 // packDeflateLevel is the DEFLATE level for newly written records. Against
@@ -36115,7 +36185,93 @@ var (
 	// remoteIndexRemote serves the stub's index and footer from the object
 	// too (DF22's "naive remote open" control); never set in production.
 	remoteIndexRemote bool
+	// remoteAdaptive sizes read-ahead and gap merging from the measured link
+	// (DF23 D1); false keeps DF22's fixed remoteAheadBytes and remoteGapBytes.
+	remoteAdaptive = true
 )
+
+// remoteLink estimates a remote store's round-trip time (time to the response
+// headers of a GET) and throughput (bytes per second while any GET is in
+// flight, less one round trip per busy period), both as EWMAs. Read-ahead and
+// gap merging follow the bandwidth-delay product: on a fast, distant link a
+// wide window hides round trips; on a narrow link a wide window only queues
+// bytes in front of the ones a reader waits for, and a merged gap costs more
+// transfer than the request it saves.
+type remoteLink struct {
+	mu        sync.Mutex
+	inflight  int
+	busyFrom  time.Time
+	busyBytes int64
+	rtt, bw   float64 // seconds, bytes per second; 0 until sampled
+}
+
+const remoteLinkAlpha = 0.25
+
+func (l *remoteLink) begin() {
+	l.mu.Lock()
+	if l.inflight == 0 {
+		l.busyFrom, l.busyBytes = time.Now(), 0
+	}
+	l.inflight++
+	l.mu.Unlock()
+}
+
+func (l *remoteLink) sampleRTT(d time.Duration) {
+	l.mu.Lock()
+	l.rtt = ewma(l.rtt, d.Seconds())
+	l.mu.Unlock()
+}
+
+func (l *remoteLink) end(n int64) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.busyBytes += n
+	if l.inflight--; l.inflight > 0 {
+		return
+	}
+	busy := time.Since(l.busyFrom).Seconds()
+	if xfer := max(busy-l.rtt, busy/4); l.busyBytes >= 64<<10 && xfer > 0 {
+		l.bw = ewma(l.bw, float64(l.busyBytes)/xfer)
+	}
+}
+
+func ewma(old, sample float64) float64 {
+	if old == 0 {
+		return sample
+	}
+	return old + remoteLinkAlpha*(sample-old)
+}
+
+// bdp is the link's bandwidth-delay product in bytes (0 until both are known).
+func (l *remoteLink) bdp() float64 {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.rtt * l.bw
+}
+
+// aheadBytes is how far a reader prefetches: twice the bandwidth-delay
+// product, between 1 and 16 MiB (remoteAheadBytes until the link is measured).
+func (r *remoteStore) aheadBytes() int64 {
+	if !remoteAdaptive {
+		return remoteAheadBytes
+	}
+	if b := r.link.bdp(); b > 0 {
+		return min(max(int64(2*b), 1<<20), 16<<20)
+	}
+	return remoteAheadBytes
+}
+
+// gapBytes is the widest gap a prefetch merges: transferring it should cost
+// no more than a quarter of the round trip it saves; 16 KiB to 1 MiB.
+func (r *remoteStore) gapBytes() int64 {
+	if !remoteAdaptive {
+		return remoteGapBytes
+	}
+	if b := r.link.bdp(); b > 0 {
+		return min(max(int64(b/4), 16<<10), 1<<20)
+	}
+	return remoteGapBytes
+}
 
 func init() {
 	if v, err := strconv.Atoi(os.Getenv("ZEROS3_REMOTE_CACHE_MIB")); err == nil && v >= 0 {
@@ -36180,27 +36336,36 @@ type remoteStats struct {
 	Retries, Failures                                            atomic.Int64
 	PageHits, PageMisses, Evictions, PrefetchPages, Waits        atomic.Int64
 	Invalidated                                                  atomic.Int64
+	DiskHits, DiskMisses, DiskWrites, DiskCorrupt, DiskEvictions atomic.Int64
 }
 
 // RemoteStatsSnapshot is remoteStats as plain numbers.
 type RemoteStatsSnapshot struct {
-	Gets          int64 `json:"gets"`
-	GetBytes      int64 `json:"get_bytes"`
-	Puts          int64 `json:"puts"`
-	PutBytes      int64 `json:"put_bytes"`
-	Heads         int64 `json:"heads"`
-	Deletes       int64 `json:"deletes"`
-	Lists         int64 `json:"lists"`
-	Posts         int64 `json:"posts"`
-	Retries       int64 `json:"retries"`
-	Failures      int64 `json:"failures"`
-	PageHits      int64 `json:"page_hits"`
-	PageMisses    int64 `json:"page_misses"`
-	Evictions     int64 `json:"evictions"`
-	PrefetchPages int64 `json:"prefetch_pages"`
-	Waits         int64 `json:"waits"`
-	Invalidated   int64 `json:"invalidated_pages"`
-	CacheBytes    int64 `json:"cache_bytes"`
+	Gets          int64   `json:"gets"`
+	GetBytes      int64   `json:"get_bytes"`
+	Puts          int64   `json:"puts"`
+	PutBytes      int64   `json:"put_bytes"`
+	Heads         int64   `json:"heads"`
+	Deletes       int64   `json:"deletes"`
+	Lists         int64   `json:"lists"`
+	Posts         int64   `json:"posts"`
+	Retries       int64   `json:"retries"`
+	Failures      int64   `json:"failures"`
+	PageHits      int64   `json:"page_hits"`
+	PageMisses    int64   `json:"page_misses"`
+	Evictions     int64   `json:"evictions"`
+	PrefetchPages int64   `json:"prefetch_pages"`
+	Waits         int64   `json:"waits"`
+	Invalidated   int64   `json:"invalidated_pages"`
+	CacheBytes    int64   `json:"cache_bytes"`
+	LinkRTTms     float64 `json:"link_rtt_ms"`
+	LinkMBps      float64 `json:"link_mbps"`
+	DiskHits      int64   `json:"disk_hits"`
+	DiskMisses    int64   `json:"disk_misses"`
+	DiskWrites    int64   `json:"disk_writes"`
+	DiskCorrupt   int64   `json:"disk_corrupt"`
+	DiskEvictions int64   `json:"disk_evictions"`
+	DiskBytes     int64   `json:"disk_bytes"`
 }
 
 // remoteStore is one store's remote bucket: a signed client, a fan-out bound
@@ -36211,6 +36376,9 @@ type remoteStore struct {
 	http  *http.Client
 	sem   chan struct{}
 	stats remoteStats
+	link  remoteLink
+	disk  *remoteDiskCache // nil: memory cache only
+	names sync.Map         // object key -> disk cache file name (remoteDiskName)
 
 	mu    sync.Mutex
 	pages map[remotePageKey]*remotePage
@@ -36260,19 +36428,31 @@ func remoteStoreFor(root string) (*remoteStore, error) {
 	if err != nil {
 		return nil, fmt.Errorf("remote: store %s has no usable %s: %w", root, remoteConfigName, err)
 	}
-	v, _ := remoteStores.LoadOrStore(root, newRemoteStore(cfg))
+	rs := newRemoteStore(cfg)
+	if remoteDiskCacheBytes > 0 {
+		rs.disk = openRemoteDiskCache(filepath.Join(root, remoteDiskCacheDir), remoteDiskCacheBytes, &rs.stats)
+	}
+	v, loaded := remoteStores.LoadOrStore(root, rs)
+	if loaded && rs.disk != nil {
+		rs.disk.close()
+	}
 	return v.(*remoteStore), nil
 }
 
 func (r *remoteStore) snapshot() RemoteStatsSnapshot {
 	s := &r.stats
+	r.link.mu.Lock()
+	rtt, bw := r.link.rtt, r.link.bw
+	r.link.mu.Unlock()
 	r.mu.Lock()
 	used := r.used
 	r.mu.Unlock()
 	return RemoteStatsSnapshot{Gets: s.Gets.Load(), GetBytes: s.GetBytes.Load(), Puts: s.Puts.Load(), PutBytes: s.PutBytes.Load(),
 		Heads: s.Heads.Load(), Deletes: s.Deletes.Load(), Lists: s.Lists.Load(), Posts: s.Posts.Load(), Retries: s.Retries.Load(),
 		Failures: s.Failures.Load(), PageHits: s.PageHits.Load(), PageMisses: s.PageMisses.Load(), Evictions: s.Evictions.Load(),
-		PrefetchPages: s.PrefetchPages.Load(), Waits: s.Waits.Load(), Invalidated: s.Invalidated.Load(), CacheBytes: used}
+		PrefetchPages: s.PrefetchPages.Load(), Waits: s.Waits.Load(), Invalidated: s.Invalidated.Load(), CacheBytes: used,
+		LinkRTTms: rtt * 1000, LinkMBps: bw / 1e6, DiskHits: s.DiskHits.Load(), DiskMisses: s.DiskMisses.Load(),
+		DiskWrites: s.DiskWrites.Load(), DiskCorrupt: s.DiskCorrupt.Load(), DiskEvictions: s.DiskEvictions.Load(), DiskBytes: r.disk.bytes()}
 }
 
 // keyRoot is where this store's objects live in the bucket: the prefix, then
@@ -36367,11 +36547,15 @@ func (r *remoteStore) once(ctx context.Context, method, rawURL string, body []by
 	if err := signSigV4Request(req, r.creds, r.cfg.Region, payload, time.Now()); err != nil {
 		return err
 	}
+	sent := time.Now()
 	resp, err := r.http.Do(req)
 	if err != nil {
 		return remoteRetryable{err}
 	}
 	defer resp.Body.Close()
+	if method == http.MethodGet {
+		r.link.sampleRTT(time.Since(sent))
+	}
 	if resp.StatusCode == http.StatusTooManyRequests || resp.StatusCode >= 500 {
 		io.Copy(io.Discard, io.LimitReader(resp.Body, 4096))
 		return remoteRetryable{fmt.Errorf("status %d", resp.StatusCode)}
@@ -36416,6 +36600,9 @@ func (r *remoteStore) getInto(ctx context.Context, key string, size, off int64, 
 	}
 	hdr := map[string]string{"Range": fmt.Sprintf("bytes=%d-%d", off, off+n-1)}
 	published := 0
+	r.link.begin()
+	var got int64
+	defer func() { r.link.end(got) }()
 	err := r.do(ctx, "get "+key, http.MethodGet, r.objectURL(key, ""), nil, hdr, func(resp *http.Response) error {
 		switch resp.StatusCode {
 		case http.StatusPartialContent:
@@ -36464,6 +36651,7 @@ func (r *remoteStore) getInto(ctx context.Context, key string, size, off int64, 
 	if err == nil {
 		r.stats.Gets.Add(1)
 		r.stats.GetBytes.Add(n)
+		got = n
 	}
 	return err
 }
@@ -36673,6 +36861,21 @@ func (r *remoteStore) settle(pages []*remotePage, err error) {
 func (r *remoteStore) fill(key string, size int64, pages []*remotePage, owned []int64, first int64) {
 	var wg sync.WaitGroup
 	maxPages := max(1, remoteMaxGetBytes/remotePageBytes)
+	name := r.diskName(key)
+	if name != "" {
+		// Pages the disk cache holds intact are published without a request.
+		kept := owned[:0]
+		for _, idx := range owned {
+			p := pages[idx-first]
+			if data, ok := r.disk.get(name, idx, int(min(remotePageBytes, size-idx*remotePageBytes))); ok {
+				p.data = data
+				r.settle([]*remotePage{p}, nil)
+				continue
+			}
+			kept = append(kept, idx)
+		}
+		owned = kept
+	}
 	for lo := 0; lo < len(owned); {
 		hi := lo + 1
 		for hi < len(owned) && owned[hi] == owned[hi-1]+1 && int64(hi-lo) < maxPages {
@@ -36691,6 +36894,9 @@ func (r *remoteStore) fill(key string, size int64, pages []*remotePage, owned []
 			defer wg.Done()
 			done := 0 // pages are published as they arrive, so a reader need not wait for the whole GET
 			err := r.getInto(context.Background(), key, size, run[0].k.idx*remotePageBytes, dst, func(i int) {
+				if name != "" {
+					r.disk.put(name, run[i].k.idx, run[i].data)
+				}
 				r.settle(run[i:i+1], nil)
 				done = i + 1
 			})
@@ -36755,6 +36961,9 @@ func (r *remoteStore) invalidate(key string, off, n int64) {
 			r.used -= int64(len(p.data))
 			r.stats.Invalidated.Add(1)
 		}
+		if name := r.diskName(key); name != "" {
+			r.disk.drop(name, i)
+		}
 	}
 }
 
@@ -36767,9 +36976,10 @@ func (r *remoteStore) prefetch(key string, size int64, ranges [][2]int64) {
 		return
 	}
 	slices.SortFunc(ranges, func(a, b [2]int64) int { return cmp.Compare(a[0], b[0]) })
+	gap := r.gapBytes()
 	merged := ranges[:1]
 	for _, x := range ranges[1:] {
-		if m := &merged[len(merged)-1]; x[0] <= m[1]+remoteGapBytes {
+		if m := &merged[len(merged)-1]; x[0] <= m[1]+gap {
 			m[1] = max(m[1], x[1])
 		} else {
 			merged = append(merged, x)
@@ -36795,6 +37005,282 @@ func (r *remoteStore) prefetch(key string, size int64, ranges [][2]int64) {
 			}
 		}()
 	}
+}
+
+// ---- persistent page cache (DF23 D2) ------------------------------------------
+//
+// remote-cache/ in the store root keeps fetched pages across restarts. It is
+// disposable performance state: nothing is fsynced, eviction never touches a
+// pack, a stub or a sidecar, and every byte it returns is still verified by
+// its reader (record SHA-256 or read-index block digest); a page that fails
+// that check is dropped here too (remoteStore.invalidate). One file per remote
+// object, named by the SHA-256 of the store's remote root, the object key, the
+// object's recorded SHA-256 and the page size, so objects, stores, bundles and
+// configurations never share a file. Page i occupies slot i of size
+// pageBytes+8: the page's bytes, then "ZRCP"[:4] and the CRC-32C of the page
+// index and bytes, written with one pwrite; a torn, stale or foreign slot fails
+// the check and reads as a miss. Fills are deduplicated by the memory cache's
+// pending pages, so one missing page is fetched once.
+
+var (
+	// remoteDiskCacheBytes bounds the disk cache (ZEROS3_REMOTE_DISK_CACHE_MIB,
+	// 0 turns it off).
+	remoteDiskCacheBytes int64 = 1 << 30
+	remoteDiskCacheDir         = "remote-cache"
+)
+
+func init() {
+	if v, err := strconv.Atoi(os.Getenv("ZEROS3_REMOTE_DISK_CACHE_MIB")); err == nil && v >= 0 {
+		remoteDiskCacheBytes = int64(min(v, 1<<24)) << 20
+	}
+}
+
+const remoteDiskMagic = "ZRCP"
+
+type remoteDiskCache struct {
+	dir   string
+	limit int64
+	stats *remoteStats
+
+	mu    sync.Mutex
+	files map[string]*remoteDiskFile
+	used  int64
+	clock int64
+}
+
+type remoteDiskFile struct {
+	f     *os.File
+	slots map[int64]bool // slots this process wrote or found intact (counted in used)
+	base  int64          // bytes found allocated at open, counted in used
+	last  int64
+}
+
+func openRemoteDiskCache(dir string, limit int64, stats *remoteStats) *remoteDiskCache {
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		log.Printf("zeros3: remote disk cache %s: %v; memory cache only", dir, err)
+		return nil
+	}
+	c := &remoteDiskCache{dir: dir, limit: limit, stats: stats, files: map[string]*remoteDiskFile{}}
+	ents, _ := os.ReadDir(dir)
+	for _, e := range ents {
+		if !strings.HasSuffix(e.Name(), ".rpc") {
+			os.Remove(filepath.Join(dir, e.Name()))
+			continue
+		}
+		c.used += allocatedBytes(filepath.Join(dir, e.Name()))
+	}
+	return c
+}
+
+func (c *remoteDiskCache) bytes() int64 {
+	if c == nil {
+		return 0
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.used
+}
+
+func (c *remoteDiskCache) close() {
+	if c == nil {
+		return
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	for _, f := range c.files {
+		f.f.Close()
+	}
+	c.files = map[string]*remoteDiskFile{}
+}
+
+// remoteDiskName names an object's cache file (see the section comment).
+func remoteDiskName(root, key, objectSHA string) string {
+	h := sha256.Sum256([]byte(fmt.Sprintf("%s\x00%s\x00%s\x00%d", root, key, objectSHA, remotePageBytes)))
+	return hex.EncodeToString(h[:16]) + ".rpc"
+}
+
+// noteObject records the immutable identity of an object a reader is about
+// to touch, which names its disk cache file.
+func (r *remoteStore) noteObject(side remoteSidecar) {
+	if r.disk == nil {
+		return
+	}
+	if _, ok := r.names.Load(side.Key); !ok {
+		r.names.Store(side.Key, remoteDiskName(r.cfg.Endpoint+"/"+r.cfg.Bucket+"/"+r.keyRoot(), side.Key, side.ObjectSHA256))
+	}
+}
+
+func (r *remoteStore) diskName(key string) string {
+	if r.disk == nil {
+		return ""
+	}
+	if v, ok := r.names.Load(key); ok {
+		return v.(string)
+	}
+	return ""
+}
+
+func (c *remoteDiskCache) file(name string, create bool) *remoteDiskFile {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.clock++
+	if f := c.files[name]; f != nil {
+		f.last = c.clock
+		return f
+	}
+	path := filepath.Join(c.dir, name)
+	flags := os.O_RDWR
+	if create {
+		flags |= os.O_CREATE
+	}
+	fh, err := os.OpenFile(path, flags, 0o644)
+	if err != nil {
+		return nil
+	}
+	f := &remoteDiskFile{f: fh, slots: map[int64]bool{}, base: allocatedBytes(path), last: c.clock}
+	c.files[name] = f
+	return f
+}
+
+func (c *remoteDiskCache) slot() int64 { return remotePageBytes + 8 }
+
+func remoteDiskCRC(idx int64, data []byte) uint32 {
+	var b [8]byte
+	binary.LittleEndian.PutUint64(b[:], uint64(idx))
+	return crc32.Update(crc32.Checksum(b[:], packCRC), packCRC, data)
+}
+
+// get returns page idx (n bytes) of the object cached as name, if intact.
+func (c *remoteDiskCache) get(name string, idx int64, n int) ([]byte, bool) {
+	f := c.file(name, false)
+	if f == nil {
+		c.stats.DiskMisses.Add(1)
+		return nil, false
+	}
+	buf := make([]byte, n+8)
+	if _, err := f.f.ReadAt(buf, idx*c.slot()); err != nil {
+		c.stats.DiskMisses.Add(1)
+		return nil, false
+	}
+	t := buf[n:]
+	if string(t[:4]) != remoteDiskMagic {
+		c.stats.DiskMisses.Add(1)
+		return nil, false
+	}
+	if binary.LittleEndian.Uint32(t[4:]) != remoteDiskCRC(idx, buf[:n]) {
+		c.stats.DiskCorrupt.Add(1)
+		c.drop(name, idx)
+		return nil, false
+	}
+	c.stats.DiskHits.Add(1)
+	return buf[:n:n], true
+}
+
+// put stores page idx of the object cached as name (best effort).
+func (c *remoteDiskCache) put(name string, idx int64, data []byte) {
+	f := c.file(name, true)
+	if f == nil {
+		return
+	}
+	c.mu.Lock()
+	full := c.used+c.slot() > c.limit
+	c.mu.Unlock()
+	if full {
+		c.evict(name)
+		c.mu.Lock()
+		full = c.used+c.slot() > c.limit
+		c.mu.Unlock()
+		if full {
+			return // nothing else left to evict: the bound wins over this page
+		}
+	}
+	buf := make([]byte, len(data)+8)
+	copy(buf, data)
+	copy(buf[len(data):], remoteDiskMagic)
+	binary.LittleEndian.PutUint32(buf[len(data)+4:], remoteDiskCRC(idx, data))
+	if _, err := f.f.WriteAt(buf, idx*c.slot()); err != nil {
+		return
+	}
+	c.stats.DiskWrites.Add(1)
+	c.mu.Lock()
+	if !f.slots[idx] {
+		f.slots[idx] = true
+		c.used += c.slot()
+	}
+	c.mu.Unlock()
+	c.evict(name)
+}
+
+// drop clears page idx of name so it reads as a miss.
+func (c *remoteDiskCache) drop(name string, idx int64) {
+	if f := c.file(name, false); f != nil {
+		f.f.WriteAt(make([]byte, 8), idx*c.slot()+remotePageBytes)
+		c.mu.Lock()
+		if f.slots[idx] {
+			delete(f.slots, idx)
+			c.used -= c.slot()
+		}
+		c.mu.Unlock()
+	}
+}
+
+// evict removes least recently used object files (never keep) until the
+// cache is under nine tenths of its bound.
+func (c *remoteDiskCache) evict(keep string) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.used+c.slot() <= c.limit {
+		return
+	}
+	for c.used > c.limit*9/10 {
+		victim, oldest := "", int64(math.MaxInt64)
+		for n, f := range c.files {
+			if n != keep && f.last < oldest {
+				victim, oldest = n, f.last
+			}
+		}
+		if victim == "" {
+			// Files from earlier processes are not open: evict those first.
+			ents, _ := os.ReadDir(c.dir)
+			for _, e := range ents {
+				if n := e.Name(); n != keep && c.files[n] == nil && strings.HasSuffix(n, ".rpc") {
+					c.used -= allocatedBytes(filepath.Join(c.dir, n))
+					os.Remove(filepath.Join(c.dir, n))
+					c.stats.DiskEvictions.Add(1)
+					victim = n
+					break
+				}
+			}
+			if victim == "" {
+				return
+			}
+			continue
+		}
+		f := c.files[victim]
+		f.f.Close()
+		os.Remove(filepath.Join(c.dir, victim))
+		c.used -= f.base + int64(len(f.slots))*c.slot()
+		delete(c.files, victim)
+		c.stats.DiskEvictions.Add(1)
+	}
+}
+
+// forget deletes the cache file of an object that no longer exists remotely.
+func (c *remoteDiskCache) forget(name string) {
+	if c == nil {
+		return
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	path := filepath.Join(c.dir, name)
+	if f := c.files[name]; f != nil {
+		f.f.Close()
+		c.used -= f.base + int64(len(f.slots))*c.slot()
+		delete(c.files, name)
+	} else {
+		c.used -= allocatedBytes(path)
+	}
+	os.Remove(path)
 }
 
 // ---- remote bodies and the pack overlay --------------------------------------
@@ -36978,6 +37464,7 @@ func (b *remoteBody) readAt(local *os.File, p []byte, off int64, cached bool) (i
 			k := min(int64(len(seg)), remoteEnd-at)
 			st, err := remoteStoreFor(b.root)
 			if err == nil {
+				st.noteObject(b.side)
 				err = st.readAt(b.side.Key, b.side.ObjectSize, seg[:k], b.side.Offset+at, cached)
 			}
 			if err != nil {
@@ -37021,6 +37508,20 @@ func (f *packFile) ReadAt(p []byte, off int64) (int, error) {
 		return f.File.ReadAt(p, off)
 	}
 	return f.body.readAt(f.File, p, off, f.cached)
+}
+
+// refetch handles remote bytes in buf (read at off) that failed verification:
+// it drops them from the page and disk caches, reads them once more straight
+// from the object and reports whether ok accepts them. A local pack returns false.
+func (f *packFile) refetch(buf []byte, off int64, ok func() bool) bool {
+	if f.body == nil {
+		return false
+	}
+	f.invalidate(off, int64(len(buf)))
+	if _, err := f.body.readAt(f.File, buf, off, false); err != nil {
+		return false
+	}
+	return ok()
 }
 
 // invalidate forgets cached remote bytes of [off, off+n) of the pack after
@@ -37512,6 +38013,7 @@ func (p *remotePlan) add(b *remoteBody, off, end int64) {
 func (p *remotePlan) flush() {
 	for b, rs := range p.ranges {
 		if st, err := remoteStoreFor(b.root); err == nil {
+			st.noteObject(b.side)
 			st.prefetch(b.side.Key, b.side.ObjectSize, rs)
 		}
 		delete(p.ranges, b)
@@ -37752,7 +38254,9 @@ func remoteStatsDelta(a, b RemoteStatsSnapshot) RemoteStatsSnapshot {
 		Heads: a.Heads - b.Heads, Deletes: a.Deletes - b.Deletes, Lists: a.Lists - b.Lists, Posts: a.Posts - b.Posts, Retries: a.Retries - b.Retries,
 		Failures: a.Failures - b.Failures, PageHits: a.PageHits - b.PageHits, PageMisses: a.PageMisses - b.PageMisses,
 		Evictions: a.Evictions - b.Evictions, PrefetchPages: a.PrefetchPages - b.PrefetchPages, Waits: a.Waits - b.Waits,
-		Invalidated: a.Invalidated - b.Invalidated, CacheBytes: a.CacheBytes}
+		Invalidated: a.Invalidated - b.Invalidated, CacheBytes: a.CacheBytes, LinkRTTms: a.LinkRTTms, LinkMBps: a.LinkMBps,
+		DiskHits: a.DiskHits - b.DiskHits, DiskMisses: a.DiskMisses - b.DiskMisses, DiskWrites: a.DiskWrites - b.DiskWrites,
+		DiskCorrupt: a.DiskCorrupt - b.DiskCorrupt, DiskEvictions: a.DiskEvictions - b.DiskEvictions, DiskBytes: a.DiskBytes}
 }
 
 // offloadObject uploads one group as one object, verifies it, and publishes
@@ -38209,6 +38713,18 @@ func (s *Store) remoteCollect(grace time.Duration, apply bool) (RemoteCollectRep
 		if apply {
 			if err := rs.del(context.Background(), o.Key, ""); err != nil {
 				return rep, err
+			}
+		}
+	}
+	if apply && rs.disk != nil {
+		// Deleted objects' cached pages can never be read again.
+		deleted := map[string]bool{}
+		for _, k := range rep.Deleted {
+			deleted[k] = true
+		}
+		for _, f := range retiredFiles {
+			if side, err := readRemoteSidecar(f); err == nil && deleted[side.Key] {
+				rs.disk.forget(remoteDiskName(rs.cfg.Endpoint+"/"+rs.cfg.Bucket+"/"+rs.keyRoot(), side.Key, side.ObjectSHA256))
 			}
 		}
 	}
@@ -39194,9 +39710,13 @@ func (m *manifestReader) prefetchRemote(i int) {
 	}
 	j, half := max(i, m.ahead), -1
 	var planned int64
-	for ; j < m.m.chunkCount() && m.m.start(j) <= m.rng.end && planned < remoteAheadBytes; j++ {
+	ahead := remoteAheadBytes
+	if rs, err := remoteStoreFor(m.s.root); err == nil {
+		ahead = rs.aheadBytes()
+	}
+	for ; j < m.m.chunkCount() && m.m.start(j) <= m.rng.end && planned < ahead; j++ {
 		length := m.m.length(j)
-		if planned += length; half < 0 && planned >= remoteAheadBytes/2 {
+		if planned += length; half < 0 && planned >= ahead/2 {
 			half = j
 		}
 		loc, ok := m.primary(m.m.sum(j), length)

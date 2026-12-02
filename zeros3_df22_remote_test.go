@@ -27,6 +27,10 @@ type df22Remote struct {
 
 func newDF22Remote(t *testing.T) *df22Remote {
 	t.Helper()
+	// DF22's tests measure remote reads; DF23's disk cache would serve them.
+	oldDisk := remoteDiskCacheBytes
+	remoteDiskCacheBytes = 0
+	t.Cleanup(func() { remoteDiskCacheBytes = oldDisk })
 	dir := t.TempDir()
 	store, err := OpenStore(dir)
 	if err != nil {
