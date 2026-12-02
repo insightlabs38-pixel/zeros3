@@ -3238,7 +3238,7 @@ func isPackFileName(name string) bool {
 // statPackFile structurally validates one pack file's layout and index and
 // derives its id from the footer.
 func statPackFile(path string) (packInfo, []packEntry, error) {
-	f, err := os.Open(path)
+	f, err := openPackScan(path)
 	if err != nil {
 		return packInfo{}, nil, err
 	}
@@ -3293,7 +3293,7 @@ func repairPackDictionary(path, tmp string) (restored, rewritten int64, err erro
 	if err != nil || !info.presetDict {
 		return 0, 0, err
 	}
-	src, err := os.Open(path)
+	src, err := openPackScan(path)
 	if err != nil {
 		return 0, 0, err
 	}
@@ -3419,7 +3419,7 @@ func verifyPackFileReport(path string, accept func(packEntry, []byte, []byte) bo
 		}
 		return info, nil, err
 	}
-	f, err := os.Open(path)
+	f, err := openPackScan(path)
 	if err != nil {
 		if damaged != nil {
 			damaged("pack-read", -1, packEntry{}, err)
@@ -3529,7 +3529,7 @@ func verifyPackExact(path string, entries []packEntry, bodySHA [32]byte) (packIn
 			return info, errors.New("pack: staged index disagrees with the records written")
 		}
 	}
-	f, err := os.Open(path)
+	f, err := openPackScan(path)
 	if err != nil {
 		return info, err
 	}
@@ -3634,7 +3634,7 @@ func checkPackRecords(path string) error {
 	if err != nil {
 		return err
 	}
-	f, err := os.Open(path)
+	f, err := openPackScan(path)
 	if err != nil {
 		return err
 	}
@@ -3878,7 +3878,7 @@ func makePackParity(pack, sidecar string) (packParityReport, error) {
 	if err != nil {
 		return packParityReport{}, err
 	}
-	f, err := os.Open(pack)
+	f, err := openPackScan(pack)
 	if err != nil {
 		return packParityReport{}, err
 	}
@@ -3889,7 +3889,7 @@ func makePackParity(pack, sidecar string) (packParityReport, error) {
 }
 
 func restorePackParity(pack, sidecar, output string) (packParityReport, error) {
-	f, err := os.Open(pack)
+	f, err := openPackScan(pack)
 	if err != nil {
 		return packParityReport{}, err
 	}
@@ -6211,7 +6211,7 @@ func (rs *locRunSet) runAt(name string) (*locRun, error) {
 // holds mu).
 func (rs *locRunSet) identity(t tier, id, path string) (packIndexIdentity, int64, error) {
 	key := locPackKey{t, id}
-	f, err := os.Open(path)
+	f, err := openPack(path)
 	if err != nil {
 		return packIndexIdentity{}, 0, err
 	}
@@ -6985,7 +6985,7 @@ func (s *Store) LocatorStats() LocatorStats {
 // packRecordHint reads a pack footer's record count, clamped by what the
 // file could hold, to size the open-time record buffer in one allocation.
 func packRecordHint(path string) int {
-	f, err := os.Open(path)
+	f, err := openPack(path)
 	if err != nil {
 		return 0
 	}
@@ -7107,7 +7107,7 @@ func (s *Store) repairScrubPack(ctx context.Context, file packInventoryFile, req
 	if err != nil {
 		return 0, err
 	}
-	src, err := os.Open(file.path)
+	src, err := openPackScan(file.path)
 	if err != nil {
 		return 0, err
 	}
@@ -7316,6 +7316,9 @@ func listPackInventory(root string, format int) ([]packInventoryFile, error) {
 				files = append(files, packInventoryFile{t: t, path: filepath.Join(dir, e.Name()), name: e.Name()})
 			}
 		}
+		if t == tierCold {
+			registerRemoteDir(root, dir, ents)
+		}
 	}
 	return files, nil
 }
@@ -7503,7 +7506,7 @@ func locatorInventory(files []packInventoryFile, storeID string) ([]locatorPackB
 	errs := make([]error, len(files))
 	parallelFor(len(files), maintWorkers(), 16, func(i int) {
 		p := files[i]
-		f, err := os.Open(p.path)
+		f, err := openPack(p.path)
 		if err != nil {
 			errs[i] = err
 			return
@@ -8185,7 +8188,7 @@ func buildOrdinalLocator(ctx context.Context, root string, format storeFormat, r
 	var base uint32
 	for i, b := range bindings {
 		info := b.info
-		f, err := os.Open(info.path)
+		f, err := openPack(info.path)
 		if err != nil {
 			return 0, err
 		}
@@ -8605,7 +8608,7 @@ type packIndexWorker struct {
 // record for every index entry into dst (entry i at dst[i]); dst[lo:hi] are
 // the records the locator indexes (pack-local dictionary records excluded).
 func (w *packIndexWorker) load(path string, dst []locRec, idx uint32, t tier) (packInfo, int, int, error) {
-	f, err := os.Open(path)
+	f, err := openPack(path)
 	if err != nil {
 		return packInfo{}, 0, 0, err
 	}
@@ -8974,7 +8977,7 @@ func (st *packState) readPacked(sum [32]byte, loc packLoc) ([]byte, error) {
 type packHandles struct {
 	st   *packState
 	pack int32
-	f    *os.File
+	f    *packFile
 }
 
 func (h *packHandles) close() {
@@ -8984,12 +8987,12 @@ func (h *packHandles) close() {
 	}
 }
 
-func (h *packHandles) open(st *packState, pack int32) (*os.File, error) {
+func (h *packHandles) open(st *packState, pack int32) (*packFile, error) {
 	if h.f != nil && h.st == st && h.pack == pack {
 		return h.f, nil
 	}
 	h.close()
-	f, err := os.Open(st.packs[pack].path)
+	f, err := openPack(st.packs[pack].path)
 	if err != nil {
 		return nil, err
 	}
@@ -9011,11 +9014,11 @@ func (st *packState) readPackedRecord(sum [32]byte, loc packLoc, h *packHandles,
 	if int(loc.pack) >= len(st.packs) {
 		return nil, fmt.Errorf("pack: locator for chunk %x is from a replaced pack set", sum)
 	}
-	var f *os.File
+	var f *packFile
 	var err error
 	if h != nil {
 		f, err = h.open(st, loc.pack)
-	} else if f, err = os.Open(st.packs[loc.pack].path); err == nil {
+	} else if f, err = openPack(st.packs[loc.pack].path); err == nil {
 		defer f.Close()
 	}
 	if err != nil {
@@ -9295,7 +9298,7 @@ func (st *packState) dictFor(i int32) packDictFunc {
 // packDictCopy resolves either verified copy of dictionary sha by reading
 // the pack's own index, without exposing local contexts through CAS.
 func packDictCopy(path string, sha [32]byte) ([]byte, error) {
-	f, err := os.Open(path)
+	f, err := openPack(path)
 	if err != nil {
 		return nil, err
 	}
@@ -9442,7 +9445,7 @@ func (w *packWindows) get(path string, off, n int64) ([]byte, error) {
 	w.mu.Unlock()
 	start := off &^ (packWindowBytes - 1)
 	end := max(start+packWindowBytes, off+n)
-	f, err := os.Open(path)
+	f, err := openPack(path)
 	if err != nil {
 		return nil, err
 	}
@@ -9480,7 +9483,7 @@ func (w *packWindows) readAt(path string, p []byte, off int64) error {
 		}
 		return err
 	}
-	f, err := os.Open(path)
+	f, err := openPack(path)
 	if err != nil {
 		return err
 	}
@@ -10119,7 +10122,7 @@ type packFDCache struct {
 
 type packFD struct {
 	path       string
-	f          *os.File
+	f          *packFile
 	refs       int
 	dead       bool // out of the cache: the last reader closes it
 	prev, next *packFD
@@ -10163,7 +10166,7 @@ func (c *packFDCache) get(path string) (*packFD, error) {
 	}
 	bypass := c.closed || c.max == 0
 	c.mu.Unlock()
-	f, err := os.Open(path)
+	f, err := openPack(path)
 	if err != nil {
 		return nil, err
 	}
@@ -10263,6 +10266,7 @@ func (c *packFDCache) unlinked(op func() error, paths ...string) error {
 	err := op()
 	for _, p := range paths {
 		c.evict(p)
+		remoteRetireStub(p)
 	}
 	return err
 }
@@ -10274,7 +10278,7 @@ type packRunReader struct {
 	st    *packState // one locator snapshot for the whole request
 	trace *packTrace
 	fds   *packFDCache // nil: open and close each pack
-	f     *os.File
+	f     *packFile
 	fd    *packFD
 	fPack int32
 	buf   []byte
@@ -10316,7 +10320,7 @@ func newPackRunReader(st *packState, trace *packTrace, fds *packFDCache) *packRu
 }
 
 // file returns the open file for pack, closing the previous pack's file.
-func (r *packRunReader) file(pack int32) (*os.File, error) {
+func (r *packRunReader) file(pack int32) (*packFile, error) {
 	if r.f != nil && r.fPack == pack {
 		return r.f, nil
 	}
@@ -10325,7 +10329,7 @@ func (r *packRunReader) file(pack int32) (*os.File, error) {
 		return nil, fmt.Errorf("pack: locator is from a replaced pack set")
 	}
 	path := r.st.packs[pack].path
-	var f *os.File
+	var f *packFile
 	if r.fds != nil {
 		opens := r.fds.opens.Load()
 		d, err := r.fds.get(path)
@@ -10338,7 +10342,7 @@ func (r *packRunReader) file(pack int32) (*os.File, error) {
 		r.fd, f = d, d.f
 	} else {
 		var err error
-		if f, err = os.Open(path); err != nil {
+		if f, err = openPack(path); err != nil {
 			return nil, fmt.Errorf("pack: %w", err)
 		}
 		if r.trace != nil {
@@ -19707,6 +19711,7 @@ func (s *Store) Close() error {
 	s.stopMaintenance()
 	s.locMergeStop()
 	defer s.fds.close()
+	defer remoteStores.Delete(filepath.Clean(s.root)) // the page cache lives with the open store
 	if s.locRuns != nil {
 		defer s.locRuns.close()
 	}
@@ -33160,7 +33165,7 @@ func (s *Store) movePack(id string, from, to tier) error {
 // copyPackToTier streams src into a staging file inside tier t's own root
 // and fsyncs it.
 func (s *Store) copyPackToTier(src string, t tier) (string, error) {
-	in, err := os.Open(src)
+	in, err := openPackScan(src)
 	if err != nil {
 		return "", err
 	}
@@ -34498,6 +34503,1834 @@ func runTier(args []string) {
 }
 
 // =============================================================================
+// 13g. Remote pack bodies (DF22)
+//
+// A cold pack's body may live in an S3-compatible bucket while its index stays
+// local. Offload uploads the pack -- or a bundle of small packs that became
+// cold together -- as one immutable object, reads the object back and checks
+// its SHA-256 (never its ETag), durably records a sidecar <id>.remote naming
+// the object, and only then renames a stub over the local pack. The stub has
+// the pack's exact size and its index and footer bytes; the body between them
+// is a hole. The locator, its runs, the identity checks and every layout scan
+// therefore read the stub locally: opening a store makes no remote request,
+// whatever the population, and an offload changes no locator state.
+//
+// The stub's header magic is ZSRB, so a reader that bypasses openPack fails
+// closed on the header instead of reading holes, and the store feature
+// "remotepack" keeps binaries without this section out of the store.
+//
+// openPack overlays the remote body on the stub: [0,16) is the canonical pack
+// header, [16, indexOff) is read from the object, the rest from the stub. Body
+// reads go through a bounded page cache that fetches every run of consecutive
+// missing pages with one ranged GET, validated against the status, the exact
+// Content-Range, the length and the recorded object size. Every record is
+// still header-checked and SHA-256 verified by its reader, so a stale,
+// truncated or corrupt object can fail a read, never change its bytes. A GET's
+// manifest reader prefetches the remote ranges of the chunks ahead of it,
+// merging near-adjacent ranges of one object (remoteGapBytes) and fanning the
+// GETs out (remoteFanout); whole-pack scans read around the cache.
+//
+// Remote bytes are never deleted at once. Removing or replacing a stub (GC,
+// repack, recall) renames its sidecar to <id>.remote-retired; `remote collect`
+// deletes an object only after a grace period, only when no live sidecar names
+// it, and not at all when any sidecar cannot be read. Objects no sidecar names
+// (an offload interrupted before its sidecar) are orphans collected the same
+// way. Credentials come from ZEROS3_REMOTE_ACCESS_KEY_ID and
+// ZEROS3_REMOTE_SECRET_ACCESS_KEY and are never written or logged; the store
+// opens without them and only remote body reads fail.
+// =============================================================================
+
+const (
+	remoteConfigName     = "REMOTE.json"
+	remoteConfigVersion  = 1
+	remotePackFeature    = "remotepack"
+	remoteStubMagic      = "ZSRB"
+	remoteSidecarSuffix  = ".remote"
+	remoteRetiredSuffix  = ".remote-retired"
+	remoteSidecarVersion = 1
+	remoteBundleMagic    = "ZSRBNDL1"
+	remoteBundleSuffix   = ".zrb"
+)
+
+// Remote tunables. Variables so tests and the DF22 harness can vary them; set
+// before any reader starts. DF22 chose the defaults (see its README).
+var (
+	remotePageBytes      int64 = 64 << 10  // cache page and the alignment of every cached GET
+	remoteCacheBytes     int64 = 64 << 20  // page cache bound (ZEROS3_REMOTE_CACHE_MIB)
+	remoteMaxGetBytes    int64 = 8 << 20   // the largest single ranged GET
+	remoteGapBytes       int64 = 256 << 10 // a prefetch merges ranges of one object this close
+	remoteAheadBytes     int64 = 16 << 20  // logical bytes a GET prefetches ahead of itself
+	remoteFanout               = 8         // concurrent requests per remote store
+	remotePartBytes      int64 = 16 << 20  // multipart part size; smaller objects use one PUT
+	remoteUploadParts          = 4         // parts in flight per upload
+	remoteAttempts             = 5
+	remoteAttemptTimeout       = 60 * time.Second
+	remoteGrace                = 15 * time.Minute
+	// remoteIndexRemote serves the stub's index and footer from the object
+	// too (DF22's "naive remote open" control); never set in production.
+	remoteIndexRemote bool
+)
+
+func init() {
+	if v, err := strconv.Atoi(os.Getenv("ZEROS3_REMOTE_CACHE_MIB")); err == nil && v >= 0 {
+		remoteCacheBytes = int64(min(v, 1<<16)) << 20
+	}
+}
+
+// remoteConfig is a store's REMOTE.json: where offloaded bodies live. It holds
+// no secret.
+type remoteConfig struct {
+	FormatVersion int    `json:"format_version"`
+	StoreID       string `json:"store_id"`
+	Endpoint      string `json:"endpoint"`
+	Bucket        string `json:"bucket"`
+	Prefix        string `json:"prefix,omitempty"`
+	Region        string `json:"region"`
+}
+
+func remoteKeyChars(s string) bool {
+	for _, c := range s {
+		if !(c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '.' || c == '-' || c == '_' || c == '/') {
+			return false
+		}
+	}
+	return true
+}
+
+func (c remoteConfig) validate() error {
+	u, err := url.Parse(c.Endpoint)
+	switch {
+	case c.FormatVersion != remoteConfigVersion:
+		return fmt.Errorf("remote: unsupported config format %d", c.FormatVersion)
+	case err != nil || u.Scheme != "http" && u.Scheme != "https" || u.Host == "" || u.User != nil || u.RawQuery != "" || strings.Trim(u.Path, "/") != "":
+		return errors.New("remote: endpoint must be an http(s) base URL without credentials, path or query")
+	case len(c.Bucket) < 3 || len(c.Bucket) > 63 || !remoteKeyChars(c.Bucket) || strings.ContainsAny(c.Bucket, "/_"):
+		return fmt.Errorf("remote: invalid bucket name %q", c.Bucket)
+	case !remoteKeyChars(c.Prefix) || strings.HasPrefix(c.Prefix, "/") || strings.Contains(c.Prefix, "..") || strings.Contains(c.Prefix, "//"):
+		return fmt.Errorf("remote: invalid prefix %q (lower-case letters, digits, . _ - /)", c.Prefix)
+	case c.Region == "":
+		return errors.New("remote: region is required")
+	}
+	return nil
+}
+
+func readRemoteConfig(root string) (remoteConfig, error) {
+	var c remoteConfig
+	data, err := os.ReadFile(filepath.Join(root, remoteConfigName))
+	if err != nil {
+		return c, err
+	}
+	if err := json.Unmarshal(data, &c); err != nil {
+		return c, fmt.Errorf("remote: %s is malformed: %w", remoteConfigName, err)
+	}
+	return c, c.validate()
+}
+
+// remoteStats counts one remote store's requests and cache behavior.
+type remoteStats struct {
+	Gets, GetBytes, Puts, PutBytes, Heads, Deletes, Lists, Posts atomic.Int64
+	Retries, Failures                                            atomic.Int64
+	PageHits, PageMisses, Evictions, PrefetchPages, Waits        atomic.Int64
+}
+
+// RemoteStatsSnapshot is remoteStats as plain numbers.
+type RemoteStatsSnapshot struct {
+	Gets          int64 `json:"gets"`
+	GetBytes      int64 `json:"get_bytes"`
+	Puts          int64 `json:"puts"`
+	PutBytes      int64 `json:"put_bytes"`
+	Heads         int64 `json:"heads"`
+	Deletes       int64 `json:"deletes"`
+	Lists         int64 `json:"lists"`
+	Posts         int64 `json:"posts"`
+	Retries       int64 `json:"retries"`
+	Failures      int64 `json:"failures"`
+	PageHits      int64 `json:"page_hits"`
+	PageMisses    int64 `json:"page_misses"`
+	Evictions     int64 `json:"evictions"`
+	PrefetchPages int64 `json:"prefetch_pages"`
+	Waits         int64 `json:"waits"`
+	CacheBytes    int64 `json:"cache_bytes"`
+}
+
+// remoteStore is one store's remote bucket: a signed client, a fan-out bound
+// shared by every request, and the page cache.
+type remoteStore struct {
+	cfg   remoteConfig
+	creds Credentials
+	http  *http.Client
+	sem   chan struct{}
+	stats remoteStats
+
+	mu    sync.Mutex
+	pages map[remotePageKey]*remotePage
+	lru   remotePage // sentinel: lru.next is the most recently used ready page
+	used  int64      // bytes of ready pages
+	ahead atomic.Int64
+}
+
+type remotePageKey struct {
+	key string
+	idx int64
+}
+
+// remotePage is one cached page. data and err are written once, before ready
+// closes; ready pages sit on the LRU list, pending ones only in the map.
+type remotePage struct {
+	k          remotePageKey
+	data       []byte
+	err        error
+	ready      chan struct{}
+	prev, next *remotePage
+}
+
+var remoteStores sync.Map // filepath.Clean(store root) -> *remoteStore
+
+func newRemoteStore(cfg remoteConfig) *remoteStore {
+	r := &remoteStore{
+		cfg:   cfg,
+		creds: Credentials{AccessKeyID: os.Getenv("ZEROS3_REMOTE_ACCESS_KEY_ID"), SecretAccessKey: os.Getenv("ZEROS3_REMOTE_SECRET_ACCESS_KEY")},
+		http: &http.Client{Transport: &http.Transport{Proxy: http.ProxyFromEnvironment, MaxIdleConnsPerHost: 2 * remoteFanout,
+			IdleConnTimeout: 90 * time.Second, ResponseHeaderTimeout: remoteAttemptTimeout, DisableCompression: true}},
+		sem:   make(chan struct{}, remoteFanout),
+		pages: map[remotePageKey]*remotePage{},
+	}
+	r.lru.next, r.lru.prev = &r.lru, &r.lru
+	return r
+}
+
+// remoteStoreFor returns the store root's remote client, built once from its
+// REMOTE.json and the environment.
+func remoteStoreFor(root string) (*remoteStore, error) {
+	root = filepath.Clean(root)
+	if v, ok := remoteStores.Load(root); ok {
+		return v.(*remoteStore), nil
+	}
+	cfg, err := readRemoteConfig(root)
+	if err != nil {
+		return nil, fmt.Errorf("remote: store %s has no usable %s: %w", root, remoteConfigName, err)
+	}
+	v, _ := remoteStores.LoadOrStore(root, newRemoteStore(cfg))
+	return v.(*remoteStore), nil
+}
+
+func (r *remoteStore) snapshot() RemoteStatsSnapshot {
+	s := &r.stats
+	r.mu.Lock()
+	used := r.used
+	r.mu.Unlock()
+	return RemoteStatsSnapshot{Gets: s.Gets.Load(), GetBytes: s.GetBytes.Load(), Puts: s.Puts.Load(), PutBytes: s.PutBytes.Load(),
+		Heads: s.Heads.Load(), Deletes: s.Deletes.Load(), Lists: s.Lists.Load(), Posts: s.Posts.Load(), Retries: s.Retries.Load(),
+		Failures: s.Failures.Load(), PageHits: s.PageHits.Load(), PageMisses: s.PageMisses.Load(), Evictions: s.Evictions.Load(),
+		PrefetchPages: s.PrefetchPages.Load(), Waits: s.Waits.Load(), CacheBytes: used}
+}
+
+func (r *remoteStore) fullKey(key string) string {
+	if p := strings.Trim(r.cfg.Prefix, "/"); p != "" {
+		return p + "/" + key
+	}
+	return key
+}
+
+func (r *remoteStore) objectURL(key, query string) string {
+	u := strings.TrimRight(r.cfg.Endpoint, "/") + "/" + r.cfg.Bucket + "/" + r.fullKey(key)
+	if query != "" {
+		u += "?" + query
+	}
+	return u
+}
+
+// remoteRetryable marks a failure worth another attempt: a transport error,
+// a throttle (429), a server error (5xx) or a body cut short.
+type remoteRetryable struct{ err error }
+
+func (e remoteRetryable) Error() string { return e.err.Error() }
+func (e remoteRetryable) Unwrap() error { return e.err }
+
+var errRemoteMissing = errors.New("remote object is missing")
+
+// do sends one signed request with bounded retries. handle sees every response
+// that is not a throttle or server error; it returns remoteRetryable to try
+// again. Each attempt holds one fan-out slot and has its own deadline.
+func (r *remoteStore) do(ctx context.Context, op, method, rawURL string, body []byte, hdr map[string]string, handle func(*http.Response) error) error {
+	if r.creds.AccessKeyID == "" || r.creds.SecretAccessKey == "" {
+		return fmt.Errorf("remote %s: ZEROS3_REMOTE_ACCESS_KEY_ID and ZEROS3_REMOTE_SECRET_ACCESS_KEY are not set", op)
+	}
+	payload := emptySHA256Hex
+	if len(body) > 0 {
+		sum := sha256.Sum256(body)
+		payload = hex.EncodeToString(sum[:])
+	}
+	var last error
+	for attempt := range remoteAttempts {
+		if attempt > 0 {
+			r.stats.Retries.Add(1)
+			d := min(50*time.Millisecond<<(attempt-1), 2*time.Second)
+			d = d/2 + time.Duration(rand.Int64N(int64(d/2)+1))
+			select {
+			case <-time.After(d):
+			case <-ctx.Done():
+				return ctx.Err()
+			}
+		}
+		select {
+		case r.sem <- struct{}{}:
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+		err := r.once(ctx, method, rawURL, body, payload, hdr, handle)
+		<-r.sem
+		if err == nil {
+			return nil
+		}
+		last = err
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		if !errors.As(err, new(remoteRetryable)) {
+			break
+		}
+	}
+	r.stats.Failures.Add(1)
+	return fmt.Errorf("remote %s: %w", op, last)
+}
+
+func (r *remoteStore) once(ctx context.Context, method, rawURL string, body []byte, payload string, hdr map[string]string, handle func(*http.Response) error) error {
+	ctx, cancel := context.WithTimeout(ctx, remoteAttemptTimeout)
+	defer cancel()
+	var rd io.Reader = http.NoBody
+	if len(body) > 0 {
+		rd = bytes.NewReader(body)
+	}
+	req, err := http.NewRequestWithContext(ctx, method, rawURL, rd)
+	if err != nil {
+		return err
+	}
+	for k, v := range hdr {
+		req.Header.Set(k, v)
+	}
+	if err := signSigV4Request(req, r.creds, r.cfg.Region, payload, time.Now()); err != nil {
+		return err
+	}
+	resp, err := r.http.Do(req)
+	if err != nil {
+		return remoteRetryable{err}
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode == http.StatusTooManyRequests || resp.StatusCode >= 500 {
+		io.Copy(io.Discard, io.LimitReader(resp.Body, 4096))
+		return remoteRetryable{fmt.Errorf("status %d", resp.StatusCode)}
+	}
+	return handle(resp)
+}
+
+func remoteStatusError(resp *http.Response) error {
+	msg, _ := io.ReadAll(io.LimitReader(resp.Body, 512))
+	if resp.StatusCode == http.StatusNotFound {
+		return errRemoteMissing
+	}
+	return fmt.Errorf("status %d: %s", resp.StatusCode, bytes.TrimSpace(msg))
+}
+
+// checkContentRange accepts exactly "bytes off-(off+n-1)/size".
+func checkContentRange(h string, off, n, size int64) error {
+	var a, b, total int64
+	if _, err := fmt.Sscanf(h, "bytes %d-%d/%d", &a, &b, &total); err != nil || h != fmt.Sprintf("bytes %d-%d/%d", a, b, total) {
+		return fmt.Errorf("malformed Content-Range %q", h)
+	}
+	if a != off || b != off+n-1 || total != size {
+		return fmt.Errorf("Content-Range %q does not answer bytes %d-%d of a %d-byte object", h, off, off+n-1, size)
+	}
+	return nil
+}
+
+// getInto fetches [off, off+total(dst)) of an object of size bytes into the
+// dst buffers, in order, with one ranged GET. Every byte must arrive: a
+// response that ignores the range, names another interval or size, or is
+// longer or shorter than asked is refused.
+func (r *remoteStore) getInto(ctx context.Context, key string, size, off int64, dst [][]byte) error {
+	var n int64
+	for _, d := range dst {
+		n += int64(len(d))
+	}
+	if off < 0 || n <= 0 || off+n > size {
+		return fmt.Errorf("remote: range %d+%d outside %s (%d bytes)", off, n, key, size)
+	}
+	hdr := map[string]string{"Range": fmt.Sprintf("bytes=%d-%d", off, off+n-1)}
+	err := r.do(ctx, "get "+key, http.MethodGet, r.objectURL(key, ""), nil, hdr, func(resp *http.Response) error {
+		switch resp.StatusCode {
+		case http.StatusPartialContent:
+			if err := checkContentRange(resp.Header.Get("Content-Range"), off, n, size); err != nil {
+				return err
+			}
+		case http.StatusOK:
+			if off != 0 || n != size {
+				return errors.New("endpoint ignored the Range header")
+			}
+		case http.StatusRequestedRangeNotSatisfiable:
+			return fmt.Errorf("range not satisfiable: the object is shorter than its recorded %d bytes", size)
+		default:
+			return remoteStatusError(resp)
+		}
+		if resp.ContentLength >= 0 && resp.ContentLength != n {
+			return fmt.Errorf("Content-Length %d for a %d-byte range", resp.ContentLength, n)
+		}
+		var got int64
+		for _, d := range dst {
+			k, err := io.ReadFull(resp.Body, d)
+			got += int64(k)
+			if err != nil {
+				return remoteRetryable{fmt.Errorf("body ended after %d of %d bytes: %w", got, n, err)}
+			}
+		}
+		if extra, _ := io.Copy(io.Discard, io.LimitReader(resp.Body, 1)); extra != 0 {
+			return errors.New("body is longer than the requested range")
+		}
+		return nil
+	})
+	if err == nil {
+		r.stats.Gets.Add(1)
+		r.stats.GetBytes.Add(n)
+	}
+	return err
+}
+
+// stream reads a whole object through w with one GET; a failed attempt
+// restarts w via reset.
+func (r *remoteStore) stream(ctx context.Context, key string, size int64, reset func() io.Writer) error {
+	err := r.do(ctx, "get "+key, http.MethodGet, r.objectURL(key, ""), nil, nil, func(resp *http.Response) error {
+		if resp.StatusCode != http.StatusOK {
+			return remoteStatusError(resp)
+		}
+		if resp.ContentLength >= 0 && resp.ContentLength != size {
+			return fmt.Errorf("object is %d bytes, recorded %d", resp.ContentLength, size)
+		}
+		n, err := io.Copy(reset(), io.LimitReader(resp.Body, size+1))
+		if err != nil {
+			return remoteRetryable{err}
+		}
+		if n != size {
+			return remoteRetryable{fmt.Errorf("object body is %d bytes, recorded %d", n, size)}
+		}
+		return nil
+	})
+	if err == nil {
+		r.stats.Gets.Add(1)
+		r.stats.GetBytes.Add(size)
+	}
+	return err
+}
+
+func (r *remoteStore) head(ctx context.Context, key string) (int64, error) {
+	var size int64
+	err := r.do(ctx, "head "+key, http.MethodHead, r.objectURL(key, ""), nil, nil, func(resp *http.Response) error {
+		if resp.StatusCode == http.StatusNotFound {
+			return errRemoteMissing
+		}
+		if resp.StatusCode != http.StatusOK || resp.ContentLength < 0 {
+			return fmt.Errorf("status %d, length %d", resp.StatusCode, resp.ContentLength)
+		}
+		size = resp.ContentLength
+		return nil
+	})
+	r.stats.Heads.Add(1)
+	return size, err
+}
+
+func (r *remoteStore) del(ctx context.Context, key, query string) error {
+	err := r.do(ctx, "delete "+key, http.MethodDelete, r.objectURL(key, query), nil, nil, func(resp *http.Response) error {
+		if resp.StatusCode/100 == 2 || resp.StatusCode == http.StatusNotFound {
+			return nil
+		}
+		return remoteStatusError(resp)
+	})
+	r.stats.Deletes.Add(1)
+	return err
+}
+
+func (r *remoteStore) put(ctx context.Context, key, query string, data []byte) (string, error) {
+	var etag string
+	err := r.do(ctx, "put "+key, http.MethodPut, r.objectURL(key, query), data, nil, func(resp *http.Response) error {
+		if resp.StatusCode != http.StatusOK {
+			return remoteStatusError(resp)
+		}
+		etag = resp.Header.Get("ETag")
+		return nil
+	})
+	if err == nil {
+		r.stats.Puts.Add(1)
+		r.stats.PutBytes.Add(int64(len(data)))
+	}
+	return etag, err
+}
+
+// post sends a control request and decodes its XML reply into out. S3 may
+// report a failed CompleteMultipartUpload as 200 with an Error body.
+func (r *remoteStore) post(ctx context.Context, key, query string, body []byte, out any) error {
+	err := r.do(ctx, "post "+key, http.MethodPost, r.objectURL(key, query), body, nil, func(resp *http.Response) error {
+		data, err := readPeerBody(resp, 1<<20)
+		if err != nil {
+			return remoteRetryable{err}
+		}
+		if resp.StatusCode != http.StatusOK {
+			return fmt.Errorf("status %d: %s", resp.StatusCode, bytes.TrimSpace(data[:min(len(data), 512)]))
+		}
+		if bytes.Contains(data, []byte("<Error>")) {
+			return remoteRetryable{fmt.Errorf("error reply: %s", data[:min(len(data), 512)])}
+		}
+		return xml.Unmarshal(data, out)
+	})
+	r.stats.Posts.Add(1)
+	return err
+}
+
+type remoteListing struct {
+	Key          string
+	Size         int64
+	LastModified time.Time
+}
+
+// list returns every object under the remote prefix + sub, page by page.
+func (r *remoteStore) list(ctx context.Context, sub string) ([]remoteListing, error) {
+	var out []remoteListing
+	token := ""
+	for {
+		q := url.Values{"list-type": {"2"}, "prefix": {r.fullKey(sub)}}
+		if token != "" {
+			q.Set("continuation-token", token)
+		}
+		var page listBucketResult
+		u := strings.TrimRight(r.cfg.Endpoint, "/") + "/" + r.cfg.Bucket + "?" + q.Encode()
+		err := r.do(ctx, "list", http.MethodGet, u, nil, nil, func(resp *http.Response) error {
+			data, err := readPeerBody(resp, 16<<20)
+			if err != nil {
+				return remoteRetryable{err}
+			}
+			if resp.StatusCode != http.StatusOK {
+				return fmt.Errorf("status %d", resp.StatusCode)
+			}
+			return xml.Unmarshal(data, &page)
+		})
+		r.stats.Lists.Add(1)
+		if err != nil {
+			return nil, err
+		}
+		for _, c := range page.Contents {
+			t, _ := time.Parse(time.RFC3339, c.LastModified)
+			out = append(out, remoteListing{Key: strings.TrimPrefix(strings.TrimPrefix(c.Key, strings.Trim(r.cfg.Prefix, "/")), "/"), Size: c.Size, LastModified: t})
+		}
+		if !page.IsTruncated || page.NextContinuationToken == "" {
+			return out, nil
+		}
+		token = page.NextContinuationToken
+	}
+}
+
+// ---- the page cache ----------------------------------------------------------
+
+func (r *remoteStore) lruUnlink(p *remotePage) {
+	p.prev.next, p.next.prev = p.next, p.prev
+	p.prev, p.next = nil, nil
+}
+
+func (r *remoteStore) lruFront(p *remotePage) {
+	p.next, p.prev = r.lru.next, &r.lru
+	r.lru.next.prev = p
+	r.lru.next = p
+}
+
+// acquire returns the pages first..last of key and the indexes of those the
+// caller must fetch (pending pages it now owns).
+func (r *remoteStore) acquire(key string, first, last int64) ([]*remotePage, []int64) {
+	pages := make([]*remotePage, 0, last-first+1)
+	var owned []int64
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for i := first; i <= last; i++ {
+		k := remotePageKey{key, i}
+		if p := r.pages[k]; p != nil {
+			if p.prev != nil {
+				r.lruUnlink(p)
+				r.lruFront(p)
+				r.stats.PageHits.Add(1)
+			} else {
+				r.stats.Waits.Add(1)
+			}
+			pages = append(pages, p)
+			continue
+		}
+		p := &remotePage{k: k, ready: make(chan struct{})}
+		r.pages[k] = p
+		pages = append(pages, p)
+		owned = append(owned, i)
+		r.stats.PageMisses.Add(1)
+	}
+	return pages, owned
+}
+
+// settle publishes fetched (or failed) pages and evicts down to the bound.
+func (r *remoteStore) settle(pages []*remotePage, err error) {
+	r.mu.Lock()
+	for _, p := range pages {
+		if err != nil {
+			p.err, p.data = err, nil
+			delete(r.pages, p.k) // a failed page is fetched again by the next reader
+		} else {
+			r.lruFront(p)
+			r.used += int64(len(p.data))
+		}
+		close(p.ready)
+	}
+	for r.used > remoteCacheBytes && r.lru.prev != &r.lru {
+		v := r.lru.prev
+		r.lruUnlink(v)
+		delete(r.pages, v.k)
+		r.used -= int64(len(v.data))
+		r.stats.Evictions.Add(1)
+	}
+	r.mu.Unlock()
+}
+
+// fill fetches the owned pages of key, one GET per run of consecutive pages
+// (at most remoteMaxGetBytes), runs concurrently.
+func (r *remoteStore) fill(key string, size int64, pages []*remotePage, owned []int64, first int64) {
+	var wg sync.WaitGroup
+	maxPages := max(1, remoteMaxGetBytes/remotePageBytes)
+	for lo := 0; lo < len(owned); {
+		hi := lo + 1
+		for hi < len(owned) && owned[hi] == owned[hi-1]+1 && int64(hi-lo) < maxPages {
+			hi++
+		}
+		run := make([]*remotePage, 0, hi-lo)
+		dst := make([][]byte, 0, hi-lo)
+		for _, idx := range owned[lo:hi] {
+			p := pages[idx-first]
+			start := idx * remotePageBytes
+			p.data = make([]byte, min(remotePageBytes, size-start))
+			run, dst = append(run, p), append(dst, p.data)
+		}
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			r.settle(run, r.getInto(context.Background(), key, size, run[0].k.idx*remotePageBytes, dst))
+		}()
+		lo = hi
+	}
+	wg.Wait()
+}
+
+// readAt reads p at off of key (an object of size bytes) through the page
+// cache, or with direct ranged GETs when cached is false or the cache is off.
+func (r *remoteStore) readAt(key string, size int64, p []byte, off int64, cached bool) error {
+	if len(p) == 0 {
+		return nil
+	}
+	if off < 0 || off+int64(len(p)) > size {
+		return fmt.Errorf("remote: read %d+%d outside %s", off, len(p), key)
+	}
+	if !cached || remoteCacheBytes <= 0 {
+		for done := int64(0); done < int64(len(p)); {
+			n := min(int64(len(p))-done, remoteMaxGetBytes)
+			if err := r.getInto(context.Background(), key, size, off+done, [][]byte{p[done : done+n]}); err != nil {
+				return err
+			}
+			done += n
+		}
+		return nil
+	}
+	first, last := off/remotePageBytes, (off+int64(len(p))-1)/remotePageBytes
+	pages, owned := r.acquire(key, first, last)
+	if len(owned) > 0 {
+		r.fill(key, size, pages, owned, first)
+	}
+	for _, pg := range pages {
+		<-pg.ready
+		if pg.err != nil {
+			return pg.err
+		}
+		start := pg.k.idx * remotePageBytes
+		lo, hi := max(off, start), min(off+int64(len(p)), start+int64(len(pg.data)))
+		copy(p[lo-off:hi-off], pg.data[lo-start:hi-start])
+	}
+	return nil
+}
+
+// prefetch starts fetching the given [start, end) ranges of key into the
+// cache without waiting. Ranges closer than remoteGapBytes are merged, so one
+// GET carries several records; a store-wide budget of half the cache bounds
+// the bytes prefetched at once, and ranges past it are left to the reader.
+func (r *remoteStore) prefetch(key string, size int64, ranges [][2]int64) {
+	if remoteCacheBytes <= 0 || len(ranges) == 0 {
+		return
+	}
+	slices.SortFunc(ranges, func(a, b [2]int64) int { return cmp.Compare(a[0], b[0]) })
+	merged := ranges[:1]
+	for _, x := range ranges[1:] {
+		if m := &merged[len(merged)-1]; x[0] <= m[1]+remoteGapBytes {
+			m[1] = max(m[1], x[1])
+		} else {
+			merged = append(merged, x)
+		}
+	}
+	for _, x := range merged {
+		lo, hi := max(0, x[0]), min(size, x[1])
+		if lo >= hi {
+			continue
+		}
+		first, last := lo/remotePageBytes, (hi-1)/remotePageBytes
+		bytes := (last - first + 1) * remotePageBytes
+		if r.ahead.Add(bytes) > remoteCacheBytes/2 {
+			r.ahead.Add(-bytes)
+			return
+		}
+		pages, owned := r.acquire(key, first, last)
+		r.stats.PrefetchPages.Add(int64(len(owned)))
+		go func() {
+			defer r.ahead.Add(-bytes)
+			if len(owned) > 0 {
+				r.fill(key, size, pages, owned, first)
+			}
+		}()
+	}
+}
+
+// ---- remote bodies and the pack overlay --------------------------------------
+
+// remoteSidecar is <id>.remote: where an offloaded pack's bytes live.
+type remoteSidecar struct {
+	Version      int    `json:"version"`
+	ID           string `json:"id"`
+	Key          string `json:"key"`    // object key below the remote prefix
+	Offset       int64  `json:"offset"` // the pack's first byte in the object
+	Size         int64  `json:"size"`
+	IndexOffset  int64  `json:"index_offset"`
+	ObjectSize   int64  `json:"object_size"`
+	ObjectSHA256 string `json:"object_sha256"` // checked by reading the object back
+}
+
+func remoteObjectKeyOK(key string) bool {
+	if id, ok := strings.CutPrefix(key, "packs/"); ok {
+		return isPackFileName(id)
+	}
+	if id, ok := strings.CutPrefix(key, "bundles/"); ok {
+		id, ok = strings.CutSuffix(id, remoteBundleSuffix)
+		return ok && isPackFileName(id+packFileSuffix)
+	}
+	return false
+}
+
+func (c remoteSidecar) validate() error {
+	switch {
+	case c.Version != remoteSidecarVersion:
+		return fmt.Errorf("unsupported sidecar version %d", c.Version)
+	case !isPackFileName(c.ID + packFileSuffix):
+		return fmt.Errorf("invalid pack id %q", c.ID)
+	case !remoteObjectKeyOK(c.Key):
+		return fmt.Errorf("invalid object key %q", c.Key)
+	case c.Offset < 0 || c.Size < packHeaderSize+packFooterSize || c.Offset > c.ObjectSize-c.Size:
+		return errors.New("pack extent lies outside its object")
+	case c.IndexOffset < packHeaderSize || c.IndexOffset > c.Size-packFooterSize:
+		return errors.New("index offset out of range")
+	}
+	return nil
+}
+
+func readRemoteSidecar(path string) (remoteSidecar, error) {
+	var c remoteSidecar
+	data, err := readBoundedFile(path, 64<<10)
+	if err == nil {
+		err = json.Unmarshal(data, &c)
+	}
+	if err == nil {
+		err = c.validate()
+	}
+	if err != nil {
+		return c, fmt.Errorf("remote sidecar %s: %w", filepath.Base(path), err)
+	}
+	return c, nil
+}
+
+// remoteBody is a registered offloaded pack.
+type remoteBody struct {
+	root string
+	side remoteSidecar
+}
+
+// remoteBodies maps the path of every registered stub (exactly as
+// listPackInventory builds it) to its body; remoteBodyCount lets a store
+// that never offloaded skip the lookup.
+var (
+	remoteBodies    sync.Map
+	remoteBodyCount atomic.Int64
+)
+
+func registerRemoteBody(path string, b *remoteBody) {
+	if _, loaded := remoteBodies.Swap(path, b); !loaded {
+		remoteBodyCount.Add(1)
+	}
+}
+
+func unregisterRemoteBody(path string) {
+	if _, loaded := remoteBodies.LoadAndDelete(path); loaded {
+		remoteBodyCount.Add(-1)
+	}
+}
+
+func remoteBodyAt(path string) *remoteBody {
+	if remoteBodyCount.Load() == 0 {
+		return nil
+	}
+	if v, ok := remoteBodies.Load(path); ok {
+		return v.(*remoteBody)
+	}
+	return nil
+}
+
+func remoteSidecarPath(packPath string) string {
+	return strings.TrimSuffix(packPath, packFileSuffix) + remoteSidecarSuffix
+}
+
+// isRemoteStub reports whether the file at path begins with the stub magic.
+func isRemoteStub(path string) bool {
+	f, err := os.Open(path)
+	if err != nil {
+		return false
+	}
+	defer f.Close()
+	var m [4]byte
+	_, err = f.ReadAt(m[:], 0)
+	return err == nil && string(m[:]) == remoteStubMagic
+}
+
+// registerRemoteDir registers the live stubs of one packs directory (whose
+// entries the caller listed) and forgets any it registered earlier that are
+// gone. A sidecar beside a full pack (an offload that stopped before its
+// rename) or without a pack (a retirement that stopped before its rename) is
+// not live; `remote collect` resolves both.
+func registerRemoteDir(root, dir string, ents []os.DirEntry) {
+	live := map[string]bool{}
+	for _, e := range ents {
+		name, ok := strings.CutSuffix(e.Name(), remoteSidecarSuffix)
+		if !ok || e.IsDir() {
+			continue
+		}
+		path := filepath.Join(dir, name+packFileSuffix)
+		if !isRemoteStub(path) {
+			continue
+		}
+		side, err := readRemoteSidecar(filepath.Join(dir, e.Name()))
+		if err != nil || side.ID != name {
+			log.Printf("zeros3: offloaded pack %s is unreadable: %v", name, err)
+			continue
+		}
+		live[path] = true
+		if b := remoteBodyAt(path); b == nil || b.side != side || b.root != root {
+			registerRemoteBody(path, &remoteBody{root: root, side: side})
+		}
+	}
+	if remoteBodyCount.Load() == 0 {
+		return
+	}
+	prefix := dir + string(filepath.Separator)
+	remoteBodies.Range(func(k, _ any) bool {
+		if p := k.(string); strings.HasPrefix(p, prefix) && !live[p] {
+			unregisterRemoteBody(p)
+		}
+		return true
+	})
+}
+
+var canonicalPackHeader = func() (h [packHeaderSize]byte) { putPackHeader(h[:]); return }()
+
+// readAt overlays the remote body on the local stub (see the section comment).
+func (b *remoteBody) readAt(local *os.File, p []byte, off int64, cached bool) (int, error) {
+	size := b.side.Size
+	if off < 0 {
+		return 0, errors.New("pack: negative offset")
+	}
+	if off >= size {
+		return 0, io.EOF
+	}
+	want, tail := p, error(nil)
+	if off+int64(len(p)) > size {
+		want, tail = p[:size-off], io.EOF
+	}
+	remoteEnd := b.side.IndexOffset
+	if remoteIndexRemote {
+		remoteEnd = size
+	}
+	for n := 0; n < len(want); {
+		at, seg := off+int64(n), want[n:]
+		switch {
+		case at < packHeaderSize && !remoteIndexRemote:
+			n += copy(seg, canonicalPackHeader[at:])
+		case at < remoteEnd:
+			k := min(int64(len(seg)), remoteEnd-at)
+			st, err := remoteStoreFor(b.root)
+			if err == nil {
+				err = st.readAt(b.side.Key, b.side.ObjectSize, seg[:k], b.side.Offset+at, cached)
+			}
+			if err != nil {
+				return n, fmt.Errorf("pack %s: %w", b.side.ID, err)
+			}
+			n += int(k)
+		default:
+			k, err := local.ReadAt(seg, at)
+			n += k
+			if err != nil && n < len(want) {
+				return n, err
+			}
+		}
+	}
+	return len(want), tail
+}
+
+// packFile is an open pack file. For an offloaded pack it reads through the
+// remote overlay; otherwise it is the file itself.
+type packFile struct {
+	*os.File
+	body   *remoteBody
+	cached bool  // body reads use the page cache (false for whole-pack scans)
+	pos    int64 // Read/Seek position of an overlaid file
+}
+
+// openPack opens a pack for record reads; openPackScan for reading it whole.
+func openPack(path string) (*packFile, error)     { return openPackMode(path, true) }
+func openPackScan(path string) (*packFile, error) { return openPackMode(path, false) }
+
+func openPackMode(path string, cached bool) (*packFile, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	return &packFile{File: f, body: remoteBodyAt(path), cached: cached}, nil
+}
+
+func (f *packFile) ReadAt(p []byte, off int64) (int, error) {
+	if f.body == nil {
+		return f.File.ReadAt(p, off)
+	}
+	return f.body.readAt(f.File, p, off, f.cached)
+}
+
+func (f *packFile) Read(p []byte) (int, error) {
+	if f.body == nil {
+		return f.File.Read(p)
+	}
+	if len(p) > 0 && f.pos >= f.body.side.Size {
+		return 0, io.EOF
+	}
+	n, err := f.ReadAt(p, f.pos)
+	f.pos += int64(n)
+	if err == io.EOF && n > 0 {
+		err = nil
+	}
+	return n, err
+}
+
+func (f *packFile) Seek(offset int64, whence int) (int64, error) {
+	if f.body == nil {
+		return f.File.Seek(offset, whence)
+	}
+	switch whence {
+	case io.SeekStart:
+	case io.SeekCurrent:
+		offset += f.pos
+	case io.SeekEnd:
+		offset += f.body.side.Size
+	default:
+		return 0, errors.New("pack: bad whence")
+	}
+	if offset < 0 {
+		return 0, errors.New("pack: negative position")
+	}
+	f.pos = offset
+	return offset, nil
+}
+
+// WriteTo keeps io.Copy from reaching the stub through *os.File's own WriteTo.
+func (f *packFile) WriteTo(w io.Writer) (int64, error) {
+	if f.body == nil {
+		return f.File.WriteTo(w)
+	}
+	return io.Copy(w, struct{ io.Reader }{f})
+}
+
+// remoteRetireStub runs after a pack path was removed or replaced (from
+// packFDCache.unlinked): when the stub that was registered there is gone, its
+// sidecar is renamed to <id>.remote-retired so `remote collect` can delete the
+// object once it is safe. A failure leaves the sidecar beside no stub, which
+// collection also treats as retired.
+func remoteRetireStub(path string) {
+	b := remoteBodyAt(path)
+	if b == nil || isRemoteStub(path) {
+		return
+	}
+	unregisterRemoteBody(path)
+	side := remoteSidecarPath(path)
+	if err := os.Rename(side, strings.TrimSuffix(side, remoteSidecarSuffix)+remoteRetiredSuffix); err != nil && !os.IsNotExist(err) {
+		log.Printf("zeros3: retiring remote sidecar %s: %v", filepath.Base(side), err)
+		return
+	}
+	if err := syncDir(filepath.Dir(path)); err != nil {
+		log.Printf("zeros3: syncing %s: %v", filepath.Dir(path), err)
+	}
+}
+
+// remotePlan collects, per remote object, the byte ranges a reader will need
+// soon; flush starts their prefetch.
+type remotePlan struct {
+	ranges map[*remoteBody][][2]int64
+}
+
+func (p *remotePlan) add(b *remoteBody, off, end int64) {
+	if p.ranges == nil {
+		p.ranges = map[*remoteBody][][2]int64{}
+	}
+	p.ranges[b] = append(p.ranges[b], [2]int64{b.side.Offset + off, b.side.Offset + end})
+}
+
+func (p *remotePlan) flush() {
+	for b, rs := range p.ranges {
+		if st, err := remoteStoreFor(b.root); err == nil {
+			st.prefetch(b.side.Key, b.side.ObjectSize, rs)
+		}
+		delete(p.ranges, b)
+	}
+}
+
+// ---- offload, recall and collection ------------------------------------------
+
+// RemoteOffloadOptions selects and groups the cold packs one offload moves.
+type RemoteOffloadOptions struct {
+	Apply bool
+	// Packs smaller than BundleBelow travel in bundles of up to BundleTarget
+	// bytes, built only from packs adjacent in arrival order (file time, then
+	// id) within BundleSpan of each other, so a bundle holds one cohort.
+	BundleBelow, BundleTarget int64
+	BundleSpan                time.Duration
+	IDs                       []string // only these packs (default: every local cold pack)
+}
+
+// DefaultRemoteOffloadOptions are DF22's operating point.
+func DefaultRemoteOffloadOptions() RemoteOffloadOptions {
+	return RemoteOffloadOptions{BundleBelow: 1 << 20, BundleTarget: 8 << 20, BundleSpan: time.Hour}
+}
+
+// RemoteOffloadReport describes one offload.
+type RemoteOffloadReport struct {
+	DryRun       bool                `json:"dry_run"`
+	KeptMetadata int                 `json:"kept_metadata_packs"` // cold packs with live manifests stay local
+	Packs        int                 `json:"packs"`
+	Objects      int                 `json:"objects"`
+	Bundles      int                 `json:"bundles"`
+	PackBytes    int64               `json:"pack_bytes"`
+	ObjectBytes  int64               `json:"object_bytes"`
+	VerifyBytes  int64               `json:"verify_bytes"`
+	StubBytes    int64               `json:"stub_allocated_bytes"`
+	Remote       RemoteStatsSnapshot `json:"remote"`
+}
+
+type offloadMember struct {
+	info packInfo
+	mod  time.Time
+}
+
+// planRemoteObjects groups the candidate packs into objects (see
+// RemoteOffloadOptions); each group is one object.
+func planRemoteObjects(cands []offloadMember, opt RemoteOffloadOptions) [][]offloadMember {
+	slices.SortFunc(cands, func(a, b offloadMember) int {
+		return cmp.Or(a.mod.Compare(b.mod), cmp.Compare(a.info.id, b.info.id))
+	})
+	var groups [][]offloadMember
+	var cur []offloadMember
+	var curBytes int64
+	flush := func() {
+		if len(cur) > 0 {
+			groups = append(groups, cur)
+		}
+		cur, curBytes = nil, 0
+	}
+	for _, c := range cands {
+		if c.info.size >= opt.BundleBelow {
+			groups = append(groups, []offloadMember{c})
+			continue
+		}
+		if len(cur) > 0 && (curBytes+c.info.size > opt.BundleTarget || c.mod.Sub(cur[0].mod) > opt.BundleSpan) {
+			flush()
+		}
+		cur = append(cur, c)
+		curBytes += c.info.size
+	}
+	flush()
+	return groups
+}
+
+// remoteBundleTrailer is appended to a bundle so the object describes its
+// members without the local sidecars.
+type remoteBundleTrailer struct {
+	Members []remoteBundleMember `json:"members"`
+}
+
+type remoteBundleMember struct {
+	ID     string `json:"id"`
+	Offset int64  `json:"offset"`
+	Size   int64  `json:"size"`
+}
+
+// RemoteInit writes (or confirms) a store's REMOTE.json.
+func RemoteInit(storeDir string, cfg remoteConfig) error {
+	lock, err := acquireStoreLock(storeDir, true)
+	if err != nil {
+		return err
+	}
+	defer lock.release()
+	s, err := OpenStore(storeDir)
+	if err != nil {
+		return err
+	}
+	defer s.Close()
+	cfg.FormatVersion, cfg.StoreID = remoteConfigVersion, s.formatSnapshot().StoreID
+	if err := cfg.validate(); err != nil {
+		return err
+	}
+	if old, err := readRemoteConfig(s.root); err == nil && old != cfg && remoteBodyCount.Load() > 0 {
+		if old.Bucket != cfg.Bucket || old.Prefix != cfg.Prefix {
+			return errors.New("remote: the store has offloaded packs in another bucket or prefix; recall them first")
+		}
+	}
+	data, err := json.MarshalIndent(cfg, "", "  ")
+	if err != nil {
+		return err
+	}
+	if err := writeFileDurable(filepath.Join(s.root, "tmp"), filepath.Join(s.root, remoteConfigName), data); err != nil {
+		return err
+	}
+	remoteStores.Delete(filepath.Clean(s.root))
+	return syncDir(s.root)
+}
+
+// remoteOffload uploads the selected local cold packs (see the section
+// comment for the publication order).
+func (s *Store) remoteOffload(opt RemoteOffloadOptions) (RemoteOffloadReport, error) {
+	rep := RemoteOffloadReport{DryRun: !opt.Apply}
+	rs, err := remoteStoreFor(s.root)
+	if err != nil {
+		return rep, err
+	}
+	s.sealSegments()
+	// Packs holding live inline manifests stay local, so listing, HEAD and
+	// planning a GET never wait on the remote store.
+	rr, err := s.computeReachability(false)
+	if err != nil {
+		return rep, err
+	}
+	if !rr.OK() {
+		return rep, errors.New("remote offload: the live set is incomplete; run verify")
+	}
+	metadata := map[string]bool{}
+	for _, u := range s.packUsages(rr.live()) {
+		if u.LiveManifestRecords > 0 {
+			metadata[u.ID] = true
+		}
+	}
+	st := s.packSnap()
+	var cands []offloadMember
+	for _, p := range st.packs {
+		if p.tier != tierCold || p.open || remoteBodyAt(p.path) != nil || len(opt.IDs) > 0 && !slices.Contains(opt.IDs, p.id) {
+			continue
+		}
+		if metadata[p.id] {
+			rep.KeptMetadata++
+			continue
+		}
+		fi, err := os.Stat(p.path)
+		if err != nil {
+			return rep, err
+		}
+		cands = append(cands, offloadMember{info: p, mod: fi.ModTime()})
+	}
+	groups := planRemoteObjects(cands, opt)
+	for _, g := range groups {
+		rep.Packs += len(g)
+		rep.Objects++
+		if len(g) > 1 {
+			rep.Bundles++
+		}
+		for _, m := range g {
+			rep.PackBytes += m.info.size
+		}
+	}
+	if !opt.Apply || len(groups) == 0 {
+		return rep, nil
+	}
+	if err := s.prepareTier(tierCold); err != nil {
+		return rep, err
+	}
+	before := rs.snapshot()
+	for _, g := range groups {
+		size, verified, stubs, err := s.offloadObject(rs, g)
+		rep.ObjectBytes += size
+		rep.VerifyBytes += verified
+		rep.StubBytes += stubs
+		if err != nil {
+			return rep, err
+		}
+	}
+	rep.Remote = remoteStatsDelta(rs.snapshot(), before)
+	return rep, nil
+}
+
+func remoteStatsDelta(a, b RemoteStatsSnapshot) RemoteStatsSnapshot {
+	return RemoteStatsSnapshot{Gets: a.Gets - b.Gets, GetBytes: a.GetBytes - b.GetBytes, Puts: a.Puts - b.Puts, PutBytes: a.PutBytes - b.PutBytes,
+		Heads: a.Heads - b.Heads, Deletes: a.Deletes - b.Deletes, Lists: a.Lists - b.Lists, Posts: a.Posts - b.Posts, Retries: a.Retries - b.Retries,
+		Failures: a.Failures - b.Failures, PageHits: a.PageHits - b.PageHits, PageMisses: a.PageMisses - b.PageMisses,
+		Evictions: a.Evictions - b.Evictions, PrefetchPages: a.PrefetchPages - b.PrefetchPages, Waits: a.Waits - b.Waits, CacheBytes: a.CacheBytes}
+}
+
+// offloadObject uploads one group as one object, verifies it, and publishes
+// each member's sidecar and stub.
+func (s *Store) offloadObject(rs *remoteStore, g []offloadMember) (size, verified, stubs int64, err error) {
+	var readers []io.Reader
+	var files []*os.File
+	defer func() {
+		for _, f := range files {
+			f.Close()
+		}
+	}()
+	members := make([]remoteBundleMember, len(g))
+	for i, m := range g {
+		f, err := os.Open(m.info.path)
+		if err != nil {
+			return 0, 0, 0, err
+		}
+		files = append(files, f)
+		readers = append(readers, io.NewSectionReader(f, 0, m.info.size))
+		members[i] = remoteBundleMember{ID: m.info.id, Offset: size, Size: m.info.size}
+		size += m.info.size
+	}
+	if len(g) > 1 {
+		trailer, err := json.Marshal(remoteBundleTrailer{Members: members})
+		if err != nil {
+			return 0, 0, 0, err
+		}
+		trailer = binary.LittleEndian.AppendUint64(trailer, uint64(len(trailer)))
+		trailer = append(trailer, remoteBundleMagic...)
+		readers = append(readers, bytes.NewReader(trailer))
+		size += int64(len(trailer))
+	}
+	// The object's SHA-256 names a bundle; a single pack keeps its id.
+	h := sha256.New()
+	if _, err := io.Copy(h, io.MultiReader(readers...)); err != nil {
+		return size, 0, 0, err
+	}
+	sum := hex.EncodeToString(h.Sum(nil))
+	key := "packs/" + g[0].info.id + packFileSuffix
+	if len(g) > 1 {
+		key = "bundles/" + sum + remoteBundleSuffix
+	}
+	for _, r := range readers {
+		r.(io.Seeker).Seek(0, io.SeekStart)
+	}
+	fireTestHook(hookRemoteBeforeUpload)
+	if err := rs.upload(context.Background(), key, io.MultiReader(readers...), size); err != nil {
+		return size, 0, 0, err
+	}
+	fireTestHook(hookRemoteAfterUpload)
+	// Verification reads the stored object back; neither the ETag nor the
+	// endpoint's own checksum stands in for it.
+	if got, err := rs.head(context.Background(), key); err != nil || got != size {
+		return size, 0, 0, fmt.Errorf("remote: %s is %d bytes after upload, want %d (%v)", key, got, size, err)
+	}
+	var vh hash.Hash
+	if err := rs.stream(context.Background(), key, size, func() io.Writer { vh = sha256.New(); return vh }); err != nil {
+		return size, size, 0, err
+	}
+	if hex.EncodeToString(vh.Sum(nil)) != sum {
+		return size, size, 0, fmt.Errorf("remote: %s read back with a different SHA-256; nothing was published", key)
+	}
+	fireTestHook(hookRemoteVerified)
+	if err := s.ensureFeature(remotePackFeature); err != nil {
+		return size, size, 0, err
+	}
+	dir := tierPackDir(s.root, tierCold)
+	for i, m := range g {
+		id, err := readPackIndexIdentity(files[i], m.info.size)
+		if err != nil {
+			return size, size, stubs, err
+		}
+		side := remoteSidecar{Version: remoteSidecarVersion, ID: m.info.id, Key: key, Offset: members[i].Offset, Size: m.info.size,
+			IndexOffset: int64(id.offset), ObjectSize: size, ObjectSHA256: sum}
+		data, err := json.Marshal(side)
+		if err != nil {
+			return size, size, stubs, err
+		}
+		if err := writeFileDurable(tierTmpDir(s.root, tierCold), remoteSidecarPath(m.info.path), data); err != nil {
+			return size, size, stubs, err
+		}
+		fireTestHook(hookRemoteAfterSidecar)
+		stub, err := writeRemoteStub(tierTmpDir(s.root, tierCold), files[i], side)
+		if err != nil {
+			return size, size, stubs, err
+		}
+		body := &remoteBody{root: s.root, side: side}
+		if err := checkRemoteStub(stub, body, id); err != nil {
+			os.Remove(stub)
+			return size, size, stubs, err
+		}
+		if err := s.fds.unlinked(func() error { return os.Rename(stub, m.info.path) }, m.info.path); err != nil {
+			os.Remove(stub)
+			return size, size, stubs, err
+		}
+		registerRemoteBody(m.info.path, body)
+		fireTestHook(hookRemoteAfterStub)
+		if err := syncDir(dir); err != nil {
+			return size, size, stubs, err
+		}
+		stubs += allocatedBytes(m.info.path)
+	}
+	return size, size, stubs, nil
+}
+
+// writeRemoteStub stages the sparse stub of the pack open as src: the stub
+// magic, a hole over the body, and the pack's index and footer.
+func writeRemoteStub(tmpDir string, src *os.File, side remoteSidecar) (string, error) {
+	f, err := os.CreateTemp(tmpDir, "stub-*.tmp")
+	if err != nil {
+		return "", err
+	}
+	fail := func(err error) (string, error) {
+		f.Close()
+		os.Remove(f.Name())
+		return "", err
+	}
+	hdr := canonicalPackHeader
+	copy(hdr[:4], remoteStubMagic)
+	if _, err := f.WriteAt(hdr[:], 0); err != nil {
+		return fail(err)
+	}
+	if err := f.Truncate(side.Size); err != nil {
+		return fail(err)
+	}
+	tail := io.NewSectionReader(src, side.IndexOffset, side.Size-side.IndexOffset)
+	if _, err := io.Copy(io.NewOffsetWriter(f, side.IndexOffset), tail); err != nil {
+		return fail(err)
+	}
+	if err := f.Sync(); err != nil {
+		return fail(err)
+	}
+	if err := f.Close(); err != nil {
+		os.Remove(f.Name())
+		return "", err
+	}
+	return f.Name(), nil
+}
+
+// checkRemoteStub proves a staged stub reads, through the overlay, as the
+// pack it replaces: the same identity, and its first record from the object.
+func checkRemoteStub(path string, body *remoteBody, want packIndexIdentity) error {
+	f, err := os.Open(path)
+	if err != nil {
+		return err
+	}
+	pf := &packFile{File: f, body: body}
+	defer pf.Close()
+	got, err := readPackIndexIdentity(pf, body.side.Size)
+	if err != nil || got != want {
+		return fmt.Errorf("remote: stub of %s does not read as its pack (%v)", body.side.ID, err)
+	}
+	entries, _, err := readPackLayout(pf, body.side.Size)
+	if err != nil {
+		return err
+	}
+	if len(entries) > 0 {
+		e := entries[0]
+		buf := make([]byte, packRecordHeaderSize+int(e.stored))
+		if _, err := pf.ReadAt(buf, int64(e.off)-packRecordHeaderSize); err != nil {
+			return err
+		}
+		if _, err := decodePackPayload(e.codec, buf[packRecordHeaderSize:], e.logical, e.sha, nil); err != nil && e.codec != packCodecDict && e.codec != packCodecPreset {
+			return fmt.Errorf("remote: first record of %s does not verify through the object: %w", body.side.ID, err)
+		}
+	}
+	return nil
+}
+
+// allocatedBytes is the disk space a file holds (its blocks), 0 if unknown.
+func allocatedBytes(path string) int64 {
+	fi, err := os.Stat(path)
+	if err != nil {
+		return 0
+	}
+	if st, ok := fi.Sys().(*syscall.Stat_t); ok {
+		return st.Blocks * 512
+	}
+	return 0
+}
+
+// upload stores r (size bytes) under key: one PUT up to remotePartBytes, a
+// multipart upload above, with remoteUploadParts parts in flight. A failed
+// multipart upload is aborted; one abandoned by a crash is aborted by collect.
+func (rs *remoteStore) upload(ctx context.Context, key string, r io.Reader, size int64) error {
+	if size <= remotePartBytes {
+		data := make([]byte, size)
+		if _, err := io.ReadFull(r, data); err != nil {
+			return err
+		}
+		_, err := rs.put(ctx, key, "", data)
+		return err
+	}
+	var created struct {
+		UploadID string `xml:"UploadId"`
+	}
+	if err := rs.post(ctx, key, "uploads", nil, &created); err != nil {
+		return err
+	}
+	if created.UploadID == "" {
+		return errors.New("remote: multipart upload returned no id")
+	}
+	id := url.QueryEscape(created.UploadID)
+	type part struct {
+		Number int    `xml:"PartNumber"`
+		ETag   string `xml:"ETag"`
+	}
+	nparts := int((size + remotePartBytes - 1) / remotePartBytes)
+	parts := make([]part, nparts)
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	var (
+		wg    sync.WaitGroup
+		mu    sync.Mutex
+		first error
+		slots = make(chan struct{}, remoteUploadParts)
+	)
+	fail := func(err error) {
+		mu.Lock()
+		if first == nil {
+			first = err
+			cancel()
+		}
+		mu.Unlock()
+	}
+	for i := range nparts {
+		slots <- struct{}{}
+		if ctx.Err() != nil {
+			<-slots
+			break
+		}
+		buf := make([]byte, min(remotePartBytes, size-int64(i)*remotePartBytes))
+		if _, err := io.ReadFull(r, buf); err != nil {
+			<-slots
+			fail(err)
+			break
+		}
+		wg.Add(1)
+		go func() {
+			defer func() { <-slots; wg.Done() }()
+			etag, err := rs.put(ctx, key, fmt.Sprintf("partNumber=%d&uploadId=%s", i+1, id), buf)
+			if err != nil {
+				fail(err)
+				return
+			}
+			parts[i] = part{Number: i + 1, ETag: etag}
+		}()
+	}
+	wg.Wait()
+	if first == nil {
+		fireTestHook(hookRemoteBeforeComplete)
+		body, err := xml.Marshal(struct {
+			XMLName xml.Name `xml:"CompleteMultipartUpload"`
+			Parts   []part   `xml:"Part"`
+		}{Parts: parts})
+		if err == nil {
+			var done struct {
+				Key string `xml:"Key"`
+			}
+			err = rs.post(context.Background(), key, "uploadId="+id, body, &done)
+		}
+		if err == nil {
+			return nil
+		}
+		first = err
+	}
+	if err := rs.del(context.Background(), key, "uploadId="+id); err != nil {
+		log.Printf("zeros3: aborting multipart upload of %s: %v", key, err)
+	}
+	return first
+}
+
+// RemoteRecallReport describes one recall.
+type RemoteRecallReport struct {
+	DryRun bool  `json:"dry_run"`
+	Packs  int   `json:"packs"`
+	Bytes  int64 `json:"bytes"`
+}
+
+// remoteRecall brings offloaded packs back: the whole pack is rebuilt locally
+// through the overlay, verified exactly, and renamed over its stub, which
+// retires the sidecar.
+func (s *Store) remoteRecall(ids []string, apply bool) (RemoteRecallReport, error) {
+	rep := RemoteRecallReport{DryRun: !apply}
+	for _, p := range s.packSnap().packs {
+		b := remoteBodyAt(p.path)
+		if b == nil || len(ids) > 0 && !slices.Contains(ids, p.id) {
+			continue
+		}
+		rep.Packs++
+		rep.Bytes += p.size
+		if !apply {
+			continue
+		}
+		in, err := openPackScan(p.path)
+		if err != nil {
+			return rep, err
+		}
+		out, err := os.CreateTemp(tierTmpDir(s.root, p.tier), "recall-*.tmp")
+		if err == nil {
+			_, err = io.Copy(out, in)
+			if err == nil {
+				err = out.Sync()
+			}
+			if cerr := out.Close(); err == nil {
+				err = cerr
+			}
+		}
+		in.Close()
+		if err == nil {
+			var info packInfo
+			if info, _, err = verifyPackFile(out.Name()); err == nil && info.id != p.id {
+				err = fmt.Errorf("recalled pack names %s", info.id)
+			}
+		}
+		if err != nil {
+			if out != nil {
+				os.Remove(out.Name())
+			}
+			return rep, fmt.Errorf("remote: recalling %s: %w", p.id, err)
+		}
+		if err := s.fds.unlinked(func() error { return os.Rename(out.Name(), p.path) }, p.path); err != nil {
+			os.Remove(out.Name())
+			return rep, err
+		}
+		if err := syncDir(filepath.Dir(p.path)); err != nil {
+			return rep, err
+		}
+	}
+	return rep, nil
+}
+
+// RemoteCollectReport describes one collection.
+type RemoteCollectReport struct {
+	DryRun          bool     `json:"dry_run"`
+	LiveObjects     int      `json:"live_objects"`
+	Deleted         []string `json:"deleted"`
+	Kept            int      `json:"kept_in_grace"`
+	PendingCleared  int      `json:"pending_sidecars_cleared"`
+	AbortedUploads  int      `json:"aborted_uploads"`
+	RetiredSidecars int      `json:"retired_sidecars_removed"`
+}
+
+// remoteCollect deletes remote objects no live sidecar names once they are
+// older than grace (retired sidecars count from their retirement, orphans from
+// their upload), clears sidecars of offloads that never reached their stub,
+// and aborts abandoned multipart uploads. It deletes nothing when any sidecar
+// cannot be read or the listing fails.
+func (s *Store) remoteCollect(grace time.Duration, apply bool) (RemoteCollectReport, error) {
+	rep := RemoteCollectReport{DryRun: !apply}
+	rs, err := remoteStoreFor(s.root)
+	if err != nil {
+		return rep, err
+	}
+	dir := tierPackDir(s.root, tierCold)
+	ents, err := os.ReadDir(dir)
+	if err != nil && !os.IsNotExist(err) {
+		return rep, err
+	}
+	now := time.Now()
+	live := map[string]bool{}
+	retired := map[string]time.Time{} // key -> newest retirement
+	var retiredFiles []string
+	for _, e := range ents {
+		name := e.Name()
+		switch {
+		case strings.HasSuffix(name, remoteSidecarSuffix):
+			side, err := readRemoteSidecar(filepath.Join(dir, name))
+			if err != nil {
+				return rep, fmt.Errorf("remote collect: %w; nothing deleted", err)
+			}
+			pack := filepath.Join(dir, side.ID+packFileSuffix)
+			if isRemoteStub(pack) {
+				live[side.Key] = true
+				continue
+			}
+			if _, err := os.Stat(pack); err == nil { // a full pack: the offload never published its stub
+				rep.PendingCleared++
+				if apply {
+					if err := os.Remove(filepath.Join(dir, name)); err != nil {
+						return rep, err
+					}
+				}
+				continue
+			}
+			retired[side.Key] = now // its stub is gone: retired from now on
+			retiredFiles = append(retiredFiles, filepath.Join(dir, name))
+		case strings.HasSuffix(name, remoteRetiredSuffix):
+			side, err := readRemoteSidecar(filepath.Join(dir, name))
+			if err != nil {
+				return rep, fmt.Errorf("remote collect: %w; nothing deleted", err)
+			}
+			fi, err := e.Info()
+			if err != nil {
+				return rep, err
+			}
+			if t := fi.ModTime(); t.After(retired[side.Key]) {
+				retired[side.Key] = t
+			}
+			retiredFiles = append(retiredFiles, filepath.Join(dir, name))
+		}
+	}
+	rep.LiveObjects = len(live)
+	objects, err := rs.list(context.Background(), "")
+	if err != nil {
+		return rep, fmt.Errorf("remote collect: %w; nothing deleted", err)
+	}
+	remaining := map[string]bool{}
+	for _, o := range objects {
+		if live[o.Key] || !remoteObjectKeyOK(o.Key) {
+			continue
+		}
+		since := o.LastModified
+		if t, ok := retired[o.Key]; ok && t.After(since) {
+			since = t
+		}
+		if now.Sub(since) < grace {
+			rep.Kept++
+			remaining[o.Key] = true
+			continue
+		}
+		rep.Deleted = append(rep.Deleted, o.Key)
+		if apply {
+			if err := rs.del(context.Background(), o.Key, ""); err != nil {
+				return rep, err
+			}
+		}
+	}
+	for _, f := range retiredFiles {
+		side, err := readRemoteSidecar(f)
+		if err != nil || remaining[side.Key] || !apply {
+			continue
+		}
+		if err := os.Remove(f); err == nil {
+			rep.RetiredSidecars++
+		}
+	}
+	if apply {
+		if err := syncDir(dir); err != nil && !os.IsNotExist(err) {
+			return rep, err
+		}
+	}
+	n, err := rs.abortStaleUploads(grace, apply)
+	rep.AbortedUploads = n
+	return rep, err
+}
+
+// abortStaleUploads aborts multipart uploads under the prefix older than
+// grace. An endpoint without ListMultipartUploads is left alone.
+func (rs *remoteStore) abortStaleUploads(grace time.Duration, apply bool) (int, error) {
+	var out struct {
+		Uploads []struct {
+			Key       string `xml:"Key"`
+			UploadID  string `xml:"UploadId"`
+			Initiated string `xml:"Initiated"`
+		} `xml:"Upload"`
+	}
+	q := url.Values{"uploads": {""}, "prefix": {rs.fullKey("")}}
+	u := strings.TrimRight(rs.cfg.Endpoint, "/") + "/" + rs.cfg.Bucket + "?" + q.Encode()
+	supported := true
+	err := rs.do(context.Background(), "list uploads", http.MethodGet, u, nil, nil, func(resp *http.Response) error {
+		data, err := readPeerBody(resp, 16<<20)
+		if err != nil {
+			return remoteRetryable{err}
+		}
+		if resp.StatusCode != http.StatusOK {
+			supported = false
+			return nil
+		}
+		return xml.Unmarshal(data, &out)
+	})
+	if err != nil || !supported {
+		return 0, err
+	}
+	n := 0
+	for _, up := range out.Uploads {
+		t, err := time.Parse(time.RFC3339, up.Initiated)
+		key := strings.TrimPrefix(strings.TrimPrefix(up.Key, strings.Trim(rs.cfg.Prefix, "/")), "/")
+		if err != nil || time.Since(t) < grace || !remoteObjectKeyOK(key) {
+			continue
+		}
+		n++
+		if apply {
+			if err := rs.del(context.Background(), key, "uploadId="+url.QueryEscape(up.UploadID)); err != nil {
+				return n, err
+			}
+		}
+	}
+	return n, nil
+}
+
+// RemoteStatusResult summarizes a store's remote placement.
+type RemoteStatusResult struct {
+	Configured    bool                `json:"configured"`
+	Endpoint      string              `json:"endpoint,omitempty"`
+	Bucket        string              `json:"bucket,omitempty"`
+	Prefix        string              `json:"prefix,omitempty"`
+	RemotePacks   int                 `json:"remote_packs"`
+	RemoteObjects int                 `json:"remote_objects"`
+	RemoteBytes   int64               `json:"remote_pack_bytes"`
+	StubBytes     int64               `json:"stub_allocated_bytes"`
+	LocalCold     int                 `json:"local_cold_packs"`
+	Retired       int                 `json:"retired_sidecars"`
+	Stats         RemoteStatsSnapshot `json:"stats"`
+}
+
+func (s *Store) remoteStatus() RemoteStatusResult {
+	var res RemoteStatusResult
+	if cfg, err := readRemoteConfig(s.root); err == nil {
+		res.Configured, res.Endpoint, res.Bucket, res.Prefix = true, cfg.Endpoint, cfg.Bucket, cfg.Prefix
+	}
+	objects := map[string]bool{}
+	for _, p := range s.packSnap().packs {
+		if b := remoteBodyAt(p.path); b != nil {
+			res.RemotePacks++
+			res.RemoteBytes += p.size
+			res.StubBytes += allocatedBytes(p.path)
+			objects[b.side.Key] = true
+		} else if p.tier == tierCold {
+			res.LocalCold++
+		}
+	}
+	res.RemoteObjects = len(objects)
+	if ents, err := os.ReadDir(tierPackDir(s.root, tierCold)); err == nil {
+		for _, e := range ents {
+			if strings.HasSuffix(e.Name(), remoteRetiredSuffix) {
+				res.Retired++
+			}
+		}
+	}
+	if rs, err := remoteStoreFor(s.root); err == nil {
+		res.Stats = rs.snapshot()
+	}
+	return res
+}
+
+const (
+	hookRemoteBeforeUpload   = "remote-before-upload"
+	hookRemoteAfterUpload    = "remote-after-upload"
+	hookRemoteBeforeComplete = "remote-before-complete"
+	hookRemoteVerified       = "remote-verified"
+	hookRemoteAfterSidecar   = "remote-after-sidecar"
+	hookRemoteAfterStub      = "remote-after-stub"
+)
+
+// runRemote is `zeros3 remote init|offload|recall|collect|status`. Every
+// subcommand but status takes the store exclusively, like `tier move`.
+func runRemote(args []string) {
+	usage := "usage: zeros3 remote init -store DIR -endpoint URL -bucket NAME [-prefix P] [-region R]\n" +
+		"       zeros3 remote offload -store DIR [-pack ID ...] [-bundle-below BYTES] [-bundle-target BYTES] [-apply] [-json]\n" +
+		"       zeros3 remote recall -store DIR [-pack ID ...] [-apply] [-json]\n" +
+		"       zeros3 remote collect -store DIR [-grace DURATION] [-apply] [-json]\n" +
+		"       zeros3 remote status -store DIR [-json]\n" +
+		"credentials: ZEROS3_REMOTE_ACCESS_KEY_ID, ZEROS3_REMOTE_SECRET_ACCESS_KEY"
+	if len(args) == 0 || !slices.Contains([]string{"init", "offload", "recall", "collect", "status"}, args[0]) {
+		fmt.Fprintln(os.Stderr, usage)
+		os.Exit(2)
+	}
+	cmd := args[0]
+	fs := flag.NewFlagSet("remote "+cmd, flag.ExitOnError)
+	storeDir := fs.String("store", "./zeros3-data", "path to the store directory")
+	asJSON := fs.Bool("json", false, "emit JSON")
+	apply := fs.Bool("apply", false, "make the change (default: dry-run)")
+	var ids packIDList
+	fs.Var(&ids, "pack", "pack id (repeatable)")
+	endpoint := fs.String("endpoint", "", "S3-compatible endpoint base URL")
+	bucket := fs.String("bucket", "", "bucket holding offloaded bodies")
+	prefix := fs.String("prefix", "", "key prefix inside the bucket")
+	region := fs.String("region", defaultRegion, "SigV4 region")
+	def := DefaultRemoteOffloadOptions()
+	below := fs.Int64("bundle-below", def.BundleBelow, "bundle cold packs smaller than this (0: never)")
+	target := fs.Int64("bundle-target", def.BundleTarget, "largest bundle")
+	grace := fs.Duration("grace", remoteGrace, "keep unreferenced objects at least this long")
+	fs.Parse(args[1:])
+	emit := func(v any) {
+		enc := json.NewEncoder(os.Stdout)
+		if !*asJSON {
+			fmt.Fprintf(os.Stdout, "ZeroS3 remote %s\n", cmd)
+		}
+		enc.SetIndent("", "  ")
+		if err := enc.Encode(v); err != nil {
+			log.Fatalf("zeros3: %v", err)
+		}
+	}
+	fail := func(err error) {
+		if errors.Is(err, errGCStoreInUse) {
+			fmt.Fprintf(os.Stderr, "zeros3: remote %s: %v -- it requires exclusive access; stop `zeros3 serve` first\n", cmd, err)
+		} else {
+			fmt.Fprintf(os.Stderr, "zeros3: remote %s: %v\n", cmd, err)
+		}
+		os.Exit(1)
+	}
+	if cmd == "init" {
+		if err := RemoteInit(*storeDir, remoteConfig{Endpoint: *endpoint, Bucket: *bucket, Prefix: *prefix, Region: *region}); err != nil {
+			fail(err)
+		}
+		fmt.Fprintln(os.Stdout, "ZeroS3 remote init: configured")
+		return
+	}
+	if cmd == "status" {
+		s, err := OpenStoreSharedPrefix(*storeDir)
+		if err != nil {
+			fail(err)
+		}
+		defer s.Close()
+		emit(s.remoteStatus())
+		return
+	}
+	lock, err := acquireStoreLock(*storeDir, true)
+	if err != nil {
+		fail(err)
+	}
+	defer lock.release()
+	s, err := OpenStore(*storeDir)
+	if err != nil {
+		fail(err)
+	}
+	defer s.Close()
+	switch cmd {
+	case "offload":
+		opt := def
+		opt.Apply, opt.IDs, opt.BundleBelow, opt.BundleTarget = *apply, ids, *below, *target
+		res, err := s.remoteOffload(opt)
+		if err != nil {
+			fail(err)
+		}
+		emit(res)
+	case "recall":
+		res, err := s.remoteRecall(ids, *apply)
+		s.reloadPacks()
+		if err != nil {
+			fail(err)
+		}
+		emit(res)
+	case "collect":
+		res, err := s.remoteCollect(*grace, *apply)
+		if err != nil {
+			fail(err)
+		}
+		emit(res)
+	}
+}
+
+// =============================================================================
 // 14. Streaming object reads (full and ranged GET)
 //
 // A GET walks the manifest's chunk list and reads only the CAS chunks that
@@ -34955,6 +36788,7 @@ func (p *pipeReader) fill() {
 		i, start := pl.idx, pl.offset
 		t := &pipeTask{first: i, n: 1, done: make(chan struct{})}
 		if sums, locs, ok := pl.planOnly(i, p.m.sum(i), start); ok {
+			pl.prefetchRemote(i)
 			t.sums, t.locs, t.n = sums, locs, len(sums)
 		} else {
 			t.sums = [][32]byte{p.m.sum(i)}
@@ -35131,6 +36965,12 @@ type manifestReader struct {
 	qh   int
 	sums [][32]byte // scratch for planning a run
 	locs []packLoc
+
+	// Remote prefetch (section 13g): chunks before ahead are planned; the next
+	// plan starts once the reader reaches aheadMid.
+	ahead, aheadMid int
+	remotes         map[int32]*remoteBody // per pack number; nil when local
+	plan            remotePlan
 }
 
 type runChunk struct {
@@ -35225,6 +37065,7 @@ func (m *manifestReader) chunk(i int, sum [32]byte, chunkStart int64) ([]byte, e
 			return data, nil
 		}
 		if m.planRun(i, sum, chunkStart) {
+			m.prefetchRemote(i)
 			m.fetchRun(i)
 		}
 	}
@@ -35244,6 +37085,44 @@ func (m *manifestReader) chunk(i int, sum [32]byte, chunkStart int64) ([]byte, e
 		m.cc.offer(&sum, data, m.epoch)
 	}
 	return data, err
+}
+
+// prefetchRemote hands the remote byte ranges of the primaries of the next
+// remoteAheadBytes of the requested range, from chunk i on, to their stores'
+// prefetch (section 13g), once per half window. Local packs cost one locator
+// lookup per chunk planned; a store that never offloaded returns at once.
+func (m *manifestReader) prefetchRemote(i int) {
+	if remoteBodyCount.Load() == 0 || i < m.aheadMid {
+		return
+	}
+	j, half := max(i, m.ahead), -1
+	var planned int64
+	for ; j < m.m.chunkCount() && m.m.start(j) <= m.rng.end && planned < remoteAheadBytes; j++ {
+		length := m.m.length(j)
+		if planned += length; half < 0 && planned >= remoteAheadBytes/2 {
+			half = j
+		}
+		loc, ok := m.primary(m.m.sum(j), length)
+		if !ok {
+			continue
+		}
+		b, seen := m.remotes[loc.pack]
+		if !seen {
+			if m.remotes == nil {
+				m.remotes = map[int32]*remoteBody{}
+			}
+			b = remoteBodyAt(m.pr.st.packs[loc.pack].path)
+			m.remotes[loc.pack] = b
+		}
+		if b != nil {
+			m.plan.add(b, int64(loc.off)-packRecordHeaderSize, int64(loc.off)+int64(loc.stored))
+		}
+	}
+	m.ahead, m.aheadMid = j, j
+	if half >= 0 {
+		m.aheadMid = half
+	}
+	m.plan.flush()
 }
 
 // span serves [lo, hi) of chunk i, a part of it, from the blocks of a restartable
@@ -100740,7 +102619,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != manifestBinFeature && x != journalBinFeature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != manifestBinFeature && x != journalBinFeature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature {
 			return x
 		}
 	}
@@ -107223,6 +109102,8 @@ func main() {
 		runScrub(args)
 	case "tier":
 		runTier(args)
+	case "remote":
+		runRemote(args)
 	case "probe":
 		runProbe(args)
 	case "doctor":
