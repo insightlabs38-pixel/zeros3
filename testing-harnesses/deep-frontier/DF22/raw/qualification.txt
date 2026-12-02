@@ -1,0 +1,17 @@
+revision 532968da53742809e1652bf20280799f2f35e2fc
+go.mod require directives: 0
+CGO_ENABLED=0 go build -trimpath zeros3.go: ok
+== FuzzDF22ContentRange 60s
+PASS
+ok  	zeros3	61.028s
+== FuzzDF22Sidecar 60s
+PASS
+ok  	zeros3	60.157s
+FuzzDF22Sidecar -v 20s: fuzz: elapsed: 21s, execs: 215535 (11182/sec), new interesting: 9 (total: 152) (ContentRange); sidecar 20s: 180498 execs
+FuzzDF22Sidecar -v 20s: fuzz: elapsed: 20s, execs: 180498 (7682/sec), new interesting: 28 (total: 379)
+
+== race (go test -race -count=1 -run '^(TestDF22Remote|TestDF22NativeWindow|TestPackCompression|TestRepack|TestTier|TestP2|TestFB03_Loc|TestFB03_FD|TestDF21Locator|TestFB08|TestFB16)' .), 547 s
+0 DATA RACE reports. One FAIL: TestFB08NativeWireSelection (timing assertion: wire
+compression must beat raw on a 10 Mbit throttle; under -race the probe is too slow).
+The same test fails identically under -race at the pre-DF22 baseline d0f476c and passes
+without -race at both revisions: pre-existing, not a DF22 regression.
