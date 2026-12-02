@@ -1,0 +1,254 @@
+package main
+
+import (
+	"bytes"
+	"math/rand/v2"
+	"net/http/httptest"
+	"os"
+	"slices"
+	"testing"
+)
+
+// DF23 phase A: authenticated partial reads of remote pack bodies.
+
+// df23Offload offloads every cold pack of dir through proxy (or the endpoint
+// itself) and returns the open store.
+func df23Offload(t *testing.T, dir string, r *df22Remote, endpoint string) *Store {
+	t.Helper()
+	if endpoint == "" {
+		endpoint = r.url
+	}
+	if err := RemoteInit(dir, remoteConfig{Endpoint: endpoint, Bucket: r.bucket, Region: "us-east-1"}); err != nil {
+		t.Fatal(err)
+	}
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	opt := DefaultRemoteOffloadOptions()
+	opt.Apply = true
+	if _, err := s.remoteOffload(opt); err != nil {
+		t.Fatal(err)
+	}
+	return s
+}
+
+// df23Ranges reads n random ranges of size each from every body and checks them;
+// it returns the remote GET bytes the reads cost.
+func df23Ranges(t *testing.T, s *Store, bodies map[string][]byte, n int, size int64) int64 {
+	t.Helper()
+	rs, err := remoteStoreFor(s.root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	before := rs.snapshot()
+	rng := rand.New(rand.NewPCG(23, uint64(size)))
+	for _, key := range slices.Sorted(func(y func(string) bool) {
+		for k := range bodies {
+			if !y(k) {
+				return
+			}
+		}
+	}) {
+		want := bodies[key]
+		for range n {
+			off := rng.Int64N(int64(len(want)) - size)
+			_, _, got, err := s.GetObjectRange("b", key, byteRange{off, off + size - 1})
+			if err != nil || !bytes.Equal(got, want[off:off+size]) {
+				t.Fatalf("%s: range %d+%d inexact (%v)", key, off, size, err)
+			}
+		}
+	}
+	return remoteStatsDelta(rs.snapshot(), before).GetBytes
+}
+
+// TestDF23RemoteSpanRaw: raw records of an offloaded pack serve 4 KiB ranges
+// from the covered 16 KiB blocks, verified against the stub's read index,
+// instead of fetching whole chunks; a stub without one reads whole records.
+func TestDF23RemoteSpanRaw(t *testing.T) {
+	r := newDF22Remote(t)
+	dir, bodies := df22Store(t, 6, 1_200_000)
+	s := df23Offload(t, dir, r, "")
+	defer s.Close()
+	var indexed int
+	for _, p := range s.packSnap().packs {
+		if b := remoteBodyAt(p.path); b != nil && b.side.ReadIndexBytes > 0 {
+			indexed++
+			if b.readIndex(p.path) == nil {
+				t.Fatalf("pack %s: read index does not load", p.id)
+			}
+		}
+	}
+	if indexed == 0 {
+		t.Fatal("no offloaded pack has a read index")
+	}
+	const reads = 4
+	got := df23Ranges(t, s, bodies, reads, 4096)
+	perRead := got / int64(reads*len(bodies))
+	if perRead > 2*remotePageBytes {
+		t.Fatalf("4 KiB ranges fetched %d bytes each, want at most two pages", perRead)
+	}
+	df22ReadAll(t, s, bodies)
+	s.Close()
+
+	// The DF22 behavior, for comparison: drop the read indexes from the sidecars.
+	for _, p := range s.packSnap().packs {
+		if b := remoteBodyAt(p.path); b != nil {
+			b.side.ReadIndexBytes, b.side.ReadIndexSHA256 = 0, ""
+		}
+	}
+	remoteStores.Delete(dir) // fresh, cold page cache
+	s2, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s2.Close()
+	for _, p := range s2.packSnap().packs {
+		if b := remoteBodyAt(p.path); b != nil {
+			b.side.ReadIndexBytes = 0
+		}
+	}
+	whole := df23Ranges(t, s2, bodies, reads, 4096) / int64(reads*len(bodies))
+	t.Logf("4 KiB range: %d remote bytes per read with the read index, %d without", perRead, whole)
+	if whole < 2*perRead {
+		t.Fatalf("read index saved too little: %d vs %d bytes", perRead, whole)
+	}
+}
+
+// TestDF23RemoteSpanFaults: a corrupt remote block never reaches the caller;
+// the page is dropped and the whole-record path refetches it. A damaged local
+// read index is refused by its digest and reads fall back to whole records.
+func TestDF23RemoteSpanFaults(t *testing.T) {
+	r := newDF22Remote(t)
+	fault := &df22Fault{upstream: r.url}
+	proxy := httptest.NewServer(fault)
+	t.Cleanup(proxy.Close)
+	dir, bodies := df22Store(t, 4, 1_200_000)
+	s := df23Offload(t, dir, r, proxy.URL)
+	defer s.Close()
+	rs, _ := remoteStoreFor(dir)
+	// One corrupt GET: the span fails its block digest, the whole read refetches.
+	fault.set("corrupt", 1)
+	df23Ranges(t, s, bodies, 3, 4096)
+	if rs.snapshot().Invalidated == 0 {
+		t.Fatal("corrupt block did not invalidate its cached pages")
+	}
+	// Every GET corrupt: reads fail, never return wrong bytes.
+	fault.set("corrupt", 1<<30)
+	remoteStores.Delete(dir)
+	for key, want := range bodies {
+		_, _, got, err := s.GetObjectRange("b", key, byteRange{300_000, 300_000 + 4095})
+		if err == nil && !bytes.Equal(got, want[300_000:300_000+4096]) {
+			t.Fatalf("%s: corrupt remote bytes were returned", key)
+		}
+		if err == nil {
+			t.Fatalf("%s: read of corrupt remote bytes succeeded", key)
+		}
+	}
+	fault.set("", 0)
+	remoteStores.Delete(dir)
+
+	// Damage the read index of every stub: the digest refuses it and ranges
+	// are served whole, still exact.
+	for _, p := range s.packSnap().packs {
+		b := remoteBodyAt(p.path)
+		if b == nil || b.side.ReadIndexBytes == 0 {
+			continue
+		}
+		f, err := os.OpenFile(p.path, os.O_RDWR, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		f.WriteAt([]byte{0xff}, packHeaderSize+b.side.ReadIndexBytes/2)
+		f.Close()
+	}
+	remoteReadIndexes.Lock()
+	remoteReadIndexes.m, remoteReadIndexes.order, remoteReadIndexes.used = map[remoteReadIndexKey]*remoteReadIndex{}, nil, 0
+	remoteReadIndexes.Unlock()
+	df23Ranges(t, s, bodies, 3, 4096)
+	for _, p := range s.packSnap().packs {
+		if b := remoteBodyAt(p.path); b != nil && b.side.ReadIndexBytes > 0 && b.readIndex(p.path) != nil {
+			t.Fatal("a damaged read index was accepted")
+		}
+	}
+}
+
+// TestDF23RemoteSpanBlocked: restartable records of an offloaded pack read
+// their table from the stub, never from the object.
+func TestDF23RemoteSpanBlocked(t *testing.T) {
+	r := newDF22Remote(t)
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	objs := map[string][]byte{"a": b5Text(31, 3<<20), "b": b5Text(32, 1<<20)}
+	b5PutAll(t, s, objs)
+	s.Close()
+	b5Repack(t, dir, repackOptions{BlockLog: 14})
+	if _, err := tierMove(dir, tierMoveOptions{From: tierHot, To: tierCold, All: true, Apply: true}); err != nil {
+		t.Fatal(err)
+	}
+	s = df23Offload(t, dir, r, "")
+	defer s.Close()
+	if blocked, _ := b5BlockedLocs(s); len(blocked) == 0 {
+		t.Fatal("no blocked records")
+	}
+	got := df23Ranges(t, s, objs, 16, 4096) / int64(16*len(objs))
+	t.Logf("blocked 4 KiB range: %d remote bytes per read", got)
+	if got > 2*remotePageBytes {
+		t.Fatalf("4 KiB ranges of blocked records fetched %d bytes each", got)
+	}
+	b5CheckAll(t, s, objs)
+	if vr, err := s.Verify(true); err != nil || !vr.OK() {
+		t.Fatalf("verify -deep: %v %+v", err, vr.Issues)
+	}
+}
+
+func TestDF23ReadIndexParse(t *testing.T) {
+	good := []byte(remoteReadIndexMagic)
+	good = append(good, remoteReadIndexVersion, 14, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0)
+	good = append(good, 60, 0, 0, 0, 0, 0, 0, 0, remoteReadRaw, 0, 0, 0, 32, 0, 0, 0)
+	good = append(good, make([]byte, 32)...)
+	if _, err := parseRemoteReadIndex(good); err != nil {
+		t.Fatal(err)
+	}
+	for i := range good {
+		for _, d := range []byte{1, 0x80} {
+			b := slices.Clone(good)
+			b[i] ^= d
+			ri, err := parseRemoteReadIndex(b)
+			if err == nil && (len(ri.entries) != 1 || len(ri.entries[0].data) != 32) {
+				t.Fatalf("byte %d: accepted an inconsistent index", i)
+			}
+		}
+	}
+	for n := range good {
+		if _, err := parseRemoteReadIndex(good[:n]); err == nil {
+			t.Fatalf("truncation at %d accepted", n)
+		}
+	}
+}
+
+func FuzzDF23ReadIndex(f *testing.F) {
+	good := []byte(remoteReadIndexMagic)
+	good = append(good, remoteReadIndexVersion, 14, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0)
+	good = append(good, 60, 0, 0, 0, 0, 0, 0, 0, remoteReadTable, 0, 0, 0, 4, 0, 0, 0, 1, 2, 3, 4)
+	f.Add(good)
+	f.Fuzz(func(t *testing.T, b []byte) {
+		ri, err := parseRemoteReadIndex(b)
+		if err != nil {
+			return
+		}
+		total := remoteReadIndexHeader + len(ri.entries)*remoteReadIndexEntry
+		for i, e := range ri.entries {
+			total += len(e.data)
+			if i > 0 && e.off <= ri.entries[i-1].off {
+				t.Fatal("unsorted entries accepted")
+			}
+		}
+		if total != len(b) {
+			t.Fatal("entries do not tile")
+		}
+	})
+}

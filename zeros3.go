@@ -1773,13 +1773,13 @@ func (s *Store) casReadH(sum [32]byte, skip map[int32]bool, h *packHandles) ([]b
 }
 
 // casReadSpan returns verified bytes of chunk sum covering [off, off+n) and their offset in it: a
-// hot restartable copy is read in part, anything else (or a failed block) whole by casRead.
+// primary copy that spanReadable accepts is read in part, anything else (or a failed block) whole
+// by casRead.
 func (s *Store) casReadSpan(sum [32]byte, logical, off, n int64, w *packWindows) (data []byte, at int64, whole bool, err error) {
 	if !s.chunkRetired(sum) {
 		st := s.packSnap()
-		var locs [4]packLoc
-		if l := st.appendLocs(locs[:0], sum); len(l) > 0 && l[0].codec == packCodecBlocked && l[0].tier == tierHot && int64(l[0].logical) == logical {
-			if data, at, err := st.readPackedSpan(sum, l[0], off, n, s.packTrace, w); err == nil {
+		if loc, ok := packPrimary(s, st, nil, sum, logical); ok && st.spanReadable(loc) {
+			if data, at, err := st.readPackedSpan(sum, loc, off, n, s.packTrace, w); err == nil {
 				return data, at, false, nil
 			}
 		}
@@ -9043,6 +9043,7 @@ func (st *packState) readPackedRecord(sum [32]byte, loc packLoc, h *packHandles,
 	var want [packRecordHeaderSize]byte
 	putPackRecordHeader(want[:], packEntry{sha: sum, stored: loc.stored, logical: loc.logical, codec: loc.codec})
 	if [packRecordHeaderSize]byte(buf[:packRecordHeaderSize]) != want {
+		f.invalidate(int64(loc.off)-packRecordHeaderSize, int64(len(buf)))
 		return nil, fmt.Errorf("pack: record header for chunk %x disagrees with the index", sum)
 	}
 	if deferRawHash && loc.codec == packCodecRaw {
@@ -9051,6 +9052,7 @@ func (st *packState) readPackedRecord(sum [32]byte, loc packLoc, h *packHandles,
 	// Maintenance and verification read through handles and also prove a blocked record's table.
 	data, err := decodePackPayloadD(loc.codec, buf[packRecordHeaderSize:], loc.logical, sum, nil, st.dictFor(loc.pack), h != nil)
 	if err != nil {
+		f.invalidate(int64(loc.off)-packRecordHeaderSize, int64(len(buf)))
 		return nil, fmt.Errorf("pack: %w", err)
 	}
 	return data, nil
@@ -9353,9 +9355,16 @@ func fileDictFunc(f io.ReaderAt, entries []packEntry) packDictFunc {
 }
 
 // readPackedSpan returns verified bytes covering [off, off+n) of the record at loc and their offset:
-// a blocked record reads its table, then only the covered blocks; others are read whole.
+// a restartable record reads its table, then only the covered blocks; a remote body reads its block
+// metadata from the local read index (readRemoteSpan); others are read whole.
 func (st *packState) readPackedSpan(sum [32]byte, loc packLoc, off, n int64, tr *packTrace, w *packWindows) ([]byte, int64, error) {
-	if loc.codec != packCodecBlocked || int(loc.pack) >= len(st.packs) {
+	if int(loc.pack) < len(st.packs) {
+		if b := remoteBodyAt(st.packs[loc.pack].path); b != nil {
+			// a remote table is never trusted: no local read index, no partial read
+			return st.readRemoteSpan(sum, loc, b, off, n, tr)
+		}
+	}
+	if !isBlockedCodec(loc.codec) || int(loc.pack) >= len(st.packs) {
 		data, err := st.readPackedT(sum, loc, nil, tr)
 		return data, 0, err
 	}
@@ -9375,18 +9384,37 @@ func (st *packState) readPackedSpan(sum [32]byte, loc packLoc, off, n int64, tr 
 	if [packRecordHeaderSize]byte(head[:packRecordHeaderSize]) != want {
 		return nil, 0, fmt.Errorf("pack: record header for chunk %x disagrees with the index", sum)
 	}
-	b, err := parsePackBlocks(head[packRecordHeaderSize:], int(loc.stored), loc.logical)
+	b, err := parsePackBlocksCodec(loc.codec, head[packRecordHeaderSize:], int(loc.stored), loc.logical)
 	if err != nil {
 		return nil, 0, fmt.Errorf("pack: chunk %x: %w", sum, err)
 	}
-	first := int(off >> b.log)
-	last := int((min(off+n, int64(loc.logical)) - 1) >> b.log)
-	if off < 0 || n <= 0 || first > last {
+	end := min(off+n, int64(loc.logical))
+	if off < 0 || n <= 0 || off >= end {
 		return nil, 0, fmt.Errorf("pack: span %d+%d outside chunk %x", off, n, sum)
 	}
+	return st.decodeSpan(sum, loc, b, off, end, packReader{w, path}, t0, tr)
+}
+
+// packReader reads a pack file by path, through a request's windows when set.
+type packReader struct {
+	w    *packWindows
+	path string
+}
+
+func (r packReader) ReadAt(p []byte, off int64) (int, error) {
+	if err := r.w.readAt(r.path, p, off); err != nil {
+		return 0, err
+	}
+	return len(p), nil
+}
+
+// decodeSpan reads from f only the blocks of the restartable record at loc that
+// cover [off, end), decodes them and checks each against its table digest.
+func (st *packState) decodeSpan(sum [32]byte, loc packLoc, b packBlocks, off, end int64, f io.ReaderAt, t0 time.Time, tr *packTrace) ([]byte, int64, error) {
+	first, last := int(off>>b.log), int((end-1)>>b.log)
 	p0, p1 := b.offs[first], b.offs[last]+int(b.lens[last]&^packBlockRaw)
 	payload := make([]byte, p1-p0)
-	if err := w.readAt(path, payload, int64(loc.off)+int64(p0)); err != nil {
+	if _, err := f.ReadAt(payload, int64(loc.off)+int64(p0)); err != nil {
 		return nil, 0, fmt.Errorf("pack: reading chunk %x: %w", sum, err)
 	}
 	var t1 time.Time
@@ -9407,7 +9435,7 @@ func (st *packState) readPackedSpan(sum [32]byte, loc packLoc, off, n int64, tr 
 		}
 	}
 	if !t0.IsZero() {
-		tr.OnRecord(&sum, loc.pack, int64(loc.off), uint32(len(head)+len(payload)-packRecordHeaderSize), uint32(len(out)), loc.codec, int64(t1.Sub(t0)), int64(time.Since(t1)))
+		tr.OnRecord(&sum, loc.pack, int64(loc.off), uint32(len(payload)), uint32(len(out)), loc.codec, int64(t1.Sub(t0)), int64(time.Since(t1)))
 	}
 	return out, int64(lo), nil
 }
@@ -34634,6 +34662,7 @@ type remoteStats struct {
 	Gets, GetBytes, Puts, PutBytes, Heads, Deletes, Lists, Posts atomic.Int64
 	Retries, Failures                                            atomic.Int64
 	PageHits, PageMisses, Evictions, PrefetchPages, Waits        atomic.Int64
+	Invalidated                                                  atomic.Int64
 }
 
 // RemoteStatsSnapshot is remoteStats as plain numbers.
@@ -34653,6 +34682,7 @@ type RemoteStatsSnapshot struct {
 	Evictions     int64 `json:"evictions"`
 	PrefetchPages int64 `json:"prefetch_pages"`
 	Waits         int64 `json:"waits"`
+	Invalidated   int64 `json:"invalidated_pages"`
 	CacheBytes    int64 `json:"cache_bytes"`
 }
 
@@ -34725,7 +34755,7 @@ func (r *remoteStore) snapshot() RemoteStatsSnapshot {
 	return RemoteStatsSnapshot{Gets: s.Gets.Load(), GetBytes: s.GetBytes.Load(), Puts: s.Puts.Load(), PutBytes: s.PutBytes.Load(),
 		Heads: s.Heads.Load(), Deletes: s.Deletes.Load(), Lists: s.Lists.Load(), Posts: s.Posts.Load(), Retries: s.Retries.Load(),
 		Failures: s.Failures.Load(), PageHits: s.PageHits.Load(), PageMisses: s.PageMisses.Load(), Evictions: s.Evictions.Load(),
-		PrefetchPages: s.PrefetchPages.Load(), Waits: s.Waits.Load(), CacheBytes: used}
+		PrefetchPages: s.PrefetchPages.Load(), Waits: s.Waits.Load(), Invalidated: s.Invalidated.Load(), CacheBytes: used}
 }
 
 // keyRoot is where this store's objects live in the bucket: the prefix, then
@@ -35192,6 +35222,25 @@ func (r *remoteStore) readAt(key string, size int64, p []byte, off int64, cached
 	return nil
 }
 
+// invalidate drops the ready cached pages of key covering [off, off+n), so the
+// next read fetches them again (bytes that failed verification).
+func (r *remoteStore) invalidate(key string, off, n int64) {
+	if n <= 0 {
+		return
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for i := off / remotePageBytes; i <= (off+n-1)/remotePageBytes; i++ {
+		k := remotePageKey{key, i}
+		if p := r.pages[k]; p != nil && p.prev != nil {
+			r.lruUnlink(p)
+			delete(r.pages, k)
+			r.used -= int64(len(p.data))
+			r.stats.Invalidated.Add(1)
+		}
+	}
+}
+
 // prefetch starts fetching the given [start, end) ranges of key into the
 // cache without waiting. Ranges closer than remoteGapBytes are merged, so one
 // GET carries several records; a store-wide budget of half the cache bounds
@@ -35243,6 +35292,9 @@ type remoteSidecar struct {
 	IndexOffset  int64  `json:"index_offset"`
 	ObjectSize   int64  `json:"object_size"`
 	ObjectSHA256 string `json:"object_sha256"` // checked by reading the object back
+	// The read index (DF23) sits in the stub at [16, 16+ReadIndexBytes).
+	ReadIndexBytes  int64  `json:"read_index_bytes,omitempty"`
+	ReadIndexSHA256 string `json:"read_index_sha256,omitempty"`
 }
 
 func remoteObjectKeyOK(key string) bool {
@@ -35268,6 +35320,10 @@ func (c remoteSidecar) validate() error {
 		return errors.New("pack extent lies outside its object")
 	case c.IndexOffset < packHeaderSize || c.IndexOffset > c.Size-packFooterSize:
 		return errors.New("index offset out of range")
+	case c.ReadIndexBytes < 0 || c.ReadIndexBytes > c.IndexOffset-packHeaderSize:
+		return errors.New("read index does not fit the stub")
+	case c.ReadIndexBytes > 0 && (len(c.ReadIndexSHA256) != 64 || strings.Trim(c.ReadIndexSHA256, "0123456789abcdef") != ""):
+		return errors.New("read index digest is malformed")
 	}
 	return nil
 }
@@ -35450,6 +35506,17 @@ func (f *packFile) ReadAt(p []byte, off int64) (int, error) {
 	return f.body.readAt(f.File, p, off, f.cached)
 }
 
+// invalidate forgets cached remote bytes of [off, off+n) of the pack after
+// they failed verification; a local pack has nothing to forget.
+func (f *packFile) invalidate(off, n int64) {
+	if f.body == nil {
+		return
+	}
+	if st, err := remoteStoreFor(f.body.root); err == nil {
+		st.invalidate(f.body.side.Key, f.body.side.Offset+off, n)
+	}
+}
+
 func (f *packFile) Read(p []byte) (int, error) {
 	if f.body == nil {
 		return f.File.Read(p)
@@ -35512,6 +35579,360 @@ func remoteRetireStub(path string) {
 	if err := syncDir(filepath.Dir(path)); err != nil {
 		log.Printf("zeros3: syncing %s: %v", filepath.Dir(path), err)
 	}
+}
+
+// ---- remote read indexes (DF23) ----------------------------------------------
+//
+// A partial read of a remote body needs block metadata the remote object does
+// not supply: a forged block table and a forged block would agree with each
+// other. At offload, once the object has been read back, each member pack is
+// hashed again from its local bytes and must reproduce its id (the body
+// SHA-256, which publication proved against every record and block table).
+// From those same bytes the offload derives the pack's read index and writes it
+// densely into the stub's body hole at [16, 16+n), which the overlay never
+// reads; the sidecar records its length and SHA-256. For every record longer
+// than one read block the index holds
+//
+//	kind 0  raw record: the SHA-256 of each block of its payload, cut at the
+//	        object's 1<<raw_log grid (pack offsets congruent to align), so a
+//	        block is exactly one cache page of the object (the first and last
+//	        may be shorter)
+//	kind 1  restartable record (codec 2 or 6): its block header and table
+//
+// A partial read looks the record up locally, fetches only the covered block
+// bytes (through the page cache, so one ranged GET at most) and returns them
+// only after every block matches its local digest. A missing, malformed or
+// mismatched index entry falls back to the whole-record read, which verifies
+// the chunk digest: remote bytes are trusted for nothing but payload checked
+// against local digests.
+//
+//	read index = "ZSRI" | version u8 (1) | raw_log u8 | reserved u16 (0) | count u32 |
+//	             align u32 (< 1<<raw_log) |
+//	             count x (payload_off u64 | kind u8 | reserved [3] (0) | len u32) |
+//	             entry data, in entry order, tiling the rest exactly
+
+const (
+	remoteReadIndexMagic   = "ZSRI"
+	remoteReadIndexVersion = 1
+	remoteReadIndexHeader  = 16
+	remoteReadIndexEntry   = 16
+	remoteReadRaw          = 0
+	remoteReadTable        = 1
+)
+
+var (
+	// remoteRawBlockLog is the verification block of a raw remote record: one
+	// 16 KiB cache page (DF23 A3).
+	remoteRawBlockLog uint8 = 14
+	// remoteReadIndexCacheBytes bounds the parsed read indexes kept in memory.
+	remoteReadIndexCacheBytes int64 = 32 << 20
+)
+
+type remoteReadEntry struct {
+	off  uint64
+	kind uint8
+	data []byte
+}
+
+type remoteReadIndex struct {
+	rawLog  uint8
+	align   int64
+	entries []remoteReadEntry
+	bytes   int64
+}
+
+// rawGrid returns where the second raw block of a record whose payload is
+// [o, o+l) starts (the first grid point after o) and the number of blocks.
+func rawGrid(o, l, align int64, log uint8) (g1 int64, n int64) {
+	bs := int64(1) << log
+	g1 = o + 1 + (align-o-1)&(bs-1)
+	if g1 >= o+l {
+		return g1, 1
+	}
+	return g1, 1 + (o+l-g1+bs-1)>>log
+}
+
+// rawBlock is the index of the raw block holding payload position a.
+func rawBlock(a, g1 int64, log uint8) int64 {
+	if a < g1 {
+		return 0
+	}
+	return 1 + (a-g1)>>log
+}
+
+func (ri *remoteReadIndex) find(off uint64) (remoteReadEntry, bool) {
+	i, ok := slices.BinarySearchFunc(ri.entries, off, func(e remoteReadEntry, off uint64) int { return cmp.Compare(e.off, off) })
+	if !ok {
+		return remoteReadEntry{}, false
+	}
+	return ri.entries[i], true
+}
+
+// isBlockedCodec reports a restartable record layout (block header and table first).
+func isBlockedCodec(codec byte) bool { return codec == packCodecBlocked }
+
+// parsePackBlocksCodec parses the block table of a restartable record of codec.
+func parsePackBlocksCodec(codec byte, stored []byte, storedLen int, logical uint32) (packBlocks, error) {
+	return parsePackBlocks(stored, storedLen, logical)
+}
+
+// buildRemoteReadIndex proves that f (size bytes) is the pack id by hashing its
+// body, and derives the pack's read index from those verified bytes; nil when
+// no record is longer than one read block.
+func buildRemoteReadIndex(f io.ReaderAt, size int64, id string, objectOffset int64) ([]byte, error) {
+	entries, bodySHA, err := readPackLayout(f, size)
+	if err != nil {
+		return nil, err
+	}
+	h := sha256.New()
+	if _, err := io.Copy(h, io.NewSectionReader(f, 0, size-packFooterSize)); err != nil {
+		return nil, err
+	}
+	if got := hex.EncodeToString(h.Sum(nil)); got != hex.EncodeToString(bodySHA[:]) || got != id {
+		return nil, fmt.Errorf("remote: pack %s does not hash to its id; nothing was published", id)
+	}
+	rawLog := remoteRawBlockLog
+	bs := uint32(1) << rawLog
+	align := (-objectOffset) & int64(bs-1) // pack offsets on the object's page grid
+	head := []byte(remoteReadIndexMagic)
+	head = append(head, remoteReadIndexVersion, rawLog, 0, 0, 0, 0, 0, 0)
+	head = binary.LittleEndian.AppendUint32(head, uint32(align))
+	var data, buf []byte
+	count := 0
+	for _, e := range entries {
+		var kind byte
+		start := len(data)
+		switch {
+		case e.codec == packCodecRaw && e.logical > bs:
+			buf = slices.Grow(buf[:0], int(e.logical))[:e.logical]
+			if _, err := f.ReadAt(buf, int64(e.off)); err != nil {
+				return nil, err
+			}
+			if sha256.Sum256(buf) != e.sha {
+				return nil, fmt.Errorf("remote: pack %s record %x is corrupt", id, e.sha[:6])
+			}
+			g1, n := rawGrid(int64(e.off), int64(e.logical), align, rawLog)
+			for k := range n {
+				lo, hi := int64(0), g1-int64(e.off)
+				if k > 0 {
+					lo, hi = hi+(k-1)<<rawLog, hi+k<<rawLog
+				}
+				sum := sha256.Sum256(buf[lo:min(int64(e.logical), hi)])
+				data = append(data, sum[:]...)
+			}
+			kind = remoteReadRaw
+		case isBlockedCodec(e.codec):
+			var bh [packBlockHeader]byte
+			if _, err := f.ReadAt(bh[:], int64(e.off)); err != nil {
+				return nil, err
+			}
+			n := int(binary.LittleEndian.Uint16(bh[2:4]))
+			tbl := make([]byte, packBlockHeader+n*packBlockEntry)
+			if len(tbl) > int(e.stored) {
+				return nil, fmt.Errorf("remote: pack %s record %x has a truncated block table", id, e.sha[:6])
+			}
+			if _, err := f.ReadAt(tbl, int64(e.off)); err != nil {
+				return nil, err
+			}
+			if _, err := parsePackBlocksCodec(e.codec, tbl, int(e.stored), e.logical); err != nil {
+				return nil, fmt.Errorf("remote: pack %s record %x: %w", id, e.sha[:6], err)
+			}
+			data = append(data, tbl...)
+			kind = remoteReadTable
+		default:
+			continue
+		}
+		head = binary.LittleEndian.AppendUint64(head, e.off)
+		head = append(head, kind, 0, 0, 0)
+		head = binary.LittleEndian.AppendUint32(head, uint32(len(data)-start))
+		count++
+	}
+	if count == 0 {
+		return nil, nil
+	}
+	binary.LittleEndian.PutUint32(head[8:12], uint32(count))
+	return append(head, data...), nil
+}
+
+// parseRemoteReadIndex validates a read index; the entries alias b.
+func parseRemoteReadIndex(b []byte) (*remoteReadIndex, error) {
+	bad := func(why string) (*remoteReadIndex, error) { return nil, fmt.Errorf("read index: %s", why) }
+	if len(b) < remoteReadIndexHeader || string(b[:4]) != remoteReadIndexMagic || b[4] != remoteReadIndexVersion {
+		return bad("bad header")
+	}
+	ri := &remoteReadIndex{rawLog: b[5], bytes: int64(len(b)), align: int64(binary.LittleEndian.Uint32(b[12:16]))}
+	if ri.rawLog < packBlockMinLog || ri.rawLog > packBlockMaxLog || b[6] != 0 || b[7] != 0 || ri.align >= 1<<ri.rawLog {
+		return bad("bad raw block size")
+	}
+	count := uint64(binary.LittleEndian.Uint32(b[8:12]))
+	if count == 0 || count > uint64(len(b)-remoteReadIndexHeader)/remoteReadIndexEntry {
+		return bad("bad entry count")
+	}
+	at := remoteReadIndexHeader + int(count)*remoteReadIndexEntry
+	ri.entries = make([]remoteReadEntry, count)
+	for i := range ri.entries {
+		e := b[remoteReadIndexHeader+i*remoteReadIndexEntry:]
+		off, kind, n := binary.LittleEndian.Uint64(e), e[8], int(binary.LittleEndian.Uint32(e[12:16]))
+		if kind > remoteReadTable || e[9]|e[10]|e[11] != 0 || i > 0 && off <= ri.entries[i-1].off || n > len(b)-at {
+			return bad(fmt.Sprintf("bad entry %d", i))
+		}
+		ri.entries[i] = remoteReadEntry{off: off, kind: kind, data: b[at : at+n : at+n]}
+		at += n
+	}
+	if at != len(b) {
+		return bad("entries do not tile the index")
+	}
+	return ri, nil
+}
+
+// remoteReadIndexes caches parsed read indexes by stub path and digest (LRU).
+var remoteReadIndexes = struct {
+	sync.Mutex
+	m     map[remoteReadIndexKey]*remoteReadIndex
+	order []remoteReadIndexKey // least recently used first
+	used  int64
+}{m: map[remoteReadIndexKey]*remoteReadIndex{}}
+
+type remoteReadIndexKey struct{ path, sha string }
+
+// readIndex returns the body's verified read index, nil when it has none or
+// it cannot be read intact (partial reads then fall back to whole records).
+func (b *remoteBody) readIndex(path string) *remoteReadIndex {
+	if b.side.ReadIndexBytes == 0 {
+		return nil
+	}
+	k := remoteReadIndexKey{path, b.side.ReadIndexSHA256}
+	c := &remoteReadIndexes
+	c.Lock()
+	if ri := c.m[k]; ri != nil {
+		if i := slices.Index(c.order, k); i >= 0 {
+			c.order = append(slices.Delete(c.order, i, i+1), k)
+		}
+		c.Unlock()
+		return ri
+	}
+	c.Unlock()
+	f, err := os.Open(path)
+	if err != nil {
+		return nil
+	}
+	buf := make([]byte, b.side.ReadIndexBytes)
+	_, err = f.ReadAt(buf, packHeaderSize)
+	f.Close()
+	if err != nil {
+		return nil
+	}
+	if sum := sha256.Sum256(buf); hex.EncodeToString(sum[:]) != b.side.ReadIndexSHA256 {
+		log.Printf("zeros3: read index of offloaded pack %s does not match its sidecar; reading records whole", b.side.ID)
+		return nil
+	}
+	ri, err := parseRemoteReadIndex(buf)
+	if err != nil {
+		log.Printf("zeros3: offloaded pack %s: %v; reading records whole", b.side.ID, err)
+		return nil
+	}
+	c.Lock()
+	defer c.Unlock()
+	if old := c.m[k]; old != nil {
+		return old
+	}
+	c.m[k], c.order, c.used = ri, append(c.order, k), c.used+ri.bytes
+	for c.used > remoteReadIndexCacheBytes && len(c.order) > 1 {
+		v := c.order[0]
+		c.order = c.order[1:]
+		c.used -= c.m[v].bytes
+		delete(c.m, v)
+	}
+	return ri
+}
+
+// spanReadable reports whether a partial read of loc can avoid the whole
+// record: a restartable record anywhere, or a raw record of a remote body
+// with a read index.
+func (st *packState) spanReadable(loc packLoc) bool {
+	if int(loc.pack) >= len(st.packs) || st.packs[loc.pack].open {
+		return false
+	}
+	if isBlockedCodec(loc.codec) {
+		return true
+	}
+	if loc.codec != packCodecRaw || loc.logical <= 1<<packBlockMinLog {
+		return false
+	}
+	b := remoteBodyAt(st.packs[loc.pack].path)
+	return b != nil && b.side.ReadIndexBytes > 0
+}
+
+var errNoSpan = errors.New("pack: no partial read for this record")
+
+// readRemoteSpan is readPackedSpan for a remote body: block metadata from the
+// local read index, payload from the object through the page cache.
+func (st *packState) readRemoteSpan(sum [32]byte, loc packLoc, b *remoteBody, off, n int64, tr *packTrace) ([]byte, int64, error) {
+	path := st.packs[loc.pack].path
+	ri := b.readIndex(path)
+	if ri == nil {
+		return nil, 0, errNoSpan
+	}
+	e, ok := ri.find(loc.off)
+	if !ok {
+		return nil, 0, errNoSpan
+	}
+	end := min(off+n, int64(loc.logical))
+	if off < 0 || n <= 0 || off >= end {
+		return nil, 0, fmt.Errorf("pack: span %d+%d outside chunk %x", off, n, sum)
+	}
+	var t0 time.Time
+	if tr != nil && tr.OnRecord != nil {
+		t0 = time.Now()
+	}
+	f, err := openPack(path)
+	if err != nil {
+		return nil, 0, err
+	}
+	defer f.Close()
+	switch {
+	case loc.codec == packCodecRaw && e.kind == remoteReadRaw:
+		log, o := ri.rawLog, int64(loc.off)
+		g1, nb := rawGrid(o, int64(loc.logical), ri.align, log)
+		if int64(len(e.data)) != nb*sha256.Size {
+			return nil, 0, errNoSpan
+		}
+		start := func(k int64) int64 { // payload offset of raw block k
+			if k == 0 {
+				return 0
+			}
+			return g1 - o + (k-1)<<log
+		}
+		first, last := rawBlock(o+off, g1, log), rawBlock(o+end-1, g1, log)
+		lo, hi := start(first), min(int64(loc.logical), start(last+1))
+		out := make([]byte, hi-lo)
+		if _, err := f.ReadAt(out, o+lo); err != nil {
+			return nil, 0, fmt.Errorf("pack: reading chunk %x: %w", sum, err)
+		}
+		t1 := time.Now()
+		for k := first; k <= last; k++ {
+			blo, bhi := start(k)-lo, min(int64(loc.logical), start(k+1))-lo
+			if sha256.Sum256(out[blo:bhi]) != [32]byte(e.data[k*sha256.Size:]) {
+				f.invalidate(o+lo, hi-lo)
+				return nil, 0, fmt.Errorf("pack: chunk %x block %d is corrupt (%w)", sum, k, errChunkCorrupt)
+			}
+		}
+		if !t0.IsZero() {
+			tr.OnRecord(&sum, loc.pack, int64(loc.off), uint32(len(out)), uint32(len(out)), loc.codec, int64(t1.Sub(t0)), int64(time.Since(t1)))
+		}
+		return out, lo, nil
+	case isBlockedCodec(loc.codec) && e.kind == remoteReadTable:
+		blk, err := parsePackBlocksCodec(loc.codec, e.data, int(loc.stored), loc.logical)
+		if err != nil {
+			return nil, 0, errNoSpan
+		}
+		data, at, err := st.decodeSpan(sum, loc, blk, off, end, f, t0, tr)
+		if err != nil {
+			f.invalidate(int64(loc.off), int64(loc.stored))
+		}
+		return data, at, err
+	}
+	return nil, 0, errNoSpan
 }
 
 // remotePlan collects, per remote object, the byte ranges a reader will need
@@ -35769,7 +36190,8 @@ func remoteStatsDelta(a, b RemoteStatsSnapshot) RemoteStatsSnapshot {
 	return RemoteStatsSnapshot{Gets: a.Gets - b.Gets, GetBytes: a.GetBytes - b.GetBytes, Puts: a.Puts - b.Puts, PutBytes: a.PutBytes - b.PutBytes,
 		Heads: a.Heads - b.Heads, Deletes: a.Deletes - b.Deletes, Lists: a.Lists - b.Lists, Posts: a.Posts - b.Posts, Retries: a.Retries - b.Retries,
 		Failures: a.Failures - b.Failures, PageHits: a.PageHits - b.PageHits, PageMisses: a.PageMisses - b.PageMisses,
-		Evictions: a.Evictions - b.Evictions, PrefetchPages: a.PrefetchPages - b.PrefetchPages, Waits: a.Waits - b.Waits, CacheBytes: a.CacheBytes}
+		Evictions: a.Evictions - b.Evictions, PrefetchPages: a.PrefetchPages - b.PrefetchPages, Waits: a.Waits - b.Waits,
+		Invalidated: a.Invalidated - b.Invalidated, CacheBytes: a.CacheBytes}
 }
 
 // offloadObject uploads one group as one object, verifies it, and publishes
@@ -35843,8 +36265,19 @@ func (s *Store) offloadObject(rs *remoteStore, g []offloadMember) (size, verifie
 		if err != nil {
 			return size, size, stubs, err
 		}
+		// The read index comes from the local bytes, which must hash to the pack's id.
+		ri, err := buildRemoteReadIndex(files[i], m.info.size, m.info.id, members[i].Offset)
+		if err != nil {
+			return size, size, stubs, err
+		}
 		side := remoteSidecar{Version: remoteSidecarVersion, ID: m.info.id, Key: key, Offset: members[i].Offset, Size: m.info.size,
 			IndexOffset: int64(id.offset), ObjectSize: size, ObjectSHA256: sum}
+		if len(ri) > 0 && int64(len(ri)) <= side.IndexOffset-packHeaderSize {
+			risum := sha256.Sum256(ri)
+			side.ReadIndexBytes, side.ReadIndexSHA256 = int64(len(ri)), hex.EncodeToString(risum[:])
+		} else {
+			ri = nil
+		}
 		data, err := json.Marshal(side)
 		if err != nil {
 			return size, size, stubs, err
@@ -35853,7 +36286,7 @@ func (s *Store) offloadObject(rs *remoteStore, g []offloadMember) (size, verifie
 			return size, size, stubs, err
 		}
 		fireTestHook(hookRemoteAfterSidecar)
-		stub, err := writeRemoteStub(tierTmpDir(s.root, tierCold), files[i], side)
+		stub, err := writeRemoteStub(tierTmpDir(s.root, tierCold), files[i], side, ri)
 		if err != nil {
 			return size, size, stubs, err
 		}
@@ -35877,8 +36310,9 @@ func (s *Store) offloadObject(rs *remoteStore, g []offloadMember) (size, verifie
 }
 
 // writeRemoteStub stages the sparse stub of the pack open as src: the stub
-// magic, a hole over the body, and the pack's index and footer.
-func writeRemoteStub(tmpDir string, src *os.File, side remoteSidecar) (string, error) {
+// magic, the read index ri (if any), a hole over the rest of the body, and the
+// pack's index and footer.
+func writeRemoteStub(tmpDir string, src *os.File, side remoteSidecar, ri []byte) (string, error) {
 	f, err := os.CreateTemp(tmpDir, "stub-*.tmp")
 	if err != nil {
 		return "", err
@@ -35891,6 +36325,9 @@ func writeRemoteStub(tmpDir string, src *os.File, side remoteSidecar) (string, e
 	hdr := canonicalPackHeader
 	copy(hdr[:4], remoteStubMagic)
 	if _, err := f.WriteAt(hdr[:], 0); err != nil {
+		return fail(err)
+	}
+	if _, err := f.WriteAt(ri, packHeaderSize); err != nil {
 		return fail(err)
 	}
 	if err := f.Truncate(side.Size); err != nil {
@@ -35926,6 +36363,18 @@ func checkRemoteStub(path string, body *remoteBody, want packIndexIdentity) erro
 	entries, _, err := readPackLayout(pf, body.side.Size)
 	if err != nil {
 		return err
+	}
+	if n := body.side.ReadIndexBytes; n > 0 {
+		ri := make([]byte, n)
+		if _, err := f.ReadAt(ri, packHeaderSize); err != nil {
+			return err
+		}
+		if sum := sha256.Sum256(ri); hex.EncodeToString(sum[:]) != body.side.ReadIndexSHA256 {
+			return fmt.Errorf("remote: stub of %s does not hold its read index", body.side.ID)
+		}
+		if _, err := parseRemoteReadIndex(ri); err != nil {
+			return err
+		}
 	}
 	if len(entries) > 0 {
 		e := entries[0]
@@ -37223,7 +37672,7 @@ func (m *manifestReader) span(i int, sum [32]byte, lo, hi int64) ([]byte, bool) 
 			return nil, false
 		}
 	}
-	if loc, ok := m.primary(sum, length); !ok || loc.codec != packCodecBlocked {
+	if loc, ok := m.primary(sum, length); !ok || !m.pr.st.spanReadable(loc) {
 		return nil, false
 	}
 	if _, ok := m.cc.get(&sum); ok || m.admit && m.cc.repeat(&sum) {
