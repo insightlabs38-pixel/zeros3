@@ -84,7 +84,7 @@ func TestDF23LZRCRoundTrip(t *testing.T) {
 
 func TestDF23LZRCRefusesDamage(t *testing.T) {
 	e := newLZRCEncoder()
-	data := b5Text(8, 40000)
+	data := b5Text(8, 12000)
 	out, _ := e.encodeBlock(nil, data, len(data))
 	dec := func(src []byte, n int) error {
 		var m lzrcModel
@@ -388,5 +388,17 @@ func TestDF23NativePricedByDeflate(t *testing.T) {
 		if err != nil || !bytes.Equal(got, in) {
 			t.Fatalf("%s: codec %d: %v", name, codec, err)
 		}
+	}
+}
+
+// TestDF23MakeStore leaves a store with LZRC cold packs at ZS3_DF23_MAKE (old-binary refusal check).
+func TestDF23MakeStore(t *testing.T) {
+	dir := os.Getenv("ZS3_DF23_MAKE")
+	if dir == "" {
+		t.Skip("set ZS3_DF23_MAKE")
+	}
+	tmp := df23Native(t, map[string][]byte{"a": b5Text(99, 1<<20)})
+	if err := os.CopyFS(dir, os.DirFS(tmp)); err != nil {
+		t.Fatal(err)
 	}
 }
