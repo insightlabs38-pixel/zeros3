@@ -1,8 +1,8 @@
 # F8 — Remote storage, durability and lifecycle · STATE
 
-- State: **active** (claim)
+- State: **active** (checkpoint)
 - Run token: `92c7247e7380165e240a755d02025de9`
-- Lease until: 2026-12-03T05:40:28Z (45 min, renewed every 10–15 min while active)
+- Lease until: 2026-12-03T05:49:05Z (45 min, renewed every 10–15 min while active)
 - Claimed: 2026-12-03T04:55:28Z
 - Audit branch base: `6e2496619e7ff0a93f32c761176511223993fc01` (DF26 close: DF26_EFFECTIVE on research/next)
 - Audited source (primary): `a477f50` (DF26 tested engine; no `*.go` change to 6e24966)
@@ -11,8 +11,11 @@
 ## Completed
 - Read 00_CAMPAIGN_START.md and F8_REMOTE_LIFECYCLE.md in full; verified DF26 terminal close and report on origin/research/next.
 
+- Source trace of section 13g (offload/recall/collect/status), retire-on-unlink, tier move of stubs, rebalance offload, DF26 recall/maintenance floor.
+- Harness: code/f8lib.sh, code/setup_offloaded.sh, code/gen_bodies.py (real binary a477f50 + zeros3 serve as remote, curl SigV4). Smoke: 12 objects offloaded, oracle ok=12.
+
 ## Next
-- A: trace remote lifecycle state machine at a477f50.
+- Reproduce collect fail-open candidates (unreadable stub; stub without sidecar), filesystem-copy backup vs collect, process kills during offload/recall, metrics.
 
 ## Decisions (owner away; recorded here)
 - Owner runs F7 and F8 as separate parallel tasks; this run does F8 only and does not take another audit after F8.
