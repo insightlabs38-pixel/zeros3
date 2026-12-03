@@ -114,34 +114,34 @@ import (
 //    32275    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
 //    32735    Online maintenance: epochs, pins, live GC and repack (B4)
 //    34756    Optimization scheduling: dirty families, bounded slices (DF27)
-//    35180    Physical tiers: status and pack movement (`zeros3 tier`)
-//    35693    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    36856    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    39724    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    40635    Delta sync client, credentials, and parallel transfer
-//    43887    Bulk logical-chunk transport (v2)
-//    44799    Recursive directory sync
-//    45104    Remote replication (`zeros3 replicate`)
-//    46215    Peer-assisted corruption repair (`zeros3 repair`)
-//    46917    Namespace (prefix/bucket) replication
-//    48924    Copy-on-write namespace fork (`zeros3 fork`)
-//    49132    Snapshots and restore
-//    50624    Structural diff and inspect (introspection)
-//    52989    Portable snapshot bundles (`zeros3 bundle`)
-//    54230    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    55102    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    74316    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    84633    Global representation-graph optimization: closure cost, search, transitions (B6)
-//    90529    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//    91149    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//    92114    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//    93282    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//    94226    Verified decoded-window cache (B9)
-//    96512    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//    97802    Windowed and estimated similarity deltas (extracted dcore)
-//    99639    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   107701    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   113973    CLI dispatch, HTTP server/startup, and main
+//    35183    Physical tiers: status and pack movement (`zeros3 tier`)
+//    35696    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    36859    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    39786    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    40697    Delta sync client, credentials, and parallel transfer
+//    43949    Bulk logical-chunk transport (v2)
+//    44861    Recursive directory sync
+//    45166    Remote replication (`zeros3 replicate`)
+//    46277    Peer-assisted corruption repair (`zeros3 repair`)
+//    46979    Namespace (prefix/bucket) replication
+//    48986    Copy-on-write namespace fork (`zeros3 fork`)
+//    49194    Snapshots and restore
+//    50686    Structural diff and inspect (introspection)
+//    53051    Portable snapshot bundles (`zeros3 bundle`)
+//    54292    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    55164    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    74378    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    84695    Global representation-graph optimization: closure cost, search, transitions (B6)
+//    90595    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//    91215    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//    92180    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//    93348    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//    94292    Verified decoded-window cache (B9)
+//    96578    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//    97868    Windowed and estimated similarity deltas (extracted dcore)
+//    99705    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   107777    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   114049    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -38175,6 +38175,29 @@ func isRemoteStub(path string) bool {
 	return err == nil && string(m[:]) == remoteStubMagic
 }
 
+// probeRemoteStub is isRemoteStub for decisions that delete or retire a remote
+// body: a missing file is (false, false, nil), a file shorter than the magic is
+// not a stub, and any other open or read error is returned, never read as
+// "not a stub".
+func probeRemoteStub(path string) (stub, exists bool, err error) {
+	f, err := os.Open(path)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return false, false, nil
+		}
+		return false, true, err
+	}
+	defer f.Close()
+	var m [4]byte
+	if _, err := f.ReadAt(m[:], 0); err != nil {
+		if err == io.EOF {
+			return false, true, nil
+		}
+		return false, true, err
+	}
+	return string(m[:]) == remoteStubMagic, true, nil
+}
+
 // registerRemoteDir registers the live stubs of one packs directory (whose
 // entries the caller listed) and forgets any it registered earlier that are
 // gone. A sidecar beside a full pack (an offload that stopped before its
@@ -38362,7 +38385,13 @@ func (f *packFile) WriteTo(w io.Writer) (int64, error) {
 // collection also treats as retired.
 func remoteRetireStub(path string) {
 	b := remoteBodyAt(path)
-	if b == nil || isRemoteStub(path) {
+	if b == nil {
+		return
+	}
+	if stub, _, err := probeRemoteStub(path); stub || err != nil {
+		if err != nil { // unknown: the sidecar stays live
+			log.Printf("zeros3: offloaded pack %s: %v; its sidecar is kept", filepath.Base(path), err)
+		}
 		return
 	}
 	unregisterRemoteBody(path)
@@ -39428,6 +39457,27 @@ func (s *Store) remoteCollect(grace time.Duration, apply bool) (RemoteCollectRep
 		return rep, err
 	}
 	now := time.Now()
+	// Every stub must be named by a readable sidecar of its own, and a pack
+	// that cannot be read might be a stub: either way some live body is
+	// unknown, so nothing is deleted (F8-001).
+	stubs := map[string]bool{}
+	for _, e := range ents {
+		id, ok := strings.CutSuffix(e.Name(), packFileSuffix)
+		if !ok {
+			continue
+		}
+		stub, _, err := probeRemoteStub(filepath.Join(dir, e.Name()))
+		if err != nil {
+			return rep, fmt.Errorf("remote collect: pack %s cannot be read (%w); nothing deleted", id, err)
+		}
+		if !stub {
+			continue
+		}
+		if side, err := readRemoteSidecar(filepath.Join(dir, id+remoteSidecarSuffix)); err != nil || side.ID != id {
+			return rep, fmt.Errorf("remote collect: stub %s has no valid sidecar (%v); nothing deleted", id, err)
+		}
+		stubs[id] = true
+	}
 	live := map[string]bool{}
 	retired := map[string]time.Time{} // key -> newest retirement
 	var retiredFiles []string
@@ -39439,12 +39489,19 @@ func (s *Store) remoteCollect(grace time.Duration, apply bool) (RemoteCollectRep
 			if err != nil {
 				return rep, fmt.Errorf("remote collect: %w; nothing deleted", err)
 			}
+			if side.ID != strings.TrimSuffix(name, remoteSidecarSuffix) {
+				return rep, fmt.Errorf("remote collect: sidecar %s names pack %s; nothing deleted", name, side.ID)
+			}
 			pack := filepath.Join(dir, side.ID+packFileSuffix)
-			if isRemoteStub(pack) {
+			if stubs[side.ID] {
 				live[side.Key] = true
 				continue
 			}
 			if _, err := os.Stat(pack); err == nil { // a full pack: the offload never published its stub
+				// Only a verified pack of this id proves the body is local.
+				if info, _, verr := verifyPackFile(pack); verr != nil || info.id != side.ID {
+					return rep, fmt.Errorf("remote collect: pack %s is neither a stub nor a valid pack (%v); nothing deleted", side.ID, verr)
+				}
 				rep.PendingCleared++
 				if apply {
 					if err := os.Remove(filepath.Join(dir, name)); err != nil {
@@ -39452,6 +39509,8 @@ func (s *Store) remoteCollect(grace time.Duration, apply bool) (RemoteCollectRep
 					}
 				}
 				continue
+			} else if !os.IsNotExist(err) {
+				return rep, fmt.Errorf("remote collect: %w; nothing deleted", err)
 			}
 			retired[side.Key] = now // its stub is gone: retired from now on
 			retiredFiles = append(retiredFiles, filepath.Join(dir, name))
@@ -107593,19 +107652,29 @@ func (f storeFormat) unknownFeature() string {
 func (s *Store) authRecordFeatures(rec *authRecord) ([]string, error) {
 	var out []string
 	if rec.Form == authFormDelta && len(rec.Pieces) > 0 {
-		first, err := s.casRead(rec.Pieces[0].SHA)
-		if err == nil && len(first) >= 4 && string(first[:4]) == wMagicZW2 {
+		// F7-002: the envelope header decides the fence, so an unreadable header refuses the record (it was
+		// read as "no marker" before), and it is read across pieces like the export closure reads it.
+		seq := newPieceSeq(s.newAuthCtx(), rec.Pieces)
+		first := make([]byte, min(seq.size, 5))
+		if _, err := seq.ReadAt(first, 0); err != nil {
+			return nil, fmt.Errorf("authority features: read delta header: %w", err)
+		}
+		if len(first) >= 4 && string(first[:4]) == wMagicZW2 {
 			out = append(out, authZW2Feature)
 		}
-		if err == nil && len(first) >= 5 && string(first[:4]) == xdMagic && first[4] == xdVersionExt {
+		if len(first) >= 5 && string(first[:4]) == xdMagic && first[4] == xdVersionExt {
 			out = append(out, authXD2Feature)
 		}
-		if err == nil && len(first) >= 5 && string(first[:4]) == xdMagic && first[4] == xdVersionResid {
+		if len(first) >= 5 && string(first[:4]) == xdMagic && first[4] == xdVersionResid {
 			out = append(out, authXD3Feature)
 		}
-		if err == nil && len(first) >= 4 && string(first[:4]) == ncNumcore_zMagic {
+		if len(first) >= 4 && string(first[:4]) == ncNumcore_zMagic {
 			out = append(out, authZN7Feature)
-			if iq3, _ := zn7DerivesIQ3(newPieceSeq(s.newAuthCtx(), rec.Pieces)); iq3 {
+			iq3, err := zn7DerivesIQ3(newPieceSeq(s.newAuthCtx(), rec.Pieces))
+			if err != nil {
+				return nil, fmt.Errorf("authority features: read ZN7 requirements: %w", err)
+			}
+			if iq3 {
 				out = append(out, authIQ3Feature)
 			}
 		}
