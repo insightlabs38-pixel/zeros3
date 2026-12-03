@@ -54,7 +54,7 @@ binary encodings recover only 4-5 points because the structure, not the encoding
 2. Whether a design without per-object manifests can keep the engine's guarantees (content verification,
    atomic publication, crash recovery, damage refusal, version history, exact reachability for reclaim).
 3. Whether grouping small bodies loses the engine's cross-key exact dedup (npm version mirrors).
-4. Resident memory and open time at 10^5-10^6 objects (engine namespace is fully resident).
+4. Resident memory and open time at 10^5-10^6 objects (engine namespace is fully resident; corrected below: it is paged).
 5. Whether large and versioned objects lose anything (delta lanes, CDC dedup).
 
 ## Research questions and hypotheses (with falsifiers)
@@ -85,3 +85,19 @@ binary encodings recover only 4-5 points because the structure, not the encoding
 Chosen deep path: M1+M2+M3+M4+M5 as one working prototype with persisted formats, recovery and damage tests,
 compared at matched codec and read granularity against engine v1, the engine binary lane and the engine cold
 tier, then confirmed on a frozen holdout.
+
+## Correction (after the 10^6-object run; recorded, not rewritten)
+The adaptive start missed the engine's B3 namespace generations (`zeros3.go` section 7a). At 89cf2f4 the
+namespace is **not** fully resident: it is an immutable, paged, prefix-compressed table with a sparse key
+directory, CRC-verified pages in a 32 MiB cache, and sorted overlays that consolidate into a new generation at
+2^18 rows (2^21 during replay); a published generation is bound to the journal prefix by a chained SHA-256.
+Consequences:
+- The 200,000-object scale point lies below the 2^18-row overlay floor, so it measured the overlay holding the
+  whole namespace (352 B/object). At 10^6 objects the engine holds 68 B/object and opens in 476 ms
+  (raw/scale1m/). H3's comparison at 2x10^5 therefore measured a configuration, not a growth law.
+- M5/F16-I018 ("namespace checkpoint as an indexed sorted run") already exists in the engine; it is withdrawn as
+  a proposal. What remains measurable: the overlay's per-row cost below the floor, and the open-time
+  verification of the whole covered journal prefix (SHA-256 per 16 MiB block; the journal directory, generation
+  included, holds 427 MB at 10^6 objects), which grows with a journal that is never sealed (F16-004, F16-I012).
+  That this hashing dominates the 476 ms open is inferred from the source, not profiled.
+- H1/H2, the holdout result and the per-object metadata cost map are unaffected: they count durable bytes.

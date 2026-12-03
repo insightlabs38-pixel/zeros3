@@ -7,7 +7,7 @@ metadata per object (npmA 845, H-npm 852, H-json2 875) where one authenticated r
 Changing the foundational abstraction (one sorted keyspace whose row is at once journal record, manifest and
 locator) removed that cost at identical payload bytes and kept exact reads, crash recovery, damage refusal and
 exact reclaim in a working prototype. On the frozen holdout it halved the H-npm store against the production
-cold tier at equal GET p50. For large, versioned and incompressible objects the abstraction changes nothing
+cold tier at equal GET p50; at 10^6 synthetic objects it stored 719.9 MB against 1,672 MB at byte-identical payload. For large, versioned and incompressible objects the abstraction changes nothing
 (+-3%), and the engine's delta lanes, mature S3 surface and online maintenance remain decisive. The upside is
 real and concentrated; the production gap is large (section 5), so the recommendation is a staged program that
 starts inside the current engine.
@@ -21,13 +21,16 @@ starts inside the current engine.
 | payload at the same codec | identical bytes (H-npm DEFLATE 14,413,890 vs 14,423,505) | | | no difference: CDC, dedup and codec are shared |
 | production cold move (H-npm) | chunk packs 15.01 MB, manifests 5.18 MB, journal 5.83 MB | | payload 11.26 MB, rows+index 1.0-1.6 MB | ~10 MB of the 13.8 MB gap is metadata; ~3.7 MB is chunk coding (framing 1.28 MB est.; cold dictionary sampling, F15-001) |
 | store, 200K synthetic ~1 KB objects | 299.3 MB | | 92.2-152.9 MB (OT-1b 83.1-144.0 MB; 95.6 MB with history) | SQLite control 180.4 MB |
-| open, 200K objects | 401 ms, 352 B/object heap | | 2.2-28 ms; 15 B/object (16 KiB blocks), 166 (per-object index); OT-1b 0.8-2.2 ms, 4.9-5.2 B/object | fully resident map is representation |
+| open, 200K objects | 401 ms, 352 B/object heap (whole namespace in the overlay, below its 2^18-row floor) | | 2.2-28 ms; 15 B/object (16 KiB blocks), 166 (per-object index); OT-1b 0.8-2.2 ms, 4.9-5.2 B/object | the engine pages its namespace above the floor (B3); see the 10^6 rows |
+| store, 10^6 synthetic ~1 KB objects | 1,672 MB: payload 649.5 MB, journal dir 426.8, manifests 292.4, locator 111.5, record framing 192 | | 719.9 MB (OT-1b DEFLATE): payload 649.5 MB, rows 67.7 MB; 16 KiB blocks 540.1 MB at GET p50 99 us | identical DEFLATE payload bytes; 1,023 vs 70 B/object beyond payload |
+| open / heap / GET p50 / LIST, 10^6 | 476 ms / 68 B/object / 25.3 us / 0.31 s | | 6.5 ms / 4.9 B/object / 18.5 us / 1.15 s | the open re-hashes the covered journal prefix (F16-010, inferred); OT-1 LIST is an implementation cost (F16-I017) |
+| PUT, 10^6 (one writer, fsync per PUT) | 403 s, 10.5 GB device writes; maintenance 72 s | | 228 s, 5.95 GB; compaction 42 s | |
 | PUT device writes, 1 KB objects, 1 / 16 writers | 10.2 / 3.7 KB | | 5.2 / 2.6 KB | page-granular fsync of segment + manifest + journal vs one WAL append |
 | churn 20K (overwrite 1/2, delete 1/4), after prune | 35.4 MB (journal 18.3 MB) | | 8.9 MB without history; 10.8 MB with history (OT-1b LZRC + dictionary 8.8 MB) | |
-| LIST 200K | 106 ms (resident map) | | 212-565 ms | OT-1 implementation (row decode per block, F16-I017) |
+| LIST 200K | 106 ms (overlay) | | 212-565 ms | OT-1 implementation (row decode per block, F16-I017) |
 
 Inputs: raw/cost-dev.jsonl, raw/ot-small.jsonl, raw/holdout/, raw/cost-scale.jsonl, raw/ot-scale.jsonl,
-raw/churn.jsonl, raw/churn-engine-breakdown.txt, raw/post/.
+raw/churn.jsonl, raw/churn-engine-breakdown.txt, raw/post/, raw/hver/, raw/scale1m/.
 
 ## 3. Candidates ranked
 | rank | candidate | measured value | applicability | engineering risk | transition |
@@ -47,7 +50,7 @@ raw/churn.jsonl, raw/churn-engine-breakdown.txt, raw/post/.
 | OT-1b direct records | -1.4 to -4.6% bytes (dev, holdout families), -5.8 / -9.8% (200K); heap 145-170 -> 5-46 B/object; GET unchanged | none measured | per-object coding | post-holdout runs on dev, holdout and 200K (not holdout-confirmed) | per-object index entries | DEEPEN (confirm on fresh data) |
 | M2 key-ordered value blocks | 11-17% more bytes saved | GET p50 4.4-35x | whole-object reads only | holdout C4 FAIL | cache (F16-I015) | REJECT as default; HOLD for archive tier |
 | M4 WAL-first with group commit | device writes 0.51x (1 writer), 0.70x (16 writers) | throughput equal at 16 writers (engine already batches) | small PUTs | churn 20K | engine batching | HOLD |
-| M5 bounded resident index (block index + bloom) | open 401 -> 2.2-28 ms; heap 352 -> 9.7-29 B/object | LIST slower in the prototype | metadata-heavy stores | 200K synthetic only | namespace checkpoint as a run (F16-I018) | DEEPEN (stage 1) |
+| M5 bounded resident index (block index + bloom) | the engine already has one (B3 paged namespace generations); at 10^6: heap 68 vs 4.9 B/object, open 476 vs 6.5 ms | LIST slower in the prototype | - | 200K (below the engine's overlay floor) and 10^6 synthetic | - | WITHDRAWN (premise wrong, RECONCILIATION.md correction); open-time journal hashing is F16-010 / F16-I021 |
 | Journal retention as raw JSON forever | - | 52% of a pruned churn store | every store with churn | churn 20K | sealed compressed history (F16-I012) | owner decision; DEEPEN the encoding |
 | SQLite-style B-tree table | - | 318-970 B/object overhead, more device writes | - | control | - | REJECT under measured conditions |
 
@@ -74,10 +77,11 @@ raw/churn.jsonl, raw/churn-engine-breakdown.txt, raw/post/.
   (history kept, F16-I012); cold moves code remaining manifests with a shared dictionary (F15-I012). Gates: crash
   cuts at publication, gc reachability through journal records, recovery and audit readers of sealed segments,
   differential reads against the current layout, old binaries refuse fenced stores.
-- **Stage 1 (namespace checkpoint as an authenticated sorted run, F16-I018).** Build an OT-style run (rows,
-  block index, bloom, tail digest) at checkpoint time; reads consult the run plus the journal tail in memory
-  instead of loading the full map. Gates: differential test against the map at every checkpoint, open/heap at
-  10^6 objects, LIST latency (F16-I017).
+- **Stage 1 (namespace generation rows carry the locator).** The engine's B3 namespace generation is already a
+  paged, sorted, CRC-verified row table (manifest UUID, SHA-256, size, ETag, type): OT-1's row store minus
+  locators and bodies. Let its rows for single-chunk objects carry the chunk locator written by stage 0, so a
+  GET resolves from one namespace page; give sealed journal segments stored digests so an open re-hashes only
+  the tail (F16-I021). Gates: differential reads at every consolidation, open at 10^6-10^7, LIST latency.
 - **Stage 2 (small bodies inline in runs).** Objects below a threshold move from packs into the run's value
   section (OT-1b direct records, run dictionary) during compaction; large objects stay in packs with delta lanes.
 - **Stage 3 (optional).** WAL-first write path and remote-first placement (F16-I008, I014).
@@ -87,7 +91,10 @@ owner decision. No stage weakens acknowledgement-before-visibility, full-digest 
 ## 7. Where the current architecture wins and boundaries to keep
 - Versioned large objects: the engine's delta lanes beat any CDC layout (F15 def-archive on ts-js; H-ver cold 307,200 B vs
   engine cold CDC 700,416 B and OT-1 663,552 B, raw/hver/); OT-1 has none.
-- LIST and point reads from a resident map are faster at 200K objects; block-coded runs cost GET latency.
+- LIST is faster in the engine (0.31 s vs 1.15 s at 10^6); point GET is not (25.3 vs 18.5 us at 10^6); block-coded
+  runs cost GET latency.
+- Its B3 paged namespace generation already bounds resident memory (68 B/object at 10^6); F16 first missed it
+  (RECONCILIATION.md correction) and builds on it in stage 1 instead of replacing it.
 - Production contracts listed as missing in section 5.
 - Keep: full SHA-256 content identity (F14 D1), CDC + content-addressed storage for large objects, the separation
   of the large-object content layer from the namespace, acknowledgement only after durable publication, explicit
@@ -98,7 +105,8 @@ owner decision. No stage weakens acknowledgement-before-visibility, full-digest 
   lever again: optimise run/pack dictionary size and selection (F15-001, F15-I005, F16-I013) jointly with run size.
   (2) The GET bound decides block size: per-object coding plus a dictionary is the operating point; blocks only
   for archive tiers. (3) Schedule LZRC as recoding in compaction, not at flush (F16-I004). (4) Journal retention
-  encoding (F16-I012) is an owner decision with a 5x byte effect on churned stores. (5) Stage 0 as a candidate
+  encoding (F16-I012) is an owner decision with a 5x byte effect on churned stores; with per-segment digests
+  it also bounds open-time hashing (F16-010, F16-I021). (5) Stage 0 as a candidate
   queue item with the gates above.
 - **F18 (unexplored, high upside).** Remote-first OT-1 (F16-I008); prolly-tree namespace for store-to-store sync
   (F16-I007); cohort layout under interleaved writers (F16-I009); exact cross-run reachability summaries for

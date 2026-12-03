@@ -84,3 +84,9 @@ raw/hver/ (lanes.jsonl: hot cdc and def-archive; lanes_cold.txt: after `tier reb
 ```
 cd $A && python3 code/mkfindings.py
 ```
+
+## 11. 10^6 synthetic objects (about 25 minutes; ~2 GB of disk at peak)
+```
+B=$W/bin/f16.test W=$W/s1m bash $A/code/run_scale1m.sh
+```
+Receipts: raw/scale1m/ (cost.jsonl: engine v1; ot.jsonl: OT-1b flate-direct and OT-1 flate16k).

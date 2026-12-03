@@ -15,8 +15,9 @@ manifest/CURRENT publication, exact reclaim) stores the *same payload bytes* wit
   (-50.6%; -45.7% vs the binary lane's cold store) at GET p50 15.2 vs 16.3 us; hot DEFLATE -41.6% at identical
   payload; with OT-1's own history kept as well (post-holdout run) still -47.0%. Supplementary H-json2 -24.9%. H-json turned out to be one 15.8 MB bundle and fails C1/C2 (-7.4%,
   -2.3%), as large objects should (C3 PASS on H-ver: -2.6%). Every GET matched its SHA-256; every store verified.
-- **Scale (200K synthetic):** 83-153 MB vs 299 MB (95.6 MB with history kept); open 0.8-2.2 ms vs 401 ms; heap
-  5 vs 352 B/object (OT-1b) at the same GET p50 as per-object index entries.
+- **Scale (10^6 synthetic ~1 KB objects):** 719.9 MB vs 1,672 MB at byte-identical DEFLATE payload (70 vs 1,023 B
+  per object beyond payload); open 6.5 vs 476 ms; heap 4.9 vs 68 B/object; GET p50 18.5 vs 25.3 us; PUT 228 vs
+  403 s; LIST 1.15 vs 0.31 s (OT-1 slower). At 200K: 83-153 MB vs 299 MB (95.6 MB with history kept).
 - **Churn:** after overwrite/delete/prune the engine keeps 35.4 MB, half of it raw journal (F16-004); OT-1
   keeps 10.8 MB with a compressed body-free history (8.9 MB without): 55-70 B per mutation instead of 369-524 B.
 - **Refuted:** key-ordered value blocks (11-17% more bytes, GET 4.4-35x; C4 FAIL); a SQLite table as
@@ -26,17 +27,21 @@ manifest/CURRENT publication, exact reclaim) stores the *same payload bytes* wit
 - **Post-holdout (not holdout-confirmed):** OT-1b direct records drop per-object index entries: a further
   -1.4 to -4.6% on dev and holdout families, -9.8% at 200K, and 5-46 B/object heap at unchanged GET (raw/post/).
 
-No CRITICAL or HIGH finding; no engine defect found. Recommendation: a staged program that starts inside the
-engine (journal-carried locators, sealed journal, namespace checkpoint as an authenticated sorted run) before
-any new store format (DECISIONS.md section 6).
+**Correction.** The adaptive start missed the engine's paged namespace (B3 generations): its 200K heap figure
+(352 B/object) measured an overlay below the 2^18-row paging floor. F16-003 is retracted and the "namespace as a
+sorted run" proposal withdrawn (RECONCILIATION.md); what remains is open-time journal hashing (F16-010).
+
+No CRITICAL or HIGH finding; no engine defect found. Recommendation: a staged program inside the engine
+(journal-carried locators for single-chunk objects, sealed and digested journal segments, then namespace
+generation rows that carry locators and small bodies) before any new store format (DECISIONS.md section 6).
 
 ## Files
 | file | content |
 |---|---|
 | DECISIONS.md | answer, cost map, ranking, decision table, maturity matrix, staged program, F17/F18 handoffs |
 | ARCHITECTURES.md | authority graph, OT-1 format/publication/recovery spec, guarantees, screened alternatives |
-| FINDINGS.tsv / .jsonl | F16-001 ... F16-009 |
-| IDEAS.md | F16-I001 ... F16-I020 |
+| FINDINGS.tsv / .jsonl | F16-001 ... F16-010 (F16-003 retracted) |
+| IDEAS.md | F16-I001 ... F16-I021 |
 | RECONCILIATION.md, HOLDOUT.md | baselines, prior work, hypotheses H1-H7; frozen holdout with deviation D1 |
 | METHOD.md, REPRODUCE.md | stages completed, fairness rules, host; commands for every receipt |
 | code/, raw/ | prototype (`zeros3_f16_ot_test.go`, tag `f16ot`), tests, harnesses, controls; receipts |
@@ -44,4 +49,4 @@ any new store format (DECISIONS.md section 6).
 ## Why LIMITED
 Substrate-level timings only (no signed HTTP path); process cuts, not power loss; OT-1 lacks multipart, auth,
 delta, incremental compaction and remote placement; the compatible engine step is modeled, not built; remote-
-first and other alternatives screened only; single samples on a shared 4-vCPU host.
+first and other alternatives screened only; synthetic data at 10^6; single samples on a shared 4-vCPU host.

@@ -6,8 +6,8 @@
 | namespace (current + history) | append-only visibility journal `journal/visibility.log` (ZSJ1 records, JSON payload: bucket, key, manifest UUID, manifest SHA-256, size, ETag, content type, version ID) | 369 B (v1), 285 B (binary journal) |
 | version description | one immutable manifest object (JSON or ZMF2): format versions, UUID, length, chunk refs, object SHA-256, ETag, content type, metadata, created-at, version ID | 295 B stored (v1), 220 B (binary) |
 | content | CAS chunk records in segments/packs, 44 B record header + 52 B index entry each | 181 B framing (two records per object: chunk + manifest) |
-| locator | DF14/18/21 fingerprint runs (2.5 B/record resident, 58.5 B/row disk) | rebuilt from packs |
-| resident state | full namespace map at open | ~383-410 B heap |
+| locator | DF14/18/21 fingerprint runs (2.5 B/record resident, 58.5 B/row disk) | rebuilt from packs; on disk at 10^6 objects: 111 B/object after maintenance |
+| resident state | B3 namespace generations (section 7a of `zeros3.go`): an immutable, paged (16 KiB), prefix-compressed table with a sparse first-key directory, CRC-verified pages in a 32 MiB cache, plus sorted overlays that consolidate at 2^18 rows (2^21 during replay); a published generation is bound to the journal prefix by a chained SHA-256 that every open re-verifies | below 2^18 rows the whole namespace sits in the overlay (~350-410 B/object heap); 68 B/object at 10^6 (corrected after the 10^6 run, see RECONCILIATION.md) |
 | caches | plan cache (DF24, disposable), chunk cache, frame cache | not charged here |
 
 Publication: chunk records durable, then manifest, then journal record (fsync); retirement by gc reachability.

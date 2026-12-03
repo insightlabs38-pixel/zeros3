@@ -20,10 +20,12 @@
 8. **Post-holdout** (disclosed; no frozen result changes): OT-1b direct records, history archive (KeepLog)
    cost, SQLite control, churn with history kept.
 9. **Record**: the engine's own CDC and delta (def-archive) lanes on H-ver with F15's unchanged harness.
+10. **10^6 synthetic objects** (`code/run_scale1m.sh`): engine v1 with maintenance vs OT-1b DEFLATE direct records
+    and OT-1 16 KiB blocks. It exposed a reconciliation error (the engine's paged namespace, RECONCILIATION.md).
 
 Not done: remote placement (A3 screened only), a signed-HTTP path (all timings are substrate level, Go API
 calls in one process), power-loss testing (process cuts only), incremental compaction, delta in the blob layer,
-an engine patch for the compatible step (modeled only), a 10^6-object run.
+an engine patch for the compatible step (modeled only), a 10^6-object run on real data, open-time profiling.
 
 ## Workloads and metrics
 - Stores are built through the engine's Go API (`PutObject`, test helpers) and OT-1's API in the same process

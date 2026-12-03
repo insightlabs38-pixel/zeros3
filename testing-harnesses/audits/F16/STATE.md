@@ -3,7 +3,7 @@
 - Batch: F16 Alternative storage-engine architectures
 - State: **active** (claimed 2026-12-03T21:57:50Z)
 - Run token: c397eaba04755fa9912d4555523aac7d
-- Lease-until: 2026-12-03T23:54:53Z
+- Lease-until: 2026-12-04T00:18:38Z
 - Audit branch tip at claim: baf3665 (F15 close: LIMITED)
 - Predecessor: F15 closed LIMITED at baf3665 (terminal close verified on remote)
 - Primary source pin: 89cf2f4 (DF29 close, DF29_EFFECTIVE); tested engine c30620a, zeros3.go blob 3aaf67c identical at both
@@ -35,6 +35,10 @@
   SQLite 200K 180.4 MB (258 B/object overhead, 3.2 GB device writes); churn with history kept: OT-1 10.8 MB, OT-1b 8.8 MB vs engine 35.4 MB.
 - H-ver engine lanes (raw/hver/): cold cdc 700,416, cold def-archive 307,200 vs OT-1 663,552 (delta wins, as expected).
 - FINDINGS.tsv/.jsonl generated (code/mkfindings.py): F16-001..F16-009, no CRITICAL/HIGH.
+- 10^6 synthetic (raw/scale1m/): engine 1,672 MB vs OT-1b 719.9 MB at byte-identical DEFLATE payload (16 KiB blocks 540.1 MB, GET 99 us);
+  open 476 vs 6.5 ms; heap 68 vs 4.9 B/object; LIST 0.31 vs 1.15 s. It exposed a reconciliation error: the engine pages its namespace
+  (B3 generations, overlay floor 2^18 rows). Corrected: RECONCILIATION.md note, F16-003 retracted (DISPROVEN), F16-I018 withdrawn,
+  new F16-010 (open re-hashes the covered journal prefix, PROBABLE) and F16-I021; DECISIONS stage 1 rewritten.
 - Drafts: IDEAS.md, DECISIONS.md, METHOD.md, REPRODUCE.md.
 
 ## Decisions (owner away)
@@ -43,4 +47,4 @@
 - External controls: SQLite via the Python standard library (no install). Nothing installed.
 
 ## Next step
-Run the 10^6-object metadata point (code/run_scale1m.sh, engine v1 vs OT-1b and 16 KiB blocks), record it, then close (verdict LIMITED).
+Close (verdict LIMITED).
