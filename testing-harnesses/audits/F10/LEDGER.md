@@ -45,3 +45,26 @@ Authentic lanes: entries average ~100 KB, allocation 1.02–1.03× logical. Gene
 ## Memory (cgroup v1, retain lane)
 
 The optimizer's reported heap peaks at 295 MiB; the process peaks at 711 MiB with default GC. In a 512 MiB memory cgroup without GOMEMLIMIT the lane is SIGKILLed after 22 s. With GOMEMLIMIT=448MiB in 512 MiB it passes (467 MiB RSS, same CPU); with GOMEMLIMIT=320MiB in 384 MiB it passes (389 MiB RSS, CPU +20%). The engine does not read cgroup limits; the `authority` CLI sets a 192 MiB soft limit by default (`-max-memory-mib`), below this optimizer heap (CLI path NOT RUN).
+
+## Scaling (generated families; DF24's ladder shape, not authentic data)
+
+DF24's `TestDF24Scale` on this host (`raw/scale_df24_ladder.jsonl`), CPU seconds per pass:
+
+| families | contents | full pass | 3-change incremental | unchanged | unchanged ms per content |
+|---:|---:|---:|---:|---:|---:|
+| 64 | 193 | 5.38 | 0.28 | 0.16 | 0.85 |
+| 256 | 769 | 21.95 | 0.85 | 0.77 | 1.00 |
+| 1024 | 3,073 | 106.76 | 4.04 | 3.99 | 1.30 |
+
+Encodes (21) and work bytes (4.4 MB) of the incremental pass stay constant, as DF24 claims; its CPU follows the store (about n^1.15) and at 3,073 contents equals an unchanged pass.
+
+Repeated executable upgrades at the default 256 MiB budget, 1,024 families (`raw/upgrades/unpatched.jsonl`, `TestF10Scale`, 2 unchanged passes after each upgrade). Each executable's entries are 64.5 MB in 17,509 files.
+
+| after upgrade | pass 1 CPU s | pass 2 CPU s | written / refused entries (pass 1) | cache MB |
+|---|---:|---:|---|---:|
+| none (warm) | 3.7 | – | 0 / 0 | 64.5 |
+| 1st, 2nd, 3rd | 106–114 | 3.6–4.0 | 17,509 / 0 | 129 → 258 |
+| 4th | 109.3 | 110.2 | 2,622 / 14,887 | 268.4 |
+| 5th | 119.0 | 112.9 | 0 / 17,509 | 268.4 |
+
+Every upgrade costs one cold pass by design (keys bind the executable hash). From the 4th upgrade the cache is full of earlier executables' entries, nothing is evicted, and every unchanged pass costs a cold pass (30× the warm 3.7 s). The process peaked at 1,508 MiB RSS (`raw/upgrades/receipts.jsonl`). Device writes per cold pass were 184–216 MB for 64.5 MB of new entries (everything the pass dirtied; 17,509 small files on ext4).

@@ -1,0 +1,20 @@
+Thu Dec  3 06:31:58 UTC 2026
+go version go1.27.0 linux/amd64
+02a883ae9d4893385f1666a4c6014dc86aaec18ab74073f50a95abd8ae9e2e01  zeros3.go
+--- PASS: TestDF24PlanCacheExact (31.17s)
+--- PASS: TestDF24PlanCacheApplyEquivalent (9.29s)
+--- PASS: TestDF24PlanCacheIncremental (24.01s)
+--- PASS: TestDF24PlanCacheParams (10.45s)
+--- PASS: TestDF24PlanCacheDamage (12.83s)
+--- PASS: TestDF24PlanCacheCannotHideRot (7.40s)
+--- PASS: TestDF24PlanCacheRestart (3.82s)
+--- PASS: TestDF24PlanCacheEvict (7.52s)
+--- PASS: TestDF24WorkBudget (22.96s)
+--- PASS: TestDF24IncrementalLifecycle (38.81s)
+--- PASS: TestF10PlanCacheReclaimsUnusedEntries (262.07s)
+--- PASS: TestF10PlanCacheYieldsAtFloor (184.47s)
+--- PASS: TestAuthorityPlanCacheNeverHidesPhysicalCorruption (1.26s)
+PASS
+ok  	zeros3	617.150s
+exit 0
+Thu Dec  3 06:43:18 UTC 2026

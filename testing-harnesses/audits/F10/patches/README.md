@@ -16,7 +16,7 @@ Candidate patches are review artifacts. None is applied to any branch, and none 
 - **Reproduction after:** `raw/f10-001_patched.log`. Upgrade pass 1 evicts 216 unused entries; pass 2 writes the 507 refused entries; pass 3 has 0 misses and writes nothing, cache 3.13 MB within budget. At a 1 MiB budget (below the working set) pass 1 evicts the 1146 stale entries, pass 2 fills to 1.05 MB, pass 3 writes 0 and evicts 0 with 52 feature and 80 layout hits.
 - **Verification command:** from a clean detached worktree at the base, `git apply --check <patch> && git apply <patch>`, then `go test -count=1 -run '^(TestF10PlanCacheReclaimsUnusedEntries|TestDF24.*|TestAuthorityPlanCacheNeverHidesPhysicalCorruption)$' .` with Go 1.27.0. Before the patch, run only the new test file on the base to see it fail (copy `zeros3_f10_plancache_test.go` alone).
 - **Expected result:** unpatched: the new test FAILS (never warm after upgrade; over-budget set not reused). Patched: the new test and the DF24 plan-cache tests PASS.
-- **Observed result:** see `STATE.md` (Verification) for the receipts of the clean-worktree run.
+- **Observed result:** clean worktree `a477f50` + F10-001 + F10-002 via `git apply`: the 13 focused tests PASS (`raw/verify_focused.log`) and PASS again under `-race` with no data race reported (`raw/verify_race.log`). Unpatched: the new test FAILS (`raw/f10-001_unpatched.log`).
 - **Limitations:**
   - Proof of concept, not a production-ready candidate. Only the plan-cache tests named above and a focused `-race` run are in scope. The full suite was NOT RUN.
   - When the refused bytes exceed the budget, one pass empties every unused entry (here all 1146), and the next pass rewrites the working set. Convergence is two passes after an upgrade, not one.
@@ -32,7 +32,7 @@ Candidate patches are review artifacts. None is applied to any branch, and none 
 - **Reproduction after:** `raw/space/yield_f10-002.jsonl`, `raw/space/floortest_f10p2.log`. The unchanged pass at the floor evicts 281 unused entries (13.94 → 10.80 MB) until 8.39 MB (twice the floor) is free, and the PUT is admitted; the next pass still hits all 120 earlier contents.
 - **Verification command:** in a clean worktree at `a477f50`: `git apply F10-001…patch && git apply F10-002…patch`; mount a small tmpfs; `ZEROS3_F10_SPACE_DIR=<dir on it> go test -count=1 -run '^(TestF10PlanCacheYieldsAtFloor|TestF10PlanCacheReclaimsUnusedEntries|TestDF24.*|TestAuthorityPlanCacheNeverHidesPhysicalCorruption)$' .`
 - **Expected result:** unpatched and F10-001-only builds FAIL `TestF10PlanCacheYieldsAtFloor` (PUT still 507 after the pass); with F10-002 it PASSES and the DF24 plan-cache tests still pass.
-- **Observed result:** as expected (logs above); clean-worktree receipts in `STATE.md` (Verification).
+- **Observed result:** as expected (logs above); clean-worktree run with both patches: 13 PASS, and 13 PASS under `-race` (`raw/verify_focused.log`, `raw/verify_race.log`).
 - **Limitations:**
   - Mitigation only: space comes back at the end of the next optimizer pass. Until a pass runs, payloads stay refused. A full fix makes the space gate (or online maintenance) trim disposable caches before it refuses a payload; that is a design change for the owner, not patched here.
   - It gives back only down to twice the floor, so stale entries above that remain (F10-001 and retention still decide those).

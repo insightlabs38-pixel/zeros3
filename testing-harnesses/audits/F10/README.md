@@ -27,7 +27,7 @@ The retain-all lane saves 7 CPU-seconds per MB of extra writes; with per-epoch r
 
 ## Scaling
 
-DF24's generated ladder (192 KiB contents, 3 versions per family) on this host: an unchanged pass costs 0.16 / 0.77 / 3.99 CPU-s at 193 / 769 / 3,073 contents (0.85 → 1.30 ms per content, about n^1.15), and a 3-change incremental pass costs the same as an unchanged one at 3,073 contents (4.04 s, 21 encodes). Encodes and work bytes are change-proportional as DF24 claims; CPU is store-proportional. Repeated upgrades at the default budget, 1,024 families: run in progress.
+DF24's generated ladder (192 KiB contents, 3 versions per family) on this host: an unchanged pass costs 0.16 / 0.77 / 3.99 CPU-s at 193 / 769 / 3,073 contents (0.85 → 1.30 ms per content, about n^1.15), and a 3-change incremental pass costs the same as an unchanged one at 3,073 contents (4.04 s, 21 encodes). Encodes and work bytes are change-proportional as DF24 claims; CPU is store-proportional. At the default 256 MiB budget with 1,024 families (64.5 MB of entries per executable), the 4th simulated upgrade fills the cache with earlier executables' entries: from then on every unchanged pass costs 110–119 CPU-s instead of 3.7 (F10-001; [Ledger](LEDGER.md#scaling-generated-families-df24s-ladder-shape-not-authentic-data)).
 
 ## What was not covered
 

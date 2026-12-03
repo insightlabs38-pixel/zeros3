@@ -2,7 +2,7 @@
 
 - State: **active** (claimed 2026-12-03T05:57:49Z)
 - Run token: `6238cbff779405ec851e3b09036f6d93`
-- Lease until: 2026-12-03T07:26:00Z
+- Lease until: 2026-12-03T07:42:00Z
 - Audit branch base: `6e2496619e7ff0a93f32c761176511223993fc01` (DF26 close: DF26_EFFECTIVE on research/next)
 - Audited source (primary): `a477f50` (DF26 tested engine; no `*.go` change to 6e24966)
 - Provisional newer revision: research/next `540ea4b` (DF27 active, not closed; triage only)
@@ -22,8 +22,8 @@
 - F10-003..006 (LOW): remote disk cache 1.25x its bound with scattered pages; plan-cache budget counts logical bytes (1.83x allocated with 4 KB entries); DF17 write gap still open (2.5x optimize-phase, 5.3-6.3x with placement); cache keeps 95% dead entries after retention.
 
 ## Next
-- Running: TestF10Scale 1024 families, 5 simulated upgrades x 2 passes at the default 256 MiB budget (unpatched), then the same with F10-001; then an isolated CPU profile of the unchanged pass (256, 1024).
-- Running: focused -race on /home/user/applycheck (raw/verify_race.log when done).
+- Done: TestF10Scale 1024 families, 5 simulated upgrades at the default 256 MiB budget, unpatched (raw/upgrades/unpatched.jsonl): from the 4th upgrade every unchanged pass is cold (110-119 CPU-s vs 3.7 warm); 14,887 then 17,509 entries refused, 0 evicted.
+- Running: the same with F10-001 (3 passes per upgrade), and a CPU profile of the unchanged pass at 256 and 1024 families (run alongside; each single-threaded on 4 vCPU; only CPU and profiles used).
 - Then README scaling paragraph, F10-007 (unchanged/incremental pass CPU is store-proportional), close.
 - Written, this checkpoint: README.md, METHOD.md, REPRODUCE.md, LEDGER.md (lanes, unit economics, allocation, disk pressure, remote cache, memory).
 
@@ -35,4 +35,4 @@
 - Pressure runs use a tmpfs mounted at /tmp/f10space and memory cgroups created under /sys/fs/cgroup/memory (both local to this container; removed after use).
 
 ## Verification (clean worktree)
-- /home/user/applycheck = pristine a477f50 + F10-001 + F10-002 via `git apply` (zeros3.go sha256 02a883ae…2e01). Go 1.27.0. With ZEROS3_F10_SPACE_DIR on a 128 MiB tmpfs: TestF10PlanCacheReclaimsUnusedEntries, TestF10PlanCacheYieldsAtFloor, TestDF24PlanCache{Exact,ApplyEquivalent,Incremental,Params,Damage,CannotHideRot,Restart,Evict}, TestDF24WorkBudget, TestDF24IncrementalLifecycle, TestAuthorityPlanCacheNeverHidesPhysicalCorruption: 13 PASS; TestDF24Scale SKIP (env-gated). raw/verify_focused.log. Full suite NOT RUN.
+- /home/user/applycheck = pristine a477f50 + F10-001 + F10-002 via `git apply` (zeros3.go sha256 02a883ae…2e01). Go 1.27.0. With ZEROS3_F10_SPACE_DIR on a 128 MiB tmpfs: TestF10PlanCacheReclaimsUnusedEntries, TestF10PlanCacheYieldsAtFloor, TestDF24PlanCache{Exact,ApplyEquivalent,Incremental,Params,Damage,CannotHideRot,Restart,Evict}, TestDF24WorkBudget, TestDF24IncrementalLifecycle, TestAuthorityPlanCacheNeverHidesPhysicalCorruption: 13 PASS; TestDF24Scale SKIP (env-gated). raw/verify_focused.log. The same 13 tests under `go test -race` (Go 1.27.0, 617 s, 06:31-06:43Z): 13 PASS, no data race reported, exit 0 (raw/verify_race.log). Full suite NOT RUN.
