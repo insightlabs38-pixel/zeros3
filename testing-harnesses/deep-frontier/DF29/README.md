@@ -4,7 +4,7 @@
 host, so the coder's per-symbol speed has little headroom: the byte-identical encoder work gives 1.10x.
 The gains come from the paths around it. Independent LZRC blocks now decode in parallel (2.1-3.5x lower
 per-record latency, same CPU), and delta frames can be LZRC-coded (fenced envelope v4). The served frame
-cache no longer re-decodes base frames. Final engine `72c37c5` (`zeros3.go` sha256 `85753ff5…`).
+cache no longer re-decodes base frames. Final engine `zeros3.go` sha256 `85753ff5…`, tested at `c30620a`.
 [Method](METHOD.md) · [Frozen rule](FROZEN.md) · [Reproduce](REPRODUCE.md) · [Ledger](LEDGER.md) · [Raw](raw/)
 
 ## Engine changes (all default on research/next)
@@ -61,9 +61,13 @@ runs flipped, and that rule was replaced before holdout ([FROZEN](FROZEN.md)).
   was reverted. A semi-static literal model is not pursued (F9-007 DISPROVEN).
 - Real cloud, real media and power loss are NOT RUN. Timings come from one shared, noisy 4-vCPU VM.
 
-## Qualification
+## Qualification ([raw/qualification.txt](raw/qualification.txt))
 
-See [raw/qualification.txt](raw/qualification.txt).
+The root suite ran once, from one compiled binary, in 10 disjoint partitions: **1888 PASS, 239 SKIP,
+0 FAIL** (2127 entries; the skips are env-gated lab lanes and corpora). Targeted `-race` on DF29, DF16,
+DF21, DF23, DF25 and DF28: 0 races. Fuzzing ran on the LZRC frame payload, the LZRC block decoder,
+residual and DF16 frames and the delta envelope. `go vet`, gofmt, both source maps, the standalone
+stdlib-only build and identity are clean. Old-reader refusal is shown with the DF28 binary.
 
 ## Handoffs (DF30 and later)
 

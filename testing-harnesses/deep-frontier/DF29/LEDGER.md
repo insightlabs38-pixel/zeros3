@@ -45,3 +45,11 @@
 | F15-012 window pool | PARTLY: parallel decode pools its windows; the dictionary copy per block remains (32 KiB) |
 | F15 COVER cold dictionary patch | DEFERRED, not evaluated (no format change; dictionary selection is DF30 material) |
 | F11-009 FB08 race bound | NOT APPLIED (not on DF29's paths); see qualification receipt for the race lane |
+
+## Completion
+- Final engine sha256 85753ff5… (72c37c5 = c30620a); tested revision c30620a; receipts in raw/.
+- Verdict DF29_EFFECTIVE. Format: xd envelope v4 / feature xd4 (default on, archive and cold, read-priced
+  for mixed, never hot/warm). Default-on engine changes: encoder speedups, parallel block decode, parallel
+  frame decode, byte-bounded served frame cache. No research flags added except the unexported
+  noLZRCFrames ablation (plan-cache key unchanged: plans do not depend on it).
+- Nothing outstanding for DF29; handoffs in README.

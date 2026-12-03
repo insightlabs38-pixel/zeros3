@@ -1,0 +1,51 @@
+DF29 final qualification, 2026-12-03T13:37Z, go1.27.0, 4 vCPU Xeon @ 2.10GHz
+engine zeros3.go sha256 85753ff541e096f66dc83fc9e1f96eb4db372a80863d2c7c3a4031e67e60beaa (identical at 72c37c5, c30620a)
+tests and test binary at c30620a: final.test sha256 1dfb4d49cfd7051ed892ac5c376bd13aad1aa554482d0e3b257d2da20513f7fe
+lanes (raw/cold-*.txt, lanes-*.jsonl.gz) ran on 586b1b7: engine differs only by the served frame cache
+(reconstruction speed; plans and bytes unchanged) and source-map comments. Final read panels ran on edb6819
+(differs from the final engine only by source-map comments).
+
+== root suite: final.test -test.list (2127 Test/Fuzz entries), 10 round-robin partitions, 2 workers (qualify.sh)
+p00 rc=0 secs=194 pass=186 fail=0 skip=27
+p01 rc=0 secs=229 pass=185 fail=0 skip=28
+p02 rc=0 secs=125 pass=190 fail=0 skip=23
+p03 rc=0 secs=218 pass=191 fail=0 skip=22
+p04 rc=0 secs=108 pass=188 fail=0 skip=25
+p05 rc=0 secs=197 pass=192 fail=0 skip=21
+p06 rc=0 secs=367 pass=189 fail=0 skip=24
+p07 rc=0 secs=114 pass=191 fail=0 skip=21
+p08 rc=0 secs=194 pass=190 fail=0 skip=22
+p09 rc=0 secs=325 pass=186 fail=0 skip=26
+total: 1888 pass, 0 fail, 239 skip (env-gated lab lanes and corpora); per-test results in qual/per-test.txt.gz
+An earlier attempt on 72c37c5 was aborted: orphaned workers of a killed run wrote partition records into it.
+Its real partitions showed two failures, both resolved before this run (README "Contract changes"):
+TestB10SpliceOptimize (model 1,713,276 vs plan 1,714,022: plan is an upper bound with LZRC frames; test
+pinned to DEFLATE frames, TestB8CanonicalCrossFormat likewise) and TestDF21LocatorRunsLifecycle (test
+window, also fails on the DF28 binary 1/20; fixed in the test, 0/20 after).
+
+== race: go test -race -timeout 60m (a first attempt hit go test's default 10m alarm while progressing)
+-run '^Test(DF29|DF23Native|DF23LZRC|DF21LocatorRunsLifecycle)': ok  	zeros3	253.865s, data races: 0
+-run '^Test(DF25|DF16|DF23Remote|DF23DiskCache|DF28WarmVerifyExact)': ok  	zeros3	378.195s, data races: 0
+
+== fuzz (-fuzzminimizetime 1x)
+FuzzDF29XDLZRC 60s: execs: 289730 ok  	zeros3	60.278s
+FuzzDF23LZRCDecode 30s: execs: 191212 ok  	zeros3	30.139s
+FuzzDF25ResidualFrame 30s: execs: 195687 ok  	zeros3	30.124s
+FuzzXDeltaEnvelope 30s: execs: 215858 ok  	zeros3	30.159s
+FuzzDF16Frame 30s: execs: 203622 ok  	zeros3	30.172s
+
+== static
+== go vet
+vetok
+== gofmt -l
+(end gofmt)
+== standalone stdlib build (zeros3.go + go.mod only, CGO_ENABLED=0)
+standalone rc=0
+non-standard packages: 0
+toc_check: PASS: Source map in ../zeros3.go -- all 53 entries; zeros3_test.go: all 40 entries
+identity: identity ok: 14 commits in ffe3aa377d9e816f977e853f48679ae76aef1f1d..HEAD by insightlabs38-pixel <insightlabs38@gmail.com>
+
+== format fence: see oldreader.txt (DF28 binary refuses an xd4 store; reads the control store deep-verified)
+
+NOT RUN: real cloud, real media, power loss; BusyBox family (egress); DF23 confirm codec set (codec
+changes are byte-identical, nothing to confirm on new inputs).
