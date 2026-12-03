@@ -2,7 +2,7 @@
 
 - State: **active** (claimed 2026-12-03T05:57:49Z)
 - Run token: `6238cbff779405ec851e3b09036f6d93`
-- Lease until: 2026-12-03T07:16:45Z
+- Lease until: 2026-12-03T07:26:00Z
 - Audit branch base: `6e2496619e7ff0a93f32c761176511223993fc01` (DF26 close: DF26_EFFECTIVE on research/next)
 - Audited source (primary): `a477f50` (DF26 tested engine; no `*.go` change to 6e24966)
 - Provisional newer revision: research/next `540ea4b` (DF27 active, not closed; triage only)
@@ -22,10 +22,10 @@
 - F10-003..006 (LOW): remote disk cache 1.25x its bound with scattered pages; plan-cache budget counts logical bytes (1.83x allocated with 4 KB entries); DF17 write gap still open (2.5x optimize-phase, 5.3-6.3x with placement); cache keeps 95% dead entries after retention.
 
 ## Next
-- Profile the unchanged pass (TestF10Scale) to attribute the residual cost.
-- Clean-worktree patch verification running in /home/user/applycheck (a477f50 + F10-001 + F10-002): new tests + TestDF24.* + TestAuthorityPlanCacheNeverHidesPhysicalCorruption; then focused -race. Full suite NOT RUN.
-- Memory-cgroup lanes (512/384 MiB); TestF10Scale 256,1024 with profiles and 5 simulated upgrades at the default budget, unpatched and with F10-001.
-- DF17 pricing: planned_write_bytes vs measured writes from the lanes; remote cache ledger from source + F8 cross-reference.
+- Running: TestF10Scale 1024 families, 5 simulated upgrades x 2 passes at the default 256 MiB budget (unpatched), then the same with F10-001; then an isolated CPU profile of the unchanged pass (256, 1024).
+- Running: focused -race on /home/user/applycheck (raw/verify_race.log when done).
+- Then README scaling paragraph, F10-007 (unchanged/incremental pass CPU is store-proportional), close.
+- Written, this checkpoint: README.md, METHOD.md, REPRODUCE.md, LEDGER.md (lanes, unit economics, allocation, disk pressure, remote cache, memory).
 
 ## Decisions (owner away; recorded here)
 - ftp.gnu.org (grep-tar, sed-tar fixtures) is refused by this session's egress proxy (403). No mirror is used. F10 lanes use the npm-hosted DF20 families (typescript-js + mime-json dev, caniuse-json holdout); DF24's full-set receipts are reconciled from its raw rows.

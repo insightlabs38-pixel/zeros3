@@ -12,7 +12,7 @@ package main
 //	ZEROS3_F10_UPGRADES    simulated executable upgrades after setup (default 0)
 //	ZEROS3_F10_AFTER       unchanged passes after each upgrade (default 3)
 //	ZEROS3_F10_PROFILE_DIR write unchanged-<n>.pprof there
-//	ZEROS3_F10_OUT         JSONL output
+//	ZEROS3_DF20_OUT        JSONL output (rows go through df20Emit)
 //	ZEROS3_PLAN_CACHE      engine control: <MiB> budget (default 256)
 import (
 	"context"
