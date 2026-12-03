@@ -1,0 +1,11 @@
+ZeroS3 verify (basic)
+journal          1453 frames checked | ok=true
+roots            1452 current | 0 historical | 0 multipart | 0 snapshot
+manifests        1452 checked
+chunks           1468 checked
+packs            1 checked
+integrity        1468 missing | 1 corrupt | 0 invalid
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+  missing: chunk 88171b3bafd1c732adb8582ea013432c046cebb69188c1e3a857c0e7308d3766: chunk file does not exist
+# ... trimmed: 1468 'missing: chunk' lines in all; exit status 1 (e8e86c5 binary on the F15-X jsonB-cdc store)
+result           FAILED

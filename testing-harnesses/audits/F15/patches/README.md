@@ -32,6 +32,13 @@ Version 1 without the admission rule regressed bert by +22,021 bytes (`raw/cold3
 per-byte trial (v2, `raw/cold_patch_v2_bytetrial.txt`) still admitted it, because priming pays mostly at
 block starts; v3 (this patch) scales per block start and leaves bert unchanged.
 
+## Holdout (frozen in HOLDOUT.md before any holdout input was read)
+`raw/patch_holdout_bytes.tsv`, receipts `raw/holdout_cold_base.txt`, `raw/holdout_cold_patch.txt`, binary hashes
+`raw/holdout_binaries.txt`. Cold pack bytes over 10 holdout stores 54,310,537 -> 52,913,234 (-1,397,303, -2.57%):
+jsonB -14.6% / -21.8%, can-json -12.0% / -9.0%, npmB -4.4% / -4.5%, rollup-node -1.6% / -1.0%; binB +10,791 /
++16,404 B (+0.057% / +0.089%), inside the frozen 0.1% limit: accepted. binB's growth is the sampled COVER
+dictionary priming 750 records slightly worse than the legacy sample (FINDINGS F15-002).
+
 ## Tests
 - New `zeros3_f15_cover_test.go`: COVER determinism/budget/shared-segment, a small-object cold pack gets
   a dictionary and reads/verify -deep exactly, the admission rule rejects a one-record batch and admits
@@ -42,7 +49,24 @@ block starts; v3 (this patch) scales per block start and leaves bert unchanged.
   the functions run inside one staging call). Fuzz: not added (no parser or format change).
 
 ## Missing production gates
-Holdout confirmation (see HOLDOUT.md and the README result), full root suite, review at the live
+Full root suite, review at the live
 development head, CPU budget review for very large cold batches (the sample is capped at 4 MiB and the
 trial at 32 x 16 KiB, so the extra work per pack is bounded), and a decision on whether hot/warm DEFLATE
 pack dictionaries should get the same selection (not measured here).
+
+# F15-X-big-native-dict.patch (research prototype, format change, not a candidate)
+
+- Applies on top of F15-cover-cold-dict.patch over e8e86c5 (checked with `git apply --check` and `git apply` on
+  a pristine worktree; the result is byte-identical to the measured tree). Binary sha256 in `raw/big_binary.txt`.
+- Change: codec-7 (cold dictionary) records may hold up to 256 KiB - 4 (`nativeDictMaxBytes`, the largest whose
+  magic-prefixed copy is still a record under `maxPackedChunkBytes`). `bigNativeDict` runs COVER over a larger
+  sample (4,096 records, 64 KiB each, 32 MiB; 2^22 d-mer table) and tries the last 64 KiB, 128 KiB and all of
+  it (COVER puts the best segments last) against the incumbent 32 KiB dictionary on whole probed blocks,
+  keeping the best net of its two stored copies. 1 MiB was tried first and refused by the record length rule.
+- Evidence: `raw/big_bytes.tsv`, `raw/cold_big.txt`: 22 dev + holdout stores, cold pack bytes 131,667,567 ->
+  128,190,521 (-3,477,046) against patch v3, none grows, all `verify`; `verify -deep` with the prototype on
+  jsonB, npmA, ts-js. An e8e86c5 binary reports every chunk missing on a prototype store
+  (`raw/big_oldbinary_verify.txt`): a port needs a store feature flag.
+- Tests: `TestF15XBigDictLifecycle` (a cold pack gets a 256 KiB dictionary; after deleting half the objects,
+  pruning history, gc and a cold repack, the large-dictionary pack is retired, survivors read exactly, verify
+  -deep passes); `go test -run 'TestF15|TestDF23'` PASS (`raw/big_targeted.txt`). Root suite, race, fuzz: NOT RUN.
