@@ -34554,7 +34554,7 @@ func (s *Store) maintRetireGrouped(part []doomedFile, keys [][32]byte, rep *Main
 // are older than its epoch by a margin (every operation that could own one has
 // finished, G1), or older than the maintainer's open (a crashed process left
 // them). Namespace checkpoint staging belongs to the consolidator.
-var maintStagingPrefixes = []string{"cas-", "zs3-", "pack-", "rep-", "auth-", "scrub-repair-"}
+var maintStagingPrefixes = []string{"cas-", "zs3-", "pack-", "rep-", "auth-", "scrub-repair-", "recall-", "stub-"} // F8-003: remote recall and offload staging
 
 func (s *Store) maintSweepTmp(t0 time.Time) int {
 	n := 0

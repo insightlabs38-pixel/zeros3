@@ -286,6 +286,14 @@ chunks, tier roots, `FORMAT.json`, or tier metadata.
 Portable `.zs3b` bundles remain the simpler logical backup format when moving
 data between machines.
 
+A store with a remote tier (`remote init`, offloaded packs) is **not**
+self-contained: its offloaded pack bodies live only in the bucket, and a
+filesystem copy shares the original's store identity and bucket prefix. Once
+the original prunes, collects garbage and runs `remote collect`, it deletes
+remote bodies the restored copy still needs. Back such a store up with
+`bundle export` (which reads offloaded bodies), or keep bucket versioning or
+retention longer than your backup retention.
+
 On a store that uses optional representations (store format 6) a filesystem
 backup must also include `representations/` (the root files; their components are
 ordinary chunks and packs). Portable bundles do not need it: they carry the

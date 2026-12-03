@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"fmt"
 	"math/rand/v2"
+	"os"
+	"path/filepath"
 	"slices"
 	"sync"
 	"sync/atomic"
@@ -426,5 +428,27 @@ func TestDF27KeptRecordDepth(t *testing.T) {
 	res, err := s.Verify(true)
 	if err != nil || !res.OK() {
 		t.Fatalf("deep verify: %v %v", err, res.Issues)
+	}
+}
+
+// TestDF27SweepRemoteStaging: online maintenance reclaims staging that a
+// killed recall or offload left (audit F8-003), by the same age rule.
+func TestDF27SweepRemoteStaging(t *testing.T) {
+	s, err := openStoreWith(t.TempDir(), true, true, true)
+	mustOK(t, err)
+	defer s.Close()
+	dir := s.tmpDirs()[0]
+	mustOK(t, os.MkdirAll(dir, 0o755))
+	old := time.Now().Add(-time.Hour)
+	for _, n := range []string{"recall-1.tmp", "stub-1.tmp", "keep-1.tmp"} {
+		p := filepath.Join(dir, n)
+		mustOK(t, os.WriteFile(p, []byte("x"), 0o644))
+		mustOK(t, os.Chtimes(p, old, old))
+	}
+	if n := s.maintSweepTmp(time.Now()); n != 2 {
+		t.Fatalf("swept %d", n)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "keep-1.tmp")); err != nil {
+		t.Fatal("unrelated staging removed")
 	}
 }
