@@ -11,9 +11,13 @@ package main
 //                   zstd's cover.c design, reimplemented here) over the family's records
 //   file:PATH       dictionary content read from a file (external control, e.g. zstd-trained content)
 //   solid           the whole family as one LZRC stream (weaker contract, reference only)
-//   obj             each record as one LZRC stream without 64 KiB restarts (reference only)
+//   obj             each distinct object as one LZRC stream without restarts (reference only)
+//   group:G[:cover] consecutive records joined into solid units of >= G bytes (no restarts inside a unit),
+//                   optionally primed by the COVER 32 KiB dictionary; read_amp is the mean bytes decoded per
+//                   byte read when one record is read from its unit's start (an access-cost axis)
 // Every dictionary is charged as the LZRC stream that decodes to it (codec 7); the model its decode leaves
-// is the blocks' starting model, as in the engine. Records are the engine's CDC chunks of each object.
+// is the blocks' starting model, as in the engine. Records are the engine's distinct CDC chunks of each
+// object (first copy kept); "obj" codes each distinct whole object, "solid" the distinct chunks in order.
 // F15_CORPUS=panel F15_FAMILIES=a,b F15_MODES=none,pack,cover:32768:1024:8 F15_OUT=out.jsonl
 //   go test -tags f15bench -run TestF15Prime -count=1 -timeout 0 .
 
@@ -66,14 +70,19 @@ func f15Load(t *testing.T, corpus, fam string) (objs []f15Obj, kind string) {
 	return
 }
 
-// f15Records cuts each object into the engine's CDC chunks (16/64/256 KiB), the cold pack's records.
+// f15Records cuts each object into the engine's CDC chunks (16/64/256 KiB), the cold pack's records,
+// keeping the first copy of each distinct chunk (the engine stores a chunk once by its SHA-256).
 func f15Records(objs []f15Obj) [][]byte {
 	var recs [][]byte
+	seen := map[[32]byte]bool{}
 	for _, o := range objs {
 		d := o.data
 		for len(d) > 0 {
 			n := findCDCBoundary(d, true)
-			recs = append(recs, d[:n])
+			if h := sha256.Sum256(d[:n]); !seen[h] {
+				seen[h] = true
+				recs = append(recs, d[:n])
+			}
 			d = d[n:]
 		}
 	}
@@ -81,7 +90,10 @@ func f15Records(objs []f15Obj) [][]byte {
 }
 
 // f15PackDict reproduces stageNativeDict's sample choice over records in pack order.
-func f15PackDict(recs [][]byte) []byte {
+func f15PackDict(recs [][]byte) []byte { return trainPackDict(f15PackPick(recs)) }
+
+// f15PackPick is the record sample stageNativeDict trains from: up to 64 compressible records over 4 KiB.
+func f15PackPick(recs [][]byte) [][]byte {
 	k := min(2*packDictRecords, len(recs))
 	var pick [][]byte
 	probe := newPackCompressor()
@@ -101,7 +113,33 @@ func f15PackDict(recs [][]byte) []byte {
 		}
 		pick = thin
 	}
-	return trainPackDict(pick)
+	return pick
+}
+
+// f15CoverPick is the candidate patch's training sample: n records spread evenly over the pack, any size,
+// kept when a DEFLATE probe of their first 8 KiB compresses (as the engine's probe), each contributing at
+// most perCap bytes from its middle, at most totCap bytes in all.
+func f15CoverPick(recs [][]byte, n, perCap, totCap int) [][]byte {
+	k := min(n, len(recs))
+	probe := newPackCompressor()
+	var pick [][]byte
+	tot := 0
+	for i := range k {
+		data := recs[i*len(recs)/k]
+		if _, codec := probe.encodeIndependent(data[:min(len(data), 8<<10)]); codec != packCodecDeflate {
+			continue
+		}
+		if len(data) > perCap {
+			o := (len(data) - perCap) / 2
+			data = data[o : o+perCap]
+		}
+		if tot+len(data) > totCap {
+			break
+		}
+		pick = append(pick, data)
+		tot += len(data)
+	}
+	return pick
 }
 
 // coverDict selects B bytes of k-byte segments that cover the d-mers present in the most distinct samples
@@ -196,9 +234,9 @@ func f15MakePrime(t *testing.T, data []byte) *f15Prime {
 	if len(data) == 0 {
 		return &f15Prime{}
 	}
-	stream, ok := newLZRCEncoder().encodeBlock(nil, data, len(data)+len(data)/8+64)
+	stream, ok := newLZRCEncoder().encodeBlock(nil, data, len(data)-1)
 	if !ok {
-		t.Fatal("dictionary does not encode")
+		return &f15Prime{} // as stageNativeDict: a dictionary that does not shrink is not stored
 	}
 	if len(data) <= packDictMaxBytes {
 		r, err := decodeNativeDict(stream, uint32(len(data)), sha256.Sum256(data))
@@ -345,23 +383,81 @@ func TestF15Prime(t *testing.T) {
 			case "none":
 			case "pack":
 				dict = f15PackDict(recs)
-			case "cover":
+			case "cover", "coverS": // coverS trains on the engine's own record sample
 				B, _ := strconv.Atoi(f[1])
 				k, _ := strconv.Atoi(f[2])
 				d, _ := strconv.Atoi(f[3])
-				dict = coverDict(recs, B, k, d)
+				src := recs
+				if f[0] == "coverS" {
+					src = f15PackPick(recs)
+				}
+				dict = coverDict(src, B, k, d)
+			case "hybridP": // hybridP:R - coverP:256:64:4096 with its last R bytes 128-byte samples spread over the sample
+				R, _ := strconv.Atoi(f[1])
+				pick := f15CoverPick(recs, 256, 64<<10, 4<<20)
+				cov := coverDict(pick, 32<<10-R, 1024, 8)
+				var tail []byte
+				for i := 0; len(pick) > 0 && len(tail) < R; i++ {
+					r := pick[i*7919%len(pick)]
+					if len(r) < 256 {
+						continue
+					}
+					o := (i * 104729) % (len(r) - 128)
+					tail = append(tail, r[o:o+128]...)
+					if i > 100000 {
+						break
+					}
+				}
+				dict = append(cov, tail...)
+			case "coverP": // coverP:n:perCapKiB:totCapKiB, 32 KiB, k 1024, d 8
+				n, _ := strconv.Atoi(f[1])
+				pc, _ := strconv.Atoi(f[2])
+				tc, _ := strconv.Atoi(f[3])
+				dict = coverDict(f15CoverPick(recs, n, pc<<10, tc<<10), 32<<10, 1024, 8)
 			case "file":
 				var err error
 				if dict, err = os.ReadFile(f[1]); err != nil {
 					t.Fatal(err)
 				}
+			case "group": // group:G[:cover] - consecutive records joined into solid units of >= G bytes
+				G, _ := strconv.Atoi(f[1])
+				var units [][]byte
+				var cur []byte
+				var amp, lens int64 // bytes decoded to read each record (from its unit's start), summed
+				for _, r := range recs {
+					cur = append(cur, r...)
+					amp += int64(len(cur))
+					lens += int64(len(r))
+					if len(cur) >= G {
+						units, cur = append(units, cur), nil
+					}
+				}
+				if len(cur) > 0 {
+					units = append(units, cur)
+				}
+				if len(f) > 2 && f[2] == "cover" {
+					dict = coverDict(recs, 32<<10, 1024, 8)
+				}
+				p := f15MakePrime(t, dict)
+				res := f15Code(t, units, p, 24)
+				row["units"], row["read_amp"] = len(units), float64(amp)/float64(lens)
+				row["dict_bytes"], row["dict_stored"] = len(p.data), len(p.stream)
+				row["payload"], row["table"], row["rec_stored"], row["raw_records"] = res.payload, res.table, res.recStored, res.rawRecs
+				row["total"] = res.recStored + int64(len(p.stream))
+				row["enc_cpu_s"], row["dec_cpu_s"], row["verified"] = float64(res.encNS)/1e9, float64(res.decNS)/1e9, res.coded
+				f15Emit(t, row)
+				continue
 			case "solid", "obj":
 				var units [][]byte
 				if f[0] == "solid" {
 					units = [][]byte{slices.Concat(recs...)}
 				} else {
+					seen := map[[32]byte]bool{}
 					for _, o := range objs {
-						units = append(units, o.data)
+						if h := sha256.Sum256(o.data); !seen[h] {
+							seen[h] = true
+							units = append(units, o.data)
+						}
 					}
 				}
 				var tot int64
@@ -392,7 +488,7 @@ func TestF15Prime(t *testing.T) {
 			if len(dict) > 0 && f[0] != "file" {
 				os.WriteFile(filepath.Join(os.TempDir(), fmt.Sprintf("f15dict-%s-%s.bin", fam, strings.ReplaceAll(mode, ":", "_"))), dict, 0o644)
 			}
-			row["dict_bytes"], row["dict_stored"], row["dict_build_s"] = len(dict), dictStored, build
+			row["dict_bytes"], row["dict_stored"], row["dict_build_s"] = len(p.data), dictStored, build
 			row["payload"], row["table"], row["rec_stored"], row["raw_records"] = res.payload, res.table, res.recStored, res.rawRecs
 			row["blocks"], row["coded_blocks"] = res.blocks, res.coded
 			row["total"] = res.recStored + dictStored // one stored copy of the dictionary (the engine writes two)

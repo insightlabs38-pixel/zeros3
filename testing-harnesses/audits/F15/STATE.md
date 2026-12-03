@@ -3,7 +3,7 @@
 - Batch: F15 Fundamental compression and redundancy frontier
 - State: **active** (claimed 2026-12-03T09:03:38Z)
 - Run token: ac272c7bf869e136d96b0b36f4cd4066
-- Lease-until: 2026-12-03T10:08:08Z
+- Lease-until: 2026-12-03T10:26:35Z
 - Audit branch tip at claim: 244ebfc (F14 close: LIMITED)
 - Predecessor: F14 closed LIMITED at 244ebfc (terminal close verified on remote)
 - Primary source pin: e8e86c5 (DF27 close, newest closed development batch)
@@ -20,7 +20,10 @@ Finish prime screen (all dev families) and external controls; build headroom tab
 ## Decisions made while the owner was away
 - Primary baseline e8e86c5 (DF27 close). DF28 heads are provisional.
 - yq/grep/sed/busybox are unreachable here (GitHub releases 403, GNU/busybox mirrors refused); a Go ELF family (@esbuild/linux-x64) and a Rust .node family (rollup, holdout) come from the npm registry instead.
+- Patch v1 changed which cold packs get a dictionary (small-record packs now can), so TestDF23NativeDamage's helper picked a manifest pack; the helper now picks the pack with multi-block LZRC records (assertions unchanged).
 - Prime harness: dictionaries above 32 KiB are decoded with the codec-7 stream semantics but without the 32 KiB reader limit; such modes are labelled format-changing.
 - External controls installed in a scratch venv from PyPI: zstandard 0.23.0, brotli 1.1.0, pyppmd 1.1.1 (outside engine runtime).
 - 2026-12-03T09:20Z: RECONCILIATION.md written. Engine baselines via production cold path (tier policy cold + tier rebalance -apply) for 8 dev families, receipts raw/cold2.txt. The DF25/F9 cold method (repack -recompress -record-blocks 64) leaves small-record packs DEFLATE (selectReblockable), so it is not used for small-object families.
 - 2026-12-03T09:22Z: prime screen (code/zeros3_f15_prime_test.go, raw/prime.jsonl) reproduces the engine's pack-dictionary path within 4 bytes; COVER-selected 32 KiB dictionary cuts jsonA cold payload 698,570 -> 403,972 (-42%) and npmA 3,493,212 -> 3,151,609 (-9.8%), reader-compatible. Dictionaries >32 KiB run with a harness-only decode path (format change, labelled).
+- 2026-12-03T09:55Z: screen rerun with distinct CDC chunks (raw/prime.jsonl; v1 without dedup kept as prime_v1_nodedup.jsonl). Patch v1 (COVER over 256 sampled records of any size) on the real binary: jsonA cold pack 756,270 -> 460,574, npmA 3,440,856 -> 3,185,177, bert +22,021 (dictionary does not pay for its two copies). Patch v2 adds a trial admission rule; dev real-binary rerun in progress. Holdout freeze written (HOLDOUT.md) before any holdout input was opened.
+- 2026-12-03T09:55Z: CLIB (collection phrase library) standalone codec written (code/zeros3_f15_clib_test.go): jsonA smoke test 1 MiB in-sample library, records+library 333,662 B, fresh-process decode exact, 96/96 damaged copies refused.
