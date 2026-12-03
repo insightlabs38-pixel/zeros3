@@ -1,0 +1,30 @@
+# per-test status, DF20 full log -> DF21 full log -> this run at e8e86c5 (t1run, no fixtures)
+## DF20 -> DF21 changes
+TestDF10ArchiveSparseGeometry fail skip
+TestDF10ExplicitArchiveHeaders fail skip
+TestDF11Development fail skip
+TestFB01RX14Engine fail pass
+TestRepWireCorruptionMatrix fail pass
+TestRepWireKindNumbers fail pass
+removed 0, added 11
+## DF21 -> e8e86c5 changes
+removed 0, added 75 (of which skip: 18)
+## added since DF21 that skip
+TestDF22BenchOpen
+TestDF22BenchRemoteReads
+TestDF22BenchReplication
+TestDF22BenchSizing
+TestDF23BenchCodecs
+TestDF23BenchCold
+TestDF23BenchConcurrent
+TestDF23BenchDict
+TestDF23BenchDiskCache
+TestDF23BenchEntropy
+TestDF23MakeStore
+TestDF24Scale
+TestDF26DiskFullRecovery
+TestDF26FullChurn
+TestDF26MemoryBound
+TestDF26RemoteLowDisk
+TestDF27Foreground
+TestDF27Lifecycle

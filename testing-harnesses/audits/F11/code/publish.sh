@@ -20,7 +20,7 @@ for attempt in 1 2 3 4 5; do
   if git push -q origin HEAD:refs/heads/audit/df-f7-f14 2>/tmp/claude-0/push.err; then
     fetch; [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/audit/df-f7-f14)" ] || { echo "remote tip differs after push"; exit 5; }
     git log -1 --format='%h %an <%ae> | %cn <%ce> %s'
-    git diff --name-only 6e2496619e7ff0a93f32c761176511223993fc01 HEAD | grep -v -E '^testing-harnesses/audits/F(7|8|9|10|11|12|13|14)/' | head -3
+    git diff --name-only 6e2496619e7ff0a93f32c761176511223993fc01 HEAD | grep -v -E '^testing-harnesses/audits/F(7|8|9|10|11|12|13|14)/' | head -3 || true
     exit 0
   fi
   cat /tmp/claude-0/push.err; git reset -q --soft HEAD~1; sleep $((attempt*3))
