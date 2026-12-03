@@ -4,9 +4,11 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
+	"encoding/binary"
 	"encoding/json"
 	"fmt"
 	"io"
+	"math/bits"
 	"math/rand/v2"
 	"os"
 	"path/filepath"
@@ -23,12 +25,19 @@ func df30Encode(t testing.TB, base, target []byte, coded, resid bool) ([]byte, d
 	t.Helper()
 	wp := configuredAuthWParams(2, int64(len(base)), authWindowTuning{windowKiB: 64, segmentKiB: 16})
 	wp.Coded, wp.Resid, wp.Demote = coded, resid, resid
+	wp.Anchor.Near = coded && resid
+	return df30EncodeWP(t, base, target, wp), wp
+}
+
+// df30EncodeWP is the windowed record of target over base with the given parameters.
+func df30EncodeWP(t testing.TB, base, target []byte, wp dwDcoreWParams) []byte {
+	t.Helper()
 	idx, err := dwDcoreBuildWIndex(bytes.NewReader(base), int64(len(base)), wp.Anchor, wp.Workers, nil)
 	mustOKTB(t, err)
 	var rec bytes.Buffer
 	_, err = dwDcoreWEncode(&rec, bytes.NewReader(target), int64(len(target)), bytes.NewReader(base), int64(len(base)), idx, wp)
 	mustOKTB(t, err)
-	return rec.Bytes(), wp
+	return rec.Bytes()
 }
 
 // df30Decode opens rec and decodes it whole over base.
@@ -567,4 +576,330 @@ func TestDF30CanonCache(t *testing.T) {
 	l.close()
 	l.open()
 	l.exact("reopened")
+}
+
+// TestDF30ApproxProbe (lab, DF30_PAIRS=base:target,...; DF30_OUT=jsonl) screens approximate-match nomination
+// beyond exact seeds. It takes the default in-memory program of each pair, removes what residual extension
+// already carries (xdResidReach from both neighbouring copies, as xdResidProgram) and asks how many of the
+// remaining literal runs of at least 32 bytes a transform-tolerant seed would place on a base diagonal whose
+// residual is mostly zero: "wdiff" hashes eight consecutive 32-bit word differences (invariant to a constant
+// added to every word, e.g. relocated addresses), "spaced" hashes the three high bytes of four words (one
+// changed low byte per word). Base keys are sampled by content (1 in 8) so the table is bounded. A
+// candidate is admitted only when at least half of its residual bytes are zero; the gain is the DEFLATE-6
+// size of all remaining literals against the same stream with admitted runs replaced by their residuals.
+// Nomination only: nothing here is a proof, and no engine path uses it.
+func TestDF30ApproxProbe(t *testing.T) {
+	pairs := os.Getenv("DF30_PAIRS")
+	if pairs == "" {
+		t.Skip("DF30_PAIRS not set (lab probe)")
+	}
+	var out *os.File
+	if p := os.Getenv("DF30_OUT"); p != "" {
+		f, err := os.OpenFile(p, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
+		mustOK(t, err)
+		defer f.Close()
+		out = f
+	}
+	le := func(b []byte, i int) uint32 {
+		return uint32(b[i]) | uint32(b[i+1])<<8 | uint32(b[i+2])<<16 | uint32(b[i+3])<<24
+	}
+	keys := map[string]func(b []byte, i int) uint64{
+		"wdiff": func(b []byte, i int) uint64 {
+			h := uint64(14695981039346656037)
+			for k := 0; k < 8; k++ {
+				h = (h ^ uint64(le(b, i+4*k+4)-le(b, i+4*k))) * 1099511628211
+			}
+			return h
+		},
+		"spaced": func(b []byte, i int) uint64 {
+			h := uint64(14695981039346656037)
+			for k := 0; k < 16; k++ {
+				if k%4 != 0 {
+					h = (h ^ uint64(b[i+k])) * 1099511628211
+				}
+			}
+			return h
+		},
+	}
+	const span = 36 // bytes a key reads
+	smask := uint64(7)
+	if v, err := strconv.Atoi(os.Getenv("DF30_SAMPLE")); err == nil && v > 0 {
+		smask = uint64(v) - 1
+	}
+	for _, pr := range strings.Split(pairs, ",") {
+		bp, tp, _ := strings.Cut(pr, ":")
+		base, err := os.ReadFile(bp)
+		mustOK(t, err)
+		target, err := os.ReadFile(tp)
+		mustOK(t, err)
+		x, err := dwDcoreBuildIndex([][]byte{base}, dwDcoreDefaultParams())
+		mustOK(t, err)
+		ops := xdFromDw(x.MatchLocal(target, 0))
+		srcs := []xdSrc{{sha256.Sum256(base), base}}
+		rec, _, err := xdEncodeOpsPol(srcs, ops, target, sha256.Sum256(target), xdEncOpts{span: 128 << 10, coding: true, resid: true, demote: true})
+		mustOK(t, err)
+		// literal runs left after residual extension
+		type run struct{ tpos, n int64 }
+		var runs []run
+		var litTotal, residCarried int64
+		for i, op := range ops {
+			if op.base >= 0 {
+				continue
+			}
+			lit, lf, lb := op.lit, 0, 0
+			litTotal += int64(len(lit))
+			if i > 0 && ops[i-1].base >= 0 {
+				if e := ops[i-1].off + ops[i-1].n; e < int64(len(base)) {
+					lf = xdResidReach(lit, base[e:min(e+int64(len(lit)), int64(len(base)))], false)
+				}
+			}
+			if i+1 < len(ops) && ops[i+1].base >= 0 {
+				nx := ops[i+1]
+				s := max(0, nx.off-int64(len(lit)-lf))
+				lb = xdResidReach(lit[lf:], base[s:nx.off], true)
+			}
+			residCarried += int64(lf + lb)
+			if m := len(lit) - lf - lb; m > 0 {
+				runs = append(runs, run{op.tpos + int64(lf), int64(m)})
+			}
+		}
+		var left []byte
+		for _, r := range runs {
+			left = append(left, target[r.tpos:r.tpos+r.n]...)
+		}
+		leftZ := len(xdDeflate(left, 6))
+		for name, key := range keys {
+			t0 := time.Now()
+			tab := map[uint64]int64{}
+			for i := 0; i+span <= len(base); i++ {
+				if h := key(base, i); h&smask == 0 {
+					tab[h] = int64(i)
+				}
+			}
+			alt := [3][]byte{} // admission at >= 1/2 and >= 3/4 zero residual bytes, >= 3/4 explained
+			var nominated, verified int64
+			var admitted, admittedBytes [3]int64
+			for _, r := range runs {
+				tb := target[r.tpos : r.tpos+r.n]
+				var res []byte
+				if r.n >= 32 && r.n >= span {
+					votes := map[int64]int{}
+					for i := 0; i+span <= len(tb); i++ {
+						if h := key(tb, i); h&smask == 0 {
+							if bpos, ok := tab[h]; ok {
+								votes[bpos-int64(i)]++
+							}
+						}
+					}
+					bestD, bestV := int64(0), 0
+					for d, v := range votes {
+						if v > bestV || v == bestV && d < bestD {
+							bestD, bestV = d, v
+						}
+					}
+					if bestV > 0 && bestD >= 0 && bestD+r.n <= int64(len(base)) {
+						nominated++
+						verified += r.n
+						res = xdResidual(tb, base[bestD:bestD+r.n])
+					}
+				}
+				zeros, expl := 0, 0 // zero bytes; zero or equal to the residual four bytes back
+				for k, c := range res {
+					if c == 0 {
+						zeros++
+					}
+					if c == 0 || k >= 4 && c == res[k-4] {
+						expl++
+					}
+				}
+				for g, q := range []int{2, 3, 3} { // quarters of the run that must be zero (gate 2: explained)
+					if res != nil && 4*[]int{zeros, zeros, expl}[g] >= q*len(res) {
+						admitted[g]++
+						admittedBytes[g] += r.n
+						alt[g] = append(alt[g], res...)
+					} else {
+						alt[g] = append(alt[g], tb...)
+					}
+				}
+			}
+			altZ := [3]int{len(xdDeflate(alt[0], 6)), len(xdDeflate(alt[1], 6)), len(xdDeflate(alt[2], 6))}
+			row := map[string]any{"base": filepath.Base(bp), "target": filepath.Base(tp), "seed": name, "record": len(rec),
+				"literal": litTotal, "resid_carried": residCarried, "left": len(left), "left_runs": len(runs), "left_z": leftZ,
+				"nominated": nominated, "verified_bytes": verified, "admitted": admitted, "admitted_bytes": admittedBytes,
+				"alt_z": altZ, "gain": [3]int{leftZ - altZ[0], leftZ - altZ[1], leftZ - altZ[2]}, "table": len(tab), "sample": smask + 1, "seconds": time.Since(t0).Seconds()}
+			b, _ := json.Marshal(row)
+			t.Log(string(b))
+			if out != nil {
+				out.Write(append(b, '\n'))
+			}
+		}
+	}
+}
+
+// df30Moved is a base holding a table of n increasing 32-bit addresses between random regions, and a target
+// in which the table moved after the next region and every address grew by delta: no 16 bytes of the
+// moved table recur exactly, and its new place continues no neighbouring copy's diagonal.
+func df30Moved(seed uint64, n int, delta uint32) (base, target []byte) {
+	r := rand.New(rand.NewPCG(seed, 30))
+	rnd := func(k int) []byte {
+		b := make([]byte, k)
+		for i := range b {
+			b[i] = byte(r.Uint32())
+		}
+		return b
+	}
+	tab, moved := make([]byte, 4*n), make([]byte, 4*n)
+	v := r.Uint32() & 0xffffff
+	for i := 0; i < n; i++ {
+		v += 16 + r.Uint32()%4096
+		binary.LittleEndian.PutUint32(tab[4*i:], v)
+		binary.LittleEndian.PutUint32(moved[4*i:], v+delta)
+	}
+	a, b, c := rnd(40000), rnd(30000), rnd(50000)
+	return slices.Concat(a, tab, b, c), slices.Concat(a, b, moved, c)
+}
+
+// TestDF30NearResidual: near seeds place a moved, relocated table as one residual copy, in-memory XD frames
+// and ZW3 segments alike; records decode exactly (the in-memory one with DF25's independent reference
+// decoder), are much smaller than without near seeds, and are the same whatever the windowed worker count.
+// Without the moved table (unrelated data) near seeds change nothing.
+func TestDF30NearResidual(t *testing.T) {
+	base, target := df30Moved(1, 16<<10, 0x18)
+	enc := func(near bool) []byte {
+		p := (AuthPolicy{}).norm()
+		p.noLZRCFrames, p.noNear = true, !near
+		blob, _, err := xdEncodeOpsPol(df16Srcs([][]byte{base}), df16Match(t, [][]byte{base}, target), target, sha256.Sum256(target), p.xdOpts())
+		mustOK(t, err)
+		return blob
+	}
+	on, off := enc(true), enc(false)
+	if !bytes.Equal(on, enc(true)) {
+		t.Fatal("near encoding is not deterministic")
+	}
+	for name, blob := range map[string][]byte{"near": on, "plain": off} {
+		got, err := df25RefDecode(blob, [][]byte{base})
+		if err != nil || !bytes.Equal(got, target) {
+			t.Fatalf("%s: reference decode: %v", name, err)
+		}
+	}
+	if len(on)*2 > len(off) {
+		t.Fatalf("in-memory: near %d bytes, without %d: the moved table should cost less than half", len(on), len(off))
+	}
+	t.Logf("in-memory: %d -> %d bytes", len(off), len(on))
+
+	recs := map[string][]byte{}
+	for _, v := range []struct {
+		name    string
+		near    bool
+		workers int
+	}{{"plain", false, 2}, {"near1", true, 1}, {"near4", true, 4}} {
+		wp := configuredAuthWParams(v.workers, int64(len(base)), authWindowTuning{windowKiB: 64, segmentKiB: 16})
+		wp.Coded, wp.Resid, wp.Demote, wp.Anchor.Near = true, true, true, v.near
+		rec := df30EncodeWP(t, base, target, wp)
+		got, _, err := df30Decode(rec, base, wp)
+		if err != nil || !bytes.Equal(got, target) {
+			t.Fatalf("%s: windowed decode: %v", v.name, err)
+		}
+		recs[v.name] = rec
+	}
+	if !bytes.Equal(recs["near1"], recs["near4"]) {
+		t.Fatal("windowed near records differ with the worker count")
+	}
+	if len(recs["near1"])*2 > len(recs["plain"]) {
+		t.Fatalf("windowed: near %d bytes, without %d", len(recs["near1"]), len(recs["plain"]))
+	}
+	t.Logf("windowed: %d -> %d bytes", len(recs["plain"]), len(recs["near1"]))
+
+	// unrelated target: no near copy survives
+	r := rand.New(rand.NewPCG(7, 7))
+	junk := make([]byte, len(target))
+	for i := range junk {
+		junk[i] = byte(r.Uint32())
+	}
+	p := (AuthPolicy{}).norm()
+	p.noLZRCFrames = true
+	a, _, err := xdEncodeOpsPol(df16Srcs([][]byte{base}), df16Match(t, [][]byte{base}, junk), junk, sha256.Sum256(junk), p.xdOpts())
+	mustOK(t, err)
+	p.noNear = true
+	b, _, err := xdEncodeOpsPol(df16Srcs([][]byte{base}), df16Match(t, [][]byte{base}, junk), junk, sha256.Sum256(junk), p.xdOpts())
+	mustOK(t, err)
+	if !bytes.Equal(a, b) {
+		t.Fatalf("unrelated target: near seeds changed the record (%d vs %d bytes)", len(a), len(b))
+	}
+}
+
+// TestDF30NearIndexBounds: the near table is bounded whatever the base size, small or degenerate bases
+// are handled, a constant base nominates without unbounded work, and nominations past the base's end are
+// refused by the residual program (it reads the candidate region back).
+func TestDF30NearIndexBounds(t *testing.T) {
+	if newXDNearIndex(xdNearMin-1) != nil || newXDNearIndex(1<<40) != nil || xdBuildNear(make([]byte, 20)) != nil {
+		t.Fatal("index for a base too small or too large")
+	}
+	for _, size := range []int64{64, 1 << 20, 1 << 30, 1 << 36} {
+		x := newXDNearIndex(size)
+		if len(x.table) > xdNearMaxSlots || size>>bits.TrailingZeros64(x.smask+1) > xdNearMaxSlots/2 {
+			t.Fatalf("size %d: %d slots, sampling 1/%d", size, len(x.table), x.smask+1)
+		}
+	}
+	// a constant base: every sampled seed is the same one; nomination stays linear and in range
+	zero := make([]byte, 1<<20)
+	if off, v := xdBuildNear(zero).nominate(make([]byte, 4096)); v > 0 && (off < 0 || off >= int64(len(zero))) {
+		t.Fatalf("constant base: offset %d", off)
+	}
+	// a table at the base's end, moved and relocated in the target with random bytes after it: the
+	// nominated region runs past the base's end, so it is refused, and the envelope stays exact
+	base, _ := df30Moved(5, 4096, 0)
+	cut := len(base) - 50000 // the base ends with its table's last bytes (df30Moved: a, tab, b, c)
+	base = base[:cut]
+	tab := base[40000:]
+	moved := slices.Clone(tab)
+	for i := 0; i+4 <= len(moved); i += 4 {
+		binary.LittleEndian.PutUint32(moved[i:], binary.LittleEndian.Uint32(moved[i:])+0x18)
+	}
+	r := rand.New(rand.NewPCG(9, 9))
+	tail := make([]byte, 300)
+	for i := range tail {
+		tail[i] = byte(r.Uint32())
+	}
+	target := slices.Concat(base[:40000], tail, moved, tail)
+	p := (AuthPolicy{}).norm()
+	p.noLZRCFrames = true
+	blob, _, err := xdEncodeOpsPol(df16Srcs([][]byte{base}), df16Match(t, [][]byte{base}, target), target, sha256.Sum256(target), p.xdOpts())
+	mustOK(t, err)
+	if got, err := df25RefDecode(blob, [][]byte{base}); err != nil || !bytes.Equal(got, target) {
+		t.Fatalf("end of base: reference decode: %v", err)
+	}
+}
+
+// FuzzDF30NearEncode: any base, and a target made from it by moving a slice and adding a constant to
+// every fourth byte of it, encodes with near seeds into an envelope that DF25's independent reference
+// decoder reconstructs exactly.
+func FuzzDF30NearEncode(f *testing.F) {
+	b, _ := df30Moved(3, 512, 0x11)
+	f.Add(b[:8192], uint16(100), uint16(3000), uint16(500), byte(0x18))
+	f.Add(make([]byte, 600), uint16(0), uint16(64), uint16(300), byte(1))
+	f.Fuzz(func(t *testing.T, base []byte, from, n, to uint16, k byte) {
+		if len(base) > 64<<10 || len(base) < 64 {
+			return
+		}
+		lo := int(from) % len(base)
+		hi := min(len(base), lo+int(n))
+		moved := slices.Clone(base[lo:hi])
+		for i := 0; i < len(moved); i += 4 {
+			moved[i] += k
+		}
+		rest := slices.Concat(base[:lo], base[hi:])
+		at := int(to) % (len(rest) + 1)
+		target := slices.Concat(rest[:at], moved, rest[at:])
+		p := (AuthPolicy{}).norm()
+		p.noLZRCFrames = true
+		blob, _, err := xdEncodeOpsPol(df16Srcs([][]byte{base}), df16Match(t, [][]byte{base}, target), target, sha256.Sum256(target), p.xdOpts())
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, err := df25RefDecode(blob, df16HeaderBases(t, blob, [][]byte{base}))
+		if err != nil || !bytes.Equal(got, target) {
+			t.Fatalf("reference decode: %v", err)
+		}
+	})
 }

@@ -19,3 +19,20 @@ Held out until frozen: gosrc-tar (Go 1.23.0-.3 source tars, 132 MB each, streame
 tf-elf (terraform 1.9.0-.3, 89 MB), plus DF25's holdout families (caniuse JSON, sed tar, .tgz, .tar.xz).
 Dev (opened while choosing): yq-elf, kube-elf (kubectl 1.31.0-.3, 56 MB), can-sqlite (40-44 MB), the
 rest of DF25's dev families.
+
+## Rule 6: near seeds (frozen 2026-12-03 ~22:25Z, after the dev screen, before any held-out run of it)
+
+Engine change after rules 1-5 were confirmed on their own holdout lanes (which ran without it).
+6. **Near-seed residual copies** (`xdNearIndex`): a literal run of at least 32 bytes left after residual
+   extension is nominated a base offset by sampled near seeds (16 bytes, the low byte of each 32-bit word
+   masked; 1 in 16 positions, sparser above 64 MiB bases so the table stays at most 2^23 slots, 64 MiB).
+   It becomes one residual copy when at least 3/4 of its residual bytes are zero or repeat the byte four
+   back; each residual program (matcher copies, demoted copies) is coded with and without near copies and
+   the smaller frame wins. In-memory frames index each envelope base per encode; windowed indexes build
+   the table in the same pass as their anchors. `noNear` turns it off. Chosen on dev pairs only
+   ([approx-probe](raw/approx-probe.jsonl), [gate](raw/approx-gate.jsonl), [sampling](raw/approx-sample.jsonl)):
+   yq ×2, kubectl ×2, grep, TypeScript, mime pairs. Gate alternatives: zero >= 1/2 (negative on yq .5, grep,
+   TypeScript), zero >= 3/4 (rejects every-word relocation, the motivating case), explained >= 3/4 (chosen).
+
+Held out for rule 6: tf-elf, gosrc-tar, bb-elf, sed-tar, can-json (rules 1-5 holdout lanes did not
+measure rule 6), plus fresh families helm-elf (Helm 3.16.0-.3, Go) and rg-elf (ripgrep 13.0.0-14.1.1, Rust).

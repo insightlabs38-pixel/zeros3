@@ -16,16 +16,17 @@ import (
 )
 
 func df30Lanes() []b6Lane {
-	run := func(prof string, df29 bool) func(context.Context, *Store) (any, error) {
+	run := func(prof string, df29, noNear bool) func(context.Context, *Store) (any, error) {
 		return func(ctx context.Context, s *Store) (any, error) {
 			p := OptimizePolicy{Profile: prof}
-			p.Apply, p.noWindowCoding, p.noDemote = true, df29, df29
+			p.Apply, p.noWindowCoding, p.noDemote, p.noNear = true, df29, df29, df29 || noNear
 			return s.AuthorityOptimize(ctx, p)
 		}
 	}
 	lanes := []b6Lane{{"cdc", nil, ""}}
 	for _, prof := range []string{"mixed", "archive"} {
-		lanes = append(lanes, b6Lane{"d29-" + prof, run(prof, true), ""}, b6Lane{"def-" + prof, run(prof, false), ""})
+		lanes = append(lanes, b6Lane{"d29-" + prof, run(prof, true, false), ""}, b6Lane{"def-" + prof, run(prof, false, false), ""},
+			b6Lane{"nn-" + prof, run(prof, false, true), ""}) // nn: DF30 without near seeds (frozen rules 1-4)
 	}
 	return lanes
 }
