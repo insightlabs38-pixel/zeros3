@@ -36,3 +36,10 @@ Engine change after rules 1-5 were confirmed on their own holdout lanes (which r
 
 Held out for rule 6: tf-elf, gosrc-tar, bb-elf, sed-tar, can-json (rules 1-5 holdout lanes did not
 measure rule 6), plus fresh families helm-elf (Helm 3.16.0-.3, Go) and rg-elf (ripgrep 13.0.0-14.1.1, Rust).
+
+Rule 6 adoption criterion (written 2026-12-03 ~22:40Z after the dev lanes, before reading any rule-6 holdout
+result). Dev lanes (cold, after LZRC recode): archive yq -0.20%, kube -0.25%, SQLite -0.28%, text 0; mixed
+yq -0.14%, kube -0.15%, SQLite +0.61%, text 0. Near stays default only if, on the rule-6 holdout:
+(a) cold allocation summed over families with deltas decreases in both profiles; (b) no family grows more than
+0.5% in either profile; (c) lane optimize wall is at most 1.15x the nn lane. Otherwise the default is off
+(`noNear` becomes the default and the mechanism is reported as a negative or limited result).
