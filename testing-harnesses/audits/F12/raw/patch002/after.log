@@ -1,0 +1,8 @@
+=== RUN   TestF12CloseReleasesRemoteClient
+    zeros3_f12_close_linux_test.go:64: round 0: cache fds open/after-close/after-gc 6/0/0; client conns 5/0/0
+    zeros3_f12_close_linux_test.go:64: round 1: cache fds open/after-close/after-gc 6/0/0; client conns 0/0/0
+    zeros3_f12_close_linux_test.go:64: round 2: cache fds open/after-close/after-gc 6/0/0; client conns 0/0/0
+    zeros3_f12_close_linux_test.go:64: round 3: cache fds open/after-close/after-gc 6/0/0; client conns 0/0/0
+--- PASS: TestF12CloseReleasesRemoteClient (1.03s)
+PASS
+ok  	zeros3	1.034s
