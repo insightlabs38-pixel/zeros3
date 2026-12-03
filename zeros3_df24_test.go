@@ -404,11 +404,11 @@ func TestDF24PlanCacheEvict(t *testing.T) {
 	l := df24Lab(t)
 	want := df24Sig(df24Graph(t, l.s, df24NoCache(OptimizePolicy{})))
 	g := df24Graph(t, l.s, OptimizePolicy{})
-	g.pc.finish()
+	g.pc.finish(false)
 	total := g.pc.st.Bytes
 	later := l.s.newPlanCache(df24Policy(OptimizePolicy{}).norm())
 	later.budget = total / 2
-	later.finish()
+	later.finish(false)
 	if later.st.Evicted == 0 || later.st.Bytes > total/2 {
 		t.Fatalf("evict: %+v of %d", later.st, total)
 	}

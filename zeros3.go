@@ -24439,6 +24439,15 @@ func (g *spaceGate) admit(root string, size int64) (*spaceAdmission, error) {
 		g.floor = spaceFloorAuto(total)
 	}
 	if avail-g.inflight.Load()-need < g.floor {
+		// Disposable state goes before a payload is refused: the plan cache only costs CPU to rebuild.
+		rgPlanCacheTrim(root, func() bool {
+			if a, _, err := g.stat(root); err == nil {
+				avail = a
+			}
+			return avail-g.inflight.Load()-need >= g.floor
+		})
+	}
+	if avail-g.inflight.Load()-need < g.floor {
 		g.refused.Add(1)
 		return nil, fmt.Errorf("%w (%d bytes free, %d admitted in flight, %d requested, floor %d)", errSpaceFloor, avail, g.inflight.Load(), need, g.floor)
 	}
@@ -89100,7 +89109,7 @@ func (s *Store) AuthorityOptimize(ctx context.Context, pol OptimizePolicy) (Opti
 	}
 	if g.pc != nil {
 		g.saveReadTab()
-		g.pc.finish()
+		g.pc.finish(g.pol.Bucket == "" && g.pol.Prefix == "" && g.pol.MaxTargets == 0 && g.deferred == 0)
 		st := g.pc.st
 		rep.Reuse = &st
 	}
@@ -89309,7 +89318,10 @@ type rgPlanCache struct {
 	start   time.Time // entries used by this pass carry a later modification time
 	scanned bool
 	old     []rgPlanEnt
-	total   int64
+	total   int64    // allocated bytes (st_blocks) of the entries
+	skipped int64    // bytes room refused this pass
+	mu      sync.Mutex
+	used    map[string]bool // entries this pass read or wrote (timestamps may be coarse)
 	params  [32]byte // version, executable and generation policy
 	st      PlanReuse
 }
@@ -89360,7 +89372,7 @@ func (s *Store) newPlanCache(pol OptimizePolicy) *rgPlanCache {
 	h := sha256.New()
 	fmt.Fprintf(h, "%s\x00%x\x00%s\x00%v\x00", rgPlanCacheVersion, exe, js, []any{pol.Region, pol.noZip, pol.canonNoDelta,
 		pol.spliceNoRep, pol.spliceNoPage, pol.spliceNoDelta, pol.spliceAll, pol.survivorCDC, pol.noRestrictedStart, pol.recordBlock, pol.recordGroup, pol.noResidual})
-	c := &rgPlanCache{dir: filepath.Join(s.root, rgPlanCacheDir), budget: rgPlanCacheBudget, start: time.Now()}
+	c := &rgPlanCache{dir: filepath.Join(s.root, rgPlanCacheDir), budget: rgPlanCacheBudget, start: time.Now(), used: map[string]bool{}}
 	if n, err := strconv.ParseInt(os.Getenv("ZEROS3_PLAN_CACHE"), 10, 64); err == nil && n >= 0 {
 		c.budget = n << 20
 	}
@@ -89407,6 +89419,7 @@ func (c *rgPlanCache) get(kind byte, k [32]byte) []byte {
 	}
 	now := time.Now()
 	_ = os.Chtimes(p, now, now) // recency for eviction
+	c.use(p)
 	return payload
 }
 
@@ -89461,8 +89474,23 @@ func (c *rgPlanCache) put(kind byte, k [32]byte, raw []byte) {
 		os.Remove(f.Name())
 		return
 	}
+	c.use(c.path(k))
 	c.st.Written++
 	c.st.WrittenBytes += int64(len(b))
+}
+
+// touch marks an entry this pass did not need to read as still live, if it exists.
+func (c *rgPlanCache) touch(k [32]byte) {
+	p, now := c.path(k), time.Now()
+	if os.Chtimes(p, now, now) == nil {
+		c.use(p)
+	}
+}
+
+func (c *rgPlanCache) use(path string) {
+	c.mu.Lock()
+	c.used[filepath.Base(path)] = true
+	c.mu.Unlock()
 }
 
 type rgPlanEnt struct {
@@ -89492,8 +89520,12 @@ func (c *rgPlanCache) scan() {
 			}
 			continue
 		}
-		c.old = append(c.old, rgPlanEnt{e.Name(), info.Size(), info.ModTime()})
-		c.total += info.Size()
+		n := info.Size()
+		if st, ok := info.Sys().(*syscall.Stat_t); ok {
+			n = max(n, st.Blocks*512)
+		}
+		c.old = append(c.old, rgPlanEnt{e.Name(), n, info.ModTime()})
+		c.total += n
 	}
 	slices.SortFunc(c.old, func(a, b rgPlanEnt) int { return cmp.Or(a.t.Compare(b.t), strings.Compare(a.name, b.name)) })
 }
@@ -89502,24 +89534,40 @@ func (c *rgPlanCache) scan() {
 // during its run, when it cannot know which entries it still needs; finish does.
 func (c *rgPlanCache) room(n int64) bool {
 	c.scan()
+	n = (n + 4095) &^ 4095 // allocation, not length: small entries hold whole blocks
 	if c.total+n > c.budget || !cacheSpare(filepath.Dir(c.dir), n) {
 		c.st.Skipped++
+		c.skipped += n
 		return false
 	}
 	c.total += n
 	return true
 }
 
-// finish evicts entries this pass did not use, least recently used first, down to the budget. Entries
-// it used are kept even when they fill the budget, and new entries then are not written: a working
-// set larger than the budget is partly reused instead of being rewritten every pass.
-func (c *rgPlanCache) finish() {
+// finish evicts entries this pass did not use, least recently used first. Entries it used are kept even
+// when they fill the budget, and new entries then are not written: a working set larger than the budget
+// is partly reused instead of being rewritten every pass. Unused entries are evicted:
+//   - all of them after a complete pass (whole store, nothing deferred or capped): such a pass looks up
+//     the analysis of every live content and base list, so an entry it did not touch belongs to pruned
+//     contents, superseded base lists, another executable or another policy, and no pass reads it again;
+//   - otherwise down to the budget less the bytes room refused, so the next pass can write what this one
+//     could not (a scoped pass cannot tell dead entries from other families' live ones);
+//   - and while the filesystem is short of the space disposable state may use (cacheSpare).
+func (c *rgPlanCache) finish(complete bool) {
 	c.scanned = false
 	c.scan()
-	n := 0
+	target := max(c.budget-c.skipped, 0)
+	if complete {
+		target = 0
+	}
+	root, n := filepath.Dir(c.dir), 0
 	for _, e := range c.old {
-		if c.total <= c.budget || !e.t.Before(c.start) {
+		if c.total <= target && cacheSpare(root, 0) {
 			break
+		}
+		// a later timestamp: a concurrent pass wrote or used it
+		if c.used[e.name] || !e.t.Before(c.start) {
+			continue
 		}
 		if os.Remove(filepath.Join(c.dir, e.name)) == nil {
 			c.total -= e.size
@@ -89528,6 +89576,24 @@ func (c *rgPlanCache) finish() {
 		}
 	}
 	c.st.Bytes, c.st.Files = c.total, len(c.old)-n
+}
+
+// rgPlanCacheTrim removes plan-cache entries under root, least recently used first, until enough
+// reports true or none is left, and returns the bytes it freed. The cache is disposable and a pass
+// treats a vanished entry as a miss, so the space gate may trim it before it refuses a payload.
+func rgPlanCacheTrim(root string, enough func() bool) int64 {
+	c := &rgPlanCache{dir: filepath.Join(root, rgPlanCacheDir)}
+	c.scan()
+	var freed int64
+	for _, e := range c.old {
+		if enough() {
+			break
+		}
+		if os.Remove(filepath.Join(c.dir, e.name)) == nil {
+			freed += e.size
+		}
+	}
+	return freed
 }
 
 // rgPW and rgPR are the entries' varint codec. A reader fails closed: every count is bounded by the
@@ -91029,6 +91095,8 @@ func (g *rgGraph) regionCands(m *authMigrator, v int32, byKey map[string][]int32
 	if b := g.pc.get('D', k); b != nil {
 		if cs, ok := g.decodeCandSet(b); ok {
 			g.pc.st.ShortlistHits++
+			// the target's estimates are read only when a shortlist changes; they stay live with it
+			g.pc.touch(g.pc.key('E', rgSizeKey(nd.sha, nd.size)))
 			ds.Singles += len(cs.singles)
 			return cs
 		}
