@@ -94,53 +94,53 @@ import (
 //      771    Content-addressed chunk storage (CAS)
 //     2653    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
 //    10250    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    12158    Small-object segments (inline manifests, store level 11)
-//    13440    Manifests (immutable, JSON)
-//    14463    Visibility journal (append-only, checksummed)
-//    16576    Store: format, namespace, and object CRUD
-//    17289    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    21902    Version history/restore, history pruning, ListObjectsV2
-//    22512    SigV4 authentication (header and presigned-URL)
-//    23583    Request payload checksums and S3-shaped XML error/response types
-//    24042    HTTP routing and S3 operation handlers
-//    24504    Conditional operations (PUT/GET/HEAD preconditions)
-//    25671    CopyObject
-//    25973    Multipart upload
-//    27429    Stats and reachability scanning
-//    29085    Verify
-//    29301    Store locking and safe offline GC
-//    29615    Offline compaction (`zeros3 compact`)
-//    31040    Pack reclamation and repacking (`zeros3 repack`)
-//    32036    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    32496    Online maintenance: epochs, pins, live GC and repack (B4)
-//    34447    Physical tiers: status and pack movement (`zeros3 tier`)
-//    34960    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    36123    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    38969    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    39880    Delta sync client, credentials, and parallel transfer
-//    43132    Bulk logical-chunk transport (v2)
-//    44044    Recursive directory sync
-//    44349    Remote replication (`zeros3 replicate`)
-//    45460    Peer-assisted corruption repair (`zeros3 repair`)
-//    46162    Namespace (prefix/bucket) replication
-//    48169    Copy-on-write namespace fork (`zeros3 fork`)
-//    48377    Snapshots and restore
-//    49869    Structural diff and inspect (introspection)
-//    52214    Portable snapshot bundles (`zeros3 bundle`)
-//    53455    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    54327    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    73541    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    83685    Global representation-graph optimization: closure cost, search, transitions (B6)
-//    88306    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//    88866    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//    89831    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//    90999    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//    91943    Verified decoded-window cache (B9)
-//    94229    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//    95519    Windowed and estimated similarity deltas (extracted dcore)
-//    97356    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   105414    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   111686    CLI dispatch, HTTP server/startup, and main
+//    12172    Small-object segments (inline manifests, store level 11)
+//    13454    Manifests (immutable, JSON)
+//    14477    Visibility journal (append-only, checksummed)
+//    16590    Store: format, namespace, and object CRUD
+//    17303    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    21916    Version history/restore, history pruning, ListObjectsV2
+//    22526    SigV4 authentication (header and presigned-URL)
+//    23597    Request payload checksums and S3-shaped XML error/response types
+//    24056    HTTP routing and S3 operation handlers
+//    24518    Conditional operations (PUT/GET/HEAD preconditions)
+//    25685    CopyObject
+//    25987    Multipart upload
+//    27443    Stats and reachability scanning
+//    29099    Verify
+//    29315    Store locking and safe offline GC
+//    29629    Offline compaction (`zeros3 compact`)
+//    31054    Pack reclamation and repacking (`zeros3 repack`)
+//    32050    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    32510    Online maintenance: epochs, pins, live GC and repack (B4)
+//    34461    Physical tiers: status and pack movement (`zeros3 tier`)
+//    34974    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    36137    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    38983    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    39894    Delta sync client, credentials, and parallel transfer
+//    43146    Bulk logical-chunk transport (v2)
+//    44058    Recursive directory sync
+//    44363    Remote replication (`zeros3 replicate`)
+//    45474    Peer-assisted corruption repair (`zeros3 repair`)
+//    46176    Namespace (prefix/bucket) replication
+//    48183    Copy-on-write namespace fork (`zeros3 fork`)
+//    48391    Snapshots and restore
+//    49883    Structural diff and inspect (introspection)
+//    52228    Portable snapshot bundles (`zeros3 bundle`)
+//    53469    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    54341    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    73555    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    83705    Global representation-graph optimization: closure cost, search, transitions (B6)
+//    89425    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//    90045    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//    91010    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//    92178    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//    93122    Verified decoded-window cache (B9)
+//    95408    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//    96698    Windowed and estimated similarity deltas (extracted dcore)
+//    98535    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   106593    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   112865    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -78014,6 +78014,7 @@ func cdcAmp4K(man manifestV1) float64 {
 
 type authMigrator struct {
 	ctx          context.Context
+	gaps         int // failed source reads and deferred work: a result that skipped one is not reusable analysis (DF24)
 	s            *Store
 	pol          AuthPolicy
 	objs         map[[32]byte]*authObj
@@ -79076,7 +79077,11 @@ func (m *authMigrator) source(man manifestV1) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	return m.wc.load(authWinKey{sha, 0, -1}, func() ([]byte, error) { return m.s.manifestBytes(man) })
+	b, err := m.wc.load(authWinKey{sha, 0, -1}, func() ([]byte, error) { return m.s.manifestBytes(man) })
+	if err != nil {
+		m.gaps++
+	}
+	return b, err
 }
 
 // checkAuthDiskReserve prices staged output against the currently available
@@ -83367,6 +83372,7 @@ func runAuthority(args []string) {
 	finalizeBenefit := fs.Float64("finalize-min-benefit", archiveMinBenefit, "optimize finalize: rewrite a live pack only when its dead bytes plus the probed compression saving of its raw records reach this fraction of the pack,  (0: rewrite every partly dead or raw-holding pack)")
 	finalizeConsolidate := fs.Int("finalize-consolidate", 0, "optimize finalize: merge live packs under 1 MiB once this many exist in a tier (0: off); fewer files per read for more retained allocation after pruning")
 	maxTargets := fs.Int("max-targets", 0, "optimize: analyze at most this many original contents, newest first (0 = unlimited)")
+	workMiB := fs.Int64("work-budget-mib", 0, "optimize: analyze at most this many MiB of content afresh and defer the rest; cached analysis is reused (0 = unlimited)")
 	reuseAnalysis := fs.Bool("reuse-analysis", false, "optimize: skip a repeated no-change apply while local store metadata and policy are unchanged")
 	fs.Parse(args[1:])
 	if *sparseFiles && sub != "optimize" {
@@ -83562,7 +83568,7 @@ func runAuthority(args []string) {
 		pol := OptimizePolicy{AuthPolicy: AuthPolicy{Order: *order, MaxDepth: *depth, MaxBases: *bases, MinSaving: *saving, Candidates: *cands, Bucket: *bucket, Prefix: *prefix,
 			AllowRep: !*noRep, AllowDelta: !*noDelta, HardCodecs: *hard, Workers: *workers, Apply: *apply, SegmentKiB: *segmentKiB, ReserveFreeBytes: *reserveMiB << 20,
 			PriceCurrentStorage: *priceCurrent, CodecReplay: *codecReplay}, Profile: *profile, ReadWeight: *readWeight, ReadBudget: *readBudget, Algorithm: *algorithm,
-			Discovery: *discovery, AnchorBytes: *anchorBytes, Canonical: *canonical || *execs, Executables: *execs, Splice: *splice, MaxTargets: *maxTargets,
+			Discovery: *discovery, AnchorBytes: *anchorBytes, Canonical: *canonical || *execs, Executables: *execs, Splice: *splice, MaxTargets: *maxTargets, WorkBudget: *workMiB << 20,
 			FastReencode: *fastReencode, RetainDeltaPlans: *retainDeltaPlans, SparseFiles: *sparseFiles,
 			MigrationWeight: *migrationWeight, WholeWeight: *wholeReadWeight, WholeBudget: *wholeReadBudget, RetainCanonicalPlans: *retainCanonicalPlans, CompiledTransforms: *compiledTransforms, PackSmall: *packSmall, JointPlacement: *jointPlacement, CohortExchange: *cohortExchange}
 		var hintSeconds float64
@@ -83766,6 +83772,11 @@ type OptimizePolicy struct {
 	SurvivorWeight float64 `json:"survivor_weight,omitempty"`
 	SurvivorKeep   int     `json:"survivor_keep,omitempty"` // contents of each candidate family that survive, newest first (0: every key's newest version)
 	survivorCDC    bool    // DF17 ablation: survivors keep CDC (the newest-order rule applied to the survivor set)
+	noPlanCache    bool    // DF24 control: recompute every analysis
+	// WorkBudget bounds the content bytes a pass analyses afresh (features, estimates, encodings; 0: no
+	// bound). Work past it is deferred: the pass plans with what it has, and since finished work is cached,
+	// repeated bounded passes converge on the unbounded plan (DF24: a scheduler's unit of work).
+	WorkBudget int64 `json:"work_budget,omitempty"`
 }
 
 // rgProfiles are operating points, not universal constants: see testing-harnesses/next/b6.
@@ -83873,14 +83884,15 @@ type rgOpt struct {
 	compiled    *compiledAuthCandidate
 	compiledCPU []float64
 	cur         bool
-	structured  bool    // legacy Parquet or SST: large requests materialize a delta base
-	chunky      bool    // pieces are CDC chunks (restartable blocks apply)
-	replay      byte    // B8 read model: the codec a read of this option replays
-	plain       int64   // decoded plaintext size of a replayed container
-	canon       bool    // a canonical wrapper: its base is the container's stream
-	splice      bool    // B10: a deep-stream representation (kind 16) over its base
-	rfix        float64 // B10: modeled fixed replay of a sparse read (µs, splice)
-	segs        []rgSeg // B10: the splice table, for the read model
+	structured  bool     // legacy Parquet or SST: large requests materialize a delta base
+	chunky      bool     // pieces are CDC chunks (restartable blocks apply)
+	replay      byte     // B8 read model: the codec a read of this option replays
+	plain       int64    // decoded plaintext size of a replayed container
+	canon       bool     // a canonical wrapper: its base is the container's stream
+	splice      bool     // B10: a deep-stream representation (kind 16) over its base
+	rfix        float64  // B10: modeled fixed replay of a sparse read (µs, splice)
+	segs        []rgSeg  // B10: the splice table, for the read model
+	id          [32]byte // DF24: identity of the option's immutable part (zero: unknown)
 }
 
 // rgSeg is one splice segment as the read model sees it: output and deep-stream spans and its replay.
@@ -83958,6 +83970,21 @@ type rgGraph struct {
 	splShared   map[[32]byte]bool  // B10: nested containers several objects hold byte for byte
 	survives    []bool             // DF17: contents the survivor horizon keeps after a prune
 	readMemo    rgReadMemo         // DF17: modeled read costs by dependency-closure selection
+	pc          *rgPlanCache       // DF24: reusable immutable analysis (nil: none)
+	work        int64              // DF24: content bytes analysed afresh this pass
+	deferred    int                // DF24: analysis units the work budget deferred
+}
+
+// spend charges n bytes of fresh analysis against the work budget; false defers the unit (the first
+// unit of a pass always runs, so bounded passes make progress).
+func (g *rgGraph) spend(m *authMigrator, n int64) bool {
+	if b := g.pol.WorkBudget; b > 0 && g.work > 0 && g.work+n > b {
+		g.deferred++
+		m.gaps++
+		return false
+	}
+	g.work += n
+	return true
 }
 
 // rgReadMemo caches a content's modeled sparse and whole read costs by the selection of its dependency
@@ -84826,7 +84853,7 @@ func (g *rgGraph) readStats(e *rgEval, v int32, a, b int64) rgReadStats {
 // ---- graph construction ---------------------------------------------------------
 
 func (s *Store) rgBuild(ctx context.Context, pol OptimizePolicy) (*rgGraph, error) {
-	g := &rgGraph{s: s, pol: pol, idx: map[[32]byte]int32{}, cid: map[[32]byte]int32{}, block: 4096, model: rgDefaultModel}
+	g := &rgGraph{s: s, pol: pol, idx: map[[32]byte]int32{}, cid: map[[32]byte]int32{}, block: 4096, model: rgDefaultModel, pc: s.newPlanCache(pol)}
 	var st syscall.Statfs_t
 	if err := syscall.Statfs(s.root, &st); err == nil && st.Bsize > 0 {
 		g.block = int64(st.Bsize)
@@ -84993,11 +85020,19 @@ func (g *rgGraph) extRefs(chunks []chunkRef) {
 }
 
 // cdcOpt is the manifest's chunk list; data, when known, prices chunks that are not stored.
-func (g *rgGraph) cdcOpt(nd *rgNode, data []byte) (*rgOpt, error) {
+func (g *rgGraph) cdcOpt(nd *rgNode, data []byte, prices []int64) (*rgOpt, error) {
 	o := &rgOpt{kind: rgCDC, label: "cdc", chunky: true}
 	ps, err := chunkPieces(nd.obj.man)
 	if err != nil {
 		return nil, err
+	}
+	if g.pc != nil {
+		var w rgPW
+		for _, p := range ps {
+			w.sha(p.SHA)
+			w.i(p.Len)
+		}
+		o.id = g.pc.key('C', rgSizeKey(nd.sha, nd.size), w.b)
 	}
 	pin := authRecord{SHA: nd.sha, Size: nd.size, Gen: 1, Form: authFormPin, Pieces: ps}
 	if b, err := pin.marshal(); err == nil {
@@ -85015,6 +85050,8 @@ func (g *rgGraph) cdcOpt(nd *rgNode, data []byte) (*rgOpt, error) {
 				switch {
 				case data != nil && off+p.Len <= int64(len(data)):
 					phys = packPriceLen(data[off:off+p.Len]) + packRecordBytes
+				case len(o.pieces) < len(prices) && prices[len(o.pieces)] >= 0:
+					phys = prices[len(o.pieces)] // DF24: the same price, from the plan cache
 				default:
 					phys = p.Len + packRecordBytes
 				}
@@ -85042,7 +85079,7 @@ func (g *rgGraph) cdcOpt(nd *rgNode, data []byte) (*rgOpt, error) {
 // with a record, its CDC alternative.
 func (g *rgGraph) addCurrent(nd *rgNode) error {
 	if nd.cur == nil {
-		o, err := g.cdcOpt(nd, nil)
+		o, err := g.cdcOpt(nd, nil, nil)
 		if err != nil {
 			return err
 		}
@@ -85062,8 +85099,12 @@ func (g *rgGraph) addCurrent(nd *rgNode) error {
 func (g *rgGraph) keepOpt(nd *rgNode) (*rgOpt, error) {
 	r := nd.cur
 	o := &rgOpt{kind: rgKeep, label: "keep-" + authFormName(r.Form), cur: true, depth: int(r.Depth)}
-	if b, err := r.marshal(); err == nil {
-		o.meta = g.roundMeta(int64(len(b)))
+	recBytes, err := r.marshal()
+	if err == nil {
+		o.meta = g.roundMeta(int64(len(recBytes)))
+		if g.pc != nil && (r.Form == authFormPin || r.Form == authFormDelta) {
+			o.id = g.pc.key('K', recBytes)
+		}
 	}
 	for _, b := range r.Bases {
 		o.bases = append(o.bases, g.idx[b.SHA])
@@ -85094,12 +85135,32 @@ func (g *rgGraph) keepOpt(nd *rgNode) (*rgOpt, error) {
 			off += p.Len
 		}
 	case authFormDelta:
+		// The record's bytes name its pieces, so they key the layout its envelope yields.
+		var lk [32]byte
+		if g.pc != nil && recBytes != nil {
+			lk = g.pc.key('L', recBytes)
+			if b := g.pc.get('L', lk); b != nil {
+				r := rgPR{b: b}
+				if r.layout(o) && r.done() {
+					g.pc.st.LayoutHits++
+					break
+				}
+				o.hdr, o.units, o.copies, o.dicts, o.dictN = nil, nil, nil, nil, nil
+				g.pc.st.Corrupt++
+			}
+			g.pc.st.LayoutMisses++
+		}
 		blob, err := g.s.authRecordBlob(r)
 		if err != nil {
 			return nil, err
 		}
 		if err := g.layoutDelta(o, blob, r.Size); err != nil {
 			return nil, err
+		}
+		if g.pc != nil && recBytes != nil {
+			var w rgPW
+			w.layout(o)
+			g.pc.put('L', lk, w.b)
 		}
 	default:
 		g.layoutLinear(o, nd.size)
@@ -85366,37 +85427,18 @@ func (g *rgGraph) deltaOpt(nd *rgNode, blob []byte, ends []int, bases []int32, l
 		o.label = "w" + o.label
 	}
 	start := 0
-	seen := map[int32]bool{}
-	var ps []authPiece
-	for _, end := range ends {
-		piece := blob[start:end]
-		sum := sha256.Sum256(piece)
-		id, ok := g.cid[sum]
-		if !ok {
-			data, _ := comp.encode(piece)
-			id = g.comp(sum, int64(len(piece)), int64(len(data))+packRecordBytes)
-		}
-		if !seen[id] {
-			seen[id] = true
-			o.comps = append(o.comps, id)
-			if n, err := g.s.casStat(sum); err != nil || n != int64(len(piece)) {
-				o.write += g.cphys[id]
-			}
-		}
-		o.pieces = append(o.pieces, id)
-		ps = append(ps, authPiece{sum, int64(len(piece))})
+	ps := make([]authPiece, len(ends))
+	for k, end := range ends {
+		ps[k] = authPiece{sha256.Sum256(blob[start:end]), int64(end - start)}
 		start = end
 	}
-	rec := authRecord{SHA: nd.sha, Size: nd.size, Gen: 1, Form: authFormDelta, Depth: 1, Sketch: make([]uint64, 16), Pieces: ps}
-	for _, b := range bases {
-		rec.Bases = append(rec.Bases, xdBaseRef{g.nodes[b].sha, g.nodes[b].size})
+	price := func(k int) int64 {
+		data, _ := comp.encode(blob[ends[k]-int(ps[k].Len) : ends[k]])
+		return int64(len(data)) + packRecordBytes
 	}
-	if b, err := rec.marshal(); err == nil {
-		o.meta = g.roundMeta(int64(len(b)))
-	} else {
+	if err := g.deltaShell(nd, o, ps, price); err != nil {
 		return nil, err
 	}
-	o.write += o.meta
 	if err := g.layoutDelta(o, blob, nd.size); err != nil {
 		return nil, err
 	}
@@ -85404,6 +85446,37 @@ func (g *rgGraph) deltaOpt(nd *rgNode, blob []byte, ends []int, bases []int32, l
 		g.retainDeltaPlan(nd.sha, o.sum, blob)
 	}
 	return o, nil
+}
+
+// deltaShell sets a delta option's components, write cost and record metadata from its pieces; price
+// gives a piece's physical price when the graph does not hold the component yet.
+func (g *rgGraph) deltaShell(nd *rgNode, o *rgOpt, ps []authPiece, price func(k int) int64) error {
+	seen := map[int32]bool{}
+	for k, p := range ps {
+		id, ok := g.cid[p.SHA]
+		if !ok {
+			id = g.comp(p.SHA, p.Len, price(k))
+		}
+		if !seen[id] {
+			seen[id] = true
+			o.comps = append(o.comps, id)
+			if n, err := g.s.casStat(p.SHA); err != nil || n != p.Len {
+				o.write += g.cphys[id]
+			}
+		}
+		o.pieces = append(o.pieces, id)
+	}
+	rec := authRecord{SHA: nd.sha, Size: nd.size, Gen: 1, Form: authFormDelta, Depth: 1, Sketch: make([]uint64, 16), Pieces: ps}
+	for _, b := range o.bases {
+		rec.Bases = append(rec.Bases, xdBaseRef{g.nodes[b].sha, g.nodes[b].size})
+	}
+	b, err := rec.marshal()
+	if err != nil {
+		return err
+	}
+	o.meta = g.roundMeta(int64(len(b)))
+	o.write += o.meta
+	return nil
 }
 
 // Limit the live payload and the number of index entries. Larger plans
@@ -85619,7 +85692,23 @@ func (g *rgGraph) generate(ctx context.Context) error {
 		}
 		nd := g.nodes[v]
 		var data []byte
-		if nd.size <= authWindowMin {
+		var prices []int64
+		cacheable := g.pc != nil && nd.canon == nil && !nd.deep
+		var fk [32]byte
+		if cacheable {
+			fk = g.pc.key('F', rgSizeKey(nd.sha, nd.size))
+		}
+		if fe := g.cachedFeatures(nd, fk, cacheable, region, sparseIndex != nil); fe != nil {
+			nd.sk, prices = fe.sk, fe.prices
+			if region {
+				feats[v], lvls[v] = fe.feats, fe.lvl
+			}
+			if sparseIndex != nil && nd.live {
+				sparsePages[v] = fe.sparse
+			}
+		} else if !g.spend(m, nd.size) {
+			continue
+		} else if nd.size <= authWindowMin {
 			b, err := m.source(nd.obj.man)
 			if err != nil {
 				continue
@@ -85627,16 +85716,23 @@ func (g *rgGraph) generate(ctx context.Context) error {
 			data = b
 			if sparseIndex != nil && nd.live {
 				sparsePages[v] = xdSparseFeatures(b)
-				for _, page := range sparsePages[v] {
-					key := sparseKey{nd.obj.bucket, page}
-					if len(sparseIndex[key]) < 32 {
-						sparseIndex[key] = append(sparseIndex[key], v)
-					}
-				}
 			}
 			nd.sk = authFeatures(b, 16)
 			if region {
 				feats[v], lvls[v] = pol.Region.features(b)
+			}
+			if cacheable {
+				fe := rgFeatEntry{sk: nd.sk, region: region, hasSp: sparseIndex != nil && nd.live}
+				if fe.hasSp {
+					fe.sparse = sparsePages[v]
+				}
+				if region {
+					fe.feats, fe.lvl = feats[v], lvls[v]
+				}
+				if nd.cur != nil {
+					fe.prices = g.chunkPrices(nd, data)
+				}
+				g.pc.put('F', fk, fe.encode())
 			}
 		} else {
 			r := s.newAuthObjAtC(nd.obj.man, g.wc)
@@ -85652,9 +85748,24 @@ func (g *rgGraph) generate(ctx context.Context) error {
 				continue
 			}
 			nd.sk = sk
+			if cacheable {
+				fe := rgFeatEntry{sk: sk}
+				if region {
+					fe.region, fe.feats, fe.lvl = true, feats[v], lvls[v]
+				}
+				g.pc.put('F', fk, fe.encode())
+			}
+		}
+		if sparseIndex != nil && nd.live {
+			for _, page := range sparsePages[v] {
+				key := sparseKey{nd.obj.bucket, page}
+				if len(sparseIndex[key]) < 32 {
+					sparseIndex[key] = append(sparseIndex[key], v)
+				}
+			}
 		}
 		if nd.cur != nil {
-			o, err := g.cdcOpt(nd, data)
+			o, err := g.cdcOpt(nd, data, prices)
 			if err != nil {
 				return err
 			}
@@ -85692,6 +85803,7 @@ func (g *rgGraph) generate(ctx context.Context) error {
 			if pol.Order == "newest" && nd.newest {
 				continue
 			}
+			var sparse []int32
 			if sparseIndex != nil && len(sparsePages[v]) >= 2 {
 				votes := make(map[int32]int)
 				for _, page := range sparsePages[v] {
@@ -85710,63 +85822,67 @@ func (g *rgGraph) generate(ctx context.Context) error {
 				slices.SortFunc(bases, func(a, b int32) int {
 					return cmp.Or(cmp.Compare(votes[b], votes[a]), cmp.Compare(a, b))
 				})
-				if err := g.sparseOpts(ctx, m, nd, bases[:min(len(bases), 2)], comp); err != nil {
+				sparse = bases[:min(len(bases), 2)]
+			}
+			var cs rgCandSet
+			if nd.sk != nil {
+				switch {
+				case pol.discover != nil:
+					cs = pol.discover(g, v)
+				case region:
+					cs = g.regionCands(m, v, byKey)
+					if pol.Region.Union {
+						for _, u := range g.rgCandidates(v, inv, byKey) {
+							if !slices.Contains(cs.singles, u) {
+								cs.singles = append(cs.singles, u)
+							}
+						}
+					}
+				default:
+					t0 := time.Now()
+					cs.singles = g.rgCandidates(v, inv, byKey)
+					g.disc.RankSeconds += time.Since(t0).Seconds()
+					g.disc.Singles += len(cs.singles)
+				}
+				if q := pol.similarity; q != nil && !q.failed && nd.live {
+					t0 := time.Now()
+					bases, err := g.rgIndexedCandidates(v)
+					g.disc.RankSeconds += time.Since(t0).Seconds()
+					if err != nil {
+						q.failed = true
+						g.disc.IndexFallback = true
+					} else {
+						for _, u := range bases {
+							if !slices.Contains(cs.singles, u) {
+								cs.singles = append(cs.singles, u)
+								g.disc.IndexedCandidates++
+							}
+						}
+					}
+				}
+				if pol.observeDiscovery != nil {
+					pol.observeDiscovery(g, v, cs)
+				}
+			}
+			if len(sparse) == 0 && len(cs.singles) == 0 && len(cs.multi) == 0 {
+				delete(g.vops, v)
+				continue
+			}
+			if err := g.sparseOpts(ctx, m, nd, sparse, comp); err != nil {
+				return err
+			}
+			if len(cs.singles) > 0 || len(cs.multi) > 0 {
+				var err error
+				if nd.size > authWindowMin {
+					err = g.windowedOpts(ctx, m, v, cs.singles, comp)
+				} else {
+					err = g.memOpts(ctx, m, v, cs, comp)
+				}
+				if err != nil {
 					return err
 				}
 			}
-			if nd.sk == nil {
-				continue
-			}
-			var cs rgCandSet
-			switch {
-			case pol.discover != nil:
-				cs = pol.discover(g, v)
-			case region:
-				cs = g.regionCands(m, v, byKey)
-				if pol.Region.Union {
-					for _, u := range g.rgCandidates(v, inv, byKey) {
-						if !slices.Contains(cs.singles, u) {
-							cs.singles = append(cs.singles, u)
-						}
-					}
-				}
-			default:
-				t0 := time.Now()
-				cs.singles = g.rgCandidates(v, inv, byKey)
-				g.disc.RankSeconds += time.Since(t0).Seconds()
-				g.disc.Singles += len(cs.singles)
-			}
-			if q := pol.similarity; q != nil && !q.failed && nd.live {
-				t0 := time.Now()
-				bases, err := g.rgIndexedCandidates(v)
-				g.disc.RankSeconds += time.Since(t0).Seconds()
-				if err != nil {
-					q.failed = true
-					g.disc.IndexFallback = true
-				} else {
-					for _, u := range bases {
-						if !slices.Contains(cs.singles, u) {
-							cs.singles = append(cs.singles, u)
-							g.disc.IndexedCandidates++
-						}
-					}
-				}
-			}
-			if pol.observeDiscovery != nil {
-				pol.observeDiscovery(g, v, cs)
-			}
-			if len(cs.singles) == 0 && len(cs.multi) == 0 {
-				continue
-			}
-			var err error
-			if nd.size > authWindowMin {
-				err = g.windowedOpts(ctx, m, v, cs.singles, comp)
-			} else {
-				err = g.memOpts(ctx, m, v, cs, comp)
-			}
-			if err != nil {
-				return err
-			}
+			delete(g.vops, v)
 		}
 	}
 	if pol.AllowRep {
@@ -85960,36 +86076,108 @@ func (g *rgGraph) layoutCompiled(o *rgOpt, root [32]byte, frames []compiledAuthF
 }
 
 func (g *rgGraph) sparseOpts(ctx context.Context, m *authMigrator, nd *rgNode, bases []int32, comp *packCompressor) error {
-	if len(bases) == 0 {
-		return nil
-	}
-	target, err := m.source(nd.obj.man)
-	if err != nil {
-		return nil
-	}
+	v := g.idx[nd.sha]
+	var target []byte
+	var terr error
 	for _, base := range bases {
-		un := g.nodes[base]
-		data, err := m.source(un.obj.man)
+		err := g.pairOpts(m, v, 's', []int32{base}, false, true, func(emit func(*rgOpt)) error {
+			if target == nil && terr == nil {
+				target, terr = m.source(nd.obj.man)
+			}
+			if terr != nil {
+				return nil
+			}
+			un := g.nodes[base]
+			data, err := m.source(un.obj.man)
+			if err != nil {
+				return nil
+			}
+			start := time.Now()
+			blob, err := xdSparseBlob(ctx, xdSrc{un.sha, data}, target, nd.sha)
+			if ctx.Err() != nil {
+				return ctx.Err()
+			}
+			g.disc.SparseCandidates++
+			g.encNS += time.Since(start).Nanoseconds()
+			if err != nil || len(blob) == 0 {
+				return nil
+			}
+			g.encs++
+			o, err := g.deltaOpt(nd, blob, authPieceEnds(blob), []int32{base}, 0, false, comp)
+			if err != nil {
+				return nil
+			}
+			o.sparse, o.label = true, "delta-sparse"
+			emit(o)
+			return nil
+		})
 		if err != nil {
-			continue
+			return err
 		}
-		start := time.Now()
-		blob, err := xdSparseBlob(ctx, xdSrc{un.sha, data}, target, nd.sha)
-		if ctx.Err() != nil {
-			return ctx.Err()
+	}
+	return nil
+}
+
+// pairOpts adds the options one encoder produces for target v over one base list. They are a function
+// of the two contents and the generation parameters, so the plan cache keeps them per list (DF24): a
+// shortlist that gains or loses a base re-encodes only that base. gen emits each option it builds;
+// with dedupe an option whose envelope another delta option of v already has is not added (memOpts'
+// rule, applied to cached options alike).
+func (g *rgGraph) pairOpts(m *authMigrator, v int32, sub byte, bases []int32, dedupe, cache bool, gen func(emit func(*rgOpt)) error) error {
+	nd := g.nodes[v]
+	add := func(o *rgOpt) {
+		if dedupe {
+			for _, p := range nd.opts {
+				if p.kind == rgDelta && p.sum == o.sum {
+					return
+				}
+			}
 		}
-		g.disc.SparseCandidates++
-		g.encNS += time.Since(start).Nanoseconds()
-		if err != nil || len(blob) == 0 {
-			continue
-		}
-		g.encs++
-		o, err := g.deltaOpt(nd, blob, authPieceEnds(blob), []int32{base}, 0, false, comp)
-		if err != nil {
-			continue
-		}
-		o.sparse, o.label = true, "delta-sparse"
 		nd.opts = append(nd.opts, o)
+	}
+	cache = cache && g.pc != nil && nd.canon == nil && !nd.deep
+	var k [32]byte
+	if cache {
+		parts := [][]byte{{sub}, rgSizeKey(nd.sha, nd.size)}
+		for _, b := range bases {
+			parts = append(parts, rgSizeKey(g.nodes[b].sha, g.nodes[b].size))
+		}
+		k = g.pc.key('P', parts...)
+		if b := g.pc.get('P', k); b != nil {
+			if opts, ok := g.decodeOptions(nd, b); ok {
+				g.pc.st.OptionHits++
+				for i, o := range opts {
+					o.id = g.pc.key('O', k[:], []byte{byte(i), byte(i >> 8)})
+					add(o)
+				}
+				return nil
+			}
+			g.pc.st.Corrupt++
+		}
+		g.pc.st.OptionMisses++
+	}
+	n := nd.size
+	for _, b := range bases {
+		n += g.nodes[b].size
+	}
+	if !g.spend(m, n) {
+		return nil
+	}
+	var raw []*rgOpt
+	errs := m.gaps
+	if err := gen(func(o *rgOpt) {
+		if cache {
+			o.id = g.pc.key('O', k[:], []byte{byte(len(raw)), byte(len(raw) >> 8)})
+		}
+		raw = append(raw, o)
+		add(o)
+	}); err != nil {
+		return err
+	}
+	if cache && m.gaps == errs {
+		if b, ok := g.encodeOptions(raw); ok {
+			g.pc.put('P', k, b)
+		}
 	}
 	return nil
 }
@@ -85999,9 +86187,14 @@ func (g *rgGraph) sparseOpts(ctx context.Context, m *authMigrator, nd *rgNode, b
 func (g *rgGraph) memOpts(ctx context.Context, m *authMigrator, v int32, cs rgCandSet, comp *packCompressor) error {
 	nd := g.nodes[v]
 	cands := cs.singles
-	target, err := m.source(nd.obj.man)
-	if err != nil {
-		return nil
+	// The target is read only when an encoder runs: cached options need none of its bytes.
+	var target []byte
+	var terr error
+	tgt := func() bool {
+		if target == nil && terr == nil {
+			target, terr = m.source(nd.obj.man)
+		}
+		return terr == nil
 	}
 	prm := dwDcoreDefaultParams()
 	type single struct {
@@ -86012,7 +86205,7 @@ func (g *rgGraph) memOpts(ctx context.Context, m *authMigrator, v int32, cs rgCa
 		est int64
 	}
 	var singles []single
-	enc := func(srcs []xdSrc, bases []int32, ops []dwDcoreOp, loc int, union bool) error {
+	enc := func(emit func(*rgOpt), srcs []xdSrc, bases []int32, ops []dwDcoreOp, loc int, union bool) error {
 		t0 := time.Now()
 		blob, refs, err := xdEncodeOpsPol(srcs, xdFromDw(ops), target, nd.sha, g.pol.xdOpts())
 		g.encs++
@@ -86035,77 +86228,102 @@ func (g *rgGraph) memOpts(ctx context.Context, m *authMigrator, v int32, cs rgCa
 			return nil
 		}
 		o.enc, o.union = bases, union
-		for _, p := range nd.opts {
-			if p.kind == rgDelta && p.sum == o.sum {
-				return nil
-			}
-		}
-		nd.opts = append(nd.opts, o)
+		emit(o)
 		return nil
 	}
+	// The single-base refinement below needs every single's index and program, so that path is not cached.
+	refine := cs.multi == nil && len(cands) > 1 && g.pol.MaxBases >= 2 && g.pol.Discovery != "region"
 	for _, u := range cands {
 		un := g.nodes[u]
 		if un.size > xdMaxObject {
 			continue
 		}
-		b, err := m.source(un.obj.man)
+		err := g.pairOpts(m, v, 'm', []int32{u}, true, !refine, func(emit func(*rgOpt)) error {
+			if !tgt() {
+				return nil
+			}
+			b, err := m.source(un.obj.man)
+			if err != nil {
+				return nil
+			}
+			x, err := m.idx.get(un.sha, b, prm)
+			if err != nil {
+				return nil
+			}
+			var best []dwDcoreOp
+			for _, loc := range g.pol.Locality {
+				if err := ctx.Err(); err != nil {
+					return err
+				}
+				ops, ok := g.vops[v][u]
+				if !ok || loc != 0 {
+					ops = x.MatchLocal(target, loc)
+				}
+				if loc == 0 {
+					best = ops
+				}
+				if err := enc(emit, []xdSrc{{un.sha, b}}, []int32{u}, ops, loc, false); err != nil {
+					return err
+				}
+			}
+			if refine {
+				if best == nil {
+					best = x.MatchLocal(target, g.pol.Locality[0])
+				}
+				singles = append(singles, single{u, xdSrc{un.sha, b}, x, best, dwDcoreEstimateProgram(best, dwDcoreEstimateOpts{}).Est})
+			}
+			return nil
+		})
 		if err != nil {
-			continue
+			return err
 		}
-		x, err := m.idx.get(un.sha, b, prm)
-		if err != nil {
-			continue
-		}
-		var best []dwDcoreOp
-		for _, loc := range g.pol.Locality {
-			if err := ctx.Err(); err != nil {
-				return err
-			}
-			ops, ok := g.vops[v][u]
-			if !ok || loc != 0 {
-				ops = x.MatchLocal(target, loc)
-			}
-			if loc == 0 {
-				best = ops
-			}
-			if err := enc([]xdSrc{{un.sha, b}}, []int32{u}, ops, loc, false); err != nil {
-				return err
-			}
-		}
-		if best == nil {
-			best = x.MatchLocal(target, g.pol.Locality[0])
-		}
-		singles = append(singles, single{u, xdSrc{un.sha, b}, x, best, dwDcoreEstimateProgram(best, dwDcoreEstimateOpts{}).Est})
 	}
 	// B7: complementary sets matched over the union of their bases, at every locality
 	for _, set := range cs.multi {
-		var srcs []xdSrc
-		var xs [][]byte
-		for _, u := range set {
-			b, err := m.source(g.nodes[u].obj.man)
+		err := g.pairOpts(m, v, 'u', set, true, true, func(emit func(*rgOpt)) error {
+			if !tgt() {
+				return nil
+			}
+			var srcs []xdSrc
+			var xs [][]byte
+			for _, u := range set {
+				b, err := m.source(g.nodes[u].obj.man)
+				if err != nil {
+					break
+				}
+				srcs, xs = append(srcs, xdSrc{g.nodes[u].sha, b}), append(xs, b)
+			}
+			if len(xs) != len(set) {
+				return nil
+			}
+			x, err := dwDcoreBuildIndex(xs, prm)
 			if err != nil {
-				break
+				return nil
 			}
-			srcs, xs = append(srcs, xdSrc{g.nodes[u].sha, b}), append(xs, b)
-		}
-		if len(xs) != len(set) {
-			continue
-		}
-		x, err := dwDcoreBuildIndex(xs, prm)
+			for _, loc := range g.pol.Locality {
+				if err := ctx.Err(); err != nil {
+					return err
+				}
+				if err := enc(emit, srcs, slices.Clone(set), x.MatchLocal(target, loc), loc, true); err != nil {
+					return err
+				}
+			}
+			return nil
+		})
 		if err != nil {
-			continue
-		}
-		for _, loc := range g.pol.Locality {
-			if err := ctx.Err(); err != nil {
-				return err
-			}
-			if err := enc(srcs, slices.Clone(set), x.MatchLocal(target, loc), loc, true); err != nil {
-				return err
-			}
+			return err
 		}
 	}
 	delete(g.vops, v)
-	if cs.multi == nil && len(singles) > 1 && g.pol.MaxBases >= 2 && g.pol.Discovery != "region" {
+	if refine && len(singles) > 1 {
+		emit := func(o *rgOpt) {
+			for _, p := range nd.opts {
+				if p.kind == rgDelta && p.sum == o.sum {
+					return
+				}
+			}
+			nd.opts = append(nd.opts, o)
+		}
 		slices.SortStableFunc(singles, func(a, b single) int { return cmp.Compare(a.est, b.est) })
 		ops := singles[0].ops
 		lit := dwDcoreEstimateProgram(ops, dwDcoreEstimateOpts{}).Stats.LitBytes
@@ -86117,7 +86335,7 @@ func (g *rgGraph) memOpts(ctx context.Context, m *authMigrator, v int32, cs rgCa
 			if r, saved := authRefine(ops, sg.x, len(srcs)); saved > 0 && saved*50 >= lit {
 				ops, lit = r, lit-saved
 				srcs, bases = append(srcs, sg.src), append(bases, sg.u)
-				if err := enc(slices.Clone(srcs), slices.Clone(bases), ops, 0, false); err != nil {
+				if err := enc(emit, slices.Clone(srcs), slices.Clone(bases), ops, 0, false); err != nil {
 					return err
 				}
 			}
@@ -86160,44 +86378,59 @@ func (g *rgGraph) source(ctx context.Context, man manifestV1) (io.ReaderAt, func
 // windowedOpts encodes windowed single-base deltas of a large object against its two best candidates.
 func (g *rgGraph) windowedOpts(ctx context.Context, m *authMigrator, v int32, cands []int32, comp *packCompressor) error {
 	nd := g.nodes[v]
-	tgt, tclose, err := g.source(ctx, nd.obj.man)
-	if err != nil {
-		return nil
-	}
-	defer tclose()
+	var tgt io.ReaderAt
+	tclose := func() {}
+	defer func() { tclose() }()
 	for _, u := range cands[:min(len(cands), 2)] {
 		un := g.nodes[u]
-		base, bclose, err := g.source(ctx, un.obj.man)
-		if err != nil {
-			continue
-		}
-		wp := g.wparams(un.size)
-		idx, err := dwDcoreBuildWIndex(base, un.size, wp.Anchor, wp.Workers, &un.sha)
-		if err != nil {
-			bclose()
-			continue
-		}
-		for _, loc := range g.pol.Locality {
-			if err := ctx.Err(); err != nil {
-				bclose()
-				return err
+		err := g.pairOpts(m, v, 'w', []int32{u}, false, true, func(emit func(*rgOpt)) error {
+			if tgt == nil {
+				r, c, err := g.source(ctx, nd.obj.man)
+				if err != nil {
+					m.gaps++
+					return nil
+				}
+				tgt, tclose = r, c
 			}
-			wp.Locality = loc
-			w := &rgBlob{}
-			t0 := time.Now()
-			_, err := dwDcoreWEncode(w, tgt, nd.size, base, un.size, idx, wp)
-			g.encs++
-			g.encNS += time.Since(t0).Nanoseconds()
+			base, bclose, err := g.source(ctx, un.obj.man)
 			if err != nil {
-				continue
+				m.gaps++
+				return nil
 			}
-			o, err := g.deltaOpt(nd, w.b, w.finish(), []int32{u}, loc, true, comp)
-			if err == nil {
-				nd.opts = append(nd.opts, o)
+			defer func() {
+				bclose()
+				debug.FreeOSMemory()
+			}()
+			wp := g.wparams(un.size)
+			idx, err := dwDcoreBuildWIndex(base, un.size, wp.Anchor, wp.Workers, &un.sha)
+			if err != nil {
+				m.gaps++ // a streamed base: a read error surfaces here
+				return nil
 			}
+			for _, loc := range g.pol.Locality {
+				if err := ctx.Err(); err != nil {
+					return err
+				}
+				wp.Locality = loc
+				w := &rgBlob{}
+				t0 := time.Now()
+				_, err := dwDcoreWEncode(w, tgt, nd.size, base, un.size, idx, wp)
+				g.encs++
+				g.encNS += time.Since(t0).Nanoseconds()
+				if err != nil {
+					m.gaps++
+					continue
+				}
+				o, err := g.deltaOpt(nd, w.b, w.finish(), []int32{u}, loc, true, comp)
+				if err == nil {
+					emit(o)
+				}
+			}
+			return nil
+		})
+		if err != nil {
+			return err
 		}
-		bclose()
-		debug.FreeOSMemory()
 	}
 	return nil
 }
@@ -87129,6 +87362,9 @@ type OptimizeReport struct {
 	HeapMiB          int              `json:"heap_mib"`
 	Seconds          float64          `json:"seconds"`
 	Finalization     *archiveFinish   `json:"finalization,omitempty"`
+	Reuse            *PlanReuse       `json:"reuse,omitempty"`    // DF24 plan cache
+	WorkBytes        int64            `json:"work_bytes"`         // DF24: content bytes analysed afresh
+	Deferred         int              `json:"deferred,omitempty"` // DF24: analysis units the work budget deferred
 }
 
 const hookArchiveAfterGC = "authority-archive-after-gc"
@@ -87254,6 +87490,15 @@ func (g *rgGraph) solve(alg string, readWeight float64) (*rgEval, int) {
 		if !movable {
 			continue
 		}
+		// DF24: a partition whose every input equals one an earlier search left unchanged is settled.
+		var settled [32]byte
+		memo := alg == g.pol.Algorithm && alg == "global"
+		if memo {
+			if settled, memo = g.partSig(part); memo && g.pc.get('S', settled) != nil {
+				g.pc.st.SettledHits++
+				continue
+			}
+		}
 		// a current graph the policy no longer allows is repaired toward CDC first
 		for _, v := range part {
 			if !e.feasible(v) {
@@ -87354,8 +87599,56 @@ func (g *rgGraph) solve(alg string, readWeight float64) (*rgEval, int) {
 				e.set(v, saved[v])
 			}
 		}
+		if memo && all(part, func(v int32) bool { return e.sel[v] == g.nodes[v].curOpt }) {
+			g.pc.put('S', settled, []byte{1})
+		}
 	}
 	return e, oracled
+}
+
+// partSig identifies everything the search of one partition reads: the policy and model, and per node
+// (in content order) its identity, flags, current option and each option's immutable identity with its
+// dynamic prices (component physical sizes, compression, external references, writes, record files).
+// The objective is separable across partitions unless joint placement prices packs store-wide, and
+// options without an identity (structural, canonical) are not memoized: false.
+func (g *rgGraph) partSig(part []int32) ([32]byte, bool) {
+	var sig [32]byte
+	if g.pc == nil || g.pol.JointPlacement || g.pol.Oracle {
+		return sig, false
+	}
+	nodes := slices.Clone(part)
+	slices.SortFunc(nodes, func(a, b int32) int { return bytes.Compare(g.nodes[a].sha[:], g.nodes[b].sha[:]) })
+	sp := g.pol
+	sp.Apply, sp.ReserveFreeBytes, sp.Pareto, sp.IndexedGeneration, sp.WorkBudget = false, 0, nil, "", 0
+	pol, err := json.Marshal(sp)
+	if err != nil {
+		return sig, false
+	}
+	w := rgPW{b: append(g.pc.params[:], pol...)}
+	w.b = fmt.Appendf(w.b, "%v|%d|%v|", g.model, g.block, g.grouped)
+	for _, v := range nodes {
+		nd := g.nodes[v]
+		w.sha(nd.sha)
+		w.i(nd.size)
+		w.u(uint64(b2i(nd.live) | b2i(nd.fixed)<<1 | b2i(nd.newest)<<2 | b2i(int(v) < len(g.survives) && g.survives[v])<<3 | b2i(nd.obj == nil)<<4))
+		w.i(int64(nd.extDep))
+		w.i(int64(nd.curOpt))
+		w.u(uint64(len(nd.opts)))
+		for _, o := range nd.opts {
+			if o.id == ([32]byte{}) {
+				return sig, false
+			}
+			w.sha(o.id)
+			w.i(o.write)
+			w.i(o.meta)
+			for _, c := range o.comps {
+				w.i(g.cphys[c])
+				w.u(uint64(b2i(g.craw[c])))
+				w.i(int64(g.ext[c]))
+			}
+		}
+	}
+	return g.pc.key('S', w.b), true
 }
 
 // searchB7 is the B6/B7 search of one partition: an arborescence start and the current start, each improved
@@ -87587,6 +87880,7 @@ func (s *Store) AuthorityOptimize(ctx context.Context, pol OptimizePolicy) (Opti
 	rep.CandidateSeconds = time.Since(t0).Seconds()
 	rep.Encodes, rep.EncodeSeconds = g.encs, float64(g.encNS)/1e9
 	rep.SkippedTargets = g.skipped
+	rep.WorkBytes, rep.Deferred = g.work, g.deferred
 	g.markSurvivors()
 	g.partition()
 	// CDC reads anchor the read budget: price each live node's CDC option alone.
@@ -87668,6 +87962,11 @@ func (s *Store) AuthorityOptimize(ctx context.Context, pol OptimizePolicy) (Opti
 			return rep, err
 		}
 	}
+	if g.pc != nil {
+		g.pc.evict(g.pc.budget)
+		st := g.pc.st
+		rep.Reuse = &st
+	}
 	var ms runtime.MemStats
 	runtime.GC()
 	runtime.ReadMemStats(&ms)
@@ -87727,7 +88026,7 @@ func (s *Store) authorityMemoKey(ctx context.Context, pol OptimizePolicy) ([32]b
 		if d.IsDir() {
 			// The store's startup and offline GC treat tmp files as
 			// uncommitted staging, never as optimizer input.
-			if d.Name() == "tmp" && rel != "." {
+			if d.Name() == "tmp" && rel != "." || rel == rgPlanCacheDir || rel == remoteDiskCacheDir {
 				return filepath.SkipDir
 			}
 			return nil
@@ -87806,6 +88105,812 @@ func (s *Store) optimizeWithMemo(ctx context.Context, pol OptimizePolicy) (Optim
 		}
 	}
 	return r, err
+}
+
+// ---- incremental planning: the content-addressed plan cache (DF24) -------------------
+//
+// A pass rebuilds the graph, but most of its cost is immutable work over content: a content's
+// fingerprints (a full decode), a target's verified shortlist (decodes, index builds and matches of
+// its bases), the delta options encoded against that shortlist (matching, envelope encoding, piece
+// pricing) and the read layout of each kept delta record (a record read and a program parse). Each
+// is a pure function of content identities and generation parameters, so plan-cache/ keeps them
+// keyed by exactly those inputs:
+//
+//	features   F(target SHA-256, size)                     fingerprints, sketch, sparse pages, chunk prices
+//	shortlist  D(target, the ranked candidates with every
+//	             coverage field the verifier reads)          the verified singles and multi-base sets
+//	estimates  E(target)                                  verified program estimates, by base list
+//	options    P(encoder, target, one base list)            the delta options, by component SHA-256
+//	layout     L(the kept record's marshalled bytes)        units, COPY spans and header pieces
+//
+// Every key also binds rgPlanCacheVersion, the executable's SHA-256 (any rebuild is a new code
+// version) and the generation-relevant policy, so a stale entry is unreachable rather than detected.
+// Dynamic state is never cached: which components are stored, their physical price, write costs,
+// record metadata rounding, reachability, retention, scores and the selection are recomputed every
+// pass. An entry is analysis only: a cached option publishes only after apply re-encodes it from
+// verified CAS reads, matches its SHA-256 and proves the record, exactly like a freshly generated
+// one, so a cache entry can neither supply bytes nor hide rotten data. A torn, foreign or corrupt
+// file (CRC-32C, embedded key) is a miss and is removed. The directory is disposable: nothing else
+// reads it, and the size budget evicts the least recently used entries after each pass.
+
+const (
+	rgPlanCacheDir     = "plan-cache"
+	rgPlanCacheVersion = "zeros3 plan cache v1"
+	rgPlanCacheMagic   = "ZPC1"
+	rgPlanCacheBudget  = 256 << 20
+	rgPlanCacheEntry   = 64 << 20 // largest entry read back
+)
+
+// PlanReuse reports what a pass took from the plan cache instead of recomputing it.
+type PlanReuse struct {
+	FeatureHits     int   `json:"feature_hits"`
+	FeatureMisses   int   `json:"feature_misses"`
+	ShortlistHits   int   `json:"shortlist_hits"`
+	ShortlistMisses int   `json:"shortlist_misses"`
+	EstimateHits    int   `json:"estimate_hits"`
+	EstimateMisses  int   `json:"estimate_misses"`
+	OptionHits      int   `json:"option_hits"`
+	OptionMisses    int   `json:"option_misses"`
+	LayoutHits      int   `json:"layout_hits"`
+	LayoutMisses    int   `json:"layout_misses"`
+	SettledHits     int   `json:"settled_partitions"` // partitions whose unchanged inputs a search had left unchanged
+	Corrupt         int   `json:"corrupt,omitempty"`
+	Written         int   `json:"written"`
+	WrittenBytes    int64 `json:"written_bytes"`
+	Evicted         int   `json:"evicted,omitempty"`
+	Bytes           int64 `json:"bytes"` // directory size after eviction
+	Files           int   `json:"files"`
+}
+
+type rgPlanCache struct {
+	dir    string
+	budget int64
+	params [32]byte // version, executable and generation policy
+	st     PlanReuse
+}
+
+var rgExecSum = sync.OnceValues(func() ([32]byte, error) {
+	var sum [32]byte
+	path, err := os.Executable()
+	if err != nil {
+		return sum, err
+	}
+	f, err := os.Open(path)
+	if err != nil {
+		return sum, err
+	}
+	defer f.Close()
+	h := sha256.New()
+	if _, err := io.Copy(h, f); err != nil {
+		return sum, err
+	}
+	copy(sum[:], h.Sum(nil))
+	return sum, nil
+})
+
+// newPlanCache returns nil (no reuse) for research hooks, whose results are not functions of the
+// cached inputs, and where the executable cannot be fingerprinted. ZEROS3_PLAN_CACHE=off is the A/B
+// control and ZEROS3_PLAN_CACHE=<MiB> an experimental budget; the cache is otherwise always on.
+func (s *Store) newPlanCache(pol OptimizePolicy) *rgPlanCache {
+	if pol.noPlanCache || os.Getenv("ZEROS3_PLAN_CACHE") == "off" || pol.discover != nil || pol.observeDiscovery != nil ||
+		pol.compiledBases != nil || pol.Region.gen != nil || pol.similarity != nil && pol.similarity.failed {
+		return nil
+	}
+	exe, err := rgExecSum()
+	if err != nil {
+		return nil
+	}
+	// Fields that only price, search, publish or scope are cleared; everything else (including fields a
+	// later batch adds) binds the key, so an unknown dependence costs a miss, never a stale entry.
+	p := pol
+	p.Apply, p.ReserveFreeBytes, p.Bucket, p.Prefix, p.Profile = false, 0, "", "", ""
+	p.ReadWeight, p.ReadBudget, p.WholeWeight, p.WholeBudget, p.MigrationWeight, p.MinGain = 0, 0, 0, 0, 0, 0
+	p.Algorithm, p.Pareto, p.MaxEvals, p.Oracle, p.MaxTargets, p.IndexedGeneration = "", nil, 0, false, 0, ""
+	p.SurvivorWeight, p.SurvivorKeep, p.PackSmall, p.JointPlacement, p.CohortExchange, p.B7Search = 0, 0, false, false, false, false
+	p.MinSaving, p.MaxReadAmp, p.MinReadRatio, p.Tier, p.NoReadCost, p.WorkBudget = 0, 0, 0, "", false, 0
+	js, err := json.Marshal(p)
+	if err != nil {
+		return nil
+	}
+	h := sha256.New()
+	fmt.Fprintf(h, "%s\x00%x\x00%s\x00%v\x00", rgPlanCacheVersion, exe, js, []any{pol.Region, pol.noZip, pol.canonNoDelta,
+		pol.spliceNoRep, pol.spliceNoPage, pol.spliceNoDelta, pol.spliceAll, pol.survivorCDC, pol.noRestrictedStart, pol.recordBlock, pol.recordGroup})
+	c := &rgPlanCache{dir: filepath.Join(s.root, rgPlanCacheDir), budget: rgPlanCacheBudget}
+	if n, err := strconv.ParseInt(os.Getenv("ZEROS3_PLAN_CACHE"), 10, 64); err == nil && n >= 0 {
+		c.budget = n << 20
+	}
+	copy(c.params[:], h.Sum(nil))
+	return c
+}
+
+// key binds the cache parameters, an entry kind and the entry's inputs.
+func (c *rgPlanCache) key(kind byte, parts ...[]byte) [32]byte {
+	h := sha256.New()
+	h.Write(c.params[:])
+	h.Write([]byte{kind})
+	var n [binary.MaxVarintLen64]byte
+	for _, p := range parts {
+		h.Write(n[:binary.PutUvarint(n[:], uint64(len(p)))])
+		h.Write(p)
+	}
+	var k [32]byte
+	copy(k[:], h.Sum(nil))
+	return k
+}
+
+func (c *rgPlanCache) path(k [32]byte) string { return filepath.Join(c.dir, hex.EncodeToString(k[:])) }
+
+// get returns an entry's payload, or nil. A file that does not carry its own key and a valid CRC is
+// removed: the next pass recomputes and rewrites it.
+func (c *rgPlanCache) get(kind byte, k [32]byte) []byte {
+	p := c.path(k)
+	f, err := os.Open(p)
+	if err != nil {
+		return nil
+	}
+	b, err := io.ReadAll(io.LimitReader(f, rgPlanCacheEntry+1))
+	f.Close()
+	payload, ok := rgPlanCacheOpen(b, kind, k)
+	if ok && err == nil {
+		payload, err = io.ReadAll(io.LimitReader(flate.NewReader(bytes.NewReader(payload)), rgPlanCacheEntry+1))
+		ok = len(payload) <= rgPlanCacheEntry
+	}
+	if err != nil || !ok {
+		c.st.Corrupt++
+		os.Remove(p)
+		return nil
+	}
+	now := time.Now()
+	_ = os.Chtimes(p, now, now) // recency for eviction
+	return payload
+}
+
+// rgPlanCacheOpen checks an entry file: magic, kind, key, length, CRC-32C over everything before it.
+func rgPlanCacheOpen(b []byte, kind byte, k [32]byte) ([]byte, bool) {
+	const hdr = 4 + 1 + 32 + 4
+	if len(b) < hdr+4 || len(b) > rgPlanCacheEntry || string(b[:4]) != rgPlanCacheMagic || b[4] != kind || [32]byte(b[5:37]) != k {
+		return nil, false
+	}
+	n := binary.LittleEndian.Uint32(b[37:41])
+	if uint64(n) != uint64(len(b)-hdr-4) || crc32.Checksum(b[:len(b)-4], castagnoliTable) != binary.LittleEndian.Uint32(b[len(b)-4:]) {
+		return nil, false
+	}
+	return b[hdr : len(b)-4], true
+}
+
+// put writes an entry without fsync: a lost or torn entry is a miss.
+func (c *rgPlanCache) put(kind byte, k [32]byte, raw []byte) {
+	if len(raw) > rgPlanCacheEntry {
+		return
+	}
+	var z bytes.Buffer
+	zw, _ := flate.NewWriter(&z, flate.BestSpeed)
+	zw.Write(raw)
+	zw.Close()
+	payload := z.Bytes()
+	if len(payload) > rgPlanCacheEntry-64 {
+		return
+	}
+	b := make([]byte, 0, len(payload)+45)
+	b = append(b, rgPlanCacheMagic...)
+	b = append(b, kind)
+	b = append(b, k[:]...)
+	b = binary.LittleEndian.AppendUint32(b, uint32(len(payload)))
+	b = append(b, payload...)
+	b = binary.LittleEndian.AppendUint32(b, crc32.Checksum(b, castagnoliTable))
+	if err := os.MkdirAll(c.dir, 0o755); err != nil {
+		return
+	}
+	f, err := os.CreateTemp(c.dir, "tmp-*")
+	if err != nil {
+		return
+	}
+	_, err = f.Write(b)
+	if cerr := f.Close(); err == nil {
+		err = cerr
+	}
+	if err == nil {
+		err = os.Rename(f.Name(), c.path(k))
+	}
+	if err != nil {
+		os.Remove(f.Name())
+		return
+	}
+	c.st.Written++
+	c.st.WrittenBytes += int64(len(b))
+}
+
+// evict keeps the directory within budget, least recently used first, and clears staging a crash left.
+func (c *rgPlanCache) evict(budget int64) {
+	ents, err := os.ReadDir(c.dir)
+	if err != nil {
+		return
+	}
+	type ent struct {
+		name string
+		size int64
+		t    time.Time
+	}
+	var all []ent
+	var total int64
+	for _, e := range ents {
+		info, err := e.Info()
+		if err != nil || !info.Mode().IsRegular() {
+			continue
+		}
+		if strings.HasPrefix(e.Name(), "tmp-") {
+			if time.Since(info.ModTime()) > time.Hour {
+				os.Remove(filepath.Join(c.dir, e.Name()))
+			}
+			continue
+		}
+		all = append(all, ent{e.Name(), info.Size(), info.ModTime()})
+		total += info.Size()
+	}
+	slices.SortFunc(all, func(a, b ent) int { return cmp.Or(a.t.Compare(b.t), strings.Compare(a.name, b.name)) })
+	for _, e := range all {
+		if total <= budget {
+			break
+		}
+		if os.Remove(filepath.Join(c.dir, e.name)) == nil {
+			total -= e.size
+			c.st.Evicted++
+		}
+	}
+	c.st.Bytes, c.st.Files = total, len(all)-c.st.Evicted
+}
+
+// rgPW and rgPR are the entries' varint codec. A reader fails closed: every count is bounded by the
+// bytes left, so a corrupt entry cannot make it allocate more than the entry's own size.
+type rgPW struct{ b []byte }
+
+func (w *rgPW) u(v uint64)     { w.b = binary.AppendUvarint(w.b, v) }
+func (w *rgPW) i(v int64)      { w.b = binary.AppendVarint(w.b, v) }
+func (w *rgPW) sha(s [32]byte) { w.b = append(w.b, s[:]...) }
+func (w *rgPW) str(s string)   { w.u(uint64(len(s))); w.b = append(w.b, s...) }
+func (w *rgPW) bool(v bool)    { w.u(uint64(b2i(v))) }
+func (w *rgPW) shas(s [][32]byte) {
+	w.u(uint64(len(s)))
+	for _, x := range s {
+		w.sha(x)
+	}
+}
+
+func b2i(v bool) int {
+	if v {
+		return 1
+	}
+	return 0
+}
+
+type rgPR struct {
+	b   []byte
+	bad bool
+}
+
+func (r *rgPR) u() uint64 {
+	v, n := binary.Uvarint(r.b)
+	if n <= 0 {
+		r.bad, r.b = true, nil
+		return 0
+	}
+	r.b = r.b[n:]
+	return v
+}
+
+func (r *rgPR) i() int64 {
+	v, n := binary.Varint(r.b)
+	if n <= 0 {
+		r.bad, r.b = true, nil
+		return 0
+	}
+	r.b = r.b[n:]
+	return v
+}
+
+// n reads a count of items of at least min bytes each.
+func (r *rgPR) n(min int) int {
+	v := r.u()
+	if v > uint64(len(r.b)/max(min, 1)) {
+		r.bad, r.b = true, nil
+		return 0
+	}
+	return int(v)
+}
+
+func (r *rgPR) sha() (s [32]byte) {
+	if len(r.b) < 32 {
+		r.bad, r.b = true, nil
+		return s
+	}
+	copy(s[:], r.b)
+	r.b = r.b[32:]
+	return s
+}
+
+func (r *rgPR) str() string {
+	n := r.n(1)
+	s := string(r.b[:n])
+	r.b = r.b[n:]
+	return s
+}
+
+func (r *rgPR) bool() bool { return r.u() != 0 }
+
+func (r *rgPR) shas() [][32]byte {
+	out := make([][32]byte, r.n(32))
+	for k := range out {
+		out[k] = r.sha()
+	}
+	return out
+}
+
+// done reports a fully consumed, well-formed entry.
+func (r *rgPR) done() bool { return !r.bad && len(r.b) == 0 }
+
+// rgFeatEntry is the immutable analysis of one content.
+type rgFeatEntry struct {
+	sk     []uint64
+	feats  []rsFeat
+	lvl    uint8
+	region bool
+	sparse []uint64 // nil unless sparse pages were extracted
+	hasSp  bool
+	prices []int64 // per chunk: packPriceLen + record framing, -1 when not computed
+}
+
+func (e *rgFeatEntry) encode() []byte {
+	var w rgPW
+	w.u(uint64(len(e.sk)))
+	for _, x := range e.sk {
+		w.u(x)
+	}
+	w.bool(e.region)
+	w.u(uint64(e.lvl))
+	w.u(uint64(len(e.feats)))
+	var prev uint32
+	for _, f := range e.feats {
+		w.u(f.h)
+		w.i(int64(f.pos) - int64(prev))
+		prev = f.pos
+		w.u(uint64(f.lvl))
+	}
+	w.bool(e.hasSp)
+	w.u(uint64(len(e.sparse)))
+	for _, x := range e.sparse {
+		w.u(x)
+	}
+	w.u(uint64(len(e.prices)))
+	for _, p := range e.prices {
+		w.i(p)
+	}
+	return w.b
+}
+
+func decodeRGFeatEntry(b []byte) (*rgFeatEntry, bool) {
+	r := rgPR{b: b}
+	e := &rgFeatEntry{}
+	e.sk = make([]uint64, r.n(1))
+	for k := range e.sk {
+		e.sk[k] = r.u()
+	}
+	e.region = r.bool()
+	lvl := r.u()
+	e.lvl = uint8(lvl)
+	e.feats = make([]rsFeat, r.n(3))
+	var pos int64
+	for k := range e.feats {
+		h := r.u()
+		pos += r.i()
+		l := r.u()
+		if pos < 0 || pos > math.MaxUint32 || l > 255 {
+			return nil, false
+		}
+		e.feats[k] = rsFeat{h: h, pos: uint32(pos), lvl: uint8(l)}
+	}
+	e.hasSp = r.bool()
+	if n := r.n(1); n > 0 || e.hasSp {
+		e.sparse = make([]uint64, n)
+		for k := range e.sparse {
+			e.sparse[k] = r.u()
+		}
+	}
+	e.prices = make([]int64, r.n(1))
+	for k := range e.prices {
+		e.prices[k] = r.i()
+	}
+	if !r.done() || lvl > 255 {
+		return nil, false
+	}
+	if len(e.feats) == 0 {
+		e.feats = nil
+	}
+	if len(e.sk) == 0 {
+		e.sk = nil
+	}
+	return e, true
+}
+
+func rgSizeKey(sha [32]byte, size int64) []byte {
+	return binary.LittleEndian.AppendUint64(sha[:], uint64(size))
+}
+
+// nodeSHAs and nodeIdx translate node indexes to content identities and back (false: a content the
+// current graph does not hold, which makes the entry inapplicable).
+func (g *rgGraph) nodeSHAs(vs []int32) [][32]byte {
+	out := make([][32]byte, len(vs))
+	for k, v := range vs {
+		out[k] = g.nodes[v].sha
+	}
+	return out
+}
+
+func (g *rgGraph) nodeIdx(ss [][32]byte) ([]int32, bool) {
+	out := make([]int32, len(ss))
+	for k, s := range ss {
+		v, ok := g.idx[s]
+		if !ok {
+			return nil, false
+		}
+		out[k] = v
+	}
+	return out, true
+}
+
+// cachedFeatures returns a content's cached analysis, or nil when it must be recomputed: no entry, a
+// different analysis shape, or a record-holding node with a chunk no longer stored whose price the
+// entry lacks (cdcOpt prices exactly those from the content's bytes).
+func (g *rgGraph) cachedFeatures(nd *rgNode, k [32]byte, cacheable, region, sparse bool) *rgFeatEntry {
+	if !cacheable {
+		return nil
+	}
+	b := g.pc.get('F', k)
+	if b == nil {
+		g.pc.st.FeatureMisses++
+		return nil
+	}
+	fe, ok := decodeRGFeatEntry(b)
+	inMem := nd.size <= authWindowMin
+	if !ok || fe.region != region || inMem && fe.hasSp != (sparse && nd.live) || len(fe.sk) == 0 {
+		if !ok {
+			g.pc.st.Corrupt++
+		}
+		g.pc.st.FeatureMisses++
+		return nil
+	}
+	if nd.cur != nil && inMem {
+		if len(fe.prices) != len(nd.obj.man.Chunks) {
+			g.pc.st.FeatureMisses++
+			return nil
+		}
+		for k, c := range nd.obj.man.Chunks {
+			sum, err := decodeHexSHA256(c.SHA256)
+			if err != nil {
+				return nil
+			}
+			if _, held := g.cid[sum]; held || fe.prices[k] >= 0 {
+				continue
+			}
+			if n, err := g.s.casStat(sum); err != nil || n != c.Length {
+				g.pc.st.FeatureMisses++
+				return nil
+			}
+		}
+	}
+	g.pc.st.FeatureHits++
+	return fe
+}
+
+// chunkPrices prices the chunks cdcOpt would price from the bytes (those not stored); -1 elsewhere.
+func (g *rgGraph) chunkPrices(nd *rgNode, data []byte) []int64 {
+	out := make([]int64, len(nd.obj.man.Chunks))
+	var off int64
+	for k, c := range nd.obj.man.Chunks {
+		out[k] = -1
+		sum, err := decodeHexSHA256(c.SHA256)
+		if _, held := g.cid[sum]; err == nil && !held && off+c.Length <= int64(len(data)) {
+			if n, err := g.s.casStat(sum); err != nil || n != c.Length {
+				out[k] = packPriceLen(data[off:off+c.Length]) + packRecordBytes
+			}
+		}
+		off += c.Length
+	}
+	return out
+}
+
+func setBytes(g *rgGraph, vs []int32) (n int64) {
+	for _, v := range vs {
+		n += g.nodes[v].size
+	}
+	return n
+}
+
+// rgEstimates is a target's table of verified program estimates by base list (empty list: the
+// target alone). It persists as one plan-cache entry; entries this pass did not use are dropped once the
+// table outgrows rgEstimatesMax.
+type rgEstimates struct {
+	k     [32]byte
+	m     map[string]int64
+	used  map[string]bool
+	dirty bool
+}
+
+const rgEstimatesMax = 256
+
+func (g *rgGraph) estimates(v int32) *rgEstimates {
+	nd := g.nodes[v]
+	if g.pc == nil || nd.canon != nil || nd.deep {
+		return nil
+	}
+	t := &rgEstimates{k: g.pc.key('E', rgSizeKey(nd.sha, nd.size)), m: map[string]int64{}, used: map[string]bool{}}
+	if b := g.pc.get('E', t.k); b != nil {
+		r := rgPR{b: b}
+		for range r.n(2) {
+			key := r.str()
+			t.m[key] = r.i()
+		}
+		if !r.done() {
+			clear(t.m)
+			g.pc.st.Corrupt++
+		}
+	}
+	return t
+}
+
+func (g *rgGraph) estKey(bases []int32) string {
+	var b []byte
+	for _, u := range bases {
+		b = append(b, rgSizeKey(g.nodes[u].sha, g.nodes[u].size)...)
+	}
+	return string(b)
+}
+
+func (t *rgEstimates) get(g *rgGraph, bases ...int32) (int64, bool) {
+	if t == nil {
+		return 0, false
+	}
+	k := g.estKey(bases)
+	e, ok := t.m[k]
+	if ok {
+		t.used[k] = true
+		g.pc.st.EstimateHits++
+	} else {
+		g.pc.st.EstimateMisses++
+	}
+	return e, ok
+}
+
+func (t *rgEstimates) set(g *rgGraph, e int64, bases ...int32) {
+	if t == nil {
+		return
+	}
+	k := g.estKey(bases)
+	t.m[k], t.used[k], t.dirty = e, true, true
+}
+
+func (t *rgEstimates) save(g *rgGraph) {
+	if t == nil || !t.dirty {
+		return
+	}
+	if len(t.m) > rgEstimatesMax {
+		maps.DeleteFunc(t.m, func(k string, _ int64) bool { return !t.used[k] })
+	}
+	var w rgPW
+	w.u(uint64(len(t.m)))
+	for _, k := range slices.Sorted(maps.Keys(t.m)) {
+		w.str(k)
+		w.i(t.m[k])
+	}
+	g.pc.put('E', t.k, w.b)
+}
+
+// shortlistKey binds a target and its ranked candidates, with every field regionCands reads.
+func (g *rgGraph) shortlistKey(v int32, cands []rsCand) [32]byte {
+	nd := g.nodes[v]
+	w := rgPW{b: rgSizeKey(nd.sha, nd.size)}
+	for _, c := range cands {
+		un := g.nodes[c.u]
+		w.sha(un.sha)
+		w.i(un.size)
+		w.i(c.cov)
+		w.i(c.w)
+		w.u(uint64(c.lvl))
+		w.u(uint64(len(c.bits)))
+		for _, x := range c.bits {
+			w.u(x)
+		}
+		w.u(uint64(len(c.share)))
+		for _, x := range c.share {
+			w.i(int64(x))
+		}
+	}
+	return g.pc.key('D', w.b)
+}
+
+func (g *rgGraph) encodeCandSet(cs rgCandSet) []byte {
+	var w rgPW
+	w.shas(g.nodeSHAs(cs.singles))
+	w.u(uint64(len(cs.multi)))
+	for _, m := range cs.multi {
+		w.shas(g.nodeSHAs(m))
+	}
+	return w.b
+}
+
+func (g *rgGraph) decodeCandSet(b []byte) (rgCandSet, bool) {
+	r := rgPR{b: b}
+	var cs rgCandSet
+	ss := r.shas()
+	sets := make([][][32]byte, r.n(1))
+	for k := range sets {
+		sets[k] = r.shas()
+	}
+	if !r.done() {
+		return cs, false
+	}
+	var ok bool
+	if cs.singles, ok = g.nodeIdx(ss); !ok {
+		return cs, false
+	}
+	for _, s := range sets {
+		m, ok := g.nodeIdx(s)
+		if !ok {
+			return cs, false
+		}
+		cs.multi = append(cs.multi, m)
+	}
+	if len(cs.singles) == 0 {
+		cs.singles = nil
+	}
+	return cs, true
+}
+
+// writeLayout and readLayout carry what layoutDelta derives from an envelope.
+func (w *rgPW) layout(o *rgOpt) {
+	w.u(uint64(len(o.hdr)))
+	for _, id := range o.hdr {
+		w.u(uint64(slices.Index(o.pieces, id)))
+	}
+	// Positions are coded against the previous item's end: sorted spans make them small.
+	w.u(uint64(len(o.units)))
+	var end, p1 int64
+	for _, u := range o.units {
+		w.i(u.tpos - end)
+		w.i(u.tend - u.tpos)
+		w.i(int64(u.p0) - p1)
+		w.u(uint64(u.p1 - u.p0))
+		end, p1 = u.tend, int64(u.p1)
+	}
+	for _, cs := range [][]rgCopy{o.copies, o.dicts} {
+		w.u(uint64(len(cs)))
+		var end, off int64
+		for _, c := range cs {
+			w.i(c.tpos - end)
+			w.i(c.n)
+			w.i(c.off - off)
+			w.u(uint64(c.base))
+			end, off = c.tpos+c.n, c.off+c.n
+		}
+	}
+	w.u(uint64(len(o.dictN)))
+	for _, n := range o.dictN {
+		w.i(n)
+	}
+}
+
+func (r *rgPR) layout(o *rgOpt) bool {
+	np := uint64(len(o.pieces))
+	for range r.n(1) {
+		p := r.u()
+		if p >= np {
+			return false
+		}
+		o.hdr = append(o.hdr, o.pieces[p])
+	}
+	var end, p1 int64
+	for range r.n(4) {
+		t := end + r.i()
+		n := r.i()
+		p0 := p1 + r.i()
+		dp := r.u()
+		if n < 0 || p0 < 0 || uint64(p0) > np || dp > np-uint64(p0) {
+			return false
+		}
+		o.units = append(o.units, rgUnit{t, t + n, int32(p0), int32(uint64(p0) + dp)})
+		end, p1 = t+n, int64(uint64(p0)+dp)
+	}
+	for _, dst := range []*[]rgCopy{&o.copies, &o.dicts} {
+		var end, off int64
+		for range r.n(4) {
+			c := rgCopy{tpos: end + r.i(), n: r.i()}
+			c.off = off + r.i()
+			b := r.u()
+			if b >= uint64(max(len(o.bases), 1)) || c.n < 0 {
+				return false
+			}
+			c.base = int32(b)
+			*dst = append(*dst, c)
+			end, off = c.tpos+c.n, c.off+c.n
+		}
+	}
+	for range r.n(1) {
+		o.dictN = append(o.dictN, r.i())
+	}
+	return !r.bad
+}
+
+// encodeOptions records delta options by identity: bases, component SHA-256s with lengths and
+// prices, and their read layout. Other kinds are not cached (false).
+func (g *rgGraph) encodeOptions(opts []*rgOpt) ([]byte, bool) {
+	var w rgPW
+	w.u(uint64(len(opts)))
+	for _, o := range opts {
+		if o.kind != rgDelta || o.rep != nil || o.compiled != nil || o.canon || o.splice || o.structured || o.replay != 0 {
+			return nil, false
+		}
+		w.str(o.label)
+		w.u(uint64(o.loc))
+		w.bool(o.win)
+		w.bool(o.union)
+		w.bool(o.sparse)
+		w.sha(o.sum)
+		w.shas(g.nodeSHAs(o.bases))
+		w.bool(o.enc != nil)
+		w.shas(g.nodeSHAs(o.enc))
+		w.u(uint64(len(o.pieces)))
+		for _, id := range o.pieces {
+			w.sha(g.csha[id])
+			w.i(g.clen[id])
+			w.i(g.cphys[id])
+		}
+		w.layout(o)
+	}
+	return w.b, true
+}
+
+// decodeOptions rebuilds the options against the current graph; component state (stored or not,
+// physical price of a component the graph already holds) is taken from the graph, as deltaOpt does.
+func (g *rgGraph) decodeOptions(nd *rgNode, b []byte) ([]*rgOpt, bool) {
+	r := rgPR{b: b}
+	opts := make([]*rgOpt, r.n(40))
+	for k := range opts {
+		o := &rgOpt{kind: rgDelta, label: r.str()}
+		o.loc = int(r.u())
+		o.win, o.union, o.sparse = r.bool(), r.bool(), r.bool()
+		o.sum = r.sha()
+		var ok bool
+		if o.bases, ok = g.nodeIdx(r.shas()); !ok {
+			return nil, false
+		}
+		hasEnc := r.bool()
+		if o.enc, ok = g.nodeIdx(r.shas()); !ok {
+			return nil, false
+		}
+		if !hasEnc {
+			o.enc = nil
+		}
+		n := r.n(34)
+		ps := make([]authPiece, n)
+		phys := make([]int64, n)
+		for j := range ps {
+			ps[j] = authPiece{SHA: r.sha(), Len: r.i()}
+			phys[j] = r.i()
+			if ps[j].Len <= 0 || phys[j] < 0 {
+				return nil, false
+			}
+		}
+		if r.bad {
+			return nil, false
+		}
+		if err := g.deltaShell(nd, o, ps, func(j int) int64 { return phys[j] }); err != nil {
+			return nil, false
+		}
+		if !r.layout(o) {
+			return nil, false
+		}
+		opts[k] = o
+	}
+	return opts, r.done()
 }
 
 // ---- transitions -------------------------------------------------------------------
@@ -88735,7 +89840,6 @@ func (g *rgGraph) regionCands(m *authMigrator, v int32, byKey map[string][]int32
 	if len(cands) == 0 {
 		return rgCandSet{}
 	}
-	p := g.rs.p
 	var cs rgCandSet
 	if nd.size > authWindowMin {
 		for k := range cands[:min(len(cands), 2)] {
@@ -88747,11 +89851,46 @@ func (g *rgGraph) regionCands(m *authMigrator, v int32, byKey map[string][]int32
 		ds.Singles += len(cs.singles)
 		return cs
 	}
+	if g.pc == nil || nd.canon != nil || nd.deep {
+		return g.verifyShortlist(m, v, cands)
+	}
+	// DF24: verification is a function of the target, its ranked candidates and their contents.
+	k := g.shortlistKey(v, cands)
+	if b := g.pc.get('D', k); b != nil {
+		if cs, ok := g.decodeCandSet(b); ok {
+			g.pc.st.ShortlistHits++
+			ds.Singles += len(cs.singles)
+			return cs
+		}
+		g.pc.st.Corrupt++
+	}
+	g.pc.st.ShortlistMisses++
+	errs := m.gaps
+	cs = g.verifyShortlist(m, v, cands)
+	if m.gaps == errs {
+		g.pc.put('D', k, g.encodeCandSet(cs))
+	}
+	return cs
+}
+
+// verifyShortlist matches an in-memory target's shortlisted bases exactly and keeps the singles and
+// complementary sets worth encoding.
+func (g *rgGraph) verifyShortlist(m *authMigrator, v int32, cands []rsCand) rgCandSet {
+	nd, ds, p := g.nodes[v], g.disc, g.rs.p
+	var cs rgCandSet
 	t1 := time.Now()
 	defer func() { ds.VerifySeconds += time.Since(t1).Seconds() }()
-	target, err := m.source(nd.obj.man)
-	if err != nil {
-		return rgCandSet{}
+	// DF24: program estimates are functions of the target and the base list; the target is read only
+	// when one is not cached.
+	est0 := g.estimates(v)
+	defer est0.save(g)
+	var target []byte
+	var terr error
+	tgt := func() bool {
+		if target == nil && terr == nil {
+			target, terr = m.source(nd.obj.man)
+		}
+		return terr == nil
 	}
 	prm := dwDcoreDefaultParams()
 	srcs := map[int32][]byte{}
@@ -88777,6 +89916,17 @@ func (g *rgGraph) regionCands(m *authMigrator, v int32, byKey map[string][]int32
 		}
 		est[k] = math.MaxInt64
 		u := cands[k].u
+		if e, ok := est0.get(g, u); ok {
+			est[k] = e
+			return e
+		}
+		if g.nodes[u].size > xdMaxObject {
+			est0.set(g, est[k], u)
+			return est[k]
+		}
+		if !g.spend(m, nd.size+g.nodes[u].size) || !tgt() {
+			return est[k]
+		}
 		if b, ok := src(u); ok {
 			if x, err := m.idx.get(g.nodes[u].sha, b, prm); err == nil {
 				ops := x.Match(target)
@@ -88787,6 +89937,7 @@ func (g *rgGraph) regionCands(m *authMigrator, v int32, byKey map[string][]int32
 				g.vops[v][u] = ops
 				ds.Verified++
 			}
+			est0.set(g, est[k], u)
 		}
 		return est[k]
 	}
@@ -88798,7 +89949,14 @@ func (g *rgGraph) regionCands(m *authMigrator, v int32, byKey map[string][]int32
 	// interleaved with the verified estimate; verification drops bases that would not beat standalone.
 	if len(cands) > g.pol.Candidates && p.Verify > 0 {
 		order = order[:min(len(cands), max(p.Verify, g.pol.Candidates))]
-		e0 := dwDcoreEstimateProgram([]dwDcoreOp{{N: int64(len(target)), Base: -1, Lit: target}}, dwDcoreEstimateOpts{}).Est
+		e0, ok := est0.get(g)
+		if !ok {
+			if !g.spend(m, nd.size) || !tgt() {
+				return rgCandSet{}
+			}
+			e0 = dwDcoreEstimateProgram([]dwDcoreOp{{N: int64(len(target)), Base: -1, Lit: target}}, dwDcoreEstimateOpts{}).Est
+			est0.set(g, e0)
+		}
 		order = slices.DeleteFunc(order, func(k int) bool { return estimate(k) >= e0*98/100 })
 		// interleave the coverage order with the estimate order: the encode budget covers the bases that
 		// free the most unshared bytes and the bases giving the smallest programs
@@ -88848,22 +90006,29 @@ func (g *rgGraph) regionCands(m *authMigrator, v int32, byKey map[string][]int32
 	// keep each prefix whose union program pays for its extra base
 	cur := estimate(best)
 	for n := 2; n <= len(set); n++ {
-		var xs [][]byte
 		var bases []int32
 		for _, k := range set[:n] {
-			if b, ok := src(cands[k].u); ok {
-				xs, bases = append(xs, b), append(bases, cands[k].u)
+			bases = append(bases, cands[k].u)
+		}
+		e, ok := est0.get(g, bases...)
+		if !ok {
+			var xs [][]byte
+			for _, u := range bases {
+				if b, ok := src(u); ok {
+					xs = append(xs, b)
+				}
 			}
+			if len(xs) != n || !g.spend(m, nd.size+setBytes(g, bases)) || !tgt() {
+				break
+			}
+			x, err := dwDcoreBuildIndex(xs, prm)
+			if err != nil {
+				break
+			}
+			e = dwDcoreEstimateProgram(x.Match(target), dwDcoreEstimateOpts{}).Est
+			ds.Verified++
+			est0.set(g, e, bases...)
 		}
-		if len(bases) != n {
-			break
-		}
-		x, err := dwDcoreBuildIndex(xs, prm)
-		if err != nil {
-			break
-		}
-		e := dwDcoreEstimateProgram(x.Match(target), dwDcoreEstimateOpts{}).Est
-		ds.Verified++
 		gain := cur - e
 		if gain < max(64, cur/200)+dwDcoreBaseRefBytes {
 			break
@@ -89248,7 +90413,7 @@ func (g *rgGraph) canonAttach(nd, wrap *rgNode, c *repCanon) error {
 	g.canonSt.Streams++
 	g.canonSt.PlainBytes += c.Size
 	g.canonSt.TempPeak += c.Size
-	o, err := g.cdcOpt(nd, nil)
+	o, err := g.cdcOpt(nd, nil, nil)
 	if err != nil {
 		return err
 	}

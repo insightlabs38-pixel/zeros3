@@ -279,8 +279,12 @@ func TestB7DiscoveryDeterministic(t *testing.T) {
 }
 
 // b7Files counts the regular files under dir (staged components are files or pack records in files).
+// b7Files counts store files; the DF24 plan cache is disposable analysis, not store content.
 func b7Files(dir string) (n int, size int64) {
 	filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		if err == nil && d.IsDir() && d.Name() == rgPlanCacheDir {
+			return filepath.SkipDir
+		}
 		if err == nil && d.Type().IsRegular() {
 			if fi, err := d.Info(); err == nil {
 				n++

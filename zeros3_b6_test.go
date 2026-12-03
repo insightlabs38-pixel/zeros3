@@ -292,9 +292,13 @@ func b6Measured(t *testing.T, s *Store) int64 {
 	return n
 }
 
-// allocStore is the store's allocated and apparent bytes (st_blocks of every file).
+// allocStore is the store's allocated and apparent bytes (st_blocks of every file), without the
+// disposable DF24 plan cache.
 func allocStore(dir string) (alloc, apparent int64) {
 	filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		if err == nil && d.IsDir() && d.Name() == rgPlanCacheDir {
+			return filepath.SkipDir
+		}
 		if err != nil || d.IsDir() {
 			return nil
 		}
