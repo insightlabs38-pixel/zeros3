@@ -397,17 +397,27 @@ func TestDF24PlanCacheRestart(t *testing.T) {
 	}
 }
 
-// TestDF24PlanCacheEvict: the budget evicts least recently used entries and leaves a usable cache.
+// TestDF24PlanCacheEvict: a later pass with a smaller budget evicts entries it does not use, least
+// recently used first; one whose working set fills the budget stops writing instead of thrashing; the
+// graph stays exact either way.
 func TestDF24PlanCacheEvict(t *testing.T) {
 	l := df24Lab(t)
-	g := df24Graph(t, l.s, OptimizePolicy{})
-	g.pc.evict(1 << 40)
-	total := g.pc.st.Bytes
-	g.pc.evict(total / 2)
-	if g.pc.st.Bytes > total/2 || g.pc.st.Evicted == 0 {
-		t.Fatalf("evict: %+v of %d", g.pc.st, total)
-	}
 	want := df24Sig(df24Graph(t, l.s, df24NoCache(OptimizePolicy{})))
+	g := df24Graph(t, l.s, OptimizePolicy{})
+	g.pc.finish()
+	total := g.pc.st.Bytes
+	later := l.s.newPlanCache(df24Policy(OptimizePolicy{}).norm())
+	later.budget = total / 2
+	later.finish()
+	if later.st.Evicted == 0 || later.st.Bytes > total/2 {
+		t.Fatalf("evict: %+v of %d", later.st, total)
+	}
+	t.Setenv("ZEROS3_PLAN_CACHE", "0") // a pass whose budget its own reads already fill
+	g = df24Graph(t, l.s, OptimizePolicy{})
+	if df24Sig(g) != want || g.pc.st.Written != 0 || g.pc.st.Skipped == 0 {
+		t.Fatalf("full budget: equal=%v %+v", df24Sig(g) == want, g.pc.st)
+	}
+	t.Setenv("ZEROS3_PLAN_CACHE", "")
 	if df24Sig(df24Graph(t, l.s, OptimizePolicy{})) != want {
 		t.Fatal("partially evicted cache changed the graph")
 	}

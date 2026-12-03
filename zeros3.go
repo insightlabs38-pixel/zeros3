@@ -131,16 +131,16 @@ import (
 //    54341    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //    73555    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
 //    83705    Global representation-graph optimization: closure cost, search, transitions (B6)
-//    89553    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//    90173    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//    91138    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//    92306    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//    93250    Verified decoded-window cache (B9)
-//    95536    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//    96826    Windowed and estimated similarity deltas (extracted dcore)
-//    98663    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   106721    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   112993    CLI dispatch, HTTP server/startup, and main
+//    89584    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//    90204    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//    91169    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//    92337    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//    93281    Verified decoded-window cache (B9)
+//    95567    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//    96857    Windowed and estimated similarity deltas (extracted dcore)
+//    98694    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   106752    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   113024    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -88089,7 +88089,7 @@ func (s *Store) AuthorityOptimize(ctx context.Context, pol OptimizePolicy) (Opti
 	}
 	if g.pc != nil {
 		g.saveReadTab()
-		g.pc.evict(g.pc.budget)
+		g.pc.finish()
 		st := g.pc.st
 		rep.Reuse = &st
 	}
@@ -88257,7 +88257,8 @@ func (s *Store) optimizeWithMemo(ctx context.Context, pol OptimizePolicy) (Optim
 // verified CAS reads, matches its SHA-256 and proves the record, exactly like a freshly generated
 // one, so a cache entry can neither supply bytes nor hide rotten data. A torn, foreign or corrupt
 // file (CRC-32C, embedded key) is a miss and is removed. The directory is disposable: nothing else
-// reads it, and the size budget evicts the least recently used entries after each pass.
+// reads it. A pass writes new entries while the directory is within its size budget and then evicts the
+// least recently used entries it did not use; it never evicts its own working set to make room.
 
 const (
 	rgPlanCacheDir     = "plan-cache"
@@ -88286,13 +88287,18 @@ type PlanReuse struct {
 	Written         int   `json:"written"`
 	WrittenBytes    int64 `json:"written_bytes"`
 	Evicted         int   `json:"evicted,omitempty"`
+	Skipped         int   `json:"skipped,omitempty"` // entries not written: what this pass uses fills the budget
 	Bytes           int64 `json:"bytes"` // directory size after eviction
 	Files           int   `json:"files"`
 }
 
 type rgPlanCache struct {
-	dir    string
-	budget int64
+	dir     string
+	budget  int64
+	start   time.Time // entries used by this pass carry a later modification time
+	scanned bool
+	old     []rgPlanEnt
+	total   int64
 	params [32]byte // version, executable and generation policy
 	st     PlanReuse
 }
@@ -88343,7 +88349,7 @@ func (s *Store) newPlanCache(pol OptimizePolicy) *rgPlanCache {
 	h := sha256.New()
 	fmt.Fprintf(h, "%s\x00%x\x00%s\x00%v\x00", rgPlanCacheVersion, exe, js, []any{pol.Region, pol.noZip, pol.canonNoDelta,
 		pol.spliceNoRep, pol.spliceNoPage, pol.spliceNoDelta, pol.spliceAll, pol.survivorCDC, pol.noRestrictedStart, pol.recordBlock, pol.recordGroup})
-	c := &rgPlanCache{dir: filepath.Join(s.root, rgPlanCacheDir), budget: rgPlanCacheBudget}
+	c := &rgPlanCache{dir: filepath.Join(s.root, rgPlanCacheDir), budget: rgPlanCacheBudget, start: time.Now()}
 	if n, err := strconv.ParseInt(os.Getenv("ZEROS3_PLAN_CACHE"), 10, 64); err == nil && n >= 0 {
 		c.budget = n << 20
 	}
@@ -88416,7 +88422,7 @@ func (c *rgPlanCache) put(kind byte, k [32]byte, raw []byte) {
 	zw.Write(raw)
 	zw.Close()
 	payload := z.Bytes()
-	if len(payload) > rgPlanCacheEntry-64 {
+	if len(payload) > rgPlanCacheEntry-64 || !c.room(int64(len(payload)+45)) {
 		return
 	}
 	b := make([]byte, 0, len(payload)+45)
@@ -88448,19 +88454,22 @@ func (c *rgPlanCache) put(kind byte, k [32]byte, raw []byte) {
 	c.st.WrittenBytes += int64(len(b))
 }
 
-// evict keeps the directory within budget, least recently used first, and clears staging a crash left.
-func (c *rgPlanCache) evict(budget int64) {
+type rgPlanEnt struct {
+	name string
+	size int64
+	t    time.Time
+}
+
+// scan lists the entries a pass found, least recently used first, and clears staging a crash left.
+func (c *rgPlanCache) scan() {
+	if c.scanned {
+		return
+	}
+	c.scanned, c.old, c.total = true, nil, 0
 	ents, err := os.ReadDir(c.dir)
 	if err != nil {
 		return
 	}
-	type ent struct {
-		name string
-		size int64
-		t    time.Time
-	}
-	var all []ent
-	var total int64
 	for _, e := range ents {
 		info, err := e.Info()
 		if err != nil || !info.Mode().IsRegular() {
@@ -88472,20 +88481,42 @@ func (c *rgPlanCache) evict(budget int64) {
 			}
 			continue
 		}
-		all = append(all, ent{e.Name(), info.Size(), info.ModTime()})
-		total += info.Size()
+		c.old = append(c.old, rgPlanEnt{e.Name(), info.Size(), info.ModTime()})
+		c.total += info.Size()
 	}
-	slices.SortFunc(all, func(a, b ent) int { return cmp.Or(a.t.Compare(b.t), strings.Compare(a.name, b.name)) })
-	for _, e := range all {
-		if total <= budget {
+	slices.SortFunc(c.old, func(a, b rgPlanEnt) int { return cmp.Or(a.t.Compare(b.t), strings.Compare(a.name, b.name)) })
+}
+
+// room charges a new entry against the budget. False: the entry is not written. A pass never evicts
+// during its run, when it cannot know which entries it still needs; finish does.
+func (c *rgPlanCache) room(n int64) bool {
+	c.scan()
+	if c.total+n > c.budget {
+		c.st.Skipped++
+		return false
+	}
+	c.total += n
+	return true
+}
+
+// finish evicts entries this pass did not use, least recently used first, down to the budget. Entries
+// it used are kept even when they fill the budget, and new entries then are not written: a working
+// set larger than the budget is partly reused instead of being rewritten every pass.
+func (c *rgPlanCache) finish() {
+	c.scanned = false
+	c.scan()
+	n := 0
+	for _, e := range c.old {
+		if c.total <= c.budget || !e.t.Before(c.start) {
 			break
 		}
 		if os.Remove(filepath.Join(c.dir, e.name)) == nil {
-			total -= e.size
+			c.total -= e.size
 			c.st.Evicted++
+			n++
 		}
 	}
-	c.st.Bytes, c.st.Files = total, len(all)-c.st.Evicted
+	c.st.Bytes, c.st.Files = c.total, len(c.old)-n
 }
 
 // rgPW and rgPR are the entries' varint codec. A reader fails closed: every count is bounded by the
