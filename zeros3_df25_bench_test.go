@@ -90,7 +90,10 @@ func TestDF25Reads(t *testing.T) { df25Campaign(t, TestB6Reads) }
 // TestDF25Signed reads each family's current object through the signed S3 path of every selected lane at
 // the same offsets, cold (page cache dropped, in-process caches emptied), lanes in rotating order: 4 KiB,
 // 64 KiB, 1 MiB ranges and whole objects, each compared byte for byte with the reference read.
-func TestDF25Signed(t *testing.T) {
+func TestDF25Signed(t *testing.T) { df25SignedReads(t, df25Lanes, 1) }
+
+// df25SignedReads is TestDF25Signed over the lanes of lanes, each sample count multiplied by scale.
+func df25SignedReads(t *testing.T, lanesOf func() []b6Lane, scale int) {
 	fx, c := os.Getenv("ZEROS3_B6_FX"), os.Getenv("ZEROS3_B6_CORPUS")
 	if fx == "" || c == "" {
 		t.Skip("set ZEROS3_B6_FX and ZEROS3_B6_CORPUS")
@@ -115,7 +118,7 @@ func TestDF25Signed(t *testing.T) {
 			done func()
 		}
 		var lanes []lane
-		for _, ln := range df25Lanes() {
+		for _, ln := range lanesOf() {
 			dir := filepath.Join(fx, f.name, ln.name)
 			if !b6Want("ZEROS3_B6_LANES", ln.name) {
 				continue
@@ -152,7 +155,7 @@ func TestDF25Signed(t *testing.T) {
 			n    int64
 			k    int
 		}{{"cold4k", 4 << 10, 24}, {"cold64k", 64 << 10, 12}, {"cold1m", 1 << 20, 6}, {"whole", size, 3}} {
-			for i := range m.k {
+			for i := range m.k * scale {
 				n := min(m.n, size)
 				off := int64((uint64(i)*0x9e3779b97f4a7c15 + uint64(len(m.mode))) % uint64(size-n+1))
 				for k := range lanes {
