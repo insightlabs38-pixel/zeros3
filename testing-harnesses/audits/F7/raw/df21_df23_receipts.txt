@@ -1,0 +1,31 @@
+## existing DF21/DF23 integrity tests at 6e24966 (reused as receipts, run by F7) 2026-12-03T05:22:21Z
+--- PASS: TestDF21LocatorRunsDifferential (0.74s)
+--- PASS: TestDF21LocatorRunsStalePack (0.07s)
+--- PASS: TestDF21LocatorRunsLifecycle (2.59s)
+--- PASS: TestDF21LocatorRunsHostilePrefixes (0.00s)
+--- PASS: TestDF23LZRCRoundTrip (0.19s)
+--- PASS: TestDF23LZRCRefusesDamage (1.39s)
+--- PASS: TestDF23NativeColdRoundTrip (1.86s)
+--- PASS: TestDF23NativeDamage (5.17s)
+--- PASS: TestDF23NativeRemoteSpans (1.78s)
+--- PASS: TestDF23RemoteSpanRaw (0.30s)
+--- PASS: TestDF23RemoteSpanFaults (0.23s)
+--- PASS: TestDF23ReadIndexParse (0.00s)
+--- PASS: TestDF23DiskCacheRestart (0.32s)
+--- PASS: TestDF23DiskCacheCorruption (0.31s)
+--- PASS: TestDF23DiskCacheTorn (0.31s)
+PASS
+exit=0 end=2026-12-03T05:22:36Z
+
+## bounded fuzz at 6e24966 (Go 1.27.0, shared 4-vCPU VM, co-located with the F8 session)
+## FuzzDF23ReadIndex start 2026-12-03T05:23:14Z: go test -run '^$' -fuzz '^FuzzDF23ReadIndex$' -fuzztime 60s -parallel 2 .
+exit=0
+fuzz: elapsed: 1m0s, execs: 399406 (0/sec), new interesting: 6 (total: 7)
+PASS
+ok  	zeros3	60.124s
+## FuzzDF23LZRCDecode start 2026-12-03T05:25:10Z: go test -run '^$' -fuzz '^FuzzDF23LZRCDecode$' -fuzztime 60s -parallel 2 .
+exit=0
+fuzz: elapsed: 1m0s, execs: 952 (0/sec), new interesting: 1 (total: 10)
+PASS
+ok  	zeros3	60.349s
+Note: FuzzDF23LZRCDecode reached only 952 executions in 60 s (each input encodes and decodes a block): shallow coverage, no failure.

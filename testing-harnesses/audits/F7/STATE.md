@@ -1,9 +1,9 @@
 # F7 state
 
 - Audit: F7 — Content integrity, cache trust and representation authority
-- State: active (checkpoint 2: F7-002 MEDIUM published)
+- State: **closed — COMPLETE** (F7-002 MEDIUM, F7-003 LOW, F7-001 DISPROVEN; no CRITICAL/HIGH)
 - Run token: fcbfa12325de7be975630fef56d72c17
-- Lease until: 2026-12-03T06:06:21Z (45 min; renew every 10–15 min)
+- Lease: released at close (last active lease 2026-12-03T06:06:21Z)
 - Audit branch base: 6e2496619e7ff0a93f32c761176511223993fc01 (DF26 close: DF26_EFFECTIVE on research/next)
 - Primary source pin: 6e24966 (zeros3.go identical to DF26 tested engine a477f50; later DF26 commits are report-only)
 - Branch created by this run from DF26 close (no audit/df-f7-f14 existed on origin at 2026-12-03T04:55Z).
@@ -45,6 +45,13 @@
   place (no integrity path). Window cache (B9): opt-in, ranged reads of gzip/zstd/zip/exe representations only,
   keyed by representation digest, CRC per window, never used by whole reads or proofs (source trace).
 
-## Next
+- B receipts: DF24's own test re-run at the pin (`raw/df24_rot_test.txt`): FAIL with DF24_ROT_SAMEPROCESS=1, PASS
+  with the chunk cache off, PASS in a fresh process.
+- Existing DF21/DF23 integrity tests re-run at the pin and bounded DF23 fuzz (`raw/df21_df23_receipts.txt`).
+- Deliverables: README.md, FINDINGS.tsv, METHOD.md, REPRODUCE.md, raw/, code/, patches/ (with MANIFEST.md).
 
-- METHOD.md, REPRODUCE.md, README.md; final dispositions table; close.
+## Close
+
+- Verdict COMPLETE: trust chain and principal scenarios have dispositions (README "Limits" lists what was traced
+  but not fault-injected). Full suite NOT RUN; race NOT RUN. Closure authorizes no fix.
+- This execution does not claim another audit (coordinator assignment: F7 only).

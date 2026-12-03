@@ -1,0 +1,11 @@
+## DF24's own TestDF24PlanCacheCannotHideRot at 6e24966 (F7 re-run, 2026-12-03T05:23:47Z)
+### env: DF24_ROT_SAMEPROCESS=1
+    zeros3_df24_test.go:359: published a delta on a rotten base: {SHA:d0cc17cf2a2fa4cfb5a039c0b2ccc4718f8cb7dae59e3fbd2fa7dc536b4b2817 Key:doc From:cdc To:delta Bases:[8fbc41b2e3a6] Depth:2 Status:done}
+--- FAIL: TestDF24PlanCacheCannotHideRot (1.13s)
+FAIL
+### env: DF24_ROT_SAMEPROCESS=1 ZEROS3_CHUNK_CACHE_MIB=0
+--- PASS: TestDF24PlanCacheCannotHideRot (0.89s)
+PASS
+### env: <none> (fresh process)
+--- PASS: TestDF24PlanCacheCannotHideRot (0.99s)
+PASS
