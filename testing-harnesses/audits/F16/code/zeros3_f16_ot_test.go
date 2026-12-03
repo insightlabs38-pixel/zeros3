@@ -66,6 +66,8 @@ const (
 	otCodecRaw    = byte(0)
 	otCodecFlate  = byte(1)
 	otCodecLZRC   = byte(6)
+	otCodecFlateD = byte(2) // DEFLATE primed with the run dictionary
+	otCodecLZRCD  = byte(7) // LZRC primed with the run dictionary and its model
 	otKindNS      = byte('n')
 	otKindChunk   = byte('c')
 	otFlagTomb    = 1
@@ -85,6 +87,7 @@ type otOptions struct {
 	ValueBlock  int   // logical bytes per value block
 	MetaBlock   int   // logical bytes per meta block
 	Codec       byte  // value and meta block codec (and blob chunk codec)
+	Dict        bool  // value blocks of a run share a sampled 32 KiB dictionary (as the engine's packs)
 	MemFlush    int64 // flush the in-memory table at this many bytes of rows+values
 	BlobTarget  int64 // roll blob files at this size
 	BloomBits   int   // bits per key
@@ -353,6 +356,119 @@ func otEncode(codec byte, src []byte) (byte, []byte) {
 	return otCodecRaw, slices.Clone(src)
 }
 
+// otDict is a run's value dictionary: its bytes and, for LZRC, the model left by decoding its
+// stored stream from a reset model (the engine's native pack dictionary rule).
+type otDict struct {
+	data   []byte
+	model  *lzrcModel
+	stream []byte
+}
+
+// otMakeDict samples a dictionary from distinct inline values with the engine's trainer.
+func otMakeDict(rows []*otRow) *otDict {
+	var recs [][]byte
+	seen := map[[32]byte]bool{}
+	for _, r := range rows {
+		if r.flags&otFlagInline != 0 && r.flags&otFlagTomb == 0 && !seen[r.sha] && len(r.value) > 0 {
+			seen[r.sha] = true
+			recs = append(recs, r.value)
+		}
+	}
+	if len(recs) > packDictRecords {
+		thin := make([][]byte, packDictRecords)
+		for i := range thin {
+			thin[i] = recs[i*len(recs)/packDictRecords]
+		}
+		recs = thin
+	}
+	data := trainPackDict(recs)
+	if data == nil {
+		return nil
+	}
+	stream, ok := newLZRCEncoder().encodeBlock(nil, data, len(data)-1)
+	if !ok {
+		return nil
+	}
+	return otLoadDict(slices.Clone(stream), len(data))
+}
+
+func otLoadDict(stream []byte, logical int) *otDict {
+	m := new(lzrcModel)
+	m.reset()
+	win := make([]byte, logical)
+	if lzrcDecode(win, 0, stream, m) != nil {
+		return nil
+	}
+	return &otDict{data: win, model: m, stream: stream}
+}
+
+// otDictCoder encodes blocks against one dictionary (one per run writer).
+type otDictCoder struct {
+	d  *otDict
+	lz *lzrcEncoder
+	fw *flate.Writer
+}
+
+func (c *otDictCoder) encode(codec byte, src []byte) (byte, []byte) {
+	switch {
+	case c == nil || c.d == nil || len(src) == 0:
+	case codec == otCodecLZRC:
+		if c.lz == nil {
+			c.lz = newLZRCEncoder()
+			c.lz.setDict(c.d.data, c.d.model)
+		}
+		out, ok := c.lz.encodeBlock(nil, src, len(src)-1)
+		if ok {
+			return otCodecLZRCD, slices.Clone(out)
+		}
+		return otCodecRaw, slices.Clone(src)
+	case codec == otCodecFlate:
+		var buf bytes.Buffer
+		if c.fw == nil {
+			c.fw, _ = flate.NewWriterDict(&buf, 6, c.d.data)
+		} else {
+			c.fw.Reset(&buf)
+		}
+		c.fw.Write(src)
+		c.fw.Close()
+		if buf.Len() < len(src) {
+			return otCodecFlateD, buf.Bytes()
+		}
+		return otCodecRaw, slices.Clone(src)
+	}
+	return otEncode(codec, src)
+}
+
+func otDecodeDict(codec byte, src []byte, logical int, d *otDict) ([]byte, error) {
+	switch codec {
+	case otCodecLZRCD, otCodecFlateD:
+		if d == nil {
+			return nil, fmt.Errorf("%w: dictionary block without a run dictionary", errOTCorrupt)
+		}
+	default:
+		return otDecode(codec, src, logical)
+	}
+	if codec == otCodecFlateD {
+		r := flate.NewReaderDict(bytes.NewReader(src), d.data)
+		out := make([]byte, logical)
+		if _, err := io.ReadFull(r, out); err != nil {
+			return nil, errOTCorrupt
+		}
+		var one [1]byte
+		if n, _ := r.Read(one[:]); n != 0 {
+			return nil, errOTCorrupt
+		}
+		return out, nil
+	}
+	win := make([]byte, len(d.data)+logical)
+	copy(win, d.data)
+	m := *d.model
+	if err := lzrcDecode(win, len(d.data), src, &m); err != nil {
+		return nil, errOTCorrupt
+	}
+	return win[len(d.data):], nil
+}
+
 func otDecode(codec byte, src []byte, logical int) ([]byte, error) {
 	switch codec {
 	case otCodecRaw:
@@ -456,6 +572,8 @@ type otRun struct {
 	rows   int
 	vbytes int64 // stored value-section bytes
 	mbytes int64 // stored meta-section bytes
+	dict   *otDict
+	dref   []otBlockRef
 }
 
 func otRunName(no uint64) string  { return fmt.Sprintf("run-%08d.ot", no) }
@@ -501,15 +619,18 @@ type otRunWriter struct {
 	maxSeq   uint64
 	stats    otRunStats
 	lastBody []byte
+	dc       *otDictCoder
+	dref     []otBlockRef
 }
 
 type otRunStats struct {
 	Rows, NSRows, ChunkRows, Inline, InlineDup int
 	ValueLogical, ValueStored, MetaLogical     int64
 	MetaStored, IndexBytes, BloomBytes         int64
+	DictBytes                                  int64
 }
 
-func otNewRunWriter(path string, opt otOptions) (*otRunWriter, error) {
+func otNewRunWriter(path string, opt otOptions, d *otDict) (*otRunWriter, error) {
 	f, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o644)
 	if err != nil {
 		return nil, err
@@ -520,11 +641,25 @@ func otNewRunWriter(path string, opt otOptions) (*otRunWriter, error) {
 		return nil, err
 	}
 	w.off = otHeaderSize
+	if d != nil {
+		// the dictionary is stored once, as its LZRC stream, ahead of the value section
+		if _, err := f.Write(d.stream); err != nil {
+			f.Close()
+			return nil, err
+		}
+		w.dref = []otBlockRef{{off: w.off, stored: uint32(len(d.stream)), logical: uint32(len(d.data)), codec: otCodecLZRC, sha: sha256.Sum256(d.stream)}}
+		w.off += int64(len(d.stream))
+		w.stats.DictBytes = int64(len(d.stream))
+		w.dc = &otDictCoder{d: d}
+	}
 	return w, nil
 }
 
 func (w *otRunWriter) writeBlock(logical []byte, refs *[]otBlockRef) error {
 	codec, stored := otEncode(w.opt.Codec, logical)
+	if w.dc != nil && refs == &w.vals {
+		codec, stored = w.dc.encode(w.opt.Codec, logical)
+	}
 	b := otBlockRef{off: w.off, stored: uint32(len(stored)), logical: uint32(len(logical)), codec: codec, sha: sha256.Sum256(stored)}
 	if _, err := w.f.Write(stored); err != nil {
 		return err
@@ -581,7 +716,7 @@ func (w *otRunWriter) finish() (*otRun, error) {
 	if err := w.flushValues(); err != nil {
 		return nil, err
 	}
-	w.stats.ValueStored = w.off - otHeaderSize
+	w.stats.ValueStored = w.off - otHeaderSize - w.stats.DictBytes
 	var mbuf, prev []byte
 	var first []byte
 	var nrows uint32
@@ -621,7 +756,7 @@ func (w *otRunWriter) finish() (*otRun, error) {
 	if err := flushMeta(); err != nil {
 		return nil, err
 	}
-	w.stats.MetaStored = w.off - otHeaderSize - w.stats.ValueStored
+	w.stats.MetaStored = w.off - otHeaderSize - w.stats.ValueStored - w.stats.DictBytes
 	idxOff := w.off
 	var idx []byte
 	idx = binary.AppendUvarint(idx, uint64(len(w.vals)))
@@ -631,6 +766,10 @@ func (w *otRunWriter) finish() (*otRun, error) {
 	idx = binary.AppendUvarint(idx, uint64(len(w.metas)))
 	for i := range w.metas {
 		idx = otAppendBlockRef(idx, &w.metas[i], true)
+	}
+	idx = binary.AppendUvarint(idx, uint64(len(w.dref)))
+	for i := range w.dref {
+		idx = otAppendBlockRef(idx, &w.dref[i], false)
 	}
 	bloom := otBloomBuild(keys, w.opt.BloomBits)
 	ft := make([]byte, otFooterSize)
@@ -673,9 +812,14 @@ func otOpenRun(path string, no uint64, want [32]byte) (*otRun, error) {
 		return nil, err
 	}
 	st, err := f.Stat()
+	hdr := make([]byte, otHeaderSize)
 	if err != nil || st.Size() < otHeaderSize+otFooterSize {
 		f.Close()
 		return nil, fmt.Errorf("%w: run %d too short", errOTCorrupt, no)
+	}
+	if _, err := f.ReadAt(hdr, 0); err != nil || string(hdr[:4]) != otRunMagic || binary.LittleEndian.Uint16(hdr[4:]) != otVersion {
+		f.Close()
+		return nil, fmt.Errorf("%w: run %d header", errOTCorrupt, no)
 	}
 	ft := make([]byte, otFooterSize)
 	if _, err := f.ReadAt(ft, st.Size()-otFooterSize); err != nil || string(ft[:4]) != otRunFooter {
@@ -741,11 +885,24 @@ func otOpenRun(path string, no uint64, want [32]byte) (*otRun, error) {
 	}
 	r.vals = readRefs(false)
 	r.metas = readRefs(true)
-	if d.err || len(d.b) != 0 {
+	r.dref = readRefs(false)
+	if d.err || len(d.b) != 0 || len(r.dref) > 1 {
 		f.Close()
 		return nil, fmt.Errorf("%w: run %d index", errOTCorrupt, no)
 	}
 	r.bloom = tail[idxLen:]
+	if len(r.dref) == 1 {
+		b := r.dref[0]
+		buf := make([]byte, b.stored)
+		if _, err := f.ReadAt(buf, b.off); err != nil || sha256.Sum256(buf) != b.sha {
+			f.Close()
+			return nil, fmt.Errorf("%w: run %d dictionary", errOTCorrupt, no)
+		}
+		if r.dict = otLoadDict(buf, int(b.logical)); r.dict == nil {
+			f.Close()
+			return nil, fmt.Errorf("%w: run %d dictionary stream", errOTCorrupt, no)
+		}
+	}
 	for _, b := range r.vals {
 		r.vbytes += int64(b.stored)
 	}
@@ -763,7 +920,7 @@ func (r *otRun) readBlock(b *otBlockRef) ([]byte, error) {
 	if sha256.Sum256(buf) != b.sha {
 		return nil, fmt.Errorf("%w: run %d block at %d", errOTCorrupt, r.no, b.off)
 	}
-	return otDecode(b.codec, buf, int(b.logical))
+	return otDecodeDict(b.codec, buf, int(b.logical), r.dict)
 }
 
 // metaFor returns the index of the meta block that may hold key (or -1).
@@ -847,6 +1004,8 @@ type otStore struct {
 	pending []*otCommit
 	leading bool
 
+	cmu sync.RWMutex // Put holds it shared from blob append to commit; Compact holds it exclusively
+
 	metaCache *otCache
 	valCache  *otCache
 	closed    bool
@@ -855,6 +1014,7 @@ type otStore struct {
 	Fsyncs, WalBytes, RunBytes, BlobBytes, ManifestBytes int64
 	Flushes, Compactions                                 int
 	hook                                                 func(string) error // crash-injection seam
+	lastRunStats                                         otRunStats
 }
 
 type otCommit struct {
@@ -957,6 +1117,9 @@ func otOpen(dir string, opt otOptions) (*otStore, error) {
 	cur, err := os.ReadFile(filepath.Join(dir, "CURRENT"))
 	switch {
 	case errors.Is(err, os.ErrNotExist):
+		if ents, _ := os.ReadDir(dir); slices.ContainsFunc(ents, func(e os.DirEntry) bool { return otOwnedName(e.Name()) }) {
+			return nil, fmt.Errorf("%w: store files without CURRENT", errOTCorrupt)
+		}
 		s.man = otManifest{Version: 1, StoreID: hex.EncodeToString(func() []byte { b := sha256.Sum256([]byte(time.Now().String())); return b[:8] }()), NextFile: 1}
 		if err := s.publish(); err != nil {
 			return nil, err
@@ -1036,6 +1199,10 @@ func (s *otStore) publish() error {
 	if err := s.fire("manifest-written"); err != nil {
 		return err
 	}
+	// every file the manifest names (and the manifest itself) is durable before CURRENT moves
+	if err := s.syncDir(); err != nil {
+		return err
+	}
 	sum := sha256.Sum256(data)
 	if err := s.writeDurable("CURRENT.tmp", []byte(name+" "+hex.EncodeToString(sum[:])+"\n")); err != nil {
 		return err
@@ -1101,13 +1268,24 @@ func (s *otStore) removeOrphans() error {
 		return err
 	}
 	for _, e := range ents {
-		if !keep[e.Name()] && !e.IsDir() {
+		if !keep[e.Name()] && !e.IsDir() && otOwnedName(e.Name()) {
 			if err := os.Remove(filepath.Join(s.dir, e.Name())); err != nil {
 				return err
 			}
 		}
 	}
 	return nil
+}
+
+// otOwnedName reports whether a directory entry is a file this engine creates (only such files
+// are ever deleted as orphans).
+func otOwnedName(n string) bool {
+	for _, p := range []string{"run-", "blob-", "wal-", "MANIFEST-"} {
+		if strings.HasPrefix(n, p) {
+			return true
+		}
+	}
+	return n == "CURRENT.tmp"
 }
 
 func (s *otStore) closeFiles() {
@@ -1375,8 +1553,13 @@ func (s *otStore) blobAppend(chunks [][]byte, sums [][32]byte) ([]*otRow, error)
 	off := s.blobSize
 	seen := map[[32]byte]bool{}
 	for i, c := range chunks {
-		if seen[sums[i]] || s.chunkLocLocked(sums[i]) != nil {
-			continue // dedup
+		if seen[sums[i]] {
+			continue
+		}
+		if loc, err := s.chunkLocLocked(sums[i]); err != nil {
+			return nil, err
+		} else if loc != nil {
+			continue // dedup: the chunk is already stored and indexed
 		}
 		seen[sums[i]] = true
 		codec, stored := otEncode(s.opt.Codec, c)
@@ -1441,15 +1624,15 @@ func (s *otStore) readChunk(r *otRow, sum [32]byte) ([]byte, error) {
 }
 
 // chunkLocLocked finds a chunk row in the memtable or the runs (s.mu held).
-func (s *otStore) chunkLocLocked(sum [32]byte) *otRow {
+func (s *otStore) chunkLocLocked(sum [32]byte) (*otRow, error) {
 	if r := s.memCh[sum]; r != nil {
-		return r
+		return r, nil
 	}
-	rows, _ := s.lookupRunsLocked(otChunkKey(sum))
+	rows, _, err := s.lookupRunsLocked(otChunkKey(sum))
 	if len(rows) > 0 {
-		return rows[0]
+		return rows[0], nil
 	}
-	return nil
+	return nil, err
 }
 
 // ---------------------------------------------------------------- object API
@@ -1481,6 +1664,8 @@ func (s *otStore) Put(bucket, key string, body []byte, ctype string, meta map[st
 	if !okb {
 		return nil, errors.New("ot: no such bucket")
 	}
+	s.cmu.RLock()
+	defer s.cmu.RUnlock()
 	r := &otRow{key: otNSKey(bucket, key), size: int64(len(body)), sha: sha256.Sum256(body), md5: md5.Sum(body),
 		ctype: ctype, meta: sortedMetadataKV(meta), mtime: time.Now().UnixMilli()}
 	rows := []*otRow{r}
@@ -1525,7 +1710,7 @@ func (s *otStore) Delete(bucket, key string) error {
 
 // lookupRunsLocked returns the rows for key from the newest run that has them (all versions in
 // that run), plus the run they came from. Versions of a key live in one meta block per run.
-func (s *otStore) lookupRunsLocked(key []byte) ([]*otRow, *otRun) {
+func (s *otStore) lookupRunsLocked(key []byte) ([]*otRow, *otRun, error) {
 	for _, r := range s.runs {
 		if !otBloomMay(r.bloom, key) {
 			continue
@@ -1536,7 +1721,8 @@ func (s *otStore) lookupRunsLocked(key []byte) ([]*otRow, *otRun) {
 		}
 		rows, err := s.metaRows(r, i)
 		if err != nil {
-			continue // surfaced by verify; a damaged block never yields rows
+			// a damaged block must not hide a newer version and expose an older one
+			return nil, nil, err
 		}
 		j := sort.Search(len(rows), func(j int) bool { return bytes.Compare(rows[j].key, key) >= 0 })
 		var out []*otRow
@@ -1544,10 +1730,10 @@ func (s *otStore) lookupRunsLocked(key []byte) ([]*otRow, *otRun) {
 			out = append(out, rows[j])
 		}
 		if len(out) > 0 {
-			return out, r
+			return out, r, nil
 		}
 	}
-	return nil, nil
+	return nil, nil, nil
 }
 
 func (s *otStore) metaRows(r *otRun, i int) ([]*otRow, error) {
@@ -1568,21 +1754,24 @@ func (s *otStore) metaRows(r *otRun, i int) ([]*otRow, error) {
 }
 
 // newestLocked returns the newest version row of key and the run holding it (nil run: memtable).
-func (s *otStore) newestLocked(key []byte) (*otRow, *otRun) {
+func (s *otStore) newestLocked(key []byte) (*otRow, *otRun, error) {
 	if v := s.mem[string(key)]; len(v) > 0 {
-		return v[0], nil
+		return v[0], nil, nil
 	}
-	rows, r := s.lookupRunsLocked(key)
+	rows, r, err := s.lookupRunsLocked(key)
 	if len(rows) == 0 {
-		return nil, nil
+		return nil, nil, err
 	}
-	return rows[0], r
+	return rows[0], r, nil
 }
 
 func (s *otStore) Head(bucket, key string) (*otObject, *otRow, error) {
 	s.mu.Lock()
-	row, _ := s.newestLocked(otNSKey(bucket, key))
+	row, _, err := s.newestLocked(otNSKey(bucket, key))
 	s.mu.Unlock()
+	if err != nil {
+		return nil, nil, err
+	}
 	if row == nil || row.flags&otFlagTomb != 0 {
 		return nil, nil, errOTNotFound
 	}
@@ -1596,8 +1785,11 @@ func otObj(r *otRow) *otObject {
 
 func (s *otStore) Get(bucket, key string) (*otObject, []byte, error) {
 	s.mu.Lock()
-	row, run := s.newestLocked(otNSKey(bucket, key))
+	row, run, err := s.newestLocked(otNSKey(bucket, key))
 	s.mu.Unlock()
+	if err != nil {
+		return nil, nil, err
+	}
 	if row == nil || row.flags&otFlagTomb != 0 {
 		return nil, nil, errOTNotFound
 	}
@@ -1612,8 +1804,11 @@ func (s *otStore) Get(bucket, key string) (*otObject, []byte, error) {
 // or by the inline object's SHA-256 (inline objects are small: the whole body is checked).
 func (s *otStore) GetRange(bucket, key string, off, n int64) ([]byte, error) {
 	s.mu.Lock()
-	row, run := s.newestLocked(otNSKey(bucket, key))
+	row, run, err := s.newestLocked(otNSKey(bucket, key))
 	s.mu.Unlock()
+	if err != nil {
+		return nil, err
+	}
 	if row == nil || row.flags&otFlagTomb != 0 {
 		return nil, errOTNotFound
 	}
@@ -1661,8 +1856,11 @@ func (s *otStore) body(row *otRow, run *otRun, off, n int64) ([]byte, error) {
 		end := pos + int64(c.n)
 		if end > off && pos < off+n {
 			s.mu.Lock()
-			loc := s.chunkLocLocked(c.sha)
+			loc, err := s.chunkLocLocked(c.sha)
 			s.mu.Unlock()
+			if err != nil {
+				return nil, err
+			}
 			if loc == nil {
 				return nil, fmt.Errorf("%w: chunk row missing", errOTCorrupt)
 			}
@@ -1688,77 +1886,100 @@ func (s *otStore) body(row *otRow, run *otRun, off, n int64) ([]byte, error) {
 	return out, nil
 }
 
-// List returns the current (newest, not deleted) keys of bucket with prefix after startAfter, up to max.
+// otIter walks one source's namespace rows in key order (newest version first per key).
+type otIter struct {
+	s    *otStore
+	run  *otRun // nil: memtable
+	mem  []*otRow
+	blk  int
+	rows []*otRow
+	pos  int
+	err  error
+}
+
+func (it *otIter) head() *otRow {
+	for {
+		if it.pos < len(it.rows) {
+			return it.rows[it.pos]
+		}
+		if it.run == nil || it.blk >= len(it.run.metas) || it.err != nil {
+			return nil
+		}
+		it.rows, it.err = it.s.metaRows(it.run, it.blk)
+		it.blk++
+		it.pos = 0
+		if it.err != nil {
+			return nil
+		}
+	}
+}
+
+// skipTo positions the iterator at the first row with key >= k.
+func (it *otIter) skipKey(k []byte) {
+	for r := it.head(); r != nil && bytes.Equal(r.key, k); r = it.head() {
+		it.pos++
+	}
+}
+
+// List returns the current (newest, not deleted) keys of bucket with prefix after startAfter, up
+// to maxKeys, by a merge of the memtable and every run (newest source wins for a key).
 func (s *otStore) List(bucket, prefix, startAfter string, maxKeys int) ([]string, bool, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	lo := otNSKey(bucket, prefix)
-	from := lo
-	if sa := otNSKey(bucket, startAfter); startAfter != "" && bytes.Compare(sa, lo) > 0 {
-		from = append(sa, 0)
+	pfx := otNSKey(bucket, prefix)
+	from := pfx
+	if sa := otNSKey(bucket, startAfter); startAfter != "" && bytes.Compare(sa, pfx) >= 0 {
+		from = append(slices.Clone(sa), 0)
 	}
-	hi := otNSKey(bucket, prefix)
-	// merge: newest version per key across memtable and runs (newest source wins)
-	type cand struct {
-		row *otRow
-		src int
-	}
-	best := map[string]cand{}
-	consider := func(r *otRow, src int) {
-		if bytes.Compare(r.key, from) < 0 || !bytes.HasPrefix(r.key, hi) {
-			return
-		}
-		k := string(r.key)
-		if c, ok := best[k]; !ok || src < c.src || src == c.src && r.seq > c.row.seq {
-			best[k] = cand{r, src}
-		}
-	}
+	its := []*otIter{{s: s}}
 	for k, v := range s.mem {
-		if len(v) > 0 && strings.HasPrefix(k, string(hi)) {
-			consider(v[0], 0)
+		if len(v) > 0 && strings.HasPrefix(k, string(pfx)) && k >= string(from) {
+			its[0].mem = append(its[0].mem, v[0])
 		}
 	}
-	// scan runs block by block from the first block that may hold from; stop each run once its
-	// keys pass the prefix or enough candidates exist beyond what the newer sources can still hide.
-	for ri, r := range s.runs {
+	slices.SortFunc(its[0].mem, otRowLess)
+	its[0].rows = its[0].mem
+	for _, r := range s.runs {
 		i := sort.Search(len(r.metas), func(i int) bool { return bytes.Compare(r.metas[i].last, from) >= 0 })
-		taken := 0
-		for ; i < len(r.metas); i++ {
-			if bytes.Compare(r.metas[i].first, hi) > 0 && !bytes.HasPrefix(r.metas[i].first, hi) {
-				break
+		it := &otIter{s: s, run: r, blk: i}
+		for h := it.head(); h != nil && bytes.Compare(h.key, from) < 0; h = it.head() {
+			it.pos++
+		}
+		its = append(its, it)
+	}
+	var out []string
+	for {
+		var minKey []byte
+		win := -1
+		for i, it := range its {
+			h := it.head()
+			if it.err != nil {
+				return nil, false, it.err
 			}
-			rows, err := s.metaRows(r, i)
-			if err != nil {
-				return nil, false, err
+			if h == nil || !bytes.HasPrefix(h.key, pfx) {
+				continue
 			}
-			for _, row := range rows {
-				if row.key[0] == otKindNS {
-					consider(row, ri+1)
-					taken++
-				}
-			}
-			if taken > 2*maxKeys+len(s.mem) {
-				break
+			if win < 0 || bytes.Compare(h.key, minKey) < 0 {
+				minKey, win = h.key, i
 			}
 		}
-	}
-	keys := make([]string, 0, len(best))
-	for k, c := range best {
-		if c.row.flags&otFlagTomb == 0 {
-			keys = append(keys, k)
+		if win < 0 {
+			return out, false, nil
 		}
+		row := its[win].head()
+		minKey = slices.Clone(minKey)
+		for _, it := range its {
+			it.skipKey(minKey)
+		}
+		if row.key[0] != otKindNS || row.flags&otFlagTomb != 0 {
+			continue
+		}
+		if len(out) == maxKeys {
+			return out, true, nil
+		}
+		_, k, _ := strings.Cut(string(row.key[1:]), "\x00")
+		out = append(out, k)
 	}
-	slices.Sort(keys)
-	// keys beyond a run's cut-off may be incomplete: only report up to the smallest cut-off key.
-	trunc := false
-	if len(keys) > maxKeys {
-		keys, trunc = keys[:maxKeys], true
-	}
-	out := make([]string, len(keys))
-	for i, k := range keys {
-		_, out[i], _ = strings.Cut(k[1:], "\x00")
-	}
-	return out, trunc, nil
 }
 
 // Versions returns every retained version of key, newest first (deletes included).
@@ -1855,22 +2076,56 @@ func (s *otStore) flushLocked() error {
 	return nil
 }
 
-// archiveWAL keeps a flushed WAL as a DEFLATE-compressed audit log (KeepLog).
+// archiveWAL keeps a flushed WAL as a DEFLATE-compressed mutation history (KeepLog): every record
+// with its rows re-encoded without inline bodies (bodies live in runs; the history names them by
+// size and SHA-256), so the archive costs metadata only.
 func (s *otStore) archiveWAL(no uint64) error {
 	data, err := os.ReadFile(filepath.Join(s.dir, otWalName(no)))
 	if err != nil {
 		return err
 	}
+	var hist []byte
+	for off := otHeaderSize; off+otWalRecHdr <= len(data); {
+		n := int(binary.LittleEndian.Uint32(data[off:]))
+		if off+otWalRecHdr+n > len(data) {
+			break
+		}
+		d := &otReader{b: data[off+otWalRecHdr : off+otWalRecHdr+n]}
+		seq := d.take(8)
+		hist = append(hist, seq...)
+		nb := d.uv()
+		hist = binary.AppendUvarint(hist, nb)
+		for range nb {
+			b := d.take(d.uv())
+			hist = binary.AppendUvarint(hist, uint64(len(b)))
+			hist = append(hist, b...)
+		}
+		nr := d.uv()
+		hist = binary.AppendUvarint(hist, nr)
+		for range nr {
+			r, err := otDecodeRow(d, nil, true)
+			if err != nil {
+				return err
+			}
+			r.vblk, r.voff = 0, 0
+			hist = otEncodeRow(hist, nil, r, false)
+		}
+		off += otWalRecHdr + n
+	}
 	var buf bytes.Buffer
 	w, _ := flate.NewWriter(&buf, 9)
-	w.Write(data)
+	w.Write(hist)
 	w.Close()
 	return s.writeDurable(otWalName(no)+".z", buf.Bytes())
 }
 
 func (s *otStore) writeRun(no uint64, rows []*otRow) (*otRun, error) {
 	p := filepath.Join(s.dir, otRunName(no))
-	w, err := otNewRunWriter(p, s.opt)
+	var d *otDict
+	if s.opt.Dict {
+		d = otMakeDict(rows)
+	}
+	w, err := otNewRunWriter(p, s.opt, d)
 	if err != nil {
 		return nil, err
 	}
@@ -1931,6 +2186,8 @@ type otCompactReport struct {
 // no kept version references, and rewrites blob files whose live fraction is below GCLiveRatio.
 func (s *otStore) Compact(ret otRetention) (otCompactReport, error) {
 	t0 := time.Now()
+	s.cmu.Lock()
+	defer s.cmu.Unlock()
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	var rep otCompactReport
@@ -1940,7 +2197,6 @@ func (s *otStore) Compact(ret otRetention) (otCompactReport, error) {
 	rep.BytesBefore = s.diskBytes()
 	rep.RunsIn = len(s.runs)
 	// 1. gather every row (values loaded for inline rows that are kept)
-	var all []*otRow
 	type src struct {
 		run *otRun
 		row *otRow
@@ -2050,9 +2306,9 @@ func (s *otStore) Compact(ret otRetention) (otCompactReport, error) {
 		slices.SortFunc(sums, func(a, b [32]byte) int {
 			ra, rb := chunkRow[a], chunkRow[b]
 			if ra.blob != rb.blob {
-				return cmpU64(ra.blob, rb.blob)
+				return otCmpU64(ra.blob, rb.blob)
 			}
-			return cmpU64(uint64(ra.boff), uint64(rb.boff))
+			return otCmpU64(uint64(ra.boff), uint64(rb.boff))
 		})
 		for _, sum := range sums {
 			r := chunkRow[sum]
@@ -2188,7 +2444,7 @@ func (s *otStore) Compact(ret otRetention) (otCompactReport, error) {
 	return rep, nil
 }
 
-func cmpU64(a, b uint64) int {
+func otCmpU64(a, b uint64) int {
 	switch {
 	case a < b:
 		return -1
@@ -2295,7 +2551,12 @@ func (s *otStore) Breakdown() map[string]int64 {
 	for _, r := range s.runs {
 		out["run.value"] += r.vbytes
 		out["run.meta"] += r.mbytes
-		out["run.index+bloom+footer+header"] += r.size - r.vbytes - r.mbytes
+		var db int64
+		for _, b := range r.dref {
+			db += int64(b.stored)
+		}
+		out["run.dict"] += db
+		out["run.index+bloom+footer+header"] += r.size - r.vbytes - r.mbytes - db
 		out["run.rows"] += int64(r.rows)
 		out["run.valueblocks"] += int64(len(r.vals))
 		out["run.metablocks"] += int64(len(r.metas))
