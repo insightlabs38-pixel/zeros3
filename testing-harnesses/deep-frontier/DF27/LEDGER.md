@@ -30,3 +30,22 @@ Run token `294e4ebd985576e224dad9d8dfa9db97` (claim `0fc0b7a`; `c8723af` was an 
 - **Sequence:** scheduler core with virtual clock → serve wiring + status → concurrency/restart tests → native
   lifecycle lanes (dev tune, held-out confirm) → foreground interference → caches/plan-cache budget if headroom.
 - **Deferred:** remote/tier auto-placement beyond existing policy (no unconfigured offload); real cloud.
+
+## Audit dispositions (audit/df-f7-f14 at `f585174`, F7 and F8 closed COMPLETE)
+
+| id | sev | disposition at DF27 |
+|---|---|---|
+| F8-001 | CRITICAL | **Fixed** (`5b650e5`): audit patch applied; `TestF8RemoteCollectFailsClosed` fails 3/3 at our head without it, passes with it; DF22/DF23/DF26 remote regressions pass. |
+| F7-002 | MEDIUM | **Fixed** (`5b650e5`): feature fence reads the header across pieces and fails closed; reproducer imported (`zeros3_f7_feature_test.go`), fails without the patch. A transient read now fails the slice (scheduler backs off). |
+| F8-003 | LOW | **Fixed** (`0132b50`): `recall-`/`stub-` staging swept by the online age rule; `TestDF27SweepRemoteStaging`. |
+| F8-002 | HIGH | **Docs fixed** (`0132b50`, OPERATIONS.md); per-copy identity in REMOTE.json deferred to the remote batch. |
+| F7-001 | LOW | Disproven by the auditor; test-hygiene change deferred (not DF27's path). |
+| F7-003 | LOW | Deferred to DF29 (scrub/trace of routed-around media faults). |
+| F8-004/005/006/007 | MEDIUM/LOW | Deferred: remote compaction, re-offload, sidecar reporting, re-init refusal (remote lifecycle batch). The DF27 scheduler adds no remote action. |
+
+## Scheduler finding
+
+The churn test exposed a pre-existing optimizer defect (reproduced with no concurrency, 2 of 6 seeds): a kept
+delta keeps its recorded depth after its base became shallower; the planner modeled the shallower chain, so a
+dependent at max depth failed publication ("no base record is shallow enough") on every pass. Fixed in
+`rgEval.depthWalk` (`79a7eaa`), `TestDF27KeptRecordDepth`.
