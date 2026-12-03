@@ -25,6 +25,7 @@ var (
 	corrupt  = flag.String("corrupt-get", "", "flip one byte in GET bodies whose path contains this")
 	dropPut  = flag.String("drop-put", "", "answer 200 to PUTs whose path contains this without forwarding")
 	p503     = flag.Float64("p503", 0, "probability of answering 503 SlowDown")
+	meter    = flag.Bool("meter", false, "log one line per request: method path status request-bytes response-bytes")
 	served   atomic.Int64
 )
 
@@ -86,7 +87,10 @@ func main() {
 			body = bytes.NewReader(data)
 		}
 		w.WriteHeader(resp.StatusCode)
-		io.Copy(w, slow{body})
+		n, _ := io.Copy(w, slow{body})
+		if *meter {
+			log.Printf("METER %s %s %d %d %d %q", r.Method, r.URL.Path, resp.StatusCode, r.ContentLength, n, r.Header.Get("Range"))
+		}
 	})
 	log.Printf("faultproxy %s -> %s", *listen, *upstream)
 	log.Fatal(http.ListenAndServe(*listen, nil))

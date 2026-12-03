@@ -1,0 +1,69 @@
+# E4: main (2ac9cab, no remotepack support) against a copy of an offloaded store (8 stubs, feature remotepack). tree = sha256 of sorted (path,size) of every store file; unchanged after every command.
+--- main(2ac9cab) stats
+2026/12/03 05:18:02 zeros3: failed to open store: store: the store requires the "remotepack" feature, which this build does not support
+tree: 2d04d9031ca7cd36
+--- main(2ac9cab) verify -deep
+2026/12/03 05:18:02 zeros3: failed to open store: store: the store requires the "remotepack" feature, which this build does not support
+tree: 2d04d9031ca7cd36
+--- main(2ac9cab) gc
+zeros3: gc failed: store: the store requires the "remotepack" feature, which this build does not support
+tree: 2d04d9031ca7cd36
+--- main(2ac9cab) gc -apply
+zeros3: gc failed: store: the store requires the "remotepack" feature, which this build does not support
+tree: 2d04d9031ca7cd36
+--- main(2ac9cab) repack
+zeros3: repack failed: store: the store requires the "remotepack" feature, which this build does not support
+tree: 2d04d9031ca7cd36
+--- main(2ac9cab) repack -apply
+zeros3: repack failed: store: the store requires the "remotepack" feature, which this build does not support
+tree: 2d04d9031ca7cd36
+--- main(2ac9cab) compact -apply
+flag provided but not defined: -apply
+Usage of compact:
+  -compression string
+tree: 2d04d9031ca7cd36
+--- main(2ac9cab) tier move -from cold -to hot -all -apply
+usage: zeros3 tier status -store DIR [-json]
+       zeros3 tier init -store DIR -tier warm|cold [-json]
+       zeros3 tier move -store DIR -from TIER -to TIER (-pack ID ... | -all) [-apply] [-json]
+tree: 2d04d9031ca7cd36
+--- main(2ac9cab) doctor
+2026/12/03 05:18:02 zeros3: failed to open store: store: the store requires the "remotepack" feature, which this build does not support
+tree: 2d04d9031ca7cd36
+--- main(2ac9cab) repair
+zeros3: repair requires -from PEER_ENDPOINT
+tree: 2d04d9031ca7cd36
+--- main(2ac9cab) versions prune -keep-last 0 -bucket b
+zeros3: versions: -bucket and -key are required
+tree: 2d04d9031ca7cd36
+--- main(2ac9cab) tier move -store $W/store -from cold -to hot -all -apply
+zeros3: store: the store requires the "remotepack" feature, which this build does not support
+tree: 2d04d9031ca7cd36
+--- main(2ac9cab) tier status -store $W/store
+2026/12/03 05:18:08 zeros3: failed to open store: store: the store requires the "remotepack" feature, which this build does not support
+tree: 2d04d9031ca7cd36
+--- main(2ac9cab) compact -store $W/store
+zeros3: compact failed: store: the store requires the "remotepack" feature, which this build does not support
+tree: 2d04d9031ca7cd36
+--- main(2ac9cab) versions prune -store $W/store -bucket b -key k000 -keep-last 0
+zeros3: versions prune failed: store: the store requires the "remotepack" feature, which this build does not support
+tree: 2d04d9031ca7cd36
+--- main(2ac9cab) snapshot create -store $W/store
+flag provided but not defined: -store
+Usage of snapshot create:
+tree: 2d04d9031ca7cd36
+--- main(2ac9cab) fork -store $W/store -out $W/fork
+flag provided but not defined: -store
+Usage of fork:
+tree: 2d04d9031ca7cd36
+--- main(2ac9cab) inspect -store $W/store
+flag provided but not defined: -store
+Usage of inspect:
+tree: 2d04d9031ca7cd36
+--- main(2ac9cab) sync -store $W/store
+flag provided but not defined: -store
+Usage of sync:
+tree: 2d04d9031ca7cd36
+--- main(2ac9cab) serve
+2026/12/03 05:18:08 zeros3: failed to open store: store: the store requires the "remotepack" feature, which this build does not support
+tree: 2d04d9031ca7cd36

@@ -1,0 +1,46 @@
+=== E5 economics + online maintenance (2026-12-03T05:21:06Z, engine a477f50)
+"kept_metadata_packs": 1 "packs": 0 (dry run before repack)
+"packs_written":10 "bytes_written":4634465 
+store: 60 objects x 150000 B = 9000000 B logical
+cold dir: files=10 stubs=0 retired=0 apparent=4634465 B allocated=4669440 B; remote-cache=4096 B; tmp=0
+"kept_metadata_packs":1 "packs":9 "objects":9 "bundles":0 "pack_bytes":4607254 "object_bytes":4607254 "verify_bytes":4607254 "stub_allocated_bytes":94208 "gets":18 "get_bytes":4759977 "puts":9 "put_bytes":4607254 "heads":9 
+offload transfer: HEAD=9 (req 0 B, resp 0 B) PUT=9 (req 4607254 B, resp 0 B) GET=18 (req 0 B, resp 4759977 B)
+cold dir: files=19 stubs=9 retired=0 apparent=4638343 B allocated=163840 B; remote-cache=4096 B; tmp=0
+--- read all, cold disk cache
+oracle ok=60 bad=0
+first read: GET=60 (req 0 B, resp 4607254 B)
+cold dir: files=19 stubs=9 retired=0 apparent=4638343 B allocated=163840 B; remote-cache=4640768 B; tmp=0
+--- read all after restart (disk cache kept)
+oracle ok=60 bad=0
+restart read:
+--- read all after deleting remote-cache/
+oracle ok=60 bad=0
+no-cache read: GET=60 (req 0 B, resp 4607254 B)
+--- delete 70% of objects, online maintenance all (remote-cache/ emptied first)
+"pass":1 "candidate_packs":9 "packs_written":1 "records_copied":27 "bytes_written":1150863 "packs_retired":8 "pack_bytes_reclaimed":4299839 
+"pass":2 "candidate_packs":1 "packs_written":1 "records_copied":18 "bytes_written":8211 "packs_retired":1 "pack_bytes_reclaimed":27211 
+"pass":3 "candidate_packs":0 "packs_written":0 "records_copied":0 "bytes_written":0 "packs_retired":0 
+oracle ok=18 bad=0
+maintenance: GET=26 (req 0 B, resp 1467214 B)
+cold dir: files=12 stubs=1 retired=8 apparent=1470367 B allocated=1216512 B; remote-cache=1499136 B; tmp=0
+--- re-offload and collect
+
+re-offload: HEAD=1 (req 0 B, resp 0 B) PUT=1 (req 1150863 B, resp 0 B) GET=2 (req 0 B, resp 1151277 B)
+"live_objects":2 deleted="P","P","P","P","P","P","P","P" "kept_in_grace":0 "retired_sidecars_removed":8 
+collect: DELETE=8 (req 0 B, resp 0 B) GET=2 (req 0 B, resp 3710 B)
+cold dir: files=5 stubs=2 retired=0 apparent=1467353 B allocated=49152 B; remote-cache=253952 B; tmp=0
+remote objects: 2
+oracle ok=18 bad=0
+--- remote down (backend stopped; proxy answers 502)
+GET offloaded k006 with remote down: http 500 in 1.077839881 s
+PUT hot-new ok
+GET hot-new: fresh write while remote down
+"running":false "passes":1 
+remote down:
+2026/12/03 05:21:17 zeros3: maintenance pass: {"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":1,"started":"2026-12-03T05:21:17.432525192Z","finished":"2026-12-03T05:21:17.435196999
+2026/12/03 05:21:20 zeros3: terminated received, draining active requests (grace=30s)
+2026/12/03 05:21:20 zeros3: shutdown complete
+--- missing credentials (remote up)
+GET offloaded k006 without remote credentials: http 500 in .009154636 s
+2026/12/03 05:21:20 zeros3: terminated received, draining active requests (grace=30s)
+2026/12/03 05:21:20 zeros3: shutdown complete

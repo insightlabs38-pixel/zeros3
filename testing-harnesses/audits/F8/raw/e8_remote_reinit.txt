@@ -1,0 +1,8 @@
+=== E8 remote init with offloaded packs (2026-12-03T05:23:55Z, engine a477f50; no remote contacted)
+before: "bucket":"f8remote" "prefix":"f8" "remote_packs":8 
+re-init to another bucket with REMOTE.json present:
+zeros3: remote init: remote: the store has offloaded packs in another bucket or prefix; recall them first
+REMOTE.json moved away; status: {"configured":false,"remote_packs":8,"remote_objects":8,"remote_pack_bytes":9609280,"stub_allocated_bytes":65536,"local_
+re-init to another bucket without REMOTE.json:
+ZeroS3 remote init: configured
+after: "endpoint":"http://127.0.0.1:19999" "bucket":"otherbucket" "prefix":"elsewhere" "remote_packs":8 
