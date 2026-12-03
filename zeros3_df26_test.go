@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -280,4 +281,82 @@ func (srv *Server) initiateForTest(t *testing.T, signer testSigner) (string, int
 	}
 	b = b[i+10:]
 	return b[:strings.Index(b, "<")], rec.Code, nil
+}
+
+// TestDF26SlotGate: at most n ingests run; waiters are served in arrival
+// order; a waiter that times out or whose client leaves gets SlowDown (503)
+// and holds nothing; -1 is unbounded.
+func TestDF26SlotGate(t *testing.T) {
+	g := &slotGate{n: 2, wait: time.Hour}
+	r1, err := g.acquire(t.Context())
+	mustOK(t, err)
+	r2, err := g.acquire(t.Context())
+	mustOK(t, err)
+	order := make(chan int, 3)
+	var wg sync.WaitGroup
+	for i := range 3 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			rel, err := g.acquire(t.Context())
+			if err != nil {
+				t.Error(err)
+				return
+			}
+			order <- i
+			rel()
+		}()
+		for g.waits.Load() != int64(i+1) {
+			time.Sleep(time.Millisecond)
+		}
+	}
+	r1()
+	wg.Wait()
+	close(order)
+	want := 0
+	for i := range order {
+		if i != want {
+			t.Fatalf("waiter %d served before %d", i, want)
+		}
+		want++
+	}
+	// Timeout and cancellation shed without taking a slot.
+	g2 := &slotGate{n: 1, wait: 20 * time.Millisecond}
+	held, err := g2.acquire(t.Context())
+	mustOK(t, err)
+	if _, err := g2.acquire(t.Context()); !errors.Is(err, errSlowDown) {
+		t.Fatalf("timeout: %v", err)
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	g2.wait = time.Hour
+	if _, err := g2.acquire(ctx); !errors.Is(err, errSlowDown) || g2.shed.Load() != 2 {
+		t.Fatalf("cancel: %v shed %d", err, g2.shed.Load())
+	}
+	held()
+	rel, err := g2.acquire(t.Context())
+	mustOK(t, err)
+	rel()
+	r2()
+	u := &slotGate{n: -1}
+	for range 100 {
+		_, err := u.acquire(t.Context())
+		mustOK(t, err)
+	}
+	// Over HTTP: a shed PUT is 503 SlowDown and reads none of its body.
+	s, err := OpenStore(t.TempDir())
+	mustOK(t, err)
+	defer s.Close()
+	mustOK(t, s.CreateBucket("b"))
+	s.ingestSlots.n, s.ingestSlots.wait = 1, 10*time.Millisecond
+	srv, signer := newTestServerAndSignerFor(t, s)
+	hold, err := s.ingestSlots.acquire(t.Context())
+	mustOK(t, err)
+	if st, code, read := df26Do(t, srv, signer, "PUT", "/b/k", []byte("body")); st != 503 || code != "SlowDown" || read != 0 {
+		t.Fatalf("shed PUT: %d %s read %d", st, code, read)
+	}
+	hold()
+	if st, _, _ := df26Do(t, srv, signer, "PUT", "/b/k", []byte("body")); st != 200 {
+		t.Fatalf("PUT with a free slot: %d", st)
+	}
 }

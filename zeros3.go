@@ -98,49 +98,49 @@ import (
 //    13454    Manifests (immutable, JSON)
 //    14477    Visibility journal (append-only, checksummed)
 //    16597    Store: format, namespace, and object CRUD
-//    17312    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    21925    Version history/restore, history pruning, ListObjectsV2
-//    22535    SigV4 authentication (header and presigned-URL)
-//    23606    Request payload checksums and S3-shaped XML error/response types
-//    24067    HTTP routing and S3 operation handlers
-//    24671    Conditional operations (PUT/GET/HEAD preconditions)
-//    25838    CopyObject
-//    26140    Multipart upload
-//    27596    Stats and reachability scanning
-//    29252    Verify
-//    29468    Store locking and safe offline GC
-//    29782    Offline compaction (`zeros3 compact`)
-//    31207    Pack reclamation and repacking (`zeros3 repack`)
-//    32203    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    32663    Online maintenance: epochs, pins, live GC and repack (B4)
-//    34643    Physical tiers: status and pack movement (`zeros3 tier`)
-//    35156    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    36319    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    39187    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    40098    Delta sync client, credentials, and parallel transfer
-//    43350    Bulk logical-chunk transport (v2)
-//    44262    Recursive directory sync
-//    44567    Remote replication (`zeros3 replicate`)
-//    45678    Peer-assisted corruption repair (`zeros3 repair`)
-//    46380    Namespace (prefix/bucket) replication
-//    48387    Copy-on-write namespace fork (`zeros3 fork`)
-//    48595    Snapshots and restore
-//    50087    Structural diff and inspect (introspection)
-//    52436    Portable snapshot bundles (`zeros3 bundle`)
-//    53677    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    54549    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    73763    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    84080    Global representation-graph optimization: closure cost, search, transitions (B6)
-//    89966    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//    90586    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//    91551    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//    92719    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//    93663    Verified decoded-window cache (B9)
-//    95949    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//    97239    Windowed and estimated similarity deltas (extracted dcore)
-//    99076    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   107138    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   113410    CLI dispatch, HTTP server/startup, and main
+//    17313    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    21926    Version history/restore, history pruning, ListObjectsV2
+//    22536    SigV4 authentication (header and presigned-URL)
+//    23607    Request payload checksums and S3-shaped XML error/response types
+//    24070    HTTP routing and S3 operation handlers
+//    24734    Conditional operations (PUT/GET/HEAD preconditions)
+//    25901    CopyObject
+//    26203    Multipart upload
+//    27659    Stats and reachability scanning
+//    29315    Verify
+//    29531    Store locking and safe offline GC
+//    29845    Offline compaction (`zeros3 compact`)
+//    31270    Pack reclamation and repacking (`zeros3 repack`)
+//    32266    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    32726    Online maintenance: epochs, pins, live GC and repack (B4)
+//    34706    Physical tiers: status and pack movement (`zeros3 tier`)
+//    35219    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    36382    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    39250    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    40161    Delta sync client, credentials, and parallel transfer
+//    43413    Bulk logical-chunk transport (v2)
+//    44325    Recursive directory sync
+//    44630    Remote replication (`zeros3 replicate`)
+//    45741    Peer-assisted corruption repair (`zeros3 repair`)
+//    46443    Namespace (prefix/bucket) replication
+//    48450    Copy-on-write namespace fork (`zeros3 fork`)
+//    48658    Snapshots and restore
+//    50150    Structural diff and inspect (introspection)
+//    52501    Portable snapshot bundles (`zeros3 bundle`)
+//    53742    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    54614    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    73828    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    84145    Global representation-graph optimization: closure cost, search, transitions (B6)
+//    90031    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//    90651    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//    91616    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//    92784    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//    93728    Verified decoded-window cache (B9)
+//    96014    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//    97304    Windowed and estimated similarity deltas (extracted dcore)
+//    99141    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   107203    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   113475    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -16777,6 +16777,7 @@ type Store struct {
 	win             atomic.Pointer[winCache] // B9 decoded-window cache (nil: off)
 	fg              fgGate                   // requests in flight; deferred construction yields to them
 	space           spaceGate                // DF26: payload admission above a free-space floor
+	ingestSlots     slotGate                 // DF26: concurrent payload ingests
 	backgroundYield string                   // optional startup policy for online maintenance and import proofs
 
 	// mcache holds verified, immutable served manifests for the read path
@@ -23953,6 +23954,8 @@ func s3ErrorStatus(code string) int {
 		return http.StatusInternalServerError
 	case "InsufficientStorage":
 		return http.StatusInsufficientStorage
+	case "SlowDown":
+		return http.StatusServiceUnavailable
 	case "PreconditionFailed":
 		return http.StatusPreconditionFailed
 	default:
@@ -24252,6 +24255,11 @@ func (srv *Server) ingestRequestBody(w http.ResponseWriter, r *http.Request, che
 	if r.ContentLength > maxStreamedBodySize {
 		return ingestResult{}, &http.MaxBytesError{Limit: maxStreamedBodySize}
 	}
+	release, err := srv.store.ingestSlots.acquire(r.Context())
+	if err != nil {
+		return ingestResult{}, err
+	}
+	defer release()
 	adm, err := srv.store.space.admit(srv.store.root, r.ContentLength)
 	if err != nil {
 		return ingestResult{}, err
@@ -24294,10 +24302,65 @@ func writeRequestError(w http.ResponseWriter, err error, resource string) {
 	}
 }
 
+// slotGate bounds concurrent object-payload ingests (PutObject, UploadPart).
+// Each holds CDC, digest and pack-writer buffers of a few MiB, so this bound,
+// not the number of open connections, sets their memory. Waiters queue FIFO
+// (a channel's blocked senders are served in order) for at most wait, then
+// get 503 SlowDown, which SDKs retry with backoff; a client that goes away
+// leaves the queue. No slot is held while waiting for anything but the
+// body, so the gate cannot deadlock with maintenance or commits.
+type slotGate struct {
+	once  sync.Once
+	n     int // 0: 4 per CPU, at least 8; <0: unbounded
+	wait  time.Duration
+	slots chan struct{}
+	waits atomic.Int64 // requests that had to queue
+	shed  atomic.Int64 // requests refused after waiting
+}
+
+var errSlowDown = errors.New("too many object uploads in progress; retry with backoff")
+
+func (g *slotGate) acquire(ctx context.Context) (func(), error) {
+	g.once.Do(func() {
+		if g.n == 0 {
+			g.n = max(8, 4*runtime.GOMAXPROCS(0))
+		}
+		if g.wait == 0 {
+			g.wait = 30 * time.Second
+		}
+		if g.n > 0 {
+			g.slots = make(chan struct{}, g.n)
+		}
+	})
+	if g.slots == nil {
+		return func() {}, nil
+	}
+	select {
+	case g.slots <- struct{}{}:
+		return func() { <-g.slots }, nil
+	default:
+	}
+	g.waits.Add(1)
+	t := time.NewTimer(g.wait)
+	defer t.Stop()
+	select {
+	case g.slots <- struct{}{}:
+		return func() { <-g.slots }, nil
+	case <-t.C:
+	case <-ctx.Done():
+	}
+	g.shed.Add(1)
+	return nil, errSlowDown
+}
+
 // writeInternalError renders a store failure: out of space is 507
 // InsufficientStorage (SDKs do not resend the body; a delete or collection
 // must free space first), anything else 500 InternalError.
 func writeInternalError(w http.ResponseWriter, err error, resource string) {
+	if errors.Is(err, errSlowDown) {
+		writeS3Error(w, "SlowDown", err.Error(), resource)
+		return
+	}
 	if errors.Is(err, syscall.ENOSPC) || errors.Is(err, syscall.EDQUOT) {
 		writeS3Error(w, "InsufficientStorage", err.Error(), resource)
 		return
@@ -51663,6 +51726,7 @@ func runServe(args []string) {
 	multipartPages := fs.Bool("multipart-pages", false, "write immutable multipart chunk-list pages outside opt-in J2 groups (research)")
 	multipartAdopt := fs.Bool("multipart-adopt", false, "retain multipart SHA frontier evidence and adopt verified chunk lists (research)")
 	snapshotPages := fs.Bool("snapshot-pages", false, "publish snapshots over immutable shared metadata pages (research)")
+	maxIngest := fs.Int("max-concurrent-uploads", 0, "PUT and UploadPart bodies ingested at once; more wait in order up to 30 s, then get 503 SlowDown (0: 4 per CPU, at least 8; -1: unbounded)")
 	reserveFree := fs.Int64("reserve-free-mib", -1, "refuse PUT and UploadPart bodies (507 InsufficientStorage) that could leave less than this much free space for deletes and collection; -1: 1% of the filesystem within 4-256 MiB, 0: off")
 	fs.Parse(args)
 	switch *bgYield {
@@ -51759,6 +51823,7 @@ func runServe(args []string) {
 	if *reserveFree >= 0 {
 		store.space.floor = *reserveFree << 20
 	}
+	store.ingestSlots.n = *maxIngest
 	if *bgYield != "off" {
 		store.backgroundYield = *bgYield
 	}
