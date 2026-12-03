@@ -2,7 +2,7 @@
 
 - State: **active** (claimed 2026-12-03T07:12:59Z)
 - Run token: `a5bf3ac5c9db507d3b14c6a954edc852`
-- Lease-until: 2026-12-03T08:32:45Z
+- Lease-until: 2026-12-03T08:35:25Z
 - Audit branch base: `6e2496619e7ff0a93f32c761176511223993fc01` (DF26 close: DF26_EFFECTIVE on research/next)
 - Audited source (primary): `e8e86c5` (DF27 close: DF27_SCHEDULER_EFFECTIVE; engine zeros3.go identical to the qualified `fcc250c`)
 - main at claim: `2ac9caba60cc050a595cefef7b791aa718803c0e` (not touched)
@@ -19,12 +19,18 @@
 - **F12-004 published** (CONFIRMED, MEDIUM): the remote disk page cache keeps one open file per remote object until the object is evicted by bytes, so at the default 1 GiB bound it may hold up to 65,504 handles (16 KiB pages). One page from each of 8,000 objects held 8,000 handles; 21,000 objects exhausted this process's 20,000-handle limit and an unrelated file open then failed with "too many open files" (raw/lifecycle/diskcache_handles*.log). Preconditions: remote offload in use, sparse reads across more remote objects than the handle limit allows (about 160 GB of default 8 MiB bundles here), nofile limit below about 65,500. Packs by contrast are capped at 256 handles. Shown at the cache with real engine code, not on a real remote or the HTTP path.
 - Race run of the F12-001 patch: 5 focused tests PASS under -race, no race reported (raw/patch001/focused_race.log); this does not prove the absence of races.
 
+- **F12-005..F12-008** (LOW): source map omits the 19,000 lines after main; about 640 unreferenced lines (name-based); duplicate level-6 DEFLATE pools and helpers; process-wide mutable configuration and a path-keyed remote client.
+- **F12-004 patch** (patches/F12-004.patch, stacked on F12-002): at most 256 open cache files, pages read back intact, accounting exact; clean-worktree check and focused DF22/DF23 tests pass.
+- Deliverables written: README.md, REPORT.md (interaction map, duplicates, complexity, ADRs, ranked DF29-31 plan, coverage), METHOD.md, REPRODUCE.md, raw/RECEIPTS.md.
+
 ## Next
-- Remaining LOW/maintainability findings (source map gaps, dead ported code, duplicate mechanisms, process-global config, remote disk cache scaling, DF27 collapse), F6 ADR applicability, ranked DF28-31 plan, README/METHOD/REPRODUCE, receipts.
+- Record the F12-002+F12-004 race run, then close as LIMITED (scope concluded with explicit exclusions: ingest, journal, locator, GC/repair, replication and HTTP paths inventoried, not reviewed).
 
 ## Decisions (owner away; recorded here)
 - Primary source e8e86c5 (DF27 close) rather than a477f50 (F7-F10): DF27 closed before this claim and F12 must assess the DF27 scheduler; F11 runs on the same pin.
 - Test binaries are local: f12.test = e8e86c5 + code/zeros3_f12_slice_linux_test.go (+ close overlay); sha256 recorded per receipt. f12p.test = e8e86c5 + F12-001.patch + slice overlay (sha256 fa6dc33ccc74733187164eecc40e7ae27e2f0d730562a6a58042a503caefa989).
 - F12-001 patch keeps the engine's own pricing and only memoizes it (smallest safe change); the larger change (do not price out-of-scope references at all) is left to the plan because it changes the solver's model.
+- Verdict LIMITED rather than COMPLETE: the covered paths are concluded, but F12's full flow map (ingest, locator, GC/repair, replication) was only inventoried, not reviewed.
+- F12-004 patch is stacked on F12-002 because both change the same disk-cache functions; DF destinations follow F12's own DF29-31 plan.
 - Plan comparison in the differential test rounds floats to 12 significant digits, since the unpatched engine itself varies in the last bits (F12-003); exact comparison would be a false failure, not a weaker test of the patch.
 - Owner runs the campaign as separate tasks; this run does F12 only, alongside an F11 task on shared compute. Heavy timing runs are kept separate and co-location is disclosed.
