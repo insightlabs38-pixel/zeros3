@@ -1,0 +1,40 @@
+func	kind	status	old_file	new_file	old_lines	new_lines	fails	skips	changed_lines
+(df25Mem).ReadAt	helper	added		zeros3_df25_test.go	0	10	0->0	0->0	11
+(df25Mem).Size	helper	added		zeros3_df25_test.go	0	1	0->0	0->0	2
+FuzzDF25ResidualFrame	Fuzz	added		zeros3_df25_test.go	0	35	0->2	0->0	36
+TestB1Fixtures [b1rangeexperiment]	Test	modified	zeros3_b1_range_experiment_test.go	zeros3_b1_range_experiment_test.go	38	38	2->2	0->0	2
+TestB5BuildFixtures [b5locality && b1rangeexperiment]	Test	modified	zeros3_b5_locality_bench_test.go	zeros3_b5_locality_bench_test.go	90	90	7->7	1->1	6
+TestB5MaintUnderLoad [b5locality && b1rangeexperiment]	Test	modified	zeros3_b5_locality_bench_test.go	zeros3_b5_locality_bench_test.go	115	115	7->7	1->1	4
+TestB6Build [b6bench && b5locality && b1rangeexperiment]	Test	modified	zeros3_b6_bench_test.go	zeros3_b6_bench_test.go	41	41	4->4	1->1	2
+TestB6Lanes [b6bench && b5locality && b1rangeexperiment]	Test	modified	zeros3_b6_bench_test.go	zeros3_b6_bench_test.go	81	81	3->3	1->1	4
+TestB7Build [b7bench && b6bench && b5locality && b1rangeexperiment]	Test	modified	zeros3_b7_bench_test.go	zeros3_b7_bench_test.go	41	41	4->4	1->1	2
+TestB9Append [b9bench && b6bench && b5locality && b1rangeexperiment]	Test	modified	zeros3_b9_bench_test.go	zeros3_b9_bench_test.go	44	44	4->4	0->0	2
+TestCXFixtures [cxrangeexperiment && b1rangeexperiment]	Test	modified	zeros3_cx_range_experiment_test.go	zeros3_cx_range_experiment_test.go	28	28	1->1	0->0	2
+TestDF16DefaultEnvelopeUnchanged	Test	modified	zeros3_df16_test.go	zeros3_df16_test.go	28	39	2->4	0->0	15
+TestDF25Build [df25bench && b6bench && b5locality && b1rangeexperiment]	Test	added		zeros3_df25_bench_test.go	0	1	0->0	0->0	2
+TestDF25FeatureFence	Test	added		zeros3_df25_test.go	0	8	0->2	0->0	9
+TestDF25Lanes [df25bench && b6bench && b5locality && b1rangeexperiment]	Test	added		zeros3_df25_bench_test.go	0	1	0->0	0->0	2
+TestDF25NativeLifecycle	Test	added		zeros3_df25_test.go	0	94	0->7	0->0	93
+TestDF25Reads [df25bench && b6bench && b5locality && b1rangeexperiment]	Test	added		zeros3_df25_bench_test.go	0	1	0->0	0->0	2
+TestDF25ResidualNeverLarger	Test	added		zeros3_df25_test.go	0	28	0->3	0->0	29
+TestDF25ResidualRejectsMalformed	Test	added		zeros3_df25_test.go	0	68	0->5	0->0	67
+TestDF25ResidualRoundTrip	Test	added		zeros3_df25_test.go	0	34	0->6	0->0	35
+TestDF25ResidualScreen [df25bench]	Test	added		zeros3_df25_screen_test.go	0	49	0->3	0->1	50
+TestDF25Signed [df25bench && b6bench && b5locality && b1rangeexperiment]	Test	added		zeros3_df25_bench_test.go	0	83	0->3	0->1	84
+allocatedBytes [b1rangeexperiment]	helper	removed	zeros3_b1_range_experiment_test.go		14	0	0->0	0->0	15
+df16EngineDecode	helper	modified	zeros3_df16_test.go	zeros3_df16_test.go	31	34	0->0	0->0	3
+df25Approx [df25bench]	helper	added		zeros3_df25_screen_test.go	0	40	0->0	0->0	41
+df25Campaign [df25bench && b6bench && b5locality && b1rangeexperiment]	helper	added		zeros3_df25_bench_test.go	0	5	0->0	0->0	6
+df25Encode	helper	added		zeros3_df25_test.go	0	8	0->0	0->0	9
+df25EngineRead	helper	added		zeros3_df25_test.go	0	35	0->0	0->0	36
+df25Extend [df25bench]	helper	added		zeros3_df25_screen_test.go	0	19	0->0	0->0	20
+df25Families [df25bench && b6bench && b5locality && b1rangeexperiment]	helper	added		zeros3_df25_bench_test.go	0	34	0->0	0->0	33
+df25Lanes [df25bench && b6bench && b5locality && b1rangeexperiment]	helper	added		zeros3_df25_bench_test.go	0	19	0->0	0->0	20
+df25ModeCount	helper	added		zeros3_df25_test.go	0	10	0->0	0->0	11
+df25ProgLen [df25bench]	helper	added		zeros3_df25_screen_test.go	0	49	0->0	0->0	50
+df25RefDecode	helper	added		zeros3_df25_test.go	0	110	0->0	0->0	111
+df25Reloc	helper	added		zeros3_df25_test.go	0	35	0->0	0->0	36
+df25Rewrite	helper	added		zeros3_df25_test.go	0	37	0->0	0->0	38
+df25SplitLen [df25bench]	helper	added		zeros3_df25_screen_test.go	0	46	0->0	0->0	47
+df25StoreVersions	helper	added		zeros3_df25_test.go	0	17	0->0	0->0	18
+treeAllocatedBytes [b1rangeexperiment]	helper	added		zeros3_b1_range_experiment_test.go	0	14	0->0	0->0	15

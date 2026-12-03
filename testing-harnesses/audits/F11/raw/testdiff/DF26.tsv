@@ -1,0 +1,23 @@
+func	kind	status	old_file	new_file	old_lines	new_lines	fails	skips	changed_lines
+(*Server).initiateForTest	helper	added		zeros3_df26_test.go	0	13	0->1	0->0	14
+(*df20Client).df26Put	helper	added		zeros3_df26_linux_test.go	0	28	0->0	0->0	29
+(*df26CountReader).Read	helper	added		zeros3_df26_test.go	0	5	0->0	0->0	6
+(*df26FakeSpace).statfs	helper	added		zeros3_df26_test.go	0	6	0->0	0->0	7
+(*df26Rand).intn	helper	added		zeros3_df26_linux_test.go	0	6	0->0	0->0	7
+TestDF26DiskFullRecovery	Test	added		zeros3_df26_linux_test.go	0	191	0->21	0->1	190
+TestDF26FullChurn	Test	added		zeros3_df26_linux_test.go	0	161	0->4	0->1	160
+TestDF26InsufficientStorage	Test	added		zeros3_df26_test.go	0	87	0->14	0->0	86
+TestDF26MemoryBound	Test	added		zeros3_df26_bench_linux_test.go	0	75	0->1	0->1	76
+TestDF26RemoteLowDisk	Test	added		zeros3_df26_linux_test.go	0	83	0->6	0->1	82
+TestDF26SlotGate	Test	added		zeros3_df26_test.go	0	74	0->6	0->0	73
+TestDF26SpaceGateAdmission	Test	added		zeros3_df26_test.go	0	66	0->9	0->0	65
+TestDF26SpaceGateConcurrent	Test	added		zeros3_df26_test.go	0	38	0->1	0->0	39
+TestFB01WriterRollback	Test	modified	zeros3_fb01_recovery_test.go	zeros3_fb01_recovery_test.go	77	100	11->12	0->0	33
+df26Do	helper	added		zeros3_df26_test.go	0	15	0->0	0->0	16
+df26Emit	helper	added		zeros3_df26_linux_test.go	0	5	0->0	0->0	6
+df26FillAll	helper	added		zeros3_df26_linux_test.go	0	13	0->0	0->0	14
+df26Free	helper	added		zeros3_df26_linux_test.go	0	5	0->0	0->0	6
+df26Orphans	helper	added		zeros3_df26_linux_test.go	0	8	0->0	0->0	9
+df26RSS	helper	added		zeros3_df26_bench_linux_test.go	0	10	0->0	0->0	11
+newDF26Gate	helper	added		zeros3_df26_test.go	0	6	0->0	0->0	7
+newDF26Rand	helper	added		zeros3_df26_linux_test.go	0	1	0->0	0->0	2

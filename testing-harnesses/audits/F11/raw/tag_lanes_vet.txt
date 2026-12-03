@@ -1,0 +1,13 @@
+[b1rangeexperiment] rc=0 7s ::  
+[b5locality b1rangeexperiment] rc=0 7s ::  
+[b6bench b5locality b1rangeexperiment] rc=0 8s ::  
+[b7bench b6bench b5locality b1rangeexperiment] rc=0 6s ::  
+[b8bench b6bench b5locality b1rangeexperiment] rc=1 4s :: vet: ./zeros3_df22_bench_linux_test.go:528:6: cmpOr redeclared in this block 
+[b9bench b6bench b5locality b1rangeexperiment] rc=0 7s ::  
+[b10bench b6bench b5locality b1rangeexperiment] rc=0 7s ::  
+[cxrangeexperiment b1rangeexperiment] rc=0 7s ::  
+[df25bench b6bench b5locality b1rangeexperiment] rc=0 7s ::  
+[p8qwenexperiment] rc=0 6s ::  
+[p8rangeexperiment] rc=0 8s ::  
+[c2recall] rc=0 7s ::  
+[df15framing] rc=1 4s :: vet: ./zeros3_df15_framing_test.go:58:18: undefined: xdEncodeOpsFramed 

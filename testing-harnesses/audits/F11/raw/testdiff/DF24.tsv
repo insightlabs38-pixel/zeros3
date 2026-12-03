@@ -1,0 +1,21 @@
+func	kind	status	old_file	new_file	old_lines	new_lines	fails	skips	changed_lines
+FuzzDF24PlanEntry	Fuzz	added		zeros3_df24_test.go	0	43	0->2	0->0	42
+TestDF24IncrementalLifecycle	Test	added		zeros3_df24_test.go	0	53	0->5	0->0	54
+TestDF24PlanCacheApplyEquivalent	Test	added		zeros3_df24_test.go	0	38	0->5	0->0	39
+TestDF24PlanCacheCannotHideRot	Test	added		zeros3_df24_test.go	0	84	0->6	0->0	83
+TestDF24PlanCacheDamage	Test	added		zeros3_df24_test.go	0	45	0->4	0->0	44
+TestDF24PlanCacheEvict	Test	added		zeros3_df24_test.go	0	22	0->3	0->0	23
+TestDF24PlanCacheExact	Test	added		zeros3_df24_test.go	0	45	0->7	0->0	46
+TestDF24PlanCacheIncremental	Test	added		zeros3_df24_test.go	0	30	0->2	0->0	31
+TestDF24PlanCacheParams	Test	added		zeros3_df24_test.go	0	16	0->3	0->0	17
+TestDF24PlanCacheRestart	Test	added		zeros3_df24_test.go	0	9	0->1	0->0	10
+TestDF24Scale	Test	added		zeros3_df24_scale_linux_test.go	0	43	0->0	0->1	44
+TestDF24WorkBudget	Test	added		zeros3_df24_test.go	0	29	0->4	0->0	28
+allocStore	helper	modified	zeros3_b6_test.go	zeros3_b6_test.go	14	17	0->0	0->0	3
+b7Files	helper	modified	zeros3_b7_test.go	zeros3_b7_test.go	12	15	0->0	0->0	3
+df24Graph	helper	added		zeros3_df24_test.go	0	11	0->2	0->0	12
+df24Lab	helper	added		zeros3_df24_test.go	0	24	0->0	0->0	25
+df24NoCache	helper	added		zeros3_df24_test.go	0	4	0->0	0->0	5
+df24Optimize	helper	added		zeros3_df24_test.go	0	8	0->1	0->0	9
+df24Policy	helper	added		zeros3_df24_test.go	0	5	0->0	0->0	6
+df24Sig	helper	added		zeros3_df24_test.go	0	28	0->0	0->0	29

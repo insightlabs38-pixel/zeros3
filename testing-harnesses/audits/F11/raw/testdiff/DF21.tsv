@@ -1,0 +1,40 @@
+func	kind	status	old_file	new_file	old_lines	new_lines	fails	skips	changed_lines
+FuzzDF21LocatorRun [linux]	Fuzz	added		zeros3_df21_locator_linux_test.go	0	62	0->5	0->0	61
+TestDF10ArchiveSparseGeometry [linux]	Test	modified	zeros3_df10_service_linux_test.go	zeros3_df10_service_linux_test.go	34	35	0->0	0->0	1
+TestDF10ExplicitArchiveHeaders [linux]	Test	modified	zeros3_df10_explicit_headers_linux_test.go	zeros3_df10_explicit_headers_linux_test.go	33	34	0->0	0->0	1
+TestDF11Development [linux]	Test	modified	zeros3_df11_linux_test.go	zeros3_df11_linux_test.go	5	6	0->0	0->0	1
+TestDF20Lifecycle [linux]	Test	modified	zeros3_df20_linux_test.go	zeros3_df20_linux_test.go	238	269	7->7	1->1	41
+TestDF21ConsolidateSmallPacks [linux]	Test	added		zeros3_df21_layout_linux_test.go	0	21	0->2	0->0	20
+TestDF21LocatorCorpusDedup [linux]	Test	added		zeros3_df21_locator_linux_test.go	0	82	0->5	0->1	83
+TestDF21LocatorRunRowFormat [linux]	Test	added		zeros3_df21_locator_linux_test.go	0	30	0->4	0->0	31
+TestDF21LocatorRunsCrashBeforeRename [linux]	Test	added		zeros3_df21_locator_linux_test.go	0	36	0->2	0->0	35
+TestDF21LocatorRunsDifferential [linux]	Test	added		zeros3_df21_locator_linux_test.go	0	125	0->9	0->0	124
+TestDF21LocatorRunsHostilePrefixes [linux]	Test	added		zeros3_df21_locator_linux_test.go	0	40	0->4	0->0	41
+TestDF21LocatorRunsLifecycle [linux]	Test	added		zeros3_df21_locator_linux_test.go	0	113	0->4	0->0	114
+TestDF21LocatorRunsStalePack [linux]	Test	added		zeros3_df21_locator_linux_test.go	0	20	0->1	0->0	21
+TestDF21ReadPanel [linux]	Test	added		zeros3_df21_layout_linux_test.go	0	26	0->1	0->1	27
+TestDF21Scale [linux]	Test	added		zeros3_df21_scale_linux_test.go	0	95	0->1	0->1	94
+TestRepWireCorruptionMatrix	Test	modified	zeros3_rep_test.go	zeros3_rep_test.go	68	68	7->7	0->0	2
+TestRepWireKindNumbers	Test	modified	zeros3_rep_test.go	zeros3_rep_test.go	17	17	3->3	0->0	4
+b9GoBinaries	helper	modified	zeros3_b9_test.go	zeros3_b9_test.go	37	38	0->0	1->1	3
+b9Toolchain	helper	added		zeros3_b9_test.go	0	6	0->0	0->0	7
+df10Inputs [linux]	helper	modified	zeros3_df10_linux_test.go	zeros3_df10_linux_test.go	28	37	1->2	1->2	11
+df10RequireFixtures [linux]	helper	added		zeros3_df10_linux_test.go	0	6	0->0	0->1	7
+df18Ingest [linux]	helper	modified	zeros3_df18_linux_test.go	zeros3_df18_linux_test.go	94	103	1->1	0->0	11
+df20Place [linux]	helper	modified	zeros3_df20_linux_test.go	zeros3_df20_linux_test.go	9	10	1->1	0->0	5
+df21Class [linux]	helper	added		zeros3_df21_layout_linux_test.go	0	11	0->0	0->0	12
+df21Coalesce [linux]	helper	added		zeros3_df21_layout_linux_test.go	0	18	0->0	0->0	19
+df21Copies [linux]	helper	added		zeros3_df21_locator_linux_test.go	0	13	0->0	0->0	14
+df21Exact [linux]	helper	added		zeros3_df21_locator_linux_test.go	0	51	0->7	0->0	52
+df21LocatorRow [linux]	helper	added		zeros3_df21_scale_linux_test.go	0	19	0->0	0->0	20
+df21Native [linux]	helper	added		zeros3_df21_locator_linux_test.go	0	16	0->1	0->0	17
+df21ObjectDiff [linux]	helper	added		zeros3_df21_layout_linux_test.go	0	27	0->0	0->0	28
+df21Objects [linux]	helper	added		zeros3_df21_layout_linux_test.go	0	13	0->0	0->0	14
+df21Open [linux]	helper	added		zeros3_df21_locator_linux_test.go	0	7	0->0	0->0	8
+df21ReadSummary [linux]	helper	added		zeros3_df21_layout_linux_test.go	0	35	0->0	0->0	36
+df21Resident [linux]	helper	added		zeros3_df21_locator_linux_test.go	0	6	0->0	0->0	7
+df21Same [linux]	helper	added		zeros3_df21_locator_linux_test.go	0	19	0->3	0->0	20
+df21Topology [linux]	helper	added		zeros3_df21_layout_linux_test.go	0	68	0->0	0->0	69
+df21TraceReads [linux]	helper	added		zeros3_df21_layout_linux_test.go	0	73	0->1	0->1	72
+df21WriteTrace [linux]	helper	added		zeros3_df21_layout_linux_test.go	0	14	0->0	0->0	15
+fb01rSealFor	helper	modified	zeros3_fb01r_x14_test.go	zeros3_fb01r_x14_test.go	16	29	1->1	0->0	23

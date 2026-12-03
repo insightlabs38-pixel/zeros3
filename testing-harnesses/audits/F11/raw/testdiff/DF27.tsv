@@ -1,0 +1,22 @@
+func	kind	status	old_file	new_file	old_lines	new_lines	fails	skips	changed_lines
+(*df20Client).doHeaders	helper	added		zeros3_df27_linux_test.go	0	20	0->1	0->0	21
+(*df27Clock).add	helper	added		zeros3_df27_test.go	0	1	0->0	0->0	2
+(*df27Clock).now	helper	added		zeros3_df27_test.go	0	1	0->0	0->0	2
+TestDF27Foreground	Test	added		zeros3_df27_linux_test.go	0	141	0->3	0->1	142
+TestDF27KeptRecordDepth	Test	added		zeros3_df27_test.go	0	46	0->2	0->0	47
+TestDF27Lifecycle	Test	added		zeros3_df27_linux_test.go	0	147	0->4	0->1	146
+TestDF27OnlineOptimizeChurn	Test	added		zeros3_df27_test.go	0	133	0->8	0->0	132
+TestDF27SchedulerRules	Test	added		zeros3_df27_test.go	0	118	0->21	0->0	117
+TestDF27ShutdownDuringSlice	Test	added		zeros3_df27_test.go	0	50	0->4	0->0	51
+TestDF27SweepRemoteStaging	Test	added		zeros3_df27_test.go	0	19	0->2	0->0	20
+TestF7FeatureFloorTransientRead	Test	added		zeros3_f7_feature_test.go	0	82	0->3	0->0	81
+TestF8RemoteCollectFailsClosed	Test	added		zeros3_f8_collect_test.go	0	74	0->11	0->0	75
+df27CacheAlloc	helper	added		zeros3_df27_linux_test.go	0	14	0->0	0->0	15
+df27Drain	helper	added		zeros3_df27_test.go	0	19	0->1	0->0	20
+df27Sched	helper	added		zeros3_df27_test.go	0	6	0->0	0->0	7
+df27Store	helper	added		zeros3_df27_test.go	0	13	0->0	0->0	14
+df27Take	helper	added		zeros3_df27_test.go	0	5	0->0	0->0	6
+f7Emit	helper	added		zeros3_f7_feature_test.go	0	4	0->0	0->0	5
+f8RemoteKeys	helper	added		zeros3_f8_collect_test.go	0	12	0->2	0->0	13
+flipFirstByte	helper	added		zeros3_f8_collect_test.go	0	16	0->3	0->0	17
+mustRename	helper	added		zeros3_f8_collect_test.go	0	6	0->1	0->0	7

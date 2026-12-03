@@ -1,0 +1,58 @@
+func	kind	status	old_file	new_file	old_lines	new_lines	fails	skips	changed_lines
+(*df23Receipts).add	helper	added		zeros3_df23_bench_test.go	0	12	0->1	0->0	13
+(df22Config).apply	helper	modified	zeros3_df22_bench_linux_test.go	zeros3_df22_bench_linux_test.go	8	11	0->0	0->0	3
+BenchmarkB5DecodeWhole	Benchmark	modified	zeros3_b5_test.go	zeros3_b5_test.go	23	23	1->1	0->0	2
+BenchmarkDF23LZRCDecode	Benchmark	added		zeros3_df23dec_test.go	0	35	0->1	0->1	36
+FuzzDF23LZRCDecode	Fuzz	added		zeros3_df23_codec_test.go	0	12	0->0	0->0	13
+FuzzDF23ReadIndex	Fuzz	added		zeros3_df23_test.go	0	22	0->2	0->0	23
+TestB5EncodeBlockedRule	Test	modified	zeros3_b5_test.go	zeros3_b5_test.go	23	23	3->3	0->0	2
+TestDF23BenchCodecs	Test	added		zeros3_df23_bench_test.go	0	83	0->1	0->1	82
+TestDF23BenchCold	Test	added		zeros3_df23_cold_linux_test.go	0	24	0->0	0->1	25
+TestDF23BenchConcurrent	Test	added		zeros3_df23_cold_linux_test.go	0	68	0->2	0->1	69
+TestDF23BenchDict	Test	added		zeros3_df23_bench_test.go	0	128	0->4	0->1	129
+TestDF23BenchDiskCache	Test	added		zeros3_df23_cold_linux_test.go	0	77	0->2	0->1	78
+TestDF23BenchEntropy	Test	added		zeros3_df23_bench_test.go	0	62	0->1	0->1	63
+TestDF23ColdManifestsSeparate	Test	added		zeros3_df23_test.go	0	51	0->9	0->0	52
+TestDF23DiskCacheCorruption	Test	added		zeros3_df23_test.go	0	37	0->3	0->0	38
+TestDF23DiskCacheEviction	Test	added		zeros3_df23_test.go	0	11	0->1	0->0	12
+TestDF23DiskCacheRestart	Test	added		zeros3_df23_test.go	0	18	0->2	0->0	19
+TestDF23DiskCacheTorn	Test	added		zeros3_df23_test.go	0	22	0->2	0->0	23
+TestDF23HelperProcess	Test	added		zeros3_df23_test.go	0	16	0->1	0->0	17
+TestDF23LZRCRefusesDamage	Test	added		zeros3_df23_codec_test.go	0	35	0->4	0->0	36
+TestDF23LZRCRoundTrip	Test	added		zeros3_df23_codec_test.go	0	18	0->0	0->0	17
+TestDF23MakeStore	Test	added		zeros3_df23_codec_test.go	0	10	0->1	0->1	11
+TestDF23NativeColdRoundTrip	Test	added		zeros3_df23_codec_test.go	0	55	0->8	0->0	56
+TestDF23NativeDamage	Test	added		zeros3_df23_codec_test.go	0	67	0->7	0->0	68
+TestDF23NativeFeatureGate	Test	added		zeros3_df23_codec_test.go	0	28	0->4	0->0	29
+TestDF23NativePricedByDeflate	Test	added		zeros3_df23_codec_test.go	0	15	0->2	0->0	16
+TestDF23NativeRemoteSpans	Test	added		zeros3_df23_codec_test.go	0	29	0->2	0->0	30
+TestDF23ReadIndexParse	Test	added		zeros3_df23_test.go	0	24	0->3	0->0	25
+TestDF23RebalanceRecodeOffload	Test	added		zeros3_df23_test.go	0	87	0->17	0->0	86
+TestDF23RecodeCrashCuts	Test	added		zeros3_df23_test.go	0	35	0->5	0->0	36
+TestDF23RemoteSpanBlocked	Test	added		zeros3_df23_test.go	0	32	0->5	0->0	33
+TestDF23RemoteSpanFaults	Test	added		zeros3_df23_test.go	0	52	0->5	0->0	51
+TestDF23RemoteSpanRaw	Test	added		zeros3_df23_test.go	0	48	0->5	0->0	47
+df22Configs	helper	modified	zeros3_df22_bench_linux_test.go	zeros3_df22_bench_linux_test.go	23	24	0->0	0->0	1
+df23Chunks	helper	added		zeros3_df23_bench_test.go	0	8	0->0	0->0	9
+df23Codecs	helper	added		zeros3_df23_codec_test.go	0	13	0->0	0->0	14
+df23Coders	helper	added		zeros3_df23_bench_test.go	0	26	0->0	0->0	27
+df23ColdEncoding	helper	added		zeros3_df23_cold_linux_test.go	0	8	0->0	0->0	9
+df23ColdFixture	helper	added		zeros3_df23_cold_linux_test.go	0	94	0->9	0->0	93
+df23ColdPack	helper	added		zeros3_df23_codec_test.go	0	12	0->1	0->0	13
+df23ColdReads	helper	added		zeros3_df23_cold_linux_test.go	0	81	0->2	0->0	82
+df23Corpus	helper	added		zeros3_df23_bench_test.go	0	24	0->2	0->1	25
+df23DiskStore	helper	added		zeros3_df23_test.go	0	9	0->0	0->0	10
+df23Entropy	helper	added		zeros3_df23_bench_test.go	0	16	0->0	0->0	17
+df23History	helper	added		zeros3_df23_test.go	0	29	0->4	0->0	30
+df23Inputs	helper	added		zeros3_df23_codec_test.go	0	26	0->0	0->0	27
+df23Native	helper	added		zeros3_df23_codec_test.go	0	15	0->2	0->0	16
+df23NativeObjs	helper	added		zeros3_df23_codec_test.go	0	3	0->0	0->0	4
+df23Offload	helper	added		zeros3_df23_test.go	0	19	0->3	0->0	20
+df23Ranges	helper	added		zeros3_df23_test.go	0	26	0->2	0->0	27
+df23ResetCaches	helper	added		zeros3_df23_cold_linux_test.go	0	10	0->0	0->0	11
+df23ResetCachesMem	helper	added		zeros3_df23_test.go	0	9	0->0	0->0	10
+df23Restart	helper	added		zeros3_df23_test.go	0	16	0->2	0->0	17
+df23RoundTrip	helper	added		zeros3_df23_codec_test.go	0	22	0->3	0->0	23
+df23TrainDict	helper	added		zeros3_df23_bench_test.go	0	18	0->0	0->0	19
+newDF22Remote	helper	modified	zeros3_df22_remote_test.go	zeros3_df22_remote_test.go	18	22	2->2	0->0	4
+openDF23Receipts	helper	added		zeros3_df23_bench_test.go	0	15	0->0	0->1	16
