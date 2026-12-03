@@ -39,6 +39,18 @@ faster (grep 34→24, TypeScript 16→13 ms). yq at depth 2 is 2.2x slower, the 
 GET panel reads only each family's current version, which is a pin in both lanes, so it is noise. Two
 runs flipped, and that rule was replaced before holdout ([FROZEN](FROZEN.md)).
 
+## Contract changes
+
+- **The plan is an upper bound for LZRC-framed deltas.** The B8 and B10 tests require the optimizer's
+  materialized model to equal its plan exactly. With LZRC frames the realized model is smaller (B10 by
+  746 B, B8 by 14 B; yq lanes by about 0.5 MB). Those two tests now pin DEFLATE frames, where equality
+  still holds exactly. `TestDF29LZRCFrameLifecycle` requires model < plan when LZRC frames publish. The
+  planner chooses with DEFLATE prices: an option that only LZRC would make worthwhile is not taken.
+- `TestDF21LocatorRunsLifecycle` failed intermittently: 1 in 20 runs on the DF28 binary, 4 in 20 on DF29.
+  A PUT is visible before the test records it as acknowledged, so a concurrent GET could return a body
+  the reader did not expect yet. The test now also accepts the body in flight; any body never written
+  still fails it (0 in 20 after the change). No engine path of DF29 is involved (hot DEFLATE packs).
+
 ## Negative and limiting results
 
 - **Coder speed:** LZRC already matches liblzma at the same settings. Decode: TypeScript 66 vs 88 MB/s,
@@ -56,8 +68,8 @@ See [raw/qualification.txt](raw/qualification.txt).
 ## Handoffs (DF30 and later)
 
 1. Windowed records >32 MiB: residuals and LZRC frames (F9-005; caniuse SQLite unchanged here).
-2. Depth-2 LZRC replay cost: price nested frame decode in the planner's read model, or keep LZRC frames
-   off for bases of deltas. Share one cached frame set per body across a read.
+2. Price LZRC frames exactly at plan time for the chosen options (restores model == plan). Price nested
+   frame decode in the read model, or keep LZRC frames off for the bases of deltas (depth-2 cost).
 3. Shared per-record program context (F9-010), 128 KiB cold records (F9-008), LZRC prefix fetch (F13-005).
    F15's COVER cold dictionary patch (no format change) was not evaluated here.
 4. Cache canonical .tgz recipes (F9-006). The DF23 clustered raw sparse read and saturated-link
