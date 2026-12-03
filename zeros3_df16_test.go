@@ -563,6 +563,7 @@ func df16Policy(dict, coding bool, alt bool) OptimizePolicy {
 	p := OptimizePolicy{AuthPolicy: AuthPolicy{Apply: true, Order: "oldest", MaxDepth: 2, MaxBases: 2, MinSaving: .05}, Profile: "archive", Locality: []int{0}}
 	p.DeltaDict, p.DeltaCoding = dict, coding
 	p.noLZRCFrames = true // the version-2 envelope under test (DF29 LZRC frames would make it version 4)
+	p.noResidual = true   // and DF30's demoted residual frames outcode its primed frames on this history
 	if alt {
 		p.FrameAltSpan, p.FrameAltProgram = 512<<10, 32<<10
 	}

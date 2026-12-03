@@ -131,17 +131,17 @@ import (
 //    54463    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
 //    55335    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //    74549    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    85192    Global representation-graph optimization: closure cost, search, transitions (B6)
-//    91170    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//    91924    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//    92889    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//    94057    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//    95001    Verified decoded-window cache (B9)
-//    97287    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//    98577    Windowed and estimated similarity deltas (extracted dcore)
-//   100414    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   108490    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   114762    CLI dispatch, HTTP server/startup, and main
+//    85251    Global representation-graph optimization: closure cost, search, transitions (B6)
+//    91239    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//    91993    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//    92958    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//    94126    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//    95070    Verified decoded-window cache (B9)
+//    97356    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//    98646    Windowed and estimated similarity deltas (extracted dcore)
+//   100674    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   108754    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   115026    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -75107,7 +75107,7 @@ func xdEncodeExt(bases []xdSrc, ops []xdOp, target []byte, sum [32]byte, frameSp
 	payloads := make([][]byte, len(frames))
 	ver := byte(xdVersion)
 	for i := range frames {
-		modes[i], payloads[i] = xdFramePayload(&frames[i], srcs, idx, o.coding, o.resid)
+		modes[i], payloads[i] = xdFramePayload(&frames[i], target[frames[i].tpos:frames[i].tpos+frames[i].span], srcs, xdSrcsAt(srcs), func(b int) int64 { return int64(len(srcs[b])) }, idx, o.coding, o.resid)
 		if modes[i]&xdModeResid != 0 {
 			ver = xdVersionResid
 		} else if modes[i] > 1 && ver == xdVersion {
@@ -75188,39 +75188,49 @@ func xdResidReach(t, b []byte, back bool) int {
 	return best
 }
 
+// xdBaseAt returns base b's bytes [off, off+n), cut short at the base's end (off is at most its size).
+type xdBaseAt func(b int, off, n int64) []byte
+
+// xdSrcsAt is xdBaseAt over in-memory bases.
+func xdSrcsAt(srcs [][]byte) xdBaseAt {
+	return func(b int, off, n int64) []byte { return srcs[b][off:min(off+n, int64(len(srcs[b])))] }
+}
+
 // xdResidProgram is the frame's split, shift-coded program with each literal's ends turned into residual
 // copies that continue the neighbouring copies' diagonals (xdModeResid), or nil when no literal has one.
-// Work is linear in the frame's literal bytes.
-func xdResidProgram(f *xdEncFrame, srcs [][]byte) []byte {
-	ops := make([]xdOp, 0, len(f.ops)+8)
+// Work and base reads are linear in the frame's literal bytes.
+func xdResidProgram(fops []xdOp, at xdBaseAt, size func(b int) int64) []byte {
+	ops := make([]xdOp, 0, len(fops)+8)
 	any := false
-	for i, op := range f.ops {
+	for i, op := range fops {
 		if op.base >= 0 {
 			ops = append(ops, op)
 			continue
 		}
 		lit, lf, lb := op.lit, 0, 0
 		var p, nx xdOp
-		if i > 0 && f.ops[i-1].base >= 0 {
-			p = f.ops[i-1]
-			if e := p.off + p.n; e < int64(len(srcs[p.base])) {
-				lf = xdResidReach(lit, srcs[p.base][e:], false)
+		var fwd, back []byte // base bytes after the previous copy and before the next one
+		if i > 0 && fops[i-1].base >= 0 {
+			p = fops[i-1]
+			if e := p.off + p.n; e < size(p.base) {
+				fwd = at(p.base, e, int64(len(lit)))
+				lf = xdResidReach(lit, fwd, false)
 			}
 		}
-		if i+1 < len(f.ops) && f.ops[i+1].base >= 0 {
-			nx = f.ops[i+1]
-			lb = xdResidReach(lit[lf:], srcs[nx.base][:nx.off], true)
+		if i+1 < len(fops) && fops[i+1].base >= 0 {
+			nx = fops[i+1]
+			s := max(0, nx.off-int64(len(lit)-lf))
+			back = at(nx.base, s, nx.off-s)
+			lb = xdResidReach(lit[lf:], back, true)
 		}
 		if lf > 0 {
-			e := p.off + p.n
-			ops = append(ops, xdOp{tpos: op.tpos, n: int64(lf), base: p.base, off: e, res: xdResidual(lit[:lf], srcs[p.base][e:])})
+			ops = append(ops, xdOp{tpos: op.tpos, n: int64(lf), base: p.base, off: p.off + p.n, res: xdResidual(lit[:lf], fwd)})
 		}
 		if mid := len(lit) - lf - lb; mid > 0 {
 			ops = append(ops, xdOp{tpos: op.tpos + int64(lf), n: int64(mid), base: -1, lit: lit[lf : lf+mid]})
 		}
 		if lb > 0 {
-			s := nx.off - int64(lb)
-			ops = append(ops, xdOp{tpos: op.tpos + int64(len(lit)-lb), n: int64(lb), base: nx.base, off: s, res: xdResidual(lit[len(lit)-lb:], srcs[nx.base][s:])})
+			ops = append(ops, xdOp{tpos: op.tpos + int64(len(lit)-lb), n: int64(lb), base: nx.base, off: nx.off - int64(lb), res: xdResidual(lit[len(lit)-lb:], back[len(back)-lb:])})
 		}
 		any = any || lf+lb > 0
 	}
@@ -75257,6 +75267,43 @@ func xdResidProgram(f *xdEncFrame, srcs [][]byte) []byte {
 	return append(append(p, lits...), head...)
 }
 
+// xdDemoteBelow is the copy length under which xdDemote turns an off-diagonal copy into literal bytes
+// (DF30, frozen on the dev panel: 64 was best or within 1% of best on every dev pair, 16 changed nothing).
+const xdDemoteBelow = 64
+
+// xdDemote is the frame's ops (tgt holds the frame's target bytes, starting at tpos) with every copy
+// shorter than xdDemoteBelow that leaves the previous copy's diagonal (base and off - tpos) made literal and
+// merged with its neighbouring literals, or nil when there is none. A dense matcher finds short copies
+// elsewhere in the base inside a region that changed in place; as literals, residual extension can carry the
+// surrounding diagonal across them (xdResidProgram). The caller keeps whichever coded program is smaller.
+func xdDemote(ops []xdOp, tgt []byte, tpos int64) []xdOp {
+	var out []xdOp
+	pb, pd := -1, int64(0)
+	any := false
+	for _, o := range ops {
+		if o.base >= 0 {
+			if d := o.off - o.tpos; o.n < xdDemoteBelow && pb >= 0 && (o.base != pb || d != pd) {
+				o, any = xdOp{tpos: o.tpos, n: o.n, base: -1}, true
+			} else {
+				pb, pd = o.base, d
+			}
+		}
+		if o.base < 0 {
+			if k := len(out); k > 0 && out[k-1].base < 0 {
+				out[k-1].n += o.n
+				o = out[k-1]
+				out = out[:k-1]
+			}
+			o.lit = tgt[o.tpos-tpos : o.tpos-tpos+o.n]
+		}
+		out = append(out, o)
+	}
+	if !any {
+		return nil
+	}
+	return out
+}
+
 // xdResidual is t minus b, bytewise modulo 256 (len(t) bytes; b is at least as long).
 func xdResidual(t, b []byte) []byte {
 	r := make([]byte, len(t))
@@ -75278,7 +75325,7 @@ func xdDeflateDict(b, dict []byte) []byte {
 // xdFramePayload picks a frame's mode and payload: the version-1 frame, then (coding) shift-coded inline
 // and split programs, then (idx) the best plain program and the split one primed with each candidate
 // dictionary. Only a strictly smaller payload replaces the incumbent.
-func xdFramePayload(f *xdEncFrame, srcs [][]byte, idx *xdDictIndex, coding, resid bool) (byte, []byte) {
+func xdFramePayload(f *xdEncFrame, tgt []byte, srcs [][]byte, at xdBaseAt, size func(int) int64, idx *xdDictIndex, coding, resid bool) (byte, []byte) {
 	mode, best := byte(0), f.prog
 	if z := xdDeflate(f.prog, 6); len(z) < len(f.prog) {
 		mode, best = xdModeDeflate, z
@@ -75306,9 +75353,16 @@ func xdFramePayload(f *xdEncFrame, srcs [][]byte, idx *xdDictIndex, coding, resi
 		}
 	}
 	if resid && len(f.lits) > 0 {
-		if p := xdResidProgram(f, srcs); p != nil {
+		if p := xdResidProgram(f.ops, at, size); p != nil {
 			if z := xdDeflate(p, 6); len(z) < len(best) {
 				mode, best = xdModeResid|xdModeSplit|xdModeShift|xdModeDeflate, z
+			}
+		}
+		if ops := xdDemote(f.ops, tgt, f.tpos); ops != nil {
+			if p := xdResidProgram(ops, at, size); p != nil {
+				if z := xdDeflate(p, 6); len(z) < len(best) {
+					mode, best = xdModeResid|xdModeSplit|xdModeShift|xdModeDeflate, z
+				}
 			}
 		}
 	}
@@ -77439,7 +77493,7 @@ func (c *authCtx) newDelta(rec *authRecord, depth int) (authBody, error) {
 	blob := newPieceSeq(c, rec.Pieces)
 	if blob.size >= 4 {
 		var magic [4]byte
-		if _, err := blob.ReadAt(magic[:], 0); err == nil && (string(magic[:]) == wMagicZW1 || string(magic[:]) == wMagicZW2) {
+		if _, err := blob.ReadAt(magic[:], 0); err == nil && (string(magic[:]) == wMagicZW1 || string(magic[:]) == wMagicZW2 || string(magic[:]) == wMagicZW3) {
 			return c.newWindowed(rec, blob, depth)
 		}
 		if string(magic[:]) == ncNumcore_zMagic {
@@ -77636,6 +77690,7 @@ func (d *authDeltaBody) ReadAt(p []byte, off int64) (int, error) {
 const (
 	wMagicZW1        = "ZW1\x00"
 	wMagicZW2        = "ZW2\x00" // ZW1 with restartable program segments; stores holding one carry authZW2Feature
+	wMagicZW3        = "ZW3\x00" // ZW2 with XD-coded segments (DF30); stores holding one carry authZW3Feature
 	authWinMaxWindow = 64 << 20  // largest frame a record may declare
 	authMinWindowKiB = 64
 	authMaxWindowKiB = 1024
@@ -78707,6 +78762,7 @@ type AuthPolicy struct {
 	FrameAltProgram int64 `json:"frame_alt_program,omitempty"`
 	noResidual      bool  // DF25 ablation: exact copies only (residual copies are otherwise tried in every frame)
 	noLZRCFrames    bool  // DF29 ablation: delta frames use DEFLATE only
+	noWindowCoding  bool  // DF30 ablation: windowed deltas are written as ZW2 (no XD-coded segments)
 	cache           *authPlanCache
 	similarity      *authSimilarityQuery
 }
@@ -80961,6 +81017,7 @@ func (m *authMigrator) processWindowed(i int, o *authObj, plan AuthPlan, finish 
 	defer base.close()
 	wp := configuredAuthWParams(pol.workers(), bo.man.TotalLength,
 		authWindowTuning{windowKiB: pol.WindowKiB, segmentKiB: pol.SegmentKiB})
+	wp.Coded, wp.Resid = !pol.noWindowCoding, !pol.noResidual
 	defer debug.FreeOSMemory() // the anchor table and page caches are dead once this object is done
 	idx, err := dwDcoreBuildWIndex(base, bo.man.TotalLength, wp.Anchor, wp.Workers, &bo.sha)
 	if err != nil {
@@ -81800,7 +81857,7 @@ func (s *Store) AuthorityCaps() AuthCaps {
 	return AuthCaps{
 		Version: authXferVersion, StoreFormat: storeFormatVersionSupported, MaxDepth: authHardDepth,
 		Forms:    []string{"pin", "rep", "delta"},
-		Features: []string{authHardFeature, authStreamFeature, authZN7Feature, authIQ3Feature, authZW2Feature, authXD2Feature, authXD3Feature, authXD4Feature, authSeekFeature, authReachFeature, authCanonFeature, authExeFeature, spliceFeature, bitPatchFeature, deflateTranslateFeature, deflateTranslateRelativeFeature},
+		Features: []string{authHardFeature, authStreamFeature, authZN7Feature, authIQ3Feature, authZW2Feature, authXD2Feature, authXD3Feature, authXD4Feature, authZW3Feature, authSeekFeature, authReachFeature, authCanonFeature, authExeFeature, spliceFeature, bitPatchFeature, deflateTranslateFeature, deflateTranslateRelativeFeature},
 	}
 }
 
@@ -81940,6 +81997,8 @@ func (s *Store) authorityClosureFor(sha [32]byte, dst AuthCaps, destHas func([32
 			case wMagicZW1:
 			case wMagicZW2:
 				addFeature(authZW2Feature)
+			case wMagicZW3:
+				addFeature(authZW3Feature)
 			case xdMagic:
 				switch header[4] {
 				case xdVersion:
@@ -88000,8 +88059,10 @@ func (g *rgGraph) memOpts(ctx context.Context, m *authMigrator, v int32, cs rgCa
 // (B7: one anchor per AnchorBytes, at most 8 Mi anchors, a 128 MiB table): matching between sparse
 // anchors misses short and shifted matches that the continuation probes cannot reach.
 func (g *rgGraph) wparams(baseSize int64) dwDcoreWParams {
-	return configuredAuthWParams(g.pol.workers(), baseSize,
+	wp := configuredAuthWParams(g.pol.workers(), baseSize,
 		authWindowTuning{anchorBytes: g.pol.AnchorBytes, segmentKiB: max(0, g.pol.SegmentKiB)})
+	wp.Coded, wp.Resid = !g.pol.noWindowCoding, !g.pol.noResidual
+	return wp
 }
 
 const rgMaxAnchors = 8 << 20
@@ -89878,7 +89939,7 @@ func (s *Store) newPlanCache(pol OptimizePolicy) *rgPlanCache {
 	}
 	h := sha256.New()
 	fmt.Fprintf(h, "%s\x00%x\x00%s\x00%v\x00", rgPlanCacheVersion, exe, js, []any{pol.Region, pol.noZip, pol.canonNoDelta,
-		pol.spliceNoRep, pol.spliceNoPage, pol.spliceNoDelta, pol.spliceAll, pol.survivorCDC, pol.noRestrictedStart, pol.recordBlock, pol.recordGroup, pol.noResidual})
+		pol.spliceNoRep, pol.spliceNoPage, pol.spliceNoDelta, pol.spliceAll, pol.survivorCDC, pol.noRestrictedStart, pol.recordBlock, pol.recordGroup, pol.noResidual, pol.noWindowCoding})
 	c := &rgPlanCache{dir: filepath.Join(s.root, rgPlanCacheDir), budget: rgPlanCacheBudget, start: time.Now(), used: map[string]bool{}}
 	if n, err := strconv.ParseInt(os.Getenv("ZEROS3_PLAN_CACHE"), 10, 64); err == nil && n >= 0 {
 		c.budget = n << 20
@@ -91069,6 +91130,14 @@ func (g *rgGraph) encodeFor(ctx context.Context, nd *rgNode, o *rgOpt, rep *Opti
 		}
 		if sha256.Sum256(w.b) != o.sum {
 			return nil, errors.New("windowed re-encoding differs from the plan")
+		}
+		if g.pol.xdLZRC() {
+			r := &rgBlob{}
+			if ok, err := dwDcoreWLZRCRecode(r, w.b, g.pol.WholeWeight, g.pol.ReadWeight); err != nil {
+				return nil, err
+			} else if ok {
+				return g.writeBlob(ctx, r.b, r.finish())
+			}
 		}
 		return g.writeBlob(ctx, w.b, w.finish())
 	}
@@ -99322,6 +99391,11 @@ const (
 	// ZW2 is ZW1 whose frames are all mode 2: programs split into restartable segments (see segmentFrame).
 	dwDcore_w2Magic        = "ZW2\x00"
 	dwDcore_w2TrailerMagic = "ZW2T"
+	// ZW3 (DF30) is ZW2 whose segments are XD frame programs over the one base (section 16e, version-4
+	// envelope rules without dictionaries): shift-coded copies, split literals, residual copies, and
+	// DEFLATE or LZRC coding. A segment's mode byte is its XD frame mode.
+	dwDcore_w3Magic        = "ZW3\x00"
+	dwDcore_w3TrailerMagic = "ZW3T"
 	dwDcoreWMaxSegments    = 1 << 12 // per frame
 	dwDcore_wTrailerLen    = 4 + 8 + 8 + 4 + 8
 	// WMaxFrames bounds the frame table a hostile record can request.
@@ -99336,7 +99410,9 @@ type dwDcoreWParams struct {
 	PageSize   int   // base read granularity (bytes)
 	CachePages int   // base pages cached per worker
 	Workers    int
-	Locality   int // B6: prefer COPY sources near the previous one by this many bytes (0 = off)
+	Locality   int  // B6: prefer COPY sources near the previous one by this many bytes (0 = off)
+	Coded      bool // DF30: segments are XD-coded programs (ZW3); needs Segment
+	Resid      bool // DF30: ZW3 segments may hold residual copies
 }
 
 // DefaultWParams: 4 MiB frames, 64 KiB pages x 256 (16 MiB) per worker, a 4 Mi
@@ -99736,8 +99812,12 @@ func dwDcoreWEncode(dst io.Writer, target io.ReaderAt, tsize int64, base io.Read
 		return st, dwDcoreErrParams
 	}
 	segmented := wp.Segment > 0 && wp.Segment < wp.Window
+	coded := segmented && wp.Coded
 	magic, trailer := dwDcore_wMagic, dwDcore_wTrailerMagic
-	if segmented {
+	switch {
+	case coded:
+		magic, trailer = dwDcore_w3Magic, dwDcore_w3TrailerMagic
+	case segmented:
 		magic, trailer = dwDcore_w2Magic, dwDcore_w2TrailerMagic
 	}
 	if _, err := dst.Write([]byte(magic)); err != nil {
@@ -99750,6 +99830,7 @@ func dwDcoreWEncode(dst io.Writer, target io.ReaderAt, tsize int64, base io.Read
 	offset := int64(len(dwDcore_wMagic))
 	type job struct {
 		n    int
+		at   int64 // target offset of the frame
 		buf  []byte
 		done chan struct{}
 		rec  dwDcore_frameRec
@@ -99790,10 +99871,23 @@ func dwDcoreWEncode(dst io.Writer, target io.ReaderAt, tsize int64, base io.Read
 					}
 				}
 				j.rec = dwDcore_frameRec{tlen: int64(j.n), sum: sha256.Sum256(j.buf[:j.n])}
-				if segmented {
+				switch {
+				case coded:
 					j.rec.mode = 2
-					j.out, j.unit = dwDcore_segmentFrame(ops, int64(j.n), wp.Segment)
-				} else {
+					j.out, j.unit = dwDcore_segmentFrame(ops, int64(j.n), wp.Segment, func(seg []dwDcoreOp, start, end int64) (byte, []byte) {
+						return dwDcore_codedSegment(seg, j.buf[:j.n], j.at+start, end-start, v, bsize, wp.Resid)
+					})
+					if v.err != nil {
+						j.err = v.err
+						close(j.done)
+						continue
+					}
+				case segmented:
+					j.rec.mode = 2
+					j.out, j.unit = dwDcore_segmentFrame(ops, int64(j.n), wp.Segment, func(seg []dwDcoreOp, _, _ int64) (byte, []byte) {
+						return dwDcore_packProgram(dwDcore_buildFrameProgram(seg))
+					})
+				default:
 					j.rec.mode, j.out = dwDcore_packProgram(dwDcore_buildFrameProgram(ops))
 					j.unit = []int64{int64(len(j.out))}
 				}
@@ -99842,7 +99936,7 @@ func dwDcoreWEncode(dst io.Writer, target io.ReaderAt, tsize int64, base io.Read
 	for w := int64(0); w < nwin && readErr == nil; w++ {
 		j := &job{done: make(chan struct{})}
 		j.buf = pool.Get().([]byte)
-		j.n = int(min(wp.Window, tsize-w*wp.Window))
+		j.n, j.at = int(min(wp.Window, tsize-w*wp.Window)), w*wp.Window
 		if _, err := dwDcore_readFull(target, j.buf[:j.n], w*wp.Window); err != nil {
 			readErr = err
 			pool.Put(j.buf)
@@ -99862,12 +99956,28 @@ func dwDcoreWEncode(dst io.Writer, target io.ReaderAt, tsize int64, base io.Read
 	if wrErr != nil {
 		return st, wrErr
 	}
-	// Table: base identity, target identity, frames.
+	var sum [32]byte
+	copy(sum[:], whole.Sum(nil))
+	tail, err := dwDcore_writeTable(dst, al, trailer, idx.SHA, bsize, tsize, sum, recs, offset)
+	if err != nil {
+		return st, err
+	}
+	st.Frames = len(recs)
+	st.TargetBytes = tsize
+	st.RecordBytes = offset + tail
+	st.IndexAnchors = idx.Anchors
+	st.BaseReadBytes += idx.BuildReads
+	return st, nil
+}
+
+// writeTable writes a windowed record's frame table (base identity, target identity, frames) and trailer;
+// the frame payloads end at offset. It returns the bytes written.
+func dwDcore_writeTable(dst io.Writer, al dwDcore_aligner, trailer string, baseSHA [32]byte, bsize, tsize int64, sum [32]byte, recs []dwDcore_frameRec, offset int64) (int64, error) {
 	var tbl []byte
-	tbl = append(tbl, idx.SHA[:]...)
+	tbl = append(tbl, baseSHA[:]...)
 	tbl = binary.AppendUvarint(tbl, uint64(bsize))
 	tbl = binary.AppendUvarint(tbl, uint64(tsize))
-	tbl = append(tbl, whole.Sum(nil)...)
+	tbl = append(tbl, sum[:]...)
 	tbl = binary.AppendUvarint(tbl, uint64(len(recs)))
 	for _, r := range recs {
 		tbl = binary.AppendUvarint(tbl, uint64(r.tlen))
@@ -99885,17 +99995,92 @@ func dwDcoreWEncode(dst io.Writer, target io.ReaderAt, tsize int64, base io.Read
 		al.align(int64(len(tbl)) + dwDcore_wTrailerLen)
 	}
 	if _, err := dst.Write(tbl); err != nil {
-		return st, err
+		return 0, err
 	}
 	if _, err := dst.Write(tr[:]); err != nil {
-		return st, err
+		return 0, err
 	}
-	st.Frames = len(recs)
-	st.TargetBytes = tsize
-	st.RecordBytes = offset + int64(len(tbl)) + dwDcore_wTrailerLen
-	st.IndexAnchors = idx.Anchors
-	st.BaseReadBytes += idx.BuildReads
-	return st, nil
+	return int64(len(tbl)) + dwDcore_wTrailerLen, nil
+}
+
+// dwDcoreWLZRCRecode writes to dst the ZW3 record blob with each segment whose program LZRC codes smaller
+// taking the LZRC payload when the bytes saved pay for the added decode at the read rates whole and sparse
+// (as xdLZRCRecode prices a frame; a sparse read decodes one segment). Every LZRC payload is decoded back
+// to its program before it is used. Programs, operations, frame digests and the target are unchanged, so
+// the record's planned (DEFLATE) size is an upper bound of the result. It returns false, writing nothing,
+// when blob is not ZW3 or no segment gains.
+func dwDcoreWLZRCRecode(dst io.Writer, blob []byte, whole, sparse float64) (bool, error) {
+	w, err := dwDcoreOpenWRecord(bytes.NewReader(blob), int64(len(blob)))
+	if err != nil || !w.coded {
+		return false, err
+	}
+	type seg struct {
+		dwDcore_seg
+		p []byte
+	}
+	frames := make([][]seg, len(w.frames))
+	changed := false
+	for i := range w.frames {
+		dir, err := w.segments(i)
+		if err != nil {
+			return false, err
+		}
+		for _, sg := range dir {
+			s := seg{sg, blob[sg.poff : sg.poff+sg.plen]}
+			if len(s.p) > xdLZRCMinPayload && sg.mode&xdModeLZRC == 0 {
+				prog := s.p
+				if sg.mode&xdModeDeflate != 0 {
+					if prog, err = xdInflateDict(s.p, nil, min(8*sg.tlen+(64<<10), xdMaxProgram)); err != nil {
+						return false, dwDcoreErrWindowFormat
+					}
+				}
+				us := xdLZRCDecodeNS * float64(len(prog)) / 1000
+				if z := xdLZRCPayload(prog, nil, len(s.p)); z != nil && float64(len(s.p)-len(z)) >= us*(whole+sparse*float64(sg.tlen)/float64(max(w.Size, 1))) {
+					if back, err := xdLZRCDecode(z, nil, int64(len(prog))); err == nil && bytes.Equal(back, prog) {
+						s.mode, s.p, changed = sg.mode&^xdModeDeflate|xdModeLZRC, z, true
+					}
+				}
+			}
+			frames[i] = append(frames[i], s)
+		}
+	}
+	if !changed {
+		return false, nil
+	}
+	if _, err := dst.Write([]byte(dwDcore_w3Magic)); err != nil {
+		return false, err
+	}
+	al, _ := dst.(dwDcore_aligner)
+	if al != nil {
+		al.align(-1)
+	}
+	offset := int64(len(dwDcore_w3Magic))
+	recs := slices.Clone(w.frames)
+	for i, segs := range frames {
+		dir := binary.AppendUvarint(nil, uint64(len(segs)))
+		for _, s := range segs {
+			dir = binary.AppendUvarint(dir, uint64(s.tlen))
+			dir = append(dir, s.mode)
+			dir = binary.AppendUvarint(dir, uint64(len(s.p)))
+		}
+		units := [][]byte{append(binary.AppendUvarint(nil, uint64(len(dir))), dir...)}
+		for _, s := range segs {
+			units = append(units, s.p)
+		}
+		recs[i].plen = 0
+		for _, u := range units {
+			if al != nil {
+				al.align(int64(len(u)))
+			}
+			if _, err := dst.Write(u); err != nil {
+				return false, err
+			}
+			recs[i].plen += int64(len(u))
+		}
+		offset += recs[i].plen
+	}
+	_, err = dwDcore_writeTable(dst, al, dwDcore_w3TrailerMagic, w.BaseSHA, w.BaseSize, w.Size, w.SHA, recs, offset)
+	return err == nil, err
 }
 
 var dwDcore_crcTab = crc32.MakeTable(crc32.Castagnoli)
@@ -99933,16 +100118,17 @@ func dwDcore_packProgram(prog []byte) (byte, []byte) {
 }
 
 // segmentFrame builds a mode-2 frame payload from frame-relative ops: the program is cut at every span bytes
-// of target (operations crossing a cut are split) and each segment is packed on its own, so a reader can
-// restart at any segment. The payload is the directory length, the directory (segment count, then target
-// length, mode and payload length of each) and the segment payloads. units are the directory and segments.
-func dwDcore_segmentFrame(ops []dwDcoreOp, tlen, span int64) (out []byte, units []int64) {
+// of target (operations crossing a cut are split) and each segment is packed on its own (pack gets its ops
+// and frame-relative bounds), so a reader can restart at any segment. The payload is the directory length,
+// the directory (segment count, then target length, mode and payload length of each) and the segment
+// payloads. units are the directory and segments.
+func dwDcore_segmentFrame(ops []dwDcoreOp, tlen, span int64, pack func(seg []dwDcoreOp, start, end int64) (byte, []byte)) (out []byte, units []int64) {
 	var dir []byte
 	var segs [][]byte
 	var cur []dwDcoreOp
 	start := int64(0)
 	cut := func(end int64) {
-		mode, p := dwDcore_packProgram(dwDcore_buildFrameProgram(cur))
+		mode, p := pack(cur, start, end)
 		dir = binary.AppendUvarint(dir, uint64(end-start))
 		dir = append(dir, mode)
 		dir = binary.AppendUvarint(dir, uint64(len(p)))
@@ -99977,6 +100163,46 @@ func dwDcore_segmentFrame(ops []dwDcoreOp, tlen, span int64) (out []byte, units 
 	return out, units
 }
 
+// codedSegment is the ZW3 form of one segment: its ops (base 0, positions in the frame t) as an XD frame
+// at target offset tpos over the base v reads, coded like an in-memory delta frame (xdFramePayload without
+// dictionaries). Residual copies read only the base bytes next to each literal.
+func dwDcore_codedSegment(ops []dwDcoreOp, t []byte, tpos, span int64, v *dwDcore_pageView, bsize int64, resid bool) (byte, []byte) {
+	f := xdEncFrame{tpos: tpos, span: span}
+	at := tpos
+	for _, o := range ops {
+		if o.Base < 0 {
+			for lit := o.Lit; len(lit) > 0; {
+				n := min(len(lit), xdLitSplit)
+				f.prog = binary.AppendUvarint(append(f.prog, 0), uint64(n))
+				f.lits = append(f.lits, [2]int{len(f.prog), len(f.prog) + n})
+				f.prog = append(f.prog, lit[:n]...)
+				f.ops = append(f.ops, xdOp{tpos: at, n: int64(n), base: -1, lit: lit[:n]})
+				at += int64(n)
+				lit = lit[n:]
+			}
+			continue
+		}
+		f.prog = binary.AppendUvarint(append(f.prog, 1, 0), uint64(o.Off))
+		f.prog = binary.AppendUvarint(f.prog, uint64(o.N))
+		f.ops = append(f.ops, xdOp{tpos: at, n: o.N, off: o.Off})
+		at += o.N
+	}
+	read := func(_ int, off, n int64) []byte {
+		b := make([]byte, min(n, bsize-off))
+		if v.copyTo(off, b) != nil {
+			return nil // a base read error leaves no residual here; the encoder reports v.err
+		}
+		return b
+	}
+	return xdFramePayload(&f, t[ops[0].TPos:ops[0].TPos+span], nil, read, func(int) int64 { return bsize }, nil, true, resid)
+}
+
+// codedSegModeOK reports whether m is a valid ZW3 segment mode: an XD version-4 frame mode without a
+// dictionary (a segment has no envelope bases to name).
+func dwDcore_codedSegModeOK(m byte) bool {
+	return xdModeValid(xdVersionLZRC, m) && m&xdModeDict == 0
+}
+
 func dwDcore_deflateBytes(b []byte) []byte {
 	var out bytes.Buffer
 	w := dwDcore_flatePool.Get().(*flate.Writer)
@@ -99999,7 +100225,8 @@ type dwDcoreWRecord struct {
 	tstart    []int64 // target start per frame
 	pstart    []int64 // payload offset per frame
 	maxWindow int64
-	segmented bool // ZW2: every frame is a directory of restartable segments
+	segmented bool // ZW2, ZW3: every frame is a directory of restartable segments
+	coded     bool // ZW3: segments are XD frame programs (codedSegment)
 }
 
 // OpenWRecord parses and validates the trailer and frame table.
@@ -100008,12 +100235,20 @@ func dwDcoreOpenWRecord(r io.ReaderAt, size int64) (*dwDcoreWRecord, error) {
 		return nil, dwDcoreErrWindowFormat
 	}
 	var head [4]byte
-	if _, err := dwDcore_readFull(r, head[:], 0); err != nil || string(head[:]) != dwDcore_wMagic && string(head[:]) != dwDcore_w2Magic {
+	if _, err := dwDcore_readFull(r, head[:], 0); err != nil {
 		return nil, dwDcoreErrWindowFormat
 	}
-	segmented, trailer := string(head[:]) == dwDcore_w2Magic, dwDcore_wTrailerMagic
-	if segmented {
-		trailer = dwDcore_w2TrailerMagic
+	var segmented, coded bool
+	var trailer string
+	switch string(head[:]) {
+	case dwDcore_wMagic:
+		trailer = dwDcore_wTrailerMagic
+	case dwDcore_w2Magic:
+		segmented, trailer = true, dwDcore_w2TrailerMagic
+	case dwDcore_w3Magic:
+		segmented, coded, trailer = true, true, dwDcore_w3TrailerMagic
+	default:
+		return nil, dwDcoreErrWindowFormat
 	}
 	var tr [dwDcore_wTrailerLen]byte
 	if _, err := dwDcore_readFull(r, tr[:], size-dwDcore_wTrailerLen); err != nil || string(tr[:4]) != trailer {
@@ -100032,7 +100267,7 @@ func dwDcoreOpenWRecord(r io.ReaderAt, size int64) (*dwDcoreWRecord, error) {
 	if crc32.Checksum(tbl, dwDcore_crcTab) != binary.LittleEndian.Uint32(tr[20:]) {
 		return nil, dwDcoreErrWindowFormat
 	}
-	rec := &dwDcoreWRecord{r: r, segmented: segmented}
+	rec := &dwDcoreWRecord{r: r, segmented: segmented, coded: coded}
 	c := dwDcore_cursor{b: tbl}
 	copy(rec.BaseSHA[:], c.take(32))
 	rec.BaseSize = int64(c.uv())
@@ -100190,7 +100425,7 @@ func (w *dwDcoreWRecord) segments(i int) ([]dwDcore_seg, error) {
 	tend, pend := w.tstart[i]+f.tlen, w.pstart[i]+f.plen
 	for range n {
 		tl, mb, pl := c.uv(), c.take(1), c.uv()
-		if c.err != nil || tl == 0 || tl > uint64(tend-tpos) || mb[0] > 1 || pl > uint64(pend-poff) {
+		if c.err != nil || tl == 0 || tl > uint64(tend-tpos) || pl > uint64(pend-poff) || !w.coded && mb[0] > 1 || w.coded && !dwDcore_codedSegModeOK(mb[0]) {
 			return nil, dwDcoreErrWindowFormat
 		}
 		segs = append(segs, dwDcore_seg{tpos, int64(tl), poff, int64(pl), mb[0]})
@@ -100202,8 +100437,27 @@ func (w *dwDcoreWRecord) segments(i int) ([]dwDcore_seg, error) {
 	return segs, nil
 }
 
-// segmentOps validates segment sg and calls fn for each of its operations (see parseOps).
+// segmentOps validates segment sg and calls fn for each of its operations (see parseOps; a ZW3 residual
+// copy carries its residual in res).
 func (w *dwDcoreWRecord) segmentOps(sg dwDcore_seg, fn func(xdOp) error) error {
+	if w.coded {
+		payload := make([]byte, sg.plen)
+		if _, err := dwDcore_readFull(w.r, payload, sg.poff); err != nil {
+			return err
+		}
+		h := xdHeader{ver: xdVersionLZRC, size: w.Size, bases: []xdBaseRef{{w.BaseSHA, w.BaseSize}},
+			frames: []xdFrame{{tpos: sg.tpos, span: sg.tlen, mode: sg.mode, plen: sg.plen}}}
+		ops, err := xdDecodeFrameWith(&h, 0, payload, nil)
+		if err != nil {
+			return dwDcoreErrWindowFormat
+		}
+		for _, o := range ops {
+			if err := fn(o); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
 	prog, err := w.unpack(sg.poff, sg.plen, sg.tlen, sg.mode)
 	if err != nil {
 		return err
@@ -100266,7 +100520,13 @@ func (w *dwDcoreWRecord) decodeFrame(i int, base *dwDcore_pageView, out []byte) 
 			copy(dst, o.lit)
 			return nil
 		}
-		return base.copyTo(o.off, dst)
+		if err := base.copyTo(o.off, dst); err != nil {
+			return err
+		}
+		for k, r := range o.res {
+			dst[k] += r
+		}
+		return nil
 	}); err != nil {
 		return err
 	}
@@ -107613,6 +107873,7 @@ const (
 	authXD2Feature    = "xd2"        // DF16: version-2 delta envelopes (base-primed frames, shift-coded copies, split literals)
 	authXD3Feature    = "xd3"        // DF25: version-3 delta envelopes (residual copies)
 	authXD4Feature    = "xd4"        // DF29: version-4 delta envelopes (LZRC-coded frames)
+	authZW3Feature    = "zw3"        // DF30: windowed deltas whose segments are XD-coded programs
 	authSeekFeature   = "cxseek"     // gzip and zstd representations whose recipes carry a seek index
 	// zstd recipes with a per-block model reach after the seek index: a cxseek-only
 	// build would open the store and then reject those recipes on every read.
@@ -108349,7 +108610,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != manifestBinFeature && x != journalBinFeature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != manifestBinFeature && x != journalBinFeature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature {
 			return x
 		}
 	}
@@ -108371,6 +108632,9 @@ func (s *Store) authRecordFeatures(rec *authRecord) ([]string, error) {
 		}
 		if len(first) >= 4 && string(first[:4]) == wMagicZW2 {
 			out = append(out, authZW2Feature)
+		}
+		if len(first) >= 4 && string(first[:4]) == wMagicZW3 {
+			out = append(out, authZW3Feature)
 		}
 		if len(first) >= 5 && string(first[:4]) == xdMagic && first[4] == xdVersionExt {
 			out = append(out, authXD2Feature)

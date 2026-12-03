@@ -3567,18 +3567,25 @@ func TestAuthWindowedProgramValidation(t *testing.T) {
 func TestAuthorityNestedRangeExecution(t *testing.T) {
 	// Removes, renames or substitutes record files: the legacy one-file-per-record layout (B10 has the grouped analogues).
 	authLegacyLayout(t)
-	t.Run("zw1", func(t *testing.T) { authNestedRangeExecution(t, 0) })
-	t.Run("zw2", func(t *testing.T) { authNestedRangeExecution(t, 16<<10) })
+	t.Run("zw1", func(t *testing.T) { authNestedRangeExecution(t, 0, false) })
+	t.Run("zw2", func(t *testing.T) { authNestedRangeExecution(t, 16<<10, true) })
+	t.Run("zw3", func(t *testing.T) { authNestedRangeExecution(t, 16<<10, false) })
 }
 
-// authNestedLab is a three-revision history whose newest object is a depth-2 windowed delta (ZW2 when segment > 0).
+// authNestedLab is a three-revision history whose newest object is a depth-2 windowed delta (ZW3 when
+// segment > 0).
 func authNestedLab(t *testing.T, segment int64) (*authLab, string, *authRecord) {
+	return authNestedLabPol(t, segment, false)
+}
+
+// authNestedLabPol is authNestedLab; zw2 writes segmented records as ZW2 (the DF30 noWindowCoding ablation).
+func authNestedLabPol(t *testing.T, segment int64, zw2 bool) (*authLab, string, *authRecord) {
 	t.Setenv("ZEROS3_CHUNK_CACHE_MIB", "0")
 	defer func(a, b, c int64) { authWindowMin, authWindowSize, authSegmentSize = a, b, c }(authWindowMin, authWindowSize, authSegmentSize)
 	authWindowMin, authWindowSize, authSegmentSize = 1<<20, 64<<10, cmp.Or(segment, 1<<30)
 	l := authHistoryLab(t, 733, 3, 2_500_000)
 	l.reclaim()
-	l.migrate(AuthPolicy{MinSaving: 0.05, MaxDepth: 2, MaxReadAmp: -1, NoZN7: true, AllowDelta: true})
+	l.migrate(AuthPolicy{MinSaving: 0.05, MaxDepth: 2, MaxReadAmp: -1, NoZN7: true, AllowDelta: true, noWindowCoding: zw2})
 	l.reclaim()
 	l.close()
 	l.open()
@@ -3597,13 +3604,13 @@ func authNestedLab(t *testing.T, segment int64) (*authLab, string, *authRecord) 
 	return l, key, rec
 }
 
-func authNestedRangeExecution(t *testing.T, segment int64) {
-	l, key, rec := authNestedLab(t, segment)
-	if b, _, err := l.s.newAuthCtx().body(rec.SHA, 0, 1); err != nil || b.(*authWinBody).wr.segmented != (segment > 0) {
-		t.Fatalf("record segmented=%v, want %v: %v", b.(*authWinBody).wr.segmented, segment > 0, err)
+func authNestedRangeExecution(t *testing.T, segment int64, zw2 bool) {
+	l, key, rec := authNestedLabPol(t, segment, zw2)
+	if b, _, err := l.s.newAuthCtx().body(rec.SHA, 0, 1); err != nil || b.(*authWinBody).wr.segmented != (segment > 0) || b.(*authWinBody).wr.coded != (segment > 0 && !zw2) {
+		t.Fatalf("record segmented=%v coded=%v, want %v: %v", b.(*authWinBody).wr.segmented, b.(*authWinBody).wr.coded, segment > 0, err)
 	}
-	if slices.Contains(l.s.format.Features, authZW2Feature) != (segment > 0) {
-		t.Fatalf("store features %v for segment %d", l.s.format.Features, segment)
+	if slices.Contains(l.s.format.Features, authZW2Feature) != (segment > 0 && zw2) || slices.Contains(l.s.format.Features, authZW3Feature) != (segment > 0 && !zw2) {
+		t.Fatalf("store features %v for segment %d (zw2 %v)", l.s.format.Features, segment, zw2)
 	}
 	want := l.want[key]
 	size := int64(len(want))
@@ -7207,7 +7214,13 @@ func TestAuthorityStreamAndIQ3FeaturesRefuseOlderBuilds(t *testing.T) {
 			authWindowMin, authWindowSize, authSegmentSize = 1<<20, 64<<10, 16<<10
 			t.Cleanup(func() { authWindowMin, authWindowSize, authSegmentSize = prior[0], prior[1], prior[2] })
 			return authHistoryLab(t, 734, 3, 1_500_000)
-		}, AuthPolicy{MinSaving: 0.05, MaxDepth: 2, MaxReadAmp: -1, AllowDelta: true, NoZN7: true}, ""},
+		}, AuthPolicy{MinSaving: 0.05, MaxDepth: 2, MaxReadAmp: -1, AllowDelta: true, NoZN7: true, noWindowCoding: true}, ""},
+		{"zw3", authZW3Feature, func() *authLab {
+			prior := [3]int64{authWindowMin, authWindowSize, authSegmentSize}
+			authWindowMin, authWindowSize, authSegmentSize = 1<<20, 64<<10, 16<<10
+			t.Cleanup(func() { authWindowMin, authWindowSize, authSegmentSize = prior[0], prior[1], prior[2] })
+			return authHistoryLab(t, 734, 3, 1_500_000)
+		}, AuthPolicy{MinSaving: 0.05, MaxDepth: 2, MaxReadAmp: -1, AllowDelta: true, NoZN7: true}, "89cf2f4aa700d6db8748e8fdde39de115e260e43"}, // DF29 close: zw2 and xd4, not zw3
 		{"cxseek", authSeekFeature, func() *authLab {
 			l := newAuthLab(t)
 			for _, f := range []string{"text.l6.gz", "text.l9.gz", "text.l3.zst", "text.l19.zst"} {

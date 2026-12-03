@@ -90,7 +90,7 @@ func TestDF29LZRCFrameRoundTrip(t *testing.T) {
 		t.Fatalf("archive %d bytes (%d LZRC frames), mixed %d (%d), planned %d", len(archive), df25ModeCount(t, archive, xdModeLZRC), len(mixed), df25ModeCount(t, mixed, xdModeLZRC), len(planned))
 	}
 	// Primed frames (DF16 dictionaries) recode with their dictionary, and without the bases they are kept.
-	dp := (AuthPolicy{DeltaDict: true, DeltaCoding: true}).norm()
+	dp := (AuthPolicy{DeltaDict: true, DeltaCoding: true, noResidual: true}).norm() // DF30: residual frames outcode primed ones here
 	primed, _, err := xdEncodeOpsPol(srcs, df16Match(t, [][]byte{base, older}, target), target, sha256.Sum256(target), dp.xdOpts())
 	mustOK(t, err)
 	if df25ModeCount(t, primed, xdModeDict) == 0 {
