@@ -24,7 +24,9 @@ package main
 import (
 	"bufio"
 	"bytes"
+	"cmp"
 	"crypto/sha256"
+	"encoding/binary"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -140,6 +142,59 @@ func f15CoverPick(recs [][]byte, n, perCap, totCap int) [][]byte {
 		tot += len(data)
 	}
 	return pick
+}
+
+// f15Anchors picks whole records as an in-place library: records ranked by the mean number of records
+// sharing each of their 8-byte d-mers (2^22-entry table, a record counts once per d-mer), taken best first
+// until B bytes; the library is the anchors in pack order. Anchors are stored as ordinary records, so the
+// library costs only references.
+func f15Anchors(recs [][]byte, B int) (anchors, others [][]byte, lib []byte) {
+	const fbits, d = 22, 8
+	hash := func(b []byte) uint32 { return uint32(binary.LittleEndian.Uint64(b) * 0x9E3779B97F4A7C15 >> (64 - fbits)) }
+	freq := make([]uint32, 1<<fbits)
+	last := make([]int32, 1<<fbits)
+	for i := range last {
+		last[i] = -1
+	}
+	for ri, r := range recs {
+		for i := 0; i+d <= len(r); i++ {
+			if h := hash(r[i:]); last[h] != int32(ri) {
+				last[h] = int32(ri)
+				freq[h]++
+			}
+		}
+	}
+	score := make([]float64, len(recs))
+	for ri, r := range recs {
+		var s float64
+		for i := 0; i+d <= len(r); i++ {
+			s += float64(freq[hash(r[i:])] - 1)
+		}
+		score[ri] = s / float64(max(1, len(r)))
+	}
+	order := make([]int, len(recs))
+	for i := range order {
+		order[i] = i
+	}
+	slices.SortStableFunc(order, func(a, b int) int { return cmp.Compare(score[b], score[a]) })
+	pick := make([]bool, len(recs))
+	n := 0
+	for _, i := range order {
+		if n+len(recs[i]) > B || score[i] <= 0 {
+			continue
+		}
+		pick[i] = true
+		n += len(recs[i])
+	}
+	for i, r := range recs {
+		if pick[i] {
+			anchors = append(anchors, r)
+			lib = append(lib, r...)
+		} else {
+			others = append(others, r)
+		}
+	}
+	return
 }
 
 // coverDict selects B bytes of k-byte segments that cover the d-mers present in the most distinct samples
@@ -273,7 +328,7 @@ func f15Code(t *testing.T, recs [][]byte, p *f15Prime, blockLog int) f15Res {
 		go func() {
 			defer wg.Done()
 			e := newLZRCEncoder()
-			if p.model != nil {
+			if p.model != nil || len(p.data) > 0 { // data without a model: a match window, model reset
 				e.setDict(p.data, p.model)
 			} else {
 				e.setDict(nil, nil)
@@ -419,6 +474,23 @@ func TestF15Prime(t *testing.T) {
 				if dict, err = os.ReadFile(f[1]); err != nil {
 					t.Fatal(err)
 				}
+			case "anchor": // anchor:B - in-place shared context: whole records chosen as anchors are the library
+				B, _ := strconv.Atoi(f[1])
+				anchors, others, lib := f15Anchors(recs, B)
+				pa := &f15Prime{}
+				pw := &f15Prime{data: lib} // window only: the model starts reset (no stored stream to decode)
+				ra := f15Code(t, anchors, pa, blockLog)
+				ro := f15Code(t, others, pw, blockLog)
+				pm := f15MakePrime(t, lib) // model primed as codec 7 would (an upper bound: needs a coder pass)
+				rm := f15Code(t, others, pm, blockLog)
+				refs := int64(32 * len(anchors))
+				row["anchors"], row["anchor_bytes"], row["refs"] = len(anchors), len(lib), refs
+				row["anchor_stored"], row["others_stored"], row["others_stored_primed_model"] = ra.recStored, ro.recStored, rm.recStored
+				row["total"] = ra.recStored + ro.recStored + refs
+				row["total_primed_model"] = ra.recStored + rm.recStored + refs
+				row["verified"] = ra.coded + ro.coded + rm.coded
+				f15Emit(t, row)
+				continue
 			case "group": // group:G[:cover] - consecutive records joined into solid units of >= G bytes
 				G, _ := strconv.Atoi(f[1])
 				var units [][]byte

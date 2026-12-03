@@ -29,7 +29,7 @@ SHA-256 per object, not read by any experiment so far): npmB (C, 1,024 objects, 
 Parameters selected on dev and not changed after this freeze: COVER k=1024, d=8; patch sample 256
 records, 64 KiB per record, 4 MiB total; trial probe 16 KiB per record, 256 KiB total; CLIB block 64 KiB.
 
-## Amendment (2026-12-03 ~10:00Z, after dev CLIB results, before any holdout input was opened)
+## Amendment (2026-12-03 09:57Z, after dev CLIB results, before any holdout input was opened)
 Dev showed candidate 2's out-of-sample claim failing on all three dev collections, and a different
 mechanism winning: a large dictionary trained at write time on the pack's own records (in-sample by
 design, like the engine's pack dictionary). Added before the holdout run, disclosed as post-dev:

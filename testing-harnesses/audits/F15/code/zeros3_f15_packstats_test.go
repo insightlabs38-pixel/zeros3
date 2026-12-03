@@ -36,6 +36,9 @@ func TestF15PackStats(t *testing.T) {
 				a = &agg{}
 				by[e.codec] = a
 			}
+			if os.Getenv("F15_ENTRIES") != "" {
+				f15Emit(t, map[string]any{"kind": "entry", "sum": fmt.Sprintf("%x", e.sha[:6]), "codec": e.codec, "logical": e.logical, "stored": e.stored})
+			}
 			a.n++
 			a.logical += int64(e.logical)
 			a.stored += int64(e.stored)
