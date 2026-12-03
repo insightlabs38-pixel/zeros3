@@ -1,0 +1,36 @@
+DF28 final qualification, 2026-12-03T10:03Z, go1.27.0, 4 vCPU
+engine zeros3.go at f7071c3 (4a42dac engine; f7071c3 adds receipts only): 29d18e9bf43072d2c07fc3f9fedb3fe4a58c5b109af696a2a9bcff75f1fc9468
+test binary: 52397ff996561b5f51cb4a6191bc7936affd150a169a6d7b29170228c66c7fc3
+final lanes ran on d0e50d5 (zeros3.go cae06614...): differs only in spaceGate.admit's below-floor trim (F14-002), which no lane reaches
+
+== root suite: go test -c; final.test -test.list (2168 entries: 2116 tests/fuzz seeds, 52 benchmarks not run), 10 round-robin partitions, 2 workers
+p00 rc=0 secs=158 pass=185 fail=0 skip=27
+p01 rc=0 secs=208 pass=183 fail=0 skip=28
+p02 rc=0 secs=99 pass=188 fail=0 skip=23
+p03 rc=0 secs=173 pass=190 fail=0 skip=22
+p04 rc=0 secs=88 pass=188 fail=0 skip=24
+p05 rc=0 secs=165 pass=191 fail=0 skip=21
+p06 rc=0 secs=279 pass=188 fail=0 skip=24
+p07 rc=0 secs=105 pass=193 fail=0 skip=19
+p08 rc=0 secs=157 pass=190 fail=0 skip=21
+p09 rc=0 secs=275 pass=186 fail=0 skip=25
+total: 1882 pass, 0 fail, 234 skip (env-gated lab lanes and corpora)
+
+== race: go test -race -run '^Test(DF28|F12|F14|F8|DF26|DF27|DF24PlanCache|DF22Remote|DF23DiskCache)'
+ok  	zeros3	416.185s, data races: 0
+
+== real ENOSPC (24 MiB tmpfs, ZEROS3_DF26_FULL): TestDF26* 7 pass 1 skip (memory bench), TestDF28PlanCacheYieldsToPayload pass
+
+== fuzz (30 s, -parallel 4)
+FuzzDF24PlanEntry execs: 92820 ok  	zeros3	31.042s
+FuzzDF23ReadIndex execs: 384230 ok  	zeros3	30.109s
+FuzzAuthRecord execs: 69558 ok  	zeros3	31.032s
+
+== go vet: vetok; gofmt -l: zeros3_fb12_records_test.go (pre-existing, untouched)
+== toc_check: PASS: Source map in ../zeros3.go -- all 53 entries point at their claimed lines
+== standalone: zeros3.go + go.mod, CGO_ENABLED=0: build rc=0, go list -deps: standard library only
+== old reader: DF27 engine binary (e8e86c5) on the DF28-maintained S3-lane store: verify -deep OK (rc=0), gc dry run rc=0; no persistent format change
+
+== audit F14-001 reproduction on the live head before the fix: TestF14RemoteCollectLostStub FAIL (one-pack: 1 body deleted; emptied-cold-dir: 6 deleted); after: PASS
+== not run: real cloud, real media, power loss, MinIO (binaries HTTP 410), stores above ~350 MB logical
+== zeros3_df28_space_linux_test.go was added after the suite binary was built (test-only); run separately above
