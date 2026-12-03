@@ -399,6 +399,12 @@ floor. If something outside the store takes the last blocks, writes fail with
 writes again (a failed journal `fsync`, unlike `ENOSPC` on write, still
 requires a restart).
 
+Memory for uploads follows `-max-concurrent-uploads` (default 4 per CPU, at
+least 8): further `PutObject`/`UploadPart` bodies wait their turn, in order,
+for up to 30 s and then get `503 SlowDown`, which SDKs retry with backoff.
+Each running upload holds a few MiB of chunking, digest and pack buffers.
+GET memory is not bounded by this setting.
+
 ### Retire history
 
 Review retained versions first. If older history is no longer needed, run a
