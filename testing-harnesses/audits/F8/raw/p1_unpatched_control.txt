@@ -1,0 +1,10 @@
+    zeros3_f8_collect_test.go:67: collect with missing-sidecar: {DryRun:false LiveObjects:5 Deleted:[packs/02d76378e57b86465b60e6432293f14e8effb385bdf001ca06d9ac5d82fb3090.pack] Kept:0 PendingCleared:0 AbortedUploads:0 RetiredSidecars:0} <nil>; want 
+    zeros3_f8_collect_test.go:67: collect with damaged-magic: {DryRun:false LiveObjects:5 Deleted:[packs/02d76378e57b86465b60e6432293f14e8effb385bdf001ca06d9ac5d82fb3090.pack] Kept:0 PendingCleared:1 AbortedUploads:0 RetiredSidecars:0} <nil>; want a 
+    zeros3_f8_collect_test.go:67: collect with unreadable-stub: {DryRun:false LiveObjects:5 Deleted:[packs/02d76378e57b86465b60e6432293f14e8effb385bdf001ca06d9ac5d82fb3090.pack] Kept:0 PendingCleared:1 AbortedUploads:0 RetiredSidecars:0} <nil>; want 
+--- FAIL: TestF8RemoteCollectFailsClosed (0.82s)
+    --- FAIL: TestF8RemoteCollectFailsClosed/missing-sidecar (0.30s)
+    --- FAIL: TestF8RemoteCollectFailsClosed/damaged-magic (0.26s)
+    --- FAIL: TestF8RemoteCollectFailsClosed/unreadable-stub (0.25s)
+FAIL
+FAIL	zeros3	0.829s
+FAIL

@@ -2,7 +2,7 @@
 
 - State: **active** (checkpoint)
 - Run token: `92c7247e7380165e240a755d02025de9`
-- Lease until: 2026-12-03T05:55:12Z (45 min, renewed every 10–15 min while active)
+- Lease until: 2026-12-03T06:02:34Z (45 min, renewed every 10–15 min while active)
 - Claimed: 2026-12-03T04:55:28Z
 - Audit branch base: `6e2496619e7ff0a93f32c761176511223993fc01` (DF26 close: DF26_EFFECTIVE on research/next)
 - Audited source (primary): `a477f50` (DF26 tested engine; no `*.go` change to 6e24966)
@@ -17,8 +17,10 @@
 - E2 (raw/e2_fscopy_backup.txt): documented stopped-store filesystem copy loses offloaded objects after the original's gc + collect -> F8-002 HIGH.
 - E3 (raw/e3_faults.txt, code/faultproxy between engine and signed remote): lost PUT, corrupted read-back, 35% 503 storm, SIGKILL during upload/recall/collect. All acknowledged objects intact; nothing published on a bad upload; reruns converge. Killed recall leaves a pack-size `recall-*.tmp` that online maintenance never sweeps -> F8-003 LOW.
 
+- F8-001 patch (patches/F8-001_collect_fail_closed.patch, manifest patches/README.md): `git apply --check` on a477f50 OK; regression test fails 3/3 unpatched, passes patched; DF22/DF23 remote + DF26 real-ENOSPC tests pass in a clean worktree; patched binary keeps 6/6 remote objects in E1.
+
 ## Next
-- F8-001 patch + regression tests; remaining source-trace findings (LOW); old-binary refusal; online maintenance with stubs; metrics; METHOD/REPRODUCE; close.
+- Default-grace confirmation of F8-001 (running); remaining source-trace findings (LOW); old-binary refusal; online maintenance with stubs; metrics; METHOD/REPRODUCE; close.
 
 ## Decisions (owner away; recorded here)
 - Owner runs F7 and F8 as separate parallel tasks; this run does F8 only and does not take another audit after F8.

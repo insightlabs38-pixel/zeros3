@@ -1,0 +1,31 @@
+# Clean disposable worktree at a477f50 + F8-001_collect_fail_closed.patch (git apply --check OK). Unpatched control: TestF8RemoteCollectFailsClosed FAILS 3/3 (each case deletes the live remote object).
+--- PASS: TestDF22RemoteOffloadReadRecallCollect (1.04s)
+--- PASS: TestDF22RemoteRangeFaults (1.23s)
+--- PASS: TestDF22RemoteOffloadCrashes (1.71s)
+--- PASS: TestDF22RemoteRetireThroughGC (0.43s)
+--- PASS: TestDF22RemoteMultipartAndCredentials (0.72s)
+--- PASS: TestDF23NativeRemoteSpans (1.95s)
+--- PASS: TestDF23RemoteSpanRaw (0.33s)
+--- PASS: TestDF23RemoteSpanFaults (0.27s)
+--- PASS: TestDF23RemoteSpanBlocked (0.53s)
+--- PASS: TestDF23ReadIndexParse (0.00s)
+--- PASS: TestDF23RebalanceRecodeOffload (2.45s)
+--- PASS: TestDF23ColdManifestsSeparate (3.50s)
+--- PASS: TestDF23DiskCacheRestart (0.38s)
+--- PASS: TestDF23DiskCacheCorruption (0.38s)
+--- PASS: TestDF23DiskCacheEviction (0.35s)
+--- PASS: TestDF23RecodeCrashCuts (15.49s)
+--- PASS: TestDF23DiskCacheTorn (0.36s)
+--- SKIP: TestDF26DiskFullRecovery (0.00s)
+--- SKIP: TestDF26RemoteLowDisk (0.00s)
+--- PASS: TestF8RemoteCollectFailsClosed (1.13s)
+--- PASS: FuzzDF22ContentRange (0.00s)
+--- PASS: FuzzDF22Sidecar (0.00s)
+--- PASS: FuzzDF23ReadIndex (0.00s)
+PASS
+ok  	zeros3	32.345s
+    zeros3_df26_linux_test.go:24: DF26_RECEIPT {"acked":14,"chunked_ms":36.577,"chunked_sent":11141120,"deleted":9,"deletes_at_zero":0,"floor":4194304,"free_at_refusal":5095424,"free_reclaimed":9474048,"gate_off_ms":91.441,"gate_off_sent":33554432,"kind":"diskfull","large_expect_ms":30.595,"large_ex
+--- PASS: TestDF26DiskFullRecovery (0.98s)
+    zeros3_df26_linux_test.go:24: DF26_RECEIPT {"floor":4194304,"free_start":25047040,"kind":"remote_low_disk","offloaded_packs":6,"pressure_disk_skips":444,"pressure_disk_writes":0,"pressure_gets":16,"recalled":5,"recalled_before_refusal":1}
+--- PASS: TestDF26RemoteLowDisk (0.38s)
+ok  	zeros3	1.395s

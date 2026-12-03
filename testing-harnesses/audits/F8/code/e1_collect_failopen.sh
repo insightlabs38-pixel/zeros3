@@ -5,7 +5,9 @@
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd); source "$HERE/f8lib.sh"
 VARIANT=$1   # eacces | nosidecar | magic
-GRACE=${GRACE:-1s}
+GRACE=${GRACE:-1s}   # "default" passes no -grace (engine default 15m)
+WAIT=${WAIT:-2}     # seconds between offload and collect
+GF=""; [ "$GRACE" = default ] || GF="-grace $GRACE"
 "$HERE/setup_offloaded.sh" 6 1200000 >/dev/null 2>&1
 COLD="$W/store/tiers/cold/packs"
 STUB=$(ls "$COLD"/*.remote | head -1); STUB=${STUB%.remote}.pack; ID=$(basename "$STUB" .pack)
@@ -21,10 +23,10 @@ elif [ "$VARIANT" = magic ]; then
 else
   rm "$COLD/$ID.remote"
 fi
-sleep 2
+sleep "$WAIT"
 echo "--- remote status ($VARIANT)"; $AS env ZEROS3_REMOTE_ACCESS_KEY_ID=$RAK ZEROS3_REMOTE_SECRET_ACCESS_KEY=$RSK "$ZBIN" remote status -store "$W/store" -json 2>&1 | grep -E '"remote_packs"|"local_cold|retired'
-echo "--- collect dry run"; $AS env ZEROS3_REMOTE_ACCESS_KEY_ID=$RAK ZEROS3_REMOTE_SECRET_ACCESS_KEY=$RSK "$ZBIN" remote collect -store "$W/store" -grace $GRACE -json 2>&1 | tr -d ' \n'; echo
-echo "--- collect apply"; $AS env ZEROS3_REMOTE_ACCESS_KEY_ID=$RAK ZEROS3_REMOTE_SECRET_ACCESS_KEY=$RSK "$ZBIN" remote collect -store "$W/store" -grace $GRACE -apply -json 2>&1 | tr -d ' \n'; echo
+echo "--- collect dry run"; $AS env ZEROS3_REMOTE_ACCESS_KEY_ID=$RAK ZEROS3_REMOTE_SECRET_ACCESS_KEY=$RSK "$ZBIN" remote collect -store "$W/store" $GF -json 2>&1 | tr -d ' \n'; echo
+echo "--- collect apply"; $AS env ZEROS3_REMOTE_ACCESS_KEY_ID=$RAK ZEROS3_REMOTE_SECRET_ACCESS_KEY=$RSK "$ZBIN" remote collect -store "$W/store" $GF -apply -json 2>&1 | tr -d ' \n'; echo
 echo "remote objects after: $(remote_keys | wc -l); victim object present: $(remote_keys | grep -c "$ID")"
 # Undo the local cause: permission fixed (eacces) or sidecar restored from the
 # pre-collect copy is impossible (nosidecar: it is gone); then read everything.

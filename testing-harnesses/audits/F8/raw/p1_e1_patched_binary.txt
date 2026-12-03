@@ -1,0 +1,63 @@
+=== E1 eacces with the F8-001 patch (patches/F8-001_collect_fail_closed.patch on a477f50) 2026-12-03T05:16:22Z
+victim pack 18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c
+remote objects before: 6
+--- remote status (eacces)
+  "remote_packs": 5,
+  "local_cold_packs": 1,
+  "retired_sidecars": 0,
+--- collect dry run
+zeros3:remotecollect:remotecollect:pack18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869ccannotberead(open/home/user/f8w/e1fix-eacces/store/tiers/cold/packs/18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c.pack:permissiondenied);nothingdeleted
+--- collect apply
+zeros3:remotecollect:remotecollect:pack18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869ccannotberead(open/home/user/f8w/e1fix-eacces/store/tiers/cold/packs/18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c.pack:permissiondenied);nothingdeleted
+remote objects after: 6; victim object present: 1
+sidecars now: 6 live, 0 retired
+oracle ok=6 bad=0
+--- verify -deep
+packs            7 checked
+integrity        0 missing | 0 corrupt | 0 invalid
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK
+=== E1 nosidecar with the F8-001 patch (patches/F8-001_collect_fail_closed.patch on a477f50) 2026-12-03T05:16:25Z
+victim pack 18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c
+remote objects before: 6
+--- remote status (nosidecar)
+  "remote_packs": 5,
+  "local_cold_packs": 1,
+  "retired_sidecars": 0,
+--- collect dry run
+zeros3:remotecollect:remotecollect:stub18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869chasnovalidsidecar(remotesidecar18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c.remote:open/home/user/f8w/e1fix-nosidecar/store/tiers/cold/packs/18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c.remote:nosuchfileordirectory);nothingdeleted
+--- collect apply
+zeros3:remotecollect:remotecollect:stub18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869chasnovalidsidecar(remotesidecar18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c.remote:open/home/user/f8w/e1fix-nosidecar/store/tiers/cold/packs/18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c.remote:nosuchfileordirectory);nothingdeleted
+remote objects after: 6; victim object present: 1
+sidecars now: 5 live, 0 retired
+oracle ok=5 bad=1 badkeys= k004
+--- verify -deep
+  missing: chunk 18084290e761bfc7cdeab5dc9858be17cd8ad28621d71324f11d548f5fada445: chunk file does not exist
+  missing: chunk 737ae8798e0e07f3d6ca11d7639b0ce317c10e0dacdb33ce98bd74a140d36f1d: chunk file does not exist
+  corrupt: pack cold/18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c.pack: pack: bad header magic
+result           FAILED
+=== E1 magic with the F8-001 patch (patches/F8-001_collect_fail_closed.patch on a477f50) 2026-12-03T05:16:29Z
+victim pack 18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c
+remote objects before: 6
+--- remote status (magic)
+  "remote_packs": 5,
+  "local_cold_packs": 1,
+  "retired_sidecars": 0,
+--- collect dry run
+zeros3:remotecollect:remotecollect:pack18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869cisneitherastubnoravalidpack(pack:badheadermagic);nothingdeleted
+--- collect apply
+zeros3:remotecollect:remotecollect:pack18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869cisneitherastubnoravalidpack(pack:badheadermagic);nothingdeleted
+remote objects after: 6; victim object present: 1
+sidecars now: 6 live, 0 retired
+oracle ok=5 bad=1 badkeys= k004
+--- verify -deep
+  missing: chunk 18084290e761bfc7cdeab5dc9858be17cd8ad28621d71324f11d548f5fada445: chunk file does not exist
+  missing: chunk 737ae8798e0e07f3d6ca11d7639b0ce317c10e0dacdb33ce98bd74a140d36f1d: chunk file does not exist
+  corrupt: pack cold/18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c.pack: pack: bad header magic
+result           FAILED
+=== note
+Patched binary: every variant refuses and the victim's remote object survives (6/6), so the
+damaged local state stays repairable (restore the sidecar / the stub's first byte, or a correct
+`chmod`). nosidecar and magic are not undone by this script, hence k004's local read failure;
+zeros3_f8_collect_test.go undoes each damage and reads every object back (raw/p1_patch_clean_worktree.txt).
+Unpatched a477f50 on the same script: raw/e1_collect_failopen.txt (victim object deleted, k004 lost).
