@@ -382,6 +382,23 @@ into another compatible store instead.
 
 Logical root retirement and physical deletion are separate operations.
 
+### Running out of disk
+
+`serve` keeps a free-space floor (`-reserve-free-mib`; default 1% of the
+store root's filesystem, at least 4 and at most 256 MiB; 0 turns it off).
+Object payloads (`PutObject`, `UploadPart`) that could cross it are refused
+with `507 InsufficientStorage` before their bodies are read, counting bodies
+still in flight. The floor is headroom for what frees space: DELETE, multipart
+abort, history prune and online maintenance, which still run there. Maintenance
+always deletes dead files and fully dead packs; it defers a rewrite whose
+replacement pack would cross the floor (`space_deferred` in its report). The
+remote page cache and the plan cache stop growing and give space back at twice
+the automatic floor, and `remote recall` refuses a pack that would cross the
+floor. If something outside the store takes the last blocks, writes fail with
+507 and the journal rolls back; once space is freed the same process accepts
+writes again (a failed journal `fsync`, unlike `ENOSPC` on write, still
+requires a restart).
+
 ### Retire history
 
 Review retained versions first. If older history is no longer needed, run a

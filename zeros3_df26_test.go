@@ -87,6 +87,16 @@ func TestDF26SpaceGateAdmission(t *testing.T) {
 			t.Fatalf("auto floor of %d: %d, want %d", c[0], got, c[1])
 		}
 	}
+	// spare: bulk output keeps floor/div free, counting admitted bodies.
+	g, fs = newDF26Gate(100, 40)
+	a, err = g.admit("", 20)
+	mustOK(t, err)
+	if g.spare("", 41, 1) == nil || g.spare("", 40, 1) != nil || g.spare("", 70, 4) != nil || g.spare("", 71, 4) == nil {
+		t.Fatal("spare does not keep floor/div")
+	}
+	a.release()
+	g.floor = 0
+	mustOK(t, g.spare("", 1<<50, 1))
 	g, _ = newDF26Gate(1<<40, -1)
 	_, err = g.admit("", 0)
 	mustOK(t, err)

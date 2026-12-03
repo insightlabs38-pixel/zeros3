@@ -103,44 +103,44 @@ import (
 //    22535    SigV4 authentication (header and presigned-URL)
 //    23606    Request payload checksums and S3-shaped XML error/response types
 //    24067    HTTP routing and S3 operation handlers
-//    24665    Conditional operations (PUT/GET/HEAD preconditions)
-//    25832    CopyObject
-//    26134    Multipart upload
-//    27590    Stats and reachability scanning
-//    29246    Verify
-//    29462    Store locking and safe offline GC
-//    29776    Offline compaction (`zeros3 compact`)
-//    31201    Pack reclamation and repacking (`zeros3 repack`)
-//    32197    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    32657    Online maintenance: epochs, pins, live GC and repack (B4)
-//    34608    Physical tiers: status and pack movement (`zeros3 tier`)
-//    35121    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    36284    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    39152    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    40063    Delta sync client, credentials, and parallel transfer
-//    43315    Bulk logical-chunk transport (v2)
-//    44227    Recursive directory sync
-//    44532    Remote replication (`zeros3 replicate`)
-//    45643    Peer-assisted corruption repair (`zeros3 repair`)
-//    46345    Namespace (prefix/bucket) replication
-//    48352    Copy-on-write namespace fork (`zeros3 fork`)
-//    48560    Snapshots and restore
-//    50052    Structural diff and inspect (introspection)
-//    52401    Portable snapshot bundles (`zeros3 bundle`)
-//    53642    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    54514    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    73728    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    84045    Global representation-graph optimization: closure cost, search, transitions (B6)
-//    89931    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//    90551    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//    91516    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//    92684    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//    93628    Verified decoded-window cache (B9)
-//    95914    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//    97204    Windowed and estimated similarity deltas (extracted dcore)
-//    99041    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   107103    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   113375    CLI dispatch, HTTP server/startup, and main
+//    24671    Conditional operations (PUT/GET/HEAD preconditions)
+//    25838    CopyObject
+//    26140    Multipart upload
+//    27596    Stats and reachability scanning
+//    29252    Verify
+//    29468    Store locking and safe offline GC
+//    29782    Offline compaction (`zeros3 compact`)
+//    31207    Pack reclamation and repacking (`zeros3 repack`)
+//    32203    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    32663    Online maintenance: epochs, pins, live GC and repack (B4)
+//    34643    Physical tiers: status and pack movement (`zeros3 tier`)
+//    35156    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    36319    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    39187    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    40098    Delta sync client, credentials, and parallel transfer
+//    43350    Bulk logical-chunk transport (v2)
+//    44262    Recursive directory sync
+//    44567    Remote replication (`zeros3 replicate`)
+//    45678    Peer-assisted corruption repair (`zeros3 repair`)
+//    46380    Namespace (prefix/bucket) replication
+//    48387    Copy-on-write namespace fork (`zeros3 fork`)
+//    48595    Snapshots and restore
+//    50087    Structural diff and inspect (introspection)
+//    52436    Portable snapshot bundles (`zeros3 bundle`)
+//    53677    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    54549    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    73763    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    84080    Global representation-graph optimization: closure cost, search, transitions (B6)
+//    89966    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//    90586    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//    91551    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//    92719    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//    93663    Verified decoded-window cache (B9)
+//    95949    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//    97239    Windowed and estimated similarity deltas (extracted dcore)
+//    99076    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   107138    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   113410    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -24337,6 +24337,13 @@ func statfsSpace(root string) (int64, int64, error) {
 	return int64(st.Bavail) * st.Bsize, int64(st.Blocks) * st.Bsize, nil
 }
 
+func (g *spaceGate) stat(dir string) (int64, int64, error) {
+	if g.statfs != nil {
+		return g.statfs(dir)
+	}
+	return statfsSpace(dir)
+}
+
 type spaceAdmission struct {
 	g    *spaceGate
 	left int64
@@ -24352,11 +24359,7 @@ func (g *spaceGate) admit(root string, size int64) (*spaceAdmission, error) {
 	if g.floor == 0 {
 		return &spaceAdmission{}, nil
 	}
-	stat := g.statfs
-	if stat == nil {
-		stat = statfsSpace
-	}
-	avail, total, err := stat(root)
+	avail, total, err := g.stat(root)
 	if err != nil {
 		return &spaceAdmission{}, nil // statfs is advisory; writes still meet ENOSPC
 	}
@@ -24371,12 +24374,14 @@ func (g *spaceGate) admit(root string, size int64) (*spaceAdmission, error) {
 	return &spaceAdmission{g: g, left: need}, nil
 }
 
-// spare refuses n bytes of bulk output (recall) that would take the
-// filesystem holding dir below the floor, counting admitted payloads.
-func (g *spaceGate) spare(dir string, n int64) error {
+// spare refuses n bytes of output that would leave the filesystem holding
+// dir with less than floor/div free, counting admitted payloads: recall
+// keeps the whole floor (div 1); a pack rewrite, which frees more than it
+// stages, may use all but a quarter of it (div 4).
+func (g *spaceGate) spare(dir string, n, div int64) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
-	avail, total, err := statfsSpace(dir)
+	avail, total, err := g.stat(dir)
 	if err != nil || g.floor == 0 {
 		return nil
 	}
@@ -24384,6 +24389,7 @@ func (g *spaceGate) spare(dir string, n int64) error {
 	if floor < 0 {
 		floor = spaceFloorAuto(total)
 	}
+	floor /= div
 	if avail-g.inflight.Load()-n < floor {
 		return fmt.Errorf("%d bytes would leave %d free, under the floor %d: %w", n, avail-g.inflight.Load()-n, floor, syscall.ENOSPC)
 	}
@@ -34076,11 +34082,13 @@ func (s *Store) maintSelectPacks(ep *maintEpoch, live *liveSet, held map[[2]stri
 	return s.maintFitSpace(sel, rep)
 }
 
-// maintFitSpace defers rewrites whose staged live records would take their
-// tier's filesystem below the free-space floor (DF26). A rewrite writes its
-// replacement before the source can go, so near a full disk it would fail
-// the whole pass, and with it the reclamation of dead packs and files, which
-// stage nothing and always proceed. Rewrites are kept in selection order
+// maintFitSpace defers rewrites whose staged live records would leave their
+// tier's filesystem under a quarter of the free-space floor (DF26). A rewrite
+// writes its replacement before the source can go, so near a full disk it
+// would fail the whole pass, and with it the reclamation of dead packs and
+// files, which stage nothing and always proceed. Rewrites free more than they
+// stage, so they may use most of the floor; the quarter left keeps deletes
+// and journal appends running meanwhile. Rewrites are kept in selection order
 // while their stored live bytes fit; the filesystem still arbitrates.
 func (s *Store) maintFitSpace(sel []packUsage, rep *MaintReport) []packUsage {
 	staged := map[tier]int64{}
@@ -34088,7 +34096,7 @@ func (s *Store) maintFitSpace(sel []packUsage, rep *MaintReport) []packUsage {
 	for _, u := range sel {
 		if !u.fullyDead() {
 			need := staged[u.tier] + u.LiveBytes + u.overhead + int64(u.LiveRecords)*packRecordBytes + packHeaderSize + packFooterSize
-			if err := s.space.spare(tierPackDir(s.root, u.tier), need); err != nil {
+			if err := s.space.spare(tierPackDir(s.root, u.tier), need, 4); err != nil {
 				rep.PacksDeferred++
 				rep.DeferredSourceBytes += u.Size
 				rep.RewriteSourceBytes -= min(rep.RewriteSourceBytes, u.Size)
@@ -38811,7 +38819,7 @@ func (s *Store) remoteRecall(ids []string, apply bool) (RemoteRecallReport, erro
 		if !apply {
 			continue
 		}
-		if err := s.space.spare(filepath.Dir(p.path), p.size); err != nil {
+		if err := s.space.spare(filepath.Dir(p.path), p.size, 1); err != nil {
 			return rep, fmt.Errorf("remote: recalling %s: %w", p.id, err)
 		}
 		in, err := openPackScan(p.path)

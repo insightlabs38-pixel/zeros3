@@ -390,6 +390,15 @@ Current intentional deviations include:
   5 GiB for typical content) is refused with `EntityTooLarge` before anything
   is recorded; an earlier part with the same number is kept. Smaller parts
   avoid it. Out-of-line part lists are planned.
+- **Out of space is `507 InsufficientStorage`.** AWS never reports it.
+  `PutObject` and `UploadPart` are refused before the body is read when its
+  declared length would leave less than the free-space floor (`serve
+  -reserve-free-mib`, by default 1% of the filesystem within 4–256 MiB); a
+  client sending `Expect: 100-continue` transmits nothing. Any write that meets
+  `ENOSPC`/`EDQUOT` also answers 507 rather than 500, so SDKs do not resend
+  the body. Nothing was committed; delete objects, abort uploads or collect,
+  then retry. A declared length is an upper bound, so near the floor a body
+  that would deduplicate can be refused.
 
 ## Deliberately unsupported S3 areas
 
