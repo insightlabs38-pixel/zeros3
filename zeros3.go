@@ -89,7 +89,7 @@ import (
 //
 //   Lines    Subsystem
 //   -----    ---------
-//       81    Package overview, imports, constants, and shared utilities
+//        1    Package overview, imports, constants, and shared utilities
 //      584    Content-defined chunking (CDC)
 //      771    Content-addressed chunk storage (CAS)
 //     2653    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
@@ -33618,6 +33618,7 @@ type MaintReport struct {
 	RawProbeBytes       int64 `json:"raw_probe_bytes,omitempty"`
 	RawDeclined         int   `json:"raw_declined,omitempty"`
 	PacksDeferred       int   `json:"packs_deferred,omitempty"`
+	SpaceDeferred       int   `json:"space_deferred,omitempty"` // of those, rewrites that would cross the free-space floor
 	PacksWritten        int   `json:"packs_written"`
 	RecordsCopied       int   `json:"records_copied"`
 	BytesWritten        int64 `json:"bytes_written"`
@@ -34065,14 +34066,40 @@ func (s *Store) maintSelectPacks(ep *maintEpoch, live *liveSet, held map[[2]stri
 		if opt.RecompressRaw {
 			sel = s.maintScreenRaw(st, sel, rawOnly, opt.BlockLog, rep)
 		}
-		return sel
+		return s.maintFitSpace(sel, rep)
 	}
 	if opt.MaxSourcePacks > 0 && len(sel) > opt.MaxSourcePacks {
 		slices.SortStableFunc(sel, func(a, b packUsage) int { return cmp.Compare(b.Reclaimable, a.Reclaimable) })
 		rep.PacksDeferred = len(sel) - opt.MaxSourcePacks
 		sel = sel[:opt.MaxSourcePacks]
 	}
-	return sel
+	return s.maintFitSpace(sel, rep)
+}
+
+// maintFitSpace defers rewrites whose staged live records would take their
+// tier's filesystem below the free-space floor (DF26). A rewrite writes its
+// replacement before the source can go, so near a full disk it would fail
+// the whole pass, and with it the reclamation of dead packs and files, which
+// stage nothing and always proceed. Rewrites are kept in selection order
+// while their stored live bytes fit; the filesystem still arbitrates.
+func (s *Store) maintFitSpace(sel []packUsage, rep *MaintReport) []packUsage {
+	staged := map[tier]int64{}
+	kept := sel[:0]
+	for _, u := range sel {
+		if !u.fullyDead() {
+			need := staged[u.tier] + u.LiveBytes + u.overhead + int64(u.LiveRecords)*packRecordBytes + packHeaderSize + packFooterSize
+			if err := s.space.spare(tierPackDir(s.root, u.tier), need); err != nil {
+				rep.PacksDeferred++
+				rep.DeferredSourceBytes += u.Size
+				rep.RewriteSourceBytes -= min(rep.RewriteSourceBytes, u.Size)
+				rep.SpaceDeferred++
+				continue
+			}
+			staged[u.tier] = need
+		}
+		kept = append(kept, u)
+	}
+	return kept
 }
 
 // Full or mostly live raw packs are screened with a small exact sample.

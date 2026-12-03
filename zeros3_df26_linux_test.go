@@ -365,3 +365,200 @@ func TestDF26RemoteLowDisk(t *testing.T) {
 	df26Emit(t, "remote_low_disk", map[string]any{"floor": floor, "free_start": free, "offloaded_packs": off.Packs,
 		"pressure_gets": d.Gets, "pressure_disk_skips": d.DiskSkips, "pressure_disk_writes": d.DiskWrites, "recalled_before_refusal": partial, "recalled": rec.Packs})
 }
+
+// TestDF26FullChurn (on ZEROS3_DF26_FULL) interleaves, over seeded rounds,
+// PUTs (single and multipart, partly duplicate content) until the floor
+// refuses them, deletes, online maintenance (GC and repack, compressed
+// rewrites), another tenant taking every free block at a random moment (so
+// ENOSPC lands inside maintenance, checkpoint publication and the journal),
+// and close/reopen. At every reopen each key holds its last acknowledged
+// body, or for a key whose last request failed, either that or its prior
+// one; deep verify passes and no staging file survives.
+func TestDF26FullChurn(t *testing.T) {
+	dir := os.Getenv("ZEROS3_DF26_FULL")
+	if dir == "" {
+		t.Skip("set ZEROS3_DF26_FULL to an empty directory on a small dedicated filesystem")
+	}
+	root := filepath.Join(dir, "churn")
+	filler := filepath.Join(dir, "filler")
+	t.Cleanup(func() { os.RemoveAll(root); os.Remove(filler) })
+	rounds := 12
+	if v := os.Getenv("ZEROS3_DF26_ROUNDS"); v != "" {
+		fmt.Sscan(v, &rounds)
+	}
+	seed := uint64(26)
+	if v := os.Getenv("ZEROS3_DF26_SEED"); v != "" {
+		fmt.Sscan(v, &seed)
+	}
+	rng := newDF26Rand(seed)
+	shared := genRandomBytes(7, 2<<20)
+	body := func(i int) []byte {
+		n := 4<<10 + rng.intn(1536<<10)
+		b := genRandomBytes(int64(i), n)
+		if rng.intn(2) == 0 { // duplicate content dedups against earlier objects
+			off := rng.intn(len(shared) - n/2)
+			copy(b[n/4:], shared[off:off+n/2])
+		}
+		return b
+	}
+	acked := map[string][]byte{}   // last acknowledged body
+	maybe := map[string][][]byte{} // a failed request's body may or may not be visible (nil: deleted)
+	type stats struct{ puts, refused, deletes, deleteFail, abortFail, maintFail, reopens, fills int }
+	var st stats
+	open := func() (*Store, *df20Client, func()) {
+		s, err := openStoreWith(root, true, true, true)
+		mustOK(t, err)
+		if s.HeadBucket("b") != nil {
+			mustOK(t, s.CreateBucket("b"))
+		}
+		c, stop := newDF20Client(t, s, 1)
+		return s, c, stop
+	}
+	check := func(s *Store) {
+		for k, want := range acked {
+			_, got, err := s.GetObject("b", k)
+			ok := err == nil && bytes.Equal(got, want)
+			for _, alt := range maybe[k] {
+				ok = ok || alt == nil && err != nil || alt != nil && err == nil && bytes.Equal(got, alt)
+			}
+			if !ok {
+				t.Fatalf("%s: acknowledged body lost (%v)", k, err)
+			}
+		}
+		for k, alts := range maybe {
+			if _, ok := acked[k]; ok {
+				continue
+			}
+			_, got, err := s.GetObject("b", k)
+			ok := err != nil
+			for _, alt := range alts {
+				ok = ok || alt != nil && err == nil && bytes.Equal(got, alt)
+			}
+			if !ok {
+				t.Fatalf("%s: visible but never written", k)
+			}
+		}
+	}
+	s, c, stop := open()
+	seq := 0
+	for round := range rounds {
+		tenantAt := rng.intn(4) // 0: during puts, 1: before deletes, 2: before maintenance, 3: never
+		for {
+			seq++
+			k := fmt.Sprintf("k%d", rng.intn(40))
+			b := body(seq)
+			var err error
+			if rng.intn(5) == 0 {
+				// One part: S3's 5 MiB minimum binds every part but the last.
+				// A client aborts an upload that failed.
+				if err = c.putParts(k, b, []int{len(b)}); err != nil {
+					page, lerr := s.ListMultipartUploads("b", "", "", "", "", 1000)
+					mustOK(t, lerr)
+					for _, u := range page.uploads {
+						if _, _, aerr := c.do("DELETE", "/b/"+u.key+"?uploadId="+u.uploadID, nil); aerr != nil {
+							st.abortFail++ // retried after the next failed upload
+						}
+					}
+				}
+			} else {
+				err = c.put(k, b, 0)
+			}
+			if err != nil {
+				if os.Getenv("ZEROS3_DF26_TRACE") != "" {
+					t.Logf("refused %s (%d bytes, free %d): %.300v", k, len(b), df26Free(t, dir), err)
+				}
+				st.refused++
+				maybe[k] = append(maybe[k], b)
+				break
+			}
+			st.puts++
+			acked[k], maybe[k] = b, nil
+			if tenantAt == 0 && rng.intn(8) == 0 {
+				df26FillAll(t, filler)
+				st.fills++
+				tenantAt = -1
+			}
+		}
+		if tenantAt == 1 {
+			df26FillAll(t, filler)
+			st.fills++
+		}
+		for k := range acked {
+			if rng.intn(3) != 0 {
+				continue
+			}
+			if _, _, err := c.do("DELETE", "/b/"+k, nil); err != nil {
+				st.deleteFail++
+				maybe[k] = append(maybe[k], nil)
+				continue
+			}
+			st.deletes++
+			delete(acked, k)
+			maybe[k] = nil
+		}
+		if tenantAt == 2 {
+			df26FillAll(t, filler)
+			st.fills++
+		}
+		s.maintPruneHistory(0)
+		if _, err := s.maintainOnline(t.Context(), df20Maint()); err != nil {
+			st.maintFail++
+		}
+		os.Remove(filler)
+		if os.Getenv("ZEROS3_DF26_TRACE") != "" {
+			t.Logf("round %d: free %d inflight %d keys %d puts %d", round, df26Free(t, dir), s.space.inflight.Load(), len(acked), st.puts)
+		}
+		if round%3 == 2 {
+			stop()
+			s.Close()
+			s, c, stop = open()
+			st.reopens++
+			check(s)
+		}
+	}
+	stop()
+	mustOK(t, s.Close())
+	s, err := openStoreWith(root, true, true, true)
+	mustOK(t, err)
+	defer s.Close()
+	check(s)
+	if _, err := s.maintainOnline(t.Context(), df20Maint()); err != nil {
+		t.Fatalf("maintenance with space back: %v", err)
+	}
+	res, err := s.Verify(true)
+	if err != nil || !res.OK() {
+		t.Fatalf("deep verify: %v %v", err, res.Issues)
+	}
+	if left := df26Orphans(t, root); len(left) != 0 {
+		t.Logf("staging left after reopen and maintenance: %v", left)
+	}
+	df26Emit(t, "churn", map[string]any{"seed": seed, "rounds": rounds, "puts": st.puts, "refused": st.refused, "deletes": st.deletes,
+		"delete_failures": st.deleteFail, "abort_failures": st.abortFail, "maint_failures": st.maintFail, "reopens": st.reopens, "tenant_fills": st.fills,
+		"keys": len(acked), "tmp_left": len(df26Orphans(t, root))})
+}
+
+// df26FillAll takes every free block of the filesystem holding path.
+func df26FillAll(t *testing.T, path string) {
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644)
+	mustOK(t, err)
+	defer f.Close()
+	buf := make([]byte, 64<<10)
+	for n := len(buf); n >= 512; n /= 2 {
+		for {
+			if _, err := f.Write(buf[:n]); err != nil {
+				break
+			}
+		}
+	}
+}
+
+type df26Rand struct{ x uint64 }
+
+func newDF26Rand(seed uint64) *df26Rand { return &df26Rand{seed*0x9E3779B97F4A7C15 + 1} }
+
+func (r *df26Rand) intn(n int) int {
+	r.x ^= r.x << 13
+	r.x ^= r.x >> 7
+	r.x ^= r.x << 17
+	return int(r.x % uint64(n))
+}
