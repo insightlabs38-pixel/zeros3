@@ -26,5 +26,8 @@ get_sha() { s3 GET "http://127.0.0.1:$LPORT/b/$1" $AK $SK -o - 2>/dev/null | sha
 # check_oracle FILE: every "key sha" line must read back exactly through a
 # running local server; prints ok/bad counts and the bad keys.
 check_oracle() { local ok=0 bad=0 bk=""; while read -r k h; do g=$(get_sha "$k"); if [ "$g" = "$h" ]; then ok=$((ok+1)); else bad=$((bad+1)); bk="$bk $k"; fi; done <"$1"; echo "oracle ok=$ok bad=$bad${bk:+ badkeys=$bk}"; }
+PBIN=${PBIN:-$(dirname "$ZBIN")/faultproxy}; PPORT=${PPORT:-19101}
+start_proxy() { "$PBIN" -listen 127.0.0.1:$PPORT -upstream http://127.0.0.1:$BPORT "$@" >>"$W/proxy.log" 2>&1 & echo $! >"$W/proxy.pid"; sleep 0.3; }
+stop_proxy() { kill "$(cat "$W/proxy.pid")" 2>/dev/null; wait "$(cat "$W/proxy.pid")" 2>/dev/null; true; }
 # remote_keys: the backend's object keys under the remote bucket.
 remote_keys() { s3 GET "http://127.0.0.1:$BPORT/f8remote?list-type=2" $RAK $RSK | grep -o '<Key>[^<]*</Key>' | sed 's/<[^>]*>//g'; }

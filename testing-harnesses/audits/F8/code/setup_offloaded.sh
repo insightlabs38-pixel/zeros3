@@ -13,4 +13,5 @@ while read -r k h; do put_obj "$k" "$W/bodies/$k"; done <"$W/bodies/oracle.txt"
 stop_local
 "$ZBIN" tier move -store "$W/store" -from hot -to cold -all -apply -json >"$W/tiermove.json" 2>&1 || { echo "tier move failed"; cat "$W/tiermove.json"; }
 "$ZBIN" remote init -store "$W/store" -endpoint "http://127.0.0.1:$RPORT" -bucket f8remote -prefix f8 -region $REG
+[ -n "${NO_OFFLOAD:-}" ] && exit 0
 "$ZBIN" remote offload -store "$W/store" -apply -json -bundle-below "$BB" >"$W/offload.json" 2>&1; echo "offload exit $?"

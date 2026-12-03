@@ -1,0 +1,61 @@
+=== E3 lostput (2026-12-03T05:06:59Z, engine a477f50)
+offload with uploads acknowledged but never stored:
+zeros3: remote offload: remote: packs/2c19bb579dbb01ebc62935a9af63aae4d9dc37361df1a3fcd486505c458ca641.pack is 0 bytes after upload, want 1200944 (remote head packs/2c19bb579dbb01ebc62935a9af63aae4d9dc37361df1a3fcd486505c458ca641.pack: remote object is missing)
+state: stubs=0 retired=0 stage=0 remote=0
+oracle ok=4 bad=0
+=== E3 badread (2026-12-03T05:07:00Z, engine a477f50)
+offload with read-back corrupted in flight:
+zeros3: remote offload: remote: packs/2c19bb579dbb01ebc62935a9af63aae4d9dc37361df1a3fcd486505c458ca641.pack read back with a different SHA-256; nothing was published
+state: stubs=0 retired=0 stage=0 remote=1
+oracle ok=4 bad=0
+collect (orphans from the refused offload):
+"live_objects":0 "deleted":["packs/2c19bb579dbb01ebc62935a9af63aae4d9dc37361df1a3fcd486505c458ca641.pack"] "kept_in_grace":0 "pending_sidecars_cleared":0 "aborted_uploads":0 "retired_sidecars_removed":0 
+state: stubs=0 retired=0 stage=0 remote=0
+=== E3 storm (2026-12-03T05:07:14Z, engine a477f50)
+offload attempt 1 (35% 503):
+"packs":8 "objects":8 "retries":17 "failures":0 
+offload attempt 2 (35% 503):
+"packs":0 "objects":0 "retries":0 "failures":0 
+offload attempt 3 (35% 503):
+"packs":0 "objects":0 "retries":0 "failures":0 
+state: stubs=8 retired=0 stage=0 remote=8
+oracle ok=8 bad=0
+=== E3 killoffload (2026-12-03T05:07:17Z, engine a477f50)
+./e3_faults.sh: line 22:  5083 Killed                  "$ZBIN" remote offload -store "$W/store" -apply -json > "$W/ko.json" 2>&1
+SIGKILL during multipart upload at 3.5 s:
+state: stubs=0 retired=0 stage=0 remote=1
+uploads in progress: 0
+oracle ok=3 bad=0
+collect:
+"live_objects":0 "deleted":["packs/4aaaa1601f5dda349bf42b69c55bb9fd6442f0b3f29a22d3bd175c3d7d62a885.pack"] "kept_in_grace":0 "pending_sidecars_cleared":0 "aborted_uploads":0 "retired_sidecars_removed":0 
+uploads in progress after collect: 0
+rerun offload:
+"packs":3 "objects":3 "retries":0 "failures":0 
+state: stubs=3 retired=0 stage=0 remote=3
+oracle ok=3 bad=0
+=== E3 killrecall (2026-12-03T05:07:29Z, engine a477f50)
+state: stubs=3 retired=0 stage=0 remote=3
+./e3_faults.sh: line 31:  5338 Killed                  "$ZBIN" remote recall -store "$W/store" -apply -json > "$W/kr.json" 2>&1
+SIGKILL during recall download at 3 s:
+state: stubs=3 retired=0 stage=1 remote=3
+oracle ok=3 bad=0
+rerun recall:
+"packs":3 
+state: stubs=0 retired=3 stage=1 remote=3
+oracle ok=3 bad=0
+collect:
+"live_objects":0 "deleted":["packs/3768b2b373d057048c4641a1e10b7b474097d762639ce3fdeb79b3ffd7d52040.pack","packs/421dff22aee636e1933eda74b8f62a3aeedcd094e7e8317cd1842b584ba6e639.pack","packs/4aaaa1601f5dda349bf42b69c55bb9fd6442f0b3f29a22d3bd175c3d7d62a885.pack"] "kept_in_grace":0 "pending_sidecars_cleared":0 "aborted_uploads":0 "retired_sidecars_removed":3 
+state: stubs=0 retired=0 stage=1 remote=0
+oracle ok=3 bad=0
+=== E3 killcollect (2026-12-03T05:07:47Z, engine a477f50)
+state: stubs=0 retired=12 stage=0 remote=12
+./e3_faults.sh: line 37:  5642 Killed                  "$ZBIN" remote collect -store "$W/store" -grace 1s -apply -json > "$W/kc.json" 2>&1
+SIGKILL during collect:
+state: stubs=0 retired=12 stage=0 remote=12
+collect again:
+"live_objects":0 "deleted":["packs/18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c.pack","packs/2c19bb579dbb01ebc62935a9af63aae4d9dc37361df1a3fcd486505c458ca641.pack","packs/3df4817565955336e049b25a5bf9e601fb798f692137c403efdebb045da1eb2b.pack","packs/4d2c788e760a37ecb7d800fad02ea9dd84a81ac290c4ae5c8ab8e900d651e4ac.pack","packs/7218d4348f77e3b6abc270c5e06577003590aa2e41c41a1c1b45e4a1281e3e87.pack","packs/764921fe6f6bf8e5d94742f60e5b16c7db2d1b332e47eafe3875050a390f9d8f.pack","packs/907a1f2d3983226cfdbc142c2a3db4cca6af5efc7f7c276362354920a842e5db.pack","packs/925b01c936aa67ce354eecda3254163f40f2f212f5d2bda1675c187f0aa1192a.pack","packs/b7f0416ceea7429ba6e87371db486bdf14e83f3f838e77fdd0d60905d3243dcf.pack","packs/bcea7403d9e657158dcc5531b8b4f7ad5b62a877a65955839fad819e9a271ad6.pack","packs/c996fe37fbc3d5a4c1fab83eadaa1a5ae695a8a5eb6415f4b7d4980ddacab9d2.pack","packs/ed1c6400604ad6cd7c8608cd784ae2bef9c17126206e5d0d787d2e2ec41ece73.pack"] "kept_in_grace":0 "pending_sidecars_cleared":0 "aborted_uploads":0 "retired_sidecars_removed":12 
+state: stubs=0 retired=0 stage=0 remote=0
+collect a third time:
+"live_objects":0 "kept_in_grace":0 "pending_sidecars_cleared":0 "aborted_uploads":0 "retired_sidecars_removed":0 
+state: stubs=0 retired=0 stage=0 remote=0
+oracle ok=12 bad=0
