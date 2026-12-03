@@ -1,0 +1,40 @@
+diff --git a/zeros3.go b/zeros3.go
+index 0480e15..f663a92 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -107088,19 +107088,29 @@ func (f storeFormat) unknownFeature() string {
+ func (s *Store) authRecordFeatures(rec *authRecord) ([]string, error) {
+ 	var out []string
+ 	if rec.Form == authFormDelta && len(rec.Pieces) > 0 {
+-		first, err := s.casRead(rec.Pieces[0].SHA)
+-		if err == nil && len(first) >= 4 && string(first[:4]) == wMagicZW2 {
++		// F7-002: the envelope header decides the fence, so an unreadable header refuses the record (it was
++		// read as "no marker" before), and it is read across pieces like the export closure reads it.
++		seq := newPieceSeq(s.newAuthCtx(), rec.Pieces)
++		first := make([]byte, min(seq.size, 5))
++		if _, err := seq.ReadAt(first, 0); err != nil {
++			return nil, fmt.Errorf("authority features: read delta header: %w", err)
++		}
++		if len(first) >= 4 && string(first[:4]) == wMagicZW2 {
+ 			out = append(out, authZW2Feature)
+ 		}
+-		if err == nil && len(first) >= 5 && string(first[:4]) == xdMagic && first[4] == xdVersionExt {
++		if len(first) >= 5 && string(first[:4]) == xdMagic && first[4] == xdVersionExt {
+ 			out = append(out, authXD2Feature)
+ 		}
+-		if err == nil && len(first) >= 5 && string(first[:4]) == xdMagic && first[4] == xdVersionResid {
++		if len(first) >= 5 && string(first[:4]) == xdMagic && first[4] == xdVersionResid {
+ 			out = append(out, authXD3Feature)
+ 		}
+-		if err == nil && len(first) >= 4 && string(first[:4]) == ncNumcore_zMagic {
++		if len(first) >= 4 && string(first[:4]) == ncNumcore_zMagic {
+ 			out = append(out, authZN7Feature)
+-			if iq3, _ := zn7DerivesIQ3(newPieceSeq(s.newAuthCtx(), rec.Pieces)); iq3 {
++			iq3, err := zn7DerivesIQ3(newPieceSeq(s.newAuthCtx(), rec.Pieces))
++			if err != nil {
++				return nil, fmt.Errorf("authority features: read ZN7 requirements: %w", err)
++			}
++			if iq3 {
+ 				out = append(out, authIQ3Feature)
+ 			}
+ 		}

@@ -1,0 +1,27 @@
+F7 signed HTTP range test (code/http_ranges.sh), engine 6e2496619e7ff0a93f32c761176511223993fc01 built with Go 1.27.0 (zeros3 binary sha256 8ea64d7fb768a6778704baeee5c27df508d3755689d024a97b4ce3c5ab331c30)
+Fixtures: code/zeros3_f7_dump_test.go TestF7DumpFixtures (deterministic); sha256:
+  5c8ae17f6b85a8fac54a487b18e270880275662d582663a4286713ee57482454  reloc0-v0
+  eecc269dde158c4db23027babbdec99d041887d95e70e38a016f57baa3bdfcb0  reloc0-v1
+  ffdb175d6a4d4c8794619acd2f1960c17bee31e32befe30c63b021871d036b7a  reloc0-v2
+  3759b463a82c101dd24f80452996ce265da9bb6c78cda19e4b6e40bcd4c36493  reloc1-v0
+  33e15fde0617796922463c5bb7b782e6fef62dceae661a6a2516f0831d6ac9df  reloc1-v1
+  31cfd4e4b4e4831bbce04fae00202f7c2a647862fe9f6990dddf33edfa12ddee  reloc1-v2
+  f703935329a60c117b3c09943e1804214e024ce6c429c92f19543a61d0abc29c  text0-v0
+  f96d320b5fe07ff88a8fa092c340f55f18c37cd40c3620e86a801426a2478df2  text0-v1
+  120a3437a5e3d2e8567426c571a75f8be1df2f825d180dcc13596172f9be8ae5  text0-v2
+  5f3d606ac14b313ceac82cc0ddb58f97adf632205aaf1c8ad877e32e889b86e6  text1-v0
+  be6f41e48421742d47fabd52effdc36908e9a275c067193c086589f58dd0a643  text1-v1
+  7ba4a6e176c0696df9805a402c7833dc888958144f88639666ba885c1f6751d3  text1-v2
+Command: ZBIN=zeros3 W=<dir> N=150 code/http_ranges.sh  (loopback 127.0.0.1:19300, curl --aws-sigv4, disposable store)
+Optimize: authority optimize -apply -archive -max-depth 2 -max-bases 2; FORMAT.json fences:
+== optimize
+"xd3" 
+served(default chunk cache): ranges ok=2133 bad=0 
+served(chunk cache off): ranges ok=2133 bad=0 
+== verify
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK
+exit=0
+Store after optimize (TestF7StoreVersions, offline): F7STORE records=12 forms=map[1:4 3:8] delta_headers=map["ZS3D"/1:2 "ZS3D"/3:6]
+Form 1 = pin (CDC), 3 = delta; ZS3D/3 = version-3 residual envelopes, ZS3D/1 = version-1.
+Each object: whole GET, first/last byte, suffix ranges, open-ended range, ranges straddling 16 KiB, 64 KiB and 1 MiB boundaries, 150 random ranges (1 B to 300 KB); every response compared with the fixture bytes.
