@@ -9,8 +9,13 @@ package main
 import (
 	"context"
 	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"testing"
+	"time"
 )
 
 // df25Families: dev families tune the admission rule; holdout families are run once after it is frozen.
@@ -81,3 +86,90 @@ func df25Campaign(t *testing.T, test func(*testing.T)) {
 func TestDF25Build(t *testing.T) { df25Campaign(t, TestB6Build) }
 func TestDF25Lanes(t *testing.T) { df25Campaign(t, TestB6Lanes) }
 func TestDF25Reads(t *testing.T) { df25Campaign(t, TestB6Reads) }
+
+// TestDF25Signed reads each family's current object through the signed S3 path of every selected lane at
+// the same offsets, cold (page cache dropped, in-process caches emptied), lanes in rotating order: 4 KiB,
+// 64 KiB, 1 MiB ranges and whole objects, each compared byte for byte with the reference read.
+func TestDF25Signed(t *testing.T) {
+	fx, c := os.Getenv("ZEROS3_B6_FX"), os.Getenv("ZEROS3_B6_CORPUS")
+	if fx == "" || c == "" {
+		t.Skip("set ZEROS3_B6_FX and ZEROS3_B6_CORPUS")
+	}
+	t.Setenv("ZEROS3_CHUNK_CACHE_MIB", "32")
+	creds := Credentials{AccessKeyID: "AKIADF25SIGNEDREAD01", SecretAccessKey: "DF25SignedReadSecretKey0123456789abcdef"}
+	signer := testSigner{accessKey: creds.AccessKeyID, secretKey: creds.SecretAccessKey, region: "us-east-1"}
+	client := &http.Client{}
+	for _, f := range df25Families(c) {
+		if !b6Want("ZEROS3_B6_FAMILIES", f.name) {
+			continue
+		}
+		key := f.puts[len(f.puts)-1].key
+		want, err := os.ReadFile(f.puts[len(f.puts)-1].file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		type lane struct {
+			name string
+			s    *Store
+			url  string
+			done func()
+		}
+		var lanes []lane
+		for _, ln := range df25Lanes() {
+			dir := filepath.Join(fx, f.name, ln.name)
+			if !b6Want("ZEROS3_B6_LANES", ln.name) {
+				continue
+			}
+			if _, err := os.Stat(filepath.Join(dir, ".b6-ready")); err != nil && ln.run != nil {
+				continue
+			}
+			s, done := b6Open(t, dir)
+			ts := httptest.NewServer(NewServer(s, creds, "us-east-1"))
+			lanes = append(lanes, lane{ln.name, s, ts.URL, func() { ts.Close(); done() }})
+		}
+		size := int64(len(want))
+		read := func(l lane, off, n int64) (time.Duration, error) {
+			req := mustSignedRequest(t, signer, http.MethodGet, l.url+"/b/"+key, nil)
+			if n < size {
+				req.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", off, off+n-1))
+			}
+			t0 := time.Now()
+			resp, err := client.Do(req)
+			if err != nil {
+				return 0, err
+			}
+			got, err := io.ReadAll(resp.Body)
+			resp.Body.Close()
+			d := time.Since(t0)
+			if err != nil || string(got) != string(want[off:off+n]) {
+				return d, fmt.Errorf("status %d, inexact (%v)", resp.StatusCode, err)
+			}
+			return d, nil
+		}
+		rot := 0
+		for _, m := range []struct {
+			mode string
+			n    int64
+			k    int
+		}{{"cold4k", 4 << 10, 24}, {"cold64k", 64 << 10, 12}, {"cold1m", 1 << 20, 6}, {"whole", size, 3}} {
+			for i := range m.k {
+				n := min(m.n, size)
+				off := int64((uint64(i)*0x9e3779b97f4a7c15 + uint64(len(m.mode))) % uint64(size-n+1))
+				for k := range lanes {
+					l := lanes[(k+rot)%len(lanes)]
+					b5Purge(l.s)
+					b5Drop()
+					d, err := read(l, off, n)
+					if err != nil {
+						t.Fatalf("%s/%s %s %d+%d: %v", f.name, l.name, m.mode, off, n, err)
+					}
+					b6Emit(map[string]any{"kind": "signed", "family": f.name, "lane": l.name, "mode": m.mode, "off": off, "len": n, "us": d.Microseconds()})
+				}
+				rot++
+			}
+		}
+		for _, l := range lanes {
+			l.done()
+		}
+	}
+}
