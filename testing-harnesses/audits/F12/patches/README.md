@@ -18,7 +18,7 @@ The full test suite was NOT RUN for either patch; only the focused tests below.
 - Scope: `Store` gains `prices chunkPriceMemo`; `physChunk` prices raw packed and loose
   chunks through `Store.contentPrice` instead of `casRead` + `packPriceLen` each time.
   The memo is keyed by chunk SHA-256 (content address, so a price never goes stale for
-  intact content), holds two generations of at most 2^17 entries each (about 6 MB),
+  intact content), holds two generations of at most 2^17 entries each (estimated 6 MB each, 12 MB at most; not measured),
   and `chunkPriceMemoEntries = 0` turns it off. No format, record or API change.
 - Why: a DF27 slice scoped to one family re-read and DEFLATE-compressed every raw chunk in
   the store to price the out-of-scope references (89-91% of its CPU, raw/slice/profile/).
@@ -36,7 +36,8 @@ The full test suite was NOT RUN for either patch; only the focused tests below.
 - Verification (clean worktree at e8e86c5): `git apply --check patches/F12-001.patch` OK;
   `go test -count=1 -run 'TestF12Price|TestF12Scoped|TestDF24|TestDF27|Optimiz' -v .`
   expected all PASS; observed 20 PASS, 5 SKIP (opt-in scale/bench tests), 0 FAIL
-  (raw/patch001/focused.log). Race run: raw/patch001/focused_race.log.
+  (raw/patch001/focused.log). Race run: 5 focused tests PASS under -race, no race reported
+  (raw/patch001/focused_race.log).
 - Limitations: (1) a chunk damaged after its price was memoized keeps its content price
   instead of falling back to the stored length; the price only weighs plan choice, rot is
   still found by reads, scrub and the DF24 rot tests (`TestDF24PlanCacheCannotHideRot` passes).
@@ -81,7 +82,8 @@ The full test suite was NOT RUN for either patch; only the focused tests below.
 - Verification (clean worktree e8e86c5 + F12-002): `git apply --check patches/F12-004.patch` OK;
   `go test -count=1 -run 'TestF12RemoteDiskCacheHandleBound|TestF12CloseReleasesRemoteClient' -v .`
   PASS; `go test -count=1 -run 'TestDF22|TestDF23|TestRemote' .` ok in 46 s
-  (raw/patch004/focused_df22_df23.log). Race run: raw/patch004/focused_race.log.
+  (raw/patch004/focused_df22_df23.log). Race run with F12-002: same set plus both F12 tests
+  under -race ok in 449 s, no race reported (raw/patch004/focused_race.log).
 - Limitations: reads that cycle across more than 256 objects pay one open per handle miss;
   the byte-eviction victim scan is still linear in cached objects (unchanged); not exercised
   against a real S3 remote or under production file limits.

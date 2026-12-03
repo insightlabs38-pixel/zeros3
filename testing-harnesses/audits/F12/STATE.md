@@ -1,8 +1,8 @@
 # F12 — Engine architecture, technical debt and implementation quality · STATE
 
-- State: **active** (claimed 2026-12-03T07:12:59Z)
+- State: **closed: LIMITED** (claimed 2026-12-03T07:12:59Z, closed 2026-12-03)
 - Run token: `a5bf3ac5c9db507d3b14c6a954edc852`
-- Lease-until: 2026-12-03T08:35:25Z
+- Lease-until: released
 - Audit branch base: `6e2496619e7ff0a93f32c761176511223993fc01` (DF26 close: DF26_EFFECTIVE on research/next)
 - Audited source (primary): `e8e86c5` (DF27 close: DF27_SCHEDULER_EFFECTIVE; engine zeros3.go identical to the qualified `fcc250c`)
 - main at claim: `2ac9caba60cc050a595cefef7b791aa718803c0e` (not touched)
@@ -23,8 +23,11 @@
 - **F12-004 patch** (patches/F12-004.patch, stacked on F12-002): at most 256 open cache files, pages read back intact, accounting exact; clean-worktree check and focused DF22/DF23 tests pass.
 - Deliverables written: README.md, REPORT.md (interaction map, duplicates, complexity, ADRs, ranked DF29-31 plan, coverage), METHOD.md, REPRODUCE.md, raw/RECEIPTS.md.
 
-## Next
-- Record the F12-002+F12-004 race run, then close as LIMITED (scope concluded with explicit exclusions: ingest, journal, locator, GC/repair, replication and HTTP paths inventoried, not reviewed).
+- Race run of F12-002 + F12-004 on the focused remote set (TestDF22|TestDF23 and both F12 tests): ok in 449 s, no race reported (raw/patch004/focused_race.log); this does not prove the absence of races.
+
+## Close
+- Verdict **LIMITED**: optimizer pass, DF27 scheduler, remote client lifecycle and disk cache, cache and codec-helper duplication, and the whole-file inventory are concluded; ingest, journal, locator, GC/repair, replication and HTTP paths were inventoried, not reviewed. Full suite NOT RUN. No CRITICAL or HIGH finding.
+- Left for others: apply or reject the three candidate patches (DF29), the DF30/DF31 plan in REPORT.md, and the uncovered paths above.
 
 ## Decisions (owner away; recorded here)
 - Primary source e8e86c5 (DF27 close) rather than a477f50 (F7-F10): DF27 closed before this claim and F12 must assess the DF27 scheduler; F11 runs on the same pin.
