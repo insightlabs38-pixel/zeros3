@@ -75341,7 +75341,12 @@ func xdFramePayload(f *xdEncFrame, srcs [][]byte, idx *xdDictIndex, coding, resi
 // hold the envelope's bases (by digest) when a frame is primed; such a frame is kept otherwise. The
 // envelope is returned unchanged when no frame gains. The programs, and so the frames' operations, are
 // exactly those of the input: the planner prices the input envelope, an upper bound of the result.
-func xdLZRCRecode(blob []byte, srcs []xdSrc) ([]byte, error) {
+//
+// worth prices reads: retained bytes per µs of added decode, for a whole-object read and for a sparse read
+// (which decodes one frame, chosen in proportion to its span). A frame takes LZRC only when the bytes it
+// saves pay for its added decode (xdLZRCDecodeNS per program byte) at those rates; zero rates (the archive
+// profile) take every smaller frame.
+func xdLZRCRecode(blob []byte, srcs []xdSrc, whole, sparse float64) ([]byte, error) {
 	h, more, err := xdParseHeader(blob)
 	if err != nil || more || h.total != int64(len(blob)) {
 		return nil, errDelta
@@ -75388,6 +75393,10 @@ func xdLZRCRecode(blob []byte, srcs []xdSrc) ([]byte, error) {
 		if z == nil {
 			continue
 		}
+		us := xdLZRCDecodeNS * float64(len(prog)) / 1000
+		if float64(len(body)-len(z)) < us*(whole+sparse*float64(f.span)/float64(max(h.size, 1))) {
+			continue
+		}
 		if back, err := xdLZRCDecode(z, dict, int64(len(prog))); err != nil || !bytes.Equal(back, prog) {
 			continue // the encoder is not trusted: a payload that does not decode back is not used
 		}
@@ -75416,17 +75425,23 @@ func xdLZRCRecode(blob []byte, srcs []xdSrc) ([]byte, error) {
 	return out, nil
 }
 
+// xdLZRCDecodeNS is what LZRC adds over DEFLATE to decode one program byte: 23-25 ns measured on
+// executable, source and tar delta programs (4 vCPU Xeon at 2.1 GHz, DF29 replay panel; LZRC decodes
+// programs at about 37 MB/s, DEFLATE at about 290 MB/s).
+const xdLZRCDecodeNS = 25
+
 // xdLZRCMinPayload is the frame payload at or below which LZRC is not tried: its model starts cold, so
 // short programs gain nothing and would only pay the encoder's setup.
 const xdLZRCMinPayload = 64
 
-// xdPublish is the envelope a delta publishes under policy p: blob with LZRC frames (xdLZRCRecode) unless
-// the policy's tier forbids them; blob itself whenever recoding does not apply or fails.
-func (p AuthPolicy) xdPublish(blob []byte, srcs []xdSrc) []byte {
+// xdPublish is the envelope a delta publishes under policy p: blob with LZRC frames (xdLZRCRecode) that pay
+// for their decode at the read rates whole and sparse (retained bytes per µs; the optimizer profile's
+// weights), unless the policy's tier forbids them; blob itself whenever recoding does not apply or fails.
+func (p AuthPolicy) xdPublish(blob []byte, srcs []xdSrc, whole, sparse float64) []byte {
 	if !p.xdLZRC() || len(blob) < 5 || string(blob[:4]) != xdMagic {
 		return blob
 	}
-	if r, err := xdLZRCRecode(blob, srcs); err == nil {
+	if r, err := xdLZRCRecode(blob, srcs, whole, sparse); err == nil {
 		return r
 	}
 	return blob
@@ -80504,7 +80519,7 @@ func (m *authMigrator) bestDelta(o *authObj, target []byte, sk []uint64, srcs []
 	}
 	// The winner is chosen by its DEFLATE-framed price; it publishes with LZRC frames where smaller.
 	if best != nil {
-		if blob := pol.xdPublish(best.blob, bestSrcs); len(blob) < len(best.blob) {
+		if blob := pol.xdPublish(best.blob, bestSrcs, 0, 0); len(blob) < len(best.blob) {
 			rec := *best.rec
 			rec.Pieces = nil
 			start := 0
@@ -91072,7 +91087,7 @@ func (g *rgGraph) encodeFor(ctx context.Context, nd *rgNode, o *rgOpt, rep *Opti
 			blob, _, err := xdEncodeOpsPol(srcs, ops, target, nd.sha, g.pol.xdOpts())
 			if err == nil && sha256.Sum256(blob) == o.sum {
 				rep.FastXDHits++
-				blob = g.pol.xdPublish(blob, srcs)
+				blob = g.pol.xdPublish(blob, srcs, g.pol.WholeWeight, g.pol.ReadWeight)
 				return g.writeBlob(ctx, blob, authPieceEnds(blob))
 			}
 		}
@@ -91106,7 +91121,7 @@ func (g *rgGraph) encodeFor(ctx context.Context, nd *rgNode, o *rgOpt, rep *Opti
 	if sha256.Sum256(blob) != o.sum {
 		return nil, errors.New("re-encoding differs from the plan")
 	}
-	blob = g.pol.xdPublish(blob, srcs)
+	blob = g.pol.xdPublish(blob, srcs, g.pol.WholeWeight, g.pol.ReadWeight)
 	return g.writeBlob(ctx, blob, authPieceEnds(blob))
 }
 

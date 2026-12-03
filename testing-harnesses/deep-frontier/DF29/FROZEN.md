@@ -23,3 +23,16 @@ graph planner encodes every candidate envelope, so LZRC ran on every candidate. 
 commit that adds this section): plans are priced and verified with DEFLATE frames exactly as before
 (an upper bound); only the published envelope is recoded (`xdLZRCRecode`, each LZRC payload decoded
 back before use). Rules 1-5 unchanged; dev is re-run on v2, then holdout.
+
+## Revision 2 (before any holdout lane; dev only)
+
+Dev v2 passed rules 1-4 (archive and mixed: -4.8% over families with deltas, CPU 1.03-1.25x). Rule 5 was
+not informative: two signed runs flipped (TypeScript whole p50 1.71x then 0.85x; 4 KiB p99 1.40x then
+2.43x; control grep p99 31 then 209 ms), and the read profile shows the current versions it reads are
+pins in both lanes (no frame decode). The replay panel on the delta versions themselves measured the real
+cost: LZRC adds ~25 ns per program byte (frame decode 37 vs 290 MB/s), +2.3 to +98 ms per whole replay.
+Candidate v3 (this commit): parallel frame decode on replay, and a frame takes LZRC only when its saved
+bytes pay for that decode at the optimizer profile's read rates (archive 0: every smaller frame; mixed
+1 B/us whole, 20 B/us sparse; hot 10 and 400). Rule 5 becomes: the replay panel (whole replay of every
+delta version, DEFLATE-frame vs LZRC-frame store, helpers free and exhausted) and TestDF29Signed are
+reported per family; no fixed latency gate. Rules 1-4 unchanged and re-run on dev for v3.

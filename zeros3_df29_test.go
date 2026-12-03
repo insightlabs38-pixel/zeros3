@@ -22,7 +22,7 @@ func df29Encode(t testing.TB, bases [][]byte, target []byte, lzrc bool) []byte {
 	srcs := df16Srcs(bases)
 	blob, _, err := xdEncodeOpsPol(srcs, df16Match(t, bases, target), target, sha256.Sum256(target), p.xdOpts())
 	mustOKTB(t, err)
-	return p.xdPublish(blob, srcs)
+	return p.xdPublish(blob, srcs, 0, 0)
 }
 
 // LZRC frames are chosen frame by frame only where smaller: nothing grows, an envelope without one is
@@ -71,9 +71,22 @@ func TestDF29LZRCFrameRoundTrip(t *testing.T) {
 	planned, _, err := xdEncodeOpsPol(srcs, df16Match(t, [][]byte{base, older}, target), target, sha256.Sum256(target), (AuthPolicy{}).norm().xdOpts())
 	mustOK(t, err)
 	for _, tier := range []string{"hot", "warm"} {
-		if blob := (AuthPolicy{Tier: tier}).norm().xdPublish(planned, srcs); !bytes.Equal(blob, planned) {
+		if blob := (AuthPolicy{Tier: tier}).norm().xdPublish(planned, srcs, 0, 0); !bytes.Equal(blob, planned) {
 			t.Fatalf("%s tier wrote LZRC frames", tier)
 		}
+	}
+	// Read rates price each frame's added decode: prohibitive rates keep every DEFLATE frame, and the
+	// mixed profile's rates keep a subset of the archive profile's LZRC frames.
+	if blob, err := xdLZRCRecode(planned, srcs, 1e9, 0); err != nil || !bytes.Equal(blob, planned) {
+		t.Fatalf("prohibitive whole-read rate still recoded: %v", err)
+	}
+	archive, err := xdLZRCRecode(planned, srcs, 0, 0)
+	mustOK(t, err)
+	mp := OptimizePolicy{Profile: "mixed"}.norm()
+	mixed, err := xdLZRCRecode(planned, srcs, mp.WholeWeight, mp.ReadWeight)
+	mustOK(t, err)
+	if !(len(archive) <= len(mixed) && len(mixed) <= len(planned)) || df25ModeCount(t, mixed, xdModeLZRC) > df25ModeCount(t, archive, xdModeLZRC) {
+		t.Fatalf("archive %d bytes (%d LZRC frames), mixed %d (%d), planned %d", len(archive), df25ModeCount(t, archive, xdModeLZRC), len(mixed), df25ModeCount(t, mixed, xdModeLZRC), len(planned))
 	}
 	// Primed frames (DF16 dictionaries) recode with their dictionary, and without the bases they are kept.
 	dp := (AuthPolicy{DeltaDict: true, DeltaCoding: true}).norm()
@@ -83,7 +96,7 @@ func TestDF29LZRCFrameRoundTrip(t *testing.T) {
 		t.Fatal("no primed frame")
 	}
 	for _, s := range [][]xdSrc{srcs, nil} {
-		blob, err := xdLZRCRecode(primed, s)
+		blob, err := xdLZRCRecode(primed, s, 0, 0)
 		mustOK(t, err)
 		lz, dict := 0, 0
 		h, _, _ := xdParseHeader(blob)
