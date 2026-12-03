@@ -2,7 +2,7 @@
 
 - State: **active** (claimed 2026-12-03T07:12:41Z)
 - Run token: `f209d3130ecc67e36ac4bb58de656660`
-- Lease-until: 2026-12-03T08:16:09Z
+- Lease-until: 2026-12-03T08:37:00Z
 - Audit branch base: `6e2496619e7ff0a93f32c761176511223993fc01` (DF26 close, set by the branch creator)
 - Audited source (primary): `e8e86c5` (DF27 close on research/next; engine zeros3.go identical to DF27 qualified `fcc250c`, tests include the post-qualification fix `224a317`)
 - main at claim: `2ac9caba60cc050a595cefef7b791aa718803c0e` (not touched)
@@ -17,10 +17,17 @@
 - Full root suite once through the repository's own runner (t1run -mode normal -fresh -update-costs, 4 jobs, 07:17-07:29Z, nothing else heavy running): 2104 selected, 1871 pass, 233 skip, 0 fail (= DF27 receipt); 731 s wall, summed per-test wall 2974 s, CPU 2278 s; top 10 tests = 39% of summed wall, the 1817 tests <=1 s sum to 246 s (raw/t1_summary.txt, raw/t1_per_test.tsv, raw/t1-normal-e8e86c5.json.gz, measured costs raw/costs-normal-measured-e8e86c5.json).
 - Committed cost DB knows 1317 of 2104 tests; `validate.sh fast` (t1run -fast 1) therefore selects 1995 tests (1937 s summed wall) instead of 1817 (246 s).
 - Per-test status drift from the DF20 and DF21 full logs to this run: DF21 turned 3 fixture-less DF10/DF11 failures into skips and fixed 3 failures; DF21 -> e8e86c5 no test changed status, none removed, 75 added (18 env-gated skips) (raw/status_drift_df20_df21_e8e86c5.txt).
+- Fast lane measured (raw/fast_lane.txt): committed costs 1995 selected, 558.6 s wall, 0 fail; refreshed costs 1817 selected, 60.3 s wall, 0 fail (documented 30-60 s).
+- Gates at head (raw/gates_at_head.txt): gofmt red at e8e86c5 (zeros3_fb12_records_test.go since cd4225c); allow-skip gate executed via t1run -allow-skip against the cached run: exit 1, 204 of 233 skips not allow-listed; no committed DF partition runner exists.
+- DF24 plan-cache exclusion (overlay, raw/plancache_exclusion.txt): counting cache bytes would fail TestB6JointSelection (720,896 >= 700,416); exclusion is load-bearing, cache stays bounded by TestDF24PlanCacheEvict.
+- Mutation checks of relaxed assertions (raw/mutation/): M1 residual ignores ablation killed by TestDF16DefaultEnvelopeUnchanged; M2 EIO not poisoning journal killed; M3 rollback-cleanliness ignored killed.
+- TestFB08NativeWireSelection under -race fails at e8e86c5 and at d0f476c (DF21 baseline); passes without race at both; test postdates the last qualify PASS (bf3e82b).
 
 ## Next
-- Measure the fast lane wall with committed vs refreshed costs; DF24 plan-cache exclusion bytes; mutation checks for relaxed assertions; FB08 race timing; DF22 resumed-partition completeness.
-- Patches: refreshed costs + t1run unknown-cost guard, b8bench compile fix. Then FINDINGS.tsv, README, REPRODUCE, close.
+- DF22 resumed-partition completeness (test list at a4fdabf), shuffle-order check, FuzzXDeltaEnvelope seed check (running).
+- Patches P1-P6 (refreshed costs, t1run unknown-cost guard, gofmt, b8bench, fuzz seed, race-aware timing), then FINDINGS.tsv, README, close.
 
 ## Decisions (owner away; recorded here)
 - Owner runs the campaign as separate tasks; this run does F11 only, alongside an F12 task that may share compute. F7-F10 are closed and read as evidence only.
+- Runs launched from Python inherit LC_CTYPE=C.UTF-8 (PEP 538), which changes the t1run cache identity; cache-reuse checks set LC_CTYPE explicitly (METHOD.md).
+- No race full suite, authority-mode suites or full qualify.sh: each would cost tens of minutes beside F12; disclosed as NOT RUN.

@@ -1,0 +1,71 @@
+diff --git a/zeros3_b6_test.go b/zeros3_b6_test.go
+index f761ced..51649e1 100644
+--- a/zeros3_b6_test.go
++++ b/zeros3_b6_test.go
+@@ -6,6 +6,7 @@ import (
+ 	"crypto/sha256"
+ 	"encoding/hex"
+ 	"errors"
++	"fmt"
+ 	"io/fs"
+ 	"math"
+ 	"math/rand/v2"
+@@ -295,8 +296,20 @@ func b6Measured(t *testing.T, s *Store) int64 {
+ // allocStore is the store's allocated and apparent bytes (st_blocks of every file), without the
+ // disposable DF24 plan cache.
+ func allocStore(dir string) (alloc, apparent int64) {
++	var cacheAlloc, cacheFiles int64
++	defer func() {
++		fmt.Fprintf(os.Stderr, "F11_ALLOC dir=%s alloc=%d plancache_alloc=%d plancache_files=%d\n", filepath.Base(filepath.Dir(dir))+"/"+filepath.Base(dir), alloc, cacheAlloc, cacheFiles)
++	}()
+ 	filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+ 		if err == nil && d.IsDir() && d.Name() == rgPlanCacheDir {
++			filepath.WalkDir(p, func(q string, e fs.DirEntry, err error) error {
++				var st syscall.Stat_t
++				if err == nil && !e.IsDir() && syscall.Stat(q, &st) == nil {
++					cacheAlloc += st.Blocks * 512
++					cacheFiles++
++				}
++				return nil
++			})
+ 			return filepath.SkipDir
+ 		}
+ 		if err != nil || d.IsDir() {
+diff --git a/zeros3_b7_test.go b/zeros3_b7_test.go
+index eaeb847..fcfce46 100644
+--- a/zeros3_b7_test.go
++++ b/zeros3_b7_test.go
+@@ -4,9 +4,11 @@ import (
+ 	"bytes"
+ 	"context"
+ 	"crypto/sha256"
++	"fmt"
+ 	"io/fs"
+ 	"math/bits"
+ 	"math/rand/v2"
++	"os"
+ 	"path/filepath"
+ 	"slices"
+ 	"testing"
+@@ -281,8 +283,21 @@ func TestB7DiscoveryDeterministic(t *testing.T) {
+ // b7Files counts the regular files under dir (staged components are files or pack records in files).
+ // b7Files counts store files; the DF24 plan cache is disposable analysis, not store content.
+ func b7Files(dir string) (n int, size int64) {
++	var cn, cs int64
++	defer func() {
++		fmt.Fprintf(os.Stderr, "F11_B7FILES n=%d size=%d plancache_files=%d plancache_bytes=%d\n", n, size, cn, cs)
++	}()
+ 	filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+ 		if err == nil && d.IsDir() && d.Name() == rgPlanCacheDir {
++			filepath.WalkDir(p, func(q string, e fs.DirEntry, err error) error {
++				if err == nil && e.Type().IsRegular() {
++					if fi, err := e.Info(); err == nil {
++						cn++
++						cs += fi.Size()
++					}
++				}
++				return nil
++			})
+ 			return filepath.SkipDir
+ 		}
+ 		if err == nil && d.Type().IsRegular() {

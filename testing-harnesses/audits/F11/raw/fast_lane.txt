@@ -1,0 +1,5 @@
+# scripts/validate.sh fast == t1run -mode normal -fast 1 (documented ~30-60 s); e8e86c5, 4 vCPU, 4 jobs, -fresh, warm build
+committed costs-normal.json (1317 of 2104 tests known): selected 1995, wall 558.6 s, summed test wall 1891 s, CPU 1734 s, failed 0  [costs: testing-harnesses/z4/t1/costs-normal.json @ e8e86c5]
+refreshed costs (raw/costs-normal-measured-e8e86c5.json): selected 1817, wall 60.3 s, summed test wall 234 s, CPU 158 s, failed 0  [costs: this audit's full run]
+full suite for comparison: selected 2104, wall 731.2 s, summed test wall 2974 s, CPU 2278 s
+refreshed selection is a subset of the committed one: False; tests only in the committed selection: 181

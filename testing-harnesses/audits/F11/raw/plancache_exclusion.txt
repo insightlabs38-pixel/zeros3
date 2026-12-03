@@ -1,0 +1,12 @@
+# DF24 cache exclusion vs resource coverage (overlay code/overlays/plancache_exclusion.diff on e8e86c5; prints what allocStore/b7Files skip)
+cmd: go test -run '^(TestB6JointSelection|TestB7LazyRepCandidates)$' -v -count=1 . (in the overlay worktree)
+F11_ALLOC dir=TestB6JointSelection3903922951/002 alloc=700416 plancache_alloc=0 plancache_files=0
+F11_ALLOC dir=TestB6JointSelection3903922951/001 alloc=413696 plancache_alloc=307200 plancache_files=13
+--- PASS: TestB6JointSelection (1.12s)
+F11_B7FILES n=10 size=7043786 plancache_files=0 plancache_bytes=0
+F11_B7FILES n=10 size=7043786 plancache_files=36 plancache_bytes=738398
+--- PASS: TestB7LazyRepCandidates (7.71s)
+
+TestB6JointSelection: dir 001 = jointly optimized store, 002 = local-planner twin.
+excluding the plan cache: 413696 < 700416 (assertion holds); counting it: 413696+307200 = 720896 >= 700416 (assertion alloc >= twinAlloc would fail).
+TestB7LazyRepCandidates: lazy planning writes 36 plan-cache files / 738398 bytes and no store file; the exclusion is what keeps 'lazy planning wrote' quiet.

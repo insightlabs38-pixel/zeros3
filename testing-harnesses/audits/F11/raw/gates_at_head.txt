@@ -1,0 +1,25 @@
+# Repository gates at the qualified head e8e86c5 (Go 1.27.0)
+## gofmt -l . testing-harnesses   (stage_format in scripts/validate.sh, step gofmt in z4/t1/steps.sh)
+zeros3_fb12_records_test.go
+-> non-empty: validate.sh fast/format/full and qualify.sh step gofmt exit 1 before any test runs
+file unformatted since cd4225c 2026-11-26 (cd4225c); revisions checked:
+  cd4225c: not gofmt-clean
+  a4fdabf: not gofmt-clean
+  8356c54: not gofmt-clean
+  e8e86c5: not gofmt-clean
+receipt claims: DF22/raw/qualification.txt (a4fdabf): 'gofmt: clean'; DF25/raw/qualification.txt (8356c54): 'gofmt clean'; DF26 README and DF27 receipt disclose the file.
+
+## qualify.sh root_normal allow-skip gate
+allowskip in z4/t1/steps.sh last changed a7a19a5 2026-11-19 P8: allow the env-gated P8 harness tests to skip in the qualification
+last full qualify PASS: z4/t1/results/qualification_summary.json git_head bf3e82b (2026-11-19), root_normal 1320 tests, 26 skips, all allow-listed
+## skips: 233; outside qualify allow-skip list: 204
+## skips outside the allow-skip list (test: reason)
+executed: t1run -mode normal -allow-skip "$allowskip" (steps.sh list) reusing this audit's full run (same identity): exit 1, 1871 reused, 233 re-executed (skips are never reused), 204 'skipped but not allowed', wall 2.3 s
+-> without the lab corpora qualify.sh root_normal fails on 204 disallowed skips; DF21..DF27 receipts count skips but apply no allow list
+
+## DF batch root-suite receipts (testing-harnesses/deep-frontier/DFnn/raw/qualification*.txt)
+DF20/DF21: full -v log committed (qualification-full.txt.gz): per-test names and outcomes recoverable
+DF22: 'go test -v' stopped by a 30 min limit, resumed with -skip naming 1837 completed tests; counts only
+DF23: non-verbose go test, 'ok' only (receipt: per-test PASS/SKIP counts not recorded)
+DF24..DF27: 10 partitions of qual.test -test.list (split -n l/10), 2 workers; per-partition and total counts only
+runner used for DF24..DF27 partitions: not committed (no script in the repository at e8e86c5 produces these receipts)

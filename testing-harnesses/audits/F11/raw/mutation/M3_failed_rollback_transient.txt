@@ -1,0 +1,12 @@
+mutation: M3_failed_rollback_transient (diff: code/mutants/M3_failed_rollback_transient.diff, base e8e86c5)
+guard: go test -run '^TestFB01WriterRollback$'
+exit: 1 (nonzero = mutant killed)
+    zeros3_fb01_recovery_test.go:544: a poisoned journal accepted a later put
+--- FAIL: TestFB01WriterRollback (0.19s)
+    --- PASS: TestFB01WriterRollback/ENOSPC_short_write (0.09s)
+    --- PASS: TestFB01WriterRollback/EDQUOT_full_write (0.02s)
+    --- PASS: TestFB01WriterRollback/EIO_short_write (0.01s)
+    --- PASS: TestFB01WriterRollback/ENOSPC_on_fsync (0.02s)
+    --- PASS: TestFB01WriterRollback/EIO_on_fsync (0.02s)
+    --- FAIL: TestFB01WriterRollback/short_write_and_failed_rollback (0.02s)
+FAIL

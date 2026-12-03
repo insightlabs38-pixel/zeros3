@@ -1,0 +1,13 @@
+diff --git a/zeros3.go b/zeros3.go
+index e92fe93..f1f3e9f 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -15319,7 +15319,7 @@ func (j *Journal) appendFrames(recs []journalFrameIn) (uint64, error) {
+ 		// the last acknowledged frame and the cursor already points there, so
+ 		// a later append (after a delete or collection freed blocks) may
+ 		// proceed. Any other write error, and any sync error, poisons.
+-		if !clean || !errors.Is(err, syscall.ENOSPC) && !errors.Is(err, syscall.EDQUOT) {
++		if (!clean && false) || !errors.Is(err, syscall.ENOSPC) && !errors.Is(err, syscall.EDQUOT) {
+ 			j.poisoned = rerr
+ 		}
+ 		return 0, rerr

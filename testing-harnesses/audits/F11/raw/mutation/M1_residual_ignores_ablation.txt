@@ -1,0 +1,6 @@
+mutation: M1_residual_ignores_ablation (diff: code/mutants/M1_residual_ignores_ablation.diff, base e8e86c5)
+guard: go test -run '^TestDF16DefaultEnvelopeUnchanged$'
+exit: 1 (nonzero = mutant killed)
+    zeros3_df16_test.go:272: span 32768: exact-copy or extension-free envelope differs from version 1
+--- FAIL: TestDF16DefaultEnvelopeUnchanged (0.67s)
+FAIL
