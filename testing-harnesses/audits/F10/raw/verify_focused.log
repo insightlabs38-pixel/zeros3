@@ -1,0 +1,42 @@
+Thu Dec  3 06:30:19 UTC 2026
+go version go1.27.0 linux/amd64
+a477f50 DF26 active: candidate frozen for qualification
+ M zeros3.go
+?? zeros3_f10_plancache_test.go
+?? zeros3_f10_spacefloor_linux_test.go
+02a883ae9d4893385f1666a4c6014dc86aaec18ab74073f50a95abd8ae9e2e01  zeros3.go
+eac64ec241a5b8f3f0210016f99624b0299fe38df14e74de8b237f6ff1c05255  zeros3_f10_plancache_test.go
+26afc1b9cb5fa88cfa7c122cbbc8591d3545657e516e49b8500bd41f6ecc96cc  zeros3_f10_spacefloor_linux_test.go
+=== RUN   TestDF24Scale
+--- SKIP: TestDF24Scale (0.00s)
+=== RUN   TestDF24PlanCacheExact
+--- PASS: TestDF24PlanCacheExact (2.97s)
+=== RUN   TestDF24PlanCacheApplyEquivalent
+--- PASS: TestDF24PlanCacheApplyEquivalent (0.97s)
+=== RUN   TestDF24PlanCacheIncremental
+--- PASS: TestDF24PlanCacheIncremental (2.76s)
+=== RUN   TestDF24PlanCacheParams
+--- PASS: TestDF24PlanCacheParams (0.95s)
+=== RUN   TestDF24PlanCacheDamage
+--- PASS: TestDF24PlanCacheDamage (1.20s)
+=== RUN   TestDF24PlanCacheCannotHideRot
+--- PASS: TestDF24PlanCacheCannotHideRot (0.75s)
+=== RUN   TestDF24PlanCacheRestart
+--- PASS: TestDF24PlanCacheRestart (0.40s)
+=== RUN   TestDF24PlanCacheEvict
+--- PASS: TestDF24PlanCacheEvict (0.71s)
+=== RUN   TestDF24WorkBudget
+--- PASS: TestDF24WorkBudget (1.83s)
+=== RUN   TestDF24IncrementalLifecycle
+--- PASS: TestDF24IncrementalLifecycle (4.22s)
+=== RUN   TestF10PlanCacheReclaimsUnusedEntries
+--- PASS: TestF10PlanCacheReclaimsUnusedEntries (22.77s)
+=== RUN   TestF10PlanCacheYieldsAtFloor
+--- PASS: TestF10PlanCacheYieldsAtFloor (15.60s)
+=== RUN   TestAuthorityPlanCacheNeverHidesPhysicalCorruption
+--- PASS: TestAuthorityPlanCacheNeverHidesPhysicalCorruption (0.21s)
+PASS
+ok  	zeros3	55.349s
+exit 0
+Thu Dec  3 06:31:39 UTC 2026
+DONE

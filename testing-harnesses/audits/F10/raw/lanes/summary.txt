@@ -1,0 +1,198 @@
+== retain.jsonl
+ ep exe phase                       cpu_s  enc  F_hit/miss  P_hit/miss  written_MB skipped evicted cache_MB used_MB unused_MB  write_MB
+  0   0 optimize                      0.2    0    0/1       0/0         0.15       0       0     0.15    0.15     0.00     0.18
+  1   0 optimize                      0.9    6    1/1       0/2         0.33       0       0     0.49    0.49     0.00     0.59
+  2   0 optimize                      5.6   15    0/3       2/5         0.83       0       0     1.08    1.08     0.00     0.90
+  3   0 optimize                      8.9   21    2/2       7/7         6.64       0       0     7.61    7.61     0.00     8.90
+  4   0 optimize                     10.2   24    3/3      14/8         7.14       0       0    14.64   14.64     0.00     7.48
+  5   0 optimize                     13.6   30    4/4      19/10        5.00       0       0    19.44   16.23     3.21     7.27
+  6   0 optimize                      7.8   30    3/7      27/10        3.28       0       0    22.34   16.42     5.92     3.65
+  7   0 optimize                      6.8   45    8/4      32/15        3.51       0       0    25.70   14.44    11.26     4.07
+  8   0 optimize                      1.0   24   10/3      47/8         0.19       0       0    25.75   14.49    11.26     0.25
+  9   0 optimize                      0.6   27   13/1      50/9         0.07       0       0    25.77   14.51    11.27     0.30
+ 10   0 optimize                      0.6   30   12/3      53/10        0.10       0       0    25.80   14.52    11.28     0.20
+ 11   0 optimize                      0.6   24   15/1      59/8         0.08       0       0    25.82   14.54    11.28     0.27
+ 12   0 optimize                      0.5    0   14/2      67/0         0.08       0       0    25.83   14.54    11.28     0.07
+ 13   0 optimize                      0.5    0   16/0      67/0         0.00       0       0    25.83   14.54    11.28     0.05
+ 14   0 optimize-after-retention      0.3    3    6/0      11/1         0.19       0       0    25.96    0.90    25.06     0.32
+  by phase: maint write 0.05 MB cpu 0.0 s rchar 0.10 MB, optimize write 34.50 MB cpu 58.1 s rchar 943.18 MB, place write 7.56 MB cpu 0.6 s rchar 62.11 MB, prune write 0.01 MB cpu 0.0 s rchar 0.00 MB, put write 69.48 MB cpu 0.7 s rchar 140.75 MB
+  END logical 72.98 MB, retained 6, alloc all 28.67 = authoritative 2.02 + caches 26.66 MB
+      net write amp 1.529, cpu 59.3 s (optimize 58.1 s), vm_hwm 711 MiB
+      ledger: . 0.00MB/2f, bodies 0.02MB/1f, journal 0.02MB/2f, packs 1.96MB/8f, plan-cache 26.66MB/223f, tiers 0.01MB/2f
+  peak alloc 38.26 MB at epoch 7 optimize; plan-cache there 26.10 MB
+== retain-off.jsonl
+ ep exe phase                       cpu_s  enc  F_hit/miss  P_hit/miss  written_MB skipped evicted cache_MB used_MB unused_MB  write_MB
+  0   0 optimize                      0.1    0    0/0       0/0         0.00       0       0     0.00    0.00     0.00     0.00
+  1   0 optimize                      1.0    6    0/0       0/0         0.00       0       0     0.00    0.00     0.00     0.21
+  2   0 optimize                      6.0   21    0/0       0/0         0.00       0       0     0.00    0.00     0.00     0.24
+  3   0 optimize                     10.6   42    0/0       0/0         0.00       0       0     0.00    0.00     0.00     2.23
+  4   0 optimize                     18.6   66    0/0       0/0         0.00       0       0     0.00    0.00     0.00     0.27
+  5   0 optimize                     25.2   87    0/0       0/0         0.00       0       0     0.00    0.00     0.00     1.84
+  6   0 optimize                     25.0  111    0/0       0/0         0.00       0       0     0.00    0.00     0.00     0.09
+  7   0 optimize                     25.2  141    0/0       0/0         0.00       0       0     0.00    0.00     0.00     0.28
+  8   0 optimize                     25.6  165    0/0       0/0         0.00       0       0     0.00    0.00     0.00     0.00
+  9   0 optimize                     26.8  177    0/0       0/0         0.00       0       0     0.00    0.00     0.00     0.10
+ 10   0 optimize                     24.9  189    0/0       0/0         0.00       0       0     0.00    0.00     0.00     0.00
+ 11   0 optimize                     25.2  201    0/0       0/0         0.00       0       0     0.00    0.00     0.00     0.07
+ 12   0 optimize                     24.7  201    0/0       0/0         0.00       0       0     0.00    0.00     0.00     0.00
+ 13   0 optimize                     24.4  201    0/0       0/0         0.00       0       0     0.00    0.00     0.00     0.00
+ 14   0 optimize-after-retention      1.2   36    0/0       0/0         0.00       0       0     0.00    0.00     0.00     0.00
+  by phase: maint write 0.03 MB cpu 0.0 s rchar 0.10 MB, optimize write 5.33 MB cpu 264.4 s rchar 804.83 MB, place write 7.68 MB cpu 0.6 s rchar 62.11 MB, prune write 0.01 MB cpu 0.0 s rchar 0.00 MB, put write 69.46 MB cpu 0.7 s rchar 140.75 MB
+  END logical 72.98 MB, retained 6, alloc all 2.02 = authoritative 2.02 + caches 0.00 MB
+      net write amp 1.131, cpu 265.7 s (optimize 264.4 s), vm_hwm 847 MiB
+      ledger: . 0.00MB/2f, bodies 0.02MB/1f, journal 0.02MB/2f, packs 1.96MB/8f, tiers 0.01MB/2f
+  peak alloc 13.23 MB at epoch 5 optimize; plan-cache there 0.00 MB
+== churn.jsonl
+ ep exe phase                       cpu_s  enc  F_hit/miss  P_hit/miss  written_MB skipped evicted cache_MB used_MB unused_MB  write_MB
+  0   0 optimize                      0.2    0    0/1       0/0         0.15       0       0     0.15    0.15     0.00     0.16
+  1   0 optimize                      0.9    6    1/1       0/2         0.33       0       0     0.49    0.49     0.00     0.57
+  2   0 optimize                      5.7   15    0/3       2/5         0.83       0       0     1.08    1.08     0.00     0.91
+  3   0 optimize                      8.3   21    2/2       7/7         6.64       0       0     7.61    7.61     0.00     8.81
+  4   0 optimize                      7.0   18    2/3       7/6         4.96       0       0    12.46    9.51     2.95     7.21
+  5   0 optimize                      4.0   27    2/4       6/9         3.18       0       0    15.44    7.63     7.81     3.34
+  6   1 optimize                      2.8   57    0/7       0/19        1.30       0       0    16.74    1.30    15.44     1.92
+  7   1 optimize                      2.0   36    3/5      12/12        1.15       0       0    17.71    1.55    16.16     1.86
+  8   1 optimize                      0.4   18    3/4      12/6         0.25       0       0    17.77    0.88    16.89     0.25
+  9   1 optimize                      0.1   18    6/1      12/6         0.03       0       0    17.79    0.88    16.91     0.09
+ 10   1 optimize                      0.1   18    4/3      12/6         0.05       0       0    17.80    0.88    16.92     0.11
+ 11   1 optimize                      0.1   18    6/1      12/6         0.03       0       0    17.82    0.88    16.94     0.13
+ 12   1 optimize                      0.0    0    4/2      12/0         0.04       0       0    17.82    0.87    16.95     0.04
+ 13   1 optimize                      0.0    0    6/0      12/0         0.00       0       0    17.82    0.87    16.95     0.00
+ 14   1 optimize-after-retention      0.0    0    6/0      12/0         0.00       0       0    17.82    0.87    16.95     0.00
+  by phase: maint write 0.09 MB cpu 0.0 s rchar 0.81 MB, optimize write 25.41 MB cpu 31.5 s rchar 1049.14 MB, place write 10.08 MB cpu 0.7 s rchar 68.05 MB, prune write 0.04 MB cpu 0.0 s rchar 0.00 MB, put write 72.16 MB cpu 0.6 s rchar 143.48 MB, reopen write 0.00 MB cpu 0.0 s rchar 0.02 MB
+  END logical 72.98 MB, retained 6, alloc all 20.41 = authoritative 2.04 + caches 18.37 MB
+      net write amp 1.477, cpu 32.9 s (optimize 31.5 s), vm_hwm 522 MiB
+      ledger: . 0.00MB/2f, bodies 0.03MB/1f, journal 0.02MB/2f, packs 1.98MB/6f, plan-cache 18.37MB/186f, tiers 0.01MB/2f
+  peak alloc 29.67 MB at epoch 7 optimize; plan-cache there 18.06 MB
+== churn-off.jsonl
+ ep exe phase                       cpu_s  enc  F_hit/miss  P_hit/miss  written_MB skipped evicted cache_MB used_MB unused_MB  write_MB
+  0   0 optimize                      0.1    0    0/0       0/0         0.00       0       0     0.00    0.00     0.00     0.00
+  1   0 optimize                      0.9    6    0/0       0/0         0.00       0       0     0.00    0.00     0.00     0.23
+  2   0 optimize                      5.7   21    0/0       0/0         0.00       0       0     0.00    0.00     0.00     0.23
+  3   0 optimize                     10.9   42    0/0       0/0         0.00       0       0     0.00    0.00     0.00     2.01
+  4   0 optimize                     11.5   39    0/0       0/0         0.00       0       0     0.00    0.00     0.00     1.93
+  5   0 optimize                      8.0   45    0/0       0/0         0.00       0       0     0.00    0.00     0.00     0.32
+  6   1 optimize                      2.7   57    0/0       0/0         0.00       0       0     0.00    0.00     0.00     0.37
+  7   1 optimize                      2.9   72    0/0       0/0         0.00       0       0     0.00    0.00     0.00     0.52
+  8   1 optimize                      1.3   54    0/0       0/0         0.00       0       0     0.00    0.00     0.00     0.00
+  9   1 optimize                      1.3   54    0/0       0/0         0.00       0       0     0.00    0.00     0.00     0.09
+ 10   1 optimize                      1.1   54    0/0       0/0         0.00       0       0     0.00    0.00     0.00     0.00
+ 11   1 optimize                      1.1   54    0/0       0/0         0.00       0       0     0.00    0.00     0.00     0.03
+ 12   1 optimize                      1.4   36    0/0       0/0         0.00       0       0     0.00    0.00     0.00     0.00
+ 13   1 optimize                      1.1   36    0/0       0/0         0.00       0       0     0.00    0.00     0.00     0.00
+ 14   1 optimize-after-retention      1.2   36    0/0       0/0         0.00       0       0     0.00    0.00     0.00     0.00
+  by phase: maint write 0.10 MB cpu 0.0 s rchar 0.81 MB, optimize write 5.72 MB cpu 51.2 s rchar 1008.90 MB, place write 10.65 MB cpu 0.7 s rchar 68.05 MB, prune write 0.05 MB cpu 0.0 s rchar 0.00 MB, put write 72.22 MB cpu 0.6 s rchar 143.48 MB, reopen write 0.00 MB cpu 0.0 s rchar 0.02 MB
+  END logical 72.98 MB, retained 6, alloc all 2.04 = authoritative 2.04 + caches 0.00 MB
+      net write amp 1.216, cpu 52.6 s (optimize 51.2 s), vm_hwm 578 MiB
+      ledger: . 0.00MB/2f, bodies 0.03MB/1f, journal 0.02MB/2f, packs 1.98MB/6f, tiers 0.01MB/2f
+  peak alloc 12.92 MB at epoch 4 optimize; plan-cache there 0.00 MB
+== churn-b8.jsonl
+ ep exe phase                       cpu_s  enc  F_hit/miss  P_hit/miss  written_MB skipped evicted cache_MB used_MB unused_MB  write_MB
+  0   0 optimize                      0.2    0    0/1       0/0         0.15       0       0     0.15    0.15     0.00     0.17
+  1   0 optimize                      0.8    6    1/1       0/2         0.33       0       0     0.49    0.49     0.00     0.61
+  2   0 optimize                      5.1   15    0/3       2/5         0.83       0       0     1.08    1.08     0.00     0.88
+  3   0 optimize                      8.3   21    2/2       7/7         6.64       0       0     7.61    7.61     0.00     8.84
+  4   0 optimize                      6.8   18    2/3       7/6         0.70       4       0     8.21    5.26     2.95     2.84
+  5   0 optimize                      6.5   33    2/4       4/11        0.17      12       0     8.38    2.68     5.69     0.55
+  6   1 optimize                      2.7   57    0/7       0/19        0.01      35       0     8.39    0.01     8.38     0.27
+  7   1 optimize                      2.6   72    0/8       0/24        0.00      45       0     8.39    0.01     8.38     0.56
+  8   1 optimize                      1.2   54    0/7       0/18        0.00      37       0     8.39    0.01     8.38     0.00
+  9   1 optimize                      1.2   54    0/7       0/18        0.00      37       0     8.39    0.01     8.38     0.10
+ 10   1 optimize                      1.2   54    0/7       0/18        0.00      37       0     8.39    0.00     8.39     0.00
+ 11   1 optimize                      1.3   54    0/7       0/18        0.00      36       0     8.39    0.00     8.39     0.03
+ 12   1 optimize                      1.2   36    0/6       0/12        0.00      30       0     8.39    0.00     8.39     0.00
+ 13   1 optimize                      1.3   36    0/6       0/12        0.00      30       0     8.39    0.00     8.39     0.00
+ 14   1 optimize-after-retention      1.3   36    0/6       0/12        0.00      30       0     8.39    0.00     8.39     0.00
+  by phase: maint write 0.09 MB cpu 0.0 s rchar 0.82 MB, optimize write 14.84 MB cpu 42.0 s rchar 1064.44 MB, place write 9.83 MB cpu 0.8 s rchar 68.05 MB, prune write 0.07 MB cpu 0.0 s rchar 0.00 MB, put write 72.18 MB cpu 0.7 s rchar 143.48 MB, reopen write 0.00 MB cpu 0.0 s rchar 0.02 MB
+  END logical 72.98 MB, retained 6, alloc all 10.59 = authoritative 2.04 + caches 8.55 MB
+      net write amp 1.329, cpu 43.4 s (optimize 42.0 s), vm_hwm 518 MiB
+      ledger: . 0.00MB/2f, bodies 0.03MB/1f, journal 0.02MB/2f, packs 1.98MB/6f, plan-cache 8.55MB/58f, tiers 0.01MB/2f
+  peak alloc 21.24 MB at epoch 4 optimize; plan-cache there 8.32 MB
+== churn-b8-patched.jsonl
+ ep exe phase                       cpu_s  enc  F_hit/miss  P_hit/miss  written_MB skipped evicted cache_MB used_MB unused_MB  write_MB
+  0   0 optimize                      0.2    0    0/1       0/0         0.15       0       0     0.15    0.15     0.00     0.18
+  1   0 optimize                      0.9    6    1/1       0/2         0.33       0       0     0.49    0.49     0.00     0.58
+  2   0 optimize                      5.5   15    0/3       2/5         0.83       0       0     1.08    1.08     0.00     0.91
+  3   0 optimize                      8.7   21    2/2       7/7         6.64       0       0     7.61    7.61     0.00     8.92
+  4   0 optimize                      6.8   18    2/3       7/6         0.70       4      18     5.26    5.26     0.00    -0.26
+  5   0 optimize                      6.7   33    2/4       4/11        3.13       4      13     5.48    5.48     0.00     0.79
+  6   1 optimize                      2.8   57    0/7       0/19        1.30       0       0     6.78    1.30     5.48     1.90
+  7   1 optimize                      2.2   36    3/5      12/12        1.15       0       0     7.74    1.55     6.19     1.68
+  8   1 optimize                      0.4   18    3/4      12/6         0.25       0       0     7.81    0.88     6.93     0.22
+  9   1 optimize                      0.1   18    6/1      12/6         0.03       0       0     7.82    0.88     6.94     0.09
+ 10   1 optimize                      0.1   18    4/3      12/6         0.05       0       0     7.84    0.88     6.96     0.07
+ 11   1 optimize                      0.1   18    6/1      12/6         0.03       0       0     7.86    0.88     6.97     0.23
+ 12   1 optimize                      0.0    0    4/2      12/0         0.04       0       0     7.86    0.87     6.99     0.05
+ 13   1 optimize                      0.0    0    6/0      12/0         0.00       0       0     7.86    0.87     6.99     0.00
+ 14   1 optimize-after-retention      0.0    0    6/0      12/0         0.00       0       0     7.86    0.87     6.99     0.00
+  by phase: maint write 0.08 MB cpu 0.0 s rchar 0.81 MB, optimize write 15.35 MB cpu 34.5 s rchar 1047.01 MB, place write 9.61 MB cpu 0.7 s rchar 68.05 MB, prune write 0.05 MB cpu 0.0 s rchar 0.00 MB, put write 72.22 MB cpu 0.6 s rchar 143.48 MB, reopen write 0.00 MB cpu 0.0 s rchar 0.02 MB
+  END logical 72.98 MB, retained 6, alloc all 10.35 = authoritative 2.04 + caches 8.31 MB
+      net write amp 1.333, cpu 35.8 s (optimize 34.5 s), vm_hwm 500 MiB
+      ledger: . 0.00MB/2f, bodies 0.03MB/1f, journal 0.02MB/2f, packs 1.98MB/6f, plan-cache 8.31MB/150f, tiers 0.01MB/2f
+  peak alloc 19.68 MB at epoch 4 put; plan-cache there 7.70 MB
+== churn-b24.jsonl
+ ep exe phase                       cpu_s  enc  F_hit/miss  P_hit/miss  written_MB skipped evicted cache_MB used_MB unused_MB  write_MB
+  0   0 optimize                      0.2    0    0/1       0/0         0.15       0       0     0.15    0.15     0.00     0.16
+  1   0 optimize                      0.8    6    1/1       0/2         0.33       0       0     0.49    0.49     0.00     0.60
+  2   0 optimize                      5.2   15    0/3       2/5         0.83       0       0     1.08    1.08     0.00     0.87
+  3   0 optimize                      8.5   21    2/2       7/7         6.64       0       0     7.61    7.61     0.00     8.74
+  4   0 optimize                      7.0   18    2/3       7/6         4.96       0       0    12.46    9.51     2.95     6.90
+  5   0 optimize                      4.1   27    2/4       6/9         3.18       0       0    15.44    7.63     7.81     3.33
+  6   1 optimize                      2.7   57    0/7       0/19        1.30       0       0    16.74    1.30    15.44     1.93
+  7   1 optimize                      2.0   36    3/5      12/12        1.15       0       0    17.71    1.55    16.16     1.71
+  8   1 optimize                      0.4   18    3/4      12/6         0.25       0       0    17.77    0.88    16.89     0.25
+  9   1 optimize                      0.1   18    6/1      12/6         0.03       0       0    17.79    0.88    16.91     0.11
+ 10   1 optimize                      0.1   18    4/3      12/6         0.05       0       0    17.80    0.88    16.92     0.08
+ 11   1 optimize                      0.1   18    6/1      12/6         0.03       0       0    17.82    0.88    16.94     0.09
+ 12   1 optimize                      0.0    0    4/2      12/0         0.04       0       0    17.82    0.87    16.95     0.04
+ 13   1 optimize                      0.0    0    6/0      12/0         0.00       0       0    17.82    0.87    16.95     0.00
+ 14   1 optimize-after-retention      0.0    0    6/0      12/0         0.00       0       0    17.82    0.87    16.95     0.00
+  by phase: maint write 0.09 MB cpu 0.0 s rchar 0.82 MB, optimize write 24.82 MB cpu 31.2 s rchar 1049.14 MB, place write 10.57 MB cpu 0.7 s rchar 68.05 MB, prune write 0.05 MB cpu 0.0 s rchar 0.00 MB, put write 72.22 MB cpu 0.7 s rchar 143.48 MB, reopen write 0.00 MB cpu 0.0 s rchar 0.02 MB
+  END logical 72.98 MB, retained 6, alloc all 20.41 = authoritative 2.04 + caches 18.37 MB
+      net write amp 1.476, cpu 32.6 s (optimize 31.2 s), vm_hwm 516 MiB
+      ledger: . 0.00MB/2f, bodies 0.03MB/1f, journal 0.02MB/2f, packs 1.98MB/6f, plan-cache 18.37MB/186f, tiers 0.01MB/2f
+  peak alloc 29.67 MB at epoch 7 optimize; plan-cache there 18.06 MB
+== churn-patched.jsonl
+ ep exe phase                       cpu_s  enc  F_hit/miss  P_hit/miss  written_MB skipped evicted cache_MB used_MB unused_MB  write_MB
+  0   0 optimize                      0.2    0    0/1       0/0         0.15       0       0     0.15    0.15     0.00     0.16
+  1   0 optimize                      0.8    6    1/1       0/2         0.33       0       0     0.49    0.49     0.00     0.55
+  2   0 optimize                      5.2   15    0/3       2/5         0.83       0       0     1.08    1.08     0.00     0.90
+  3   0 optimize                      8.6   21    2/2       7/7         6.64       0       0     7.61    7.61     0.00     8.87
+  4   0 optimize                      6.7   18    2/3       7/6         4.96       0       0    12.46    9.51     2.95     7.23
+  5   0 optimize                      4.1   27    2/4       6/9         3.18       0       0    15.44    7.63     7.81     3.33
+  6   1 optimize                      2.5   57    0/7       0/19        1.30       0       0    16.74    1.30    15.44     1.92
+  7   1 optimize                      2.0   36    3/5      12/12        1.15       0       0    17.71    1.55    16.16     1.66
+  8   1 optimize                      0.4   18    3/4      12/6         0.25       0       0    17.77    0.88    16.89     0.22
+  9   1 optimize                      0.1   18    6/1      12/6         0.03       0       0    17.79    0.88    16.91     0.11
+ 10   1 optimize                      0.1   18    4/3      12/6         0.05       0       0    17.80    0.88    16.92     0.07
+ 11   1 optimize                      0.1   18    6/1      12/6         0.03       0       0    17.82    0.88    16.94     0.09
+ 12   1 optimize                      0.0    0    4/2      12/0         0.04       0       0    17.82    0.87    16.95     0.04
+ 13   1 optimize                      0.0    0    6/0      12/0         0.00       0       0    17.82    0.87    16.95     0.00
+ 14   1 optimize-after-retention      0.0    0    6/0      12/0         0.00       0       0    17.82    0.87    16.95     0.00
+  by phase: maint write 0.08 MB cpu 0.0 s rchar 0.81 MB, optimize write 25.15 MB cpu 30.8 s rchar 1049.14 MB, place write 10.02 MB cpu 0.7 s rchar 68.05 MB, prune write 0.04 MB cpu 0.0 s rchar 0.00 MB, put write 72.15 MB cpu 0.6 s rchar 143.48 MB, reopen write 0.00 MB cpu 0.0 s rchar 0.02 MB
+  END logical 72.98 MB, retained 6, alloc all 20.41 = authoritative 2.04 + caches 18.37 MB
+      net write amp 1.472, cpu 32.2 s (optimize 30.8 s), vm_hwm 517 MiB
+      ledger: . 0.00MB/2f, bodies 0.03MB/1f, journal 0.02MB/2f, packs 1.98MB/6f, plan-cache 18.37MB/186f, tiers 0.01MB/2f
+  peak alloc 29.67 MB at epoch 7 optimize; plan-cache there 18.06 MB
+== churn-b24-patched.jsonl
+ ep exe phase                       cpu_s  enc  F_hit/miss  P_hit/miss  written_MB skipped evicted cache_MB used_MB unused_MB  write_MB
+  0   0 optimize                      0.2    0    0/1       0/0         0.15       0       0     0.15    0.15     0.00     0.19
+  1   0 optimize                      0.8    6    1/1       0/2         0.33       0       0     0.49    0.49     0.00     0.63
+  2   0 optimize                      5.2   15    0/3       2/5         0.83       0       0     1.08    1.08     0.00     0.91
+  3   0 optimize                      8.6   21    2/2       7/7         6.64       0       0     7.61    7.61     0.00     8.61
+  4   0 optimize                      6.9   18    2/3       7/6         4.96       0       0    12.46    9.51     2.95     6.97
+  5   0 optimize                      4.0   27    2/4       6/9         3.18       0       0    15.44    7.63     7.81     3.32
+  6   1 optimize                      2.8   57    0/7       0/19        1.30       0       0    16.74    1.30    15.44     1.93
+  7   1 optimize                      2.0   36    3/5      12/12        1.15       0       0    17.71    1.55    16.16     1.64
+  8   1 optimize                      0.4   18    3/4      12/6         0.25       0       0    17.77    0.88    16.89     0.22
+  9   1 optimize                      0.1   18    6/1      12/6         0.03       0       0    17.79    0.88    16.91     0.11
+ 10   1 optimize                      0.1   18    4/3      12/6         0.05       0       0    17.80    0.88    16.92     0.07
+ 11   1 optimize                      0.1   18    6/1      12/6         0.03       0       0    17.82    0.88    16.94     0.09
+ 12   1 optimize                      0.0    0    4/2      12/0         0.04       0       0    17.82    0.87    16.95     0.04
+ 13   1 optimize                      0.0    0    6/0      12/0         0.00       0       0    17.82    0.87    16.95     0.00
+ 14   1 optimize-after-retention      0.0    0    6/0      12/0         0.00       0       0    17.82    0.87    16.95     0.00
+  by phase: maint write 0.09 MB cpu 0.0 s rchar 0.81 MB, optimize write 24.74 MB cpu 31.2 s rchar 1049.14 MB, place write 10.08 MB cpu 0.7 s rchar 68.05 MB, prune write 0.04 MB cpu 0.0 s rchar 0.00 MB, put write 72.14 MB cpu 0.6 s rchar 143.48 MB, reopen write 0.00 MB cpu 0.0 s rchar 0.02 MB
+  END logical 72.98 MB, retained 6, alloc all 20.41 = authoritative 2.04 + caches 18.37 MB
+      net write amp 1.467, cpu 32.5 s (optimize 31.2 s), vm_hwm 502 MiB
+      ledger: . 0.00MB/2f, bodies 0.03MB/1f, journal 0.02MB/2f, packs 1.98MB/6f, plan-cache 18.37MB/186f, tiers 0.01MB/2f
+  peak alloc 29.67 MB at epoch 7 optimize; plan-cache there 18.06 MB

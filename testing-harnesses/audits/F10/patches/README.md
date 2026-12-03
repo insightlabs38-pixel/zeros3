@@ -5,6 +5,7 @@ Candidate patches are review artifacts. None is applied to any branch, and none 
 | Patch | Finding | Base | Kind |
 |---|---|---|---|
 | `F10-001_plan_cache_reclaims_unused.patch` | F10-001 | `a477f50` | candidate fix + regression test (proof of concept) |
+| `F10-002_plan_cache_yields_at_floor.patch` | F10-002 | `a477f50` + F10-001 | partial mitigation + regression test (proof of concept) |
 
 ## F10-001_plan_cache_reclaims_unused.patch
 
@@ -21,3 +22,19 @@ Candidate patches are review artifacts. None is applied to any branch, and none 
   - When the refused bytes exceed the budget, one pass empties every unused entry (here all 1146), and the next pass rewrites the working set. Convergence is two passes after an upgrade, not one.
   - It does not address a cache that never shrinks after retention when nothing is refused (F10-002): unused entries are still kept while total ≤ budget.
   - Measured on one 4 vCPU ext4 VM; no other filesystem or host.
+
+## F10-002_plan_cache_yields_at_floor.patch
+
+- **Base:** `a477f50` with `F10-001_plan_cache_reclaims_unused.patch` applied first (both touch `finish()`; F10-002 alone does not apply). `zeros3.go` after both: sha256 `02a883ae…2e01`.
+- **Scope:** `rgPlanCache.finish()` (+7/−1). New file `zeros3_f10_spacefloor_linux_test.go` (`TestF10PlanCacheYieldsAtFloor`), which needs a small dedicated filesystem (`ZEROS3_F10_SPACE_DIR`, e.g. a 128 MiB tmpfs) and skips without one.
+- **Explanation:** `cacheSpare()` stops the plan cache from growing at twice the automatic free-space floor, but nothing gives back what it already holds; the space gate then refuses payloads (507) while stale disposable entries occupy the filesystem. At the end of a pass the patch evicts unused entries, least recently used first, while `cacheSpare(root, 0)` is false. Used entries are kept.
+- **Reproduction before:** `raw/space/yield_unpatched.jsonl`, `raw/space/floortest_f10s.log` (and the same with F10-001 alone: `yield_f10-001.jsonl`, `floortest_f10ps.log`). 128 MiB tmpfs, floor 4.19 MB; plan cache 13.94 MB allocated in 1923 files, two thirds from earlier executables. A 2 MiB signed PUT gets 507. An unchanged pass and an upgrade pass (641 entries refused) give back nothing, and the PUT stays refused. Deleting only `plan-cache/` frees 11.8 MB and the PUT is admitted.
+- **Reproduction after:** `raw/space/yield_f10-002.jsonl`, `raw/space/floortest_f10p2.log`. The unchanged pass at the floor evicts 281 unused entries (13.94 → 10.80 MB) until 8.39 MB (twice the floor) is free, and the PUT is admitted; the next pass still hits all 120 earlier contents.
+- **Verification command:** in a clean worktree at `a477f50`: `git apply F10-001…patch && git apply F10-002…patch`; mount a small tmpfs; `ZEROS3_F10_SPACE_DIR=<dir on it> go test -count=1 -run '^(TestF10PlanCacheYieldsAtFloor|TestF10PlanCacheReclaimsUnusedEntries|TestDF24.*|TestAuthorityPlanCacheNeverHidesPhysicalCorruption)$' .`
+- **Expected result:** unpatched and F10-001-only builds FAIL `TestF10PlanCacheYieldsAtFloor` (PUT still 507 after the pass); with F10-002 it PASSES and the DF24 plan-cache tests still pass.
+- **Observed result:** as expected (logs above); clean-worktree receipts in `STATE.md` (Verification).
+- **Limitations:**
+  - Mitigation only: space comes back at the end of the next optimizer pass. Until a pass runs, payloads stay refused. A full fix makes the space gate (or online maintenance) trim disposable caches before it refuses a payload; that is a design change for the owner, not patched here.
+  - It gives back only down to twice the floor, so stale entries above that remain (F10-001 and retention still decide those).
+  - One `statfs` per evicted entry while short; no measurement on a large cache.
+  - The regression test needs a mount the CI may not have; it skips without one.

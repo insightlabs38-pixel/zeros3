@@ -1,0 +1,110 @@
+diff --git a/zeros3.go b/zeros3.go
+index 2c6f47d..0a779ce 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -88958,15 +88958,21 @@ func (c *rgPlanCache) finish() {
+ 	c.scanned = false
+ 	c.scan()
+ 	target := max(c.budget-c.skipped, 0)
++	// Under the caches' free-space floor every unused entry is given back, least recently used
++	// first, until the filesystem is above it again: room() only stops the cache growing there.
++	short := !cacheSpare(filepath.Dir(c.dir), 0)
+ 	n := 0
+ 	for _, e := range c.old {
+-		if c.total <= target || !e.t.Before(c.start) {
++		if c.total <= target && !short || !e.t.Before(c.start) {
+ 			break
+ 		}
+ 		if os.Remove(filepath.Join(c.dir, e.name)) == nil {
+ 			c.total -= e.size
+ 			c.st.Evicted++
+ 			n++
++			if short {
++				short = !cacheSpare(filepath.Dir(c.dir), 0)
++			}
+ 		}
+ 	}
+ 	c.st.Bytes, c.st.Files = c.total, len(c.old)-n
+diff --git a/zeros3_f10_spacefloor_linux_test.go b/zeros3_f10_spacefloor_linux_test.go
+new file mode 100644
+index 0000000..45da24c
+--- /dev/null
++++ b/zeros3_f10_spacefloor_linux_test.go
+@@ -0,0 +1,77 @@
++//go:build linux
++
++package main
++
++import (
++	"crypto/sha256"
++	"fmt"
++	"os"
++	"path/filepath"
++	"syscall"
++	"testing"
++)
++
++// TestF10PlanCacheYieldsAtFloor: at the caches' free-space floor, an optimizer pass gives back plan-cache
++// entries it did not use (two stale generations here), so a payload the space gate refused fits again.
++// It needs a small dedicated filesystem (for example a 128 MiB tmpfs): ZEROS3_F10_SPACE_DIR.
++func TestF10PlanCacheYieldsAtFloor(t *testing.T) {
++	base := os.Getenv("ZEROS3_F10_SPACE_DIR")
++	if base == "" {
++		t.Skip("set ZEROS3_F10_SPACE_DIR to a directory on a small dedicated filesystem")
++	}
++	orig := rgExecSum
++	t.Cleanup(func() { rgExecSum = orig })
++	dir, err := os.MkdirTemp(base, "store-")
++	mustOK(t, err)
++	t.Cleanup(func() { os.RemoveAll(dir) })
++	s, err := openStoreWith(dir, true, true, true)
++	mustOK(t, err)
++	defer s.Close()
++	mustOK(t, s.CreateBucket("b"))
++	c, stop := newDF20Client(t, s, 1)
++	defer stop()
++	for fam := range 40 {
++		v := b5Text(uint64(9000+fam), 192<<10)
++		for i := range 3 {
++			mustOK(t, c.put(fmt.Sprintf("f%03d", fam), v, 0))
++			v = b5Mutate(v, uint64(fam*100+i), 10)
++		}
++	}
++	pol := df15DeltaPolicy()
++	pol.AuthPolicy.Apply = true
++	for k := range 3 {
++		rgExecSum = func() ([32]byte, error) { return sha256.Sum256([]byte(fmt.Sprint("f10 floor executable ", k))), nil }
++		for range 3 {
++			_, err := s.AuthorityOptimize(t.Context(), pol)
++			mustOK(t, err)
++		}
++	}
++	const need = 2 << 20
++	avail, total, err := statfsSpace(dir)
++	mustOK(t, err)
++	filler := avail - (spaceFloorAuto(total) + need/2)
++	if filler <= 0 {
++		t.Skipf("filesystem too small: %d free, floor %d", avail, spaceFloorAuto(total))
++	}
++	ff, err := os.Create(filepath.Join(base, "filler-"+filepath.Base(dir)))
++	mustOK(t, err)
++	t.Cleanup(func() { os.Remove(ff.Name()) })
++	mustOK(t, syscall.Fallocate(int(ff.Fd()), 0, 0, filler))
++	mustOK(t, ff.Close())
++	payload := b5Text(424242, need)
++	if c.put("pressure/obj", payload, 0) == nil {
++		t.Fatalf("the PUT was admitted; the scenario did not reach the floor")
++	}
++	rep, err := s.AuthorityOptimize(t.Context(), pol)
++	mustOK(t, err)
++	if err := c.put("pressure/obj", payload, 0); err != nil {
++		t.Errorf("an unchanged pass at the floor gave back %d entries and the PUT is still refused: %v", rep.Reuse.Evicted, err)
++	}
++	// The working set stays: the next pass still hits every one of the 120 earlier contents (only
++	// the new object, whose entries room() refuses at the floor, misses).
++	rep, err = s.AuthorityOptimize(t.Context(), pol)
++	mustOK(t, err)
++	if r := rep.Reuse; r.FeatureHits < 120 || r.ShortlistMisses+r.OptionMisses+r.LayoutMisses != 0 {
++		t.Errorf("the floor eviction gave back entries the passes use: %+v", *r)
++	}
++}
