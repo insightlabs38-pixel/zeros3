@@ -11,8 +11,11 @@
 - No real bucket, cloud, paid service or user store was contacted. The remote is a second `zeros3 serve` on
   loopback (DF22's approach) reached by the engine's own SigV4 client; object traffic to the local store is
   curl `--aws-sigv4`. Credentials are throwaway constants in code/f8lib.sh.
-- Co-location with the parallel F7 session is unknown; no conclusion here depends on timing (E5/E6 report
-  bytes and request counts; the two remote-down GET latencies are retry timeouts, not benchmarks).
+- The VM was shared with the parallel F7 session (F7 METHOD.md); no conclusion here depends on timing (E5/E6
+  report bytes and request counts; the two remote-down GET latencies are retry timeouts, not benchmarks).
+- Cross-reference: F7 (closed COMPLETE, f25d853) covers read-side trust of remote spans, read indexes, disk-cache
+  pages and recalled packs and re-ran the DF21/DF23 damage tests (15/15 PASS); it left remote deletion
+  ordering to F8. F8 therefore checked cache reuse only (E5) and did not repeat those tests.
 
 ## A. State machine (source trace, zeros3.go @ a477f50)
 
@@ -45,7 +48,7 @@ filesystem copies (F8-002).
 | id | what | class | result |
 |---|---|---|---|
 | E1 | collect with unreadable stub / missing sidecar / damaged magic | reproduced | F8-001 CRITICAL |
-| E1d | E1 with the default 15 min grace, collect 16 min after offload | reproduced | see raw/e1_default_grace.txt |
+| E1d | E1 (magic, nosidecar) with the default 15 min grace, collect 16 min after offload | reproduced | F8-001 at defaults: victim deleted, `k004` lost, verify FAILED |
 | E2 | documented stopped-store filesystem copy vs original's gc + collect | reproduced | F8-002 HIGH |
 | E3 | lost PUT, corrupted read-back, 35% 503 storm, SIGKILL during upload/recall/collect | reproduced | safe; F8-003 LOW |
 | E4 | main (no remotepack) against a remote-tier store | reproduced | refuses every opening command; no change |
@@ -55,6 +58,7 @@ filesystem copies (F8-002).
 | E8 | remote init with REMOTE.json missing | reproduced | F8-007 LOW |
 | E9 | real ENOSPC (tmpfs) at feature write / stub write during offload | reproduced | safe: nothing published, rerun completes, orphan reused |
 | E10 | offload/recall/collect/init while serving | reproduced | all refused (exclusive lock) |
+| E11 | two independent stores, same bucket and prefix, collect both | reproduced | isolated by StoreID keyRoot; nothing deleted |
 | P1 | F8-001 patch: Go regression test unpatched/patched, DF22/DF23 remote + DF26 ENOSPC tests | Go tests | fails 3/3 before, all pass after |
 
 Oracle everywhere: `gen_bodies.py` writes deterministic bodies and `oracle.txt` (key, SHA-256); every
@@ -66,7 +70,7 @@ files; `abortStaleUploads` reads one ListMultipartUploads page (converges over r
 
 ## Not run / limits
 
-Full root suite NOT RUN; `-race` NOT RUN for the patch; real S3 providers, provider semantics (eventual
+Full root suite NOT RUN; full `-race` NOT RUN (focused `-race` on the patch PASS, raw/p1_patch_race.txt); real S3 providers, provider semantics (eventual
 listing, LastModified clocks), real power loss, real media faults: NOT RUN (process kill and tmpfs ENOSPC
 only). Clock skew between host and remote was not injected (collect compares remote LastModified to the
 local clock; with a remote clock ahead, orphans age slower, behind, faster - source trace only). Online

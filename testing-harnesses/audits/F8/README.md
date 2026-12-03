@@ -19,7 +19,7 @@ documented filesystem backup of a remote-tier store is not a backup (F8-002).
 
 | id | sev | status | one line |
 |---|---|---|---|
-| F8-001 | CRITICAL | CONFIRMED | `remote collect` deletes a live object's only body when its stub is unreadable (EACCES/EIO), has 1 damaged header byte, or lost its sidecar; read error = "not a stub". Patch + regression test in patches/. |
+| F8-001 | CRITICAL | CONFIRMED | `remote collect` deletes a live object's only body when its stub is unreadable (EACCES/EIO), has 1 damaged header byte, or lost its sidecar; read error = "not a stub". Reproduced at the default 15 min grace. Patch + regression test in patches/. |
 | F8-002 | HIGH | CONFIRMED | A stopped-store filesystem copy (docs/OPERATIONS.md) shares StoreID and keyRoot; the original's gc + collect deletes bodies the restored copy needs (`k000`, `k001` lost, verify FAILED). |
 | F8-004 | MEDIUM | CONFIRMED | Dead bundle members stay billed forever while one member lives (19.2 MB stored for 4.8 MB current data); status reports 9.6 MB. |
 | F8-003 | LOW | CONFIRMED | A killed recall's pack-size `recall-*.tmp` (and `stub-*.tmp`) is never swept by online maintenance. |
@@ -45,4 +45,4 @@ stubs allocate 94,208 B (2.0%). Cold first read 60 GET = pack bytes; restart wit
 without cache: 60 GET again. Remote down: offloaded GET 500 after 1.2 s, hot PUT/GET and maintenance fine;
 no credentials: 500 in 0.01 s. Churn (70% deleted): 26 GET / 1,467,214 B to rewrite 1,150,863 B.
 
-Not run: full suite, `-race` on the patch, real S3 providers, clock skew, real power loss or media faults.
+Not run: full suite and full `-race` (focused `-race` on the patch passed), real S3 providers, clock skew, real power loss or media faults.

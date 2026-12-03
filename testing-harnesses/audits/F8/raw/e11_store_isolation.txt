@@ -1,0 +1,11 @@
+=== E11 two independent stores, same bucket and prefix (2026-12-03T05:28:05Z, engine a477f50)
+offload exit 0
+offload exit 0
+store ids: "store_id": "01a23a5f-c930-774a-a9e1-586f7e7e9fc7" / "store_id": "01a23a5f-caac-7233-9411-7d0c76e37a05"
+remote keys: 8 ( 4 01a23a5f-c930-774a-a9e1-586f7e7e9fc7  4 01a23a5f-caac-7233-9411-7d0c76e37a05 )
+collect e11b -grace 1s: "live_objects":4 "kept_in_grace":0 
+collect e11a -grace 1s: "live_objects":4 "kept_in_grace":0 
+remote keys after: 8
+e11a: oracle ok=4 bad=0
+e11b: oracle ok=4 bad=0
+(the second setup's own backend could not bind the shared port and exited; both stores used the first backend)

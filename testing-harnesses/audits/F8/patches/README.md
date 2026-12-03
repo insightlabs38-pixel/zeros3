@@ -35,7 +35,7 @@ that (raw/p1_patch_clean_worktree.txt; unpatched run in raw/p1_unpatched_control
 
 Limitations. Collect now refuses outright on any unreadable cold pack, so one damaged unrelated
 pack blocks collection until repaired (fail closed, by design; message names the pack). The
-verify of a pending full pack reads the whole pack (rare path). Not run: full suite, `-race`,
+verify of a pending full pack reads the whole pack (rare path). Focused `-race` run (TestF8, DF22 remote, DF23 remote span, disk-cache restart): PASS (raw/p1_patch_race.txt). Not run: full suite, full `-race`,
 real S3/cloud endpoints, real power loss. A missing sidecar beside a stub is still not repaired
 automatically (the remote body survives; a repair path that re-derives the sidecar from the
 stub + remote listing is future work).

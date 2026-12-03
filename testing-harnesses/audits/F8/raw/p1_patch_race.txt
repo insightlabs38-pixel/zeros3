@@ -1,0 +1,4 @@
+# -race, clean worktree at a477f50 + F8-001 patch, 2026-12-03T05:29:11Z
+go test -race -count=1 -run 'TestF8|TestDF22Remote|TestDF23RemoteSpan|TestDF23DiskCacheRestart' .
+ok  	zeros3	39.766s
+exit 0
