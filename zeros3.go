@@ -103,45 +103,45 @@ import (
 //    22546    SigV4 authentication (header and presigned-URL)
 //    23617    Request payload checksums and S3-shaped XML error/response types
 //    24080    HTTP routing and S3 operation handlers
-//    24753    Conditional operations (PUT/GET/HEAD preconditions)
-//    25920    CopyObject
-//    26222    Multipart upload
-//    27678    Stats and reachability scanning
-//    29334    Verify
-//    29550    Store locking and safe offline GC
-//    29864    Offline compaction (`zeros3 compact`)
-//    31289    Pack reclamation and repacking (`zeros3 repack`)
-//    32285    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    32745    Online maintenance: epochs, pins, live GC and repack (B4)
-//    34766    Optimization scheduling: dirty families, bounded slices (DF27)
-//    35193    Physical tiers: status and pack movement (`zeros3 tier`)
-//    35706    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    36869    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    39863    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    40774    Delta sync client, credentials, and parallel transfer
-//    44026    Bulk logical-chunk transport (v2)
-//    44938    Recursive directory sync
-//    45243    Remote replication (`zeros3 replicate`)
-//    46354    Peer-assisted corruption repair (`zeros3 repair`)
-//    47056    Namespace (prefix/bucket) replication
-//    49063    Copy-on-write namespace fork (`zeros3 fork`)
-//    49271    Snapshots and restore
-//    50763    Structural diff and inspect (introspection)
-//    53128    Portable snapshot bundles (`zeros3 bundle`)
-//    54369    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    55241    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    74455    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    84821    Global representation-graph optimization: closure cost, search, transitions (B6)
-//    90797    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//    91551    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//    92516    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//    93684    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//    94628    Verified decoded-window cache (B9)
-//    96914    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//    98204    Windowed and estimated similarity deltas (extracted dcore)
-//   100041    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   108113    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   114385    CLI dispatch, HTTP server/startup, and main
+//    24760    Conditional operations (PUT/GET/HEAD preconditions)
+//    25927    CopyObject
+//    26229    Multipart upload
+//    27685    Stats and reachability scanning
+//    29341    Verify
+//    29557    Store locking and safe offline GC
+//    29871    Offline compaction (`zeros3 compact`)
+//    31296    Pack reclamation and repacking (`zeros3 repack`)
+//    32292    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    32752    Online maintenance: epochs, pins, live GC and repack (B4)
+//    34773    Optimization scheduling: dirty families, bounded slices (DF27)
+//    35200    Physical tiers: status and pack movement (`zeros3 tier`)
+//    35713    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    36876    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    39870    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    40781    Delta sync client, credentials, and parallel transfer
+//    44033    Bulk logical-chunk transport (v2)
+//    44945    Recursive directory sync
+//    45250    Remote replication (`zeros3 replicate`)
+//    46361    Peer-assisted corruption repair (`zeros3 repair`)
+//    47063    Namespace (prefix/bucket) replication
+//    49070    Copy-on-write namespace fork (`zeros3 fork`)
+//    49278    Snapshots and restore
+//    50770    Structural diff and inspect (introspection)
+//    53135    Portable snapshot bundles (`zeros3 bundle`)
+//    54376    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    55248    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    74462    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    84828    Global representation-graph optimization: closure cost, search, transitions (B6)
+//    90804    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//    91558    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//    92523    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//    93691    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//    94635    Verified decoded-window cache (B9)
+//    96921    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//    98211    Windowed and estimated similarity deltas (extracted dcore)
+//   100048    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   108120    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   114392    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -24394,6 +24394,7 @@ type spaceGate struct {
 	inflight atomic.Int64 // admitted bytes not yet read
 	refused  atomic.Int64
 	statfs   func(string) (avail, total int64, err error) // tests
+	idle     time.Time                                    // the last plan-cache trim freed nothing: none until then
 }
 
 // spaceFloorAuto is 1% of the filesystem, at least 4 MiB and at most 256
@@ -24440,13 +24441,19 @@ func (g *spaceGate) admit(root string, size int64) (*spaceAdmission, error) {
 		g.floor = spaceFloorAuto(total)
 	}
 	if avail-g.inflight.Load()-need < g.floor {
-		// Disposable state goes before a payload is refused: the plan cache only costs CPU to rebuild.
-		rgPlanCacheTrim(root, func() bool {
-			if a, _, err := g.stat(root); err == nil {
-				avail = a
+		// Disposable state goes before a payload is refused: the plan cache only costs CPU to rebuild. A
+		// trim leaves a quarter floor of headroom, so admissions near the floor do not each list the
+		// directory, and one that frees nothing holds off further trims for a while (F14-002).
+		if now := time.Now(); now.After(g.idle) {
+			if rgPlanCacheTrim(root, func() bool {
+				if a, _, err := g.stat(root); err == nil {
+					avail = a
+				}
+				return avail-g.inflight.Load()-need >= g.floor+g.floor/4
+			}) == 0 {
+				g.idle = now.Add(10 * time.Second)
 			}
-			return avail-g.inflight.Load()-need >= g.floor
-		})
+		}
 	}
 	if avail-g.inflight.Load()-need < g.floor {
 		g.refused.Add(1)

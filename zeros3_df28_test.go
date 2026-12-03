@@ -11,6 +11,7 @@ import (
 	"sort"
 	"strconv"
 	"testing"
+	"time"
 )
 
 // df28Lab is a store of fams families of three 192 KiB text versions each, optimized and reclaimed.
@@ -149,12 +150,13 @@ func TestDF28SpaceGateTrimsPlanCache(t *testing.T) {
 		ents, _ := os.ReadDir(dir)
 		return fs.avail.Load() + int64(8-len(ents))*10, 1 << 40, nil
 	}
-	// 100 free, floor 50: a 60-byte body needs 10 more, one entry's worth here.
+	// 100 free, floor 50: a 60-byte body needs 10 more; the trim leaves a quarter floor of headroom (12),
+	// three entries' worth here, so the next admissions near the floor do not trim again.
 	a, err := g.admit(root, 60)
 	mustOK(t, err)
 	a.release()
-	if ents, _ := os.ReadDir(dir); len(ents) != 7 {
-		t.Fatalf("trimmed %d entries, want 1", 8-len(ents))
+	if ents, _ := os.ReadDir(dir); len(ents) != 5 {
+		t.Fatalf("trimmed %d entries, want 3", 8-len(ents))
 	}
 	// 170 free after trimming everything: 200 bytes cannot be admitted.
 	if _, err := g.admit(root, 200); err == nil {
@@ -162,6 +164,10 @@ func TestDF28SpaceGateTrimsPlanCache(t *testing.T) {
 	}
 	if ents, _ := os.ReadDir(dir); len(ents) != 0 {
 		t.Fatalf("%d entries left after a refusal", len(ents))
+	}
+	// nothing left to trim: further refusals near the floor stop listing the directory for a while
+	if _, err := g.admit(root, 200); err == nil || !g.idle.After(time.Now()) {
+		t.Fatalf("refusal with an empty cache: err=%v idle=%v", err, g.idle)
 	}
 }
 
