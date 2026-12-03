@@ -3,7 +3,7 @@
 - Batch: F15 Fundamental compression and redundancy frontier
 - State: **active** (claimed 2026-12-03T09:03:38Z)
 - Run token: ac272c7bf869e136d96b0b36f4cd4066
-- Lease-until: 2026-12-03T10:39:05Z
+- Lease-until: 2026-12-03T10:41:49Z
 - Audit branch tip at claim: 244ebfc (F14 close: LIMITED)
 - Predecessor: F14 closed LIMITED at 244ebfc (terminal close verified on remote)
 - Primary source pin: e8e86c5 (DF27 close, newest closed development batch)
@@ -28,3 +28,4 @@ Finish prime screen (all dev families) and external controls; build headroom tab
 - 2026-12-03T09:55Z: screen rerun with distinct CDC chunks (raw/prime.jsonl; v1 without dedup kept as prime_v1_nodedup.jsonl). Patch v1 (COVER over 256 sampled records of any size) on the real binary: jsonA cold pack 756,270 -> 460,574, npmA 3,440,856 -> 3,185,177, bert +22,021 (dictionary does not pay for its two copies). Patch v2 adds a trial admission rule; dev real-binary rerun in progress. Holdout freeze written (HOLDOUT.md) before any holdout input was opened.
 - 2026-12-03T09:55Z: CLIB (collection phrase library) standalone codec written (code/zeros3_f15_clib_test.go): jsonA smoke test 1 MiB in-sample library, records+library 333,662 B, fresh-process decode exact, 96/96 damaged copies refused.
 - 2026-12-03T10:25Z: patch v3 (COVER selection + per-block-start trial admission) in patches/F15-cover-cold-dict.patch: dev real binary -1,290,690 cold pack bytes over 16 stores, no store grows, all verify; base binary reads patched stores (verify -deep). Targeted tests PASS; new tests mutation-checked. CLIB dev battery running.
+- 2026-12-03T10:37Z: CLIB dev battery (raw/clib.jsonl): a library trained on other objects of the collection does not beat a pack's own 32 KiB COVER dictionary once charged (npmA q1->q4 1 MiB 858,877 vs self 573,416; even->odd 1,462,767 vs 1,539,424); a large library trained on the pack's own records (in-sample, write-time) does (npmA 1 MiB 2,282,961 vs 32 KiB 2,940,938). Metadata measured: npmA journal 915,073 B raw JSON (xz 204,816), manifests 733,962 B stored DEFLATE per record (LZRC + COVER 32 KiB 241,021).
