@@ -35146,6 +35146,9 @@ func (r *maintRunner) optimizeDue(ctx context.Context) bool {
 	if !whole {
 		pol.scopes = scopes
 	}
+	if r.s.backgroundYield != "" {
+		pol.yield = func() { r.s.yieldBackground(ctx) }
+	}
 	t0 := time.Now()
 	or, err := r.s.AuthorityOptimize(ctx, pol)
 	took := time.Since(t0)
@@ -84706,6 +84709,7 @@ type OptimizePolicy struct {
 	// repeated bounded passes converge on the unbounded plan (DF24: a scheduler's unit of work).
 	WorkBudget int64      `json:"work_budget,omitempty"`
 	scopes     []optScope // DF27: the union of these families (with Bucket and Prefix unset)
+	yield      func()     // DF27: called before each unit of fresh analysis (scheduled slices yield to S3 requests)
 }
 
 // rgProfiles are operating points, not universal constants: see testing-harnesses/next/b6.
@@ -85023,6 +85027,9 @@ func (g *rgGraph) spend(m *authMigrator, n int64) bool {
 		g.deferred++
 		m.gaps++
 		return false
+	}
+	if g.pol.yield != nil {
+		g.pol.yield()
 	}
 	g.work += n
 	return true
