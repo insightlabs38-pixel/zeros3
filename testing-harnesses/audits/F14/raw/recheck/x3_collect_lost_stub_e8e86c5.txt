@@ -1,0 +1,40 @@
+### X3 variant one, ZBIN=e8e86c5
+victim pack 18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c; remote objects before: 6
+local cold files now: 11
+--- verify (before collect)
+  missing: chunk 18084290e761bfc7cdeab5dc9858be17cd8ad28621d71324f11d548f5fada445: chunk file does not exist
+  missing: chunk 737ae8798e0e07f3d6ca11d7639b0ce317c10e0dacdb33ce98bd74a140d36f1d: chunk file does not exist
+result           FAILED
+--- remote status
+{"configured":true,"endpoint":"http://127.0.0.1:19421","bucket":"f8remote","prefix":"f8","remote_packs":5,"remote_objects":5,"remote_pack_bytes":6005872,"stub_allocated_bytes":40960,"local_cold_packs":1,"retired_sidecars":0,"stats":{"gets":0,"get_bytes":0,"puts":0,"put_bytes":0,"heads":0,"deletes":0
+
+--- collect apply (grace 1s)
+{"dry_run":false,"live_objects":5,"deleted":["packs/18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c.pack"],"kept_in_grace":0,"pending_sidecars_cleared":0,"aborted_uploads":0,"retired_sidecars_removed":0}
+
+remote objects after: 5; victim present: 0
+--- restore cold/packs from the saved copy and read everything
+oracle ok=5 bad=1 badkeys= k004
+--- verify -deep
+  corrupt: chunk 737ae8798e0e07f3d6ca11d7639b0ce317c10e0dacdb33ce98bd74a140d36f1d: pack: reading chunk 737ae8798e0e07f3d6ca11d7639b0ce317c10e0dacdb33ce98bd74a140d36f1d: pack 18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c: remote get packs/18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c.pack: remote object is missing
+  corrupt: pack cold/18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c: pack: reading record 0 header: pack 18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c: remote get packs/18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c.pack: remote object is missing
+result           FAILED
+### X3 variant all, ZBIN=e8e86c5
+victim pack 18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c; remote objects before: 6
+local cold files now: 0
+--- verify (before collect)
+  missing: b/k004: manifest file 01a23b11-8fb3-7260-ad0b-13a177bc321b.json does not exist
+  missing: b/k005: manifest file 01a23b11-8fc3-70a2-adb8-3e2297d830b4.json does not exist
+result           FAILED
+--- remote status
+{"configured":true,"endpoint":"http://127.0.0.1:19422","bucket":"f8remote","prefix":"f8","remote_packs":0,"remote_objects":0,"remote_pack_bytes":0,"stub_allocated_bytes":0,"local_cold_packs":0,"retired_sidecars":0,"stats":{"gets":0,"get_bytes":0,"puts":0,"put_bytes":0,"heads":0,"deletes":0,"lists":0
+
+--- collect apply (grace 1s)
+{"dry_run":false,"live_objects":0,"deleted":["packs/18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c.pack","packs/2c19bb579dbb01ebc62935a9af63aae4d9dc37361df1a3fcd486505c458ca641.pack","packs/4d2c788e760a37ecb7d800fad02ea9dd84a81ac290c4ae5c8ab8e900d651e4ac.pack","packs/907a1f2d3983226cfdbc142c2a3db4cca6af5efc7f7c276362354920a842e5db.pack","packs/b7f0416ceea7429ba6e87371db486bdf14e83f3f838e77fdd0d60905d3243dcf.pack","packs/bcea7403d9e657158dcc5531b8b4f7ad5b62a877a65955839fad819e9a271ad6.pack"],"kept_in_grace":0,"pending_sidecars_cleared":0,"aborted_uploads":0,"retired_sidecars_r
+
+remote objects after: 0; victim present: 0
+--- restore cold/packs from the saved copy and read everything
+oracle ok=0 bad=6 badkeys= k000 k001 k002 k003 k004 k005
+--- verify -deep
+  corrupt: pack cold/b7f0416ceea7429ba6e87371db486bdf14e83f3f838e77fdd0d60905d3243dcf: pack: reading record 0 header: pack b7f0416ceea7429ba6e87371db486bdf14e83f3f838e77fdd0d60905d3243dcf: remote get packs/b7f0416ceea7429ba6e87371db486bdf14e83f3f838e77fdd0d60905d3243dcf.pack: remote object is missing
+  corrupt: pack cold/bcea7403d9e657158dcc5531b8b4f7ad5b62a877a65955839fad819e9a271ad6: pack: reading record 0 header: pack bcea7403d9e657158dcc5531b8b4f7ad5b62a877a65955839fad819e9a271ad6: remote get packs/bcea7403d9e657158dcc5531b8b4f7ad5b62a877a65955839fad819e9a271ad6.pack: remote object is missing
+result           FAILED

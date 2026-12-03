@@ -1,0 +1,36 @@
+### variant eacces (ZBIN=e8e86c5 a.k.a. DF27 close)
+zeros3:remotecollect:remotecollect:pack18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869ccannotberead(open/home/user/f14w/x1_eacces/store/tiers/cold/packs/18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c.pack:permissiondenied);nothingdeleted
+--- collect apply
+zeros3:remotecollect:remotecollect:pack18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869ccannotberead(open/home/user/f14w/x1_eacces/store/tiers/cold/packs/18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c.pack:permissiondenied);nothingdeleted
+remote objects after: 6; victim object present: 1
+sidecars now: 6 live, 0 retired
+oracle ok=6 bad=0
+--- verify -deep
+packs            7 checked
+integrity        0 missing | 0 corrupt | 0 invalid
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK
+### variant magic (ZBIN=e8e86c5 a.k.a. DF27 close)
+zeros3:remotecollect:remotecollect:pack18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869cisneitherastubnoravalidpack(pack:badheadermagic);nothingdeleted
+--- collect apply
+zeros3:remotecollect:remotecollect:pack18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869cisneitherastubnoravalidpack(pack:badheadermagic);nothingdeleted
+remote objects after: 6; victim object present: 1
+sidecars now: 6 live, 0 retired
+oracle ok=5 bad=1 badkeys= k004
+--- verify -deep
+  missing: chunk 18084290e761bfc7cdeab5dc9858be17cd8ad28621d71324f11d548f5fada445: chunk file does not exist
+  missing: chunk 737ae8798e0e07f3d6ca11d7639b0ce317c10e0dacdb33ce98bd74a140d36f1d: chunk file does not exist
+  corrupt: pack cold/18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c.pack: pack: bad header magic
+result           FAILED
+### variant nosidecar (ZBIN=e8e86c5 a.k.a. DF27 close)
+zeros3:remotecollect:remotecollect:stub18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869chasnovalidsidecar(remotesidecar18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c.remote:open/home/user/f14w/x1_nosidecar/store/tiers/cold/packs/18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c.remote:nosuchfileordirectory);nothingdeleted
+--- collect apply
+zeros3:remotecollect:remotecollect:stub18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869chasnovalidsidecar(remotesidecar18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c.remote:open/home/user/f14w/x1_nosidecar/store/tiers/cold/packs/18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c.remote:nosuchfileordirectory);nothingdeleted
+remote objects after: 6; victim object present: 1
+sidecars now: 5 live, 0 retired
+oracle ok=5 bad=1 badkeys= k004
+--- verify -deep
+  missing: chunk 18084290e761bfc7cdeab5dc9858be17cd8ad28621d71324f11d548f5fada445: chunk file does not exist
+  missing: chunk 737ae8798e0e07f3d6ca11d7639b0ce317c10e0dacdb33ce98bd74a140d36f1d: chunk file does not exist
+  corrupt: pack cold/18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c.pack: pack: bad header magic
+result           FAILED
