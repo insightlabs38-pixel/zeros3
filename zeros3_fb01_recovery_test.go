@@ -460,13 +460,16 @@ func TestFB01SalvageNeedsOfflineStore(t *testing.T) {
 // every acknowledged mutation. If the rollback itself fails, the torn bytes
 // lie past the ack watermark: an open in the same boot moves exactly them to
 // quarantine and opens (FB-01R); after a host restart without sync mode, or
-// without the watermark, the open refuses until salvage.
+// without the watermark, the open refuses until salvage. Running out of space
+// with a durable rollback is transient (DF26): the next append proceeds and
+// is durable. Every other failure poisons the journal until reopen.
 func TestFB01WriterRollback(t *testing.T) {
 	fb01NoTailWait(t)
 	for _, c := range []struct {
 		name         string
 		fault        func(point string, size int) (int, error)
 		reopenRefuse bool
+		transient    bool    // a later append is accepted
 		errs         []error // the put's error matches each
 		report       string  // ...and names the rollback outcome
 	}{
@@ -475,13 +478,31 @@ func TestFB01WriterRollback(t *testing.T) {
 				return n / 2, syscall.ENOSPC
 			}
 			return 0, nil
-		}, false, []error{syscall.ENOSPC}, "rolled back to offset"},
+		}, false, true, []error{syscall.ENOSPC}, "rolled back to offset"},
+		{"EDQUOT full write", func(p string, n int) (int, error) {
+			if p == faultJournalWrite {
+				return n, syscall.EDQUOT
+			}
+			return 0, nil
+		}, false, true, []error{syscall.EDQUOT}, "rolled back to offset"},
+		{"EIO short write", func(p string, n int) (int, error) {
+			if p == faultJournalWrite {
+				return n / 2, syscall.EIO
+			}
+			return 0, nil
+		}, false, false, []error{syscall.EIO}, "rolled back to offset"},
+		{"ENOSPC on fsync", func(p string, n int) (int, error) {
+			if p == faultJournalSync {
+				return 0, syscall.ENOSPC
+			}
+			return 0, nil
+		}, false, false, []error{syscall.ENOSPC}, "rolled back to offset"},
 		{"EIO on fsync", func(p string, n int) (int, error) {
 			if p == faultJournalSync {
 				return 0, syscall.EIO
 			}
 			return 0, nil
-		}, false, []error{syscall.EIO}, "rolled back to offset"},
+		}, false, false, []error{syscall.EIO}, "rolled back to offset"},
 		{"short write and failed rollback", func(p string, n int) (int, error) {
 			switch p {
 			case faultJournalWrite:
@@ -490,7 +511,7 @@ func TestFB01WriterRollback(t *testing.T) {
 				return 0, syscall.EIO
 			}
 			return 0, nil
-		}, true, []error{syscall.ENOSPC, syscall.EIO}, "also failed, so they may remain on disk"},
+		}, true, false, []error{syscall.ENOSPC, syscall.EIO}, "also failed, so they may remain on disk"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			dir := t.TempDir()
@@ -514,10 +535,14 @@ func TestFB01WriterRollback(t *testing.T) {
 				t.Fatalf("the put's error %q does not report %q", perr, c.report)
 			}
 			_, err = s.PutObject("b", "after", []byte("x"), "text/plain", nil)
-			if err == nil {
+			switch {
+			case c.transient && err != nil:
+				t.Fatalf("a later put after a rolled-back %s failed: %v", c.name, err)
+			case c.transient:
+				tr.live["after"] = "x"
+			case err == nil:
 				t.Fatal("a poisoned journal accepted a later put")
-			}
-			if !strings.Contains(err.Error(), c.report) {
+			case !strings.Contains(err.Error(), c.report):
 				t.Fatalf("a later put's error %q does not carry the rollback outcome %q", err, c.report)
 			}
 			s.Close()

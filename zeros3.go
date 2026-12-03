@@ -97,50 +97,50 @@ import (
 //    12172    Small-object segments (inline manifests, store level 11)
 //    13454    Manifests (immutable, JSON)
 //    14477    Visibility journal (append-only, checksummed)
-//    16590    Store: format, namespace, and object CRUD
-//    17303    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    21916    Version history/restore, history pruning, ListObjectsV2
-//    22526    SigV4 authentication (header and presigned-URL)
-//    23597    Request payload checksums and S3-shaped XML error/response types
-//    24056    HTTP routing and S3 operation handlers
-//    24518    Conditional operations (PUT/GET/HEAD preconditions)
-//    25685    CopyObject
-//    25987    Multipart upload
-//    27443    Stats and reachability scanning
-//    29099    Verify
-//    29315    Store locking and safe offline GC
-//    29629    Offline compaction (`zeros3 compact`)
-//    31054    Pack reclamation and repacking (`zeros3 repack`)
-//    32050    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    32510    Online maintenance: epochs, pins, live GC and repack (B4)
-//    34461    Physical tiers: status and pack movement (`zeros3 tier`)
-//    34974    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    36137    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    38983    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    39894    Delta sync client, credentials, and parallel transfer
-//    43146    Bulk logical-chunk transport (v2)
-//    44058    Recursive directory sync
-//    44363    Remote replication (`zeros3 replicate`)
-//    45474    Peer-assisted corruption repair (`zeros3 repair`)
-//    46176    Namespace (prefix/bucket) replication
-//    48183    Copy-on-write namespace fork (`zeros3 fork`)
-//    48391    Snapshots and restore
-//    49883    Structural diff and inspect (introspection)
-//    52228    Portable snapshot bundles (`zeros3 bundle`)
-//    53469    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    54341    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    73555    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    83872    Global representation-graph optimization: closure cost, search, transitions (B6)
-//    89758    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//    90378    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//    91343    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//    92511    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//    93455    Verified decoded-window cache (B9)
-//    95741    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//    97031    Windowed and estimated similarity deltas (extracted dcore)
-//    98868    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   106930    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   113202    CLI dispatch, HTTP server/startup, and main
+//    16597    Store: format, namespace, and object CRUD
+//    17312    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    21925    Version history/restore, history pruning, ListObjectsV2
+//    22535    SigV4 authentication (header and presigned-URL)
+//    23606    Request payload checksums and S3-shaped XML error/response types
+//    24067    HTTP routing and S3 operation handlers
+//    24638    Conditional operations (PUT/GET/HEAD preconditions)
+//    25805    CopyObject
+//    26107    Multipart upload
+//    27563    Stats and reachability scanning
+//    29219    Verify
+//    29435    Store locking and safe offline GC
+//    29749    Offline compaction (`zeros3 compact`)
+//    31174    Pack reclamation and repacking (`zeros3 repack`)
+//    32170    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    32630    Online maintenance: epochs, pins, live GC and repack (B4)
+//    34581    Physical tiers: status and pack movement (`zeros3 tier`)
+//    35094    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    36257    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    39103    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    40014    Delta sync client, credentials, and parallel transfer
+//    43266    Bulk logical-chunk transport (v2)
+//    44178    Recursive directory sync
+//    44483    Remote replication (`zeros3 replicate`)
+//    45594    Peer-assisted corruption repair (`zeros3 repair`)
+//    46296    Namespace (prefix/bucket) replication
+//    48303    Copy-on-write namespace fork (`zeros3 fork`)
+//    48511    Snapshots and restore
+//    50003    Structural diff and inspect (introspection)
+//    52352    Portable snapshot bundles (`zeros3 bundle`)
+//    53593    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    54465    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    73679    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    83996    Global representation-graph optimization: closure cost, search, transitions (B6)
+//    89882    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//    90502    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//    91467    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//    92635    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//    93579    Verified decoded-window cache (B9)
+//    95865    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//    97155    Windowed and estimated similarity deltas (extracted dcore)
+//    98992    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   107054    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   113326    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -15313,12 +15313,19 @@ func (j *Journal) appendFrames(recs []journalFrameIn) (uint64, error) {
 		// The caller gets the rollback's outcome too: whether the journal on
 		// disk still ends at the last acknowledged frame decides what the next
 		// open finds.
-		j.poisoned = j.rollback(fmt.Errorf("journal: write failed: %w", err), n)
-		return 0, j.poisoned
+		rerr, clean := j.rollback(fmt.Errorf("journal: write failed: %w", err), n)
+		// Out of space is transient: once the cut is durable the file ends at
+		// the last acknowledged frame and the cursor already points there, so
+		// a later append (after a delete or collection freed blocks) may
+		// proceed. Any other write error, and any sync error, poisons.
+		if !clean || !errors.Is(err, syscall.ENOSPC) && !errors.Is(err, syscall.EDQUOT) {
+			j.poisoned = rerr
+		}
+		return 0, rerr
 	}
 	fireTestHook(hookAfterJournalWriteBeforeSync)
 	if err := j.syncFile(); err != nil {
-		j.poisoned = j.rollback(fmt.Errorf("journal: sync failed: %w", err), len(frames))
+		j.poisoned, _ = j.rollback(fmt.Errorf("journal: sync failed: %w", err), len(frames))
 		return 0, j.poisoned
 	}
 	// The frames are durable: advance the cursor before anything else can run
@@ -15407,11 +15414,11 @@ func (j *Journal) syncFile() error {
 
 // rollback cuts whatever a failed append left past writeOffset, so the journal
 // on disk ends at the last acknowledged frame and the next open finds it
-// clean: none of the failed group was acknowledged. The journal stays poisoned
-// either way. The result names the outcome: a completed rollback, or a failed
-// one (both causes stay matchable with errors.Is), after which the next open
-// finds the failed group's bytes past the last acknowledged frame.
-func (j *Journal) rollback(cause error, written int) error {
+// clean: none of the failed group was acknowledged. The result names the
+// outcome (both causes stay matchable with errors.Is) and whether the cut is
+// durable; after a failed one the next open finds the failed group's bytes
+// past the last acknowledged frame.
+func (j *Journal) rollback(cause error, written int) (error, bool) {
 	err := injectJournalFault(faultJournalRollback)
 	if err == nil {
 		err = j.f.Truncate(j.writeOffset)
@@ -15420,9 +15427,9 @@ func (j *Journal) rollback(cause error, written int) error {
 		err = j.f.Sync()
 	}
 	if err != nil {
-		return fmt.Errorf("%w; rolling back up to %d bytes written past offset %d also failed, so they may remain on disk: %w", cause, written, j.writeOffset, err)
+		return fmt.Errorf("%w; rolling back up to %d bytes written past offset %d also failed, so they may remain on disk: %w", cause, written, j.writeOffset, err), false
 	}
-	return fmt.Errorf("%w; rolled back to offset %d, the end of the last acknowledged frame", cause, j.writeOffset)
+	return fmt.Errorf("%w; rolled back to offset %d, the end of the last acknowledged frame", cause, j.writeOffset), true
 }
 
 // poison makes every further append fail until the store is reopened. It is
@@ -16769,6 +16776,7 @@ type Store struct {
 	rep             repState
 	win             atomic.Pointer[winCache] // B9 decoded-window cache (nil: off)
 	fg              fgGate                   // requests in flight; deferred construction yields to them
+	space           spaceGate                // DF26: payload admission above a free-space floor
 	backgroundYield string                   // optional startup policy for online maintenance and import proofs
 
 	// mcache holds verified, immutable served manifests for the read path
@@ -17004,6 +17012,7 @@ func openStoreLocked(root string, ownSegments, useCheckpoint, locatorCache, loca
 		mcache:  newManifestCache(manifestCacheBytes()),
 		ccache:  newChunkCache(chunkCacheBytes()),
 	}
+	s.space.floor = -1
 	s.ns.init()
 	s.ns.auto, s.ns.publish = ownSegments, useCheckpoint
 	s.ns.startBulk()
@@ -23942,6 +23951,8 @@ func s3ErrorStatus(code string) int {
 		return http.StatusLengthRequired
 	case "InternalError":
 		return http.StatusInternalServerError
+	case "InsufficientStorage":
+		return http.StatusInsufficientStorage
 	case "PreconditionFailed":
 		return http.StatusPreconditionFailed
 	default:
@@ -24241,7 +24252,12 @@ func (srv *Server) ingestRequestBody(w http.ResponseWriter, r *http.Request, che
 	if r.ContentLength > maxStreamedBodySize {
 		return ingestResult{}, &http.MaxBytesError{Limit: maxStreamedBodySize}
 	}
-	body := io.Reader(bodyReader{http.MaxBytesReader(w, r.Body, maxStreamedBodySize)})
+	adm, err := srv.store.space.admit(srv.store.root, r.ContentLength)
+	if err != nil {
+		return ingestResult{}, err
+	}
+	defer adm.release()
+	body := io.Reader(bodyReader{adm.wrap(http.MaxBytesReader(w, r.Body, maxStreamedBodySize))})
 	ck := check.checksumHash(true)
 	if ck != nil {
 		body = io.TeeReader(body, ck)
@@ -24274,8 +24290,112 @@ func writeRequestError(w http.ResponseWriter, err error, resource string) {
 	case errors.As(err, &readErr):
 		writeS3Error(w, "InvalidRequest", "failed to read request body", resource)
 	default:
-		writeS3Error(w, "InternalError", err.Error(), resource)
+		writeInternalError(w, err, resource)
 	}
+}
+
+// writeInternalError renders a store failure: out of space is 507
+// InsufficientStorage (SDKs do not resend the body; a delete or collection
+// must free space first), anything else 500 InternalError.
+func writeInternalError(w http.ResponseWriter, err error, resource string) {
+	if errors.Is(err, syscall.ENOSPC) || errors.Is(err, syscall.EDQUOT) {
+		writeS3Error(w, "InsufficientStorage", err.Error(), resource)
+		return
+	}
+	writeS3Error(w, "InternalError", err.Error(), resource)
+}
+
+// spaceGate admits object payloads (PutObject, UploadPart) only while the
+// store's filesystem keeps floor bytes free after every admitted body still
+// being read. The floor is headroom for what reclaims space: journal appends
+// of deletes, multipart aborts, history prune and collection. A body's
+// reservation shrinks as it is read, so bytes already written are never
+// counted twice (statfs sees them); the pipeline's few buffered MiB are
+// briefly in neither, and the filesystem still arbitrates every write. A
+// declared length is an upper bound (dedup and compression only shrink it),
+// so near the floor a write that would fit after dedup can be refused; an
+// unknown length is admitted while the floor holds.
+type spaceGate struct {
+	mu       sync.Mutex
+	floor    int64        // -1: automatic (set on first use); 0: no gate
+	inflight atomic.Int64 // admitted bytes not yet read
+	refused  atomic.Int64
+	statfs   func(string) (avail, total int64, err error) // tests
+}
+
+// spaceFloorAuto is 1% of the filesystem, at least 4 MiB and at most 256
+// MiB, and never more than a quarter of it.
+func spaceFloorAuto(total int64) int64 {
+	return min(max(4<<20, min(256<<20, total/100)), total/4)
+}
+
+func statfsSpace(root string) (int64, int64, error) {
+	var st syscall.Statfs_t
+	if err := syscall.Statfs(root, &st); err != nil {
+		return 0, 0, err
+	}
+	return int64(st.Bavail) * st.Bsize, int64(st.Blocks) * st.Bsize, nil
+}
+
+type spaceAdmission struct {
+	g    *spaceGate
+	left int64
+}
+
+// errSpaceFloor refuses a payload before any of it is read.
+var errSpaceFloor = fmt.Errorf("the store's filesystem is at its free-space floor: %w", syscall.ENOSPC)
+
+func (g *spaceGate) admit(root string, size int64) (*spaceAdmission, error) {
+	need := max(size, 0)
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if g.floor == 0 {
+		return &spaceAdmission{}, nil
+	}
+	stat := g.statfs
+	if stat == nil {
+		stat = statfsSpace
+	}
+	avail, total, err := stat(root)
+	if err != nil {
+		return &spaceAdmission{}, nil // statfs is advisory; writes still meet ENOSPC
+	}
+	if g.floor < 0 {
+		g.floor = spaceFloorAuto(total)
+	}
+	if avail-g.inflight.Load()-need < g.floor {
+		g.refused.Add(1)
+		return nil, fmt.Errorf("%w (%d bytes free, %d admitted in flight, %d requested, floor %d)", errSpaceFloor, avail, g.inflight.Load(), need, g.floor)
+	}
+	g.inflight.Add(need)
+	return &spaceAdmission{g: g, left: need}, nil
+}
+
+func (a *spaceAdmission) wrap(r io.Reader) io.Reader {
+	if a.left == 0 {
+		return r
+	}
+	return spaceReader{r, a}
+}
+
+func (a *spaceAdmission) consume(n int64) {
+	if d := min(n, a.left); d > 0 {
+		a.left -= d
+		a.g.inflight.Add(-d)
+	}
+}
+
+func (a *spaceAdmission) release() { a.consume(a.left) }
+
+type spaceReader struct {
+	r io.Reader
+	a *spaceAdmission
+}
+
+func (s spaceReader) Read(p []byte) (int, error) {
+	n, err := s.r.Read(p)
+	s.a.consume(int64(n))
+	return n, err
 }
 
 func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -24496,7 +24616,7 @@ func writeBucketOrInternalError(w http.ResponseWriter, err error, resource strin
 		writeS3Error(w, "NoSuchBucket", "the specified bucket does not exist", resource)
 		return
 	}
-	writeS3Error(w, "InternalError", err.Error(), resource)
+	writeInternalError(w, err, resource)
 }
 
 func (srv *Server) handleDeleteBucket(w http.ResponseWriter, bucket string) {
@@ -25976,7 +26096,7 @@ func (srv *Server) handleCopyObject(w http.ResponseWriter, r *http.Request, dstB
 		case errors.Is(err, errPreconditionFailed):
 			writeS3Error(w, "PreconditionFailed", "At least one of the pre-conditions you specified did not hold", "/"+srcBucket+"/"+srcKey)
 		default:
-			writeS3Error(w, "InternalError", err.Error(), "/"+dstBucket+"/"+dstKey)
+			writeInternalError(w, err, "/"+dstBucket+"/"+dstKey)
 		}
 		return
 	}
@@ -27163,7 +27283,7 @@ func writeMultipartError(w http.ResponseWriter, err error, resource string) {
 	case errors.Is(err, errNoSuchBucket):
 		writeS3Error(w, "NoSuchBucket", "the specified bucket does not exist", resource)
 	default:
-		writeS3Error(w, "InternalError", err.Error(), resource)
+		writeInternalError(w, err, resource)
 	}
 }
 
@@ -27313,7 +27433,7 @@ func (srv *Server) handleUploadPartCopy(w http.ResponseWriter, r *http.Request, 
 		tap := srv.store.startMultipartHash(bucket, key, uploadID, partNumber)
 		ing, err = srv.store.ingestStream(tap.wrap(&copyPartReader{source: rd}), true, ingestOptions{})
 		if err != nil {
-			writeS3Error(w, "InternalError", err.Error(), resource)
+			writeInternalError(w, err, resource)
 			return
 		}
 		tap.finish(&ing)
@@ -27430,7 +27550,7 @@ func (srv *Server) handleCompleteMultipartUpload(w http.ResponseWriter, r *http.
 		case errors.Is(err, errEntityTooSmall):
 			writeS3Error(w, "EntityTooSmall", err.Error(), "/"+bucket+"/"+key)
 		default:
-			writeS3Error(w, "InternalError", err.Error(), "/"+bucket+"/"+key)
+			writeInternalError(w, err, "/"+bucket+"/"+key)
 		}
 		return
 	}
@@ -51459,6 +51579,7 @@ func runServe(args []string) {
 	multipartPages := fs.Bool("multipart-pages", false, "write immutable multipart chunk-list pages outside opt-in J2 groups (research)")
 	multipartAdopt := fs.Bool("multipart-adopt", false, "retain multipart SHA frontier evidence and adopt verified chunk lists (research)")
 	snapshotPages := fs.Bool("snapshot-pages", false, "publish snapshots over immutable shared metadata pages (research)")
+	reserveFree := fs.Int64("reserve-free-mib", -1, "refuse PUT and UploadPart bodies (507 InsufficientStorage) that could leave less than this much free space for deletes and collection; -1: 1% of the filesystem within 4-256 MiB, 0: off")
 	fs.Parse(args)
 	switch *bgYield {
 	case "off", "adaptive", "fixed":
@@ -51551,6 +51672,9 @@ func runServe(args []string) {
 	defer store.Close()
 	store.writeBinaryManifests = *binaryManifests
 	store.writeMetadataPages = *metadataPages
+	if *reserveFree >= 0 {
+		store.space.floor = *reserveFree << 20
+	}
 	if *bgYield != "off" {
 		store.backgroundYield = *bgYield
 	}
