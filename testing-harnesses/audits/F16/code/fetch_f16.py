@@ -3,7 +3,7 @@
 Hugging Face, seeded random); the F16 holdout set (H*) was chosen before any F16 result was seen (acceptance: HOLDOUT.md)
 and uses packages F15 never fetched. Every wire file is checked against the registry's published digest
 (npm sha512 integrity) and every extracted object is recorded with its SHA-256 in OUT/manifest.tsv.
-usage: python3 -I fetch_f16.py OUT [dev|holdout|all]"""
+usage: python3 -I fetch_f16.py OUT [dev|holdout|holdout2|all]"""
 import base64, hashlib, io, json, random, subprocess, sys, tarfile
 from pathlib import Path
 
@@ -56,6 +56,10 @@ if WHICH in ("holdout", "all"):
         ("yup", "1.6.1"), ("prettier", "3.4.2"), ("eslint", "9.17.0"), ("typeorm", "0.3.20")])
     collection("H-json", "holdout", [("@mdn/browser-compat-data", "5.6.26")], lambda n: n.endswith(".json"))
     versioned("H-ver", "holdout", "three", "package/build/three.module.js", ["0.169.0", "0.170.0", "0.171.0", "0.172.0"])
+if WHICH == "holdout2":
+    # Supplementary holdout (HOLDOUT.md, deviation D1): H-json turned out to be 2 objects (one 15.8 MB data.json), so a
+    # small-JSON collection was added after that fetch and before any holdout measurement.
+    collection("H-json2", "holdout", [("cldr-numbers-full", "45.0.0")], lambda n: n.endswith(".json"))
 
 with open(OUT / f"manifest-{WHICH}.tsv", "w") as f:
     f.write("family\tsplit\tkind\tname\tsize\tsha256\n")

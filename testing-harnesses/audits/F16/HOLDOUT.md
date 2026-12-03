@@ -36,3 +36,12 @@ PUT write bytes, verify. Correctness: every GET SHA-256 matches the input; LIST 
 - **C5 (H7):** zero content mismatches and zero verify failures in every holdout store.
 
 A claim that fails on the holdout is reported as failed even if it held on dev.
+
+## Deviations (recorded before any holdout measurement)
+- **D1.** `H-json` fetched as 2 objects (`data.json` 15,817,532 B and `package.json` 950 B): this
+  @mdn/browser-compat-data release ships one bundled file, not a small-JSON collection. It stays in the
+  holdout exactly as frozen (C1/C2 are evaluated on it as written, and now test the large-object path).
+  A supplementary small-JSON family `H-json2` (cldr-numbers-full 45.0.0, every `*.json`, 1,424 files per the
+  registry) was added with `fetch_f16.py OUT holdout2`, chosen from registry metadata only, before any holdout
+  store was built. C1/C2 on H-json2 are reported separately as supplementary.
+- Fetch receipt: H-npm 15,360 objects / 61,438,146 B; H-json 2 / 15,818,482 B; H-ver 4 / 3,769,135 B.

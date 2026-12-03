@@ -3,7 +3,7 @@
 - Batch: F16 Alternative storage-engine architectures
 - State: **active** (claimed 2026-12-03T21:57:50Z)
 - Run token: c397eaba04755fa9912d4555523aac7d
-- Lease-until: 2026-12-03T23:16:07Z
+- Lease-until: 2026-12-03T23:19:35Z
 - Audit branch tip at claim: baf3665 (F15 close: LIMITED)
 - Predecessor: F15 closed LIMITED at baf3665 (terminal close verified on remote)
 - Primary source pin: 89cf2f4 (DF29 close, DF29_EFFECTIVE); tested engine c30620a, zeros3.go blob 3aaf67c identical at both
