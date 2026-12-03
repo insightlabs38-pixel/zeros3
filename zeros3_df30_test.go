@@ -5,6 +5,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/json"
+	"fmt"
 	"io"
 	"math/rand/v2"
 	"os"
@@ -454,4 +455,116 @@ func TestDF30WindowPanel(t *testing.T) {
 			emit(map[string]any{"variant": "xd", "resid": resid, "record": len(blob), "encode_s": time.Since(t0).Seconds()})
 		}
 	}
+}
+
+// TestDF30CanonPasses (lab, DF30_CANON=file,file,...): two default optimize passes with canonical streams
+// over the given containers, reporting per-pass CPU, the canonical stage's own report and plan-cache hits.
+// Run with -test.cpuprofile to attribute the canonical analysis.
+func TestDF30CanonPasses(t *testing.T) {
+	files := os.Getenv("DF30_CANON")
+	if files == "" {
+		t.Skip("DF30_CANON not set (lab)")
+	}
+	l := newAuthLab(t)
+	for i, f := range strings.Split(files, ",") {
+		b, err := os.ReadFile(f)
+		mustOK(t, err)
+		l.put(fmt.Sprintf("c%d", i), b)
+	}
+	for pass := 0; pass < 2; pass++ {
+		p := OptimizePolicy{Profile: "archive"}
+		p.Canonical = true
+		t0 := time.Now()
+		rep, err := l.s.AuthorityOptimize(context.Background(), p)
+		mustOK(t, err)
+		b, _ := json.Marshal(map[string]any{"pass": pass, "wall_s": time.Since(t0).Seconds(), "canon": rep.Canon, "reuse": rep.Reuse, "planned": rep.Planned.Bytes})
+		t.Log(string(b))
+	}
+}
+
+// TestDF30CanonCache (F9-006): a repeated plan of gzip containers reuses the cached canonical analysis
+// (no exact re-encoding) and plans the same bytes; a damaged cache is a miss with the same plan; a stream
+// that does not match the cached identity is refused; publication from a cached plan constructs and proves
+// the recipe again and stays exact.
+func TestDF30CanonCache(t *testing.T) {
+	l := newAuthLab(t)
+	v1 := b8Tree(3, 18)
+	v2 := b8Edit(v1, 7)
+	v3 := b8Edit(v2, 11)
+	for i, v := range [][]b8File{v1, v2, v3} {
+		l.put(fmt.Sprintf("rel/v%d.tar.gz", i+1), b8Gzip(t, b8Tar(t, v, 1700000000+int64(i)*100), 6))
+	}
+	pol := OptimizePolicy{Profile: "archive"}
+	pol.AllowRep, pol.Canonical, pol.MaxDepth = true, true, 2
+	plan := func(stage string) OptimizeReport {
+		rep := l.optimize(pol)
+		if rep.Canon == nil || rep.Canon.Containers != 3 || rep.Canon.Rejected != 0 {
+			t.Fatalf("%s: canonical analysis %+v", stage, rep.Canon)
+		}
+		return rep
+	}
+	first := plan("first")
+	if first.Canon.CacheHits != 0 {
+		t.Fatalf("first pass hit %d", first.Canon.CacheHits)
+	}
+	second := plan("second")
+	if second.Canon.CacheHits != 3 || second.Planned.Bytes != first.Planned.Bytes || second.Canon.Streams != first.Canon.Streams {
+		t.Fatalf("second pass: %d hits, planned %d vs %d", second.Canon.CacheHits, second.Planned.Bytes, first.Planned.Bytes)
+	}
+	if second.Canon.Seconds >= first.Canon.Seconds {
+		t.Logf("canonical stage %.3f s cached vs %.3f s (timing is informative only)", second.Canon.Seconds, first.Canon.Seconds)
+	}
+	// damage every plan-cache entry: misses, the same plan
+	ents, err := os.ReadDir(filepath.Join(l.dir, rgPlanCacheDir))
+	mustOK(t, err)
+	for _, e := range ents {
+		p := filepath.Join(l.dir, rgPlanCacheDir, e.Name())
+		b, err := os.ReadFile(p)
+		if err == nil && len(b) > 60 {
+			b[50] ^= 0xff
+			mustOK(t, os.WriteFile(p, b, 0o644))
+		}
+	}
+	third := plan("damaged cache")
+	if third.Canon.CacheHits != 0 || third.Planned.Bytes != first.Planned.Bytes {
+		t.Fatalf("damaged cache: %d hits, planned %d vs %d", third.Canon.CacheHits, third.Planned.Bytes, first.Planned.Bytes)
+	}
+	// the stream rebuild checks the cached identity
+	man := l.man("rel/v1.tar.gz")
+	tar1 := b8Tar(t, v1, 1700000000)
+	c, err := l.s.canonInflate(man, sha256.Sum256(tar1), int64(len(tar1)))
+	mustOK(t, err)
+	got := make([]byte, len(tar1))
+	if _, err := c.File.ReadAt(got, 0); err != nil || !bytes.Equal(got, tar1) {
+		t.Fatalf("inflated stream differs: %v", err)
+	}
+	c.close()
+	for _, bad := range []struct {
+		sha  [32]byte
+		size int64
+	}{{sha256.Sum256(tar1[1:]), int64(len(tar1))}, {sha256.Sum256(tar1), int64(len(tar1)) - 1}, {sha256.Sum256(tar1), int64(len(tar1)) + 1}} {
+		if c, err := l.s.canonInflate(man, bad.sha, bad.size); err == nil {
+			c.close()
+			t.Fatal("a stream that differs from the cached identity was accepted")
+		}
+	}
+	// publish from a cached plan
+	plan("rewarm")
+	pol.Apply = true
+	rep := plan("apply")
+	if rep.Canon.CacheHits != 3 || rep.Failed != 0 || rep.Applied == 0 {
+		t.Fatalf("apply from a cached plan: hits %d applied %d failed %d: %+v", rep.Canon.CacheHits, rep.Applied, rep.Failed, rep.Changes)
+	}
+	forms := b8Forms(t, l)
+	for k := range l.want {
+		if r := forms[k]; r == nil || r.Form != authFormRep {
+			t.Fatalf("%s: not a canonical record: %+v", k, r)
+		}
+	}
+	l.exact("applied from cache")
+	l.verifyOK("applied from cache")
+	l.reclaim()
+	l.close()
+	l.open()
+	l.exact("reopened")
 }

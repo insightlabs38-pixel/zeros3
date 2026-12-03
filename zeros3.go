@@ -134,14 +134,14 @@ import (
 //    85253    Global representation-graph optimization: closure cost, search, transitions (B6)
 //    91241    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
 //    91995    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//    92960    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//    94128    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//    95072    Verified decoded-window cache (B9)
-//    97358    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//    98648    Windowed and estimated similarity deltas (extracted dcore)
-//   100680    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   108760    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   115032    CLI dispatch, HTTP server/startup, and main
+//    93108    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//    94276    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//    95220    Verified decoded-window cache (B9)
+//    97506    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//    98796    Windowed and estimated similarity deltas (extracted dcore)
+//   100828    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   108908    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   115180    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -86879,7 +86879,7 @@ func (g *rgGraph) keepOpt(nd *rgNode) (*rgOpt, error) {
 			o.canon = o.replay != rgReplayNone && len(r.Bases) == 1
 			if o.canon {
 				o.units = nil
-				g.codecLayout(o, r.Root, nil, nd.size)
+				g.codecLayout(o, g.codecHead(r.Root, nil), nd.size)
 			}
 		}
 	}
@@ -92140,6 +92140,7 @@ type CanonStats struct {
 	RetainedBytes   int64   `json:"retained_bytes,omitempty"`
 	RetainedEntries int     `json:"retained_entries,omitempty"`
 	RetainedHits    int     `json:"retained_hits,omitempty"`
+	CacheHits       int     `json:"cache_hits,omitempty"` // containers planned from the cached analysis (F9-006)
 }
 
 const canonPlanBytes = 4 << 20
@@ -92237,26 +92238,50 @@ func (g *rgGraph) canonOpts(ctx context.Context, m *authMigrator, eligible []int
 		if err := s.checkAuthDiskReserve(g.pol.ReserveFreeBytes, 0, 0); err != nil {
 			return added, err
 		}
+		// F9-006: a gzip container's analysis is cached; a hit rebuilds only the stream (plain inflate,
+		// checked against the cached identity) and leaves the exact re-encoding proof to publication.
+		var ck [32]byte
+		cacheable := g.pc != nil && kind == repKindGzip && !(g.pol.RetainCanonicalPlans && g.pol.Apply)
+		if cacheable {
+			ck = g.pc.key('N', rgSizeKey(nd.sha, nd.size))
+		}
+		var root *repRoot
+		var canon *repCanon
+		var chunks []chunkRef
+		var head map[[32]byte]bool
 		mem := map[[32]byte][]byte{}
-		root, canon, err := s.repConstructCanon(nd.obj.man, nil, g.pol.ReserveFreeBytes, mem, g.pol.Executables)
-		if errors.Is(err, syscall.ENOSPC) {
-			return added, err
+		if cacheable {
+			root, canon, chunks, head = g.canonCached(m, nd, ck)
 		}
-		if err != nil {
-			g.canonSt.Rejected++
-			continue
-		}
-		cl, err := s.repClosureMem(root, mem)
-		if err != nil {
-			canon.close()
-			g.canonSt.Rejected++
-			continue
-		}
-		for sum, d := range mem {
-			if _, ok := m.phys[sum]; !ok {
-				if _, err := s.casStat(sum); err != nil {
-					m.phys[sum] = authStagedChunkPrice(d, m.pol.PriceCurrentStorage)
+		if root != nil {
+			g.canonSt.CacheHits++
+		} else {
+			var err error
+			root, canon, err = s.repConstructCanon(nd.obj.man, nil, g.pol.ReserveFreeBytes, mem, g.pol.Executables)
+			if errors.Is(err, syscall.ENOSPC) {
+				return added, err
+			}
+			if err != nil {
+				g.canonSt.Rejected++
+				continue
+			}
+			cl, err := s.repClosureMem(root, mem)
+			if err != nil {
+				canon.close()
+				g.canonSt.Rejected++
+				continue
+			}
+			chunks = cl.chunks
+			for sum, d := range mem {
+				if _, ok := m.phys[sum]; !ok {
+					if _, err := s.casStat(sum); err != nil {
+						m.phys[sum] = authStagedChunkPrice(d, m.pol.PriceCurrentStorage)
+					}
 				}
+			}
+			head = g.codecHead(root, mem)
+			if cacheable {
+				g.canonStore(ck, root, canon, chunks, head, mem)
 			}
 		}
 		u, fresh, err := g.canonNode(nd, canon)
@@ -92269,14 +92294,14 @@ func (g *rgGraph) canonOpts(ctx context.Context, m *authMigrator, eligible []int
 			g.canonSt.Shared++
 		}
 		o := &rgOpt{kind: rgRep, label: "canon-" + repKindName(kind), bases: []int32{u}, enc: []int32{u},
-			rep: &authRepCand{kind: kind, root: root, chunks: cl.chunks, lazy: true}, replay: rgReplayOf(kind), plain: g.nodes[u].size, canon: true}
+			rep: &authRepCand{kind: kind, root: root, chunks: chunks, lazy: true}, replay: rgReplayOf(kind), plain: g.nodes[u].size, canon: true}
 		rec := authRecord{SHA: nd.sha, Size: nd.size, Gen: 1, Form: authFormRep, Depth: 1, Bases: []xdBaseRef{{g.nodes[u].sha, g.nodes[u].size}}, Root: root, Sketch: make([]uint64, 16)}
 		if b, err := rec.marshal(); err == nil {
 			o.meta = g.roundMeta(int64(len(b)))
 		}
 		o.write = o.meta
 		seen := map[int32]bool{}
-		for _, c := range cl.chunks {
+		for _, c := range chunks {
 			sum, _ := decodeHexSHA256(c.SHA256)
 			id, ok := g.cid[sum]
 			if !ok {
@@ -92292,7 +92317,7 @@ func (g *rgGraph) canonOpts(ctx context.Context, m *authMigrator, eligible []int
 				}
 			}
 		}
-		g.codecLayout(o, root, mem, nd.size)
+		g.codecLayout(o, head, nd.size)
 		if g.pol.RetainCanonicalPlans && g.pol.Apply {
 			g.retainCanonPlan(o.rep, mem)
 		}
@@ -92409,7 +92434,24 @@ func (g *rgGraph) canonMaterialize(nd *rgNode) error {
 
 // codecLayout splits a codec option's pieces: the representation and its table members, which every read
 // loads, and the replay units, spread over the output (a read loads the few around its restart).
-func (g *rgGraph) codecLayout(o *rgOpt, root *repRoot, mem map[[32]byte][]byte, size int64) {
+func (g *rgGraph) codecLayout(o *rgOpt, head map[[32]byte]bool, size int64) {
+	var rest []int32
+	o.hdr = nil
+	for _, p := range o.pieces {
+		if head[g.csha[p]] {
+			o.hdr = append(o.hdr, p)
+		} else {
+			rest = append(rest, p)
+		}
+	}
+	o.pieces, o.units = rest, nil
+	g.layoutLinear(o, size)
+	o.pieces = append(rest, o.hdr...)
+}
+
+// codecHead is the set of a container recipe's header components: its top object and stored members with
+// their descriptors' references (codecLayout places them last, read with every range).
+func (g *rgGraph) codecHead(root *repRoot, mem map[[32]byte][]byte) map[[32]byte]bool {
 	src := g.s.newRepSource(root.Descs, nil)
 	src.mem = mem
 	defer src.close()
@@ -92426,18 +92468,124 @@ func (g *rgGraph) codecLayout(o *rgOpt, root *repRoot, mem map[[32]byte][]byte, 
 			}
 		}
 	}
-	var rest []int32
-	o.hdr = nil
-	for _, p := range o.pieces {
-		if head[g.csha[p]] {
-			o.hdr = append(o.hdr, p)
-		} else {
-			rest = append(rest, p)
+	return head
+}
+
+// rgCanonEntry is a gzip container's cached canonical analysis (plan-cache kind 'N', keyed by the
+// container's content): the recipe root, the stream's identity, the recipe closure's chunks with the staged
+// price of those the analysis built (Price < 0: a chunk the store already had) and the header components.
+// It is disposable planning state: a hit only plans; publication constructs and proves the recipe again
+// and refuses one that differs from the plan.
+type rgCanonEntry struct {
+	Root   []byte
+	SHA    [32]byte
+	Size   int64
+	Chunks []rgCanonChunk
+	Head   [][32]byte
+}
+
+type rgCanonChunk struct {
+	SHA        [32]byte
+	Len, Price int64
+}
+
+func (g *rgGraph) canonStore(k [32]byte, root *repRoot, c *repCanon, chunks []chunkRef, head map[[32]byte]bool, mem map[[32]byte][]byte) {
+	rb, err := root.marshal()
+	if err != nil {
+		return
+	}
+	e := rgCanonEntry{Root: rb, SHA: c.SHA, Size: c.Size}
+	for _, ch := range chunks {
+		sum, err := decodeHexSHA256(ch.SHA256)
+		if err != nil {
+			return
+		}
+		price := int64(-1)
+		if d, ok := mem[sum]; ok {
+			price = authStagedChunkPrice(d, g.pol.PriceCurrentStorage)
+		}
+		e.Chunks = append(e.Chunks, rgCanonChunk{sum, ch.Length, price})
+	}
+	for h := range head {
+		e.Head = append(e.Head, h)
+	}
+	slices.SortFunc(e.Head, func(a, b [32]byte) int { return bytes.Compare(a[:], b[:]) })
+	if b, err := json.Marshal(e); err == nil {
+		g.pc.put('N', k, b)
+	}
+}
+
+// canonCached plans container nd from its cached analysis: the recipe, its chunks (staged prices into
+// m.phys) and header, and the stream rebuilt by inflating the container into a temporary file whose length
+// and SHA-256 must equal the cached identity. Any mismatch, a chunk neither priced nor stored, or a damaged
+// entry is a miss (nil root).
+func (g *rgGraph) canonCached(m *authMigrator, nd *rgNode, k [32]byte) (*repRoot, *repCanon, []chunkRef, map[[32]byte]bool) {
+	b := g.pc.get('N', k)
+	if b == nil {
+		return nil, nil, nil, nil
+	}
+	var e rgCanonEntry
+	root, err := (*repRoot)(nil), json.Unmarshal(b, &e)
+	if err == nil {
+		root, err = unmarshalRepRoot(e.Root)
+	}
+	if err != nil || root.ObjSHA != nd.sha || root.ObjSize != nd.size || e.Size <= 0 {
+		g.pc.st.Corrupt++
+		return nil, nil, nil, nil
+	}
+	phys := map[[32]byte]int64{}
+	chunks := make([]chunkRef, 0, len(e.Chunks))
+	for _, c := range e.Chunks {
+		if c.Price < 0 {
+			if n, err := g.s.casStat(c.SHA); err != nil || n != c.Len {
+				return nil, nil, nil, nil
+			}
+		} else if _, err := g.s.casStat(c.SHA); err != nil {
+			phys[c.SHA] = c.Price
+		}
+		chunks = append(chunks, chunkRef{SHA256: hex.EncodeToString(c.SHA[:]), Length: c.Len})
+	}
+	canon, err := g.s.canonInflate(nd.obj.man, e.SHA, e.Size)
+	if err != nil {
+		return nil, nil, nil, nil
+	}
+	for sum, p := range phys {
+		if _, ok := m.phys[sum]; !ok {
+			m.phys[sum] = p
 		}
 	}
-	o.pieces, o.units = rest, nil
-	g.layoutLinear(o, size)
-	o.pieces = append(rest, o.hdr...)
+	head := map[[32]byte]bool{}
+	for _, h := range e.Head {
+		head[h] = true
+	}
+	return root, canon, chunks, head
+}
+
+// canonInflate is the canonical stream of the single-member gzip container man, decoded into a temporary
+// file and returned only when its length and SHA-256 are size and sha.
+func (s *Store) canonInflate(man manifestV1, sha [32]byte, size int64) (*repCanon, error) {
+	ra := s.newManifestReaderAt(man)
+	defer ra.close()
+	header, err := repDFGzipHeader(io.NewSectionReader(ra, 0, min(man.TotalLength, int64(maxGzHeader)+1)))
+	if err != nil || len(header) > maxGzHeader || int64(len(header))+8 > man.TotalLength {
+		return nil, errRepUnsupported
+	}
+	f, err := os.CreateTemp(filepath.Join(s.root, "tmp"), "rep-codec-*.tmp")
+	if err != nil {
+		return nil, err
+	}
+	h := sha256.New()
+	zr := flate.NewReader(io.NewSectionReader(ra, int64(len(header)), man.TotalLength-int64(len(header))-8))
+	n, err := io.Copy(io.MultiWriter(f, h), io.LimitReader(zr, size+1))
+	zr.Close()
+	if err == nil && (n != size || [32]byte(h.Sum(nil)) != sha) {
+		err = fmt.Errorf("%w: canonical stream differs from the cached analysis", errRepUnsupported)
+	}
+	if err != nil {
+		repRemoveTemp(f)
+		return nil, err
+	}
+	return &repCanon{SHA: sha, Size: size, File: f}, nil
 }
 
 // canonOrderOK reports whether target v may use base u: a stream builds on another stream only in the policy's
@@ -98520,7 +98668,7 @@ func (g *rgGraph) spliceOpts(ctx context.Context, m *authMigrator, eligible []in
 				}
 			}
 		}
-		g.codecLayout(o, root, mem, nd.size)
+		g.codecLayout(o, g.codecHead(root, mem), nd.size)
 		nd.opts = append(nd.opts, o)
 	}
 	return added, nil
