@@ -669,7 +669,7 @@ func TestB1SegmentCost(t *testing.T) {
 					dops[k] = dwDcoreOp{TPos: o.tpos - wr.tstart[i], N: o.n, Base: o.base, Off: o.off, Lit: o.lit}
 				}
 				for _, span := range spans {
-					out, _ := dwDcore_segmentFrame(dops, wr.frames[i].tlen, span)
+					out, _ := dwDcore_segmentFrame(dops, wr.frames[i].tlen, span, dwDcore_zw2Pack)
 					seg[span] += int64(len(out))
 				}
 			}

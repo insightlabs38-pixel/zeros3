@@ -21,7 +21,7 @@ import (
 func df30Encode(t testing.TB, base, target []byte, coded, resid bool) ([]byte, dwDcoreWParams) {
 	t.Helper()
 	wp := configuredAuthWParams(2, int64(len(base)), authWindowTuning{windowKiB: 64, segmentKiB: 16})
-	wp.Coded, wp.Resid = coded, resid
+	wp.Coded, wp.Resid, wp.Demote = coded, resid, resid
 	idx, err := dwDcoreBuildWIndex(bytes.NewReader(base), int64(len(base)), wp.Anchor, wp.Workers, nil)
 	mustOKTB(t, err)
 	var rec bytes.Buffer
@@ -201,7 +201,7 @@ func FuzzDF30ZW3(f *testing.F) {
 	base, target := df25Reloc(32, 40<<10)
 	wp := configuredAuthWParams(1, int64(len(base)), authWindowTuning{windowKiB: 4, segmentKiB: 1})
 	for _, resid := range []bool{false, true} {
-		wp.Coded, wp.Resid = true, resid
+		wp.Coded, wp.Resid, wp.Demote = true, resid, resid
 		idx, _ := dwDcoreBuildWIndex(bytes.NewReader(base), int64(len(base)), wp.Anchor, 1, nil)
 		var rec bytes.Buffer
 		if _, err := dwDcoreWEncode(&rec, bytes.NewReader(target[:12<<10]), 12<<10, bytes.NewReader(base), int64(len(base)), idx, wp); err != nil {
@@ -414,7 +414,7 @@ func TestDF30WindowPanel(t *testing.T) {
 				coded, resid bool
 			}{{"zw2", false, false}, {"zw3", true, false}, {"zw3r", true, true}} {
 				wp := configuredAuthWParams(4, int64(len(base)), authWindowTuning{anchorBytes: anchor})
-				wp.Coded, wp.Resid = v.coded, v.resid
+				wp.Coded, wp.Resid, wp.Demote = v.coded, v.resid, v.resid
 				t0 := time.Now()
 				idx, err := dwDcoreBuildWIndex(bytes.NewReader(base), int64(len(base)), wp.Anchor, wp.Workers, nil)
 				if err != nil {
