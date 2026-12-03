@@ -135,6 +135,54 @@ func df25ProgLen(bases [][]byte, ops []df25Op, target []byte, span int64, mode b
 	return
 }
 
+// df25SplitLen codes each frame as three separately DEFLATEd streams (control, residual, literal), as bsdiff does.
+func df25SplitLen(bases [][]byte, ops []df25Op, target []byte, span int64) (total int64) {
+	var ctl, res, lit []byte
+	var cur int64
+	z := func(b []byte) int64 {
+		if len(b) == 0 {
+			return 0
+		}
+		return int64(min(len(xdDeflate(b, 6)), len(b))) + 3
+	}
+	flush := func() {
+		if cur == 0 {
+			return
+		}
+		total += z(ctl) + z(res) + z(lit) + 12
+		ctl, res, lit, cur = ctl[:0], res[:0], lit[:0], 0
+	}
+	for _, o := range ops {
+		switch {
+		case o.base < 0:
+			ctl = append(ctl, 0)
+			ctl = binary.AppendUvarint(ctl, uint64(o.n))
+			lit = append(lit, o.lit...)
+		default:
+			tag := byte(1)
+			if o.diff {
+				tag = 2
+			}
+			ctl = append(ctl, tag)
+			ctl = binary.AppendUvarint(ctl, uint64(o.base))
+			ctl = binary.AppendUvarint(ctl, uint64(o.off))
+			ctl = binary.AppendUvarint(ctl, uint64(o.n))
+			if o.diff {
+				b := bases[o.base][o.off : o.off+o.n]
+				for k := range o.n {
+					res = append(res, target[o.tpos+k]-b[k])
+				}
+			}
+		}
+		cur += o.n
+		if cur >= span {
+			flush()
+		}
+	}
+	flush()
+	return
+}
+
 func TestDF25ResidualScreen(t *testing.T) {
 	pairs := os.Getenv("ZEROS3_DF25_PAIRS")
 	if pairs == "" {
@@ -176,9 +224,10 @@ func TestDF25ResidualScreen(t *testing.T) {
 		}
 		s, db, nz := df25ProgLen(bases, ap, target, span, 's')
 		xr, _, _ := df25ProgLen(bases, ap, target, span, 'x')
+		se, ss := df25SplitLen(bases, exact, target, span), df25SplitLen(bases, ap, target, span)
 		row := map[string]any{"base": bp, "target": tp, "size": len(target), "native_envelope": len(env), "exact_proxy": e,
 			"literal": lit, "approx_sub": s, "approx_xor": xr, "literal_after": lit2, "diff_bytes": db, "diff_nonzero": nz,
-			"ratio_sub": float64(s) / float64(e), "ops": len(ops), "approx_ops": len(ap)}
+			"ratio_sub": float64(s) / float64(e), "split_exact": se, "split_sub": ss, "ops": len(ops), "approx_ops": len(ap)}
 		b, _ := json.Marshal(row)
 		t.Logf("DF25_SCREEN %s", b)
 	}

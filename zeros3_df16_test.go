@@ -218,6 +218,9 @@ func df16EngineDecode(blob []byte, bases [][]byte) ([]byte, error) {
 				copy(out[o.tpos:], o.lit)
 			} else {
 				copy(out[o.tpos:o.tpos+o.n], bases[o.base][o.off:o.off+o.n])
+				for k, v := range o.res {
+					out[o.tpos+int64(k)] += v
+				}
 			}
 		}
 	}
@@ -259,12 +262,23 @@ func TestDF16DefaultEnvelopeUnchanged(t *testing.T) {
 	for _, span := range []int64{32 << 10, 128 << 10, 1 << 20} {
 		legacy, _, err := xdEncodeOpsSum(srcs, ops, target, sum, span)
 		mustOK(t, err)
-		pol, _, err := xdEncodeOpsPol(srcs, ops, target, sum, (AuthPolicy{FrameSpan: span}).norm().xdOpts())
+		exact := (AuthPolicy{FrameSpan: span}).norm()
+		exact.noResidual = true
+		pol, _, err := xdEncodeOpsPol(srcs, ops, target, sum, exact.xdOpts())
 		mustOK(t, err)
 		ext, _, err := xdEncodeExt(srcs, ops, target, sum, span, 0, xdEncOpts{})
 		mustOK(t, err)
 		if !bytes.Equal(legacy, pol) || !bytes.Equal(legacy, ext) {
-			t.Fatalf("span %d: default or extension-free envelope differs from version 1", span)
+			t.Fatalf("span %d: exact-copy or extension-free envelope differs from version 1", span)
+		}
+		// DF25: the default also tries residual copies, frame by frame, only where smaller
+		def, _, err := xdEncodeOpsPol(srcs, ops, target, sum, (AuthPolicy{FrameSpan: span}).norm().xdOpts())
+		mustOK(t, err)
+		if len(def) > len(legacy) || def[4] != xdVersion && def[4] != xdVersionResid {
+			t.Fatalf("span %d: default envelope %d bytes, version %d (version 1: %d)", span, len(def), def[4], len(legacy))
+		}
+		if got, err := df16EngineDecode(def, df16HeaderBases(t, def, bases)); err != nil || !bytes.Equal(got, target) {
+			t.Fatalf("span %d: default envelope: %v", span, err)
 		}
 	}
 	// a random binary target exercises raw frames and literal splitting

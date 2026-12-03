@@ -73597,12 +73597,14 @@ type xdBaseRef struct {
 	Size int64
 }
 
-// xdOp is one COPY (base >= 0) or ADD (base < 0, lit set) step.
+// xdOp is one COPY (base >= 0) or ADD (base < 0, lit set) step. A COPY with res set (DF25, version-3
+// frames) is a residual copy: its bytes are base[off:off+n] plus res, bytewise modulo 256.
 type xdOp struct {
 	tpos, n int64
 	base    int
 	off     int64
 	lit     []byte
+	res     []byte
 }
 
 type xdFrame struct {
@@ -73997,19 +73999,20 @@ type xdEncOpts struct {
 	span, program       int64 // frame span; program > 0 also closes a frame at that many program bytes
 	dict, coding        bool  // base-primed frames; shift-coded copies and split literals
 	dictWindow          bool  // only one contiguous dictionary range per frame (bounded base reads)
+	resid               bool  // DF25: also try residual copies (version-3 frames)
 	altSpan, altProgram int64 // altSpan > 0: also encode with this framing and keep the smaller envelope
 }
 
 func (p AuthPolicy) xdOpts() xdEncOpts {
 	return xdEncOpts{span: p.FrameSpan, program: p.FrameProgram, dict: p.DeltaDict || p.DeltaDictWindow, dictWindow: p.DeltaDictWindow,
-		coding: p.DeltaCoding, altSpan: p.FrameAltSpan, altProgram: p.FrameAltProgram}
+		coding: p.DeltaCoding, resid: !p.noResidual, altSpan: p.FrameAltSpan, altProgram: p.FrameAltProgram}
 }
 
 // xdEncodeOpsPol encodes a matched program under a policy's framing and frame extensions. With none
 // enabled it is xdEncodeOpsSum byte for byte; otherwise an envelope that uses no extended frame mode is
 // still written as version 1.
 func xdEncodeOpsPol(bases []xdSrc, ops []xdOp, target []byte, sum [32]byte, o xdEncOpts) ([]byte, []xdBaseRef, error) {
-	if o.program <= 0 && !o.dict && !o.coding && o.altSpan <= 0 {
+	if o.program <= 0 && !o.dict && !o.coding && !o.resid && o.altSpan <= 0 {
 		return xdEncodeOpsSum(bases, ops, target, sum, o.span)
 	}
 	blob, refs, err := xdEncodeExt(bases, ops, target, sum, o.span, o.program, o)
@@ -74103,8 +74106,10 @@ func xdEncodeExt(bases []xdSrc, ops []xdOp, target []byte, sum [32]byte, frameSp
 	payloads := make([][]byte, len(frames))
 	ver := byte(xdVersion)
 	for i := range frames {
-		modes[i], payloads[i] = xdFramePayload(&frames[i], srcs, idx, o.coding)
-		if modes[i] > 1 {
+		modes[i], payloads[i] = xdFramePayload(&frames[i], srcs, idx, o.coding, o.resid)
+		if modes[i]&xdModeResid != 0 {
+			ver = xdVersionResid
+		} else if modes[i] > 1 && ver == xdVersion {
 			ver = xdVersionExt
 		}
 	}
@@ -74160,6 +74165,106 @@ func xdRecode(f *xdEncFrame, split bool) []byte {
 	return append(append(p, lits...), head...)
 }
 
+// xdResidReach is the longest prefix (or, back, suffix) of t that continues b's diagonal with a positive
+// score of +1 per equal and -1 per differing byte: bsdiff's approximate-extension rule.
+func xdResidReach(t, b []byte, back bool) int {
+	n := min(len(t), len(b))
+	best, bestScore, score := 0, 0, 0
+	for k := 1; k <= n; k++ {
+		i, j := k-1, k-1
+		if back {
+			i, j = len(t)-k, len(b)-k
+		}
+		if t[i] == b[j] {
+			score++
+		} else {
+			score--
+		}
+		if score > bestScore {
+			best, bestScore = k, score
+		}
+	}
+	return best
+}
+
+// xdResidProgram is the frame's split, shift-coded program with each literal's ends turned into residual
+// copies that continue the neighbouring copies' diagonals (xdModeResid), or nil when no literal has one.
+// Work is linear in the frame's literal bytes.
+func xdResidProgram(f *xdEncFrame, srcs [][]byte) []byte {
+	ops := make([]xdOp, 0, len(f.ops)+8)
+	any := false
+	for i, op := range f.ops {
+		if op.base >= 0 {
+			ops = append(ops, op)
+			continue
+		}
+		lit, lf, lb := op.lit, 0, 0
+		var p, nx xdOp
+		if i > 0 && f.ops[i-1].base >= 0 {
+			p = f.ops[i-1]
+			if e := p.off + p.n; e < int64(len(srcs[p.base])) {
+				lf = xdResidReach(lit, srcs[p.base][e:], false)
+			}
+		}
+		if i+1 < len(f.ops) && f.ops[i+1].base >= 0 {
+			nx = f.ops[i+1]
+			lb = xdResidReach(lit[lf:], srcs[nx.base][:nx.off], true)
+		}
+		if lf > 0 {
+			e := p.off + p.n
+			ops = append(ops, xdOp{tpos: op.tpos, n: int64(lf), base: p.base, off: e, res: xdResidual(lit[:lf], srcs[p.base][e:])})
+		}
+		if mid := len(lit) - lf - lb; mid > 0 {
+			ops = append(ops, xdOp{tpos: op.tpos + int64(lf), n: int64(mid), base: -1, lit: lit[lf : lf+mid]})
+		}
+		if lb > 0 {
+			s := nx.off - int64(lb)
+			ops = append(ops, xdOp{tpos: op.tpos + int64(len(lit)-lb), n: int64(lb), base: nx.base, off: s, res: xdResidual(lit[len(lit)-lb:], srcs[nx.base][s:])})
+		}
+		any = any || lf+lb > 0
+	}
+	if !any {
+		return nil
+	}
+	var shift [xdMaxBases]int64
+	var head, lits, res []byte
+	for _, op := range ops {
+		if op.base < 0 {
+			head = binary.AppendUvarint(append(head, 0), uint64(op.n))
+			lits = append(lits, op.lit...)
+			continue
+		}
+		d := op.off - (op.tpos + shift[op.base])
+		switch {
+		case op.res != nil:
+			head = binary.AppendUvarint(append(head, 3), uint64(op.base))
+			head = binary.AppendUvarint(head, uint64(d<<1)^uint64(d>>63))
+			res = append(res, op.res...)
+		case d < -xdShiftNear || d > xdShiftNear:
+			head = binary.AppendUvarint(append(head, 1), uint64(op.base))
+			head = binary.AppendUvarint(head, uint64(op.off))
+		default:
+			head = binary.AppendUvarint(append(head, 2), uint64(op.base))
+			head = binary.AppendUvarint(head, uint64(d<<1)^uint64(d>>63))
+		}
+		head = binary.AppendUvarint(head, uint64(op.n))
+		shift[op.base] = op.off - op.tpos
+	}
+	p := binary.AppendUvarint(nil, uint64(len(res)))
+	p = append(p, res...)
+	p = binary.AppendUvarint(p, uint64(len(lits)))
+	return append(append(p, lits...), head...)
+}
+
+// xdResidual is t minus b, bytewise modulo 256 (len(t) bytes; b is at least as long).
+func xdResidual(t, b []byte) []byte {
+	r := make([]byte, len(t))
+	for i := range r {
+		r[i] = t[i] - b[i]
+	}
+	return r
+}
+
 // xdDeflateDict is xdDeflate primed with dict.
 func xdDeflateDict(b, dict []byte) []byte {
 	var out bytes.Buffer
@@ -74172,7 +74277,7 @@ func xdDeflateDict(b, dict []byte) []byte {
 // xdFramePayload picks a frame's mode and payload: the version-1 frame, then (coding) shift-coded inline
 // and split programs, then (idx) the best plain program and the split one primed with each candidate
 // dictionary. Only a strictly smaller payload replaces the incumbent.
-func xdFramePayload(f *xdEncFrame, srcs [][]byte, idx *xdDictIndex, coding bool) (byte, []byte) {
+func xdFramePayload(f *xdEncFrame, srcs [][]byte, idx *xdDictIndex, coding, resid bool) (byte, []byte) {
 	mode, best := byte(0), f.prog
 	if z := xdDeflate(f.prog, 6); len(z) < len(f.prog) {
 		mode, best = xdModeDeflate, z
@@ -74196,6 +74301,13 @@ func xdFramePayload(f *xdEncFrame, srcs [][]byte, idx *xdDictIndex, coding bool)
 			}
 			if z := xdDeflate(p.prog, 6); len(z) < len(best) {
 				mode, best, bestProg = p.flags|xdModeDeflate, z, k+1
+			}
+		}
+	}
+	if resid && len(f.lits) > 0 {
+		if p := xdResidProgram(f, srcs); p != nil {
+			if z := xdDeflate(p, 6); len(z) < len(best) {
+				mode, best = xdModeResid|xdModeSplit|xdModeShift|xdModeDeflate, z
 			}
 		}
 	}
@@ -74506,7 +74618,7 @@ func xdParseHeader(b []byte) (h xdHeader, more bool, err error) {
 		pos += n
 		return v, true
 	}
-	if !need(len(xdMagic)+1) || string(b[:4]) != xdMagic || b[4] != xdVersion && b[4] != xdVersionExt {
+	if !need(len(xdMagic)+1) || string(b[:4]) != xdMagic || b[4] != xdVersion && b[4] != xdVersionExt && b[4] != xdVersionResid {
 		if !more {
 			err = errDelta
 		}
@@ -74610,22 +74722,39 @@ func xdParseHeader(b []byte) (h xdHeader, more bool, err error) {
 // retention, and the decoder reads at most xdDictMax bytes of those bases to rebuild it. Bases are
 // identified by content, so a dictionary is the same bytes whatever representation a base later takes.
 // Version-1 readers reject version 2, and a store holding one carries authXD2Feature.
+//
+// Version 3 (DF25) is version 2 plus one flag:
+//
+//	xdModeResid    the program starts with uvarint(residual bytes) and the residual bytes (before any
+//	               split literals), and tag 3 is a residual copy: base, zigzag(off - (tpos + shift)), length.
+//	               Its bytes are the base range plus the next length residual bytes, bytewise modulo 256;
+//	               it moves the base's shift like a copy.
+//
+// Residual copies continue a copy's diagonal across bytes that changed in place (relocated pointers,
+// renumbered fields): the residual is mostly zero where the literal it replaces is not. Version-2 readers
+// reject version 3, and a store holding one carries authXD3Feature.
 const (
-	xdVersionExt  = 2
-	xdModeDeflate = 1
-	xdModeDict    = 2
-	xdModeSplit   = 4
-	xdModeShift   = 8
-	xdDictMax     = 32 << 10 // DEFLATE's window: older dictionary bytes are unreachable
-	xdDictMaxSegs = 16
-	xdShiftNear   = 127 // a copy whose shift changes by more keeps an absolute offset (tag 1)
+	xdVersionExt   = 2
+	xdVersionResid = 3
+	xdModeDeflate  = 1
+	xdModeDict     = 2
+	xdModeSplit    = 4
+	xdModeShift    = 8
+	xdModeResid    = 16
+	xdDictMax      = 32 << 10 // DEFLATE's window: older dictionary bytes are unreachable
+	xdDictMaxSegs  = 16
+	xdShiftNear    = 127 // a copy whose shift changes by more keeps an absolute offset (tag 1)
 )
 
 func xdModeValid(ver, mode byte) bool {
 	if ver == xdVersion {
 		return mode <= 1
 	}
-	return mode&^15 == 0 && (mode&xdModeDict == 0 || mode&xdModeDeflate != 0)
+	flags := byte(15)
+	if ver == xdVersionResid {
+		flags = 31
+	}
+	return mode&^flags == 0 && (mode&xdModeDict == 0 || mode&xdModeDeflate != 0)
 }
 
 // xdDictSeg is one dictionary source range: a base of the envelope (header order), offset and length.
@@ -74729,14 +74858,28 @@ func xdDecodeFrameWith(h *xdHeader, i int, payload []byte, dict func([]xdDictSeg
 			return nil, err
 		}
 	}
-	var lits []byte
+	var lits, res []byte
 	pos := 0
-	if f.mode&xdModeSplit != 0 {
-		n, w := binary.Uvarint(prog)
-		if w <= 0 || n > uint64(len(prog)-w) {
+	section := func() ([]byte, bool) {
+		n, w := binary.Uvarint(prog[pos:])
+		if w <= 0 || n > uint64(len(prog)-pos-w) {
+			return nil, false
+		}
+		b := prog[pos+w : pos+w+int(n)]
+		pos += w + int(n)
+		return b, true
+	}
+	if f.mode&xdModeResid != 0 {
+		var ok bool
+		if res, ok = section(); !ok {
 			return nil, errDelta
 		}
-		lits, pos = prog[w:w+int(n)], w+int(n)
+	}
+	if f.mode&xdModeSplit != 0 {
+		var ok bool
+		if lits, ok = section(); !ok {
+			return nil, errDelta
+		}
 	}
 	var shift [xdMaxBases]int64
 	var ops []xdOp
@@ -74769,7 +74912,7 @@ func xdDecodeFrameWith(h *xdHeader, i int, payload []byte, dict func([]xdDictSeg
 			}
 			ops = append(ops, xdOp{tpos: tpos, n: int64(n), base: -1, lit: lit})
 			tpos += int64(n)
-		case tag == 1 || tag == 2 && f.mode&xdModeShift != 0:
+		case tag == 1 || tag == 2 && f.mode&xdModeShift != 0 || tag == 3 && f.mode&xdModeResid != 0:
 			bi := n
 			v, w := binary.Uvarint(prog[pos:])
 			if w <= 0 {
@@ -74782,7 +74925,7 @@ func xdDecodeFrameWith(h *xdHeader, i int, payload []byte, dict func([]xdDictSeg
 			}
 			pos += w
 			off := v
-			if tag == 2 {
+			if tag >= 2 {
 				if v>>1 > uint64(2*xdMaxObject) {
 					return nil, errDelta
 				}
@@ -74799,7 +74942,14 @@ func xdDecodeFrameWith(h *xdHeader, i int, payload []byte, dict func([]xdDictSeg
 				return nil, errDelta
 			}
 			shift[bi] = int64(off) - tpos
-			ops = append(ops, xdOp{tpos: tpos, n: int64(ln), base: int(bi), off: int64(off)})
+			op := xdOp{tpos: tpos, n: int64(ln), base: int(bi), off: int64(off)}
+			if tag == 3 {
+				if ln > uint64(len(res)) {
+					return nil, errDelta
+				}
+				op.res, res = res[:ln], res[ln:]
+			}
+			ops = append(ops, op)
 			tpos += int64(ln)
 		default:
 			return nil, errDelta
@@ -74808,7 +74958,7 @@ func xdDecodeFrameWith(h *xdHeader, i int, payload []byte, dict func([]xdDictSeg
 			return nil, errDelta
 		}
 	}
-	if tpos != f.tpos+f.span || len(lits) != 0 {
+	if tpos != f.tpos+f.span || len(lits) != 0 || len(res) != 0 {
 		return nil, errDelta
 	}
 	return ops, nil
@@ -76675,6 +76825,7 @@ const authExecGap = 512 // COPY sources this close are read from their base as o
 // is requested once, in order, and only the needed intervals are reconstructed below.
 func (x *authExecState) exec(ops []xdOp, bases []authBody, p []byte, off int64) (int, error) {
 	i := sort.Search(len(ops), func(i int) bool { return ops[i].tpos+ops[i].n > off })
+	i0 := i
 	cs := x.cps[:0]
 	n := 0
 	for ; i < len(ops) && n < len(p); i++ {
@@ -76723,6 +76874,19 @@ func (x *authExecState) exec(ops []xdOp, bases []authBody, p []byte, off int64) 
 			}
 		}
 		j = k
+	}
+	// residual copies: the base bytes are in place, add their residuals
+	for at := 0; i0 < i; i0++ {
+		o := ops[i0]
+		skip := off + int64(at) - o.tpos
+		take := int(min(o.n-skip, int64(len(p)-at)))
+		if o.res != nil {
+			q, r := p[at:at+take], o.res[skip:]
+			for k := range q {
+				q[k] += r[k]
+			}
+		}
+		at += take
 	}
 	return n, nil
 }
@@ -77290,6 +77454,7 @@ type AuthPolicy struct {
 	DeltaDictWindow bool  `json:"delta_dict_window,omitempty"` // DeltaDict limited to one contiguous base range per frame
 	FrameAltSpan    int64 `json:"frame_alt_span,omitempty"`
 	FrameAltProgram int64 `json:"frame_alt_program,omitempty"`
+	noResidual      bool  // DF25 ablation: exact copies only (residual copies are otherwise tried in every frame)
 	cache           *authPlanCache
 	similarity      *authSimilarityQuery
 }
@@ -80317,7 +80482,7 @@ func (s *Store) AuthorityCaps() AuthCaps {
 	return AuthCaps{
 		Version: authXferVersion, StoreFormat: storeFormatVersionSupported, MaxDepth: authHardDepth,
 		Forms:    []string{"pin", "rep", "delta"},
-		Features: []string{authHardFeature, authStreamFeature, authZN7Feature, authIQ3Feature, authZW2Feature, authXD2Feature, authSeekFeature, authReachFeature, authCanonFeature, authExeFeature, spliceFeature, bitPatchFeature, deflateTranslateFeature, deflateTranslateRelativeFeature},
+		Features: []string{authHardFeature, authStreamFeature, authZN7Feature, authIQ3Feature, authZW2Feature, authXD2Feature, authXD3Feature, authSeekFeature, authReachFeature, authCanonFeature, authExeFeature, spliceFeature, bitPatchFeature, deflateTranslateFeature, deflateTranslateRelativeFeature},
 	}
 }
 
@@ -80462,6 +80627,8 @@ func (s *Store) authorityClosureFor(sha [32]byte, dst AuthCaps, destHas func([32
 				case xdVersion:
 				case xdVersionExt:
 					addFeature(authXD2Feature)
+				case xdVersionResid:
+					addFeature(authXD3Feature)
 				default:
 					return nil, errAuthTransferUnsupported
 				}
@@ -88348,7 +88515,7 @@ func (s *Store) newPlanCache(pol OptimizePolicy) *rgPlanCache {
 	}
 	h := sha256.New()
 	fmt.Fprintf(h, "%s\x00%x\x00%s\x00%v\x00", rgPlanCacheVersion, exe, js, []any{pol.Region, pol.noZip, pol.canonNoDelta,
-		pol.spliceNoRep, pol.spliceNoPage, pol.spliceNoDelta, pol.spliceAll, pol.survivorCDC, pol.noRestrictedStart, pol.recordBlock, pol.recordGroup})
+		pol.spliceNoRep, pol.spliceNoPage, pol.spliceNoDelta, pol.spliceAll, pol.survivorCDC, pol.noRestrictedStart, pol.recordBlock, pol.recordGroup, pol.noResidual})
 	c := &rgPlanCache{dir: filepath.Join(s.root, rgPlanCacheDir), budget: rgPlanCacheBudget, start: time.Now()}
 	if n, err := strconv.ParseInt(os.Getenv("ZEROS3_PLAN_CACHE"), 10, 64); err == nil && n >= 0 {
 		c.budget = n << 20
@@ -105891,6 +106058,7 @@ const (
 	authIQ3Feature    = "zn7iq3s"    // containers that derive IQ3_S tensors: builds without the quantizer refuse the store
 	authZW2Feature    = "zw2"        // windowed deltas with restartable program segments
 	authXD2Feature    = "xd2"        // DF16: version-2 delta envelopes (base-primed frames, shift-coded copies, split literals)
+	authXD3Feature    = "xd3"        // DF25: version-3 delta envelopes (residual copies)
 	authSeekFeature   = "cxseek"     // gzip and zstd representations whose recipes carry a seek index
 	// zstd recipes with a per-block model reach after the seek index: a cxseek-only
 	// build would open the store and then reject those recipes on every read.
@@ -106627,7 +106795,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != manifestBinFeature && x != journalBinFeature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != manifestBinFeature && x != journalBinFeature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature {
 			return x
 		}
 	}
@@ -106646,6 +106814,9 @@ func (s *Store) authRecordFeatures(rec *authRecord) ([]string, error) {
 		}
 		if err == nil && len(first) >= 5 && string(first[:4]) == xdMagic && first[4] == xdVersionExt {
 			out = append(out, authXD2Feature)
+		}
+		if err == nil && len(first) >= 5 && string(first[:4]) == xdMagic && first[4] == xdVersionResid {
+			out = append(out, authXD3Feature)
 		}
 		if err == nil && len(first) >= 4 && string(first[:4]) == ncNumcore_zMagic {
 			out = append(out, authZN7Feature)
