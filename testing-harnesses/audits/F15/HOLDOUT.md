@@ -1,4 +1,4 @@
-# F15 holdout freeze (written 2026-12-03 ~09:55Z, before any holdout input was opened)
+# F15 holdout freeze (written 2026-12-03 ~09:40Z and committed in 4c8b0ac at 09:41:36Z, before any holdout input was opened)
 
 Holdout inputs are the `split=holdout` rows of `raw/inputs_manifest.tsv` (fetched with the panel at 09:12Z,
 SHA-256 per object, not read by any experiment so far): npmB (C, 1,024 objects, 16,587,833 B), jsonB
@@ -28,3 +28,15 @@ SHA-256 per object, not read by any experiment so far): npmB (C, 1,024 objects, 
 
 Parameters selected on dev and not changed after this freeze: COVER k=1024, d=8; patch sample 256
 records, 64 KiB per record, 4 MiB total; trial probe 16 KiB per record, 256 KiB total; CLIB block 64 KiB.
+
+## Amendment (2026-12-03 ~10:00Z, after dev CLIB results, before any holdout input was opened)
+Dev showed candidate 2's out-of-sample claim failing on all three dev collections, and a different
+mechanism winning: a large dictionary trained at write time on the pack's own records (in-sample by
+design, like the engine's pack dictionary). Added before the holdout run, disclosed as post-dev:
+
+## Candidate 3: pack-scope large dictionary (format change: codec-7 semantics above 32 KiB)
+- Each holdout family as one pack (all objects): CLIB with `F15_TRAIN=all F15_CODE=all`, libraries
+  32 KiB and 1 MiB, one stored library copy charged; fresh-process decode as above.
+- Accept if 1 MiB records + library is smaller than 32 KiB records + library on at least two of the three
+  collection holdouts and no holdout family is more than 1% larger. Also reported: solid groups of 1 MiB
+  (`group:1048576:cover` in the prime harness) as the access-amplification alternative.
