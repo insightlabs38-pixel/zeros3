@@ -2,7 +2,7 @@
 
 - State: **active** (checkpoint)
 - Run token: `92c7247e7380165e240a755d02025de9`
-- Lease until: 2026-12-03T06:09:21Z (45 min, renewed every 10–15 min while active)
+- Lease until: 2026-12-03T06:12:24Z (45 min, renewed every 10–15 min while active)
 - Claimed: 2026-12-03T04:55:28Z
 - Audit branch base: `6e2496619e7ff0a93f32c761176511223993fc01` (DF26 close: DF26_EFFECTIVE on research/next)
 - Audited source (primary): `a477f50` (DF26 tested engine; no `*.go` change to 6e24966)
@@ -21,6 +21,8 @@
 - E4 (raw/e4_old_binary.txt): main 2ac9cab refuses the remotepack store on every opening command; store tree unchanged. No finding.
 - E5 (raw/e5_economics.txt): offload transfer, stub footprint, disk-cache reuse (restart: 0 remote requests), churn through online maintenance -> F8-005 LOW; remote down / no credentials: offloaded GET 500 after 1.2 s / 0.01 s, hot PUT/GET and maintenance unaffected.
 - E6 (raw/e6_bundle_dead.txt): dead bundle members -> F8-004 MEDIUM. E7 (raw/e7_sidecar_no_pack.txt) -> F8-006 LOW. E8 (raw/e8_remote_reinit.txt) -> F8-007 LOW.
+- E9 (raw/e9_diskfull.txt): real ENOSPC on tmpfs during offload (feature write, stub write): nothing published, rerun completes. E10 (raw/e10_exclusivity.txt): offload/recall/collect/init refuse a served store.
+- METHOD.md, REPRODUCE.md, README.md written; DF27 (research/next 3c4fc4f, ledger only) changes no engine code, so no newer revision to recheck.
 - Source checks with no finding: upload/read-back/pack-id triple read (a bad upload read must repeat identically in two reads to pass read-back); disk cache files outside `.rpc`; abortStaleUploads ignores list pagination (converges over runs).
 
 ## Next

@@ -1,0 +1,7 @@
+=== E10 exclusivity: remote commands while the store is served (2026-12-03T05:25:58Z, engine a477f50)
+remote offload while serving: zeros3: remote offload: store is currently in use by another process -- it requires exclusive access; stop `zeros3 serve` first
+remote recall while serving: zeros3: remote recall: store is currently in use by another process -- it requires exclusive access; stop `zeros3 serve` first
+remote collect while serving: zeros3: remote collect: store is currently in use by another process -- it requires exclusive access; stop `zeros3 serve` first
+remote init while serving: zeros3: remote init: store is currently in use by another process -- it requires exclusive access; stop `zeros3 serve` first
+remote status while serving: ZeroS3 remote status{  "configured": true,  "endpoint": "http://127.0.0.1:19101",  "bucket": "f8remote",  "prefix": "f8",  "remote_packs": 8,  "remote_objects":
+(the five commands' exit codes were not captured; the four refusals print the lock error and change nothing)

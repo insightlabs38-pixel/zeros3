@@ -1,0 +1,44 @@
+=== E9 ENOSPC during offload, FREE=0 B (2026-12-03T05:25:31Z, engine a477f50, store on 40 MiB tmpfs)
+free before offload:     0 B (target 0)
+offload exit 1: zeros3: remote offload: write /home/user/f8w/e9-0/store/tmp/zs3-2752645249.tmp: no space left on device
+state: stubs=0 sidecars=0 tmp=0 remote=1 free=    0
+filler emptied; free 34676736 B
+oracle ok=6 bad=0
+rerun offload: "packs":6 "objects":6 
+collect: "live_objects":6 "pending_sidecars_cleared":0 "retired_sidecars_removed":0 
+state: stubs=6 sidecars=6 tmp=0 remote=6 free=41828352
+oracle ok=6 bad=0
+verify -deep: result           OK
+=== E9 ENOSPC during offload, FREE=4096 B (2026-12-03T05:25:34Z, engine a477f50, store on 40 MiB tmpfs)
+free before offload:  4096 B (target 4096)
+offload exit 1: zeros3: remote offload: write /home/user/f8w/e9-4096/store/tiers/cold/tmp/stub-656378233.tmp: no space left on device
+state: stubs=0 sidecars=1 tmp=0 remote=1 free=    0
+filler emptied; free 34672640 B
+oracle ok=6 bad=0
+rerun offload: "packs":6 "objects":6 
+collect: "live_objects":6 "pending_sidecars_cleared":0 "retired_sidecars_removed":0 
+state: stubs=6 sidecars=6 tmp=0 remote=6 free=41828352
+oracle ok=6 bad=0
+verify -deep: result           OK
+=== E9 ENOSPC during offload, FREE=16384 B (2026-12-03T05:25:37Z, engine a477f50, store on 40 MiB tmpfs)
+free before offload: 16384 B (target 16384)
+offload exit 0: "packs":6 "objects":6 
+state: stubs=6 sidecars=6 tmp=0 remote=6 free=7168000
+filler emptied; free 41828352 B
+oracle ok=6 bad=0
+rerun offload: "packs":0 "objects":0 
+collect: "live_objects":6 "pending_sidecars_cleared":0 "retired_sidecars_removed":0 
+state: stubs=6 sidecars=6 tmp=0 remote=6 free=34603008
+oracle ok=6 bad=0
+verify -deep: result           OK
+=== E9 ENOSPC during offload, FREE=65536 B (2026-12-03T05:25:40Z, engine a477f50, store on 40 MiB tmpfs)
+free before offload: 65536 B (target 65536)
+offload exit 0: "packs":6 "objects":6 
+state: stubs=6 sidecars=6 tmp=0 remote=6 free=7217152
+filler emptied; free 41828352 B
+oracle ok=6 bad=0
+rerun offload: "packs":0 "objects":0 
+collect: "live_objects":6 "pending_sidecars_cleared":0 "retired_sidecars_removed":0 
+state: stubs=6 sidecars=6 tmp=0 remote=6 free=34603008
+oracle ok=6 bad=0
+verify -deep: result           OK
