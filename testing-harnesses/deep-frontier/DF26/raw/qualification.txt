@@ -1,0 +1,31 @@
+DF26 qualification (host: 4 vCPU Intel Xeon 2.3 GHz VM, 15 GiB, ext4; Go 1.27.0). Tested engine a477f50
+(zeros3.go sha256 868965b4b98d30c3...; qual.test sha256 a687c2a5cc0702ca...). Later commits: report/receipts only (no *.go change).
+
+Full root suite, once, one compiled binary, cwd = package dir:
+  2095 listed Test/Fuzz/Example names (Benchmarks excluded) in 10 disjoint partitions (split -n l/10 of
+  qual.test -test.list '.*'), two runners (ascending/descending, a partition claimed before it starts).
+  Every listed name reported. Result: 1864 PASS, 231 SKIP, 0 FAIL; all 10 partitions exit 0.
+  SKIPs: env-gated measurement harnesses and absent optional fixtures (DF25: 1860/227; +4 new DF26 tests run,
+  +4 new env-gated DF26 tests skip: DiskFullRecovery, RemoteLowDisk, FullChurn, MemoryBound).
+  The env-gated DF26 tests were run separately on a 24 MiB tmpfs: DiskFullRecovery and RemoteLowDisk 3/3 PASS
+  (raw/diskfull.jsonl); FullChurn 16/16 seeds x 40 rounds PASS (raw/churn.jsonl); MemoryBound raw/memory.txt.
+
+Race: go test -race -count=1 -run 'TestDF26|TestFB01|TestDF22Remote|TestDF23|TestJournal_|TestMultipart|TestCrash_|TestPut'
+  -> ok 404.4 s, 0 DATA RACE.
+Fuzz (30 s each, journal paths touched by the rollback change): FuzzFB01JournalScan, FuzzFB01RJudgeTail,
+  FuzzFB01RWatermarkSlot: all PASS. No new parser or decoder in DF26.
+Vet ok; CGO_ENABLED=0 go build zeros3.go ok; go.mod has no require directives; toc_check zeros3.go 52 entries
+  PASS, zeros3_test.go 40 entries PASS; scripts/check_identity.sh fc57cd2: ok. gofmt: clean except
+  zeros3_fb12_records_test.go, unchanged and already unformatted at baseline fc57cd2 under Go 1.27.0.
+
+Compatibility: no persistent format or feature change (FORMAT.json of a DF26 store: version 11, no features).
+  DF25 binary (fc57cd2) on a store written by the DF26 engine, including a rolled-back journal ENOSPC append:
+  verify -deep result OK; gc dry-run OK. DF26 binary verify -deep: OK.
+Changed test: TestFB01WriterRollback asserted that an ENOSPC short write poisons the journal. Now ENOSPC/EDQUOT on
+  write with a durable rollback must accept the next put, which must survive reopen. New cases: EIO short write and
+  ENOSPC on fsync still poison. Failed rollback and EIO on fsync are unchanged (poison).
+Regression checks: TestDF26InsufficientStorage and TestDF26DiskFullRecovery fail with the old poisoning;
+  TestDF26RemoteLowDisk fails without the cache yield; FullChurn control fails 3/8 seeds without the maintenance fit.
+
+NOT RUN: real power loss, real devices (ext4/xfs delalloc ENOSPC at fsync covered only by injection), real cloud,
+  quota filesystems (EDQUOT by injection only), recovery cost at scale.

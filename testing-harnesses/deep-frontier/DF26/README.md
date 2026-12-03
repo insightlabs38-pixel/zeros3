@@ -13,7 +13,7 @@ Real media, power loss and real cloud were NOT RUN.
 | Change | Before | After (evidence) |
 |---|---|---|
 | **Journal `ENOSPC`/`EDQUOT` on write is transient** when the rollback (truncate + fsync) is durable. A failed fsync, any other write error, or a failed rollback still poisons. | One out-of-space append poisoned every later write until reopen. | Writes resume in the same process once space is freed (`TestDF26DiskFullRecovery`, `TestDF26InsufficientStorage`, updated `TestFB01WriterRollback`). The later put is checked after reopen. |
-| **Free-space floor for payloads** (`serve -reserve-free-mib`, default 1% of the filesystem, 4–256 MiB). PUT and UploadPart are refused before the body is read if the declared length, plus bodies still in flight, would cross it. A body's reservation shrinks as it is read, so nothing is counted twice. | Bodies streamed until `ENOSPC` (500 InternalError), and could take the blocks DELETE needs. | 24 MiB tmpfs: refusal at 5.1 MB free in ~1.1 ms. A 32 MiB PUT sends **0 bytes** with `Expect: 100-continue` and ~0.5 MiB without. Gate off: all 32 MiB. DELETE, abort, prune and maintenance then reclaim and PUTs resume with no restart ([diskfull](raw/diskfull.jsonl)). |
+| **Free-space floor for payloads** (`serve -reserve-free-mib`, default 1% of the filesystem, 4–256 MiB). PUT and UploadPart are refused before the body is read if the declared length, plus bodies still in flight, would cross it. A body's reservation shrinks as it is read, so nothing is counted twice. | Bodies streamed until `ENOSPC` (500 InternalError), and could take the blocks DELETE needs. | 24 MiB tmpfs: refusal at 5.1 MB free in ~1.1 ms. A 32 MiB PUT sends **0 bytes** with `Expect: 100-continue` and 0.45–0.86 MiB without. Gate off: all 32 MiB. DELETE, abort, prune and maintenance then reclaim and PUTs resume with no restart ([diskfull](raw/diskfull.jsonl)). |
 | **Out of space is `507 InsufficientStorage`** for PUT, UploadPart, Copy, Complete and DELETE. | 500, so SDKs resent whole bodies. | `S3_COMPAT.md` deviation. |
 | **Maintenance defers rewrites that would leave under ¼ floor**. Dead files and fully dead packs are always reclaimed. | A repack carry hitting `ENOSPC` failed the whole pass. | Churn, 40 rounds × seed: control 70 failed passes in 5 of 5 completed runs. In 3 of 8 control runs maintenance could not run even with all space back. Candidate: **0 failures in 16/16**, PUTs median 267 vs 275 ([churn](raw/churn.jsonl)). A rule keeping the whole floor got ~170 (rejected). |
 | **Caches yield, recall refuses near the floor.** The remote page cache skips pages and gives back half its space under 2× the automatic floor (`disk_skips` in stats). The plan cache writes nothing there. `remote recall` refuses a pack that would cross the floor. | The 1 GiB page cache could fill the disk during reads. | Without the yield, cold reads drove free space under the floor. With it, 444 pages skipped, 0 written, all reads verified exact. Recall restored 1 pack, refused the next, left no staging, and completed once space returned. |
@@ -31,8 +31,10 @@ total (13 per run). No acknowledged body was lost and none became visible withou
 
 ## Qualification
 
-See [raw/qualification.txt](raw/qualification.txt): root suite once on the frozen candidate, targeted race, fuzz,
-vet, source maps, standalone build, older-binary compatibility.
+Tested engine `a477f50` ([receipt](raw/qualification.txt)). Root suite once, one compiled binary in 10 disjoint
+partitions: **1864 PASS, 231 SKIP, 0 FAIL**. Targeted race: 0 races. Journal fuzz targets pass. Vet, source maps,
+standalone stdlib-only build and identity all pass. No format change: the DF25 binary verifies (deep) and
+collects a DF26 store.
 
 ## Not done, limits, handoffs
 
