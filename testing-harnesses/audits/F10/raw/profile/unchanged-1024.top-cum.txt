@@ -1,0 +1,49 @@
+File: f10.test
+Build ID: 43933f7924371d83fd06bbb3cf62a4c1ae4e3532
+Type: cpu
+Time: 2026-12-03 06:55:31 UTC
+Duration: 4.24s, Total samples = 4.30s (101.42%)
+Showing nodes accounting for 2.95s, 68.60% of 4.30s total
+Dropped 187 nodes (cum <= 0.02s)
+Showing top 40 nodes out of 149
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      4.13s 96.05%  testing.tRunner
+         0     0%     0%      4.13s 96.05%  zeros3.(*Store).AuthorityOptimize
+         0     0%     0%      4.13s 96.05%  zeros3.TestF10Scale.func1
+         0     0%     0%      4.13s 96.05%  zeros3.TestF10Scale.func1.2
+         0     0%     0%      3.74s 86.98%  zeros3.(*rgGraph).generate
+         0     0%     0%      1.98s 46.05%  zeros3.(*rgGraph).regionCands
+     0.05s  1.16%  1.16%      1.68s 39.07%  zeros3.(*rsIndex).rank
+     0.02s  0.47%  1.63%      1.32s 30.70%  zeros3.(*rsIndex).postings
+     0.11s  2.56%  4.19%      1.30s 30.23%  sort.Search (inline)
+     0.04s  0.93%  5.12%      1.12s 26.05%  zeros3.newRSIndex
+         0     0%  5.12%      1.07s 24.88%  slices.SortFunc[go.shape.[]zeros3.rsPost,go.shape.struct { zeros3.h uint64; zeros3.node int32 }] (inline)
+     0.02s  0.47%  5.58%      1.07s 24.88%  slices.pdqsortCmpFunc[go.shape.struct { zeros3.h uint64; zeros3.node int32 }]
+     0.98s 22.79% 28.37%         1s 23.26%  zeros3.(*rsIndex).postings.func1 (inline)
+     0.39s  9.07% 37.44%      0.88s 20.47%  slices.partitionCmpFunc[go.shape.struct { zeros3.h uint64; zeros3.node int32 }]
+     0.17s  3.95% 41.40%      0.55s 12.79%  zeros3.newRSIndex.func1
+     0.01s  0.23% 41.63%      0.49s 11.40%  zeros3.(*rgPlanCache).get
+         0     0% 41.63%      0.30s  6.98%  zeros3.(*rgGraph).cachedFeatures
+         0     0% 41.63%      0.29s  6.74%  zeros3.(*rgGraph).memOpts
+         0     0% 41.63%      0.29s  6.74%  zeros3.(*rgGraph).pairOpts
+         0     0% 41.63%      0.28s  6.51%  runtime.mallocgc
+         0     0% 41.63%      0.24s  5.58%  io.ReadAll
+     0.23s  5.35% 46.98%      0.24s  5.58%  slices.BinarySearchFunc[go.shape.[]zeros3.rsPost,go.shape.struct { zeros3.h uint64; zeros3.node int32 },go.shape.int32]
+         0     0% 46.98%      0.24s  5.58%  zeros3.rsHolds
+     0.21s  4.88% 51.86%      0.22s  5.12%  cmp.Compare[go.shape.int32] (inline)
+     0.19s  4.42% 56.28%      0.19s  4.42%  zeros3.(*rsIndex).postings.func2 (inline)
+     0.17s  3.95% 60.23%      0.17s  3.95%  internal/runtime/syscall/linux.Syscall6
+         0     0% 60.23%      0.16s  3.72%  io.(*LimitedReader).Read
+         0     0% 60.23%      0.16s  3.72%  zeros3.(*Store).rgBuild
+         0     0% 60.23%      0.15s  3.49%  runtime.growslice
+     0.15s  3.49% 63.72%      0.15s  3.49%  runtime.memclrNoHeapPointers
+         0     0% 63.72%      0.15s  3.49%  runtime.systemstack
+         0     0% 63.72%      0.14s  3.26%  runtime.makeslice
+     0.02s  0.47% 64.19%      0.14s  3.26%  runtime.mallocgcSmallNoscan
+         0     0% 64.19%      0.14s  3.26%  syscall.RawSyscall6
+     0.12s  2.79% 66.98%      0.12s  2.79%  cmp.Or[go.shape.int] (inline)
+         0     0% 66.98%      0.12s  2.79%  compress/flate.NewReader
+         0     0% 66.98%      0.12s  2.79%  zeros3.(*rgGraph).decodeOptions
+     0.01s  0.23% 67.21%      0.12s  2.79%  zeros3.decodeRGFeatEntry
+         0     0% 67.21%      0.11s  2.56%  runtime.mallocgcLarge
+     0.06s  1.40% 68.60%      0.11s  2.56%  slices.insertionSortCmpFunc[go.shape.struct { zeros3.h uint64; zeros3.node int32 }] (inline)

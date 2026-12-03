@@ -56,7 +56,7 @@ DF24's `TestDF24Scale` on this host (`raw/scale_df24_ladder.jsonl`), CPU seconds
 | 256 | 769 | 21.95 | 0.85 | 0.77 | 1.00 |
 | 1024 | 3,073 | 106.76 | 4.04 | 3.99 | 1.30 |
 
-Encodes (21) and work bytes (4.4 MB) of the incremental pass stay constant, as DF24 claims; its CPU follows the store (about n^1.15) and at 3,073 contents equals an unchanged pass.
+Encodes (21) and work bytes (4.4 MB) of the incremental pass stay constant, as DF24 claims; its CPU follows the store (about n^1.15) and at 3,073 contents equals an unchanged pass. CPU profile of the unchanged pass (`raw/profile/`, 3,072 contents, 4.4 CPU-s): candidate generation 4.01 s, search 0.13 s. Inside `rgGraph.generate`: `rsIndex.rank` 39% (postings binary searches), `newRSIndex` 26% (sorting all postings), plan-cache reads 11%. `solve()` skips settled partitions, but only after every region's candidates were ranked (F10-007). At 768 contents the same split is 0.81 of 0.91 CPU-s.
 
 Repeated executable upgrades at the default 256 MiB budget, 1,024 families (`raw/upgrades/unpatched.jsonl`, `TestF10Scale`, 2 unchanged passes after each upgrade). Each executable's entries are 64.5 MB in 17,509 files.
 
@@ -66,5 +66,7 @@ Repeated executable upgrades at the default 256 MiB budget, 1,024 families (`raw
 | 1st, 2nd, 3rd | 106–114 | 3.6–4.0 | 17,509 / 0 | 129 → 258 |
 | 4th | 109.3 | 110.2 | 2,622 / 14,887 | 268.4 |
 | 5th | 119.0 | 112.9 | 0 / 17,509 | 268.4 |
+
+With F10-001 (`raw/upgrades/patched.jsonl`, 3 passes per upgrade): upgrades 1–3 as above; after the 4th, pass 1 evicts 5,836 unused entries (214.5 MB), pass 2 writes the 14,887 refused entries (120.0 CPU-s) and pass 3 is warm (4.5 CPU-s); after the 5th, pass 1 evicts 17,506, pass 2 writes 17,484 and pass 3 is warm (4.2 CPU-s). The cache still holds about three earlier executables' entries at the budget (F10-006).
 
 Every upgrade costs one cold pass by design (keys bind the executable hash). From the 4th upgrade the cache is full of earlier executables' entries, nothing is evicted, and every unchanged pass costs a cold pass (30× the warm 3.7 s). The process peaked at 1,508 MiB RSS (`raw/upgrades/receipts.jsonl`). Device writes per cold pass were 184–216 MB for 64.5 MB of new entries (everything the pass dirtied; 17,509 small files on ext4).

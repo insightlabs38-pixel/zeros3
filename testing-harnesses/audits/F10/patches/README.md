@@ -19,7 +19,7 @@ Candidate patches are review artifacts. None is applied to any branch, and none 
 - **Observed result:** clean worktree `a477f50` + F10-001 + F10-002 via `git apply`: the 13 focused tests PASS (`raw/verify_focused.log`) and PASS again under `-race` with no data race reported (`raw/verify_race.log`). Unpatched: the new test FAILS (`raw/f10-001_unpatched.log`).
 - **Limitations:**
   - Proof of concept, not a production-ready candidate. Only the plan-cache tests named above and a focused `-race` run are in scope. The full suite was NOT RUN.
-  - When the refused bytes exceed the budget, one pass empties every unused entry (here all 1146), and the next pass rewrites the working set. Convergence is two passes after an upgrade, not one.
+  - When the refused bytes exceed the budget, one pass empties every unused entry (here all 1146), and the next pass rewrites the working set. Convergence is two passes after an upgrade, not one. Confirmed at the default budget with 1,024 families: warm again at the 3rd pass after each of 5 upgrades (`raw/upgrades/patched.jsonl`).
   - It does not address a cache that never shrinks after retention when nothing is refused (F10-002): unused entries are still kept while total ≤ budget.
   - Measured on one 4 vCPU ext4 VM; no other filesystem or host.
 

@@ -61,9 +61,13 @@ sh -c 'echo $$ > /sys/fs/cgroup/memory/f10m/cgroup.procs; GOMEMLIMIT=320MiB TAG=
 
 ```sh
 ZEROS3_DF24_SCALE=64,256,1024 ZEROS3_DF20_OUT=scale.jsonl ../a477.test -test.run '^TestDF24Scale$'     # DF24's own ladder
-ZEROS3_F10_SCALE=256,1024 ZEROS3_F10_UPGRADES=5 ZEROS3_F10_AFTER=2 ZEROS3_F10_PROFILE_DIR=prof \
-  ZEROS3_DF20_OUT=upgrades.jsonl ../f10.test -test.run '^TestF10Scale$' -test.timeout 3h
-go tool pprof -top -nodecount=25 ../f10.test prof/unchanged-1024.pprof
+ZEROS3_F10_SCALE=1024 ZEROS3_F10_UPGRADES=5 ZEROS3_F10_AFTER=2 \
+  ZEROS3_DF20_OUT=unpatched.jsonl ../f10.test -test.run '^TestF10Scale$' -test.timeout 3h      # raw/upgrades/unpatched.jsonl
+ZEROS3_F10_SCALE=1024 ZEROS3_F10_UPGRADES=5 ZEROS3_F10_AFTER=3 \
+  ZEROS3_DF20_OUT=patched.jsonl <F10-001 f10.test> -test.run '^TestF10Scale$' -test.timeout 3h # raw/upgrades/patched.jsonl
+ZEROS3_F10_SCALE=256,1024 ZEROS3_F10_PROFILE_DIR=prof ZEROS3_DF20_OUT=scale.jsonl \
+  ../f10.test -test.run '^TestF10Scale$'                                                        # raw/profile/
+go tool pprof -top -cum -nodecount=40 ../f10.test prof/unchanged-1024.pprof
 ```
 
 Receipts: `raw/receipts.jsonl`, `raw/lanes/receipts.jsonl` (DF20/run.py: revision, source hashes, wall, CPU, peak RSS, exit).

@@ -12,6 +12,7 @@
 | F10-004 | LOW | The 256 MiB plan-cache budget counts logical bytes; small entries allocate 1.83×. |
 | F10-005 | LOW | DF17's write-pricing gap is still open: optimize-phase writes 2.5× planned transition writes, 5.3–6.3× with placement; tiny transitions up to 48×. |
 | F10-006 | LOW | After retention 95–97% of the plan cache is unused and kept (9–13× the authoritative store). |
+| F10-007 | LOW | Unchanged and small incremental passes are store-proportional in CPU (about n^1.15): 91% of an unchanged pass at 3,072 contents rebuilds and queries the resemblance index before settled partitions are skipped. |
 
 ## Economics in one table (DF20 typescript-js + mime-json, 73 MB ingested)
 
@@ -27,7 +28,7 @@ The retain-all lane saves 7 CPU-seconds per MB of extra writes; with per-epoch r
 
 ## Scaling
 
-DF24's generated ladder (192 KiB contents, 3 versions per family) on this host: an unchanged pass costs 0.16 / 0.77 / 3.99 CPU-s at 193 / 769 / 3,073 contents (0.85 → 1.30 ms per content, about n^1.15), and a 3-change incremental pass costs the same as an unchanged one at 3,073 contents (4.04 s, 21 encodes). Encodes and work bytes are change-proportional as DF24 claims; CPU is store-proportional. At the default 256 MiB budget with 1,024 families (64.5 MB of entries per executable), the 4th simulated upgrade fills the cache with earlier executables' entries: from then on every unchanged pass costs 110–119 CPU-s instead of 3.7 (F10-001; [Ledger](LEDGER.md#scaling-generated-families-df24s-ladder-shape-not-authentic-data)).
+DF24's generated ladder (192 KiB contents, 3 versions per family) on this host: an unchanged pass costs 0.16 / 0.77 / 3.99 CPU-s at 193 / 769 / 3,073 contents (0.85 → 1.30 ms per content, about n^1.15), and a 3-change incremental pass costs the same as an unchanged one at 3,073 contents (4.04 s, 21 encodes). Encodes and work bytes are change-proportional as DF24 claims; CPU is store-proportional, and the profile puts 4.0 of 4.4 CPU-s in candidate generation (F10-007). At the default 256 MiB budget with 1,024 families (64.5 MB of entries per executable), the 4th simulated upgrade fills the cache with earlier executables' entries: from then on every unchanged pass costs 110–119 CPU-s instead of 3.7; with the F10-001 patch every upgrade is warm again by its 3rd pass (F10-001; [Ledger](LEDGER.md#scaling-generated-families-df24s-ladder-shape-not-authentic-data)).
 
 ## What was not covered
 
@@ -43,3 +44,4 @@ DF24's generated ladder (192 KiB contents, 3 versions per family) on this host: 
 3. Count allocated blocks in both cache budgets (F10-003, F10-004).
 4. Price a fixed per-transition write cost and staging in `rgDefaultModel` (F10-005).
 5. Set a heap limit from the cgroup (or document GOMEMLIMIT) for in-process optimization.
+6. Derive candidates only for partitions that are not settled (F10-007) before scaling stores past about 10K contents.
