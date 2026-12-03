@@ -1,0 +1,10 @@
+# development integrated F14-001 at 8915546 (DF28 active, provisional)
+# change lines identical to patches/F14-001_collect_requires_reachable_store.patch
+Thu Dec  3 08:59:35 UTC 2026
+go version go1.27.0 linux/amd64
+=== RUN   TestF14RemoteCollectLostStub
+=== RUN   TestF14RemoteCollectLostStub/one-pack
+=== RUN   TestF14RemoteCollectLostStub/emptied-cold-dir
+--- PASS: TestF14RemoteCollectLostStub (0.62s)
+PASS
+ok  	zeros3	0.622s

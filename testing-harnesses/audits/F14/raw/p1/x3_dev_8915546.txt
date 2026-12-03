@@ -1,0 +1,42 @@
+## variant one (binary zeros3-8915546)
+victim pack 18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c; remote objects before: 6
+local cold files now: 11
+--- verify (before collect)
+  missing: chunk 18084290e761bfc7cdeab5dc9858be17cd8ad28621d71324f11d548f5fada445: chunk file does not exist
+  missing: chunk 737ae8798e0e07f3d6ca11d7639b0ce317c10e0dacdb33ce98bd74a140d36f1d: chunk file does not exist
+result           FAILED
+--- remote status
+{"configured":true,"endpoint":"http://127.0.0.1:19434","bucket":"f8remote","prefix":"f8","remote_packs":5,"remote_objects":5,"remote_pack_bytes":6005872,"stub_allocated_bytes":40960,"local_cold_packs":1,"retired_sidecars":0,"stats":{"gets":0,"get_bytes":0,"puts":0,"put_bytes":0,"heads":0,"deletes":0
+
+--- collect apply (grace 1s)
+zeros3:remotecollect:remotecollect:livedataismissingordamaged(12missing,0corrupt,0invalid;runverify);nothingdeleted
+
+remote objects after: 6; victim present: 1
+--- restore cold/packs from the saved copy and read everything
+oracle ok=6 bad=0
+--- verify -deep
+integrity        0 missing | 0 corrupt | 0 invalid
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK
+exit=0
+## variant all (binary zeros3-8915546)
+victim pack 18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c; remote objects before: 6
+local cold files now: 0
+--- verify (before collect)
+  missing: b/k004: manifest file 01a23b21-f31c-7606-8fb3-13d69d6993d6.json does not exist
+  missing: b/k005: manifest file 01a23b21-f328-7940-a459-8239e04b139c.json does not exist
+result           FAILED
+--- remote status
+{"configured":true,"endpoint":"http://127.0.0.1:19434","bucket":"f8remote","prefix":"f8","remote_packs":0,"remote_objects":0,"remote_pack_bytes":0,"stub_allocated_bytes":0,"local_cold_packs":0,"retired_sidecars":0,"stats":{"gets":0,"get_bytes":0,"puts":0,"put_bytes":0,"heads":0,"deletes":0,"lists":0
+
+--- collect apply (grace 1s)
+zeros3:remotecollect:remotecollect:livedataismissingordamaged(6missing,0corrupt,0invalid;runverify);nothingdeleted
+
+remote objects after: 6; victim present: 1
+--- restore cold/packs from the saved copy and read everything
+oracle ok=6 bad=0
+--- verify -deep
+integrity        0 missing | 0 corrupt | 0 invalid
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK
+exit=0
