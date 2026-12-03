@@ -95,7 +95,7 @@ func TestCXFixtures(t *testing.T) {
 			rep = &r
 		}
 		econReclaim(t, dir)
-		alloc, apparent := allocatedBytes(dir)
+		alloc, apparent := treeAllocatedBytes(dir)
 		meta := map[string]any{"family": family, "lane": lane, "allocated": alloc, "apparent": apparent,
 			"build_s": time.Since(t0).Seconds(), "build_cpu_s": procCPUSeconds() - cpu, "report": rep}
 		b, _ := json.MarshalIndent(meta, "", " ")

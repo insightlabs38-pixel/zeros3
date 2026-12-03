@@ -906,7 +906,7 @@ func TestB5BuildFixtures(t *testing.T) {
 			t.Fatal(err)
 		}
 		econReclaim(t, base)
-		alloc, apparent := allocatedBytes(base)
+		alloc, apparent := treeAllocatedBytes(base)
 		meta, _ := json.Marshal(map[string]any{"family": f.name, "allocated": alloc, "apparent": apparent, "admitted": rep.Admitted, "objects": len(f.files)})
 		os.WriteFile(filepath.Join(base, ".b5-ready"), meta, 0o644)
 		t.Logf("%s: %s", f.name, meta)
@@ -947,8 +947,8 @@ func TestB5BuildFixtures(t *testing.T) {
 				t.Fatal(err)
 			}
 			wall, cpu := time.Since(t0).Seconds(), procCPUSeconds()-cpu0
-			a0, _ := allocatedBytes(base)
-			a1, _ := allocatedBytes(dst)
+			a0, _ := treeAllocatedBytes(base)
+			a1, _ := treeAllocatedBytes(dst)
 			row := map[string]any{"kind": "repack", "family": e.Name(), "variant": v.name, "wall_s": wall, "cpu_s": cpu, "peak_rss_mib": rssPeakMiB(),
 				"bytes_read": res.BytesRead, "bytes_written": res.BytesWritten, "records_copied": res.RecordsCopied, "packs_rewritten": res.PacksRewritten,
 				"allocated_base": a0, "allocated": a1, "recon": res.Recon}
@@ -1121,7 +1121,7 @@ func TestB5MaintUnderLoad(t *testing.T) {
 	}
 	opt := b4Opts()
 	opt.MaxLivePercent, opt.Layout, opt.BlockLog, opt.TargetBytes = defaultRepackMaxLivePercent, layoutRecon, 15, defaultPackTargetBytes
-	a0, _ := allocatedBytes(dir)
+	a0, _ := treeAllocatedBytes(dir)
 	phase("idle", 10*time.Second, func(<-chan struct{}) {})
 	phase("passes", 10*time.Second, func(stop <-chan struct{}) {
 		idle := 0
@@ -1148,7 +1148,7 @@ func TestB5MaintUnderLoad(t *testing.T) {
 		}
 	})
 	phase("after", 10*time.Second, func(<-chan struct{}) {})
-	a1, _ := allocatedBytes(dir)
+	a1, _ := treeAllocatedBytes(dir)
 	emit(map[string]any{"kind": "maint-store", "allocated_before": a0, "allocated_after": a1})
 	for _, o := range objs {
 		_, got, err := s.GetObject("b", o.key)

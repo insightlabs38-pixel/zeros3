@@ -154,7 +154,7 @@ func b1Migrate(t *testing.T, dir string, lay b1Layout, window int64, indexed boo
 	return rep
 }
 
-func allocatedBytes(dir string) (alloc, apparent int64) {
+func treeAllocatedBytes(dir string) (alloc, apparent int64) {
 	filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() {
 			return nil
@@ -199,7 +199,7 @@ func TestB1Fixtures(t *testing.T) {
 		if lay.name != "cdc" && (len(reports) != 2 || reports[1].Admitted != 1) {
 			t.Fatalf("%s: the last revision did not become a delta: %+v", lay.name, reports)
 		}
-		alloc, apparent := allocatedBytes(dir)
+		alloc, apparent := treeAllocatedBytes(dir)
 		meta := map[string]any{"layout": lay.name, "w1": lay.w1, "w2": lay.w2, "max_bases": lay.maxBases,
 			"allocated": alloc, "apparent": apparent, "build_s": time.Since(t0).Seconds(), "build_cpu_s": procCPUSeconds() - cpu, "reports": reports}
 		b, _ := json.MarshalIndent(meta, "", " ")

@@ -270,7 +270,7 @@ func TestB9Append(t *testing.T) {
 			shas = append(shas, r.SHA)
 		}
 		wall, written := time.Since(t0).Seconds(), b6ProcIO("write_bytes")-w0
-		alloc, _ := allocatedBytes(filepath.Join(l.dir, "bodies"))
+		alloc, _ := treeAllocatedBytes(filepath.Join(l.dir, "bodies"))
 		t1 := time.Now()
 		if err := l.s.authRetireMany(shas, false); err != nil {
 			t.Fatal(err)

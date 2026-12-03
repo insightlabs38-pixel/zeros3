@@ -145,7 +145,7 @@ func TestB6Build(t *testing.T) {
 		}
 		s.Close()
 		econReclaim(t, dir)
-		alloc, apparent := allocatedBytes(dir)
+		alloc, apparent := treeAllocatedBytes(dir)
 		meta, _ := json.Marshal(map[string]any{"family": f.name, "objects": len(f.puts), "logical": logical, "allocated": alloc, "apparent": apparent})
 		os.WriteFile(filepath.Join(dir, ".b6-ready"), meta, 0o644)
 		t.Logf("%s", meta)
@@ -257,14 +257,14 @@ func TestB6Lanes(t *testing.T) {
 					t.Fatalf("%s/%s: %v", f.name, ln.name, err)
 				}
 				row["report"] = res
-				peak, _ := allocatedBytes(dir)
+				peak, _ := treeAllocatedBytes(dir)
 				row["peak_allocated"] = peak
 				gcs, rps := econReclaim(t, dir)
 				row["reclaim_s"] = gcs + rps
 			} else {
 				dir = base
 			}
-			alloc, apparent := allocatedBytes(dir)
+			alloc, apparent := treeAllocatedBytes(dir)
 			row["allocated"], row["apparent"] = alloc, apparent
 			s, done := b6Open(t, dir)
 			row["retained_model_units"] = b6Measured(t, s)

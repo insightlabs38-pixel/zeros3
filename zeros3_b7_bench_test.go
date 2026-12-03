@@ -108,7 +108,7 @@ func TestB7Build(t *testing.T) {
 		}
 		s.Close()
 		econReclaim(t, dir)
-		alloc, apparent := allocatedBytes(dir)
+		alloc, apparent := treeAllocatedBytes(dir)
 		meta, _ := json.Marshal(map[string]any{"family": f.name, "objects": len(f.puts), "logical": logical, "allocated": alloc, "apparent": apparent})
 		os.WriteFile(filepath.Join(dir, ".b6-ready"), meta, 0o644)
 		t.Logf("%s", meta)
