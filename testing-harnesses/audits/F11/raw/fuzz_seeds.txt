@@ -1,0 +1,62 @@
+# FuzzXDeltaEnvelope: execs and reach, base e8e86c5 vs patches/P5 (F11). Go 1.27.0, 4 workers, fresh fuzz cache each run, one at a time.
+# cmd: go test -run '^$' -fuzz '^FuzzXDeltaEnvelope$' -fuzztime 30s -parallel 4 [-fuzzminimizetime 1x] -test.fuzzcachedir=<fresh> .
+
+== default minimization (base)
+fuzz: elapsed: 3s, execs: 43 (14/sec), new interesting: 1 (total: 2)
+fuzz: elapsed: 30s, execs: 43 (0/sec), new interesting: 1 (total: 2)
+fuzz: elapsed: 31s, execs: 43 (0/sec), new interesting: 1 (total: 2)
+ok  	zeros3	31.033s
+exit 0
+
+== default minimization (patched)
+fuzz: elapsed: 3s, execs: 3244 (1081/sec), new interesting: 2 (total: 5)
+fuzz: elapsed: 30s, execs: 3244 (0/sec), new interesting: 2 (total: 5)
+fuzz: elapsed: 31s, execs: 3244 (0/sec), new interesting: 2 (total: 5)
+ok  	zeros3	31.082s
+exit 0
+
+== -fuzzminimizetime 1x (base)
+fuzz: elapsed: 3s, execs: 8016 (2671/sec), new interesting: 54 (total: 55)
+fuzz: elapsed: 30s, execs: 247861 (9250/sec), new interesting: 160 (total: 161)
+fuzz: elapsed: 30s, execs: 247861 (0/sec), new interesting: 160 (total: 161)
+ok  	zeros3	30.122s
+exit 0
+
+== -fuzzminimizetime 1x (patched)
+fuzz: elapsed: 3s, execs: 1258 (419/sec), new interesting: 24 (total: 27)
+fuzz: elapsed: 30s, execs: 213155 (8019/sec), new interesting: 216 (total: 219)
+fuzz: elapsed: 30s, execs: 213155 (0/sec), new interesting: 216 (total: 219)
+ok  	zeros3	30.153s
+exit 0
+
+== seed-only statement coverage, go test -run '^FuzzXDeltaEnvelope$' -coverprofile (base)
+zeros3/zeros3.go:5864:		locResident				0.0%
+zeros3/zeros3.go:74993:		xdResidReach				0.0%
+zeros3/zeros3.go:75016:		xdResidProgram				0.0%
+zeros3/zeros3.go:75083:		xdResidual				0.0%
+zeros3/zeros3.go:75423:		xdParseHeader				63.0%
+zeros3/zeros3.go:75648:		xdDecodeFrame				100.0%
+zeros3/zeros3.go:75654:		xdDecodeFrameWith			46.4%
+zeros3/zeros3.go:105185:	ncNumcoreMakeResidual			0.0%
+zeros3/zeros3.go:105235:	ncNumcoreApplyResidual			0.0%
+zeros3/zeros3.go:115325:	repMDapplyResidual			0.0%
+
+== seed-only statement coverage, go test -run '^FuzzXDeltaEnvelope$' -coverprofile (patched)
+zeros3/zeros3.go:5864:		locResident				0.0%
+zeros3/zeros3.go:74993:		xdResidReach				100.0%
+zeros3/zeros3.go:75016:		xdResidProgram				89.6%
+zeros3/zeros3.go:75083:		xdResidual				100.0%
+zeros3/zeros3.go:75423:		xdParseHeader				63.0%
+zeros3/zeros3.go:75648:		xdDecodeFrame				100.0%
+zeros3/zeros3.go:75654:		xdDecodeFrameWith			70.1%
+zeros3/zeros3.go:105185:	ncNumcoreMakeResidual			0.0%
+zeros3/zeros3.go:105235:	ncNumcoreApplyResidual			0.0%
+zeros3/zeros3.go:115325:	repMDapplyResidual			0.0%
+
+# Reading: with Go's default 60 s minimization the first new interesting input is minimized for the rest of a 30 s window
+# and fuzzing pauses (base: 43 execs, then 0/s; patched: 3,244 then 0/s). Bounding minimization (-fuzzminimizetime 1x)
+# gives 247,861 execs (base) and 213,155 execs (patched) in the same 30 s. DF25's 6,695 execs in 60 s were attributed to
+# the 60 KB seed; this run shows the seed is not the bottleneck, minimization is. The P5 seeds matter for reach: the fuzz
+# body's decoder xdDecodeFrameWith goes from 46.4% to 70.1% seed coverage (newly reached blocks include its xdModeResid branch), and the corpus
+# after 30 s is 219 (patched) vs 161 (base) entries. xdResid* are encoder functions: their 0% -> 89-100% only reflects
+# building the new seeds in the same process, not decoder reach, and is not counted as a gain.

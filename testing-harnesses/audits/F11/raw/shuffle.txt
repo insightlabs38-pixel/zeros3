@@ -1,0 +1,9 @@
+# Order-dependence screen (F11): the 1530 tests recorded at <=1 s that PASSed in the t1run full run (raw/t1_per_test.tsv),
+# run in ONE process in shuffled order: $BIN -test.run '^(names)$' -test.shuffle 20261203 -test.count=1 -test.timeout 40m
+# BIN = the t1run-built normal test binary of e8e86c5 (cwd = pristine worktree, TMPDIR = fresh scratch dir). 07:50:50-07:53:53Z.
+# One seed only: a screen for leaked package-level state, not a proof of order independence.
+-test.shuffle 20261203
+PASS
+exit 0
+--- FAIL lines: 0
+# Wall ~183 s single process for 1530 tests (t1run isolated: 246 s summed per-test wall for the 1817 <=1 s tests at 4 jobs).

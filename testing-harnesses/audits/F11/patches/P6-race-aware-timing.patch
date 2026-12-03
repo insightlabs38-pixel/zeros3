@@ -1,0 +1,61 @@
+F11 candidate patch: race-build constant; FB08 improvement bound and DF27 drain cap only relaxed under -race
+Base: e8e86c5bcaf11bccee3f7aa52a1b542216d022a4 (research/next DF27 close)
+Apply: git apply --check P6-race-aware-timing.patch && git apply P6-race-aware-timing.patch
+Details: patches/MANIFEST.md
+
+diff --git a/zeros3_df27_test.go b/zeros3_df27_test.go
+index 6e918f0c0a3559ad42bfbaa709a3b9d83fa5149f..e7109ffab15c8d8bb49d1b55f2b53257931e0413 100644
+--- a/zeros3_df27_test.go
++++ b/zeros3_df27_test.go
+@@ -175,7 +175,10 @@ func df27Store(t *testing.T, dir string, settle, maxDelay time.Duration, work in
+ // so a slow host (-race) is not mistaken for a stuck scheduler.
+ func df27Drain(t *testing.T, s *Store, q *optSched, limit time.Duration) OptSchedStatus {
+ 	t.Helper()
+-	end := time.Now().Add(10 * limit)
++	end := time.Now().Add(limit)
++	if testRace {
++		end = time.Now().Add(10 * limit) // a progressing drain may take up to 10x as long under the race detector
++	}
+ 	deadline, slices := time.Now().Add(limit), ^uint64(0)
+ 	for time.Now().Before(deadline) && time.Now().Before(end) {
+ 		st := q.status()
+diff --git a/zeros3_fb08_test.go b/zeros3_fb08_test.go
+index 477967e65ba2db20214789c32e1d566700182635..dbc3e41aaa49ce4d83c76120b607e0ec50638e55 100644
+--- a/zeros3_fb08_test.go
++++ b/zeros3_fb08_test.go
+@@ -493,6 +493,11 @@ func TestFB08NativeWireSelection(t *testing.T) {
+ 			t.Logf("wire pair=%d case=%s raw_bytes=%d selected_bytes=%d raw_ms=%.3f selected_ms=%.3f",
+ 				repeat, stimulus.name, raw, chosen, float64(rawTime)/float64(time.Millisecond), float64(chosenTime)/float64(time.Millisecond))
+ 			if stimulus.name == "text-slow" {
++				// Under the race detector compression runs several times slower, so the measured link budget
++				// correctly selects the raw format there; the improvement bound holds for uninstrumented builds.
++				if testRace {
++					continue
++				}
+ 				if chosen >= raw/2 || chosenTime >= 8*rawTime/10 {
+ 					t.Fatal("selected text compression did not improve the throttled transfer")
+ 				}
+diff --git a/zeros3_race_off_test.go b/zeros3_race_off_test.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..429734e6072d9016fb48239396f4b317a054fb51
+--- /dev/null
++++ b/zeros3_race_off_test.go
+@@ -0,0 +1,5 @@
++//go:build !race
++
++package main
++
++const testRace = false
+diff --git a/zeros3_race_on_test.go b/zeros3_race_on_test.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9b15d0ef3e95ad31062b749365362083beaa576
+--- /dev/null
++++ b/zeros3_race_on_test.go
+@@ -0,0 +1,7 @@
++//go:build race
++
++package main
++
++// testRace reports a race-detector build: timing bounds that assume uninstrumented code speed are relaxed
++// there, and only there.
++const testRace = true

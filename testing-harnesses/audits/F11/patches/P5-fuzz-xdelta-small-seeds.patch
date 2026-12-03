@@ -1,0 +1,23 @@
+F11 candidate patch: FuzzXDeltaEnvelope gets small classic and DF25 residual seeds
+Base: e8e86c5bcaf11bccee3f7aa52a1b542216d022a4 (research/next DF27 close)
+Apply: git apply --check P5-fuzz-xdelta-small-seeds.patch && git apply P5-fuzz-xdelta-small-seeds.patch
+Details: patches/MANIFEST.md
+
+diff --git a/zeros3_authority_test.go b/zeros3_authority_test.go
+index c32b6f837a935a7aab83ce8ad8477a7aa13313a0..033f93bed2ab6884bb6bb33b6476c3830b21506d 100644
+--- a/zeros3_authority_test.go
++++ b/zeros3_authority_test.go
+@@ -2139,6 +2139,13 @@ func FuzzXDeltaEnvelope(f *testing.F) {
+ 	b := authVersion(a, 4)
+ 	blob, _, _ := xdEncode([]xdSrc{{sha256.Sum256(a), a}}, b, 8<<10)
+ 	f.Add(blob)
++	// Small seeds keep mutation cheap (each exec of the 60 KB seed parses and decodes every frame) and the
++	// DF25 residual envelope gives the fuzzer the current wire version to mutate from.
++	sa := genRandomBytes(7, 4<<10)
++	small, _, _ := xdEncode([]xdSrc{{sha256.Sum256(sa), sa}}, authVersion(sa, 5), 1<<10)
++	f.Add(small)
++	rb, rt := df25Reloc(9, 4<<10)
++	f.Add(df25Encode(f, [][]byte{rb}, rt, true))
+ 	f.Fuzz(func(t *testing.T, raw []byte) {
+ 		h, more, err := xdParseHeader(raw)
+ 		if err != nil || more {

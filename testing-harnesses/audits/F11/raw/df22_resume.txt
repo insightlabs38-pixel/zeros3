@@ -1,0 +1,16 @@
+# DF22 resumed full-suite completeness check (F11, 2026-12-03T07:52:51Z)
+# Receipt (testing-harnesses/deep-frontier/DF22/raw/qualification.txt at e8e86c5):
+== full root suite at a4fdabf (engine identical to the final revision; later commits are documentation)
+go test -count=1 -v -timeout 6h .  -- stopped by the session's 30-minute background limit after
+1620 PASS, 217 SKIP, 0 FAIL; resumed with -skip naming the 1837 completed tests:
+202 PASS, 2 SKIP, 0 FAIL (ok 124.7 s). Total: 1822 PASS, 219 SKIP, 0 FAIL, no test counted twice.
+The DF22 benchmarks SKIP without ZEROS3_DF22_BENCH=1; their receipts are in this directory.
+
+# Test list at a4fdabf: (cd worktree@a4fdabf && go test -count=1 -list '.*' .)
+Test: 1990  Fuzz: 51  Example: 0  Test+Fuzz+Example: 2041  Benchmark: 51
+Receipt segments: 1620+217=1837 completed, resumed 202+2=204; total 2041.
+Result: 1837+204 = 2041 = listed top-level tests. No listed test is missing from the totals and no
+test was counted twice or swallowed by an unanchored -skip prefix (that would make segment 2 smaller).
+Limit: the receipt is counts only (no per-test log committed), so disjointness is shown by arithmetic,
+not by names. Its 'gofmt: clean' line is contradicted at a4fdabf: gofmt -l lists zeros3_fb12_records_test.go
+(see gates_at_head.txt / testdiff).

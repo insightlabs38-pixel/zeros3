@@ -1,0 +1,53 @@
+# Patch verification (F11): code/verify_patches.sh on a clean worktree at e8e86c5 with patches/P1..P6 applied, 08:00-08:04Z.
+# git apply --check of each patch on a pristine e8e86c5 worktree: ok (all six), then all applied together.
+== 2026-12-03T08:00:23Z gofmt -l . testing-harnesses
+exit 0
+== 2026-12-03T08:00:24Z go vet .
+exit 0
+== 2026-12-03T08:00:30Z go vet -tags b8bench .
+exit 0
+== 2026-12-03T08:00:36Z bash -c cd testing-harnesses && go test -count=1 ./harness/t1run
+ok  	zeros3-testing/harness/t1run	4.034s
+exit 0
+== 2026-12-03T08:00:46Z go test -count=1 -run ^(TestFB08NativeWireSelection|TestDF27OnlineOptimizeChurn|TestDF27ShutdownDuringSlice|FuzzXDeltaEnvelope)$ -v .
+=== RUN   TestDF27OnlineOptimizeChurn
+--- PASS: TestDF27OnlineOptimizeChurn (26.50s)
+=== RUN   TestDF27ShutdownDuringSlice
+--- PASS: TestDF27ShutdownDuringSlice (0.87s)
+=== RUN   TestFB08NativeWireSelection
+    zeros3_fb08_test.go:493: wire pair=0 case=text-slow raw_bytes=525669 selected_bytes=165933 raw_ms=427.210 selected_ms=321.689
+    zeros3_fb08_test.go:493: wire pair=1 case=text-slow raw_bytes=525669 selected_bytes=165933 raw_ms=426.875 selected_ms=155.138
+    zeros3_fb08_test.go:493: wire pair=2 case=text-slow raw_bytes=525669 selected_bytes=165933 raw_ms=429.222 selected_ms=151.065
+--- PASS: TestFB08NativeWireSelection (4.79s)
+=== RUN   FuzzXDeltaEnvelope
+=== RUN   FuzzXDeltaEnvelope/seed#0
+=== RUN   FuzzXDeltaEnvelope/seed#1
+=== RUN   FuzzXDeltaEnvelope/seed#2
+--- PASS: FuzzXDeltaEnvelope (0.01s)
+ok  	zeros3	32.185s
+exit 0
+== 2026-12-03T08:01:47Z go test -race -count=1 -run ^TestFB08NativeWireSelection$ -v .
+=== RUN   TestFB08NativeWireSelection
+    zeros3_fb08_test.go:493: wire pair=0 case=text-slow raw_bytes=525669 selected_bytes=525669 raw_ms=430.814 selected_ms=463.950
+    zeros3_fb08_test.go:493: wire pair=1 case=text-slow raw_bytes=525669 selected_bytes=525669 raw_ms=432.424 selected_ms=454.953
+    zeros3_fb08_test.go:493: wire pair=2 case=text-slow raw_bytes=525669 selected_bytes=525669 raw_ms=430.144 selected_ms=453.083
+--- PASS: TestFB08NativeWireSelection (5.78s)
+ok  	zeros3	6.807s
+exit 0
+== 2026-12-03T08:02:46Z bash -c cd testing-harnesses && go build -o $OUT/t1run ./harness/t1run
+exit 0
+== 2026-12-03T08:02:46Z $OUT/t1run -mode normal -fast 1 -fresh -evidence $OUT/t1-fast-patched.json
+exit 0
+== 2026-12-03T08:04:00Z $OUT/t1run -mode normal -fast 1 -fresh -costs $OUT/costs-stale.json -evidence $OUT/t1-fast-stale-guard.json
+t1run: 787 of 1995 selected tests have no recorded cost in $OUT/costs-stale.json
+t1run: -fast: 787 of 1995 selected tests have no recorded cost in $OUT/costs-stale.json (more than 10%); refresh it with a full -fresh -update-costs run or pass -max-unknown -1
+exit 2
+== 2026-12-03T08:04:00Z done
+
+# t1-fast-patched.json: selected 1817, fresh 1817, pass 1585, skip 232, fail 0, wall 73.7 s, build 13.1 s (refreshed costs, P1+P2)
+
+# Before (P2): the new TestFastRefusesMostlyUnknownCosts against the unpatched t1run/main.go (only negative_test.go applied):
+--- FAIL: TestFastRefusesMostlyUnknownCosts: '-fast with 2 of 3 costs unknown: exit 0' (the old runner runs them silently)
+# Before (P3): gofmt -l lists zeros3_fb12_records_test.go (raw/gates_at_head.txt). Before (P4): go vet -tags b8bench fails
+# with 'cmpOr redeclared' (raw/tag_lanes_vet.txt). Before (P6): FB08 under -race FAILs (raw/fb08_race.txt).
+# Before (P5): raw/fuzz_seeds.txt. DF27 churn under -race with P6: NOT RUN (DF27 receipt: ~10x slower under race).

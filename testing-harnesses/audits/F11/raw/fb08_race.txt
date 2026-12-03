@@ -1,0 +1,61 @@
+# TestFB08NativeWireSelection under -race (F11, focused, one at a time on 4 vCPU)
+# cmd: go test [-race] -count=1 -run '^TestFB08NativeWireSelection$' -v .   (Go 1.27.0)
+# d0f476c = DF21 close (pre-DF22 baseline); e8e86c5 = audited source
+
+== fb08_race_e8e86c5
+=== RUN   TestFB08NativeWireSelection
+    zeros3_fb08_test.go:493: wire pair=0 case=text-slow raw_bytes=525669 selected_bytes=525669 raw_ms=430.291 selected_ms=464.374
+    zeros3_fb08_test.go:497: selected text compression did not improve the throttled transfer
+--- FAIL: TestFB08NativeWireSelection (1.00s)
+FAIL
+FAIL	zeros3	1.021s
+FAIL
+exit 1
+
+== fb08_race_d0f476c
+=== RUN   TestFB08NativeWireSelection
+    zeros3_fb08_test.go:493: wire pair=0 case=text-slow raw_bytes=525669 selected_bytes=525669 raw_ms=430.499 selected_ms=461.381
+    zeros3_fb08_test.go:497: selected text compression did not improve the throttled transfer
+--- FAIL: TestFB08NativeWireSelection (0.99s)
+FAIL
+FAIL	zeros3	1.015s
+FAIL
+exit 1
+
+== fb08_norace_e8e86c5
+=== RUN   TestFB08NativeWireSelection
+    zeros3_fb08_test.go:493: wire pair=0 case=text-slow raw_bytes=525669 selected_bytes=165933 raw_ms=427.078 selected_ms=148.668
+    zeros3_fb08_test.go:493: wire pair=0 case=entropy-slow raw_bytes=525669 selected_bytes=525669 raw_ms=429.429 selected_ms=432.980
+    zeros3_fb08_test.go:493: wire pair=0 case=text-fast raw_bytes=525669 selected_bytes=525669 raw_ms=11.233 selected_ms=8.108
+    zeros3_fb08_test.go:493: wire pair=1 case=text-slow raw_bytes=525669 selected_bytes=208421 raw_ms=427.375 selected_ms=195.529
+    zeros3_fb08_test.go:493: wire pair=1 case=entropy-slow raw_bytes=525669 selected_bytes=525669 raw_ms=431.738 selected_ms=432.747
+    zeros3_fb08_test.go:493: wire pair=1 case=text-fast raw_bytes=525669 selected_bytes=525669 raw_ms=8.891 selected_ms=18.605
+    zeros3_fb08_test.go:493: wire pair=2 case=text-slow raw_bytes=525669 selected_bytes=208421 raw_ms=427.947 selected_ms=183.701
+    zeros3_fb08_test.go:493: wire pair=2 case=entropy-slow raw_bytes=525669 selected_bytes=525669 raw_ms=426.993 selected_ms=430.452
+    zeros3_fb08_test.go:493: wire pair=2 case=text-fast raw_bytes=525669 selected_bytes=525669 raw_ms=9.281 selected_ms=8.709
+--- PASS: TestFB08NativeWireSelection (4.66s)
+PASS
+ok  	zeros3	4.665s
+exit 0
+
+== fb08_norace_d0f476c
+=== RUN   TestFB08NativeWireSelection
+    zeros3_fb08_test.go:493: wire pair=0 case=text-slow raw_bytes=525669 selected_bytes=168100 raw_ms=501.372 selected_ms=151.128
+    zeros3_fb08_test.go:493: wire pair=0 case=entropy-slow raw_bytes=525669 selected_bytes=525669 raw_ms=429.736 selected_ms=429.613
+    zeros3_fb08_test.go:493: wire pair=0 case=text-fast raw_bytes=525669 selected_bytes=525669 raw_ms=7.561 selected_ms=9.664
+    zeros3_fb08_test.go:493: wire pair=1 case=text-slow raw_bytes=525669 selected_bytes=168100 raw_ms=429.630 selected_ms=150.644
+    zeros3_fb08_test.go:493: wire pair=1 case=entropy-slow raw_bytes=525669 selected_bytes=525669 raw_ms=440.390 selected_ms=430.140
+    zeros3_fb08_test.go:493: wire pair=1 case=text-fast raw_bytes=525669 selected_bytes=525669 raw_ms=9.429 selected_ms=8.350
+    zeros3_fb08_test.go:493: wire pair=2 case=text-slow raw_bytes=525669 selected_bytes=210642 raw_ms=428.363 selected_ms=186.451
+    zeros3_fb08_test.go:493: wire pair=2 case=entropy-slow raw_bytes=525669 selected_bytes=525669 raw_ms=428.843 selected_ms=434.369
+    zeros3_fb08_test.go:493: wire pair=2 case=text-fast raw_bytes=525669 selected_bytes=525669 raw_ms=24.557 selected_ms=7.685
+--- PASS: TestFB08NativeWireSelection (4.70s)
+PASS
+ok  	zeros3	4.706s
+exit 0
+
+# Reading: under -race the selector keeps text-slow uncompressed (selected_bytes == raw_bytes), a correct adaptive
+# choice when the compression probe is slow; the test then asserts an improvement that cannot happen. Without -race
+# it compresses (165-210 KB of 525 KB) and passes. Test added by 1113d73 (2026-11-26), after the last full qualify.sh PASS
+# (bf3e82b, 2026-11-19), so qualify.sh steps root_race/conventional_race have not been green since. DF22 disclosed it as
+# pre-existing (raw/qualification.txt) and it was not repaired in DF23-DF27.

@@ -33,7 +33,19 @@ Per-test status drift: extract `--- PASS|SKIP|FAIL` lines from `testing-harnesse
 qualification-full.txt.gz` and join with `raw/t1_per_test.tsv` (`raw/status_drift_df20_df21_e8e86c5.txt`).
 
 Mutation checks and cache-exclusion measurements: apply the diff named in each `raw/mutation/*.txt` or
-`raw/plancache_exclusion.txt` header to a scratch worktree at e8e86c5 and run the listed `go test -run` line.
+`raw/plancache_exclusion.txt` header to a scratch worktree at e8e86c5 and run the listed `go test -run` line
+(`code/run_mutants.sh` does the mutants).
+
+FB08 under -race at two revisions, DF22 resumed totals, a shuffled single-process run of the <=1 s tests and the
+FuzzXDeltaEnvelope comparison run one after another from `code/run_checks2.sh SCRATCH` (needs `$SRC` at
+/home/user/src, a patched worktree at /home/user/pb and the t1run cache of the full run; edit the paths). By hand:
+```
+go test -race -count=1 -run '^TestFB08NativeWireSelection$' -v .     # at e8e86c5 and d0f476c: FAIL; without -race: PASS
+(cd <worktree@a4fdabf> && go test -count=1 -list '.*' . | grep -cE '^(Test|Fuzz|Example)')   # 2041
+go test -run '^$' -fuzz '^FuzzXDeltaEnvelope$' -fuzztime 30s -parallel 4 [-fuzzminimizetime 1x] -test.fuzzcachedir=$(mktemp -d) .
+```
 
 ## Patches
 `patches/MANIFEST.md` lists each patch with its base, the apply check and the verification command.
+`code/make_patches.sh <edited worktree> <dir>` regenerates the diffs; `code/verify_patches.sh <clean worktree with all
+patches applied> <out>` runs every verification step into `<out>/verify.log` (summary in `raw/patch_verify.txt`).

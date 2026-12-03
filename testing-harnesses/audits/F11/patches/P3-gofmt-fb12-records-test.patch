@@ -1,0 +1,21 @@
+F11 candidate patch: gofmt zeros3_fb12_records_test.go (validate.sh format stage red since cd4225c)
+Base: e8e86c5bcaf11bccee3f7aa52a1b542216d022a4 (research/next DF27 close)
+Apply: git apply --check P3-gofmt-fb12-records-test.patch && git apply P3-gofmt-fb12-records-test.patch
+Details: patches/MANIFEST.md
+
+diff --git a/zeros3_fb12_records_test.go b/zeros3_fb12_records_test.go
+index ca41d27a8d15b6b14e4ef10de2daa4fc5bbffefe..c87cba0779b61583328fb4c7df16c294bab8914f 100644
+--- a/zeros3_fb12_records_test.go
++++ b/zeros3_fb12_records_test.go
+@@ -81,7 +81,10 @@ func TestFB12ExportRecordCorpora(t *testing.T) {
+ 			w.seen[sum] = struct{}{}
+ 			d, dKind := flate.encode(raw)
+ 			b, bKind := blocks.encode(raw)
+-			for _, field := range []struct{ body []byte; kind byte }{{d, dKind}, {b, bKind}} {
++			for _, field := range []struct {
++				body []byte
++				kind byte
++			}{{d, dKind}, {b, bKind}} {
+ 				_, err := decodePackPayload(field.kind, field.body, uint32(len(raw)), sum, nil)
+ 				mustOK(t, err)
+ 			}

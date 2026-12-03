@@ -1,0 +1,75 @@
+F11 candidate patch: t1run reports tests without recorded cost and -fast refuses a mostly-unknown selection
+Base: e8e86c5bcaf11bccee3f7aa52a1b542216d022a4 (research/next DF27 close)
+Apply: git apply --check P2-t1run-unknown-cost-guard.patch && git apply P2-t1run-unknown-cost-guard.patch
+Details: patches/MANIFEST.md
+
+diff --git a/testing-harnesses/harness/t1run/main.go b/testing-harnesses/harness/t1run/main.go
+index 1bb10260f8fcd038c78fdd0d31d01bca2f4e81df..9ec5cff605e8847892000ba493a80517e53cf105 100644
+--- a/testing-harnesses/harness/t1run/main.go
++++ b/testing-harnesses/harness/t1run/main.go
+@@ -90,6 +90,7 @@ var (
+ 	runRe       = flag.String("run", "", "only top-level tests matching this regexp")
+ 	skipRe      = flag.String("skip", "", "skip top-level tests matching this regexp")
+ 	fast        = flag.Float64("fast", 0, "only tests whose recorded cost is at most this many seconds (unknown tests are included)")
++	maxUnknown  = flag.Float64("max-unknown", 0.10, "with -fast, refuse when more than this fraction of the selection has no recorded cost (-1 disables)")
+ 	fresh       = flag.Bool("fresh", false, "ignore cached results")
+ 	cacheDir    = flag.String("cache", "", "cache directory (default $VALIDATE_LOG_DIR/t1 or /tmp/zeros3-validate/t1)")
+ 	costsFile   = flag.String("costs", "", "measured per-test cost database (default z4/t1/costs-{normal,race}.json under testing-harnesses)")
+@@ -214,16 +215,31 @@ func main() {
+ 	if *allowSkip != "" {
+ 		ar = regexp.MustCompile(*allowSkip)
+ 	}
++	unknown := 0
+ 	for _, t := range tests {
+ 		if rr != nil && !rr.MatchString(t) || sr != nil && sr.MatchString(t) {
+ 			continue
+ 		}
+-		if c, ok := costs[t]; ok && *fast > 0 && c.Seconds > *fast {
++		c, ok := costs[t]
++		if ok && *fast > 0 && c.Seconds > *fast {
+ 			continue
+ 		}
++		if !ok {
++			unknown++
++		}
+ 		sel = append(sel, t)
+ 	}
+ 	ev.Selected = len(sel)
++	if unknown > 0 {
++		// A test with no recorded cost is selected and scheduled as moderately heavy; under -fast a stale cost
++		// file silently turns the fast lane into most of the suite, so the count is always reported.
++		n := fmt.Sprintf("%d of %d selected tests have no recorded cost in %s", unknown, len(sel), *costsFile)
++		ev.Notes = append(ev.Notes, n)
++		fmt.Fprintf(os.Stderr, "t1run: %s\n", n)
++		if *fast > 0 && *maxUnknown >= 0 && float64(unknown) > *maxUnknown*float64(len(sel)) {
++			die(fmt.Sprintf("-fast: %s (more than %.0f%%); refresh it with a full -fresh -update-costs run or pass -max-unknown -1", n, *maxUnknown*100))
++		}
++	}
+ 	if len(sel) == 0 {
+ 		die("the selection matches no test")
+ 	}
+diff --git a/testing-harnesses/harness/t1run/negative_test.go b/testing-harnesses/harness/t1run/negative_test.go
+index 89042d68f1e63873aabe88a23972cf94cff64cb3..ae77f079ef395abe352e5e8eed6bb20de5c260a4 100644
+--- a/testing-harnesses/harness/t1run/negative_test.go
++++ b/testing-harnesses/harness/t1run/negative_test.go
+@@ -343,3 +343,20 @@ func TestIdleSchedulerAdmitsLargeUnitAfterFractionalCPU(t *testing.T) {
+ 		t.Fatal("the large unit must wait while another unit holds memory")
+ 	}
+ }
++
++// A stale cost file must not silently turn the -fast lane into the whole suite: tests without a recorded cost
++// are counted, and -fast refuses when they exceed -max-unknown of the selection.
++func TestFastRefusesMostlyUnknownCosts(t *testing.T) {
++	costs := filepath.Join(t.TempDir(), "costs.json")
++	os.WriteFile(costs, []byte(`{"TestOK": {"s": 0.1}}`), 0o644)
++	sel := []string{"-fresh", "-costs", costs, "-run", "^(TestOK|TestOK2|TestEnv)$"}
++	if r := t1(t, nil, append(sel, "-fast", "1")...); r.code != 2 || !strings.Contains(r.out, "2 of 3 selected tests have no recorded cost") {
++		t.Fatalf("-fast with 2 of 3 costs unknown: exit %d\n%s", r.code, r.out)
++	}
++	if r := t1(t, nil, append(sel, "-fast", "1", "-max-unknown", "-1")...); r.code != 0 || r.ev.Passed != 3 || len(r.ev.Notes) == 0 {
++		t.Fatalf("-max-unknown -1 must run and report: exit %d %+v\n%s", r.code, r.ev, r.out)
++	}
++	if r := t1(t, nil, sel...); r.code != 0 || r.ev.Passed != 3 {
++		t.Fatalf("without -fast unknown costs only schedule conservatively: exit %d\n%s", r.code, r.out)
++	}
++}
