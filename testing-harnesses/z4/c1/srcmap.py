@@ -40,6 +40,7 @@ ents = [
  ("Pack reclamation and repacking (`zeros3 repack`)", "// 13d. Pack reclamation"),
  ("Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)", "// 13d1. Reconstruction-ordered"),
  ("Online maintenance: epochs, pins, live GC and repack (B4)", "// 13d2. Online maintenance"),
+ ("Optimization scheduling: dirty families, bounded slices (DF27)", "// 13d4. Optimization scheduling"),
  ("Physical tiers: status and pack movement (`zeros3 tier`)", "// 13e. Physical tiers"),
  ("Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)", "// 13f. Content-aware tier policy"),
  ("Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)", "// 13g. Remote pack bodies"),

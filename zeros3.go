@@ -90,57 +90,58 @@ import (
 //   Lines    Subsystem
 //   -----    ---------
 //        1    Package overview, imports, constants, and shared utilities
-//      584    Content-defined chunking (CDC)
-//      771    Content-addressed chunk storage (CAS)
-//     2653    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    10250    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    12172    Small-object segments (inline manifests, store level 11)
-//    13454    Manifests (immutable, JSON)
-//    14477    Visibility journal (append-only, checksummed)
-//    16597    Store: format, namespace, and object CRUD
-//    17313    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    21926    Version history/restore, history pruning, ListObjectsV2
-//    22536    SigV4 authentication (header and presigned-URL)
-//    23607    Request payload checksums and S3-shaped XML error/response types
-//    24070    HTTP routing and S3 operation handlers
-//    24734    Conditional operations (PUT/GET/HEAD preconditions)
-//    25901    CopyObject
-//    26203    Multipart upload
-//    27659    Stats and reachability scanning
-//    29315    Verify
-//    29531    Store locking and safe offline GC
-//    29845    Offline compaction (`zeros3 compact`)
-//    31270    Pack reclamation and repacking (`zeros3 repack`)
-//    32266    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    32726    Online maintenance: epochs, pins, live GC and repack (B4)
-//    34706    Physical tiers: status and pack movement (`zeros3 tier`)
-//    35219    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    36382    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    39250    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    40161    Delta sync client, credentials, and parallel transfer
-//    43413    Bulk logical-chunk transport (v2)
-//    44325    Recursive directory sync
-//    44630    Remote replication (`zeros3 replicate`)
-//    45741    Peer-assisted corruption repair (`zeros3 repair`)
-//    46443    Namespace (prefix/bucket) replication
-//    48450    Copy-on-write namespace fork (`zeros3 fork`)
-//    48658    Snapshots and restore
-//    50150    Structural diff and inspect (introspection)
-//    52501    Portable snapshot bundles (`zeros3 bundle`)
-//    53742    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    54614    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    73828    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    84145    Global representation-graph optimization: closure cost, search, transitions (B6)
-//    90031    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//    90651    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//    91616    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//    92784    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//    93728    Verified decoded-window cache (B9)
-//    96014    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//    97304    Windowed and estimated similarity deltas (extracted dcore)
-//    99141    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   107203    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   113475    CLI dispatch, HTTP server/startup, and main
+//      585    Content-defined chunking (CDC)
+//      772    Content-addressed chunk storage (CAS)
+//     2654    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    10251    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    12173    Small-object segments (inline manifests, store level 11)
+//    13455    Manifests (immutable, JSON)
+//    14478    Visibility journal (append-only, checksummed)
+//    16598    Store: format, namespace, and object CRUD
+//    17315    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    21935    Version history/restore, history pruning, ListObjectsV2
+//    22545    SigV4 authentication (header and presigned-URL)
+//    23616    Request payload checksums and S3-shaped XML error/response types
+//    24079    HTTP routing and S3 operation handlers
+//    24743    Conditional operations (PUT/GET/HEAD preconditions)
+//    25910    CopyObject
+//    26212    Multipart upload
+//    27668    Stats and reachability scanning
+//    29324    Verify
+//    29540    Store locking and safe offline GC
+//    29854    Offline compaction (`zeros3 compact`)
+//    31279    Pack reclamation and repacking (`zeros3 repack`)
+//    32275    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    32735    Online maintenance: epochs, pins, live GC and repack (B4)
+//    34756    Optimization scheduling: dirty families, bounded slices (DF27)
+//    35180    Physical tiers: status and pack movement (`zeros3 tier`)
+//    35693    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    36856    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    39724    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    40635    Delta sync client, credentials, and parallel transfer
+//    43887    Bulk logical-chunk transport (v2)
+//    44799    Recursive directory sync
+//    45104    Remote replication (`zeros3 replicate`)
+//    46215    Peer-assisted corruption repair (`zeros3 repair`)
+//    46917    Namespace (prefix/bucket) replication
+//    48924    Copy-on-write namespace fork (`zeros3 fork`)
+//    49132    Snapshots and restore
+//    50624    Structural diff and inspect (introspection)
+//    52989    Portable snapshot bundles (`zeros3 bundle`)
+//    54230    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    55102    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    74316    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    84633    Global representation-graph optimization: closure cost, search, transitions (B6)
+//    90529    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//    91149    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//    92114    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//    93282    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//    94226    Verified decoded-window cache (B9)
+//    96512    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//    97802    Windowed and estimated similarity deltas (extracted dcore)
+//    99639    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   107701    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   113973    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -16806,6 +16807,7 @@ type Store struct {
 	writerLock       *storeLock
 	readerLock       *storeLock
 	maintRun         *maintRunner
+	optQ             atomic.Pointer[optSched] // DF27: commits mark optimizer families dirty (section 13d4)
 	// Damage isolation and the dirty gate (section 13d3): copies maintenance
 	// keeps in place, events outside the journal that can make garbage, and the
 	// mark of the last pass that found nothing to do.
@@ -19528,6 +19530,13 @@ func (s *Store) objSetCK(bucket, ck string, e *objectEntry, existed bool) {
 	}
 	s.ns.objMut.set(ck, e)
 	s.nsMaybeConsolidate()
+	if q := s.optQ.Load(); q != nil {
+		var n int64
+		if e != nil {
+			n = e.size
+		}
+		q.note(ck, n)
+	}
 }
 
 // histFind returns the retained versions of a key, oldest first. The slice is
@@ -34583,6 +34592,7 @@ type maintRunner struct {
 	kick     chan struct{}
 	cancel   context.CancelFunc
 	done     chan struct{}
+	sched    *optSched // DF27: optimizer slices between passes (nil: none)
 
 	mu      sync.Mutex
 	running bool
@@ -34593,23 +34603,32 @@ type maintRunner struct {
 
 // MaintStatus is what GET /_zeros3/v1/maintenance returns.
 type MaintStatus struct {
-	Enabled  bool         `json:"enabled"`
-	Running  bool         `json:"running"`
-	Passes   uint64       `json:"passes"`
-	Skipped  uint64       `json:"skipped,omitempty"` // idle: nothing changed since a pass that found nothing
-	Interval string       `json:"interval"`
-	Options  MaintOptions `json:"options"`
-	Last     *MaintReport `json:"last,omitempty"`
+	Enabled  bool            `json:"enabled"`
+	Running  bool            `json:"running"`
+	Passes   uint64          `json:"passes"`
+	Skipped  uint64          `json:"skipped,omitempty"` // idle: nothing changed since a pass that found nothing
+	Interval string          `json:"interval"`
+	Options  MaintOptions    `json:"options"`
+	Last     *MaintReport    `json:"last,omitempty"`
+	Optimize *OptSchedStatus `json:"optimize,omitempty"`
 }
 
 // startMaintenance starts the background runner of a store opened with
 // openStoreWith(..., maintain).
 func (s *Store) startMaintenance(opt MaintOptions, every time.Duration, keepLast int) error {
+	return s.startMaintenanceWith(opt, every, keepLast, nil)
+}
+
+// startMaintenanceWith also schedules optimizer slices (section 13d4) when q is set.
+func (s *Store) startMaintenanceWith(opt MaintOptions, every time.Duration, keepLast int, q *optSched) error {
 	if !s.maintOwner {
 		return errMaintNotOwner
 	}
 	ctx, cancel := context.WithCancel(context.Background())
-	r := &maintRunner{s: s, opt: opt, every: every, keepLast: keepLast, kick: make(chan struct{}, 1), cancel: cancel, done: make(chan struct{})}
+	r := &maintRunner{s: s, opt: opt, every: every, keepLast: keepLast, kick: make(chan struct{}, 1), cancel: cancel, done: make(chan struct{}), sched: q}
+	if q != nil {
+		q.attach(s)
+	}
 	s.maintRun = r
 	go r.loop(ctx)
 	return nil
@@ -34619,6 +34638,9 @@ func (s *Store) stopMaintenance() {
 	if r := s.maintRun; r != nil {
 		r.cancel()
 		<-r.done
+		if r.sched != nil {
+			s.optQ.Store(nil)
+		}
 	}
 }
 
@@ -34642,7 +34664,12 @@ func (s *Store) maintenanceStatus() MaintStatus {
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	return MaintStatus{Enabled: true, Running: r.running, Passes: r.passes, Skipped: r.skipped, Interval: r.every.String(), Options: r.opt, Last: r.last}
+	st := MaintStatus{Enabled: true, Running: r.running, Passes: r.passes, Skipped: r.skipped, Interval: r.every.String(), Options: r.opt, Last: r.last}
+	if r.sched != nil {
+		qs := r.sched.status()
+		st.Optimize = &qs
+	}
+	return st
 }
 
 func (r *maintRunner) loop(ctx context.Context) {
@@ -34653,10 +34680,28 @@ func (r *maintRunner) loop(ctx context.Context) {
 		defer t.Stop()
 		tick = t.C
 	}
+	wake := time.NewTimer(time.Hour)
+	defer wake.Stop()
+	var poke chan struct{}
+	if r.sched != nil {
+		poke = r.sched.poke
+	}
 	for {
+		var due <-chan time.Time
+		if q := r.sched; q != nil {
+			if at, ok := q.nextDue(); ok {
+				wake.Reset(max(time.Until(at), 0))
+				due = wake.C
+			}
+		}
 		select {
 		case <-ctx.Done():
 			return
+		case <-poke:
+			continue
+		case <-due:
+			r.optimizeDue(ctx)
+			continue
 		case <-tick:
 			if r.s.maintIdle() && len(r.s.eligibleMultipartExpiry(r.opt.MultipartExpiry, time.Now(), 1)) == 0 {
 				r.mu.Lock()
@@ -34666,25 +34711,30 @@ func (r *maintRunner) loop(ctx context.Context) {
 			}
 		case <-r.kick:
 		}
-		r.mu.Lock()
-		r.running = true
-		r.mu.Unlock()
-		if r.keepLast >= 0 {
-			r.s.maintPruneHistory(r.keepLast)
-		}
-		rep, err := r.s.maintainOnline(ctx, r.opt)
-		r.mu.Lock()
-		r.running = false
-		r.passes++
-		rep.Pass = r.passes
-		r.last = &rep
-		r.mu.Unlock()
-		line, _ := json.Marshal(rep)
-		if err != nil && !rep.Canceled {
-			log.Printf("zeros3: maintenance pass failed: %s", line)
-		} else {
-			log.Printf("zeros3: maintenance pass: %s", line)
-		}
+		r.pass(ctx)
+	}
+}
+
+// pass runs one maintenance pass (after the configured history prune).
+func (r *maintRunner) pass(ctx context.Context) {
+	r.mu.Lock()
+	r.running = true
+	r.mu.Unlock()
+	if r.keepLast >= 0 {
+		r.s.maintPruneHistory(r.keepLast)
+	}
+	rep, err := r.s.maintainOnline(ctx, r.opt)
+	r.mu.Lock()
+	r.running = false
+	r.passes++
+	rep.Pass = r.passes
+	r.last = &rep
+	r.mu.Unlock()
+	line, _ := json.Marshal(rep)
+	if err != nil && !rep.Canceled {
+		log.Printf("zeros3: maintenance pass failed: %s", line)
+	} else {
+		log.Printf("zeros3: maintenance pass: %s", line)
 	}
 }
 
@@ -34700,6 +34750,430 @@ func (s *Store) maintPruneHistory(keep int) {
 			log.Printf("zeros3: maintenance: pruning history of %s: %v", b, err)
 		}
 	}
+}
+
+// =============================================================================
+// 13d4. Optimization scheduling (DF27, `serve -maintenance optimize`)
+//
+// The representation optimizer (16e1) runs on the live store in bounded
+// slices between maintenance passes, instead of as an offline command that
+// needs the exclusive lock. Commits mark their key's family -- the bucket and
+// the key up to its last '/' -- dirty in a bounded in-memory table. A family is
+// due once it has been quiet for Settle (its versions stopped arriving), or
+// once its oldest unoptimized change is MaxDelay old: a family that never goes
+// quiet is still served (DF20's quiet-only rule starved it). Due families are
+// optimized together in one scoped pass; OptimizePolicy.WorkBudget bounds the
+// fresh analysis of a slice. Work a slice defers keeps its families due, and
+// the plan cache (DF24) carries what the slice finished, so successive slices
+// converge on the unbounded plan. A change that lands while its family is being
+// optimized keeps the family pending from that change on. Under overload these
+// delays are targets, not guarantees: one slice runs at a time, followed by an
+// idle gap of the configured duty cycle, and a slice is skipped while the
+// free-space floor is short (DF26).
+//
+// Safety: slices and maintenance passes run in the one runner goroutine and
+// never overlap. The optimizer deletes no chunk and no namespace entry: it
+// publishes records by atomic rename, each proven against verified reads, and
+// retires only CDC pins whose chunks are present. A record published between
+// passes is therefore in the next pass's mark, and a reader still holding the
+// record it replaced is drained by that pass's grace periods before anything
+// it reads is unlinked. A slice that applied changes is followed by a pass that
+// reclaims what they freed. Nothing here is persisted: after a restart the
+// whole store is due once (a converged store re-checks from the plan cache),
+// so no dirty change is lost and unchanged contents keep their records.
+// =============================================================================
+
+// optScope is a family: a bucket and a key prefix ending in '/' (or "" for the
+// bucket's top-level keys, which scopes the whole bucket).
+type optScope struct {
+	Bucket string `json:"bucket"`
+	Prefix string `json:"prefix,omitempty"`
+}
+
+func optScopeOf(ck string) optScope {
+	b, k, _ := strings.Cut(ck, "\x00")
+	return optScope{Bucket: b, Prefix: k[:strings.LastIndexByte(k, '/')+1]}
+}
+
+// optFamily is the pending change of one family not yet covered by a
+// finished slice.
+type optFamily struct {
+	first, last time.Time
+	bytes       int64
+	since       time.Time // first change after the running slice began (zero: none)
+	sinceBytes  int64
+}
+
+func (f *optFamily) due(now time.Time, settle, maxDelay time.Duration) bool {
+	return now.Sub(f.last) >= settle || maxDelay > 0 && now.Sub(f.first) >= maxDelay
+}
+
+func (f *optFamily) dueAt(settle, maxDelay time.Duration) time.Time {
+	at := f.last.Add(settle)
+	if maxDelay > 0 && f.first.Add(maxDelay).Before(at) {
+		at = f.first.Add(maxDelay)
+	}
+	return at
+}
+
+// optSchedFamilies bounds the dirty table; past it every pending change
+// collapses into one whole-store entry.
+const optSchedFamilies = 1024
+
+type optSched struct {
+	pol      OptimizePolicy // the optimizer policy of every slice (Apply set)
+	settle   time.Duration
+	maxDelay time.Duration
+	duty     int // percent of wall time slices may take while work is deferred (0: no gap)
+	limit    int
+	now      func() time.Time
+	s        *Store
+
+	poke chan struct{} // a new pending family may be due before the runner's timer
+
+	mu        sync.Mutex
+	fams      map[optScope]*optFamily
+	all       *optFamily // the whole store: overflow, or reconstruction after open
+	running   bool
+	notBefore time.Time // duty gap or failure backoff
+	backoff   time.Duration
+	st        OptSchedStatus
+}
+
+// OptSchedStatus is the "optimize" member of GET /_zeros3/v1/maintenance.
+type OptSchedStatus struct {
+	Settle         string          `json:"settle"`
+	MaxDelay       string          `json:"max_delay"`
+	WorkBudget     int64           `json:"work_budget"`
+	DutyPercent    int             `json:"duty_percent,omitempty"`
+	Running        bool            `json:"running"`
+	PendingFams    int             `json:"pending_families"`
+	PendingWhole   bool            `json:"pending_whole_store,omitempty"`
+	PendingBytes   int64           `json:"pending_bytes"`
+	OldestPending  float64         `json:"oldest_pending_seconds"`
+	Slices         uint64          `json:"slices"`
+	Converged      uint64          `json:"converged"`       // slices that finished their scope's work
+	DeferredSlices uint64          `json:"deferred_slices"` // slices the work budget cut short
+	Failures       uint64          `json:"failures"`
+	SpaceDeferred  uint64          `json:"space_deferred"` // slices skipped at the free-space floor
+	Overflows      uint64          `json:"overflows"`      // dirty-table collapses into the whole store
+	MaxWaited      float64         `json:"max_waited_seconds"`
+	Last           *OptSliceReport `json:"last,omitempty"`
+}
+
+// OptSliceReport summarizes one slice.
+type OptSliceReport struct {
+	Started   time.Time  `json:"started"`
+	Seconds   float64    `json:"seconds"`
+	Families  int        `json:"families"`
+	Whole     bool       `json:"whole_store,omitempty"`
+	Waited    float64    `json:"waited_seconds"` // age of the oldest change the slice covered
+	Nodes     int        `json:"nodes"`
+	Changes   int        `json:"changes"`
+	Applied   int        `json:"applied"`
+	Retired   int        `json:"retired"`
+	Failed    int        `json:"failed"`
+	WorkBytes int64      `json:"work_bytes"`
+	Deferred  int        `json:"deferred"`
+	Pass      bool       `json:"maintenance_pass,omitempty"` // a reclaiming pass followed
+	Error     string     `json:"error,omitempty"`            // the slice's error, or its first failed publication
+	Reuse     *PlanReuse `json:"reuse,omitempty"`
+}
+
+func newOptSched(pol OptimizePolicy, settle, maxDelay time.Duration, duty int) *optSched {
+	pol.Apply = true
+	return &optSched{pol: pol, settle: settle, maxDelay: maxDelay, duty: duty, limit: optSchedFamilies, now: time.Now,
+		fams: map[optScope]*optFamily{}, poke: make(chan struct{}, 1)}
+}
+
+// wake makes the runner recompute when the next slice is due.
+func (q *optSched) wake() {
+	select {
+	case q.poke <- struct{}{}:
+	default:
+	}
+}
+
+// defaultServeOptimizePolicy is `zeros3 authority optimize -apply` with its defaults.
+func defaultServeOptimizePolicy() OptimizePolicy {
+	return OptimizePolicy{AuthPolicy: AuthPolicy{Order: "newest", MaxDepth: 2, MaxBases: 2, MinSaving: 0.10, Candidates: 4,
+		AllowRep: true, AllowDelta: true, Workers: 2, Apply: true}, Profile: "mixed", Algorithm: "global",
+		Discovery: "region", AnchorBytes: 8, Locality: []int{0, 32, 256}}
+}
+
+// attach starts recording commits; until a first slice covers it, the whole
+// store is due (pending work is not persisted across restarts).
+func (q *optSched) attach(s *Store) {
+	q.mu.Lock()
+	q.s = s
+	now := q.now()
+	q.all = &optFamily{first: now, last: now}
+	q.mu.Unlock()
+	s.optQ.Store(q)
+}
+
+func (q *optSched) note(ck string, n int64) {
+	sc := optScopeOf(ck)
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	now := q.now()
+	f := q.fams[sc]
+	if f == nil {
+		if len(q.fams) >= q.limit {
+			q.collapse()
+		}
+		f = &optFamily{first: now}
+		q.fams[sc] = f
+		defer q.wake()
+	}
+	f.last, f.bytes = now, f.bytes+n
+	if q.running {
+		if f.since.IsZero() {
+			f.since = now
+		}
+		f.sinceBytes += n
+	}
+}
+
+// collapse merges the table into the whole-store entry. Held: mu.
+func (q *optSched) collapse() {
+	q.st.Overflows++
+	for _, f := range q.fams {
+		q.all = mergeOptFamily(q.all, f)
+	}
+	clear(q.fams)
+}
+
+func mergeOptFamily(a, f *optFamily) *optFamily {
+	if a == nil {
+		c := *f
+		return &c
+	}
+	if f.first.Before(a.first) {
+		a.first = f.first
+	}
+	if f.last.After(a.last) {
+		a.last = f.last
+	}
+	a.bytes += f.bytes
+	if !f.since.IsZero() && (a.since.IsZero() || f.since.Before(a.since)) {
+		a.since = f.since
+	}
+	a.sinceBytes += f.sinceBytes
+	return a
+}
+
+// nextDue is when the next slice may start, if anything is pending.
+func (q *optSched) nextDue() (time.Time, bool) {
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	var at time.Time
+	found := false
+	consider := func(f *optFamily) {
+		if t := f.dueAt(q.settle, q.maxDelay); !found || t.Before(at) {
+			at, found = t, true
+		}
+	}
+	if q.all != nil {
+		consider(q.all)
+	}
+	for _, f := range q.fams {
+		consider(f)
+	}
+	if found && at.Before(q.notBefore) {
+		at = q.notBefore
+	}
+	// The runner's timer is real time; a test clock is translated to it.
+	return time.Now().Add(at.Sub(q.now())), found
+}
+
+// take selects the due work: the whole store when it is due, else every due
+// family, oldest first. It marks the slice running.
+func (q *optSched) take() (scopes []optScope, whole bool, oldest time.Time, ok bool) {
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	now := q.now()
+	if q.running || now.Before(q.notBefore) {
+		return nil, false, time.Time{}, false
+	}
+	if q.all != nil && q.all.due(now, q.settle, q.maxDelay) {
+		whole, oldest = true, q.all.first
+		for _, f := range q.fams {
+			if f.first.Before(oldest) {
+				oldest = f.first
+			}
+		}
+	} else {
+		type kv struct {
+			sc optScope
+			f  *optFamily
+		}
+		var due []kv
+		for sc, f := range q.fams {
+			if f.due(now, q.settle, q.maxDelay) {
+				due = append(due, kv{sc, f})
+			}
+		}
+		if len(due) == 0 {
+			return nil, false, time.Time{}, false
+		}
+		slices.SortFunc(due, func(a, b kv) int {
+			return cmp.Or(a.f.first.Compare(b.f.first), cmp.Compare(a.sc.Bucket, b.sc.Bucket), cmp.Compare(a.sc.Prefix, b.sc.Prefix))
+		})
+		oldest = due[0].f.first
+		for _, d := range due {
+			scopes = append(scopes, d.sc)
+		}
+	}
+	q.running = true
+	for _, f := range q.fams {
+		f.since, f.sinceBytes = time.Time{}, 0
+	}
+	if q.all != nil {
+		q.all.since, q.all.sinceBytes = time.Time{}, 0
+	}
+	return scopes, whole, oldest, true
+}
+
+// finish records a slice's outcome. A converged slice clears the families it
+// covered, except for changes that arrived while it ran.
+// optOutcome classifies a finished slice.
+type optOutcome int
+
+const (
+	optConverged optOutcome = iota // the scope's work is done
+	optDeferred                    // the work budget cut it short, or publication progressed past a failure
+	optFailed                      // an error: keep the work and back off
+	optStuck                       // publications failed and nothing was published: a deterministic re-plan of the same state would fail again
+)
+
+func (q *optSched) finish(scopes []optScope, whole bool, out optOutcome, took time.Duration, rep *OptSliceReport) {
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	q.running = false
+	q.st.Slices++
+	q.st.Last = rep
+	now := q.now()
+	q.st.MaxWaited = max(q.st.MaxWaited, rep.Waited)
+	clearFam := func(m map[optScope]*optFamily, sc optScope, f *optFamily) {
+		if f.since.IsZero() {
+			delete(m, sc)
+			return
+		}
+		f.first, f.bytes, f.since, f.sinceBytes = f.since, f.sinceBytes, time.Time{}, 0
+	}
+	switch out {
+	case optFailed:
+		q.st.Failures++
+		q.backoff = min(max(2*q.backoff, time.Minute), time.Hour)
+		q.notBefore = now.Add(q.backoff)
+	case optDeferred:
+		q.st.DeferredSlices++
+		if q.duty > 0 && q.duty < 100 {
+			q.notBefore = now.Add(took * time.Duration(100-q.duty) / time.Duration(q.duty))
+		}
+	default:
+		if out == optStuck {
+			q.st.Failures++
+		} else {
+			q.st.Converged++
+		}
+		q.backoff = 0
+		if whole {
+			if q.all != nil && !q.all.since.IsZero() {
+				q.all.first, q.all.bytes = q.all.since, q.all.sinceBytes
+			} else {
+				q.all = nil
+			}
+			for sc, f := range q.fams {
+				clearFam(q.fams, sc, f)
+			}
+		} else {
+			for _, sc := range scopes {
+				if f := q.fams[sc]; f != nil {
+					clearFam(q.fams, sc, f)
+				}
+			}
+		}
+	}
+	for _, f := range q.fams {
+		f.since, f.sinceBytes = time.Time{}, 0
+	}
+	if q.all != nil {
+		q.all.since, q.all.sinceBytes = time.Time{}, 0
+	}
+}
+
+func (q *optSched) status() OptSchedStatus {
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	st := q.st
+	st.Settle, st.MaxDelay, st.WorkBudget, st.DutyPercent, st.Running = q.settle.String(), q.maxDelay.String(), q.pol.WorkBudget, q.duty, q.running
+	now := q.now()
+	oldest := now
+	if q.all != nil {
+		st.PendingWhole, st.PendingBytes, oldest = true, q.all.bytes, q.all.first
+	}
+	for _, f := range q.fams {
+		st.PendingBytes += f.bytes
+		if f.first.Before(oldest) {
+			oldest = f.first
+		}
+	}
+	st.PendingFams, st.OldestPending = len(q.fams), now.Sub(oldest).Seconds()
+	return st
+}
+
+// optimizeDue runs one slice if work is due, then a reclaiming pass when the
+// slice converged after changing records.
+func (r *maintRunner) optimizeDue(ctx context.Context) bool {
+	q := r.sched
+	scopes, whole, oldest, ok := q.take()
+	if !ok {
+		return false
+	}
+	start := q.now()
+	rep := &OptSliceReport{Started: start, Families: len(scopes), Whole: whole, Waited: start.Sub(oldest).Seconds()}
+	if err := r.s.space.spare(r.s.root, 0, 2); err != nil {
+		q.mu.Lock()
+		q.running = false
+		q.st.SpaceDeferred++
+		q.notBefore = q.now().Add(time.Minute)
+		q.mu.Unlock()
+		return true
+	}
+	pol := q.pol
+	if !whole {
+		pol.scopes = scopes
+	}
+	t0 := time.Now()
+	or, err := r.s.AuthorityOptimize(ctx, pol)
+	took := time.Since(t0)
+	rep.Seconds = took.Seconds()
+	rep.Nodes, rep.Changes, rep.Applied, rep.Retired, rep.Failed = or.Nodes, len(or.Changes), or.Applied, or.Retired, or.Failed
+	rep.WorkBytes, rep.Deferred, rep.Reuse = or.WorkBytes, or.Deferred, or.Reuse
+	if err != nil {
+		rep.Error = err.Error()
+	} else if i := slices.IndexFunc(or.Changes, func(c OptimizeChange) bool { return strings.HasPrefix(c.Status, "failed") }); i >= 0 {
+		rep.Error = or.Changes[i].SHA[:12] + ": " + or.Changes[i].Status
+	}
+	out := optConverged
+	switch progressed := or.Applied+or.Retired > 0; {
+	case err != nil && ctx.Err() == nil:
+		out = optFailed
+	case err != nil, or.Deferred > 0, or.Failed > 0 && progressed:
+		out = optDeferred
+	case or.Failed > 0:
+		out = optStuck
+	}
+	rep.Pass = err == nil && or.Applied+or.Retired > 0
+	q.finish(scopes, whole, out, took, rep)
+	line, _ := json.Marshal(rep)
+	log.Printf("zeros3: optimize slice: %s", line)
+	if rep.Pass && ctx.Err() == nil {
+		r.pass(ctx)
+	}
+	return true
 }
 
 // =============================================================================
@@ -51699,7 +52173,10 @@ func runServe(args []string) {
 	repBuild := fs.String("representation-build", "inline", "when representations are built: inline (default; one exists when the PUT is acknowledged) or deferred (built by bounded background workers after the authoritative commit; the object is read through CDC until then, and unfinished work is abandoned at shutdown)")
 	repWorkers := fs.Int("representation-workers", 1, "deferred builds: concurrent background workers")
 	repQueueMax := fs.Int("representation-queue", repDeferMaxJobs, "deferred builds: maximum pending plus running builds; further requests are skipped, never blocked")
-	maintMode := fs.String("maintenance", "off", "online maintenance while serving: off (default), gc (unreachable files, orphan roots, dead packs), or all (gc plus repacking mostly dead packs); needs to be the only writing process")
+	maintMode := fs.String("maintenance", "off", "online maintenance while serving: off (default), gc (unreachable files, orphan roots, dead packs), all (gc plus repacking mostly dead packs), or optimize (all, plus the representation optimizer of `authority optimize -apply` on changed key families, in bounded slices); needs to be the only writing process")
+	optSettle := fs.Duration("optimize-settle", 10*time.Minute, "-maintenance optimize: optimize a key family once no version has arrived for this long")
+	optMaxDelay := fs.Duration("optimize-max-delay", time.Hour, "-maintenance optimize: optimize a family whose oldest unoptimized change is this old even if it never goes quiet (0: no bound)")
+	optWorkMiB := fs.Int64("optimize-work-mib", 256, "-maintenance optimize: content MiB one slice may analyse afresh; deferred work continues in later slices (0: unbounded)")
 	maintEvery := fs.Duration("maintenance-interval", time.Hour, "time between online maintenance passes (0: only when requested via POST /_zeros3/v1/maintenance)")
 	maintPacks := fs.Int("maintenance-max-source-packs", 8, "online maintenance: most packs retired or rewritten per pass")
 	maintRaw := fs.Bool("maintenance-recompress-raw", false, "screen and compress verified raw packs within the online rewrite budget")
@@ -51749,8 +52226,13 @@ func runServe(args []string) {
 	case "gc":
 		maintOpt.Repack = false
 	case "all":
+	case "optimize":
+		if *optSettle < 0 || *optMaxDelay < 0 || *optWorkMiB < 0 || *optWorkMiB > math.MaxInt64>>20 {
+			fmt.Fprintln(os.Stderr, "zeros3: serve: invalid -optimize-settle, -optimize-max-delay or -optimize-work-mib")
+			os.Exit(2)
+		}
 	default:
-		fmt.Fprintf(os.Stderr, "zeros3: serve: -maintenance: unknown mode %q (want off, gc or all)\n", *maintMode)
+		fmt.Fprintf(os.Stderr, "zeros3: serve: -maintenance: unknown mode %q (want off, gc, all or optimize)\n", *maintMode)
 		os.Exit(2)
 	}
 	maintOpt.MaxSourcePacks, maintOpt.MaxLivePercent, maintOpt.MaxDeletes, maintOpt.Wait = *maintPacks, *maintLive, *maintDeletes, *maintWait
@@ -51778,8 +52260,8 @@ func runServe(args []string) {
 	if *maintExpiryDays > 0 {
 		maintOpt.MultipartExpiry = &multipartExpiryRule{Bucket: *maintExpiryBucket, Prefix: *maintExpiryPrefix, Days: *maintExpiryDays}
 	}
-	if *maintRaw && (*maintMode != "all" || maintOpt.MaxRewriteBytes <= 0) {
-		fmt.Fprintln(os.Stderr, "zeros3: serve: -maintenance-recompress-raw requires -maintenance all and a positive rewrite budget")
+	if *maintRaw && (*maintMode != "all" && *maintMode != "optimize" || maintOpt.MaxRewriteBytes <= 0) {
+		fmt.Fprintln(os.Stderr, "zeros3: serve: -maintenance-recompress-raw requires -maintenance all or optimize and a positive rewrite budget")
 		os.Exit(2)
 	}
 	repSel, err := parseRepMode(*repFlag)
@@ -51829,7 +52311,13 @@ func runServe(args []string) {
 	}
 	if *maintMode != "off" {
 		maintWorkerCap.Store(int32(min(max(*maintWorkersN, 1), 64)))
-		if err := store.startMaintenance(maintOpt, *maintEvery, *maintKeep); err != nil {
+		var q *optSched
+		if *maintMode == "optimize" {
+			pol := defaultServeOptimizePolicy()
+			pol.WorkBudget = *optWorkMiB << 20
+			q = newOptSched(pol, *optSettle, *optMaxDelay, maintOpt.DutyPercent)
+		}
+		if err := store.startMaintenanceWith(maintOpt, *maintEvery, *maintKeep, q); err != nil {
 			log.Fatalf("zeros3: maintenance: %v", err)
 		}
 		log.Printf("zeros3: online maintenance %s every %s", *maintMode, *maintEvery)
@@ -84216,7 +84704,8 @@ type OptimizePolicy struct {
 	// WorkBudget bounds the content bytes a pass analyses afresh (features, estimates, encodings; 0: no
 	// bound). Work past it is deferred: the pass plans with what it has, and since finished work is cached,
 	// repeated bounded passes converge on the unbounded plan (DF24: a scheduler's unit of work).
-	WorkBudget int64 `json:"work_budget,omitempty"`
+	WorkBudget int64      `json:"work_budget,omitempty"`
+	scopes     []optScope // DF27: the union of these families (with Bucket and Prefix unset)
 }
 
 // rgProfiles are operating points, not universal constants: see testing-harnesses/next/b6.
@@ -84904,6 +85393,12 @@ func (e *rgEval) depthWalk(v int32, guard int) int {
 			d = max(d, bd+1)
 		}
 	}
+	if o.kind == rgKeep {
+		// DF27: publication checks a base's recorded depth (authCheckClosure), which stays put when the
+		// record's own bases later become shallower; a dependent planned on the shallower chain could
+		// never be published.
+		d = max(d, o.depth)
+	}
 	e.dep[v], e.depOK[v] = int8(d), true
 	return d
 }
@@ -85436,8 +85931,11 @@ func (s *Store) rgBuild(ctx context.Context, pol OptimizePolicy) (*rgGraph, erro
 	if blocked {
 		g.model.Block = 32 << 10
 	}
-	scoped := pol.Bucket != "" || pol.Prefix != ""
+	scoped := pol.Bucket != "" || pol.Prefix != "" || len(pol.scopes) > 0
 	inScope := func(bucket, key string) bool {
+		if len(pol.scopes) > 0 {
+			return slices.ContainsFunc(pol.scopes, func(sc optScope) bool { return bucket == sc.Bucket && strings.HasPrefix(key, sc.Prefix) })
+		}
 		return (pol.Bucket == "" || bucket == pol.Bucket) && strings.HasPrefix(key, pol.Prefix)
 	}
 	var outside []manifestV1
