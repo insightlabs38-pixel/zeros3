@@ -89424,11 +89424,11 @@ type rgPlanCache struct {
 	start   time.Time // entries used by this pass carry a later modification time
 	scanned bool
 	old     []rgPlanEnt
-	total   int64    // allocated bytes (st_blocks) of the entries
-	skipped int64    // bytes room refused this pass
+	total   int64 // allocated bytes (st_blocks) of the entries
+	skipped int64 // bytes room refused this pass
 	mu      sync.Mutex
 	used    map[string]bool // entries this pass read or wrote (timestamps may be coarse)
-	params  [32]byte // version, executable and generation policy
+	params  [32]byte        // version, executable and generation policy
 	st      PlanReuse
 }
 
@@ -90931,19 +90931,30 @@ func newRSIndex(p rsParams, feats [][]rsFeat, lvl []uint8) *rsIndex {
 	for _, f := range feats {
 		n += len(f)
 	}
-	x := &rsIndex{p: p, post: make([]rsPost, 0, n), dir: make([]uint32, 1<<16+1), feats: feats, lvl: lvl}
-	for v, fs := range feats {
+	x := &rsIndex{p: p, post: make([]rsPost, n), dir: make([]uint32, 1<<16+1), feats: feats, lvl: lvl}
+	// A counting sort on the top 16 bits builds the directory and leaves small buckets to sort: the
+	// fingerprints are uniform, so this is linear where one comparison sort of every posting was not.
+	for _, fs := range feats {
 		for _, f := range fs {
-			x.post = append(x.post, rsPost{f.h, int32(v)})
+			x.dir[f.h>>48+1]++
 		}
 	}
-	slices.SortFunc(x.post, func(a, b rsPost) int { return cmp.Or(cmp.Compare(a.h, b.h), cmp.Compare(a.node, b.node)) })
-	j := 0
-	for b := range x.dir {
-		for j < len(x.post) && int(x.post[j].h>>48) < b {
-			j++
+	for b := 1; b < len(x.dir); b++ {
+		x.dir[b] += x.dir[b-1]
+	}
+	next := slices.Clone(x.dir[:1<<16])
+	for v, fs := range feats {
+		for _, f := range fs {
+			b := f.h >> 48
+			x.post[next[b]] = rsPost{f.h, int32(v)}
+			next[b]++
 		}
-		x.dir[b] = uint32(j)
+	}
+	for b := range 1 << 16 {
+		bucket := x.post[x.dir[b]:x.dir[b+1]]
+		if len(bucket) > 1 {
+			slices.SortFunc(bucket, func(a, b rsPost) int { return cmp.Or(cmp.Compare(a.h, b.h), cmp.Compare(a.node, b.node)) })
+		}
 	}
 	return x
 }
@@ -90956,9 +90967,23 @@ func (x *rsIndex) Bytes() int64 {
 func (x *rsIndex) postings(h uint64) []rsPost {
 	b := h >> 48
 	ps := x.post[x.dir[b]:x.dir[b+1]]
-	i := sort.Search(len(ps), func(k int) bool { return ps[k].h >= h })
-	j := i + sort.Search(len(ps)-i, func(k int) bool { return ps[i+k].h > h }) // O(log n) for common fingerprints
-	return ps[i:j]
+	i, j := 0, len(ps) // first posting >= h
+	for i < j {
+		if m := int(uint(i+j) >> 1); ps[m].h < h {
+			i = m + 1
+		} else {
+			j = m
+		}
+	}
+	k := len(ps) // first posting > h: O(log n) for common fingerprints
+	for j := i; j < k; {
+		if m := int(uint(j+k) >> 1); ps[m].h <= h {
+			j = m + 1
+		} else {
+			k = m
+		}
+	}
+	return ps[i:k]
 }
 
 func rsHolds(ps []rsPost, u int32) bool {

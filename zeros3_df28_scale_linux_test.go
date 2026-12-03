@@ -7,6 +7,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"runtime/pprof"
 	"strconv"
 	"strings"
 	"testing"
@@ -41,6 +42,12 @@ func TestDF28Scale(t *testing.T) {
 			l.reclaim()
 			l.offline(func() {}) // a fresh process: no in-memory state survives
 			run := func(mode string, p OptimizePolicy) {
+				if f := os.Getenv("ZEROS3_DF28_PROFILE"); f != "" && mode == "unchanged" {
+					out, err := os.Create(f)
+					mustOK(t, err)
+					mustOK(t, pprof.StartCPUProfile(out))
+					defer func() { pprof.StopCPUProfile(); out.Close() }()
+				}
 				cpu, t0 := fb13CPU(), time.Now()
 				rd0 := df28ReadBytes()
 				rep, err := l.s.AuthorityOptimize(context.Background(), df24Policy(p))
