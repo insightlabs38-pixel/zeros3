@@ -30,7 +30,7 @@ for f, split in (("clib.jsonl", "dev"), ("clib_holdout.jsonl", "holdout")):
         if r.get("lane") == "clib" and r["train"] == "all" and r["code"] == "all" and r["lib_bytes"] in (1048576,):
             add(r["family"], split, "pack-scope 1 MiB COVER dict, 1 copy", "research CLIB, format change", r["total_records_lib"], "block", f)
             add(r["family"], split, "pack-scope 1 MiB COVER dict, 2 copies", "research CLIB, format change", r["total_records_lib"] + r["lib_stored"], "block", f)
-ctl = J("controls.jsonl") or J("controls.partial.jsonl")
+ctl = J("controls.jsonl")
 best = {}
 for r in ctl:
     k = (r["family"], r["contract"])

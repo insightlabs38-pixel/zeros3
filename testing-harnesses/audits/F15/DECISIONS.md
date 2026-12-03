@@ -19,7 +19,10 @@ chunks coded by the engine's LZRC in the engine's block layout, framing excluded
 
 Versioned families are served best by the engine's delta lane (def-archive cold pack, patch v3 / prototype):
 ts-js 1,660,450 / 1,613,388, esb-elf 5,690,916 / 5,690,916, can-json 450,605 / 445,243, rollup-node 1,496,699 /
-1,496,699. bert, rnd and tgz are within 1% of every contract (no structure to share). Outside the cold pack, a
+1,496,699. Whole-object pairwise controls without block access (`raw/controls.jsonl`) show what is left there:
+ts-js lzma9e conditional on the previous version 1,162,045 (zstd-19 patch-from 1,201,774), esb-elf 4,837,282
+(5,372,666), so the residual for versions lies in the delta lane's own coding, not in shared context. bert, rnd and
+tgz are within 1% of every contract (no structure to share). Outside the cold pack, a
 small-object store also pays its metadata: npmA manifests 733,962 B stored and journal 915,073 B against a
 3,185,177 B cold pack (F15-005), and 64-160 B per record of block-table and pack framing (F15-006).
 
@@ -36,6 +39,7 @@ amplification). On the research contract (framing excluded) a 1 MiB dictionary p
 |---|---|---|---|---|---|---|
 | COVER selection of the 32 KiB cold dictionary + trial admission (patch v3, F15-001) | dev -1.29 MB (16 stores), holdout -1.40 MB (-2.57%), jsonA -39% | +7-38% rebalance CPU (noisy, bounded: 4 MiB sample, 32 x 16 KiB trial); no format, reader or lifecycle change | any cold pack; binB +0.06-0.09% (F15-002) | real engine, frozen holdout, verify -deep, old-binary read, unit + mutation tests, targeted suite PASS; root suite NOT RUN | legacy sampling; COVER k/d per pack (-0.2% to -2.6%, F15-I019); zstd-19 trained dictionary is 8.7% smaller on jsonA (entropy tables, F15-I018) | INTEGRATE_CANDIDATE |
 | Pack dictionary above 32 KiB, size by trial (F15-004, prototype F15-X) | 256 KiB cap: further -3.48 MB over 22 stores (jsonB -27%, can-json -16.5%, ts-js -8.8%, npmA -8.4%); 1 MiB research codec on holdout -4% to -47% | format change (codec-7 length rule; 1 MiB needs multi-record dictionaries or a larger record limit); store feature flag needed (an old binary reports every chunk missing); prime 7-37 ms per pack open; dictionary copied into the window per block read; encode CPU up to 3x on binB at 1 MiB | packs over ~2 MiB of related records | research codec with fresh-process decode + damage refusal on frozen holdout; engine prototype on all 22 stores with verify -deep and a delete/prune/gc/repack lifecycle test | solid groups (needs whole-unit reads), out-of-sample library (refuted) | DEEPEN (F16) |
+| Dictionary window pool for LZRC reads (F15-012) | full-decode CPU -0% to -22% on current-format stores; removes the extra decode CPU of larger dictionaries | one pooled window (dictionary + 64 KiB) per concurrent reader per cached dictionary; no format change | cold reads | real engine, 9 store pairs x 5 runs, verify -deep, race and mutation-checked unit test, targeted suite PASS; root suite NOT RUN | two-segment window in the decoder (hot-loop branch) | INTEGRATE_CANDIDATE |
 | Persistent collection library, out of sample (F15-003) | none: loses to the pack's own 32 KiB dictionary on all 3 holdout collections | shared-base retention, replication, generations | - | holdout, frozen | pack-scope dictionary | REJECT |
 | Solid 1 MiB groups (F15-008) | npmA -40%, jsonB -69% vs 32 KiB COVER | 6-86x read amplification | whole-object reads only | research, holdout | pack dictionaries | HOLD (F17 archive class) |
 | Metadata coding: journal segments, manifest dictionary (F15-005) | npmA about -1.4 MB of a 5.1 MB store | journal format change, manifest record codec | small-object stores | measured compressibility, no prototype | binary manifests | DEEPEN (F16) |

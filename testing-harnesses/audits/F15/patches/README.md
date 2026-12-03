@@ -70,3 +70,23 @@ pack dictionaries should get the same selection (not measured here).
 - Tests: `TestF15XBigDictLifecycle` (a cold pack gets a 256 KiB dictionary; after deleting half the objects,
   pruning history, gc and a cold repack, the large-dictionary pack is retired, survivors read exactly, verify
   -deep passes); `go test -run 'TestF15|TestDF23'` PASS (`raw/big_targeted.txt`). Root suite, race, fuzz: NOT RUN.
+
+# F15-dict-window-pool.patch (reader only, no format change)
+
+- Base: e8e86c5; sha256 7b7cceca93bd6d9217e98dff9ee985710d77226ac78fa2c92c21186b3583fc60. Applies alone, on top of
+  F15-cover-cold-dict.patch, and on top of both earlier patches (checked with `git apply --check`).
+- Change: a decoded LZRC pack dictionary (`packDictValue`, already cached per pack) carries a `sync.Pool` of decode
+  windows whose prefix holds the dictionary. `lzrcDecode` writes only past its start, so `decodeBlock` takes a
+  window, decodes, copies the block out and returns the window, instead of copying the dictionary into a fresh
+  window per block (and allocating one per record). DEFLATE and dictionary-less reads are unchanged.
+- Evidence (`raw/decode_timing_pool0.txt`, `verify -deep` CPU, medians of 5 on a shared host): jsonA 0.15 -> 0.12 s,
+  npmA 0.57 -> 0.49 (patch v3 store 0.60 -> 0.47), jsonB 0.57 -> 0.45, npmB 0.70 -> 0.64, binA 1.19 -> 1.08,
+  esb-elf 2.30 -> 2.29. With the F15-X prototype's 256 KiB dictionaries the gain is larger (npmA 0.80 -> 0.44,
+  jsonB 0.72 -> 0.32, `raw/decode_timing_pool.txt`). All stores `verify -deep` with the patched binary.
+- Tests (`raw/pool_targeted.txt`): new `TestF15DictWindowPool` (pool path equals the copy path, a damaged block
+  is refused and leaves the pooled prefix intact, 8 goroutines decoding one cached dictionary agree) PASS, also
+  with `-race`; mutation check: a window pool without the dictionary prefix, or one cleared on return, fails it.
+  Targeted `go test -run 'TestDF23|Dict|Native|Cold|Rebalance|Tier|Recompress|Repack|Range'` PASS (266 s).
+  Root suite NOT RUN; fuzz not added.
+- Missing gates: root suite, review at the live development head, memory review (one pooled window of
+  dictionary + 64 KiB per concurrent reader per cached dictionary; the cache holds 64 dictionaries).

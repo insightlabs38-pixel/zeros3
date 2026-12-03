@@ -177,7 +177,19 @@ npmA	dev	external best dict: zstd19-blk64 dict 1048576	external control	2615716	
 npmA	dev	external best solid: lzma9e	external control	1240416	whole family	controls.jsonl	
 binA	dev	external best obj: lzma6bcj	external control	5592985	object	controls.jsonl	
 binA	dev	external best blk64: lzma6bcj	external control	6084225	block	controls.jsonl	
-binA	dev	external best dict: zstd19-blk64 dict 114688	external control	6501152	block	controls.jsonl	
+binA	dev	external best dict: zstd19-blk64 dict 1048576	external control	6290515	block	controls.jsonl	
+binA	dev	external best solid: lzma9e	external control	5373561	whole family	controls.jsonl	
+ts-js	dev	external best obj: lzma9e	external control	4429771	object	controls.jsonl	
+ts-js	dev	external best blk64: ppmd6	external control	5537343	block	controls.jsonl	
+ts-js	dev	external best cond: lzma9e-conditional(prev)	external control	1162045	previous version	controls.jsonl	
+ts-js	dev	external best solid: lzma9e	external control	1161846	whole family	controls.jsonl	
+esb-elf	dev	external best obj: lzma6bcj	external control	12763071	object	controls.jsonl	
+esb-elf	dev	external best blk64: lzma6bcj	external control	14255534	block	controls.jsonl	
+esb-elf	dev	external best cond: lzma9e-conditional(prev)	external control	4837282	previous version	controls.jsonl	
+esb-elf	dev	external best solid: lzma9e	external control	4846157	whole family	controls.jsonl	
+bert	dev	external best obj: brotli11	external control	16256767	object	controls.jsonl	
+bert	dev	external best blk64: lzma6	external control	16417753	block	controls.jsonl	
+bert	dev	external best solid: lzma9e	external control	16308219	whole family	controls.jsonl	
 npmA	dev	manifests in hot pack (DEFLATE each)	engine metadata	733962	record	meta.jsonl	
 npmA	dev	manifests LZRC + COVER 32 KiB	research metadata	248789	record	meta.jsonl	
 jsonA	dev	manifests in hot pack (DEFLATE each)	engine metadata	166341	record	meta.jsonl	

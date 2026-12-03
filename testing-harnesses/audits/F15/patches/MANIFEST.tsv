@@ -1,0 +1,4 @@
+patch	base	sha256	kind	status
+F15-cover-cold-dict.patch	e8e86c5	5f3e88f056858e71163db1a9f1e84a8c11c25026a78a041056a0fe69ea91215b	engine, no format change	INTEGRATE_CANDIDATE
+F15-dict-window-pool.patch	e8e86c5	7b7cceca93bd6d9217e98dff9ee985710d77226ac78fa2c92c21186b3583fc60	engine reader, no format change	INTEGRATE_CANDIDATE
+F15-X-big-native-dict.patch	e8e86c5 + F15-cover-cold-dict.patch	7131e7f1c20dc219d5651b6b5c688d4d24269b3280a4b418449c1606e182775a	research prototype, format change	NOT A CANDIDATE (DEEPEN in F16)

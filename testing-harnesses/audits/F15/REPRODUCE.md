@@ -41,6 +41,11 @@ reads: `zeros3-e8e86c5 verify -store <patched store> -deep` (patch v3: ok; proto
 prototype tests: in `$W/big`, `go test -run 'TestF15|TestDF23' .`. `code/cold_repack.sh` is the DF25 repack
 method kept for comparison (F15-011).
 
+Decode CPU (F15-012): build `zeros3-pool0` from e8e86c5 + `patches/F15-dict-window-pool.patch`, then time
+`verify -store <store> -deep` five times per binary and store with bash `time` (user + sys), as recorded in
+`raw/decode_timing_pool0.txt` (current format) and `raw/decode_timing_pool.txt` (prototype stores, binary from all
+three patches). The pool patch's test: `go test -run TestF15DictWindowPool .` (also with `-race`).
+
 ## 4. Research contracts
 ```
 W=$W code/run_prime.sh                                         # raw/prime.jsonl (dev modes)
@@ -60,10 +65,9 @@ $W/venv/bin/python -I code/controls.py $W/corpus $W/raw/controls.jsonl jsonA,npm
 $W/venv/bin/python -I code/controls.py $W/corpus $W/raw/controls.jsonl ts-js,esb-elf obj,blk64,cond,solid
 F15_DIR=$W/clib/npmA-32768-all-all $W/bin/clib.test -test.run TestF15ClibDumpLib     # writes lib.raw
 $W/venv/bin/python -I code/controls_ppmd.py $W/corpus npmA $W/clib/npmA-32768-all-all/lib.raw  # raw/ppmd_prime.jsonl
+$W/venv/bin/python -I code/controls.py $W/corpus $W/raw/controls.jsonl bert obj,blk64,solid   # 126 rows in all
 python3 -I code/headroom.py raw                                # raw/headroom.tsv and the DECISIONS.md table
 ```
-`raw/controls.partial.jsonl` holds the rows finished at close (bert and part of the versioned lanes were
-still running); no claim in this audit rests on the missing rows.
 
 ## Code manifest
 | file | role |
