@@ -6,7 +6,7 @@ package main
 // Phases: ingest N objects with W concurrent writers; churn (overwrite every even key with new content,
 // delete every key = 1 mod 4); maintenance keeping history; prune history and reclaim; verify.
 // Env: F16_SYS engine|ot, F16_STORE, F16_OUT, F16_N (default 20000), F16_WRITERS (default 1),
-// F16_SIZE (default 1000), F16_OT_CODEC/F16_OT_VBLOCK/F16_OT_DICT as for TestF16OTCost.
+// F16_SIZE (default 1000), F16_OT_CODEC/F16_OT_VBLOCK/F16_OT_DICT/F16_OT_KEEPLOG as for TestF16OTCost.
 
 import (
 	"bytes"
@@ -119,7 +119,8 @@ func TestF16Churn(t *testing.T) {
 		}
 		opt.ValueBlock = otEnvInt("F16_OT_VBLOCK", opt.ValueBlock)
 		opt.Dict = os.Getenv("F16_OT_DICT") == "1"
-		rec["ot"] = map[string]any{"codec": os.Getenv("F16_OT_CODEC"), "vblock": opt.ValueBlock, "dict": opt.Dict}
+		opt.KeepLog = os.Getenv("F16_OT_KEEPLOG") == "1" // retain body-free mutation history (as the engine journal)
+		rec["ot"] = map[string]any{"codec": os.Getenv("F16_OT_CODEC"), "vblock": opt.ValueBlock, "dict": opt.Dict, "keeplog": opt.KeepLog}
 		st, err := otOpen(dir, opt)
 		if err != nil {
 			t.Fatal(err)

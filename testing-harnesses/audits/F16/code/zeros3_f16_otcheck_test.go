@@ -164,7 +164,7 @@ func otCheckErr(s *otStore, m otModel) error {
 
 // TestF16OTModel drives random operations against the reference model.
 func TestF16OTModel(t *testing.T) {
-	for seed := range uint64(6) {
+	for seed := range uint64(8) {
 		t.Run(fmt.Sprint(seed), func(t *testing.T) {
 			r := rand.New(rand.NewPCG(seed, 16))
 			dir := t.TempDir()
@@ -176,6 +176,9 @@ func TestF16OTModel(t *testing.T) {
 				opt.KeepLog = true
 			}
 			opt.Dict = seed >= 2
+			if seed >= 6 {
+				opt.ValueBlock = 0 // OT-1b direct records
+			}
 			s, err := otOpen(dir, opt)
 			if err != nil {
 				t.Fatal(err)
@@ -366,9 +369,12 @@ func TestF16OTCrash(t *testing.T) {
 // TestF16OTDamage checks that damaged files are refused or reported, never served as good data
 // and never resolved by falling back to an older version.
 func TestF16OTDamage(t *testing.T) {
-	build := func(t *testing.T) (string, otOptions, otModel) {
+	build := func(t *testing.T, direct ...bool) (string, otOptions, otModel) {
 		dir := t.TempDir()
 		opt := otTestOpts()
+		if len(direct) > 0 {
+			opt.ValueBlock, opt.Dict, opt.Codec = 0, true, otCodecLZRC
+		}
 		s, err := otOpen(dir, opt)
 		if err != nil {
 			t.Fatal(err)
@@ -408,8 +414,44 @@ func TestF16OTDamage(t *testing.T) {
 		}
 		defer s.Close()
 		r := s.runs[0]
-		return r.path, &otRun{vals: r.vals, metas: r.metas}
+		return r.path, &otRun{vals: r.vals, metas: r.metas, vstart: r.vstart, vend: r.vend}
 	}
+	t.Run("value-direct", func(t *testing.T) {
+		dir, opt, m := build(t, true)
+		p, r := newestRun(t, dir)
+		if len(r.vals) != 0 || r.vend <= r.vstart {
+			t.Fatalf("direct run has %d value blocks, section %d..%d", len(r.vals), r.vstart, r.vend)
+		}
+		for _, off := range []int64{r.vstart + 3, (r.vstart + r.vend) / 2, r.vend - 2} {
+			flip(t, p, off)
+		}
+		s, err := otOpen(dir, opt)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer s.Close()
+		bad := 0
+		for k := range m {
+			want, ok := m.current(k)
+			_, got, err := s.Get("b", k)
+			if errors.Is(err, errOTCorrupt) {
+				bad++
+				continue
+			}
+			if ok && (err != nil || !bytes.Equal(got, want)) {
+				t.Fatalf("%s served wrong data: %v", k, err)
+			}
+		}
+		if bad == 0 {
+			t.Fatal("damage not detected on read")
+		}
+		if _, _, err := s.Verify(); !errors.Is(err, errOTCorrupt) {
+			t.Fatalf("verify: %v", err)
+		}
+		if _, err := s.Compact(otRetention{}); !errors.Is(err, errOTCorrupt) {
+			t.Fatalf("compaction over damaged record: %v", err)
+		}
+	})
 
 	t.Run("value-block", func(t *testing.T) {
 		dir, opt, m := build(t)

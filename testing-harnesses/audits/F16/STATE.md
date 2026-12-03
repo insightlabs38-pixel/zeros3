@@ -3,7 +3,7 @@
 - Batch: F16 Alternative storage-engine architectures
 - State: **active** (claimed 2026-12-03T21:57:50Z)
 - Run token: c397eaba04755fa9912d4555523aac7d
-- Lease-until: 2026-12-03T23:28:52Z
+- Lease-until: 2026-12-03T23:38:03Z
 - Audit branch tip at claim: baf3665 (F15 close: LIMITED)
 - Predecessor: F15 closed LIMITED at baf3665 (terminal close verified on remote)
 - Primary source pin: 89cf2f4 (DF29 close, DF29_EFFECTIVE); tested engine c30620a, zeros3.go blob 3aaf67c identical at both
@@ -26,7 +26,11 @@
 - Frozen holdout (raw/holdout/, code/sumholdout.py): C1 PASS on H-npm (OT-1 lzrc-perobj-dict 12,877,824 vs engine cold v1 26,054,656, -50.6%; vs cold binary lane -45.7%; GET p50 0.93x), FAIL on H-json (a 15.8 MB bundle, D1: -7.4%);
   supplementary H-json2 PASS (-24.9% / -20.8%, GET 0.98x). C2 PASS H-npm (-41.6%), FAIL H-json (-2.3%), H-json2 PASS (-20.2%). C3 PASS (H-ver -2.6%).
   C4 FAIL (64 KiB blocks save 11-17% more but GET p50 4.4-35x). C5 PASS (every GET SHA-256 matched, every store verified).
-- Churn N=20000 (1 and 16 writers, engine and OT-1) running.
+- Churn N=20000 (raw/churn.jsonl): after prune engine 35.4 MB (journal 18.3 MB, raw/churn-engine-breakdown.txt), OT-1 8.9 MB (no history kept);
+  ingest device writes engine 10.2 / 3.7 KB per PUT (1 / 16 writers), OT-1 5.2 / 2.6 KB; wall equal at 16 writers.
+- OT-1b direct records (code change after the holdout; model seeds 6-7 and damage test value-direct pass). Post-holdout runs (code/run_post.sh) in progress:
+  OT-1b, history archive cost (61-70 B/mutation), SQLite control (318-970 B/object overhead).
+- Drafts: IDEAS.md, DECISIONS.md, METHOD.md, REPRODUCE.md.
 
 ## Decisions (owner away)
 - Baseline 89cf2f4 (latest closed DF batch); DF30 is provisional and not used.
@@ -34,4 +38,4 @@
 - External controls: none installed yet.
 
 ## Next step
-Holdout runs and churn N=20000 in progress; then FINDINGS, IDEAS, decision table, README/METHOD/REPRODUCE and close.
+Finish post-holdout runs (200K OT-1b, SQLite 200K, churn with history), engine delta lane on H-ver (record only), FINDINGS, README, close.

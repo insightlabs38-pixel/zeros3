@@ -73,6 +73,7 @@ const (
 	otFlagTomb    = 1
 	otFlagInline  = 2
 	otFlagChunked = 4
+	otFlagDirect  = 8 // run row: inline body is its own coded record (off, stored, codec in the row)
 )
 
 var otCastagnoli = crc32.MakeTable(crc32.Castagnoli)
@@ -84,7 +85,7 @@ var errOTNotFound = errors.New("ot: not found")
 // or row, so a store can be reopened with other options).
 type otOptions struct {
 	InlineMax   int   // objects up to this size are stored inline in run value sections
-	ValueBlock  int   // logical bytes per value block
+	ValueBlock  int   // logical bytes per value block; 0 = direct records (OT-1b, see otFlagDirect)
 	MetaBlock   int   // logical bytes per meta block
 	Codec       byte  // value and meta block codec (and blob chunk codec)
 	Dict        bool  // value blocks of a run share a sampled 32 KiB dictionary (as the engine's packs)
@@ -195,6 +196,10 @@ func otEncodeRow(dst []byte, prev []byte, r *otRow, inlineBody bool) []byte {
 	switch {
 	case r.flags&otFlagInline != 0 && inlineBody:
 		dst = append(dst, r.value...) // length is size
+	case r.flags&otFlagInline != 0 && r.flags&otFlagDirect != 0:
+		dst = binary.AppendUvarint(dst, uint64(r.boff))
+		dst = binary.AppendUvarint(dst, uint64(r.stored))
+		dst = append(dst, r.codec)
 	case r.flags&otFlagInline != 0:
 		dst = binary.AppendUvarint(dst, uint64(r.vblk))
 		dst = binary.AppendUvarint(dst, uint64(r.voff))
@@ -301,6 +306,11 @@ func otDecodeRow(d *otReader, prev []byte, inlineBody bool) (*otRow, error) {
 				return nil, errOTCorrupt
 			}
 			r.value = slices.Clone(d.take(uint64(r.size)))
+		case r.flags&otFlagInline != 0 && r.flags&otFlagDirect != 0:
+			r.boff, r.stored = int64(d.uv()), uint32(d.uv())
+			if x := d.take(1); x != nil {
+				r.codec = x[0]
+			}
 		case r.flags&otFlagInline != 0:
 			r.vblk, r.voff = int(d.uv()), int(d.uv())
 		case r.flags&otFlagChunked != 0:
@@ -571,6 +581,8 @@ type otRun struct {
 	tail   [32]byte // sha256 of index || bloom || footer[:64]
 	rows   int
 	vbytes int64 // stored value-section bytes
+	vstart int64 // value section [vstart, vend)
+	vend   int64
 	mbytes int64 // stored meta-section bytes
 	dict   *otDict
 	dref   []otBlockRef
@@ -613,6 +625,7 @@ type otRunWriter struct {
 	metas    []otBlockRef
 	vbuf     []byte
 	vdedup   map[[32]byte][2]int // sha -> (block, offset) of an identical body in this run
+	ddedup   map[[32]byte]otRow  // direct mode: sha -> row holding the record location
 	rows     []*otRow
 	keys     [][]byte
 	minSeq   uint64
@@ -635,7 +648,7 @@ func otNewRunWriter(path string, opt otOptions, d *otDict) (*otRunWriter, error)
 	if err != nil {
 		return nil, err
 	}
-	w := &otRunWriter{opt: opt, f: f, path: path, vdedup: map[[32]byte][2]int{}, minSeq: ^uint64(0)}
+	w := &otRunWriter{opt: opt, f: f, path: path, vdedup: map[[32]byte][2]int{}, ddedup: map[[32]byte]otRow{}, minSeq: ^uint64(0)}
 	if _, err := f.Write(otWriteHeader(otRunMagic)); err != nil {
 		f.Close()
 		return nil, err
@@ -682,7 +695,30 @@ func (w *otRunWriter) flushValues() error {
 // add appends one row (rows must arrive in otRowLess order).
 func (w *otRunWriter) add(r *otRow) error {
 	c := *r
-	if c.flags&otFlagInline != 0 && c.flags&otFlagTomb == 0 {
+	c.flags &^= otFlagDirect
+	if c.flags&otFlagInline != 0 && c.flags&otFlagTomb == 0 && w.opt.ValueBlock == 0 {
+		// direct record: no value index entry; the row carries the location and the object
+		// SHA-256 in the row (authenticated by its meta block) verifies the decoded body
+		c.flags |= otFlagDirect
+		if loc, ok := w.ddedup[c.sha]; ok {
+			c.boff, c.stored, c.codec = loc.boff, loc.stored, loc.codec
+			w.stats.InlineDup++
+		} else {
+			codec, stored := otEncode(w.opt.Codec, c.value)
+			if w.dc != nil {
+				codec, stored = w.dc.encode(w.opt.Codec, c.value)
+			}
+			if _, err := w.f.Write(stored); err != nil {
+				return err
+			}
+			c.boff, c.stored, c.codec = w.off, uint32(len(stored)), codec
+			w.off += int64(len(stored))
+			w.ddedup[c.sha] = otRow{boff: c.boff, stored: c.stored, codec: c.codec}
+			w.stats.Inline++
+			w.stats.ValueLogical += int64(len(c.value))
+		}
+		c.value = nil
+	} else if c.flags&otFlagInline != 0 && c.flags&otFlagTomb == 0 {
 		if loc, ok := w.vdedup[c.sha]; ok {
 			c.vblk, c.voff = loc[0], loc[1]
 			w.stats.InlineDup++
@@ -903,13 +939,40 @@ func otOpenRun(path string, no uint64, want [32]byte) (*otRun, error) {
 			return nil, fmt.Errorf("%w: run %d dictionary stream", errOTCorrupt, no)
 		}
 	}
+	r.vstart = otHeaderSize
+	for _, b := range r.dref {
+		r.vstart += int64(b.stored)
+	}
+	r.vend = idxOff
+	if len(r.metas) > 0 {
+		r.vend = r.metas[0].off
+	}
 	for _, b := range r.vals {
 		r.vbytes += int64(b.stored)
+	}
+	if len(r.vals) == 0 {
+		r.vbytes = r.vend - r.vstart
 	}
 	for _, b := range r.metas {
 		r.mbytes += int64(b.stored)
 	}
 	return r, nil
+}
+
+// readDirect reads and decodes a direct inline record; the caller checks the object SHA-256.
+func (r *otRun) readDirect(row *otRow) ([]byte, error) {
+	if row.boff < r.vstart || row.boff+int64(row.stored) > r.vend || row.size > otMaxWalRec {
+		return nil, fmt.Errorf("%w: run %d direct record bounds", errOTCorrupt, r.no)
+	}
+	buf := make([]byte, row.stored)
+	if _, err := r.f.ReadAt(buf, row.boff); err != nil {
+		return nil, err
+	}
+	v, err := otDecodeDict(row.codec, buf, int(row.size), r.dict)
+	if err != nil || len(v) != int(row.size) {
+		return nil, fmt.Errorf("%w: run %d direct record at %d", errOTCorrupt, r.no, row.boff)
+	}
+	return v, nil
 }
 
 func (r *otRun) readBlock(b *otBlockRef) ([]byte, error) {
@@ -1823,6 +1886,11 @@ func (s *otStore) body(row *otRow, run *otRun, off, n int64) ([]byte, error) {
 		var v []byte
 		if run == nil {
 			v = row.value
+		} else if row.flags&otFlagDirect != 0 {
+			var err error
+			if v, err = run.readDirect(row); err != nil {
+				return nil, err
+			}
 		} else {
 			ck := strconv.FormatUint(run.no, 10) + "/v" + strconv.Itoa(row.vblk)
 			var blk []byte
@@ -2359,6 +2427,15 @@ func (s *otStore) Compact(ret otRetention) (otCompactReport, error) {
 			var sum [32]byte
 			copy(sum[:], r.key[1:])
 			r = *chunkRow[sum]
+		} else if r.flags&otFlagInline != 0 && r.flags&otFlagTomb == 0 && r.flags&otFlagDirect != 0 {
+			v, err := sr.run.readDirect(&r)
+			if err != nil {
+				return rep, err
+			}
+			if sha256.Sum256(v) != r.sha {
+				return rep, fmt.Errorf("%w: inline body during compaction", errOTCorrupt)
+			}
+			r.value = v
 		} else if r.flags&otFlagInline != 0 && r.flags&otFlagTomb == 0 {
 			ck := fmt.Sprint(sr.run.no, "/", r.vblk)
 			blk, ok := vcache[ck]

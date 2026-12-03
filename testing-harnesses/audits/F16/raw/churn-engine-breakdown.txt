@@ -1,0 +1,10 @@
+# engine store after TestF16Churn (F16_SYS=engine, N=20000, 1 writer) maintenance with prune; a repeat of the
+# raw/churn.jsonl run with the same parameters (its record: churn-breakdown-run.jsonl, allocation 35,418,112 as in
+# churn.jsonl). Per top-level entry: apparent bytes, st_blocks*512
+journal 18346012 18354176   (visibility.log 18,341,404 + visibility.ack 4,608)
+packs 17049812 17051648
+tiers 208 8192
+FORMAT.json 143 4096
+segments.lock 0 0
+LOCK 0 0
+# live after churn: 15,000 keys, 15,066,513 logical bytes; mutations recorded: 20,000 puts + 10,000 overwrites + 5,000 deletes
