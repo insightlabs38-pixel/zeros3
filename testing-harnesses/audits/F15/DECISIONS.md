@@ -49,8 +49,10 @@ amplification). On the research contract (framing excluded) a 1 MiB dictionary p
    (holdout accepted), engine prototype to 256 KiB (22 stores), research codec at 1 MiB (holdout accepted).
    Falsifiers: (a) the gain vanishing when packs are rebuilt from small incremental batches (pack size below
    ~2 MiB of related data); (b) read tail latency of the first block per pack open above budget once the
-   dictionary is 1 MiB (prime 7-37 ms measured in a contended process); (c) two-copy durability cost making the
-   ladder pick 32 KiB on most production packs.
+   dictionary is 1 MiB (prime 7-37 ms measured in a contended process; full-decode CPU of 256 KiB dictionaries
+   measured +8% to +65% with a per-block dictionary copy and at or below the 32 KiB copy path with the window
+   pool, `raw/decode_timing_pool.txt`); (c) two-copy durability cost making the ladder pick 32 KiB on most
+   production packs.
 2. **Metadata as a coded stream**: journal sealed in compressed segments and manifests coded with a shared
    context; untested as a format, measured as compressibility only. Falsifier: recovery, audit or replication
    requirements that need record-level raw journal access.
@@ -69,8 +71,9 @@ the absence of a collection-wide phrase graph; for versions the delta lanes alre
   digest over the concatenation) so `maxPackedChunkBytes` buffers stay valid; the block header's dictionary
   digest names the concatenation. A new store feature (as `packBlockedFeature` does) makes older binaries refuse
   the store instead of reporting chunks missing (observed on the prototype store, `raw/big_oldbinary_verify.txt`).
-- Reader: cache the decoded dictionary and model per pack (exists for 32 KiB); decode blocks with a two-segment
-  window (dictionary by reference + block) instead of copying the dictionary per block (F15-I015).
+- Reader: cache the decoded dictionary and model per pack (exists for 32 KiB) and keep a pool of decode windows
+  whose prefix already holds the dictionary (`patches/F15-dict-window-pool.patch`, F15-012): `verify -deep` CPU
+  of the 256 KiB prototype stores drops from +8%..+65% over the 32 KiB stores to 0.9-1.05x of them.
 - Writer: COVER over a bounded sample (prototype 32 MiB, 2^22 table), candidate sizes by trial against the
   incumbent including the two stored copies (fixes F15-002 too); CPU bounded by sample and probe sizes.
 - Lifecycle: the dictionary is pack-local, so gc/repack retire it with its pack and rebuild one for the

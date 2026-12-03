@@ -1,0 +1,179 @@
+diff --git a/zeros3.go b/zeros3.go
+index e92fe93..010cbe7 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -9257,6 +9257,18 @@ func (b *packBlocks) decodeBlock(i int, p []byte, dict packDictValue, dst []byte
+ 	switch {
+ 	case b.lens[i]&packBlockRaw != 0:
+ 		copy(dst, p)
++	case b.coder == packCoderLZRC && dict.wins != nil && len(dst) <= 1<<nativeBlockLog:
++		wp := dict.wins.Get().(*[]byte)
++		w := (*wp)[:len(dict.data)+len(dst)]
++		m := *dict.model
++		err := lzrcDecode(w, len(dict.data), p, &m)
++		if err == nil {
++			copy(dst, w[len(dict.data):])
++		}
++		dict.wins.Put(wp)
++		if err != nil {
++			return fmt.Errorf("block %d: %w", i, err)
++		}
+ 	case b.coder == packCoderLZRC:
+ 		if len(win) != len(dict.data)+len(dst) {
+ 			win = make([]byte, len(dict.data)+len(dst))
+@@ -9291,6 +9303,18 @@ type packDictFunc func(sha [32]byte) (packDictValue, error)
+ type packDictValue struct {
+ 	data  []byte
+ 	model *lzrcModel
++	wins  *sync.Pool // LZRC only: decode windows whose prefix already holds data
++}
++
++// newDictWins returns a pool of decode windows with the dictionary as their
++// prefix: lzrcDecode writes only past its start, so the prefix stays intact
++// and a block decode need not copy the dictionary again.
++func newDictWins(dict []byte) *sync.Pool {
++	return &sync.Pool{New: func() any {
++		w := make([]byte, len(dict), len(dict)+1<<nativeBlockLog)
++		copy(w, dict)
++		return &w
++	}}
+ }
+ 
+ // decodeBlockedPayload decodes a whole restartable record of codec into dst
+@@ -9308,7 +9332,7 @@ func decodeBlockedPayload(codec byte, stored []byte, logical uint32, dst []byte,
+ 	var win []byte
+ 	for i := range b.lens {
+ 		lo, hi := b.blockSpan(i, logical)
+-		if b.coder == packCoderLZRC && b.lens[i]&packBlockRaw == 0 {
++		if b.coder == packCoderLZRC && b.lens[i]&packBlockRaw == 0 && d.wins == nil {
+ 			win = slices.Grow(win[:0], len(d.data)+hi-lo)[:len(d.data)+hi-lo]
+ 		}
+ 		if err := b.decodeBlock(i, stored[b.offs[i]:b.offs[i]+int(b.lens[i]&^packBlockRaw)], d, dst[lo:hi], checkBlocks, win); err != nil {
+@@ -9458,7 +9482,7 @@ func decodeNativeDict(stored []byte, logical uint32, sum [32]byte) (nativeDictRe
+ 		if lzrcDecode(win, 0, stream, m) != nil {
+ 			return packDictValue{}, false
+ 		}
+-		return packDictValue{data: win, model: m}, true
++		return packDictValue{data: win, model: m, wins: newDictWins(win)}, true
+ 	}
+ 	if v, ok := decode(stored, int(logical)); ok && sha256.Sum256(v.data) == sum {
+ 		return nativeDictRecord{v.data, v}, nil
+diff --git a/zeros3_f15_pool_test.go b/zeros3_f15_pool_test.go
+new file mode 100644
+index 0000000..0bc816b
+--- /dev/null
++++ b/zeros3_f15_pool_test.go
+@@ -0,0 +1,113 @@
++package main
++
++import (
++	"bytes"
++	"crypto/sha256"
++	"fmt"
++	"math/rand"
++	"sync"
++	"testing"
++)
++
++// TestF15DictWindowPool: LZRC blocks decoded through a dictionary's window pool
++// equal the copy path, concurrent decodes of one cached dictionary
++// agree, and a malformed block leaves the pooled dictionary prefix intact.
++func TestF15DictWindowPool(t *testing.T) {
++	rng := rand.New(rand.NewSource(15))
++	words := make([]string, 400)
++	for i := range words {
++		words[i] = fmt.Sprintf("w%04x", rng.Intn(1<<16))
++	}
++	text := func(n int) []byte {
++		var b bytes.Buffer
++		for b.Len() < n {
++			b.WriteString(words[rng.Intn(len(words))])
++			b.WriteByte(' ')
++		}
++		return b.Bytes()[:n]
++	}
++	dictData := text(16 << 10)
++	stream, ok := newLZRCEncoder().encodeBlock(nil, dictData, len(dictData)-1)
++	if !ok {
++		t.Fatal("dictionary does not shrink")
++	}
++	r, err := decodeNativeDict(stream, uint32(len(dictData)), sha256.Sum256(dictData))
++	if err != nil {
++		t.Fatal(err)
++	}
++	pooled := r.value
++	if pooled.wins == nil {
++		t.Fatal("a decoded LZRC dictionary has no window pool")
++	}
++	plain := packDictValue{data: pooled.data, model: pooled.model}
++	e := newLZRCEncoder()
++	e.setDict(pooled.data, pooled.model)
++	var blocks, encs [][]byte
++	for _, n := range []int{1 << nativeBlockLog, 777, 40000} {
++		blk := text(n)
++		enc, ok := e.encodeBlock(nil, blk, len(blk)-1)
++		if !ok {
++			t.Fatalf("block of %d bytes does not shrink", n)
++		}
++		blocks, encs = append(blocks, blk), append(encs, enc)
++	}
++	decode := func(d packDictValue, i int, p []byte) ([]byte, error) {
++		b := &packBlocks{log: nativeBlockLog, coder: packCoderLZRC, lens: []uint32{uint32(len(p))}, sums: [][32]byte{sha256.Sum256(blocks[i])}}
++		dst := make([]byte, len(blocks[i]))
++		return dst, b.decodeBlock(0, p, d, dst, true, nil)
++	}
++	for i := range blocks {
++		for _, d := range []packDictValue{plain, pooled, pooled} {
++			got, err := decode(d, i, encs[i])
++			if err != nil || !bytes.Equal(got, blocks[i]) {
++				t.Fatalf("block %d (pool %v): %v", i, d.wins != nil, err)
++			}
++		}
++	}
++	bad := bytes.Clone(encs[0])
++	for j := 8; j < len(bad); j += 97 {
++		bad[j] ^= 0x5a
++	}
++	if _, err := decode(pooled, 0, bad); err == nil {
++		t.Fatal("a damaged block decoded")
++	}
++	for range 4 {
++		wp := pooled.wins.Get().(*[]byte)
++		if !bytes.Equal((*wp)[:len(dictData)], dictData) {
++			t.Fatal("a pooled window lost its dictionary prefix")
++		}
++		defer pooled.wins.Put(wp)
++	}
++	var wg sync.WaitGroup
++	errs := make(chan error, 8)
++	for g := range 8 {
++		wg.Add(1)
++		go func() {
++			defer wg.Done()
++			for k := range 30 {
++				i := (g + k) % len(blocks)
++				p := encs[i]
++				if k%7 == 3 {
++					p = bad
++					i = 0
++				}
++				got, err := decode(pooled, i, p)
++				if p[0] == bad[0] && &p[0] == &bad[0] {
++					if err == nil {
++						errs <- fmt.Errorf("damaged block decoded")
++					}
++					continue
++				}
++				if err != nil || !bytes.Equal(got, blocks[i]) {
++					errs <- fmt.Errorf("goroutine %d block %d: %v", g, i, err)
++					return
++				}
++			}
++		}()
++	}
++	wg.Wait()
++	close(errs)
++	for err := range errs {
++		t.Fatal(err)
++	}
++}
