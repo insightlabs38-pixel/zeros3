@@ -81,7 +81,10 @@ func TestFB12ExportRecordCorpora(t *testing.T) {
 			w.seen[sum] = struct{}{}
 			d, dKind := flate.encode(raw)
 			b, bKind := blocks.encode(raw)
-			for _, field := range []struct{ body []byte; kind byte }{{d, dKind}, {b, bKind}} {
+			for _, field := range []struct {
+				body []byte
+				kind byte
+			}{{d, dKind}, {b, bKind}} {
 				_, err := decodePackPayload(field.kind, field.body, uint32(len(raw)), sum, nil)
 				mustOK(t, err)
 			}

@@ -61,6 +61,7 @@ func df25Encode(t testing.TB, bases [][]byte, target []byte, resid bool) []byte 
 	t.Helper()
 	p := (AuthPolicy{}).norm()
 	p.noResidual = !resid
+	p.noLZRCFrames = true // the version-3 envelope under test; DF29 covers LZRC frames (version 4)
 	blob, _, err := xdEncodeOpsPol(df16Srcs(bases), df16Match(t, bases, target), target, sha256.Sum256(target), p.xdOpts())
 	mustOKTB(t, err)
 	return blob
@@ -494,6 +495,7 @@ func TestDF25NativeLifecycle(t *testing.T) {
 	l.put("v1", v1)
 	l.put("v2", v2)
 	pol := OptimizePolicy{AuthPolicy: AuthPolicy{Apply: true, Order: "oldest", MaxDepth: 2, MaxBases: 2, MinSaving: .05}, Profile: "archive"}
+	pol.noLZRCFrames = true // the version-3 envelope under test; TestDF29LZRCFrameLifecycle covers version 4
 	rep := l.optimize(pol)
 	if rep.Failed != 0 || rep.Applied == 0 {
 		t.Fatalf("optimize: %+v", rep)

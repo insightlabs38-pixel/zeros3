@@ -10844,6 +10844,10 @@ func lzrcH4(b []byte) uint32 {
 // setDict primes the coder with a dictionary: its bytes join every block's
 // window and, when m is set, blocks start from model m instead of a reset one.
 func (e *lzrcEncoder) setDict(dict []byte, m *lzrcModel) {
+	if len(dict) == 0 && e.dict == 0 {
+		e.dictModel = m // no snapshot to rebuild: restore already isolates blocks
+		return
+	}
 	e.win = append(e.win[:0], dict...)
 	e.dict, e.dictModel, e.gen = len(dict), m, 0
 	for _, h := range [][]int32{e.head2, e.head3, e.head4} {
@@ -74932,19 +74936,27 @@ type xdEncOpts struct {
 	dict, coding        bool  // base-primed frames; shift-coded copies and split literals
 	dictWindow          bool  // only one contiguous dictionary range per frame (bounded base reads)
 	resid               bool  // DF25: also try residual copies (version-3 frames)
+	lzrc                bool  // DF29: also code each frame's winning program with LZRC (version-4 frames)
 	altSpan, altProgram int64 // altSpan > 0: also encode with this framing and keep the smaller envelope
 }
 
 func (p AuthPolicy) xdOpts() xdEncOpts {
 	return xdEncOpts{span: p.FrameSpan, program: p.FrameProgram, dict: p.DeltaDict || p.DeltaDictWindow, dictWindow: p.DeltaDictWindow,
-		coding: p.DeltaCoding, resid: !p.noResidual, altSpan: p.FrameAltSpan, altProgram: p.FrameAltProgram}
+		coding: p.DeltaCoding, resid: !p.noResidual, lzrc: p.xdLZRC(), altSpan: p.FrameAltSpan, altProgram: p.FrameAltProgram}
+}
+
+// xdLZRC reports whether delta frames may use LZRC (DF29): not for the hot and warm tiers, whose reads
+// must not pay LZRC's decode speed (about a fifth of DEFLATE's on frame programs), and not in the
+// noLZRCFrames ablation.
+func (p AuthPolicy) xdLZRC() bool {
+	return !p.noLZRCFrames && p.Tier != "hot" && p.Tier != "warm"
 }
 
 // xdEncodeOpsPol encodes a matched program under a policy's framing and frame extensions. With none
 // enabled it is xdEncodeOpsSum byte for byte; otherwise an envelope that uses no extended frame mode is
 // still written as version 1.
 func xdEncodeOpsPol(bases []xdSrc, ops []xdOp, target []byte, sum [32]byte, o xdEncOpts) ([]byte, []xdBaseRef, error) {
-	if o.program <= 0 && !o.dict && !o.coding && !o.resid && o.altSpan <= 0 {
+	if o.program <= 0 && !o.dict && !o.coding && !o.resid && !o.lzrc && o.altSpan <= 0 {
 		return xdEncodeOpsSum(bases, ops, target, sum, o.span)
 	}
 	blob, refs, err := xdEncodeExt(bases, ops, target, sum, o.span, o.program, o)
@@ -75038,8 +75050,10 @@ func xdEncodeExt(bases []xdSrc, ops []xdOp, target []byte, sum [32]byte, frameSp
 	payloads := make([][]byte, len(frames))
 	ver := byte(xdVersion)
 	for i := range frames {
-		modes[i], payloads[i] = xdFramePayload(&frames[i], srcs, idx, o.coding, o.resid)
-		if modes[i]&xdModeResid != 0 {
+		modes[i], payloads[i] = xdFramePayload(&frames[i], srcs, idx, o.coding, o.resid, o.lzrc)
+		if modes[i]&xdModeLZRC != 0 {
+			ver = xdVersionLZRC
+		} else if modes[i]&xdModeResid != 0 && ver != xdVersionLZRC {
 			ver = xdVersionResid
 		} else if modes[i] > 1 && ver == xdVersion {
 			ver = xdVersionExt
@@ -75208,9 +75222,13 @@ func xdDeflateDict(b, dict []byte) []byte {
 
 // xdFramePayload picks a frame's mode and payload: the version-1 frame, then (coding) shift-coded inline
 // and split programs, then (idx) the best plain program and the split one primed with each candidate
-// dictionary. Only a strictly smaller payload replaces the incumbent.
-func xdFramePayload(f *xdEncFrame, srcs [][]byte, idx *xdDictIndex, coding, resid bool) (byte, []byte) {
+// dictionary. Only a strictly smaller payload replaces the incumbent. With lzrc, the winning program is
+// last coded with LZRC (primed with the winner's dictionary), which replaces DEFLATE when smaller.
+func xdFramePayload(f *xdEncFrame, srcs [][]byte, idx *xdDictIndex, coding, resid, lzrc bool) (byte, []byte) {
 	mode, best := byte(0), f.prog
+	// The winner's program before entropy coding: flags, bytes, and dictionary (descriptor and bytes).
+	wFlags, wProg := byte(0), f.prog
+	var wDesc, wDict []byte
 	if z := xdDeflate(f.prog, 6); len(z) < len(f.prog) {
 		mode, best = xdModeDeflate, z
 	}
@@ -75230,9 +75248,11 @@ func xdFramePayload(f *xdEncFrame, srcs [][]byte, idx *xdDictIndex, coding, resi
 		for k, p := range progs[1:] {
 			if len(p.prog) < len(best) {
 				mode, best, bestProg = p.flags, p.prog, k+1
+				wFlags, wProg = p.flags, p.prog
 			}
 			if z := xdDeflate(p.prog, 6); len(z) < len(best) {
 				mode, best, bestProg = p.flags|xdModeDeflate, z, k+1
+				wFlags, wProg = p.flags, p.prog
 			}
 		}
 	}
@@ -75240,31 +75260,45 @@ func xdFramePayload(f *xdEncFrame, srcs [][]byte, idx *xdDictIndex, coding, resi
 		if p := xdResidProgram(f, srcs); p != nil {
 			if z := xdDeflate(p, 6); len(z) < len(best) {
 				mode, best = xdModeResid|xdModeSplit|xdModeShift|xdModeDeflate, z
+				wFlags, wProg = xdModeResid|xdModeSplit|xdModeShift, p
 			}
 		}
 	}
-	if idx == nil || len(f.lits) == 0 {
-		return mode, best
-	}
-	try := []int{bestProg}
-	if coding && bestProg != 2 {
-		try = append(try, 2)
-	}
-	for _, segs := range idx.candidates(f) {
-		desc := xdDictDesc(segs)
-		var dict []byte
-		for _, s := range segs {
-			dict = append(dict, srcs[s.base][s.off:s.off+s.n]...)
+	if idx != nil && len(f.lits) > 0 {
+		try := []int{bestProg}
+		if coding && bestProg != 2 {
+			try = append(try, 2)
 		}
-		for _, k := range try {
-			z := xdDeflateDict(progs[k].prog, dict)
-			if len(desc)+len(z) < len(best) {
-				mode, best = progs[k].flags|xdModeDeflate|xdModeDict, append(slices.Clone(desc), z...)
+		for _, segs := range idx.candidates(f) {
+			desc := xdDictDesc(segs)
+			var dict []byte
+			for _, s := range segs {
+				dict = append(dict, srcs[s.base][s.off:s.off+s.n]...)
 			}
+			for _, k := range try {
+				z := xdDeflateDict(progs[k].prog, dict)
+				if len(desc)+len(z) < len(best) {
+					mode, best = progs[k].flags|xdModeDeflate|xdModeDict, append(slices.Clone(desc), z...)
+					wFlags, wProg, wDesc, wDict = progs[k].flags, progs[k].prog, desc, dict
+				}
+			}
+		}
+	}
+	if lzrc && len(best) > xdLZRCMinPayload {
+		flags := wFlags | xdModeLZRC
+		if wDict != nil {
+			flags |= xdModeDict
+		}
+		if z := xdLZRCPayload(wProg, wDict, len(best)-len(wDesc)); z != nil {
+			mode, best = flags, append(slices.Clone(wDesc), z...)
 		}
 	}
 	return mode, best
 }
+
+// xdLZRCMinPayload is the frame payload below which LZRC is not tried: its model starts cold, so
+// short programs gain nothing and would only pay the encoder's setup.
+const xdLZRCMinPayload = 64
 
 // ---- dictionary selection -------------------------------------------------------
 //
@@ -75550,7 +75584,7 @@ func xdParseHeader(b []byte) (h xdHeader, more bool, err error) {
 		pos += n
 		return v, true
 	}
-	if !need(len(xdMagic)+1) || string(b[:4]) != xdMagic || b[4] != xdVersion && b[4] != xdVersionExt && b[4] != xdVersionResid {
+	if !need(len(xdMagic)+1) || string(b[:4]) != xdMagic || b[4] != xdVersion && b[4] != xdVersionExt && b[4] != xdVersionResid && b[4] != xdVersionLZRC {
 		if !more {
 			err = errDelta
 		}
@@ -75665,14 +75699,26 @@ func xdParseHeader(b []byte) (h xdHeader, more bool, err error) {
 // Residual copies continue a copy's diagonal across bytes that changed in place (relocated pointers,
 // renumbered fields): the residual is mostly zero where the literal it replaces is not. Version-2 readers
 // reject version 3, and a store holding one carries authXD3Feature.
+//
+// Version 4 (DF29) is version 3 plus one flag, exclusive with xdModeDeflate:
+//
+//	xdModeLZRC     the payload (after the dictionary descriptor, when xdModeDict is set) is
+//	               uvarint(program bytes) and an LZRC stream (section 4b2) of exactly that many bytes,
+//	               decoded from a reset model; a primed frame's dictionary is the stream's window prefix
+//
+// LZRC codes the same program (op stream, split literals, residuals) as DEFLATE would, so frames stay
+// independently decodable and a frame takes it only when strictly smaller. Version-3 readers reject
+// version 4, and a store holding one carries authXD4Feature.
 const (
 	xdVersionExt   = 2
 	xdVersionResid = 3
+	xdVersionLZRC  = 4
 	xdModeDeflate  = 1
 	xdModeDict     = 2
 	xdModeSplit    = 4
 	xdModeShift    = 8
 	xdModeResid    = 16
+	xdModeLZRC     = 32
 	xdDictMax      = 32 << 10 // DEFLATE's window: older dictionary bytes are unreachable
 	xdDictMaxSegs  = 16
 	xdShiftNear    = 127 // a copy whose shift changes by more keeps an absolute offset (tag 1)
@@ -75683,10 +75729,14 @@ func xdModeValid(ver, mode byte) bool {
 		return mode <= 1
 	}
 	flags := byte(15)
-	if ver == xdVersionResid {
+	switch ver {
+	case xdVersionResid:
 		flags = 31
+	case xdVersionLZRC:
+		flags = 63
 	}
-	return mode&^flags == 0 && (mode&xdModeDict == 0 || mode&xdModeDeflate != 0)
+	coded := mode & (xdModeDeflate | xdModeLZRC)
+	return mode&^flags == 0 && coded != xdModeDeflate|xdModeLZRC && (mode&xdModeDict == 0 || coded != 0)
 }
 
 // xdDictSeg is one dictionary source range: a base of the envelope (header order), offset and length.
@@ -75766,7 +75816,7 @@ func xdDecodeFrameWith(h *xdHeader, i int, payload []byte, dict func([]xdDictSeg
 		return nil, errDelta
 	}
 	prog := payload
-	if f.mode&xdModeDeflate != 0 {
+	if f.mode&(xdModeDeflate|xdModeLZRC) != 0 {
 		var d []byte
 		if f.mode&xdModeDict != 0 {
 			segs, rest, err := xdParseDictDesc(h, payload)
@@ -75786,7 +75836,13 @@ func xdDecodeFrameWith(h *xdHeader, i int, payload []byte, dict func([]xdDictSeg
 			payload = rest
 		}
 		var err error
-		if prog, err = xdInflateDict(payload, d, min(8*f.span+(64<<10), xdMaxProgram)); err != nil {
+		limit := min(8*f.span+(64<<10), xdMaxProgram)
+		if f.mode&xdModeLZRC != 0 {
+			prog, err = xdLZRCDecode(payload, d, limit)
+		} else {
+			prog, err = xdInflateDict(payload, d, limit)
+		}
+		if err != nil {
 			return nil, err
 		}
 	}
@@ -75894,6 +75950,42 @@ func xdDecodeFrameWith(h *xdHeader, i int, payload []byte, dict func([]xdDictSeg
 		return nil, errDelta
 	}
 	return ops, nil
+}
+
+// xdLZRCDecode decodes an xdModeLZRC payload (uvarint length, LZRC stream) primed with dict; the
+// declared length is checked against limit before anything is allocated.
+func xdLZRCDecode(b, dict []byte, limit int64) ([]byte, error) {
+	n, w := binary.Uvarint(b)
+	if w <= 0 || n == 0 || n > uint64(limit) {
+		return nil, errDelta
+	}
+	win := make([]byte, len(dict)+int(n))
+	copy(win, dict)
+	var m lzrcModel
+	m.reset()
+	if lzrcDecode(win, len(dict), b[w:], &m) != nil {
+		return nil, errDelta
+	}
+	return win[len(dict):], nil
+}
+
+// xdLZRCEncoders recycles frame encoders (about 1.6 MiB of match-finder tables each).
+var xdLZRCEncoders = sync.Pool{New: func() any { return newLZRCEncoder() }}
+
+// xdLZRCPayload is prog as an xdModeLZRC payload primed with dict, or nil unless shorter than below.
+func xdLZRCPayload(prog, dict []byte, below int) []byte {
+	head := binary.AppendUvarint(nil, uint64(len(prog)))
+	if len(prog) == 0 || below <= len(head)+1 {
+		return nil
+	}
+	e := xdLZRCEncoders.Get().(*lzrcEncoder)
+	defer xdLZRCEncoders.Put(e)
+	e.setDict(dict, nil)
+	out, ok := e.encodeBlock(head, prog, below-1-len(head))
+	if !ok || len(out) >= below {
+		return nil
+	}
+	return out
 }
 
 // xdInflateDict is xdInflate primed with dict (nil: none).
@@ -78387,6 +78479,7 @@ type AuthPolicy struct {
 	FrameAltSpan    int64 `json:"frame_alt_span,omitempty"`
 	FrameAltProgram int64 `json:"frame_alt_program,omitempty"`
 	noResidual      bool  // DF25 ablation: exact copies only (residual copies are otherwise tried in every frame)
+	noLZRCFrames    bool  // DF29 ablation: delta frames use DEFLATE only
 	cache           *authPlanCache
 	similarity      *authSimilarityQuery
 }
@@ -81463,7 +81556,7 @@ func (s *Store) AuthorityCaps() AuthCaps {
 	return AuthCaps{
 		Version: authXferVersion, StoreFormat: storeFormatVersionSupported, MaxDepth: authHardDepth,
 		Forms:    []string{"pin", "rep", "delta"},
-		Features: []string{authHardFeature, authStreamFeature, authZN7Feature, authIQ3Feature, authZW2Feature, authXD2Feature, authXD3Feature, authSeekFeature, authReachFeature, authCanonFeature, authExeFeature, spliceFeature, bitPatchFeature, deflateTranslateFeature, deflateTranslateRelativeFeature},
+		Features: []string{authHardFeature, authStreamFeature, authZN7Feature, authIQ3Feature, authZW2Feature, authXD2Feature, authXD3Feature, authXD4Feature, authSeekFeature, authReachFeature, authCanonFeature, authExeFeature, spliceFeature, bitPatchFeature, deflateTranslateFeature, deflateTranslateRelativeFeature},
 	}
 }
 
@@ -81610,6 +81703,8 @@ func (s *Store) authorityClosureFor(sha [32]byte, dst AuthCaps, destHas func([32
 					addFeature(authXD2Feature)
 				case xdVersionResid:
 					addFeature(authXD3Feature)
+				case xdVersionLZRC:
+					addFeature(authXD4Feature)
 				default:
 					return nil, errAuthTransferUnsupported
 				}
@@ -89539,7 +89634,7 @@ func (s *Store) newPlanCache(pol OptimizePolicy) *rgPlanCache {
 	}
 	h := sha256.New()
 	fmt.Fprintf(h, "%s\x00%x\x00%s\x00%v\x00", rgPlanCacheVersion, exe, js, []any{pol.Region, pol.noZip, pol.canonNoDelta,
-		pol.spliceNoRep, pol.spliceNoPage, pol.spliceNoDelta, pol.spliceAll, pol.survivorCDC, pol.noRestrictedStart, pol.recordBlock, pol.recordGroup, pol.noResidual})
+		pol.spliceNoRep, pol.spliceNoPage, pol.spliceNoDelta, pol.spliceAll, pol.survivorCDC, pol.noRestrictedStart, pol.recordBlock, pol.recordGroup, pol.noResidual, pol.xdLZRC()})
 	c := &rgPlanCache{dir: filepath.Join(s.root, rgPlanCacheDir), budget: rgPlanCacheBudget, start: time.Now(), used: map[string]bool{}}
 	if n, err := strconv.ParseInt(os.Getenv("ZEROS3_PLAN_CACHE"), 10, 64); err == nil && n >= 0 {
 		c.budget = n << 20
@@ -107271,6 +107366,7 @@ const (
 	authZW2Feature    = "zw2"        // windowed deltas with restartable program segments
 	authXD2Feature    = "xd2"        // DF16: version-2 delta envelopes (base-primed frames, shift-coded copies, split literals)
 	authXD3Feature    = "xd3"        // DF25: version-3 delta envelopes (residual copies)
+	authXD4Feature    = "xd4"        // DF29: version-4 delta envelopes (LZRC-coded frames)
 	authSeekFeature   = "cxseek"     // gzip and zstd representations whose recipes carry a seek index
 	// zstd recipes with a per-block model reach after the seek index: a cxseek-only
 	// build would open the store and then reject those recipes on every read.
@@ -108007,7 +108103,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != manifestBinFeature && x != journalBinFeature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != manifestBinFeature && x != journalBinFeature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature {
 			return x
 		}
 	}
@@ -108035,6 +108131,9 @@ func (s *Store) authRecordFeatures(rec *authRecord) ([]string, error) {
 		}
 		if len(first) >= 5 && string(first[:4]) == xdMagic && first[4] == xdVersionResid {
 			out = append(out, authXD3Feature)
+		}
+		if len(first) >= 5 && string(first[:4]) == xdMagic && first[4] == xdVersionLZRC {
+			out = append(out, authXD4Feature)
 		}
 		if len(first) >= 4 && string(first[:4]) == ncNumcore_zMagic {
 			out = append(out, authZN7Feature)
