@@ -130,17 +130,17 @@ import (
 //    53469    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
 //    54341    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //    73555    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    83705    Global representation-graph optimization: closure cost, search, transitions (B6)
-//    89584    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//    90204    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//    91169    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//    92337    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//    93281    Verified decoded-window cache (B9)
-//    95567    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//    96857    Windowed and estimated similarity deltas (extracted dcore)
-//    98694    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   106752    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   113024    CLI dispatch, HTTP server/startup, and main
+//    83872    Global representation-graph optimization: closure cost, search, transitions (B6)
+//    89758    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//    90378    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//    91343    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//    92511    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//    93455    Verified decoded-window cache (B9)
+//    95741    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//    97031    Windowed and estimated similarity deltas (extracted dcore)
+//    98868    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   106930    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   113202    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -73564,7 +73564,7 @@ func (gitDecoder) Expand(c *repCall, emit func([32]byte)) error {
 //	CDC pin   an explicit chunk list (physical closure of a base kept alive
 //	          without any namespace entry)
 //	REP       an existing structural representation root (kinds 1-12)
-//	DELTA     a generic exact COPY/ADD envelope against up to four bases that
+//	DELTA     a generic COPY/ADD envelope (DF25: COPY may carry a residual) against up to four bases that
 //	          are themselves bodies (delta depth <= 2 by policy, hard 4)
 //
 // Records are immutable files `bodies/<sha256>.body`, replaced only by an
