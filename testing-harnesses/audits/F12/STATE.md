@@ -2,7 +2,7 @@
 
 - State: **active** (claimed 2026-12-03T07:12:59Z)
 - Run token: `a5bf3ac5c9db507d3b14c6a954edc852`
-- Lease-until: 2026-12-03T08:28:16Z
+- Lease-until: 2026-12-03T08:32:45Z
 - Audit branch base: `6e2496619e7ff0a93f32c761176511223993fc01` (DF26 close: DF26_EFFECTIVE on research/next)
 - Audited source (primary): `e8e86c5` (DF27 close: DF27_SCHEDULER_EFFECTIVE; engine zeros3.go identical to the qualified `fcc250c`)
 - main at claim: `2ac9caba60cc050a595cefef7b791aa718803c0e` (not touched)

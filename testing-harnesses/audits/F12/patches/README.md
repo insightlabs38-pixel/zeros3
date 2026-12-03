@@ -1,14 +1,17 @@
 # F12 candidate patches
 
 Reviewable artifacts only. Nothing here is applied to research/next or main.
-Both patches are against `e8e86c5` (zeros3.go identical to the qualified `fcc250c`),
-apply independently, are standard-library-only and keep the engine single-file.
+F12-001 and F12-002 are against `e8e86c5` (zeros3.go identical to the qualified `fcc250c`)
+and apply independently; F12-004 touches the same disk-cache functions as F12-002 and is
+stacked on it (base: e8e86c5 + F12-002.patch). All are standard-library-only and keep the
+engine single-file.
 The full test suite was NOT RUN for either patch; only the focused tests below.
 
 | Patch | Finding | sha256 | Files |
 |---|---|---|---|
 | F12-001.patch | F12-001 (MEDIUM) | d0a765dfc7ab269cfb80c734147598354f023a078eb3c95fdb973fea5afdd52d | zeros3.go, zeros3_f12_price_test.go (new) |
 | F12-002.patch | F12-002 (LOW) | c5e9030ec7c54ca16eaf563215af622844229586b150fd25fd91edffd89d5bda | zeros3.go, zeros3_f12_close_linux_test.go (new) |
+| F12-004.patch | F12-004 (MEDIUM) | 5a1dc18e3ce386c0e930b85955933730c56b94b95afbb1ae54aee6957f0ff7e3 | zeros3.go, zeros3_f12_diskcache_linux_test.go (new); applies on top of F12-002 |
 
 ## F12-001: keep verified chunk prices across optimizer passes
 
@@ -59,3 +62,26 @@ The full test suite was NOT RUN for either patch; only the focused tests below.
   (unchanged from e8e86c5); a request running during Close finishes and bypasses the closed
   disk cache. The store still looks the client up by path; holding it on the Store is the
   larger change proposed in the plan.
+
+## F12-004: bound the remote disk cache's open file handles
+
+- Base: e8e86c5 with F12-002.patch applied.
+- Scope: `remoteDiskCache` keeps an intrusive least-recently-used list of open handles and
+  closes the oldest once `remoteDiskOpenFiles` (256, the pack handle default) are open; an
+  entry keeps its slots and byte accounting while its handle is closed and reopens on next
+  use. `file` now returns the handle it opened, so a concurrent close turns a read or write
+  into a miss instead of touching a reused field. Byte eviction, forget and close go through
+  `closeHandle`. No format or API change, no new environment variable.
+- Before (raw/lifecycle/diskcache_handles*.log at e8e86c5; raw/patch004/before.log on
+  e8e86c5 + F12-002): one page from each of 2,000 objects holds 2,000 handles (FAIL); 21,000
+  objects exhaust a 20,000-handle limit and an unrelated open fails with "too many open files".
+- After (raw/patch004/after.log): at most 256 handles; every page reads back intact through a
+  reopened handle; byte accounting exact before and after forgetting half; 0 handles after
+  close.
+- Verification (clean worktree e8e86c5 + F12-002): `git apply --check patches/F12-004.patch` OK;
+  `go test -count=1 -run 'TestF12RemoteDiskCacheHandleBound|TestF12CloseReleasesRemoteClient' -v .`
+  PASS; `go test -count=1 -run 'TestDF22|TestDF23|TestRemote' .` ok in 46 s
+  (raw/patch004/focused_df22_df23.log). Race run: raw/patch004/focused_race.log.
+- Limitations: reads that cycle across more than 256 objects pay one open per handle miss;
+  the byte-eviction victim scan is still linear in cached objects (unchanged); not exercised
+  against a real S3 remote or under production file limits.

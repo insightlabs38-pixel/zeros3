@@ -1,0 +1,257 @@
+diff --git a/zeros3.go b/zeros3.go
+index 8cf5618..59ebfa1 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -37820,14 +37820,22 @@ type remoteDiskCache struct {
+ 	files  map[string]*remoteDiskFile
+ 	used   int64
+ 	clock  int64
+-	closed bool // no file is opened after close
++	closed bool           // no file is opened after close
++	lru    remoteDiskFile // sentinel of the open-handle list: lru.next is the most recently used
++	open   int            // handles on that list
+ }
+ 
++// remoteDiskOpenFiles bounds the cache files held open at once: one remote
++// object is one file, and the byte bound alone allows tens of thousands. The
++// least recently used handle is closed first and reopened on its next use.
++var remoteDiskOpenFiles = 256
++
+ type remoteDiskFile struct {
+-	f     *os.File
+-	slots map[int64]bool // slots this process wrote or found intact (counted in used)
+-	base  int64          // bytes found allocated at open, counted in used
+-	last  int64
++	f          *os.File       // nil while closed to stay under remoteDiskOpenFiles
++	slots      map[int64]bool // slots this process wrote or found intact (counted in used)
++	base       int64          // bytes found allocated at open, counted in used
++	last       int64
++	prev, next *remoteDiskFile // open-handle list
+ }
+ 
+ func openRemoteDiskCache(dir string, limit int64, stats *remoteStats) *remoteDiskCache {
+@@ -37836,6 +37844,7 @@ func openRemoteDiskCache(dir string, limit int64, stats *remoteStats) *remoteDis
+ 		return nil
+ 	}
+ 	c := &remoteDiskCache{dir: dir, limit: limit, stats: stats, files: map[string]*remoteDiskFile{}}
++	c.lru.next, c.lru.prev = &c.lru, &c.lru
+ 	ents, _ := os.ReadDir(dir)
+ 	for _, e := range ents {
+ 		if !strings.HasSuffix(e.Name(), ".rpc") {
+@@ -37863,12 +37872,24 @@ func (c *remoteDiskCache) close() {
+ 	c.mu.Lock()
+ 	defer c.mu.Unlock()
+ 	for _, f := range c.files {
+-		f.f.Close()
++		c.closeHandle(f)
+ 	}
+ 	c.files = map[string]*remoteDiskFile{}
+ 	c.closed = true
+ }
+ 
++// closeHandle closes f's handle and takes it off the open-handle list; c.mu is held.
++func (c *remoteDiskCache) closeHandle(f *remoteDiskFile) {
++	if f.f == nil {
++		return
++	}
++	f.f.Close()
++	f.f = nil
++	f.prev.next, f.next.prev = f.next, f.prev
++	f.prev, f.next = nil, nil
++	c.open--
++}
++
+ // remoteDiskName names an object's cache file (see the section comment).
+ func remoteDiskName(root, key, objectSHA string) string {
+ 	h := sha256.Sum256([]byte(fmt.Sprintf("%s\x00%s\x00%s\x00%d", root, key, objectSHA, remotePageBytes)))
+@@ -37896,16 +37917,28 @@ func (r *remoteStore) diskName(key string) string {
+ 	return ""
+ }
+ 
+-func (c *remoteDiskCache) file(name string, create bool) *remoteDiskFile {
++// file returns name's entry and an open handle to it. The handle may be
++// closed by a later call to stay under remoteDiskOpenFiles; a read or write
++// on it then fails and counts as a miss.
++func (c *remoteDiskCache) file(name string, create bool) (*remoteDiskFile, *os.File) {
+ 	c.mu.Lock()
+ 	defer c.mu.Unlock()
+ 	if c.closed {
+-		return nil
++		return nil, nil
+ 	}
+ 	c.clock++
+-	if f := c.files[name]; f != nil {
++	f := c.files[name]
++	if f != nil {
+ 		f.last = c.clock
+-		return f
++		if f.f != nil {
++			f.prev.next, f.next.prev = f.next, f.prev
++			f.next, f.prev = c.lru.next, &c.lru
++			c.lru.next.prev, c.lru.next = f, f
++			return f, f.f
++		}
++	}
++	for c.open >= max(1, remoteDiskOpenFiles) && c.lru.prev != &c.lru {
++		c.closeHandle(c.lru.prev)
+ 	}
+ 	path := filepath.Join(c.dir, name)
+ 	flags := os.O_RDWR
+@@ -37914,11 +37947,17 @@ func (c *remoteDiskCache) file(name string, create bool) *remoteDiskFile {
+ 	}
+ 	fh, err := os.OpenFile(path, flags, 0o644)
+ 	if err != nil {
+-		return nil
++		return nil, nil
+ 	}
+-	f := &remoteDiskFile{f: fh, slots: map[int64]bool{}, base: allocatedBytes(path), last: c.clock}
+-	c.files[name] = f
+-	return f
++	if f == nil {
++		f = &remoteDiskFile{slots: map[int64]bool{}, base: allocatedBytes(path), last: c.clock}
++		c.files[name] = f
++	}
++	f.f = fh
++	f.next, f.prev = c.lru.next, &c.lru
++	c.lru.next.prev, c.lru.next = f, f
++	c.open++
++	return f, fh
+ }
+ 
+ func (c *remoteDiskCache) slot() int64 { return remotePageBytes + 8 }
+@@ -37931,13 +37970,13 @@ func remoteDiskCRC(idx int64, data []byte) uint32 {
+ 
+ // get returns page idx (n bytes) of the object cached as name, if intact.
+ func (c *remoteDiskCache) get(name string, idx int64, n int) ([]byte, bool) {
+-	f := c.file(name, false)
++	f, fh := c.file(name, false)
+ 	if f == nil {
+ 		c.stats.DiskMisses.Add(1)
+ 		return nil, false
+ 	}
+ 	buf := make([]byte, n+8)
+-	if _, err := f.f.ReadAt(buf, idx*c.slot()); err != nil {
++	if _, err := fh.ReadAt(buf, idx*c.slot()); err != nil {
+ 		c.stats.DiskMisses.Add(1)
+ 		return nil, false
+ 	}
+@@ -37957,7 +37996,7 @@ func (c *remoteDiskCache) get(name string, idx int64, n int) ([]byte, bool) {
+ 
+ // put stores page idx of the object cached as name (best effort).
+ func (c *remoteDiskCache) put(name string, idx int64, data []byte) {
+-	f := c.file(name, true)
++	f, fh := c.file(name, true)
+ 	if f == nil {
+ 		return
+ 	}
+@@ -37988,7 +38027,7 @@ func (c *remoteDiskCache) put(name string, idx int64, data []byte) {
+ 	copy(buf, data)
+ 	copy(buf[len(data):], remoteDiskMagic)
+ 	binary.LittleEndian.PutUint32(buf[len(data)+4:], remoteDiskCRC(idx, data))
+-	if _, err := f.f.WriteAt(buf, idx*c.slot()); err != nil {
++	if _, err := fh.WriteAt(buf, idx*c.slot()); err != nil {
+ 		return
+ 	}
+ 	c.stats.DiskWrites.Add(1)
+@@ -38003,8 +38042,8 @@ func (c *remoteDiskCache) put(name string, idx int64, data []byte) {
+ 
+ // drop clears page idx of name so it reads as a miss.
+ func (c *remoteDiskCache) drop(name string, idx int64) {
+-	if f := c.file(name, false); f != nil {
+-		f.f.WriteAt(make([]byte, 8), idx*c.slot()+remotePageBytes)
++	if f, fh := c.file(name, false); f != nil {
++		fh.WriteAt(make([]byte, 8), idx*c.slot()+remotePageBytes)
+ 		c.mu.Lock()
+ 		if f.slots[idx] {
+ 			delete(f.slots, idx)
+@@ -38053,7 +38092,7 @@ func (c *remoteDiskCache) evictTo(keep string, target int64) {
+ 			continue
+ 		}
+ 		f := c.files[victim]
+-		f.f.Close()
++		c.closeHandle(f)
+ 		os.Remove(filepath.Join(c.dir, victim))
+ 		c.used -= f.base + int64(len(f.slots))*c.slot()
+ 		delete(c.files, victim)
+@@ -38070,7 +38109,7 @@ func (c *remoteDiskCache) forget(name string) {
+ 	defer c.mu.Unlock()
+ 	path := filepath.Join(c.dir, name)
+ 	if f := c.files[name]; f != nil {
+-		f.f.Close()
++		c.closeHandle(f)
+ 		c.used -= f.base + int64(len(f.slots))*c.slot()
+ 		delete(c.files, name)
+ 	} else {
+diff --git a/zeros3_f12_diskcache_linux_test.go b/zeros3_f12_diskcache_linux_test.go
+new file mode 100644
+index 0000000..a0d281a
+--- /dev/null
++++ b/zeros3_f12_diskcache_linux_test.go
+@@ -0,0 +1,67 @@
++package main
++
++// F12-004 regression: the remote disk page cache holds a bounded number of
++// file handles however many remote objects it caches, and a page whose
++// handle was closed reads back intact through a reopened one.
++
++import (
++	"bytes"
++	"encoding/binary"
++	"fmt"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++)
++
++func f12CacheFDs(dir string) int {
++	ents, _ := os.ReadDir("/proc/self/fd")
++	n := 0
++	for _, e := range ents {
++		if target, err := os.Readlink(filepath.Join("/proc/self/fd", e.Name())); err == nil && strings.HasPrefix(target, dir) {
++			n++
++		}
++	}
++	return n
++}
++
++func TestF12RemoteDiskCacheHandleBound(t *testing.T) {
++	dir := t.TempDir()
++	var stats remoteStats
++	c := openRemoteDiskCache(dir, 1<<30, &stats)
++	const objects = 2000
++	page := func(i int) []byte {
++		p := bytes.Repeat([]byte{byte(i)}, int(remotePageBytes))
++		binary.LittleEndian.PutUint64(p, uint64(i))
++		return p
++	}
++	name := func(i int) string { return remoteDiskName("root", fmt.Sprintf("obj%06d", i), "sha") }
++	for i := range objects { // one page of each of many remote objects, as sparse reads do
++		c.put(name(i), 0, page(i))
++	}
++	if n := f12CacheFDs(dir); n > 256 {
++		t.Fatalf("%d cache files of %d objects are open; want at most 256", n, objects)
++	}
++	for i := range objects { // read every page back, reopening closed handles
++		got, ok := c.get(name(i), 0, int(remotePageBytes))
++		if !ok || !bytes.Equal(got, page(i)) {
++			t.Fatalf("object %d: page lost after its handle was closed (ok=%v)", i, ok)
++		}
++	}
++	if n := f12CacheFDs(dir); n > 256 {
++		t.Fatalf("%d cache files open after reading back; want at most 256", n)
++	}
++	if want := int64(objects) * c.slot(); c.bytes() != want {
++		t.Fatalf("cache accounts %d bytes, want %d", c.bytes(), want)
++	}
++	for i := range objects / 2 {
++		c.forget(name(i))
++	}
++	if want := int64(objects/2) * c.slot(); c.bytes() != want {
++		t.Fatalf("after forgetting half: cache accounts %d bytes, want %d", c.bytes(), want)
++	}
++	c.close()
++	if n := f12CacheFDs(dir); n != 0 {
++		t.Fatalf("%d cache files open after close", n)
++	}
++}
