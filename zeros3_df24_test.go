@@ -511,6 +511,11 @@ func TestDF24IncrementalLifecycle(t *testing.T) {
 				t.Fatalf("%s: change %d: %+v vs %+v", name, i, x, y)
 			}
 		}
+		for _, st := range [][2]OptimizeState{{ra.Planned, rb.Planned}, {ra.Current, rb.Current}, {ra.Local, rb.Local}, {ra.CDCOnly, rb.CDCOnly}} {
+			if fmt.Sprintf("%+v", st[0]) != fmt.Sprintf("%+v", st[1]) {
+				t.Fatalf("%s: modeled state differs:\n%+v\n%+v", name, st[0], st[1])
+			}
+		}
 		t.Logf("%s: %d changes, encodes %d vs %d, reuse %+v", name, len(rb.Changes), ra.Encodes, rb.Encodes, *rb.Reuse)
 		for _, l := range []*authLab{a, b} {
 			l.reclaim()
@@ -526,7 +531,7 @@ func TestDF24IncrementalLifecycle(t *testing.T) {
 	step("delete", func(l *authLab) { mustOK(t, l.s.DeleteObject("b", "rand1")); delete(l.want, "rand1") })
 	step("overwrite", func(l *authLab) { l.put("moved", b5Mutate(l.want["moved"], 2488, 30)) })
 	rb := df24Optimize(t, b, OptimizePolicy{})
-	if len(rb.Changes) != 0 || rb.Reuse.SettledHits == 0 || rb.Encodes != 0 {
+	if len(rb.Changes) != 0 || rb.Reuse.SettledHits == 0 || rb.Encodes != 0 || rb.Reuse.ReadHits == 0 {
 		t.Fatalf("settled store: changes %d reuse %+v encodes %d", len(rb.Changes), rb.Reuse, rb.Encodes)
 	}
 	fa, err := a.s.authFiles()

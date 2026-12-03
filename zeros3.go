@@ -131,16 +131,16 @@ import (
 //    54341    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //    73555    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
 //    83705    Global representation-graph optimization: closure cost, search, transitions (B6)
-//    89425    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//    90045    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//    91010    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//    92178    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//    93122    Verified decoded-window cache (B9)
-//    95408    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//    96698    Windowed and estimated similarity deltas (extracted dcore)
-//    98535    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   106593    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   112865    CLI dispatch, HTTP server/startup, and main
+//    89553    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//    90173    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//    91138    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//    92306    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//    93250    Verified decoded-window cache (B9)
+//    95536    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//    96826    Windowed and estimated similarity deltas (extracted dcore)
+//    98663    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   106721    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   112993    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -83971,8 +83971,120 @@ type rgGraph struct {
 	survives    []bool             // DF17: contents the survivor horizon keeps after a prune
 	readMemo    rgReadMemo         // DF17: modeled read costs by dependency-closure selection
 	pc          *rgPlanCache       // DF24: reusable immutable analysis (nil: none)
+	rtab        *rgReadTab         // DF24: modeled read costs of closures earlier passes priced
 	work        int64              // DF24: content bytes analysed afresh this pass
 	deferred    int                // DF24: analysis units the work budget deferred
+}
+
+// rgReadTab persists modeled read costs across passes, keyed by a closure's identity: in depth-first
+// order each content's flags and modeled depth and its selected option's immutable identity with the
+// raw/compressed flag of every component (the read model's only dynamic input), under the model and
+// allocation block. Values are kept bit for bit, so a hit returns exactly what pricing would.
+type rgReadTab struct {
+	k     [32]byte
+	m     map[[16]byte]rgReadCosts
+	used  map[[16]byte]bool
+	dirty bool
+}
+
+const rgReadTabMax = 1 << 17
+
+// readTab looks up v's closure; it returns the persistent key for storing a miss (nil: not keyable).
+func (g *rgGraph) readTab(e *rgEval, v int32, whole bool) (rgReadCosts, *[16]byte, bool) {
+	if g.pc == nil {
+		return rgReadCosts{}, nil, false
+	}
+	if g.rtab == nil {
+		g.rtab = &rgReadTab{k: g.pc.key('R', fmt.Appendf(nil, "%v|%d", g.model, g.block)), m: map[[16]byte]rgReadCosts{}, used: map[[16]byte]bool{}}
+		if b := g.pc.get('R', g.rtab.k); b != nil {
+			r := rgPR{b: b}
+			for range r.n(18) {
+				var k [16]byte
+				if len(r.b) < 16 {
+					r.bad = true
+					break
+				}
+				copy(k[:], r.b)
+				r.b = r.b[16:]
+				c := rgReadCosts{sparse: math.Float64frombits(r.u()), whole: math.Float64frombits(r.u()), hasWhole: r.bool()}
+				g.rtab.m[k] = c
+			}
+			if !r.done() {
+				clear(g.rtab.m)
+				g.pc.st.Corrupt++
+			}
+		}
+	}
+	w := rgPW{}
+	seen := map[int32]int{} // depth-first ordinal: the closure's shape (shared bases, revisits)
+	var walk func(x int32) bool
+	walk = func(x int32) bool {
+		if k, ok := seen[x]; ok {
+			w.u(uint64(k) + 1)
+			return true
+		}
+		w.u(0)
+		seen[x] = len(seen)
+		nd := g.nodes[x]
+		w.u(uint64(b2i(nd.live)))
+		w.i(nd.size)
+		w.i(int64(e.depth(x)))
+		if e.sel[x] < 0 {
+			w.u(0)
+			return true
+		}
+		o := e.opt(x)
+		if o.id == ([32]byte{}) || len(seen) > rgReadMemoNodes {
+			return false
+		}
+		w.sha(o.id)
+		for _, c := range o.comps {
+			w.u(uint64(b2i(g.craw[c])))
+		}
+		for _, b := range o.bases {
+			if !walk(b) {
+				return false
+			}
+		}
+		return true
+	}
+	if !walk(v) {
+		return rgReadCosts{}, nil, false
+	}
+	sum := sha256.Sum256(w.b)
+	var k [16]byte
+	copy(k[:], sum[:])
+	c, ok := g.rtab.m[k]
+	if ok && (c.hasWhole || !whole) {
+		g.rtab.used[k] = true
+		g.pc.st.ReadHits++
+		return c, &k, true
+	}
+	g.pc.st.ReadMisses++
+	return rgReadCosts{}, &k, false
+}
+
+// saveReadTab keeps the entries this pass used and those it added, within rgReadTabMax.
+func (g *rgGraph) saveReadTab() {
+	t := g.rtab
+	if t == nil || !t.dirty {
+		return
+	}
+	keys := slices.Collect(maps.Keys(t.m))
+	slices.SortFunc(keys, func(a, b [16]byte) int {
+		return cmp.Or(cmp.Compare(b2i(t.used[b]), b2i(t.used[a])), bytes.Compare(a[:], b[:]))
+	})
+	keys = keys[:min(len(keys), rgReadTabMax)]
+	var w rgPW
+	w.u(uint64(len(keys)))
+	for _, k := range keys {
+		w.b = append(w.b, k[:]...)
+		c := t.m[k]
+		w.u(math.Float64bits(c.sparse))
+		w.u(math.Float64bits(c.whole))
+		w.bool(c.hasWhole)
+	}
+	g.pc.put('R', t.k, w.b)
 }
 
 // spend charges n bytes of fresh analysis against the work budget; false defers the unit (the first
@@ -84483,12 +84595,25 @@ func (e *rgEval) readCost(v int32) float64 {
 			if whole {
 				e.wh[v] = c.whole
 			}
+		} else if c, pk, ok := e.g.readTab(e, v, whole); ok {
+			// DF24: the same closure was priced by an earlier pass
+			e.rc[v], e.wh[v] = c.sparse, c.whole
+			if key != nil {
+				if mm.m == nil || len(mm.m) >= rgReadMemoMax {
+					mm.m = make(map[string]rgReadCosts)
+				}
+				mm.m[string(key)] = c
+			}
 		} else {
 			mm.miss++
 			e.rc[v] = e.g.sparseCost(e, v)
 			e.wh[v] = 0
 			if whole {
 				e.wh[v] = e.g.wholeCost(e, v)
+			}
+			if pk != nil {
+				e.g.rtab.m[*pk] = rgReadCosts{e.rc[v], e.wh[v], whole}
+				e.g.rtab.used[*pk], e.g.rtab.dirty = true, true
 			}
 			if key != nil {
 				if mm.m == nil || len(mm.m) >= rgReadMemoMax {
@@ -87963,6 +88088,7 @@ func (s *Store) AuthorityOptimize(ctx context.Context, pol OptimizePolicy) (Opti
 		}
 	}
 	if g.pc != nil {
+		g.saveReadTab()
 		g.pc.evict(g.pc.budget)
 		st := g.pc.st
 		rep.Reuse = &st
@@ -88154,6 +88280,8 @@ type PlanReuse struct {
 	LayoutHits      int   `json:"layout_hits"`
 	LayoutMisses    int   `json:"layout_misses"`
 	SettledHits     int   `json:"settled_partitions"` // partitions whose unchanged inputs a search had left unchanged
+	ReadHits        int   `json:"read_hits"`          // closures priced by an earlier pass
+	ReadMisses      int   `json:"read_misses"`
 	Corrupt         int   `json:"corrupt,omitempty"`
 	Written         int   `json:"written"`
 	WrittenBytes    int64 `json:"written_bytes"`
