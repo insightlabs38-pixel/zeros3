@@ -1,0 +1,4 @@
+== old-reader refusal (DF28 close ffe3aa3 binary)
+yq-elf/def-archive (FORMAT: xd4): df28 verify rc=1: 2026/12/03 12:09:24 zeros3: failed to open store: store: the store requires the "xd4" feature, which this build does not support
+same store, DF29 verify -deep: rc=0, 4 live bodies, 4 verified exact
+yq-elf/d25-archive (control, no xd4): df28 verify -deep: result           OK

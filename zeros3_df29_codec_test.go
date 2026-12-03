@@ -415,12 +415,14 @@ func TestDF29ReplayPanel(t *testing.T) {
 			var lat []time.Duration
 			for range n {
 				t0 := time.Now()
-				b, _, err := s.newAuthCtx().body(sha, int64(len(data)), 0)
+				c := s.newAuthCtx()
+				b, _, err := c.body(sha, int64(len(data)), 0)
 				mustOK(t, err)
 				if _, err := b.ReadAt(buf, 0); err != nil && err != io.EOF {
 					t.Fatal(err)
 				}
 				lat = append(lat, time.Since(t0))
+				row["programs"], row["program_bytes"] = c.st.progs.Load(), c.st.progBytes.Load()
 				if !bytes.Equal(buf, data) {
 					t.Fatalf("%s: replay differs", f)
 				}

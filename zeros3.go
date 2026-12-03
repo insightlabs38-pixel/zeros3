@@ -77418,9 +77418,21 @@ type authDeltaBody struct {
 	hdr    xdHeader
 	blob   *pieceSeq
 	bases  []authBody
-	frames map[int][]xdOp // small FIFO of decoded frames (range reads revisit neighbours)
+	frames map[int][]xdOp // FIFO of decoded frames (range reads revisit neighbours, nested reads their bases)
 	order  []int
+	held   int64 // bytes the cached frames hold (xdFrameBytes)
 	x      authExecState
+}
+
+// authServedFrameBytes bounds the decoded frames a served read keeps per delta body beyond 16 frames
+// (DF29): a whole replay of a delta over a delta reaches its base's frames out of order, and with only 16
+// frames it decoded each base frame 2-3 times (sed, depth 2: 372 program decodes for 151 frames).
+const authServedFrameBytes = 8 << 20
+
+// xdFrameBytes is the memory a decoded frame holds: its operations (80 bytes each on 64-bit) and its
+// payload's size (the program they point into is at least that).
+func xdFrameBytes(f xdFrame, ops []xdOp) int64 {
+	return int64(len(ops))*80 + f.plen
 }
 
 func (c *authCtx) newDelta(rec *authRecord, depth int) (authBody, error) {
@@ -77506,12 +77518,19 @@ func (d *authDeltaBody) keepFrame(i int, ops []xdOp) {
 	if d.c.trace != nil {
 		d.c.trace('p', d.rec.SHA, f.tpos, f.plen)
 	}
-	if len(d.order) >= max(16, d.c.frameCap) {
-		delete(d.frames, d.order[0])
+	// A proof or planning reader keeps frameCap frames; a served read keeps 16, and more while they hold
+	// at most authServedFrameBytes.
+	n := xdFrameBytes(f, ops)
+	for len(d.order) > 0 && (d.c.frameCap > 0 && len(d.order) >= d.c.frameCap ||
+		d.c.frameCap == 0 && len(d.order) >= 16 && d.held+n > authServedFrameBytes) {
+		old := d.order[0]
+		d.held -= xdFrameBytes(d.hdr.frames[old], d.frames[old])
+		delete(d.frames, old)
 		d.order = d.order[1:]
 	}
 	d.frames[i] = ops
 	d.order = append(d.order, i)
+	d.held += n
 }
 
 // prefetchFrames decodes the uncached LZRC frames among frames [lo, hi] (at most 8) concurrently, with
