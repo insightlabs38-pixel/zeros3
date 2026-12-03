@@ -1,0 +1,30 @@
+--- /home/user/f9code/zeros3_f9_codec_test.go	2026-12-03 06:03:03.372530570 +0000
++++ /home/user/exp/zeros3_f9_codec_test.go	2026-12-03 06:18:04.041453426 +0000
+@@ -37,10 +37,13 @@
+ func f9Coders() []f9Coder {
+ 	fw, _ := flate.NewWriter(nil, packDeflateLevel)
+ 	var fb packCompressorBuf
+-	lz := func(depth, nice int) f9Coder {
++	lz := func(depth, nice int, lr0 bool) f9Coder {
+ 		e := newLZRCEncoder()
+-		e.Depth, e.Nice = depth, nice
++		e.Depth, e.Nice, e.LitRep0 = depth, nice, lr0
+ 		name := "lzrc"
++		if !lr0 {
++			name = "lzrc-pin"
++		}
+ 		if depth != 16 || nice != 48 {
+ 			name = "lzrc-d" + itoa(depth) + "n" + itoa(nice)
+ 		}
+@@ -64,9 +67,9 @@
+ 		}
+ 		return bytes.Clone(fb.b)
+ 	}, func(dst, src []byte) error { return inflateExact(dst, src, nil) }},
+-		lz(16, 48)}
++		lz(16, 48, false), lz(16, 48, true)}
+ 	if os.Getenv("F9_VARIANTS") != "0" {
+-		cs = append(cs, lz(64, 128), lz(256, 273))
++		cs = append(cs, lz(64, 128, true), lz(256, 273, true))
+ 	}
+ 	return cs
+ }

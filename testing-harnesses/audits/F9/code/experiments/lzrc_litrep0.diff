@@ -1,0 +1,97 @@
+diff --git a/zeros3.go b/zeros3.go
+index 0480e15..1204e89 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -10770,7 +10770,8 @@ type lzrcEncoder struct {
+ 	distPrices              [lzrcLenStates][lzrcFullDist]uint32
+ 	alignPrices             [1 << lzrcAlignBits]uint32
+ 
+-	Depth, Nice int // match finder chain depth and the length taken at once
++	Depth, Nice int  // match finder chain depth and the length taken at once
++	LitRep0     bool // also price literal + rep0 from each node (newLZRCEncoder sets it)
+ 
+ 	// stats, when set, attributes the coded price of each operation (DF23's
+ 	// entropy analysis; never set by the engine).
+@@ -10809,8 +10810,10 @@ const (
+ 	lzrcOpShort = 1
+ 	lzrcOpRep   = 2
+ 	lzrcOpMatch = 6
+-	lzrcHashLen = 1 << 16
+-	lzrcSegment = 4096
++	// lzrcOpLitRep0 is a literal followed by a long rep0 (encoder-only parse step; codes as the two operations).
++	lzrcOpLitRep0 = 7
++	lzrcHashLen   = 1 << 16
++	lzrcSegment   = 4096
+ 	// lzrcPriceEvery is how many coded bytes the length and distance price
+ 	// tables may lag the adaptive model (literal prices are always current).
+ 	lzrcPriceEvery = 2048
+@@ -10818,7 +10821,7 @@ const (
+ )
+ 
+ func newLZRCEncoder() *lzrcEncoder {
+-	e := &lzrcEncoder{Depth: 16, Nice: 48}
++	e := &lzrcEncoder{Depth: 16, Nice: 48, LitRep0: true}
+ 	for i := range e.dictHeads {
+ 		e.dictHeads[i] = make([]int32, lzrcHashLen)
+ 	}
+@@ -11136,6 +11139,8 @@ func (e *lzrcEncoder) parse(pos, end int) int {
+ 			case o.op == lzrcOpMatch:
+ 				o.state = lzrcMatchState(o.state)
+ 				o.reps = [4]uint32{o.dist, pv.reps[0], pv.reps[1], pv.reps[2]}
++			case o.op == lzrcOpLitRep0:
++				o.state = lzrcRepState(lzrcLitState(o.state))
+ 			default:
+ 				o.state = lzrcRepState(o.state)
+ 				r := o.op - lzrcOpRep
+@@ -11168,6 +11173,17 @@ func (e *lzrcEncoder) parse(pos, end int) int {
+ 		if lp < opts[k+1].price {
+ 			opts[k+1] = lzrcOpt{price: lp, prev: int32(k), op: lzrcOpLit}
+ 		}
++		// A literal then rep0 from this node's own rep0: keeps a repeat distance across one differing byte
++		// even when the cheapest path into k+1 lost it (LZMA's literal + rep0 lookahead).
++		if e.LitRep0 && mb != e.win[i] && k+1+lzrcMinMatch <= horizon && int(o.reps[0]) <= i+1 {
++			if n2 := e.repLen(i+1, o.reps[0], min(lzrcMaxMatch, end-i-1, horizon-k-1)); n2 >= lzrcMinMatch {
++				st2, ps2 := lzrcLitState(st), uint32(i+1)&(lzrcPosStates-1)
++				p := lp + rcPrice1(e.p.isMatch[st2<<lzrcPosBits+ps2]) + rcPrice1(e.p.isRep[st2]) + e.repSelPrice(0, st2, ps2) + e.repLenPrices[ps2][n2]
++				if p < opts[k+1+n2].price {
++					opts[k+1+n2] = lzrcOpt{price: p, prev: int32(k), op: lzrcOpLitRep0, len: uint32(n2)}
++				}
++			}
++		}
+ 		repBase := o.price + mPrice + rcPrice1(e.p.isRep[st])
+ 		if int(o.reps[0]) <= i && mb == e.win[i] {
+ 			sp := repBase + rcPrice0(e.p.isRepG0[st]) + rcPrice0(e.p.isRep0Long[st<<lzrcPosBits+ps])
+@@ -11292,9 +11308,32 @@ func (e *lzrcEncoder) emit(pos, n int) int {
+ 		st := e.state
+ 		p := &e.p
+ 		if x := e.stats; x != nil {
+-			e.account(x, o, i, st, ps)
++			if o.op == lzrcOpLitRep0 {
++				e.account(x, &lzrcOpt{op: lzrcOpLit}, i, st, ps)
++				e.account(x, &lzrcOpt{op: lzrcOpRep, len: o.len}, i+1, lzrcLitState(st), uint32(i+1)&(lzrcPosStates-1))
++			} else {
++				e.account(x, o, i, st, ps)
++			}
+ 		}
+ 		switch {
++		case o.op == lzrcOpLitRep0:
++			e.rc.bit(&p.isMatch[st<<lzrcPosBits+ps], 0)
++			var prev, mb byte
++			if i > 0 {
++				prev = e.win[i-1]
++			}
++			if int(e.reps[0]) <= i {
++				mb = e.win[i-int(e.reps[0])]
++			}
++			e.encodeLit(st, prev, e.win[i], mb)
++			st = lzrcLitState(st)
++			ps2 := uint32(i+1) & (lzrcPosStates - 1)
++			e.rc.bit(&p.isMatch[st<<lzrcPosBits+ps2], 1)
++			e.rc.bit(&p.isRep[st], 1)
++			e.rc.bit(&p.isRepG0[st], 0)
++			e.rc.bit(&p.isRep0Long[st<<lzrcPosBits+ps2], 1)
++			e.rc.length(&p.rlen, o.len-lzrcMinMatch, ps2)
++			e.state = lzrcRepState(st)
+ 		case o.op == lzrcOpLit:
+ 			e.rc.bit(&p.isMatch[st<<lzrcPosBits+ps], 0)
+ 			var prev, mb byte

@@ -1,9 +1,9 @@
 # F9 state
 
 - Audit: F9 — Compression algorithms and information-theoretic frontier
-- State: **active — checkpoint 1**
+- State: **active — checkpoint 2**
 - Run token: a217f13708dd2a5ed243537a6dade6fc
-- Lease-until: 2026-12-03T06:53:18Z
+- Lease-until: 2026-12-03T07:12:41Z
 - Claimed: 2026-12-03T05:57:45Z
 - Audit branch base: 6e2496619e7ff0a93f32c761176511223993fc01 (DF26 close: DF26_EFFECTIVE on research/next)
 - Primary source pin: 6e24966 (engine identical to DF26 tested a477f50; later DF26 commits are report-only)
@@ -23,11 +23,14 @@
 
 ## Progress
 
-- Part A: Go matched panel (deflate6, lzrc 16/48, 64/128, 256/273; fixed64 and cdc64; restart oracle) running;
-  Python zlib/LZMA matched panel to re-run on all objects when Go finishes.
-- Part B: delta inspector written (code/zeros3_f9_delta_test.go); yq DF25 lane rebuild next.
-- Part C: cache exclusion of canonical/deep nodes confirmed in source (pairOpts, generate); timing next.
+- Part A done: matched receipts raw/codec_go.jsonl, raw/codec_ref.jsonl, table raw/table_a.tsv; liblzma at LZRC's
+  match-finder settings raw/lzma_probe.jsonl; LZRC encoder experiments (literal+rep0 parse step, price refresh every
+  256 B) in an experimental worktree, both neutral or worse (raw/codec_lr0.jsonl, raw/codec_price256.jsonl).
+- Part B done: DF25 yq lanes reproduced (raw/yq_cold.txt: 12.96 / 8.18 / 6.38 MB); delta records decoded and recoded
+  (raw/delta_yq_*.jsonl), LZMA conditional and program oracles (raw/delta_oracle_yq_def-archive.jsonl), windowed
+  codec on the same pairs (raw/wpair_yq.jsonl) and forced on the lanes (raw/yq_lanes_win.jsonl, raw/yq_cold_win.txt).
+- Part C done: ts-tgz plan/plan/apply costs (raw/canon_ts-tgz.jsonl).
 
 ## Next
 
-- Finish A table, B decomposition (yq 6.38 vs xz 5.23), C timing; then findings, docs, close.
+- FINDINGS.tsv, README, METHOD, REPRODUCE; close.
