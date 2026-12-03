@@ -3,7 +3,7 @@
 - Batch: F15 Fundamental compression and redundancy frontier
 - State: **active** (claimed 2026-12-03T09:03:38Z)
 - Run token: ac272c7bf869e136d96b0b36f4cd4066
-- Lease-until: 2026-12-03T10:49:45Z
+- Lease-until: 2026-12-03T11:01:09Z
 - Audit branch tip at claim: 244ebfc (F14 close: LIMITED)
 - Predecessor: F14 closed LIMITED at 244ebfc (terminal close verified on remote)
 - Primary source pin: e8e86c5 (DF27 close, newest closed development batch)
@@ -12,7 +12,8 @@
 - Launch context: launched alone by the owner's coordinator after F14 closed. Coordinator assignment: F15 only, no successor claim; owner away.
 
 ## Next step
-Finish prime screen (all dev families) and external controls; build headroom table; then COVER candidate patch + holdout, and the >32 KiB phrase-library lane.
+Engine prototype of pack dictionaries up to 256 KiB (format change) across dev + holdout stores; then headroom table,
+FINDINGS, README, architecture sketch and close.
 
 ## Progress
 - 2026-12-03T09:12Z: panel fetched and pinned (code/fetch_panel.py, raw/inputs_manifest.tsv): 13 families, 5,604 objects, 294 MB; dev 8 families, holdout 5 families (frozen, not opened before confirmation). TypeScript and caniuse hashes equal the DF20/F9 pins.
@@ -29,3 +30,8 @@ Finish prime screen (all dev families) and external controls; build headroom tab
 - 2026-12-03T09:41Z: CLIB (collection phrase library) standalone codec written (code/zeros3_f15_clib_test.go): jsonA smoke test 1 MiB in-sample library, records+library 333,662 B, fresh-process decode exact, 96/96 damaged copies refused.
 - 2026-12-03T09:54Z: patch v3 (COVER selection + per-block-start trial admission) in patches/F15-cover-cold-dict.patch: dev real binary -1,290,690 cold pack bytes over 16 stores, no store grows, all verify; base binary reads patched stores (verify -deep). Targeted tests PASS; new tests mutation-checked. CLIB dev battery running.
 - 2026-12-03T09:56Z: CLIB dev battery (raw/clib.jsonl): a library trained on other objects of the collection does not beat a pack's own 32 KiB COVER dictionary once charged (npmA q1->q4 1 MiB 858,877 vs self 573,416; even->odd 1,462,767 vs 1,539,424); a large library trained on the pack's own records (in-sample, write-time) does (npmA 1 MiB 2,282,961 vs 32 KiB 2,940,938). Metadata measured: npmA journal 915,073 B raw JSON (xz 204,816), manifests 733,962 B stored DEFLATE per record (LZRC + COVER 32 KiB 241,021).
+- 2026-12-03T10:05Z: holdout candidate 1 (patch v3, frozen): cold pack bytes 54,310,537 -> 52,913,234 (-2.57%) over 10 holdout stores, all verify; binB grows +10,791 / +16,404 B (+0.057% / +0.089%, inside the frozen 0.1% limit): accepted. Cause of binB growth: the patch's sampled COVER dictionary primes 750 records slightly worse than the legacy dictionary (raw/patch_holdout_bytes.tsv).
+- 2026-12-03T10:12Z: holdout candidate 2 (out-of-sample library) rejected on all three collections; candidate 3 (pack-scope 1 MiB vs 32 KiB, one copy) accepted on all five families (-3.9% to -47.6%); every holdout configuration decoded exactly in a fresh process, 96/96 damaged copies refused (raw/clib_holdout.jsonl). Solid 1 MiB groups and binB diagnosis in raw/prime_holdout.jsonl (post-holdout, disclosed).
+- 2026-12-03T10:15Z: in-place anchor library refuted on dev (raw/prime_anchor.jsonl); PPMd6 primed estimate (code/controls_ppmd.py, raw/ppmd_prime.jsonl): npmA -13% vs LZRC at 32 KiB, equal at 1 MiB, JSON loses. Journal check:  adds a 208,315 B V4 checkpoint and leaves the 915,073 B journal in place (npmA).
+- 2026-12-03T10:20Z: engine prototype  (format change, not a candidate): codec-7 dictionaries up to 256 KiB - 4 (the record limit), size chosen by trial from COVER suffixes. A 1 MiB dictionary needs the record limit lifted (maxPackedChunkBytes fixed buffers) or a multi-record dictionary.
+

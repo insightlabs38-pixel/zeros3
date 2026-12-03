@@ -569,3 +569,23 @@ func TestF15ClibDecode(t *testing.T) {
 		"full_mb_s": float64(logical) / 1e6 / fullS, "partial_blocks": partial, "block_p50_ms": p50, "block_p99_ms": p99,
 		"damage_refused": refused, "damage_exact": accepted, "peak_rss": clibRSS()})
 }
+
+// TestF15ClibDumpLib writes the decoded library of F15_DIR to F15_DIR/lib.raw (for the external PPMd prime
+// estimate in controls_ppmd.py; the raw bytes stay in the scratch directory).
+func TestF15ClibDumpLib(t *testing.T) {
+	dir := os.Getenv("F15_DIR")
+	if dir == "" {
+		t.Skip("set F15_DIR")
+	}
+	b, err := os.ReadFile(filepath.Join(dir, "lib.zcl"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	l, err := clibOpenLib(b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "lib.raw"), l.data, 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
