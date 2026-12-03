@@ -10757,9 +10757,14 @@ type lzrcEncoder struct {
 	win  []byte
 	dict int // window bytes before the block
 
-	head2, head3, head4 []int32 // window position + 1 of the newest occurrence (0: none)
-	chain               []int32
-	touched             []int32 // head slots written since the dictionary snapshot (index | table<<16)
+	// head2/3/4 hold the newest occurrence of a 2-byte value or 3-/4-byte hash:
+	// window position + 1 for a dictionary position, gen + position + 1 for one
+	// of the current block (0: none). A value in (dict, gen+dict] was written by
+	// an earlier block and reads as the dictionary snapshot dictHeads instead,
+	// so starting a block costs nothing (headPos).
+	head2, head3, head4 []int32
+	gen                 int32
+	chain               []int32 // window position + 1 of the previous occurrence with the same 4-byte hash
 	dictHeads           [3][]int32
 	dictModel           *lzrcModel // the model blocks start from (nil: reset)
 
@@ -10840,16 +10845,14 @@ func lzrcH4(b []byte) uint32 {
 // window and, when m is set, blocks start from model m instead of a reset one.
 func (e *lzrcEncoder) setDict(dict []byte, m *lzrcModel) {
 	e.win = append(e.win[:0], dict...)
-	e.dict, e.dictModel = len(dict), m
+	e.dict, e.dictModel, e.gen = len(dict), m, 0
 	for _, h := range [][]int32{e.head2, e.head3, e.head4} {
 		clear(h)
 	}
-	e.touched = e.touched[:0]
 	e.chain = slices.Grow(e.chain[:0], len(dict))[:len(dict)]
 	for i := 0; i+4 <= len(dict); i++ {
 		e.insert(i)
 	}
-	e.touched = e.touched[:0]
 	copy(e.dictHeads[0], e.head2)
 	copy(e.dictHeads[1], e.head3)
 	copy(e.dictHeads[2], e.head4)
@@ -10863,21 +10866,29 @@ func (e *lzrcEncoder) reset() {
 	}
 }
 
-// restore returns the match finder to its dictionary-only state.
-func (e *lzrcEncoder) restore() {
-	heads := [3][]int32{e.head2, e.head3, e.head4}
-	for _, t := range e.touched {
-		h := t >> 16 & 3
-		heads[h][t&0xFFFF] = e.dictHeads[h][t&0xFFFF]
+// restore returns the match finder to its dictionary-only state before a
+// block of n bytes: advancing gen past the window of the previous block makes
+// its entries stale. When gen would overflow, the snapshot is copied back.
+func (e *lzrcEncoder) restore(n int) {
+	gen := int64(e.gen) + int64(len(e.win)-e.dict)
+	if gen+2*int64(e.dict+n+16) >= math.MaxInt32 {
+		copy(e.head2, e.dictHeads[0])
+		copy(e.head3, e.dictHeads[1])
+		copy(e.head4, e.dictHeads[2])
+		gen = 0
 	}
-	e.touched = e.touched[:0]
+	e.gen = int32(gen)
 }
 
-func (e *lzrcEncoder) setHead(h []int32, which, slot uint32, v int32) {
-	if h[slot] != v {
-		e.touched = append(e.touched, int32(which<<16|slot))
-		h[slot] = v
+// headPos is window position + 1 of head entry v of table which at slot (0: none).
+func (e *lzrcEncoder) headPos(v int32, which int, slot uint32) int {
+	if v > int32(e.dict) {
+		if v <= e.gen+int32(e.dict) {
+			return int(e.dictHeads[which][slot])
+		}
+		v -= e.gen
 	}
+	return int(v)
 }
 
 // insert adds window position i (which needs 4 bytes) to the hash tables.
@@ -10885,10 +10896,12 @@ func (e *lzrcEncoder) insert(i int) {
 	b := e.win[i:]
 	s2 := uint32(b[0]) | uint32(b[1])<<8
 	s3, s4 := lzrcH3(b), lzrcH4(b)
-	e.chain[i] = e.head4[s4]
-	e.setHead(e.head2, 0, s2, int32(i+1))
-	e.setHead(e.head3, 1, s3, int32(i+1))
-	e.setHead(e.head4, 2, s4, int32(i+1))
+	e.chain[i] = int32(e.headPos(e.head4[s4], 2, s4))
+	v := int32(i + 1)
+	if i >= e.dict {
+		v += e.gen
+	}
+	e.head2[s2], e.head3[s3], e.head4[s4] = v, v, v
 }
 
 func lzrcCommon(a, b []byte, limit int) int {
@@ -10914,7 +10927,8 @@ func (e *lzrcEncoder) find(i, limit int) []lzrcMatch {
 	b := w[i:]
 	best := 1
 	s2 := uint32(b[0]) | uint32(b[1])<<8
-	c2, c3, c := int(e.head2[s2]), int(e.head3[lzrcH3(b)]), int(e.head4[lzrcH4(b)])
+	s3, s4 := lzrcH3(b), lzrcH4(b)
+	c2, c3, c := e.headPos(e.head2[s2], 0, s2), e.headPos(e.head3[s3], 1, s3), e.headPos(e.head4[s4], 2, s4)
 	cands := [2]int{c2, c3}
 	if c3 == c2 {
 		cands[1] = 0
@@ -10997,21 +11011,32 @@ func (e *lzrcEncoder) encodeLit(state uint32, prev, cur, match byte) {
 	}
 }
 
+// rcTreePrices sets out[v] to the price of coding v in the n-bit tree p, one
+// pass over the tree's nodes (out needs 2<<n entries: node prices, leaves last).
+func rcTreePrices(out []uint32, p []uint16, n uint32) []uint32 {
+	out[1] = 0
+	for m := uint32(1); m < 1<<n; m++ {
+		out[2*m], out[2*m+1] = out[m]+rcPrice0(p[m]), out[m]+rcPrice1(p[m])
+	}
+	return out[1<<n : 2<<n]
+}
+
 func lenPriceTable(t *[lzrcPosStates][lzrcMaxMatch + 1]uint32, l *lzrcLenProbs) {
+	var nodes [512]uint32
+	a0, a1 := rcPrice0(l.choice), rcPrice1(l.choice)
+	b0, b1 := a1+rcPrice0(l.choice2), a1+rcPrice1(l.choice2)
+	high := rcTreePrices(nodes[:], l.high[:], 8)
 	for ps := range lzrcPosStates {
-		a0, a1 := rcPrice0(l.choice), rcPrice1(l.choice)
-		b0, b1 := a1+rcPrice0(l.choice2), a1+rcPrice1(l.choice2)
-		for n := uint32(0); n <= lzrcMaxMatch-lzrcMinMatch; n++ {
-			var s uint32
-			switch {
-			case n < 8:
-				s = a0 + rcTreePrice(l.low[ps][:], 3, n)
-			case n < 16:
-				s = b0 + rcTreePrice(l.mid[ps][:], 3, n-8)
-			default:
-				s = b1 + rcTreePrice(l.high[:], 8, n-16)
-			}
-			t[ps][n+lzrcMinMatch] = s
+		row := t[ps][lzrcMinMatch:]
+		for n, v := range high[:lzrcMaxMatch-lzrcMinMatch-15] {
+			row[16+n] = b1 + v
+		}
+		var small [16]uint32
+		for n, v := range rcTreePrices(small[:], l.low[ps][:], 3) {
+			row[n] = a0 + v
+		}
+		for n, v := range rcTreePrices(small[:], l.mid[ps][:], 3) {
+			row[8+n] = b0 + v
 		}
 	}
 }
@@ -11068,7 +11093,7 @@ func (e *lzrcEncoder) repSelPrice(r, state, ps uint32) uint32 {
 // encodeBlock codes src with the dictionary set by setDict, appending to dst.
 // It gives up (ok false) as soon as the output exceeds limit bytes.
 func (e *lzrcEncoder) encodeBlock(dst, src []byte, limit int) ([]byte, bool) {
-	e.restore()
+	e.restore(len(src))
 	e.win = append(e.win[:e.dict], src...)
 	e.win = append(e.win, 0, 0, 0, 0, 0, 0, 0, 0) // find reads up to 8 bytes past a short tail
 	if cap(e.chain) < len(e.win) {
@@ -11191,8 +11216,8 @@ func (e *lzrcEncoder) parse(pos, end int) int {
 					continue
 				}
 				p := base + e.repLenPrices[ps][l]
-				if p < opts[k+l].price {
-					opts[k+l] = lzrcOpt{price: p, prev: int32(k), op: lzrcOpRep + r, len: uint32(l)}
+				if t := &opts[k+l]; p < t.price {
+					t.price, t.prev, t.op, t.len = p, int32(k), lzrcOpRep+r, uint32(l)
 				}
 			}
 			longest = max(longest, n)
@@ -11208,8 +11233,8 @@ func (e *lzrcEncoder) parse(pos, end int) int {
 			hi := min(int(m.len), horizon-k)
 			for l := lo; l <= hi; l++ {
 				p := dp[min(l-lzrcMinMatch, lzrcLenStates-1)] + lens[l]
-				if p < opts[k+l].price {
-					opts[k+l] = lzrcOpt{price: p, prev: int32(k), op: lzrcOpMatch, len: uint32(l), dist: m.dist}
+				if t := &opts[k+l]; p < t.price {
+					t.price, t.prev, t.op, t.len, t.dist = p, int32(k), lzrcOpMatch, uint32(l), m.dist
 				}
 			}
 			lo = int(m.len) + 1
