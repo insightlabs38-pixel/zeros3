@@ -1,0 +1,30 @@
+DF24 qualification (host: 4 vCPU Linux VM, 15 GiB, ext4, Go 1.27.0). Final engine 9c93082
+(zeros3.go sha256 da50f52aea90353a...; test binary qual.test sha256 03074df54381bb50...). Later commits: docs/receipts only.
+
+Full root suite, once, one compiled binary, resumed after a container restart:
+  qual.test -test.count=1 -test.v -test.timeout 6h   (first 931 top-level tests, killed by the restart mid TestP4_RealKill_DeferredBuildsNeverHurtAcknowledgedData)
+  remaining 1150 top-level tests (incl. the interrupted one) in 20 disjoint partitions of the same binary, -test.run '^(names)$'
+  partitions exhaustive: 2081 distinct top-level Test/Example/Fuzz names ran = every listed name
+  result: 1854 PASS, 227 SKIP, 0 FAIL (all partitions exit 0)
+  SKIPs are env-gated measurement harnesses and absent optional fixtures (e.g. TestDF24Scale, TestDF20Lifecycle without ZEROS3_DF20_ROOT).
+
+Changed tests: allocStore (B6) and b7Files (B7) exclude the disposable plan-cache/ directory; without that,
+TestB6JointSelection and TestB7LazyRepCandidates counted cache bytes as store content and failed.
+Their assertions are unchanged.
+
+Race: go test -race -count=1 -run 'TestDF24|TestB6|TestB7|TestDF17' .  -> ok 331.9 s, 0 DATA RACE
+Fuzz: FuzzDF24PlanEntry 60 s, 931,944 execs, ok (feature-entry codec, candidate sets, layouts, entry framing)
+Vet: go vet . ok.  Standalone: CGO_ENABLED=0 go build zeros3.go ok; go.mod has no require directives.
+Source map: toc_check PASS, 52 entries.
+
+Compatibility (no persistent format change; plan-cache/ is a new disposable directory):
+  DF23 binary (506c825) on a store with a 37 MB plan-cache: verify -deep OK, gc OK, cache untouched.
+  Stable main (2ac9cab) on a plain store with plan-cache/: verify -deep OK, gc OK.
+  (Stores that use research features are refused by main for those features, as before.)
+
+DF24 focused tests (also in the suite): differential graph signatures with/without cache over four
+generation policies; twin-store lifecycle with identical records and modeled states; incremental new version,
+overwrite, delete; parameter binding; torn/flipped/foreign/misnamed entries and an unusable directory;
+rot after caching (fresh process fails closed); restart reuse; eviction and full budget; work budget convergence.
+
+NOT RUN: real cloud, real media, power loss. TestFB08NativeWireSelection under -race not re-run (no change to that path).

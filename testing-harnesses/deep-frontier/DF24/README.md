@@ -62,7 +62,13 @@ part remains: feature-entry reads, ranking, and state reports (0.19 s at 193).
 
 ## Qualification
 
-QUALIFICATION_PLACEHOLDER
+Final engine `9c93082` ([receipt](raw/qualification.txt)). Root suite once, one
+compiled binary (resumed in disjoint partitions after a container restart):
+**1854 PASS, 227 SKIP, 0 FAIL**. Race on DF24/B6/B7/DF17: 0 races. Fuzz of the
+entry decoders: 932k executions. Vet, stdlib-only single-file build, source map:
+pass. The DF23 binary and stable main ignore `plan-cache/` (verify and gc OK).
+Two measurement helpers (B6 `allocStore`, B7 `b7Files`) now exclude the
+disposable cache directory. Their assertions are unchanged.
 
 ## Limits, negatives, handoffs
 
