@@ -193,7 +193,9 @@ func TestF10Lifecycle(t *testing.T) {
 			}
 			return map[string]any{"nodes": rep.Nodes, "changes": len(rep.Changes), "applied": rep.Applied, "candidate_s": rep.CandidateSeconds,
 				"search_s": rep.SearchSeconds, "apply_s": rep.ApplySeconds, "heap_mib": rep.HeapMiB, "encodes": rep.Encodes,
-				"work_bytes": rep.WorkBytes, "reuse": rep.Reuse}
+				"work_bytes": rep.WorkBytes, "reuse": rep.Reuse, "written": rep.Written,
+				"planned_write_bytes": rep.Planned.WriteBytes, "planned_bytes": rep.Planned.Bytes, "current_bytes": rep.Current.Bytes,
+				"planned_cold_4k_us": rep.Planned.Cold4KUS, "planned_whole_us": rep.Planned.WholeUS}
 		})
 		phase(epoch, "place", func() any {
 			fin, err := df20Place(context.Background(), s, "incremental", pol)

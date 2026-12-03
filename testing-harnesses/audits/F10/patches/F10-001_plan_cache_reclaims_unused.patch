@@ -1,0 +1,155 @@
+diff --git a/zeros3.go b/zeros3.go
+index 0480e15..2c6f47d 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -88746,6 +88746,7 @@ type rgPlanCache struct {
+ 	scanned bool
+ 	old     []rgPlanEnt
+ 	total   int64
++	skipped int64    // bytes of entries room refused this pass
+ 	params  [32]byte // version, executable and generation policy
+ 	st      PlanReuse
+ }
+@@ -88940,6 +88941,7 @@ func (c *rgPlanCache) room(n int64) bool {
+ 	c.scan()
+ 	if c.total+n > c.budget || !cacheSpare(filepath.Dir(c.dir), n) {
+ 		c.st.Skipped++
++		c.skipped += n
+ 		return false
+ 	}
+ 	c.total += n
+@@ -88948,13 +88950,17 @@ func (c *rgPlanCache) room(n int64) bool {
+ 
+ // finish evicts entries this pass did not use, least recently used first, down to the budget. Entries
+ // it used are kept even when they fill the budget, and new entries then are not written: a working
+-// set larger than the budget is partly reused instead of being rewritten every pass.
++// set larger than the budget is partly reused instead of being rewritten every pass. Unused entries
++// are evicted down to the budget less the bytes room refused this pass, so the next pass can write
++// what this one could not: otherwise entries no pass uses any more (another executable's key space,
++// pruned contents, superseded base lists) hold the budget forever and nothing new is ever written.
+ func (c *rgPlanCache) finish() {
+ 	c.scanned = false
+ 	c.scan()
++	target := max(c.budget-c.skipped, 0)
+ 	n := 0
+ 	for _, e := range c.old {
+-		if c.total <= c.budget || !e.t.Before(c.start) {
++		if c.total <= target || !e.t.Before(c.start) {
+ 			break
+ 		}
+ 		if os.Remove(filepath.Join(c.dir, e.name)) == nil {
+diff --git a/zeros3_f10_plancache_test.go b/zeros3_f10_plancache_test.go
+new file mode 100644
+index 0000000..9f30f13
+--- /dev/null
++++ b/zeros3_f10_plancache_test.go
+@@ -0,0 +1,109 @@
++package main
++
++import (
++	"context"
++	"crypto/sha256"
++	"fmt"
++	"os"
++	"path/filepath"
++	"strconv"
++	"testing"
++)
++
++// TestF10PlanCacheReclaimsUnusedEntries: entries no pass uses any more (here another executable's key
++// space; pruned contents and superseded base lists behave the same) must not hold the plan cache's
++// budget forever. After a simulated upgrade, with a budget below two generations, unchanged passes
++// must become fully warm again within the budget; and a working set larger than the budget must
++// settle without rewriting or evicting entries every pass (DF24's anti-thrash rule).
++func TestF10PlanCacheReclaimsUnusedEntries(t *testing.T) {
++	if testing.Short() {
++		t.Skip("several optimizer passes")
++	}
++	orig := rgExecSum
++	t.Cleanup(func() { rgExecSum = orig })
++	exe := func(k int) {
++		rgExecSum = func() ([32]byte, error) { return sha256.Sum256([]byte(fmt.Sprint("f10 test executable ", k))), nil }
++	}
++	exe(0)
++	l := newAuthLab(t)
++	for fam := range 40 {
++		v := b5Text(uint64(9000+fam), 192<<10)
++		for i := range 3 {
++			l.put(fmt.Sprintf("f%03d", fam), v)
++			v = b5Mutate(v, uint64(fam*100+i), 10)
++		}
++	}
++	l.reclaim()
++	df24Optimize(t, l, OptimizePolicy{AuthPolicy: AuthPolicy{Apply: true}})
++	l.reclaim()
++	pass := func(name string) PlanReuse {
++		t.Helper()
++		rep, err := l.s.AuthorityOptimize(context.Background(), df24Policy(OptimizePolicy{}))
++		mustOK(t, err)
++		if rep.Reuse == nil {
++			t.Fatalf("%s: no plan cache", name)
++		}
++		r := *rep.Reuse
++		t.Logf("%s: %+v", name, r)
++		return r
++	}
++	dirBytes := func() (n int64) {
++		ents, _ := os.ReadDir(filepath.Join(l.s.root, rgPlanCacheDir))
++		for _, e := range ents {
++			if info, err := e.Info(); err == nil {
++				n += info.Size()
++			}
++		}
++		return n
++	}
++	misses := func(r PlanReuse) int {
++		return r.FeatureMisses + r.ShortlistMisses + r.EstimateMisses + r.OptionMisses + r.LayoutMisses + r.ReadMisses
++	}
++	// The first pass after publication still prices new records; the cache is warm once a pass misses nothing.
++	warm := pass("warm 1")
++	for i := 2; misses(warm) != 0; i++ {
++		if i > 3 {
++			t.Fatalf("setup passes do not become warm: %+v", warm)
++		}
++		warm = pass(fmt.Sprint("warm ", i))
++	}
++	gen := warm.Bytes
++	mib := (gen * 3 / 2) >> 20
++	if mib<<20 <= gen || mib<<20 >= 2*gen {
++		t.Fatalf("fixture: one generation is %d bytes; need a whole-MiB budget strictly between one and two", gen)
++	}
++	t.Setenv("ZEROS3_PLAN_CACHE", strconv.FormatInt(mib, 10))
++	budget := mib << 20
++
++	// Upgrade: the old generation is unreachable. The cache must converge to a warm new generation.
++	exe(1)
++	pass("upgrade pass 1")
++	pass("upgrade pass 2")
++	p3 := pass("upgrade pass 3")
++	if misses(p3) != 0 {
++		t.Errorf("after an upgrade, unchanged passes never become warm: pass 3 still misses %d (%+v)", misses(p3), p3)
++	}
++	if b := dirBytes(); b > budget {
++		t.Errorf("plan cache holds %d bytes over its %d-byte budget", b, budget)
++	}
++
++	// Working set larger than the budget: it settles; no pass keeps rewriting or evicting.
++	half := (gen / 2) >> 20
++	if half < 1 {
++		half = 1
++	}
++	t.Setenv("ZEROS3_PLAN_CACHE", strconv.FormatInt(half, 10))
++	exe(2)
++	pass("small budget pass 1")
++	pass("small budget pass 2")
++	p := pass("small budget pass 3")
++	if p.WrittenBytes != 0 || p.Evicted != 0 {
++		t.Errorf("working set over the budget thrashes: pass 3 wrote %d bytes and evicted %d entries", p.WrittenBytes, p.Evicted)
++	}
++	if p.OptionHits == 0 && p.FeatureHits == 0 {
++		t.Errorf("working set over the budget is not reused at all: %+v", p)
++	}
++	if b := dirBytes(); b > half<<20+gen/8 {
++		t.Errorf("plan cache holds %d bytes at a %d MiB budget", b, half)
++	}
++}
