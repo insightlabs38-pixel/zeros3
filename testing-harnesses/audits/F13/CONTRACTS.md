@@ -48,6 +48,19 @@ contract equal. Raw extraction notes: STATE.md and the working notes.
    codes across drives; ZeroS3 single-node relies on hashes and its own
    journal. Any storage comparison must state this (C19 does, in one line).
 
+## Codec standing at equal access geometry (reused receipts, not re-run)
+
+F13 did not re-run general-purpose codecs: F9 already measured them at the
+same 64 KiB restartable-block geometry with matched denominators
+(audits/F9/README.md, raw/codec_ref.jsonl; 11 objects, 84.34 MB). The engine's LZRC stores 40.15 MB where
+LZMA-6 stores 39.66 MB (+1.2%), zlib-6 45.75 MB and Go DEFLATE-6 47.84 MB; on
+the seven DF23-overlap objects LZRC 30.58 MB, LZMA-6 30.16, Brotli-11 30.28,
+zstd-19 32.64. Whole objects: LZRC 37.49 MB vs LZMA2-9e 36.54. So at equal
+geometry LZRC is within about 1-2% of the best general-purpose codecs and
+ahead of zstd; its remaining handicap is block restarts (F9-008), which is
+what P1 attacks. zstd and Brotli were not re-run on new objects because
+installing them was left to the owner (F9's note), and F13 kept that.
+
 ## Equal-contract comparison rules used in F13
 
 - Report marginal bytes over each system's empty repository, measured the

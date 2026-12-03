@@ -1,10 +1,10 @@
 # F13 state
 
 - Audit: F13 Competitive positioning and unexplored storage architectures
-- State: active (checkpoint)
+- State: closed, LIMITED (see README.md exclusions)
 - Run token: c53d82a2a4b512d1db3e87375e4ae1a2
 - Claimed: 2026-12-03T08:07:40Z (commit 0b828ff)
-- Lease-until: 2026-12-03T09:16:27Z
+- Lease: released at close
 - Audit branch base: 6e24966 (DF26 close: DF26_EFFECTIVE), branch created by an earlier session
 - Primary source pin: e8e86c5 (DF27 close; zeros3.go identical to DF27 qualified fcc250c)
 - Development state at claim: research/next 0a1e815 (DF28 active, claimed 08:02 UTC; ledger only, no engine change vs e8e86c5). DF28 is plan-cache economics, not a comparative benchmark; it has no comparative claims to audit yet.
@@ -24,6 +24,10 @@
 - P2 economics model on the CDC traces with GCS and Backblaze list prices fetched today (raw/p2/PRICES.md). Receipts raw/p2/.
 - CONTRACTS.md (A matrix) from pinned sources with path:line.
 - Recheck 08:31Z: research/next moved to 57b83ea (DF28: plan cache, price memo, remote disk-cache fd bound). No change to LZRC, read index, CDC or remotePageBytes, so P1/P2 hold there too.
+- ROADMAP.md (C), FINDINGS.tsv (F13-001..007; MEDIUM F13-001, no CRITICAL/HIGH), README.md, METHOD.md, REPRODUCE.md.
+- Decision: zstd/Brotli not re-run; F9's matched-geometry receipts are reused, and installing them stays the owner's call (as F9 recorded).
 
-## In progress / next
-- C roadmap, FINDINGS.tsv, README, METHOD, REPRODUCE, close.
+## Left open (not started by F13)
+- Equal-contract competitor re-baseline (ROADMAP rank 4); MinIO compression-on lane.
+- Prefix fetch in the real remote read path with partial-block authentication (ROADMAP rank 1), then 128 KiB cold blocks and page-size study.
+- Git LFS cleaning, SeaweedFS/Garage/RustFS internals, succinct locator alternatives.
