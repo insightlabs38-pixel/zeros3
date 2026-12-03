@@ -3,7 +3,7 @@
 - Batch: F16 Alternative storage-engine architectures
 - State: **active** (claimed 2026-12-03T21:57:50Z)
 - Run token: c397eaba04755fa9912d4555523aac7d
-- Lease-until: 2026-12-03T23:24:34Z
+- Lease-until: 2026-12-03T23:28:52Z
 - Audit branch tip at claim: baf3665 (F15 close: LIMITED)
 - Predecessor: F15 closed LIMITED at baf3665 (terminal close verified on remote)
 - Primary source pin: 89cf2f4 (DF29 close, DF29_EFFECTIVE); tested engine c30620a, zeros3.go blob 3aaf67c identical at both
@@ -23,7 +23,10 @@
   OT-1 flate-perobj 152.9 MB, flate16k 108.0 MB (open 2.2 ms, heap 15 B/object, GET p50 98 us vs 23 us), lzrc-perobj-dict 92.2 MB (GET p50 33 us; LZRC flush/compaction 3-10x slower).
   PUT write bytes OT-1 1.14-1.20 GB vs engine 2.06 GB (single writer, one fsync per PUT on both).
 - Churn harness (code/zeros3_f16_churn_test.go) trial at N=2000 passes on both systems (raw/churn-trial.jsonl).
-- Holdout fetched after the freeze (deviation D1 in HOLDOUT.md); frozen holdout runs started (code/run_holdout.sh), then churn N=20000 at 1 and 16 writers.
+- Frozen holdout (raw/holdout/, code/sumholdout.py): C1 PASS on H-npm (OT-1 lzrc-perobj-dict 12,877,824 vs engine cold v1 26,054,656, -50.6%; vs cold binary lane -45.7%; GET p50 0.93x), FAIL on H-json (a 15.8 MB bundle, D1: -7.4%);
+  supplementary H-json2 PASS (-24.9% / -20.8%, GET 0.98x). C2 PASS H-npm (-41.6%), FAIL H-json (-2.3%), H-json2 PASS (-20.2%). C3 PASS (H-ver -2.6%).
+  C4 FAIL (64 KiB blocks save 11-17% more but GET p50 4.4-35x). C5 PASS (every GET SHA-256 matched, every store verified).
+- Churn N=20000 (1 and 16 writers, engine and OT-1) running.
 
 ## Decisions (owner away)
 - Baseline 89cf2f4 (latest closed DF batch); DF30 is provisional and not used.
