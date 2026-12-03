@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -8,8 +9,11 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"sort"
 	"strconv"
+	"strings"
+	"sync"
 	"testing"
 	"time"
 )
@@ -172,4 +176,55 @@ func mustLZRC(t *testing.T, b []byte) []byte {
 		t.Fatal("dictionary did not compress")
 	}
 	return s
+}
+
+// TestDF29ParallelBlockDecode: an LZRC record decodes exactly whether its blocks are taken by helpers or
+// serially (helpers exhausted), under concurrent decodes, and a damaged block fails the record with the
+// first failing block's error.
+func TestDF29ParallelBlockDecode(t *testing.T) {
+	c := newBlockCompressor(true, 16)
+	c.native = true
+	_, in, _ := df16History(29, 250<<10)
+	in = in[:250<<10] // four 64 KiB blocks, within the chunk size limit
+	payload, ok := c.encodeNative(in)
+	if !ok {
+		t.Fatal("no LZRC record")
+	}
+	codec := byte(packCodecNative)
+	payload = slices.Clone(payload)
+	sum := sha256.Sum256(in)
+	decode := func(p []byte) ([]byte, error) {
+		return decodePackPayloadD(codec, p, uint32(len(in)), sum, nil, nil, true)
+	}
+	var wg sync.WaitGroup
+	for range 8 {
+		wg.Go(func() {
+			for range 4 {
+				if got, err := decode(payload); err != nil || !bytes.Equal(got, in) {
+					t.Errorf("concurrent decode: %v", err)
+				}
+			}
+		})
+	}
+	wg.Wait()
+	// No helper free: the caller decodes every block itself.
+	for range cap(blockDecodeHelpers) {
+		blockDecodeHelpers <- struct{}{}
+	}
+	got, err := decode(payload)
+	for range cap(blockDecodeHelpers) {
+		<-blockDecodeHelpers
+	}
+	if err != nil || !bytes.Equal(got, in) {
+		t.Fatalf("serial decode: %v", err)
+	}
+	b, err := parsePackBlocksCodec(codec, payload, len(payload), uint32(len(in)))
+	mustOK(t, err)
+	bad := slices.Clone(payload)
+	for _, i := range []int{len(b.lens) - 1, 1} {
+		bad[b.offs[i]+int(b.lens[i]&^packBlockRaw)/2] ^= 0x40
+	}
+	if _, err := decode(bad); err == nil || !strings.Contains(err.Error(), "block 1") {
+		t.Fatalf("damaged blocks 1 and %d: %v", len(b.lens)-1, err)
+	}
 }

@@ -13,14 +13,16 @@ import (
 	"testing"
 )
 
-// df29Encode is df25Encode with DF29's LZRC frames on or off (residual copies on).
+// df29Encode is the envelope the default policy publishes, with DF29's LZRC frames or without
+// (the planned envelope, residual copies on).
 func df29Encode(t testing.TB, bases [][]byte, target []byte, lzrc bool) []byte {
 	t.Helper()
 	p := (AuthPolicy{}).norm()
 	p.noLZRCFrames = !lzrc
-	blob, _, err := xdEncodeOpsPol(df16Srcs(bases), df16Match(t, bases, target), target, sha256.Sum256(target), p.xdOpts())
+	srcs := df16Srcs(bases)
+	blob, _, err := xdEncodeOpsPol(srcs, df16Match(t, bases, target), target, sha256.Sum256(target), p.xdOpts())
 	mustOKTB(t, err)
-	return blob
+	return p.xdPublish(blob, srcs)
 }
 
 // LZRC frames are chosen frame by frame only where smaller: nothing grows, an envelope without one is
@@ -65,13 +67,40 @@ func TestDF29LZRCFrameRoundTrip(t *testing.T) {
 		}
 		t.Logf("%s: %d -> %d bytes (%d LZRC frames)", c.name, len(old), len(blob), n)
 	}
+	srcs := df16Srcs([][]byte{base, older})
+	planned, _, err := xdEncodeOpsPol(srcs, df16Match(t, [][]byte{base, older}, target), target, sha256.Sum256(target), (AuthPolicy{}).norm().xdOpts())
+	mustOK(t, err)
 	for _, tier := range []string{"hot", "warm"} {
-		p := (AuthPolicy{Tier: tier}).norm()
-		blob, _, err := xdEncodeOpsPol(df16Srcs([][]byte{base, older}), df16Match(t, [][]byte{base, older}, target), target, sha256.Sum256(target), p.xdOpts())
-		mustOK(t, err)
-		if blob[4] == xdVersionLZRC {
+		if blob := (AuthPolicy{Tier: tier}).norm().xdPublish(planned, srcs); !bytes.Equal(blob, planned) {
 			t.Fatalf("%s tier wrote LZRC frames", tier)
 		}
+	}
+	// Primed frames (DF16 dictionaries) recode with their dictionary, and without the bases they are kept.
+	dp := (AuthPolicy{DeltaDict: true, DeltaCoding: true}).norm()
+	primed, _, err := xdEncodeOpsPol(srcs, df16Match(t, [][]byte{base, older}, target), target, sha256.Sum256(target), dp.xdOpts())
+	mustOK(t, err)
+	if df25ModeCount(t, primed, xdModeDict) == 0 {
+		t.Fatal("no primed frame")
+	}
+	for _, s := range [][]xdSrc{srcs, nil} {
+		blob, err := xdLZRCRecode(primed, s)
+		mustOK(t, err)
+		lz, dict := 0, 0
+		h, _, _ := xdParseHeader(blob)
+		for _, f := range h.frames {
+			if f.mode&(xdModeLZRC|xdModeDict) == xdModeLZRC|xdModeDict {
+				lz++
+			} else if f.mode&xdModeDict != 0 {
+				dict++
+			}
+		}
+		if s != nil && lz == 0 || s == nil && lz != 0 || len(blob) > len(primed) {
+			t.Fatalf("bases %d: %d primed LZRC frames, %d primed DEFLATE, %d vs %d bytes", len(s), lz, dict, len(blob), len(primed))
+		}
+		if got, err := df16EngineDecode(blob, df16HeaderBases(t, blob, [][]byte{base, older})); err != nil || !bytes.Equal(got, target) {
+			t.Fatalf("bases %d: primed recode: %v", len(s), err)
+		}
+		t.Logf("primed: %d -> %d bytes (%d primed LZRC frames)", len(primed), len(blob), lz)
 	}
 }
 

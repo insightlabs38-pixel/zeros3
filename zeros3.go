@@ -9305,6 +9305,9 @@ func decodeBlockedPayload(codec byte, stored []byte, logical uint32, dst []byte,
 	if err != nil {
 		return err
 	}
+	if b.coder == packCoderLZRC && len(b.lens) > 1 {
+		return b.decodeParallel(stored, logical, d, dst, checkBlocks)
+	}
 	var win []byte
 	for i := range b.lens {
 		lo, hi := b.blockSpan(i, logical)
@@ -9312,6 +9315,59 @@ func decodeBlockedPayload(codec byte, stored []byte, logical uint32, dst []byte,
 			win = slices.Grow(win[:0], len(d.data)+hi-lo)[:len(d.data)+hi-lo]
 		}
 		if err := b.decodeBlock(i, stored[b.offs[i]:b.offs[i]+int(b.lens[i]&^packBlockRaw)], d, dst[lo:hi], checkBlocks, win); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// blockDecodeHelpers bounds the goroutines, process-wide, that help decode the blocks of one LZRC record
+// (DF29). LZRC decodes at 15-200 MB/s per core, so a 256 KiB record is milliseconds of serial work while its
+// blocks are independent. A record takes a helper only when one is free: under load, reads decode
+// serially on their own goroutine and the total stays within GOMAXPROCS helpers.
+var blockDecodeHelpers = make(chan struct{}, runtime.GOMAXPROCS(0))
+
+// lzrcWindows recycles block decode windows (dictionary plus one block).
+var lzrcWindows sync.Pool
+
+// decodeParallel is the block loop of decodeBlockedPayload for an LZRC record: the caller and any free
+// helpers take blocks in order; the error returned is that of the first failing block, as serially.
+func (b *packBlocks) decodeParallel(stored []byte, logical uint32, d packDictValue, dst []byte, checkBlocks bool) error {
+	n := len(b.lens)
+	errs := make([]error, n)
+	var next atomic.Int32
+	work := func() {
+		wp, _ := lzrcWindows.Get().(*[]byte)
+		if wp == nil {
+			wp = new([]byte)
+		}
+		for i := int(next.Add(1)) - 1; i < n; i = int(next.Add(1)) - 1 {
+			lo, hi := b.blockSpan(i, logical)
+			win := slices.Grow((*wp)[:0], len(d.data)+hi-lo)[:len(d.data)+hi-lo]
+			*wp = win
+			errs[i] = b.decodeBlock(i, stored[b.offs[i]:b.offs[i]+int(b.lens[i]&^packBlockRaw)], d, dst[lo:hi], checkBlocks, win)
+		}
+		lzrcWindows.Put(wp)
+	}
+	helper := func() bool {
+		select {
+		case blockDecodeHelpers <- struct{}{}:
+			return true
+		default:
+			return false
+		}
+	}
+	var wg sync.WaitGroup
+	for k := 1; k < n && helper(); k++ {
+		wg.Go(func() {
+			defer func() { <-blockDecodeHelpers }()
+			work()
+		})
+	}
+	work()
+	wg.Wait()
+	for _, err := range errs {
+		if err != nil {
 			return err
 		}
 	}
@@ -74936,16 +74992,15 @@ type xdEncOpts struct {
 	dict, coding        bool  // base-primed frames; shift-coded copies and split literals
 	dictWindow          bool  // only one contiguous dictionary range per frame (bounded base reads)
 	resid               bool  // DF25: also try residual copies (version-3 frames)
-	lzrc                bool  // DF29: also code each frame's winning program with LZRC (version-4 frames)
 	altSpan, altProgram int64 // altSpan > 0: also encode with this framing and keep the smaller envelope
 }
 
 func (p AuthPolicy) xdOpts() xdEncOpts {
 	return xdEncOpts{span: p.FrameSpan, program: p.FrameProgram, dict: p.DeltaDict || p.DeltaDictWindow, dictWindow: p.DeltaDictWindow,
-		coding: p.DeltaCoding, resid: !p.noResidual, lzrc: p.xdLZRC(), altSpan: p.FrameAltSpan, altProgram: p.FrameAltProgram}
+		coding: p.DeltaCoding, resid: !p.noResidual, altSpan: p.FrameAltSpan, altProgram: p.FrameAltProgram}
 }
 
-// xdLZRC reports whether delta frames may use LZRC (DF29): not for the hot and warm tiers, whose reads
+// xdLZRC reports whether published delta frames may use LZRC (DF29, xdPublish): not for the hot and warm tiers, whose reads
 // must not pay LZRC's decode speed (about a fifth of DEFLATE's on frame programs), and not in the
 // noLZRCFrames ablation.
 func (p AuthPolicy) xdLZRC() bool {
@@ -74956,7 +75011,7 @@ func (p AuthPolicy) xdLZRC() bool {
 // enabled it is xdEncodeOpsSum byte for byte; otherwise an envelope that uses no extended frame mode is
 // still written as version 1.
 func xdEncodeOpsPol(bases []xdSrc, ops []xdOp, target []byte, sum [32]byte, o xdEncOpts) ([]byte, []xdBaseRef, error) {
-	if o.program <= 0 && !o.dict && !o.coding && !o.resid && !o.lzrc && o.altSpan <= 0 {
+	if o.program <= 0 && !o.dict && !o.coding && !o.resid && o.altSpan <= 0 {
 		return xdEncodeOpsSum(bases, ops, target, sum, o.span)
 	}
 	blob, refs, err := xdEncodeExt(bases, ops, target, sum, o.span, o.program, o)
@@ -75050,10 +75105,8 @@ func xdEncodeExt(bases []xdSrc, ops []xdOp, target []byte, sum [32]byte, frameSp
 	payloads := make([][]byte, len(frames))
 	ver := byte(xdVersion)
 	for i := range frames {
-		modes[i], payloads[i] = xdFramePayload(&frames[i], srcs, idx, o.coding, o.resid, o.lzrc)
-		if modes[i]&xdModeLZRC != 0 {
-			ver = xdVersionLZRC
-		} else if modes[i]&xdModeResid != 0 && ver != xdVersionLZRC {
+		modes[i], payloads[i] = xdFramePayload(&frames[i], srcs, idx, o.coding, o.resid)
+		if modes[i]&xdModeResid != 0 {
 			ver = xdVersionResid
 		} else if modes[i] > 1 && ver == xdVersion {
 			ver = xdVersionExt
@@ -75222,13 +75275,9 @@ func xdDeflateDict(b, dict []byte) []byte {
 
 // xdFramePayload picks a frame's mode and payload: the version-1 frame, then (coding) shift-coded inline
 // and split programs, then (idx) the best plain program and the split one primed with each candidate
-// dictionary. Only a strictly smaller payload replaces the incumbent. With lzrc, the winning program is
-// last coded with LZRC (primed with the winner's dictionary), which replaces DEFLATE when smaller.
-func xdFramePayload(f *xdEncFrame, srcs [][]byte, idx *xdDictIndex, coding, resid, lzrc bool) (byte, []byte) {
+// dictionary. Only a strictly smaller payload replaces the incumbent.
+func xdFramePayload(f *xdEncFrame, srcs [][]byte, idx *xdDictIndex, coding, resid bool) (byte, []byte) {
 	mode, best := byte(0), f.prog
-	// The winner's program before entropy coding: flags, bytes, and dictionary (descriptor and bytes).
-	wFlags, wProg := byte(0), f.prog
-	var wDesc, wDict []byte
 	if z := xdDeflate(f.prog, 6); len(z) < len(f.prog) {
 		mode, best = xdModeDeflate, z
 	}
@@ -75248,11 +75297,9 @@ func xdFramePayload(f *xdEncFrame, srcs [][]byte, idx *xdDictIndex, coding, resi
 		for k, p := range progs[1:] {
 			if len(p.prog) < len(best) {
 				mode, best, bestProg = p.flags, p.prog, k+1
-				wFlags, wProg = p.flags, p.prog
 			}
 			if z := xdDeflate(p.prog, 6); len(z) < len(best) {
 				mode, best, bestProg = p.flags|xdModeDeflate, z, k+1
-				wFlags, wProg = p.flags, p.prog
 			}
 		}
 	}
@@ -75260,45 +75307,128 @@ func xdFramePayload(f *xdEncFrame, srcs [][]byte, idx *xdDictIndex, coding, resi
 		if p := xdResidProgram(f, srcs); p != nil {
 			if z := xdDeflate(p, 6); len(z) < len(best) {
 				mode, best = xdModeResid|xdModeSplit|xdModeShift|xdModeDeflate, z
-				wFlags, wProg = xdModeResid|xdModeSplit|xdModeShift, p
 			}
 		}
 	}
-	if idx != nil && len(f.lits) > 0 {
-		try := []int{bestProg}
-		if coding && bestProg != 2 {
-			try = append(try, 2)
-		}
-		for _, segs := range idx.candidates(f) {
-			desc := xdDictDesc(segs)
-			var dict []byte
-			for _, s := range segs {
-				dict = append(dict, srcs[s.base][s.off:s.off+s.n]...)
-			}
-			for _, k := range try {
-				z := xdDeflateDict(progs[k].prog, dict)
-				if len(desc)+len(z) < len(best) {
-					mode, best = progs[k].flags|xdModeDeflate|xdModeDict, append(slices.Clone(desc), z...)
-					wFlags, wProg, wDesc, wDict = progs[k].flags, progs[k].prog, desc, dict
-				}
-			}
-		}
+	if idx == nil || len(f.lits) == 0 {
+		return mode, best
 	}
-	if lzrc && len(best) > xdLZRCMinPayload {
-		flags := wFlags | xdModeLZRC
-		if wDict != nil {
-			flags |= xdModeDict
+	try := []int{bestProg}
+	if coding && bestProg != 2 {
+		try = append(try, 2)
+	}
+	for _, segs := range idx.candidates(f) {
+		desc := xdDictDesc(segs)
+		var dict []byte
+		for _, s := range segs {
+			dict = append(dict, srcs[s.base][s.off:s.off+s.n]...)
 		}
-		if z := xdLZRCPayload(wProg, wDict, len(best)-len(wDesc)); z != nil {
-			mode, best = flags, append(slices.Clone(wDesc), z...)
+		for _, k := range try {
+			z := xdDeflateDict(progs[k].prog, dict)
+			if len(desc)+len(z) < len(best) {
+				mode, best = progs[k].flags|xdModeDeflate|xdModeDict, append(slices.Clone(desc), z...)
+			}
 		}
 	}
 	return mode, best
 }
 
-// xdLZRCMinPayload is the frame payload below which LZRC is not tried: its model starts cold, so
+// xdLZRCRecode is the version-4 form of a finished envelope (DF29): each frame whose program LZRC codes
+// smaller than its payload, primed with the frame's dictionary, takes the LZRC payload; the others are
+// kept byte for byte. Every LZRC payload is decoded back to its program before it is used. srcs must
+// hold the envelope's bases (by digest) when a frame is primed; such a frame is kept otherwise. The
+// envelope is returned unchanged when no frame gains. The programs, and so the frames' operations, are
+// exactly those of the input: the planner prices the input envelope, an upper bound of the result.
+func xdLZRCRecode(blob []byte, srcs []xdSrc) ([]byte, error) {
+	h, more, err := xdParseHeader(blob)
+	if err != nil || more || h.total != int64(len(blob)) {
+		return nil, errDelta
+	}
+	modes := make([]byte, len(h.frames))
+	pays := make([][]byte, len(h.frames))
+	changed := false
+	dictOf := func(segs []xdDictSeg) ([]byte, error) {
+		var d []byte
+		for _, sg := range segs {
+			i := slices.IndexFunc(srcs, func(x xdSrc) bool { return x.sha == h.bases[sg.base].SHA })
+			if i < 0 || sg.off+sg.n > int64(len(srcs[i].data)) {
+				return nil, errDelta
+			}
+			d = append(d, srcs[i].data[sg.off:sg.off+sg.n]...)
+		}
+		return d, nil
+	}
+	for i, f := range h.frames {
+		p := blob[f.poff : f.poff+f.plen]
+		modes[i], pays[i] = f.mode, p
+		if len(p) <= xdLZRCMinPayload || f.mode&xdModeLZRC != 0 {
+			continue
+		}
+		var desc, dict []byte
+		body := p
+		if f.mode&xdModeDict != 0 {
+			segs, rest, err := xdParseDictDesc(&h, p)
+			if err != nil {
+				return nil, err
+			}
+			if dict, err = dictOf(segs); err != nil {
+				continue
+			}
+			desc, body = p[:len(p)-len(rest)], rest
+		}
+		prog := body
+		if f.mode&xdModeDeflate != 0 {
+			if prog, err = xdInflateDict(body, dict, min(8*f.span+(64<<10), xdMaxProgram)); err != nil {
+				return nil, err
+			}
+		}
+		z := xdLZRCPayload(prog, dict, len(body))
+		if z == nil {
+			continue
+		}
+		if back, err := xdLZRCDecode(z, dict, int64(len(prog))); err != nil || !bytes.Equal(back, prog) {
+			continue // the encoder is not trusted: a payload that does not decode back is not used
+		}
+		modes[i], pays[i], changed = f.mode&^xdModeDeflate|xdModeLZRC, append(slices.Clone(desc), z...), true
+	}
+	if !changed {
+		return blob, nil
+	}
+	out := append([]byte(xdMagic), xdVersionLZRC)
+	out = binary.AppendUvarint(out, uint64(h.size))
+	out = append(out, h.sha[:]...)
+	out = append(out, byte(len(h.bases)))
+	for _, r := range h.bases {
+		out = append(out, r.SHA[:]...)
+		out = binary.AppendUvarint(out, uint64(r.Size))
+	}
+	out = binary.AppendUvarint(out, uint64(len(h.frames)))
+	for i, f := range h.frames {
+		out = binary.AppendUvarint(out, uint64(f.span))
+		out = append(out, modes[i])
+		out = binary.AppendUvarint(out, uint64(len(pays[i])))
+	}
+	for _, p := range pays {
+		out = append(out, p...)
+	}
+	return out, nil
+}
+
+// xdLZRCMinPayload is the frame payload at or below which LZRC is not tried: its model starts cold, so
 // short programs gain nothing and would only pay the encoder's setup.
 const xdLZRCMinPayload = 64
+
+// xdPublish is the envelope a delta publishes under policy p: blob with LZRC frames (xdLZRCRecode) unless
+// the policy's tier forbids them; blob itself whenever recoding does not apply or fails.
+func (p AuthPolicy) xdPublish(blob []byte, srcs []xdSrc) []byte {
+	if !p.xdLZRC() || len(blob) < 5 || string(blob[:4]) != xdMagic {
+		return blob
+	}
+	if r, err := xdLZRCRecode(blob, srcs); err == nil {
+		return r
+	}
+	return blob
+}
 
 // ---- dictionary selection -------------------------------------------------------
 //
@@ -80265,6 +80395,7 @@ func (m *authMigrator) bestDelta(o *authObj, target []byte, sk []uint64, srcs []
 	}
 	comp := newCompressor(!pol.PriceCurrentStorage)
 	var best *authCand
+	var bestSrcs []xdSrc
 	for _, k := range order {
 		if m.ctx.Err() != nil {
 			return nil
@@ -80302,8 +80433,24 @@ func (m *authMigrator) bestDelta(o *authObj, target []byte, sk []uint64, srcs []
 		}
 		if best == nil || added < best.added {
 			best = &authCand{rec: rec, blob: blob, added: added, pins: bj, plan: AuthPlan{Form: "delta", Depth: depth}}
+			bestSrcs = ss
 			for _, r := range refs {
 				best.plan.Bases = append(best.plan.Bases, hex.EncodeToString(r.SHA[:6]))
+			}
+		}
+	}
+	// The winner is chosen by its DEFLATE-framed price; it publishes with LZRC frames where smaller.
+	if best != nil {
+		if blob := pol.xdPublish(best.blob, bestSrcs); len(blob) < len(best.blob) {
+			rec := *best.rec
+			rec.Pieces = nil
+			start := 0
+			for _, end := range authPieceEnds(blob) {
+				rec.Pieces = append(rec.Pieces, authPiece{sha256.Sum256(blob[start:end]), int64(end - start)})
+				start = end
+			}
+			if added, err := m.deltaAddedBytes(o, &rec, blob, best.pins, comp); err == nil {
+				best.rec, best.blob, best.added = &rec, blob, added
 			}
 		}
 	}
@@ -89634,7 +89781,7 @@ func (s *Store) newPlanCache(pol OptimizePolicy) *rgPlanCache {
 	}
 	h := sha256.New()
 	fmt.Fprintf(h, "%s\x00%x\x00%s\x00%v\x00", rgPlanCacheVersion, exe, js, []any{pol.Region, pol.noZip, pol.canonNoDelta,
-		pol.spliceNoRep, pol.spliceNoPage, pol.spliceNoDelta, pol.spliceAll, pol.survivorCDC, pol.noRestrictedStart, pol.recordBlock, pol.recordGroup, pol.noResidual, pol.xdLZRC()})
+		pol.spliceNoRep, pol.spliceNoPage, pol.spliceNoDelta, pol.spliceAll, pol.survivorCDC, pol.noRestrictedStart, pol.recordBlock, pol.recordGroup, pol.noResidual})
 	c := &rgPlanCache{dir: filepath.Join(s.root, rgPlanCacheDir), budget: rgPlanCacheBudget, start: time.Now(), used: map[string]bool{}}
 	if n, err := strconv.ParseInt(os.Getenv("ZEROS3_PLAN_CACHE"), 10, 64); err == nil && n >= 0 {
 		c.budget = n << 20
@@ -90862,6 +91009,7 @@ func (g *rgGraph) encodeFor(ctx context.Context, nd *rgNode, o *rgOpt, rep *Opti
 			blob, _, err := xdEncodeOpsPol(srcs, ops, target, nd.sha, g.pol.xdOpts())
 			if err == nil && sha256.Sum256(blob) == o.sum {
 				rep.FastXDHits++
+				blob = g.pol.xdPublish(blob, srcs)
 				return g.writeBlob(ctx, blob, authPieceEnds(blob))
 			}
 		}
@@ -90895,6 +91043,7 @@ func (g *rgGraph) encodeFor(ctx context.Context, nd *rgNode, o *rgOpt, rep *Opti
 	if sha256.Sum256(blob) != o.sum {
 		return nil, errors.New("re-encoding differs from the plan")
 	}
+	blob = g.pol.xdPublish(blob, srcs)
 	return g.writeBlob(ctx, blob, authPieceEnds(blob))
 }
 

@@ -263,7 +263,7 @@ func TestDF16DefaultEnvelopeUnchanged(t *testing.T) {
 		legacy, _, err := xdEncodeOpsSum(srcs, ops, target, sum, span)
 		mustOK(t, err)
 		exact := (AuthPolicy{FrameSpan: span}).norm()
-		exact.noResidual, exact.noLZRCFrames = true, true
+		exact.noResidual = true
 		pol, _, err := xdEncodeOpsPol(srcs, ops, target, sum, exact.xdOpts())
 		mustOK(t, err)
 		ext, _, err := xdEncodeExt(srcs, ops, target, sum, span, 0, xdEncOpts{})
@@ -271,10 +271,10 @@ func TestDF16DefaultEnvelopeUnchanged(t *testing.T) {
 		if !bytes.Equal(legacy, pol) || !bytes.Equal(legacy, ext) {
 			t.Fatalf("span %d: exact-copy or extension-free envelope differs from version 1", span)
 		}
-		// DF25/DF29: the default also tries residual copies and LZRC frames, frame by frame, only where smaller
+		// DF25: the default also tries residual copies, frame by frame, only where smaller
 		def, _, err := xdEncodeOpsPol(srcs, ops, target, sum, (AuthPolicy{FrameSpan: span}).norm().xdOpts())
 		mustOK(t, err)
-		if len(def) > len(legacy) || def[4] != xdVersion && def[4] != xdVersionResid && def[4] != xdVersionLZRC {
+		if len(def) > len(legacy) || def[4] != xdVersion && def[4] != xdVersionResid {
 			t.Fatalf("span %d: default envelope %d bytes, version %d (version 1: %d)", span, len(def), def[4], len(legacy))
 		}
 		if got, err := df16EngineDecode(def, df16HeaderBases(t, def, bases)); err != nil || !bytes.Equal(got, target) {

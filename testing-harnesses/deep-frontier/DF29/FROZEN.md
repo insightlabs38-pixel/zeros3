@@ -15,3 +15,11 @@ LZRC frames stay the default when, on dev:
 5. signed reads (TestDF29Signed, archive lanes): whole-object p50 at most 1.5x the control and
    4 KiB p99 at most 1.5x the control, per family.
 Holdout confirms 1, 2 and reports 3-5. A failure of 1 or 2 on holdout reverts the default.
+
+## Revision 1 (before any holdout lane; dev only)
+
+Candidate v1 failed rule 4 on dev (optimize CPU yq 3.41x, grep 1.76x, TypeScript 1.62x archive): the
+graph planner encodes every candidate envelope, so LZRC ran on every candidate. Candidate v2 (the
+commit that adds this section): plans are priced and verified with DEFLATE frames exactly as before
+(an upper bound); only the published envelope is recoded (`xdLZRCRecode`, each LZRC payload decoded
+back before use). Rules 1-5 unchanged; dev is re-run on v2, then holdout.
