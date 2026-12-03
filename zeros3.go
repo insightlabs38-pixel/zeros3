@@ -87041,7 +87041,7 @@ func (g *rgGraph) generate(ctx context.Context) error {
 			}
 		}
 		g.rs = newRSIndex(pol.Region, feats, lvls)
-		g.disc.Features, g.disc.IndexBytes = int64(len(g.rs.post)), g.rs.Bytes()
+		g.disc.Features, g.disc.IndexBytes = int64(len(g.rs.hs)), g.rs.Bytes()
 	}
 	g.disc.ExtractSeconds = time.Since(tx).Seconds()
 	comp := newCompressor(!pol.PriceCurrentStorage)
@@ -90916,12 +90916,16 @@ type rsPost struct {
 	node int32
 }
 
-// rsIndex is the posting index of one planning pass: postings sorted by fingerprint then content, a
-// directory over the top 16 fingerprint bits, and each content's own fingerprints.
+// rsIndex is the posting index of one planning pass: postings sorted by fingerprint then content, held as
+// parallel fingerprint and content arrays, a directory over the top fingerprint bits sized to about four
+// postings per bucket (a lookup is a directory read and a short search), and each content's own
+// fingerprints.
 type rsIndex struct {
 	p     rsParams
-	post  []rsPost
+	hs    []uint64
+	nodes []int32
 	dir   []uint32
+	shift uint8
 	feats [][]rsFeat
 	lvl   []uint8
 }
@@ -90931,63 +90935,67 @@ func newRSIndex(p rsParams, feats [][]rsFeat, lvl []uint8) *rsIndex {
 	for _, f := range feats {
 		n += len(f)
 	}
-	x := &rsIndex{p: p, post: make([]rsPost, n), dir: make([]uint32, 1<<16+1), feats: feats, lvl: lvl}
-	// A counting sort on the top 16 bits builds the directory and leaves small buckets to sort: the
+	b := min(max(bits.Len(uint(n/4)), 8), 22)
+	x := &rsIndex{p: p, hs: make([]uint64, n), nodes: make([]int32, n), dir: make([]uint32, 1<<b+1), shift: uint8(64 - b), feats: feats, lvl: lvl}
+	// A counting sort on the top bits builds the directory and leaves small buckets to sort: the
 	// fingerprints are uniform, so this is linear where one comparison sort of every posting was not.
 	for _, fs := range feats {
 		for _, f := range fs {
-			x.dir[f.h>>48+1]++
+			x.dir[f.h>>x.shift+1]++
 		}
 	}
-	for b := 1; b < len(x.dir); b++ {
-		x.dir[b] += x.dir[b-1]
+	for k := 1; k < len(x.dir); k++ {
+		x.dir[k] += x.dir[k-1]
 	}
-	next := slices.Clone(x.dir[:1<<16])
+	post := make([]rsPost, n)
+	next := slices.Clone(x.dir[:len(x.dir)-1])
 	for v, fs := range feats {
 		for _, f := range fs {
-			b := f.h >> 48
-			x.post[next[b]] = rsPost{f.h, int32(v)}
-			next[b]++
+			k := f.h >> x.shift
+			post[next[k]] = rsPost{f.h, int32(v)}
+			next[k]++
 		}
 	}
-	for b := range 1 << 16 {
-		bucket := x.post[x.dir[b]:x.dir[b+1]]
-		if len(bucket) > 1 {
+	for k := range len(x.dir) - 1 {
+		if bucket := post[x.dir[k]:x.dir[k+1]]; len(bucket) > 1 {
 			slices.SortFunc(bucket, func(a, b rsPost) int { return cmp.Or(cmp.Compare(a.h, b.h), cmp.Compare(a.node, b.node)) })
 		}
+	}
+	for k, q := range post {
+		x.hs[k], x.nodes[k] = q.h, q.node
 	}
 	return x
 }
 
 // Bytes is the index's retained size.
 func (x *rsIndex) Bytes() int64 {
-	return int64(cap(x.post))*16 + int64(len(x.dir))*4 + int64(len(x.post))*16 + int64(len(x.feats))*25
+	return int64(cap(x.hs))*8 + int64(cap(x.nodes))*4 + int64(len(x.dir))*4 + int64(len(x.feats))*25
 }
 
-func (x *rsIndex) postings(h uint64) []rsPost {
-	b := h >> 48
-	ps := x.post[x.dir[b]:x.dir[b+1]]
-	i, j := 0, len(ps) // first posting >= h
+// postings returns the contents holding fingerprint h, ascending.
+func (x *rsIndex) postings(h uint64) []int32 {
+	lo, hi := int(x.dir[h>>x.shift]), int(x.dir[h>>x.shift+1])
+	i, j := lo, hi // first posting >= h
 	for i < j {
-		if m := int(uint(i+j) >> 1); ps[m].h < h {
+		if m := int(uint(i+j) >> 1); x.hs[m] < h {
 			i = m + 1
 		} else {
 			j = m
 		}
 	}
-	k := len(ps) // first posting > h: O(log n) for common fingerprints
+	k := hi // first posting > h: O(log n) for common fingerprints
 	for j := i; j < k; {
-		if m := int(uint(j+k) >> 1); ps[m].h <= h {
+		if m := int(uint(j+k) >> 1); x.hs[m] <= h {
 			j = m + 1
 		} else {
 			k = m
 		}
 	}
-	return ps[i:k]
+	return x.nodes[i:k]
 }
 
-func rsHolds(ps []rsPost, u int32) bool {
-	_, ok := slices.BinarySearchFunc(ps, u, func(q rsPost, u int32) int { return cmp.Compare(q.node, u) })
+func rsHolds(ns []int32, u int32) bool {
+	_, ok := slices.BinarySearch(ns, u)
 	return ok
 }
 
@@ -91013,21 +91021,21 @@ func (x *rsIndex) rank(v int32, size int64, ok func(int32) bool, extra []int32, 
 		return nil
 	}
 	lt := x.lvl[v]
-	pl := make([][]rsPost, len(tf))
+	pl := make([][]int32, len(tf))
 	rare, common := map[int32]int64{}, map[int32]int64{}
 	for i, f := range tf {
 		ps := x.postings(f.h)
 		pl[i] = ps
 		n := 0
-		for _, q := range ps {
-			if q.node == v || f.lvl < x.lvl[q.node] {
+		for _, u := range ps {
+			if u == v || f.lvl < x.lvl[u] {
 				continue
 			}
-			w := int64(1) << max(lt, x.lvl[q.node])
+			w := int64(1) << max(lt, x.lvl[u])
 			if len(ps) <= x.p.Rare+1 {
-				rare[q.node] += w
+				rare[u] += w
 			} else if n++; n <= x.p.Rare {
-				common[q.node] += w
+				common[u] += w
 			} else {
 				break
 			}

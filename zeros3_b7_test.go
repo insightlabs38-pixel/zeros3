@@ -119,10 +119,7 @@ func TestB7IndexReference(t *testing.T) {
 					want = append(want, int32(u))
 				}
 			}
-			var got []int32
-			for _, q := range x.postings(f.h) {
-				got = append(got, q.node)
-			}
+			got := x.postings(f.h)
 			if !slices.Equal(got, want) {
 				t.Fatalf("postings of %x: %v, want %v", f.h, got, want)
 			}

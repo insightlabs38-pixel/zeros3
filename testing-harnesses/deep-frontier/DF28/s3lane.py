@@ -103,7 +103,6 @@ class Server:
 def client(n=8):
     return boto3.client("s3", endpoint_url=f"http://127.0.0.1:{PORT}", aws_access_key_id=KEY, aws_secret_access_key=SECRET,
                         region_name="us-east-1", config=Config(s3={"addressing_style": "path"}, max_pool_connections=n,
-                        request_checksum_calculation="when_required", response_checksum_validation="when_required",
                         retries={"total_max_attempts": 1}, read_timeout=120))
 
 
@@ -204,7 +203,7 @@ def main():
     z = [binary]
     steps = [["authority", "optimize", "-store", str(store), "-apply"], ["gc", "-store", str(store), "-apply"],
              ["repack", "-store", str(store), "-apply", "-recompress", "-max-live-percent", "100"],
-             ["compact", "-store", str(store), "-apply"], ["gc", "-store", str(store), "-apply"]]
+             ["compact", "-store", str(store)], ["gc", "-store", str(store), "-apply"]]
     for st in steps:
         t0, u0 = time.perf_counter(), os.times()
         p = subprocess.run(z + st, capture_output=True, text=True)

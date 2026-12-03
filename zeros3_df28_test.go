@@ -170,8 +170,8 @@ func TestDF28SpaceGateTrimsPlanCache(t *testing.T) {
 func TestDF28RSIndexExact(t *testing.T) {
 	rng := rand.New(rand.NewPCG(28, 1))
 	for trial := range 20 {
-		nodes := 1 + rng.IntN(300)
-		feats := make([][]rsFeat, nodes)
+		n := 1 + rng.IntN(300)
+		feats := make([][]rsFeat, n)
 		var pool []uint64
 		for range 1 + rng.IntN(2000) {
 			h := rng.Uint64()
@@ -185,7 +185,7 @@ func TestDF28RSIndexExact(t *testing.T) {
 				feats[v] = append(feats[v], rsFeat{h: pool[rng.IntN(len(pool))]})
 			}
 		}
-		x := newRSIndex(rsParams{}, feats, make([]uint8, nodes))
+		x := newRSIndex(rsParams{}, feats, make([]uint8, n))
 		var want []rsPost
 		for v, fs := range feats {
 			for _, f := range fs {
@@ -193,12 +193,16 @@ func TestDF28RSIndexExact(t *testing.T) {
 			}
 		}
 		slices.SortFunc(want, func(a, b rsPost) int { return cmp.Or(cmp.Compare(a.h, b.h), cmp.Compare(a.node, b.node)) })
-		if !slices.Equal(x.post, want) {
+		got := make([]rsPost, len(x.hs))
+		for k := range got {
+			got[k] = rsPost{x.hs[k], x.nodes[k]}
+		}
+		if !slices.Equal(got, want) {
 			t.Fatalf("trial %d: postings differ", trial)
 		}
-		for b := range 1 << 16 {
+		for b := range len(x.dir) - 1 {
 			lo, hi := x.dir[b], x.dir[b+1]
-			if lo > hi || (lo < hi && (x.post[lo].h>>48 != uint64(b) || x.post[hi-1].h>>48 != uint64(b))) {
+			if lo > hi || (lo < hi && (x.hs[lo]>>x.shift != uint64(b) || x.hs[hi-1]>>x.shift != uint64(b))) {
 				t.Fatalf("trial %d: directory bucket %d wrong", trial, b)
 			}
 		}
@@ -209,7 +213,11 @@ func TestDF28RSIndexExact(t *testing.T) {
 			}
 			i := sort.Search(len(want), func(k int) bool { return want[k].h >= h })
 			j := sort.Search(len(want), func(k int) bool { return want[k].h > h })
-			if got := x.postings(h); !slices.Equal(got, want[i:j]) {
+			var nodes []int32
+			for _, q := range want[i:j] {
+				nodes = append(nodes, q.node)
+			}
+			if got := x.postings(h); !slices.Equal(got, nodes) {
 				t.Fatalf("trial %d: postings(%x) = %d entries, want %d", trial, h, len(got), j-i)
 			}
 		}
