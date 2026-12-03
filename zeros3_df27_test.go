@@ -166,18 +166,25 @@ func df27Store(t *testing.T, dir string, settle, maxDelay time.Duration, work in
 	opt := defaultMaintOptions()
 	opt.Wait = 30 * time.Second
 	mustOK(t, s.startMaintenanceWith(opt, 0, -1, q))
+	t.Cleanup(s.stopMaintenance) // runs before TempDir removal, also on a failed test
 	return s, q
 }
 
-// df27Drain waits until nothing is pending or running.
+// df27Drain waits until nothing is pending or running. It fails when no slice
+// finishes within limit (a stall), or after 10× limit in all (no convergence),
+// so a slow host (-race) is not mistaken for a stuck scheduler.
 func df27Drain(t *testing.T, s *Store, q *optSched, limit time.Duration) OptSchedStatus {
 	t.Helper()
-	deadline := time.Now().Add(limit)
-	for time.Now().Before(deadline) {
+	end := time.Now().Add(10 * limit)
+	deadline, slices := time.Now().Add(limit), ^uint64(0)
+	for time.Now().Before(deadline) && time.Now().Before(end) {
 		st := q.status()
 		ms := s.maintenanceStatus()
 		if !st.Running && !ms.Running && st.PendingFams == 0 && !st.PendingWhole {
 			return st
+		}
+		if st.Slices != slices {
+			deadline, slices = time.Now().Add(limit), st.Slices
 		}
 		time.Sleep(20 * time.Millisecond)
 	}
