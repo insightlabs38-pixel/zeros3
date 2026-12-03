@@ -53,9 +53,9 @@ func df25Families(c string) []b6Family {
 // policy with every structural candidate kind eligible (representations, canonical streams, deep streams,
 // normalized executables).
 func df25Lanes() []b6Lane {
-	run := func(p OptimizePolicy, structural bool) func(context.Context, *Store) (any, error) {
+	run := func(p OptimizePolicy, structural, exact bool) func(context.Context, *Store) (any, error) {
 		return func(ctx context.Context, s *Store) (any, error) {
-			p.Apply = true
+			p.Apply, p.noResidual = true, exact
 			if structural {
 				p.AllowDelta, p.AllowRep, p.Canonical, p.Splice, p.Executables = true, true, true, true, true
 			}
@@ -65,8 +65,9 @@ func df25Lanes() []b6Lane {
 	lanes := []b6Lane{{"cdc", nil, ""}}
 	for _, prof := range []string{"mixed", "archive"} {
 		lanes = append(lanes,
-			b6Lane{"def-" + prof, run(OptimizePolicy{Profile: prof}, false), ""},
-			b6Lane{"st-" + prof, run(OptimizePolicy{Profile: prof}, true), ""})
+			b6Lane{"ex-" + prof, run(OptimizePolicy{Profile: prof}, false, true), ""}, // exact copies only (DF25 ablation)
+			b6Lane{"def-" + prof, run(OptimizePolicy{Profile: prof}, false, false), ""},
+			b6Lane{"st-" + prof, run(OptimizePolicy{Profile: prof}, true, false), ""})
 	}
 	return lanes
 }

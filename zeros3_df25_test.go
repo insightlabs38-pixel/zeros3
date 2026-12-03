@@ -417,7 +417,7 @@ func TestDF25ResidualRejectsMalformed(t *testing.T) {
 }
 
 func FuzzDF25ResidualFrame(f *testing.F) {
-	base, target := df25Reloc(9, 64<<10)
+	base, target := df25Reloc(9, 16<<10)
 	blob := df25Encode(f, [][]byte{base}, target, true)
 	f.Add(blob)
 	f.Add(blob[:len(blob)/2])
