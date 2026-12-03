@@ -19,6 +19,7 @@
    then prune to the newest version and reclaim; 1 and 16 writers; engine and OT-1.
 8. **Post-holdout** (disclosed; no frozen result changes): OT-1b direct records, history archive (KeepLog)
    cost, SQLite control, churn with history kept.
+9. **Record**: the engine's own CDC and delta (def-archive) lanes on H-ver with F15's unchanged harness.
 
 Not done: remote placement (A3 screened only), a signed-HTTP path (all timings are substrate level, Go API
 calls in one process), power-loss testing (process cuts only), incremental compaction, delta in the blob layer,

@@ -71,3 +71,16 @@ Receipt: raw/churn.jsonl. Engine store breakdown after prune: raw/churn-engine-b
 B=$W/bin/f16.test D=$W/corpus H=$W/holdout H2=$W/holdout2 W=$W/post bash $A/code/run_post.sh
 ```
 Receipts: raw/post/ (ot.jsonl, sqlite.jsonl, churn.jsonl).
+
+## 9. Engine lanes on H-ver (record, not an acceptance criterion)
+```
+F15=testing-harnesses/audits/F15/code ENG=/tmp/eng HOLD=$W/holdout W=$W/f15ver Z=$W/bin/zeros3-89cf2f4 \
+  bash $A/code/run_hver_lanes.sh
+```
+Uses F15's unchanged lanes harness (copied into the worktree for the build, then removed). Receipts:
+raw/hver/ (lanes.jsonl: hot cdc and def-archive; lanes_cold.txt: after `tier rebalance`).
+
+## 10. Findings tables
+```
+cd $A && python3 code/mkfindings.py
+```

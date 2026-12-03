@@ -3,7 +3,7 @@
 - Batch: F16 Alternative storage-engine architectures
 - State: **active** (claimed 2026-12-03T21:57:50Z)
 - Run token: c397eaba04755fa9912d4555523aac7d
-- Lease-until: 2026-12-03T23:41:37Z
+- Lease-until: 2026-12-03T23:54:53Z
 - Audit branch tip at claim: baf3665 (F15 close: LIMITED)
 - Predecessor: F15 closed LIMITED at baf3665 (terminal close verified on remote)
 - Primary source pin: 89cf2f4 (DF29 close, DF29_EFFECTIVE); tested engine c30620a, zeros3.go blob 3aaf67c identical at both
@@ -31,6 +31,10 @@
 - OT-1b direct records (code change after the holdout; model seeds 6-7 and damage test value-direct pass). Post-holdout runs (code/run_post.sh) in progress:
   OT-1b, history archive cost (61-70 B/mutation), SQLite control (318-970 B/object overhead).
   200K synthetic OT-1b lzrc-direct-dict: 83.1 MB (vs 92.2 MB per-object index, engine 299.3 MB), open 2.2 ms, heap 5.2 B/object, GET p50 34 us.
+- Post-holdout runs complete (raw/post/): OT-1b -1.4 to -4.6% on dev/holdout, -9.8% at 200K; H-npm with OT-1 history kept -47.0% vs engine cold;
+  SQLite 200K 180.4 MB (258 B/object overhead, 3.2 GB device writes); churn with history kept: OT-1 10.8 MB, OT-1b 8.8 MB vs engine 35.4 MB.
+- H-ver engine lanes (raw/hver/): cold cdc 700,416, cold def-archive 307,200 vs OT-1 663,552 (delta wins, as expected).
+- FINDINGS.tsv/.jsonl generated (code/mkfindings.py): F16-001..F16-009, no CRITICAL/HIGH.
 - Drafts: IDEAS.md, DECISIONS.md, METHOD.md, REPRODUCE.md.
 
 ## Decisions (owner away)
@@ -39,4 +43,4 @@
 - External controls: SQLite via the Python standard library (no install). Nothing installed.
 
 ## Next step
-Finish post-holdout runs (SQLite 200K, churn with history); then H-ver engine delta lane (code/run_hver_lanes.sh) and a 10^6-object point (code/run_scale1m.sh) if time allows; FINDINGS; close.
+Run the 10^6-object metadata point (code/run_scale1m.sh, engine v1 vs OT-1b and 16 KiB blocks), record it, then close (verdict LIMITED).

@@ -13,17 +13,18 @@ manifest/CURRENT publication, exact reclaim) stores the *same payload bytes* wit
 
 - **Frozen holdout (C1-C5, HOLDOUT.md):** H-npm (15,360 files) 12,877,824 B vs engine cold tier 26,054,656
   (-50.6%; -45.7% vs the binary lane's cold store) at GET p50 15.2 vs 16.3 us; hot DEFLATE -41.6% at identical
-  payload. Supplementary H-json2 -24.9%. H-json turned out to be one 15.8 MB bundle and fails C1/C2 (-7.4%,
+  payload; with OT-1's own history kept as well (post-holdout run) still -47.0%. Supplementary H-json2 -24.9%. H-json turned out to be one 15.8 MB bundle and fails C1/C2 (-7.4%,
   -2.3%), as large objects should (C3 PASS on H-ver: -2.6%). Every GET matched its SHA-256; every store verified.
-- **Scale (200K synthetic):** 92-153 MB vs 299 MB; open 2.2-28 ms vs 401 ms; heap 15 vs 352 B/object.
+- **Scale (200K synthetic):** 83-153 MB vs 299 MB (95.6 MB with history kept); open 0.8-2.2 ms vs 401 ms; heap
+  5 vs 352 B/object (OT-1b) at the same GET p50 as per-object index entries.
 - **Churn:** after overwrite/delete/prune the engine keeps 35.4 MB, half of it raw journal (F16-004); OT-1
-  8.9 MB without history; a compressed body-free history costs 61-70 B per mutation instead of 369-524 B.
+  keeps 10.8 MB with a compressed body-free history (8.9 MB without): 55-70 B per mutation instead of 369-524 B.
 - **Refuted:** key-ordered value blocks (11-17% more bytes, GET 4.4-35x; C4 FAIL); a SQLite table as
-  substrate (318-970 B/object overhead). **Neutral:** large, versioned, random objects (+-3%); the engine's
-  delta lanes stay far ahead on versions. **Held:** WAL-first writes (0.51x device bytes with one writer,
+  substrate (258-970 B/object overhead; 3.2 GB of device writes for 200K PUTs vs 1.2 GB). **Neutral:** large, versioned, random objects (+-3%); the engine's
+  delta lane stays far ahead on versions (H-ver cold 307 KB vs OT-1 664 KB, raw/hver/). **Held:** WAL-first writes (0.51x device bytes with one writer,
   0.70x with 16; equal wall time).
 - **Post-holdout (not holdout-confirmed):** OT-1b direct records drop per-object index entries: a further
-  -3 to -5% and 9.7-29 B/object heap at unchanged GET (raw/post/).
+  -1.4 to -4.6% on dev and holdout families, -9.8% at 200K, and 5-46 B/object heap at unchanged GET (raw/post/).
 
 No CRITICAL or HIGH finding; no engine defect found. Recommendation: a staged program that starts inside the
 engine (journal-carried locators, sealed journal, namespace checkpoint as an authenticated sorted run) before
