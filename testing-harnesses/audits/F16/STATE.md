@@ -1,9 +1,8 @@
 # F16 state
 
 - Batch: F16 Alternative storage-engine architectures
-- State: **active** (claimed 2026-12-03T21:57:50Z)
+- State: **closed: LIMITED** (claimed 2026-12-03T21:57:50Z, closed 2026-12-03T23:34:09Z)
 - Run token: c397eaba04755fa9912d4555523aac7d
-- Lease-until: 2026-12-04T00:18:38Z
 - Audit branch tip at claim: baf3665 (F15 close: LIMITED)
 - Predecessor: F15 closed LIMITED at baf3665 (terminal close verified on remote)
 - Primary source pin: 89cf2f4 (DF29 close, DF29_EFFECTIVE); tested engine c30620a, zeros3.go blob 3aaf67c identical at both
@@ -39,12 +38,15 @@
   open 476 vs 6.5 ms; heap 68 vs 4.9 B/object; LIST 0.31 vs 1.15 s. It exposed a reconciliation error: the engine pages its namespace
   (B3 generations, overlay floor 2^18 rows). Corrected: RECONCILIATION.md note, F16-003 retracted (DISPROVEN), F16-I018 withdrawn,
   new F16-010 (open re-hashes the covered journal prefix, PROBABLE) and F16-I021; DECISIONS stage 1 rewritten.
-- Drafts: IDEAS.md, DECISIONS.md, METHOD.md, REPRODUCE.md.
+- Deliverables final: README, RECONCILIATION (with correction), METHOD, REPRODUCE, ARCHITECTURES, HOLDOUT, DECISIONS, FINDINGS (10), IDEAS (21), code/, raw/, MANIFEST.tsv.
 
 ## Decisions (owner away)
 - Baseline 89cf2f4 (latest closed DF batch); DF30 is provisional and not used.
 - Main radical prototype: unified object table (one keyspace, WAL, immutable runs with inline small bodies, separated CDC chunks for large objects). Chosen because metadata, not payload coding, dominates the measured small-object store after F15.
 - External controls: SQLite via the Python standard library (no install). Nothing installed.
+- Verdict LIMITED (not COMPLETE): substrate-level timings only, process cuts not power loss, compatible engine step modeled not built, remote-first screened only, OT-1b post-holdout only.
+- Spend telemetry is not available in this session; no cost figure is estimated.
+- No writes to research/next or main (main 2ac9caba60cc050a595cefef7b791aa718803c0e unchanged; research/next advanced by DF30 sessions, not by F16). Root test suite not run: no engine patch.
 
 ## Next step
-Close (verdict LIMITED).
+None for F16. Handoffs: DECISIONS.md section 8 (F17, F18). F17 not claimed or started (coordinator assignment: F16 only).

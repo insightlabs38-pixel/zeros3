@@ -50,8 +50,8 @@ raw/churn.jsonl, raw/churn-engine-breakdown.txt, raw/post/, raw/hver/, raw/scale
 | OT-1b direct records | -1.4 to -4.6% bytes (dev, holdout families), -5.8 / -9.8% (200K); heap 145-170 -> 5-46 B/object; GET unchanged | none measured | per-object coding | post-holdout runs on dev, holdout and 200K (not holdout-confirmed) | per-object index entries | DEEPEN (confirm on fresh data) |
 | M2 key-ordered value blocks | 11-17% more bytes saved | GET p50 4.4-35x | whole-object reads only | holdout C4 FAIL | cache (F16-I015) | REJECT as default; HOLD for archive tier |
 | M4 WAL-first with group commit | device writes 0.51x (1 writer), 0.70x (16 writers) | throughput equal at 16 writers (engine already batches) | small PUTs | churn 20K | engine batching | HOLD |
-| M5 bounded resident index (block index + bloom) | the engine already has one (B3 paged namespace generations); at 10^6: heap 68 vs 4.9 B/object, open 476 vs 6.5 ms | LIST slower in the prototype | - | 200K (below the engine's overlay floor) and 10^6 synthetic | - | WITHDRAWN (premise wrong, RECONCILIATION.md correction); open-time journal hashing is F16-010 / F16-I021 |
-| Journal retention as raw JSON forever | - | 52% of a pruned churn store | every store with churn | churn 20K | sealed compressed history (F16-I012) | owner decision; DEEPEN the encoding |
+| M5 bounded resident index (block index + bloom) | the engine already has one (B3 paged namespace generations); at 10^6: heap 68 vs 4.9 B/object, open 476 vs 6.5 ms | LIST slower in the prototype | - | 200K (below the engine's overlay floor) and 10^6 synthetic | - | REJECT as a proposal (already in the engine; premise wrong, RECONCILIATION.md); open-time journal hashing is F16-010 / F16-I021 |
+| Journal retention as raw JSON forever | - | 52% of a pruned churn store | every store with churn | churn 20K | sealed compressed history (F16-I012) | DEEPEN the encoding (retention itself is an owner decision) |
 | SQLite-style B-tree table | - | 318-970 B/object overhead, more device writes | - | control | - | REJECT under measured conditions |
 
 ## 5. Maturity matrix (OT-1)
