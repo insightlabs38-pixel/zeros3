@@ -1,0 +1,60 @@
+id	severity	status_now	original_pin	recheck	root_cause	owner_df_destination	proof	disposition	patch	dependencies
+F14-001	CRITICAL	CONFIRMED open	e8e86c5	57b83ea (code identical)	RC-A remote liveness from directory listing	DF28 if still open, else DF29 first item; blocks qualified remote collect	real binary + signed HTTP (raw/recheck/x3_*), regression test fails unpatched	Collect must use the store reachability gate (as local GC does) before deleting any body	F14/patches/F14-001_collect_requires_reachable_store.patch (applies at e8e86c5 and 57b83ea)	none
+F8-001	CRITICAL	ALREADY_FIXED	a477f50	e8e86c5 real binary (raw/recheck/x1_*)	RC-A	DF27 (5b650e5)	F8 patch integrated verbatim (function bodies byte-identical); 3/3 variants refuse at e8e86c5	Closed; keep TestF8RemoteCollectFailsClosed	F8/patches/F8-001 (in tree)	-
+F8-002	HIGH	CONFIRMED open (docs mitigated)	a477f50	e8e86c5 real binary (raw/recheck/x2_*): k000,k001 lost after restore	RC-A store-copy identity	DF29 remote hardening (with F14-001, F8-006, F8-007)	real binary; DF27 changed docs/OPERATIONS.md only	Per-copy identity in REMOTE.json or store-copy epoch so a copy refuses collect until re-initialised; retention-aware grace; status HEAD of live sidecars	none (design)	F14-001 first
+F7-002	MEDIUM	ALREADY_FIXED	6e24966	e8e86c5 source (authRecordFeatures identical to patched base)	RC-H feature fences	DF27 (5b650e5)	F7 patch integrated verbatim with its reproducer test	Closed	F7/patches/F7-002 (in tree)	-
+F8-004	MEDIUM	CONFIRMED open	a477f50	e8e86c5 source (no change)	RC-A/RC-B remote economics	DF29/DF31 remote compaction	F8 measured 19.2 MB stored for 4.8 MB current	Report stored vs dead-member bytes; remote compaction or do not bundle current with history	none	F14-001
+F9-006	MEDIUM	CONFIRMED open	6e24966	57b83ea source (canonical path untouched)	RC-C store-proportional optimizer	DF29	F9 measured 23 s CPU and 92 MB writes per structural pass	Cache canonical .tgz recipe keyed by container SHA+params in the plan cache; proof still re-decodes	none	plan-cache lifecycle (DF28)
+F10-001	MEDIUM	ALREADY_FIXED (provisional)	a477f50	57b83ea: F10 regression test PASS (raw/df28_f10tests.txt)	RC-B disposable caches	DF28 (86b01be, own implementation)	F10 test passes at 57b83ea; DF28 not yet qualified	Confirm at DF28 close; keep F10 test or DF28 equivalents	F10-001 superseded (conflicts at 57b83ea)	DF28 close
+F10-002	MEDIUM	ALREADY_FIXED (provisional)	a477f50	57b83ea: space gate trims plan cache; F10 tmpfs test now fails its own precondition (PUT admitted)	RC-B	DF28 (86b01be)	DF28 unit test with fake statfs; F10 real-tmpfs scenario no longer reaches 507	Adapt F10 test to assert admission while plan-cache holds bytes; measure admission latency with a large cache (F14-002)	F10-002 superseded	DF28 close
+F11-001	MEDIUM	CONFIRMED open	e8e86c5	57b83ea (P1/P2 apply)	RC-D qualification tooling	next DF (harness only)	F11 timed fast lane 558.6 s vs 60.3 s refreshed	Apply P1+P2; refresh costs at each DF close	F11/patches/P1,P2	-
+F11-002	MEDIUM	CONFIRMED open, worse at DF28	e8e86c5	57b83ea: gofmt -l lists zeros3.go (new, provisional) and zeros3_fb12_records_test.go	RC-D	next DF	gofmt -l at both heads (raw/recheck/gates_57b83ea.txt)	Apply P3; gofmt zeros3.go before DF28 qualification; receipts state gofmt scope	F11/patches/P3	-
+F11-003	MEDIUM	CONFIRMED open	e8e86c5	DF27 receipts count-only	RC-D	next DF (process)	F11 source and receipts	Qualify through t1run with a committed allow list and per-test evidence JSON	none	F11-001
+F11-009	MEDIUM	CONFIRMED open	e8e86c5	57b83ea: TestFB08NativeWireSelection FAILS under -race (raw/recheck/gates_57b83ea.txt)	RC-D	next DF	rerun under -race at 57b83ea	Apply P6 (race-only relaxation of the improvement bound)	F11/patches/P6	-
+F12-001	MEDIUM	ALREADY_FIXED (provisional)	e8e86c5	57b83ea: patch already in; TestF12PriceMemoPlansIdentical, TestF12ScopedSliceReusesPrices PASS	RC-C	DF28 (57b83ea)	tests at 57b83ea	Confirm at DF28 close; scope-proportional slices remain DF30	F12-001 (in tree at 57b83ea)	DF28 close
+F12-004	MEDIUM	ALREADY_FIXED (provisional)	e8e86c5	57b83ea: TestF12RemoteDiskCacheHandleBound PASS	RC-B	DF28 (57b83ea)	tests at 57b83ea	Confirm at DF28 close	F12-004 (in tree at 57b83ea, stacks on F12-002)	DF28 close
+F13-001	MEDIUM	CONFIRMED open	e8e86c5	docs unchanged	RC-F claims hygiene	docs now; comparative campaign before release	F13 C19 rows + measured empty store	Restate C19 backup figures as marginal bytes	none	-
+F7-001	LOW	DISPROVEN (integrity); test hygiene open	6e24966	57b83ea: default TestDF24PlanCacheCannotHideRot PASS; env lane not rerun	RC-G	opportunistic	F7 receipts	Rewrite the DF24_ROT_SAMEPROCESS assertion to the real invariant	none	-
+F7-003	LOW	CONFIRMED open	6e24966	source unchanged	RC-G media-fault traceability	DF29 (scrub)	F7 real engine	Hash loose chunks as reclaim deletes them, or scrub before optimize; record routed-around faults	none	ADR-INT-01 scrub
+F8-003	LOW	ALREADY_FIXED	a477f50	e8e86c5 source: maintStagingPrefixes has recall-, stub-	RC-A	DF27 (0132b50)	source + TestDF27SweepRemoteStaging	Closed	-	-
+F8-005	LOW	CONFIRMED open	a477f50	source unchanged	RC-A/RC-B	DF31 online maintenance	F8 measured	Re-offload after maintenance rewrites or leave remote stubs to remote compaction	none	F8-004
+F8-006	LOW	CONFIRMED open	a477f50	e8e86c5 source: retired[side.Key]=now for sidecar without pack	RC-A	DF29 remote hardening	F8 reproduced	Report sidecars without packs; operator chooses recall or forget	none	F14-001
+F8-007	LOW	CONFIRMED open	a477f50	source unchanged	RC-A	DF29 remote hardening	F8 reproduced	Refuse re-init when stubs exist and REMOTE.json is unreadable; record bucket/prefix in sidecars	none	-
+F9-001	LOW	CONFIRMED open	6e24966	-	RC-F	DF29 reporting rule	F9 matched receipts	Report codec gains against matched zlib-6 absolute bytes	none	-
+F9-002	LOW	CONFIRMED open	6e24966	-	RC-E codec headroom	DF30 (low)	F9 probes	Compare LZRC vs liblzma op mix on SQLite pages	none	-
+F9-003	LOW	CONFIRMED open	6e24966	57b83ea: no codec change	RC-E	DF29/DF30 format batch (rank 1 codec lever)	F9 measured: delta bytes -18% yq, -8.6% TS, -5.1% caniuse	Per-frame min(DEFLATE,LZRC) behind an xd version fence	none	feature fence discipline (F7-002)
+F9-004	LOW	CONFIRMED (planning)	6e24966	-	RC-E	DF29/DF30 planning	F9 decomposition	Use to rank F9-003/F9-008/F9-010	none	-
+F9-005	LOW	CONFIRMED open	6e24966	-	RC-E	DF30	F9 measured 2.12x residual bytes on windowed yq pairs	Residuals and LZRC segments in a new windowed record version; needs an authentic >32 MiB family	none	F9-003
+F9-007	LOW	DISPROVEN	6e24966	-	RC-E	negative retained	F9	None	none	-
+F9-008	LOW	CONFIRMED open (overlaps F13-005/006)	6e24966	-	RC-E	DF30 after prefix fetch	F9 cold recodes -1.0..-4.5% at 128 KiB; F13: whole-block 128 KiB costs +23% pages	Do only together with prefix fetch (F13-005)	none	F13-005
+F9-009	LOW	CONFIRMED	6e24966	-	RC-E	with F9-003	F9	Keep residuals under LZRC frames	none	F9-003
+F9-010	LOW	CONFIRMED (conjecture bound)	6e24966	-	RC-E	DF30 research	F9 bound	Per-record shared program dictionary	none	F9-003
+F9-011	LOW	CONFIRMED open	6e24966	-	RC-E	DF30 (low)	F9	Measure copy-address entropy before format work	none	-
+F9-012	LOW	DISPROVEN	6e24966	-	RC-E	negative retained	F9	None for yq	none	-
+F9-013	LOW	CONFIRMED	6e24966	-	RC-E	negative retained	F9	Keep lzrcWorthTrying and 1/16 rule	none	-
+F10-003	LOW	CONFIRMED open	a477f50	57b83ea: slot layout unchanged	RC-B	DF29/DF31 cache budget registry	F10 measured 1.25x	Account allocated blocks or block-align slots	none	-
+F10-004	LOW	ALREADY_FIXED (provisional)	a477f50	57b83ea: rgPlanCache.total counts st_blocks	RC-B	DF28 (86b01be)	source	Confirm at DF28 close	-	DF28 close
+F10-005	LOW	CONFIRMED open	a477f50	-	RC-C cost model	DF29/DF30 cost model	F10 measured 2.5x / 5.3-6.3x	Price a fixed per-transition write and staging cost	none	-
+F10-006	LOW	ALREADY_FIXED (provisional)	a477f50	57b83ea: TestDF28PlanCacheRetention PASS	RC-B	DF28 (86b01be)	DF28 test	Confirm footprint on DF20 retain/churn lanes at DF28 close	-	DF28 close
+F10-007	LOW	CONFIRMED open (partly addressed by F12-001 memo)	a477f50	57b83ea: rgGraph.generate unchanged	RC-C	DF30	F10 profile: 91% in candidate generation	Derive candidates only for unsettled partitions or cache the resemblance index	none	F12-001
+F11-004	LOW	CONFIRMED open	e8e86c5	57b83ea: vet with b8bench lane tags fails (cmpOr redeclared); df15framing lane fails too	RC-D	next DF	go vet -tags at 57b83ea	Apply P4; vet each tag lane in an extended lane	F11/patches/P4	-
+F11-005	LOW	CONFIRMED open	e8e86c5	-	RC-B/RC-D	DF28/next DF	F11 overlay	Add a whole-store-directory size assertion beside the data footprint	none	DF28 cache budget
+F11-006	LOW	CONFIRMED open	e8e86c5	-	RC-D	next DF	F11 fuzz runs	Apply P5; -fuzzminimizetime 1x for short windows	F11/patches/P5	-
+F11-007	LOW	PROBABLE open	e8e86c5	-	RC-D	opportunistic	F11 seam inventory	Seams through a helper that registers t.Cleanup	none	-
+F11-008	LOW	PROBABLE open	e8e86c5	-	RC-D	opportunistic	F11 source	P6 const testRace	F11/patches/P6	-
+F11-010	LOW	DISPROVEN	de95662	-	RC-D	none	F11	None	-	-
+F11-011	LOW	DISPROVEN	e8e86c5	-	RC-D	none	F11 mutants killed	None	-	-
+F11-012	LOW	DISPROVEN	a4fdabf	-	RC-D	none	F11	None	-	-
+F12-002	LOW	ALREADY_FIXED (provisional)	e8e86c5	57b83ea: TestF12CloseReleasesRemoteClient PASS	RC-B	DF28 (57b83ea)	test	Confirm at DF28 close	F12-002 (in tree via F12-004)	DF28 close
+F12-003	LOW	CONFIRMED observation; impact UNCONFIRMED	e8e86c5	-	RC-C	DF30	F12 20 runs	Deterministic objective accumulation + determinism test	none	-
+F12-005	LOW	CONFIRMED open	e8e86c5	-	RC-I maintainability	DF31	F12 AST inventory	Generated source map checked by test	none	-
+F12-006	LOW	PROBABLE open	e8e86c5	-	RC-I	DF31	F12 name reachability	Remove unreferenced code after format-dependency check	none	-
+F12-007	LOW	CONFIRMED open	e8e86c5	-	RC-I	DF29 consolidation	F12 source	Route level-6 helpers through xdDeflate/xdDeflateLen	none	-
+F12-008	LOW	CONFIRMED open	e8e86c5	-	RC-B/RC-I	DF31	F12 globals inventory	Per-Store config and remote client; one cache budget registry	none	F12-002
+F13-002	LOW	CONFIRMED open	e8e86c5	-	RC-F	comparative campaign	F13 source	MinIO lane with compression on	none	-
+F13-003	LOW	CONFIRMED open	e8e86c5	-	RC-F	comparative campaign	F13 source	Fixtures >= 8x largest default chunk or equal chunk parameters	none	-
+F13-004	LOW	CONFIRMED open	e8e86c5	57b83ea	RC-F	before release positioning	git history	Treat C19 as historical; rerun equal-contract subset on a release candidate	none	F13-001..003
+F13-005	LOW (optimization)	CONFIRMED (pilot, engine codec)	e8e86c5	57b83ea (paths unchanged)	RC-E remote read economics	DF29-31 candidate (rank 1 read-path lever)	F13 84,883 exact prefix decodes	Read index v2 with 16 KiB checkpoints and compressed-page hashes; partial-block authentication must be designed first	none	read-index format fence
+F13-006	LOW (optimization)	CONFIRMED (model)	e8e86c5	-	RC-E	DF29-31 parameter study	F13 model with fetched list prices	Page size per remote class	none	F13-005
+F13-007	LOW	DISPROVEN (small reads)	e8e86c5	-	RC-E	none	F13	Keep cold blocks 64-128 KiB	none	-
+F14-002	LOW	UNCONFIRMED (source; DF28 provisional)	57b83ea	-	RC-B	DF28 qualification	source: spaceGate.admit calls rgPlanCacheTrim, which scans the whole plan-cache directory, on each admission short of the floor	Measure PUT admission latency near the floor with a large cache (F10 ladder: 17,522 entries); bound or rate-limit the scan	none	DF28

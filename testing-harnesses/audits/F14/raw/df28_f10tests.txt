@@ -1,0 +1,31 @@
+--- SKIP: TestDF24Scale (0.00s)
+--- PASS: TestDF24PlanCacheExact (2.99s)
+--- PASS: TestDF24PlanCacheApplyEquivalent (1.24s)
+--- PASS: TestDF24PlanCacheIncremental (2.75s)
+--- PASS: TestDF24PlanCacheParams (1.17s)
+--- PASS: TestDF24PlanCacheDamage (1.42s)
+--- PASS: TestDF24PlanCacheCannotHideRot (0.77s)
+--- PASS: TestDF24PlanCacheRestart (0.52s)
+--- PASS: TestDF24PlanCacheEvict (0.69s)
+--- PASS: TestDF24WorkBudget (1.11s)
+--- PASS: TestDF24IncrementalLifecycle (4.95s)
+--- SKIP: TestDF28Scale (0.00s)
+--- PASS: TestDF28PlanCacheUpgrade (7.40s)
+--- PASS: TestDF28PlanCacheRetention (2.43s)
+--- PASS: TestDF28PlanCacheScopedKeeps (1.39s)
+--- PASS: TestDF28SpaceGateTrimsPlanCache (0.00s)
+    zeros3_f10_plancache_test.go:63: warm 1: {FeatureHits:0 FeatureMisses:120 ShortlistHits:120 ShortlistMisses:0 EstimateHits:0 EstimateMisses:0 OptionHits:280 OptionMisses:0 LayoutHits:0 LayoutMisses:80 SettledHits:0 ReadHits:120 ReadMiss
+    zeros3_f10_plancache_test.go:68: warm 2: {FeatureHits:120 FeatureMisses:0 ShortlistHits:120 ShortlistMisses:0 EstimateHits:0 EstimateMisses:0 OptionHits:280 OptionMisses:0 LayoutHits:80 LayoutMisses:0 SettledHits:40 ReadHits:240 ReadMis
+    zeros3_f10_plancache_test.go:80: upgrade pass 1: {FeatureHits:0 FeatureMisses:120 ShortlistHits:0 ShortlistMisses:120 EstimateHits:0 EstimateMisses:80 OptionHits:0 OptionMisses:280 LayoutHits:0 LayoutMisses:80 SettledHits:0 ReadHits:0 R
+    zeros3_f10_plancache_test.go:81: upgrade pass 2: {FeatureHits:56 FeatureMisses:64 ShortlistHits:1 ShortlistMisses:119 EstimateHits:0 EstimateMisses:80 OptionHits:0 OptionMisses:280 LayoutHits:80 LayoutMisses:0 SettledHits:0 ReadHits:0 R
+    zeros3_f10_plancache_test.go:82: upgrade pass 3: {FeatureHits:120 FeatureMisses:0 ShortlistHits:120 ShortlistMisses:0 EstimateHits:0 EstimateMisses:0 OptionHits:280 OptionMisses:0 LayoutHits:80 LayoutMisses:0 SettledHits:40 ReadHits:240
+    zeros3_f10_plancache_test.go:97: small budget pass 1: {FeatureHits:0 FeatureMisses:120 ShortlistHits:0 ShortlistMisses:120 EstimateHits:0 EstimateMisses:80 OptionHits:0 OptionMisses:280 LayoutHits:0 LayoutMisses:80 SettledHits:0 ReadHit
+    zeros3_f10_plancache_test.go:98: small budget pass 2: {FeatureHits:0 FeatureMisses:120 ShortlistHits:0 ShortlistMisses:120 EstimateHits:0 EstimateMisses:80 OptionHits:0 OptionMisses:280 LayoutHits:0 LayoutMisses:80 SettledHits:0 ReadHit
+    zeros3_f10_plancache_test.go:99: small budget pass 3: {FeatureHits:85 FeatureMisses:35 ShortlistHits:1 ShortlistMisses:119 EstimateHits:0 EstimateMisses:80 OptionHits:1 OptionMisses:279 LayoutHits:80 LayoutMisses:0 SettledHits:0 ReadHit
+--- PASS: TestF10PlanCacheReclaimsUnusedEntries (29.38s)
+    zeros3_f10_spacefloor_linux_test.go:63: the PUT was admitted; the scenario did not reach the floor
+--- FAIL: TestF10PlanCacheYieldsAtFloor (13.04s)
+--- PASS: TestAuthorityPlanCacheNeverHidesPhysicalCorruption (0.19s)
+FAIL
+FAIL	zeros3	71.447s
+FAIL
