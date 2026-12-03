@@ -39546,6 +39546,15 @@ func (s *Store) remoteCollect(grace time.Duration, apply bool) (RemoteCollectRep
 		}
 		stubs[id] = true
 	}
+	// A pack the store's records need can lose its stub and its sidecar
+	// together (file loss, a partial restore); then no file here names it and
+	// its body would look unreferenced. Like local GC, collect deletes nothing
+	// unless every live manifest and chunk is locatable (F14-001).
+	if rr, err := s.reachabilityScan(false, nil); err != nil {
+		return rep, fmt.Errorf("remote collect: %w; nothing deleted", err)
+	} else if !rr.OK() {
+		return rep, fmt.Errorf("remote collect: live data is missing or damaged (%d missing, %d corrupt, %d invalid; run verify); nothing deleted", rr.Missing, rr.Corrupt, rr.Invalid)
+	}
 	live := map[string]bool{}
 	retired := map[string]time.Time{} // key -> newest retirement
 	var retiredFiles []string
