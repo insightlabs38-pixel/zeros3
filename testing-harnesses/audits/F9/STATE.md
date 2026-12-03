@@ -1,9 +1,9 @@
 # F9 state
 
 - Audit: F9 — Compression algorithms and information-theoretic frontier
-- State: **active — checkpoint 2**
+- State: **active — checkpoint 3**
 - Run token: a217f13708dd2a5ed243537a6dade6fc
-- Lease-until: 2026-12-03T07:12:41Z
+- Lease-until: 2026-12-03T07:18:20Z
 - Claimed: 2026-12-03T05:57:45Z
 - Audit branch base: 6e2496619e7ff0a93f32c761176511223993fc01 (DF26 close: DF26_EFFECTIVE on research/next)
 - Primary source pin: 6e24966 (engine identical to DF26 tested a477f50; later DF26 commits are report-only)
@@ -30,6 +30,10 @@
   (raw/delta_yq_*.jsonl), LZMA conditional and program oracles (raw/delta_oracle_yq_def-archive.jsonl), windowed
   codec on the same pairs (raw/wpair_yq.jsonl) and forced on the lanes (raw/yq_lanes_win.jsonl, raw/yq_cold_win.txt).
 - Part C done: ts-tgz plan/plan/apply costs (raw/canon_ts-tgz.jsonl).
+- TypeScript JS family: lanes and cold recode (raw/tsjs_lanes.jsonl, raw/cold_tsjs.txt), deltas
+  (raw/delta_tsjs_*.jsonl, raw/delta_oracle_tsjs_def-archive.jsonl), pin coded per block (raw/codec_go_ts593.jsonl).
+- 256 KiB blocks on 8 panel objects (raw/codec_go_256k.jsonl): LZRC 17.06 MB at 64 KiB, 15.64 at 256 KiB,
+  14.45 whole object.
 
 ## Next
 

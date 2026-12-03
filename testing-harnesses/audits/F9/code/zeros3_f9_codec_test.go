@@ -8,6 +8,8 @@ package main
 //
 // Every object is cut two ways and every cut is coded by every coder, so all codecs see identical bytes:
 //
+// (F9_BLOCK changes the block size of both; the geometry names keep their 64 KiB labels.)
+//
 //	fixed64  independent 64 KiB blocks over the whole object (DF23 refcodecs.py geometry)
 //	cdc64    the engine's CDC v1 chunks, each chunk a record of 64 KiB blocks (DF23 Go geometry / codec 6)
 //
@@ -23,6 +25,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -88,14 +91,18 @@ func TestF9Codec(t *testing.T) {
 	for _, name := range strings.Split(os.Getenv("F9_FILES"), ",") {
 		data, err := os.ReadFile(filepath.Join(dir, name))
 		mustOKTB(t, err)
+		bs := 64 << 10 // F9_BLOCK overrides the block size (both geometries)
+		if v, err := strconv.Atoi(os.Getenv("F9_BLOCK")); err == nil && v > 0 {
+			bs = v
+		}
 		var cdc []int
 		for d := data; len(d) > 0; {
 			n := findCDCBoundary(d, true)
 			cdc, d = append(cdc, n), d[n:]
 		}
 		geoms := map[string][][]byte{}
-		for i := 0; i < len(data); i += 64 << 10 {
-			geoms["fixed64"] = append(geoms["fixed64"], data[i:min(len(data), i+64<<10)])
+		for i := 0; i < len(data); i += bs {
+			geoms["fixed64"] = append(geoms["fixed64"], data[i:min(len(data), i+bs)])
 		}
 		var recBlocks []int // blocks per CDC record, in order
 		at := 0
@@ -103,14 +110,14 @@ func TestF9Codec(t *testing.T) {
 			ch := data[at : at+n]
 			at += n
 			k := 0
-			for i := 0; i < len(ch); i += 64 << 10 {
-				geoms["cdc64"] = append(geoms["cdc64"], ch[i:min(len(ch), i+64<<10)])
+			for i := 0; i < len(ch); i += bs {
+				geoms["cdc64"] = append(geoms["cdc64"], ch[i:min(len(ch), i+bs)])
 				k++
 			}
 			recBlocks = append(recBlocks, k)
 		}
 		mustOKTB(t, enc.Encode(map[string]any{"kind": "object", "object": name, "logical": len(data),
-			"cdc_chunks": cdc, "cdc_record_blocks": recBlocks, "go": runtime.Version()}))
+			"cdc_chunks": cdc, "cdc_record_blocks": recBlocks, "go": runtime.Version(), "block": bs}))
 		for _, c := range f9Coders() {
 			for _, g := range []string{"fixed64", "cdc64"} {
 				blocks := geoms[g]
