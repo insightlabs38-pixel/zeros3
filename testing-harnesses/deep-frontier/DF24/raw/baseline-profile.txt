@@ -1,0 +1,30 @@
+File: base.test
+Build ID: 9d7aee0ff0b37cec7c58d8fa7c4bb240a817db38
+Type: cpu
+Time: 2026-12-02 23:33:49 UTC
+Duration: 334.82s, Total samples = 347.49s (103.78%)
+Showing nodes accounting for 231.57s, 66.64% of 347.49s total
+Dropped 877 nodes (cum <= 1.74s)
+Showing top 12 nodes out of 151
+      flat  flat%   sum%        cum   cum%
+    57.11s 16.44% 16.44%     59.06s 17.00%  zeros3.(*dwDcoreIndex).insert
+    32.36s  9.31% 25.75%     33.42s  9.62%  zeros3.dwDcore_commonPrefix (inline)
+    24.90s  7.17% 32.91%     53.01s 15.26%  zeros3.(*dwDcoreIndex).bestNear
+    19.70s  5.67% 38.58%     19.75s  5.68%  zeros3.(*dwDcoreIndex).sampled (inline)
+    16.25s  4.68% 43.26%     30.31s  8.72%  compress/flate.(*fastEncL6).encode
+    13.05s  3.76% 47.01%    104.23s 30.00%  zeros3.(*dwDcoreIndex).MatchLocal
+    12.76s  3.67% 50.69%     12.76s  3.67%  runtime.memclrNoHeapPointers
+    12.74s  3.67% 54.35%     96.16s 27.67%  zeros3.(*dwDcoreIndex).indexBase
+    12.29s  3.54% 57.89%     12.29s  3.54%  runtime.memmove
+    10.67s  3.07% 60.96%     14.07s  4.05%  zeros3.inflateInto
+    10.17s  2.93% 63.89%     22.11s  6.36%  zeros3.(*dwDcoreIndex).near
+         0     0%     0%    278.68s 80.20%  zeros3.(*rgGraph).generate
+         0     0%     0%    167.64s 48.24%  zeros3.(*rgGraph).memOpts
+    13.05s  3.76%  3.76%    104.23s 30.00%  zeros3.(*dwDcoreIndex).MatchLocal
+         0     0%  3.76%     97.01s 27.92%  zeros3.(*rgGraph).regionCands
+    12.74s  3.67%  7.42%     96.16s 27.67%  zeros3.(*dwDcoreIndex).indexBase
+     0.01s 0.0029%  7.42%     90.76s 26.12%  zeros3.(*rgGraph).regionCands.func5
+         0     0%  7.42%     90.53s 26.05%  zeros3.(*rgGraph).regionCands.func6
+         0     0% 23.86%     56.58s 16.28%  zeros3.(*rgGraph).memOpts.func1
+         0     0% 31.39%     35.64s 10.26%  zeros3.(*rgGraph).solve
+     7.21s  2.07% 33.46%     34.97s 10.06%  zeros3.(*rgGraph).touch

@@ -1,0 +1,18 @@
+DF24 plan-cache composition after the dev eager lifecycle (24 contents), revision bd29800
+(per-base-list options, delta-coded layouts, DEFLATE BestSpeed). Measured by kind byte at offset 4.
+
+kind  entries  bytes
+P     131      34,544,210   delta options per base list (read layout: units, COPY spans)
+L      19         933,366   kept delta records' layouts
+F      24       1,614,032   fingerprints / sketches / chunk prices
+D     105          17,696   verified shortlists
+E      24           9,051   estimate tables
+
+P payloads: 49.2 MB raw -> 34.5 MB stored (BestSpeed); zlib-9 31.9 MB; LZMA 25.9 MB.
+8,527,147 COPY spans in 131 entries; 24% repeat within an entry (locality variants), so
+cross-option sharing would save little. Offsets are high-entropy: exact read pricing needs them.
+
+Budget rule A/B (dev eager, cache budget 8 MiB): write_bytes / cancelled (deleted before writeback) / net write amp
+  evict-to-make-room (3a4df1c):        373,780,480 / 157,319,168 / 1.207   optimize CPU 0.71x
+  never evict own working set (final): 208,912,384 /     442,368 / 1.162   optimize CPU 0.70x
+  base (no cache):                     197,394,432 /           0 / 1.100

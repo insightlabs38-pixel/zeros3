@@ -1,0 +1,124 @@
+== b-dev-eager vs c-dev-eager
+  0 optimize               nodes   1  cpu    0.1 ->    0.2 s  changes 0/0  packs =
+  1 optimize               nodes   2  cpu    0.8 ->    0.7 s  changes 1/1  packs =
+  2 optimize               nodes   3  cpu    5.3 ->    4.9 s  changes 2/2  packs =
+  3 optimize               nodes   4  cpu    7.7 ->    6.2 s  changes 2/2  packs =
+  4 optimize               nodes   6  cpu   13.8 ->    7.8 s  changes 2/2  packs =
+  5 optimize               nodes   8  cpu   18.4 ->   10.4 s  changes 4/4  packs =
+  6 optimize               nodes  10  cpu   20.1 ->    6.2 s  changes 5/5  packs =
+  7 optimize               nodes  12  cpu   22.0 ->    7.1 s  changes 5/5  packs =
+  8 optimize               nodes  14  cpu   25.1 ->    4.9 s  changes 4/4  packs =
+  9 optimize               nodes  16  cpu   29.6 ->    7.2 s  changes 5/5  packs =
+ 10 optimize               nodes  18  cpu   31.4 ->    5.3 s  changes 7/7  packs =
+ 11 optimize               nodes  20  cpu   33.8 ->    5.9 s  changes 6/6  packs =
+ 12 optimize               nodes  21  cpu   32.9 ->    1.8 s  changes 0/0  packs =
+ 13 optimize               nodes  22  cpu   34.2 ->    0.9 s  changes 0/0  packs =
+ 14 optimize               nodes  23  cpu   33.7 ->    0.9 s  changes 0/0  packs =
+ 15 optimize               nodes  24  cpu   33.8 ->    1.0 s  changes 0/0  packs =
+optimize CPU 342.7 -> 71.1 s (0.21x); identical plans and packs: True
+cpu_ns: 345258208000 -> 73656785000
+write_amp: 1.1002821907671123 -> 1.3386857979216231
+alloc: 6356992 -> 44486656
+packs: 6279168 -> 6279168
+device write_bytes: 197394432 -> 241860608
+== b-dev-eager vs c-dev-eager-off
+  0 optimize               nodes   1  cpu    0.1 ->    0.1 s  changes 0/0  packs =
+  1 optimize               nodes   2  cpu    0.8 ->    0.9 s  changes 1/1  packs =
+  2 optimize               nodes   3  cpu    5.3 ->    5.4 s  changes 2/2  packs =
+  3 optimize               nodes   4  cpu    7.7 ->    7.4 s  changes 2/2  packs =
+  4 optimize               nodes   6  cpu   13.8 ->   13.9 s  changes 2/2  packs =
+  5 optimize               nodes   8  cpu   18.4 ->   18.7 s  changes 4/4  packs =
+  6 optimize               nodes  10  cpu   20.1 ->   19.8 s  changes 5/5  packs =
+  7 optimize               nodes  12  cpu   22.0 ->   22.1 s  changes 5/5  packs =
+  8 optimize               nodes  14  cpu   25.1 ->   26.4 s  changes 4/4  packs =
+  9 optimize               nodes  16  cpu   29.6 ->   29.9 s  changes 5/5  packs =
+ 10 optimize               nodes  18  cpu   31.4 ->   34.0 s  changes 7/7  packs =
+ 11 optimize               nodes  20  cpu   33.8 ->   36.2 s  changes 6/6  packs =
+ 12 optimize               nodes  21  cpu   32.9 ->   37.7 s  changes 0/0  packs =
+ 13 optimize               nodes  22  cpu   34.2 ->   33.9 s  changes 0/0  packs =
+ 14 optimize               nodes  23  cpu   33.7 ->   36.5 s  changes 0/0  packs =
+ 15 optimize               nodes  24  cpu   33.8 ->   37.0 s  changes 0/0  packs =
+optimize CPU 342.7 -> 359.7 s (1.05x); identical plans and packs: True
+cpu_ns: 345258208000 -> 362360882000
+write_amp: 1.1002821907671123 -> 1.1055562027621986
+alloc: 6356992 -> 6356992
+packs: 6279168 -> 6279168
+device write_bytes: 197394432 -> 198340608
+== b-hold-eager vs c-hold-eager
+  0 optimize               nodes   1  cpu    0.0 ->    0.1 s  changes 0/0  packs =
+  1 optimize               nodes   2  cpu    0.6 ->    0.5 s  changes 1/1  packs =
+  2 optimize               nodes   3  cpu    4.1 ->    3.9 s  changes 2/2  packs =
+  3 optimize               nodes   4  cpu    1.4 ->    0.9 s  changes 2/2  packs =
+  4 optimize               nodes   6  cpu    2.4 ->    1.3 s  changes 2/2  packs =
+  5 optimize               nodes   8  cpu    5.2 ->    3.8 s  changes 3/3  packs =
+  6 optimize               nodes  10  cpu    7.0 ->    3.1 s  changes 4/4  packs =
+  7 optimize               nodes  12  cpu   10.9 ->    4.5 s  changes 4/4  packs =
+  8 optimize               nodes  13  cpu   13.6 ->    4.1 s  changes 3/3  packs =
+  9 optimize               nodes  14  cpu   17.5 ->    6.0 s  changes 3/3  packs =
+ 10 optimize               nodes  15  cpu   21.4 ->    6.7 s  changes 7/7  packs =
+ 11 optimize               nodes  16  cpu   22.0 ->    6.6 s  changes 3/3  packs =
+optimize CPU 106.2 -> 41.5 s (0.39x); identical plans and packs: True
+cpu_ns: 107903685000 -> 43095656000
+write_amp: 1.169588328385899 -> 1.3773226915485832
+alloc: 3977216 -> 24215552
+packs: 3915776 -> 3915776
+device write_bytes: 127782912 -> 151355392
+== b-dev-settle3 vs c-dev-settle3
+  3 optimize:typescript-js nodes   4  cpu    7.8 ->    8.1 s  changes 3/3  packs =
+  7 optimize:typescript-js nodes   8  cpu   19.1 ->   14.4 s  changes 5/5  packs =
+  7 optimize:grep-tar      nodes   4  cpu    4.0 ->    3.9 s  changes 3/3  packs =
+ 11 optimize:grep-tar      nodes   8  cpu   19.3 ->   15.7 s  changes 5/5  packs =
+ 11 optimize:mime-json     nodes   4  cpu    0.1 ->    0.1 s  changes 3/3  packs =
+ 15 optimize:mime-json     nodes   8  cpu    0.1 ->    0.2 s  changes 7/7  packs =
+optimize CPU 50.5 -> 42.3 s (0.84x); identical plans and packs: True
+cpu_ns: 54551293000 -> 46467212000
+write_amp: 1.2357854859655437 -> 1.3828413788674978
+alloc: 6017024 -> 32088064
+packs: 5939200 -> 5939200
+device write_bytes: 221704192 -> 248938496
+== b-dev-eager vs c-dev-eager-b8
+  0 optimize               nodes   1  cpu    0.1 ->    0.2 s  changes 0/0  packs =
+  1 optimize               nodes   2  cpu    0.8 ->    0.7 s  changes 1/1  packs =
+  2 optimize               nodes   3  cpu    5.3 ->    5.3 s  changes 2/2  packs =
+  3 optimize               nodes   4  cpu    7.7 ->    6.6 s  changes 2/2  packs =
+  4 optimize               nodes   6  cpu   13.8 ->    8.2 s  changes 2/2  packs =
+  5 optimize               nodes   8  cpu   18.4 ->   11.7 s  changes 4/4  packs =
+  6 optimize               nodes  10  cpu   20.1 ->   10.4 s  changes 5/5  packs =
+  7 optimize               nodes  12  cpu   22.0 ->   12.3 s  changes 5/5  packs =
+  8 optimize               nodes  14  cpu   25.1 ->   15.0 s  changes 4/4  packs =
+  9 optimize               nodes  16  cpu   29.6 ->   19.7 s  changes 5/5  packs =
+ 10 optimize               nodes  18  cpu   31.4 ->   21.9 s  changes 7/7  packs =
+ 11 optimize               nodes  20  cpu   33.8 ->   25.4 s  changes 6/6  packs =
+ 12 optimize               nodes  21  cpu   32.9 ->   24.9 s  changes 0/0  packs =
+ 13 optimize               nodes  22  cpu   34.2 ->   24.8 s  changes 0/0  packs =
+ 14 optimize               nodes  23  cpu   33.7 ->   25.3 s  changes 0/0  packs =
+ 15 optimize               nodes  24  cpu   33.8 ->   26.2 s  changes 0/0  packs =
+optimize CPU 342.7 -> 238.5 s (0.70x); identical plans and packs: True
+cpu_ns: 345258208000 -> 241078579000
+write_amp: 1.1002821907671123 -> 1.1620178116966082
+alloc: 6356992 -> 15011840
+packs: 6279168 -> 6279168
+device write_bytes: 197394432 -> 208912384
+== b-dev-eager vs c-dev-eager-b24
+  0 optimize               nodes   1  cpu    0.1 ->    0.2 s  changes 0/0  packs =
+  1 optimize               nodes   2  cpu    0.8 ->    0.7 s  changes 1/1  packs =
+  2 optimize               nodes   3  cpu    5.3 ->    4.9 s  changes 2/2  packs =
+  3 optimize               nodes   4  cpu    7.7 ->    6.4 s  changes 2/2  packs =
+  4 optimize               nodes   6  cpu   13.8 ->    8.3 s  changes 2/2  packs =
+  5 optimize               nodes   8  cpu   18.4 ->   10.2 s  changes 4/4  packs =
+  6 optimize               nodes  10  cpu   20.1 ->    6.5 s  changes 5/5  packs =
+  7 optimize               nodes  12  cpu   22.0 ->    7.4 s  changes 5/5  packs =
+  8 optimize               nodes  14  cpu   25.1 ->    8.4 s  changes 4/4  packs =
+  9 optimize               nodes  16  cpu   29.6 ->   12.9 s  changes 5/5  packs =
+ 10 optimize               nodes  18  cpu   31.4 ->   12.6 s  changes 7/7  packs =
+ 11 optimize               nodes  20  cpu   33.8 ->   15.5 s  changes 6/6  packs =
+ 12 optimize               nodes  21  cpu   32.9 ->   15.3 s  changes 0/0  packs =
+ 13 optimize               nodes  22  cpu   34.2 ->   15.7 s  changes 0/0  packs =
+ 14 optimize               nodes  23  cpu   33.7 ->   15.7 s  changes 0/0  packs =
+ 15 optimize               nodes  24  cpu   33.8 ->   15.7 s  changes 0/0  packs =
+optimize CPU 342.7 -> 156.1 s (0.46x); identical plans and packs: True
+cpu_ns: 345258208000 -> 158670067000
+write_amp: 1.1002821907671123 -> 1.2627719889014404
+alloc: 6356992 -> 31973376
+packs: 6279168 -> 6279168
+device write_bytes: 197394432 -> 227536896
