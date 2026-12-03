@@ -1,0 +1,13 @@
+policy B_KiB stored_vs_64K recs/read exact pages4 pages16 pages64 decoded | $/M cold 4KiB reads at 16 KiB pages (lo GET bound): gcs_std_internet gcs_std_inregion gcs_nearline_internet gcs_nearline_inregion b2_within_3x | $/logical-GiB-month gcs_std
+blk     32 +0.0234 1.042    7179   11446   24250   75466   34087 |    3.110    0.400    3.936    1.226    0.000 | 0.004444
+blk     64 +0.0000 1.042   11843   16110   28915   80131   60590 |    3.631    0.400    4.501    1.269    0.000 | 0.004342
+pre16   64 +0.0000 1.042    8174   12441   25245   76462   40002 |    3.221    0.400    4.057    1.235    0.000 | 0.004342
+blk    128 -0.0169 1.042   18549   22816   35620   86837  102111 |    4.381    0.400    5.313    1.332    0.000 | 0.004269
+pre16  128 -0.0169 1.042   11570   15837   28641   79858   60741 |    3.601    0.400    4.468    1.267    0.000 | 0.004269
+pre4   128 -0.0169 1.042   10512   14779   27583   78799   54974 |    3.483    0.400    4.339    1.257    0.000 | 0.004269
+pre16  256 -0.0240 1.042   14526   18793   31597   82813   83464 |    3.931    0.400    4.825    1.294    0.000 | 0.004238
+break-even blk128 vs blk64 gcs_std_internet: storage saving $7.349e-05/logical-GiB-month, extra $7.494e-07/read -> 98.1 cold 4 KiB reads per logical GiB-month
+break-even blk128 vs blk64 gcs_std_inregion: storage saving $7.349e-05/logical-GiB-month, extra $0.000e+00/read -> inf cold 4 KiB reads per logical GiB-month
+break-even blk128 vs blk64 gcs_nearline_internet: storage saving $3.675e-05/logical-GiB-month, extra $8.118e-07/read -> 45.3 cold 4 KiB reads per logical GiB-month
+break-even blk128 vs blk64 gcs_nearline_inregion: storage saving $3.675e-05/logical-GiB-month, extra $6.245e-08/read -> 588.4 cold 4 KiB reads per logical GiB-month
+break-even blk128 vs blk64 b2_within_3x: storage saving $2.742e-05/logical-GiB-month, extra $0.000e+00/read -> inf cold 4 KiB reads per logical GiB-month
