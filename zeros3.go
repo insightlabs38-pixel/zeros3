@@ -85556,9 +85556,16 @@ func (g *rgGraph) layoutDelta(o *rgOpt, blob []byte, size int64) error {
 	}
 	add := func(ops []xdOp) {
 		for _, op := range ops {
-			if op.base >= 0 {
-				o.copies = append(o.copies, rgCopy{op.tpos, op.n, op.off, int32(op.base)})
+			if op.base < 0 {
+				continue
 			}
+			// a copy that continues the previous one's diagonal (a residual copy usually does) reads the same
+			// contiguous base range: one span prices it exactly and keeps read pricing linear in real reads
+			if k := len(o.copies) - 1; k >= 0 && o.copies[k].base == int32(op.base) && o.copies[k].tpos+o.copies[k].n == op.tpos && o.copies[k].off+o.copies[k].n == op.off {
+				o.copies[k].n += op.n
+				continue
+			}
+			o.copies = append(o.copies, rgCopy{op.tpos, op.n, op.off, int32(op.base)})
 		}
 	}
 	if h, more, err := xdParseHeader(blob); err == nil && !more && h.total == int64(len(blob)) {
