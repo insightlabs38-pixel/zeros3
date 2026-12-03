@@ -88288,7 +88288,7 @@ type PlanReuse struct {
 	WrittenBytes    int64 `json:"written_bytes"`
 	Evicted         int   `json:"evicted,omitempty"`
 	Skipped         int   `json:"skipped,omitempty"` // entries not written: what this pass uses fills the budget
-	Bytes           int64 `json:"bytes"` // directory size after eviction
+	Bytes           int64 `json:"bytes"`             // directory size after eviction
 	Files           int   `json:"files"`
 }
 
@@ -88299,8 +88299,8 @@ type rgPlanCache struct {
 	scanned bool
 	old     []rgPlanEnt
 	total   int64
-	params [32]byte // version, executable and generation policy
-	st     PlanReuse
+	params  [32]byte // version, executable and generation policy
+	st      PlanReuse
 }
 
 var rgExecSum = sync.OnceValues(func() ([32]byte, error) {
