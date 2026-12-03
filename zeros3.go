@@ -16808,6 +16808,7 @@ type Store struct {
 	readerLock       *storeLock
 	maintRun         *maintRunner
 	optQ             atomic.Pointer[optSched] // DF27: commits mark optimizer families dirty (section 13d4)
+	prices           chunkPriceMemo           // optimizer: DEFLATE price of verified chunk contents, kept across passes
 	// Damage isolation and the dirty gate (section 13d3): copies maintenance
 	// keeps in place, events outside the journal that can make garbage, and the
 	// mark of the last pass that found nothing to do.
@@ -21177,7 +21178,7 @@ func (s *Store) Close() error {
 	s.stopMaintenance()
 	s.locMergeStop()
 	defer s.fds.close()
-	defer remoteStores.Delete(filepath.Clean(s.root)) // the page cache lives with the open store
+	defer closeRemoteStore(s.root) // the page cache and client live with the open store
 	if s.locRuns != nil {
 		defer s.locRuns.close()
 	}
@@ -37202,10 +37203,24 @@ func remoteStoreFor(root string) (*remoteStore, error) {
 		rs.disk = openRemoteDiskCache(filepath.Join(root, remoteDiskCacheDir), remoteDiskCacheBytes, &rs.stats)
 	}
 	v, loaded := remoteStores.LoadOrStore(root, rs)
-	if loaded && rs.disk != nil {
-		rs.disk.close()
+	if loaded {
+		rs.close()
 	}
 	return v.(*remoteStore), nil
+}
+
+// closeRemoteStore forgets the store root's remote client and releases its
+// disk cache files and idle connections; a request still running on it
+// finishes, bypassing the closed disk cache.
+func closeRemoteStore(root string) {
+	if v, ok := remoteStores.LoadAndDelete(filepath.Clean(root)); ok {
+		v.(*remoteStore).close()
+	}
+}
+
+func (r *remoteStore) close() {
+	r.disk.close()
+	r.http.CloseIdleConnections()
 }
 
 func (r *remoteStore) snapshot() RemoteStatsSnapshot {
@@ -37811,17 +37826,26 @@ type remoteDiskCache struct {
 	limit int64
 	stats *remoteStats
 
-	mu    sync.Mutex
-	files map[string]*remoteDiskFile
-	used  int64
-	clock int64
+	mu     sync.Mutex
+	files  map[string]*remoteDiskFile
+	used   int64
+	clock  int64
+	closed bool           // no file is opened after close
+	lru    remoteDiskFile // sentinel of the open-handle list: lru.next is the most recently used
+	open   int            // handles on that list
 }
 
+// remoteDiskOpenFiles bounds the cache files held open at once: one remote
+// object is one file, and the byte bound alone allows tens of thousands. The
+// least recently used handle is closed first and reopened on its next use.
+var remoteDiskOpenFiles = 256
+
 type remoteDiskFile struct {
-	f     *os.File
-	slots map[int64]bool // slots this process wrote or found intact (counted in used)
-	base  int64          // bytes found allocated at open, counted in used
-	last  int64
+	f          *os.File       // nil while closed to stay under remoteDiskOpenFiles
+	slots      map[int64]bool // slots this process wrote or found intact (counted in used)
+	base       int64          // bytes found allocated at open, counted in used
+	last       int64
+	prev, next *remoteDiskFile // open-handle list
 }
 
 func openRemoteDiskCache(dir string, limit int64, stats *remoteStats) *remoteDiskCache {
@@ -37830,6 +37854,7 @@ func openRemoteDiskCache(dir string, limit int64, stats *remoteStats) *remoteDis
 		return nil
 	}
 	c := &remoteDiskCache{dir: dir, limit: limit, stats: stats, files: map[string]*remoteDiskFile{}}
+	c.lru.next, c.lru.prev = &c.lru, &c.lru
 	ents, _ := os.ReadDir(dir)
 	for _, e := range ents {
 		if !strings.HasSuffix(e.Name(), ".rpc") {
@@ -37857,9 +37882,22 @@ func (c *remoteDiskCache) close() {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	for _, f := range c.files {
-		f.f.Close()
+		c.closeHandle(f)
 	}
 	c.files = map[string]*remoteDiskFile{}
+	c.closed = true
+}
+
+// closeHandle closes f's handle and takes it off the open-handle list; c.mu is held.
+func (c *remoteDiskCache) closeHandle(f *remoteDiskFile) {
+	if f.f == nil {
+		return
+	}
+	f.f.Close()
+	f.f = nil
+	f.prev.next, f.next.prev = f.next, f.prev
+	f.prev, f.next = nil, nil
+	c.open--
 }
 
 // remoteDiskName names an object's cache file (see the section comment).
@@ -37889,13 +37927,28 @@ func (r *remoteStore) diskName(key string) string {
 	return ""
 }
 
-func (c *remoteDiskCache) file(name string, create bool) *remoteDiskFile {
+// file returns name's entry and an open handle to it. The handle may be
+// closed by a later call to stay under remoteDiskOpenFiles; a read or write
+// on it then fails and counts as a miss.
+func (c *remoteDiskCache) file(name string, create bool) (*remoteDiskFile, *os.File) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	if c.closed {
+		return nil, nil
+	}
 	c.clock++
-	if f := c.files[name]; f != nil {
+	f := c.files[name]
+	if f != nil {
 		f.last = c.clock
-		return f
+		if f.f != nil {
+			f.prev.next, f.next.prev = f.next, f.prev
+			f.next, f.prev = c.lru.next, &c.lru
+			c.lru.next.prev, c.lru.next = f, f
+			return f, f.f
+		}
+	}
+	for c.open >= max(1, remoteDiskOpenFiles) && c.lru.prev != &c.lru {
+		c.closeHandle(c.lru.prev)
 	}
 	path := filepath.Join(c.dir, name)
 	flags := os.O_RDWR
@@ -37904,11 +37957,17 @@ func (c *remoteDiskCache) file(name string, create bool) *remoteDiskFile {
 	}
 	fh, err := os.OpenFile(path, flags, 0o644)
 	if err != nil {
-		return nil
+		return nil, nil
 	}
-	f := &remoteDiskFile{f: fh, slots: map[int64]bool{}, base: allocatedBytes(path), last: c.clock}
-	c.files[name] = f
-	return f
+	if f == nil {
+		f = &remoteDiskFile{slots: map[int64]bool{}, base: allocatedBytes(path), last: c.clock}
+		c.files[name] = f
+	}
+	f.f = fh
+	f.next, f.prev = c.lru.next, &c.lru
+	c.lru.next.prev, c.lru.next = f, f
+	c.open++
+	return f, fh
 }
 
 func (c *remoteDiskCache) slot() int64 { return remotePageBytes + 8 }
@@ -37921,13 +37980,13 @@ func remoteDiskCRC(idx int64, data []byte) uint32 {
 
 // get returns page idx (n bytes) of the object cached as name, if intact.
 func (c *remoteDiskCache) get(name string, idx int64, n int) ([]byte, bool) {
-	f := c.file(name, false)
+	f, fh := c.file(name, false)
 	if f == nil {
 		c.stats.DiskMisses.Add(1)
 		return nil, false
 	}
 	buf := make([]byte, n+8)
-	if _, err := f.f.ReadAt(buf, idx*c.slot()); err != nil {
+	if _, err := fh.ReadAt(buf, idx*c.slot()); err != nil {
 		c.stats.DiskMisses.Add(1)
 		return nil, false
 	}
@@ -37947,7 +38006,7 @@ func (c *remoteDiskCache) get(name string, idx int64, n int) ([]byte, bool) {
 
 // put stores page idx of the object cached as name (best effort).
 func (c *remoteDiskCache) put(name string, idx int64, data []byte) {
-	f := c.file(name, true)
+	f, fh := c.file(name, true)
 	if f == nil {
 		return
 	}
@@ -37978,7 +38037,7 @@ func (c *remoteDiskCache) put(name string, idx int64, data []byte) {
 	copy(buf, data)
 	copy(buf[len(data):], remoteDiskMagic)
 	binary.LittleEndian.PutUint32(buf[len(data)+4:], remoteDiskCRC(idx, data))
-	if _, err := f.f.WriteAt(buf, idx*c.slot()); err != nil {
+	if _, err := fh.WriteAt(buf, idx*c.slot()); err != nil {
 		return
 	}
 	c.stats.DiskWrites.Add(1)
@@ -37993,8 +38052,8 @@ func (c *remoteDiskCache) put(name string, idx int64, data []byte) {
 
 // drop clears page idx of name so it reads as a miss.
 func (c *remoteDiskCache) drop(name string, idx int64) {
-	if f := c.file(name, false); f != nil {
-		f.f.WriteAt(make([]byte, 8), idx*c.slot()+remotePageBytes)
+	if f, fh := c.file(name, false); f != nil {
+		fh.WriteAt(make([]byte, 8), idx*c.slot()+remotePageBytes)
 		c.mu.Lock()
 		if f.slots[idx] {
 			delete(f.slots, idx)
@@ -38043,7 +38102,7 @@ func (c *remoteDiskCache) evictTo(keep string, target int64) {
 			continue
 		}
 		f := c.files[victim]
-		f.f.Close()
+		c.closeHandle(f)
 		os.Remove(filepath.Join(c.dir, victim))
 		c.used -= f.base + int64(len(f.slots))*c.slot()
 		delete(c.files, victim)
@@ -38060,7 +38119,7 @@ func (c *remoteDiskCache) forget(name string) {
 	defer c.mu.Unlock()
 	path := filepath.Join(c.dir, name)
 	if f := c.files[name]; f != nil {
-		f.f.Close()
+		c.closeHandle(f)
 		c.used -= f.base + int64(len(f.slots))*c.slot()
 		delete(c.files, name)
 	} else {
@@ -38965,7 +39024,7 @@ func RemoteInit(storeDir string, cfg remoteConfig) error {
 	if err := writeFileDurable(filepath.Join(s.root, "tmp"), filepath.Join(s.root, remoteConfigName), data); err != nil {
 		return err
 	}
-	remoteStores.Delete(filepath.Clean(s.root))
+	closeRemoteStore(s.root)
 	return syncDir(s.root)
 }
 
@@ -78601,17 +78660,64 @@ func (s *Store) physChunk(sum [32]byte, logical int64, memo map[[32]byte]int64, 
 		// Physical END-state bytes: a raw record is priced as the cold-tier repack would store it, so a
 		// compressed CDC chunk and a freshly staged raw component are compared on the same footing.
 		if !current && loc.codec == packCodecRaw {
-			if data, err := s.casRead(sum); err == nil {
-				n = packPriceLen(data)
-			}
+			n = s.contentPrice(sum, n)
 		}
 	} else if !current {
-		if data, err := s.casRead(sum); err == nil {
-			n = packPriceLen(data)
-		}
+		n = s.contentPrice(sum, n)
 	}
 	memo[sum] = n + packRecordBytes
 	return memo[sum]
+}
+
+// chunkPriceMemoEntries bounds each of the two generations of chunkPriceMemo (0 disables it).
+var chunkPriceMemoEntries = 1 << 17
+
+// chunkPriceMemo keeps packPriceLen of chunk contents across optimizer passes. The price is a pure
+// function of the bytes and a chunk is named by their SHA-256, so an entry never goes stale; a slice
+// scoped to a few families otherwise re-reads and recompresses every raw chunk the rest of the store
+// references. Two generations bound it: a full current generation becomes the old one.
+type chunkPriceMemo struct {
+	mu       sync.Mutex
+	cur, old map[[32]byte]int64
+}
+
+// contentPrice is packPriceLen of the verified content of sum, or fallback when it cannot be read.
+func (s *Store) contentPrice(sum [32]byte, fallback int64) int64 {
+	m := &s.prices
+	if chunkPriceMemoEntries > 0 {
+		m.mu.Lock()
+		v, ok := m.cur[sum]
+		if !ok {
+			if v, ok = m.old[sum]; ok {
+				m.putLocked(sum, v)
+			}
+		}
+		m.mu.Unlock()
+		if ok {
+			return v
+		}
+	}
+	data, err := s.casRead(sum) // SHA-256 verified
+	if err != nil {
+		return fallback
+	}
+	v := packPriceLen(data)
+	if chunkPriceMemoEntries > 0 {
+		m.mu.Lock()
+		m.putLocked(sum, v)
+		m.mu.Unlock()
+	}
+	return v
+}
+
+func (m *chunkPriceMemo) putLocked(sum [32]byte, v int64) {
+	if len(m.cur) >= chunkPriceMemoEntries {
+		m.old, m.cur = m.cur, nil
+	}
+	if m.cur == nil {
+		m.cur = make(map[[32]byte]int64)
+	}
+	m.cur[sum] = v
 }
 
 // authSketch keeps the k smallest distinct window features of a byte stream.
