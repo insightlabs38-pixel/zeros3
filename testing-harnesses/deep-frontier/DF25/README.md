@@ -56,7 +56,10 @@ Signed cold reads (archive lanes, [raw](raw/), `signed_sum.py`): yq 4 KiB median
 
 ## Qualification
 
-See [raw/qualification.txt](raw/qualification.txt).
+Tested engine `8356c54` ([receipt](raw/qualification.txt)). Root suite once, with one compiled binary in 10
+disjoint partitions: **1860 PASS, 227 SKIP, 0 FAIL**. Race on DF25/DF16/DF24/B6: 0 races. Fuzz: residual frames
+829k execs, DF16 frames 196k. Vet, gofmt, stdlib-only standalone build, both source maps and identity: pass. The
+DF24 binary refuses a store with `xd3` (verify, gc, authority status) and leaves it untouched.
 
 ## Handoffs
 

@@ -1,0 +1,28 @@
+DF25 qualification (host: 4 vCPU Linux VM, 15 GiB, ext4, Go 1.27.0). Tested engine 8356c54
+(zeros3.go sha256 2ed41e1956f573af...; qual.test sha256 9bc485b919759281...). Later commits: docs/receipts only (no *.go change).
+
+Full root suite, once, one compiled binary, cwd = package dir:
+  2139 listed names in 10 disjoint partitions (split -n l/10 of qual.test -test.list '.*'), two runners
+  (ascending and descending, a partition claimed before it starts); every non-Benchmark name ran.
+  result: 1860 PASS, 227 SKIP, 0 FAIL; all 10 partitions exit 0.
+  SKIPs: env-gated measurement harnesses and absent optional fixtures, as in DF24 (1854/227 there).
+
+Race: go test -race -count=1 -timeout 60m -run 'TestDF25|TestDF16|TestDF24|TestB6' . -> ok 697.7 s, 0 DATA RACE.
+  (A first attempt hit go test's default 10 min timeout before finishing: not a failure of any test.)
+Fuzz: FuzzDF25ResidualFrame 120 s, 829,563 execs; FuzzDF16Frame 60 s, 195,589; FuzzXDeltaEnvelope 60 s, 6,695
+  (60 KB seed, pre-existing target). All ok.
+Vet ok; gofmt clean; CGO_ENABLED=0 go build zeros3.go ok; go.mod has no require directives;
+toc_check zeros3.go 52 entries PASS, zeros3_test.go 40 entries PASS; scripts/check_identity.sh ok.
+
+Compatibility:
+  DF24 binary (0b01148) on a DF25 store holding version-3 envelopes (FORMAT.json features ["xd3"]):
+  verify -deep, gc -apply and authority status all refuse to open ("requires the \"xd3\" feature"); store
+  content unchanged (only an empty LOCK file created). DF25 binary verify -deep: OK.
+  Version-1/2 envelopes unchanged; exact ablation is byte-identical to version 1 (TestDF16DefaultEnvelopeUnchanged).
+  Transfer to a peer without xd3 refused; export/import raise xd3 (TestDF25NativeLifecycle).
+
+Changed test: TestDF16DefaultEnvelopeUnchanged asserted the *default* envelope equals version 1; the default now
+tries residual copies, so the byte-identity assertion moved to the residual-off policy and the default must be
+no larger than version 1 and decode exactly. df16EngineDecode applies residuals.
+
+NOT RUN: real cloud, real media, power loss, remote cold-tier reads of residual bodies (DF22/DF23 paths unchanged).
