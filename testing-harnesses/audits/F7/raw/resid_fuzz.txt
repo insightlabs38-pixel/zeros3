@@ -1,0 +1,7 @@
+F7 residual-copy ranged-exec fuzz (source 6e24966, Go 1.27.0, 4 vCPU VM shared with the F8 session)
+go test -run '^$' -fuzz '^FuzzF7ResidualRanged$' -fuzztime 120s -parallel 3 .
+Result: PASS, 6,715 executions in 120 s (throughput fell to 0/s after the first minute: each input inflates
+and executes up to 4 MiB; coverage is shallow), 4 new interesting inputs, 0 failures.
+Property test TestF7ResidualRangedDifferential: 12 seeds, 3 bases (relocated code + text history), residuals on,
+4,800 random ranges (1 B .. 70 KB) through the served executor equal to the target, and the whole engine decode
+and the independent reference decoder (df25RefDecode) equal to the target: PASS (5.6 s).
