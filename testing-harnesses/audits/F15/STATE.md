@@ -3,7 +3,7 @@
 - Batch: F15 Fundamental compression and redundancy frontier
 - State: **active** (claimed 2026-12-03T09:03:38Z)
 - Run token: ac272c7bf869e136d96b0b36f4cd4066
-- Lease-until: 2026-12-03T09:55:39Z
+- Lease-until: 2026-12-03T10:08:08Z
 - Audit branch tip at claim: 244ebfc (F14 close: LIMITED)
 - Predecessor: F14 closed LIMITED at 244ebfc (terminal close verified on remote)
 - Primary source pin: e8e86c5 (DF27 close, newest closed development batch)
@@ -12,7 +12,7 @@
 - Launch context: launched alone by the owner's coordinator after F14 closed. Coordinator assignment: F15 only, no successor claim; owner away.
 
 ## Next step
-Adaptive start: read F9/F13/F14 reports and DF28-DF31 progress, write RECONCILIATION.md, build gap panel.
+Finish prime screen (all dev families) and external controls; build headroom table; then COVER candidate patch + holdout, and the >32 KiB phrase-library lane.
 
 ## Progress
 - 2026-12-03T09:12Z: panel fetched and pinned (code/fetch_panel.py, raw/inputs_manifest.tsv): 13 families, 5,604 objects, 294 MB; dev 8 families, holdout 5 families (frozen, not opened before confirmation). TypeScript and caniuse hashes equal the DF20/F9 pins.
@@ -20,4 +20,7 @@ Adaptive start: read F9/F13/F14 reports and DF28-DF31 progress, write RECONCILIA
 ## Decisions made while the owner was away
 - Primary baseline e8e86c5 (DF27 close). DF28 heads are provisional.
 - yq/grep/sed/busybox are unreachable here (GitHub releases 403, GNU/busybox mirrors refused); a Go ELF family (@esbuild/linux-x64) and a Rust .node family (rollup, holdout) come from the npm registry instead.
+- Prime harness: dictionaries above 32 KiB are decoded with the codec-7 stream semantics but without the 32 KiB reader limit; such modes are labelled format-changing.
 - External controls installed in a scratch venv from PyPI: zstandard 0.23.0, brotli 1.1.0, pyppmd 1.1.1 (outside engine runtime).
+- 2026-12-03T09:20Z: RECONCILIATION.md written. Engine baselines via production cold path (tier policy cold + tier rebalance -apply) for 8 dev families, receipts raw/cold2.txt. The DF25/F9 cold method (repack -recompress -record-blocks 64) leaves small-record packs DEFLATE (selectReblockable), so it is not used for small-object families.
+- 2026-12-03T09:22Z: prime screen (code/zeros3_f15_prime_test.go, raw/prime.jsonl) reproduces the engine's pack-dictionary path within 4 bytes; COVER-selected 32 KiB dictionary cuts jsonA cold payload 698,570 -> 403,972 (-42%) and npmA 3,493,212 -> 3,151,609 (-9.8%), reader-compatible. Dictionaries >32 KiB run with a harness-only decode path (format change, labelled).
