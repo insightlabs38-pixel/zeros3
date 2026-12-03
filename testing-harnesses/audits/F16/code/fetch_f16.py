@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """F16 panel: bounded, version-pinned public inputs. Dev families reuse F15's dev pins (npm registry,
-Hugging Face, seeded random); the F16 holdout set (H*) was chosen and frozen before any F16 result was seen
+Hugging Face, seeded random); the F16 holdout set (H*) was chosen before any F16 result was seen (acceptance: HOLDOUT.md)
 and uses packages F15 never fetched. Every wire file is checked against the registry's published digest
 (npm sha512 integrity) and every extracted object is recorded with its SHA-256 in OUT/manifest.tsv.
 usage: python3 -I fetch_f16.py OUT [dev|holdout|all]"""
@@ -51,7 +51,7 @@ if WHICH in ("dev", "all"):
     collection("jsonA", "dev", [("caniuse-db", "1.0.30001700")], lambda n: n.startswith("package/features-json/"))
     put("rnd", "dev", "S", "random-4m.bin", random.Random(15).randbytes(4 << 20))
 if WHICH in ("holdout", "all"):
-    # F16 holdout (frozen in HOLDOUT.md before any F16 measurement): packages not fetched by F15 or F16 dev.
+    # F16 holdout: chosen here before any F16 measurement; metrics and acceptance frozen in HOLDOUT.md before this fetch.
     collection("H-npm", "holdout", [("rxjs", "7.8.1"), ("date-fns", "4.1.0"), ("core-js", "3.39.0"), ("ramda", "0.30.1"),
         ("yup", "1.6.1"), ("prettier", "3.4.2"), ("eslint", "9.17.0"), ("typeorm", "0.3.20")])
     collection("H-json", "holdout", [("@mdn/browser-compat-data", "5.6.26")], lambda n: n.endswith(".json"))
