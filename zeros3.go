@@ -9327,6 +9327,16 @@ func decodeBlockedPayload(codec byte, stored []byte, logical uint32, dst []byte,
 // serially on their own goroutine and the total stays within GOMAXPROCS helpers.
 var blockDecodeHelpers = make(chan struct{}, runtime.GOMAXPROCS(0))
 
+// blockDecodeHelper takes a helper slot when one is free.
+func blockDecodeHelper() bool {
+	select {
+	case blockDecodeHelpers <- struct{}{}:
+		return true
+	default:
+		return false
+	}
+}
+
 // lzrcWindows recycles block decode windows (dictionary plus one block).
 var lzrcWindows sync.Pool
 
@@ -9349,16 +9359,8 @@ func (b *packBlocks) decodeParallel(stored []byte, logical uint32, d packDictVal
 		}
 		lzrcWindows.Put(wp)
 	}
-	helper := func() bool {
-		select {
-		case blockDecodeHelpers <- struct{}{}:
-			return true
-		default:
-			return false
-		}
-	}
 	var wg sync.WaitGroup
-	for k := 1; k < n && helper(); k++ {
+	for k := 1; k < n && blockDecodeHelper(); k++ {
 		wg.Go(func() {
 			defer func() { <-blockDecodeHelpers }()
 			work()
@@ -77477,6 +77479,13 @@ func (d *authDeltaBody) loadFrame(i int) ([]xdOp, error) {
 	if err != nil {
 		return nil, err
 	}
+	d.keepFrame(i, ops)
+	return ops, nil
+}
+
+// keepFrame counts a decoded frame and caches its operations.
+func (d *authDeltaBody) keepFrame(i int, ops []xdOp) {
+	f := d.hdr.frames[i]
 	d.c.st.progs.Add(1)
 	d.c.st.progBytes.Add(f.plen)
 	if d.c.trace != nil {
@@ -77488,7 +77497,56 @@ func (d *authDeltaBody) loadFrame(i int) ([]xdOp, error) {
 	}
 	d.frames[i] = ops
 	d.order = append(d.order, i)
-	return ops, nil
+}
+
+// prefetchFrames decodes the uncached LZRC frames among frames [lo, hi] (at most 8) concurrently, with
+// the block decode helpers that are free (DF29): an LZRC program decodes at a fifth of DEFLATE's speed
+// and frames are independent. Payloads are read in order on the caller's goroutine; only frames without
+// a dictionary are decoded off it (a dictionary reads the bases). A frame that fails is left to
+// loadFrame, which decodes it again and reports the error.
+func (d *authDeltaBody) prefetchFrames(lo, hi int) {
+	type job struct {
+		i   int
+		buf []byte
+		ops []xdOp
+		err error
+	}
+	var jobs []job
+	for i := lo; i <= hi && len(jobs) < 8; i++ {
+		f := d.hdr.frames[i]
+		if _, ok := d.frames[i]; ok || f.mode&xdModeLZRC == 0 || f.mode&xdModeDict != 0 {
+			continue
+		}
+		buf := make([]byte, f.plen)
+		if _, err := d.blob.ReadAt(buf, f.poff); err != nil && !(err == io.EOF && int64(len(buf)) == f.plen) {
+			return
+		}
+		jobs = append(jobs, job{i: i, buf: buf})
+	}
+	if len(jobs) < 2 {
+		return
+	}
+	var next atomic.Int32
+	work := func() {
+		for k := int(next.Add(1)) - 1; k < len(jobs); k = int(next.Add(1)) - 1 {
+			j := &jobs[k]
+			j.ops, j.err = xdDecodeFrameWith(&d.hdr, j.i, j.buf, nil)
+		}
+	}
+	var wg sync.WaitGroup
+	for k := 1; k < len(jobs) && blockDecodeHelper(); k++ {
+		wg.Go(func() {
+			defer func() { <-blockDecodeHelpers }()
+			work()
+		})
+	}
+	work()
+	wg.Wait()
+	for _, j := range jobs {
+		if j.err == nil {
+			d.keepFrame(j.i, j.ops)
+		}
+	}
 }
 
 // dict rebuilds a primed frame's dictionary from the envelope's bases (already verified dependencies).
@@ -77516,6 +77574,11 @@ func (d *authDeltaBody) ReadAt(p []byte, off int64) (int, error) {
 	n := 0
 	for n < len(p) && off < d.hdr.size {
 		fi := sort.Search(len(d.hdr.frames), func(i int) bool { return d.hdr.frames[i].tpos > off }) - 1
+		if _, ok := d.frames[fi]; !ok {
+			end := off + int64(len(p)-n)
+			last := sort.Search(len(d.hdr.frames), func(i int) bool { return d.hdr.frames[i].tpos >= end }) - 1
+			d.prefetchFrames(fi, last)
+		}
 		ops, err := d.loadFrame(fi)
 		if err != nil {
 			return n, err
