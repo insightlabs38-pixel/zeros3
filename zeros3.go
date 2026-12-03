@@ -134,14 +134,14 @@ import (
 //    85437    Global representation-graph optimization: closure cost, search, transitions (B6)
 //    91426    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
 //    92180    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//    93293    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//    94461    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//    95405    Verified decoded-window cache (B9)
-//    97691    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//    98981    Windowed and estimated similarity deltas (extracted dcore)
-//   101030    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   109110    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   115382    CLI dispatch, HTTP server/startup, and main
+//    93312    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//    94480    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//    95424    Verified decoded-window cache (B9)
+//    97710    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//    99000    Windowed and estimated similarity deltas (extracted dcore)
+//   101049    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   109129    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   115401    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -92325,7 +92325,8 @@ type CanonStats struct {
 	RetainedBytes   int64   `json:"retained_bytes,omitempty"`
 	RetainedEntries int     `json:"retained_entries,omitempty"`
 	RetainedHits    int     `json:"retained_hits,omitempty"`
-	CacheHits       int     `json:"cache_hits,omitempty"` // containers planned from the cached analysis (F9-006)
+	CacheHits       int     `json:"cache_hits,omitempty"`  // containers planned from the cached analysis (F9-006)
+	RejectHits      int     `json:"reject_hits,omitempty"` // containers skipped on a cached "no recipe" verdict (DF30)
 }
 
 const canonPlanBytes = 4 << 20
@@ -92435,8 +92436,14 @@ func (g *rgGraph) canonOpts(ctx context.Context, m *authMigrator, eligible []int
 		var chunks []chunkRef
 		var head map[[32]byte]bool
 		mem := map[[32]byte][]byte{}
+		var rejected bool
 		if cacheable {
-			root, canon, chunks, head = g.canonCached(m, nd, ck)
+			root, canon, chunks, head, rejected = g.canonCached(m, nd, ck)
+		}
+		if rejected {
+			g.canonSt.Rejected++
+			g.canonSt.RejectHits++
+			continue
 		}
 		if root != nil {
 			g.canonSt.CacheHits++
@@ -92448,6 +92455,13 @@ func (g *rgGraph) canonOpts(ctx context.Context, m *authMigrator, eligible []int
 			}
 			if err != nil {
 				g.canonSt.Rejected++
+				// DF30: a container without an exact recipe is not analyzed again while the entry lasts;
+				// only the recipe search's own verdict is cached, never an I/O or cancellation error.
+				if cacheable && errors.Is(err, errRepUnsupported) && ctx.Err() == nil {
+					if b, err := json.Marshal(rgCanonEntry{SHA: nd.sha, Size: nd.size, Rejected: true}); err == nil {
+						g.pc.put('N', ck, b)
+					}
+				}
 				continue
 			}
 			cl, err := s.repClosureMem(root, mem)
@@ -92667,6 +92681,8 @@ type rgCanonEntry struct {
 	Size   int64
 	Chunks []rgCanonChunk
 	Head   [][32]byte
+	// Rejected: the container (SHA, Size are then its own identity) has no exact canonical recipe.
+	Rejected bool `json:",omitempty"`
 }
 
 type rgCanonChunk struct {
@@ -92703,47 +92719,50 @@ func (g *rgGraph) canonStore(k [32]byte, root *repRoot, c *repCanon, chunks []ch
 // canonCached plans container nd from its cached analysis: the recipe, its chunks (staged prices into
 // m.phys) and header, and the stream rebuilt by inflating the container into a temporary file whose length
 // and SHA-256 must equal the cached identity. Any mismatch, a chunk neither priced nor stored, or a damaged
-// entry is a miss (nil root).
-func (g *rgGraph) canonCached(m *authMigrator, nd *rgNode, k [32]byte) (*repRoot, *repCanon, []chunkRef, map[[32]byte]bool) {
+// entry is a miss (nil root). rejected reports a cached verdict that nd has no recipe.
+func (g *rgGraph) canonCached(m *authMigrator, nd *rgNode, k [32]byte) (root *repRoot, canon *repCanon, chunks []chunkRef, head map[[32]byte]bool, rejected bool) {
 	b := g.pc.get('N', k)
 	if b == nil {
-		return nil, nil, nil, nil
+		return
 	}
 	var e rgCanonEntry
-	root, err := (*repRoot)(nil), json.Unmarshal(b, &e)
+	err := json.Unmarshal(b, &e)
+	if err == nil && e.Rejected && e.SHA == nd.sha && e.Size == nd.size && e.Root == nil {
+		return nil, nil, nil, nil, true
+	}
 	if err == nil {
 		root, err = unmarshalRepRoot(e.Root)
 	}
 	if err != nil || root.ObjSHA != nd.sha || root.ObjSize != nd.size || e.Size <= 0 {
 		g.pc.st.Corrupt++
-		return nil, nil, nil, nil
+		return nil, nil, nil, nil, false
 	}
 	phys := map[[32]byte]int64{}
-	chunks := make([]chunkRef, 0, len(e.Chunks))
+	chunks = make([]chunkRef, 0, len(e.Chunks))
 	for _, c := range e.Chunks {
 		if c.Price < 0 {
 			if n, err := g.s.casStat(c.SHA); err != nil || n != c.Len {
-				return nil, nil, nil, nil
+				return nil, nil, nil, nil, false
 			}
 		} else if _, err := g.s.casStat(c.SHA); err != nil {
 			phys[c.SHA] = c.Price
 		}
 		chunks = append(chunks, chunkRef{SHA256: hex.EncodeToString(c.SHA[:]), Length: c.Len})
 	}
-	canon, err := g.s.canonInflate(nd.obj.man, e.SHA, e.Size)
+	canon, err = g.s.canonInflate(nd.obj.man, e.SHA, e.Size)
 	if err != nil {
-		return nil, nil, nil, nil
+		return nil, nil, nil, nil, false
 	}
 	for sum, p := range phys {
 		if _, ok := m.phys[sum]; !ok {
 			m.phys[sum] = p
 		}
 	}
-	head := map[[32]byte]bool{}
+	head = map[[32]byte]bool{}
 	for _, h := range e.Head {
 		head[h] = true
 	}
-	return root, canon, chunks, head
+	return root, canon, chunks, head, false
 }
 
 // canonInflate is the canonical stream of the single-member gzip container man, decoded into a temporary

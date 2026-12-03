@@ -36,3 +36,22 @@ an empty-token claim superseded by `ef7e90c`). Host: 4 vCPU, 15 GiB, Go 1.27.0 l
    (DF25 regenerated, 40-44 MB). Fresh held-out families are still needed for confirmation.
 5. Tests whose subject is DF16 primed frames pin noResidual (as DF29 pinned noLZRCFrames there): demoted
    residual frames now outcode primed frames on those fixtures.
+
+## Resumption (run token `3d9135e0d3d65e76455574528d33c96e`, claim `e977b6e`)
+
+The first run's lease (`0eb36947`, last marker `2fc2942`, lease to 16:01Z) had expired for six hours with no
+pause marker; this run claimed on top of it and kept every pushed checkpoint. Focused DF25/DF29/DF30 and
+plan-cache suites passed at `2fc2942` before any change. Fixtures rebuilt from the published sources: DF20,
+yq, BusyBox (now reachable) verify against DF25's `panel.sha256`; the SQLite fixtures are regenerated and do not
+match DF25's hashes (host SQLite version), as in the first run. Audit ref at `ba74536` (F16 claim only; F15
+closed LIMITED with cold-dictionary patch candidates, no CRITICAL/HIGH, outside DF30's delta scope: deferred).
+
+7. Rules 1-5 holdout (frozen engine `2fc2942`): see README. Confirmed without retuning.
+8. Approximate nomination screen (B): after exact seeds and residual extension, word-difference and spaced
+   seeds nominate the remaining literal runs; the spaced seed won on every dev pair. Engine: near seeds
+   (rule 6). The screen's kubectl gain (-10% of an in-memory record) used the sparse in-memory matcher as
+   baseline; the engine encodes kubectl as a windowed record with dense 8-byte anchors, where it realizes far
+   less: the dev lanes show the realized effect, the probe only the screen.
+9. Canonical streams (D): F9-006's cache (first run) plus negative verdicts cached; admission economics
+   measured with a canonical lane (opt-in) rather than enabled by default: CLI defaults (`AllowRep`) already
+   build gzip group representations in `repOpts`, so a profile default would analyze containers twice.

@@ -420,11 +420,11 @@ func TestDF30WindowPanel(t *testing.T) {
 		}
 		for _, anchor := range anchors {
 			for _, v := range []struct {
-				name         string
-				coded, resid bool
-			}{{"zw2", false, false}, {"zw3", true, false}, {"zw3r", true, true}} {
+				name               string
+				coded, resid, near bool
+			}{{"zw2", false, false, false}, {"zw3", true, false, false}, {"zw3r", true, true, false}, {"zw3rn", true, true, true}} {
 				wp := configuredAuthWParams(4, int64(len(base)), authWindowTuning{anchorBytes: anchor})
-				wp.Coded, wp.Resid, wp.Demote = v.coded, v.resid, v.resid
+				wp.Coded, wp.Resid, wp.Demote, wp.Anchor.Near = v.coded, v.resid, v.resid, v.near
 				t0 := time.Now()
 				idx, err := dwDcoreBuildWIndex(bytes.NewReader(base), int64(len(base)), wp.Anchor, wp.Workers, nil)
 				if err != nil {
@@ -454,14 +454,14 @@ func TestDF30WindowPanel(t *testing.T) {
 			t.Fatal(err)
 		}
 		srcs := []xdSrc{{sha256.Sum256(base), base}}
-		for _, resid := range []bool{false, true} {
+		for _, v := range []struct{ resid, near bool }{{false, false}, {true, false}, {true, true}} {
 			t0 := time.Now()
 			blob, _, err := xdEncodeOpsPol(srcs, xdFromDw(x.MatchLocal(target, 0)), target, sha256.Sum256(target),
-				xdEncOpts{span: 128 << 10, coding: true, resid: resid})
+				xdEncOpts{span: 128 << 10, coding: true, resid: v.resid, demote: v.resid, near: v.near})
 			if err != nil {
 				t.Fatal(err)
 			}
-			emit(map[string]any{"variant": "xd", "resid": resid, "record": len(blob), "encode_s": time.Since(t0).Seconds()})
+			emit(map[string]any{"variant": "xd", "resid": v.resid, "near": v.near, "record": len(blob), "encode_s": time.Since(t0).Seconds()})
 		}
 	}
 }
@@ -902,4 +902,38 @@ func FuzzDF30NearEncode(f *testing.F) {
 			t.Fatalf("reference decode: %v", err)
 		}
 	})
+}
+
+// TestDF30CanonRejectCache: a container without an exact recipe is analyzed once; later passes skip it on
+// the cached verdict with the same plan, and a damaged verdict is a miss that analyzes it again.
+func TestDF30CanonRejectCache(t *testing.T) {
+	l := newAuthLab(t)
+	v1 := b8Tree(5, 10)
+	l.put("rel/v1.tar.gz", b8Gzip(t, b8Tar(t, v1, 1700000000), 6))
+	l.put("rel/v2.tar.gz", b8Gzip(t, b8Tar(t, b8Edit(v1, 3), 1700000100), 6))
+	l.put("fake.gz", append([]byte{0x1f, 0x8b, 8, 0}, b7Rand(6, 70000)...))
+	pol := OptimizePolicy{Profile: "archive"}
+	pol.AllowRep, pol.Canonical, pol.MaxDepth = true, true, 2
+	first := l.optimize(pol)
+	if first.Canon == nil || first.Canon.Containers != 3 || first.Canon.Rejected != 1 || first.Canon.RejectHits != 0 {
+		t.Fatalf("first pass: %+v", first.Canon)
+	}
+	second := l.optimize(pol)
+	if second.Canon.Rejected != 1 || second.Canon.RejectHits != 1 || second.Canon.CacheHits != 2 || second.Planned.Bytes != first.Planned.Bytes {
+		t.Fatalf("second pass: %+v, planned %d vs %d", second.Canon, second.Planned.Bytes, first.Planned.Bytes)
+	}
+	ents, err := os.ReadDir(filepath.Join(l.dir, rgPlanCacheDir))
+	mustOK(t, err)
+	for _, e := range ents {
+		p := filepath.Join(l.dir, rgPlanCacheDir, e.Name())
+		if b, err := os.ReadFile(p); err == nil && len(b) > 40 {
+			b[len(b)/2] ^= 0xff
+			mustOK(t, os.WriteFile(p, b, 0o644))
+		}
+	}
+	third := l.optimize(pol)
+	if third.Canon.Rejected != 1 || third.Canon.RejectHits != 0 || third.Planned.Bytes != first.Planned.Bytes {
+		t.Fatalf("damaged cache: %+v", third.Canon)
+	}
+	l.exact("reject cache")
 }
