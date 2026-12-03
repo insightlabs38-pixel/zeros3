@@ -39,8 +39,12 @@ def emit(row):
 
 for fam in fams:
     rows = [r for r in man if r[0] == fam]
-    objs = [(r[3], (panel / fam / r[3]).read_bytes()) for r in rows]
-    for name, d in objs: assert hashlib.sha256(d).hexdigest() == [r[5] for r in rows if r[3] == name][0]
+    objs, seen = [], set()  # distinct objects (the engine stores a duplicate once)
+    for r in rows:
+        d = (panel / fam / r[3]).read_bytes()
+        assert hashlib.sha256(d).hexdigest() == r[5]
+        if r[5] not in seen:
+            seen.add(r[5]); objs.append((r[3], d))
     logical = sum(len(d) for _, d in objs)
     kind = rows[0][2]
     base = {"family": fam, "kind": kind, "objects": len(objs), "logical": logical}

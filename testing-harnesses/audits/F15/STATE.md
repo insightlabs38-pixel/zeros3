@@ -3,7 +3,7 @@
 - Batch: F15 Fundamental compression and redundancy frontier
 - State: **active** (claimed 2026-12-03T09:03:38Z)
 - Run token: ac272c7bf869e136d96b0b36f4cd4066
-- Lease-until: 2026-12-03T10:26:35Z
+- Lease-until: 2026-12-03T10:39:05Z
 - Audit branch tip at claim: 244ebfc (F14 close: LIMITED)
 - Predecessor: F14 closed LIMITED at 244ebfc (terminal close verified on remote)
 - Primary source pin: e8e86c5 (DF27 close, newest closed development batch)
@@ -27,3 +27,4 @@ Finish prime screen (all dev families) and external controls; build headroom tab
 - 2026-12-03T09:22Z: prime screen (code/zeros3_f15_prime_test.go, raw/prime.jsonl) reproduces the engine's pack-dictionary path within 4 bytes; COVER-selected 32 KiB dictionary cuts jsonA cold payload 698,570 -> 403,972 (-42%) and npmA 3,493,212 -> 3,151,609 (-9.8%), reader-compatible. Dictionaries >32 KiB run with a harness-only decode path (format change, labelled).
 - 2026-12-03T09:55Z: screen rerun with distinct CDC chunks (raw/prime.jsonl; v1 without dedup kept as prime_v1_nodedup.jsonl). Patch v1 (COVER over 256 sampled records of any size) on the real binary: jsonA cold pack 756,270 -> 460,574, npmA 3,440,856 -> 3,185,177, bert +22,021 (dictionary does not pay for its two copies). Patch v2 adds a trial admission rule; dev real-binary rerun in progress. Holdout freeze written (HOLDOUT.md) before any holdout input was opened.
 - 2026-12-03T09:55Z: CLIB (collection phrase library) standalone codec written (code/zeros3_f15_clib_test.go): jsonA smoke test 1 MiB in-sample library, records+library 333,662 B, fresh-process decode exact, 96/96 damaged copies refused.
+- 2026-12-03T10:25Z: patch v3 (COVER selection + per-block-start trial admission) in patches/F15-cover-cold-dict.patch: dev real binary -1,290,690 cold pack bytes over 16 stores, no store grows, all verify; base binary reads patched stores (verify -deep). Targeted tests PASS; new tests mutation-checked. CLIB dev battery running.
