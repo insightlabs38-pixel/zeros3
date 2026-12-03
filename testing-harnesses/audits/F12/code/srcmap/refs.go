@@ -22,8 +22,8 @@ func runRefs(dir, out string) {
 		panic(err)
 	}
 	type decl struct {
-		name, recv  string
-		start, end  int
+		name, recv string
+		start, end int
 	}
 	var decls []decl
 	declIdent := map[*ast.Ident]bool{}

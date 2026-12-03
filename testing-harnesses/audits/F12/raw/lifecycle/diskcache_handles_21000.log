@@ -1,0 +1,5 @@
+=== RUN   TestF12RemoteDiskCacheHandles
+    zeros3_f12_diskcache_linux_test.go:46: {"limit_bytes":1073741824,"page_bytes":16384,"objects":21000,"open_cache_fds":0,"max_files_at_limit":65504,"rlimit_nofile":20000,"used_bytes":327725256,"evictions":0,"put_s":1.965,"other_open":"open /tmp/TestF12RemoteDiskCacheHandles1959731970/002/other2448264094: too many open files"}
+--- PASS: TestF12RemoteDiskCacheHandles (2.17s)
+PASS
+ok  	zeros3	2.173s

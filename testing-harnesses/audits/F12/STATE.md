@@ -2,7 +2,7 @@
 
 - State: **active** (claimed 2026-12-03T07:12:59Z)
 - Run token: `a5bf3ac5c9db507d3b14c6a954edc852`
-- Lease-until: 2026-12-03T08:25:04Z
+- Lease-until: 2026-12-03T08:28:16Z
 - Audit branch base: `6e2496619e7ff0a93f32c761176511223993fc01` (DF26 close: DF26_EFFECTIVE on research/next)
 - Audited source (primary): `e8e86c5` (DF27 close: DF27_SCHEDULER_EFFECTIVE; engine zeros3.go identical to the qualified `fcc250c`)
 - main at claim: `2ac9caba60cc050a595cefef7b791aa718803c0e` (not touched)
@@ -16,6 +16,8 @@
 
 - **Patches** (patches/README.md): F12-001.patch (content-addressed price memo) cuts the unchanged one-family slice at 4096 contents from 2.71 s / 139 MB to 0.32 s / 4.4 MB with identical plans (differential test); F12-002.patch makes Close release cache handles and connections. Both `git apply --check` OK on a clean e8e86c5 worktree; focused tests pass (raw/patch001, raw/patch002). Full suite NOT RUN.
 - **F12-003** (CONFIRMED observation, LOW): identical plan-only passes on an unchanged store report objectives that differ in the last bits (2 distinct values in 20 runs, spread 9.3e-10; plans identical) because rsum/wsum are accumulated incrementally in a run-dependent order (raw/determinism.log). Decision impact UNCONFIRMED: most acceptance tests use margins, a few compare exactly.
+- **F12-004 published** (CONFIRMED, MEDIUM): the remote disk page cache keeps one open file per remote object until the object is evicted by bytes, so at the default 1 GiB bound it may hold up to 65,504 handles (16 KiB pages). One page from each of 8,000 objects held 8,000 handles; 21,000 objects exhausted this process's 20,000-handle limit and an unrelated file open then failed with "too many open files" (raw/lifecycle/diskcache_handles*.log). Preconditions: remote offload in use, sparse reads across more remote objects than the handle limit allows (about 160 GB of default 8 MiB bundles here), nofile limit below about 65,500. Packs by contrast are capped at 256 handles. Shown at the cache with real engine code, not on a real remote or the HTTP path.
+- Race run of the F12-001 patch: 5 focused tests PASS under -race, no race reported (raw/patch001/focused_race.log); this does not prove the absence of races.
 
 ## Next
 - Remaining LOW/maintainability findings (source map gaps, dead ported code, duplicate mechanisms, process-global config, remote disk cache scaling, DF27 collapse), F6 ADR applicability, ranked DF28-31 plan, README/METHOD/REPRODUCE, receipts.
