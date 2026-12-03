@@ -14,6 +14,7 @@ import urllib.request
 
 AK, SK, REGION = "AKIAZEROS3EXAMPLE01", "zeros3exampleSecretKeyForM1TestingOnly01", "us-east-1"
 PORT = 19427
+OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # never route loopback through a proxy
 
 
 def sign(method, path, body):
@@ -35,20 +36,22 @@ def sign(method, path, body):
 def req(method, path, body=b""):
     r = urllib.request.Request(f"http://127.0.0.1:{PORT}{path}", data=body if method in ("PUT", "POST") else None,
                                method=method, headers=sign(method, path, body))
-    with urllib.request.urlopen(r, timeout=600) as resp:
+    with OPENER.open(r, timeout=600) as resp:
         return resp.read()
 
 
 def serve(bin_, store):
     p = subprocess.Popen([bin_, "serve", "-store", store, "-addr", f"127.0.0.1:{PORT}", "-maintenance", "optimize",
-                          "-maintenance-interval", "0", "-optimize-settle", "2s", "-optimize-max-delay", "10s"],
-                         stderr=open(store + ".log", "a"))
+                          "-maintenance-interval", "0", "-optimize-settle", "2s", "-optimize-max-delay", "10s",
+                          "-access-key", AK, "-secret-key", SK, "-region", REGION],
+                         stdout=subprocess.DEVNULL, stderr=open(store + ".log", "a"))
     for _ in range(100):
         try:
             req("GET", "/")
             return p
         except Exception:
             time.sleep(0.1)
+    p.kill()
     raise SystemExit("server did not start")
 
 

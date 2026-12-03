@@ -1,0 +1,87 @@
+{
+ "objects": 16,
+ "first": {
+  "slices": 8,
+  "converged": 1,
+  "failures": 0,
+  "max_waited_seconds": 36.895795837
+ },
+ "first_last": {
+  "started": "2026-12-03T06:19:01.537681425Z",
+  "seconds": 4.389481267,
+  "families": 0,
+  "whole_store": true,
+  "waited_seconds": 36.895795837,
+  "nodes": 16,
+  "changes": 1,
+  "applied": 0,
+  "retired": 0,
+  "failed": 0,
+  "work_bytes": 261615005,
+  "deferred": 0,
+  "reuse": {
+   "feature_hits": 12,
+   "feature_misses": 4,
+   "shortlist_hits": 15,
+   "shortlist_misses": 1,
+   "estimate_hits": 0,
+   "estimate_misses": 8,
+   "option_hits": 62,
+   "option_misses": 5,
+   "layout_hits": 9,
+   "layout_misses": 4,
+   "settled_partitions": 0,
+   "read_hits": 293,
+   "read_misses": 112,
+   "written": 17,
+   "written_bytes": 2218914,
+   "bytes": 15019324,
+   "files": 143
+  }
+ },
+ "restart": {
+  "slices": 1,
+  "converged": 1,
+  "failures": 0
+ },
+ "restart_last": {
+  "started": "2026-12-03T06:19:08.275866381Z",
+  "seconds": 0.792325217,
+  "families": 0,
+  "whole_store": true,
+  "waited_seconds": 2.001731032,
+  "nodes": 16,
+  "changes": 1,
+  "applied": 0,
+  "retired": 0,
+  "failed": 0,
+  "work_bytes": 0,
+  "deferred": 0,
+  "reuse": {
+   "feature_hits": 16,
+   "feature_misses": 0,
+   "shortlist_hits": 16,
+   "shortlist_misses": 0,
+   "estimate_hits": 0,
+   "estimate_misses": 0,
+   "option_hits": 67,
+   "option_misses": 0,
+   "layout_hits": 13,
+   "layout_misses": 0,
+   "settled_partitions": 1,
+   "read_hits": 171,
+   "read_misses": 0,
+   "written": 0,
+   "written_bytes": 0,
+   "bytes": 15019324,
+   "files": 143
+  }
+ },
+ "record_shards": 16,
+ "old_verify_rc": 0,
+ "old_verify_tail": [
+  "integrity        0 missing | 0 corrupt | 0 invalid",
+  "reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes",
+  "result           OK"
+ ]
+}

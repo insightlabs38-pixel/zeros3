@@ -34,7 +34,7 @@ def main():
             ok_all = False
             continue
         b, d, e = g["bounded"], g["deferred"], g["eager"]
-        wait = max((x.get("pending_epochs", 0) for x in epochs.get((st, "bounded"), {}).values()), default=0)
+        wait = max([x.get("pending_epochs", 0) for x in epochs.get((st, "bounded"), {}).values()] + [b.get("max_waited_epochs", 0)])
         cpu = lambda r: r["bg_cpu_ns"] + r["drain_cpu_ns"]
         rules = [
             ("1 storage  bounded/deferred mean", b["mean_store"] / d["mean_store"], "<= 0.85", b["mean_store"] <= 0.85 * d["mean_store"]),
