@@ -18,3 +18,30 @@
 - Audit inputs: F9-003 LZRC frame mode for XD (delta bytes -18% yq, -8.6% TS, -5.1% caniuse),
   F9-009 keep residuals, F9-007 semi-static literals DISPROVEN, F9-008 block restarts (format),
   F15 COVER cold dictionary patch (no format change, holdout -2.57%), F15-012 window pool (reader).
+
+## Milestones (commits on research/next, token 033448d8…)
+- 8fb8714 encoder byte-identical 1.11x (generation heads, tree prices, node writes); independence test + mutation.
+- 8612c62 LZRC delta frames v1 (integrated in frame selection); 389c81d frozen rule + lanes.
+- fd11bbb v2: plan with DEFLATE frames, recode the published envelope (v1 failed dev CPU rule: 3.41x yq);
+  parallel LZRC block decode. 94ddff9 parallel frame decode on replay.
+- 586b1b7 v3: per-frame admission at the profile's read rates; frozen rule revision 2. Dev and holdout lanes
+  ran on this engine (raw/cold-*.txt, raw/lanes-*.jsonl.gz).
+- edb6819 byte-bounded served frame cache (reconstruction only: plans and bytes unchanged); final panels.
+- 72c37c5 source map regenerated (comment-only diff); final engine; qualification binary built here.
+- Rejected: nested base-frame prefetch (slower serial replays), LZRC in candidate scoring (CPU),
+  depth/nice effort lanes (no speed lever), fixed signed-latency gate (noise; replaced pre-holdout).
+
+## Audit findings (audit/df-f7-f14 at baf3665, F15 close)
+| finding | disposition |
+|---|---|
+| F9-003 LZRC frame mode | FIXED: xd envelope v4, feature xd4, frames chosen per frame and priced at read rates |
+| F9-009 residuals under LZRC | ACCEPTED: the recode keeps each frame's winning program, residual sections included |
+| F9-002 LZRC vs liblzma | CONFIRMED for speed parity on this host (raw/LEDGER above); ratio gap not pursued |
+| F9-007 semi-static literals | DISPROVEN upstream; not pursued |
+| F9-005 windowed >32 MiB | DEFERRED (DF30): caniuse SQLite holdout unchanged for exactly this reason |
+| F9-006 canonical recipe cache, F9-008 128 KiB blocks, F9-010/011 program context | DEFERRED (DF30) |
+| F11-002 gofmt of zeros3_fb12_records_test.go | FIXED (gofmt only) |
+| F13-005 LZRC prefix fetch | DEFERRED (remote read index change) |
+| F15-012 window pool | PARTLY: parallel decode pools its windows; the dictionary copy per block remains (32 KiB) |
+| F15 COVER cold dictionary patch | DEFERRED, not evaluated (no format change; dictionary selection is DF30 material) |
+| F11-009 FB08 race bound | NOT APPLIED (not on DF29's paths); see qualification receipt for the race lane |

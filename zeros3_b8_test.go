@@ -143,7 +143,11 @@ func TestB8CanonicalCrossFormat(t *testing.T) {
 	l.put("rel/v2.tar.gz", b8Gzip(t, b8Tar(t, v2, 1700000500), 9))
 	l.reclaim()
 	before := dirBytes(t, l.dir)
-	rep := b8Optimize(t, l, OptimizePolicy{})
+	// The model must equal the plan exactly: DEFLATE frames, which the planner prices. DF29's LZRC frames
+	// make the plan an upper bound (TestDF29LZRCFrameLifecycle).
+	pol := OptimizePolicy{}
+	pol.noLZRCFrames = true
+	rep := b8Optimize(t, l, pol)
 	if rep.Canon == nil || rep.Canon.Containers != 3 || rep.Canon.Rejected != 0 || rep.Canon.Shared != 1 {
 		t.Fatalf("canonical analysis %+v", rep.Canon)
 	}

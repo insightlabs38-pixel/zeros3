@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"crypto/sha256"
 	"encoding/binary"
 	"io"
@@ -264,6 +265,14 @@ func TestDF29LZRCFrameLifecycle(t *testing.T) {
 	if df25StoreVersions(t, l)[xdVersionLZRC] == 0 {
 		t.Fatalf("no version-4 body published: %v", df25StoreVersions(t, l))
 	}
+	// The planner priced DEFLATE frames: the published store is smaller than the plan, never larger.
+	g, err := l.s.rgBuild(context.Background(), b6Policy(pol).norm())
+	mustOK(t, err)
+	g.partition()
+	if m := newRGEval(g, g.currentSel()).state("m", false); m.Bytes >= rep.Planned.Bytes {
+		t.Fatalf("materialized model %d bytes, plan %d: LZRC frames saved nothing", m.Bytes, rep.Planned.Bytes)
+	}
+	g.close()
 	raw, err := os.ReadFile(filepath.Join(l.dir, "FORMAT.json"))
 	mustOK(t, err)
 	if !strings.Contains(string(raw), `"xd4"`) {

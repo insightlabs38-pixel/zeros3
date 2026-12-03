@@ -521,6 +521,9 @@ func TestB10SpliceOptimize(t *testing.T) {
 
 	l := b10Lab(t)
 	pol.Splice = true
+	// The model must equal the plan exactly: DEFLATE frames, which the planner prices. DF29's LZRC frames
+	// make the plan an upper bound (TestDF29LZRCFrameLifecycle).
+	pol.noLZRCFrames = true
 	rep := b8Optimize(t, l, pol)
 	if rep.Splice == nil || rep.Splice.Built < 5 || rep.Splice.Children < 8 {
 		t.Fatalf("splice analysis %+v", rep.Splice)

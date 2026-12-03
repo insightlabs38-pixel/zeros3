@@ -363,6 +363,10 @@ func TestDF21LocatorRunsLifecycle(t *testing.T) {
 	}
 	var mu sync.Mutex
 	acked := map[string][]byte{}
+	// inflight is the body a PUT of the key is writing: it becomes visible when the PUT commits, before
+	// the writer records it in acked, so a concurrent GET may already return it (DF29: the window made
+	// this test fail on the DF28 engine too, 1 run in 20).
+	inflight := map[string][]byte{}
 	stop := make(chan struct{})
 	var readers sync.WaitGroup
 	var reads atomic.Int64
@@ -390,8 +394,9 @@ func TestDF21LocatorRunsLifecycle(t *testing.T) {
 				_, got, err := s.GetObject("b", k)
 				mu.Lock()
 				now := acked[k] // an overwrite may have been acknowledged meanwhile
+				next := inflight[k]
 				mu.Unlock()
-				if err != nil || !bytes.Equal(got, want) && !bytes.Equal(got, now) {
+				if err != nil || !bytes.Equal(got, want) && !bytes.Equal(got, now) && !bytes.Equal(got, next) {
 					t.Errorf("GET %s during ingest: %v", k, err)
 					return
 				}
@@ -403,9 +408,13 @@ func TestDF21LocatorRunsLifecycle(t *testing.T) {
 	for i := range objects {
 		k := fmt.Sprintf("k%03d", i%160) // later epochs overwrite: prunable history
 		b := body(i)
+		mu.Lock()
+		inflight[k] = b
+		mu.Unlock()
 		mustPutObject(t, s, "b", k, b, "application/octet-stream", nil)
 		mu.Lock()
 		acked[k] = b
+		delete(inflight, k)
 		mu.Unlock()
 		if i%40 == 39 {
 			s.locMergeWait()
