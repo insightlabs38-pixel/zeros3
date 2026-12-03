@@ -79174,6 +79174,8 @@ func (c *authIdxCache) get(sha [32]byte, b []byte, p dwDcoreParams) (*dwDcoreInd
 	if e == nil {
 		e = &authIdxEnt{}
 		c.m[sha] = e
+	} else if i := slices.Index(c.order, sha); i >= 0 { // a hit is the most recently used
+		c.order = append(slices.Delete(c.order, i, i+1), sha)
 	}
 	c.mu.Unlock()
 	e.once.Do(func() {
@@ -84887,6 +84889,7 @@ type OptimizePolicy struct {
 	SurvivorKeep   int     `json:"survivor_keep,omitempty"` // contents of each candidate family that survive, newest first (0: every key's newest version)
 	survivorCDC    bool    // DF17 ablation: survivors keep CDC (the newest-order rule applied to the survivor set)
 	noPlanCache    bool    // DF24 control: recompute every analysis
+	noWarmVerify   bool    // DF28 control: verify shortlists target by target
 	// WorkBudget bounds the content bytes a pass analyses afresh (features, estimates, encodings; 0: no
 	// bound). Work past it is deferred: the pass plans with what it has, and since finished work is cached,
 	// repeated bounded passes converge on the unbounded plan (DF24: a scheduler's unit of work).
@@ -85076,6 +85079,8 @@ type rgGraph struct {
 	rs          *rsIndex      // B7 region fingerprints (discovery region)
 	disc        *DiscoveryStats
 	vops        map[int32]map[int32][]dwDcoreOp // plain programs discovery verified (target -> base), reused by the encoder
+	preRank     map[int32][]rsCand              // DF28: shortlists ranked ahead by warmVerify, taken by regionCands
+	preEst      map[[2]int32]rgPreEst           // DF28: (target, base) programs verified ahead, base-major
 	plans       map[[32]byte][]byte             // bounded native envelopes for this optimizer invocation
 	planBytes   int
 	bestPlan    map[[32]byte][32]byte // smallest retained envelope of each target
@@ -87055,13 +87060,29 @@ func (g *rgGraph) generate(ctx context.Context) error {
 	g.disc.ExtractSeconds = time.Since(tx).Seconds()
 	comp := newCompressor(!pol.PriceCurrentStorage)
 	if pol.AllowDelta {
-		for _, v := range eligible {
+		// DF28: shortlists are verified a block of targets ahead, base-major (warmVerify). A work budget
+		// spends in target order, so a bounded pass keeps the target-by-target path.
+		warm := region && pol.discover == nil && pol.WorkBudget == 0 && !pol.noWarmVerify
+		blockEnd := 0
+		for i, v := range eligible {
 			if err := ctx.Err(); err != nil {
 				return err
 			}
 			nd := g.nodes[v]
 			if pol.Order == "newest" && nd.newest {
 				continue
+			}
+			if warm && i >= blockEnd && nd.sk != nil {
+				var block []int32
+				var sz int64
+				for blockEnd = i; blockEnd < len(eligible) && (len(block) == 0 || sz < rgWarmBlockBytes); blockEnd++ {
+					if u := g.nodes[eligible[blockEnd]]; u.sk != nil && !(pol.Order == "newest" && u.newest) {
+						block, sz = append(block, eligible[blockEnd]), sz+u.size
+					}
+				}
+				clear(g.preRank)
+				clear(g.preEst)
+				g.warmVerify(m, block, byKey)
 			}
 			var sparse []int32
 			if sparseIndex != nil && len(sparsePages[v]) >= 2 {
@@ -91210,9 +91231,9 @@ func rsMinCover(size int64) int64 { return max(1<<10, size/32) }
 // regionCands is B7's candidate set for v: singles ordered by verified estimate (coverage when the
 // shortlist fits the encode budget, and for windowed targets; a near-copy of an earlier single's
 // coverage goes last) and complementary sets whose union program pays for each extra base.
-func (g *rgGraph) regionCands(m *authMigrator, v int32, byKey map[string][]int32) rgCandSet {
+// regionRank ranks v's candidate bases.
+func (g *rgGraph) regionRank(v int32, byKey map[string][]int32) []rsCand {
 	nd := g.nodes[v]
-	ds := g.disc
 	t0 := time.Now()
 	ok := func(u int32) bool {
 		un := g.nodes[u]
@@ -91220,7 +91241,19 @@ func (g *rgGraph) regionCands(m *authMigrator, v int32, byKey map[string][]int32
 	}
 	cands := g.rs.rank(v, nd.size, ok, byKey[nd.obj.bucket+"\x00"+nd.obj.key], g.rsShare(v))
 	cands = slices.DeleteFunc(cands, func(c rsCand) bool { return c.cov < rsMinCover(nd.size) })
-	ds.RankSeconds += time.Since(t0).Seconds()
+	g.disc.RankSeconds += time.Since(t0).Seconds()
+	return cands
+}
+
+func (g *rgGraph) regionCands(m *authMigrator, v int32, byKey map[string][]int32) rgCandSet {
+	nd := g.nodes[v]
+	ds := g.disc
+	cands, ok := g.preRank[v]
+	if ok {
+		delete(g.preRank, v)
+	} else {
+		cands = g.regionRank(v, byKey)
+	}
 	if len(cands) == 0 {
 		return rgCandSet{}
 	}
@@ -91257,6 +91290,79 @@ func (g *rgGraph) regionCands(m *authMigrator, v int32, byKey map[string][]int32
 		g.pc.put('D', k, g.encodeCandSet(cs))
 	}
 	return cs
+}
+
+type rgPreEst struct {
+	est int64
+	ops []dwDcoreOp
+}
+
+// rgWarmBlockBytes bounds the target bytes one warmVerify block verifies ahead: their programs (which
+// reference the targets) are held until the main loop takes them.
+var rgWarmBlockBytes int64 = 64 << 20
+
+// warmVerify ranks the targets of one block and computes, base-major, the exact programs and estimates
+// verifyShortlist will ask for: each base is indexed once per block instead of once per target that
+// shortlists it (a version family's targets all shortlist each other, and a 10 MB base's index is 26 MB,
+// more than the index cache keeps for a family). An estimate is a function of the two contents, so the
+// shortlists, and every plan, are those of the target-by-target order. Shortlists the plan cache holds,
+// estimates it holds and pairs verifyShortlist would not verify are skipped.
+func (g *rgGraph) warmVerify(m *authMigrator, block []int32, byKey map[string][]int32) {
+	t1 := time.Now()
+	defer func() { g.disc.VerifySeconds += time.Since(t1).Seconds() }()
+	if g.preRank == nil {
+		g.preRank, g.preEst = map[int32][]rsCand{}, map[[2]int32]rgPreEst{}
+	}
+	var bases []int32
+	need := map[int32][]int32{}
+	for _, v := range block {
+		nd := g.nodes[v]
+		cands := g.regionRank(v, byKey)
+		g.preRank[v] = cands
+		if len(cands) <= g.pol.Candidates || g.rs.p.Verify <= 0 || nd.size > authWindowMin {
+			continue
+		}
+		var est *rgEstimates
+		if g.pc != nil && nd.canon == nil && !nd.deep {
+			if _, err := os.Stat(g.pc.path(g.shortlistKey(v, cands))); err == nil {
+				continue // verifyShortlist will not run
+			}
+			est = g.estimates(v)
+		}
+		for _, c := range cands[:min(len(cands), max(g.rs.p.Verify, g.pol.Candidates))] {
+			if est != nil {
+				if _, ok := est.m[g.estKey([]int32{c.u})]; ok {
+					continue
+				}
+			}
+			if g.nodes[c.u].size > xdMaxObject {
+				continue
+			}
+			if need[c.u] == nil {
+				bases = append(bases, c.u)
+			}
+			need[c.u] = append(need[c.u], v)
+		}
+	}
+	prm := dwDcoreDefaultParams()
+	for _, u := range bases {
+		b, err := m.source(g.nodes[u].obj.man)
+		if err != nil {
+			continue
+		}
+		x, err := m.idx.get(g.nodes[u].sha, b, prm)
+		if err != nil {
+			continue
+		}
+		for _, v := range need[u] {
+			target, err := m.source(g.nodes[v].obj.man)
+			if err != nil {
+				continue
+			}
+			ops := x.Match(target)
+			g.preEst[[2]int32{v, u}] = rgPreEst{dwDcoreEstimateProgram(ops, dwDcoreEstimateOpts{}).Est, ops}
+		}
+	}
 }
 
 // verifyShortlist matches an in-memory target's shortlisted bases exactly and keeps the singles and
@@ -91310,7 +91416,21 @@ func (g *rgGraph) verifyShortlist(m *authMigrator, v int32, cands []rsCand) rgCa
 			est0.set(g, est[k], u)
 			return est[k]
 		}
-		if !g.spend(m, nd.size+g.nodes[u].size) || !tgt() {
+		if !g.spend(m, nd.size+g.nodes[u].size) {
+			return est[k]
+		}
+		if pe, ok := g.preEst[[2]int32{v, u}]; ok {
+			delete(g.preEst, [2]int32{v, u})
+			est[k] = pe.est
+			if g.vops[v] == nil {
+				g.vops[v] = map[int32][]dwDcoreOp{}
+			}
+			g.vops[v][u] = pe.ops
+			ds.Verified++
+			est0.set(g, est[k], u)
+			return est[k]
+		}
+		if !tgt() {
 			return est[k]
 		}
 		if b, ok := src(u); ok {

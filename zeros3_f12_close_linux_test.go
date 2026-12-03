@@ -72,7 +72,7 @@ func TestF12CloseReleasesRemoteClient(t *testing.T) {
 		t.Logf("round %d: cache fds open/after-close/after-gc %d/%d/%d; client conns %d/%d/%d", round, openFDs, afterFDs, gcFDs, openConns, afterConns, gcConns)
 		leakedFDs, leakedConns = afterFDs, afterConns
 	}
-	if leakedFDs != 0 || leakedConns != 0 {
+	if leakedFDs != 0 || leakedConns > 0 { // other tests' connections may close meanwhile (negative)
 		t.Errorf("after Close: %d remote disk-cache file handles and %d client connections are still open", leakedFDs, leakedConns)
 	}
 }

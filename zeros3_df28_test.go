@@ -223,3 +223,46 @@ func TestDF28RSIndexExact(t *testing.T) {
 		}
 	}
 }
+
+// TestDF28WarmVerifyExact: verifying shortlists a block of targets ahead, base-major, builds the graph
+// target-by-target verification builds (every option of every node), with and without the plan cache, at
+// block sizes from one target to the whole store; and it verifies each pair once, as before.
+func TestDF28WarmVerifyExact(t *testing.T) {
+	l := newAuthLab(t)
+	for fam := range 3 {
+		v := b5Text(uint64(2800+fam), 96<<10)
+		for i := range 9 {
+			l.put(fmt.Sprintf("fam%d/k%d", fam, i), v)
+			v = b5Mutate(v, uint64(fam*100+i), 6)
+		}
+	}
+	l.reclaim()
+	orig := rgWarmBlockBytes
+	t.Cleanup(func() { rgWarmBlockBytes = orig })
+	for _, cache := range []bool{false, true} {
+		pol := func(p OptimizePolicy) OptimizePolicy {
+			if !cache {
+				p = df24NoCache(p)
+			}
+			os.RemoveAll(filepath.Join(l.s.root, rgPlanCacheDir)) // each graph from a cold cache
+			return p
+		}
+		ref := df24Graph(t, l.s, pol(OptimizePolicy{noWarmVerify: true}))
+		if ref.disc.Verified == 0 {
+			t.Fatal("fixture verifies no shortlist")
+		}
+		for _, blk := range []int64{1, 300 << 10, 64 << 20} {
+			rgWarmBlockBytes = blk
+			g := df24Graph(t, l.s, pol(OptimizePolicy{}))
+			if df24Sig(g) != df24Sig(ref) || g.disc.Verified != ref.disc.Verified {
+				t.Fatalf("cache=%v block=%d: graph differs (verified %d vs %d)", cache, blk, g.disc.Verified, ref.disc.Verified)
+			}
+		}
+	}	// warm plan cache: shortlists and estimates come from it; nothing is verified ahead needlessly
+	rgWarmBlockBytes = orig
+	ref := df24Graph(t, l.s, OptimizePolicy{noWarmVerify: true})
+	g := df24Graph(t, l.s, OptimizePolicy{})
+	if df24Sig(g) != df24Sig(ref) || g.disc.Verified != 0 || ref.disc.Verified != 0 {
+		t.Fatalf("warm cache: equal=%v verified %d / %d", df24Sig(g) == df24Sig(ref), g.disc.Verified, ref.disc.Verified)
+	}
+}
