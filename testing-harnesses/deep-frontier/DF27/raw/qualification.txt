@@ -1,0 +1,49 @@
+DF27 final qualification, 2026-12-03T06:52Z, Go go1.27.0, 4 vCPU
+engine zeros3.go frozen at fcc250c: cf34fd574fb447731e8bb315b11fffa29d4a3516813ba5b5a253e2b3abedc9e7
+head zeros3.go identical: yes
+
+== root suite: go test -c; qual.test -test.list, 10 round-robin partitions, 2 workers, cwd = repo
+p00 rc=0 secs=162 top: pass=187 fail=0 skip=24
+p01 rc=0 secs=193 top: pass=188 fail=0 skip=23
+p02 rc=0 secs=107 top: pass=187 fail=0 skip=24
+p03 rc=0 secs=285 top: pass=186 fail=0 skip=25
+p04 rc=0 secs=107 top: pass=189 fail=0 skip=21
+p05 rc=0 secs=104 top: pass=192 fail=0 skip=18
+p06 rc=0 secs=340 top: pass=188 fail=0 skip=22
+p07 rc=0 secs=94 top: pass=187 fail=0 skip=23
+p08 rc=0 secs=132 top: pass=188 fail=0 skip=22
+p09 rc=0 secs=277 top: pass=179 fail=0 skip=31
+total 2104 top-level tests/fuzz seeds/examples: 1871 pass, 0 fail, 233 skip (env-gated lab lanes: ZEROS3_DF*/GF*/FB* roots, corpora, archives)
+
+== race: go test -race -run '^Test(DF27|F8Remote|F7Feature|B4|DF26)' (41 tests)
+first run: FAIL TestDF27OnlineOptimizeChurn, 0 data races: fixed 2 min drain deadline exceeded while slices still progressing (10x slower).
+test-only fix 224a317 (drain fails on a stall / 10x cap; cleanup stops runner). rerun: ok  	zeros3	268.646s, data races 0
+DF27 tests without race after the fix: ok
+
+== fuzz (30 s each, -parallel 4, no new corpus entries)
+FuzzAuthRecord rc=0 execs: 32358 ok  	zeros3	31.035s
+FuzzAuthWindowRecord rc=0 execs: 54265 ok  	zeros3	31.086s
+FuzzDF24PlanEntry rc=0 execs: 217904 ok  	zeros3	31.050s
+FuzzDF23ReadIndex rc=0 execs: 375565 ok  	zeros3	30.116s
+FuzzDF23LZRCDecode rc=0 execs: 3581 ok  	zeros3	31.042s
+FuzzFB08NativeStreamPlan rc=0 execs: 494525 ok  	zeros3	30.870s
+
+== gofmt
+zeros3_fb12_records_test.go  (test file from cd4225c, pre-DF27, untouched here; engine and DF27 files clean)
+== go vet
+vet rc=0
+== toc_check
+PASS: Source map in ../zeros3.go -- all 53 entries point at their claimed lines
+== go.mod
+module zeros3
+
+go 1.27.0
+== standalone stdlib build (zeros3.go + go.mod only, CGO_ENABLED=0, go1.27.0)
+standalone rc=0, no non-standard packages in go list -deps
+
+== old reader / real binary (raw/smoke.json): binaries rebuilt from fcc250c and base c8723af (DF26 engine)
+serve -maintenance optimize, SigV4 PUT/GET of 16 DF20 objects, restart publishes nothing, base binary verify -deep: OK
+
+== identity: every DF27 commit author/committer
+     11 insightlabs38-pixel <insightlabs38@gmail.com>|insightlabs38-pixel <insightlabs38@gmail.com>
+main: 2ac9caba60cc050a595cefef7b791aa718803c0e

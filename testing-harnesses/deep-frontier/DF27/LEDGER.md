@@ -61,3 +61,10 @@ dependent at max depth failed publication ("no base record is shallow enough") o
   (`raw/smoke.json`): earlier 403s were the smoke script's credentials, not the server.
 - Final qualification started at 06:21Z on `fcc250c`; audit updates arriving after this are not
   integrated unless they compromise the evidence.
+
+## Close (2026-12-03T06:55Z)
+
+Qualification on frozen `fcc250c` (`raw/qualification.txt`): root suite 1871/0/233, targeted race clean after
+the test-only drain fix `224a317`, fuzz, vet, source map, standalone build, old-binary deep verify. No audit
+update was integrated after qualification began. Verdict DF27_SCHEDULER_EFFECTIVE: rules 1, 3, 5, 6 pass;
+rule 2 (CPU vs eager) fails on both sets and rule 4 (final store) on held-out; handoffs in README.
