@@ -3,7 +3,7 @@
 - Batch: F15 Fundamental compression and redundancy frontier
 - State: **active** (claimed 2026-12-03T09:03:38Z)
 - Run token: ac272c7bf869e136d96b0b36f4cd4066
-- Lease-until: 2026-12-03T11:01:09Z
+- Lease-until: 2026-12-03T11:11:26Z
 - Audit branch tip at claim: 244ebfc (F14 close: LIMITED)
 - Predecessor: F14 closed LIMITED at 244ebfc (terminal close verified on remote)
 - Primary source pin: e8e86c5 (DF27 close, newest closed development batch)
@@ -32,6 +32,6 @@ FINDINGS, README, architecture sketch and close.
 - 2026-12-03T09:56Z: CLIB dev battery (raw/clib.jsonl): a library trained on other objects of the collection does not beat a pack's own 32 KiB COVER dictionary once charged (npmA q1->q4 1 MiB 858,877 vs self 573,416; even->odd 1,462,767 vs 1,539,424); a large library trained on the pack's own records (in-sample, write-time) does (npmA 1 MiB 2,282,961 vs 32 KiB 2,940,938). Metadata measured: npmA journal 915,073 B raw JSON (xz 204,816), manifests 733,962 B stored DEFLATE per record (LZRC + COVER 32 KiB 241,021).
 - 2026-12-03T10:05Z: holdout candidate 1 (patch v3, frozen): cold pack bytes 54,310,537 -> 52,913,234 (-2.57%) over 10 holdout stores, all verify; binB grows +10,791 / +16,404 B (+0.057% / +0.089%, inside the frozen 0.1% limit): accepted. Cause of binB growth: the patch's sampled COVER dictionary primes 750 records slightly worse than the legacy dictionary (raw/patch_holdout_bytes.tsv).
 - 2026-12-03T10:12Z: holdout candidate 2 (out-of-sample library) rejected on all three collections; candidate 3 (pack-scope 1 MiB vs 32 KiB, one copy) accepted on all five families (-3.9% to -47.6%); every holdout configuration decoded exactly in a fresh process, 96/96 damaged copies refused (raw/clib_holdout.jsonl). Solid 1 MiB groups and binB diagnosis in raw/prime_holdout.jsonl (post-holdout, disclosed).
-- 2026-12-03T10:15Z: in-place anchor library refuted on dev (raw/prime_anchor.jsonl); PPMd6 primed estimate (code/controls_ppmd.py, raw/ppmd_prime.jsonl): npmA -13% vs LZRC at 32 KiB, equal at 1 MiB, JSON loses. Journal check:  adds a 208,315 B V4 checkpoint and leaves the 915,073 B journal in place (npmA).
-- 2026-12-03T10:20Z: engine prototype  (format change, not a candidate): codec-7 dictionaries up to 256 KiB - 4 (the record limit), size chosen by trial from COVER suffixes. A 1 MiB dictionary needs the record limit lifted (maxPackedChunkBytes fixed buffers) or a multi-record dictionary.
+- 2026-12-03T10:15Z: in-place anchor library refuted on dev (raw/prime_anchor.jsonl); PPMd6 primed estimate (code/controls_ppmd.py, raw/ppmd_prime.jsonl): npmA -13% vs LZRC at 32 KiB, equal at 1 MiB, JSON loses. Journal check: `namespace-checkpoint -pages` adds a 208,315 B V4 checkpoint and leaves the 915,073 B journal in place (npmA).
+- 2026-12-03T10:20Z: engine prototype `big` (format change, not a candidate): codec-7 dictionaries up to 256 KiB - 4 (the record limit), size chosen by trial from COVER suffixes. A 1 MiB dictionary needs the record limit lifted (maxPackedChunkBytes fixed buffers) or a multi-record dictionary.
 

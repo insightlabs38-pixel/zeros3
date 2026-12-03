@@ -1,0 +1,271 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -3000,7 +3000,7 @@
+ 	case packCodecDeflate, packCodecBlocked, packCodecNative:
+ 		ok = stored > 0 && stored < logical
+ 	case packCodecNativeDict:
+-		ok = stored > 0 && stored <= logical && logical <= packDictMaxBytes+uint32(len(nativeDictCopyMagic))
++		ok = stored > 0 && stored <= logical && logical <= nativeDictMaxBytes+uint32(len(nativeDictCopyMagic))
+ 	case packCodecPreset:
+ 		ok = stored > 0 && stored < logical && logical <= packPresetMaxRecord
+ 	default:
+@@ -9171,8 +9171,11 @@
+ 	packBlockMinLog  = 12
+ 	packBlockMaxLog  = 17
+ 	packDictMaxBytes = 32 << 10 // DEFLATE's window: a longer dictionary is never consulted
+-	packDictRecords  = 64       // records a pack dictionary samples
+-	nativeDictProbe  = 256      // records a cold pack dictionary samples (F15)
++	// nativeDictMaxBytes bounds a cold (LZRC) pack dictionary (F15-X, format change: was packDictMaxBytes):
++	// the largest dictionary whose magic-prefixed copy is still a record (maxPackedChunkBytes).
++	nativeDictMaxBytes = 256<<10 - 4 // maxPackedChunkBytes less len(nativeDictCopyMagic)
++	packDictRecords    = 64          // records a pack dictionary samples
++	nativeDictProbe    = 256         // records a cold pack dictionary samples (F15)
+ 	// packBlockedFeature is the store feature a pack holding a blocked record needs:
+ 	// builds without it refuse the store instead of reading its chunks as missing.
+ 	packBlockedFeature = "packblk"
+@@ -9369,7 +9372,7 @@
+ 		} else {
+ 			var locs [4]packLoc
+ 			for _, loc := range st.appendLocs(locs[:0], sha) {
+-				if loc.pack != i || loc.codec != packCodecDict && loc.codec != packCodecNativeDict || loc.logical > packDictMaxBytes {
++				if loc.pack != i || loc.codec != packCodecDict && loc.codec != packCodecNativeDict || loc.codec == packCodecDict && loc.logical > packDictMaxBytes || loc.logical > nativeDictMaxBytes {
+ 					continue
+ 				}
+ 				if loc.codec == packCodecNativeDict {
+@@ -12126,7 +12129,11 @@
+ // Segments fill the dictionary from its end, best first, so the strongest
+ // strings sit nearest the data. Deterministic; nil under 1 KiB.
+ func coverPackDict(recs [][]byte, budget int) []byte {
+-	const k, d, hbits = 1024, 8, 20
++	const k, d = 1024, 8
++	hbits := 20
++	if budget > packDictMaxBytes { // F15-X: a larger sample needs a larger d-mer table
++		hbits = 22
++	}
+ 	hash := func(b []byte) uint32 {
+ 		return uint32(binary.LittleEndian.Uint64(b) * 0x9E3779B97F4A7C15 >> (64 - hbits))
+ 	}
+@@ -12201,8 +12208,11 @@
+ // is primed with the dictionary), kept when DEFLATE compresses their first
+ // 8 KiB, each contributing at most its middle 64 KiB and 4 MiB in all.
+ func nativeDictSample(batch []compactCandidate, read func([32]byte) ([]byte, error)) [][]byte {
+-	const perCap, totCap = 64 << 10, 4 << 20
+-	k := min(nativeDictProbe, len(batch))
++	return nativeDictSampleN(batch, read, nativeDictProbe, 64<<10, 4<<20)
++}
++
++func nativeDictSampleN(batch []compactCandidate, read func([32]byte) ([]byte, error), probes, perCap, totCap int) [][]byte {
++	k := min(probes, len(batch))
+ 	probe := newPackCompressor()
+ 	var recs [][]byte
+ 	tot := 0
+@@ -30971,12 +30981,97 @@
+ 		return nil // a pack names each digest once
+ 	}
+ 	if !nativeDictPays(batch, read, d) {
++		d = nil
++	}
++	if big := bigNativeDict(batch, read, d); big != nil {
++		d = big
++	}
++	if d == nil {
+ 		return nil
+ 	}
+-	b.addEncoded(d.sha, len(data), stream, packCodecNativeDict)
++	b.addEncoded(d.sha, len(d.data), d.stream, packCodecNativeDict)
+ 	return d
+ }
+ 
++// bigNativeDict (F15-X) selects a dictionary of up to nativeDictMaxBytes by COVER over a larger sample. COVER
++// places its best segments last, so the last 128 KiB, 256 KiB, 512 KiB and all of it are the candidates; each
++// codes whole probed blocks (the first 64 KiB of up to 32 records) and is kept when its saving over the
++// incumbent, scaled to the batch's blocks, exceeds the extra stored bytes of its two copies, the best net first.
++func bigNativeDict(batch []compactCandidate, read func([32]byte) ([]byte, error), inc *packDict) *packDict {
++	const probes = 32
++	bs := int64(1) << nativeBlockLog
++	var blocks int64
++	for _, c := range batch {
++		blocks += max(1, (c.size+bs-1)/bs)
++	}
++	if blocks*bs/16 <= 2*packDictMaxBytes { // a dictionary over 1/16 of the batch cannot pay for its copies
++		return nil
++	}
++	full := coverPackDict(nativeDictSampleN(batch, read, 4096, 64<<10, 32<<20), nativeDictMaxBytes)
++	if len(full) <= packDictMaxBytes {
++		return nil
++	}
++	var probe [][]byte
++	k := min(probes, len(batch))
++	for i := range k {
++		if data, err := read(batch[(2*i+1)*len(batch)/(2*k)].sum); err == nil && len(data) > 0 {
++			probe = append(probe, data[:min(len(data), int(bs))])
++		}
++	}
++	if len(probe) == 0 {
++		return nil
++	}
++	cost := func(e *lzrcEncoder) (c int64) {
++		for _, blk := range probe {
++			if !lzrcWorthTrying(blk) {
++				continue
++			}
++			if out, ok := e.encodeBlock(nil, blk, len(blk)-1); ok {
++				c += int64(len(out))
++			} else {
++				c += int64(len(blk))
++			}
++		}
++		return c
++	}
++	e := newLZRCEncoder()
++	incStream := int64(0)
++	if inc != nil {
++		e.setDict(inc.data, inc.model)
++		incStream = int64(len(inc.stream))
++	} else {
++		e.setDict(nil, nil)
++	}
++	base := cost(e)
++	var best *packDict
++	var bestNet int64
++	for _, n := range []int{64 << 10, 128 << 10, len(full)} {
++		if n > len(full) || int64(n) > blocks*bs/16 || best != nil && n <= len(best.data) {
++			continue
++		}
++		data := full[len(full)-n:]
++		stream, ok := newLZRCEncoder().encodeBlock(nil, data, len(data)-1)
++		if !ok {
++			continue
++		}
++		sha := sha256.Sum256(data)
++		r, err := decodeNativeDict(stream, uint32(len(data)), sha)
++		if err != nil {
++			continue
++		}
++		d := &packDict{sha: sha, copySHA: sha256.Sum256(append([]byte(nativeDictCopyMagic), data...)), data: data, stream: stream, model: r.value.model}
++		if slices.ContainsFunc(batch, func(c compactCandidate) bool { return c.sum == d.sha || c.sum == d.copySHA }) {
++			continue
++		}
++		e.setDict(d.data, d.model)
++		net := (base-cost(e))*blocks/int64(len(probe)) - 2*(int64(len(stream))-incStream)
++		if net > bestNet {
++			best, bestNet = d, net
++		}
++	}
++	return best
++}
++
+ // nativeDictPays reports whether priming the batch's blocks with d is expected
+ // to save more than the dictionary's two stored copies. Priming pays mostly
+ // where a block starts (the model's warm-up and the first matches), so it codes
+--- /dev/null
++++ b/zeros3_f15x_big_test.go
+@@ -0,0 +1,108 @@
++package main
++
++import (
++	"fmt"
++	"testing"
++)
++
++// f15xObjects: n objects, each three of 96 shared 2 KiB templates plus 1.5 KiB of
++// its own text: 192 KiB of shared material, more than a 32 KiB dictionary holds.
++func f15xObjects(n int) map[string][]byte {
++	tmpl := make([][]byte, 96)
++	for i := range tmpl {
++		tmpl[i] = b5Text(uint64(500+i), 2048)
++	}
++	objs := map[string][]byte{}
++	for i := range n {
++		var b []byte
++		for j := range 3 {
++			b = append(b, tmpl[(i*7+j*31)%96]...)
++		}
++		objs[fmt.Sprintf("o%04d", i)] = append(b, b5Text(uint64(5000+i), 1536)...)
++	}
++	return objs
++}
++
++// f15xDicts lists the logical lengths of the cold dictionary records and the pack count.
++func f15xDicts(s *Store) (lens []int, bigPacks map[string]bool) {
++	bigPacks = map[string]bool{}
++	for _, p := range s.packSnap().packs {
++		_, entries, err := loadPackFile(p.path)
++		if err != nil {
++			continue
++		}
++		for _, e := range entries {
++			if e.codec == packCodecNativeDict {
++				lens = append(lens, int(e.logical))
++				if int(e.logical) > packDictMaxBytes+len(nativeDictCopyMagic) {
++					bigPacks[p.path] = true
++				}
++			}
++		}
++	}
++	return
++}
++
++// TestF15XBigDictLifecycle (F15-X prototype, format change): a cold pack of small
++// objects sharing more than 32 KiB of material gets a larger dictionary; reads and
++// verify -deep are exact; after deleting half the objects, a history prune, gc and a cold repack, the
++// survivors read exactly and verify -deep passes. The dictionary is pack-local, so
++// retiring the old pack retires its dictionary: there is no shared-base closure.
++func TestF15XBigDictLifecycle(t *testing.T) {
++	objs := f15xObjects(600)
++	dir := df23Native(t, objs)
++	s, err := OpenStore(dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	lens, before := f15xDicts(s)
++	t.Logf("before: dictionary records %v", lens)
++	if len(before) == 0 {
++		t.Fatalf("no cold dictionary above 32 KiB: %v", lens)
++	}
++	b5CheckAll(t, s, objs)
++	if vr, err := s.Verify(true); err != nil || len(vr.Issues) != 0 {
++		t.Fatalf("verify -deep: %v %v", err, vr.Issues)
++	}
++	deleted := map[string]bool{}
++	for k := range objs {
++		if k[len(k)-1]%2 == 0 {
++			if err := s.DeleteObject("b", k); err != nil {
++				t.Fatal(err)
++			}
++			deleted[k] = true
++		}
++	}
++	for k := range deleted {
++		delete(objs, k)
++	}
++	s.maintPruneHistory(0) // drop the deleted objects' history so their chunks die
++	s.Close()
++	gr, err := gcCollect(dir, true)
++	if err != nil {
++		t.Fatal(err)
++	}
++	rr := b5Repack(t, dir, repackOptions{Tier: "cold"})
++	t.Logf("gc: %d chunks unreachable; repack: %d packs rewritten, %d deleted, %d bytes reclaimed", gr.ChunksUnreachable, rr.PacksRewritten, rr.PacksDeleted, rr.BytesReclaimed)
++	s, err = OpenStore(dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer s.Close()
++	lens, after := f15xDicts(s)
++	t.Logf("after deleting %d, gc and repack: dictionary records %v", len(deleted), lens)
++	for p := range after {
++		if before[p] {
++			t.Fatalf("pack %s with a large dictionary survived the repack unchanged", p)
++		}
++	}
++	b5CheckAll(t, s, objs)
++	for k := range deleted {
++		if _, _, err := s.GetObject("b", k); err == nil {
++			t.Fatalf("%s still readable after delete", k)
++		}
++	}
++	if vr, err := s.Verify(true); err != nil || len(vr.Issues) != 0 {
++		t.Fatalf("verify -deep after prune, gc and repack: %v %v", err, vr.Issues)
++	}
++}
