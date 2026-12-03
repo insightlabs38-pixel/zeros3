@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -85,6 +86,7 @@ func TestDF26DiskFullRecovery(t *testing.T) {
 		t.Skip("set ZEROS3_DF26_FULL to an empty directory on a small dedicated filesystem")
 	}
 	root := filepath.Join(dir, "store")
+	t.Cleanup(func() { os.RemoveAll(root); os.Remove(filepath.Join(dir, "filler")) })
 	s, err := openStoreWith(root, true, true, true)
 	mustOK(t, err)
 	mustOK(t, s.CreateBucket("b"))
@@ -272,4 +274,94 @@ func TestDF26DiskFullRecovery(t *testing.T) {
 		"gate_off_sent": sentOff, "gate_off_ms": offMS, "chunked_sent": sentChunked, "chunked_ms": chunkedMS,
 		"deleted": deleted, "maint_reclaimed": rep.BytesReclaimed, "maint_written": rep.BytesWritten, "maint_ms": maintMS,
 		"free_reclaimed": freeAfter - freeBefore, "deletes_at_zero": deletesAtZero, "acked": len(acked), "reopen_ms": openMS})
+}
+
+// TestDF26RemoteLowDisk (on ZEROS3_DF26_FULL): with offloaded packs and the
+// remote page cache on, a filesystem squeezed under twice the floor makes
+// the cache give back its space and skip pages while every read still
+// verifies, and a recall that would cross the floor is refused before it
+// writes anything; with space back it completes and reads stay exact.
+func TestDF26RemoteLowDisk(t *testing.T) {
+	dir := os.Getenv("ZEROS3_DF26_FULL")
+	if dir == "" {
+		t.Skip("set ZEROS3_DF26_FULL to an empty directory on a small dedicated filesystem")
+	}
+	r := newDF22Remote(t)
+	remoteDiskCacheBytes = 1 << 30
+	root := filepath.Join(dir, "remote")
+	t.Cleanup(func() { os.RemoveAll(root); os.Remove(filepath.Join(dir, "filler")) })
+	s, err := OpenStore(root)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	bodies := map[string][]byte{}
+	for i := range 6 {
+		body := genRandomBytes(int64(500+i), 1_200_000)
+		key := fmt.Sprintf("k%d", i)
+		_, err := s.PutObject("b", key, body, "application/octet-stream", nil)
+		mustOK(t, err)
+		bodies[key] = body
+	}
+	mustOK(t, s.Close())
+	_, err = tierMove(root, tierMoveOptions{From: tierHot, To: tierCold, All: true, Apply: true})
+	mustOK(t, err)
+	df22Init(t, root, r, "df26")
+	s, err = OpenStore(root)
+	mustOK(t, err)
+	defer s.Close()
+	opt := DefaultRemoteOffloadOptions()
+	opt.Apply = true
+	off, err := s.remoteOffload(opt)
+	mustOK(t, err)
+	if off.Packs == 0 {
+		t.Fatal("nothing offloaded")
+	}
+	rs, err := remoteStoreFor(root)
+	mustOK(t, err)
+	free := df26Free(t, dir)
+	_, total, _ := statfsSpace(dir)
+	floor := spaceFloorAuto(total)
+	// Leave 1.5 floors free: payloads are still admitted, caches yield.
+	fill, err := os.Create(filepath.Join(dir, "filler"))
+	mustOK(t, err)
+	mustOK(t, fill.Truncate(0))
+	buf := make([]byte, 64<<10)
+	for df26Free(t, dir) > floor*3/2 {
+		_, err := fill.Write(buf)
+		mustOK(t, err)
+	}
+	mustOK(t, fill.Sync())
+	before := rs.snapshot()
+	df22ReadAll(t, s, bodies)
+	d := remoteStatsDelta(rs.snapshot(), before)
+	if d.DiskSkips == 0 || d.Gets == 0 || df26Free(t, dir) < floor {
+		t.Fatalf("reads under pressure: %+v, free %d floor %d", d, df26Free(t, dir), floor)
+	}
+	// Recall needs every pack's bytes above the floor.
+	_, err = s.remoteRecall(nil, true)
+	if !errors.Is(err, syscall.ENOSPC) {
+		t.Fatalf("recall under the floor: %v", err)
+	}
+	if left, _ := filepath.Glob(filepath.Join(tierTmpDir(root, tierCold), "recall-*")); len(left) != 0 {
+		t.Fatalf("recall staging left: %v", left)
+	}
+	// Packs recall one at a time: those before the refusal are local, the
+	// rest remain stubs.
+	mustOK(t, s.reloadPacks())
+	partial := off.Packs - s.remoteStatus().RemotePacks
+	if partial >= off.Packs || df26Free(t, dir) < floor {
+		t.Fatalf("a refused recall: %d of %d recalled, free %d", partial, off.Packs, df26Free(t, dir))
+	}
+	df22ReadAll(t, s, bodies)
+	mustOK(t, fill.Close())
+	mustOK(t, os.Remove(filepath.Join(dir, "filler")))
+	rec, err := s.remoteRecall(nil, true)
+	mustOK(t, err)
+	mustOK(t, s.reloadPacks())
+	df22ReadAll(t, s, bodies)
+	res, err := s.Verify(true)
+	if err != nil || !res.OK() {
+		t.Fatalf("verify: %v %v", err, res.Issues)
+	}
+	df26Emit(t, "remote_low_disk", map[string]any{"floor": floor, "free_start": free, "offloaded_packs": off.Packs,
+		"pressure_gets": d.Gets, "pressure_disk_skips": d.DiskSkips, "pressure_disk_writes": d.DiskWrites, "recalled_before_refusal": partial, "recalled": rec.Packs})
 }

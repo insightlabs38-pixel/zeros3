@@ -89,7 +89,7 @@ import (
 //
 //   Lines    Subsystem
 //   -----    ---------
-//        1    Package overview, imports, constants, and shared utilities
+//       81    Package overview, imports, constants, and shared utilities
 //      584    Content-defined chunking (CDC)
 //      771    Content-addressed chunk storage (CAS)
 //     2653    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
@@ -103,44 +103,44 @@ import (
 //    22535    SigV4 authentication (header and presigned-URL)
 //    23606    Request payload checksums and S3-shaped XML error/response types
 //    24067    HTTP routing and S3 operation handlers
-//    24638    Conditional operations (PUT/GET/HEAD preconditions)
-//    25805    CopyObject
-//    26107    Multipart upload
-//    27563    Stats and reachability scanning
-//    29219    Verify
-//    29435    Store locking and safe offline GC
-//    29749    Offline compaction (`zeros3 compact`)
-//    31174    Pack reclamation and repacking (`zeros3 repack`)
-//    32170    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    32630    Online maintenance: epochs, pins, live GC and repack (B4)
-//    34581    Physical tiers: status and pack movement (`zeros3 tier`)
-//    35094    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    36257    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    39103    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    40014    Delta sync client, credentials, and parallel transfer
-//    43266    Bulk logical-chunk transport (v2)
-//    44178    Recursive directory sync
-//    44483    Remote replication (`zeros3 replicate`)
-//    45594    Peer-assisted corruption repair (`zeros3 repair`)
-//    46296    Namespace (prefix/bucket) replication
-//    48303    Copy-on-write namespace fork (`zeros3 fork`)
-//    48511    Snapshots and restore
-//    50003    Structural diff and inspect (introspection)
-//    52352    Portable snapshot bundles (`zeros3 bundle`)
-//    53593    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    54465    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    73679    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    83996    Global representation-graph optimization: closure cost, search, transitions (B6)
-//    89882    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//    90502    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//    91467    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//    92635    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//    93579    Verified decoded-window cache (B9)
-//    95865    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//    97155    Windowed and estimated similarity deltas (extracted dcore)
-//    98992    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   107054    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   113326    CLI dispatch, HTTP server/startup, and main
+//    24665    Conditional operations (PUT/GET/HEAD preconditions)
+//    25832    CopyObject
+//    26134    Multipart upload
+//    27590    Stats and reachability scanning
+//    29246    Verify
+//    29462    Store locking and safe offline GC
+//    29776    Offline compaction (`zeros3 compact`)
+//    31201    Pack reclamation and repacking (`zeros3 repack`)
+//    32197    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    32657    Online maintenance: epochs, pins, live GC and repack (B4)
+//    34608    Physical tiers: status and pack movement (`zeros3 tier`)
+//    35121    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    36284    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    39152    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    40063    Delta sync client, credentials, and parallel transfer
+//    43315    Bulk logical-chunk transport (v2)
+//    44227    Recursive directory sync
+//    44532    Remote replication (`zeros3 replicate`)
+//    45643    Peer-assisted corruption repair (`zeros3 repair`)
+//    46345    Namespace (prefix/bucket) replication
+//    48352    Copy-on-write namespace fork (`zeros3 fork`)
+//    48560    Snapshots and restore
+//    50052    Structural diff and inspect (introspection)
+//    52401    Portable snapshot bundles (`zeros3 bundle`)
+//    53642    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    54514    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    73728    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    84045    Global representation-graph optimization: closure cost, search, transitions (B6)
+//    89931    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//    90551    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//    91516    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//    92684    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//    93628    Verified decoded-window cache (B9)
+//    95914    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//    97204    Windowed and estimated similarity deltas (extracted dcore)
+//    99041    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   107103    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   113375    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -24371,6 +24371,33 @@ func (g *spaceGate) admit(root string, size int64) (*spaceAdmission, error) {
 	return &spaceAdmission{g: g, left: need}, nil
 }
 
+// spare refuses n bytes of bulk output (recall) that would take the
+// filesystem holding dir below the floor, counting admitted payloads.
+func (g *spaceGate) spare(dir string, n int64) error {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	avail, total, err := statfsSpace(dir)
+	if err != nil || g.floor == 0 {
+		return nil
+	}
+	floor := g.floor
+	if floor < 0 {
+		floor = spaceFloorAuto(total)
+	}
+	if avail-g.inflight.Load()-n < floor {
+		return fmt.Errorf("%d bytes would leave %d free, under the floor %d: %w", n, avail-g.inflight.Load()-n, floor, syscall.ENOSPC)
+	}
+	return nil
+}
+
+// cacheSpare reports whether disposable state (the remote page cache, the
+// plan cache) may take n more bytes on dir's filesystem. Caches yield at twice
+// the automatic floor, before any payload is refused.
+func cacheSpare(dir string, n int64) bool {
+	avail, total, err := statfsSpace(dir)
+	return err != nil || avail-n >= 2*spaceFloorAuto(total)
+}
+
 func (a *spaceAdmission) wrap(r io.Reader) io.Reader {
 	if a.left == 0 {
 		return r
@@ -36493,6 +36520,7 @@ type remoteStats struct {
 	PageHits, PageMisses, Evictions, PrefetchPages, Waits        atomic.Int64
 	Invalidated                                                  atomic.Int64
 	DiskHits, DiskMisses, DiskWrites, DiskCorrupt, DiskEvictions atomic.Int64
+	DiskSkips                                                    atomic.Int64 // pages not cached: the filesystem was short of space
 }
 
 // RemoteStatsSnapshot is remoteStats as plain numbers.
@@ -36521,6 +36549,7 @@ type RemoteStatsSnapshot struct {
 	DiskWrites    int64   `json:"disk_writes"`
 	DiskCorrupt   int64   `json:"disk_corrupt"`
 	DiskEvictions int64   `json:"disk_evictions"`
+	DiskSkips     int64   `json:"disk_skips,omitempty"`
 	DiskBytes     int64   `json:"disk_bytes"`
 }
 
@@ -36608,7 +36637,7 @@ func (r *remoteStore) snapshot() RemoteStatsSnapshot {
 		Failures: s.Failures.Load(), PageHits: s.PageHits.Load(), PageMisses: s.PageMisses.Load(), Evictions: s.Evictions.Load(),
 		PrefetchPages: s.PrefetchPages.Load(), Waits: s.Waits.Load(), Invalidated: s.Invalidated.Load(), CacheBytes: used,
 		LinkRTTms: rtt * 1000, LinkMBps: bw / 1e6, DiskHits: s.DiskHits.Load(), DiskMisses: s.DiskMisses.Load(),
-		DiskWrites: s.DiskWrites.Load(), DiskCorrupt: s.DiskCorrupt.Load(), DiskEvictions: s.DiskEvictions.Load(), DiskBytes: r.disk.bytes()}
+		DiskWrites: s.DiskWrites.Load(), DiskCorrupt: s.DiskCorrupt.Load(), DiskEvictions: s.DiskEvictions.Load(), DiskSkips: s.DiskSkips.Load(), DiskBytes: r.disk.bytes()}
 }
 
 // keyRoot is where this store's objects live in the bucket: the prefix, then
@@ -37350,6 +37379,17 @@ func (c *remoteDiskCache) put(name string, idx int64, data []byte) {
 			return // nothing else left to evict: the bound wins over this page
 		}
 	}
+	if !cacheSpare(c.dir, c.slot()) {
+		// The filesystem is short of space: give back half of the cache and
+		// skip the page unless that made room.
+		c.mu.Lock()
+		c.evictTo(name, c.used/2)
+		c.mu.Unlock()
+		if !cacheSpare(c.dir, c.slot()) {
+			c.stats.DiskSkips.Add(1)
+			return
+		}
+	}
 	buf := make([]byte, len(data)+8)
 	copy(buf, data)
 	copy(buf[len(data):], remoteDiskMagic)
@@ -37388,7 +37428,13 @@ func (c *remoteDiskCache) evict(keep string) {
 	if c.used+c.slot() <= c.limit {
 		return
 	}
-	for c.used > c.limit*9/10 {
+	c.evictTo(keep, c.limit*9/10)
+}
+
+// evictTo removes least recently used object files (never keep) until the
+// cache holds at most target bytes or nothing else is left. c.mu is held.
+func (c *remoteDiskCache) evictTo(keep string, target int64) {
+	for c.used > target {
 		victim, oldest := "", int64(math.MaxInt64)
 		for n, f := range c.files {
 			if n != keep && f.last < oldest {
@@ -38412,7 +38458,7 @@ func remoteStatsDelta(a, b RemoteStatsSnapshot) RemoteStatsSnapshot {
 		Evictions: a.Evictions - b.Evictions, PrefetchPages: a.PrefetchPages - b.PrefetchPages, Waits: a.Waits - b.Waits,
 		Invalidated: a.Invalidated - b.Invalidated, CacheBytes: a.CacheBytes, LinkRTTms: a.LinkRTTms, LinkMBps: a.LinkMBps,
 		DiskHits: a.DiskHits - b.DiskHits, DiskMisses: a.DiskMisses - b.DiskMisses, DiskWrites: a.DiskWrites - b.DiskWrites,
-		DiskCorrupt: a.DiskCorrupt - b.DiskCorrupt, DiskEvictions: a.DiskEvictions - b.DiskEvictions, DiskBytes: a.DiskBytes}
+		DiskCorrupt: a.DiskCorrupt - b.DiskCorrupt, DiskEvictions: a.DiskEvictions - b.DiskEvictions, DiskSkips: a.DiskSkips - b.DiskSkips, DiskBytes: a.DiskBytes}
 }
 
 // offloadObject uploads one group as one object, verifies it, and publishes
@@ -38737,6 +38783,9 @@ func (s *Store) remoteRecall(ids []string, apply bool) (RemoteRecallReport, erro
 		rep.Bytes += p.size
 		if !apply {
 			continue
+		}
+		if err := s.space.spare(filepath.Dir(p.path), p.size); err != nil {
+			return rep, fmt.Errorf("remote: recalling %s: %w", p.id, err)
 		}
 		in, err := openPackScan(p.path)
 		if err != nil {
@@ -88789,7 +88838,7 @@ func (c *rgPlanCache) scan() {
 // during its run, when it cannot know which entries it still needs; finish does.
 func (c *rgPlanCache) room(n int64) bool {
 	c.scan()
-	if c.total+n > c.budget {
+	if c.total+n > c.budget || !cacheSpare(filepath.Dir(c.dir), n) {
 		c.st.Skipped++
 		return false
 	}
