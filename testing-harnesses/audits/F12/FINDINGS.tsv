@@ -1,0 +1,3 @@
+id	status	severity	source_sha	invariant	evidence	proposed_action	df_destination
+F12-001	CONFIRMED (reproduced, real engine, overlay test)	MEDIUM	e8e86c5	A DF27 optimize slice scoped to the due families costs work proportional to those families, not to the whole store	raw/slice/scale.jsonl, raw/slice/profile/	Reuse content-addressed chunk prices across passes (patch in preparation); model out-of-scope references without pricing them (staged plan)	DF28 scheduler cost / DF24 plan cache
+F12-002	CONFIRMED (reproduced, overlay test)	LOW	e8e86c5	Store.Close releases the store remote client: disk page-cache file handles and idle HTTP connections	raw/lifecycle/close_remote_unpatched.log	Close and drop the remote client with the store (patch in preparation)	DF28 remote lifecycle

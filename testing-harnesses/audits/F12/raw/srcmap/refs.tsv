@@ -1,0 +1,101 @@
+name	recv	start	lines	main_uses	test_uses	class
+buildLocIndex		4102	3	0	5	test-only
+mergeLocIndex		4179	3	0	0	unreferenced
+needsMerge	*packState	4983	4	0	1	test-only
+locMergeWait	*Store	5081	11	0	18	test-only
+loadLocatorGeneration		7728	3	0	1	test-only
+Less	ordinalSpills	8048	1	0	2	test-only
+Less	ordinalMergeQueue	8062	1	0	2	test-only
+packLocs	*Store	8785	3	0	16	test-only
+packTotals	*Store	8795	12	0	13	test-only
+parsePackBlocks		9208	3	0	0	unreferenced
+replayJournal		15917	10	0	7	test-only
+openJournal		16265	3	0	1	test-only
+Unwrap	*journalRefusal	16327	13	0	1	test-only
+Unwrap	*degradedView	16865	1	0	1	test-only
+CheckpointFallback	*Store	17100	6	0	5	test-only
+JournalTail	*Store	17110	6	0	6	test-only
+JournalTailProven	*Store	17120	3	0	4	test-only
+JournalRecovery	*Store	17126	6	0	9	test-only
+Unwrap	*checkpointProblem	19985	1	0	1	test-only
+BlockSize	*crc64NVME	23723	1	0	0	unreferenced
+Unwrap	*bodyReadError	24245	1	0	1	test-only
+ServeHTTP	*Server	24506	176	0	60	test-only
+enableVerifiedReplayTier	*Server	25404	7	0	4	test-only
+ListParts	*Store	26766	18	0	24	test-only
+CompleteMultipartUpload	*Store	27142	3	0	28	test-only
+defaultCompactOptions		29933	3	0	12	test-only
+replacePacks	*Store	31542	3	0	3	test-only
+beginRead	*Store	32832	4	0	3	test-only
+startMaintenance	*Store	34618	3	0	2	test-only
+Unwrap	remoteRetryable	37243	1	0	1	test-only
+repairFindings	*Store	46362	4	0	16	test-only
+fetchSnapshotObjectDescriptor		50391	3	0	1	test-only
+importBundleFile		54073	3	0	10	test-only
+exportDelta	*Store	54624	3	0	1	test-only
+exportDeltaFile		54748	3	0	3	test-only
+readDeltaBundle		54788	6	0	3	test-only
+rebuildRepCatalog		56657	9	0	3	test-only
+mappings	*repCatalog	56864	16	0	4	test-only
+nSections	*repCatalog	56890	1	0	2	test-only
+publishZstdWindowProjection	*Store	60871	72	0	4	test-only
+repConstruct	*Store	61687	4	0	1	test-only
+repDeferredStats	*Store	62002	10	0	9	test-only
+repQuiesce	*Store	62015	11	0	14	test-only
+repIRMaterializeRange		65480	240	0	0	unreferenced
+litRun	*repIRe2model	67442	4	0	0	unreferenced
+IRBytes	*repZSStats	69644	1	0	0	unreferenced
+repZSReplayFrom		70168	108	0	1	test-only
+UnitCount	*repZSSkeleton	70819	10	0	0	unreferenced
+CheckAgainstPack	*repGTIdx	73368	27	0	0	unreferenced
+WriteRange	*repGTPack	73575	11	0	0	unreferenced
+EntryBytes	*repGTPack	73589	3	0	0	unreferenced
+ZlibBytes	*repGTPack	73595	3	0	0	unreferenced
+Object	*repGTPack	74005	39	0	0	unreferenced
+LookupRanges	*repGTIdx	74062	27	0	0	unreferenced
+xdEncode		74524	17	0	19	test-only
+Less	xdBlockHeap	75234	9	0	2	test-only
+xdDecodeFrame		75648	3	0	18	test-only
+SetAuthorityCache	*Store	76077	6	0	4	test-only
+liveManifests	*Store	78525	5	0	1	test-only
+authSrcStats		78708	1	0	2	test-only
+AuthorityMigrate	*Store	79084	3	0	32	test-only
+authChunkKnown	*Store	80579	1	0	0	unreferenced
+ExportAuthorityClosure	*Store	81386	3	0	30	test-only
+ExportAuthorityClosureFor	*Store	81403	7	0	11	test-only
+ImportAuthorityClosure	*Store	81624	3	0	44	test-only
+AuthorityRepairObject	*Store	81941	14	0	9	test-only
+finishAuthorityArchive	*Store	88519	3	0	48	test-only
+WindowCacheStats	*Store	94374	14	0	8	test-only
+ownBytes	gf2NativePatch	94856	7	0	1	test-only
+translateReplayFrame		95034	7	0	6	test-only
+prepareDetachedDeflate		96140	27	0	9	test-only
+dwDcoreSelect		98559	45	0	0	unreferenced
+DecodeRange	*dwDcoreWRecord	99632	32	0	2	test-only
+DecodeRange	*ncDcoreWRecord	102479	32	0	2	test-only
+DecodeTo	*ncNumcoreObject	102537	108	0	0	unreferenced
+At	ncNumcoreBase	105143	1	0	0	unreferenced
+numericPrefixAnchor		107017	40	0	4	test-only
+publishDetachedZN7	*Store	107062	76	0	4	test-only
+hcBrotliz3Decode		108927	4	0	2	test-only
+distanceContext	*hcBrotliz3_command	110544	7	0	0	unreferenced
+hcLz4z3AnalyzeFrames		112337	41	0	1	test-only
+hcLz4z3ReplayFrames		112568	47	0	1	test-only
+Rebuild	*repSTFile	114590	17	0	0	unreferenced
+repMDModelNames		115471	18	0	3	test-only
+Content	*repPQAnalyzer	118967	11	0	0	unreferenced
+FinishColumn	*repPQAnalyzer	118981	3	0	0	unreferenced
+PageBody	*repPQAnalyzer	121679	18	0	0	unreferenced
+repSCReadParquetRange		124129	8	0	0	unreferenced
+Less	repIXrunHeap	125052	4	0	2	test-only
+repDXDecode		126299	3	0	0	unreferenced
+repCLDecode		128628	3	0	0	unreferenced
+CodedWidth	*repCLFile	129589	1	0	0	unreferenced
+HeapWidths	*repCLFile	129593	1	0	0	unreferenced
+IndexWidth	*repCLFile	129597	1	0	0	unreferenced
+PutCol	*repCLFile	129619	13	0	0	unreferenced
+PayloadOffset	*repCLFile	129670	9	0	0	unreferenced
+BlobBytes	*repCLHeapView	129771	8	0	0	unreferenced
+BlobBytes	*repCLCtx	130314	8	0	0	unreferenced
+SetReady	*repCLCtx	130616	1	0	0	unreferenced
+RowIndex	*repCLCtx	130630	1	0	0	unreferenced

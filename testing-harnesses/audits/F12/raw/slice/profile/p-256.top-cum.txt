@@ -1,0 +1,38 @@
+File: f12.test
+Build ID: caf838b4a4a5cfe91da1ae6f262707f323085491
+Type: cpu
+Time: 2026-12-03 07:26:36 UTC
+Duration: 775.95ms, Total samples = 790ms (101.81%)
+Showing nodes accounting for 650ms, 82.28% of 790ms total
+Showing top 30 nodes out of 118
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      770ms 97.47%  testing.tRunner
+         0     0%     0%      770ms 97.47%  zeros3.(*Store).AuthorityOptimize
+         0     0%     0%      770ms 97.47%  zeros3.TestF12ScopedSliceScaling
+         0     0%     0%      770ms 97.47%  zeros3.TestF12ScopedSliceScaling.func3
+         0     0%     0%      770ms 97.47%  zeros3.f12Measure
+         0     0%     0%      730ms 92.41%  zeros3.(*Store).rgBuild
+         0     0%     0%      720ms 91.14%  zeros3.(*Store).physChunk
+         0     0%     0%      700ms 88.61%  zeros3.(*rgGraph).extRefs
+         0     0%     0%      670ms 84.81%  zeros3.packPriceLen
+         0     0%     0%      670ms 84.81%  zeros3.xdDeflateLen
+         0     0%     0%      660ms 83.54%  compress/flate.(*Writer).Close (inline)
+         0     0%     0%      660ms 83.54%  compress/flate.(*compressor).close
+         0     0%     0%      660ms 83.54%  compress/flate.(*compressor).deflateFast
+     240ms 30.38% 30.38%      540ms 68.35%  compress/flate.(*fastEncL6).encode
+         0     0% 30.38%      120ms 15.19%  compress/flate.(*huffmanBitWriter).writeBlockDynamic
+      80ms 10.13% 40.51%      110ms 13.92%  compress/flate.(*huffmanBitWriter).writeTokens
+     100ms 12.66% 53.16%      100ms 12.66%  compress/flate.loadLE32[go.shape.int32] (inline)
+      60ms  7.59% 60.76%       60ms  7.59%  compress/flate.loadLE64[go.shape.int32] (inline)
+         0     0% 60.76%       60ms  7.59%  zeros3.(*Store).casReadH
+      10ms  1.27% 62.03%       60ms  7.59%  zeros3.(*packState).readPackedRecord
+         0     0% 62.03%       60ms  7.59%  zeros3.(*packState).readPackedT (inline)
+      50ms  6.33% 68.35%       50ms  6.33%  compress/flate.(*tokens).AddMatchLong
+      50ms  6.33% 74.68%       50ms  6.33%  compress/flate.hashLen (inline)
+         0     0% 74.68%       50ms  6.33%  zeros3.(*Store).casRead
+         0     0% 74.68%       50ms  6.33%  zeros3.(*Store).casReadExcluding (inline)
+         0     0% 74.68%       30ms  3.80%  compress/flate.(*fastGen).matchLenLong (inline)
+      30ms  3.80% 78.48%       30ms  3.80%  compress/flate.matchLen
+         0     0% 78.48%       30ms  3.80%  crypto/internal/fips140/sha256.(*Digest).Write
+         0     0% 78.48%       30ms  3.80%  crypto/internal/fips140/sha256.block
+      30ms  3.80% 82.28%       30ms  3.80%  crypto/internal/fips140/sha256.blockSHANI

@@ -1,0 +1,77 @@
+line	title	func_lines
+81	Source map	0
+148	1. Constants, configuration, and protocol types	0
+308	2. Errors and small utilities	46
+438	Test-only failure injection seam.	18
+585	3. Content-defined chunking (CDC v1)	119
+772	4. Content-addressed chunk storage (CAS)	1100
+2311	4a. Pipelined ingest	250
+2654	4b. Packed CAS (immutable packs and the chunk locator index)	5541
+9714	4b. Exact in-memory inflate	423
+10251	4b2. LZRC: native LZ77 with adaptive binary range coding (DF	850
+11363	4c. Coalesced packed reads	560
+12173	4d. Small-object segments (Z4-P1C)	994
+13455	5. Manifests (v1, immutable JSON)	319
+13862	5b. Served manifests: the bounded manifest cache and the ran	400
+14478	6. Visibility journal (v1, append-only binary log)	1419
+16598	7. Store: format metadata, namespace, and bucket/object oper	339
+17315	7a. Compact namespace generations (B3)	2581
+20504	Strict fast decoding of the dominant journal frames (Z4-P3)	1196
+21935	7c. Internal object version history and restore	149
+22144	7d. Explicit history retention (prune)	168
+22397	7b. ListObjectsV2	97
+22545	8. AWS SigV4 -- Authorization header and query-string (presi	754
+23616	9. Request payload checksums and S3-shaped XML errors	250
+23992	9b. ListBuckets / ListObjectsV2 XML response types and conti	23
+24079	10. Raw HTTP routing and S3 operation handlers	482
+24743	10a. S3 conditional-write preconditions: PutObject's	138
+24962	10b. Conditional GET/HEAD: If-Match / If-None-Match read	704
+25910	11. CopyObject	198
+26212	11b. Multipart upload (persistent, CDC/CAS-integrated)	1079
+27668	12. Stats and reachability scanning	114
+27874	12a. Authoritative reachability	613
+28770	12b. Maintenance scan primitives (Z4-P3)	367
+29324	13. Verify	131
+29540	13b. Store locking (exclusive ownership) and safe offline GC	213
+29854	13c. Offline compaction: loose chunks -> immutable packs (`z	1112
+31279	13d. Pack reclamation: whole-pack removal and immutable repa	780
+32275	13d1. Reconstruction-ordered pack layout (B5, `-layout recon	355
+32735	13d2. Online maintenance: epochs, pins and reclamation on a 	1479
+34756	13d4. Optimization scheduling (DF27, `serve -maintenance opt	279
+35183	13e. Physical tiers: status and pack movement (`zeros3 tier`	406
+35696	13f. Content-aware tier policy and rebalance (`zeros3 tier p	903
+36859	13g. Remote pack bodies (DF22)	2247
+39786	14. Streaming object reads (full and ranged GET)	50
+39859	14a. Verified chunk cache	156
+40108	14b. Pipelined streaming of large ranges	418
+40697	15. Optional ZeroS3 Delta Sync	1432
+42839	15a-quater. Environment-variable credential/region fallback	20
+42905	15b. `zeros3 sync` client	6
+42965	15a-bis. Bounded parallel chunk transfer	598
+43949	15b-ter. Bulk logical-chunk transport (protocol extension v2	663
+44861	15c. `zeros3 sync` directory (recursive) client	178
+45166	15d. `zeros3 replicate` client (remote-to-remote delta repli	736
+46277	15e. Peer-assisted corruption repair: `zeros3 repair --from 	489
+46979	15f. Namespace (prefix/bucket) replication: `zeros3 replicat	1623
+48986	15g. Copy-on-write namespace fork: `zeros3 fork SOURCE DEST 	84
+49194	15h. Durable namespace snapshots: `zeros3 snapshot create/li	710
+50294	15i. Snapshot restore: `zeros3 snapshot restore SNAPSHOT_ID	233
+50686	15j. Structural object diff: `zeros3 diff`	187
+50983	15k. Object inspect: `zeros3 inspect`	157
+51223	16. CLI: stats / verify / versions / restore / gc	1649
+53051	16b. Portable snapshot bundles (`zeros3 bundle export|import	966
+54292	16c. Delta (thin) snapshot bundles (`zeros3 bundle export -b	724
+55164	16d. Structured representations (Z3-I0): optional alternativ	14805
+74378	16e. Representation-authoritative bodies (Z4-B2 prototype, D	8616
+84695	16e1. Global representation-graph optimization (B6, `zeros3 	4965
+90595	16e2. Region-aware similarity discovery (B7, `authority opti	491
+91215	16e3. Cross-format canonical representations (B8, `authority	803
+92180	16e4. Grouped authority records (B9, store feature "recgroup	963
+93348	16e5. Reversible executable normalization (B9, kind 15, stor	816
+94292	16e6. Verified decoded-window cache (B9, opt-in: ZEROS3_WIND	1975
+96578	16e7. Deep canonical streams (B10, kind 16, store feature "s	1106
+97868	16f. Windowed and estimated similarity deltas (mechanically 	1419
+99705	16g. ZN7 windowed model container and ggml quantizers (Z4-P7	5994
+106884	16h. ZN7 authoritative bodies (Z4-C1 integration of the P7 n	754
+107777	16i. Exact Brotli and LZ4 replay (Z4-P7; mechanically extrac	4709
+114049	17. Lifecycle / main	14800

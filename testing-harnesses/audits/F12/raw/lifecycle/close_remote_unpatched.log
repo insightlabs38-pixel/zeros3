@@ -1,0 +1,8 @@
+=== RUN   TestF12CloseReleasesRemoteClient
+    zeros3_f12_close_linux_test.go:61: round 0: cache fds open/after-close/after-gc 6/6/0; client conns 6/6/6
+    zeros3_f12_close_linux_test.go:61: round 1: cache fds open/after-close/after-gc 6/6/0; client conns 6/6/6
+    zeros3_f12_close_linux_test.go:61: round 2: cache fds open/after-close/after-gc 6/6/0; client conns 6/6/6
+    zeros3_f12_close_linux_test.go:61: round 3: cache fds open/after-close/after-gc 6/6/0; client conns 6/6/6
+    zeros3_f12_close_linux_test.go:65: after Close: 6 remote disk-cache file handles and 6 client connections are still open
+--- FAIL: TestF12CloseReleasesRemoteClient (1.13s)
+FAIL

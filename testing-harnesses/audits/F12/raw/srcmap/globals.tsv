@@ -1,0 +1,466 @@
+name	line	kind	type	section
+castagnoliTable	305	init-call	 crc32.MakeTable	1. Constants, configuration, and protocol types
+errNoSuchBucket	312	init-call	 errors.New	2. Errors and small utilities
+errNoSuchKey	313	init-call	 errors.New	2. Errors and small utilities
+errManifestUnavailable	314	init-call	 errors.New	2. Errors and small utilities
+errBucketNotEmpty	315	init-call	 errors.New	2. Errors and small utilities
+errNoSuchDestinationBucket	321	init-call	 errors.New	2. Errors and small utilities
+errNoSuchUpload	329	init-call	 errors.New	2. Errors and small utilities
+errEmptyCompletionPartList	330	init-call	 errors.New	2. Errors and small utilities
+errPartsNotAscending	331	init-call	 errors.New	2. Errors and small utilities
+errInvalidPart	332	init-call	 errors.New	2. Errors and small utilities
+errEntityTooSmall	333	init-call	 errors.New	2. Errors and small utilities
+errNoSuchVersion	340	init-call	 errors.New	2. Errors and small utilities
+errGCStoreInUse	345	init-call	 errors.New	2. Errors and small utilities
+errGCUnsafe	349	init-call	 errors.New	2. Errors and small utilities
+errChunkCorrupt	353	init-call	 errors.New	2. Errors and small utilities
+errPreconditionFailed	362	init-call	 errors.New	2. Errors and small utilities
+errConditionUnsupported	368	init-call	 errors.New	2. Errors and small utilities
+errConditionMalformed	372	init-call	 errors.New	2. Errors and small utilities
+testHook	447	func-hook	func	Test-only failure injection seam.
+testJournalFault	453	func-hook	func	Test-only failure injection seam.
+layoutObserver	478	func-hook	func	Test-only failure injection seam.
+gearTable	599	init-call	 buildGearTable	3. Content-defined chunking (CDC v1)
+cdcBufPool	700	sync	sync.Pool	3. Content-defined chunking (CDC v1)
+casBatchMaxBytes	813	value		4. Content-addressed chunk storage (CAS)
+casBatchMaxRecords	814	value		4. Content-addressed chunk storage (CAS)
+casSyncWorkers	815	value		4. Content-addressed chunk storage (CAS)
+dirSyncRequested	967	sync	atomic.Int64	4. Content-addressed chunk storage (CAS)
+dirSyncExecuted	967	sync	atomic.Int64	4. Content-addressed chunk storage (CAS)
+pubAblate	1034	value	pubAblation	4. Content-addressed chunk storage (CAS)
+testDirEvent	1077	func-hook	func	4. Content-addressed chunk storage (CAS)
+retiredChunks	1625	sync	atomic.Pointer[sync.Map]	4. Content-addressed chunk storage (CAS)
+retiredNote	1645	func-hook	func	4. Content-addressed chunk storage (CAS)
+mediumPackMaxPacks	1893	value		4. Content-addressed chunk storage (CAS)
+directPackMinBytes	1921	value	int64	4. Content-addressed chunk storage (CAS)
+directPackCompress	1922	alias:false		4. Content-addressed chunk storage (CAS)
+directPackMediumFlushMin	1923	value	int64	4. Content-addressed chunk storage (CAS)
+directPackTarget	1926	alias:defaultPackTargetBytes	int64	4. Content-addressed chunk storage (CAS)
+directPackFlushKiB	1932	value	int64	4. Content-addressed chunk storage (CAS)
+ingestAblate	2352	value	ingestAblation	4a. Pipelined ingest
+pipeSlotsOnce	2362	sync	sync.Once	4a. Pipelined ingest
+pipeSlots	2363	value	chan struct	4a. Pipelined ingest
+pipeBufPool	2411	sync	sync.Pool	4a. Pipelined ingest
+packCRC	3033	alias:castagnoliTable		4b. Packed CAS (immutable packs and the chunk locator index)
+errPackNeedsRewrite	3426	init-call	 errors.New	4b. Packed CAS (immutable packs and the chunk locator index)
+locMaxLevels	4264	init-call	 *ast.FuncLit	4b. Packed CAS (immutable packs and the chunk locator index)
+locFilterSalt	4300	composite	[]uint32	4b. Packed CAS (immutable packs and the chunk locator index)
+locSyncRecordsIn	4540	sync	atomic.Int64	4b. Packed CAS (immutable packs and the chunk locator index)
+locResidentRecords	5262	init-call	 *ast.FuncLit	4b. Packed CAS (immutable packs and the chunk locator index)
+locRowCacheBytes	5381	init-call	 *ast.FuncLit	4b. Packed CAS (immutable packs and the chunk locator index)
+locRunIDs	5425	sync	atomic.Uint32	4b. Packed CAS (immutable packs and the chunk locator index)
+errLocRunRaced	6960	init-call	 errors.New	4b. Packed CAS (immutable packs and the chunk locator index)
+errLocRunClosing	6961	init-call	 errors.New	4b. Packed CAS (immutable packs and the chunk locator index)
+packDicts	9338	composite	struct	4b. Packed CAS (immutable packs and the chunk locator index)
+errInflate	9760	init-call	 errors.New	4b. Exact in-memory inflate
+infPool	9770	sync	sync.Pool	4b. Exact in-memory inflate
+infFixedOnce	9771	sync	sync.Once	4b. Exact in-memory inflate
+infFixedLit	9772	value	*[]uint32	4b. Exact in-memory inflate
+infFixedDs	9773	value	*[]uint32	4b. Exact in-memory inflate
+infLenBase	9774	composite	[]uint16	4b. Exact in-memory inflate
+infLenExtra	9775	composite	[]uint8	4b. Exact in-memory inflate
+infDistBase	9776	composite	[]uint16	4b. Exact in-memory inflate
+infDistExtra	9777	composite	[]uint8	4b. Exact in-memory inflate
+infCLOrder	9778	composite	[]uint8	4b. Exact in-memory inflate
+lzrcInitProbs	10326	init-call	 *ast.FuncLit	4b2. LZRC: native LZ77 with adaptive binary range coding (DF
+errLZRC	10462	init-call	 fmt.Errorf	4b2. LZRC: native LZ77 with adaptive binary range coding (DF
+rcPrices	10712	init-call	 *ast.FuncLit	4b2. LZRC: native LZ77 with adaptive binary range coding (DF
+packRunMaxStored	11384	value		4c. Coalesced packed reads
+packRunMaxRecords	11385	value		4c. Coalesced packed reads
+packRunMaxLogical	11386	value		4c. Coalesced packed reads
+packRunBufs	11403	sync	sync.Pool	4c. Coalesced packed reads
+packRunArenas	11403	sync	sync.Pool	4c. Coalesced packed reads
+readYieldBytes	11636	value		4c. Coalesced packed reads
+readYieldMaxWait	11637	value		4c. Coalesced packed reads
+nativeColdRecords	11793	alias:true		4c. Coalesced packed reads
+nativeBlockLog	11794	value	uint8	4c. Coalesced packed reads
+errPackNotSmaller	11863	init-call	 errors.New	4c. Coalesced packed reads
+segTargetBytes	12218	value	int64	4d. Small-object segments (Z4-P1C)
+segMinSealBytes	12221	value	int64	4d. Small-object segments (Z4-P1C)
+segMaxObjectBytes	12226	value	int64	4d. Small-object segments (Z4-P1C)
+smallObjectSegments	12230	alias:true		4d. Small-object segments (Z4-P1C)
+segWriteAt	12233	func-hook		4d. Small-object segments (Z4-P1C)
+segSync	12234	func-hook		4d. Small-object segments (Z4-P1C)
+errSegClosed	12269	init-call	 errors.New	4d. Small-object segments (Z4-P1C)
+segLocksMu	12356	sync	sync.Mutex	4d. Small-object segments (Z4-P1C)
+segLocks	12357	composite	map[string]*segLockEntry	4d. Small-object segments (Z4-P1C)
+servedChunksKey	13997	init-call	 *ast.ArrayType	5b. Served manifests: the bounded manifest cache and the ran
+servedChunksName	13998	init-call	 *ast.ArrayType	5b. Served manifests: the bounded manifest cache and the ran
+servedRecHead	14002	init-call	 *ast.ArrayType	5b. Served manifests: the bounded manifest cache and the ran
+servedRecMid	14003	init-call	 *ast.ArrayType	5b. Served manifests: the bounded manifest cache and the ran
+servedHexVal	14007	init-call	 *ast.FuncLit	5b. Served manifests: the bounded manifest cache and the ran
+cacheRevalidateAfter	14182	value		5b. Served manifests: the bounded manifest cache and the ran
+cacheClockStart	14184	init-call	 time.Now	5b. Served manifests: the bounded manifest cache and the ran
+manifestCacheDefaultBytes	14258	value	int64	5b. Served manifests: the bounded manifest cache and the ran
+errWatermarkUnreadable	15553	init-call	 errors.New	6. Visibility journal (v1, append-only binary log)
+bootIDOnce	15592	sync	sync.Once	6. Visibility journal (v1, append-only binary log)
+bootIDVal	15593	value	[]byte	6. Visibility journal (v1, append-only binary log)
+testBootID	15596	value	*[]byte	6. Visibility journal (v1, append-only binary log)
+journalProbeBudget	16044	value	int64	6. Visibility journal (v1, append-only binary log)
+errJournalReadOnly	16254	init-call	 errors.New	6. Visibility journal (v1, append-only binary log)
+journalPolicyStrict	16297	composite	journalPolicy	6. Visibility journal (v1, append-only binary log)
+journalPolicyP0	16298	composite	journalPolicy	6. Visibility journal (v1, append-only binary log)
+journalPolicyP0R	16299	composite	journalPolicy	6. Visibility journal (v1, append-only binary log)
+testJournalPolicy	16303	value	*journalPolicy	6. Visibility journal (v1, append-only binary log)
+errJournalRefused	16318	init-call	 errors.New	6. Visibility journal (v1, append-only binary log)
+journalTailRetries	16373	value		6. Visibility journal (v1, append-only binary log)
+journalTailRetryWait	16373	value		6. Visibility journal (v1, append-only binary log)
+errStoreDegraded	16861	init-call	 errors.New	7. Store: format metadata, namespace, and bucket/object oper
+errNamespaceCheckpointObject	17224	init-call	 errors.New	7. Store: format metadata, namespace, and bucket/object oper
+errNSCorrupt	17353	init-call	 errors.New	7a. Compact namespace generations (B3)
+errStoreClosed	17354	init-call	 errors.New	7a. Compact namespace generations (B3)
+nsGenIDs	17533	sync	atomic.Uint64	7a. Compact namespace generations (B3)
+nsOverlayFloor	19873	value		7a. Compact namespace generations (B3)
+nsReplayFloor	19873	value		7a. Compact namespace generations (B3)
+nsPublishFloor	19877	value		7a. Compact namespace generations (B3)
+nsHashBlock	19882	value	int64	7a. Compact namespace generations (B3)
+errCheckpointPrefix	19969	init-call	 errors.New	7a. Compact namespace generations (B3)
+errCheckpointForeign	19970	init-call	 errors.New	7a. Compact namespace generations (B3)
+errCheckpointBody	19971	init-call	 errors.New	7a. Compact namespace generations (B3)
+sigv4KeyCache	22917	sync	atomic.Pointer[sigv4KeyEntry]	8. AWS SigV4 -- Authorization header and query-string (presi
+sigv4Now	22941	value		8. AWS SigV4 -- Authorization header and query-string (presi
+emptySHA256Hex	23154	init-call	 *ast.FuncLit	8. AWS SigV4 -- Authorization header and query-string (presi
+checksumAlgoNames	23635	composite	[]string	9. Request payload checksums and S3-shaped XML errors
+crc64NVMETables	23684	init-call	 *ast.FuncLit	9. Request payload checksums and S3-shaped XML errors
+checksumValueHeaders	23749	composite	map[string]bool	9. Request payload checksums and S3-shaped XML errors
+errSlowDown	24330	init-call	 errors.New	10. Raw HTTP routing and S3 operation handlers
+errSpaceFloor	24425	init-call	 fmt.Errorf	10. Raw HTTP routing and S3 operation handlers
+errVerifiedReplayQueue	25081	init-call	 errors.New	10b. Conditional GET/HEAD: If-Match / If-None-Match read
+multipartNow	26317	value		11b. Multipart upload (persistent, CDC/CAS-integrated)
+reachBlock	28242	value		12a. Authoritative reachability
+digestSeed	28793	value		12b. Maintenance scan primitives (Z4-P3)
+maintWorkerCap	28953	sync	atomic.Int32	12b. Maintenance scan primitives (Z4-P3)
+packWBufPool	30363	sync	sync.Pool	13c. Offline compaction: loose chunks -> immutable packs (`z
+stageCompressors	30902	sync	sync.Pool	13c. Offline compaction: loose chunks -> immutable packs (`z
+errRawCarryProof	31695	init-call	 errors.New	13d. Pack reclamation: whole-pack removal and immutable repa
+reconMinGain	32306	value		13d1. Reconstruction-ordered pack layout (B5, `-layout recon
+reconLayoutMode	32567	alias:reconPinsApart		13d1. Reconstruction-ordered pack layout (B5, `-layout recon
+errMaintWait	32838	init-call	 errors.New	13d2. Online maintenance: epochs, pins and reclamation on a 
+errMaintStageBudget	32839	init-call	 errors.New	13d2. Online maintenance: epochs, pins and reclamation on a 
+errMaintBusy	32840	init-call	 errors.New	13d2. Online maintenance: epochs, pins and reclamation on a 
+errMaintNotOwner	32841	init-call	 errors.New	13d2. Online maintenance: epochs, pins and reclamation on a 
+errMaintOwned	32842	init-call	 errors.New	13d2. Online maintenance: epochs, pins and reclamation on a 
+errCarryDamaged	33468	init-call	 errors.New	13d2. Online maintenance: epochs, pins and reclamation on a 
+maintIdleRecheck	33507	value		13d2. Online maintenance: epochs, pins and reclamation on a 
+maintStagingPrefixes	34557	composite	[]string	13d2. Online maintenance: epochs, pins and reclamation on a 
+builtinScopeTiers	35732	composite	[]tier	13f. Content-aware tier policy and rebalance (`zeros3 tier p
+remotePageBytes	36911	value	int64	13g. Remote pack bodies (DF22)
+remoteCacheBytes	36912	value	int64	13g. Remote pack bodies (DF22)
+remoteMaxGetBytes	36913	value	int64	13g. Remote pack bodies (DF22)
+remoteGapBytes	36914	value	int64	13g. Remote pack bodies (DF22)
+remoteAheadBytes	36915	value	int64	13g. Remote pack bodies (DF22)
+remoteFanout	36916	value		13g. Remote pack bodies (DF22)
+remotePartBytes	36917	value	int64	13g. Remote pack bodies (DF22)
+remoteUploadParts	36918	value		13g. Remote pack bodies (DF22)
+remoteAttempts	36919	value		13g. Remote pack bodies (DF22)
+remoteAttemptTimeout	36920	value		13g. Remote pack bodies (DF22)
+remoteGrace	36921	value		13g. Remote pack bodies (DF22)
+remoteIndexRemote	36924	value	bool	13g. Remote pack bodies (DF22)
+remoteAdaptive	36927	alias:true		13g. Remote pack bodies (DF22)
+remoteStores	37165	sync	sync.Map	13g. Remote pack bodies (DF22)
+errRemoteMissing	37245	init-call	 errors.New	13g. Remote pack bodies (DF22)
+remoteDiskCacheBytes	37788	value	int64	13g. Remote pack bodies (DF22)
+remoteDiskCacheDir	37789	value		13g. Remote pack bodies (DF22)
+remoteBodies	38136	sync	sync.Map	13g. Remote pack bodies (DF22)
+remoteBodyCount	38137	sync	atomic.Int64	13g. Remote pack bodies (DF22)
+canonicalPackHeader	38239	init-call	 *ast.FuncLit	13g. Remote pack bodies (DF22)
+remoteRawBlockLog	38453	value	uint8	13g. Remote pack bodies (DF22)
+remoteReadIndexBuild	38455	alias:true		13g. Remote pack bodies (DF22)
+remoteReadIndexCacheBytes	38457	value	int64	13g. Remote pack bodies (DF22)
+remoteReadIndexes	38620	composite	struct	13g. Remote pack bodies (DF22)
+errNoSpan	38697	init-call	 errors.New	13g. Remote pack bodies (DF22)
+chunkCacheDefaultBytes	39892	value	int64	14a. Verified chunk cache
+pipeMinRange	40131	init-call	 int64	14b. Pipelined streaming of large ranges
+pipeWorkers	40133	init-call	 max	14b. Pipelined streaming of large ranges
+pipeStreamLimit	40137	init-call	 int64	14b. Pipelined streaming of large ranges
+pipeMaxTasks	40138	value		14b. Pipelined streaming of large ranges
+pipeInflightBytes	40140	init-call	 int64	14b. Pipelined streaming of large ranges
+pipeRunMaxStored	40142	value		14b. Pipelined streaming of large ranges
+authBaseSlot	41837	init-call	 make	15. Optional ZeroS3 Delta Sync
+errAuthSyncManifest	42090	init-call	 errors.New	15. Optional ZeroS3 Delta Sync
+errSyncConflict	42426	init-call	 errors.New	15. Optional ZeroS3 Delta Sync
+errSnapshotSessionsBusy	42664	init-call	 errors.New	15. Optional ZeroS3 Delta Sync
+errSyncLocalMutation	42921	init-call	 errors.New	15b. `zeros3 sync` client
+errSyncRemoteConflict	42922	init-call	 errors.New	15b. `zeros3 sync` client
+syncTestHookBeforeMutationCheck	42928	func-hook	func	15b. `zeros3 sync` client
+transferHTTPTransport	43066	value		15a-bis. Bounded parallel chunk transfer
+transferHTTPClient	43076	value		15a-bis. Bounded parallel chunk transfer
+errPeerResponseTooLarge	43275	init-call	 errors.New	15a-bis. Bounded parallel chunk transfer
+errBulkFraming	44014	init-call	 errors.New	15b-ter. Bulk logical-chunk transport (protocol extension v2
+errBulkTooLarge	44015	init-call	 errors.New	15b-ter. Bulk logical-chunk transport (protocol extension v2
+errBulkDigest	44016	init-call	 errors.New	15b-ter. Bulk logical-chunk transport (protocol extension v2
+bulkTargetBytes	44019	alias:defaultBulkTargetBytes	int64	15b-ter. Bulk logical-chunk transport (protocol extension v2
+bulkNegotiateLimits	44037	composite	bulkLimits	15b-ter. Bulk logical-chunk transport (protocol extension v2
+bulkBatchLimits	44038	composite	bulkLimits	15b-ter. Bulk logical-chunk transport (protocol extension v2
+bulkFrames	44504	value	struct	15b-ter. Bulk logical-chunk transport (protocol extension v2
+bulkBudget	44552	init-call	 newByteBudget	15b-ter. Bulk logical-chunk transport (protocol extension v2
+errSyncDescriptorMissing	45250	init-call	 errors.New	15d. `zeros3 replicate` client (remote-to-remote delta repli
+errReplicateChunkMismatch	45304	init-call	 errors.New	15d. `zeros3 replicate` client (remote-to-remote delta repli
+errProjectionUnavailable	47186	init-call	 errors.New	15f. Namespace (prefix/bucket) replication: `zeros3 replicat
+errProjectionUnsupported	47187	init-call	 errors.New	15f. Namespace (prefix/bucket) replication: `zeros3 replicat
+errProjectionStale	47188	init-call	 errors.New	15f. Namespace (prefix/bucket) replication: `zeros3 replicat
+errProjectionProof	47189	init-call	 errors.New	15f. Namespace (prefix/bucket) replication: `zeros3 replicat
+errNativeBatchSize	48478	init-call	 errors.New	15f. Namespace (prefix/bucket) replication: `zeros3 replicat
+errNoSuchSnapshot	49406	init-call	 errors.New	15h. Durable namespace snapshots: `zeros3 snapshot create/li
+errInvalidSnapshot	49407	init-call	 errors.New	15h. Durable namespace snapshots: `zeros3 snapshot create/li
+errSnapshotCorrupt	49408	init-call	 errors.New	15h. Durable namespace snapshots: `zeros3 snapshot create/li
+errBundleCorrupt	53098	init-call	 errors.New	16b. Portable snapshot bundles (`zeros3 bundle export|import
+errRepCorrupt	55213	init-call	 errors.New	16d. Structured representations (Z3-I0): optional alternativ
+errRepUnsupported	55214	init-call	 errors.New	16d. Structured representations (Z3-I0): optional alternativ
+errRepLimit	55215	init-call	 errors.New	16d. Structured representations (Z3-I0): optional alternativ
+errRepMissing	55216	init-call	 errors.New	16d. Structured representations (Z3-I0): optional alternativ
+errRepMismatch	55217	init-call	 errors.New	16d. Structured representations (Z3-I0): optional alternativ
+errRepShort	55218	init-call	 errors.New	16d. Structured representations (Z3-I0): optional alternativ
+errRepCycle	55219	init-call	 fmt.Errorf	16d. Structured representations (Z3-I0): optional alternativ
+errRepDepth	55220	init-call	 fmt.Errorf	16d. Structured representations (Z3-I0): optional alternativ
+errRepAmbiguous	55221	init-call	 errors.New	16d. Structured representations (Z3-I0): optional alternativ
+repProdLimits	55316	composite	repLimits	16d. Structured representations (Z3-I0): optional alternativ
+repZeroBlock	56294	value	[]byte	16d. Structured representations (Z3-I0): optional alternativ
+repEmptySHA	56911	init-call	 sha256.Sum256	16d. Structured representations (Z3-I0): optional alternativ
+errRepDescriptor	56913	init-call	 fmt.Errorf	16d. Structured representations (Z3-I0): optional alternativ
+repSourceObserver	57457	func-hook	func	16d. Structured representations (Z3-I0): optional alternativ
+repFetchObserver	57567	func-hook	func	16d. Structured representations (Z3-I0): optional alternativ
+errSQLiteUnsupported	57873	init-call	 fmt.Errorf	16d. Structured representations (Z3-I0): optional alternativ
+carV2Pragma	58277	composite	[]byte	16d. Structured representations (Z3-I0): optional alternativ
+errCARUnsupported	58279	init-call	 fmt.Errorf	16d. Structured representations (Z3-I0): optional alternativ
+merkleHashes	59524	composite	map[byte]merkleHash	16d. Structured representations (Z3-I0): optional alternativ
+errRepBuildStopped	61864	init-call	 errors.New	16d. Structured representations (Z3-I0): optional alternativ
+errRepBuildSuperseded	61865	init-call	 errors.New	16d. Structured representations (Z3-I0): optional alternativ
+repDeferStarvation	61877	value		16d. Structured representations (Z3-I0): optional alternativ
+authCommitHook	62085	func-hook	func	16d. Structured representations (Z3-I0): optional alternativ
+errRepCanceled	62548	init-call	 errors.New	16d. Structured representations (Z3-I0): optional alternativ
+repDFErrTruncated	63159	init-call	 errors.New	16d. Structured representations (Z3-I0): optional alternativ
+repDFErrCorrupt	63160	init-call	 errors.New	16d. Structured representations (Z3-I0): optional alternativ
+repDFErrTrailing	63161	init-call	 errors.New	16d. Structured representations (Z3-I0): optional alternativ
+repDFErrLimit	63162	init-call	 errors.New	16d. Structured representations (Z3-I0): optional alternativ
+repDFErrInvalidIR	63163	init-call	 errors.New	16d. Structured representations (Z3-I0): optional alternativ
+repDFErrChecksum	63164	init-call	 errors.New	16d. Structured representations (Z3-I0): optional alternativ
+repDFErrUnsupported	63165	init-call	 errors.New	16d. Structured representations (Z3-I0): optional alternativ
+repDFlenBase	63273	composite	[]int	16d. Structured representations (Z3-I0): optional alternativ
+repDFlenExtra	63274	composite	[]uint8	16d. Structured representations (Z3-I0): optional alternativ
+repDFdistBase	63275	composite	[]int	16d. Structured representations (Z3-I0): optional alternativ
+repDFdistExtr	63276	composite	[]uint8	16d. Structured representations (Z3-I0): optional alternativ
+repDFclOrder	63278	composite	[]uint8	16d. Structured representations (Z3-I0): optional alternativ
+repDFfixedOnce	63516	sync	sync.Once	16d. Structured representations (Z3-I0): optional alternativ
+repDFfixedLit	63517	value	*repDFdecoder	16d. Structured representations (Z3-I0): optional alternativ
+repDFfixedDist	63518	value	*repDFdecoder	16d. Structured representations (Z3-I0): optional alternativ
+repDFfixedLitL	63519	value	[]uint8	16d. Structured representations (Z3-I0): optional alternativ
+repDFfixedDstL	63520	value	[]uint8	16d. Structured representations (Z3-I0): optional alternativ
+repDFfixedLitE	63521	value	*repDFencoder	16d. Structured representations (Z3-I0): optional alternativ
+repDFfixedDstE	63522	value	*repDFencoder	16d. Structured representations (Z3-I0): optional alternativ
+repIRErrCorrupt	64502	init-call	 errors.New	16d. Structured representations (Z3-I0): optional alternativ
+repIRErrLimit	64503	init-call	 errors.New	16d. Structured representations (Z3-I0): optional alternativ
+repIRgear	64612	init-call	 *ast.FuncLit	16d. Structured representations (Z3-I0): optional alternativ
+repIRProfiles	64659	composite	[]repIRProfile	16d. Structured representations (Z3-I0): optional alternativ
+repIRModes	64678	composite	map[string][]uint8	16d. Structured representations (Z3-I0): optional alternativ
+repIRAblate	64689	value	struct	16d. Structured representations (Z3-I0): optional alternativ
+repIRwindowPool	64738	sync	sync.Pool	16d. Structured representations (Z3-I0): optional alternativ
+repIRdensePool	64946	sync	sync.Pool	16d. Structured representations (Z3-I0): optional alternativ
+repIRclOrder	66230	init-call	 repDFCLOrder	16d. Structured representations (Z3-I0): optional alternativ
+repIRunitBufs	67025	sync	sync.Pool	16d. Structured representations (Z3-I0): optional alternativ
+repIRzfastLevels	67523	composite	[]repIRzlevel	16d. Structured representations (Z3-I0): optional alternativ
+repIREmuWarm	67534	value	int	16d. Structured representations (Z3-I0): optional alternativ
+repIRzBLOrder	67671	composite	[]int	16d. Structured representations (Z3-I0): optional alternativ
+repIRzLDesc	67683	value	repIRzdesc	16d. Structured representations (Z3-I0): optional alternativ
+repIRzDDesc	67683	value	repIRzdesc	16d. Structured representations (Z3-I0): optional alternativ
+repIRzBLDesc	67683	value	repIRzdesc	16d. Structured representations (Z3-I0): optional alternativ
+repZSllBase	68205	composite	[]uint32	16d. Structured representations (Z3-I0): optional alternativ
+repZSllBits	68206	composite	[]uint8	16d. Structured representations (Z3-I0): optional alternativ
+repZSmlBase	68207	composite	[]uint32	16d. Structured representations (Z3-I0): optional alternativ
+repZSmlBits	68208	composite	[]uint8	16d. Structured representations (Z3-I0): optional alternativ
+repZSmaxAcc	68210	composite	[]int	16d. Structured representations (Z3-I0): optional alternativ
+repZSmaxSym	68211	composite	[]int	16d. Structured representations (Z3-I0): optional alternativ
+repZSErrCorrupt	68596	init-call	 errors.New	16d. Structured representations (Z3-I0): optional alternativ
+repZSErrUnsupported	68599	init-call	 errors.New	16d. Structured representations (Z3-I0): optional alternativ
+repZSErrLimit	68601	init-call	 errors.New	16d. Structured representations (Z3-I0): optional alternativ
+repZSErrIR	68603	init-call	 errors.New	16d. Structured representations (Z3-I0): optional alternativ
+repZSpredLL	68840	composite	[]int16	16d. Structured representations (Z3-I0): optional alternativ
+repZSpredML	68841	composite	[]int16	16d. Structured representations (Z3-I0): optional alternativ
+repZSpredOF	68842	composite	[]int16	16d. Structured representations (Z3-I0): optional alternativ
+repZSpredTables	68846	value	[]*repZSfseTable	16d. Structured representations (Z3-I0): optional alternativ
+repZSErrMismatch	70317	init-call	 fmt.Errorf	16d. Structured representations (Z3-I0): optional alternativ
+errGzip	71299	init-call	 errors.New	16d. Structured representations (Z3-I0): optional alternativ
+errAbort	71439	init-call	 errors.New	16d. Structured representations (Z3-I0): optional alternativ
+repSeekMinPiece	71956	value	int64	16d. Structured representations (Z3-I0): optional alternativ
+zsIgnoreReach	72564	value	bool	16d. Structured representations (Z3-I0): optional alternativ
+repGTErrCorrupt	72958	init-call	 errors.New	16d. Structured representations (Z3-I0): optional alternativ
+repGTErrLimit	72959	init-call	 errors.New	16d. Structured representations (Z3-I0): optional alternativ
+repGTErrChecksum	72960	init-call	 errors.New	16d. Structured representations (Z3-I0): optional alternativ
+repGTErrThin	72961	init-call	 errors.New	16d. Structured representations (Z3-I0): optional alternativ
+repGTErrUnsupported	72962	init-call	 errors.New	16d. Structured representations (Z3-I0): optional alternativ
+repGTErrMismatch	72963	init-call	 errors.New	16d. Structured representations (Z3-I0): optional alternativ
+repGTzpool	73709	sync	sync.Pool	16d. Structured representations (Z3-I0): optional alternativ
+repGTknownZHdr	74098	composite	[][]byte	16d. Structured representations (Z3-I0): optional alternativ
+errDelta	74416	init-call	 errors.New	16e. Representation-authoritative bodies (Z4-B2 prototype, D
+xdPow	74466	init-call	 *ast.FuncLit	16e. Representation-authoritative bodies (Z4-B2 prototype, D
+xdFlatePools	74482	sync	[]sync.Pool	16e. Representation-authoritative bodies (Z4-B2 prototype, D
+authFault	75831	func-hook	func	16e. Representation-authoritative bodies (Z4-B2 prototype, D
+errAuthCorrupt	75841	init-call	 errors.New	16e. Representation-authoritative bodies (Z4-B2 prototype, D
+errAuthMissing	75842	init-call	 errors.New	16e. Representation-authoritative bodies (Z4-B2 prototype, D
+errAuthLimit	75843	init-call	 errors.New	16e. Representation-authoritative bodies (Z4-B2 prototype, D
+errAuthStale	75844	init-call	 errors.New	16e. Representation-authoritative bodies (Z4-B2 prototype, D
+errAuthMismatch	75845	init-call	 errors.New	16e. Representation-authoritative bodies (Z4-B2 prototype, D
+authPackWindows	76816	value		16e. Representation-authoritative bodies (Z4-B2 prototype, D
+authPrefetch	76819	alias:true		16e. Representation-authoritative bodies (Z4-B2 prototype, D
+authWindowMin	77218	value	int64	16e. Representation-authoritative bodies (Z4-B2 prototype, D
+authWindowSize	77219	value	int64	16e. Representation-authoritative bodies (Z4-B2 prototype, D
+authSegmentSize	77220	value	int64	16e. Representation-authoritative bodies (Z4-B2 prototype, D
+authWinProgBytes	77427	value	int64	16e. Representation-authoritative bodies (Z4-B2 prototype, D
+authTierLimits	78405	composite	map[string]struct	16e. Representation-authoritative bodies (Z4-B2 prototype, D
+authSketchBufs	78673	sync	sync.Pool	16e. Representation-authoritative bodies (Z4-B2 prototype, D
+authSrcCalls	78706	sync	atomic.Int64	16e. Representation-authoritative bodies (Z4-B2 prototype, D
+authSrcBytes	78706	sync	atomic.Int64	16e. Representation-authoritative bodies (Z4-B2 prototype, D
+errAuthTransferUnsupported	81334	init-call	 errors.New	16e. Representation-authoritative bodies (Z4-B2 prototype, D
+errAuthorityRepairDiscoveryLimit	82063	init-call	 errors.New	16e. Representation-authoritative bodies (Z4-B2 prototype, D
+errAuthSimilarityRun	82682	init-call	 errors.New	16e. Representation-authoritative bodies (Z4-B2 prototype, D
+errAuthSimilarityNeedsRebuild	83671	init-call	 errors.New	16e. Representation-authoritative bodies (Z4-B2 prototype, D
+errAuthSimilarityStale	83777	init-call	 errors.New	16e. Representation-authoritative bodies (Z4-B2 prototype, D
+rgProfiles	84775	composite	map[string]struct	16e1. Global representation-graph optimization (B6, `zeros3 
+rgDefaultModel	84926	composite	rgModel	16e1. Global representation-graph optimization (B6, `zeros3 
+rgExecSum	89317	sync	 sync.OnceValues	16e1. Global representation-graph optimization (B6, `zeros3 
+rgBridgeFirst	90453	value	bool	16e1. Global representation-graph optimization (B6, `zeros3 
+rgReplayCost	91297	composite	[]struct	16e3. Cross-format canonical representations (B8, `authority
+agTargetBytes	92220	value	int64	16e4. Grouped authority records (B9, store feature "recgroup
+agCompactLive	92221	value		16e4. Grouped authority records (B9, store feature "recgroup
+agWanted	92223	value		16e4. Grouped authority records (B9, store feature "recgroup
+agSync	92224	func-hook		16e4. Grouped authority records (B9, store feature "recgroup
+errAG	92225	init-call	 errors.New	16e4. Grouped authority records (B9, store feature "recgroup
+errExe	93378	init-call	 errors.New	16e5. Reversible executable normalization (B9, kind 15, stor
+winSize	94311	value	int64	16e6. Verified decoded-window cache (B9, opt-in: ZEROS3_WIND
+errBitPatch	94585	init-call	 fmt.Errorf	16e6. Verified decoded-window cache (B9, opt-in: ZEROS3_WIND
+errDeflateTranslate	95231	init-call	 fmt.Errorf	16e6. Verified decoded-window cache (B9, opt-in: ZEROS3_WIND
+errSplice	96611	init-call	 fmt.Errorf	16e7. Deep canonical streams (B10, kind 16, store feature "s
+dwDcore_flatePool	97884	sync	sync.Pool	16f. Windowed and estimated similarity deltas (mechanically 
+dwDcore_fastPool	97886	sync	sync.Pool	16f. Windowed and estimated similarity deltas (mechanically 
+dwDcoreErrTooLarge	98153	init-call	 errors.New	16f. Windowed and estimated similarity deltas (mechanically 
+dwDcoreErrParams	98156	init-call	 errors.New	16f. Windowed and estimated similarity deltas (mechanically 
+dwDcore_bzT	98264	init-call	 *ast.FuncLit	16f. Windowed and estimated similarity deltas (mechanically 
+dwDcoreErrWindowFormat	98606	init-call	 errors.New	16f. Windowed and estimated similarity deltas (mechanically 
+dwDcoreErrWindowAuth	98607	init-call	 errors.New	16f. Windowed and estimated similarity deltas (mechanically 
+dwDcore_crcTab	99192	init-call	 crc32.MakeTable	16f. Windowed and estimated similarity deltas (mechanically 
+ncQcoreErrIMatrix	99716	init-call	 errors.New	16g. ZN7 windowed model container and ggml quantizers (Z4-P7
+ncQcore_kvaluesIQ4NL	99781	composite	[]int8	16g. ZN7 windowed model container and ggml quantizers (Z4-P7
+ncQcore_kgrid512	100914	composite	[]uint16	16g. ZN7 windowed model container and ggml quantizers (Z4-P7
+ncQcore_iq3Once	100957	sync	sync.Once	16g. ZN7 windowed model container and ggml quantizers (Z4-P7
+ncQcore_iq3Tab	100958	value	ncQcore_iq3Tables	16g. ZN7 windowed model container and ggml quantizers (Z4-P7
+ncQcore_iq3FMA	101261	value	uint32	16g. ZN7 windowed model container and ggml quantizers (Z4-P7
+ncQcore_geoms	101294	composite	map[ncQcoreType]ncQcore_geom	16g. ZN7 windowed model container and ggml quantizers (Z4-P7
+ncQcoreErrType	101311	init-call	 errors.New	16g. ZN7 windowed model container and ggml quantizers (Z4-P7
+ncQcoreErrShape	101312	init-call	 errors.New	16g. ZN7 windowed model container and ggml quantizers (Z4-P7
+ncQcoreErrSize	101313	init-call	 errors.New	16g. ZN7 windowed model container and ggml quantizers (Z4-P7
+ncQcoreErrArith	101353	init-call	 errors.New	16g. ZN7 windowed model container and ggml quantizers (Z4-P7
+ncQcoreErrAbort	101356	init-call	 errors.New	16g. ZN7 windowed model container and ggml quantizers (Z4-P7
+ncDcore_flatePool	101593	sync	sync.Pool	16g. ZN7 windowed model container and ggml quantizers (Z4-P7
+ncDcoreErrTooLarge	101597	init-call	 errors.New	16g. ZN7 windowed model container and ggml quantizers (Z4-P7
+ncDcoreErrParams	101600	init-call	 errors.New	16g. ZN7 windowed model container and ggml quantizers (Z4-P7
+ncDcore_bzT	101645	init-call	 *ast.FuncLit	16g. ZN7 windowed model container and ggml quantizers (Z4-P7
+ncDcoreErrWindowFormat	101713	init-call	 errors.New	16g. ZN7 windowed model container and ggml quantizers (Z4-P7
+ncDcoreErrWindowAuth	101714	init-call	 errors.New	16g. ZN7 windowed model container and ggml quantizers (Z4-P7
+ncDcore_crcTab	102228	init-call	 crc32.MakeTable	16g. ZN7 windowed model container and ggml quantizers (Z4-P7
+ncNumcoreDecodeTokens	102741	init-call	 make	16g. ZN7 windowed model container and ggml quantizers (Z4-P7
+ncNumcore_dtNames	102811	composite	map[ncNumcoreDType]string	16g. ZN7 windowed model container and ggml quantizers (Z4-P7
+ncNumcore_qtypes	102832	composite	map[ncNumcoreDType]ncQcoreType	16g. ZN7 windowed model container and ggml quantizers (Z4-P7
+ncNumcoreErrVerify7	103735	composite	ncNumcore_errVerify	16g. ZN7 windowed model container and ggml quantizers (Z4-P7
+ncNumcoreErrParams	105064	init-call	 errors.New	16g. ZN7 windowed model container and ggml quantizers (Z4-P7
+ncNumcoreErrNonportableQuant	105354	init-call	 errors.New	16g. ZN7 windowed model container and ggml quantizers (Z4-P7
+ncNumcoreErrCorrupt	105486	init-call	 errors.New	16g. ZN7 windowed model container and ggml quantizers (Z4-P7
+ncNumcoreErrFormat7	106187	init-call	 errors.New	16g. ZN7 windowed model container and ggml quantizers (Z4-P7
+ncNumcoreErrDepth7	106188	init-call	 errors.New	16g. ZN7 windowed model container and ggml quantizers (Z4-P7
+ncNumcoreErrMissing7	106189	init-call	 errors.New	16g. ZN7 windowed model container and ggml quantizers (Z4-P7
+ncNumcoreErrAuth7	106190	init-call	 errors.New	16g. ZN7 windowed model container and ggml quantizers (Z4-P7
+ncNumcoreErrDigest7	106191	init-call	 errors.New	16g. ZN7 windowed model container and ggml quantizers (Z4-P7
+ncNumcoreErrLayout7	106192	init-call	 errors.New	16g. ZN7 windowed model container and ggml quantizers (Z4-P7
+ncNumcoreErrRange7	106193	init-call	 errors.New	16g. ZN7 windowed model container and ggml quantizers (Z4-P7
+zn7LlamaLayerNames	107338	composite	map[string]string	16h. ZN7 authoritative bodies (Z4-C1 integration of the P7 n
+hcBrotliDictOnce	108439	sync	sync.Once	16i. Exact Brotli and LZ4 replay (Z4-P7; mechanically extrac
+hcBrotliDictErr	108440	value	error	16i. Exact Brotli and LZ4 replay (Z4-P7; mechanically extrac
+hcBrotliz3_cellInsBase	108844	composite	[]uint8	16i. Exact Brotli and LZ4 replay (Z4-P7; mechanically extrac
+hcBrotliz3_cellCopyBase	108845	composite	[]uint8	16i. Exact Brotli and LZ4 replay (Z4-P7; mechanically extrac
+hcBrotliz3ErrUnsupported	109173	init-call	 errors.New	16i. Exact Brotli and LZ4 replay (Z4-P7; mechanically extrac
+hcBrotliz3ErrDictionary	109174	init-call	 errors.New	16i. Exact Brotli and LZ4 replay (Z4-P7; mechanically extrac
+hcBrotliz3ErrCorrupt	109175	init-call	 errors.New	16i. Exact Brotli and LZ4 replay (Z4-P7; mechanically extrac
+hcBrotliz3ErrLimit	109176	init-call	 errors.New	16i. Exact Brotli and LZ4 replay (Z4-P7; mechanically extrac
+hcBrotliz3_dictOffsets	109188	composite	[]uint32	16i. Exact Brotli and LZ4 replay (Z4-P7; mechanically extrac
+hcBrotliz3_dictSizeBits	109189	composite	[]uint8	16i. Exact Brotli and LZ4 replay (Z4-P7; mechanically extrac
+hcBrotliz3_theDict	109190	sync	atomic.Pointer[hcBrotliz3_encDict]	16i. Exact Brotli and LZ4 replay (Z4-P7; mechanically extrac
+hcBrotliz3_log2Table	109722	init-call	 *ast.FuncLit	16i. Exact Brotli and LZ4 replay (Z4-P7; mechanically extrac
+hcBrotliz3_shellGaps	109795	composite	[]int	16i. Exact Brotli and LZ4 replay (Z4-P7; mechanically extrac
+hcBrotliz3_ctxMapContinuation	110134	composite	[]uint32	16i. Exact Brotli and LZ4 replay (Z4-P7; mechanically extrac
+hcBrotliz3_ctxMapSimpleUTF8	110135	composite	[]uint32	16i. Exact Brotli and LZ4 replay (Z4-P7; mechanically extrac
+hcBrotliz3_ctxMapComplexUTF8	110136	composite	[]uint32	16i. Exact Brotli and LZ4 replay (Z4-P7; mechanically extrac
+hcBrotliz3_h6Mul	110437	init-call	 *ast.FuncLit	16i. Exact Brotli and LZ4 replay (Z4-P7; mechanically extrac
+hcBrotliz3_hasherPool	110613	sync	sync.Pool	16i. Exact Brotli and LZ4 replay (Z4-P7; mechanically extrac
+hcBrotliz3_blockLenRanges	110969	composite	[][]uint32	16i. Exact Brotli and LZ4 replay (Z4-P7; mechanically extrac
+hcBrotliz3_insBase	111379	composite	[]uint32	16i. Exact Brotli and LZ4 replay (Z4-P7; mechanically extrac
+hcBrotliz3_insExtra	111380	composite	[]uint	16i. Exact Brotli and LZ4 replay (Z4-P7; mechanically extrac
+hcBrotliz3_copyBase	111381	composite	[]uint32	16i. Exact Brotli and LZ4 replay (Z4-P7; mechanically extrac
+hcBrotliz3_copyExtra	111382	composite	[]uint	16i. Exact Brotli and LZ4 replay (Z4-P7; mechanically extrac
+hcBrotliz3_invLn2	111486	composite	hcBrotliz3_dd	16i. Exact Brotli and LZ4 replay (Z4-P7; mechanically extrac
+hcBrotliz3_log2Small	111493	value	[]float64	16i. Exact Brotli and LZ4 replay (Z4-P7; mechanically extrac
+hcBrotliz3_log2SmallOnce	111494	sync	sync.Once	16i. Exact Brotli and LZ4 replay (Z4-P7; mechanically extrac
+hcBrotliz3ErrRecipe	111544	init-call	 errors.New	16i. Exact Brotli and LZ4 replay (Z4-P7; mechanically extrac
+hcBrotliz3_errMismatch	111701	init-call	 errors.New	16i. Exact Brotli and LZ4 replay (Z4-P7; mechanically extrac
+hcBrotliz3_prefixSuffixMap	111831	composite	[]uint16	16i. Exact Brotli and LZ4 replay (Z4-P7; mechanically extrac
+hcBrotliz3_transformsData	111833	composite	[]uint8	16i. Exact Brotli and LZ4 replay (Z4-P7; mechanically extrac
+hcLz4z3ErrCorrupt	112046	init-call	 errors.New	16i. Exact Brotli and LZ4 replay (Z4-P7; mechanically extrac
+hcLz4z3ErrLimit	112048	init-call	 errors.New	16i. Exact Brotli and LZ4 replay (Z4-P7; mechanically extrac
+hcLz4z3ErrRecipe	112050	init-call	 errors.New	16i. Exact Brotli and LZ4 replay (Z4-P7; mechanically extrac
+hcLz4z3ErrUnsupported	112052	init-call	 errors.New	16i. Exact Brotli and LZ4 replay (Z4-P7; mechanically extrac
+hcLz4z3_fastPool	112305	sync	sync.Pool	16i. Exact Brotli and LZ4 replay (Z4-P7; mechanically extrac
+hcLz4z3_blockMax	112333	composite	[]int	16i. Exact Brotli and LZ4 replay (Z4-P7; mechanically extrac
+hcLz4z3_hcPool	113136	sync	sync.Pool	16i. Exact Brotli and LZ4 replay (Z4-P7; mechanically extrac
+hcLz4z3_pierrecPool	113669	sync	sync.Pool	16i. Exact Brotli and LZ4 replay (Z4-P7; mechanically extrac
+hcLz4z3_accelSweep	113770	init-call	 *ast.FuncLit	16i. Exact Brotli and LZ4 replay (Z4-P7; mechanically extrac
+repSTErrMalformed	114171	init-call	 errors.New	17. Lifecycle / main
+repSTErrLimit	114172	init-call	 errors.New	17. Lifecycle / main
+repSTErrUnsupDType	114173	init-call	 errors.New	17. Lifecycle / main
+repSTDTypeBits	114178	composite	map[string]int	17. Lifecycle / main
+repGGErrFormat	114610	init-call	 errors.New	17. Lifecycle / main
+repGGErrUnsupported	114611	init-call	 errors.New	17. Lifecycle / main
+repGGErrLimit	114612	init-call	 errors.New	17. Lifecycle / main
+repGGscalarSize	114652	composite	map[uint32]int64	17. Lifecycle / main
+repGGGeom	114718	composite	map[uint32]repGGTypeGeom	17. Lifecycle / main
+repMDerrRange	115466	init-call	 errors.New	17. Lifecycle / main
+repSSErrCorrupt	116801	init-call	 errors.New	17. Lifecycle / main
+repSSErrUnsupported	116804	init-call	 errors.New	17. Lifecycle / main
+repSSErrLimit	116806	init-call	 errors.New	17. Lifecycle / main
+repSSErrRecipe	116808	init-call	 errors.New	17. Lifecycle / main
+repSScastagnoli	117478	init-call	 crc32.MakeTable	17. Lifecycle / main
+repPQbrStreamOnly	119072	value	bool	17. Lifecycle / main
+repPQreplayTokens	119796	init-call	 make	17. Lifecycle / main
+repPQErrCorrupt	120355	init-call	 errors.New	17. Lifecycle / main
+repPQErrUnsupported	120358	init-call	 errors.New	17. Lifecycle / main
+repPQErrLimit	120360	init-call	 errors.New	17. Lifecycle / main
+repPQErrRecipe	120362	init-call	 errors.New	17. Lifecycle / main
+repPQlogicalNames	120568	composite	map[int16]string	17. Lifecycle / main
+repPQgear	122619	init-call	 *ast.FuncLit	17. Lifecycle / main
+repSNcastagnoli	123059	init-call	 crc32.MakeTable	17. Lifecycle / main
+repSNErrCorrupt	123351	init-call	 errors.New	17. Lifecycle / main
+repSNErrLimit	123352	init-call	 errors.New	17. Lifecycle / main
+repSNErrRecipe	123353	init-call	 errors.New	17. Lifecycle / main
+repSNErrMismatch	123354	init-call	 errors.New	17. Lifecycle / main
+repSNErrNoncanon	123355	init-call	 errors.New	17. Lifecycle / main
+repTCErrShort	123706	init-call	 errors.New	17. Lifecycle / main
+repTCErrCorrupt	123708	init-call	 errors.New	17. Lifecycle / main
+repTCErrLimit	123710	init-call	 errors.New	17. Lifecycle / main
+repIXErrFormat	124456	init-call	 errors.New	17. Lifecycle / main
+repDXErrFormat	125376	init-call	 errors.New	17. Lifecycle / main
+repDXErrUnsupported	125377	init-call	 errors.New	17. Lifecycle / main
+repDXErrLimit	125378	init-call	 errors.New	17. Lifecycle / main
+repDXops	125968	value	[]repDXopInfo	17. Lifecycle / main
+repDXOffTarget	127088	composite	[]uint16	17. Lifecycle / main
+repCLopd1	127927	value	[]repCLopd	17. Lifecycle / main
+repCLopd2	127930	value	[]repCLopd	17. Lifecycle / main
+repCLErrFormat	129100	init-call	 errors.New	17. Lifecycle / main
+repCLErrUnsupported	129102	init-call	 errors.New	17. Lifecycle / main
+repCLErrLimit	129104	init-call	 errors.New	17. Lifecycle / main
+repCLnullID	130243	init-call	 repIXHash	17. Lifecycle / main
+repCLstageG0a	131006	composite	[]int	17. Lifecycle / main
+repCLstageG0b	131007	composite	[]int	17. Lifecycle / main
+repCLstageG1	131008	composite	[]int	17. Lifecycle / main
+repCLstageG2	131009	composite	[]int	17. Lifecycle / main
+repCLtableNames	131167	composite	[]string	17. Lifecycle / main
+repCLcoded	131209	composite	[]repCLcodedDef	17. Lifecycle / main
+repCLschema	131299	composite	[][]repCLColDef	17. Lifecycle / main
+repCLStreamName	131805	composite	[]string	17. Lifecycle / main
+repManagedLabgearTable	132777	init-call	 repManagedLabbuildGearTable	17. Lifecycle / main

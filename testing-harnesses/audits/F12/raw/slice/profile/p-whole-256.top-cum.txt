@@ -1,0 +1,38 @@
+File: f12.test
+Build ID: caf838b4a4a5cfe91da1ae6f262707f323085491
+Type: cpu
+Time: 2026-12-03 07:26:37 UTC
+Duration: 1.11s, Total samples = 1.12s (100.99%)
+Showing nodes accounting for 0.43s, 38.39% of 1.12s total
+Showing top 30 nodes out of 212
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      1.11s 99.11%  testing.tRunner
+         0     0%     0%      1.11s 99.11%  zeros3.(*Store).AuthorityOptimize
+         0     0%     0%      1.11s 99.11%  zeros3.TestF12ScopedSliceScaling
+         0     0%     0%      1.11s 99.11%  zeros3.TestF12ScopedSliceScaling.func4
+         0     0%     0%      1.11s 99.11%  zeros3.f12Measure
+         0     0%     0%      0.69s 61.61%  zeros3.(*Store).physChunk
+         0     0%     0%      0.68s 60.71%  zeros3.(*rgGraph).cdcOpt
+         0     0%     0%      0.67s 59.82%  zeros3.(*Store).rgBuild
+         0     0%     0%      0.66s 58.93%  zeros3.(*rgGraph).addCurrent
+         0     0%     0%      0.61s 54.46%  compress/flate.(*Writer).Close (inline)
+         0     0%     0%      0.61s 54.46%  compress/flate.(*compressor).close
+         0     0%     0%      0.61s 54.46%  compress/flate.(*compressor).deflateFast
+         0     0%     0%      0.61s 54.46%  zeros3.packPriceLen
+         0     0%     0%      0.61s 54.46%  zeros3.xdDeflateLen
+     0.33s 29.46% 29.46%      0.53s 47.32%  compress/flate.(*fastEncL6).encode
+         0     0% 29.46%      0.37s 33.04%  zeros3.(*rgGraph).generate
+         0     0% 29.46%      0.11s  9.82%  zeros3.(*rgGraph).regionCands
+         0     0% 29.46%      0.10s  8.93%  zeros3.(*rgPlanCache).get
+     0.09s  8.04% 37.50%      0.09s  8.04%  internal/runtime/syscall/linux.Syscall6
+         0     0% 37.50%      0.09s  8.04%  syscall.RawSyscall6
+         0     0% 37.50%      0.09s  8.04%  zeros3.(*Store).casReadH
+         0     0% 37.50%      0.09s  8.04%  zeros3.(*packState).readPackedRecord
+         0     0% 37.50%      0.09s  8.04%  zeros3.(*packState).readPackedT (inline)
+         0     0% 37.50%      0.09s  8.04%  zeros3.(*rgGraph).memOpts
+         0     0% 37.50%      0.09s  8.04%  zeros3.(*rgGraph).pairOpts
+     0.01s  0.89% 38.39%      0.09s  8.04%  zeros3.newRSIndex
+         0     0% 38.39%      0.08s  7.14%  compress/flate.(*huffmanBitWriter).writeBlockDynamic
+         0     0% 38.39%      0.08s  7.14%  slices.SortFunc[go.shape.[]zeros3.rsPost,go.shape.struct { zeros3.h uint64; zeros3.node int32 }] (inline)
+         0     0% 38.39%      0.08s  7.14%  slices.pdqsortCmpFunc[go.shape.struct { zeros3.h uint64; zeros3.node int32 }]
+         0     0% 38.39%      0.08s  7.14%  syscall.Syscall6

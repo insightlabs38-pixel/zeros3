@@ -2,7 +2,7 @@
 
 - State: **active** (claimed 2026-12-03T07:12:59Z)
 - Run token: `a5bf3ac5c9db507d3b14c6a954edc852`
-- Lease-until: 2026-12-03T07:57:59Z
+- Lease-until: 2026-12-03T08:12:22Z
 - Audit branch base: `6e2496619e7ff0a93f32c761176511223993fc01` (DF26 close: DF26_EFFECTIVE on research/next)
 - Audited source (primary): `e8e86c5` (DF27 close: DF27_SCHEDULER_EFFECTIVE; engine zeros3.go identical to the qualified `fcc250c`)
 - main at claim: `2ac9caba60cc050a595cefef7b791aa718803c0e` (not touched)
@@ -10,8 +10,15 @@
 ## Completed
 - Read 00_CAMPAIGN_START.md and F12_ENGINE_ARCHITECTURE.md in full; verified DF26 terminal close (6e24966) and DF27 terminal close (e8e86c5) on origin/research/next.
 
+- Source inventory at e8e86c5 (code/srcmap, Go AST, read-only): raw/srcmap/{funcs,globals,env,sections,calls,refs}.tsv. 4,195 functions, 76 sections, 465 package-level vars (95 mutable config values, 13 function hooks), 47 env reads.
+- **F12-001 published** (CONFIRMED, MEDIUM): a DF27 slice scoped to one family (5 nodes) costs about as much as an unchanged whole-store pass and grows with the store: CPU 0.10/0.22/0.79/3.03 s and 2.5/8.9/35/140 MB read at 64/256/1024/4096 contents (raw/slice/scale.jsonl, pilot.jsonl). Profile: 89-91% of the slice is rgGraph.extRefs -> physChunk -> packPriceLen, i.e. every out-of-scope raw chunk is read and DEFLATE-6 compressed again to price it; 62% of an unchanged whole pass is the same pricing via addCurrent/cdcOpt (raw/slice/profile/).
+- **F12-002** (CONFIRMED, LOW): after Store.Close the remote disk-cache files stay open until GC and the client's HTTP connections stay up (raw/lifecycle/close_remote_unpatched.log); the client lives in a process-global map keyed by path and Close only deletes the entry.
+
 ## Next
-- Source map of ingest, CAS locator, pack codec/reader, authority/delta, optimizer cache/policy, maintenance, remote and the DF27 scheduler at e8e86c5; duplicate-mechanism inventory; targeted scaling/lifecycle probes.
+- Candidate patches for F12-001 (content-addressed price memo) and F12-002 (close remote client), with differential/regression tests.
+- Duplicate-mechanism disposition (codecs, range coders, inflaters, caches, pricing), F6 ADR applicability, ranked plan, README/METHOD/REPRODUCE.
 
 ## Decisions (owner away; recorded here)
+- Primary source e8e86c5 (DF27 close) rather than a477f50 (F7-F10): DF27 closed before this claim and F12 must assess the DF27 scheduler; F11 runs on the same pin.
+- Test binaries are local: f12.test = e8e86c5 + code/zeros3_f12_slice_linux_test.go (+ close overlay); sha256 recorded per receipt.
 - Owner runs the campaign as separate tasks; this run does F12 only, alongside an F11 task on shared compute. Heavy timing runs are kept separate and co-location is disclosed.
