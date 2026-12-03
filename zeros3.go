@@ -131,17 +131,17 @@ import (
 //    54463    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
 //    55335    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //    74549    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    85437    Global representation-graph optimization: closure cost, search, transitions (B6)
-//    91426    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//    92180    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//    93312    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//    94480    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//    95424    Verified decoded-window cache (B9)
-//    97710    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//    99000    Windowed and estimated similarity deltas (extracted dcore)
-//   101049    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   109129    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   115401    CLI dispatch, HTTP server/startup, and main
+//    85253    Global representation-graph optimization: closure cost, search, transitions (B6)
+//    91241    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//    91995    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//    93127    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//    94295    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//    95239    Verified decoded-window cache (B9)
+//    97525    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//    98815    Windowed and estimated similarity deltas (extracted dcore)
+//   100847    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   108927    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   115199    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -74995,13 +74995,12 @@ type xdEncOpts struct {
 	dictWindow          bool  // only one contiguous dictionary range per frame (bounded base reads)
 	resid               bool  // DF25: also try residual copies (version-3 frames)
 	demote              bool  // DF30: also try residual copies over demoted short copies (xdDemote)
-	near                bool  // DF30: residual copies may also take a base region that near seeds nominate
 	altSpan, altProgram int64 // altSpan > 0: also encode with this framing and keep the smaller envelope
 }
 
 func (p AuthPolicy) xdOpts() xdEncOpts {
 	return xdEncOpts{span: p.FrameSpan, program: p.FrameProgram, dict: p.DeltaDict || p.DeltaDictWindow, dictWindow: p.DeltaDictWindow,
-		coding: p.DeltaCoding, resid: !p.noResidual, demote: !p.noDemote, near: !p.noNear, altSpan: p.FrameAltSpan, altProgram: p.FrameAltProgram}
+		coding: p.DeltaCoding, resid: !p.noResidual, demote: !p.noDemote, altSpan: p.FrameAltSpan, altProgram: p.FrameAltProgram}
 }
 
 // xdLZRC reports whether published delta frames may use LZRC (DF29, xdPublish): not for the hot and warm tiers, whose reads
@@ -75105,19 +75104,11 @@ func xdEncodeExt(bases []xdSrc, ops []xdOp, target []byte, sum [32]byte, frameSp
 		idx = xdBuildDictIndex(frames, srcs)
 		idx.windowOnly = o.dictWindow
 	}
-	var near xdNearOf
-	if o.resid && o.near && slices.ContainsFunc(ops, func(op xdOp) bool { return op.base < 0 && op.n >= xdNearMin }) {
-		xs := make([]*xdNearIndex, len(srcs))
-		for k, b := range srcs {
-			xs[k] = xdBuildNear(b)
-		}
-		near = xdNearBases(xs)
-	}
 	modes := make([]byte, len(frames))
 	payloads := make([][]byte, len(frames))
 	ver := byte(xdVersion)
 	for i := range frames {
-		modes[i], payloads[i] = xdFramePayload(&frames[i], target[frames[i].tpos:frames[i].tpos+frames[i].span], srcs, xdSrcsAt(srcs), func(b int) int64 { return int64(len(srcs[b])) }, idx, o.coding, o.resid, o.demote, near)
+		modes[i], payloads[i] = xdFramePayload(&frames[i], target[frames[i].tpos:frames[i].tpos+frames[i].span], srcs, xdSrcsAt(srcs), func(b int) int64 { return int64(len(srcs[b])) }, idx, o.coding, o.resid, o.demote)
 		if modes[i]&xdModeResid != 0 {
 			ver = xdVersionResid
 		} else if modes[i] > 1 && ver == xdVersion {
@@ -75208,9 +75199,8 @@ func xdSrcsAt(srcs [][]byte) xdBaseAt {
 
 // xdResidProgram is the frame's split, shift-coded program with each literal's ends turned into residual
 // copies that continue the neighbouring copies' diagonals (xdModeResid), or nil when no literal has one.
-// With near, what remains of a literal may become one residual copy of the base region its near seeds
-// nominate (nearUsed reports one). Work and base reads are linear in the frame's literal bytes.
-func xdResidProgram(fops []xdOp, at xdBaseAt, size func(b int) int64, near xdNearOf) (prog []byte, nearUsed bool) {
+// Work and base reads are linear in the frame's literal bytes.
+func xdResidProgram(fops []xdOp, at xdBaseAt, size func(b int) int64) []byte {
 	ops := make([]xdOp, 0, len(fops)+8)
 	any := false
 	for i, op := range fops {
@@ -75238,19 +75228,7 @@ func xdResidProgram(fops []xdOp, at xdBaseAt, size func(b int) int64, near xdNea
 			ops = append(ops, xdOp{tpos: op.tpos, n: int64(lf), base: p.base, off: p.off + p.n, res: xdResidual(lit[:lf], fwd)})
 		}
 		if mid := len(lit) - lf - lb; mid > 0 {
-			m := xdOp{tpos: op.tpos + int64(lf), n: int64(mid), base: -1, lit: lit[lf : lf+mid]}
-			if near != nil && mid >= xdNearMin {
-				if b, off, ok := near(m.lit); ok && off <= size(b)-int64(mid) {
-					if bb := at(b, off, int64(mid)); len(bb) == mid {
-						res := xdResidual(m.lit, bb)
-						if xdNearExplained(res)*4 >= 3*mid {
-							m = xdOp{tpos: m.tpos, n: m.n, base: b, off: off, res: res}
-							any, nearUsed = true, true
-						}
-					}
-				}
-			}
-			ops = append(ops, m)
+			ops = append(ops, xdOp{tpos: op.tpos + int64(lf), n: int64(mid), base: -1, lit: lit[lf : lf+mid]})
 		}
 		if lb > 0 {
 			ops = append(ops, xdOp{tpos: op.tpos + int64(len(lit)-lb), n: int64(lb), base: nx.base, off: nx.off - int64(lb), res: xdResidual(lit[len(lit)-lb:], back[len(back)-lb:])})
@@ -75258,7 +75236,7 @@ func xdResidProgram(fops []xdOp, at xdBaseAt, size func(b int) int64, near xdNea
 		any = any || lf+lb > 0
 	}
 	if !any {
-		return nil, false
+		return nil
 	}
 	var shift [xdMaxBases]int64
 	var head, lits, res []byte
@@ -75287,7 +75265,7 @@ func xdResidProgram(fops []xdOp, at xdBaseAt, size func(b int) int64, near xdNea
 	p := binary.AppendUvarint(nil, uint64(len(res)))
 	p = append(p, res...)
 	p = binary.AppendUvarint(p, uint64(len(lits)))
-	return append(append(p, lits...), head...), nearUsed
+	return append(append(p, lits...), head...)
 }
 
 // xdDemoteBelow is the copy length under which xdDemote turns an off-diagonal copy into literal bytes
@@ -75336,159 +75314,6 @@ func xdResidual(t, b []byte) []byte {
 	return r
 }
 
-// Near seeds (DF30). Exact anchors miss a region whose every 32-bit word changed, as when a table of
-// addresses or offsets moved by a constant: no 16 bytes of it recur exactly. A near seed hashes the three
-// high bytes of four consecutive words (16 bytes, the low byte of each word masked), so such a region still
-// finds its old place. A literal run left after residual extension votes for the base offset its sampled
-// seeds name; the candidate becomes a residual copy only when at least three quarters of its residual bytes
-// are explained (xdNearExplained), and the frame keeps it only when the coded program is smaller. Seeds nominate; the residual is
-// always computed from the base bytes themselves, so a collision or a stale seed costs size, never bytes.
-const (
-	xdNearSpan     = 16      // bytes a near seed reads
-	xdNearMin      = 32      // shortest literal run that is nominated
-	xdNearMaxSlots = 1 << 23 // table bound (64 MiB) whatever the base size
-	xdNearMaxVotes = 16      // distinct candidate offsets tracked per run
-)
-
-// xdNearKey is the near seed at b[i:i+16]: the bytes at positions 1-3, 5-7, 9-11 and 13-15 (little-endian
-// words' high bytes), mixed.
-func xdNearKey(b []byte, i int) uint64 {
-	const mask = 0xffffff00ffffff00
-	h := (binary.LittleEndian.Uint64(b[i:])&mask)*0x9e3779b97f4a7c15 ^ (binary.LittleEndian.Uint64(b[i+8:])&mask)*0xc2b2ae3d27d4eb4f
-	return h ^ h>>31
-}
-
-// xdNearIndex is a direct-mapped table of sampled near seeds over one base: a seed is kept when its low
-// sbits bits are zero (1 in 16, sparser for bases above 64 MiB so that at most half the slots
-// fill); each slot holds tag<<40 | offset+1 and a later seed replaces an earlier one. Built in base order,
-// so the table, and every nomination, is the same on every run.
-type xdNearIndex struct {
-	smask  uint64
-	tshift uint
-	table  []uint64
-}
-
-// newXDNearIndex sizes an empty index for a base of size bytes, or nil when the base is too small to be
-// worth one or too large for the offset field.
-func newXDNearIndex(size int64) *xdNearIndex {
-	if size < xdNearMin || size >= 1<<40 {
-		return nil
-	}
-	sbits := uint(4)
-	for size>>sbits > xdNearMaxSlots/2 {
-		sbits++
-	}
-	tbits := uint(4)
-	for 1<<tbits < 2*(size>>sbits) && 1<<tbits < xdNearMaxSlots {
-		tbits++
-	}
-	return &xdNearIndex{smask: 1<<sbits - 1, tshift: 64 - tbits, table: make([]uint64, 1<<tbits)}
-}
-
-func (x *xdNearIndex) slot(h uint64) uint64 { return (h * 0x94d049bb133111eb) >> x.tshift }
-
-// sampled appends the sampled seeds of the positions [start, start+owned) that b (holding base bytes from
-// start, at least owned+15 of them when available) owns.
-func (x *xdNearIndex) sampled(b []byte, start, owned int64, hs []uint64, offs []int64) ([]uint64, []int64) {
-	for i := int64(0); i < owned && int(i)+xdNearSpan <= len(b); i++ {
-		if h := xdNearKey(b, int(i)); h&x.smask == 0 {
-			hs, offs = append(hs, h), append(offs, start+i)
-		}
-	}
-	return hs, offs
-}
-
-func (x *xdNearIndex) insert(h uint64, off int64) {
-	x.table[x.slot(h)] = (h>>40)<<40 | uint64(off+1)
-}
-
-// xdBuildNear indexes an in-memory base.
-func xdBuildNear(b []byte) *xdNearIndex {
-	x := newXDNearIndex(int64(len(b)))
-	if x == nil {
-		return nil
-	}
-	for i := 0; i+xdNearSpan <= len(b); i++ {
-		if h := xdNearKey(b, i); h&x.smask == 0 {
-			x.insert(h, int64(i))
-		}
-	}
-	return x
-}
-
-// nominate is the base offset at which the most sampled seeds of lit place lit's first byte (ties: the
-// lowest offset), with its vote count; work is linear in len(lit).
-func (x *xdNearIndex) nominate(lit []byte) (int64, int) {
-	if x == nil || len(lit) < xdNearMin {
-		return 0, 0
-	}
-	var offs [xdNearMaxVotes]int64
-	var votes [xdNearMaxVotes]int
-	n := 0
-	for i := 0; i+xdNearSpan <= len(lit); i++ {
-		h := xdNearKey(lit, i)
-		if h&x.smask != 0 {
-			continue
-		}
-		e := x.table[x.slot(h)]
-		if e == 0 || e>>40 != h>>40 {
-			continue
-		}
-		d := int64(e&(1<<40-1)) - 1 - int64(i)
-		if d < 0 {
-			continue
-		}
-		k := 0
-		for k < n && offs[k] != d {
-			k++
-		}
-		if k == n {
-			if n == xdNearMaxVotes {
-				continue
-			}
-			offs[n], n = d, n+1
-		}
-		votes[k]++
-	}
-	best, bv := int64(0), 0
-	for k := 0; k < n; k++ {
-		if votes[k] > bv || votes[k] == bv && offs[k] < best {
-			best, bv = offs[k], votes[k]
-		}
-	}
-	return best, bv
-}
-
-// xdNearExplained counts the residual bytes that are zero or repeat the byte four places back (a word
-// relocated by a constant leaves the same low-byte difference in every word).
-func xdNearExplained(res []byte) int {
-	n := 0
-	for k, c := range res {
-		if c == 0 || k >= 4 && c == res[k-4] {
-			n++
-		}
-	}
-	return n
-}
-
-// xdNearOf is the nomination a residual program asks of its bases: base number and offset of a base region
-// for lit, or ok false. nil means no near seeds.
-type xdNearOf func(lit []byte) (b int, off int64, ok bool)
-
-// xdNearBases nominates over several bases' indexes (nil entries are skipped): the most votes win, ties
-// keep the lower base number.
-func xdNearBases(xs []*xdNearIndex) xdNearOf {
-	return func(lit []byte) (int, int64, bool) {
-		bb, bo, bv := -1, int64(0), 0
-		for b, x := range xs {
-			if off, v := x.nominate(lit); v > bv {
-				bb, bo, bv = b, off, v
-			}
-		}
-		return bb, bo, bv > 0
-	}
-}
-
 // xdDeflateDict is xdDeflate primed with dict.
 func xdDeflateDict(b, dict []byte) []byte {
 	var out bytes.Buffer
@@ -75501,7 +75326,7 @@ func xdDeflateDict(b, dict []byte) []byte {
 // xdFramePayload picks a frame's mode and payload: the version-1 frame, then (coding) shift-coded inline
 // and split programs, then (idx) the best plain program and the split one primed with each candidate
 // dictionary. Only a strictly smaller payload replaces the incumbent.
-func xdFramePayload(f *xdEncFrame, tgt []byte, srcs [][]byte, at xdBaseAt, size func(int) int64, idx *xdDictIndex, coding, resid, demote bool, near xdNearOf) (byte, []byte) {
+func xdFramePayload(f *xdEncFrame, tgt []byte, srcs [][]byte, at xdBaseAt, size func(int) int64, idx *xdDictIndex, coding, resid, demote bool) (byte, []byte) {
 	mode, best := byte(0), f.prog
 	if z := xdDeflate(f.prog, 6); len(z) < len(f.prog) {
 		mode, best = xdModeDeflate, z
@@ -75529,24 +75354,17 @@ func xdFramePayload(f *xdEncFrame, tgt []byte, srcs [][]byte, at xdBaseAt, size 
 		}
 	}
 	if resid && len(f.lits) > 0 {
-		// Each residual program (the matcher's copies, then demoted ones) is tried with near seeds and,
-		// when they placed a literal, without them too.
-		try := func(ops []xdOp) {
-			for nr := near; ; nr = nil {
-				p, used := xdResidProgram(ops, at, size, nr)
-				if p != nil {
-					if z := xdDeflate(p, 6); len(z) < len(best) {
-						mode, best = xdModeResid|xdModeSplit|xdModeShift|xdModeDeflate, z
-					}
-				}
-				if !used {
-					return
-				}
+		if p := xdResidProgram(f.ops, at, size); p != nil {
+			if z := xdDeflate(p, 6); len(z) < len(best) {
+				mode, best = xdModeResid|xdModeSplit|xdModeShift|xdModeDeflate, z
 			}
 		}
-		try(f.ops)
 		if ops := xdDemote(f.ops, tgt, f.tpos); demote && ops != nil {
-			try(ops)
+			if p := xdResidProgram(ops, at, size); p != nil {
+				if z := xdDeflate(p, 6); len(z) < len(best) {
+					mode, best = xdModeResid|xdModeSplit|xdModeShift|xdModeDeflate, z
+				}
+			}
 		}
 	}
 	if idx == nil || len(f.lits) == 0 {
@@ -78947,7 +78765,6 @@ type AuthPolicy struct {
 	noLZRCFrames    bool  // DF29 ablation: delta frames use DEFLATE only
 	noWindowCoding  bool  // DF30 ablation: windowed deltas are written as ZW2 (no XD-coded segments)
 	noDemote        bool  // DF30 ablation: residual copies extend only the matcher's own copies (no xdDemote)
-	noNear          bool  // DF30 ablation: no near-seed residual copies
 	cache           *authPlanCache
 	similarity      *authSimilarityQuery
 }
@@ -81203,7 +81020,6 @@ func (m *authMigrator) processWindowed(i int, o *authObj, plan AuthPlan, finish 
 	wp := configuredAuthWParams(pol.workers(), bo.man.TotalLength,
 		authWindowTuning{windowKiB: pol.WindowKiB, segmentKiB: pol.SegmentKiB})
 	wp.Coded, wp.Resid, wp.Demote = !pol.noWindowCoding, !pol.noResidual, !pol.noDemote
-	wp.Anchor.Near = wp.Coded && wp.Resid && !pol.noNear
 	defer debug.FreeOSMemory() // the anchor table and page caches are dead once this object is done
 	idx, err := dwDcoreBuildWIndex(base, bo.man.TotalLength, wp.Anchor, wp.Workers, &bo.sha)
 	if err != nil {
@@ -88248,7 +88064,6 @@ func (g *rgGraph) wparams(baseSize int64) dwDcoreWParams {
 	wp := configuredAuthWParams(g.pol.workers(), baseSize,
 		authWindowTuning{anchorBytes: g.pol.AnchorBytes, segmentKiB: max(0, g.pol.SegmentKiB)})
 	wp.Coded, wp.Resid, wp.Demote = !g.pol.noWindowCoding, !g.pol.noResidual, !g.pol.noDemote
-	wp.Anchor.Near = wp.Coded && wp.Resid && !g.pol.noNear
 	return wp
 }
 
@@ -90126,7 +89941,7 @@ func (s *Store) newPlanCache(pol OptimizePolicy) *rgPlanCache {
 	}
 	h := sha256.New()
 	fmt.Fprintf(h, "%s\x00%x\x00%s\x00%v\x00", rgPlanCacheVersion, exe, js, []any{pol.Region, pol.noZip, pol.canonNoDelta,
-		pol.spliceNoRep, pol.spliceNoPage, pol.spliceNoDelta, pol.spliceAll, pol.survivorCDC, pol.noRestrictedStart, pol.recordBlock, pol.recordGroup, pol.noResidual, pol.noWindowCoding, pol.noDemote, pol.noNear})
+		pol.spliceNoRep, pol.spliceNoPage, pol.spliceNoDelta, pol.spliceAll, pol.survivorCDC, pol.noRestrictedStart, pol.recordBlock, pol.recordGroup, pol.noResidual, pol.noWindowCoding, pol.noDemote})
 	c := &rgPlanCache{dir: filepath.Join(s.root, rgPlanCacheDir), budget: rgPlanCacheBudget, start: time.Now(), used: map[string]bool{}}
 	if n, err := strconv.ParseInt(os.Getenv("ZEROS3_PLAN_CACHE"), 10, 64); err == nil && n >= 0 {
 		c.budget = n << 20
@@ -99315,8 +99130,6 @@ type dwDcoreParams struct {
 	// MinSampleBits floors the content-sampling rate: anchors are kept with
 	// probability 2^-MinSampleBits even for small bases (0 = index every position).
 	MinSampleBits int
-	// Near: a windowed index also holds the base's near seeds (DF30, xdNearIndex) for ZW3 residuals.
-	Near bool
 }
 
 // DefaultParams matches the production envelope's window and minimum COPY
@@ -99794,7 +99607,6 @@ type dwDcoreWIndex struct {
 	table  []uint64
 	tmask  uint64
 	tshift uint
-	seeds  *xdNearIndex // p.Near: the base's near seeds
 	// SHA is the base's SHA-256 computed during the build pass.
 	SHA [32]byte
 	// BuildReads counts bytes read from the base while indexing.
@@ -99823,10 +99635,6 @@ func dwDcoreBuildWIndex(base io.ReaderAt, size int64, p dwDcoreParams, workers i
 	x.table = make([]uint64, 1<<tbits)
 	x.tmask = 1<<tbits - 1
 	x.tshift = 64 - tbits
-	if p.Near {
-		x.seeds = newXDNearIndex(size)
-	}
-	over := max(p.Window, xdNearSpan) - 1 // bytes past its owned positions a chunk reads
 
 	const chunk = 1 << 20 // per-worker scan buffer: workers*(1 MiB+window) rather than workers*4 MiB
 	var wg sync.WaitGroup
@@ -99841,7 +99649,7 @@ func dwDcoreBuildWIndex(base io.ReaderAt, size int64, p dwDcoreParams, workers i
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			buf := make([]byte, chunk+over)
+			buf := make([]byte, chunk+p.Window-1)
 			for {
 				c := next.Add(1) - 1
 				if c >= nchunks || firstErr.Load() != nil {
@@ -99849,22 +99657,19 @@ func dwDcoreBuildWIndex(base io.ReaderAt, size int64, p dwDcoreParams, workers i
 				}
 				start := c * chunk
 				// Positions i in [start, min(start+chunk, size-Window+1)) own their window.
-				end := min(start+chunk+int64(over), size)
+				end := min(start+chunk+int64(p.Window)-1, size)
 				b := buf[:end-start]
 				if _, err := dwDcore_readFull(base, b, start); err != nil {
 					firstErr.CompareAndSwap(nil, err)
 					return
 				}
 				reads.Add(int64(len(b)))
-				ca := &found[c]
-				if x.seeds != nil {
-					ca.nh, ca.noff = x.seeds.sampled(b, start, min(int64(chunk), size-start), nil, nil)
-				}
 				if len(b) < p.Window {
 					continue
 				}
 				h := dwDcore_rollInit(b[:p.Window])
 				owned := min(int64(chunk), size-int64(p.Window)+1-start)
+				ca := &found[c]
 				for i := int64(0); i < owned; i++ {
 					if x.sampled(h) {
 						ca.h, ca.off = append(ca.h, h), append(ca.off, start+i)
@@ -99913,17 +99718,14 @@ func dwDcoreBuildWIndex(base io.ReaderAt, size int64, p dwDcoreParams, workers i
 				x.Anchors++
 			}
 		}
-		for k, h := range found[c].nh {
-			x.seeds.insert(h, found[c].noff[k])
-		}
 		found[c] = dwDcore_chunkAnchors{}
 	}
 	return x, nil
 }
 
 type dwDcore_chunkAnchors struct {
-	h, nh     []uint64 // anchors, near seeds
-	off, noff []int64
+	h   []uint64
+	off []int64
 }
 
 func dwDcore_readFull(r io.ReaderAt, b []byte, off int64) (int, error) {
@@ -100243,7 +100045,7 @@ func dwDcoreWEncode(dst io.Writer, target io.ReaderAt, tsize int64, base io.Read
 				case coded:
 					j.rec.mode = 2
 					j.out, j.unit = dwDcore_segmentFrame(ops, int64(j.n), wp.Segment, func(seg []dwDcoreOp, start, end int64) (byte, []byte) {
-						return dwDcore_codedSegment(seg, j.buf[:j.n], j.at+start, end-start, v, bsize, wp.Resid, wp.Demote, idx.seeds)
+						return dwDcore_codedSegment(seg, j.buf[:j.n], j.at+start, end-start, v, bsize, wp.Resid, wp.Demote)
 					})
 					if v.err != nil {
 						j.err = v.err
@@ -100537,7 +100339,7 @@ func dwDcore_zw2Pack(seg []dwDcoreOp, _, _ int64) (byte, []byte) {
 // codedSegment is the ZW3 form of one segment: its ops (base 0, positions in the frame t) as an XD frame
 // at target offset tpos over the base v reads, coded like an in-memory delta frame (xdFramePayload without
 // dictionaries). Residual copies read only the base bytes next to each literal.
-func dwDcore_codedSegment(ops []dwDcoreOp, t []byte, tpos, span int64, v *dwDcore_pageView, bsize int64, resid, demote bool, near *xdNearIndex) (byte, []byte) {
+func dwDcore_codedSegment(ops []dwDcoreOp, t []byte, tpos, span int64, v *dwDcore_pageView, bsize int64, resid, demote bool) (byte, []byte) {
 	f := xdEncFrame{tpos: tpos, span: span}
 	at := tpos
 	for _, o := range ops {
@@ -100565,11 +100367,7 @@ func dwDcore_codedSegment(ops []dwDcoreOp, t []byte, tpos, span int64, v *dwDcor
 		}
 		return b
 	}
-	var nr xdNearOf
-	if near != nil {
-		nr = xdNearBases([]*xdNearIndex{near})
-	}
-	return xdFramePayload(&f, t[ops[0].TPos:ops[0].TPos+span], nil, read, func(int) int64 { return bsize }, nil, true, resid, demote, nr)
+	return xdFramePayload(&f, t[ops[0].TPos:ops[0].TPos+span], nil, read, func(int) int64 { return bsize }, nil, true, resid, demote)
 }
 
 // codedSegModeOK reports whether m is a valid ZW3 segment mode: an XD version-4 frame mode without a

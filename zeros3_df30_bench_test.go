@@ -24,17 +24,16 @@ import (
 )
 
 func df30Lanes() []b6Lane {
-	run := func(prof string, df29, noNear bool) func(context.Context, *Store) (any, error) {
+	run := func(prof string, df29 bool) func(context.Context, *Store) (any, error) {
 		return func(ctx context.Context, s *Store) (any, error) {
 			p := OptimizePolicy{Profile: prof}
-			p.Apply, p.noWindowCoding, p.noDemote, p.noNear = true, df29, df29, df29 || noNear
+			p.Apply, p.noWindowCoding, p.noDemote = true, df29, df29
 			return s.AuthorityOptimize(ctx, p)
 		}
 	}
 	lanes := []b6Lane{{"cdc", nil, ""}}
 	for _, prof := range []string{"mixed", "archive"} {
-		lanes = append(lanes, b6Lane{"d29-" + prof, run(prof, true, false), ""}, b6Lane{"def-" + prof, run(prof, false, false), ""},
-			b6Lane{"nn-" + prof, run(prof, false, true), ""}) // nn: DF30 without near seeds (frozen rules 1-4)
+		lanes = append(lanes, b6Lane{"d29-" + prof, run(prof, true), ""}, b6Lane{"def-" + prof, run(prof, false), ""})
 	}
 	// canonical streams of gzip containers (opt-in, B8) with the DF30 engine: the admission economics
 	lanes = append(lanes, b6Lane{"can-archive", func(ctx context.Context, s *Store) (any, error) {
@@ -47,7 +46,7 @@ func df30Lanes() []b6Lane {
 
 // df30Families: DF25's families; kube-elf joined dev when its pairs were opened for the demotion rule;
 // gosrc-tar (132 MB, streamed) and tf-elf (89 MB) are held out until the rule is frozen; helm-elf and rg-elf
-// are fresh holdout for rule 6 (near seeds).
+// were fresh holdout for rule 6 (near seeds, removed; its lanes ran at 6d6a599).
 func df30Families(c string) []b6Family {
 	hist := func(name, key, pat string, vs ...string) b6Family {
 		f := b6Family{name: name}
@@ -60,7 +59,7 @@ func df30Families(c string) []b6Family {
 		hist("kube-elf", "kubectl", "kubectl/kubectl-%s", "1.31.0", "1.31.1", "1.31.2", "1.31.3"),
 		hist("gosrc-tar", "go.src.tar", "gosrc/go%s.src.tar", "1.23.0", "1.23.1", "1.23.2", "1.23.3"),
 		hist("tf-elf", "terraform", "tf/terraform-%s", "1.9.0", "1.9.1", "1.9.2", "1.9.3"),
-		// fresh holdout for near seeds (rule 6): a Go and a Rust executable family
+		// fresh holdout for rule 6: a Go and a Rust executable family
 		hist("helm-elf", "helm", "helm/helm-%s", "3.16.0", "3.16.1", "3.16.2", "3.16.3"),
 		hist("rg-elf", "rg", "rg/rg-%s", "13.0.0", "14.0.3", "14.1.0", "14.1.1"))
 }
@@ -79,9 +78,10 @@ func TestDF30Signed(t *testing.T) { df25SignedReads(t, df30Lanes, 4) }
 
 // TestDF30SignedWindowed (lab; DF30_SIGNED=base:target,...; DF30_OUT=jsonl; ZEROS3_B5_COLD=1 as root drops the
 // page cache before every read): each pair is stored as two keys and optimized (archive, oldest order) so
-// that the target is the windowed delta the server reconstructs: ZW2 (the DF29 engine), ZW3 without near
-// seeds, ZW3 (default). Signed GETs through the native S3 handler read it cold (read caches purged): 4 KiB,
-// 64 KiB and 1 MiB ranges and whole, lanes rotated per sample; every body is compared with the target.
+// that the target is the windowed delta the server reconstructs: ZW2 (the DF29 engine) and ZW3 (default;
+// the near-seed lane zw3n ran at 6d6a599). Signed GETs through the native S3 handler read it cold (read
+// caches purged): 4 KiB, 64 KiB and 1 MiB ranges and whole, lanes rotated per sample; every body is
+// compared with the target.
 func TestDF30SignedWindowed(t *testing.T) {
 	pairs := os.Getenv("DF30_SIGNED")
 	if pairs == "" {
@@ -116,14 +116,14 @@ func TestDF30SignedWindowed(t *testing.T) {
 		}
 		var lanes []lane
 		for _, v := range []struct {
-			name       string
-			zw2, nnear bool
-		}{{"zw2", true, true}, {"zw3", false, true}, {"zw3n", false, false}} {
+			name string
+			zw2  bool
+		}{{"zw2", true}, {"zw3", false}} {
 			l := newAuthLab(t)
 			l.put("w/a", base)
 			l.put("w/b", want)
 			p := OptimizePolicy{Profile: "archive"}
-			p.Apply, p.noWindowCoding, p.noDemote, p.noNear = true, v.zw2, v.zw2, v.nnear
+			p.Apply, p.noWindowCoding, p.noDemote = true, v.zw2, v.zw2
 			t0 := time.Now()
 			rep := l.optimize(p)
 			st, err := l.s.AuthorityStatus()

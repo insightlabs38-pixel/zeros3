@@ -4,11 +4,9 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
-	"encoding/binary"
 	"encoding/json"
 	"fmt"
 	"io"
-	"math/bits"
 	"math/rand/v2"
 	"os"
 	"path/filepath"
@@ -25,19 +23,12 @@ func df30Encode(t testing.TB, base, target []byte, coded, resid bool) ([]byte, d
 	t.Helper()
 	wp := configuredAuthWParams(2, int64(len(base)), authWindowTuning{windowKiB: 64, segmentKiB: 16})
 	wp.Coded, wp.Resid, wp.Demote = coded, resid, resid
-	wp.Anchor.Near = coded && resid
-	return df30EncodeWP(t, base, target, wp), wp
-}
-
-// df30EncodeWP is the windowed record of target over base with the given parameters.
-func df30EncodeWP(t testing.TB, base, target []byte, wp dwDcoreWParams) []byte {
-	t.Helper()
 	idx, err := dwDcoreBuildWIndex(bytes.NewReader(base), int64(len(base)), wp.Anchor, wp.Workers, nil)
 	mustOKTB(t, err)
 	var rec bytes.Buffer
 	_, err = dwDcoreWEncode(&rec, bytes.NewReader(target), int64(len(target)), bytes.NewReader(base), int64(len(base)), idx, wp)
 	mustOKTB(t, err)
-	return rec.Bytes()
+	return rec.Bytes(), wp
 }
 
 // df30Decode opens rec and decodes it whole over base.
@@ -420,11 +411,11 @@ func TestDF30WindowPanel(t *testing.T) {
 		}
 		for _, anchor := range anchors {
 			for _, v := range []struct {
-				name               string
-				coded, resid, near bool
-			}{{"zw2", false, false, false}, {"zw3", true, false, false}, {"zw3r", true, true, false}, {"zw3rn", true, true, true}} {
+				name         string
+				coded, resid bool
+			}{{"zw2", false, false}, {"zw3", true, false}, {"zw3r", true, true}} {
 				wp := configuredAuthWParams(4, int64(len(base)), authWindowTuning{anchorBytes: anchor})
-				wp.Coded, wp.Resid, wp.Demote, wp.Anchor.Near = v.coded, v.resid, v.resid, v.near
+				wp.Coded, wp.Resid, wp.Demote = v.coded, v.resid, v.resid
 				t0 := time.Now()
 				idx, err := dwDcoreBuildWIndex(bytes.NewReader(base), int64(len(base)), wp.Anchor, wp.Workers, nil)
 				if err != nil {
@@ -454,14 +445,14 @@ func TestDF30WindowPanel(t *testing.T) {
 			t.Fatal(err)
 		}
 		srcs := []xdSrc{{sha256.Sum256(base), base}}
-		for _, v := range []struct{ resid, near bool }{{false, false}, {true, false}, {true, true}} {
+		for _, resid := range []bool{false, true} {
 			t0 := time.Now()
 			blob, _, err := xdEncodeOpsPol(srcs, xdFromDw(x.MatchLocal(target, 0)), target, sha256.Sum256(target),
-				xdEncOpts{span: 128 << 10, coding: true, resid: v.resid, demote: v.resid, near: v.near})
+				xdEncOpts{span: 128 << 10, coding: true, resid: resid, demote: resid})
 			if err != nil {
 				t.Fatal(err)
 			}
-			emit(map[string]any{"variant": "xd", "resid": v.resid, "near": v.near, "record": len(blob), "encode_s": time.Since(t0).Seconds()})
+			emit(map[string]any{"variant": "xd", "resid": resid, "record": len(blob), "encode_s": time.Since(t0).Seconds()})
 		}
 	}
 }
@@ -587,7 +578,8 @@ func TestDF30CanonCache(t *testing.T) {
 // changed low byte per word). Base keys are sampled by content (1 in 8) so the table is bounded. A
 // candidate is admitted only when at least half of its residual bytes are zero; the gain is the DEFLATE-6
 // size of all remaining literals against the same stream with admitted runs replaced by their residuals.
-// Nomination only: nothing here is a proof, and no engine path uses it.
+// Nomination only: nothing here is a proof, and no engine path uses it (the engine prototype, rule 6 at
+// 6d6a599, was removed: see testing-harnesses/deep-frontier/DF30).
 func TestDF30ApproxProbe(t *testing.T) {
 	pairs := os.Getenv("DF30_PAIRS")
 	if pairs == "" {
@@ -734,174 +726,6 @@ func TestDF30ApproxProbe(t *testing.T) {
 			}
 		}
 	}
-}
-
-// df30Moved is a base holding a table of n increasing 32-bit addresses between random regions, and a target
-// in which the table moved after the next region and every address grew by delta: no 16 bytes of the
-// moved table recur exactly, and its new place continues no neighbouring copy's diagonal.
-func df30Moved(seed uint64, n int, delta uint32) (base, target []byte) {
-	r := rand.New(rand.NewPCG(seed, 30))
-	rnd := func(k int) []byte {
-		b := make([]byte, k)
-		for i := range b {
-			b[i] = byte(r.Uint32())
-		}
-		return b
-	}
-	tab, moved := make([]byte, 4*n), make([]byte, 4*n)
-	v := r.Uint32() & 0xffffff
-	for i := 0; i < n; i++ {
-		v += 16 + r.Uint32()%4096
-		binary.LittleEndian.PutUint32(tab[4*i:], v)
-		binary.LittleEndian.PutUint32(moved[4*i:], v+delta)
-	}
-	a, b, c := rnd(40000), rnd(30000), rnd(50000)
-	return slices.Concat(a, tab, b, c), slices.Concat(a, b, moved, c)
-}
-
-// TestDF30NearResidual: near seeds place a moved, relocated table as one residual copy, in-memory XD frames
-// and ZW3 segments alike; records decode exactly (the in-memory one with DF25's independent reference
-// decoder), are much smaller than without near seeds, and are the same whatever the windowed worker count.
-// Without the moved table (unrelated data) near seeds change nothing.
-func TestDF30NearResidual(t *testing.T) {
-	base, target := df30Moved(1, 16<<10, 0x18)
-	enc := func(near bool) []byte {
-		p := (AuthPolicy{}).norm()
-		p.noLZRCFrames, p.noNear = true, !near
-		blob, _, err := xdEncodeOpsPol(df16Srcs([][]byte{base}), df16Match(t, [][]byte{base}, target), target, sha256.Sum256(target), p.xdOpts())
-		mustOK(t, err)
-		return blob
-	}
-	on, off := enc(true), enc(false)
-	if !bytes.Equal(on, enc(true)) {
-		t.Fatal("near encoding is not deterministic")
-	}
-	for name, blob := range map[string][]byte{"near": on, "plain": off} {
-		got, err := df25RefDecode(blob, [][]byte{base})
-		if err != nil || !bytes.Equal(got, target) {
-			t.Fatalf("%s: reference decode: %v", name, err)
-		}
-	}
-	if len(on)*2 > len(off) {
-		t.Fatalf("in-memory: near %d bytes, without %d: the moved table should cost less than half", len(on), len(off))
-	}
-	t.Logf("in-memory: %d -> %d bytes", len(off), len(on))
-
-	recs := map[string][]byte{}
-	for _, v := range []struct {
-		name    string
-		near    bool
-		workers int
-	}{{"plain", false, 2}, {"near1", true, 1}, {"near4", true, 4}} {
-		wp := configuredAuthWParams(v.workers, int64(len(base)), authWindowTuning{windowKiB: 64, segmentKiB: 16})
-		wp.Coded, wp.Resid, wp.Demote, wp.Anchor.Near = true, true, true, v.near
-		rec := df30EncodeWP(t, base, target, wp)
-		got, _, err := df30Decode(rec, base, wp)
-		if err != nil || !bytes.Equal(got, target) {
-			t.Fatalf("%s: windowed decode: %v", v.name, err)
-		}
-		recs[v.name] = rec
-	}
-	if !bytes.Equal(recs["near1"], recs["near4"]) {
-		t.Fatal("windowed near records differ with the worker count")
-	}
-	if len(recs["near1"])*2 > len(recs["plain"]) {
-		t.Fatalf("windowed: near %d bytes, without %d", len(recs["near1"]), len(recs["plain"]))
-	}
-	t.Logf("windowed: %d -> %d bytes", len(recs["plain"]), len(recs["near1"]))
-
-	// unrelated target: no near copy survives
-	r := rand.New(rand.NewPCG(7, 7))
-	junk := make([]byte, len(target))
-	for i := range junk {
-		junk[i] = byte(r.Uint32())
-	}
-	p := (AuthPolicy{}).norm()
-	p.noLZRCFrames = true
-	a, _, err := xdEncodeOpsPol(df16Srcs([][]byte{base}), df16Match(t, [][]byte{base}, junk), junk, sha256.Sum256(junk), p.xdOpts())
-	mustOK(t, err)
-	p.noNear = true
-	b, _, err := xdEncodeOpsPol(df16Srcs([][]byte{base}), df16Match(t, [][]byte{base}, junk), junk, sha256.Sum256(junk), p.xdOpts())
-	mustOK(t, err)
-	if !bytes.Equal(a, b) {
-		t.Fatalf("unrelated target: near seeds changed the record (%d vs %d bytes)", len(a), len(b))
-	}
-}
-
-// TestDF30NearIndexBounds: the near table is bounded whatever the base size, small or degenerate bases
-// are handled, a constant base nominates without unbounded work, and nominations past the base's end are
-// refused by the residual program (it reads the candidate region back).
-func TestDF30NearIndexBounds(t *testing.T) {
-	if newXDNearIndex(xdNearMin-1) != nil || newXDNearIndex(1<<40) != nil || xdBuildNear(make([]byte, 20)) != nil {
-		t.Fatal("index for a base too small or too large")
-	}
-	for _, size := range []int64{64, 1 << 20, 1 << 30, 1 << 36} {
-		x := newXDNearIndex(size)
-		if len(x.table) > xdNearMaxSlots || size>>bits.TrailingZeros64(x.smask+1) > xdNearMaxSlots/2 {
-			t.Fatalf("size %d: %d slots, sampling 1/%d", size, len(x.table), x.smask+1)
-		}
-	}
-	// a constant base: every sampled seed is the same one; nomination stays linear and in range
-	zero := make([]byte, 1<<20)
-	if off, v := xdBuildNear(zero).nominate(make([]byte, 4096)); v > 0 && (off < 0 || off >= int64(len(zero))) {
-		t.Fatalf("constant base: offset %d", off)
-	}
-	// a table at the base's end, moved and relocated in the target with random bytes after it: the
-	// nominated region runs past the base's end, so it is refused, and the envelope stays exact
-	base, _ := df30Moved(5, 4096, 0)
-	cut := len(base) - 50000 // the base ends with its table's last bytes (df30Moved: a, tab, b, c)
-	base = base[:cut]
-	tab := base[40000:]
-	moved := slices.Clone(tab)
-	for i := 0; i+4 <= len(moved); i += 4 {
-		binary.LittleEndian.PutUint32(moved[i:], binary.LittleEndian.Uint32(moved[i:])+0x18)
-	}
-	r := rand.New(rand.NewPCG(9, 9))
-	tail := make([]byte, 300)
-	for i := range tail {
-		tail[i] = byte(r.Uint32())
-	}
-	target := slices.Concat(base[:40000], tail, moved, tail)
-	p := (AuthPolicy{}).norm()
-	p.noLZRCFrames = true
-	blob, _, err := xdEncodeOpsPol(df16Srcs([][]byte{base}), df16Match(t, [][]byte{base}, target), target, sha256.Sum256(target), p.xdOpts())
-	mustOK(t, err)
-	if got, err := df25RefDecode(blob, [][]byte{base}); err != nil || !bytes.Equal(got, target) {
-		t.Fatalf("end of base: reference decode: %v", err)
-	}
-}
-
-// FuzzDF30NearEncode: any base, and a target made from it by moving a slice and adding a constant to
-// every fourth byte of it, encodes with near seeds into an envelope that DF25's independent reference
-// decoder reconstructs exactly.
-func FuzzDF30NearEncode(f *testing.F) {
-	b, _ := df30Moved(3, 512, 0x11)
-	f.Add(b[:8192], uint16(100), uint16(3000), uint16(500), byte(0x18))
-	f.Add(make([]byte, 600), uint16(0), uint16(64), uint16(300), byte(1))
-	f.Fuzz(func(t *testing.T, base []byte, from, n, to uint16, k byte) {
-		if len(base) > 64<<10 || len(base) < 64 {
-			return
-		}
-		lo := int(from) % len(base)
-		hi := min(len(base), lo+int(n))
-		moved := slices.Clone(base[lo:hi])
-		for i := 0; i < len(moved); i += 4 {
-			moved[i] += k
-		}
-		rest := slices.Concat(base[:lo], base[hi:])
-		at := int(to) % (len(rest) + 1)
-		target := slices.Concat(rest[:at], moved, rest[at:])
-		p := (AuthPolicy{}).norm()
-		p.noLZRCFrames = true
-		blob, _, err := xdEncodeOpsPol(df16Srcs([][]byte{base}), df16Match(t, [][]byte{base}, target), target, sha256.Sum256(target), p.xdOpts())
-		if err != nil {
-			t.Fatal(err)
-		}
-		got, err := df25RefDecode(blob, df16HeaderBases(t, blob, [][]byte{base}))
-		if err != nil || !bytes.Equal(got, target) {
-			t.Fatalf("reference decode: %v", err)
-		}
-	})
 }
 
 // TestDF30CanonRejectCache: a container without an exact recipe is analyzed once; later passes skip it on

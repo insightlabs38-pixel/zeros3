@@ -43,3 +43,11 @@ yq -0.14%, kube -0.15%, SQLite +0.61%, text 0. Near stays default only if, on th
 (a) cold allocation summed over families with deltas decreases in both profiles; (b) no family grows more than
 0.5% in either profile; (c) lane optimize wall is at most 1.15x the nn lane. Otherwise the default is off
 (`noNear` becomes the default and the mechanism is reported as a negative or limited result).
+
+**Rule 6 disposition: removed from the engine.** The holdout met (a)-(c): cold allocation -0.11% (archive)
+and -0.10% (mixed) over seven families, largest growth +0.36% (ripgrep, mixed), optimize wall 1.08x. The
+signed windowed panel, run afterwards, showed what the gate did not price: near copies jump to distant base
+regions, and on terraform the windowed delta read cold through signed GETs slowed from 210 to 974 ms whole
+(p50), 2.4 to 10.8 ms per 1 MiB range and 1.1 to 2.0 ms per 4 KiB range ([signed](raw/signed-windowed.jsonl)).
+A -0.1% storage gain does not pay for that, so the mechanism was taken out rather than left as a switch
+without an operating region. Every rule-6 receipt reproduces at `6d6a599`.
