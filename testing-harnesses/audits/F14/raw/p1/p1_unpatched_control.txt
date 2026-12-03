@@ -1,0 +1,9 @@
+=== RUN   TestF14RemoteCollectLostStub
+=== RUN   TestF14RemoteCollectLostStub/one-pack
+    zeros3_f14_collect_test.go:64: collect with one-pack: {DryRun:false LiveObjects:5 Deleted:[packs/02d76378e57b86465b60e6432293f14e8effb385bdf001ca06d9ac5d82fb3090.pack] Kept:0 PendingCleared:0 AbortedUploads:0 RetiredSidecars:0} <nil>; want a refusal that deletes nothing
+=== RUN   TestF14RemoteCollectLostStub/emptied-cold-dir
+    zeros3_f14_collect_test.go:64: collect with emptied-cold-dir: {DryRun:false LiveObjects:0 Deleted:[packs/02d76378e57b86465b60e6432293f14e8effb385bdf001ca06d9ac5d82fb3090.pack packs/0d1f2c21d37a15da4940bc1a16d6244c32706725498f2db56ce2fe124733fdb8.pack packs/40e0875f4508f8a8c540c35dd30afc6b0155821
+--- FAIL: TestF14RemoteCollectLostStub (0.57s)
+FAIL
+FAIL	zeros3	0.577s
+FAIL

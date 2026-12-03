@@ -4,7 +4,7 @@
 - State: active (checkpoint)
 - Run token: d9e5125611dfbe85a8a3441c2c852f83
 - Claimed: 2026-12-03T08:38:46Z
-- Lease-until: 2026-12-03T09:28:04Z
+- Lease-until: 2026-12-03T09:33:51Z
 - Audit branch base: 6e24966 (DF26 close: DF26_EFFECTIVE), branch created by an earlier session
 - Primary source pin: e8e86c5 (DF27 close; zeros3.go identical to DF27 qualified fcc250c)
 - Development state at claim: research/next 57b83ea (DF28 active, provisional; not a stable baseline)
@@ -19,3 +19,4 @@ Read F7-F13 deliverables, DF26-DF28 reports and diffs; build crosswalk; source-c
 - Verified F8-001 and F7-002 audit patches are integrated verbatim at e8e86c5 (functions byte-identical to patched a477f50) and unchanged at 57b83ea.
 - Rechecked F8-001 (fixed) and F8-002 (still loses data, docs only) on the real e8e86c5 binary.
 - New: F14-001 CRITICAL published in CHECKPOINT_FINDINGS.md (collect with lost stub+sidecar).
+- 2026-12-03T08:48:51Z: F14-001 patch + regression test published (patches/), real binary before/after, applies at 57b83ea.

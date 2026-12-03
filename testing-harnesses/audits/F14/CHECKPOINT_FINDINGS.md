@@ -8,7 +8,7 @@
   - one: delete one stub + its sidecar. `verify` already reports FAILED (2 missing chunks). `remote collect -apply` deletes that pack's body. Restoring the cold files from a copy afterwards: k004 unreadable ("remote object is missing"), verify -deep FAILED.
   - all: empty `tiers/cold/packs` (TIER.json and packs/ remain, so the tier-root check passes). `verify` reports missing manifests; collect deletes all 6 bodies; after restoring the cold files 0 of 6 objects read.
 - Before collect the data is unreadable but recoverable (restore the cold directory, or re-derive the stub from the body); after collect it is gone. The default 15 min grace only delays this (F8 showed the same at the default grace for F8-001).
-- Proposed fix: collect refuses (nothing deleted) unless the store's own reachability check passes, i.e. every live manifest and chunk is locatable; or, more narrowly, every pack id referenced by the locator is present as a stub or a verified full pack. Patch: see patches/ when published.
+- Proposed fix: collect refuses (nothing deleted) unless the store reachability scan is OK, the same gate local GC uses. Candidate patch with regression test: patches/F14-001_collect_requires_reachable_store.patch (patches/MANIFEST.md), verified before/after on the real binary.
 - DF destination: DF28 (first batch after F14; blocks qualified use of `remote collect` together with F8-002).
 
 ## Rechecks (real binary at e8e86c5)
