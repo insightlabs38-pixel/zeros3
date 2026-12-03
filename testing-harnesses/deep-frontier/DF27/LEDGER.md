@@ -49,3 +49,15 @@ The churn test exposed a pre-existing optimizer defect (reproduced with no concu
 delta keeps its recorded depth after its base became shallower; the planner modeled the shallower chain, so a
 dependent at max depth failed publication ("no base record is shallow enough") on every pass. Fixed in
 `rgEval.depthWalk` (`79a7eaa`), `TestDF27KeptRecordDepth`.
+
+## Measurement and freeze (2026-12-03T06:20Z)
+
+- Lifecycle lanes 2 sets × 5 policies and four foreground lanes ran one at a time on the candidate
+  (`raw/lifecycle.jsonl`, `raw/foreground.jsonl`); `summarize.py` evaluates the frozen rules (1, 3, 5, 6 pass;
+  2 fails both sets; 4 fails held-out). Nothing was retuned after the lanes ran.
+- `summarize.py` service rule: oldest pending is the max of per-epoch `pending_epochs` and the lane's
+  `max_waited_epochs` (the per-epoch column alone misses a family that waits across the final drain).
+- Smoke on binaries rebuilt from the frozen `zeros3.go` (`fcc250c`) and base `c8723af`
+  (`raw/smoke.json`): earlier 403s were the smoke script's credentials, not the server.
+- Final qualification started at 06:21Z on `fcc250c`; audit updates arriving after this are not
+  integrated unless they compromise the evidence.
