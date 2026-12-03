@@ -264,7 +264,8 @@ func TestDF28WarmVerifyExact(t *testing.T) {
 				t.Fatalf("cache=%v block=%d: graph differs (verified %d vs %d)", cache, blk, g.disc.Verified, ref.disc.Verified)
 			}
 		}
-	}	// warm plan cache: shortlists and estimates come from it; nothing is verified ahead needlessly
+	}
+	// warm plan cache: shortlists and estimates come from it; nothing is verified ahead needlessly
 	rgWarmBlockBytes = orig
 	ref := df24Graph(t, l.s, OptimizePolicy{noWarmVerify: true})
 	g := df24Graph(t, l.s, OptimizePolicy{})
