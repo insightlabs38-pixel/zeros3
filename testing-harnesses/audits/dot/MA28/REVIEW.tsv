@@ -1,0 +1,14 @@
+region	symbols	disposition
+54427..54465	bundleHashReader;bundleReadFull;bundleReadN	Keep hash/EOF semantics and incremental read limit; compare small read buffer and reused ownership.
+54466..54510	bundleHeader;parseBundleHeader;bundleSink	Header limits and callback lifetimes stay fixed.
+54511..54561	readBundleManifests	Measure manifest scratch reuse, lazy UUID text, and clearing decoded slice capacity before shared reuse.
+54562..54691	readBundle	Verify full payload digest, length, callback order and final SHA; compare eager/lazy/plan-sized allocation and inflater work tables.
+54692..54751	inspectBundleHeader;verifyBundleFile	Preserve parsed versus verified output and stat checks; verify unchanged performance scope.
+54752..54833	BundleImportResult;bundleImporter;descriptor	Retain borrowed-frame copy and ownership/feature flags; no use-after-callback experiment in selected patch.
+54834..54955	manifest;chunk;publish	Compare exact existing-value checks using bytes or bounded reader; keep CAS reuse/repair and descriptor-last durability proof.
+54956..55255	importBundle;commitStagedManifests;CLI	Publication ordering and synced dir unchanged; run targeted roundtrips.
+55256..55546	parseDeltaHeader;decodeSnapshotDelta;applySnapshotDelta;deltaManifestDiff;deltaClassify;resolveDeltaBase	No changes to base identity, referenced chunk membership or edit order; measure no-op and changes paths.
+55547..55717	exportDeltaMode;deltaSink;readDeltaBundle	Keep MA27 writer separate and borrowed buffer contract explicit.
+55718..55930	readDeltaBundleWithBase	Same independent memory controls; base-reference-only streams should not allocate payload scratch.
+55931..56146	inspectDeltaHeader;verifyDeltaFile;importDeltaBundle;bundleKind	Keep verification authority and output flags.
+56147..56368	repCorrupt;repObject;repLimits;repWireReader	Reviewed framing limits and arithmetic without modifying the representation protocol.

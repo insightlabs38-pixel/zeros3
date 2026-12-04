@@ -1,0 +1,88 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -54560,7 +54560,7 @@
+ // exactly the unique chunks those manifests require (in digest order), every
+ // hash, the footer statistics and whole-bundle SHA-256, and exact EOF.
+ func readBundle(r io.Reader, sink bundleSink) (BundleStats, error) {
+-	hr := &bundleHashReader{r: bufio.NewReaderSize(r, 1<<20), h: sha256.New()}
++	hr := &bundleHashReader{r: bufio.NewReaderSize(r, 128<<10), h: sha256.New()}
+ 	hdrBytes := make([]byte, bundleHeaderSize)
+ 	if err := bundleReadFull(hr, hdrBytes, "header"); err != nil {
+ 		return BundleStats{}, err
+@@ -54600,8 +54600,10 @@
+ 		return BundleStats{}, err
+ 	}
+ 	var uniqueBytes int64
++	maxPlan := 0
+ 	for _, c := range plan {
+ 		uniqueBytes += int64(c.length)
++		maxPlan = max(maxPlan, int(c.length))
+ 	}
+ 	if uint64(len(plan)) != hdr.chunks {
+ 		return BundleStats{}, bundleErr("header declares %d unique chunks but the manifests require %d", hdr.chunks, len(plan))
+@@ -54612,8 +54614,7 @@
+ 	st.UniqueChunks, st.UniqueLogicalBytes = int64(len(plan)), uniqueBytes
+ 
+ 	crec := make([]byte, bundleChunkHdr)
+-	payload := make([]byte, cdcMaxChunkSize)
+-	decoded := make([]byte, cdcMaxChunkSize)
++	var payload, decoded []byte
+ 	for i, want := range plan {
+ 		if err := bundleReadFull(hr, crec, "chunk record"); err != nil {
+ 			return BundleStats{}, err
+@@ -54637,6 +54638,12 @@
+ 		if err := checkPackLengths(codec, stored, logical); err != nil {
+ 			return BundleStats{}, bundleErr("chunk %x: %v", sum, err)
+ 		}
++		if payload == nil {
++			payload = make([]byte, maxPlan)
++		}
++		if (codec == packCodecDeflate || codec == packCodecPreset || isBlockedCodec(codec)) && decoded == nil {
++			decoded = make([]byte, maxPlan)
++		}
+ 		if err := bundleReadFull(hr, payload[:stored], fmt.Sprintf("chunk %x payload", sum)); err != nil {
+ 			return BundleStats{}, err
+ 		}
+@@ -55716,7 +55723,7 @@
+ }
+ 
+ func readDeltaBundleWithBase(r io.Reader, resolve func(deltaHeader) (bundleSnapshotPlan, error), sink deltaSink) (BundleStats, error) {
+-	hr := &bundleHashReader{r: bufio.NewReaderSize(r, 1<<20), h: sha256.New()}
++	hr := &bundleHashReader{r: bufio.NewReaderSize(r, 128<<10), h: sha256.New()}
+ 	hdrBytes := make([]byte, deltaHeaderSize)
+ 	if err := bundleReadFull(hr, hdrBytes, "delta header"); err != nil {
+ 		return BundleStats{}, err
+@@ -55797,8 +55804,10 @@
+ 		return BundleStats{}, err
+ 	}
+ 	var uniqueBytes int64
++	maxPlan := 0
+ 	for _, c := range plan {
+ 		uniqueBytes += int64(c.length)
++		maxPlan = max(maxPlan, int(c.length))
+ 	}
+ 	if uint64(len(plan)) != hdr.chunks {
+ 		return BundleStats{}, bundleErr("header declares %d target chunks but the manifests require %d", hdr.chunks, len(plan))
+@@ -55809,8 +55818,7 @@
+ 	st.UniqueChunks, st.UniqueLogicalBytes = int64(len(plan)), uniqueBytes
+ 
+ 	crec := make([]byte, bundleChunkHdr)
+-	payload := make([]byte, cdcMaxChunkSize)
+-	decoded := make([]byte, cdcMaxChunkSize)
++	var payload, decoded []byte
+ 	base := bp.plan
+ 	reuse := func(sum [32]byte, logical uint32) error {
+ 		st.BaseReusedChunks++
+@@ -55869,6 +55877,12 @@
+ 		if inBase {
+ 			return BundleStats{}, bundleErr("chunk %x is held by the base snapshot but carried as payload", sum)
+ 		}
++		if payload == nil {
++			payload = make([]byte, maxPlan)
++		}
++		if (codec == packCodecDeflate || codec == packCodecPreset || isBlockedCodec(codec)) && decoded == nil {
++			decoded = make([]byte, maxPlan)
++		}
+ 		if err := bundleReadFull(hr, payload[:stored], fmt.Sprintf("chunk %x payload", sum)); err != nil {
+ 			return BundleStats{}, err
+ 		}

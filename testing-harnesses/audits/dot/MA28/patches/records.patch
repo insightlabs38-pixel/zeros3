@@ -1,0 +1,85 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -54450,12 +54450,25 @@
+ // bundleReadN reads n bytes in bounded steps so a lying length on a short
+ // file fails before a large allocation.
+ func bundleReadN(r io.Reader, n int, what string) ([]byte, error) {
++	return bundleReadNInto(r, nil, n, what, "")
++}
++
++// Keep the same first-allocation and incremental read caps when sourcing
++// new storage. Callers that already own scratch may reuse it.
++func bundleReadNInto(r io.Reader, buf []byte, n int, what, key string) ([]byte, error) {
+ 	const step = 1 << 20
+-	buf := make([]byte, 0, min(n, step))
++	if cap(buf) == 0 {
++		buf = make([]byte, 0, min(n, step))
++	} else {
++		buf = buf[:0]
++	}
+ 	for len(buf) < n {
+ 		m := min(n-len(buf), step)
+ 		buf = slices.Grow(buf, m)
+-		if err := bundleReadFull(r, buf[len(buf):len(buf)+m], what); err != nil {
++		if _, err := io.ReadFull(r, buf[len(buf):len(buf)+m]); err != nil {
++			if err == io.EOF || err == io.ErrUnexpectedEOF {
++				err = bundleErr("truncated %s%s", what, key)
++			}
+ 			return nil, err
+ 		}
+ 		buf = buf[:len(buf)+m]
+@@ -54510,12 +54523,16 @@
+ // bundles, whose manifest sections are identical.
+ func readBundleManifests(hr io.Reader, refs []bundleManifestRef, emit func(uuid string, data []byte) error) ([]bundleChunkDesc, error) {
+ 	var plan []bundleChunkDesc
++	var scratch []byte
+ 	rec := make([]byte, bundleManifestHdr)
+ 	for i, ref := range refs {
+ 		if err := bundleReadFull(hr, rec, "manifest record"); err != nil {
+ 			return nil, err
+ 		}
+-		uuid := string(rec[:36])
++		uuid := ref.uuid
++		if !bytes.Equal(rec[:36], []byte(uuid)) {
++			uuid = string(rec[:36])
++		}
+ 		if !validSnapshotUUID(uuid) {
+ 			return nil, bundleErr("manifest record %d has a malformed UUID", i)
+ 		}
+@@ -54535,10 +54552,11 @@
+ 		if n == 0 || n > maxBundleManifest {
+ 			return nil, bundleErr("manifest %s length %d is out of bounds", uuid, n)
+ 		}
+-		data, err := bundleReadN(hr, int(n), "manifest "+uuid)
++		data, err := bundleReadNInto(hr, scratch, int(n), "manifest ", uuid)
+ 		if err != nil {
+ 			return nil, err
+ 		}
++		scratch = data // callback bytes below are valid for the call only
+ 		m, err := parseBundleManifest(uuid, data, ref.sha)
+ 		if err != nil {
+ 			return nil, err
+@@ -54637,7 +54655,10 @@
+ 		if err := checkPackLengths(codec, stored, logical); err != nil {
+ 			return BundleStats{}, bundleErr("chunk %x: %v", sum, err)
+ 		}
+-		if err := bundleReadFull(hr, payload[:stored], fmt.Sprintf("chunk %x payload", sum)); err != nil {
++		if _, err := io.ReadFull(hr, payload[:stored]); err != nil {
++			if err == io.EOF || err == io.ErrUnexpectedEOF {
++				err = bundleErr("truncated chunk %x payload", sum)
++			}
+ 			return BundleStats{}, err
+ 		}
+ 		data, err := decodePackPayload(codec, payload[:stored], logical, sum, decoded)
+@@ -55869,7 +55890,10 @@
+ 		if inBase {
+ 			return BundleStats{}, bundleErr("chunk %x is held by the base snapshot but carried as payload", sum)
+ 		}
+-		if err := bundleReadFull(hr, payload[:stored], fmt.Sprintf("chunk %x payload", sum)); err != nil {
++		if _, err := io.ReadFull(hr, payload[:stored]); err != nil {
++			if err == io.EOF || err == io.ErrUnexpectedEOF {
++				err = bundleErr("truncated chunk %x payload", sum)
++			}
+ 			return BundleStats{}, err
+ 		}
+ 		data, err := decodePackPayload(codec, payload[:stored], logical, sum, decoded)

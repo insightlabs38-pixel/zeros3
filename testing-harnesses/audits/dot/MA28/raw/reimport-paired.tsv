@@ -1,0 +1,7 @@
+case	candidate	pairs	ns_delta_pct	B_delta_pct	alloc_delta_pct	stock_ns	new_ns	stock_B	new_B
+BenchmarkMA28Reimport/catalog	initial	5	-15.967	-48.183	-12.705	7185037.0	6037815.0	3440682.0	1780592.0
+BenchmarkMA28Reimport/catalog	streamimport	5	-10.835	-53.142	-16.916	7185037.0	6004885.0	3440682.0	1611736.0
+BenchmarkMA28Reimport/shared	initial	5	-26.836	-34.189	-13.374	7312576.0	5775264.0	3783706.0	2489045.0
+BenchmarkMA28Reimport/shared	streamimport	5	-26.012	-35.87	-18.069	7312576.0	5480300.0	3783706.0	2427970.0
+BenchmarkMA28Reimport/wide	initial	5	9.404	-9.307	-0.799	618926762.0	678598643.0	236104338.0	214126130.0
+BenchmarkMA28Reimport/wide	streamimport	5	-11.707	-18.274	-0.956	618926762.0	573538241.0	236104338.0	192957866.0
