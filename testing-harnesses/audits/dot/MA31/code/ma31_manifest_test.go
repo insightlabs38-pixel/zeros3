@@ -1,0 +1,84 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"io"
+	"testing"
+)
+
+// Exercise the stored CDC source rather than treating an in-memory ReaderAt as
+// a proxy for manifest resets and pack-read coalescing.
+func TestMA31PhysicalManifest(t *testing.T) {
+	for _, tag := range []byte{1, 3} {
+		t.Run(fmt.Sprintf("SHA%d", tag), func(t *testing.T) {
+			l := newRepLab(t, repModeOff)
+			p := ma31Merkle(t, tag, "wide")
+			l.put("snapshot", p)
+			_, man := l.manifest("snapshot")
+			mr := l.s.newManifestReaderAt(man)
+			defer mr.close()
+			r := &ma31Reads{ReaderAt: mr}
+			mem := map[[32]byte][]byte{}
+			rt, _, e := l.s.repConstructMem(man, r, nil, 0, false, mem)
+			if e != nil {
+				t.Fatal(e)
+			}
+			src := l.s.newRepSource(rt.Descs, nil)
+			src.mem = mem
+			defer src.close()
+			n, sum, e := (&repEnv{Src: src, Limits: repProdLimits}).reconstruct(rt.Rep, io.Discard)
+			if e != nil || n != int64(len(p)) || sum != sha256.Sum256(p) {
+				t.Fatalf("native physical source mismatch: %d %x %v", n, sum, e)
+			}
+			t.Logf("MA31PHYSICAL tag=%d len=%d sha=%x recipe=%x total_calls=%d total_requested=%d", tag, n, sum, rt.Rep, r.calls, r.requested)
+		})
+	}
+}
+
+func BenchmarkMA31ManifestScan(b *testing.B) {
+	for _, tag := range []byte{1, 3} {
+		b.Run(fmt.Sprintf("SHA%d", tag), func(b *testing.B) {
+			l := newRepLab(b, repModeOff)
+			p := ma31Merkle(b, tag, "wide")
+			l.put("snapshot", p)
+			_, man := l.manifest("snapshot")
+			want, e := scanMerkle(bytes.NewReader(p), int64(len(p)))
+			if e != nil {
+				b.Fatal(e)
+			}
+			b.SetBytes(int64(len(p)))
+			b.ReportAllocs()
+			for b.Loop() {
+				mr := l.s.newManifestReaderAt(man)
+				m, e := scanMerkle(mr, int64(len(p)))
+				mr.close()
+				if e != nil || m.tag != tag || m.root != want.root || len(m.nodes) != len(want.nodes) {
+					b.Fatalf("native exact scope: %v", e)
+				}
+			}
+		})
+	}
+}
+
+func BenchmarkMA31ManifestBuild(b *testing.B) {
+	for _, tag := range []byte{1, 3} {
+		b.Run(fmt.Sprintf("SHA%d", tag), func(b *testing.B) {
+			l := newRepLab(b, repModeOff)
+			p := ma31Merkle(b, tag, "wide")
+			l.put("snapshot", p)
+			_, man := l.manifest("snapshot")
+			b.SetBytes(int64(len(p)))
+			b.ReportAllocs()
+			for b.Loop() {
+				r := l.s.newManifestReaderAt(man)
+				root, _, e := l.s.repConstructMem(man, r, nil, 0, false, map[[32]byte][]byte{})
+				r.close()
+				if e != nil || root.ObjSize != int64(len(p)) {
+					b.Fatalf("native proof: %v", e)
+				}
+			}
+		})
+	}
+}

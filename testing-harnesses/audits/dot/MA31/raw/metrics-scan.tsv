@@ -1,0 +1,11 @@
+bench	baseline	variant	pairs	base_ns	candidate_ns	paired_pct	faster_pairs	base_B	candidate_B	base_allocs	candidate_allocs
+BenchmarkMA31Merkle/smallSHA3/BuildProof	stock	scan	5	10451130.0	10187144.0	-3.99	4	7264147.0	7017608.0	57229.0	51387.0
+BenchmarkMA31Merkle/smallSHA3/ScanFile	stock	scan	5	2673007.0	1998458.0	-21.78	5	1171379.0	924850.0	11470.0	5628.0
+BenchmarkMA31Merkle/smallSHA3/ScanMem	stock	scan	5	1719044.0	1103954.0	-36.74	5	1171379.0	924849.0	11470.0	5628.0
+BenchmarkMA31Merkle/treeSHA1/BuildProof	stock	scan	5	17066778.0	21275985.0	24.66	2	9801158.0	9625922.0	57383.0	53810.0
+BenchmarkMA31Merkle/treeSHA1/ScanFile	stock	scan	5	6228117.0	17420997.0	185.15	2	1487321.0	1312066.0	13535.0	9962.0
+BenchmarkMA31Merkle/treeSHA1/ScanMem	stock	scan	5	4825796.0	5829297.0	26.77	2	1487336.0	1312060.0	13535.0	9962.0
+BenchmarkMA31Merkle/treeSHA3/BuildProof	stock	scan	5	14247452.0	14161321.0	-1.33	3	9847416.0	9555550.0	67541.0	60664.0
+BenchmarkMA31Merkle/treeSHA3/ScanFile	stock	scan	5	3620614.0	3396067.0	-20.58	4	1487386.0	1206427.0	13537.0	6661.0
+BenchmarkMA31Merkle/treeSHA3/ScanMem	stock	scan	5	2480560.0	1723640.0	-35.76	5	1487400.0	1206516.0	13537.0	6661.0
+BenchmarkMA31Merkle/wideSHA3/ScanMem	stock	scan	5	12682380.0	10029948.0	-20.91	5	9171074.0	7532400.0	73266.0	35743.0

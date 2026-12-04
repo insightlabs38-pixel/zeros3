@@ -40,8 +40,8 @@ elif [[ $mode == stock ]]; then
 elif [[ $mode == screen ]]; then
  for v in "$@"; do
   case $v in
-   scan|preorder|ahead) regex='^BenchmarkMA31Merkle$/^(treeSHA1|treeSHA3|smallSHA3|wideSHA3)$/^(ScanMem|ScanFile|BuildProof)$';;
-   dec|walk) regex='^BenchmarkMA31Merkle$/^(treeSHA1|treeSHA3|smallSHA3)$/^(Reconstruct|Reach|BuildProof)$';;
+   scan|preorder|ahead|scratch) regex='^BenchmarkMA31Merkle$/^(treeSHA1|treeSHA3|smallSHA3|wideSHA3)$/^(ScanMem|ScanFile|BuildProof)$';;
+   dec|walk|fixed) regex='^BenchmarkMA31Merkle$/^(treeSHA1|treeSHA3|smallSHA3)$/^(Reconstruct|Reach|BuildProof)$';;
    elf) regex='^BenchmarkMA31ELF$';;
    tarhash) regex='^BenchmarkMA31Containers$/^Tar$';;
    zsunit) regex='^BenchmarkMA31Containers$/^(source.zst|engine.zst)$';;

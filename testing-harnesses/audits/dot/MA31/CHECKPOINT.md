@@ -1,0 +1,6 @@
+# MA31 structural paths: first exact A/B checkpoint
+
+- All native recipe digests, exact object bytes and reachability order agree across stock, read-ahead and validation-only/hash-unification arms. Fixtures cover four Merkle tags, nested TAR with zero/nonzero padding, two real Zstd sources, and actual ELF binary section geometry.
+- Bounded 32 KiB Merkle read-ahead cut scan calls on 17,784 nodes from 35,570 to 79; requested input bytes fell from 2.67 MB to 2.52 MB. On cached real-file SHA-256 tree and generated SHA-256 scans, paired median time improved 30–35%. Some memory/full proof routes did not benefit; retaining only a read-source-specific variant is a candidate, not a conclusion.
+- Validation without collecting unused children, plus reusing SHA-256 where it is the same native digest, cut wide SHA-256 scan allocations 73,266→35,743 and paired time by 21%. On the real tree hash-1 full proof, time was worse in this short screen despite an allocation reduction. Do not promote this across all tags based on SHA-256 alone.
+- Stock production planning build profile identifies `merkleScan.payload` at 15.3% of sampled allocation space and SHA-256 block work at 20.8% of sampled CPU. Next characterize alternate ID maps and per-build bounded staging; compare real Store-backed CDC source and affected disk/GC suites.

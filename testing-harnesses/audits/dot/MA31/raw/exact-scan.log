@@ -1,0 +1,30 @@
+=== RUN   TestMA31RepresentationParity
+    ma31_test.go:167: MA31EXACT Merkle1 len=735719 object=f527f290db906f8b894d6bdd73a733552d1de1b20d03b206ddec3296d391bbb2 recipe=62813bcf262c8f4516a4a966ca74bddde1060641a84bd46a6e8089f244663fdc reachable=3304 ordering=63b83c127dde749077d6ef3dd90d37c4765c8ffb3d3ce7d01991606a1dffef6b components=3304 virtual=0 derived=0
+    ma31_test.go:167: MA31EXACT Merkle2 len=735719 object=bcbe93c1b0fcbd3b80d3c6673c8f9c040f4bce2bd19331997ecc0b32940e7fd4 recipe=ae77f6ad86a1fbe0d3b4a1c192350026285929928be02b31f9544a09f8beaa49 reachable=3304 ordering=c1d13e35ad29f585b11efaf611b9b069e769a032104cb09312ea782f0c8ee0fb components=3304 virtual=0 derived=0
+    ma31_test.go:167: MA31EXACT Merkle3 len=735719 object=a7414cc60534058367caf162dea60e2a64be3a22affa7906d329782e1935d0e2 recipe=b0866c3f4d24e00c092413c90ef6bcb01e41a60003bb8fb57eb9e503fec8340c reachable=3303 ordering=087f3da4df94e5e6458e682cddb4f5d11cd927cf7aa213ee0e327d447fea08db components=3303 virtual=0 derived=0
+    ma31_test.go:167: MA31EXACT Merkle4 len=682886 object=362575e2da9ac7d1440aea307e22dd100b975fdd9cc8abe0c5cae40763481760 recipe=6c66c8abcc262ec187cad734b9bfefd5f8c2779f7aa8b85b0d65be2f0b68dc33 reachable=3304 ordering=f7595cbf23915f05fc25566ab4f793df71a3b9850d382044f9d56e65e2b9416e components=3304 virtual=0 derived=0
+    ma31_test.go:169: MA31EXACT Tar len=1596928 object=7cbc4fcff81baba8c7d070532758bc53efdf89c20c2c057cd72b5ad175a0d5f3 recipe=c18bd760d49e9c07484cc32af7238ef83141647daa8bd9cbb5ef977a084f906a reachable=6099 ordering=8b7e2b7b22f86ba4c589587008778691b0035149da5e8208514696bbd9078d4a components=6104 virtual=1 derived=2
+    ma31_test.go:170: MA31EXACT TarNonzeroPadding len=1596928 object=815d163f2d48fc39ca4d1cca5aed6baf3d650ea02ba044cd796225da789684ab recipe=789543cfe9af891e0a6423400123ed114a072edace2a211a51bb8d8040c3dd4f reachable=2797 ordering=6fb0323c840fa896894146d91c76eed21d127ea8fc5c076494ef590820a2317d components=6114 virtual=2 derived=1
+    ma31_test.go:172: MA31EXACT source.zst len=1294266 object=9bbdd9970022af05bb6d4218575163e73b345d79707fcc6b970f188426dec7bc recipe=549bbfb074fe5925fdaeaad86a86d9d77cbcdfc571c530bfa91720e1593ad758 reachable=49 ordering=be01d700062ed61df0917a51bc539116a7d350de9195b8683280c3faf18892c2 components=98 virtual=1 derived=1
+    ma31_test.go:172: MA31EXACT engine.zst len=1465674 object=548b6006cc0b38b5cb6ba206ab385878b60e75b734a3a9635e625e395b39571b recipe=a0bab7965f102d306b327fa7e286f21ee4b73db0a87d1a301dc7def9f25f433c reachable=90 ordering=7f7956c0bb879d7b8e3f9629f5cd26e7295ab2104a3ed6d262bee1b4e0d61228 components=90 virtual=0 derived=1
+--- PASS: TestMA31RepresentationParity (2.07s)
+=== RUN   TestMA31ELFReadPartition
+    ma31_test.go:193: MA31EXACT ELF-git.elf boundaries=53 digest=f0ea40375982f759a623e5b2122cbf04b013230d906ffebcc3aac6a3ffa2f50c
+    ma31_test.go:194: MA31IO ELF-git.elf calls=41 bytes=2624
+    ma31_test.go:198: MA31EXACT ELF-git.elf shorter=representation: unsupported version or kind
+    ma31_test.go:193: MA31EXACT ELF-zstd.elf boundaries=40 digest=3ec3f1521d90848a8216ee44e828811d1da3736f5fd32a9eef76f38004db3d36
+    ma31_test.go:194: MA31IO ELF-zstd.elf calls=32 bytes=2048
+    ma31_test.go:198: MA31EXACT ELF-zstd.elf shorter=representation: unsupported version or kind
+    ma31_test.go:193: MA31EXACT ELF-wide boundaries=14046 digest=81bb7ab3362f895f93a89a5375cfb5022d7f408aa00546fdd963a34c26658dd8
+    ma31_test.go:194: MA31IO ELF-wide calls=8194 bytes=524416
+    ma31_test.go:198: MA31EXACT ELF-wide shorter=representation: unsupported version or kind
+--- PASS: TestMA31ELFReadPartition (0.06s)
+=== RUN   TestMA31MerkleScanInput
+    ma31_test.go:224: MA31IO Merkle1 nodes=17784 calls=35570 requested=2668042
+    ma31_test.go:234: MA31EXACT Merkle1 first=628d951001c6d979d23af44180f13879380ae9391f1c99251da6ae9cdca86536 last=c66b355228f820621612cff43e68b1c9707699eba0bb88449fc6ceac9f7d135b nodes=17784
+    ma31_test.go:224: MA31IO Merkle3 nodes=17784 calls=35570 requested=2668042
+    ma31_test.go:234: MA31EXACT Merkle3 first=b6664173d61ce390ac1b430e8cd85fdea5cbec54973aa715e256839c426bafe5 last=c66b355228f820621612cff43e68b1c9707699eba0bb88449fc6ceac9f7d135b nodes=17784
+--- PASS: TestMA31MerkleScanInput (0.16s)
+=== RUN   TestMA31SharedNodeWalk
+--- PASS: TestMA31SharedNodeWalk (0.00s)
+PASS

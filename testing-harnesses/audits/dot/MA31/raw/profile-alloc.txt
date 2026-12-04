@@ -1,0 +1,27 @@
+Type: alloc_space
+Showing nodes accounting for 871.18MB, 98.57% of 883.84MB total
+Dropped 78 nodes (cum <= 4.42MB)
+Showing top 22 nodes out of 52
+      flat  flat%   sum%        cum   cum%
+  136.53MB 15.45% 15.45%   172.53MB 19.52%  zeros3.repReadObject
+  135.54MB 15.34% 30.78%   135.54MB 15.34%  zeros3.(*merkleScan).payload
+   96.68MB 10.94% 41.72%   116.68MB 13.20%  zeros3.scanMerkle
+   70.95MB  8.03% 49.75%   290.49MB 32.87%  zeros3.(*merkleDec).get
+   60.61MB  6.86% 56.61%    60.61MB  6.86%  bytes.Clone (inline)
+   56.51MB  6.39% 63.00%    56.51MB  6.39%  zeros3.merkleKids
+   52.81MB  5.98% 68.98%    52.81MB  5.98%  zeros3.(*repReach).add
+   49.17MB  5.56% 74.54%   410.93MB 46.49%  zeros3.merkleWalk
+   40.80MB  4.62% 79.15%   101.40MB 11.47%  zeros3.repMemSink.Put
+   25.51MB  2.89% 82.04%   418.09MB 47.30%  zeros3.(*repBuilder).encodeMerkle
+   25.50MB  2.89% 84.93%    25.50MB  2.89%  zeros3.init.func18
+   24.85MB  2.81% 87.74%   126.25MB 14.28%  zeros3.(*repBuilder).putBlob
+   19.50MB  2.21% 89.94%    19.50MB  2.21%  zeros3.(*storeRepSource).chunk
+   17.03MB  1.93% 91.87%    17.03MB  1.93%  bytes.growSlice
+   16.50MB  1.87% 93.74%       36MB  4.07%  zeros3.repReadFull
+   10.52MB  1.19% 94.93%    40.85MB  4.62%  zeros3.(*repMerkleBuilder).build
+    9.33MB  1.06% 95.98%     9.83MB  1.11%  zeros3.(*repMerkleBuilder).add
+    7.50MB  0.85% 96.83%    29.80MB  3.37%  zeros3.(*repMerkleBuilder).leaf
+    5.30MB   0.6% 97.43%     5.30MB   0.6%  zeros3.repTestKeys
+       5MB  0.57% 98.00%        5MB  0.57%  fmt.Sprintf
+       4MB  0.45% 98.45%     9.50MB  1.07%  zeros3.repTestMerkleSnapshot.func1
+    1.04MB  0.12% 98.57%    73.18MB  8.28%  zeros3.ma31Merkle

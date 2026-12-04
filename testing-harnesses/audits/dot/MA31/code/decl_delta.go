@@ -32,14 +32,22 @@ func read(path string) map[string]item {
 	for _, d := range f.Decls {
 		p, q := fs.Position(d.Pos()), fs.Position(d.End())
 		key := ""
+		h := sha256.Sum256(bytes.TrimSpace(b[p.Offset:q.Offset]))
 		switch x := d.(type) {
 		case *ast.FuncDecl:
 			key = x.Name.Name
+			if key == "init" {
+				key = fmt.Sprintf("init#%x", h[:8])
+			}
 			if x.Recv != nil {
 				rr := x.Recv.List[0].Type
 				key = string(b[fs.Position(rr.Pos()).Offset:fs.Position(rr.End()).Offset]) + "." + key
 			}
 		case *ast.GenDecl:
+			if x.Tok == token.IMPORT {
+				key = "package/imports"
+				break
+			}
 			var names []string
 			for _, sp := range x.Specs {
 				switch y := sp.(type) {
@@ -58,7 +66,7 @@ func read(path string) map[string]item {
 		if _, dup := result[key]; dup {
 			key += fmt.Sprint("@", p.Line)
 		}
-		result[key] = item{p.Line, q.Line, sha256.Sum256(bytes.TrimSpace(b[p.Offset:q.Offset]))}
+		result[key] = item{p.Line, q.Line, h}
 	}
 	return result
 }

@@ -1,0 +1,78 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -60863,6 +60863,11 @@
+ // merkleKids extracts the positional child identities (16 slots for a branch,
+ // none for a leaf) from a node payload; "" marks an empty slot.
+ func merkleKids(p []byte) ([]string, error) {
++	return merkleParseKids(p, true)
++}
++
++// The initial scan validates shape without retaining intra-record IDs.
++func merkleParseKids(p []byte, keep bool) ([]string, error) {
+ 	if len(p) < 2 {
+ 		return nil, repCorrupt("Merkle short node")
+ 	}
+@@ -60875,7 +60880,10 @@
+ 		}
+ 		bm := binary.BigEndian.Uint16(p[2:])
+ 		q := 4
+-		kids := make([]string, 16)
++		var kids []string
++		if keep {
++			kids = make([]string, 16)
++		}
+ 		for i := 0; i < 16; i++ {
+ 			if bm&(1<<uint(i)) == 0 {
+ 				continue
+@@ -60884,7 +60892,9 @@
+ 			if n <= 0 || l > 64 || uint64(len(p)-q-n) < l {
+ 				return nil, repCorrupt("Merkle bad child id")
+ 			}
+-			kids[i] = string(p[q+n : q+n+int(l)])
++			if keep {
++				kids[i] = string(p[q+n : q+n+int(l)])
++			}
+ 			q += n + int(l)
+ 		}
+ 		if q != len(p) {
+@@ -61119,12 +61129,23 @@
+ 		if err := repReadFullAt(src, pl, p+int64(n)); err != nil {
+ 			return nil, err
+ 		}
+-		if _, err := merkleKids(pl); err != nil {
++		if _, err := merkleParseKids(pl, false); err != nil {
+ 			return nil, fmt.Errorf("%w: %v", errRepUnsupported, err)
+ 		}
++		sum := sha256.Sum256(pl)
++		native := func(tag byte, h merkleHash) string {
++			switch tag {
++			case 3:
++				return string(sum[:])
++			case 4:
++				return string(sum[:16])
++			default:
++				return string(h.sum(pl))
++			}
++		}
+ 		if len(m.nodes) == 0 { // the first record is the root: it names the native hash
+ 			for tag := byte(1); tag <= 4; tag++ {
+-				if h := merkleHashes[tag]; string(h.sum(pl)) == m.root {
++				if h := merkleHashes[tag]; native(tag, h) == m.root {
+ 					m.tag, m.h = tag, h
+ 					break
+ 				}
+@@ -61133,12 +61154,12 @@
+ 				return nil, fmt.Errorf("%w: first Merkle node does not hash to the root under a known function", errRepUnsupported)
+ 			}
+ 		}
+-		id := string(m.h.sum(pl))
++		id := native(m.tag, m.h)
+ 		if _, dup := m.byID[id]; dup {
+ 			return nil, fmt.Errorf("%w: duplicate Merkle node", errRepUnsupported)
+ 		}
+ 		m.byID[id] = int32(len(m.nodes))
+-		m.nodes = append(m.nodes, merkleNode{id: id, sha: sha256.Sum256(pl), off: p + int64(n), ln: int(l)})
++		m.nodes = append(m.nodes, merkleNode{id: id, sha: sum, off: p + int64(n), ln: int(l)})
+ 		p += int64(n) + int64(l)
+ 	}
+ 	if len(m.nodes) == 0 || m.nodes[0].id != m.root {

@@ -129,7 +129,7 @@ if 'elf' in q.features.split(','):
 			edges = append(edges, int64(start), int64(start+length))
 		}
 	}''','''	const batch = 64
-	var stripe [batch * headerSize]byte
+	stripe := make([]byte, min(batch, int(count))*headerSize)
 	for i := int64(0); i < int64(count); {
 		n := min(int64(batch), int64(count)-i)
 		raw := stripe[:n*headerSize]
@@ -237,7 +237,7 @@ if 'preorder' in q.features.split(','):
 		}
 	} else {
 		stack := []string{m.root}''')
-if 'ahead' in q.features.split(','):
+if {'ahead','aheadio'}.intersection(q.features.split(',')):
  once('func scanMerkle(src io.ReaderAt, size int64) (*merkleScan, error) {','''// merkleScanWindow amortizes tiny sequential ReaderAt calls only in the
 // inspection pass. The later DAG visits keep the original random-access source.
 type merkleScanWindow struct {
@@ -276,4 +276,142 @@ func scanMerkle(src io.ReaderAt, size int64) (*merkleScan, error) {''')
 	}''')
  once('ln, _ := src.ReadAt(lb[:], p)', 'ln, _ := read.ReadAt(lb[:], p)')
  once('repReadFullAt(src, pl, p+int64(n))', 'repReadFullAt(read, pl, p+int64(n))')
+if 'aheadio' in q.features.split(','):
+ once('''	read := src
+	if size >= 64<<10 {
+		read = &merkleScanWindow{src: src, size: size, buf: make([]byte, 32<<10)}
+	}''','''	read := src
+	switch src.(type) {
+	case *manifestReaderAt, *os.File:
+		if size >= 64<<10 {
+			read = &merkleScanWindow{src: src, size: size, buf: make([]byte, 32<<10)}
+		}
+	}''')
+if 'fixed' in q.features.split(','):
+ once('\tnodes   map[string][32]byte // every section record of the representation\n','''	nodes   map[string][32]byte // fallback for previously accepted uncommon widths
+	fixed   map[[32]byte][32]byte
+	width   int
+''')
+ once('nodes: map[string][32]byte{}}\n\t// the representation', '''width: int(l)}
+	if len(c.Rep.Indexes) != 0 {
+		switch s.width {
+		case 16, 32:
+			s.fixed = make(map[[32]byte][32]byte)
+		default:
+			s.nodes = make(map[string][32]byte)
+		}
+	}
+	// the representation''')
+ once('''		err := repScanIndex(c.env.Src, x, func(k []byte, t [32]byte) error {
+			id := string(k)
+			if prev, dup := s.nodes[id]; dup && prev != t {
+				return fmt.Errorf("%w: node %x", errRepAmbiguous, k[:min(len(k), 6)])
+			}
+			s.nodes[id] = t
+			return nil
+		})''','''		err := repScanIndex(c.env.Src, x, func(k []byte, t [32]byte) error {
+			if s.fixed != nil {
+				var id [32]byte
+				copy(id[:], k)
+				if prev, dup := s.fixed[id]; dup && prev != t {
+					return fmt.Errorf("%w: node %x", errRepAmbiguous, k[:min(len(k), 6)])
+				}
+				s.fixed[id] = t
+			} else {
+				id := string(k)
+				if prev, dup := s.nodes[id]; dup && prev != t {
+					return fmt.Errorf("%w: node %x", errRepAmbiguous, k[:min(len(k), 6)])
+				}
+				s.nodes[id] = t
+			}
+			return nil
+		})''')
+ once('if t, ok := s.nodes[id]; ok {','if t, ok := s.indexedNode(id); ok {')
+ at='func (s *merkleDec) get'
+ if 'dec' in q.features.split(','):
+  at='func (s *merkleDec) component'
+ once(at,'''func (s *merkleDec) indexedNode(id string) ([32]byte, bool) {
+	if s.fixed != nil {
+		if len(id) != s.width {
+			return [32]byte{}, false
+		}
+		var key [32]byte
+		copy(key[:], id)
+		v, ok := s.fixed[key]
+		return v, ok
+	}
+	v, ok := s.nodes[id]
+	return v, ok
+}
+
+'''+at)
+ once('''	if len(s.nodes) > 1 { // the sections name every node: read them in physical order
+		ids := make([][32]byte, 0, len(s.nodes))
+		for _, sum := range s.nodes {
+			ids = append(ids, sum)
+		}
+		c.prefetchSet(ids)
+	}''','''	n := len(s.nodes) + len(s.fixed)
+	if n > 1 { // the sections name every node: read them in physical order
+		ids := make([][32]byte, 0, n)
+		for _, sum := range s.nodes {
+			ids = append(ids, sum)
+		}
+		for _, sum := range s.fixed {
+			ids = append(ids, sum)
+		}
+		c.prefetchSet(ids)
+	}''')
+if 'scratch' in q.features.split(','):
+ once('''	src   io.ReaderAt
+	tag   byte
+	h     merkleHash''','''	src   io.ReaderAt
+	buf   []byte // builder-local payload view; no view survives a subsequent read
+	tag   byte
+	h     merkleHash''')
+ once('''func (m *merkleScan) payload(i int32) ([]byte, error) {
+	n := &m.nodes[i]
+	p := make([]byte, n.ln)''','''const merkleScratchLimit = 64 << 10
+
+func (m *merkleScan) payload(i int32) ([]byte, error) {
+	n := &m.nodes[i]
+	var p []byte
+	if n.ln <= merkleScratchLimit {
+		if cap(m.buf) < n.ln {
+			m.buf = make([]byte, min(merkleScratchLimit, max(n.ln, 2*cap(m.buf))))
+		}
+		p = m.buf[:n.ln]
+	} else {
+		p = make([]byte, n.ln)
+	}''')
+ once('''func (m *merkleScan) get(id string) ([]byte, []string, error) {
+	i, ok := m.byID[id]
+	if !ok {
+		return nil, nil, fmt.Errorf("%w: native node %x is not in the snapshot", errRepMissing, id[:min(len(id), 6)])
+	}
+	p, err := m.payload(i)
+	if err != nil {
+		return nil, nil, err
+	}
+	kids, err := merkleKids(p)
+	return p, kids, err
+}''','''func (m *merkleScan) children(id string) ([]string, error) {
+	i, ok := m.byID[id]
+	if !ok {
+		return nil, fmt.Errorf("%w: native node %x is not in the snapshot", errRepMissing, id[:min(len(id), 6)])
+	}
+	p, err := m.payload(i)
+	if err != nil {
+		return nil, err
+	}
+	// Child strings are copies; the payload is not part of this API.
+	return merkleKids(p)
+}''')
+ once('_, kids, err := m.get(id)', 'kids, err := m.children(id)')
+ once('''		return nil, fmt.Errorf("%w: Merkle snapshot has no root node", errRepUnsupported)
+	}''','''		return nil, fmt.Errorf("%w: Merkle snapshot has no root node", errRepUnsupported)
+	}
+	if cap(buf) <= merkleScratchLimit {
+		m.buf = buf
+	}''')
 print(s,end='')

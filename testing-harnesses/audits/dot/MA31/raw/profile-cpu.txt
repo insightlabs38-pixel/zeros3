@@ -1,0 +1,27 @@
+Type: cpu
+Duration: 1.48s, Total samples = 1830ms (123.24%)
+Showing nodes accounting for 1260ms, 68.85% of 1830ms total
+Showing top 22 nodes out of 283
+      flat  flat%   sum%        cum   cum%
+     380ms 20.77% 20.77%      380ms 20.77%  crypto/internal/fips140/sha256.blockSHANI
+     140ms  7.65% 28.42%      140ms  7.65%  runtime.memclrNoHeapPointers
+     110ms  6.01% 34.43%      110ms  6.01%  runtime.memmove
+      60ms  3.28% 37.70%       60ms  3.28%  runtime.madvise
+      60ms  3.28% 40.98%      110ms  6.01%  runtime.tryDeferToSpanScan
+      50ms  2.73% 43.72%      100ms  5.46%  runtime.mallocgcSmallNoScanSC4
+      50ms  2.73% 46.45%       70ms  3.83%  runtime.mapaccess2
+      50ms  2.73% 49.18%       80ms  4.37%  runtime.mapaccess2_faststr
+      40ms  2.19% 51.37%       40ms  2.19%  internal/runtime/maps.ctrlGroup.matchH2 (inline)
+      30ms  1.64% 53.01%       90ms  4.92%  internal/runtime/maps.(*table).uncheckedPutSlot
+      30ms  1.64% 54.64%       30ms  1.64%  runtime.heapArenaOf (inline)
+      30ms  1.64% 56.28%      210ms 11.48%  runtime.mallocgcSmallNoscan
+      30ms  1.64% 57.92%      180ms  9.84%  runtime.mapassign_faststr
+      30ms  1.64% 59.56%       30ms  1.64%  runtime.step
+      30ms  1.64% 61.20%      100ms  5.46%  zeros3.(*storeRepSource).ReadAt
+      20ms  1.09% 62.30%      410ms 22.40%  crypto/internal/fips140/sha256.(*Digest).Write
+      20ms  1.09% 63.39%       20ms  1.09%  internal/runtime/atomic.(*Uint64).CompareAndSwap
+      20ms  1.09% 64.48%       20ms  1.09%  internal/runtime/atomic.(*UnsafePointer).Load (inline)
+      20ms  1.09% 65.57%       20ms  1.09%  internal/runtime/maps.MemHash
+      20ms  1.09% 66.67%       80ms  4.37%  runtime.(*mcentral).cacheSpan
+      20ms  1.09% 67.76%       20ms  1.09%  runtime.(*spanInlineMarkBits).init
+      20ms  1.09% 68.85%       20ms  1.09%  runtime.futex
