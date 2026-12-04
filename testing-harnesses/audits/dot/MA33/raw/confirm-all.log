@@ -1,0 +1,180 @@
+
+=== FILE confirm-stock-1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA33Archive/stream/curl         	       2	 147409684 ns/op	 162.97 MB/s	 137534000 cpu-ns/op	  796304 B/op	    1960 allocs/op
+BenchmarkMA33Archive/memory/curl         	       1	 199016771 ns/op	 120.71 MB/s	 199013000 cpu-ns/op	165615768 B/op	    4164 allocs/op
+BenchmarkMA33Archive/stream/lua          	      30	   7250064 ns/op	 192.09 MB/s	   7249200 cpu-ns/op	  153720 B/op	     158 allocs/op
+BenchmarkMA33Archive/memory/lua          	      30	   8282846 ns/op	 168.14 MB/s	   8281333 cpu-ns/op	10077071 B/op	     369 allocs/op
+BenchmarkMA33Archive/stream/nginx        	       7	  27739407 ns/op	 284.67 MB/s	  27727571 cpu-ns/op	  327824 B/op	     652 allocs/op
+BenchmarkMA33Archive/memory/nginx        	       6	  30357157 ns/op	 260.12 MB/s	  30342500 cpu-ns/op	53418096 B/op	    1463 allocs/op
+PASS
+
+=== FILE confirm-stock-2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA33Archive/stream/curl         	       2	 102958484 ns/op	 233.33 MB/s	  99770000 cpu-ns/op	  796304 B/op	    1960 allocs/op
+BenchmarkMA33Archive/memory/curl         	       1	 204451321 ns/op	 117.50 MB/s	 193471000 cpu-ns/op	165615768 B/op	    4164 allocs/op
+BenchmarkMA33Archive/stream/lua          	      32	   6831847 ns/op	 203.85 MB/s	   6832781 cpu-ns/op	  153720 B/op	     158 allocs/op
+BenchmarkMA33Archive/memory/lua          	      32	   7110063 ns/op	 195.87 MB/s	   7108688 cpu-ns/op	10077071 B/op	     369 allocs/op
+BenchmarkMA33Archive/stream/nginx        	       7	  27044387 ns/op	 291.99 MB/s	  27042429 cpu-ns/op	  327824 B/op	     652 allocs/op
+BenchmarkMA33Archive/memory/nginx        	       7	  29710619 ns/op	 265.78 MB/s	  29702286 cpu-ns/op	53418096 B/op	    1463 allocs/op
+PASS
+
+=== FILE confirm-stock-3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA33Archive/stream/curl         	       3	  82392977 ns/op	 291.57 MB/s	  82398667 cpu-ns/op	  795640 B/op	    1958 allocs/op
+BenchmarkMA33Archive/memory/curl         	       2	 109104674 ns/op	 220.18 MB/s	 109110000 cpu-ns/op	165615776 B/op	    4164 allocs/op
+BenchmarkMA33Archive/stream/lua          	      31	   6816884 ns/op	 204.29 MB/s	   6816323 cpu-ns/op	  153720 B/op	     158 allocs/op
+BenchmarkMA33Archive/memory/lua          	      31	   6944446 ns/op	 200.54 MB/s	   6944290 cpu-ns/op	10077072 B/op	     369 allocs/op
+BenchmarkMA33Archive/stream/nginx        	       7	  26851715 ns/op	 294.08 MB/s	  26843000 cpu-ns/op	  327824 B/op	     652 allocs/op
+BenchmarkMA33Archive/memory/nginx        	       7	  28762634 ns/op	 274.54 MB/s	  28762143 cpu-ns/op	53418096 B/op	    1463 allocs/op
+PASS
+
+=== FILE confirm-stock-4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA33Archive/stream/curl         	       3	  83086959 ns/op	 289.13 MB/s	  83090667 cpu-ns/op	  795640 B/op	    1958 allocs/op
+BenchmarkMA33Archive/memory/curl         	       2	 102549740 ns/op	 234.26 MB/s	 102536000 cpu-ns/op	165615776 B/op	    4164 allocs/op
+BenchmarkMA33Archive/stream/lua          	      31	   9454741 ns/op	 147.30 MB/s	   8686387 cpu-ns/op	  153720 B/op	     158 allocs/op
+BenchmarkMA33Archive/memory/lua          	      19	  10194209 ns/op	 136.61 MB/s	  10172421 cpu-ns/op	10077071 B/op	     369 allocs/op
+BenchmarkMA33Archive/stream/nginx        	       7	  29066626 ns/op	 271.67 MB/s	  29052429 cpu-ns/op	  327824 B/op	     652 allocs/op
+BenchmarkMA33Archive/memory/nginx        	       6	  34741572 ns/op	 227.29 MB/s	  34772333 cpu-ns/op	53418096 B/op	    1463 allocs/op
+PASS
+
+=== FILE confirm-stock-5.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA33Archive/stream/curl         	       3	  88058807 ns/op	 272.81 MB/s	  88065667 cpu-ns/op	  795640 B/op	    1958 allocs/op
+BenchmarkMA33Archive/memory/curl         	       1	 323890901 ns/op	  74.17 MB/s	 296751000 cpu-ns/op	165615768 B/op	    4164 allocs/op
+BenchmarkMA33Archive/stream/lua          	      28	   7302947 ns/op	 190.70 MB/s	   7299107 cpu-ns/op	  153720 B/op	     158 allocs/op
+BenchmarkMA33Archive/memory/lua          	      31	   7403716 ns/op	 188.10 MB/s	   7393452 cpu-ns/op	10077071 B/op	     369 allocs/op
+BenchmarkMA33Archive/stream/nginx        	       7	  27598398 ns/op	 286.12 MB/s	  27600714 cpu-ns/op	  327824 B/op	     652 allocs/op
+BenchmarkMA33Archive/memory/nginx        	       6	  31752753 ns/op	 248.69 MB/s	  31752167 cpu-ns/op	53418096 B/op	    1463 allocs/op
+PASS
+
+=== FILE confirm-core-1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA33Archive/stream/curl         	       3	  73874151 ns/op	 325.19 MB/s	  73879333 cpu-ns/op	  303664 B/op	    1185 allocs/op
+BenchmarkMA33Archive/memory/curl         	       2	 131914686 ns/op	 182.11 MB/s	 131905000 cpu-ns/op	165123800 B/op	    3391 allocs/op
+BenchmarkMA33Archive/stream/lua          	      31	   6585882 ns/op	 211.46 MB/s	   6586548 cpu-ns/op	  120072 B/op	     105 allocs/op
+BenchmarkMA33Archive/memory/lua          	      32	   7119618 ns/op	 195.61 MB/s	   7119281 cpu-ns/op	10043424 B/op	     316 allocs/op
+BenchmarkMA33Archive/stream/nginx        	       8	  22985004 ns/op	 343.55 MB/s	  22946625 cpu-ns/op	  168000 B/op	     399 allocs/op
+BenchmarkMA33Archive/memory/nginx        	       6	  31092114 ns/op	 253.97 MB/s	  31092500 cpu-ns/op	53258272 B/op	    1210 allocs/op
+PASS
+
+=== FILE confirm-core-2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA33Archive/stream/curl         	       3	  70228878 ns/op	 342.07 MB/s	  70228000 cpu-ns/op	  303664 B/op	    1185 allocs/op
+BenchmarkMA33Archive/memory/curl         	       2	 103801166 ns/op	 231.43 MB/s	 103807500 cpu-ns/op	165123800 B/op	    3391 allocs/op
+BenchmarkMA33Archive/stream/lua          	      33	   9566111 ns/op	 145.58 MB/s	   8654606 cpu-ns/op	  120072 B/op	     105 allocs/op
+BenchmarkMA33Archive/memory/lua          	      22	   8867397 ns/op	 157.05 MB/s	   8867727 cpu-ns/op	10043423 B/op	     316 allocs/op
+BenchmarkMA33Archive/stream/nginx        	       8	  22793710 ns/op	 346.44 MB/s	  22737500 cpu-ns/op	  168000 B/op	     399 allocs/op
+BenchmarkMA33Archive/memory/nginx        	       6	  30286558 ns/op	 260.73 MB/s	  30283333 cpu-ns/op	53258272 B/op	    1210 allocs/op
+PASS
+
+=== FILE confirm-core-3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA33Archive/stream/curl         	       2	  98233212 ns/op	 244.55 MB/s	  98258500 cpu-ns/op	  304328 B/op	    1187 allocs/op
+BenchmarkMA33Archive/memory/curl         	       2	 130190570 ns/op	 184.52 MB/s	 130119000 cpu-ns/op	165123800 B/op	    3391 allocs/op
+BenchmarkMA33Archive/stream/lua          	      33	   6763280 ns/op	 205.91 MB/s	   6745182 cpu-ns/op	  120072 B/op	     105 allocs/op
+BenchmarkMA33Archive/memory/lua          	      32	   7245164 ns/op	 192.22 MB/s	   7095094 cpu-ns/op	10043424 B/op	     316 allocs/op
+BenchmarkMA33Archive/stream/nginx        	       8	  24109037 ns/op	 327.54 MB/s	  24049500 cpu-ns/op	  168000 B/op	     399 allocs/op
+BenchmarkMA33Archive/memory/nginx        	       7	  29574130 ns/op	 267.01 MB/s	  29571857 cpu-ns/op	53258272 B/op	    1210 allocs/op
+PASS
+
+=== FILE confirm-core-4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA33Archive/stream/curl         	       2	 114287218 ns/op	 210.20 MB/s	 103948500 cpu-ns/op	  304328 B/op	    1187 allocs/op
+BenchmarkMA33Archive/memory/curl         	       2	 134984400 ns/op	 177.97 MB/s	 134849500 cpu-ns/op	165123800 B/op	    3391 allocs/op
+BenchmarkMA33Archive/stream/lua          	      31	   6759461 ns/op	 206.03 MB/s	   6759935 cpu-ns/op	  120072 B/op	     105 allocs/op
+BenchmarkMA33Archive/memory/lua          	      31	   7117782 ns/op	 195.66 MB/s	   7117968 cpu-ns/op	10043423 B/op	     316 allocs/op
+BenchmarkMA33Archive/stream/nginx        	       8	  23221429 ns/op	 340.06 MB/s	  23221875 cpu-ns/op	  168000 B/op	     399 allocs/op
+BenchmarkMA33Archive/memory/nginx        	       6	  31545990 ns/op	 250.32 MB/s	  31532000 cpu-ns/op	53258272 B/op	    1210 allocs/op
+PASS
+
+=== FILE confirm-core-5.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA33Archive/stream/curl         	       3	  75454728 ns/op	 318.38 MB/s	  75452000 cpu-ns/op	  303664 B/op	    1185 allocs/op
+BenchmarkMA33Archive/memory/curl         	       2	 107824468 ns/op	 222.80 MB/s	 107807500 cpu-ns/op	165123800 B/op	    3391 allocs/op
+BenchmarkMA33Archive/stream/lua          	      32	   6573897 ns/op	 211.84 MB/s	   6571031 cpu-ns/op	  120072 B/op	     105 allocs/op
+BenchmarkMA33Archive/memory/lua          	      31	  11573166 ns/op	 120.33 MB/s	  10774258 cpu-ns/op	10043422 B/op	     316 allocs/op
+BenchmarkMA33Archive/stream/nginx        	       8	  22823724 ns/op	 345.98 MB/s	  22824250 cpu-ns/op	  168000 B/op	     399 allocs/op
+BenchmarkMA33Archive/memory/nginx        	       6	  33154244 ns/op	 238.18 MB/s	  33152167 cpu-ns/op	53258272 B/op	    1210 allocs/op
+PASS
+
+=== FILE confirm-plus-contiguous-1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA33Archive/stream/curl         	       3	  72113792 ns/op	 333.13 MB/s	  72150000 cpu-ns/op	  303664 B/op	    1185 allocs/op
+BenchmarkMA33Archive/memory/curl         	       2	 115201217 ns/op	 208.53 MB/s	 115198500 cpu-ns/op	165122568 B/op	    3389 allocs/op
+BenchmarkMA33Archive/stream/lua          	      26	   7489722 ns/op	 185.94 MB/s	   7490077 cpu-ns/op	  120072 B/op	     105 allocs/op
+BenchmarkMA33Archive/memory/lua          	      31	   7718018 ns/op	 180.44 MB/s	   7662677 cpu-ns/op	10042190 B/op	     314 allocs/op
+BenchmarkMA33Archive/stream/nginx        	       8	  24919465 ns/op	 316.88 MB/s	  24906250 cpu-ns/op	  168000 B/op	     399 allocs/op
+BenchmarkMA33Archive/memory/nginx        	       6	  31056313 ns/op	 254.27 MB/s	  31056167 cpu-ns/op	53257040 B/op	    1208 allocs/op
+PASS
+
+=== FILE confirm-plus-contiguous-2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA33Archive/stream/curl         	       3	  73606361 ns/op	 326.37 MB/s	  73596333 cpu-ns/op	  303664 B/op	    1185 allocs/op
+BenchmarkMA33Archive/memory/curl         	       2	 107847220 ns/op	 222.75 MB/s	 107807000 cpu-ns/op	165122568 B/op	    3389 allocs/op
+BenchmarkMA33Archive/stream/lua          	      33	   6647539 ns/op	 209.50 MB/s	   6647273 cpu-ns/op	  120072 B/op	     105 allocs/op
+BenchmarkMA33Archive/memory/lua          	      30	  16655926 ns/op	  83.61 MB/s	  15490933 cpu-ns/op	10042191 B/op	     314 allocs/op
+BenchmarkMA33Archive/stream/nginx        	       8	  23374577 ns/op	 337.83 MB/s	  23300625 cpu-ns/op	  168000 B/op	     399 allocs/op
+BenchmarkMA33Archive/memory/nginx        	       5	  36776551 ns/op	 214.72 MB/s	  36778000 cpu-ns/op	53257040 B/op	    1208 allocs/op
+PASS
+
+=== FILE confirm-plus-contiguous-3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA33Archive/stream/curl         	       3	  73473011 ns/op	 326.96 MB/s	  73476667 cpu-ns/op	  303664 B/op	    1185 allocs/op
+BenchmarkMA33Archive/memory/curl         	       2	 116511150 ns/op	 206.19 MB/s	 116557500 cpu-ns/op	165122568 B/op	    3389 allocs/op
+BenchmarkMA33Archive/stream/lua          	      32	   7559138 ns/op	 184.23 MB/s	   7559812 cpu-ns/op	  120072 B/op	     105 allocs/op
+BenchmarkMA33Archive/memory/lua          	      31	   7334397 ns/op	 189.88 MB/s	   7324613 cpu-ns/op	10042192 B/op	     314 allocs/op
+BenchmarkMA33Archive/stream/nginx        	       6	  36716470 ns/op	 215.07 MB/s	  31675000 cpu-ns/op	  168000 B/op	     399 allocs/op
+BenchmarkMA33Archive/memory/nginx        	       4	  50075079 ns/op	 157.69 MB/s	  50067500 cpu-ns/op	53257040 B/op	    1208 allocs/op
+PASS
+
+=== FILE confirm-plus-contiguous-4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA33Archive/stream/curl         	       3	  74013743 ns/op	 324.58 MB/s	  74045333 cpu-ns/op	  303664 B/op	    1185 allocs/op
+BenchmarkMA33Archive/memory/curl         	       2	 124745958 ns/op	 192.58 MB/s	 124683500 cpu-ns/op	165122568 B/op	    3389 allocs/op
+BenchmarkMA33Archive/stream/lua          	      31	   6642064 ns/op	 209.67 MB/s	   6630387 cpu-ns/op	  120072 B/op	     105 allocs/op
+BenchmarkMA33Archive/memory/lua          	      31	   7041272 ns/op	 197.78 MB/s	   7041516 cpu-ns/op	10042192 B/op	     314 allocs/op
+BenchmarkMA33Archive/stream/nginx        	       8	  22711257 ns/op	 347.69 MB/s	  22712250 cpu-ns/op	  168000 B/op	     399 allocs/op
+BenchmarkMA33Archive/memory/nginx        	       7	  29421889 ns/op	 268.39 MB/s	  29411000 cpu-ns/op	53257040 B/op	    1208 allocs/op
+PASS
+
+=== FILE confirm-plus-contiguous-5.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA33Archive/stream/curl         	       3	  73232140 ns/op	 328.04 MB/s	  73218333 cpu-ns/op	  303664 B/op	    1185 allocs/op
+BenchmarkMA33Archive/memory/curl         	       2	 128150828 ns/op	 187.46 MB/s	 128157000 cpu-ns/op	165122568 B/op	    3389 allocs/op
+BenchmarkMA33Archive/stream/lua          	      33	   6498583 ns/op	 214.30 MB/s	   6498697 cpu-ns/op	  120072 B/op	     105 allocs/op
+BenchmarkMA33Archive/memory/lua          	      31	   7115485 ns/op	 195.72 MB/s	   7115710 cpu-ns/op	10042191 B/op	     314 allocs/op
+BenchmarkMA33Archive/stream/nginx        	       9	  22392618 ns/op	 352.64 MB/s	  22381000 cpu-ns/op	  168000 B/op	     399 allocs/op
+BenchmarkMA33Archive/memory/nginx        	       6	  35724840 ns/op	 221.04 MB/s	  34953667 cpu-ns/op	53257040 B/op	    1208 allocs/op
+PASS

@@ -1,0 +1,150 @@
+
+=== FILE native-stock-1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA33Writer/lua   	      52	   3808167 ns/op	  98.24 MB/s	   3808442 cpu-ns/op	  162704 B/op	      81 allocs/op
+BenchmarkMA33Writer/nginx 	      15	  13470682 ns/op	  94.39 MB/s	  13472733 cpu-ns/op	  190160 B/op	     279 allocs/op
+BenchmarkMA33NativeEncode/lua         	       2	 105871486 ns/op	  13.15 MB/s	 105863500 cpu-ns/op	 2809960 B/op	    1037 allocs/op
+BenchmarkMA33NativeEncode/nginx       	       1	 587501203 ns/op	  13.44 MB/s	 559918000 cpu-ns/op	 5942432 B/op	    7101 allocs/op
+PASS
+
+=== FILE native-stock-2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA33Writer/lua   	      51	   3758905 ns/op	  99.52 MB/s	   3758804 cpu-ns/op	  162704 B/op	      81 allocs/op
+BenchmarkMA33Writer/nginx 	      15	  13287998 ns/op	  95.69 MB/s	  13287733 cpu-ns/op	  190160 B/op	     279 allocs/op
+BenchmarkMA33NativeEncode/lua         	       2	 112390837 ns/op	  12.39 MB/s	 112415500 cpu-ns/op	 2809960 B/op	    1037 allocs/op
+BenchmarkMA33NativeEncode/nginx       	       1	 553040369 ns/op	  14.28 MB/s	 531156000 cpu-ns/op	 5942448 B/op	    7101 allocs/op
+PASS
+
+=== FILE native-stock-3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA33Writer/lua   	      54	   5654994 ns/op	  66.15 MB/s	   5142074 cpu-ns/op	  162704 B/op	      81 allocs/op
+BenchmarkMA33Writer/nginx 	      15	  13002276 ns/op	  97.79 MB/s	  13004867 cpu-ns/op	  190160 B/op	     279 allocs/op
+BenchmarkMA33NativeEncode/lua         	       2	 105520726 ns/op	  13.20 MB/s	 105217500 cpu-ns/op	 2809968 B/op	    1037 allocs/op
+BenchmarkMA33NativeEncode/nginx       	       1	 454782420 ns/op	  17.36 MB/s	 454490000 cpu-ns/op	 5942432 B/op	    7101 allocs/op
+PASS
+
+=== FILE native-stock-4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA33Writer/lua   	      49	   4657396 ns/op	  80.32 MB/s	   4656571 cpu-ns/op	  162704 B/op	      81 allocs/op
+BenchmarkMA33Writer/nginx 	      15	  13809795 ns/op	  92.07 MB/s	  13808467 cpu-ns/op	  190161 B/op	     279 allocs/op
+BenchmarkMA33NativeEncode/lua         	       2	 109346353 ns/op	  12.74 MB/s	 109362500 cpu-ns/op	 2809960 B/op	    1037 allocs/op
+BenchmarkMA33NativeEncode/nginx       	       1	 474610131 ns/op	  16.64 MB/s	 474489000 cpu-ns/op	 5942448 B/op	    7101 allocs/op
+PASS
+
+=== FILE native-stock-5.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA33Writer/lua   	      48	   3791748 ns/op	  98.66 MB/s	   3792333 cpu-ns/op	  162704 B/op	      81 allocs/op
+BenchmarkMA33Writer/nginx 	      15	  13117852 ns/op	  96.93 MB/s	  13119867 cpu-ns/op	  190160 B/op	     279 allocs/op
+BenchmarkMA33NativeEncode/lua         	       2	 108621526 ns/op	  12.82 MB/s	 108588500 cpu-ns/op	 2809968 B/op	    1037 allocs/op
+BenchmarkMA33NativeEncode/nginx       	       1	 549770992 ns/op	  14.36 MB/s	 523623000 cpu-ns/op	 5942432 B/op	    7101 allocs/op
+PASS
+
+=== FILE native-core-1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA33Writer/lua   	      73	   2930562 ns/op	 127.65 MB/s	   2930315 cpu-ns/op	  162704 B/op	      81 allocs/op
+BenchmarkMA33Writer/nginx 	      21	   9695899 ns/op	 131.14 MB/s	   9697286 cpu-ns/op	  190160 B/op	     279 allocs/op
+BenchmarkMA33NativeEncode/lua         	       2	 141736173 ns/op	   9.83 MB/s	 133958000 cpu-ns/op	 2776312 B/op	     984 allocs/op
+BenchmarkMA33NativeEncode/nginx       	       1	 455184466 ns/op	  17.35 MB/s	 455181000 cpu-ns/op	 5782624 B/op	    6848 allocs/op
+PASS
+
+=== FILE native-core-2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA33Writer/lua   	      73	   2909762 ns/op	 128.57 MB/s	   2909699 cpu-ns/op	  162704 B/op	      81 allocs/op
+BenchmarkMA33Writer/nginx 	      22	  10141795 ns/op	 125.37 MB/s	  10139273 cpu-ns/op	  190161 B/op	     279 allocs/op
+BenchmarkMA33NativeEncode/lua         	       2	 101423680 ns/op	  13.73 MB/s	 101422000 cpu-ns/op	 2776320 B/op	     984 allocs/op
+BenchmarkMA33NativeEncode/nginx       	       1	 436632922 ns/op	  18.09 MB/s	 436601000 cpu-ns/op	 5782624 B/op	    6848 allocs/op
+PASS
+
+=== FILE native-core-3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA33Writer/lua   	      68	   3000371 ns/op	 124.68 MB/s	   3000279 cpu-ns/op	  162704 B/op	      81 allocs/op
+BenchmarkMA33Writer/nginx 	      20	  10039472 ns/op	 126.65 MB/s	  10032050 cpu-ns/op	  190160 B/op	     279 allocs/op
+BenchmarkMA33NativeEncode/lua         	       2	 154983021 ns/op	   8.99 MB/s	 140154000 cpu-ns/op	 2776320 B/op	     984 allocs/op
+BenchmarkMA33NativeEncode/nginx       	       1	 467526133 ns/op	  16.89 MB/s	 467367000 cpu-ns/op	 5782608 B/op	    6848 allocs/op
+PASS
+
+=== FILE native-core-4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA33Writer/lua   	      73	   2943866 ns/op	 127.08 MB/s	   2944151 cpu-ns/op	  162704 B/op	      81 allocs/op
+BenchmarkMA33Writer/nginx 	      19	  10665192 ns/op	 119.22 MB/s	  10664895 cpu-ns/op	  190160 B/op	     279 allocs/op
+BenchmarkMA33NativeEncode/lua         	       2	 101068038 ns/op	  13.78 MB/s	 101076500 cpu-ns/op	 2776320 B/op	     984 allocs/op
+BenchmarkMA33NativeEncode/nginx       	       1	 572563423 ns/op	  13.79 MB/s	 535954000 cpu-ns/op	 5782624 B/op	    6848 allocs/op
+PASS
+
+=== FILE native-core-5.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA33Writer/lua   	      70	   3171043 ns/op	 117.97 MB/s	   3162743 cpu-ns/op	  162704 B/op	      81 allocs/op
+BenchmarkMA33Writer/nginx 	      20	  10760510 ns/op	 118.17 MB/s	  10762200 cpu-ns/op	  190160 B/op	     279 allocs/op
+BenchmarkMA33NativeEncode/lua         	       2	 107627414 ns/op	  12.94 MB/s	 107628500 cpu-ns/op	 2776320 B/op	     984 allocs/op
+BenchmarkMA33NativeEncode/nginx       	       1	 491255372 ns/op	  16.07 MB/s	 491131000 cpu-ns/op	 5782624 B/op	    6848 allocs/op
+PASS
+
+=== FILE native-plus-contiguous-1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA33Writer/lua   	      73	   5457750 ns/op	  68.54 MB/s	   5019986 cpu-ns/op	  162704 B/op	      81 allocs/op
+BenchmarkMA33Writer/nginx 	      21	  10388029 ns/op	 122.40 MB/s	  10354000 cpu-ns/op	  190160 B/op	     279 allocs/op
+BenchmarkMA33NativeEncode/lua         	       2	 103477427 ns/op	  13.46 MB/s	 103492500 cpu-ns/op	 2776320 B/op	     984 allocs/op
+BenchmarkMA33NativeEncode/nginx       	       1	 452253294 ns/op	  17.46 MB/s	 451993000 cpu-ns/op	 5782608 B/op	    6848 allocs/op
+PASS
+
+=== FILE native-plus-contiguous-2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA33Writer/lua   	      68	   3126235 ns/op	 119.66 MB/s	   3126632 cpu-ns/op	  162704 B/op	      81 allocs/op
+BenchmarkMA33Writer/nginx 	      18	  10023846 ns/op	 126.85 MB/s	  10027056 cpu-ns/op	  190160 B/op	     279 allocs/op
+BenchmarkMA33NativeEncode/lua         	       2	 100377205 ns/op	  13.87 MB/s	 100379500 cpu-ns/op	 2776312 B/op	     984 allocs/op
+BenchmarkMA33NativeEncode/nginx       	       1	 443441858 ns/op	  17.81 MB/s	 443353000 cpu-ns/op	 5782624 B/op	    6848 allocs/op
+PASS
+
+=== FILE native-plus-contiguous-3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA33Writer/lua   	      74	   2999151 ns/op	 124.73 MB/s	   2999541 cpu-ns/op	  162704 B/op	      81 allocs/op
+BenchmarkMA33Writer/nginx 	      21	  10023277 ns/op	 126.86 MB/s	  10024762 cpu-ns/op	  190160 B/op	     279 allocs/op
+BenchmarkMA33NativeEncode/lua         	       2	 102246046 ns/op	  13.62 MB/s	 102258000 cpu-ns/op	 2776320 B/op	     984 allocs/op
+BenchmarkMA33NativeEncode/nginx       	       1	 469343452 ns/op	  16.82 MB/s	 469007000 cpu-ns/op	 5782624 B/op	    6848 allocs/op
+PASS
+
+=== FILE native-plus-contiguous-4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA33Writer/lua   	      72	   2950355 ns/op	 126.80 MB/s	   2950444 cpu-ns/op	  162704 B/op	      81 allocs/op
+BenchmarkMA33Writer/nginx 	      21	  13318568 ns/op	  95.47 MB/s	  12378000 cpu-ns/op	  190161 B/op	     279 allocs/op
+BenchmarkMA33NativeEncode/lua         	       2	 106455243 ns/op	  13.08 MB/s	 106453000 cpu-ns/op	 2776320 B/op	     984 allocs/op
+BenchmarkMA33NativeEncode/nginx       	       1	 440634843 ns/op	  17.92 MB/s	 440550000 cpu-ns/op	 5782608 B/op	    6848 allocs/op
+PASS
+
+=== FILE native-plus-contiguous-5.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA33Writer/lua   	      72	   3032276 ns/op	 123.37 MB/s	   3032181 cpu-ns/op	  162704 B/op	      81 allocs/op
+BenchmarkMA33Writer/nginx 	      21	   9907750 ns/op	 128.34 MB/s	   9911381 cpu-ns/op	  190160 B/op	     279 allocs/op
+BenchmarkMA33NativeEncode/lua         	       2	 104987023 ns/op	  13.26 MB/s	 104946000 cpu-ns/op	 2776312 B/op	     984 allocs/op
+BenchmarkMA33NativeEncode/nginx       	       1	 468058345 ns/op	  16.87 MB/s	 467851000 cpu-ns/op	 5782624 B/op	    6848 allocs/op
+PASS

@@ -1,0 +1,13 @@
+candidate	benchmark	pairs	stock_ns	new_ns	ns_paired_pct	faster_pairs	stock_B	new_B	stock_allocs	new_allocs	cpu_paired_pct	cpu_faster_pairs
+core	BenchmarkMA33Archive/memory/curl	5	199016771.000	130190570.000	-33.72	3	165615768	165123800	4164	3391	-33.72	3
+core	BenchmarkMA33Archive/memory/lua	5	7403716.000	7245164.000	4.33	2	10077071	10043423	369	316	2.17	2
+core	BenchmarkMA33Archive/memory/nginx	5	30357157.000	31092114.000	2.42	1	53418096	53258272	1463	1210	2.47	1
+core	BenchmarkMA33Archive/stream/curl	5	88058807.000	75454728.000	-14.31	3	795640	303664	1958	1185	-14.32	3
+core	BenchmarkMA33Archive/stream/lua	5	7250064.000	6759461.000	-9.16	4	153720	120072	158	105	-9.14	4
+core	BenchmarkMA33Archive/stream/nginx	5	27598398.000	22985004.000	-17.14	5	327824	168000	652	399	-17.24	5
+plus-contiguous	BenchmarkMA33Archive/memory/curl	5	199016771.000	116511150.000	-42.11	3	165615768	165122568	4164	3389	-42.12	3
+plus-contiguous	BenchmarkMA33Archive/memory/lua	5	7403716.000	7334397.000	-3.89	3	10077071	10042191	369	314	-3.76	3
+plus-contiguous	BenchmarkMA33Archive/memory/nginx	5	30357157.000	35724840.000	12.51	1	53418096	53257040	1463	1208	10.08	1
+plus-contiguous	BenchmarkMA33Archive/stream/curl	5	88058807.000	73473011.000	-16.84	5	795640	303664	1958	1185	-16.86	5
+plus-contiguous	BenchmarkMA33Archive/stream/lua	5	7250064.000	6647539.000	-2.70	3	153720	120072	158	105	-2.71	3
+plus-contiguous	BenchmarkMA33Archive/stream/nginx	5	27598398.000	23374577.000	-13.57	4	327824	168000	652	399	-13.84	4

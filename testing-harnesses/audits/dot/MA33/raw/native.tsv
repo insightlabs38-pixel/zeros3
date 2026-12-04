@@ -1,0 +1,9 @@
+candidate	benchmark	pairs	stock_ns	new_ns	ns_paired_pct	faster_pairs	stock_B	new_B	stock_allocs	new_allocs	cpu_paired_pct	cpu_faster_pairs
+core	BenchmarkMA33NativeEncode/lua	5	108621526.000	107627414.000	-0.92	3	2809960	2776320	1037	984	-0.88	3
+core	BenchmarkMA33NativeEncode/nginx	5	549770992.000	467526133.000	-10.64	3	5942432	5782624	7101	6848	-6.21	3
+core	BenchmarkMA33Writer/lua	5	3808167.000	2943866.000	-23.05	5	162704	162704	81	81	-23.06	5
+core	BenchmarkMA33Writer/nginx	5	13287998.000	10141795.000	-22.79	5	190160	190160	279	279	-22.86	5
+plus-contiguous	BenchmarkMA33NativeEncode/lua	5	108621526.000	103477427.000	-3.10	5	2809960	2776320	1037	984	-2.81	5
+plus-contiguous	BenchmarkMA33NativeEncode/nginx	5	549770992.000	452253294.000	-14.86	4	5942432	5782624	7101	6848	-10.65	4
+plus-contiguous	BenchmarkMA33Writer/lua	5	3808167.000	3032276.000	-20.03	4	162704	162704	81	81	-20.04	4
+plus-contiguous	BenchmarkMA33Writer/nginx	5	13287998.000	10023846.000	-22.91	5	190160	190160	279	279	-23.15	5
