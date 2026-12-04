@@ -6,5 +6,5 @@
 - Upstream DF33 heartbeat a9eb827 is active and has the same tree as DF32 close; do not treat it as a qualified source pin.
 - Lease LR12/001a34320d34aaaa; opened 2026-12-04T08:35:39+00:00; expires 2026-12-04T09:20:39+00:00. DF33 heartbeat a9eb827 has the same engine; Duet F19 remains closed at 4e8644d.
 - Last completed: MA21 EFFECTIVE. Six selected changes, six alternatives preserved; no engine defaults changed.
-- Next: LR12 discover newer full papers; evaluate exact compact ordered negotiation, stock compression and verified shared-basis controls. Then MA22.
+- Next: LR12 complete frozen holdout on signed negotiation; attribute cold and warm basis costs before deciding. Then MA22.
 - Publish only to audit/dot by connector; verify exact author and committer and expected-parent non-force fast-forward.

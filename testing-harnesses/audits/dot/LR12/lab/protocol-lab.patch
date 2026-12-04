@@ -1,0 +1,21 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -24189,6 +24189,7 @@
+ 
+ type Server struct {
+ 	nativeStreams    nativeStreamFlights
++	lr12Basis        *lr12Index // scratch-fixture basis; immutable after server construction
+ 	projections      *projectionCache
+ 	projectionMirror bool
+ 
+@@ -41710,6 +41711,10 @@
+ 		}
+ 		writeSyncJSON(w, http.StatusOK, reply)
+ 	case nativeBatchNegotiate:
++		if bytes.HasPrefix(body, []byte("ZR12")) {
++			srv.lr12Negotiate(w, r, body)
++			return
++		}
+ 		items, err := decodeNativeBatch[syncChunkDescriptor](body, maxSyncBatchDescriptors)
+ 		if err != nil {
+ 			writeSyncError(w, http.StatusBadRequest, "InvalidBatch", err.Error())
