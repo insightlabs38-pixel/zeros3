@@ -1,8 +1,54 @@
 path	bytes	sha256	purpose
-STATE.md	2707	55f658b7b8e5a8203185d3237c4c2b8fc4a45c0be33700ca2dae70d891627363	state, progress log and decisions made while the owner was away
-code/fetch_f19.py	4052	72c694455dbdcdc728bf9575aa0c3455751f8d509d934ada098ded8c0d7566bc	harness or analysis script
+HOLDOUT.md	3175	ac7be8791ce9e3b229aec55f7d151fc9071e41ab42f601044e2194c59882c945	holdout selection and acceptance rules frozen before the fetch
+METHOD.md	3683	a79940cd59ceee1e11cc68c20d7e0d4521bcf2afc1027fa0f66173e61a1dc9c7	method
+RECONCILIATION.md	5184	5363134fe83d9c4ac458431c6b3cb5dd892bb1ae5c81a17d862ca7d5eb1ec731	reconciliation with F14-F18 and DF29-DF32
+STATE.md	3846	6fe99fb3fe33b23235c7c54439f0f6b65f8e3f1a0706ce95211fe47526172a9b	state, progress log and decisions made while the owner was away
+code/drain.py	3527	32c0bb1277e81a5e1c91ad149143621861c6c87bbc118b627da5878441144361	harness or analysis script
+code/fam_table.py	1938	73b4c89ddc8d3f022712ea9c80c2424d6bde71bbdc9ca606026c060997b62c16	harness or analysis script
+code/fetch_f19.py	5456	732a04cdf2d9220de140d2de53da9f510e5b4131bd29db8be18ae29bdc80e330	harness or analysis script
 code/make_manifest.py	2056	bc2cf73f320bc6abc95e69ccfe046e1270afe0f630963a36e71ba61cd0965ef5	harness or analysis script
-code/make_trace.py	4702	4df05c929fe22b0a2b1d3ae5be13e6c51e631c2ac57747220deae8e2b9d06da2	harness or analysis script
+code/make_trace.py	4717	ec6c52c8cd28673dc3de9157965c6ce5f1a20c0acf5aa12742428408b01e6f11	harness or analysis script
 code/publish.sh	1749	ef655bf329c4c0596a95264248bcc33385bd6672a2b30c95e74ac1024fbac2d5	harness or analysis script
+code/run_dev.sh	1409	3dd73184110f56db00a64b6ba4fbebb45276b43c0713526d06da7e10b83070cb	harness or analysis script
+code/run_fam.sh	1502	a3edb7e956d58056c13bfca1af28d72b1b6f61de58b39d93ea88a84994b8ed5f	harness or analysis script
 code/zeros3_f19_read_test.go	4496	52c852a524cf994d3254fef7d1afac5f384797afa932f9a31992993b48e0d596	engine-side research file (copied into a disposable worktree)
-code/zeros3_f19_test.go	8168	1cebefb84067b99db288f9cace05071275c8056146de2436d6027462950e9ab1	engine-side research file (copied into a disposable worktree)
+code/zeros3_f19_test.go	10832	cb8c81293ed2fd63f88bdd2927d444f0e422fb7f0cfa75f978d918b4daae015e	engine-side research file (copied into a disposable worktree)
+raw/drain-dev.jsonl	33075	f00c7978384496d671acadbb618a99839209cb85f44cef748e5ce4ae7b1d5f0b	dev lane receipts, profiles and logs
+raw/drain-dev.jsonl.ard.optimize.json	15443	1ececd0994ea4ec746f96cc4049eedfe000c3f15454a827ee62384503df0c3e4	dev lane receipts, profiles and logs
+raw/drain-dev.jsonl.cdc.optimize.json	15081	3bc3f5fc052c7192dbdbcc180d9fa64692183a5446eecc03264e9387f1678aa5	dev lane receipts, profiles and logs
+raw/drain-dev.jsonl.epoch.optimize.json	7594	33f8655321b9d931472e064b1a7fcb65dd171c743d1df2eac2ccdb97f2263600	dev lane receipts, profiles and logs
+raw/drain-dev.jsonl.fwd.optimize.json	14167	7920d7b83ca621787a4a8765ad1dddd3c4f47e13c72a6fc413f9a213015c0a57	dev lane receipts, profiles and logs
+raw/fam-drain-dev-noprune.jsonl	10455	a399d80e076e4f211f2885e4e4627761fe9ee4a9ba914e9c3da3951a4ed8f822	dev lane receipts, profiles and logs
+raw/fam-drain-dev-noprune.jsonl.esb-elf:ard.optimize.json	6206	5f9d08d27abf00489492c034fa77027edecc3218b398d2645679bc655bc12f7a	dev lane receipts, profiles and logs
+raw/fam-drain-dev-noprune.jsonl.esb-elf:cdc.optimize.json	5926	39a39da14458c12d140ea2e2314055b4b906dd7ef8eaa211a944a1e7091465fb	dev lane receipts, profiles and logs
+raw/fam-drain-dev-noprune.jsonl.esb-elf:epoch.optimize.json	4514	d09ed05d43e473b299d98a9e872372dc8e35c1557c58866fe16e7b1c341a2b37	dev lane receipts, profiles and logs
+raw/fam-drain-dev.jsonl	93985	e5c8a4b4350880bbe2ae40385657cd97ff3ef9f76dad60f40634de37112f3d7f	dev lane receipts, profiles and logs
+raw/fam-drain-dev.jsonl.ctl:ard.optimize.json	4532	821fed4ead425c422b256b012a543f16b47f32c7b06b78abb65124d43ebedf93	dev lane receipts, profiles and logs
+raw/fam-drain-dev.jsonl.ctl:ardstar.optimize.json	4533	8933a117184b0933d91b038942de629608f6ef674ba3d12bae9d21883c88a6d6	dev lane receipts, profiles and logs
+raw/fam-drain-dev.jsonl.ctl:cdc.optimize.json	4522	e1c445c2d17207c6427987f368c3e336ac70ac73e6a4e215485720bfc7ad67a9	dev lane receipts, profiles and logs
+raw/fam-drain-dev.jsonl.ctl:epoch.optimize.json	4544	3227571781f546c9679e78fc6eb8715ca5d89c3b550962edade38577ab1326af	dev lane receipts, profiles and logs
+raw/fam-drain-dev.jsonl.ctl:fwd.optimize.json	4522	ac5cb49f8e4343d5ed0dc0a4fefc6f91d153e22ed9db7eab27ac02cadd2c92a3	dev lane receipts, profiles and logs
+raw/fam-drain-dev.jsonl.esb-elf:ard.optimize.json	5250	fd208f4486c2fd127a106ec3e4a42473a18ae218acf23ead3fb5d1e76ea193e7	dev lane receipts, profiles and logs
+raw/fam-drain-dev.jsonl.esb-elf:ardstar.optimize.json	5261	803025990be145c66c461e769f20c370013c9055ce65b0f04002d6988bdb14ba	dev lane receipts, profiles and logs
+raw/fam-drain-dev.jsonl.esb-elf:cdc.optimize.json	5077	3e116db710a0d54aad3df4bb69c50795d383fc758532e28125a98de4927fdc84	dev lane receipts, profiles and logs
+raw/fam-drain-dev.jsonl.esb-elf:epoch.optimize.json	4514	1397609558cfd79825627464d8aa3220372ebfde8e08d03d294fa0251091898e	dev lane receipts, profiles and logs
+raw/fam-drain-dev.jsonl.esb-elf:fwd.optimize.json	4794	ebd11bb08176eec1d7fc57ced17b2eb9ecc7c7acc45e1846b38f629f55329504	dev lane receipts, profiles and logs
+raw/fam-drain-dev.jsonl.mime-json:ard.optimize.json	6268	f88c93e51550c0735ff5287789e309e092182ef3b43a2269c4eb94bad9c95220	dev lane receipts, profiles and logs
+raw/fam-drain-dev.jsonl.mime-json:ardstar.optimize.json	5080	7708c1b17e7d5ac2505215cc44001b88ea4f4a9074bc4f26ec808cdaa42de6b4	dev lane receipts, profiles and logs
+raw/fam-drain-dev.jsonl.mime-json:cdc.optimize.json	6081	43c0fc0a0efb03417d70b21b3858bc378949b5f42bd3d73174ec46c3bad506e8	dev lane receipts, profiles and logs
+raw/fam-drain-dev.jsonl.mime-json:epoch.optimize.json	4599	bf1c294c81f35df950391ab2e4a162cf62ff65d8e1bf9b9c6e48e223093c4a40	dev lane receipts, profiles and logs
+raw/fam-drain-dev.jsonl.mime-json:fwd.optimize.json	5984	c0fe75a281615e8c70c670663b4066b6f1eb4c3d94081a77adb038cecffb9052	dev lane receipts, profiles and logs
+raw/fam-drain-dev.jsonl.npmA:ard.optimize.json	11492	9a59f4b93a6a9fbb859bfc9e6c905b01d6a2364cf7e784d0bfa0fe4b029c8fda	dev lane receipts, profiles and logs
+raw/fam-drain-dev.jsonl.npmA:ardstar.optimize.json	11484	7e8ce27f8ca4e4d704fad13975dc1517871a5cbfbd79df227b5e548a4f30e4a9	dev lane receipts, profiles and logs
+raw/fam-drain-dev.jsonl.npmA:cdc.optimize.json	11484	1b7b22f56cb9df98662446c442e7a0d2ca1e8552e962b8fa78d2731022429719	dev lane receipts, profiles and logs
+raw/fam-drain-dev.jsonl.npmA:epoch.optimize.json	7338	85d33388d2f437b146ba33bb98bc2d26ab61d162837bb287eaa9fac19be2d6f6	dev lane receipts, profiles and logs
+raw/fam-drain-dev.jsonl.npmA:fwd.optimize.json	11476	a7534ab1e05614ef128184252e5b964c74683f0fc78c6b3dc9c37fe9c2f4099b	dev lane receipts, profiles and logs
+raw/fam-drain-dev.jsonl.ts-js:ard.optimize.json	5944	cb6a88788b990e5a29e8b04be5106da18d6ac7d4d2abdc9124e7885c3e365eed	dev lane receipts, profiles and logs
+raw/fam-drain-dev.jsonl.ts-js:ardstar.optimize.json	4522	adabc523e30ec73887117729bc8061410eb6f0930e35d1c0dc4bded864b84069	dev lane receipts, profiles and logs
+raw/fam-drain-dev.jsonl.ts-js:cdc.optimize.json	5916	eb060a3e3cde536380062e79cab7a57379fd748df2b415d31a5b440c20f7edf5	dev lane receipts, profiles and logs
+raw/fam-drain-dev.jsonl.ts-js:epoch.optimize.json	4578	135e84abcf5ced1391291d979a41ade27b6571b5eb2d8391252067bfe67cfe0b	dev lane receipts, profiles and logs
+raw/fam-drain-dev.jsonl.ts-js:fwd.optimize.json	5306	24befe964be754eff9bc848790cb608aa1e295a99912c5a3df6c2d5898cb2355	dev lane receipts, profiles and logs
+raw/fam-trace-dev-noprune.jsonl	11784	e80c83d98e4140025bfd5f787e9a453376d016c81c95006308cd3771ba42ae12	dev lane receipts, profiles and logs
+raw/fam-trace-dev.jsonl	3125652	a31d32290742bc123d29bcae3eee101aa538997eb92cd092fcc42789e1fe8e17	dev lane receipts, profiles and logs
+raw/series-dev.jsonl	29242	1230590c71dd717edbed2ed69b6e87e0f5c1497d4dcaba230f4fd5e09ad69e18	dev lane receipts, profiles and logs
+raw/trace-dev.jsonl	2016471	c605eaabc10c3c995544ff265f6f2e9bd5303843da6921486ce90b63f636247e	dev lane receipts, profiles and logs

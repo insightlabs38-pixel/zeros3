@@ -62,8 +62,27 @@ if SPLIT == "dev":  # identical to F18's dev split (fetch_f18.py dev), so F18 re
     for pkg, v in [("typescript", "5.8.3"), ("typescript", "5.9.3"), ("express", "4.21.2"), ("moment", "2.30.1")]:
         put("tgz", "C", f"{pkg}-{v}.tgz", npm_tgz(pkg, v))
     controls(1801)
-elif SPLIT == "holdout":
-    sys.exit("holdout selection is frozen in HOLDOUT.md; this branch is filled in at freeze time")
+elif SPLIT == "holdout":  # frozen in HOLDOUT.md before this branch first ran
+    def versioned_any(family, pkg, members, vers):
+        for v in vers:  # first member path present in the version's tarball; a version with none is skipped and logged
+            t = npm_tgz(pkg, v)
+            for m in members:
+                hit = tar_members(t, lambda n, m=m: n == m)
+                if hit:
+                    put(family, "V", f"{Path(m).name}@{v}", hit[0][1]); break
+            else:
+                print("skip", family, pkg, v, file=sys.stderr)
+    versioned_any("ng-mjs", "@angular/core", ["package/fesm2022/core.mjs"], ["22.2.3", "22.2.4", "22.2.5", "22.2.6", "22.2.7", "22.3.0"])
+    versioned_any("pdfw-js", "pdfjs-dist", ["package/build/pdf.worker.mjs", "package/build/pdf.worker.js"],
+                  ["5.4.449", "5.4.530", "5.4.624", "5.5.207", "5.6.205", "5.7.284"])
+    versioned_any("e2c-json", "electron-to-chromium", ["package/full-chromium-versions.json", "package/full-versions.json"],
+                  [f"1.5.{n}" for n in range(490, 500)])
+    versioned_any("swc-node", "@swc/core-linux-x64-gnu", ["package/swc.linux-x64-gnu.node"], ["1.16.17", "1.16.18", "1.16.20"])
+    collection("npmB", [("zod", "4.6.7"), ("preact", "11.2.0"), ("immer", "11.2.14"), ("yaml", "2.9.1"), ("semver", "7.8.6"),
+        ("rxjs", "7.8.2")])
+    for pkg, v in [("zod", "4.6.6"), ("preact", "11.1.1"), ("yaml", "2.9.0"), ("semver", "7.8.5")]:
+        put("tgz", "C", f"{pkg}-{v}.tgz", npm_tgz(pkg, v))
+    controls(1901)
 else:
     sys.exit("unknown split")
 

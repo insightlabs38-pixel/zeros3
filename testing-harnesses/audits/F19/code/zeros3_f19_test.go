@@ -16,7 +16,7 @@ package main
 // (allocation, cumulative CPU), one summary. F19_SNAP: after each epoch the store is closed, copied to
 // F19_SNAP/e<N> and reopened (online-maintenance time series is drained from the copies afterwards).
 //
-//	F19_TRACE F19_CORPUS F19_SPLIT F19_STORE F19_LANE F19_OUT [F19_SNAP]
+//	F19_TRACE F19_CORPUS F19_SPLIT F19_STORE F19_LANE F19_OUT [F19_SNAP] [F19_ACTION: action if not the lane label]
 //
 // go test -tags f19 -run TestF19Trace -count=1 -timeout 0
 
@@ -28,6 +28,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"syscall"
@@ -119,6 +120,78 @@ func f19FwdHook(g *rgGraph, v int32) rgCandSet {
 	return rgCandSet{}
 }
 
+// f19ARDStarHook: every retained version of the key (each live in-scope node but the arriving one) is offered the
+// arriving content as its only base (re-root the key's history on the new newest; one encode per retained version).
+func f19ARDStarHook(g *rgGraph, v int32) rgCandSet {
+	nd := g.nodes[v]
+	if nd.sha == f19New || !nd.live || nd.fixed || nd.obj == nil {
+		return rgCandSet{}
+	}
+	if b, ok := g.idx[f19New]; ok {
+		return rgCandSet{singles: []int32{b}}
+	}
+	return rgCandSet{}
+}
+
+// f19Sketch is a write-time similarity feature computed from the bytes in hand at PUT: a gear rolling hash over the
+// content, sampled where the hash's low 6 bits are zero (about one sample per 64 bytes, content defined), keeping the
+// 128 smallest mixed sample values (bottom-k MinHash).
+var f19Gear = func() (g [256]uint64) {
+	x := uint64(0x9e3779b97f4a7c15)
+	for i := range g {
+		x ^= x << 13
+		x ^= x >> 7
+		x ^= x << 17
+		g[i] = x
+	}
+	return
+}()
+
+func f19Sketch(b []byte) []uint64 {
+	const k = 128
+	var h uint64
+	set := map[uint64]bool{}
+	for _, c := range b {
+		h = h<<1 + f19Gear[c]
+		if h&63 == 0 {
+			m := h * 0xff51afd7ed558ccd
+			m ^= m >> 33
+			set[m] = true
+		}
+	}
+	out := make([]uint64, 0, len(set))
+	for m := range set {
+		out = append(out, m)
+	}
+	slices.Sort(out)
+	if len(out) > k {
+		out = out[:k]
+	}
+	return out
+}
+
+// f19Jaccard estimates the resemblance of two contents from their bottom-k sketches.
+func f19Jaccard(a, b []uint64) float64 {
+	if len(a) == 0 || len(b) == 0 {
+		return 0
+	}
+	k := min(len(a), len(b))
+	i, j, n, both := 0, 0, 0, 0
+	for n < k && i < len(a) && j < len(b) {
+		switch {
+		case a[i] == b[j]:
+			both++
+			i, j = i+1, j+1
+		case a[i] < b[j]:
+			i++
+		default:
+			j++
+		}
+		n++
+	}
+	return float64(both) / float64(k)
+}
+
 func f19Summ(rep OptimizeReport) map[string]any {
 	return map[string]any{"encodes": rep.Encodes, "encode_s": rep.EncodeSeconds, "cand_s": rep.CandidateSeconds,
 		"search_s": rep.SearchSeconds, "apply_s": rep.ApplySeconds, "applied": rep.Applied, "failed": rep.Failed,
@@ -127,7 +200,10 @@ func f19Summ(rep OptimizeReport) map[string]any {
 }
 
 func TestF19Trace(t *testing.T) {
-	root, lane := os.Getenv("F19_STORE"), os.Getenv("F19_LANE")
+	root, lane, act := os.Getenv("F19_STORE"), os.Getenv("F19_LANE"), os.Getenv("F19_ACTION")
+	if act == "" {
+		act = lane // the label may differ from the action (e.g. a lane run with ingest compression)
+	}
 	if root == "" {
 		t.Skip("F19_STORE unset")
 	}
@@ -149,11 +225,16 @@ func TestF19Trace(t *testing.T) {
 	ctx := context.Background()
 	cur := map[string][32]byte{} // key -> current content
 	dirty := map[optScope]bool{}
+	sketches := map[[32]byte][]uint64{}
+	gate := 0.0
+	if v, err := strconv.ParseFloat(os.Getenv("F19_GATE"), 64); err == nil {
+		gate = v // admission: skip the write-time action when the estimated resemblance is below this
+	}
 	var putCPU, actCPU, putWall, actWall, maintCPU float64
 	var logical int64
 	snap := os.Getenv("F19_SNAP")
 	endEpoch := func(e int) {
-		if lane == "epoch" && len(dirty) > 0 {
+		if act == "epoch" && len(dirty) > 0 {
 			pol := defaultServeOptimizePolicy()
 			for sc := range dirty {
 				pol.scopes = append(pol.scopes, sc)
@@ -208,16 +289,31 @@ func TestF19Trace(t *testing.T) {
 			r := map[string]any{"kind": "F19_PUT", "lane": lane, "seq": o.seq, "epoch": o.epoch, "fam": o.fam, "key": o.key,
 				"size": len(data), "put_cpu_s": pc, "put_wall_s": pw, "arg": o.arg}
 			nsha, _ := hex.DecodeString(o.sha)
+			sc0 := f19CPU()
+			if sketches[[32]byte(nsha)] == nil {
+				sketches[[32]byte(nsha)] = f19Sketch(data)
+			}
+			r["sketch_cpu_s"] = f19CPU() - sc0
 			prev, had := cur[o.key]
+			if had && prev != [32]byte(nsha) {
+				r["resemblance"] = f19Jaccard(sketches[prev], sketches[[32]byte(nsha)])
+			}
 			cur[o.key] = [32]byte(nsha)
 			dirty[optScopeOf("b\x00"+o.key)] = true
-			if (lane == "ard" || lane == "fwd") && had && prev != [32]byte(nsha) {
+			skip := had && gate > 0 && f19Jaccard(sketches[prev], sketches[[32]byte(nsha)]) < gate
+			if skip {
+				r["gated"] = true
+			}
+			if (act == "ard" || act == "fwd" || act == "ardstar") && had && prev != [32]byte(nsha) && !skip {
 				f19Prev, f19New = prev, [32]byte(nsha)
 				pol := defaultServeOptimizePolicy()
 				pol.Bucket, pol.Prefix, pol.AllowRep = "b", o.key, false
 				pol.discover = f19ARDHook
-				if lane == "fwd" {
+				if act == "fwd" {
 					pol.Order, pol.discover = "oldest", f19FwdHook
+				}
+				if act == "ardstar" {
+					pol.discover = f19ARDStarHook
 				}
 				c0, w0 := f19CPU(), time.Now()
 				rep, err := s.AuthorityOptimize(ctx, pol)

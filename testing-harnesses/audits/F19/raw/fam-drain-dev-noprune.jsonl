@@ -1,0 +1,57 @@
+{"phase": "start", "alloc": 58413056, "label": "esb-elf:cdc", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.008886835000112114, "cpu_s": 0.009231999999999997, "maxrss_kb": 16232, "alloc": 58413056, "label": "esb-elf:cdc", "mode": "noopt"}
+{"phase": "repack", "rc": 0, "wall_s": 0.5528403749999597, "cpu_s": 1.386992, "maxrss_kb": 59480, "alloc": 25473024, "label": "esb-elf:cdc", "mode": "noopt"}
+{"phase": "compact", "rc": 0, "wall_s": 0.007681301999809875, "cpu_s": 0.011315999999999937, "maxrss_kb": 59480, "alloc": 25473024, "label": "esb-elf:cdc", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.006889451000006375, "cpu_s": 0.009841999999999934, "maxrss_kb": 59480, "alloc": 25473024, "label": "esb-elf:cdc", "mode": "noopt"}
+{"phase": "verify", "rc": 0, "wall_s": 0.357874744000128, "cpu_s": 0.5801900000000001, "maxrss_kb": 59480, "alloc": 25473024, "verify_tail": ["result           OK"], "label": "esb-elf:cdc", "mode": "noopt"}
+{"bytes":10244248,"cpu_s":0.07751,"fam":"esb-elf","kind":"F19_READ","label":"esb-elf:cdc:noopt","max_wall_s":0.04572479,"mismatch":0,"objects":1,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.04572479}
+{"bytes":50492152,"cpu_s":0.302659,"fam":"esb-elf","kind":"F19_READ","label":"esb-elf:cdc:noopt","max_wall_s":0.033624305,"mismatch":0,"objects":5,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.150313341}
+{"phase": "readtest", "rc": 0, "wall_s": 0.2564526979999755, "tail": ["PASS"], "label": "esb-elf:cdc", "mode": "noopt"}
+{"phase": "start", "alloc": 58413056, "label": "esb-elf:cdc", "mode": "full"}
+{"phase": "authority", "rc": 0, "wall_s": 21.819405794999966, "cpu_s": 59.60748399999999, "maxrss_kb": 614068, "alloc": 63078400, "report": {"encodes": 60, "encode_seconds": 27.62872029, "candidate_seconds": 15.838809959, "search_seconds": 2.196599434, "apply_seconds": 3.756036491, "applied": 5, "failed": 0, "written": 4136500, "nodes": 6, "live": 6, "current": 25415968, "planned": 9449358, "cdc_only": 25415968}, "label": "esb-elf:cdc", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.018031340000106866, "cpu_s": 0.021001000000001824, "maxrss_kb": 614068, "alloc": 23580672, "label": "esb-elf:cdc", "mode": "full"}
+{"phase": "repack", "rc": 0, "wall_s": 0.2273334189999332, "cpu_s": 0.2735350000000043, "maxrss_kb": 614068, "alloc": 9244672, "label": "esb-elf:cdc", "mode": "full"}
+{"phase": "compact", "rc": 0, "wall_s": 0.016590339999993375, "cpu_s": 0.022731999999995978, "maxrss_kb": 614068, "alloc": 9244672, "label": "esb-elf:cdc", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.011246110000001863, "cpu_s": 0.015284000000001186, "maxrss_kb": 614068, "alloc": 9244672, "label": "esb-elf:cdc", "mode": "full"}
+{"phase": "verify", "rc": 0, "wall_s": 1.4412392050001017, "cpu_s": 1.961011000000001, "maxrss_kb": 614068, "alloc": 9244672, "verify_tail": ["result           OK"], "label": "esb-elf:cdc", "mode": "full"}
+{"bytes":10244248,"cpu_s":0.331015,"fam":"esb-elf","kind":"F19_READ","label":"esb-elf:cdc:full","max_wall_s":0.163289364,"mismatch":0,"objects":1,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.163289364}
+{"bytes":50492152,"cpu_s":1.4559480000000002,"fam":"esb-elf","kind":"F19_READ","label":"esb-elf:cdc:full","max_wall_s":0.308633609,"mismatch":0,"objects":5,"read_errors":0,"set":"history","state_errors":0,"wall_s":1.021300456}
+{"phase": "readtest", "rc": 0, "wall_s": 1.2558002359999136, "tail": ["PASS"], "label": "esb-elf:cdc", "mode": "full"}
+{"phase": "start", "alloc": 60637184, "label": "esb-elf:ard", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.013532983000004606, "cpu_s": 0.015792, "maxrss_kb": 16680, "alloc": 60637184, "label": "esb-elf:ard", "mode": "noopt"}
+{"phase": "repack", "rc": 0, "wall_s": 0.3498182139999244, "cpu_s": 0.84383, "maxrss_kb": 52084, "alloc": 15708160, "label": "esb-elf:ard", "mode": "noopt"}
+{"phase": "compact", "rc": 0, "wall_s": 0.014773906000073111, "cpu_s": 0.02377099999999996, "maxrss_kb": 52084, "alloc": 15708160, "label": "esb-elf:ard", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.011331831000006787, "cpu_s": 0.012492999999999949, "maxrss_kb": 52084, "alloc": 15708160, "label": "esb-elf:ard", "mode": "noopt"}
+{"phase": "verify", "rc": 0, "wall_s": 0.7359267990000262, "cpu_s": 1.025144, "maxrss_kb": 52084, "alloc": 15708160, "verify_tail": ["result           OK"], "label": "esb-elf:ard", "mode": "noopt"}
+{"bytes":10244248,"cpu_s":0.21698,"fam":"esb-elf","kind":"F19_READ","label":"esb-elf:ard:noopt","max_wall_s":0.100544047,"mismatch":0,"objects":1,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.100544047}
+{"bytes":50492152,"cpu_s":1.049556,"fam":"esb-elf","kind":"F19_READ","label":"esb-elf:ard:noopt","max_wall_s":0.207509877,"mismatch":0,"objects":5,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.629487287}
+{"phase": "readtest", "rc": 0, "wall_s": 0.795953886999996, "tail": ["PASS"], "label": "esb-elf:ard", "mode": "noopt"}
+{"phase": "start", "alloc": 60637184, "label": "esb-elf:ard", "mode": "full"}
+{"phase": "authority", "rc": 0, "wall_s": 22.37687632799998, "cpu_s": 58.187842, "maxrss_kb": 625652, "alloc": 63803392, "report": {"encodes": 60, "encode_seconds": 26.884106179, "candidate_seconds": 16.251730106, "search_seconds": 2.117424381, "apply_seconds": 3.971606906, "applied": 5, "failed": 0, "written": 3797556, "nodes": 6, "live": 6, "current": 15374422, "planned": 9043734, "cdc_only": 25415968}, "label": "esb-elf:ard", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.02064062800013744, "cpu_s": 0.022164999999997548, "maxrss_kb": 625652, "alloc": 23216128, "label": "esb-elf:ard", "mode": "full"}
+{"phase": "repack", "rc": 0, "wall_s": 0.26447811599996385, "cpu_s": 0.31580799999999876, "maxrss_kb": 625652, "alloc": 8880128, "label": "esb-elf:ard", "mode": "full"}
+{"phase": "compact", "rc": 0, "wall_s": 0.013405889000068782, "cpu_s": 0.01665900000000775, "maxrss_kb": 625652, "alloc": 8880128, "label": "esb-elf:ard", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.012002779999875202, "cpu_s": 0.015959999999992647, "maxrss_kb": 625652, "alloc": 8880128, "label": "esb-elf:ard", "mode": "full"}
+{"phase": "verify", "rc": 0, "wall_s": 1.4486929150000378, "cpu_s": 1.9655990000000028, "maxrss_kb": 625652, "alloc": 8880128, "verify_tail": ["result           OK"], "label": "esb-elf:ard", "mode": "full"}
+{"bytes":10244248,"cpu_s":0.133952,"fam":"esb-elf","kind":"F19_READ","label":"esb-elf:ard:full","max_wall_s":0.063564805,"mismatch":0,"objects":1,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.063564805}
+{"bytes":50492152,"cpu_s":1.4400110000000002,"fam":"esb-elf","kind":"F19_READ","label":"esb-elf:ard:full","max_wall_s":0.29725919,"mismatch":0,"objects":5,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.9829780060000001}
+{"phase": "readtest", "rc": 0, "wall_s": 1.11803057599991, "tail": ["PASS"], "label": "esb-elf:ard", "mode": "full"}
+{"phase": "start", "alloc": 68497408, "label": "esb-elf:epoch", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.023337922000109756, "cpu_s": 0.024961999999999998, "maxrss_kb": 17768, "alloc": 23216128, "label": "esb-elf:epoch", "mode": "noopt"}
+{"phase": "repack", "rc": 0, "wall_s": 0.23793946299997515, "cpu_s": 0.27760799999999997, "maxrss_kb": 23748, "alloc": 8880128, "label": "esb-elf:epoch", "mode": "noopt"}
+{"phase": "compact", "rc": 0, "wall_s": 0.014975882000044294, "cpu_s": 0.02177699999999999, "maxrss_kb": 23748, "alloc": 8880128, "label": "esb-elf:epoch", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.010743135999973674, "cpu_s": 0.01344300000000001, "maxrss_kb": 23748, "alloc": 8880128, "label": "esb-elf:epoch", "mode": "noopt"}
+{"phase": "verify", "rc": 0, "wall_s": 1.434557770000083, "cpu_s": 1.9418849999999999, "maxrss_kb": 70076, "alloc": 8880128, "verify_tail": ["result           OK"], "label": "esb-elf:epoch", "mode": "noopt"}
+{"bytes":10244248,"cpu_s":0.21538000000000002,"fam":"esb-elf","kind":"F19_READ","label":"esb-elf:epoch:noopt","max_wall_s":0.105323522,"mismatch":0,"objects":1,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.105323522}
+{"bytes":50492152,"cpu_s":1.345707,"fam":"esb-elf","kind":"F19_READ","label":"esb-elf:epoch:noopt","max_wall_s":0.317590644,"mismatch":0,"objects":5,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.9821301160000001}
+{"phase": "readtest", "rc": 0, "wall_s": 1.1677030979999472, "tail": ["PASS"], "label": "esb-elf:epoch", "mode": "noopt"}
+{"phase": "start", "alloc": 68497408, "label": "esb-elf:epoch", "mode": "full"}
+{"phase": "authority", "rc": 0, "wall_s": 20.355288455000164, "cpu_s": 55.322455, "maxrss_kb": 642448, "alloc": 68497408, "report": {"encodes": 60, "encode_seconds": 29.892369215, "candidate_seconds": 18.54885258, "search_seconds": 1.767990913, "apply_seconds": 0.000232271, "applied": 0, "failed": 0, "written": 0, "nodes": 6, "live": 6, "current": 8384263, "planned": 8384263, "cdc_only": 25415968}, "label": "esb-elf:epoch", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.024139729000125953, "cpu_s": 0.023988000000002785, "maxrss_kb": 642448, "alloc": 23216128, "label": "esb-elf:epoch", "mode": "full"}
+{"phase": "repack", "rc": 0, "wall_s": 0.23360941000009916, "cpu_s": 0.27488000000000135, "maxrss_kb": 642448, "alloc": 8880128, "label": "esb-elf:epoch", "mode": "full"}
+{"phase": "compact", "rc": 0, "wall_s": 0.0153816890001508, "cpu_s": 0.024327999999998795, "maxrss_kb": 642448, "alloc": 8880128, "label": "esb-elf:epoch", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.01027415699991252, "cpu_s": 0.012988, "maxrss_kb": 642448, "alloc": 8880128, "label": "esb-elf:epoch", "mode": "full"}
+{"phase": "verify", "rc": 0, "wall_s": 1.4255814500002089, "cpu_s": 1.9319839999999981, "maxrss_kb": 642448, "alloc": 8880128, "verify_tail": ["result           OK"], "label": "esb-elf:epoch", "mode": "full"}
+{"bytes":10244248,"cpu_s":0.208599,"fam":"esb-elf","kind":"F19_READ","label":"esb-elf:epoch:full","max_wall_s":0.096718418,"mismatch":0,"objects":1,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.096718418}
+{"bytes":50492152,"cpu_s":1.526496,"fam":"esb-elf","kind":"F19_READ","label":"esb-elf:epoch:full","max_wall_s":0.365322224,"mismatch":0,"objects":5,"read_errors":0,"set":"history","state_errors":0,"wall_s":1.040247096}
+{"phase": "readtest", "rc": 0, "wall_s": 1.2036553299999468, "tail": ["PASS"], "label": "esb-elf:epoch", "mode": "full"}

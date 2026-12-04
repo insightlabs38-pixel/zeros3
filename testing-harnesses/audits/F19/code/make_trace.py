@@ -17,7 +17,7 @@ from collections import defaultdict
 MAN, SPLIT, OUT = sys.argv[1:4]
 E = int(sys.argv[4]) if len(sys.argv) > 4 else 8
 CFG = {"dev": dict(alias="mime-json", rollback="ts-js", window="esb-elf", seed=1901),
-       "holdout": dict(alias=None, rollback=None, window=None, seed=1902)}
+       "holdout": dict(alias="e2c-json", rollback="ng-mjs", window="pdfw-js", seed=1902)}
 cfg = CFG[SPLIT]
 rows = [l.rstrip("\n").split("\t") for l in open(MAN)][1:]
 r = random.Random(cfg["seed"])

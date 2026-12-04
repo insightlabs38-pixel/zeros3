@@ -1,0 +1,449 @@
+{
+  "algorithm": "global",
+  "profile": "mixed",
+  "read_weight": 20,
+  "read_budget": 0,
+  "whole_weight": 1,
+  "whole_budget": 0,
+  "model": {
+    "Fixed": 164,
+    "Node": 209,
+    "Rec": 128,
+    "Byte": 0.0064,
+    "Copy": 0.0004,
+    "RecB": 128,
+    "ByteB": 0.0064,
+    "RawByte": 0.0018,
+    "WRec": 340,
+    "WByte": 0.0018,
+    "WCopy": 0.0064,
+    "Block": 0
+  },
+  "discovery": {
+    "method": "region",
+    "contents": 248,
+    "features": 57502,
+    "index_bytes": 802564,
+    "extract_seconds": 0.285535664,
+    "rank_seconds": 0.014285914,
+    "verify_seconds": 0.8456178460000001,
+    "verified_matches": 785,
+    "singles": 566,
+    "multi_sets": 38,
+    "multi_estimated_gain": 181161,
+    "windowed_second_cover": 0
+  },
+  "nodes": 1880,
+  "live": 1880,
+  "partitions": 1711,
+  "largest_partition": 96,
+  "options": 3479,
+  "components": 3674,
+  "encodes": 1812,
+  "encode_seconds": 1.457522286,
+  "candidate_seconds": 3.718632588,
+  "search_seconds": 0.475671831,
+  "evals": 57239,
+  "cdc_only": {
+    "name": "cdc",
+    "read_weight": 20,
+    "bytes": 3250710,
+    "component_bytes": 3250710,
+    "meta_bytes": 0,
+    "logical_component_bytes": 10374887,
+    "components": 1957,
+    "cold_4k_us": 316.14961446808496,
+    "cold_64k_us": 325.72805595744694,
+    "sparse_us": 320.9388352127659,
+    "whole_us": 528.4976851063833,
+    "records_4k": 1.0016622340425532,
+    "decoded_4k": 3651.2938164893617,
+    "max_depth": 0,
+    "mean_depth": 0,
+    "max_fanout": 0,
+    "deltas": 0,
+    "local_deltas": 0,
+    "reps": 0,
+    "pins": 0,
+    "cdc": 1880,
+    "required_nodes": 1880,
+    "write_bytes": 0,
+    "objective": 16311585.851999998,
+    "survivor_bytes": 3250710,
+    "survivors": 1880,
+    "survivor_pinned": 0
+  },
+  "current": {
+    "name": "current",
+    "read_weight": 20,
+    "bytes": 3250710,
+    "component_bytes": 3250710,
+    "meta_bytes": 0,
+    "logical_component_bytes": 10374887,
+    "components": 1957,
+    "cold_4k_us": 316.14961446808496,
+    "cold_64k_us": 325.72805595744694,
+    "sparse_us": 320.9388352127659,
+    "whole_us": 528.4976851063833,
+    "records_4k": 1.0016622340425532,
+    "decoded_4k": 3651.2938164893617,
+    "max_depth": 0,
+    "mean_depth": 0,
+    "max_fanout": 0,
+    "deltas": 0,
+    "local_deltas": 0,
+    "reps": 0,
+    "pins": 0,
+    "cdc": 1880,
+    "required_nodes": 1880,
+    "write_bytes": 0,
+    "objective": 16311585.851999998,
+    "survivor_bytes": 3250710,
+    "survivors": 1880,
+    "survivor_pinned": 0
+  },
+  "local": {
+    "name": "local",
+    "read_weight": 20,
+    "bytes": 2696523,
+    "component_bytes": 2553163,
+    "meta_bytes": 143360,
+    "logical_component_bytes": 6624225,
+    "components": 1923,
+    "cold_4k_us": 323.06389619680846,
+    "cold_64k_us": 333.0032715159575,
+    "sparse_us": 328.03358385638325,
+    "whole_us": 555.0404064893619,
+    "records_4k": 1.0248670212765958,
+    "decoded_4k": 3895.8309175531913,
+    "max_depth": 2,
+    "mean_depth": 0.017553191489361703,
+    "max_fanout": 3,
+    "deltas": 23,
+    "local_deltas": 13,
+    "reps": 0,
+    "pins": 12,
+    "cdc": 1845,
+    "required_nodes": 1880,
+    "write_bytes": 444235,
+    "objective": 16118485.217199998,
+    "survivor_bytes": 2696523,
+    "survivors": 1880,
+    "survivor_pinned": 0
+  },
+  "planned": {
+    "name": "global",
+    "read_weight": 20,
+    "bytes": 2694578,
+    "component_bytes": 2555314,
+    "meta_bytes": 139264,
+    "logical_component_bytes": 6167520,
+    "components": 1921,
+    "cold_4k_us": 317.9057455851062,
+    "cold_64k_us": 326.5324249734045,
+    "sparse_us": 322.21908527925535,
+    "whole_us": 552.1340638297876,
+    "records_4k": 1.0170877659574469,
+    "decoded_4k": 3333.2661569148936,
+    "max_depth": 2,
+    "mean_depth": 0.015957446808510637,
+    "max_fanout": 3,
+    "deltas": 23,
+    "local_deltas": 18,
+    "reps": 0,
+    "pins": 11,
+    "cdc": 1846,
+    "required_nodes": 1880,
+    "write_bytes": 558134,
+    "objective": 15903841.046499997,
+    "survivor_bytes": 2694578,
+    "survivors": 1880,
+    "survivor_pinned": 0
+  },
+  "changes": [
+    {
+      "sha256": "38dc5cda5fa92264ee4f848f788fd540d8698c035c89b3b727345c1386b5e3a7",
+      "key": "npmA/axios@1.7.9/dist/axios.js",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "6c305b68b2ce"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "06626e980c3b96fe076e047432631d609e14289f0c3a9dacb30add28017c9c05",
+      "key": "npmA/axios@1.7.9/dist/axios.js.map",
+      "from": "cdc",
+      "to": "delta",
+      "bases": [
+        "00eed3bc1069"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "9306f4e889c4b9610b4e378219f534486fe36f6c249e3f77a42b229834cf2c86",
+      "key": "npmA/axios@1.7.9/dist/axios.min.js.map",
+      "from": "cdc",
+      "to": "delta",
+      "bases": [
+        "00eed3bc1069"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "41577d6ef260f941ea563cabbe19f159be0364ee97f6f758ebcc081addebfcd0",
+      "key": "npmA/axios@1.7.9/dist/browser/axios.cjs.map",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "00eed3bc1069"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "43b519c02107336f309f7ea48d6e14d007c4bfedb4c09b13ad9721f56f8b57b3",
+      "key": "npmA/axios@1.7.9/dist/esm/axios.js",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "6c305b68b2ce"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "b5bd12917a5ce1fa9fa2c337cd4ebb3a6bba43ecd5841ab86f81a9b4e6dcae35",
+      "key": "npmA/axios@1.7.9/dist/esm/axios.js.map",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "41577d6ef260"
+      ],
+      "depth": 2,
+      "status": "done"
+    },
+    {
+      "sha256": "373a50720b52ef214089740501d2a11a6b6aeb0074eeda1f6b8b94f8ead0a3c2",
+      "key": "npmA/axios@1.7.9/dist/node/axios.cjs",
+      "from": "cdc",
+      "to": "delta-local256",
+      "bases": [
+        "6c305b68b2ce"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "c492cc92abcb6ce680d52e4735f5c30b5d8434246cd1446ee8e498f8fde63cc1",
+      "key": "npmA/axios@1.7.9/dist/node/axios.cjs.map",
+      "from": "cdc",
+      "to": "delta-local256",
+      "bases": [
+        "41577d6ef260"
+      ],
+      "depth": 2,
+      "status": "done"
+    },
+    {
+      "sha256": "78a85aca2f0b110c29e0d2b137e09f0a1fb7a8e554b499f740d6744dc8962cfe",
+      "key": "npmA/jquery@3.7.1/dist/jquery.js",
+      "from": "cdc",
+      "to": "delta",
+      "bases": [
+        "520bef37cbc1",
+        "7c487ede3957"
+      ],
+      "depth": 2,
+      "status": "done"
+    },
+    {
+      "sha256": "fc9a93dd241f6b045cbff0481cf4e1901becd0e12fb45166a8f17f95823f0b1a",
+      "key": "npmA/jquery@3.7.1/dist/jquery.min.js",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "9261efb3407e"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "cf74d51c62d299189989130ebb423b30453532fdc8988d8e2b71b1b9165a80b8",
+      "key": "npmA/jquery@3.7.1/dist/jquery.min.map",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "f45626720b71"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "520bef37cbc19203b496e3d2525dacf13225392611a061405f88e50889bd01d7",
+      "key": "npmA/jquery@3.7.1/dist/jquery.slim.js",
+      "from": "cdc",
+      "to": "delta-local256",
+      "bases": [
+        "0e293bc011ce"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "2db0b987ad228768e4787a559106ba5a6c0f8924e71f97e89de8cb76ae328202",
+      "key": "npmA/moment@2.30.1/min/locales.js",
+      "from": "cdc",
+      "to": "delta-local256",
+      "bases": [
+        "369ed6204dcd"
+      ],
+      "depth": 2,
+      "status": "done"
+    },
+    {
+      "sha256": "05a827e724970c7d60f8ced0803578ab8bf7238b31bb637337f6538383a33c85",
+      "key": "npmA/moment@2.30.1/min/locales.min.js",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "69ad644b0ab4"
+      ],
+      "depth": 2,
+      "status": "done"
+    },
+    {
+      "sha256": "81fb7323f882f56d20391fa38689cebd55981485559469ffd4fd1667a8332af9",
+      "key": "npmA/moment@2.30.1/min/locales.min.js.map",
+      "from": "cdc",
+      "to": "delta-local256",
+      "bases": [
+        "587084196778"
+      ],
+      "depth": 2,
+      "status": "done"
+    },
+    {
+      "sha256": "369ed6204dcd2373f618bfc026b7a513134df9500aae67c520d68b4a0d7b3134",
+      "key": "npmA/moment@2.30.1/min/moment-with-locales.js",
+      "from": "cdc",
+      "to": "delta-local256",
+      "bases": [
+        "7dc0a51c32da"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "69ad644b0ab4b3c39486a909655430e53a3436ef05b207b127e74da669d97325",
+      "key": "npmA/moment@2.30.1/min/moment-with-locales.min.js",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "845c524969ed"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "587084196778d1f12a5183d3a59e8d97f9469f3946c7d7c4930faa48703246d8",
+      "key": "npmA/moment@2.30.1/min/moment-with-locales.min.js.map",
+      "from": "cdc",
+      "to": "delta-local256",
+      "bases": [
+        "bca36c638c13"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "581f93fa33c32b3aa7ea35b85b80258922517de046f5447236047dcc2845d9ff",
+      "key": "npmA/react@18.3.1/cjs/react-jsx-runtime.development.js",
+      "from": "cdc",
+      "to": "delta",
+      "bases": [
+        "cd9394f47e01"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "1ff3a1d9861a87984329584fa1172aea920855d79eb57dae0d1cebe54093d7e3",
+      "key": "npmA/react@18.3.1/cjs/react.development.js",
+      "from": "cdc",
+      "to": "delta",
+      "bases": [
+        "28348fef6cb0",
+        "cd9394f47e01"
+      ],
+      "depth": 2,
+      "status": "done"
+    },
+    {
+      "sha256": "28348fef6cb0ed8b2ceeb22deaf824428fd13875d84c73d38f77dd216fc24e7f",
+      "key": "npmA/react@18.3.1/umd/react.development.js",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "cd9394f47e01"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "faf0b136c96f908ba06f93a21ed6770623680a4448336d76a17c65d7d11aad45",
+      "key": "npmA/underscore@1.13.7/underscore-node-f.cjs",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "7af39e94c822"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "24f3a110916c46a4d7fb762a7b8994a6c2daad7efd62604b1ba2a9e8c2bf4e03",
+      "key": "npmA/underscore@1.13.7/underscore-umd.js",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "7af39e94c822"
+      ],
+      "depth": 1,
+      "status": "done"
+    }
+  ],
+  "applied": 23,
+  "bridges": 0,
+  "retired": 0,
+  "failed": 0,
+  "written": 460662,
+  "apply_seconds": 0.534231917,
+  "prepared_encodes": 23,
+  "heap_mib": 27,
+  "seconds": 4.749834751,
+  "reuse": {
+    "feature_hits": 0,
+    "feature_misses": 248,
+    "shortlist_hits": 0,
+    "shortlist_misses": 190,
+    "estimate_hits": 0,
+    "estimate_misses": 884,
+    "option_hits": 0,
+    "option_misses": 604,
+    "layout_hits": 0,
+    "layout_misses": 0,
+    "settled_partitions": 0,
+    "read_hits": 0,
+    "read_misses": 5755,
+    "written": 1170,
+    "written_bytes": 1942571,
+    "bytes": 5849088,
+    "files": 1170
+  },
+  "work_bytes": 293109162
+}
