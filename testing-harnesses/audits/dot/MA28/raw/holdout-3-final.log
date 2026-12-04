@@ -1,0 +1,12 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA28Verify/tiny/full/false-4         	       4	     99345 ns/op	 130.18 MB/s	  149544 B/op	     172 allocs/op
+BenchmarkMA28Verify/catalog/full/false-4      	       4	   1800353 ns/op	 240.82 MB/s	  481678 B/op	    3350 allocs/op
+BenchmarkMA28Verify/shared/full/false-4       	       4	   2968207 ns/op	 565.97 MB/s	  559040 B/op	    1602 allocs/op
+BenchmarkMA28Verify/shared/full/true-4        	       4	  15434062 ns/op	  70.31 MB/s	  745006 B/op	    1582 allocs/op
+BenchmarkMA28Verify/wide/full/false-4         	       4	 493324837 ns/op	 243.63 MB/s	84883258 B/op	  616814 allocs/op
+BenchmarkMA28Verify/catalog/changes/false-4   	       4	   7848763 ns/op	   0.51 MB/s	 2107802 B/op	   11131 allocs/op
+BenchmarkMA28Verify/shared/changes/true-4     	       4	   5527419 ns/op	  59.48 MB/s	 2495992 B/op	    4976 allocs/op
+PASS

@@ -1,0 +1,54 @@
+=== RUN   TestMA28ReadExact
+=== RUN   TestMA28ReadExact/empty/full/false
+READ empty full false 3cf30def33661ca4798a6c6c30d33745dd80fbe7e871e4b53cefe03e6d1e7b46 9bdc854b345b9e6c07fabc11e8c401a3ff4217269dcbddf12a877d4196b652bd 289 0
+=== RUN   TestMA28ReadExact/tiny/full/false
+READ tiny full false 831da2b3ce6161330ab9354c834ebf02ea8dfef36f049f69b392c61e9762b41d 70bb073aad0f1698a13edbf68cf54ef1bc014932c5a345b14b1ad76f65d83a5e 12933 9
+=== RUN   TestMA28ReadExact/catalog/full/false
+READ catalog full false 936f2481426efc11d81518ecf711ef40ea5bd7e721e45361780921c220bb6fd5 4f8f51326e436551fc968d72213ff840e4101f4a10901e74c9ee41aff523f3ad 433555 257
+=== RUN   TestMA28ReadExact/shared/full/false
+READ shared full false 9416945a958013255ba036b224c271ef3f12e029a6de05c17668dbd4ce0a291b 19fc60914a7ea566bdfdb0f09b8320279192f32afe0d6322524156582255ca72 1679902 18
+=== RUN   TestMA28ReadExact/shared/full/true
+READ shared full true 2e9e2627b0206992a3bff0d7112c8030d9ff7556e84ecdcc5257defcc4b4102b 19fc60914a7ea566bdfdb0f09b8320279192f32afe0d6322524156582255ca72 1085204 18
+=== RUN   TestMA28ReadExact/distinct/full/false
+READ distinct full false 7907f54d87b76ad486cabd2d9c33ef3233152842fa2626af2aca078233d2a7a7 319abfc1283302f2a021e498089ea3a58101930812d9c19a9433b3b96e4fbb5a 25552705 355
+=== RUN   TestMA28ReadExact/wide/full/false
+READ wide full false f8ecd9240341085b1de7154810f086ffd8143ce98ed1d393bc5af71a7442a491 475d2f659b0b5322dbb1fb3cf944927fc375bec2fa238113bede5a9083878cf8 120186282 1191
+=== RUN   TestMA28ReadExact/catalog/delta/false
+READ catalog delta false 8ecf93b3e5271cd96f37cc6b944d5a0a1583f98d9ef33befcb5481c2359d360e c5a44469e450773b6019270a53a10bb700b0e2a95ebd4d79890f607e5099e5b3 237807 257
+=== RUN   TestMA28ReadExact/catalog/changes/false
+READ catalog changes false fec251c385bac09f7787a629e36425aae0c5af312e18bf1b8244dd529d2d59a1 4193530911e1e35934d8e6bc71284fbafa85230d557d5539046b58270f8e457d 3967 257
+=== RUN   TestMA28ReadExact/catalog/same/false
+READ catalog same false 765112b582543609fbf5e8bdfb3445661bb2f41fd885ec111e67a94374aa6edf cc129af0379b5b6adba8146377b5f0e55e11253f85537966776360ca5792b05b 522 257
+=== RUN   TestMA28ReadExact/shared/changes/true
+READ shared changes true 563688d2f1a773edd3f3ec88b02141d4aaf88a8ca78b444aad365b98629cffc4 bc6cd9bc6ee155c8782cff7e503c61541c0baae7c91493691e56099592ff7f1d 328779 18
+--- PASS: TestMA28ReadExact (1.54s)
+    --- PASS: TestMA28ReadExact/empty/full/false (0.00s)
+    --- PASS: TestMA28ReadExact/tiny/full/false (0.00s)
+    --- PASS: TestMA28ReadExact/catalog/full/false (0.01s)
+    --- PASS: TestMA28ReadExact/shared/full/false (0.01s)
+    --- PASS: TestMA28ReadExact/shared/full/true (0.02s)
+    --- PASS: TestMA28ReadExact/distinct/full/false (0.10s)
+    --- PASS: TestMA28ReadExact/wide/full/false (1.35s)
+    --- PASS: TestMA28ReadExact/catalog/delta/false (0.01s)
+    --- PASS: TestMA28ReadExact/catalog/changes/false (0.02s)
+    --- PASS: TestMA28ReadExact/catalog/same/false (0.01s)
+    --- PASS: TestMA28ReadExact/shared/changes/true (0.01s)
+=== RUN   TestMA28ImportExact
+IMPORT false 436d4319431559bf1560a63903c388e06b8db89320db31af1f939e2b1f907a25 6f83712ede4d0fce2703c0623976eb77cd3ee7c65fa3cadb49d08b7851e9b5a7 3e84d33a3270314f687eedf834396a5d771df1a85f05de372ab0cffe3cad1d0e
+IMPORT true aa5b0964053c91c7f39cc0f6302ea00e5f5535bcf37cf0cf6ba42012abdf4409 8a6c36d48007b19c2ebcea9b0ecb2d2195a61736b49468611ebb2b90c32ebcf6 3e84d33a3270314f687eedf834396a5d771df1a85f05de372ab0cffe3cad1d0e
+--- PASS: TestMA28ImportExact (0.06s)
+=== RUN   TestFB09MixedManifestsAndBundle
+    zeros3_fb09_test.go:219: mixed JSON and binary manifests survived current reads, a range, exact mark, and verified bundle import
+--- PASS: TestFB09MixedManifestsAndBundle (0.06s)
+=== RUN   TestFB11DeltaChangesOnly
+    zeros3_fb11_delta_test.go:121: 512-key v1 delta=445343 bytes, v2=2419, zero-change=527; changed=3 transferred manifests=2 reused payload refs=510
+--- PASS: TestFB11DeltaChangesOnly (0.13s)
+=== RUN   TestBundle_RoundTripPreservesIdentityAndDeduplicates
+--- PASS: TestBundle_RoundTripPreservesIdentityAndDeduplicates (0.04s)
+=== RUN   TestBundle_ExportIsDeterministicAndAtomic
+--- PASS: TestBundle_ExportIsDeterministicAndAtomic (0.03s)
+=== RUN   TestBundleDelta_ExportImportRestoresTargetOverBase
+    zeros3_test.go:42169: delta 0.29 MiB vs full 1.06 MiB; payload 0.29 MiB, base-reused 0.76 MiB (72.7%)
+--- PASS: TestBundleDelta_ExportImportRestoresTargetOverBase (0.08s)
+PASS
+ok  	zeros3	1.955s
