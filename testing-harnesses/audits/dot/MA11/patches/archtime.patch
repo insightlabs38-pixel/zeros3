@@ -1,0 +1,13 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..cb61b7c 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -20785,7 +20785,7 @@ func decodeArchivedFast(b []byte, p *journalArchivedVersionPayload, in *strInter
+ 				return false
+ 			}
+ 			seen[6] = true
+-			return p.ArchivedAt.UnmarshalJSON(append(append([]byte{'"'}, val...), '"')) == nil
++			return p.ArchivedAt.UnmarshalText(val) == nil
+ 		default:
+ 			return false
+ 		}

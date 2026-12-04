@@ -1,0 +1,29 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..ec1e015 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -21190,15 +21190,20 @@ func (s *Store) planHistoryRemoval(p journalPruneHistoryPayload) (apply func(),
+ 				return nil, 0, err
+ 			}
+ 		}
+-		kept := make([]*historyVersionEntry, 0, len(old))
+-		for _, h := range old {
++		var kept []*historyVersionEntry
++		for i, h := range old {
+ 			if drop[h.versionID] {
++				if kept == nil {
++					kept = append(make([]*historyVersionEntry, 0, len(old)-1), old[:i]...)
++				}
+ 				removed++
+ 				continue
+ 			}
+-			kept = append(kept, h)
++			if kept != nil {
++				kept = append(kept, h)
++			}
+ 		}
+-		if len(kept) != len(old) {
++		if kept != nil {
+ 			pending[ck] = kept
+ 			changes = append(changes, change{ck, kept})
+ 		}

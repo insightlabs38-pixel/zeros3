@@ -1,0 +1,85 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..5d0d7eb 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -21225,6 +21225,13 @@ type histPending struct {
+ // have left for the key. A nil p prepares nothing. Held: mu (and commitMu, so
+ // nothing else can change the key's history before apply).
+ func (s *Store) histPrepare(bucket, key string, p *journalArchivedVersionPayload, prior []*historyVersionEntry, ok bool) (*histPending, error) {
++	if p == nil {
++		return nil, nil
++	}
++	return s.histPrepareCK(nsKey(bucket, key), p, prior, ok)
++}
++
++func (s *Store) histPrepareCK(ck string, p *journalArchivedVersionPayload, prior []*historyVersionEntry, ok bool) (*histPending, error) {
+ 	if p == nil {
+ 		return nil, nil
+ 	}
+@@ -21232,7 +21239,6 @@ func (s *Store) histPrepare(bucket, key string, p *journalArchivedVersionPayload
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	ck := nsKey(bucket, key)
+ 	if !ok {
+ 		if prior, err = s.histFindCK(ck); err != nil {
+ 			return nil, err
+@@ -21727,6 +21733,7 @@ func (s *Store) runRootCommits(batch []*rootCommitReq) {
+ 	type item struct {
+ 		r       *rootCommitReq
+ 		hist    *histPending
++		ck      string
+ 		existed bool
+ 	}
+ 	s.commitMu.Lock()
+@@ -21744,10 +21751,11 @@ func (s *Store) runRootCommits(batch []*rootCommitReq) {
+ 				continue
+ 			}
+ 			key := viewKey{r.bucket, r.key}
++			ck := nsKey(r.bucket, r.key)
+ 			cur, planned := view[key]
+ 			if !planned {
+ 				var err error
+-				cur, err = s.objFind(r.bucket, r.key)
++				cur, err = s.objFindCK(ck)
+ 				if err != nil {
+ 					r.err = err
+ 					continue
+@@ -21771,9 +21779,8 @@ func (s *Store) runRootCommits(batch []*rootCommitReq) {
+ 				}
+ 				prev = archivedVersionPayload(cur, reason)
+ 			}
+-			ck := nsKey(r.bucket, r.key)
+ 			prior, seen := histView[ck]
+-			hist, err := s.histPrepare(r.bucket, r.key, prev, prior, seen)
++			hist, err := s.histPrepareCK(ck, prev, prior, seen)
+ 			if err != nil {
+ 				r.err = fmt.Errorf("commit: reading history: %w", err)
+ 				continue
+@@ -21785,7 +21792,7 @@ func (s *Store) runRootCommits(batch []*rootCommitReq) {
+ 					continue
+ 				}
+ 				view[key], histView[ck] = nil, hist.list
+-				items = append(items, item{r, hist, exists})
++				items = append(items, item{r, hist, ck, exists})
+ 				recs = append(recs, journalFrameIn{recType: recordTypeDeleteObjectRootV2, payload: payload})
+ 				continue
+ 			}
+@@ -21814,7 +21821,7 @@ func (s *Store) runRootCommits(batch []*rootCommitReq) {
+ 			if hist != nil {
+ 				histView[ck] = hist.list
+ 			}
+-			items = append(items, item{r, hist, exists})
++			items = append(items, item{r, hist, ck, exists})
+ 			recs = append(recs, journalFrameIn{recType: recordTypePutObjectRootV2, payload: payload})
+ 		}
+ 	}()
+@@ -21843,7 +21850,7 @@ func (s *Store) runRootCommits(batch []*rootCommitReq) {
+ 		if r.entry != nil {
+ 			r.entry.seq = seq
+ 		}
+-		s.objSet(r.bucket, r.key, r.entry, it.existed)
++		s.objSetCK(r.bucket, it.ck, r.entry, it.existed)
+ 		it.hist.apply(s, seq)
+ 	}
+ }

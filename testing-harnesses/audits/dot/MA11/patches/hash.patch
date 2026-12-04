@@ -1,0 +1,28 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..236aee2 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -19983,16 +19983,20 @@ func journalBlockHashes(f *os.File, to int64, prior [][32]byte, priorTo int64) (
+ 	out := make([][32]byte, (to+block-1)/block)
+ 	reuse := min(int(priorTo/block), len(prior), len(out))
+ 	copy(out, prior[:reuse])
+-	todo := make(chan int, len(out))
++	if reuse == len(out) {
++		return out, nil
++	}
++	scratchBytes := min(int64(1<<20), to-int64(reuse)*block)
++	todo := make(chan int, len(out)-reuse)
+ 	for i := reuse; i < len(out); i++ {
+ 		todo <- i
+ 	}
+ 	close(todo)
+ 	var wg sync.WaitGroup
+ 	errs := make([]error, 8)
+-	for w := range min(runtime.GOMAXPROCS(0), 8, max(len(out)-reuse, 1)) {
++	for w := range min(runtime.GOMAXPROCS(0), 8, len(out)-reuse) {
+ 		wg.Go(func() {
+-			buf := make([]byte, 1<<20)
++			buf := make([]byte, scratchBytes)
+ 			for i := range todo {
+ 				off := int64(i) * block
+ 				size := min(block, to-off)
