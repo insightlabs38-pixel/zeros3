@@ -1,0 +1,29 @@
+=== RUN   TestMA8FrameByteReceipt
+=== RUN   TestMA8FrameByteReceipt/false
+    ma8_frame_test.go:60: exact journal bytes=83475 sha256=26aaab64400fa68e6959c69b425e6536b9b6bdaeedc6a66490a791ad1fc619ee
+=== RUN   TestMA8FrameByteReceipt/true
+    ma8_frame_test.go:60: exact journal bytes=93763 sha256=5826a655c21581e75edce9d7655e8e15626aa99eb9554411dd5faf0855ce0a27
+--- PASS: TestMA8FrameByteReceipt (0.00s)
+    --- PASS: TestMA8FrameByteReceipt/false (0.00s)
+    --- PASS: TestMA8FrameByteReceipt/true (0.00s)
+=== RUN   TestFB01CleanJournalReopensUnchanged
+--- PASS: TestFB01CleanJournalReopensUnchanged (0.05s)
+=== RUN   TestFB01RWatermarkLifecycle
+--- PASS: TestFB01RWatermarkLifecycle (0.00s)
+=== RUN   TestFB01RWatermarkWriteFailure
+=== RUN   TestFB01RWatermarkWriteFailure/advance_fails
+2026/12/04 00:35:51 zeros3: journal: updating the ack watermark failed, so no further commits until the store is reopened: input/output error; the watermark was removed, so the next open recovers as without one
+=== RUN   TestFB01RWatermarkWriteFailure/advance_and_removal_fail
+--- PASS: TestFB01RWatermarkWriteFailure (0.00s)
+    --- PASS: TestFB01RWatermarkWriteFailure/advance_fails (0.00s)
+    --- PASS: TestFB01RWatermarkWriteFailure/advance_and_removal_fail (0.00s)
+=== RUN   TestFBJ2JournalMicro
+    zeros3_fbj2_matrix_test.go:130: opt-in paired microbenchmark
+--- SKIP: TestFBJ2JournalMicro (0.00s)
+=== RUN   TestP1B_GroupCommit_JournalFailureFailsWholeBatch
+--- PASS: TestP1B_GroupCommit_JournalFailureFailsWholeBatch (0.00s)
+=== RUN   TestJournal_FrameEncodeDecodeRoundTrip
+--- PASS: TestJournal_FrameEncodeDecodeRoundTrip (0.00s)
+=== RUN   TestJournal_MultiFrameReplay
+--- PASS: TestJournal_MultiFrameReplay (0.00s)
+PASS

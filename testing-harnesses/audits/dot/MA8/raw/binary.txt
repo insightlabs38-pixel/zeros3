@@ -1,0 +1,120 @@
+lane=binary pair=1 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA8Parse/16/binary-false-4         	   21726	      4949 ns/op	 361.51 MB/s	    1553 B/op	       7 allocs/op
+BenchmarkMA8Parse/16/binary-true-4          	   27606	      3911 ns/op	 175.67 MB/s	    4352 B/op	      61 allocs/op
+BenchmarkMA8Parse/1024/binary-false-4       	     852	    130848 ns/op	 722.42 MB/s	   95243 B/op	       9 allocs/op
+BenchmarkMA8Parse/1024/binary-true-4        	     445	    219996 ns/op	 168.08 MB/s	  232833 B/op	    3085 allocs/op
+BenchmarkMA8Parse/16384/binary-false-4      	      57	   2243464 ns/op	 672.02 MB/s	 1370177 B/op	      11 allocs/op
+BenchmarkMA8Parse/16384/binary-true-4       	      30	   3276172 ns/op	 180.07 MB/s	 3670796 B/op	   49165 allocs/op
+PASS
+lane=binary pair=1 version=binary
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA8Parse/16/binary-false-4         	   23074	      5318 ns/op	 336.39 MB/s	    1553 B/op	       7 allocs/op
+BenchmarkMA8Parse/16/binary-true-4          	   77682	      1284 ns/op	 534.95 MB/s	    1200 B/op	      11 allocs/op
+BenchmarkMA8Parse/1024/binary-false-4       	     886	    522871 ns/op	 180.78 MB/s	   95257 B/op	       9 allocs/op
+BenchmarkMA8Parse/1024/binary-true-4        	    2656	     38166 ns/op	 968.82 MB/s	   41520 B/op	      11 allocs/op
+BenchmarkMA8Parse/16384/binary-false-4      	      57	   2052512 ns/op	 734.54 MB/s	 1370087 B/op	      11 allocs/op
+BenchmarkMA8Parse/16384/binary-true-4       	     200	    520492 ns/op	1133.42 MB/s	  655923 B/op	      11 allocs/op
+PASS
+lane=binary pair=2 version=binary
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA8Parse/16/binary-false-4         	   23228	      5044 ns/op	 354.68 MB/s	    1554 B/op	       7 allocs/op
+BenchmarkMA8Parse/16/binary-true-4          	   79724	      1315 ns/op	 522.48 MB/s	    1200 B/op	      11 allocs/op
+BenchmarkMA8Parse/1024/binary-false-4       	     860	    132669 ns/op	 712.50 MB/s	   95260 B/op	       9 allocs/op
+BenchmarkMA8Parse/1024/binary-true-4        	    2739	     34857 ns/op	1060.80 MB/s	   41520 B/op	      11 allocs/op
+BenchmarkMA8Parse/16384/binary-false-4      	      69	   2289929 ns/op	 658.38 MB/s	 1370072 B/op	      11 allocs/op
+BenchmarkMA8Parse/16384/binary-true-4       	     205	    539146 ns/op	1094.21 MB/s	  655921 B/op	      11 allocs/op
+PASS
+lane=binary pair=2 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA8Parse/16/binary-false-4         	   20353	      5431 ns/op	 329.38 MB/s	    1553 B/op	       7 allocs/op
+BenchmarkMA8Parse/16/binary-true-4          	   26764	      3754 ns/op	 183.00 MB/s	    4352 B/op	      61 allocs/op
+BenchmarkMA8Parse/1024/binary-false-4       	     678	    445903 ns/op	 211.99 MB/s	   95248 B/op	       9 allocs/op
+BenchmarkMA8Parse/1024/binary-true-4        	     602	    241661 ns/op	 153.01 MB/s	  232834 B/op	    3085 allocs/op
+BenchmarkMA8Parse/16384/binary-false-4      	      52	   1927971 ns/op	 781.99 MB/s	 1370188 B/op	      11 allocs/op
+BenchmarkMA8Parse/16384/binary-true-4       	      37	   3229850 ns/op	 182.65 MB/s	 3670793 B/op	   49165 allocs/op
+PASS
+lane=binary pair=3 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA8Parse/16/binary-false-4         	   20157	      5246 ns/op	 341.05 MB/s	    1554 B/op	       7 allocs/op
+BenchmarkMA8Parse/16/binary-true-4          	   29944	      3621 ns/op	 189.73 MB/s	    4352 B/op	      61 allocs/op
+BenchmarkMA8Parse/1024/binary-false-4       	     826	    132772 ns/op	 711.95 MB/s	   95273 B/op	       9 allocs/op
+BenchmarkMA8Parse/1024/binary-true-4        	     570	    196884 ns/op	 187.81 MB/s	  232833 B/op	    3085 allocs/op
+BenchmarkMA8Parse/16384/binary-false-4      	      63	   2227404 ns/op	 676.86 MB/s	 1370505 B/op	      12 allocs/op
+BenchmarkMA8Parse/16384/binary-true-4       	      30	   4056545 ns/op	 145.43 MB/s	 3670800 B/op	   49165 allocs/op
+PASS
+lane=binary pair=3 version=binary
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA8Parse/16/binary-false-4         	   21933	      5038 ns/op	 355.11 MB/s	    1553 B/op	       7 allocs/op
+BenchmarkMA8Parse/16/binary-true-4          	   77551	      1557 ns/op	 441.10 MB/s	    1200 B/op	      11 allocs/op
+BenchmarkMA8Parse/1024/binary-false-4       	     332	    378581 ns/op	 249.69 MB/s	   95249 B/op	       9 allocs/op
+BenchmarkMA8Parse/1024/binary-true-4        	    2890	     38999 ns/op	 948.12 MB/s	   41522 B/op	      11 allocs/op
+BenchmarkMA8Parse/16384/binary-false-4      	      49	   2621582 ns/op	 575.09 MB/s	 1370012 B/op	      11 allocs/op
+BenchmarkMA8Parse/16384/binary-true-4       	     222	    590868 ns/op	 998.43 MB/s	  655920 B/op	      11 allocs/op
+PASS
+lane=binary pair=4 version=binary
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA8Parse/16/binary-false-4         	   24915	      4770 ns/op	 375.04 MB/s	    1553 B/op	       7 allocs/op
+BenchmarkMA8Parse/16/binary-true-4          	   85645	      1278 ns/op	 537.41 MB/s	    1200 B/op	      11 allocs/op
+BenchmarkMA8Parse/1024/binary-false-4       	     787	    121642 ns/op	 777.09 MB/s	   95278 B/op	       9 allocs/op
+BenchmarkMA8Parse/1024/binary-true-4        	    3343	     34160 ns/op	1082.44 MB/s	   41520 B/op	      11 allocs/op
+BenchmarkMA8Parse/16384/binary-false-4      	      58	   1973431 ns/op	 763.97 MB/s	 1370537 B/op	      12 allocs/op
+BenchmarkMA8Parse/16384/binary-true-4       	     217	    500071 ns/op	1179.71 MB/s	  655921 B/op	      11 allocs/op
+PASS
+lane=binary pair=4 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA8Parse/16/binary-false-4         	   22429	      4748 ns/op	 376.82 MB/s	    1553 B/op	       7 allocs/op
+BenchmarkMA8Parse/16/binary-true-4          	   31558	      3849 ns/op	 178.49 MB/s	    4352 B/op	      61 allocs/op
+BenchmarkMA8Parse/1024/binary-false-4       	     859	    129998 ns/op	 727.14 MB/s	   95236 B/op	       9 allocs/op
+BenchmarkMA8Parse/1024/binary-true-4        	     100	   1057932 ns/op	  34.95 MB/s	  232833 B/op	    3085 allocs/op
+BenchmarkMA8Parse/16384/binary-false-4      	      50	   2182213 ns/op	 690.88 MB/s	 1370325 B/op	      12 allocs/op
+BenchmarkMA8Parse/16384/binary-true-4       	      24	   4071560 ns/op	 144.89 MB/s	 3670793 B/op	   49165 allocs/op
+PASS
+lane=binary pair=5 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA8Parse/16/binary-false-4         	   20377	      4910 ns/op	 364.35 MB/s	    1553 B/op	       7 allocs/op
+BenchmarkMA8Parse/16/binary-true-4          	   30312	      3534 ns/op	 194.37 MB/s	    4352 B/op	      61 allocs/op
+BenchmarkMA8Parse/1024/binary-false-4       	     747	    129070 ns/op	 732.37 MB/s	   95258 B/op	       9 allocs/op
+BenchmarkMA8Parse/1024/binary-true-4        	     621	    179228 ns/op	 206.31 MB/s	  232834 B/op	    3085 allocs/op
+BenchmarkMA8Parse/16384/binary-false-4      	      56	   1987322 ns/op	 758.63 MB/s	 1370198 B/op	      11 allocs/op
+BenchmarkMA8Parse/16384/binary-true-4       	      30	   3465797 ns/op	 170.22 MB/s	 3670812 B/op	   49165 allocs/op
+PASS
+lane=binary pair=5 version=binary
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA8Parse/16/binary-false-4         	   22299	      4771 ns/op	 374.97 MB/s	    1553 B/op	       7 allocs/op
+BenchmarkMA8Parse/16/binary-true-4          	   79569	      1254 ns/op	 547.70 MB/s	    1200 B/op	      11 allocs/op
+BenchmarkMA8Parse/1024/binary-false-4       	     897	    125780 ns/op	 751.53 MB/s	   95274 B/op	       9 allocs/op
+BenchmarkMA8Parse/1024/binary-true-4        	    3369	     34878 ns/op	1060.16 MB/s	   41520 B/op	      11 allocs/op
+BenchmarkMA8Parse/16384/binary-false-4      	      60	   1844529 ns/op	 817.36 MB/s	 1370226 B/op	      12 allocs/op
+BenchmarkMA8Parse/16384/binary-true-4       	     212	   1462299 ns/op	 403.43 MB/s	  655924 B/op	      11 allocs/op
+PASS

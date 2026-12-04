@@ -1,0 +1,80 @@
+lane=clock pair=1 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA8Clock/reuse-false-4         	  779467	       152.7 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA8Clock/reuse-true-4          	  574438	       185.1 ns/op	      80 B/op	       1 allocs/op
+PASS
+lane=clock pair=1 version=clock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA8Clock/reuse-false-4         	  683725	       140.4 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA8Clock/reuse-true-4          	  647853	       185.4 ns/op	      80 B/op	       1 allocs/op
+PASS
+lane=clock pair=2 version=clock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA8Clock/reuse-false-4         	  935139	       140.7 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA8Clock/reuse-true-4          	  645850	       187.0 ns/op	      80 B/op	       1 allocs/op
+PASS
+lane=clock pair=2 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA8Clock/reuse-false-4         	  594054	       195.8 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA8Clock/reuse-true-4          	  458472	       448.6 ns/op	      80 B/op	       1 allocs/op
+PASS
+lane=clock pair=3 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA8Clock/reuse-false-4         	  649419	       183.4 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA8Clock/reuse-true-4          	  744324	       224.3 ns/op	      80 B/op	       1 allocs/op
+PASS
+lane=clock pair=3 version=clock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA8Clock/reuse-false-4         	  901472	       144.7 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA8Clock/reuse-true-4          	  649351	       189.5 ns/op	      80 B/op	       1 allocs/op
+PASS
+lane=clock pair=4 version=clock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA8Clock/reuse-false-4         	  677935	       143.9 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA8Clock/reuse-true-4          	  718584	       180.2 ns/op	      80 B/op	       1 allocs/op
+PASS
+lane=clock pair=4 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA8Clock/reuse-false-4         	  851614	       145.6 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA8Clock/reuse-true-4          	  683581	       178.5 ns/op	      80 B/op	       1 allocs/op
+PASS
+lane=clock pair=5 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA8Clock/reuse-false-4         	  780060	       142.6 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA8Clock/reuse-true-4          	  665362	       181.4 ns/op	      80 B/op	       1 allocs/op
+PASS
+lane=clock pair=5 version=clock
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA8Clock/reuse-false-4         	  717836	       142.6 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA8Clock/reuse-true-4          	  614443	       198.7 ns/op	      80 B/op	       1 allocs/op
+PASS

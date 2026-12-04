@@ -7,6 +7,7 @@ for variant; do
   case "$variant" in
     binary|hex) regex='^BenchmarkMA8Parse$' ;;
     clock) regex='^BenchmarkMA8Clock$' ;;
+    frame) regex="^BenchmarkMA8Frame$" ;;
   esac
   for i in {1..5}; do
    versions=(base "$variant"); if ((i%2==0)); then versions=("$variant" base); fi

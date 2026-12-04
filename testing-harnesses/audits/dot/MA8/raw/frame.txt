@@ -1,0 +1,120 @@
+lane=frame pair=1 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA8Frame/rows-4/grouped-false-4         	  112467	      1100 ns/op	     224 B/op	       1 allocs/op
+BenchmarkMA8Frame/rows-4/grouped-true-4          	  124279	       869.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA8Frame/rows-32/grouped-false-4        	   43027	      2212 ns/op	    1792 B/op	       1 allocs/op
+BenchmarkMA8Frame/rows-32/grouped-true-4         	   43134	      2892 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA8Frame/rows-128/grouped-false-4       	   16773	      6393 ns/op	    6784 B/op	       1 allocs/op
+BenchmarkMA8Frame/rows-128/grouped-true-4        	   12141	      9022 ns/op	       0 B/op	       0 allocs/op
+PASS
+lane=frame pair=1 version=frame
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA8Frame/rows-4/grouped-false-4         	  141300	      2050 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA8Frame/rows-4/grouped-true-4          	  114746	      1119 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA8Frame/rows-32/grouped-false-4        	   59430	      2484 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA8Frame/rows-32/grouped-true-4         	   41941	      2922 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA8Frame/rows-128/grouped-false-4       	   20853	      5423 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA8Frame/rows-128/grouped-true-4        	   12206	      9815 ns/op	       0 B/op	       0 allocs/op
+PASS
+lane=frame pair=2 version=frame
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA8Frame/rows-4/grouped-false-4         	  138574	       866.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA8Frame/rows-4/grouped-true-4          	  134930	       834.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA8Frame/rows-32/grouped-false-4        	   62600	      1970 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA8Frame/rows-32/grouped-true-4         	   39015	      2805 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA8Frame/rows-128/grouped-false-4       	   18676	      5232 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA8Frame/rows-128/grouped-true-4        	   10000	      9585 ns/op	       0 B/op	       0 allocs/op
+PASS
+lane=frame pair=2 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA8Frame/rows-4/grouped-false-4         	  107580	      1010 ns/op	     224 B/op	       1 allocs/op
+BenchmarkMA8Frame/rows-4/grouped-true-4          	  139308	      1340 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA8Frame/rows-32/grouped-false-4        	   32037	      3904 ns/op	    1792 B/op	       1 allocs/op
+BenchmarkMA8Frame/rows-32/grouped-true-4         	   37318	      4069 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA8Frame/rows-128/grouped-false-4       	   16875	      6933 ns/op	    6784 B/op	       1 allocs/op
+BenchmarkMA8Frame/rows-128/grouped-true-4        	   12500	     12414 ns/op	       0 B/op	       0 allocs/op
+PASS
+lane=frame pair=3 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA8Frame/rows-4/grouped-false-4         	  122600	       920.5 ns/op	     224 B/op	       1 allocs/op
+BenchmarkMA8Frame/rows-4/grouped-true-4          	  138229	       784.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA8Frame/rows-32/grouped-false-4        	   44150	      2212 ns/op	    1792 B/op	       1 allocs/op
+BenchmarkMA8Frame/rows-32/grouped-true-4         	   41676	      2919 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA8Frame/rows-128/grouped-false-4       	   17436	      5963 ns/op	    6784 B/op	       1 allocs/op
+BenchmarkMA8Frame/rows-128/grouped-true-4        	   12714	      9208 ns/op	       0 B/op	       0 allocs/op
+PASS
+lane=frame pair=3 version=frame
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA8Frame/rows-4/grouped-false-4         	  143515	       804.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA8Frame/rows-4/grouped-true-4          	  116266	      1352 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA8Frame/rows-32/grouped-false-4        	   58725	      1991 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA8Frame/rows-32/grouped-true-4         	   42402	      2730 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA8Frame/rows-128/grouped-false-4       	   22162	      6020 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA8Frame/rows-128/grouped-true-4        	   10000	      9585 ns/op	       0 B/op	       0 allocs/op
+PASS
+lane=frame pair=4 version=frame
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA8Frame/rows-4/grouped-false-4         	  129572	       871.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA8Frame/rows-4/grouped-true-4          	  112309	       846.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA8Frame/rows-32/grouped-false-4        	   56106	      1913 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA8Frame/rows-32/grouped-true-4         	   34754	      2764 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA8Frame/rows-128/grouped-false-4       	   20347	      5590 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA8Frame/rows-128/grouped-true-4        	   10000	     10034 ns/op	       0 B/op	       0 allocs/op
+PASS
+lane=frame pair=4 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA8Frame/rows-4/grouped-false-4         	  119086	       935.7 ns/op	     224 B/op	       1 allocs/op
+BenchmarkMA8Frame/rows-4/grouped-true-4          	  141385	       824.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA8Frame/rows-32/grouped-false-4        	   51315	      6991 ns/op	    1792 B/op	       1 allocs/op
+BenchmarkMA8Frame/rows-32/grouped-true-4         	   40507	      3441 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA8Frame/rows-128/grouped-false-4       	   15897	      7243 ns/op	    6784 B/op	       1 allocs/op
+BenchmarkMA8Frame/rows-128/grouped-true-4        	   12199	      9957 ns/op	       0 B/op	       0 allocs/op
+PASS
+lane=frame pair=5 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA8Frame/rows-4/grouped-false-4         	  130382	      1019 ns/op	     224 B/op	       1 allocs/op
+BenchmarkMA8Frame/rows-4/grouped-true-4          	  125626	       879.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA8Frame/rows-32/grouped-false-4        	   44101	      2392 ns/op	    1792 B/op	       1 allocs/op
+BenchmarkMA8Frame/rows-32/grouped-true-4         	   35488	      3042 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA8Frame/rows-128/grouped-false-4       	   17732	      7187 ns/op	    6784 B/op	       1 allocs/op
+BenchmarkMA8Frame/rows-128/grouped-true-4        	   12636	     19724 ns/op	       0 B/op	       0 allocs/op
+PASS
+lane=frame pair=5 version=frame
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA8Frame/rows-4/grouped-false-4         	  102956	       954.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA8Frame/rows-4/grouped-true-4          	  128761	       907.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA8Frame/rows-32/grouped-false-4        	   63382	      2137 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA8Frame/rows-32/grouped-true-4         	   33931	      2932 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA8Frame/rows-128/grouped-false-4       	   19761	      5553 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA8Frame/rows-128/grouped-true-4        	   10000	     10184 ns/op	       0 B/op	       0 allocs/op
+PASS

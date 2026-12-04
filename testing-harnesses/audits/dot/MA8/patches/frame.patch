@@ -1,0 +1,42 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..2f22d0b 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -14981,7 +14981,7 @@ type Journal struct {
+ 	// writeOffset (lastFrameOff -1 when unknown).
+ 	wm           *watermarkWriter
+ 	group        *journalGroupPos
+-	groupBuffer  []byte // bounded writer-owned encoding scratch
++	frameBuffer  []byte // bounded writer-owned encoding scratch
+ 	verdict      tailVerdict
+ 	recovered    *tailRecovery
+ 	tailProven   bool
+@@ -15368,8 +15368,8 @@ func (j *Journal) appendFrames(recs []journalFrameIn) (uint64, error) {
+ 		}
+ 	}
+ 	var frames []byte
+-	if j.group != nil && cap(j.groupBuffer) >= total+head+foot {
+-		frames = j.groupBuffer[:head]
++	if cap(j.frameBuffer) >= total+head+foot {
++		frames = j.frameBuffer[:head]
+ 	} else {
+ 		frames = make([]byte, head, total+head+foot)
+ 	}
+@@ -15394,9 +15394,14 @@ func (j *Journal) appendFrames(recs []journalFrameIn) (uint64, error) {
+ 	var next journalGroupPos
+ 	if j.group != nil {
+ 		frames, next = journalSealGroup(frames, *j.group, len(recs))
+-		if cap(frames) <= 256<<10 {
+-			j.groupBuffer = frames[:0]
+-		}
++	}
++	// The write consumes this scratch synchronously while j.mu is held.
++	retain := 64 << 10
++	if j.group != nil {
++		retain = 256 << 10
++	}
++	if cap(frames) <= retain && cap(frames) >= cap(j.frameBuffer) {
++		j.frameBuffer = frames[:0]
+ 	}
+ 	if n, err := j.writeFrames(frames); err != nil {
+ 		// The caller gets the rollback's outcome too: whether the journal on
