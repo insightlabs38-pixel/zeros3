@@ -40,7 +40,15 @@ code/run_cold_all.sh            # mode plan (TSV per solver) then code/run_cold_
 Cheap rules (post-holdout exploratory): `f17ctx4.test` mode sketch (F17_MODE=sketch) per family, then
 `python3 code/cheap_rules.py <ctx>/<family> raw/ctx-cheap.jsonl`, the eval mode on the written assignments
 (raw/ctx-eval-sketch.jsonl), and `python3 code/sampled_open.py raw/ctx-sampled-open.jsonl <ctx>/jsonA <ctx>/npmA ...`
-(holdout: raw/holdout/ctx-sampled-open.jsonl).
+(holdout: raw/holdout/ctx-sampled-open.jsonl). Encode-free candidates and the summary table:
+```
+python3 code/encode_free_candidates.py raw/ctx-encfree.jsonl <ctx>/jsonA <ctx>/npmA <ctx>/binA <ctx>/mixA
+python3 code/encode_free_candidates.py raw/holdout/ctx-encfree.jsonl <ctxh>/H17-npm <ctxh>/H17-json <ctxh>/H17-bin <ctxh>/H17-mix
+python3 code/cheap_summary.py > raw/ctx-cheap-summary.tsv   # run from the F17 directory
+```
+Sample-trained candidates: build `f17ctx5.test` from code/zeros3_f17_ctx_test.go (F17_TRAIN_FRAC trains every candidate
+on a seeded record sample; the matrix still covers every record), then `F17_TRAIN_FRAC=0.1 code/run_ctx_train.sh dev npmA
+jsonA` (raw/ctx-train-matrix.jsonl, raw/ctx-train-open.jsonl).
 Receipts: raw/ctx-matrix.jsonl, raw/ctx-solve-v2.jsonl (raw/ctx-solve.jsonl is the first run, superseded: its
 greedy-ls-M swap could exceed M), raw/ctx-eval-dev.jsonl, raw/holdout/ctx-*.jsonl.
 
@@ -69,4 +77,11 @@ code/run_df27.sh                                                        # DF27 l
 ```
 git worktree add --detach ../pat 89cf2f4 && cd ../pat && git apply --check <F17>/patches/F17-research-pinfree.patch
 git apply <F17>/patches/F17-research-pinfree.patch && go vet . && code/run_pat_tests.sh   # targeted suites, start off and on
+```
+Root suite, 89cf2f4 + both engine patches (default off), with the root module's own toolchain (go1.27.0, standard
+library only; the testing-harnesses t1run module is not used because running it fetches the toolchain its go.mod lists):
+```
+git worktree add --detach ../both 89cf2f4 && cd ../both && git apply <F17>/patches/F17-X-multidict-cold-research.patch \
+  && git apply <F17>/patches/F17-research-pinfree.patch && go vet .
+code/run_root_suite.sh          # go test -c, then the top-level tests split round-robin into 2 sequential shards
 ```

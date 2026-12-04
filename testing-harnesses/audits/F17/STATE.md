@@ -3,7 +3,7 @@
 - Batch: F17 Global optimization and cross-mechanism synthesis
 - State: **active** (claimed 2026-12-03T23:36:16Z)
 - Run token: ca4973afde1e92bc1ad323e01467d819
-- Lease-until: 2026-12-04T02:04:50Z (45 min, renewed at checkpoints)
+- Lease-until: 2026-12-04T02:24:36Z (45 min, renewed at checkpoints)
 - Audit branch tip at claim: 1500a5f (F16 close: LIMITED)
 - Predecessor: F16 closed LIMITED at 1500a5f (terminal close verified on remote)
 - Primary source pin: 89cf2f4 (DF29 close, DF29_EFFECTIVE), newest closed development batch
@@ -99,6 +99,17 @@ random); then FINDINGS, README, MANIFEST, final DECISIONS/IDEAS numbers; close L
 - 01:16Z incident: `go run ./harness/t1run` in testing-harnesses began fetching the go1.25.0 toolchain that
   testing-harnesses/go.mod lists (a project-listed install, which needs the owner's yes). Stopped at once; the
   downloaded toolchain and its cache files were removed from the module cache; no other module was fetched. t1run is not
-  used. The root suite instead runs the root module's own test binary (go1.27.0 already on the host, standard library
-  only) for 89cf2f4 + both engine patches (default off), 2,127 tests and fuzz seeds in 2 sequential shards
+  used. The root suite instead runs the root module's own test binary (go1.27.0, standard library only) for 89cf2f4 + both engine patches (default off), 2,127 tests and fuzz seeds in 2 sequential shards
   (/home/user/f17/run_root_suite.sh, copied to code/run_root_suite.sh).
+- Decision 01:23Z: the deletion screen still has 10 random jq-ver masks and 8 random vue-roll masks (both lanes
+  each); a random jq-ver mask now takes about 10 min (exact per-partition oracle, CPU shared with the root suite).
+  Time box: what completes by 02:30Z is the receipt; masks not run are listed in the summary, not estimated.
+- Disclosure 01:39Z: the go1.27.0 toolchain used for every F17 engine build was itself fetched automatically by the go
+  command from the Go module proxy at 2026-12-03T23:38Z (first build after the claim), because the root go.mod requires
+  go 1.27.0 and the host had go1.24.7. That is also a toolchain a project file names; it was not noticed as such until
+  the go1.25.0 fetch. It stays in this container's module cache only (nothing on any device of the owner's, no other
+  module, standard library only); the engine at 89cf2f4 cannot be built without it. Recorded here rather than removed,
+  because every receipt depends on builds made with it.
+- 01:38Z: root suite of 89cf2f4 + both engine patches (default off): 2,127 top-level tests, fuzz seed corpora and
+  examples; 1,888 PASS, 239 SKIP (all env-gated corpus and fixture tests), 0 FAIL; both shards exit 0, about 21 min wall
+  (raw/rootsuite-both.tsv).

@@ -44,6 +44,17 @@ policy cold`, `tier rebalance -apply`, then the unmodified 89cf2f4 binary runs `
 dictionary (no trial encode); `code/cheap_rules.py` adds COVER and none fallbacks. `code/sampled_open.py`: greedy +
 local search on a seeded 2/5/10/20% record sample (open costs scaled by the fraction), then every record takes the
 cheapest opened dictionary; model totals from the full matrix, 5 seeds; candidates are still the whole-pack ones.
+`code/encode_free_candidates.py` keeps only candidates whose training codes no record (none, engine sampler, COVER,
+COVER per extension group, COVER per sketch cluster before any codec-space round) and repeats the full solve and the
+5/10% sampled opening on that restricted matrix. Sample-trained candidates: `F17_TRAIN_FRAC=0.1` trains every candidate
+(sampler, COVER, groups, sketch k-means and its rounds) on a seeded 10% record sample while the matrix still prices
+every record; `sampled_open.py` then opens on that training sample (in-sample, overfits) and on a disjoint validation
+sample of the same size (5 seeds). Share of the exact gain = (COVER - rule) / (COVER - exact), COVER and exact from the
+whole-pack candidates (`code/cheap_summary.py`).
+
+**Root suite.** 89cf2f4 + both engine patches (default off): the root module's test binary (`go test -c`, go1.27.0,
+standard library), every top-level test, fuzz seed and example split round-robin into 2 sequential processes
+(`code/run_root_suite.sh`). The testing-harnesses t1run runner was not used (it fetches the toolchain its go.mod lists).
 
 ## Track B: dependency lifetime (stranded bases)
 
