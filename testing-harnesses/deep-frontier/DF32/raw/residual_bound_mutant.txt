@@ -1,0 +1,6 @@
+Q1 residual-copy (tag 3) bound mutant (guided_legs.sh mut(): "if tag != 3 && (...)") on HEAD 088b385 + zeros3_df32_test.go:
+    zeros3_df32_test.go:41: past end: err=<nil>, want ok=false
+FAIL
+FAIL	zeros3	0.004s
+FAIL
+Unmutated engine: --- PASS: TestDF32ResidualCopyBound

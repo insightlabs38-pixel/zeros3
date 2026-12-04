@@ -65,6 +65,7 @@ import (
 	"reflect"
 	"runtime"
 	"runtime/debug"
+	"runtime/metrics"
 	"slices"
 	"sort"
 	"strconv"
@@ -75422,6 +75423,29 @@ type xdEncOpts struct {
 	resid               bool  // DF25: also try residual copies (version-3 frames)
 	demote              bool  // DF30: also try residual copies over demoted short copies (xdDemote)
 	altSpan, altProgram int64 // altSpan > 0: also encode with this framing and keep the smaller envelope
+
+	memo *xdFrameMemo // DF32: payloads of frames already coded for the same target and bases
+}
+
+// xdFrameMemo shares frame payloads between encodes of one target over one base list (the locality variants of a
+// candidate, DF32). A frame's mode and payload are a function of its position, its program (which determines its
+// operations and literals), the envelope's base order, the target and the coding flags; the memo is created per
+// (target, base list, flags) and is used only without base-primed dictionaries, whose candidates depend on every
+// frame of the envelope.
+type xdFrameMemo struct {
+	mu           sync.Mutex
+	m            map[xdFrameKey]xdFrameVal
+	hits, frames int64
+}
+
+type xdFrameKey struct {
+	tpos, span int64
+	prog, refs [32]byte
+}
+
+type xdFrameVal struct {
+	mode    byte
+	payload []byte
 }
 
 func (p AuthPolicy) xdOpts() xdEncOpts {
@@ -75533,8 +75557,39 @@ func xdEncodeExt(bases []xdSrc, ops []xdOp, target []byte, sum [32]byte, frameSp
 	modes := make([]byte, len(frames))
 	payloads := make([][]byte, len(frames))
 	ver := byte(xdVersion)
+	memo := o.memo
+	var rk [32]byte
+	if memo != nil && idx == nil {
+		h := sha256.New()
+		for _, r := range refs {
+			h.Write(r.SHA[:])
+		}
+		h.Sum(rk[:0])
+	} else {
+		memo = nil
+	}
 	for i := range frames {
-		modes[i], payloads[i] = xdFramePayload(&frames[i], target[frames[i].tpos:frames[i].tpos+frames[i].span], srcs, xdSrcsAt(srcs), func(b int) int64 { return int64(len(srcs[b])) }, idx, o.coding, o.resid, o.demote)
+		var k xdFrameKey
+		hit := false
+		if memo != nil {
+			k = xdFrameKey{frames[i].tpos, frames[i].span, sha256.Sum256(frames[i].prog), rk}
+			memo.mu.Lock()
+			var v xdFrameVal
+			if v, hit = memo.m[k]; hit {
+				modes[i], payloads[i] = v.mode, v.payload
+				memo.hits++
+			}
+			memo.frames++
+			memo.mu.Unlock()
+		}
+		if !hit {
+			modes[i], payloads[i] = xdFramePayload(&frames[i], target[frames[i].tpos:frames[i].tpos+frames[i].span], srcs, xdSrcsAt(srcs), func(b int) int64 { return int64(len(srcs[b])) }, idx, o.coding, o.resid, o.demote)
+			if memo != nil {
+				memo.mu.Lock()
+				memo.m[k] = xdFrameVal{modes[i], payloads[i]}
+				memo.mu.Unlock()
+			}
+		}
 		if modes[i]&xdModeResid != 0 {
 			ver = xdVersionResid
 		} else if modes[i] > 1 && ver == xdVersion {
@@ -81040,15 +81095,21 @@ func (m *authMigrator) bestDelta(o *authObj, target []byte, sk []uint64, srcs []
 
 // source returns the decoded bytes of an object through the pass's shared cache. The slice is shared and read-only.
 func (m *authMigrator) source(man manifestV1) ([]byte, error) {
-	sha, err := decodeHexSHA256(man.ObjectSHA256)
-	if err != nil {
-		return nil, err
-	}
-	b, err := m.wc.load(authWinKey{sha, 0, -1}, func() ([]byte, error) { return m.s.manifestBytes(man) })
-	if err != nil {
+	b, gap, err := m.load(man)
+	if gap {
 		m.gaps++
 	}
 	return b, err
+}
+
+// load is source for concurrent planners (DF32): the caller counts a gap (a failed read, not a malformed digest).
+func (m *authMigrator) load(man manifestV1) ([]byte, bool, error) {
+	sha, err := decodeHexSHA256(man.ObjectSHA256)
+	if err != nil {
+		return nil, false, err
+	}
+	b, err := m.wc.load(authWinKey{sha, 0, -1}, func() ([]byte, error) { return m.s.manifestBytes(man) })
+	return b, err != nil, err
 }
 
 // checkAuthDiskReserve prices staged output against the currently available
@@ -85260,6 +85321,35 @@ func (q *authSimilarityQuery) postingWindow(feature uint64, limit int) ([]uint32
 	return best[max(0, len(best)-limit):], nil
 }
 
+// authSoftLimit is the soft heap limit of an offline maintenance process whose -max-memory-mib is bound, given the
+// live heap after the last collection and GOGC (DF32, audit F18-001). A limit below what the process must keep live
+// cannot lower its resident set; it only keeps the collector running at its CPU cap (measured: 4-6x the optimizer's
+// CPU at an identical plan). The limit therefore follows live x (1 + GOGC/100) while that exceeds the bound and is
+// the bound otherwise.
+func authSoftLimit(bound, live, gogc int64) int64 {
+	goal := float64(live) * (1 + float64(max(gogc, 0))/100)
+	if goal >= math.MaxInt64 {
+		return math.MaxInt64
+	}
+	return max(bound, int64(goal))
+}
+
+// followSoftLimit applies authSoftLimit every 100 ms for the life of the process. It lowers the limit again only once
+// the target falls by more than a quarter, so a shrinking heap does not reset it every tick.
+func followSoftLimit(bound int64) {
+	s := []metrics.Sample{{Name: "/gc/heap/live:bytes"}, {Name: "/gc/gogc:percent"}}
+	for range time.Tick(100 * time.Millisecond) {
+		metrics.Read(s)
+		if s[0].Value.Kind() != metrics.KindUint64 || s[1].Value.Kind() != metrics.KindUint64 {
+			return
+		}
+		want := authSoftLimit(bound, int64(min(s[0].Value.Uint64(), math.MaxInt64)), int64(min(s[1].Value.Uint64(), math.MaxInt64)))
+		if cur := debug.SetMemoryLimit(-1); want > cur || want < cur-cur/4 {
+			debug.SetMemoryLimit(want)
+		}
+	}
+}
+
 // runAuthority implements the authority maintenance commands.
 func runAuthority(args []string) {
 	if len(args) == 0 {
@@ -85307,7 +85397,7 @@ func runAuthority(args []string) {
 	accessKey := fs.String("access-key", defaultAccessKeyID, "recover: peer access key (default: AWS_ACCESS_KEY_ID)")
 	secretKey := fs.String("secret-key", defaultSecretAccessKey, "recover: peer secret key (default: AWS_SECRET_ACCESS_KEY)")
 	region := fs.String("region", defaultRegion, "recover: peer region (default: AWS_REGION)")
-	memMiB := fs.Int64("max-memory-mib", 192, "soft heap limit of this process in MiB (0 = Go default)")
+	memMiB := fs.Int64("max-memory-mib", 192, "soft heap limit of this process in MiB; it follows the live heap above this bound instead of collecting continuously (0 = Go default)")
 	all := fs.Bool("all", false, "revert: every content, then lower the store format to its pre-authority level")
 	indexFeature := fs.String("feature", "", "index-status: inspect one posting feature (decimal or 0x hexadecimal)")
 	indexGeneration := fs.String("generation", "", "index-publish: activate a verified staged generation by directory name")
@@ -85387,6 +85477,7 @@ func runAuthority(args []string) {
 	}
 	if os.Getenv("GOMEMLIMIT") == "" && *memMiB > 0 {
 		debug.SetMemoryLimit(*memMiB << 20)
+		go followSoftLimit(*memMiB << 20)
 	}
 	// The resident working set grows with every parallel reader, window and prefetch of the
 	// process: -workers also bounds GOMAXPROCS (measured: 1 GiB x3 history, 4 CPUs, 179 MiB at
@@ -85930,6 +86021,7 @@ type rgGraph struct {
 	encs        int
 	skipped     int
 	encNS       int64
+	frameReuse  int64 // DF32: frames whose payload an earlier variant's encode had coded
 	parts       [][]int32
 	partOf      []int32
 	wc          *authWinCache // decoded windows shared by the windowed encoders of planning and transitions
@@ -85940,6 +86032,7 @@ type rgGraph struct {
 	preRank     map[int32][]rsCand              // DF28: shortlists ranked ahead by warmVerify, taken by regionCands
 	preEst      map[[2]int32]rgPreEst           // DF28: (target, base) programs verified ahead, base-major
 	plans       map[[32]byte][]byte             // bounded native envelopes for this optimizer invocation
+	prep        map[*rgOpt]rgPrepared           // DF32: selected in-memory deltas encoded ahead of publication
 	planBytes   int
 	bestPlan    map[[32]byte][32]byte // smallest retained envelope of each target
 	planTight   bool
@@ -88321,11 +88414,263 @@ func (g *rgGraph) pairOpts(m *authMigrator, v int32, sub byte, bases []int32, de
 	return nil
 }
 
+// rgPairJob is one (target, base list) trial set of memOpts (DF32). The plan cache is read and work is spent in
+// candidate order, the trial encodes run on the planning workers, and options are priced and emitted in candidate
+// order again: the options, their order and the plan cache entries are those of the serial pass.
+type rgPairJob struct {
+	sub   byte
+	bases []int32
+	eo    xdEncOpts
+	cache bool
+	key   [32]byte
+	hit   []*rgOpt // options the plan cache holds
+	run   bool     // trial-encode (a miss within the work budget)
+	gaps  int      // failed reads of this job
+	srcs  []xdSrc
+	x     *dwDcoreIndex
+	tr    []rgTrial // one per locality
+}
+
+type rgTrial struct {
+	blob []byte
+	refs []xdBaseRef
+	err  error
+	ns   int64
+}
+
+// pairBegin is pairOpts up to its encoder: a plan cache hit, or the work spent for a miss.
+func (g *rgGraph) pairBegin(m *authMigrator, v int32, sub byte, bases []int32, cache bool) *rgPairJob {
+	nd := g.nodes[v]
+	j := &rgPairJob{sub: sub, bases: bases, cache: cache && g.pc != nil && nd.canon == nil && !nd.deep}
+	if j.cache {
+		parts := [][]byte{{sub}, rgSizeKey(nd.sha, nd.size)}
+		for _, b := range bases {
+			parts = append(parts, rgSizeKey(g.nodes[b].sha, g.nodes[b].size))
+		}
+		j.key = g.pc.key('P', parts...)
+		if b := g.pc.get('P', j.key); b != nil {
+			if opts, ok := g.decodeOptions(nd, b); ok {
+				g.pc.st.OptionHits++
+				for i, o := range opts {
+					o.id = g.pc.key('O', j.key[:], []byte{byte(i), byte(i >> 8)})
+				}
+				j.hit = opts
+				return j
+			}
+			g.pc.st.Corrupt++
+		}
+		g.pc.st.OptionMisses++
+	}
+	n := nd.size
+	for _, b := range bases {
+		n += g.nodes[b].size
+	}
+	j.run = g.spend(m, n)
+	return j
+}
+
+// planWorkers bounds the goroutines of one planning step. An online pass (DF27 paces it with yield) stays serial.
+func (g *rgGraph) planWorkers() int {
+	if g.pol.yield != nil {
+		return 1
+	}
+	return min(runtime.GOMAXPROCS(0), 8)
+}
+
+// rgParallelOrder (tests) runs rgParallel's calls inline in the order it returns: results must not depend on it.
+var rgParallelOrder func(n int) []int
+
+// rgParallel runs fn(0..n-1) on at most workers goroutines (inline when one suffices) and returns when all are done.
+func rgParallel(n, workers int, fn func(i int)) {
+	if rgParallelOrder != nil {
+		for _, i := range rgParallelOrder(n) {
+			fn(i)
+		}
+		return
+	}
+	if workers <= 1 || n <= 1 {
+		for i := range n {
+			fn(i)
+		}
+		return
+	}
+	var next atomic.Int64
+	var wg sync.WaitGroup
+	for range min(workers, n) {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for {
+				i := int(next.Add(1) - 1)
+				if i >= n {
+					return
+				}
+				fn(i)
+			}
+		}()
+	}
+	wg.Wait()
+}
+
+// memOptsPar is memOpts without the single-base refinement (region discovery): the trial encodes of every
+// candidate and locality run concurrently.
+func (g *rgGraph) memOptsPar(ctx context.Context, m *authMigrator, v int32, cs rgCandSet, comp *packCompressor) error {
+	nd := g.nodes[v]
+	var jobs []*rgPairJob
+	for _, u := range cs.singles {
+		if g.nodes[u].size <= xdMaxObject {
+			jobs = append(jobs, g.pairBegin(m, v, 'm', []int32{u}, true))
+		}
+	}
+	for _, set := range cs.multi {
+		jobs = append(jobs, g.pairBegin(m, v, 'u', set, true))
+	}
+	var run []*rgPairJob
+	for _, j := range jobs {
+		if j.run {
+			run = append(run, j)
+		}
+	}
+	// The target is read once, before the first encoder, which a failed read is charged to (as serially).
+	// A failed target read leaves every job without trials (their empty option lists are cached, as serially).
+	var target []byte
+	if len(run) > 0 {
+		b, gap, err := m.load(nd.obj.man)
+		if gap {
+			run[0].gaps++
+		}
+		if err != nil {
+			run = nil
+		}
+		target = b
+	}
+	prm := dwDcoreDefaultParams()
+	workers := g.planWorkers()
+	rgParallel(len(run), workers, func(i int) {
+		j := run[i]
+		var xs [][]byte
+		for _, u := range j.bases {
+			b, gap, err := m.load(g.nodes[u].obj.man)
+			if gap {
+				j.gaps++
+			}
+			if err != nil {
+				return
+			}
+			j.srcs, xs = append(j.srcs, xdSrc{g.nodes[u].sha, b}), append(xs, b)
+		}
+		var err error
+		if j.sub == 'm' {
+			j.x, err = m.idx.get(j.srcs[0].sha, xs[0], prm)
+		} else {
+			j.x, err = dwDcoreBuildIndex(xs, prm)
+		}
+		if err != nil {
+			j.x = nil
+			return
+		}
+		j.tr = make([]rgTrial, len(g.pol.Locality))
+		j.eo = g.pol.xdOpts()
+		if len(j.tr) > 1 {
+			j.eo.memo = &xdFrameMemo{m: map[xdFrameKey]xdFrameVal{}}
+		}
+	})
+	type task struct {
+		j *rgPairJob
+		k int
+	}
+	// Locality-major: the variants of one candidate mostly run one after another, so later ones find the
+	// frames the first one coded (the reuse, not the result, depends on the schedule).
+	var tasks []task
+	for k := range g.pol.Locality {
+		for _, j := range run {
+			if k < len(j.tr) {
+				tasks = append(tasks, task{j, k})
+			}
+		}
+	}
+	rgParallel(len(tasks), workers, func(i int) {
+		j, k := tasks[i].j, tasks[i].k
+		if ctx.Err() != nil {
+			return
+		}
+		loc := g.pol.Locality[k]
+		ops, ok := g.vops[v][j.bases[0]]
+		if j.sub != 'm' || !ok || loc != 0 {
+			ops = j.x.MatchLocal(target, loc)
+		}
+		t0 := time.Now()
+		tr := &j.tr[k]
+		tr.blob, tr.refs, tr.err = xdEncodeOpsPol(j.srcs, xdFromDw(ops), target, nd.sha, j.eo)
+		tr.ns = time.Since(t0).Nanoseconds()
+	})
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	add := func(o *rgOpt) {
+		for _, p := range nd.opts {
+			if p.kind == rgDelta && p.sum == o.sum {
+				return
+			}
+		}
+		nd.opts = append(nd.opts, o)
+	}
+	for _, j := range jobs {
+		for _, o := range j.hit {
+			add(o)
+		}
+		m.gaps += j.gaps
+		if !j.run {
+			continue
+		}
+		if j.eo.memo != nil {
+			g.frameReuse += j.eo.memo.hits
+		}
+		var raw []*rgOpt
+		for k, tr := range j.tr {
+			g.encs++
+			g.encNS += tr.ns
+			if tr.err != nil || len(tr.refs) == 0 {
+				continue
+			}
+			// Only bases a COPY uses appear in the envelope.
+			var used []int32
+			for _, r := range tr.refs {
+				for b, s := range j.srcs {
+					if s.sha == r.SHA {
+						used = append(used, j.bases[b])
+					}
+				}
+			}
+			o, err := g.deltaOpt(nd, tr.blob, authPieceEnds(tr.blob), used, g.pol.Locality[k], false, comp)
+			if err != nil {
+				continue
+			}
+			o.enc, o.union = slices.Clone(j.bases), j.sub == 'u'
+			if j.cache {
+				o.id = g.pc.key('O', j.key[:], []byte{byte(len(raw)), byte(len(raw) >> 8)})
+			}
+			raw = append(raw, o)
+			add(o)
+		}
+		if j.cache && j.gaps == 0 {
+			if b, ok := g.encodeOptions(raw); ok {
+				g.pc.put('P', j.key, b)
+			}
+		}
+	}
+	delete(g.vops, v)
+	return nil
+}
+
 // memOpts encodes in-memory deltas of v against each candidate (plain and locality-aware programs) and
 // refines the best single-base program with a second base.
 func (g *rgGraph) memOpts(ctx context.Context, m *authMigrator, v int32, cs rgCandSet, comp *packCompressor) error {
 	nd := g.nodes[v]
 	cands := cs.singles
+	if !(cs.multi == nil && len(cands) > 1 && g.pol.MaxBases >= 2 && g.pol.Discovery != "region") {
+		return g.memOptsPar(ctx, m, v, cs, comp)
+	}
 	// The target is read only when an encoder runs: cached options need none of its bytes.
 	var target []byte
 	var terr error
@@ -89473,6 +89818,7 @@ type OptimizeReport struct {
 	Options          int              `json:"options"`
 	Components       int              `json:"components"`
 	Encodes          int              `json:"encodes"`
+	FrameReuse       int64            `json:"frame_reuse,omitempty"` // DF32: frame payloads shared between locality variants
 	SkippedTargets   int              `json:"skipped_targets,omitempty"`
 	AnalysisReused   bool             `json:"analysis_reused,omitempty"`
 	EncodeSeconds    float64          `json:"encode_seconds"`
@@ -89499,6 +89845,7 @@ type OptimizeReport struct {
 	RetainedPlans    int              `json:"retained_delta_plans,omitempty"`
 	RetainedBytes    int              `json:"retained_delta_bytes,omitempty"`
 	RetainedHits     int              `json:"retained_delta_hits,omitempty"`
+	PreparedEncodes  int              `json:"prepared_encodes,omitempty"` // DF32: selected deltas encoded ahead of publication
 	RetainedPruned   bool             `json:"retained_delta_pruned,omitempty"`
 	HeapMiB          int              `json:"heap_mib"`
 	Seconds          float64          `json:"seconds"`
@@ -90020,6 +90367,7 @@ func (s *Store) AuthorityOptimize(ctx context.Context, pol OptimizePolicy) (Opti
 	rep.Discovery = g.disc
 	rep.CandidateSeconds = time.Since(t0).Seconds()
 	rep.Encodes, rep.EncodeSeconds = g.encs, float64(g.encNS)/1e9
+	rep.FrameReuse = g.frameReuse
 	rep.SkippedTargets = g.skipped
 	rep.WorkBytes, rep.Deferred = g.work, g.deferred
 	g.markSurvivors()
@@ -90097,7 +90445,7 @@ func (s *Store) AuthorityOptimize(ctx context.Context, pol OptimizePolicy) (Opti
 		t2 := time.Now()
 		rep.RetainedPlans, rep.RetainedBytes, rep.RetainedPruned = len(g.plans), g.planBytes, g.planTight
 		err := g.apply(ctx, e, &rep)
-		g.plans, g.bestPlan = nil, nil
+		g.plans, g.bestPlan, g.prep = nil, nil, nil
 		rep.ApplySeconds = time.Since(t2).Seconds()
 		if err != nil {
 			return rep, err
@@ -91313,6 +91661,7 @@ func (g *rgGraph) apply(ctx context.Context, e *rgEval, rep *OptimizeReport) err
 			}
 			rec = &authRecord{SHA: nd.sha, Size: nd.size, Gen: gen(nd.sha), Form: authFormPin, Pieces: ps}
 		case rgDelta:
+			g.prepareDeltas(ctx, e, changed, v, state)
 			ps, err := g.encodeFor(ctx, nd, o, rep)
 			if err != nil {
 				if cerr := ctx.Err(); cerr != nil {
@@ -91511,13 +91860,71 @@ func (g *rgGraph) apply(ctx context.Context, e *rgEval, rep *OptimizeReport) err
 	return nil
 }
 
+// rgPrepared is a selected option's envelope encoded ahead of its publication, or the error its encoder returned.
+type rgPrepared struct {
+	blob []byte
+	err  error
+}
+
+// rgPrepBytes bounds the target and base bytes one preparation batch reads (DF32).
+var rgPrepBytes int64 = 256 << 20
+
+// prepareDeltas encodes, concurrently, the in-memory delta options of v and of the next changed contents not yet
+// published (in publication order), so that publication, which stays serial, mostly writes envelopes already built.
+// An envelope is a function of verified logical bytes, checked against the plan's digest when it is built; each
+// record is still proven against the store before it is published. Research paths (retained plans, fast
+// re-encoding) and windowed options keep the serial encoder.
+func (g *rgGraph) prepareDeltas(ctx context.Context, e *rgEval, changed []int32, v int32, state map[int32]string) {
+	if _, ok := g.prep[e.opt(v)]; ok || g.pol.FastReencode || g.pol.RetainDeltaPlans || g.planWorkers() <= 1 {
+		return
+	}
+	if g.prep == nil {
+		g.prep = map[*rgOpt]rgPrepared{}
+	}
+	var batch []int32
+	var n int64
+	start := slices.Index(changed, v)
+	for _, u := range changed[max(start, 0):] {
+		o := e.opt(u)
+		if state[u] != "" || o.kind != rgDelta || o.win {
+			continue
+		}
+		if _, ok := g.prep[o]; ok {
+			continue
+		}
+		w := g.nodes[u].size
+		for _, b := range o.bases {
+			w += g.nodes[b].size
+		}
+		if len(batch) > 0 && (n+w > rgPrepBytes || len(batch) >= 4*g.planWorkers()) {
+			break
+		}
+		batch, n = append(batch, u), n+w
+	}
+	if len(batch) < 2 {
+		return // a single option is encoded where it is published
+	}
+	out := make([]rgPrepared, len(batch))
+	rgParallel(len(batch), g.planWorkers(), func(i int) {
+		if ctx.Err() == nil {
+			u := batch[i]
+			out[i].blob, out[i].err = g.encodeBlob(ctx, g.nodes[u], e.opt(u), nil)
+		}
+	})
+	if ctx.Err() != nil {
+		return
+	}
+	for i, u := range batch {
+		g.prep[e.opt(u)] = out[i]
+	}
+}
+
 // rgBridgeFirst (tests) bridges a blocking dependent instead of letting it move first.
 var rgBridgeFirst bool
 
 // encodeFor re-runs the option's encoder (deterministic) and stores its pieces; a different envelope
 // than the one priced is refused, so what is published is what was planned.
 func (g *rgGraph) encodeFor(ctx context.Context, nd *rgNode, o *rgOpt, rep *OptimizeReport) ([]authPiece, error) {
-	s := g.s
 	if blob := g.plans[o.sum]; blob != nil && sha256.Sum256(blob) == o.sum {
 		// Preserve the selected plan's piece boundaries as well as its bytes.
 		ends := make([]int, 0, len(o.pieces))
@@ -91569,6 +91976,26 @@ func (g *rgGraph) encodeFor(ctx context.Context, nd *rgNode, o *rgOpt, rep *Opti
 		}
 		return g.writeBlob(ctx, w.b, w.finish())
 	}
+	if p, ok := g.prep[o]; ok {
+		delete(g.prep, o)
+		if p.err != nil {
+			return nil, p.err
+		}
+		rep.PreparedEncodes++
+		return g.writeBlob(ctx, p.blob, authPieceEnds(p.blob))
+	}
+	blob, err := g.encodeBlob(ctx, nd, o, rep)
+	if err != nil {
+		return nil, err
+	}
+	return g.writeBlob(ctx, blob, authPieceEnds(blob))
+}
+
+// encodeBlob re-runs an in-memory option's encoder from verified logical bytes and returns the envelope to
+// publish; a different envelope than the one priced is refused. It writes nothing (DF32: apply prepares
+// selected options concurrently with it; rep is nil there, which FastReencode never is).
+func (g *rgGraph) encodeBlob(ctx context.Context, nd *rgNode, o *rgOpt, rep *OptimizeReport) ([]byte, error) {
+	s := g.s
 	target, err := s.manifestBytes(nd.obj.man)
 	if err != nil {
 		return nil, err
@@ -91595,7 +92022,7 @@ func (g *rgGraph) encodeFor(ctx context.Context, nd *rgNode, o *rgOpt, rep *Opti
 		if len(blob) == 0 || sha256.Sum256(blob) != o.sum {
 			return nil, errors.New("sparse re-encoding differs from the plan")
 		}
-		return g.writeBlob(ctx, blob, authPieceEnds(blob))
+		return blob, nil
 	}
 	if g.pol.FastReencode && len(srcs) == 1 {
 		if ops := xdSingleChange(xs[0], target); ops != nil {
@@ -91603,8 +92030,7 @@ func (g *rgGraph) encodeFor(ctx context.Context, nd *rgNode, o *rgOpt, rep *Opti
 			blob, _, err := xdEncodeOpsPol(srcs, ops, target, nd.sha, g.pol.xdOpts())
 			if err == nil && sha256.Sum256(blob) == o.sum {
 				rep.FastXDHits++
-				blob = g.pol.xdPublish(blob, srcs, g.pol.WholeWeight, g.pol.ReadWeight)
-				return g.writeBlob(ctx, blob, authPieceEnds(blob))
+				return g.pol.xdPublish(blob, srcs, g.pol.WholeWeight, g.pol.ReadWeight), nil
 			}
 		}
 	}
@@ -91637,8 +92063,7 @@ func (g *rgGraph) encodeFor(ctx context.Context, nd *rgNode, o *rgOpt, rep *Opti
 	if sha256.Sum256(blob) != o.sum {
 		return nil, errors.New("re-encoding differs from the plan")
 	}
-	blob = g.pol.xdPublish(blob, srcs, g.pol.WholeWeight, g.pol.ReadWeight)
-	return g.writeBlob(ctx, blob, authPieceEnds(blob))
+	return g.pol.xdPublish(blob, srcs, g.pol.WholeWeight, g.pol.ReadWeight), nil
 }
 
 func (g *rgGraph) writeBlob(ctx context.Context, blob []byte, ends []int) ([]authPiece, error) {
@@ -92214,23 +92639,43 @@ func (g *rgGraph) warmVerify(m *authMigrator, block []int32, byKey map[string][]
 			need[c.u] = append(need[c.u], v)
 		}
 	}
+	// DF32: bases are verified concurrently; each result is a function of its pair, and gaps are summed.
 	prm := dwDcoreDefaultParams()
-	for _, u := range bases {
-		b, err := m.source(g.nodes[u].obj.man)
+	res := make([][]rgPreEst, len(bases))
+	ok := make([][]bool, len(bases))
+	gaps := make([]int, len(bases))
+	rgParallel(len(bases), g.planWorkers(), func(i int) {
+		u := bases[i]
+		b, gap, err := m.load(g.nodes[u].obj.man)
+		if gap {
+			gaps[i]++
+		}
 		if err != nil {
-			continue
+			return
 		}
 		x, err := m.idx.get(g.nodes[u].sha, b, prm)
 		if err != nil {
-			continue
+			return
 		}
-		for _, v := range need[u] {
-			target, err := m.source(g.nodes[v].obj.man)
+		res[i], ok[i] = make([]rgPreEst, len(need[u])), make([]bool, len(need[u]))
+		for k, v := range need[u] {
+			target, gap, err := m.load(g.nodes[v].obj.man)
+			if gap {
+				gaps[i]++
+			}
 			if err != nil {
 				continue
 			}
 			ops := x.Match(target)
-			g.preEst[[2]int32{v, u}] = rgPreEst{dwDcoreEstimateProgram(ops, dwDcoreEstimateOpts{}).Est, ops}
+			res[i][k], ok[i][k] = rgPreEst{dwDcoreEstimateProgram(ops, dwDcoreEstimateOpts{}).Est, ops}, true
+		}
+	})
+	for i, u := range bases {
+		m.gaps += gaps[i]
+		for k, v := range need[u] {
+			if ok[i] != nil && ok[i][k] {
+				g.preEst[[2]int32{v, u}] = res[i][k]
+			}
 		}
 	}
 }

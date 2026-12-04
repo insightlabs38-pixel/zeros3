@@ -1,0 +1,49 @@
+File: base.test
+Build ID: 82b1789aed794cf6471677000aba3a62525b33dc
+Type: cpu
+Time: 2026-12-04 04:55:15 UTC
+Duration: 155.10s, Total samples = 452.81s (291.95%)
+Showing nodes accounting for 382.46s, 84.46% of 452.81s total
+Dropped 852 nodes (cum <= 2.26s)
+Showing top 40 nodes out of 170
+      flat  flat%   sum%        cum   cum%
+   113.78s 25.13% 25.13%    250.74s 55.37%  runtime.scanObject
+    46.08s 10.18% 35.30%     51.02s 11.27%  runtime.typePointers.next
+    22.56s  4.98% 40.29%     31.26s  6.90%  runtime.tryDeferToSpanScan
+    17.07s  3.77% 44.06%     24.38s  5.38%  compress/flate.(*fastEncL6).encode
+    16.44s  3.63% 47.69%     37.35s  8.25%  runtime.findObject
+    14.46s  3.19% 50.88%     14.46s  3.19%  runtime.typePointers.nextFast (inline)
+    14.25s  3.15% 54.03%     14.25s  3.15%  runtime.memmove
+    12.93s  2.86% 56.88%     12.93s  2.86%  runtime.madvise
+     9.12s  2.01% 58.90%      9.12s  2.01%  runtime.(*mspan).divideByElemSize (inline)
+     9.01s  1.99% 60.89%      9.33s  2.06%  zeros3.(*dwDcoreIndex).insert
+        9s  1.99% 62.87%      9.04s  2.00%  runtime.spanOf (inline)
+     8.05s  1.78% 64.65%     19.06s  4.21%  zeros3.xdResidProgram
+     7.51s  1.66% 66.31%     20.15s  4.45%  runtime.greyobject
+     6.52s  1.44% 67.75%      6.52s  1.44%  runtime.futex
+     5.72s  1.26% 69.01%      6.06s  1.34%  zeros3.dwDcore_commonPrefix (inline)
+     5.20s  1.15% 70.16%      5.20s  1.15%  runtime.arenaIndex (inline)
+     4.86s  1.07% 71.24%     32.05s  7.08%  zeros3.(*dwDcoreIndex).MatchLocal
+     4.64s  1.02% 72.26%      9.73s  2.15%  zeros3.(*dwDcoreIndex).bestNear
+     4.61s  1.02% 73.28%     62.44s 13.79%  zeros3.xdEncodeExt
+     4.30s  0.95% 74.23%      4.30s  0.95%  runtime.heapSetTypeSmallHeader (inline)
+     4.29s  0.95% 75.18%      4.29s  0.95%  runtime.procyieldAsm
+     4.26s  0.94% 76.12%      4.26s  0.94%  runtime.tgkill
+     3.91s  0.86% 76.98%     10.35s  2.29%  zeros3.xdDecodeFrameWith
+     3.45s  0.76% 77.74%      5.95s  1.31%  runtime.(*mspan).markBitsForIndex (inline)
+     2.86s  0.63% 78.37%      2.86s  0.63%  runtime.(*mspan).base (inline)
+     2.61s  0.58% 78.95%      3.31s  0.73%  zeros3.xdFromDw
+     2.45s  0.54% 79.49%      2.45s  0.54%  zeros3.(*dwDcoreIndex).sampled (inline)
+     2.42s  0.53% 80.02%      2.42s  0.53%  runtime.gcUsesSpanInlineMarkBits (inline)
+     2.27s   0.5% 80.53%      2.27s   0.5%  runtime.spanClass.sizeclass (inline)
+     2.25s   0.5% 81.02%    280.28s 61.90%  runtime.gcDrain
+     2.11s  0.47% 81.49%      4.54s  1.00%  zeros3.xdDemote
+     1.85s  0.41% 81.90%      5.65s  1.25%  compress/flate.(*huffmanBitWriter).writeTokens
+     1.51s  0.33% 82.23%      7.03s  1.55%  runtime.(*sweepLocked).sweep
+     1.50s  0.33% 82.56%      2.66s  0.59%  runtime.(*spanSet).push
+     1.50s  0.33% 82.89%      8.46s  1.87%  runtime.scanblock
+     1.49s  0.33% 83.22%      2.81s  0.62%  runtime.bulkBarrierPreWrite
+     1.44s  0.32% 83.54%      5.89s  1.30%  zeros3.(*dwDcoreIndex).MatchLocal.func1 (inline)
+     1.43s  0.32% 83.86%     13.46s  2.97%  zeros3.(*dwDcoreIndex).indexBase
+     1.38s   0.3% 84.16%      3.49s  0.77%  zeros3.(*dwDcoreIndex).near
+     1.37s   0.3% 84.46%      3.20s  0.71%  runtime.lock2

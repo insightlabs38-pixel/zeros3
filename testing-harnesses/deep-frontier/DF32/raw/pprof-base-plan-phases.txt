@@ -1,0 +1,21 @@
+                                           146.24s   100% |   zeros3.runAuthority
+         0     0%     0%    146.24s 32.30%                | zeros3.(*Store).AuthorityOptimize
+                                           136.62s 93.42% |   zeros3.(*rgGraph).generate
+                                             6.69s  4.57% |   zeros3.(*rgGraph).solve
+                                             2.77s  1.89% |   zeros3.(*Store).rgBuild
+                                             0.16s  0.11% |   zeros3.(*rgEval).state
+                                           136.62s   100% |   zeros3.(*Store).AuthorityOptimize
+         0     0%     0%    136.62s 30.17%                | zeros3.(*rgGraph).generate
+                                           103.34s 75.64% |   zeros3.(*rgGraph).memOpts
+                                            21.35s 15.63% |   zeros3.(*rgGraph).warmVerify
+                                             9.95s  7.28% |   zeros3.(*rgGraph).repOpts
+                                             1.44s  1.05% |   zeros3.(*rgGraph).regionCands
+                                             0.24s  0.18% |   zeros3.(*authMigrator).source
+                                             0.14s   0.1% |   zeros3.(*rgPlanCache).put
+                                             0.11s 0.081% |   zeros3.rsParams.features
+                                             0.02s 0.015% |   zeros3.authFeatures
+                                             0.02s 0.015% |   zeros3.newRSIndex
+                                             0.01s 0.0073% |   zeros3.(*rgGraph).cachedFeatures
+                                           103.34s   100% |   zeros3.(*rgGraph).generate
+         0     0%     0%    103.34s 22.82%                | zeros3.(*rgGraph).memOpts
+                                           103.34s   100% |   zeros3.(*rgGraph).pairOpts
