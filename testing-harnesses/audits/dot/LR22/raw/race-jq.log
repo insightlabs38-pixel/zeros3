@@ -1,0 +1,106 @@
+=== RUN   TestLR22OnlineBudget
+    lr22_cleanup_test.go:86: LR22GC budget-base reclaimPayloadB=2622 reclaimFileB=2622
+=== RUN   TestLR22OnlineBudget/MiB1/resection=false
+    lr22_budget_test.go:56: LR22STAGE online-start storeFileB=1435700 allocB=1466368 chunkFileB=1414222 repReferencedB=116605 repMetaB=114 sealed=1 packedB=1414803 packedStoredLiveB=163821 packedStoredDeadB=1176214 mixed=1 dead=0 openSegmentB=0
+    lr22_budget_test.go:82: LR22ONLINE pass=0 candidate=1 deferred=1 sourceB=0 deferredB=1414803 outputB=0 reclaimedPackB=0 totalNetB=0 pending=0
+    lr22_budget_test.go:82: LR22ONLINE pass=1 candidate=1 deferred=1 sourceB=0 deferredB=1414803 outputB=0 reclaimedPackB=0 totalNetB=0 pending=0
+    lr22_budget_test.go:86: LR22STAGE online-reopen storeFileB=1435700 allocB=1466368 chunkFileB=1414222 repReferencedB=116605 repMetaB=114 sealed=1 packedB=1414803 packedStoredLiveB=163821 packedStoredDeadB=1176214 mixed=1 dead=0 openSegmentB=0
+    lr22_budget_test.go:87: LR22ONLINE_DELTA allocationRecoveredB=0
+    lr22_budget_test.go:92: LR22SIGNED key=r023 sha256=7d3cd04ba30287209e9a218bee9038d34ec50877d7a374927fd0a20eb7bf9ca1 n=46679
+=== RUN   TestLR22OnlineBudget/MiB1/resection=true
+    lr22_budget_test.go:56: LR22STAGE online-start storeFileB=1435700 allocB=1466368 chunkFileB=1414222 repReferencedB=116605 repMetaB=114 sealed=1 packedB=1414803 packedStoredLiveB=163821 packedStoredDeadB=1176214 mixed=1 dead=0 openSegmentB=0
+    lr22_budget_test.go:66: LR22ONLINE_RESECTION wireB=14837
+    lr22_budget_test.go:82: LR22ONLINE pass=0 candidate=1 deferred=1 sourceB=0 deferredB=1414803 outputB=0 reclaimedPackB=0 totalNetB=0 pending=0
+    lr22_budget_test.go:82: LR22ONLINE pass=1 candidate=1 deferred=1 sourceB=0 deferredB=1414803 outputB=0 reclaimedPackB=0 totalNetB=0 pending=0
+    lr22_budget_test.go:86: LR22STAGE online-reopen storeFileB=1450809 allocB=1482752 chunkFileB=1429331 repReferencedB=61100 repMetaB=114 sealed=2 packedB=1429912 packedStoredLiveB=108316 packedStoredDeadB=1246556 mixed=1 dead=0 openSegmentB=0
+    lr22_budget_test.go:87: LR22ONLINE_DELTA allocationRecoveredB=-16384
+    lr22_budget_test.go:92: LR22SIGNED key=r023 sha256=7d3cd04ba30287209e9a218bee9038d34ec50877d7a374927fd0a20eb7bf9ca1 n=46679
+=== RUN   TestLR22OnlineBudget/MiB8/resection=false
+    lr22_budget_test.go:56: LR22STAGE online-start storeFileB=1435700 allocB=1466368 chunkFileB=1414222 repReferencedB=116605 repMetaB=114 sealed=1 packedB=1414803 packedStoredLiveB=163821 packedStoredDeadB=1176214 mixed=1 dead=0 openSegmentB=0
+    lr22_budget_test.go:82: LR22ONLINE pass=0 candidate=1 deferred=0 sourceB=1414803 deferredB=0 outputB=175237 reclaimedPackB=1414803 totalNetB=1239566 pending=0
+    lr22_budget_test.go:82: LR22ONLINE pass=1 candidate=0 deferred=0 sourceB=0 deferredB=0 outputB=0 reclaimedPackB=0 totalNetB=0 pending=0
+    lr22_budget_test.go:86: LR22STAGE online-reopen storeFileB=196134 allocB=225280 chunkFileB=174901 repReferencedB=116605 repMetaB=114 sealed=1 packedB=175237 packedStoredLiveB=137237 packedStoredDeadB=0 mixed=0 dead=0 openSegmentB=0
+    lr22_budget_test.go:87: LR22ONLINE_DELTA allocationRecoveredB=1241088
+    lr22_budget_test.go:92: LR22SIGNED key=r023 sha256=7d3cd04ba30287209e9a218bee9038d34ec50877d7a374927fd0a20eb7bf9ca1 n=46679
+=== RUN   TestLR22OnlineBudget/MiB8/resection=true
+    lr22_budget_test.go:56: LR22STAGE online-start storeFileB=1435700 allocB=1466368 chunkFileB=1414222 repReferencedB=116605 repMetaB=114 sealed=1 packedB=1414803 packedStoredLiveB=163821 packedStoredDeadB=1176214 mixed=1 dead=0 openSegmentB=0
+    lr22_budget_test.go:66: LR22ONLINE_RESECTION wireB=14837
+    lr22_budget_test.go:82: LR22ONLINE pass=0 candidate=1 deferred=0 sourceB=1414803 deferredB=0 outputB=92499 reclaimedPackB=1414803 totalNetB=1322304 pending=0
+    lr22_budget_test.go:82: LR22ONLINE pass=1 candidate=0 deferred=0 sourceB=0 deferredB=0 outputB=0 reclaimedPackB=0 totalNetB=0 pending=0
+    lr22_budget_test.go:86: LR22STAGE online-reopen storeFileB=128505 allocB=159744 chunkFileB=107272 repReferencedB=61100 repMetaB=114 sealed=2 packedB=107608 packedStoredLiveB=84984 packedStoredDeadB=0 mixed=0 dead=0 openSegmentB=0
+    lr22_budget_test.go:87: LR22ONLINE_DELTA allocationRecoveredB=1306624
+    lr22_budget_test.go:92: LR22SIGNED key=r023 sha256=7d3cd04ba30287209e9a218bee9038d34ec50877d7a374927fd0a20eb7bf9ca1 n=46679
+=== RUN   TestLR22OnlineBudget/MiB16/resection=false
+    lr22_budget_test.go:56: LR22STAGE online-start storeFileB=1435700 allocB=1466368 chunkFileB=1414222 repReferencedB=116605 repMetaB=114 sealed=1 packedB=1414803 packedStoredLiveB=163821 packedStoredDeadB=1176214 mixed=1 dead=0 openSegmentB=0
+    lr22_budget_test.go:82: LR22ONLINE pass=0 candidate=1 deferred=0 sourceB=1414803 deferredB=0 outputB=175237 reclaimedPackB=1414803 totalNetB=1239566 pending=0
+    lr22_budget_test.go:82: LR22ONLINE pass=1 candidate=0 deferred=0 sourceB=0 deferredB=0 outputB=0 reclaimedPackB=0 totalNetB=0 pending=0
+    lr22_budget_test.go:86: LR22STAGE online-reopen storeFileB=196134 allocB=225280 chunkFileB=174901 repReferencedB=116605 repMetaB=114 sealed=1 packedB=175237 packedStoredLiveB=137237 packedStoredDeadB=0 mixed=0 dead=0 openSegmentB=0
+    lr22_budget_test.go:87: LR22ONLINE_DELTA allocationRecoveredB=1241088
+    lr22_budget_test.go:92: LR22SIGNED key=r023 sha256=7d3cd04ba30287209e9a218bee9038d34ec50877d7a374927fd0a20eb7bf9ca1 n=46679
+=== RUN   TestLR22OnlineBudget/MiB16/resection=true
+    lr22_budget_test.go:56: LR22STAGE online-start storeFileB=1435700 allocB=1466368 chunkFileB=1414222 repReferencedB=116605 repMetaB=114 sealed=1 packedB=1414803 packedStoredLiveB=163821 packedStoredDeadB=1176214 mixed=1 dead=0 openSegmentB=0
+    lr22_budget_test.go:66: LR22ONLINE_RESECTION wireB=14837
+    lr22_budget_test.go:82: LR22ONLINE pass=0 candidate=1 deferred=0 sourceB=1414803 deferredB=0 outputB=92499 reclaimedPackB=1414803 totalNetB=1322304 pending=0
+    lr22_budget_test.go:82: LR22ONLINE pass=1 candidate=0 deferred=0 sourceB=0 deferredB=0 outputB=0 reclaimedPackB=0 totalNetB=0 pending=0
+    lr22_budget_test.go:86: LR22STAGE online-reopen storeFileB=128505 allocB=159744 chunkFileB=107272 repReferencedB=61100 repMetaB=114 sealed=2 packedB=107608 packedStoredLiveB=84984 packedStoredDeadB=0 mixed=0 dead=0 openSegmentB=0
+    lr22_budget_test.go:87: LR22ONLINE_DELTA allocationRecoveredB=1306624
+    lr22_budget_test.go:92: LR22SIGNED key=r023 sha256=7d3cd04ba30287209e9a218bee9038d34ec50877d7a374927fd0a20eb7bf9ca1 n=46679
+--- PASS: TestLR22OnlineBudget (3.59s)
+    --- PASS: TestLR22OnlineBudget/MiB1/resection=false (0.06s)
+    --- PASS: TestLR22OnlineBudget/MiB1/resection=true (0.11s)
+    --- PASS: TestLR22OnlineBudget/MiB8/resection=false (1.01s)
+    --- PASS: TestLR22OnlineBudget/MiB8/resection=true (0.53s)
+    --- PASS: TestLR22OnlineBudget/MiB16/resection=false (0.78s)
+    --- PASS: TestLR22OnlineBudget/MiB16/resection=true (0.55s)
+=== RUN   TestLR22Cleanup
+    lr22_cleanup_test.go:134: LR22STAGE before-prune storeFileB=1385404 allocB=1507328 chunkFileB=1360324 repReferencedB=253134 repMetaB=2736 sealed=1 packedB=0 packedStoredLiveB=0 packedStoredDeadB=0 mixed=0 dead=0 openSegmentB=1374281
+    lr22_cleanup_test.go:86: LR22GC baseline reclaimPayloadB=2622 reclaimFileB=2622
+    lr22_cleanup_test.go:151: LR22STAGE after-prune-and-gc storeFileB=1435697 allocB=1466368 chunkFileB=1414220 repReferencedB=116605 repMetaB=114 sealed=1 packedB=1414801 packedStoredLiveB=163821 packedStoredDeadB=1176212 mixed=1 dead=0 openSegmentB=0
+=== RUN   TestLR22Cleanup/threshold50/resection=false
+    lr22_cleanup_test.go:163: LR22STAGE same-clone storeFileB=1435697 allocB=1466368 chunkFileB=1414220 repReferencedB=116605 repMetaB=114 sealed=1 packedB=1414801 packedStoredLiveB=163821 packedStoredDeadB=1176212 mixed=1 dead=0 openSegmentB=0
+    lr22_cleanup_test.go:164: LR22CLONE allocationDeltaB=0
+    lr22_cleanup_test.go:181: LR22STAGE after-publication storeFileB=1435697 allocB=1466368 chunkFileB=1414220 repReferencedB=116605 repMetaB=114 sealed=1 packedB=1414801 packedStoredLiveB=163821 packedStoredDeadB=1176212 mixed=1 dead=0 openSegmentB=0
+    lr22_cleanup_test.go:86: LR22GC after-publication reclaimPayloadB=0 reclaimFileB=0
+    lr22_cleanup_test.go:183: LR22STAGE before-repack storeFileB=1435697 allocB=1466368 chunkFileB=1414220 repReferencedB=116605 repMetaB=114 sealed=1 packedB=1414801 packedStoredLiveB=163821 packedStoredDeadB=1176212 mixed=1 dead=0 openSegmentB=0
+    lr22_cleanup_test.go:190: LR22REPACK selected=1 rewritten=1 deleted=1 copied=395 decodedReadB=163821 packWriteB=175238 packDeleteB=1414801 fileReclaimB=1239563 ns=659339105
+    lr22_cleanup_test.go:192: LR22STAGE after-repack storeFileB=196134 allocB=225280 chunkFileB=174901 repReferencedB=116605 repMetaB=114 sealed=1 packedB=175238 packedStoredLiveB=137238 packedStoredDeadB=0 mixed=0 dead=0 openSegmentB=0
+    lr22_cleanup_test.go:193: LR22DELTA fromCloneB=1241088 justRepackB=1241088
+    lr22_cleanup_test.go:199: LR22SIGNED key=r023 sha256=7d3cd04ba30287209e9a218bee9038d34ec50877d7a374927fd0a20eb7bf9ca1 n=46679
+=== RUN   TestLR22Cleanup/threshold50/resection=true
+    lr22_cleanup_test.go:163: LR22STAGE same-clone storeFileB=1435697 allocB=1466368 chunkFileB=1414220 repReferencedB=116605 repMetaB=114 sealed=1 packedB=1414801 packedStoredLiveB=163821 packedStoredDeadB=1176212 mixed=1 dead=0 openSegmentB=0
+    lr22_cleanup_test.go:164: LR22CLONE allocationDeltaB=0
+    lr22_cleanup_test.go:179: LR22RESECTION wireB=14837 ns=7744471
+    lr22_cleanup_test.go:181: LR22STAGE after-publication storeFileB=1450638 allocB=1482752 chunkFileB=1429145 repReferencedB=61100 repMetaB=114 sealed=2 packedB=1414801 packedStoredLiveB=93479 packedStoredDeadB=1246554 mixed=1 dead=0 openSegmentB=14941
+    lr22_cleanup_test.go:86: LR22GC after-publication reclaimPayloadB=0 reclaimFileB=0
+    lr22_cleanup_test.go:183: LR22STAGE before-repack storeFileB=1450806 allocB=1482752 chunkFileB=1429329 repReferencedB=61100 repMetaB=114 sealed=2 packedB=1429910 packedStoredLiveB=108316 packedStoredDeadB=1246554 mixed=1 dead=0 openSegmentB=0
+    lr22_cleanup_test.go:190: LR22REPACK selected=1 rewritten=1 deleted=1 copied=232 decodedReadB=93479 packWriteB=92500 packDeleteB=1414801 fileReclaimB=1322301 ns=559122454
+    lr22_cleanup_test.go:192: LR22STAGE after-repack storeFileB=128505 allocB=159744 chunkFileB=107272 repReferencedB=61100 repMetaB=114 sealed=2 packedB=107609 packedStoredLiveB=84985 packedStoredDeadB=0 mixed=0 dead=0 openSegmentB=0
+    lr22_cleanup_test.go:193: LR22DELTA fromCloneB=1306624 justRepackB=1323008
+    lr22_cleanup_test.go:199: LR22SIGNED key=r023 sha256=7d3cd04ba30287209e9a218bee9038d34ec50877d7a374927fd0a20eb7bf9ca1 n=46679
+=== RUN   TestLR22Cleanup/threshold100/resection=false
+    lr22_cleanup_test.go:163: LR22STAGE same-clone storeFileB=1435697 allocB=1466368 chunkFileB=1414220 repReferencedB=116605 repMetaB=114 sealed=1 packedB=1414801 packedStoredLiveB=163821 packedStoredDeadB=1176212 mixed=1 dead=0 openSegmentB=0
+    lr22_cleanup_test.go:164: LR22CLONE allocationDeltaB=0
+    lr22_cleanup_test.go:181: LR22STAGE after-publication storeFileB=1435697 allocB=1466368 chunkFileB=1414220 repReferencedB=116605 repMetaB=114 sealed=1 packedB=1414801 packedStoredLiveB=163821 packedStoredDeadB=1176212 mixed=1 dead=0 openSegmentB=0
+    lr22_cleanup_test.go:86: LR22GC after-publication reclaimPayloadB=0 reclaimFileB=0
+    lr22_cleanup_test.go:183: LR22STAGE before-repack storeFileB=1435697 allocB=1466368 chunkFileB=1414220 repReferencedB=116605 repMetaB=114 sealed=1 packedB=1414801 packedStoredLiveB=163821 packedStoredDeadB=1176212 mixed=1 dead=0 openSegmentB=0
+    lr22_cleanup_test.go:190: LR22REPACK selected=1 rewritten=1 deleted=1 copied=395 decodedReadB=163821 packWriteB=175238 packDeleteB=1414801 fileReclaimB=1239563 ns=641940613
+    lr22_cleanup_test.go:192: LR22STAGE after-repack storeFileB=196134 allocB=225280 chunkFileB=174901 repReferencedB=116605 repMetaB=114 sealed=1 packedB=175238 packedStoredLiveB=137238 packedStoredDeadB=0 mixed=0 dead=0 openSegmentB=0
+    lr22_cleanup_test.go:193: LR22DELTA fromCloneB=1241088 justRepackB=1241088
+    lr22_cleanup_test.go:199: LR22SIGNED key=r023 sha256=7d3cd04ba30287209e9a218bee9038d34ec50877d7a374927fd0a20eb7bf9ca1 n=46679
+=== RUN   TestLR22Cleanup/threshold100/resection=true
+    lr22_cleanup_test.go:163: LR22STAGE same-clone storeFileB=1435697 allocB=1466368 chunkFileB=1414220 repReferencedB=116605 repMetaB=114 sealed=1 packedB=1414801 packedStoredLiveB=163821 packedStoredDeadB=1176212 mixed=1 dead=0 openSegmentB=0
+    lr22_cleanup_test.go:164: LR22CLONE allocationDeltaB=0
+    lr22_cleanup_test.go:179: LR22RESECTION wireB=14837 ns=11101976
+    lr22_cleanup_test.go:181: LR22STAGE after-publication storeFileB=1450638 allocB=1482752 chunkFileB=1429145 repReferencedB=61100 repMetaB=114 sealed=2 packedB=1414801 packedStoredLiveB=93479 packedStoredDeadB=1246554 mixed=1 dead=0 openSegmentB=14941
+    lr22_cleanup_test.go:86: LR22GC after-publication reclaimPayloadB=0 reclaimFileB=0
+    lr22_cleanup_test.go:183: LR22STAGE before-repack storeFileB=1450806 allocB=1482752 chunkFileB=1429329 repReferencedB=61100 repMetaB=114 sealed=2 packedB=1429910 packedStoredLiveB=108316 packedStoredDeadB=1246554 mixed=1 dead=0 openSegmentB=0
+    lr22_cleanup_test.go:190: LR22REPACK selected=1 rewritten=1 deleted=1 copied=232 decodedReadB=93479 packWriteB=92500 packDeleteB=1414801 fileReclaimB=1322301 ns=447511783
+    lr22_cleanup_test.go:192: LR22STAGE after-repack storeFileB=128505 allocB=159744 chunkFileB=107272 repReferencedB=61100 repMetaB=114 sealed=2 packedB=107609 packedStoredLiveB=84985 packedStoredDeadB=0 mixed=0 dead=0 openSegmentB=0
+    lr22_cleanup_test.go:193: LR22DELTA fromCloneB=1306624 justRepackB=1323008
+    lr22_cleanup_test.go:199: LR22SIGNED key=r023 sha256=7d3cd04ba30287209e9a218bee9038d34ec50877d7a374927fd0a20eb7bf9ca1 n=46679
+--- PASS: TestLR22Cleanup (3.65s)
+    --- PASS: TestLR22Cleanup/threshold50/resection=false (0.81s)
+    --- PASS: TestLR22Cleanup/threshold50/resection=true (0.70s)
+    --- PASS: TestLR22Cleanup/threshold100/resection=false (0.90s)
+    --- PASS: TestLR22Cleanup/threshold100/resection=true (0.61s)
+PASS

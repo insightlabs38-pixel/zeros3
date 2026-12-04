@@ -1,0 +1,24 @@
+# LR22 primary literature and implications
+
+These are full-document accesses or owner-hosted copies. Sections below are the parts used for the decision, not a claim to reproduce their hardware or workloads. Browser PDFs were verified as real PDFs; shell access and local digests are separate.
+
+| Source | Verified access and technical reading | Transfer or rejection |
+|---|---|---|
+| [Palande et al., Lost in Translation, FAST 2027 prepublication](https://www.seltzer.com/assets/publications/SMR-FAST-2027.pdf) | Full browser PDF and byte-pinned local copy (17p). §§3.4, 4.1–4.5, 5.1: reverse-map durability ordering; foreground fewest-valid-block victims versus background age/cost; separate append frontiers for incoming and surviving records. | Measure sequence, victim bytes and carry costs separately. An unlink is not equivalent to lower drive-internal writes. Distinct hot/cold frontiers are a follow-up for repeated churn, not justified by one prune. |
+| [Kim et al., GAZE, SOSP 2026](https://dl.acm.org/doi/pdf/10.1145/3830418.3843870) | Browser exported publisher PDF (16p); directly inspected pp. 1, 6, 7, 10, including §4.2 stages, Table 1 bounded partitions and §§5.1–5.2 ablation. Shell got 403, so no local hash. GAZE separates preread/read/prewrite/write, rechecks validity before write, and bounds overlap by partitions. | Carry preparation and write scheduling are separable from liveness publication. Do not port preallocated kernel pages, selective blocking, or ZNS latency estimates into a local object store. A controlled source-byte budget tests whether there is even useful work to pipeline. |
+| [Kim et al., D2FS, FAST 2025](https://www.usenix.org/system/files/fast25-kim-juwon.pdf) | Full browser PDF and pinned local copy (18p). §§3–4, 6–8: coupled movement updates device and filesystem mappings; migration upcalls, separated GC address reserve, redo of incomplete migrations; NVMe emulator. | Application referenced bytes, allocated file blocks and physical media movement are separate. No extrapolation from allocated file blocks to TRIM, SSD endurance or write amplification. Unlike D2FS, this prototype has no device coordination. |
+| [Zhu et al., Partial Compaction in RocksDB, EDBT 2025](https://cs-people.bu.edu/zczhu/files/edbt25-zhu.pdf) | Full browser PDF and pinned local copy (13p). §§2–5: RoundRobin, MinOverlapRatio and oldest-first controls; similar single-step overlap can imply different future write amp; splitting/output layout changes follow-on overlap. | Record bytes deleted and rewritten, independent of the byte savings before cleanup. A post-prune pack rank is only a local decision. Measure two native passes and do not promote a new selector without multiple churn epochs and real candidate choice. |
+| [Li, Hua and Cao, HiDeStore, JCST 2025](https://csyhua.github.io/csyhua/hua-jcst2023-HiDeStore.pdf) | Full author copy (19p), local digest; §§4–5 double hash fingerprint cache, classification by recurrence in backup streams, active vs archival containers, recipe-update overhead and restore locality as separate measurements. | History-specific separation is a credible independent experiment if weak mixed-pack returns persist, but cloning or duplicating live records to improve locality may erase disk savings. No direct import of backup trace or hit-rate assumptions. |
+| [Lu et al., WiscKey, FAST 2016](https://files.usenix.org/s3fs-public/cdn/fast16-papers-lu.pdf) | Full browser PDF and pinned local copy (17p). §3.3.2: authoritative addresses check tail contents; sync copied values, publish addresses/tail, then reclaim. | Preserve original publication and re-read exact surviving objects after restart. Shared content digests and snapshots make per-key invalidation an inadequate proxy for object-store liveness. |
+| [Li et al., HashKV, author technical report](https://www.cse.cuhk.edu.hk/~pclee/www/pubs/tech_hashkv.pdf) | Full author copy (15p), local digest; publisher direct PDF requested normal sign-in. §§3.2–3.7: deterministic grouping, bounded per-group chronological validity scan, cold records moved with tags, write/GC journals. | Keep old immutable shared records verifiably reachable; do not replace the exact mark by age/hotness. Repeated carry could support separate intake and survivor placement, but no format or placement change in LR22. |
+
+## Reproducible PDF identities (do not vendor papers)
+
+```text
+bc3524b12d1068ed8764ad8b90c247bd0ed763d39833355029f85bf4623951da  hostls.pdf
+5afe51e5e7643166d2824ea9daa1ddf8d0a2b50967826ae90a35ce8bbe8ab738  d2fs.pdf
+38675b901556f573b47ec4b6fe0cf9077c0ceee766328c4c9441499ac7b3242d  partial.pdf
+4377fc30a0b864d4f8d2f4fd3d575819213124681dc02e607932eee6942bdab0  wisckey.pdf
+0ba0f2d96795c30a1f818fb3380899f66fbc6715cded62818753bdb0e819fc97  hashkv.pdf
+be12231a32528d42e81b3d99540cbd1a66adaeecf73f2830b47202f4f3ddaf43  hidestore.pdf
+```

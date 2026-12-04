@@ -1,0 +1,8 @@
+=== RUN   TestLR22SnapshotOwner
+    lr22_cleanup_test.go:86: LR22GC snapshot-retained reclaimPayloadB=2508 reclaimFileB=2508
+    lr22_cleanup_test.go:86: LR22GC snapshot-after-resection reclaimPayloadB=0 reclaimFileB=0
+    lr22_retention_test.go:106: LR22SIGNED key=r023 sha256=7d3cd04ba30287209e9a218bee9038d34ec50877d7a374927fd0a20eb7bf9ca1 n=46679
+    lr22_retention_test.go:107: LR22SNAPSHOT sharedRecordIDs=224 pinnedRecordIDs=343 componentWriteB=14837
+--- PASS: TestLR22SnapshotOwner (1.75s)
+PASS
+ok  	zeros3	2.785s

@@ -1,0 +1,6 @@
+# LR22 qualification
+
+- Scored storage: all 12 offline cells across three corpora ran on ext4 with exact digest, native CDC, forced signed representation, and pruned 404 checks after reopen. Nine extra threshold-50 test runs replayed pairs; allocated byte classes were identical. Earlier tmpfs experiment reproduced those classes independently.
+- Native bounded background diagnostic: all 18 ext4 cells across three corpora and two passes each passed source-budget assertions, root readback and signed checks. No pending packs remained. Smaller budgets did not carry the expected oversized candidate. A smaller budget with no candidates admitted is a measured negative, not an estimate.
+- Race instrumented jq passed the matched offline and online-budget tests, with 4 and 6 subcases respectively, and the separately compiled snapshot-owner test. The old root was reachable solely through its snapshot: 343 physical record IDs, 224 of them also referenced by current root before resection. Both roots passed deep verification after repack/reopen, including old snapshot Merkle replay using the stored descriptor digest.
+- The ordinary DF37 one-file Go build completed. No engine diff, no full root-suite rerun, no real remote endpoint or power-failure simulation. Qualification does not authorize concurrent online root mutation.

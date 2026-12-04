@@ -1,0 +1,52 @@
+=== RUN   TestLR22Cleanup
+    lr22_cleanup_test.go:134: LR22STAGE before-prune storeFileB=1385403 allocB=1507328 chunkFileB=1360324 repReferencedB=253134 repMetaB=2736 sealed=1 packedB=0 packedStoredLiveB=0 packedStoredDeadB=0 mixed=0 dead=0 openSegmentB=1374281
+    lr22_cleanup_test.go:86: LR22GC baseline reclaimPayloadB=2622 reclaimFileB=2622
+    lr22_cleanup_test.go:151: LR22STAGE after-prune-and-gc storeFileB=1435694 allocB=1470464 chunkFileB=1414221 repReferencedB=116605 repMetaB=114 sealed=1 packedB=1414801 packedStoredLiveB=163820 packedStoredDeadB=1176213 mixed=1 dead=0 openSegmentB=0
+=== RUN   TestLR22Cleanup/threshold50/resection=false
+    lr22_cleanup_test.go:163: LR22STAGE same-clone storeFileB=1435694 allocB=1466368 chunkFileB=1414221 repReferencedB=116605 repMetaB=114 sealed=1 packedB=1414801 packedStoredLiveB=163820 packedStoredDeadB=1176213 mixed=1 dead=0 openSegmentB=0
+    lr22_cleanup_test.go:164: LR22CLONE allocationDeltaB=-4096
+    lr22_cleanup_test.go:181: LR22STAGE after-publication storeFileB=1435694 allocB=1466368 chunkFileB=1414221 repReferencedB=116605 repMetaB=114 sealed=1 packedB=1414801 packedStoredLiveB=163820 packedStoredDeadB=1176213 mixed=1 dead=0 openSegmentB=0
+    lr22_cleanup_test.go:86: LR22GC after-publication reclaimPayloadB=0 reclaimFileB=0
+    lr22_cleanup_test.go:183: LR22STAGE before-repack storeFileB=1435694 allocB=1466368 chunkFileB=1414221 repReferencedB=116605 repMetaB=114 sealed=1 packedB=1414801 packedStoredLiveB=163820 packedStoredDeadB=1176213 mixed=1 dead=0 openSegmentB=0
+    lr22_cleanup_test.go:190: LR22REPACK selected=1 rewritten=1 deleted=1 copied=395 decodedReadB=163820 packWriteB=175238 packDeleteB=1414801 fileReclaimB=1239563 ns=40322795
+    lr22_cleanup_test.go:192: LR22STAGE after-repack storeFileB=196131 allocB=225280 chunkFileB=174901 repReferencedB=116605 repMetaB=114 sealed=1 packedB=175238 packedStoredLiveB=137238 packedStoredDeadB=0 mixed=0 dead=0 openSegmentB=0
+    lr22_cleanup_test.go:193: LR22DELTA fromCloneB=1241088 justRepackB=1241088
+    lr22_cleanup_test.go:199: LR22SIGNED key=r023 sha256=7d3cd04ba30287209e9a218bee9038d34ec50877d7a374927fd0a20eb7bf9ca1 n=46679
+=== RUN   TestLR22Cleanup/threshold50/resection=true
+    lr22_cleanup_test.go:163: LR22STAGE same-clone storeFileB=1435694 allocB=1466368 chunkFileB=1414221 repReferencedB=116605 repMetaB=114 sealed=1 packedB=1414801 packedStoredLiveB=163820 packedStoredDeadB=1176213 mixed=1 dead=0 openSegmentB=0
+    lr22_cleanup_test.go:164: LR22CLONE allocationDeltaB=-4096
+    lr22_cleanup_test.go:179: LR22RESECTION wireB=14837 ns=7237757
+    lr22_cleanup_test.go:181: LR22STAGE after-publication storeFileB=1450635 allocB=1482752 chunkFileB=1429146 repReferencedB=61100 repMetaB=114 sealed=2 packedB=1414801 packedStoredLiveB=93478 packedStoredDeadB=1246555 mixed=1 dead=0 openSegmentB=14941
+    lr22_cleanup_test.go:86: LR22GC after-publication reclaimPayloadB=0 reclaimFileB=0
+    lr22_cleanup_test.go:183: LR22STAGE before-repack storeFileB=1450803 allocB=1482752 chunkFileB=1429330 repReferencedB=61100 repMetaB=114 sealed=2 packedB=1429910 packedStoredLiveB=108315 packedStoredDeadB=1246555 mixed=1 dead=0 openSegmentB=0
+    lr22_cleanup_test.go:190: LR22REPACK selected=1 rewritten=1 deleted=1 copied=232 decodedReadB=93478 packWriteB=92500 packDeleteB=1414801 fileReclaimB=1322301 ns=28134341
+    lr22_cleanup_test.go:192: LR22STAGE after-repack storeFileB=128502 allocB=159744 chunkFileB=107272 repReferencedB=61100 repMetaB=114 sealed=2 packedB=107609 packedStoredLiveB=84985 packedStoredDeadB=0 mixed=0 dead=0 openSegmentB=0
+    lr22_cleanup_test.go:193: LR22DELTA fromCloneB=1306624 justRepackB=1323008
+    lr22_cleanup_test.go:199: LR22SIGNED key=r023 sha256=7d3cd04ba30287209e9a218bee9038d34ec50877d7a374927fd0a20eb7bf9ca1 n=46679
+=== RUN   TestLR22Cleanup/threshold100/resection=false
+    lr22_cleanup_test.go:163: LR22STAGE same-clone storeFileB=1435694 allocB=1466368 chunkFileB=1414221 repReferencedB=116605 repMetaB=114 sealed=1 packedB=1414801 packedStoredLiveB=163820 packedStoredDeadB=1176213 mixed=1 dead=0 openSegmentB=0
+    lr22_cleanup_test.go:164: LR22CLONE allocationDeltaB=-4096
+    lr22_cleanup_test.go:181: LR22STAGE after-publication storeFileB=1435694 allocB=1466368 chunkFileB=1414221 repReferencedB=116605 repMetaB=114 sealed=1 packedB=1414801 packedStoredLiveB=163820 packedStoredDeadB=1176213 mixed=1 dead=0 openSegmentB=0
+    lr22_cleanup_test.go:86: LR22GC after-publication reclaimPayloadB=0 reclaimFileB=0
+    lr22_cleanup_test.go:183: LR22STAGE before-repack storeFileB=1435694 allocB=1466368 chunkFileB=1414221 repReferencedB=116605 repMetaB=114 sealed=1 packedB=1414801 packedStoredLiveB=163820 packedStoredDeadB=1176213 mixed=1 dead=0 openSegmentB=0
+    lr22_cleanup_test.go:190: LR22REPACK selected=1 rewritten=1 deleted=1 copied=395 decodedReadB=163820 packWriteB=175238 packDeleteB=1414801 fileReclaimB=1239563 ns=40332931
+    lr22_cleanup_test.go:192: LR22STAGE after-repack storeFileB=196131 allocB=225280 chunkFileB=174901 repReferencedB=116605 repMetaB=114 sealed=1 packedB=175238 packedStoredLiveB=137238 packedStoredDeadB=0 mixed=0 dead=0 openSegmentB=0
+    lr22_cleanup_test.go:193: LR22DELTA fromCloneB=1241088 justRepackB=1241088
+    lr22_cleanup_test.go:199: LR22SIGNED key=r023 sha256=7d3cd04ba30287209e9a218bee9038d34ec50877d7a374927fd0a20eb7bf9ca1 n=46679
+=== RUN   TestLR22Cleanup/threshold100/resection=true
+    lr22_cleanup_test.go:163: LR22STAGE same-clone storeFileB=1435694 allocB=1466368 chunkFileB=1414221 repReferencedB=116605 repMetaB=114 sealed=1 packedB=1414801 packedStoredLiveB=163820 packedStoredDeadB=1176213 mixed=1 dead=0 openSegmentB=0
+    lr22_cleanup_test.go:164: LR22CLONE allocationDeltaB=-4096
+    lr22_cleanup_test.go:179: LR22RESECTION wireB=14837 ns=4000892
+    lr22_cleanup_test.go:181: LR22STAGE after-publication storeFileB=1450635 allocB=1482752 chunkFileB=1429146 repReferencedB=61100 repMetaB=114 sealed=2 packedB=1414801 packedStoredLiveB=93478 packedStoredDeadB=1246555 mixed=1 dead=0 openSegmentB=14941
+    lr22_cleanup_test.go:86: LR22GC after-publication reclaimPayloadB=0 reclaimFileB=0
+    lr22_cleanup_test.go:183: LR22STAGE before-repack storeFileB=1450803 allocB=1482752 chunkFileB=1429330 repReferencedB=61100 repMetaB=114 sealed=2 packedB=1429910 packedStoredLiveB=108315 packedStoredDeadB=1246555 mixed=1 dead=0 openSegmentB=0
+    lr22_cleanup_test.go:190: LR22REPACK selected=1 rewritten=1 deleted=1 copied=232 decodedReadB=93478 packWriteB=92500 packDeleteB=1414801 fileReclaimB=1322301 ns=31858119
+    lr22_cleanup_test.go:192: LR22STAGE after-repack storeFileB=128502 allocB=159744 chunkFileB=107272 repReferencedB=61100 repMetaB=114 sealed=2 packedB=107609 packedStoredLiveB=84985 packedStoredDeadB=0 mixed=0 dead=0 openSegmentB=0
+    lr22_cleanup_test.go:193: LR22DELTA fromCloneB=1306624 justRepackB=1323008
+    lr22_cleanup_test.go:199: LR22SIGNED key=r023 sha256=7d3cd04ba30287209e9a218bee9038d34ec50877d7a374927fd0a20eb7bf9ca1 n=46679
+--- PASS: TestLR22Cleanup (0.53s)
+    --- PASS: TestLR22Cleanup/threshold50/resection=false (0.07s)
+    --- PASS: TestLR22Cleanup/threshold50/resection=true (0.06s)
+    --- PASS: TestLR22Cleanup/threshold100/resection=false (0.06s)
+    --- PASS: TestLR22Cleanup/threshold100/resection=true (0.06s)
+PASS
