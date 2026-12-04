@@ -126,3 +126,62 @@ func BenchmarkLR17Native(b *testing.B) {
 		})
 	}
 }
+
+func BenchmarkLR17NativeBreakdown(b *testing.B) {
+	for _, c := range lr17NativeShapes[1:] {
+		b.Run(c.label, func(b *testing.B) {
+			s := lr17Open(b, c)
+			desc, _, e := s.readSnapshotFrame(ma27Target)
+			if e != nil {
+				b.Fatal(e)
+			}
+			refs, e := bundleManifestRefs(desc)
+			if e != nil {
+				b.Fatal(e)
+			}
+			var owned []bundleChunkDesc
+			for _, r := range refs {
+				_, m, e := s.readBundleManifest(r)
+				if e != nil {
+					b.Fatal(e)
+				}
+				owned, e = appendManifestChunks(owned, m)
+				if e != nil {
+					b.Fatal(e)
+				}
+			}
+			for _, a := range []string{"manifest-read-validate", "stock-sort", "guard-sort"} {
+				b.Run(a, func(b *testing.B) {
+					scratch := make([]bundleChunkDesc, len(owned))
+					b.ReportAllocs()
+					for b.Loop() {
+						switch a {
+						case "manifest-read-validate":
+							for _, r := range refs {
+								if _, _, e = s.readBundleManifest(r); e != nil {
+									b.Fatal(e)
+								}
+							}
+						default:
+							b.StopTimer()
+							copy(scratch, owned)
+							b.StartTimer()
+							if a == "stock-sort" {
+								if _, e := planBundleChunks(scratch); e != nil {
+									b.Fatal(e)
+								}
+							}
+							if a == "guard-sort" {
+								lr17Guard(scratch)
+								if _, e := lr17Compact(scratch); e != nil {
+									b.Fatal(e)
+								}
+							}
+						}
+					}
+					b.ReportMetric(float64(len(owned)), "occurrences")
+				})
+			}
+		})
+	}
+}

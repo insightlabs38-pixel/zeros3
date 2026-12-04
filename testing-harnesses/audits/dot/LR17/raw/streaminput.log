@@ -1,0 +1,24 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR17StreamInput/repeat/stock-4   	       2	 440615464 ns/op	         0 scratch-B	       128.0 unique	37748736 B/op	       1 allocs/op
+BenchmarkLR17StreamInput/repeat/stock-4   	       2	 251857017 ns/op	         0 scratch-B	       128.0 unique	37748744 B/op	       1 allocs/op
+BenchmarkLR17StreamInput/repeat/stock-4   	       2	 245119081 ns/op	         0 scratch-B	       128.0 unique	37748736 B/op	       1 allocs/op
+BenchmarkLR17StreamInput/repeat/adaptive-4         	       2	 147560128 ns/op	         0 scratch-B	       128.0 unique	37748744 B/op	       1 allocs/op
+BenchmarkLR17StreamInput/repeat/adaptive-4         	       2	 249218264 ns/op	         0 scratch-B	       128.0 unique	37748744 B/op	       1 allocs/op
+BenchmarkLR17StreamInput/repeat/adaptive-4         	       2	 165597429 ns/op	         0 scratch-B	       128.0 unique	37751524 B/op	       4 allocs/op
+BenchmarkLR17StreamInput/repeat/spill8k-4          	       2	 175300676 ns/op	    589824 scratch-B	       128.0 unique	 1462064 B/op	     411 allocs/op
+BenchmarkLR17StreamInput/repeat/spill8k-4          	       2	 166046612 ns/op	    589824 scratch-B	       128.0 unique	 1462072 B/op	     411 allocs/op
+BenchmarkLR17StreamInput/repeat/spill8k-4          	       2	 195455530 ns/op	    589824 scratch-B	       128.0 unique	 1462072 B/op	     411 allocs/op
+BenchmarkLR17StreamInput/repeat/spill64k-4         	       2	 154446988 ns/op	     73728 scratch-B	       128.0 unique	 2562416 B/op	      69 allocs/op
+BenchmarkLR17StreamInput/repeat/spill64k-4         	       2	 230247847 ns/op	     73728 scratch-B	       128.0 unique	 2562416 B/op	      69 allocs/op
+BenchmarkLR17StreamInput/repeat/spill64k-4         	       2	 177076801 ns/op	     73728 scratch-B	       128.0 unique	 2562360 B/op	      69 allocs/op
+BenchmarkLR17StreamInput/unique/stock-4            	       2	 571078702 ns/op	         0 scratch-B	   1048576 unique	37748736 B/op	       1 allocs/op
+BenchmarkLR17StreamInput/unique/stock-4            	       2	 665333320 ns/op	         0 scratch-B	   1048576 unique	37748736 B/op	       1 allocs/op
+BenchmarkLR17StreamInput/unique/stock-4            	       2	 578443551 ns/op	         0 scratch-B	   1048576 unique	37748736 B/op	       1 allocs/op
+BenchmarkLR17StreamInput/unique/adaptive-4         	       2	 400830878 ns/op	         0 scratch-B	   1048576 unique	37748736 B/op	       1 allocs/op
+BenchmarkLR17StreamInput/unique/adaptive-4         	       2	 323684347 ns/op	         0 scratch-B	   1048576 unique	37748736 B/op	       1 allocs/op
+BenchmarkLR17StreamInput/unique/adaptive-4         	       2	 433308673 ns/op	         0 scratch-B	   1048576 unique	37748736 B/op	       1 allocs/op
+BenchmarkLR17StreamInput/unique/spill8k-4          	       2	 627838792 ns/op	  37748736 scratch-B	   1048576 unique	 1462064 B/op	     411 allocs/op
+BenchmarkLR17StreamInput/unique/spill8k-4

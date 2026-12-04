@@ -1,0 +1,59 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR17Spill/131072/repeat/stock-4   	       2	  28702954 ns/op	         0 scratch-B	       128.0 unique	 4718592 B/op	       1 allocs/op
+BenchmarkLR17Spill/131072/repeat/stock-4   	       2	  21027698 ns/op	         0 scratch-B	       128.0 unique	 4718648 B/op	       1 allocs/op
+BenchmarkLR17Spill/131072/repeat/stock-4   	       2	  20298776 ns/op	         0 scratch-B	       128.0 unique	 4718592 B/op	       1 allocs/op
+BenchmarkLR17Spill/131072/repeat/spill8k-4 	       2	   8448645 ns/op	     73728 scratch-B	       128.0 unique	  497968 B/op	      69 allocs/op
+BenchmarkLR17Spill/131072/repeat/spill8k-4 	       2	  12883538 ns/op	     73728 scratch-B	       128.0 unique	  497976 B/op	      69 allocs/op
+BenchmarkLR17Spill/131072/repeat/spill8k-4 	       2	   7963453 ns/op	     73728 scratch-B	       128.0 unique	  497968 B/op	      69 allocs/op
+BenchmarkLR17Spill/131072/repeat/spill64k-4         	       2	   7465031 ns/op	      9216 scratch-B	       128.0 unique	 2442352 B/op	      21 allocs/op
+BenchmarkLR17Spill/131072/repeat/spill64k-4         	       2	   6714288 ns/op	      9216 scratch-B	       128.0 unique	 2442352 B/op	      21 allocs/op
+BenchmarkLR17Spill/131072/repeat/spill64k-4         	       2	  10098284 ns/op	      9216 scratch-B	       128.0 unique	 2442352 B/op	      21 allocs/op
+BenchmarkLR17Spill/131072/unique/stock-4            	       2	  52242098 ns/op	         0 scratch-B	    131072 unique	 4718592 B/op	       1 allocs/op
+BenchmarkLR17Spill/131072/unique/stock-4            	       2	  44704207 ns/op	         0 scratch-B	    131072 unique	 4718592 B/op	       1 allocs/op
+BenchmarkLR17Spill/131072/unique/stock-4            	       2	  44151060 ns/op	         0 scratch-B	    131072 unique	 4718592 B/op	       1 allocs/op
+BenchmarkLR17Spill/131072/unique/spill8k-4          	       2	  34892961 ns/op	   4718592 scratch-B	    131072 unique	  497968 B/op	      69 allocs/op
+BenchmarkLR17Spill/131072/unique/spill8k-4          	       2	  44822267 ns/op	   4718592 scratch-B	    131072 unique	  497976 B/op	      69 allocs/op
+BenchmarkLR17Spill/131072/unique/spill8k-4          	       2	  35104561 ns/op	   4718592 scratch-B	    131072 unique	  497968 B/op	      69 allocs/op
+BenchmarkLR17Spill/131072/unique/spill64k-4         	       2	  34154378 ns/op	   4718592 scratch-B	    131072 unique	 2442352 B/op	      21 allocs/op
+BenchmarkLR17Spill/131072/unique/spill64k-4         	       2	  36247410 ns/op	   4718592 scratch-B	    131072 unique	 2442360 B/op	      21 allocs/op
+BenchmarkLR17Spill/131072/unique/spill64k-4         	       2	  34915516 ns/op	   4718592 scratch-B	    131072 unique	 2442352 B/op	      21 allocs/op
+BenchmarkLR17Spill/131072/phase/stock-4             	       2	  39724606 ns/op	         0 scratch-B	     65536 unique	 4718592 B/op	       1 allocs/op
+BenchmarkLR17Spill/131072/phase/stock-4             	       2	  37518082 ns/op	         0 scratch-B	     65536 unique	 4718592 B/op	       1 allocs/op
+BenchmarkLR17Spill/131072/phase/stock-4             	       2	  38603749 ns/op	         0 scratch-B	     65536 unique	 4718592 B/op	       1 allocs/op
+BenchmarkLR17Spill/131072/phase/spill8k-4           	       2	  23542524 ns/op	   2396160 scratch-B	     65536 unique	  497968 B/op	      69 allocs/op
+BenchmarkLR17Spill/131072/phase/spill8k-4           	       2	  23854856 ns/op	   2396160 scratch-B	     65536 unique	  497968 B/op	      69 allocs/op
+BenchmarkLR17Spill/131072/phase/spill8k-4           	       2	  20318240 ns/op	   2396160 scratch-B	     65536 unique	  497976 B/op	      69 allocs/op
+BenchmarkLR17Spill/131072/phase/spill64k-4          	       2	  24886369 ns/op	   2363904 scratch-B	     65536 unique	 2442352 B/op	      21 allocs/op
+BenchmarkLR17Spill/131072/phase/spill64k-4          	       2	  25627104 ns/op	   2363904 scratch-B	     65536 unique	 2442352 B/op	      21 allocs/op
+BenchmarkLR17Spill/131072/phase/spill64k-4          	       2	  75855990 ns/op	   2363904 scratch-B	     65536 unique	 2442352 B/op	      21 allocs/op
+BenchmarkLR17Spill/1048576/repeat/stock-4           	       2	 188950834 ns/op	         0 scratch-B	       128.0 unique	37748792 B/op	       1 allocs/op
+BenchmarkLR17Spill/1048576/repeat/stock-4           	       2	 153182598 ns/op	         0 scratch-B	       128.0 unique	37748736 B/op	       1 allocs/op
+BenchmarkLR17Spill/1048576/repeat/stock-4           	       2	 144815548 ns/op	         0 scratch-B	       128.0 unique	37748736 B/op	       1 allocs/op
+BenchmarkLR17Spill/1048576/repeat/spill8k-4         	       2	  64095148 ns/op	    589824 scratch-B	       128.0 unique	 1462064 B/op	     411 allocs/op
+BenchmarkLR17Spill/1048576/repeat/spill8k-4         	       2	  63808686 ns/op	    589824 scratch-B	       128.0 unique	 1462064 B/op	     411 allocs/op
+BenchmarkLR17Spill/1048576/repeat/spill8k-4         	       2	  58415786 ns/op	    589824 scratch-B	       128.0 unique	 1462064 B/op	     411 allocs/op
+BenchmarkLR17Spill/1048576/repeat/spill64k-4        	       2	  56446475 ns/op	     73728 scratch-B	       128.0 unique	 2562352 B/op	      69 allocs/op
+BenchmarkLR17Spill/1048576/repeat/spill64k-4        	       2	  58269425 ns/op	     73728 scratch-B	       128.0 unique	 2562352 B/op	      69 allocs/op
+BenchmarkLR17Spill/1048576/repeat/spill64k-4        	       2	  53359148 ns/op	     73728 scratch-B	       128.0 unique	 2562352 B/op	      69 allocs/op
+BenchmarkLR17Spill/1048576/unique/stock-4           	       2	 481535567 ns/op	         0 scratch-B	   1048576 unique	37748736 B/op	       1 allocs/op
+BenchmarkLR17Spill/1048576/unique/stock-4           	       2	 440242669 ns/op	         0 scratch-B	   1048576 unique	37748736 B/op	       1 allocs/op
+BenchmarkLR17Spill/1048576/unique/stock-4           	       2	 448806274 ns/op	         0 scratch-B	   1048576 unique	37748736 B/op	       1 allocs/op
+BenchmarkLR17Spill/1048576/unique/spill8k-4         	       2	 406164994 ns/op	  37748736 scratch-B	   1048576 unique	 1462072 B/op	     411 allocs/op
+BenchmarkLR17Spill/1048576/unique/spill8k-4         	       2	 417261732 ns/op	  37748736 scratch-B	   1048576 unique	 1462064 B/op	     411 allocs/op
+BenchmarkLR17Spill/1048576/unique/spill8k-4         	       2	 405116612 ns/op	  37748736 scratch-B	   1048576 unique	 1462072 B/op	     411 allocs/op
+BenchmarkLR17Spill/1048576/unique/spill64k-4        	       2	 409259020 ns/op	  37748736 scratch-B	   1048576 unique	 2562352 B/op	      69 allocs/op
+BenchmarkLR17Spill/1048576/unique/spill64k-4        	       2	 461778134 ns/op	  37748736 scratch-B	   1048576 unique	 2562360 B/op	      69 allocs/op
+BenchmarkLR17Spill/1048576/unique/spill64k-4        	       2	 375007034 ns/op	  37748736 scratch-B	   1048576 unique	 2562352 B/op	      69 allocs/op
+BenchmarkLR17Spill/1048576/phase/stock-4            	       2	 419218387 ns/op	         0 scratch-B	    524288 unique	37748792 B/op	       1 allocs/op
+BenchmarkLR17Spill/1048576/phase/stock-4            	       2	 359962674 ns/op	         0 scratch-B	    524288 unique	37748736 B/op	       1 allocs/op
+BenchmarkLR17Spill/1048576/phase/stock-4            	       2	 319708440 ns/op	         0 scratch-B	    524288 unique	37748736 B/op	       1 allocs/op
+BenchmarkLR17Spill/1048576/phase/spill8k-4          	       2	 200479297 ns/op	  19169280 scratch-B	    524288 unique	 1462072 B/op	     411 allocs/op
+BenchmarkLR17Spill/1048576/phase/spill8k-4          	       2	 301253194 ns/op	  19169280 scratch-B	    524288 unique	 1462072 B/op	     411 allocs/op
+BenchmarkLR17Spill/1048576/phase/spill8k-4          	       2	 223270230 ns/op	  19169280 scratch-B	    524288 unique	 1462072 B/op	     411 allocs/op
+BenchmarkLR17Spill/1048576/phase/spill64k-4         	       2	 194910426 ns/op	  18911232 scratch-B	    524288 unique	 2562360 B/op	      69 allocs/op
+BenchmarkLR17Spill/1048576/phase/spill64k-4         	       2	 212461860 ns/op	  18911232 scratch-B	    524288 unique	 2562360 B/op	      69 allocs/op
+BenchmarkLR17Spill/1048576/phase/spill64k-4         	       2	 210732774 ns/op	  18911232 scratch-B	    524288 unique	 2562352 B/op	      69 allocs/op
+PASS

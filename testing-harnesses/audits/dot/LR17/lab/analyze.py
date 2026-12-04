@@ -10,7 +10,7 @@ def read(path):
   a={k:float(v) for v,k in re.findall(r'([\d.]+)\s+([\w/.-]+)',m[3])}
   d.setdefault(key,[]).append((float(m[2]),a.get('B/op',0),a.get('allocs/op',0),a.get('unique',0),a.get('scratch-B',0)))
  return {k:(len(x),tuple(statistics.median(col) for col in zip(*x))) for k,x in d.items()}
-for kind in ('order','core','guard','spill','native'):
+for kind in ('order','core','guard','spill','streaminput','native','breakdown'):
  files=sorted(p.glob(f'{kind}*.log'))
  if not files:continue
  with (p/f'{kind}.tsv').open('w') as fh:
@@ -26,3 +26,21 @@ for kind in ('order','core','guard','spill','native'):
      ref=d.get(key)
     delta=['NA','NA'] if not ref else [round(100*(x[i]/ref[1][i]-1),3) if ref[1][i] else 'NA' for i in (0,1)]
     w.writerow([run,k,n,*x,*delta])
+
+np=p/'native.tsv'
+if np.exists():
+ with np.open() as f:
+  rows=list(csv.DictReader(f,delimiter='\t'))
+ match={}
+ for xy in rows:
+  run=xy['run'].split('-')
+  if len(run)!=3:continue
+  match.setdefault(xy['case'],{}).setdefault(run[1],{})[run[2]]=xy
+ with (p/'native-paired.tsv').open('w') as f:
+  writer=csv.writer(f,delimiter='\t',lineterminator='\n')
+  writer.writerow(('case','pairs','ns_pct','B_pct','responses_faster','median_stock_ns','median_guard_ns'))
+  for k,gs in sorted(match.items()):
+   ps=[(s['stock'],s['guard']) for s in gs.values() if {'stock','guard'}<=s.keys()]
+   if not ps:continue
+   dm=lambda key:round(statistics.median(100*(float(y[key])/float(x[key])-1) for x,y in ps),3)
+   writer.writerow((k,len(ps),dm('ns'),dm('B'),sum(float(y['ns'])<float(x['ns']) for x,y in ps),statistics.median(float(x['ns']) for x,y in ps),statistics.median(float(y['ns']) for x,y in ps)))

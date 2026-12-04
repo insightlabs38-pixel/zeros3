@@ -1,0 +1,11 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR17Native/few/plan-4    	       4	   2396052 ns/op	       667.0 occurrences	        62.00 unique	  500400 B/op	    3648 allocs/op
+BenchmarkLR17Native/few/full-4    	       4	  11467537 ns/op	       667.0 occurrences	        62.00 unique	 6312932 B/op	    6621 allocs/op
+BenchmarkLR17Native/medium/plan-4 	       4	  21156871 ns/op	     11624 occurrences	       286.0 unique	 7668634 B/op	   46964 allocs/op
+BenchmarkLR17Native/medium/full-4 	       4	  89524402 ns/op	     11624 occurrences	       286.0 unique	38606066 B/op	   82034 allocs/op
+BenchmarkLR17Native/deep/plan-4   	       4	  41130969 ns/op	     20421 occurrences	       581.0 unique	13398684 B/op	   81175 allocs/op
+BenchmarkLR17Native/deep/full-4   	       4	 153862772 ns/op	     20421 occurrences	       581.0 unique	74086104 B/op	  141923 allocs/op
+PASS

@@ -56,6 +56,10 @@ type lr17Receipt struct {
 }
 
 func lr17Spill(ds []bundleChunkDesc, root string, win int) (lr17Receipt, error) {
+	return lr17SpillFill(len(ds), root, win, func(dst []bundleChunkDesc, at int) { copy(dst, ds[at:]) })
+}
+func lr17SpillFill(total int, root string, win int, fill func([]bundleChunkDesc, int)) (lr17Receipt, error) {
+
 	var receipt lr17Receipt
 	f, e := os.CreateTemp(root, "l17-runs-")
 	if e != nil {
@@ -67,8 +71,9 @@ func lr17Spill(ds []bundleChunkDesc, root string, win int) (lr17Receipt, error) 
 	w := bufio.NewWriterSize(f, 64<<10)
 	var ranges []lr17Run
 	var b [36]byte
-	for i := 0; i < len(ds); i += win {
-		n := copy(tmp, ds[i:min(len(ds), i+win)])
+	for i := 0; i < total; i += win {
+		n := min(win, total-i)
+		fill(tmp[:n], i)
 		out, e := lr17Plan(tmp[:n], "adaptive")
 		if e != nil {
 			return receipt, e
@@ -191,5 +196,77 @@ func TestLR17AllEqual(t *testing.T) {
 	r, e := lr17Plan(d, "adaptive")
 	if e != nil || len(r) != 1 || !bytes.Equal(r[0].sha[:], row.sha[:]) {
 		t.Fatal("all-equal path")
+	}
+}
+
+func lr17Fill(rows []bundleChunkDesc, from, total int, shape string) {
+	var input [16]byte
+	binary.BigEndian.PutUint64(input[:8], 67129)
+	for i := range rows {
+		ord := from + i
+		switch shape {
+		case "repeat":
+			ord = ord % 128
+		case "phase":
+			if ord < total/2 {
+				ord %= 128
+			}
+		}
+		binary.BigEndian.PutUint64(input[8:], uint64(ord))
+		rows[i] = bundleChunkDesc{sha256.Sum256(input[:]), uint32(ord%65536 + 73)}
+	}
+}
+func TestLR17StreamingInput(t *testing.T) {
+	for _, shape := range []string{"unique", "repeat", "phase"} {
+		n := 50003
+		fill := func(dst []bundleChunkDesc, off int) { lr17Fill(dst, off, n, shape) }
+		stock := make([]bundleChunkDesc, n)
+		fill(stock, 0)
+		want, e := planBundleChunks(stock)
+		if e != nil {
+			t.Fatal(e)
+		}
+		got, e := lr17SpillFill(n, t.TempDir(), 8192, fill)
+		if e != nil || got.n != len(want) || got.sum != lr17Digest(want) {
+			t.Fatal(shape, e, got)
+		}
+	}
+}
+func BenchmarkLR17StreamInput(b *testing.B) {
+	for _, shape := range []string{"repeat", "unique", "phase"} {
+		b.Run(shape, func(b *testing.B) {
+			n := 1 << 20
+			fill := func(dst []bundleChunkDesc, off int) { lr17Fill(dst, off, n, shape) }
+			for _, a := range []string{"stock", "adaptive", "spill8k", "spill64k"} {
+				b.Run(a, func(b *testing.B) {
+					dir := b.TempDir()
+					b.ReportAllocs()
+					var r lr17Receipt
+					var e error
+					for b.Loop() {
+						if a == "stock" || a == "adaptive" {
+							d := make([]bundleChunkDesc, n)
+							fill(d, 0)
+							x, e := lr17Plan(d, a)
+							if e != nil {
+								b.Fatal(e)
+							}
+							r = lr17Receipt{sum: lr17Digest(x), n: len(x)}
+						} else {
+							w := 8192
+							if a == "spill64k" {
+								w = 65536
+							}
+							r, e = lr17SpillFill(n, dir, w, fill)
+							if e != nil {
+								b.Fatal(e)
+							}
+						}
+					}
+					b.ReportMetric(float64(r.scratch), "scratch-B")
+					b.ReportMetric(float64(r.n), "unique")
+				})
+			}
+		})
 	}
 }
