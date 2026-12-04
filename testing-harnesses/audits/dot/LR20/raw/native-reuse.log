@@ -1,0 +1,159 @@
+
+# native-exact-reuse.log
+=== RUN   TestLR20NativeSigned
+=== RUN   TestLR20NativeSigned/SQLite4K
+    lr20_native_test.go:154: LR20SIGNED SQLite4K 206 4096 dac9334d581cfd98560cd60a13fd11f47d167da01afbd0f8fa6f6077360cfde6 bytes 544768-548863/6414336
+=== RUN   TestLR20NativeSigned/CARIndex4K
+    lr20_native_test.go:154: LR20SIGNED CARIndex4K 206 4096 a6093db3ebc5926662b790d34dc803977342ffc77735024ffcd2cd9f0ea18278 bytes 3192401-3196496/3259501
+=== RUN   TestLR20NativeSigned/CARWhole
+    lr20_native_test.go:154: LR20SIGNED CARWhole 200 3259501 d38fea8de44a20d6d9338b0fbee2ef542481479543ce2b87263fec5dd92880eb
+=== RUN   TestLR20NativeSigned/Tar1B
+    lr20_native_test.go:154: LR20SIGNED Tar1B 206 1 4a64a107f0cb32536e5bce6c98c393db21cca7f4ea187ba8c4dca8b51d4ea80a bytes 60512-60512/41345024
+=== RUN   TestLR20NativeSigned/Tar4K
+    lr20_native_test.go:154: LR20SIGNED Tar4K 206 4096 d0628acfa2d4ab3d171e689593a843a71abb5084c7fac5d0fb6c664955357e5f bytes 60512-64607/41345024
+=== RUN   TestLR20NativeSigned/Tar64K
+    lr20_native_test.go:154: LR20SIGNED Tar64K 206 65536 01d1d1f1ac16b3cbab707dff1486675049d36c76963c84bb3b3f0d30ca3c7e83 bytes 60512-126047/41345024
+=== RUN   TestLR20NativeSigned/TarTailAfterPiece
+    lr20_native_test.go:154: LR20SIGNED TarTailAfterPiece 206 262145 7612a7d761063544216f87ef09439f34a8cc3efeac909224b217d412a7739117 bytes 10000-272144/41345024
+=== RUN   TestLR20NativeSigned/TarCDCControl
+    lr20_native_test.go:154: LR20SIGNED TarCDCControl 200 41345024 b6d12cf2b7dea07a28de0759f114c094aaedc229cd85d35f7f5d7e5a90f1ce61
+=== RUN   TestLR20NativeSigned/TarWhole
+    lr20_native_test.go:154: LR20SIGNED TarWhole 200 41345024 b6d12cf2b7dea07a28de0759f114c094aaedc229cd85d35f7f5d7e5a90f1ce61
+--- PASS: TestLR20NativeSigned (1.17s)
+    --- PASS: TestLR20NativeSigned/SQLite4K (0.01s)
+    --- PASS: TestLR20NativeSigned/CARIndex4K (0.05s)
+    --- PASS: TestLR20NativeSigned/CARWhole (0.07s)
+    --- PASS: TestLR20NativeSigned/Tar1B (0.26s)
+    --- PASS: TestLR20NativeSigned/Tar4K (0.35s)
+    --- PASS: TestLR20NativeSigned/Tar64K (0.07s)
+    --- PASS: TestLR20NativeSigned/TarTailAfterPiece (0.07s)
+    --- PASS: TestLR20NativeSigned/TarCDCControl (0.11s)
+    --- PASS: TestLR20NativeSigned/TarWhole (0.18s)
+=== RUN   TestLR20NativeEarlyClose
+--- PASS: TestLR20NativeEarlyClose (0.23s)
+PASS
+
+# native-reuse-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR20Native/SQLite4K/Handler-4 	    5749	     11325 ns/op	 361.67 MB/s	   48707 B/op	     313 allocs/op
+BenchmarkLR20Native/SQLite4K/Loopback-4         	    2557	     24553 ns/op	 166.82 MB/s	   55745 B/op	     386 allocs/op
+BenchmarkLR20Native/CARIndex4K/Handler-4        	   11056	      5529 ns/op	 740.83 MB/s	   18781 B/op	     209 allocs/op
+BenchmarkLR20Native/CARIndex4K/Loopback-4       	    3399	     17243 ns/op	 237.55 MB/s	   24728 B/op	     282 allocs/op
+BenchmarkLR20Native/CARWhole/Handler-4          	      14	   4391157 ns/op	 742.29 MB/s	13193617 B/op	   55663 allocs/op
+BenchmarkLR20Native/CARWhole/Loopback-4         	      13	   5052083 ns/op	 645.18 MB/s	13525389 B/op	   55763 allocs/op
+BenchmarkLR20Native/Tar1B/Handler-4             	    2042	     31848 ns/op	   0.03 MB/s	  104664 B/op	    1370 allocs/op
+BenchmarkLR20Native/Tar1B/Loopback-4            	    1626	     38897 ns/op	   0.03 MB/s	  109679 B/op	    1441 allocs/op
+BenchmarkLR20Native/Tar4K/Handler-4             	    1977	     29422 ns/op	 139.22 MB/s	  112607 B/op	    1371 allocs/op
+BenchmarkLR20Native/Tar4K/Loopback-4            	    1340	     46156 ns/op	  88.74 MB/s	  118522 B/op	    1443 allocs/op
+BenchmarkLR20Native/Tar64K/Handler-4            	    1041	     63600 ns/op	1030.44 MB/s	  236400 B/op	    1382 allocs/op
+BenchmarkLR20Native/Tar64K/Loopback-4           	     938	     72684 ns/op	 901.66 MB/s	  241585 B/op	    1454 allocs/op
+BenchmarkLR20Native/TarTailAfterPiece/Handler-4 	     722	     87618 ns/op	2991.92 MB/s	  525133 B/op	    1410 allocs/op
+BenchmarkLR20Native/TarTailAfterPiece/Loopback-4         	     580	    108986 ns/op	2405.32 MB/s	  530309 B/op	    1482 allocs/op
+BenchmarkLR20Native/TarCDCControl/Handler-4              	       6	  10008839 ns/op	4130.85 MB/s	 1001034 B/op	     300 allocs/op
+BenchmarkLR20Native/TarCDCControl/Loopback-4             	       4	  14418960 ns/op	2867.41 MB/s	 2551002 B/op	     532 allocs/op
+BenchmarkLR20Native/TarWhole/Handler-4                   	       1	  96944653 ns/op	 426.48 MB/s	19214272 B/op	    7962 allocs/op
+BenchmarkLR20Native/TarWhole/Loopback-4                  	       1	  95601497 ns/op	 432.47 MB/s	18189384 B/op	    8044 allocs/op
+PASS
+
+# native-reuse-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR20Native/SQLite4K/Handler-4 	    3680	     16822 ns/op	 243.49 MB/s	   49055 B/op	     313 allocs/op
+BenchmarkLR20Native/SQLite4K/Loopback-4         	    1365	     44742 ns/op	  91.55 MB/s	   55543 B/op	     386 allocs/op
+BenchmarkLR20Native/CARIndex4K/Handler-4        	    9864	      8738 ns/op	 468.75 MB/s	   18783 B/op	     209 allocs/op
+BenchmarkLR20Native/CARIndex4K/Loopback-4       	    1476	     40835 ns/op	 100.31 MB/s	   25004 B/op	     283 allocs/op
+BenchmarkLR20Native/CARWhole/Handler-4          	      13	   4944659 ns/op	 659.20 MB/s	13260857 B/op	   55662 allocs/op
+BenchmarkLR20Native/CARWhole/Loopback-4         	      12	   4886081 ns/op	 667.10 MB/s	13500074 B/op	   55764 allocs/op
+BenchmarkLR20Native/Tar1B/Handler-4             	    2004	     29577 ns/op	   0.03 MB/s	  104138 B/op	    1370 allocs/op
+BenchmarkLR20Native/Tar1B/Loopback-4            	    1423	     45395 ns/op	   0.02 MB/s	  110095 B/op	    1441 allocs/op
+BenchmarkLR20Native/Tar4K/Handler-4             	    1788	     32103 ns/op	 127.59 MB/s	  112506 B/op	    1371 allocs/op
+BenchmarkLR20Native/Tar4K/Loopback-4            	    1490	     42998 ns/op	  95.26 MB/s	  118441 B/op	    1443 allocs/op
+BenchmarkLR20Native/Tar64K/Handler-4            	    1035	     61360 ns/op	1068.06 MB/s	  236144 B/op	    1382 allocs/op
+BenchmarkLR20Native/Tar64K/Loopback-4           	     946	     70429 ns/op	 930.52 MB/s	  241603 B/op	    1454 allocs/op
+BenchmarkLR20Native/TarTailAfterPiece/Handler-4 	     856	     83848 ns/op	3126.43 MB/s	  524929 B/op	    1410 allocs/op
+BenchmarkLR20Native/TarTailAfterPiece/Loopback-4         	     577	    109438 ns/op	2395.37 MB/s	  530235 B/op	    1482 allocs/op
+BenchmarkLR20Native/TarCDCControl/Handler-4              	       6	   9944782 ns/op	4157.46 MB/s	 3709984 B/op	     303 allocs/op
+BenchmarkLR20Native/TarCDCControl/Loopback-4             	       4	  13860862 ns/op	2982.86 MB/s	  127344 B/op	     538 allocs/op
+BenchmarkLR20Native/TarWhole/Handler-4                   	       1	  86171133 ns/op	 479.80 MB/s	18165696 B/op	    7958 allocs/op
+BenchmarkLR20Native/TarWhole/Loopback-4                  	       1	  79936963 ns/op	 517.22 MB/s	17664808 B/op	    8037 allocs/op
+PASS
+
+# native-reuse-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR20Native/SQLite4K/Handler-4 	    5856	     11730 ns/op	 349.18 MB/s	   49012 B/op	     313 allocs/op
+BenchmarkLR20Native/SQLite4K/Loopback-4         	    1995	     30601 ns/op	 133.85 MB/s	   54584 B/op	     386 allocs/op
+BenchmarkLR20Native/CARIndex4K/Handler-4        	    8955	      7061 ns/op	 580.06 MB/s	   18784 B/op	     209 allocs/op
+BenchmarkLR20Native/CARIndex4K/Loopback-4       	    2518	     22270 ns/op	 183.93 MB/s	   24782 B/op	     282 allocs/op
+BenchmarkLR20Native/CARWhole/Handler-4          	      13	   4833594 ns/op	 674.34 MB/s	13288053 B/op	   55663 allocs/op
+BenchmarkLR20Native/CARWhole/Loopback-4         	      12	   4850653 ns/op	 671.97 MB/s	13521089 B/op	   55764 allocs/op
+BenchmarkLR20Native/Tar1B/Handler-4             	    2042	     34018 ns/op	   0.03 MB/s	  104664 B/op	    1370 allocs/op
+BenchmarkLR20Native/Tar1B/Loopback-4            	    1455	     49164 ns/op	   0.02 MB/s	  109781 B/op	    1441 allocs/op
+BenchmarkLR20Native/Tar4K/Handler-4             	    1315	     42448 ns/op	  96.50 MB/s	  113053 B/op	    1371 allocs/op
+BenchmarkLR20Native/Tar4K/Loopback-4            	    1273	     49903 ns/op	  82.08 MB/s	  118531 B/op	    1443 allocs/op
+BenchmarkLR20Native/Tar64K/Handler-4            	     992	     69237 ns/op	 946.55 MB/s	  236172 B/op	    1382 allocs/op
+BenchmarkLR20Native/Tar64K/Loopback-4           	     795	     81475 ns/op	 804.36 MB/s	  241796 B/op	    1454 allocs/op
+BenchmarkLR20Native/TarTailAfterPiece/Handler-4 	     775	     90854 ns/op	2885.33 MB/s	  525394 B/op	    1410 allocs/op
+BenchmarkLR20Native/TarTailAfterPiece/Loopback-4         	     560	    104601 ns/op	2506.15 MB/s	  530320 B/op	    1482 allocs/op
+BenchmarkLR20Native/TarCDCControl/Handler-4              	       7	   8379430 ns/op	4934.11 MB/s	 1276592 B/op	     275 allocs/op
+BenchmarkLR20Native/TarCDCControl/Loopback-4             	       4	  14950057 ns/op	2765.54 MB/s	 2549640 B/op	     531 allocs/op
+BenchmarkLR20Native/TarWhole/Handler-4                   	       1	  84010721 ns/op	 492.14 MB/s	18165696 B/op	    7958 allocs/op
+BenchmarkLR20Native/TarWhole/Loopback-4                  	       1	  99768513 ns/op	 414.41 MB/s	17927216 B/op	    8042 allocs/op
+PASS
+
+# native-reuse-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR20Native/SQLite4K/Handler-4 	    3756	     15190 ns/op	 269.65 MB/s	   48451 B/op	     313 allocs/op
+BenchmarkLR20Native/SQLite4K/Loopback-4         	    1886	     32171 ns/op	 127.32 MB/s	   54179 B/op	     386 allocs/op
+BenchmarkLR20Native/CARIndex4K/Handler-4        	   11523	      8402 ns/op	 487.50 MB/s	   18781 B/op	     209 allocs/op
+BenchmarkLR20Native/CARIndex4K/Loopback-4       	    3486	     20698 ns/op	 197.89 MB/s	   24919 B/op	     283 allocs/op
+BenchmarkLR20Native/CARWhole/Handler-4          	      14	   5249384 ns/op	 620.93 MB/s	13212329 B/op	   55663 allocs/op
+BenchmarkLR20Native/CARWhole/Loopback-4         	      10	   5732474 ns/op	 568.60 MB/s	13202912 B/op	   55769 allocs/op
+BenchmarkLR20Native/Tar1B/Handler-4             	    1522	     37678 ns/op	   0.03 MB/s	  104380 B/op	    1370 allocs/op
+BenchmarkLR20Native/Tar1B/Loopback-4            	    1420	     44872 ns/op	   0.02 MB/s	  109848 B/op	    1441 allocs/op
+BenchmarkLR20Native/Tar4K/Handler-4             	    2019	     30549 ns/op	 134.08 MB/s	  112731 B/op	    1371 allocs/op
+BenchmarkLR20Native/Tar4K/Loopback-4            	    1344	     50750 ns/op	  80.71 MB/s	  118721 B/op	    1443 allocs/op
+BenchmarkLR20Native/Tar64K/Handler-4            	    1027	     60238 ns/op	1087.94 MB/s	  235886 B/op	    1382 allocs/op
+BenchmarkLR20Native/Tar64K/Loopback-4           	     748	     77374 ns/op	 847.01 MB/s	  241874 B/op	    1454 allocs/op
+BenchmarkLR20Native/TarTailAfterPiece/Handler-4 	     756	    106890 ns/op	2452.46 MB/s	  524719 B/op	    1410 allocs/op
+BenchmarkLR20Native/TarTailAfterPiece/Loopback-4         	     578	    107447 ns/op	2439.77 MB/s	  530779 B/op	    1482 allocs/op
+BenchmarkLR20Native/TarCDCControl/Handler-4              	       6	   9898238 ns/op	4177.01 MB/s	 4146912 B/op	     304 allocs/op
+BenchmarkLR20Native/TarCDCControl/Loopback-4             	       4	  13921891 ns/op	2969.79 MB/s	 2549896 B/op	     533 allocs/op
+BenchmarkLR20Native/TarWhole/Handler-4                   	       1	  85558439 ns/op	 483.24 MB/s	18165744 B/op	    7959 allocs/op
+BenchmarkLR20Native/TarWhole/Loopback-4                  	       1	  83962874 ns/op	 492.42 MB/s	18180888 B/op	    8039 allocs/op
+PASS
+
+# native-reuse-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR20Native/SQLite4K/Handler-4 	    4580	     13913 ns/op	 294.40 MB/s	   48847 B/op	     313 allocs/op
+BenchmarkLR20Native/SQLite4K/Loopback-4         	    1807	     30701 ns/op	 133.42 MB/s	   54443 B/op	     386 allocs/op
+BenchmarkLR20Native/CARIndex4K/Handler-4        	    6982	      8593 ns/op	 476.69 MB/s	   18788 B/op	     209 allocs/op
+BenchmarkLR20Native/CARIndex4K/Loopback-4       	    2850	     25119 ns/op	 163.06 MB/s	   24862 B/op	     282 allocs/op
+BenchmarkLR20Native/CARWhole/Handler-4          	       9	  11736776 ns/op	 277.72 MB/s	13325282 B/op	   55664 allocs/op
+BenchmarkLR20Native/CARWhole/Loopback-4         	       9	   6224543 ns/op	 523.65 MB/s	13251254 B/op	   55772 allocs/op
+BenchmarkLR20Native/Tar1B/Handler-4             	    1698	     41260 ns/op	   0.02 MB/s	  104493 B/op	    1370 allocs/op
+BenchmarkLR20Native/Tar1B/Loopback-4            	    1084	     51718 ns/op	   0.02 MB/s	  109682 B/op	    1441 allocs/op
+BenchmarkLR20Native/Tar4K/Handler-4             	    1426	     45108 ns/op	  90.80 MB/s	  112602 B/op	    1371 allocs/op
+BenchmarkLR20Native/Tar4K/Loopback-4            	    1152	     49553 ns/op	  82.66 MB/s	  118218 B/op	    1443 allocs/op
+BenchmarkLR20Native/Tar64K/Handler-4            	     976	     67902 ns/op	 965.16 MB/s	  236738 B/op	    1382 allocs/op
+BenchmarkLR20Native/Tar64K/Loopback-4           	     795	     84975 ns/op	 771.23 MB/s	  242175 B/op	    1455 allocs/op
+BenchmarkLR20Native/TarTailAfterPiece/Handler-4 	     676	    105733 ns/op	2479.30 MB/s	  524420 B/op	    1410 allocs/op
+BenchmarkLR20Native/TarTailAfterPiece/Loopback-4         	     402	    148503 ns/op	1765.25 MB/s	  530711 B/op	    1483 allocs/op
+BenchmarkLR20Native/TarCDCControl/Handler-4              	       6	  10053799 ns/op	4112.38 MB/s	 1918717 B/op	     303 allocs/op
+BenchmarkLR20Native/TarCDCControl/Loopback-4             	       4	  14714197 ns/op	2809.87 MB/s	 2224266 B/op	     533 allocs/op
+BenchmarkLR20Native/TarWhole/Handler-4                   	       1	  97995147 ns/op	 421.91 MB/s	19476416 B/op	    7963 allocs/op
+BenchmarkLR20Native/TarWhole/Loopback-4                  	       1	  95782116 ns/op	 431.66 MB/s	17664856 B/op	    8038 allocs/op
+PASS

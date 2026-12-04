@@ -1,0 +1,15 @@
+bench	baseline	variant	pairs	base_ns	candidate_ns	paired_pct	faster_pairs	base_B	candidate_B	base_allocs	candidate_allocs
+BenchmarkLR20Native/CARIndex4K/Handler	stock	sized	5	152375.0	100629.0	-27.99	5	408071.0	149957.0	16592.0	16592.0
+BenchmarkLR20Native/CARIndex4K/Loopback	stock	sized	5	161428.0	120726.0	-26.34	5	414101.0	155728.0	16665.0	16664.0
+BenchmarkLR20Native/SQLite4K/Handler	stock	sized	5	35354.0	12256.0	-66.14	4	310941.0	48773.0	314.0	314.0
+BenchmarkLR20Native/SQLite4K/Loopback	stock	sized	5	61299.0	24955.0	-59.12	5	317982.0	54656.0	387.0	386.0
+BenchmarkLR20Native/Tar1B/Handler	stock	sized	5	42308.0	36176.0	-17.22	5	506021.0	243497.0	1367.0	1367.0
+BenchmarkLR20Native/Tar1B/Loopback	stock	sized	5	55872.0	52261.0	-8.24	3	511903.0	249182.0	1438.0	1438.0
+BenchmarkLR20Native/Tar4K/Handler	stock	sized	5	47902.0	39788.0	-15.64	3	506332.0	247693.0	1368.0	1368.0
+BenchmarkLR20Native/Tar4K/Loopback	stock	sized	5	64073.0	53132.0	-15.98	5	512126.0	253292.0	1440.0	1440.0
+BenchmarkLR20Native/Tar64K/Handler	stock	sized	5	73363.0	73382.0	-8.66	3	637512.0	440951.0	1382.0	1382.0
+BenchmarkLR20Native/Tar64K/Loopback	stock	sized	5	88712.0	82827.0	-4.05	4	643508.0	446551.0	1454.0	1454.0
+BenchmarkLR20Native/TarTailAfterPiece/Handler	stock	sized	5	108575.0	93163.0	-14.19	5	991636.0	729417.0	1410.0	1410.0
+BenchmarkLR20Native/TarTailAfterPiece/Loopback	stock	sized	5	124478.0	120634.0	-7.13	4	997202.0	735659.0	1482.0	1482.0
+BenchmarkLR20Native/TarWhole/Handler	stock	sized	5	88656014.0	93578880.0	0.86	1	86764912.0	86691216.0	8769.0	8769.0
+BenchmarkLR20Native/TarWhole/Loopback	stock	sized	5	90326648.0	91337234.0	-0.07	3	86150760.0	86076784.0	8267.0	8264.0

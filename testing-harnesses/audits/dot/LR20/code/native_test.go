@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"crypto/sha256"
 	"errors"
 	"fmt"
@@ -64,6 +65,7 @@ var lr20Cases = []lr20Case{
 	{ma30Cases[4], "Tar4K", 60512, 4096},
 	{ma30Cases[4], "Tar64K", 60512, 65536},
 	{ma30Cases[4], "TarTailAfterPiece", 10000, 262145},
+	{ma30Cases[4], "TarCDCControl", 0, 0},
 	{ma30Cases[4], "TarWhole", 0, 0},
 }
 
@@ -88,6 +90,15 @@ func lr20Server(tb testing.TB, c lr20Case) (*Store, *Server, testSigner, []byte)
 	}
 	creds := Credentials{AccessKeyID: "LR20_LOOPBACK_FIXTURE", SecretAccessKey: "only-for-lr20-local-native-read-controls"}
 	server := NewServer(s, creds, "us-east-1")
+	// Default structured GET intentionally uses CDC for whole objects.
+	// Force the real representation only via the repository research hook,
+	// which is invoked after the normal signed HTTP request has authenticated.
+	if c.name == "CARWhole" || c.name == "TarWhole" {
+		server.researchReplay = func(_ context.Context, _, _ string, m *servedManifest) (objectReader, error) {
+			man := m.manifest()
+			return s.repOpenReader(man, byteRange{start: 0, end: man.TotalLength - 1})
+		}
+	}
 	signer := testSigner{accessKey: creds.AccessKeyID, secretKey: creds.SecretAccessKey, region: "us-east-1"}
 	return s, server, signer, data
 }
@@ -133,7 +144,11 @@ func TestLR20NativeSigned(t *testing.T) {
 			if e != nil || n != int64(len(want)) || response.StatusCode != status || w.bad || response.ContentLength != int64(len(want)) {
 				t.Fatal(c.name, response.Status, n, e)
 			}
-			if s.rep.reads.Load()+s.rep.rangeReads.Load() != before+1 {
+			wantedDelta := uint64(1)
+			if c.name == "TarCDCControl" {
+				wantedDelta = 0
+			}
+			if uint64(s.rep.reads.Load()+s.rep.rangeReads.Load()-before) != wantedDelta {
 				t.Fatal("expected representation, got fallback", c.name)
 			}
 			t.Logf("LR20SIGNED %s %d %d %x %s", c.name, status, n, sha256.Sum256(want), response.Header.Get("Content-Range"))
@@ -146,6 +161,7 @@ func TestLR20NativeEarlyClose(t *testing.T) {
 	_, server, signer, p := lr20Server(t, c)
 	for _, f := range []int{1, repStreamPiece + 1} {
 		req, want, status := lr20Request(t, c, "http://127.0.0.1", signer, p)
+		req.RequestURI = req.URL.RequestURI()
 		sink := &lr20Sink{check: lr20Check{want: want}, failAfter: f}
 		done := make(chan struct{})
 		go func() { server.ServeHTTP(sink, req); close(done) }()
@@ -185,6 +201,7 @@ func BenchmarkLR20Native(b *testing.B) {
 						for pb.Next() {
 							msg := req.Clone(req.Context())
 							if client == nil {
+								msg.RequestURI = msg.URL.RequestURI()
 								sink = lr20Sink{check: lr20Check{want: want}}
 								server.ServeHTTP(&sink, msg)
 								if sink.status != status || sink.check.at != len(want) || sink.check.bad {

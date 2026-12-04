@@ -1,0 +1,13 @@
+=== RUN   TestLR19MakeFixtures
+    lr19_fixture_test.go:84: LR19FIXTURE small bytes=1164288 descriptors=4 payload=b80607d3238a41484b613832d996970bb1617ff1b2ccc3a8b7f70405b0d2931c
+    lr19_fixture_test.go:84: LR19FIXTURE wide bytes=41345024 descriptors=140 payload=b6d12cf2b7dea07a28de0759f114c094aaedc229cd85d35f7f5d7e5a90f1ce61
+--- PASS: TestLR19MakeFixtures (0.71s)
+=== RUN   TestMA30MakeFixtures
+    ma30_native_test.go:119: MA30FIXTURE SQLiteShape 4915200 ab11d6904bc7bc7fd266741c032647646abff5a6784b061a590e65a7cd537790
+    ma30_native_test.go:119: MA30FIXTURE SQLiteField 6414336 b7a3694959669f1a68e12d747be1e24ed75d5a2094b5dd39a302886915a76839
+    ma30_native_test.go:119: MA30FIXTURE CARv1 2930510 c4c469ac69c69fcc190446df8b3958a8ed1cb7b5db4368c3195e989fc39bceec
+    ma30_native_test.go:116: CARv2 derived header=true refs=8192
+    ma30_native_test.go:119: MA30FIXTURE CARv2 3259501 d38fea8de44a20d6d9338b0fbee2ef542481479543ce2b87263fec5dd92880eb
+--- PASS: TestMA30MakeFixtures (0.54s)
+PASS
+ok  	zeros3	1.253s

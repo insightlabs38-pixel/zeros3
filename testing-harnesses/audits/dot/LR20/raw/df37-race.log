@@ -1,0 +1,71 @@
+=== RUN   TestLR20NativeSigned
+=== RUN   TestLR20NativeSigned/SQLite4K
+    lr20_native_test.go:154: LR20SIGNED SQLite4K 206 4096 dac9334d581cfd98560cd60a13fd11f47d167da01afbd0f8fa6f6077360cfde6 bytes 544768-548863/6414336
+=== RUN   TestLR20NativeSigned/CARIndex4K
+    lr20_native_test.go:154: LR20SIGNED CARIndex4K 206 4096 a6093db3ebc5926662b790d34dc803977342ffc77735024ffcd2cd9f0ea18278 bytes 3192401-3196496/3259501
+=== RUN   TestLR20NativeSigned/CARWhole
+    lr20_native_test.go:154: LR20SIGNED CARWhole 200 3259501 d38fea8de44a20d6d9338b0fbee2ef542481479543ce2b87263fec5dd92880eb
+=== RUN   TestLR20NativeSigned/Tar1B
+    lr20_native_test.go:154: LR20SIGNED Tar1B 206 1 4a64a107f0cb32536e5bce6c98c393db21cca7f4ea187ba8c4dca8b51d4ea80a bytes 60512-60512/41345024
+=== RUN   TestLR20NativeSigned/Tar4K
+    lr20_native_test.go:154: LR20SIGNED Tar4K 206 4096 d0628acfa2d4ab3d171e689593a843a71abb5084c7fac5d0fb6c664955357e5f bytes 60512-64607/41345024
+=== RUN   TestLR20NativeSigned/Tar64K
+    lr20_native_test.go:154: LR20SIGNED Tar64K 206 65536 01d1d1f1ac16b3cbab707dff1486675049d36c76963c84bb3b3f0d30ca3c7e83 bytes 60512-126047/41345024
+=== RUN   TestLR20NativeSigned/TarTailAfterPiece
+    lr20_native_test.go:154: LR20SIGNED TarTailAfterPiece 206 262145 7612a7d761063544216f87ef09439f34a8cc3efeac909224b217d412a7739117 bytes 10000-272144/41345024
+=== RUN   TestLR20NativeSigned/TarCDCControl
+    lr20_native_test.go:154: LR20SIGNED TarCDCControl 200 41345024 b6d12cf2b7dea07a28de0759f114c094aaedc229cd85d35f7f5d7e5a90f1ce61
+=== RUN   TestLR20NativeSigned/TarWhole
+    lr20_native_test.go:154: LR20SIGNED TarWhole 200 41345024 b6d12cf2b7dea07a28de0759f114c094aaedc229cd85d35f7f5d7e5a90f1ce61
+--- PASS: TestLR20NativeSigned (8.93s)
+    --- PASS: TestLR20NativeSigned/SQLite4K (0.04s)
+    --- PASS: TestLR20NativeSigned/CARIndex4K (0.26s)
+    --- PASS: TestLR20NativeSigned/CARWhole (0.58s)
+    --- PASS: TestLR20NativeSigned/Tar1B (1.33s)
+    --- PASS: TestLR20NativeSigned/Tar4K (1.58s)
+    --- PASS: TestLR20NativeSigned/Tar64K (1.22s)
+    --- PASS: TestLR20NativeSigned/TarTailAfterPiece (1.09s)
+    --- PASS: TestLR20NativeSigned/TarCDCControl (1.44s)
+    --- PASS: TestLR20NativeSigned/TarWhole (1.37s)
+=== RUN   TestLR20NativeEarlyClose
+--- PASS: TestLR20NativeEarlyClose (1.14s)
+=== RUN   TestLR20SlowSignedOwner
+--- PASS: TestLR20SlowSignedOwner (1.35s)
+=== RUN   TestRepConcurrentReadsMixedTiers
+--- PASS: TestRepConcurrentReadsMixedTiers (3.67s)
+=== RUN   TestRepConcurrentPutsAndReads
+--- PASS: TestRepConcurrentPutsAndReads (0.31s)
+=== RUN   TestRepS3TranscriptIdenticalInEveryMode
+    zeros3_rep_test.go:3243: put a.db: 200 Content-Length=0 Etag="c5561d10536be161d2764e6dc5f0f185"
+    zeros3_rep_test.go:3243: put b.car: 200 Content-Length=0 Etag="710f781d86723da68b331fbd4d0dc184"
+    zeros3_rep_test.go:3243: put c.snap: 200 Content-Length=0 Etag="9f51e128aa7082d7de5052f19540212d"
+    zeros3_rep_test.go:3243: put d.tar: 200 Content-Length=0 Etag="ef267c3ca2d9c23efa2f502e737a6455"
+    zeros3_rep_test.go:3243: put e.txt: 200 Content-Length=0 Etag="ef3784eecbc2aed014d5ce8f2fb58d56"
+    zeros3_rep_test.go:3243: get a.db: 200 Content-Length=1024000 Etag="c5561d10536be161d2764e6dc5f0f185" Content-Type=application/x-test Accept-Ranges=bytes X-Amz-Meta-Tag=m-a.db body=a446297126215f408b56a0b5fa7397f9cde79cf9ea32a73359ea4810fb366f18
+    zeros3_rep_test.go:3243: head a.db: 200 Content-Length=1024000 Etag="c5561d10536be161d2764e6dc5f0f185" Content-Type=application/x-test Accept-Ranges=bytes X-Amz-Meta-Tag=m-a.db body=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    zeros3_rep_test.go:3243: range a.db bytes=0-99: 206 Content-Length=100 Etag="c5561d10536be161d2764e6dc5f0f185" Content-Type=application/x-test Accept-Ranges=bytes Content-Range=bytes 0-99/1024000 X-Amz-Meta-Tag=m-a.db body=556964b074b675544bdd05c8c9e6afbafb30bbed4c890da2ffad98d1304ba7bd
+    zeros3_rep_test.go:3243: range a.db bytes=4096-12287: 206 Content-Length=8192 Etag="c5561d10536be161d2764e6dc5f0f185" Content-Type=application/x-test Accept-Ranges=bytes Content-Range=bytes 4096-12287/1024000 X-Amz-Meta-Tag=m-a.db body=86a17da82032e6bc40e165c00804de69e3f6d3a305f30356a04256bf1cfe9fda
+    zeros3_rep_test.go:3243: range a.db bytes=1023500-: 206 Content-Length=500 Etag="c5561d10536be161d2764e6dc5f0f185" Content-Type=application/x-test Accept-Ranges=bytes Content-Range=bytes 1023500-1023999/1024000 X-Amz-Meta-Tag=m-a.db body=749b186cd855b17ec5d638e4846ee5ae9add824ec753a2b6fc83e8c3f0c7520c
+    zeros3_rep_test.go:3243: range a.db bytes=-300: 206 Content-Length=300 Etag="c5561d10536be161d2764e6dc5f0f185" Content-Type=application/x-test Accept-Ranges=bytes Content-Range=bytes 1023700-1023999/1024000 X-Amz-Meta-Tag=m-a.db body=6c2a448b5dd110f2bb5b69613437aebed4ca332f766ab522d0970c4ad4d907fa
+    zeros3_rep_test.go:3243: range a.db bytes=341333-411333: 206 Content-Length=70001 Etag="c5561d10536be161d2764e6dc5f0f185" Content-Type=application/x-test Accept-Ranges=bytes Content-Range=bytes 341333-411333/1024000 X-Amz-Meta-Tag=m-a.db body=f63153272a59d39bfad8d124b5a9d2b696b502b420750345feccab7f1bf2d7bb
+    zeros3_rep_test.go:3246: cond match: 200 Content-Length=1024000 Etag="c5561d10536be161d2764e6dc5f0f185" Content-Type=application/x-test Accept-Ranges=bytes X-Amz-Meta-Tag=m-a.db body=a446297126215f408b56a0b5fa7397f9cde79cf9ea32a73359ea4810fb366f18
+    zeros3_rep_test.go:3246: cond none-match: 304 Etag="c5561d10536be161d2764e6dc5f0f185" Accept-Ranges=bytes X-Amz-Meta-Tag=m-a.db body=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    zeros3_rep_test.go:3246: cond mismatch: 412 Content-Length=193 Content-Type=application/xml body=<Code>PreconditionFailed</Code>
+    zeros3_rep_test.go:3246: put if-none-match: 412 Content-Length=193 Content-Type=application/xml body=<Code>PreconditionFailed</Code>
+    zeros3_rep_test.go:3246: put md5 ok: 200 Content-Length=0 Etag="c5561d10536be161d2764e6dc5f0f185"
+    zeros3_rep_test.go:3246: put md5 bad: 400 Content-Length=188 Content-Type=application/xml body=<Code>BadDigest</Code>
+    zeros3_rep_test.go:3246: copy: 200 Content-Length=184 Content-Type=application/xml
+    zeros3_rep_test.go:3246: get copy: 200 Content-Length=1024000 Etag="c5561d10536be161d2764e6dc5f0f185" Content-Type=application/x-test Accept-Ranges=bytes X-Amz-Meta-Tag=m-a.db body=a446297126215f408b56a0b5fa7397f9cde79cf9ea32a73359ea4810fb366f18
+    zeros3_rep_test.go:3246: overwrite: 200 Content-Length=0 Etag="b1ba8cf71fb08eef8de8dce7d7f9fa58"
+    zeros3_rep_test.go:3246: get overwritten: 200 Content-Length=1024000 Etag="b1ba8cf71fb08eef8de8dce7d7f9fa58" Content-Type=application/octet-stream Accept-Ranges=bytes body=d29c1de2b424002d5e9bef3b92e0b23122259ee1ab5f16dd147ca89e94332130
+    zeros3_rep_test.go:3246: list: 200 Content-Length=1595 Content-Type=application/xml body=fda61b31db2fe45ef80cf9a38c364fd39c7f3f4c3198dabe5bf308c29cf5fd4f
+    zeros3_rep_test.go:3246: list prefix: 200 Content-Length=316 Content-Type=application/xml body=39fb4658278347e3a91c9ec38c99b3a58074bdca042150d8cd06a8087dd7bf8d
+    zeros3_rep_test.go:3246: mp init: 200 Content-Length=193 Content-Type=application/xml
+    zeros3_rep_test.go:3246: mp complete: 200 Content-Length=222 Content-Type=application/xml
+    zeros3_rep_test.go:3246: get mp: 200 Content-Length=6553600 Etag="4e5eacd0cf654fbdbcde78cc076d7113-1" Content-Type=application/octet-stream Accept-Ranges=bytes body=c83577d25ab8c372ba156b24350c80d3fad5be0ae7a9c0d0d0ce64b464f5bae4
+    zeros3_rep_test.go:3246: delete: 204
+    zeros3_rep_test.go:3246: get deleted: 404 Content-Length=156 Content-Type=application/xml body=<Code>NoSuchKey</Code>
+    zeros3_rep_test.go:3246: get missing: 404 Content-Length=155 Content-Type=application/xml body=<Code>NoSuchKey</Code>
+--- PASS: TestRepS3TranscriptIdenticalInEveryMode (3.04s)
+PASS
+ok  	zeros3	19.502s

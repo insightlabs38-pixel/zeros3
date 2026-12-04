@@ -1,0 +1,39 @@
+=== RUN   TestLR20NativeSigned
+=== RUN   TestLR20NativeSigned/SQLite4K
+    lr20_native_test.go:154: LR20SIGNED SQLite4K 206 4096 dac9334d581cfd98560cd60a13fd11f47d167da01afbd0f8fa6f6077360cfde6 bytes 544768-548863/6414336
+=== RUN   TestLR20NativeSigned/CARIndex4K
+    lr20_native_test.go:154: LR20SIGNED CARIndex4K 206 4096 a6093db3ebc5926662b790d34dc803977342ffc77735024ffcd2cd9f0ea18278 bytes 3192401-3196496/3259501
+=== RUN   TestLR20NativeSigned/CARWhole
+    lr20_native_test.go:154: LR20SIGNED CARWhole 200 3259501 d38fea8de44a20d6d9338b0fbee2ef542481479543ce2b87263fec5dd92880eb
+=== RUN   TestLR20NativeSigned/Tar1B
+    lr20_native_test.go:154: LR20SIGNED Tar1B 206 1 4a64a107f0cb32536e5bce6c98c393db21cca7f4ea187ba8c4dca8b51d4ea80a bytes 60512-60512/41345024
+=== RUN   TestLR20NativeSigned/Tar4K
+    lr20_native_test.go:154: LR20SIGNED Tar4K 206 4096 d0628acfa2d4ab3d171e689593a843a71abb5084c7fac5d0fb6c664955357e5f bytes 60512-64607/41345024
+=== RUN   TestLR20NativeSigned/Tar64K
+    lr20_native_test.go:154: LR20SIGNED Tar64K 206 65536 01d1d1f1ac16b3cbab707dff1486675049d36c76963c84bb3b3f0d30ca3c7e83 bytes 60512-126047/41345024
+=== RUN   TestLR20NativeSigned/TarTailAfterPiece
+    lr20_native_test.go:154: LR20SIGNED TarTailAfterPiece 206 262145 7612a7d761063544216f87ef09439f34a8cc3efeac909224b217d412a7739117 bytes 10000-272144/41345024
+=== RUN   TestLR20NativeSigned/TarCDCControl
+    lr20_native_test.go:154: LR20SIGNED TarCDCControl 200 41345024 b6d12cf2b7dea07a28de0759f114c094aaedc229cd85d35f7f5d7e5a90f1ce61
+=== RUN   TestLR20NativeSigned/TarWhole
+    lr20_native_test.go:154: LR20SIGNED TarWhole 200 41345024 b6d12cf2b7dea07a28de0759f114c094aaedc229cd85d35f7f5d7e5a90f1ce61
+--- PASS: TestLR20NativeSigned (8.00s)
+    --- PASS: TestLR20NativeSigned/SQLite4K (0.04s)
+    --- PASS: TestLR20NativeSigned/CARIndex4K (0.26s)
+    --- PASS: TestLR20NativeSigned/CARWhole (0.39s)
+    --- PASS: TestLR20NativeSigned/Tar1B (1.17s)
+    --- PASS: TestLR20NativeSigned/Tar4K (1.17s)
+    --- PASS: TestLR20NativeSigned/Tar64K (1.15s)
+    --- PASS: TestLR20NativeSigned/TarTailAfterPiece (1.07s)
+    --- PASS: TestLR20NativeSigned/TarCDCControl (1.26s)
+    --- PASS: TestLR20NativeSigned/TarWhole (1.48s)
+=== RUN   TestLR20NativeEarlyClose
+--- PASS: TestLR20NativeEarlyClose (1.09s)
+=== RUN   TestLR20SlowSignedOwner
+--- PASS: TestLR20SlowSignedOwner (1.38s)
+=== RUN   TestRepConcurrentReadsMixedTiers
+--- PASS: TestRepConcurrentReadsMixedTiers (3.34s)
+=== RUN   TestRepConcurrentPutsAndReads
+--- PASS: TestRepConcurrentPutsAndReads (0.29s)
+PASS
+ok  	zeros3	15.175s
