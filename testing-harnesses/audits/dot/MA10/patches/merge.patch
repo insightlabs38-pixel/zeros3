@@ -1,0 +1,36 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..36257c3 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -18084,21 +18084,21 @@ func (v *nsView[V]) next() bool {
+ 			v.err = v.base.err
+ 			return false
+ 		}
+-		var low []byte
+-		have := false
+-		if v.base.ok {
+-			low, have = v.base.key, true
+-		}
++		var low string
++		overlay := false
+ 		for _, l := range v.layers {
+-			if l.valid() && (!have || nsCmpBS(low, l.cur().k) > 0) {
+-				v.key = append(v.key[:0], l.cur().k...)
+-				low, have = v.key, true
++			if l.valid() && (!overlay || l.cur().k < low) {
++				low, overlay = l.cur().k, true
+ 			}
+ 		}
+-		if !have {
++		if !v.base.ok && !overlay {
+ 			return false
+ 		}
+-		v.key = append(v.key[:0], low...)
++		if overlay && (!v.base.ok || nsCmpBS(v.base.key, low) > 0) {
++			v.key = append(v.key[:0], low...)
++		} else {
++			v.key = append(v.key[:0], v.base.key...)
++		}
+ 		v.from = -1
+ 		for i, l := range v.layers {
+ 			if l.valid() && nsCmpBS(v.key, l.cur().k) == 0 {

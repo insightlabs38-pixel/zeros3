@@ -1,0 +1,49 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..694289d 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -17989,24 +17989,30 @@ type nsTableIter struct {
+ 
+ func (t *nsTable) iter(from string) *nsTableIter {
+ 	it := &nsTableIter{t: t}
++	it.seek(from)
++	return it
++}
++
++func (it *nsTableIter) seek(from string) {
++	t := it.t
++	*it = nsTableIter{t: t, key: it.key[:0]}
+ 	if t == nil || t.pages() == 0 {
+-		return it
++		return
+ 	}
+ 	it.pg = t.pageFor(from)
+ 	if !it.load() {
+-		return it
++		return
+ 	}
+ 	if it.pos, it.err = it.page.startFor(from); it.err != nil {
+-		return it
++		return
+ 	}
+ 	it.key = it.key[:0]
+ 	for it.step() {
+ 		if nsCmpBS(it.key, from) >= 0 {
+-			return it
++			return
+ 		}
+ 	}
+ 	it.advancePage()
+-	return it
+ }
+ 
+ func (it *nsTableIter) load() bool {
+@@ -18120,7 +18126,7 @@ func (v *nsView[V]) next() bool {
+ 
+ // seek repositions the view at the first live row >= k (k beyond the current row).
+ func (v *nsView[V]) seek(k string) {
+-	v.base = v.base.t.iter(k)
++	v.base.seek(k)
+ 	for _, l := range v.layers {
+ 		l.seek(k)
+ 	}

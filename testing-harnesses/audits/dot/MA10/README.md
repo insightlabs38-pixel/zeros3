@@ -1,3 +1,3 @@
 # MA10: namespace iteration and generation storage
 
-**ACTIVE.** Coverage 17962–19915, Q1 tested source 133703d6. Begin with independent iterator-reuse and overlay-merge experiments, then compare identity/page generation allocation paths. Preserve page verification, tombstone ordering, UUID/ETag canonical bytes and generation publication. Do not count previous MA9 comparison or end-to-end gains without matched evidence.
+**ACTIVE.** All lines 17962–19915 read on Q1 pin 133703d6. Four disjoint source candidates are checkpointed before timing: retain iterator scratch on seek, materialize only the winning overlay key, pre-size metadata key reconstruction, and cap the complete generation SHA buffer. No persisted-format or verification changes. Focused measurement is running; join the raw timing and exact-output receipts before assigning any disposition. See [method and deferred mechanisms](METHOD.md).

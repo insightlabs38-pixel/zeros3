@@ -1,0 +1,22 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..ade93b3 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -18888,9 +18888,15 @@ func decodeMetadataPage(data []byte) (uint8, []metadataPageEntry, error) {
+ 		if shared+suffix > metaPageKeyMax || keyBytes > metaPageKeyBudget {
+ 			return 0, nil, errors.New("metadata page key expansion exceeds its limit")
+ 		}
+-		key := append(bytes.Clone(last[:shared]), r.take(suffix)...)
++		tail := r.take(suffix)
+ 		value := r.take(size)
+-		if r.err != nil || bytes.Compare(key, last) <= 0 {
++		if r.err != nil {
++			return 0, nil, errors.New("invalid or unordered metadata row")
++		}
++		key := make([]byte, shared+suffix)
++		copy(key, last[:shared])
++		copy(key[shared:], tail)
++		if bytes.Compare(key, last) <= 0 {
+ 			return 0, nil, errors.New("invalid or unordered metadata row")
+ 		}
+ 		item := metadataPageEntry{key: key}

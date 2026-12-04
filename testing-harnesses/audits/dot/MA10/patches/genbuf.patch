@@ -1,0 +1,13 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..d96fc36 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -19438,7 +19438,7 @@ func openNSGen(f *os.File, cache *nsPageCache) (*nsGen, func() error, error) {
+ 	body := size - sha256.Size
+ 	verify := func() error {
+ 		h := sha256.New()
+-		if n, err := io.CopyBuffer(h, io.NewSectionReader(f, 0, body), make([]byte, 1<<20)); err != nil || n != body {
++		if n, err := io.CopyBuffer(h, io.NewSectionReader(f, 0, body), make([]byte, min(body, 1<<20))); err != nil || n != body {
+ 			return errors.New("namespace generation: unable to read complete body")
+ 		}
+ 		var want [sha256.Size]byte
