@@ -5,3 +5,4 @@
 - Qualified DF33 0905867a182544959692acbef8fc6bce9179aab8, explicit close 9fc385045f5b954d3e990c5c774d210deb470823; check newer upstream before claim modification. Main and Duet read only.
 - Next: compare modern selective parsing, Go JSON v1/v2, and native binary chunk projections. Preserve original accepted values, SHA proofs, portable bytes and test real manifest shapes. MA29 afterward.
 - Publish only to audit/dot with the established connector identity.
+- Checkpoint: six browser PDFs plus official November Go guidance and a public indexed November CPU stream paper. Exact plans on 16 native/derived format mixes; the 204,307-occurrence real manifest set was all JSON. Direct v2 legacy options allocated like stock; guarded canonical projection roughly halved isolated time at that scale (117→53 ms) but small documents did not win. Prepare the size-gated full reader against the qualified MA28 stack; binary wire payloads are an independent control.
