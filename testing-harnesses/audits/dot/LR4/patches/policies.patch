@@ -1,0 +1,127 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..017ef0c 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -11530,12 +11530,14 @@ func putRunBuf(pool *sync.Pool, b []byte) {
+ // replaced file is not read through its old inode once the new one is there.
+ // Bytes read through a cached descriptor are verified like any others.
+ type packFDCache struct {
+-	mu     sync.Mutex
+-	max    int // -1 until first use
+-	m      map[string]*packFD
+-	lru    packFD // sentinel: lru.next is the most recently used
+-	closed bool
+-	opens  atomic.Int64 // files opened (cached or not), for tests and stats
++	mu          sync.Mutex
++	max         int // -1 until first use
++	m           map[string]*packFD
++	lru         packFD // sentinel: lru.next is the most recently used
++	closed      bool
++	probePolicy uint8 // 0 stock LRU, 1 SIEVE, 2 FIFO; audit only
++	hand        *packFD
++	opens       atomic.Int64 // files opened (cached or not), for tests and stats
+ }
+ 
+ type packFD struct {
+@@ -11543,6 +11545,7 @@ type packFD struct {
+ 	f          *packFile
+ 	refs       int
+ 	dead       bool // out of the cache: the last reader closes it
++	visited    bool
+ 	prev, next *packFD
+ }
+ 
+@@ -11556,6 +11559,15 @@ func packFDLimit() int {
+ func (c *packFDCache) initLocked() {
+ 	if c.m == nil {
+ 		c.m, c.max = map[string]*packFD{}, packFDLimit()
++		// Restricted to isolated research builds. A zero value still runs LRU.
++		if c.probePolicy == 0 {
++			switch os.Getenv("ZEROS3_LR4_FD_POLICY") {
++			case "sieve":
++				c.probePolicy = 1
++			case "fifo":
++				c.probePolicy = 2
++			}
++		}
+ 		c.lru.next, c.lru.prev = &c.lru, &c.lru
+ 	}
+ }
+@@ -11571,14 +11583,46 @@ func (c *packFDCache) front(d *packFD) {
+ 	c.lru.next = d
+ }
+ 
++func (c *packFDCache) touch(d *packFD) {
++	switch c.probePolicy {
++	case 1:
++		d.visited = true
++	case 2: // FIFO has no hit-side history
++	default:
++		c.unlink(d)
++		c.front(d)
++	}
++}
++
++// sieveEvictLocked preserves existing pinning: a referenced descriptor is
++// kept even if this temporarily prevents reaching the configured cap.
++func (c *packFDCache) sieveEvictLocked() bool {
++	for i := 0; i < 2*len(c.m); i++ {
++		if c.hand == nil || c.hand == &c.lru {
++			c.hand = c.lru.prev
++		}
++		d := c.hand
++		c.hand = d.prev
++		if d.refs > 0 {
++			continue
++		}
++		if d.visited {
++			d.visited = false
++			continue
++		}
++		c.dropLocked(d)
++		return true
++	}
++	return false
++}
++
+ // get returns an open descriptor for path, held until put.
+ func (c *packFDCache) get(path string) (*packFD, error) {
+ 	c.mu.Lock()
+ 	c.initLocked()
+ 	if d := c.m[path]; d != nil {
+ 		d.refs++
+-		c.unlink(d)
+-		c.front(d)
++		c.touch(d)
+ 		c.mu.Unlock()
+ 		return d, nil
+ 	}
+@@ -11603,12 +11647,16 @@ func (c *packFDCache) get(path string) (*packFD, error) {
+ 	if o := c.m[path]; o != nil { // opened concurrently: keep one
+ 		f.Close()
+ 		o.refs++
+-		c.unlink(o)
+-		c.front(o)
++		c.touch(o)
+ 		return o, nil
+ 	}
+ 	c.m[path] = d
+ 	c.front(d)
++	if c.probePolicy == 1 {
++		for len(c.m) > c.max && c.sieveEvictLocked() {
++		}
++		return d, nil
++	}
+ 	for e := c.lru.prev; len(c.m) > c.max && e != &c.lru; {
+ 		prev := e.prev
+ 		if e.refs == 0 {
+@@ -11632,6 +11680,9 @@ func (c *packFDCache) put(d *packFD) {
+ 
+ // dropLocked takes d out of the cache, closing it unless a reader holds it.
+ func (c *packFDCache) dropLocked(d *packFD) {
++	if c.hand == d {
++		c.hand = d.prev
++	}
+ 	delete(c.m, d.path)
+ 	c.unlink(d)
+ 	d.dead = true
