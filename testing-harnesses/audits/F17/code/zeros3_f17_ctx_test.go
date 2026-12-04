@@ -427,8 +427,42 @@ func TestF17Ctx(t *testing.T) {
 		f17Matrix(t, fam, fdir, recs, all, objs, logical)
 	case "eval":
 		f17Eval(t, fam, fdir, recs, all)
+	case "plan":
+		// the engine research writer's input (ZEROS3_F17_COLDPLAN): record SHA-256 -> assigned dictionary SHA-256
+		var inst f17Inst
+		b, err := os.ReadFile(filepath.Join(fdir, "instance.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := json.Unmarshal(b, &inst); err != nil {
+			t.Fatal(err)
+		}
+		for _, tag := range strings.Split(os.Getenv("F17_TAGS"), ",") {
+			var a struct {
+				Assign []int `json:"assign"`
+			}
+			b, err := os.ReadFile(filepath.Join(fdir, "assign-"+tag+".json"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := json.Unmarshal(b, &a); err != nil || len(a.Assign) != len(recs) {
+				t.Fatalf("%s: bad assignment", tag)
+			}
+			var out strings.Builder
+			for i, r := range recs {
+				f := inst.Facs[a.Assign[i]]
+				d := "-"
+				if f.Name != "none" {
+					d = f.SHA
+				}
+				fmt.Fprintf(&out, "%x\t%s\n", r.sum, d)
+			}
+			if err := os.WriteFile(filepath.Join(fdir, "plan-"+tag+".tsv"), []byte(out.String()), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
 	default:
-		t.Fatal("F17_MODE matrix|eval")
+		t.Fatal("F17_MODE matrix|eval|plan|count")
 	}
 }
 

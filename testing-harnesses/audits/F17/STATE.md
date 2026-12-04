@@ -3,7 +3,7 @@
 - Batch: F17 Global optimization and cross-mechanism synthesis
 - State: **active** (claimed 2026-12-03T23:36:16Z)
 - Run token: ca4973afde1e92bc1ad323e01467d819
-- Lease-until: 2026-12-04T01:16:22Z (45 min, renewed at checkpoints)
+- Lease-until: 2026-12-04T01:32:16Z (45 min, renewed at checkpoints)
 - Audit branch tip at claim: 1500a5f (F16 close: LIMITED)
 - Predecessor: F16 closed LIMITED at 1500a5f (terminal close verified on remote)
 - Primary source pin: 89cf2f4 (DF29 close, DF29_EFFECTIVE), newest closed development batch
@@ -61,4 +61,14 @@ RECONCILIATION.md, METHOD.md, REPRODUCE.md, FINDINGS, IDEAS, decision table, F18
 - 00:30Z: stranding frequency screen launched (post-holdout, exploratory, no acceptance rule; code/strand_screen.py):
   every deletion subset of ts-js (4), H17-ver (6), jq-ver (8), and oldest-k/newest-k/12 random masks of jq-roll (18)
   and vue-roll (16), base and research start.
+- 00:33-00:47Z: hysteresis lane (MigrationWeight and MinGain near 0) on rolling dev2 jquery: same sum allocation as
+  the default (1.070x vs 1.073x clairvoyant): incumbency pricing is not the cause. Decomposition of the rolling gap
+  (raw/roll-dev2.jsonl): about half is non-pack bytes (journal/metadata growth), the rest packs; the exact
+  per-partition oracle brings jquery packs to 1.013x of the clairvoyant.
+- 00:40-00:47Z: Track A in the real engine (patches/F17-X-multidict-cold-research.patch, research writer that takes an
+  offline plan; code/run_cold_md.sh; raw/cold-md.jsonl). npmA production cold path (tier policy cold + rebalance):
+  base 89cf2f4 3,440,856 B of cold packs; same writer with the solver's plans: COVER 3,179,166, km16 (13
+  dictionaries) 2,987,494, exact MILP (9 dictionaries) 2,966,786 (-13.8% vs base, -6.7% vs COVER). Real pack bytes
+  within 0.05% of the model for cover/km16/milp. The base binary `verify -deep`s every multi-dictionary store.
+- Targeted optimizer suites on 89cf2f4 + research patch, start off: PASS (start on: running).
 

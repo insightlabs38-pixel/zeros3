@@ -192,6 +192,13 @@ func f17lOptimize(t *testing.T, dir string, unitOf map[string]string, unitsOfSHA
 	defer s.Close()
 	pol := OptimizePolicy{AuthPolicy: AuthPolicy{Order: "newest", MaxDepth: 2, MaxBases: 2, MinSaving: 0.10, Candidates: 4, AllowRep: true, AllowDelta: true,
 		Workers: 2, Apply: true}, Profile: cmp.Or(os.Getenv("F17L_PROFILE"), "mixed"), Discovery: "region", Locality: []int{0, 32, 256}}
+	// incumbency knobs (Track C hysteresis lane): retained-byte price of a written byte, and the partition gain bar
+	if v, err := strconv.ParseFloat(os.Getenv("F17L_MIGW"), 64); err == nil {
+		pol.MigrationWeight = v
+	}
+	if v, err := strconv.ParseFloat(os.Getenv("F17L_MINGAIN"), 64); err == nil {
+		pol.MinGain = v
+	}
 	pol.Oracle = os.Getenv("F17L_ORACLE") == "1"
 	pol.Algorithm = os.Getenv("F17L_ALG") // "" (global), or "oracle": exact selection per partition (eval-bounded)
 	pol.pinFreeStart = os.Getenv("F17L_PINFREE") == "1" // research start (patches/F17-research-pinfree.patch)
@@ -335,7 +342,8 @@ func TestF17Life(t *testing.T) {
 	policy := cmp.Or(os.Getenv("F17L_POLICY"), "all")
 	base := map[string]any{"family": fam, "policy": policy, "profile": cmp.Or(os.Getenv("F17L_PROFILE"), "mixed"),
 		"keys": cmp.Or(os.Getenv("F17L_KEYS"), "default"), "delete": cmp.Or(os.Getenv("F17L_DELETE"), "alternate"),
-		"pinfree": os.Getenv("F17L_PINFREE") == "1", "use_oracle": os.Getenv("F17L_ORACLE") == "1", "alg": cmp.Or(os.Getenv("F17L_ALG"), "global")}
+		"pinfree": os.Getenv("F17L_PINFREE") == "1", "use_oracle": os.Getenv("F17L_ORACLE") == "1", "alg": cmp.Or(os.Getenv("F17L_ALG"), "global"),
+		"migw": cmp.Or(os.Getenv("F17L_MIGW"), "default"), "mingain": cmp.Or(os.Getenv("F17L_MINGAIN"), "default")}
 	row := func(extra map[string]any) map[string]any {
 		r := map[string]any{}
 		for k, v := range base {
@@ -347,6 +355,13 @@ func TestF17Life(t *testing.T) {
 		return r
 	}
 	switch os.Getenv("F17L_SCENARIO") {
+	case "put": // a plain store of the family for CLI lanes (Track A real cold packs)
+		dir := filepath.Join(work, fam)
+		os.RemoveAll(dir)
+		f17lPut(t, dir, objs)
+		econReclaim(t, dir)
+		a, _ := f17lAlloc(dir)
+		f17lEmit(t, row(map[string]any{"scenario": "put", "alloc": a, "objects": len(objs), "verified_reads": f17lVerify(t, dir, objs), "by_dir": f17lBreak(dir)}))
 	case "units":
 		units := map[string]bool{}
 		for _, o := range objs {

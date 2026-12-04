@@ -1,0 +1,156 @@
+diff --git a/zeros3.go b/zeros3.go
+index 3aaf67c..39fbf38 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -85238,6 +85238,8 @@ type OptimizePolicy struct {
+ 	Region               rsParams                            `json:"-"`
+ 	discover             func(g *rgGraph, v int32) rgCandSet // research hook: replaces discovery (oracles)
+ 	observeDiscovery     func(g *rgGraph, v int32, found rgCandSet)
++	baseFilter           func(g *rgGraph, v, u int32) bool // F17 research: keep base u for target v (nil: every base)
++	pinFreeStart         bool                              // F17 research: an extra search start with no base on non-live nodes
+ 	compiledBases        func(g *rgGraph, v int32, earlier []int32) []int32
+ 	recordBlock          int64 // research: price record files in this allocation unit
+ 	noRestrictedStart    bool  // ablation: the B6 search without the single-base start
+@@ -85729,6 +85731,7 @@ type rgEval struct {
+ 	tmp                      rgTouch
+ 	single                   bool // ablation: single-node moves only
+ 	maxBases                 int  // restricted start: options with at most this many bases (0 = any)
++	pinFree                  bool // F17 research start: no base on a non-live node; non-live roots priced 0
+ 	noRep                    bool // generic incumbent: exclude new structural options
+ 	noCanon                  bool // B8 incumbent: canonical options excluded
+ 	noSplice                 bool // B10 incumbent: deep-stream options excluded (the B9 plan)
+@@ -87476,6 +87479,9 @@ func (g *rgGraph) generate(ctx context.Context) error {
+ 				})
+ 				sparse = bases[:min(len(bases), 2)]
+ 			}
++			if pol.baseFilter != nil {
++				sparse = slices.DeleteFunc(slices.Clone(sparse), func(u int32) bool { return !pol.baseFilter(g, v, u) })
++			}
+ 			var cs rgCandSet
+ 			if nd.sk != nil {
+ 				switch {
+@@ -87515,6 +87521,12 @@ func (g *rgGraph) generate(ctx context.Context) error {
+ 				if pol.observeDiscovery != nil {
+ 					pol.observeDiscovery(g, v, cs)
+ 				}
++				if pol.baseFilter != nil {
++					cs.singles = slices.DeleteFunc(slices.Clone(cs.singles), func(u int32) bool { return !pol.baseFilter(g, v, u) })
++					cs.multi = slices.DeleteFunc(slices.Clone(cs.multi), func(set []int32) bool {
++						return slices.ContainsFunc(set, func(u int32) bool { return !pol.baseFilter(g, v, u) })
++					})
++				}
+ 			}
+ 			if len(sparse) == 0 && len(cs.singles) == 0 && len(cs.multi) == 0 {
+ 				delete(g.vops, v)
+@@ -88549,9 +88561,16 @@ func (e *rgEval) arborescence(part []int32) {
+ 			if !e.allowed(v, int32(o)) {
+ 				continue
+ 			}
++			if e.pinFree && len(opt.bases) > 0 && slices.ContainsFunc(opt.bases, func(b int32) bool { return !g.nodes[b].live }) {
++				continue
++			}
+ 			switch {
+ 			case opt.kind == rgCDC || len(opt.bases) == 0:
+-				edges = append(edges, edge{n, i, price(v, opt), v, int32(o)})
++				w := price(v, opt)
++				if e.pinFree && !nd.live {
++					w = 0 // kept only if something still needs it; the objective charges it then
++				}
++				edges = append(edges, edge{n, i, w, v, int32(o)})
+ 			case len(opt.bases) >= 1:
+ 				if j, ok := local[opt.bases[0]]; ok {
+ 					edges = append(edges, edge{j, i, price(v, opt), v, int32(o)})
+@@ -88588,6 +88607,39 @@ func (e *rgEval) arborescence(part []int32) {
+ 			}
+ 		}
+ 	}
++	// F17 research (pin-free start): the arborescence ignores the depth bound, so a chain of versions is cut
++	// back to the current options, which still lean on the pin. Re-hang every node left on a non-live base to
++	// its cheapest feasible option that is not, root options included.
++	if e.pinFree {
++		for round := 0; round < authHardDepth+2; round++ {
++			for _, v := range order {
++				cur := g.nodes[v].opts[e.sel[v]]
++				if !slices.ContainsFunc(cur.bases, func(b int32) bool { return !g.nodes[b].live }) {
++					continue
++				}
++				type cand struct {
++					o int32
++					w float64
++				}
++				var cs []cand
++				for o, opt := range g.nodes[v].opts {
++					if !e.allowed(v, int32(o)) || slices.ContainsFunc(opt.bases, func(b int32) bool { return !g.nodes[b].live }) {
++						continue
++					}
++					cs = append(cs, cand{int32(o), price(v, opt)})
++				}
++				slices.SortFunc(cs, func(a, b cand) int { return cmp.Compare(a.w, b.w) })
++				old := e.sel[v]
++				for _, c := range cs {
++					e.set(v, c.o)
++					if e.feasible(v) {
++						break
++					}
++					e.set(v, old)
++				}
++			}
++		}
++	}
+ }
+ 
+ func b2f(b bool) float64 {
+@@ -89395,6 +89447,25 @@ func (g *rgGraph) searchB7(e *rgEval, part []int32, saved []int32) {
+ 			}
+ 		}
+ 	}
++	// F17 research: a non-live node (a pin a deletion left behind) is a required vertex of the arborescence,
++	// so its bytes look sunk and every start keeps building on it. A start that may not base on non-live
++	// nodes, then the usual moves, bounds that.
++	if g.pol.pinFreeStart && slices.ContainsFunc(part, func(v int32) bool { return !g.nodes[v].live }) {
++		jc, selC := e.objective(), make([]int32, len(part))
++		for k, v := range part {
++			selC[k] = e.sel[v]
++			e.set(v, saved[v])
++		}
++		e.pinFree = true
++		e.arborescence(part)
++		e.pinFree = false
++		e.localSearch(part, g.pol.MaxEvals/4)
++		if jc <= e.objective() {
++			for k, v := range part {
++				e.set(v, selC[k])
++			}
++		}
++	}
+ }
+ 
+ // canonIn reports whether a partition offers canonical options (B8).
+@@ -89503,6 +89574,9 @@ func (g *rgGraph) multiIn(part []int32) bool {
+ 
+ // AuthorityOptimize plans (and with Apply publishes) a jointly chosen representation graph.
+ func (s *Store) AuthorityOptimize(ctx context.Context, pol OptimizePolicy) (OptimizeReport, error) {
++	if os.Getenv("ZEROS3_F17_PINFREE") == "1" { // F17 research switch for lanes that build their own policy
++		pol.pinFreeStart = true
++	}
+ 	pol = pol.norm()
+ 	t0 := time.Now()
+ 	rep := OptimizeReport{Algorithm: pol.Algorithm, Profile: pol.Profile, ReadWeight: pol.ReadWeight, ReadBudget: pol.ReadBudget, WholeWeight: pol.WholeWeight, WholeBudget: pol.WholeBudget}
+@@ -89856,7 +89930,7 @@ var rgExecSum = sync.OnceValues(func() ([32]byte, error) {
+ // cached inputs, and where the executable cannot be fingerprinted. ZEROS3_PLAN_CACHE=off is the A/B
+ // control and ZEROS3_PLAN_CACHE=<MiB> an experimental budget; the cache is otherwise always on.
+ func (s *Store) newPlanCache(pol OptimizePolicy) *rgPlanCache {
+-	if pol.noPlanCache || os.Getenv("ZEROS3_PLAN_CACHE") == "off" || pol.discover != nil || pol.observeDiscovery != nil ||
++	if pol.noPlanCache || os.Getenv("ZEROS3_PLAN_CACHE") == "off" || pol.discover != nil || pol.observeDiscovery != nil || pol.baseFilter != nil ||
+ 		pol.compiledBases != nil || pol.Region.gen != nil || pol.similarity != nil && pol.similarity.failed {
+ 		return nil
+ 	}
+@@ -89878,7 +89952,7 @@ func (s *Store) newPlanCache(pol OptimizePolicy) *rgPlanCache {
+ 	}
+ 	h := sha256.New()
+ 	fmt.Fprintf(h, "%s\x00%x\x00%s\x00%v\x00", rgPlanCacheVersion, exe, js, []any{pol.Region, pol.noZip, pol.canonNoDelta,
+-		pol.spliceNoRep, pol.spliceNoPage, pol.spliceNoDelta, pol.spliceAll, pol.survivorCDC, pol.noRestrictedStart, pol.recordBlock, pol.recordGroup, pol.noResidual})
++		pol.spliceNoRep, pol.spliceNoPage, pol.spliceNoDelta, pol.spliceAll, pol.survivorCDC, pol.noRestrictedStart, pol.recordBlock, pol.recordGroup, pol.noResidual, pol.pinFreeStart})
+ 	c := &rgPlanCache{dir: filepath.Join(s.root, rgPlanCacheDir), budget: rgPlanCacheBudget, start: time.Now(), used: map[string]bool{}}
+ 	if n, err := strconv.ParseInt(os.Getenv("ZEROS3_PLAN_CACHE"), 10, 64); err == nil && n >= 0 {
+ 		c.budget = n << 20

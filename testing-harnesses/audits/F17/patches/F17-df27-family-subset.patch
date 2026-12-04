@@ -1,0 +1,25 @@
+diff --git a/zeros3_df27_linux_test.go b/zeros3_df27_linux_test.go
+index 612cb56..b0a6678 100644
+--- a/zeros3_df27_linux_test.go
++++ b/zeros3_df27_linux_test.go
+@@ -13,6 +13,7 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 	"slices"
++	"strings"
+ 	"sync"
+ 	"syscall"
+ 	"testing"
+@@ -64,7 +65,11 @@ func TestDF27Lifecycle(t *testing.T) {
+ 	maxDelay := df19EnvInt("ZEROS3_DF27_MAXDELAY", 3)
+ 	workMiB := df19EnvInt("ZEROS3_DF27_WORK_MIB", 256)
+ 	const epoch = time.Hour
+-	fams := df20Load(t, root, set, nil)
++	var only []string // F17 research: a subset of the set's families (ZEROS3_DF27_ONLY=a,b)
++	if o := os.Getenv("ZEROS3_DF27_ONLY"); o != "" {
++		only = strings.Split(o, ",")
++	}
++	fams := df20Load(t, root, set, only)
+ 	epochs := df20Schedule(fams, stagger)
+ 	dir := t.TempDir()
+ 	s, err := openStoreWith(dir, true, true, true)

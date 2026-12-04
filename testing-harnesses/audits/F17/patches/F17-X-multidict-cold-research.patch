@@ -1,0 +1,161 @@
+diff --git a/zeros3.go b/zeros3.go
+index 3aaf67c..5d45449 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -11927,6 +11927,9 @@ type packCompressor struct {
+ 	lz     *lzrcEncoder // primed with lzFor
+ 	lzFor  *packDict
+ 	lzSet  bool
++	// F17 research (multi-dictionary cold packs): the dictionary each record of the
++	// pack being staged is coded with (absent: none); nil outside that research mode.
++	multi map[[32]byte]*packDict
+ }
+ 
+ // packDict is the dictionary of one pack being staged. It is written twice: as
+@@ -30800,7 +30803,12 @@ func (s *Store) stagePackWithin(t tier, batch []compactCandidate, read func([32]
+ 		defer func() { comp.native, comp.blockLog = saved, savedLog }()
+ 		comp.blk, comp.preset = nil, false
+ 		if comp.native {
+-			comp.blk = stageNativeDict(b, batch, read)
++			if plan, dir := f17ColdPlan(); plan != nil {
++				comp.multi = stageF17ColdDicts(b, batch, plan, dir)
++				defer func() { comp.multi = nil }()
++			} else {
++				comp.blk = stageNativeDict(b, batch, read)
++			}
+ 		}
+ 		if len(comp.prefix) > 0 {
+ 			comp.blk = choosePackPreset(batch, read, comp)
+@@ -30813,7 +30821,7 @@ func (s *Store) stagePackWithin(t tier, batch []compactCandidate, read func([32]
+ 			comp.blk = stagePackDict(b, batch, read)
+ 		}
+ 	}
+-	if workers := maintWorkers(); workers > 1 && len(batch) >= 2*stageWindowRecords {
++	if workers := maintWorkers(); workers > 1 && len(batch) >= 2*stageWindowRecords && (comp == nil || comp.multi == nil) {
+ 		if err := s.stageRecordsParallel(b, batch, read, skip, comp, workers, pause); err != nil {
+ 			b.Abort()
+ 			return "", nil, err
+@@ -30828,6 +30836,9 @@ func (s *Store) stagePackWithin(t tier, batch []compactCandidate, read func([32]
+ 				}
+ 				continue
+ 			}
++			if comp != nil && comp.multi != nil {
++				comp.blk = comp.multi[c.sum] // F17 research: this record's own dictionary (nil: none)
++			}
+ 			b.Add(c.sum, data)
+ 			if b.limitHit {
+ 				break
+@@ -30844,6 +30855,24 @@ func (s *Store) stagePackWithin(t tier, batch []compactCandidate, read func([32]
+ 		b.Abort()
+ 		return "", nil, errMaintStageBudget
+ 	}
++	if comp != nil && comp.multi != nil {
++		comp.blk = nil
++		var ds []*packDict
++		for _, d := range comp.multi {
++			if !slices.Contains(ds, d) {
++				ds = append(ds, d)
++			}
++		}
++		slices.SortFunc(ds, func(x, y *packDict) int { return bytes.Compare(x.sha[:], y.sha[:]) })
++		if b.Records() == len(ds) {
++			b.Abort() // nothing but dictionaries
++			return "", nil, nil
++		}
++		for _, d := range ds {
++			cp := append([]byte(nativeDictCopyMagic), d.stream...)
++			b.addEncoded(d.copySHA, len(nativeDictCopyMagic)+len(d.data), cp, packCodecNativeDict)
++		}
++	}
+ 	if comp != nil && comp.blk != nil {
+ 		if b.Records() == 1 {
+ 			b.Abort() // nothing but the dictionary
+@@ -30986,6 +31015,88 @@ func stageNativeDict(b *packBuilder, batch []compactCandidate, read func([32]byt
+ 	return d
+ }
+ 
++// f17ColdPlan is the F17 research switch for multi-dictionary cold packs: ZEROS3_F17_COLDPLAN names a TSV of
++// "chunk-sha256-hex<TAB>dictionary-sha256-hex" (or "-": no dictionary) and ZEROS3_F17_COLDDICTS a directory of
++// dictionaries named by their SHA-256 hex. Not a production path: assignments come from an offline solver.
++var f17ColdPlan = sync.OnceValues(func() (map[[32]byte][32]byte, string) {
++	p, dir := os.Getenv("ZEROS3_F17_COLDPLAN"), os.Getenv("ZEROS3_F17_COLDDICTS")
++	if p == "" || dir == "" {
++		return nil, ""
++	}
++	b, err := os.ReadFile(p)
++	if err != nil {
++		return nil, ""
++	}
++	m := map[[32]byte][32]byte{}
++	for _, ln := range strings.Split(string(b), "\n") {
++		a, d, ok := strings.Cut(ln, "\t")
++		if !ok || d == "-" {
++			continue
++		}
++		var ks, ds [32]byte
++		if x, err := hex.DecodeString(a); err == nil && len(x) == 32 {
++			copy(ks[:], x)
++		} else {
++			continue
++		}
++		if x, err := hex.DecodeString(d); err == nil && len(x) == 32 {
++			copy(ds[:], x)
++		} else {
++			continue
++		}
++		m[ks] = ds
++	}
++	return m, dir
++})
++
++// stageF17ColdDicts appends, as stageNativeDict does for one, every dictionary the plan assigns to a record of
++// batch, and returns each such record's dictionary.
++func stageF17ColdDicts(b *packBuilder, batch []compactCandidate, plan map[[32]byte][32]byte, dir string) map[[32]byte]*packDict {
++	built := map[[32]byte]*packDict{}
++	var order [][32]byte
++	for _, c := range batch {
++		if ds, ok := plan[c.sum]; ok {
++			if _, seen := built[ds]; !seen {
++				built[ds] = nil
++				order = append(order, ds)
++			}
++		}
++	}
++	slices.SortFunc(order, func(x, y [32]byte) int { return bytes.Compare(x[:], y[:]) })
++	for _, ds := range order {
++		data, err := os.ReadFile(filepath.Join(dir, hex.EncodeToString(ds[:])))
++		if err != nil || len(data) == 0 || len(data) > packDictMaxBytes || sha256.Sum256(data) != ds {
++			continue
++		}
++		stream, ok := newLZRCEncoder().encodeBlock(nil, data, len(data)-1)
++		if !ok {
++			continue
++		}
++		r, err := decodeNativeDict(stream, uint32(len(data)), ds)
++		if err != nil {
++			continue
++		}
++		d := &packDict{sha: ds, copySHA: sha256.Sum256(append([]byte(nativeDictCopyMagic), data...)), data: data, stream: stream, model: r.value.model}
++		if slices.ContainsFunc(batch, func(c compactCandidate) bool { return c.sum == d.sha || c.sum == d.copySHA }) {
++			continue // a pack names each digest once
++		}
++		b.addEncoded(d.sha, len(data), stream, packCodecNativeDict)
++		built[ds] = d
++	}
++	out := map[[32]byte]*packDict{}
++	planned := 0
++	for _, c := range batch {
++		if ds, ok := plan[c.sum]; ok {
++			planned++
++			if built[ds] != nil {
++				out[c.sum] = built[ds]
++			}
++		}
++	}
++	fmt.Fprintf(os.Stderr, "F17COLDPLAN batch=%d planned=%d with_dict=%d dicts=%d\n", len(batch), planned, len(out), len(order))
++	return out
++}
++
+ // addDictCopy appends the second dictionary copy as the pack's last record.
+ func (b *packBuilder) addDictCopy(d *packDict, codec byte) {
+ 	cp := append([]byte(packDictCopyMagic), d.data...)
