@@ -1,0 +1,133 @@
+DF32 authority gate (scripts/validate.sh authority, T1_TIMEOUT=40m): FAIL, with the same failures as the incumbent.
+Run 20261204T060617Z-0cc363dbed6a, test binary 27e28a887e2f (the root-qualify binary): stage 1 (all non-authority
+root tests under ZEROS3_G1_RETIRE_ALL=1) 2030 selected: 1487 pass, 201 skip, 342 fail. Stage 2 (authority suite
+natively) did not start; that suite ran in normal mode inside root-qualify and passed.
+The 342 split as follows:
+ - 104 tests failed on their own. The same 104, run in isolation in authority mode with t1run: incumbent 07639e8
+   103 fail / 1 pass, DF32 103 fail / 1 pass, identical failing set (TestDF21LocatorRunsLifecycle passes alone in
+   both). These are pre-existing G1 retire-all failures (layout, repack, tier, B4/B5 relayout tests without a
+   g1CDCSpecific exemption).
+ - 238 are runner artefacts: t1run failed whole processes with "tests outside the selection ran:
+   TestAuthHelperProcess" (160) or "duplicate result lines: TestAuthHelperProcess" (78). TestAuthHelperProcess is
+   the crash-matrix child (zeros3_authority_test.go) and is not in the authority skip pattern. Which batches are hit
+   depends on the cost-driven batching: on the incumbent tree (old costs) the same 238 gave 76 pass / 162 artefact.
+   Run directly (go test -run, ZEROS3_G1_RETIRE_ALL=1, AWS_* unset) on both trees: the 76 pass on both; the other
+   162 give 121 pass / 10 fail / 31 skip on both, with the same failing names (below).
+Conclusion: no authority-mode difference between DF32 and the incumbent. The G1 gate's pre-existing failures and
+the TestAuthHelperProcess batching artefact are Q-series handoffs; DF32 did not change them.
+104 isolated failures (both engines, 103 fail):
+  TestB4AuthorityClosuresSurvivePasses
+  TestB4DeadDigestReusedDuringPass
+  TestB4OnlineReclaimsDeadData
+  TestB5BlockedCorruption
+  TestB5BlockedRoundTrip
+  TestB5CrashCutsRecover
+  TestB5DictionaryCopy
+  TestB5FeatureGate
+  TestB5OnlineRelayoutUnderLoad
+  TestB5ReconRelayout
+  TestB5RepeatedSpanAdmits
+  TestB5RepeatedSpanAdmitsAuthority
+  TestB5RevertAllKeepsPackFeature
+  TestB6BridgedTransition
+  TestB6HistoryApplyConverges
+  TestB6JointMoveOnly
+  TestB6NoBenefitKeepsCDC
+  TestB6OracleGap
+  TestB6RebaseRaisesBase
+  TestB6ScopedRun
+  TestB7LazyRepCandidates
+  TestB8IncumbentAndProfiles
+  TestB9ActiveGroupReclaimed
+  TestB9CrashMatrix
+  TestB9CrossProcess
+  TestB9GroupFaults
+  TestB9GroupedLifecycle
+  TestB9MixedLegacyAndGrouped
+  TestC13PresetPackPublication
+  TestC16DerivedBaseImportCuts
+  TestC16NamedBaseChecksScopeAndFrame
+  TestC16NamedBaseDecodedBudget
+  TestC16NamedBaseReplication
+  TestC18PackDictionaryRepair
+  TestC18PackDictionaryRepairCuts
+  TestDF0Diagnostics
+  TestDF0GenericRepairDiscovery
+  TestDF0LiveReadCostProbe
+  TestDF12NativeTreeClosure
+  TestDF20RepackMinBenefit
+  TestDF21LocatorRunsLifecycle
+  TestDF22RemoteMultipartAndCredentials
+  TestDF22RemoteOffloadCrashes
+  TestDF22RemoteOffloadReadRecallCollect
+  TestDF23ColdManifestsSeparate
+  TestDF23DiskCacheCorruption
+  TestDF23DiskCacheEviction
+  TestDF23DiskCacheRestart
+  TestDF23DiskCacheTorn
+  TestDF23NativeColdRoundTrip
+  TestDF23NativeDamage
+  TestDF23NativeFeatureGate
+  TestDF23NativeRemoteSpans
+  TestDF23RebalanceRecodeOffload
+  TestDF23RecodeCrashCuts
+  TestDF23RemoteSpanBlocked
+  TestDF23RemoteSpanFaults
+  TestDF23RemoteSpanRaw
+  TestDF24PlanCacheCannotHideRot
+  TestDF2CompactAuthorityEdges
+  TestDF2LargeLegalFrame
+  TestDF30WindowedLifecycle
+  TestDF31OffloadCuts
+  TestDF31OnlinePlacementLifecycle
+  TestDF31RemoteCompaction
+  TestDF31SharedOpenerDefersStubs
+  TestDF4RangeReuseTracksSignedRevision
+  TestDF5DiscoveryMatchesBruteClosure
+  TestDF5IncumbentCompiledRepair
+  TestDF5MetadataLastControl
+  TestDF5ScopedCompiledRepair
+  TestDF5ScopedMultiBaseSnapshot
+  TestDF5ScopedRepairProcessCuts
+  TestDF5ScopedStreamRefusesInvalidBody
+  TestDF7CompactedNumericRetainsImportanceMatrix
+  TestDFSatSignedScopeAndCorruption
+  TestF12CloseReleasesRemoteClient
+  TestF14RemoteCollectLostStub
+  TestF8RemoteCollectFailsClosed
+  TestFB03_CasStatCost
+  TestFB03_ConcurrentSinksLinearizable
+  TestFB03_MaintCrashDuringIsolatedPass
+  TestFB03_MaintIsolatesCorruptRecord
+  TestFB03_MaintModel
+  TestFB03_MaintProceedsAroundMissingLeaf
+  TestFB03_PackFDCacheRetirement
+  TestFB03_PackFDCacheSealAndMove
+  TestFB03_PresenceWaitsForPublication
+  TestFB03_SegmentDedupAgainstLooseChunks
+  TestFB05RawCompressionAdmission
+  TestFB05RewriteBudgetRetiresDeadSeparately
+  TestFB06GenerationRoundTripAndFallback
+  TestFB07SealedRawCarry
+  TestFB09LegacyCopy
+  TestFB10MultipartCopyProvenance
+  TestFB13LocalizedRebaseRecovery
+  TestGF3NativePhrasePanel
+  TestGF6ShapedSignedNegotiation
+  TestGF6SignedNegotiation
+  TestRepELFSectionsPreserveGapsAndOverlaps
+  TestRepack_ConflictingPackedCopiesBlockDestructiveWork
+  TestRepack_IsolatesCorruptLiveSource
+  TestRepack_KeepUnchangedChecksReplacement
+  TestTierRebalance_WholePackMoveKeepsBytes
+162 direct-run failures (both engines):
+  TestAuthGroupEconomicsAreReported
+  TestAuthPriceIsThePackWritersChoice
+  TestAuthPriceMatchesPackedBytes
+  TestB10GroupStaleViews
+  TestFB15CheckedJournalSuffix
+  TestGF2NativeAuthority
+  TestGF2NativeCrashBoundaries
+  TestGF7PublicationCuts
+  TestGF7TranslatedAuthority
+  TestGF8CompiledSnapshotRepair

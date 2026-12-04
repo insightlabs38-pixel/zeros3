@@ -20,4 +20,6 @@ Standalone: CGO_ENABLED=0 go build zeros3.go OK; go list -deps: standard library
 Reproducible: two -trimpath -buildvcs=false builds identical (8e6a2b4e...).
 Old reader: raw/oldreader.txt (incumbent verify -deep OK and reads exact on a DF32-applied store). No format change.
 Q1 handoff: TestDF32ResidualCopyBound kills the residual COPY bound mutant (raw/residual_bound_mutant.txt).
+Authority gate: scripts/validate.sh authority FAIL with failures identical to the incumbent 07639e8 (pre-existing G1
+  retire-all failures and a t1run TestAuthHelperProcess batching artefact): raw/authority_gate.txt.
 Real power loss, real media, real cloud: NOT RUN. Ambient cloud credentials were withheld from tests by t1run.

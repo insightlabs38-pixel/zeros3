@@ -65,15 +65,19 @@ time); the source differs only in source-map comment lines (same line count).
 - M0 claim, baseline, profile: done.
 - M1 H1-H4 implemented, differential tests, dev panel: done (`564fdd9` checkpoint).
 - M2 holdout frozen, fetched, confirmed: done (`923d85a`).
+- M4 close: verdict DF32_EFFECTIVE (frozen rule), engine sha256 1bcf2c86... unchanged since `923d85a`.
 - M3 qualification: done (`raw/qualification.txt`): fast PASS; root-qualify full strict 1906 pass / 244 skip / 0
   fail with one acknowledged non-DF32 prior failure (`raw/restore_kill_flake.txt`); targeted race 0 races; fuzz x3;
-  standalone and reproducible builds; old reader. Authority gate: AUTHORITY_RESULT.
+  standalone and reproducible builds; old reader. Authority gate (`validate.sh authority`): FAIL, identical
+  to the incumbent: 103 pre-existing retire-all failures plus a TestAuthHelperProcess batching artefact in t1run;
+  per-test reruns match the incumbent exactly (`raw/authority_gate.txt`). Not a DF32 regression; a Q-series handoff.
 
 ## Audit recheck before close
-`audit/df-f7-f14` unchanged at `0639bd8`. `audit/dot` advanced `4dd5ed9` -> `ed9ba46` (MA4-MA10, read only): its
+`audit/df-f7-f14` unchanged at `0639bd8`. `audit/dot` advanced `4dd5ed9` -> `12a0e0c` at close (MA4-MA13, LR3-LR7, read only): its
 findings target replay, namespace, packed reads and native codec scratch on `133703d`, as patches only. None touches
 candidate generation; the LZRC items (LR5 negative, MA6 match-scratch patch) concern the publication-time recode,
-which DF32 leaves unchanged (a DF35 publication-cost input). MA9-005 (GOGC during store open) is listed above. Main unchanged at `2ac9cab`.
+which DF32 leaves unchanged (a DF35 publication-cost input). MA10-MA13/LR6-LR7 (namespace, multipart,
+history and listing, checkpoint replay, authenticated ranges, retention placement) are outside the optimizer. MA9-005 (GOGC during store open) is listed above. Main unchanged at `2ac9cab`.
 
 ## Identity
 All DF32 commits from `81ec911` on: author and committer `insightlabs38-pixel <insightlabs38@gmail.com>`, no

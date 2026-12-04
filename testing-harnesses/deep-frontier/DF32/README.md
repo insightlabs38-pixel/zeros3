@@ -39,6 +39,9 @@ identical records; cancellation at four points leaves no goroutines and a verify
 the soft-limit policy; and the Q1 handoff, a residual COPY bound test that kills Q1's surviving mutant
 (`raw/residual_bound_mutant.txt`).
 
-**Qualification:** see `LEDGER.md` (root-qualify, race, fuzz, authority, build). Method: `METHOD.md`.
+**Qualification** (`raw/qualification.txt`): root-qualify full strict PASS, 1906 pass / 244 skip, with one
+acknowledged non-DF32 timing failure (`raw/restore_kill_flake.txt`); targeted race clean; three fuzz targets;
+standalone, reproducible and old-reader checks. The authority gate fails on DF32 and the incumbent alike, with the
+same tests (`raw/authority_gate.txt`). Method: `METHOD.md`.
 Reproduce: `REPRODUCE.md`. Next batches: `IDEAS.md` (DF33-DF35 dispositions).
 Limits: one 4 vCPU host; the page cache was not dropped; no real cloud or power-loss claims.

@@ -42,4 +42,5 @@ Q_OUT=$D/DF32/raw/qual T1_TIMEOUT=40m Q_UPDATE_COSTS=1 scripts/validate.sh root-
 ```
 
 `raw/runs-dev.jsonl` and `raw/runs-holdout.jsonl` are the rows these lanes wrote on the DF32 host (fields:
-`lane.py`). Timings vary by host; plan digests, planned bytes, applied/written counts and read checks must not.
+`lane.py`). Their labels: `base` incumbent, `adapt` soft limit only, `c1` parallel planning, `c2` + frame memo
+(dropped), `c3` the close engine (`df32` above). Timings vary by host; plan digests, planned bytes, applied/written counts and read checks must not.
