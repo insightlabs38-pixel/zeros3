@@ -1,0 +1,65 @@
+=== RUN   TestMA30NativeBoundaries
+=== RUN   TestMA30NativeBoundaries/SQLiteShape
+    ma30_extra_native_test.go:63: MA30BOUNDARY SQLiteShape 10
+=== RUN   TestMA30NativeBoundaries/SQLiteField
+    ma30_extra_native_test.go:63: MA30BOUNDARY SQLiteField 10
+=== RUN   TestMA30NativeBoundaries/CARv1
+    ma30_extra_native_test.go:63: MA30BOUNDARY CARv1 24
+=== RUN   TestMA30NativeBoundaries/CARv2
+    ma30_extra_native_test.go:63: MA30BOUNDARY CARv2 26
+=== RUN   TestMA30NativeBoundaries/TAR
+    ma30_extra_native_test.go:63: MA30BOUNDARY TAR 4
+--- PASS: TestMA30NativeBoundaries (1.62s)
+    --- PASS: TestMA30NativeBoundaries/SQLiteShape (0.12s)
+    --- PASS: TestMA30NativeBoundaries/SQLiteField (0.05s)
+    --- PASS: TestMA30NativeBoundaries/CARv1 (0.14s)
+    --- PASS: TestMA30NativeBoundaries/CARv2 (0.30s)
+    --- PASS: TestMA30NativeBoundaries/TAR (1.01s)
+=== RUN   TestMA30PackedBorrowLifetime
+--- PASS: TestMA30PackedBorrowLifetime (0.41s)
+=== RUN   TestMA30PrefetchAccounting
+    ma30_extra_native_test.go:154: MA30PREFETCH repetitions=7 physicalChunks=28 logicalBytes=114688 charged=16384
+--- PASS: TestMA30PrefetchAccounting (0.08s)
+=== RUN   TestMA30SignedRanges
+=== RUN   TestMA30SignedRanges/SQLiteShape
+    ma30_extra_native_test.go:173: MA30SIGNED SQLiteShape bytes=0-61 29f1d885da9126c26d0179c90e5456ba84b74ab9afbf3f07d1696ea55ed6e220
+    ma30_extra_native_test.go:173: MA30SIGNED SQLiteShape bytes=2457600-2461695 67b2a37c44c17295de9a78b900298e69ccc66ef52ad8818e4c69a95ea0ca29f2
+    ma30_extra_native_test.go:173: MA30SIGNED SQLiteShape bytes=4505600-4509695 deec44ec33cf9ae95e415e94b68a8adbe6f10275bbd8b0a3033b0ce82b1ec1e3
+    ma30_extra_native_test.go:173: MA30SIGNED SQLiteShape bytes=4911104-4915199 b6e7c673511a922781ecfc9e396e82cca277c19e5dfec5a563abf6a7c115fb73
+=== RUN   TestMA30SignedRanges/SQLiteField
+    ma30_extra_native_test.go:173: MA30SIGNED SQLiteField bytes=0-61 8e5ee674959a17bfb158f842f63c8a24fcd4d22ee38a30180c8c2d569e514c03
+    ma30_extra_native_test.go:173: MA30SIGNED SQLiteField bytes=3207168-3211263 f6f8e27458f8b2a6f276c88be33046dc2523fff89debad08a5f6adef3fef86b3
+    ma30_extra_native_test.go:173: MA30SIGNED SQLiteField bytes=5879808-5883903 4d638a64b4f812b711a6d8c9bb10482220bdc9908f9c1d78d20feaac353d35cf
+    ma30_extra_native_test.go:173: MA30SIGNED SQLiteField bytes=6410240-6414335 581b1884a4f90213864709a47735766d1c198a5b43fefa098ac62aa5aa3ff359
+=== RUN   TestMA30SignedRanges/CARv1
+    ma30_extra_native_test.go:173: MA30SIGNED CARv1 bytes=0-61 c74551ba82b6364f34b8e4a82f8a60f176e879efd1d2018ef48f0540e3542d8e
+    ma30_extra_native_test.go:173: MA30SIGNED CARv1 bytes=1465255-1469350 e3bf72516dd88a928ae7ad64e0d1a205f8eac0e0db1b5edc03e2128ffb4fb054
+    ma30_extra_native_test.go:173: MA30SIGNED CARv1 bytes=2686301-2690396 1d68bcf8974e8092c03c6eb688e874c916c29b8e6797523d070a630ac6461f1f
+    ma30_extra_native_test.go:173: MA30SIGNED CARv1 bytes=2926414-2930509 451aeddaf54497e255bc895ff163e7db929994a9932eccf00656ca7e5ecbbf71
+=== RUN   TestMA30SignedRanges/CARv2
+    ma30_extra_native_test.go:173: MA30SIGNED CARv2 bytes=0-61 3538a6aff30a3857229f348a7f971fd74d47e33b7596ca89eaec7538995ccab7
+    ma30_extra_native_test.go:173: MA30SIGNED CARv2 bytes=1629750-1633845 bf2da232bfa1c5cdcb5d2a5434c576cd5e27c81d841a73c057b4d383240993e4
+    ma30_extra_native_test.go:173: MA30SIGNED CARv2 bytes=2987876-2991971 055cf364f33515872e4bf8dd79c4d5e1775e9ea22afb9b3954f4832bcb428b0c
+    ma30_extra_native_test.go:173: MA30SIGNED CARv2 bytes=3255405-3259500 d5b727bc7dfe977f097af86abd992684c8596117713aeea9fec269e2991f57aa
+=== RUN   TestMA30SignedRanges/TAR
+    ma30_extra_native_test.go:173: MA30SIGNED TAR bytes=0-61 12ae1ccd0d47d90b9e7a7b54ae13fa2edb32aac25ec70aa85b03e9cfd18c4fb0
+    ma30_extra_native_test.go:173: MA30SIGNED TAR bytes=60512-64607 d0628acfa2d4ab3d171e689593a843a71abb5084c7fac5d0fb6c664955357e5f
+    ma30_extra_native_test.go:173: MA30SIGNED TAR bytes=41106403-41110498 0ff6abe19c6324245a1f89d7df1cafecdc7e3afdfe2699e2914b623868eb99dc
+    ma30_extra_native_test.go:173: MA30SIGNED TAR bytes=41340928-41345023 c8beac41e22198afcbffeacb7968edd35f4c626edd4063439af22ab8d9bccdb7
+--- PASS: TestMA30SignedRanges (1.78s)
+    --- PASS: TestMA30SignedRanges/SQLiteShape (0.15s)
+    --- PASS: TestMA30SignedRanges/SQLiteField (0.04s)
+    --- PASS: TestMA30SignedRanges/CARv1 (0.14s)
+    --- PASS: TestMA30SignedRanges/CARv2 (0.27s)
+    --- PASS: TestMA30SignedRanges/TAR (1.18s)
+=== RUN   TestMA30VerifiedCacheLength
+--- PASS: TestMA30VerifiedCacheLength (0.00s)
+=== RUN   TestMA30VirtualBorrowAcrossReaderReuse
+    ma30_virtual_test.go:81: 11 normal same-pack virtual reuse, refresh and direct-transition cycles
+--- PASS: TestMA30VirtualBorrowAcrossReaderReuse (1.68s)
+=== RUN   TestRepConcurrentReadsMixedTiers
+--- PASS: TestRepConcurrentReadsMixedTiers (3.94s)
+=== RUN   TestRepConcurrentPutsAndReads
+--- PASS: TestRepConcurrentPutsAndReads (0.23s)
+PASS
+ok  	zeros3	10.819s

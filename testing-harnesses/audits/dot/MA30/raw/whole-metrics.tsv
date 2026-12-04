@@ -1,0 +1,14 @@
+benchmark	comparison_base	variant	pairs	base_ns	variant_ns	paired_pct	win_pairs	base_B	variant_B	base_allocs	variant_allocs
+BenchmarkMA30Native/SQLiteField/WarmWhole	stock	borrow	5	15297509.0	15098454.0	-4.15	3	23988560.0	20244048.0	9618.0	10233.0
+BenchmarkMA30Native/SQLiteField/WarmWhole	stock	selective	5	15297509.0	15008512.0	2.81	2	23988560.0	20329040.0	9618.0	10265.0
+BenchmarkMA30Native/SQLiteField/WarmWhole	borrow	selective	5	15098454.0	15008512.0	-5.13	4	20244048.0	20329040.0	10233.0	10265.0
+BenchmarkMA30Native/SQLiteField/WarmWhole	stock	sqlite-only	5	15297509.0	14960090.0	2.48	2	23988560.0	20279105.0	9618.0	8705.0
+BenchmarkMA30Native/SQLiteField/WarmWhole	selective	sqlite-only	5	15008512.0	14960090.0	0.31	2	20329040.0	20279105.0	10265.0	8705.0
+BenchmarkMA30Native/SQLiteShape/WarmWhole	stock	borrow	5	11244836.0	11624384.0	-6.18	3	16661784.0	15627576.0	6804.0	7729.0
+BenchmarkMA30Native/SQLiteShape/WarmWhole	stock	selective	5	11244836.0	11572758.0	-0.26	3	16661784.0	15670840.0	6804.0	7748.0
+BenchmarkMA30Native/SQLiteShape/WarmWhole	borrow	selective	5	11624384.0	11572758.0	-1.06	3	15627576.0	15670840.0	7729.0	7748.0
+BenchmarkMA30Native/SQLiteShape/WarmWhole	stock	sqlite-only	5	11244836.0	11932624.0	7.12	2	16661784.0	15632408.0	6804.0	6548.0
+BenchmarkMA30Native/SQLiteShape/WarmWhole	selective	sqlite-only	5	11572758.0	11932624.0	-0.56	3	15670840.0	15632408.0	7748.0	6548.0
+BenchmarkMA30Native/TAR/WarmWhole	stock	borrow	5	116740354.0	104620185.0	-13.1	3	85583906.0	57716665.0	5876.0	6116.0
+BenchmarkMA30Native/TAR/WarmWhole	stock	selective	5	116740354.0	93144626.0	-4.65	4	85583906.0	57789361.0	5876.0	6257.0
+BenchmarkMA30Native/TAR/WarmWhole	borrow	selective	5	104620185.0	93144626.0	-6.44	4	57716665.0	57789361.0	6116.0	6257.0

@@ -1,0 +1,195 @@
+
+# whole-borrow-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA30Native/SQLiteShape/WarmWhole         	       6	  11624384 ns/op	 422.84 MB/s	15627576 B/op	    7729 allocs/op
+BenchmarkMA30Native/SQLiteField/WarmWhole         	       6	  16025500 ns/op	 400.26 MB/s	20244048 B/op	   10233 allocs/op
+BenchmarkMA30Native/TAR/WarmWhole                 	       6	 104620185 ns/op	 395.19 MB/s	57716665 B/op	    6116 allocs/op
+PASS
+
+# whole-borrow-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA30Native/SQLiteShape/WarmWhole         	       6	  10187373 ns/op	 482.48 MB/s	15627576 B/op	    7729 allocs/op
+BenchmarkMA30Native/SQLiteField/WarmWhole         	       6	  14081631 ns/op	 455.51 MB/s	20244048 B/op	   10233 allocs/op
+BenchmarkMA30Native/TAR/WarmWhole                 	       6	 167380016 ns/op	 247.01 MB/s	57716657 B/op	    6116 allocs/op
+PASS
+
+# whole-borrow-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA30Native/SQLiteShape/WarmWhole         	       6	  11270300 ns/op	 436.12 MB/s	15627576 B/op	    7729 allocs/op
+BenchmarkMA30Native/SQLiteField/WarmWhole         	       6	  14672234 ns/op	 437.18 MB/s	20244048 B/op	   10233 allocs/op
+BenchmarkMA30Native/TAR/WarmWhole                 	       6	 124805375 ns/op	 331.28 MB/s	57716665 B/op	    6116 allocs/op
+PASS
+
+# whole-borrow-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA30Native/SQLiteShape/WarmWhole         	       6	  12615759 ns/op	 389.61 MB/s	15627576 B/op	    7729 allocs/op
+BenchmarkMA30Native/SQLiteField/WarmWhole         	       6	  15098454 ns/op	 424.83 MB/s	20244048 B/op	   10233 allocs/op
+BenchmarkMA30Native/TAR/WarmWhole                 	       6	  99096394 ns/op	 417.22 MB/s	57716657 B/op	    6116 allocs/op
+PASS
+
+# whole-borrow-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA30Native/SQLiteShape/WarmWhole         	       6	  12211255 ns/op	 402.51 MB/s	15627576 B/op	    7729 allocs/op
+BenchmarkMA30Native/SQLiteField/WarmWhole         	       6	  69136596 ns/op	  92.78 MB/s	20244048 B/op	   10233 allocs/op
+BenchmarkMA30Native/TAR/WarmWhole                 	       6	 101446470 ns/op	 407.56 MB/s	57717586 B/op	    6117 allocs/op
+PASS
+
+# whole-selective-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA30Native/SQLiteShape/WarmWhole         	       6	 102482396 ns/op	  47.96 MB/s	15670840 B/op	    7748 allocs/op
+BenchmarkMA30Native/SQLiteField/WarmWhole         	       6	  15128976 ns/op	 423.98 MB/s	20329969 B/op	   10266 allocs/op
+BenchmarkMA30Native/TAR/WarmWhole                 	       6	  97884145 ns/op	 422.39 MB/s	57789361 B/op	    6257 allocs/op
+PASS
+
+# whole-selective-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA30Native/SQLiteShape/WarmWhole         	       6	  12297710 ns/op	 399.68 MB/s	15670840 B/op	    7748 allocs/op
+BenchmarkMA30Native/SQLiteField/WarmWhole         	       6	  18833179 ns/op	 340.59 MB/s	20329040 B/op	   10265 allocs/op
+BenchmarkMA30Native/TAR/WarmWhole                 	       6	  92027183 ns/op	 449.27 MB/s	57789358 B/op	    6257 allocs/op
+PASS
+
+# whole-selective-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA30Native/SQLiteShape/WarmWhole         	       6	  11150922 ns/op	 440.79 MB/s	15670840 B/op	    7748 allocs/op
+BenchmarkMA30Native/SQLiteField/WarmWhole         	       6	  13919649 ns/op	 460.81 MB/s	20329040 B/op	   10265 allocs/op
+BenchmarkMA30Native/TAR/WarmWhole                 	       6	  92516551 ns/op	 446.89 MB/s	57789361 B/op	    6257 allocs/op
+PASS
+
+# whole-selective-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA30Native/SQLiteShape/WarmWhole         	       6	  11572758 ns/op	 424.72 MB/s	15670848 B/op	    7748 allocs/op
+BenchmarkMA30Native/SQLiteField/WarmWhole         	       6	  14462010 ns/op	 443.53 MB/s	20329040 B/op	   10265 allocs/op
+BenchmarkMA30Native/TAR/WarmWhole                 	       6	  93144626 ns/op	 443.88 MB/s	57789361 B/op	    6257 allocs/op
+PASS
+
+# whole-selective-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA30Native/SQLiteShape/WarmWhole         	       6	  11216088 ns/op	 438.23 MB/s	15670840 B/op	    7748 allocs/op
+BenchmarkMA30Native/SQLiteField/WarmWhole         	       6	  15008512 ns/op	 427.38 MB/s	20329040 B/op	   10265 allocs/op
+BenchmarkMA30Native/TAR/WarmWhole                 	       6	 161003183 ns/op	 256.80 MB/s	57789361 B/op	    6257 allocs/op
+PASS
+
+# whole-sqlite-only-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA30Native/SQLiteShape/WarmWhole         	       6	  11932624 ns/op	 411.91 MB/s	15632408 B/op	    6548 allocs/op
+BenchmarkMA30Native/SQLiteField/WarmWhole         	       6	  15523258 ns/op	 413.21 MB/s	20279097 B/op	    8705 allocs/op
+PASS
+
+# whole-sqlite-only-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA30Native/SQLiteShape/WarmWhole         	       6	  12423912 ns/op	 395.62 MB/s	15632408 B/op	    6548 allocs/op
+BenchmarkMA30Native/SQLiteField/WarmWhole         	       6	  13331571 ns/op	 481.14 MB/s	20279120 B/op	    8706 allocs/op
+PASS
+
+# whole-sqlite-only-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA30Native/SQLiteShape/WarmWhole         	       6	  11088351 ns/op	 443.28 MB/s	15632408 B/op	    6548 allocs/op
+BenchmarkMA30Native/SQLiteField/WarmWhole         	       6	  13963073 ns/op	 459.38 MB/s	20279120 B/op	    8706 allocs/op
+PASS
+
+# whole-sqlite-only-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA30Native/SQLiteShape/WarmWhole         	       6	  92909341 ns/op	  52.90 MB/s	15632416 B/op	    6548 allocs/op
+BenchmarkMA30Native/SQLiteField/WarmWhole         	       6	  17315320 ns/op	 370.44 MB/s	20279097 B/op	    8705 allocs/op
+PASS
+
+# whole-sqlite-only-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA30Native/SQLiteShape/WarmWhole         	       6	  10713392 ns/op	 458.79 MB/s	15632408 B/op	    6548 allocs/op
+BenchmarkMA30Native/SQLiteField/WarmWhole         	       6	  14960090 ns/op	 428.76 MB/s	20279105 B/op	    8705 allocs/op
+PASS
+
+# whole-stock-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA30Native/SQLiteShape/WarmWhole         	       6	  11140007 ns/op	 441.22 MB/s	16661784 B/op	    6804 allocs/op
+BenchmarkMA30Native/SQLiteField/WarmWhole         	       6	  14198088 ns/op	 451.77 MB/s	23988560 B/op	    9618 allocs/op
+BenchmarkMA30Native/TAR/WarmWhole                 	       6	 188317458 ns/op	 219.55 MB/s	85583901 B/op	    5876 allocs/op
+PASS
+
+# whole-stock-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA30Native/SQLiteShape/WarmWhole         	       6	  11088648 ns/op	 443.26 MB/s	16661784 B/op	    6804 allocs/op
+BenchmarkMA30Native/SQLiteField/WarmWhole         	       6	  15297509 ns/op	 419.31 MB/s	23988560 B/op	    9618 allocs/op
+BenchmarkMA30Native/TAR/WarmWhole                 	       6	  92843236 ns/op	 445.32 MB/s	85583906 B/op	    5876 allocs/op
+PASS
+
+# whole-stock-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA30Native/SQLiteShape/WarmWhole         	       6	  13122692 ns/op	 374.56 MB/s	16661761 B/op	    6803 allocs/op
+BenchmarkMA30Native/SQLiteField/WarmWhole         	       6	  97583996 ns/op	  65.73 MB/s	23988560 B/op	    9618 allocs/op
+BenchmarkMA30Native/TAR/WarmWhole                 	       6	  97028688 ns/op	 426.11 MB/s	85583909 B/op	    5876 allocs/op
+PASS
+
+# whole-stock-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA30Native/SQLiteShape/WarmWhole         	       6	  13446652 ns/op	 365.53 MB/s	16661761 B/op	    6803 allocs/op
+BenchmarkMA30Native/SQLiteField/WarmWhole         	       6	  15752058 ns/op	 407.21 MB/s	23988560 B/op	    9618 allocs/op
+BenchmarkMA30Native/TAR/WarmWhole                 	       6	 154686750 ns/op	 267.28 MB/s	85583898 B/op	    5876 allocs/op
+PASS
+
+# whole-stock-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA30Native/SQLiteShape/WarmWhole         	       6	  11244836 ns/op	 437.11 MB/s	16661784 B/op	    6804 allocs/op
+BenchmarkMA30Native/SQLiteField/WarmWhole         	       6	  14598506 ns/op	 439.38 MB/s	23988560 B/op	    9618 allocs/op
+BenchmarkMA30Native/TAR/WarmWhole                 	       6	 116740354 ns/op	 354.16 MB/s	85583906 B/op	    5876 allocs/op
+PASS
