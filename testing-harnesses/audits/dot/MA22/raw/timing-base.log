@@ -1,0 +1,175 @@
+
+### base.0.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22Roots/48-4    	     230	    399328 ns/op	   98369 B/op	     749 allocs/op
+BenchmarkMA22Roots/320-4   	      40	   2269525 ns/op	  662624 B/op	    5054 allocs/op
+BenchmarkMA22Scan/131072/archive=false-4         	     372	    204778 ns/op	 640.07 MB/s	  668636 B/op	      18 allocs/op
+BenchmarkMA22Scan/131072/archive=true-4          	     427	    205817 ns/op	 636.84 MB/s	  664282 B/op	      14 allocs/op
+BenchmarkMA22Scan/6291456/archive=false-4        	       8	   9778591 ns/op	 643.39 MB/s	 7180166 B/op	     295 allocs/op
+BenchmarkMA22Scan/6291456/archive=true-4         	       8	   9456180 ns/op	 665.33 MB/s	 6993713 B/op	     159 allocs/op
+BenchmarkMA22Workers/1/1-4                       	   77090	      1018 ns/op	     528 B/op	       8 allocs/op
+BenchmarkMA22Workers/1/64-4                      	    3052	     36149 ns/op	   12241 B/op	     134 allocs/op
+BenchmarkMA22Workers/1/512-4                     	     343	    258582 ns/op	   95832 B/op	    1030 allocs/op
+BenchmarkMA22Workers/4/1-4                       	  102733	       931.2 ns/op	     528 B/op	       8 allocs/op
+BenchmarkMA22Workers/4/64-4                      	    2337	     39734 ns/op	   12276 B/op	     134 allocs/op
+BenchmarkMA22Workers/4/512-4                     	     380	    255067 ns/op	   95826 B/op	    1030 allocs/op
+BenchmarkMA22Peer/1024/known=false-4             	  113802	       670.6 ns/op	1527.07 MB/s	    2264 B/op	       7 allocs/op
+BenchmarkMA22Peer/1024/known=true-4              	  125268	       653.7 ns/op	1566.49 MB/s	    2264 B/op	       7 allocs/op
+BenchmarkMA22Peer/8192/known=false-4             	   22550	      3940 ns/op	2079.10 MB/s	   17624 B/op	      13 allocs/op
+BenchmarkMA22Peer/8192/known=true-4              	   23970	      3808 ns/op	2151.30 MB/s	   17624 B/op	      13 allocs/op
+BenchmarkMA22Peer/65536/known=false-4            	    3290	     23927 ns/op	2738.97 MB/s	  138201 B/op	      19 allocs/op
+BenchmarkMA22Peer/65536/known=true-4             	    4088	    102186 ns/op	 641.34 MB/s	  138201 B/op	      19 allocs/op
+BenchmarkMA22Peer/262144/known=false-4           	     289	    278935 ns/op	 939.80 MB/s	  629721 B/op	      23 allocs/op
+BenchmarkMA22Peer/262144/known=true-4            	     445	    225469 ns/op	1162.66 MB/s	  629726 B/op	      23 allocs/op
+BenchmarkMA22Peer/1048576/known=false-4          	      60	   1313676 ns/op	 798.20 MB/s	 2228069 B/op	      27 allocs/op
+BenchmarkMA22Peer/1048576/known=true-4           	      87	    901831 ns/op	1162.72 MB/s	 2228068 B/op	      27 allocs/op
+BenchmarkMA22Snapshot/64-4                       	   16929	      5604 ns/op	    6560 B/op	      68 allocs/op
+BenchmarkMA22Snapshot/2048-4                     	     630	    152937 ns/op	  196769 B/op	    2052 allocs/op
+BenchmarkMA22Snapshot/16384-4                    	      81	   1103748 ns/op	 1573026 B/op	   16388 allocs/op
+BenchmarkMA22Negotiate/64/present=false-4        	     571	    139614 ns/op	   60541 B/op	     519 allocs/op
+BenchmarkMA22Negotiate/64/present=true-4         	     559	    144015 ns/op	   68858 B/op	     625 allocs/op
+BenchmarkMA22Negotiate/512/present=false-4       	      86	    958934 ns/op	  516318 B/op	    4264 allocs/op
+BenchmarkMA22Negotiate/512/present=true-4        	      72	   1340473 ns/op	  572612 B/op	    5136 allocs/op
+PASS
+
+### base.1.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22Roots/48-4    	     230	    372950 ns/op	   98341 B/op	     745 allocs/op
+BenchmarkMA22Roots/320-4   	      34	   2396620 ns/op	  661825 B/op	    5050 allocs/op
+BenchmarkMA22Scan/131072/archive=false-4         	     321	    261537 ns/op	 501.16 MB/s	  668634 B/op	      18 allocs/op
+BenchmarkMA22Scan/131072/archive=true-4          	     380	    251435 ns/op	 521.30 MB/s	  664291 B/op	      14 allocs/op
+BenchmarkMA22Scan/6291456/archive=false-4        	       8	  10120196 ns/op	 621.67 MB/s	 7180250 B/op	     295 allocs/op
+BenchmarkMA22Scan/6291456/archive=true-4         	       9	   9389727 ns/op	 670.04 MB/s	 6993706 B/op	     159 allocs/op
+BenchmarkMA22Workers/1/1-4                       	   68367	      1139 ns/op	     528 B/op	       8 allocs/op
+BenchmarkMA22Workers/1/64-4                      	    2529	     39369 ns/op	   12242 B/op	     134 allocs/op
+BenchmarkMA22Workers/1/512-4                     	     270	    300471 ns/op	   95839 B/op	    1030 allocs/op
+BenchmarkMA22Workers/4/1-4                       	   75922	      1028 ns/op	     528 B/op	       8 allocs/op
+BenchmarkMA22Workers/4/64-4                      	    2792	     34138 ns/op	   12268 B/op	     134 allocs/op
+BenchmarkMA22Workers/4/512-4                     	     289	    277960 ns/op	   95830 B/op	    1030 allocs/op
+BenchmarkMA22Peer/1024/known=false-4             	  144428	       620.2 ns/op	1650.96 MB/s	    2264 B/op	       7 allocs/op
+BenchmarkMA22Peer/1024/known=true-4              	  155676	       590.8 ns/op	1733.26 MB/s	    2264 B/op	       7 allocs/op
+BenchmarkMA22Peer/8192/known=false-4             	   21056	      4467 ns/op	1833.92 MB/s	   17624 B/op	      13 allocs/op
+BenchmarkMA22Peer/8192/known=true-4              	   24247	      3809 ns/op	2150.70 MB/s	   17624 B/op	      13 allocs/op
+BenchmarkMA22Peer/65536/known=false-4            	    4634	     21194 ns/op	3092.15 MB/s	  138201 B/op	      19 allocs/op
+BenchmarkMA22Peer/65536/known=true-4             	    3828	     22288 ns/op	2940.43 MB/s	  138201 B/op	      19 allocs/op
+BenchmarkMA22Peer/262144/known=false-4           	     775	    383598 ns/op	 683.38 MB/s	  629724 B/op	      23 allocs/op
+BenchmarkMA22Peer/262144/known=true-4            	     187	    475394 ns/op	 551.42 MB/s	  629725 B/op	      23 allocs/op
+BenchmarkMA22Peer/1048576/known=false-4          	     100	    967493 ns/op	1083.81 MB/s	 2228063 B/op	      27 allocs/op
+BenchmarkMA22Peer/1048576/known=true-4           	     116	    675404 ns/op	1552.52 MB/s	 2228062 B/op	      27 allocs/op
+BenchmarkMA22Snapshot/64-4                       	   19126	      4456 ns/op	    6560 B/op	      68 allocs/op
+BenchmarkMA22Snapshot/2048-4                     	     656	    139576 ns/op	  196769 B/op	    2052 allocs/op
+BenchmarkMA22Snapshot/16384-4                    	      82	   1023859 ns/op	 1573028 B/op	   16388 allocs/op
+BenchmarkMA22Negotiate/64/present=false-4        	     706	    123096 ns/op	   60472 B/op	     519 allocs/op
+BenchmarkMA22Negotiate/64/present=true-4         	     612	    146213 ns/op	   68871 B/op	     625 allocs/op
+BenchmarkMA22Negotiate/512/present=false-4       	      91	    958061 ns/op	  522307 B/op	    4272 allocs/op
+BenchmarkMA22Negotiate/512/present=true-4        	      70	   1194121 ns/op	  570876 B/op	    5134 allocs/op
+PASS
+
+### base.2.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22Roots/48-4    	     254	    341808 ns/op	   98343 B/op	     749 allocs/op
+BenchmarkMA22Roots/320-4   	      40	   2168136 ns/op	  663257 B/op	    5062 allocs/op
+BenchmarkMA22Scan/131072/archive=false-4         	     369	    213887 ns/op	 612.81 MB/s	  668644 B/op	      18 allocs/op
+BenchmarkMA22Scan/131072/archive=true-4          	     434	    204414 ns/op	 641.21 MB/s	  664281 B/op	      14 allocs/op
+BenchmarkMA22Scan/6291456/archive=false-4        	       9	   8725062 ns/op	 721.08 MB/s	 7180189 B/op	     295 allocs/op
+BenchmarkMA22Scan/6291456/archive=true-4         	       9	   8870282 ns/op	 709.27 MB/s	 6993681 B/op	     159 allocs/op
+BenchmarkMA22Workers/1/1-4                       	   82575	       970.5 ns/op	     528 B/op	       8 allocs/op
+BenchmarkMA22Workers/1/64-4                      	    3014	     32914 ns/op	   12241 B/op	     134 allocs/op
+BenchmarkMA22Workers/1/512-4                     	     309	    293172 ns/op	   95833 B/op	    1030 allocs/op
+BenchmarkMA22Workers/4/1-4                       	  103077	       916.9 ns/op	     528 B/op	       8 allocs/op
+BenchmarkMA22Workers/4/64-4                      	    2833	     31294 ns/op	   12269 B/op	     134 allocs/op
+BenchmarkMA22Workers/4/512-4                     	     390	    264686 ns/op	   95824 B/op	    1030 allocs/op
+BenchmarkMA22Peer/1024/known=false-4             	  132368	      2136 ns/op	 479.36 MB/s	    2264 B/op	       7 allocs/op
+BenchmarkMA22Peer/1024/known=true-4              	  127227	       762.2 ns/op	1343.56 MB/s	    2264 B/op	       7 allocs/op
+BenchmarkMA22Peer/8192/known=false-4             	   22566	      3974 ns/op	2061.40 MB/s	   17624 B/op	      13 allocs/op
+BenchmarkMA22Peer/8192/known=true-4              	   24116	      3610 ns/op	2269.43 MB/s	   17624 B/op	      13 allocs/op
+BenchmarkMA22Peer/65536/known=false-4            	    4851	     24461 ns/op	2679.15 MB/s	  138201 B/op	      19 allocs/op
+BenchmarkMA22Peer/65536/known=true-4             	    4471	     21553 ns/op	3040.70 MB/s	  138201 B/op	      19 allocs/op
+BenchmarkMA22Peer/262144/known=false-4           	     597	    169426 ns/op	1547.25 MB/s	  629725 B/op	      23 allocs/op
+BenchmarkMA22Peer/262144/known=true-4            	     514	    160344 ns/op	1634.88 MB/s	  629721 B/op	      23 allocs/op
+BenchmarkMA22Peer/1048576/known=false-4          	     169	    576818 ns/op	1817.86 MB/s	 2228064 B/op	      27 allocs/op
+BenchmarkMA22Peer/1048576/known=true-4           	     151	    560888 ns/op	1869.49 MB/s	 2228058 B/op	      27 allocs/op
+BenchmarkMA22Snapshot/64-4                       	   20422	      4446 ns/op	    6560 B/op	      68 allocs/op
+BenchmarkMA22Snapshot/2048-4                     	     636	    131254 ns/op	  196769 B/op	    2052 allocs/op
+BenchmarkMA22Snapshot/16384-4                    	      78	   1086606 ns/op	 1573024 B/op	   16388 allocs/op
+BenchmarkMA22Negotiate/64/present=false-4        	     777	    113443 ns/op	   60518 B/op	     519 allocs/op
+BenchmarkMA22Negotiate/64/present=true-4         	     643	    135213 ns/op	   68885 B/op	     625 allocs/op
+BenchmarkMA22Negotiate/512/present=false-4       	      93	    888217 ns/op	  516397 B/op	    4266 allocs/op
+BenchmarkMA22Negotiate/512/present=true-4        	      78	   1138399 ns/op	  568472 B/op	    5128 allocs/op
+PASS
+
+### base.3.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22Roots/48-4    	     230	    382949 ns/op	   98152 B/op	     742 allocs/op
+BenchmarkMA22Roots/320-4   	      38	   2579503 ns/op	  663102 B/op	    5053 allocs/op
+BenchmarkMA22Scan/131072/archive=false-4         	     411	    244746 ns/op	 535.54 MB/s	  668647 B/op	      18 allocs/op
+BenchmarkMA22Scan/131072/archive=true-4          	     409	    262414 ns/op	 499.49 MB/s	  664281 B/op	      14 allocs/op
+BenchmarkMA22Scan/6291456/archive=false-4        	       6	  12717331 ns/op	 494.72 MB/s	 7180189 B/op	     295 allocs/op
+BenchmarkMA22Scan/6291456/archive=true-4         	       7	  10737131 ns/op	 585.95 MB/s	 6993657 B/op	     159 allocs/op
+BenchmarkMA22Workers/1/1-4                       	   77799	      1156 ns/op	     528 B/op	       8 allocs/op
+BenchmarkMA22Workers/1/64-4                      	    2439	     35982 ns/op	   12242 B/op	     134 allocs/op
+BenchmarkMA22Workers/1/512-4                     	     373	    264060 ns/op	   95842 B/op	    1030 allocs/op
+BenchmarkMA22Workers/4/1-4                       	   87939	      1032 ns/op	     528 B/op	       8 allocs/op
+BenchmarkMA22Workers/4/64-4                      	    2286	     40555 ns/op	   12271 B/op	     134 allocs/op
+BenchmarkMA22Workers/4/512-4                     	     289	    309318 ns/op	   95824 B/op	    1030 allocs/op
+BenchmarkMA22Peer/1024/known=false-4             	  133016	      1016 ns/op	1007.71 MB/s	    2264 B/op	       7 allocs/op
+BenchmarkMA22Peer/1024/known=true-4              	   10000	     12813 ns/op	  79.92 MB/s	    2264 B/op	       7 allocs/op
+BenchmarkMA22Peer/8192/known=false-4             	     382	    197539 ns/op	  41.47 MB/s	   17624 B/op	      13 allocs/op
+BenchmarkMA22Peer/8192/known=true-4              	    8572	      9028 ns/op	 907.44 MB/s	   17624 B/op	      13 allocs/op
+BenchmarkMA22Peer/65536/known=false-4            	    2682	     34569 ns/op	1895.79 MB/s	  138200 B/op	      19 allocs/op
+BenchmarkMA22Peer/65536/known=true-4             	    2767	     31058 ns/op	2110.13 MB/s	  138200 B/op	      19 allocs/op
+BenchmarkMA22Peer/262144/known=false-4           	     596	    198804 ns/op	1318.61 MB/s	  629725 B/op	      23 allocs/op
+BenchmarkMA22Peer/262144/known=true-4            	     411	    225678 ns/op	1161.58 MB/s	  629723 B/op	      23 allocs/op
+BenchmarkMA22Peer/1048576/known=false-4          	      54	   1425021 ns/op	 735.83 MB/s	 2228068 B/op	      27 allocs/op
+BenchmarkMA22Peer/1048576/known=true-4           	     115	    841730 ns/op	1245.74 MB/s	 2228061 B/op	      27 allocs/op
+BenchmarkMA22Snapshot/64-4                       	   15008	      5897 ns/op	    6560 B/op	      68 allocs/op
+BenchmarkMA22Snapshot/2048-4                     	     531	    183091 ns/op	  196769 B/op	    2052 allocs/op
+BenchmarkMA22Snapshot/16384-4                    	      66	   1330522 ns/op	 1573024 B/op	   16388 allocs/op
+BenchmarkMA22Negotiate/64/present=false-4        	     591	    148907 ns/op	   60549 B/op	     519 allocs/op
+BenchmarkMA22Negotiate/64/present=true-4         	     546	    172169 ns/op	   68869 B/op	     625 allocs/op
+BenchmarkMA22Negotiate/512/present=false-4       	      82	   1078256 ns/op	  517462 B/op	    4268 allocs/op
+BenchmarkMA22Negotiate/512/present=true-4        	      63	   1426436 ns/op	  570401 B/op	    5134 allocs/op
+PASS
+
+### base.4.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22Roots/48-4    	     258	    362135 ns/op	   98043 B/op	     742 allocs/op
+BenchmarkMA22Roots/320-4   	      31	   2470599 ns/op	  663529 B/op	    5070 allocs/op
+BenchmarkMA22Scan/131072/archive=false-4         	     408	    219639 ns/op	 596.76 MB/s	  668647 B/op	      18 allocs/op
+BenchmarkMA22Scan/131072/archive=true-4          	     421	    219373 ns/op	 597.48 MB/s	  664281 B/op	      14 allocs/op
+BenchmarkMA22Scan/6291456/archive=false-4        	       7	  11321743 ns/op	 555.70 MB/s	 7180168 B/op	     295 allocs/op
+BenchmarkMA22Scan/6291456/archive=true-4         	       8	  10269769 ns/op	 612.62 MB/s	 6993685 B/op	     159 allocs/op
+BenchmarkMA22Workers/1/1-4                       	   81486	      1008 ns/op	     528 B/op	       8 allocs/op
+BenchmarkMA22Workers/1/64-4                      	    2174	     91289 ns/op	   12243 B/op	     134 allocs/op
+BenchmarkMA22Workers/1/512-4                     	     100	    802970 ns/op	   95826 B/op	    1030 allocs/op
+BenchmarkMA22Workers/4/1-4                       	   63718	      1250 ns/op	     528 B/op	       8 allocs/op
+BenchmarkMA22Workers/4/64-4                      	    2481	     38797 ns/op	   12272 B/op	     134 allocs/op
+BenchmarkMA22Workers/4/512-4                     	     214	    408372 ns/op	   95824 B/op	    1030 allocs/op
+BenchmarkMA22Peer/1024/known=false-4             	  100557	       816.3 ns/op	1254.46 MB/s	    2264 B/op	       7 allocs/op
+BenchmarkMA22Peer/1024/known=true-4              	  138860	       645.9 ns/op	1585.46 MB/s	    2264 B/op	       7 allocs/op
+BenchmarkMA22Peer/8192/known=false-4             	   20238	      4366 ns/op	1876.14 MB/s	   17624 B/op	      13 allocs/op
+BenchmarkMA22Peer/8192/known=true-4              	   19213	      4308 ns/op	1901.80 MB/s	   17624 B/op	      13 allocs/op
+BenchmarkMA22Peer/65536/known=false-4            	    3352	     27207 ns/op	2408.83 MB/s	  138201 B/op	      19 allocs/op
+BenchmarkMA22Peer/65536/known=true-4             	    3612	     26122 ns/op	2508.81 MB/s	  138201 B/op	      19 allocs/op
+BenchmarkMA22Peer/262144/known=false-4           	     508	    154146 ns/op	1700.62 MB/s	  629724 B/op	      23 allocs/op
+BenchmarkMA22Peer/262144/known=true-4            	     583	    150944 ns/op	1736.70 MB/s	  629724 B/op	      23 allocs/op
+BenchmarkMA22Peer/1048576/known=false-4          	      97	    819797 ns/op	1279.07 MB/s	 2228060 B/op	      27 allocs/op
+BenchmarkMA22Peer/1048576/known=true-4           	     190	    531782 ns/op	1971.82 MB/s	 2228062 B/op	      27 allocs/op
+BenchmarkMA22Snapshot/64-4                       	   18160	      4594 ns/op	    6560 B/op	      68 allocs/op
+BenchmarkMA22Snapshot/2048-4                     	     585	    137860 ns/op	  196769 B/op	    2052 allocs/op
+BenchmarkMA22Snapshot/16384-4                    	      74	   1183763 ns/op	 1573027 B/op	   16388 allocs/op
+BenchmarkMA22Negotiate/64/present=false-4        	     672	    120752 ns/op	   60436 B/op	     519 allocs/op
+BenchmarkMA22Negotiate/64/present=true-4         	     591	    138842 ns/op	   68877 B/op	     625 allocs/op
+BenchmarkMA22Negotiate/512/present=false-4       	      96	    929078 ns/op	  516358 B/op	    4271 allocs/op
+BenchmarkMA22Negotiate/512/present=true-4        	      70	   1232564 ns/op	  567573 B/op	    5121 allocs/op
+PASS

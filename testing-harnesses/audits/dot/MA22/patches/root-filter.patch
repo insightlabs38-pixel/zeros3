@@ -1,0 +1,45 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -42185,9 +42185,12 @@
+ // action, and this diagnostic function has no destructive action to gate.
+ // A namespace that cannot be enumerated is an error, though: a partial
+ // membership would understate sharing ("reachable elsewhere: false").
+-func (s *Store) computeChunkRootMembership() (map[string]map[rootRef]bool, error) {
++func (s *Store) computeChunkRootMembership(wanted map[string]bool) (map[string]map[rootRef]bool, error) {
+ 	membership := map[string]map[rootRef]bool{}
+ 	add := func(root rootRef, sha string) {
++		if !wanted[sha] {
++			return
++		}
+ 		m, ok := membership[sha]
+ 		if !ok {
+ 			m = map[rootRef]bool{}
+@@ -42309,20 +42312,24 @@
+ 		return
+ 	}
+ 
+-	membership, err := srv.store.computeChunkRootMembership()
++	wanted := make(map[string]bool, len(man.Chunks))
++	for _, c := range man.Chunks {
++		wanted[c.SHA256] = true
++	}
++	membership, err := srv.store.computeChunkRootMembership(wanted)
+ 	if err != nil {
+ 		writeSyncError(w, http.StatusInternalServerError, "InternalError", err.Error())
+ 		return
+ 	}
+ 	currentRoot := rootRef{"current", bucket + "/" + key}
+ 
+-	seen := make(map[string]bool, len(man.Chunks))
++	// Clear each target on first emission to retain manifest order.
+ 	chunks := make([]chunkReachabilityInfo, 0, len(man.Chunks))
+ 	for _, c := range man.Chunks {
+-		if seen[c.SHA256] {
++		if !wanted[c.SHA256] {
+ 			continue
+ 		}
+-		seen[c.SHA256] = true
++		delete(wanted, c.SHA256)
+ 		roots := membership[c.SHA256]
+ 		elsewhere := false
+ 		for root := range roots {

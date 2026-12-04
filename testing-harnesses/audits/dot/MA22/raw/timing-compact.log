@@ -1,0 +1,40 @@
+
+### compact.0.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22Roots/48-4         	     324	    345494 ns/op	   82575 B/op	     653 allocs/op
+BenchmarkMA22Roots/320-4        	      51	   2158462 ns/op	  562981 B/op	    4364 allocs/op
+PASS
+
+### compact.1.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22Roots/48-4         	     301	   1124215 ns/op	   82136 B/op	     644 allocs/op
+BenchmarkMA22Roots/320-4        	      48	   2336217 ns/op	  563568 B/op	    4370 allocs/op
+PASS
+
+### compact.2.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22Roots/48-4         	     310	    349394 ns/op	   82161 B/op	     641 allocs/op
+BenchmarkMA22Roots/320-4        	      50	   2208202 ns/op	  564419 B/op	    4375 allocs/op
+PASS
+
+### compact.3.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22Roots/48-4         	     156	    698781 ns/op	   81927 B/op	     642 allocs/op
+BenchmarkMA22Roots/320-4        	      38	   2982103 ns/op	  563623 B/op	    4376 allocs/op
+PASS
+
+### compact.4.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22Roots/48-4         	     282	    388367 ns/op	   82113 B/op	     642 allocs/op
+BenchmarkMA22Roots/320-4        	      49	   2294953 ns/op	  563319 B/op	    4377 allocs/op
+PASS

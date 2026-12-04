@@ -1,0 +1,75 @@
+
+### xbase.0.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22Roots/48-4         	     266	    400385 ns/op	   98642 B/op	     754 allocs/op
+BenchmarkMA22Roots/320-4        	      37	   2667437 ns/op	  661460 B/op	    5053 allocs/op
+BenchmarkMA22PeerShaped/8192/8192-4         	   23278	      4500 ns/op	   17624 B/op	      13 allocs/op
+BenchmarkMA22PeerShaped/65536/65536-4       	    4965	     23191 ns/op	  138201 B/op	      19 allocs/op
+BenchmarkMA22PeerShaped/262144/262144-4     	     792	    570078 ns/op	  629724 B/op	      23 allocs/op
+BenchmarkMA22PeerShaped/262144/111-4        	  539024	       259.2 ns/op	     600 B/op	       4 allocs/op
+BenchmarkMA22PeerShaped/262144/4096-4       	   38522	      2880 ns/op	   10456 B/op	      12 allocs/op
+BenchmarkMA22WorkerLoopback/1-4             	      14	   7796193 ns/op	 190.62 MB/s	 5293424 B/op	    5888 allocs/op
+BenchmarkMA22WorkerLoopback/4-4             	      31	   3617240 ns/op	 410.83 MB/s	 5390547 B/op	    6242 allocs/op
+PASS
+
+### xbase.1.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22Roots/48-4         	     331	    338719 ns/op	   97777 B/op	     733 allocs/op
+BenchmarkMA22Roots/320-4        	      43	   2241951 ns/op	  662294 B/op	    5050 allocs/op
+BenchmarkMA22PeerShaped/8192/8192-4         	   26169	      3925 ns/op	   17624 B/op	      13 allocs/op
+BenchmarkMA22PeerShaped/65536/65536-4       	    4496	     23344 ns/op	  138201 B/op	      19 allocs/op
+BenchmarkMA22PeerShaped/262144/262144-4     	     872	    118024 ns/op	  629726 B/op	      23 allocs/op
+BenchmarkMA22PeerShaped/262144/111-4        	  633264	       184.5 ns/op	     600 B/op	       4 allocs/op
+BenchmarkMA22PeerShaped/262144/4096-4       	   46416	      2613 ns/op	   10456 B/op	      12 allocs/op
+BenchmarkMA22WorkerLoopback/1-4             	      14	   7345513 ns/op	 202.31 MB/s	 5290268 B/op	    5885 allocs/op
+BenchmarkMA22WorkerLoopback/4-4             	      31	   3742700 ns/op	 397.06 MB/s	 5380694 B/op	    6195 allocs/op
+PASS
+
+### xbase.2.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22Roots/48-4         	     315	    352338 ns/op	   98603 B/op	     753 allocs/op
+BenchmarkMA22Roots/320-4        	      44	   2344607 ns/op	  662045 B/op	    5052 allocs/op
+BenchmarkMA22PeerShaped/8192/8192-4         	   26826	      4194 ns/op	   17624 B/op	      13 allocs/op
+BenchmarkMA22PeerShaped/65536/65536-4       	    4935	     89980 ns/op	  138201 B/op	      19 allocs/op
+BenchmarkMA22PeerShaped/262144/262144-4     	     512	    189324 ns/op	  629725 B/op	      23 allocs/op
+BenchmarkMA22PeerShaped/262144/111-4        	  464637	       235.7 ns/op	     600 B/op	       4 allocs/op
+BenchmarkMA22PeerShaped/262144/4096-4       	   41977	      2607 ns/op	   10456 B/op	      12 allocs/op
+BenchmarkMA22WorkerLoopback/1-4             	      12	   8586950 ns/op	 173.06 MB/s	 5294232 B/op	    5899 allocs/op
+BenchmarkMA22WorkerLoopback/4-4             	      25	   3900727 ns/op	 380.98 MB/s	 5374809 B/op	    6170 allocs/op
+PASS
+
+### xbase.3.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22Roots/48-4         	     312	    347859 ns/op	   98427 B/op	     747 allocs/op
+BenchmarkMA22Roots/320-4        	      46	   2367358 ns/op	  662652 B/op	    5059 allocs/op
+BenchmarkMA22PeerShaped/8192/8192-4         	   23719	      4359 ns/op	   17624 B/op	      13 allocs/op
+BenchmarkMA22PeerShaped/65536/65536-4       	    4323	     26651 ns/op	  138201 B/op	      19 allocs/op
+BenchmarkMA22PeerShaped/262144/262144-4     	     807	    132389 ns/op	  629726 B/op	      23 allocs/op
+BenchmarkMA22PeerShaped/262144/111-4        	  470572	       246.5 ns/op	     600 B/op	       4 allocs/op
+BenchmarkMA22PeerShaped/262144/4096-4       	   38398	      2870 ns/op	   10456 B/op	      12 allocs/op
+BenchmarkMA22WorkerLoopback/1-4             	      12	   8294624 ns/op	 179.16 MB/s	 5292668 B/op	    5891 allocs/op
+BenchmarkMA22WorkerLoopback/4-4             	      25	   4491034 ns/op	 330.90 MB/s	 5395314 B/op	    6251 allocs/op
+PASS
+
+### xbase.4.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22Roots/48-4         	     290	    385377 ns/op	   97548 B/op	     730 allocs/op
+BenchmarkMA22Roots/320-4        	      40	   2730429 ns/op	  661711 B/op	    5055 allocs/op
+BenchmarkMA22PeerShaped/8192/8192-4         	   29343	     14105 ns/op	   17624 B/op	      13 allocs/op
+BenchmarkMA22PeerShaped/65536/65536-4       	    4377	     25146 ns/op	  138201 B/op	      19 allocs/op
+BenchmarkMA22PeerShaped/262144/262144-4     	     687	    163989 ns/op	  629728 B/op	      23 allocs/op
+BenchmarkMA22PeerShaped/262144/111-4        	  530934	       242.2 ns/op	     600 B/op	       4 allocs/op
+BenchmarkMA22PeerShaped/262144/4096-4       	   39418	      2848 ns/op	   10456 B/op	      12 allocs/op
+BenchmarkMA22WorkerLoopback/1-4             	      12	   8496169 ns/op	 174.91 MB/s	 5293742 B/op	    5896 allocs/op
+BenchmarkMA22WorkerLoopback/4-4             	      32	   3594221 ns/op	 413.46 MB/s	 5377772 B/op	    6196 allocs/op
+PASS

@@ -1,0 +1,58 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -41992,14 +41992,22 @@
+ // digest"/"invalid length" are rejected identically everywhere instead of
+ // each endpoint growing its own slightly different validation.
+ func normalizedSyncDigest(hexDigest string, length int64) ([32]byte, string, error) {
++	sum, err := validatedSyncDigest(hexDigest, length)
++	if err != nil {
++		return sum, "", err
++	}
++	return sum, hex.EncodeToString(sum[:]), nil
++}
++
++func validatedSyncDigest(hexDigest string, length int64) ([32]byte, error) {
+ 	sum, err := decodeHexSHA256(hexDigest)
+ 	if err != nil {
+-		return sum, "", fmt.Errorf("invalid chunk digest: %w", err)
++		return sum, fmt.Errorf("invalid chunk digest: %w", err)
+ 	}
+ 	if length <= 0 || length > maxSyncChunkBytes {
+-		return sum, "", fmt.Errorf("invalid chunk length %d (want 1..%d)", length, maxSyncChunkBytes)
++		return sum, fmt.Errorf("invalid chunk length %d (want 1..%d)", length, maxSyncChunkBytes)
+ 	}
+-	return sum, hex.EncodeToString(sum[:]), nil
++	return sum, nil
+ }
+ 
+ // handleZeroS3Sync dispatches every "/_zeros3/..." request. Bucket/key
+@@ -42828,10 +42836,10 @@
+ 		return
+ 	}
+ 
+-	seen := make(map[string]bool, len(req.Chunks))
++	seen := make(map[[32]byte]bool, len(req.Chunks))
+ 	missing := make([]string, 0)
+ 	for _, d := range req.Chunks {
+-		sum, norm, err := normalizedSyncDigest(d.SHA256, d.Length)
++		sum, err := validatedSyncDigest(d.SHA256, d.Length)
+ 		if err != nil {
+ 			writeSyncError(w, http.StatusBadRequest, "InvalidArgument", err.Error())
+ 			return
+@@ -42840,13 +42848,13 @@
+ 		// more than once in the file, or the client simply re-listing it)
+ 		// is reported at most once -- the response is a set, not a
+ 		// parallel echo of every request occurrence.
+-		if seen[norm] {
++		if seen[sum] {
+ 			continue
+ 		}
+-		seen[norm] = true
++		seen[sum] = true
+ 		srv.store.mpin(sum) // "present" holds for the rest of a running maintenance pass
+ 		if _, err := srv.store.casStat(sum); err != nil && !srv.store.authHasVirtualChunk(sum) {
+-			missing = append(missing, norm)
++			missing = append(missing, hex.EncodeToString(sum[:]))
+ 		}
+ 	}
+ 	writeSyncJSON(w, http.StatusOK, syncNegotiateResponse{Missing: missing})

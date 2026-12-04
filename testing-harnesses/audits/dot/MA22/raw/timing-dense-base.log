@@ -1,0 +1,40 @@
+
+### dense-base.0.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22Dense/128-4         	     412	    234266 ns/op	  169695 B/op	     662 allocs/op
+BenchmarkMA22Dense/1024-4        	      67	   1465287 ns/op	 1718453 B/op	    5353 allocs/op
+PASS
+
+### dense-base.1.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22Dense/128-4         	     501	    205625 ns/op	  170462 B/op	     665 allocs/op
+BenchmarkMA22Dense/1024-4        	      15	   5675958 ns/op	 1741013 B/op	    5357 allocs/op
+PASS
+
+### dense-base.2.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22Dense/128-4         	     370	    261265 ns/op	  170294 B/op	     662 allocs/op
+BenchmarkMA22Dense/1024-4        	      61	   1640069 ns/op	 1644827 B/op	    5350 allocs/op
+PASS
+
+### dense-base.3.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22Dense/128-4         	     546	    182881 ns/op	  169279 B/op	     663 allocs/op
+BenchmarkMA22Dense/1024-4        	      67	   1505769 ns/op	 1708433 B/op	    5355 allocs/op
+PASS
+
+### dense-base.4.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22Dense/128-4         	     513	    230895 ns/op	  169953 B/op	     665 allocs/op
+BenchmarkMA22Dense/1024-4        	      69	   1996027 ns/op	 1717421 B/op	    5359 allocs/op
+PASS

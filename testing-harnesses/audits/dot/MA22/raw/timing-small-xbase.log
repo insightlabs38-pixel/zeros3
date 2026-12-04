@@ -1,0 +1,55 @@
+
+### small-xbase.0.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22PeerShaped/8192/8192-4         	   22484	      5047 ns/op	   17624 B/op	      13 allocs/op
+BenchmarkMA22PeerShaped/65536/65536-4       	    4668	     23635 ns/op	  138200 B/op	      19 allocs/op
+BenchmarkMA22PeerShaped/262144/262144-4     	    1206	    124877 ns/op	  629724 B/op	      23 allocs/op
+BenchmarkMA22PeerShaped/262144/111-4        	  639362	       205.3 ns/op	     600 B/op	       4 allocs/op
+BenchmarkMA22PeerShaped/262144/4096-4       	   50032	      2534 ns/op	   10456 B/op	      12 allocs/op
+PASS
+
+### small-xbase.1.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22PeerShaped/8192/8192-4         	   22692	      5415 ns/op	   17624 B/op	      13 allocs/op
+BenchmarkMA22PeerShaped/65536/65536-4       	    4916	     28583 ns/op	  138202 B/op	      19 allocs/op
+BenchmarkMA22PeerShaped/262144/262144-4     	    1117	    147661 ns/op	  629724 B/op	      23 allocs/op
+BenchmarkMA22PeerShaped/262144/111-4        	  625140	       215.2 ns/op	     600 B/op	       4 allocs/op
+BenchmarkMA22PeerShaped/262144/4096-4       	   49164	      2991 ns/op	   10456 B/op	      12 allocs/op
+PASS
+
+### small-xbase.2.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22PeerShaped/8192/8192-4         	   31815	      4117 ns/op	   17624 B/op	      13 allocs/op
+BenchmarkMA22PeerShaped/65536/65536-4       	    6308	     20732 ns/op	  138200 B/op	      19 allocs/op
+BenchmarkMA22PeerShaped/262144/262144-4     	     958	    127539 ns/op	  629723 B/op	      23 allocs/op
+BenchmarkMA22PeerShaped/262144/111-4        	  584055	       190.9 ns/op	     600 B/op	       4 allocs/op
+BenchmarkMA22PeerShaped/262144/4096-4       	   52848	      2361 ns/op	   10456 B/op	      12 allocs/op
+PASS
+
+### small-xbase.3.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22PeerShaped/8192/8192-4         	   22178	      5855 ns/op	   17624 B/op	      13 allocs/op
+BenchmarkMA22PeerShaped/65536/65536-4       	    4120	     32924 ns/op	  138200 B/op	      19 allocs/op
+BenchmarkMA22PeerShaped/262144/262144-4     	     759	    171906 ns/op	  629723 B/op	      23 allocs/op
+BenchmarkMA22PeerShaped/262144/111-4        	  540846	       234.9 ns/op	     600 B/op	       4 allocs/op
+BenchmarkMA22PeerShaped/262144/4096-4       	   47559	      2652 ns/op	   10456 B/op	      12 allocs/op
+PASS
+
+### small-xbase.4.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22PeerShaped/8192/8192-4         	   24813	      4697 ns/op	   17624 B/op	      13 allocs/op
+BenchmarkMA22PeerShaped/65536/65536-4       	    5631	     32730 ns/op	  138200 B/op	      19 allocs/op
+BenchmarkMA22PeerShaped/262144/262144-4     	     864	    132107 ns/op	  629724 B/op	      23 allocs/op
+BenchmarkMA22PeerShaped/262144/111-4        	  454484	       705.4 ns/op	     600 B/op	       4 allocs/op
+BenchmarkMA22PeerShaped/262144/4096-4       	   35931	      4059 ns/op	   10456 B/op	      12 allocs/op
+PASS

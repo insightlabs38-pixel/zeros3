@@ -1,0 +1,55 @@
+
+### cap.0.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22PeerShaped/8192/8192-4         	   62991	      1584 ns/op	    9560 B/op	       4 allocs/op
+BenchmarkMA22PeerShaped/65536/65536-4       	   10000	     11759 ns/op	   73816 B/op	       4 allocs/op
+BenchmarkMA22PeerShaped/262144/262144-4     	    2632	    163933 ns/op	  270425 B/op	       4 allocs/op
+BenchmarkMA22PeerShaped/262144/111-4        	    2955	     39723 ns/op	  270425 B/op	       4 allocs/op
+BenchmarkMA22PeerShaped/262144/4096-4       	    3093	     34974 ns/op	  270425 B/op	       4 allocs/op
+PASS
+
+### cap.1.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22PeerShaped/8192/8192-4         	   81783	      1393 ns/op	    9560 B/op	       4 allocs/op
+BenchmarkMA22PeerShaped/65536/65536-4       	    9760	     11257 ns/op	   73816 B/op	       4 allocs/op
+BenchmarkMA22PeerShaped/262144/262144-4     	    2956	     38064 ns/op	  270425 B/op	       4 allocs/op
+BenchmarkMA22PeerShaped/262144/111-4        	    3511	     38374 ns/op	  270425 B/op	       4 allocs/op
+BenchmarkMA22PeerShaped/262144/4096-4       	    3031	     39830 ns/op	  270425 B/op	       4 allocs/op
+PASS
+
+### cap.2.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22PeerShaped/8192/8192-4         	   75993	      1270 ns/op	    9560 B/op	       4 allocs/op
+BenchmarkMA22PeerShaped/65536/65536-4       	   10686	     10633 ns/op	   73816 B/op	       4 allocs/op
+BenchmarkMA22PeerShaped/262144/262144-4     	    2023	    213906 ns/op	  270425 B/op	       4 allocs/op
+BenchmarkMA22PeerShaped/262144/111-4        	    3790	     46667 ns/op	  270425 B/op	       4 allocs/op
+BenchmarkMA22PeerShaped/262144/4096-4       	    2313	     48291 ns/op	  270425 B/op	       4 allocs/op
+PASS
+
+### cap.3.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22PeerShaped/8192/8192-4         	   56866	      1706 ns/op	    9560 B/op	       4 allocs/op
+BenchmarkMA22PeerShaped/65536/65536-4       	    7396	     13307 ns/op	   73816 B/op	       4 allocs/op
+BenchmarkMA22PeerShaped/262144/262144-4     	    2677	     46710 ns/op	  270425 B/op	       4 allocs/op
+BenchmarkMA22PeerShaped/262144/111-4        	    3904	     44948 ns/op	  270425 B/op	       4 allocs/op
+BenchmarkMA22PeerShaped/262144/4096-4       	    2611	     43191 ns/op	  270426 B/op	       4 allocs/op
+PASS
+
+### cap.4.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22PeerShaped/8192/8192-4         	   83797	      1331 ns/op	    9560 B/op	       4 allocs/op
+BenchmarkMA22PeerShaped/65536/65536-4       	   10000	     36837 ns/op	   73816 B/op	       4 allocs/op
+BenchmarkMA22PeerShaped/262144/262144-4     	    3088	     42692 ns/op	  270424 B/op	       4 allocs/op
+BenchmarkMA22PeerShaped/262144/111-4        	    2382	     47602 ns/op	  270425 B/op	       4 allocs/op
+BenchmarkMA22PeerShaped/262144/4096-4       	    2413	     42804 ns/op	  270426 B/op	       4 allocs/op
+PASS

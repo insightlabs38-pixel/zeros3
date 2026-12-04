@@ -1,0 +1,6 @@
+benchmark	base_ns	alt_ns	paired_median_pct	pair_min_pct	pair_max_pct	base_B	alt_B	base_allocs	alt_allocs
+BenchmarkMA22PeerShaped/8192/8192	5047.0	3541.0	-33.325	-45.873	-12.859	17624.0	13400.0	13.0	7.0
+BenchmarkMA22PeerShaped/65536/65536	28583.0	15742.0	-35.918	-52.187	-20.749	138200.0	99416.0	19.0	10.0
+BenchmarkMA22PeerShaped/262144/262144	132107.0	119249.0	-19.241	-31.211	0.079	629724.0	486490.0	23.0	15.0
+BenchmarkMA22PeerShaped/262144/111	215.2	298.8	45.543	-66.771	681.037	600.0	712.0	4.0	5.0
+BenchmarkMA22PeerShaped/262144/4096	2652.0	2854.0	2.14	-42.646	65.989	10456.0	9304.0	12.0	7.0

@@ -1,0 +1,105 @@
+=== RUN   TestMA22DenseParity
+--- PASS: TestMA22DenseParity (0.92s)
+=== RUN   TestMA22RootQueryParity
+--- PASS: TestMA22RootQueryParity (0.11s)
+=== RUN   TestMA22ScanParity
+--- PASS: TestMA22ScanParity (0.24s)
+=== RUN   TestMA22WorkerSerial
+--- PASS: TestMA22WorkerSerial (0.00s)
+=== RUN   TestMA22PeerReadParity
+--- PASS: TestMA22PeerReadParity (0.00s)
+=== RUN   TestMA22SnapshotIndexParity
+--- PASS: TestMA22SnapshotIndexParity (0.00s)
+=== RUN   TestMA22NegotiateParity
+--- PASS: TestMA22NegotiateParity (0.03s)
+=== RUN   TestMA22MultipartRootParity
+--- PASS: TestMA22MultipartRootParity (0.01s)
+=== RUN   TestFB02_PeerResponsesAreBounded
+=== RUN   TestFB02_PeerResponsesAreBounded/declared-length-refused-before-reading
+=== RUN   TestFB02_PeerResponsesAreBounded/endless-stream-stops-at-limit
+    zeros3_fb02_checksum_test.go:799: reading an endless answer allocated 330898608 bytes
+=== RUN   TestFB02_PeerResponsesAreBounded/chunk-fetch-bound-is-one-chunk
+=== RUN   TestFB02_PeerResponsesAreBounded/limit-is-inclusive
+--- FAIL: TestFB02_PeerResponsesAreBounded (4.85s)
+    --- PASS: TestFB02_PeerResponsesAreBounded/declared-length-refused-before-reading (0.00s)
+    --- FAIL: TestFB02_PeerResponsesAreBounded/endless-stream-stops-at-limit (4.84s)
+    --- PASS: TestFB02_PeerResponsesAreBounded/chunk-fetch-bound-is-one-chunk (0.00s)
+    --- PASS: TestFB02_PeerResponsesAreBounded/limit-is-inclusive (0.00s)
+=== RUN   TestFB02_ConcurrentIfUnchangedCommits
+--- PASS: TestFB02_ConcurrentIfUnchangedCommits (0.04s)
+=== RUN   TestFB02_SnapshotSessionDescribeEqualsFresh
+--- PASS: TestFB02_SnapshotSessionDescribeEqualsFresh (0.05s)
+=== RUN   TestSyncNegotiate_DuplicatedDigestsReportedOnce
+--- PASS: TestSyncNegotiate_DuplicatedDigestsReportedOnce (0.00s)
+=== RUN   TestInspect_TwoKeysIdenticalContent_FullySharedElsewhere
+--- PASS: TestInspect_TwoKeysIdenticalContent_FullySharedElsewhere (0.01s)
+=== RUN   TestInspect_SnapshotPinnedSharing_SurvivesLiveDeletion
+--- PASS: TestInspect_SnapshotPinnedSharing_SurvivesLiveDeletion (0.01s)
+=== RUN   TestRunTransferWorkers_BoundedConcurrency
+=== RUN   TestRunTransferWorkers_BoundedConcurrency/workers=1
+=== RUN   TestRunTransferWorkers_BoundedConcurrency/workers=2
+=== RUN   TestRunTransferWorkers_BoundedConcurrency/workers=4
+=== RUN   TestRunTransferWorkers_BoundedConcurrency/workers=8
+--- PASS: TestRunTransferWorkers_BoundedConcurrency (0.13s)
+    --- PASS: TestRunTransferWorkers_BoundedConcurrency/workers=1 (0.07s)
+    --- PASS: TestRunTransferWorkers_BoundedConcurrency/workers=2 (0.03s)
+    --- PASS: TestRunTransferWorkers_BoundedConcurrency/workers=4 (0.02s)
+    --- PASS: TestRunTransferWorkers_BoundedConcurrency/workers=8 (0.01s)
+=== RUN   TestRunTransferWorkers_CancelOnErrorStopsUnstartedWork
+--- PASS: TestRunTransferWorkers_CancelOnErrorStopsUnstartedWork (0.20s)
+=== RUN   TestRunTransferWorkers_ExternalContextCancellationSkipsEveryItem
+--- PASS: TestRunTransferWorkers_ExternalContextCancellationSkipsEveryItem (0.00s)
+=== RUN   TestMA22DenseParity
+--- PASS: TestMA22DenseParity (0.31s)
+=== RUN   TestMA22RootQueryParity
+--- PASS: TestMA22RootQueryParity (0.32s)
+=== RUN   TestMA22ScanParity
+--- PASS: TestMA22ScanParity (0.37s)
+=== RUN   TestMA22WorkerSerial
+--- PASS: TestMA22WorkerSerial (0.00s)
+=== RUN   TestMA22PeerReadParity
+--- PASS: TestMA22PeerReadParity (0.00s)
+=== RUN   TestMA22SnapshotIndexParity
+--- PASS: TestMA22SnapshotIndexParity (0.00s)
+=== RUN   TestMA22NegotiateParity
+--- PASS: TestMA22NegotiateParity (0.03s)
+=== RUN   TestMA22MultipartRootParity
+--- PASS: TestMA22MultipartRootParity (0.01s)
+=== RUN   TestFB02_PeerResponsesAreBounded
+=== RUN   TestFB02_PeerResponsesAreBounded/declared-length-refused-before-reading
+=== RUN   TestFB02_PeerResponsesAreBounded/endless-stream-stops-at-limit
+    zeros3_fb02_checksum_test.go:799: reading an endless answer allocated 330886016 bytes
+=== RUN   TestFB02_PeerResponsesAreBounded/chunk-fetch-bound-is-one-chunk
+=== RUN   TestFB02_PeerResponsesAreBounded/limit-is-inclusive
+--- FAIL: TestFB02_PeerResponsesAreBounded (1.08s)
+    --- PASS: TestFB02_PeerResponsesAreBounded/declared-length-refused-before-reading (0.00s)
+    --- FAIL: TestFB02_PeerResponsesAreBounded/endless-stream-stops-at-limit (1.07s)
+    --- PASS: TestFB02_PeerResponsesAreBounded/chunk-fetch-bound-is-one-chunk (0.00s)
+    --- PASS: TestFB02_PeerResponsesAreBounded/limit-is-inclusive (0.00s)
+=== RUN   TestFB02_ConcurrentIfUnchangedCommits
+--- PASS: TestFB02_ConcurrentIfUnchangedCommits (0.03s)
+=== RUN   TestFB02_SnapshotSessionDescribeEqualsFresh
+--- PASS: TestFB02_SnapshotSessionDescribeEqualsFresh (0.04s)
+=== RUN   TestSyncNegotiate_DuplicatedDigestsReportedOnce
+--- PASS: TestSyncNegotiate_DuplicatedDigestsReportedOnce (0.00s)
+=== RUN   TestInspect_TwoKeysIdenticalContent_FullySharedElsewhere
+--- PASS: TestInspect_TwoKeysIdenticalContent_FullySharedElsewhere (0.01s)
+=== RUN   TestInspect_SnapshotPinnedSharing_SurvivesLiveDeletion
+--- PASS: TestInspect_SnapshotPinnedSharing_SurvivesLiveDeletion (0.01s)
+=== RUN   TestRunTransferWorkers_BoundedConcurrency
+=== RUN   TestRunTransferWorkers_BoundedConcurrency/workers=1
+=== RUN   TestRunTransferWorkers_BoundedConcurrency/workers=2
+=== RUN   TestRunTransferWorkers_BoundedConcurrency/workers=4
+=== RUN   TestRunTransferWorkers_BoundedConcurrency/workers=8
+--- PASS: TestRunTransferWorkers_BoundedConcurrency (0.13s)
+    --- PASS: TestRunTransferWorkers_BoundedConcurrency/workers=1 (0.07s)
+    --- PASS: TestRunTransferWorkers_BoundedConcurrency/workers=2 (0.03s)
+    --- PASS: TestRunTransferWorkers_BoundedConcurrency/workers=4 (0.02s)
+    --- PASS: TestRunTransferWorkers_BoundedConcurrency/workers=8 (0.01s)
+=== RUN   TestRunTransferWorkers_CancelOnErrorStopsUnstartedWork
+--- PASS: TestRunTransferWorkers_CancelOnErrorStopsUnstartedWork (0.20s)
+=== RUN   TestRunTransferWorkers_ExternalContextCancellationSkipsEveryItem
+--- PASS: TestRunTransferWorkers_ExternalContextCancellationSkipsEveryItem (0.00s)
+FAIL
+FAIL	zeros3	9.281s
+FAIL

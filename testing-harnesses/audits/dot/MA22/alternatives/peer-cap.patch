@@ -1,0 +1,23 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -43886,7 +43886,19 @@
+ 	if resp.ContentLength > limit {
+ 		return nil, fmt.Errorf("%w (%d > %d bytes)", errPeerResponseTooLarge, resp.ContentLength, limit)
+ 	}
+-	data, err := io.ReadAll(io.LimitReader(resp.Body, limit+1))
++	var data []byte
++	var err error
++	reader := io.LimitReader(resp.Body, limit+1)
++	if hint := resp.ContentLength; hint >= 4096 && hint <= 256<<10 {
++		var buf bytes.Buffer
++		// Reserve a bounded hint plus ReadFrom's small EOF probe. Keep
++		// the same independent byte limit and propagate real read errors.
++		buf.Grow(int(hint) + 512)
++		_, err = buf.ReadFrom(reader)
++		data = buf.Bytes()
++	} else {
++		data, err = io.ReadAll(reader)
++	}
+ 	if err != nil {
+ 		return nil, err
+ 	}

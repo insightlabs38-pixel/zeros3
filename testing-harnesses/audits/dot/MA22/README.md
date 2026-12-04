@@ -1,0 +1,11 @@
+# MA22: exact reachability, sync scanning and response buffering
+
+Qualified DF32 pin 923d85ad260e35c603cdb0a66255267dc7682605, lines 42155–44109 plus noted dependencies. [Review](REVIEW.tsv), [method](METHOD.md), [reproduce](REPRODUCE.md). Five selected changes and five retained alternatives; no files outside audit artifacts changed.
+
+- Reachability keeps only the queried digests in its exact membership table. A 320-unrelated-root native fixture used 662 → 498 KB/op. Inline first roots make the dense projection cheaper as well: at 1,024 queried digests the stacked variant used 1.72 → 1.33 MB/op, 5,355 → 3,593 allocations. It still walks and verifies the same manifests and all four root categories.
+- Native CDC source-file scans now hash each unowned view immediately and return the chunk buffer after the scan. On 6 MiB of real source archive bytes, 6.99 MB → 63 KB/op and paired time −15.8%, with exact boundaries, offsets and full hashes.
+- One-worker mode keeps the same ordered results and stops before admitting another canceled callback. For 512 no-I/O tasks, 293 → 9.2 µs and 1,030 → 3 allocations. The isolated worker change alone did not establish a signed-transfer timing win.
+- Peer-body buffer reservations now follow observed progress; even the 4 KiB read scratch starts from a 512-byte probe. A complete 256 KiB response used 630 → 486 KB/op. A short 111-byte body advertising 256 KiB used 712 B, versus 600 B stock and 270 KB in the first unselected arm. Actual read limits, body bytes and IO errors are unchanged.
+- The combined patch reduced allocations from 5.29 to 4.38 MB per 24 verified signed downloads at one worker; the four-worker run was 5.38 to 4.46 MB. Wall timings varied too widely to claim a service speedup.
+
+The alternative snapshot UUID slab cut retained heap 16.78 → 15.21 MB across eight 16,384-entry indexes, but construction used 37.5% more bytes/op and was ~13.6% slower at that size. It and the v1 negotiation digest alternative are not selected. 43 baseline and 45 selected native checks passed in normal runs. A narrower race rerun passed 32 checks after the initial aggregate-allocation threshold failed only on the unchanged unknown-length arm. Standalone build passed. 13 checks passed with MA17–MA22 combined.

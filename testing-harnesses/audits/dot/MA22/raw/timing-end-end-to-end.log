@@ -1,0 +1,40 @@
+
+### end-end-to-end.0.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22WorkerLoopback/1-4 	      27	   7447844 ns/op	 199.53 MB/s	 4380453 B/op	    5600 allocs/op
+BenchmarkMA22WorkerLoopback/4-4 	      73	   2882064 ns/op	 515.63 MB/s	 4463066 B/op	    5943 allocs/op
+PASS
+
+### end-end-to-end.1.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22WorkerLoopback/1-4 	      20	  12323741 ns/op	 120.59 MB/s	 4382425 B/op	    5609 allocs/op
+BenchmarkMA22WorkerLoopback/4-4 	       8	  25020599 ns/op	  59.39 MB/s	 4446941 B/op	    5867 allocs/op
+PASS
+
+### end-end-to-end.2.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22WorkerLoopback/1-4 	      27	   8152258 ns/op	 182.29 MB/s	 4381168 B/op	    5600 allocs/op
+BenchmarkMA22WorkerLoopback/4-4 	      73	   2911508 ns/op	 510.42 MB/s	 4462025 B/op	    5942 allocs/op
+PASS
+
+### end-end-to-end.3.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22WorkerLoopback/1-4 	      32	   6501961 ns/op	 228.56 MB/s	 4380598 B/op	    5598 allocs/op
+BenchmarkMA22WorkerLoopback/4-4 	      82	   2664071 ns/op	 557.82 MB/s	 4462608 B/op	    5942 allocs/op
+PASS
+
+### end-end-to-end.4.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22WorkerLoopback/1-4 	      32	   6382132 ns/op	 232.85 MB/s	 4380775 B/op	    5598 allocs/op
+BenchmarkMA22WorkerLoopback/4-4 	      74	   2715918 ns/op	 547.17 MB/s	 4464962 B/op	    5945 allocs/op
+PASS

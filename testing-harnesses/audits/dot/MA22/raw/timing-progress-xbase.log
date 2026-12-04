@@ -1,0 +1,55 @@
+
+### progress-xbase.0.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22PeerShaped/8192/8192-4         	   28435	      5338 ns/op	   17624 B/op	      13 allocs/op
+BenchmarkMA22PeerShaped/65536/65536-4       	    6919	     36648 ns/op	  138200 B/op	      19 allocs/op
+BenchmarkMA22PeerShaped/262144/262144-4     	     100	   2073514 ns/op	  629722 B/op	      23 allocs/op
+BenchmarkMA22PeerShaped/262144/111-4        	  365617	       377.8 ns/op	     600 B/op	       4 allocs/op
+BenchmarkMA22PeerShaped/262144/4096-4       	   34675	      4180 ns/op	   10456 B/op	      12 allocs/op
+PASS
+
+### progress-xbase.1.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22PeerShaped/8192/8192-4         	   35650	      4206 ns/op	   17624 B/op	      13 allocs/op
+BenchmarkMA22PeerShaped/65536/65536-4       	    5788	     27214 ns/op	  138200 B/op	      19 allocs/op
+BenchmarkMA22PeerShaped/262144/262144-4     	    1101	    120884 ns/op	  629723 B/op	      23 allocs/op
+BenchmarkMA22PeerShaped/262144/111-4        	  714637	       199.9 ns/op	     600 B/op	       4 allocs/op
+BenchmarkMA22PeerShaped/262144/4096-4       	   62163	      3211 ns/op	   10456 B/op	      12 allocs/op
+PASS
+
+### progress-xbase.2.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22PeerShaped/8192/8192-4         	    4339	     29689 ns/op	   17626 B/op	      13 allocs/op
+BenchmarkMA22PeerShaped/65536/65536-4       	    4915	     27881 ns/op	  138200 B/op	      19 allocs/op
+BenchmarkMA22PeerShaped/262144/262144-4     	    1170	    155522 ns/op	  629723 B/op	      23 allocs/op
+BenchmarkMA22PeerShaped/262144/111-4        	  465237	       287.0 ns/op	     600 B/op	       4 allocs/op
+BenchmarkMA22PeerShaped/262144/4096-4       	   43926	      3241 ns/op	   10456 B/op	      12 allocs/op
+PASS
+
+### progress-xbase.3.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22PeerShaped/8192/8192-4         	   30580	      5539 ns/op	   17624 B/op	      13 allocs/op
+BenchmarkMA22PeerShaped/65536/65536-4       	    4353	     29501 ns/op	  138200 B/op	      19 allocs/op
+BenchmarkMA22PeerShaped/262144/262144-4     	     627	    602170 ns/op	  629722 B/op	      23 allocs/op
+BenchmarkMA22PeerShaped/262144/111-4        	  618943	       217.6 ns/op	     600 B/op	       4 allocs/op
+BenchmarkMA22PeerShaped/262144/4096-4       	   41082	      3784 ns/op	   10456 B/op	      12 allocs/op
+PASS
+
+### progress-xbase.4.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22PeerShaped/8192/8192-4         	   28872	      4909 ns/op	   17624 B/op	      13 allocs/op
+BenchmarkMA22PeerShaped/65536/65536-4       	    5127	     28365 ns/op	  138200 B/op	      19 allocs/op
+BenchmarkMA22PeerShaped/262144/262144-4     	    1290	    135409 ns/op	  629724 B/op	      23 allocs/op
+BenchmarkMA22PeerShaped/262144/111-4        	  849428	       222.9 ns/op	     600 B/op	       4 allocs/op
+BenchmarkMA22PeerShaped/262144/4096-4       	   62985	      3490 ns/op	   10456 B/op	      12 allocs/op
+PASS

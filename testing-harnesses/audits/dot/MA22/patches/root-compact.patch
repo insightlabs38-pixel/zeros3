@@ -1,0 +1,70 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -42185,15 +42185,22 @@
+ // action, and this diagnostic function has no destructive action to gate.
+ // A namespace that cannot be enumerated is an error, though: a partial
+ // membership would understate sharing ("reachable elsewhere: false").
+-func (s *Store) computeChunkRootMembership() (map[string]map[rootRef]bool, error) {
+-	membership := map[string]map[rootRef]bool{}
++func (s *Store) computeChunkRootMembership() (map[string]chunkRootMembership, error) {
++	membership := map[string]chunkRootMembership{}
+ 	add := func(root rootRef, sha string) {
+-		m, ok := membership[sha]
+-		if !ok {
+-			m = map[rootRef]bool{}
++		m := membership[sha]
++		switch {
++		case m.first.kind == "":
++			m.first = root
++			membership[sha] = m
++		case m.first == root:
++			// The first occurrence is already represented inline.
++		case m.more != nil:
++			m.more[root] = true
++		default:
++			m.more = map[rootRef]bool{root: true}
+ 			membership[sha] = m
+ 		}
+-		m[root] = true
+ 	}
+ 
+ 	curObjs, err := s.snapshotNamespace()
+@@ -42260,6 +42267,19 @@
+ // least one of those roots is not the queried object's own current root
+ // -- "if this object's root disappeared, would this chunk's bytes still
+ // be reachable through something else."
++// chunkRootMembership keeps the common one-root case inline.
++type chunkRootMembership struct {
++	first rootRef
++	more  map[rootRef]bool
++}
++
++func (m chunkRootMembership) reach(current rootRef) (count int, elsewhere bool) {
++	if m.first.kind == "" {
++		return 0, false
++	}
++	return 1 + len(m.more), m.first != current || len(m.more) > 0
++}
++
+ type chunkReachabilityInfo struct {
+ 	SHA256             string `json:"sha256"`
+ 	Length             int64  `json:"length"`
+@@ -42323,16 +42343,9 @@
+ 			continue
+ 		}
+ 		seen[c.SHA256] = true
+-		roots := membership[c.SHA256]
+-		elsewhere := false
+-		for root := range roots {
+-			if root != currentRoot {
+-				elsewhere = true
+-				break
+-			}
+-		}
++		count, elsewhere := membership[c.SHA256].reach(currentRoot)
+ 		chunks = append(chunks, chunkReachabilityInfo{
+-			SHA256: c.SHA256, Length: c.Length, RootCount: len(roots), ReachableElsewhere: elsewhere,
++			SHA256: c.SHA256, Length: c.Length, RootCount: count, ReachableElsewhere: elsewhere,
+ 		})
+ 	}
+ 

@@ -1,0 +1,35 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -43886,7 +43886,31 @@
+ 	if resp.ContentLength > limit {
+ 		return nil, fmt.Errorf("%w (%d > %d bytes)", errPeerResponseTooLarge, resp.ContentLength, limit)
+ 	}
+-	data, err := io.ReadAll(io.LimitReader(resp.Body, limit+1))
++	r := io.LimitReader(resp.Body, limit+1)
++	var data []byte
++	var err error
++	if resp.ContentLength >= 4096 && resp.ContentLength <= 256<<10 {
++		// A length header alone cannot reserve the large buffer. Require
++		// actual progress first and preserve genuine reader errors.
++		var first [4096]byte
++		n, e := r.Read(first[:])
++		switch {
++		case e == io.EOF:
++			data = bytes.Clone(first[:n])
++		case e != nil:
++			err = e
++		case n < len(first):
++			data, err = io.ReadAll(io.MultiReader(bytes.NewReader(first[:n]), r))
++		default:
++			var out bytes.Buffer
++			out.Grow(int(resp.ContentLength) + 512)
++			out.Write(first[:n])
++			_, err = out.ReadFrom(r)
++			data = out.Bytes()
++		}
++	} else {
++		data, err = io.ReadAll(r)
++	}
+ 	if err != nil {
+ 		return nil, err
+ 	}

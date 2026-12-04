@@ -1,0 +1,42 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -43886,7 +43886,38 @@
+ 	if resp.ContentLength > limit {
+ 		return nil, fmt.Errorf("%w (%d > %d bytes)", errPeerResponseTooLarge, resp.ContentLength, limit)
+ 	}
+-	data, err := io.ReadAll(io.LimitReader(resp.Body, limit+1))
++	r := io.LimitReader(resp.Body, limit+1)
++	var data []byte
++	var err error
++	if resp.ContentLength >= 4096 && resp.ContentLength <= 256<<10 {
++		// Hint a reservation only after at least a quarter of the advertised
++		// body has actually arrived. The independent read limit remains.
++		var block [4096]byte
++		hint := int(resp.ContentLength)
++		for {
++			n, e := r.Read(block[:])
++			if n != 0 {
++				want := len(data) + n
++				if want > cap(data) && hint >= want && (hint+3)/4 <= want {
++					next := make([]byte, len(data), hint)
++					copy(next, data)
++					data = next
++				}
++				data = append(data, block[:n]...)
++			}
++			if e != nil {
++				if e != io.EOF {
++					err = e
++				}
++				break
++			}
++		}
++		if data == nil {
++			data = []byte{}
++		}
++	} else {
++		data, err = io.ReadAll(r)
++	}
+ 	if err != nil {
+ 		return nil, err
+ 	}

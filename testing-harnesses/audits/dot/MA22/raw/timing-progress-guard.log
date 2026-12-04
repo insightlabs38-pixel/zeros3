@@ -1,0 +1,55 @@
+
+### progress-guard.0.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22PeerShaped/8192/8192-4         	   41062	      3371 ns/op	   13656 B/op	       5 allocs/op
+BenchmarkMA22PeerShaped/65536/65536-4       	   11420	     13061 ns/op	   77912 B/op	       5 allocs/op
+BenchmarkMA22PeerShaped/262144/262144-4     	    3006	     50761 ns/op	  274522 B/op	       5 allocs/op
+BenchmarkMA22PeerShaped/262144/111-4        	  113354	      1305 ns/op	    4800 B/op	       8 allocs/op
+BenchmarkMA22PeerShaped/262144/4096-4       	    3223	     43613 ns/op	  274522 B/op	       5 allocs/op
+PASS
+
+### progress-guard.1.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22PeerShaped/8192/8192-4         	   43348	      3423 ns/op	   13656 B/op	       5 allocs/op
+BenchmarkMA22PeerShaped/65536/65536-4       	    9987	     13419 ns/op	   77912 B/op	       5 allocs/op
+BenchmarkMA22PeerShaped/262144/262144-4     	    2803	     59335 ns/op	  274521 B/op	       5 allocs/op
+BenchmarkMA22PeerShaped/262144/111-4        	  100758	      1499 ns/op	    4800 B/op	       8 allocs/op
+BenchmarkMA22PeerShaped/262144/4096-4       	    2527	     59084 ns/op	  274522 B/op	       5 allocs/op
+PASS
+
+### progress-guard.2.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22PeerShaped/8192/8192-4         	   55776	      2444 ns/op	   13656 B/op	       5 allocs/op
+BenchmarkMA22PeerShaped/65536/65536-4       	   13500	     11269 ns/op	   77912 B/op	       5 allocs/op
+BenchmarkMA22PeerShaped/262144/262144-4     	    2800	     46906 ns/op	  274522 B/op	       5 allocs/op
+BenchmarkMA22PeerShaped/262144/111-4        	  136834	      1583 ns/op	    4800 B/op	       8 allocs/op
+BenchmarkMA22PeerShaped/262144/4096-4       	    2598	     60197 ns/op	  274521 B/op	       5 allocs/op
+PASS
+
+### progress-guard.3.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22PeerShaped/8192/8192-4         	   54490	      3509 ns/op	   13656 B/op	       5 allocs/op
+BenchmarkMA22PeerShaped/65536/65536-4       	   11623	     13427 ns/op	   77912 B/op	       5 allocs/op
+BenchmarkMA22PeerShaped/262144/262144-4     	    3272	     45561 ns/op	  274522 B/op	       5 allocs/op
+BenchmarkMA22PeerShaped/262144/111-4        	  131253	      1338 ns/op	    4800 B/op	       8 allocs/op
+BenchmarkMA22PeerShaped/262144/4096-4       	    3956	     37964 ns/op	  274521 B/op	       5 allocs/op
+PASS
+
+### progress-guard.4.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22PeerShaped/8192/8192-4         	   42427	      2979 ns/op	   13656 B/op	       5 allocs/op
+BenchmarkMA22PeerShaped/65536/65536-4       	   10000	     15317 ns/op	   77912 B/op	       5 allocs/op
+BenchmarkMA22PeerShaped/262144/262144-4     	    2815	     49622 ns/op	  274521 B/op	       5 allocs/op
+BenchmarkMA22PeerShaped/262144/111-4        	  134906	      1239 ns/op	    4800 B/op	       8 allocs/op
+BenchmarkMA22PeerShaped/262144/4096-4       	    2654	     56759 ns/op	  274522 B/op	       5 allocs/op
+PASS

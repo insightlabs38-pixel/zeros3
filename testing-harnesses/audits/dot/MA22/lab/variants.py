@@ -113,6 +113,14 @@ if 'peer-cap' in modes:
 if 'peer-guard' in modes:
     fn='func readPeerBody'
     fpatch(fn,'data, err := io.ReadAll(io.LimitReader(resp.Body, limit+1))','r := io.LimitReader(resp.Body, limit+1)\n\tvar data []byte\n\tvar err error\n\tif resp.ContentLength >= 4096 && resp.ContentLength <= 256<<10 {\n\t\t// A length header alone cannot reserve the large buffer. Require\n\t\t// actual progress first and preserve genuine reader errors.\n\t\tvar first [4096]byte\n\t\tn, e := r.Read(first[:])\n\t\tswitch {\n\t\tcase e == io.EOF:\n\t\t\tdata = bytes.Clone(first[:n])\n\t\tcase e != nil:\n\t\t\terr = e\n\t\tcase n < len(first):\n\t\t\tdata, err = io.ReadAll(io.MultiReader(bytes.NewReader(first[:n]), r))\n\t\tdefault:\n\t\t\tvar out bytes.Buffer\n\t\t\tout.Grow(int(resp.ContentLength) + 512)\n\t\t\tout.Write(first[:n])\n\t\t\t_, err = out.ReadFrom(r)\n\t\t\tdata = out.Bytes()\n\t\t}\n\t} else {\n\t\tdata, err = io.ReadAll(r)\n\t}')
+if 'peer-progress' in modes or 'peer-small' in modes:
+    fn='func readPeerBody'
+    fpatch(fn,'data, err := io.ReadAll(io.LimitReader(resp.Body, limit+1))','r := io.LimitReader(resp.Body, limit+1)\n\tvar data []byte\n\tvar err error\n\tif resp.ContentLength >= 4096 && resp.ContentLength <= 256<<10 {\n\t\t// Hint a reservation only after at least a quarter of the advertised\n\t\t// body has actually arrived. The independent read limit remains.\n\t\tvar block [4096]byte\n\t\thint := int(resp.ContentLength)\n\t\tfor {\n\t\t\tn, e := r.Read(block[:])\n\t\t\tif n != 0 {\n\t\t\t\twant := len(data) + n\n\t\t\t\tif want > cap(data) && hint >= want && (hint+3)/4 <= want {\n\t\t\t\t\tnext := make([]byte, len(data), hint)\n\t\t\t\t\tcopy(next, data)\n\t\t\t\t\tdata = next\n\t\t\t\t}\n\t\t\t\tdata = append(data, block[:n]...)\n\t\t\t}\n\t\t\tif e != nil {\n\t\t\t\tif e != io.EOF {\n\t\t\t\t\terr = e\n\t\t\t\t}\n\t\t\t\tbreak\n\t\t\t}\n\t\t}\n\t\tif data == nil {\n\t\t\tdata = []byte{}\n\t\t}\n\t} else {\n\t\tdata, err = io.ReadAll(r)\n\t}')
+if 'peer-small' in modes:
+    fn='func readPeerBody'
+    fpatch(fn,'var block [4096]byte','var probe [512]byte\n\t\tblock := probe[:]')
+    fpatch(fn,'r.Read(block[:])','r.Read(block)')
+    fpatch(fn,'\n\t\t}\n\t\tif data == nil {','\n\t\t\tif len(data) >= len(probe) && len(block) == len(probe) {\n\t\t\t\tblock = make([]byte, 4096)\n\t\t\t}\n\t\t}\n\t\tif data == nil {')
 if 'snapshot-uuid' in modes:
     fn='func newSnapshotIndex'
     fpatch(fn,'for i, e := range d.Entries {','''var manifestIDs strings.Builder

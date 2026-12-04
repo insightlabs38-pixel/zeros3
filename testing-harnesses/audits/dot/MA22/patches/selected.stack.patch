@@ -1,0 +1,171 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -42185,15 +42185,25 @@
+ // action, and this diagnostic function has no destructive action to gate.
+ // A namespace that cannot be enumerated is an error, though: a partial
+ // membership would understate sharing ("reachable elsewhere: false").
+-func (s *Store) computeChunkRootMembership() (map[string]map[rootRef]bool, error) {
+-	membership := map[string]map[rootRef]bool{}
++func (s *Store) computeChunkRootMembership(wanted map[string]bool) (map[string]chunkRootMembership, error) {
++	membership := map[string]chunkRootMembership{}
+ 	add := func(root rootRef, sha string) {
+-		m, ok := membership[sha]
+-		if !ok {
+-			m = map[rootRef]bool{}
++		if !wanted[sha] {
++			return
++		}
++		m := membership[sha]
++		switch {
++		case m.first.kind == "":
++			m.first = root
++			membership[sha] = m
++		case m.first == root:
++			// The first occurrence is already represented inline.
++		case m.more != nil:
++			m.more[root] = true
++		default:
++			m.more = map[rootRef]bool{root: true}
+ 			membership[sha] = m
+ 		}
+-		m[root] = true
+ 	}
+ 
+ 	curObjs, err := s.snapshotNamespace()
+@@ -42260,6 +42270,19 @@
+ // least one of those roots is not the queried object's own current root
+ // -- "if this object's root disappeared, would this chunk's bytes still
+ // be reachable through something else."
++// chunkRootMembership keeps the common one-root case inline.
++type chunkRootMembership struct {
++	first rootRef
++	more  map[rootRef]bool
++}
++
++func (m chunkRootMembership) reach(current rootRef) (count int, elsewhere bool) {
++	if m.first.kind == "" {
++		return 0, false
++	}
++	return 1 + len(m.more), m.first != current || len(m.more) > 0
++}
++
+ type chunkReachabilityInfo struct {
+ 	SHA256             string `json:"sha256"`
+ 	Length             int64  `json:"length"`
+@@ -42309,30 +42332,27 @@
+ 		return
+ 	}
+ 
+-	membership, err := srv.store.computeChunkRootMembership()
++	wanted := make(map[string]bool, len(man.Chunks))
++	for _, c := range man.Chunks {
++		wanted[c.SHA256] = true
++	}
++	membership, err := srv.store.computeChunkRootMembership(wanted)
+ 	if err != nil {
+ 		writeSyncError(w, http.StatusInternalServerError, "InternalError", err.Error())
+ 		return
+ 	}
+ 	currentRoot := rootRef{"current", bucket + "/" + key}
+ 
+-	seen := make(map[string]bool, len(man.Chunks))
++	// Clear each target on first emission to retain manifest order.
+ 	chunks := make([]chunkReachabilityInfo, 0, len(man.Chunks))
+ 	for _, c := range man.Chunks {
+-		if seen[c.SHA256] {
++		if !wanted[c.SHA256] {
+ 			continue
+ 		}
+-		seen[c.SHA256] = true
+-		roots := membership[c.SHA256]
+-		elsewhere := false
+-		for root := range roots {
+-			if root != currentRoot {
+-				elsewhere = true
+-				break
+-			}
+-		}
++		delete(wanted, c.SHA256)
++		count, elsewhere := membership[c.SHA256].reach(currentRoot)
+ 		chunks = append(chunks, chunkReachabilityInfo{
+-			SHA256: c.SHA256, Length: c.Length, RootCount: len(roots), ReachableElsewhere: elsewhere,
++			SHA256: c.SHA256, Length: c.Length, RootCount: count, ReachableElsewhere: elsewhere,
+ 		})
+ 	}
+ 
+@@ -43742,6 +43762,19 @@
+ 		return results
+ 	}
+ 
++	if workers == 1 {
++		for i, item := range items {
++			err := runCtx.Err()
++			if err == nil {
++				err = item.Do(runCtx)
++				if err != nil && cancelOnError {
++					cancel()
++				}
++			}
++			results[i] = transferOutcome{SHA256: item.SHA256, Length: item.Length, Err: err}
++		}
++		return results
++	}
+ 	sem := make(chan struct{}, workers)
+ 	var wg sync.WaitGroup
+ 	for i, item := range items {
+@@ -43886,7 +43919,42 @@
+ 	if resp.ContentLength > limit {
+ 		return nil, fmt.Errorf("%w (%d > %d bytes)", errPeerResponseTooLarge, resp.ContentLength, limit)
+ 	}
+-	data, err := io.ReadAll(io.LimitReader(resp.Body, limit+1))
++	r := io.LimitReader(resp.Body, limit+1)
++	var data []byte
++	var err error
++	if resp.ContentLength >= 4096 && resp.ContentLength <= 256<<10 {
++		// Hint a reservation only after at least a quarter of the advertised
++		// body has actually arrived. The independent read limit remains.
++		var probe [512]byte
++		block := probe[:]
++		hint := int(resp.ContentLength)
++		for {
++			n, e := r.Read(block)
++			if n != 0 {
++				want := len(data) + n
++				if want > cap(data) && hint >= want && (hint+3)/4 <= want {
++					next := make([]byte, len(data), hint)
++					copy(next, data)
++					data = next
++				}
++				data = append(data, block[:n]...)
++			}
++			if e != nil {
++				if e != io.EOF {
++					err = e
++				}
++				break
++			}
++			if len(data) >= len(probe) && len(block) == len(probe) {
++				block = make([]byte, 4096)
++			}
++		}
++		if data == nil {
++			data = []byte{}
++		}
++	} else {
++		data, err = io.ReadAll(r)
++	}
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -44087,9 +44155,10 @@
+ 	}
+ 	defer f.Close()
+ 	c := newCDCChunker(f)
++	defer c.release()
+ 	var offset int64
+ 	for {
+-		chunk, err := c.next()
++		chunk, err := c.nextView()
+ 		if err == io.EOF {
+ 			break
+ 		}

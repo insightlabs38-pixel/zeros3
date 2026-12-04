@@ -1,0 +1,14 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -44087,9 +44087,10 @@
+ 	}
+ 	defer f.Close()
+ 	c := newCDCChunker(f)
++	defer c.release()
+ 	var offset int64
+ 	for {
+-		chunk, err := c.next()
++		chunk, err := c.nextView()
+ 		if err == io.EOF {
+ 			break
+ 		}

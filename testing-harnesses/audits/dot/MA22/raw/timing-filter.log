@@ -1,0 +1,40 @@
+
+### filter.0.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22Roots/48-4         	     300	    351411 ns/op	   74533 B/op	     636 allocs/op
+BenchmarkMA22Roots/320-4        	      50	   2227548 ns/op	  498184 B/op	    4360 allocs/op
+PASS
+
+### filter.1.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22Roots/48-4         	     325	    333447 ns/op	   74866 B/op	     644 allocs/op
+BenchmarkMA22Roots/320-4        	      51	   2024230 ns/op	  498211 B/op	    4360 allocs/op
+PASS
+
+### filter.2.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22Roots/48-4         	     331	    317188 ns/op	   73848 B/op	     627 allocs/op
+BenchmarkMA22Roots/320-4        	      51	   2089095 ns/op	  497960 B/op	    4356 allocs/op
+PASS
+
+### filter.3.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22Roots/48-4         	     312	    364888 ns/op	   74185 B/op	     627 allocs/op
+BenchmarkMA22Roots/320-4        	      43	   2426783 ns/op	  498241 B/op	    4365 allocs/op
+PASS
+
+### filter.4.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA22Roots/48-4         	     290	    349590 ns/op	   74446 B/op	     639 allocs/op
+BenchmarkMA22Roots/320-4        	      46	   2433837 ns/op	  498601 B/op	    4359 allocs/op
+PASS

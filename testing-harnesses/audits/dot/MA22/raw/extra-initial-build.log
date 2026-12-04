@@ -1,0 +1,4 @@
+# command-line-arguments [command-line-arguments.test]
+./extra_test.go:73:61: not enough arguments in call to cfg.signAndDo
+	have (context.Context, string, string, nil)
+	want (context.Context, string, string, []byte, map[string]string)

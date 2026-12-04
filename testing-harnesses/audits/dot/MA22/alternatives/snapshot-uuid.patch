@@ -1,0 +1,24 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -43267,12 +43267,20 @@
+ 	// Two string headers, one digest and one 36-byte UUID (a 48-byte
+ 	// allocation) per entry, plus the key bytes.
+ 	ix.cost = int64(len(d.Entries)) * (16 + 16 + 32 + 48)
++	var manifestIDs strings.Builder
++	maxIDBytes := 0
++	for _, e := range d.Entries {
++		maxIDBytes += len(e.ManifestUUID)
++	}
++	manifestIDs.Grow(maxIDBytes)
+ 	for i, e := range d.Entries {
+ 		sum, err := decodeHexSHA256(e.ManifestSHA256)
+ 		if err != nil {
+ 			return nil, fmt.Errorf("%w: entry %q has a malformed manifest_sha256", errSnapshotCorrupt, e.Key)
+ 		}
+-		ix.keys[i], ix.mans[i], ix.sums[i] = e.Key, e.ManifestUUID, sum
++		start := manifestIDs.Len()
++		manifestIDs.WriteString(e.ManifestUUID)
++		ix.keys[i], ix.mans[i], ix.sums[i] = e.Key, manifestIDs.String()[start:], sum
+ 		ix.cost += int64(len(e.Key))
+ 	}
+ 	return ix, nil
