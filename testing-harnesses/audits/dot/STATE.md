@@ -6,5 +6,5 @@
 - Upstream DF33 heartbeat 2752609 is active and has the same tree as DF32 close; do not treat it as a qualified source pin.
 - Lease MA22/b87fed0b0eca4663; opened 2026-12-04T08:45:59+00:00; expires 2026-12-04T09:30:59+00:00. DF32 qualified pin remains current; active upstream and Duet are not touched.
 - Last completed: LR12. Seven full PDFs and signed tests isolated exact warm-roster savings. No protocol default changed.
-- Next: MA22 DF32 lines 42155–44109 if pin unchanged. Review all root membership, sync negotiation/commit, transport and local-file scan paths.
+- Next: MA22 isolate root memory, safe read hints and retained snapshot results; qualify selected native stack.
 - Publish only to audit/dot by connector; verify exact author and committer and expected-parent non-force fast-forward.
