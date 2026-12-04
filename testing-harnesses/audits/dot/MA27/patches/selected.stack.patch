@@ -1,0 +1,209 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -53012,24 +53012,8 @@
+ 		if m.TotalLength != e.size || m.ETag != e.etag || m.ContentType != e.contentType {
+ 			return errors.New("legacy copy source manifest disagrees with its namespace root")
+ 		}
+-		h := sha256.New()
+-		for _, chunk := range m.Chunks {
+-			// The exact reference was parsed and validated by readBundleManifest.
+-			sum, _ := decodeHexSHA256(chunk.SHA256)
+-			body, err := s.casRead(sum)
+-			if err != nil {
+-				return err
+-			}
+-			if int64(len(body)) != chunk.Length {
+-				return errors.New("legacy copy chunk length differs from its manifest")
+-			}
+-			h.Write(body)
+-			if _, err := dst.casWrite(body); err != nil {
+-				return err
+-			}
+-		}
+-		if hex.EncodeToString(h.Sum(nil)) != m.ObjectSHA256 {
+-			return errors.New("legacy copy source whole-object SHA-256 mismatch")
++		if err := s.copyLegacyChunks(dst, m); err != nil {
++			return err
+ 		}
+ 		m.VerifiedIngest = false // omit the research provenance in a legacy copy
+ 		id, digest, err := dst.publishManifest(m)
+@@ -53043,6 +53027,34 @@
+ 	return view.err
+ }
+ 
++// Copy into the private destination by a bounded batch. The source still
++// verifies every chunk and the complete object. The destination batch
++// finishes before the caller publishes the manifest or namespace entry.
++func (s *Store) copyLegacyChunks(dst *Store, m manifestV1) error {
++	batch := dst.newCASBatch()
++	defer batch.Abort()
++	h := sha256.New()
++	for _, chunk := range m.Chunks {
++		// The exact reference was parsed and validated by readBundleManifest.
++		sum, _ := decodeHexSHA256(chunk.SHA256)
++		body, err := s.casRead(sum)
++		if err != nil {
++			return err
++		}
++		if int64(len(body)) != chunk.Length {
++			return errors.New("legacy copy chunk length differs from its manifest")
++		}
++		h.Write(body)
++		if _, err := batch.add(sum, body); err != nil {
++			return err
++		}
++	}
++	if hex.EncodeToString(h.Sum(nil)) != m.ObjectSHA256 {
++		return errors.New("legacy copy source whole-object SHA-256 mismatch")
++	}
++	return batch.Flush()
++}
++
+ func runLegacyCopy(args []string) {
+ 	fs := flag.NewFlagSet("legacy-copy", flag.ExitOnError)
+ 	root := fs.String("store", "./zeros3-data", "path to the offline source store")
+@@ -54056,6 +54068,18 @@
+ 
+ // bundleManifestRefs returns the descriptor's unique manifests in UUID
+ // order, rejecting one UUID claimed with two different hashes.
++// Fixed-width bundle digests normally decode directly into their value.
++// Route noncanonical lengths and bad hex through the shared diagnostic.
++func decodeBundleSHA256(s string) ([32]byte, error) {
++	var out [32]byte
++	if len(s) == sha256.Size*2 {
++		if _, err := hex.Decode(out[:], []byte(s)); err == nil {
++			return out, nil
++		}
++	}
++	return decodeHexSHA256(s)
++}
++
+ func bundleManifestRefs(d snapshotDescriptorV1) ([]bundleManifestRef, error) {
+ 	seen := make(map[string]string, len(d.Entries))
+ 	for _, e := range d.Entries {
+@@ -54069,7 +54093,7 @@
+ 	}
+ 	refs := make([]bundleManifestRef, 0, len(seen))
+ 	for id, h := range seen {
+-		sum, err := decodeHexSHA256(h)
++		sum, err := decodeBundleSHA256(h)
+ 		if err != nil {
+ 			return nil, bundleErr("manifest %s: %v", id, err)
+ 		}
+@@ -54090,26 +54114,30 @@
+ 	if err := unmarshalManifest(data, &m); err != nil {
+ 		return m, bundleErr("manifest %s is malformed: %v", uuid, err)
+ 	}
++	return m, validateBundleManifestFields(uuid, m)
++}
++
++func validateBundleManifestFields(uuid string, m manifestV1) error {
+ 	if m.ManifestFormatVersion != manifestFormatVersion || m.CDCFormatVersion != cdcFormatVersion || m.HashAlgorithm != "sha256" {
+-		return m, bundleErr("manifest %s declares an unsupported format/CDC/hash version", uuid)
++		return bundleErr("manifest %s declares an unsupported format/CDC/hash version", uuid)
+ 	}
+ 	if m.ManifestUUID != uuid {
+-		return m, bundleErr("manifest record %s contains manifest %s", uuid, m.ManifestUUID)
++		return bundleErr("manifest record %s contains manifest %s", uuid, m.ManifestUUID)
+ 	}
+ 	var sum int64
+ 	for _, c := range m.Chunks {
+-		if _, err := decodeHexSHA256(c.SHA256); err != nil {
+-			return m, bundleErr("manifest %s: chunk reference %q is malformed", uuid, c.SHA256)
++		if _, err := decodeBundleSHA256(c.SHA256); err != nil {
++			return bundleErr("manifest %s: chunk reference %q is malformed", uuid, c.SHA256)
+ 		}
+ 		if c.Length < 1 || c.Length > cdcMaxChunkSize {
+-			return m, bundleErr("manifest %s: chunk length %d is outside CDC bounds", uuid, c.Length)
++			return bundleErr("manifest %s: chunk length %d is outside CDC bounds", uuid, c.Length)
+ 		}
+ 		sum += c.Length
+ 	}
+ 	if sum != m.TotalLength {
+-		return m, bundleErr("manifest %s: chunk lengths sum to %d, want total_length %d", uuid, sum, m.TotalLength)
++		return bundleErr("manifest %s: chunk lengths sum to %d, want total_length %d", uuid, sum, m.TotalLength)
+ 	}
+-	return m, nil
++	return nil
+ }
+ 
+ func appendManifestChunks(plan []bundleChunkDesc, m manifestV1) ([]bundleChunkDesc, error) {
+@@ -54117,7 +54145,7 @@
+ 		return nil, bundleErr("snapshot references more than %d chunk occurrences", maxBundleChunkOccurrences)
+ 	}
+ 	for _, c := range m.Chunks {
+-		sum, _ := decodeHexSHA256(c.SHA256)
++		sum, _ := decodeBundleSHA256(c.SHA256)
+ 		plan = append(plan, bundleChunkDesc{sha: sum, length: uint32(c.Length)})
+ 	}
+ 	return plan, nil
+@@ -54211,7 +54239,10 @@
+ 	if len(data) > maxBundleManifest {
+ 		return nil, m, bundleErr("manifest %s of %d bytes is too large for a bundle", r.uuid, len(data))
+ 	}
+-	if _, err := parseBundleManifest(r.uuid, data, r.sha); err != nil {
++	if sha256.Sum256(data) != r.sha {
++		return nil, m, bundleErr("manifest %s does not match its recorded sha256", r.uuid)
++	}
++	if err := validateBundleManifestFields(r.uuid, m); err != nil {
+ 		return nil, m, err
+ 	}
+ 	return data, m, nil
+@@ -54266,15 +54297,27 @@
+ }
+ 
+ // writeBundleManifestRecords writes refs' manifest records (UUID order),
+-// re-reading and re-validating each manifest. Full and delta bundles share
+-// this identical section.
++// re-reading the exact bytes verified by the snapshot planner. Both callers
++// supply only refs from a completed plan (the changes-only delta uses a subset).
++// The digest is still checked against the newly read bytes before any write.
+ func (s *Store) writeBundleManifestRecords(w io.Writer, refs []bundleManifestRef) error {
++	rec := make([]byte, bundleManifestHdr)
+ 	for _, r := range refs {
+-		data, _, err := s.readBundleManifest(r)
++		data, err := s.loadManifestBytes(r.uuid, r.sha)
+ 		if err != nil {
+-			return err
++			return fmt.Errorf("%w: %v", errManifestUnavailable, err)
++		}
++		if len(data) > maxBundleManifest || sha256.Sum256(data) != r.sha {
++			// Preserve the original diagnostic precedence using these same bytes.
++			var m manifestV1
++			if e := unmarshalManifest(data, &m); e != nil {
++				return fmt.Errorf("%w: manifest %s is corrupt: %v", errManifestUnavailable, r.uuid, e)
++			}
++			if len(data) > maxBundleManifest {
++				return bundleErr("manifest %s of %d bytes is too large for a bundle", r.uuid, len(data))
++			}
++			return bundleErr("manifest %s does not match its recorded sha256", r.uuid)
+ 		}
+-		rec := make([]byte, bundleManifestHdr)
+ 		copy(rec, r.uuid)
+ 		copy(rec[36:], r.sha[:])
+ 		binary.BigEndian.PutUint32(rec[68:], uint32(len(data)))
+@@ -54319,6 +54362,7 @@
+ 		return BundleStats{}, err
+ 	}
+ 	comp := newCompressor(compress)
++	rec := make([]byte, bundleChunkHdr)
+ 	for _, c := range plan {
+ 		data, _, err := s.casReadOrVirtual(c.sha)
+ 		if err != nil {
+@@ -54328,7 +54372,6 @@
+ 			return BundleStats{}, bundleErr("chunk %x is %d bytes in the store but %d in its manifest", c.sha, len(data), c.length)
+ 		}
+ 		payload, codec := comp.encode(data)
+-		rec := make([]byte, bundleChunkHdr)
+ 		copy(rec, c.sha[:])
+ 		binary.BigEndian.PutUint32(rec[32:], c.length)
+ 		binary.BigEndian.PutUint32(rec[36:], uint32(len(payload)))
+@@ -54399,7 +54442,7 @@
+ 			os.Remove(tmp.Name())
+ 		}
+ 	}()
+-	bw := bufio.NewWriterSize(tmp, 1<<20)
++	bw := bufio.NewWriterSize(tmp, 128<<10)
+ 	if st, err = write(bw); err != nil {
+ 		return BundleStats{}, err
+ 	}

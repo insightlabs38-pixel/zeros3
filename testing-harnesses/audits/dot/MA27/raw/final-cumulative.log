@@ -1,0 +1,57 @@
+=== RUN   TestMA27Cursor
+--- PASS: TestMA27Cursor (0.01s)
+=== RUN   TestMA27LegacyCopy
+--- PASS: TestMA27LegacyCopy (0.04s)
+=== RUN   TestMA27Wire
+=== RUN   TestMA27Wire/tiny
+WIRE tiny full false 12933 2c252243df5a6443bb83ee2a1146f75bc19a41af0daab2d24e779c0ccaffbfb4 9 9 4392
+WIRE tiny delta false 9609 5360fc42d2a17555619b884fae8673d52d0455732232130b8c76749f1150f8e4 9 9 976
+WIRE tiny changes false 3401 b384ce96c1bb3139d25a3040d43a9f27f8f33d805541db81339302c0ad33b6a1 9 9 976
+WIRE tiny full true 12356 736e2abd66ea6257dc08db9d308c010e3045ea829376cf881d81f634e2aa9afa 9 9 3815
+WIRE tiny delta true 9478 8ebf910845e189ec192cf4410bdfeeb885fb9b6e9910a7f54bca19f16ae75902 9 9 845
+WIRE tiny changes true 3270 07eb6438bb33f66f08bb41729870dfbb4e1771262a657e0085ac100f50115a65 9 9 845
+=== RUN   TestMA27Wire/catalog
+WIRE catalog full false 433555 b9eaf6da112998bc63849c106a99c953e424c84af845fd8bab015a8a3e2c9d89 257 257 197376
+WIRE catalog delta false 237807 185140d86444ded92c559c9e597a99a89badc5bc264dde184499638b8c0e912d 257 257 1536
+WIRE catalog changes false 3967 4e82c7fa667cd6048a2b72fdcb743ae9c5ec7eb64f26048513adc6f1d4282251 257 257 1536
+WIRE catalog full true 385347 1e2af4fa33470b452aed60ff214c3db3914ceff3067ac899d6e87cb5d9770485 257 257 149168
+WIRE catalog delta true 237434 78b7920b6aab728784b977f5da9075bd761995718ca0a385de3b4f2f99e88c4b 257 257 1163
+WIRE catalog changes true 3594 e7362ae1fe0c12ddde4dc47d29b0a1a7b22f7f2c669b1117b7092b192a627e7e 257 257 1163
+=== RUN   TestMA27Wire/shared
+WIRE shared full false 1679902 1983d7949a1ebfe184d2547c1c0d101a3fea6ba25355579fe3c2357b9d8ea9c8 313 18 1572864
+WIRE shared delta false 631418 f81b037031e0cd8193816f1b79be037519f1f0ed265d83a651f51cb9e5b8ab60 313 18 524288
+WIRE shared changes false 527139 8b500f68b2799096eb40b1a66994a5e631c5b1c6981ccd68f0c87562f4dd5c7b 313 18 524288
+WIRE shared full true 1085204 2a5e3a3207636e65de391545bc97ba6ed1213c1dc09e5e057ca2776938f4c44f 313 18 978166
+WIRE shared delta true 433058 19d5d9aab40b173e3c1827d33f5438c4cdb614695ec2683914e20c9f292b802e 313 18 325928
+WIRE shared changes true 328779 415fe6029c07c1f8f0aab7e2243f88d64703d72a9f888db200791472640d3b33 313 18 325928
+=== RUN   TestMA27Wire/distinct
+WIRE distinct full false 25552705 6908af3a804772bc80a51d14af27e7c1cf4726f45bfaa72cb63dff9245b78a1a 355 355 25427968
+WIRE distinct delta false 649117 f76368eda6a46c66f9ba8b59b76e51574f932f61648d431098dab783712b5b5a 355 355 524288
+WIRE distinct changes false 527138 4d8be05a7acd1701bd41cbd53dd29487232d8f4bf35c5d16db9f8d0d6eea5a17 355 355 524288
+WIRE distinct full true 15942915 0a6c109263930953ca2755e135a9358e2569777e49c1b27035e3ccde210c2bee 355 355 15818178
+WIRE distinct delta true 450757 9340050d6ce953b78fdbde04a810aa89f2c574d15c02bb9263e30cfa4f94eb96 355 355 325928
+WIRE distinct changes true 328778 7e9a695d0b6af07b716353ca70850c3fc62f6470cc064b32bfb0d7c46d93769e 355 355 325928
+=== RUN   TestMA27Wire/large
+WIRE large full false 4759355 8257020721f77c944bc5511ed90f04c86852e34e5e0922397efd640c4a9c5bdb 201 47 4718592
+WIRE large delta false 1613719 eca488ca76a7c0ee824717b278c65ee879438007c18d7beaee3f218387bfb6f7 201 47 1572864
+WIRE large changes false 1577059 d36e7f5a4031bce041a72e0f5d9ae04253be7723844765037411d54e301f926f 201 47 1572864
+WIRE large full true 2975238 d5879e693571cc4cd64c24c658829e73c162caab031866d57831bd44b44e8b3d 201 47 2934475
+WIRE large delta true 1018888 3aee9c84ea259b17cde91bc8d3a62fa5dcadb5ea03ea282e298b4add4ca52e03 201 47 978033
+WIRE large changes true 982228 3f68356bd563dd3666eb589c2e73dbe388091d6e6e500adb60940704b32af16b 201 47 978033
+--- PASS: TestMA27Wire (1.06s)
+    --- PASS: TestMA27Wire/tiny (0.01s)
+    --- PASS: TestMA27Wire/catalog (0.06s)
+    --- PASS: TestMA27Wire/shared (0.09s)
+    --- PASS: TestMA27Wire/distinct (0.71s)
+    --- PASS: TestMA27Wire/large (0.19s)
+=== RUN   TestNamespaceCheckpointMatchesHistoryMultipartAndTail
+--- PASS: TestNamespaceCheckpointMatchesHistoryMultipartAndTail (0.01s)
+=== RUN   TestFB11DeltaChangesOnly
+    zeros3_fb11_delta_test.go:121: 512-key v1 delta=445337 bytes, v2=2419, zero-change=527; changed=3 transferred manifests=2 reused payload refs=510
+--- PASS: TestFB11DeltaChangesOnly (0.14s)
+=== RUN   TestBundle_RoundTripPreservesIdentityAndDeduplicates
+--- PASS: TestBundle_RoundTripPreservesIdentityAndDeduplicates (0.05s)
+=== RUN   TestBundle_ExportIsDeterministicAndAtomic
+--- PASS: TestBundle_ExportIsDeterministicAndAtomic (0.03s)
+PASS
+ok  	zeros3	1.339s
