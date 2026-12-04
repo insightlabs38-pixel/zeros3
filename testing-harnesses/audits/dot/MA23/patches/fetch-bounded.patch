@@ -1,0 +1,31 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -45241,6 +45241,8 @@
+ // during the call), so a stream that dies midway still delivers its verified
+ // prefix; when keep is non-nil the whole verified frame is retained in it,
+ // ready to forward as an upload body.
++var bulkClientReadBuffers = make(chan []byte, maxBulkWorkers)
++
+ func fetchBulkChunks(ctx context.Context, cfg syncClientConfig, descs []syncChunkDescriptor, emit func(i int, data []byte) error, keep *bytes.Buffer) error {
+ 	req, err := encodeBulkDescriptors(bulkKindFetch, descs)
+ 	if err != nil {
+@@ -45265,7 +45267,18 @@
+ 	if int(br.left) != len(descs) || br.total != uint64(bulkDescriptorBytes(descs)) {
+ 		return bulkFramingError("bulk fetch response does not describe the requested %d chunks", len(descs))
+ 	}
+-	scratch := make([]byte, maxSyncChunkBytes)
++	var scratch []byte
++	select {
++	case scratch = <-bulkClientReadBuffers:
++	default:
++		scratch = make([]byte, maxSyncChunkBytes)
++	}
++	defer func() {
++		select {
++		case bulkClientReadBuffers <- scratch:
++		default:
++		}
++	}()
+ 	for i, d := range descs {
+ 		rec, err := br.next(scratch)
+ 		if err != nil {

@@ -1,0 +1,40 @@
+
+### sparse-f-work.0.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA23SparseUpload/256-4         	     331	    327539 ns/op	  116445 B/op	    1168 allocs/op
+BenchmarkMA23SparseUpload/4096-4        	      38	   3000400 ns/op	 1622030 B/op	   17516 allocs/op
+PASS
+
+### sparse-f-work.1.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA23SparseUpload/256-4         	     364	    304334 ns/op	  116512 B/op	    1169 allocs/op
+BenchmarkMA23SparseUpload/4096-4        	      39	   2988908 ns/op	 1620045 B/op	   17513 allocs/op
+PASS
+
+### sparse-f-work.2.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA23SparseUpload/256-4         	     100	   1082068 ns/op	  117127 B/op	    1167 allocs/op
+BenchmarkMA23SparseUpload/4096-4        	      32	   3551844 ns/op	 1621714 B/op	   17560 allocs/op
+PASS
+
+### sparse-f-work.3.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA23SparseUpload/256-4         	     301	    356756 ns/op	  117131 B/op	    1169 allocs/op
+BenchmarkMA23SparseUpload/4096-4        	      37	   3163620 ns/op	 1613773 B/op	   17521 allocs/op
+PASS
+
+### sparse-f-work.4.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA23SparseUpload/256-4         	     324	    319293 ns/op	  116443 B/op	    1168 allocs/op
+BenchmarkMA23SparseUpload/4096-4        	      36	   3368213 ns/op	 1620844 B/op	   17520 allocs/op
+PASS

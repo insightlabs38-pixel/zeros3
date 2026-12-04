@@ -1,0 +1,65 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -44243,11 +44243,12 @@
+ 		return 0, err
+ 	}
+ 
+-	items := make([]transferWork, 0, len(plan.unique))
++	items := make([]transferWork, 0, min(len(plan.unique), len(missing)))
+ 	for _, d := range plan.unique {
+ 		if !missing[d.SHA256] {
+ 			continue
+ 		}
++		uploadedBytes += d.Length
+ 		items = append(items, transferWork{
+ 			SHA256: d.SHA256,
+ 			Length: d.Length,
+@@ -44274,9 +44275,6 @@
+ 	// transferred -- a pure function of plan/missing, independent of
+ 	// completion order (B1.12), exactly like executeReplicationPlan's own
+ 	// relayedBytes.
+-	for _, item := range items {
+-		uploadedBytes += item.Length
+-	}
+ 	return uploadedBytes, nil
+ }
+ 
+@@ -45312,11 +45310,12 @@
+ func relayBulkChunks(ctx context.Context, workers int, src, dst syncClientConfig, pol bulkPolicy, want []syncChunkDescriptor, who string) error {
+ 	var items []transferWork
+ 	for _, batch := range planBulkBatches(want, pol) {
++		length := bulkDescriptorBytes(batch)
++		size := length + int64(bulkHeaderLen+bulkDescLen*len(batch))
+ 		items = append(items, transferWork{
+ 			SHA256: batch[0].SHA256,
+-			Length: bulkDescriptorBytes(batch),
++			Length: length,
+ 			Do: func(ctx context.Context) error {
+-				size := bulkFrameSize(bulkKindData, batch)
+ 				release, err := bulkBudget.acquire(ctx, size)
+ 				if err != nil {
+ 					return err
+@@ -45356,11 +45355,12 @@
+ 	}
+ 	var items []transferWork
+ 	for _, batch := range planBulkBatches(want, pol) {
++		length := bulkDescriptorBytes(batch)
++		size := length + int64(bulkHeaderLen+bulkDescLen*len(batch))
+ 		items = append(items, transferWork{
+ 			SHA256: batch[0].SHA256,
+-			Length: bulkDescriptorBytes(batch),
++			Length: length,
+ 			Do: func(ctx context.Context) error {
+-				size := bulkFrameSize(bulkKindData, batch)
+ 				release, err := bulkBudget.acquire(ctx, size)
+ 				if err != nil {
+ 					return err
+@@ -45373,7 +45373,7 @@
+ 				defer f.Close()
+ 				buf := getBulkFrame(size)
+ 				defer putBulkFrame(buf)
+-				frame := appendBulkHeader(buf, bulkKindData, len(batch), bulkDescriptorBytes(batch))
++				frame := appendBulkHeader(buf, bulkKindData, len(batch), length)
+ 				for _, d := range batch {
+ 					sum, _, err := normalizedSyncDigest(d.SHA256, d.Length)
+ 					if err != nil {

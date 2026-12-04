@@ -1,0 +1,75 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -45101,26 +45101,67 @@
+ func bulkFrameCap() int { return int(bulkTargetBytes) + maxSyncChunkBytes + bulkMaxControlBytes }
+ 
+ // getBulkFrame returns an empty buffer with room for size bytes.
++func bulkFrameClass(size int64) int64 {
++	maxClass := int64(bulkFrameCap())
++	if size > maxClass {
++		return size
++	}
++	if size <= 256<<10 {
++		return min(256<<10, maxClass)
++	}
++	return maxClass
++}
++
+ func getBulkFrame(size int64) []byte {
+ 	var b []byte
+ 	bulkFrames.Lock()
+-	if n := len(bulkFrames.free); n > 0 {
+-		b, bulkFrames.free = bulkFrames.free[n-1], bulkFrames.free[:n-1]
++	class := bulkFrameClass(size)
++	// Reserve the smallest available class. A smaller transfer does not
++	// consume a large idle frame; its byte budget is based on its own size.
++	if class <= int64(bulkFrameCap()) {
++		idx := -1
++		for i := len(bulkFrames.free) - 1; i >= 0; i-- {
++			c := int64(cap(bulkFrames.free[i]))
++			if c == class {
++				idx = i
++				break
++			}
++			if c >= size && idx < 0 {
++				idx = i
++			}
++		}
++		if idx >= 0 {
++			last := len(bulkFrames.free) - 1
++			b = bulkFrames.free[idx]
++			bulkFrames.free[idx] = bulkFrames.free[last]
++			bulkFrames.free[last] = nil
++			bulkFrames.free = bulkFrames.free[:last]
++		}
+ 	}
+ 	bulkFrames.Unlock()
+-	if int64(cap(b)) < size {
+-		b = make([]byte, 0, max(int64(bulkFrameCap()), size))
++	if b == nil {
++		b = make([]byte, 0, class)
+ 	}
+ 	return b[:0]
+ }
+ 
+ func putBulkFrame(b []byte) {
+-	if cap(b) != bulkFrameCap() {
++	if cap(b) > bulkFrameCap() || int64(cap(b)) != bulkFrameClass(int64(cap(b))) {
+ 		return
+ 	}
+ 	bulkFrames.Lock()
+ 	if len(bulkFrames.free) <= maxBulkWorkers {
+ 		bulkFrames.free = append(bulkFrames.free, b)
++	} else {
++		// Keep the first idle buffer in a new class under the old slot
++		// ceiling, rather than repeatedly allocating it in a mixed workload.
++		another := false
++		for _, q := range bulkFrames.free {
++			another = another || cap(q) == cap(b)
++		}
++		if !another {
++			bulkFrames.free[0] = b
++		}
+ 	}
+ 	bulkFrames.Unlock()
+ }

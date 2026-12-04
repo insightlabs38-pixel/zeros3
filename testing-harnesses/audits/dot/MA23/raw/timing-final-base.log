@@ -1,0 +1,125 @@
+
+### final-base.0.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA23LocalPlan/256/dup=false-4         	    4947	     22650 ns/op	   42984 B/op	      16 allocs/op
+BenchmarkMA23LocalPlan/256/dup=true-4          	    9624	     10076 ns/op	   28008 B/op	      12 allocs/op
+BenchmarkMA23LocalPlan/16384/dup=false-4       	      33	   3040422 ns/op	 3486238 B/op	     151 allocs/op
+BenchmarkMA23LocalPlan/16384/dup=true-4        	     121	    851752 ns/op	 1806872 B/op	     142 allocs/op
+BenchmarkMA23Descriptor/16-4                   	   45688	      2621 ns/op	    3200 B/op	      49 allocs/op
+BenchmarkMA23Descriptor/256-4                  	    3052	     37196 ns/op	   50432 B/op	     769 allocs/op
+BenchmarkMA23Descriptor/4096-4                 	     198	    572818 ns/op	  811011 B/op	   12289 allocs/op
+BenchmarkMA23Budget/4096-4                     	  734815	       154.4 ns/op	     168 B/op	       4 allocs/op
+BenchmarkMA23Budget/8388608-4                  	  794582	       148.3 ns/op	     168 B/op	       4 allocs/op
+BenchmarkMA23Fetch/8/2048-4                    	     345	    764217 ns/op	  21.44 MB/s	  321953 B/op	     448 allocs/op
+BenchmarkMA23Fetch/8/32768-4                   	      21	   4628506 ns/op	  56.64 MB/s	  649037 B/op	     459 allocs/op
+BenchmarkMA23Fetch/64/2048-4                   	      87	   1200505 ns/op	 109.18 MB/s	  608539 B/op	    1865 allocs/op
+BenchmarkMA23Fetch/64/32768-4                  	      28	   3847105 ns/op	 545.12 MB/s	 3102793 B/op	    1880 allocs/op
+BenchmarkMA23Relay/12-4                        	     123	    846194 ns/op	  58.09 MB/s	   8798228 idle_B	  773201 B/op	    1008 allocs/op
+BenchmarkMA23Relay/64-4                        	      67	   1535914 ns/op	 170.68 MB/s	  35192912 idle_B	 3503016 B/op	    4646 allocs/op
+BenchmarkMA23RemotePlan/256/dup=false-4        	      68	   1759083 ns/op	  826239 B/op	    5037 allocs/op
+BenchmarkMA23RemotePlan/256/dup=true-4         	     100	   1008077 ns/op	  411881 B/op	    2386 allocs/op
+BenchmarkMA23RemotePlan/1024/dup=false-4       	      20	   5296850 ns/op	 3119307 B/op	   17418 allocs/op
+BenchmarkMA23RemotePlan/1024/dup=true-4        	      45	   2682621 ns/op	 1554995 B/op	    7101 allocs/op
+PASS
+
+### final-base.1.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA23LocalPlan/256/dup=false-4         	    6410	     17862 ns/op	   42986 B/op	      16 allocs/op
+BenchmarkMA23LocalPlan/256/dup=true-4          	   14084	      8076 ns/op	   28008 B/op	      12 allocs/op
+BenchmarkMA23LocalPlan/16384/dup=false-4       	      60	   1869263 ns/op	 3486233 B/op	     151 allocs/op
+BenchmarkMA23LocalPlan/16384/dup=true-4        	      74	   5523825 ns/op	 1806872 B/op	     142 allocs/op
+BenchmarkMA23Descriptor/16-4                   	   48481	      2540 ns/op	    3200 B/op	      49 allocs/op
+BenchmarkMA23Descriptor/256-4                  	    2911	     40850 ns/op	   50432 B/op	     769 allocs/op
+BenchmarkMA23Descriptor/4096-4                 	     201	    578761 ns/op	  811009 B/op	   12289 allocs/op
+BenchmarkMA23Budget/4096-4                     	  897994	       168.8 ns/op	     168 B/op	       4 allocs/op
+BenchmarkMA23Budget/8388608-4                  	 1000000	       147.9 ns/op	     168 B/op	       4 allocs/op
+BenchmarkMA23Fetch/8/2048-4                    	     355	    297271 ns/op	  55.11 MB/s	  321302 B/op	     448 allocs/op
+BenchmarkMA23Fetch/8/32768-4                   	     181	    682440 ns/op	 384.13 MB/s	  642033 B/op	     452 allocs/op
+BenchmarkMA23Fetch/64/2048-4                   	      92	   1240671 ns/op	 105.65 MB/s	  612219 B/op	    1866 allocs/op
+BenchmarkMA23Fetch/64/32768-4                  	      31	   3625315 ns/op	 578.47 MB/s	 3092885 B/op	    1876 allocs/op
+BenchmarkMA23Relay/12-4                        	     135	    786607 ns/op	  62.49 MB/s	   8798228 idle_B	  765410 B/op	    1006 allocs/op
+BenchmarkMA23Relay/64-4                        	      74	   1441570 ns/op	 181.85 MB/s	  35192912 idle_B	 3450031 B/op	    4633 allocs/op
+BenchmarkMA23RemotePlan/256/dup=false-4        	      80	   1827977 ns/op	  810598 B/op	    5034 allocs/op
+BenchmarkMA23RemotePlan/256/dup=true-4         	     100	   1020811 ns/op	  395291 B/op	    2379 allocs/op
+BenchmarkMA23RemotePlan/1024/dup=false-4       	      19	   5763823 ns/op	 3103062 B/op	   17412 allocs/op
+BenchmarkMA23RemotePlan/1024/dup=true-4        	      49	   9422164 ns/op	 1549661 B/op	    7103 allocs/op
+PASS
+
+### final-base.2.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA23LocalPlan/256/dup=false-4         	    4209	     25561 ns/op	   42987 B/op	      16 allocs/op
+BenchmarkMA23LocalPlan/256/dup=true-4          	   13754	      8180 ns/op	   28008 B/op	      12 allocs/op
+BenchmarkMA23LocalPlan/16384/dup=false-4       	      45	   2273586 ns/op	 3486236 B/op	     151 allocs/op
+BenchmarkMA23LocalPlan/16384/dup=true-4        	     150	    772424 ns/op	 1806872 B/op	     142 allocs/op
+BenchmarkMA23Descriptor/16-4                   	   46719	      2979 ns/op	    3200 B/op	      49 allocs/op
+BenchmarkMA23Descriptor/256-4                  	    2464	     39935 ns/op	   50432 B/op	     769 allocs/op
+BenchmarkMA23Descriptor/4096-4                 	     204	    566900 ns/op	  811010 B/op	   12289 allocs/op
+BenchmarkMA23Budget/4096-4                     	  928064	       153.8 ns/op	     168 B/op	       4 allocs/op
+BenchmarkMA23Budget/8388608-4                  	 1000000	       148.7 ns/op	     168 B/op	       4 allocs/op
+BenchmarkMA23Fetch/8/2048-4                    	     364	    301603 ns/op	  54.32 MB/s	  322761 B/op	     448 allocs/op
+BenchmarkMA23Fetch/8/32768-4                   	     145	    743055 ns/op	 352.79 MB/s	  641259 B/op	     453 allocs/op
+BenchmarkMA23Fetch/64/2048-4                   	     102	   1098115 ns/op	 119.36 MB/s	  610116 B/op	    1865 allocs/op
+BenchmarkMA23Fetch/64/32768-4                  	      26	   3724091 ns/op	 563.13 MB/s	 3093981 B/op	    1877 allocs/op
+BenchmarkMA23Relay/12-4                        	     136	    756553 ns/op	  64.97 MB/s	   8798228 idle_B	  764961 B/op	    1006 allocs/op
+BenchmarkMA23Relay/64-4                        	      73	   1419865 ns/op	 184.63 MB/s	  35192912 idle_B	 3458113 B/op	    4638 allocs/op
+BenchmarkMA23RemotePlan/256/dup=false-4        	      56	   7092312 ns/op	  803251 B/op	    5029 allocs/op
+BenchmarkMA23RemotePlan/256/dup=true-4         	     100	   1191745 ns/op	  421186 B/op	    2387 allocs/op
+BenchmarkMA23RemotePlan/1024/dup=false-4       	      21	   5061415 ns/op	 3157230 B/op	   17417 allocs/op
+BenchmarkMA23RemotePlan/1024/dup=true-4        	      49	   2656847 ns/op	 1521328 B/op	    7088 allocs/op
+PASS
+
+### final-base.3.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA23LocalPlan/256/dup=false-4         	    4698	     22024 ns/op	   42986 B/op	      16 allocs/op
+BenchmarkMA23LocalPlan/256/dup=true-4          	   12169	      9264 ns/op	   28008 B/op	      12 allocs/op
+BenchmarkMA23LocalPlan/16384/dup=false-4       	      52	   2091262 ns/op	 3486238 B/op	     151 allocs/op
+BenchmarkMA23LocalPlan/16384/dup=true-4        	     156	    692853 ns/op	 1806873 B/op	     142 allocs/op
+BenchmarkMA23Descriptor/16-4                   	   47713	      2810 ns/op	    3200 B/op	      49 allocs/op
+BenchmarkMA23Descriptor/256-4                  	    1422	    229608 ns/op	   50432 B/op	     769 allocs/op
+BenchmarkMA23Descriptor/4096-4                 	     157	    682927 ns/op	  811008 B/op	   12289 allocs/op
+BenchmarkMA23Budget/4096-4                     	  871398	       148.5 ns/op	     168 B/op	       4 allocs/op
+BenchmarkMA23Budget/8388608-4                  	  676602	       155.6 ns/op	     168 B/op	       4 allocs/op
+BenchmarkMA23Fetch/8/2048-4                    	     339	    299286 ns/op	  54.74 MB/s	  320952 B/op	     448 allocs/op
+BenchmarkMA23Fetch/8/32768-4                   	     168	    660041 ns/op	 397.16 MB/s	  639526 B/op	     451 allocs/op
+BenchmarkMA23Fetch/64/2048-4                   	      93	   1247780 ns/op	 105.04 MB/s	  610719 B/op	    1866 allocs/op
+BenchmarkMA23Fetch/64/32768-4                  	      27	   3846694 ns/op	 545.18 MB/s	 3094780 B/op	    1879 allocs/op
+BenchmarkMA23Relay/12-4                        	     130	    824499 ns/op	  59.61 MB/s	   8798228 idle_B	  768019 B/op	    1007 allocs/op
+BenchmarkMA23Relay/64-4                        	      64	   1551165 ns/op	 169.00 MB/s	  35192912 idle_B	 3525627 B/op	    4642 allocs/op
+BenchmarkMA23RemotePlan/256/dup=false-4        	      68	   1796001 ns/op	  815561 B/op	    5034 allocs/op
+BenchmarkMA23RemotePlan/256/dup=true-4         	      97	    996669 ns/op	  408588 B/op	    2385 allocs/op
+BenchmarkMA23RemotePlan/1024/dup=false-4       	      22	   4788049 ns/op	 3172281 B/op	   17428 allocs/op
+BenchmarkMA23RemotePlan/1024/dup=true-4        	      56	   2395162 ns/op	 1535586 B/op	    7101 allocs/op
+PASS
+
+### final-base.4.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA23LocalPlan/256/dup=false-4         	    6220	     18240 ns/op	   42985 B/op	      16 allocs/op
+BenchmarkMA23LocalPlan/256/dup=true-4          	   13130	      8614 ns/op	   28008 B/op	      12 allocs/op
+BenchmarkMA23LocalPlan/16384/dup=false-4       	      49	   9327670 ns/op	 3486241 B/op	     151 allocs/op
+BenchmarkMA23LocalPlan/16384/dup=true-4        	     127	    862862 ns/op	 1806873 B/op	     142 allocs/op
+BenchmarkMA23Descriptor/16-4                   	   41146	      2698 ns/op	    3200 B/op	      49 allocs/op
+BenchmarkMA23Descriptor/256-4                  	    2890	     44905 ns/op	   50432 B/op	     769 allocs/op
+BenchmarkMA23Descriptor/4096-4                 	     174	    616450 ns/op	  811008 B/op	   12289 allocs/op
+BenchmarkMA23Budget/4096-4                     	  878791	       172.9 ns/op	     168 B/op	       4 allocs/op
+BenchmarkMA23Budget/8388608-4                  	  933193	       157.0 ns/op	     168 B/op	       4 allocs/op
+BenchmarkMA23Fetch/8/2048-4                    	     321	    321522 ns/op	  50.96 MB/s	  320722 B/op	     448 allocs/op
+BenchmarkMA23Fetch/8/32768-4                   	     164	    729663 ns/op	 359.27 MB/s	  638900 B/op	     451 allocs/op
+BenchmarkMA23Fetch/64/2048-4                   	      94	   1246103 ns/op	 105.19 MB/s	  610035 B/op	    1866 allocs/op
+BenchmarkMA23Fetch/64/32768-4                  	      26	   3759507 ns/op	 557.83 MB/s	 3098748 B/op	    1878 allocs/op
+BenchmarkMA23Relay/12-4                        	     140	    783194 ns/op	  62.76 MB/s	   8798228 idle_B	  763028 B/op	    1006 allocs/op
+BenchmarkMA23Relay/64-4                        	      66	   1574829 ns/op	 166.46 MB/s	  35192912 idle_B	 3509601 B/op	    4644 allocs/op
+BenchmarkMA23RemotePlan/256/dup=false-4        	      56	   1985175 ns/op	  824059 B/op	    5034 allocs/op
+BenchmarkMA23RemotePlan/256/dup=true-4         	     100	   1069102 ns/op	  406647 B/op	    2387 allocs/op
+BenchmarkMA23RemotePlan/1024/dup=false-4       	      21	  12532344 ns/op	 3085996 B/op	   17416 allocs/op
+BenchmarkMA23RemotePlan/1024/dup=true-4        	      51	   2392927 ns/op	 1577165 B/op	    7107 allocs/op
+PASS

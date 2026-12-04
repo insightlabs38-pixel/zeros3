@@ -1,0 +1,16 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -44139,12 +44139,10 @@
+ 
+ func buildSyncPlan(chunks []syncLocalChunk, total int64) syncPlan {
+ 	plan := syncPlan{ordered: chunks, offsetBySHA: make(map[string]int64, len(chunks)), logicalBytes: total}
+-	seen := make(map[string]bool, len(chunks))
+ 	for _, c := range chunks {
+-		if seen[c.SHA256] {
++		if _, seen := plan.offsetBySHA[c.SHA256]; seen {
+ 			continue
+ 		}
+-		seen[c.SHA256] = true
+ 		plan.unique = append(plan.unique, syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length})
+ 		plan.offsetBySHA[c.SHA256] = c.Offset
+ 	}

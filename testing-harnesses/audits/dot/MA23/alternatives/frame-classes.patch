@@ -1,0 +1,53 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -45101,21 +45101,45 @@
+ func bulkFrameCap() int { return int(bulkTargetBytes) + maxSyncChunkBytes + bulkMaxControlBytes }
+ 
+ // getBulkFrame returns an empty buffer with room for size bytes.
++func bulkFrameClass(size int64) int64 {
++	maxClass := int64(bulkFrameCap())
++	if size > maxClass {
++		return size
++	}
++	n := int64(64 << 10)
++	for n < size {
++		n <<= 1
++	}
++	return min(n, maxClass)
++}
++
+ func getBulkFrame(size int64) []byte {
+ 	var b []byte
+ 	bulkFrames.Lock()
+-	if n := len(bulkFrames.free); n > 0 {
+-		b, bulkFrames.free = bulkFrames.free[n-1], bulkFrames.free[:n-1]
++	class := bulkFrameClass(size)
++	// Reserve the smallest available class. A smaller transfer does not
++	// consume a large idle frame; its byte budget is based on its own size.
++	if class <= int64(bulkFrameCap()) {
++		for i := len(bulkFrames.free) - 1; i >= 0; i-- {
++			if int64(cap(bulkFrames.free[i])) == class {
++				last := len(bulkFrames.free) - 1
++				b = bulkFrames.free[i]
++				bulkFrames.free[i] = bulkFrames.free[last]
++				bulkFrames.free[last] = nil
++				bulkFrames.free = bulkFrames.free[:last]
++				break
++			}
++		}
+ 	}
+ 	bulkFrames.Unlock()
+-	if int64(cap(b)) < size {
+-		b = make([]byte, 0, max(int64(bulkFrameCap()), size))
++	if b == nil {
++		b = make([]byte, 0, class)
+ 	}
+ 	return b[:0]
+ }
+ 
+ func putBulkFrame(b []byte) {
+-	if cap(b) != bulkFrameCap() {
++	if cap(b) > bulkFrameCap() || int64(cap(b)) != bulkFrameClass(int64(cap(b))) {
+ 		return
+ 	}
+ 	bulkFrames.Lock()

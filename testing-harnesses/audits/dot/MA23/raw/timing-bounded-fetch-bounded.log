@@ -1,0 +1,50 @@
+
+### bounded-fetch-bounded.0.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA23Fetch/8/2048-4         	     424	    260210 ns/op	  62.96 MB/s	   55177 B/op	     445 allocs/op
+BenchmarkMA23Fetch/8/32768-4        	     184	    637667 ns/op	 411.10 MB/s	  378166 B/op	     450 allocs/op
+BenchmarkMA23Fetch/64/2048-4        	     115	   1020590 ns/op	 128.43 MB/s	  344777 B/op	    1862 allocs/op
+BenchmarkMA23Fetch/64/32768-4       	      28	   3676103 ns/op	 570.48 MB/s	 2834732 B/op	    1882 allocs/op
+PASS
+
+### bounded-fetch-bounded.1.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA23Fetch/8/2048-4         	     442	    254318 ns/op	  64.42 MB/s	   54976 B/op	     445 allocs/op
+BenchmarkMA23Fetch/8/32768-4        	     165	    677424 ns/op	 386.97 MB/s	  373889 B/op	     449 allocs/op
+BenchmarkMA23Fetch/64/2048-4        	      92	   1097247 ns/op	 119.46 MB/s	  344630 B/op	    1863 allocs/op
+BenchmarkMA23Fetch/64/32768-4       	      26	  15247967 ns/op	 137.54 MB/s	 2843025 B/op	    1886 allocs/op
+PASS
+
+### bounded-fetch-bounded.2.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA23Fetch/8/2048-4         	     412	    246692 ns/op	  66.41 MB/s	   55087 B/op	     445 allocs/op
+BenchmarkMA23Fetch/8/32768-4        	     178	    653142 ns/op	 401.36 MB/s	  376806 B/op	     449 allocs/op
+BenchmarkMA23Fetch/64/2048-4        	     114	   1030818 ns/op	 127.15 MB/s	  342267 B/op	    1862 allocs/op
+BenchmarkMA23Fetch/64/32768-4       	      27	   3895659 ns/op	 538.33 MB/s	 2846131 B/op	    1886 allocs/op
+PASS
+
+### bounded-fetch-bounded.3.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA23Fetch/8/2048-4         	     430	    258434 ns/op	  63.40 MB/s	   55013 B/op	     445 allocs/op
+BenchmarkMA23Fetch/8/32768-4        	     189	    640742 ns/op	 409.13 MB/s	  375728 B/op	     450 allocs/op
+BenchmarkMA23Fetch/64/2048-4        	     100	   1039435 ns/op	 126.10 MB/s	  344606 B/op	    1863 allocs/op
+BenchmarkMA23Fetch/64/32768-4       	      27	   4215051 ns/op	 497.54 MB/s	 2837120 B/op	    1882 allocs/op
+PASS
+
+### bounded-fetch-bounded.4.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA23Fetch/8/2048-4         	     494	    239421 ns/op	  68.43 MB/s	   55054 B/op	     445 allocs/op
+BenchmarkMA23Fetch/8/32768-4        	     189	    620284 ns/op	 422.62 MB/s	  374792 B/op	     449 allocs/op
+BenchmarkMA23Fetch/64/2048-4        	     100	   1036080 ns/op	 126.51 MB/s	  344202 B/op	    1863 allocs/op
+BenchmarkMA23Fetch/64/32768-4       	      31	   3813448 ns/op	 549.94 MB/s	 2842115 B/op	    1885 allocs/op
+PASS

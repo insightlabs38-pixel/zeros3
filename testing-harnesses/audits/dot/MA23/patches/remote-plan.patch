@@ -1,0 +1,37 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -44151,6 +44151,21 @@
+ 	return plan
+ }
+ 
++// buildRemoteSyncPlan retains ordered occurrences and first descriptions
++// without making a local offset map that a remote operation cannot use.
++func buildRemoteSyncPlan(chunks []syncChunkDescriptor, total int64) syncPlan {
++	plan := syncPlan{ordered: make([]syncLocalChunk, len(chunks)), logicalBytes: total}
++	seen := make(map[string]bool, len(chunks))
++	for i, c := range chunks {
++		plan.ordered[i] = syncLocalChunk{SHA256: c.SHA256, Length: c.Length}
++		if !seen[c.SHA256] {
++			seen[c.SHA256] = true
++			plan.unique = append(plan.unique, c)
++		}
++	}
++	return plan
++}
++
+ // negotiateSyncMissing runs A4's bounded missing-chunk negotiation: the
+ // unique digest list is split into batches no larger than the server's
+ // declared max_hashes_per_batch (clamped to this build's own
+@@ -46105,11 +46120,7 @@
+ 	}
+ 	skip := cfg.IfUnchanged && exists && equivalent
+ 
+-	chunks := make([]syncLocalChunk, len(desc.Chunks))
+-	for i, c := range desc.Chunks {
+-		chunks[i] = syncLocalChunk{SHA256: c.SHA256, Length: c.Length}
+-	}
+-	plan := buildSyncPlan(chunks, desc.Size)
++	plan := buildRemoteSyncPlan(desc.Chunks, desc.Size)
+ 
+ 	// A skipped object transfers nothing, so there is nothing to negotiate.
+ 	missing := map[string]bool{}

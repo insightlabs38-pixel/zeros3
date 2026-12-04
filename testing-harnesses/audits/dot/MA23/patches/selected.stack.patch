@@ -1,0 +1,219 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -41992,14 +41992,22 @@
+ // digest"/"invalid length" are rejected identically everywhere instead of
+ // each endpoint growing its own slightly different validation.
+ func normalizedSyncDigest(hexDigest string, length int64) ([32]byte, string, error) {
++	sum, err := validatedSyncDigest(hexDigest, length)
++	if err != nil {
++		return sum, "", err
++	}
++	return sum, hex.EncodeToString(sum[:]), nil
++}
++
++func validatedSyncDigest(hexDigest string, length int64) ([32]byte, error) {
+ 	sum, err := decodeHexSHA256(hexDigest)
+ 	if err != nil {
+-		return sum, "", fmt.Errorf("invalid chunk digest: %w", err)
++		return sum, fmt.Errorf("invalid chunk digest: %w", err)
+ 	}
+ 	if length <= 0 || length > maxSyncChunkBytes {
+-		return sum, "", fmt.Errorf("invalid chunk length %d (want 1..%d)", length, maxSyncChunkBytes)
++		return sum, fmt.Errorf("invalid chunk length %d (want 1..%d)", length, maxSyncChunkBytes)
+ 	}
+-	return sum, hex.EncodeToString(sum[:]), nil
++	return sum, nil
+ }
+ 
+ // handleZeroS3Sync dispatches every "/_zeros3/..." request. Bucket/key
+@@ -44139,18 +44147,31 @@
+ 
+ func buildSyncPlan(chunks []syncLocalChunk, total int64) syncPlan {
+ 	plan := syncPlan{ordered: chunks, offsetBySHA: make(map[string]int64, len(chunks)), logicalBytes: total}
+-	seen := make(map[string]bool, len(chunks))
+ 	for _, c := range chunks {
+-		if seen[c.SHA256] {
++		if _, seen := plan.offsetBySHA[c.SHA256]; seen {
+ 			continue
+ 		}
+-		seen[c.SHA256] = true
+ 		plan.unique = append(plan.unique, syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length})
+ 		plan.offsetBySHA[c.SHA256] = c.Offset
+ 	}
+ 	return plan
+ }
+ 
++// buildRemoteSyncPlan retains ordered occurrences and first descriptions
++// without making a local offset map that a remote operation cannot use.
++func buildRemoteSyncPlan(chunks []syncChunkDescriptor, total int64) syncPlan {
++	plan := syncPlan{ordered: make([]syncLocalChunk, len(chunks)), logicalBytes: total}
++	seen := make(map[string]bool, len(chunks))
++	for i, c := range chunks {
++		plan.ordered[i] = syncLocalChunk{SHA256: c.SHA256, Length: c.Length}
++		if !seen[c.SHA256] {
++			seen[c.SHA256] = true
++			plan.unique = append(plan.unique, c)
++		}
++	}
++	return plan
++}
++
+ // negotiateSyncMissing runs A4's bounded missing-chunk negotiation: the
+ // unique digest list is split into batches no larger than the server's
+ // declared max_hashes_per_batch (clamped to this build's own
+@@ -44243,11 +44264,12 @@
+ 		return 0, err
+ 	}
+ 
+-	items := make([]transferWork, 0, len(plan.unique))
++	items := make([]transferWork, 0, min(len(plan.unique), len(missing)))
+ 	for _, d := range plan.unique {
+ 		if !missing[d.SHA256] {
+ 			continue
+ 		}
++		uploadedBytes += d.Length
+ 		items = append(items, transferWork{
+ 			SHA256: d.SHA256,
+ 			Length: d.Length,
+@@ -44274,9 +44296,6 @@
+ 	// transferred -- a pure function of plan/missing, independent of
+ 	// completion order (B1.12), exactly like executeReplicationPlan's own
+ 	// relayedBytes.
+-	for _, item := range items {
+-		uploadedBytes += item.Length
+-	}
+ 	return uploadedBytes, nil
+ }
+ 
+@@ -44665,7 +44684,7 @@
+ func encodeBulkDescriptors(kind byte, descs []syncChunkDescriptor) ([]byte, error) {
+ 	b := appendBulkHeader(make([]byte, 0, bulkFrameSize(kind, descs)), kind, len(descs), bulkDescriptorBytes(descs))
+ 	for _, d := range descs {
+-		sum, _, err := normalizedSyncDigest(d.SHA256, d.Length)
++		sum, err := validatedSyncDigest(d.SHA256, d.Length)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+@@ -45145,14 +45164,21 @@
+ 
+ func (b *byteBudget) acquire(ctx context.Context, n int64) (release func(), err error) {
+ 	n = min(n, b.size)
+-	stop := context.AfterFunc(ctx, func() {
+-		b.mu.Lock()
+-		b.cond.Broadcast()
+-		b.mu.Unlock()
+-	})
+-	defer stop()
++	var stop func() bool
+ 	b.mu.Lock()
+-	defer b.mu.Unlock()
++	defer func() {
++		b.mu.Unlock()
++		if stop != nil {
++			stop()
++		}
++	}()
++	if b.avail < n {
++		stop = context.AfterFunc(ctx, func() {
++			b.mu.Lock()
++			b.cond.Broadcast()
++			b.mu.Unlock()
++		})
++	}
+ 	for b.avail < n {
+ 		if err := ctx.Err(); err != nil {
+ 			return nil, err
+@@ -45241,6 +45267,8 @@
+ // during the call), so a stream that dies midway still delivers its verified
+ // prefix; when keep is non-nil the whole verified frame is retained in it,
+ // ready to forward as an upload body.
++var bulkClientReadBuffers = make(chan []byte, maxBulkWorkers)
++
+ func fetchBulkChunks(ctx context.Context, cfg syncClientConfig, descs []syncChunkDescriptor, emit func(i int, data []byte) error, keep *bytes.Buffer) error {
+ 	req, err := encodeBulkDescriptors(bulkKindFetch, descs)
+ 	if err != nil {
+@@ -45265,7 +45293,18 @@
+ 	if int(br.left) != len(descs) || br.total != uint64(bulkDescriptorBytes(descs)) {
+ 		return bulkFramingError("bulk fetch response does not describe the requested %d chunks", len(descs))
+ 	}
+-	scratch := make([]byte, maxSyncChunkBytes)
++	var scratch []byte
++	select {
++	case scratch = <-bulkClientReadBuffers:
++	default:
++		scratch = make([]byte, maxSyncChunkBytes)
++	}
++	defer func() {
++		select {
++		case bulkClientReadBuffers <- scratch:
++		default:
++		}
++	}()
+ 	for i, d := range descs {
+ 		rec, err := br.next(scratch)
+ 		if err != nil {
+@@ -45274,7 +45313,8 @@
+ 			}
+ 			return fmt.Errorf("bulk fetch response: %w", err)
+ 		}
+-		if hex.EncodeToString(rec.sum[:]) != strings.ToLower(d.SHA256) || int64(rec.length) != d.Length {
++		at := bulkHeaderLen + i*bulkDescLen
++		if !bytes.Equal(rec.sum[:], req[at:at+32]) || int64(rec.length) != d.Length {
+ 			return bulkFramingError("bulk fetch response record %d is not the requested chunk %s", i, d.SHA256)
+ 		}
+ 		if emit != nil {
+@@ -45312,11 +45352,12 @@
+ func relayBulkChunks(ctx context.Context, workers int, src, dst syncClientConfig, pol bulkPolicy, want []syncChunkDescriptor, who string) error {
+ 	var items []transferWork
+ 	for _, batch := range planBulkBatches(want, pol) {
++		length := bulkDescriptorBytes(batch)
++		size := length + int64(bulkHeaderLen+bulkDescLen*len(batch))
+ 		items = append(items, transferWork{
+ 			SHA256: batch[0].SHA256,
+-			Length: bulkDescriptorBytes(batch),
++			Length: length,
+ 			Do: func(ctx context.Context) error {
+-				size := bulkFrameSize(bulkKindData, batch)
+ 				release, err := bulkBudget.acquire(ctx, size)
+ 				if err != nil {
+ 					return err
+@@ -45356,11 +45397,12 @@
+ 	}
+ 	var items []transferWork
+ 	for _, batch := range planBulkBatches(want, pol) {
++		length := bulkDescriptorBytes(batch)
++		size := length + int64(bulkHeaderLen+bulkDescLen*len(batch))
+ 		items = append(items, transferWork{
+ 			SHA256: batch[0].SHA256,
+-			Length: bulkDescriptorBytes(batch),
++			Length: length,
+ 			Do: func(ctx context.Context) error {
+-				size := bulkFrameSize(bulkKindData, batch)
+ 				release, err := bulkBudget.acquire(ctx, size)
+ 				if err != nil {
+ 					return err
+@@ -45373,9 +45415,9 @@
+ 				defer f.Close()
+ 				buf := getBulkFrame(size)
+ 				defer putBulkFrame(buf)
+-				frame := appendBulkHeader(buf, bulkKindData, len(batch), bulkDescriptorBytes(batch))
++				frame := appendBulkHeader(buf, bulkKindData, len(batch), length)
+ 				for _, d := range batch {
+-					sum, _, err := normalizedSyncDigest(d.SHA256, d.Length)
++					sum, err := validatedSyncDigest(d.SHA256, d.Length)
+ 					if err != nil {
+ 						return err
+ 					}
+@@ -46105,11 +46147,7 @@
+ 	}
+ 	skip := cfg.IfUnchanged && exists && equivalent
+ 
+-	chunks := make([]syncLocalChunk, len(desc.Chunks))
+-	for i, c := range desc.Chunks {
+-		chunks[i] = syncLocalChunk{SHA256: c.SHA256, Length: c.Length}
+-	}
+-	plan := buildSyncPlan(chunks, desc.Size)
++	plan := buildRemoteSyncPlan(desc.Chunks, desc.Size)
+ 
+ 	// A skipped object transfers nothing, so there is nothing to negotiate.
+ 	missing := map[string]bool{}

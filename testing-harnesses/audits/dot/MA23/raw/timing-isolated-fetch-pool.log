@@ -1,0 +1,50 @@
+
+### isolated-fetch-pool.0.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA23Fetch/8/2048-4         	     453	    575671 ns/op	  28.46 MB/s	   66101 B/op	     446 allocs/op
+BenchmarkMA23Fetch/8/32768-4        	     166	    761829 ns/op	 344.10 MB/s	  468339 B/op	     454 allocs/op
+BenchmarkMA23Fetch/64/2048-4        	     108	   1116482 ns/op	 117.40 MB/s	  399775 B/op	    1864 allocs/op
+BenchmarkMA23Fetch/64/32768-4       	      28	   4477626 ns/op	 468.36 MB/s	 2919272 B/op	    1888 allocs/op
+PASS
+
+### isolated-fetch-pool.1.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA23Fetch/8/2048-4         	     446	    264287 ns/op	  61.99 MB/s	   64538 B/op	     446 allocs/op
+BenchmarkMA23Fetch/8/32768-4        	     169	    745331 ns/op	 351.71 MB/s	  473079 B/op	     455 allocs/op
+BenchmarkMA23Fetch/64/2048-4        	     100	   1108014 ns/op	 118.29 MB/s	  395889 B/op	    1866 allocs/op
+BenchmarkMA23Fetch/64/32768-4       	      31	   3941478 ns/op	 532.07 MB/s	 2918616 B/op	    1886 allocs/op
+PASS
+
+### isolated-fetch-pool.2.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA23Fetch/8/2048-4         	     406	    320926 ns/op	  51.05 MB/s	   71779 B/op	     446 allocs/op
+BenchmarkMA23Fetch/8/32768-4        	     163	    730523 ns/op	 358.84 MB/s	  467501 B/op	     455 allocs/op
+BenchmarkMA23Fetch/64/2048-4        	      93	   1307179 ns/op	 100.27 MB/s	  413226 B/op	    1867 allocs/op
+BenchmarkMA23Fetch/64/32768-4       	      27	   4284438 ns/op	 489.48 MB/s	 2900403 B/op	    1887 allocs/op
+PASS
+
+### isolated-fetch-pool.3.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA23Fetch/8/2048-4         	      43	   3685923 ns/op	   4.45 MB/s	  107775 B/op	     451 allocs/op
+BenchmarkMA23Fetch/8/32768-4        	     100	   1294269 ns/op	 202.54 MB/s	  488496 B/op	     457 allocs/op
+BenchmarkMA23Fetch/64/2048-4        	      96	   1339452 ns/op	  97.85 MB/s	  389492 B/op	    1866 allocs/op
+BenchmarkMA23Fetch/64/32768-4       	      20	   5494300 ns/op	 381.70 MB/s	 2894616 B/op	    1887 allocs/op
+PASS
+
+### isolated-fetch-pool.4.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA23Fetch/8/2048-4         	     457	    271708 ns/op	  60.30 MB/s	   69492 B/op	     446 allocs/op
+BenchmarkMA23Fetch/8/32768-4        	     181	    691997 ns/op	 378.82 MB/s	  462258 B/op	     454 allocs/op
+BenchmarkMA23Fetch/64/2048-4        	     110	   1141692 ns/op	 114.81 MB/s	  390340 B/op	    1865 allocs/op
+BenchmarkMA23Fetch/64/32768-4       	      33	   3733976 ns/op	 561.64 MB/s	 2914636 B/op	    1886 allocs/op
+PASS

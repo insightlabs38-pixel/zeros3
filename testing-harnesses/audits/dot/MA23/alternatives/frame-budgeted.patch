@@ -1,0 +1,67 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -45101,25 +45101,58 @@
+ func bulkFrameCap() int { return int(bulkTargetBytes) + maxSyncChunkBytes + bulkMaxControlBytes }
+ 
+ // getBulkFrame returns an empty buffer with room for size bytes.
++func bulkFrameClass(size int64) int64 {
++	maxClass := int64(bulkFrameCap())
++	if size > maxClass {
++		return size
++	}
++	if size <= 256<<10 {
++		return min(256<<10, maxClass)
++	}
++	return maxClass
++}
++
+ func getBulkFrame(size int64) []byte {
+ 	var b []byte
+ 	bulkFrames.Lock()
+-	if n := len(bulkFrames.free); n > 0 {
+-		b, bulkFrames.free = bulkFrames.free[n-1], bulkFrames.free[:n-1]
++	class := bulkFrameClass(size)
++	// Reserve the smallest available class. A smaller transfer does not
++	// consume a large idle frame; its byte budget is based on its own size.
++	if class <= int64(bulkFrameCap()) {
++		for i := len(bulkFrames.free) - 1; i >= 0; i-- {
++			if int64(cap(bulkFrames.free[i])) == class {
++				last := len(bulkFrames.free) - 1
++				b = bulkFrames.free[i]
++				bulkFrames.free[i] = bulkFrames.free[last]
++				bulkFrames.free[last] = nil
++				bulkFrames.free = bulkFrames.free[:last]
++				break
++			}
++		}
+ 	}
+ 	bulkFrames.Unlock()
+-	if int64(cap(b)) < size {
+-		b = make([]byte, 0, max(int64(bulkFrameCap()), size))
++	if b == nil {
++		b = make([]byte, 0, class)
+ 	}
+ 	return b[:0]
+ }
+ 
+ func putBulkFrame(b []byte) {
+-	if cap(b) != bulkFrameCap() {
++	if cap(b) > bulkFrameCap() || int64(cap(b)) != bulkFrameClass(int64(cap(b))) {
+ 		return
+ 	}
+ 	bulkFrames.Lock()
+-	if len(bulkFrames.free) <= maxBulkWorkers {
++	var used int64
++	like := 0
++	for _, f := range bulkFrames.free {
++		used += int64(cap(f))
++		if cap(f) == cap(b) {
++			like++
++		}
++	}
++	// Allow each of the two classes to warm, but never retain more
++	// idle buffer bytes than the original large-frame-only free list.
++	if like < maxBulkWorkers && used+int64(cap(b)) <= int64(maxBulkWorkers+1)*int64(bulkFrameCap()) {
+ 		bulkFrames.free = append(bulkFrames.free, b)
+ 	}
+ 	bulkFrames.Unlock()

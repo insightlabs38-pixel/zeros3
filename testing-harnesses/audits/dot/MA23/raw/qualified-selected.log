@@ -1,0 +1,112 @@
+=== RUN   TestMA23LocalPlanParity
+--- PASS: TestMA23LocalPlanParity (0.01s)
+=== RUN   TestMA23DescriptorParity
+--- PASS: TestMA23DescriptorParity (0.00s)
+=== RUN   TestMA23Budget
+--- PASS: TestMA23Budget (0.00s)
+=== RUN   TestMA23FrameAllocator
+FRAME,18000,35192912,35192912,4
+FRAME,312000,35192912,35192912,4
+FRAME,3145728,35192912,35192912,4
+FRAME,7340032,35192912,35192912,4
+FRAME,8388699,35192912,35192912,4
+--- PASS: TestMA23FrameAllocator (0.00s)
+=== RUN   TestMA23SignedFetch
+--- PASS: TestMA23SignedFetch (0.01s)
+=== RUN   TestMA23SignedRelay
+--- PASS: TestMA23SignedRelay (0.01s)
+=== RUN   TestMA23RemotePlan
+--- PASS: TestMA23RemotePlan (0.02s)
+=== RUN   TestFB02_BulkRequiresSignedPayload
+--- PASS: TestFB02_BulkRequiresSignedPayload (0.00s)
+=== RUN   TestFB02_CommitIfUnchanged
+--- PASS: TestFB02_CommitIfUnchanged (0.02s)
+=== RUN   TestSync_CDCEquivalenceWithOrdinaryPut
+--- PASS: TestSync_CDCEquivalenceWithOrdinaryPut (0.01s)
+=== RUN   TestSync_LocalMutationDuringOperationAborts
+--- PASS: TestSync_LocalMutationDuringOperationAborts (0.00s)
+=== RUN   TestSync_UnmodifiedFileCommitsNormally
+--- PASS: TestSync_UnmodifiedFileCommitsNormally (0.00s)
+=== RUN   TestSync_LocalMutationDuringConcurrentUploadStillDetected
+--- PASS: TestSync_LocalMutationDuringConcurrentUploadStillDetected (0.02s)
+=== RUN   TestBulkFraming_BoundaryBatchesParse
+--- PASS: TestBulkFraming_BoundaryBatchesParse (0.44s)
+=== RUN   TestBulkDiscovery_AdvertisedAdditivelyAndWithdrawable
+--- PASS: TestBulkDiscovery_AdvertisedAdditivelyAndWithdrawable (0.04s)
+=== RUN   TestBulkNegotiate_MatchesV1ForEveryPhysicalState
+=== RUN   TestBulkNegotiate_MatchesV1ForEveryPhysicalState/duplicates
+=== RUN   TestBulkNegotiate_MatchesV1ForEveryPhysicalState/packed_raw
+=== RUN   TestBulkNegotiate_MatchesV1ForEveryPhysicalState/packed_deflate
+=== RUN   TestBulkNegotiate_MatchesV1ForEveryPhysicalState/loose
+=== RUN   TestBulkNegotiate_MatchesV1ForEveryPhysicalState/all_present
+=== RUN   TestBulkNegotiate_MatchesV1ForEveryPhysicalState/all_missing
+=== RUN   TestBulkNegotiate_MatchesV1ForEveryPhysicalState/mixed
+--- PASS: TestBulkNegotiate_MatchesV1ForEveryPhysicalState (0.04s)
+    --- PASS: TestBulkNegotiate_MatchesV1ForEveryPhysicalState/duplicates (0.00s)
+    --- PASS: TestBulkNegotiate_MatchesV1ForEveryPhysicalState/packed_raw (0.00s)
+    --- PASS: TestBulkNegotiate_MatchesV1ForEveryPhysicalState/packed_deflate (0.00s)
+    --- PASS: TestBulkNegotiate_MatchesV1ForEveryPhysicalState/loose (0.00s)
+    --- PASS: TestBulkNegotiate_MatchesV1ForEveryPhysicalState/all_present (0.00s)
+    --- PASS: TestBulkNegotiate_MatchesV1ForEveryPhysicalState/all_missing (0.00s)
+    --- PASS: TestBulkNegotiate_MatchesV1ForEveryPhysicalState/mixed (0.00s)
+=== RUN   TestBulkNegotiate_SplitsLargeSetsAndStaysReadOnly
+--- PASS: TestBulkNegotiate_SplitsLargeSetsAndStaysReadOnly (0.05s)
+=== RUN   TestBulkFetch_SendsOnlyLogicalBytesFromAnyRepresentation
+--- PASS: TestBulkFetch_SendsOnlyLogicalBytesFromAnyRepresentation (0.03s)
+=== RUN   TestBulkUpload_PublishesThroughCASAndIsIdempotent
+--- PASS: TestBulkUpload_PublishesThroughCASAndIsIdempotent (0.60s)
+=== RUN   TestBulkUpload_NearByteLimit
+--- PASS: TestBulkUpload_NearByteLimit (0.51s)
+=== RUN   TestBulkUpload_PresentAndPackedChunksAreNoOps
+--- PASS: TestBulkUpload_PresentAndPackedChunksAreNoOps (0.04s)
+=== RUN   TestBulkPlanner_BoundsBothAxesAndKeepsOrder
+=== RUN   TestBulkPlanner_BoundsBothAxesAndKeepsOrder/thousands_of_tiny_chunks_are_bounded_by_count
+=== RUN   TestBulkPlanner_BoundsBothAxesAndKeepsOrder/few_large_chunks_are_bounded_by_bytes
+=== RUN   TestBulkPlanner_BoundsBothAxesAndKeepsOrder/empty
+=== RUN   TestBulkPlanner_BoundsBothAxesAndKeepsOrder/single_oversized_chunk_stands_alone
+--- PASS: TestBulkPlanner_BoundsBothAxesAndKeepsOrder (0.00s)
+    --- PASS: TestBulkPlanner_BoundsBothAxesAndKeepsOrder/thousands_of_tiny_chunks_are_bounded_by_count (0.00s)
+    --- PASS: TestBulkPlanner_BoundsBothAxesAndKeepsOrder/few_large_chunks_are_bounded_by_bytes (0.00s)
+    --- PASS: TestBulkPlanner_BoundsBothAxesAndKeepsOrder/empty (0.00s)
+    --- PASS: TestBulkPlanner_BoundsBothAxesAndKeepsOrder/single_oversized_chunk_stands_alone (0.00s)
+=== RUN   TestBulkBudget_BoundsConcurrentBytesRegardlessOfWorkers
+--- PASS: TestBulkBudget_BoundsConcurrentBytesRegardlessOfWorkers (0.04s)
+=== RUN   TestBulkSync_UsesBulkAndMatchesV1Stats
+--- PASS: TestBulkSync_UsesBulkAndMatchesV1Stats (0.19s)
+=== RUN   TestBulkSync_ChunkChangedAfterScanIsNeverSent
+--- PASS: TestBulkSync_ChunkChangedAfterScanIsNeverSent (0.01s)
+=== RUN   TestBulkReplicate_NewToNewUsesBulkAndCollapsesRequests
+--- PASS: TestBulkReplicate_NewToNewUsesBulkAndCollapsesRequests (0.16s)
+=== RUN   TestBulkReplicate_ThroughStandardReverseProxy
+--- PASS: TestBulkReplicate_ThroughStandardReverseProxy (0.10s)
+=== RUN   TestBulkReplicate_FallsBackToV1WhenEitherEndLacksBulk
+=== RUN   TestBulkReplicate_FallsBackToV1WhenEitherEndLacksBulk/source_lacks_bulk
+=== RUN   TestBulkReplicate_FallsBackToV1WhenEitherEndLacksBulk/destination_lacks_bulk
+=== RUN   TestBulkReplicate_FallsBackToV1WhenEitherEndLacksBulk/neither
+--- PASS: TestBulkReplicate_FallsBackToV1WhenEitherEndLacksBulk (0.10s)
+    --- PASS: TestBulkReplicate_FallsBackToV1WhenEitherEndLacksBulk/source_lacks_bulk (0.03s)
+    --- PASS: TestBulkReplicate_FallsBackToV1WhenEitherEndLacksBulk/destination_lacks_bulk (0.03s)
+    --- PASS: TestBulkReplicate_FallsBackToV1WhenEitherEndLacksBulk/neither (0.03s)
+=== RUN   TestBulkReplicate_PhysicalSourceRepresentationDoesNotChangeWireBytes
+=== RUN   TestBulkReplicate_PhysicalSourceRepresentationDoesNotChangeWireBytes/packed-deflate
+=== RUN   TestBulkReplicate_PhysicalSourceRepresentationDoesNotChangeWireBytes/packed-raw
+=== RUN   TestBulkReplicate_PhysicalSourceRepresentationDoesNotChangeWireBytes/loose
+--- PASS: TestBulkReplicate_PhysicalSourceRepresentationDoesNotChangeWireBytes (0.06s)
+    --- PASS: TestBulkReplicate_PhysicalSourceRepresentationDoesNotChangeWireBytes/packed-deflate (0.01s)
+    --- PASS: TestBulkReplicate_PhysicalSourceRepresentationDoesNotChangeWireBytes/packed-raw (0.01s)
+    --- PASS: TestBulkReplicate_PhysicalSourceRepresentationDoesNotChangeWireBytes/loose (0.01s)
+=== RUN   TestBulkReplicate_InterruptedTransferResumesThroughNegotiation
+--- PASS: TestBulkReplicate_InterruptedTransferResumesThroughNegotiation (0.59s)
+=== RUN   TestBulkUpload_WaitsForTransportToReleaseFrame
+--- PASS: TestBulkUpload_WaitsForTransportToReleaseFrame (0.11s)
+=== RUN   TestBulkRestore_UsesBulkAcrossServers
+--- PASS: TestBulkRestore_UsesBulkAcrossServers (0.18s)
+=== RUN   TestBulkRepair_PartialSuccessSurvivesBatchFailure
+=== RUN   TestBulkRepair_PartialSuccessSurvivesBatchFailure/one_corrupt_chunk_on_the_peer
+=== RUN   TestBulkRepair_PartialSuccessSurvivesBatchFailure/one_chunk_absent_from_the_peer
+=== RUN   TestBulkRepair_PartialSuccessSurvivesBatchFailure/bulk_endpoint_failing_outright
+--- PASS: TestBulkRepair_PartialSuccessSurvivesBatchFailure (0.16s)
+    --- PASS: TestBulkRepair_PartialSuccessSurvivesBatchFailure/one_corrupt_chunk_on_the_peer (0.05s)
+    --- PASS: TestBulkRepair_PartialSuccessSurvivesBatchFailure/one_chunk_absent_from_the_peer (0.05s)
+    --- PASS: TestBulkRepair_PartialSuccessSurvivesBatchFailure/bulk_endpoint_failing_outright (0.06s)
+PASS

@@ -1,0 +1,12 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -45274,7 +45274,8 @@
+ 			}
+ 			return fmt.Errorf("bulk fetch response: %w", err)
+ 		}
+-		if hex.EncodeToString(rec.sum[:]) != strings.ToLower(d.SHA256) || int64(rec.length) != d.Length {
++		at := bulkHeaderLen + i*bulkDescLen
++		if !bytes.Equal(rec.sum[:], req[at:at+32]) || int64(rec.length) != d.Length {
+ 			return bulkFramingError("bulk fetch response record %d is not the requested chunk %s", i, d.SHA256)
+ 		}
+ 		if emit != nil {

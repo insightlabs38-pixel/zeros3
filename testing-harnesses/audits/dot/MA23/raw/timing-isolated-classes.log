@@ -1,0 +1,55 @@
+
+### isolated-classes.0.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA23Frames/tiny-4         	 2519731	        50.86 ns/op	    262144 idle_B	       0 B/op	       0 allocs/op
+BenchmarkMA23Frames/mixed-4        	     325	    330097 ns/op	   5963776 idle_B	 2519241 B/op	       1 allocs/op
+BenchmarkMA23Frames/large-4        	 1738726	        70.23 ns/op	  33554432 idle_B	      19 B/op	       0 allocs/op
+BenchmarkMA23Relay/12-4            	     103	   1194735 ns/op	  41.14 MB/s	     65536 idle_B	  721373 B/op	    1019 allocs/op
+BenchmarkMA23Relay/64-4            	      39	   3196349 ns/op	  82.01 MB/s	    524288 idle_B	 3143989 B/op	    4771 allocs/op
+PASS
+
+### isolated-classes.1.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA23Frames/tiny-4         	 2423990	        53.93 ns/op	    262144 idle_B	       0 B/op	       0 allocs/op
+BenchmarkMA23Frames/mixed-4        	      22	   5287888 ns/op	  13828096 idle_B	 2910675 B/op	       2 allocs/op
+BenchmarkMA23Frames/large-4        	 1689639	        62.97 ns/op	  33554432 idle_B	      19 B/op	       0 allocs/op
+BenchmarkMA23Relay/12-4            	     105	   1012074 ns/op	  48.57 MB/s	     65536 idle_B	  721687 B/op	    1019 allocs/op
+BenchmarkMA23Relay/64-4            	      39	   3002536 ns/op	  87.31 MB/s	    524288 idle_B	 3150539 B/op	    4773 allocs/op
+PASS
+
+### isolated-classes.2.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA23Frames/tiny-4         	 2314242	        63.19 ns/op	    262144 idle_B	       0 B/op	       0 allocs/op
+BenchmarkMA23Frames/mixed-4        	      30	   7847080 ns/op	  14221312 idle_B	 2686989 B/op	       1 allocs/op
+BenchmarkMA23Frames/large-4        	 1329805	        88.66 ns/op	  33554432 idle_B	      25 B/op	       0 allocs/op
+BenchmarkMA23Relay/12-4            	     115	    959519 ns/op	  51.23 MB/s	     65536 idle_B	  718346 B/op	    1018 allocs/op
+BenchmarkMA23Relay/64-4            	      45	   2713248 ns/op	  96.62 MB/s	    524288 idle_B	 3132643 B/op	    4737 allocs/op
+PASS
+
+### isolated-classes.3.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA23Frames/tiny-4         	 2701886	        47.19 ns/op	    262144 idle_B	       0 B/op	       0 allocs/op
+BenchmarkMA23Frames/mixed-4        	     338	    350852 ns/op	  13303808 idle_B	 2524884 B/op	       1 allocs/op
+BenchmarkMA23Frames/large-4        	 2016927	        63.10 ns/op	  33554432 idle_B	      16 B/op	       0 allocs/op
+BenchmarkMA23Relay/12-4            	     117	    936117 ns/op	  52.51 MB/s	     65536 idle_B	  725357 B/op	    1020 allocs/op
+BenchmarkMA23Relay/64-4            	      49	   2544386 ns/op	 103.03 MB/s	    524288 idle_B	 3128318 B/op	    4738 allocs/op
+PASS
+
+### isolated-classes.4.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA23Frames/tiny-4         	 2614136	        47.67 ns/op	    262144 idle_B	       0 B/op	       0 allocs/op
+BenchmarkMA23Frames/mixed-4        	     307	    377675 ns/op	  13303808 idle_B	 2530949 B/op	       1 allocs/op
+BenchmarkMA23Frames/large-4        	 1750590	        62.69 ns/op	  33554432 idle_B	      19 B/op	       0 allocs/op
+BenchmarkMA23Relay/12-4            	     122	    967777 ns/op	  50.79 MB/s	     65536 idle_B	  725331 B/op	    1018 allocs/op
+BenchmarkMA23Relay/64-4            	      49	   2495042 ns/op	 105.07 MB/s	    524288 idle_B	 3134895 B/op	    4741 allocs/op
+PASS

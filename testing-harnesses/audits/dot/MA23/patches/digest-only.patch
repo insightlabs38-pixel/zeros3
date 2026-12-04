@@ -1,0 +1,46 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -41992,14 +41992,22 @@
+ // digest"/"invalid length" are rejected identically everywhere instead of
+ // each endpoint growing its own slightly different validation.
+ func normalizedSyncDigest(hexDigest string, length int64) ([32]byte, string, error) {
++	sum, err := validatedSyncDigest(hexDigest, length)
++	if err != nil {
++		return sum, "", err
++	}
++	return sum, hex.EncodeToString(sum[:]), nil
++}
++
++func validatedSyncDigest(hexDigest string, length int64) ([32]byte, error) {
+ 	sum, err := decodeHexSHA256(hexDigest)
+ 	if err != nil {
+-		return sum, "", fmt.Errorf("invalid chunk digest: %w", err)
++		return sum, fmt.Errorf("invalid chunk digest: %w", err)
+ 	}
+ 	if length <= 0 || length > maxSyncChunkBytes {
+-		return sum, "", fmt.Errorf("invalid chunk length %d (want 1..%d)", length, maxSyncChunkBytes)
++		return sum, fmt.Errorf("invalid chunk length %d (want 1..%d)", length, maxSyncChunkBytes)
+ 	}
+-	return sum, hex.EncodeToString(sum[:]), nil
++	return sum, nil
+ }
+ 
+ // handleZeroS3Sync dispatches every "/_zeros3/..." request. Bucket/key
+@@ -44665,7 +44673,7 @@
+ func encodeBulkDescriptors(kind byte, descs []syncChunkDescriptor) ([]byte, error) {
+ 	b := appendBulkHeader(make([]byte, 0, bulkFrameSize(kind, descs)), kind, len(descs), bulkDescriptorBytes(descs))
+ 	for _, d := range descs {
+-		sum, _, err := normalizedSyncDigest(d.SHA256, d.Length)
++		sum, err := validatedSyncDigest(d.SHA256, d.Length)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+@@ -45375,7 +45383,7 @@
+ 				defer putBulkFrame(buf)
+ 				frame := appendBulkHeader(buf, bulkKindData, len(batch), bulkDescriptorBytes(batch))
+ 				for _, d := range batch {
+-					sum, _, err := normalizedSyncDigest(d.SHA256, d.Length)
++					sum, err := validatedSyncDigest(d.SHA256, d.Length)
+ 					if err != nil {
+ 						return err
+ 					}

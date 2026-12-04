@@ -1,0 +1,31 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -45145,14 +45145,21 @@
+ 
+ func (b *byteBudget) acquire(ctx context.Context, n int64) (release func(), err error) {
+ 	n = min(n, b.size)
+-	stop := context.AfterFunc(ctx, func() {
+-		b.mu.Lock()
+-		b.cond.Broadcast()
+-		b.mu.Unlock()
+-	})
+-	defer stop()
++	var stop func() bool
+ 	b.mu.Lock()
+-	defer b.mu.Unlock()
++	defer func() {
++		b.mu.Unlock()
++		if stop != nil {
++			stop()
++		}
++	}()
++	if b.avail < n {
++		stop = context.AfterFunc(ctx, func() {
++			b.mu.Lock()
++			b.cond.Broadcast()
++			b.mu.Unlock()
++		})
++	}
+ 	for b.avail < n {
+ 		if err := ctx.Err(); err != nil {
+ 			return nil, err

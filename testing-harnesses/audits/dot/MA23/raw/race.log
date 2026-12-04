@@ -1,0 +1,88 @@
+=== RUN   TestMA23LocalPlanParity
+--- PASS: TestMA23LocalPlanParity (0.46s)
+=== RUN   TestMA23DescriptorParity
+--- PASS: TestMA23DescriptorParity (0.08s)
+=== RUN   TestMA23Budget
+--- PASS: TestMA23Budget (0.00s)
+=== RUN   TestMA23FrameAllocator
+FRAME,18000,35192912,35192912,4
+FRAME,312000,35192912,35192912,4
+FRAME,3145728,35192912,35192912,4
+FRAME,7340032,35192912,35192912,4
+FRAME,8388699,35192912,35192912,4
+--- PASS: TestMA23FrameAllocator (0.02s)
+=== RUN   TestMA23SignedFetch
+--- PASS: TestMA23SignedFetch (0.05s)
+=== RUN   TestMA23SignedRelay
+--- PASS: TestMA23SignedRelay (0.06s)
+=== RUN   TestMA23RemotePlan
+--- PASS: TestMA23RemotePlan (0.10s)
+=== RUN   TestSync_LocalMutationDuringConcurrentUploadStillDetected
+--- PASS: TestSync_LocalMutationDuringConcurrentUploadStillDetected (0.13s)
+=== RUN   TestBulkFetch_SendsOnlyLogicalBytesFromAnyRepresentation
+--- PASS: TestBulkFetch_SendsOnlyLogicalBytesFromAnyRepresentation (0.38s)
+=== RUN   TestBulkPlanner_BoundsBothAxesAndKeepsOrder
+=== RUN   TestBulkPlanner_BoundsBothAxesAndKeepsOrder/thousands_of_tiny_chunks_are_bounded_by_count
+=== RUN   TestBulkPlanner_BoundsBothAxesAndKeepsOrder/few_large_chunks_are_bounded_by_bytes
+=== RUN   TestBulkPlanner_BoundsBothAxesAndKeepsOrder/empty
+=== RUN   TestBulkPlanner_BoundsBothAxesAndKeepsOrder/single_oversized_chunk_stands_alone
+--- PASS: TestBulkPlanner_BoundsBothAxesAndKeepsOrder (0.02s)
+    --- PASS: TestBulkPlanner_BoundsBothAxesAndKeepsOrder/thousands_of_tiny_chunks_are_bounded_by_count (0.01s)
+    --- PASS: TestBulkPlanner_BoundsBothAxesAndKeepsOrder/few_large_chunks_are_bounded_by_bytes (0.00s)
+    --- PASS: TestBulkPlanner_BoundsBothAxesAndKeepsOrder/empty (0.00s)
+    --- PASS: TestBulkPlanner_BoundsBothAxesAndKeepsOrder/single_oversized_chunk_stands_alone (0.00s)
+=== RUN   TestBulkBudget_BoundsConcurrentBytesRegardlessOfWorkers
+--- PASS: TestBulkBudget_BoundsConcurrentBytesRegardlessOfWorkers (0.04s)
+=== RUN   TestBulkSync_UsesBulkAndMatchesV1Stats
+--- PASS: TestBulkSync_UsesBulkAndMatchesV1Stats (1.55s)
+=== RUN   TestBulkReplicate_NewToNewUsesBulkAndCollapsesRequests
+--- PASS: TestBulkReplicate_NewToNewUsesBulkAndCollapsesRequests (1.05s)
+=== RUN   TestBulkReplicate_ThroughStandardReverseProxy
+--- PASS: TestBulkReplicate_ThroughStandardReverseProxy (0.51s)
+=== RUN   TestBulkUpload_WaitsForTransportToReleaseFrame
+--- PASS: TestBulkUpload_WaitsForTransportToReleaseFrame (0.10s)
+=== RUN   TestMA23LocalPlanParity
+--- PASS: TestMA23LocalPlanParity (0.04s)
+=== RUN   TestMA23DescriptorParity
+--- PASS: TestMA23DescriptorParity (0.04s)
+=== RUN   TestMA23Budget
+--- PASS: TestMA23Budget (0.00s)
+=== RUN   TestMA23FrameAllocator
+FRAME,18000,35192912,35192912,4
+FRAME,312000,35192912,35192912,4
+FRAME,3145728,35192912,35192912,4
+FRAME,7340032,35192912,35192912,4
+FRAME,8388699,35192912,35192912,4
+--- PASS: TestMA23FrameAllocator (0.01s)
+=== RUN   TestMA23SignedFetch
+--- PASS: TestMA23SignedFetch (0.02s)
+=== RUN   TestMA23SignedRelay
+--- PASS: TestMA23SignedRelay (0.30s)
+=== RUN   TestMA23RemotePlan
+--- PASS: TestMA23RemotePlan (0.18s)
+=== RUN   TestSync_LocalMutationDuringConcurrentUploadStillDetected
+--- PASS: TestSync_LocalMutationDuringConcurrentUploadStillDetected (0.14s)
+=== RUN   TestBulkFetch_SendsOnlyLogicalBytesFromAnyRepresentation
+--- PASS: TestBulkFetch_SendsOnlyLogicalBytesFromAnyRepresentation (0.39s)
+=== RUN   TestBulkPlanner_BoundsBothAxesAndKeepsOrder
+=== RUN   TestBulkPlanner_BoundsBothAxesAndKeepsOrder/thousands_of_tiny_chunks_are_bounded_by_count
+=== RUN   TestBulkPlanner_BoundsBothAxesAndKeepsOrder/few_large_chunks_are_bounded_by_bytes
+=== RUN   TestBulkPlanner_BoundsBothAxesAndKeepsOrder/empty
+=== RUN   TestBulkPlanner_BoundsBothAxesAndKeepsOrder/single_oversized_chunk_stands_alone
+--- PASS: TestBulkPlanner_BoundsBothAxesAndKeepsOrder (0.02s)
+    --- PASS: TestBulkPlanner_BoundsBothAxesAndKeepsOrder/thousands_of_tiny_chunks_are_bounded_by_count (0.00s)
+    --- PASS: TestBulkPlanner_BoundsBothAxesAndKeepsOrder/few_large_chunks_are_bounded_by_bytes (0.00s)
+    --- PASS: TestBulkPlanner_BoundsBothAxesAndKeepsOrder/empty (0.00s)
+    --- PASS: TestBulkPlanner_BoundsBothAxesAndKeepsOrder/single_oversized_chunk_stands_alone (0.00s)
+=== RUN   TestBulkBudget_BoundsConcurrentBytesRegardlessOfWorkers
+--- PASS: TestBulkBudget_BoundsConcurrentBytesRegardlessOfWorkers (0.04s)
+=== RUN   TestBulkSync_UsesBulkAndMatchesV1Stats
+--- PASS: TestBulkSync_UsesBulkAndMatchesV1Stats (1.07s)
+=== RUN   TestBulkReplicate_NewToNewUsesBulkAndCollapsesRequests
+--- PASS: TestBulkReplicate_NewToNewUsesBulkAndCollapsesRequests (1.23s)
+=== RUN   TestBulkReplicate_ThroughStandardReverseProxy
+--- PASS: TestBulkReplicate_ThroughStandardReverseProxy (0.54s)
+=== RUN   TestBulkUpload_WaitsForTransportToReleaseFrame
+--- PASS: TestBulkUpload_WaitsForTransportToReleaseFrame (0.10s)
+PASS
+ok  	zeros3	9.740s
