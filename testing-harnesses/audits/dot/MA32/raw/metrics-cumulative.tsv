@@ -1,0 +1,4 @@
+bench	baseline	variant	pairs	base_ns	candidate_ns	paired_pct	faster_pairs	base_B	candidate_B	base_allocs	candidate_allocs
+BenchmarkMA32NativeRanges/4K	lr20	lr20ranges	5	92657.0	96234.0	3.83	1	165278.0	102209.0	40.0	40.0
+BenchmarkMA32NativeRanges/64K	lr20	lr20ranges	5	105582.0	112539.0	5.68	1	227325.0	227591.0	40.0	40.0
+BenchmarkMA32NativeRanges/CrossMembers	lr20	lr20ranges	5	425318.0	466178.0	4.12	2	879866.0	822876.0	100.0	100.0

@@ -1,0 +1,24 @@
+# MA32: representation control plane and native read planning
+
+Reviewed DF37 tested `d168103a8cfccac9ca1e5a5ae8bb4426bd7b6356`, zeros3.go lines 62672–64298, from store integration through openServedReader. [Method](METHOD.md) · [Reproduce](REPRODUCE.md). No changes to the storage format, authoritative CDC/namespace semantics, or full-object proof.
+
+| Isolated candidate | Measured result |
+|---|---|
+| Never-used representation store fast path | A 32,768-entry optional reachability loop went from 3,495,646 to 640 allocated B/op and paired time −95%, all five pairs. The check is the existing monotonic root-presence hint, not “there are no currently live roots.” A later normal root publication remained visible. |
+| Skip the canonical-only probe unless enabled | Ordinary opaque input went from three ReaderAt calls to two. Paired time −8% (four of five), 576→568 B/op (4→3 allocations). Actual recognized input and canonical runs are separate qualification cells. |
+| Bound virtual-range staging to the selected span | 4 KiB native TAR range 426,381→363,040 B/op, with inconsistent time in the isolated screen. Larger cross-member reads also saved allocation. It is inside the virtual member, independent of LR20’s stream-piece sizing. Includes an exact short-writer check. |
+| Avoid converting already canonical physical IDs back to binary during reachability counting | All 883 verified chunk totals preserved in exact test; sampled allocation improved ~2%, with inconclusive time. Hold separately; the end-to-end census is dominated by larger operations. |
+| Stack-encode the canonical hex comparison | Two allocations per tested native response disappeared, but bytes/time were mixed. Kept as an optional standalone control, not a general performance change. |
+| Avoid the foreground-exit lock when there are no waiters | Quiet enter/exit 9.59→4.48 ns/op, paired −55% in all five. This is a single local operation, not whole HTTP throughput. The existing mutex-owned waiter count stays authoritative; the new atomic hint only skips the lock on quiet exits. |
+| Fixed-size admitted clone memo FIFO | 58→0 B/op amortized at bounded steady churn and paired −14% (3/5). The retained set and non-refreshing FIFO order are identical. |
+| Deferred lifecycle and bounded optional waiters | Normal late clone got all three correct optional roots with one build and two clones. A small configured capacity accepted two optional waiters and skipped one without affecting its acknowledged object. The active shutdown job stayed charged at 1,926,144 B and then reached exactly zero. |
+
+**Whole dormant store.** On the real 4,096-object fixture, deep Verify allocated 17.99→14.79 MB/op and paired time fell 21% in all five runs. Ordinary reachability allocated 11.55→11.11 MB/op with no stable time win. Recognized TAR analysis also used 19 instead of 20 ReaderAt calls with the same object and recipe digest; the canonical-only classifier still runs when requested.
+
+**Independent range tradeoff.** On the LR20-sized source, virtual scratch cut 4 KiB allocation by a further 38% (165,278→102,209 B/op), but paired time was +3.8%, four of five slower. The 64 KiB and cross-member timing cells were also +4–6%, though the cross-member cell allocated less. Keep this case for memory-pressure evaluation; do not include it in the general adoption recommendation. All signed bodies, statuses, and verified route counters agree on both stacks.
+
+**Verdict: EFFECTIVE.** The recommended core is `probe,noroot,gate,fifo,queue`: skip work where the mode cannot use it, preserve the optional build lifecycle, and keep memo storage bounded. The wider tested bundle adds the range resource tradeoff, retained separately for workloads where allocation matters more. Do not cherry-pick a finding solely from a microbenchmark; read its narrower location and scope.
+
+The wider bundle passed 24 affected top-level tests, including exact native signed ranges, full S3 transcript parity, ordinary canonical analysis, deferred completion and shutdown, sharing/closure, and background yield. Fourteen focused race tests passed, including concurrent deferred writers and native mixed-tier reads. Both source variants preserve the established disk, authentication, verified-byte and publication boundaries.
+
+[Recommended core](patches/core.patch) passed 11 further focused top-level tests and a standalone build on the exact no-range version, including signed S3 parity and concurrent deferred writers in the ordinary suite. The exact combined race coverage is archived for the wider comparison bundle. No full root-suite qualification or new live-server benchmark is claimed. Pick up the tested core first; leave the separately tested [LR20-compatible range scratch patch](patches/ranges-after-lr20.patch) for memory-pressure work.

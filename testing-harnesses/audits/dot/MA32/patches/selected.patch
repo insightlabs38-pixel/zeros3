@@ -1,0 +1,231 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -63070,8 +63070,10 @@
+ 		ra = mra
+ 	}
+ 	kind, ok := repCandidate(ra, man.TotalLength)
+-	if ck := canonKind(ra, man.TotalLength); canon != nil && (ck == repKindZip || ck == repKindExe && canon.Exe) {
+-		kind, ok = ck, true
++	if canon != nil {
++		if ck := canonKind(ra, man.TotalLength); ck == repKindZip || ck == repKindExe && canon.Exe {
++			kind, ok = ck, true
++		}
+ 	}
+ 	if !ok || canon != nil && kind != repKindGzip && kind != repKindZstd && kind != repKindZip && kind != repKindExe {
+ 		return nil, 0, errRepUnsupported
+@@ -63210,11 +63212,12 @@
+ 	mu      sync.Mutex
+ 	cond    *sync.Cond
+ 	waiters int
++	waiting atomic.Bool
+ }
+ 
+ func (g *fgGate) enter() { g.n.Add(1) }
+ func (g *fgGate) exit() {
+-	if g.n.Add(-1) == 0 {
++	if g.n.Add(-1) == 0 && g.waiting.Load() {
+ 		g.mu.Lock()
+ 		if g.waiters > 0 {
+ 			g.cond.Broadcast()
+@@ -63232,6 +63235,12 @@
+ 	}
+ 	g.mu.Lock()
+ 	defer g.mu.Unlock()
++	if g.n.Load() == 0 {
++		return true
++	}
++	if ctx.Err() != nil || stop != nil && stop.Load() {
++		return false
++	}
+ 	if g.cond == nil {
+ 		g.cond = sync.NewCond(&g.mu)
+ 	}
+@@ -63241,7 +63250,13 @@
+ 	cancel := context.AfterFunc(ctx, func() { g.mu.Lock(); g.cond.Broadcast(); g.mu.Unlock() })
+ 	defer cancel()
+ 	g.waiters++
+-	defer func() { g.waiters-- }()
++	g.waiting.Store(true)
++	defer func() {
++		g.waiters--
++		if g.waiters == 0 {
++			g.waiting.Store(false)
++		}
++	}()
+ 	for g.n.Load() != 0 && !expired && ctx.Err() == nil && (stop == nil || !stop.Load()) {
+ 		g.cond.Wait()
+ 	}
+@@ -63275,27 +63290,30 @@
+ 	bucket, key string
+ 	cloneFrom   string      // a manifest already carrying this content's root
+ 	more        []repWaiter // identical content requested while this job was queued or running
++	waiting     int         // also includes waiters handed to the worker during cloning
+ }
+ 
+ type repWaiter struct {
+-	man         manifestV1
+-	bucket, key string
++	uuid, bucket, key string
++	size              int64
+ }
+ 
+ type repQueue struct {
+-	s       *Store
+-	mu      sync.Mutex
+-	cond    *sync.Cond
+-	pending []*repJob
+-	byKey   map[string]*repJob // pending and running
+-	done    map[string]string  // object sha -> manifest uuid whose root was published (bounded)
+-	doneOrd []string
+-	bytes   int64
+-	running int
+-	closed  bool
+-	maxJobs int
+-	maxByte int64
+-	wg      sync.WaitGroup
++	s        *Store
++	mu       sync.Mutex
++	cond     *sync.Cond
++	pending  []*repJob
++	byKey    map[string]*repJob // pending and running
++	done     map[string]string  // object sha -> manifest uuid whose root was published (bounded)
++	doneOrd  []string
++	doneHead int
++	bytes    int64
++	running  int
++	waiting  int // globally bounded independent of unique admitted jobs
++	closed   bool
++	maxJobs  int
++	maxByte  int64
++	wg       sync.WaitGroup
+ 
+ 	enqueued, coalesced, dropped, built, cloned, abandoned, yielded atomic.Int64
+ }
+@@ -63366,8 +63384,10 @@
+ 		for _, j := range q.pending {
+ 			q.abandoned.Add(1 + int64(len(j.more)))
+ 			delete(q.byKey, j.sha)
++			q.bytes -= j.size // leave in-flight jobs charged until their workers return
++			q.waiting -= j.waiting
+ 		}
+-		q.pending, q.bytes = nil, 0
++		q.pending = nil
+ 	}
+ 	q.cond.Broadcast()
+ 	q.mu.Unlock()
+@@ -63436,7 +63456,13 @@
+ 		return
+ 	}
+ 	if j := q.byKey[man.ObjectSHA256]; j != nil {
+-		j.more = append(j.more, repWaiter{man: man, bucket: bucket, key: key})
++		if q.waiting >= q.maxJobs {
++			q.dropped.Add(1)
++			return // only optional shadow work is skipped; the PUT is already committed
++		}
++		j.more = append(j.more, repWaiter{uuid: man.ManifestUUID, bucket: bucket, key: key, size: man.TotalLength})
++		j.waiting++
++		q.waiting++
+ 		q.coalesced.Add(1)
+ 		return
+ 	}
+@@ -63481,7 +63507,11 @@
+ 		done()
+ 
+ 		q.mu.Lock()
+-		delete(q.byKey, j.sha)
++		if q.byKey[j.sha] == j {
++			delete(q.byKey, j.sha)
++		}
++		q.abandoned.Add(int64(len(j.more)))
++		q.waiting -= j.waiting
+ 		q.bytes -= j.size
+ 		q.running--
+ 		q.cond.Broadcast()
+@@ -63534,13 +63564,19 @@
+ 	q.mu.Lock()
+ 	waiters := j.more
+ 	j.more = nil
++	// This job no longer accepts waiters. The completed root is already
++	// remembered, so a later admission can independently clone it.
++	if q.byKey[j.sha] == j {
++		delete(q.byKey, j.sha)
++	}
+ 	q.mu.Unlock()
+ 	for _, w := range waiters {
+ 		if s.rep.stopping.Load() {
+ 			q.abandoned.Add(1)
+ 			continue
+ 		}
+-		if s.repManifestLive(w.bucket, w.key, w.man.ManifestUUID) && s.repCloneRoot(primary, w.man) {
++		dst := manifestV1{ManifestUUID: w.uuid, ObjectSHA256: j.sha, TotalLength: w.size}
++		if s.repManifestLive(w.bucket, w.key, w.uuid) && s.repCloneRoot(primary, dst) {
+ 			q.cloned.Add(1)
+ 		}
+ 	}
+@@ -63550,10 +63586,12 @@
+ 	q.mu.Lock()
+ 	defer q.mu.Unlock()
+ 	if _, ok := q.done[sha]; !ok {
+-		q.doneOrd = append(q.doneOrd, sha)
+-		if len(q.doneOrd) > repDeferDoneMax {
+-			delete(q.done, q.doneOrd[0])
+-			q.doneOrd = q.doneOrd[1:]
++		if len(q.doneOrd) < repDeferDoneMax {
++			q.doneOrd = append(q.doneOrd, sha)
++		} else {
++			delete(q.done, q.doneOrd[q.doneHead])
++			q.doneOrd[q.doneHead] = sha
++			q.doneHead = (q.doneHead + 1) % repDeferDoneMax
+ 		}
+ 	}
+ 	q.done[sha] = uuid
+@@ -63680,14 +63718,14 @@
+ // manifest, nil when it has none or the root cannot be trusted (in which case
+ // an issue was recorded: destructive maintenance fails closed on it).
+ func (rc *repReachCtx) closureOf(uuid string, man manifestV1) *repClosure {
++	if !rc.s.rep.mayHaveRoots.Load() {
++		return nil // never-used stores need neither a file lookup nor a miss memo
++	}
+ 	if cl, ok := rc.byUUID[uuid]; ok {
+ 		return cl
+ 	}
+ 	var cl *repClosure
+ 	defer func() { rc.byUUID[uuid] = cl }()
+-	if !rc.s.rep.mayHaveRoots.Load() {
+-		return nil
+-	}
+ 	root, err := rc.s.loadRepRoot(uuid)
+ 	if err != nil {
+ 		if !os.IsNotExist(err) {
+@@ -63803,6 +63841,9 @@
+ // length and SHA-256 with its root and the authoritative object. Roots that
+ // reachability already reported are not reported twice.
+ func (s *Store) verifyRepresentationsDeep(rr reachabilityResult, res *VerifyResult) {
++	if !s.rep.mayHaveRoots.Load() {
++		return
++	}
+ 	uuids := slices.Sorted(maps.Keys(rr.ReferencedManifests))
+ 	type outcome struct {
+ 		kind, detail string // an issue, or both empty when exact
+@@ -64123,14 +64164,19 @@
+ // digest is not re-checked (this is a range, not the whole component).
+ func concatLargeRange(c *repCall, m *repMember, pos, off, end int64, w io.Writer) error {
+ 	lo, hi := max(off-pos, 0), min(end-pos, m.Size)
+-	buf := make([]byte, 64<<10)
++	if hi <= lo {
++		return nil
++	}
++	buf := make([]byte, min(64<<10, hi-lo))
+ 	for at := lo; at < hi; {
+ 		n := int(min(int64(len(buf)), hi-at))
+ 		if err := repReadFull(c.env.Src, m.SHA, buf[:n], at); err != nil {
+ 			return err
+ 		}
+-		if _, err := w.Write(buf[:n]); err != nil {
++		if wrote, err := w.Write(buf[:n]); err != nil {
+ 			return err
++		} else if wrote != n {
++			return io.ErrShortWrite
+ 		}
+ 		at += int64(n)
+ 	}
