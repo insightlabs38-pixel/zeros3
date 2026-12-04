@@ -1,0 +1,131 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -31030,6 +31030,65 @@
+ // previous window is appended. The appended bytes (and so the pack's digest)
+ // are identical to the serial result; at most two windows are in flight, each
+ // bounded by stageWindowRecords / stageWindowBytes.
++// LR9 research-only switches; tests set them before starting the stage and never while it runs.
++var lr9Mode int
++var lr9Observe func(prepare, writerWait time.Duration)
++
++func lr9Order(batch []compactCandidate, workers, mode int, order *[stageWindowRecords]uint8) bool {
++	if mode == 0 || len(batch) < 2*workers || len(batch) < 8 {
++		return false
++	}
++	// Limit priority scheduling to windows with a substantial size spread.
++	low, high := batch[0].size, batch[0].size
++	for _, c := range batch[1:] {
++		low, high = min(low, c.size), max(high, c.size)
++	}
++	if high < 16<<10 || low >= (high+1)/2 {
++		return false
++	}
++	if mode == 2 {
++		for i := range batch {
++			order[i] = uint8(i)
++		}
++		slices.SortFunc(order[:len(batch)], func(a, b uint8) int {
++			return cmp.Or(cmp.Compare(batch[b].size, batch[a].size), cmp.Compare(a, b))
++		})
++		return true
++	}
++	// Size priority with stable ties and linear construction: four geometric classes.
++	// A cohort of 16 bounds source locality disruption for the third arm.
++	cohort := len(batch)
++	if mode == 3 {
++		cohort = min(16, cohort)
++	}
++	for start := 0; start < len(batch); start += cohort {
++		end := min(start+cohort, len(batch))
++		var count [4]int
++		var classes [stageWindowRecords]uint8
++		for i := start; i < end; i++ {
++			n := batch[i].size
++			k := 0
++			switch {
++			case n >= high/2:
++				k = 3
++			case n >= high/4:
++				k = 2
++			case n >= high/8:
++				k = 1
++			}
++			classes[i] = uint8(k)
++			count[k]++
++		}
++		next := [4]int{start + count[3] + count[2] + count[1], start + count[3] + count[2], start + count[3], start}
++		for i := start; i < end; i++ {
++			k := classes[i]
++			order[next[k]] = uint8(i)
++			next[k]++
++		}
++	}
++	return true
++}
++
+ func (s *Store) stageRecordsParallel(b *packBuilder, batch []compactCandidate, read func([32]byte) ([]byte, error), skip func(compactCandidate, error) error, tmpl *packCompressor, workers int, pause func(int64) error) error {
+ 	windowEnd := func(lo int) int {
+ 		hi, bytes := lo, int64(0)
+@@ -31041,6 +31100,8 @@
+ 	}
+ 	prepare := func(lo, hi int) []stagedRecord {
+ 		out := make([]stagedRecord, hi-lo)
++		var order [stageWindowRecords]uint8
++		priority := lr9Order(batch[lo:hi], workers, lr9Mode, &order)
+ 		parallelForState(hi-lo, workers, 1, func() *packCompressor {
+ 			if tmpl == nil {
+ 				return nil
+@@ -31057,6 +31118,9 @@
+ 				stageCompressors.Put(c)
+ 			}
+ 		}, func(comp *packCompressor, k int) {
++			if priority {
++				k = int(order[k])
++			}
+ 			r := &out[k]
+ 			r.data, r.err = read(batch[lo+k].sum)
+ 			if r.err != nil {
+@@ -31071,13 +31135,25 @@
+ 		return out
+ 	}
+ 	type window struct {
+-		lo   int
+-		recs []stagedRecord
++		lo      int
++		recs    []stagedRecord
++		prepare time.Duration
+ 	}
+ 	start := func(lo int) <-chan window {
+ 		ch := make(chan window, 1)
+ 		hi := windowEnd(lo)
+-		go func() { ch <- window{lo, prepare(lo, hi)} }()
++		go func() {
++			var tick time.Time
++			if lr9Observe != nil {
++				tick = time.Now()
++			}
++			recs := prepare(lo, hi)
++			var elapsed time.Duration
++			if lr9Observe != nil {
++				elapsed = time.Since(tick)
++			}
++			ch <- window{lo, recs, elapsed}
++		}()
+ 		return ch
+ 	}
+ 	var pending <-chan window
+@@ -31085,7 +31161,14 @@
+ 		pending = start(0)
+ 	}
+ 	for pending != nil {
++		var tick time.Time
++		if lr9Observe != nil {
++			tick = time.Now()
++		}
+ 		w := <-pending
++		if lr9Observe != nil {
++			lr9Observe(w.prepare, time.Since(tick))
++		}
+ 		pending = nil
+ 		if pause != nil {
+ 			var workBytes int64
