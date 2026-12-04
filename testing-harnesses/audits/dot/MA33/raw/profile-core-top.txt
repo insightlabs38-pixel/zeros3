@@ -1,0 +1,29 @@
+File: confirm.test
+Type: cpu
+Time: 2026-12-04 18:48:41 EST
+Duration: 1.46s, Total samples = 1.45s (99.30%)
+Showing nodes accounting for 1.43s, 98.62% of 1.45s total
+Showing top 22 nodes out of 52
+      flat  flat%   sum%        cum   cum%
+     0.81s 55.86% 55.86%      0.96s 66.21%  command-line-arguments.(*repIRwindow).search
+     0.13s  8.97% 64.83%      0.14s  9.66%  command-line-arguments.repIRmatchLen
+     0.08s  5.52% 70.34%      1.16s 80.00%  command-line-arguments.(*repIRpredictor).token
+     0.08s  5.52% 75.86%      0.12s  8.28%  command-line-arguments.(*repIRwindow).insertTo
+     0.04s  2.76% 78.62%      1.39s 95.86%  command-line-arguments.(*repIRstreamEnc).Token
+     0.03s  2.07% 80.69%      0.03s  2.07%  command-line-arguments.(*repDFbitReader).fill
+     0.03s  2.07% 82.76%      0.03s  2.07%  command-line-arguments.(*repDFbitWriter).putWord
+     0.03s  2.07% 84.83%      0.03s  2.07%  command-line-arguments.repIRdistCodeOf (inline)
+     0.03s  2.07% 86.90%      0.03s  2.07%  command-line-arguments.repIRhashAt (inline)
+     0.02s  1.38% 88.28%      1.29s 88.97%  command-line-arguments.(*repIRpredictor).encode
+     0.02s  1.38% 89.66%      0.05s  3.45%  command-line-arguments.repDFFusedMatch
+     0.02s  1.38% 91.03%      0.02s  1.38%  command-line-arguments.repDFLengthBase (inline)
+     0.02s  1.38% 92.41%      0.02s  1.38%  command-line-arguments.repIRlmaxBucket (inline)
+     0.01s  0.69% 93.10%      0.06s  4.14%  command-line-arguments.(*repDFStreamWriter).Token
+     0.01s  0.69% 93.79%      0.01s  0.69%  command-line-arguments.(*repIRbitModel).p (inline)
+     0.01s  0.69% 94.48%      0.01s  0.69%  command-line-arguments.(*repIRbitModel).update (inline)
+     0.01s  0.69% 95.17%      0.03s  2.07%  command-line-arguments.(*repIRencoder).encode
+     0.01s  0.69% 95.86%      0.01s  0.69%  command-line-arguments.(*repIRwindow).headGet (inline)
+     0.01s  0.69% 96.55%      0.01s  0.69%  command-line-arguments.repDFToken.Sym
+     0.01s  0.69% 97.24%      0.02s  1.38%  command-line-arguments.repIRcanonical
+     0.01s  0.69% 97.93%      0.03s  2.07%  command-line-arguments.repIRlengthCode (inline)
+     0.01s  0.69% 98.62%      0.01s  0.69%  compress/flate.(*compressor).deflateLazy

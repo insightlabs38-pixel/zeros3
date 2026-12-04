@@ -32,6 +32,7 @@ func TestMA33SignedArchive(t *testing.T) {
 	if l == nil {
 		t.Fatal("native path did not prepare this family")
 	}
+	l.open() // the incumbent preparer returns a cold, closed store
 	defer l.close()
 	want := repKindGzip
 	if lane == "translate" {

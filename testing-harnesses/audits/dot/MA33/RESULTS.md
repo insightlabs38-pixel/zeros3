@@ -16,4 +16,4 @@ The streaming parser and bit writer wins are scoped. The whole native encoder sp
 
 Isolation: table scratch accounts for almost all hot-path allocation decrease. Ring and fused writer do not change owned buffer allocations. Wide eager-prefetch parity passed but has no stable production benefit, and tail sizing showed no repeatable archive allocation win; retain both as exploratory negatives. Very long RLE exercises large wrap/overlap effects, not an authentic throughput estimate. Shorter isolated wall-only screening had large unchanged-arm timing noise; the confirmation collected process CPU separately and reversed arm order.
 
-Qualification still pending: authenticated native store cases and exact selected source standalone/race. Review frozen method, code, source pins, early tape, and five paired results before adoption.
+Qualification completed: native signed archive and translated routes, race, valid-match fuzz and standalone are documented in QUALIFICATION.md. Review frozen method, code, source pins, early tape, and five paired results before adoption.

@@ -1,0 +1,29 @@
+File: confirm.test
+Type: cpu
+Time: 2026-12-04 18:48:28 EST
+Duration: 1.51s, Total samples = 1.49s (98.68%)
+Showing nodes accounting for 1.43s, 95.97% of 1.49s total
+Showing top 22 nodes out of 65
+      flat  flat%   sum%        cum   cum%
+     0.89s 59.73% 59.73%      1.04s 69.80%  command-line-arguments.(*repIRwindow).search
+     0.10s  6.71% 66.44%      0.11s  7.38%  command-line-arguments.(*repIRwindow).insertTo
+     0.08s  5.37% 71.81%      0.08s  5.37%  command-line-arguments.repIRmatchLen
+     0.04s  2.68% 74.50%      0.04s  2.68%  command-line-arguments.(*repDFbitWriter).putWord
+     0.03s  2.01% 76.51%      1.22s 81.88%  command-line-arguments.(*repIRpredictor).token
+     0.03s  2.01% 78.52%      0.06s  4.03%  command-line-arguments.(*repIRrcio).bit
+     0.03s  2.01% 80.54%      0.03s  2.01%  command-line-arguments.repIRdistCodeOf (inline)
+     0.02s  1.34% 81.88%      0.06s  4.03%  command-line-arguments.(*repDFStreamWriter).Token
+     0.02s  1.34% 83.22%      0.02s  1.34%  command-line-arguments.(*repDFWindow).Put
+     0.02s  1.34% 84.56%      0.02s  1.34%  command-line-arguments.(*repIRbitModel).p (inline)
+     0.02s  1.34% 85.91%      1.40s 93.96%  command-line-arguments.(*repIRstreamEnc).Token
+     0.02s  1.34% 87.25%      0.03s  2.01%  command-line-arguments.repIRlengthCode (inline)
+     0.02s  1.34% 88.59%      0.02s  1.34%  internal/runtime/syscall/linux.Syscall6
+     0.02s  1.34% 89.93%      0.02s  1.34%  runtime.memclrNoHeapPointers
+     0.02s  1.34% 91.28%      0.02s  1.34%  runtime.memmove
+     0.01s  0.67% 91.95%      0.01s  0.67%  command-line-arguments.(*repDFWindow).Copy
+     0.01s  0.67% 92.62%      0.01s  0.67%  command-line-arguments.(*repDFbitReader).bits
+     0.01s  0.67% 93.29%      0.01s  0.67%  command-line-arguments.(*repDFdecoder).decode
+     0.01s  0.67% 93.96%      0.01s  0.67%  command-line-arguments.(*repIRbitModel).init (inline)
+     0.01s  0.67% 94.63%      0.01s  0.67%  command-line-arguments.(*repIRwindow).afterMatch
+     0.01s  0.67% 95.30%      0.01s  0.67%  command-line-arguments.repDFLengthBase (inline)
+     0.01s  0.67% 95.97%      0.01s  0.67%  command-line-arguments.repDFMatch (inline)

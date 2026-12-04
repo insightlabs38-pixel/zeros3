@@ -1,0 +1,137 @@
+=== RUN   TestMA33CopyExact
+--- PASS: TestMA33CopyExact (1.36s)
+=== RUN   TestMA33RefillExact
+--- PASS: TestMA33RefillExact (0.02s)
+=== RUN   TestMA33ArchivesExact
+=== RUN   TestMA33ArchivesExact/stored
+    ma33_test.go:295: MA33EXACT compressed=fe766ccd570c3901699e52ed963322d11aa07cc44961ae8ef37e4e7e7ec95198 plaintext=1494d93ea639bdea109bf986dd43995cb83e53a6e24c52c87366eaf86365861a blocks=3
+=== RUN   TestMA33ArchivesExact/fixed
+    ma33_test.go:295: MA33EXACT compressed=151942ce6b1f93d3ec55329e55406153b5b9544aff7465988828c65c239e6ab8 plaintext=3d8a34a36aa0ceb10386e6c3193458c67ee5adc448e96258b93a8910495b92f8 blocks=2
+=== RUN   TestMA33ArchivesExact/rle
+    ma33_test.go:295: MA33EXACT compressed=2546cc6be38578b6a66fea0e1ea3bd089082b69c63367ce98be058e475d2a6f4 plaintext=aaf05d2d304ac814a30bda351adb768a0c46e1a1f2edf734eb34d73230d381e9 blocks=2
+=== RUN   TestMA33ArchivesExact/text
+    ma33_test.go:295: MA33EXACT compressed=b04269b466dc9973e62f7edc3dd4e23865e1f7eb8305995616510ff5bb1716dd plaintext=097cd2061b235ae5017865779b9c206a2226ac35dd98d0b079f51d2c3ac13182 blocks=2
+=== RUN   TestMA33ArchivesExact/multi
+    ma33_test.go:295: MA33EXACT compressed=e2712c1c6a631b1ea0ca3768a3cebcb45f159dad7733dc10e798508cb8b35198 plaintext=b656df8b8e213224032518f272e8790e98a2d8f3ebf3b29fea83d6eb97322743 blocks=40
+=== RUN   TestMA33ArchivesExact/lua
+    ma33_test.go:295: MA33EXACT compressed=9fbf5e28ef86c69858f6d3d34eccc32e911c1a28b4120ff3e84aaa70cfbf1e30 plaintext=1a8b517ca175395e17808babc8cdd00c303f0eeb4ac888f642489cba6a7e2371 blocks=10
+=== RUN   TestMA33ArchivesExact/nginx
+    ma33_test.go:295: MA33EXACT compressed=ba23a9568f442036b61cd0e29bd66a47b90634efa91e0b2cf2d719057a9b7903 plaintext=7b4135c9db2579131cddc4f3868d7bf53a16df0d41c1dee610cc346745f86176 blocks=43
+--- PASS: TestMA33ArchivesExact (4.74s)
+    --- PASS: TestMA33ArchivesExact/stored (0.01s)
+    --- PASS: TestMA33ArchivesExact/fixed (0.00s)
+    --- PASS: TestMA33ArchivesExact/rle (0.01s)
+    --- PASS: TestMA33ArchivesExact/text (0.01s)
+    --- PASS: TestMA33ArchivesExact/multi (0.12s)
+    --- PASS: TestMA33ArchivesExact/lua (0.92s)
+    --- PASS: TestMA33ArchivesExact/nginx (3.57s)
+=== RUN   TestMA33WriterTrace
+    ma33_writer_test.go:55: MA33OUT stored replay stop=0 calls=5 seq=da3e56091fe7998e040ce41f0953433d70cf98b75fcd4bc3e93e5fc86e2c5821
+    ma33_writer_test.go:70: MA33OUT stored stream stop=0 calls=5 seq=da3e56091fe7998e040ce41f0953433d70cf98b75fcd4bc3e93e5fc86e2c5821
+    ma33_writer_test.go:55: MA33OUT stored replay stop=1 calls=1 seq=2594b6a92ebfb1c3312deb7d01c015fb95e9fbe9bd7bc6b527af07813ec7b910
+    ma33_writer_test.go:70: MA33OUT stored stream stop=1 calls=1 seq=2594b6a92ebfb1c3312deb7d01c015fb95e9fbe9bd7bc6b527af07813ec7b910
+    ma33_writer_test.go:55: MA33OUT stored replay stop=2 calls=2 seq=c1a3e563cc62e0d5eb4e321075c46cb21bb452be348f24a8a64f12685521e424
+    ma33_writer_test.go:70: MA33OUT stored stream stop=2 calls=2 seq=c1a3e563cc62e0d5eb4e321075c46cb21bb452be348f24a8a64f12685521e424
+    ma33_writer_test.go:55: MA33OUT fixed replay stop=0 calls=1 seq=29ef76828ac4dac9477b30ed7cdceae6a122c2c0a64c8882951cf3ec6da8c44c
+    ma33_writer_test.go:70: MA33OUT fixed stream stop=0 calls=1 seq=29ef76828ac4dac9477b30ed7cdceae6a122c2c0a64c8882951cf3ec6da8c44c
+    ma33_writer_test.go:55: MA33OUT fixed replay stop=1 calls=1 seq=3ef3bd3d6658c0dfdfdd7aa65e3d92bf1da9a04678a4ed2a5d84ed824ec91775
+    ma33_writer_test.go:70: MA33OUT fixed stream stop=1 calls=1 seq=3ef3bd3d6658c0dfdfdd7aa65e3d92bf1da9a04678a4ed2a5d84ed824ec91775
+    ma33_writer_test.go:55: MA33OUT fixed replay stop=2 calls=1 seq=29ef76828ac4dac9477b30ed7cdceae6a122c2c0a64c8882951cf3ec6da8c44c
+    ma33_writer_test.go:70: MA33OUT fixed stream stop=2 calls=1 seq=29ef76828ac4dac9477b30ed7cdceae6a122c2c0a64c8882951cf3ec6da8c44c
+    ma33_writer_test.go:55: MA33OUT rle replay stop=0 calls=1 seq=37f1cc11abb0ee4e8db2e6dcc5fb8010f5c528bafb26150187cea7c79d039771
+    ma33_writer_test.go:70: MA33OUT rle stream stop=0 calls=1 seq=37f1cc11abb0ee4e8db2e6dcc5fb8010f5c528bafb26150187cea7c79d039771
+    ma33_writer_test.go:55: MA33OUT rle replay stop=1 calls=1 seq=f00061f6703ccf02a5d5d1ad9d83f2d4db90c9481268364eccdada3e2214d0fe
+    ma33_writer_test.go:70: MA33OUT rle stream stop=1 calls=1 seq=f00061f6703ccf02a5d5d1ad9d83f2d4db90c9481268364eccdada3e2214d0fe
+    ma33_writer_test.go:55: MA33OUT rle replay stop=2 calls=1 seq=37f1cc11abb0ee4e8db2e6dcc5fb8010f5c528bafb26150187cea7c79d039771
+    ma33_writer_test.go:70: MA33OUT rle stream stop=2 calls=1 seq=37f1cc11abb0ee4e8db2e6dcc5fb8010f5c528bafb26150187cea7c79d039771
+    ma33_writer_test.go:55: MA33OUT text replay stop=0 calls=1 seq=56ab2f2d8972fc7c2e53d21608ddc27ed63d6e8770df6a5ea167e9e6e950c43a
+    ma33_writer_test.go:70: MA33OUT text stream stop=0 calls=1 seq=56ab2f2d8972fc7c2e53d21608ddc27ed63d6e8770df6a5ea167e9e6e950c43a
+    ma33_writer_test.go:55: MA33OUT text replay stop=1 calls=1 seq=cbd6abceadd573e94bdf9ec8ce4691b2d0cafdf0f4069d30cef8835631e95bd4
+    ma33_writer_test.go:70: MA33OUT text stream stop=1 calls=1 seq=cbd6abceadd573e94bdf9ec8ce4691b2d0cafdf0f4069d30cef8835631e95bd4
+    ma33_writer_test.go:55: MA33OUT text replay stop=2 calls=1 seq=56ab2f2d8972fc7c2e53d21608ddc27ed63d6e8770df6a5ea167e9e6e950c43a
+    ma33_writer_test.go:70: MA33OUT text stream stop=2 calls=1 seq=56ab2f2d8972fc7c2e53d21608ddc27ed63d6e8770df6a5ea167e9e6e950c43a
+    ma33_writer_test.go:55: MA33OUT multi replay stop=0 calls=39 seq=6b791e26e1a3af92f099b50289c9df8928f7ed71151e582598e09fc490e4e3fb
+    ma33_writer_test.go:70: MA33OUT multi stream stop=0 calls=39 seq=6b791e26e1a3af92f099b50289c9df8928f7ed71151e582598e09fc490e4e3fb
+    ma33_writer_test.go:55: MA33OUT multi replay stop=1 calls=1 seq=ceb322828aac4b60906916599696e4f2eb04dc4c7f247e9eef4177ed65ef0917
+    ma33_writer_test.go:70: MA33OUT multi stream stop=1 calls=1 seq=ceb322828aac4b60906916599696e4f2eb04dc4c7f247e9eef4177ed65ef0917
+    ma33_writer_test.go:55: MA33OUT multi replay stop=2 calls=2 seq=52619d26b4cb9d8a119b273c3426e5fe6014873a3aae3548c2d81779de721587
+    ma33_writer_test.go:70: MA33OUT multi stream stop=2 calls=2 seq=52619d26b4cb9d8a119b273c3426e5fe6014873a3aae3548c2d81779de721587
+    ma33_writer_test.go:55: MA33OUT lua replay stop=0 calls=12 seq=4b65c20f20a49849993790f3aad23d05ff0d28be75cd7120c5b87ae3f943ec51
+    ma33_writer_test.go:70: MA33OUT lua stream stop=0 calls=12 seq=4b65c20f20a49849993790f3aad23d05ff0d28be75cd7120c5b87ae3f943ec51
+    ma33_writer_test.go:55: MA33OUT lua replay stop=1 calls=1 seq=94751be059d25844fadecb89656e16fe3ec44058475017859ec762f26173f014
+    ma33_writer_test.go:70: MA33OUT lua stream stop=1 calls=1 seq=94751be059d25844fadecb89656e16fe3ec44058475017859ec762f26173f014
+    ma33_writer_test.go:55: MA33OUT lua replay stop=2 calls=2 seq=cc28550ce34dcadd22e7250c239ed527feb32ae1b1a305b3ac3e9b5158b4b46d
+    ma33_writer_test.go:70: MA33OUT lua stream stop=2 calls=2 seq=cc28550ce34dcadd22e7250c239ed527feb32ae1b1a305b3ac3e9b5158b4b46d
+    ma33_writer_test.go:55: MA33OUT nginx replay stop=0 calls=39 seq=4a639a8255bb1b9d849e7fee9771505c5980207deb69115487da42c17a3864c3
+    ma33_writer_test.go:70: MA33OUT nginx stream stop=0 calls=39 seq=4a639a8255bb1b9d849e7fee9771505c5980207deb69115487da42c17a3864c3
+    ma33_writer_test.go:55: MA33OUT nginx replay stop=1 calls=1 seq=94751be059d25844fadecb89656e16fe3ec44058475017859ec762f26173f014
+    ma33_writer_test.go:70: MA33OUT nginx stream stop=1 calls=1 seq=94751be059d25844fadecb89656e16fe3ec44058475017859ec762f26173f014
+    ma33_writer_test.go:55: MA33OUT nginx replay stop=2 calls=2 seq=89a304b19e3da1d7df80b4ba3b249711b2aaafe48a7a22c68a3ca1f3cbb72ee9
+    ma33_writer_test.go:70: MA33OUT nginx stream stop=2 calls=2 seq=89a304b19e3da1d7df80b4ba3b249711b2aaafe48a7a22c68a3ca1f3cbb72ee9
+--- PASS: TestMA33WriterTrace (2.10s)
+=== RUN   TestMA33NativeIR
+=== RUN   TestMA33NativeIR/stored
+    ma33_native_test.go:73: MA33NATIVE stored skel=2fee54afc33802781e347e306328252450079976301042786b607b4edd0e09d8 index=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 plain=1494d93ea639bdea109bf986dd43995cb83e53a6e24c52c87366eaf86365861a units=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 unitB=0 blocks=3 count=0
+=== RUN   TestMA33NativeIR/multi
+    ma33_native_test.go:73: MA33NATIVE multi skel=557aaafa11f0ad4e0c36e106cc52b0ce1d9d8e747acfb747cab012c1848280bc index=8d071a622d56d4e87d88ca30a29f43d859d025f0e0826b24afbe47f726ca16e0 plain=b656df8b8e213224032518f272e8790e98a2d8f3ebf3b29fea83d6eb97322743 units=1e2b024eaee3c91c425ceb4bd6847bf398821c1d3266ddbc08a22102b683499b unitB=1494 blocks=40 count=20
+=== RUN   TestMA33NativeIR/lua
+    ma33_native_test.go:73: MA33NATIVE lua skel=074009c8401f97ce5840b335e39d657353350d35e8835ce1007ecd35bf096f58 index=b7fc12fdd5ae162dc915402cfe7879987b85dcbc0c1c511209705859076a34e0 plain=1a8b517ca175395e17808babc8cdd00c303f0eeb4ac888f642489cba6a7e2371 units=38ed72aba6493849627e6a7f50443c41d2d746ebb72153aecf4142760c0fe876 unitB=10690 blocks=10 count=44
+=== RUN   TestMA33NativeIR/nginx
+    ma33_native_test.go:73: MA33NATIVE nginx skel=fc63dc5195b43a0bdbac96a311860065d9b56cb0ee1a77bd1be6e416fc611e42 index=d67f148b9a7445cddb50432a127533a8e473009a8c213a4e808801b3a79d886c plain=7b4135c9db2579131cddc4f3868d7bf53a16df0d41c1dee610cc346745f86176 units=eee740ddccb901b42efde7917ccbbd7d54c65778d4fcb1d65f925846579add9c unitB=58603 blocks=43 count=455
+--- PASS: TestMA33NativeIR (15.58s)
+    --- PASS: TestMA33NativeIR/stored (0.01s)
+    --- PASS: TestMA33NativeIR/multi (0.32s)
+    --- PASS: TestMA33NativeIR/lua (2.36s)
+    --- PASS: TestMA33NativeIR/nginx (12.83s)
+=== RUN   TestMA33Concurrent
+=== RUN   TestMA33Concurrent/text-0
+=== PAUSE TestMA33Concurrent/text-0
+=== RUN   TestMA33Concurrent/text-1
+=== PAUSE TestMA33Concurrent/text-1
+=== RUN   TestMA33Concurrent/text-2
+=== PAUSE TestMA33Concurrent/text-2
+=== RUN   TestMA33Concurrent/text-3
+=== PAUSE TestMA33Concurrent/text-3
+=== RUN   TestMA33Concurrent/multi-0
+=== PAUSE TestMA33Concurrent/multi-0
+=== RUN   TestMA33Concurrent/multi-1
+=== PAUSE TestMA33Concurrent/multi-1
+=== RUN   TestMA33Concurrent/multi-2
+=== PAUSE TestMA33Concurrent/multi-2
+=== RUN   TestMA33Concurrent/multi-3
+=== PAUSE TestMA33Concurrent/multi-3
+=== RUN   TestMA33Concurrent/lua-0
+=== PAUSE TestMA33Concurrent/lua-0
+=== RUN   TestMA33Concurrent/lua-1
+=== PAUSE TestMA33Concurrent/lua-1
+=== RUN   TestMA33Concurrent/lua-2
+=== PAUSE TestMA33Concurrent/lua-2
+=== RUN   TestMA33Concurrent/lua-3
+=== PAUSE TestMA33Concurrent/lua-3
+=== CONT  TestMA33Concurrent/lua-3
+=== CONT  TestMA33Concurrent/multi-1
+=== CONT  TestMA33Concurrent/lua-2
+=== CONT  TestMA33Concurrent/lua-1
+=== CONT  TestMA33Concurrent/lua-0
+=== CONT  TestMA33Concurrent/multi-3
+=== CONT  TestMA33Concurrent/multi-2
+=== CONT  TestMA33Concurrent/text-2
+=== CONT  TestMA33Concurrent/multi-0
+=== CONT  TestMA33Concurrent/text-3
+=== CONT  TestMA33Concurrent/text-0
+=== CONT  TestMA33Concurrent/text-1
+--- PASS: TestMA33Concurrent (0.07s)
+    --- PASS: TestMA33Concurrent/multi-1 (0.15s)
+    --- PASS: TestMA33Concurrent/lua-3 (0.73s)
+    --- PASS: TestMA33Concurrent/lua-2 (0.66s)
+    --- PASS: TestMA33Concurrent/lua-1 (0.58s)
+    --- PASS: TestMA33Concurrent/multi-3 (0.09s)
+    --- PASS: TestMA33Concurrent/lua-0 (0.60s)
+    --- PASS: TestMA33Concurrent/text-2 (0.00s)
+    --- PASS: TestMA33Concurrent/multi-2 (0.07s)
+    --- PASS: TestMA33Concurrent/text-3 (0.00s)
+    --- PASS: TestMA33Concurrent/text-0 (0.00s)
+    --- PASS: TestMA33Concurrent/text-1 (0.01s)
+    --- PASS: TestMA33Concurrent/multi-0 (0.08s)
+PASS
+ok  	command-line-arguments	26.416s
