@@ -1,0 +1,142 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -54034,7 +54034,129 @@
+ // rejecting a digest recorded with two different lengths. The result is the
+ // bundle's chunk record order.
+ func planBundleChunks(descs []bundleChunkDesc) ([]bundleChunkDesc, error) {
+-	slices.SortFunc(descs, func(a, b bundleChunkDesc) int { return bytes.Compare(a.sha[:], b.sha[:]) })
++	slices.SortFunc(descs, bundleChunkLexCompare)
++	return compactOrderedBundleChunks(descs)
++}
++func bundleChunkLexCompare(a, b bundleChunkDesc) int { return bytes.Compare(a.sha[:], b.sha[:]) }
++
++func bundleChunkWordCompare(a, b bundleChunkDesc) int {
++	// Common random-digest case reads only eight bytes; compare the full
++	// suffix when that word is the same. No digest width is reduced.
++	x, y := binary.BigEndian.Uint64(a.sha[:8]), binary.BigEndian.Uint64(b.sha[:8])
++	if x < y {
++		return -1
++	}
++	if x > y {
++		return 1
++	}
++	return bytes.Compare(a.sha[8:], b.sha[8:])
++}
++
++// The first reorder is an in-place cycle scatter. off is part of the
++// literal full digest. A range can recurse, or divert to the existing sort.
++func bundleChunkRadix(ds []bundleChunkDesc, off int, recursive bool) {
++	if len(ds) < 256 || off >= len(ds[0].sha) {
++		slices.SortFunc(ds, bundleChunkWordCompare)
++		return
++	}
++	var count [256]int
++	for i := range ds {
++		count[ds[i].sha[off]]++
++	}
++	for _, v := range count {
++		if v != len(ds) {
++			continue
++		}
++		if !recursive {
++			slices.SortFunc(ds, bundleChunkWordCompare)
++			return
++		}
++		// For repeated-prefix or all-equal ranges, compare against the first
++		// key to skip complete bytes using the earliest observed divergence.
++		earliest := 32
++		base := ds[0].sha
++		for i := 1; i < len(ds); i++ {
++			for j := off &^ 7; j < earliest; j += 8 {
++				x := binary.BigEndian.Uint64(ds[i].sha[j:j+8]) ^ binary.BigEndian.Uint64(base[j:j+8])
++				if x != 0 {
++					earliest = min(earliest, j+bits.LeadingZeros64(x)/8)
++					break
++				}
++			}
++			if earliest == off+1 {
++				break
++			}
++		}
++		if earliest == 32 {
++			return
++		}
++		bundleChunkRadix(ds, earliest, true)
++		return
++	}
++	var begin, end [256]int
++	var n int
++	for k, v := range count {
++		begin[k] = n
++		n += v
++		end[k] = n
++	}
++	next := begin
++	for k := range 256 {
++		for next[k] < end[k] {
++			i := next[k]
++			v := ds[i]
++			q := int(v.sha[off])
++			for q != k {
++				j := next[q]
++				ds[j], v = v, ds[j]
++				next[q]++
++				q = int(v.sha[off])
++			}
++			ds[i] = v
++			next[k]++
++		}
++	}
++	for i := range 256 {
++		x := ds[begin[i]:end[i]]
++		if len(x) < 2 {
++			continue
++		}
++		if recursive && len(x) > 4096 && off < 31 {
++			bundleChunkRadix(x, off+1, true)
++		} else {
++			slices.SortFunc(x, bundleChunkWordCompare)
++		}
++	}
++}
++
++// Don't charge large genuine inventories for a histogram when they are already
++// ordered. A sparse trial can only decide to do a full ordering check.
++func orderBundleExportChunks(ds []bundleChunkDesc) {
++	if len(ds) < 8192 {
++		slices.SortFunc(ds, bundleChunkLexCompare)
++		return
++	}
++	ordered := true
++	stride := max(len(ds)/32, 1)
++	for p := stride; p < len(ds); p += stride {
++		if bundleChunkWordCompare(ds[p-stride], ds[p]) > 0 {
++			ordered = false
++			break
++		}
++	}
++	if ordered && slices.IsSortedFunc(ds, bundleChunkWordCompare) {
++		return
++	}
++	bundleChunkRadix(ds, 0, true)
++}
++
++// The detached export planner owns its scratch and has already verified each
++// manifest. Full parser sorting diagnostics continue using the stock sort.
++func planBundleExportChunks(descs []bundleChunkDesc) ([]bundleChunkDesc, error) {
++	orderBundleExportChunks(descs)
++	return compactOrderedBundleChunks(descs)
++}
++func compactOrderedBundleChunks(descs []bundleChunkDesc) ([]bundleChunkDesc, error) {
+ 	out := descs[:0]
+ 	for _, d := range descs {
+ 		if n := len(out); n > 0 && out[n-1].sha == d.sha {
+@@ -54256,7 +54378,7 @@
+ 		}
+ 	}
+ 	sp.occurrences = int64(len(sp.plan))
+-	if sp.plan, err = planBundleChunks(sp.plan); err != nil {
++	if sp.plan, err = planBundleExportChunks(sp.plan); err != nil {
+ 		return sp, err
+ 	}
+ 	for _, c := range sp.plan {

@@ -5,3 +5,4 @@
 - Qualified DF33 0905867a182544959692acbef8fc6bce9179aab8; close 9fc385045f5b954d3e990c5c774d210deb470823. Verify any newer active refs separately.
 - Next: compare recent partition/sort/aggregation/dedup literature, measure exact full-digest native planning under cardinality and locality shifts. MA28 afterwards.
 - Publish only to audit/dot via established connector identity.
+- Checkpoint: nine browser papers reviewed; full-digest exactness over six shapes and seven input sizes. One-million-row in-place radix cut measured planning sort time 57–67% with the same bytes; repeated-only run compaction reduced memory but unique-heavy allocated 5.5×. Native three-store and bounded scratch tests now running.
