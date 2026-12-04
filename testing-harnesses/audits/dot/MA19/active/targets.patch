@@ -1,0 +1,32 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -36695,21 +36695,23 @@
+ func (s *Store) summarizeTargets(rr reachabilityResult, tg *tierTargets, res *RebalanceResult) {
+ 	res.RootCounts = map[string]int{"current": rr.CurrentRootCount, "history": rr.HistoricalRootCount, "snapshot": rr.SnapshotRootCount, "multipart": rr.MultipartRootCount}
+ 	res.ChunksByTarget, res.LogicalBytesByTarget, res.ChunksRequested = map[string]int64{}, map[string]int64{}, map[string]int64{}
+-	for t := range numTiers {
+-		res.ChunksByTarget[t.String()], res.LogicalBytesByTarget[t.String()], res.ChunksRequested[t.String()] = 0, 0, 0
+-	}
++	var chunks, logical, requests [numTiers]int64
+ 	for sha, w := range tg.want {
+-		res.ChunksByTarget[w.t.String()]++
+-		res.LogicalBytesByTarget[w.t.String()] += rr.ChunkLength[sha]
++		chunks[w.t]++
++		logical[w.t] += rr.ChunkLength[sha]
+ 		for t := range numTiers {
+ 			if w.mask&(1<<t) != 0 {
+-				res.ChunksRequested[t.String()]++
++				requests[t]++
+ 			}
+ 		}
+ 		if w.mask>>(w.t+1) != 0 {
+ 			res.ChunksPromotedBySharing++
+ 		}
+ 	}
++	for t := range numTiers {
++		name := t.String()
++		res.ChunksByTarget[name], res.LogicalBytesByTarget[name], res.ChunksRequested[name] = chunks[t], logical[t], requests[t]
++	}
+ }
+ 
+ // rebalance converges physical placement toward tg. Dry-run only classifies;

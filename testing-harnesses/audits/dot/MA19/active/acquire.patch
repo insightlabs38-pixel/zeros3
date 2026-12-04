@@ -1,0 +1,45 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -37999,17 +37999,20 @@
+ func (r *remoteStore) acquire(key string, first, last int64) ([]*remotePage, []int64) {
+ 	pages := make([]*remotePage, 0, last-first+1)
+ 	var owned []int64
++	var hit, wait, miss int64
+ 	r.mu.Lock()
+ 	defer r.mu.Unlock()
+ 	for i := first; i <= last; i++ {
+ 		k := remotePageKey{key, i}
+ 		if p := r.pages[k]; p != nil {
+ 			if p.prev != nil {
+-				r.lruUnlink(p)
+-				r.lruFront(p)
+-				r.stats.PageHits.Add(1)
++				if p.prev != &r.lru {
++					r.lruUnlink(p)
++					r.lruFront(p)
++				}
++				hit++
+ 			} else {
+-				r.stats.Waits.Add(1)
++				wait++
+ 			}
+ 			pages = append(pages, p)
+ 			continue
+@@ -38018,7 +38021,16 @@
+ 		r.pages[k] = p
+ 		pages = append(pages, p)
+ 		owned = append(owned, i)
+-		r.stats.PageMisses.Add(1)
++		miss++
++	}
++	if hit > 0 {
++		r.stats.PageHits.Add(hit)
++	}
++	if wait > 0 {
++		r.stats.Waits.Add(wait)
++	}
++	if miss > 0 {
++		r.stats.PageMisses.Add(miss)
+ 	}
+ 	return pages, owned
+ }
