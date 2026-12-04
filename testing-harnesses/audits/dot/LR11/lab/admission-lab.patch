@@ -1,0 +1,139 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -37547,6 +37547,11 @@
+ // remoteStore is one store's remote bucket: a signed client, a fan-out bound
+ // shared by every request, and the page cache.
+ type remoteStore struct {
++	lr11Mode                               uint8
++	lr11Probation                          remotePage // list sentinel; under mu
++	lr11Bytes                              int64
++	lr11Promotions, lr11ProbationEvictions int64
++
+ 	cfg   remoteConfig
+ 	creds Credentials
+ 	http  *http.Client
+@@ -37571,6 +37576,8 @@
+ // remotePage is one cached page. data and err are written once, before ready
+ // closes; ready pages sit on the LRU list, pending ones only in the map.
+ type remotePage struct {
++	lr11Probation, lr11Demand bool
++
+ 	k          remotePageKey
+ 	data       []byte
+ 	err        error
+@@ -37590,6 +37597,7 @@
+ 		pages: map[remotePageKey]*remotePage{},
+ 	}
+ 	r.lru.next, r.lru.prev = &r.lru, &r.lru
++	r.lr11Probation.next, r.lr11Probation.prev = &r.lr11Probation, &r.lr11Probation
+ 	return r
+ }
+ 
+@@ -37997,6 +38005,20 @@
+ // acquire returns the pages first..last of key and the indexes of those the
+ // caller must fetch (pending pages it now owns).
+ func (r *remoteStore) acquire(key string, first, last int64) ([]*remotePage, []int64) {
++	return r.lr11Acquire(key, first, last, true)
++}
++
++func (r *remoteStore) lr11Front(p *remotePage) {
++	if !p.lr11Probation {
++		r.lruFront(p)
++		return
++	}
++	h := &r.lr11Probation
++	p.next, p.prev = h.next, h
++	h.next.prev, h.next = p, p
++}
++
++func (r *remoteStore) lr11Acquire(key string, first, last int64, demand bool) ([]*remotePage, []int64) {
+ 	pages := make([]*remotePage, 0, last-first+1)
+ 	var owned []int64
+ 	r.mu.Lock()
+@@ -38004,9 +38026,22 @@
+ 	for i := first; i <= last; i++ {
+ 		k := remotePageKey{key, i}
+ 		if p := r.pages[k]; p != nil {
+-			if p.prev != nil {
++			ready := p.prev != nil
++			if ready {
+ 				r.lruUnlink(p)
+-				r.lruFront(p)
++			}
++			if p.lr11Probation && demand {
++				if p.lr11Demand || r.lr11Mode == 1 {
++					if ready {
++						r.lr11Bytes -= int64(len(p.data))
++					}
++					p.lr11Probation = false
++					r.lr11Promotions++
++				}
++				p.lr11Demand = true
++			}
++			if ready {
++				r.lr11Front(p)
+ 				r.stats.PageHits.Add(1)
+ 			} else {
+ 				r.stats.Waits.Add(1)
+@@ -38015,6 +38050,10 @@
+ 			continue
+ 		}
+ 		p := &remotePage{k: k, ready: make(chan struct{})}
++		if r.lr11Mode == 2 || (r.lr11Mode == 1 || r.lr11Mode == 3) && !demand {
++			p.lr11Probation = true
++			p.lr11Demand = demand
++		}
+ 		r.pages[k] = p
+ 		pages = append(pages, p)
+ 		owned = append(owned, i)
+@@ -38031,11 +38070,30 @@
+ 			p.err, p.data = err, nil
+ 			delete(r.pages, p.k) // a failed page is fetched again by the next reader
+ 		} else {
+-			r.lruFront(p)
++			r.lr11Front(p)
+ 			r.used += int64(len(p.data))
++			if p.lr11Probation {
++				r.lr11Bytes += int64(len(p.data))
++			}
+ 		}
+ 		close(p.ready)
+ 	}
++	if r.lr11Mode != 0 {
++		cap := min(remoteCacheBytes, max(remotePageBytes, remoteCacheBytes/4))
++		if r.lr11Mode == 3 {
++			cap = remoteCacheBytes
++		}
++		for (r.lr11Bytes > cap || r.used > remoteCacheBytes) && r.lr11Probation.prev != &r.lr11Probation {
++			v := r.lr11Probation.prev
++			r.lruUnlink(v)
++			delete(r.pages, v.k)
++			n := int64(len(v.data))
++			r.used -= n
++			r.lr11Bytes -= n
++			r.lr11ProbationEvictions++
++			r.stats.Evictions.Add(1)
++		}
++	}
+ 	for r.used > remoteCacheBytes && r.lru.prev != &r.lru {
+ 		v := r.lru.prev
+ 		r.lruUnlink(v)
+@@ -38149,6 +38207,9 @@
+ 			r.lruUnlink(p)
+ 			delete(r.pages, k)
+ 			r.used -= int64(len(p.data))
++			if p.lr11Probation {
++				r.lr11Bytes -= int64(len(p.data))
++			}
+ 			r.stats.Invalidated.Add(1)
+ 		}
+ 		if name := r.diskName(key); name != "" {
+@@ -38186,7 +38247,7 @@
+ 			r.ahead.Add(-bytes)
+ 			return
+ 		}
+-		pages, owned := r.acquire(key, first, last)
++		pages, owned := r.lr11Acquire(key, first, last, false)
+ 		r.stats.PrefetchPages.Add(int64(len(owned)))
+ 		go func() {
+ 			defer r.ahead.Add(-bytes)
