@@ -19,5 +19,5 @@ for variant in base stream bind ordinal scrub cursor-status; do
   "$scratch/ma4-$variant.test" -test.v -test.run '^(TestMA4|TestDF21LocatorRuns(Differential|StalePack|Lifecycle)$|TestDF14OrdinalExact$|TestFB07ScrubPhysicalDamageAndResume$)'
  )
 done
-bash "$here/ab.sh" "$scratch" "$scratch/raw"
+bash "$here/ab.sh" "$scratch" "$scratch/raw" stream bind ordinal scrub
 python3 "$here/summarize.py" "$scratch/raw" > "$scratch/raw/summary.tsv"

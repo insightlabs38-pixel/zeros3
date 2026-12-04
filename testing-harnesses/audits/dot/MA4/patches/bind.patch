@@ -1,8 +1,20 @@
 diff --git a/zeros3.go b/zeros3.go
-index d709e6d..a88855b 100644
+index d709e6d..492ec5a 100644
 --- a/zeros3.go
 +++ b/zeros3.go
-@@ -6372,21 +6372,23 @@ func (rs *locRunSet) bind(files []packInventoryFile) (*packState, []packInventor
+@@ -6357,6 +6357,11 @@ func (rs *locRunSet) pruneManifest(st *packState) error {
+ // Covered packs are numbered first, in run order, so a run's rows keep their
+ // preference order across levels.
+ func (rs *locRunSet) bind(files []packInventoryFile) (*packState, []packInventoryFile, error) {
++	// With no named run, the entire inventory is uncovered. Preserve
++	// ownership of the returned slice because loadState writes its hints.
++	if len(rs.man.Runs) == 0 {
++		return &packState{}, slices.Clone(files), nil
++	}
+ 	byKey := make(map[locPackKey]int, len(files))
+ 	for i, f := range files {
+ 		byKey[locPackKey{f.t, strings.TrimSuffix(f.name, packFileSuffix)}] = i
+@@ -6372,21 +6377,23 @@ func (rs *locRunSet) bind(files []packInventoryFile) (*packState, []packInventor
  	}
  	type acct struct {
  		rows, want int
@@ -36,7 +48,7 @@ index d709e6d..a88855b 100644
  			}
  			a.rows += p.rows
  			if a.want != locIndexedRecords(&p.info) {
-@@ -6395,26 +6397,26 @@ func (rs *locRunSet) bind(files []packInventoryFile) (*packState, []packInventor
+@@ -6395,26 +6402,26 @@ func (rs *locRunSet) bind(files []packInventoryFile) (*packState, []packInventor
  		}
  	}
  	st := &packState{}
@@ -69,7 +81,7 @@ index d709e6d..a88855b 100644
  				st.packs = append(st.packs, info)
  			}
  			lv.bind[k] = to
-@@ -6425,8 +6427,8 @@ func (rs *locRunSet) bind(files []packInventoryFile) (*packState, []packInventor
+@@ -6425,8 +6432,8 @@ func (rs *locRunSet) bind(files []packInventoryFile) (*packState, []packInventor
  		}
  	}
  	var uncovered []packInventoryFile

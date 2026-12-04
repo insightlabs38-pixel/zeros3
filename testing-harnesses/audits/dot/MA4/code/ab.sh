@@ -3,7 +3,7 @@ set -euo pipefail
 bin=${1:?directory containing ma4-VARIANT.test}; out=${2:?output directory}
 export GOMAXPROCS=4
 mkdir -p "$out"
-for lane in stream bind ordinal scrub; do
+for lane in "${@:3}"; do
  case "$lane" in
  stream) pat='^BenchmarkMA4Run$' ;;
  bind) pat='^BenchmarkMA4Bind$' ;;

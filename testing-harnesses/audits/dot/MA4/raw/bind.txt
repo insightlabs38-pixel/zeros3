@@ -1,0 +1,100 @@
+lane=bind pair=1 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA4Bind/64/bound-4         	     804	    153431 ns/op	   58592 B/op	     361 allocs/op
+BenchmarkMA4Bind/64/empty-4         	   26365	      5403 ns/op	   13048 B/op	      11 allocs/op
+BenchmarkMA4Bind/512/bound-4        	      96	   1358491 ns/op	  481344 B/op	    2661 allocs/op
+BenchmarkMA4Bind/512/empty-4        	    3736	     34971 ns/op	  106488 B/op	      14 allocs/op
+PASS
+lane=bind pair=1 version=bind
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA4Bind/64/bound-4         	     996	    133374 ns/op	   40528 B/op	     280 allocs/op
+BenchmarkMA4Bind/64/empty-4         	  158918	       726.4 ns/op	    4224 B/op	       2 allocs/op
+BenchmarkMA4Bind/512/bound-4        	     100	   1109191 ns/op	  325360 B/op	    2120 allocs/op
+BenchmarkMA4Bind/512/empty-4        	   38224	      4350 ns/op	   32896 B/op	       2 allocs/op
+PASS
+lane=bind pair=2 version=bind
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA4Bind/64/bound-4         	     824	    139099 ns/op	   40534 B/op	     280 allocs/op
+BenchmarkMA4Bind/64/empty-4         	  178651	      1554 ns/op	    4224 B/op	       2 allocs/op
+BenchmarkMA4Bind/512/bound-4        	     100	   1338632 ns/op	  325360 B/op	    2120 allocs/op
+BenchmarkMA4Bind/512/empty-4        	   30238	      4236 ns/op	   32896 B/op	       2 allocs/op
+PASS
+lane=bind pair=2 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA4Bind/64/bound-4         	     684	    169827 ns/op	   58592 B/op	     361 allocs/op
+BenchmarkMA4Bind/64/empty-4         	   21646	      6420 ns/op	   13048 B/op	      11 allocs/op
+BenchmarkMA4Bind/512/bound-4        	      81	   1487842 ns/op	  481344 B/op	    2661 allocs/op
+BenchmarkMA4Bind/512/empty-4        	    3645	     40813 ns/op	  106488 B/op	      14 allocs/op
+PASS
+lane=bind pair=3 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA4Bind/64/bound-4         	     799	    172978 ns/op	   58599 B/op	     361 allocs/op
+BenchmarkMA4Bind/64/empty-4         	   21122	      6213 ns/op	   13048 B/op	      11 allocs/op
+BenchmarkMA4Bind/512/bound-4        	      91	   1770276 ns/op	  481344 B/op	    2661 allocs/op
+BenchmarkMA4Bind/512/empty-4        	    2787	     80636 ns/op	  106488 B/op	      14 allocs/op
+PASS
+lane=bind pair=3 version=bind
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA4Bind/64/bound-4         	     877	    144004 ns/op	   40528 B/op	     280 allocs/op
+BenchmarkMA4Bind/64/empty-4         	  149251	       947.7 ns/op	    4224 B/op	       2 allocs/op
+BenchmarkMA4Bind/512/bound-4        	     100	   1253575 ns/op	  325360 B/op	    2120 allocs/op
+BenchmarkMA4Bind/512/empty-4        	   24342	      4682 ns/op	   32896 B/op	       2 allocs/op
+PASS
+lane=bind pair=4 version=bind
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA4Bind/64/bound-4         	     806	    164252 ns/op	   40528 B/op	     280 allocs/op
+BenchmarkMA4Bind/64/empty-4         	  135818	       917.0 ns/op	    4224 B/op	       2 allocs/op
+BenchmarkMA4Bind/512/bound-4        	     100	   1213520 ns/op	  325360 B/op	    2120 allocs/op
+BenchmarkMA4Bind/512/empty-4        	   34786	      3457 ns/op	   32896 B/op	       2 allocs/op
+PASS
+lane=bind pair=4 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA4Bind/64/bound-4         	     700	    159063 ns/op	   58592 B/op	     361 allocs/op
+BenchmarkMA4Bind/64/empty-4         	   22052	      6007 ns/op	   13048 B/op	      11 allocs/op
+BenchmarkMA4Bind/512/bound-4        	      94	   1386621 ns/op	  481344 B/op	    2661 allocs/op
+BenchmarkMA4Bind/512/empty-4        	    2241	     89467 ns/op	  106488 B/op	      14 allocs/op
+PASS
+lane=bind pair=5 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA4Bind/64/bound-4         	     771	    177207 ns/op	   58592 B/op	     361 allocs/op
+BenchmarkMA4Bind/64/empty-4         	   20734	      5389 ns/op	   13048 B/op	      11 allocs/op
+BenchmarkMA4Bind/512/bound-4        	      97	   1465664 ns/op	  481344 B/op	    2661 allocs/op
+BenchmarkMA4Bind/512/empty-4        	    2938	     42626 ns/op	  106488 B/op	      14 allocs/op
+PASS
+lane=bind pair=5 version=bind
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA4Bind/64/bound-4         	     921	    153782 ns/op	   40528 B/op	     280 allocs/op
+BenchmarkMA4Bind/64/empty-4         	  166423	       970.1 ns/op	    4224 B/op	       2 allocs/op
+BenchmarkMA4Bind/512/bound-4        	     100	   1139636 ns/op	  325360 B/op	    2120 allocs/op
+BenchmarkMA4Bind/512/empty-4        	   33231	      3664 ns/op	   32896 B/op	       2 allocs/op
+PASS

@@ -54,6 +54,12 @@ func (q ordinalMergeQueue) fixRoot() {
 }''')
     edit('heap.Fix(&active, 0)', 'active.fixRoot()')
 elif sys.argv[1] == 'bind':
+    edit('''func (rs *locRunSet) bind(files []packInventoryFile) (*packState, []packInventoryFile, error) {''','''func (rs *locRunSet) bind(files []packInventoryFile) (*packState, []packInventoryFile, error) {
+	// With no named run, the entire inventory is uncovered. Preserve
+	// ownership of the returned slice because loadState writes its hints.
+	if len(rs.man.Runs) == 0 {
+		return &packState{}, slices.Clone(files), nil
+	}''')
     edit('''		rows, want int
 		ok         bool
 	}

@@ -1,0 +1,90 @@
+lane=ordinal pair=1 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA4Ordinal/2-4 	      37	   3017488 ns/op	   66224 B/op	      16 allocs/op
+BenchmarkMA4Ordinal/8-4 	      19	   6934532 ns/op	  264853 B/op	      54 allocs/op
+BenchmarkMA4Ordinal/32-4         	      10	  11571653 ns/op	 1059355 B/op	     200 allocs/op
+PASS
+lane=ordinal pair=1 version=ordinal
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA4Ordinal/2-4 	      66	   1875207 ns/op	   66227 B/op	      16 allocs/op
+BenchmarkMA4Ordinal/8-4 	      40	   2987948 ns/op	  264848 B/op	      54 allocs/op
+BenchmarkMA4Ordinal/32-4         	      27	   4932443 ns/op	 1059344 B/op	     200 allocs/op
+PASS
+lane=ordinal pair=2 version=ordinal
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA4Ordinal/2-4 	      68	   1883547 ns/op	   66307 B/op	      16 allocs/op
+BenchmarkMA4Ordinal/8-4 	      40	   3023843 ns/op	  264848 B/op	      54 allocs/op
+BenchmarkMA4Ordinal/32-4         	      26	   4794064 ns/op	 1059344 B/op	     200 allocs/op
+PASS
+lane=ordinal pair=2 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA4Ordinal/2-4 	      39	   3008071 ns/op	   66224 B/op	      16 allocs/op
+BenchmarkMA4Ordinal/8-4 	      20	   6683165 ns/op	  264848 B/op	      54 allocs/op
+BenchmarkMA4Ordinal/32-4         	      12	  11722224 ns/op	 1059362 B/op	     200 allocs/op
+PASS
+lane=ordinal pair=3 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA4Ordinal/2-4 	      38	   3098362 ns/op	   66224 B/op	      16 allocs/op
+BenchmarkMA4Ordinal/8-4 	      19	   6313767 ns/op	  264848 B/op	      54 allocs/op
+BenchmarkMA4Ordinal/32-4         	      10	  11105227 ns/op	 1059344 B/op	     200 allocs/op
+PASS
+lane=ordinal pair=3 version=ordinal
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA4Ordinal/2-4 	      68	   1863060 ns/op	   66225 B/op	      16 allocs/op
+BenchmarkMA4Ordinal/8-4 	      40	   3052939 ns/op	  264851 B/op	      54 allocs/op
+BenchmarkMA4Ordinal/32-4         	      28	   4698882 ns/op	 1059352 B/op	     200 allocs/op
+PASS
+lane=ordinal pair=4 version=ordinal
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA4Ordinal/2-4 	      72	   2011390 ns/op	   66224 B/op	      16 allocs/op
+BenchmarkMA4Ordinal/8-4 	      42	   2917303 ns/op	  264848 B/op	      54 allocs/op
+BenchmarkMA4Ordinal/32-4         	      26	   5118633 ns/op	 1059356 B/op	     200 allocs/op
+PASS
+lane=ordinal pair=4 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA4Ordinal/2-4 	      39	   3041089 ns/op	   66224 B/op	      16 allocs/op
+BenchmarkMA4Ordinal/8-4 	      19	   6432772 ns/op	  264848 B/op	      54 allocs/op
+BenchmarkMA4Ordinal/32-4         	      10	  29026916 ns/op	 1059344 B/op	     200 allocs/op
+PASS
+lane=ordinal pair=5 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA4Ordinal/2-4 	      37	   3079150 ns/op	   66224 B/op	      16 allocs/op
+BenchmarkMA4Ordinal/8-4 	      19	   6025401 ns/op	  264854 B/op	      54 allocs/op
+BenchmarkMA4Ordinal/32-4         	       9	  12617988 ns/op	 1059988 B/op	     201 allocs/op
+PASS
+lane=ordinal pair=5 version=ordinal
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA4Ordinal/2-4 	      75	   1962232 ns/op	   66224 B/op	      16 allocs/op
+BenchmarkMA4Ordinal/8-4 	      42	   2929725 ns/op	  264848 B/op	      54 allocs/op
+BenchmarkMA4Ordinal/32-4         	      27	   4890318 ns/op	 1059344 B/op	     200 allocs/op
+PASS

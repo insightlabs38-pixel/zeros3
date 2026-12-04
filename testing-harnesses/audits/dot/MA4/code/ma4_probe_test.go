@@ -114,13 +114,23 @@ func BenchmarkMA4Run(b *testing.B) {
 
 func BenchmarkMA4Bind(b *testing.B) {
 	for _, n := range []int{64, 512} {
-		b.Run(fmt.Sprint(n), func(b *testing.B) {
-			rs, st, files := ma4Runs(b, n*8, 8, 512, true)
+		rs, st, files := ma4Runs(b, n*8, 8, 512, true)
+		empty := newLocRunSet(b.TempDir(), "ma4-empty", true)
+		b.Cleanup(empty.close)
+		b.Run(fmt.Sprintf("%d/bound", n), func(b *testing.B) {
 			b.ReportAllocs()
-			b.ResetTimer()
 			for range b.N {
 				got, rest, err := rs.bind(files)
 				if err != nil || len(rest) != 0 || len(got.packs) != n || len(got.levels) != len(st.levels) {
+					b.Fatal(err, len(rest), len(got.packs))
+				}
+			}
+		})
+		b.Run(fmt.Sprintf("%d/empty", n), func(b *testing.B) {
+			b.ReportAllocs()
+			for range b.N {
+				got, rest, err := empty.bind(files)
+				if err != nil || len(rest) != n || len(got.packs) != 0 {
 					b.Fatal(err, len(rest), len(got.packs))
 				}
 			}

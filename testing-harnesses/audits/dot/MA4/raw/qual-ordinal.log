@@ -1,0 +1,39 @@
+=== RUN   TestMA4OrdinalExact
+--- PASS: TestMA4OrdinalExact (0.01s)
+=== RUN   TestMA4RunAgreement
+--- PASS: TestMA4RunAgreement (0.03s)
+=== RUN   TestDF14OrdinalExact
+=== RUN   TestDF14OrdinalExact/0
+=== RUN   TestDF14OrdinalExact/1
+=== RUN   TestDF14OrdinalExact/1103
+--- PASS: TestDF14OrdinalExact (0.02s)
+    --- PASS: TestDF14OrdinalExact/0 (0.00s)
+    --- PASS: TestDF14OrdinalExact/1 (0.00s)
+    --- PASS: TestDF14OrdinalExact/1103 (0.01s)
+=== RUN   TestDF21LocatorRunsDifferential
+DF18_FIXTURE {"cpu_ns":12858000,"inventory":"d3b6e8e00b16d156bfd6f8017d8f5c9533acda985855aecb29d756004fe7a193","spec":{"records":20000,"pack_records":500,"dup_permille":60,"seed":21},"wall_ns":8302803}
+=== RUN   TestDF21LocatorRunsDifferential/build-at-open
+=== RUN   TestDF21LocatorRunsDifferential/reopen-binds-manifest
+=== RUN   TestDF21LocatorRunsDifferential/damaged-row-falls-back-and-is-repaired
+=== RUN   TestDF21LocatorRunsDifferential/damaged-resident-section-is-ignored
+=== RUN   TestDF21LocatorRunsDifferential/retire-and-purge
+=== RUN   TestDF21LocatorRunsDifferential/lost-manifest-rebuilds
+--- PASS: TestDF21LocatorRunsDifferential (0.68s)
+    --- PASS: TestDF21LocatorRunsDifferential/build-at-open (0.08s)
+    --- PASS: TestDF21LocatorRunsDifferential/reopen-binds-manifest (0.12s)
+    --- PASS: TestDF21LocatorRunsDifferential/damaged-row-falls-back-and-is-repaired (0.28s)
+    --- PASS: TestDF21LocatorRunsDifferential/damaged-resident-section-is-ignored (0.08s)
+    --- PASS: TestDF21LocatorRunsDifferential/retire-and-purge (0.04s)
+    --- PASS: TestDF21LocatorRunsDifferential/lost-manifest-rebuilds (0.08s)
+=== RUN   TestDF21LocatorRunsStalePack
+DF18_FIXTURE {"cpu_ns":4158000,"inventory":"1192b6cdbd50005bcfb3ae2a493dbd186955f9dce6a1603e8df83d77022103c0","spec":{"records":8000,"pack_records":400,"dup_permille":80,"seed":7},"wall_ns":3189181}
+--- PASS: TestDF21LocatorRunsStalePack (0.03s)
+=== RUN   TestDF21LocatorRunsLifecycle
+    zeros3_df21_locator_linux_test.go:427: after ingest: {Levels:7 Runs:6 RunRows:1763 ResidentRecords:292 RunFileBytes:104558 RunResidentByte:6094 RowsRead:1308 RowBatches:986 Spills:6 Merges:0 Purges:0 Builds:0 Fallbacks:0 RowsWritten:1763 BytesWritten:104558 MaxWriteNS:928210 MaxSwapNS:2424} (4775 concurrent reads)
+    zeros3_df21_locator_linux_test.go:453: after maintenance (3 packs retired, 101142794 B reclaimed): {Levels:5 Runs:2 RunRows:509 ResidentRecords:337 RunFileBytes:34450 RunResidentByte:8530 RowsRead:2453 RowBatches:986 Spills:9 Merges:1 Purges:1 Builds:0 Fallbacks:0 RowsWritten:4707 BytesWritten:286542 MaxWriteNS:928210 MaxSwapNS:2424}
+    zeros3_df21_locator_linux_test.go:463: after reopen: {Levels:4 Runs:4 RunRows:846 ResidentRecords:0 RunFileBytes:54796 RunResidentByte:10300 RowsRead:0 RowBatches:0 Spills:0 Merges:0 Purges:0 Builds:2 Fallbacks:0 RowsWritten:337 BytesWritten:20346 MaxWriteNS:174253 MaxSwapNS:0}
+--- PASS: TestDF21LocatorRunsLifecycle (1.94s)
+=== RUN   TestFB07ScrubPhysicalDamageAndResume
+    zeros3_fb07_test.go:98: scrub: 2 packs, 4 distinct anomalies; duplicate remains readable; exact byte cut and resume
+--- PASS: TestFB07ScrubPhysicalDamageAndResume (0.01s)
+PASS

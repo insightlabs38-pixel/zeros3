@@ -1,0 +1,15 @@
+variant	benchmark	base_ns	new_ns	paired_pct	pair_min_pct	pair_max_pct	base_B	new_B	base_allocs	new_allocs
+bind	BenchmarkMA4Bind/512/bound-4	1.46566e+06	1.21352e+06	-18.35	-29.19	-10.03	481344	325360	2661	2120
+bind	BenchmarkMA4Bind/512/empty-4	42626	4236	-91.40	-96.14	-87.56	106488	32896	14	2
+bind	BenchmarkMA4Bind/64/bound-4	169827	144004	-13.22	-18.09	3.26	58592	40528	361	280
+bind	BenchmarkMA4Bind/64/empty-4	6007	947.7	-84.73	-86.56	-75.79	13048	4224	11	2
+ordinal	BenchmarkMA4Ordinal/2-4	3.04109e+06	1.88355e+06	-37.38	-39.87	-33.86	66224	66225	16	16
+ordinal	BenchmarkMA4Ordinal/32-4	1.17222e+07	4.89032e+06	-59.10	-82.37	-57.37	1059355	1059344	200	200
+ordinal	BenchmarkMA4Ordinal/8-4	6.43277e+06	2.98795e+06	-54.65	-56.91	-51.38	264848	264848	54	54
+scrub	BenchmarkMA4Scrub/2048_compressed_false-4	1.40456e+06	1.01349e+06	-27.84	-33.84	-22.25	1866143	949438	63	59
+scrub	BenchmarkMA4Scrub/256_compressed_true-4	2.23754e+06	2.04824e+06	-7.57	-23.56	-6.48	1908450	358220	59	53
+scrub	BenchmarkMA4Scrub/32_compressed_false-4	463146	90130	-82.40	-94.74	-78.20	1585140	277235	54	51
+stream	BenchmarkMA4Run/16384/merge-4	3.68229e+06	3.11104e+06	-13.69	-17.76	-1.42	3070148	2017374	16680	229
+stream	BenchmarkMA4Run/16384/scan-4	1.97311e+06	1.6254e+06	-16.97	-70.71	-15.44	1847647	794912	16480	30
+stream	BenchmarkMA4Run/65536/merge-4	1.40021e+07	1.27494e+07	-7.13	-18.62	6.39	6552576	2341512	66425	629
+stream	BenchmarkMA4Run/65536/scan-4	7.46946e+06	6.45996e+06	-18.48	-22.41	58.03	5030160	819488	65828	34

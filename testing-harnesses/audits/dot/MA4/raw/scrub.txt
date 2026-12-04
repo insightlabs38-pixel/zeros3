@@ -1,0 +1,90 @@
+lane=scrub pair=1 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA4Scrub/32_compressed_false-4         	     289	    451159 ns/op	 1586049 B/op	      54 allocs/op
+BenchmarkMA4Scrub/2048_compressed_false-4       	      86	   1404565 ns/op	 1867110 B/op	      63 allocs/op
+BenchmarkMA4Scrub/256_compressed_true-4         	      57	   2215949 ns/op	 1910216 B/op	      60 allocs/op
+PASS
+lane=scrub pair=1 version=scrub
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA4Scrub/32_compressed_false-4         	    1267	     98371 ns/op	  277301 B/op	      51 allocs/op
+BenchmarkMA4Scrub/2048_compressed_false-4       	     130	   1013493 ns/op	  949445 B/op	      59 allocs/op
+BenchmarkMA4Scrub/256_compressed_true-4         	      60	   2048237 ns/op	  356574 B/op	      53 allocs/op
+PASS
+lane=scrub pair=2 version=scrub
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA4Scrub/32_compressed_false-4         	    1688	     93166 ns/op	  277235 B/op	      51 allocs/op
+BenchmarkMA4Scrub/2048_compressed_false-4       	     133	    936841 ns/op	  948977 B/op	      59 allocs/op
+BenchmarkMA4Scrub/256_compressed_true-4         	      58	   2013520 ns/op	  360561 B/op	      53 allocs/op
+PASS
+lane=scrub pair=2 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA4Scrub/32_compressed_false-4         	     295	   1257982 ns/op	 1585844 B/op	      54 allocs/op
+BenchmarkMA4Scrub/2048_compressed_false-4       	      86	   1416017 ns/op	 1866728 B/op	      63 allocs/op
+BenchmarkMA4Scrub/256_compressed_true-4         	      67	   2634262 ns/op	 1908220 B/op	      59 allocs/op
+PASS
+lane=scrub pair=3 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA4Scrub/32_compressed_false-4         	     264	    463146 ns/op	 1585079 B/op	      54 allocs/op
+BenchmarkMA4Scrub/2048_compressed_false-4       	      86	   1353699 ns/op	 1866143 B/op	      63 allocs/op
+BenchmarkMA4Scrub/256_compressed_true-4         	      66	   2237538 ns/op	 1915724 B/op	      60 allocs/op
+PASS
+lane=scrub pair=3 version=scrub
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA4Scrub/32_compressed_false-4         	    1464	     81524 ns/op	  277296 B/op	      51 allocs/op
+BenchmarkMA4Scrub/2048_compressed_false-4       	     127	   1031172 ns/op	  948888 B/op	      59 allocs/op
+BenchmarkMA4Scrub/256_compressed_true-4         	      58	   2092457 ns/op	  358220 B/op	      53 allocs/op
+PASS
+lane=scrub pair=4 version=scrub
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA4Scrub/32_compressed_false-4         	    1599	     82071 ns/op	  276962 B/op	      51 allocs/op
+BenchmarkMA4Scrub/2048_compressed_false-4       	     126	   1010513 ns/op	  949438 B/op	      59 allocs/op
+BenchmarkMA4Scrub/256_compressed_true-4         	      64	   2080947 ns/op	  360232 B/op	      53 allocs/op
+PASS
+lane=scrub pair=4 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA4Scrub/32_compressed_false-4         	     178	   1561637 ns/op	 1584478 B/op	      53 allocs/op
+BenchmarkMA4Scrub/2048_compressed_false-4       	      84	   1499773 ns/op	 1863782 B/op	      62 allocs/op
+BenchmarkMA4Scrub/256_compressed_true-4         	      61	   2337689 ns/op	 1908450 B/op	      59 allocs/op
+PASS
+lane=scrub pair=5 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA4Scrub/32_compressed_false-4         	     268	    432446 ns/op	 1585140 B/op	      54 allocs/op
+BenchmarkMA4Scrub/2048_compressed_false-4       	      90	   1324887 ns/op	 1864393 B/op	      62 allocs/op
+BenchmarkMA4Scrub/256_compressed_true-4         	      73	   2189297 ns/op	 1904050 B/op	      59 allocs/op
+PASS
+lane=scrub pair=5 version=scrub
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA4Scrub/32_compressed_false-4         	    1246	     90130 ns/op	  277097 B/op	      51 allocs/op
+BenchmarkMA4Scrub/2048_compressed_false-4       	     132	   1030141 ns/op	  950272 B/op	      59 allocs/op
+BenchmarkMA4Scrub/256_compressed_true-4         	      72	   2037870 ns/op	  356927 B/op	      53 allocs/op
+PASS
