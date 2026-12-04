@@ -3807,7 +3807,8 @@ func TestAuthorityPartialReadBinding(t *testing.T) {
 	mustOK(t, partial())
 }
 
-// authRebuildZW2 is blob with frame fi's payload replaced and the frame table and trailer rewritten to match.
+// authRebuildZW2 is blob (a segmented record: ZW2, or ZW3 when coded) with frame fi's payload replaced and
+// the frame table and trailer rewritten to match.
 func authRebuildZW2(t *testing.T, blob []byte, wr *dwDcoreWRecord, fi int, payload []byte) []byte {
 	out := append([]byte(nil), blob[:wr.pstart[fi]]...)
 	out = append(out, payload...)
@@ -3828,6 +3829,9 @@ func authRebuildZW2(t *testing.T, blob []byte, wr *dwDcoreWRecord, fi int, paylo
 	}
 	var tr [dwDcore_wTrailerLen]byte
 	copy(tr[:], dwDcore_w2TrailerMagic)
+	if wr.coded {
+		copy(tr[:], dwDcore_w3TrailerMagic)
+	}
 	binary.LittleEndian.PutUint64(tr[4:], uint64(len(out)))
 	binary.LittleEndian.PutUint64(tr[12:], uint64(len(tbl)))
 	binary.LittleEndian.PutUint32(tr[20:], crc32.Checksum(tbl, dwDcore_crcTab))
