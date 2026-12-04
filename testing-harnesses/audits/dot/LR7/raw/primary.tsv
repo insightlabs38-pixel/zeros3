@@ -1,0 +1,29 @@
+compiler-elf: OK
+engine-dev: OK
+parquet-plain: OK
+timezone-crosscheck: OK
+corpus	profile	mode	copyWire_pct	victimRead_pct	byteEpoch_pct	peak_pct	fanoutSum_pct	newWire_pct	packEpoch_pct
+engine-dev	0	policy	-96.69	-94.50	-13.47	-19.43	-5.01	+0.02	+106.50
+engine-dev	0	learned	-96.69	-94.50	-13.47	-19.43	-5.01	+0.02	+106.50
+engine-dev	0	oracle	-28.06	-7.03	-9.20	-13.83	-2.05	+0.00	+51.12
+engine-dev	1	policy	-91.46	-88.51	-14.17	-14.00	-4.52	+0.02	+35.53
+engine-dev	1	learned	-91.27	-88.02	-14.17	-14.00	-4.52	+0.02	+35.47
+engine-dev	1	oracle	-27.24	-3.41	-5.79	-4.54	-1.64	+0.00	+13.84
+compiler-elf	0	policy	-95.37	-95.68	-18.26	-20.47	-6.67	+0.02	+61.64
+compiler-elf	0	learned	-95.37	-95.68	-18.26	-20.47	-6.67	+0.02	+61.64
+compiler-elf	0	oracle	-52.04	-56.35	-6.66	-9.05	-4.37	+0.00	-1.58
+compiler-elf	1	policy	-88.61	-87.43	-13.70	-12.92	-8.64	+0.01	+34.01
+compiler-elf	1	learned	-88.61	-87.43	-13.70	-12.92	-8.64	+0.01	+34.01
+compiler-elf	1	oracle	-39.75	-40.68	-5.23	-4.69	-1.56	-0.00	-3.06
+timezone-crosscheck	0	policy	-97.09	-97.82	-15.53	-19.71	-10.21	+0.03	+116.26
+timezone-crosscheck	0	learned	-97.09	-97.82	-15.53	-19.71	-10.21	+0.03	+116.26
+timezone-crosscheck	0	oracle	-2.20	+1.89	-5.45	-8.32	+4.53	+0.00	+33.07
+timezone-crosscheck	1	policy	-92.08	-93.08	-14.80	-15.75	-2.72	+0.02	+46.68
+timezone-crosscheck	1	learned	-92.08	-93.08	-14.80	-15.75	-2.72	+0.02	+46.68
+timezone-crosscheck	1	oracle	-4.43	+1.12	-3.02	-3.83	+1.54	+0.00	+12.08
+parquet-plain	0	policy	-96.65	-95.93	-16.85	-22.70	-11.35	+0.01	+42.44
+parquet-plain	0	learned	-96.65	-95.93	-16.85	-22.70	-11.35	+0.01	+42.44
+parquet-plain	0	oracle	-66.82	-56.69	-4.42	-10.15	-8.23	+0.00	+24.53
+parquet-plain	1	policy	-91.07	-89.81	-12.04	-9.80	-14.52	+0.01	+24.55
+parquet-plain	1	learned	-91.07	-89.81	-12.04	-9.80	-14.52	+0.01	+24.55
+parquet-plain	1	oracle	-27.77	-25.17	-5.02	-3.74	-15.54	-0.00	-0.59
