@@ -3,9 +3,14 @@
 package main
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
+	"errors"
 	"fmt"
+	"io"
 	"math/bits"
 	"os"
+	"path/filepath"
 	"slices"
 	"testing"
 )
@@ -213,13 +218,31 @@ func lr3Queries(n, hit int) [][32]byte {
 var lr3Sink uint32
 
 func BenchmarkLR3Routing(b *testing.B) {
-	for _, runLimit := range []int{6656, 24576, 49152, 196608} {
-		const n = 98304
+	lr3Bench(b, 98304, []int{6656, 24576, 49152, 196608}, "dev")
+}
+
+func BenchmarkLR3Holdout(b *testing.B) {
+	lr3Bench(b, 786432, []int{56000, 210000}, "scale")
+}
+
+func lr3Bench(b *testing.B, n int, limits []int, panel string) {
+	for _, runLimit := range limits {
 		st, prefix := lr3States(b, n, runLimit)
 		merged, bloom := lr3BuildMerged(st.levels), lr3BuildBloom(st.levels)
-		b.Run(fmt.Sprintf("runs-%d", prefix), func(b *testing.B) {
+		b.Run(fmt.Sprintf("%s-runs-%d", panel, prefix), func(b *testing.B) {
 			for _, hit := range []int{0, 30, 100} {
 				q := lr3Queries(n, hit)
+				if panel == "scale" {
+					for i := range q {
+						want := st.best(&q[i])
+						for _, route := range []lr3Route{merged, bloom} {
+							got := lr3Best(st, prefix, route, &q[i])
+							if (want == nil) != (got == nil) || want != nil && *want != *got {
+								b.Fatalf("holdout exact comparison failed: %T at %d", route, i)
+							}
+						}
+					}
+				}
 				configs := []struct {
 					label string
 					route lr3Route
@@ -284,4 +307,107 @@ func BenchmarkLR3Build(b *testing.B) {
 			}
 		})
 	}
+}
+
+func TestLR3NativeCorpus(t *testing.T) {
+	paths := os.Getenv("LR3_NATIVE_INPUT")
+	if paths == "" {
+		paths = "zeros3.go"
+	}
+	type piece struct {
+		sum  [32]byte
+		data []byte
+	}
+	var pieces []piece
+	seen := map[[32]byte]bool{}
+	for _, path := range filepath.SplitList(paths) {
+		f, err := os.Open(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		c := newCDCChunker(io.LimitReader(f, 64<<20))
+		for {
+			data, err := c.next()
+			if errors.Is(err, io.EOF) {
+				break
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			sum := sha256.Sum256(data)
+			if !seen[sum] {
+				seen[sum] = true
+				pieces = append(pieces, piece{sum, data})
+			}
+		}
+		c.release()
+		f.Close()
+	}
+	if len(pieces) < 8 {
+		t.Fatal("too few native chunks")
+	}
+	root := t.TempDir()
+	for _, dir := range []string{tierPackDir(root, tierHot), tierTmpDir(root, tierHot)} {
+		if err := os.MkdirAll(dir, 0755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	stub := &Store{root: root}
+	each := max(8, (len(pieces)+23)/24)
+	for base := 0; base < len(pieces); base += each {
+		b, err := stub.newPackBuilder(tierHot, nil, each+1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if base != 0 {
+			b.Add(pieces[0].sum, pieces[0].data)
+		}
+		for _, p := range pieces[base:min(len(pieces), base+each)] {
+			b.Add(p.sum, p.data)
+		}
+		tmp, _, err := b.Finish()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Rename(tmp, filepath.Join(tierPackDir(root, tierHot), hex.EncodeToString(b.sum[:])+packFileSuffix)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	orig := locResidentRecords
+	locResidentRecords = 4 * (each + 1)
+	defer func() { locResidentRecords = orig }()
+	files, err := listPackInventory(root, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := range files {
+		files[i].hint = packRecordHint(files[i].path)
+	}
+	rs := newLocRunSet(root, "native-cdc", true)
+	defer rs.close()
+	if err := rs.build(files); err != nil {
+		t.Fatal(err)
+	}
+	st, missing, err := rs.bind(files)
+	if err != nil || len(missing) != 0 {
+		t.Fatal(err, len(missing))
+	}
+	merged, bloom := lr3BuildMerged(st.levels), lr3BuildBloom(st.levels)
+	for _, p := range pieces {
+		want := st.best(&p.sum)
+		if want == nil {
+			t.Fatal("missing native digest")
+		}
+		for _, r := range []lr3Route{merged, bloom} {
+			got := lr3Best(st, len(st.levels), r, &p.sum)
+			if got == nil || *got != *want {
+				t.Fatal("native corpus divergence")
+			}
+			data, err := st.readPacked(p.sum, got.loc())
+			if err != nil || sha256.Sum256(data) != p.sum {
+				t.Fatal(err)
+			}
+		}
+	}
+	t.Logf("exact CDC readback: %d unique chunks, %d packs, %d runs", len(pieces), len(files), len(st.levels))
 }

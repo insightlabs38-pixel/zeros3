@@ -1,0 +1,220 @@
+round=1
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR3Routing/runs-16/hit-0/native-4         	  162739	       649.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-16/hit-0/merged-4         	 1973641	        53.54 ns/op	         0.04648 candidates/query	    199426 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-16/hit-0/blocked-4        	 1265925	        94.26 ns/op	         1.229 candidates/query	    102816 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-16/hit-30/native-4        	  171571	       607.8 ns/op	      19 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-16/hit-30/merged-4        	 1063707	       101.8 ns/op	         0.3446 candidates/query	    199426 extra-bytes	      19 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-16/hit-30/blocked-4       	  762475	       136.8 ns/op	         1.506 candidates/query	    102816 extra-bytes	      19 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-16/hit-100/native-4       	  177662	       568.8 ns/op	      76 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-16/hit-100/merged-4       	  349861	       296.6 ns/op	         1.043 candidates/query	    199426 extra-bytes	      76 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-16/hit-100/blocked-4      	  321777	       312.5 ns/op	         2.144 candidates/query	    102816 extra-bytes	      76 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-5/hit-0/native-4          	  519214	       210.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-5/hit-0/merged-4          	 1615842	        62.04 ns/op	         0.09325 candidates/query	    198402 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-5/hit-0/blocked-4         	 3297780	        31.35 ns/op	         0.3268 candidates/query	    390656 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-5/hit-30/native-4         	  466052	       497.5 ns/op	      19 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-5/hit-30/merged-4         	 1000000	       114.7 ns/op	         0.3841 candidates/query	    198402 extra-bytes	      19 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-5/hit-30/blocked-4        	 1381092	        67.47 ns/op	         0.5986 candidates/query	    390656 extra-bytes	      19 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-5/hit-100/native-4        	  355050	       281.6 ns/op	      71 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-5/hit-100/merged-4        	  405268	       249.0 ns/op	         1.067 candidates/query	    198402 extra-bytes	      71 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-5/hit-100/blocked-4       	  423816	       210.0 ns/op	         1.239 candidates/query	    390656 extra-bytes	      71 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-3/hit-0/native-4          	  773659	       125.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-3/hit-0/merged-4          	 1430395	        73.20 ns/op	         0.1794 candidates/query	    197890 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-3/hit-0/blocked-4         	 4564998	        23.25 ns/op	         0.1693 candidates/query	    785408 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-3/hit-30/native-4         	  703677	       172.0 ns/op	      20 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-3/hit-30/merged-4         	  720901	       282.4 ns/op	         0.4518 candidates/query	    197890 extra-bytes	      20 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-3/hit-30/blocked-4        	 1252935	        72.36 ns/op	         0.4436 candidates/query	    785408 extra-bytes	      20 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-3/hit-100/native-4        	  329168	       291.7 ns/op	      78 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-3/hit-100/merged-4        	  313232	       383.1 ns/op	         1.088 candidates/query	    197890 extra-bytes	      78 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-3/hit-100/blocked-4       	  363154	       282.8 ns/op	         1.082 candidates/query	    785408 extra-bytes	      78 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-1/hit-0/native-4          	 2288832	        44.45 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-1/hit-0/merged-4          	 3417376	        29.70 ns/op	         0.001465 candidates/query	    262914 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-1/hit-0/blocked-4         	 5832445	        19.68 ns/op	         0.07991 candidates/query	   1579008 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-1/hit-30/native-4         	 1000000	        99.40 ns/op	      20 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-1/hit-30/merged-4         	 1315149	        65.05 ns/op	         0.3013 candidates/query	    262914 extra-bytes	      20 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-1/hit-30/blocked-4        	 1359115	       244.7 ns/op	         0.3568 candidates/query	   1579008 extra-bytes	      20 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-1/hit-100/native-4        	  448483	       276.6 ns/op	      75 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-1/hit-100/merged-4        	  357054	       249.8 ns/op	         1.000 candidates/query	    262914 extra-bytes	      75 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-1/hit-100/blocked-4       	  290062	       338.7 ns/op	         1.000 candidates/query	   1579008 extra-bytes	      76 B/op	       1 allocs/op
+BenchmarkLR3Build/merged-4                         	      37	   2826353 ns/op	  206016 B/op	       3 allocs/op
+BenchmarkLR3Build/blocked-4                        	     100	    996240 ns/op	  393248 B/op	       2 allocs/op
+PASS
+round=2
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR3Routing/runs-16/hit-0/blocked-4         	 1241208	        86.41 ns/op	         1.229 candidates/query	    102816 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-16/hit-0/merged-4          	 1827234	        59.02 ns/op	         0.04648 candidates/query	    199426 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-16/hit-0/native-4          	  165162	       937.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-16/hit-30/blocked-4        	  816273	       124.0 ns/op	         1.506 candidates/query	    102816 extra-bytes	      19 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-16/hit-30/merged-4         	  985782	       121.7 ns/op	         0.3446 candidates/query	    199426 extra-bytes	      19 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-16/hit-30/native-4         	  168374	       673.7 ns/op	      19 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-16/hit-100/blocked-4       	  329906	       300.9 ns/op	         2.144 candidates/query	    102816 extra-bytes	      76 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-16/hit-100/merged-4        	  323528	       287.6 ns/op	         1.043 candidates/query	    199426 extra-bytes	      76 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-16/hit-100/native-4        	  166825	       568.3 ns/op	      76 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-5/hit-0/blocked-4          	 2375254	        45.71 ns/op	         0.3268 candidates/query	    390656 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-5/hit-0/merged-4           	 1626716	        66.48 ns/op	         0.09325 candidates/query	    198402 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-5/hit-0/native-4           	  458594	       211.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-5/hit-30/blocked-4         	 1285458	        70.06 ns/op	         0.5986 candidates/query	    390656 extra-bytes	      19 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-5/hit-30/merged-4          	  805075	       112.1 ns/op	         0.3841 candidates/query	    198402 extra-bytes	      19 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-5/hit-30/native-4          	  479595	       235.9 ns/op	      19 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-5/hit-100/blocked-4        	  495526	       220.8 ns/op	         1.239 candidates/query	    390656 extra-bytes	      71 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-5/hit-100/merged-4         	  378298	       259.0 ns/op	         1.067 candidates/query	    198402 extra-bytes	      71 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-5/hit-100/native-4         	  373497	       269.8 ns/op	      71 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-3/hit-0/blocked-4          	 4043848	        22.82 ns/op	         0.1693 candidates/query	    785408 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-3/hit-0/merged-4           	 1428420	       111.6 ns/op	         0.1794 candidates/query	    197890 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-3/hit-0/native-4           	  857596	       121.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-3/hit-30/blocked-4         	 1000000	        86.75 ns/op	         0.4436 candidates/query	    785408 extra-bytes	      20 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-3/hit-30/merged-4          	  838387	       134.9 ns/op	         0.4518 candidates/query	    197890 extra-bytes	      20 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-3/hit-30/native-4          	  716758	       175.8 ns/op	      20 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-3/hit-100/blocked-4        	  347900	       306.5 ns/op	         1.082 candidates/query	    785408 extra-bytes	      78 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-3/hit-100/merged-4         	  300615	       334.7 ns/op	         1.088 candidates/query	    197890 extra-bytes	      78 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-3/hit-100/native-4         	  403581	       284.5 ns/op	      78 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-1/hit-0/blocked-4          	 5653298	        17.99 ns/op	         0.07991 candidates/query	   1579008 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-1/hit-0/merged-4           	 3372223	        30.67 ns/op	         0.001465 candidates/query	    262914 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-1/hit-0/native-4           	 2127348	        48.04 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-1/hit-30/blocked-4         	 1000000	       108.3 ns/op	         0.3568 candidates/query	   1579008 extra-bytes	      20 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-1/hit-30/merged-4          	 1000000	       290.2 ns/op	         0.3013 candidates/query	    262914 extra-bytes	      20 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-1/hit-30/native-4          	 1000000	        93.80 ns/op	      20 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-1/hit-100/blocked-4        	  442227	       309.5 ns/op	         1.000 candidates/query	   1579008 extra-bytes	      75 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-1/hit-100/merged-4         	  433632	       264.0 ns/op	         1.000 candidates/query	    262914 extra-bytes	      75 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-1/hit-100/native-4         	  495018	       225.2 ns/op	      75 B/op	       1 allocs/op
+BenchmarkLR3Build/merged-4                          	      33	   2875059 ns/op	  206016 B/op	       3 allocs/op
+BenchmarkLR3Build/blocked-4                         	     100	   1053446 ns/op	  393248 B/op	       2 allocs/op
+PASS
+round=3
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR3Routing/runs-16/hit-0/native-4         	  154554	       677.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-16/hit-0/merged-4         	 1868008	        57.34 ns/op	         0.04648 candidates/query	    199426 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-16/hit-0/blocked-4        	 1227460	        77.89 ns/op	         1.229 candidates/query	    102816 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-16/hit-30/native-4        	  164319	       644.2 ns/op	      19 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-16/hit-30/merged-4        	  865806	       107.1 ns/op	         0.3446 candidates/query	    199426 extra-bytes	      19 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-16/hit-30/blocked-4       	  761804	       123.2 ns/op	         1.506 candidates/query	    102816 extra-bytes	      19 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-16/hit-100/native-4       	  131877	       702.0 ns/op	      76 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-16/hit-100/merged-4       	  325423	       310.8 ns/op	         1.043 candidates/query	    199426 extra-bytes	      76 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-16/hit-100/blocked-4      	  251648	       356.7 ns/op	         2.144 candidates/query	    102816 extra-bytes	      76 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-5/hit-0/native-4          	  521568	       215.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-5/hit-0/merged-4          	 1571274	        64.87 ns/op	         0.09325 candidates/query	    198402 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-5/hit-0/blocked-4         	 2782204	        30.95 ns/op	         0.3268 candidates/query	    390656 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-5/hit-30/native-4         	  437954	       258.4 ns/op	      19 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-5/hit-30/merged-4         	  778474	       119.3 ns/op	         0.3841 candidates/query	    198402 extra-bytes	      19 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-5/hit-30/blocked-4        	 1293916	        71.55 ns/op	         0.5986 candidates/query	    390656 extra-bytes	      19 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-5/hit-100/native-4        	  414628	       278.2 ns/op	      71 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-5/hit-100/merged-4        	  376216	       253.6 ns/op	         1.067 candidates/query	    198402 extra-bytes	      71 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-5/hit-100/blocked-4       	  416798	       255.1 ns/op	         1.239 candidates/query	    390656 extra-bytes	      71 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-3/hit-0/native-4          	  872853	       127.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-3/hit-0/merged-4          	 1433199	        70.01 ns/op	         0.1794 candidates/query	    197890 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-3/hit-0/blocked-4         	 4367596	        22.73 ns/op	         0.1693 candidates/query	    785408 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-3/hit-30/native-4         	  670208	       167.1 ns/op	      20 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-3/hit-30/merged-4         	  746197	       136.6 ns/op	         0.4518 candidates/query	    197890 extra-bytes	      20 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-3/hit-30/blocked-4        	 1435178	        65.18 ns/op	         0.4436 candidates/query	    785408 extra-bytes	      20 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-3/hit-100/native-4        	  403413	       297.8 ns/op	      78 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-3/hit-100/merged-4        	  239286	       448.8 ns/op	         1.088 candidates/query	    197890 extra-bytes	      78 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-3/hit-100/blocked-4       	  292020	       963.4 ns/op	         1.082 candidates/query	    785408 extra-bytes	      78 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-1/hit-0/native-4          	 2122557	        48.03 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-1/hit-0/merged-4          	 3267646	        29.88 ns/op	         0.001465 candidates/query	    262914 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-1/hit-0/blocked-4         	 5655638	        18.02 ns/op	         0.07991 candidates/query	   1579008 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-1/hit-30/native-4         	 1263106	        76.97 ns/op	      20 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-1/hit-30/merged-4         	 1461008	        63.63 ns/op	         0.3013 candidates/query	    262914 extra-bytes	      20 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-1/hit-30/blocked-4        	 1286385	        66.31 ns/op	         0.3568 candidates/query	   1579008 extra-bytes	      20 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-1/hit-100/native-4        	  543313	       209.9 ns/op	      75 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-1/hit-100/merged-4        	  482002	       250.1 ns/op	         1.000 candidates/query	    262914 extra-bytes	      75 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-1/hit-100/blocked-4       	  325309	       346.4 ns/op	         1.000 candidates/query	   1579008 extra-bytes	      75 B/op	       1 allocs/op
+BenchmarkLR3Build/merged-4                         	      36	   2794064 ns/op	  206016 B/op	       3 allocs/op
+BenchmarkLR3Build/blocked-4                        	      92	   2338418 ns/op	  393248 B/op	       2 allocs/op
+PASS
+round=4
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR3Routing/runs-16/hit-0/blocked-4         	 1206626	        84.11 ns/op	         1.229 candidates/query	    102816 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-16/hit-0/merged-4          	 1804084	        53.13 ns/op	         0.04648 candidates/query	    199426 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-16/hit-0/native-4          	  148423	       691.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-16/hit-30/blocked-4        	  832167	       113.5 ns/op	         1.506 candidates/query	    102816 extra-bytes	      19 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-16/hit-30/merged-4         	 1018768	       204.9 ns/op	         0.3446 candidates/query	    199426 extra-bytes	      19 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-16/hit-30/native-4         	  161497	       641.5 ns/op	      19 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-16/hit-100/blocked-4       	  283797	       324.5 ns/op	         2.144 candidates/query	    102816 extra-bytes	      76 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-16/hit-100/merged-4        	  343092	       303.9 ns/op	         1.043 candidates/query	    199426 extra-bytes	      76 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-16/hit-100/native-4        	  145683	       605.1 ns/op	      76 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-5/hit-0/blocked-4          	 3293739	        32.92 ns/op	         0.3268 candidates/query	    390656 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-5/hit-0/merged-4           	 1676234	        59.79 ns/op	         0.09325 candidates/query	    198402 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-5/hit-0/native-4           	  521798	       204.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-5/hit-30/blocked-4         	 1000000	        86.38 ns/op	         0.5986 candidates/query	    390656 extra-bytes	      19 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-5/hit-30/merged-4          	  946707	       113.9 ns/op	         0.3841 candidates/query	    198402 extra-bytes	      19 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-5/hit-30/native-4          	  364599	       233.7 ns/op	      19 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-5/hit-100/blocked-4        	  477340	       257.2 ns/op	         1.239 candidates/query	    390656 extra-bytes	      71 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-5/hit-100/merged-4         	  355370	       333.0 ns/op	         1.067 candidates/query	    198402 extra-bytes	      71 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-5/hit-100/native-4         	  398220	       305.3 ns/op	      71 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-3/hit-0/blocked-4          	 4019260	        24.68 ns/op	         0.1693 candidates/query	    785408 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-3/hit-0/merged-4           	 1435158	        71.16 ns/op	         0.1794 candidates/query	    197890 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-3/hit-0/native-4           	  807475	       122.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-3/hit-30/blocked-4         	 1000000	       198.2 ns/op	         0.4436 candidates/query	    785408 extra-bytes	      20 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-3/hit-30/merged-4          	  782757	       137.8 ns/op	         0.4518 candidates/query	    197890 extra-bytes	      20 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-3/hit-30/native-4          	  668791	       191.9 ns/op	      20 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-3/hit-100/blocked-4        	  371784	       359.3 ns/op	         1.082 candidates/query	    785408 extra-bytes	      78 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-3/hit-100/merged-4         	  350617	       337.1 ns/op	         1.088 candidates/query	    197890 extra-bytes	      78 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-3/hit-100/native-4         	  397640	       324.9 ns/op	      78 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-1/hit-0/blocked-4          	 5402998	        18.75 ns/op	         0.07991 candidates/query	   1579008 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-1/hit-0/merged-4           	 3134690	        30.34 ns/op	         0.001465 candidates/query	    262914 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-1/hit-0/native-4           	 2059252	        50.08 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-1/hit-30/blocked-4         	 1322199	        77.95 ns/op	         0.3568 candidates/query	   1579008 extra-bytes	      20 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-1/hit-30/merged-4          	 1000000	       261.2 ns/op	         0.3013 candidates/query	    262914 extra-bytes	      20 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-1/hit-30/native-4          	 1000000	        86.83 ns/op	      20 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-1/hit-100/blocked-4        	  406795	       295.4 ns/op	         1.000 candidates/query	   1579008 extra-bytes	      75 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-1/hit-100/merged-4         	  436724	       282.5 ns/op	         1.000 candidates/query	    262914 extra-bytes	      75 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-1/hit-100/native-4         	  422044	       233.5 ns/op	      76 B/op	       1 allocs/op
+BenchmarkLR3Build/merged-4                          	      37	   3193740 ns/op	  206016 B/op	       3 allocs/op
+BenchmarkLR3Build/blocked-4                         	     100	   1068528 ns/op	  393248 B/op	       2 allocs/op
+PASS
+round=5
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR3Routing/runs-16/hit-0/native-4         	  135892	       636.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-16/hit-0/merged-4         	 1897644	        55.42 ns/op	         0.04648 candidates/query	    199426 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-16/hit-0/blocked-4        	 1266745	        85.10 ns/op	         1.229 candidates/query	    102816 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-16/hit-30/native-4        	  176014	       666.8 ns/op	      19 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-16/hit-30/merged-4        	  921056	       108.2 ns/op	         0.3446 candidates/query	    199426 extra-bytes	      19 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-16/hit-30/blocked-4       	  671907	       141.2 ns/op	         1.506 candidates/query	    102816 extra-bytes	      19 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-16/hit-100/native-4       	  179242	       671.7 ns/op	      76 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-16/hit-100/merged-4       	  311971	       326.2 ns/op	         1.043 candidates/query	    199426 extra-bytes	      76 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-16/hit-100/blocked-4      	  246294	       713.3 ns/op	         2.144 candidates/query	    102816 extra-bytes	      76 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-5/hit-0/native-4          	  518480	       205.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-5/hit-0/merged-4          	 1697932	        59.63 ns/op	         0.09325 candidates/query	    198402 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-5/hit-0/blocked-4         	 3274849	        32.92 ns/op	         0.3268 candidates/query	    390656 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-5/hit-30/native-4         	  503517	       237.6 ns/op	      19 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-5/hit-30/merged-4         	  868231	       129.3 ns/op	         0.3841 candidates/query	    198402 extra-bytes	      19 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-5/hit-30/blocked-4        	 1355960	        72.59 ns/op	         0.5986 candidates/query	    390656 extra-bytes	      19 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-5/hit-100/native-4        	  404587	       267.5 ns/op	      71 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-5/hit-100/merged-4        	  409402	       248.7 ns/op	         1.067 candidates/query	    198402 extra-bytes	      71 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-5/hit-100/blocked-4       	  381002	       234.1 ns/op	         1.239 candidates/query	    390656 extra-bytes	      71 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-3/hit-0/native-4          	  854025	       135.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-3/hit-0/merged-4          	 1452457	        73.31 ns/op	         0.1794 candidates/query	    197890 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-3/hit-0/blocked-4         	 4523572	        24.16 ns/op	         0.1693 candidates/query	    785408 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-3/hit-30/native-4         	  684927	       156.0 ns/op	      20 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-3/hit-30/merged-4         	  800624	       123.4 ns/op	         0.4518 candidates/query	    197890 extra-bytes	      20 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-3/hit-30/blocked-4        	 1360585	        64.88 ns/op	         0.4436 candidates/query	    785408 extra-bytes	      20 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-3/hit-100/native-4        	  422358	       302.8 ns/op	      78 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-3/hit-100/merged-4        	  337364	       345.9 ns/op	         1.088 candidates/query	    197890 extra-bytes	      78 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-3/hit-100/blocked-4       	  344714	       283.7 ns/op	         1.082 candidates/query	    785408 extra-bytes	      78 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-1/hit-0/native-4          	 2167272	        65.41 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-1/hit-0/merged-4          	 3342424	        30.36 ns/op	         0.001465 candidates/query	    262914 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-1/hit-0/blocked-4         	 5723125	        17.55 ns/op	         0.07991 candidates/query	   1579008 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-1/hit-30/native-4         	 1000000	        85.93 ns/op	      20 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-1/hit-30/merged-4         	 1000000	       118.0 ns/op	         0.3013 candidates/query	    262914 extra-bytes	      20 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-1/hit-30/blocked-4        	 1637222	        67.10 ns/op	         0.3568 candidates/query	   1579008 extra-bytes	      20 B/op	       0 allocs/op
+BenchmarkLR3Routing/runs-1/hit-100/native-4        	  488474	       300.3 ns/op	      75 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-1/hit-100/merged-4        	  437535	       249.6 ns/op	         1.000 candidates/query	    262914 extra-bytes	      75 B/op	       1 allocs/op
+BenchmarkLR3Routing/runs-1/hit-100/blocked-4       	  445272	       382.1 ns/op	         1.000 candidates/query	   1579008 extra-bytes	      75 B/op	       1 allocs/op
+BenchmarkLR3Build/merged-4                         	      31	   3129216 ns/op	  206016 B/op	       3 allocs/op
+BenchmarkLR3Build/blocked-4                        	     100	   1189193 ns/op	  393248 B/op	       2 allocs/op
+PASS

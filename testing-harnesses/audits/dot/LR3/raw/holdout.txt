@@ -1,0 +1,72 @@
+round=1
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR3Holdout/scale-runs-15/hit-0/native-4         	  197667	       863.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR3Holdout/scale-runs-15/hit-0/merged-4         	 2009730	        75.64 ns/op	         0.09567 candidates/query	   1587202 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Holdout/scale-runs-15/hit-0/blocked-4        	 1383304	       103.7 ns/op	         1.135 candidates/query	    892320 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Holdout/scale-runs-15/hit-30/native-4        	   10000	     13085 ns/op	      22 B/op	       0 allocs/op
+BenchmarkLR3Holdout/scale-runs-15/hit-30/merged-4        	  836581	       184.9 ns/op	         0.3944 candidates/query	   1587202 extra-bytes	      20 B/op	       0 allocs/op
+BenchmarkLR3Holdout/scale-runs-15/hit-30/blocked-4       	  741048	       183.7 ns/op	         1.411 candidates/query	    892320 extra-bytes	      20 B/op	       0 allocs/op
+BenchmarkLR3Holdout/scale-runs-15/hit-100/native-4       	  149482	      1055 ns/op	      92 B/op	       1 allocs/op
+BenchmarkLR3Holdout/scale-runs-15/hit-100/merged-4       	  233866	       586.3 ns/op	         1.090 candidates/query	   1587202 extra-bytes	      92 B/op	       1 allocs/op
+BenchmarkLR3Holdout/scale-runs-15/hit-100/blocked-4      	  165891	       781.0 ns/op	         2.055 candidates/query	    892320 extra-bytes	      93 B/op	       1 allocs/op
+BenchmarkLR3Holdout/scale-runs-4/hit-0/native-4          	  689956	       228.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR3Holdout/scale-runs-4/hit-0/merged-4          	 2894727	        56.18 ns/op	         0.005798 candidates/query	   1710082 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Holdout/scale-runs-4/hit-0/blocked-4         	 3480487	        37.99 ns/op	         0.2912 candidates/query	   3359520 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Holdout/scale-runs-4/hit-30/native-4         	  550501	       469.0 ns/op	      21 B/op	       0 allocs/op
+BenchmarkLR3Holdout/scale-runs-4/hit-30/merged-4         	 1374386	       115.0 ns/op	         0.3060 candidates/query	   1710082 extra-bytes	      21 B/op	       0 allocs/op
+BenchmarkLR3Holdout/scale-runs-4/hit-30/blocked-4        	 1540066	       119.3 ns/op	         0.5686 candidates/query	   3359520 extra-bytes	      21 B/op	       0 allocs/op
+BenchmarkLR3Holdout/scale-runs-4/hit-100/native-4        	  300126	       600.7 ns/op	      94 B/op	       1 allocs/op
+BenchmarkLR3Holdout/scale-runs-4/hit-100/merged-4        	  257649	      1189 ns/op	         1.005 candidates/query	   1710082 extra-bytes	      94 B/op	       1 allocs/op
+BenchmarkLR3Holdout/scale-runs-4/hit-100/blocked-4       	  264226	       666.5 ns/op	         1.216 candidates/query	   3359520 extra-bytes	      95 B/op	       1 allocs/op
+PASS
+round=2
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR3Holdout/scale-runs-15/hit-0/blocked-4         	 1481049	       106.4 ns/op	         1.135 candidates/query	    892320 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Holdout/scale-runs-15/hit-0/merged-4          	 1000000	       144.3 ns/op	         0.09567 candidates/query	   1587202 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Holdout/scale-runs-15/hit-0/native-4          	  194377	       791.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR3Holdout/scale-runs-15/hit-30/blocked-4        	  775881	       184.4 ns/op	         1.411 candidates/query	    892320 extra-bytes	      20 B/op	       0 allocs/op
+BenchmarkLR3Holdout/scale-runs-15/hit-30/merged-4         	  971538	       152.6 ns/op	         0.3944 candidates/query	   1587202 extra-bytes	      20 B/op	       0 allocs/op
+BenchmarkLR3Holdout/scale-runs-15/hit-30/native-4         	  189829	       771.8 ns/op	      20 B/op	       0 allocs/op
+BenchmarkLR3Holdout/scale-runs-15/hit-100/blocked-4       	  212125	       745.4 ns/op	         2.055 candidates/query	    892320 extra-bytes	      92 B/op	       1 allocs/op
+BenchmarkLR3Holdout/scale-runs-15/hit-100/merged-4        	  202132	       686.1 ns/op	         1.090 candidates/query	   1587202 extra-bytes	      93 B/op	       1 allocs/op
+BenchmarkLR3Holdout/scale-runs-15/hit-100/native-4        	  182419	       983.5 ns/op	      92 B/op	       1 allocs/op
+BenchmarkLR3Holdout/scale-runs-4/hit-0/blocked-4          	 3234069	        44.12 ns/op	         0.2912 candidates/query	   3359520 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Holdout/scale-runs-4/hit-0/merged-4           	 2680873	        48.54 ns/op	         0.005798 candidates/query	   1710082 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Holdout/scale-runs-4/hit-0/native-4           	  563173	       234.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR3Holdout/scale-runs-4/hit-30/blocked-4         	 1000000	       130.9 ns/op	         0.5686 candidates/query	   3359520 extra-bytes	      21 B/op	       0 allocs/op
+BenchmarkLR3Holdout/scale-runs-4/hit-30/merged-4          	 1358413	       115.1 ns/op	         0.3060 candidates/query	   1710082 extra-bytes	      21 B/op	       0 allocs/op
+BenchmarkLR3Holdout/scale-runs-4/hit-30/native-4          	  568168	       276.3 ns/op	      21 B/op	       0 allocs/op
+BenchmarkLR3Holdout/scale-runs-4/hit-100/blocked-4        	  151794	       828.9 ns/op	         1.216 candidates/query	   3359520 extra-bytes	      95 B/op	       1 allocs/op
+BenchmarkLR3Holdout/scale-runs-4/hit-100/merged-4         	  213211	       832.5 ns/op	         1.005 candidates/query	   1710082 extra-bytes	      95 B/op	       1 allocs/op
+BenchmarkLR3Holdout/scale-runs-4/hit-100/native-4         	  197462	       710.8 ns/op	      95 B/op	       1 allocs/op
+PASS
+round=3
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR3Holdout/scale-runs-15/hit-0/native-4         	  182415	      1176 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR3Holdout/scale-runs-15/hit-0/merged-4         	 1671620	        87.26 ns/op	         0.09567 candidates/query	   1587202 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Holdout/scale-runs-15/hit-0/blocked-4        	 1361314	       108.5 ns/op	         1.135 candidates/query	    892320 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Holdout/scale-runs-15/hit-30/native-4        	  193154	       797.6 ns/op	      20 B/op	       0 allocs/op
+BenchmarkLR3Holdout/scale-runs-15/hit-30/merged-4        	  958604	       228.1 ns/op	         0.3944 candidates/query	   1587202 extra-bytes	      20 B/op	       0 allocs/op
+BenchmarkLR3Holdout/scale-runs-15/hit-30/blocked-4       	  740839	       188.8 ns/op	         1.411 candidates/query	    892320 extra-bytes	      20 B/op	       0 allocs/op
+BenchmarkLR3Holdout/scale-runs-15/hit-100/native-4       	  157748	      1054 ns/op	      92 B/op	       1 allocs/op
+BenchmarkLR3Holdout/scale-runs-15/hit-100/merged-4       	  244417	       607.4 ns/op	         1.090 candidates/query	   1587202 extra-bytes	      92 B/op	       1 allocs/op
+BenchmarkLR3Holdout/scale-runs-15/hit-100/blocked-4      	  186147	       687.3 ns/op	         2.055 candidates/query	    892320 extra-bytes	      93 B/op	       1 allocs/op
+BenchmarkLR3Holdout/scale-runs-4/hit-0/native-4          	  686997	       228.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR3Holdout/scale-runs-4/hit-0/merged-4          	 3000108	        47.16 ns/op	         0.005798 candidates/query	   1710082 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Holdout/scale-runs-4/hit-0/blocked-4         	 3278125	        41.38 ns/op	         0.2912 candidates/query	   3359520 extra-bytes	       0 B/op	       0 allocs/op
+BenchmarkLR3Holdout/scale-runs-4/hit-30/native-4         	  543201	       306.8 ns/op	      21 B/op	       0 allocs/op
+BenchmarkLR3Holdout/scale-runs-4/hit-30/merged-4         	 1000000	       170.4 ns/op	         0.3060 candidates/query	   1710082 extra-bytes	      21 B/op	       0 allocs/op
+BenchmarkLR3Holdout/scale-runs-4/hit-30/blocked-4        	 1298175	       138.6 ns/op	         0.5686 candidates/query	   3359520 extra-bytes	      21 B/op	       0 allocs/op
+BenchmarkLR3Holdout/scale-runs-4/hit-100/native-4        	  244291	       669.6 ns/op	      94 B/op	       1 allocs/op
+BenchmarkLR3Holdout/scale-runs-4/hit-100/merged-4        	  263866	       810.4 ns/op	         1.005 candidates/query	   1710082 extra-bytes	      95 B/op	       1 allocs/op
+BenchmarkLR3Holdout/scale-runs-4/hit-100/blocked-4       	  204378	       785.8 ns/op	         1.216 candidates/query	   3359520 extra-bytes	      95 B/op	       1 allocs/op
+PASS
