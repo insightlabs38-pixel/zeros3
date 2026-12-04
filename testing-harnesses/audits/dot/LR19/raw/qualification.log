@@ -1,0 +1,132 @@
+go version go1.27.0 linux/amd64
+fb0eea9ef08fc0a25899c527a1899c149fc7efac6043afc4fddcf5c102eb1a20  zeros3.go
+454ff559bfdc4da8479c9a8774be13825f857d21ee563a308618e1980d2aa7c1  candidate.go
+61bff78e551a0fdcaf2e8678b1280143f975ef4ead62a51d9b49c841782dbccf  patches/compact-root-after-ma29.patch
+=== RUN   TestLR19NativeExact
+=== RUN   TestLR19NativeExact/small
+    lr19_native_test.go:188: LR19NATIVE small 0 e66715bca81f08f76529d9feb557895749ffe4f4069207be2fa0802c07cf2e6c 2 200189 200101
+    lr19_native_test.go:188: LR19NATIVE small 1 42c24b7865718f39be1864df6e8917036e173105e64e1126aa35ad8f5af7055a 1 109842 109798
+    lr19_native_test.go:188: LR19NATIVE small 2 502b97a84ae183f32a3acaa53a0e9b0c6308e5bbebb2c0642daf0921461fd0f1 1 36186 36142
+    lr19_native_test.go:188: LR19NATIVE small 3 b80607d3238a41484b613832d996970bb1617ff1b2ccc3a8b7f70405b0d2931c 26 1165432 1164288
+    lr19_native_test.go:210: LR19STATE small false 4 3e2ec0c9f77214ffff78e3dbac5c897c309d4c0958814feb3d3f7e44d9907743
+=== RUN   TestLR19NativeExact/wide
+    lr19_native_test.go:188: LR19NATIVE wide 0 d0628acfa2d4ab3d171e689593a843a71abb5084c7fac5d0fb6c664955357e5f 2 80497 80409
+    lr19_native_test.go:188: LR19NATIVE wide 1 0b82bb164f3b669f221a832d9458b86ff78876ce29fabf9589578d5955fd54f5 2 238631 238543
+    lr19_native_test.go:188: LR19NATIVE wide 2 0ff6abe19c6324245a1f89d7df1cafecdc7e3afdfe2699e2914b623868eb99dc 1 94521 94477
+    lr19_native_test.go:188: LR19NATIVE wide 3 b6d12cf2b7dea07a28de0759f114c094aaedc229cd85d35f7f5d7e5a90f1ce61 859 41382820 41345024
+    lr19_native_test.go:210: LR19STATE wide true 140 80178f827267972a86401fd3de460418c25fe4bc5f6c1d3cf06bd548650b33d5
+--- PASS: TestLR19NativeExact (0.48s)
+    --- PASS: TestLR19NativeExact/small (0.01s)
+    --- PASS: TestLR19NativeExact/wide (0.47s)
+=== RUN   TestLR19SignedWide
+    lr19_signed_test.go:37: LR19SIGNED 0 206 Partial Content bytes 60512-64607/41345024 d0628acfa2d4ab3d171e689593a843a71abb5084c7fac5d0fb6c664955357e5f
+    lr19_signed_test.go:37: LR19SIGNED 1 206 Partial Content bytes 349921-354016/41345024 28b2ac00cf9cea43f6115e087ac7c357a8a9b24ba2aff7b9b02d27b4e881aa53
+    lr19_signed_test.go:37: LR19SIGNED 2 206 Partial Content bytes 20719970-20785505/41345024 0b82bb164f3b669f221a832d9458b86ff78876ce29fabf9589578d5955fd54f5
+    lr19_signed_test.go:37: LR19SIGNED 3 206 Partial Content bytes 41106403-41110498/41345024 0ff6abe19c6324245a1f89d7df1cafecdc7e3afdfe2699e2914b623868eb99dc
+--- PASS: TestLR19SignedWide (0.11s)
+=== RUN   TestLR19NativeViewUsesFullProof
+--- PASS: TestLR19NativeViewUsesFullProof (0.54s)
+=== RUN   TestRepKindMatrixRoundTrip
+=== RUN   TestRepKindMatrixRoundTrip/shadow
+=== RUN   TestRepKindMatrixRoundTrip/prefer
+--- PASS: TestRepKindMatrixRoundTrip (0.73s)
+    --- PASS: TestRepKindMatrixRoundTrip/shadow (0.32s)
+    --- PASS: TestRepKindMatrixRoundTrip/prefer (0.41s)
+=== RUN   TestRepLifecycleChain
+--- PASS: TestRepLifecycleChain (0.53s)
+=== RUN   TestRepVirtualComponentDescriptor
+--- PASS: TestRepVirtualComponentDescriptor (0.08s)
+=== RUN   TestRepSharedVirtualComponentAcrossRoots
+--- PASS: TestRepSharedVirtualComponentAcrossRoots (0.04s)
+=== RUN   TestRepConcurrentReadsMixedTiers
+--- PASS: TestRepConcurrentReadsMixedTiers (0.39s)
+=== RUN   TestRepConcurrentPutsAndReads
+--- PASS: TestRepConcurrentPutsAndReads (0.03s)
+=== RUN   TestRepUpgradeLevelsDoNotMoveUntilFirstRoot
+=== RUN   TestRepUpgradeLevelsDoNotMoveUntilFirstRoot/level-1
+=== RUN   TestRepUpgradeLevelsDoNotMoveUntilFirstRoot/level-2
+=== RUN   TestRepUpgradeLevelsDoNotMoveUntilFirstRoot/level-3
+=== RUN   TestRepUpgradeLevelsDoNotMoveUntilFirstRoot/level-4
+=== RUN   TestRepUpgradeLevelsDoNotMoveUntilFirstRoot/level-5
+--- PASS: TestRepUpgradeLevelsDoNotMoveUntilFirstRoot (0.83s)
+    --- PASS: TestRepUpgradeLevelsDoNotMoveUntilFirstRoot/level-1 (0.17s)
+    --- PASS: TestRepUpgradeLevelsDoNotMoveUntilFirstRoot/level-2 (0.30s)
+    --- PASS: TestRepUpgradeLevelsDoNotMoveUntilFirstRoot/level-3 (0.14s)
+    --- PASS: TestRepUpgradeLevelsDoNotMoveUntilFirstRoot/level-4 (0.13s)
+    --- PASS: TestRepUpgradeLevelsDoNotMoveUntilFirstRoot/level-5 (0.09s)
+=== RUN   TestRepS3TranscriptIdenticalInEveryMode
+    zeros3_rep_test.go:3243: put a.db: 200 Content-Length=0 Etag="c5561d10536be161d2764e6dc5f0f185"
+    zeros3_rep_test.go:3243: put b.car: 200 Content-Length=0 Etag="710f781d86723da68b331fbd4d0dc184"
+    zeros3_rep_test.go:3243: put c.snap: 200 Content-Length=0 Etag="9f51e128aa7082d7de5052f19540212d"
+    zeros3_rep_test.go:3243: put d.tar: 200 Content-Length=0 Etag="ef267c3ca2d9c23efa2f502e737a6455"
+    zeros3_rep_test.go:3243: put e.txt: 200 Content-Length=0 Etag="ef3784eecbc2aed014d5ce8f2fb58d56"
+    zeros3_rep_test.go:3243: get a.db: 200 Content-Length=1024000 Etag="c5561d10536be161d2764e6dc5f0f185" Content-Type=application/x-test Accept-Ranges=bytes X-Amz-Meta-Tag=m-a.db body=a446297126215f408b56a0b5fa7397f9cde79cf9ea32a73359ea4810fb366f18
+    zeros3_rep_test.go:3243: head a.db: 200 Content-Length=1024000 Etag="c5561d10536be161d2764e6dc5f0f185" Content-Type=application/x-test Accept-Ranges=bytes X-Amz-Meta-Tag=m-a.db body=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    zeros3_rep_test.go:3243: range a.db bytes=0-99: 206 Content-Length=100 Etag="c5561d10536be161d2764e6dc5f0f185" Content-Type=application/x-test Accept-Ranges=bytes Content-Range=bytes 0-99/1024000 X-Amz-Meta-Tag=m-a.db body=556964b074b675544bdd05c8c9e6afbafb30bbed4c890da2ffad98d1304ba7bd
+    zeros3_rep_test.go:3243: range a.db bytes=4096-12287: 206 Content-Length=8192 Etag="c5561d10536be161d2764e6dc5f0f185" Content-Type=application/x-test Accept-Ranges=bytes Content-Range=bytes 4096-12287/1024000 X-Amz-Meta-Tag=m-a.db body=86a17da82032e6bc40e165c00804de69e3f6d3a305f30356a04256bf1cfe9fda
+    zeros3_rep_test.go:3243: range a.db bytes=1023500-: 206 Content-Length=500 Etag="c5561d10536be161d2764e6dc5f0f185" Content-Type=application/x-test Accept-Ranges=bytes Content-Range=bytes 1023500-1023999/1024000 X-Amz-Meta-Tag=m-a.db body=749b186cd855b17ec5d638e4846ee5ae9add824ec753a2b6fc83e8c3f0c7520c
+    zeros3_rep_test.go:3243: range a.db bytes=-300: 206 Content-Length=300 Etag="c5561d10536be161d2764e6dc5f0f185" Content-Type=application/x-test Accept-Ranges=bytes Content-Range=bytes 1023700-1023999/1024000 X-Amz-Meta-Tag=m-a.db body=6c2a448b5dd110f2bb5b69613437aebed4ca332f766ab522d0970c4ad4d907fa
+    zeros3_rep_test.go:3243: range a.db bytes=341333-411333: 206 Content-Length=70001 Etag="c5561d10536be161d2764e6dc5f0f185" Content-Type=application/x-test Accept-Ranges=bytes Content-Range=bytes 341333-411333/1024000 X-Amz-Meta-Tag=m-a.db body=f63153272a59d39bfad8d124b5a9d2b696b502b420750345feccab7f1bf2d7bb
+    zeros3_rep_test.go:3246: cond match: 200 Content-Length=1024000 Etag="c5561d10536be161d2764e6dc5f0f185" Content-Type=application/x-test Accept-Ranges=bytes X-Amz-Meta-Tag=m-a.db body=a446297126215f408b56a0b5fa7397f9cde79cf9ea32a73359ea4810fb366f18
+    zeros3_rep_test.go:3246: cond none-match: 304 Etag="c5561d10536be161d2764e6dc5f0f185" Accept-Ranges=bytes X-Amz-Meta-Tag=m-a.db body=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    zeros3_rep_test.go:3246: cond mismatch: 412 Content-Length=193 Content-Type=application/xml body=<Code>PreconditionFailed</Code>
+    zeros3_rep_test.go:3246: put if-none-match: 412 Content-Length=193 Content-Type=application/xml body=<Code>PreconditionFailed</Code>
+    zeros3_rep_test.go:3246: put md5 ok: 200 Content-Length=0 Etag="c5561d10536be161d2764e6dc5f0f185"
+    zeros3_rep_test.go:3246: put md5 bad: 400 Content-Length=188 Content-Type=application/xml body=<Code>BadDigest</Code>
+    zeros3_rep_test.go:3246: copy: 200 Content-Length=184 Content-Type=application/xml
+    zeros3_rep_test.go:3246: get copy: 200 Content-Length=1024000 Etag="c5561d10536be161d2764e6dc5f0f185" Content-Type=application/x-test Accept-Ranges=bytes X-Amz-Meta-Tag=m-a.db body=a446297126215f408b56a0b5fa7397f9cde79cf9ea32a73359ea4810fb366f18
+    zeros3_rep_test.go:3246: overwrite: 200 Content-Length=0 Etag="b1ba8cf71fb08eef8de8dce7d7f9fa58"
+    zeros3_rep_test.go:3246: get overwritten: 200 Content-Length=1024000 Etag="b1ba8cf71fb08eef8de8dce7d7f9fa58" Content-Type=application/octet-stream Accept-Ranges=bytes body=d29c1de2b424002d5e9bef3b92e0b23122259ee1ab5f16dd147ca89e94332130
+    zeros3_rep_test.go:3246: list: 200 Content-Length=1595 Content-Type=application/xml body=fda61b31db2fe45ef80cf9a38c364fd39c7f3f4c3198dabe5bf308c29cf5fd4f
+    zeros3_rep_test.go:3246: list prefix: 200 Content-Length=316 Content-Type=application/xml body=39fb4658278347e3a91c9ec38c99b3a58074bdca042150d8cd06a8087dd7bf8d
+    zeros3_rep_test.go:3246: mp init: 200 Content-Length=193 Content-Type=application/xml
+    zeros3_rep_test.go:3246: mp complete: 200 Content-Length=222 Content-Type=application/xml
+    zeros3_rep_test.go:3246: get mp: 200 Content-Length=6553600 Etag="4e5eacd0cf654fbdbcde78cc076d7113-1" Content-Type=application/octet-stream Accept-Ranges=bytes body=c83577d25ab8c372ba156b24350c80d3fad5be0ae7a9c0d0d0ce64b464f5bae4
+    zeros3_rep_test.go:3246: delete: 204
+    zeros3_rep_test.go:3246: get deleted: 404 Content-Length=156 Content-Type=application/xml body=<Code>NoSuchKey</Code>
+    zeros3_rep_test.go:3246: get missing: 404 Content-Length=155 Content-Type=application/xml body=<Code>NoSuchKey</Code>
+--- PASS: TestRepS3TranscriptIdenticalInEveryMode (0.53s)
+PASS
+ok  	zeros3	4.311s
+=== RUN   TestLR19NativeExact
+=== RUN   TestLR19NativeExact/small
+    lr19_native_test.go:188: LR19NATIVE small 0 e66715bca81f08f76529d9feb557895749ffe4f4069207be2fa0802c07cf2e6c 2 200189 200101
+    lr19_native_test.go:188: LR19NATIVE small 1 42c24b7865718f39be1864df6e8917036e173105e64e1126aa35ad8f5af7055a 1 109842 109798
+    lr19_native_test.go:188: LR19NATIVE small 2 502b97a84ae183f32a3acaa53a0e9b0c6308e5bbebb2c0642daf0921461fd0f1 1 36186 36142
+    lr19_native_test.go:188: LR19NATIVE small 3 b80607d3238a41484b613832d996970bb1617ff1b2ccc3a8b7f70405b0d2931c 26 1165432 1164288
+    lr19_native_test.go:210: LR19STATE small false 4 3e2ec0c9f77214ffff78e3dbac5c897c309d4c0958814feb3d3f7e44d9907743
+=== RUN   TestLR19NativeExact/wide
+    lr19_native_test.go:188: LR19NATIVE wide 0 d0628acfa2d4ab3d171e689593a843a71abb5084c7fac5d0fb6c664955357e5f 2 80497 80409
+    lr19_native_test.go:188: LR19NATIVE wide 1 0b82bb164f3b669f221a832d9458b86ff78876ce29fabf9589578d5955fd54f5 2 238631 238543
+    lr19_native_test.go:188: LR19NATIVE wide 2 0ff6abe19c6324245a1f89d7df1cafecdc7e3afdfe2699e2914b623868eb99dc 1 94521 94477
+    lr19_native_test.go:188: LR19NATIVE wide 3 b6d12cf2b7dea07a28de0759f114c094aaedc229cd85d35f7f5d7e5a90f1ce61 859 41382820 41345024
+    lr19_native_test.go:210: LR19STATE wide true 140 80178f827267972a86401fd3de460418c25fe4bc5f6c1d3cf06bd548650b33d5
+--- PASS: TestLR19NativeExact (2.31s)
+    --- PASS: TestLR19NativeExact/small (0.08s)
+    --- PASS: TestLR19NativeExact/wide (2.23s)
+=== RUN   TestLR19SignedWide
+    lr19_signed_test.go:37: LR19SIGNED 0 206 Partial Content bytes 60512-64607/41345024 d0628acfa2d4ab3d171e689593a843a71abb5084c7fac5d0fb6c664955357e5f
+    lr19_signed_test.go:37: LR19SIGNED 1 206 Partial Content bytes 349921-354016/41345024 28b2ac00cf9cea43f6115e087ac7c357a8a9b24ba2aff7b9b02d27b4e881aa53
+    lr19_signed_test.go:37: LR19SIGNED 2 206 Partial Content bytes 20719970-20785505/41345024 0b82bb164f3b669f221a832d9458b86ff78876ce29fabf9589578d5955fd54f5
+    lr19_signed_test.go:37: LR19SIGNED 3 206 Partial Content bytes 41106403-41110498/41345024 0ff6abe19c6324245a1f89d7df1cafecdc7e3afdfe2699e2914b623868eb99dc
+--- PASS: TestLR19SignedWide (1.41s)
+=== RUN   TestLR19NativeViewUsesFullProof
+--- PASS: TestLR19NativeViewUsesFullProof (1.80s)
+=== RUN   TestRepSharedVirtualComponentAcrossRoots
+--- PASS: TestRepSharedVirtualComponentAcrossRoots (0.17s)
+=== RUN   TestRepConcurrentReadsMixedTiers
+--- PASS: TestRepConcurrentReadsMixedTiers (5.13s)
+=== RUN   TestRepConcurrentPutsAndReads
+--- PASS: TestRepConcurrentPutsAndReads (0.74s)
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR19Native
+BenchmarkLR19Native/wide
+BenchmarkLR19Native/wide/Warm4K
+BenchmarkLR19Native/wide/Warm4K-4  	      40	    983710 ns/op	   4.16 MB/s	  493122 B/op	      47 allocs/op
+PASS
+ok  	zeros3	13.941s
+78af5b95ab40c365a24ed6b532b0515b43175367bd1559bd2ced228b6049a2c2  root-view-standalone
+QUALIFICATION_PASS

@@ -1,0 +1,208 @@
+
+# bridge-exact-map.log
+=== RUN   TestLR19NativeExact
+=== RUN   TestLR19NativeExact/small
+    lr19_native_test.go:188: LR19NATIVE small 0 e66715bca81f08f76529d9feb557895749ffe4f4069207be2fa0802c07cf2e6c 2 200189 200101
+    lr19_native_test.go:188: LR19NATIVE small 1 42c24b7865718f39be1864df6e8917036e173105e64e1126aa35ad8f5af7055a 1 109842 109798
+    lr19_native_test.go:188: LR19NATIVE small 2 502b97a84ae183f32a3acaa53a0e9b0c6308e5bbebb2c0642daf0921461fd0f1 1 36186 36142
+    lr19_native_test.go:188: LR19NATIVE small 3 b80607d3238a41484b613832d996970bb1617ff1b2ccc3a8b7f70405b0d2931c 26 1165432 1164288
+    lr19_native_test.go:210: LR19STATE small false 4 3e2ec0c9f77214ffff78e3dbac5c897c309d4c0958814feb3d3f7e44d9907743
+=== RUN   TestLR19NativeExact/wide
+    lr19_native_test.go:188: LR19NATIVE wide 0 d0628acfa2d4ab3d171e689593a843a71abb5084c7fac5d0fb6c664955357e5f 2 80497 80409
+    lr19_native_test.go:188: LR19NATIVE wide 1 0b82bb164f3b669f221a832d9458b86ff78876ce29fabf9589578d5955fd54f5 2 238631 238543
+    lr19_native_test.go:188: LR19NATIVE wide 2 0ff6abe19c6324245a1f89d7df1cafecdc7e3afdfe2699e2914b623868eb99dc 1 94521 94477
+    lr19_native_test.go:188: LR19NATIVE wide 3 b6d12cf2b7dea07a28de0759f114c094aaedc229cd85d35f7f5d7e5a90f1ce61 859 41382820 41345024
+    lr19_native_test.go:210: LR19STATE wide false 140 80178f827267972a86401fd3de460418c25fe4bc5f6c1d3cf06bd548650b33d5
+--- PASS: TestLR19NativeExact (0.77s)
+    --- PASS: TestLR19NativeExact/small (0.01s)
+    --- PASS: TestLR19NativeExact/wide (0.76s)
+PASS
+
+# bridge-exact-view.log
+=== RUN   TestLR19NativeExact
+=== RUN   TestLR19NativeExact/small
+    lr19_native_test.go:188: LR19NATIVE small 0 e66715bca81f08f76529d9feb557895749ffe4f4069207be2fa0802c07cf2e6c 2 200189 200101
+    lr19_native_test.go:188: LR19NATIVE small 1 42c24b7865718f39be1864df6e8917036e173105e64e1126aa35ad8f5af7055a 1 109842 109798
+    lr19_native_test.go:188: LR19NATIVE small 2 502b97a84ae183f32a3acaa53a0e9b0c6308e5bbebb2c0642daf0921461fd0f1 1 36186 36142
+    lr19_native_test.go:188: LR19NATIVE small 3 b80607d3238a41484b613832d996970bb1617ff1b2ccc3a8b7f70405b0d2931c 26 1165432 1164288
+    lr19_native_test.go:210: LR19STATE small false 4 3e2ec0c9f77214ffff78e3dbac5c897c309d4c0958814feb3d3f7e44d9907743
+=== RUN   TestLR19NativeExact/wide
+    lr19_native_test.go:188: LR19NATIVE wide 0 d0628acfa2d4ab3d171e689593a843a71abb5084c7fac5d0fb6c664955357e5f 2 80497 80409
+    lr19_native_test.go:188: LR19NATIVE wide 1 0b82bb164f3b669f221a832d9458b86ff78876ce29fabf9589578d5955fd54f5 2 238631 238543
+    lr19_native_test.go:188: LR19NATIVE wide 2 0ff6abe19c6324245a1f89d7df1cafecdc7e3afdfe2699e2914b623868eb99dc 1 94521 94477
+    lr19_native_test.go:188: LR19NATIVE wide 3 b6d12cf2b7dea07a28de0759f114c094aaedc229cd85d35f7f5d7e5a90f1ce61 859 41382820 41345024
+    lr19_native_test.go:210: LR19STATE wide true 140 80178f827267972a86401fd3de460418c25fe4bc5f6c1d3cf06bd548650b33d5
+--- PASS: TestLR19NativeExact (0.46s)
+    --- PASS: TestLR19NativeExact/small (0.01s)
+    --- PASS: TestLR19NativeExact/wide (0.45s)
+PASS
+
+# bridge-live-map-1.log
+=== RUN   TestLR19NativeRetained
+    lr19_bridge_test.go:29: LR19LIVENATIVE false 420 54131 424
+--- PASS: TestLR19NativeRetained (0.32s)
+PASS
+
+# bridge-live-map-2.log
+=== RUN   TestLR19NativeRetained
+    lr19_bridge_test.go:29: LR19LIVENATIVE false 420 54118 424
+--- PASS: TestLR19NativeRetained (0.82s)
+PASS
+
+# bridge-live-map-3.log
+=== RUN   TestLR19NativeRetained
+    lr19_bridge_test.go:29: LR19LIVENATIVE false 420 54118 424
+--- PASS: TestLR19NativeRetained (0.92s)
+PASS
+
+# bridge-live-map-4.log
+=== RUN   TestLR19NativeRetained
+    lr19_bridge_test.go:29: LR19LIVENATIVE false 420 54118 424
+--- PASS: TestLR19NativeRetained (0.36s)
+PASS
+
+# bridge-live-map-5.log
+=== RUN   TestLR19NativeRetained
+    lr19_bridge_test.go:29: LR19LIVENATIVE false 420 54118 424
+--- PASS: TestLR19NativeRetained (0.31s)
+PASS
+
+# bridge-live-view-1.log
+=== RUN   TestLR19NativeRetained
+    lr19_bridge_test.go:29: LR19LIVENATIVE true 420 34547 3
+--- PASS: TestLR19NativeRetained (0.95s)
+PASS
+
+# bridge-live-view-2.log
+=== RUN   TestLR19NativeRetained
+    lr19_bridge_test.go:29: LR19LIVENATIVE true 420 34534 3
+--- PASS: TestLR19NativeRetained (0.20s)
+PASS
+
+# bridge-live-view-3.log
+=== RUN   TestLR19NativeRetained
+    lr19_bridge_test.go:29: LR19LIVENATIVE true 420 34534 3
+--- PASS: TestLR19NativeRetained (0.77s)
+PASS
+
+# bridge-live-view-4.log
+=== RUN   TestLR19NativeRetained
+    lr19_bridge_test.go:29: LR19LIVENATIVE true 420 34534 3
+--- PASS: TestLR19NativeRetained (0.27s)
+PASS
+
+# bridge-live-view-5.log
+=== RUN   TestLR19NativeRetained
+    lr19_bridge_test.go:29: LR19LIVENATIVE true 420 34547 3
+--- PASS: TestLR19NativeRetained (0.35s)
+PASS
+
+# bridge-map-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR19Native/wide/Cold4K-4  	    1070	    195389 ns/op	  20.96 MB/s	  515208 B/op	     475 allocs/op
+BenchmarkLR19Native/wide/Warm4K-4  	    5856	     35954 ns/op	 113.92 MB/s	  426461 B/op	      40 allocs/op
+BenchmarkLR19Native/wide/Warm64K-4 	    3738	     56799 ns/op	1153.81 MB/s	  498874 B/op	      50 allocs/op
+BenchmarkLR19Native/wide/WarmWhole-4         	       1	 211242578 ns/op	 195.72 MB/s	85584840 B/op	    5877 allocs/op
+PASS
+
+# bridge-map-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR19Native/wide/Cold4K-4  	     986	    181053 ns/op	  22.62 MB/s	  515181 B/op	     475 allocs/op
+BenchmarkLR19Native/wide/Warm4K-4  	    5677	     39476 ns/op	 103.76 MB/s	  426696 B/op	      40 allocs/op
+BenchmarkLR19Native/wide/Warm64K-4 	    3667	     54397 ns/op	1204.76 MB/s	  499141 B/op	      50 allocs/op
+BenchmarkLR19Native/wide/WarmWhole-4         	       2	  95974372 ns/op	 430.79 MB/s	85584864 B/op	    5877 allocs/op
+PASS
+
+# bridge-map-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR19Native/wide/Cold4K-4  	     966	    171352 ns/op	  23.90 MB/s	  515033 B/op	     475 allocs/op
+BenchmarkLR19Native/wide/Warm4K-4  	    5103	     36763 ns/op	 111.42 MB/s	  426655 B/op	      40 allocs/op
+BenchmarkLR19Native/wide/Warm64K-4 	    4112	     58063 ns/op	1128.70 MB/s	  499071 B/op	      50 allocs/op
+BenchmarkLR19Native/wide/WarmWhole-4         	       2	  95641588 ns/op	 432.29 MB/s	85584864 B/op	    5877 allocs/op
+PASS
+
+# bridge-map-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR19Native/wide/Cold4K-4  	     726	    284794 ns/op	  14.38 MB/s	  515948 B/op	     475 allocs/op
+BenchmarkLR19Native/wide/Warm4K-4  	    4575	     35163 ns/op	 116.49 MB/s	  426704 B/op	      40 allocs/op
+BenchmarkLR19Native/wide/Warm64K-4 	    2872	     56091 ns/op	1168.38 MB/s	  499015 B/op	      50 allocs/op
+BenchmarkLR19Native/wide/WarmWhole-4         	       2	  90594614 ns/op	 456.37 MB/s	85584832 B/op	    5877 allocs/op
+PASS
+
+# bridge-map-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR19Native/wide/Cold4K-4  	    1130	    196773 ns/op	  20.82 MB/s	  514971 B/op	     475 allocs/op
+BenchmarkLR19Native/wide/Warm4K-4  	    5523	     32516 ns/op	 125.97 MB/s	  426673 B/op	      40 allocs/op
+BenchmarkLR19Native/wide/Warm64K-4 	    3630	     53628 ns/op	1222.06 MB/s	  499219 B/op	      50 allocs/op
+BenchmarkLR19Native/wide/WarmWhole-4         	       2	  96837110 ns/op	 426.95 MB/s	85584856 B/op	    5877 allocs/op
+PASS
+
+# bridge-view-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR19Native/wide/Cold4K-4  	    1101	    167338 ns/op	  24.48 MB/s	  462358 B/op	      57 allocs/op
+BenchmarkLR19Native/wide/Warm4K-4  	    5211	     36190 ns/op	 113.18 MB/s	  426785 B/op	      44 allocs/op
+BenchmarkLR19Native/wide/Warm64K-4 	    3440	     56963 ns/op	1150.50 MB/s	  499398 B/op	      54 allocs/op
+BenchmarkLR19Native/wide/WarmWhole-4         	       1	 555451192 ns/op	  74.44 MB/s	85628048 B/op	    6299 allocs/op
+PASS
+
+# bridge-view-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR19Native/wide/Cold4K-4  	    1179	    161034 ns/op	  25.44 MB/s	  462823 B/op	      57 allocs/op
+BenchmarkLR19Native/wide/Warm4K-4  	    5779	     35617 ns/op	 115.00 MB/s	  426810 B/op	      44 allocs/op
+BenchmarkLR19Native/wide/Warm64K-4 	    2738	     59940 ns/op	1093.35 MB/s	  499245 B/op	      54 allocs/op
+BenchmarkLR19Native/wide/WarmWhole-4         	       2	  97998503 ns/op	 421.89 MB/s	85627992 B/op	    6298 allocs/op
+PASS
+
+# bridge-view-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR19Native/wide/Cold4K-4  	     961	    192541 ns/op	  21.27 MB/s	  462977 B/op	      57 allocs/op
+BenchmarkLR19Native/wide/Warm4K-4  	    5262	     34838 ns/op	 117.57 MB/s	  426750 B/op	      44 allocs/op
+BenchmarkLR19Native/wide/Warm64K-4 	    3918	     49456 ns/op	1325.13 MB/s	  499633 B/op	      54 allocs/op
+BenchmarkLR19Native/wide/WarmWhole-4         	       2	  94574692 ns/op	 437.17 MB/s	85628024 B/op	    6298 allocs/op
+PASS
+
+# bridge-view-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR19Native/wide/Cold4K-4  	    1101	    157516 ns/op	  26.00 MB/s	  462623 B/op	      57 allocs/op
+BenchmarkLR19Native/wide/Warm4K-4  	    6150	     32726 ns/op	 125.16 MB/s	  426858 B/op	      44 allocs/op
+BenchmarkLR19Native/wide/Warm64K-4 	    3870	     53152 ns/op	1232.99 MB/s	  499382 B/op	      54 allocs/op
+BenchmarkLR19Native/wide/WarmWhole-4         	       2	  91756398 ns/op	 450.60 MB/s	85628024 B/op	    6298 allocs/op
+PASS
+
+# bridge-view-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR19Native/wide/Cold4K-4  	    1268	    155281 ns/op	  26.38 MB/s	  462710 B/op	      57 allocs/op
+BenchmarkLR19Native/wide/Warm4K-4  	    5458	     39165 ns/op	 104.58 MB/s	  426731 B/op	      44 allocs/op
+BenchmarkLR19Native/wide/Warm64K-4 	    3520	     57716 ns/op	1135.49 MB/s	  499545 B/op	      54 allocs/op
+BenchmarkLR19Native/wide/WarmWhole-4         	       2	  94198794 ns/op	 438.91 MB/s	85628024 B/op	    6298 allocs/op
+PASS

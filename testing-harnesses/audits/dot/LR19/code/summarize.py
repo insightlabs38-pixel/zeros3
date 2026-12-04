@@ -19,9 +19,18 @@ for p in sorted(raw.glob('native-*-[1-5].log')):
   if m:
    k,t,b,a=m.groups();_,shape,kind=k.split('/')
    groups[('native',shape,kind,mode)][num]=(float(t),float(b),float(a))
+for p in sorted(raw.glob('bridge-*-*.log')):
+ m=re.fullmatch(r'bridge-(map|view)-([1-5])\.log',p.name)
+ if not m:continue
+ mode,num=m.groups()
+ for row in p.read_text().splitlines():
+  hit=line.match(row)
+  if hit:
+   k,t,b,a=hit.groups();_,shape,kind=k.split('/')
+   groups[('bridge',shape,kind,mode)][num]=(float(t),float(b),float(a))
 print('family\tshape\twork\tmode\tn\tbase_ns\tmode_ns\tpaired_pct\twin_pairs\tbase_bytes\tmode_bytes\tbase_allocs\tmode_allocs')
 for (fam,shape,work,mode),q in sorted(groups.items()):
- baseline='map' if fam=='lab' else 'stock'
+ baseline='map' if fam in ('lab','bridge') else 'stock'
  if mode==baseline:continue
  a=groups[(fam,shape,work,baseline)]
  common=q.keys()&a.keys()
@@ -45,3 +54,15 @@ with (raw/'offset-bounds.tsv').open('w') as f:
   _,_,_,w=g[shape]['map']
   l=int(math.log2(w/n));core=n*l+n+(w>>l)+1
   print(shape,n,w,4*n,round(400*n/w,2),round(core/n,2),round(100*(4*n-math.ceil(core/8))/w,2),sep='\t',file=f)
+
+with (raw/'native-retained.tsv').open('w') as f:
+ print('method\trepeats\tloaded_roots_per_repeat\tmedian_retained_bytes\tmedian_retained_objects',file=f)
+ for mode in ('map','view'):
+  v=[]
+  for p in raw.glob(f'bridge-live-{mode}-*.log'):
+   for l in p.read_text().splitlines():
+    if 'LR19LIVENATIVE ' in l:
+     u=l.split('LR19LIVENATIVE ',1)[1].split()
+     v.append(tuple(map(int,u[1:])))
+  if v:
+   print(mode,len(v),*(median(x[i] for x in v) for i in range(3)),sep='\t',file=f)
