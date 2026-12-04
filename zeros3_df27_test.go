@@ -171,11 +171,16 @@ func df27Store(t *testing.T, dir string, settle, maxDelay time.Duration, work in
 }
 
 // df27Drain waits until nothing is pending or running. It fails when no slice
-// finishes within limit (a stall), or after 10× limit in all (no convergence),
-// so a slow host (-race) is not mistaken for a stuck scheduler.
+// finishes within limit (a stall), or when the whole drain exceeds limit
+// (no convergence; 10x limit under the race detector, where a progressing
+// drain is that much slower, so an instrumented build is not mistaken for a
+// stuck scheduler and a normal build keeps its original bound).
 func df27Drain(t *testing.T, s *Store, q *optSched, limit time.Duration) OptSchedStatus {
 	t.Helper()
-	end := time.Now().Add(10 * limit)
+	end := time.Now().Add(limit)
+	if testRace {
+		end = time.Now().Add(10 * limit)
+	}
 	deadline, slices := time.Now().Add(limit), ^uint64(0)
 	for time.Now().Before(deadline) && time.Now().Before(end) {
 		st := q.status()

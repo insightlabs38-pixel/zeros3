@@ -8,6 +8,7 @@ package main
 import (
 	"archive/zip"
 	"bytes"
+	"cmp"
 	"context"
 	"fmt"
 	"os"
@@ -103,7 +104,7 @@ func TestB8Diag(t *testing.T) {
 	fx := os.Getenv("ZEROS3_B6_FX")
 	for _, fam := range strings.Split(os.Getenv("ZEROS3_B6_FAMILIES"), ",") {
 		s, done := b6Open(t, filepath.Join(fx, fam, "cdc"))
-		prof := cmpOr(os.Getenv("B8_PROFILE"), "mixed")
+		prof := cmp.Or(os.Getenv("B8_PROFILE"), "mixed")
 		order := "newest"
 		if prof == "archive" {
 			order = "oldest"
@@ -136,13 +137,6 @@ func TestB8Diag(t *testing.T) {
 		g.close()
 		done()
 	}
-}
-
-func cmpOr(a, b string) string {
-	if a != "" {
-		return a
-	}
-	return b
 }
 
 // TestB8Canon builds the canonical representation of every live object of a family's CDC store and prints the
@@ -224,7 +218,7 @@ func TestB8RecordGroup(t *testing.T) {
 	if v, err := strconv.ParseInt(os.Getenv("ZEROS3_B8_GROUP_OVERHEAD"), 10, 64); err == nil {
 		over = v
 	}
-	for _, fam := range strings.Split(cmpOr(os.Getenv("ZEROS3_B6_FAMILIES"), "cu-files"), ",") {
+	for _, fam := range strings.Split(cmp.Or(os.Getenv("ZEROS3_B6_FAMILIES"), "cu-files"), ",") {
 		s, done := b6Open(t, filepath.Join(fx, fam, "cdc"))
 		for _, v := range []struct {
 			name         string

@@ -76221,7 +76221,7 @@ func xdParseHeader(b []byte) (h xdHeader, more bool, err error) {
 	h.ver = b[4]
 	pos = 5
 	sz, ok := uv()
-	if !ok || int64(sz) > xdMaxObject || sz == 0 {
+	if !ok || sz > uint64(xdMaxObject) || sz == 0 {
 		if !more {
 			err = errDelta
 		}
@@ -76247,7 +76247,7 @@ func xdParseHeader(b []byte) (h xdHeader, more bool, err error) {
 		copy(r.SHA[:], b[pos:])
 		pos += 32
 		s, ok := uv()
-		if !ok || int64(s) > xdMaxObject {
+		if !ok || s > uint64(xdMaxObject) {
 			if !more {
 				err = errDelta
 			}
@@ -76266,7 +76266,7 @@ func xdParseHeader(b []byte) (h xdHeader, more bool, err error) {
 	var tpos, poff int64
 	for i := uint64(0); i < nf; i++ {
 		sp, ok := uv()
-		if !ok || sp == 0 || int64(sp) > xdMaxObject {
+		if !ok || sp == 0 || sp > uint64(xdMaxObject) {
 			if !more {
 				err = errDelta
 			}
@@ -76278,7 +76278,7 @@ func xdParseHeader(b []byte) (h xdHeader, more bool, err error) {
 		mode := b[pos]
 		pos++
 		pl, ok := uv()
-		if !ok || !xdModeValid(h.ver, mode) || int64(pl) > xdMaxObject*9 {
+		if !ok || !xdModeValid(h.ver, mode) || pl > uint64(xdMaxObject)*9 {
 			if !more {
 				err = errDelta
 			}

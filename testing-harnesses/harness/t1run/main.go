@@ -264,7 +264,20 @@ func main() {
 	ev.BinHash = fileHash(tbin)
 	ev.ProdBinHash = fileHash(pbin)
 
-	env := append(os.Environ(), "ZEROS3_TEST_BIN="+pbin, "ZEROS3_BINCACHE="+filepath.Join(*cacheDir, "oldbin"))
+	// Ambient cloud credentials never reach a test (as in validate.sh): a test that needs credentials sets its own,
+	// and one that silently picked these up could act on a real account. -env can still pass one explicitly.
+	var env, dropped []string
+	for _, e := range os.Environ() {
+		if k, _, _ := strings.Cut(e, "="); strings.HasPrefix(k, "AWS_") {
+			dropped = append(dropped, k)
+			continue
+		}
+		env = append(env, e)
+	}
+	if len(dropped) > 0 {
+		notes = append(notes, "ambient credentials withheld from the tests: "+strings.Join(dropped, ","))
+	}
+	env = append(env, "ZEROS3_TEST_BIN="+pbin, "ZEROS3_BINCACHE="+filepath.Join(*cacheDir, "oldbin"))
 	if auth {
 		env = append(env, "ZEROS3_G1_RETIRE_ALL=1")
 	}

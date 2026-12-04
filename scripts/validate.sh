@@ -47,15 +47,22 @@
 #                                installed]) against a managed server, plus physical-state invariance
 #   scripts/validate.sh apps     browser-site and artifact/checkpoint application scenarios
 #   scripts/validate.sh all      both
-#   scripts/validate.sh fast     gofmt, vet, source/test maps and the root tests recorded as costing at most 1 s (T1 runner, ~30-60 s)
-#   scripts/validate.sh qualify  one-command qualification: normal + race + authority + crash/compat via the T1 runner
-#                                (per-test results are reused only for the identical test binary; T1_JOBS, T1_FRESH=1)
+#   scripts/validate.sh fast     gofmt, vet, source/test maps and the root tests recorded as costing at most 1 s (T1 runner);
+#                                refuses (exit 2) when more than 10% of the selection has no recorded cost
+#   scripts/validate.sh root-qualify  the DF qualification of the root suite: every test, strict gate (exact skip policy
+#                                z4/t1/skip-policy.tsv, baseline z4/t1/baseline-normal.tsv, flaky sequences), evidence in
+#                                $Q_OUT (default $VALIDATE_LOG_DIR/root-qualify); resumable: rerun after an interruption
+#   scripts/validate.sh qualify  the milestone multi-lane qualification (testing-harnesses/z4/t1/qualify.sh, hours)
+#                                T1 stages: per-test results are reused only for the identical identity; T1_JOBS,
+#                                T1_FRESH=1, T1_TIMEOUT (per-process timeout)
 #   scripts/validate.sh STAGE... run named stages (see `list`)
 #
 # Every stage logs to $VALIDATE_LOG_DIR (default /tmp/zeros3-validate) and a
 # failing stage prints the tail of its log. All requested stages run; the
-# exit status is nonzero if any failed. A stage that passed for the exact
-# current sources is skipped on the next run (VALIDATE_FORCE=1 reruns it).
+# exit status is nonzero if any failed. A non-T1 stage that passed for the exact
+# current tree (every tracked or unignored file), Go version and relevant
+# environment is skipped on the next run (VALIDATE_FORCE=1 reruns it). T1 stages
+# always run: t1run reuses per-test results only under their full identity.
 # Harness sizes: REPACK_SIZE_MIB (default 1024 per profile), COMPACT_SIZE_MIB,
 # COMPRESS_CLASS_MIB (per data family) and COMPRESS_SIZE_MIB (lifecycle store),
 # PACK_SIZE_MIB, LOCATOR_SCALE (record counts for index-scale, default 5000000),
@@ -82,9 +89,18 @@ logs=${VALIDATE_LOG_DIR:-/tmp/zeros3-validate}
 mkdir -p "$logs"
 bin="$logs/zeros3-bin"
 
+# The stage-cache key: the content of every tracked or unignored file (fixtures, cost and policy files included), the
+# Go toolchain and every environment variable a stage or the tests can read. Without git, every file is hashed.
 fingerprint() {
-	(cd "$root" && find . \( -name '*.go' -o -name go.mod -o -name go.sum -o -name '*.sh' \) -not -path './.git/*' -print0 |
-		sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)
+	{
+		(cd "$root" && go version)
+		env | grep -E '^(ZEROS3_|GO[A-Z0-9]*=|CGO_|T1_|Q_|[A-Z0-9_]*_(MIB|BIN|SCALE|SIZE)=)' | sort
+		cd "$root" && if git rev-parse --git-dir >/dev/null 2>&1; then
+			git ls-files -z -c -o --exclude-standard | sort -z | xargs -0 sha256sum 2>/dev/null
+		else
+			find . -type f -not -path './.git/*' -print0 | sort -z | xargs -0 sha256sum
+		fi
+	} | sha256sum | cut -d' ' -f1
 }
 fp=$(fingerprint)
 
@@ -100,13 +116,23 @@ stage_modules() {
 t1() {
 	mode=$1; shift
 	(cd "$root/testing-harnesses" && go build -o "$logs/t1run" ./harness/t1run) || return 1
-	(cd "$root" && "$logs/t1run" -mode "$mode" ${T1_JOBS:+-jobs $T1_JOBS} ${T1_FRESH:+-fresh} -evidence "$logs/t1-$mode.json" "$@")
+	(cd "$root" && "$logs/t1run" -mode "$mode" ${T1_JOBS:+-jobs $T1_JOBS} ${T1_FRESH:+-fresh} ${T1_TIMEOUT:+-test-timeout $T1_TIMEOUT} \
+		-evidence "${T1_EVIDENCE:-$logs/t1-$mode.json}" "$@")
 }
+t1stages=" test fast authority authority-race race root-qualify "
 stage_test()    { t1 normal -v; }
+# The DF root-suite qualification: strict gate over every test of the binary, resumable, evidence kept in $Q_OUT.
+stage_root-qualify() {
+	out=${Q_OUT:-$logs/root-qualify}
+	mkdir -p "$out" || return 1
+	base=${Q_BASELINE:-$root/testing-harnesses/z4/t1/baseline-normal.tsv}
+	T1_EVIDENCE="$out/t1-normal.json" t1 normal -v -strict $([ -f "$base" ] && echo "-baseline $base") \
+		${Q_ACK:+-ack $Q_ACK} ${Q_UPDATE_COSTS:+-update-costs}
+}
 stage_fast()    {
 	stage_format && (cd "$root" && go vet .) &&
 		(cd "$root/testing-harnesses" && go run ./harness/toc_check -file ../zeros3.go && go run ./harness/toc_check -file ../zeros3_test.go) &&
-		t1 normal -fast 1
+		T1_EVIDENCE="${T1_EVIDENCE:-$logs/t1-fast.json}" t1 normal -fast 1
 }
 # Authority qualification: every root test outside the authority suite runs with all committed
 # manifests retired onto delta bodies (ZEROS3_G1_RETIRE_ALL; tests of the CDC layout itself run with
@@ -255,8 +281,9 @@ normal="format modules test static s3 sync repro"
 heavy="race crash repack compact compression index-scale bulk-bench cas-bench history-life tier-life"
 
 case "${1:-normal}" in
-list) echo "normal: $normal"; echo "heavy: $heavy"; echo "focused: index bulk cas-batch direct-pack direct-pack-life direct-pack-bench bundle bundle-life bundle-scale bundle-delta bundle-delta-life bundle-delta-scale locality locality-bench history history-life tier tier-policy tier-rebalance tier-life vectors client apps"; exit 0 ;;
+list) echo "normal: $normal"; echo "heavy: $heavy"; echo "qualification: fast root-qualify qualify (milestone)"; echo "focused: index bulk cas-batch direct-pack direct-pack-life direct-pack-bench bundle bundle-life bundle-scale bundle-delta bundle-delta-life bundle-delta-scale locality locality-bench history history-life tier tier-policy tier-rebalance tier-life vectors client apps"; exit 0 ;;
 normal) stages=$normal ;;
+qualify) shift; exec bash "$root/testing-harnesses/z4/t1/qualify.sh" "${1:-$logs/qualify}" "${2:-$logs/qualify/scratch}" ;;
 heavy) stages=$heavy ;;
 all) stages="$normal $heavy" ;;
 *) stages="$*" ;;
@@ -270,6 +297,7 @@ for st in $stages; do
 		exit 2
 	fi
 	stamp="$logs/$st.ok"
+	case "$t1stages" in *" $st "*) rm -f "$stamp" ;; esac
 	if [ -z "${VALIDATE_FORCE:-}" ] && [ "$(cat "$stamp" 2>/dev/null)" = "$fp" ]; then
 		echo "== $st: cached pass for current sources"
 		summary="$summary\n  PASS(cached)  $st"
@@ -281,7 +309,7 @@ for st in $stages; do
 	rc=$?
 	took=$(($(date +%s) - start))
 	if [ $rc -eq 0 ]; then
-		echo "$fp" >"$stamp"
+		case "$t1stages" in *" $st "*) ;; *) echo "$fp" >"$stamp.tmp" && mv "$stamp.tmp" "$stamp" ;; esac
 		echo "== $st: PASS (${took}s)"
 		summary="$summary\n  PASS  ${took}s  $st"
 	else

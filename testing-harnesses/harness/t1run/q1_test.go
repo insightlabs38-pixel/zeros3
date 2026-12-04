@@ -404,6 +404,14 @@ func TestRecordsAndCostsFailClosed(t *testing.T) {
 	}
 }
 
+func TestAmbientCloudCredentialsWithheld(t *testing.T) {
+	f := newFix(t)
+	os.WriteFile(filepath.Join(f.dir, "aws_test.go"), []byte("package main\n\nimport (\"os\"; \"testing\")\n\nfunc TestNoAWS(t *testing.T) {\n\tif os.Getenv(\"AWS_SECRET_ACCESS_KEY\") != \"\" {\n\t\tt.Fatal(\"credential reached the test\")\n\t}\n}\n"), 0o644)
+	if r := f.run(t, []string{"AWS_SECRET_ACCESS_KEY=not-a-real-key"}, "-run", "^TestNoAWS$"); r.code != 0 || !strings.Contains(r.out, "withheld") {
+		t.Fatalf("ambient AWS_* reached the test: %d\n%s", r.code, r.out)
+	}
+}
+
 func TestBrokenProductionBuildStops(t *testing.T) {
 	f := newFix(t)
 	os.WriteFile(filepath.Join(f.dir, "zeros3.go"), []byte("package main\n\nfunc main() { undefined() }\n"), 0o644)

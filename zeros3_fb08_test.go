@@ -493,7 +493,14 @@ func TestFB08NativeWireSelection(t *testing.T) {
 			t.Logf("wire pair=%d case=%s raw_bytes=%d selected_bytes=%d raw_ms=%.3f selected_ms=%.3f",
 				repeat, stimulus.name, raw, chosen, float64(rawTime)/float64(time.Millisecond), float64(chosenTime)/float64(time.Millisecond))
 			if stimulus.name == "text-slow" {
-				if chosen >= raw/2 || chosenTime >= 8*rawTime/10 {
+				// The selector weighs measured compression time against the link budget. Under the race detector
+				// compression is several times slower, so choosing the raw format there is correct; what must hold
+				// in every build is that selection never inflates the wire nor stalls the transfer.
+				if testRace {
+					if chosen > raw || chosenTime > 2*rawTime+100*time.Millisecond {
+						t.Fatalf("race build: selection inflated or stalled the transfer (raw %d/%v, selected %d/%v)", raw, rawTime, chosen, chosenTime)
+					}
+				} else if chosen >= raw/2 || chosenTime >= 8*rawTime/10 {
 					t.Fatal("selected text compression did not improve the throttled transfer")
 				}
 			} else if chosen != raw {

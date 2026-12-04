@@ -2139,6 +2139,15 @@ func FuzzXDeltaEnvelope(f *testing.F) {
 	b := authVersion(a, 4)
 	blob, _, _ := xdEncode([]xdSrc{{sha256.Sum256(a), a}}, b, 8<<10)
 	f.Add(blob)
+	// Small valid seeds keep each mutation cheap (every exec parses and decodes all frames of the 60 KB seed) and
+	// give the fuzzer the current envelope versions to mutate from: classic DEFLATE, DF25 residual, DF29 LZRC.
+	sa := genRandomBytes(7, 4<<10)
+	small, _, _ := xdEncode([]xdSrc{{sha256.Sum256(sa), sa}}, authVersion(sa, 5), 1<<10)
+	f.Add(small)
+	rb, rt := df25Reloc(9, 4<<10)
+	f.Add(df25Encode(f, [][]byte{rb}, rt, true))
+	_, jb, jt := df16History(11, 16<<10)
+	f.Add(df29Encode(f, [][]byte{jb}, jt, true))
 	f.Fuzz(func(t *testing.T, raw []byte) {
 		h, more, err := xdParseHeader(raw)
 		if err != nil || more {

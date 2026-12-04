@@ -1,0 +1,27 @@
+P6 (adapted) FB08/DF27, go1.27.0, 4 vCPU; engine unchanged (zeros3.go ee47a34d)
+== normal: go test -count=1 -timeout 10m -run '^(TestFB08NativeWireSelection|TestDF27OnlineOptimizeChurn|TestDF27ShutdownDuringSlice)$'
+--- PASS: TestDF27OnlineOptimizeChurn (14.96s)
+--- PASS: TestDF27ShutdownDuringSlice (0.82s)
+    zeros3_fb08_test.go:493: wire pair=0 case=text-slow raw_bytes=525669 selected_bytes=208166 raw_ms=425.355 selected_ms=187.279
+    zeros3_fb08_test.go:493: wire pair=1 case=text-slow raw_bytes=525669 selected_bytes=165682 raw_ms=425.717 selected_ms=148.416
+    zeros3_fb08_test.go:493: wire pair=2 case=text-slow raw_bytes=525669 selected_bytes=165682 raw_ms=426.076 selected_ms=149.194
+--- PASS: TestFB08NativeWireSelection (4.52s)
+PASS
+ok  	zeros3	20.308s
+== race: same with -race -timeout 25m
+--- PASS: TestDF27OnlineOptimizeChurn (64.86s)
+--- PASS: TestDF27ShutdownDuringSlice (7.24s)
+    zeros3_fb08_test.go:493: wire pair=0 case=text-slow raw_bytes=525669 selected_bytes=525669 raw_ms=426.795 selected_ms=453.236
+    zeros3_fb08_test.go:493: wire pair=1 case=text-slow raw_bytes=525669 selected_bytes=525669 raw_ms=426.251 selected_ms=453.465
+    zeros3_fb08_test.go:493: wire pair=2 case=text-slow raw_bytes=525669 selected_bytes=525669 raw_ms=425.968 selected_ms=446.664
+--- PASS: TestFB08NativeWireSelection (5.58s)
+PASS
+ok  	zeros3	78.730s
+== mutants of chooseNativeWireCodec (scratch worktree, never committed)
+M1 always raw, normal build: KILLED (selected text compression did not improve the throttled transfer)
+M2 time-budget term ignored (savedNanos < 0*...), normal build: SURVIVED. Pre-existing coverage gap: the only
+   stimulus above nativeWireFastMbit never reaches the chooser, and the slow ones compress either way. Not caused
+   by P6 (normal assertions unchanged); recorded in IDEAS.md.
+M3 300 ms stall per record, race build: KILLED (race build: selection inflated or stalled the transfer, 2.86 s vs 0.43 s)
+df15framing lane: vet fails (xdEncodeOpsFramed undefined) by design: it requires DF15/framing.patch, which no longer
+   applies to zeros3.go (closed research lane; builds at 1caddef). DEFER.
