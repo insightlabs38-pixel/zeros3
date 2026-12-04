@@ -1,0 +1,120 @@
+lane=compare pair=1 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA9Page/find-prefix-0-4         	  659605	       214.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA9Page/validate-prefix-0-4     	   60421	      2357 ns/op	      48 B/op	       2 allocs/op
+BenchmarkMA9Page/find-prefix-3-4         	  182899	       801.6 ns/op	     192 B/op	       1 allocs/op
+BenchmarkMA9Page/validate-prefix-3-4     	   53773	      2539 ns/op	     224 B/op	       2 allocs/op
+BenchmarkMA9Page/find-prefix-24-4        	   30770	      4414 ns/op	     640 B/op	       1 allocs/op
+BenchmarkMA9Page/validate-prefix-24-4    	   21405	     12753 ns/op	    1280 B/op	       2 allocs/op
+PASS
+lane=compare pair=1 version=compare
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA9Page/find-prefix-0-4         	  598670	       247.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA9Page/validate-prefix-0-4     	   58636	      2284 ns/op	      48 B/op	       2 allocs/op
+BenchmarkMA9Page/find-prefix-3-4         	  158852	       812.7 ns/op	    1479 B/op	      12 allocs/op
+BenchmarkMA9Page/validate-prefix-3-4     	   53476	      2623 ns/op	     224 B/op	       2 allocs/op
+BenchmarkMA9Page/find-prefix-24-4        	   49107	      2595 ns/op	    7999 B/op	      12 allocs/op
+BenchmarkMA9Page/validate-prefix-24-4    	   33474	      4220 ns/op	    1280 B/op	       2 allocs/op
+PASS
+lane=compare pair=2 version=compare
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA9Page/find-prefix-0-4         	  595087	       239.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA9Page/validate-prefix-0-4     	   65026	      2202 ns/op	      48 B/op	       2 allocs/op
+BenchmarkMA9Page/find-prefix-3-4         	  193152	       728.3 ns/op	    1480 B/op	      12 allocs/op
+BenchmarkMA9Page/validate-prefix-3-4     	   58664	      2696 ns/op	     224 B/op	       2 allocs/op
+BenchmarkMA9Page/find-prefix-24-4        	   48228	      2511 ns/op	    7999 B/op	      12 allocs/op
+BenchmarkMA9Page/validate-prefix-24-4    	   30958	      4064 ns/op	    1280 B/op	       2 allocs/op
+PASS
+lane=compare pair=2 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA9Page/find-prefix-0-4         	  648895	       214.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA9Page/validate-prefix-0-4     	   55890	      2251 ns/op	      48 B/op	       2 allocs/op
+BenchmarkMA9Page/find-prefix-3-4         	  155468	       808.8 ns/op	     192 B/op	       1 allocs/op
+BenchmarkMA9Page/validate-prefix-3-4     	   48123	      2581 ns/op	     224 B/op	       2 allocs/op
+BenchmarkMA9Page/find-prefix-24-4        	   30138	      4488 ns/op	     640 B/op	       1 allocs/op
+BenchmarkMA9Page/validate-prefix-24-4    	   34834	      4026 ns/op	    1280 B/op	       2 allocs/op
+PASS
+lane=compare pair=3 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA9Page/find-prefix-0-4         	  635886	       220.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA9Page/validate-prefix-0-4     	   66426	      2366 ns/op	      48 B/op	       2 allocs/op
+BenchmarkMA9Page/find-prefix-3-4         	  179422	       792.8 ns/op	     192 B/op	       1 allocs/op
+BenchmarkMA9Page/validate-prefix-3-4     	   58236	      2529 ns/op	     224 B/op	       2 allocs/op
+BenchmarkMA9Page/find-prefix-24-4        	   10000	     15037 ns/op	     640 B/op	       1 allocs/op
+BenchmarkMA9Page/validate-prefix-24-4    	   32827	      4059 ns/op	    1280 B/op	       2 allocs/op
+PASS
+lane=compare pair=3 version=compare
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA9Page/find-prefix-0-4         	  610767	       233.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA9Page/validate-prefix-0-4     	   65534	      2290 ns/op	      48 B/op	       2 allocs/op
+BenchmarkMA9Page/find-prefix-3-4         	  211981	       688.8 ns/op	    1479 B/op	      12 allocs/op
+BenchmarkMA9Page/validate-prefix-3-4     	   56660	      2539 ns/op	     224 B/op	       2 allocs/op
+BenchmarkMA9Page/find-prefix-24-4        	   55058	      2560 ns/op	    7999 B/op	      12 allocs/op
+BenchmarkMA9Page/validate-prefix-24-4    	   34358	      4097 ns/op	    1280 B/op	       2 allocs/op
+PASS
+lane=compare pair=4 version=compare
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA9Page/find-prefix-0-4         	  601238	       232.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA9Page/validate-prefix-0-4     	   65496	      2290 ns/op	      48 B/op	       2 allocs/op
+BenchmarkMA9Page/find-prefix-3-4         	  177644	       678.1 ns/op	    1479 B/op	      12 allocs/op
+BenchmarkMA9Page/validate-prefix-3-4     	   53713	      2604 ns/op	     224 B/op	       2 allocs/op
+BenchmarkMA9Page/find-prefix-24-4        	   17233	      8085 ns/op	    7999 B/op	      12 allocs/op
+BenchmarkMA9Page/validate-prefix-24-4    	   34076	      4350 ns/op	    1280 B/op	       2 allocs/op
+PASS
+lane=compare pair=4 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA9Page/find-prefix-0-4         	  670928	       254.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA9Page/validate-prefix-0-4     	   63816	      2302 ns/op	      48 B/op	       2 allocs/op
+BenchmarkMA9Page/find-prefix-3-4         	  176097	       778.1 ns/op	     192 B/op	       1 allocs/op
+BenchmarkMA9Page/validate-prefix-3-4     	   57594	      2499 ns/op	     224 B/op	       2 allocs/op
+BenchmarkMA9Page/find-prefix-24-4        	   31086	      4598 ns/op	     640 B/op	       1 allocs/op
+BenchmarkMA9Page/validate-prefix-24-4    	   33708	      4063 ns/op	    1280 B/op	       2 allocs/op
+PASS
+lane=compare pair=5 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA9Page/find-prefix-0-4         	  642790	       216.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA9Page/validate-prefix-0-4     	   63394	      2189 ns/op	      48 B/op	       2 allocs/op
+BenchmarkMA9Page/find-prefix-3-4         	  167421	       853.7 ns/op	     192 B/op	       1 allocs/op
+BenchmarkMA9Page/validate-prefix-3-4     	   27254	      5388 ns/op	     224 B/op	       2 allocs/op
+BenchmarkMA9Page/find-prefix-24-4        	   32248	      4821 ns/op	     640 B/op	       1 allocs/op
+BenchmarkMA9Page/validate-prefix-24-4    	   30252	      4205 ns/op	    1280 B/op	       2 allocs/op
+PASS
+lane=compare pair=5 version=compare
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA9Page/find-prefix-0-4         	  607794	       246.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA9Page/validate-prefix-0-4     	   65946	      2284 ns/op	      48 B/op	       2 allocs/op
+BenchmarkMA9Page/find-prefix-3-4         	  211749	       842.9 ns/op	    1479 B/op	      12 allocs/op
+BenchmarkMA9Page/validate-prefix-3-4     	   56007	      2607 ns/op	     224 B/op	       2 allocs/op
+BenchmarkMA9Page/find-prefix-24-4        	   63764	      2437 ns/op	    7999 B/op	      12 allocs/op
+BenchmarkMA9Page/validate-prefix-24-4    	   35478	      4347 ns/op	    1280 B/op	       2 allocs/op
+PASS

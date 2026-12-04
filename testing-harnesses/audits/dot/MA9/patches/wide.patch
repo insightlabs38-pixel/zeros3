@@ -1,0 +1,25 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..9a26249 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -17657,7 +17657,19 @@ func (t *nsTable) pageFor(key string) int {
+ 
+ func nsCmpBS(b []byte, s string) int {
+ 	n := min(len(b), len(s))
+-	for i := 0; i < n; i++ {
++	i := 0
++	if n >= 16 {
++		for i+8 <= n {
++			x := binary.BigEndian.Uint64(b[i:])
++			// Exactly eight bytes; no large string conversion in this path.
++			y := binary.BigEndian.Uint64([]byte(s[i : i+8]))
++			if x != y {
++				return cmp.Compare(x, y)
++			}
++			i += 8
++		}
++	}
++	for ; i < n; i++ {
+ 		if b[i] != s[i] {
+ 			if b[i] < s[i] {
+ 				return -1

@@ -1,0 +1,7 @@
+# MA9 inspected surfaces and dispositions
+
+- 15992–16351: diagnostic replay versus owner scanning, torn-tail evidence, payload/CRC and apply order. Capped short-range read buffer and non-retaining borrow are isolated performance tests. No changes to recovery decisions or the evidence probe.
+- 16352–16710: journal policy, shared retries, checkpoint adoption/witness, watermarks and refusal boundaries. No behavior patch here; preserving these is a gate on scanner changes.
+- 16711–17155: object/history/multipart ownership and store open setup. The scoped GOGC candidate tracks overlapping applications of the engine's existing setting; it does not change target 400 or the CLI maintenance target 25.
+- 17156–17564: locator adoption, checkpoint readers and copy-on-write overlay staging. Existing checkpoint row buffer already grows by capacity. Overlay seal's sorted list then per-block clones is real duplicated work; one giant shared slab could pin all live rows after a single-block reference, so no such patch.
+- 17565–17961: final overlay splitting, immutable generations, directory and page-comparison and validation. Tested the comparator and page stack scratch separately. Additional candidate considered, not implemented: verify payload and structural ordering in a single iteration over a page on open, so a valid page isn't reconstructed twice. A cold page-cache miss may still need only structural validation. Preserve exact failure/salvage semantics and the whole-file identity binding.

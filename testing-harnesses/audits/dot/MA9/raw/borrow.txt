@@ -1,0 +1,110 @@
+lane=borrow pair=1 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA9Replay/empty-4 	     686	    178118 ns/op	 1048745 B/op	       4 allocs/op
+BenchmarkMA9Replay/tiny-4  	     625	    219558 ns/op	   0.70 MB/s	 1048841 B/op	       6 allocs/op
+BenchmarkMA9Replay/8k_small-4         	     295	    886361 ns/op	1109.06 MB/s	 1049033 B/op	       6 allocs/op
+BenchmarkMA9Replay/3_large-4          	     188	    922797 ns/op	3576.16 MB/s	 2154665 B/op	       5 allocs/op
+BenchmarkMA9SharedOpen-4              	     639	    207371 ns/op	 1109315 B/op	     181 allocs/op
+PASS
+lane=borrow pair=1 version=borrow
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA9Replay/empty-4 	    1024	    201228 ns/op	 1048746 B/op	       4 allocs/op
+BenchmarkMA9Replay/tiny-4  	     859	    146243 ns/op	   1.05 MB/s	 1048745 B/op	       4 allocs/op
+BenchmarkMA9Replay/8k_small-4         	     314	    478537 ns/op	2054.23 MB/s	 1048745 B/op	       4 allocs/op
+BenchmarkMA9Replay/3_large-4          	     258	    600004 ns/op	5500.09 MB/s	 2154669 B/op	       5 allocs/op
+BenchmarkMA9SharedOpen-4              	     781	    192487 ns/op	 1109564 B/op	     181 allocs/op
+PASS
+lane=borrow pair=2 version=borrow
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA9Replay/empty-4 	     967	    187387 ns/op	 1048745 B/op	       4 allocs/op
+BenchmarkMA9Replay/tiny-4  	     661	    234447 ns/op	   0.65 MB/s	 1048745 B/op	       4 allocs/op
+BenchmarkMA9Replay/8k_small-4         	     190	   1731191 ns/op	 567.83 MB/s	 1048745 B/op	       4 allocs/op
+BenchmarkMA9Replay/3_large-4          	     206	    807947 ns/op	4084.51 MB/s	 2154664 B/op	       5 allocs/op
+BenchmarkMA9SharedOpen-4              	     688	    193884 ns/op	 1109490 B/op	     181 allocs/op
+PASS
+lane=borrow pair=2 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA9Replay/empty-4 	     843	    165690 ns/op	 1048744 B/op	       4 allocs/op
+BenchmarkMA9Replay/tiny-4  	     789	    187349 ns/op	   0.82 MB/s	 1048841 B/op	       6 allocs/op
+BenchmarkMA9Replay/8k_small-4         	     262	    510255 ns/op	1926.54 MB/s	 1049034 B/op	       6 allocs/op
+BenchmarkMA9Replay/3_large-4          	     211	    751244 ns/op	4392.81 MB/s	 2154668 B/op	       5 allocs/op
+BenchmarkMA9SharedOpen-4              	     759	    212014 ns/op	 1109642 B/op	     182 allocs/op
+PASS
+lane=borrow pair=3 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA9Replay/empty-4 	    1002	    354134 ns/op	 1048751 B/op	       4 allocs/op
+BenchmarkMA9Replay/tiny-4  	     973	    204625 ns/op	   0.75 MB/s	 1048842 B/op	       6 allocs/op
+BenchmarkMA9Replay/8k_small-4         	     267	    608783 ns/op	1614.74 MB/s	 1049032 B/op	       6 allocs/op
+BenchmarkMA9Replay/3_large-4          	     208	    607918 ns/op	5428.48 MB/s	 2154666 B/op	       5 allocs/op
+BenchmarkMA9SharedOpen-4              	     708	    221183 ns/op	 1109565 B/op	     182 allocs/op
+PASS
+lane=borrow pair=3 version=borrow
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA9Replay/empty-4 	     663	    201313 ns/op	 1048754 B/op	       4 allocs/op
+BenchmarkMA9Replay/tiny-4  	     891	    189052 ns/op	   0.81 MB/s	 1048745 B/op	       4 allocs/op
+BenchmarkMA9Replay/8k_small-4         	     262	    491433 ns/op	2000.32 MB/s	 1048744 B/op	       4 allocs/op
+BenchmarkMA9Replay/3_large-4          	     235	   2116804 ns/op	1558.99 MB/s	 2154668 B/op	       5 allocs/op
+BenchmarkMA9SharedOpen-4              	     652	    341456 ns/op	 1109648 B/op	     181 allocs/op
+PASS
+lane=borrow pair=4 version=borrow
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA9Replay/empty-4 	     669	    203833 ns/op	 1048745 B/op	       4 allocs/op
+BenchmarkMA9Replay/tiny-4  	    1198	    165923 ns/op	   0.92 MB/s	 1048745 B/op	       4 allocs/op
+BenchmarkMA9Replay/8k_small-4         	     240	    507377 ns/op	1937.47 MB/s	 1048744 B/op	       4 allocs/op
+BenchmarkMA9Replay/3_large-4          	     249	    590705 ns/op	5586.66 MB/s	 2154664 B/op	       5 allocs/op
+BenchmarkMA9SharedOpen-4              	     672	    261693 ns/op	 1109733 B/op	     181 allocs/op
+PASS
+lane=borrow pair=4 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA9Replay/empty-4 	     831	    197546 ns/op	 1048746 B/op	       4 allocs/op
+BenchmarkMA9Replay/tiny-4  	    1030	    588611 ns/op	   0.26 MB/s	 1048841 B/op	       6 allocs/op
+BenchmarkMA9Replay/8k_small-4         	     198	    879523 ns/op	1117.68 MB/s	 1049033 B/op	       6 allocs/op
+BenchmarkMA9Replay/3_large-4          	     241	    595876 ns/op	5538.19 MB/s	 2154669 B/op	       5 allocs/op
+BenchmarkMA9SharedOpen-4              	     651	    225973 ns/op	 1109808 B/op	     182 allocs/op
+PASS
+lane=borrow pair=5 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA9Replay/empty-4 	     795	    166103 ns/op	 1048745 B/op	       4 allocs/op
+BenchmarkMA9Replay/tiny-4  	     816	    171393 ns/op	   0.89 MB/s	 1048842 B/op	       6 allocs/op
+BenchmarkMA9Replay/8k_small-4         	     252	    609248 ns/op	1613.50 MB/s	 1049036 B/op	       6 allocs/op
+BenchmarkMA9Replay/3_large-4          	     265	    575699 ns/op	5732.29 MB/s	 2154667 B/op	       5 allocs/op
+BenchmarkMA9SharedOpen-4              	     746	    178748 ns/op	 1109592 B/op	     182 allocs/op
+PASS
+lane=borrow pair=5 version=borrow
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA9Replay/empty-4 	     646	    599737 ns/op	 1048747 B/op	       4 allocs/op
+BenchmarkMA9Replay/tiny-4  	     866	    149772 ns/op	   1.02 MB/s	 1048744 B/op	       4 allocs/op
+BenchmarkMA9Replay/8k_small-4         	     146	    875899 ns/op	1122.30 MB/s	 1048748 B/op	       4 allocs/op
+BenchmarkMA9Replay/3_large-4          	     228	    694401 ns/op	4752.40 MB/s	 2154666 B/op	       5 allocs/op
+BenchmarkMA9SharedOpen-4              	     744	    194682 ns/op	 1109568 B/op	     181 allocs/op
+PASS

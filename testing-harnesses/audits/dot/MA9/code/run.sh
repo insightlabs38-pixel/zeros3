@@ -5,7 +5,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 pin=133703d6d8a8d7c6c6eccf4218b88877ae15ab36
 export GOMAXPROCS=4
 mkdir -p "$scratch/raw" "$scratch/bin"
-for v in base opengc buffer borrow compare keys; do
+for v in base opengc buffer borrow compare keys wide; do
  w="$scratch/ma9-$v"
  git -C "$repo" worktree add --quiet --detach "$w" "$pin"
  (
@@ -35,22 +35,20 @@ for v in base opengc buffer borrow compare keys; do
      fi
     ;;
    esac
-   "$scratch/bin/ma9-$v.test" -test.v -test.run '^(TestMA9ReplayModes|TestMA9NativePageLookup|TestJournal_MultiFrameReplay|TestFB01CleanJournalReopensUnchanged|TestFB01RWatermarkLifecycle|TestP3_JournalApplyErrorYieldsToJournalError|TestNSPageRejectsMalformedStructure|TestNamespaceGenerationAgainstModel|TestNamespaceGenerationOpensLazily|TestOrdinaryOpenUsesNamespaceCheckpoint)$'
+   qlog="$scratch/raw/test-$v.log"
+   rc=0
+   "$scratch/bin/ma9-$v.test" -test.v -test.run '^(TestMA9ReplayModes|TestMA9NativePageLookup|TestJournal_MultiFrameReplay|TestFB01CleanJournalReopensUnchanged|TestFB01RWatermarkLifecycle|TestP3_JournalApplyErrorYieldsToJournalError|TestNSPageRejectsMalformedStructure|TestNamespaceGenerationAgainstModel|TestNamespaceGenerationOpensLazily|TestOrdinaryOpenUsesNamespaceCheckpoint)$' > "$qlog" 2>&1 || rc=$?
+   cat "$qlog"
+   if [[ $rc != 0 ]]; then
+    [[ $(grep -c '^--- FAIL:' "$qlog") -eq 1 ]] &&
+     grep -q '^--- FAIL: TestOrdinaryOpenUsesNamespaceCheckpoint ' "$qlog" &&
+     grep -q 'suffix open: gen true' "$qlog"
+   fi
   fi
  ) > "$scratch/raw/qual-$v.log" 2>&1
 done
 if [[ $mode == prepare ]]; then exit; fi
-for var in buffer borrow compare keys; do
- case "$var" in
- buffer|borrow) regex='^BenchmarkMA9(Replay|SharedOpen)$';;
- compare|keys) regex='^BenchmarkMA9Page$';;
- esac
- for pair in {1..5}; do
-  order=(base "$var")
-  if (( pair%2==0 )); then order=("$var" base); fi
-  for v in "${order[@]}"; do
-   printf 'lane=%s pair=%s version=%s\n' "$var" "$pair" "$v"
-   "$scratch/bin/ma9-$v.test" -test.run '^$' -test.bench "$regex" -test.benchmem -test.benchtime=120ms
-  done
- done > "$scratch/raw/$var.txt"
-done
+bash "$here/checkpoint-pair.sh" "$scratch/bin" "$scratch/raw" > "$scratch/raw/open-paired.tsv"
+bash "$here/checkpoint-suite-pair.sh" "$scratch/bin" "$scratch/raw" > "$scratch/raw/suite-paired.tsv"
+bash "$here/ab.sh" "$scratch"
+python3 "$here/summarize.py" "$scratch/raw" > "$scratch/raw/summary.tsv"

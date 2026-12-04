@@ -61,6 +61,26 @@ elif v=="compare":
 	return bytes.Compare(b, []byte(s))
 }
 """+s[b:]
+elif v=="wide":
+    a="""	n := min(len(b), len(s))
+	for i := 0; i < n; i++ {
+		if b[i] != s[i] {"""
+    b="""	n := min(len(b), len(s))
+	i := 0
+	if n >= 16 {
+		for i+8 <= n {
+			x := binary.BigEndian.Uint64(b[i:])
+			// Exactly eight bytes; no large string conversion in this path.
+			y := binary.BigEndian.Uint64([]byte(s[i:i+8]))
+			if x != y {
+				return cmp.Compare(x, y)
+			}
+			i += 8
+		}
+	}
+	for ; i < n; i++ {
+		if b[i] != s[i] {"""
+    edit(a,b)
 elif v=="keys":
     edit("""	nr := len(p.restarts) / 4
 	var key, prev []byte

@@ -1,0 +1,22 @@
+c251a167db6c3695d9f0d90c2e4455388990002ac63836c5b98647afdf4ec1cc  zeros3.go
+=== RUN   TestMA9ReplayModes
+--- PASS: TestMA9ReplayModes (0.04s)
+=== RUN   TestMA9NativePageLookup
+--- PASS: TestMA9NativePageLookup (0.02s)
+=== RUN   TestNamespaceGenerationAgainstModel
+--- PASS: TestNamespaceGenerationAgainstModel (0.10s)
+=== RUN   TestNamespaceGenerationOpensLazily
+--- PASS: TestNamespaceGenerationOpensLazily (0.06s)
+=== RUN   TestNSPageRejectsMalformedStructure
+--- PASS: TestNSPageRejectsMalformedStructure (0.00s)
+=== RUN   TestOrdinaryOpenUsesNamespaceCheckpoint
+--- PASS: TestOrdinaryOpenUsesNamespaceCheckpoint (0.03s)
+=== RUN   TestFB01CleanJournalReopensUnchanged
+--- PASS: TestFB01CleanJournalReopensUnchanged (0.05s)
+=== RUN   TestFB01RWatermarkLifecycle
+--- PASS: TestFB01RWatermarkLifecycle (0.00s)
+=== RUN   TestP3_JournalApplyErrorYieldsToJournalError
+--- PASS: TestP3_JournalApplyErrorYieldsToJournalError (0.01s)
+=== RUN   TestJournal_MultiFrameReplay
+--- PASS: TestJournal_MultiFrameReplay (0.00s)
+PASS

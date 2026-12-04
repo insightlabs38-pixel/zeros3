@@ -1,0 +1,23 @@
+ae559cc7fc495f5895a9274240f6f84991aab4bf1c5cdb171cb8721cde2ac4fc  zeros3.go
+=== RUN   TestMA9ReplayModes
+--- PASS: TestMA9ReplayModes (0.04s)
+=== RUN   TestMA9NativePageLookup
+--- PASS: TestMA9NativePageLookup (0.01s)
+=== RUN   TestNamespaceGenerationAgainstModel
+--- PASS: TestNamespaceGenerationAgainstModel (0.08s)
+=== RUN   TestNamespaceGenerationOpensLazily
+--- PASS: TestNamespaceGenerationOpensLazily (0.05s)
+=== RUN   TestNSPageRejectsMalformedStructure
+--- PASS: TestNSPageRejectsMalformedStructure (0.00s)
+=== RUN   TestOrdinaryOpenUsesNamespaceCheckpoint
+    zeros3_b3_test.go:1983: suffix open: gen true, 5 overlay rows, want 71
+--- FAIL: TestOrdinaryOpenUsesNamespaceCheckpoint (0.02s)
+=== RUN   TestFB01CleanJournalReopensUnchanged
+--- PASS: TestFB01CleanJournalReopensUnchanged (0.05s)
+=== RUN   TestFB01RWatermarkLifecycle
+--- PASS: TestFB01RWatermarkLifecycle (0.00s)
+=== RUN   TestP3_JournalApplyErrorYieldsToJournalError
+--- PASS: TestP3_JournalApplyErrorYieldsToJournalError (0.01s)
+=== RUN   TestJournal_MultiFrameReplay
+--- PASS: TestJournal_MultiFrameReplay (0.00s)
+FAIL
