@@ -1,0 +1,32 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..05dd522 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -22299,12 +22299,25 @@ type HistoryPruneResult struct {
+ // cutoff (when non-nil) additionally protects every row with
+ // archivedAt >= cutoff. A row is selected only if no protection applies.
+ func selectPruneVersions(entries []*historyVersionEntry, keepLast *int, cutoff *time.Time) []*historyVersionEntry {
+-	sorted := append([]*historyVersionEntry(nil), entries...)
+-	sort.Slice(sorted, func(i, j int) bool { return sorted[i].seq < sorted[j].seq })
++	sorted := entries
++	for i := 1; i < len(entries); i++ {
++		if entries[i-1].seq >= entries[i].seq {
++			// Preserve the existing ordering behavior even for tied input.
++			sorted = slices.Clone(entries)
++			sort.Slice(sorted, func(i, j int) bool { return sorted[i].seq < sorted[j].seq })
++			break
++		}
++	}
+ 	eligible := len(sorted)
+ 	if keepLast != nil {
+ 		eligible = max(0, len(sorted)-*keepLast)
+ 	}
++	if eligible == 0 {
++		return nil
++	}
++	if cutoff == nil {
++		return slices.Clone(sorted[:eligible])
++	}
+ 	var out []*historyVersionEntry
+ 	for _, e := range sorted[:eligible] {
+ 		if cutoff == nil || e.archivedAt.Before(*cutoff) {

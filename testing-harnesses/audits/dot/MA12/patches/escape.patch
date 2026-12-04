@@ -1,0 +1,31 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..c1c2e10 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -22760,12 +22760,25 @@ func isUnreservedByte(b byte) bool {
+ // function, which is exactly why canonical-URI construction operates on
+ // already-'/'-split segments rather than the whole path.
+ func sigv4EncodeBytes(raw []byte) string {
++	n := len(raw)
++	for _, b := range raw {
++		if !isUnreservedByte(b) {
++			n += 2
++		}
++	}
++	if n == len(raw) {
++		return string(raw)
++	}
++	const upperHex = "0123456789ABCDEF"
+ 	var sb strings.Builder
++	sb.Grow(n)
+ 	for _, b := range raw {
+ 		if isUnreservedByte(b) {
+ 			sb.WriteByte(b)
+ 		} else {
+-			fmt.Fprintf(&sb, "%%%02X", b)
++			sb.WriteByte('%')
++			sb.WriteByte(upperHex[b>>4])
++			sb.WriteByte(upperHex[b&15])
+ 		}
+ 	}
+ 	return sb.String()

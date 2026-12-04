@@ -1,0 +1,56 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..6b7f2a8 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -22579,7 +22579,7 @@ func (s *Store) ListObjectsV2(bucket, prefix, delimiter, startAfterKey string, m
+ 		return page, nil
+ 	}
+ 
+-	var lastGroup, last []byte
++	var lastGroup, last string
+ 	haveGroup, folded := false, 0
+ 	for view.next() {
+ 		ck := view.key
+@@ -22593,11 +22593,11 @@ func (s *Store) ListObjectsV2(bucket, prefix, delimiter, startAfterKey string, m
+ 		if delimiter != "" {
+ 			if idx := bytes.Index(key[len(prefix):], []byte(delimiter)); idx >= 0 {
+ 				cp := key[:len(prefix)+idx+len(delimiter)]
+-				if haveGroup && bytes.Equal(cp, lastGroup) {
++				if haveGroup && string(cp) == lastGroup {
+ 					// Another key folding into the group already emitted: it adds no
+ 					// result unit. Past a few, seek over the rest of the group.
+ 					if folded++; folded == 8 {
+-						end := nsPrefixEnd(string(cp))
++						end := nsPrefixEnd(lastGroup)
+ 						if end == "" {
+ 							break
+ 						}
+@@ -22609,10 +22609,10 @@ func (s *Store) ListObjectsV2(bucket, prefix, delimiter, startAfterKey string, m
+ 					page.truncated = true
+ 					break
+ 				}
+-				page.commonPrefixes = append(page.commonPrefixes, string(cp))
+-				lastGroup = append(lastGroup[:0], cp...)
++				lastGroup = string(cp)
++				page.commonPrefixes = append(page.commonPrefixes, lastGroup)
+ 				haveGroup, folded = true, 0
+-				last = append(last[:0], cp...)
++				last = lastGroup
+ 				continue
+ 			}
+ 		}
+@@ -22626,12 +22626,12 @@ func (s *Store) ListObjectsV2(bucket, prefix, delimiter, startAfterKey string, m
+ 		}
+ 		k := string(key)
+ 		page.contents = append(page.contents, listedObject{key: k, entry: entry})
+-		last = append(last[:0], key...)
++		last = k
+ 	}
+ 	if err := s.nsFailed(view.err); err != nil {
+ 		return listObjectsV2Page{}, err
+ 	}
+-	page.lastConsumedKey = string(last)
++	page.lastConsumedKey = last
+ 	return page, nil
+ }
+ 

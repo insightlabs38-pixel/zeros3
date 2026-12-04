@@ -1,0 +1,15 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..ced39a6 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -22936,6 +22936,10 @@ func parseAuthorizationHeader(h string) (*sigv4Auth, error) {
+ }
+ 
+ func collapseWhitespace(s string) string {
++	// Preserve the existing replacement-rune behavior on fallback input.
++	if strings.IndexByte(s, '\t') < 0 && !strings.Contains(s, "  ") && utf8.ValidString(s) {
++		return s
++	}
+ 	var sb strings.Builder
+ 	prevSpace := false
+ 	for _, r := range s {
