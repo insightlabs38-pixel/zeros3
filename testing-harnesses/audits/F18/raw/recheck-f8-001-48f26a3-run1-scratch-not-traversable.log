@@ -1,0 +1,54 @@
+=== f8-e1-eacces (2026-12-04T04:13:27Z) ZBIN sha256 5a6bd89d88bf880f
+victim pack 18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c
+remote objects before: 6
+--- remote status (eacces)
+--- collect dry run
+zeros3:remotecollect:mkdir/tmp/claude-0/s:permissiondenied
+--- collect apply
+zeros3:remotecollect:mkdir/tmp/claude-0/s:permissiondenied
+remote objects after: 6; victim object present: 1
+sidecars now: 6 live, 0 retired
+oracle ok=6 bad=0
+--- verify -deep
+packs            7 checked
+integrity        0 missing | 0 corrupt | 0 invalid
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK
+=== f8-e1-nosidecar (2026-12-04T04:13:30Z) ZBIN sha256 5a6bd89d88bf880f
+victim pack 18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c
+remote objects before: 6
+--- remote status (nosidecar)
+  "remote_packs": 5,
+  "local_cold_packs": 1,
+  "retired_sidecars": 0,
+--- collect dry run
+zeros3:remotecollect:remotecollect:stub18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869chasnovalidsidecar(remotesidecar18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c.remote:open/tmp/claude-0/s/528938773551/scratchpad/recheck1/f8-e1-nosidecar/store/tiers/cold/packs/18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c.remote:nosuchfileordirectory);nothingdeleted
+--- collect apply
+zeros3:remotecollect:remotecollect:stub18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869chasnovalidsidecar(remotesidecar18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c.remote:open/tmp/claude-0/s/528938773551/scratchpad/recheck1/f8-e1-nosidecar/store/tiers/cold/packs/18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c.remote:nosuchfileordirectory);nothingdeleted
+remote objects after: 6; victim object present: 1
+sidecars now: 5 live, 0 retired
+oracle ok=5 bad=1 badkeys= k004
+--- verify -deep
+  missing: chunk 18084290e761bfc7cdeab5dc9858be17cd8ad28621d71324f11d548f5fada445: chunk file does not exist
+  missing: chunk 737ae8798e0e07f3d6ca11d7639b0ce317c10e0dacdb33ce98bd74a140d36f1d: chunk file does not exist
+  corrupt: pack cold/18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c.pack: pack: bad header magic
+result           FAILED
+=== f8-e1-magic (2026-12-04T04:13:33Z) ZBIN sha256 5a6bd89d88bf880f
+victim pack 18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c
+remote objects before: 6
+--- remote status (magic)
+  "remote_packs": 5,
+  "local_cold_packs": 1,
+  "retired_sidecars": 0,
+--- collect dry run
+zeros3:remotecollect:remotecollect:livedataismissingordamaged(12missing,0corrupt,0invalid;runverify);nothingdeleted
+--- collect apply
+zeros3:remotecollect:remotecollect:livedataismissingordamaged(12missing,0corrupt,0invalid;runverify);nothingdeleted
+remote objects after: 6; victim object present: 1
+sidecars now: 6 live, 0 retired
+oracle ok=5 bad=1 badkeys= k004
+--- verify -deep
+  missing: chunk 18084290e761bfc7cdeab5dc9858be17cd8ad28621d71324f11d548f5fada445: chunk file does not exist
+  missing: chunk 737ae8798e0e07f3d6ca11d7639b0ce317c10e0dacdb33ce98bd74a140d36f1d: chunk file does not exist
+  corrupt: pack cold/18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c.pack: pack: bad header magic
+result           FAILED

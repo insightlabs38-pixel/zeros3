@@ -1,0 +1,20 @@
+estimator: est
+family   rows verified  est/true median [p10,p90]  match ms  est ms  enc ms (median per program)
+vue-js      90       90   0.587 [0.457,0.791]        3.7    0.15     2.5
+rdom-js    126      126   0.724 [0.473,0.915]        6.7    0.17     5.6
+lcss-node   90       90   0.660 [0.552,0.850]       72.3    3.21   176.7
+bcd-json    90       90   0.627 [0.453,0.768]       24.3    0.56    34.8
+
+per target: choose (base, locality) by the estimate vs by the trial encode
+family   targets  same pick  loss bytes (sum)  loss % of best (max)  spearman median  top2-by-est holds best
+vue-js          6         3            2,141    2.97% (7.6%)            0.943           6/6
+rdom-js         7         3              977    3.36% (16.8%)            0.928           6/7
+lcss-node       6         0          531,960    3.24% (9.4%)            0.230           2/6
+bcd-json        6         5           10,012    1.79% (28.8%)            0.954           5/6
+all: loss 545,090 B on best 17,096,616 B (3.19%)
+
+per (target, base): choose the locality by the estimate vs by the trial encode
+vue-js    pairs   30  loss by estimate       64,249 B (4.78%)  loss of fixed locality 32       59,628 B (4.43%)
+rdom-js   pairs   42  loss by estimate      212,375 B (5.93%)  loss of fixed locality 32      281,275 B (7.86%)
+lcss-node pairs   30  loss by estimate    6,248,634 B (7.23%)  loss of fixed locality 32    3,122,591 B (3.61%)
+bcd-json  pairs   30  loss by estimate      869,093 B (6.06%)  loss of fixed locality 32    3,339,058 B (23.27%)

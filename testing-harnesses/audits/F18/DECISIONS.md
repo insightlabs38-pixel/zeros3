@@ -24,8 +24,10 @@ assigns implementation authority.
 
 ## Serious alternatives considered
 1. **Store-then-optimize vs write-time newest-anchored deltas.** Offline, newest-anchored same-key bases keep the
-   default's bytes on version families (TBD-ALT); latest reads never replay a delta. Unknown: PUT latency, written
-   bytes, crash semantics. A research prototype, not a recommendation.
+   default's bytes on version families (TBD-ALT). The engine's default `-order newest` already keeps each key's
+   newest version in CDC, so the write-time variant would gain by doing the work per PUT instead of in a whole-store
+   pass, not by faster latest reads. Unknown: PUT latency, written bytes, crash semantics. A research prototype, not
+   a recommendation.
 2. **Exact layout oracle vs the engine's search.** The pairwise model is not the engine's objective (F18-005); the
    engine's own per-partition oracle has a heavy tail (> 10.5 min on a 6-version family). The extra-start heuristic
    (F18-I008) is the bounded middle.

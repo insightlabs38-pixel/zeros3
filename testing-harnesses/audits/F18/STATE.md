@@ -13,9 +13,9 @@
   no successor; owner away.
 
 ## Next step
-Holdout (rules frozen 03:57Z in HOLDOUT.md): fetch, ingest, whole-store lanes, per-family V lanes, pricing and chain
-model, controls (code/run_holdout.sh). Then FINDINGS, DECISIONS, README, RECONCILIATION, MANIFEST, frontier index
-and queue, close.
+Post-holdout exploratory lanes (code/run_explore.sh, started 04:14Z): forced-root candidate (ADDROOT) and level-start
+search on per-family and whole stores. Then FINDINGS, DECISIONS, IDEAS, frontier index and queue, README,
+RECONCILIATION, METHOD, MANIFEST, close.
 
 ## Progress
 - 2026-12-04T02:35Z: claim.
@@ -121,9 +121,37 @@ and queue, close.
   reduction (H-4 holds, higher than dev's 63-69%).
 - 04:08Z: FINDINGS (F18-001..009, holdout fields partly pending), DECISIONS, FRONTIER_INDEX and FRONTIER_QUEUE
   drafted; F18-006 records the F8-002 recheck (HIGH, still reproduces) and is published at this checkpoint.
+- 04:07-04:08Z: a `go vet` of the gate worktree overlapped the lcss-node/bcd-json per-family holdout lanes; their
+  wall times may be perturbed (CPU-s and bytes are per process and unaffected).
+- 04:12Z: holdout done (code/holdout_eval.py raw, every lane verify -deep OK and every object read back exactly):
+  H-1, H-2, H-3 gloc, H-4, H-5, H-8 PASS; H-3 loc32 FAIL (+0.53% bytes); H-6 FAIL (chain model: newest root costs
+  +5.0% on bcd-json and +8.6% on vue-js, 0 on rdom-js and lcss-node); H-7 FAIL (0 of 4 families: nextN never beats
+  addnext4's objective; addnext4 is better by 0.0-13.6%), so F18-004 stays PROBABLE as one dev instance.
+  Unexpected: union (default discovery plus the 4 nearest newer same-key versions) 37,072,896 B, -1.58% vs default,
+  objective 58,514,379 vs 58,615,839, at 68.7 CPU-s (1.16x limoff); per family addnext4 is -29.2% bytes on bcd-json
+  and -7.8% on vue-js, equal on rdom-js and lcss-node. Dev showed no change. bcd-json plan: the default keeps two CDC
+  roots (5.6.10, a hub that three versions use, and the newest 5.6.25); addnext4 encodes the hub against the newest,
+  one root. Discovery shortlists bases by pairwise estimate (the newest ranks last for the hub), so it never offers
+  the key's forced root (the newest stays CDC under -order newest). Pricing on holdout: estimate-chosen picks lose
+  3.19% of the best trial bytes (dev 4.2%); fixed locality 32 per pair loses 3.6-23% (bcd-json 23%). Controls:
+  engine 0.73x restic (51,650,560 B); per family the engine default is 1.34-3.21x the best zstd chain (vue-js 2.44x,
+  rdom-js 2.01x, lcss-node 1.34x, bcd-json 3.21x), the zstd anchor 42-74% of the chain.
+- 04:13Z: F8-001 recheck (code/recheck_f8001.sh, raw/recheck-f8-001-48f26a3.log, F8's e1 reproducer unchanged):
+  fixed. eacces, nosidecar and magic: collect refuses ("cannot be read" / "no valid sidecar" / "live data is missing
+  or damaged ... nothing deleted"), remote objects 6 before and after, victim object present. The injected local
+  damage itself still makes k004 unreadable in nosidecar and magic (the reproducer does not repair it); the remote
+  copy is kept. Run 1 (raw/recheck-f8-001-48f26a3-run1-scratch-not-traversable.log) put the scratch under a 0700
+  directory, so the eacces variant stopped at mkdir; rerun with a traversable scratch.
+- 04:13Z: gate binary rebuilt with two more research flags (sha256 437dd0e5...): ZEROS3_F18_ADDROOT (offer each
+  version its key's newest version, the forced root) and ZEROS3_F18_LEVELSTART (one more search start per partition
+  of 2..8 nodes: enumerate depth levels, cheapest allowed option per node, engine objective, local search, keep if
+  better). Both off by default; the holdout lanes used the earlier gate build, identical with both unset.
 
 ## Decisions made while the owner was away
 - Primary baseline 48f26a3 (DF31 close), newest closed development batch; Q1 (research/next ca15d64) changes only
   the t1run test runner, no engine source, so 48f26a3 is also the latest engine.
 - Principal track chosen: work-efficient exact representation selection (cold optimize CPU vs stored bytes), because
   it is the largest measured system gap no batch has attacked at the algorithm level (RECONCILIATION.md).
+- Holdout rules were not changed after the fetch. Failed rules (H-3 loc32, H-6, H-7) are reported as failed; the
+  forced-root and level-start lanes run after the holdout are labelled exploratory and are not ruled on.
+- The oracle lane was time-boxed (10.5 min) and is not repeated; level start is the bounded alternative.
