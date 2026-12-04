@@ -41451,10 +41451,8 @@ func remoteRoleCheck(root, op string, destructive bool) (*remoteManaged, error) 
 	if destructive && m.CollectHold != "" {
 		return nil, fmt.Errorf("remote %s refused: collection is on hold: %s", op, m.CollectHold)
 	}
-	if m.PendingGeneration != 0 && destructive {
-		// resolved by ownerRegistry, which reads the registry
-		return m, nil
-	}
+	// A pending registry generation is resolved by ownerRegistry, which reads
+	// the registry under this lock before any destructive step.
 	return m, nil
 }
 
@@ -41928,9 +41926,14 @@ func loadProtectedSet(ctx context.Context, rs *remoteStore, g *remoteRegistry) (
 		}
 		p.entries = append(p.entries, m.Entries...)
 	}
+	p.merge()
+	return p, nil
+}
+
+// merge sorts the concatenated root entries and drops repeats.
+func (p *remoteProtectedSet) merge() {
 	slices.SortFunc(p.entries, func(a, b remoteRootEntry) int { return a.less(b) })
 	p.entries = slices.CompactFunc(p.entries, func(a, b remoteRootEntry) bool { return a.less(b) == 0 })
-	return p, nil
 }
 
 // remoteCollectAuthority is the shared gate of every payload deletion (the
@@ -42438,6 +42441,10 @@ func readBackupRecord(artifact string) (*backupRecord, error) {
 	if err != nil {
 		return nil, fmt.Errorf("backup: %s is not a completed managed backup: %w", artifact, err)
 	}
+	return parseBackupRecord(data)
+}
+
+func parseBackupRecord(data []byte) (*backupRecord, error) {
 	var r backupRecord
 	if err := openJSON(data, &r, &r.Sum); err != nil {
 		return nil, fmt.Errorf("backup: %s is damaged: %w", backupRecordName, err)
@@ -42640,6 +42647,7 @@ func manageInit(ctx context.Context, root string, cfg remoteConfig, rs *remoteSt
 	if err := rs.putMeta(ctx, remoteRegistryKey, body, ""); err != nil && !errors.Is(err, errRemotePrecondition) {
 		return rep, fmt.Errorf("remote manage: creating the registry: %w (rerun to resolve)", err)
 	}
+	fireTestHook(hookManagedRegistryPut)
 	if _, _, err := ownerRegistry(ctx, root, rs, m); err != nil {
 		return rep, fmt.Errorf("remote manage: %w", err)
 	}
@@ -43533,14 +43541,18 @@ func runRemoteManaged(cmd string, args []string) {
 		}
 		sub, args = args[0], args[1:]
 	}
+	label := cmd
+	if cmd == "backup" {
+		label = "backup " + sub
+	}
 	fs.Parse(args)
 	emit := func(v any, err error) {
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "zeros3: remote %s: %v\n", sub, err)
+			fmt.Fprintf(os.Stderr, "zeros3: remote %s: %v\n", label, err)
 			os.Exit(1)
 		}
 		if !*asJSON {
-			fmt.Fprintf(os.Stdout, "ZeroS3 remote %s %s\n", cmd, sub)
+			fmt.Fprintf(os.Stdout, "ZeroS3 remote %s\n", label)
 		}
 		enc := json.NewEncoder(os.Stdout)
 		enc.SetIndent("", "  ")

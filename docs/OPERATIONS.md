@@ -290,9 +290,52 @@ A store with a remote tier (`remote init`, offloaded packs) is **not**
 self-contained: its offloaded pack bodies live only in the bucket, and a
 filesystem copy shares the original's store identity and bucket prefix. Once
 the original prunes, collects garbage and runs `remote collect`, it deletes
-remote bodies the restored copy still needs. Back such a store up with
-`bundle export` (which reads offloaded bodies), or keep bucket versioning or
-retention longer than your backup retention.
+remote bodies the copy still needs. **A filesystem copy of such a store is not
+protected and is not a backup.** Bucket versioning does not make it one: the
+copy reads objects by key, and a collected key answers "missing" whatever
+older versions the bucket keeps. Use a managed remote backup (below) or
+`bundle export` (which reads offloaded bodies).
+
+### Managed remote backups
+
+`remote manage -init` makes the store the owner of a managed repository: an
+immutable root manifest per backup and a registry under `meta/` in the same
+bucket prefix, written only by the owner with conditional requests (the
+endpoint must support `If-Match`/`If-None-Match`; `-init` probes it). Only
+a managed owner collects; on an unmanaged store `remote collect` and online
+maintenance refuse to delete anything (offload still works). `-init` on a
+store that has already offloaded holds collection: adopt each earlier
+unmanaged copy with `remote backup create -from COPY`, then lift the hold with
+`remote manage -release-hold -confirm-no-unmanaged-copies -apply`. Pass
+`-confirm-no-unmanaged-copies` to `-init` only when no such copy exists.
+
+```bash
+./zeros3 remote manage -store /srv/zeros3 -init -apply
+./zeros3 remote backup create -store /srv/zeros3 -dest /backups/zeros3-1
+./zeros3 remote backup verify -artifact /backups/zeros3-1
+./zeros3 remote backup list -store /srv/zeros3
+```
+
+`backup create` requires the store stopped (it takes the exclusive lock),
+copies it sparsely with an inventory, verifies every remote object the copy
+names (one streamed GET each, no upload) and registers a root that protects
+exactly those objects until `remote backup release -id ID -apply`. Roots
+never expire. The collector reads the registry under the owner lock and
+deletes nothing if the registry or a manifest is missing, damaged, foreign,
+rolled back or written by another process. Restore with `remote backup
+restore -artifact DIR -dest NEWDIR -mode MODE`:
+
+- `reader`: a protected, read-only store over the same objects (`serve`
+  answers writes with AccessDenied; it never offloads or collects);
+- `local`: recalls every body; the result has no remote dependency;
+- `owner`: replaces a lost owner (owner epoch + 1; requires
+  `-previous-owner-stopped`). The previous owner directory then refuses
+  remote writes and deletes.
+
+A copied or moved owner directory refuses destructive remote work until
+`remote manage -takeover -previous-owner-stopped -apply`. Releasing a root
+lets the next collection (after the grace period) reclaim objects no other
+root and no live stub names.
 
 On a store that uses optional representations (store format 6) a filesystem
 backup must also include `representations/` (the root files; their components are
@@ -703,8 +746,9 @@ misplaced sealed packs toward the policy within its pack and rewrite budget
 (`-maintenance-max-source-packs`, `-maintenance-max-rewrite-mib`), and, when
 the store has a remote and the server has its credentials, then offloads up to
 1 GiB of local cold packs, rewrites the live members of remote bundles that are
-mostly dead (below `-maintenance-max-live-percent`) and collects retired
-objects after the grace period, at most once per grace period. A stub replaces
+mostly dead (below `-maintenance-max-live-percent`) and, on the owner of a
+managed repository only, collects retired objects no backup root protects
+after the grace period, at most once per grace period. A stub replaces
 a pack only while no read-only process holds the store open; until then the
 pass defers. Work left over is reported in the pass's `placement` section and
 continued by the next pass. A malformed policy or missing credentials only

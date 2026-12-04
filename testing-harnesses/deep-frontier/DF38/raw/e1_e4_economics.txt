@@ -1,0 +1,12 @@
+# DF38 E1-E4 economics (TestDF38Economics, DF38_ECON=1), 2026-12-04T23:42:04Z; wire counts via a proxy in front of the in-process remote
+# 12 keys x ~1.1-1.2 MB random, one object per pack; each round: backup create, delete 2 keys + prune + gc, add 2 offloaded keys, collect (grace 0)
+collect	no-roots	roots=0	GET=2	GET_B=760	LIST=2	DELETE=0	deleted=0	kept_protected=0	bucket=12/12889248	live=12/12889248	retained_x=1.00
+create	round=1	objects=12	object_B=12889248	GET=14	GET_B=12890407	PUT=2	PUT_B=1850	HEAD=0	LIST=0	manifest_B=1078	inventory_B=4925	artifact_B=12931247	allocated_B=212992	source_remote_cache_B=0
+collect	after-round-1	roots=1	GET=3	GET_B=2223	LIST=2	DELETE=0	deleted=0	kept_protected=2	bucket=14/15092864	live=12/12689152	retained_x=1.19
+create	round=2	objects=12	object_B=12689152	GET=14	GET_B=12691018	PUT=2	PUT_B=2172	HEAD=0	LIST=0	manifest_B=1078	inventory_B=5082	artifact_B=12737394	allocated_B=221184	source_remote_cache_B=0
+collect	after-round-2	roots=2	GET=4	GET_B=3623	LIST=2	DELETE=0	deleted=0	kept_protected=4	bucket=16/17296000	live=12/12487904	retained_x=1.39
+create	round=3	objects=12	object_B=12487904	GET=14	GET_B=12490414	PUT=2	PUT_B=2494	HEAD=0	LIST=0	manifest_B=1078	inventory_B=5239	artifact_B=12541928	allocated_B=225280	source_remote_cache_B=0
+collect	after-round-3	roots=3	GET=5	GET_B=5023	LIST=2	DELETE=0	deleted=0	kept_protected=6	bucket=18/19499520	live=12/12287616	retained_x=1.59
+collect	released-1	roots=2	GET=4	GET_B=3698	LIST=2	DELETE=2	deleted=2	kept_protected=4	bucket=16/17095808	live=12/12287616	retained_x=1.39
+collect	released-2	roots=1	GET=3	GET_B=2374	LIST=2	DELETE=2	deleted=2	kept_protected=2	bucket=14/14691424	live=12/12287616	retained_x=1.20
+collect	released-3	roots=0	GET=2	GET_B=1051	LIST=2	DELETE=2	deleted=2	kept_protected=0	bucket=12/12287616	live=12/12287616	retained_x=1.00

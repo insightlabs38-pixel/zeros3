@@ -96,7 +96,12 @@ readers get read-only keys; only the owner holds delete permission.
   The source repository is never written by reader or local restores.
 
 ## 9. Migration
-`remote manage -init` on a legacy store: lists payload not named by live sidecars; refuses unless
-`-confirm-no-unmanaged-copies`, or the copies are adopted first as managed backups (`backup create -from COPY`
-within the same command run). Never creates a registry where one exists; a missing or unreadable registry is an
-error, never "empty".
+`remote manage -init` probes conditional writes (If-None-Match create, then refusal of a second create and of a wrong If-Match, on
+a probe key under `meta/`), refuses where a registry exists (never recreates one; a missing or unreadable registry
+is an error, never "empty"), creates generation 1 and binds the owner. On a legacy store that already holds payload
+it sets a local collection hold: collect stays disabled (offload continues) until each earlier unmanaged copy is
+adopted (`backup create -from COPY`: a stopped copy of the same repository, captured and registered like the
+store itself) and the operator lifts the hold (`-release-hold -confirm-no-unmanaged-copies`). `-init
+-confirm-no-unmanaged-copies` skips the hold. Old binaries refuse the store (feature `remotemanaged`) before any
+change; artifacts and restores keep the feature, including `local` restores (conservative; see IDEAS).
+Release tombstones are capped at 4096 (oldest dropped; they only refuse id reuse and ids are time-ordered).

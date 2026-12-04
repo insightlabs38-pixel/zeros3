@@ -26,7 +26,11 @@ deployment shape, and persistent-format versions. For usage, start with
   physical tiers, content-aware placement, and cold pack bodies offloaded to
   an S3-compatible bucket behind local index stubs (`zeros3 remote`, DF22),
   restartable LZRC records for cold packs, authenticated partial remote reads,
-  a persistent remote page cache and rebalance-driven offload (DF23).
+  a persistent remote page cache and rebalance-driven offload (DF23), and
+  managed remote repositories with protected backups (`zeros3 remote manage`,
+  `zeros3 remote backup`, DF38): only a managed owner collects remote objects,
+  and never one a registered backup root names. A filesystem copy of a store
+  with offloaded packs is not a backup.
 - **Experimental, default off:** optional structured representations
   (`zeros3 serve -representations shadow|prefer`) for tar, SQLite, CAR,
   Merkle snapshots, Git, Gzip/Zstd Safetensors/GGUF models, supported RocksDB/Pebble SST and Parquet pages, DEX and CLR assemblies. The ordinary CDC object stays authoritative; see
@@ -116,6 +120,7 @@ understand a required format must refuse the store instead of guessing.
 | Pack | 1 | immutable packed CAS records and index; record codecs raw, deflate, restartable blocked (2) and its dictionary (3) |
 | Segment | 1 | open pack-v1 prefix (`segments/<seq>.seg`) holding small chunk and manifest records; sealed into an ordinary pack |
 | Remote pack body | 1 | DF22: `REMOTE.json` (endpoint, bucket, prefix, region; no secret), sidecar `<id>.remote` (object key, extent, object SHA-256), sparse stub with header magic `ZSRB`; bundles `bundles/<sha256>.zrb` end with a JSON member table, its length and `ZSRBNDL1`. DF23: optional sidecar fields `read_index_bytes`/`read_index_sha256` name a `ZSRI` read index stored at stub offset 16; `remote-cache/*.rpc` page files are disposable |
+| Managed remote repository | 1 | DF38: store feature `remotemanaged`; local `REMOTE-MANAGED.json` (role owner/reader/artifact, owner fence, location binding, collection hold); remote `meta/registry.json` (sealed canonical JSON, generation chain, owner epoch, root list, release tombstones; conditional writes only) and immutable root manifests `meta/roots/<backup-id>.zbr` (magic `ZS3BKRT1`, sorted 73-byte entries, SHA-256 trailer); backup artifacts `INVENTORY` (`zeros3-backup-inventory 1`), `ROOT.zbr`, `BACKUP.json` |
 | Snapshot descriptor | 1 | immutable namespace snapshot descriptor |
 | Full snapshot bundle | 1 | `.zs3b`, magic `ZS3BNDL1` |
 | Delta snapshot bundle | 1 | `.zs3d`, magic `ZS3DLTA1` |

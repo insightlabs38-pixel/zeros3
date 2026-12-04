@@ -1,0 +1,26 @@
+# DF38 C11 fuzz, 60 s per target, -parallel 2, 2026-12-04T23:52:35Z
+== FuzzDF38RootManifest 23:35:19
+fuzz: elapsed: 1m0s, execs: 468963 (20676/sec), new interesting: 35 (total: 38)
+fuzz: elapsed: 1m0s, execs: 468963 (0/sec), new interesting: 35 (total: 38)
+PASS
+ok  	zeros3	60.078s
+== FuzzDF38Registry 23:37:29
+fuzz: elapsed: 1m0s, execs: 236384 (2576/sec), new interesting: 41 (total: 44)
+fuzz: elapsed: 1m0s, execs: 236384 (0/sec), new interesting: 41 (total: 44)
+PASS
+ok  	zeros3	60.107s
+== FuzzDF38Inventory 23:39:25
+fuzz: elapsed: 1m0s, execs: 174545 (0/sec), new interesting: 6 (total: 10)
+fuzz: elapsed: 1m1s, execs: 174545 (0/sec), new interesting: 6 (total: 10)
+PASS
+ok  	zeros3	61.038s
+== FuzzDF38BackupRecord 23:41:22 (first form: a temp directory per input)
+fuzz: elapsed: 1m0s, execs: 970 (0/sec), new interesting: 1 (total: 3)
+fuzz: elapsed: 1m1s, execs: 970 (0/sec), new interesting: 1 (total: 3)
+PASS
+ok  	zeros3	60.756s
+== end 23:43:16
+== FuzzDF38BackupRecord (rerun after splitting parseBackupRecord from the file read; the first run made 970 execs)
+fuzz: elapsed: 1m1s, execs: 367436 (0/sec), new interesting: 14 (total: 17)
+PASS
+ok  	zeros3	61.039s

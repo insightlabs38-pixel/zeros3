@@ -905,21 +905,28 @@ func TestDF38ReleaseAndInitCrashes(t *testing.T) {
 			df38Read(t, dir, bodies)
 		})
 	}
-	for _, point := range []string{hookManagedIntent} {
+	for _, point := range []string{hookManagedIntent, hookManagedRegistryPut} {
 		t.Run("init/"+point, func(t *testing.T) {
 			dir, _ := df38Store(t, 4)
-			if err := RemoteInit(dir, remoteConfig{Endpoint: r.url, Bucket: r.bucket, Prefix: "icrash", Region: "us-east-1"}); err != nil {
+			if err := RemoteInit(dir, remoteConfig{Endpoint: r.url, Bucket: r.bucket, Prefix: "icrash/" + point, Region: "us-east-1"}); err != nil {
 				t.Fatal(err)
 			}
 			df22Crash(t, point, 1, func() { RemoteManage(dir, RemoteManageOptions{Init: true, ConfirmNoCopies: true, Apply: true}) })
-			if _, err := df38Collect(t, dir); err == nil {
-				t.Fatal("collect before the registry exists")
+			if point == hookManagedIntent {
+				if _, err := df38Collect(t, dir); err == nil {
+					t.Fatal("collect before the registry exists")
+				}
 			}
+			// The rerun resumes: a fresh start before the write, the fence of
+			// the written registry after it.
 			if _, err := RemoteManage(dir, RemoteManageOptions{Init: true, ConfirmNoCopies: true, Apply: true}); err != nil {
 				t.Fatal(err)
 			}
 			if _, err := df38Collect(t, dir); err != nil {
 				t.Fatal(err)
+			}
+			if _, err := RemoteManage(dir, RemoteManageOptions{Init: true, ConfirmNoCopies: true, Apply: true}); err == nil {
+				t.Fatal("init ran twice")
 			}
 		})
 	}
@@ -1091,4 +1098,137 @@ func TestDF38OnlineMaintenanceCollect(t *testing.T) {
 		t.Fatalf("after release: deleted %d, objects %d -> %d", deleted, len(before), len(after))
 	}
 	df38Read(t, dir, bodies)
+}
+
+// C11/C12: a registry that carries a correct digest but breaks the format's
+// rules is refused by every reader, and `backup verify` reports it.
+func TestDF38RegistryValidation(t *testing.T) {
+	r := newDF22Remote(t)
+	dir, _ := df38Setup(t, r, "c12reg", 6, 0)
+	art := filepath.Join(t.TempDir(), "b")
+	df38Backup(t, dir, art)
+	good, err := decodeRemoteRegistry(df38GetMeta(t, dir, remoteRegistryKey))
+	if err != nil {
+		t.Fatal(err)
+	}
+	dup := good.Roots[0]
+	for name, bend := range map[string]func(g *remoteRegistry){
+		"future-format":     func(g *remoteRegistry) { g.Format++ },
+		"roots-missing":     func(g *remoteRegistry) { g.Roots = nil },
+		"released-missing":  func(g *remoteRegistry) { g.Released = nil },
+		"root-duplicated":   func(g *remoteRegistry) { g.Roots = append(g.Roots, dup) },
+		"root-bad-id":       func(g *remoteRegistry) { g.Roots[0].ID = "x" },
+		"root-bad-manifest": func(g *remoteRegistry) { g.Roots[0].ManifestSHA256 = "" },
+		"root-released":     func(g *remoteRegistry) { g.Released = []remoteReleased{{ID: dup.ID}} },
+		"generation-zero":   func(g *remoteRegistry) { g.Generation = 0 },
+		"chain-broken":      func(g *remoteRegistry) { g.Prev = "" },
+		"instance-missing":  func(g *remoteRegistry) { g.Instance = "" },
+	} {
+		g := *good
+		g.Roots, g.Released = slices.Clone(good.Roots), slices.Clone(good.Released)
+		bend(&g)
+		data, err := sealJSON(&g, &g.Sum)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := decodeRemoteRegistry(data); err == nil {
+			t.Fatalf("%s: a sealed but invalid registry was accepted", name)
+		}
+		if name == "future-format" {
+			df38PutMeta(t, r, dir, remoteRegistryKey, data)
+			if rep, err := RemoteBackupVerify(art, true); err == nil || rep.Registered {
+				t.Fatalf("verify against a future-format registry: %+v %v", rep, err)
+			}
+			old, _ := good.encode()
+			df38PutMeta(t, r, dir, remoteRegistryKey, old)
+		}
+	}
+	if _, err := RemoteBackupVerify(art, true); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// C6/C12 (F14-001 on a managed store): an unprotected live object whose stub
+// and sidecar are both lost locally is never collected.
+func TestDF38CollectLostUnprotectedStub(t *testing.T) {
+	r := newDF22Remote(t)
+	dir, bodies := df38Setup(t, r, "c6lost", 6, 0)
+	cold := tierPackDir(dir, tierCold)
+	sides, _ := filepath.Glob(filepath.Join(cold, "*"+remoteSidecarSuffix))
+	if len(sides) < 2 {
+		t.Fatalf("sidecars: %v", sides)
+	}
+	id := strings.TrimSuffix(filepath.Base(sides[0]), remoteSidecarSuffix)
+	aside := t.TempDir()
+	for _, n := range []string{id + packFileSuffix, id + remoteSidecarSuffix} {
+		mustRename(t, filepath.Join(cold, n), filepath.Join(aside, n))
+	}
+	before := df38PayloadKeys(t, dir)
+	c, err := df38Collect(t, dir)
+	if err == nil || len(c.Deleted) != 0 || !strings.Contains(err.Error(), "live data is missing") {
+		t.Fatalf("collect with a lost unprotected stub: %+v %v", c, err)
+	}
+	if after := df38PayloadKeys(t, dir); !slices.Equal(after, before) {
+		t.Fatalf("objects deleted: %d -> %d", len(before), len(after))
+	}
+	for _, n := range []string{id + packFileSuffix, id + remoteSidecarSuffix} {
+		mustRename(t, filepath.Join(aside, n), filepath.Join(cold, n))
+	}
+	if c, err := df38Collect(t, dir); err != nil || len(c.Deleted) != 0 {
+		t.Fatalf("collect after repair: %+v %v", c, err)
+	}
+	df38Read(t, dir, bodies)
+}
+
+// C5 (takeover): a crash at each step of a takeover leaves exactly one owner
+// able to collect (the old one until the registry names the new epoch, then
+// neither until the rerun fences the new one); protected bodies survive and
+// the rerun converges.
+func TestDF38TakeoverCrashes(t *testing.T) {
+	r := newDF22Remote(t)
+	for _, point := range []string{hookManagedIntent, hookManagedRegistryPut, hookManagedFenced} {
+		t.Run(point, func(t *testing.T) {
+			dir, bodies := df38Setup(t, r, "tcrash/"+point, 6, 0)
+			b := df38Backup(t, dir, filepath.Join(t.TempDir(), "b"))
+			df38Churn(t, dir, bodies, 2)
+			moved := filepath.Join(t.TempDir(), "moved")
+			if out, err := exec.Command("cp", "-a", dir, moved).CombinedOutput(); err != nil {
+				t.Fatalf("cp: %v %s", err, out)
+			}
+			before := df38PayloadKeys(t, dir)
+			df22Crash(t, point, 1, func() {
+				RemoteManage(moved, RemoteManageOptions{Takeover: true, PreviousOwnerStopped: true, Apply: true})
+			})
+			col, err := df38Collect(t, dir)
+			if point == hookManagedIntent {
+				if err != nil || len(col.Deleted) != 0 || col.KeptProtected != 2 {
+					t.Fatalf("old owner before the takeover's write: %+v %v", col, err)
+				}
+			} else if err == nil || !strings.Contains(err.Error(), "ownership moved") {
+				t.Fatalf("old owner after the takeover's write: %+v %v", col, err)
+			}
+			if point == hookManagedFenced {
+				// The fence was written: the new owner already holds it.
+				if _, err := df38Collect(t, moved); err != nil {
+					t.Fatal(err)
+				}
+			} else if _, err := RemoteManage(moved, RemoteManageOptions{Takeover: true, PreviousOwnerStopped: true, Apply: true}); err != nil {
+				t.Fatalf("takeover rerun: %v", err)
+			}
+			if _, err := df38Collect(t, dir); err == nil {
+				t.Fatal("the previous owner still collects")
+			}
+			col, err = df38Collect(t, moved)
+			if err != nil || len(col.Deleted) != 0 || col.KeptProtected != 2 {
+				t.Fatalf("new owner collect: %+v %v", col, err)
+			}
+			if after := df38PayloadKeys(t, dir); !slices.Equal(after, before) {
+				t.Fatalf("objects deleted: %d -> %d", len(before), len(after))
+			}
+			df38Read(t, moved, bodies)
+			if _, err := RemoteBackupRelease(moved, b.Backup, true); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
 }
