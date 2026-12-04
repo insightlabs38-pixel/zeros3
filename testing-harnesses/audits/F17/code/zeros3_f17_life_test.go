@@ -58,12 +58,33 @@ func f17lLoad(t *testing.T) []f17lObj {
 	defer f.Close()
 	sc := bufio.NewScanner(f)
 	sc.Scan()
-	var out []f17lObj
-	for sc.Scan() {
-		r := strings.Split(sc.Text(), "\t")
-		if r[0] != fam {
-			continue
+	// a family spec "name=a+b" loads several manifest families (Track A real cold lanes: mixed packs)
+	want := map[string]bool{fam: true}
+	if _, list, ok := strings.Cut(fam, "="); ok {
+		want = map[string]bool{}
+		for _, x := range strings.Split(list, "+") {
+			want[x] = true
 		}
+	}
+	var rows [][]string
+	for sc.Scan() {
+		if r := strings.Split(sc.Text(), "\t"); want[r[0]] {
+			rows = append(rows, r)
+		}
+	}
+	// the Track A size guard, as zeros3_f17_ctx_test.go applies it: every k-th file in (family, name) order
+	if k, _ := strconv.Atoi(os.Getenv("F17_EVERY_K")); k > 1 {
+		slices.SortFunc(rows, func(a, b []string) int { return cmp.Or(cmp.Compare(a[0], b[0]), cmp.Compare(a[3], b[3])) })
+		var kept [][]string
+		for i, r := range rows {
+			if i%k == 0 {
+				kept = append(kept, r)
+			}
+		}
+		rows = kept
+	}
+	var out []f17lObj
+	for _, r := range rows {
 		file := filepath.Join(c, r[0], r[3])
 		d, err := os.ReadFile(file)
 		if err != nil {
@@ -80,6 +101,9 @@ func f17lLoad(t *testing.T) []f17lObj {
 			unit = key
 		} else if u, _, ok := strings.Cut(r[3], "/"); ok {
 			unit = u
+		}
+		if len(want) > 1 {
+			key = r[0] + "/" + key // several families in one store: names may repeat across families
 		}
 		out = append(out, f17lObj{key: key, file: file, unit: unit, sha: r[5], size: int64(len(d))})
 	}
@@ -356,7 +380,8 @@ func TestF17Life(t *testing.T) {
 	}
 	switch os.Getenv("F17L_SCENARIO") {
 	case "put": // a plain store of the family for CLI lanes (Track A real cold packs)
-		dir := filepath.Join(work, fam)
+		name, _, _ := strings.Cut(fam, "=")
+		dir := filepath.Join(work, name)
 		os.RemoveAll(dir)
 		f17lPut(t, dir, objs)
 		econReclaim(t, dir)

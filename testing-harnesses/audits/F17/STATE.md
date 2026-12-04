@@ -3,7 +3,7 @@
 - Batch: F17 Global optimization and cross-mechanism synthesis
 - State: **active** (claimed 2026-12-03T23:36:16Z)
 - Run token: ca4973afde1e92bc1ad323e01467d819
-- Lease-until: 2026-12-04T01:32:16Z (45 min, renewed at checkpoints)
+- Lease-until: 2026-12-04T01:44:01Z (45 min, renewed at checkpoints)
 - Audit branch tip at claim: 1500a5f (F16 close: LIMITED)
 - Predecessor: F16 closed LIMITED at 1500a5f (terminal close verified on remote)
 - Primary source pin: 89cf2f4 (DF29 close, DF29_EFFECTIVE), newest closed development batch
@@ -70,5 +70,10 @@ RECONCILIATION.md, METHOD.md, REPRODUCE.md, FINDINGS, IDEAS, decision table, F18
   base 89cf2f4 3,440,856 B of cold packs; same writer with the solver's plans: COVER 3,179,166, km16 (13
   dictionaries) 2,987,494, exact MILP (9 dictionaries) 2,966,786 (-13.8% vs base, -6.7% vs COVER). Real pack bytes
   within 0.05% of the model for cover/km16/milp. The base binary `verify -deep`s every multi-dictionary store.
-- Targeted optimizer suites on 89cf2f4 + research patch, start off: PASS (start on: running).
+- Targeted optimizer suites on 89cf2f4 + research patch: PASS with the start off and on (code/run_pat_tests.sh).
+- 00:47-00:58Z: real cold packs on all dev families and H17-npm (raw/cold-md.jsonl, 42 rows): MILP plan vs base
+  89cf2f4 jsonA -40.5%, npmA -13.8%, mixA -8.8%, binA -2.0%, H17-npm -7.3%; every lane passes base `verify -deep`.
+  Sketch-only assignment (no trial encodes, raw/ctx-eval-sketch.jsonl, ctx-cheap.jsonl): sk8 -3.1% vs COVER on npmA,
+  about half of km16's gain; no better than COVER on jsonA/binA. Holdout H17-bin: cover 5,507,743, km16 5,363,805
+  (0.974x), MILP 5,278,678 (-4.2%); km16/MILP 1.016 (A-H2 FAIL on bin as well). H17-mix matrix running.
 

@@ -427,6 +427,69 @@ func TestF17Ctx(t *testing.T) {
 		f17Matrix(t, fam, fdir, recs, all, objs, logical)
 	case "eval":
 		f17Eval(t, fam, fdir, recs, all)
+	case "sketch":
+		// I002: assignment with no trial encodes: each record to its sketch cluster's round-0 COVER dictionary
+		// (the clusters and dictionaries mode matrix built, recomputed deterministically: same sketch, same seed)
+		var inst f17Inst
+		b, err := os.ReadFile(filepath.Join(fdir, "instance.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := json.Unmarshal(b, &inst); err != nil {
+			t.Fatal(err)
+		}
+		idx := map[string]int{}
+		for j, f := range inst.Facs {
+			idx[f.Name] = j
+		}
+		sk := make([][]float32, len(recs))
+		for i, r := range recs {
+			sk[i] = f17Sketch(r.data)
+		}
+		bySHA := map[string]int{}
+		for j, f := range inst.Facs {
+			if _, dup := bySHA[f.SHA]; !dup {
+				bySHA[f.SHA] = j
+			}
+		}
+		B := 32 << 10
+		if v, err := strconv.Atoi(os.Getenv("F17_DICT_BYTES")); err == nil && v > 0 {
+			B = v
+		}
+		for _, k := range []int{2, 4, 8, 16} {
+			lab := f17KMeans(sk, k, int64(17*k))
+			fac := map[int]int{}
+			for c := 0; c < k; c++ {
+				if j, ok := idx[fmt.Sprintf("km%d.r0.c%d", k, c)]; ok {
+					fac[c] = j
+					continue
+				}
+				// matrix dropped it: the same dictionary as an earlier facility, or one that does not shrink
+				var members []int
+				for i := range lab {
+					if lab[i] == c {
+						members = append(members, i)
+					}
+				}
+				if len(members) == 0 {
+					continue
+				}
+				h := fmt.Sprintf("%x", sha256.Sum256(f17Cover(f17Datas(recs, members), B)))
+				if j, ok := bySHA[h]; ok {
+					fac[c] = j
+				} else {
+					fac[c] = idx["none"]
+				}
+			}
+			a := make([]int, len(recs))
+			for i := range recs {
+				a[i] = fac[lab[i]]
+			}
+			out, _ := json.Marshal(map[string]any{"assign": a})
+			if err := os.WriteFile(filepath.Join(fdir, fmt.Sprintf("assign-sk%d.json", k)), out, 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
 	case "plan":
 		// the engine research writer's input (ZEROS3_F17_COLDPLAN): record SHA-256 -> assigned dictionary SHA-256
 		var inst f17Inst
