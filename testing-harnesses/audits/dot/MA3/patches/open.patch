@@ -1,0 +1,73 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..f58eb88 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -5646,25 +5646,44 @@ func openLocRun(dir, name string, stats *locRunStats, cache *locRowCache) (*locR
+ 	}
+ 	r := &locRun{id: locRunIDs.Add(1), cache: cache, name: name, f: f, count: int(count), distinct: int(distinct), nb: nb, bytes: size, stats: stats}
+ 	nbk := 1 << nb
+-	br := bufio.NewReaderSize(io.NewSectionReader(f, locRunHeader+int64(count)*locRunRow, size), 1<<20)
+-	raw := make([]byte, int(count)*2+nbk*4)
+-	if _, err := io.ReadFull(br, raw); err != nil {
+-		return fail(err)
+-	}
+-	if crc32.Checksum(raw, castagnoliTable) != binary.LittleEndian.Uint32(hdr[28:]) {
+-		return fail(errors.New("fingerprint section checksum mismatch"))
+-	}
++	sec := io.NewSectionReader(f, locRunHeader+int64(count)*locRunRow, size)
++	// Decode the resident arrays in bounded slabs. Keep the checksum of the
++	// original wire bytes and check it before interpreting bucket boundaries.
++	var crc uint32
++	raw := make([]byte, min(256<<10, max(r.count*2, nbk*4)))
+ 	r.fps = make([]uint16, r.count)
+-	for i := range r.fps {
+-		r.fps[i] = binary.LittleEndian.Uint16(raw[i*2:])
++	for i := 0; i < len(r.fps); {
++		n := min(len(r.fps)-i, len(raw)/2)
++		b := raw[:n*2]
++		if _, err := io.ReadFull(sec, b); err != nil {
++			return fail(err)
++		}
++		crc = crc32.Update(crc, castagnoliTable, b)
++		for j := range n {
++			r.fps[i+j] = binary.LittleEndian.Uint16(b[j*2:])
++		}
++		i += n
+ 	}
+-	// The table holds every bucket's end: it must be monotone and end at
+-	// count, or a lookup could index past the fingerprints. Within a bucket
+-	// rows are digest-sorted, so the fingerprints ascend.
+ 	r.tbl = make([]uint32, nbk+1)
++	for i := 1; i < len(r.tbl); {
++		n := min(len(r.tbl)-i, len(raw)/4)
++		b := raw[:n*4]
++		if _, err := io.ReadFull(sec, b); err != nil {
++			return fail(err)
++		}
++		crc = crc32.Update(crc, castagnoliTable, b)
++		for j := range n {
++			r.tbl[i+j] = binary.LittleEndian.Uint32(b[j*4:])
++		}
++		i += n
++	}
++	if crc != binary.LittleEndian.Uint32(hdr[28:]) {
++		return fail(errors.New("fingerprint section checksum mismatch"))
++	}
++	// Every end must be in range and nondecreasing before using it as a
++	// slice boundary; within a bucket the fingerprints must ascend.
+ 	for b := 1; b <= nbk; b++ {
+-		r.tbl[b] = binary.LittleEndian.Uint32(raw[r.count*2+(b-1)*4:])
+-		if r.tbl[b] < r.tbl[b-1] || !slices.IsSorted(r.fps[r.tbl[b-1]:min(r.tbl[b], uint32(r.count))]) {
++		if r.tbl[b] > uint32(r.count) || r.tbl[b] < r.tbl[b-1] || !slices.IsSorted(r.fps[r.tbl[b-1]:r.tbl[b]]) {
+ 			return fail(errors.New("bucket table is not monotone"))
+ 		}
+ 	}
+@@ -5672,7 +5691,7 @@ func openLocRun(dir, name string, stats *locRunStats, cache *locRowCache) (*locR
+ 		return fail(errors.New("bucket table does not cover the rows"))
+ 	}
+ 	raw = make([]byte, int(np)*locRunPackEntry)
+-	if _, err := io.ReadFull(br, raw); err != nil {
++	if _, err := io.ReadFull(sec, raw); err != nil {
+ 		return fail(err)
+ 	}
+ 	if crc32.Checksum(raw, castagnoliTable) != binary.LittleEndian.Uint32(hdr[32:]) {

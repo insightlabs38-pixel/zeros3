@@ -1,0 +1,41 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..e45f5c1 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -5697,7 +5697,17 @@ func openLocRun(dir, name string, stats *locRunStats, cache *locRowCache) (*locR
+ func (r *locRun) span(sum *[32]byte) (uint32, uint32) {
+ 	b, fp := locRunSplit(sum, r.nb)
+ 	lo, end := r.tbl[b], r.tbl[b+1]
+-	at, _ := slices.BinarySearch(r.fps[lo:end], fp)
++	var at int
++	if end-lo <= 12 {
++		// A miss is normally decisive. Short buckets do not need the
++		// insertion point; compare for equality without a binary-search branch.
++		at = slices.Index(r.fps[lo:end], fp)
++		if at == -1 {
++			return end, end
++		}
++	} else {
++		at, _ = slices.BinarySearch(r.fps[lo:end], fp)
++	}
+ 	lo += uint32(at)
+ 	hi := lo
+ 	for hi < end && r.fps[hi] == fp {
+@@ -5812,7 +5822,8 @@ func (lv *locRunLevel) rows(sum *[32]byte, dst []locRec) ([]locRec, *locIndex) {
+ 		return dst, fb
+ 	}
+ 	n := len(dst)
+-	lo, hi := lv.run.span(sum)
++	lo, end := lv.run.span(sum)
++	hi := end
+ 	var rec locRec
+ 	// Rows sharing a fingerprint are digest-sorted, so a span crowded by
+ 	// digests made to collide in it is searched in a logarithmic number of
+@@ -5831,7 +5842,6 @@ func (lv *locRunLevel) rows(sum *[32]byte, dst []locRec) ([]locRec, *locIndex) {
+ 			}
+ 		}
+ 	}
+-	_, end := lv.run.span(sum)
+ 	for i := lo; i < end; i++ {
+ 		if err := lv.run.readRow(i, &rec); err != nil {
+ 			return dst[:n], lv.rebuild(err)

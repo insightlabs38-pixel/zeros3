@@ -1,0 +1,12 @@
+# t1run t1run-v3 mode=normal scope=subset strict=false run=20261204T044533Z-50eb6841bba4 identity=ab17141f39dcaab8e508e635 test_binary=b8683d48c2f175c736a83bab453b0444371eb2023ec26d9141e037f2b1a97f6d production_binary=11a2f69540d93654b0bc0423b1ac30dd244bfb7eedde3e2830b672065ce3171d git=133703d6d8a8d7c6c6eccf4218b88877ae15ab36 selection=95eddb6c75f87afe exit=0
+# status	test	seconds	attempts	run	skip_rule	skip_reason
+pass	TestDF21LocatorRunRowFormat	0.00	1	20261204T044533Z-50eb6841bba4	-	-
+pass	TestDF21LocatorRunsCrashBeforeRename	0.07	1	20261204T044533Z-50eb6841bba4	-	-
+pass	TestDF21LocatorRunsDifferential	0.68	1	20261204T044533Z-50eb6841bba4	-	-
+pass	TestDF21LocatorRunsHostilePrefixes	0.01	1	20261204T044533Z-50eb6841bba4	-	-
+pass	TestDF21LocatorRunsLifecycle	3.33	1	20261204T044533Z-50eb6841bba4	-	-
+pass	TestDF21LocatorRunsStalePack	0.07	1	20261204T044533Z-50eb6841bba4	-	-
+pass	TestLocator_DifferentialAgainstReferenceMap	0.09	1	20261204T044533Z-50eb6841bba4	-	-
+pass	TestLocator_PublishedLevelsStayBounded	0.01	1	20261204T044533Z-50eb6841bba4	-	-
+pass	TestLocator_TableCases	0.00	1	20261204T044533Z-50eb6841bba4	-	-
+pass	TestPack_MalformedPacksRejectedSafely	0.10	1	20261204T044533Z-50eb6841bba4	-	-

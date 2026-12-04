@@ -1,0 +1,22 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..a5787e3 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -5812,7 +5812,8 @@ func (lv *locRunLevel) rows(sum *[32]byte, dst []locRec) ([]locRec, *locIndex) {
+ 		return dst, fb
+ 	}
+ 	n := len(dst)
+-	lo, hi := lv.run.span(sum)
++	lo, end := lv.run.span(sum)
++	hi := end
+ 	var rec locRec
+ 	// Rows sharing a fingerprint are digest-sorted, so a span crowded by
+ 	// digests made to collide in it is searched in a logarithmic number of
+@@ -5831,7 +5832,6 @@ func (lv *locRunLevel) rows(sum *[32]byte, dst []locRec) ([]locRec, *locIndex) {
+ 			}
+ 		}
+ 	}
+-	_, end := lv.run.span(sum)
+ 	for i := lo; i < end; i++ {
+ 		if err := lv.run.readRow(i, &rec); err != nil {
+ 			return dst[:n], lv.rebuild(err)

@@ -1,0 +1,29 @@
+PASS detached application of span matches tested source bytes; source SHA256 69b24f97ba53148e95671d16656c165afc60d39251b93809fc7be99d9daea4eb.
+PASS detached application of open matches tested source bytes; source SHA256 af883ef4b5ba4060820b64731d80eecb6cf8a1de38e0ba7fa20dc0c3ff571d8f.
+PASS detached application of short matches tested source bytes; source SHA256 b3d8ec42419bfdfc359f17c26b51d2aa9adda69ef1a7c6213a12e9f8ff9f244f.
+
+Variant span: code/qualify.sh WORK OUT
+PASS standalone build and go vet
+t1run normal (subset, non-strict): 10 selected of 2143, 10 fresh, 0 reused: 10 pass; 0 unexpected skips, 0 failing; build 1.9s wall 7.5s (test wall 5s, cpu 12s = 209% of 1 jobs, idle slots 0s, peak rss 400 MiB, scratch 121 MiB) bin=1f113ba18221 id=63ebef74 run=20261204T044511Z-c2053ed76b89
+394ab7acea27cc4326e82290d18e875791741d0962b218418cbd257ecbd908af  OUT/engine
+
+Variant short: code/qualify.sh WORK OUT
+PASS standalone build and go vet
+t1run normal (subset, non-strict): 10 selected of 2143, 10 fresh, 0 reused: 10 pass; 0 unexpected skips, 0 failing; build 1.9s wall 6.9s (test wall 4s, cpu 11s = 218% of 1 jobs, idle slots 0s, peak rss 403 MiB, scratch 136 MiB) bin=b8683d48c2f1 id=ab17141f run=20261204T044533Z-50eb6841bba4
+11a2f69540d93654b0bc0423b1ac30dd244bfb7eedde3e2830b672065ce3171d  OUT/engine
+
+Variant open: code/qualify.sh WORK OUT
+PASS standalone build and go vet
+t1run normal (subset, non-strict): 10 selected of 2143, 10 fresh, 0 reused: 10 pass; 0 unexpected skips, 0 failing; build 2.1s wall 7.4s (test wall 4s, cpu 10s = 194% of 1 jobs, idle slots 0s, peak rss 411 MiB, scratch 92 MiB) bin=4b7d1fc0cf5c id=0bcf7388 run=20261204T044555Z-ba8865e2e090
+147c920167dcd0d3d231877fde96f84ea32c1dd5800541ccde0f9e7012ae157d  OUT/engine
+
+Open variant: defensive existing fuzz target, see REPRODUCE.md. Verified exit 0.
+fuzz: elapsed: 0s, gathering baseline coverage: 0/2 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 2/2 completed, now fuzzing with 2 workers
+fuzz: elapsed: 3s, execs: 7736 (2578/sec), new interesting: 22 (total: 24)
+fuzz: elapsed: 6s, execs: 21431 (4565/sec), new interesting: 23 (total: 25)
+fuzz: elapsed: 9s, execs: 35854 (4808/sec), new interesting: 23 (total: 25)
+fuzz: elapsed: 10s, execs: 39710 (3611/sec), new interesting: 23 (total: 25)
+PASS
+ok  	zeros3	10.086s
+NOT RUN: full suite, race, source-map regeneration and deployment tests.

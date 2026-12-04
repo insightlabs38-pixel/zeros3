@@ -1,0 +1,399 @@
+# 1 base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA3Run/n128/open-4    	     740	    186889 ns/op	 1050336 B/op	      16 allocs/op
+BenchmarkMA3Run/n128/miss-4    	 4669664	        36.24 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n128/hit-4     	 1839194	        81.94 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n128/mixed-4   	 3029472	        50.23 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/open-4  	     337	    433757 ns/op	 1450955 B/op	      16 allocs/op
+BenchmarkMA3Run/n65536/miss-4  	 4388017	        35.86 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/hit-4   	 1824264	        84.49 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n65536/mixed-4 	 2852419	        53.13 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/open-4         	      30	   4927380 ns/op	 7349222 B/op	      16 allocs/op
+BenchmarkMA3Run/n1048576/miss-4         	 3090176	       104.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/hit-4          	 1344873	       111.0 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n1048576/mixed-4        	 2207283	        75.73 ns/op	      16 B/op	       0 allocs/op
+PASS
+# 1 span
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA3Run/n128/miss-4    	 8597967	        17.78 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n128/hit-4     	 2238056	        66.41 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n128/mixed-4   	 3674361	        36.36 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/miss-4  	 7042060	        23.52 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/hit-4   	 2003100	        76.03 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n65536/mixed-4 	 3317509	        47.34 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/miss-4         	 4929404	        33.16 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/hit-4          	 1727596	        83.08 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n1048576/mixed-4        	 1000000	       181.9 ns/op	      16 B/op	       0 allocs/op
+PASS
+# 1 open
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA3Run/n128/open-4    	   40702	      3647 ns/op	    1528 B/op	      14 allocs/op
+BenchmarkMA3Run/n65536/open-4  	     621	    237246 ns/op	  336744 B/op	      14 allocs/op
+BenchmarkMA3Run/n1048576/open-4         	      33	   4825129 ns/op	 3416955 B/op	      14 allocs/op
+PASS
+# 1 short
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA3Run/n128/miss-4    	 7571230	        20.46 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n128/hit-4     	 2407332	        63.82 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n128/mixed-4   	 5115087	        29.66 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/miss-4  	 6765373	        22.93 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/hit-4   	 2257603	        69.04 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n65536/mixed-4 	 3774218	        36.11 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/miss-4         	 4641802	        31.31 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/hit-4          	 2060074	        73.11 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n1048576/mixed-4        	 3639447	        42.54 ns/op	      16 B/op	       0 allocs/op
+PASS
+# 2 short
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA3Run/n128/miss-4    	 7564428	        20.19 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n128/hit-4     	 2442182	        62.74 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n128/mixed-4   	 5712253	        28.38 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/miss-4  	 6540057	        23.24 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/hit-4   	 2292183	        68.91 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n65536/mixed-4 	 4648796	        35.44 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/miss-4         	 5194111	        30.92 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/hit-4          	 1000000	       204.4 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n1048576/mixed-4        	 2755200	        50.72 ns/op	      16 B/op	       0 allocs/op
+PASS
+# 2 open
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA3Run/n128/open-4    	   35902	      3858 ns/op	    1528 B/op	      14 allocs/op
+BenchmarkMA3Run/n65536/open-4  	     633	    240860 ns/op	  336753 B/op	      14 allocs/op
+BenchmarkMA3Run/n1048576/open-4         	      31	   4517645 ns/op	 3416952 B/op	      14 allocs/op
+PASS
+# 2 span
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA3Run/n128/miss-4    	 8100596	        19.89 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n128/hit-4     	 2203920	        71.12 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n128/mixed-4   	 4030692	        36.14 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/miss-4  	 8476407	        17.47 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/hit-4   	 2028684	        77.20 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n65536/mixed-4 	 3766440	        46.34 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/miss-4         	 4355866	        33.83 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/hit-4          	 1930302	        75.69 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n1048576/mixed-4        	 2953618	        55.17 ns/op	      16 B/op	       0 allocs/op
+PASS
+# 2 base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA3Run/n128/open-4    	    1202	    117420 ns/op	 1050329 B/op	      16 allocs/op
+BenchmarkMA3Run/n128/miss-4    	 3518865	        37.66 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n128/hit-4     	 2054416	        78.33 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n128/mixed-4   	 3244156	        47.31 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/open-4  	     350	    502736 ns/op	 1450953 B/op	      16 allocs/op
+BenchmarkMA3Run/n65536/miss-4  	 3841686	        37.26 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/hit-4   	 1871142	        86.00 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n65536/mixed-4 	 2419653	       162.3 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/open-4         	      30	   5340554 ns/op	 7349192 B/op	      16 allocs/op
+BenchmarkMA3Run/n1048576/miss-4         	 2685415	        61.34 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/hit-4          	 1819612	        91.84 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n1048576/mixed-4        	 2165102	        71.68 ns/op	      16 B/op	       0 allocs/op
+PASS
+# 3 span
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA3Run/n128/miss-4    	 7306230	        20.08 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n128/hit-4     	 2332867	        67.19 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n128/mixed-4   	 3987984	        39.08 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/miss-4  	 7834365	        23.17 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/hit-4   	 2023232	        75.83 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n65536/mixed-4 	 1469685	       115.6 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/miss-4         	 4058683	        44.19 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/hit-4          	 1790667	        80.57 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n1048576/mixed-4        	 2610439	        56.17 ns/op	      16 B/op	       0 allocs/op
+PASS
+# 3 base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA3Run/n128/open-4    	    1131	    126866 ns/op	 1050334 B/op	      16 allocs/op
+BenchmarkMA3Run/n128/miss-4    	 4209208	        35.09 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n128/hit-4     	 2098344	        77.86 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n128/mixed-4   	 3169762	        50.14 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/open-4  	     345	    463560 ns/op	 1450953 B/op	      16 allocs/op
+BenchmarkMA3Run/n65536/miss-4  	 3903232	        39.08 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/hit-4   	 1712296	       175.8 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n65536/mixed-4 	 1961502	        79.44 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/open-4         	      28	   5566343 ns/op	 7349192 B/op	      16 allocs/op
+BenchmarkMA3Run/n1048576/miss-4         	 3051408	        51.33 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/hit-4          	 1665264	        92.16 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n1048576/mixed-4        	 2050197	        75.11 ns/op	      16 B/op	       0 allocs/op
+PASS
+# 3 short
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA3Run/n128/miss-4    	 7751456	        20.43 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n128/hit-4     	 2434538	        63.91 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n128/mixed-4   	 4530069	        31.59 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/miss-4  	 5694166	        23.94 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/hit-4   	 1894147	        75.83 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n65536/mixed-4 	 4229535	        64.86 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/miss-4         	 4491666	        32.95 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/hit-4          	 1990441	        79.96 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n1048576/mixed-4        	 2304298	        57.08 ns/op	      16 B/op	       0 allocs/op
+PASS
+# 3 open
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA3Run/n128/open-4    	   42054	      3623 ns/op	    1528 B/op	      14 allocs/op
+BenchmarkMA3Run/n65536/open-4  	     649	    231185 ns/op	  336745 B/op	      14 allocs/op
+BenchmarkMA3Run/n1048576/open-4         	      27	   4915530 ns/op	 3416952 B/op	      14 allocs/op
+PASS
+# 4 open
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA3Run/n128/open-4    	   41941	      3430 ns/op	    1528 B/op	      14 allocs/op
+BenchmarkMA3Run/n65536/open-4  	     664	    253749 ns/op	  336753 B/op	      14 allocs/op
+BenchmarkMA3Run/n1048576/open-4         	      33	   4552023 ns/op	 3416936 B/op	      14 allocs/op
+PASS
+# 4 short
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA3Run/n128/miss-4    	 8601447	        20.03 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n128/hit-4     	 2400289	        61.28 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n128/mixed-4   	 5693922	        31.82 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/miss-4  	 6368734	        23.42 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/hit-4   	 2225972	        70.62 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n65536/mixed-4 	 4940030	        33.03 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/miss-4         	 4666561	        32.21 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/hit-4          	 1000000	       246.2 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n1048576/mixed-4        	 3112942	        47.03 ns/op	      16 B/op	       0 allocs/op
+PASS
+# 4 base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA3Run/n128/open-4    	    1132	    139137 ns/op	 1050334 B/op	      16 allocs/op
+BenchmarkMA3Run/n128/miss-4    	 4127073	        34.32 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n128/hit-4     	 1950998	        77.27 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n128/mixed-4   	 2884662	        49.60 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/open-4  	     316	    472063 ns/op	 1450954 B/op	      16 allocs/op
+BenchmarkMA3Run/n65536/miss-4  	 4231528	        40.76 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/hit-4   	 1844389	        84.62 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n65536/mixed-4 	 2036817	        66.59 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/open-4         	      26	   6003831 ns/op	 7349212 B/op	      16 allocs/op
+BenchmarkMA3Run/n1048576/miss-4         	 2316942	       117.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/hit-4          	 1353901	        98.08 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n1048576/mixed-4        	 2100752	        71.52 ns/op	      16 B/op	       0 allocs/op
+PASS
+# 4 span
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA3Run/n128/miss-4    	 7826968	        18.23 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n128/hit-4     	 2127152	        67.64 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n128/mixed-4   	 4554889	        36.57 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/miss-4  	 5878251	        22.99 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/hit-4   	 2144677	        70.70 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n65536/mixed-4 	 3510229	        45.16 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/miss-4         	 3397735	        42.92 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/hit-4          	 1894330	        77.52 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n1048576/mixed-4        	 2718202	        93.46 ns/op	      16 B/op	       0 allocs/op
+PASS
+# 5 base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA3Run/n128/open-4    	    1176	    127020 ns/op	 1050334 B/op	      16 allocs/op
+BenchmarkMA3Run/n128/miss-4    	 4463788	        34.92 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n128/hit-4     	 2022410	        75.06 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n128/mixed-4   	 3232936	        47.75 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/open-4  	     373	    420469 ns/op	 1450955 B/op	      16 allocs/op
+BenchmarkMA3Run/n65536/miss-4  	 4067127	        39.68 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/hit-4   	 1704830	        89.51 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n65536/mixed-4 	 2757787	        56.00 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/open-4         	      32	   5498866 ns/op	 7349229 B/op	      16 allocs/op
+BenchmarkMA3Run/n1048576/miss-4         	 2524459	        60.19 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/hit-4          	 1000000	       201.5 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n1048576/mixed-4        	 2128363	        69.18 ns/op	      16 B/op	       0 allocs/op
+PASS
+# 5 span
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA3Run/n128/miss-4    	 9080713	        19.49 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n128/hit-4     	 2373260	        66.05 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n128/mixed-4   	 4702027	        36.97 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/miss-4  	 6702651	        21.57 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/hit-4   	 2280099	        68.73 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n65536/mixed-4 	 3392974	        44.13 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/miss-4         	 4415521	        34.39 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/hit-4          	 1744123	        83.36 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n1048576/mixed-4        	 2624484	        60.35 ns/op	      16 B/op	       0 allocs/op
+PASS
+# 5 open
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA3Run/n128/open-4    	   29616	      4628 ns/op	    1528 B/op	      14 allocs/op
+BenchmarkMA3Run/n65536/open-4  	     511	    278711 ns/op	  336744 B/op	      14 allocs/op
+BenchmarkMA3Run/n1048576/open-4         	      28	   4783212 ns/op	 3416956 B/op	      14 allocs/op
+PASS
+# 5 short
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA3Run/n128/miss-4    	 7557866	        20.40 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n128/hit-4     	 2412565	        62.83 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n128/mixed-4   	 4946809	        28.27 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/miss-4  	 6649845	        22.87 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/hit-4   	 2255899	        70.29 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n65536/mixed-4 	 4528436	        35.37 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/miss-4         	 5240805	        30.38 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/hit-4          	 1851920	        79.36 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n1048576/mixed-4        	 2920520	        47.40 ns/op	      16 B/op	       0 allocs/op
+PASS
+# 6 short
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA3Run/n128/miss-4    	 9786820	        21.45 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n128/hit-4     	 2150037	        71.81 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n128/mixed-4   	 4168284	        36.59 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/miss-4  	 7603621	        22.48 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/hit-4   	 2192740	        72.18 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n65536/mixed-4 	 4162840	        36.42 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/miss-4         	 4755471	        29.89 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/hit-4          	 1460682	        97.13 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n1048576/mixed-4        	 3386052	        44.54 ns/op	      16 B/op	       0 allocs/op
+PASS
+# 6 open
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA3Run/n128/open-4    	   31416	      4194 ns/op	    1528 B/op	      14 allocs/op
+BenchmarkMA3Run/n65536/open-4  	     612	    250573 ns/op	  336754 B/op	      14 allocs/op
+BenchmarkMA3Run/n1048576/open-4         	      36	   4653493 ns/op	 3416952 B/op	      14 allocs/op
+PASS
+# 6 span
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA3Run/n128/miss-4    	 7585450	        18.92 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n128/hit-4     	 2461657	        65.48 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n128/mixed-4   	 4233141	        35.91 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/miss-4  	 8639925	        17.82 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/hit-4   	 2168485	        72.43 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n65536/mixed-4 	 3525474	        43.93 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/miss-4         	 3986779	        41.05 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/hit-4          	 1809494	        82.37 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n1048576/mixed-4        	 2754327	        56.54 ns/op	      16 B/op	       0 allocs/op
+PASS
+# 6 base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA3Run/n128/open-4    	    1208	    133429 ns/op	 1050334 B/op	      16 allocs/op
+BenchmarkMA3Run/n128/miss-4    	 3961216	        38.29 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n128/hit-4     	 2034585	        77.26 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n128/mixed-4   	 3263870	        47.75 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/open-4  	     297	    499489 ns/op	 1450954 B/op	      16 allocs/op
+BenchmarkMA3Run/n65536/miss-4  	 3984514	        38.52 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/hit-4   	 1840036	        84.05 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n65536/mixed-4 	 2722016	        81.87 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/open-4         	      24	   6855506 ns/op	 7349212 B/op	      16 allocs/op
+BenchmarkMA3Run/n1048576/miss-4         	 2794336	        55.84 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/hit-4          	 1722175	        84.69 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n1048576/mixed-4        	 2052222	        70.58 ns/op	      16 B/op	       0 allocs/op
+PASS
+# 7 span
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA3Run/n128/miss-4    	 8288188	        18.67 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n128/hit-4     	 2397528	        64.38 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n128/mixed-4   	 4166833	        38.86 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/miss-4  	 7571962	        20.39 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/hit-4   	 1896939	        77.70 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n65536/mixed-4 	 3762775	        68.25 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/miss-4         	 4570101	        31.76 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/hit-4          	 1812249	        81.66 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n1048576/mixed-4        	 2759902	        55.61 ns/op	      16 B/op	       0 allocs/op
+PASS
+# 7 base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA3Run/n128/open-4    	    1534	    104324 ns/op	 1050333 B/op	      16 allocs/op
+BenchmarkMA3Run/n128/miss-4    	 4412922	        34.12 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n128/hit-4     	 1762540	        79.91 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n128/mixed-4   	 3224268	        48.30 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/open-4  	     301	    460470 ns/op	 1450953 B/op	      16 allocs/op
+BenchmarkMA3Run/n65536/miss-4  	 4258052	        38.22 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/hit-4   	 1829059	        86.17 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n65536/mixed-4 	 1309983	       109.0 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/open-4         	      28	   5263829 ns/op	 7349216 B/op	      16 allocs/op
+BenchmarkMA3Run/n1048576/miss-4         	 2593774	        60.00 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/hit-4          	 1610076	        91.94 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n1048576/mixed-4        	 1700926	        80.73 ns/op	      16 B/op	       0 allocs/op
+PASS
+# 7 short
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA3Run/n128/miss-4    	 6374080	        23.92 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n128/hit-4     	 2585707	        61.32 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n128/mixed-4   	 4945208	        33.97 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/miss-4  	 6671438	        23.79 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n65536/hit-4   	 2323332	        66.00 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n65536/mixed-4 	 5040921	        36.38 ns/op	      16 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/miss-4         	 4847559	        32.41 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA3Run/n1048576/hit-4          	 1960606	        74.99 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA3Run/n1048576/mixed-4        	 3254906	        46.03 ns/op	      16 B/op	       0 allocs/op
+PASS
+# 7 open
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA3Run/n128/open-4    	   41707	      3784 ns/op	    1528 B/op	      14 allocs/op
+BenchmarkMA3Run/n65536/open-4  	     602	    229874 ns/op	  336744 B/op	      14 allocs/op
+BenchmarkMA3Run/n1048576/open-4         	      32	   5272830 ns/op	 3416952 B/op	      14 allocs/op
+PASS
