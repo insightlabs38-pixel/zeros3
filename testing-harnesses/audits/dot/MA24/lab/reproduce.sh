@@ -29,4 +29,5 @@ flags=hash,single,repair,sparse,orderedfold
 bash patches.sh "$repo" "$go" "$flags"
 cmp patches/selected.stack.patch "$here/../patches/selected.stack.patch"
 bash select.sh "$repo" "$go" "$flags"
+bash scale.sh "$go" >million-wire.txt
 bash cumulative.sh "$repo" "$go" "$here/../.."

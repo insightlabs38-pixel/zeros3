@@ -1,0 +1,7 @@
+lane	configuration	result	evidence
+targeted native	Go1.27.0 GOMAXPROCS=4 exact selected; no timing co-measurement	26 top-level / 36 including subtests passed, one intentional scale skip	focused.log
+race	Go1.27.0 GOMAXPROCS=4 exact selected, loopback healthy signed, promotion, real paths	10 top-level passed	race.log
+million-row protocol fixture	stock and exact selected, native in-memory protocol peer; differences 0/1/1000/100000	full digest proof exact, wire bytes, rounds and calls match in all four cases	million-wire.txt
+standalone	no modules; go build -trimpath final/zeros3.go	EXIT_0 25322508 B, SHA256 39ac7618b95ae8e48ad6762031393893aa6735a87204122cacbd20d62195c9da	selected-engine.sha256
+full root/dev-current integration	qualified snapshot only	NOT RUN	complete suite and live current-head integration are not implied
+MA21–24 carry-over	Go1.27.0 all three previous published stacks and exact MA24	11 top-level passed	cumulative.log

@@ -1,0 +1,16 @@
+=== RUN   TestFB16ProjectionWireScale
+    zeros3_fb16_projection_test.go:171: rows=1000000 setup=4.401291525s
+=== RUN   TestFB16ProjectionWireScale/0
+    zeros3_fb16_projection_test.go:195: differences=0 application_bytes=314 bytes_per_change=314.000 rounds=1 peer_requests=2 strict=false elapsed=69.575µs
+=== RUN   TestFB16ProjectionWireScale/1
+    zeros3_fb16_projection_test.go:195: differences=1 application_bytes=1857 bytes_per_change=1857.000 rounds=8 peer_requests=15 strict=false elapsed=137.798µs
+=== RUN   TestFB16ProjectionWireScale/1000
+    zeros3_fb16_projection_test.go:195: differences=1000 application_bytes=411913 bytes_per_change=411.913 rounds=8 peer_requests=15 strict=false elapsed=19.067593ms
+=== RUN   TestFB16ProjectionWireScale/100000
+    zeros3_fb16_projection_test.go:195: differences=100000 application_bytes=19853792 bytes_per_change=198.538 rounds=8 peer_requests=15 strict=false elapsed=1.07026086s
+--- PASS: TestFB16ProjectionWireScale (6.62s)
+    --- PASS: TestFB16ProjectionWireScale/0 (0.00s)
+    --- PASS: TestFB16ProjectionWireScale/1 (0.00s)
+    --- PASS: TestFB16ProjectionWireScale/1000 (0.04s)
+    --- PASS: TestFB16ProjectionWireScale/100000 (2.18s)
+PASS

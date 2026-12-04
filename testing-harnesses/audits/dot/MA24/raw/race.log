@@ -1,0 +1,26 @@
+=== RUN   TestMA24AuthorityCounters
+    ma24_native_test.go:157: AUTH,0,15968,1001856,14248472,3758160,2506
+    ma24_native_test.go:157: AUTH,1,15968,1001856,15867663,3754824,2269
+    ma24_native_test.go:157: AUTH,2,15968,1001856,14159543,3685200,2186
+--- PASS: TestMA24AuthorityCounters (2.37s)
+=== RUN   TestMA24ProjectionHashExact
+--- PASS: TestMA24ProjectionHashExact (0.00s)
+=== RUN   TestMA24ProjectionPromotion
+--- PASS: TestMA24ProjectionPromotion (0.66s)
+=== RUN   TestMA24ProjectionAuthenticPaths
+    ma24_test.go:247: PROJPATHS,14476,a985548b0c03fe7e6ce5704b4c7090b40428aa4147035a0f0d2936f0d51fb39f
+--- PASS: TestMA24ProjectionAuthenticPaths (1.87s)
+=== RUN   TestFB16ProjectionRandomized
+--- PASS: TestFB16ProjectionRandomized (0.25s)
+=== RUN   TestFB16SignedProjectionReplication
+--- PASS: TestFB16SignedProjectionReplication (0.06s)
+=== RUN   TestRepair_HealthyStoreNoFindings
+--- PASS: TestRepair_HealthyStoreNoFindings (0.02s)
+=== RUN   TestDryRun_Recursive_SeveralObjectsAndCrossObjectReuse
+--- PASS: TestDryRun_Recursive_SeveralObjectsAndCrossObjectReuse (0.05s)
+=== RUN   TestDryRun_ReadOnly_FullStoreFingerprintUnchanged
+--- PASS: TestDryRun_ReadOnly_FullStoreFingerprintUnchanged (0.02s)
+=== RUN   TestBulkReplicate_NewToNewUsesBulkAndCollapsesRequests
+--- PASS: TestBulkReplicate_NewToNewUsesBulkAndCollapsesRequests (1.33s)
+PASS
+ok  	zeros3	7.690s
