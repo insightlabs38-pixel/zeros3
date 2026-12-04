@@ -33,6 +33,17 @@ Run token `e5f61c9457aa91a9db494c2411c109ae`; claimed 2026-12-04T08:06Z by fast-
 - 08:27 selector made concurrent (candidates trial coded in parallel): same choices, selection wall -49..-63%.
 - 08:36 B3 oracle: second dictionary refuted.
 - Remote lane (DF22 shaper, 20 ms, 200 Mbit/s) added; exit hang fixed (idle keep-alive connections).
+- Stub read index: dictionary copies dropped from the index (only the cited copy is ever looked up there);
+  local stub cost of the larger dictionaries halved (dev local stub bytes +16.5% -> +7.5%).
+- c59a14d checkpoint; dev rerun on it (2 clean reps, `raw/dev-final.jsonl`); 03a2ee7 FROZEN.md committed before
+  the holdout fetch; holdout R1-R6 pass (67c0461, `raw/holdout-rules.txt`).
+- Mutation checks 7/7 killed (M6, the incumbent candidate, needed a new assertion: `raw/mutants.txt`); fuzz, old reader.
+- f68e8f6 frozen; root-qualify strict PASS on it (`raw/qual-first/`), then targeted race found a data race in the
+  selector (trial workers read the candidate/cost slices while the stager appended; values were right because the
+  cost slice had spare capacity, but the access was unsynchronized): 13 race failures, one cause
+  (`raw/race-first/`). Fixed in a215479 (workers own their candidate and a preallocated slot). Same choices: holdout
+  cold packs byte-identical (`raw/holdout-racefix.jsonl`). Root suite, race and fuzz rerun on the fixed identity.
+  Note: heartbeat commit 0905867 also carries the staged rename raw/qual -> raw/qual-first (evidence only).
 
 ## Audit dispositions
 | item | disposition | note |
@@ -49,3 +60,12 @@ Run token `e5f61c9457aa91a9db494c2411c109ae`; claimed 2026-12-04T08:06Z by fast-
 | Dot MA5-002 span window pool | superseded for dictionary blocks by F15-012; dictionary-less spans unchanged | no throughput gain measured by Dot |
 | Dot MA6-002/003 decoder/parse kernels | defer | not dictionary related; Dot marks them PROMISING_NEEDS_VALIDATION |
 | F8-002 / F18-006 store-copy identity | not touched | owner decision; DF33 does not change remote or retention code |
+
+## At close
+- Audit refs rechecked: `audit/df-f7-f14` unchanged at `4e8644d3`; `audit/dot` advanced to `b155cfea` (MA20-MA25,
+  LR13-LR15; namespace, transfer and snapshot metadata). No new CRITICAL/HIGH finding. MA20-005 (read-index entry table) and MA20-008 (buildRemoteReadIndex output
+  buffer, paired +31% wall) touch the index builder DF33 changed: defer (LOW, exact-performance only; DF36).
+- Root-suite flake `TestFB08NativeStreamKeepsVerifiedPrefix` (not DF33 code; not Q1 L-20): the test negotiates the
+  resume bitmap before waiting for the handler's flush. DF32 binary 5/300 isolated, 49/800 loaded; DF33 0/300, 43/800.
+  Acknowledged once as prior-failure; fix handed off (wait on `done` before `nativeBatchNegotiate`).
+- Tested revision `0905867` (engine `f1fcbb9c`); main unchanged at `2ac9caba`.

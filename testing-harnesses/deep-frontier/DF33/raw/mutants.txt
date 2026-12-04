@@ -7,3 +7,5 @@ M6-no-incumbent | TestDF33|TestDF23Native | ok  	zeros3	57.064s
 M7-sizes-32k-only | TestDF33SelectNativeDict|TestDF33BigDict | --- FAIL: TestDF33SelectNativeDict (1.62s) --- FAIL: TestDF33BigDictLifecycle (1.85s) --- FAIL: TestDF33BigDictDamage (7.05s) --- FAIL: TestDF33BigDictPublicationKill (3.39s) 
 M6 after test: --- FAIL: TestDF33SelectNativeDict (0.61s)
 M6 after test: FAIL
+M2-admit-any (final engine): --- FAIL: TestDF33SelectNativeDict (0.05s) 
+M6-no-incumbent (final engine): --- FAIL: TestDF33SelectNativeDict (0.65s) 

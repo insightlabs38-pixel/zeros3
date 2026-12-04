@@ -18,3 +18,9 @@ fd216cd590892d641c4faded334de757c43e47cd3352caacadadcdfe6550fe2f  $W/z-base
 result           OK
 == DF32-written big, DF33 binary verify -deep:
 result           OK
+== final engine f1fcbb9ccdbb77b7 fixtures:
+-- DF32 binary on small: result           OK
+-- final binary on small: result           OK
+-- DF32 binary on big: 2026/12/04 10:00:03 zeros3: failed to open store: store: the store requires the "packndict2" feature, which this build does not support
+-- final binary on big: result           OK
+-- final binary on DF32-written stores: result           OK / result           OK
