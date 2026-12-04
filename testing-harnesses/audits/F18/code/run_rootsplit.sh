@@ -23,7 +23,7 @@ for fam in $(cut -f1 "$C/manifest-root.tsv" | tail -n +2); do
     "root:$fam|F18_NOOPT=1,F18_READTEST=$PWD/bin/f18.test,F18_CORPUS=$C,F18_SPLIT=root,F18_FAMILIES=$fam|"
   rm -rf stores/root-$fam
   f=$(ls "$C/root/$fam"/* | head -1)
-  z=$(zstd -q -19 --long=27 -c "$f" | wc -c); g=$(gzip -9 -c "$f" | wc -c)
+  z=$(zstd -q -19 --long=27 -c < "$f" | wc -c); g=$(gzip -9 -c < "$f" | wc -c)  # stdin: zstd skips symlinks
   printf '{"kind":"F18_ROOTSPLIT","family":"%s","name":"%s","logical":%d,"zstd19_long27":%d,"gzip9":%d}\n' \
     "$fam" "$(basename "$f")" "$(stat -L -c %s "$f")" "$z" "$g" >> raw/rootsplit.jsonl
 done

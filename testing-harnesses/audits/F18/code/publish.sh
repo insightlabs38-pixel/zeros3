@@ -9,6 +9,7 @@ TOKEN=d9d13c0dbb516f65bd0705e147b37552; SOURCE=48f26a382e7d17e25d8c103a8df2f6828
 mkdir -p "$DST"
 for f in "$SRC"/*.md "$SRC"/*.tsv "$SRC"/*.jsonl; do [ -f "$f" ] && cp "$f" "$DST/"; done
 for d in code raw patches; do [ -d "$SRC/$d" ] && mkdir -p "$DST/$d" && cp -r "$SRC/$d/." "$DST/$d/"; done
+rm -rf "$DST/code/__pycache__"
 python3 -I "$SRC/code/make_manifest.py" "$DST" >/dev/null
 cd "$PUB"
 git fetch -q origin audit/df-f7-f14

@@ -86,4 +86,10 @@ optimizer (DF28 handoff, engineering, Claude's queue); plan-cache economics (F10
 - F17-005 (oracle beats the default on jquery/vue by 1-3%) and F18-004 (search keeps a worse plan on esb-elf) are not
   generalized by the holdout's H-7 (0 of 4 families). The holdout's own gap is in discovery (F18-010): the newest
   version of a key, a forced root under `-order newest`, is never offered to a hub version.
+- After the second holdout (rules frozen before fetch, for mechanisms built after holdout 1): offering the forced root
+  is confirmed (R2-3 PASS, R2-1 PASS); the level-start search is not (R2-2 FAIL; it helps 2 of 12 version families).
+  F17-005's oracle gains and F18-004 remain instances of a real but rare search defect, not a general loss.
+- F18-009's "root compressor headroom" is narrowed: the root's cost is mostly coding each CDC chunk on its own
+  (1.13x zstd on 64 KiB blocks vs 1.41x on whole files), which bears on F15/F17's dictionary work ([D2], [D12]): a
+  pack dictionary is shared context, a chained root record would be sequential context.
 - F8-001 and F14-001 are fixed at 48f26a3; F8-002 still reproduces (F18-006).

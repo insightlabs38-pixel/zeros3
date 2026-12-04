@@ -1,0 +1,86 @@
+{"phase": "start", "alloc": 28672, "alloc_auth": 28672, "label": "root:tiny", "bin": "zeros3-base"}
+{"phase": "gc", "rc": 0, "wall_s": 0.00851095100006205, "cpu_s": 0.008319, "maxrss_kb": 14788, "alloc": 28672, "alloc_auth": 28672, "label": "root:tiny", "bin": "zeros3-base"}
+{"phase": "repack", "rc": 0, "wall_s": 0.00775258199973905, "cpu_s": 0.009813, "maxrss_kb": 17796, "alloc": 28672, "alloc_auth": 28672, "label": "root:tiny", "bin": "zeros3-base"}
+{"phase": "compact", "rc": 0, "wall_s": 0.004305534999730298, "cpu_s": 0.005253999999999998, "maxrss_kb": 17796, "alloc": 28672, "alloc_auth": 28672, "label": "root:tiny", "bin": "zeros3-base"}
+{"phase": "gc", "rc": 0, "wall_s": 0.0036535989993353724, "cpu_s": 0.00401, "maxrss_kb": 17796, "alloc": 28672, "alloc_auth": 28672, "label": "root:tiny", "bin": "zeros3-base"}
+{"phase": "verify", "rc": 0, "wall_s": 0.003580311000405345, "cpu_s": 0.004647000000000002, "maxrss_kb": 17796, "alloc": 28672, "alloc_auth": 28672, "verify_tail": ["result           OK"], "label": "root:tiny", "bin": "zeros3-base"}
+{"bytes":1,"cpu_med_s":0.00020500000000000032,"cpu_s":0.00020500000000000032,"family":"tiny","kind":"F18_READ","label":"root:tiny","max_wall_s":0.000176537,"mismatch":0,"objects":1,"read_errors":0,"repeat":1,"set":"current","split":"root","wall_med_s":0.000176537,"wall_s":0.000176537}
+{"phase": "readtest", "rc": 0, "wall_s": 0.0050158559997726115, "tail": ["PASS"], "label": "root:tiny", "bin": "zeros3-base"}
+{"kind": "F18_ROOTSPLIT", "family": "tiny", "name": "one@1", "logical": 1, "zstd19_long27": 14, "gzip9": 21, "note": "sizes recomputed from stdin after the run (first run: zstd skipped the symlinked input and printed 0; gzip stored the file name)"}
+{"phase": "start", "alloc": 10293248, "alloc_auth": 10293248, "label": "root:esb-elf", "bin": "zeros3-base"}
+{"phase": "gc", "rc": 0, "wall_s": 0.009127786999670207, "cpu_s": 0.00767, "maxrss_kb": 15620, "alloc": 10293248, "alloc_auth": 10293248, "label": "root:esb-elf", "bin": "zeros3-base"}
+{"phase": "repack", "rc": 0, "wall_s": 0.22363349700026447, "cpu_s": 0.25465699999999997, "maxrss_kb": 23364, "alloc": 4558848, "alloc_auth": 4558848, "label": "root:esb-elf", "bin": "zeros3-base"}
+{"phase": "compact", "rc": 0, "wall_s": 0.005648846999974921, "cpu_s": 0.006980999999999987, "maxrss_kb": 23364, "alloc": 4558848, "alloc_auth": 4558848, "label": "root:esb-elf", "bin": "zeros3-base"}
+{"phase": "gc", "rc": 0, "wall_s": 0.004516238999713096, "cpu_s": 0.004403000000000018, "maxrss_kb": 23364, "alloc": 4558848, "alloc_auth": 4558848, "label": "root:esb-elf", "bin": "zeros3-base"}
+{"phase": "verify", "rc": 0, "wall_s": 0.06690145599986863, "cpu_s": 0.105837, "maxrss_kb": 23364, "alloc": 4558848, "alloc_auth": 4558848, "verify_tail": ["result           OK"], "label": "root:esb-elf", "bin": "zeros3-base"}
+{"bytes":10244248,"cpu_med_s":0.203142,"cpu_s":0.203142,"family":"esb-elf","kind":"F18_READ","label":"root:esb-elf","max_wall_s":0.100929291,"mismatch":0,"objects":1,"read_errors":0,"repeat":1,"set":"current","split":"root","wall_med_s":0.100929291,"wall_s":0.100929291}
+{"phase": "readtest", "rc": 0, "wall_s": 0.12686697500066657, "tail": ["PASS"], "label": "root:esb-elf", "bin": "zeros3-base"}
+{"kind": "F18_ROOTSPLIT", "family": "esb-elf", "name": "esbuild@0.25.0", "logical": 10244248, "zstd19_long27": 3654210, "gzip9": 4289145, "note": "sizes recomputed from stdin after the run (first run: zstd skipped the symlinked input and printed 0; gzip stored the file name)"}
+{"phase": "start", "alloc": 229376, "alloc_auth": 229376, "label": "root:mime-json", "bin": "zeros3-base"}
+{"phase": "gc", "rc": 0, "wall_s": 0.013350930000342487, "cpu_s": 0.009857, "maxrss_kb": 15876, "alloc": 229376, "alloc_auth": 229376, "label": "root:mime-json", "bin": "zeros3-base"}
+{"phase": "repack", "rc": 0, "wall_s": 0.012589097000272886, "cpu_s": 0.016226, "maxrss_kb": 18368, "alloc": 49152, "alloc_auth": 49152, "label": "root:mime-json", "bin": "zeros3-base"}
+{"phase": "compact", "rc": 0, "wall_s": 0.004803670000001148, "cpu_s": 0.005937999999999999, "maxrss_kb": 18368, "alloc": 49152, "alloc_auth": 49152, "label": "root:mime-json", "bin": "zeros3-base"}
+{"phase": "gc", "rc": 0, "wall_s": 0.003678580999803671, "cpu_s": 0.004305, "maxrss_kb": 18368, "alloc": 49152, "alloc_auth": 49152, "label": "root:mime-json", "bin": "zeros3-base"}
+{"phase": "verify", "rc": 0, "wall_s": 0.004880482000771735, "cpu_s": 0.006397, "maxrss_kb": 18368, "alloc": 49152, "alloc_auth": 49152, "verify_tail": ["result           OK"], "label": "root:mime-json", "bin": "zeros3-base"}
+{"bytes":203840,"cpu_med_s":0.0008209999999999997,"cpu_s":0.0008209999999999997,"family":"mime-json","kind":"F18_READ","label":"root:mime-json","max_wall_s":0.000702601,"mismatch":0,"objects":1,"read_errors":0,"repeat":1,"set":"current","split":"root","wall_med_s":0.000702601,"wall_s":0.000702601}
+{"phase": "readtest", "rc": 0, "wall_s": 0.008463418999781425, "tail": ["PASS"], "label": "root:mime-json", "bin": "zeros3-base"}
+{"kind": "F18_ROOTSPLIT", "family": "mime-json", "name": "db.json@1.54.0", "logical": 203840, "zstd19_long27": 20547, "gzip9": 22555, "note": "sizes recomputed from stdin after the run (first run: zstd skipped the symlinked input and printed 0; gzip stored the file name)"}
+{"phase": "start", "alloc": 9162752, "alloc_auth": 9162752, "label": "root:ts-js", "bin": "zeros3-base"}
+{"phase": "gc", "rc": 0, "wall_s": 0.007507133999752114, "cpu_s": 0.0075299999999999985, "maxrss_kb": 15748, "alloc": 9162752, "alloc_auth": 9162752, "label": "root:ts-js", "bin": "zeros3-base"}
+{"phase": "repack", "rc": 0, "wall_s": 0.1110193309996248, "cpu_s": 0.13144499999999998, "maxrss_kb": 23428, "alloc": 1839104, "alloc_auth": 1839104, "label": "root:ts-js", "bin": "zeros3-base"}
+{"phase": "compact", "rc": 0, "wall_s": 0.005436288000055356, "cpu_s": 0.006947999999999992, "maxrss_kb": 23428, "alloc": 1839104, "alloc_auth": 1839104, "label": "root:ts-js", "bin": "zeros3-base"}
+{"phase": "gc", "rc": 0, "wall_s": 0.003630327000792022, "cpu_s": 0.0041140000000000065, "maxrss_kb": 23428, "alloc": 1839104, "alloc_auth": 1839104, "label": "root:ts-js", "bin": "zeros3-base"}
+{"phase": "verify", "rc": 0, "wall_s": 0.03801299899987498, "cpu_s": 0.06209100000000001, "maxrss_kb": 23428, "alloc": 1839104, "alloc_auth": 1839104, "verify_tail": ["result           OK"], "label": "root:ts-js", "bin": "zeros3-base"}
+{"bytes":9112572,"cpu_med_s":0.11672,"cpu_s":0.11672,"family":"ts-js","kind":"F18_READ","label":"root:ts-js","max_wall_s":0.0669743,"mismatch":0,"objects":1,"read_errors":0,"repeat":1,"set":"current","split":"root","wall_med_s":0.0669743,"wall_s":0.0669743}
+{"phase": "readtest", "rc": 0, "wall_s": 0.09014684599969769, "tail": ["PASS"], "label": "root:ts-js", "bin": "zeros3-base"}
+{"kind": "F18_ROOTSPLIT", "family": "ts-js", "name": "typescript.js@5.9.3", "logical": 9112572, "zstd19_long27": 1143250, "gzip9": 1633759, "note": "sizes recomputed from stdin after the run (first run: zstd skipped the symlinked input and printed 0; gzip stored the file name)"}
+{"phase": "start", "alloc": 15855616, "alloc_auth": 15855616, "label": "root:bcd-json", "bin": "zeros3-base"}
+{"phase": "gc", "rc": 0, "wall_s": 0.010171642000386782, "cpu_s": 0.008503, "maxrss_kb": 15620, "alloc": 15855616, "alloc_auth": 15855616, "label": "root:bcd-json", "bin": "zeros3-base"}
+{"phase": "repack", "rc": 0, "wall_s": 0.10065309800029354, "cpu_s": 0.125688, "maxrss_kb": 22948, "alloc": 892928, "alloc_auth": 892928, "label": "root:bcd-json", "bin": "zeros3-base"}
+{"phase": "compact", "rc": 0, "wall_s": 0.0046231370006353245, "cpu_s": 0.00564999999999999, "maxrss_kb": 22948, "alloc": 892928, "alloc_auth": 892928, "label": "root:bcd-json", "bin": "zeros3-base"}
+{"phase": "gc", "rc": 0, "wall_s": 0.004030203999718651, "cpu_s": 0.004494999999999999, "maxrss_kb": 22948, "alloc": 892928, "alloc_auth": 892928, "label": "root:bcd-json", "bin": "zeros3-base"}
+{"phase": "verify", "rc": 0, "wall_s": 0.044809924000219326, "cpu_s": 0.071167, "maxrss_kb": 22948, "alloc": 892928, "alloc_auth": 892928, "verify_tail": ["result           OK"], "label": "root:bcd-json", "bin": "zeros3-base"}
+{"bytes":15806733,"cpu_med_s":0.260539,"cpu_s":0.260539,"family":"bcd-json","kind":"F18_READ","label":"root:bcd-json","max_wall_s":0.135746933,"mismatch":0,"objects":1,"read_errors":0,"repeat":1,"set":"current","split":"root","wall_med_s":0.135746933,"wall_s":0.135746933}
+{"phase": "readtest", "rc": 0, "wall_s": 0.1696431529999245, "tail": ["PASS"], "label": "root:bcd-json", "bin": "zeros3-base"}
+{"kind": "F18_ROOTSPLIT", "family": "bcd-json", "name": "data.json@5.6.25", "logical": 15806733, "zstd19_long27": 477346, "gzip9": 743334, "note": "sizes recomputed from stdin after the run (first run: zstd skipped the symlinked input and printed 0; gzip stored the file name)"}
+{"phase": "start", "alloc": 9596928, "alloc_auth": 9596928, "label": "root:lcss-node", "bin": "zeros3-base"}
+{"phase": "gc", "rc": 0, "wall_s": 0.007602055000461405, "cpu_s": 0.007442, "maxrss_kb": 14084, "alloc": 9596928, "alloc_auth": 9596928, "label": "root:lcss-node", "bin": "zeros3-base"}
+{"phase": "repack", "rc": 0, "wall_s": 0.16562212799999543, "cpu_s": 0.19913199999999998, "maxrss_kb": 23428, "alloc": 3706880, "alloc_auth": 3706880, "label": "root:lcss-node", "bin": "zeros3-base"}
+{"phase": "compact", "rc": 0, "wall_s": 0.0056066870001814095, "cpu_s": 0.006883, "maxrss_kb": 23428, "alloc": 3706880, "alloc_auth": 3706880, "label": "root:lcss-node", "bin": "zeros3-base"}
+{"phase": "gc", "rc": 0, "wall_s": 0.003898021000168228, "cpu_s": 0.004285999999999984, "maxrss_kb": 23428, "alloc": 3706880, "alloc_auth": 3706880, "label": "root:lcss-node", "bin": "zeros3-base"}
+{"phase": "verify", "rc": 0, "wall_s": 0.05130053799985035, "cpu_s": 0.084205, "maxrss_kb": 23428, "alloc": 3706880, "alloc_auth": 3706880, "verify_tail": ["result           OK"], "label": "root:lcss-node", "bin": "zeros3-base"}
+{"bytes":9546560,"cpu_med_s":0.172085,"cpu_s":0.172085,"family":"lcss-node","kind":"F18_READ","label":"root:lcss-node","max_wall_s":0.086693461,"mismatch":0,"objects":1,"read_errors":0,"repeat":1,"set":"current","split":"root","wall_med_s":0.086693461,"wall_s":0.086693461}
+{"phase": "readtest", "rc": 0, "wall_s": 0.11122052999962762, "tail": ["PASS"], "label": "root:lcss-node", "bin": "zeros3-base"}
+{"kind": "F18_ROOTSPLIT", "family": "lcss-node", "name": "lightningcss.linux-x64-gnu.node@1.28.2", "logical": 9546560, "zstd19_long27": 2409426, "gzip9": 3364936, "note": "sizes recomputed from stdin after the run (first run: zstd skipped the symlinked input and printed 0; gzip stored the file name)"}
+{"phase": "start", "alloc": 1056768, "alloc_auth": 1056768, "label": "root:rdom-js", "bin": "zeros3-base"}
+{"phase": "gc", "rc": 0, "wall_s": 0.012064586000633426, "cpu_s": 0.012229, "maxrss_kb": 17476, "alloc": 1056768, "alloc_auth": 1056768, "label": "root:rdom-js", "bin": "zeros3-base"}
+{"phase": "repack", "rc": 0, "wall_s": 0.023686432000431523, "cpu_s": 0.025503, "maxrss_kb": 20228, "alloc": 274432, "alloc_auth": 274432, "label": "root:rdom-js", "bin": "zeros3-base"}
+{"phase": "compact", "rc": 0, "wall_s": 0.00500303500029986, "cpu_s": 0.006776999999999997, "maxrss_kb": 20228, "alloc": 274432, "alloc_auth": 274432, "label": "root:rdom-js", "bin": "zeros3-base"}
+{"phase": "gc", "rc": 0, "wall_s": 0.0037189120002949494, "cpu_s": 0.004016000000000002, "maxrss_kb": 20228, "alloc": 274432, "alloc_auth": 274432, "label": "root:rdom-js", "bin": "zeros3-base"}
+{"phase": "verify", "rc": 0, "wall_s": 0.010428929999761749, "cpu_s": 0.013124000000000004, "maxrss_kb": 20228, "alloc": 274432, "alloc_auth": 274432, "verify_tail": ["result           OK"], "label": "root:rdom-js", "bin": "zeros3-base"}
+{"bytes":1029622,"cpu_med_s":0.014974000000000001,"cpu_s":0.014974000000000001,"family":"rdom-js","kind":"F18_READ","label":"root:rdom-js","max_wall_s":0.008700274,"mismatch":0,"objects":1,"read_errors":0,"repeat":1,"set":"current","split":"root","wall_med_s":0.008700274,"wall_s":0.008700274}
+{"phase": "readtest", "rc": 0, "wall_s": 0.01554797500011773, "tail": ["PASS"], "label": "root:rdom-js", "bin": "zeros3-base"}
+{"kind": "F18_ROOTSPLIT", "family": "rdom-js", "name": "react-dom.development.js@18.3.1", "logical": 1029622, "zstd19_long27": 185858, "gzip9": 229762, "note": "sizes recomputed from stdin after the run (first run: zstd skipped the symlinked input and printed 0; gzip stored the file name)"}
+{"phase": "start", "alloc": 589824, "alloc_auth": 589824, "label": "root:vue-js", "bin": "zeros3-base"}
+{"phase": "gc", "rc": 0, "wall_s": 0.009448684000744834, "cpu_s": 0.011076999999999998, "maxrss_kb": 16836, "alloc": 589824, "alloc_auth": 589824, "label": "root:vue-js", "bin": "zeros3-base"}
+{"phase": "repack", "rc": 0, "wall_s": 0.016629033000754134, "cpu_s": 0.020084, "maxrss_kb": 19652, "alloc": 163840, "alloc_auth": 163840, "label": "root:vue-js", "bin": "zeros3-base"}
+{"phase": "compact", "rc": 0, "wall_s": 0.004357552000328724, "cpu_s": 0.00558, "maxrss_kb": 19652, "alloc": 163840, "alloc_auth": 163840, "label": "root:vue-js", "bin": "zeros3-base"}
+{"phase": "gc", "rc": 0, "wall_s": 0.005086146999929042, "cpu_s": 0.005748999999999997, "maxrss_kb": 19652, "alloc": 163840, "alloc_auth": 163840, "label": "root:vue-js", "bin": "zeros3-base"}
+{"phase": "verify", "rc": 0, "wall_s": 0.00875140999960422, "cpu_s": 0.012428000000000002, "maxrss_kb": 19652, "alloc": 163840, "alloc_auth": 163840, "verify_tail": ["result           OK"], "label": "root:vue-js", "bin": "zeros3-base"}
+{"bytes":562700,"cpu_med_s":0.004651,"cpu_s":0.004651,"family":"vue-js","kind":"F18_READ","label":"root:vue-js","max_wall_s":0.003148745,"mismatch":0,"objects":1,"read_errors":0,"repeat":1,"set":"current","split":"root","wall_med_s":0.003148745,"wall_s":0.003148745}
+{"phase": "readtest", "rc": 0, "wall_s": 0.010804958000335319, "tail": ["PASS"], "label": "root:vue-js", "bin": "zeros3-base"}
+{"kind": "F18_ROOTSPLIT", "family": "vue-js", "name": "vue.global.js@3.5.13", "logical": 562700, "zstd19_long27": 106159, "gzip9": 125527, "note": "sizes recomputed from stdin after the run (first run: zstd skipped the symlinked input and printed 0; gzip stored the file name)"}
+{"kind":"F18_ROOTBLOCK","family":"bcd-json","logical":15806733,"zstd19_whole_nolong":481543,"blocks_65536":242,"zstd19_per_65536":793154,"gzip9_per_65536":882536,"blocks_262144":61,"zstd19_per_262144":639769,"gzip9_per_262144":778702}
+{"kind":"F18_ROOTBLOCK","family":"esb-elf","logical":10244248,"zstd19_whole_nolong":3654298,"blocks_65536":157,"zstd19_per_65536":4022664,"gzip9_per_65536":4372167,"blocks_262144":40,"zstd19_per_262144":3856718,"gzip9_per_262144":4311132}
+{"kind":"F18_ROOTBLOCK","family":"lcss-node","logical":9546560,"zstd19_whole_nolong":2410067,"blocks_65536":146,"zstd19_per_65536":3169875,"gzip9_per_65536":3528519,"blocks_262144":37,"zstd19_per_262144":2842444,"gzip9_per_262144":3401387}
+{"kind":"F18_ROOTBLOCK","family":"mime-json","logical":203840,"zstd19_whole_nolong":20547,"blocks_65536":4,"zstd19_per_65536":21512,"gzip9_per_65536":23119,"blocks_262144":1,"zstd19_per_262144":20548,"gzip9_per_262144":22555}
+{"kind":"F18_ROOTBLOCK","family":"rdom-js","logical":1029622,"zstd19_whole_nolong":185859,"blocks_65536":16,"zstd19_per_65536":231151,"gzip9_per_65536":245885,"blocks_262144":4,"zstd19_per_262144":205209,"gzip9_per_262144":233263}
+{"kind":"F18_ROOTBLOCK","family":"ts-js","logical":9112572,"zstd19_whole_nolong":1158083,"blocks_65536":140,"zstd19_per_65536":1630649,"gzip9_per_65536":1750129,"blocks_262144":35,"zstd19_per_262144":1434622,"gzip9_per_262144":1661950}
+{"kind":"F18_ROOTBLOCK","family":"vue-js","logical":562700,"zstd19_whole_nolong":106159,"blocks_65536":9,"zstd19_per_65536":122862,"gzip9_per_65536":130938,"blocks_262144":3,"zstd19_per_262144":112896,"gzip9_per_262144":127025}
+{"kind": "F18_ROOTPREV", "family": "bcd-json", "logical": 15806733, "blocks": 242, "zstd19_prev64": 623717, "zstd19_prev32": 646088}
+{"kind": "F18_ROOTPREV", "family": "esb-elf", "logical": 10244248, "blocks": 157, "zstd19_prev64": 3850659, "zstd19_prev32": 3887469}
+{"kind": "F18_ROOTPREV", "family": "lcss-node", "logical": 9546560, "blocks": 146, "zstd19_prev64": 2832980, "zstd19_prev32": 2908842}
+{"kind": "F18_ROOTPREV", "family": "mime-json", "logical": 203840, "blocks": 4, "zstd19_prev64": 20872, "zstd19_prev32": 21005}
+{"kind": "F18_ROOTPREV", "family": "rdom-js", "logical": 1029622, "blocks": 16, "zstd19_prev64": 203779, "zstd19_prev32": 211062}
+{"kind": "F18_ROOTPREV", "family": "ts-js", "logical": 9112572, "blocks": 140, "zstd19_prev64": 1415285, "zstd19_prev32": 1468509}
+{"kind": "F18_ROOTPREV", "family": "vue-js", "logical": 562700, "blocks": 9, "zstd19_prev64": 112554, "zstd19_prev32": 115281}

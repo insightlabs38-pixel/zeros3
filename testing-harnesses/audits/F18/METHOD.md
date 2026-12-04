@@ -89,3 +89,17 @@ every lane:
   bytes) whose bases all sit on lower levels; evaluate each distinct selection (at most 4,096) with the engine's own
   objective and feasibility; run the engine's local search from the best with an eighth of `MaxEvals`; keep the result
   only if feasible and better by more than 1. Stats per run on stderr (`F18_LEVEL`).
+
+## Second holdout (H2)
+Because the forced-root candidate and level start were designed after holdout 1 was seen, holdout 1 cannot confirm
+them. A second split of five version families (no key, package or file overlapping dev or holdout 1) and rules
+R2-1..R2-5 were frozen in `HOLDOUT.md` and pushed (96bc465) before it was fetched. `code/run_holdout2.sh` ingests each
+family into its own store and runs the frozen lanes (cdc, default, addroot, lstart, both) with `zeros3-gate`,
+`GOMEMLIMIT=off` and three timed read-backs; `code/holdout2_eval.py` applies the rules. H2 has per-family stores only.
+
+## Root and delta bytes (`code/run_rootsplit.sh`)
+To split the gap to a zstd `--patch-from` chain (F18-009) into the root's coding and the deltas, the newest version of
+each version family (dev and holdout 1) is ingested alone into its own store with the pristine binary and run
+through the CDC maintenance chain (a separate store with one 1-byte object measures the fixed per-store cost); its final allocation is
+compared with `zstd -19 --long=27` and `gzip -9` of the same file. Each store also holds metadata and 4 KiB allocation
+units, so small families carry a fixed overhead.
