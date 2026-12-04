@@ -18,6 +18,19 @@ assigns implementation authority; dispositions are research recommendations.
 | **One global joint MILP** over representation, codec, layout, lifetime | Not built: not tractable or falsifiable at engine scale; the measured interactions separate along pack (Track A) and partition (Track B) boundaries | n/a | n/a | Reasoned from the two exact sub-oracles | Per-pack UFL + per-partition exact oracle | **REJECT** as formulated |
 | **DF27 bounded scheduler path dependence** (F17-006) | Not reproduced on caniuse-json (eager 1,069,056 vs bounded 1,064,960) | n/a | Only DF27 family reachable here | Real engine, 1 family | n/a | **HOLD** (insufficient families) |
 
+## Sensitivity and scalability
+- **Dictionary cap M** (exact solves, 8 families): M=2 keeps 29-100% of the assignment gain, M=4 62-100%, M=8 93-100%.
+  A cap is the operator's knob if each extra dictionary costs a remote fetch.
+- **Sample fraction for opening** (5 seeds, 7 families): 2% 0.9-8.3% above exact (mean), 5% 0.9-3.4%, 10% 0.6-2.5%,
+  20% 0.5-1.1%; trial encodes per record 6-15, 8-18, 12-24, 19-34.
+- **Incumbency knobs** (rolling): MigrationWeight and MinGain from near 0 to 1 move the online gap by at most 3.2 points
+  (jQuery 1.073x default, 1.070x near 0, 1.051x at 1; vue 1.082x, 1.095x, 1.114x): no consistent direction.
+- **Solve time**: exact MILP proven optimal in 0.3-23 s uncapped (up to 153 s with M=4) for 216-3,010 records x 62-99
+  candidates; greedy + local search <= 0.15 s within 0.5%. The cost is pricing: records x candidates trial encodes
+  (33-678 s per pack on 4 cores), linear in both.
+- **Track B oracle**: exact while the option product per partition is <= 2^20 (all H17-ver and ts-js screen runs; 5 of
+  13 jq-ver runs); summed optimize CPU 8.6x (jQuery) and 26x (vue) in rolling retention.
+
 ## Honest gap to production
 
 Multi-dictionary cold packs (the strongest result):

@@ -6,7 +6,9 @@ opened dictionary and keep its cheapest (the "none" context is always available)
 matrix written by TestF17Ctx mode matrix. Trial encodes per record = f * candidates (sample) + opened dictionaries.
 Limitation: on a normal matrix the candidates were trained on the whole pack. A matrix built with F17_TRAIN_FRAC
 (candidates trained on a seeded sample, written as "train" in instance.json) is scored instead by the sample-only
-rule "train-sample-open": open on that same sample, then code every record with the opened dictionaries.
+rule "train-sample-open": open on that same sample (overfits: the candidates were trained on it), and by
+"train-validate-open": open on a disjoint validation sample of the same size, then code every record with the opened
+dictionaries.
 usage: sampled_open.py OUT.jsonl DIR/<family> ..."""
 import json, sys
 from pathlib import Path
@@ -70,6 +72,17 @@ for d in sys.argv[2:]:
                      "trial_encodes_per_record": round(len(idx) / n * m + nd + 1, 2), "candidates": m, "records": n,
                      "vs_full": round(t / full, 4), "cover_sample_trained": cov, "candidates_trained_on": len(tr),
                      "train_seconds": inst.get("train_seconds"), "build_seconds": inst.get("build_seconds")})
+        # the in-sample choice overfits (the candidates were trained on those very records): open instead on a disjoint
+        # validation sample of the same size drawn from the records the candidates never saw, 5 seeds
+        rest = np.setdiff1d(np.arange(n), idx)
+        for seed in range(5):
+            v = np.random.default_rng(1800 + seed).choice(rest, size=min(len(idx), len(rest)), replace=False)
+            S = solve(C[:, v], O * (len(v) / n))
+            t, nd = total(S)
+            rows.append({"family": inst["family"], "rule": "train-validate-open", "fraction": round(len(v) / n, 4), "seed": seed,
+                         "sample": int(len(v)), "total_model": t, "dicts": nd,
+                         "trial_encodes_per_record": round(len(v) / n * m + nd + 1, 2), "candidates": m, "records": n,
+                         "vs_full": round(t / full, 4), "cover_sample_trained": cov, "candidates_trained_on": len(tr)})
     for f in (() if tr else (0.02, 0.05, 0.1, 0.2)):
         for seed in range(5):
             rng = np.random.default_rng(1700 + seed)

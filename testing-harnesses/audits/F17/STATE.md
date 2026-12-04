@@ -3,7 +3,7 @@
 - Batch: F17 Global optimization and cross-mechanism synthesis
 - State: **active** (claimed 2026-12-03T23:36:16Z)
 - Run token: ca4973afde1e92bc1ad323e01467d819
-- Lease-until: 2026-12-04T01:54:00Z (45 min, renewed at checkpoints)
+- Lease-until: 2026-12-04T02:04:50Z (45 min, renewed at checkpoints)
 - Audit branch tip at claim: 1500a5f (F16 close: LIMITED)
 - Predecessor: F16 closed LIMITED at 1500a5f (terminal close verified on remote)
 - Primary source pin: 89cf2f4 (DF29 close, DF29_EFFECTIVE), newest closed development batch
@@ -12,9 +12,8 @@
 - Launch context: launched alone by the owner's coordinator after F16 closed. Coordinator assignment: F17 only, no successor claim; owner away.
 
 ## Next step
-Collect the stranding screen (raw/strand-screen.jsonl), the sample-only rule (raw/ctx-train-*.jsonl) and Track A
-holdout H17-mix (raw/holdout/ctx-*.jsonl); evaluate A-H1..A-H3 exactly as frozen. Root suite on the pin-free patch
-(start off). Then FINDINGS, README, MANIFEST; final IDEAS/DECISIONS numbers; close.
+Collect the root suite (89cf2f4 + both patches, default off) and the stranding screen (jq-ver sample, vue-roll
+random); then FINDINGS, README, MANIFEST, final DECISIONS/IDEAS numbers; close LIMITED.
 
 ## Progress
 - 2026-12-03T23:36:16Z: claim.
@@ -85,4 +84,21 @@ holdout H17-mix (raw/holdout/ctx-*.jsonl); evaluate A-H1..A-H3 exactly as frozen
   dropped (Track C covers oldest-first deletion on the same jQuery series); vue-roll 8 seeded random masks.
 - 01:08Z: sample-only writer rule launched (F17_TRAIN_FRAC=0.1: every candidate dictionary trained on a 10% record
   sample, opened on that sample; full matrix kept only for exact scoring): dev npmA, jsonA, then holdout families.
-
+- 01:10Z: Track A holdout H17-mix done; all four holdout families evaluated exactly as frozen (HOLDOUT.md Results).
+  MILP vs COVER: H17-npm -3.8%, H17-json -24.8%, H17-bin -4.2%, H17-mix -5.1%. A-H1 FAIL (km16 0.976x COVER on
+  H17-npm), A-H2 FAIL (km16 1.014-1.058x the optimum), A-H3 PASS (20/20 byte-equal decode-verified evaluations).
+- 01:12Z: sample-only rule (dev npmA, jsonA; raw/ctx-train-open.jsonl, ctx-train-matrix.jsonl). Opening on the same
+  10% sample the candidates were trained on overfits (16 dictionaries on jsonA, worse than COVER); added a disjoint
+  validation opening (5 seeds). Still loses most of the gain: npmA 3,118,858-3,140,441 vs 2,967,497 with candidates
+  trained on the whole pack; jsonA picks COVER. The first receipt (in-sample only) was replaced, not kept.
+- 01:14Z: encode-free candidates (code/encode_free_candidates.py, raw/ctx-encfree.jsonl, raw/holdout/ctx-encfree.jsonl):
+  dropping the k-means candidates whose training codes every record keeps 67-100% of the exact gain with the full
+  matrix, and 12-93% with 5-10% sampled opening (69-93% on mixA, H17-json, H17-mix where the gain is large).
+- Decision 01:14Z: no sample-trained lane on the holdout families; the dev result is negative and encode-free
+  candidates trained on the whole pack (one COVER per sketch cluster) are cheaper and keep more of the gain.
+- 01:16Z incident: `go run ./harness/t1run` in testing-harnesses began fetching the go1.25.0 toolchain that
+  testing-harnesses/go.mod lists (a project-listed install, which needs the owner's yes). Stopped at once; the
+  downloaded toolchain and its cache files were removed from the module cache; no other module was fetched. t1run is not
+  used. The root suite instead runs the root module's own test binary (go1.27.0 already on the host, standard library
+  only) for 89cf2f4 + both engine patches (default off), 2,127 tests and fuzz seeds in 2 sequential shards
+  (/home/user/f17/run_root_suite.sh, copied to code/run_root_suite.sh).

@@ -61,3 +61,30 @@ The three section headings above first carried mistyped times (00:31Z, 00:33Z, 0
 log gives the real order, now in the headings: rules appended 00:22:28Z; first fetch (stopped at H17-bin) and the abi3
 deviation 00:23:31Z; refetch complete 00:24:27Z; size count 00:24:46Z; size guard 00:25:32Z; first holdout measurement
 launched 00:25:55Z. The rules text is unchanged.
+
+## Results (frozen rules, evaluated 2026-12-04T01:15Z)
+Track A (raw/holdout/ctx-matrix.jsonl, ctx-solve.jsonl, ctx-eval.jsonl; totals in bytes, decode-verified):
+
+| family | none | engine | COVER | km16 | exact (MILP) | km16/COVER | km16/exact | exact vs COVER |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| H17-npm | 5,204,486 | 4,728,914 | 4,567,822 | 4,458,468 | 4,395,018 (11 dicts) | 0.9761 | 1.0144 | -3.8% |
+| H17-json (every 2nd file) | 4,542,917 | 4,006,723 | 3,213,135 | 2,553,928 | 2,414,990 (12) | 0.7948 | 1.0575 | -24.8% |
+| H17-bin | 5,595,531 | 5,556,840 | 5,507,743 | 5,363,805 | 5,278,678 (7) | 0.9739 | 1.0161 | -4.2% |
+| H17-mix (every 2nd file) | 7,181,584 | 6,737,763 | 6,039,612 | 5,852,888 | 5,732,558 (12) | 0.9691 | 1.0210 | -5.1% |
+
+- **A-H1 FAIL**: km16 <= 0.97 x COVER holds on H17-mix (0.969) but not on H17-npm (0.976).
+- **A-H2 FAIL**: km16 <= 1.015 x exact holds on H17-npm (1.014) only; H17-json 1.058, H17-bin 1.016, H17-mix 1.021.
+- **A-H3 PASS**: all 20 decode-verified totals equal the model totals to the byte; every record decoded to its bytes.
+- Not ruled: the exact assignment beats COVER by 3.8-24.8% on every holdout family; H17-npm real cold packs in the
+  engine (raw/cold-md.jsonl) 4,393,959 B exact plan vs 4,740,100 B for unmodified 89cf2f4 (-7.3%).
+
+Track B (raw/holdout/life.jsonl, roll.jsonl):
+- **B-H1 FAIL**: H17-ver, oldest three deleted: 151,552 B = the survivors optimized fresh (1.00x); the defect did not
+  occur on this deletion (the same run in the later screen agrees: raw/strand-screen.tsv mask 111000).
+- **B-H2 PASS** (equality): the research start produced the same plan and allocation.
+- **B-H3 PASS** (equality): H17-npm, every step identical with the research start.
+- **B-H4 PASS** (equality): H17-ver rolling window 3, sum of planned objectives identical; sum allocation 909,312 vs
+  clairvoyant 888,832 (1.023x) in both lanes.
+
+Everything measured on holdout data after this point (sampled opening, sample-trained candidates, the stranding
+screen of H17-ver) is post-holdout exploratory and labeled so where reported.
