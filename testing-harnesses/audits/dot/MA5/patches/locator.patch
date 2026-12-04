@@ -1,0 +1,73 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..0588b82 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -4792,10 +4792,31 @@ func (st *packState) bestMany(sums [][32]byte, out []*locRec) {
+ }
+ 
+ func (st *packState) lookup(sum [32]byte) (packLoc, bool) {
+-	if r := st.best(&sum); r != nil {
+-		return r.loc(), true
++	var best packLoc
++	have := false
++	for _, ix := range st.levels {
++		var loc packLoc
++		if ix.run != nil {
++			r, ok := st.runFindValue(ix.run, &sum)
++			if !ok {
++				continue
++			}
++			loc = r.loc()
++		} else {
++			r := st.find(ix, &sum)
++			if r == nil {
++				continue
++			}
++			loc = r.loc()
++		}
++		if !have || loc.tier < best.tier {
++			best, have = loc, true
++			if best.tier == tierHot {
++				break
++			}
++		}
+ 	}
+-	return packLoc{}, false
++	return best, have
+ }
+ 
+ // appendLocs appends every indexed copy of a chunk in preference order:
+@@ -5872,18 +5893,29 @@ func locResident(levels []*locIndex) int {
+ 
+ // runFind is st.find for a run level: the first live bound row of sum.
+ func (st *packState) runFind(lv *locRunLevel, sum *[32]byte) *locRec {
++	r, ok := st.runFindValue(lv, sum)
++	if !ok {
++		return nil
++	}
++	return &r
++}
++
++// runFindValue is the same exact point lookup with caller-owned result.
++func (st *packState) runFindValue(lv *locRunLevel, sum *[32]byte) (locRec, bool) {
+ 	var buf [4]locRec
+ 	rows, fb := lv.rows(sum, buf[:0])
+ 	if fb != nil {
+-		return st.find(fb, sum)
++		if r := st.find(fb, sum); r != nil {
++			return *r, true
++		}
++		return locRec{}, false
+ 	}
+ 	for i := range rows {
+ 		if st.recLive(&rows[i]) {
+-			r := rows[i]
+-			return &r
++			return rows[i], true
+ 		}
+ 	}
+-	return nil
++	return locRec{}, false
+ }
+ 
+ // runCursor streams a run level's bound rows in digest order for a merge or

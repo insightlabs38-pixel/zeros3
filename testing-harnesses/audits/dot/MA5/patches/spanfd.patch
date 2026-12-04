@@ -1,0 +1,36 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..39a8f9d 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -9621,10 +9621,21 @@ func (st *packState) readPackedSpan(sum [32]byte, loc packLoc, off, n int64, tr
+ 	if tr != nil && tr.OnRecord != nil {
+ 		t0 = time.Now()
+ 	}
++	var reader io.ReaderAt
++	if w == nil {
++		f, err := openPack(path)
++		if err != nil {
++			return nil, 0, fmt.Errorf("pack: reading chunk %x: %w", sum, err)
++		}
++		defer f.Close()
++		reader = f
++	} else {
++		reader = packReader{w, path}
++	}
+ 	// The record header, block header and table come first; the block count follows from the lengths.
+ 	head := make([]byte, packRecordHeaderSize+packBlockHeader+packBlockEntry*((int(loc.logical)>>packBlockMinLog)+1))
+ 	head = head[:min(len(head), packRecordHeaderSize+int(loc.stored))]
+-	if err := w.readAt(path, head, int64(loc.off)-packRecordHeaderSize); err != nil {
++	if _, err := reader.ReadAt(head, int64(loc.off)-packRecordHeaderSize); err != nil {
+ 		return nil, 0, fmt.Errorf("pack: reading chunk %x: %w", sum, err)
+ 	}
+ 	var want [packRecordHeaderSize]byte
+@@ -9640,7 +9651,7 @@ func (st *packState) readPackedSpan(sum [32]byte, loc packLoc, off, n int64, tr
+ 	if off < 0 || n <= 0 || off >= end {
+ 		return nil, 0, fmt.Errorf("pack: span %d+%d outside chunk %x", off, n, sum)
+ 	}
+-	return st.decodeSpan(sum, loc, b, off, end, packReader{w, path}, t0, tr)
++	return st.decodeSpan(sum, loc, b, off, end, reader, t0, tr)
+ }
+ 
+ // packReader reads a pack file by path, through a request's windows when set.

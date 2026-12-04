@@ -6,5 +6,5 @@
 - Owner token: 971f00d690fb4eee8b1c405af492a798. Lease expires 2026-12-04T05:56:23Z.
 - Last completed: LR3 PROMISING. 15-run frozen mixed lookup -80% with merged routing, at 1.59 MB added metadata. No default or engine modification.
 - Evidence: seven full texts; native development and frozen holdout receipts; CDC readback and independent copy/retirement comparisons.
-- Next: MA5 8114–10066. Compare native blocked-span I/O, reusable decode windows and overlapping inflate matches, then audit MA6. No inter-batch approval.
+- Next: finish MA5 paired measurements and native differential tests. Four isolated candidate patches and their harness are preserved; see MA5/README.md. Compare zero-window, request-window, and media limits separately. Continue to MA6 without an approval gate.
 - Publish only to audit/dot by connector, verifying exact author and committer and expected-parent non-force fast-forward.

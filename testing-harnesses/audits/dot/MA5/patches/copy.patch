@@ -1,0 +1,27 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..f97a9ee 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -10043,6 +10043,22 @@ func infCopy(out, dict []byte, op, dist, length int) bool {
+ 	s := op - dist
+ 	if dist >= length {
+ 		copy(out[op:op+length], out[s:s+length])
++	} else if length >= 32 && dist == 1 {
++		dst := out[op : op+length]
++		word := uint64(out[s]) * 0x0101010101010101
++		for len(dst) >= 8 {
++			binary.LittleEndian.PutUint64(dst, word)
++			dst = dst[8:]
++		}
++		for i := range dst {
++			dst[i] = byte(word)
++		}
++	} else if dist > 0 && length >= 32 && dist <= length/2 {
++		dst := out[op : op+length]
++		n := copy(dst, out[s:op])
++		for n < len(dst) {
++			n += copy(dst[n:], dst[:n])
++		}
+ 	} else {
+ 		for i := range length {
+ 			out[op+i] = out[s+i]

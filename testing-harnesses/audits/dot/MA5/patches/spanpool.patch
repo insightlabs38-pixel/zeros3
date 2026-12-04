@@ -1,0 +1,31 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..a9c36b8 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -9676,9 +9676,25 @@ func (st *packState) decodeSpan(sum [32]byte, loc packLoc, b packBlocks, off, en
+ 	lo, _ := b.blockSpan(first, loc.logical)
+ 	_, hi := b.blockSpan(last, loc.logical)
+ 	out := make([]byte, hi-lo)
++	// A native block copies its output into out before returning. Its
++	// history is private to this synchronous span, never retained by out.
++	var wp *[]byte
+ 	for i := first; i <= last; i++ {
+ 		blo, bhi := b.blockSpan(i, loc.logical)
+-		if err := b.decodeBlock(i, payload[b.offs[i]-p0:b.offs[i]-p0+int(b.lens[i]&^packBlockRaw)], dict, out[blo-lo:bhi-lo], true, nil); err != nil {
++		var win []byte
++		if b.coder == packCoderLZRC && b.lens[i]&packBlockRaw == 0 {
++			if wp == nil {
++				wp, _ = lzrcWindows.Get().(*[]byte)
++				if wp == nil {
++					wp = new([]byte)
++				}
++				defer lzrcWindows.Put(wp)
++			}
++			n := len(dict.data) + bhi - blo
++			win = slices.Grow((*wp)[:0], n)[:n]
++			*wp = win
++		}
++		if err := b.decodeBlock(i, payload[b.offs[i]-p0:b.offs[i]-p0+int(b.lens[i]&^packBlockRaw)], dict, out[blo-lo:bhi-lo], true, win); err != nil {
+ 			return nil, 0, fmt.Errorf("pack: chunk %x: %w", sum, err)
+ 		}
+ 	}
