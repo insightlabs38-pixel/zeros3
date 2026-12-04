@@ -42,3 +42,17 @@ reopened) are drained CDC-only for the time series. After every drain, every cur
 every retained history version of every key the trace touched is read in full and hashed against both its manifest
 and the state the trace implies (prune keep-last 2, deletes archive the current version).
 Per-family cost map: the same lanes on the trace filtered to one family group in a store of its own.
+
+## Holdout as fetched
+Every listed version was fetched (no skips). The swc-node binaries are about 10.7 MB each, not the ~50 MB HOLDOUT.md
+expected, so the windowed encoder path above 32 MiB was not exercised.
+
+## Exploratory arms (after the holdout; not frozen rules)
+- Exclusion (F19-009): one in-process `AuthorityOptimize` on a copy of each split's `cdc` final store with the CLI's
+  default optimize policy (mixed profile, order newest, depth 2, bases 2, 4 candidates, region discovery,
+  localities 0,32,256), unscoped, scoped to every trace family (DF27 `scopes`), or scoped without the families whose
+  every content-changing overwrite scored below 0.05 at arrival (code/excl_scopes.py). Then the CDC-only drain and
+  the full read-back. Holdout repeated three times, dev twice (optimize only for the repeats).
+- Repair (F19-003): each split's `epoch` final store copied, `authority revert -all`, then the full drain and
+  read-back. These lane stores had not been gc'd, so the CDC chunks were still present and revert took 0.07 CPU-s;
+  after a gc it would re-materialize CDC from the body records (not measured).

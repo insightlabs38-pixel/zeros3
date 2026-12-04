@@ -1,9 +1,9 @@
 # F19 state
 
 - Batch: F19 Write-Time Representation Architecture and Ingest-to-Optimize Economics
-- State: **active** (claimed 2026-12-04T06:32Z)
+- State: **closed: NEGATIVE_WITH_EVIDENCE** (claimed 2026-12-04T06:32Z, closed about 07:25Z)
 - Run token: 9a0594a2b6d0ec83c5273e347580e577
-- Lease-until: see the newest F19 commit body (45 min, renewed at checkpoints)
+- Lease: released by the close commit (no Lease-until line)
 - Audit branch tip at claim: 0639bd8 (F18 close: COMPLETE)
 - Predecessor: F18 closed COMPLETE at 0639bd8 (terminal close verified on remote)
 - Primary source pin: 195bb29 (DF32 close, DF32_EFFECTIVE, closed 06:27Z today); tested engine 923d85a
@@ -16,8 +16,8 @@
   no automation; owner away.
 
 ## Next step
-Post-holdout exploratory arm (labelled as such): exclude gate-settled families from the deferred pass on the
-holdout and dev cdc stores; then FINDINGS, DECISIONS, HANDOFF, README, REPRODUCE and the close.
+None in F19 (closed). Left for others: HANDOFF.tsv (F19-H01 owner decision on F8-002; F19-H02 re-plan from CDC;
+F19-H03 confirm the settled-family exclusion on a fresh holdout; F19-H04..H07).
 
 ## Progress
 - 2026-12-04T06:32Z: claim.
@@ -50,6 +50,15 @@ holdout and dev cdc stores; then FINDINGS, DECISIONS, HANDOFF, README, REPRODUCE
   HIGH still reproduces (restored store copy reads 2 of 6 acknowledged objects as missing after the original's
   prune and remote collect); F14-001 and F8-001 (CRITICAL) stay fixed (collect refuses, deletes nothing).
 
+- 07:17Z: exploratory arms after the holdout (labelled as such). Exclusion (code/run_excl.sh): leaving the
+  gate-settled families (holdout rnd/, small/, swc-node/) out of one deferred optimize pass: 0.84x CPU (3 runs
+  each), same plan and final bytes (= Sopt), reads exact; dev (rnd/, small/ only): no saving, identical bytes.
+  Repair (code/run_repair.sh): authority revert -all on the epoch stores, then optimize: both end at Sopt
+  (dev 43.88 -> 40.46 MB), reads exact. Plans: incremental states plan 47-77% more bytes than from CDC on
+  esb-elf, ng-mjs, pdfw-js (re-root), 4-11% fewer on ts-js and esb-elf without pruning.
+- 07:25Z: FINDINGS (F19-001..013), IDEAS (I001..I015), DECISIONS, HANDOFF (H01..H08), README, REPRODUCE, METHOD
+  addendum written; close.
+
 ## Decisions made while the owner was away
 - Holdout candidates chosen on dev: gated arrival reverse delta (cheap capture) and gated re-root (near-full
   capture); epoch (DF27 analog) as the eager control; fwd dropped (it delta-codes the current version and gains
@@ -61,3 +70,13 @@ holdout and dev cdc stores; then FINDINGS, DECISIONS, HANDOFF, README, REPRODUCE
   latency is reported separately (what an inline design would add to the acknowledgement).
 - Primary baseline 195bb29 (DF32 close), the newest closed development batch; it closed four minutes before the
   F19 launch, so the prompt's "DF32 active" secondary-control instruction is satisfied by using DF32 itself.
+- Verdict NEGATIVE_WITH_EVIDENCE: the core hypothesis (write-time representation avoids later work) is refuted
+  with a frozen rule (H2); capture at arrival is partial (H1 PASS); inline publication is refuted by latency. The
+  positive results (exclusion by arrival verdict, lock-in and its repair) are reported but do not change the
+  answer to the core question.
+- Exclusion and repair arms ran after the holdout; the exclusion rule was fixed before running either split but
+  chosen after seeing H4, so F19-009 is PROBABLE, not CONFIRMED.
+- Not run: compression at arrival (orthogonal to the delta benefit, IDEAS I012); in-process peak RSS of the lanes
+  (drains record maxrss); crash cut points of a deferred arrival worker (no worker was built).
+- Stopped here rather than building settled-content bookkeeping or the optimizer's second search start: both are
+  engine changes for a development batch (HANDOFF), and F19's soft budget was reached.

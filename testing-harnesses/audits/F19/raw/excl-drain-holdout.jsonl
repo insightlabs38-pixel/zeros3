@@ -1,0 +1,66 @@
+{"phase": "start", "alloc": 80871424, "label": "unscoped", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.0489309869999488, "cpu_s": 0.08046, "maxrss_kb": 25896, "alloc": 74002432, "label": "unscoped", "mode": "noopt"}
+{"phase": "repack", "rc": 0, "wall_s": 0.461333642000227, "cpu_s": 1.031788, "maxrss_kb": 52488, "alloc": 57286656, "label": "unscoped", "mode": "noopt"}
+{"phase": "compact", "rc": 0, "wall_s": 0.0634649180001361, "cpu_s": 0.140501, "maxrss_kb": 52488, "alloc": 57286656, "label": "unscoped", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.04253154500020173, "cpu_s": 0.0829319999999999, "maxrss_kb": 52488, "alloc": 57286656, "label": "unscoped", "mode": "noopt"}
+{"phase": "verify", "rc": 0, "wall_s": 0.17852995300017938, "cpu_s": 0.4414720000000001, "maxrss_kb": 52488, "alloc": 57286656, "verify_tail": ["result           OK"], "label": "unscoped", "mode": "noopt"}
+{"bytes":10671552,"cpu_s":0.12397000000000001,"fam":"swc-node","kind":"F19_READ","label":"unscoped:noopt","max_wall_s":0.06523496,"mismatch":0,"objects":1,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.06523496}
+{"bytes":21326648,"cpu_s":0.146759,"fam":"swc-node","kind":"F19_READ","label":"unscoped:noopt","max_wall_s":0.049073085,"mismatch":0,"objects":2,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.075386514}
+{"bytes":8388608,"cpu_s":0.0436109999999999,"fam":"rnd","kind":"F19_READ","label":"unscoped:noopt","max_wall_s":0.008973608,"mismatch":0,"objects":8,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.026828453000000002}
+{"bytes":808803,"cpu_s":0.004448000000000063,"fam":"ng-mjs","kind":"F19_READ","label":"unscoped:noopt","max_wall_s":0.001181137,"mismatch":0,"objects":6,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.004031342}
+{"bytes":334249,"cpu_s":0.0010089999999999821,"fam":"e2c-json","kind":"F19_READ","label":"unscoped:noopt","max_wall_s":0.000175518,"mismatch":0,"objects":10,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.000760809}
+{"bytes":524288,"cpu_s":0.007955999999999883,"fam":"small","kind":"F19_READ","label":"unscoped:noopt","max_wall_s":0.000354667,"mismatch":0,"objects":128,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.004345805999999998}
+{"bytes":1455243,"cpu_s":0.0021399999999999753,"fam":"tgz","kind":"F19_READ","label":"unscoped:noopt","max_wall_s":0.001736962,"mismatch":0,"objects":4,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.002135346}
+{"bytes":135095,"cpu_s":0.001686999999999994,"fam":"ng-mjs","kind":"F19_READ","label":"unscoped:noopt","max_wall_s":0.000969482,"mismatch":0,"objects":1,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.000969482}
+{"bytes":367143,"cpu_s":0.0007379999999999054,"fam":"e2c-json","kind":"F19_READ","label":"unscoped:noopt","max_wall_s":0.000119584,"mismatch":0,"objects":11,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.0007356819999999999}
+{"bytes":13084820,"cpu_s":0.08989099999999695,"fam":"npmB","kind":"F19_READ","label":"unscoped:noopt","max_wall_s":0.004604971,"mismatch":0,"objects":3527,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.07956440099999963}
+{"bytes":4360716,"cpu_s":0.03257700000000002,"fam":"pdfw-js","kind":"F19_READ","label":"unscoped:noopt","max_wall_s":0.013374517,"mismatch":0,"objects":2,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.020623787}
+{"bytes":524288,"cpu_s":0.004179999999999566,"fam":"small","kind":"F19_READ","label":"unscoped:noopt","max_wall_s":0.000414156,"mismatch":0,"objects":128,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.002589584}
+{"bytes":18861,"cpu_s":0.00011499999999986521,"fam":"npmB","kind":"F19_READ","label":"unscoped:noopt","max_wall_s":0.000066536,"mismatch":0,"objects":2,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.000113875}
+{"bytes":8388608,"cpu_s":0.036706999999999934,"fam":"rnd","kind":"F19_READ","label":"unscoped:noopt","max_wall_s":0.004987934,"mismatch":0,"objects":8,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.024130359999999997}
+{"bytes":2161149,"cpu_s":0.017115999999999965,"fam":"pdfw-js","kind":"F19_READ","label":"unscoped:noopt","max_wall_s":0.007635495,"mismatch":0,"objects":1,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.007635495}
+{"phase": "readtest", "rc": 0, "wall_s": 0.45169777399996747, "tail": ["PASS"], "label": "unscoped", "mode": "noopt"}
+{"phase": "start", "alloc": 80871424, "label": "all", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.04137165099973572, "cpu_s": 0.07331399999999993, "maxrss_kb": 26716, "alloc": 74002432, "label": "all", "mode": "noopt"}
+{"phase": "repack", "rc": 0, "wall_s": 0.47328578099995866, "cpu_s": 1.044746, "maxrss_kb": 57988, "alloc": 57286656, "label": "all", "mode": "noopt"}
+{"phase": "compact", "rc": 0, "wall_s": 0.06810012999994797, "cpu_s": 0.15650999999999993, "maxrss_kb": 57988, "alloc": 57286656, "label": "all", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.04002005400025155, "cpu_s": 0.0846070000000001, "maxrss_kb": 57988, "alloc": 57286656, "label": "all", "mode": "noopt"}
+{"phase": "verify", "rc": 0, "wall_s": 0.21083323800030485, "cpu_s": 0.505373, "maxrss_kb": 57988, "alloc": 57286656, "verify_tail": ["result           OK"], "label": "all", "mode": "noopt"}
+{"bytes":21326648,"cpu_s":0.10092400000000001,"fam":"swc-node","kind":"F19_READ","label":"all:noopt","max_wall_s":0.031218176,"mismatch":0,"objects":2,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.054604528}
+{"bytes":334249,"cpu_s":0.0015959999999999863,"fam":"e2c-json","kind":"F19_READ","label":"all:noopt","max_wall_s":0.000266756,"mismatch":0,"objects":10,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.000988898}
+{"bytes":13084820,"cpu_s":0.104605,"fam":"npmB","kind":"F19_READ","label":"all:noopt","max_wall_s":0.005070462,"mismatch":0,"objects":3527,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.08543127699999994}
+{"bytes":18861,"cpu_s":0.00011700000000003374,"fam":"npmB","kind":"F19_READ","label":"all:noopt","max_wall_s":0.000065525,"mismatch":0,"objects":2,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.000125886}
+{"bytes":524288,"cpu_s":0.00469199999999945,"fam":"small","kind":"F19_READ","label":"all:noopt","max_wall_s":0.000914482,"mismatch":0,"objects":128,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.0035603349999999995}
+{"bytes":10671552,"cpu_s":0.112753,"fam":"swc-node","kind":"F19_READ","label":"all:noopt","max_wall_s":0.065415545,"mismatch":0,"objects":1,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.065415545}
+{"bytes":8388608,"cpu_s":0.02683000000000002,"fam":"rnd","kind":"F19_READ","label":"all:noopt","max_wall_s":0.004528114,"mismatch":0,"objects":8,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.018966301999999997}
+{"bytes":1455243,"cpu_s":0.009483999999999937,"fam":"tgz","kind":"F19_READ","label":"all:noopt","max_wall_s":0.004348833,"mismatch":0,"objects":4,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.004875466}
+{"bytes":135095,"cpu_s":0.0017420000000000213,"fam":"ng-mjs","kind":"F19_READ","label":"all:noopt","max_wall_s":0.000740455,"mismatch":0,"objects":1,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.000740455}
+{"bytes":808803,"cpu_s":0.005328000000000055,"fam":"ng-mjs","kind":"F19_READ","label":"all:noopt","max_wall_s":0.001012853,"mismatch":0,"objects":6,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.003295769}
+{"bytes":367143,"cpu_s":0.003516999999999937,"fam":"e2c-json","kind":"F19_READ","label":"all:noopt","max_wall_s":0.000296071,"mismatch":0,"objects":11,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.001221156}
+{"bytes":524288,"cpu_s":0.00812200000000049,"fam":"small","kind":"F19_READ","label":"all:noopt","max_wall_s":0.000295369,"mismatch":0,"objects":128,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.0056362370000000005}
+{"bytes":8388608,"cpu_s":0.05702699999999988,"fam":"rnd","kind":"F19_READ","label":"all:noopt","max_wall_s":0.008195943,"mismatch":0,"objects":8,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.037625337}
+{"bytes":2161149,"cpu_s":0.018110999999999988,"fam":"pdfw-js","kind":"F19_READ","label":"all:noopt","max_wall_s":0.008185217,"mismatch":0,"objects":1,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.008185217}
+{"bytes":4360716,"cpu_s":0.04672200000000004,"fam":"pdfw-js","kind":"F19_READ","label":"all:noopt","max_wall_s":0.018926321,"mismatch":0,"objects":2,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.028986117}
+{"phase": "readtest", "rc": 0, "wall_s": 0.4794819930002632, "tail": ["PASS"], "label": "all", "mode": "noopt"}
+{"phase": "start", "alloc": 80871424, "label": "excl", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.04036657300002844, "cpu_s": 0.06862499999999988, "maxrss_kb": 26332, "alloc": 74002432, "label": "excl", "mode": "noopt"}
+{"phase": "repack", "rc": 0, "wall_s": 0.4939244699999108, "cpu_s": 1.063768, "maxrss_kb": 68076, "alloc": 57286656, "label": "excl", "mode": "noopt"}
+{"phase": "compact", "rc": 0, "wall_s": 0.08490656799995122, "cpu_s": 0.17117499999999997, "maxrss_kb": 68076, "alloc": 57286656, "label": "excl", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.0542149400002927, "cpu_s": 0.10549700000000006, "maxrss_kb": 68076, "alloc": 57286656, "label": "excl", "mode": "noopt"}
+{"phase": "verify", "rc": 0, "wall_s": 0.21401605699975335, "cpu_s": 0.5260119999999999, "maxrss_kb": 68076, "alloc": 57286656, "verify_tail": ["result           OK"], "label": "excl", "mode": "noopt"}
+{"bytes":13084820,"cpu_s":0.0986359999999959,"fam":"npmB","kind":"F19_READ","label":"excl:noopt","max_wall_s":0.006156627,"mismatch":0,"objects":3527,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.08143241000000004}
+{"bytes":2161149,"cpu_s":0.016490999999999978,"fam":"pdfw-js","kind":"F19_READ","label":"excl:noopt","max_wall_s":0.007304365,"mismatch":0,"objects":1,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.007304365}
+{"bytes":21326648,"cpu_s":0.192467,"fam":"swc-node","kind":"F19_READ","label":"excl:noopt","max_wall_s":0.051479075,"mismatch":0,"objects":2,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.09514273300000001}
+{"bytes":8388608,"cpu_s":0.015182000000000029,"fam":"rnd","kind":"F19_READ","label":"excl:noopt","max_wall_s":0.002869047,"mismatch":0,"objects":8,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.014871813}
+{"bytes":1455243,"cpu_s":0.003815999999999986,"fam":"tgz","kind":"F19_READ","label":"excl:noopt","max_wall_s":0.002343885,"mismatch":0,"objects":4,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.0028792040000000002}
+{"bytes":808803,"cpu_s":0.004958000000000129,"fam":"ng-mjs","kind":"F19_READ","label":"excl:noopt","max_wall_s":0.00156786,"mismatch":0,"objects":6,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.004051427999999999}
+{"bytes":367143,"cpu_s":0.0008329999999999727,"fam":"e2c-json","kind":"F19_READ","label":"excl:noopt","max_wall_s":0.000144264,"mismatch":0,"objects":11,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.0008269250000000001}
+{"bytes":135095,"cpu_s":0.0015939999999999843,"fam":"ng-mjs","kind":"F19_READ","label":"excl:noopt","max_wall_s":0.000985243,"mismatch":0,"objects":1,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.000985243}
+{"bytes":18861,"cpu_s":0.0000940000000000385,"fam":"npmB","kind":"F19_READ","label":"excl:noopt","max_wall_s":0.000066987,"mismatch":0,"objects":2,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.000093617}
+{"bytes":10671552,"cpu_s":0.183003,"fam":"swc-node","kind":"F19_READ","label":"excl:noopt","max_wall_s":0.095963596,"mismatch":0,"objects":1,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.095963596}
+{"bytes":8388608,"cpu_s":0.04788099999999995,"fam":"rnd","kind":"F19_READ","label":"excl:noopt","max_wall_s":0.005212922,"mismatch":0,"objects":8,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.026274026000000002}
+{"bytes":334249,"cpu_s":0.0007329999999998726,"fam":"e2c-json","kind":"F19_READ","label":"excl:noopt","max_wall_s":0.000149373,"mismatch":0,"objects":10,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.0007296910000000001}
+{"bytes":524288,"cpu_s":0.0032530000000005645,"fam":"small","kind":"F19_READ","label":"excl:noopt","max_wall_s":0.000495058,"mismatch":0,"objects":128,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.0023610890000000002}
+{"bytes":524288,"cpu_s":0.006838999999999366,"fam":"small","kind":"F19_READ","label":"excl:noopt","max_wall_s":0.000117332,"mismatch":0,"objects":128,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.0036178209999999985}
+{"bytes":4360716,"cpu_s":0.032083999999999946,"fam":"pdfw-js","kind":"F19_READ","label":"excl:noopt","max_wall_s":0.012660138,"mismatch":0,"objects":2,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.019963695}
+{"phase": "readtest", "rc": 0, "wall_s": 0.5035290220002935, "tail": ["PASS"], "label": "excl", "mode": "noopt"}
