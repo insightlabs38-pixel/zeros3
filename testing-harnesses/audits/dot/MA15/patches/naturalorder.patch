@@ -1,0 +1,31 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -28815,11 +28815,12 @@
+ // through neighbouring records instead of seeking.
+ func (s *Store) checkChunksParallel(tbl *digestTable, deep bool) []chunkFailure {
+ 	n := tbl.len()
+-	order := make([]uint32, n)
+-	for i := range order {
+-		order[i] = uint32(i)
+-	}
++	var order []uint32
+ 	if deep && n > 1 {
++		order = make([]uint32, n)
++		for i := range order {
++			order[i] = uint32(i)
++		}
+ 		type pos struct {
+ 			pack uint32
+ 			off  uint64
+@@ -28843,7 +28844,10 @@
+ 	}
+ 	parallelForState(n, maintWorkers(), block, func() *packHandles { return &packHandles{} }, (*packHandles).close,
+ 		func(h *packHandles, k int) {
+-			i := order[k]
++			i := uint32(k)
++			if order != nil {
++				i = order[k]
++			}
+ 			if kind, detail := s.checkChunk(tbl.keys[i], tbl.lens[i], deep, h); kind != "" {
+ 				mu.Lock()
+ 				bad = append(bad, chunkFailure{i, kind, detail})

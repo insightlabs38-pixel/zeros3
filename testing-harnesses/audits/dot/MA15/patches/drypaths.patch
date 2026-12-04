@@ -1,0 +1,24 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -29824,7 +29824,9 @@
+ 		}
+ 		res.ChunksUnreachable++
+ 		res.ReclaimablePayloadBytes += info.Size()
+-		unreachableChunkPaths = append(unreachableChunkPaths, path)
++		if apply {
++			unreachableChunkPaths = append(unreachableChunkPaths, path)
++		}
+ 		return nil
+ 	})
+ 	if scanErr != nil && !os.IsNotExist(scanErr) {
+@@ -29852,7 +29854,9 @@
+ 		}
+ 		res.ManifestsUnreachable++
+ 		res.ReclaimablePayloadBytes += info.Size()
+-		unreachableManifestPaths = append(unreachableManifestPaths, path)
++		if apply {
++			unreachableManifestPaths = append(unreachableManifestPaths, path)
++		}
+ 		return nil
+ 	})
+ 	if scanErr != nil && !os.IsNotExist(scanErr) {

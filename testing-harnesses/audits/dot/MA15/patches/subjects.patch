@@ -1,0 +1,44 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -28505,9 +28505,9 @@
+ 	for _, snap := range validSnaps {
+ 		for _, se := range snap.Entries {
+ 			res.SnapshotRootCount++
+-			subject := "snapshot:" + snap.SnapshotID + ":" + se.Key
+ 			sum, herr := decodeHexSHA256(se.ManifestSHA256)
+ 			if herr != nil {
++				subject := "snapshot:" + snap.SnapshotID + ":" + se.Key
+ 				issues = append(issues, VerifyIssue{Kind: "invalid", Subject: subject, Detail: "snapshot entry has a malformed manifest sha256: " + herr.Error()})
+ 				steps = append(steps, reachStep{kind: stepIssue, aux: int32(len(issues) - 1)})
+ 				continue
+@@ -28666,7 +28666,6 @@
+ 				// A snapshot entry counts as a root where it was enumerated (above).
+ 				ui := st.aux
+ 				v := verdicts[ui]
+-				subject := st.subject()
+ 				var cachedSHA [32]byte // a manifest that could not be read has no digest to match
+ 				why := func() string {
+ 					if len(v.issues) > 0 {
+@@ -28676,8 +28675,11 @@
+ 				}
+ 				if !seenManifest[ui] {
+ 					seenManifest[ui] = true
+-					for _, iss := range v.issues {
+-						res.addIssue(iss.Kind, subject, iss.Detail)
++					if len(v.issues) > 0 {
++						subject := st.subject()
++						for _, iss := range v.issues {
++							res.addIssue(iss.Kind, subject, iss.Detail)
++						}
+ 					}
+ 					if !v.loaded {
+ 						if o.cur != nil && st.scope == scopeCurrent {
+@@ -28691,7 +28693,7 @@
+ 					cachedSHA = v.sha
+ 				}
+ 				if cachedSHA != st.sha {
+-					res.addIssue("corrupt", subject, "manifest file sha256 does not match this root's recorded reference")
++					res.addIssue("corrupt", st.subject(), "manifest file sha256 does not match this root's recorded reference")
+ 					if o.cur != nil && st.scope == scopeCurrent {
+ 						o.cur(st.bucket, st.key, st.size, nil, "manifest "+st.uuid+" hash mismatch")
+ 					}

@@ -1,0 +1,46 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -28940,12 +28940,18 @@
+ // put records sum with length; a repeated digest takes the latest length, the
+ // way assignment to the map it replaces did.
+ func (t *digestTable) put(sum [32]byte, length int64) {
+-	if 2*(len(t.keys)+1) > len(t.slots) {
+-		t.grow()
+-	}
+ 	for h := t.hash(&sum) & t.mask; ; h = (h + 1) & t.mask {
+ 		p := t.slots[h]
+ 		if p == 0 {
++			// The probe just proved absence. A duplicate must never grow
++			// the table simply because its current load is one half.
++			if 2*(len(t.keys)+1) > len(t.slots) {
++				t.grow()
++				h = t.hash(&sum) & t.mask
++				for t.slots[h] != 0 {
++					h = (h + 1) & t.mask
++				}
++			}
+ 			t.keys, t.lens = append(t.keys, sum), append(t.lens, length)
+ 			t.slots[h] = uint32(len(t.keys))
+ 			return
+@@ -28960,12 +28966,18 @@
+ // add records sum with length unless it is present, and returns its position
+ // and whether it was new.
+ func (t *digestTable) add(sum [32]byte, length int64) (int, bool) {
+-	if 2*(len(t.keys)+1) > len(t.slots) {
+-		t.grow()
+-	}
+ 	for h := t.hash(&sum) & t.mask; ; h = (h + 1) & t.mask {
+ 		p := t.slots[h]
+ 		if p == 0 {
++			// The probe just proved absence. A duplicate must never grow
++			// the table simply because its current load is one half.
++			if 2*(len(t.keys)+1) > len(t.slots) {
++				t.grow()
++				h = t.hash(&sum) & t.mask
++				for t.slots[h] != 0 {
++					h = (h + 1) & t.mask
++				}
++			}
+ 			t.keys, t.lens = append(t.keys, sum), append(t.lens, length)
+ 			t.slots[h] = uint32(len(t.keys))
+ 			return len(t.keys) - 1, true

@@ -1,0 +1,95 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -28450,25 +28450,34 @@
+ 	var steps []reachStep
+ 	var ups []*multipartUpload // multipart steps point here
+ 	var issues []VerifyIssue   // so do issue steps
+-	var curObjs []namespaceObject
+-	if o.mark != nil {
+-		curObjs, err = s.collectObjects(o.mark.ep.objs)
+-	} else {
+-		curObjs, err = s.snapshotNamespace()
+-	}
+-	if err != nil {
+-		return reachabilityResult{}, err
+-	}
+-	if obs != nil {
+-		sort.Slice(curObjs, func(i, j int) bool {
+-			return cmp.Or(cmp.Compare(curObjs[i].bucket, curObjs[j].bucket), cmp.Compare(curObjs[i].key, curObjs[j].key)) < 0
+-		})
+-	}
+-	steps = make([]reachStep, 0, len(curObjs))
+-	for _, o := range curObjs {
+-		steps = append(steps, reachStep{kind: stepManifest, scope: scopeCurrent, bucket: o.bucket, key: o.key, uuid: o.entry.manifestUUID, sha: o.entry.manifestSHA256, size: o.entry.size})
+-	}
+-	curObjs = nil
++	covered := false
++	if o.mark == nil && obs == nil {
++		steps, covered, err = s.reachCurrentSteps()
++		if err != nil {
++			return reachabilityResult{}, err
++		}
++	}
++	if !covered {
++		var curObjs []namespaceObject
++		if o.mark != nil {
++			curObjs, err = s.collectObjects(o.mark.ep.objs)
++		} else {
++			curObjs, err = s.snapshotNamespace()
++		}
++		if err != nil {
++			return reachabilityResult{}, err
++		}
++		if obs != nil {
++			sort.Slice(curObjs, func(i, j int) bool {
++				return cmp.Or(cmp.Compare(curObjs[i].bucket, curObjs[j].bucket), cmp.Compare(curObjs[i].key, curObjs[j].key)) < 0
++			})
++		}
++		steps = make([]reachStep, 0, len(curObjs))
++		for _, o := range curObjs {
++			steps = append(steps, reachStep{kind: stepManifest, scope: scopeCurrent, bucket: o.bucket, key: o.key, uuid: o.entry.manifestUUID, sha: o.entry.manifestSHA256, size: o.entry.size})
++		}
++		curObjs = nil
++	}
+ 	var uploads []*multipartUpload
+ 	if o.mark != nil {
+ 		for _, r := range o.mark.mans {
+@@ -28767,6 +28776,38 @@
+ 		res.manTbl.put(sha, 0)
+ 	}
+ 	return res, nil
++}
++
++// reachCurrentSteps flattens the common offline view directly. Bucket counts
++// are capacity hints sampled under the same lock as the lease, never proof of
++// membership. Large views use the existing staged path.
++func (s *Store) reachCurrentSteps() ([]reachStep, bool, error) {
++	const maxHint = 262144
++	s.mu.Lock()
++	n := 0
++	for _, b := range s.buckets {
++		if b.count > maxHint-n {
++			s.mu.Unlock()
++			return nil, false, nil
++		}
++		n += max(b.count, 0)
++	}
++	v, release, err := s.nsObjectView("")
++	s.mu.Unlock()
++	if err != nil {
++		return nil, true, err
++	}
++	defer release()
++	out := make([]reachStep, 0, n)
++	for v.next() {
++		e, err := v.value()
++		if err != nil {
++			return nil, true, s.nsFailed(err)
++		}
++		bucket, key, _ := strings.Cut(string(v.key), "\x00")
++		out = append(out, reachStep{kind: stepManifest, scope: scopeCurrent, bucket: bucket, key: key, uuid: e.manifestUUID, sha: e.manifestSHA256, size: e.size})
++	}
++	return out, true, s.nsFailed(v.err)
+ }
+ 
+ // chunkFailure is one referenced digest that failed its existence or integrity check.

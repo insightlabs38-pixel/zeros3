@@ -1,0 +1,74 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -28603,20 +28603,20 @@
+ 		res.authRoots = make(map[[32]byte]bool)
+ 		res.directChunks = newDigestTable(1024)
+ 	}
++	add := func(sum [32]byte, length int64, direct bool) {
++		tbl.put(sum, length)
++		if direct && res.directChunks != nil {
++			res.directChunks.put(sum, length)
++		}
++	}
+ 	want := func(scope rootScope, bucket, key string, m *reachManifest, refs []chunkRef, direct bool) {
+-		add := func(sum [32]byte, length int64) {
+-			tbl.put(sum, length)
+-			if direct && res.directChunks != nil {
+-				res.directChunks.put(sum, length)
+-			}
+-		}
+ 		if m != nil {
+ 			for i := range m.ends {
+ 				prev := int64(0)
+ 				if i > 0 {
+ 					prev = m.ends[i-1]
+ 				}
+-				add([32]byte(m.sums[i*32:i*32+32]), m.ends[i]-prev)
++				add([32]byte(m.sums[i*32:i*32+32]), m.ends[i]-prev, direct)
+ 			}
+ 			if obs != nil {
+ 				obs(scope, bucket, key, m.chunkRefs())
+@@ -28625,7 +28625,7 @@
+ 		}
+ 		for _, c := range refs {
+ 			if d, herr := decodeHexSHA256(c.SHA256); herr == nil {
+-				add(d, c.Length)
++				add(d, c.Length, direct)
+ 			}
+ 		}
+ 		if obs != nil {
+@@ -28644,16 +28644,30 @@
+ 				for _, pn := range slices.Sorted(maps.Keys(up.parts)) {
+ 					p := up.parts[pn]
+ 					res.MultipartRootCount++
+-					subject := fmt.Sprintf("multipart:%s/part%d", up.uploadID, p.partNumber)
++					// Fold validated digests directly into the live sets. An
++					// observer still owns a separate ordered slice, as before.
+ 					valid := p.chunks[:0:0]
++					if obs != nil && len(p.chunks) > 0 {
++						valid = make([]chunkRef, 0, len(p.chunks))
++					}
++					var subject string
+ 					for i, c := range p.chunks {
+-						if _, herr := decodeHexSHA256(c.SHA256); herr != nil {
++						d, herr := decodeHexSHA256(c.SHA256)
++						if herr != nil {
++							if subject == "" {
++								subject = fmt.Sprintf("multipart:%s/part%d", up.uploadID, p.partNumber)
++							}
+ 							res.addIssue("invalid", subject, fmt.Sprintf("part chunk %d has a malformed sha256: %s", i, c.SHA256))
+ 							continue
+ 						}
+-						valid = append(valid, c)
++						add(d, c.Length, true)
++						if obs != nil {
++							valid = append(valid, c)
++						}
+ 					}
+-					want(scopeMultipart, up.bucket, up.key, nil, valid, true)
++					if obs != nil {
++						obs(scopeMultipart, up.bucket, up.key, valid)
++					}
+ 				}
+ 			case stepManifest:
+ 				switch {

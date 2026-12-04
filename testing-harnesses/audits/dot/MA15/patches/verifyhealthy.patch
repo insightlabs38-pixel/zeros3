@@ -1,0 +1,37 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -29590,18 +29590,20 @@
+ // still found.
+ func (s *Store) verifyWholeObjects(rr *reachabilityResult, res *VerifyResult) {
+ 	uuids := slices.Sorted(maps.Keys(rr.manifests))
+-	bad := make([]bool, rr.tbl.len())
+-	for _, i := range rr.invalidChunks {
+-		bad[i] = true
++	var bad []bool
++	if len(rr.invalidChunks) != 0 {
++		bad = make([]bool, rr.tbl.len())
++		for _, i := range rr.invalidChunks {
++			bad[i] = true
++		}
+ 	}
+ 	found := make([][]VerifyIssue, len(uuids))
+ 	parallelForState(len(uuids), maintWorkers(), 4, func() *packHandles { return &packHandles{} }, (*packHandles).close,
+ 		func(h *packHandles, k int) {
+ 			id := uuids[k]
+ 			m := rr.manifests[id]
+-			subject := "manifest " + id
+ 			add := func(kind, detail string) {
+-				found[k] = append(found[k], VerifyIssue{Kind: kind, Subject: subject, Detail: detail})
++				found[k] = append(found[k], VerifyIssue{Kind: kind, Subject: "manifest " + id, Detail: detail})
+ 			}
+ 			if testHook != nil {
+ 				fireTestHook(hookVerifyWholeObj)
+@@ -29613,7 +29615,7 @@
+ 			}
+ 			n := len(m.ends)
+ 			for i := 0; i < n; i++ {
+-				if idx := rr.tbl.find([32]byte(m.sums[i*32 : i*32+32])); idx < 0 || bad[idx] {
++				if idx := rr.tbl.find([32]byte(m.sums[i*32 : i*32+32])); idx < 0 || bad != nil && bad[idx] {
+ 					return
+ 				}
+ 			}
