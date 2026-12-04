@@ -1,0 +1,21 @@
+=== RUN   TestLR15EpochReuse
+=== RUN   TestLR15EpochReuse/go/front-insert
+    lr15_disk_test.go:303: EPOCH,go,front-insert,14476,227,227,224,230,1218458,1912832,1143498,1753088,1153659,1155072
+=== RUN   TestLR15EpochReuse/go/sparse-rewrites
+    lr15_disk_test.go:303: EPOCH,go,sparse-rewrites,14476,227,227,175,279,1493273,2322432,1400554,2138112,1412871,1413120
+=== RUN   TestLR15EpochReuse/kube/front-insert
+    lr15_disk_test.go:303: EPOCH,kube,front-insert,16384,268,268,265,271,1452161,2244608,1299964,1921024,1311929,1314816
+=== RUN   TestLR15EpochReuse/kube/sparse-rewrites
+    lr15_disk_test.go:303: EPOCH,kube,sparse-rewrites,16384,268,268,209,327,1761987,2715648,1575463,2326528,1589892,1593344
+=== RUN   TestLR15EpochReuse/python/front-insert
+    lr15_disk_test.go:303: EPOCH,python,front-insert,4768,80,80,78,82,415624,667648,393154,606208,396803,397312
+=== RUN   TestLR15EpochReuse/python/sparse-rewrites
+    lr15_disk_test.go:303: EPOCH,python,sparse-rewrites,4768,80,81,59,102,516605,823296,489047,749568,493576,495616
+--- PASS: TestLR15EpochReuse (1.16s)
+    --- PASS: TestLR15EpochReuse/go/front-insert (0.21s)
+    --- PASS: TestLR15EpochReuse/go/sparse-rewrites (0.21s)
+    --- PASS: TestLR15EpochReuse/kube/front-insert (0.25s)
+    --- PASS: TestLR15EpochReuse/kube/sparse-rewrites (0.25s)
+    --- PASS: TestLR15EpochReuse/python/front-insert (0.07s)
+    --- PASS: TestLR15EpochReuse/python/sparse-rewrites (0.10s)
+PASS

@@ -1,0 +1,59 @@
+=== RUN   TestLR15Disk
+=== RUN   TestLR15Disk/64
+    lr15_disk_test.go:151: OPEN,64,packed-native,459,25659
+    lr15_disk_test.go:151: OPEN,64,packed-gzip,459,11508
+    lr15_disk_test.go:205: DISK,64,native,0,5917,20480,570879,258,22564746
+    lr15_disk_test.go:205: DISK,64,gzip-files,0,5011,16384,470431,258,117029020
+    lr15_disk_test.go:205: DISK,64,packed-native,0,6090,8192,570879,258,18207929
+    lr15_disk_test.go:205: DISK,64,packed-gzip,0,5184,8192,470431,258,110644540
+    lr15_disk_test.go:205: DISK,64,packed-gzip,1,5184,8192,470431,258,119812423
+    lr15_disk_test.go:205: DISK,64,packed-native,1,6090,8192,570879,258,27857394
+    lr15_disk_test.go:205: DISK,64,gzip-files,1,5011,16384,470431,258,116844150
+    lr15_disk_test.go:205: DISK,64,native,1,5917,20480,570879,258,22307098
+    lr15_disk_test.go:205: DISK,64,native,2,5917,20480,570879,258,27303053
+    lr15_disk_test.go:205: DISK,64,gzip-files,2,5011,16384,470431,258,121497274
+    lr15_disk_test.go:205: DISK,64,packed-native,2,6090,8192,570879,258,18501687
+    lr15_disk_test.go:205: DISK,64,packed-gzip,2,5184,8192,470431,258,108583907
+    lr15_disk_test.go:205: DISK,64,packed-gzip,3,5184,8192,470431,258,277509201
+    lr15_disk_test.go:205: DISK,64,packed-native,3,6090,8192,570879,258,20659587
+    lr15_disk_test.go:205: DISK,64,gzip-files,3,5011,16384,470431,258,120705917
+    lr15_disk_test.go:205: DISK,64,native,3,5917,20480,570879,258,24042019
+    lr15_disk_test.go:205: DISK,64,native,4,5917,20480,570879,258,25887108
+    lr15_disk_test.go:205: DISK,64,gzip-files,4,5011,16384,470431,258,114176922
+    lr15_disk_test.go:205: DISK,64,packed-native,4,6090,8192,570879,258,18623477
+    lr15_disk_test.go:205: DISK,64,packed-gzip,4,5184,8192,470431,258,108326203
+    lr15_disk_test.go:241: RESTORE,64,64,e04bf20bb08c5a2adbacc1f011b5a17da9a82858a9c18c26a68d6742d7ae09b6
+--- PASS: TestLR15Disk (1.88s)
+    --- PASS: TestLR15Disk/64 (1.88s)
+=== RUN   TestLR15EpochReuse
+=== RUN   TestLR15EpochReuse/dev/front-insert
+    lr15_disk_test.go:303: EPOCH,dev,front-insert,768,14,14,12,16,78681,131072,42359,73728,43104,45056
+=== RUN   TestLR15EpochReuse/dev/sparse-rewrites
+    lr15_disk_test.go:303: EPOCH,dev,sparse-rewrites,768,14,14,10,18,90092,147456,48477,81920,49310,53248
+--- PASS: TestLR15EpochReuse (0.43s)
+    --- PASS: TestLR15EpochReuse/dev/front-insert (0.22s)
+    --- PASS: TestLR15EpochReuse/dev/sparse-rewrites (0.20s)
+=== RUN   TestLR15Matrix
+=== RUN   TestLR15Matrix/dev/768
+    lr15_matrix_test.go:177: CORPUS,dev,768,227455,40323,14,283,97ecbd7e8177b3237e2b6b97c6066e1903c1febc8a37be94eaa7033f626ed25a
+    lr15_matrix_test.go:220: READ,dev,768,native,0,69765,114688,283,1647083,514,44197864,14236243,69482
+    lr15_matrix_test.go:220: READ,dev,768,speed,0,38686,61440,283,951924,514,254455119,25093805,38403
+    lr15_matrix_test.go:220: READ,dev,768,gzip,0,37382,61440,283,923949,514,561893629,27771153,37099
+    lr15_matrix_test.go:220: READ,dev,768,packed-native,0,70422,73728,940,1647083,514,51403148,15526753,69482
+    lr15_matrix_test.go:220: READ,dev,768,packed-gzip,0,38039,40960,940,923949,514,248476843,23612050,37099
+    lr15_matrix_test.go:220: READ,dev,768,json-block,0,41177,45056,0,3482290,257,3203193401,47740063,40646
+    lr15_matrix_test.go:220: READ,dev,768,json-block,1,41177,45056,0,3482290,257,3196404076,53209665,40646
+    lr15_matrix_test.go:220: READ,dev,768,packed-gzip,1,38039,40960,940,923949,514,255338625,21517785,37099
+    lr15_matrix_test.go:220: READ,dev,768,packed-native,1,70422,73728,940,1647083,514,45882445,14796227,69482
+    lr15_matrix_test.go:220: READ,dev,768,gzip,1,37382,61440,283,923949,514,242850168,27934644,37099
+    lr15_matrix_test.go:220: READ,dev,768,speed,1,38686,61440,283,951924,514,247655717,26616160,38403
+    lr15_matrix_test.go:220: READ,dev,768,native,1,69765,114688,283,1647083,514,42388841,13861322,69482
+    lr15_matrix_test.go:220: READ,dev,768,native,2,69765,114688,283,1647083,514,45224187,13442470,69482
+    lr15_matrix_test.go:220: READ,dev,768,speed,2,38686,61440,283,951924,514,269581087,24993549,38403
+    lr15_matrix_test.go:220: READ,dev,768,gzip,2,37382,61440,283,923949,514,408406818,36046234,37099
+    lr15_matrix_test.go:220: READ,dev,768,packed-native,2,70422,73728,940,1647083,514,59653271,16080545,69482
+    lr15_matrix_test.go:220: READ,dev,768,packed-gzip,2,38039,40960,940,923949,514,282933577,21367493,37099
+    lr15_matrix_test.go:220: READ,dev,768,json-block,2,41177,45056,0,3482290,257,3325504014,45752744,40646
+--- PASS: TestLR15Matrix (18.14s)
+    --- PASS: TestLR15Matrix/dev/768 (18.13s)
+PASS

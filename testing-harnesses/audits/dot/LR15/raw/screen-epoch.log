@@ -1,0 +1,9 @@
+=== RUN   TestLR15EpochReuse
+=== RUN   TestLR15EpochReuse/dev/front-insert
+    lr15_disk_test.go:303: EPOCH,dev,front-insert,768,14,14,12,16,78681,131072,42359,73728,43104,45056
+=== RUN   TestLR15EpochReuse/dev/sparse-rewrites
+    lr15_disk_test.go:303: EPOCH,dev,sparse-rewrites,768,14,14,10,18,90092,147456,48477,81920,49310,53248
+--- PASS: TestLR15EpochReuse (0.06s)
+    --- PASS: TestLR15EpochReuse/dev/front-insert (0.04s)
+    --- PASS: TestLR15EpochReuse/dev/sparse-rewrites (0.02s)
+PASS

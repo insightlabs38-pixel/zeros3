@@ -1,0 +1,28 @@
+=== RUN   TestLR15Disk
+=== RUN   TestLR15Disk/64
+    lr15_disk_test.go:151: OPEN,64,packed-native,459,12388
+    lr15_disk_test.go:151: OPEN,64,packed-gzip,459,4797
+    lr15_disk_test.go:205: DISK,64,native,0,5917,20480,497046,258,3384230
+    lr15_disk_test.go:205: DISK,64,gzip-files,0,4963,16384,407607,258,7970670
+    lr15_disk_test.go:205: DISK,64,packed-native,0,6090,8192,497046,258,2151691
+    lr15_disk_test.go:205: DISK,64,packed-gzip,0,5136,8192,407607,258,6825512
+    lr15_disk_test.go:205: DISK,64,packed-gzip,1,5136,8192,407607,258,8066985
+    lr15_disk_test.go:205: DISK,64,packed-native,1,6090,8192,497046,258,1532602
+    lr15_disk_test.go:205: DISK,64,gzip-files,1,4963,16384,407607,258,7714257
+    lr15_disk_test.go:205: DISK,64,native,1,5917,20480,497046,258,2453477
+    lr15_disk_test.go:205: DISK,64,native,2,5917,20480,497046,258,2740083
+    lr15_disk_test.go:205: DISK,64,gzip-files,2,4963,16384,407607,258,8658536
+    lr15_disk_test.go:205: DISK,64,packed-native,2,6090,8192,497046,258,2089802
+    lr15_disk_test.go:205: DISK,64,packed-gzip,2,5136,8192,407607,258,7086381
+    lr15_disk_test.go:205: DISK,64,packed-gzip,3,5136,8192,407607,258,6169928
+    lr15_disk_test.go:205: DISK,64,packed-native,3,6090,8192,497046,258,1842399
+    lr15_disk_test.go:205: DISK,64,gzip-files,3,4963,16384,407607,258,6934401
+    lr15_disk_test.go:205: DISK,64,native,3,5917,20480,497046,258,2732332
+    lr15_disk_test.go:205: DISK,64,native,4,5917,20480,497046,258,2677869
+    lr15_disk_test.go:205: DISK,64,gzip-files,4,4963,16384,407607,258,8215494
+    lr15_disk_test.go:205: DISK,64,packed-native,4,6090,8192,497046,258,1775579
+    lr15_disk_test.go:205: DISK,64,packed-gzip,4,5136,8192,407607,258,9235523
+    lr15_disk_test.go:241: RESTORE,64,64,a7234f857f17ce2aa1031827face184dc72f90300c41d5a9310a8446e3f1553d
+--- PASS: TestLR15Disk (0.18s)
+    --- PASS: TestLR15Disk/64 (0.18s)
+PASS
