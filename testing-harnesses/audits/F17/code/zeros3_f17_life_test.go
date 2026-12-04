@@ -19,7 +19,7 @@ package main
 // optimize CPU (the space-time integral is summed offline).
 //
 // F17L_CORPUS F17L_MANIFEST F17L_FAMILY F17L_WORK F17L_OUT F17L_SCENARIO=units|series F17L_POLICY=all|unit
-// F17L_KEYS=distinct (versioned families: each version its own key and unit) F17L_DELETE=alternate|oldest
+// F17L_KEYS=distinct (versioned families: each version its own key and unit) F17L_DELETE=alternate|oldest|mask:0101.. (bit i deletes the i-th unit in manifest order)
 // F17L_SCENARIO=rolling F17L_WINDOW=W F17L_EVERY=E (implies distinct keys) F17L_PINFREE=1 F17L_ORACLE=1
 // F17L_PROFILE=mixed F17L_KEEP=K F17L_EVERY=E
 //   go test -tags f17life -run TestF17Life -count=1 -timeout 0 .
@@ -360,7 +360,27 @@ func TestF17Life(t *testing.T) {
 			}
 		})
 		del := map[string]bool{}
+		if m, ok := strings.CutPrefix(os.Getenv("F17L_DELETE"), "mask:"); ok {
+			// stranding screen: bit i deletes the i-th unit in manifest (release) order
+			var order []string
+			for _, o := range objs {
+				if !slices.Contains(order, o.unit) {
+					order = append(order, o.unit)
+				}
+			}
+			if len(m) != len(order) {
+				t.Fatalf("mask has %d bits, family has %d units", len(m), len(order))
+			}
+			for i, u := range order {
+				if m[i] == '1' {
+					del[u] = true
+				}
+			}
+		}
 		for i, u := range ul {
+			if strings.HasPrefix(os.Getenv("F17L_DELETE"), "mask:") {
+				break
+			}
 			switch os.Getenv("F17L_DELETE") {
 			case "oldest": // the first half in sort order (retention of the newest releases)
 				if i < len(ul)/2 {
@@ -403,7 +423,8 @@ func TestF17Life(t *testing.T) {
 		n3 := f17lVerify(t, dir, kept)
 		f17lEmit(t, row(map[string]any{"step": "reoptimized", "alloc": a3, "applied": o3.rep.Applied, "written": o3.rep.Written, "cpu_s": o3.cpu,
 			"cross_unit_deltas": o3.cross, "verified_reads": n3, "planned": o3.rep.Planned, "kinds": o3.kinds, "by_dir": f17lBreak(dir),
-			"current": o3.rep.Current, "oracle": o3.rep.Oracle, "cross": o3.crossKeys}))
+			"current": o3.rep.Current, "oracle": o3.rep.Oracle, "cross": o3.crossKeys, "oracle_parts": o3.rep.OracleParts,
+			"partitions": o3.rep.Partitions, "largest_partition": o3.rep.LargestPartition}))
 		// clairvoyant control: the survivors alone, optimized from scratch with the same policy
 		fresh := filepath.Join(work, fam+"-"+policy+"-fresh")
 		os.RemoveAll(fresh)
@@ -415,7 +436,7 @@ func TestF17Life(t *testing.T) {
 		a4, _ := f17lAlloc(fresh)
 		f17lEmit(t, row(map[string]any{"step": "fresh-survivors", "alloc_cdc": a4c, "alloc": a4, "applied": o4.rep.Applied, "written": o4.rep.Written, "cpu_s": o4.cpu,
 			"cross_unit_deltas": o4.cross, "kinds": o4.kinds, "cross": o4.crossKeys, "by_dir": f17lBreak(fresh), "planned": o4.rep.Planned,
-			"oracle": o4.rep.Oracle}))
+			"oracle": o4.rep.Oracle, "oracle_parts": o4.rep.OracleParts, "partitions": o4.rep.Partitions, "largest_partition": o4.rep.LargestPartition}))
 	case "series":
 		keep, _ := strconv.Atoi(cmp.Or(os.Getenv("F17L_KEEP"), "-1"))
 		every, _ := strconv.Atoi(cmp.Or(os.Getenv("F17L_EVERY"), "1"))

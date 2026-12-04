@@ -103,15 +103,28 @@ func f17Load(t *testing.T, corpus, manifest, spec string) (string, []f17Rec, int
 	defer f.Close()
 	sc := bufio.NewScanner(f)
 	sc.Scan()
+	var rows [][]string
+	for sc.Scan() {
+		if r := strings.Split(sc.Text(), "\t"); want[r[0]] {
+			rows = append(rows, r)
+		}
+	}
+	// size guard (HOLDOUT.md): F17_EVERY_K=k keeps every k-th file in (family, name) order
+	if k, _ := strconv.Atoi(os.Getenv("F17_EVERY_K")); k > 1 {
+		slices.SortFunc(rows, func(a, b []string) int { return cmp.Or(cmp.Compare(a[0], b[0]), cmp.Compare(a[3], b[3])) })
+		var kept [][]string
+		for i, r := range rows {
+			if i%k == 0 {
+				kept = append(kept, r)
+			}
+		}
+		rows = kept
+	}
 	seen := map[[32]byte]bool{}
 	var recs []f17Rec
 	objs := 0
 	var logical int64
-	for sc.Scan() {
-		r := strings.Split(sc.Text(), "\t")
-		if !want[r[0]] {
-			continue
-		}
+	for _, r := range rows {
 		d, err := os.ReadFile(filepath.Join(corpus, r[0], r[3]))
 		if err != nil {
 			t.Fatal(err)
@@ -403,6 +416,13 @@ func TestF17Ctx(t *testing.T) {
 		all[i] = i
 	}
 	switch os.Getenv("F17_MODE") {
+	case "count":
+		var b int64
+		for _, r := range recs {
+			b += int64(len(r.data))
+		}
+		t.Logf("F17COUNT %s objects=%d logical=%d records=%d record_bytes=%d", fam, objs, logical, len(recs), b)
+		return
 	case "matrix":
 		f17Matrix(t, fam, fdir, recs, all, objs, logical)
 	case "eval":

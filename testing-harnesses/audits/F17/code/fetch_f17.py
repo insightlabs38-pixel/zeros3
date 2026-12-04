@@ -26,6 +26,8 @@ def npm_tgz(pkg, ver):
 def wheel(pkg, ver, want=lambda n: n.endswith(".so")):
     meta = json.loads(curl(f"https://pypi.org/pypi/{pkg}/{ver}/json"))
     c = [u for u in meta["urls"] if "cp312" in u["filename"] and "manylinux" in u["filename"] and "x86_64" in u["filename"] and "musl" not in u["filename"]]
+    if not c:  # abi3-only packages (holdout deviation recorded in HOLDOUT.md): the abi3 manylinux x86_64 wheel
+        c = [u for u in meta["urls"] if "abi3" in u["filename"] and "manylinux" in u["filename"] and "x86_64" in u["filename"] and "musl" not in u["filename"]]
     c.sort(key=lambda u: len(u["filename"])); u = c[0]
     p = CACHE / u["filename"]
     data = p.read_bytes() if p.exists() else curl(u["url"])

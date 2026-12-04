@@ -3,7 +3,7 @@
 - Batch: F17 Global optimization and cross-mechanism synthesis
 - State: **active** (claimed 2026-12-03T23:36:16Z)
 - Run token: ca4973afde1e92bc1ad323e01467d819
-- Lease-until: 2026-12-04T01:05:47Z (45 min, renewed at checkpoints)
+- Lease-until: 2026-12-04T01:16:22Z (45 min, renewed at checkpoints)
 - Audit branch tip at claim: 1500a5f (F16 close: LIMITED)
 - Predecessor: F16 closed LIMITED at 1500a5f (terminal close verified on remote)
 - Primary source pin: 89cf2f4 (DF29 close, DF29_EFFECTIVE), newest closed development batch
@@ -12,9 +12,9 @@
 - Launch context: launched alone by the owner's coordinator after F16 closed. Coordinator assignment: F17 only, no successor claim; owner away.
 
 ## Next step
-Track B: ts-js oldest-half deletion; record findings; freeze acceptance for holdout (H17-ver lodash releases).
-Track C screen. Write the research patch file. Track A: bin/mix
-results, decode-verified eval, multi-dictionary writer patch. Then RECONCILIATION.md.
+Collect the stranding screen (raw/strand-screen.jsonl) and Track A holdout (raw/holdout/ctx-*.jsonl); evaluate
+A-H1..A-H3 exactly as frozen. Write the research patch (remove debug prints, git apply --check on pristine 89cf2f4),
+RECONCILIATION.md, METHOD.md, REPRODUCE.md, FINDINGS, IDEAS, decision table, F18 gap list. Then close.
 
 ## Progress
 - 2026-12-03T23:36:16Z: claim.
@@ -23,7 +23,7 @@ results, decode-verified eval, multi-dictionary writer patch. Then RECONCILIATIO
   (raw/ctx-matrix.jsonl, raw/ctx-solve.jsonl; model totals, decode-verified eval pending). npmA: exact optimum over
   the candidate set (9 dictionaries) 2,967,497 B vs one COVER pack dictionary 3,180,744 (-6.7%) vs engine sampler
   3,463,072 vs none 3,777,386. jsonA: 449,581 vs 469,318 (-4.2%), almost all from picking the best single dictionary.
-- 00:05-00:30Z: Track B on the real engine (code/zeros3_f17_life_test.go, raw/life-dev.jsonl). npmA: the optimizer made
+- 23:53-00:13Z: Track B on the real engine (code/zeros3_f17_life_test.go, raw/life-dev.jsonl). npmA: the optimizer made
   26 deltas, all inside one package (0 cross-unit; first counts said 26 because OptimizeChange.Bases carries 6-byte SHA
   prefixes); after deleting half the packages the packs equal a fresh store of the survivors (1,048,576 vs 1,052,672);
   the remaining gap is the visibility journal (F16-004). jq-ver with each release its own object, delete the oldest half
@@ -32,7 +32,7 @@ results, decode-verified eval, multi-dictionary writer patch. Then RECONCILIATIO
   277,071 (-15.4%), the fresh layout. Cause: the arborescence start treats the dead base as a required vertex and ignores
   the depth bound; the repair falls back to current options. Research start (pin-free + depth-feasible re-hang) plans
   282,042 and realizes 155,648 B (closes 90% of the objective gap, 67% of the allocation gap).
-- 00:30-00:50Z: rolling retention (dev2: 18 jquery and 16 vue releases as separate objects, keep the newest 4, eager
+- 00:13-00:20Z: rolling retention (dev2: 18 jquery and 16 vue releases as separate objects, keep the newest 4, eager
   optimize each epoch; raw/roll-dev2.jsonl). Sum over epochs vs the clairvoyant (window optimized fresh each epoch):
   jquery base alloc 1.073x / objective 1.032x, research start 1.052x / 1.001x, exact per-partition selection
   (Algorithm=oracle) 1.055x at 8.6x the CPU; vue base 1.082x / 1.056x, research start 1.098x / 1.027x (better
@@ -47,3 +47,18 @@ results, decode-verified eval, multi-dictionary writer patch. Then RECONCILIATIO
   k-means rounds); it is labeled that way everywhere. Optimality over all possible dictionaries is not claimed.
 - Track B uses a research-only hook (baseFilter) in a detached worktree; it disables the plan cache, so all
   Track B lanes run with ZEROS3_PLAN_CACHE=off for a matched comparison.
+- 00:22-00:26Z: acceptance rules appended to HOLDOUT.md (00:22:28Z), then the holdout fetch (abi3 deviation recorded
+  first), size count and size guard, then the first holdout run (00:25:55Z). HOLDOUT.md headings first carried mistyped
+  times; corrected 00:29Z from the session log (order unchanged, rules text unchanged).
+- 00:26Z: Track A dev decode-verified evaluation (raw/ctx-eval-dev.jsonl): every record decoded and compared; realized
+  totals equal the model totals to the byte for all 28 (family, rule) pairs.
+- 00:27Z: Track B holdout (raw/holdout/life.jsonl, roll.jsonl). B-H1 FAIL: on H17-ver (6 lodash releases, delete the
+  oldest 3) the base engine's re-optimize reaches the exact oracle (253,523) and the store equals the survivors
+  optimized fresh (151,552 B both): the stranded-pin defect does not reproduce there. B-H2 PASS (equal), B-H3 PASS
+  (identical), B-H4 PASS (identical): the research start never changed a plan on the holdout. H17-npm after deleting
+  every other package: packs equal fresh (2,600,960 vs 2,605,056) but the journal is 1,806,336 vs 503,808, store
+  4,456,448 vs 3,158,016 (1.41x; F16-004 at lifecycle scale).
+- 00:30Z: stranding frequency screen launched (post-holdout, exploratory, no acceptance rule; code/strand_screen.py):
+  every deletion subset of ts-js (4), H17-ver (6), jq-ver (8), and oldest-k/newest-k/12 random masks of jq-roll (18)
+  and vue-roll (16), base and research start.
+

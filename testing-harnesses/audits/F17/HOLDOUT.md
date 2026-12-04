@@ -19,3 +19,45 @@ fetch time and copied into raw/ with the confirmation receipts.
 ## Acceptance
 Rules for each track are appended below, with a timestamp, before the holdout fetch. Results are reported
 whatever they are; a deviation (missing package, fetch failure, rule change) is recorded here before measurement.
+
+### Acceptance rules, appended 2026-12-04T00:22Z (before the holdout fetch; dev results so far in STATE.md)
+
+Track A, dictionary assignment for a cold pack (family = one pack stand-in, records = distinct CDC chunks in SHA
+order, 32 KiB dictionaries; totals are the independent Go evaluator's decode-verified bytes: records + dictionary
+streams + per-record framing, every record decoded and compared).
+- **A-H1 (multi-dictionary packs pay):** the cheap rule `km16` (codec-space k-means, 16 clusters, each record to its
+  cheapest last-round dictionary or none) total <= 0.97 x the single COVER dictionary total, on H17-npm AND H17-mix.
+  H17-json and H17-bin are reported, not ruled (dev binA gained 1.4%, jsonA mostly from choosing one dictionary).
+- **A-H2 (the cheap rule is near the exact optimum over the same candidates):** `km16` <= 1.015 x the MILP optimum
+  (model totals) on every holdout family.
+- **A-H3 (model = realized):** decode-verified totals within 0.5% of the model totals for none, engine, cover, km16,
+  milp; every record decodes to its bytes.
+
+Track B, dependency lifetime (real engine 89cf2f4 + research hooks; CLI default optimize policy, plan cache off).
+- **B-H1 (defect reproduces):** H17-ver as six separate objects, delete the oldest three, prune, reclaim, optimize:
+  the base engine's store after that pass is >= 1.05 x the survivors optimized fresh. Reported either way.
+- **B-H2 (research start):** on the same run with the pin-free start, the post-deletion pass's planned objective and
+  realized allocation are both <= the base engine's.
+- **B-H3 (no regression without pins):** H17-npm, delete every other package: with the research start every step's
+  allocation and planned objective are within 0.5% of the base engine's.
+- **B-H4 (rolling):** H17-ver rolling window 3, eager: the research start's sum of planned objectives over epochs
+  <= the base engine's. Sum of allocation is reported, not ruled (dev vue-roll rose 1.5%).
+
+Size guard: if a collection exceeds 64 MiB of distinct CDC chunks, the Track A matrix uses every k-th file in name
+order (k the smallest that fits) and the deviation is recorded here before its matrix runs.
+
+### Deviation, 2026-12-04T00:23Z (fetch only, nothing measured)
+The first holdout fetch stopped at H17-bin: at least one pinned package publishes no cp312 wheel (abi3 only). For such
+packages the fetch takes the abi3 manylinux x86_64 wheel (same .so selection); the manifest records which file each
+object came from. No rule changes.
+
+### Size guard applied, 2026-12-04T00:25Z (counted before any holdout matrix ran; code/zeros3_f17_ctx_test.go mode count)
+Distinct CDC chunk bytes: H17-npm 17,932,640; H17-json 69,005,213 (> 64 MiB); H17-bin 22,043,654; H17-mix
+108,981,507 (> 64 MiB). H17-json and H17-mix use every 2nd file in (family, name) order (`F17_EVERY_K=2`), the smallest
+k that fits. H17-npm and H17-bin are used whole. Track B is unaffected.
+
+### Timestamp correction, 2026-12-04T00:29Z (nothing measured is affected)
+The three section headings above first carried mistyped times (00:31Z, 00:33Z, 00:37Z, later than the clock). The session
+log gives the real order, now in the headings: rules appended 00:22:28Z; first fetch (stopped at H17-bin) and the abi3
+deviation 00:23:31Z; refetch complete 00:24:27Z; size count 00:24:46Z; size guard 00:25:32Z; first holdout measurement
+launched 00:25:55Z. The rules text is unchanged.
