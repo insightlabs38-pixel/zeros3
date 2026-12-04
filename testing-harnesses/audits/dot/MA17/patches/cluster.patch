@@ -1,0 +1,26 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -32737,8 +32737,9 @@
+ // crossCluster counts probe requests of base pieces outside the cluster of the
+ // probe's own anchor: what selective duplication of base records could still save.
+ func (f *reconFamily) crossCluster() (n, d int) {
++	var scratch []int64
+ 	for _, got := range f.probes {
+-		var cs []int64
++		cs := scratch[:0]
+ 		for _, sha := range got {
+ 			if p := f.pieces[sha]; p != nil && p.coord >= 0 {
+ 				cs = append(cs, p.coord)
+@@ -32747,9 +32748,9 @@
+ 		if len(cs) == 0 {
+ 			continue
+ 		}
+-		sorted := slices.Clone(cs)
+-		slices.Sort(sorted)
+-		mid := sorted[len(sorted)/2] / reconCluster
++		scratch = cs
++		slices.Sort(cs)
++		mid := cs[len(cs)/2] / reconCluster
+ 		for _, c := range cs {
+ 			d++
+ 			if c/reconCluster != mid {

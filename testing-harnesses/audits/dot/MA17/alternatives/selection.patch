@@ -1,0 +1,34 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -32817,10 +32817,29 @@
+ 
+ // selectPacks adds to sel the packs holding records of a relaid family.
+ func (p *reconPlan) selectPacks(us, sel []packUsage) []packUsage {
++	if len(p.packs) == 0 {
++		return sel
++	}
++	var seen map[int32]struct{}
++	if len(sel) > 16 && min(len(us), len(p.packs)) > 4096/len(sel) {
++		seen = make(map[int32]struct{}, len(sel))
++		for _, v := range sel {
++			seen[v.idx] = struct{}{}
++		}
++	}
+ 	for _, u := range us {
+-		if p.packs[u.idx] && !slices.ContainsFunc(sel, func(v packUsage) bool { return v.idx == u.idx }) {
+-			sel = append(sel, u)
++		if !p.packs[u.idx] {
++			continue
++		}
++		if seen != nil {
++			if _, ok := seen[u.idx]; ok {
++				continue
++			}
++			seen[u.idx] = struct{}{}
++		} else if slices.ContainsFunc(sel, func(v packUsage) bool { return v.idx == u.idx }) {
++			continue
+ 		}
++		sel = append(sel, u)
+ 	}
+ 	return sel
+ }

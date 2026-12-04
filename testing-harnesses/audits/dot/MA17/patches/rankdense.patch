@@ -1,0 +1,78 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -32686,20 +32686,26 @@
+ 
+ func (f *reconFamily) layoutAs(mode int, cluster int64) [][32]byte {
+ 	type key struct {
+-		hdr     bool
+-		cluster int64
+-		depth   int
+-		anchor  int64
+-		seq     int
++		cluster, anchor  int64
++		depth            int
++		hdr, initialized bool
++	}
++	// order is the unique first-seen list of f.pieces.
++	index := make(map[[32]byte]int, len(f.order))
++	keys := make([]key, len(f.order))
++	order := make([]int, len(f.order))
++	for i, sha := range f.order {
++		index[sha] = i
++		order[i] = i
+ 	}
+-	keys := map[[32]byte]key{}
+ 	for _, r := range f.recs {
+ 		last := int64(0)
+ 		for _, p := range r.Pieces {
+-			rp := f.pieces[p.SHA]
+-			if _, done := keys[p.SHA]; done {
++			i := index[p.SHA]
++			if keys[i].initialized {
+ 				continue
+ 			}
++			rp := f.pieces[p.SHA]
+ 			a := rp.anchorOf()
+ 			if a < 0 {
+ 				a = last
+@@ -32707,19 +32713,13 @@
+ 			last = a
+ 			c := a / cluster
+ 			if mode == reconPinsApart && rp.coord < 0 {
+-				c += 1 << 40 // every dependent after every pin piece
++				c += 1 << 40
+ 			}
+-			keys[p.SHA] = key{f.isHeader(p.SHA), c, rp.depth, a, 0}
++			keys[i] = key{cluster: c, anchor: a, depth: rp.depth, hdr: f.isHeader(p.SHA), initialized: true}
+ 		}
+ 	}
+-	for i, sha := range f.order {
+-		k := keys[sha]
+-		k.seq = i
+-		keys[sha] = k
+-	}
+-	out := slices.Clone(f.order)
+-	slices.SortStableFunc(out, func(a, b [32]byte) int {
+-		x, y := keys[a], keys[b]
++	slices.SortFunc(order, func(i, j int) int {
++		x, y := keys[i], keys[j]
+ 		if x.hdr != y.hdr {
+ 			if x.hdr {
+ 				return -1
+@@ -32727,10 +32727,14 @@
+ 			return 1
+ 		}
+ 		if x.hdr {
+-			return cmp.Or(cmp.Compare(x.depth, y.depth), cmp.Compare(x.seq, y.seq))
++			return cmp.Or(cmp.Compare(x.depth, y.depth), cmp.Compare(i, j))
+ 		}
+-		return cmp.Or(cmp.Compare(x.cluster, y.cluster), cmp.Compare(x.depth, y.depth), cmp.Compare(x.anchor, y.anchor), cmp.Compare(x.seq, y.seq))
++		return cmp.Or(cmp.Compare(x.cluster, y.cluster), cmp.Compare(x.depth, y.depth), cmp.Compare(x.anchor, y.anchor), cmp.Compare(i, j))
+ 	})
++	out := make([][32]byte, len(order))
++	for i, k := range order {
++		out[i] = f.order[k]
++	}
+ 	return out
+ }
+ 

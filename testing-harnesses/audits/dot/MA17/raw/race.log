@@ -1,0 +1,82 @@
+=== RUN   TestMA17GraceRetention
+--- PASS: TestMA17GraceRetention (0.00s)
+=== RUN   TestMA17GraceCanceled
+--- PASS: TestMA17GraceCanceled (0.00s)
+=== RUN   TestB4OpGateWaitsForEarlierOperations
+--- PASS: TestB4OpGateWaitsForEarlierOperations (0.03s)
+=== RUN   TestB4InFlightPutAcrossPass
+=== RUN   TestB4InFlightPutAcrossPass/before-mark=false
+=== RUN   TestB4InFlightPutAcrossPass/before-mark=true
+--- PASS: TestB4InFlightPutAcrossPass (0.62s)
+    --- PASS: TestB4InFlightPutAcrossPass/before-mark=false (0.26s)
+    --- PASS: TestB4InFlightPutAcrossPass/before-mark=true (0.36s)
+=== RUN   TestB4OldReadersSurviveRetirement
+--- PASS: TestB4OldReadersSurviveRetirement (0.48s)
+=== RUN   TestB4CancelledPass
+=== RUN   TestB4CancelledPass/maint-marked
+=== RUN   TestB4CancelledPass/maint-carried
+=== RUN   TestB4CancelledPass/maint-swapped
+--- PASS: TestB4CancelledPass (1.15s)
+    --- PASS: TestB4CancelledPass/maint-marked (0.23s)
+    --- PASS: TestB4CancelledPass/maint-carried (0.69s)
+    --- PASS: TestB4CancelledPass/maint-swapped (0.23s)
+=== RUN   TestB5ReconRelayout
+--- PASS: TestB5ReconRelayout (7.17s)
+=== RUN   TestFB03_IdleStoreRunsNoMark
+2026/12/04 02:32:19 zeros3: maintenance pass: {"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":1,"started":"2026-12-04T07:32:19.044924873Z","finished":"2026-12-04T07:32:19.069724069Z","mark_seq":37,"reconciled_seq":37,"journal_roots":0,"live_set_ok":true,"mark_us":140,"freeze_us":51,"swap_us":36,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":1,"candidate_packs":2,"packs_written":1,"records_copied":18,"bytes_written":739088,"late_records":0,"revived_records":0,"packs_retired":2,"pack_bytes_reclaimed":1477792,"chunks_deleted":5,"manifests_deleted":12,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"bytes_reclaimed":1669112,"net_bytes_reclaimed":930024,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+2026/12/04 02:32:19 zeros3: maintenance pass: {"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":2,"started":"2026-12-04T07:32:19.070707011Z","finished":"2026-12-04T07:32:19.07387289Z","mark_seq":37,"reconciled_seq":37,"journal_roots":0,"live_set_ok":true,"mark_us":34,"freeze_us":0,"swap_us":0,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":2,"candidate_packs":0,"packs_written":0,"records_copied":0,"bytes_written":0,"late_records":0,"revived_records":0,"packs_retired":0,"chunks_deleted":0,"manifests_deleted":0,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"bytes_reclaimed":0,"net_bytes_reclaimed":0,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+2026/12/04 02:32:19 zeros3: maintenance pass: {"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":3,"started":"2026-12-04T07:32:19.279938138Z","finished":"2026-12-04T07:32:19.282365839Z","mark_seq":38,"reconciled_seq":38,"journal_roots":0,"live_set_ok":true,"mark_us":61,"freeze_us":0,"swap_us":0,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":1,"candidate_packs":0,"packs_written":0,"records_copied":0,"bytes_written":0,"late_records":0,"revived_records":0,"packs_retired":0,"chunks_deleted":0,"manifests_deleted":0,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"bytes_reclaimed":0,"net_bytes_reclaimed":0,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+2026/12/04 02:32:19 zeros3: maintenance pass: {"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":4,"started":"2026-12-04T07:32:19.489799515Z","finished":"2026-12-04T07:32:19.513199267Z","mark_seq":39,"reconciled_seq":39,"journal_roots":0,"live_set_ok":true,"mark_us":51,"freeze_us":39,"swap_us":34,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":2,"candidate_packs":1,"packs_written":1,"records_copied":16,"bytes_written":646736,"late_records":0,"revived_records":0,"packs_retired":1,"pack_bytes_reclaimed":739088,"chunks_deleted":0,"manifests_deleted":1,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"bytes_reclaimed":739718,"net_bytes_reclaimed":92982,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+2026/12/04 02:32:19 zeros3: maintenance pass: {"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":5,"started":"2026-12-04T07:32:19.513337456Z","finished":"2026-12-04T07:32:19.515292994Z","mark_seq":39,"reconciled_seq":39,"journal_roots":0,"live_set_ok":true,"mark_us":31,"freeze_us":0,"swap_us":0,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":1,"candidate_packs":0,"packs_written":0,"records_copied":0,"bytes_written":0,"late_records":0,"revived_records":0,"packs_retired":0,"chunks_deleted":0,"manifests_deleted":0,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"bytes_reclaimed":0,"net_bytes_reclaimed":0,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+2026/12/04 02:32:19 zeros3: maintenance pass: {"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":6,"started":"2026-12-04T07:32:19.716937577Z","finished":"2026-12-04T07:32:19.7218575Z","mark_seq":39,"reconciled_seq":39,"journal_roots":0,"live_set_ok":true,"mark_us":88,"freeze_us":0,"swap_us":0,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":4,"candidate_packs":0,"packs_written":0,"records_copied":0,"bytes_written":0,"late_records":0,"revived_records":0,"packs_retired":0,"chunks_deleted":0,"manifests_deleted":0,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"bytes_reclaimed":0,"net_bytes_reclaimed":0,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+2026/12/04 02:32:19 zeros3: maintenance pass: {"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":7,"started":"2026-12-04T07:32:19.930374074Z","finished":"2026-12-04T07:32:19.933569912Z","mark_seq":39,"reconciled_seq":39,"journal_roots":0,"live_set_ok":true,"mark_us":40,"freeze_us":0,"swap_us":0,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":2,"candidate_packs":0,"packs_written":0,"records_copied":0,"bytes_written":0,"late_records":0,"revived_records":0,"packs_retired":0,"chunks_deleted":3,"manifests_deleted":1,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"bytes_reclaimed":82643,"net_bytes_reclaimed":82643,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+2026/12/04 02:32:19 zeros3: maintenance pass: {"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":8,"started":"2026-12-04T07:32:19.934564653Z","finished":"2026-12-04T07:32:19.937267518Z","mark_seq":39,"reconciled_seq":39,"journal_roots":0,"live_set_ok":true,"mark_us":33,"freeze_us":0,"swap_us":0,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":2,"candidate_packs":0,"packs_written":0,"records_copied":0,"bytes_written":0,"late_records":0,"revived_records":0,"packs_retired":0,"chunks_deleted":0,"manifests_deleted":0,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"bytes_reclaimed":0,"net_bytes_reclaimed":0,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+--- PASS: TestFB03_IdleStoreRunsNoMark (1.48s)
+=== RUN   TestFB05RewriteBudgetRetiresDeadSeparately
+    zeros3_fb05_test.go:97: source budget 49807: dead=49808 deferred=99616; budget 49808: rewritten source=49808 deferred=49808 physical output=41520
+--- PASS: TestFB05RewriteBudgetRetiresDeadSeparately (0.10s)
+=== RUN   TestFB10PartPageReplayAndReconciliation
+    zeros3_fb10_pages_test.go:118: native UploadPart verified 265 references in checkpoint and exact maintenance closure, then completed 16777216 bytes
+--- PASS: TestFB10PartPageReplayAndReconciliation (1.78s)
+=== RUN   TestMA17GraceRetention
+--- PASS: TestMA17GraceRetention (0.00s)
+=== RUN   TestMA17GraceCanceled
+--- PASS: TestMA17GraceCanceled (0.00s)
+=== RUN   TestB4OpGateWaitsForEarlierOperations
+--- PASS: TestB4OpGateWaitsForEarlierOperations (0.03s)
+=== RUN   TestB4InFlightPutAcrossPass
+=== RUN   TestB4InFlightPutAcrossPass/before-mark=false
+=== RUN   TestB4InFlightPutAcrossPass/before-mark=true
+--- PASS: TestB4InFlightPutAcrossPass (0.72s)
+    --- PASS: TestB4InFlightPutAcrossPass/before-mark=false (0.37s)
+    --- PASS: TestB4InFlightPutAcrossPass/before-mark=true (0.35s)
+=== RUN   TestB4OldReadersSurviveRetirement
+--- PASS: TestB4OldReadersSurviveRetirement (0.43s)
+=== RUN   TestB4CancelledPass
+=== RUN   TestB4CancelledPass/maint-marked
+=== RUN   TestB4CancelledPass/maint-carried
+=== RUN   TestB4CancelledPass/maint-swapped
+--- PASS: TestB4CancelledPass (0.66s)
+    --- PASS: TestB4CancelledPass/maint-marked (0.20s)
+    --- PASS: TestB4CancelledPass/maint-carried (0.24s)
+    --- PASS: TestB4CancelledPass/maint-swapped (0.22s)
+=== RUN   TestB5ReconRelayout
+--- PASS: TestB5ReconRelayout (6.44s)
+=== RUN   TestFB03_IdleStoreRunsNoMark
+2026/12/04 02:32:30 zeros3: maintenance pass: {"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":1,"started":"2026-12-04T07:32:30.721297683Z","finished":"2026-12-04T07:32:30.745819942Z","mark_seq":37,"reconciled_seq":37,"journal_roots":0,"live_set_ok":true,"mark_us":108,"freeze_us":309,"swap_us":75,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":1,"candidate_packs":2,"packs_written":1,"records_copied":18,"bytes_written":739088,"late_records":0,"revived_records":0,"packs_retired":2,"pack_bytes_reclaimed":1477792,"chunks_deleted":5,"manifests_deleted":12,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"bytes_reclaimed":1669113,"net_bytes_reclaimed":930025,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+2026/12/04 02:32:30 zeros3: maintenance pass: {"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":2,"started":"2026-12-04T07:32:30.746043089Z","finished":"2026-12-04T07:32:30.748291088Z","mark_seq":37,"reconciled_seq":37,"journal_roots":0,"live_set_ok":true,"mark_us":36,"freeze_us":0,"swap_us":0,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":1,"candidate_packs":0,"packs_written":0,"records_copied":0,"bytes_written":0,"late_records":0,"revived_records":0,"packs_retired":0,"chunks_deleted":0,"manifests_deleted":0,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"bytes_reclaimed":0,"net_bytes_reclaimed":0,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+2026/12/04 02:32:30 zeros3: maintenance pass: {"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":3,"started":"2026-12-04T07:32:30.951667181Z","finished":"2026-12-04T07:32:30.95397433Z","mark_seq":38,"reconciled_seq":38,"journal_roots":0,"live_set_ok":true,"mark_us":64,"freeze_us":0,"swap_us":0,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":1,"candidate_packs":0,"packs_written":0,"records_copied":0,"bytes_written":0,"late_records":0,"revived_records":0,"packs_retired":0,"chunks_deleted":0,"manifests_deleted":0,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"bytes_reclaimed":0,"net_bytes_reclaimed":0,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+2026/12/04 02:32:31 zeros3: maintenance pass: {"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":4,"started":"2026-12-04T07:32:31.172113376Z","finished":"2026-12-04T07:32:31.327372759Z","mark_seq":39,"reconciled_seq":39,"journal_roots":0,"live_set_ok":true,"mark_us":1645,"freeze_us":96,"swap_us":89,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":18,"candidate_packs":1,"packs_written":1,"records_copied":16,"bytes_written":646736,"late_records":0,"revived_records":0,"packs_retired":1,"pack_bytes_reclaimed":739088,"chunks_deleted":0,"manifests_deleted":1,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"bytes_reclaimed":739718,"net_bytes_reclaimed":92982,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+2026/12/04 02:32:31 zeros3: maintenance pass: {"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":5,"started":"2026-12-04T07:32:31.328303482Z","finished":"2026-12-04T07:32:31.334839904Z","mark_seq":39,"reconciled_seq":39,"journal_roots":0,"live_set_ok":true,"mark_us":339,"freeze_us":0,"swap_us":0,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":4,"candidate_packs":0,"packs_written":0,"records_copied":0,"bytes_written":0,"late_records":0,"revived_records":0,"packs_retired":0,"chunks_deleted":0,"manifests_deleted":0,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"bytes_reclaimed":0,"net_bytes_reclaimed":0,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+2026/12/04 02:32:31 zeros3: maintenance pass: {"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":6,"started":"2026-12-04T07:32:31.539489571Z","finished":"2026-12-04T07:32:31.543949646Z","mark_seq":39,"reconciled_seq":39,"journal_roots":0,"live_set_ok":true,"mark_us":175,"freeze_us":0,"swap_us":0,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":2,"candidate_packs":0,"packs_written":0,"records_copied":0,"bytes_written":0,"late_records":0,"revived_records":0,"packs_retired":0,"chunks_deleted":0,"manifests_deleted":0,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"bytes_reclaimed":0,"net_bytes_reclaimed":0,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+2026/12/04 02:32:31 zeros3: maintenance pass: {"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":7,"started":"2026-12-04T07:32:31.75653234Z","finished":"2026-12-04T07:32:31.759043016Z","mark_seq":39,"reconciled_seq":39,"journal_roots":0,"live_set_ok":true,"mark_us":68,"freeze_us":0,"swap_us":0,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":1,"candidate_packs":0,"packs_written":0,"records_copied":0,"bytes_written":0,"late_records":0,"revived_records":0,"packs_retired":0,"chunks_deleted":3,"manifests_deleted":1,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"bytes_reclaimed":82643,"net_bytes_reclaimed":82643,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+2026/12/04 02:32:31 zeros3: maintenance pass: {"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":8,"started":"2026-12-04T07:32:31.762135404Z","finished":"2026-12-04T07:32:31.76560183Z","mark_seq":39,"reconciled_seq":39,"journal_roots":0,"live_set_ok":true,"mark_us":138,"freeze_us":0,"swap_us":0,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":2,"candidate_packs":0,"packs_written":0,"records_copied":0,"bytes_written":0,"late_records":0,"revived_records":0,"packs_retired":0,"chunks_deleted":0,"manifests_deleted":0,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"bytes_reclaimed":0,"net_bytes_reclaimed":0,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+--- PASS: TestFB03_IdleStoreRunsNoMark (1.47s)
+=== RUN   TestFB05RewriteBudgetRetiresDeadSeparately
+    zeros3_fb05_test.go:97: source budget 49807: dead=49808 deferred=99616; budget 49808: rewritten source=49808 deferred=49808 physical output=41520
+--- PASS: TestFB05RewriteBudgetRetiresDeadSeparately (0.10s)
+=== RUN   TestFB10PartPageReplayAndReconciliation
+    zeros3_fb10_pages_test.go:118: native UploadPart verified 265 references in checkpoint and exact maintenance closure, then completed 16777216 bytes
+--- PASS: TestFB10PartPageReplayAndReconciliation (2.01s)
+PASS
+ok  	zeros3	25.744s

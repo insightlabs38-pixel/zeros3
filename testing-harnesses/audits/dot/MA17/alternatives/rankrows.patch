@@ -1,0 +1,38 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -32712,14 +32712,18 @@
+ 			keys[p.SHA] = key{f.isHeader(p.SHA), c, rp.depth, a, 0}
+ 		}
+ 	}
++	type row struct {
++		h [32]byte
++		key
++	}
++	rows := make([]row, len(f.order))
+ 	for i, sha := range f.order {
+-		k := keys[sha]
+-		k.seq = i
+-		keys[sha] = k
++		rows[i] = row{h: sha, key: keys[sha]}
++		rows[i].seq = i
+ 	}
+-	out := slices.Clone(f.order)
+-	slices.SortStableFunc(out, func(a, b [32]byte) int {
+-		x, y := keys[a], keys[b]
++	// The original sequence is a unique tie-breaker, so stability is redundant.
++	slices.SortFunc(rows, func(a, b row) int {
++		x, y := a.key, b.key
+ 		if x.hdr != y.hdr {
+ 			if x.hdr {
+ 				return -1
+@@ -32731,6 +32735,10 @@
+ 		}
+ 		return cmp.Or(cmp.Compare(x.cluster, y.cluster), cmp.Compare(x.depth, y.depth), cmp.Compare(x.anchor, y.anchor), cmp.Compare(x.seq, y.seq))
+ 	})
++	out := make([][32]byte, len(rows))
++	for i, r := range rows {
++		out[i] = r.h
++	}
+ 	return out
+ }
+ 

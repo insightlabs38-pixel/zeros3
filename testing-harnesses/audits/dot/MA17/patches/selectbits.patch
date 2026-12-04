@@ -1,0 +1,62 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -32817,10 +32817,57 @@
+ 
+ // selectPacks adds to sel the packs holding records of a relaid family.
+ func (p *reconPlan) selectPacks(us, sel []packUsage) []packUsage {
++	possible := min(len(p.packs), len(us))
++	if possible == 0 {
++		return sel
++	}
++	if possible <= 16 || len(sel)+possible <= 4096/possible {
++		for _, u := range us {
++			if p.packs[u.idx] && !slices.ContainsFunc(sel, func(v packUsage) bool { return v.idx == u.idx }) {
++				sel = append(sel, u)
++			}
++		}
++		return sel
++	}
++	lo, hi := us[0].idx, us[0].idx
++	for _, u := range us {
++		lo, hi = min(lo, u.idx), max(hi, u.idx)
++	}
++	for _, u := range sel {
++		lo, hi = min(lo, u.idx), max(hi, u.idx)
++	}
++	slots := int64(hi) - int64(lo) + 1
++	if slots <= 1<<24 && slots <= 8*int64(len(us)+len(sel)) {
++		seen := make([]uint64, (slots+63)/64)
++		mark := func(idx int32) bool {
++			bit := int64(idx) - int64(lo)
++			old, mask := seen[bit>>6], uint64(1)<<(bit&63)
++			seen[bit>>6] = old | mask
++			return old&mask == 0
++		}
++		for _, v := range sel {
++			mark(v.idx)
++		}
++		for _, u := range us {
++			if p.packs[u.idx] && mark(u.idx) {
++				sel = append(sel, u)
++			}
++		}
++		return sel
++	}
++	seen := make(map[int32]struct{}, len(sel))
++	for _, v := range sel {
++		seen[v.idx] = struct{}{}
++	}
+ 	for _, u := range us {
+-		if p.packs[u.idx] && !slices.ContainsFunc(sel, func(v packUsage) bool { return v.idx == u.idx }) {
+-			sel = append(sel, u)
++		if !p.packs[u.idx] {
++			continue
++		}
++		if _, ok := seen[u.idx]; ok {
++			continue
+ 		}
++		seen[u.idx] = struct{}{}
++		sel = append(sel, u)
+ 	}
+ 	return sel
+ }

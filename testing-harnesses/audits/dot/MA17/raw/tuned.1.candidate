@@ -1,0 +1,12 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA17/topk-32-4         	   18372	      3995 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA17/selection-32-4    	  188338	       447.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA17/layout-32-4       	   16314	      5356 ns/op	    5296 B/op	      17 allocs/op
+BenchmarkMA17/topk-4096-4       	    6205	     16695 ns/op	    1280 B/op	       1 allocs/op
+BenchmarkMA17/selection-4096-4  	    1304	     62279 ns/op	    1536 B/op	       1 allocs/op
+BenchmarkMA17/layout-4096-4     	      90	   1023355 ns/op	  721233 B/op	    1386 allocs/op
+BenchmarkMA17/topk-16384-4      	     664	    130495 ns/op	    1280 B/op	       1 allocs/op
+BenchmarkMA17/selection-16384-4 	     310	    291840 ns/op	    6144 B/op	       1 allocs/op
+PASS

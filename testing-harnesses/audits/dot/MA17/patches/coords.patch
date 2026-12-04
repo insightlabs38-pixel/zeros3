@@ -1,0 +1,53 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -32769,37 +32769,38 @@
+ 		pack int64
+ 		w    int64
+ 	}
+-	cur := map[[32]byte][2]int64{} // pack, offset
++	type region struct{ pack, off, size, logical int64 }
++	cur := make(map[[32]byte]region, len(f.pieces))
+ 	for sha := range f.pieces {
+ 		if loc, ok := st.lookup(sha); ok {
+-			cur[sha] = [2]int64{int64(loc.pack), int64(loc.off)}
++			cur[sha] = region{int64(loc.pack), int64(loc.off), int64(loc.stored), int64(loc.logical)}
+ 		}
+ 	}
+-	plan := map[[32]byte][2]int64{}
++	plan := make(map[[32]byte]region, len(order))
+ 	// Planned packs get negative numbers so they never alias a current pack.
+ 	var vpack, voff, vlog int64 = 0, 0, defaultPackTargetBytes
+ 	for _, sha := range order {
+-		loc, ok := st.lookup(sha)
++		loc, ok := cur[sha]
+ 		if !ok {
+ 			continue
+ 		}
+ 		if vlog >= defaultPackTargetBytes {
+ 			vpack, voff, vlog = vpack-1, packHeaderSize, 0
+ 		}
+-		plan[sha] = [2]int64{vpack, voff + packRecordHeaderSize}
+-		voff += packRecordHeaderSize + int64(loc.stored)
+-		vlog += int64(loc.logical) + packRecordHeaderSize
++		plan[sha] = region{vpack, voff + packRecordHeaderSize, loc.size, loc.logical}
++		voff += packRecordHeaderSize + loc.size
++		vlog += loc.logical + packRecordHeaderSize
+ 	}
+-	count := func(where map[[32]byte][2]int64, got [][32]byte) int {
+-		ws := map[win]bool{}
++	ws := map[win]bool{}
++	count := func(where map[[32]byte]region, got [][32]byte) int {
++		clear(ws)
+ 		for _, sha := range got {
+ 			p, ok := where[sha]
+ 			if !ok {
+ 				continue
+ 			}
+-			loc, _ := st.lookup(sha)
+-			for w := (p[1] - packRecordHeaderSize) >> reconWindow; w <= (p[1]+int64(loc.stored)-1)>>reconWindow; w++ {
+-				ws[win{p[0], w}] = true
++			for w := (p.off - packRecordHeaderSize) >> reconWindow; w <= (p.off+p.size-1)>>reconWindow; w++ {
++				ws[win{p.pack, w}] = true
+ 			}
+ 		}
+ 		return len(ws)

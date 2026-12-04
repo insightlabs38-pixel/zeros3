@@ -1,0 +1,60 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -32583,6 +32583,9 @@
+ 			coord += r.Size
+ 		}
+ 	}
++	var coords []int64
++	var seen map[[32]byte]bool
++	var sample [4096]byte
+ 	for _, r := range fam {
+ 		if r.Form != authFormDelta {
+ 			continue
+@@ -32609,8 +32612,7 @@
+ 			}
+ 			body, _, err := ctx.body(r.SHA, 0, 1)
+ 			if err == nil {
+-				buf := make([]byte, n)
+-				_, err = body.ReadAt(buf, off)
++				_, err = body.ReadAt(sample[:n], off)
+ 			}
+ 			ctx.close()
+ 			if err != nil {
+@@ -32618,19 +32620,24 @@
+ 			}
+ 			f.probes = append(f.probes, got)
+ 			// The probe's anchor is the median base coordinate it read (else the previous probe's).
+-			var cs []int64
++			cs := coords[:0]
+ 			for _, sha := range got {
+ 				if p := f.pieces[sha]; p != nil && p.coord >= 0 {
+ 					cs = append(cs, p.coord)
+ 				}
+ 			}
++			coords = cs
+ 			a := prev
+ 			if len(cs) > 0 {
+ 				slices.Sort(cs)
+ 				a = cs[len(cs)/2]
+ 			}
+ 			prev = a
+-			seen := map[[32]byte]bool{}
++			if seen == nil {
++				seen = map[[32]byte]bool{}
++			} else {
++				clear(seen)
++			}
+ 			for _, sha := range got {
+ 				if p := f.pieces[sha]; p != nil && !seen[sha] {
+ 					seen[sha] = true
+@@ -32641,8 +32648,8 @@
+ 				}
+ 			}
+ 		}
+-		for _, p := range f.pieces {
+-			if p.of == r {
++		for _, part := range r.Pieces {
++			if p := f.pieces[part.SHA]; p.of == r {
+ 				p.probesOfBody = len(f.probes) - first
+ 			}
+ 		}

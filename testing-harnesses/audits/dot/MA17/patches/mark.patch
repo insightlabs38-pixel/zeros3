@@ -1,0 +1,58 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -46,7 +46,6 @@
+ 	"hash"
+ 	"hash/adler32"
+ 	"hash/crc32"
+-	"hash/fnv"
+ 	"io"
+ 	"io/fs"
+ 	"iter"
+@@ -33238,10 +33237,11 @@
+ 	for i, p := range st.packs {
+ 		if !p.open && !st.isGone(uint32(i)) {
+ 			ep.packs0[[2]string{p.tier.String(), p.id}] = true
++			ep.idle.packs += sealedPackKey(p.tier, p.id)
++			ep.idle.npacks++
+ 		}
+ 	}
+ 	ep.idle.jSeq = ep.jSeq
+-	ep.idle.packs, ep.idle.npacks = sealedPackHash(st)
+ 	s.maint.Store(ep)
+ 	return ep, nil
+ }
+@@ -33634,6 +33634,21 @@
+ // it after the file it concerns is written or removed.
+ func (s *Store) maintTouch() { s.maintEvents.Add(1) }
+ 
++// sealedPackKey is the FNV-1a identity already used by the dirty gate.
++func sealedPackKey(t tier, id string) uint64 {
++	h := uint64(14695981039346656037)
++	const prime = 1099511628211
++	name := t.String()
++	for i := range len(name) {
++		h = (h ^ uint64(name[i])) * prime
++	}
++	h = (h ^ '/') * prime
++	for i := range len(id) {
++		h = (h ^ uint64(id[i])) * prime
++	}
++	return h
++}
++
+ func sealedPackHash(st *packState) (uint64, int) {
+ 	var h uint64
+ 	n := 0
+@@ -33641,11 +33656,7 @@
+ 		if p.open || st.isGone(uint32(i)) {
+ 			continue
+ 		}
+-		f := fnv.New64a()
+-		f.Write([]byte(p.tier.String()))
+-		f.Write([]byte{'/'})
+-		f.Write([]byte(p.id))
+-		h += f.Sum64()
++		h += sealedPackKey(p.tier, p.id)
+ 		n++
+ 	}
+ 	return h, n
