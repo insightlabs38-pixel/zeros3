@@ -49,3 +49,20 @@ Manifests are small JSON records that independent DEFLATE (empty window) only ha
 | Dot MA1-001, MA8-001 (binary manifest decode/projection CPU) | defer | binary manifests remain opt-in; no byte effect |
 | Dot MA2-001, MA4-*, MA9-001, MA11-001 (scan/scratch CPU) | not applicable | no change to those paths |
 | F8-002 / F18-006 store-copy identity (HIGH) | owner decision, untouched | DF35 changes no remote/collect code |
+
+## Confirmation, qualification and close
+- FROZEN.md committed in ec0ecf2a before the holdout fetch; R1-R3, R5 pass; R4 fails as written only on the
+  byte-identical large controls (1-4 GET samples; post-holdout repeats show 2x noise on both engines).
+- Mutants (in-place, restored): fallback off; price gate off; size bound off; record floor off: all killed.
+- Final engine fa8c935a, tests frozen 76524ba1; strict root PASS with one exact L-20 acknowledgement; race clean;
+  fuzz; old reader; reproducible build (raw/qualification.txt). FB08 stream-race hand-off from DF33 fixed in the test.
+- At close: audit refs unchanged (4e8644d3, e00c7d41); main unchanged at 2ac9caba; every DF35 commit
+  authored and committed by insightlabs38-pixel <insightlabs38@gmail.com>.
+
+## Hand-off to DF36/DF37
+- Per-object metadata after DF35 (npm-like, hot, after maintenance): manifest ~133 B, framing 181 B, journal
+  374 B (JSON, never sealed). Synthetic 1 KiB: 1,119 B/object total at 16 KiB context (was 1,511).
+- Compatibility: no new format; context packs need the existing `packlocaldict` feature (C13). Cold tier unchanged.
+- Maintenance CPU on small-object stores 1.6-3.1x; if it matters, I6 (record groups per primed window).
+- Next levers in order of bytes: journal (I1 compact records on J1 / I2 sealed segments), framing (I5), cold
+  context (I3). Owner decisions pending: history retention for sealed journals, F8-002 store-copy identity.

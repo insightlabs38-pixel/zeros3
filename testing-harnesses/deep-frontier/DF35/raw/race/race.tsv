@@ -1,0 +1,83 @@
+# t1run t1run-v3 mode=race scope=subset strict=false run=20261204T153118Z-751a85f3c7ed identity=2caba23fd1919e9283e763e6 test_binary=9c4c4567dbf5c80469cd446188c9791e2966a3ab2f6bf03d702228e25ef99125 production_binary=f81c4da1119e4091833b4dc6d09fd4d3f421086a5b3ce741a69347253b592b91 git=311aee3c353cd549635767999202b71ac5a155ed selection=258b00aa9e4401a6 exit=0
+# status	test	seconds	attempts	run	skip_rule	skip_reason
+pass	TestB4CancelledPass	1.72	1	20261204T153118Z-751a85f3c7ed		
+pass	TestB4ConcurrentWorkloadDuringPasses	6.83	1	20261204T153118Z-751a85f3c7ed		
+pass	TestB4ServeMaintenanceWorkflow	0.54	1	20261204T153118Z-751a85f3c7ed		
+pass	TestB8OnlineMaintenance	124.93	1	20261204T153118Z-751a85f3c7ed		
+pass	TestB9OnlineMaintenance	4.69	1	20261204T153118Z-751a85f3c7ed		
+pass	TestC13PresetPackAdmissionAndReopen	0.13	1	20261204T153118Z-751a85f3c7ed		
+pass	TestC13PresetPackPublication	2.25	1	20261204T153118Z-751a85f3c7ed		
+pass	TestC13PresetPackRejectsUnpaidContext	0.03	1	20261204T153118Z-751a85f3c7ed		
+skip	TestDF23BenchCodecs	0.00	1	20261204T153118Z-751a85f3c7ed		set ZEROS3_DF23_BENCH=1
+skip	TestDF23BenchCold	0.00	1	20261204T153118Z-751a85f3c7ed		set ZEROS3_DF23_COLD=1
+skip	TestDF23BenchConcurrent	0.00	1	20261204T153118Z-751a85f3c7ed		set ZEROS3_DF23_CONC=1
+skip	TestDF23BenchDict	0.00	1	20261204T153118Z-751a85f3c7ed		set ZEROS3_DF23_BENCH=1
+skip	TestDF23BenchDiskCache	0.00	1	20261204T153118Z-751a85f3c7ed		set ZEROS3_DF23_DISK=1
+skip	TestDF23BenchEntropy	0.00	1	20261204T153118Z-751a85f3c7ed		set ZEROS3_DF23_BENCH=1
+pass	TestDF23ColdManifestsSeparate	80.83	1	20261204T153118Z-751a85f3c7ed		
+pass	TestDF23DiskCacheCorruption	2.32	1	20261204T153118Z-751a85f3c7ed		
+pass	TestDF23DiskCacheEviction	2.18	1	20261204T153118Z-751a85f3c7ed		
+pass	TestDF23DiskCacheRestart	2.50	1	20261204T153118Z-751a85f3c7ed		
+pass	TestDF23DiskCacheTorn	2.53	1	20261204T153118Z-751a85f3c7ed		
+pass	TestDF23HelperProcess	0.00	1	20261204T153118Z-751a85f3c7ed		
+pass	TestDF23LZRCRefusesDamage	23.23	1	20261204T153118Z-751a85f3c7ed		
+pass	TestDF23LZRCRoundTrip	5.50	1	20261204T153118Z-751a85f3c7ed		
+skip	TestDF23MakeStore	0.00	1	20261204T153118Z-751a85f3c7ed		set ZS3_DF23_MAKE
+pass	TestDF23NativeColdRoundTrip	48.09	1	20261204T153118Z-751a85f3c7ed		
+pass	TestDF23NativeDamage	126.63	1	20261204T153118Z-751a85f3c7ed		
+pass	TestDF23NativeFeatureGate	10.68	1	20261204T153118Z-751a85f3c7ed		
+pass	TestDF23NativePricedByDeflate	2.03	1	20261204T153118Z-751a85f3c7ed		
+pass	TestDF23NativeRemoteSpans	42.93	1	20261204T153118Z-751a85f3c7ed		
+pass	TestDF23ReadIndexParse	0.00	1	20261204T153118Z-751a85f3c7ed		
+pass	TestDF23RebalanceRecodeOffload	48.62	1	20261204T153118Z-751a85f3c7ed		
+pass	TestDF23RecodeCrashCuts	256.40	1	20261204T153118Z-751a85f3c7ed		
+pass	TestDF23RemoteSpanBlocked	9.87	1	20261204T153118Z-751a85f3c7ed		
+pass	TestDF23RemoteSpanFaults	1.36	1	20261204T153118Z-751a85f3c7ed		
+pass	TestDF23RemoteSpanRaw	1.71	1	20261204T153118Z-751a85f3c7ed		
+skip	TestDF27Foreground	0.00	1	20261204T153118Z-751a85f3c7ed		set ZEROS3_DF27_ROOT
+pass	TestDF27KeptRecordDepth	64.38	1	20261204T153118Z-751a85f3c7ed		
+skip	TestDF27Lifecycle	0.00	1	20261204T153118Z-751a85f3c7ed		set ZEROS3_DF27_ROOT
+pass	TestDF27OnlineOptimizeChurn	60.85	1	20261204T153118Z-751a85f3c7ed		
+pass	TestDF27SchedulerRules	0.00	1	20261204T153118Z-751a85f3c7ed		
+pass	TestDF27ShutdownDuringSlice	10.17	1	20261204T153118Z-751a85f3c7ed		
+pass	TestDF27SweepRemoteStaging	0.01	1	20261204T153118Z-751a85f3c7ed		
+skip	TestDF31BenchServiceContinuity	0.00	1	20261204T153118Z-751a85f3c7ed		set ZEROS3_DF31_BENCH=1 (DF31 lanes)
+pass	TestDF31OffloadCuts	8.24	1	20261204T153118Z-751a85f3c7ed		
+pass	TestDF31OnlinePlacementLifecycle	7.54	1	20261204T153118Z-751a85f3c7ed		
+pass	TestDF31RemoteCompaction	4.97	1	20261204T153118Z-751a85f3c7ed		
+pass	TestDF31SharedOpenerDefersStubs	0.95	1	20261204T153118Z-751a85f3c7ed		
+pass	TestDF35SmallContextFallsBackWithoutMembers	0.60	1	20261204T153118Z-751a85f3c7ed		
+pass	TestDF35SmallContextRefusesUnpaid	1.49	1	20261204T153118Z-751a85f3c7ed		
+pass	TestDF35SmallContextStagesPaidContext	3.53	1	20261204T153118Z-751a85f3c7ed		
+pass	TestDF35SmallContextStoreLifecycle	13.35	1	20261204T153118Z-751a85f3c7ed		
+pass	TestFB03_MaintAuthorityDamageIsReference	9.74	1	20261204T153118Z-751a85f3c7ed		
+pass	TestFB03_MaintCrashDuringIsolatedPass	7.90	1	20261204T153118Z-751a85f3c7ed		
+pass	TestFB03_MaintIsolatesCorruptRecord	0.84	1	20261204T153118Z-751a85f3c7ed		
+pass	TestFB03_MaintModel	4.11	1	20261204T153118Z-751a85f3c7ed		
+pass	TestFB03_MaintProceedsAroundMissingLeaf	1.28	1	20261204T153118Z-751a85f3c7ed		
+pass	TestFB08NativeStreamKeepsVerifiedPrefix	0.03	1	20261204T153118Z-751a85f3c7ed		
+pass	TestFB08NativeStreamRejectsMalformedFrames	0.10	1	20261204T153118Z-751a85f3c7ed		
+pass	TestRepack_AbortsWhenASourcePackIsUnusable	0.96	1	20261204T153118Z-751a85f3c7ed		
+pass	TestRepack_AbortsWhenReplacementFailsValidation	1.05	1	20261204T153118Z-751a85f3c7ed		
+pass	TestRepack_CLI	0.79	1	20261204T153118Z-751a85f3c7ed		
+pass	TestRepack_ConflictingPackedCopiesBlockDestructiveWork	0.43	1	20261204T153118Z-751a85f3c7ed		
+pass	TestRepack_ControlledUtilizationMatrix	1.59	1	20261204T153118Z-751a85f3c7ed		
+pass	TestRepack_CorruptPrimaryFallsBackToDuplicate	0.54	1	20261204T153118Z-751a85f3c7ed		
+pass	TestRepack_CrashPoints	8.86	1	20261204T153118Z-751a85f3c7ed		
+pass	TestRepack_DefaultPolicyLeavesHealthyPacksAlone	1.83	1	20261204T153118Z-751a85f3c7ed		
+pass	TestRepack_DuplicatePackedLocations	1.26	1	20261204T153118Z-751a85f3c7ed		
+pass	TestRepack_FullyRedundantPackRemovedByGC	0.72	1	20261204T153118Z-751a85f3c7ed		
+pass	TestRepack_GCCrashDuringDeadPackRemoval	0.44	1	20261204T153118Z-751a85f3c7ed		
+pass	TestRepack_GCReportsAndRemovesDeadPacks	0.66	1	20261204T153118Z-751a85f3c7ed		
+pass	TestRepack_IsolatesCorruptLiveSource	0.50	1	20261204T153118Z-751a85f3c7ed		
+pass	TestRepack_KeepUnchangedChecksReplacement	2.82	1	20261204T153118Z-751a85f3c7ed		
+pass	TestRepack_LiveDataSpanningPacksAndMultipleOutputs	0.52	1	20261204T153118Z-751a85f3c7ed		
+pass	TestRepack_LooseCopyCountsAsSurvivingCopy	0.66	1	20261204T153118Z-751a85f3c7ed		
+pass	TestRepack_NoPacksAndLooseOnlyStores	0.17	1	20261204T153118Z-751a85f3c7ed		
+pass	TestRepack_RefusesUnsafeLiveSet	0.27	1	20261204T153118Z-751a85f3c7ed		
+pass	TestRepack_RefusesWhileStoreInUse	0.17	1	20261204T153118Z-751a85f3c7ed		
+pass	TestRepack_RejectsBadOptions	0.03	1	20261204T153118Z-751a85f3c7ed		
+pass	TestRepack_RespectsEveryLiveRootType	0.84	1	20261204T153118Z-751a85f3c7ed		
+pass	TestRepack_SourcePackLimitAcrossReopen	0.20	1	20261204T153118Z-751a85f3c7ed		
+pass	TestRepack_StatsExposePackLiveness	0.44	1	20261204T153118Z-751a85f3c7ed		
+pass	TestRepack_UtilizationProfiles	2.74	1	20261204T153118Z-751a85f3c7ed		
