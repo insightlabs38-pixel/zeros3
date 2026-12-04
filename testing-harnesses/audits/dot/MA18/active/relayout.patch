@@ -1,0 +1,46 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -34434,15 +34434,36 @@
+ 
+ // maintRelayout adds the packs of families the planner would relay out (within the pass budget) and
+ // orders the carry; a plan is memoized until the records or the pack set change.
+-func (s *Store) maintRelayout(ep *maintEpoch, live *liveSet, held map[[2]string]bool, opt MaintOptions, doomed []packUsage, enc *packEncoding, rep *MaintReport) ([]packUsage, error) {
+-	st := s.packSnap()
++// maintRelayoutKey hashes the same decimal/pack-ID stream as the previous formatter.
++func maintRelayoutKey(generation uint64, packs []packInfo) [32]byte {
+ 	h := sha256.New()
+-	fmt.Fprintf(h, "%d", s.auth.gen.Load())
+-	for _, p := range st.packs {
+-		fmt.Fprintf(h, "/%d%s", p.tier, p.id)
++	var storage [512]byte
++	out := strconv.AppendUint(storage[:0], generation, 10)
++	for _, p := range packs {
++		if len(out)+4+len(p.id) > len(storage) {
++			h.Write(out)
++			out = storage[:0]
++		}
++		out = append(out, '/')
++		out = strconv.AppendUint(out, uint64(p.tier), 10)
++		if len(p.id) > len(storage)-4 {
++			h.Write(out)
++			h.Write([]byte(p.id))
++			out = storage[:0]
++		} else {
++			out = append(out, p.id...)
++		}
+ 	}
+-	key := [32]byte(h.Sum(nil))
+-	if s.reconSeen.Load() != nil && *s.reconSeen.Load() == key {
++	h.Write(out)
++	var key [32]byte
++	h.Sum(key[:0])
++	return key
++}
++
++func (s *Store) maintRelayout(ep *maintEpoch, live *liveSet, held map[[2]string]bool, opt MaintOptions, doomed []packUsage, enc *packEncoding, rep *MaintReport) ([]packUsage, error) {
++	st := s.packSnap()
++	key := maintRelayoutKey(s.auth.gen.Load(), st.packs)
++	if previous := s.reconSeen.Load(); previous != nil && *previous == key {
+ 		return doomed, nil
+ 	}
+ 	plan, err := s.planRecon(live, false)

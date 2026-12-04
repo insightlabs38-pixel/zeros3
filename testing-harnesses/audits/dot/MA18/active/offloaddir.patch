@@ -1,0 +1,18 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -35153,12 +35153,13 @@
+ 	if s.remoteRecheck {
+ 		return true
+ 	}
+-	ents, _ := os.ReadDir(tierPackDir(s.root, tierCold))
++	dir := tierPackDir(s.root, tierCold)
++	ents, _ := os.ReadDir(dir)
+ 	for _, e := range ents {
+ 		if strings.HasSuffix(e.Name(), remoteRetiredSuffix) {
+ 			return true
+ 		}
+-		if id, ok := strings.CutSuffix(e.Name(), remoteSidecarSuffix); ok && !isRemoteStub(filepath.Join(tierPackDir(s.root, tierCold), id+packFileSuffix)) {
++		if id, ok := strings.CutSuffix(e.Name(), remoteSidecarSuffix); ok && !isRemoteStub(filepath.Join(dir, id+packFileSuffix)) {
+ 			return true
+ 		}
+ 	}

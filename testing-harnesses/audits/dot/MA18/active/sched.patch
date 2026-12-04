@@ -1,0 +1,24 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -35421,7 +35421,8 @@
+ 			sc optScope
+ 			f  *optFamily
+ 		}
+-		var due []kv
++		var small [16]kv
++		due := small[:0]
+ 		for sc, f := range q.fams {
+ 			if f.due(now, q.settle, q.maxDelay) {
+ 				due = append(due, kv{sc, f})
+@@ -35434,8 +35435,9 @@
+ 			return cmp.Or(a.f.first.Compare(b.f.first), cmp.Compare(a.sc.Bucket, b.sc.Bucket), cmp.Compare(a.sc.Prefix, b.sc.Prefix))
+ 		})
+ 		oldest = due[0].f.first
+-		for _, d := range due {
+-			scopes = append(scopes, d.sc)
++		scopes = make([]optScope, len(due))
++		for i, d := range due {
++			scopes[i] = d.sc
+ 		}
+ 	}
+ 	q.running = true
