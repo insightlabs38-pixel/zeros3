@@ -3,7 +3,7 @@
 - Batch: F17 Global optimization and cross-mechanism synthesis
 - State: **active** (claimed 2026-12-03T23:36:16Z)
 - Run token: ca4973afde1e92bc1ad323e01467d819
-- Lease-until: 2026-12-04T02:24:36Z (45 min, renewed at checkpoints)
+- Lease-until: 2026-12-04T02:55:55Z (45 min, renewed at checkpoints)
 - Audit branch tip at claim: 1500a5f (F16 close: LIMITED)
 - Predecessor: F16 closed LIMITED at 1500a5f (terminal close verified on remote)
 - Primary source pin: 89cf2f4 (DF29 close, DF29_EFFECTIVE), newest closed development batch
@@ -113,3 +113,11 @@ random); then FINDINGS, README, MANIFEST, final DECISIONS/IDEAS numbers; close L
 - 01:38Z: root suite of 89cf2f4 + both engine patches (default off): 2,127 top-level tests, fuzz seed corpora and
   examples; 1,888 PASS, 239 SKIP (all env-gated corpus and fixture tests), 0 FAIL; both shards exit 0, about 21 min wall
   (raw/rootsuite-both.tsv).
+- 01:40Z: with the root suite done, vue-roll runs in a second screen process (same script, work directories under
+  lifes2 instead of lifes so the two processes never share one); a watcher stops the first process when it reaches
+  its first vue-roll job (killed at once, before it writes a row), so no job runs twice. Time box 02:30Z unchanged.
+- 01:43Z: the watcher stopped the first process when it started its first vue-roll job (no row written; that job runs
+  in the second process). Its other worker, jq-ver mask 11011110 with the research start, lost its pipe and exited
+  without its "ok" line, but after its last row: all four rows are in the receipt (verified reads 2 of 2 survivors), so
+  it is kept. Every jq-ver mask is now done: 30 distinct deletion subsets (sample masks and the first full-enumeration
+  subsets), both lanes.
