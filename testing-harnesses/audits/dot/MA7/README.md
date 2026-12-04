@@ -1,0 +1,3 @@
+# MA7: segments, manifests and dictionary sampling
+
+**ACTIVE.** Trace 12019–13993 at Q1-tested 133703d6d8a8d7c6c6eccf4218b88877ae15ab36. Four independent candidates preserved pending qualification: existing slice storage for the locked segment queue, compute request size once, lease the sync buffer's slice header from the pool instead of boxing it on every batch, and allocate/copy only the published dictionary suffix. Measure native duplicate and fsync-bearing unique commit paths separately, raw vs touched allocation work, and representative sample counts. Existing manifest encoder MA1-001 is relative to this same earlier baseline; do not report it again. Keep publication sync, ownership and validation unchanged. No result is claimed yet.

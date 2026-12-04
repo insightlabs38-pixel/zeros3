@@ -1,0 +1,54 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..88e3e54 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -12364,9 +12364,10 @@ type segRecord struct {
+ }
+ 
+ type segReq struct {
+-	recs []segRecord
+-	done chan error
+-	lead chan struct{}
++	recs  []segRecord
++	bytes int64
++	done  chan error
++	lead  chan struct{}
+ }
+ 
+ // segment is the writer-side state of one segment file. Only the batch leader
+@@ -12499,6 +12500,9 @@ func (m *segMgr) commit(recs []segRecord) error {
+ 		return nil
+ 	}
+ 	r := &segReq{recs: recs, done: make(chan error, 1), lead: make(chan struct{}, 1)}
++	for _, rec := range recs {
++		r.bytes += packRecordHeaderSize + int64(len(rec.data))
++	}
+ 	m.mu.Lock()
+ 	for (m.paused || len(m.queue) >= segMaxQueue) && !m.closed {
+ 		m.cond.Wait()
+@@ -12526,12 +12530,9 @@ func (m *segMgr) commit(recs []segRecord) error {
+ // releases its members and hands leadership to the oldest remaining request.
+ func (m *segMgr) lead(self *segReq) (err error) {
+ 	m.mu.Lock()
+-	n, bytes := 0, 0
++	n, bytes := 0, int64(0)
+ 	for n < len(m.queue) && n < segMaxBatchReqs {
+-		b := 0
+-		for _, rec := range m.queue[n].recs {
+-			b += packRecordHeaderSize + len(rec.data)
+-		}
++		b := m.queue[n].bytes
+ 		if n > 0 && bytes+b > segMaxBatchBytes {
+ 			break
+ 		}
+@@ -12624,9 +12625,7 @@ func (m *segMgr) runBatch(batch []*segReq) error {
+ 	}
+ 	est := int64(0)
+ 	for _, r := range batch {
+-		for _, rec := range r.recs {
+-			est += packRecordHeaderSize + int64(len(rec.data))
+-		}
++		est += r.bytes
+ 	}
+ 	if seg.size+est > segHardMax() && len(seg.entries) > 0 {
+ 		if err := m.roll(seg); err != nil {

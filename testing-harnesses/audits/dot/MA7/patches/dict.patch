@@ -1,0 +1,48 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..b6fec3f 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -12184,23 +12184,33 @@ func (c *packCompressor) encodeNative(data []byte) ([]byte, bool) {
+ // block's matcher sees come from the end of the pack (DEFLATE favors short distances).
+ func trainPackDict(recs [][]byte) []byte {
+ 	const sample, per = 128, 4
+-	var dict []byte
+-	for _, r := range recs {
++	// Only the suffix can survive the dictionary cap. Compute its first
++	// record and the exact number of sampled bytes to skip before copying.
++	start, keep := len(recs), 0
++	for start > 0 && keep < packDictMaxBytes {
++		start--
++		keep += min(len(recs[start]), sample*per)
++	}
++	if keep < 1<<10 {
++		return nil
++	}
++	skip := max(0, keep-packDictMaxBytes)
++	dict := make([]byte, 0, keep-skip)
++	take := func(b []byte) {
++		cut := min(skip, len(b))
++		skip -= cut
++		dict = append(dict, b[cut:]...)
++	}
++	for _, r := range recs[start:] {
+ 		if len(r) <= sample*per {
+-			dict = append(dict, r...)
++			take(r)
+ 		} else {
+ 			for j := range per {
+ 				o := (2*j+1)*len(r)/(2*per) - sample/2
+-				dict = append(dict, r[o:o+sample]...)
++				take(r[o : o+sample])
+ 			}
+ 		}
+ 	}
+-	if len(dict) > packDictMaxBytes {
+-		dict = dict[len(dict)-packDictMaxBytes:]
+-	}
+-	if len(dict) < 1<<10 {
+-		return nil
+-	}
+ 	return dict
+ }
+ 

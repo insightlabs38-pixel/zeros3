@@ -1,0 +1,14 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..24ad703 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -12539,7 +12539,8 @@ func (m *segMgr) lead(self *segReq) (err error) {
+ 		n++
+ 	}
+ 	batch := append([]*segReq(nil), m.queue[:n]...)
+-	m.queue = append(m.queue[:0:0], m.queue[n:]...)
++	// batch owns its own copy; keep the pending queue allocation.
++	m.queue = slices.Delete(m.queue, 0, n)
+ 	m.cond.Broadcast()
+ 	m.mu.Unlock()
+ 	defer func() {

@@ -1,0 +1,47 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..0bbaa75 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -12583,18 +12583,18 @@ func (m *segMgr) abandonActive() {
+ 	m.nFails.Add(1)
+ }
+ 
+-func (m *segMgr) getBuf(n int) []byte {
+-	if v := m.bufs.Get(); v != nil {
+-		if b := *(v.(*[]byte)); cap(b) >= n {
+-			return b[:0]
+-		}
++func (m *segMgr) getBuf(n int) *[]byte {
++	if p, _ := m.bufs.Get().(*[]byte); p != nil && cap(*p) >= n {
++		*p = (*p)[:0]
++		return p
+ 	}
+-	return make([]byte, 0, max(n, 64<<10))
++	b := make([]byte, 0, max(n, 64<<10))
++	return &b
+ }
+ 
+-func (m *segMgr) putBuf(b []byte) {
+-	if cap(b) <= 2*segMaxBatchBytes {
+-		m.bufs.Put(&b)
++func (m *segMgr) putBuf(p *[]byte) {
++	if cap(*p) <= 2*segMaxBatchBytes {
++		m.bufs.Put(p)
+ 	}
+ }
+ 
+@@ -12636,8 +12636,12 @@ func (m *segMgr) runBatch(batch []*segReq) error {
+ 			return err
+ 		}
+ 	}
+-	buf := m.getBuf(int(est))
+-	defer func() { m.putBuf(buf) }()
++	lease := m.getBuf(int(est))
++	buf := *lease
++	defer func() {
++		*lease = buf
++		m.putBuf(lease)
++	}()
+ 	var placed []packEntry
+ 	var pend map[[32]byte]struct{}
+ 	if len(batch) > 1 || len(batch[0].recs) > 1 {
