@@ -3,7 +3,7 @@
 code/fetch_panel.py (same digest checks: npm sha512 integrity, PyPI sha256); every extracted object is recorded
 with its SHA-256 in OUT/manifest-<split>.tsv. Dev collections reuse F15's dev pins; the holdout (H17-*) uses
 packages no earlier batch fetched and was frozen in HOLDOUT.md before this script fetched it.
-usage: python3 -I fetch_f17.py OUT dev|holdout
+usage: python3 -I fetch_f17.py OUT dev|dev2|holdout
 Kinds: V = one key, several versions; C = a single-version collection (one object per file)."""
 import base64, hashlib, io, json, subprocess, sys, tarfile, zipfile
 from pathlib import Path
@@ -72,6 +72,12 @@ if WHICH == "dev":
     # F17 dev version series (lifetime track): jquery's dist file over 8 releases, typescript.js over 4 (F15 pin)
     versioned("jq-ver", "dev", "jquery", "package/dist/jquery.js", ["3.3.1", "3.4.0", "3.4.1", "3.5.0", "3.5.1", "3.6.0", "3.6.4", "3.7.1"])
     versioned("ts-js", "dev", "typescript", "package/lib/typescript.js", ["5.6.3", "5.7.3", "5.8.3", "5.9.3"])
+elif WHICH == "dev2":
+    # F17 dev rolling-retention series (added after the first lifetime results; dev only, overlaps jq-ver)
+    versioned("jq-roll", "dev2", "jquery", "package/dist/jquery.js", ["3.0.0", "3.1.0", "3.1.1", "3.2.0", "3.2.1", "3.3.0",
+        "3.3.1", "3.4.0", "3.4.1", "3.5.0", "3.5.1", "3.6.0", "3.6.1", "3.6.2", "3.6.3", "3.6.4", "3.7.0", "3.7.1"])
+    versioned("vue-roll", "dev2", "vue", "package/dist/vue.js", ["2.6.10", "2.6.11", "2.6.12", "2.6.13", "2.6.14", "2.7.0",
+        "2.7.2", "2.7.4", "2.7.6", "2.7.8", "2.7.10", "2.7.12", "2.7.13", "2.7.14", "2.7.15", "2.7.16"])
 elif WHICH == "holdout":
     # Frozen in HOLDOUT.md before this fetch; no package below was fetched by F15 or F16.
     collection("H17-npm", "holdout", [("lit", "3.2.1"), ("preact", "10.25.4"), ("chart.js", "4.4.7"), ("d3", "7.9.0"),
@@ -82,7 +88,7 @@ elif WHICH == "holdout":
         ("mmh3", "5.0.1"), ("ruamel.yaml.clib", "0.2.12"), ("kiwisolver", "1.4.8"), ("brotli", "1.1.0")])
     versioned("H17-ver", "holdout", "lodash", "package/lodash.js", ["4.17.10", "4.17.11", "4.17.15", "4.17.19", "4.17.20", "4.17.21"])
 else:
-    sys.exit("usage: fetch_f17.py OUT dev|holdout")
+    sys.exit("usage: fetch_f17.py OUT dev|dev2|holdout")
 
 with open(OUT / f"manifest-{WHICH}.tsv", "w") as f:
     f.write("family\tsplit\tkind\tname\tsize\tsha256\n")

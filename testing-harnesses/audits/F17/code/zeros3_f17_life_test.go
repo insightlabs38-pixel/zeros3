@@ -20,6 +20,7 @@ package main
 //
 // F17L_CORPUS F17L_MANIFEST F17L_FAMILY F17L_WORK F17L_OUT F17L_SCENARIO=units|series F17L_POLICY=all|unit
 // F17L_KEYS=distinct (versioned families: each version its own key and unit) F17L_DELETE=alternate|oldest
+// F17L_SCENARIO=rolling F17L_WINDOW=W F17L_EVERY=E (implies distinct keys) F17L_PINFREE=1 F17L_ORACLE=1
 // F17L_PROFILE=mixed F17L_KEEP=K F17L_EVERY=E
 //   go test -tags f17life -run TestF17Life -count=1 -timeout 0 .
 
@@ -72,7 +73,7 @@ func f17lLoad(t *testing.T) []f17lObj {
 			t.Fatalf("%s: sha mismatch", file)
 		}
 		key, unit := r[3], r[3]
-		if r[2] == "V" && os.Getenv("F17L_KEYS") == "distinct" {
+		if r[2] == "V" && (os.Getenv("F17L_KEYS") == "distinct" || os.Getenv("F17L_SCENARIO") == "rolling") {
 			// versions as separate objects, one unit each (a mirror that keeps several releases)
 		} else if r[2] == "V" {
 			key, _, _ = strings.Cut(r[3], "@")
@@ -192,6 +193,7 @@ func f17lOptimize(t *testing.T, dir string, unitOf map[string]string, unitsOfSHA
 	pol := OptimizePolicy{AuthPolicy: AuthPolicy{Order: "newest", MaxDepth: 2, MaxBases: 2, MinSaving: 0.10, Candidates: 4, AllowRep: true, AllowDelta: true,
 		Workers: 2, Apply: true}, Profile: cmp.Or(os.Getenv("F17L_PROFILE"), "mixed"), Discovery: "region", Locality: []int{0, 32, 256}}
 	pol.Oracle = os.Getenv("F17L_ORACLE") == "1"
+	pol.Algorithm = os.Getenv("F17L_ALG") // "" (global), or "oracle": exact selection per partition (eval-bounded)
 	pol.pinFreeStart = os.Getenv("F17L_PINFREE") == "1" // research start (patches/F17-research-pinfree.patch)
 	if policy == "unit" {
 		pol.baseFilter = func(g *rgGraph, v, u int32) bool {
@@ -333,7 +335,7 @@ func TestF17Life(t *testing.T) {
 	policy := cmp.Or(os.Getenv("F17L_POLICY"), "all")
 	base := map[string]any{"family": fam, "policy": policy, "profile": cmp.Or(os.Getenv("F17L_PROFILE"), "mixed"),
 		"keys": cmp.Or(os.Getenv("F17L_KEYS"), "default"), "delete": cmp.Or(os.Getenv("F17L_DELETE"), "alternate"),
-		"pinfree": os.Getenv("F17L_PINFREE") == "1", "use_oracle": os.Getenv("F17L_ORACLE") == "1"}
+		"pinfree": os.Getenv("F17L_PINFREE") == "1", "use_oracle": os.Getenv("F17L_ORACLE") == "1", "alg": cmp.Or(os.Getenv("F17L_ALG"), "global")}
 	row := func(extra map[string]any) map[string]any {
 		r := map[string]any{}
 		for k, v := range base {
@@ -436,7 +438,52 @@ func TestF17Life(t *testing.T) {
 			f17lEmit(t, row(map[string]any{"scenario": "series", "keep": keep, "every": every, "epoch": i, "optimized": ran, "alloc": a, "applied": o1.rep.Applied,
 				"written": o1.rep.Written, "cpu_s": o1.cpu, "wall_s": time.Since(t0).Seconds(), "verified_reads": n, "logical": o.size}))
 		}
+	case "rolling":
+		// a mirror keeping the newest W releases as separate objects: each epoch puts the next release, deletes
+		// the one that left the window, optimizes (every E epochs) and reclaims; the clairvoyant control is
+		// the window's releases put into an empty store and optimized from scratch.
+		win, _ := strconv.Atoi(cmp.Or(os.Getenv("F17L_WINDOW"), "4"))
+		every, _ := strconv.Atoi(cmp.Or(os.Getenv("F17L_EVERY"), "1"))
+		dir := filepath.Join(work, fmt.Sprintf("%s-%s-w%d-e%d", fam, policy, win, every))
+		os.RemoveAll(dir)
+		var sumA, sumF, sumW, sumFW int64
+		var sumCPU float64
+		for i, o := range objs {
+			f17lPut(t, dir, []f17lObj{o})
+			if i >= win {
+				f17lDelete(t, dir, objs[i-win:i-win+1])
+				f17lPrune(t, dir, 0)
+			}
+			var o1 f17lOpt
+			ran := (i+1)%every == 0 || i == len(objs)-1
+			if ran {
+				o1 = f17lOptimize(t, dir, unitOf, unitsOfSHA, policy)
+			}
+			econReclaim(t, dir)
+			a, _ := f17lAlloc(dir)
+			lo := max(0, i-win+1)
+			n := f17lVerify(t, dir, objs[lo:i+1])
+			fresh := dir + "-fresh"
+			os.RemoveAll(fresh)
+			f17lPut(t, fresh, objs[lo:i+1])
+			o2 := f17lOptimize(t, fresh, unitOf, unitsOfSHA, policy)
+			econReclaim(t, fresh)
+			af, _ := f17lAlloc(fresh)
+			bd, bf := f17lBreak(dir), f17lBreak(fresh)
+			os.RemoveAll(fresh)
+			sumA += a
+			sumF += af
+			sumW += o1.rep.Written
+			sumFW += o2.rep.Written
+			sumCPU += o1.cpu
+			f17lEmit(t, row(map[string]any{"scenario": "rolling", "window": win, "every": every, "epoch": i, "optimized": ran, "alloc": a,
+				"packs": bd["packs"], "fresh_alloc": af, "fresh_packs": bf["packs"], "applied": o1.rep.Applied, "written": o1.rep.Written,
+				"cpu_s": o1.cpu, "planned_objective": o1.rep.Planned.Objective, "current_objective": o1.rep.Current.Objective,
+				"fresh_objective": o2.rep.Planned.Objective, "verified_reads": n, "kinds": o1.kinds}))
+		}
+		f17lEmit(t, row(map[string]any{"scenario": "rolling", "window": win, "every": every, "summary": true, "sum_alloc": sumA,
+			"sum_fresh_alloc": sumF, "sum_written": sumW, "sum_fresh_written": sumFW, "sum_cpu_s": sumCPU, "epochs": len(objs)}))
 	default:
-		t.Fatal("F17L_SCENARIO units|series")
+		t.Fatal("F17L_SCENARIO units|series|rolling")
 	}
 }

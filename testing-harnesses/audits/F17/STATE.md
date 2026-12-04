@@ -3,7 +3,7 @@
 - Batch: F17 Global optimization and cross-mechanism synthesis
 - State: **active** (claimed 2026-12-03T23:36:16Z)
 - Run token: ca4973afde1e92bc1ad323e01467d819
-- Lease-until: 2026-12-04T00:58:07Z (45 min, renewed at checkpoints)
+- Lease-until: 2026-12-04T01:05:47Z (45 min, renewed at checkpoints)
 - Audit branch tip at claim: 1500a5f (F16 close: LIMITED)
 - Predecessor: F16 closed LIMITED at 1500a5f (terminal close verified on remote)
 - Primary source pin: 89cf2f4 (DF29 close, DF29_EFFECTIVE), newest closed development batch
@@ -12,8 +12,8 @@
 - Launch context: launched alone by the owner's coordinator after F16 closed. Coordinator assignment: F17 only, no successor claim; owner away.
 
 ## Next step
-Track B: hold the stranded-pin result against more deletion patterns and families (ts-js, holdout lodash), measure the
-research pin-free start on them and on undisturbed stores (no regression), then write the patch. Track A: bin/mix
+Track B: ts-js oldest-half deletion; record findings; freeze acceptance for holdout (H17-ver lodash releases).
+Track C screen. Write the research patch file. Track A: bin/mix
 results, decode-verified eval, multi-dictionary writer patch. Then RECONCILIATION.md.
 
 ## Progress
@@ -32,6 +32,12 @@ results, decode-verified eval, multi-dictionary writer patch. Then RECONCILIATIO
   277,071 (-15.4%), the fresh layout. Cause: the arborescence start treats the dead base as a required vertex and ignores
   the depth bound; the repair falls back to current options. Research start (pin-free + depth-feasible re-hang) plans
   282,042 and realizes 155,648 B (closes 90% of the objective gap, 67% of the allocation gap).
+- 00:30-00:50Z: rolling retention (dev2: 18 jquery and 16 vue releases as separate objects, keep the newest 4, eager
+  optimize each epoch; raw/roll-dev2.jsonl). Sum over epochs vs the clairvoyant (window optimized fresh each epoch):
+  jquery base alloc 1.073x / objective 1.032x, research start 1.052x / 1.001x, exact per-partition selection
+  (Algorithm=oracle) 1.055x at 8.6x the CPU; vue base 1.082x / 1.056x, research start 1.098x / 1.027x (better
+  objective, worse bytes: path dependence moved to epochs 12-13). DF27 lifecycle on caniuse-json alone (GNU sed is
+  unreachable here, HTTP 403): eager 1,069,056 vs bounded 1,064,960, no path dependence; research start neutral.
 
 ## Decisions made while the owner was away
 - Primary baseline 89cf2f4 (DF29 close). DF30 heads are provisional and are not used as a baseline.

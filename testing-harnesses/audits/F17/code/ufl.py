@@ -96,7 +96,9 @@ def local(S, maxM=None):
         for j in list(S):                       # swap
             for k in range(m):
                 if k in S: continue
-                T = [x for x in S if x != j] + [k]; v = objS(T)
+                T = [x for x in S if x != j] + [k]
+                if maxM and sum(1 for x in T if O[x] > 0) > maxM: continue
+                v = objS(T)
                 if v < best: S, best, improved = T, v, True; break
     return S
 
