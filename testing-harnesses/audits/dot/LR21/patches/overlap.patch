@@ -1,0 +1,67 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -61272,15 +61272,60 @@
+ 				base = x
+ 			}
+ 		}
+-		covered := map[string]bool{}
++		// Compare exact key/target intersections by traversing catalog
++		// membership once per current node. The catalog is held immutable by
++		// the builder. New (yet uncatalogued) sections are not reusable bases.
++		type baseCost struct {
++			hits     int64
++			disagree bool
++		}
++		bases := make(map[[32]byte]*baseCost, len(chain))
+ 		if cat != nil {
++			for ref := range chain {
++				if cat.secs[ref] != nil {
++					bases[ref] = &baseCost{}
++				}
++			}
++		}
++		for _, n := range m.nodes {
++			if len(bases) == 0 {
++				break
++			}
++			for _, e := range cat.idx[dom+"\x00"+n.id] {
++				if q := bases[e.sec]; q != nil {
++					if e.target == n.sha {
++						q.hits++
++					} else {
++						q.disagree = true
++					}
++				}
++			}
++		}
++		const staleWeight = 0
++		cost := int64(len(m.nodes)) // one wholly current section, zero inherited stale records
++		var chosen bool
++		for ref, q := range bases {
++			x := chain[ref]
++			if q.disagree || q.hits == 0 || q.hits > x.Count || 2*q.hits < x.Count {
++				continue
++			}
++			c := int64(len(m.nodes)) - q.hits + staleWeight*(x.Count-q.hits)
++			if c < cost || chosen && c == cost && (x.Count < base.Count || x.Count == base.Count && bytes.Compare(ref[:], base.Ref[:]) < 0) {
++				cost, base, chosen = c, x, true
++			}
++		}
++		covered := map[string]bool{}
++		if chosen {
+ 			for _, n := range m.nodes {
+-				if cat.inSection(dom, []byte(n.id), base.Ref) {
+-					covered[n.id] = true
++				for _, e := range cat.idx[dom+"\x00"+n.id] {
++					if e.sec == base.Ref && e.target == n.sha {
++						covered[n.id] = true
++						break
++					}
+ 				}
+ 			}
+ 		}
+-		if int64(len(covered))*2 < base.Count {
++		if !chosen {
+ 			x, recs, err := section(func(y func(string)) {
+ 				for _, n := range m.nodes {
+ 					y(n.id)

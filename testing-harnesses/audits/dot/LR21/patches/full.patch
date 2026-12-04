@@ -1,0 +1,11 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -61280,7 +61280,7 @@
+ 				}
+ 			}
+ 		}
+-		if int64(len(covered))*2 < base.Count {
++		if true { // full current owning section when the existing bound rolls over
+ 			x, recs, err := section(func(y func(string)) {
+ 				for _, n := range m.nodes {
+ 					y(n.id)
