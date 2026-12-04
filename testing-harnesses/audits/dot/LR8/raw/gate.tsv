@@ -1,0 +1,25 @@
+family	layout	fixed	deltaPhysical_pct	coldP95_deltaStock_pct	coldP95_deltaBestFixed_pct
+dev	digest	fixed768	-21.94	+0.36	+33.25
+dev	rolling16	fixed768	-23.87	+0.36	+33.25
+dev	file-anchor	fixed768	-23.87	+0.45	+33.38
+go	digest	fixed768	-2.69	+0.84	+33.10
+go	rolling16	fixed768	-10.15	+1.22	+33.61
+go	file-anchor	fixed768	-6.27	+1.12	+33.48
+python	digest	fixed768	+3.36	+0.06	+33.02
+python	rolling16	fixed768	+7.38	+0.36	+33.41
+python	file-anchor	fixed768	+6.71	+0.26	+33.28
+kube	digest	fixed768	-28.06	+1.34	+32.88
+kube	rolling16	fixed768	-25.08	+1.34	+32.88
+kube	file-anchor	fixed768	-29.62	+1.72	+33.38
+stress-splice	digest	fixed768	-61.68	+0.85	+33.07
+stress-splice	rolling16	fixed768	-60.09	+0.85	+33.07
+stress-splice	file-anchor	fixed768	-60.32	+0.94	+33.20
+stress-replace	digest	fixed768	+4.91	+0.85	+33.07
+stress-replace	rolling16	fixed768	+11.66	+0.75	+32.95
+stress-replace	file-anchor	fixed768	+5.52	+0.94	+33.20
+stress-repeat	digest	fixed768	+7.16	+0.16	+32.21
+stress-repeat	rolling16	fixed768	+7.16	+0.16	+32.21
+stress-repeat	file-anchor	fixed768	-93.83	-62.47	-50.47
+GATE	digest	FAIL
+GATE	rolling16	FAIL
+GATE	file-anchor	FAIL
