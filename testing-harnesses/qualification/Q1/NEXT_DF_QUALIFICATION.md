@@ -10,7 +10,7 @@ the historical record of DF29-DF31 (it reuses any `.done` file, of any binary, f
 | What | Command | Cost |
 |---|---|---|
 | Fast check (every checkpoint) | `scripts/validate.sh fast` | gofmt, vet, source maps, the ~1880 tests recorded at <= 1 s; refuses (exit 2) when > 10% of tests have no recorded cost |
-| Root-suite qualification | `Q_OUT=testing-harnesses/deep-frontier/DFnn/raw/qual T1_TIMEOUT=40m scripts/validate.sh root-qualify` | all ~2150 tests, strict gate; ~9-10 min wall fresh |
+| Root-suite qualification | `Q_OUT=testing-harnesses/deep-frontier/DFnn/raw/qual T1_TIMEOUT=40m scripts/validate.sh root-qualify` | all ~2150 tests, strict gate; ~9.5 min wall fresh (Q1: 559.5 s) |
 | Targeted race | `cd testing-harnesses && go run ./harness/t1run -mode race -run '^(TestDFnn\|...)' -test-timeout 30m -evidence ../OUT/t1-race.json -summary ../OUT/race.tsv` | choose the set and timeout first; never go test's default 10 m alarm |
 | Authority modes | `scripts/validate.sh authority` (race: `authority-race`) | milestone gate |
 | Fuzz (short window) | `go test -run '^$' -fuzz '^FuzzX$' -fuzztime 30s -fuzzminimizetime 1x .` | a failure writes `testdata/fuzz/FuzzX/<id>`: keep it as a regression seed |
@@ -23,7 +23,7 @@ Acknowledge a legitimate one in a TSV passed as `Q_ACK=FILE` (`KIND<TAB>TEST<TAB
 `pass-to-skip`, `prior-failure`) and explain it in the report. Never add a regexp or a blanket rule.
 
 ## Resume, reuse, fresh
-- Interrupted (session end, SIGTERM, kill)? Run the same command again. Results are reused only for the identical
+- Interrupted (session end, SIGTERM, kill)? Run the same command again, with the same `T1_TIMEOUT` (it is part of the identity). Results are reused only for the identical
   identity: both binary hashes, mode, timeout, every env variable the sources read, fixture files, referenced tools.
   The evidence names the earlier run (`reused_from_runs`); only missing or failed tests run.
 - A new session on a new host rebuilds; if the binary or inputs differ nothing is reused. Do not copy caches between
@@ -32,6 +32,8 @@ Acknowledge a legitimate one in a TSV passed as `Q_ACK=FILE` (`KIND<TAB>TEST<TAB
 - After any engine or test change, the next `root-qualify` reruns everything for the new binary. Never combine
   results of two binaries into one "full" pass.
 - `T1_FRESH=1` ignores reuse; it does not erase failure history (that needs an acknowledgement).
+- Known load-sensitive tests (Q1 L-12 bulk proxy, L-20 FB08): if one fails, rerun the same command (only it reruns),
+  then acknowledge it as `prior-failure` citing the Q1 evidence; a repeat in the same batch needs investigation, not a second acknowledgement.
 
 ## Costs and timeouts
 - Refresh costs at each close from the final run: `Q_UPDATE_COSTS=1` on `root-qualify` (written only for a full,
