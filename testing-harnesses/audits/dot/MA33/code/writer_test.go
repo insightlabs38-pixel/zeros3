@@ -83,6 +83,8 @@ func BenchmarkMA33Writer(b *testing.B) {
 			}
 			b.SetBytes(int64(len(a.gz)))
 			b.ReportAllocs()
+			startCPU := ma33CPU()
+			defer ma33ReportCPU(b, startCPU)
 			for b.Loop() {
 				if e = st.Replay(io.Discard); e != nil {
 					b.Fatal(e)

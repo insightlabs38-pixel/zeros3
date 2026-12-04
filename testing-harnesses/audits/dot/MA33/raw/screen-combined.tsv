@@ -1,0 +1,15 @@
+candidate	benchmark	pairs	stock_ns	new_ns	ns_paired_pct	faster_pairs	stock_B	new_B	stock_allocs	new_allocs
+ring+contiguous+tables+bulk+leftover	BenchmarkMA33Archive/memory/curl	4	150812662.000	147526936.500	-6.67	3	165615768	165122560	4164	3389
+ring+contiguous+tables+bulk+leftover	BenchmarkMA33Archive/memory/fixed	4	662.700	786.650	15.51	2	896	896	11	11
+ring+contiguous+tables+bulk+leftover	BenchmarkMA33Archive/memory/lua	4	7177061.500	6775138.500	-3.85	3	10077072	10042192	369	314
+ring+contiguous+tables+bulk+leftover	BenchmarkMA33Archive/memory/multi	4	747999.500	655537.000	-11.44	4	1485336	1417808	542	429
+ring+contiguous+tables+bulk+leftover	BenchmarkMA33Archive/memory/rle	4	342715.000	76291.500	-77.42	4	526728	527104	46	40
+ring+contiguous+tables+bulk+leftover	BenchmarkMA33Archive/memory/stored	4	15744.500	14944.000	-5.08	3	173392	173392	6	6
+ring+contiguous+tables+bulk+leftover	BenchmarkMA33Archive/memory/text	4	97971.000	47493.000	-51.24	4	392528	393104	47	44
+ring+contiguous+tables+bulk+leftover	BenchmarkMA33Archive/stream/curl	4	87371105.000	75193032.000	-13.98	4	794304	302328	1955	1182
+ring+contiguous+tables+bulk+leftover	BenchmarkMA33Archive/stream/fixed	4	6842.000	6003.000	-9.75	4	98920	98920	9	9
+ring+contiguous+tables+bulk+leftover	BenchmarkMA33Archive/stream/lua	4	6929584.000	7137850.500	2.17	1	153720	120072	158	105
+ring+contiguous+tables+bulk+leftover	BenchmarkMA33Archive/stream/multi	4	704346.000	713167.500	1.53	2	187432	119904	316	203
+ring+contiguous+tables+bulk+leftover	BenchmarkMA33Archive/stream/rle	4	424949.500	54783.500	-89.24	4	102704	102712	18	16
+ring+contiguous+tables+bulk+leftover	BenchmarkMA33Archive/stream/stored	4	11649.000	10992.000	-4.52	2	99128	99128	14	14
+ring+contiguous+tables+bulk+leftover	BenchmarkMA33Archive/stream/text	4	97995.500	20943.500	-78.63	4	103032	103032	21	19

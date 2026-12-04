@@ -1,0 +1,221 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -64709,10 +64709,21 @@
+ // (complete, or exactly one code of length 1, or empty) and builds a decoder.
+ func repDFbuildDecoder(lens []uint8) (*repDFdecoder, bool) {
+ 	d := &repDFdecoder{}
++	if !d.build(lens) {
++		return nil, false
++	}
++	return d, true
++}
++
++// build reuses only parser-owned table storage. Fixed tables and callers
++// that keep a table still obtain independent state via repDFbuildDecoder.
++func (d *repDFdecoder) build(lens []uint8) bool {
++	sym := d.sym
++	*d = repDFdecoder{sym: sym[:0]}
+ 	n := 0
+ 	for _, l := range lens {
+ 		if l > repDFmaxCodeLen {
+-			return nil, false
++			return false
+ 		}
+ 		if l != 0 {
+ 			d.count[l]++
+@@ -64721,24 +64732,24 @@
+ 	}
+ 	if n == 0 {
+ 		d.empty = true
+-		return d, true
++		return true
+ 	}
+ 	left := 1
+ 	for l := 1; l <= repDFmaxCodeLen; l++ {
+ 		left <<= 1
+ 		left -= int(d.count[l])
+ 		if left < 0 {
+-			return nil, false // oversubscribed
++			return false // oversubscribed
+ 		}
+ 	}
+ 	if left > 0 && !(n == 1 && d.count[1] == 1) {
+-		return nil, false // incomplete
++		return false // incomplete
+ 	}
+ 	var offs [repDFmaxCodeLen + 2]uint16
+ 	for l := 1; l <= repDFmaxCodeLen; l++ {
+ 		offs[l+1] = offs[l] + d.count[l]
+ 	}
+-	d.sym = make([]uint16, n)
++	d.sym = slices.Grow(d.sym, n)[:n]
+ 	for s, l := range lens {
+ 		if l != 0 {
+ 			d.sym[offs[l]] = uint16(s)
+@@ -64759,7 +64770,7 @@
+ 		}
+ 		code <<= 1
+ 	}
+-	return d, true
++	return true
+ }
+ 
+ // Port source: zeros3-z3/deflate/huffman.go
+@@ -64883,6 +64894,7 @@
+ 	opt    repDFOptions
+ 	s      *repDFStream
+ 	tokens int
++	dyn    *[3]repDFdecoder // allocated only on the first dynamic block
+ }
+ 
+ // Port source: zeros3-z3/deflate/parse.go
+@@ -64982,8 +64994,11 @@
+ 		}
+ 		b.CLLens[repDFclOrder[i]] = uint8(v)
+ 	}
+-	cl, ok := repDFbuildDecoder(b.CLLens[:])
+-	if !ok || cl.empty {
++	if p.dyn == nil {
++		p.dyn = new([3]repDFdecoder)
++	}
++	cl := &p.dyn[0]
++	if !cl.build(b.CLLens[:]) || cl.empty {
+ 		return nil, nil, repDFcorrupt(hs, "invalid code-length code")
+ 	}
+ 	lens := make([]uint8, 0, nlit+ndist)
+@@ -65029,11 +65044,11 @@
+ 	if b.LitLens[256] == 0 {
+ 		return nil, nil, repDFcorrupt(hs, "no end-of-block code")
+ 	}
+-	var ok1, ok2 bool
+-	if lit, ok1 = repDFbuildDecoder(b.LitLens); !ok1 || lit.empty {
++	lit, dist = &p.dyn[1], &p.dyn[2]
++	if !lit.build(b.LitLens) || lit.empty {
+ 		return nil, nil, repDFcorrupt(hs, "invalid literal/length code")
+ 	}
+-	if dist, ok2 = repDFbuildDecoder(b.DistLens); !ok2 {
++	if !dist.build(b.DistLens) {
+ 		return nil, nil, repDFcorrupt(hs, "invalid distance code")
+ 	}
+ 	b.HeaderBits = int(br.bitPos() - hs)
+@@ -65104,8 +65119,21 @@
+ 	if d >= length {
+ 		return append(plain, plain[from:from+length]...)
+ 	}
+-	for i := 0; i < length; i++ {
+-		plain = append(plain, plain[from+i])
++	if length < 16 {
++		for i := 0; i < length; i++ {
++			plain = append(plain, plain[from+i])
++		}
++		return plain
++	}
++	start := len(plain)
++	// The already-admitted distance and length bound the seed and
++	// extension. Doubling the filled prefix preserves LZ overlap.
++	plain = slices.Grow(plain, length)
++	plain = plain[:start+length]
++	out := plain[start:]
++	n := copy(out, plain[from:start])
++	for n < length {
++		n += copy(out[n:], out[:n])
+ 	}
+ 	return plain
+ }
+@@ -65246,6 +65274,9 @@
+ 		if sym > 285 || sym == 256 || sym >= len(le.len) || le.len[sym] == 0 {
+ 			return fmt.Errorf("%w: token symbol %d has no code", repDFErrInvalidIR, sym)
+ 		}
++		if sym >= 257 && repDFFusedMatch(bw, t, sym, le, de) {
++			continue
++		}
+ 		bw.put(uint32(le.code[sym]), uint(le.len[sym]))
+ 		if sym < 256 {
+ 			continue
+@@ -65266,6 +65297,32 @@
+ 	return nil
+ }
+ 
++// repDFFusedMatch joins the four fields only when there can be no flush
++// inside this token. The caller checked the literal/length symbol already;
++// invalid or unusual supplied fields fall through to the original path.
++func repDFFusedMatch(w *repDFbitWriter, t repDFToken, sym int, le, de *repDFencoder) bool {
++	if len(w.buf) >= repDFflushAt-6 {
++		return false
++	}
++	d := t.DistCode()
++	if d > 29 || d >= len(de.len) || de.len[d] == 0 {
++		return false
++	}
++	lWidth, dWidth := uint(repDFlenExtra[sym-257]), uint(repDFdistExtr[d])
++	lExtra, dExtra := uint64(t.LenExtra()), uint64(t.DistExtra())
++	if lExtra >= 1<<lWidth || dExtra >= 1<<dWidth {
++		return false
++	}
++	width := uint(le.len[sym])
++	word := uint64(le.code[sym]) | lExtra<<width
++	width += lWidth
++	word |= uint64(de.code[d]) << width
++	width += uint(de.len[d])
++	word |= dExtra << width
++	w.putWord(word, width+dWidth)
++	return true
++}
++
+ // Port source: zeros3-z3/deflate/stats.go
+ // Stats are structural counters of a parsed stream, for sizing later IR work.
+ type repDFStats struct {
+@@ -65401,9 +65458,40 @@
+ // Copy appends length bytes taken d bytes back (overlap allowed). d must not
+ // exceed Len() or the ring size.
+ func (w *repDFWindow) Copy(d, length int) {
+-	for i := 0; i < length; i++ {
+-		w.buf[w.n&w.mask] = w.buf[(w.n-int64(d))&w.mask]
+-		w.n++
++	// Tiny matches are cheaper without constructing copy spans.
++	if length < 16 || d <= 0 || d > len(w.buf) {
++		n := w.n
++		for i := 0; i < length; i++ {
++			w.buf[n&w.mask] = w.buf[(n-int64(d))&w.mask]
++			n++
++		}
++		w.n = n
++		return
++	}
++	if d == len(w.buf) {
++		// Source and destination occupy exactly the same ring coordinates.
++		w.n += int64(length)
++		return
++	}
++	for length > 0 {
++		dst := int(w.n & w.mask)
++		src := int((w.n - int64(d)) & w.mask)
++		n := min(length, len(w.buf)-dst)
++		p := w.buf[dst : dst+n]
++		// Seed the period from the preceding dictionary. If it wraps,
++		// the low source fragment ends at or before dst because its
++		// total seed length is at most d. Copy never overwrites it.
++		seed := min(d, n)
++		k := copy(p[:seed], w.buf[src:])
++		if k < seed {
++			copy(p[k:seed], w.buf[:seed-k])
++		}
++		// Bytes just constructed are the same period, even for d == 1.
++		for m := seed; m < n; {
++			m += copy(p[m:], p[:m])
++		}
++		length -= n
++		w.n += int64(n)
+ 	}
+ }
+ 
+@@ -65782,6 +65870,9 @@
+ 	if sym > 285 || sym == 256 || sym >= len(le.len) || le.len[sym] == 0 {
+ 		return fmt.Errorf("%w: token symbol %d has no code", repDFErrInvalidIR, sym)
+ 	}
++	if sym >= 257 && repDFFusedMatch(s.bw, t, sym, le, de) {
++		return s.bw.err
++	}
+ 	s.bw.put(uint32(le.code[sym]), uint(le.len[sym]))
+ 	if sym >= 256 {
+ 		s.bw.put(t.LenExtra(), uint(repDFlenExtra[sym-257]))

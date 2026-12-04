@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"syscall"
 	"testing"
 )
 
@@ -299,6 +300,18 @@ func TestMA33ArchivesExact(t *testing.T) {
 	}
 }
 
+func ma33CPU() int64 {
+	var r syscall.Rusage
+	_ = syscall.Getrusage(syscall.RUSAGE_SELF, &r)
+	return (r.Utime.Sec+r.Stime.Sec)*1_000_000_000 + (r.Utime.Usec+r.Stime.Usec)*1000
+}
+
+func ma33ReportCPU(b *testing.B, before int64) {
+	if b.N > 0 {
+		b.ReportMetric(float64(ma33CPU()-before)/float64(b.N), "cpu-ns/op")
+	}
+}
+
 var ma33N int64
 
 func BenchmarkMA33Archive(b *testing.B) {
@@ -312,6 +325,8 @@ func BenchmarkMA33Archive(b *testing.B) {
 		b.Run("stream/"+a.name, func(b *testing.B) {
 			b.ReportAllocs()
 			b.SetBytes(plainN)
+			startCPU := ma33CPU()
+			defer ma33ReportCPU(b, startCPU)
 			for b.Loop() {
 				w := repDFNewWindow(32768)
 				s := &ma33Sink{w: w}
@@ -325,6 +340,8 @@ func BenchmarkMA33Archive(b *testing.B) {
 		b.Run("memory/"+a.name, func(b *testing.B) {
 			b.ReportAllocs()
 			b.SetBytes(plainN)
+			startCPU := ma33CPU()
+			defer ma33ReportCPU(b, startCPU)
 			for b.Loop() {
 				_, st, e := splitTranslationGzip(a.gz)
 				if e != nil || int64(len(st.Plain)) != plainN {
@@ -342,6 +359,8 @@ func BenchmarkMA33Ring(b *testing.B) {
 			w.Write(make([]byte, 32768))
 			b.SetBytes(int64(p[1]))
 			b.ReportAllocs()
+			startCPU := ma33CPU()
+			defer ma33ReportCPU(b, startCPU)
 			for b.Loop() {
 				w.Copy(p[0], p[1])
 			}
