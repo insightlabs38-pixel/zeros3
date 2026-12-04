@@ -1,0 +1,22 @@
+TestFB08NativeWireSelection failed once in the Q1 final strict run (run 20261204T033434Z-1c37aeeb7fa9, binary e7066cea,
+normal build, 4 jobs; 8 other test processes overlapped it):
+  wire pair=2 case=text-slow raw_bytes=525669 selected_bytes=297144 raw_ms=434.431 selected_ms=269.197
+  zeros3_fb08_test.go:504: selected text compression did not improve the throttled transfer   (bound: selected < raw/2 = 262834)
+The normal-build bound is unchanged since DF30 (Q1/P6 changed only the race branch); the engine change of Q1 (L-03,
+xdParseHeader) is not on this path.
+
+Mechanism (zeros3.go chooseNativeWireCodec): each 64 KiB record compresses a 4 KiB sample, times it with the wall clock,
+and sends the record raw when savedNanos < 2*probeNanos*fraction. At 10 Mbit/s the text sample saves ~36 ms, so a probe
+that takes more than ~1.1 ms (normally well under 1 ms; a descheduled thread) turns the record raw (+~44 KB). 165682 B = all 8 records compressed; ~208 KB = one raw; 297144 = three raw.
+
+Stress (test binary run directly, one process per run, text-slow sizes from every pair; scripts fb08_stress.sh, fb08_hog.sh):
+  current              pairs=150 median=165682 max=208166 over-240000=0
+  df30-3e947b1         pairs=150 median=165321 max=255010 over-240000=1
+  current-hog6         pairs=45 median=165682 max=255373 over-240000=1
+  df30-3e947b1-hog6    pairs=45 median=165321 max=251663 over-240000=1
+  current-hog16        pairs=45 median=165682 max=254055 over-240000=2
+  current/df30: alone x10 + 4 concurrent copies x10; -hogN: N busy loops on the 4 vCPU, 15 runs. 0 failures in all 145 runs.
+Reading: pre-existing load sensitivity with a thin margin (the tail reaches 255 KB at DF30 without extra load; the
+bound is 263 KB); not reproduced outside the suite's mixed load in a bounded look. Not a correctness defect: the
+selector only chose raw for some records. Disposition: prior-failure acknowledgement in the resumed run (qual/acks.tsv),
+HANDOFF (Q1 LEDGER L-20): make the probe robust (min of 2 probes or CPU time) or bound on records chosen, not bytes.
