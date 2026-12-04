@@ -1,0 +1,110 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..360c311 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -10825,6 +10825,7 @@ type lzrcEncoder struct {
+ 	gen                 int32
+ 	chain               []int32 // window position + 1 of the previous occurrence with the same 4-byte hash
+ 	dictHeads           [3][]int32
++	long, dictLong      []int32
+ 	dictModel           *lzrcModel // the model blocks start from (nil: reset)
+ 
+ 	opts    []lzrcOpt
+@@ -10883,11 +10884,12 @@ const (
+ )
+ 
+ func newLZRCEncoder() *lzrcEncoder {
+-	e := &lzrcEncoder{Depth: 16, Nice: 48}
++	e := &lzrcEncoder{Depth: 8, Nice: 48}
+ 	for i := range e.dictHeads {
+ 		e.dictHeads[i] = make([]int32, lzrcHashLen)
+ 	}
+ 	e.head2, e.head3, e.head4 = make([]int32, lzrcHashLen), make([]int32, lzrcHashLen), make([]int32, lzrcHashLen)
++	e.long, e.dictLong = make([]int32, 1<<14), make([]int32, 1<<14)
+ 	e.reset()
+ 	return e
+ }
+@@ -10900,6 +10902,12 @@ func lzrcH4(b []byte) uint32 {
+ 	return binary.LittleEndian.Uint32(b) * 2654435761 >> 16
+ }
+ 
++// lzrcH6 indexes a bounded exact-prefix candidate; bytes are always checked.
++func lzrcH6(b []byte) uint32 {
++	x := uint64(binary.LittleEndian.Uint32(b)) | uint64(binary.LittleEndian.Uint16(b[4:]))<<32
++	return uint32((x * 0x9e3779b97f4a7c15) >> 50)
++}
++
+ // setDict primes the coder with a dictionary: its bytes join every block's
+ // window and, when m is set, blocks start from model m instead of a reset one.
+ func (e *lzrcEncoder) setDict(dict []byte, m *lzrcModel) {
+@@ -10912,6 +10920,7 @@ func (e *lzrcEncoder) setDict(dict []byte, m *lzrcModel) {
+ 	for _, h := range [][]int32{e.head2, e.head3, e.head4} {
+ 		clear(h)
+ 	}
++	clear(e.long)
+ 	e.chain = slices.Grow(e.chain[:0], len(dict))[:len(dict)]
+ 	for i := 0; i+4 <= len(dict); i++ {
+ 		e.insert(i)
+@@ -10919,6 +10928,7 @@ func (e *lzrcEncoder) setDict(dict []byte, m *lzrcModel) {
+ 	copy(e.dictHeads[0], e.head2)
+ 	copy(e.dictHeads[1], e.head3)
+ 	copy(e.dictHeads[2], e.head4)
++	copy(e.dictLong, e.long)
+ }
+ 
+ func (e *lzrcEncoder) reset() {
+@@ -10938,6 +10948,7 @@ func (e *lzrcEncoder) restore(n int) {
+ 		copy(e.head2, e.dictHeads[0])
+ 		copy(e.head3, e.dictHeads[1])
+ 		copy(e.head4, e.dictHeads[2])
++		copy(e.long, e.dictLong)
+ 		gen = 0
+ 	}
+ 	e.gen = int32(gen)
+@@ -10965,6 +10976,9 @@ func (e *lzrcEncoder) insert(i int) {
+ 		v += e.gen
+ 	}
+ 	e.head2[s2], e.head3[s3], e.head4[s4] = v, v, v
++	if len(b) >= 6 {
++		e.long[lzrcH6(b)] = v
++	}
+ }
+ 
+ func lzrcCommon(a, b []byte, limit int) int {
+@@ -11026,12 +11040,35 @@ func (e *lzrcEncoder) find(i, limit int) []lzrcMatch {
+ 			ms = append(ms, lzrcMatch{uint32(n), uint32(i - j)})
+ 		}
+ 	}
++	// One high-specificity fallback after the incumbent chain. Do not add
++	// a match that only ties the incumbent; the parser consumes increasing lengths.
++	if best < limit && limit >= 6 {
++		slot := lzrcH6(b)
++		v := e.long[slot]
++		if v > int32(e.dict) {
++			if v <= e.gen+int32(e.dict) {
++				v = e.dictLong[slot]
++			} else {
++				v -= e.gen
++			}
++		}
++		if v > 0 && int(v) <= i {
++			j := int(v) - 1
++			if w[j+best] == b[best] {
++				if n := lzrcCommon(w[j:], b, limit); n >= 6 && n > best {
++					ms = append(ms, lzrcMatch{uint32(n), uint32(i - j)})
++				}
++			}
++		}
++	}
+ 	e.insert(i)
++	// Keep the scratch base. Returning a trimmed view must not advance
++	// the base that the next match search reuses.
++	e.matches = ms
+ 	// A short match far away costs more than its literals.
+ 	for len(ms) > 0 && ms[0].len == 2 && ms[0].dist > 128 {
+ 		ms = ms[1:]
+ 	}
+-	e.matches = ms
+ 	return ms
+ }
+ 

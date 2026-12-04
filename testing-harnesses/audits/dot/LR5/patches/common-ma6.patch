@@ -1,0 +1,19 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..e2a0f74 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -11027,11 +11027,13 @@ func (e *lzrcEncoder) find(i, limit int) []lzrcMatch {
+ 		}
+ 	}
+ 	e.insert(i)
++	// Keep the scratch base. Returning a trimmed view must not advance
++	// the base that the next match search reuses.
++	e.matches = ms
+ 	// A short match far away costs more than its literals.
+ 	for len(ms) > 0 && ms[0].len == 2 && ms[0].dist > 128 {
+ 		ms = ms[1:]
+ 	}
+-	e.matches = ms
+ 	return ms
+ }
+ 

@@ -1,0 +1,28 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..1d49280 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -10883,7 +10883,7 @@ const (
+ )
+ 
+ func newLZRCEncoder() *lzrcEncoder {
+-	e := &lzrcEncoder{Depth: 16, Nice: 48}
++	e := &lzrcEncoder{Depth: 8, Nice: 48}
+ 	for i := range e.dictHeads {
+ 		e.dictHeads[i] = make([]int32, lzrcHashLen)
+ 	}
+@@ -11027,11 +11027,13 @@ func (e *lzrcEncoder) find(i, limit int) []lzrcMatch {
+ 		}
+ 	}
+ 	e.insert(i)
++	// Keep the scratch base. Returning a trimmed view must not advance
++	// the base that the next match search reuses.
++	e.matches = ms
+ 	// A short match far away costs more than its literals.
+ 	for len(ms) > 0 && ms[0].len == 2 && ms[0].dist > 128 {
+ 		ms = ms[1:]
+ 	}
+-	e.matches = ms
+ 	return ms
+ }
+ 
