@@ -13,31 +13,23 @@ import (
 	"sort"
 	"strings"
 	"syscall"
+	"time"
 )
 
 // runnerVersion is part of every identity: a change of the result semantics invalidates older caches.
-const runnerVersion = "t1run-v2"
-
-// identityEnv lists the environment variables that can change what a test does without changing the binary.
-var identityEnv = regexp.MustCompile(`^(ZEROS3_|(GOARCH|GOOS|GOMAXPROCS|GODEBUG|GOGC|GOMEMLIMIT|GOFLAGS|TZ|LANG|LC_[A-Z]+)=)`)
+const runnerVersion = "t1run-v3"
 
 func isRuntimeOnlyEnv(e string) bool {
 	return strings.HasPrefix(e, "ZEROS3_TEST_BIN=") || strings.HasPrefix(e, "ZEROS3_BINCACHE=") || strings.HasPrefix(e, "ZEROS3_FIXTURE_CACHE=")
 }
 
-// identityOf hashes everything a cached pass must have in common with the run that reuses it: the test
-// binary, the mode, testing flags, the environment that matters, the machine class and the fixture files.
-func identityOf(binHash, mode, extra, goVer, fixtures string, env []string, timeout string) string {
+// identityOf hashes everything a cached result must have in common with the run that reuses it: both binaries, the
+// mode, testing flags, the environment that matters (relevantEnv), the external inputs it names, the machine class
+// and the fixture files. Worker count and scheduling are not part of it: they do not change what a test checks.
+func identityOf(binHash, prodHash, mode, extra, goVer, fixtures, inputs string, relEnv []string, timeout string) string {
 	h := sha256.New()
-	fmt.Fprintf(h, "%s\n%s\n%s\n%s\n%s\n%s\n%s/%s cpus=%d\n%s\n", runnerVersion, binHash, mode, extra, goVer, fixtures, runtime.GOOS, runtime.GOARCH, runtime.NumCPU(), timeout)
-	var keep []string
-	for _, e := range env {
-		if identityEnv.MatchString(e) && !isRuntimeOnlyEnv(e) {
-			keep = append(keep, e)
-		}
-	}
-	sort.Strings(keep)
-	for _, e := range keep {
+	fmt.Fprintf(h, "%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s/%s cpus=%d\n%s\n", runnerVersion, binHash, prodHash, mode, extra, goVer, fixtures, inputs, runtime.GOOS, runtime.GOARCH, runtime.NumCPU(), timeout)
+	for _, e := range relEnv {
 		fmt.Fprintln(h, e)
 	}
 	return hex.EncodeToString(h.Sum(nil))[:24]
@@ -153,19 +145,32 @@ func withLock(path string, fn func() error) error {
 	return fn()
 }
 
-// buildOnce runs build(tmpPath) under a lock and publishes the result atomically unless it already exists.
-func buildOnce(path string, build func(tmp string) error) error {
-	return withLock(path, func() error {
-		if _, err := os.Stat(path); err == nil {
-			return nil
+// buildOnce runs build(tmpPath) under a lock and publishes the result atomically with a SHA-256 sidecar. An existing
+// binary is reused only if its content still matches the sidecar; otherwise it is rebuilt (and the reason noted).
+func buildOnce(path string, build func(tmp string) error) ([]string, error) {
+	var notes []string
+	err := withLock(path, func() error {
+		if want, err := os.ReadFile(path + ".sha256"); err == nil {
+			if _, err := os.Stat(path); err == nil {
+				if fileHash(path) == strings.TrimSpace(string(want)) {
+					return nil
+				}
+				notes = append(notes, "cached binary "+filepath.Base(path)+" did not match its recorded SHA-256; rebuilt")
+			}
 		}
+		os.Remove(path)
+		os.Remove(path + ".sha256")
 		tmp := fmt.Sprintf("%s.build.%d", path, os.Getpid())
 		defer os.Remove(tmp)
 		if err := build(tmp); err != nil {
 			return err
 		}
+		if err := writeAtomic(path+".sha256", []byte(fileHash(tmp)+"\n")); err != nil {
+			return err
+		}
 		return os.Rename(tmp, path)
 	})
+	return notes, err
 }
 
 // loadCached returns a stored result only if it is a complete pass for exactly this identity. Skips,
@@ -176,11 +181,28 @@ func loadCached(dir, test, id string) (*result, bool) {
 		return nil, false
 	}
 	var r result
-	if json.Unmarshal(b, &r) != nil || r.Status != "pass" || r.Test != test || r.Identity != id || !r.Complete {
+	if json.Unmarshal(b, &r) != nil || r.Status != stPass || r.Test != test || r.Identity != id || !r.Complete || r.Run == "" {
 		return nil, false
 	}
 	r.Cached = true
 	return &r, true
+}
+
+// Failure history: the last failure of a test for an identity. It is never deleted by a later pass, so a
+// FAIL-then-PASS sequence stays visible to every later run of the same identity.
+func recordFailure(dir string, r *result) error {
+	pf := priorFailure{Test: r.Test, Run: r.Run, Status: r.Status, When: time.Now().UTC().Format(time.RFC3339), Why: tail(r.Output, 1500)}
+	b, _ := json.Marshal(pf)
+	return writeAtomic(filepath.Join(dir, r.Test+".fail.json"), b)
+}
+
+func loadFailure(dir, test, id string) (priorFailure, bool) {
+	var pf priorFailure
+	b, err := os.ReadFile(filepath.Join(dir, test+".fail.json"))
+	if err != nil || json.Unmarshal(b, &pf) != nil || pf.Test != test {
+		return pf, false
+	}
+	return pf, true
 }
 
 func freeMiB(dir string) int64 {

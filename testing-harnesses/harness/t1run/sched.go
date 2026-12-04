@@ -16,25 +16,119 @@ import (
 )
 
 type scheduler struct {
-	ctx        context.Context
-	root       string
-	env        []string
-	tbin       string
-	resDir     string
-	id         string
-	costs      map[string]costEntry
-	results    map[string]*result
-	race       bool
-	memBudget  int64
-	diskBudget int64
-	mu         sync.Mutex
-	cond       *sync.Cond
-	cpuUsed    float64
-	memUsed    int64
-	diskUsed   int64
-	scratch    int
-	notes      []string
-	enospc     atomic.Bool
+	ctx         context.Context
+	root        string
+	env         []string
+	tbin        string
+	resDir      string
+	id          string
+	rc          *runCtx
+	costs       map[string]costEntry
+	results     map[string]*result
+	race        bool
+	memBudget   int64
+	diskBudget  int64
+	mu          sync.Mutex
+	cond        *sync.Cond
+	cpuUsed     float64
+	memUsed     int64
+	diskUsed    int64
+	scratch     int
+	notes       []string
+	enospc      atomic.Bool
+	attempts    map[string]int
+	pgids       map[int]bool
+	running     int     // units executing
+	queued      int     // units not yet dispatched
+	idleQueued  float64 // slot-seconds without a unit while units were queued
+	idleTail    float64 // slot-seconds without a unit after the queue emptied
+	peakRSS     int64   // KiB, summed over every process of the running test groups
+	peakScratch int64   // MiB, drop in free space of the cache filesystem
+}
+
+func (s *scheduler) track(pgid int, on bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.pgids == nil {
+		s.pgids = map[int]bool{}
+	}
+	if on {
+		s.pgids[pgid] = true
+	} else {
+		delete(s.pgids, pgid)
+	}
+}
+
+// sample measures, once a second, the summed RSS of every process in the running test groups, the scratch in use
+// (as the drop in free space since the start) and the job slots left empty.
+func (s *scheduler) sample(stop <-chan struct{}, free0 int64) {
+	tick := time.NewTicker(time.Second)
+	defer tick.Stop()
+	last := time.Now()
+	for {
+		select {
+		case <-stop:
+			return
+		case now := <-tick.C:
+			dt := now.Sub(last).Seconds()
+			last = now
+			s.mu.Lock()
+			groups := map[int]bool{}
+			for g := range s.pgids {
+				groups[g] = true
+			}
+			idle := float64(*jobs - s.running)
+			if idle > 0 {
+				if s.queued > 0 {
+					s.idleQueued += idle * dt
+				} else if s.running > 0 {
+					s.idleTail += idle * dt
+				}
+			}
+			s.mu.Unlock()
+			if rss := groupRSS(groups); rss > s.peakRSS {
+				s.peakRSS = rss
+			}
+			if d := free0 - freeMiB(*cacheDir); d > s.peakScratch {
+				s.peakScratch = d
+			}
+		}
+	}
+}
+
+// groupRSS sums the resident set (KiB) of every process whose process group is in groups.
+func groupRSS(groups map[int]bool) int64 {
+	if len(groups) == 0 {
+		return 0
+	}
+	ents, _ := os.ReadDir("/proc")
+	var kib int64
+	page := int64(os.Getpagesize() / 1024)
+	for _, e := range ents {
+		if e.Name()[0] < '0' || e.Name()[0] > '9' {
+			continue
+		}
+		b, err := os.ReadFile("/proc/" + e.Name() + "/stat")
+		if err != nil {
+			continue
+		}
+		i := strings.LastIndexByte(string(b), ')')
+		if i < 0 {
+			continue
+		}
+		f := strings.Fields(string(b[i+1:]))
+		// after the command: state ppid pgrp ... rss is field 24 overall, index 21 here
+		if len(f) < 22 {
+			continue
+		}
+		pg, _ := strconv.Atoi(f[2])
+		if !groups[pg] {
+			continue
+		}
+		rss, _ := strconv.ParseInt(f[21], 10, 64)
+		kib += rss * page
+	}
+	return kib
 }
 
 type unit struct {
@@ -150,6 +244,9 @@ func (s *scheduler) run(todo []string) {
 	var wg sync.WaitGroup
 	var done int
 	total := len(todo)
+	s.mu.Lock()
+	s.queued = len(units)
+	s.mu.Unlock()
 	for len(units) > 0 && s.ctx.Err() == nil && !s.enospc.Load() {
 		s.mu.Lock()
 		idx := -1 // first unit that fits the remaining budgets (the head always runs when nothing else does)
@@ -173,6 +270,8 @@ func (s *scheduler) run(todo []string) {
 		}
 		u := units[idx]
 		units = append(units[:idx], units[idx+1:]...)
+		s.queued = len(units)
+		s.running++
 		s.cpuUsed += u.cpu
 		s.memUsed += u.mem
 		s.diskUsed += u.disk
@@ -187,6 +286,7 @@ func (s *scheduler) run(todo []string) {
 			s.cpuUsed -= u.cpu
 			s.memUsed -= u.mem
 			s.diskUsed -= u.disk
+			s.running--
 			done += n
 			if *verbose {
 				fmt.Fprintf(os.Stderr, "[%d/%d]\n", done, total)
@@ -239,6 +339,12 @@ func (s *scheduler) exec(u unit, slot int) int {
 			}
 			s.record(r, pr.outcome.clean())
 		}
+		statuses := map[string]string{}
+		for t, r := range final {
+			statuses[t] = r.Status
+		}
+		s.rc.journal(map[string]any{"run": s.rc.id, "identity": s.id, "tests": g, "start": start.UTC().Format(time.RFC3339Nano),
+			"seconds": time.Since(start).Seconds(), "process": pr.outcome.String(), "statuses": statuses, "retry": retry})
 		switch {
 		case len(retry) == 0:
 		case len(retry) == len(g) && len(g) > 1:
@@ -255,17 +361,29 @@ func (s *scheduler) exec(u unit, slot int) int {
 // record stores a result; only a pass that ended a cleanly exiting process is published for reuse.
 func (s *scheduler) record(r *result, clean bool) {
 	r.Identity = s.id
-	r.Complete = r.Status == "pass" && clean
+	r.Run = s.rc.id
+	r.Complete = r.Status == stPass && clean
 	s.mu.Lock()
+	if s.attempts == nil {
+		s.attempts = map[string]int{}
+	}
+	s.attempts[r.Test]++
+	r.Attempts = s.attempts[r.Test]
 	s.results[r.Test] = r
 	s.mu.Unlock()
+	switch r.Status {
+	case stFail, stTimeout, stInfra:
+		if err := recordFailure(s.resDir, r); err != nil {
+			fmt.Fprintln(os.Stderr, "t1run: failure history write:", err)
+		}
+	}
 	if r.Complete {
 		b, _ := json.Marshal(r)
 		if err := writeAtomic(filepath.Join(s.resDir, r.Test+".json"), b); err != nil {
 			fmt.Fprintln(os.Stderr, "t1run: cache write:", err)
 		}
 	}
-	if *verbose || r.Status == "fail" {
+	if *verbose || r.Status != stPass && r.Status != stSkip {
 		fmt.Fprintf(os.Stderr, "%-4s %7.2fs %s\n", strings.ToUpper(r.Status), r.Seconds, r.Test)
 	}
 }

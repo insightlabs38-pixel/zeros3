@@ -6,6 +6,7 @@ import (
 	"context"
 	"os/exec"
 	"regexp"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync/atomic"
@@ -124,8 +125,15 @@ func judge(tests []string, out string, o outcome) (final map[string]*result, ret
 	for _, t := range tests {
 		want[t] = true
 	}
+	failStatus := stFail
+	switch {
+	case o.TimedOut:
+		failStatus = stTimeout
+	case o.StartErr != nil:
+		failStatus = stInfra
+	}
 	fail := func(t, why string) {
-		final[t] = &result{Test: t, Status: "fail", Output: why + "\n[t1run] process: " + o.String() + "\n" + tail(out, 20000), Exit: o.String()}
+		final[t] = &result{Test: t, Status: failStatus, Output: why + "\n[t1run] process: " + o.String() + "\n" + tail(out, 20000), Exit: o.String()}
 		if r := p.results[t]; r != nil {
 			final[t].Seconds = r.Seconds
 		}
@@ -228,17 +236,26 @@ type procRun struct {
 
 // runProc runs the test binary once under a process group, a timeout and the scheduler's cancellation.
 func (s *scheduler) runProc(tests []string, tmp string) procRun {
-	pat := "^(" + strings.Join(tests, "|") + ")$"
+	q := make([]string, len(tests))
+	for i, t := range tests {
+		q[i] = regexp.QuoteMeta(t)
+	}
+	pat := "^(" + strings.Join(q, "|") + ")$"
 	ctx, cancel := context.WithTimeout(s.ctx, *testTO)
 	defer cancel()
 	cmd := exec.Command(s.tbin, "-test.run", pat, "-test.v", "-test.count=1", "-test.timeout", (*testTO + 0).String())
 	cmd.Dir = s.root
 	cmd.Env = append(append([]string{}, s.env...), "TMPDIR="+tmp)
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	// its own group (helpers die with it); Pdeathsig kills the test if this runner dies, even by SIGKILL. The thread
+	// is locked across Start because the death signal follows the thread that forked.
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true, Pdeathsig: syscall.SIGKILL}
 	var buf bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &buf, &buf
 	var pr procRun
-	if err := cmd.Start(); err != nil {
+	runtime.LockOSThread()
+	err := cmd.Start()
+	runtime.UnlockOSThread()
+	if err != nil {
 		pr.outcome = outcome{StartErr: err, Exit: -1}
 		pr.out = err.Error()
 		return pr
@@ -264,7 +281,9 @@ func (s *scheduler) runProc(tests []string, tmp string) procRun {
 	if *measureDisk {
 		go sampleDisk(tmp, fin, &peak)
 	}
-	err := cmd.Wait()
+	s.track(pgid, true)
+	defer s.track(pgid, false)
+	err = cmd.Wait()
 	close(fin)
 	<-stopped
 	o := outcome{TimedOut: timedOut.Load(), Canceled: canceled.Load()}
