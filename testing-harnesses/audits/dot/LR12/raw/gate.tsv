@@ -1,0 +1,10 @@
+family	width	stateless	raw_vs_gzip_pct	prefix_vs_gzip_pct	raw_rtt_pct	prefix_rtt_pct	basis_vs_best_stateless_pct	warm_saved_bytes	cold_cost_bytes	pass_pays_back
+go	64	raw	-14.611	-7.409	-37.239	-23.513	-92.594	38095	41142	2
+go	256	raw	-11.883	-5.054	-27.417	-17.882	-93.907	38543	41044	2
+go	1024	raw	-11.493	-5.528	-22.912	-24.328	-94.189	38639	41023	2
+kubernetes	64	raw	-14.739	-7.524	-40.993	-18.099	-82.909	34000	41116	2
+kubernetes	256	raw	-12.106	-5.281	-24.341	-33.499	-84.202	34448	41018	2
+kubernetes	1024	raw	-11.698	-5.714	1.505	-6.484	-84.48	34544	40997	2
+cpython	64	raw	-14.724	-7.603	-10.411	74.493	-76.218	31469	41297	2
+cpython	256	raw	-12.182	-5.415	-20.38	7.738	-77.487	31917	41199	2
+cpython	1024	raw	-11.849	-5.905	-17.859	13.983	-77.76	32013	41178	2
