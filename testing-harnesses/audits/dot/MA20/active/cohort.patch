@@ -1,0 +1,27 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -39378,12 +39378,22 @@
+ 	case len(roots) > remoteCohortKeys:
+ 		return "shared"
+ 	}
++	var space [remoteCohortKeys]string
++	ordered := space[:0]
++	for r := range roots {
++		ordered = append(ordered, r)
++	}
++	slices.Sort(ordered)
+ 	h := sha256.New()
+-	for _, r := range slices.Sorted(maps.Keys(roots)) {
++	for _, r := range ordered {
+ 		h.Write([]byte(r))
+ 		h.Write([]byte{0xff})
+ 	}
+-	return hex.EncodeToString(h.Sum(nil))
++	var sum [sha256.Size]byte
++	var repr [2 * sha256.Size]byte
++	h.Sum(sum[:0])
++	hex.Encode(repr[:], sum[:])
++	return string(repr[:])
+ }
+ 
+ // planRemoteObjects groups the candidate packs into objects (see

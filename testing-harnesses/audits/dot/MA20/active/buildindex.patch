@@ -1,0 +1,33 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -39044,24 +39044,24 @@
+ 				return nil, err
+ 			}
+ 			n := int(binary.LittleEndian.Uint16(bh[2:4]))
+-			tbl := make([]byte, packBlockHeader+n*packBlockEntry)
+-			if len(tbl) > int(e.stored) {
++			tableLen := packBlockHeader + n*packBlockEntry
++			if tableLen > int(e.stored) {
+ 				return nil, fmt.Errorf("remote: pack %s record %x has a truncated block table", id, e.sha[:6])
+ 			}
++			data = slices.Grow(data, tableLen)[:start+tableLen]
++			tbl := data[start:]
+ 			if _, err := f.ReadAt(tbl, int64(e.off)); err != nil {
+ 				return nil, err
+ 			}
+ 			if _, err := parsePackBlocksCodec(e.codec, tbl, int(e.stored), e.logical); err != nil {
+ 				return nil, fmt.Errorf("remote: pack %s record %x: %w", id, e.sha[:6], err)
+ 			}
+-			data = append(data, tbl...)
+ 			kind = remoteReadTable
+ 		case e.codec == packCodecDict || e.codec == packCodecNativeDict:
+-			rec := make([]byte, e.stored)
+-			if _, err := f.ReadAt(rec, int64(e.off)); err != nil {
++			data = slices.Grow(data, int(e.stored))[:start+int(e.stored)]
++			if _, err := f.ReadAt(data[start:], int64(e.off)); err != nil {
+ 				return nil, err
+ 			}
+-			data = append(data, rec...)
+ 			kind = remoteReadRecord
+ 		default:
+ 			continue

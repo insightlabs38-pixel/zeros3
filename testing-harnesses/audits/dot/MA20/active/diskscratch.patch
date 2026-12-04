@@ -1,0 +1,35 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -38411,6 +38411,12 @@
+ }
+ 
+ // put stores page idx of the object cached as name (best effort).
++// The buffer never escapes the synchronous WriteAt below. Do not pool
++// larger test page geometries or use this for published read bytes.
++const remoteDiskWriteScratchCap = 32 << 10
++
++var remoteDiskWriteScratch sync.Pool
++
+ func (c *remoteDiskCache) put(name string, idx int64, data []byte) {
+ 	f, fh := c.file(name, true)
+ 	if f == nil {
+@@ -38439,7 +38445,18 @@
+ 			return
+ 		}
+ 	}
+-	buf := make([]byte, len(data)+8)
++	var buf []byte
++	need := len(data) + 8
++	if need <= remoteDiskWriteScratchCap {
++		scratch, ok := remoteDiskWriteScratch.Get().(*[remoteDiskWriteScratchCap]byte)
++		if !ok {
++			scratch = new([remoteDiskWriteScratchCap]byte)
++		}
++		defer remoteDiskWriteScratch.Put(scratch)
++		buf = scratch[:need]
++	} else {
++		buf = make([]byte, need)
++	}
+ 	copy(buf, data)
+ 	copy(buf[len(data):], remoteDiskMagic)
+ 	binary.LittleEndian.PutUint32(buf[len(data)+4:], remoteDiskCRC(idx, data))

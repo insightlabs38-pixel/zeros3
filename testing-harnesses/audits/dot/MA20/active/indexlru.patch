@@ -1,0 +1,115 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -39110,15 +39110,77 @@
+ }
+ 
+ // remoteReadIndexes caches parsed read indexes by stub path and digest (LRU).
+-var remoteReadIndexes = struct {
++type remoteIndexNode struct {
++	key        remoteReadIndexKey
++	value      *remoteReadIndex
++	prev, next *remoteIndexNode
++}
++type remoteIndexCache struct {
+ 	sync.Mutex
+-	m     map[remoteReadIndexKey]*remoteReadIndex
+-	order []remoteReadIndexKey // least recently used first
+-	used  int64
+-}{m: map[remoteReadIndexKey]*remoteReadIndex{}}
++	m        map[remoteReadIndexKey]*remoteIndexNode
++	old, new *remoteIndexNode
++	used     int64
++}
++
++var remoteReadIndexes remoteIndexCache
+ 
+ type remoteReadIndexKey struct{ path, sha string }
+ 
++// All linked-list methods run while the enclosing mutex is held.
++func (c *remoteIndexCache) unlink(n *remoteIndexNode) {
++	if n.prev != nil {
++		n.prev.next = n.next
++	} else {
++		c.old = n.next
++	}
++	if n.next != nil {
++		n.next.prev = n.prev
++	} else {
++		c.new = n.prev
++	}
++	n.prev, n.next = nil, nil
++}
++func (c *remoteIndexCache) push(n *remoteIndexNode) {
++	n.prev = c.new
++	if c.new != nil {
++		c.new.next = n
++	} else {
++		c.old = n
++	}
++	c.new = n
++}
++func (c *remoteIndexCache) hit(k remoteReadIndexKey) *remoteReadIndex {
++	n := c.m[k]
++	if n == nil {
++		return nil
++	}
++	if n != c.new {
++		c.unlink(n)
++		c.push(n)
++	}
++	return n.value
++}
++func (c *remoteIndexCache) store(k remoteReadIndexKey, ri *remoteReadIndex, limit int64) {
++	if c.m == nil {
++		c.m = make(map[remoteReadIndexKey]*remoteIndexNode)
++	}
++	n := &remoteIndexNode{key: k, value: ri}
++	c.m[k] = n
++	c.push(n)
++	c.used += ri.bytes
++	for c.used > limit && c.old != c.new {
++		v := c.old
++		c.unlink(v)
++		c.used -= v.value.bytes
++		delete(c.m, v.key)
++	}
++}
++func (c *remoteIndexCache) resetLocked() {
++	c.m = nil
++	c.old, c.new = nil, nil
++	c.used = 0
++}
++
+ // readIndex returns the body's verified read index, nil when it has none or
+ // it cannot be read intact (partial reads then fall back to whole records).
+ func (b *remoteBody) readIndex(path string) *remoteReadIndex {
+@@ -39128,10 +39190,7 @@
+ 	k := remoteReadIndexKey{path, b.side.ReadIndexSHA256}
+ 	c := &remoteReadIndexes
+ 	c.Lock()
+-	if ri := c.m[k]; ri != nil {
+-		if i := slices.Index(c.order, k); i >= 0 {
+-			c.order = append(slices.Delete(c.order, i, i+1), k)
+-		}
++	if ri := c.hit(k); ri != nil {
+ 		c.Unlock()
+ 		return ri
+ 	}
+@@ -39158,15 +39217,9 @@
+ 	c.Lock()
+ 	defer c.Unlock()
+ 	if old := c.m[k]; old != nil {
+-		return old
+-	}
+-	c.m[k], c.order, c.used = ri, append(c.order, k), c.used+ri.bytes
+-	for c.used > remoteReadIndexCacheBytes && len(c.order) > 1 {
+-		v := c.order[0]
+-		c.order = c.order[1:]
+-		c.used -= c.m[v].bytes
+-		delete(c.m, v)
++		return old.value
+ 	}
++	c.store(k, ri, remoteReadIndexCacheBytes)
+ 	return ri
+ }
+ 
