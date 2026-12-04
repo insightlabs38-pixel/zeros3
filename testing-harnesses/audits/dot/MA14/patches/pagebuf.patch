@@ -1,0 +1,20 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -26543,9 +26543,15 @@
+ 		return sum, writeFileDurable(filepath.Join(s.root, "tmp"), path, body)
+ 	}
+ 	total := int64(0)
+-	index := journalPartPage(journalPartPageIndex, len(refs))
++	children := (len(refs) + journalPartPageRows - 1) / journalPartPageRows
++	index := make([]byte, 0, journalPartPageHeader+children*sha256.Size)
++	index = append(index, journalPartPageIndex...)
++	index = binary.LittleEndian.AppendUint32(index, uint32(len(refs)))
++	leaf := make([]byte, 0, journalPartPageHeader+min(len(refs), journalPartPageRows)*journalPartPageRow)
+ 	for page := range slices.Chunk(refs, journalPartPageRows) {
+-		leaf := journalPartPage(journalPartPageLeaf, len(page))
++		// publish consumes the bytes synchronously before this buffer is reused.
++		leaf = append(leaf[:0], journalPartPageLeaf...)
++		leaf = binary.LittleEndian.AppendUint32(leaf, uint32(len(page)))
+ 		for _, ref := range page {
+ 			sum, err := decodeHexSHA256(ref.SHA256)
+ 			if err != nil || ref.Length < 1 || ref.Length > cdcMaxChunkSize {

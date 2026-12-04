@@ -1,0 +1,27 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -27078,7 +27078,7 @@
+ 		remainder := up.key[len(prefix):]
+ 		if delimiter != "" {
+ 			if idx := strings.Index(remainder, delimiter); idx >= 0 {
+-				cp := prefix + remainder[:idx+len(delimiter)]
++				cp := up.key[:len(prefix)+idx+len(delimiter)]
+ 				if cp <= keyMarker || (haveGroup && cp == lastGroupPrefix) {
+ 					// Either already surfaced as this exact CommonPrefix on
+ 					// an earlier page (cp <= keyMarker: see the doc comment
+@@ -27094,7 +27094,14 @@
+ 					page.truncated = true
+ 					break
+ 				}
+-				page.commonPrefixes = append(page.commonPrefixes, cp)
++				// Own only prefixes actually retained in the response.
++				// With no supplied prefix the old concatenation already
++				// returned a view into the selected upload's key.
++				if prefix == "" {
++					page.commonPrefixes = append(page.commonPrefixes, cp)
++				} else {
++					page.commonPrefixes = append(page.commonPrefixes, strings.Clone(cp))
++				}
+ 				lastGroupPrefix = cp
+ 				haveGroup = true
+ 				lastKey, lastUploadID = up.key, up.uploadID

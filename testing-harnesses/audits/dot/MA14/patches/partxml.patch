@@ -1,0 +1,42 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -26354,8 +26354,8 @@
+ // request, in the order the client listed it (which is required to already
+ // be strictly ascending by PartNumber -- see CompleteMultipartUpload).
+ type completedPart struct {
+-	PartNumber int
+-	ETag       string // as received, possibly quoted; compared case-insensitively after trimming quotes
++	PartNumber int    `xml:"PartNumber"`
++	ETag       string `xml:"ETag"` // as received, possibly quoted; compared case-insensitively after trimming quotes
+ }
+ 
+ // CreateMultipartUpload starts a new persistent upload session for
+@@ -27404,14 +27404,9 @@
+ 	UploadId string   `xml:"UploadId"`
+ }
+ 
+-type completedPartXML struct {
+-	PartNumber int    `xml:"PartNumber"`
+-	ETag       string `xml:"ETag"`
+-}
+-
+ type completeMultipartUploadXML struct {
+ 	XMLName xml.Name           `xml:"CompleteMultipartUpload"`
+-	Part    []completedPartXML `xml:"Part"`
++	Part    []completedPart    `xml:"Part"`
+ }
+ 
+ type completeMultipartUploadResult struct {
+@@ -27743,11 +27738,7 @@
+ 		writeS3Error(w, "MalformedXML", "the CompleteMultipartUpload request body could not be parsed", "/"+bucket+"/"+key)
+ 		return
+ 	}
+-	parts := make([]completedPart, len(reqXML.Part))
+-	for i, p := range reqXML.Part {
+-		parts[i] = completedPart{PartNumber: p.PartNumber, ETag: p.ETag}
+-	}
+-	entry, _, err := srv.store.completeMultipartUpload(bucket, key, uploadID, parts, object)
++	entry, _, err := srv.store.completeMultipartUpload(bucket, key, uploadID, reqXML.Part, object)
+ 	if err != nil {
+ 		var ae *authError
+ 		switch {

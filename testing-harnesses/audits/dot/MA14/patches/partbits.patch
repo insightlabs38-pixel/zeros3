@@ -1,0 +1,71 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -26903,12 +26903,9 @@
+ 
+ // ListPartsPage returns the page of uploadID's parts with part number
+ // strictly greater than partNumberMarker, in ascending part-number order,
+-// capped at maxParts entries. It re-sorts up.parts (a plain map) on every
+-// call rather than maintaining a separate index -- parts-per-upload is
+-// bounded by maxPartNumber (10000) and this mirrors the ordering approach
+-// ListParts and ListMultipartUploads already use, so a page is always
+-// correct even immediately after a part is replaced (UploadPart overwrites
+-// the map entry in place, so a replaced part number never appears twice).
++// capped at maxParts entries. Small maps use an ordered list of keys;
++// larger maps select from bounded part numbers without a maintained index.
++// Replacing a part still replaces its only current map entry.
+ func (s *Store) ListPartsPage(bucket, key, uploadID string, partNumberMarker, maxParts int) (listPartsPage, error) {
+ 	s.mu.Lock()
+ 	defer s.mu.Unlock()
+@@ -26919,6 +26916,11 @@
+ 	if maxParts <= 0 {
+ 		return listPartsPage{}, nil
+ 	}
++	if len(up.parts) >= 128 {
++		if page, ok := boundedPartsPage(up.parts, partNumberMarker, maxParts); ok {
++			return page, nil
++		}
++	}
+ 	nums := make([]int, 0, len(up.parts))
+ 	for n := range up.parts {
+ 		if n > partNumberMarker {
+@@ -26940,6 +26942,40 @@
+ 		page.nextPartNumberMarker = nums[len(nums)-1]
+ 	}
+ 	return page, nil
++}
++
++// boundedPartsPage selects the same ascending entries and cursor without
++// sorting the whole map. Unbounded internal callers use the normal fallback.
++func boundedPartsPage(parts map[int]*multipartPart, marker, count int) (listPartsPage, bool) {
++	var occupied [(maxPartNumber+64)/64]uint64
++	n := 0
++	for number := range parts {
++		if number <= marker {
++			continue
++		}
++		if number < 1 || number > maxPartNumber {
++			return listPartsPage{}, false
++		}
++		occupied[number/64] |= uint64(1) << uint(number%64)
++		n++
++	}
++	p := listPartsPage{parts: make([]*multipartPart, min(n, count)), truncated: n > count}
++	i, last := 0, 0
++	for block, word := range occupied {
++		for word != 0 && i < len(p.parts) {
++			last = block*64 + bits.TrailingZeros64(word)
++			p.parts[i] = parts[last]
++			i++
++			word &= word - 1
++		}
++		if i == len(p.parts) {
++			break
++		}
++	}
++	if p.truncated {
++		p.nextPartNumberMarker = last
++	}
++	return p, true
+ }
+ 
+ // AbortMultipartUpload permanently invalidates uploadID. Its already-
