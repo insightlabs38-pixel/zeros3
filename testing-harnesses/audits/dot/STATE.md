@@ -6,5 +6,5 @@
 - DF33 active 67c0461 reports passing holdout rules. It has not closed, so this audit was qualified against DF32 only.
 - Lease LR13/c8f84c05a7e0c7ad; opened 2026-12-04T09:15:23+00:00; expires 2026-12-04T10:00:23+00:00. Use same qualified DF32 engine for controlled MA23 attribution unless upstream has a verified close.
 - Last completed: MA23 EFFECTIVE. Seven exact changes; frame-size alternatives encounter lower idle occupancy but GC regression in signed loopback.
-- Next: LR13 full papers and separate-process signed trials; keep MA24 next after LR13.
+- Next: LR13 frozen matched signed relay topology and memory controls are in progress; then resume MA24.
 - Publish only to audit/dot by connector; verify exact author and committer and expected-parent non-force fast-forward.
