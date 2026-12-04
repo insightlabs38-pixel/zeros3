@@ -1,0 +1,82 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..a88855b 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -6372,21 +6372,23 @@ func (rs *locRunSet) bind(files []packInventoryFile) (*packState, []packInventor
+ 	}
+ 	type acct struct {
+ 		rows, want int
+-		ok         bool
++		to         uint32
++		seen, ok   bool
+ 	}
+-	accts := map[locPackKey]*acct{}
++	accts := make([]acct, len(files))
+ 	for _, r := range runs {
+ 		for k := range r.packs {
+ 			p := &r.packs[k]
+ 			key := locPackKey{p.info.tier, p.info.id}
+-			a := accts[key]
+-			if a == nil {
+-				a = &acct{want: locIndexedRecords(&p.info)}
+-				if fi, ok := byKey[key]; ok {
+-					v, size, err := rs.identity(key.t, key.id, files[fi].path)
+-					a.ok = err == nil && size == p.info.size && v.indexCRC == p.indexCRC && int(v.count) == p.info.records
+-				}
+-				accts[key] = a
++			fi, found := byKey[key]
++			if !found {
++				continue
++			}
++			a := &accts[fi]
++			if !a.seen {
++				a.seen, a.want, a.to = true, locIndexedRecords(&p.info), locRunDropped
++				v, size, err := rs.identity(key.t, key.id, files[fi].path)
++				a.ok = err == nil && size == p.info.size && v.indexCRC == p.indexCRC && int(v.count) == p.info.records
+ 			}
+ 			a.rows += p.rows
+ 			if a.want != locIndexedRecords(&p.info) {
+@@ -6395,26 +6397,26 @@ func (rs *locRunSet) bind(files []packInventoryFile) (*packState, []packInventor
+ 		}
+ 	}
+ 	st := &packState{}
+-	num := map[locPackKey]uint32{}
+ 	for _, r := range runs {
+ 		lv := &locRunLevel{run: r, bind: make([]uint32, len(r.packs)), paths: make([]string, len(r.packs)), damage: rs.onDamage}
+ 		for k := range r.packs {
+ 			p := &r.packs[k]
+ 			key := locPackKey{p.info.tier, p.info.id}
+-			if a := accts[key]; !a.ok || a.rows != a.want {
++			fi, found := byKey[key]
++			if !found || !accts[fi].ok || accts[fi].rows != accts[fi].want {
+ 				lv.bind[k] = locRunDropped
+ 				lv.dropped += p.rows
+ 				continue
+ 			}
+-			to, ok := num[key]
+-			if !ok {
++			to := accts[fi].to
++			if to == locRunDropped {
+ 				if len(st.packs) >= packIdxMask {
+ 					return nil, nil, errors.New("pack locator is full: too many packs")
+ 				}
+ 				to = uint32(len(st.packs))
+-				num[key] = to
++				accts[fi].to = to
+ 				info := p.info
+-				info.path = files[byKey[key]].path
++				info.path = files[fi].path
+ 				st.packs = append(st.packs, info)
+ 			}
+ 			lv.bind[k] = to
+@@ -6425,8 +6427,8 @@ func (rs *locRunSet) bind(files []packInventoryFile) (*packState, []packInventor
+ 		}
+ 	}
+ 	var uncovered []packInventoryFile
+-	for _, f := range files {
+-		if _, ok := num[locPackKey{f.t, strings.TrimSuffix(f.name, packFileSuffix)}]; !ok {
++	for i, f := range files {
++		if !accts[i].ok || accts[i].to == locRunDropped {
+ 			uncovered = append(uncovered, f)
+ 		}
+ 	}

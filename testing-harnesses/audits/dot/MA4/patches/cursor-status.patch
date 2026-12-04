@@ -1,0 +1,28 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..e3c1576 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -6024,6 +6024,12 @@ func (st *packState) primariesMerged(yield func(*[32]byte, packLoc) bool) {
+ 		cursors := make([]*levelCursor, len(st.levels))
+ 		for i, ix := range st.levels {
+ 			cursors[i] = newLevelCursor(ix)
++			if c := cursors[i]; c.err() != nil {
++				// No rows have been yielded from this cursor. Restart it
++				// from the fallback before selecting a first digest.
++				c.run.lv.rebuild(c.err())
++				cursors[i] = newLevelCursor(ix)
++			}
+ 		}
+ 		restart := false
+ 		for !restart {
+@@ -6846,6 +6852,10 @@ func (s *Store) writeLocRunOp(st *packState, op locRunOp, rng []*locIndex) (*loc
+ 	bound := 0
+ 	for i, ix := range rng {
+ 		cursors[i] = newLevelCursor(ix) // a damaged run (repair) streams its rebuilt level
++		if c := cursors[i]; c.err() != nil {
++			c.run.lv.rebuild(c.err())
++			return nil, c.err()
++		}
+ 		bound += ix.size()
+ 	}
+ 	// Records of open segments stay resident: a run names only sealed packs,

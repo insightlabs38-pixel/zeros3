@@ -1,0 +1,32 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..ca32ae5 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -5891,7 +5891,8 @@ func (st *packState) runFind(lv *locRunLevel, sum *[32]byte) *locRec {
+ type runCursor struct {
+ 	lv   *locRunLevel
+ 	br   *bufio.Reader
+-	next uint32 // rows consumed from the file
++	row  [locRunRow]byte // reused for the lifetime of the streaming cursor
++	next uint32          // rows consumed from the file
+ 	head []locRec
+ 	pend locRec // the first row of the next digest, read ahead
+ 	have bool
+@@ -5908,15 +5909,14 @@ func newRunCursor(lv *locRunLevel) *runCursor {
+ }
+ 
+ func (c *runCursor) read() bool {
+-	var row [locRunRow]byte
+ 	for c.next < uint32(c.lv.run.count) {
+ 		i := c.next
+ 		c.next++
+-		if _, err := io.ReadFull(c.br, row[:]); err != nil {
++		if _, err := io.ReadFull(c.br, c.row[:]); err != nil {
+ 			c.err = err
+ 			return false
+ 		}
+-		if err := getLocRunRow(row[:], &c.pend); err != nil {
++		if err := getLocRunRow(c.row[:], &c.pend); err != nil {
+ 			c.err = err
+ 			return false
+ 		}

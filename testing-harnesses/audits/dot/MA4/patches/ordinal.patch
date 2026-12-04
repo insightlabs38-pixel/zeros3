@@ -1,0 +1,61 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..fd5be4c 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -8060,9 +8060,44 @@ func (q *ordinalSpills) Pop() any {
+ type ordinalMergeQueue []*ordinalRunReader
+ 
+ func (q ordinalMergeQueue) Len() int           { return len(q) }
+-func (q ordinalMergeQueue) Less(i, j int) bool { return ordinalRowCmp(q[i].row, q[j].row) < 0 }
+-func (q ordinalMergeQueue) Swap(i, j int)      { q[i], q[j] = q[j], q[i] }
+-func (q *ordinalMergeQueue) Push(value any)    { *q = append(*q, value.(*ordinalRunReader)) }
++func (q ordinalMergeQueue) Less(i, j int) bool { return ordinalMergeLess(q[i], q[j]) }
++
++// Most digest pairs differ in their first word; compare the ordinal only
++// for equal digests. Both keys use the original spill ordering.
++func ordinalMergeLess(a, b *ordinalRunReader) bool {
++	x, y := binary.BigEndian.Uint64(a.row[:8]), binary.BigEndian.Uint64(b.row[:8])
++	if x != y {
++		return x < y
++	}
++	if c := bytes.Compare(a.row[8:32], b.row[8:32]); c != 0 {
++		return c < 0
++	}
++	return binary.LittleEndian.Uint32(a.row[32:]) < binary.LittleEndian.Uint32(b.row[32:])
++}
++
++// Only the root changes after a read. Sift it down without heap.Interface
++// dispatch, preserving the left-child and equal-key behavior of heap.Fix.
++func (q ordinalMergeQueue) fixRoot() {
++	p := q[0]
++	i := 0
++	for {
++		child := 2*i + 1
++		if child >= len(q) {
++			break
++		}
++		if right := child + 1; right < len(q) && ordinalMergeLess(q[right], q[child]) {
++			child = right
++		}
++		if !ordinalMergeLess(q[child], p) {
++			break
++		}
++		q[i] = q[child]
++		i = child
++	}
++	q[i] = p
++}
++func (q ordinalMergeQueue) Swap(i, j int)   { q[i], q[j] = q[j], q[i] }
++func (q *ordinalMergeQueue) Push(value any) { *q = append(*q, value.(*ordinalRunReader)) }
+ func (q *ordinalMergeQueue) Pop() any {
+ 	last := len(*q) - 1
+ 	r := (*q)[last]
+@@ -8102,7 +8137,7 @@ func mergeOrdinalRuns(ctx context.Context, paths []string, emit func(locatorOrdi
+ 			return err
+ 		}
+ 		if _, err := io.ReadFull(p.read, p.row[:]); err == nil {
+-			heap.Fix(&active, 0)
++			active.fixRoot()
+ 		} else if err == io.EOF {
+ 			heap.Pop(&active)
+ 		} else {

@@ -1,0 +1,42 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..47aa448 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -3453,7 +3453,7 @@ func verifyPackFileReport(path string, accept func(packEntry, []byte, []byte) bo
+ 	defer f.Close()
+ 	body := sha256.New()
+ 	dicts := fileDictFunc(f, entries)
+-	r := bufio.NewReaderSize(io.TeeReader(io.LimitReader(f, info.size-packFooterSize), body), 1<<20)
++	r := bufio.NewReaderSize(io.TeeReader(io.LimitReader(f, info.size-packFooterSize), body), int(min(info.size, 1<<20)))
+ 	if _, err := io.CopyN(io.Discard, r, packHeaderSize); err != nil {
+ 		if damaged != nil {
+ 			damaged("pack-read", -1, packEntry{}, err)
+@@ -3461,7 +3461,16 @@ func verifyPackFileReport(path string, accept func(packEntry, []byte, []byte) bo
+ 		return info, nil, fmt.Errorf("pack: reading header: %w", err)
+ 	}
+ 	var want, got [packRecordHeaderSize]byte
+-	payload := make([]byte, maxPackedChunkBytes)
++	// Entries already passed layout validation. Size scratch to this
++	// pack instead of allocating for the global chunk cap on every scan.
++	var storedMax, decodedMax uint32
++	for _, e := range entries {
++		storedMax = max(storedMax, e.stored)
++		if isBlockedCodec(e.codec) || e.codec == packCodecDeflate || e.codec == packCodecPreset {
++			decodedMax = max(decodedMax, e.logical)
++		}
++	}
++	payload := make([]byte, storedMax)
+ 	var decoded []byte
+ 	var firstDamage error
+ 	for i, e := range entries {
+@@ -3489,8 +3498,8 @@ func verifyPackFileReport(path string, accept func(packEntry, []byte, []byte) bo
+ 			}
+ 			return info, nil, fmt.Errorf("pack: record %d payload truncated: %w", i, err)
+ 		}
+-		if e.codec != packCodecRaw && decoded == nil {
+-			decoded = make([]byte, maxPackedChunkBytes)
++		if decodedMax != 0 && decoded == nil && (isBlockedCodec(e.codec) || e.codec == packCodecDeflate || e.codec == packCodecPreset) {
++			decoded = make([]byte, decodedMax)
+ 		}
+ 		logical, err := decodePackPayloadD(e.codec, buf, e.logical, e.sha, decoded, dicts, true)
+ 		if err != nil {
