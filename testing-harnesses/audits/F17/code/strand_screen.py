@@ -3,8 +3,10 @@
 For each family (each release its own object and unit), each deletion mask (bit i deletes the i-th release in
 manifest order): put all, optimize, delete masked, prune, reclaim, re-optimize, and the survivors optimized fresh;
 base engine and research pin-free start. Masks: every oldest-k and newest-k, plus seeded random masks (or every
-proper non-empty subset when the family has <= 8 releases).
-usage: strand_screen.py OUT.jsonl JOBS FAMILY:CORPUS:MANIFEST:N[:RANDOM] ..."""
+proper non-empty subset when the family has <= 8 releases). MODE (optional 6th field): full (every subset),
+sample (oldest-k, newest-k and RANDOM seeded masks), random (RANDOM seeded masks only); default full if N <= 8.
+Runs already marked ok in the log named by F17_SKIPLOG are skipped (resume after a stop).
+usage: strand_screen.py OUT.jsonl JOBS FAMILY:CORPUS:MANIFEST:N[:RANDOM[:MODE]] ..."""
 import itertools, os, random, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 OUT, JOBS = sys.argv[1], int(sys.argv[2])
@@ -12,18 +14,27 @@ BIN = "/home/user/f17/bin/f17life2.test"
 jobs = []
 for spec in sys.argv[3:]:
     fam, corpus, man, n, *r = spec.split(":"); n = int(n); nr = int(r[0]) if r else 12
-    if n <= 8:
+    mode = r[1] if len(r) > 1 else ("full" if n <= 8 else "sample")
+    if mode == "full":
         masks = ["".join(b) for b in itertools.product("01", repeat=n) if 0 < b.count("1") < n]
     else:
-        masks = ["1" * k + "0" * (n - k) for k in range(1, n)] + ["0" * (n - k) + "1" * k for k in range(1, n)]
+        masks = ["1" * k + "0" * (n - k) for k in range(1, n)] + ["0" * (n - k) + "1" * k for k in range(1, n)] if mode == "sample" else []
+        base = len(masks)
         rng = random.Random(f"F17-strand-{fam}")
-        while len(masks) < 2 * (n - 1) + nr:
+        while len(masks) < base + nr:
             m = "".join(rng.choice("01") for _ in range(n))
             if 0 < m.count("1") < n and m not in masks:
                 masks.append(m)
     for m in masks:
         for pf in ("0", "1"):
             jobs.append((fam, corpus, man, m, pf))
+done = set()
+if os.environ.get("F17_SKIPLOG") and os.path.exists(os.environ["F17_SKIPLOG"]):
+    for line in open(os.environ["F17_SKIPLOG"]):
+        p = line.split()
+        if len(p) >= 4 and p[3] == "ok":
+            done.add((p[0], p[1], p[2]))
+jobs = [j for j in jobs if (j[0], j[3], j[4]) not in done]
 def run(j):
     fam, corpus, man, m, pf = j
     work = f"/home/user/f17/lifes/{fam}-{m}-{pf}"

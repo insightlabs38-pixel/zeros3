@@ -31,6 +31,16 @@ code/run_ctx.sh jsonA npmA binA "mixA=npmA+jsonA+binA"     # matrices + solves (
 code/run_ctx_eval_dev.sh                                    # decode-verified evaluation (dev)
 code/run_ctx_hold.sh H17-npm H17-json H17-bin "H17-mix=H17-npm+H17-json+H17-bin"   # holdout, size guard k=2 built in
 ```
+Real cold packs (research writer; base binary verifies every lane):
+```
+git worktree add --detach ../md 89cf2f4 && cd ../md && git apply <F17>/patches/F17-X-multidict-cold-research.patch
+go build -o bin/zeros3-md . ; (cd ../pr && go build -o bin/zeros3-89cf2f4 .)
+code/run_cold_all.sh            # mode plan (TSV per solver) then code/run_cold_md.sh per family -> raw/cold-md.jsonl
+```
+Cheap rules (post-holdout exploratory): `f17ctx4.test` mode sketch (F17_MODE=sketch) per family, then
+`python3 code/cheap_rules.py <ctx>/<family> raw/ctx-cheap.jsonl`, the eval mode on the written assignments
+(raw/ctx-eval-sketch.jsonl), and `python3 code/sampled_open.py raw/ctx-sampled-open.jsonl <ctx>/jsonA <ctx>/npmA ...`
+(holdout: raw/holdout/ctx-sampled-open.jsonl).
 Receipts: raw/ctx-matrix.jsonl, raw/ctx-solve-v2.jsonl (raw/ctx-solve.jsonl is the first run, superseded: its
 greedy-ls-M swap could exceed M), raw/ctx-eval-dev.jsonl, raw/holdout/ctx-*.jsonl.
 
@@ -40,8 +50,10 @@ code/run_life.sh units npmA all unit                        # npmA, alternate pa
 code/run_units_pf.sh jq-ver oldest; code/run_units_pf.sh ts-js oldest   # base and research start, oracle reported
 code/run_b_hold.sh                                          # holdout B-H1..B-H4
 python3 code/strand_screen.py raw/strand-screen.jsonl 2 ts-js:<corpus>:manifest-dev.tsv:4 \
-  H17-ver:<holdout>:manifest-holdout.tsv:6 jq-ver:<corpus>:manifest-dev.tsv:8 \
-  jq-roll:<corpus2>:manifest-dev2.tsv:18 vue-roll:<corpus2>:manifest-dev2.tsv:16
+  H17-ver:<holdout>:manifest-holdout.tsv:6
+F17_SKIPLOG=strand.log python3 code/strand_screen.py raw/strand-screen.jsonl 2 \
+  jq-ver:<corpus>:manifest-dev.tsv:8:12:sample vue-roll:<corpus2>:manifest-dev2.tsv:16:8:random
+python3 code/strand_summary.py raw/strand-screen.jsonl raw/strand-screen.tsv
 ```
 The screen calls `bin/f17life2.test` (same source as f17life3 without the incumbency knobs).
 

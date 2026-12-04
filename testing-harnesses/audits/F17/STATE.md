@@ -3,7 +3,7 @@
 - Batch: F17 Global optimization and cross-mechanism synthesis
 - State: **active** (claimed 2026-12-03T23:36:16Z)
 - Run token: ca4973afde1e92bc1ad323e01467d819
-- Lease-until: 2026-12-04T01:44:01Z (45 min, renewed at checkpoints)
+- Lease-until: 2026-12-04T01:54:00Z (45 min, renewed at checkpoints)
 - Audit branch tip at claim: 1500a5f (F16 close: LIMITED)
 - Predecessor: F16 closed LIMITED at 1500a5f (terminal close verified on remote)
 - Primary source pin: 89cf2f4 (DF29 close, DF29_EFFECTIVE), newest closed development batch
@@ -12,9 +12,9 @@
 - Launch context: launched alone by the owner's coordinator after F16 closed. Coordinator assignment: F17 only, no successor claim; owner away.
 
 ## Next step
-Collect the stranding screen (raw/strand-screen.jsonl) and Track A holdout (raw/holdout/ctx-*.jsonl); evaluate
-A-H1..A-H3 exactly as frozen. Write the research patch (remove debug prints, git apply --check on pristine 89cf2f4),
-RECONCILIATION.md, METHOD.md, REPRODUCE.md, FINDINGS, IDEAS, decision table, F18 gap list. Then close.
+Collect the stranding screen (raw/strand-screen.jsonl), the sample-only rule (raw/ctx-train-*.jsonl) and Track A
+holdout H17-mix (raw/holdout/ctx-*.jsonl); evaluate A-H1..A-H3 exactly as frozen. Root suite on the pin-free patch
+(start off). Then FINDINGS, README, MANIFEST; final IDEAS/DECISIONS numbers; close.
 
 ## Progress
 - 2026-12-03T23:36:16Z: claim.
@@ -76,4 +76,13 @@ RECONCILIATION.md, METHOD.md, REPRODUCE.md, FINDINGS, IDEAS, decision table, F18
   Sketch-only assignment (no trial encodes, raw/ctx-eval-sketch.jsonl, ctx-cheap.jsonl): sk8 -3.1% vs COVER on npmA,
   about half of km16's gain; no better than COVER on jsonA/binA. Holdout H17-bin: cover 5,507,743, km16 5,363,805
   (0.974x), MILP 5,278,678 (-4.2%); km16/MILP 1.016 (A-H2 FAIL on bin as well). H17-mix matrix running.
+- 01:00-01:02Z: sampled opening (code/sampled_open.py, raw/ctx-sampled-open.jsonl, raw/holdout/ctx-sampled-open.jsonl;
+  post-holdout exploratory): choosing dictionaries on 5% of records, then coding each record with the opened ones, is
+  0.9-3.4% (mean) above the exact assignment at 8-18 trial encodes per record instead of 62-99.
+- 01:01Z decision: stranding screen reduced. Full enumeration of jq-ver (254 subsets x 2 lanes) at about 35 s per
+  subset pair would take about 2.5 h; stopped after 6 subsets (kept; one partial pair dropped from the receipt) and
+  resumed with oldest-k, newest-k and 12 seeded random masks (code/strand_screen.py MODE sample, F17_SKIPLOG). jq-roll
+  dropped (Track C covers oldest-first deletion on the same jQuery series); vue-roll 8 seeded random masks.
+- 01:08Z: sample-only writer rule launched (F17_TRAIN_FRAC=0.1: every candidate dictionary trained on a 10% record
+  sample, opened on that sample; full matrix kept only for exact scoring): dev npmA, jsonA, then holdout families.
 

@@ -32,6 +32,19 @@ the candidate set only; optimality over all possible dictionaries is not claimed
 **Independent evaluator.** Mode `eval` reads each solver's assignment, recodes every record with its dictionary,
 decodes every block with the engine decoder, compares bytes, and re-sums records + dictionary streams + framing.
 
+**Real cold packs (engine).** `patches/F17-X-multidict-cold-research.patch` lets `tier rebalance` take an offline plan
+(`ZEROS3_F17_COLDPLAN`: chunk SHA -> dictionary SHA or none; `ZEROS3_F17_COLDDICTS`: the dictionaries). It stages each
+planned dictionary like the engine's own (both copies), codes each record with its planned one, and leaves everything
+else (block size, raw fallback, framing, index) to the engine. Lanes per family: base 89cf2f4 writer, and the research
+writer with the plans of none, engine, cover, km16, milp, milp-M4. Each lane: PUT the family into a fresh store, `tier
+policy cold`, `tier rebalance -apply`, then the unmodified 89cf2f4 binary runs `verify -deep`; cold pack bytes are the
+`tiers/cold/packs/*.pack` sizes (`code/run_cold_md.sh`, `code/run_cold_all.sh`; mode `plan` writes the plan TSV).
+
+**Cheap rules (post-holdout exploratory).** Mode `sketch` re-runs the sketch k-means and writes each record's cluster
+dictionary (no trial encode); `code/cheap_rules.py` adds COVER and none fallbacks. `code/sampled_open.py`: greedy +
+local search on a seeded 2/5/10/20% record sample (open costs scaled by the fraction), then every record takes the
+cheapest opened dictionary; model totals from the full matrix, 5 seeds; candidates are still the whole-pack ones.
+
 ## Track B: dependency lifetime (stranded bases)
 
 `code/zeros3_f17_life_test.go` drives a real store: PUT a family, reclaim, `AuthorityOptimize` with the CLI-default
@@ -49,8 +62,10 @@ and non-live roots priced 0, re-hang every node still on a non-live base to its 
 local search (MaxEvals/4), keep it only if the objective is lower. Switch: policy field or `ZEROS3_F17_PINFREE=1`.
 
 **Stranding screen** (`code/strand_screen.py`, post-holdout exploratory): for each version family (each release
-its own object), each deletion mask (every proper subset for <= 8 releases; every oldest-k, newest-k and 12 seeded
-random masks otherwise), the units scenario above, base and research start.
+its own object), deletion masks, the units scenario above, base and research start. Every proper subset for ts-js (4
+releases) and H17-ver (6); jq-ver (8): oldest-k, newest-k and 12 seeded random masks (full enumeration was stopped
+after 6 masks at about 35 s per mask pair; those 6 are kept); vue-roll (16): 8 seeded random masks. jq-roll was dropped:
+Track C covers oldest-first deletion on the same jQuery series.
 
 ## Track C: rolling retention, online vs clairvoyant
 
@@ -65,5 +80,6 @@ Selection frozen before any holdout fetch; acceptance rules frozen before the ho
 before measurement (HOLDOUT.md). Track A holdout families larger than 64 MiB of distinct chunks use every 2nd file.
 
 ## Not measured
-Remote request counts and latency for multi-dictionary packs; CPU of a production multi-dictionary writer; the
+Remote request counts and latency for multi-dictionary packs; CPU of a production multi-dictionary writer (only the
+offline matrix and the research writer's rebalance time); cache residency and cross-tier placement; the
 plan cache's value (F10/F12 cover it); scheduler path dependence beyond caniuse-json (GNU ftp unreachable, 403).

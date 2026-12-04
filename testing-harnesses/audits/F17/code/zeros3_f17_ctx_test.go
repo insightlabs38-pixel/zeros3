@@ -385,6 +385,8 @@ type f17Inst struct {
 	BuildSec   float64   `json:"build_seconds"`
 	Notes      []string  `json:"notes"`
 	Stats      [][]int64 `json:"lloyd_trace,omitempty"`
+	Train      []int     `json:"train,omitempty"`
+	TrainSec   float64   `json:"train_seconds,omitempty"`
 }
 
 func f17Emit(t *testing.T, row map[string]any) {
@@ -561,27 +563,43 @@ func f17Matrix(t *testing.T, fam, fdir string, recs []f17Rec, all []int, objs in
 		}
 		facs = append(facs, f17Fac{Name: name, Bytes: len(p.data), Open: f17DictOpen(p), SHA: fmt.Sprintf("%x", h), prime: p})
 	}
+	// F17_TRAIN_FRAC (post-holdout exploratory, F17-I002): train every candidate from a seeded record sample only
+	// (engine sampler, COVER, extension groups, sketch clusters and the codec-space rounds); the matrix still prices
+	// every record so the sample-only rule can be scored exactly. The sample is written to instance.json.
+	train := all
+	if v, err := strconv.ParseFloat(os.Getenv("F17_TRAIN_FRAC"), 64); err == nil && v > 0 && v < 1 {
+		rng := rand.New(rand.NewSource(1717 + int64(len(recs))))
+		perm := rng.Perm(len(recs))
+		train = append([]int(nil), perm[:max(8, int(math.Round(v*float64(len(recs)))))]...)
+		slices.Sort(train)
+		inst.Train = train
+		inst.Notes = append(inst.Notes, fmt.Sprintf("candidates trained on %d of %d records (F17_TRAIN_FRAC=%g)", len(train), len(recs), v))
+	}
 	add("none", nil)
-	add("engine", f15PackDict(f17Datas(recs, all)))
+	add("engine", f15PackDict(f17Datas(recs, train)))
 	B := 32 << 10
 	if v, err := strconv.Atoi(os.Getenv("F17_DICT_BYTES")); err == nil && v > 0 {
 		B = v
 	}
-	add("cover", f17Cover(f17Datas(recs, all), B))
+	add("cover", f17Cover(f17Datas(recs, train), B))
 	// Extension groups (records of extensions holding >= 1% of the pack's bytes; the rest form one group).
 	var byExt [][]int
 	var extName []string
 	{
 		groups := map[int][]int{}
 		bytesOf := map[int]int64{}
-		for i, r := range recs {
+		for _, i := range train {
 			e := inst.RecExt[i]
 			groups[e] = append(groups[e], i)
-			bytesOf[e] += int64(len(r.data))
+			bytesOf[e] += int64(len(recs[i].data))
+		}
+		var trainBytes int64
+		for _, b := range bytesOf {
+			trainBytes += b
 		}
 		var rest []int
 		for e := range inst.Exts {
-			if float64(bytesOf[e]) >= 0.01*float64(inst.RecLogical) {
+			if len(groups[e]) > 0 && float64(bytesOf[e]) >= 0.01*float64(trainBytes) {
 				byExt = append(byExt, groups[e])
 				extName = append(extName, inst.Exts[e])
 			} else {
@@ -599,9 +617,9 @@ func f17Matrix(t *testing.T, fam, fdir string, recs []f17Rec, all []int, objs in
 	}
 	// Sketch clusters, then codec-space (Lloyd) refinement: train a COVER dictionary per cluster, reassign each
 	// record to the dictionary that codes its first 64 KiB smallest, retrain; two rounds.
-	sk := make([][]float32, len(recs))
-	for i, r := range recs {
-		sk[i] = f17Sketch(r.data)
+	sk := make([][]float32, len(train))
+	for ti, i := range train {
+		sk[ti] = f17Sketch(recs[i].data)
 	}
 	ks := []int{2, 4, 8, 16}
 	if v := os.Getenv("F17_KS"); v != "" {
@@ -623,9 +641,9 @@ func f17Matrix(t *testing.T, fam, fdir string, recs []f17Rec, all []int, objs in
 			var members [][]int
 			for j := 0; j < k; j++ {
 				var idx []int
-				for i := range lab {
-					if lab[i] == j {
-						idx = append(idx, i)
+				for ti := range lab {
+					if lab[ti] == j {
+						idx = append(idx, train[ti])
 					}
 				}
 				if len(idx) == 0 {
@@ -640,12 +658,12 @@ func f17Matrix(t *testing.T, fam, fdir string, recs []f17Rec, all []int, objs in
 				break
 			}
 			// reassign by exact coded size of each record's first 64 KiB
-			best := make([]int64, len(recs))
+			best := make([]int64, len(train))
 			for i := range best {
 				best[i] = math.MaxInt64
 			}
 			for j, p := range primes {
-				c, err := f17Costs(heads, all, p, false)
+				c, err := f17Costs(heads, train, p, false)
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -663,6 +681,7 @@ func f17Matrix(t *testing.T, fam, fdir string, recs []f17Rec, all []int, objs in
 			_ = members
 		}
 	}
+	inst.TrainSec = time.Since(t0).Seconds()
 	// Cost matrix: every record x every facility, exact stored bytes (no decode here; eval decodes).
 	cf, err := os.Create(filepath.Join(fdir, "costs.bin"))
 	if err != nil {
