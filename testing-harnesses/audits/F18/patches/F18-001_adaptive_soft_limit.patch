@@ -1,0 +1,43 @@
+diff --git a/zeros3.go b/zeros3.go
+index 20a5b25..5301664 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -65,6 +65,7 @@ import (
+ 	"reflect"
+ 	"runtime"
+ 	"runtime/debug"
++	"runtime/metrics"
+ 	"slices"
+ 	"sort"
+ 	"strconv"
+@@ -85261,6 +85262,22 @@ func (q *authSimilarityQuery) postingWindow(feature uint64, limit int) ([]uint32
+ }
+ 
+ // runAuthority implements the authority maintenance commands.
++// followSoftLimit keeps the -max-memory-mib soft limit from going below what the process must hold. A soft limit
++// under the live heap cannot lower the resident set (live data stays live); it only keeps the collector running at
++// its CPU cap. Each cycle's live heap plus the GOGC headroom therefore raises the limit, and the limit returns to the
++// configured bound when the live heap shrinks again.
++func followSoftLimit(bound int64) {
++	s := []metrics.Sample{{Name: "/gc/heap/live:bytes"}, {Name: "/gc/gogc:percent"}}
++	for range time.Tick(100 * time.Millisecond) {
++		metrics.Read(s)
++		live, pct := int64(s[0].Value.Uint64()), int64(s[1].Value.Uint64())
++		want := max(bound, live+live*max(pct, 0)/100)
++		if cur := debug.SetMemoryLimit(-1); want > cur || want < cur-cur/4 {
++			debug.SetMemoryLimit(want)
++		}
++	}
++}
++
+ func runAuthority(args []string) {
+ 	if len(args) == 0 {
+ 		fmt.Fprintln(os.Stderr, "zeros3: authority: want migrate, optimize, rebase, status, features, groups, revert, recover, index-build, index-refresh, index-publish, index-status, index-inspect, index-prune or index-run-verify")
+@@ -85387,6 +85404,7 @@ func runAuthority(args []string) {
+ 	}
+ 	if os.Getenv("GOMEMLIMIT") == "" && *memMiB > 0 {
+ 		debug.SetMemoryLimit(*memMiB << 20)
++		go followSoftLimit(*memMiB << 20)
+ 	}
+ 	// The resident working set grows with every parallel reader, window and prefetch of the
+ 	// process: -workers also bounds GOMAXPROCS (measured: 1 GiB x3 history, 4 CPUs, 179 MiB at

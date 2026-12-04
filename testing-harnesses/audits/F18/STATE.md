@@ -13,8 +13,9 @@
   no successor; owner away.
 
 ## Next step
-GC-policy matrix on the dev optimize (bytes must stay identical), then knob ablation (-candidates 1, -locality 0,
--discovery sketch) as the in-engine one-pass planner, then the standalone prototype and external controls.
+Batch 3 (peak heap profile of optimize, CPU profile without the soft limit, knob and hook lanes rerun with the fixed
+read-back harness), then per-family lanes (code/run_dev_batch4.sh), pricing experiment (TestF18Price), external
+controls, F8-002 recheck, holdout rules frozen, holdout run, write-up, frontier index and queue.
 
 ## Progress
 - 2026-12-04T02:35Z: claim.
@@ -40,6 +41,22 @@ GC-policy matrix on the dev optimize (bytes must stay identical), then knob abla
   rerun queued). Final store 43,782,144 B in every lane but one (43,786,240 B: one 4 KiB block, same plan). CDC-only
   maintenance of the same ingest: 67,457,024 B. Planning is ~1.2 cores once the collector stops thrashing.
 - Correction recorded in RECONCILIATION.md: the ~3.4 cores seen in the first run were GC workers.
+- 03:02Z: soft-limit matrix (raw/matrix-lim.log, raw/matrix-gc.jsonl): GOGC=25 with limit 384 MiB 339 CPU-s, 512 MiB
+  128 CPU-s, 640 MiB 64 CPU-s; GOGC=100 with the 192 MiB limit, clean rerun, 370 CPU-s. Same plan everywhere. The
+  thrash is the soft limit below the live heap (gctrace: 17,864 cycles, live heap median 389 MB, max 560 MB).
+- 03:04Z: candidate patch F18-001 (patches/F18-001_adaptive_soft_limit.patch): the soft limit follows the live heap
+  (never below -max-memory-mib). Dev at CLI defaults: 67.5 CPU-s, 51.8 s, 711 MiB RSS, same plan and final bytes,
+  verify OK (raw/matrix-adapt.jsonl).
+- 03:12Z: knob and hook lanes, no soft limit (raw/matrix-knobs.jsonl, raw/matrix-hooks.jsonl): -locality 32 keeps the
+  bytes (43,786,240 B) at 0.57x CPU; -candidates 1 loses ~37% of the reduction (H-A refuted for the engine's own
+  discovery); plan replay (discovery returns the default plan's bases) 20.4 vs 69.7 CPU-s, so search is ~70% of
+  planning CPU; newest-anchored same-key chains (nextN) 43,929,600 B vs oldest-anchored (prevN) 50,270,208 B.
+- 03:13Z: read-back harness bug found and fixed: newStreamReader is the CDC-only reader and bypasses authority, so
+  reads of delta-converted objects failed in the harness. A real HTTP GET (zeros3 serve on loopback, SigV4 curl)
+  returned correct SHA-256s for the same objects. TestF18Read now uses headServed + openServedReader (the GET path);
+  batch 2 read results are void and rerun in batch 3. Not an engine defect.
+- 03:15Z: batch 3 started (code/run_dev_batch3.sh). RSS figures are MiB (maxrss_kb/1024); earlier "MB" for RSS
+  means MiB.
 
 ## Decisions made while the owner was away
 - Primary baseline 48f26a3 (DF31 close), newest closed development batch; Q1 (research/next ca15d64) changes only

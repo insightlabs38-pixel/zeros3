@@ -1,0 +1,33 @@
+# Reproduce F18
+
+Needs: Go (the root go.mod's go 1.27.0; the go command downloads it), Python 3, network access to the npm
+registry; zstd and xdelta3 (Debian packages) and restic 0.17.3 (GitHub release, sha256 `5097faed...`) only for the
+external controls. About 2 GB of disk for dev; 4 vCPU. Paths below are examples.
+
+```bash
+A=testing-harnesses/audits/F18          # on audit/df-f7-f14
+W=/tmp/f18; mkdir -p $W/bin $W/raw $W/stores
+git worktree add --detach $W/base 48f26a382e7d17e25d8c103a8df2f68284f38b4a
+git worktree add --detach $W/exp  48f26a382e7d17e25d8c103a8df2f68284f38b4a
+git worktree add --detach $W/adapt 48f26a382e7d17e25d8c103a8df2f68284f38b4a
+(cd $W/base && go build -o $W/bin/zeros3-base .)
+(cd $W/exp && git apply $OLDPWD/$A/patches/F18-research-hooks.patch && cp $OLDPWD/$A/code/zeros3_f18_*_test.go . &&
+  go build -o $W/bin/zeros3-hook . && go test -tags f18 -c -o $W/bin/f18.test .)
+(cd $W/adapt && git apply $OLDPWD/$A/patches/F18-001_adaptive_soft_limit.patch && go build -o $W/bin/zeros3-adapt .)
+
+# inputs (dev; holdout only after reading HOLDOUT.md)
+python3 -I $A/code/fetch_f18.py $W/corpus dev
+F18_CORPUS=$W/corpus F18_SPLIT=dev F18_STORE=$W/stores/dev-ingest F18_OUT=$W/raw/ingest.jsonl \
+  $W/bin/f18.test -test.run TestF18Ingest -test.count=1 -test.timeout 0
+
+# one lane: label, environment, optimize flags (sequential; never two lanes at once)
+$A/code/run_matrix.sh $W/bin/zeros3-base $W/stores/dev-ingest $W/raw/lanes.jsonl \
+  'cdc|F18_NOOPT=1|' 'default||' 'limoff|GOMEMLIMIT=off|' 'lim640|GOMEMLIMIT=640MiB|'
+$A/code/run_matrix.sh $W/bin/zeros3-adapt $W/stores/dev-ingest $W/raw/lanes.jsonl 'adapt-default||'
+python3 -I $A/code/summarize.py <CDC final allocation> $W/raw/lanes.jsonl
+```
+
+Knob, hook and read-back lanes: `code/run_dev_batch2.sh` (expects `bin/`, `stores/`, `corpus/`, `raw/` next to
+`code/`). Profile: `ZEROS3_F18_CPUPROFILE=out.pprof` on `zeros3-hook`/`zeros3-prof`, then
+`go tool pprof -top -cum`. Pricing: `F18_CORPUS=... F18_SPLIT=dev F18_OUT=... f18.test -test.run TestF18Price`.
+Controls: `python3 -I code/controls.py CORPUS dev OUT.jsonl WORKDIR`; `code/restic_lane.sh restic CORPUS dev WORK OUT`.

@@ -3,7 +3,7 @@
 package main
 
 // F18 read harness (research, not a regression test): opens a maintained store and reads every object of the
-// F18 manifest back, current versions through the served GET path (headServed + newStreamReader) and retained
+// F18 manifest back, current versions through the served GET path (headServed + openServedReader, as the GET handler) and retained
 // history through verified manifests. Every body must equal the corpus file byte for byte and its SHA-256 the
 // manifest's. Receipt: per-family read wall/CPU for current and history reads, and mismatches (must be 0).
 //
@@ -100,7 +100,7 @@ func TestF18Read(t *testing.T) {
 		var got []byte
 		entry, sm, err := s.headServed("b", k)
 		if err == nil {
-			got, err = f18ReadAll(s.newStreamReader(sm, byteRange{0, entry.size - 1}))
+			got, err = f18ReadAll(s.openServedReader(sm, byteRange{0, entry.size - 1}))
 		}
 		check(get(cur, o.family), o, got, err, time.Since(w0).Seconds(), f18CPU()-c0)
 	}
