@@ -1,0 +1,36 @@
+==================
+    testing.go:1865: race detected during execution of test
+--- FAIL: TestDF33RemoteIndexCitedDict (13.11s)
+
+--- FAIL TestDF33SelectNativeDict (45.4s)
+=== RUN   TestDF33SelectNativeDict
+==================
+WARNING: DATA RACE
+Read at 0x00c0000162e8 by goroutine 22:
+  zeros3.selectNativeDict.func3()
+      /home/user/zeros3/zeros3.go:12472 +0x104
+
+Previous write at 0x00c0000162e8 by goroutine 9:
+  zeros3.selectNativeDict()
+      /home/user/zeros3/zeros3.go:12465 +0xd49
+  zeros3.TestDF33SelectNativeDict()
+      /home/user/zeros3/zeros3_df33_test.go:132 +0x378
+  testing.tRunner()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2193 +0x21c
+  testing.(*T).Run.gowrap1()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2258 +0x38
+
+Goroutine 22 (running) created at:
+  sync.(*WaitGroup).Go()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/sync/waitgroup.go:238 +0x72
+  zeros3.TestDF33SelectNativeDict()
+      /home/user/zeros3/zeros3_df33_test.go:132 +0x378
+  testing.tRunner()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2193 +0x21c
+  testing.(*T).Run.gowrap1()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2258 +0x38
+
+Goroutine 9 (running) created at:
+  testing.(*T).Run()
+      /root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.0.linux-amd64/src/testing/testing.go:2258 +0xb12
+  testing.runTests.func1()

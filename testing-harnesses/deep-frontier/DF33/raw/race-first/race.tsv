@@ -1,0 +1,68 @@
+# t1run t1run-v3 mode=race scope=subset strict=false run=20261204T093327Z-44f6b356edd5 identity=035c19872cae773aa14e8266 test_binary=75db62f074d985f12229c792135cccd611a5e7b13fa51e9151b68b08eabb2353 production_binary=9345073fa08dacb5f199cb54e24b3819a7a5d7d0dc84a5f82dec377d54c4bb3d git=b92644c957b1305c44c6dadbe1cbf38b785f5733 selection=49451c222b2fc09b exit=1
+# status	test	seconds	attempts	run	skip_rule	skip_reason
+pass	TestC13PresetPackAdmissionAndReopen	0.10	1	20261204T093327Z-44f6b356edd5		
+pass	TestC13PresetPackPublication	1.56	1	20261204T093327Z-44f6b356edd5		
+pass	TestC13PresetPackRejectsUnpaidContext	0.03	1	20261204T093327Z-44f6b356edd5		
+skip	TestDF22BenchOpen	0.00	1	20261204T093327Z-44f6b356edd5		set ZEROS3_DF22_BENCH=1
+skip	TestDF22BenchRemoteReads	0.00	1	20261204T093327Z-44f6b356edd5		set ZEROS3_DF22_BENCH=1
+skip	TestDF22BenchReplication	0.00	1	20261204T093327Z-44f6b356edd5		set ZEROS3_DF22_BENCH=1
+skip	TestDF22BenchSizing	0.00	1	20261204T093327Z-44f6b356edd5		set ZEROS3_DF22_BENCH=1 and ZEROS3_DF22_CORPUS
+pass	TestDF22NativeWindowFallsBackPerObject	0.68	1	20261204T093327Z-44f6b356edd5		
+pass	TestDF22RemoteMultipartAndCredentials	3.79	1	20261204T093327Z-44f6b356edd5		
+pass	TestDF22RemoteOffloadCrashes	9.00	1	20261204T093327Z-44f6b356edd5		
+pass	TestDF22RemoteOffloadReadRecallCollect	5.32	1	20261204T093327Z-44f6b356edd5		
+pass	TestDF22RemoteRangeFaults	2.88	1	20261204T093327Z-44f6b356edd5		
+pass	TestDF22RemoteRetireThroughGC	1.77	1	20261204T093327Z-44f6b356edd5		
+skip	TestDF23BenchCodecs	0.00	1	20261204T093327Z-44f6b356edd5		set ZEROS3_DF23_BENCH=1
+skip	TestDF23BenchCold	0.00	1	20261204T093327Z-44f6b356edd5		set ZEROS3_DF23_COLD=1
+skip	TestDF23BenchConcurrent	0.00	1	20261204T093327Z-44f6b356edd5		set ZEROS3_DF23_CONC=1
+skip	TestDF23BenchDict	0.00	1	20261204T093327Z-44f6b356edd5		set ZEROS3_DF23_BENCH=1
+skip	TestDF23BenchDiskCache	0.00	1	20261204T093327Z-44f6b356edd5		set ZEROS3_DF23_DISK=1
+skip	TestDF23BenchEntropy	0.00	1	20261204T093327Z-44f6b356edd5		set ZEROS3_DF23_BENCH=1
+fail	TestDF23ColdManifestsSeparate	71.25	1	20261204T093327Z-44f6b356edd5		
+pass	TestDF23DiskCacheCorruption	1.65	1	20261204T093327Z-44f6b356edd5		
+pass	TestDF23DiskCacheEviction	1.75	1	20261204T093327Z-44f6b356edd5		
+pass	TestDF23DiskCacheRestart	1.71	1	20261204T093327Z-44f6b356edd5		
+pass	TestDF23DiskCacheTorn	1.67	1	20261204T093327Z-44f6b356edd5		
+pass	TestDF23HelperProcess	0.00	1	20261204T093327Z-44f6b356edd5		
+pass	TestDF23LZRCRefusesDamage	18.86	1	20261204T093327Z-44f6b356edd5		
+pass	TestDF23LZRCRoundTrip	3.52	1	20261204T093327Z-44f6b356edd5		
+skip	TestDF23MakeStore	0.00	1	20261204T093327Z-44f6b356edd5		set ZS3_DF23_MAKE
+fail	TestDF23NativeColdRoundTrip	39.24	1	20261204T093327Z-44f6b356edd5		
+fail	TestDF23NativeDamage	119.14	1	20261204T093327Z-44f6b356edd5		
+fail	TestDF23NativeFeatureGate	9.58	1	20261204T093327Z-44f6b356edd5		
+pass	TestDF23NativePricedByDeflate	1.81	1	20261204T093327Z-44f6b356edd5		
+fail	TestDF23NativeRemoteSpans	40.45	1	20261204T093327Z-44f6b356edd5		
+pass	TestDF23ReadIndexParse	0.00	1	20261204T093327Z-44f6b356edd5		
+fail	TestDF23RebalanceRecodeOffload	43.27	1	20261204T093327Z-44f6b356edd5		
+fail	TestDF23RecodeCrashCuts	310.70	1	20261204T093327Z-44f6b356edd5		
+pass	TestDF23RemoteSpanBlocked	9.08	1	20261204T093327Z-44f6b356edd5		
+pass	TestDF23RemoteSpanFaults	1.55	1	20261204T093327Z-44f6b356edd5		
+pass	TestDF23RemoteSpanRaw	1.83	1	20261204T093327Z-44f6b356edd5		
+skip	TestDF29BlockDecodePanel	0.00	1	20261204T093327Z-44f6b356edd5		DF29_DIR not set (DF29 block decode panel)
+skip	TestDF29CodecPanel	0.00	1	20261204T093327Z-44f6b356edd5		DF29_DIR not set (DF29 codec panel)
+pass	TestDF29EncoderBlocksIndependent	6.46	1	20261204T093327Z-44f6b356edd5		
+skip	TestDF29FrameGains	0.00	1	20261204T093327Z-44f6b356edd5		DF29_FRAMES not set
+pass	TestDF29LZRCFrameLifecycle	25.47	1	20261204T093327Z-44f6b356edd5		
+pass	TestDF29LZRCFrameRejectsMalformed	5.36	1	20261204T093327Z-44f6b356edd5		
+pass	TestDF29LZRCFrameRoundTrip	26.16	1	20261204T093327Z-44f6b356edd5		
+pass	TestDF29ParallelBlockDecode	4.39	1	20261204T093327Z-44f6b356edd5		
+skip	TestDF29ReplayPanel	0.00	1	20261204T093327Z-44f6b356edd5		DF29_REPLAY not set
+pass	TestDF30WindowedAblation	13.63	1	20261204T093327Z-44f6b356edd5		
+pass	TestDF30WindowedLifecycle	115.05	1	20261204T093327Z-44f6b356edd5		
+skip	TestDF31BenchServiceContinuity	0.00	1	20261204T093327Z-44f6b356edd5		set ZEROS3_DF31_BENCH=1 (DF31 lanes)
+pass	TestDF31OffloadCuts	9.28	1	20261204T093327Z-44f6b356edd5		
+pass	TestDF31OnlinePlacementLifecycle	8.28	1	20261204T093327Z-44f6b356edd5		
+pass	TestDF31RemoteCompaction	6.14	1	20261204T093327Z-44f6b356edd5		
+pass	TestDF31SharedOpenerDefersStubs	0.96	1	20261204T093327Z-44f6b356edd5		
+fail	TestDF33BigDictDamage	257.20	1	20261204T093327Z-44f6b356edd5		
+fail	TestDF33BigDictLifecycle	60.17	1	20261204T093327Z-44f6b356edd5		
+fail	TestDF33BigDictPublicationKill	86.73	1	20261204T093327Z-44f6b356edd5		
+fail	TestDF33ColdDictSmallObjects	9.66	1	20261204T093327Z-44f6b356edd5		
+pass	TestDF33CoverPackDict	3.27	1	20261204T093327Z-44f6b356edd5		
+pass	TestDF33NativeDictLengthRule	0.00	1	20261204T093327Z-44f6b356edd5		
+fail	TestDF33RemoteIndexCitedDict	13.11	1	20261204T093327Z-44f6b356edd5		
+fail	TestDF33SelectNativeDict	45.36	1	20261204T093327Z-44f6b356edd5		
+pass	TestF14RemoteCollectLostStub	4.14	1	20261204T093327Z-44f6b356edd5		
+pass	TestF15DictWindowPool	2.64	1	20261204T093327Z-44f6b356edd5		
+pass	TestF8RemoteCollectFailsClosed	7.82	1	20261204T093327Z-44f6b356edd5		

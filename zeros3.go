@@ -95,55 +95,55 @@ import (
 //    774    Content-addressed chunk storage (CAS)
 //    2656    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
 //    10340    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    12545    Small-object segments (inline manifests, store level 11)
-//    13827    Manifests (immutable, JSON)
-//    14850    Visibility journal (append-only, checksummed)
-//    16970    Store: format, namespace, and object CRUD
-//    17693    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    22313    Version history/restore, history pruning, ListObjectsV2
-//    22923    SigV4 authentication (header and presigned-URL)
-//    23994    Request payload checksums and S3-shaped XML error/response types
-//    24457    HTTP routing and S3 operation handlers
-//    25137    Conditional operations (PUT/GET/HEAD preconditions)
-//    26304    CopyObject
-//    26606    Multipart upload
-//    28062    Stats and reachability scanning
-//    29718    Verify
-//    29934    Store locking and safe offline GC
-//    30248    Offline compaction (`zeros3 compact`)
-//    31696    Pack reclamation and repacking (`zeros3 repack`)
-//    32692    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    33152    Online maintenance: epochs, pins, live GC and repack (B4)
-//    35207    Online placement and remote lifecycle (DF31)
-//    35475    Optimization scheduling: dirty families, bounded slices (DF27)
-//    35902    Physical tiers: status and pack movement (`zeros3 tier`)
-//    36415    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    37581    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    40698    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    41609    Delta sync client, credentials, and parallel transfer
-//    44861    Bulk logical-chunk transport (v2)
-//    45773    Recursive directory sync
-//    46078    Remote replication (`zeros3 replicate`)
-//    47189    Peer-assisted corruption repair (`zeros3 repair`)
-//    47891    Namespace (prefix/bucket) replication
-//    49898    Copy-on-write namespace fork (`zeros3 fork`)
-//    50106    Snapshots and restore
-//    51598    Structural diff and inspect (introspection)
-//    53969    Portable snapshot bundles (`zeros3 bundle`)
-//    55210    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    56082    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    75296    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    86036    Global representation-graph optimization: closure cost, search, transitions (B6)
-//    92344    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//    93118    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//    94250    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//    95418    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//    96362    Verified decoded-window cache (B9)
-//    98648    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//    99938    Windowed and estimated similarity deltas (extracted dcore)
-//    101970    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//    110050    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//    116322    CLI dispatch, HTTP server/startup, and main
+//    12550    Small-object segments (inline manifests, store level 11)
+//    13832    Manifests (immutable, JSON)
+//    14855    Visibility journal (append-only, checksummed)
+//    16975    Store: format, namespace, and object CRUD
+//    17698    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    22318    Version history/restore, history pruning, ListObjectsV2
+//    22928    SigV4 authentication (header and presigned-URL)
+//    23999    Request payload checksums and S3-shaped XML error/response types
+//    24462    HTTP routing and S3 operation handlers
+//    25142    Conditional operations (PUT/GET/HEAD preconditions)
+//    26309    CopyObject
+//    26611    Multipart upload
+//    28067    Stats and reachability scanning
+//    29723    Verify
+//    29939    Store locking and safe offline GC
+//    30253    Offline compaction (`zeros3 compact`)
+//    31701    Pack reclamation and repacking (`zeros3 repack`)
+//    32697    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    33157    Online maintenance: epochs, pins, live GC and repack (B4)
+//    35212    Online placement and remote lifecycle (DF31)
+//    35480    Optimization scheduling: dirty families, bounded slices (DF27)
+//    35907    Physical tiers: status and pack movement (`zeros3 tier`)
+//    36420    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    37586    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    40703    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    41614    Delta sync client, credentials, and parallel transfer
+//    44866    Bulk logical-chunk transport (v2)
+//    45778    Recursive directory sync
+//    46083    Remote replication (`zeros3 replicate`)
+//    47194    Peer-assisted corruption repair (`zeros3 repair`)
+//    47896    Namespace (prefix/bucket) replication
+//    49903    Copy-on-write namespace fork (`zeros3 fork`)
+//    50111    Snapshots and restore
+//    51603    Structural diff and inspect (introspection)
+//    53974    Portable snapshot bundles (`zeros3 bundle`)
+//    55215    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    56087    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    75301    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    86041    Global representation-graph optimization: closure cost, search, transitions (B6)
+//    92349    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//    93123    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//    94255    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//    95423    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//    96367    Verified decoded-window cache (B9)
+//    98653    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//    99943    Windowed and estimated similarity deltas (extracted dcore)
+//    101975    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//    110055    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//    116327    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -12440,12 +12440,13 @@ func selectNativeDict(batch []compactCandidate, read func([32]byte) ([]byte, err
 		}
 		return c
 	}
-	// Candidates are built while the baseline and DF23's candidate are trial coded.
+	// Candidates are built while the baseline and DF23's candidate are trial
+	// coded. Each worker owns one element of costs, allocated before any starts.
 	cands := []*packDict{nil, newNativeDict(legacyNativeDict(batch, read), batch)}
-	costs := make([]int64, len(cands), 8)
+	first := make([]int64, len(cands))
 	var wg sync.WaitGroup
-	for i := range cands {
-		wg.Go(func() { costs[i] = cost(cands[i]) })
+	for i, d := range cands {
+		wg.Go(func() { first[i] = cost(d) })
 	}
 	top := min(maxDict, int(max(packDictMaxBytes, total/16)))
 	sample := 4 << 20
@@ -12453,23 +12454,27 @@ func selectNativeDict(batch []compactCandidate, read func([32]byte) ([]byte, err
 		sample = min(32<<20, max(4<<20, 64*top))
 	}
 	full := coverPackDict(nativeDictSample(batch, read, sample), top)
+	var more []*packDict
 	last := 0
 	for _, size := range []int{packDictMaxBytes, 64 << 10, 128 << 10, nativeDictMaxBytes} {
 		if size = min(size, len(full)); size >= 1<<10 && size > last {
-			cands, last = append(cands, newNativeDict(full[len(full)-size:], batch)), size
+			more, last = append(more, newNativeDict(full[len(full)-size:], batch)), size
 		}
 	}
 	wg.Wait()
+	cands = append(cands, more...)
+	costs := make([]int64, len(cands))
+	copy(costs, first)
 	sem := make(chan struct{}, max(1, min(maintWorkers(), 4)))
-	for i := len(costs); i < len(cands); i++ {
-		costs = append(costs, 0)
-		if cands[i] == nil {
+	for i := len(first); i < len(cands); i++ {
+		d := cands[i]
+		if d == nil {
 			continue
 		}
 		sem <- struct{}{}
 		wg.Go(func() {
 			defer func() { <-sem }()
-			costs[i] = cost(cands[i])
+			costs[i] = cost(d)
 		})
 	}
 	wg.Wait()
