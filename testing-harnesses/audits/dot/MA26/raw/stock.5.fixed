@@ -1,0 +1,6 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA26JournalInspect/64/true-2         	       8	    747681 ns/op	 1107433 B/op	      51 allocs/op
+BenchmarkMA26JournalInspect/8192/true-2       	       8	   4567515 ns/op	 1108179 B/op	      52 allocs/op
+PASS
