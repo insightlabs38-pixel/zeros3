@@ -138,6 +138,8 @@ type df31Load struct {
 	bodies map[string][][]byte
 	ops    []df31Op
 	bad    atomic.Int64
+	pause  atomic.Bool // the writer idles (equal-outcome lanes)
+	idle   atomic.Bool // the readers idle too (maintenance CPU alone)
 }
 
 func (l *df31Load) record(op df31Op) {
@@ -169,6 +171,10 @@ func (l *df31Load) run(c *df31Client, stop <-chan struct{}, wg *sync.WaitGroup, 
 					return
 				default:
 				}
+				if l.idle.Load() {
+					time.Sleep(10 * time.Millisecond)
+					continue
+				}
 				key := l.keys[rng.IntN(len(l.keys))]
 				start := time.Now()
 				kind, hdr, off := "get", "", 0
@@ -198,6 +204,9 @@ func (l *df31Load) run(c *df31Client, stop <-chan struct{}, wg *sync.WaitGroup, 
 			case <-stop:
 				return
 			case <-time.After(50 * time.Millisecond):
+			}
+			if l.pause.Load() {
+				continue
 			}
 			key := l.keys[rng.IntN(len(l.keys))]
 			body := df31Doc(500+i, 0, 256<<10)
@@ -286,7 +295,7 @@ func TestDF31BenchServiceContinuity(t *testing.T) {
 	out, err := os.OpenFile(cmpOr(os.Getenv("ZEROS3_DF31_OUT"), filepath.Join(t.TempDir(), "df31.jsonl")), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
 	mustOK(t, err)
 	defer out.Close()
-	lanes := []string{"online", "exclusive", "exclusive", "online", "online-duty50"}
+	lanes := []string{"online-idle", "online-quiet", "exclusive", "online", "exclusive", "online-quiet", "online-idle", "online", "online-duty50"}
 	if l := os.Getenv("ZEROS3_DF31_LANES"); l != "" {
 		lanes = nil
 		json.Unmarshal([]byte(l), &lanes)
@@ -348,17 +357,23 @@ func df31Lane(t *testing.T, lane string) map[string]any {
 	cpu0 := df31CPU()
 	in0, out0 := link.bytesIn.Load(), link.bytesOut.Load()
 	rec := map[string]any{"logical_bytes": logical, "alloc_before": alloc0}
+	// Equal-outcome lanes keep the writer idle while the work runs; "online"
+	// and "online-duty50" keep writing, so their work grows meanwhile.
+	quiet := lane == "exclusive" || lane == "online-quiet" || lane == "online-idle"
+	load.pause.Store(quiet)
+	load.idle.Store(lane == "online-idle")
 	var written int64
 	passes := 0
 	switch lane {
-	case "online", "online-duty50":
+	case "online", "online-quiet", "online-idle", "online-duty50":
 		opt := defaultMaintOptions()
 		opt.Placement, opt.Wait = true, time.Minute
 		if lane == "online-duty50" {
 			opt.DutyPercent = 50
 		}
-		var last *PlacementReport
-		for passes < 40 {
+		var per []map[string]any
+		for passes < 60 {
+			g0 := link.bytesIn.Load()
 			rep, err := sv.store.maintainOnline(context.Background(), opt)
 			passes++
 			if err != nil {
@@ -366,12 +381,22 @@ func df31Lane(t *testing.T, lane string) map[string]any {
 			}
 			written += rep.BytesWritten
 			p := rep.Placement
-			last = p
+			pp := map[string]any{"ms": rep.Finished.Sub(rep.Started).Milliseconds(), "misplaced": p.MisplacedPacks, "placed": p.Packs,
+				"compact": p.CompactPacks, "written": rep.BytesWritten, "retired": rep.PacksRetired, "remote_get": link.bytesIn.Load() - g0,
+				"mark_us": rep.MarkMicros, "freeze_us": rep.FreezeMicros, "swap_us": rep.SwapMicros, "scan_ms": rep.ScanMS}
+			if o := p.Offload; o != nil {
+				written += o.StubBytes
+				pp["offload_objects"], pp["offload_bytes"], pp["offload_pending"] = o.Objects, o.ObjectBytes, o.PendingPacks
+			}
+			if c := p.Collect; c != nil {
+				pp["collected"] = len(c.Deleted)
+			}
+			per = append(per, pp)
 			if rep.Deferred == "" && p.MisplacedPacks+p.CompactPacks == 0 && (p.Offload == nil || p.Offload.Packs+p.Offload.PendingPacks == 0) {
 				break
 			}
 		}
-		rec["last_placement"] = last
+		rec["per_pass"] = per
 	case "exclusive":
 		sv.stop(t)
 		res, err := tierRebalance(dir, rebalanceOptions{Apply: true, TargetBytes: defaultPackTargetBytes, Compress: true, Offload: true})
@@ -380,6 +405,9 @@ func df31Lane(t *testing.T, lane string) map[string]any {
 			t.Fatalf("offload: %s", res.OffloadError)
 		}
 		written = res.BytesWritten
+		if res.Offload != nil {
+			written += res.Offload.StubBytes
+		}
 		func() {
 			lock, err := acquireStoreLock(dir, true)
 			mustOK(t, err)
@@ -395,6 +423,9 @@ func df31Lane(t *testing.T, lane string) map[string]any {
 	}
 	t2 := time.Now()
 	cpu := df31CPU() - cpu0
+	rec["remote_put_bytes"], rec["remote_get_bytes"] = link.bytesOut.Load()-out0, link.bytesIn.Load()-in0
+	load.pause.Store(false)
+	load.idle.Store(false)
 	time.Sleep(steady)
 	t3 := time.Now()
 	close(stop)
@@ -413,7 +444,6 @@ func df31Lane(t *testing.T, lane string) map[string]any {
 	rec["before"], rec["during"], rec["after"] = load.phase(t1.Add(-steady), t1), load.phase(t1, t2), load.phase(t2, t3)
 	rec["maint_wall_s"], rec["maint_cpu_s"], rec["passes"] = t2.Sub(t1).Seconds(), cpu.Seconds(), passes
 	rec["maint_bytes_written"] = written
-	rec["remote_put_bytes"], rec["remote_get_bytes"] = link.bytesOut.Load()-out0, link.bytesIn.Load()-in0
 	rec["remote_objects"], rec["remote_packs"], rec["local_cold_packs"], rec["stubs"] = st.RemoteObjects, st.RemotePacks, cold, stubs
 	rec["alloc_after"], rec["cold_alloc_after"] = alloc1, cold1
 	rec["bad_reads"] = load.bad.Load()
