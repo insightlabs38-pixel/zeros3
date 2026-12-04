@@ -1,0 +1,16 @@
+variant	case	base_ns	new_ns	paired_pct	min_pct	max_pct	base_B	new_B	base_allocs	new_allocs
+buffer	BenchmarkMA7Commit/1/fresh-false-4	465.5	424.3	-8.5	-22.3	9.3	332	309	6	5
+buffer	BenchmarkMA7Commit/1/fresh-true-4	5747	5299	-6.8	-28.0	9.6	4021	4239	22	21
+buffer	BenchmarkMA7Commit/24/fresh-false-4	1911	1509	-13.8	-48.6	60.4	521	492	6	5
+buffer	BenchmarkMA7Commit/24/fresh-true-4	43631	45567	9.4	-65.8	149.6	32867	32598	20	20
+dict	BenchmarkMA7Dict/256-4	82437	6712	-91.8	-93.1	-91.3	514688	32768	20	1
+dict	BenchmarkMA7Dict/64-4	25148	6239	-76.1	-83.4	-73.5	154240	32768	16	1
+dict	BenchmarkMA7Dict/8-4	2607	970	-56.0	-89.9	-51.8	12416	4096	8	1
+estimate	BenchmarkMA7Commit/1/fresh-false-4	546.4	567	11.5	-15.8	215.4	331	335	6	6
+estimate	BenchmarkMA7Commit/1/fresh-true-4	6732	6064	-2.8	-16.5	557.4	3949	3829	21	22
+estimate	BenchmarkMA7Commit/24/fresh-false-4	1824	1756	4.6	-13.6	12.9	518	529	6	6
+estimate	BenchmarkMA7Commit/24/fresh-true-4	41934	50236	11.2	-7.0	42.7	33770	32787	20	20
+queue	BenchmarkMA7Commit/1/fresh-false-4	486	468.3	-3.4	-59.4	169.4	332	325	6	5
+queue	BenchmarkMA7Commit/1/fresh-true-4	5476	5525	2.6	-81.8	581.1	4085	4158	22	21
+queue	BenchmarkMA7Commit/24/fresh-false-4	1515	1393	-8.1	-21.9	9.9	522	496	6	5
+queue	BenchmarkMA7Commit/24/fresh-true-4	44632	44673	-13.8	-17.9	29.0	34285	33678	20	19

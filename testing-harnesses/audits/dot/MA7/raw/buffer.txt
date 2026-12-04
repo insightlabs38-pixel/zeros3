@@ -1,0 +1,100 @@
+lane=buffer pair=1 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA7Commit/1/fresh-false-4         	  194484	       613.8 ns/op	         0.9513 batches/op	     331 B/op	       6 allocs/op
+BenchmarkMA7Commit/1/fresh-true-4          	   16762	      8360 ns/op	         0.7730 batches/op	    3909 B/op	      22 allocs/op
+BenchmarkMA7Commit/24/fresh-false-4        	   60840	      1911 ns/op	         0.8915 batches/op	     516 B/op	       6 allocs/op
+BenchmarkMA7Commit/24/fresh-true-4         	    3098	     41664 ns/op	         0.4351 batches/op	   32867 B/op	      20 allocs/op
+PASS
+lane=buffer pair=1 version=buffer
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA7Commit/1/fresh-false-4         	  221304	       476.8 ns/op	         0.9569 batches/op	     308 B/op	       5 allocs/op
+BenchmarkMA7Commit/1/fresh-true-4          	   15261	      6020 ns/op	         0.7969 batches/op	    3933 B/op	      21 allocs/op
+BenchmarkMA7Commit/24/fresh-false-4        	   85568	      1437 ns/op	         0.8985 batches/op	     477 B/op	       5 allocs/op
+BenchmarkMA7Commit/24/fresh-true-4         	    4230	     45567 ns/op	         0.4452 batches/op	   34189 B/op	      20 allocs/op
+PASS
+lane=buffer pair=2 version=buffer
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA7Commit/1/fresh-false-4         	  226246	       424.3 ns/op	         0.9515 batches/op	     306 B/op	       5 allocs/op
+BenchmarkMA7Commit/1/fresh-true-4          	   20751	      5256 ns/op	         0.7767 batches/op	    4330 B/op	      21 allocs/op
+BenchmarkMA7Commit/24/fresh-false-4        	   73033	      1509 ns/op	         0.8865 batches/op	     500 B/op	       5 allocs/op
+BenchmarkMA7Commit/24/fresh-true-4         	    3118	     38140 ns/op	         0.4131 batches/op	   33708 B/op	      19 allocs/op
+PASS
+lane=buffer pair=2 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA7Commit/1/fresh-false-4         	  276418	       450.5 ns/op	         0.9507 batches/op	     332 B/op	       6 allocs/op
+BenchmarkMA7Commit/1/fresh-true-4          	   17616	      5639 ns/op	         0.7784 batches/op	    4021 B/op	      22 allocs/op
+BenchmarkMA7Commit/24/fresh-false-4        	   74331	      2933 ns/op	         0.8999 batches/op	     503 B/op	       6 allocs/op
+BenchmarkMA7Commit/24/fresh-true-4         	    1513	    111416 ns/op	         0.4560 batches/op	   29414 B/op	      21 allocs/op
+PASS
+lane=buffer pair=3 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA7Commit/1/fresh-false-4         	  233162	       465.5 ns/op	         0.9538 batches/op	     330 B/op	       6 allocs/op
+BenchmarkMA7Commit/1/fresh-true-4          	   19303	      5747 ns/op	         0.7786 batches/op	    4255 B/op	      22 allocs/op
+BenchmarkMA7Commit/24/fresh-false-4        	   80674	      1501 ns/op	         0.8861 batches/op	     521 B/op	       6 allocs/op
+BenchmarkMA7Commit/24/fresh-true-4         	    3487	     41206 ns/op	         0.4236 batches/op	   33389 B/op	      20 allocs/op
+PASS
+lane=buffer pair=3 version=buffer
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA7Commit/1/fresh-false-4         	  282694	       372.6 ns/op	         0.9536 batches/op	     309 B/op	       5 allocs/op
+BenchmarkMA7Commit/1/fresh-true-4          	   18708	      6300 ns/op	         0.8006 batches/op	    3862 B/op	      21 allocs/op
+BenchmarkMA7Commit/24/fresh-false-4        	   69070	      1492 ns/op	         0.8980 batches/op	     492 B/op	       5 allocs/op
+BenchmarkMA7Commit/24/fresh-true-4         	    3362	     40898 ns/op	         0.4658 batches/op	   32598 B/op	      21 allocs/op
+PASS
+lane=buffer pair=4 version=buffer
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA7Commit/1/fresh-false-4         	  240894	       443.9 ns/op	         0.9544 batches/op	     309 B/op	       5 allocs/op
+BenchmarkMA7Commit/1/fresh-true-4          	   19645	      5148 ns/op	         0.7864 batches/op	    4348 B/op	      21 allocs/op
+BenchmarkMA7Commit/24/fresh-false-4        	   74109	      1672 ns/op	         0.8915 batches/op	     494 B/op	       5 allocs/op
+BenchmarkMA7Commit/24/fresh-true-4         	    1028	    121487 ns/op	         0.4747 batches/op	   29610 B/op	      21 allocs/op
+PASS
+lane=buffer pair=4 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA7Commit/1/fresh-false-4         	  250285	       485.3 ns/op	         0.9489 batches/op	     333 B/op	       6 allocs/op
+BenchmarkMA7Commit/1/fresh-true-4          	   17654	      6165 ns/op	         0.7545 batches/op	    3922 B/op	      21 allocs/op
+BenchmarkMA7Commit/24/fresh-false-4        	   64489	      1939 ns/op	         0.8817 batches/op	     529 B/op	       6 allocs/op
+BenchmarkMA7Commit/24/fresh-true-4         	    2875	     48675 ns/op	         0.4376 batches/op	   33445 B/op	      20 allocs/op
+PASS
+lane=buffer pair=5 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA7Commit/1/fresh-false-4         	  248850	       364.4 ns/op	         0.9660 batches/op	     336 B/op	       6 allocs/op
+BenchmarkMA7Commit/1/fresh-true-4          	   19378	      5060 ns/op	         0.7882 batches/op	    4198 B/op	      22 allocs/op
+BenchmarkMA7Commit/24/fresh-false-4        	   80924	      1489 ns/op	         0.8852 batches/op	     528 B/op	       6 allocs/op
+BenchmarkMA7Commit/24/fresh-true-4         	    3087	     43631 ns/op	         0.4172 batches/op	   32287 B/op	      20 allocs/op
+PASS
+lane=buffer pair=5 version=buffer
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA7Commit/1/fresh-false-4         	  286036	       398.3 ns/op	         0.9542 batches/op	     309 B/op	       5 allocs/op
+BenchmarkMA7Commit/1/fresh-true-4          	   23157	      5299 ns/op	         0.7785 batches/op	    4239 B/op	      21 allocs/op
+BenchmarkMA7Commit/24/fresh-false-4        	   58054	      2388 ns/op	         0.9048 batches/op	     468 B/op	       5 allocs/op
+BenchmarkMA7Commit/24/fresh-true-4         	    2226	     58884 ns/op	         0.4313 batches/op	   31899 B/op	      20 allocs/op
+PASS

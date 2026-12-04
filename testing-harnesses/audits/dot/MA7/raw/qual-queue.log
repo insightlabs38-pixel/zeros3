@@ -1,0 +1,39 @@
+=== RUN   TestMA7DictionaryExact
+--- PASS: TestMA7DictionaryExact (0.03s)
+=== RUN   TestMA7JoinedReadback
+--- PASS: TestMA7JoinedReadback (0.01s)
+=== RUN   TestB5DictionaryCopy
+--- PASS: TestB5DictionaryCopy (0.11s)
+=== RUN   TestFB03_SegmentDedupAgainstLooseChunks
+=== RUN   TestFB03_SegmentDedupAgainstLooseChunks/small-200KB-segment-sink/first-copy-loose
+=== RUN   TestFB03_SegmentDedupAgainstLooseChunks/small-200KB-segment-sink/first-copy-loose/first
+=== NAME  TestFB03_SegmentDedupAgainstLooseChunks/small-200KB-segment-sink/first-copy-loose
+    zeros3_fb03_cas_test.go:122: small-200KB-segment-sink/first-copy-loose: growth 32509 B (0.00406x logical), loose files 139 -> 139
+=== RUN   TestFB03_SegmentDedupAgainstLooseChunks/small-200KB-segment-sink/first-copy-production
+=== RUN   TestFB03_SegmentDedupAgainstLooseChunks/small-200KB-segment-sink/first-copy-production/first
+=== NAME  TestFB03_SegmentDedupAgainstLooseChunks/small-200KB-segment-sink/first-copy-production
+    zeros3_fb03_cas_test.go:122: small-200KB-segment-sink/first-copy-production: growth 32493 B (0.00406x logical), loose files 0 -> 0
+=== RUN   TestFB03_SegmentDedupAgainstLooseChunks/medium-1.5MB-direct-pack-sink/first-copy-loose
+=== RUN   TestFB03_SegmentDedupAgainstLooseChunks/medium-1.5MB-direct-pack-sink/first-copy-loose/first
+=== NAME  TestFB03_SegmentDedupAgainstLooseChunks/medium-1.5MB-direct-pack-sink/first-copy-loose
+    zeros3_fb03_cas_test.go:122: medium-1.5MB-direct-pack-sink/first-copy-loose: growth 19967 B (0.00166x logical), loose files 172 -> 172
+=== RUN   TestFB03_SegmentDedupAgainstLooseChunks/medium-1.5MB-direct-pack-sink/first-copy-production
+=== RUN   TestFB03_SegmentDedupAgainstLooseChunks/medium-1.5MB-direct-pack-sink/first-copy-production/first
+=== NAME  TestFB03_SegmentDedupAgainstLooseChunks/medium-1.5MB-direct-pack-sink/first-copy-production
+    zeros3_fb03_cas_test.go:122: medium-1.5MB-direct-pack-sink/first-copy-production: growth 19950 B (0.00166x logical), loose files 0 -> 0
+--- PASS: TestFB03_SegmentDedupAgainstLooseChunks (0.47s)
+    --- PASS: TestFB03_SegmentDedupAgainstLooseChunks/small-200KB-segment-sink/first-copy-loose (0.09s)
+        --- PASS: TestFB03_SegmentDedupAgainstLooseChunks/small-200KB-segment-sink/first-copy-loose/first (0.04s)
+    --- PASS: TestFB03_SegmentDedupAgainstLooseChunks/small-200KB-segment-sink/first-copy-production (0.10s)
+        --- PASS: TestFB03_SegmentDedupAgainstLooseChunks/small-200KB-segment-sink/first-copy-production/first (0.04s)
+    --- PASS: TestFB03_SegmentDedupAgainstLooseChunks/medium-1.5MB-direct-pack-sink/first-copy-loose (0.14s)
+        --- PASS: TestFB03_SegmentDedupAgainstLooseChunks/medium-1.5MB-direct-pack-sink/first-copy-loose/first (0.06s)
+    --- PASS: TestFB03_SegmentDedupAgainstLooseChunks/medium-1.5MB-direct-pack-sink/first-copy-production (0.13s)
+        --- PASS: TestFB03_SegmentDedupAgainstLooseChunks/medium-1.5MB-direct-pack-sink/first-copy-production/first (0.05s)
+=== RUN   TestP1C_SmallPutUsesSegmentAndSurvivesRestart
+--- PASS: TestP1C_SmallPutUsesSegmentAndSurvivesRestart (0.00s)
+=== RUN   TestP1C_RecoveryDropsUnusedAndBadSegments
+--- PASS: TestP1C_RecoveryDropsUnusedAndBadSegments (0.00s)
+=== RUN   TestP1C_MultipartCopyAndBundleRoundTripThroughSegments
+--- PASS: TestP1C_MultipartCopyAndBundleRoundTripThroughSegments (0.01s)
+PASS

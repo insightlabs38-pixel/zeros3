@@ -1,0 +1,90 @@
+lane=dict pair=1 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA7Dict/8-4 	   49422	      1963 ns/op	   12416 B/op	       8 allocs/op
+BenchmarkMA7Dict/64-4         	    5695	     22954 ns/op	  154240 B/op	      16 allocs/op
+BenchmarkMA7Dict/256-4        	    1171	     82437 ns/op	  514689 B/op	      20 allocs/op
+PASS
+lane=dict pair=1 version=dict
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA7Dict/8-4 	  126620	       945.2 ns/op	    4096 B/op	       1 allocs/op
+BenchmarkMA7Dict/64-4         	   15579	      6080 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA7Dict/256-4        	   16658	      6913 ns/op	   32768 B/op	       1 allocs/op
+PASS
+lane=dict pair=2 version=dict
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA7Dict/8-4 	   99222	      1043 ns/op	    4096 B/op	       1 allocs/op
+BenchmarkMA7Dict/64-4         	   17547	      6416 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA7Dict/256-4        	   16933	      6712 ns/op	   32768 B/op	       1 allocs/op
+PASS
+lane=dict pair=2 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA7Dict/8-4 	   47707	     10332 ns/op	   12416 B/op	       8 allocs/op
+BenchmarkMA7Dict/64-4         	    2416	     38671 ns/op	  154240 B/op	      16 allocs/op
+BenchmarkMA7Dict/256-4        	    1290	     77314 ns/op	  514688 B/op	      20 allocs/op
+PASS
+lane=dict pair=3 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA7Dict/8-4 	   35535	      2607 ns/op	   12416 B/op	       8 allocs/op
+BenchmarkMA7Dict/64-4         	    3859	     25148 ns/op	  154241 B/op	      16 allocs/op
+BenchmarkMA7Dict/256-4        	    1518	     83493 ns/op	  514688 B/op	      20 allocs/op
+PASS
+lane=dict pair=3 version=dict
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA7Dict/8-4 	  111766	      1207 ns/op	    4096 B/op	       1 allocs/op
+BenchmarkMA7Dict/64-4         	   14539	      6412 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA7Dict/256-4        	   16059	      5776 ns/op	   32768 B/op	       1 allocs/op
+PASS
+lane=dict pair=4 version=dict
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA7Dict/8-4 	  109166	       916.6 ns/op	    4096 B/op	       1 allocs/op
+BenchmarkMA7Dict/64-4         	   15819	      6239 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA7Dict/256-4        	   15415	      7763 ns/op	   32768 B/op	       1 allocs/op
+PASS
+lane=dict pair=4 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA7Dict/8-4 	   34930	      9004 ns/op	   12416 B/op	       8 allocs/op
+BenchmarkMA7Dict/64-4         	    3135	     32827 ns/op	  154240 B/op	      16 allocs/op
+BenchmarkMA7Dict/256-4        	    1102	     94286 ns/op	  514688 B/op	      20 allocs/op
+PASS
+lane=dict pair=5 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA7Dict/8-4 	   46284	      2203 ns/op	   12416 B/op	       8 allocs/op
+BenchmarkMA7Dict/64-4         	    4071	     22356 ns/op	  154240 B/op	      16 allocs/op
+BenchmarkMA7Dict/256-4        	    1410	     68620 ns/op	  514689 B/op	      20 allocs/op
+PASS
+lane=dict pair=5 version=dict
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA7Dict/8-4 	  105346	       970.0 ns/op	    4096 B/op	       1 allocs/op
+BenchmarkMA7Dict/64-4         	   17356	      5337 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA7Dict/256-4        	   19384	      5261 ns/op	   32768 B/op	       1 allocs/op
+PASS
