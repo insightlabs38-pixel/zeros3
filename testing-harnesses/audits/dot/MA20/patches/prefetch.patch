@@ -1,0 +1,20 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -38187,12 +38187,14 @@
+ 			return
+ 		}
+ 		pages, owned := r.acquire(key, first, last)
++		if len(owned) == 0 {
++			r.ahead.Add(-bytes)
++			continue
++		}
+ 		r.stats.PrefetchPages.Add(int64(len(owned)))
+ 		go func() {
+ 			defer r.ahead.Add(-bytes)
+-			if len(owned) > 0 {
+-				r.fill(key, size, pages, owned, first)
+-			}
++			r.fill(key, size, pages, owned, first)
+ 		}()
+ 	}
+ }

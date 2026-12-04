@@ -1,0 +1,42 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -38119,6 +38119,12 @@
+ 		return nil
+ 	}
+ 	first, last := off/remotePageBytes, (off+int64(len(p))-1)/remotePageBytes
++	if first == last {
++		start := first * remotePageBytes
++		if r.copyReadyRemotePage(key, first, off-start, p) {
++			return nil
++		}
++	}
+ 	pages, owned := r.acquire(key, first, last)
+ 	if len(owned) > 0 {
+ 		r.fill(key, size, pages, owned, first)
+@@ -38135,6 +38141,26 @@
+ 	return nil
+ }
+ 
++// copyReadyRemotePage is the single-page cache hit, not a new read path.
++// Page bytes and their backing storage are immutable after publication.
++func (r *remoteStore) copyReadyRemotePage(key string, idx, offset int64, out []byte) bool {
++	r.mu.Lock()
++	p := r.pages[remotePageKey{key, idx}]
++	if p == nil || p.prev == nil || offset < 0 || int64(len(out)) > int64(len(p.data))-offset {
++		r.mu.Unlock()
++		return false
++	}
++	if p.prev != &r.lru {
++		r.lruUnlink(p)
++		r.lruFront(p)
++	}
++	r.stats.PageHits.Add(1)
++	data := p.data
++	r.mu.Unlock()
++	copy(out, data[offset:offset+int64(len(out))])
++	return true
++}
++
+ // invalidate drops the ready cached pages of key covering [off, off+n), so the
+ // next read fetches them again (bytes that failed verification).
+ func (r *remoteStore) invalidate(key string, off, n int64) {

@@ -1,0 +1,17 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA20/ready-read-1-4         	  961201	        89.12 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA20/ready-read-4-4         	   44514	      1475 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA20/warm-prefetch-4        	  312746	       240.9 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA20/disk-name-4            	  320506	       248.3 ns/op	      96 B/op	       2 allocs/op
+BenchmarkMA20/disk-put-4             	   24865	      2902 ns/op	      56 B/op	       2 allocs/op
+BenchmarkMA20/parse-128-4            	  139430	       516.5 ns/op	    1104 B/op	       2 allocs/op
+BenchmarkMA20/find-128-4             	 3330828	        23.22 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA20/lru-128-4              	 2959100	        27.46 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA20/parse-8192-4           	    2356	     63653 ns/op	   65616 B/op	       2 allocs/op
+BenchmarkMA20/find-8192-4            	  828588	        81.32 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA20/lru-8192-4             	 1623246	        49.61 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA20/build-blocked-32-4     	     487	    146613 ns/op	  477247 B/op	     162 allocs/op
+BenchmarkMA20/cohort-64-4            	   16302	      5042 ns/op	      64 B/op	       1 allocs/op
+PASS

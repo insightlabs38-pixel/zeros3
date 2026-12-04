@@ -1,0 +1,65 @@
+=== RUN   TestDF22RemoteOffloadReadRecallCollect
+    zeros3_df22_remote_test.go:148: offload: {DryRun:false KeptMetadata:1 Packs:16 Objects:10 Bundles:4 PackBytes:16925259 ObjectBytes:16926409 VerifyBytes:16926409 StubBytes:131072 PendingPacks:0 PendingBytes:0 Remote:{Gets:26 GetBytes:18080684 Puts:10 PutBytes:16926409 Heads:10 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:0.5913813077739972 LinkMBps:1017.1684706625657 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0}}
+--- PASS: TestDF22RemoteOffloadReadRecallCollect (0.66s)
+=== RUN   TestDF22RemoteRetireThroughGC
+    zeros3_df22_remote_test.go:480: gc: {Applied:true RecordGroups:<nil> CurrentRootCount:0 HistoricalRootCount:0 MultipartRootCount:0 SnapshotRootCount:0 LiveSetOK:true Issues:[] Damage: ChunksScanned:0 ChunksReachable:0 ChunksUnreachable:0 ManifestsScanned:0 ManifestsUnreachable:0 RepresentationOrphanRoots:0 RepresentationRootsDeleted:0 AuthorityOrphanBodies:0 AuthorityBodiesDeleted:0 ReachablePayloadBytes:0 ReclaimablePayloadBytes:0 ReclaimableDiskBytes:8717504 PackSummary:{PackCount:9 PackedChunkCount:143 PackFileBytes:8717504 PackedLiveManifestRecords:0 OpenSegments:0 OpenSegmentBytes:0 OpenSegmentRecords:0 PackedRawRecords:143 PackedCompressedRecs:0 PackedLogicalBytes:8703056 PackedStoredBytes:8703056 PackCompressionSaved:0 PackCompressionRatio:1 PackedLiveChunkCount:0 PackedLiveBytes:0 PackedLiveLogicalBytes:0 PackedDeadChunkCount:143 PackedDeadBytes:8703056 PacksFullyDead:9 PacksPartiallyDead:0 PackUtilization:0 PackWholeReclaimBytes:8717504 PackRepackReclaimBytes:0} ChunksDeleted:0 ManifestsDeleted:0 PacksDeleted:9 BytesDeleted:8717504}
+--- PASS: TestDF22RemoteRetireThroughGC (0.24s)
+=== RUN   TestDF22RemoteMultipartAndCredentials
+--- PASS: TestDF22RemoteMultipartAndCredentials (0.44s)
+=== RUN   TestDF22NativeWindowFallsBackPerObject
+--- PASS: TestDF22NativeWindowFallsBackPerObject (0.52s)
+=== RUN   TestDF23NativeColdRoundTrip
+--- PASS: TestDF23NativeColdRoundTrip (1.62s)
+=== RUN   TestDF23NativeFeatureGate
+--- PASS: TestDF23NativeFeatureGate (0.45s)
+=== RUN   TestDF23NativeRemoteSpans
+    zeros3_df23_codec_test.go:369: LZRC 4 KiB range: 26112 remote bytes per read
+--- PASS: TestDF23NativeRemoteSpans (1.40s)
+=== RUN   TestDF23RemoteSpanRaw
+    zeros3_df23_test.go:119: 4 KiB range: 28672 remote bytes per read with the read index, 88064 without
+--- PASS: TestDF23RemoteSpanRaw (0.17s)
+=== RUN   TestDF23RemoteSpanBlocked
+    zeros3_df23_test.go:208: blocked 4 KiB range: 25600 remote bytes per read
+--- PASS: TestDF23RemoteSpanBlocked (0.62s)
+=== RUN   TestDF23RebalanceRecodeOffload
+    zeros3_df23_test.go:336: recoded 3 packs, wrote 1587513 bytes for 4608000 misplaced logical; offloaded 1 packs in 1 objects
+--- PASS: TestDF23RebalanceRecodeOffload (1.58s)
+=== RUN   TestDF23ColdManifestsSeparate
+--- PASS: TestDF23ColdManifestsSeparate (2.47s)
+=== RUN   TestDF23DiskCacheRestart
+    zeros3_df23_test.go:503: cold: 7 GETs, 2420790 bytes; warm restart: 149 disk hits, 0 GETs
+--- PASS: TestDF23DiskCacheRestart (0.40s)
+=== RUN   TestDF23DiskCacheEviction
+--- PASS: TestDF23DiskCacheEviction (0.17s)
+=== RUN   TestDF31OnlinePlacementLifecycle
+    zeros3_df31_linux_test.go:220: fixture: 3 hot packs
+    zeros3_df31_linux_test.go:248: 4 passes, 3 packs placed, 3 offloaded; 4975 reads, 52 writes; cold local 0, stubs 3
+    zeros3_df31_linux_test.go:293: after delete: 1 of 3 remote objects deleted, 1 uploaded, 3 left (3 referenced, 3 stubs)
+--- PASS: TestDF31OnlinePlacementLifecycle (0.49s)
+=== RUN   TestDF31SharedOpenerDefersStubs
+--- PASS: TestDF31SharedOpenerDefersStubs (0.08s)
+=== RUN   TestDF31OffloadCuts
+=== RUN   TestDF31OffloadCuts/remote-after-upload
+=== RUN   TestDF31OffloadCuts/remote-verified
+=== RUN   TestDF31OffloadCuts/remote-after-sidecar
+=== RUN   TestDF31OffloadCuts/remote-after-stub
+--- PASS: TestDF31OffloadCuts (0.65s)
+    --- PASS: TestDF31OffloadCuts/remote-after-upload (0.15s)
+    --- PASS: TestDF31OffloadCuts/remote-verified (0.17s)
+    --- PASS: TestDF31OffloadCuts/remote-after-sidecar (0.18s)
+    --- PASS: TestDF31OffloadCuts/remote-after-stub (0.16s)
+=== RUN   TestDF31RemoteCompaction
+    zeros3_df31_linux_test.go:473: bundles 4; compacted 4 member packs; 10 -> 6 remote objects (6 deleted); referenced 6
+--- PASS: TestDF31RemoteCompaction (0.87s)
+=== RUN   TestTierRebalance_WholePackMoveKeepsBytes
+--- PASS: TestTierRebalance_WholePackMoveKeepsBytes (0.02s)
+=== RUN   TestTierRebalance_MixedPacksAreRewritten
+--- PASS: TestTierRebalance_MixedPacksAreRewritten (0.06s)
+=== RUN   TestTierRebalance_DriftAndDuplicatesConverge
+--- PASS: TestTierRebalance_DriftAndDuplicatesConverge (0.07s)
+=== RUN   TestTierRebalance_HistoryPruneChangesTargets
+--- PASS: TestTierRebalance_HistoryPruneChangesTargets (0.05s)
+=== RUN   TestTierRebalance_MultipartRootsStaySafe
+--- PASS: TestTierRebalance_MultipartRootsStaySafe (0.03s)
+PASS
+ok  	zeros3	13.085s

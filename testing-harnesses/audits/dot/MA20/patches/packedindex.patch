@@ -1,0 +1,70 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -38957,10 +38957,11 @@
+ }
+ 
+ type remoteReadIndex struct {
+-	rawLog  uint8
+-	align   int64
+-	entries []remoteReadEntry
+-	bytes   int64
++	rawLog   uint8
++	align    int64
++	packed   []byte
++	payloads []int
++	bytes    int64
+ }
+ 
+ // rawGrid returns where the second raw block of a record whose payload is
+@@ -38982,12 +38983,26 @@
+ 	return 1 + (a-g1)>>log
+ }
+ 
++func (ri *remoteReadIndex) entryOff(i int) uint64 {
++	p := remoteReadIndexHeader + i*remoteReadIndexEntry
++	return binary.LittleEndian.Uint64(ri.packed[p:])
++}
++
++func (ri *remoteReadIndex) entryAt(i int) remoteReadEntry {
++	p := remoteReadIndexHeader + i*remoteReadIndexEntry
++	lo, hi := ri.payloads[i], len(ri.packed)
++	if i+1 < len(ri.payloads) {
++		hi = ri.payloads[i+1]
++	}
++	return remoteReadEntry{off: ri.entryOff(i), kind: ri.packed[p+8], data: ri.packed[lo:hi:hi]}
++}
++
+ func (ri *remoteReadIndex) find(off uint64) (remoteReadEntry, bool) {
+-	i, ok := slices.BinarySearchFunc(ri.entries, off, func(e remoteReadEntry, off uint64) int { return cmp.Compare(e.off, off) })
+-	if !ok {
+-		return remoteReadEntry{}, false
++	i := sort.Search(len(ri.payloads), func(i int) bool { return ri.entryOff(i) >= off })
++	if i < len(ri.payloads) && ri.entryOff(i) == off {
++		return ri.entryAt(i), true
+ 	}
+-	return ri.entries[i], true
++	return remoteReadEntry{}, false
+ }
+ 
+ // isBlockedCodec reports a restartable record layout (block header and table first).
+@@ -39093,14 +39108,16 @@
+ 		return bad("bad entry count")
+ 	}
+ 	at := remoteReadIndexHeader + int(count)*remoteReadIndexEntry
+-	ri.entries = make([]remoteReadEntry, count)
+-	for i := range ri.entries {
++	ri.payloads = make([]int, count)
++	ri.packed = b
++	var prev uint64
++	for i := range ri.payloads {
+ 		e := b[remoteReadIndexHeader+i*remoteReadIndexEntry:]
+ 		off, kind, n := binary.LittleEndian.Uint64(e), e[8], int(binary.LittleEndian.Uint32(e[12:16]))
+-		if kind > remoteReadRecord || e[9]|e[10]|e[11] != 0 || i > 0 && off <= ri.entries[i-1].off || n > len(b)-at {
++		if kind > remoteReadRecord || e[9]|e[10]|e[11] != 0 || i > 0 && off <= prev || n > len(b)-at {
+ 			return bad(fmt.Sprintf("bad entry %d", i))
+ 		}
+-		ri.entries[i] = remoteReadEntry{off: off, kind: kind, data: b[at : at+n : at+n]}
++		ri.payloads[i], prev = at, off
+ 		at += n
+ 	}
+ 	if at != len(b) {

@@ -1,0 +1,26 @@
+--- a/zeros3_df23_test.go
++++ b/zeros3_df23_test.go
+@@ -228,7 +228,7 @@
+ 			b := slices.Clone(good)
+ 			b[i] ^= d
+ 			ri, err := parseRemoteReadIndex(b)
+-			if err == nil && (len(ri.entries) != 1 || len(ri.entries[0].data) != 32) {
++			if err == nil && (len(ri.payloads) != 1 || len(ri.entryAt(0).data) != 32) {
+ 				t.Fatalf("byte %d: accepted an inconsistent index", i)
+ 			}
+ 		}
+@@ -250,10 +250,11 @@
+ 		if err != nil {
+ 			return
+ 		}
+-		total := remoteReadIndexHeader + len(ri.entries)*remoteReadIndexEntry
+-		for i, e := range ri.entries {
++		total := remoteReadIndexHeader + len(ri.payloads)*remoteReadIndexEntry
++		for i := range ri.payloads {
++			e := ri.entryAt(i)
+ 			total += len(e.data)
+-			if i > 0 && e.off <= ri.entries[i-1].off {
++			if i > 0 && e.off <= ri.entryOff(i-1) {
+ 				t.Fatal("unsorted entries accepted")
+ 			}
+ 		}

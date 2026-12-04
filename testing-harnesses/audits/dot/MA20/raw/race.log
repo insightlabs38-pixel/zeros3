@@ -1,0 +1,48 @@
+=== RUN   TestDF22RemoteOffloadReadRecallCollect
+    zeros3_df22_remote_test.go:148: offload: {DryRun:false KeptMetadata:1 Packs:16 Objects:10 Bundles:4 PackBytes:16925259 ObjectBytes:16926409 VerifyBytes:16926409 StubBytes:131072 PendingPacks:0 PendingBytes:0 Remote:{Gets:26 GetBytes:18080684 Puts:10 PutBytes:16926409 Heads:10 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:2.840962600361993 LinkMBps:241.9355517884062 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0}}
+--- PASS: TestDF22RemoteOffloadReadRecallCollect (3.79s)
+=== RUN   TestDF23NativeRemoteSpans
+    zeros3_df23_codec_test.go:369: LZRC 4 KiB range: 26112 remote bytes per read
+--- PASS: TestDF23NativeRemoteSpans (18.41s)
+=== RUN   TestDF23RemoteSpanRaw
+    zeros3_df23_test.go:119: 4 KiB range: 28672 remote bytes per read with the read index, 88064 without
+--- PASS: TestDF23RemoteSpanRaw (1.11s)
+=== RUN   TestDF23DiskCacheRestart
+    zeros3_df23_test.go:504: cold: 7 GETs, 2420790 bytes; warm restart: 149 disk hits, 0 GETs
+--- PASS: TestDF23DiskCacheRestart (1.08s)
+=== RUN   TestDF23DiskCacheEviction
+--- PASS: TestDF23DiskCacheEviction (1.20s)
+=== RUN   TestDF31OnlinePlacementLifecycle
+    zeros3_df31_linux_test.go:220: fixture: 3 hot packs
+    zeros3_df31_linux_test.go:248: 4 passes, 3 packs placed, 3 offloaded; 434 reads, 48 writes; cold local 0, stubs 3
+    zeros3_df31_linux_test.go:293: after delete: 1 of 3 remote objects deleted, 1 uploaded, 3 left (3 referenced, 3 stubs)
+--- PASS: TestDF31OnlinePlacementLifecycle (4.40s)
+=== RUN   TestDF31SharedOpenerDefersStubs
+--- PASS: TestDF31SharedOpenerDefersStubs (0.60s)
+=== RUN   TestTierRebalance_MixedPacksAreRewritten
+--- PASS: TestTierRebalance_MixedPacksAreRewritten (0.49s)
+=== RUN   TestDF22RemoteOffloadReadRecallCollect
+    zeros3_df22_remote_test.go:148: offload: {DryRun:false KeptMetadata:1 Packs:16 Objects:10 Bundles:4 PackBytes:16925259 ObjectBytes:16926409 VerifyBytes:16926409 StubBytes:131072 PendingPacks:0 PendingBytes:0 Remote:{Gets:26 GetBytes:18080684 Puts:10 PutBytes:16926409 Heads:10 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:2.303942555659794 LinkMBps:250.29636661443854 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0}}
+--- PASS: TestDF22RemoteOffloadReadRecallCollect (4.03s)
+=== RUN   TestDF23NativeRemoteSpans
+    zeros3_df23_codec_test.go:369: LZRC 4 KiB range: 26112 remote bytes per read
+--- PASS: TestDF23NativeRemoteSpans (17.35s)
+=== RUN   TestDF23RemoteSpanRaw
+    zeros3_df23_test.go:119: 4 KiB range: 28672 remote bytes per read with the read index, 88064 without
+--- PASS: TestDF23RemoteSpanRaw (1.13s)
+=== RUN   TestDF23DiskCacheRestart
+    zeros3_df23_test.go:504: cold: 6 GETs, 2420790 bytes; warm restart: 149 disk hits, 0 GETs
+--- PASS: TestDF23DiskCacheRestart (1.27s)
+=== RUN   TestDF23DiskCacheEviction
+--- PASS: TestDF23DiskCacheEviction (1.10s)
+=== RUN   TestDF31OnlinePlacementLifecycle
+    zeros3_df31_linux_test.go:220: fixture: 3 hot packs
+    zeros3_df31_linux_test.go:248: 5 passes, 4 packs placed, 4 offloaded; 449 reads, 49 writes; cold local 0, stubs 4
+    zeros3_df31_linux_test.go:293: after delete: 2 of 4 remote objects deleted, 1 uploaded, 3 left (3 referenced, 3 stubs)
+--- PASS: TestDF31OnlinePlacementLifecycle (4.26s)
+=== RUN   TestDF31SharedOpenerDefersStubs
+--- PASS: TestDF31SharedOpenerDefersStubs (0.57s)
+=== RUN   TestTierRebalance_MixedPacksAreRewritten
+--- PASS: TestTierRebalance_MixedPacksAreRewritten (0.41s)
+PASS
+ok  	zeros3	62.231s
