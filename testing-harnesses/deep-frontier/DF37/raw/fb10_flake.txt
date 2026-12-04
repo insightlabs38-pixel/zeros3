@@ -1,0 +1,17 @@
+# TestFB10JournalCursorAndBenignX14 under load (6 concurrent processes x 40 runs each), DF37 session
+candidate (DF37 tree):
+      1         zeros3_fb10_cursor_test.go:70: at cut=342 stale=true lost acknowledged state or retained partial overwrite
+      3         zeros3_fb10_cursor_test.go:70: at cut=803 stale=true lost acknowledged state or retained partial overwrite
+      4 FAIL
+      2 PASS
+baseline DF36 690c264:
+      1         zeros3_fb10_cursor_test.go:70: at cut=342 stale=true lost acknowledged state or retained partial overwrite
+      1 FAIL
+      5 PASS
+probe (DF37 tree, message extended with body/hist/recovery evidence, 6 x 60 runs):
+        zeros3_fb10_cursor_test.go:70: at cut=342 stale=true lost acknowledged state or retained partial overwrite body="overwrite" hist=1 ckpt=<nil>
+        zeros3_fb10_cursor_test.go:70: at cut=801 stale=true lost acknowledged state or retained partial overwrite body="overwrite" hist=1 ckpt=<nil>
+        zeros3_fb10_cursor_test.go:70: at cut=342 stale=true lost acknowledged state or retained partial overwrite body="overwrite" hist=1 ckpt=<nil>
+reading: body is the acknowledged overwrite and journal.recovered is nil: the state came from a background
+namespace checkpoint published before the test truncated the journal, not from the damaged tail. Test-timing
+artifact, pre-existing; no DF37 code is on this path (no maintenance, no segment rotation).

@@ -46,7 +46,6 @@ import (
 	"hash"
 	"hash/adler32"
 	"hash/crc32"
-	"hash/fnv"
 	"io"
 	"io/fs"
 	"iter"
@@ -91,59 +90,59 @@ import (
 //   Lines    Subsystem
 //   -----    ---------
 //    1    Package overview, imports, constants, and shared utilities
-//    595    Content-defined chunking (CDC)
-//    782    Content-addressed chunk storage (CAS)
-//    2664    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    10348    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    12560    Small-object segments (inline manifests, store level 11)
-//    13842    Manifests (immutable, JSON)
-//    14865    Visibility journal (append-only, checksummed)
-//    16985    Store: format, namespace, and object CRUD
-//    17708    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    22328    Version history/restore, history pruning, ListObjectsV2
-//    22938    SigV4 authentication (header and presigned-URL)
-//    24009    Request payload checksums and S3-shaped XML error/response types
-//    24472    HTTP routing and S3 operation handlers
-//    25152    Conditional operations (PUT/GET/HEAD preconditions)
-//    26319    CopyObject
-//    26621    Multipart upload
-//    28077    Stats and reachability scanning
-//    29733    Verify
-//    29949    Store locking and safe offline GC
-//    30263    Offline compaction (`zeros3 compact`)
-//    31799    Pack reclamation and repacking (`zeros3 repack`)
-//    32795    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    33255    Online maintenance: epochs, pins, live GC and repack (B4)
-//    35343    Online placement and remote lifecycle (DF31)
-//    35611    Optimization scheduling: dirty families, bounded slices (DF27)
-//    36038    Physical tiers: status and pack movement (`zeros3 tier`)
-//    36551    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    37717    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    40834    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    41745    Delta sync client, credentials, and parallel transfer
-//    44997    Bulk logical-chunk transport (v2)
-//    45909    Recursive directory sync
-//    46214    Remote replication (`zeros3 replicate`)
-//    47325    Peer-assisted corruption repair (`zeros3 repair`)
-//    48027    Namespace (prefix/bucket) replication
-//    50034    Copy-on-write namespace fork (`zeros3 fork`)
-//    50242    Snapshots and restore
-//    51734    Structural diff and inspect (introspection)
-//    54105    Portable snapshot bundles (`zeros3 bundle`)
-//    55346    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    56218    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    75441    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    86190    Global representation-graph optimization: closure cost, search, transitions (B6)
-//    92522    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//    93297    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//    94429    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//    95605    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//    96549    Verified decoded-window cache (B9)
-//    98835    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//    100125    Windowed and estimated similarity deltas (extracted dcore)
-//    102157    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//    110237    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//    116509    CLI dispatch, HTTP server/startup, and main
+//    594    Content-defined chunking (CDC)
+//    781    Content-addressed chunk storage (CAS)
+//    2663    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    10347    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    12559    Small-object segments (inline manifests, store level 11)
+//    13934    Manifests (immutable, JSON)
+//    14957    Visibility journal (append-only, checksummed)
+//    17077    Store: format, namespace, and object CRUD
+//    17804    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    22424    Version history/restore, history pruning, ListObjectsV2
+//    23034    SigV4 authentication (header and presigned-URL)
+//    24105    Request payload checksums and S3-shaped XML error/response types
+//    24568    HTTP routing and S3 operation handlers
+//    25248    Conditional operations (PUT/GET/HEAD preconditions)
+//    26415    CopyObject
+//    26717    Multipart upload
+//    28173    Stats and reachability scanning
+//    29829    Verify
+//    30045    Store locking and safe offline GC
+//    30359    Offline compaction (`zeros3 compact`)
+//    31895    Pack reclamation and repacking (`zeros3 repack`)
+//    32891    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    33351    Online maintenance: epochs, pins, live GC and repack (B4)
+//    35582    Online placement and remote lifecycle (DF31)
+//    35862    Optimization scheduling: dirty families, bounded slices (DF27)
+//    36289    Physical tiers: status and pack movement (`zeros3 tier`)
+//    36802    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    37977    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    41094    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    42005    Delta sync client, credentials, and parallel transfer
+//    45257    Bulk logical-chunk transport (v2)
+//    46169    Recursive directory sync
+//    46474    Remote replication (`zeros3 replicate`)
+//    47585    Peer-assisted corruption repair (`zeros3 repair`)
+//    48287    Namespace (prefix/bucket) replication
+//    50294    Copy-on-write namespace fork (`zeros3 fork`)
+//    50502    Snapshots and restore
+//    51994    Structural diff and inspect (introspection)
+//    54365    Portable snapshot bundles (`zeros3 bundle`)
+//    55606    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    56478    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    75701    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    86450    Global representation-graph optimization: closure cost, search, transitions (B6)
+//    92782    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//    93557    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//    94689    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//    95865    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//    96809    Verified decoded-window cache (B9)
+//    99095    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//    100385    Windowed and estimated similarity deltas (extracted dcore)
+//    102417    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//    110497    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//    116769    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -12666,6 +12665,11 @@ type segReq struct {
 	recs []segRecord
 	done chan error
 	lead chan struct{}
+	// rotate, when set, makes the request a rotation (section 4d, DF37): run
+	// alone under batch leadership, it retires the active segment when the
+	// predicate accepts its entries and size; the caller then seals it.
+	rotate  func(seq uint64, entries []packEntry, size int64) bool
+	rotated *segment
 }
 
 // segment is the writer-side state of one segment file. Only the batch leader
@@ -12709,6 +12713,7 @@ type segMgr struct {
 
 	// counters (read by stats/tests without the lock)
 	nBatches, nMembers, nRecords, nBytes, nRolls, nSeals, nFails atomic.Int64
+	nRotations                                                   atomic.Int64
 	activeBytes, activeRecords                                   atomic.Int64
 	bufs                                                         sync.Pool
 }
@@ -12827,6 +12832,13 @@ func (m *segMgr) lead(self *segReq) (err error) {
 	m.mu.Lock()
 	n, bytes := 0, 0
 	for n < len(m.queue) && n < segMaxBatchReqs {
+		if m.queue[n].rotate != nil {
+			// a rotation runs alone, between two batches
+			if n == 0 {
+				n = 1
+			}
+			break
+		}
 		b := 0
 		for _, rec := range m.queue[n].recs {
 			b += packRecordHeaderSize + len(rec.data)
@@ -12866,7 +12878,87 @@ func (m *segMgr) lead(self *segReq) (err error) {
 			panic(p)
 		}
 	}()
+	if batch[0].rotate != nil {
+		return m.runRotate(batch[0])
+	}
 	return m.runBatch(batch)
+}
+
+// rotate retires the active segment, when accept approves its entries, so it
+// can be sealed into an ordinary pack while writers continue: the next commit
+// opens a fresh segment. It queues behind the writers like a commit and runs
+// alone under batch leadership, the only state in which the active segment's
+// entries may be read; the seal itself runs here, after leadership is handed
+// on, exactly as roll's background seal does. It reports the sealed size.
+func (m *segMgr) rotate(accept func(seq uint64, entries []packEntry, size int64) bool) (int64, error) {
+	if m.readOnly {
+		return 0, nil
+	}
+	r := &segReq{rotate: accept, done: make(chan error, 1), lead: make(chan struct{}, 1)}
+	m.mu.Lock()
+	for (m.paused || len(m.queue) >= segMaxQueue) && !m.closed {
+		m.cond.Wait()
+	}
+	if m.closed {
+		m.mu.Unlock()
+		return 0, errSegClosed
+	}
+	m.queue = append(m.queue, r)
+	var err error
+	if m.leading {
+		m.mu.Unlock()
+		select {
+		case err = <-r.done:
+		case <-r.lead:
+			err = m.lead(r)
+		}
+	} else {
+		m.leading = true
+		m.mu.Unlock()
+		err = m.lead(r)
+	}
+	seg := r.rotated
+	if err != nil || seg == nil {
+		return 0, err
+	}
+	defer func() {
+		m.mu.Lock()
+		m.sealing--
+		m.cond.Broadcast()
+		m.mu.Unlock()
+	}()
+	size := seg.size
+	if err := m.seal(seg); err != nil {
+		m.mu.Lock()
+		m.retired = append(m.retired, seg) // sealed by the next pause or restart
+		m.mu.Unlock()
+		return 0, err
+	}
+	m.nRotations.Add(1)
+	return size, nil
+}
+
+// runRotate is rotate's step under leadership: no batch is writing, so the
+// active segment's entries are stable. A rotated segment counts as sealing,
+// so pause and close wait for its seal.
+func (m *segMgr) runRotate(r *segReq) error {
+	m.mu.Lock()
+	seg := m.active
+	m.mu.Unlock()
+	if seg == nil || len(seg.entries) == 0 || seg.noSeal || !r.rotate(seg.seq, seg.entries, seg.size) {
+		return nil
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.active != seg { // only a leader replaces it; kept as a guard
+		return nil
+	}
+	m.active = nil
+	m.sealing++
+	r.rotated = seg
+	m.activeBytes.Store(0)
+	m.activeRecords.Store(0)
+	return nil
 }
 
 // abandonActive retires the active segment after a failure of unknown extent.
@@ -17193,14 +17285,18 @@ type Store struct {
 	offloadKept     map[string]bool
 	remoteCollected time.Time
 	remoteRecheck   bool
-	maintOwner      bool
-	openedAt        time.Time // a maintainer is the only writer: older staging files are orphans
-	retire          retireSet
-	writerLock      *storeLock
-	readerLock      *storeLock
-	maintRun        *maintRunner
-	optQ            atomic.Pointer[optSched] // DF27: commits mark optimizer families dirty (section 13d4)
-	prices          chunkPriceMemo           // optimizer: DEFLATE price of verified chunk contents, kept across passes
+	// rotSeq, rotSize: the active segment as the last pass's rotation check saw
+	// it (DF37; under maintMu), to tell a quiet segment from a growing one.
+	rotSeq     uint64
+	rotSize    int64
+	maintOwner bool
+	openedAt   time.Time // a maintainer is the only writer: older staging files are orphans
+	retire     retireSet
+	writerLock *storeLock
+	readerLock *storeLock
+	maintRun   *maintRunner
+	optQ       atomic.Pointer[optSched] // DF27: commits mark optimizer families dirty (section 13d4)
+	prices     chunkPriceMemo           // optimizer: DEFLATE price of verified chunk contents, kept across passes
 	// Damage isolation and the dirty gate (section 13d3): copies maintenance
 	// keeps in place, events outside the journal that can make garbage, and the
 	// mark of the last pass that found nothing to do.
@@ -33680,10 +33776,11 @@ func (s *Store) maintBegin() (*maintEpoch, error) {
 	for i, p := range st.packs {
 		if !p.open && !st.isGone(uint32(i)) {
 			ep.packs0[[2]string{p.tier.String(), p.id}] = true
+			ep.idle.packs += sealedPackKey(p.tier, p.id) // one walk (Dot MA17-007)
+			ep.idle.npacks++
 		}
 	}
 	ep.idle.jSeq = ep.jSeq
-	ep.idle.packs, ep.idle.npacks = sealedPackHash(st)
 	s.maint.Store(ep)
 	return ep, nil
 }
@@ -34076,6 +34173,22 @@ func (k maintIdleKey) same(o maintIdleKey) bool {
 // it after the file it concerns is written or removed.
 func (s *Store) maintTouch() { s.maintEvents.Add(1) }
 
+// sealedPackKey is FNV-1a 64 of "<tier>/<id>", computed without allocating;
+// the dirty gate sums it over the sealed packs.
+func sealedPackKey(t tier, id string) uint64 {
+	h := uint64(14695981039346656037)
+	const prime = 1099511628211
+	name := t.String()
+	for i := range len(name) {
+		h = (h ^ uint64(name[i])) * prime
+	}
+	h = (h ^ '/') * prime
+	for i := range len(id) {
+		h = (h ^ uint64(id[i])) * prime
+	}
+	return h
+}
+
 func sealedPackHash(st *packState) (uint64, int) {
 	var h uint64
 	n := 0
@@ -34083,11 +34196,7 @@ func sealedPackHash(st *packState) (uint64, int) {
 		if p.open || st.isGone(uint32(i)) {
 			continue
 		}
-		f := fnv.New64a()
-		f.Write([]byte(p.tier.String()))
-		f.Write([]byte{'/'})
-		f.Write([]byte(p.id))
-		h += f.Sum64()
+		h += sealedPackKey(p.tier, p.id)
 		n++
 	}
 	return h, n
@@ -34218,6 +34327,9 @@ func defaultMaintOptions() MaintOptions {
 // MaintReport is the machine-readable outcome of one online pass. Byte figures
 // are physical file bytes.
 type MaintReport struct {
+	// tg is the pass's tier target map, kept only until maintainOnline's
+	// segment rotation has used it.
+	tg             *tierTargets
 	ExpiredUploads int           `json:"expired_multipart_uploads,omitempty"`
 	RecordGroups   *AGReport     `json:"record_groups,omitempty"`
 	Pass           uint64        `json:"pass"`
@@ -34315,6 +34427,11 @@ func (s *Store) maintainOnline(ctx context.Context, opt MaintOptions) (rep Maint
 	}
 	defer s.maintMu.Unlock()
 	rep, err = s.maintainPass(ctx, opt)
+	tg := rep.tg
+	rep.tg = nil
+	if err == nil && rep.Deferred == "" && tg != nil && ctx.Err() == nil {
+		s.maintRotate(tg, rep.Placement)
+	}
 	if err == nil && rep.Deferred == "" && rep.Placement != nil && rep.Placement.PolicyError == "" {
 		if s.maintRemote(ctx, rep.Placement) {
 			s.maintIdleAt.Store(nil)
@@ -34322,6 +34439,56 @@ func (s *Store) maintainOnline(ctx context.Context, opt MaintOptions) (rep Maint
 		rep.Finished = time.Now().UTC()
 	}
 	return rep, err
+}
+
+// segRotateMinBytes is the least active-segment payload whose target tier is
+// not hot (by the pass's tier targets) for which an online pass rotates a
+// quiet segment (unchanged since the previous pass looked at it). A segment
+// still growing, or seen for the first time, needs half its roll size
+// (segTargetBytes/2): under sustained writes it rolls soon anyway, so
+// rotation at most doubles the seal rate instead of sealing a small pack
+// every pass. Either way the payload must be at least a quarter of the
+// segment, so the hot records the next pass carries cost at most three bytes
+// per placed one. Below that the debt stays bounded by these sizes until the
+// segment rolls or the store closes. A variable so tests shrink it.
+var segRotateMinBytes int64 = 4 << 20
+
+// maintRotate (DF37) seals the active segment when it holds enough records
+// that the tier policy wants out of hot: a sealed pack is what placement
+// moves, and the segment otherwise stays hot until it reaches its roll size.
+// Writers continue on a fresh segment; the records stay where they are, so
+// this changes no record's placement or liveness by itself. The sealed pack
+// is placed by the next pass, whose mark covers it (this pass's mark predates
+// the seal and must not judge records written after it).
+func (s *Store) maintRotate(tg *tierTargets, pr *PlacementReport) {
+	if s.segs == nil || s.segs.readOnly || pr == nil {
+		return
+	}
+	size, err := s.segs.rotate(func(seq uint64, entries []packEntry, size int64) bool {
+		var elig int64
+		for i := range entries {
+			if w, ok := tg.of(entries[i].sha); ok && w.t != tierHot {
+				elig += int64(entries[i].stored)
+			}
+		}
+		quiet := s.rotSeq == seq && s.rotSize == size
+		first := s.rotSeq != seq
+		s.rotSeq, s.rotSize = seq, size
+		pr.ActiveEligibleBytes = elig
+		if elig < segRotateMinBytes || 4*elig < size {
+			return false
+		}
+		if !quiet && elig < segTargetBytes/2 {
+			pr.RotateWaiting = true // still growing: looked at again by the next pass
+			pr.rotateRecheck = first
+			return false
+		}
+		return true
+	})
+	pr.RotatedBytes = size
+	if err != nil && !errors.Is(err, errSegClosed) {
+		pr.RotateError = err.Error()
+	}
 }
 
 // maintainPass is one pass under maintMu.
@@ -34467,6 +34634,7 @@ func (s *Store) maintainPass(ctx context.Context, opt MaintOptions) (rep MaintRe
 			return rep, err
 		} else {
 			dest = tg.dest
+			rep.tg = tg
 		}
 	}
 	enc := opt.encoding()
@@ -35186,6 +35354,51 @@ type maintRunner struct {
 	passes  uint64
 	skipped uint64 // scheduled passes the dirty gate skipped (section 13d3)
 	last    *MaintReport
+	// DF37: continuation passes run (backlog left by the budget), and when
+	// the next one is due (zero: none pending).
+	continued uint64
+	contAt    time.Time
+}
+
+// maintContinueMinGap is the least wait before a continuation pass; the gap
+// otherwise keeps maintenance at its duty share of wall time.
+var maintContinueMinGap = time.Second
+
+// maintContinue enables continuation passes; a variable so benchmarks can
+// measure the runner without them.
+var maintContinue = true
+
+// continuation (DF37) reports a pass that made progress and left work its
+// budget deferred: backlog the runner continues after a gap instead of
+// waiting for the next interval. A pass that was deferred (writers, readers,
+// a shared opener), failed or found nothing is never continued, so a stuck
+// condition cannot spin; the interval stays the bound on retrying it.
+func (rep *MaintReport) continuation() bool {
+	if rep.Error != "" || rep.Canceled || rep.Deferred != "" {
+		return false
+	}
+	p := rep.Placement
+	if p != nil && p.rotateRecheck {
+		return true // once per segment: is the writer quiet now?
+	}
+	progress := rep.PacksRetired > 0 || rep.PacksWritten > 0 || p != nil && (p.Packs > 0 || p.RotatedBytes > 0 || p.Offload != nil && p.Offload.Objects > 0)
+	// A rotated segment is placed by the next pass; rotation is rate-limited
+	// by its own thresholds (maintRotate), so this cannot keep sealing.
+	pending := rep.PacksDeferred > 0 || p != nil && (p.PendingPacks > 0 || p.RotatedBytes > 0 || p.Offload != nil && p.Offload.PendingPacks > 0)
+	return progress && pending
+}
+
+// continueGap is the wait before continuing: the pass's wall time scaled to
+// the duty share (50% when none is configured), at least maintContinueMinGap
+// and never past the interval.
+func (r *maintRunner) continueGap(rep *MaintReport) time.Duration {
+	duty := cmp.Or(r.opt.DutyPercent, 50)
+	took := rep.Finished.Sub(rep.Started)
+	gap := max(took/time.Duration(duty)*time.Duration(100-duty), maintContinueMinGap)
+	if r.every > 0 {
+		gap = min(gap, r.every)
+	}
+	return gap
 }
 
 // MaintStatus is what GET /_zeros3/v1/maintenance returns.
@@ -35198,6 +35411,10 @@ type MaintStatus struct {
 	Options  MaintOptions    `json:"options"`
 	Last     *MaintReport    `json:"last,omitempty"`
 	Optimize *OptSchedStatus `json:"optimize,omitempty"`
+	// Continued counts continuation passes (DF37): backlog a pass's budget
+	// deferred, drained after a duty gap; ContinueAt is the next one.
+	Continued  uint64     `json:"continued,omitempty"`
+	ContinueAt *time.Time `json:"continue_at,omitempty"`
 }
 
 // startMaintenance starts the background runner of a store opened with
@@ -35251,7 +35468,11 @@ func (s *Store) maintenanceStatus() MaintStatus {
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	st := MaintStatus{Enabled: true, Running: r.running, Passes: r.passes, Skipped: r.skipped, Interval: r.every.String(), Options: r.opt, Last: r.last}
+	st := MaintStatus{Enabled: true, Running: r.running, Passes: r.passes, Skipped: r.skipped, Interval: r.every.String(), Options: r.opt, Last: r.last, Continued: r.continued}
+	if !r.contAt.IsZero() {
+		at := r.contAt
+		st.ContinueAt = &at
+	}
 	if r.sched != nil {
 		qs := r.sched.status()
 		st.Optimize = &qs
@@ -35269,11 +35490,21 @@ func (r *maintRunner) loop(ctx context.Context) {
 	}
 	wake := time.NewTimer(time.Hour)
 	defer wake.Stop()
+	cont := time.NewTimer(time.Hour)
+	cont.Stop()
+	defer cont.Stop()
 	var poke chan struct{}
 	if r.sched != nil {
 		poke = r.sched.poke
 	}
 	for {
+		var contC <-chan time.Time
+		r.mu.Lock()
+		if at := r.contAt; !at.IsZero() {
+			cont.Reset(max(time.Until(at), 0))
+			contC = cont.C
+		}
+		r.mu.Unlock()
 		var due <-chan time.Time
 		if q := r.sched; q != nil {
 			if at, ok := q.nextDue(); ok {
@@ -35289,6 +35520,10 @@ func (r *maintRunner) loop(ctx context.Context) {
 		case <-due:
 			r.optimizeDue(ctx)
 			continue
+		case <-contC:
+			r.mu.Lock()
+			r.continued++
+			r.mu.Unlock()
 		case <-tick:
 			if r.s.maintIdle() && len(r.s.eligibleMultipartExpiry(r.opt.MultipartExpiry, time.Now(), 1)) == 0 {
 				r.mu.Lock()
@@ -35316,6 +35551,10 @@ func (r *maintRunner) pass(ctx context.Context) {
 	r.passes++
 	rep.Pass = r.passes
 	r.last = &rep
+	r.contAt = time.Time{}
+	if err == nil && r.every > 0 && maintContinue && rep.continuation() {
+		r.contAt = time.Now().Add(r.continueGap(&rep))
+	}
 	r.mu.Unlock()
 	line, _ := json.Marshal(rep)
 	if err != nil && !rep.Canceled {
@@ -35369,23 +35608,33 @@ func (s *Store) maintPruneHistory(keep int) {
 
 // PlacementReport is the placement part of a MaintReport.
 type PlacementReport struct {
-	PolicyError           string               `json:"policy_error,omitempty"`
-	Skipped               string               `json:"skipped,omitempty"`
-	MisplacedPacks        int                  `json:"misplaced_packs"`
-	MisplacedLogicalBytes int64                `json:"misplaced_logical_bytes"`
-	CompactPacks          int                  `json:"remote_compact_packs,omitempty"` // live members of mostly dead remote objects
-	Packs                 int                  `json:"packs"`                          // rewritten toward their tiers by this pass
-	SourceBytes           int64                `json:"source_bytes"`
-	PendingPacks          int                  `json:"pending_packs,omitempty"` // misplaced, past this pass's budget
-	HeldPacks             int                  `json:"held_packs,omitempty"`
-	SpaceDeferred         int                  `json:"space_deferred,omitempty"`
-	Unreadable            int                  `json:"unreadable_packs,omitempty"`
-	ClassifyMicros        int64                `json:"classify_us"`
-	RemoteError           string               `json:"remote_error,omitempty"`
-	Offload               *RemoteOffloadReport `json:"offload,omitempty"`
-	OffloadError          string               `json:"offload_error,omitempty"`
-	Collect               *RemoteCollectReport `json:"collect,omitempty"`
-	CollectError          string               `json:"collect_error,omitempty"`
+	PolicyError           string `json:"policy_error,omitempty"`
+	Skipped               string `json:"skipped,omitempty"`
+	MisplacedPacks        int    `json:"misplaced_packs"`
+	MisplacedLogicalBytes int64  `json:"misplaced_logical_bytes"`
+	CompactPacks          int    `json:"remote_compact_packs,omitempty"` // live members of mostly dead remote objects
+	Packs                 int    `json:"packs"`                          // rewritten toward their tiers by this pass
+	SourceBytes           int64  `json:"source_bytes"`
+	PendingPacks          int    `json:"pending_packs,omitempty"` // misplaced, past this pass's budget
+	HeldPacks             int    `json:"held_packs,omitempty"`
+	SpaceDeferred         int    `json:"space_deferred,omitempty"`
+	Unreadable            int    `json:"unreadable_packs,omitempty"`
+	ClassifyMicros        int64  `json:"classify_us"`
+	// ActiveEligibleBytes: payload of the active segment whose target tier is
+	// not hot; RotatedBytes: the size of the segment the pass sealed for it.
+	ActiveEligibleBytes int64  `json:"active_eligible_bytes,omitempty"`
+	RotatedBytes        int64  `json:"rotated_bytes,omitempty"`
+	RotateError         string `json:"rotate_error,omitempty"`
+	// RotateWaiting: enough eligible payload, but the segment was growing.
+	RotateWaiting bool                 `json:"rotate_waiting,omitempty"`
+	rotateQuiet   bool                 // the rotated segment was quiet: its placement is due now
+	rotateRecheck bool                 // first sight of a growing segment: look again after a gap
+	RemoteMicros  int64                `json:"remote_us,omitempty"` // the remote step: offload and collection
+	RemoteError   string               `json:"remote_error,omitempty"`
+	Offload       *RemoteOffloadReport `json:"offload,omitempty"`
+	OffloadError  string               `json:"offload_error,omitempty"`
+	Collect       *RemoteCollectReport `json:"collect,omitempty"`
+	CollectError  string               `json:"collect_error,omitempty"`
 }
 
 // maintOffloadBytes bounds the pack bytes one pass offloads (a single larger
@@ -35548,6 +35797,8 @@ func (s *Store) maintRemote(ctx context.Context, pr *PlacementReport) bool {
 		return false
 	}
 	busy := false
+	start := time.Now()
+	defer func() { pr.RemoteMicros = time.Since(start).Microseconds() }()
 	if s.offloadCandidates() {
 		opt := DefaultRemoteOffloadOptions()
 		opt.Apply, opt.ctx, opt.maxBytes, opt.online = true, ctx, maintOffloadBytes, true
@@ -37055,15 +37306,24 @@ func (s *Store) classifyPack(st *packState, idx int32, tg *tierTargets, loose ma
 			c.deadStored += int64(e.stored)
 			continue
 		}
-		other := false
+		// One locator walk serves both tests (Dot MA19-002): other copies in
+		// the target tier, and whether this pack holds the first of them
+		// (st.designated when the target is the pack's own tier).
+		other, haveTarget, firstTarget := false, false, false
 		for _, loc := range st.appendLocs(locs[:0], e.sha) {
-			if loc.tier == w.t && loc.pack != idx {
+			if loc.tier != w.t {
+				continue
+			}
+			if !haveTarget {
+				firstTarget, haveTarget = loc.pack == idx, true
+			}
+			if loc.pack != idx {
 				other = true
 			}
 		}
 		_, isLoose := loose[e.sha]
 		switch {
-		case w.t == p.tier && st.designated(e.sha, idx):
+		case w.t == p.tier && firstTarget:
 			c.keep++
 			c.keepStored += int64(e.stored)
 			c.keepLogical += int64(e.logical)

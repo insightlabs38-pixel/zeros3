@@ -16,6 +16,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"math"
 	"math/rand/v2"
 	"net"
 	"net/http"
@@ -23,6 +24,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"sync"
 	"sync/atomic"
 	"syscall"
@@ -138,6 +140,9 @@ type df31Load struct {
 	bodies map[string][][]byte
 	ops    []df31Op
 	bad    atomic.Int64
+	// DF37 corpus lanes: the writer's bodies and a reader range bound
+	next   func(i int) (key string, body []byte)
+	maxOff map[string]int
 	pause  atomic.Bool // the writer idles (equal-outcome lanes)
 	idle   atomic.Bool // the readers idle too (maintenance CPU alone)
 }
@@ -179,7 +184,11 @@ func (l *df31Load) run(c *df31Client, stop <-chan struct{}, wg *sync.WaitGroup, 
 				start := time.Now()
 				kind, hdr, off := "get", "", 0
 				if rng.IntN(10) < 3 {
-					kind, off = "range", rng.IntN(150_000)
+					lim := 150_000
+					if m, ok := l.maxOff[key]; ok {
+						lim = m
+					}
+					kind, off = "range", rng.IntN(lim)
 					hdr = fmt.Sprintf("bytes=%d-%d", off, off+65535)
 				}
 				resp, data, err := c.do("GET", key, nil, hdr)
@@ -210,6 +219,9 @@ func (l *df31Load) run(c *df31Client, stop <-chan struct{}, wg *sync.WaitGroup, 
 			}
 			key := l.keys[rng.IntN(len(l.keys))]
 			body := df31Doc(500+i, 0, 256<<10)
+			if l.next != nil {
+				key, body = l.next(i)
+			}
 			l.mu.Lock()
 			l.bodies[key] = append(l.bodies[key], body)
 			l.mu.Unlock()
@@ -304,6 +316,7 @@ func TestDF31BenchServiceContinuity(t *testing.T) {
 		t.Run(fmt.Sprintf("%d-%s", i, lane), func(t *testing.T) {
 			rec := df31Lane(t, lane)
 			rec["lane"], rec["order"] = lane, i
+			rec["corpus"], rec["families"], rec["pool"] = filepath.Base(os.Getenv("ZEROS3_DF37_CORPUS")), os.Getenv("ZEROS3_DF37_FAMILIES"), os.Getenv("ZEROS3_DF37_POOL")
 			line, _ := json.Marshal(rec)
 			out.Write(append(line, '\n'))
 			t.Logf("%s", line)
@@ -326,7 +339,13 @@ func df31Lane(t *testing.T, lane string) map[string]any {
 	mustOK(t, s.CreateBucket("b"))
 	load := &df31Load{bodies: map[string][][]byte{}}
 	var logical int64
+	if c := os.Getenv("ZEROS3_DF37_CORPUS"); c != "" {
+		logical = df37CorpusFixture(t, s, load, c)
+	}
 	for v := range 5 {
+		if load.next != nil {
+			break
+		}
 		for k := range 20 {
 			key := fmt.Sprintf("doc-%02d", k)
 			body := df31Doc(k, v, 200_000+k*150_000)
@@ -359,7 +378,7 @@ func df31Lane(t *testing.T, lane string) map[string]any {
 	rec := map[string]any{"logical_bytes": logical, "alloc_before": alloc0}
 	// Equal-outcome lanes keep the writer idle while the work runs; "online"
 	// and "online-duty50" keep writing, so their work grows meanwhile.
-	quiet := lane == "exclusive" || lane == "online-quiet" || lane == "online-idle"
+	quiet := lane == "exclusive" || lane == "online-quiet" || lane == "online-idle" || lane == "runner" || lane == "runner-off"
 	load.pause.Store(quiet)
 	load.idle.Store(lane == "online-idle")
 	var written int64
@@ -370,6 +389,9 @@ func df31Lane(t *testing.T, lane string) map[string]any {
 		opt.Placement, opt.Wait = true, time.Minute
 		if lane == "online-duty50" {
 			opt.DutyPercent = 50
+		}
+		if n, err := strconv.Atoi(os.Getenv("ZEROS3_DF31_MAX_PACKS")); err == nil { // DF37 screening knob
+			opt.MaxSourcePacks = n
 		}
 		var per []map[string]any
 		for passes < 60 {
@@ -391,12 +413,57 @@ func df31Lane(t *testing.T, lane string) map[string]any {
 			if c := p.Collect; c != nil {
 				pp["collected"] = len(c.Deleted)
 			}
+			pp["classify_us"], pp["eligible_active"], pp["rotated"], pp["remote_us"] = p.ClassifyMicros, p.ActiveEligibleBytes, p.RotatedBytes, p.RemoteMicros
 			per = append(per, pp)
-			if rep.Deferred == "" && p.MisplacedPacks+p.CompactPacks == 0 && (p.Offload == nil || p.Offload.Packs+p.Offload.PendingPacks == 0) {
+			if rep.Deferred == "" && p.MisplacedPacks+p.CompactPacks == 0 && p.RotatedBytes == 0 && !p.RotateWaiting && (p.Offload == nil || p.Offload.Packs+p.Offload.PendingPacks == 0) {
 				break
 			}
 		}
 		rec["per_pass"] = per
+	case "runner", "runner-off":
+		// DF37: the background runner at a (scaled) interval drains the same
+		// work; runner-off disables rotation and continuation (DF36 behaviour).
+		if lane == "runner-off" {
+			oldRot, oldCont := segRotateMinBytes, maintContinue
+			segRotateMinBytes, maintContinue = math.MaxInt64, false
+			defer func() { segRotateMinBytes, maintContinue = oldRot, oldCont }()
+		}
+		every := 15 * time.Second
+		if v, err := time.ParseDuration(os.Getenv("ZEROS3_DF37_INTERVAL")); err == nil {
+			every = v
+		}
+		opt := defaultMaintOptions()
+		opt.Placement, opt.Wait = true, time.Minute
+		mustOK(t, sv.store.startMaintenance(opt, every, -1))
+		sv.store.triggerMaintenance()
+		var per []map[string]any
+		var seen uint64
+		deadline := time.Now().Add(20 * time.Minute)
+		for time.Now().Before(deadline) {
+			time.Sleep(50 * time.Millisecond)
+			st := sv.store.maintenanceStatus()
+			if st.Last == nil || st.Passes == seen || st.Running {
+				continue
+			}
+			seen = st.Passes
+			rep := st.Last
+			p := rep.Placement
+			written += rep.BytesWritten
+			pp := map[string]any{"at_s": time.Since(t1).Seconds(), "ms": rep.Finished.Sub(rep.Started).Milliseconds(), "misplaced": p.MisplacedPacks, "placed": p.Packs,
+				"pending": p.PendingPacks, "rotated": p.RotatedBytes, "waiting": p.RotateWaiting, "eligible_active": p.ActiveEligibleBytes, "continue": st.ContinueAt != nil, "remote_us": p.RemoteMicros, "classify_us": p.ClassifyMicros}
+			if o := p.Offload; o != nil {
+				written += o.StubBytes
+				pp["offload_objects"], pp["offload_pending"] = o.Objects, o.PendingPacks
+			}
+			per = append(per, pp)
+			if rep.Deferred == "" && p.MisplacedPacks+p.CompactPacks == 0 && p.RotatedBytes == 0 && !p.RotateWaiting && (p.Offload == nil || p.Offload.Packs+p.Offload.PendingPacks == 0) {
+				break
+			}
+		}
+		st := sv.store.maintenanceStatus()
+		passes = int(st.Passes)
+		rec["per_pass"], rec["continued"], rec["interval_s"] = per, st.Continued, every.Seconds()
+		sv.store.stopMaintenance()
 	case "exclusive":
 		sv.stop(t)
 		res, err := tierRebalance(dir, rebalanceOptions{Apply: true, TargetBytes: defaultPackTargetBytes, Compress: true, Offload: true})
@@ -481,5 +548,8 @@ func df31Lane(t *testing.T, lane string) map[string]any {
 	rec["remote_objects"], rec["remote_packs"], rec["local_cold_packs"], rec["stubs"] = st.RemoteObjects, st.RemotePacks, cold, stubs
 	rec["alloc_after"], rec["cold_alloc_after"] = alloc1, cold1
 	rec["bad_reads"] = load.bad.Load()
+	if page, err := r.store.ListObjectsV2(r.bucket, "", "", "", 100000); err == nil { // DF37 R6
+		rec["remote_bucket_objects"] = len(page.contents)
+	}
 	return rec
 }
