@@ -6,5 +6,5 @@
 - Upstream read-only check: research/next f68e8f6 DF33 qualification in progress; audit/df-f7-f14 4e8644d F19 negative; main 2ac9cab. No conflicting active candidate in remapped core.
 - Lease MA24/ab1952cb68a2883a opened 2026-12-04T09:27:05+00:00; expires 2026-12-04T10:12:05+00:00. Verify live expected parent before publication.
 - Last completed: LR13 at 2d9a9d3e5314f164612254bae5f0463ba2377c46; small pool default rejected.
-- Next: remap exact anchors, freeze projection and namespace counters, qualify healthy signed cases per MA24/PLAN.md.
+- Next: run fixed matched five-repeat projection matrix and healthy native controls; initial stock oracle and resident-memory screen recorded in MA24/raw.
 - Publish only to audit/dot by connector with exact committed identity.
