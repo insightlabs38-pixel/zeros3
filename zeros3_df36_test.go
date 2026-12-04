@@ -143,7 +143,7 @@ func TestDF36PrefetchChargesResidentBytes(t *testing.T) {
 
 // df36AuthLab stores a base and a delta of it and migrates them to authority records (archive order), so the
 // second key is served by the authority reader.
-func df36AuthLab(t *testing.T) (*authLab, []byte) {
+func df36AuthLab(t testing.TB) (*authLab, []byte) {
 	l := newAuthLab(t)
 	base := b5Text(3610, 700<<10)
 	l.put("base", base)
@@ -210,4 +210,55 @@ func TestDF36AuthRangeReader(t *testing.T) {
 		t.Fatalf("another content resolved to the served record: %v", err)
 	}
 	l.exact("df36")
+}
+
+// FuzzDF36DecodeHexSHA256 checks the allocation-free decode against the previous implementation, error text included.
+func FuzzDF36DecodeHexSHA256(f *testing.F) {
+	f.Add("f316520790d4db220a10d890c5f85310e26a1bd3c104b8d3b5eb62ba0491651b")
+	f.Add("F316520790D4DB220A10D890C5F85310E26A1BD3C104B8D3B5EB62BA0491651B")
+	f.Add("f316520790d4db220a10d890c5f85310e26a1bd3c104b8d3b5eb62ba0491651")
+	f.Add("g316520790d4db220a10d890c5f85310e26a1bd3c104b8d3b5eb62ba0491651b")
+	f.Add("")
+	f.Fuzz(func(t *testing.T, s string) {
+		got, gerr := decodeHexSHA256(s)
+		want, werr := df36DecodeRef(s)
+		if got != want || (gerr == nil) != (werr == nil) || gerr != nil && gerr.Error() != werr.Error() {
+			t.Fatalf("%q: got %x %v, want %x %v", s, got, gerr, want, werr)
+		}
+	})
+}
+
+// FuzzDF36AuthRange reads arbitrary ranges of an authority-served delta and compares them with the bytes put.
+func FuzzDF36AuthRange(f *testing.F) {
+	l, want := df36AuthLab(f)
+	man := l.man("delta")
+	size := int64(len(want))
+	for _, r := range [][2]int64{{0, 4095}, {int64(authReadPiece) - 1, 2}, {size - 1, 1}, {0, size}, {123457, 300000}} {
+		f.Add(r[0], r[1])
+	}
+	f.Fuzz(func(t *testing.T, off, n int64) {
+		if off < 0 || n <= 0 || off >= size {
+			return
+		}
+		end := off + min(n, size-off) - 1
+		rd, err := l.s.authOpenReader(man, byteRange{off, end})
+		if err != nil || rd == nil {
+			t.Fatalf("%d-%d: %v", off, end, err)
+		}
+		defer rd.close()
+		var got []byte
+		for {
+			b, err := rd.next()
+			got = append(got, b...)
+			if err == io.EOF {
+				break
+			}
+			if err != nil {
+				t.Fatalf("%d-%d: %v", off, end, err)
+			}
+		}
+		if !bytes.Equal(got, want[off:end+1]) {
+			t.Fatalf("%d-%d differs", off, end)
+		}
+	})
 }

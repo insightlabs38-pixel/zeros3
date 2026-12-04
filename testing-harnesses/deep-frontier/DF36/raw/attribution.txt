@@ -1,0 +1,10 @@
+# DF36 attribution (incumbent DF35 engine, dev stores; CPU profiles per workload in the harness)
+signed small objects (npmA, warm HEAD/GET): engine handler 12-30% of in-process CPU; of it SigV4 ~half,
+  manifest cache hits, pack read + inflate. ~250 allocations/request, mostly net/http + client.
+engine-only warm 4 KiB range, CPU/read and allocation (TestDF36RangeProfile, 2000 reads):
+  ts-js-hot 15-20 us 9.7 KB 109 allocs | ts-js-opt 111-179 us 312 KB 186 allocs | esb-elf-opt 110-178 us 314 KB
+  alloc_space ts-js-opt: authObjReader.next 82% (256 KiB piece per request), unmarshalAuthRecord 6.7% (twice
+  per request), hex.DecodeString 53% of allocation count (newServedManifest per internal read).
+cold whole read (esb-elf, 10 MB): lzrcDecode+rcDec 94% of CPU, 45 MB/s/core; ts-js cold 9 MB 100 ms CPU.
+remote (20 ms, 200 Mbit/s) incumbent, ts-js: range4k-cold 300 reads -> 64 GETs 1.36 MB; clustered4k 256 -> 26 GETs
+  0.51 MB; whole-cold 9 MB -> 7 GETs 1.44 MB; hist-range4k 147 GETs 3.13 MB. npmA range4k 74 GETs 1.26 MB.
