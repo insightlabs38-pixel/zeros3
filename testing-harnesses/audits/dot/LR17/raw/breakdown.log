@@ -1,0 +1,35 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR17NativeBreakdown/medium/manifest-read-validate-4         	       8	  16970891 ns/op	     11624 occurrences	 4518050 B/op	   32558 allocs/op
+BenchmarkLR17NativeBreakdown/medium/manifest-read-validate-4         	       8	  16155357 ns/op	     11624 occurrences	 4515201 B/op	   32533 allocs/op
+BenchmarkLR17NativeBreakdown/medium/manifest-read-validate-4         	       8	  15977685 ns/op	     11624 occurrences	 4517944 B/op	   32548 allocs/op
+BenchmarkLR17NativeBreakdown/medium/manifest-read-validate-4         	       8	  17613765 ns/op	     11624 occurrences	 4516663 B/op	   32546 allocs/op
+BenchmarkLR17NativeBreakdown/medium/manifest-read-validate-4         	       8	  18632784 ns/op	     11624 occurrences	 4515707 B/op	   32529 allocs/op
+BenchmarkLR17NativeBreakdown/medium/stock-sort-4                     	       8	   1715695 ns/op	     11624 occurrences	       0 B/op	       0 allocs/op
+BenchmarkLR17NativeBreakdown/medium/stock-sort-4                     	       8	   1726632 ns/op	     11624 occurrences	       0 B/op	       0 allocs/op
+BenchmarkLR17NativeBreakdown/medium/stock-sort-4                     	       8	   1697846 ns/op	     11624 occurrences	       0 B/op	       0 allocs/op
+BenchmarkLR17NativeBreakdown/medium/stock-sort-4                     	       8	   1772436 ns/op	     11624 occurrences	       0 B/op	       0 allocs/op
+BenchmarkLR17NativeBreakdown/medium/stock-sort-4                     	       8	   1678414 ns/op	     11624 occurrences	       0 B/op	       0 allocs/op
+BenchmarkLR17NativeBreakdown/medium/guard-sort-4                     	       8	    667973 ns/op	     11624 occurrences	       0 B/op	       0 allocs/op
+BenchmarkLR17NativeBreakdown/medium/guard-sort-4                     	       8	    640725 ns/op	     11624 occurrences	       0 B/op	       0 allocs/op
+BenchmarkLR17NativeBreakdown/medium/guard-sort-4                     	       8	    716651 ns/op	     11624 occurrences	       0 B/op	       0 allocs/op
+BenchmarkLR17NativeBreakdown/medium/guard-sort-4                     	       8	    627038 ns/op	     11624 occurrences	       0 B/op	       0 allocs/op
+BenchmarkLR17NativeBreakdown/medium/guard-sort-4                     	       8	    654173 ns/op	     11624 occurrences	       0 B/op	       0 allocs/op
+BenchmarkLR17NativeBreakdown/deep/manifest-read-validate-4           	       8	  27000466 ns/op	     20421 occurrences	 7868026 B/op	   55786 allocs/op
+BenchmarkLR17NativeBreakdown/deep/manifest-read-validate-4           	       8	  27327772 ns/op	     20421 occurrences	 7867512 B/op	   55786 allocs/op
+BenchmarkLR17NativeBreakdown/deep/manifest-read-validate-4           	       8	  35180793 ns/op	     20421 occurrences	 7866240 B/op	   55775 allocs/op
+BenchmarkLR17NativeBreakdown/deep/manifest-read-validate-4           	       8	  28546039 ns/op	     20421 occurrences	 7865769 B/op	   55768 allocs/op
+BenchmarkLR17NativeBreakdown/deep/manifest-read-validate-4           	       8	  29245267 ns/op	     20421 occurrences	 7866215 B/op	   55776 allocs/op
+BenchmarkLR17NativeBreakdown/deep/stock-sort-4                       	       8	   3187434 ns/op	     20421 occurrences	       0 B/op	       0 allocs/op
+BenchmarkLR17NativeBreakdown/deep/stock-sort-4                       	       8	   3100520 ns/op	     20421 occurrences	       0 B/op	       0 allocs/op
+BenchmarkLR17NativeBreakdown/deep/stock-sort-4                       	       8	   4548994 ns/op	     20421 occurrences	       0 B/op	       0 allocs/op
+BenchmarkLR17NativeBreakdown/deep/stock-sort-4                       	       8	   3201385 ns/op	     20421 occurrences	       0 B/op	       0 allocs/op
+BenchmarkLR17NativeBreakdown/deep/stock-sort-4                       	       8	   2963470 ns/op	     20421 occurrences	       0 B/op	       0 allocs/op
+BenchmarkLR17NativeBreakdown/deep/guard-sort-4                       	       8	   1216320 ns/op	     20421 occurrences	       0 B/op	       0 allocs/op
+BenchmarkLR17NativeBreakdown/deep/guard-sort-4                       	       8	   1209670 ns/op	     20421 occurrences	       0 B/op	       0 allocs/op
+BenchmarkLR17NativeBreakdown/deep/guard-sort-4                       	       8	   1193781 ns/op	     20421 occurrences	       0 B/op	       0 allocs/op
+BenchmarkLR17NativeBreakdown/deep/guard-sort-4                       	       8	   1174612 ns/op	     20421 occurrences	       0 B/op	       0 allocs/op
+BenchmarkLR17NativeBreakdown/deep/guard-sort-4                       	       8	   1322057 ns/op	     20421 occurrences	       0 B/op	       0 allocs/op
+PASS

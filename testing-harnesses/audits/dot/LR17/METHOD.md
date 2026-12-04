@@ -1,3 +1,5 @@
 # LR17: bounded exact digest inventories
 
 The native baseline sorts full 32-byte keys plus lengths; distinct-heavy maps were expensive in MA27, and the duplicate-heavy sampling win was modest end-to-end. Compare in-place prefix/radix distribution, compact index ordering, and bounded run compaction across independent density, skew, and preordered cases. Full digest equality, lengths, lexicographic order and real output bytes are mandatory. Preserve testable algorithms, negative results and native fixtures. No production default or protocol change.
+
+For resident controls, compare all exact production fields, not just the first digest word. Copied fixtures allow exact stream receipts. Benchmark clock exclusions are limited to the core sort microbenchmark; real bundle work charges native manifest reads, hashes and I/O. The spool guards logical, lexicographic order using a single temp file and exact dedup, with direct generation so no hidden input materialization. Canonical inventory hashes and three direct source workloads are included; do not treat warm page-cache timing as storage durability.

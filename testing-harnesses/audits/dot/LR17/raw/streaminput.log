@@ -21,4 +21,21 @@ BenchmarkLR17StreamInput/unique/adaptive-4         	       2	 400830878 ns/op	  
 BenchmarkLR17StreamInput/unique/adaptive-4         	       2	 323684347 ns/op	         0 scratch-B	   1048576 unique	37748736 B/op	       1 allocs/op
 BenchmarkLR17StreamInput/unique/adaptive-4         	       2	 433308673 ns/op	         0 scratch-B	   1048576 unique	37748736 B/op	       1 allocs/op
 BenchmarkLR17StreamInput/unique/spill8k-4          	       2	 627838792 ns/op	  37748736 scratch-B	   1048576 unique	 1462064 B/op	     411 allocs/op
-BenchmarkLR17StreamInput/unique/spill8k-4
+BenchmarkLR17StreamInput/unique/spill8k-4          	       2	 710725547 ns/op	  37748736 scratch-B	   1048576 unique	 1462072 B/op	     411 allocs/op
+BenchmarkLR17StreamInput/unique/spill8k-4          	       2	 513910216 ns/op	  37748736 scratch-B	   1048576 unique	 1462072 B/op	     411 allocs/op
+BenchmarkLR17StreamInput/unique/spill64k-4         	       2	 582541133 ns/op	  37748736 scratch-B	   1048576 unique	 2562360 B/op	      69 allocs/op
+BenchmarkLR17StreamInput/unique/spill64k-4         	       2	 459571905 ns/op	  37748736 scratch-B	   1048576 unique	 2562360 B/op	      69 allocs/op
+BenchmarkLR17StreamInput/unique/spill64k-4         	       2	 496530558 ns/op	  37748736 scratch-B	   1048576 unique	 2562416 B/op	      69 allocs/op
+BenchmarkLR17StreamInput/phase/stock-4             	       2	 418396770 ns/op	         0 scratch-B	    524416 unique	37748792 B/op	       1 allocs/op
+BenchmarkLR17StreamInput/phase/stock-4             	       2	 476635300 ns/op	         0 scratch-B	    524416 unique	37748736 B/op	       1 allocs/op
+BenchmarkLR17StreamInput/phase/stock-4             	       2	 426796693 ns/op	         0 scratch-B	    524416 unique	37748736 B/op	       1 allocs/op
+BenchmarkLR17StreamInput/phase/adaptive-4          	       2	 251970256 ns/op	         0 scratch-B	    524416 unique	37748736 B/op	       1 allocs/op
+BenchmarkLR17StreamInput/phase/adaptive-4          	       2	 343187264 ns/op	         0 scratch-B	    524416 unique	37748736 B/op	       1 allocs/op
+BenchmarkLR17StreamInput/phase/adaptive-4          	       2	 259329188 ns/op	         0 scratch-B	    524416 unique	37748736 B/op	       1 allocs/op
+BenchmarkLR17StreamInput/phase/spill8k-4           	       2	 336526545 ns/op	  19169280 scratch-B	    524416 unique	 1462064 B/op	     411 allocs/op
+BenchmarkLR17StreamInput/phase/spill8k-4           	       2	 336985645 ns/op	  19169280 scratch-B	    524416 unique	 1462064 B/op	     411 allocs/op
+BenchmarkLR17StreamInput/phase/spill8k-4           	       2	 342036696 ns/op	  19169280 scratch-B	    524416 unique	 1462048 B/op	     411 allocs/op
+BenchmarkLR17StreamInput/phase/spill64k-4          	       2	 325404646 ns/op	  18911232 scratch-B	    524416 unique	 2562416 B/op	      69 allocs/op
+BenchmarkLR17StreamInput/phase/spill64k-4          	       2	 323132660 ns/op	  18911232 scratch-B	    524416 unique	 2562360 B/op	      69 allocs/op
+BenchmarkLR17StreamInput/phase/spill64k-4          	       2	 402378364 ns/op	  18911232 scratch-B	    524416 unique	 2562360 B/op	      69 allocs/op
+PASS

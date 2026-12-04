@@ -1,0 +1,22 @@
+=== RUN   TestLR17Native
+=== RUN   TestLR17Native/few
+LR17N few c8390aea3cdede6b637a35871f067fa41c26f1b1b3dc6bf370eda2b1549a0a5e e71d3de2fe9168588e1984794d99cb94304d5d65ba53fae7d20c10e3fed24c27 5377942 667 62
+=== RUN   TestLR17Native/medium
+LR17N medium 4b1401841b81e7cbe7f142d318c00d10f06211f71c1bc65ddaeafa635d362128 7efdd2dd254a5962ce4c575302a3e806477ae0cabca2cb52f32a3bcaea2946cd 26681343 11624 286
+=== RUN   TestLR17Native/deep
+LR17N deep 08ed0c97ff761ce7004cb4a8c8a90f629d646733daa93875ed30f71311841dd4 56d000941bbf26cbcce3c0f239e67eaf6f8d95efc32eed170e32ed983f0a7257 52996591 20421 581
+--- PASS: TestLR17Native (4.86s)
+    --- PASS: TestLR17Native/few (0.14s)
+    --- PASS: TestLR17Native/medium (1.18s)
+    --- PASS: TestLR17Native/deep (3.54s)
+=== RUN   TestLR17AllEqual
+--- PASS: TestLR17AllEqual (0.08s)
+=== RUN   TestLR17StreamingInput
+--- PASS: TestLR17StreamingInput (0.51s)
+=== RUN   TestFB11DeltaChangesOnly
+    zeros3_fb11_delta_test.go:121: 512-key v1 delta=445342 bytes, v2=2419, zero-change=527; changed=3 transferred manifests=2 reused payload refs=510
+--- PASS: TestFB11DeltaChangesOnly (2.44s)
+=== RUN   TestBundle_RoundTripPreservesIdentityAndDeduplicates
+--- PASS: TestBundle_RoundTripPreservesIdentityAndDeduplicates (0.23s)
+PASS
+ok  	zeros3	9.155s

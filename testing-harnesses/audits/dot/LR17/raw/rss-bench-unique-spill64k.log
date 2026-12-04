@@ -1,0 +1,6 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR17StreamInput/unique/spill64k-4         	       2	 479190250 ns/op	  37748736 scratch-B	   1048576 unique	 2562416 B/op	      69 allocs/op
+PASS
