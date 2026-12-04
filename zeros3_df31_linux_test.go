@@ -471,7 +471,7 @@ func TestDF31RemoteCompaction(t *testing.T) {
 	st := s.remoteStatus()
 	after := df31RemoteKeys(t, r)
 	t.Logf("bundles %d; compacted %d member packs; %d -> %d remote objects (%d deleted); referenced %d", orep.Bundles, compacted, before, after, deleted, st.RemoteObjects)
-	if compacted == 0 || deleted == 0 || after != st.RemoteObjects {
+	if compacted == 0 || deleted == 0 || after != st.RemoteObjects || st.DeadMemberBytes*2 > st.RemoteBytes {
 		t.Fatalf("compaction: compacted %d, deleted %d, remote %d, referenced %d", compacted, deleted, after, st.RemoteObjects)
 	}
 	// No remote object is left mostly dead.

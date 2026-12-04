@@ -89,59 +89,60 @@ import (
 //
 //   Lines    Subsystem
 //   -----    ---------
-//        1    Package overview, imports, constants, and shared utilities
-//      585    Content-defined chunking (CDC)
-//      772    Content-addressed chunk storage (CAS)
-//     2654    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    10309    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    12260    Small-object segments (inline manifests, store level 11)
-//    13542    Manifests (immutable, JSON)
-//    14565    Visibility journal (append-only, checksummed)
-//    16685    Store: format, namespace, and object CRUD
-//    17403    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    22023    Version history/restore, history pruning, ListObjectsV2
-//    22633    SigV4 authentication (header and presigned-URL)
-//    23704    Request payload checksums and S3-shaped XML error/response types
-//    24167    HTTP routing and S3 operation handlers
-//    24847    Conditional operations (PUT/GET/HEAD preconditions)
-//    26014    CopyObject
-//    26316    Multipart upload
-//    27772    Stats and reachability scanning
-//    29428    Verify
-//    29644    Store locking and safe offline GC
-//    29958    Offline compaction (`zeros3 compact`)
-//    31383    Pack reclamation and repacking (`zeros3 repack`)
-//    32379    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    32839    Online maintenance: epochs, pins, live GC and repack (B4)
-//    34860    Optimization scheduling: dirty families, bounded slices (DF27)
-//    35287    Physical tiers: status and pack movement (`zeros3 tier`)
-//    35800    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    36963    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    39957    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    40868    Delta sync client, credentials, and parallel transfer
-//    44120    Bulk logical-chunk transport (v2)
-//    45032    Recursive directory sync
-//    45337    Remote replication (`zeros3 replicate`)
-//    46448    Peer-assisted corruption repair (`zeros3 repair`)
-//    47150    Namespace (prefix/bucket) replication
-//    49157    Copy-on-write namespace fork (`zeros3 fork`)
-//    49365    Snapshots and restore
-//    50857    Structural diff and inspect (introspection)
-//    53222    Portable snapshot bundles (`zeros3 bundle`)
-//    54463    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    55335    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    74549    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    85253    Global representation-graph optimization: closure cost, search, transitions (B6)
-//    91241    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//    91995    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//    93127    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//    94295    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//    95239    Verified decoded-window cache (B9)
-//    97525    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//    98815    Windowed and estimated similarity deltas (extracted dcore)
-//   100847    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   108927    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   115199    CLI dispatch, HTTP server/startup, and main
+//    1    Package overview, imports, constants, and shared utilities
+//    586    Content-defined chunking (CDC)
+//    773    Content-addressed chunk storage (CAS)
+//    2655    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    10310    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    12261    Small-object segments (inline manifests, store level 11)
+//    13543    Manifests (immutable, JSON)
+//    14566    Visibility journal (append-only, checksummed)
+//    16686    Store: format, namespace, and object CRUD
+//    17409    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    22029    Version history/restore, history pruning, ListObjectsV2
+//    22639    SigV4 authentication (header and presigned-URL)
+//    23710    Request payload checksums and S3-shaped XML error/response types
+//    24173    HTTP routing and S3 operation handlers
+//    24853    Conditional operations (PUT/GET/HEAD preconditions)
+//    26020    CopyObject
+//    26322    Multipart upload
+//    27778    Stats and reachability scanning
+//    29434    Verify
+//    29650    Store locking and safe offline GC
+//    29964    Offline compaction (`zeros3 compact`)
+//    31389    Pack reclamation and repacking (`zeros3 repack`)
+//    32385    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    32845    Online maintenance: epochs, pins, live GC and repack (B4)
+//    34900    Online placement and remote lifecycle (DF31)
+//    35168    Optimization scheduling: dirty families, bounded slices (DF27)
+//    35595    Physical tiers: status and pack movement (`zeros3 tier`)
+//    36108    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    37274    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    40377    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    41288    Delta sync client, credentials, and parallel transfer
+//    44540    Bulk logical-chunk transport (v2)
+//    45452    Recursive directory sync
+//    45757    Remote replication (`zeros3 replicate`)
+//    46868    Peer-assisted corruption repair (`zeros3 repair`)
+//    47570    Namespace (prefix/bucket) replication
+//    49577    Copy-on-write namespace fork (`zeros3 fork`)
+//    49785    Snapshots and restore
+//    51277    Structural diff and inspect (introspection)
+//    53648    Portable snapshot bundles (`zeros3 bundle`)
+//    54889    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    55761    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    74975    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    85679    Global representation-graph optimization: closure cost, search, transitions (B6)
+//    91667    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//    92421    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//    93553    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//    94721    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//    95665    Verified decoded-window cache (B9)
+//    97951    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//    99241    Windowed and estimated similarity deltas (extracted dcore)
+//    101273    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//    109353    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//    115625    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -40209,17 +40210,21 @@ func (rs *remoteStore) abortStaleUploads(grace time.Duration, apply bool) (int, 
 
 // RemoteStatusResult summarizes a store's remote placement.
 type RemoteStatusResult struct {
-	Configured    bool                `json:"configured"`
-	Endpoint      string              `json:"endpoint,omitempty"`
-	Bucket        string              `json:"bucket,omitempty"`
-	Prefix        string              `json:"prefix,omitempty"`
-	RemotePacks   int                 `json:"remote_packs"`
-	RemoteObjects int                 `json:"remote_objects"`
-	RemoteBytes   int64               `json:"remote_pack_bytes"`
-	StubBytes     int64               `json:"stub_allocated_bytes"`
-	LocalCold     int                 `json:"local_cold_packs"`
-	Retired       int                 `json:"retired_sidecars"`
-	Stats         RemoteStatsSnapshot `json:"stats"`
+	Configured    bool   `json:"configured"`
+	Endpoint      string `json:"endpoint,omitempty"`
+	Bucket        string `json:"bucket,omitempty"`
+	Prefix        string `json:"prefix,omitempty"`
+	RemotePacks   int    `json:"remote_packs"`
+	RemoteObjects int    `json:"remote_objects"`
+	RemoteBytes   int64  `json:"remote_pack_bytes"`
+	// Bytes of remote objects that no live stub names any more: dead bundle
+	// members kept until the bundle retires or is compacted (F8-004), and
+	// bundle trailers.
+	DeadMemberBytes int64               `json:"dead_member_bytes"`
+	StubBytes       int64               `json:"stub_allocated_bytes"`
+	LocalCold       int                 `json:"local_cold_packs"`
+	Retired         int                 `json:"retired_sidecars"`
+	Stats           RemoteStatsSnapshot `json:"stats"`
 }
 
 func (s *Store) remoteStatus() RemoteStatusResult {
@@ -40227,7 +40232,8 @@ func (s *Store) remoteStatus() RemoteStatusResult {
 	if cfg, err := readRemoteConfig(s.root); err == nil {
 		res.Configured, res.Endpoint, res.Bucket, res.Prefix = true, cfg.Endpoint, cfg.Bucket, cfg.Prefix
 	}
-	objects := map[string]bool{}
+	objects := map[string]int64{} // key -> object size
+	var objectBytes int64
 	st := s.packSnap()
 	for i, p := range st.packs {
 		if st.isGone(uint32(i)) || p.open {
@@ -40237,12 +40243,16 @@ func (s *Store) remoteStatus() RemoteStatusResult {
 			res.RemotePacks++
 			res.RemoteBytes += p.size
 			res.StubBytes += allocatedBytes(p.path)
-			objects[b.side.Key] = true
+			objects[b.side.Key] = b.side.ObjectSize
 		} else if p.tier == tierCold {
 			res.LocalCold++
 		}
 	}
 	res.RemoteObjects = len(objects)
+	for _, n := range objects {
+		objectBytes += n
+	}
+	res.DeadMemberBytes = max(objectBytes-res.RemoteBytes, 0)
 	if ents, err := os.ReadDir(tierPackDir(s.root, tierCold)); err == nil {
 		for _, e := range ents {
 			if strings.HasSuffix(e.Name(), remoteRetiredSuffix) {

@@ -262,7 +262,7 @@ func (l *df31Load) phase(from, to time.Time) map[string]any {
 	secs := to.Sub(from).Seconds()
 	return map[string]any{"secs": secs, "ok_ops": len(done), "ops_per_s": float64(len(done)) / secs, "failed": failed,
 		"longest_stall_ms": stall.Milliseconds(),
-		"get_n": len(get), "get_p50_ms": df31Pct(get, .5), "get_p95_ms": df31Pct(get, .95), "get_p99_ms": df31Pct(get, .99), "get_max_ms": df31Pct(get, 1),
+		"get_n":            len(get), "get_p50_ms": df31Pct(get, .5), "get_p95_ms": df31Pct(get, .95), "get_p99_ms": df31Pct(get, .99), "get_max_ms": df31Pct(get, 1),
 		"range_n": len(rng), "range_p50_ms": df31Pct(rng, .5), "range_p99_ms": df31Pct(rng, .99),
 		"put_n": len(put), "put_p50_ms": df31Pct(put, .5), "put_p99_ms": df31Pct(put, .99), "put_max_ms": df31Pct(put, 1)}
 }
@@ -431,6 +431,16 @@ func df31Lane(t *testing.T, lane string) map[string]any {
 	close(stop)
 	wg.Wait()
 	st := sv.store.remoteStatus()
+	{
+		snap := sv.store.packSnap()
+		live := 0
+		for i, p := range snap.packs {
+			if p.tier == tierHot && !snap.isGone(uint32(i)) {
+				live++
+			}
+		}
+		rec["hot_live_packs"] = live
+	}
 	_, cold, stubs := df31Census(sv.store)
 	res, err := sv.store.Verify(true)
 	if err != nil || !res.OK() {
@@ -438,6 +448,30 @@ func df31Lane(t *testing.T, lane string) map[string]any {
 	}
 	sv.stop(t)
 	alloc1, cold1 := df31Alloc(dir)
+	parts := map[string]int64{}
+	ents, _ := os.ReadDir(dir)
+	for _, e := range ents {
+		parts[e.Name()], _ = df31Alloc(filepath.Join(dir, e.Name()))
+	}
+	hot, _ := df31Alloc(filepath.Join(dir, "packs"))
+	parts["packs"] = hot
+	rec["alloc_parts"] = parts
+	files, _ := filepath.Glob(filepath.Join(dir, "packs", "*"))
+	rec["hot_files"] = len(files)
+	var desc []string
+	for _, f := range files {
+		_, entries, err := loadPackFile(f)
+		raw, logical := 0, int64(0)
+		for _, e := range entries {
+			if e.codec == packCodecRaw {
+				raw++
+			}
+			logical += int64(e.logical)
+		}
+		fi, _ := os.Stat(f)
+		desc = append(desc, fmt.Sprintf("%d recs %d raw logical %d size %d %v", len(entries), raw, logical, fi.Size(), err))
+	}
+	rec["hot_desc"] = desc
 	if n := load.bad.Load(); n > 0 {
 		t.Fatalf("%d reads returned bytes never acknowledged", n)
 	}
