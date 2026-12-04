@@ -1,0 +1,30 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..45ff75b 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -11577,8 +11577,10 @@ func (c *packFDCache) get(path string) (*packFD, error) {
+ 	c.initLocked()
+ 	if d := c.m[path]; d != nil {
+ 		d.refs++
+-		c.unlink(d)
+-		c.front(d)
++		if c.lru.next != d {
++			c.unlink(d)
++			c.front(d)
++		}
+ 		c.mu.Unlock()
+ 		return d, nil
+ 	}
+@@ -11603,8 +11605,10 @@ func (c *packFDCache) get(path string) (*packFD, error) {
+ 	if o := c.m[path]; o != nil { // opened concurrently: keep one
+ 		f.Close()
+ 		o.refs++
+-		c.unlink(o)
+-		c.front(o)
++		if c.lru.next != o {
++			c.unlink(o)
++			c.front(o)
++		}
+ 		return o, nil
+ 	}
+ 	c.m[path] = d

@@ -1,0 +1,35 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..b557471 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -11274,10 +11274,7 @@ func (e *lzrcEncoder) parse(pos, end int) int {
+ 				continue
+ 			}
+ 			base := repBase + e.repSelPrice(r, st, ps)
+-			for l := n; l >= lzrcMinMatch; l-- {
+-				if k+l > horizon {
+-					continue
+-				}
++			for l := min(n, horizon-k); l >= lzrcMinMatch; l-- {
+ 				p := base + e.repLenPrices[ps][l]
+ 				if t := &opts[k+l]; p < t.price {
+ 					t.price, t.prev, t.op, t.len = p, int32(k), lzrcOpRep+r, uint32(l)
+@@ -11289,11 +11286,17 @@ func (e *lzrcEncoder) parse(pos, end int) int {
+ 		lo := lzrcMinMatch
+ 		lens := &e.lenPrices[ps]
+ 		for _, m := range ms {
++			hi := min(int(m.len), horizon-k)
++			if hi < lo {
++				// Still participate in the length decision below; only
++				// price work for unreachable transitions is skipped.
++				longest = max(longest, int(m.len))
++				continue
++			}
+ 			var dp [lzrcLenStates]uint32 // the distance's price under each length state
+ 			for ls := range uint32(lzrcLenStates) {
+ 				dp[ls] = matchBase + e.distPrice(ls, m.dist-1)
+ 			}
+-			hi := min(int(m.len), horizon-k)
+ 			for l := lo; l <= hi; l++ {
+ 				p := dp[min(l-lzrcMinMatch, lzrcLenStates-1)] + lens[l]
+ 				if t := &opts[k+l]; p < t.price {

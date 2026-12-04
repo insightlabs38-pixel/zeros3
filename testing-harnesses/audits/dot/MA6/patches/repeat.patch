@@ -1,0 +1,27 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..8ccf51e 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -10648,6 +10648,22 @@ func lzrcDecode(win []byte, start int, src []byte, m *lzrcModel) error {
+ 		}
+ 		if dist >= int(n) {
+ 			copy(win[pos:pos+int(n)], win[pos-dist:])
++		} else if n >= 32 && dist == 1 {
++			dst := win[pos : pos+int(n)]
++			word := uint64(win[pos-1]) * 0x0101010101010101
++			for len(dst) >= 8 {
++				binary.LittleEndian.PutUint64(dst, word)
++				dst = dst[8:]
++			}
++			for i := range dst {
++				dst[i] = byte(word)
++			}
++		} else if n >= 32 && dist > 0 && dist <= int(n)/2 {
++			dst := win[pos : pos+int(n)]
++			written := copy(dst, win[pos-dist:pos])
++			for written < len(dst) {
++				written += copy(dst[written:], dst[:written])
++			}
+ 		} else {
+ 			for i := range int(n) {
+ 				win[pos+i] = win[pos-dist+i]
