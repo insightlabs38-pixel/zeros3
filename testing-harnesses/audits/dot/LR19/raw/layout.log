@@ -1,0 +1,515 @@
+
+# layout-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR19Layout/empty/map/Cold-4         	  188466	       181.8 ns/op	 637.96 MB/s	     320 B/op	       4 allocs/op
+BenchmarkLR19Layout/empty/arena/Cold-4       	  229788	       181.3 ns/op	 640.00 MB/s	     432 B/op	       3 allocs/op
+BenchmarkLR19Layout/empty/wire/Cold-4        	  187389	       187.4 ns/op	 619.14 MB/s	     432 B/op	       3 allocs/op
+BenchmarkLR19Layout/empty/prefix/Cold-4      	  211606	       174.0 ns/op	 666.56 MB/s	     432 B/op	       3 allocs/op
+BenchmarkLR19Layout/empty/eytz/Cold-4        	  209475	       178.8 ns/op	 648.81 MB/s	     432 B/op	       3 allocs/op
+BenchmarkLR19Layout/empty/hashdir/Cold-4     	  221614	       166.9 ns/op	 695.00 MB/s	     432 B/op	       3 allocs/op
+BenchmarkLR19Layout/narrow/map/Cold-4        	   10298	      3345 ns/op	 786.74 MB/s	    7272 B/op	      43 allocs/op
+BenchmarkLR19Layout/narrow/map/Hits-4        	 1828770	        18.48 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/narrow/map/Mixed-4       	 2634814	        12.86 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/narrow/arena/Cold-4      	    6946	      4414 ns/op	 596.31 MB/s	   11872 B/op	      11 allocs/op
+BenchmarkLR19Layout/narrow/arena/Hits-4      	  928611	        37.22 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/narrow/arena/Mixed-4     	 1900510	        17.12 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/narrow/wire/Cold-4       	   23400	      1294 ns/op	2034.16 MB/s	    3040 B/op	       4 allocs/op
+BenchmarkLR19Layout/narrow/wire/Hits-4       	  141524	       204.3 ns/op	     304 B/op	       3 allocs/op
+BenchmarkLR19Layout/narrow/wire/Mixed-4      	 1793668	        19.20 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/narrow/prefix/Cold-4     	   24806	      1411 ns/op	1865.11 MB/s	    3040 B/op	       4 allocs/op
+BenchmarkLR19Layout/narrow/prefix/Hits-4     	  172389	       219.8 ns/op	     304 B/op	       3 allocs/op
+BenchmarkLR19Layout/narrow/prefix/Mixed-4    	 1539547	        21.02 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/narrow/eytz/Cold-4       	   23090	      1485 ns/op	1772.78 MB/s	    3088 B/op	       5 allocs/op
+BenchmarkLR19Layout/narrow/eytz/Hits-4       	  209698	       188.7 ns/op	     304 B/op	       3 allocs/op
+BenchmarkLR19Layout/narrow/eytz/Mixed-4      	 2022229	        16.50 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/narrow/hashdir/Cold-4    	   22779	      1463 ns/op	1799.38 MB/s	    3104 B/op	       5 allocs/op
+BenchmarkLR19Layout/narrow/hashdir/Hits-4    	  195474	       184.0 ns/op	     304 B/op	       3 allocs/op
+BenchmarkLR19Layout/narrow/hashdir/Mixed-4   	 2462090	        13.74 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/medium/map/Cold-4        	     129	    262149 ns/op	 885.94 MB/s	  606442 B/op	    1543 allocs/op
+BenchmarkLR19Layout/medium/map/Hits-4        	 1610485	        20.72 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/medium/map/Mixed-4       	 2407861	        13.55 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/medium/arena/Cold-4      	      96	    392396 ns/op	 591.87 MB/s	 1421623 B/op	      19 allocs/op
+BenchmarkLR19Layout/medium/arena/Hits-4      	  317940	       107.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/medium/arena/Mixed-4     	  567597	        58.59 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/medium/wire/Cold-4       	     328	     97652 ns/op	2378.34 MB/s	  239921 B/op	       4 allocs/op
+BenchmarkLR19Layout/medium/wire/Hits-4       	   74001	       481.3 ns/op	     624 B/op	       3 allocs/op
+BenchmarkLR19Layout/medium/wire/Mixed-4      	  450387	        75.60 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/medium/prefix/Cold-4     	     330	    100218 ns/op	2317.43 MB/s	  241072 B/op	       5 allocs/op
+BenchmarkLR19Layout/medium/prefix/Hits-4     	   81463	       391.2 ns/op	     624 B/op	       3 allocs/op
+BenchmarkLR19Layout/medium/prefix/Mixed-4    	 2198096	        15.80 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/medium/eytz/Cold-4       	     300	     99903 ns/op	2324.75 MB/s	  241968 B/op	       5 allocs/op
+BenchmarkLR19Layout/medium/eytz/Hits-4       	   74742	       482.8 ns/op	     624 B/op	       3 allocs/op
+BenchmarkLR19Layout/medium/eytz/Mixed-4      	  454218	        69.30 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/medium/hashdir/Cold-4    	     100	    356853 ns/op	 650.83 MB/s	  242993 B/op	       5 allocs/op
+BenchmarkLR19Layout/medium/hashdir/Hits-4    	   63111	       470.8 ns/op	     624 B/op	       3 allocs/op
+BenchmarkLR19Layout/medium/hashdir/Mixed-4   	 1325068	        24.82 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/wide/map/Cold-4          	      50	   1201574 ns/op	 440.18 MB/s	 1766212 B/op	   15021 allocs/op
+BenchmarkLR19Layout/wide/map/Hits-4          	 1074915	        31.10 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/wide/map/Mixed-4         	 1723153	        19.89 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/wide/arena/Cold-4        	      31	    960296 ns/op	 550.77 MB/s	 2384179 B/op	      13 allocs/op
+BenchmarkLR19Layout/wide/arena/Hits-4        	  178560	       183.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/wide/arena/Mixed-4       	  295840	        99.76 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/wide/wire/Cold-4         	     100	    383357 ns/op	1379.67 MB/s	  570928 B/op	       5 allocs/op
+BenchmarkLR19Layout/wide/wire/Hits-4         	  110217	       277.3 ns/op	     168 B/op	       3 allocs/op
+BenchmarkLR19Layout/wide/wire/Mixed-4        	  195868	       152.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/wide/prefix/Cold-4       	     100	    331324 ns/op	1596.33 MB/s	  572080 B/op	       6 allocs/op
+BenchmarkLR19Layout/wide/prefix/Hits-4       	  182922	       186.4 ns/op	     168 B/op	       3 allocs/op
+BenchmarkLR19Layout/wide/prefix/Mixed-4      	 1100158	        30.28 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/wide/eytz/Cold-4         	     100	    367012 ns/op	1441.11 MB/s	  591409 B/op	       6 allocs/op
+BenchmarkLR19Layout/wide/eytz/Hits-4         	   92594	       317.7 ns/op	     168 B/op	       3 allocs/op
+BenchmarkLR19Layout/wide/eytz/Mixed-4        	  244147	       135.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/wide/hashdir/Cold-4      	      79	    428491 ns/op	1234.34 MB/s	  598192 B/op	       6 allocs/op
+BenchmarkLR19Layout/wide/hashdir/Hits-4      	  144121	       197.1 ns/op	     168 B/op	       3 allocs/op
+BenchmarkLR19Layout/wide/hashdir/Mixed-4     	  947296	        35.12 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/mixed-holdout/map/Cold-4 	       3	   9784774 ns/op	 514.72 MB/s	14908256 B/op	   54119 allocs/op
+BenchmarkLR19Layout/mixed-holdout/map/Hits-4 	  540364	        56.07 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/mixed-holdout/map/Mixed-4         	 2078751	        16.02 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/mixed-holdout/arena/Cold-4        	       2	  18797241 ns/op	 267.93 MB/s	41074992 B/op	      49 allocs/op
+BenchmarkLR19Layout/mixed-holdout/arena/Hits-4        	  143672	       233.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/mixed-holdout/arena/Mixed-4       	  230815	       139.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/mixed-holdout/wire/Cold-4         	      12	   3082622 ns/op	1633.79 MB/s	 5277232 B/op	       9 allocs/op
+BenchmarkLR19Layout/mixed-holdout/wire/Hits-4         	   48502	       609.5 ns/op	     393 B/op	       3 allocs/op
+BenchmarkLR19Layout/mixed-holdout/wire/Mixed-4        	  157354	       206.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/mixed-holdout/prefix/Cold-4       	      10	   3179361 ns/op	1584.08 MB/s	 5278395 B/op	      10 allocs/op
+BenchmarkLR19Layout/mixed-holdout/prefix/Hits-4       	   73611	       456.3 ns/op	     393 B/op	       3 allocs/op
+BenchmarkLR19Layout/mixed-holdout/prefix/Mixed-4      	  599828	        51.21 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/mixed-holdout/eytz/Cold-4         	       9	   5263324 ns/op	 956.88 MB/s	 5350960 B/op	      10 allocs/op
+BenchmarkLR19Layout/mixed-holdout/eytz/Hits-4         	   53365	       553.4 ns/op	     393 B/op	       3 allocs/op
+BenchmarkLR19Layout/mixed-holdout/eytz/Mixed-4        	  192393	       166.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/mixed-holdout/hashdir/Cold-4      	      10	   5330015 ns/op	 944.91 MB/s	 5375547 B/op	      10 allocs/op
+BenchmarkLR19Layout/mixed-holdout/hashdir/Hits-4      	   75712	       422.0 ns/op	     393 B/op	       3 allocs/op
+BenchmarkLR19Layout/mixed-holdout/hashdir/Mixed-4     	  745702	        43.47 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/map/Cold-4       	      72	    910481 ns/op	 848.31 MB/s	 1846511 B/op	     739 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/map/Hits-4       	 1629853	        20.05 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/map/Mixed-4      	 2740096	        12.31 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/arena/Cold-4     	      21	   1567272 ns/op	 492.81 MB/s	 5370944 B/op	      31 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/arena/Hits-4     	  418862	        88.65 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/arena/Mixed-4    	  914784	        34.87 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/wire/Cold-4      	     100	    489061 ns/op	1579.30 MB/s	  779568 B/op	       4 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/wire/Hits-4      	   13058	      2474 ns/op	    4288 B/op	       3 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/wire/Mixed-4     	  743683	        40.56 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/prefix/Cold-4    	      72	    433816 ns/op	1780.41 MB/s	  779569 B/op	       4 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/prefix/Hits-4    	   13292	      2435 ns/op	    4288 B/op	       3 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/prefix/Mixed-4   	  799154	        44.44 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/eytz/Cold-4      	      79	    396053 ns/op	1950.18 MB/s	  780594 B/op	       5 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/eytz/Hits-4      	   15128	      2139 ns/op	    4288 B/op	       3 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/eytz/Mixed-4     	  761838	        79.51 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/hashdir/Cold-4   	       5	   5745756 ns/op	 134.42 MB/s	  780976 B/op	       5 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/hashdir/Hits-4   	    2401	     11981 ns/op	    4288 B/op	       3 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/hashdir/Mixed-4  	 1000000	        32.99 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+# layout-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR19Layout/empty/map/Cold-4         	   96651	       302.3 ns/op	 383.72 MB/s	     320 B/op	       4 allocs/op
+BenchmarkLR19Layout/empty/arena/Cold-4       	  180313	       224.5 ns/op	 516.59 MB/s	     432 B/op	       3 allocs/op
+BenchmarkLR19Layout/empty/wire/Cold-4        	  225901	       194.7 ns/op	 595.72 MB/s	     432 B/op	       3 allocs/op
+BenchmarkLR19Layout/empty/prefix/Cold-4      	  195052	       231.6 ns/op	 500.78 MB/s	     432 B/op	       3 allocs/op
+BenchmarkLR19Layout/empty/eytz/Cold-4        	  162692	       207.8 ns/op	 558.22 MB/s	     432 B/op	       3 allocs/op
+BenchmarkLR19Layout/empty/hashdir/Cold-4     	  182439	       227.0 ns/op	 510.94 MB/s	     432 B/op	       3 allocs/op
+BenchmarkLR19Layout/narrow/map/Cold-4        	   10000	      4963 ns/op	 530.33 MB/s	    7272 B/op	      43 allocs/op
+BenchmarkLR19Layout/narrow/map/Hits-4        	 1816443	        18.19 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/narrow/map/Mixed-4       	 2663952	        12.83 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/narrow/arena/Cold-4      	    6085	      5469 ns/op	 481.23 MB/s	   11872 B/op	      11 allocs/op
+BenchmarkLR19Layout/narrow/arena/Hits-4      	  900008	        38.43 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/narrow/arena/Mixed-4     	 1892380	        17.16 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/narrow/wire/Cold-4       	   18249	      1635 ns/op	1609.51 MB/s	    3040 B/op	       4 allocs/op
+BenchmarkLR19Layout/narrow/wire/Hits-4       	  185085	       241.5 ns/op	     304 B/op	       3 allocs/op
+BenchmarkLR19Layout/narrow/wire/Mixed-4      	 1834332	        18.09 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/narrow/prefix/Cold-4     	   23552	      1470 ns/op	1789.92 MB/s	    3040 B/op	       4 allocs/op
+BenchmarkLR19Layout/narrow/prefix/Hits-4     	  100645	       282.7 ns/op	     304 B/op	       3 allocs/op
+BenchmarkLR19Layout/narrow/prefix/Mixed-4    	 1000000	        39.53 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/narrow/eytz/Cold-4       	   17098	      2226 ns/op	1182.28 MB/s	    3088 B/op	       5 allocs/op
+BenchmarkLR19Layout/narrow/eytz/Hits-4       	  130267	       232.1 ns/op	     304 B/op	       3 allocs/op
+BenchmarkLR19Layout/narrow/eytz/Mixed-4      	 1971536	        16.26 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/narrow/hashdir/Cold-4    	   19362	      1701 ns/op	1547.15 MB/s	    3104 B/op	       5 allocs/op
+BenchmarkLR19Layout/narrow/hashdir/Hits-4    	  127100	       236.4 ns/op	     304 B/op	       3 allocs/op
+BenchmarkLR19Layout/narrow/hashdir/Mixed-4   	 2366049	        13.97 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/medium/map/Cold-4        	     100	    303916 ns/op	 764.19 MB/s	  606443 B/op	    1543 allocs/op
+BenchmarkLR19Layout/medium/map/Hits-4        	 1657712	        20.30 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/medium/map/Mixed-4       	 2676145	        12.45 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/medium/arena/Cold-4      	      81	    515030 ns/op	 450.94 MB/s	 1421624 B/op	      19 allocs/op
+BenchmarkLR19Layout/medium/arena/Hits-4      	  265934	       121.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/medium/arena/Mixed-4     	  505734	        66.14 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/medium/wire/Cold-4       	     270	    110355 ns/op	2104.55 MB/s	  239921 B/op	       4 allocs/op
+BenchmarkLR19Layout/medium/wire/Hits-4       	   65220	       479.1 ns/op	     624 B/op	       3 allocs/op
+BenchmarkLR19Layout/medium/wire/Mixed-4      	  462098	        74.24 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/medium/prefix/Cold-4     	     319	    102253 ns/op	2271.31 MB/s	  241073 B/op	       5 allocs/op
+BenchmarkLR19Layout/medium/prefix/Hits-4     	   73921	       378.9 ns/op	     624 B/op	       3 allocs/op
+BenchmarkLR19Layout/medium/prefix/Mixed-4    	 2170707	        15.34 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/medium/eytz/Cold-4       	     325	    101812 ns/op	2281.16 MB/s	  241968 B/op	       5 allocs/op
+BenchmarkLR19Layout/medium/eytz/Hits-4       	   61620	       456.6 ns/op	     624 B/op	       3 allocs/op
+BenchmarkLR19Layout/medium/eytz/Mixed-4      	  489436	        68.33 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/medium/hashdir/Cold-4    	     256	    121100 ns/op	1917.83 MB/s	  242992 B/op	       5 allocs/op
+BenchmarkLR19Layout/medium/hashdir/Hits-4    	   71170	       397.5 ns/op	     624 B/op	       3 allocs/op
+BenchmarkLR19Layout/medium/hashdir/Mixed-4   	 1396971	        23.69 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/wide/map/Cold-4          	      32	   1619132 ns/op	 326.66 MB/s	 1766208 B/op	   15021 allocs/op
+BenchmarkLR19Layout/wide/map/Hits-4          	 1055126	        31.13 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/wide/map/Mixed-4         	 2260140	        14.62 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/wide/arena/Cold-4        	      28	   1185734 ns/op	 446.06 MB/s	 2384188 B/op	      13 allocs/op
+BenchmarkLR19Layout/wide/arena/Hits-4        	  174195	       173.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/wide/arena/Mixed-4       	  292190	        99.93 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/wide/wire/Cold-4         	     100	    502244 ns/op	1053.08 MB/s	  570930 B/op	       5 allocs/op
+BenchmarkLR19Layout/wide/wire/Hits-4         	   99160	       299.2 ns/op	     168 B/op	       3 allocs/op
+BenchmarkLR19Layout/wide/wire/Mixed-4        	  213421	       140.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/wide/prefix/Cold-4       	     100	    454283 ns/op	1164.26 MB/s	  572083 B/op	       6 allocs/op
+BenchmarkLR19Layout/wide/prefix/Hits-4       	  152173	       198.9 ns/op	     168 B/op	       3 allocs/op
+BenchmarkLR19Layout/wide/prefix/Mixed-4      	  677089	        48.50 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/wide/eytz/Cold-4         	      84	    433828 ns/op	1219.15 MB/s	  591409 B/op	       6 allocs/op
+BenchmarkLR19Layout/wide/eytz/Hits-4         	  118029	       284.0 ns/op	     168 B/op	       3 allocs/op
+BenchmarkLR19Layout/wide/eytz/Mixed-4        	  252174	       177.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/wide/hashdir/Cold-4      	      55	   2581538 ns/op	 204.88 MB/s	  598192 B/op	       6 allocs/op
+BenchmarkLR19Layout/wide/hashdir/Hits-4      	  118399	       252.4 ns/op	     168 B/op	       3 allocs/op
+BenchmarkLR19Layout/wide/hashdir/Mixed-4     	 1141765	        29.15 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/mixed-holdout/map/Cold-4 	       3	  13508818 ns/op	 372.82 MB/s	14908293 B/op	   54119 allocs/op
+BenchmarkLR19Layout/mixed-holdout/map/Hits-4 	  475339	        65.79 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/mixed-holdout/map/Mixed-4         	 2186563	        16.85 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/mixed-holdout/arena/Cold-4        	       1	  39341627 ns/op	 128.02 MB/s	41074992 B/op	      49 allocs/op
+BenchmarkLR19Layout/mixed-holdout/arena/Hits-4        	  146622	       229.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/mixed-holdout/arena/Mixed-4       	  236230	       140.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/mixed-holdout/wire/Cold-4         	      13	   3415942 ns/op	1474.37 MB/s	 5277232 B/op	       9 allocs/op
+BenchmarkLR19Layout/mixed-holdout/wire/Hits-4         	   57858	       565.5 ns/op	     393 B/op	       3 allocs/op
+BenchmarkLR19Layout/mixed-holdout/wire/Mixed-4        	  174813	       195.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/mixed-holdout/prefix/Cold-4       	      12	   4177920 ns/op	1205.47 MB/s	 5278384 B/op	      10 allocs/op
+BenchmarkLR19Layout/mixed-holdout/prefix/Hits-4       	   68890	       458.9 ns/op	     393 B/op	       3 allocs/op
+BenchmarkLR19Layout/mixed-holdout/prefix/Mixed-4      	  608072	        50.66 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/mixed-holdout/eytz/Cold-4         	       9	   4048624 ns/op	1243.97 MB/s	 5350960 B/op	      10 allocs/op
+BenchmarkLR19Layout/mixed-holdout/eytz/Hits-4         	   61034	       568.1 ns/op	     393 B/op	       3 allocs/op
+BenchmarkLR19Layout/mixed-holdout/eytz/Mixed-4        	  188098	       170.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/mixed-holdout/hashdir/Cold-4      	      10	   4894447 ns/op	1029.00 MB/s	 5375536 B/op	      10 allocs/op
+BenchmarkLR19Layout/mixed-holdout/hashdir/Hits-4      	   76377	       433.9 ns/op	     393 B/op	       3 allocs/op
+BenchmarkLR19Layout/mixed-holdout/hashdir/Mixed-4     	  606607	        56.26 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/map/Cold-4       	      39	    997198 ns/op	 774.54 MB/s	 1846509 B/op	     739 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/map/Hits-4       	 1727898	        19.43 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/map/Mixed-4      	 2734563	        12.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/arena/Cold-4     	      14	   2375792 ns/op	 325.10 MB/s	 5370952 B/op	      31 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/arena/Hits-4     	  462817	        80.11 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/arena/Mixed-4    	  827481	        39.93 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/wire/Cold-4      	     100	    437710 ns/op	1764.58 MB/s	  779569 B/op	       4 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/wire/Hits-4      	   16480	      1959 ns/op	    4288 B/op	       3 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/wire/Mixed-4     	  934423	        37.76 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/prefix/Cold-4    	     100	    369082 ns/op	2092.69 MB/s	  779570 B/op	       4 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/prefix/Hits-4    	   16792	      1986 ns/op	    4288 B/op	       3 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/prefix/Mixed-4   	  801636	        41.83 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/eytz/Cold-4      	      73	    385564 ns/op	2003.23 MB/s	  780592 B/op	       5 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/eytz/Hits-4      	   15421	      2135 ns/op	    4288 B/op	       3 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/eytz/Mixed-4     	  663043	        46.98 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/hashdir/Cold-4   	      94	    415129 ns/op	1860.56 MB/s	  780980 B/op	       5 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/hashdir/Hits-4   	   16227	      1955 ns/op	    4288 B/op	       3 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/hashdir/Mixed-4  	 1736977	        19.16 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+# layout-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR19Layout/empty/map/Cold-4         	  196741	       170.2 ns/op	 681.52 MB/s	     320 B/op	       4 allocs/op
+BenchmarkLR19Layout/empty/arena/Cold-4       	  207122	       171.9 ns/op	 674.96 MB/s	     432 B/op	       3 allocs/op
+BenchmarkLR19Layout/empty/wire/Cold-4        	  198537	       186.9 ns/op	 620.73 MB/s	     432 B/op	       3 allocs/op
+BenchmarkLR19Layout/empty/prefix/Cold-4      	  203892	       172.8 ns/op	 671.20 MB/s	     432 B/op	       3 allocs/op
+BenchmarkLR19Layout/empty/eytz/Cold-4        	  166959	       199.9 ns/op	 580.15 MB/s	     432 B/op	       3 allocs/op
+BenchmarkLR19Layout/empty/hashdir/Cold-4     	  201717	       195.5 ns/op	 593.49 MB/s	     432 B/op	       3 allocs/op
+BenchmarkLR19Layout/narrow/map/Cold-4        	   10000	      4206 ns/op	 625.73 MB/s	    7272 B/op	      43 allocs/op
+BenchmarkLR19Layout/narrow/map/Hits-4        	 1853026	        17.98 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/narrow/map/Mixed-4       	 2800651	        12.17 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/narrow/arena/Cold-4      	    6012	      4813 ns/op	 546.87 MB/s	   11872 B/op	      11 allocs/op
+BenchmarkLR19Layout/narrow/arena/Hits-4      	  937068	        34.46 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/narrow/arena/Mixed-4     	 1713553	        20.31 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/narrow/wire/Cold-4       	   10000	      8306 ns/op	 316.88 MB/s	    3040 B/op	       4 allocs/op
+BenchmarkLR19Layout/narrow/wire/Hits-4       	   95214	       451.4 ns/op	     304 B/op	       3 allocs/op
+BenchmarkLR19Layout/narrow/wire/Mixed-4      	 1714969	        18.91 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/narrow/prefix/Cold-4     	   20522	      1603 ns/op	1641.78 MB/s	    3040 B/op	       4 allocs/op
+BenchmarkLR19Layout/narrow/prefix/Hits-4     	  195169	       205.0 ns/op	     304 B/op	       3 allocs/op
+BenchmarkLR19Layout/narrow/prefix/Mixed-4    	 1695148	        19.26 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/narrow/eytz/Cold-4       	   12853	      2368 ns/op	1111.60 MB/s	    3088 B/op	       5 allocs/op
+BenchmarkLR19Layout/narrow/eytz/Hits-4       	  218800	       247.1 ns/op	     304 B/op	       3 allocs/op
+BenchmarkLR19Layout/narrow/eytz/Mixed-4      	 2014093	        20.57 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/narrow/hashdir/Cold-4    	   15169	      1910 ns/op	1378.28 MB/s	    3104 B/op	       5 allocs/op
+BenchmarkLR19Layout/narrow/hashdir/Hits-4    	  212478	       197.7 ns/op	     304 B/op	       3 allocs/op
+BenchmarkLR19Layout/narrow/hashdir/Mixed-4   	 2192715	        15.04 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/medium/map/Cold-4        	     100	    285084 ns/op	 814.67 MB/s	  606444 B/op	    1543 allocs/op
+BenchmarkLR19Layout/medium/map/Hits-4        	 1647368	        20.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/medium/map/Mixed-4       	 2518917	        13.20 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/medium/arena/Cold-4      	      67	    627694 ns/op	 370.00 MB/s	 1421622 B/op	      19 allocs/op
+BenchmarkLR19Layout/medium/arena/Hits-4      	  278172	       117.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/medium/arena/Mixed-4     	  557659	        60.27 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/medium/wire/Cold-4       	     319	     95567 ns/op	2430.23 MB/s	  239922 B/op	       4 allocs/op
+BenchmarkLR19Layout/medium/wire/Hits-4       	   71331	       449.3 ns/op	     624 B/op	       3 allocs/op
+BenchmarkLR19Layout/medium/wire/Mixed-4      	  385220	        72.94 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/medium/prefix/Cold-4     	     315	    101279 ns/op	2293.17 MB/s	  241073 B/op	       5 allocs/op
+BenchmarkLR19Layout/medium/prefix/Hits-4     	   66370	       447.1 ns/op	     624 B/op	       3 allocs/op
+BenchmarkLR19Layout/medium/prefix/Mixed-4    	 2087532	        16.00 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/medium/eytz/Cold-4       	     304	     95199 ns/op	2439.61 MB/s	  241968 B/op	       5 allocs/op
+BenchmarkLR19Layout/medium/eytz/Hits-4       	   64536	       438.1 ns/op	     624 B/op	       3 allocs/op
+BenchmarkLR19Layout/medium/eytz/Mixed-4      	  514042	        62.20 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/medium/hashdir/Cold-4    	     312	    100452 ns/op	2312.04 MB/s	  242992 B/op	       5 allocs/op
+BenchmarkLR19Layout/medium/hashdir/Hits-4    	   74071	       386.2 ns/op	     624 B/op	       3 allocs/op
+BenchmarkLR19Layout/medium/hashdir/Mixed-4   	 1317759	        25.46 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/wide/map/Cold-4          	      51	   1069014 ns/op	 494.76 MB/s	 1766210 B/op	   15021 allocs/op
+BenchmarkLR19Layout/wide/map/Hits-4          	 1129724	        28.47 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/wide/map/Mixed-4         	 2306146	        14.74 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/wide/arena/Cold-4        	      33	    910413 ns/op	 580.95 MB/s	 2384192 B/op	      13 allocs/op
+BenchmarkLR19Layout/wide/arena/Hits-4        	  179354	       210.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/wide/arena/Mixed-4       	  291727	       104.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/wide/wire/Cold-4         	     100	    287013 ns/op	1842.79 MB/s	  570928 B/op	       5 allocs/op
+BenchmarkLR19Layout/wide/wire/Hits-4         	  111603	       278.6 ns/op	     168 B/op	       3 allocs/op
+BenchmarkLR19Layout/wide/wire/Mixed-4        	  245865	       135.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/wide/prefix/Cold-4       	     120	    276243 ns/op	1914.63 MB/s	  572081 B/op	       6 allocs/op
+BenchmarkLR19Layout/wide/prefix/Hits-4       	  173623	       183.9 ns/op	     168 B/op	       3 allocs/op
+BenchmarkLR19Layout/wide/prefix/Mixed-4      	 1001516	        31.41 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/wide/eytz/Cold-4         	     100	    331661 ns/op	1594.71 MB/s	  591410 B/op	       6 allocs/op
+BenchmarkLR19Layout/wide/eytz/Hits-4         	  121165	       271.1 ns/op	     168 B/op	       3 allocs/op
+BenchmarkLR19Layout/wide/eytz/Mixed-4        	  233370	       131.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/wide/hashdir/Cold-4      	     100	    388796 ns/op	1360.36 MB/s	  598193 B/op	       6 allocs/op
+BenchmarkLR19Layout/wide/hashdir/Hits-4      	  185947	       167.4 ns/op	     168 B/op	       3 allocs/op
+BenchmarkLR19Layout/wide/hashdir/Mixed-4     	 1128099	        29.86 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/mixed-holdout/map/Cold-4 	       4	  10144410 ns/op	 496.47 MB/s	14908256 B/op	   54119 allocs/op
+BenchmarkLR19Layout/mixed-holdout/map/Hits-4 	  661185	        47.94 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/mixed-holdout/map/Mixed-4         	 1700326	        18.10 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/mixed-holdout/arena/Cold-4        	       2	  15533851 ns/op	 324.22 MB/s	41074992 B/op	      49 allocs/op
+BenchmarkLR19Layout/mixed-holdout/arena/Hits-4        	  154996	       217.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/mixed-holdout/arena/Mixed-4       	  237480	       131.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/mixed-holdout/wire/Cold-4         	      14	   2999945 ns/op	1678.82 MB/s	 5277232 B/op	       9 allocs/op
+BenchmarkLR19Layout/mixed-holdout/wire/Hits-4         	   56887	       654.2 ns/op	     393 B/op	       3 allocs/op
+BenchmarkLR19Layout/mixed-holdout/wire/Mixed-4        	  170354	       192.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/mixed-holdout/prefix/Cold-4       	       8	  35094296 ns/op	 143.51 MB/s	 5278384 B/op	      10 allocs/op
+BenchmarkLR19Layout/mixed-holdout/prefix/Hits-4       	   44218	       731.1 ns/op	     393 B/op	       3 allocs/op
+BenchmarkLR19Layout/mixed-holdout/prefix/Mixed-4      	  557749	        60.18 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/mixed-holdout/eytz/Cold-4         	      12	   4076886 ns/op	1235.35 MB/s	 5350969 B/op	      10 allocs/op
+BenchmarkLR19Layout/mixed-holdout/eytz/Hits-4         	   63778	       556.3 ns/op	     393 B/op	       3 allocs/op
+BenchmarkLR19Layout/mixed-holdout/eytz/Mixed-4        	  189846	       200.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/mixed-holdout/hashdir/Cold-4      	      10	   5848215 ns/op	 861.18 MB/s	 5375536 B/op	      10 allocs/op
+BenchmarkLR19Layout/mixed-holdout/hashdir/Hits-4      	   95649	       375.7 ns/op	     393 B/op	       3 allocs/op
+BenchmarkLR19Layout/mixed-holdout/hashdir/Mixed-4     	  752299	        44.08 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/map/Cold-4       	      40	    907230 ns/op	 851.35 MB/s	 1846504 B/op	     739 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/map/Hits-4       	 1708348	        19.68 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/map/Mixed-4      	 2437083	        14.39 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/arena/Cold-4     	      18	   1739159 ns/op	 444.11 MB/s	 5370952 B/op	      31 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/arena/Hits-4     	  304554	       107.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/arena/Mixed-4    	  966072	        35.38 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/wire/Cold-4      	      74	    429039 ns/op	1800.24 MB/s	  779569 B/op	       4 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/wire/Hits-4      	   15361	      2213 ns/op	    4288 B/op	       3 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/wire/Mixed-4     	  801895	        38.65 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/prefix/Cold-4    	     100	    390405 ns/op	1978.39 MB/s	  779570 B/op	       4 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/prefix/Hits-4    	   15787	      2078 ns/op	    4288 B/op	       3 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/prefix/Mixed-4   	  733086	        40.97 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/eytz/Cold-4      	     100	    513221 ns/op	1504.95 MB/s	  780596 B/op	       5 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/eytz/Hits-4      	   14337	      2524 ns/op	    4288 B/op	       3 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/eytz/Mixed-4     	  949536	        34.86 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/hashdir/Cold-4   	      86	    503196 ns/op	1534.93 MB/s	  780981 B/op	       5 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/hashdir/Hits-4   	   16156	      2082 ns/op	    4288 B/op	       3 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/hashdir/Mixed-4  	 1737514	        18.94 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+# layout-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR19Layout/empty/map/Cold-4         	  178698	       171.3 ns/op	 677.07 MB/s	     320 B/op	       4 allocs/op
+BenchmarkLR19Layout/empty/arena/Cold-4       	  166314	       196.1 ns/op	 591.54 MB/s	     432 B/op	       3 allocs/op
+BenchmarkLR19Layout/empty/wire/Cold-4        	  169131	       170.0 ns/op	 682.44 MB/s	     432 B/op	       3 allocs/op
+BenchmarkLR19Layout/empty/prefix/Cold-4      	  199387	       232.4 ns/op	 499.18 MB/s	     432 B/op	       3 allocs/op
+BenchmarkLR19Layout/empty/eytz/Cold-4        	  183734	       173.2 ns/op	 669.56 MB/s	     432 B/op	       3 allocs/op
+BenchmarkLR19Layout/empty/hashdir/Cold-4     	  182605	       164.8 ns/op	 703.98 MB/s	     432 B/op	       3 allocs/op
+BenchmarkLR19Layout/narrow/map/Cold-4        	   10656	      3264 ns/op	 806.25 MB/s	    7272 B/op	      43 allocs/op
+BenchmarkLR19Layout/narrow/map/Hits-4        	 1894893	        17.65 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/narrow/map/Mixed-4       	 2807038	        12.36 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/narrow/arena/Cold-4      	    8714	      3582 ns/op	 734.87 MB/s	   11872 B/op	      11 allocs/op
+BenchmarkLR19Layout/narrow/arena/Hits-4      	  975598	        34.16 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/narrow/arena/Mixed-4     	 1987101	        17.12 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/narrow/wire/Cold-4       	   25093	      1336 ns/op	1970.74 MB/s	    3040 B/op	       4 allocs/op
+BenchmarkLR19Layout/narrow/wire/Hits-4       	  181166	       186.5 ns/op	     304 B/op	       3 allocs/op
+BenchmarkLR19Layout/narrow/wire/Mixed-4      	 1778102	        18.58 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/narrow/prefix/Cold-4     	   25986	      1239 ns/op	2124.40 MB/s	    3040 B/op	       4 allocs/op
+BenchmarkLR19Layout/narrow/prefix/Hits-4     	  172105	       192.4 ns/op	     304 B/op	       3 allocs/op
+BenchmarkLR19Layout/narrow/prefix/Mixed-4    	 1793208	        18.48 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/narrow/eytz/Cold-4       	   25642	      1293 ns/op	2035.29 MB/s	    3088 B/op	       5 allocs/op
+BenchmarkLR19Layout/narrow/eytz/Hits-4       	  176391	       192.2 ns/op	     304 B/op	       3 allocs/op
+BenchmarkLR19Layout/narrow/eytz/Mixed-4      	 1688409	        18.34 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/narrow/hashdir/Cold-4    	   24472	      1334 ns/op	1973.15 MB/s	    3104 B/op	       5 allocs/op
+BenchmarkLR19Layout/narrow/hashdir/Hits-4    	  164425	       178.9 ns/op	     304 B/op	       3 allocs/op
+BenchmarkLR19Layout/narrow/hashdir/Mixed-4   	 2536250	        13.17 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/medium/map/Cold-4        	     136	    242166 ns/op	 959.05 MB/s	  606442 B/op	    1543 allocs/op
+BenchmarkLR19Layout/medium/map/Hits-4        	 1683760	        19.75 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/medium/map/Mixed-4       	 2780499	        12.41 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/medium/arena/Cold-4      	      78	    464846 ns/op	 499.63 MB/s	 1421633 B/op	      19 allocs/op
+BenchmarkLR19Layout/medium/arena/Hits-4      	  209182	       136.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/medium/arena/Mixed-4     	  483400	        71.74 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/medium/wire/Cold-4       	     135	    216201 ns/op	1074.23 MB/s	  239920 B/op	       4 allocs/op
+BenchmarkLR19Layout/medium/wire/Hits-4       	   58974	       538.7 ns/op	     624 B/op	       3 allocs/op
+BenchmarkLR19Layout/medium/wire/Mixed-4      	  383916	        75.16 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/medium/prefix/Cold-4     	     327	     90775 ns/op	2558.51 MB/s	  241073 B/op	       5 allocs/op
+BenchmarkLR19Layout/medium/prefix/Hits-4     	   74432	       415.5 ns/op	     624 B/op	       3 allocs/op
+BenchmarkLR19Layout/medium/prefix/Mixed-4    	 2072559	        15.52 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/medium/eytz/Cold-4       	     333	     96193 ns/op	2414.41 MB/s	  241969 B/op	       5 allocs/op
+BenchmarkLR19Layout/medium/eytz/Hits-4       	   65293	       445.1 ns/op	     624 B/op	       3 allocs/op
+BenchmarkLR19Layout/medium/eytz/Mixed-4      	  489339	        69.35 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/medium/hashdir/Cold-4    	     307	    100906 ns/op	2301.64 MB/s	  242993 B/op	       5 allocs/op
+BenchmarkLR19Layout/medium/hashdir/Hits-4    	   81262	       394.3 ns/op	     624 B/op	       3 allocs/op
+BenchmarkLR19Layout/medium/hashdir/Mixed-4   	 1374867	        23.92 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/wide/map/Cold-4          	      49	    989220 ns/op	 534.67 MB/s	 1766214 B/op	   15021 allocs/op
+BenchmarkLR19Layout/wide/map/Hits-4          	 1095549	        30.93 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/wide/map/Mixed-4         	 2270140	        14.50 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/wide/arena/Cold-4        	      43	    762460 ns/op	 693.68 MB/s	 2384183 B/op	      13 allocs/op
+BenchmarkLR19Layout/wide/arena/Hits-4        	  187729	       171.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/wide/arena/Mixed-4       	  324129	       103.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/wide/wire/Cold-4         	      97	    389386 ns/op	1358.30 MB/s	  570930 B/op	       5 allocs/op
+BenchmarkLR19Layout/wide/wire/Hits-4         	  106292	       276.3 ns/op	     168 B/op	       3 allocs/op
+BenchmarkLR19Layout/wide/wire/Mixed-4        	  232612	       151.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/wide/prefix/Cold-4       	     100	    360392 ns/op	1467.58 MB/s	  572082 B/op	       6 allocs/op
+BenchmarkLR19Layout/wide/prefix/Hits-4       	  180999	       196.3 ns/op	     168 B/op	       3 allocs/op
+BenchmarkLR19Layout/wide/prefix/Mixed-4      	 1036849	        30.27 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/wide/eytz/Cold-4         	     100	    309968 ns/op	1706.32 MB/s	  591408 B/op	       6 allocs/op
+BenchmarkLR19Layout/wide/eytz/Hits-4         	  127351	       260.7 ns/op	     168 B/op	       3 allocs/op
+BenchmarkLR19Layout/wide/eytz/Mixed-4        	  239326	       125.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/wide/hashdir/Cold-4      	     105	    311358 ns/op	1698.70 MB/s	  598193 B/op	       6 allocs/op
+BenchmarkLR19Layout/wide/hashdir/Hits-4      	  172041	       165.5 ns/op	     168 B/op	       3 allocs/op
+BenchmarkLR19Layout/wide/hashdir/Mixed-4     	 1083916	        30.67 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/mixed-holdout/map/Cold-4 	       3	  10395597 ns/op	 484.47 MB/s	14908256 B/op	   54119 allocs/op
+BenchmarkLR19Layout/mixed-holdout/map/Hits-4 	  788816	        42.37 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/mixed-holdout/map/Mixed-4         	 2205006	        15.04 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/mixed-holdout/arena/Cold-4        	       1	  37902614 ns/op	 132.88 MB/s	41074992 B/op	      49 allocs/op
+BenchmarkLR19Layout/mixed-holdout/arena/Hits-4        	  117786	       274.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/mixed-holdout/arena/Mixed-4       	  230370	       139.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/mixed-holdout/wire/Cold-4         	      10	   3737505 ns/op	1347.52 MB/s	 5277232 B/op	       9 allocs/op
+BenchmarkLR19Layout/mixed-holdout/wire/Hits-4         	   65301	       552.1 ns/op	     393 B/op	       3 allocs/op
+BenchmarkLR19Layout/mixed-holdout/wire/Mixed-4        	  148030	       194.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/mixed-holdout/prefix/Cold-4       	      12	   3632195 ns/op	1386.59 MB/s	 5278384 B/op	      10 allocs/op
+BenchmarkLR19Layout/mixed-holdout/prefix/Hits-4       	   70447	       419.7 ns/op	     393 B/op	       3 allocs/op
+BenchmarkLR19Layout/mixed-holdout/prefix/Mixed-4      	  775129	        45.65 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/mixed-holdout/eytz/Cold-4         	       9	   3379702 ns/op	1490.18 MB/s	 5350972 B/op	      10 allocs/op
+BenchmarkLR19Layout/mixed-holdout/eytz/Hits-4         	   60064	       524.1 ns/op	     393 B/op	       3 allocs/op
+BenchmarkLR19Layout/mixed-holdout/eytz/Mixed-4        	  194450	       180.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/mixed-holdout/hashdir/Cold-4      	       9	   5166527 ns/op	 974.81 MB/s	 5375536 B/op	      10 allocs/op
+BenchmarkLR19Layout/mixed-holdout/hashdir/Hits-4      	   78711	       795.6 ns/op	     393 B/op	       3 allocs/op
+BenchmarkLR19Layout/mixed-holdout/hashdir/Mixed-4     	  444044	        66.40 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/map/Cold-4       	      30	   1100856 ns/op	 701.61 MB/s	 1846518 B/op	     739 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/map/Hits-4       	 1453299	        21.88 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/map/Mixed-4      	 2204400	        14.16 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/arena/Cold-4     	      16	   1939769 ns/op	 398.18 MB/s	 5370942 B/op	      31 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/arena/Hits-4     	  290872	       100.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/arena/Mixed-4    	 1039135	        31.35 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/wire/Cold-4      	      84	   3604408 ns/op	 214.29 MB/s	  779569 B/op	       4 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/wire/Hits-4      	    5007	      6473 ns/op	    4288 B/op	       3 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/wire/Mixed-4     	  662686	        51.15 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/prefix/Cold-4    	     100	    651659 ns/op	1185.24 MB/s	  779569 B/op	       4 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/prefix/Hits-4    	   13563	      2383 ns/op	    4288 B/op	       3 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/prefix/Mixed-4   	  732380	        45.65 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/eytz/Cold-4      	      82	    484150 ns/op	1595.32 MB/s	  780593 B/op	       5 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/eytz/Hits-4      	   14985	      2277 ns/op	    4288 B/op	       3 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/eytz/Mixed-4     	  889267	        36.76 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/hashdir/Cold-4   	     100	    367267 ns/op	2103.03 MB/s	  780977 B/op	       5 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/hashdir/Hits-4   	   14296	      2225 ns/op	    4288 B/op	       3 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/hashdir/Mixed-4  	 1748258	        19.77 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+# layout-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR19Layout/empty/map/Cold-4         	  144111	       216.8 ns/op	 535.07 MB/s	     320 B/op	       4 allocs/op
+BenchmarkLR19Layout/empty/arena/Cold-4       	  195202	       247.6 ns/op	 468.56 MB/s	     432 B/op	       3 allocs/op
+BenchmarkLR19Layout/empty/wire/Cold-4        	  122697	       342.3 ns/op	 338.85 MB/s	     432 B/op	       3 allocs/op
+BenchmarkLR19Layout/empty/prefix/Cold-4      	  171996	       210.2 ns/op	 551.97 MB/s	     432 B/op	       3 allocs/op
+BenchmarkLR19Layout/empty/eytz/Cold-4        	  217116	       214.4 ns/op	 540.96 MB/s	     432 B/op	       3 allocs/op
+BenchmarkLR19Layout/empty/hashdir/Cold-4     	  146641	       192.4 ns/op	 602.98 MB/s	     432 B/op	       3 allocs/op
+BenchmarkLR19Layout/narrow/map/Cold-4        	   10000	      4088 ns/op	 643.77 MB/s	    7272 B/op	      43 allocs/op
+BenchmarkLR19Layout/narrow/map/Hits-4        	 1723764	        18.75 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/narrow/map/Mixed-4       	 2754990	        11.84 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/narrow/arena/Cold-4      	    8469	      4395 ns/op	 598.82 MB/s	   11872 B/op	      11 allocs/op
+BenchmarkLR19Layout/narrow/arena/Hits-4      	  530023	        59.21 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/narrow/arena/Mixed-4     	 1652955	        19.88 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/narrow/wire/Cold-4       	   19017	      1648 ns/op	1596.92 MB/s	    3040 B/op	       4 allocs/op
+BenchmarkLR19Layout/narrow/wire/Hits-4       	  151938	       199.9 ns/op	     304 B/op	       3 allocs/op
+BenchmarkLR19Layout/narrow/wire/Mixed-4      	 1806018	        18.67 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/narrow/prefix/Cold-4     	   23965	      1411 ns/op	1865.59 MB/s	    3040 B/op	       4 allocs/op
+BenchmarkLR19Layout/narrow/prefix/Hits-4     	  184839	       201.9 ns/op	     304 B/op	       3 allocs/op
+BenchmarkLR19Layout/narrow/prefix/Mixed-4    	 1822432	        19.33 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/narrow/eytz/Cold-4       	   15973	      2145 ns/op	1226.98 MB/s	    3088 B/op	       5 allocs/op
+BenchmarkLR19Layout/narrow/eytz/Hits-4       	  152841	       219.2 ns/op	     304 B/op	       3 allocs/op
+BenchmarkLR19Layout/narrow/eytz/Mixed-4      	 2054402	        16.17 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/narrow/hashdir/Cold-4    	   17950	      1604 ns/op	1640.99 MB/s	    3104 B/op	       5 allocs/op
+BenchmarkLR19Layout/narrow/hashdir/Hits-4    	  165771	       210.0 ns/op	     304 B/op	       3 allocs/op
+BenchmarkLR19Layout/narrow/hashdir/Mixed-4   	 2408962	        13.39 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/medium/map/Cold-4        	     120	    313233 ns/op	 741.46 MB/s	  606441 B/op	    1543 allocs/op
+BenchmarkLR19Layout/medium/map/Hits-4        	 1378617	        23.59 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/medium/map/Mixed-4       	 2819805	        11.97 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/medium/arena/Cold-4      	     100	    499226 ns/op	 465.22 MB/s	 1421623 B/op	      19 allocs/op
+BenchmarkLR19Layout/medium/arena/Hits-4      	  265772	       138.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/medium/arena/Mixed-4     	  557859	        70.56 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/medium/wire/Cold-4       	     288	    111031 ns/op	2091.75 MB/s	  239920 B/op	       4 allocs/op
+BenchmarkLR19Layout/medium/wire/Hits-4       	   70093	       513.3 ns/op	     624 B/op	       3 allocs/op
+BenchmarkLR19Layout/medium/wire/Mixed-4      	  458374	        73.60 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/medium/prefix/Cold-4     	     277	    109588 ns/op	2119.29 MB/s	  241073 B/op	       5 allocs/op
+BenchmarkLR19Layout/medium/prefix/Hits-4     	   74314	       405.7 ns/op	     624 B/op	       3 allocs/op
+BenchmarkLR19Layout/medium/prefix/Mixed-4    	 1767369	        16.81 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/medium/eytz/Cold-4       	     348	    107421 ns/op	2162.04 MB/s	  241968 B/op	       5 allocs/op
+BenchmarkLR19Layout/medium/eytz/Hits-4       	   71599	       523.1 ns/op	     624 B/op	       3 allocs/op
+BenchmarkLR19Layout/medium/eytz/Mixed-4      	  476060	        66.27 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/medium/hashdir/Cold-4    	     283	    106486 ns/op	2181.03 MB/s	  242993 B/op	       5 allocs/op
+BenchmarkLR19Layout/medium/hashdir/Hits-4    	   74680	       441.1 ns/op	     624 B/op	       3 allocs/op
+BenchmarkLR19Layout/medium/hashdir/Mixed-4   	 1304784	        27.02 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/wide/map/Cold-4          	      38	   3392502 ns/op	 155.90 MB/s	 1766213 B/op	   15021 allocs/op
+BenchmarkLR19Layout/wide/map/Hits-4          	  757066	        72.72 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/wide/map/Mixed-4         	 2156332	        15.85 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/wide/arena/Cold-4        	      15	   2157011 ns/op	 245.20 MB/s	 2384176 B/op	      13 allocs/op
+BenchmarkLR19Layout/wide/arena/Hits-4        	  187165	       241.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/wide/arena/Mixed-4       	  288891	       101.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/wide/wire/Cold-4         	     100	    629901 ns/op	 839.66 MB/s	  570933 B/op	       5 allocs/op
+BenchmarkLR19Layout/wide/wire/Hits-4         	   94848	       458.7 ns/op	     168 B/op	       3 allocs/op
+BenchmarkLR19Layout/wide/wire/Mixed-4        	  197118	       214.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/wide/prefix/Cold-4       	      97	    349450 ns/op	1513.53 MB/s	  572082 B/op	       6 allocs/op
+BenchmarkLR19Layout/wide/prefix/Hits-4       	  152109	       213.5 ns/op	     168 B/op	       3 allocs/op
+BenchmarkLR19Layout/wide/prefix/Mixed-4      	  914690	        36.23 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/wide/eytz/Cold-4         	      78	    373943 ns/op	1414.40 MB/s	  591408 B/op	       6 allocs/op
+BenchmarkLR19Layout/wide/eytz/Hits-4         	  118147	       286.1 ns/op	     168 B/op	       3 allocs/op
+BenchmarkLR19Layout/wide/eytz/Mixed-4        	  242539	       173.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/wide/hashdir/Cold-4      	      82	    404657 ns/op	1307.04 MB/s	  598193 B/op	       6 allocs/op
+BenchmarkLR19Layout/wide/hashdir/Hits-4      	  161944	       182.8 ns/op	     168 B/op	       3 allocs/op
+BenchmarkLR19Layout/wide/hashdir/Mixed-4     	  987741	        33.34 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/mixed-holdout/map/Cold-4 	       3	  10904112 ns/op	 461.88 MB/s	14908256 B/op	   54119 allocs/op
+BenchmarkLR19Layout/mixed-holdout/map/Hits-4 	  630927	        46.85 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/mixed-holdout/map/Mixed-4         	 2197645	        15.02 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/mixed-holdout/arena/Cold-4        	       1	  35717296 ns/op	 141.01 MB/s	41074992 B/op	      49 allocs/op
+BenchmarkLR19Layout/mixed-holdout/arena/Hits-4        	  137392	       253.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/mixed-holdout/arena/Mixed-4       	  258068	       129.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/mixed-holdout/wire/Cold-4         	      10	   3053722 ns/op	1649.26 MB/s	 5277243 B/op	       9 allocs/op
+BenchmarkLR19Layout/mixed-holdout/wire/Hits-4         	   54228	       599.6 ns/op	     393 B/op	       3 allocs/op
+BenchmarkLR19Layout/mixed-holdout/wire/Mixed-4        	  165824	       204.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/mixed-holdout/prefix/Cold-4       	      10	   5286703 ns/op	 952.65 MB/s	 5278384 B/op	      10 allocs/op
+BenchmarkLR19Layout/mixed-holdout/prefix/Hits-4       	   70814	       494.3 ns/op	     393 B/op	       3 allocs/op
+BenchmarkLR19Layout/mixed-holdout/prefix/Mixed-4      	  641104	        47.51 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/mixed-holdout/eytz/Cold-4         	      10	   5489092 ns/op	 917.52 MB/s	 5350960 B/op	      10 allocs/op
+BenchmarkLR19Layout/mixed-holdout/eytz/Hits-4         	   65402	       517.6 ns/op	     393 B/op	       3 allocs/op
+BenchmarkLR19Layout/mixed-holdout/eytz/Mixed-4        	  159724	       214.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/mixed-holdout/hashdir/Cold-4      	      10	   5067023 ns/op	 993.95 MB/s	 5375536 B/op	      10 allocs/op
+BenchmarkLR19Layout/mixed-holdout/hashdir/Hits-4      	   84124	       530.6 ns/op	     393 B/op	       3 allocs/op
+BenchmarkLR19Layout/mixed-holdout/hashdir/Mixed-4     	  781120	        42.35 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/map/Cold-4       	      57	    958423 ns/op	 805.88 MB/s	 1846511 B/op	     739 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/map/Hits-4       	 1676868	        19.85 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/map/Mixed-4      	 2827636	        12.35 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/arena/Cold-4     	      14	   2203123 ns/op	 350.58 MB/s	 5370984 B/op	      31 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/arena/Hits-4     	  485565	        68.04 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/arena/Mixed-4    	  995234	        32.65 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/wire/Cold-4      	     100	    384451 ns/op	2009.03 MB/s	  779571 B/op	       4 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/wire/Hits-4      	   15085	      2154 ns/op	    4288 B/op	       3 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/wire/Mixed-4     	  895014	        37.61 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/prefix/Cold-4    	      87	    369159 ns/op	2092.25 MB/s	  779571 B/op	       4 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/prefix/Hits-4    	   17427	      1857 ns/op	    4288 B/op	       3 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/prefix/Mixed-4   	  705153	        48.68 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/eytz/Cold-4      	      90	    357641 ns/op	2159.63 MB/s	  780595 B/op	       5 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/eytz/Hits-4      	   14995	      2240 ns/op	    4288 B/op	       3 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/eytz/Mixed-4     	  758164	        53.53 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/hashdir/Cold-4   	      85	   2686769 ns/op	 287.47 MB/s	  780978 B/op	       5 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/hashdir/Hits-4   	    9208	      3305 ns/op	    4288 B/op	       3 allocs/op
+BenchmarkLR19Layout/longrefs-holdout/hashdir/Mixed-4  	 1667893	        25.06 ns/op	       0 B/op	       0 allocs/op
+PASS

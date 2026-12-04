@@ -1,0 +1,43 @@
+=== RUN   TestLR19ExactLayouts
+    layout_test.go:89: LR19ROOT empty 116 b651feaedb5b2a40c070c4dec4038653cbfddbb4c38d3181690251eba4aa935f
+    layout_test.go:89: LR19ROOT narrow 2632 ef9baa6f0246b57255605699c99188166e29a8a279b17e5d9960fa4692c09537
+    layout_test.go:89: LR19ROOT medium 232249 124c62d59dcd0a504f94e81936c1b4b54ebdda56bf0efef6bc0ec8380a2a991e
+    layout_test.go:89: LR19ROOT wide 528904 4395c9995d7a28f1b68a642722aaa23dbf97d0c60559d0cecf0780d539bb8730
+    layout_test.go:89: LR19ROOT mixed-holdout 5036372 040cc6c85ebc2a5131563fec315056bae2552dbca5b95eca131b5faf5a271ade
+    layout_test.go:89: LR19ROOT longrefs-holdout 772373 ef3ae0b548ed338532be3f967ece5d882dd028ed0210dbc56012847748421424
+--- PASS: TestLR19ExactLayouts (0.32s)
+=== RUN   TestLR19Retained
+    layout_test.go:219: LR19HEAP narrow map 96 4568 41 2632
+    layout_test.go:219: LR19HEAP narrow arena 96 6055 5 2632
+    layout_test.go:219: LR19HEAP narrow wire 96 3033 3 2632
+    layout_test.go:219: LR19HEAP narrow prefix 96 3031 3 2632
+    layout_test.go:219: LR19HEAP narrow eytz 96 3031 3 2632
+    layout_test.go:219: LR19HEAP narrow hashdir 96 3095 4 2632
+    layout_test.go:219: LR19HEAP medium map 96 368922 1542 232249
+    layout_test.go:219: LR19HEAP medium arena 96 385319 5 232249
+    layout_test.go:219: LR19HEAP medium wire 96 239912 3 232249
+    layout_test.go:219: LR19HEAP medium prefix 96 241065 4 232249
+    layout_test.go:219: LR19HEAP medium eytz 96 239912 3 232249
+    layout_test.go:219: LR19HEAP medium hashdir 96 242986 4 232249
+    layout_test.go:219: LR19HEAP wide map 47 1233712 15019 528904
+    layout_test.go:219: LR19HEAP wide arena 47 983326 5 528904
+    layout_test.go:219: LR19HEAP wide wire 47 554529 3 528904
+    layout_test.go:219: LR19HEAP wide prefix 47 555679 4 528904
+    layout_test.go:219: LR19HEAP wide eytz 47 553247 3 528904
+    layout_test.go:219: LR19HEAP wide hashdir 47 581793 4 528904
+    layout_test.go:219: LR19HEAP mixed-holdout map 9 8689568 54068 5036372
+    layout_test.go:219: LR19HEAP mixed-holdout arena 9 7872722 5 5036372
+    layout_test.go:219: LR19HEAP mixed-holdout wire 9 5112031 3 5036372
+    layout_test.go:219: LR19HEAP mixed-holdout prefix 9 5113170 4 5036372
+    layout_test.go:219: LR19HEAP mixed-holdout eytz 9 5112018 3 5036372
+    layout_test.go:219: LR19HEAP mixed-holdout hashdir 9 5210322 4 5036372
+    layout_test.go:219: LR19HEAP longrefs-holdout map 32 1068241 737 772373
+    layout_test.go:219: LR19HEAP longrefs-holdout arena 32 1104156 5 772373
+    layout_test.go:219: LR19HEAP longrefs-holdout wire 32 779541 3 772373
+    layout_test.go:219: LR19HEAP longrefs-holdout prefix 32 779545 3 772373
+    layout_test.go:219: LR19HEAP longrefs-holdout eytz 32 779541 3 772373
+    layout_test.go:219: LR19HEAP longrefs-holdout hashdir 32 780953 4 772373
+--- PASS: TestLR19Retained (0.96s)
+=== RUN   TestLR19WidePositiveAndEmpty
+--- PASS: TestLR19WidePositiveAndEmpty (0.12s)
+PASS
