@@ -332,3 +332,64 @@ func TestDF35SmallContextStoreLifecycle(t *testing.T) {
 	}
 	t.Logf("%d preset members after maintenance", presets)
 }
+
+// FuzzDF35SmallContext stages arbitrary small-record batches through the
+// automatic context and decodes every staged record back from the pack file.
+func FuzzDF35SmallContext(f *testing.F) {
+	f.Add([]byte(`{"name":"a","version":"1.0.0","description":"x y z"}`), uint8(80), uint8(7))
+	f.Add(bytes.Repeat([]byte{0}, 300), uint8(64), uint8(0))
+	f.Add(genRandomBytes(35, 2048), uint8(120), uint8(255))
+	l := newAuthLab(f)
+	f.Fuzz(func(t *testing.T, seed []byte, count, salt uint8) {
+		if len(seed) == 0 || len(seed) > 3000 {
+			return
+		}
+		var recs [][]byte
+		for i := range int(count) + smallContextMinRecords/2 {
+			r := append(bytes.Clone(seed[i%len(seed):]), seed[:i%len(seed)]...)
+			r = append(r, byte(i), byte(i>>8), salt)
+			if i%5 == 0 {
+				r = append(r, seed...)
+			}
+			recs = append(recs, r)
+		}
+		batch, read := df35Batch(recs)
+		staged, entries, err := l.s.stagePack(tierHot, batch, read, func(_ compactCandidate, err error) error { return err }, newPackCompressor())
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer os.Remove(staged)
+		pf, err := os.Open(staged)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer pf.Close()
+		st, _ := pf.Stat()
+		layout, _, err := readPackLayout(pf, st.Size())
+		if err != nil {
+			t.Fatalf("staged pack layout: %v", err)
+		}
+		dicts := fileDictFunc(pf, layout)
+		members := 0
+		for _, e := range layout {
+			if isPackDict(e.codec) {
+				continue
+			}
+			payload := make([]byte, e.stored)
+			if _, err := pf.ReadAt(payload, int64(e.off)); err != nil {
+				t.Fatal(err)
+			}
+			got, err := decodePackPayloadD(e.codec, payload, e.logical, e.sha, nil, dicts, true)
+			if err != nil {
+				t.Fatalf("record %x: %v", e.sha[:4], err)
+			}
+			if want, _ := read(e.sha); !bytes.Equal(got, want) {
+				t.Fatalf("record %x decoded differently", e.sha[:4])
+			}
+			members++
+		}
+		if members != len(batch) || len(entries) != len(layout) {
+			t.Fatalf("%d of %d records staged", members, len(batch))
+		}
+	})
+}
