@@ -1,7 +1,7 @@
 # ZeroS3 Dot research state
 
-- Status: MA30 CLOSED. Next LR20, literature and exact experiments on verified reader copy/ownership costs and bounded handoff.
-- MA30: two request-cache contract fixes, byte-exact sparse CAR range engine, reduced raw buffer copying, a virtual-only alternative and honest SQLite/whole-latency controls. Proof and tested patches are in MA30.
-- DF33 0905867a182544959692acbef8fc6bce9179aab8 remains the qualifying source pin, closure 9fc385045f5b954d3e990c5c774d210deb470823. LR19 close 88f8950656fe1fe7abbf5f4fab4d9be46b335051.
-- Read-only upstream: DF34 60d446f active on targeted race, not a qualified new pin; Duet 4e8644d closed F19. Main unchanged.
-- Continue to publish only on audit/dot using the established connector identity.
+- Status: ACTIVE LR20, verified response-buffer ownership, backpressure and handoff.
+- Opened 2026-12-04T11:58:03+00:00; lease expires 2026-12-04T12:43:03+00:00. Last closed MA30 1a1a082ce2d3935222e3c0b30e526afe137a7310.
+- DF33 qualifying source 0905867a182544959692acbef8fc6bce9179aab8. Initial experimental incumbent is the byte-exact MA29 + LR19 + selective-MA30 stack, engine SHA-256 7d4e9b8e6ec5ee4d4061332316ddb9874d5e6621bda37c14d59b7696ddd26842.
+- Compare actual stream piece allocation with expected range-sized buffers, bounded opt-in recycle and short acknowledgment handoff controls without weakening verification, first-byte fallback, content lifetime or cancellation. Do not treat NVM/NIC hardware results as portable.
+- Publish only to audit/dot through the established connector identity.
