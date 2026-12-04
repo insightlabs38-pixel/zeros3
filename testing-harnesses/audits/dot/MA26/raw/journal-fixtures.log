@@ -1,0 +1,21 @@
+=== RUN   TestMA26PersistJournals
+=== RUN   TestMA26PersistJournals/64/false
+    ma26_test.go:233: FIXTURE,64,false,6648,64,d86e6550278b1fef106e0f3ea19c761aed081e6a047a149cf914fab60d1b7948
+=== RUN   TestMA26PersistJournals/64/true
+    ma26_test.go:233: FIXTURE,64,true,14888,64,98c8a269df03537aaed866cd48bd22830d399f037fcd76097c4c5758c075be96
+=== RUN   TestMA26PersistJournals/1024/false
+    ma26_test.go:233: FIXTURE,1024,false,106373,1024,b3cc0605659e4835d2c78dfaa590f4b5c7677700b988f6e487cd2ddc6f228cf8
+=== RUN   TestMA26PersistJournals/1024/true
+    ma26_test.go:233: FIXTURE,1024,true,237499,1024,fd04ce73acc5cd4f9f317c6a09009edf79fc43cd3579156c1d36b20e1ae1dc56
+=== RUN   TestMA26PersistJournals/8192/false
+    ma26_test.go:233: FIXTURE,8192,false,851057,8192,1755768f3a2c0b2cdaacb523456c277d7c8c338c14fd1bad5191024bbb04179f
+=== RUN   TestMA26PersistJournals/8192/true
+    ma26_test.go:233: FIXTURE,8192,true,1899659,8192,3783100a22634fadf3167bb6dbcf77874d2ab9aa2f4e7bd56d438fec99d46725
+--- PASS: TestMA26PersistJournals (13.18s)
+    --- PASS: TestMA26PersistJournals/64/false (0.28s)
+    --- PASS: TestMA26PersistJournals/64/true (0.09s)
+    --- PASS: TestMA26PersistJournals/1024/false (0.68s)
+    --- PASS: TestMA26PersistJournals/1024/true (0.65s)
+    --- PASS: TestMA26PersistJournals/8192/false (5.79s)
+    --- PASS: TestMA26PersistJournals/8192/true (5.69s)
+PASS

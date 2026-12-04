@@ -1,0 +1,77 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -43088,15 +43088,11 @@
+ // in the catalog fails the whole listing rather than silently omitting
+ // it.
+ func (srv *Server) handleSnapshotList(w http.ResponseWriter) {
+-	descs, err := srv.store.listSnapshots()
++	summaries, err := srv.store.listSnapshotSummaries()
+ 	if err != nil {
+ 		writeSyncError(w, http.StatusInternalServerError, "SnapshotCorrupt", err.Error())
+ 		return
+ 	}
+-	summaries := make([]snapshotSummary, len(descs))
+-	for i, d := range descs {
+-		summaries[i] = summarizeSnapshot(d)
+-	}
+ 	writeSyncJSON(w, http.StatusOK, snapshotListResponse{Snapshots: summaries})
+ }
+ 
+@@ -50371,13 +50367,22 @@
+ }
+ 
+ func (s *Store) scanSnapshotsWithPages(notePage func([32]byte)) (valid []snapshotDescriptorV1, issues []VerifyIssue) {
++	issues = s.visitSnapshots(notePage, func(d snapshotDescriptorV1) { valid = append(valid, d) })
++	sort.Slice(valid, func(i, j int) bool { return valid[i].SnapshotID < valid[j].SnapshotID })
++	return valid, issues
++}
++
++// Each descriptor passes the ordinary complete native proof before its
++// results are handed to the caller. A summary-only caller can release
++// the rows before loading the next descriptor.
++func (s *Store) visitSnapshots(notePage func([32]byte), emit func(snapshotDescriptorV1)) (issues []VerifyIssue) {
+ 	dir := filepath.Join(s.root, "snapshots")
+ 	ents, err := os.ReadDir(dir)
+ 	if err != nil {
+ 		if os.IsNotExist(err) {
+-			return nil, nil
++			return nil
+ 		}
+-		return nil, []VerifyIssue{{Kind: "invalid", Subject: "snapshots/", Detail: err.Error()}}
++		return []VerifyIssue{{Kind: "invalid", Subject: "snapshots/", Detail: err.Error()}}
+ 	}
+ 	for _, e := range ents {
+ 		if e.IsDir() {
+@@ -50404,10 +50409,9 @@
+ 			issues = append(issues, VerifyIssue{Kind: "corrupt", Subject: "snapshot:" + id, Detail: "descriptor's snapshot_id does not match its own file name"})
+ 			continue
+ 		}
+-		valid = append(valid, d)
++		emit(d)
+ 	}
+-	sort.Slice(valid, func(i, j int) bool { return valid[i].SnapshotID < valid[j].SnapshotID })
+-	return valid, issues
++	return issues
+ }
+ 
+ type snapshotPagesGCReport struct {
+@@ -50510,6 +50514,19 @@
+ // descriptor endpoint, is intentionally NOT built on this: an operator
+ // who already knows a specific, healthy snapshot's ID can still show/
+ // restore it even while a different snapshot elsewhere is corrupt.
++func (s *Store) listSnapshotSummaries() ([]snapshotSummary, error) {
++	s.snapshotMu.RLock()
++	defer s.snapshotMu.RUnlock()
++	out := make([]snapshotSummary, 0)
++	issues := s.visitSnapshots(nil, func(d snapshotDescriptorV1) { out = append(out, summarizeSnapshot(d)) })
++	if len(issues) > 0 {
++		iss := issues[0]
++		return nil, fmt.Errorf("%w: %s: %s (and %d more issue(s))", errSnapshotCorrupt, iss.Subject, iss.Detail, len(issues)-1)
++	}
++	sort.Slice(out, func(i, j int) bool { return out[i].SnapshotID < out[j].SnapshotID })
++	return out, nil
++}
++
+ func (s *Store) listSnapshots() ([]snapshotDescriptorV1, error) {
+ 	s.snapshotMu.RLock()
+ 	defer s.snapshotMu.RUnlock()

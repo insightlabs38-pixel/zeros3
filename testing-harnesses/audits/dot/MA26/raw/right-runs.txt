@@ -1,0 +1,60 @@
+
+== raw/right.1.right ==
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA26JournalInspect/64/false-2         	    1471	     44167 ns/op	   68973 B/op	      53 allocs/op
+BenchmarkMA26JournalInspect/64/true-2          	    1261	     58498 ns/op	   73164 B/op	      47 allocs/op
+BenchmarkMA26JournalInspect/1024/false-2       	     421	    166350 ns/op	  168827 B/op	      53 allocs/op
+BenchmarkMA26JournalInspect/1024/true-2        	     126	    563108 ns/op	  294436 B/op	      47 allocs/op
+BenchmarkMA26JournalInspect/8192/false-2       	      55	   1233170 ns/op	  915486 B/op	      56 allocs/op
+BenchmarkMA26JournalInspect/8192/true-2        	      15	   4362148 ns/op	 1107588 B/op	      51 allocs/op
+PASS
+
+== raw/right.2.right ==
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA26JournalInspect/64/false-2         	    1894	     35999 ns/op	   68969 B/op	      53 allocs/op
+BenchmarkMA26JournalInspect/64/true-2          	    1276	     58788 ns/op	   73173 B/op	      47 allocs/op
+BenchmarkMA26JournalInspect/1024/false-2       	     375	    178199 ns/op	  168844 B/op	      53 allocs/op
+BenchmarkMA26JournalInspect/1024/true-2        	     123	    570766 ns/op	  294564 B/op	      47 allocs/op
+BenchmarkMA26JournalInspect/8192/false-2       	      60	   1181828 ns/op	  915662 B/op	      55 allocs/op
+BenchmarkMA26JournalInspect/8192/true-2        	      14	   4475687 ns/op	 1106218 B/op	      49 allocs/op
+PASS
+
+== raw/right.3.right ==
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA26JournalInspect/64/false-2         	    1797	     37809 ns/op	   68930 B/op	      53 allocs/op
+BenchmarkMA26JournalInspect/64/true-2          	    1327	     56044 ns/op	   73187 B/op	      47 allocs/op
+BenchmarkMA26JournalInspect/1024/false-2       	     417	    166897 ns/op	  168802 B/op	      53 allocs/op
+BenchmarkMA26JournalInspect/1024/true-2        	     126	    589245 ns/op	  294601 B/op	      47 allocs/op
+BenchmarkMA26JournalInspect/8192/false-2       	      62	   1128126 ns/op	  915774 B/op	      55 allocs/op
+BenchmarkMA26JournalInspect/8192/true-2        	      12	   5266296 ns/op	 1107227 B/op	      50 allocs/op
+PASS
+
+== raw/right.4.right ==
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA26JournalInspect/64/false-2         	     769	     78595 ns/op	   68978 B/op	      53 allocs/op
+BenchmarkMA26JournalInspect/64/true-2          	    1167	     62743 ns/op	   73169 B/op	      47 allocs/op
+BenchmarkMA26JournalInspect/1024/false-2       	     410	    159092 ns/op	  168844 B/op	      53 allocs/op
+BenchmarkMA26JournalInspect/1024/true-2        	     133	    534113 ns/op	  294510 B/op	      47 allocs/op
+BenchmarkMA26JournalInspect/8192/false-2       	      52	   1340422 ns/op	  915104 B/op	      54 allocs/op
+BenchmarkMA26JournalInspect/8192/true-2        	      14	   4664882 ns/op	 1106974 B/op	      50 allocs/op
+PASS
+
+== raw/right.5.right ==
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA26JournalInspect/64/false-2         	    1990	     34994 ns/op	   69145 B/op	      54 allocs/op
+BenchmarkMA26JournalInspect/64/true-2          	    1236	     63105 ns/op	   73173 B/op	      47 allocs/op
+BenchmarkMA26JournalInspect/1024/false-2       	     439	    160711 ns/op	  168787 B/op	      53 allocs/op
+BenchmarkMA26JournalInspect/1024/true-2        	     121	    582460 ns/op	  294628 B/op	      49 allocs/op
+BenchmarkMA26JournalInspect/8192/false-2       	      55	   1305236 ns/op	  915489 B/op	      55 allocs/op
+BenchmarkMA26JournalInspect/8192/true-2        	      13	   5131894 ns/op	 1107508 B/op	      51 allocs/op
+PASS

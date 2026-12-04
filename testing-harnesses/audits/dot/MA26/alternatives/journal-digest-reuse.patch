@@ -1,0 +1,68 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -52006,6 +52006,22 @@
+ 
+ // inspectJournal scans the store's journal and checks every checkpoint file's
+ // binding to it, changing nothing.
++type inspectJournalDigest struct {
++	base       io.ReaderAt
++	until, pos int64
++	h          hash.Hash
++}
++
++func (d *inspectJournalDigest) ReadAt(p []byte, off int64) (int, error) {
++	n, e := d.base.ReadAt(p, off)
++	end := min(off+int64(n), d.until)
++	if off <= d.pos && end > d.pos {
++		d.h.Write(p[d.pos-off : end-off])
++		d.pos = end
++	}
++	return n, e
++}
++
+ func inspectJournal(root string) (*journalReport, error) {
+ 	format, err := readStoreFormat(root)
+ 	if err != nil {
+@@ -52023,27 +52039,35 @@
+ 	}
+ 	rep := &journalReport{Store: root, Journal: path, Bytes: st.Size()}
+ 	h := sha256.New()
+-	if _, err := io.Copy(h, io.NewSectionReader(f, 0, st.Size())); err != nil {
+-		return nil, err
+-	}
+-	rep.SHA256 = hex.EncodeToString(h.Sum(nil))
++	tracker := &inspectJournalDigest{base: f, until: st.Size(), h: h}
++	var inspectReader io.ReaderAt = tracker
+ 	grouped := slices.Contains(format.Features, journalGroupFeature)
+ 	var sc journalScan
+ 	if grouped {
+-		id, _, headerErr := journalGroupHeader(f)
++		id, _, headerErr := journalGroupHeader(inspectReader)
+ 		if headerErr != nil {
+ 			return nil, headerErr
+ 		}
+ 		if id != format.StoreID {
+ 			return nil, errors.New("journal: grouped log belongs to another store")
+ 		}
+-		sc, _, _, err = scanJournalGroups(f, 0, st.Size(), 0, false, nil)
++		sc, _, _, err = scanJournalGroups(inspectReader, 0, st.Size(), 0, false, nil)
+ 	} else {
+-		sc, _, err = scanJournalRange(f, 0, st.Size(), 0, false, nil)
++		sc, _, err = scanJournalRange(inspectReader, 0, st.Size(), 0, false, nil)
+ 	}
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	if tracker.pos != st.Size() {
++		// A short/non-contiguous scan (including a diagnostic early
++		// stop) does not certify a whole-file hash. Retain the original
++		// bounded hash pass in that case.
++		h.Reset()
++		if _, e := io.Copy(h, io.NewSectionReader(f, 0, st.Size())); e != nil {
++			return nil, e
++		}
++	}
++	rep.SHA256 = hex.EncodeToString(h.Sum(nil))
+ 	rep.ValidFrames, rep.ValidEnd, rep.LastSeq, rep.Damage = sc.Frames, sc.ValidEnd, sc.LastSeq, sc.Damage
+ 	if d := sc.Damage; d != nil {
+ 		rep.Class, rep.Confidence = d.Class()

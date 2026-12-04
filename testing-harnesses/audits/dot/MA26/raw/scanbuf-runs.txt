@@ -1,0 +1,60 @@
+
+== raw/scanbuf.1.journal ==
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA26JournalInspect/64/false-2         	     246	    274123 ns/op	 1117968 B/op	      56 allocs/op
+BenchmarkMA26JournalInspect/64/true-2          	     265	    260991 ns/op	 1122791 B/op	      51 allocs/op
+BenchmarkMA26JournalInspect/1024/false-2       	     100	    636331 ns/op	 1217656 B/op	      56 allocs/op
+BenchmarkMA26JournalInspect/1024/true-2        	     100	    751201 ns/op	 1238608 B/op	      53 allocs/op
+BenchmarkMA26JournalInspect/8192/false-2       	      42	   1435302 ns/op	 1112828 B/op	      57 allocs/op
+BenchmarkMA26JournalInspect/8192/true-2        	      14	   4832437 ns/op	 1237354 B/op	      51 allocs/op
+PASS
+
+== raw/scanbuf.2.journal ==
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA26JournalInspect/64/false-2         	     265	    267882 ns/op	 1118807 B/op	      57 allocs/op
+BenchmarkMA26JournalInspect/64/true-2          	     350	    212634 ns/op	 1123257 B/op	      51 allocs/op
+BenchmarkMA26JournalInspect/1024/false-2       	     132	    470087 ns/op	 1217639 B/op	      56 allocs/op
+BenchmarkMA26JournalInspect/1024/true-2        	     100	    701371 ns/op	 1238821 B/op	      53 allocs/op
+BenchmarkMA26JournalInspect/8192/false-2       	      52	   1439446 ns/op	 1112568 B/op	      56 allocs/op
+BenchmarkMA26JournalInspect/8192/true-2        	      13	  21407367 ns/op	 1238644 B/op	      53 allocs/op
+PASS
+
+== raw/scanbuf.3.journal ==
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA26JournalInspect/64/false-2         	     332	    204076 ns/op	 1118426 B/op	      56 allocs/op
+BenchmarkMA26JournalInspect/64/true-2          	     248	    243976 ns/op	 1123358 B/op	      52 allocs/op
+BenchmarkMA26JournalInspect/1024/false-2       	     147	    444078 ns/op	 1217806 B/op	      56 allocs/op
+BenchmarkMA26JournalInspect/1024/true-2        	     100	    698882 ns/op	 1238449 B/op	      52 allocs/op
+BenchmarkMA26JournalInspect/8192/false-2       	      50	   1448863 ns/op	 1113059 B/op	      57 allocs/op
+BenchmarkMA26JournalInspect/8192/true-2        	      15	   4422794 ns/op	 1238724 B/op	      53 allocs/op
+PASS
+
+== raw/scanbuf.4.journal ==
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA26JournalInspect/64/false-2         	     326	    217018 ns/op	 1118681 B/op	      57 allocs/op
+BenchmarkMA26JournalInspect/64/true-2          	     342	    220735 ns/op	 1123512 B/op	      52 allocs/op
+BenchmarkMA26JournalInspect/1024/false-2       	     156	    423916 ns/op	 1217850 B/op	      56 allocs/op
+BenchmarkMA26JournalInspect/1024/true-2        	      86	    791593 ns/op	 1238198 B/op	      52 allocs/op
+BenchmarkMA26JournalInspect/8192/false-2       	      60	   1154415 ns/op	 1112535 B/op	      56 allocs/op
+BenchmarkMA26JournalInspect/8192/true-2        	      10	   6052964 ns/op	 1238187 B/op	      52 allocs/op
+PASS
+
+== raw/scanbuf.5.journal ==
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA26JournalInspect/64/false-2         	     314	    218217 ns/op	 1118361 B/op	      56 allocs/op
+BenchmarkMA26JournalInspect/64/true-2          	     298	    229661 ns/op	 1123030 B/op	      51 allocs/op
+BenchmarkMA26JournalInspect/1024/false-2       	     206	    357286 ns/op	 1217600 B/op	      56 allocs/op
+BenchmarkMA26JournalInspect/1024/true-2        	     100	    708551 ns/op	 1238805 B/op	      54 allocs/op
+BenchmarkMA26JournalInspect/8192/false-2       	      56	   1241808 ns/op	 1113023 B/op	      57 allocs/op
+BenchmarkMA26JournalInspect/8192/true-2        	      13	   4836039 ns/op	 1238644 B/op	      53 allocs/op
+PASS

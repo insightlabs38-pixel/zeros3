@@ -1,0 +1,20 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -50553,10 +50553,15 @@
+ 	s.snapshotMu.RLock()
+ 	defer s.snapshotMu.RUnlock()
+ 	path := s.snapshotPath(id)
+-	fi, err := os.Stat(path)
++	var fi os.FileInfo
+ 	var data []byte
++	in, err := os.Open(path)
+ 	if err == nil {
+-		data, err = readBoundedFile(path, maxSnapshotPayload+snapshotHeaderSize+4)
++		fi, err = in.Stat()
++		if err == nil {
++			data, err = io.ReadAll(io.LimitReader(in, maxSnapshotPayload+snapshotHeaderSize+5))
++		}
++		in.Close()
+ 	}
+ 	if err != nil {
+ 		if os.IsNotExist(err) {

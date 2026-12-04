@@ -1,0 +1,105 @@
+
+== raw/digest.1.snap ==
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA26SnapshotRead/64/false/false-2         	     352	    121556 ns/op	   68037 B/op	     335 allocs/op
+BenchmarkMA26SnapshotRead/64/false/true-2          	     424	    110296 ns/op	   67986 B/op	     335 allocs/op
+BenchmarkMA26SnapshotRead/64/true/false-2          	     457	    122843 ns/op	   82263 B/op	     514 allocs/op
+BenchmarkMA26SnapshotRead/64/true/true-2           	     409	    118959 ns/op	  101474 B/op	     514 allocs/op
+BenchmarkMA26SnapshotRead/1024/false/false-2       	      33	   1700862 ns/op	 1271713 B/op	    6197 allocs/op
+BenchmarkMA26SnapshotRead/1024/false/true-2        	      31	   1984755 ns/op	 1271464 B/op	    6197 allocs/op
+BenchmarkMA26SnapshotRead/1024/true/false-2        	      30	   2137394 ns/op	 1897053 B/op	    6682 allocs/op
+BenchmarkMA26SnapshotRead/1024/true/true-2         	      32	   2336079 ns/op	 2308904 B/op	    6684 allocs/op
+BenchmarkMA26SnapshotRead/8192/false/false-2       	       3	  13712191 ns/op	10977224 B/op	   49335 allocs/op
+BenchmarkMA26SnapshotRead/8192/false/true-2        	       1	 123201824 ns/op	10977224 B/op	   49335 allocs/op
+BenchmarkMA26SnapshotRead/8192/true/false-2        	       2	  28146886 ns/op	25098372 B/op	   52805 allocs/op
+BenchmarkMA26SnapshotRead/8192/true/true-2         	       2	  34345564 ns/op	27514996 B/op	   52805 allocs/op
+BenchmarkMA26Catalog/32-2                          	      90	    492813 ns/op	  335261 B/op	    2121 allocs/op
+BenchmarkMA26Catalog/128-2                         	      27	   1748179 ns/op	 1343381 B/op	    7624 allocs/op
+BenchmarkMA26Catalog/1024-2                        	       3	  18598171 ns/op	12169408 B/op	   53209 allocs/op
+PASS
+
+== raw/digest.2.snap ==
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA26SnapshotRead/64/false/false-2         	     412	    114371 ns/op	   67991 B/op	     335 allocs/op
+BenchmarkMA26SnapshotRead/64/false/true-2          	     435	    111133 ns/op	   67910 B/op	     335 allocs/op
+BenchmarkMA26SnapshotRead/64/true/false-2          	     398	    111520 ns/op	   84446 B/op	     516 allocs/op
+BenchmarkMA26SnapshotRead/64/true/true-2           	     376	    115387 ns/op	  103640 B/op	     516 allocs/op
+BenchmarkMA26SnapshotRead/1024/false/false-2       	      27	   1696652 ns/op	 1271355 B/op	    6197 allocs/op
+BenchmarkMA26SnapshotRead/1024/false/true-2        	      27	   1665689 ns/op	 1271575 B/op	    6198 allocs/op
+BenchmarkMA26SnapshotRead/1024/true/false-2        	      21	   2170086 ns/op	 2061869 B/op	    6661 allocs/op
+BenchmarkMA26SnapshotRead/1024/true/true-2         	      21	   2257547 ns/op	 2732062 B/op	    6670 allocs/op
+BenchmarkMA26SnapshotRead/8192/false/false-2       	       3	  13659516 ns/op	10977192 B/op	   49335 allocs/op
+BenchmarkMA26SnapshotRead/8192/false/true-2        	       3	  15406373 ns/op	10975378 B/op	   49332 allocs/op
+BenchmarkMA26SnapshotRead/8192/true/false-2        	       2	  20438250 ns/op	25114396 B/op	   52894 allocs/op
+BenchmarkMA26SnapshotRead/8192/true/true-2         	       2	  23097408 ns/op	20858976 B/op	   52873 allocs/op
+BenchmarkMA26Catalog/32-2                          	     106	    472854 ns/op	  335944 B/op	    2121 allocs/op
+BenchmarkMA26Catalog/128-2                         	      34	   1562210 ns/op	 1338024 B/op	    7646 allocs/op
+BenchmarkMA26Catalog/1024-2                        	       3	  13533546 ns/op	12161024 B/op	   53337 allocs/op
+PASS
+
+== raw/digest.3.snap ==
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA26SnapshotRead/64/false/false-2         	     357	    112778 ns/op	   67951 B/op	     335 allocs/op
+BenchmarkMA26SnapshotRead/64/false/true-2          	     502	    105758 ns/op	   67985 B/op	     335 allocs/op
+BenchmarkMA26SnapshotRead/64/true/false-2          	     406	    122304 ns/op	   82565 B/op	     514 allocs/op
+BenchmarkMA26SnapshotRead/64/true/true-2           	     416	    115822 ns/op	  102033 B/op	     514 allocs/op
+BenchmarkMA26SnapshotRead/1024/false/false-2       	      26	   1794730 ns/op	 1271988 B/op	    6198 allocs/op
+BenchmarkMA26SnapshotRead/1024/false/true-2        	      34	   1838095 ns/op	 1271367 B/op	    6197 allocs/op
+BenchmarkMA26SnapshotRead/1024/true/false-2        	      39	   1808940 ns/op	 1879401 B/op	    6658 allocs/op
+BenchmarkMA26SnapshotRead/1024/true/true-2         	      34	   2253869 ns/op	 2310000 B/op	    6663 allocs/op
+BenchmarkMA26SnapshotRead/8192/false/false-2       	       3	  13389138 ns/op	10975429 B/op	   49332 allocs/op
+BenchmarkMA26SnapshotRead/8192/false/true-2        	       3	  13514047 ns/op	10975429 B/op	   49332 allocs/op
+BenchmarkMA26SnapshotRead/8192/true/false-2        	       2	  22191640 ns/op	25098332 B/op	   52820 allocs/op
+BenchmarkMA26SnapshotRead/8192/true/true-2         	       2	  26813686 ns/op	27514956 B/op	   52820 allocs/op
+BenchmarkMA26Catalog/32-2                          	     100	    440350 ns/op	  334458 B/op	    2120 allocs/op
+BenchmarkMA26Catalog/128-2                         	      36	   1766344 ns/op	 1341108 B/op	    7630 allocs/op
+BenchmarkMA26Catalog/1024-2                        	       3	  17329585 ns/op	12177904 B/op	   53326 allocs/op
+PASS
+
+== raw/digest.4.snap ==
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA26SnapshotRead/64/false/false-2         	     276	    158061 ns/op	   68043 B/op	     336 allocs/op
+BenchmarkMA26SnapshotRead/64/false/true-2          	     348	    146063 ns/op	   67959 B/op	     335 allocs/op
+BenchmarkMA26SnapshotRead/64/true/false-2          	     358	    145193 ns/op	   83224 B/op	     516 allocs/op
+BenchmarkMA26SnapshotRead/64/true/true-2           	     416	    639294 ns/op	  103514 B/op	     516 allocs/op
+BenchmarkMA26SnapshotRead/1024/false/false-2       	       8	   5260804 ns/op	 1271944 B/op	    6198 allocs/op
+BenchmarkMA26SnapshotRead/1024/false/true-2        	      28	   4533402 ns/op	 1271736 B/op	    6198 allocs/op
+BenchmarkMA26SnapshotRead/1024/true/false-2        	      22	   5016013 ns/op	 2108130 B/op	    6703 allocs/op
+BenchmarkMA26SnapshotRead/1024/true/true-2         	      14	   6303045 ns/op	 2190704 B/op	    6698 allocs/op
+BenchmarkMA26SnapshotRead/8192/false/false-2       	       2	  21354324 ns/op	10977224 B/op	   49335 allocs/op
+BenchmarkMA26SnapshotRead/8192/false/true-2        	       3	  17178666 ns/op	10973610 B/op	   49329 allocs/op
+BenchmarkMA26SnapshotRead/8192/true/false-2        	       2	  40393558 ns/op	25091616 B/op	   52823 allocs/op
+BenchmarkMA26SnapshotRead/8192/true/true-2         	       1	  48700995 ns/op	27508104 B/op	   52822 allocs/op
+BenchmarkMA26Catalog/32-2                          	      86	    562797 ns/op	  334435 B/op	    2120 allocs/op
+BenchmarkMA26Catalog/128-2                         	      32	   1813513 ns/op	 1344216 B/op	    7503 allocs/op
+BenchmarkMA26Catalog/1024-2                        	       4	  12269975 ns/op	11829198 B/op	   53504 allocs/op
+PASS
+
+== raw/digest.5.snap ==
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA26SnapshotRead/64/false/false-2         	     398	    109800 ns/op	   68026 B/op	     335 allocs/op
+BenchmarkMA26SnapshotRead/64/false/true-2          	     444	    106275 ns/op	   68005 B/op	     335 allocs/op
+BenchmarkMA26SnapshotRead/64/true/false-2          	     496	     94901 ns/op	   82169 B/op	     490 allocs/op
+BenchmarkMA26SnapshotRead/64/true/true-2           	     428	    100284 ns/op	  101378 B/op	     490 allocs/op
+BenchmarkMA26SnapshotRead/1024/false/false-2       	      33	   1525908 ns/op	 1270720 B/op	    6196 allocs/op
+BenchmarkMA26SnapshotRead/1024/false/true-2        	      38	   1656420 ns/op	 1271446 B/op	    6197 allocs/op
+BenchmarkMA26SnapshotRead/1024/true/false-2        	      33	   2209927 ns/op	 2076375 B/op	    6700 allocs/op
+BenchmarkMA26SnapshotRead/1024/true/true-2         	      38	   2129965 ns/op	 2362411 B/op	    6700 allocs/op
+BenchmarkMA26SnapshotRead/8192/false/false-2       	       3	  15336240 ns/op	10977136 B/op	   49334 allocs/op
+BenchmarkMA26SnapshotRead/8192/false/true-2        	       3	  14616985 ns/op	10975373 B/op	   49331 allocs/op
+BenchmarkMA26SnapshotRead/8192/true/false-2        	       3	  13909781 ns/op	16226274 B/op	   52950 allocs/op
+BenchmarkMA26SnapshotRead/8192/true/true-2         	       3	  21538071 ns/op	18642986 B/op	   52950 allocs/op
+BenchmarkMA26Catalog/32-2                          	      91	    489316 ns/op	  336001 B/op	    2121 allocs/op
+BenchmarkMA26Catalog/128-2                         	      26	   1693227 ns/op	 1328696 B/op	    7614 allocs/op
+BenchmarkMA26Catalog/1024-2                        	       4	  11843674 ns/op	11780968 B/op	   53354 allocs/op
+PASS

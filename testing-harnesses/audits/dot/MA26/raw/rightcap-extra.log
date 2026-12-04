@@ -1,0 +1,86 @@
+=== RUN   TestMA26SnapshotExact
+=== RUN   TestMA26SnapshotExact/false/0
+    ma26_test.go:91: IDENTITY,false,0,198,1234f51cc48323c25d74e3f257e999ce07c9af4dd012c77f30c675a5a1e4e485
+    ma26_test.go:91: IDENTITY,false,0,198,f4e593113883ff76cda642c3743a51e57b663b3882ee724572218d585b687e2e
+=== RUN   TestMA26SnapshotExact/false/1
+    ma26_test.go:91: IDENTITY,false,1,499,a7b855634129a20dc8376d4a0be999e1e599b1b3c8ea869bdb404b10085c8448
+    ma26_test.go:91: IDENTITY,false,1,499,4fb7f6c3135b6ed3fd162302822eeba52d894d2f82015a37579cacce8b6f5e03
+=== RUN   TestMA26SnapshotExact/false/64
+    ma26_test.go:91: IDENTITY,false,64,23078,bb006585d210710f7ae9b20fd6e3075102c3c07544e34e7752dae03365111a74
+    ma26_test.go:91: IDENTITY,false,64,23078,a60ba589bf06e66644b139ec2bc0c9b1e00fc1ad7eb776051952ee0f0ab07544
+=== RUN   TestMA26SnapshotExact/false/512
+    ma26_test.go:91: IDENTITY,false,512,183701,496be3f0239ba4e2a5c295fbcefb173f0230b6070330f75edc299bb56bf353a2
+    ma26_test.go:91: IDENTITY,false,512,183701,747362821236de018d4f2ca74fe8fd96efedc402ded4ea2efd31f3042be7c0fb
+=== RUN   TestMA26SnapshotExact/false/4096
+    ma26_test.go:91: IDENTITY,false,4096,1472007,2a10649968f8c8370008d897acc693f0f2af2dc7d5b9ef797712b0fdee026ee7
+    ma26_test.go:91: IDENTITY,false,4096,1472007,815dee194a8af124200f50f735ebc24ee302a36b30d9bea7c7953f02881ac192
+=== RUN   TestMA26SnapshotExact/true/0
+    ma26_test.go:91: IDENTITY,true,0,198,1234f51cc48323c25d74e3f257e999ce07c9af4dd012c77f30c675a5a1e4e485
+    ma26_test.go:91: IDENTITY,true,0,198,f4e593113883ff76cda642c3743a51e57b663b3882ee724572218d585b687e2e
+=== RUN   TestMA26SnapshotExact/true/1
+    ma26_test.go:91: IDENTITY,true,1,499,a7b855634129a20dc8376d4a0be999e1e599b1b3c8ea869bdb404b10085c8448
+    ma26_test.go:91: IDENTITY,true,1,499,4fb7f6c3135b6ed3fd162302822eeba52d894d2f82015a37579cacce8b6f5e03
+=== RUN   TestMA26SnapshotExact/true/64
+    ma26_test.go:91: IDENTITY,true,64,23078,bb006585d210710f7ae9b20fd6e3075102c3c07544e34e7752dae03365111a74
+    ma26_test.go:91: IDENTITY,true,64,23078,a60ba589bf06e66644b139ec2bc0c9b1e00fc1ad7eb776051952ee0f0ab07544
+=== RUN   TestMA26SnapshotExact/true/512
+    ma26_test.go:91: IDENTITY,true,512,183701,496be3f0239ba4e2a5c295fbcefb173f0230b6070330f75edc299bb56bf353a2
+    ma26_test.go:91: IDENTITY,true,512,183701,747362821236de018d4f2ca74fe8fd96efedc402ded4ea2efd31f3042be7c0fb
+=== RUN   TestMA26SnapshotExact/true/4096
+    ma26_test.go:91: IDENTITY,true,4096,1472007,2a10649968f8c8370008d897acc693f0f2af2dc7d5b9ef797712b0fdee026ee7
+    ma26_test.go:91: IDENTITY,true,4096,1472007,815dee194a8af124200f50f735ebc24ee302a36b30d9bea7c7953f02881ac192
+--- PASS: TestMA26SnapshotExact (0.65s)
+    --- PASS: TestMA26SnapshotExact/false/0 (0.00s)
+    --- PASS: TestMA26SnapshotExact/false/1 (0.00s)
+    --- PASS: TestMA26SnapshotExact/false/64 (0.00s)
+    --- PASS: TestMA26SnapshotExact/false/512 (0.01s)
+    --- PASS: TestMA26SnapshotExact/false/4096 (0.41s)
+    --- PASS: TestMA26SnapshotExact/true/0 (0.00s)
+    --- PASS: TestMA26SnapshotExact/true/1 (0.00s)
+    --- PASS: TestMA26SnapshotExact/true/64 (0.00s)
+    --- PASS: TestMA26SnapshotExact/true/512 (0.02s)
+    --- PASS: TestMA26SnapshotExact/true/4096 (0.19s)
+=== RUN   TestMA26JournalExact
+=== RUN   TestMA26JournalExact/0/false
+    ma26_test.go:174: JOURNAL,false,0,0,0,0,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+=== RUN   TestMA26JournalExact/0/true
+    ma26_test.go:174: JOURNAL,true,0,0,48,48,ee097862722ba1b41a9a458c64a03dad0a8bf308ba1adcc84540fe4910134b04
+=== RUN   TestMA26JournalExact/128/false
+    ma26_test.go:174: JOURNAL,false,128,128,13300,13300,ace13d91e0a4a9af0655973cc080998d2a711967c7c3d08de0d6e0ba4d57e0b5
+=== RUN   TestMA26JournalExact/128/true
+    ma26_test.go:174: JOURNAL,true,128,128,29729,29729,ee568a91aaab610b405ed77e060386cdb11bb805caa6ad2bf72a6a9239e4a8a9
+=== RUN   TestMA26JournalExact/1024/false
+    ma26_test.go:174: JOURNAL,false,1024,1024,106379,106379,56bc1669eb35a4b92c53ec0033104cda8487b6e7a2ebc567165ba6df37d10064
+=== RUN   TestMA26JournalExact/1024/true
+    ma26_test.go:174: JOURNAL,true,1024,1024,237498,237498,bd2ac782a5b6a24899925d33bbb3f44238d068692f4d65bfd15f9c16f0dc0cb6
+=== RUN   TestMA26JournalExact/4096/false
+    ma26_test.go:174: JOURNAL,false,4096,4096,425512,425512,498b003c749004a87ecb8daab10b49692284728a24c15d5cb2a0845503ac25a2
+=== RUN   TestMA26JournalExact/4096/true
+    ma26_test.go:174: JOURNAL,true,4096,4096,949881,949881,82795fbbe644f474a485e3a6d4bf2e1504ea0f7a342fb02132621d8828e8c96e
+--- PASS: TestMA26JournalExact (0.05s)
+    --- PASS: TestMA26JournalExact/0/false (0.00s)
+    --- PASS: TestMA26JournalExact/0/true (0.00s)
+    --- PASS: TestMA26JournalExact/128/false (0.00s)
+    --- PASS: TestMA26JournalExact/128/true (0.00s)
+    --- PASS: TestMA26JournalExact/1024/false (0.00s)
+    --- PASS: TestMA26JournalExact/1024/true (0.01s)
+    --- PASS: TestMA26JournalExact/4096/false (0.02s)
+    --- PASS: TestMA26JournalExact/4096/true (0.02s)
+=== RUN   TestMA26SignedCatalog
+=== RUN   TestMA26SignedCatalog/0
+    ma26_http_test.go:38: CATALOG,0,16,6a4389c5f63920b03b2a4e70118c9f376786d6ff5ba3f73c4570f0440ab770ad
+=== RUN   TestMA26SignedCatalog/4
+    ma26_http_test.go:38: CATALOG,4,755,27237c14ac2d3eaff8cab8b7b017c2d7ce84d5e08e1bf8703fc64f0d5bcec122
+=== RUN   TestMA26SignedCatalog/12
+    ma26_http_test.go:38: CATALOG,12,2235,0dc3ec41d6cae91ed9157a66c14ee1b7fe6a7f946545db1c6c65c957bd84f6fc
+--- PASS: TestMA26SignedCatalog (0.02s)
+    --- PASS: TestMA26SignedCatalog/0 (0.00s)
+    --- PASS: TestMA26SignedCatalog/4 (0.01s)
+    --- PASS: TestMA26SignedCatalog/12 (0.01s)
+=== RUN   TestMA26LiveAppendReceipt
+=== RUN   TestMA26LiveAppendReceipt/false
+=== RUN   TestMA26LiveAppendReceipt/true
+--- PASS: TestMA26LiveAppendReceipt (0.01s)
+    --- PASS: TestMA26LiveAppendReceipt/false (0.00s)
+    --- PASS: TestMA26LiveAppendReceipt/true (0.01s)
+PASS

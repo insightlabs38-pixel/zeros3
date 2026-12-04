@@ -1,0 +1,26 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -50553,10 +50553,21 @@
+ 	s.snapshotMu.RLock()
+ 	defer s.snapshotMu.RUnlock()
+ 	path := s.snapshotPath(id)
+-	fi, err := os.Stat(path)
++	var fi os.FileInfo
+ 	var data []byte
++	in, err := os.Open(path)
+ 	if err == nil {
+-		data, err = readBoundedFile(path, maxSnapshotPayload+snapshotHeaderSize+4)
++		fi, err = in.Stat()
++		if err == nil {
++			const limit = maxSnapshotPayload + snapshotHeaderSize + 4
++			var buf bytes.Buffer
++			if n := fi.Size(); n >= 0 && n <= limit {
++				buf.Grow(int(n) + 512)
++			}
++			_, err = buf.ReadFrom(io.LimitReader(in, limit+1))
++			data = buf.Bytes()
++		}
++		in.Close()
+ 	}
+ 	if err != nil {
+ 		if os.IsNotExist(err) {

@@ -8,10 +8,13 @@ for arm in "$@";do
  case "$arm" in
  stock) flags=stock;;
  digest) flags=digest;;
+ digestwriter) flags=digestwriter;;
  stat) flags=statio;;
  bounds) flags=boundio;;
  scanbuf) flags=scanbuf;;
  scanonce) flags=scanonce;;
+ right) flags=right;;
+ rightcap) flags=rightcap;;
  all) flags=digest,boundio,scanbuf,scanonce;;
  esac
  mkdir -p "$arm"

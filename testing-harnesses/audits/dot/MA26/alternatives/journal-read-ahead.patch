@@ -1,0 +1,65 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -52006,6 +52006,37 @@
+ 
+ // inspectJournal scans the store's journal and checks every checkpoint file's
+ // binding to it, changing nothing.
++type inspectJournalReadAhead struct {
++	source  io.ReaderAt
++	end, at int64
++	buf     []byte
++}
++
++func (r *inspectJournalReadAhead) ReadAt(out []byte, off int64) (int, error) {
++	const maxBlock = 128 << 10
++	if len(out) == 0 || off < 0 || off >= r.end || len(out) > maxBlock {
++		return r.source.ReadAt(out, off)
++	}
++	if off >= r.at && off+int64(len(out)) <= r.at+int64(len(r.buf)) {
++		copy(out, r.buf[off-r.at:])
++		return len(out), nil
++	}
++	want := int(min(int64(maxBlock), r.end-off))
++	if cap(r.buf) < want {
++		r.buf = make([]byte, want)
++	}
++	r.buf = r.buf[:want]
++	n, e := r.source.ReadAt(r.buf, off)
++	r.at, r.buf = off, r.buf[:n]
++	k := copy(out, r.buf)
++	if k == len(out) {
++		return k, nil
++	}
++	if e == nil {
++		e = io.EOF
++	}
++	return k, e
++}
+ func inspectJournal(root string) (*journalReport, error) {
+ 	format, err := readStoreFormat(root)
+ 	if err != nil {
+@@ -52027,19 +52058,21 @@
+ 		return nil, err
+ 	}
+ 	rep.SHA256 = hex.EncodeToString(h.Sum(nil))
++	var inspectReader io.ReaderAt = f
++	inspectReader = &inspectJournalReadAhead{source: inspectReader, end: st.Size()}
+ 	grouped := slices.Contains(format.Features, journalGroupFeature)
+ 	var sc journalScan
+ 	if grouped {
+-		id, _, headerErr := journalGroupHeader(f)
++		id, _, headerErr := journalGroupHeader(inspectReader)
+ 		if headerErr != nil {
+ 			return nil, headerErr
+ 		}
+ 		if id != format.StoreID {
+ 			return nil, errors.New("journal: grouped log belongs to another store")
+ 		}
+-		sc, _, _, err = scanJournalGroups(f, 0, st.Size(), 0, false, nil)
++		sc, _, _, err = scanJournalGroups(inspectReader, 0, st.Size(), 0, false, nil)
+ 	} else {
+-		sc, _, err = scanJournalRange(f, 0, st.Size(), 0, false, nil)
++		sc, _, err = scanJournalRange(inspectReader, 0, st.Size(), 0, false, nil)
+ 	}
+ 	if err != nil {
+ 		return nil, err

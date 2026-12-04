@@ -1,0 +1,55 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -15211,6 +15211,10 @@
+ }
+ 
+ func scanJournalGroups(f io.ReaderAt, start, end int64, seq uint64, keep bool, apply func(journalRecord) error) (journalScan, journalGroupPos, error, error) {
++	return scanJournalGroupsSized(f, start, end, seq, keep, apply, journalReadBuffer)
++}
++
++func scanJournalGroupsSized(f io.ReaderAt, start, end int64, seq uint64, keep bool, apply func(journalRecord) error, readSize int) (journalScan, journalGroupPos, error, error) {
+ 	pos, err := journalGroupStart(f, start, seq)
+ 	sc := journalScan{Size: end, LastStart: -1}
+ 	if err != nil || pos.end > end {
+@@ -15218,7 +15222,7 @@
+ 	}
+ 	var applyErr error
+ 	var group []byte
+-	r := bufio.NewReaderSize(io.NewSectionReader(f, pos.end, end-pos.end), journalReadBuffer)
++	r := bufio.NewReaderSize(io.NewSectionReader(f, pos.end, end-pos.end), readSize)
+ 	for pos.end < end {
+ 		h, err := r.Peek(journalGroupBegin)
+ 		if err != nil && err != io.EOF {
+@@ -16137,7 +16141,11 @@
+ // validate, describing it in Damage. err is only for I/O failures. Reads never
+ // allocate more than the range holds.
+ func scanJournalRange(f io.ReaderAt, start, end int64, previous uint64, keep bool, apply func(journalRecord) error) (sc journalScan, applyErr, err error) {
+-	r := bufio.NewReaderSize(io.NewSectionReader(f, start, end-start), journalReadBuffer)
++	return scanJournalRangeSized(f, start, end, previous, keep, apply, journalReadBuffer)
++}
++
++func scanJournalRangeSized(f io.ReaderAt, start, end int64, previous uint64, keep bool, apply func(journalRecord) error, readSize int) (sc journalScan, applyErr, err error) {
++	r := bufio.NewReaderSize(io.NewSectionReader(f, start, end-start), readSize)
+ 	offset, lastSeq := start, previous
+ 	sc.Size = end
+ 	var hdr [journalHeaderSize]byte
+@@ -52028,6 +52036,7 @@
+ 	}
+ 	rep.SHA256 = hex.EncodeToString(h.Sum(nil))
+ 	grouped := slices.Contains(format.Features, journalGroupFeature)
++	readSize := int(min(int64(256<<10), max(int64(4096), st.Size())))
+ 	var sc journalScan
+ 	if grouped {
+ 		id, _, headerErr := journalGroupHeader(f)
+@@ -52037,9 +52046,9 @@
+ 		if id != format.StoreID {
+ 			return nil, errors.New("journal: grouped log belongs to another store")
+ 		}
+-		sc, _, _, err = scanJournalGroups(f, 0, st.Size(), 0, false, nil)
++		sc, _, _, err = scanJournalGroupsSized(f, 0, st.Size(), 0, false, nil, readSize)
+ 	} else {
+-		sc, _, err = scanJournalRange(f, 0, st.Size(), 0, false, nil)
++		sc, _, err = scanJournalRangeSized(f, 0, st.Size(), 0, false, nil, readSize)
+ 	}
+ 	if err != nil {
+ 		return nil, err

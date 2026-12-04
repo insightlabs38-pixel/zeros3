@@ -1,0 +1,152 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -50282,9 +50282,88 @@
+ 	return encodeSnapshotPageIndex(snapshotPageIndex{root: root.sum, legacy: sha256.Sum256(legacy), rows: root.rows, head: head}), nil
+ }
+ 
++// portableSnapshotDigest hashes exactly the canonical frame, without
++// allocating a second payload-sized frame for descriptor-only readers.
++func portableSnapshotDigest(d snapshotDescriptorV1) ([32]byte, error) {
++	var sink snapshotDigestWriter
++	if e := json.NewEncoder(&sink).Encode(d); e != nil {
++		return [32]byte{}, e
++	}
++	if !sink.finished {
++		return [32]byte{}, errors.New("snapshot JSON encoder omitted frame terminator")
++	}
++	return sink.digest, nil
++}
++
++// The compact encoder ends with a newline. For its ordinary single
++// write, consume the encoder's bytes directly. If writes are split,
++// retain only the unfinished, bounded payload until that terminator.
++type snapshotDigestWriter struct {
++	pending  []byte
++	finished bool
++	digest   [32]byte
++}
++
++func (w *snapshotDigestWriter) Write(p []byte) (int, error) {
++	if len(p) == 0 {
++		return 0, nil
++	}
++	if w.finished {
++		return 0, errors.New("unexpected bytes after snapshot frame terminator")
++	}
++	if p[len(p)-1] != '\n' {
++		if len(p) > maxSnapshotPayload-len(w.pending) {
++			return 0, errors.New("snapshot descriptor payload exceeds max")
++		}
++		w.pending = append(w.pending, p...)
++		return len(p), nil
++	}
++	body := p[:len(p)-1]
++	if len(w.pending) > 0 {
++		if len(body) > maxSnapshotPayload-len(w.pending) {
++			return 0, errors.New("snapshot descriptor payload exceeds max")
++		}
++		body = append(w.pending, body...)
++	}
++	var e error
++	w.digest, e = hashSnapshotPayload(body)
++	if e != nil {
++		return 0, e
++	}
++	w.finished = true
++	return len(p), nil
++}
++
++func hashSnapshotPayload(p []byte) ([32]byte, error) {
++	var out [32]byte
++	if len(p) > maxSnapshotPayload {
++		return out, fmt.Errorf("snapshot descriptor payload of %d bytes exceeds max %d", len(p), maxSnapshotPayload)
++	}
++	var head [snapshotHeaderSize]byte
++	copy(head[:4], snapshotMagic)
++	binary.BigEndian.PutUint16(head[4:6], snapshotFormatVersion)
++	binary.BigEndian.PutUint32(head[6:10], uint32(len(p)))
++	var crc [4]byte
++	sum := crc32.Update(crc32.Checksum(head[:], castagnoliTable), castagnoliTable, p)
++	binary.BigEndian.PutUint32(crc[:], sum)
++	h := sha256.New()
++	h.Write(head[:])
++	h.Write(p)
++	h.Write(crc[:])
++	h.Sum(out[:0])
++	return out, nil
++}
++
+ func (s *Store) decodeStoredSnapshot(data []byte, notePage func([32]byte)) (snapshotDescriptorV1, []byte, error) {
++	return s.decodeStoredSnapshotMode(data, notePage, true)
++}
++
++func (s *Store) decodeStoredSnapshotMode(data []byte, notePage func([32]byte), portable bool) (snapshotDescriptorV1, []byte, error) {
+ 	if !bytes.HasPrefix(data, []byte(snapshotPagesMagic)) {
+ 		d, err := decodeSnapshotDescriptor(data)
++		if !portable {
++			return d, nil, err
++		}
+ 		return d, data, err
+ 	}
+ 	var d snapshotDescriptorV1
+@@ -50316,6 +50395,13 @@
+ 	if err != nil || rows != i.rows {
+ 		return d, nil, fmt.Errorf("%w: invalid snapshot page tree: %v", errSnapshotCorrupt, err)
+ 	}
++	if !portable {
++		digest, e := portableSnapshotDigest(d)
++		if e != nil || digest != i.legacy {
++			return d, nil, fmt.Errorf("%w: paged snapshot disagrees with its portable identity", errSnapshotCorrupt)
++		}
++		return d, nil, nil
++	}
+ 	legacy, err := encodeSnapshotDescriptor(d)
+ 	if err != nil || sha256.Sum256(legacy) != i.legacy {
+ 		return d, nil, fmt.Errorf("%w: paged snapshot disagrees with its portable identity", errSnapshotCorrupt)
+@@ -50395,7 +50481,7 @@
+ 			issues = append(issues, VerifyIssue{Kind: "missing", Subject: "snapshot:" + id, Detail: rerr.Error()})
+ 			continue
+ 		}
+-		d, _, derr := s.decodeStoredSnapshot(data, notePage)
++		d, _, derr := s.decodeStoredSnapshotMode(data, notePage, false)
+ 		if derr != nil {
+ 			issues = append(issues, VerifyIssue{Kind: "corrupt", Subject: "snapshot:" + id, Detail: derr.Error()})
+ 			continue
+@@ -50527,7 +50613,7 @@
+ // decodeSnapshotDescriptor. Used by show, the restore per-object
+ // descriptor endpoint (section 15i), and delete's existence check.
+ func (s *Store) readSnapshot(id string) (snapshotDescriptorV1, error) {
+-	d, _, _, err := s.readSnapshotFrameStat(id)
++	d, _, _, err := s.readSnapshotFrameStatMode(id, false)
+ 	return d, err
+ }
+ 
+@@ -50535,7 +50621,7 @@
+ // taken under the same lock as the read, so it describes exactly the bytes
+ // that were validated (FB-02 M-A6's restore sessions compare it later).
+ func (s *Store) readSnapshotStat(id string) (snapshotDescriptorV1, os.FileInfo, error) {
+-	d, _, fi, err := s.readSnapshotFrameStat(id)
++	d, _, fi, err := s.readSnapshotFrameStatMode(id, false)
+ 	return d, fi, err
+ }
+ 
+@@ -50547,6 +50633,10 @@
+ }
+ 
+ func (s *Store) readSnapshotFrameStat(id string) (snapshotDescriptorV1, []byte, os.FileInfo, error) {
++	return s.readSnapshotFrameStatMode(id, true)
++}
++
++func (s *Store) readSnapshotFrameStatMode(id string, portable bool) (snapshotDescriptorV1, []byte, os.FileInfo, error) {
+ 	if !validSnapshotID(id) {
+ 		return snapshotDescriptorV1{}, nil, nil, fmt.Errorf("%w: %q", errInvalidSnapshot, id)
+ 	}
+@@ -50564,7 +50654,7 @@
+ 		}
+ 		return snapshotDescriptorV1{}, nil, nil, err
+ 	}
+-	d, legacy, err := s.decodeStoredSnapshot(data, nil)
++	d, legacy, err := s.decodeStoredSnapshotMode(data, nil, portable)
+ 	if err != nil {
+ 		return snapshotDescriptorV1{}, nil, nil, err
+ 	}

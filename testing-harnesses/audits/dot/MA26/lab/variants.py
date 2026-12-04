@@ -10,7 +10,7 @@ def within(start,end,a,b):
  i=s.index(start);j=s.index(end,i);v=s[i:j]
  assert v.count(a)==1,(v.count(a),a[:100])
  s=s[:i]+v.replace(a,b)+s[j:]
-if 'digest' in flags:
+if 'digest' in flags or 'digestwriter' in flags:
  replace('func (s *Store) decodeStoredSnapshot(data []byte, notePage func([32]byte)) (snapshotDescriptorV1, []byte, error) {','''// portableSnapshotDigest hashes exactly the canonical frame, without
 // allocating a second payload-sized frame for descriptor-only readers.
 func portableSnapshotDigest(d snapshotDescriptorV1) ([32]byte,error) {
@@ -60,6 +60,52 @@ func (s *Store) decodeStoredSnapshotMode(data []byte, notePage func([32]byte), p
 
 func (s *Store) readSnapshotFrameStatMode(id string, portable bool) (snapshotDescriptorV1, []byte, os.FileInfo, error) {''')
  replace('d, legacy, err := s.decodeStoredSnapshot(data, nil)','d, legacy, err := s.decodeStoredSnapshotMode(data, nil, portable)')
+
+if 'digestwriter' in flags:
+ replace('''func portableSnapshotDigest(d snapshotDescriptorV1) ([32]byte,error) {
+	var out [32]byte
+	p,e:=json.Marshal(d)
+	if e!=nil {return out,e}
+	if len(p)>maxSnapshotPayload {''','''func portableSnapshotDigest(d snapshotDescriptorV1) ([32]byte,error) {
+	var sink snapshotDigestWriter
+	if e:=json.NewEncoder(&sink).Encode(d);e!=nil{return [32]byte{},e}
+	if !sink.finished{return [32]byte{},errors.New("snapshot JSON encoder omitted frame terminator")}
+	return sink.digest,nil
+}
+
+// The compact encoder ends with a newline. For its ordinary single
+// write, consume the encoder's bytes directly. If writes are split,
+// retain only the unfinished, bounded payload until that terminator.
+type snapshotDigestWriter struct {
+	pending []byte
+	finished bool
+	digest [32]byte
+}
+
+func (w *snapshotDigestWriter) Write(p []byte) (int,error) {
+	if len(p)==0{return 0,nil}
+	if w.finished{return 0,errors.New("unexpected bytes after snapshot frame terminator")}
+	if p[len(p)-1]!='\\n' {
+		if len(p)>maxSnapshotPayload-len(w.pending){return 0,errors.New("snapshot descriptor payload exceeds max")}
+		w.pending=append(w.pending,p...)
+		return len(p),nil
+	}
+	body:=p[:len(p)-1]
+	if len(w.pending)>0{
+		if len(body)>maxSnapshotPayload-len(w.pending){return 0,errors.New("snapshot descriptor payload exceeds max")}
+		body=append(w.pending,body...)
+	}
+	var e error
+	w.digest,e=hashSnapshotPayload(body)
+	if e!=nil{return 0,e}
+	w.finished=true
+	return len(p),nil
+}
+
+func hashSnapshotPayload(p []byte) ([32]byte,error) {
+	var out [32]byte
+	if len(p)>maxSnapshotPayload {''')
+
 if 'boundio' in flags or 'statio' in flags:
  fromblock='''	fi, err := os.Stat(path)
 	var data []byte
@@ -166,4 +212,73 @@ func(r *inspectJournalReadAhead) ReadAt(out []byte,off int64)(int,error) {
 	return k,e
 }
 func inspectJournal(root string) (*journalReport, error) {''')
+
+if 'catalog' in flags:
+ replace('''func (srv *Server) handleSnapshotList(w http.ResponseWriter) {
+	descs, err := srv.store.listSnapshots()''','''func (srv *Server) handleSnapshotList(w http.ResponseWriter) {
+	summaries, err := srv.store.listSnapshotSummaries()''')
+ replace('''	summaries := make([]snapshotSummary, len(descs))
+	for i, d := range descs {
+		summaries[i] = summarizeSnapshot(d)
+	}
+	writeSyncJSON(w, http.StatusOK, snapshotListResponse{Snapshots: summaries})''','''	writeSyncJSON(w, http.StatusOK, snapshotListResponse{Snapshots: summaries})''')
+ replace('''func (s *Store) scanSnapshotsWithPages(notePage func([32]byte)) (valid []snapshotDescriptorV1, issues []VerifyIssue) {
+	dir''','''func (s *Store) scanSnapshotsWithPages(notePage func([32]byte)) (valid []snapshotDescriptorV1, issues []VerifyIssue) {
+	issues=s.visitSnapshots(notePage,func(d snapshotDescriptorV1){valid=append(valid,d)})
+	sort.Slice(valid,func(i,j int)bool{return valid[i].SnapshotID<valid[j].SnapshotID})
+	return valid,issues
+}
+
+// Each descriptor passes the ordinary complete native proof before its
+// results are handed to the caller. A summary-only caller can release
+// the rows before loading the next descriptor.
+func (s *Store) visitSnapshots(notePage func([32]byte),emit func(snapshotDescriptorV1)) (issues []VerifyIssue) {
+	dir''')
+ start,end='func (s *Store) visitSnapshots(', 'type snapshotPagesGCReport'
+ within(start,end,'return nil, nil','return nil')
+ within(start,end,'return nil, []VerifyIssue','return []VerifyIssue')
+ within(start,end,'''		valid = append(valid, d)
+	}
+	sort.Slice(valid, func(i, j int) bool { return valid[i].SnapshotID < valid[j].SnapshotID })
+	return valid, issues''','''		emit(d)
+	}
+	return issues''')
+ replace('func (s *Store) listSnapshots() ([]snapshotDescriptorV1, error) {','''func (s *Store) listSnapshotSummaries() ([]snapshotSummary,error) {
+	s.snapshotMu.RLock()
+	defer s.snapshotMu.RUnlock()
+	out:=make([]snapshotSummary,0)
+	issues:=s.visitSnapshots(nil,func(d snapshotDescriptorV1){out=append(out,summarizeSnapshot(d))})
+	if len(issues)>0 {
+		iss:=issues[0]
+		return nil,fmt.Errorf("%w: %s: %s (and %d more issue(s))",errSnapshotCorrupt,iss.Subject,iss.Detail,len(issues)-1)
+	}
+	sort.Slice(out,func(i,j int)bool{return out[i].SnapshotID<out[j].SnapshotID})
+	return out,nil
+}
+
+func (s *Store) listSnapshots() ([]snapshotDescriptorV1, error) {''')
+
+
+if 'right' in flags or 'rightcap' in flags:
+ for name,ret,arguments,values in [
+  ('scanJournalGroups','(journalScan, journalGroupPos, error, error)','f io.ReaderAt, start, end int64, seq uint64, keep bool, apply func(journalRecord) error','f,start,end,seq,keep,apply'),
+  ('scanJournalRange','(sc journalScan, applyErr, err error)','f io.ReaderAt, start, end int64, previous uint64, keep bool, apply func(journalRecord) error','f,start,end,previous,keep,apply'),
+ ]:
+  line=f'func {name}({arguments}) {ret} {{'
+  replace(line,line+f'\n\treturn {name}Sized({values},journalReadBuffer)\n}}\n\nfunc {name}Sized({arguments}, readSize int) {ret} {{')
+  within(f'func {name}Sized(', 'func ', 'journalReadBuffer)', 'readSize)') if False else None
+  i=s.index(f'func {name}Sized(');j=s.index('\nfunc ',i)
+  block=s[i:j]
+  assert block.count('journalReadBuffer)')==1
+  s=s[:i]+block.replace('journalReadBuffer)','readSize)')+s[j:]
+ ref='inspectReader' if 'scanbuf' in flags or 'scanonce' in flags else 'f'
+ start,end='func inspectJournal(', 'rep.ValidFrames, rep.ValidEnd, rep.LastSeq'
+ policy='min(int64(journalReadBuffer),max(int64(4096),st.Size()))' if 'right' in flags else 'min(int64(256<<10),max(int64(4096),st.Size()))'
+ within(start,end,'''	grouped := slices.Contains(format.Features, journalGroupFeature)
+	var sc journalScan''','''	grouped := slices.Contains(format.Features, journalGroupFeature)
+	readSize:=int('''+policy+''')
+	var sc journalScan''')
+ for n in ('scanJournalGroups','scanJournalRange'):
+  within(start,end,f'{n}({ref}, 0, st.Size(), 0, false, nil)',f'{n}Sized({ref}, 0, st.Size(), 0, false, nil,readSize)')
+
 Path(sys.argv[2]).write_text(s)
