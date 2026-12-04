@@ -1,0 +1,21 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -46999,14 +46999,12 @@
+ 	for i := range findings {
+ 		want[findings[i].SHA256] = &findings[i]
+ 	}
++	seen := make(map[string]bool)
+ 	note := func(subject string, chunks []chunkRef) {
+-		seen := make(map[string]bool, len(chunks))
++		clear(seen)
+ 		for _, c := range chunks {
+-			if seen[c.SHA256] {
+-				continue
+-			}
+-			seen[c.SHA256] = true
+-			if f, ok := want[c.SHA256]; ok {
++			if f, ok := want[c.SHA256]; ok && !seen[c.SHA256] {
++				seen[c.SHA256] = true
+ 				f.AffectedObjects = append(f.AffectedObjects, subject)
+ 			}
+ 		}

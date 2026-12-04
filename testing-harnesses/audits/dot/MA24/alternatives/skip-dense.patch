@@ -1,0 +1,39 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -47911,16 +47911,33 @@
+ 		}
+ 		t.levels[namespaceProjectionDepth][n] = projectionLeaf(entries)
+ 	}
++	// Only descend through parents with a populated child.
++	var mask [namespaceProjectionBatch / namespaceProjectionWidth / 64]uint64
++	for id := range t.leaves {
++		p := id / namespaceProjectionWidth
++		mask[p/64] |= uint64(1) << (p % 64)
++	}
+ 	for level := namespaceProjectionDepth - 1; level >= 0; level-- {
+-		down := t.levels[level+1]
+-		for n := range t.levels[level] {
+-			t.levels[level][n] = projectionBranch(level, (*[namespaceProjectionWidth][32]byte)(down[n*namespaceProjectionWidth:]))
++		var next [len(mask)]uint64
++		for block, word := range mask[:max(1, (1<<(4*level))/64)] {
++			for ; word != 0; word &= word - 1 {
++				id := block*64 + bits.TrailingZeros64(word)
++				children := t.projectionChildren(level+1, id*namespaceProjectionWidth)
++				t.levels[level][id] = projectionBranch(level, &children)
++				p := id / namespaceProjectionWidth
++				next[p/64] |= uint64(1) << (p % 64)
++			}
+ 		}
++		mask = next
+ 	}
+ 	t.rows = len(rows)
+ 	return t, nil
+ }
+ 
++func (t *projectionTree) projectionChildren(level, start int) [namespaceProjectionWidth][32]byte {
++	return *(*[namespaceProjectionWidth][32]byte)(t.levels[level][start:])
++}
++
+ func (t *projectionTree) root() [32]byte { return t.levels[0][0] }
+ 
+ func (t *projectionTree) affected(edits []projectionEdit) (map[int][]projectionRow, []byte, int, error) {

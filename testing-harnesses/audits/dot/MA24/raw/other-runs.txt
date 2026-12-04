@@ -1,0 +1,105 @@
+
+== logs/other.1.bench ==
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA24Build/64-2         	      39	    972581 ns/op	 2279278 B/op	     465 allocs/op
+BenchmarkMA24Build/1024-2       	      25	   1922178 ns/op	 2921040 B/op	    7178 allocs/op
+BenchmarkMA24Build/16384-2      	       2	  59257033 ns/op	12791896 B/op	  111174 allocs/op
+BenchmarkMA24Build/65536-2      	       1	 105939885 ns/op	39944520 B/op	  409551 allocs/op
+BenchmarkMA24Build/131072-2     	       1	 134459466 ns/op	74431256 B/op	  758239 allocs/op
+BenchmarkMA24Fold/1-false-2     	   12326	      3357 ns/op	    1832 B/op	      12 allocs/op
+BenchmarkMA24Fold/1-true-2      	   14539	      2864 ns/op	    1600 B/op	       8 allocs/op
+BenchmarkMA24Fold/8-false-2     	    1893	     22830 ns/op	    5312 B/op	      39 allocs/op
+BenchmarkMA24Fold/8-true-2      	   10558	      3971 ns/op	    2480 B/op	      21 allocs/op
+BenchmarkMA24Fold/128-false-2   	     159	    249210 ns/op	   70976 B/op	     414 allocs/op
+BenchmarkMA24Fold/2048-false-2  	      14	   2507841 ns/op	  839201 B/op	    6115 allocs/op
+BenchmarkMA24ProjectionHash/32-2         	   77934	       454.7 ns/op	     384 B/op	       5 allocs/op
+BenchmarkMA24ProjectionHash/128-2        	   61875	       683.2 ns/op	     928 B/op	       6 allocs/op
+BenchmarkMA24ProjectionHash/400-2        	   39742	      1085 ns/op	    2016 B/op	       6 allocs/op
+BenchmarkMA24ProjectionHash/1024-2       	   22694	      1885 ns/op	    2400 B/op	       5 allocs/op
+PASS
+
+== logs/other.2.bench ==
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA24Build/64-2         	      43	   1127342 ns/op	 2279280 B/op	     465 allocs/op
+BenchmarkMA24Build/1024-2       	      26	   2064500 ns/op	 2921036 B/op	    7178 allocs/op
+BenchmarkMA24Build/16384-2      	       2	  17964212 ns/op	12668920 B/op	  111168 allocs/op
+BenchmarkMA24Build/65536-2      	       1	  57152935 ns/op	39944520 B/op	  409551 allocs/op
+BenchmarkMA24Build/131072-2     	       1	 123896187 ns/op	74267288 B/op	  758231 allocs/op
+BenchmarkMA24Fold/1-false-2     	   12890	      3391 ns/op	    1832 B/op	      12 allocs/op
+BenchmarkMA24Fold/1-true-2      	   13170	      3125 ns/op	    1600 B/op	       8 allocs/op
+BenchmarkMA24Fold/8-false-2     	    1870	     22011 ns/op	    5312 B/op	      39 allocs/op
+BenchmarkMA24Fold/8-true-2      	   10000	      4223 ns/op	    2480 B/op	      21 allocs/op
+BenchmarkMA24Fold/128-false-2   	     158	    252325 ns/op	   70976 B/op	     414 allocs/op
+BenchmarkMA24Fold/2048-false-2  	      16	   2406723 ns/op	  825144 B/op	    6115 allocs/op
+BenchmarkMA24ProjectionHash/32-2         	   94494	       446.6 ns/op	     384 B/op	       5 allocs/op
+BenchmarkMA24ProjectionHash/128-2        	   66844	       648.4 ns/op	     928 B/op	       6 allocs/op
+BenchmarkMA24ProjectionHash/400-2        	   35284	      1135 ns/op	    2016 B/op	       6 allocs/op
+BenchmarkMA24ProjectionHash/1024-2       	   22965	      1842 ns/op	    2400 B/op	       5 allocs/op
+PASS
+
+== logs/other.3.bench ==
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA24Build/64-2         	      37	   1153484 ns/op	 2279281 B/op	     465 allocs/op
+BenchmarkMA24Build/1024-2       	      21	   1908683 ns/op	 2921032 B/op	    7178 allocs/op
+BenchmarkMA24Build/16384-2      	       3	  17579565 ns/op	12737240 B/op	  111171 allocs/op
+BenchmarkMA24Build/65536-2      	       1	  69993464 ns/op	39944520 B/op	  409551 allocs/op
+BenchmarkMA24Build/131072-2     	       1	 161263164 ns/op	74677208 B/op	  758251 allocs/op
+BenchmarkMA24Fold/1-false-2     	   10000	      3698 ns/op	    1832 B/op	      12 allocs/op
+BenchmarkMA24Fold/1-true-2      	   13424	      3124 ns/op	    1600 B/op	       8 allocs/op
+BenchmarkMA24Fold/8-false-2     	    1989	     23773 ns/op	    5312 B/op	      39 allocs/op
+BenchmarkMA24Fold/8-true-2      	   10000	      4336 ns/op	    2480 B/op	      21 allocs/op
+BenchmarkMA24Fold/128-false-2   	     162	    254993 ns/op	   70976 B/op	     414 allocs/op
+BenchmarkMA24Fold/2048-false-2  	      15	   2613168 ns/op	  825144 B/op	    6115 allocs/op
+BenchmarkMA24ProjectionHash/32-2         	   88110	       500.1 ns/op	     384 B/op	       5 allocs/op
+BenchmarkMA24ProjectionHash/128-2        	   51471	       788.7 ns/op	     928 B/op	       6 allocs/op
+BenchmarkMA24ProjectionHash/400-2        	   32146	      1298 ns/op	    2016 B/op	       6 allocs/op
+BenchmarkMA24ProjectionHash/1024-2       	   18380	      2260 ns/op	    2400 B/op	       5 allocs/op
+PASS
+
+== logs/other.4.bench ==
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA24Build/64-2         	      36	   1058684 ns/op	 2279278 B/op	     465 allocs/op
+BenchmarkMA24Build/1024-2       	      22	   1916423 ns/op	 2921032 B/op	    7178 allocs/op
+BenchmarkMA24Build/16384-2      	       2	  19909240 ns/op	12709912 B/op	  111170 allocs/op
+BenchmarkMA24Build/65536-2      	       1	  61170985 ns/op	39944520 B/op	  409551 allocs/op
+BenchmarkMA24Build/131072-2     	       1	 131945776 ns/op	74267288 B/op	  758231 allocs/op
+BenchmarkMA24Fold/1-false-2     	   12163	      3395 ns/op	    1832 B/op	      12 allocs/op
+BenchmarkMA24Fold/1-true-2      	   14484	      2887 ns/op	    1600 B/op	       8 allocs/op
+BenchmarkMA24Fold/8-false-2     	    2013	     21839 ns/op	    5312 B/op	      39 allocs/op
+BenchmarkMA24Fold/8-true-2      	   10000	      4400 ns/op	    2480 B/op	      21 allocs/op
+BenchmarkMA24Fold/128-false-2   	     164	    243698 ns/op	   70976 B/op	     414 allocs/op
+BenchmarkMA24Fold/2048-false-2  	      15	   2386714 ns/op	  825144 B/op	    6115 allocs/op
+BenchmarkMA24ProjectionHash/32-2         	   74323	       509.0 ns/op	     384 B/op	       5 allocs/op
+BenchmarkMA24ProjectionHash/128-2        	   59900	       725.5 ns/op	     928 B/op	       6 allocs/op
+BenchmarkMA24ProjectionHash/400-2        	   30589	      1367 ns/op	    2016 B/op	       6 allocs/op
+BenchmarkMA24ProjectionHash/1024-2       	   20143	      2123 ns/op	    2400 B/op	       5 allocs/op
+PASS
+
+== logs/other.5.bench ==
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA24Build/64-2         	      43	   1107592 ns/op	 2279276 B/op	     465 allocs/op
+BenchmarkMA24Build/1024-2       	      26	   1903803 ns/op	 2921256 B/op	    7178 allocs/op
+BenchmarkMA24Build/16384-2      	       3	  16600857 ns/op	12737240 B/op	  111171 allocs/op
+BenchmarkMA24Build/65536-2      	       1	  63508822 ns/op	39944520 B/op	  409551 allocs/op
+BenchmarkMA24Build/131072-2     	       1	 140338781 ns/op	74759192 B/op	  758255 allocs/op
+BenchmarkMA24Fold/1-false-2     	   12069	      3480 ns/op	    1832 B/op	      12 allocs/op
+BenchmarkMA24Fold/1-true-2      	   14370	      2878 ns/op	    1600 B/op	       8 allocs/op
+BenchmarkMA24Fold/8-false-2     	    1988	     35422 ns/op	    5312 B/op	      39 allocs/op
+BenchmarkMA24Fold/8-true-2      	   10000	      4539 ns/op	    2480 B/op	      21 allocs/op
+BenchmarkMA24Fold/128-false-2   	     158	    260240 ns/op	   70976 B/op	     414 allocs/op
+BenchmarkMA24Fold/2048-false-2  	      15	   2607052 ns/op	  825144 B/op	    6115 allocs/op
+BenchmarkMA24ProjectionHash/32-2         	   81247	       461.8 ns/op	     384 B/op	       5 allocs/op
+BenchmarkMA24ProjectionHash/128-2        	   59340	       646.0 ns/op	     928 B/op	       6 allocs/op
+BenchmarkMA24ProjectionHash/400-2        	   33916	      1157 ns/op	    2016 B/op	       6 allocs/op
+BenchmarkMA24ProjectionHash/1024-2       	   21400	      1944 ns/op	    2400 B/op	       5 allocs/op
+PASS

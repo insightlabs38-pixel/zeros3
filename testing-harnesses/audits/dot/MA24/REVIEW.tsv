@@ -1,0 +1,13 @@
+path	evidence	what stays fixed
+authority staging/export/verify	original known size body feeds MultiWriter; already buffered body permits direct ReadFrom plus whole hash; separate matched candidate	whole signed header and authority bytes, budget checked before commit; tempfile path for unknown/large unchanged
+replication execution/capability fallback	plan already computes exact byte totals; do not recount; prior MA23 changes own relay frames	native preference/fallback and no scheduling change
+namespace dry-run repeated references	compare baseline two sets, cleared per-object scratch, generation-tag first ownership; healthy native totals	count first unique digest once and all its occurrences on the original object; read-only
+namespace listing and reporting	cursor pages/descriptors must remain in original read-only order; no duplicate alternative XML implementation	first and last keys, destination action and error ordering
+healthy repair annotation	original per-object seen map covers every chunk though only findings referenced; narrow set to matching healthy fixture digests only	reporting remains annotation-only; no copy/publish/integrity path changes
+peer repair/scrub/backup	intentionally leave file replacement, verification, containment and durability untouched	no changes to storage or recovery semantics
+projection leaf domain hashes	stack-sized common case, stream fallback for long keys; arbitrary byte exactness against pinned implementation	domain bytes, digest width, prefixes, order, Unicode bytes
+projection resident hashes	sparse 16-digest pages per occupied last-level group, dense higher levels, promote once 1024 groups present	exact canonical tree including hash values for empty branches, width and byte order
+projection build	stock visits every upper node; occupancy masks avoid zero-only groups	exact sorted row handling, count and root
+projection dry and commit fold	compare one-leaf direct and many-leaf sorted compaction; all levels checked against stock commit and rebuild	dry proofs never mutate; preserve guards and cloning ownership
+projection cursor replay	move invariant scope prefix before replay callback; exact healthy j2/ordinary current cursor	scope matching, stale fence, byte widths and replay unchanged
+projection cache ownership	root and changed leaves still locked by existing caller; no concurrent or persistency redesign	lease/proof output and lock ownership untouched

@@ -1,0 +1,67 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -46283,9 +46283,15 @@
+ 	var file *os.File
+ 	var buffer *bytes.Buffer
+ 	var staging io.Writer
++	var direct bool
+ 	limit := budget + 1
+ 	if n := response.ContentLength; n >= 0 && n <= closureMemoryLimit-int64(len(header))-5 {
+-		buffer = bytes.NewBuffer(make([]byte, 0, int(n)+len(header)+5))
++		capBytes := int(n) + len(header) + 5
++		direct = capBytes <= closureMemoryLimit-512
++		if direct {
++			capBytes += 512 // ReadFrom still requests a final read at EOF.
++		}
++		buffer = bytes.NewBuffer(make([]byte, 0, capBytes))
+ 		staging = buffer
+ 		limit = min(limit, n+1)
+ 	} else {
+@@ -46297,8 +46303,15 @@
+ 		defer file.Close()
+ 		staging = file
+ 	}
+-	digest := sha256.New()
+-	spool := io.MultiWriter(staging, digest)
++	// The definite-size buffer already owns all signed bytes. Read into it
++	// directly and hash once after the exact length check. The file lane
++	// still hashes while spooling and keeps bounded memory.
++	var digest hash.Hash
++	spool := staging
++	if !direct {
++		digest = sha256.New()
++		spool = io.MultiWriter(staging, digest)
++	}
+ 	var prefix [4]byte
+ 	binary.BigEndian.PutUint32(prefix[:], uint32(len(header)))
+ 	if _, err := spool.Write(prefix[:]); err != nil {
+@@ -46317,12 +46330,20 @@
+ 	}
+ 	total := n + int64(len(header)) + 4
+ 	var body io.Reader
++	var payloadSHA string
+ 	if buffer != nil {
+ 		if n != response.ContentLength {
+ 			return stats, false, errors.New("replicate: closure stream length differs from its header")
+ 		}
++		if direct {
++			sum := sha256.Sum256(buffer.Bytes())
++			payloadSHA = hex.EncodeToString(sum[:])
++		} else {
++			payloadSHA = hex.EncodeToString(digest.Sum(nil))
++		}
+ 		body = bytes.NewReader(buffer.Bytes())
+ 	} else {
++		payloadSHA = hex.EncodeToString(digest.Sum(nil))
+ 		body = io.NewSectionReader(file, 0, total)
+ 	}
+ 	dest := p.cfg.Dest
+@@ -46332,7 +46353,7 @@
+ 	}
+ 	request.ContentLength = total
+ 	request.Header.Set("Content-Type", "application/octet-stream")
+-	if err := signSigV4Request(request, dest.Creds, dest.Region, hex.EncodeToString(digest.Sum(nil)), time.Now()); err != nil {
++	if err := signSigV4Request(request, dest.Creds, dest.Region, payloadSHA, time.Now()); err != nil {
+ 		return stats, false, err
+ 	}
+ 	result, err := dest.client().Do(request)

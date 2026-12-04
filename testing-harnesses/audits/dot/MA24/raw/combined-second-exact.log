@@ -1,0 +1,34 @@
+=== RUN   TestMA24ProjectionExact
+=== RUN   TestMA24ProjectionExact/0
+=== RUN   TestMA24ProjectionExact/1
+=== RUN   TestMA24ProjectionExact/64
+=== RUN   TestMA24ProjectionExact/1024
+=== RUN   TestMA24ProjectionExact/1200
+=== RUN   TestMA24ProjectionExact/16384
+=== RUN   TestMA24ProjectionExact/65536
+=== RUN   TestMA24ProjectionExact/131072
+--- PASS: TestMA24ProjectionExact (5.58s)
+    --- PASS: TestMA24ProjectionExact/0 (0.00s)
+    --- PASS: TestMA24ProjectionExact/1 (0.00s)
+    --- PASS: TestMA24ProjectionExact/64 (0.01s)
+    --- PASS: TestMA24ProjectionExact/1024 (0.03s)
+    --- PASS: TestMA24ProjectionExact/1200 (0.03s)
+    --- PASS: TestMA24ProjectionExact/16384 (0.44s)
+    --- PASS: TestMA24ProjectionExact/65536 (1.68s)
+    --- PASS: TestMA24ProjectionExact/131072 (3.39s)
+=== RUN   TestMA24ProjectionHashExact
+--- PASS: TestMA24ProjectionHashExact (0.00s)
+=== RUN   TestMA24ProjectionResident
+    ma24_test.go:130: LIVE,0,138800
+    ma24_test.go:130: LIVE,64,189816
+    ma24_test.go:130: LIVE,1024,873912
+    ma24_test.go:130: LIVE,16384,4856936
+    ma24_test.go:130: LIVE,65536,11246088
+    ma24_test.go:130: LIVE,131072,19544952
+--- PASS: TestMA24ProjectionResident (0.38s)
+=== RUN   TestMA24ProjectionPromotion
+--- PASS: TestMA24ProjectionPromotion (0.12s)
+=== RUN   TestMA24ProjectionAuthenticPaths
+    ma24_test.go:247: PROJPATHS,14476,a985548b0c03fe7e6ce5704b4c7090b40428aa4147035a0f0d2936f0d51fb39f
+--- PASS: TestMA24ProjectionAuthenticPaths (0.19s)
+PASS

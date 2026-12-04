@@ -11,6 +11,8 @@ for arm in "$@";do
  skip) flags=skip;;
  sparse) flags=sparse;;
  other) flags=prefix,dry,repair;;
+ ordered) flags=orderedfold;;
+ combined) flags=hash,single,prefix,drygen,repair,sparse,orderedfold;;
  selected) flags=hash,single,prefix,dry,repair,sparse;;
  esac
  mkdir -p "$arm"

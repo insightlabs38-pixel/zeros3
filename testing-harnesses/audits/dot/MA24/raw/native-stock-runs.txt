@@ -1,0 +1,105 @@
+
+== logs/native-stock.1.bench ==
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA24NativePlan/8-2        	       1	   4195298 ns/op	  538040 B/op	    7988 allocs/op
+BenchmarkMA24NativePlan/64-2       	       1	  25110868 ns/op	 3837032 B/op	   57911 allocs/op
+BenchmarkMA24NativePlan/256-2      	       1	  90262701 ns/op	15155008 B/op	  228982 allocs/op
+BenchmarkMA24NativeChangedKeys/64-2         	       1	    343839 ns/op	 1064576 B/op	     181 allocs/op
+BenchmarkMA24NativeChangedKeys/1024-2       	       1	   1979265 ns/op	 1193136 B/op	    2089 allocs/op
+BenchmarkMA24HealthyAnnotation-2            	       1	    595397 ns/op	  253784 B/op	    1090 allocs/op
+PASS
+
+== logs/native-stock.2.bench ==
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA24NativePlan/8-2        	       1	   3279776 ns/op	  539360 B/op	    7995 allocs/op
+BenchmarkMA24NativePlan/64-2       	       1	  25029281 ns/op	 3834984 B/op	   57913 allocs/op
+BenchmarkMA24NativePlan/256-2      	       1	  96977927 ns/op	15155824 B/op	  228993 allocs/op
+BenchmarkMA24NativeChangedKeys/64-2         	       1	    243226 ns/op	 1064576 B/op	     181 allocs/op
+BenchmarkMA24NativeChangedKeys/1024-2       	       1	   1907546 ns/op	 1193192 B/op	    2089 allocs/op
+BenchmarkMA24HealthyAnnotation-2            	       1	    580225 ns/op	  253928 B/op	    1093 allocs/op
+PASS
+
+== logs/native-stock.3.bench ==
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA24NativePlan/8-2        	       1	   4804817 ns/op	  575536 B/op	    8017 allocs/op
+BenchmarkMA24NativePlan/64-2       	       1	  23068488 ns/op	 3836560 B/op	   57890 allocs/op
+BenchmarkMA24NativePlan/256-2      	       1	  89710096 ns/op	15156832 B/op	  228976 allocs/op
+BenchmarkMA24NativeChangedKeys/64-2         	       1	    393594 ns/op	 1064736 B/op	     182 allocs/op
+BenchmarkMA24NativeChangedKeys/1024-2       	       1	   2395873 ns/op	 1193176 B/op	    2089 allocs/op
+BenchmarkMA24HealthyAnnotation-2            	       1	    598813 ns/op	  253736 B/op	    1089 allocs/op
+PASS
+
+== logs/native-stock.4.bench ==
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA24NativePlan/8-2        	       1	   3705930 ns/op	  546376 B/op	    8016 allocs/op
+BenchmarkMA24NativePlan/64-2       	       1	  24852909 ns/op	 3834864 B/op	   57896 allocs/op
+BenchmarkMA24NativePlan/256-2      	       1	 105134193 ns/op	15159344 B/op	  229012 allocs/op
+BenchmarkMA24NativeChangedKeys/64-2         	       1	    359472 ns/op	 1064576 B/op	     181 allocs/op
+BenchmarkMA24NativeChangedKeys/1024-2       	       1	   1824772 ns/op	 1193136 B/op	    2089 allocs/op
+BenchmarkMA24HealthyAnnotation-2            	       1	    532213 ns/op	  253736 B/op	    1089 allocs/op
+PASS
+
+== logs/native-stock.5.bench ==
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA24NativePlan/8-2        	       1	   4881743 ns/op	  543744 B/op	    7991 allocs/op
+BenchmarkMA24NativePlan/64-2       	       1	  25183798 ns/op	 3836248 B/op	   57890 allocs/op
+BenchmarkMA24NativePlan/256-2      	       1	  99512411 ns/op	15154224 B/op	  228958 allocs/op
+BenchmarkMA24NativeChangedKeys/64-2         	       1	    442697 ns/op	 1064736 B/op	     182 allocs/op
+BenchmarkMA24NativeChangedKeys/1024-2       	       1	   1997427 ns/op	 1193456 B/op	    2091 allocs/op
+BenchmarkMA24HealthyAnnotation-2            	       1	    713967 ns/op	  253688 B/op	    1088 allocs/op
+PASS
+
+== logs/native-stock.1.authority ==
+=== RUN   TestMA24AuthorityCounters
+    ma24_native_test.go:157: AUTH,0,15968,1001856,5492803,3381736,2330
+    ma24_native_test.go:157: AUTH,1,15968,1001856,57378377,3332688,2054
+    ma24_native_test.go:157: AUTH,2,15968,1001856,6353997,3316488,2034
+--- PASS: TestMA24AuthorityCounters (0.60s)
+PASS
+
+== logs/native-stock.2.authority ==
+=== RUN   TestMA24AuthorityCounters
+    ma24_native_test.go:157: AUTH,0,15968,1001856,5016845,3344432,2351
+    ma24_native_test.go:157: AUTH,1,15968,1001856,5039791,3342304,2075
+    ma24_native_test.go:157: AUTH,2,15968,1001856,5410484,3350040,2044
+--- PASS: TestMA24AuthorityCounters (0.30s)
+PASS
+
+== logs/native-stock.3.authority ==
+=== RUN   TestMA24AuthorityCounters
+    ma24_native_test.go:157: AUTH,0,15968,1001856,5436909,3298424,2376
+    ma24_native_test.go:157: AUTH,1,15968,1001856,5450309,3303672,2048
+    ma24_native_test.go:157: AUTH,2,15968,1001856,4647033,3275952,2034
+--- PASS: TestMA24AuthorityCounters (0.32s)
+PASS
+
+== logs/native-stock.4.authority ==
+=== RUN   TestMA24AuthorityCounters
+    ma24_native_test.go:157: AUTH,0,15968,1001856,5504762,3355128,2346
+    ma24_native_test.go:157: AUTH,1,15968,1001856,4678234,3305096,2063
+    ma24_native_test.go:157: AUTH,2,15968,1001856,4777224,3278688,2049
+--- PASS: TestMA24AuthorityCounters (0.61s)
+PASS
+
+== logs/native-stock.5.authority ==
+=== RUN   TestMA24AuthorityCounters
+    ma24_native_test.go:157: AUTH,0,15968,1001856,5741798,3350816,2372
+    ma24_native_test.go:157: AUTH,1,15968,1001856,5580836,3304968,2066
+    ma24_native_test.go:157: AUTH,2,15968,1001856,4713438,3252360,2035
+--- PASS: TestMA24AuthorityCounters (0.27s)
+PASS

@@ -1,6 +1,12 @@
 package main
 
 import (
+ "bytes"
+ "crypto/sha256"
+ "io"
+ "net/http"
+ "runtime"
+ "time"
  "fmt"
  "net/http/httptest"
  "reflect"
@@ -48,7 +54,7 @@ func BenchmarkMA24NativeChangedKeys(b *testing.B) {
     l.put(key,[]byte{byte(i),byte(i>>8)})
    }
    to:=l.s.projectionCursor()
-   scope:=projectionScope{bucket:"b",prefix:"scope",boundary:ma24edge}
+   scope:=projectionScope{bucket:"b",prefix:"scope",boundary:sha256.Sum256([]byte("dot-ma24-native"))}
    b.ReportAllocs()
    for b.Loop() {
     keys,err:=projectionChangedKeys(l.s.journal.f,scope,from,to)
@@ -73,5 +79,51 @@ func BenchmarkMA24HealthyAnnotation(b *testing.B) {
   result:=[]RepairFinding{{SHA256:want}}
   l.s.annotateAffectedObjects(result)
   if !reflect.DeepEqual(result[0].AffectedObjects,[]string{"b/measured/anchor.bin"}) {b.Fatal(result)}
+ }
+}
+
+func TestMA24AuthorityCounters(t *testing.T) {
+ src:=authMigratedLab(t)
+ src.reclaim()
+ want:=src.want["k3"]
+ sha:=sha256.Sum256(want)
+ target:=mustLoad(t,src.s,sha)
+ if len(target.Bases)==0 {t.Fatal("no fixture basis")}
+ base:=target.Bases[0].SHA
+ var scratch bytes.Buffer
+ if err:=src.s.ExportAuthorityClosure(base,&scratch);err!=nil{t.Fatal(err)}
+ var basis []byte
+ for _,data:=range src.want{
+  if sha256.Sum256(data)==base{basis=data;break}
+ }
+ if basis==nil{t.Fatal("fixture missing source basis")}
+ creds:=Credentials{AccessKeyID:"ma24-local",SecretAccessKey:"ma24-fixture"}
+ source:=httptest.NewServer(NewServer(src.s,creds,defaultRegion)); defer source.Close()
+ for r:=0;r<3;r++{
+  dst:=newAuthLab(t)
+  if err:=dst.s.ImportAuthorityClosure(bytes.NewReader(scratch.Bytes()));err!=nil{t.Fatal(err)}
+  dst.put("k",basis)
+  dest:=httptest.NewServer(NewServer(dst.s,creds,defaultRegion))
+  cfg:=replicateConfig{
+     Source:syncClientConfig{Endpoint:source.URL,Bucket:"b",Key:"k3",Creds:creds,Region:defaultRegion,HTTPClient:source.Client()},
+     Dest:syncClientConfig{Endpoint:dest.URL,Bucket:"b",Key:"k",Creds:creds,Region:defaultRegion,HTTPClient:dest.Client()},
+     PreferAuthority:true,
+  }
+  plan,err:=planReplication(cfg)
+  if err!=nil{t.Fatal(err)}
+  var prev,next runtime.MemStats
+  runtime.GC()
+  runtime.ReadMemStats(&prev)
+  at:=time.Now()
+  stats,used,err:=tryReplicateAuthority(plan)
+  elapsed:=time.Since(at)
+  runtime.ReadMemStats(&next)
+  if err!=nil||!used||stats.AuthorityBytes<=0||stats.AuthorityBytes>=plan.wouldTransferBytes{t.Fatalf("authority %v %+v %v",used,stats,err)}
+  signer:=testSigner{accessKey:creds.AccessKeyID,secretKey:creds.SecretAccessKey,region:defaultRegion}
+  res:=doSignedRequest(t,dest.Client(),dest.URL,signer,http.MethodGet,"/b/k",nil,nil)
+  got,readErr:=io.ReadAll(res.Body);res.Body.Close()
+  dest.Close()
+  if readErr!=nil||res.StatusCode!=http.StatusOK||!bytes.Equal(got,want){t.Fatalf("signed get %d %v",res.StatusCode,readErr)}
+  t.Logf("AUTH,%d,%d,%d,%d,%d,%d",r,stats.AuthorityBytes,plan.wouldTransferBytes,elapsed.Nanoseconds(),next.TotalAlloc-prev.TotalAlloc,next.Mallocs-prev.Mallocs)
  }
 }

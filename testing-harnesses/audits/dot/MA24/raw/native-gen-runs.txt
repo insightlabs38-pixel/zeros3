@@ -1,0 +1,65 @@
+
+== logs/native-gen.1.bench ==
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA24NativePlan/8-2        	       1	   4287636 ns/op	  538136 B/op	    7988 allocs/op
+BenchmarkMA24NativePlan/64-2       	       1	  25721253 ns/op	 3836736 B/op	   57884 allocs/op
+BenchmarkMA24NativePlan/256-2      	       1	  97903608 ns/op	15157544 B/op	  228990 allocs/op
+BenchmarkMA24NativeChangedKeys/64-2         	       1	    666766 ns/op	 1064792 B/op	     182 allocs/op
+BenchmarkMA24NativeChangedKeys/1024-2       	       1	   2171800 ns/op	 1193176 B/op	    2089 allocs/op
+BenchmarkMA24HealthyAnnotation-2            	       1	    558011 ns/op	  222416 B/op	    1065 allocs/op
+PASS
+
+== logs/native-gen.2.bench ==
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA24NativePlan/8-2        	       1	   3720896 ns/op	  544288 B/op	    7992 allocs/op
+BenchmarkMA24NativePlan/64-2       	       1	  27818010 ns/op	 3837032 B/op	   57911 allocs/op
+BenchmarkMA24NativePlan/256-2      	       1	  95972361 ns/op	15157400 B/op	  228984 allocs/op
+BenchmarkMA24NativeChangedKeys/64-2         	       1	    432112 ns/op	 1064576 B/op	     181 allocs/op
+BenchmarkMA24NativeChangedKeys/1024-2       	       1	   3271119 ns/op	 1198656 B/op	    2095 allocs/op
+BenchmarkMA24HealthyAnnotation-2            	       1	    525262 ns/op	  222368 B/op	    1064 allocs/op
+PASS
+
+== logs/native-gen.3.bench ==
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA24NativePlan/8-2        	       1	   4032708 ns/op	  538616 B/op	    7989 allocs/op
+BenchmarkMA24NativePlan/64-2       	       1	  26955610 ns/op	 3839856 B/op	   57931 allocs/op
+BenchmarkMA24NativePlan/256-2      	       1	  96795517 ns/op	15155472 B/op	  228966 allocs/op
+BenchmarkMA24NativeChangedKeys/64-2         	       1	    395847 ns/op	 1064736 B/op	     182 allocs/op
+BenchmarkMA24NativeChangedKeys/1024-2       	       1	   1914057 ns/op	 1193136 B/op	    2089 allocs/op
+BenchmarkMA24HealthyAnnotation-2            	       1	    587626 ns/op	  222368 B/op	    1064 allocs/op
+PASS
+
+== logs/native-gen.4.bench ==
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA24NativePlan/8-2        	       1	   5640210 ns/op	  540264 B/op	    7990 allocs/op
+BenchmarkMA24NativePlan/64-2       	       1	  24853860 ns/op	 3833992 B/op	   57883 allocs/op
+BenchmarkMA24NativePlan/256-2      	       1	  94938753 ns/op	15156696 B/op	  228985 allocs/op
+BenchmarkMA24NativeChangedKeys/64-2         	       1	    341395 ns/op	 1064576 B/op	     181 allocs/op
+BenchmarkMA24NativeChangedKeys/1024-2       	       1	   1930311 ns/op	 1193136 B/op	    2089 allocs/op
+BenchmarkMA24HealthyAnnotation-2            	       1	   2267590 ns/op	  222176 B/op	    1060 allocs/op
+PASS
+
+== logs/native-gen.5.bench ==
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA24NativePlan/8-2        	       1	   4175057 ns/op	  537880 B/op	    7985 allocs/op
+BenchmarkMA24NativePlan/64-2       	       1	  24741214 ns/op	 3837872 B/op	   57917 allocs/op
+BenchmarkMA24NativePlan/256-2      	       1	  92340505 ns/op	15162320 B/op	  229048 allocs/op
+BenchmarkMA24NativeChangedKeys/64-2         	       1	    365912 ns/op	 1064576 B/op	     181 allocs/op
+BenchmarkMA24NativeChangedKeys/1024-2       	       1	   1629007 ns/op	 1193176 B/op	    2089 allocs/op
+BenchmarkMA24HealthyAnnotation-2            	       1	    510710 ns/op	  222272 B/op	    1062 allocs/op
+PASS

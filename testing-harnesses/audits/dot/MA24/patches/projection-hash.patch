@@ -1,0 +1,36 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -47797,7 +47797,8 @@
+ 	if !id.known || id.size < 0 {
+ 		return [32]byte{}, errProjectionUnavailable
+ 	}
+-	b := append([]byte("zeros3/projection/content/v1\x00"), id.sha[:]...)
++	var scratch [256]byte
++	b := append(append(scratch[:0], "zeros3/projection/content/v1\x00"...), id.sha[:]...)
+ 	b = binary.AppendUvarint(b, uint64(id.size))
+ 	b = appendManifestString(b, id.contentType)
+ 	b = binary.AppendUvarint(b, uint64(len(id.metadata)))
+@@ -47830,6 +47831,13 @@
+ }
+ 
+ func projectionLeafNumber(boundary [32]byte, key string) int {
++	const domain = "zeros3/projection/key/v1\x00"
++	var scratch [256]byte
++	if len(key) <= len(scratch)-len(domain)-len(boundary) {
++		b := append(append(append(scratch[:0], domain...), boundary[:]...), key...)
++		d := sha256.Sum256(b)
++		return int(binary.BigEndian.Uint16(d[:2]))
++	}
+ 	h := sha256.New()
+ 	io.WriteString(h, "zeros3/projection/key/v1\x00")
+ 	h.Write(boundary[:])
+@@ -47840,7 +47848,8 @@
+ }
+ 
+ func projectionEntryDigest(boundary [32]byte, key string, sum [32]byte) [32]byte {
+-	buf := append([]byte("zeros3/projection/entry/v1\x00"), boundary[:]...)
++	var scratch [256]byte
++	buf := append(append(scratch[:0], "zeros3/projection/entry/v1\x00"...), boundary[:]...)
+ 	buf = appendManifestString(buf, key)
+ 	return sha256.Sum256(append(buf, sum[:]...))
+ }

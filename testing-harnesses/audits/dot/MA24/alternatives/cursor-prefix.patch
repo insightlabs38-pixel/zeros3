@@ -1,0 +1,12 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -48051,8 +48051,8 @@
+ 		return nil, errProjectionStale
+ 	}
+ 	seen := make(map[string]bool)
++	p := scope.fullPrefix()
+ 	add := func(b, k string) error {
+-		p := scope.fullPrefix()
+ 		if b == scope.bucket && k != "" && strings.HasPrefix(k, p) {
+ 			seen[k] = true
+ 		}

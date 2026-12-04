@@ -1,0 +1,36 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -47976,6 +47976,33 @@
+ 	if len(leaves) == 0 {
+ 		return t.root()
+ 	}
++	if len(leaves) == 1 {
++		for id, rows := range leaves {
++			sum := projectionLeaf(rows)
++			if commit {
++				if len(rows) > 0 {
++					t.leaves[id] = rows
++				} else {
++					delete(t.leaves, id)
++				}
++			}
++			for lvl := namespaceProjectionDepth; lvl > 0; lvl-- {
++				if commit {
++					t.levels[lvl][id] = sum
++				}
++				parent := id / namespaceProjectionWidth
++				start := parent * namespaceProjectionWidth
++				children := *(*[namespaceProjectionWidth][32]byte)(t.levels[lvl][start:])
++				children[id-start] = sum
++				sum = projectionBranch(lvl-1, &children)
++				id = parent
++			}
++			if commit {
++				t.levels[0][0] = sum
++			}
++			return sum
++		}
++	}
+ 	lvl := namespaceProjectionDepth
+ 	changed := make(map[int][32]byte, len(leaves))
+ 	for id, rows := range leaves {

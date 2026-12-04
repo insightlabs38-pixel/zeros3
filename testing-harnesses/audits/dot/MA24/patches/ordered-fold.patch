@@ -1,0 +1,74 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -47976,10 +47976,19 @@
+ 	if len(leaves) == 0 {
+ 		return t.root()
+ 	}
+-	lvl := namespaceProjectionDepth
+-	changed := make(map[int][32]byte, len(leaves))
++	type digestEdit struct {
++		sum [32]byte
++		id  int
++	}
++	var scratch [16]digestEdit
++	var changed []digestEdit
++	if len(leaves) <= len(scratch) {
++		changed = scratch[:0]
++	} else {
++		changed = make([]digestEdit, 0, len(leaves))
++	}
+ 	for id, rows := range leaves {
+-		changed[id] = projectionLeaf(rows)
++		changed = append(changed, digestEdit{sum: projectionLeaf(rows), id: id})
+ 		if commit {
+ 			if len(rows) > 0 {
+ 				t.leaves[id] = rows
+@@ -47988,32 +47997,29 @@
+ 			}
+ 		}
+ 	}
+-	for {
++	slices.SortFunc(changed, func(a, b digestEdit) int { return cmp.Compare(a.id, b.id) })
++	for lvl := namespaceProjectionDepth; ; lvl-- {
+ 		if commit {
+-			for id, sum := range changed {
+-				t.levels[lvl][id] = sum
++			for _, c := range changed {
++				t.levels[lvl][c.id] = c.sum
+ 			}
+ 		}
+ 		if lvl == 0 {
+-			return changed[0]
++			return changed[0].sum
+ 		}
+-		parents := make(map[int][32]byte, len(changed)/namespaceProjectionWidth+1)
+-		for id := range changed {
+-			parent := id / namespaceProjectionWidth
+-			if _, done := parents[parent]; done {
+-				continue
+-			}
+-			start := parent * namespaceProjectionWidth
+-			children := *(*[namespaceProjectionWidth][32]byte)(t.levels[lvl][start:])
+-			for i := range children {
+-				if s, ok := changed[start+i]; ok {
+-					children[i] = s
+-				}
++		// Children of one parent are contiguous. The output cannot outrun
++		// the input, so one backing array suffices for all levels.
++		next := changed[:0]
++		for i := 0; i < len(changed); {
++			parent := changed[i].id / namespaceProjectionWidth
++			children := *(*[namespaceProjectionWidth][32]byte)(t.levels[lvl][parent*namespaceProjectionWidth:])
++			for ; i < len(changed) && changed[i].id/namespaceProjectionWidth == parent; i++ {
++				c := changed[i]
++				children[c.id%namespaceProjectionWidth] = c.sum
+ 			}
+-			parents[parent] = projectionBranch(lvl-1, &children)
++			next = append(next, digestEdit{sum: projectionBranch(lvl-1, &children), id: parent})
+ 		}
+-		changed = parents
+-		lvl--
++		changed = next
+ 	}
+ }
+ 

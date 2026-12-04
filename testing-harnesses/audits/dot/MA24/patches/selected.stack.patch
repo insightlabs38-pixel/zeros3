@@ -1,0 +1,284 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -46999,14 +46999,12 @@
+ 	for i := range findings {
+ 		want[findings[i].SHA256] = &findings[i]
+ 	}
++	seen := make(map[string]bool)
+ 	note := func(subject string, chunks []chunkRef) {
+-		seen := make(map[string]bool, len(chunks))
++		clear(seen)
+ 		for _, c := range chunks {
+-			if seen[c.SHA256] {
+-				continue
+-			}
+-			seen[c.SHA256] = true
+-			if f, ok := want[c.SHA256]; ok {
++			if f, ok := want[c.SHA256]; ok && !seen[c.SHA256] {
++				seen[c.SHA256] = true
+ 				f.AffectedObjects = append(f.AffectedObjects, subject)
+ 			}
+ 		}
+@@ -47797,7 +47795,8 @@
+ 	if !id.known || id.size < 0 {
+ 		return [32]byte{}, errProjectionUnavailable
+ 	}
+-	b := append([]byte("zeros3/projection/content/v1\x00"), id.sha[:]...)
++	var scratch [256]byte
++	b := append(append(scratch[:0], "zeros3/projection/content/v1\x00"...), id.sha[:]...)
+ 	b = binary.AppendUvarint(b, uint64(id.size))
+ 	b = appendManifestString(b, id.contentType)
+ 	b = binary.AppendUvarint(b, uint64(len(id.metadata)))
+@@ -47830,6 +47829,13 @@
+ }
+ 
+ func projectionLeafNumber(boundary [32]byte, key string) int {
++	const domain = "zeros3/projection/key/v1\x00"
++	var scratch [256]byte
++	if len(key) <= len(scratch)-len(domain)-len(boundary) {
++		b := append(append(append(scratch[:0], domain...), boundary[:]...), key...)
++		d := sha256.Sum256(b)
++		return int(binary.BigEndian.Uint16(d[:2]))
++	}
+ 	h := sha256.New()
+ 	io.WriteString(h, "zeros3/projection/key/v1\x00")
+ 	h.Write(boundary[:])
+@@ -47840,7 +47846,8 @@
+ }
+ 
+ func projectionEntryDigest(boundary [32]byte, key string, sum [32]byte) [32]byte {
+-	buf := append([]byte("zeros3/projection/entry/v1\x00"), boundary[:]...)
++	var scratch [256]byte
++	buf := append(append(scratch[:0], "zeros3/projection/entry/v1\x00"...), boundary[:]...)
+ 	buf = appendManifestString(buf, key)
+ 	return sha256.Sum256(append(buf, sum[:]...))
+ }
+@@ -47886,6 +47893,7 @@
+ type projectionTree struct {
+ 	boundary [32]byte
+ 	levels   [namespaceProjectionDepth + 1][][32]byte
++	pages    map[int]*projectionDigestPage
+ 	leaves   map[int][]projectionRow
+ 	rows     int
+ }
+@@ -47899,9 +47907,25 @@
+ 		n := projectionLeafNumber(t.boundary, row.key)
+ 		t.leaves[n] = append(t.leaves[n], row)
+ 	}
+-	for level := range t.levels {
++	for level := 0; level < namespaceProjectionDepth; level++ {
+ 		t.levels[level] = make([][32]byte, 1<<(4*level))
+ 	}
++	// Do not allocate temporary sparse pages for already dense inputs.
++	var occupied [namespaceProjectionBatch / namespaceProjectionWidth / 64]uint64
++	pages := 0
++	for id := range t.leaves {
++		p := id / namespaceProjectionWidth
++		bit := uint64(1) << (p % 64)
++		if occupied[p/64]&bit == 0 {
++			occupied[p/64] |= bit
++			pages++
++		}
++	}
++	if pages >= namespaceProjectionBatch/namespaceProjectionWidth/4 {
++		t.levels[namespaceProjectionDepth] = make([][32]byte, namespaceProjectionBatch)
++	} else {
++		t.pages = make(map[int]*projectionDigestPage, pages)
++	}
+ 	for n, entries := range t.leaves {
+ 		slices.SortFunc(entries, func(a, b projectionRow) int { return cmp.Compare(a.key, b.key) })
+ 		for i := 1; i < len(entries); i++ {
+@@ -47909,18 +47933,81 @@
+ 				return nil, errProjectionProof
+ 			}
+ 		}
+-		t.levels[namespaceProjectionDepth][n] = projectionLeaf(entries)
++		t.setProjectionDigest(namespaceProjectionDepth, n, projectionLeaf(entries))
++	}
++	// Only descend through parents with a populated child.
++	var mask [namespaceProjectionBatch / namespaceProjectionWidth / 64]uint64
++	for id := range t.leaves {
++		p := id / namespaceProjectionWidth
++		mask[p/64] |= uint64(1) << (p % 64)
+ 	}
+ 	for level := namespaceProjectionDepth - 1; level >= 0; level-- {
+-		down := t.levels[level+1]
+-		for n := range t.levels[level] {
+-			t.levels[level][n] = projectionBranch(level, (*[namespaceProjectionWidth][32]byte)(down[n*namespaceProjectionWidth:]))
++		var next [len(mask)]uint64
++		for block, word := range mask[:max(1, (1<<(4*level))/64)] {
++			for ; word != 0; word &= word - 1 {
++				id := block*64 + bits.TrailingZeros64(word)
++				children := t.projectionChildren(level+1, id*namespaceProjectionWidth)
++				t.levels[level][id] = projectionBranch(level, &children)
++				p := id / namespaceProjectionWidth
++				next[p/64] |= uint64(1) << (p % 64)
++			}
+ 		}
++		mask = next
+ 	}
+ 	t.rows = len(rows)
+ 	return t, nil
+ }
+ 
++type projectionDigestPage struct {
++	hashes [namespaceProjectionWidth][32]byte
++	count  int
++}
++
++func (t *projectionTree) projectionChildren(level, start int) [namespaceProjectionWidth][32]byte {
++	if level == namespaceProjectionDepth && t.pages != nil {
++		if page := t.pages[start/namespaceProjectionWidth]; page != nil {
++			return page.hashes
++		}
++		return [namespaceProjectionWidth][32]byte{}
++	}
++	return *(*[namespaceProjectionWidth][32]byte)(t.levels[level][start:])
++}
++
++func (t *projectionTree) setProjectionDigest(level, id int, sum [32]byte) {
++	if level != namespaceProjectionDepth || t.pages == nil {
++		t.levels[level][id] = sum
++		return
++	}
++	p, off := id/namespaceProjectionWidth, id%namespaceProjectionWidth
++	page := t.pages[p]
++	if page == nil {
++		if sum == ([32]byte{}) {
++			return
++		}
++		page = new(projectionDigestPage)
++		t.pages[p] = page
++	}
++	if page.hashes[off] == ([32]byte{}) {
++		if sum != ([32]byte{}) {
++			page.count++
++		}
++	} else if sum == ([32]byte{}) {
++		page.count--
++	}
++	page.hashes[off] = sum
++	if page.count == 0 {
++		delete(t.pages, p)
++	}
++	// Promote once many pages would offset the savings from sparsity.
++	if len(t.pages) >= namespaceProjectionBatch/namespaceProjectionWidth/4 {
++		dense := make([][32]byte, namespaceProjectionBatch)
++		for i, page := range t.pages {
++			copy(dense[i*namespaceProjectionWidth:], page.hashes[:])
++		}
++		t.levels[level], t.pages = dense, nil
++	}
++}
++
+ func (t *projectionTree) root() [32]byte { return t.levels[0][0] }
+ 
+ func (t *projectionTree) affected(edits []projectionEdit) (map[int][]projectionRow, []byte, int, error) {
+@@ -47976,10 +48063,46 @@
+ 	if len(leaves) == 0 {
+ 		return t.root()
+ 	}
+-	lvl := namespaceProjectionDepth
+-	changed := make(map[int][32]byte, len(leaves))
++	if len(leaves) == 1 {
++		for id, rows := range leaves {
++			sum := projectionLeaf(rows)
++			if commit {
++				if len(rows) > 0 {
++					t.leaves[id] = rows
++				} else {
++					delete(t.leaves, id)
++				}
++			}
++			for lvl := namespaceProjectionDepth; lvl > 0; lvl-- {
++				if commit {
++					t.setProjectionDigest(lvl, id, sum)
++				}
++				parent := id / namespaceProjectionWidth
++				start := parent * namespaceProjectionWidth
++				children := t.projectionChildren(lvl, start)
++				children[id-start] = sum
++				sum = projectionBranch(lvl-1, &children)
++				id = parent
++			}
++			if commit {
++				t.levels[0][0] = sum
++			}
++			return sum
++		}
++	}
++	type digestEdit struct {
++		sum [32]byte
++		id  int
++	}
++	var scratch [16]digestEdit
++	var changed []digestEdit
++	if len(leaves) <= len(scratch) {
++		changed = scratch[:0]
++	} else {
++		changed = make([]digestEdit, 0, len(leaves))
++	}
+ 	for id, rows := range leaves {
+-		changed[id] = projectionLeaf(rows)
++		changed = append(changed, digestEdit{sum: projectionLeaf(rows), id: id})
+ 		if commit {
+ 			if len(rows) > 0 {
+ 				t.leaves[id] = rows
+@@ -47988,32 +48111,29 @@
+ 			}
+ 		}
+ 	}
+-	for {
++	slices.SortFunc(changed, func(a, b digestEdit) int { return cmp.Compare(a.id, b.id) })
++	for lvl := namespaceProjectionDepth; ; lvl-- {
+ 		if commit {
+-			for id, sum := range changed {
+-				t.levels[lvl][id] = sum
++			for _, c := range changed {
++				t.setProjectionDigest(lvl, c.id, c.sum)
+ 			}
+ 		}
+ 		if lvl == 0 {
+-			return changed[0]
++			return changed[0].sum
+ 		}
+-		parents := make(map[int][32]byte, len(changed)/namespaceProjectionWidth+1)
+-		for id := range changed {
+-			parent := id / namespaceProjectionWidth
+-			if _, done := parents[parent]; done {
+-				continue
+-			}
+-			start := parent * namespaceProjectionWidth
+-			children := *(*[namespaceProjectionWidth][32]byte)(t.levels[lvl][start:])
+-			for i := range children {
+-				if s, ok := changed[start+i]; ok {
+-					children[i] = s
+-				}
++		// Children of one parent are contiguous. The output cannot outrun
++		// the input, so one backing array suffices for all levels.
++		next := changed[:0]
++		for i := 0; i < len(changed); {
++			parent := changed[i].id / namespaceProjectionWidth
++			children := t.projectionChildren(lvl, parent*namespaceProjectionWidth)
++			for ; i < len(changed) && changed[i].id/namespaceProjectionWidth == parent; i++ {
++				c := changed[i]
++				children[c.id%namespaceProjectionWidth] = c.sum
+ 			}
+-			parents[parent] = projectionBranch(lvl-1, &children)
++			next = append(next, digestEdit{sum: projectionBranch(lvl-1, &children), id: parent})
+ 		}
+-		changed = parents
+-		lvl--
++		changed = next
+ 	}
+ }
+ 
+@@ -48380,7 +48500,7 @@
+ 		ids := projectionIDs(&r, len(t.levels[level]))
+ 		out = make([]byte, 0, len(ids)*namespaceProjectionWidth*width)
+ 		for _, id := range ids {
+-			children := t.levels[level+1][id*namespaceProjectionWidth : (id+1)*namespaceProjectionWidth]
++			children := t.projectionChildren(level+1, id*namespaceProjectionWidth)
+ 			for _, child := range children {
+ 				out = append(out, child[:width]...)
+ 			}

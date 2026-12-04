@@ -1,0 +1,35 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -46780,9 +46780,10 @@
+ 	if projection.active {
+ 		cfg.IfUnchanged = true
+ 	}
+-	simulatedPresent := map[string]bool{}
++	firstUse := make(map[string]int)
+ 	session := newSyncSession()
+-	for _, obj := range objects {
++	for index, obj := range objects {
++		generation := index + 1
+ 		dstKey, err := namespaceDestKey(cfg.SourcePrefix, cfg.DestPrefix, obj.Key)
+ 		if err != nil {
+ 			result.Failed++
+@@ -46811,16 +46812,14 @@
+ 		result.LogicalBytes += p.desc.Size
+ 		result.SourceChunks += len(p.plan.ordered)
+ 
+-		effectiveMissing := map[string]bool{}
+ 		for _, d := range p.plan.unique {
+-			if p.missing[d.SHA256] && !simulatedPresent[d.SHA256] {
+-				effectiveMissing[d.SHA256] = true
++			if p.missing[d.SHA256] && firstUse[d.SHA256] == 0 {
+ 				result.WouldTransferBytes += d.Length
+-				simulatedPresent[d.SHA256] = true
++				firstUse[d.SHA256] = generation
+ 			}
+ 		}
+ 		for _, c := range p.plan.ordered {
+-			if effectiveMissing[c.SHA256] {
++			if firstUse[c.SHA256] == generation {
+ 				result.ChunksMissing++
+ 			}
+ 		}

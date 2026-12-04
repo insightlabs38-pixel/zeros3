@@ -1,0 +1,19 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -46781,6 +46781,7 @@
+ 		cfg.IfUnchanged = true
+ 	}
+ 	simulatedPresent := map[string]bool{}
++	effectiveMissing := map[string]bool{}
+ 	session := newSyncSession()
+ 	for _, obj := range objects {
+ 		dstKey, err := namespaceDestKey(cfg.SourcePrefix, cfg.DestPrefix, obj.Key)
+@@ -46811,7 +46812,7 @@
+ 		result.LogicalBytes += p.desc.Size
+ 		result.SourceChunks += len(p.plan.ordered)
+ 
+-		effectiveMissing := map[string]bool{}
++		clear(effectiveMissing)
+ 		for _, d := range p.plan.unique {
+ 			if p.missing[d.SHA256] && !simulatedPresent[d.SHA256] {
+ 				effectiveMissing[d.SHA256] = true
