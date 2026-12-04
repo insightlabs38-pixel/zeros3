@@ -26,3 +26,13 @@ phase seconds, encodes, allocation with and without `plan-cache/`.
 2. CPU and wall are reported separately; a parallel speedup is not called a CPU reduction.
 3. A quality-changing (Q-lane) rule would need its own holdout; none was adopted (see LEDGER: F18-002).
 4. Online passes (DF27 scheduler, `yield` set) stay serial: their CPU share is the scheduler's contract.
+
+**Reads.** `DF32_READS=SUMS.json` makes `lane.py` run `reads.py` after apply: the store is served with DF28's
+loopback server (fixed local test keys) and every object is fetched whole, plus one 64 KiB range per object of
+1 MiB or more, and compared with the SHA-256 recorded at ingest.
+
+**Holdout.** Frozen in `FROZEN.md` before any holdout byte was fetched; run once, incumbent and close engine
+interleaved lane by lane, after the engine was frozen (only the dropped frame memo changed after the dev panel).
+
+**Profiles.** `TestDF32Profile` runs the CLI's `runAuthority` in-process (same runtime policy) under pprof; the
+flat and phase summaries in `raw/` are from the incumbent on the dev panel.

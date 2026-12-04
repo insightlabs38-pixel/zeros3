@@ -1,0 +1,23 @@
+DF32 qualification. Engine zeros3.go sha256 1bcf2c86335c546006a95e2db044c9c12505aa8360fb940c9c9bef6db7b324c0
+(frozen at 923d85a; later commits are report/evidence only). Go 1.27.0 linux/amd64, 4 vCPU, 15 GiB.
+
+Fast: scripts/validate.sh fast PASS (gofmt, vet, toc_check zeros3.go 54/54 and zeros3_test.go 40/40, fast tests).
+Root suite: Q_ACK=testing-harnesses/deep-frontier/DF32/raw/qual-ack.tsv Q_OUT=testing-harnesses/deep-frontier/DF32/raw/qual
+  T1_TIMEOUT=40m Q_UPDATE_COSTS=1 scripts/validate.sh root-qualify -> PASS (full, strict), 2150 of 2150:
+  1906 pass, 244 skip, 0 fail (Q1 baseline 1900/243; added 7 TestDF32*, of which TestDF32Profile is an
+  env-gated skip in skip-policy.tsv; none removed; no PASS->SKIP).
+  test_binary_sha256 27e28a887e2f0b5d6d5958a738ae7afc2941c10541147e561f382d49eabf2694,
+  production binary fd216cd590892d641c4faded334de757c43e47cd3352caacadadcdfe6550fe2f.
+  Runs: 20261204T054011Z-a8f17da9564a (fresh, 1 fail), 20261204T055540Z-5be82e38ec2b (rerun, PASS, flagged
+  prior-failure), 20261204T055603Z-1948864b3d1a (with the acknowledgement, exit 0). One acknowledgement:
+  prior-failure TestCLI_SnapshotRestore_ResumeAcrossRealProcessKill (raw/restore_kill_flake.txt; not DF32 code).
+  Costs refreshed from the full run (z4/t1/costs-normal.json + .meta.json); summary.tsv copied to baseline-normal.tsv.
+Targeted race: t1run -mode race -run '^(TestDF32|TestDF24|TestDF27|TestDF28|TestDF25|TestDF30)' -test-timeout 30m:
+  47 selected, 38 pass, 9 skip (env-gated lanes), 0 fail, 0 data races (raw/race/, binary 1f70ffb44215...).
+  TestDF32ParallelGenerateExact 192 s and ParallelApplyExact 56 s under race.
+Fuzz 30 s each: FuzzXDeltaEnvelope, FuzzDF25ResidualFrame, FuzzAuthRecord PASS (raw/fuzz/); no new corpus entries.
+Standalone: CGO_ENABLED=0 go build zeros3.go OK; go list -deps: standard library only.
+Reproducible: two -trimpath -buildvcs=false builds identical (8e6a2b4e...).
+Old reader: raw/oldreader.txt (incumbent verify -deep OK and reads exact on a DF32-applied store). No format change.
+Q1 handoff: TestDF32ResidualCopyBound kills the residual COPY bound mutant (raw/residual_bound_mutant.txt).
+Real power loss, real media, real cloud: NOT RUN. Ambient cloud credentials were withheld from tests by t1run.

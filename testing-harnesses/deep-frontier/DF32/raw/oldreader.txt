@@ -1,0 +1,4 @@
+Old reader (incumbent 07639e8 binary) on the dev store optimized and applied by the DF32 close engine (c3-apply, 34 applied):
+  verify -store STORE -deep: rc=0, 0 missing | 0 corrupt | 0 invalid, result OK
+  reads.py with the incumbent serving: {"reads_ok": true, "whole": 320, "ranges": 56}
+No record, envelope, plan-cache or journal format changed; the optimize report gains an omitempty prepared_encodes field.
