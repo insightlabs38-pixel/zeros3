@@ -1,0 +1,5 @@
+# MA33: DEFLATE parse, reconstruction and replay primitives
+
+Audit tested DF37 d168103a8cfccac9ca1e5a5ae8bb4426bd7b6356, zeros3.go lines 64300–65827. DF38 9bd46dbb remains active, managed remote backup scope; no writes outside audit/dot.
+
+Review the entire bit reader/writer, Huffman admission/assembly, parser, match helpers, sliding window, stream parser and replay boundary. Use DF1's fused writer, wide-writer negative and deferred in-memory refill as current incumbents, and respect DF8's byte-exact compressed decisions. Candidate mechanisms: overlapping contiguous/ring copies with wrap and long-distance control, parse-time Huffman scratch residency across dynamic blocks, and read-side buffering/avoidable materialization. Compare independently and in actual archive paths, including fixed, dynamic, and stored data and varied gzip fixtures. Hash exact admitted compressed bytes, plaintext and framing; do not relax integrity or format constraints. Preserve failed variants, verified measurements, and deliberately staged artifact scope.
