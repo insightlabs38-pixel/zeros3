@@ -115,6 +115,17 @@ if 'rootbuf' in flags:
 		}
 	}
 	r, err := unmarshalRepRoot(data)""")
+if 'stream' in flags:
+ rep("""	if c.scratch == nil && size > 0 {
+		c.scratch = make([]byte, 64<<10)
+	}
+	verified := repAlreadyVerified(c.env.Src, m.SHA)""","""	// Small recipe members often fit in one short read. Grow geometrically
+	// for mixed member sizes while preserving the same 64 KiB block cap.
+	need := int(min(size, 64<<10))
+	if len(c.scratch) < need {
+		c.scratch = make([]byte, min(64<<10, max(need, 2*len(c.scratch))))
+	}
+	verified := repAlreadyVerified(c.env.Src, m.SHA)""")
 if 'path' in flags:
  rep('''	path     [][32]byte // ancestors including ID
 	declared map''','''	path     [][32]byte // ancestors including ID
@@ -223,4 +234,15 @@ func (c *repReadCache) purge()''')
 }
 
 // repCache returns''')
+if 'fifo-keep' in flags:
+ rep('''	if live==0 {c.order=nil;c.orderHead=0;return}''','''	if live==0 {
+		if cap(c.order) > 256 {
+			c.order = nil
+		} else {
+			clear(c.order)
+			c.order = c.order[:0]
+		}
+		c.orderHead = 0
+		return
+	}''')
 Path(sys.argv[2]).write_text(a)

@@ -1,0 +1,16 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -57185,8 +57185,11 @@
+ 	if size != m.Size {
+ 		return fmt.Errorf("%w: %x is %d bytes, recipe says %d", errRepMismatch, m.SHA[:6], size, m.Size)
+ 	}
+-	if c.scratch == nil && size > 0 {
+-		c.scratch = make([]byte, 64<<10)
++	// Small recipe members often fit in one short read. Grow geometrically
++	// for mixed member sizes while preserving the same 64 KiB block cap.
++	need := int(min(size, 64<<10))
++	if len(c.scratch) < need {
++		c.scratch = make([]byte, min(64<<10, max(need, 2*len(c.scratch))))
+ 	}
+ 	verified := repAlreadyVerified(c.env.Src, m.SHA)
+ 	h := sha256.New()

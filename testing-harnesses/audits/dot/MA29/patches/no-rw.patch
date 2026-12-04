@@ -1,0 +1,197 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -56382,6 +56382,15 @@
+ 	if r.err != nil {
+ 		return 0
+ 	}
++	if r.pos < len(r.b) && r.b[r.pos] < 128 {
++		v := uint64(r.b[r.pos])
++		if v > max {
++			r.fail("value %d above %d at %d", v, max, r.pos)
++			return 0
++		}
++		r.pos++
++		return v
++	}
+ 	v, n := binary.Uvarint(r.b[r.pos:])
+ 	// A canonical base-128 encoding uses one byte per seven significant
+ 	// bits, including one byte for zero.
+@@ -56575,9 +56584,10 @@
+ 		return fmt.Errorf("%w: index component is %d bytes, recipe says %d", errRepMismatch, size, x.bytes())
+ 	}
+ 	w := int64(x.KeyWidth + 32)
+-	per := max(int64(1), (64<<10)/w)
++	per := min(x.Count, max(int64(1), (64<<10)/w))
+ 	buf := make([]byte, per*w)
+ 	h := sha256.New()
++	var prevBuf [repMaxKeyWidth]byte
+ 	var prev []byte
+ 	for rec := int64(0); rec < x.Count; {
+ 		n := min(per, x.Count-rec)
+@@ -56592,7 +56602,8 @@
+ 			if prev != nil && bytes.Compare(prev, key) >= 0 {
+ 				return repCorrupt("index %x: keys not strictly ascending at record %d", x.Ref[:6], rec+i)
+ 			}
+-			prev = append(prev[:0], key...)
++			prev = prevBuf[:x.KeyWidth]
++			copy(prev, key)
+ 			var t [32]byte
+ 			copy(t[:], r[x.KeyWidth:])
+ 			if err := fn(key, t); err != nil {
+@@ -56793,21 +56804,24 @@
+ // work whose result cannot differ; every data chunk a read then touches is still
+ // read and SHA-256 verified, and deep verification never consults the cache.
+ type repReadCache struct {
+-	mu      sync.Mutex
+-	max     int64
+-	cost    int64
+-	reps    map[[32]byte]repCacheRep
+-	derived map[[32]byte]repCacheDerived
+-	roots   map[string]repCacheRoot
+-	order   []repCacheKey // insertion order: oldest first
+-	hits    atomic.Int64
+-	misses  atomic.Int64
++	mu             sync.Mutex
++	max            int64
++	cost           int64
++	reps           map[[32]byte]repCacheRep
++	derived        map[[32]byte]repCacheDerived
++	roots          map[string]repCacheRoot
++	order          []repCacheKey // insertion order: oldest first
++	rootGeneration uint64
++	orderHead      int
++	hits           atomic.Int64
++	misses         atomic.Int64
+ }
+ 
+ type repCacheKey struct {
+-	id      [32]byte
+-	uuid    string
+-	derived bool
++	id             [32]byte
++	uuid           string
++	derived        bool
++	rootGeneration uint64
+ }
+ 
+ type repCacheDerived struct {
+@@ -56821,9 +56835,10 @@
+ }
+ 
+ type repCacheRoot struct {
+-	root *repRoot
+-	cost int64
+-	sig  repFileSignature
++	root       *repRoot
++	cost       int64
++	sig        repFileSignature
++	generation uint64
+ }
+ 
+ const repReadCacheBytes = 96 << 20
+@@ -56923,9 +56938,10 @@
+ 		c.cost -= old.cost
+ 		delete(c.roots, r.ManifestUUID)
+ 	}
+-	c.roots[r.ManifestUUID] = repCacheRoot{r, cost, sig}
++	c.rootGeneration++
++	c.roots[r.ManifestUUID] = repCacheRoot{r, cost, sig, c.rootGeneration}
+ 	c.cost += cost
+-	c.order = append(c.order, repCacheKey{uuid: r.ManifestUUID, id: [32]byte{1}})
++	c.order = append(c.order, repCacheKey{uuid: r.ManifestUUID, rootGeneration: c.rootGeneration})
+ 	c.evictLocked()
+ }
+ 
+@@ -56935,21 +56951,54 @@
+ 	if e, ok := c.roots[uuid]; ok {
+ 		c.cost -= e.cost
+ 		delete(c.roots, uuid)
++		c.compactOrderLocked()
++	}
++}
++
++// Replacement and retirement can leave obsolete root queue records even at a
++// low accounted cache cost. Keep queue work amortized and only evict the
++// incarnation named by that insertion record.
++func (c *repReadCache) compactOrderLocked() {
++	live := len(c.roots) + len(c.reps) + len(c.derived)
++	if live == 0 {
++		c.order = nil
++		c.orderHead = 0
++		return
++	}
++	if len(c.order) <= 2*live+256 && cap(c.order) <= 4*live+512 {
++		return
++	}
++	out := c.order[:0]
++	for _, k := range c.order[c.orderHead:] {
++		if k.uuid != "" {
++			if x, ok := c.roots[k.uuid]; !ok || x.generation != k.rootGeneration {
++				continue
++			}
++		}
++		out = append(out, k)
++	}
++	clear(c.order[len(out):])
++	c.order = out
++	c.orderHead = 0
++	if cap(c.order) > 4*live+512 {
++		c.order = slices.Clone(c.order)
+ 	}
+ }
+ 
+ func (c *repReadCache) purge() {
+ 	c.mu.Lock()
+ 	defer c.mu.Unlock()
++	c.orderHead = 0
+ 	c.reps, c.derived, c.roots, c.order, c.cost = map[[32]byte]repCacheRep{}, map[[32]byte]repCacheDerived{}, map[string]repCacheRoot{}, nil, 0
+ }
+ 
+ func (c *repReadCache) evictLocked() {
+-	for c.cost > c.max && len(c.order) > 0 {
+-		k := c.order[0]
+-		c.order = c.order[1:]
++	for c.cost > c.max && c.orderHead < len(c.order) {
++		k := c.order[c.orderHead]
++		c.order[c.orderHead] = repCacheKey{}
++		c.orderHead++
+ 		if k.uuid != "" {
+-			if e, ok := c.roots[k.uuid]; ok {
++			if e, ok := c.roots[k.uuid]; ok && e.generation == k.rootGeneration {
+ 				c.cost -= e.cost
+ 				delete(c.roots, k.uuid)
+ 			}
+@@ -56963,6 +57012,7 @@
+ 			delete(c.reps, k.id)
+ 		}
+ 	}
++	c.compactOrderLocked()
+ }
+ 
+ // repCache returns the store's read cache, creating it on first use.
+@@ -57743,13 +57793,21 @@
+ 
+ // owners lists the records that map key in domain, one per owning section.
+ func (c *repCatalog) owners(domain string, key []byte) []repOwner {
+-	var out []repOwner
+-	for _, e := range c.idx[domain+"\x00"+string(key)] {
++	rows := c.idx[domain+"\x00"+string(key)]
++	if len(rows) == 0 {
++		return nil
++	}
++	out := make([]repOwner, 0, len(rows))
++	for _, e := range rows {
+ 		o := repOwner{Section: e.sec, Target: e.target}
+-		for r := range c.secs[e.sec].reps {
++		reps := c.secs[e.sec].reps
++		if len(reps) != 0 {
++			o.Reps = make([][32]byte, 0, len(reps))
++		}
++		for r := range reps {
+ 			o.Reps = append(o.Reps, r)
+ 		}
+-		sort.Slice(o.Reps, func(i, j int) bool { return bytes.Compare(o.Reps[i][:], o.Reps[j][:]) < 0 })
++		slices.SortFunc(o.Reps, func(x, y [32]byte) int { return bytes.Compare(x[:], y[:]) })
+ 		out = append(out, o)
+ 	}
+ 	return out

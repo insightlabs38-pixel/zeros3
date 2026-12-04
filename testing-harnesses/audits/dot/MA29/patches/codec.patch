@@ -1,0 +1,39 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -57884,7 +57884,7 @@
+ 
+ func repMinUvarint(b []byte) (uint64, int, error) {
+ 	v, n := binary.Uvarint(b)
+-	if n <= 0 || n != len(binary.AppendUvarint(nil, v)) {
++	if n <= 0 || n != (bits.Len64(v|1)+6)/7 {
+ 		return 0, 0, fmt.Errorf("%w: bad varint", errRepDescriptor)
+ 	}
+ 	return v, n, nil
+@@ -57974,7 +57974,7 @@
+ 	for id := range m {
+ 		ids = append(ids, id)
+ 	}
+-	sort.Slice(ids, func(i, j int) bool { return bytes.Compare(ids[i][:], ids[j][:]) < 0 })
++	slices.SortFunc(ids, func(x, y [32]byte) int { return bytes.Compare(x[:], y[:]) })
+ 	return ids
+ }
+ 
+@@ -58029,7 +58029,7 @@
+ 	if ulen == 0 || ulen > repMaxUUIDLen || uint64(len(body)-pos) < ulen+32 {
+ 		return nil, fmt.Errorf("%w: manifest identity", errRepDescriptor)
+ 	}
+-	r := &repRoot{ManifestUUID: string(body[pos : pos+int(ulen)]), Descs: map[[32]byte]*repDesc{}}
++	r := &repRoot{ManifestUUID: string(body[pos : pos+int(ulen)])}
+ 	pos += int(ulen)
+ 	copy(r.ObjSHA[:], body[pos:])
+ 	pos += 32
+@@ -58052,6 +58052,9 @@
+ 	if nd > uint64(len(body)-pos)/36 {
+ 		return nil, fmt.Errorf("%w: %d descriptors in %d bytes", errRepDescriptor, nd, len(body)-pos)
+ 	}
++	// Use a bounded hint after validating the enclosing bytes. The map may
++	// still grow normally for a larger valid root.
++	r.Descs = make(map[[32]byte]*repDesc, min(nd, 4096))
+ 	var prev [32]byte
+ 	for i := uint64(0); i < nd; i++ {
+ 		if len(body)-pos < 32 {

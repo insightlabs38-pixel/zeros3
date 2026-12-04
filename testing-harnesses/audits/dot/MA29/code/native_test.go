@@ -11,7 +11,7 @@ import (
 // These cases exercise the actual store, root publication and the packed CAS,
 // without the HTTP adapter; every good read is checked against original bytes.
 func BenchmarkMA29Native(b *testing.B) {
-	for _, kind := range []string{"SQLite", "CAR", "Merkle"} {
+	for _, kind := range []string{"SQLite", "CAR", "Merkle", "TAR"} {
 		b.Run(kind, func(b *testing.B) {
 			var p []byte
 			switch kind {
@@ -19,6 +19,8 @@ func BenchmarkMA29Native(b *testing.B) {
 				p = repTestSQLite(240, 4096, 729)
 			case "CAR":
 				p = repTestCAR(repTestBlocks(192, 2300, 730))
+			case "TAR":
+				p = repTestTar(b, map[string][]byte{"db": repTestSQLite(160, 4096, 732), "car": repTestCAR(repTestBlocks(140, 2400, 733)), "small": bytes.Repeat([]byte("tiny"), 1024)}, []string{"db", "car", "small"})
 			case "Merkle":
 				p = repTestMerkleSnapshot(1, repTestKeys(2400, 731), nil)
 			}

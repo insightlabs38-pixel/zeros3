@@ -1,0 +1,45 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -56736,13 +56736,14 @@
+ 	ID  [32]byte  // the representation object's digest
+ 	W   io.Writer // nil during Expand
+ 
+-	env      *repEnv
+-	depth    int
+-	path     [][32]byte // ancestors including ID
+-	declared map[[32]byte]int64
+-	scratch  []byte
+-	work     *repDecodeWork // one aggregate budget, shared by derived readers
+-	trace    *repCodecTrace // codec range work of this call (nil: the source's)
++	env       *repEnv
++	depth     int
++	path      [][32]byte // ancestors including ID
++	shortPath [2][32]byte
++	declared  map[[32]byte]int64
++	scratch   []byte
++	work      *repDecodeWork // one aggregate budget, shared by derived readers
++	trace     *repCodecTrace // codec range work of this call (nil: the source's)
+ }
+ 
+ // loadRep fetches a representation object by digest, verifies the digest and
+@@ -56982,10 +56983,16 @@
+ }
+ 
+ func (e *repEnv) call(id [32]byte, rep *repObject, depth int, path [][32]byte, w io.Writer) *repCall {
+-	p := make([][32]byte, len(path)+1)
+-	copy(p, path)
+-	p[len(path)] = id
+-	return &repCall{Rep: rep, ID: id, W: w, env: e, depth: depth, path: p}
++	c := &repCall{Rep: rep, ID: id, W: w, env: e, depth: depth}
++	n := len(path) + 1
++	if n <= len(c.shortPath) {
++		c.path = c.shortPath[:n:n]
++	} else {
++		c.path = make([][32]byte, n)
++	}
++	copy(c.path, path)
++	c.path[n-1] = id
++	return c
+ }
+ 
+ // reconstruct writes the exact output of representation id to w and returns its

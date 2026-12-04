@@ -1,0 +1,425 @@
+
+# isolated-index-only-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Index/n1         	  318472	       205.0 ns/op	 195.17 MB/s	     144 B/op	       3 allocs/op
+BenchmarkMA29/Index/n24        	   70242	      1383 ns/op	 694.01 MB/s	    1120 B/op	       3 allocs/op
+BenchmarkMA29/Index/n2049      	     241	    323691 ns/op	 253.20 MB/s	   65664 B/op	       4 allocs/op
+BenchmarkMA29/Index/n33000     	      49	   1469301 ns/op	 898.39 MB/s	   66272 B/op	      23 allocs/op
+BenchmarkMA29/Owners/1x1       	  356988	       218.0 ns/op	     152 B/op	       3 allocs/op
+BenchmarkMA29/Owners/4x4       	   46575	      1679 ns/op	    1936 B/op	      27 allocs/op
+BenchmarkMA29/Owners/16x64     	     564	    136622 ns/op	   69616 B/op	     165 allocs/op
+BenchmarkMA29/CacheHit/n1      	 4412976	        19.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n64     	 4159744	        19.55 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n4096   	 3274916	        22.28 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+# isolated-index-only-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Index/n1         	  393247	       205.7 ns/op	 194.46 MB/s	     144 B/op	       3 allocs/op
+BenchmarkMA29/Index/n24        	   54466	      1235 ns/op	 777.37 MB/s	    1120 B/op	       3 allocs/op
+BenchmarkMA29/Index/n2049      	     960	     85779 ns/op	 955.47 MB/s	   65664 B/op	       4 allocs/op
+BenchmarkMA29/Index/n33000     	      69	   1169441 ns/op	1128.74 MB/s	   66272 B/op	      23 allocs/op
+BenchmarkMA29/Owners/1x1       	  455798	       227.7 ns/op	     152 B/op	       3 allocs/op
+BenchmarkMA29/Owners/4x4       	   36728	      2294 ns/op	    1936 B/op	      27 allocs/op
+BenchmarkMA29/Owners/16x64     	     390	    207533 ns/op	   69616 B/op	     165 allocs/op
+BenchmarkMA29/CacheHit/n1      	 4058823	        18.60 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n64     	 4113108	        22.36 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n4096   	 2650322	        24.89 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+# isolated-index-only-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Index/n1         	  327667	       225.4 ns/op	 177.50 MB/s	     144 B/op	       3 allocs/op
+BenchmarkMA29/Index/n24        	   64202	      1180 ns/op	 813.41 MB/s	    1120 B/op	       3 allocs/op
+BenchmarkMA29/Index/n2049      	     987	     80302 ns/op	1020.65 MB/s	   65664 B/op	       4 allocs/op
+BenchmarkMA29/Index/n33000     	      52	   1278487 ns/op	1032.47 MB/s	   66272 B/op	      23 allocs/op
+BenchmarkMA29/Owners/1x1       	  456378	       212.2 ns/op	     152 B/op	       3 allocs/op
+BenchmarkMA29/Owners/4x4       	   46906	      1773 ns/op	    1936 B/op	      27 allocs/op
+BenchmarkMA29/Owners/16x64     	     598	    141564 ns/op	   69616 B/op	     165 allocs/op
+BenchmarkMA29/CacheHit/n1      	 4220698	        18.33 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n64     	 3872529	        20.13 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n4096   	 3397286	        23.32 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+# isolated-index-only-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Index/n1         	  341700	       212.3 ns/op	 188.39 MB/s	     144 B/op	       3 allocs/op
+BenchmarkMA29/Index/n24        	   72543	      1149 ns/op	 835.30 MB/s	    1120 B/op	       3 allocs/op
+BenchmarkMA29/Index/n2049      	     913	     84329 ns/op	 971.90 MB/s	   65664 B/op	       4 allocs/op
+BenchmarkMA29/Index/n33000     	      66	   1187761 ns/op	1111.34 MB/s	   66272 B/op	      23 allocs/op
+BenchmarkMA29/Owners/1x1       	  443091	       229.8 ns/op	     152 B/op	       3 allocs/op
+BenchmarkMA29/Owners/4x4       	   42136	      1801 ns/op	    1936 B/op	      27 allocs/op
+BenchmarkMA29/Owners/16x64     	     572	    141564 ns/op	   69616 B/op	     165 allocs/op
+BenchmarkMA29/CacheHit/n1      	 4178173	        18.95 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n64     	 4071411	        19.52 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n4096   	 3416560	        22.88 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+# isolated-index-only-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Index/n1         	  370291	       206.5 ns/op	 193.75 MB/s	     144 B/op	       3 allocs/op
+BenchmarkMA29/Index/n24        	   69447	      1138 ns/op	 843.53 MB/s	    1120 B/op	       3 allocs/op
+BenchmarkMA29/Index/n2049      	    1010	     77402 ns/op	1058.88 MB/s	   65664 B/op	       4 allocs/op
+BenchmarkMA29/Index/n33000     	      69	   1180259 ns/op	1118.40 MB/s	   66272 B/op	      23 allocs/op
+BenchmarkMA29/Owners/1x1       	  441424	       221.7 ns/op	     152 B/op	       3 allocs/op
+BenchmarkMA29/Owners/4x4       	   43744	      1706 ns/op	    1936 B/op	      27 allocs/op
+BenchmarkMA29/Owners/16x64     	     566	    138369 ns/op	   69616 B/op	     165 allocs/op
+BenchmarkMA29/CacheHit/n1      	 4421824	        17.89 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n64     	 4193065	        21.99 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n4096   	 3276622	        27.61 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+# isolated-initial-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Index/n1         	  368427	       213.9 ns/op	 187.04 MB/s	     144 B/op	       3 allocs/op
+BenchmarkMA29/Index/n24        	   70369	      1093 ns/op	 878.03 MB/s	    1120 B/op	       3 allocs/op
+BenchmarkMA29/Index/n2049      	     966	     81619 ns/op	1004.17 MB/s	   65664 B/op	       4 allocs/op
+BenchmarkMA29/Index/n33000     	      62	   1230847 ns/op	1072.43 MB/s	   66272 B/op	      23 allocs/op
+BenchmarkMA29/Owners/1x1       	  408957	       188.8 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA29/Owners/4x4       	   83464	       951.5 ns/op	     864 B/op	       5 allocs/op
+BenchmarkMA29/Owners/16x64     	     628	    114978 ns/op	   34304 B/op	      17 allocs/op
+BenchmarkMA29/CacheHit/n1      	 4298226	        19.66 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n64     	 3913507	        19.17 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n4096   	 2820601	        24.14 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+# isolated-initial-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Index/n1         	  298598	       245.1 ns/op	 163.20 MB/s	     144 B/op	       3 allocs/op
+BenchmarkMA29/Index/n24        	   69879	      1146 ns/op	 837.89 MB/s	    1120 B/op	       3 allocs/op
+BenchmarkMA29/Index/n2049      	     913	     82171 ns/op	 997.43 MB/s	   65664 B/op	       4 allocs/op
+BenchmarkMA29/Index/n33000     	      69	   1160349 ns/op	1137.59 MB/s	   66272 B/op	      23 allocs/op
+BenchmarkMA29/Owners/1x1       	  405618	       301.5 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA29/Owners/4x4       	   85177	       872.2 ns/op	     864 B/op	       5 allocs/op
+BenchmarkMA29/Owners/16x64     	     686	    110290 ns/op	   34304 B/op	      17 allocs/op
+BenchmarkMA29/CacheHit/n1      	 4168428	        17.93 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n64     	 4268805	        18.82 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n4096   	 3448737	        22.40 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+# isolated-initial-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Index/n1         	  390691	       195.2 ns/op	 204.90 MB/s	     144 B/op	       3 allocs/op
+BenchmarkMA29/Index/n24        	   71895	      1071 ns/op	 895.95 MB/s	    1120 B/op	       3 allocs/op
+BenchmarkMA29/Index/n2049      	    1002	     75345 ns/op	1087.79 MB/s	   65664 B/op	       4 allocs/op
+BenchmarkMA29/Index/n33000     	      69	   1161545 ns/op	1136.42 MB/s	   66272 B/op	      23 allocs/op
+BenchmarkMA29/Owners/1x1       	  552102	       163.2 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA29/Owners/4x4       	   96552	       901.5 ns/op	     864 B/op	       5 allocs/op
+BenchmarkMA29/Owners/16x64     	     711	    111934 ns/op	   34304 B/op	      17 allocs/op
+BenchmarkMA29/CacheHit/n1      	 3982646	        18.50 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n64     	 3613604	        19.32 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n4096   	 3080979	        23.52 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+# isolated-initial-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Index/n1         	  355849	       208.1 ns/op	 192.21 MB/s	     144 B/op	       3 allocs/op
+BenchmarkMA29/Index/n24        	   72849	      1123 ns/op	 854.68 MB/s	    1120 B/op	       3 allocs/op
+BenchmarkMA29/Index/n2049      	    1026	     80244 ns/op	1021.39 MB/s	   65664 B/op	       4 allocs/op
+BenchmarkMA29/Index/n33000     	      62	   1222710 ns/op	1079.57 MB/s	   66272 B/op	      23 allocs/op
+BenchmarkMA29/Owners/1x1       	  559551	       184.4 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA29/Owners/4x4       	   87076	       872.9 ns/op	     864 B/op	       5 allocs/op
+BenchmarkMA29/Owners/16x64     	     799	    100266 ns/op	   34304 B/op	      17 allocs/op
+BenchmarkMA29/CacheHit/n1      	 4621854	        17.03 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n64     	 4440294	        18.28 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n4096   	 3485758	        22.28 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+# isolated-initial-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Index/n1         	  314901	       239.8 ns/op	 166.82 MB/s	     144 B/op	       3 allocs/op
+BenchmarkMA29/Index/n24        	   66720	      1151 ns/op	 833.94 MB/s	    1120 B/op	       3 allocs/op
+BenchmarkMA29/Index/n2049      	     876	     84961 ns/op	 964.68 MB/s	   65664 B/op	       4 allocs/op
+BenchmarkMA29/Index/n33000     	      69	   1213071 ns/op	1088.15 MB/s	   66272 B/op	      23 allocs/op
+BenchmarkMA29/Owners/1x1       	  514930	       174.3 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA29/Owners/4x4       	   87213	       958.0 ns/op	     864 B/op	       5 allocs/op
+BenchmarkMA29/Owners/16x64     	     458	    221363 ns/op	   34304 B/op	      17 allocs/op
+BenchmarkMA29/CacheHit/n1      	 3173263	        20.92 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n64     	 3714451	        20.76 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n4096   	 3098280	        30.50 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+# isolated-no-rw-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Index/n1         	  320628	       212.1 ns/op	 188.55 MB/s	     144 B/op	       3 allocs/op
+BenchmarkMA29/Index/n24        	   63974	      1198 ns/op	 801.52 MB/s	    1120 B/op	       3 allocs/op
+BenchmarkMA29/Index/n2049      	     914	     80700 ns/op	1015.62 MB/s	   65664 B/op	       4 allocs/op
+BenchmarkMA29/Index/n33000     	      57	   1194904 ns/op	1104.69 MB/s	   66272 B/op	      23 allocs/op
+BenchmarkMA29/Owners/1x1       	  600151	       172.6 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA29/Owners/4x4       	   81421	       898.5 ns/op	     864 B/op	       5 allocs/op
+BenchmarkMA29/Owners/16x64     	     757	    112278 ns/op	   34304 B/op	      17 allocs/op
+BenchmarkMA29/CacheHit/n1      	 3990520	        18.61 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n64     	 4129766	        18.58 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n4096   	 3479144	        23.46 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+# isolated-no-rw-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Index/n1         	  363034	       213.4 ns/op	 187.42 MB/s	     144 B/op	       3 allocs/op
+BenchmarkMA29/Index/n24        	   71162	      1116 ns/op	 860.15 MB/s	    1120 B/op	       3 allocs/op
+BenchmarkMA29/Index/n2049      	    1012	     78643 ns/op	1042.18 MB/s	   65664 B/op	       4 allocs/op
+BenchmarkMA29/Index/n33000     	      68	   1247993 ns/op	1057.70 MB/s	   66272 B/op	      23 allocs/op
+BenchmarkMA29/Owners/1x1       	  540286	       164.8 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA29/Owners/4x4       	   89226	       906.9 ns/op	     864 B/op	       5 allocs/op
+BenchmarkMA29/Owners/16x64     	     759	    108949 ns/op	   34304 B/op	      17 allocs/op
+BenchmarkMA29/CacheHit/n1      	 3934959	        19.03 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n64     	 4033927	        24.45 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n4096   	 3400663	        22.56 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+# isolated-no-rw-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Index/n1         	  325153	       211.9 ns/op	 188.79 MB/s	     144 B/op	       3 allocs/op
+BenchmarkMA29/Index/n24        	   73762	      1067 ns/op	 899.66 MB/s	    1120 B/op	       3 allocs/op
+BenchmarkMA29/Index/n2049      	     912	     81727 ns/op	1002.85 MB/s	   65664 B/op	       4 allocs/op
+BenchmarkMA29/Index/n33000     	      55	   1190196 ns/op	1109.06 MB/s	   66272 B/op	      23 allocs/op
+BenchmarkMA29/Owners/1x1       	  509628	       172.8 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA29/Owners/4x4       	   92439	      1985 ns/op	     864 B/op	       5 allocs/op
+BenchmarkMA29/Owners/16x64     	     728	    114322 ns/op	   34304 B/op	      17 allocs/op
+BenchmarkMA29/CacheHit/n1      	 4033182	        19.48 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n64     	 4120796	        20.46 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n4096   	 3450920	        23.53 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+# isolated-no-rw-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Index/n1         	  281276	       612.6 ns/op	  65.30 MB/s	     144 B/op	       3 allocs/op
+BenchmarkMA29/Index/n24        	   67396	      1170 ns/op	 820.57 MB/s	    1120 B/op	       3 allocs/op
+BenchmarkMA29/Index/n2049      	     925	     85192 ns/op	 962.07 MB/s	   65664 B/op	       4 allocs/op
+BenchmarkMA29/Index/n33000     	      61	   1187882 ns/op	1111.22 MB/s	   66272 B/op	      23 allocs/op
+BenchmarkMA29/Owners/1x1       	  597582	       162.6 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA29/Owners/4x4       	   97035	       855.6 ns/op	     864 B/op	       5 allocs/op
+BenchmarkMA29/Owners/16x64     	     780	    123591 ns/op	   34304 B/op	      17 allocs/op
+BenchmarkMA29/CacheHit/n1      	 3648786	        19.21 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n64     	 3754915	        21.76 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n4096   	 2921254	        22.81 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+# isolated-no-rw-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Index/n1         	  350566	       218.4 ns/op	 183.14 MB/s	     144 B/op	       3 allocs/op
+BenchmarkMA29/Index/n24        	   65389	      1163 ns/op	 825.64 MB/s	    1120 B/op	       3 allocs/op
+BenchmarkMA29/Index/n2049      	     931	     81313 ns/op	1007.95 MB/s	   65664 B/op	       4 allocs/op
+BenchmarkMA29/Index/n33000     	      64	   1227488 ns/op	1075.37 MB/s	   66272 B/op	      23 allocs/op
+BenchmarkMA29/Owners/1x1       	  501256	       186.6 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA29/Owners/4x4       	   96290	       916.0 ns/op	     864 B/op	       5 allocs/op
+BenchmarkMA29/Owners/16x64     	     724	    116187 ns/op	   34304 B/op	      17 allocs/op
+BenchmarkMA29/CacheHit/n1      	 4212033	        19.27 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n64     	 4171345	        19.40 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n4096   	 3294043	        22.88 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+# isolated-owners-only-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Index/n1         	   10362	      6692 ns/op	   5.98 MB/s	   65640 B/op	       4 allocs/op
+BenchmarkMA29/Index/n24        	   10000	      6737 ns/op	 142.49 MB/s	   65640 B/op	       4 allocs/op
+BenchmarkMA29/Index/n2049      	     937	     83397 ns/op	 982.77 MB/s	   65672 B/op	       5 allocs/op
+BenchmarkMA29/Index/n33000     	      58	   1149031 ns/op	1148.79 MB/s	   66280 B/op	      24 allocs/op
+BenchmarkMA29/Owners/1x1       	  466872	       175.7 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA29/Owners/4x4       	   95400	       934.0 ns/op	     864 B/op	       5 allocs/op
+BenchmarkMA29/Owners/16x64     	     765	    110120 ns/op	   34304 B/op	      17 allocs/op
+BenchmarkMA29/CacheHit/n1      	 4404004	        18.83 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n64     	 3928771	        19.20 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n4096   	 3321727	        22.62 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+# isolated-owners-only-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Index/n1         	   11654	      5741 ns/op	   6.97 MB/s	   65640 B/op	       4 allocs/op
+BenchmarkMA29/Index/n24        	   10000	      6563 ns/op	 146.29 MB/s	   65640 B/op	       4 allocs/op
+BenchmarkMA29/Index/n2049      	     872	     81053 ns/op	1011.19 MB/s	   65672 B/op	       5 allocs/op
+BenchmarkMA29/Index/n33000     	      61	   1218528 ns/op	1083.27 MB/s	   66280 B/op	      24 allocs/op
+BenchmarkMA29/Owners/1x1       	  559382	       195.6 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA29/Owners/4x4       	   78057	       890.1 ns/op	     864 B/op	       5 allocs/op
+BenchmarkMA29/Owners/16x64     	     256	    292626 ns/op	   34304 B/op	      17 allocs/op
+BenchmarkMA29/CacheHit/n1      	 3364272	        21.23 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n64     	 4218883	        19.06 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n4096   	 3323500	        23.62 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+# isolated-owners-only-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Index/n1         	   14124	      5419 ns/op	   7.38 MB/s	   65640 B/op	       4 allocs/op
+BenchmarkMA29/Index/n24        	   13203	      5902 ns/op	 162.65 MB/s	   65640 B/op	       4 allocs/op
+BenchmarkMA29/Index/n2049      	    1042	     76530 ns/op	1070.95 MB/s	   65672 B/op	       5 allocs/op
+BenchmarkMA29/Index/n33000     	      69	   1219292 ns/op	1082.60 MB/s	   66280 B/op	      24 allocs/op
+BenchmarkMA29/Owners/1x1       	  598500	       165.4 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA29/Owners/4x4       	   99555	       852.5 ns/op	     864 B/op	       5 allocs/op
+BenchmarkMA29/Owners/16x64     	     753	    104947 ns/op	   34304 B/op	      17 allocs/op
+BenchmarkMA29/CacheHit/n1      	 3988232	        21.81 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n64     	 3421287	        20.41 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n4096   	 3296276	        23.69 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+# isolated-owners-only-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Index/n1         	   10818	      6268 ns/op	   6.38 MB/s	   65640 B/op	       4 allocs/op
+BenchmarkMA29/Index/n24        	   12747	      6104 ns/op	 157.26 MB/s	   65640 B/op	       4 allocs/op
+BenchmarkMA29/Index/n2049      	    1030	     76051 ns/op	1077.70 MB/s	   65672 B/op	       5 allocs/op
+BenchmarkMA29/Index/n33000     	      67	   1117996 ns/op	1180.68 MB/s	   66280 B/op	      24 allocs/op
+BenchmarkMA29/Owners/1x1       	  594067	       164.4 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA29/Owners/4x4       	   94502	       865.9 ns/op	     864 B/op	       5 allocs/op
+BenchmarkMA29/Owners/16x64     	     766	    104543 ns/op	   34304 B/op	      17 allocs/op
+BenchmarkMA29/CacheHit/n1      	 4184830	        17.93 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n64     	 4248759	        17.94 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n4096   	 3579519	        22.67 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+# isolated-owners-only-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Index/n1         	    9771	      6773 ns/op	   5.91 MB/s	   65640 B/op	       4 allocs/op
+BenchmarkMA29/Index/n24        	   12391	      6217 ns/op	 154.40 MB/s	   65640 B/op	       4 allocs/op
+BenchmarkMA29/Index/n2049      	     975	     76282 ns/op	1074.43 MB/s	   65672 B/op	       5 allocs/op
+BenchmarkMA29/Index/n33000     	      66	   1166061 ns/op	1132.02 MB/s	   66280 B/op	      24 allocs/op
+BenchmarkMA29/Owners/1x1       	  581623	       169.1 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA29/Owners/4x4       	   93283	      1034 ns/op	     864 B/op	       5 allocs/op
+BenchmarkMA29/Owners/16x64     	     750	    117592 ns/op	   34304 B/op	      17 allocs/op
+BenchmarkMA29/CacheHit/n1      	 4085944	        19.07 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n64     	 4253942	        18.68 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n4096   	 2691777	        24.26 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+# isolated-stock-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Index/n1         	   12706	      5492 ns/op	   7.28 MB/s	   65640 B/op	       4 allocs/op
+BenchmarkMA29/Index/n24        	   12645	      6094 ns/op	 157.54 MB/s	   65640 B/op	       4 allocs/op
+BenchmarkMA29/Index/n2049      	     978	     78243 ns/op	1047.50 MB/s	   65672 B/op	       5 allocs/op
+BenchmarkMA29/Index/n33000     	      66	   1169552 ns/op	1128.64 MB/s	   66280 B/op	      24 allocs/op
+BenchmarkMA29/Owners/1x1       	  469813	       227.8 ns/op	     152 B/op	       3 allocs/op
+BenchmarkMA29/Owners/4x4       	   43410	      1826 ns/op	    1936 B/op	      27 allocs/op
+BenchmarkMA29/Owners/16x64     	     522	    161353 ns/op	   69616 B/op	     165 allocs/op
+BenchmarkMA29/CacheHit/n1      	 3684528	        25.81 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n64     	 3393351	        22.53 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n4096   	 3318222	        24.62 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+# isolated-stock-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Index/n1         	   12133	      5484 ns/op	   7.29 MB/s	   65640 B/op	       4 allocs/op
+BenchmarkMA29/Index/n24        	   10000	      6596 ns/op	 145.54 MB/s	   65640 B/op	       4 allocs/op
+BenchmarkMA29/Index/n2049      	     896	     82219 ns/op	 996.85 MB/s	   65672 B/op	       5 allocs/op
+BenchmarkMA29/Index/n33000     	      56	   1230754 ns/op	1072.51 MB/s	   66280 B/op	      24 allocs/op
+BenchmarkMA29/Owners/1x1       	  449858	       225.3 ns/op	     152 B/op	       3 allocs/op
+BenchmarkMA29/Owners/4x4       	   41473	      1875 ns/op	    1936 B/op	      27 allocs/op
+BenchmarkMA29/Owners/16x64     	     546	    147227 ns/op	   69616 B/op	     165 allocs/op
+BenchmarkMA29/CacheHit/n1      	 4220515	        19.37 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n64     	 4097371	        18.99 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n4096   	 3599158	        22.09 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+# isolated-stock-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Index/n1         	   13081	      5965 ns/op	   6.71 MB/s	   65640 B/op	       4 allocs/op
+BenchmarkMA29/Index/n24        	   10000	     12996 ns/op	  73.87 MB/s	   65640 B/op	       4 allocs/op
+BenchmarkMA29/Index/n2049      	     933	     91013 ns/op	 900.53 MB/s	   65672 B/op	       5 allocs/op
+BenchmarkMA29/Index/n33000     	      61	   1190696 ns/op	1108.60 MB/s	   66280 B/op	      24 allocs/op
+BenchmarkMA29/Owners/1x1       	  431576	       216.3 ns/op	     152 B/op	       3 allocs/op
+BenchmarkMA29/Owners/4x4       	   45352	      1772 ns/op	    1936 B/op	      27 allocs/op
+BenchmarkMA29/Owners/16x64     	     544	    139786 ns/op	   69616 B/op	     165 allocs/op
+BenchmarkMA29/CacheHit/n1      	 4327095	        17.73 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n64     	 4020122	        20.69 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n4096   	 3379542	        23.50 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+# isolated-stock-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Index/n1         	   12883	      5569 ns/op	   7.18 MB/s	   65640 B/op	       4 allocs/op
+BenchmarkMA29/Index/n24        	   12670	      6115 ns/op	 156.99 MB/s	   65640 B/op	       4 allocs/op
+BenchmarkMA29/Index/n2049      	    1008	     82501 ns/op	 993.45 MB/s	   65672 B/op	       5 allocs/op
+BenchmarkMA29/Index/n33000     	      54	   1824896 ns/op	 723.33 MB/s	   66280 B/op	      24 allocs/op
+BenchmarkMA29/Owners/1x1       	   99360	       710.2 ns/op	     152 B/op	       3 allocs/op
+BenchmarkMA29/Owners/4x4       	   32047	      2156 ns/op	    1936 B/op	      27 allocs/op
+BenchmarkMA29/Owners/16x64     	     466	    160931 ns/op	   69616 B/op	     165 allocs/op
+BenchmarkMA29/CacheHit/n1      	 3866845	        19.14 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n64     	 3473240	        23.95 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n4096   	 3341650	        22.20 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+# isolated-stock-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Index/n1         	   12568	      6627 ns/op	   6.04 MB/s	   65640 B/op	       4 allocs/op
+BenchmarkMA29/Index/n24        	   10000	      7356 ns/op	 130.51 MB/s	   65640 B/op	       4 allocs/op
+BenchmarkMA29/Index/n2049      	     970	     82813 ns/op	 989.70 MB/s	   65672 B/op	       5 allocs/op
+BenchmarkMA29/Index/n33000     	      70	   1264086 ns/op	1044.23 MB/s	   66280 B/op	      24 allocs/op
+BenchmarkMA29/Owners/1x1       	  465235	       270.4 ns/op	     152 B/op	       3 allocs/op
+BenchmarkMA29/Owners/4x4       	   44594	      1891 ns/op	    1936 B/op	      27 allocs/op
+BenchmarkMA29/Owners/16x64     	     458	    152030 ns/op	   69616 B/op	     165 allocs/op
+BenchmarkMA29/CacheHit/n1      	 4308489	        18.92 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n64     	 3715321	        19.37 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheHit/n4096   	 3359600	        23.40 ns/op	       0 B/op	       0 allocs/op
+PASS

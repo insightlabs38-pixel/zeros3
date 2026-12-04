@@ -1,0 +1,28 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -57743,13 +57743,21 @@
+ 
+ // owners lists the records that map key in domain, one per owning section.
+ func (c *repCatalog) owners(domain string, key []byte) []repOwner {
+-	var out []repOwner
+-	for _, e := range c.idx[domain+"\x00"+string(key)] {
++	rows := c.idx[domain+"\x00"+string(key)]
++	if len(rows) == 0 {
++		return nil
++	}
++	out := make([]repOwner, 0, len(rows))
++	for _, e := range rows {
+ 		o := repOwner{Section: e.sec, Target: e.target}
+-		for r := range c.secs[e.sec].reps {
++		reps := c.secs[e.sec].reps
++		if len(reps) != 0 {
++			o.Reps = make([][32]byte, 0, len(reps))
++		}
++		for r := range reps {
+ 			o.Reps = append(o.Reps, r)
+ 		}
+-		sort.Slice(o.Reps, func(i, j int) bool { return bytes.Compare(o.Reps[i][:], o.Reps[j][:]) < 0 })
++		slices.SortFunc(o.Reps, func(x, y [32]byte) int { return bytes.Compare(x[:], y[:]) })
+ 		out = append(out, o)
+ 	}
+ 	return out

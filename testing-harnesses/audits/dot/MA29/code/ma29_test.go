@@ -271,3 +271,50 @@ func BenchmarkMA29(b *testing.B) {
 		})
 	}
 }
+
+func TestMA29MixedStored(t *testing.T) {
+	s := make(ma29Src)
+	r := &repObject{Kind: repKindConcat}
+	var out []byte
+	for i, n := range []int{0, 7, 17, 229, 3, 31, 8195, 65537, 1, 1 << 20, 13} {
+		p := bytes.Repeat([]byte{byte(i + 59)}, n)
+		r.Size += int64(n)
+		r.Members = append(r.Members, repMember{Role: repStored, SHA: s.put(p), Size: int64(n)})
+		out = append(out, p...)
+	}
+	wire, e := r.marshal()
+	if e != nil {
+		t.Fatal(e)
+	}
+	id := s.put(wire)
+	var got bytes.Buffer
+	env := &repEnv{Src: s}
+	n, sum, e := env.reconstruct(id, &got)
+	if e != nil || n != int64(len(out)) || sum != sha256.Sum256(out) || !bytes.Equal(got.Bytes(), out) {
+		t.Fatal(n, e)
+	}
+}
+
+func FuzzMA29HealthyRecipe(f *testing.F) {
+	for _, v := range []uint16{0, 1, 31, 127, 128, 129, 255, 256, 4096, 16383, 16384, 65535} {
+		f.Add(v)
+	}
+	f.Fuzz(func(t *testing.T, v uint16) {
+		n := int64(v)
+		var id [32]byte
+		binary.LittleEndian.PutUint16(id[:], v)
+		r := &repObject{Kind: repKindConcat, Size: n, Members: []repMember{{Role: repStored, SHA: id, Size: n}}}
+		b, e := r.marshal()
+		if e != nil {
+			t.Fatal(e)
+		}
+		p, e := unmarshalRep(b, repLimits{})
+		if e != nil {
+			t.Fatal(e)
+		}
+		c, e := p.marshal()
+		if e != nil || !bytes.Equal(c, b) {
+			t.Fatal(v, e)
+		}
+	})
+}

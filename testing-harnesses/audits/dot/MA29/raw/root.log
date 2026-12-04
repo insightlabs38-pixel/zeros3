@@ -1,0 +1,480 @@
+
+# root-both-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29Root/Cold/0x2-4         	   20811	      3371 ns/op	  34.11 MB/s	    1032 B/op	      12 allocs/op
+BenchmarkMA29Root/Decode/0x2-4       	  865147	       118.6 ns/op	 969.83 MB/s	     192 B/op	       3 allocs/op
+BenchmarkMA29Root/Encode/0x2-4       	  492066	       160.8 ns/op	 715.28 MB/s	     352 B/op	       5 allocs/op
+BenchmarkMA29Root/Cold/1x2-4         	   20809	      3503 ns/op	  62.52 MB/s	    1648 B/op	      16 allocs/op
+BenchmarkMA29Root/Decode/1x2-4       	  224709	       331.7 ns/op	 660.22 MB/s	     712 B/op	       7 allocs/op
+BenchmarkMA29Root/Encode/1x2-4       	  227576	       360.0 ns/op	 608.33 MB/s	     768 B/op	       7 allocs/op
+BenchmarkMA29Root/Cold/12x5-4        	   13368	      5764 ns/op	 442.55 MB/s	    7984 B/op	      51 allocs/op
+BenchmarkMA29Root/Decode/12x5-4      	   30844	      2552 ns/op	 999.55 MB/s	    4584 B/op	      42 allocs/op
+BenchmarkMA29Root/Encode/12x5-4      	   22420	      3508 ns/op	 727.28 MB/s	    7456 B/op	      11 allocs/op
+BenchmarkMA29Root/Cold/512x12-4      	     270	    291735 ns/op	 762.07 MB/s	  598962 B/op	    1551 allocs/op
+BenchmarkMA29Root/Decode/512x12-4    	     343	    228118 ns/op	 974.60 MB/s	  368872 B/op	    1542 allocs/op
+BenchmarkMA29Root/Encode/512x12-4    	     151	    511930 ns/op	 434.29 MB/s	 1201577 B/op	      27 allocs/op
+BenchmarkMA29Root/Cold/5000x2-4      	      84	    917420 ns/op	 566.93 MB/s	 1758730 B/op	   15029 allocs/op
+BenchmarkMA29Root/Decode/5000x2-4    	     100	    769957 ns/op	 675.51 MB/s	 1233729 B/op	   15020 allocs/op
+BenchmarkMA29Root/Encode/5000x2-4    	      37	   2002546 ns/op	 259.73 MB/s	 2700707 B/op	      30 allocs/op
+PASS
+
+# root-both-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29Root/Cold/0x2-4         	   23191	      3133 ns/op	  36.71 MB/s	    1032 B/op	      12 allocs/op
+BenchmarkMA29Root/Decode/0x2-4       	  721921	       122.1 ns/op	 941.59 MB/s	     192 B/op	       3 allocs/op
+BenchmarkMA29Root/Encode/0x2-4       	  619455	       154.8 ns/op	 742.68 MB/s	     352 B/op	       5 allocs/op
+BenchmarkMA29Root/Cold/1x2-4         	   23698	      3291 ns/op	  66.55 MB/s	    1648 B/op	      16 allocs/op
+BenchmarkMA29Root/Decode/1x2-4       	  264684	       345.5 ns/op	 633.86 MB/s	     712 B/op	       7 allocs/op
+BenchmarkMA29Root/Encode/1x2-4       	  204226	       419.6 ns/op	 521.96 MB/s	     768 B/op	       7 allocs/op
+BenchmarkMA29Root/Cold/12x5-4        	   10000	     58948 ns/op	  43.28 MB/s	    7984 B/op	      51 allocs/op
+BenchmarkMA29Root/Decode/12x5-4      	   24236	      3748 ns/op	 680.55 MB/s	    4584 B/op	      42 allocs/op
+BenchmarkMA29Root/Encode/12x5-4      	   18746	      4228 ns/op	 603.41 MB/s	    7456 B/op	      11 allocs/op
+BenchmarkMA29Root/Cold/512x12-4      	     204	    366481 ns/op	 606.65 MB/s	  598964 B/op	    1551 allocs/op
+BenchmarkMA29Root/Decode/512x12-4    	     310	    225938 ns/op	 984.00 MB/s	  368873 B/op	    1542 allocs/op
+BenchmarkMA29Root/Encode/512x12-4    	     100	    656696 ns/op	 338.55 MB/s	 1201572 B/op	      27 allocs/op
+BenchmarkMA29Root/Cold/5000x2-4      	      96	   1077279 ns/op	 482.81 MB/s	 1758732 B/op	   15029 allocs/op
+BenchmarkMA29Root/Decode/5000x2-4    	     100	    888269 ns/op	 585.54 MB/s	 1233728 B/op	   15020 allocs/op
+BenchmarkMA29Root/Encode/5000x2-4    	      32	   2159726 ns/op	 240.83 MB/s	 2700707 B/op	      30 allocs/op
+PASS
+
+# root-both-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29Root/Cold/0x2-4         	   24525	      3128 ns/op	  36.76 MB/s	    1032 B/op	      12 allocs/op
+BenchmarkMA29Root/Decode/0x2-4       	  837841	       113.3 ns/op	1015.16 MB/s	     192 B/op	       3 allocs/op
+BenchmarkMA29Root/Encode/0x2-4       	  632331	       168.5 ns/op	 682.64 MB/s	     352 B/op	       5 allocs/op
+BenchmarkMA29Root/Cold/1x2-4         	   19387	      3742 ns/op	  58.53 MB/s	    1648 B/op	      16 allocs/op
+BenchmarkMA29Root/Decode/1x2-4       	  246856	       311.9 ns/op	 702.07 MB/s	     712 B/op	       7 allocs/op
+BenchmarkMA29Root/Encode/1x2-4       	  219502	       359.2 ns/op	 609.69 MB/s	     768 B/op	       7 allocs/op
+BenchmarkMA29Root/Cold/12x5-4        	   11295	      7093 ns/op	 359.64 MB/s	    7984 B/op	      51 allocs/op
+BenchmarkMA29Root/Decode/12x5-4      	   10000	      7170 ns/op	 355.80 MB/s	    4584 B/op	      42 allocs/op
+BenchmarkMA29Root/Encode/12x5-4      	    4930	     32086 ns/op	  79.51 MB/s	    7456 B/op	      11 allocs/op
+BenchmarkMA29Root/Cold/512x12-4      	      43	   1842303 ns/op	 120.68 MB/s	  598962 B/op	    1551 allocs/op
+BenchmarkMA29Root/Decode/512x12-4    	     139	    493748 ns/op	 450.28 MB/s	  368876 B/op	    1542 allocs/op
+BenchmarkMA29Root/Encode/512x12-4    	     121	    619286 ns/op	 359.00 MB/s	 1201571 B/op	      27 allocs/op
+BenchmarkMA29Root/Cold/5000x2-4      	      50	   1439538 ns/op	 361.31 MB/s	 1758730 B/op	   15029 allocs/op
+BenchmarkMA29Root/Decode/5000x2-4    	     100	    944533 ns/op	 550.66 MB/s	 1233728 B/op	   15020 allocs/op
+BenchmarkMA29Root/Encode/5000x2-4    	      33	   2286970 ns/op	 227.43 MB/s	 2700707 B/op	      30 allocs/op
+PASS
+
+# root-both-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29Root/Cold/0x2-4         	   23768	      3469 ns/op	  33.15 MB/s	    1032 B/op	      12 allocs/op
+BenchmarkMA29Root/Decode/0x2-4       	  569748	       141.5 ns/op	 812.92 MB/s	     192 B/op	       3 allocs/op
+BenchmarkMA29Root/Encode/0x2-4       	  452962	       166.4 ns/op	 690.93 MB/s	     352 B/op	       5 allocs/op
+BenchmarkMA29Root/Cold/1x2-4         	   22656	      3962 ns/op	  55.27 MB/s	    1648 B/op	      16 allocs/op
+BenchmarkMA29Root/Decode/1x2-4       	  162318	       471.8 ns/op	 464.18 MB/s	     712 B/op	       7 allocs/op
+BenchmarkMA29Root/Encode/1x2-4       	  204584	       372.4 ns/op	 588.01 MB/s	     768 B/op	       7 allocs/op
+BenchmarkMA29Root/Cold/12x5-4        	   10000	      6518 ns/op	 391.38 MB/s	    7984 B/op	      51 allocs/op
+BenchmarkMA29Root/Decode/12x5-4      	   28628	      2669 ns/op	 955.92 MB/s	    4584 B/op	      42 allocs/op
+BenchmarkMA29Root/Encode/12x5-4      	   25148	      3171 ns/op	 804.48 MB/s	    7456 B/op	      11 allocs/op
+BenchmarkMA29Root/Cold/512x12-4      	     289	    276526 ns/op	 803.99 MB/s	  598961 B/op	    1551 allocs/op
+BenchmarkMA29Root/Decode/512x12-4    	     368	    209188 ns/op	1062.80 MB/s	  368874 B/op	    1542 allocs/op
+BenchmarkMA29Root/Encode/512x12-4    	     158	    475482 ns/op	 467.58 MB/s	 1201573 B/op	      27 allocs/op
+BenchmarkMA29Root/Cold/5000x2-4      	      94	    949813 ns/op	 547.60 MB/s	 1758730 B/op	   15029 allocs/op
+BenchmarkMA29Root/Decode/5000x2-4    	      93	    816375 ns/op	 637.10 MB/s	 1233729 B/op	   15020 allocs/op
+BenchmarkMA29Root/Encode/5000x2-4    	      39	   2054708 ns/op	 253.13 MB/s	 2700704 B/op	      30 allocs/op
+PASS
+
+# root-both-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29Root/Cold/0x2-4         	   10000	      8080 ns/op	  14.23 MB/s	    1032 B/op	      12 allocs/op
+BenchmarkMA29Root/Decode/0x2-4       	  673920	       186.6 ns/op	 616.24 MB/s	     192 B/op	       3 allocs/op
+BenchmarkMA29Root/Encode/0x2-4       	  530468	       177.3 ns/op	 648.70 MB/s	     352 B/op	       5 allocs/op
+BenchmarkMA29Root/Cold/1x2-4         	   22447	      3383 ns/op	  64.74 MB/s	    1648 B/op	      16 allocs/op
+BenchmarkMA29Root/Decode/1x2-4       	  204734	       368.7 ns/op	 594.03 MB/s	     712 B/op	       7 allocs/op
+BenchmarkMA29Root/Encode/1x2-4       	  239144	       341.9 ns/op	 640.47 MB/s	     768 B/op	       7 allocs/op
+BenchmarkMA29Root/Cold/12x5-4        	    9940	      7036 ns/op	 362.58 MB/s	    7984 B/op	      51 allocs/op
+BenchmarkMA29Root/Decode/12x5-4      	   31416	      2534 ns/op	1006.90 MB/s	    4584 B/op	      42 allocs/op
+BenchmarkMA29Root/Encode/12x5-4      	   21127	      4082 ns/op	 624.97 MB/s	    7456 B/op	      11 allocs/op
+BenchmarkMA29Root/Cold/512x12-4      	     256	    289616 ns/op	 767.65 MB/s	  598961 B/op	    1551 allocs/op
+BenchmarkMA29Root/Decode/512x12-4    	     346	    215016 ns/op	1033.99 MB/s	  368873 B/op	    1542 allocs/op
+BenchmarkMA29Root/Encode/512x12-4    	     163	    480555 ns/op	 462.64 MB/s	 1201574 B/op	      27 allocs/op
+BenchmarkMA29Root/Cold/5000x2-4      	      84	    932063 ns/op	 558.03 MB/s	 1758728 B/op	   15029 allocs/op
+BenchmarkMA29Root/Decode/5000x2-4    	     100	    788867 ns/op	 659.32 MB/s	 1233730 B/op	   15020 allocs/op
+BenchmarkMA29Root/Encode/5000x2-4    	      37	   1999611 ns/op	 260.11 MB/s	 2700707 B/op	      30 allocs/op
+PASS
+
+# root-buf-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29Root/Cold/0x2-4         	   21261	      3493 ns/op	  32.92 MB/s	    1048 B/op	      14 allocs/op
+BenchmarkMA29Root/Decode/0x2-4       	  629149	       149.0 ns/op	 771.73 MB/s	     208 B/op	       5 allocs/op
+BenchmarkMA29Root/Encode/0x2-4       	  440637	       191.8 ns/op	 599.56 MB/s	     376 B/op	       6 allocs/op
+BenchmarkMA29Root/Cold/1x2-4         	   22701	      3423 ns/op	  63.97 MB/s	    1680 B/op	      20 allocs/op
+BenchmarkMA29Root/Decode/1x2-4       	  186541	       408.0 ns/op	 536.76 MB/s	     744 B/op	      11 allocs/op
+BenchmarkMA29Root/Encode/1x2-4       	  226016	       373.3 ns/op	 586.66 MB/s	     792 B/op	       8 allocs/op
+BenchmarkMA29Root/Cold/12x5-4        	   10000	      7396 ns/op	 344.93 MB/s	    8832 B/op	     114 allocs/op
+BenchmarkMA29Root/Decode/12x5-4      	   21310	      3620 ns/op	 704.71 MB/s	    5432 B/op	     105 allocs/op
+BenchmarkMA29Root/Encode/12x5-4      	   21513	      3726 ns/op	 684.64 MB/s	    7560 B/op	      14 allocs/op
+BenchmarkMA29Root/Cold/512x12-4      	     100	    656410 ns/op	 338.70 MB/s	  691487 B/op	    7709 allocs/op
+BenchmarkMA29Root/Decode/512x12-4    	      58	   1161737 ns/op	 191.37 MB/s	  461393 B/op	    7700 allocs/op
+BenchmarkMA29Root/Encode/512x12-4    	      39	   3106059 ns/op	  71.58 MB/s	 1201674 B/op	      30 allocs/op
+BenchmarkMA29Root/Cold/5000x2-4      	      20	   3269824 ns/op	 159.07 MB/s	 2226444 B/op	   25060 allocs/op
+BenchmarkMA29Root/Decode/5000x2-4    	      62	   1559573 ns/op	 333.50 MB/s	 1701445 B/op	   25051 allocs/op
+BenchmarkMA29Root/Encode/5000x2-4    	      34	   2067176 ns/op	 251.61 MB/s	 2700808 B/op	      33 allocs/op
+PASS
+
+# root-buf-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29Root/Cold/0x2-4         	   22419	      3304 ns/op	  34.81 MB/s	    1048 B/op	      14 allocs/op
+BenchmarkMA29Root/Decode/0x2-4       	  656299	       147.3 ns/op	 780.68 MB/s	     208 B/op	       5 allocs/op
+BenchmarkMA29Root/Encode/0x2-4       	  452469	       192.8 ns/op	 596.46 MB/s	     376 B/op	       6 allocs/op
+BenchmarkMA29Root/Cold/1x2-4         	   19707	      3792 ns/op	  57.76 MB/s	    1680 B/op	      20 allocs/op
+BenchmarkMA29Root/Decode/1x2-4       	  206560	       399.5 ns/op	 548.16 MB/s	     744 B/op	      11 allocs/op
+BenchmarkMA29Root/Encode/1x2-4       	  166220	       410.7 ns/op	 533.18 MB/s	     792 B/op	       8 allocs/op
+BenchmarkMA29Root/Cold/12x5-4        	   10000	      7915 ns/op	 322.29 MB/s	    8832 B/op	     114 allocs/op
+BenchmarkMA29Root/Decode/12x5-4      	   20156	      3924 ns/op	 650.12 MB/s	    5432 B/op	     105 allocs/op
+BenchmarkMA29Root/Encode/12x5-4      	   14750	      4680 ns/op	 545.08 MB/s	    7560 B/op	      14 allocs/op
+BenchmarkMA29Root/Cold/512x12-4      	     189	    421576 ns/op	 527.36 MB/s	  691485 B/op	    7709 allocs/op
+BenchmarkMA29Root/Decode/512x12-4    	     232	    327268 ns/op	 679.33 MB/s	  461398 B/op	    7700 allocs/op
+BenchmarkMA29Root/Encode/512x12-4    	     184	    456317 ns/op	 487.21 MB/s	 1201678 B/op	      30 allocs/op
+BenchmarkMA29Root/Cold/5000x2-4      	      51	   1431583 ns/op	 363.32 MB/s	 2226445 B/op	   25060 allocs/op
+BenchmarkMA29Root/Decode/5000x2-4    	      80	   1268544 ns/op	 410.01 MB/s	 1701446 B/op	   25051 allocs/op
+BenchmarkMA29Root/Encode/5000x2-4    	      38	   1937748 ns/op	 268.41 MB/s	 2700816 B/op	      33 allocs/op
+PASS
+
+# root-buf-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29Root/Cold/0x2-4         	   17274	      4838 ns/op	  23.77 MB/s	    1048 B/op	      14 allocs/op
+BenchmarkMA29Root/Decode/0x2-4       	  619150	       169.4 ns/op	 678.67 MB/s	     208 B/op	       5 allocs/op
+BenchmarkMA29Root/Encode/0x2-4       	  300625	       267.7 ns/op	 429.66 MB/s	     376 B/op	       6 allocs/op
+BenchmarkMA29Root/Cold/1x2-4         	   17737	      4027 ns/op	  54.38 MB/s	    1680 B/op	      20 allocs/op
+BenchmarkMA29Root/Decode/1x2-4       	  189926	       449.5 ns/op	 487.19 MB/s	     744 B/op	      11 allocs/op
+BenchmarkMA29Root/Encode/1x2-4       	  185178	       436.8 ns/op	 501.35 MB/s	     792 B/op	       8 allocs/op
+BenchmarkMA29Root/Cold/12x5-4        	   10000	      7846 ns/op	 325.14 MB/s	    8832 B/op	     114 allocs/op
+BenchmarkMA29Root/Decode/12x5-4      	   20876	      4248 ns/op	 600.55 MB/s	    5432 B/op	     105 allocs/op
+BenchmarkMA29Root/Encode/12x5-4      	   20694	      3760 ns/op	 678.45 MB/s	    7560 B/op	      14 allocs/op
+BenchmarkMA29Root/Cold/512x12-4      	     165	    458622 ns/op	 484.76 MB/s	  691484 B/op	    7709 allocs/op
+BenchmarkMA29Root/Decode/512x12-4    	     228	    353787 ns/op	 628.41 MB/s	  461397 B/op	    7700 allocs/op
+BenchmarkMA29Root/Encode/512x12-4    	     133	    595448 ns/op	 373.37 MB/s	 1201673 B/op	      30 allocs/op
+BenchmarkMA29Root/Cold/5000x2-4      	      45	   1487321 ns/op	 349.70 MB/s	 2226445 B/op	   25060 allocs/op
+BenchmarkMA29Root/Decode/5000x2-4    	      80	   1222036 ns/op	 425.61 MB/s	 1701445 B/op	   25051 allocs/op
+BenchmarkMA29Root/Encode/5000x2-4    	      34	   2087257 ns/op	 249.19 MB/s	 2700811 B/op	      33 allocs/op
+PASS
+
+# root-buf-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29Root/Cold/0x2-4         	   22326	      3265 ns/op	  35.22 MB/s	    1048 B/op	      14 allocs/op
+BenchmarkMA29Root/Decode/0x2-4       	  633333	       141.0 ns/op	 815.82 MB/s	     208 B/op	       5 allocs/op
+BenchmarkMA29Root/Encode/0x2-4       	  382680	       208.0 ns/op	 552.87 MB/s	     376 B/op	       6 allocs/op
+BenchmarkMA29Root/Cold/1x2-4         	   14218	      4804 ns/op	  45.59 MB/s	    1680 B/op	      20 allocs/op
+BenchmarkMA29Root/Decode/1x2-4       	  190782	       469.0 ns/op	 466.94 MB/s	     744 B/op	      11 allocs/op
+BenchmarkMA29Root/Encode/1x2-4       	  168825	       556.0 ns/op	 393.90 MB/s	     792 B/op	       8 allocs/op
+BenchmarkMA29Root/Cold/12x5-4        	    2896	     29536 ns/op	  86.37 MB/s	    8832 B/op	     114 allocs/op
+BenchmarkMA29Root/Decode/12x5-4      	    4488	     27383 ns/op	  93.16 MB/s	    5432 B/op	     105 allocs/op
+BenchmarkMA29Root/Encode/12x5-4      	    1027	     65622 ns/op	  38.87 MB/s	    7560 B/op	      14 allocs/op
+BenchmarkMA29Root/Cold/512x12-4      	      38	   4215112 ns/op	  52.74 MB/s	  691482 B/op	    7709 allocs/op
+BenchmarkMA29Root/Decode/512x12-4    	     188	    406544 ns/op	 546.86 MB/s	  461395 B/op	    7700 allocs/op
+BenchmarkMA29Root/Encode/512x12-4    	      86	    919002 ns/op	 241.92 MB/s	 1201681 B/op	      30 allocs/op
+BenchmarkMA29Root/Cold/5000x2-4      	      44	   1695963 ns/op	 306.68 MB/s	 2226447 B/op	   25060 allocs/op
+BenchmarkMA29Root/Decode/5000x2-4    	      80	   1212743 ns/op	 428.88 MB/s	 1701444 B/op	   25051 allocs/op
+BenchmarkMA29Root/Encode/5000x2-4    	      32	   2229180 ns/op	 233.32 MB/s	 2700815 B/op	      33 allocs/op
+PASS
+
+# root-buf-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29Root/Cold/0x2-4         	   21930	      3335 ns/op	  34.48 MB/s	    1048 B/op	      14 allocs/op
+BenchmarkMA29Root/Decode/0x2-4       	  603678	       161.8 ns/op	 710.95 MB/s	     208 B/op	       5 allocs/op
+BenchmarkMA29Root/Encode/0x2-4       	  374859	       217.5 ns/op	 528.73 MB/s	     376 B/op	       6 allocs/op
+BenchmarkMA29Root/Cold/1x2-4         	   20413	      3856 ns/op	  56.80 MB/s	    1680 B/op	      20 allocs/op
+BenchmarkMA29Root/Decode/1x2-4       	  193765	       456.8 ns/op	 479.42 MB/s	     744 B/op	      11 allocs/op
+BenchmarkMA29Root/Encode/1x2-4       	  189448	       408.3 ns/op	 536.41 MB/s	     792 B/op	       8 allocs/op
+BenchmarkMA29Root/Cold/12x5-4        	    9223	      8529 ns/op	 299.09 MB/s	    8832 B/op	     114 allocs/op
+BenchmarkMA29Root/Decode/12x5-4      	   18921	      4030 ns/op	 632.95 MB/s	    5432 B/op	     105 allocs/op
+BenchmarkMA29Root/Encode/12x5-4      	   19137	      4031 ns/op	 632.90 MB/s	    7560 B/op	      14 allocs/op
+BenchmarkMA29Root/Cold/512x12-4      	     175	    448819 ns/op	 495.35 MB/s	  691488 B/op	    7709 allocs/op
+BenchmarkMA29Root/Decode/512x12-4    	     219	    382273 ns/op	 581.58 MB/s	  461397 B/op	    7700 allocs/op
+BenchmarkMA29Root/Encode/512x12-4    	     135	    592314 ns/op	 375.35 MB/s	 1201675 B/op	      30 allocs/op
+BenchmarkMA29Root/Cold/5000x2-4      	      54	   1438827 ns/op	 361.49 MB/s	 2226447 B/op	   25060 allocs/op
+BenchmarkMA29Root/Decode/5000x2-4    	      64	   2744199 ns/op	 189.53 MB/s	 1701451 B/op	   25051 allocs/op
+BenchmarkMA29Root/Encode/5000x2-4    	       6	  20995521 ns/op	  24.77 MB/s	 2700808 B/op	      33 allocs/op
+PASS
+
+# root-codec-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29Root/Cold/0x2-4         	   18748	      3871 ns/op	  29.71 MB/s	    1440 B/op	      13 allocs/op
+BenchmarkMA29Root/Decode/0x2-4       	  814694	       131.4 ns/op	 875.33 MB/s	     192 B/op	       3 allocs/op
+BenchmarkMA29Root/Encode/0x2-4       	  525955	       177.7 ns/op	 647.09 MB/s	     352 B/op	       5 allocs/op
+BenchmarkMA29Root/Cold/1x2-4         	   17733	      4075 ns/op	  53.75 MB/s	    1960 B/op	      17 allocs/op
+BenchmarkMA29Root/Decode/1x2-4       	  255027	       344.8 ns/op	 635.20 MB/s	     712 B/op	       7 allocs/op
+BenchmarkMA29Root/Encode/1x2-4       	  207094	       365.5 ns/op	 599.26 MB/s	     768 B/op	       7 allocs/op
+BenchmarkMA29Root/Cold/12x5-4        	    9826	      7992 ns/op	 319.21 MB/s	   10632 B/op	      57 allocs/op
+BenchmarkMA29Root/Decode/12x5-4      	   30439	      2518 ns/op	1013.00 MB/s	    4584 B/op	      42 allocs/op
+BenchmarkMA29Root/Encode/12x5-4      	   22995	      3232 ns/op	 789.29 MB/s	    7456 B/op	      11 allocs/op
+BenchmarkMA29Root/Cold/512x12-4      	     208	    430626 ns/op	 516.28 MB/s	  851787 B/op	    1570 allocs/op
+BenchmarkMA29Root/Decode/512x12-4    	     372	    213406 ns/op	1041.79 MB/s	  368872 B/op	    1542 allocs/op
+BenchmarkMA29Root/Encode/512x12-4    	     160	    512084 ns/op	 434.16 MB/s	 1201573 B/op	      27 allocs/op
+BenchmarkMA29Root/Cold/5000x2-4      	      69	   1065558 ns/op	 488.12 MB/s	 2299172 B/op	   15051 allocs/op
+BenchmarkMA29Root/Decode/5000x2-4    	     100	    823490 ns/op	 631.60 MB/s	 1233730 B/op	   15020 allocs/op
+BenchmarkMA29Root/Encode/5000x2-4    	      37	   2075154 ns/op	 250.64 MB/s	 2700710 B/op	      30 allocs/op
+PASS
+
+# root-codec-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29Root/Cold/0x2-4         	   24630	      4808 ns/op	  23.92 MB/s	    1440 B/op	      13 allocs/op
+BenchmarkMA29Root/Decode/0x2-4       	  280160	       708.2 ns/op	 162.38 MB/s	     192 B/op	       3 allocs/op
+BenchmarkMA29Root/Encode/0x2-4       	  144540	       813.8 ns/op	 141.32 MB/s	     352 B/op	       5 allocs/op
+BenchmarkMA29Root/Cold/1x2-4         	   15128	      4773 ns/op	  45.88 MB/s	    1960 B/op	      17 allocs/op
+BenchmarkMA29Root/Decode/1x2-4       	  194026	       424.8 ns/op	 515.49 MB/s	     712 B/op	       7 allocs/op
+BenchmarkMA29Root/Encode/1x2-4       	  212001	       514.8 ns/op	 425.37 MB/s	     768 B/op	       7 allocs/op
+BenchmarkMA29Root/Cold/12x5-4        	    8635	      9201 ns/op	 277.25 MB/s	   10632 B/op	      57 allocs/op
+BenchmarkMA29Root/Decode/12x5-4      	   25941	      3077 ns/op	 828.95 MB/s	    4584 B/op	      42 allocs/op
+BenchmarkMA29Root/Encode/12x5-4      	   20521	      3756 ns/op	 679.27 MB/s	    7456 B/op	      11 allocs/op
+BenchmarkMA29Root/Cold/512x12-4      	     195	    398352 ns/op	 558.11 MB/s	  851789 B/op	    1570 allocs/op
+BenchmarkMA29Root/Decode/512x12-4    	     337	    230442 ns/op	 964.77 MB/s	  368874 B/op	    1542 allocs/op
+BenchmarkMA29Root/Encode/512x12-4    	     162	    480210 ns/op	 462.97 MB/s	 1201574 B/op	      27 allocs/op
+BenchmarkMA29Root/Cold/5000x2-4      	      66	   1159117 ns/op	 448.72 MB/s	 2299169 B/op	   15051 allocs/op
+BenchmarkMA29Root/Decode/5000x2-4    	     100	    809664 ns/op	 642.38 MB/s	 1233732 B/op	   15020 allocs/op
+BenchmarkMA29Root/Encode/5000x2-4    	      34	   2189945 ns/op	 237.50 MB/s	 2700710 B/op	      30 allocs/op
+PASS
+
+# root-codec-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29Root/Cold/0x2-4         	   24019	      3223 ns/op	  35.69 MB/s	    1440 B/op	      13 allocs/op
+BenchmarkMA29Root/Decode/0x2-4       	  803175	       127.9 ns/op	 899.08 MB/s	     192 B/op	       3 allocs/op
+BenchmarkMA29Root/Encode/0x2-4       	  516409	       199.7 ns/op	 575.88 MB/s	     352 B/op	       5 allocs/op
+BenchmarkMA29Root/Cold/1x2-4         	   21021	      3760 ns/op	  58.25 MB/s	    1960 B/op	      17 allocs/op
+BenchmarkMA29Root/Decode/1x2-4       	  214708	       344.7 ns/op	 635.26 MB/s	     712 B/op	       7 allocs/op
+BenchmarkMA29Root/Encode/1x2-4       	  204271	       415.9 ns/op	 526.53 MB/s	     768 B/op	       7 allocs/op
+BenchmarkMA29Root/Cold/12x5-4        	    8745	      8871 ns/op	 287.56 MB/s	   10632 B/op	      57 allocs/op
+BenchmarkMA29Root/Decode/12x5-4      	   28106	      2998 ns/op	 850.87 MB/s	    4584 B/op	      42 allocs/op
+BenchmarkMA29Root/Encode/12x5-4      	   12003	      6020 ns/op	 423.78 MB/s	    7456 B/op	      11 allocs/op
+BenchmarkMA29Root/Cold/512x12-4      	     100	   1048247 ns/op	 212.09 MB/s	  851792 B/op	    1570 allocs/op
+BenchmarkMA29Root/Decode/512x12-4    	     120	    641344 ns/op	 346.65 MB/s	  368873 B/op	    1542 allocs/op
+BenchmarkMA29Root/Encode/512x12-4    	      49	   1637073 ns/op	 135.81 MB/s	 1201572 B/op	      27 allocs/op
+BenchmarkMA29Root/Cold/5000x2-4      	       9	   7347561 ns/op	  70.79 MB/s	 2299168 B/op	   15051 allocs/op
+BenchmarkMA29Root/Decode/5000x2-4    	      63	   1076378 ns/op	 483.21 MB/s	 1233728 B/op	   15020 allocs/op
+BenchmarkMA29Root/Encode/5000x2-4    	      31	   2513568 ns/op	 206.92 MB/s	 2700704 B/op	      30 allocs/op
+PASS
+
+# root-codec-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29Root/Cold/0x2-4         	   23626	      3198 ns/op	  35.96 MB/s	    1440 B/op	      13 allocs/op
+BenchmarkMA29Root/Decode/0x2-4       	  766551	       126.8 ns/op	 907.12 MB/s	     192 B/op	       3 allocs/op
+BenchmarkMA29Root/Encode/0x2-4       	  581332	       188.3 ns/op	 610.84 MB/s	     352 B/op	       5 allocs/op
+BenchmarkMA29Root/Cold/1x2-4         	   20074	      3727 ns/op	  58.76 MB/s	    1960 B/op	      17 allocs/op
+BenchmarkMA29Root/Decode/1x2-4       	  199845	       373.1 ns/op	 586.99 MB/s	     712 B/op	       7 allocs/op
+BenchmarkMA29Root/Encode/1x2-4       	  228817	       339.1 ns/op	 645.91 MB/s	     768 B/op	       7 allocs/op
+BenchmarkMA29Root/Cold/12x5-4        	   10000	      7741 ns/op	 329.54 MB/s	   10632 B/op	      57 allocs/op
+BenchmarkMA29Root/Decode/12x5-4      	   32175	      2940 ns/op	 867.69 MB/s	    4584 B/op	      42 allocs/op
+BenchmarkMA29Root/Encode/12x5-4      	   18003	      4174 ns/op	 611.17 MB/s	    7456 B/op	      11 allocs/op
+BenchmarkMA29Root/Cold/512x12-4      	     154	    546063 ns/op	 407.14 MB/s	  851791 B/op	    1570 allocs/op
+BenchmarkMA29Root/Decode/512x12-4    	     283	    264213 ns/op	 841.46 MB/s	  368873 B/op	    1542 allocs/op
+BenchmarkMA29Root/Encode/512x12-4    	     122	    554995 ns/op	 400.59 MB/s	 1201568 B/op	      27 allocs/op
+BenchmarkMA29Root/Cold/5000x2-4      	      43	   1532764 ns/op	 339.33 MB/s	 2299178 B/op	   15051 allocs/op
+BenchmarkMA29Root/Decode/5000x2-4    	     100	    955642 ns/op	 544.26 MB/s	 1233728 B/op	   15020 allocs/op
+BenchmarkMA29Root/Encode/5000x2-4    	      33	   2209729 ns/op	 235.38 MB/s	 2700707 B/op	      30 allocs/op
+PASS
+
+# root-codec-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29Root/Cold/0x2-4         	   22462	      3288 ns/op	  34.98 MB/s	    1440 B/op	      13 allocs/op
+BenchmarkMA29Root/Decode/0x2-4       	  779088	       252.5 ns/op	 455.51 MB/s	     192 B/op	       3 allocs/op
+BenchmarkMA29Root/Encode/0x2-4       	  181586	       928.0 ns/op	 123.93 MB/s	     352 B/op	       5 allocs/op
+BenchmarkMA29Root/Cold/1x2-4         	    5888	     11594 ns/op	  18.89 MB/s	    1960 B/op	      17 allocs/op
+BenchmarkMA29Root/Decode/1x2-4       	  158035	       506.5 ns/op	 432.38 MB/s	     712 B/op	       7 allocs/op
+BenchmarkMA29Root/Encode/1x2-4       	  130927	       555.5 ns/op	 394.25 MB/s	     768 B/op	       7 allocs/op
+BenchmarkMA29Root/Cold/12x5-4        	   10000	      8643 ns/op	 295.17 MB/s	   10632 B/op	      57 allocs/op
+BenchmarkMA29Root/Decode/12x5-4      	   27402	      3603 ns/op	 708.02 MB/s	    4584 B/op	      42 allocs/op
+BenchmarkMA29Root/Encode/12x5-4      	   13887	      4964 ns/op	 513.92 MB/s	    7456 B/op	      11 allocs/op
+BenchmarkMA29Root/Cold/512x12-4      	     164	    468214 ns/op	 474.83 MB/s	  851787 B/op	    1570 allocs/op
+BenchmarkMA29Root/Decode/512x12-4    	     282	    301874 ns/op	 736.48 MB/s	  368872 B/op	    1542 allocs/op
+BenchmarkMA29Root/Encode/512x12-4    	     100	    709483 ns/op	 313.36 MB/s	 1201572 B/op	      27 allocs/op
+BenchmarkMA29Root/Cold/5000x2-4      	      57	   1299200 ns/op	 400.34 MB/s	 2299169 B/op	   15051 allocs/op
+BenchmarkMA29Root/Decode/5000x2-4    	      80	    870986 ns/op	 597.16 MB/s	 1233729 B/op	   15020 allocs/op
+BenchmarkMA29Root/Encode/5000x2-4    	      30	   2262932 ns/op	 229.84 MB/s	 2700707 B/op	      30 allocs/op
+PASS
+
+# root-exact-both.log
+=== RUN   TestMA29RootCodec
+    root_test.go:65: 0x2 115 add16bbc6c7b0b40d79563c22d20f3ad06c7187c485b319f71f114657812df84
+    root_test.go:65: 1x2 219 f2d42839f55a1b3b804afb146fd6cff0d8ad97966cce191c49cb07d8dfe79a41
+    root_test.go:65: 12x5 2551 def5efbfb74a4a92c6280e86e1c4e95e573ac9998d1fd3e0f90c262423c0d25e
+    root_test.go:65: 512x12 222324 8b2a1476856c807b1945bf4c76c71f273311d2fe393e59b913aa8de48da6bf58
+    root_test.go:65: 5000x2 520116 c323f88a901c170026c356dd02a867ad7f3e29399835eab7c735ac12b0ef7f52
+--- PASS: TestMA29RootCodec (0.02s)
+PASS
+
+# root-exact-buf.log
+=== RUN   TestMA29RootCodec
+    root_test.go:65: 0x2 115 add16bbc6c7b0b40d79563c22d20f3ad06c7187c485b319f71f114657812df84
+    root_test.go:65: 1x2 219 f2d42839f55a1b3b804afb146fd6cff0d8ad97966cce191c49cb07d8dfe79a41
+    root_test.go:65: 12x5 2551 def5efbfb74a4a92c6280e86e1c4e95e573ac9998d1fd3e0f90c262423c0d25e
+    root_test.go:65: 512x12 222324 8b2a1476856c807b1945bf4c76c71f273311d2fe393e59b913aa8de48da6bf58
+    root_test.go:65: 5000x2 520116 c323f88a901c170026c356dd02a867ad7f3e29399835eab7c735ac12b0ef7f52
+--- PASS: TestMA29RootCodec (0.02s)
+PASS
+
+# root-exact-codec.log
+=== RUN   TestMA29RootCodec
+    root_test.go:65: 0x2 115 add16bbc6c7b0b40d79563c22d20f3ad06c7187c485b319f71f114657812df84
+    root_test.go:65: 1x2 219 f2d42839f55a1b3b804afb146fd6cff0d8ad97966cce191c49cb07d8dfe79a41
+    root_test.go:65: 12x5 2551 def5efbfb74a4a92c6280e86e1c4e95e573ac9998d1fd3e0f90c262423c0d25e
+    root_test.go:65: 512x12 222324 8b2a1476856c807b1945bf4c76c71f273311d2fe393e59b913aa8de48da6bf58
+    root_test.go:65: 5000x2 520116 c323f88a901c170026c356dd02a867ad7f3e29399835eab7c735ac12b0ef7f52
+--- PASS: TestMA29RootCodec (0.02s)
+PASS
+
+# root-exact-stock.log
+=== RUN   TestMA29RootCodec
+    root_test.go:65: 0x2 115 add16bbc6c7b0b40d79563c22d20f3ad06c7187c485b319f71f114657812df84
+    root_test.go:65: 1x2 219 f2d42839f55a1b3b804afb146fd6cff0d8ad97966cce191c49cb07d8dfe79a41
+    root_test.go:65: 12x5 2551 def5efbfb74a4a92c6280e86e1c4e95e573ac9998d1fd3e0f90c262423c0d25e
+    root_test.go:65: 512x12 222324 8b2a1476856c807b1945bf4c76c71f273311d2fe393e59b913aa8de48da6bf58
+    root_test.go:65: 5000x2 520116 c323f88a901c170026c356dd02a867ad7f3e29399835eab7c735ac12b0ef7f52
+--- PASS: TestMA29RootCodec (0.02s)
+PASS
+
+# root-stock-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29Root/Cold/0x2-4         	   23278	      3273 ns/op	  35.14 MB/s	    1456 B/op	      15 allocs/op
+BenchmarkMA29Root/Decode/0x2-4       	  662145	       149.2 ns/op	 770.97 MB/s	     208 B/op	       5 allocs/op
+BenchmarkMA29Root/Encode/0x2-4       	  348268	       195.4 ns/op	 588.46 MB/s	     376 B/op	       6 allocs/op
+BenchmarkMA29Root/Cold/1x2-4         	   18433	      3958 ns/op	  55.33 MB/s	    1992 B/op	      21 allocs/op
+BenchmarkMA29Root/Decode/1x2-4       	  205192	       382.5 ns/op	 572.57 MB/s	     744 B/op	      11 allocs/op
+BenchmarkMA29Root/Encode/1x2-4       	  212421	       379.3 ns/op	 577.40 MB/s	     792 B/op	       8 allocs/op
+BenchmarkMA29Root/Cold/12x5-4        	   10000	      9200 ns/op	 277.27 MB/s	   11480 B/op	     120 allocs/op
+BenchmarkMA29Root/Decode/12x5-4      	   21219	      3947 ns/op	 646.35 MB/s	    5432 B/op	     105 allocs/op
+BenchmarkMA29Root/Encode/12x5-4      	   19076	      3892 ns/op	 655.45 MB/s	    7560 B/op	      14 allocs/op
+BenchmarkMA29Root/Cold/512x12-4      	     138	    573177 ns/op	 387.88 MB/s	  944310 B/op	    7728 allocs/op
+BenchmarkMA29Root/Decode/512x12-4    	     235	    312113 ns/op	 712.32 MB/s	  461395 B/op	    7700 allocs/op
+BenchmarkMA29Root/Encode/512x12-4    	     164	    482661 ns/op	 460.62 MB/s	 1201685 B/op	      30 allocs/op
+BenchmarkMA29Root/Cold/5000x2-4      	      45	   2404327 ns/op	 216.32 MB/s	 2766899 B/op	   25082 allocs/op
+BenchmarkMA29Root/Decode/5000x2-4    	      20	   6741763 ns/op	  77.15 MB/s	 1701448 B/op	   25051 allocs/op
+BenchmarkMA29Root/Encode/5000x2-4    	       4	  34885316 ns/op	  14.91 MB/s	 2700836 B/op	      33 allocs/op
+PASS
+
+# root-stock-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29Root/Cold/0x2-4         	   19810	      3609 ns/op	  31.87 MB/s	    1456 B/op	      15 allocs/op
+BenchmarkMA29Root/Decode/0x2-4       	  646830	       141.6 ns/op	 812.42 MB/s	     208 B/op	       5 allocs/op
+BenchmarkMA29Root/Encode/0x2-4       	  451118	       199.0 ns/op	 577.86 MB/s	     376 B/op	       6 allocs/op
+BenchmarkMA29Root/Cold/1x2-4         	   20078	      3766 ns/op	  58.16 MB/s	    1992 B/op	      21 allocs/op
+BenchmarkMA29Root/Decode/1x2-4       	  210478	       388.6 ns/op	 563.63 MB/s	     744 B/op	      11 allocs/op
+BenchmarkMA29Root/Encode/1x2-4       	  219343	       371.9 ns/op	 588.89 MB/s	     792 B/op	       8 allocs/op
+BenchmarkMA29Root/Cold/12x5-4        	    7902	      9216 ns/op	 276.80 MB/s	   11480 B/op	     120 allocs/op
+BenchmarkMA29Root/Decode/12x5-4      	   20006	      3849 ns/op	 662.78 MB/s	    5432 B/op	     105 allocs/op
+BenchmarkMA29Root/Encode/12x5-4      	   20750	      3716 ns/op	 686.46 MB/s	    7560 B/op	      14 allocs/op
+BenchmarkMA29Root/Cold/512x12-4      	     153	    497624 ns/op	 446.77 MB/s	  944317 B/op	    7728 allocs/op
+BenchmarkMA29Root/Decode/512x12-4    	     214	    336626 ns/op	 660.45 MB/s	  461397 B/op	    7700 allocs/op
+BenchmarkMA29Root/Encode/512x12-4    	     135	    569001 ns/op	 390.73 MB/s	 1201681 B/op	      30 allocs/op
+BenchmarkMA29Root/Cold/5000x2-4      	      48	   3081347 ns/op	 168.80 MB/s	 2766885 B/op	   25082 allocs/op
+BenchmarkMA29Root/Decode/5000x2-4    	      12	   5805389 ns/op	  89.59 MB/s	 1701444 B/op	   25051 allocs/op
+BenchmarkMA29Root/Encode/5000x2-4    	       2	  64178898 ns/op	   8.10 MB/s	 2700808 B/op	      33 allocs/op
+PASS
+
+# root-stock-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29Root/Cold/0x2-4         	   12124	      6201 ns/op	  18.54 MB/s	    1456 B/op	      15 allocs/op
+BenchmarkMA29Root/Decode/0x2-4       	  350905	       210.6 ns/op	 546.12 MB/s	     208 B/op	       5 allocs/op
+BenchmarkMA29Root/Encode/0x2-4       	  326524	       268.8 ns/op	 427.79 MB/s	     376 B/op	       6 allocs/op
+BenchmarkMA29Root/Cold/1x2-4         	   18825	      3969 ns/op	  55.18 MB/s	    1992 B/op	      21 allocs/op
+BenchmarkMA29Root/Decode/1x2-4       	  175070	       535.7 ns/op	 408.79 MB/s	     744 B/op	      11 allocs/op
+BenchmarkMA29Root/Encode/1x2-4       	  168303	       425.5 ns/op	 514.69 MB/s	     792 B/op	       8 allocs/op
+BenchmarkMA29Root/Cold/12x5-4        	    7018	     15854 ns/op	 160.91 MB/s	   11480 B/op	     120 allocs/op
+BenchmarkMA29Root/Decode/12x5-4      	   18426	      4067 ns/op	 627.24 MB/s	    5432 B/op	     105 allocs/op
+BenchmarkMA29Root/Encode/12x5-4      	   18471	      4207 ns/op	 606.38 MB/s	    7560 B/op	      14 allocs/op
+BenchmarkMA29Root/Cold/512x12-4      	     136	    558849 ns/op	 397.82 MB/s	  944312 B/op	    7728 allocs/op
+BenchmarkMA29Root/Decode/512x12-4    	     211	    366021 ns/op	 607.41 MB/s	  461400 B/op	    7700 allocs/op
+BenchmarkMA29Root/Encode/512x12-4    	     100	    668131 ns/op	 332.76 MB/s	 1201677 B/op	      30 allocs/op
+BenchmarkMA29Root/Cold/5000x2-4      	      39	   2044234 ns/op	 254.43 MB/s	 2766889 B/op	   25082 allocs/op
+BenchmarkMA29Root/Decode/5000x2-4    	      61	   1242141 ns/op	 418.73 MB/s	 1701445 B/op	   25051 allocs/op
+BenchmarkMA29Root/Encode/5000x2-4    	      33	   2269219 ns/op	 229.20 MB/s	 2700808 B/op	      33 allocs/op
+PASS
+
+# root-stock-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29Root/Cold/0x2-4         	   21996	      3542 ns/op	  32.47 MB/s	    1456 B/op	      15 allocs/op
+BenchmarkMA29Root/Decode/0x2-4       	  648705	       155.5 ns/op	 739.56 MB/s	     208 B/op	       5 allocs/op
+BenchmarkMA29Root/Encode/0x2-4       	  399999	       187.1 ns/op	 614.72 MB/s	     376 B/op	       6 allocs/op
+BenchmarkMA29Root/Cold/1x2-4         	   12649	      8012 ns/op	  27.33 MB/s	    1992 B/op	      21 allocs/op
+BenchmarkMA29Root/Decode/1x2-4       	   43207	      1674 ns/op	 130.86 MB/s	     744 B/op	      11 allocs/op
+BenchmarkMA29Root/Encode/1x2-4       	   45502	      3456 ns/op	  63.37 MB/s	     792 B/op	       8 allocs/op
+BenchmarkMA29Root/Cold/12x5-4        	    3937	     18035 ns/op	 141.45 MB/s	   11480 B/op	     120 allocs/op
+BenchmarkMA29Root/Decode/12x5-4      	   15912	      4613 ns/op	 553.01 MB/s	    5432 B/op	     105 allocs/op
+BenchmarkMA29Root/Encode/12x5-4      	   16696	      4597 ns/op	 554.98 MB/s	    7560 B/op	      14 allocs/op
+BenchmarkMA29Root/Cold/512x12-4      	     138	    608569 ns/op	 365.32 MB/s	  944312 B/op	    7728 allocs/op
+BenchmarkMA29Root/Decode/512x12-4    	     238	    321950 ns/op	 690.55 MB/s	  461395 B/op	    7700 allocs/op
+BenchmarkMA29Root/Encode/512x12-4    	     164	    502404 ns/op	 442.52 MB/s	 1201679 B/op	      30 allocs/op
+BenchmarkMA29Root/Cold/5000x2-4      	      42	   1779862 ns/op	 292.22 MB/s	 2766886 B/op	   25082 allocs/op
+BenchmarkMA29Root/Decode/5000x2-4    	      82	   1194957 ns/op	 435.26 MB/s	 1701443 B/op	   25051 allocs/op
+BenchmarkMA29Root/Encode/5000x2-4    	      30	   2183449 ns/op	 238.21 MB/s	 2700819 B/op	      33 allocs/op
+PASS
+
+# root-stock-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29Root/Cold/0x2-4         	   23026	      3235 ns/op	  35.55 MB/s	    1456 B/op	      15 allocs/op
+BenchmarkMA29Root/Decode/0x2-4       	  564852	       145.7 ns/op	 789.29 MB/s	     208 B/op	       5 allocs/op
+BenchmarkMA29Root/Encode/0x2-4       	  448944	       182.9 ns/op	 628.90 MB/s	     376 B/op	       6 allocs/op
+BenchmarkMA29Root/Cold/1x2-4         	   20988	      3654 ns/op	  59.93 MB/s	    1992 B/op	      21 allocs/op
+BenchmarkMA29Root/Decode/1x2-4       	  196924	       392.4 ns/op	 558.07 MB/s	     744 B/op	      11 allocs/op
+BenchmarkMA29Root/Encode/1x2-4       	  208887	       382.2 ns/op	 572.95 MB/s	     792 B/op	       8 allocs/op
+BenchmarkMA29Root/Cold/12x5-4        	    8782	      8859 ns/op	 287.97 MB/s	   11480 B/op	     120 allocs/op
+BenchmarkMA29Root/Decode/12x5-4      	   21310	      3708 ns/op	 687.93 MB/s	    5432 B/op	     105 allocs/op
+BenchmarkMA29Root/Encode/12x5-4      	   22104	      3547 ns/op	 719.10 MB/s	    7560 B/op	      14 allocs/op
+BenchmarkMA29Root/Cold/512x12-4      	     144	    540193 ns/op	 411.56 MB/s	  944310 B/op	    7728 allocs/op
+BenchmarkMA29Root/Decode/512x12-4    	     235	    334767 ns/op	 664.12 MB/s	  461394 B/op	    7700 allocs/op
+BenchmarkMA29Root/Encode/512x12-4    	     146	    559745 ns/op	 397.19 MB/s	 1201674 B/op	      30 allocs/op
+BenchmarkMA29Root/Cold/5000x2-4      	      33	   2279175 ns/op	 228.20 MB/s	 2766893 B/op	   25082 allocs/op
+BenchmarkMA29Root/Decode/5000x2-4    	      48	   1697010 ns/op	 306.49 MB/s	 1701447 B/op	   25051 allocs/op
+BenchmarkMA29Root/Encode/5000x2-4    	      32	   2229867 ns/op	 233.25 MB/s	 2700808 B/op	      33 allocs/op
+PASS

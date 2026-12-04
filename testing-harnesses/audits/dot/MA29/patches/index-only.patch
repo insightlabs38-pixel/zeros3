@@ -1,0 +1,24 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -56575,9 +56575,10 @@
+ 		return fmt.Errorf("%w: index component is %d bytes, recipe says %d", errRepMismatch, size, x.bytes())
+ 	}
+ 	w := int64(x.KeyWidth + 32)
+-	per := max(int64(1), (64<<10)/w)
++	per := min(x.Count, max(int64(1), (64<<10)/w))
+ 	buf := make([]byte, per*w)
+ 	h := sha256.New()
++	var prevBuf [repMaxKeyWidth]byte
+ 	var prev []byte
+ 	for rec := int64(0); rec < x.Count; {
+ 		n := min(per, x.Count-rec)
+@@ -56592,7 +56593,8 @@
+ 			if prev != nil && bytes.Compare(prev, key) >= 0 {
+ 				return repCorrupt("index %x: keys not strictly ascending at record %d", x.Ref[:6], rec+i)
+ 			}
+-			prev = append(prev[:0], key...)
++			prev = prevBuf[:x.KeyWidth]
++			copy(prev, key)
+ 			var t [32]byte
+ 			copy(t[:], r[x.KeyWidth:])
+ 			if err := fn(key, t); err != nil {
