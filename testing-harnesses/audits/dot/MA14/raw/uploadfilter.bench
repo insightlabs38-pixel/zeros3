@@ -1,0 +1,110 @@
+TRIAL 1 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA14Uploads/small-flat-4         	    6880	     18442 ns/op	    4392 B/op	      18 allocs/op
+BenchmarkMA14Uploads/medium-grouped-4     	     182	    657057 ns/op	   75048 B/op	      24 allocs/op
+BenchmarkMA14Uploads/large-grouped-4      	      34	   3401408 ns/op	  312783 B/op	      28 allocs/op
+BenchmarkMA14Uploads/late-flat-4          	      40	   3369841 ns/op	  312616 B/op	      28 allocs/op
+BenchmarkMA14Uploads/late-grouped-4       	      32	   3293081 ns/op	  324312 B/op	     702 allocs/op
+BenchmarkMA14Uploads/zero-4               	      34	   3466123 ns/op	  310448 B/op	      20 allocs/op
+PASS
+TRIAL 1 uploadfilter
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA14Uploads/small-flat-4         	    6963	     16458 ns/op	    4280 B/op	      13 allocs/op
+BenchmarkMA14Uploads/medium-grouped-4     	     202	    552809 ns/op	   74936 B/op	      19 allocs/op
+BenchmarkMA14Uploads/large-grouped-4      	      37	   3045422 ns/op	  312504 B/op	      23 allocs/op
+BenchmarkMA14Uploads/late-flat-4          	     204	    544848 ns/op	   19640 B/op	      16 allocs/op
+BenchmarkMA14Uploads/late-grouped-4       	     211	   1510327 ns/op	   31336 B/op	     690 allocs/op
+BenchmarkMA14Uploads/zero-4               	 2717340	        42.29 ns/op	       0 B/op	       0 allocs/op
+PASS
+TRIAL 2 uploadfilter
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA14Uploads/small-flat-4         	    6933	     17452 ns/op	    4281 B/op	      13 allocs/op
+BenchmarkMA14Uploads/medium-grouped-4     	     223	    580318 ns/op	   74936 B/op	      19 allocs/op
+BenchmarkMA14Uploads/large-grouped-4      	      45	   2553724 ns/op	  312504 B/op	      23 allocs/op
+BenchmarkMA14Uploads/late-flat-4          	     241	    483383 ns/op	   19640 B/op	      16 allocs/op
+BenchmarkMA14Uploads/late-grouped-4       	     225	    508524 ns/op	   31336 B/op	     690 allocs/op
+BenchmarkMA14Uploads/zero-4               	 3387927	        35.21 ns/op	       0 B/op	       0 allocs/op
+PASS
+TRIAL 2 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA14Uploads/small-flat-4         	    6662	     17373 ns/op	    4392 B/op	      18 allocs/op
+BenchmarkMA14Uploads/medium-grouped-4     	     186	    635764 ns/op	   75048 B/op	      24 allocs/op
+BenchmarkMA14Uploads/large-grouped-4      	      36	   3052218 ns/op	  312616 B/op	      28 allocs/op
+BenchmarkMA14Uploads/late-flat-4          	      39	   3556866 ns/op	  312616 B/op	      28 allocs/op
+BenchmarkMA14Uploads/late-grouped-4       	      30	   3498486 ns/op	  324312 B/op	     702 allocs/op
+BenchmarkMA14Uploads/zero-4               	      36	   3051438 ns/op	  310448 B/op	      20 allocs/op
+PASS
+TRIAL 3 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA14Uploads/small-flat-4         	    6849	     17134 ns/op	    4392 B/op	      18 allocs/op
+BenchmarkMA14Uploads/medium-grouped-4     	     194	    613034 ns/op	   75076 B/op	      24 allocs/op
+BenchmarkMA14Uploads/large-grouped-4      	      39	   3071240 ns/op	  312616 B/op	      28 allocs/op
+BenchmarkMA14Uploads/late-flat-4          	      33	   6177877 ns/op	  312616 B/op	      28 allocs/op
+BenchmarkMA14Uploads/late-grouped-4       	      31	   3567537 ns/op	  324315 B/op	     702 allocs/op
+BenchmarkMA14Uploads/zero-4               	      31	   3397010 ns/op	  310448 B/op	      20 allocs/op
+PASS
+TRIAL 3 uploadfilter
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA14Uploads/small-flat-4         	    7658	     14716 ns/op	    4280 B/op	      13 allocs/op
+BenchmarkMA14Uploads/medium-grouped-4     	     229	    497005 ns/op	   74936 B/op	      19 allocs/op
+BenchmarkMA14Uploads/large-grouped-4      	      44	   2462865 ns/op	  312504 B/op	      23 allocs/op
+BenchmarkMA14Uploads/late-flat-4          	     241	    483189 ns/op	   19640 B/op	      16 allocs/op
+BenchmarkMA14Uploads/late-grouped-4       	     234	    509155 ns/op	   31336 B/op	     690 allocs/op
+BenchmarkMA14Uploads/zero-4               	 3671371	        32.80 ns/op	       0 B/op	       0 allocs/op
+PASS
+TRIAL 4 uploadfilter
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA14Uploads/small-flat-4         	    9253	     12869 ns/op	    4280 B/op	      13 allocs/op
+BenchmarkMA14Uploads/medium-grouped-4     	     232	    488640 ns/op	   74936 B/op	      19 allocs/op
+BenchmarkMA14Uploads/large-grouped-4      	      48	   2366216 ns/op	  312506 B/op	      23 allocs/op
+BenchmarkMA14Uploads/late-flat-4          	     252	    483550 ns/op	   19640 B/op	      16 allocs/op
+BenchmarkMA14Uploads/late-grouped-4       	     228	    526363 ns/op	   31336 B/op	     690 allocs/op
+BenchmarkMA14Uploads/zero-4               	 3656281	        33.45 ns/op	       0 B/op	       0 allocs/op
+PASS
+TRIAL 4 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA14Uploads/small-flat-4         	    6046	     17970 ns/op	    4392 B/op	      18 allocs/op
+BenchmarkMA14Uploads/medium-grouped-4     	     193	    649696 ns/op	   75077 B/op	      24 allocs/op
+BenchmarkMA14Uploads/large-grouped-4      	      26	   9032488 ns/op	  312616 B/op	      28 allocs/op
+BenchmarkMA14Uploads/late-flat-4          	      16	   7262366 ns/op	  312616 B/op	      28 allocs/op
+BenchmarkMA14Uploads/late-grouped-4       	      32	   3593881 ns/op	  324312 B/op	     702 allocs/op
+BenchmarkMA14Uploads/zero-4               	      38	   3203658 ns/op	  310448 B/op	      20 allocs/op
+PASS
+TRIAL 5 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA14Uploads/small-flat-4         	    6126	     18200 ns/op	    4392 B/op	      18 allocs/op
+BenchmarkMA14Uploads/medium-grouped-4     	     187	    617843 ns/op	   75048 B/op	      24 allocs/op
+BenchmarkMA14Uploads/large-grouped-4      	      37	   3195624 ns/op	  312616 B/op	      28 allocs/op
+BenchmarkMA14Uploads/late-flat-4          	      38	   3815910 ns/op	  312619 B/op	      28 allocs/op
+BenchmarkMA14Uploads/late-grouped-4       	      39	   3157453 ns/op	  324312 B/op	     702 allocs/op
+BenchmarkMA14Uploads/zero-4               	      39	   3067117 ns/op	  310448 B/op	      20 allocs/op
+PASS
+TRIAL 5 uploadfilter
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA14Uploads/small-flat-4         	    9040	     12912 ns/op	    4281 B/op	      13 allocs/op
+BenchmarkMA14Uploads/medium-grouped-4     	     247	    480954 ns/op	   74936 B/op	      19 allocs/op
+BenchmarkMA14Uploads/large-grouped-4      	      55	   2350158 ns/op	  312506 B/op	      23 allocs/op
+BenchmarkMA14Uploads/late-flat-4          	     254	    481632 ns/op	   19640 B/op	      16 allocs/op
+BenchmarkMA14Uploads/late-grouped-4       	     238	    500734 ns/op	   31336 B/op	     690 allocs/op
+BenchmarkMA14Uploads/zero-4               	 3510360	        33.83 ns/op	       0 B/op	       0 allocs/op
+PASS

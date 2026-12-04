@@ -37,7 +37,7 @@
 +// boundedPartsPage selects the same ascending entries and cursor without
 +// sorting the whole map. Unbounded internal callers use the normal fallback.
 +func boundedPartsPage(parts map[int]*multipartPart, marker, count int) (listPartsPage, bool) {
-+	var occupied [(maxPartNumber+64)/64]uint64
++	var occupied [(maxPartNumber + 64) / 64]uint64
 +	n := 0
 +	for number := range parts {
 +		if number <= marker {

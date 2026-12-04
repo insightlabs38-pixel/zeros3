@@ -30,7 +30,7 @@ a=sub(base,'func (s *Store) ListPartsPage(', '// AbortMultipartUpload', '''	if m
 a=s(a,'// AbortMultipartUpload permanently invalidates uploadID.', '''// boundedPartsPage selects the same ascending entries and cursor without
 // sorting the whole map. Unbounded internal callers use the normal fallback.
 func boundedPartsPage(parts map[int]*multipartPart, marker, count int) (listPartsPage, bool) {
-	var occupied [(maxPartNumber+64)/64]uint64
+	var occupied [(maxPartNumber + 64) / 64]uint64
 	n := 0
 	for number := range parts {
 		if number <= marker {
@@ -153,7 +153,7 @@ a=s(base,'''	h := md5.New() //nolint:gosec // S3-compatible multipart ETag const
 		}
 		h.Write(raw[:])
 	}
-	var result [2*md5.Size+1+20]byte
+	var result [2*md5.Size + 1 + 20]byte
 	n := hex.Encode(result[:], h.Sum(raw[:0]))
 	return string(strconv.AppendInt(append(result[:n], '-'), int64(len(parts)), 10)), nil''')
 write('etag',a)
@@ -181,7 +181,8 @@ a=s(a,'''type completedPartXML struct {
 }
 
 ''','')
-a=s(a,'Part    []completedPartXML','Part    []completedPart   ')
+a=s(a,'Part    []completedPartXML','Part    []completedPart')
+a=s(a,'XMLName xml.Name           '+tag('xml:"CompleteMultipartUpload"'),'XMLName xml.Name        '+tag('xml:"CompleteMultipartUpload"'))
 a=s(a,'''	parts := make([]completedPart, len(reqXML.Part))
 	for i, p := range reqXML.Part {
 		parts[i] = completedPart{PartNumber: p.PartNumber, ETag: p.ETag}

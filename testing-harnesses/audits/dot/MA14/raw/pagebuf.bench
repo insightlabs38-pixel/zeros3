@@ -1,0 +1,90 @@
+TRIAL 1 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA14Pages/128-4         	    4251	     26955 ns/op	   35130 B/op	     169 allocs/op
+BenchmarkMA14Pages/1025-4        	     820	    143416 ns/op	  279353 B/op	    1089 allocs/op
+BenchmarkMA14Pages/4103-4        	     198	    595678 ns/op	 1110443 B/op	    4288 allocs/op
+BenchmarkMA14Pages/20000-4       	      37	   3196122 ns/op	 5403691 B/op	   20797 allocs/op
+PASS
+TRIAL 1 pagebuf
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA14Pages/128-4         	    5052	     23551 ns/op	   22073 B/op	     160 allocs/op
+BenchmarkMA14Pages/1025-4        	     936	    117909 ns/op	  165832 B/op	    1071 allocs/op
+BenchmarkMA14Pages/4103-4        	     274	    435679 ns/op	  532954 B/op	    4215 allocs/op
+BenchmarkMA14Pages/20000-4       	      51	   2316321 ns/op	 2427048 B/op	   20456 allocs/op
+PASS
+TRIAL 2 pagebuf
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA14Pages/128-4         	    5376	     22384 ns/op	   22120 B/op	     160 allocs/op
+BenchmarkMA14Pages/1025-4        	     968	    117112 ns/op	  165848 B/op	    1071 allocs/op
+BenchmarkMA14Pages/4103-4        	     273	    435798 ns/op	  532975 B/op	    4215 allocs/op
+BenchmarkMA14Pages/20000-4       	      48	   2404430 ns/op	 2427055 B/op	   20456 allocs/op
+PASS
+TRIAL 2 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA14Pages/128-4         	    2208	    105519 ns/op	   35128 B/op	     169 allocs/op
+BenchmarkMA14Pages/1025-4        	     668	    218017 ns/op	  279368 B/op	    1089 allocs/op
+BenchmarkMA14Pages/4103-4        	     202	    570119 ns/op	 1110427 B/op	    4288 allocs/op
+BenchmarkMA14Pages/20000-4       	      32	   3211696 ns/op	 5403698 B/op	   20797 allocs/op
+PASS
+TRIAL 3 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA14Pages/128-4         	    4230	     26273 ns/op	   35130 B/op	     169 allocs/op
+BenchmarkMA14Pages/1025-4        	     828	    139731 ns/op	  279369 B/op	    1089 allocs/op
+BenchmarkMA14Pages/4103-4        	     195	    584188 ns/op	 1110444 B/op	    4288 allocs/op
+BenchmarkMA14Pages/20000-4       	      34	   3449723 ns/op	 5403701 B/op	   20797 allocs/op
+PASS
+TRIAL 3 pagebuf
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA14Pages/128-4         	    5250	     22340 ns/op	   22122 B/op	     160 allocs/op
+BenchmarkMA14Pages/1025-4        	     918	    115551 ns/op	  165848 B/op	    1071 allocs/op
+BenchmarkMA14Pages/4103-4        	     277	    443203 ns/op	  532825 B/op	    4215 allocs/op
+BenchmarkMA14Pages/20000-4       	      54	   2197499 ns/op	 2427058 B/op	   20456 allocs/op
+PASS
+TRIAL 4 pagebuf
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA14Pages/128-4         	    5563	     21658 ns/op	   22042 B/op	     160 allocs/op
+BenchmarkMA14Pages/1025-4        	    1099	    119672 ns/op	  165848 B/op	    1071 allocs/op
+BenchmarkMA14Pages/4103-4        	     236	    487966 ns/op	  532955 B/op	    4215 allocs/op
+BenchmarkMA14Pages/20000-4       	      45	   2455185 ns/op	 2427057 B/op	   20456 allocs/op
+PASS
+TRIAL 4 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA14Pages/128-4         	    4702	     25860 ns/op	   35129 B/op	     169 allocs/op
+BenchmarkMA14Pages/1025-4        	     644	    347245 ns/op	  279368 B/op	    1089 allocs/op
+BenchmarkMA14Pages/4103-4        	     176	    647049 ns/op	 1110445 B/op	    4288 allocs/op
+BenchmarkMA14Pages/20000-4       	      39	   3182809 ns/op	 5403728 B/op	   20797 allocs/op
+PASS
+TRIAL 5 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA14Pages/128-4         	    3991	     26702 ns/op	   35129 B/op	     169 allocs/op
+BenchmarkMA14Pages/1025-4        	     726	    144793 ns/op	  279376 B/op	    1089 allocs/op
+BenchmarkMA14Pages/4103-4        	     199	    626195 ns/op	 1110443 B/op	    4288 allocs/op
+BenchmarkMA14Pages/20000-4       	      36	   3187691 ns/op	 5403694 B/op	   20797 allocs/op
+PASS
+TRIAL 5 pagebuf
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA14Pages/128-4         	    5306	     22028 ns/op	   22122 B/op	     160 allocs/op
+BenchmarkMA14Pages/1025-4        	    1024	    119926 ns/op	  165848 B/op	    1071 allocs/op
+BenchmarkMA14Pages/4103-4        	     277	    431127 ns/op	  532953 B/op	    4215 allocs/op
+BenchmarkMA14Pages/20000-4       	      50	   2435387 ns/op	 2427061 B/op	   20456 allocs/op
+PASS

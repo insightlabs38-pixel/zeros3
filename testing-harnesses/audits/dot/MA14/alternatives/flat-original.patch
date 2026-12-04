@@ -1,0 +1,107 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -27040,41 +27040,39 @@
+ // under which some but not all of that group's members already passed the
+ // per-upload keyMarker/uploadIDMarker cursor check below.
+ func (s *Store) ListMultipartUploads(bucket, prefix, delimiter, keyMarker, uploadIDMarker string, maxUploads int) (listMultipartUploadsPage, error) {
++	if keyMarker == "" {
++		uploadIDMarker = ""
++	}
+ 	s.mu.Lock()
+ 	if _, ok := s.buckets[bucket]; !ok {
+ 		s.mu.Unlock()
+ 		return listMultipartUploadsPage{}, errNoSuchBucket
+ 	}
++	var page listMultipartUploadsPage
++	if maxUploads <= 0 {
++		s.mu.Unlock()
++		return page, nil
++	}
+ 	var out []*multipartUpload
+ 	for _, up := range s.uploads {
+-		if up.bucket == bucket && strings.HasPrefix(up.key, prefix) {
++		if up.bucket == bucket && strings.HasPrefix(up.key, prefix) &&
++			afterMultipartMarker(up.key, up.uploadID, keyMarker, uploadIDMarker) {
+ 			out = append(out, up)
+ 		}
+ 	}
+ 	s.mu.Unlock()
+-	sort.Slice(out, func(i, j int) bool {
+-		if out[i].key != out[j].key {
+-			return out[i].key < out[j].key
+-		}
+-		return out[i].uploadID < out[j].uploadID
+-	})
+-
+-	var page listMultipartUploadsPage
+-	if maxUploads <= 0 {
+-		return page, nil
+-	}
+-	if keyMarker == "" {
+-		uploadIDMarker = ""
+-	}
++	// Only flat listings can use a bounded prefix of the upload stream:
++	// delimiter groups may consume arbitrarily many underlying uploads.
++	if delimiter == "" && maxUploads <= 128 && len(out) > maxUploads+1 {
++		out = firstFlatUploads(out, maxUploads+1)
++	}
++	slices.SortFunc(out, compareMultipartUploads)
+ 
+ 	var lastGroupPrefix string
+ 	haveGroup := false
+ 	var lastKey, lastUploadID string
+ 	haveLast := false
+ 	for _, up := range out {
+-		if !afterMultipartMarker(up.key, up.uploadID, keyMarker, uploadIDMarker) {
+-			continue
+-		}
+ 		remainder := up.key[len(prefix):]
+ 		if delimiter != "" {
+ 			if idx := strings.Index(remainder, delimiter); idx >= 0 {
+@@ -27115,6 +27113,46 @@
+ 		page.nextUploadIDMarker = lastUploadID
+ 	}
+ 	return page, nil
++}
++
++func compareMultipartUploads(a, b *multipartUpload) int {
++	if cmp := strings.Compare(a.key, b.key); cmp != 0 {
++		return cmp
++	}
++	return strings.Compare(a.uploadID, b.uploadID)
++}
++
++// firstFlatUploads keeps the k lexically smallest pointers in-place. A
++// max-heap makes the boundary look-up constant time. The caller sorts only
++// the selected pointers and requests one extra to detect truncation.
++func firstFlatUploads(out []*multipartUpload, k int) []*multipartUpload {
++	top := out[:k]
++	sift := func(i int) {
++		for {
++			child := 2*i + 1
++			if child >= k {
++				return
++			}
++			if child+1 < k && compareMultipartUploads(top[child], top[child+1]) < 0 {
++				child++
++			}
++			if compareMultipartUploads(top[i], top[child]) >= 0 {
++				return
++			}
++			top[i], top[child] = top[child], top[i]
++			i = child
++		}
++	}
++	for i := k/2 - 1; i >= 0; i-- {
++		sift(i)
++	}
++	for _, next := range out[k:] {
++		if compareMultipartUploads(next, top[0]) < 0 {
++			top[0] = next
++			sift(0)
++		}
++	}
++	return top
+ }
+ 
+ // multipartETag implements S3's conventional multipart ETag: MD5 of the

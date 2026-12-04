@@ -19,7 +19,7 @@
 +		}
 +		h.Write(raw[:])
 +	}
-+	var result [2*md5.Size+1+20]byte
++	var result [2*md5.Size + 1 + 20]byte
 +	n := hex.Encode(result[:], h.Sum(raw[:0]))
 +	return string(strconv.AppendInt(append(result[:n], '-'), int64(len(parts)), 10)), nil
  }

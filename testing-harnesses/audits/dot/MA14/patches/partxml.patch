@@ -21,9 +21,10 @@
 -}
 -
  type completeMultipartUploadXML struct {
- 	XMLName xml.Name           `xml:"CompleteMultipartUpload"`
+-	XMLName xml.Name           `xml:"CompleteMultipartUpload"`
 -	Part    []completedPartXML `xml:"Part"`
-+	Part    []completedPart    `xml:"Part"`
++	XMLName xml.Name        `xml:"CompleteMultipartUpload"`
++	Part    []completedPart `xml:"Part"`
  }
  
  type completeMultipartUploadResult struct {

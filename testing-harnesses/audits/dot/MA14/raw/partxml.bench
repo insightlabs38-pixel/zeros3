@@ -1,0 +1,90 @@
+TRIAL 1 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA14XML/1-4 	   17613	      6559 ns/op	    7728 B/op	      63 allocs/op
+BenchmarkMA14XML/32-4         	    1658	     76524 ns/op	   38016 B/op	     875 allocs/op
+BenchmarkMA14XML/256-4        	     229	    521852 ns/op	  258433 B/op	    6702 allocs/op
+BenchmarkMA14XML/1000-4       	      66	   2062968 ns/op	  986757 B/op	   26048 allocs/op
+PASS
+TRIAL 1 partxml
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA14XML/1-4 	   15532	      7162 ns/op	    7728 B/op	      63 allocs/op
+BenchmarkMA14XML/32-4         	    1347	     78320 ns/op	   37120 B/op	     874 allocs/op
+BenchmarkMA14XML/256-4        	     138	    809168 ns/op	  251904 B/op	    6701 allocs/op
+BenchmarkMA14XML/1000-4       	      48	   2188798 ns/op	  962180 B/op	   26047 allocs/op
+PASS
+TRIAL 2 partxml
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA14XML/1-4 	   15175	      7604 ns/op	    7728 B/op	      63 allocs/op
+BenchmarkMA14XML/32-4         	    1204	     92865 ns/op	   37120 B/op	     874 allocs/op
+BenchmarkMA14XML/256-4        	     192	    595872 ns/op	  251904 B/op	    6701 allocs/op
+BenchmarkMA14XML/1000-4       	      57	   2119633 ns/op	  962275 B/op	   26047 allocs/op
+PASS
+TRIAL 2 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA14XML/1-4 	   16243	      7204 ns/op	    7728 B/op	      63 allocs/op
+BenchmarkMA14XML/32-4         	    1729	     76968 ns/op	   38016 B/op	     875 allocs/op
+BenchmarkMA14XML/256-4        	     226	    618041 ns/op	  258432 B/op	    6702 allocs/op
+BenchmarkMA14XML/1000-4       	      54	   2374829 ns/op	  986755 B/op	   26048 allocs/op
+PASS
+TRIAL 3 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA14XML/1-4 	   16034	      7051 ns/op	    7728 B/op	      63 allocs/op
+BenchmarkMA14XML/32-4         	    1641	     74358 ns/op	   38019 B/op	     875 allocs/op
+BenchmarkMA14XML/256-4        	     217	    564202 ns/op	  258432 B/op	    6702 allocs/op
+BenchmarkMA14XML/1000-4       	      60	   2099930 ns/op	  986752 B/op	   26048 allocs/op
+PASS
+TRIAL 3 partxml
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA14XML/1-4 	   13875	      8353 ns/op	    7728 B/op	      63 allocs/op
+BenchmarkMA14XML/32-4         	    1390	     78196 ns/op	   37120 B/op	     874 allocs/op
+BenchmarkMA14XML/256-4        	     222	    745631 ns/op	  251905 B/op	    6701 allocs/op
+BenchmarkMA14XML/1000-4       	      51	   2112808 ns/op	  962180 B/op	   26047 allocs/op
+PASS
+TRIAL 4 partxml
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA14XML/1-4 	   16260	      7217 ns/op	    7728 B/op	      63 allocs/op
+BenchmarkMA14XML/32-4         	    1540	     72619 ns/op	   37120 B/op	     874 allocs/op
+BenchmarkMA14XML/256-4        	     198	    591160 ns/op	  251904 B/op	    6701 allocs/op
+BenchmarkMA14XML/1000-4       	      57	   2095596 ns/op	  962177 B/op	   26047 allocs/op
+PASS
+TRIAL 4 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA14XML/1-4 	   16192	      7133 ns/op	    7728 B/op	      63 allocs/op
+BenchmarkMA14XML/32-4         	    1711	     69949 ns/op	   38016 B/op	     875 allocs/op
+BenchmarkMA14XML/256-4        	     218	    528981 ns/op	  258432 B/op	    6702 allocs/op
+BenchmarkMA14XML/1000-4       	      56	   2036352 ns/op	  986756 B/op	   26048 allocs/op
+PASS
+TRIAL 5 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA14XML/1-4 	   17209	      6775 ns/op	    7728 B/op	      63 allocs/op
+BenchmarkMA14XML/32-4         	    1552	     77053 ns/op	   38016 B/op	     875 allocs/op
+BenchmarkMA14XML/256-4        	     198	    585680 ns/op	  258433 B/op	    6702 allocs/op
+BenchmarkMA14XML/1000-4       	      56	   2154248 ns/op	  986753 B/op	   26048 allocs/op
+PASS
+TRIAL 5 partxml
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA14XML/1-4 	   18187	      6452 ns/op	    7728 B/op	      63 allocs/op
+BenchmarkMA14XML/32-4         	    1614	     78831 ns/op	   37123 B/op	     874 allocs/op
+BenchmarkMA14XML/256-4        	     224	    536834 ns/op	  251905 B/op	    6701 allocs/op
+BenchmarkMA14XML/1000-4       	      55	   2486443 ns/op	  962182 B/op	   26047 allocs/op
+PASS

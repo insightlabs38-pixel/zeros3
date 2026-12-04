@@ -1,0 +1,90 @@
+TRIAL 1 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA14Service/parts-first-4         	     187	    762369 ns/op	  115490 B/op	     245 allocs/op
+BenchmarkMA14Service/parts-late-4          	     928	    143647 ns/op	   99151 B/op	     183 allocs/op
+BenchmarkMA14Service/groups-first-4        	      42	   3171977 ns/op	  399184 B/op	    3595 allocs/op
+BenchmarkMA14Service/groups-late-4         	      44	   3085597 ns/op	  335981 B/op	     846 allocs/op
+PASS
+TRIAL 1 service
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA14Service/parts-first-4         	     667	    175228 ns/op	   33551 B/op	     244 allocs/op
+BenchmarkMA14Service/parts-late-4          	    1113	    135345 ns/op	   17212 B/op	     182 allocs/op
+BenchmarkMA14Service/groups-first-4        	      46	   2657686 ns/op	  345689 B/op	     254 allocs/op
+BenchmarkMA14Service/groups-late-4         	     272	    482220 ns/op	   32570 B/op	     185 allocs/op
+PASS
+TRIAL 2 service
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA14Service/parts-first-4         	     910	    174804 ns/op	   33552 B/op	     244 allocs/op
+BenchmarkMA14Service/parts-late-4          	    1302	    111538 ns/op	   17212 B/op	     182 allocs/op
+BenchmarkMA14Service/groups-first-4        	      50	   2721276 ns/op	  345676 B/op	     254 allocs/op
+BenchmarkMA14Service/groups-late-4         	     278	    738572 ns/op	   32566 B/op	     185 allocs/op
+PASS
+TRIAL 2 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA14Service/parts-first-4         	     150	    810924 ns/op	  115487 B/op	     245 allocs/op
+BenchmarkMA14Service/parts-late-4          	     835	    143283 ns/op	   99150 B/op	     183 allocs/op
+BenchmarkMA14Service/groups-first-4        	      46	   3144600 ns/op	  399173 B/op	    3595 allocs/op
+BenchmarkMA14Service/groups-late-4         	      40	   3277513 ns/op	  336003 B/op	     846 allocs/op
+PASS
+TRIAL 3 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA14Service/parts-first-4         	     171	    741166 ns/op	  115492 B/op	     245 allocs/op
+BenchmarkMA14Service/parts-late-4          	     951	    143587 ns/op	   99152 B/op	     183 allocs/op
+BenchmarkMA14Service/groups-first-4        	      43	   3012131 ns/op	  399176 B/op	    3595 allocs/op
+BenchmarkMA14Service/groups-late-4         	      42	   3085308 ns/op	  335998 B/op	     846 allocs/op
+PASS
+TRIAL 3 service
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA14Service/parts-first-4         	     882	    147490 ns/op	   33551 B/op	     244 allocs/op
+BenchmarkMA14Service/parts-late-4          	    1315	    106340 ns/op	   17212 B/op	     182 allocs/op
+BenchmarkMA14Service/groups-first-4        	      58	   2317648 ns/op	  345665 B/op	     254 allocs/op
+BenchmarkMA14Service/groups-late-4         	     277	    483469 ns/op	   32567 B/op	     185 allocs/op
+PASS
+TRIAL 4 service
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA14Service/parts-first-4         	     831	    141231 ns/op	   33558 B/op	     244 allocs/op
+BenchmarkMA14Service/parts-late-4          	    1280	    104632 ns/op	   17213 B/op	     182 allocs/op
+BenchmarkMA14Service/groups-first-4        	      56	   5086272 ns/op	  345690 B/op	     254 allocs/op
+BenchmarkMA14Service/groups-late-4         	     142	    839783 ns/op	   32571 B/op	     185 allocs/op
+PASS
+TRIAL 4 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA14Service/parts-first-4         	     150	    838465 ns/op	  115492 B/op	     245 allocs/op
+BenchmarkMA14Service/parts-late-4          	     787	    154779 ns/op	   99151 B/op	     183 allocs/op
+BenchmarkMA14Service/groups-first-4        	      40	   3004491 ns/op	  399183 B/op	    3595 allocs/op
+BenchmarkMA14Service/groups-late-4         	      43	   3098489 ns/op	  335989 B/op	     846 allocs/op
+PASS
+TRIAL 5 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA14Service/parts-first-4         	     177	    745448 ns/op	  115491 B/op	     245 allocs/op
+BenchmarkMA14Service/parts-late-4          	     853	    145925 ns/op	   99149 B/op	     183 allocs/op
+BenchmarkMA14Service/groups-first-4        	      37	   3149753 ns/op	  399195 B/op	    3595 allocs/op
+BenchmarkMA14Service/groups-late-4         	      45	   3282364 ns/op	  336002 B/op	     846 allocs/op
+PASS
+TRIAL 5 service
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA14Service/parts-first-4         	     864	    147970 ns/op	   33553 B/op	     244 allocs/op
+BenchmarkMA14Service/parts-late-4          	    1297	    105805 ns/op	   17212 B/op	     182 allocs/op
+BenchmarkMA14Service/groups-first-4        	      58	   2392224 ns/op	  345674 B/op	     254 allocs/op
+BenchmarkMA14Service/groups-late-4         	     254	    489244 ns/op	   32570 B/op	     185 allocs/op
+PASS
