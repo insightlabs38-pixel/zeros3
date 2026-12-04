@@ -16888,14 +16888,19 @@ type Store struct {
 	maint            atomic.Pointer[maintEpoch]
 	maintMu          sync.Mutex
 	maintRawDeclines map[[2]string]uint8 // protected by maintMu; immutable pack samples
-	maintOwner       bool
-	openedAt         time.Time // a maintainer is the only writer: older staging files are orphans
-	retire           retireSet
-	writerLock       *storeLock
-	readerLock       *storeLock
-	maintRun         *maintRunner
-	optQ             atomic.Pointer[optSched] // DF27: commits mark optimizer families dirty (section 13d4)
-	prices           chunkPriceMemo           // optimizer: DEFLATE price of verified chunk contents, kept across passes
+	// Section 13d5, protected by maintMu: cold packs the last offload kept
+	// local for their live manifests, and when collection last ran.
+	offloadKept     map[string]bool
+	remoteCollected time.Time
+	remoteRecheck   bool
+	maintOwner      bool
+	openedAt        time.Time // a maintainer is the only writer: older staging files are orphans
+	retire          retireSet
+	writerLock      *storeLock
+	readerLock      *storeLock
+	maintRun        *maintRunner
+	optQ            atomic.Pointer[optSched] // DF27: commits mark optimizer families dirty (section 13d4)
+	prices          chunkPriceMemo           // optimizer: DEFLATE price of verified chunk contents, kept across passes
 	// Damage isolation and the dirty gate (section 13d3): copies maintenance
 	// keeps in place, events outside the journal that can make garbage, and the
 	// mark of the last pass that found nothing to do.
@@ -33665,7 +33670,7 @@ func (r *MaintReport) foundNothing() bool {
 		r.PendingPacks == 0 && r.RecordsCopied == 0 && r.BytesWritten == 0 && r.BytesReclaimed == 0 &&
 		r.ChunksDeleted+r.ManifestsDeleted+r.RepRootsDeleted+r.AuthBodiesDeleted+r.TmpFilesDeleted == 0 &&
 		r.RetainedPinned == 0 && r.DeferredItems == 0 && r.LateRecords == 0 && r.RevivedRecords == 0 &&
-		r.HeldPacks == 0 && len(r.Quarantined) == 0
+		r.HeldPacks == 0 && len(r.Quarantined) == 0 && (r.Placement == nil || r.Placement.MisplacedPacks == 0)
 }
 
 // ---- the pass -------------------------------------------------------------
@@ -33700,6 +33705,10 @@ type MaintOptions struct {
 	Layout          packLayout           `json:"-"`                          // layoutRecon: also relayout packs by reconstruction co-access
 	MultipartExpiry *multipartExpiryRule `json:"multipart_expiry,omitempty"`
 	DutyPercent     int                  `json:"duty_percent,omitempty"` // maximum target active share between checkpoints
+	// Placement applies the tier policy online (section 13d5): misplaced sealed
+	// packs join the pass's rewrites, then local cold packs are offloaded and
+	// retired remote objects collected when the store has a remote.
+	Placement bool `json:"placement,omitempty"`
 }
 
 // multipartExpiryRule implements locally configured
@@ -33815,19 +33824,20 @@ type MaintReport struct {
 	AuthBodiesDeleted int `json:"authority_bodies_deleted"`
 	TmpFilesDeleted   int `json:"tmp_files_deleted"`
 
-	BytesReclaimed      int64      `json:"bytes_reclaimed"`     // unlinked
-	NetBytesReclaimed   int64      `json:"net_bytes_reclaimed"` // unlinked minus written
-	RetainedPinned      int        `json:"retained_pinned"`     // dead at the mark, kept because an operation referenced it
-	RetainedPinnedBytes int64      `json:"retained_pinned_bytes"`
-	DeferredItems       int        `json:"deferred_items,omitempty"`
-	DeferredBytes       int64      `json:"deferred_bytes,omitempty"`
-	PendingPacks        int        `json:"pending_packs,omitempty"` // retired from the locator, unlinked by a later pass
-	PendingBytes        int64      `json:"pending_bytes,omitempty"`
-	Pins                int64      `json:"pins"`
-	Recon               *reconPlan `json:"recon,omitempty"` // MaintOptions.Layout recon: the plan of this pass
-	Deferred            string     `json:"deferred,omitempty"`
-	Canceled            bool       `json:"canceled,omitempty"`
-	Error               string     `json:"error,omitempty"`
+	BytesReclaimed      int64            `json:"bytes_reclaimed"`     // unlinked
+	NetBytesReclaimed   int64            `json:"net_bytes_reclaimed"` // unlinked minus written
+	RetainedPinned      int              `json:"retained_pinned"`     // dead at the mark, kept because an operation referenced it
+	RetainedPinnedBytes int64            `json:"retained_pinned_bytes"`
+	DeferredItems       int              `json:"deferred_items,omitempty"`
+	DeferredBytes       int64            `json:"deferred_bytes,omitempty"`
+	PendingPacks        int              `json:"pending_packs,omitempty"` // retired from the locator, unlinked by a later pass
+	PendingBytes        int64            `json:"pending_bytes,omitempty"`
+	Pins                int64            `json:"pins"`
+	Recon               *reconPlan       `json:"recon,omitempty"` // MaintOptions.Layout recon: the plan of this pass
+	Placement           *PlacementReport `json:"placement,omitempty"`
+	Deferred            string           `json:"deferred,omitempty"`
+	Canceled            bool             `json:"canceled,omitempty"`
+	Error               string           `json:"error,omitempty"`
 }
 
 // doomedFile is a loose file or root a pass condemned.
@@ -33847,7 +33857,8 @@ const (
 	fileAuthGrouped // a grouped record: retired by a tomb, its group reclaimed by compaction
 )
 
-// maintainOnline runs one pass on a live store (see the section comment).
+// maintainOnline runs one pass on a live store (see the section comment) and,
+// when it applies tier policy, the remote step that follows it (section 13d5).
 func (s *Store) maintainOnline(ctx context.Context, opt MaintOptions) (rep MaintReport, err error) {
 	if !s.maintOwner {
 		return rep, errMaintNotOwner
@@ -33859,6 +33870,18 @@ func (s *Store) maintainOnline(ctx context.Context, opt MaintOptions) (rep Maint
 		return rep, errMaintBusy
 	}
 	defer s.maintMu.Unlock()
+	rep, err = s.maintainPass(ctx, opt)
+	if err == nil && rep.Deferred == "" && rep.Placement != nil && rep.Placement.PolicyError == "" {
+		if s.maintRemote(ctx, rep.Placement) {
+			s.maintIdleAt.Store(nil)
+		}
+		rep.Finished = time.Now().UTC()
+	}
+	return rep, err
+}
+
+// maintainPass is one pass under maintMu.
+func (s *Store) maintainPass(ctx context.Context, opt MaintOptions) (rep MaintReport, err error) {
 	if s.locatorFromGeneration.Load() {
 		if err := s.reloadPacks(); err != nil {
 			return rep, fmt.Errorf("maintenance: reloading authoritative pack indexes: %w", err)
@@ -33954,7 +33977,13 @@ func (s *Store) maintainOnline(ctx context.Context, opt MaintOptions) (rep Maint
 		}
 	}
 	t = time.Now()
-	rr, err := s.reachabilityScanOpts(reachOpts{mark: &maintMark{ep: ep, mans: mans, parts: parts, jEnd: jEnd}})
+	var tg *tierTargets
+	var obs rootObserver
+	if opt.Placement {
+		rep.Placement = &PlacementReport{}
+		tg, obs = s.maintPlacementTargets(rep.Placement)
+	}
+	rr, err := s.reachabilityScanOpts(reachOpts{obs: obs, mark: &maintMark{ep: ep, mans: mans, parts: parts, jEnd: jEnd}})
 	if err != nil {
 		return rep, err
 	}
@@ -33986,6 +34015,16 @@ func (s *Store) maintainOnline(ctx context.Context, opt MaintOptions) (rep Maint
 		}
 	}
 	doomed := s.maintSelectPacks(ep, live, held, opt, &rep)
+	var dest func([32]byte) tier
+	if tg != nil {
+		if !rr.OK() {
+			rep.Placement.Skipped = "the live set has damage"
+		} else if doomed, err = s.maintSelectPlacement(ep, tg, held, doomed, opt, &rep); err != nil {
+			return rep, err
+		} else {
+			dest = tg.dest
+		}
+	}
 	enc := opt.encoding()
 	enc.checkpoint = checkpoint
 	enc.isolate = true
@@ -34000,7 +34039,7 @@ func (s *Store) maintainOnline(ctx context.Context, opt MaintOptions) (rep Maint
 			s.retire.add(u.tier, u.ID, s.packSnap().packs[u.idx].path, u.Size)
 		}
 		var rres RepackResult
-		carry, err = s.carryLivePacks(doomed, live, nil, opt.TargetBytes, enc, &rres)
+		carry, err = s.carryLivePacks(doomed, live, dest, opt.TargetBytes, enc, &rres)
 		rep.PacksWritten += rres.PacksWritten
 		rep.RecordsCopied += rres.RecordsCopied
 		rep.BytesWritten += rres.BytesWritten
@@ -34854,6 +34893,238 @@ func (s *Store) maintPruneHistory(keep int) {
 			log.Printf("zeros3: maintenance: pruning history of %s: %v", b, err)
 		}
 	}
+}
+
+// =============================================================================
+// 13d5. Online placement and remote lifecycle (DF31, `serve -maintenance-placement`)
+//
+// `tier rebalance` and `remote offload|collect` need exclusive ownership. With
+// placement on, an online pass does their work in bounded steps instead:
+//
+//   - The pass's marked scan also folds every root into the tier targets of
+//     TIER_POLICY.json. Sealed packs that existed at T0 and are not where the
+//     policy wants them are classified as `tier rebalance` would, and join the
+//     pass's rewrites in rebalance order within the same pack and source-byte
+//     budget, staged only where the destination tier has room. They go through
+//     the pass's own carry, condemnation, swap, drain and reader-lease gates, so
+//     readers and writers see exactly what an ordinary repack shows them. The
+//     pass skips placement whenever the live set has damage.
+//   - After the epoch, still under maintMu, local cold packs leave for the
+//     remote in at most maintOffloadBytes per pass (the DF22 order: upload,
+//     read back and hash, sidecar, stub). A stub replaces a pack only while the
+//     reader lease is free, its body is registered before the rename, so an
+//     open of either file reads the pack's bytes, and a cached descriptor of
+//     the full file stays valid.
+//   - Collection runs at most once per grace period while there is something
+//     to collect: retired sidecars, objects kept within their grace, an offload
+//     that failed. It keeps `remote collect`'s gates (F8-001, F14-001).
+//
+// Anything left over (budget, space, an active shared opener) is debt the next
+// pass continues; the pass is never idle while misplaced packs remain.
+
+// PlacementReport is the placement part of a MaintReport.
+type PlacementReport struct {
+	PolicyError           string               `json:"policy_error,omitempty"`
+	Skipped               string               `json:"skipped,omitempty"`
+	MisplacedPacks        int                  `json:"misplaced_packs"`
+	MisplacedLogicalBytes int64                `json:"misplaced_logical_bytes"`
+	Packs                 int                  `json:"packs"` // rewritten toward their tiers by this pass
+	SourceBytes           int64                `json:"source_bytes"`
+	PendingPacks          int                  `json:"pending_packs,omitempty"` // misplaced, past this pass's budget
+	HeldPacks             int                  `json:"held_packs,omitempty"`
+	SpaceDeferred         int                  `json:"space_deferred,omitempty"`
+	Unreadable            int                  `json:"unreadable_packs,omitempty"`
+	ClassifyMicros        int64                `json:"classify_us"`
+	RemoteError           string               `json:"remote_error,omitempty"`
+	Offload               *RemoteOffloadReport `json:"offload,omitempty"`
+	OffloadError          string               `json:"offload_error,omitempty"`
+	Collect               *RemoteCollectReport `json:"collect,omitempty"`
+	CollectError          string               `json:"collect_error,omitempty"`
+}
+
+// maintOffloadBytes bounds the pack bytes one pass offloads (a single larger
+// pack still goes alone).
+var maintOffloadBytes int64 = 1 << 30
+
+// maintPlacementTargets loads the policy for one pass; a malformed policy or
+// tier root disables placement for the pass, never the rest of it.
+func (s *Store) maintPlacementTargets(pr *PlacementReport) (*tierTargets, rootObserver) {
+	pol, err := loadTierPolicy(s.root)
+	if err == nil {
+		err = s.checkTierRoots()
+	}
+	if err != nil {
+		pr.PolicyError = err.Error()
+		return nil, nil
+	}
+	tg := &tierTargets{want: map[string]chunkWant{}}
+	return tg, tg.observer(pol.resolver())
+}
+
+// maintSelectPlacement appends the misplaced sealed packs of T0 to sel.
+func (s *Store) maintSelectPlacement(ep *maintEpoch, tg *tierTargets, held map[[2]string]bool, sel []packUsage, opt MaintOptions, rep *MaintReport) ([]packUsage, error) {
+	pr := rep.Placement
+	start := time.Now()
+	defer func() { pr.ClassifyMicros = time.Since(start).Microseconds() }()
+	st := s.packSnap()
+	chosen := map[int32]bool{}
+	packs, srcBytes := 0, int64(0)
+	for _, u := range sel {
+		chosen[u.idx] = true
+		if !u.fullyDead() {
+			packs++
+			srcBytes += u.Size
+		}
+	}
+	var order []int32
+	for i, p := range st.packs {
+		if !p.open && !st.isGone(uint32(i)) && !chosen[int32(i)] && ep.packs0[[2]string{p.tier.String(), p.id}] {
+			order = append(order, int32(i))
+		}
+	}
+	slices.SortFunc(order, func(a, b int32) int {
+		return cmp.Or(cmp.Compare(st.packs[a].tier, st.packs[b].tier), cmp.Compare(st.packs[a].id, st.packs[b].id))
+	})
+	staged := map[tier]int64{}
+	ready := map[tier]bool{tierHot: true}
+	for _, idx := range order {
+		p := st.packs[idx]
+		c, err := s.classifyPack(st, idx, tg, nil)
+		if err != nil {
+			pr.Unreadable++ // left in place; verify reports it
+			continue
+		}
+		action, _ := s.rebalanceAction(p, c, rebalanceOptions{Compress: opt.Compress})
+		if action == "compliant" || action == "deferred" {
+			continue
+		}
+		pr.MisplacedPacks++
+		pr.MisplacedLogicalBytes += c.movedLogical
+		if held[[2]string{p.tier.String(), p.id}] {
+			pr.HeldPacks++
+			continue
+		}
+		if opt.MaxSourcePacks > 0 && packs >= opt.MaxSourcePacks || opt.MaxRewriteBytes > 0 && packs > 0 && srcBytes+p.size > opt.MaxRewriteBytes {
+			pr.PendingPacks++
+			continue
+		}
+		// Every tier the pack's live records go to must have room for all of
+		// them (an upper bound: recoding into cold only shrinks them).
+		need := c.keepStored + c.movedStored + int64(c.keep+c.moved)*packRecordBytes + packFixedBytes
+		mask := c.movedMask
+		if c.keep > 0 {
+			mask |= 1 << p.tier
+		}
+		fits := true
+		for t := range numTiers {
+			if mask&(1<<t) == 0 {
+				continue
+			}
+			if !ready[t] {
+				if err := s.prepareTier(t); err != nil {
+					return sel, fmt.Errorf("maintenance: placement: %w", err)
+				}
+				ready[t] = true
+			}
+			if s.space.spare(tierPackDir(s.root, t), staged[t]+need, 4) != nil {
+				fits = false
+			}
+		}
+		if !fits {
+			pr.SpaceDeferred++
+			continue
+		}
+		for t := range numTiers {
+			if mask&(1<<t) != 0 {
+				staged[t] += need
+			}
+		}
+		sel = append(sel, packUsage{idx: idx, tier: p.tier, Tier: p.tier.String(), ID: p.id, Size: p.size,
+			Records: c.records, LiveRecords: c.keep + c.moved + c.redundant, DeadRecords: c.dead})
+		packs++
+		srcBytes += p.size
+		pr.Packs++
+		pr.SourceBytes += p.size
+		rep.RewriteSourceBytes += p.size
+	}
+	return sel, nil
+}
+
+// maintRemote is the remote step after a placement pass; it reports whether
+// work was done or remains, so the next scheduled pass is not skipped as idle.
+func (s *Store) maintRemote(ctx context.Context, pr *PlacementReport) bool {
+	if _, err := os.Stat(filepath.Join(s.root, remoteConfigName)); err != nil {
+		if !os.IsNotExist(err) {
+			pr.RemoteError = err.Error()
+		}
+		return false
+	}
+	rs, err := remoteStoreFor(s.root)
+	if err == nil && (rs.creds.AccessKeyID == "" || rs.creds.SecretAccessKey == "") {
+		err = errors.New("ZEROS3_REMOTE_ACCESS_KEY_ID/ZEROS3_REMOTE_SECRET_ACCESS_KEY are not set")
+	}
+	if err != nil {
+		pr.RemoteError = err.Error() // nothing can progress until the operator fixes it
+		return false
+	}
+	busy := false
+	if s.offloadCandidates() {
+		opt := DefaultRemoteOffloadOptions()
+		opt.Apply, opt.ctx, opt.maxBytes, opt.online = true, ctx, maintOffloadBytes, true
+		r, err := s.remoteOffload(opt)
+		pr.Offload = &r
+		if err != nil {
+			pr.OffloadError = err.Error()
+			s.remoteRecheck = true // a verified object may be left without a sidecar
+		}
+		busy = r.Packs > 0 || r.PendingPacks > 0 || err != nil
+	}
+	if ctx.Err() == nil && s.remoteCollectDue(time.Now()) {
+		r, err := s.remoteCollect(remoteGrace, true)
+		pr.Collect = &r
+		s.remoteCollected, s.remoteRecheck = time.Now(), r.Kept > 0 || err != nil
+		if err != nil {
+			pr.CollectError = err.Error()
+		}
+		busy = busy || len(r.Deleted) > 0 || r.Kept > 0
+	}
+	return busy
+}
+
+// offloadCandidates reports whether a sealed local cold pack exists that an
+// earlier offload did not keep local for its live manifests.
+func (s *Store) offloadCandidates() bool {
+	st := s.packSnap()
+	for i, p := range st.packs {
+		if p.tier == tierCold && !p.open && !st.isGone(uint32(i)) && !s.offloadKept[p.id] && remoteBodyAt(p.path) == nil {
+			return true
+		}
+	}
+	return false
+}
+
+// remoteCollectDue: first in each process, then once per grace period while
+// something may be collectable.
+func (s *Store) remoteCollectDue(now time.Time) bool {
+	if s.remoteCollected.IsZero() {
+		return true
+	}
+	if now.Sub(s.remoteCollected) < remoteGrace {
+		return false
+	}
+	if s.remoteRecheck {
+		return true
+	}
+	ents, _ := os.ReadDir(tierPackDir(s.root, tierCold))
+	for _, e := range ents {
+		if strings.HasSuffix(e.Name(), remoteRetiredSuffix) {
+			return true
+		}
+		if id, ok := strings.CutSuffix(e.Name(), remoteSidecarSuffix); ok && !isRemoteStub(filepath.Join(tierPackDir(s.root, tierCold), id+packFileSuffix)) {
+			return true
+		}
+	}
+	return false
 }
 
 // =============================================================================
@@ -36016,6 +36287,14 @@ func (tt *tierTargets) observer(rs tierResolver) rootObserver {
 	}
 }
 
+// dest is the tier a carried record goes to; one no root names goes hot.
+func (tt *tierTargets) dest(sum [32]byte) tier {
+	if w, ok := tt.of(sum); ok {
+		return w.t
+	}
+	return tierHot
+}
+
 func (tt *tierTargets) of(sum [32]byte) (chunkWant, bool) {
 	var hx [64]byte
 	hex.Encode(hx[:], sum[:])
@@ -36545,12 +36824,7 @@ func (s *Store) rebalance(rr reachabilityResult, tg *tierTargets, opt rebalanceO
 	res.BytesWritten += cres.PackBytes
 	res.BytesRead += cres.LogicalBytes
 
-	dest := func(sum [32]byte) tier {
-		if w, ok := tg.of(sum); ok {
-			return w.t
-		}
-		return tierHot
-	}
+	dest := tg.dest
 	type packKey struct {
 		t  tier
 		id string
@@ -38299,6 +38573,10 @@ var (
 	remoteBodyCount atomic.Int64
 )
 
+// remotePublishing holds the pack paths whose body offloadObject registered
+// and whose stub it is renaming into place.
+var remotePublishing sync.Map
+
 func registerRemoteBody(path string, b *remoteBody) {
 	if _, loaded := remoteBodies.Swap(path, b); !loaded {
 		remoteBodyCount.Add(1)
@@ -38319,6 +38597,18 @@ func remoteBodyAt(path string) *remoteBody {
 		return v.(*remoteBody)
 	}
 	return nil
+}
+
+// hasRemoteBodies reports whether a stub of this store is registered.
+func (s *Store) hasRemoteBodies() bool {
+	found := false
+	if remoteBodyCount.Load() > 0 {
+		remoteBodies.Range(func(_, v any) bool {
+			found = v.(*remoteBody).root == s.root
+			return !found
+		})
+	}
+	return found
 }
 
 func remoteSidecarPath(packPath string) string {
@@ -38374,6 +38664,9 @@ func registerRemoteDir(root, dir string, ents []os.DirEntry) {
 		}
 		path := filepath.Join(dir, name+packFileSuffix)
 		if !isRemoteStub(path) {
+			if _, ok := remotePublishing.Load(path); ok {
+				live[path] = true // registered by offloadObject just before its rename
+			}
 			continue
 		}
 		side, err := readRemoteSidecar(filepath.Join(dir, e.Name()))
@@ -39001,6 +39294,11 @@ type RemoteOffloadOptions struct {
 	BundleSpan                time.Duration
 	IDs                       []string // only these packs (default: every local cold pack)
 	ignoreCohorts             bool     // DF22's control: group by arrival time alone
+	// An online offload (section 13d5) runs beside a serving process: it stops
+	// after maxBytes of packs and publishes stubs only under the reader lease.
+	ctx      context.Context
+	maxBytes int64
+	online   bool
 }
 
 // DefaultRemoteOffloadOptions are DF22's operating point.
@@ -39019,6 +39317,8 @@ type RemoteOffloadReport struct {
 	ObjectBytes  int64               `json:"object_bytes"`
 	VerifyBytes  int64               `json:"verify_bytes"`
 	StubBytes    int64               `json:"stub_allocated_bytes"`
+	PendingPacks int                 `json:"pending_packs,omitempty"` // planned, left for a later offload
+	PendingBytes int64               `json:"pending_bytes,omitempty"`
 	Remote       RemoteStatsSnapshot `json:"remote"`
 }
 
@@ -39106,7 +39406,14 @@ func RemoteInit(storeDir string, cfg remoteConfig) error {
 	if err := cfg.validate(); err != nil {
 		return err
 	}
-	if old, err := readRemoteConfig(s.root); err == nil && old != cfg && remoteBodyCount.Load() > 0 {
+	if s.hasRemoteBodies() {
+		// Sidecars name keys, not buckets: with stubs present, only the
+		// configuration that wrote them may be changed, and only its endpoint
+		// (F8-007).
+		old, err := readRemoteConfig(s.root)
+		if err != nil {
+			return fmt.Errorf("remote: the store has offloaded packs but its remote configuration cannot be read (%w); restore %s", err, remoteConfigName)
+		}
 		if old.Bucket != cfg.Bucket || old.Prefix != cfg.Prefix {
 			return errors.New("remote: the store has offloaded packs in another bucket or prefix; recall them first")
 		}
@@ -39130,7 +39437,10 @@ func (s *Store) remoteOffload(opt RemoteOffloadOptions) (RemoteOffloadReport, er
 	if err != nil {
 		return rep, err
 	}
-	s.sealSegments()
+	ctx := cmp.Or(opt.ctx, context.Background())
+	if !opt.online {
+		s.sealSegments()
+	}
 	// Packs holding live inline manifests stay local, so listing, HEAD and
 	// planning a GET never wait on the remote store. The same scan names the
 	// roots (scope, bucket, key) that reach each cold pack: a pack's set of
@@ -39171,9 +39481,12 @@ func (s *Store) remoteOffload(opt RemoteOffloadOptions) (RemoteOffloadReport, er
 			metadata[u.ID] = true
 		}
 	}
+	if opt.online {
+		s.offloadKept = metadata
+	}
 	var cands []offloadMember
 	for i, p := range st.packs {
-		if p.tier != tierCold || p.open || remoteBodyAt(p.path) != nil || len(opt.IDs) > 0 && !slices.Contains(opt.IDs, p.id) {
+		if p.tier != tierCold || p.open || st.isGone(uint32(i)) || remoteBodyAt(p.path) != nil || len(opt.IDs) > 0 && !slices.Contains(opt.IDs, p.id) {
 			continue
 		}
 		if metadata[p.id] {
@@ -39187,15 +39500,29 @@ func (s *Store) remoteOffload(opt RemoteOffloadOptions) (RemoteOffloadReport, er
 		cands = append(cands, offloadMember{info: p, mod: fi.ModTime(), cohort: remoteCohort(owners[int32(i)], opt.ignoreCohorts)})
 	}
 	groups := planRemoteObjects(cands, opt)
-	for _, g := range groups {
+	var planned int64
+	for i, g := range groups {
+		var bytes int64
+		for _, m := range g {
+			bytes += m.info.size
+		}
+		if opt.maxBytes > 0 && i > 0 && planned+bytes > opt.maxBytes {
+			for _, g := range groups[i:] {
+				rep.PendingPacks += len(g)
+				for _, m := range g {
+					rep.PendingBytes += m.info.size
+				}
+			}
+			groups = groups[:i]
+			break
+		}
+		planned += bytes
 		rep.Packs += len(g)
 		rep.Objects++
 		if len(g) > 1 {
 			rep.Bundles++
 		}
-		for _, m := range g {
-			rep.PackBytes += m.info.size
-		}
+		rep.PackBytes += bytes
 	}
 	if !opt.Apply || len(groups) == 0 {
 		return rep, nil
@@ -39205,17 +39532,32 @@ func (s *Store) remoteOffload(opt RemoteOffloadOptions) (RemoteOffloadReport, er
 	}
 	before := rs.snapshot()
 	for _, g := range groups {
-		size, verified, stubs, err := s.offloadObject(rs, g)
+		if err := ctx.Err(); err != nil {
+			return rep, err
+		}
+		if opt.online {
+			// Uploading is pointless while a shared opener would block the stub.
+			l := s.tryReaderLease()
+			if l == nil {
+				return rep, errOffloadShared
+			}
+			l.release()
+		}
+		size, verified, stubs, err := s.offloadObject(ctx, rs, g, opt.online)
 		rep.ObjectBytes += size
 		rep.VerifyBytes += verified
 		rep.StubBytes += stubs
+		rep.Remote = remoteStatsDelta(rs.snapshot(), before)
 		if err != nil {
 			return rep, err
 		}
 	}
-	rep.Remote = remoteStatsDelta(rs.snapshot(), before)
 	return rep, nil
 }
+
+// errOffloadShared defers an online offload while another process holds the
+// store open: its view would not know the new stubs.
+var errOffloadShared = errors.New("remote offload: a shared opener holds the reader lease; deferred")
 
 func remoteStatsDelta(a, b RemoteStatsSnapshot) RemoteStatsSnapshot {
 	return RemoteStatsSnapshot{Gets: a.Gets - b.Gets, GetBytes: a.GetBytes - b.GetBytes, Puts: a.Puts - b.Puts, PutBytes: a.PutBytes - b.PutBytes,
@@ -39229,7 +39571,7 @@ func remoteStatsDelta(a, b RemoteStatsSnapshot) RemoteStatsSnapshot {
 
 // offloadObject uploads one group as one object, verifies it, and publishes
 // each member's sidecar and stub.
-func (s *Store) offloadObject(rs *remoteStore, g []offloadMember) (size, verified, stubs int64, err error) {
+func (s *Store) offloadObject(ctx context.Context, rs *remoteStore, g []offloadMember, online bool) (size, verified, stubs int64, err error) {
 	var readers []io.Reader
 	var files []*os.File
 	defer func() {
@@ -39272,23 +39614,30 @@ func (s *Store) offloadObject(rs *remoteStore, g []offloadMember) (size, verifie
 		r.(io.Seeker).Seek(0, io.SeekStart)
 	}
 	fireTestHook(hookRemoteBeforeUpload)
-	if err := rs.upload(context.Background(), key, io.MultiReader(readers...), size); err != nil {
+	if err := rs.upload(ctx, key, io.MultiReader(readers...), size); err != nil {
 		return size, 0, 0, err
 	}
 	fireTestHook(hookRemoteAfterUpload)
 	// Verification reads the stored object back; neither the ETag nor the
 	// endpoint's own checksum stands in for it.
-	if got, err := rs.head(context.Background(), key); err != nil || got != size {
+	if got, err := rs.head(ctx, key); err != nil || got != size {
 		return size, 0, 0, fmt.Errorf("remote: %s is %d bytes after upload, want %d (%v)", key, got, size, err)
 	}
 	var vh hash.Hash
-	if err := rs.stream(context.Background(), key, size, func() io.Writer { vh = sha256.New(); return vh }); err != nil {
+	if err := rs.stream(ctx, key, size, func() io.Writer { vh = sha256.New(); return vh }); err != nil {
 		return size, size, 0, err
 	}
 	if hex.EncodeToString(vh.Sum(nil)) != sum {
 		return size, size, 0, fmt.Errorf("remote: %s read back with a different SHA-256; nothing was published", key)
 	}
 	fireTestHook(hookRemoteVerified)
+	if online {
+		lease := s.tryReaderLease()
+		if lease == nil {
+			return size, size, 0, errOffloadShared // the object is collected after its grace
+		}
+		defer lease.release()
+	}
 	if err := s.ensureFeature(remotePackFeature); err != nil {
 		return size, size, 0, err
 	}
@@ -39331,11 +39680,17 @@ func (s *Store) offloadObject(rs *remoteStore, g []offloadMember) (size, verifie
 			os.Remove(stub)
 			return size, size, stubs, err
 		}
-		if err := s.fds.unlinked(func() error { return os.Rename(stub, m.info.path) }, m.info.path); err != nil {
+		// The body is registered first: whichever file an open finds, the pack
+		// or its stub, reads as the pack (registerRemoteDir keeps it).
+		remotePublishing.Store(m.info.path, true)
+		registerRemoteBody(m.info.path, body)
+		err = s.fds.unlinked(func() error { return os.Rename(stub, m.info.path) }, m.info.path)
+		remotePublishing.Delete(m.info.path)
+		if err != nil {
+			unregisterRemoteBody(m.info.path)
 			os.Remove(stub)
 			return size, size, stubs, err
 		}
-		registerRemoteBody(m.info.path, body)
 		fireTestHook(hookRemoteAfterStub)
 		if err := syncDir(dir); err != nil {
 			return size, size, stubs, err
@@ -39600,6 +39955,8 @@ type RemoteCollectReport struct {
 	PendingCleared  int      `json:"pending_sidecars_cleared"`
 	AbortedUploads  int      `json:"aborted_uploads"`
 	RetiredSidecars int      `json:"retired_sidecars_removed"`
+	// Live sidecars beside no pack, retired by this collection (F8-006).
+	StubLessSidecars int `json:"stubless_sidecars_retired,omitempty"`
 }
 
 // remoteCollect deletes remote objects no live sidecar names once they are
@@ -39683,8 +40040,21 @@ func (s *Store) remoteCollect(grace time.Duration, apply bool) (RemoteCollectRep
 			} else if !os.IsNotExist(err) {
 				return rep, fmt.Errorf("remote collect: %w; nothing deleted", err)
 			}
-			retired[side.Key] = now // its stub is gone: retired from now on
-			retiredFiles = append(retiredFiles, filepath.Join(dir, name))
+			// Its stub is gone (a retirement cut short, or a lost file the live
+			// set proved unneeded above): it is retired from now on. Applying
+			// records that as a retired sidecar, so the grace runs from this
+			// collection and not from each later one (F8-006).
+			path := filepath.Join(dir, name)
+			if apply {
+				to := strings.TrimSuffix(path, remoteSidecarSuffix) + remoteRetiredSuffix
+				if err := os.Rename(path, to); err != nil {
+					return rep, err
+				}
+				path = to
+			}
+			rep.StubLessSidecars++
+			retired[side.Key] = now
+			retiredFiles = append(retiredFiles, path)
 		case strings.HasSuffix(name, remoteRetiredSuffix):
 			side, err := readRemoteSidecar(filepath.Join(dir, name))
 			if err != nil {
@@ -39822,7 +40192,11 @@ func (s *Store) remoteStatus() RemoteStatusResult {
 		res.Configured, res.Endpoint, res.Bucket, res.Prefix = true, cfg.Endpoint, cfg.Bucket, cfg.Prefix
 	}
 	objects := map[string]bool{}
-	for _, p := range s.packSnap().packs {
+	st := s.packSnap()
+	for i, p := range st.packs {
+		if st.isGone(uint32(i)) || p.open {
+			continue
+		}
 		if b := remoteBodyAt(p.path); b != nil {
 			res.RemotePacks++
 			res.RemoteBytes += p.size
@@ -52422,6 +52796,7 @@ func runServe(args []string) {
 	maintLive := fs.Int("maintenance-max-live-percent", defaultRepackMaxLivePercent, "online repack: rewrite packs whose live share is below this percentage")
 	maintDeletes := fs.Int("maintenance-max-deletes", 1<<18, "online gc: most loose files and roots removed per pass")
 	maintWait := fs.Duration("maintenance-wait", 10*time.Minute, "online maintenance: longest wait for in-flight requests at each grace period before a pass defers")
+	maintPlace := fs.Bool("maintenance-placement", false, "online maintenance also applies the tier policy (what `tier rebalance -apply` does) within its pack and rewrite budget, then offloads local cold packs and collects retired remote objects when the store has a remote (ZEROS3_REMOTE_* credentials); needs -maintenance gc, all or optimize")
 	maintKeep := fs.Int("maintenance-keep-versions", -1, "online maintenance: before each pass, prune history to this many versions per key in every bucket (-1: never prune)")
 	maintWorkersN := fs.Int("maintenance-workers", max(1, runtime.GOMAXPROCS(0)/2), "online maintenance: parallel workers of a pass (ZEROS3_MAINT_WORKERS overrides)")
 	maintBlocks := fs.String("maintenance-record-blocks", "off", "online repack: restartable compressed records in rewritten packs, off or the block size in KiB (research)")
@@ -52468,6 +52843,11 @@ func runServe(args []string) {
 		fmt.Fprintf(os.Stderr, "zeros3: serve: -maintenance: unknown mode %q (want off, gc, all or optimize)\n", *maintMode)
 		os.Exit(2)
 	}
+	if *maintPlace && *maintMode == "off" {
+		fmt.Fprintln(os.Stderr, "zeros3: serve: -maintenance-placement requires -maintenance gc, all or optimize")
+		os.Exit(2)
+	}
+	maintOpt.Placement = *maintPlace
 	maintOpt.MaxSourcePacks, maintOpt.MaxLivePercent, maintOpt.MaxDeletes, maintOpt.Wait = *maintPacks, *maintLive, *maintDeletes, *maintWait
 	if *maintRewriteMiB < 0 || *maintRewriteMiB > math.MaxInt64>>20 {
 		fmt.Fprintln(os.Stderr, "zeros3: serve: invalid -maintenance-max-rewrite-mib")
