@@ -1,0 +1,15 @@
+lane n | work s cpu s | failed during | stall ms during | GET p50/p99 before->during->after | PUT p99 during | written MB | remote put/get MB | objects | alloc MB
+online-idle 2 | 20.6 39.5 | 0 | 20626 | 0.32/4.1 -> 2.22/2.4 -> 0.28/1.7 | 1.5 | 34.8 | 34.3/34.4 | 9 | 163.0->48.3
+   samples: wall 20.6 cpu 39.2 passes 10 during ops/s 0 failed 0
+   samples: wall 20.7 cpu 39.8 passes 10 during ops/s 0 failed 0
+online-quiet 2 | 22.1 81.5 | 0 | 36 | 0.33/4.4 -> 0.31/3.6 -> 0.29/1.6 | 0.0 | 34.8 | 34.3/34.3 | 9 | 163.0->48.3
+   samples: wall 23.3 cpu 85.7 passes 10 during ops/s 8746 failed 0
+   samples: wall 21.0 cpu 77.2 passes 10 during ops/s 6853 failed 0
+exclusive 2 | 18.4 44.9 | 2467 | 18410 | 0.33/4.2 -> 0.82/1.0 -> 0.28/1.7 | 0.0 | 39.7 | 38.1/38.1 | 4 | 163.0->25.8
+   samples: wall 17.9 cpu 45.6 passes 0 during ops/s 0 failed 2325
+   samples: wall 18.9 cpu 44.2 passes 0 during ops/s 0 failed 2609
+online 2 | 37.8 139.2 | 0 | 37 | 0.32/4.2 -> 0.32/5.9 -> 0.27/1.4 | 54.4 | 68.3 | 66.2/66.3 | 12 | 163.0->51.7
+   samples: wall 34.9 cpu 128.6 passes 12 during ops/s 6604 failed 0
+   samples: wall 40.7 cpu 149.8 passes 13 during ops/s 6856 failed 0
+online-duty50 1 | 302.4 1067.5 | 0 | 555 | 0.32/4.0 -> 0.30/2.1 -> 0.30/1.4 | 52.1 | 338.9 | 310.1/310.5 | 62 | 163.0->58.4
+   samples: wall 302.4 cpu 1067.5 passes 60 during ops/s 9203 failed 0

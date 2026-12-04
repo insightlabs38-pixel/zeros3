@@ -43,3 +43,8 @@ Base 3e947b1 (DF30 close). Main 2ac9cab unchanged. Go 1.27.0, 4 vCPU, 15 GiB, ex
   online 0 failed requests, GET p99 4.5 -> 14.8 ms during 35.7 s of passes; exclusive 17.3 s outage,
   2,563 failed requests. Costs not yet comparable (writer active during online; verify counted in
   remote GETs) -> lane revised before the recorded runs.
+- 01:16Z: 9 lanes recorded (raw/continuity.jsonl, files at a02403d + lane code). Allocation gap online vs
+  exclusive explained by the writer's unsealed active segment (alloc_parts/hot_desc diagnostic runs).
+- 01:24Z: dead_member_bytes in remote status; source map; engine frozen at ce93ff3 (sha256 ee47a34d...).
+- 01:30-01:45Z: root suite 1899/243/0; race 0; fuzz; old reader; real-binary flag smoke. Audit ref re-read
+  at b84e0cb (F17 optimizer research, no CRITICAL/HIGH). Close DF31_EFFECTIVE.

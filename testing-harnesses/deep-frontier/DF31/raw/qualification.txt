@@ -1,0 +1,15 @@
+DF31 qualification. Engine zeros3.go sha256 ee47a34dbf4e1216689b359364a2f9e681fa4da1f0172bb19ffe3ddf0f89ceeb at ce93ff3
+(unchanged at the close; later commits are report-only). Go 1.27.0 linux/amd64, 4 vCPU, 15 GiB, ext4 overlay.
+
+Root suite (DF30/qualify.sh, 10 round-robin partitions of all 2142 top-level Test/Fuzz/Example names, 2 at a time):
+  binary q.test (go test -c at ce93ff3, sha256 839db4fb2a12d59d...): every partition rc=0.
+  Total: 1899 PASS, 243 SKIP, 0 FAIL, 0 TIMEOUT (qual/*.done). Skips are env-gated lab lanes and fixtures
+  (DF30: 1895/242; +4 DF31 tests, +1 gated DF31 lane).
+  DF31: OnlinePlacementLifecycle, SharedOpenerDefersStubs, OffloadCuts (4 cut points), RemoteCompaction PASS.
+Targeted -race (TestDF31 non-bench, TestDF22Remote*, TestF8*, TestF14*, TestB4*): ok, 0 races.
+Fuzz: FuzzDF22Sidecar 30 s, FuzzDF22ContentRange 30 s: PASS. No new decoder or format.
+go vet: clean. gofmt -l *.go: clean. Source map toc_check: zeros3.go 54/54, zeros3_test.go 40/40 PASS.
+Standalone: go build zeros3.go OK; go list -deps shows standard library only.
+Old reader: raw/oldreader.txt (DF30 binary verify -deep OK and its rebalance dry-run finds 3/3 compliant).
+Real binary: serve refuses -maintenance-placement without -maintenance; starts with -maintenance all.
+Cuts are in-process panics (process-death analogue). Real power loss, real media, real cloud: NOT RUN.
