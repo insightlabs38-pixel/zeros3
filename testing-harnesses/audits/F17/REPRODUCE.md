@@ -64,6 +64,9 @@ F17_SKIPLOG=strand.log python3 code/strand_screen.py raw/strand-screen.jsonl 2 \
 python3 code/strand_summary.py raw/strand-screen.jsonl raw/strand-screen.tsv
 ```
 The screen calls `bin/f17life2.test` (same source as f17life3 without the incumbency knobs).
+Here vue-roll ran in a second process (same arguments for vue-roll alone, F17_SKIPLOG as above) from a copy of
+strand_screen.py whose only change is the work directory (`lifes2` instead of `lifes`), so it never shared a work
+directory with the first; the first was stopped before its first vue-roll job wrote a row (STATE.md, 01:40-01:43Z).
 
 ## 5. Track C (rolling retention)
 ```

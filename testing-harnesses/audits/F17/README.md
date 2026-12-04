@@ -1,14 +1,13 @@
 # F17: global optimization and cross-mechanism synthesis
 
-**Verdict: LIMITED.** Source pin 89cf2f4 (DF29 close); audit branch `audit/df-f7-f14`, this directory only. No writes
-to research/next or main. Engine changes exist only as research patches (default off) in `patches/`; with both applied the root suite
-runs 1,888 pass, 239 env-gated skips, 0 fail.
+**Verdict: LIMITED.** Source pin 89cf2f4 (DF29 close); audit branch `audit/df-f7-f14`, this directory only; no writes
+to research/next or main. Engine changes are research patches (default off) in `patches/`; root suite with both: 0 fail.
 
 ## Answer
 Of the cross-layer couplings F17 measured, one is large and two are not. **Which records share a compression
 context** is worth more than any other decision tested: letting a cold pack hold several dictionaries and coding each
 record with its best one (an uncapacitated facility location, solved exactly over the candidates) cuts real cold pack
-bytes 2-41% against 89cf2f4 and 4-25% beyond F15's single COVER dictionary, with no format change. It is a per-pack
+bytes 2-41% against 89cf2f4 and 1.4-25% beyond F15's single COVER dictionary, with no format change. It is a per-pack
 decision: it needs no global coordinator. **Dependency lifetime** (a deleted release left as the base of survivors)
 is real but workload-specific and per-partition; **scheduler path dependence** (DF27) did not reproduce on the one
 reachable family. One joint optimizer over every layer is not justified by these measurements.
@@ -26,13 +25,13 @@ reachable family. One joint optimizer over every layer is not justified by these
   trial encode keep 69-93% where the gain is large; candidates trained on a record sample lose most of it.
 - **Stranded bases (F17-003, F17-004).** Dev jQuery mirror, oldest 4 of 8 releases deleted: 172,032 vs 147,456 B fresh
   (+16.7%) while the engine's own exact oracle plans 15% lower. Not reproduced on the frozen holdout deletion (B-H1
-  FAIL). Screen over deletion subsets: SCREENLINE. A pin-free search start (patch) closes most of it on the screen but
-  makes vue rolling retention worse (1.082 -> 1.098x clairvoyant): HOLD.
+  FAIL). Post-holdout screen: the store stays >= 1.05x fresh after 10 of 30 jq-ver, 5 of 62 lodash, 1 of 14 ts-js and 1
+  of 4 vue deletion subsets. A pin-free search start (patch) clears lodash's plans above the exact oracle (6 -> 0) but
+  few on jq-ver (6 -> 5) and makes vue rolling retention worse (1.082 -> 1.098x clairvoyant): HOLD.
 - **Rolling retention (F17-005).** Eager optimization stays 1.07-1.08x (dev) and 1.02x (holdout) above a clairvoyant
   layout; half of that is journal and metadata (F16-004; deletes grow the journal to 41% of a store, F17-006). The
   incumbency knobs are not the cause; the exact per-partition oracle closes the pack part at 8.6-26x optimize CPU.
-- **Refuted / not reproduced:** unit-local base policy (F17-007, removes every delta on version mirrors); DF27 path
-  dependence on caniuse-json (F17-008, 0.996x).
+- **Refuted / not reproduced:** unit-local base policy (F17-007); DF27 path dependence on caniuse-json (F17-008).
 
 No CRITICAL or HIGH finding; no correctness defect found (every multi-dictionary store and every lifecycle survivor
 verified). Recommendation (DECISIONS.md): deepen multi-dictionary cold packs with a bounded-CPU writer rule, measured

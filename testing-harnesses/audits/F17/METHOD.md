@@ -75,8 +75,11 @@ local search (MaxEvals/4), keep it only if the objective is lower. Switch: polic
 **Stranding screen** (`code/strand_screen.py`, post-holdout exploratory): for each version family (each release
 its own object), deletion masks, the units scenario above, base and research start. Every proper subset for ts-js (4
 releases) and H17-ver (6); jq-ver (8): oldest-k, newest-k and 12 seeded random masks (full enumeration was stopped
-after 6 masks at about 35 s per mask pair; those 6 are kept); vue-roll (16): 8 seeded random masks. jq-roll was dropped:
-Track C covers oldest-first deletion on the same jQuery series.
+after 6 masks at about 35 s per mask pair; those 6 are kept; 30 distinct masks in all); vue-roll (16): 8 seeded random
+masks, time-boxed to 02:30Z: 4 complete, 1 without its fresh control (left out of the summary), 3 not run. jq-roll
+was dropped: Track C covers oldest-first deletion on the same jQuery series. `code/strand_summary.py` counts a plan
+above the oracle only where the oracle is exact; "fresh" is the engine's own from-scratch layout of the survivors, a
+control and not a lower bound (the research start beat it on 2 vue subsets).
 
 ## Track C: rolling retention, online vs clairvoyant
 

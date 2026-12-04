@@ -1,9 +1,9 @@
 # F17 state
 
 - Batch: F17 Global optimization and cross-mechanism synthesis
-- State: **active** (claimed 2026-12-03T23:36:16Z)
+- State: **closed: LIMITED** (claimed 2026-12-03T23:36:16Z, closed 2026-12-04T02:32Z)
 - Run token: ca4973afde1e92bc1ad323e01467d819
-- Lease-until: 2026-12-04T02:55:55Z (45 min, renewed at checkpoints)
+- Lease: released at close
 - Audit branch tip at claim: 1500a5f (F16 close: LIMITED)
 - Predecessor: F16 closed LIMITED at 1500a5f (terminal close verified on remote)
 - Primary source pin: 89cf2f4 (DF29 close, DF29_EFFECTIVE), newest closed development batch
@@ -12,8 +12,19 @@
 - Launch context: launched alone by the owner's coordinator after F16 closed. Coordinator assignment: F17 only, no successor claim; owner away.
 
 ## Next step
-Collect the root suite (89cf2f4 + both patches, default off) and the stranding screen (jq-ver sample, vue-roll
-random); then FINDINGS, README, MANIFEST, final DECISIONS/IDEAS numbers; close LIMITED.
+None for F17. The F18 handoff is in DECISIONS.md; F18 is not claimed by this run (coordinator assignment: F17 only).
+
+## Close
+- Verdict LIMITED: three cross-layer couplings measured, not the whole principal question (README.md, Why LIMITED).
+- Strongest result: multi-dictionary cold packs (F17-001), exact plan vs 89cf2f4 -2.0% to -40.5% of real cold pack
+  bytes; vs one COVER dictionary -3.8% to -24.8% on the frozen holdout. Strongest negative: no cheap writer rule
+  reaches it (F17-002; frozen km16 failed A-H1 and A-H2).
+- No CRITICAL or HIGH finding; no correctness defect (every multi-dictionary store `verify -deep`s with the base binary;
+  root suite with both engine patches, default off: 0 failures).
+- At close: main 2ac9caba60cc (unchanged); research/next ca15d64 (moved by its own active batch since the claim;
+  F17 wrote nothing there); F17 committed only in testing-harnesses/audits/F17 on audit/df-f7-f14.
+- Left: in-engine bounded-CPU writer, remote cold reads, crash tests of multi-dictionary staging, a fresh holdout for
+  the cheaper rules, the vue regression of the pin-free start, recheck on DF30's close; 3 vue screen masks not run.
 
 ## Progress
 - 2026-12-03T23:36:16Z: claim.
@@ -121,3 +132,7 @@ random); then FINDINGS, README, MANIFEST, final DECISIONS/IDEAS numbers; close L
   without its "ok" line, but after its last row: all four rows are in the receipt (verified reads 2 of 2 survivors), so
   it is kept. Every jq-ver mask is now done: 30 distinct deletion subsets (sample masks and the first full-enumeration
   subsets), both lanes.
+- 02:30Z time box: screen stopped. vue-roll mask 1010111010111011 had finished its re-optimize (1,667 s CPU per lane,
+  the exhaustive per-partition reporting oracle) but not its fresh-survivors control after 20 more minutes; its 3 rows
+  per lane stay in raw/strand-screen.jsonl and the summary leaves that mask out (no fresh control). Not run: vue-roll
+  masks 0010000011110100, 1100100000100101, 0100001010100100. Final: raw/strand-screen.jsonl, raw/strand-screen.tsv.
