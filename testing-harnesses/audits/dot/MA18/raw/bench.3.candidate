@@ -1,0 +1,19 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA18/swap-32-4-4         	  254704	       319.0 ns/op	      24 B/op	       2 allocs/op
+BenchmarkMA18/swap-32-128-4       	    8688	     10587 ns/op	    9760 B/op	       8 allocs/op
+BenchmarkMA18/rewrite-32-4        	   13543	      5892 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA18/key-32-4            	   52146	      1874 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA18/move-32-4           	    1250	     84435 ns/op	    8768 B/op	      84 allocs/op
+BenchmarkMA18/sched-32-4          	   17846	      4273 ns/op	    2304 B/op	       2 allocs/op
+BenchmarkMA18/unlink-32-4         	    1747	     50595 ns/op	    5360 B/op	     101 allocs/op
+BenchmarkMA18/swap-4096-4-4       	    2784	     26463 ns/op	      24 B/op	       2 allocs/op
+BenchmarkMA18/swap-4096-128-4     	     499	    142362 ns/op	   10528 B/op	      10 allocs/op
+BenchmarkMA18/rewrite-4096-4      	      84	    887471 ns/op	  131073 B/op	       1 allocs/op
+BenchmarkMA18/key-4096-4          	     402	    192596 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA18/move-4096-4         	      32	   2329893 ns/op	 1278299 B/op	   10687 allocs/op
+BenchmarkMA18/sched-1024-4        	     266	    294890 ns/op	  115712 B/op	       7 allocs/op
+BenchmarkMA18/unlink-4096-4       	      15	   5705307 ns/op	  691330 B/op	   12308 allocs/op
+BenchmarkMA18/remote-due-256-4    	     111	    739233 ns/op	  214258 B/op	    2320 allocs/op
+PASS

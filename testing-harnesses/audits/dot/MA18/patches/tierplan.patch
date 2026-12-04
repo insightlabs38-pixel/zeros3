@@ -1,0 +1,56 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -35715,6 +35715,9 @@
+ 	sort.Strings(ids)
+ 	ids = slices.Compact(ids)
+ 	find := func(t tier, id string) *packInfo {
++		if from, to := t == opt.From, t == opt.To; !from && !to {
++			return nil
++		}
+ 		for i := range st.packs {
+ 			if st.packs[i].tier == t && st.packs[i].id == id {
+ 				return &st.packs[i]
+@@ -35722,7 +35725,43 @@
+ 		}
+ 		return nil
+ 	}
++	if len(ids) > 8 && len(st.packs) >= 128 {
++		// Record first occurrence, matching the small path. Resolve the
++		// target table only if a requested source is already absent.
++		from := make(map[string]int)
++		for i, p := range st.packs {
++			if p.tier == opt.From {
++				if _, ok := from[p.id]; !ok {
++					from[p.id] = i
++				}
++			}
++		}
++		var to map[string]int
++		find = func(t tier, id string) *packInfo {
++			positions := from
++			if t == opt.To {
++				if to == nil {
++					to = make(map[string]int)
++					for i, p := range st.packs {
++						if p.tier == opt.To {
++							if _, ok := to[p.id]; !ok {
++								to[p.id] = i
++							}
++						}
++					}
++				}
++				positions = to
++			}
++			if i, ok := positions[id]; ok {
++				return &st.packs[i]
++			}
++			return nil
++		}
++	}
+ 	var items []TierMoveItem
++	if len(ids) > 8 && len(st.packs) >= 128 {
++		items = make([]TierMoveItem, 0, len(ids))
++	}
+ 	for _, id := range ids {
+ 		if !isPackFileName(id + packFileSuffix) {
+ 			return nil, fmt.Errorf("tier move: %q is not a pack id", id)

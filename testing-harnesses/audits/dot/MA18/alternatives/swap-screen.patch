@@ -1,0 +1,72 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -34581,20 +34581,8 @@
+ 	ts := time.Now()
+ 	s.packMu.Lock()
+ 	st := s.packSnap()
+-	var idx []int32
+ 	s.retire.mu.Lock()
+-	for _, u := range carry.doomed {
+-		e := s.retire.m[[2]string{u.Tier, u.ID}]
+-		if e == nil {
+-			continue // republished meanwhile: the file is a live pack again
+-		}
+-		for i, p := range st.packs {
+-			if p.tier == u.tier && p.id == u.ID && !st.isGone(uint32(i)) {
+-				idx = append(idx, int32(i))
+-			}
+-		}
+-		e.swapped = true
+-	}
++	idx := maintSwapIndexes(st, carry.doomed, s.retire.m)
+ 	s.retire.mu.Unlock()
+ 	s.packSt.Store(st.withoutPacks(idx))
+ 	s.packMu.Unlock()
+@@ -34608,6 +34596,47 @@
+ 	return nil
+ }
+ 
++// maintSwapIndexes marks matching retirement entries and returns the active
++// locator ordinals to hide. Its caller holds packMu and retire.mu.
++func maintSwapIndexes(st *packState, doomed []packUsage, retired map[[2]string]*retireEnt) []int32 {
++	var idx []int32
++	if len(doomed) <= 4 {
++		for _, u := range doomed {
++			e := retired[[2]string{u.Tier, u.ID}]
++			if e == nil {
++				continue
++			}
++			for i, p := range st.packs {
++				if p.tier == u.tier && p.id == u.ID && !st.isGone(uint32(i)) {
++					idx = append(idx, int32(i))
++				}
++			}
++			e.swapped = true
++		}
++		return idx
++	}
++	type identity struct {
++		tier tier
++		id   string
++	}
++	want := make(map[identity]struct{}, len(doomed))
++	for _, u := range doomed {
++		if e := retired[[2]string{u.Tier, u.ID}]; e != nil {
++			want[identity{u.tier, u.ID}] = struct{}{}
++			e.swapped = true
++		}
++	}
++	if len(want) == 0 {
++		return nil
++	}
++	for i, p := range st.packs {
++		if _, ok := want[identity{p.tier, p.id}]; ok && !st.isGone(uint32(i)) {
++			idx = append(idx, int32(i))
++		}
++	}
++	return idx
++}
++
+ // maintUnlinkFiles removes the condemned files in batches. Pins of a batch
+ // wait while it is unlinked; a revived file is kept.
+ func (s *Store) maintUnlinkFiles(ep *maintEpoch, files []doomedFile, rep *MaintReport) error {

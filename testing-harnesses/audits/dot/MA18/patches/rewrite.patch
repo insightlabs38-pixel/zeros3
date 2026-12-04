@@ -1,0 +1,61 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -34404,17 +34404,49 @@
+ // The byte mode prices the whole source for each rewrite. A dead source
+ // needs no initial carry, but still goes through pinning and retirement.
+ func selectMaintRewriteBytes(packs []packUsage, budget int64, rep *MaintReport) []packUsage {
+-	slices.SortStableFunc(packs, func(a, b packUsage) int {
+-		if n := cmp.Compare(btoi(b.fullyDead()), btoi(a.fullyDead())); n != 0 {
+-			return n
++	if len(packs) < 128 {
++		slices.SortStableFunc(packs, func(a, b packUsage) int {
++			if n := cmp.Compare(btoi(b.fullyDead()), btoi(a.fullyDead())); n != 0 {
++				return n
++			}
++			ax := float64(a.Reclaimable) / float64(max(1, a.Size))
++			bx := float64(b.Reclaimable) / float64(max(1, b.Size))
++			if n := cmp.Compare(bx, ax); n != 0 {
++				return n
++			}
++			return cmp.Compare(b.Reclaimable, a.Reclaimable)
++		})
++	} else {
++		type row struct {
++			at      int
++			dead    bool
++			density float64
++			reclaim int64
+ 		}
+-		ax := float64(a.Reclaimable) / float64(max(1, a.Size))
+-		bx := float64(b.Reclaimable) / float64(max(1, b.Size))
+-		if n := cmp.Compare(bx, ax); n != 0 {
+-			return n
++		order := make([]row, len(packs))
++		for i, p := range packs {
++			order[i] = row{i, p.fullyDead(), float64(p.Reclaimable) / float64(max(1, p.Size)), p.Reclaimable}
+ 		}
+-		return cmp.Compare(b.Reclaimable, a.Reclaimable)
+-	})
++		slices.SortFunc(order, func(a, b row) int {
++			return cmp.Or(cmp.Compare(btoi(b.dead), btoi(a.dead)), cmp.Compare(b.density, a.density), cmp.Compare(b.reclaim, a.reclaim), cmp.Compare(a.at, b.at))
++		})
++		for i := range order {
++			if order[i].at == i {
++				continue
++			}
++			save := packs[i]
++			for j := i; ; {
++				k := order[j].at
++				order[j].at = j
++				if k == i {
++					packs[j] = save
++					break
++				}
++				packs[j] = packs[k]
++				j = k
++			}
++		}
++	}
+ 	selected := packs[:0]
+ 	for _, p := range packs {
+ 		if p.fullyDead() {

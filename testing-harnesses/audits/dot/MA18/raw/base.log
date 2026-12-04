@@ -1,0 +1,215 @@
+=== RUN   TestB4OnlineReclaimsDeadData
+    zeros3_b4_test.go:214: pass: {ExpiredUploads:0 RecordGroups:0x3e34e1a58000 Pass:0 Started:2026-12-04 07:37:56.050845047 +0000 UTC Finished:2026-12-04 07:37:56.056854429 +0000 UTC MarkSeq:60 ReconciledSeq:60 JournalRoots:0 LiveSetOK:true Issues:[] Damage: DamagedChunks:0 HeldPacks:0 Quarantined:[] MarkMicros:37 FreezeMicros:17 SwapMicros:13 WriterWaitMS:0 ReaderWaitMS:0 ScanMS:0 YieldMicros:0 PaceMicros:0 CandidatePacks:1 RewriteSourceBytes:0 DeferredSourceBytes:0 DeadSourceBytes:0 RawCandidateBytes:0 RawProbeBytes:0 RawDeclined:0 PacksDeferred:0 SpaceDeferred:0 PacksWritten:1 RecordsCopied:26 BytesWritten:792067 LateRecords:0 RevivedRecords:0 PacksRetired:1 PackBytesReclaimed:2381779 ChunksDeleted:25 ManifestsDeleted:12 RepRootsDeleted:0 AuthBodiesDeleted:0 TmpFilesDeleted:0 BytesReclaimed:3444056 NetBytesReclaimed:2651989 RetainedPinned:0 RetainedPinnedBytes:0 DeferredItems:0 DeferredBytes:0 PendingPacks:0 PendingBytes:0 Pins:0 Recon:<nil> Placement:<nil> Deferred: Canceled:false Error:}
+--- PASS: TestB4OnlineReclaimsDeadData (0.08s)
+=== RUN   TestB4InFlightPutAcrossPass
+=== RUN   TestB4InFlightPutAcrossPass/before-mark=false
+=== RUN   TestB4InFlightPutAcrossPass/before-mark=true
+--- PASS: TestB4InFlightPutAcrossPass (0.19s)
+    --- PASS: TestB4InFlightPutAcrossPass/before-mark=false (0.04s)
+    --- PASS: TestB4InFlightPutAcrossPass/before-mark=true (0.14s)
+=== RUN   TestB4OldReadersSurviveRetirement
+--- PASS: TestB4OldReadersSurviveRetirement (0.25s)
+=== RUN   TestB4CrashCutsRecover
+=== RUN   TestB4CrashCutsRecover/maint-marked-1
+    zeros3_b4_test.go:618: 87 acknowledged writes; recovery pass reclaimed 1669964 bytes
+=== RUN   TestB4CrashCutsRecover/maint-reconciled-1
+    zeros3_b4_test.go:618: 102 acknowledged writes; recovery pass reclaimed 1669431 bytes
+=== RUN   TestB4CrashCutsRecover/pack-validated-1
+    zeros3_b4_test.go:618: 163 acknowledged writes; recovery pass reclaimed 1669434 bytes
+=== RUN   TestB4CrashCutsRecover/pack-after-rename-1
+    zeros3_b4_test.go:618: 161 acknowledged writes; recovery pass reclaimed 1672967 bytes
+=== RUN   TestB4CrashCutsRecover/pack-after-dir-sync-1
+    zeros3_b4_test.go:618: 131 acknowledged writes; recovery pass reclaimed 1677967 bytes
+=== RUN   TestB4CrashCutsRecover/maint-carried-1
+    zeros3_b4_test.go:618: 158 acknowledged writes; recovery pass reclaimed 1669431 bytes
+=== RUN   TestB4CrashCutsRecover/maint-condemned-1
+    zeros3_b4_test.go:618: 145 acknowledged writes; recovery pass reclaimed 1669432 bytes
+=== RUN   TestB4CrashCutsRecover/maint-frozen-1
+    zeros3_b4_test.go:618: 168 acknowledged writes; recovery pass reclaimed 1672967 bytes
+=== RUN   TestB4CrashCutsRecover/maint-swapped-1
+    zeros3_b4_test.go:618: 147 acknowledged writes; recovery pass reclaimed 1669433 bytes
+=== RUN   TestB4CrashCutsRecover/maint-drained-1
+    zeros3_b4_test.go:618: 146 acknowledged writes; recovery pass reclaimed 1669966 bytes
+=== RUN   TestB4CrashCutsRecover/maint-before-file-unlink-3
+    zeros3_b4_test.go:618: 135 acknowledged writes; recovery pass reclaimed 1607994 bytes
+=== RUN   TestB4CrashCutsRecover/maint-before-pack-unlink-1
+    zeros3_b4_test.go:618: 147 acknowledged writes; recovery pass reclaimed 1481647 bytes
+=== RUN   TestB4CrashCutsRecover/maint-before-pack-unlink-2
+    zeros3_b4_test.go:618: 165 acknowledged writes; recovery pass reclaimed 1201511 bytes
+=== RUN   TestB4CrashCutsRecover/maint-retired-1
+    zeros3_b4_test.go:618: 152 acknowledged writes; recovery pass reclaimed 0 bytes
+--- PASS: TestB4CrashCutsRecover (2.09s)
+    --- PASS: TestB4CrashCutsRecover/maint-marked-1 (0.10s)
+    --- PASS: TestB4CrashCutsRecover/maint-reconciled-1 (0.12s)
+    --- PASS: TestB4CrashCutsRecover/pack-validated-1 (0.14s)
+    --- PASS: TestB4CrashCutsRecover/pack-after-rename-1 (0.13s)
+    --- PASS: TestB4CrashCutsRecover/pack-after-dir-sync-1 (0.13s)
+    --- PASS: TestB4CrashCutsRecover/maint-carried-1 (0.14s)
+    --- PASS: TestB4CrashCutsRecover/maint-condemned-1 (0.13s)
+    --- PASS: TestB4CrashCutsRecover/maint-frozen-1 (0.13s)
+    --- PASS: TestB4CrashCutsRecover/maint-swapped-1 (0.13s)
+    --- PASS: TestB4CrashCutsRecover/maint-drained-1 (0.40s)
+    --- PASS: TestB4CrashCutsRecover/maint-before-file-unlink-3 (0.15s)
+    --- PASS: TestB4CrashCutsRecover/maint-before-pack-unlink-1 (0.14s)
+    --- PASS: TestB4CrashCutsRecover/maint-before-pack-unlink-2 (0.12s)
+    --- PASS: TestB4CrashCutsRecover/maint-retired-1 (0.12s)
+=== RUN   TestB4ConcurrentWorkloadDuringPasses
+    zeros3_b4_test.go:907: 192 writes, 768 reads, 32 passes: 16 packs retired, 6699692 bytes reclaimed, 0 late/revived records carried
+--- PASS: TestB4ConcurrentWorkloadDuringPasses (0.36s)
+=== RUN   TestB4AuthorityClosuresSurvivePasses
+--- PASS: TestB4AuthorityClosuresSurvivePasses (0.32s)
+=== RUN   TestB5ReconRelayout
+--- PASS: TestB5ReconRelayout (0.53s)
+=== RUN   TestB5OnlineRelayoutUnderLoad
+--- PASS: TestB5OnlineRelayoutUnderLoad (1.29s)
+=== RUN   TestB9OnlineMaintenance
+--- PASS: TestB9OnlineMaintenance (0.24s)
+=== RUN   TestB9ActiveGroupReclaimed
+--- PASS: TestB9ActiveGroupReclaimed (0.03s)
+=== RUN   TestDF27Lifecycle
+    zeros3_df27_linux_test.go:58: set ZEROS3_DF27_ROOT
+--- SKIP: TestDF27Lifecycle (0.00s)
+=== RUN   TestDF27SchedulerRules
+--- PASS: TestDF27SchedulerRules (0.00s)
+=== RUN   TestDF27ShutdownDuringSlice
+2026/12/04 02:38:01 zeros3: optimize slice: {"started":"2026-12-04T02:38:01.38496712-05:00","seconds":0.514530348,"families":0,"whole_store":true,"waited_seconds":0.023598597,"nodes":6,"changes":5,"applied":0,"retired":0,"failed":0,"work_bytes":53498320,"deferred":0,"error":"context canceled"}
+2026/12/04 02:38:01 zeros3: optimize slice: {"started":"2026-12-04T02:38:01.899739493-05:00","seconds":0.000194003,"families":0,"whole_store":true,"waited_seconds":0.53837096,"nodes":0,"changes":0,"applied":0,"retired":0,"failed":0,"work_bytes":0,"deferred":0,"error":"context canceled"}
+2026/12/04 02:38:01 zeros3: optimize slice: {"started":"2026-12-04T02:38:01.903648288-05:00","seconds":0.095007265,"families":0,"whole_store":true,"waited_seconds":0.000045979,"nodes":6,"changes":5,"applied":5,"retired":0,"failed":0,"work_bytes":406275,"deferred":0,"maintenance_pass":true,"reuse":{"feature_hits":5,"feature_misses":1,"shortlist_hits":6,"shortlist_misses":0,"estimate_hits":0,"estimate_misses":0,"option_hits":26,"option_misses":0,"layout_hits":0,"layout_misses":0,"settled_partitions":0,"read_hits":0,"read_misses":71,"written":2,"written_bytes":42494,"bytes":405504,"files":45}}
+2026/12/04 02:38:01 zeros3: maintenance pass: {"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":1,"started":"2026-12-04T07:38:01.998751548Z","finished":"2026-12-04T07:38:01.999321027Z","mark_seq":7,"reconciled_seq":7,"journal_roots":0,"live_set_ok":true,"mark_us":16,"freeze_us":0,"swap_us":0,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":0,"candidate_packs":0,"packs_written":0,"records_copied":0,"bytes_written":0,"late_records":0,"revived_records":0,"packs_retired":0,"chunks_deleted":0,"manifests_deleted":0,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"bytes_reclaimed":0,"net_bytes_reclaimed":0,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+--- PASS: TestDF27ShutdownDuringSlice (0.66s)
+=== RUN   TestDF27SweepRemoteStaging
+--- PASS: TestDF27SweepRemoteStaging (0.00s)
+=== RUN   TestDF31OnlinePlacementLifecycle
+    zeros3_df31_linux_test.go:220: fixture: 3 hot packs
+    zeros3_df31_linux_test.go:248: 4 passes, 3 packs placed, 3 offloaded; 4951 reads, 59 writes; cold local 0, stubs 3
+    zeros3_df31_linux_test.go:293: after delete: 1 of 3 remote objects deleted, 1 uploaded, 3 left (3 referenced, 3 stubs)
+--- PASS: TestDF31OnlinePlacementLifecycle (0.93s)
+=== RUN   TestDF31SharedOpenerDefersStubs
+--- PASS: TestDF31SharedOpenerDefersStubs (0.10s)
+=== RUN   TestDF31OffloadCuts
+=== RUN   TestDF31OffloadCuts/remote-after-upload
+=== RUN   TestDF31OffloadCuts/remote-verified
+=== RUN   TestDF31OffloadCuts/remote-after-sidecar
+=== RUN   TestDF31OffloadCuts/remote-after-stub
+--- PASS: TestDF31OffloadCuts (0.84s)
+    --- PASS: TestDF31OffloadCuts/remote-after-upload (0.21s)
+    --- PASS: TestDF31OffloadCuts/remote-verified (0.23s)
+    --- PASS: TestDF31OffloadCuts/remote-after-sidecar (0.21s)
+    --- PASS: TestDF31OffloadCuts/remote-after-stub (0.19s)
+=== RUN   TestDF31RemoteCompaction
+    zeros3_df31_linux_test.go:473: bundles 4; compacted 4 member packs; 10 -> 6 remote objects (6 deleted); referenced 6
+--- PASS: TestDF31RemoteCompaction (0.55s)
+=== RUN   TestFB03_MaintModel
+=== RUN   TestFB03_MaintModel/seed=0
+    zeros3_fb03_maint_test.go:512: round 0: 11 objects, damage none; {Damage: Reclaimed:70377 Retired:0 Held:0 Quar:0}
+    zeros3_fb03_maint_test.go:512: round 1: 16 objects, damage none; {Damage: Reclaimed:330453 Retired:1 Held:0 Quar:0}
+    zeros3_fb03_maint_test.go:512: round 2: 16 objects, damage none; {Damage: Reclaimed:566000 Retired:3 Held:0 Quar:0}
+    zeros3_fb03_maint_test.go:512: round 3: 14 objects, damage packed; {Damage: Reclaimed:663816 Retired:3 Held:0 Quar:0}
+=== RUN   TestFB03_MaintModel/seed=1
+    zeros3_fb03_maint_test.go:512: round 0: 4 objects, damage manifest; {Damage:reference Reclaimed:0 Retired:0 Held:0 Quar:0}
+    zeros3_fb03_maint_test.go:512: round 1: 3 objects, damage manifest; {Damage:reference Reclaimed:0 Retired:0 Held:0 Quar:0}
+    zeros3_fb03_maint_test.go:512: round 2: 3 objects, damage none; {Damage: Reclaimed:604903 Retired:2 Held:0 Quar:0}
+    zeros3_fb03_maint_test.go:512: round 3: 4 objects, damage loose; {Damage:leaf Reclaimed:282055 Retired:1 Held:0 Quar:0}
+=== RUN   TestFB03_MaintModel/seed=2
+    zeros3_fb03_maint_test.go:512: round 0: 5 objects, damage manifest; {Damage:reference Reclaimed:0 Retired:0 Held:0 Quar:0}
+    zeros3_fb03_maint_test.go:512: round 1: 3 objects, damage none; {Damage: Reclaimed:261697 Retired:1 Held:0 Quar:0}
+    zeros3_fb03_maint_test.go:512: round 2: 3 objects, damage none; {Damage: Reclaimed:278279 Retired:0 Held:0 Quar:0}
+    zeros3_fb03_maint_test.go:512: round 3: 3 objects, damage packed; {Damage: Reclaimed:297103 Retired:0 Held:0 Quar:0}
+=== RUN   TestFB03_MaintModel/seed=3
+    zeros3_fb03_maint_test.go:512: round 0: 7 objects, damage none; {Damage: Reclaimed:183030 Retired:0 Held:0 Quar:0}
+    zeros3_fb03_maint_test.go:512: round 1: 11 objects, damage manifest; {Damage:reference Reclaimed:0 Retired:0 Held:0 Quar:0}
+    zeros3_fb03_maint_test.go:512: round 2: 10 objects, damage manifest; {Damage:reference Reclaimed:0 Retired:0 Held:0 Quar:0}
+    zeros3_fb03_maint_test.go:512: round 3: 15 objects, damage packed; {Damage: Reclaimed:68603 Retired:0 Held:1 Quar:1}
+=== RUN   TestFB03_MaintModel/seed=4
+    zeros3_fb03_maint_test.go:512: round 0: 7 objects, damage none; {Damage: Reclaimed:172903 Retired:0 Held:0 Quar:0}
+    zeros3_fb03_maint_test.go:512: round 1: 10 objects, damage manifest; {Damage:reference Reclaimed:0 Retired:0 Held:0 Quar:0}
+    zeros3_fb03_maint_test.go:512: round 2: 9 objects, damage none; {Damage: Reclaimed:716263 Retired:2 Held:0 Quar:0}
+    zeros3_fb03_maint_test.go:512: round 3: 7 objects, damage packed; {Damage: Reclaimed:564989 Retired:2 Held:0 Quar:0}
+=== RUN   TestFB03_MaintModel/seed=5
+    zeros3_fb03_maint_test.go:512: round 0: 7 objects, damage none; {Damage: Reclaimed:195815 Retired:0 Held:0 Quar:0}
+    zeros3_fb03_maint_test.go:512: round 1: 10 objects, damage none; {Damage: Reclaimed:606281 Retired:2 Held:0 Quar:0}
+    zeros3_fb03_maint_test.go:512: round 2: 14 objects, damage loose; {Damage:leaf Reclaimed:1262 Retired:0 Held:0 Quar:0}
+    zeros3_fb03_maint_test.go:512: round 3: 19 objects, damage none; {Damage: Reclaimed:137663 Retired:1 Held:0 Quar:0}
+--- PASS: TestFB03_MaintModel (0.83s)
+    --- PASS: TestFB03_MaintModel/seed=0 (0.09s)
+    --- PASS: TestFB03_MaintModel/seed=1 (0.07s)
+    --- PASS: TestFB03_MaintModel/seed=2 (0.05s)
+    --- PASS: TestFB03_MaintModel/seed=3 (0.07s)
+    --- PASS: TestFB03_MaintModel/seed=4 (0.07s)
+    --- PASS: TestFB03_MaintModel/seed=5 (0.47s)
+=== RUN   TestFB03_IdleStoreRunsNoMark
+2026/12/04 02:38:05 zeros3: maintenance pass: {"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":1,"started":"2026-12-04T07:38:05.315980774Z","finished":"2026-12-04T07:38:05.325031791Z","mark_seq":37,"reconciled_seq":37,"journal_roots":0,"live_set_ok":true,"mark_us":61,"freeze_us":24,"swap_us":22,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":1,"candidate_packs":2,"packs_written":1,"records_copied":18,"bytes_written":739088,"late_records":0,"revived_records":0,"packs_retired":2,"pack_bytes_reclaimed":1477792,"chunks_deleted":5,"manifests_deleted":12,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"bytes_reclaimed":1669113,"net_bytes_reclaimed":930025,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+2026/12/04 02:38:05 zeros3: maintenance pass: {"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":2,"started":"2026-12-04T07:38:05.325188548Z","finished":"2026-12-04T07:38:05.32568711Z","mark_seq":37,"reconciled_seq":37,"journal_roots":0,"live_set_ok":true,"mark_us":16,"freeze_us":0,"swap_us":0,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":0,"candidate_packs":0,"packs_written":0,"records_copied":0,"bytes_written":0,"late_records":0,"revived_records":0,"packs_retired":0,"chunks_deleted":0,"manifests_deleted":0,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"bytes_reclaimed":0,"net_bytes_reclaimed":0,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+2026/12/04 02:38:05 zeros3: maintenance pass: {"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":3,"started":"2026-12-04T07:38:05.531755777Z","finished":"2026-12-04T07:38:05.533086204Z","mark_seq":38,"reconciled_seq":38,"journal_roots":0,"live_set_ok":true,"mark_us":95,"freeze_us":0,"swap_us":0,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":0,"candidate_packs":0,"packs_written":0,"records_copied":0,"bytes_written":0,"late_records":0,"revived_records":0,"packs_retired":0,"chunks_deleted":0,"manifests_deleted":0,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"bytes_reclaimed":0,"net_bytes_reclaimed":0,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+2026/12/04 02:38:05 zeros3: maintenance pass: {"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":4,"started":"2026-12-04T07:38:05.741255473Z","finished":"2026-12-04T07:38:05.750574982Z","mark_seq":39,"reconciled_seq":39,"journal_roots":0,"live_set_ok":true,"mark_us":42,"freeze_us":188,"swap_us":186,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":0,"candidate_packs":1,"packs_written":1,"records_copied":16,"bytes_written":646736,"late_records":0,"revived_records":0,"packs_retired":1,"pack_bytes_reclaimed":739088,"chunks_deleted":0,"manifests_deleted":1,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"bytes_reclaimed":739718,"net_bytes_reclaimed":92982,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+2026/12/04 02:38:05 zeros3: maintenance pass: {"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":5,"started":"2026-12-04T07:38:05.750709375Z","finished":"2026-12-04T07:38:05.751752888Z","mark_seq":39,"reconciled_seq":39,"journal_roots":0,"live_set_ok":true,"mark_us":16,"freeze_us":0,"swap_us":0,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":0,"candidate_packs":0,"packs_written":0,"records_copied":0,"bytes_written":0,"late_records":0,"revived_records":0,"packs_retired":0,"chunks_deleted":0,"manifests_deleted":0,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"bytes_reclaimed":0,"net_bytes_reclaimed":0,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+2026/12/04 02:38:05 zeros3: maintenance pass: {"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":6,"started":"2026-12-04T07:38:05.955222125Z","finished":"2026-12-04T07:38:05.955857043Z","mark_seq":39,"reconciled_seq":39,"journal_roots":0,"live_set_ok":true,"mark_us":53,"freeze_us":0,"swap_us":0,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":0,"candidate_packs":0,"packs_written":0,"records_copied":0,"bytes_written":0,"late_records":0,"revived_records":0,"packs_retired":0,"chunks_deleted":0,"manifests_deleted":0,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"bytes_reclaimed":0,"net_bytes_reclaimed":0,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+2026/12/04 02:38:06 zeros3: maintenance pass: {"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":7,"started":"2026-12-04T07:38:06.166180036Z","finished":"2026-12-04T07:38:06.167424092Z","mark_seq":39,"reconciled_seq":39,"journal_roots":0,"live_set_ok":true,"mark_us":22,"freeze_us":0,"swap_us":0,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":1,"candidate_packs":0,"packs_written":0,"records_copied":0,"bytes_written":0,"late_records":0,"revived_records":0,"packs_retired":0,"chunks_deleted":3,"manifests_deleted":1,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"bytes_reclaimed":82643,"net_bytes_reclaimed":82643,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+2026/12/04 02:38:06 zeros3: maintenance pass: {"record_groups":{"groups":0,"group_bytes":0,"live_bytes":0},"pass":8,"started":"2026-12-04T07:38:06.170888736Z","finished":"2026-12-04T07:38:06.171224493Z","mark_seq":39,"reconciled_seq":39,"journal_roots":0,"live_set_ok":true,"mark_us":16,"freeze_us":0,"swap_us":0,"writer_wait_ms":0,"reader_wait_ms":0,"scan_ms":0,"candidate_packs":0,"packs_written":0,"records_copied":0,"bytes_written":0,"late_records":0,"revived_records":0,"packs_retired":0,"chunks_deleted":0,"manifests_deleted":0,"representation_roots_deleted":0,"authority_bodies_deleted":0,"tmp_files_deleted":0,"bytes_reclaimed":0,"net_bytes_reclaimed":0,"retained_pinned":0,"retained_pinned_bytes":0,"pins":0}
+--- PASS: TestFB03_IdleStoreRunsNoMark (1.10s)
+=== RUN   TestFB05RewriteBudgetRetiresDeadSeparately
+    zeros3_fb05_test.go:97: source budget 49807: dead=49808 deferred=99616; budget 49808: rewritten source=49808 deferred=49808 physical output=41520
+--- PASS: TestFB05RewriteBudgetRetiresDeadSeparately (0.02s)
+=== RUN   TestFB05RawCompressionAdmission
+=== RUN   TestFB05RawCompressionAdmission/compressible
+    zeros3_fb05_test.go:229: stage_limit=900 deferred="replacement packs exceed the online staging byte budget" published=0 retired=0
+    zeros3_fb05_test.go:258: compressible: source=93392 probe=7680 admitted=93392 written=2026 retired=1 declined=0 next_source=0 next_probe=0
+=== RUN   TestFB05RawCompressionAdmission/entropy
+    zeros3_fb05_test.go:258: entropy: source=99536 probe=24576 admitted=0 written=0 retired=0 declined=1 next_source=99536 next_probe=0
+--- PASS: TestFB05RawCompressionAdmission (0.03s)
+    --- PASS: TestFB05RawCompressionAdmission/compressible (0.02s)
+    --- PASS: TestFB05RawCompressionAdmission/entropy (0.01s)
+=== RUN   TestTier_LifecycleCompactMoveReads
+--- PASS: TestTier_LifecycleCompactMoveReads (0.27s)
+=== RUN   TestTier_MoveExistingTarget
+--- PASS: TestTier_MoveExistingTarget (0.07s)
+=== RUN   TestTier_MoveCrashPoints
+=== RUN   TestTier_MoveCrashPoints/move-start
+=== RUN   TestTier_MoveCrashPoints/move-copy
+=== RUN   TestTier_MoveCrashPoints/move-before-sync
+=== RUN   TestTier_MoveCrashPoints/move-after-sync
+=== RUN   TestTier_MoveCrashPoints/move-validated
+=== RUN   TestTier_MoveCrashPoints/move-after-format
+=== RUN   TestTier_MoveCrashPoints/move-before-rename
+=== RUN   TestTier_MoveCrashPoints/move-after-rename
+=== RUN   TestTier_MoveCrashPoints/move-after-dir-sync
+=== RUN   TestTier_MoveCrashPoints/move-before-delete
+=== RUN   TestTier_MoveCrashPoints/move-after-delete
+=== RUN   TestTier_MoveCrashPoints/move-done
+--- PASS: TestTier_MoveCrashPoints (0.96s)
+    --- PASS: TestTier_MoveCrashPoints/move-start (0.06s)
+    --- PASS: TestTier_MoveCrashPoints/move-copy (0.05s)
+    --- PASS: TestTier_MoveCrashPoints/move-before-sync (0.05s)
+    --- PASS: TestTier_MoveCrashPoints/move-after-sync (0.05s)
+    --- PASS: TestTier_MoveCrashPoints/move-validated (0.06s)
+    --- PASS: TestTier_MoveCrashPoints/move-after-format (0.06s)
+    --- PASS: TestTier_MoveCrashPoints/move-before-rename (0.06s)
+    --- PASS: TestTier_MoveCrashPoints/move-after-rename (0.06s)
+    --- PASS: TestTier_MoveCrashPoints/move-after-dir-sync (0.34s)
+    --- PASS: TestTier_MoveCrashPoints/move-before-delete (0.07s)
+    --- PASS: TestTier_MoveCrashPoints/move-after-delete (0.05s)
+    --- PASS: TestTier_MoveCrashPoints/move-done (0.05s)
+=== RUN   TestTier_RepackGCPreserveTiersAndPaths
+--- PASS: TestTier_RepackGCPreserveTiersAndPaths (0.11s)
+=== RUN   TestTier_TransferFromColdSource
+--- PASS: TestTier_TransferFromColdSource (0.03s)
+=== RUN   TestTier_CLI
+--- PASS: TestTier_CLI (11.06s)
+=== RUN   TestTier_ColdOnlyStoreMovesToHot
+--- PASS: TestTier_ColdOnlyStoreMovesToHot (0.04s)
+=== RUN   TestTierRebalance_WholePackMoveKeepsBytes
+--- PASS: TestTierRebalance_WholePackMoveKeepsBytes (0.03s)
+=== RUN   TestTierRebalance_DriftAndDuplicatesConverge
+--- PASS: TestTierRebalance_DriftAndDuplicatesConverge (0.07s)
+=== RUN   TestTierRebalance_WholeMoveCrashConverges
+=== RUN   TestTierRebalance_WholeMoveCrashConverges/move-validated
+=== RUN   TestTierRebalance_WholeMoveCrashConverges/move-after-rename
+=== RUN   TestTierRebalance_WholeMoveCrashConverges/move-before-delete
+=== RUN   TestTierRebalance_WholeMoveCrashConverges/move-after-delete
+--- PASS: TestTierRebalance_WholeMoveCrashConverges (0.12s)
+    --- PASS: TestTierRebalance_WholeMoveCrashConverges/move-validated (0.03s)
+    --- PASS: TestTierRebalance_WholeMoveCrashConverges/move-after-rename (0.03s)
+    --- PASS: TestTierRebalance_WholeMoveCrashConverges/move-before-delete (0.03s)
+    --- PASS: TestTierRebalance_WholeMoveCrashConverges/move-after-delete (0.03s)
+PASS
+ok  	zeros3	23.219s

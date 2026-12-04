@@ -1,0 +1,27 @@
+=== RUN   TestMA17GraceRetention
+--- PASS: TestMA17GraceRetention (0.00s)
+=== RUN   TestMA17GraceCanceled
+--- PASS: TestMA17GraceCanceled (0.00s)
+=== RUN   TestB4InFlightPutAcrossPass
+=== RUN   TestB4InFlightPutAcrossPass/before-mark=false
+=== RUN   TestB4InFlightPutAcrossPass/before-mark=true
+--- PASS: TestB4InFlightPutAcrossPass (0.19s)
+    --- PASS: TestB4InFlightPutAcrossPass/before-mark=false (0.04s)
+    --- PASS: TestB4InFlightPutAcrossPass/before-mark=true (0.14s)
+=== RUN   TestB4OldReadersSurviveRetirement
+--- PASS: TestB4OldReadersSurviveRetirement (0.26s)
+=== RUN   TestB5ReconRelayout
+--- PASS: TestB5ReconRelayout (0.87s)
+=== RUN   TestB5OnlineRelayoutUnderLoad
+--- PASS: TestB5OnlineRelayoutUnderLoad (1.10s)
+=== RUN   TestB9OnlineMaintenance
+--- PASS: TestB9OnlineMaintenance (0.26s)
+=== RUN   TestDF27SchedulerRules
+--- PASS: TestDF27SchedulerRules (0.00s)
+=== RUN   TestDF31SharedOpenerDefersStubs
+--- PASS: TestDF31SharedOpenerDefersStubs (0.10s)
+=== RUN   TestFB05RewriteBudgetRetiresDeadSeparately
+    zeros3_fb05_test.go:97: source budget 49807: dead=49808 deferred=99616; budget 49808: rewritten source=49808 deferred=49808 physical output=41520
+--- PASS: TestFB05RewriteBudgetRetiresDeadSeparately (0.02s)
+PASS
+ok  	zeros3	2.806s

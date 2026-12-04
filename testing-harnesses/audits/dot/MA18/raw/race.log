@@ -1,0 +1,58 @@
+=== RUN   TestB4InFlightPutAcrossPass
+=== RUN   TestB4InFlightPutAcrossPass/before-mark=false
+=== RUN   TestB4InFlightPutAcrossPass/before-mark=true
+--- PASS: TestB4InFlightPutAcrossPass (0.55s)
+    --- PASS: TestB4InFlightPutAcrossPass/before-mark=false (0.23s)
+    --- PASS: TestB4InFlightPutAcrossPass/before-mark=true (0.31s)
+=== RUN   TestB4OldReadersSurviveRetirement
+--- PASS: TestB4OldReadersSurviveRetirement (0.77s)
+=== RUN   TestB5OnlineRelayoutUnderLoad
+--- PASS: TestB5OnlineRelayoutUnderLoad (12.75s)
+=== RUN   TestB9OnlineMaintenance
+--- PASS: TestB9OnlineMaintenance (2.36s)
+=== RUN   TestDF27SchedulerRules
+--- PASS: TestDF27SchedulerRules (0.00s)
+=== RUN   TestDF31OnlinePlacementLifecycle
+    zeros3_df31_linux_test.go:220: fixture: 3 hot packs
+    zeros3_df31_linux_test.go:248: 5 passes, 4 packs placed, 4 offloaded; 471 reads, 52 writes; cold local 0, stubs 4
+    zeros3_df31_linux_test.go:293: after delete: 1 of 4 remote objects deleted, 1 uploaded, 4 left (4 referenced, 4 stubs)
+--- PASS: TestDF31OnlinePlacementLifecycle (5.44s)
+=== RUN   TestDF31SharedOpenerDefersStubs
+--- PASS: TestDF31SharedOpenerDefersStubs (0.57s)
+=== RUN   TestDF31RemoteCompaction
+    zeros3_df31_linux_test.go:473: bundles 4; compacted 4 member packs; 10 -> 6 remote objects (6 deleted); referenced 6
+--- PASS: TestDF31RemoteCompaction (3.77s)
+=== RUN   TestTier_LifecycleCompactMoveReads
+--- PASS: TestTier_LifecycleCompactMoveReads (1.40s)
+=== RUN   TestTier_MoveExistingTarget
+--- PASS: TestTier_MoveExistingTarget (0.25s)
+=== RUN   TestB4InFlightPutAcrossPass
+=== RUN   TestB4InFlightPutAcrossPass/before-mark=false
+=== RUN   TestB4InFlightPutAcrossPass/before-mark=true
+--- PASS: TestB4InFlightPutAcrossPass (0.86s)
+    --- PASS: TestB4InFlightPutAcrossPass/before-mark=false (0.24s)
+    --- PASS: TestB4InFlightPutAcrossPass/before-mark=true (0.62s)
+=== RUN   TestB4OldReadersSurviveRetirement
+--- PASS: TestB4OldReadersSurviveRetirement (0.46s)
+=== RUN   TestB5OnlineRelayoutUnderLoad
+--- PASS: TestB5OnlineRelayoutUnderLoad (13.51s)
+=== RUN   TestB9OnlineMaintenance
+--- PASS: TestB9OnlineMaintenance (2.13s)
+=== RUN   TestDF27SchedulerRules
+--- PASS: TestDF27SchedulerRules (0.00s)
+=== RUN   TestDF31OnlinePlacementLifecycle
+    zeros3_df31_linux_test.go:220: fixture: 3 hot packs
+    zeros3_df31_linux_test.go:248: 4 passes, 3 packs placed, 3 offloaded; 417 reads, 50 writes; cold local 0, stubs 3
+    zeros3_df31_linux_test.go:293: after delete: 1 of 3 remote objects deleted, 1 uploaded, 3 left (3 referenced, 3 stubs)
+--- PASS: TestDF31OnlinePlacementLifecycle (4.09s)
+=== RUN   TestDF31SharedOpenerDefersStubs
+--- PASS: TestDF31SharedOpenerDefersStubs (0.56s)
+=== RUN   TestDF31RemoteCompaction
+    zeros3_df31_linux_test.go:473: bundles 4; compacted 4 member packs; 10 -> 6 remote objects (6 deleted); referenced 6
+--- PASS: TestDF31RemoteCompaction (3.22s)
+=== RUN   TestTier_LifecycleCompactMoveReads
+--- PASS: TestTier_LifecycleCompactMoveReads (1.45s)
+=== RUN   TestTier_MoveExistingTarget
+--- PASS: TestTier_MoveExistingTarget (0.32s)
+PASS
+ok  	zeros3	55.494s
