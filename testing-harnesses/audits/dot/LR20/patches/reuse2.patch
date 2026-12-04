@@ -1,0 +1,136 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -25970,10 +25970,17 @@
+ 	}
+ 	w.Header().Set("Content-Length", strconv.FormatInt(rng.end-rng.start+1, 10))
+ 	w.WriteHeader(status)
++	var repHTTP *repStreamReader
++	if p, ok := rd.(*primedReader); ok {
++		repHTTP, _ = p.rd.(*repStreamReader)
++	}
+ 	for ; err == nil; data, err = rd.next() {
+ 		if _, werr := w.Write(data); werr != nil {
+ 			return
+ 		}
++		if repHTTP != nil {
++			repHTTP.releaseHTTPPiece(data)
++		}
+ 	}
+ 	if err != io.EOF {
+ 		log.Printf("zeros3: GET /%s/%s aborted mid-stream: %v", bucket, key, err)
+@@ -63816,18 +63823,21 @@
+ // to the HTTP handler a verified piece at a time. Closing it cancels the
+ // producer, which stops at its next write.
+ type repStreamReader struct {
+-	ch     chan []byte
+-	done   chan struct{}
+-	cancel atomic.Bool
+-	err    error
+-	src    *storeRepSource
++	ch       chan []byte
++	done     chan struct{}
++	cancel   atomic.Bool
++	err      error
++	src      *storeRepSource
++	expected int64       // zero means unknown; controls capacity, never proof or emission
++	freeHTTP chan []byte // opt-in release by the synchronous HTTP consumer only
+ }
+ 
+ // repChanWriter batches the decoder's small writes into pieces of up to
+ // repStreamPiece bytes before handing them to the consumer.
+ type repChanWriter struct {
+-	r   *repStreamReader
+-	buf []byte
++	r    *repStreamReader
++	buf  []byte
++	sent int64
+ }
+ 
+ const repStreamPiece = 256 << 10
+@@ -63839,12 +63849,31 @@
+ 	n := len(p)
+ 	for len(p) > 0 {
+ 		if w.buf == nil {
+-			w.buf = make([]byte, 0, repStreamPiece)
++			capacity := repStreamPiece
++			if left := w.r.expected - w.sent; left > 0 && left < repStreamPiece && int64(len(p)) <= left {
++				capacity = int(left)
++			}
++			if capacity == repStreamPiece && w.r.freeHTTP != nil {
++				select {
++				case b := <-w.r.freeHTTP:
++					w.buf = b[:0]
++				default:
++				}
++			}
++			if w.buf == nil {
++				w.buf = make([]byte, 0, capacity)
++			}
++		} else if cap(w.buf) < repStreamPiece && len(p) > cap(w.buf)-len(w.buf) {
++			// Even when a caller's size hint proves too small, preserve
++			// the original full-piece flush boundary and proof timing.
++			old := w.buf
++			w.buf = make([]byte, len(old), repStreamPiece)
++			copy(w.buf, old)
+ 		}
+ 		c := copy(w.buf[len(w.buf):cap(w.buf)], p)
+ 		w.buf = w.buf[:len(w.buf)+c]
+ 		p = p[c:]
+-		if len(w.buf) == cap(w.buf) {
++		if len(w.buf) == repStreamPiece {
+ 			if err := w.flush(); err != nil {
+ 				return 0, err
+ 			}
+@@ -63861,6 +63890,7 @@
+ 	w.buf = nil
+ 	select {
+ 	case w.r.ch <- piece:
++		w.sent += int64(len(piece))
+ 		return nil
+ 	case <-w.r.done:
+ 		return errRepCanceled
+@@ -63869,7 +63899,14 @@
+ 
+ // startRepStream runs produce(w) on a goroutine and streams its writes.
+ func startRepStream(src *storeRepSource, produce func(w io.Writer) error) *repStreamReader {
+-	r := &repStreamReader{ch: make(chan []byte, 4), done: make(chan struct{}), src: src}
++	return startRepStreamSized(src, produce, 0)
++}
++
++func startRepStreamSized(src *storeRepSource, produce func(w io.Writer) error, expected int64) *repStreamReader {
++	r := &repStreamReader{ch: make(chan []byte, 4), done: make(chan struct{}), src: src, expected: expected}
++	if expected > 2*repStreamPiece {
++		r.freeHTTP = make(chan []byte, 2)
++	}
+ 	go func() {
+ 		defer close(r.ch)
+ 		w := &repChanWriter{r: r}
+@@ -63902,6 +63939,19 @@
+ 	r.src.close()
+ }
+ 
++// releaseHTTPPiece returns a full representation slab only after the
++// synchronous response writer has returned. Ordinary objectReader callers
++// retain their existing ownership; first-piece fallback is unchanged.
++func (r *repStreamReader) releaseHTTPPiece(b []byte) {
++	if r.freeHTTP == nil || len(b) != repStreamPiece || cap(b) != repStreamPiece {
++		return
++	}
++	select {
++	case r.freeHTTP <- b[:0]:
++	default:
++	}
++}
++
+ // primedReader hands out an already fetched first piece, then continues.
+ type primedReader struct {
+ 	first []byte
+@@ -64180,7 +64230,7 @@
+ 	}
+ 	inner := produce
+ 	produce = func(w io.Writer) error { defer done(); return inner(w) }
+-	rd := startRepStream(src, produce)
++	rd := startRepStreamSized(src, produce, rng.end-rng.start+1)
+ 	first, err := rd.next()
+ 	if err != nil && err != io.EOF {
+ 		rd.close()

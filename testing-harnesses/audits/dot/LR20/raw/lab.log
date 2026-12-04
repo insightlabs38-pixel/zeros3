@@ -1,0 +1,440 @@
+
+# lab-stock-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR20Output/n4096/q4096-4         	    1202	     39968 ns/op	 102.48 MB/s	  262941 B/op	       9 allocs/op
+BenchmarkLR20Output/n4096/q262144-4       	     969	     45013 ns/op	  91.00 MB/s	  262945 B/op	       9 allocs/op
+BenchmarkLR20Output/n65536/q4096-4        	    1046	     42713 ns/op	1534.35 MB/s	  262941 B/op	       9 allocs/op
+BenchmarkLR20Output/n65536/q262144-4      	     963	     46856 ns/op	1398.67 MB/s	  262939 B/op	       9 allocs/op
+BenchmarkLR20Output/n262143/q4096-4       	     766	     63281 ns/op	4142.50 MB/s	  262939 B/op	       9 allocs/op
+BenchmarkLR20Output/n262143/q262144-4     	     621	     69683 ns/op	3761.95 MB/s	  262939 B/op	       9 allocs/op
+BenchmarkLR20Output/n262145/q4096-4       	     618	     82818 ns/op	3165.30 MB/s	  525083 B/op	      10 allocs/op
+BenchmarkLR20Output/n262145/q262144-4     	     475	     87520 ns/op	2995.26 MB/s	  525085 B/op	      10 allocs/op
+BenchmarkLR20Output/n2097152/q4096-4      	     145	    307620 ns/op	6817.36 MB/s	 2097958 B/op	      16 allocs/op
+BenchmarkLR20Output/n2097152/q262144-4    	     134	    331523 ns/op	6325.81 MB/s	 2097963 B/op	      16 allocs/op
+BenchmarkLR20Output/n16777216/q4096-4     	      18	   2390571 ns/op	7018.08 MB/s	16778014 B/op	      72 allocs/op
+BenchmarkLR20Output/n16777216/q262144-4   	      20	   2131358 ns/op	7871.61 MB/s	16778013 B/op	      72 allocs/op
+BenchmarkLR20Acknowledgment/n262144-4     	   38914	      1112 ns/op	235767.19 MB/s	     528 B/op	       6 allocs/op
+BenchmarkLR20Acknowledgment/n2097152-4    	   12997	      3439 ns/op	609882.50 MB/s	     528 B/op	       6 allocs/op
+BenchmarkLR20Acknowledgment/n16777216-4   	    2158	     21125 ns/op	794200.68 MB/s	     528 B/op	       6 allocs/op
+PASS
+
+# lab-stock-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR20Output/n4096/q4096-4         	    1430	     31983 ns/op	 128.07 MB/s	  262947 B/op	       9 allocs/op
+BenchmarkLR20Output/n4096/q262144-4       	     946	    181489 ns/op	  22.57 MB/s	  262938 B/op	       9 allocs/op
+BenchmarkLR20Output/n65536/q4096-4        	     321	    130918 ns/op	 500.59 MB/s	  262945 B/op	       9 allocs/op
+BenchmarkLR20Output/n65536/q262144-4      	     912	     46443 ns/op	1411.12 MB/s	  262937 B/op	       9 allocs/op
+BenchmarkLR20Output/n262143/q4096-4       	     986	     44840 ns/op	5846.21 MB/s	  262938 B/op	       9 allocs/op
+BenchmarkLR20Output/n262143/q262144-4     	     946	     53629 ns/op	4888.12 MB/s	  262939 B/op	       9 allocs/op
+BenchmarkLR20Output/n262145/q4096-4       	     378	    130846 ns/op	2003.46 MB/s	  525082 B/op	      10 allocs/op
+BenchmarkLR20Output/n262145/q262144-4     	     496	     85710 ns/op	3058.51 MB/s	  525085 B/op	      10 allocs/op
+BenchmarkLR20Output/n2097152/q4096-4      	     100	    425561 ns/op	4927.97 MB/s	 2097958 B/op	      16 allocs/op
+BenchmarkLR20Output/n2097152/q262144-4    	     100	    390015 ns/op	5377.10 MB/s	 2097956 B/op	      16 allocs/op
+BenchmarkLR20Output/n16777216/q4096-4     	      19	   2282335 ns/op	7350.90 MB/s	16778033 B/op	      72 allocs/op
+BenchmarkLR20Output/n16777216/q262144-4   	      18	   2257311 ns/op	7432.39 MB/s	16778096 B/op	      72 allocs/op
+BenchmarkLR20Acknowledgment/n262144-4     	   38910	      1196 ns/op	219264.65 MB/s	     528 B/op	       6 allocs/op
+BenchmarkLR20Acknowledgment/n2097152-4    	   13893	      3257 ns/op	643941.27 MB/s	     528 B/op	       6 allocs/op
+BenchmarkLR20Acknowledgment/n16777216-4   	    1682	     22805 ns/op	735670.54 MB/s	     528 B/op	       6 allocs/op
+PASS
+
+# lab-stock-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR20Output/n4096/q4096-4         	    1030	     40595 ns/op	 100.90 MB/s	  262955 B/op	       9 allocs/op
+BenchmarkLR20Output/n4096/q262144-4       	    1225	     36074 ns/op	 113.54 MB/s	  262942 B/op	       9 allocs/op
+BenchmarkLR20Output/n65536/q4096-4        	    1363	     35385 ns/op	1852.09 MB/s	  262941 B/op	       9 allocs/op
+BenchmarkLR20Output/n65536/q262144-4      	    1161	     37768 ns/op	1735.23 MB/s	  262942 B/op	       9 allocs/op
+BenchmarkLR20Output/n262143/q4096-4       	     925	     44956 ns/op	5831.12 MB/s	  262938 B/op	       9 allocs/op
+BenchmarkLR20Output/n262143/q262144-4     	     926	     50438 ns/op	5197.37 MB/s	  262937 B/op	       9 allocs/op
+BenchmarkLR20Output/n262145/q4096-4       	     421	    108808 ns/op	2409.24 MB/s	  525084 B/op	      10 allocs/op
+BenchmarkLR20Output/n262145/q262144-4     	     349	    127645 ns/op	2053.71 MB/s	  525094 B/op	      10 allocs/op
+BenchmarkLR20Output/n2097152/q4096-4      	     102	    479260 ns/op	4375.81 MB/s	 2097948 B/op	      16 allocs/op
+BenchmarkLR20Output/n2097152/q262144-4    	     134	    338266 ns/op	6199.72 MB/s	 2097954 B/op	      16 allocs/op
+BenchmarkLR20Output/n16777216/q4096-4     	      14	   2980037 ns/op	5629.87 MB/s	16778008 B/op	      72 allocs/op
+BenchmarkLR20Output/n16777216/q262144-4   	      22	   2377651 ns/op	7056.21 MB/s	16778008 B/op	      72 allocs/op
+BenchmarkLR20Acknowledgment/n262144-4     	   39625	      1038 ns/op	252641.48 MB/s	     528 B/op	       6 allocs/op
+BenchmarkLR20Acknowledgment/n2097152-4    	   12390	      3718 ns/op	564053.94 MB/s	     528 B/op	       6 allocs/op
+BenchmarkLR20Acknowledgment/n16777216-4   	    1749	     22524 ns/op	744848.01 MB/s	     528 B/op	       6 allocs/op
+PASS
+
+# lab-stock-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR20Output/n4096/q4096-4         	     903	     50699 ns/op	  80.79 MB/s	  262956 B/op	       9 allocs/op
+BenchmarkLR20Output/n4096/q262144-4       	     865	     54880 ns/op	  74.64 MB/s	  262945 B/op	       9 allocs/op
+BenchmarkLR20Output/n65536/q4096-4        	    1144	     41893 ns/op	1564.37 MB/s	  262940 B/op	       9 allocs/op
+BenchmarkLR20Output/n65536/q262144-4      	    1231	     37264 ns/op	1758.68 MB/s	  262940 B/op	       9 allocs/op
+BenchmarkLR20Output/n262143/q4096-4       	     909	     45677 ns/op	5739.01 MB/s	  262938 B/op	       9 allocs/op
+BenchmarkLR20Output/n262143/q262144-4     	     745	     54374 ns/op	4821.08 MB/s	  262940 B/op	       9 allocs/op
+BenchmarkLR20Output/n262145/q4096-4       	     450	    172064 ns/op	1523.53 MB/s	  525087 B/op	      10 allocs/op
+BenchmarkLR20Output/n262145/q262144-4     	     612	     81546 ns/op	3214.68 MB/s	  525083 B/op	      10 allocs/op
+BenchmarkLR20Output/n2097152/q4096-4      	     152	    299905 ns/op	6992.72 MB/s	 2097954 B/op	      16 allocs/op
+BenchmarkLR20Output/n2097152/q262144-4    	     136	    326192 ns/op	6429.20 MB/s	 2097954 B/op	      16 allocs/op
+BenchmarkLR20Output/n16777216/q4096-4     	      18	   2524668 ns/op	6645.32 MB/s	16778008 B/op	      72 allocs/op
+BenchmarkLR20Output/n16777216/q262144-4   	      22	   1942114 ns/op	8638.64 MB/s	16778018 B/op	      72 allocs/op
+BenchmarkLR20Acknowledgment/n262144-4     	   39538	      1141 ns/op	229676.46 MB/s	     528 B/op	       6 allocs/op
+BenchmarkLR20Acknowledgment/n2097152-4    	   11088	      3967 ns/op	528622.85 MB/s	     528 B/op	       6 allocs/op
+BenchmarkLR20Acknowledgment/n16777216-4   	    1836	     29376 ns/op	571127.30 MB/s	     529 B/op	       6 allocs/op
+PASS
+
+# lab-stock-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR20Output/n4096/q4096-4         	    1194	     41453 ns/op	  98.81 MB/s	  262945 B/op	       9 allocs/op
+BenchmarkLR20Output/n4096/q262144-4       	    1084	     40644 ns/op	 100.78 MB/s	  262940 B/op	       9 allocs/op
+BenchmarkLR20Output/n65536/q4096-4        	    1057	     37583 ns/op	1743.76 MB/s	  262940 B/op	       9 allocs/op
+BenchmarkLR20Output/n65536/q262144-4      	    1120	     38034 ns/op	1723.07 MB/s	  262940 B/op	       9 allocs/op
+BenchmarkLR20Output/n262143/q4096-4       	     889	     46215 ns/op	5672.24 MB/s	  262939 B/op	       9 allocs/op
+BenchmarkLR20Output/n262143/q262144-4     	     936	     44595 ns/op	5878.24 MB/s	  262940 B/op	       9 allocs/op
+BenchmarkLR20Output/n262145/q4096-4       	     493	     96271 ns/op	2723.00 MB/s	  525089 B/op	      10 allocs/op
+BenchmarkLR20Output/n262145/q262144-4     	     405	    107541 ns/op	2437.62 MB/s	  525097 B/op	      10 allocs/op
+BenchmarkLR20Output/n2097152/q4096-4      	     145	    347121 ns/op	6041.55 MB/s	 2097963 B/op	      16 allocs/op
+BenchmarkLR20Output/n2097152/q262144-4    	     110	    399860 ns/op	5244.72 MB/s	 2097959 B/op	      16 allocs/op
+BenchmarkLR20Output/n16777216/q4096-4     	      13	   2993282 ns/op	5604.96 MB/s	16778008 B/op	      72 allocs/op
+BenchmarkLR20Output/n16777216/q262144-4   	      18	   2369281 ns/op	7081.14 MB/s	16778072 B/op	      72 allocs/op
+BenchmarkLR20Acknowledgment/n262144-4     	   35234	      1215 ns/op	215731.87 MB/s	     528 B/op	       6 allocs/op
+BenchmarkLR20Acknowledgment/n2097152-4    	   12284	      3608 ns/op	581228.40 MB/s	     528 B/op	       6 allocs/op
+BenchmarkLR20Acknowledgment/n16777216-4   	    2248	     21000 ns/op	798925.13 MB/s	     528 B/op	       6 allocs/op
+PASS
+
+# lab-sized-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR20Output/n4096/q4096-4         	   14380	      4027 ns/op	1017.16 MB/s	    4920 B/op	       9 allocs/op
+BenchmarkLR20Output/n4096/q262144-4       	   19470	      2172 ns/op	1885.95 MB/s	    4920 B/op	       9 allocs/op
+BenchmarkLR20Output/n65536/q4096-4        	    3625	     12389 ns/op	5289.85 MB/s	   66361 B/op	       9 allocs/op
+BenchmarkLR20Output/n65536/q262144-4      	    3718	     12127 ns/op	5404.16 MB/s	   66361 B/op	       9 allocs/op
+BenchmarkLR20Output/n262143/q4096-4       	     955	     39920 ns/op	6566.70 MB/s	  262971 B/op	       9 allocs/op
+BenchmarkLR20Output/n262143/q262144-4     	     992	     46100 ns/op	5686.41 MB/s	  262970 B/op	       9 allocs/op
+BenchmarkLR20Output/n262145/q4096-4       	     926	     51862 ns/op	5054.64 MB/s	  262975 B/op	      10 allocs/op
+BenchmarkLR20Output/n262145/q262144-4     	     627	    131913 ns/op	1987.25 MB/s	  262974 B/op	      10 allocs/op
+BenchmarkLR20Output/n2097152/q4096-4      	      18	   2248512 ns/op	 932.68 MB/s	 2098002 B/op	      16 allocs/op
+BenchmarkLR20Output/n2097152/q262144-4    	     100	    640153 ns/op	3276.02 MB/s	 2097981 B/op	      16 allocs/op
+BenchmarkLR20Output/n16777216/q4096-4     	      10	   3958159 ns/op	4238.64 MB/s	16778121 B/op	      72 allocs/op
+BenchmarkLR20Output/n16777216/q262144-4   	       8	   4752794 ns/op	3529.97 MB/s	16778096 B/op	      72 allocs/op
+BenchmarkLR20Acknowledgment/n262144-4     	   35336	      1104 ns/op	237552.56 MB/s	     528 B/op	       6 allocs/op
+BenchmarkLR20Acknowledgment/n2097152-4    	   12463	      3509 ns/op	597569.81 MB/s	     528 B/op	       6 allocs/op
+BenchmarkLR20Acknowledgment/n16777216-4   	    1491	     30737 ns/op	545839.33 MB/s	     528 B/op	       6 allocs/op
+PASS
+
+# lab-sized-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR20Output/n4096/q4096-4         	   21410	      2316 ns/op	1768.40 MB/s	    4920 B/op	       9 allocs/op
+BenchmarkLR20Output/n4096/q262144-4       	   18984	      2401 ns/op	1705.87 MB/s	    4920 B/op	       9 allocs/op
+BenchmarkLR20Output/n65536/q4096-4        	    2811	     14501 ns/op	4519.39 MB/s	   66360 B/op	       9 allocs/op
+BenchmarkLR20Output/n65536/q262144-4      	    3620	     11920 ns/op	5498.00 MB/s	   66360 B/op	       9 allocs/op
+BenchmarkLR20Output/n262143/q4096-4       	     998	     44896 ns/op	5838.95 MB/s	  262971 B/op	       9 allocs/op
+BenchmarkLR20Output/n262143/q262144-4     	    1033	     44158 ns/op	5936.55 MB/s	  262970 B/op	       9 allocs/op
+BenchmarkLR20Output/n262145/q4096-4       	     936	     45678 ns/op	5738.99 MB/s	  262974 B/op	      10 allocs/op
+BenchmarkLR20Output/n262145/q262144-4     	    1054	     41636 ns/op	6296.13 MB/s	  262973 B/op	      10 allocs/op
+BenchmarkLR20Output/n2097152/q4096-4      	     132	    341606 ns/op	6139.09 MB/s	 2097989 B/op	      16 allocs/op
+BenchmarkLR20Output/n2097152/q262144-4    	     127	    356837 ns/op	5877.06 MB/s	 2097993 B/op	      16 allocs/op
+BenchmarkLR20Output/n16777216/q4096-4     	      20	   2111098 ns/op	7947.15 MB/s	16778040 B/op	      72 allocs/op
+BenchmarkLR20Output/n16777216/q262144-4   	      26	   2085527 ns/op	8044.59 MB/s	16778048 B/op	      72 allocs/op
+BenchmarkLR20Acknowledgment/n262144-4     	   35324	      1079 ns/op	242995.53 MB/s	     528 B/op	       6 allocs/op
+BenchmarkLR20Acknowledgment/n2097152-4    	   12400	      3511 ns/op	597317.41 MB/s	     528 B/op	       6 allocs/op
+BenchmarkLR20Acknowledgment/n16777216-4   	    1903	     22250 ns/op	754034.58 MB/s	     528 B/op	       6 allocs/op
+PASS
+
+# lab-sized-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR20Output/n4096/q4096-4         	   18910	      2369 ns/op	1729.24 MB/s	    4920 B/op	       9 allocs/op
+BenchmarkLR20Output/n4096/q262144-4       	   18934	      2280 ns/op	1796.78 MB/s	    4920 B/op	       9 allocs/op
+BenchmarkLR20Output/n65536/q4096-4        	    3788	     12104 ns/op	5414.29 MB/s	   66360 B/op	       9 allocs/op
+BenchmarkLR20Output/n65536/q262144-4      	    3447	     13005 ns/op	5039.15 MB/s	   66360 B/op	       9 allocs/op
+BenchmarkLR20Output/n262143/q4096-4       	     918	     44478 ns/op	5893.75 MB/s	  262971 B/op	       9 allocs/op
+BenchmarkLR20Output/n262143/q262144-4     	    1104	     40225 ns/op	6516.85 MB/s	  262971 B/op	       9 allocs/op
+BenchmarkLR20Output/n262145/q4096-4       	     904	     44689 ns/op	5866.01 MB/s	  262974 B/op	      10 allocs/op
+BenchmarkLR20Output/n262145/q262144-4     	     916	     45702 ns/op	5735.92 MB/s	  262974 B/op	      10 allocs/op
+BenchmarkLR20Output/n2097152/q4096-4      	     116	    349873 ns/op	5994.04 MB/s	 2097983 B/op	      16 allocs/op
+BenchmarkLR20Output/n2097152/q262144-4    	     100	    429676 ns/op	4880.77 MB/s	 2098002 B/op	      16 allocs/op
+BenchmarkLR20Output/n16777216/q4096-4     	      16	   2426849 ns/op	6913.17 MB/s	16778047 B/op	      72 allocs/op
+BenchmarkLR20Output/n16777216/q262144-4   	      22	   2311260 ns/op	7258.91 MB/s	16778040 B/op	      72 allocs/op
+BenchmarkLR20Acknowledgment/n262144-4     	   34266	      1549 ns/op	169196.84 MB/s	     528 B/op	       6 allocs/op
+BenchmarkLR20Acknowledgment/n2097152-4    	   12314	      3636 ns/op	576839.22 MB/s	     528 B/op	       6 allocs/op
+BenchmarkLR20Acknowledgment/n16777216-4   	    1972	     21248 ns/op	789596.96 MB/s	     528 B/op	       6 allocs/op
+PASS
+
+# lab-sized-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR20Output/n4096/q4096-4         	   16032	      2667 ns/op	1536.06 MB/s	    4920 B/op	       9 allocs/op
+BenchmarkLR20Output/n4096/q262144-4       	   16300	      2661 ns/op	1539.25 MB/s	    4920 B/op	       9 allocs/op
+BenchmarkLR20Output/n65536/q4096-4        	    2658	     16549 ns/op	3960.22 MB/s	   66360 B/op	       9 allocs/op
+BenchmarkLR20Output/n65536/q262144-4      	    3196	     13125 ns/op	4993.04 MB/s	   66360 B/op	       9 allocs/op
+BenchmarkLR20Output/n262143/q4096-4       	     901	     79603 ns/op	3293.11 MB/s	  262970 B/op	       9 allocs/op
+BenchmarkLR20Output/n262143/q262144-4     	     951	     52631 ns/op	4980.75 MB/s	  262972 B/op	       9 allocs/op
+BenchmarkLR20Output/n262145/q4096-4       	     850	     73854 ns/op	3549.49 MB/s	  262974 B/op	      10 allocs/op
+BenchmarkLR20Output/n262145/q262144-4     	     864	     53157 ns/op	4931.49 MB/s	  262972 B/op	      10 allocs/op
+BenchmarkLR20Output/n2097152/q4096-4      	     100	    386118 ns/op	5431.38 MB/s	 2098012 B/op	      16 allocs/op
+BenchmarkLR20Output/n2097152/q262144-4    	     100	    439374 ns/op	4773.04 MB/s	 2097999 B/op	      16 allocs/op
+BenchmarkLR20Output/n16777216/q4096-4     	      12	   3406923 ns/op	4924.45 MB/s	16778049 B/op	      72 allocs/op
+BenchmarkLR20Output/n16777216/q262144-4   	      25	   2269871 ns/op	7391.26 MB/s	16778104 B/op	      72 allocs/op
+BenchmarkLR20Acknowledgment/n262144-4     	   38737	      1042 ns/op	251572.89 MB/s	     528 B/op	       6 allocs/op
+BenchmarkLR20Acknowledgment/n2097152-4    	   13371	      3322 ns/op	631345.25 MB/s	     528 B/op	       6 allocs/op
+BenchmarkLR20Acknowledgment/n16777216-4   	    1696	     25382 ns/op	660987.61 MB/s	     528 B/op	       6 allocs/op
+PASS
+
+# lab-sized-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR20Output/n4096/q4096-4         	   18861	      2202 ns/op	1860.28 MB/s	    4920 B/op	       9 allocs/op
+BenchmarkLR20Output/n4096/q262144-4       	   20541	      2277 ns/op	1798.54 MB/s	    4920 B/op	       9 allocs/op
+BenchmarkLR20Output/n65536/q4096-4        	    3182	     12227 ns/op	5359.99 MB/s	   66361 B/op	       9 allocs/op
+BenchmarkLR20Output/n65536/q262144-4      	    3801	     11572 ns/op	5663.17 MB/s	   66360 B/op	       9 allocs/op
+BenchmarkLR20Output/n262143/q4096-4       	    1135	     56495 ns/op	4640.10 MB/s	  262970 B/op	       9 allocs/op
+BenchmarkLR20Output/n262143/q262144-4     	    1345	     38870 ns/op	6744.14 MB/s	  262970 B/op	       9 allocs/op
+BenchmarkLR20Output/n262145/q4096-4       	    1189	     39874 ns/op	6574.30 MB/s	  262972 B/op	      10 allocs/op
+BenchmarkLR20Output/n262145/q262144-4     	    1046	     42261 ns/op	6202.99 MB/s	  262976 B/op	      10 allocs/op
+BenchmarkLR20Output/n2097152/q4096-4      	     153	    304920 ns/op	6877.70 MB/s	 2097990 B/op	      16 allocs/op
+BenchmarkLR20Output/n2097152/q262144-4    	     142	    332624 ns/op	6304.88 MB/s	 2098001 B/op	      16 allocs/op
+BenchmarkLR20Output/n16777216/q4096-4     	      16	   2521272 ns/op	6654.27 MB/s	16778070 B/op	      72 allocs/op
+BenchmarkLR20Output/n16777216/q262144-4   	      12	   3322945 ns/op	5048.90 MB/s	16778058 B/op	      72 allocs/op
+BenchmarkLR20Acknowledgment/n262144-4     	   40742	       980.3 ns/op	267424.43 MB/s	     528 B/op	       6 allocs/op
+BenchmarkLR20Acknowledgment/n2097152-4    	   13639	      3199 ns/op	655665.28 MB/s	     528 B/op	       6 allocs/op
+BenchmarkLR20Acknowledgment/n16777216-4   	    2173	     23724 ns/op	707176.28 MB/s	     528 B/op	       6 allocs/op
+PASS
+
+# lab-reuse-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR20Output/n4096/q4096-4         	   14488	      2824 ns/op	1450.66 MB/s	    4920 B/op	       9 allocs/op
+BenchmarkLR20Output/n4096/q262144-4       	   18357	      2353 ns/op	1740.68 MB/s	    4920 B/op	       9 allocs/op
+BenchmarkLR20Output/n65536/q4096-4        	    2937	     14524 ns/op	4512.26 MB/s	   66360 B/op	       9 allocs/op
+BenchmarkLR20Output/n65536/q262144-4      	    3501	     15808 ns/op	4145.74 MB/s	   66360 B/op	       9 allocs/op
+BenchmarkLR20Output/n262143/q4096-4       	     799	     56076 ns/op	4674.77 MB/s	  262971 B/op	       9 allocs/op
+BenchmarkLR20Output/n262143/q262144-4     	     760	     72274 ns/op	3627.09 MB/s	  262972 B/op	       9 allocs/op
+BenchmarkLR20Output/n262145/q4096-4       	     633	     65844 ns/op	3981.33 MB/s	  262972 B/op	      10 allocs/op
+BenchmarkLR20Output/n262145/q262144-4     	    1056	     48017 ns/op	5459.42 MB/s	  262973 B/op	      10 allocs/op
+BenchmarkLR20Output/n2097152/q4096-4      	     100	    396073 ns/op	5294.87 MB/s	 1621041 B/op	      16 allocs/op
+BenchmarkLR20Output/n2097152/q262144-4    	     163	    323871 ns/op	6475.27 MB/s	 1649425 B/op	      16 allocs/op
+BenchmarkLR20Output/n16777216/q4096-4     	      12	   3323632 ns/op	5047.86 MB/s	11382416 B/op	      53 allocs/op
+BenchmarkLR20Output/n16777216/q262144-4   	      27	   2558325 ns/op	6557.89 MB/s	11836276 B/op	      55 allocs/op
+BenchmarkLR20Acknowledgment/n262144-4     	   42267	      1014 ns/op	258642.76 MB/s	     528 B/op	       6 allocs/op
+BenchmarkLR20Acknowledgment/n2097152-4    	   12640	      3607 ns/op	581455.32 MB/s	     528 B/op	       6 allocs/op
+BenchmarkLR20Acknowledgment/n16777216-4   	    1712	     24107 ns/op	695942.35 MB/s	     528 B/op	       6 allocs/op
+PASS
+
+# lab-reuse-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR20Output/n4096/q4096-4         	   21321	      2104 ns/op	1946.59 MB/s	    4920 B/op	       9 allocs/op
+BenchmarkLR20Output/n4096/q262144-4       	   18774	      2335 ns/op	1754.14 MB/s	    4920 B/op	       9 allocs/op
+BenchmarkLR20Output/n65536/q4096-4        	    3338	     13533 ns/op	4842.60 MB/s	   66360 B/op	       9 allocs/op
+BenchmarkLR20Output/n65536/q262144-4      	    3342	     15612 ns/op	4197.89 MB/s	   66361 B/op	       9 allocs/op
+BenchmarkLR20Output/n262143/q4096-4       	    1209	     39239 ns/op	6680.71 MB/s	  262970 B/op	       9 allocs/op
+BenchmarkLR20Output/n262143/q262144-4     	    1071	     41395 ns/op	6332.76 MB/s	  262969 B/op	       9 allocs/op
+BenchmarkLR20Output/n262145/q4096-4       	     967	     46102 ns/op	5686.20 MB/s	  262972 B/op	      10 allocs/op
+BenchmarkLR20Output/n262145/q262144-4     	     954	     44864 ns/op	5843.13 MB/s	  262972 B/op	      10 allocs/op
+BenchmarkLR20Output/n2097152/q4096-4      	     145	    300012 ns/op	6990.23 MB/s	 1619026 B/op	      16 allocs/op
+BenchmarkLR20Output/n2097152/q262144-4    	     163	    293541 ns/op	7144.32 MB/s	 1604391 B/op	      16 allocs/op
+BenchmarkLR20Output/n16777216/q4096-4     	      24	   1809176 ns/op	9273.40 MB/s	12223448 B/op	      56 allocs/op
+BenchmarkLR20Output/n16777216/q262144-4   	      34	   1713770 ns/op	9789.65 MB/s	12321734 B/op	      57 allocs/op
+BenchmarkLR20Acknowledgment/n262144-4     	   36939	      1116 ns/op	234879.94 MB/s	     528 B/op	       6 allocs/op
+BenchmarkLR20Acknowledgment/n2097152-4    	   14359	      3203 ns/op	654833.65 MB/s	     528 B/op	       6 allocs/op
+BenchmarkLR20Acknowledgment/n16777216-4   	    1892	     21260 ns/op	789157.26 MB/s	     528 B/op	       6 allocs/op
+PASS
+
+# lab-reuse-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR20Output/n4096/q4096-4         	   15567	      2770 ns/op	1478.88 MB/s	    4920 B/op	       9 allocs/op
+BenchmarkLR20Output/n4096/q262144-4       	   17061	      2644 ns/op	1549.46 MB/s	    4920 B/op	       9 allocs/op
+BenchmarkLR20Output/n65536/q4096-4        	     603	    128496 ns/op	 510.02 MB/s	   66363 B/op	       9 allocs/op
+BenchmarkLR20Output/n65536/q262144-4      	    1798	     23301 ns/op	2812.57 MB/s	   66360 B/op	       9 allocs/op
+BenchmarkLR20Output/n262143/q4096-4       	     698	     60483 ns/op	4334.14 MB/s	  262969 B/op	       9 allocs/op
+BenchmarkLR20Output/n262143/q262144-4     	     744	     55261 ns/op	4743.69 MB/s	  262972 B/op	       9 allocs/op
+BenchmarkLR20Output/n262145/q4096-4       	     723	     88978 ns/op	2946.18 MB/s	  262975 B/op	      10 allocs/op
+BenchmarkLR20Output/n262145/q262144-4     	     499	     84674 ns/op	3095.93 MB/s	  262971 B/op	      10 allocs/op
+BenchmarkLR20Output/n2097152/q4096-4      	     147	    298255 ns/op	7031.41 MB/s	 1630907 B/op	      16 allocs/op
+BenchmarkLR20Output/n2097152/q262144-4    	     180	    241827 ns/op	8672.12 MB/s	 1646659 B/op	      16 allocs/op
+BenchmarkLR20Output/n16777216/q4096-4     	      21	   1931159 ns/op	8687.64 MB/s	12296767 B/op	      56 allocs/op
+BenchmarkLR20Output/n16777216/q262144-4   	      33	   1743057 ns/op	9625.17 MB/s	12170806 B/op	      56 allocs/op
+BenchmarkLR20Acknowledgment/n262144-4     	   36795	      1178 ns/op	222530.94 MB/s	     528 B/op	       6 allocs/op
+BenchmarkLR20Acknowledgment/n2097152-4    	   13996	      3248 ns/op	645654.40 MB/s	     528 B/op	       6 allocs/op
+BenchmarkLR20Acknowledgment/n16777216-4   	    2196	     21753 ns/op	771273.32 MB/s	     528 B/op	       6 allocs/op
+PASS
+
+# lab-reuse-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR20Output/n4096/q4096-4         	   16542	      8406 ns/op	 487.28 MB/s	    4920 B/op	       9 allocs/op
+BenchmarkLR20Output/n4096/q262144-4       	   10000	      6793 ns/op	 602.94 MB/s	    4920 B/op	       9 allocs/op
+BenchmarkLR20Output/n65536/q4096-4        	    2175	     20099 ns/op	3260.65 MB/s	   66363 B/op	       9 allocs/op
+BenchmarkLR20Output/n65536/q262144-4      	    2324	     19405 ns/op	3377.28 MB/s	   66361 B/op	       9 allocs/op
+BenchmarkLR20Output/n262143/q4096-4       	     740	     69714 ns/op	3760.29 MB/s	  262969 B/op	       9 allocs/op
+BenchmarkLR20Output/n262143/q262144-4     	     802	     48353 ns/op	5421.45 MB/s	  262970 B/op	       9 allocs/op
+BenchmarkLR20Output/n262145/q4096-4       	     934	     49889 ns/op	5254.56 MB/s	  262972 B/op	      10 allocs/op
+BenchmarkLR20Output/n262145/q262144-4     	     962	     45688 ns/op	5737.70 MB/s	  262973 B/op	      10 allocs/op
+BenchmarkLR20Output/n2097152/q4096-4      	     114	    367188 ns/op	5711.39 MB/s	 1642815 B/op	      16 allocs/op
+BenchmarkLR20Output/n2097152/q262144-4    	     134	    342427 ns/op	6124.37 MB/s	 1624694 B/op	      16 allocs/op
+BenchmarkLR20Output/n16777216/q4096-4     	      21	   1844866 ns/op	9094.00 MB/s	12221891 B/op	      56 allocs/op
+BenchmarkLR20Output/n16777216/q262144-4   	      30	   1582249 ns/op	10603.40 MB/s	12208159 B/op	      56 allocs/op
+BenchmarkLR20Acknowledgment/n262144-4     	   38155	      1086 ns/op	241486.43 MB/s	     528 B/op	       6 allocs/op
+BenchmarkLR20Acknowledgment/n2097152-4    	   13170	      3432 ns/op	610981.75 MB/s	     528 B/op	       6 allocs/op
+BenchmarkLR20Acknowledgment/n16777216-4   	    1843	     20787 ns/op	807110.86 MB/s	     528 B/op	       6 allocs/op
+PASS
+
+# lab-reuse-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR20Output/n4096/q4096-4         	   19845	      2276 ns/op	1799.95 MB/s	    4920 B/op	       9 allocs/op
+BenchmarkLR20Output/n4096/q262144-4       	   14551	      3050 ns/op	1342.77 MB/s	    4920 B/op	       9 allocs/op
+BenchmarkLR20Output/n65536/q4096-4        	    2754	     15536 ns/op	4218.38 MB/s	   66360 B/op	       9 allocs/op
+BenchmarkLR20Output/n65536/q262144-4      	    3204	     14485 ns/op	4524.55 MB/s	   66360 B/op	       9 allocs/op
+BenchmarkLR20Output/n262143/q4096-4       	     889	     46243 ns/op	5668.82 MB/s	  262969 B/op	       9 allocs/op
+BenchmarkLR20Output/n262143/q262144-4     	    1102	     43391 ns/op	6041.38 MB/s	  262973 B/op	       9 allocs/op
+BenchmarkLR20Output/n262145/q4096-4       	     921	     46335 ns/op	5657.63 MB/s	  262973 B/op	      10 allocs/op
+BenchmarkLR20Output/n262145/q262144-4     	    1098	     44783 ns/op	5853.73 MB/s	  262972 B/op	      10 allocs/op
+BenchmarkLR20Output/n2097152/q4096-4      	     150	    308666 ns/op	6794.25 MB/s	 1617522 B/op	      16 allocs/op
+BenchmarkLR20Output/n2097152/q262144-4    	     100	    406572 ns/op	5158.13 MB/s	 1571207 B/op	      16 allocs/op
+BenchmarkLR20Output/n16777216/q4096-4     	      12	   3380028 ns/op	4963.63 MB/s	11644532 B/op	      54 allocs/op
+BenchmarkLR20Output/n16777216/q262144-4   	      25	  11710856 ns/op	1432.62 MB/s	 9930988 B/op	      48 allocs/op
+BenchmarkLR20Acknowledgment/n262144-4     	   38533	      1055 ns/op	248366.55 MB/s	     528 B/op	       6 allocs/op
+BenchmarkLR20Acknowledgment/n2097152-4    	   14898	      3090 ns/op	678667.51 MB/s	     528 B/op	       6 allocs/op
+BenchmarkLR20Acknowledgment/n16777216-4   	    2204	     22381 ns/op	749622.02 MB/s	     528 B/op	       6 allocs/op
+PASS
+
+# lab-reuse2-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR20Output/n4096/q4096-4         	   19172	      2283 ns/op	1793.92 MB/s	    4920 B/op	       9 allocs/op
+BenchmarkLR20Output/n4096/q262144-4       	   22686	      2071 ns/op	1977.84 MB/s	    4920 B/op	       9 allocs/op
+BenchmarkLR20Output/n65536/q4096-4        	    3562	     11571 ns/op	5663.95 MB/s	   66361 B/op	       9 allocs/op
+BenchmarkLR20Output/n65536/q262144-4      	    3362	     12140 ns/op	5398.22 MB/s	   66362 B/op	       9 allocs/op
+BenchmarkLR20Output/n262143/q4096-4       	    1119	     40998 ns/op	6394.05 MB/s	  262971 B/op	       9 allocs/op
+BenchmarkLR20Output/n262143/q262144-4     	     954	     44093 ns/op	5945.21 MB/s	  262971 B/op	       9 allocs/op
+BenchmarkLR20Output/n262145/q4096-4       	    1009	     61718 ns/op	4247.48 MB/s	  262974 B/op	      10 allocs/op
+BenchmarkLR20Output/n262145/q262144-4     	     774	     77105 ns/op	3399.84 MB/s	  262974 B/op	      10 allocs/op
+BenchmarkLR20Output/n2097152/q4096-4      	     159	    349694 ns/op	5997.10 MB/s	 1407338 B/op	      15 allocs/op
+BenchmarkLR20Output/n2097152/q262144-4    	     176	    251228 ns/op	8347.61 MB/s	 1424912 B/op	      15 allocs/op
+BenchmarkLR20Output/n16777216/q4096-4     	      19	   2226739 ns/op	7534.43 MB/s	 8637964 B/op	      43 allocs/op
+BenchmarkLR20Output/n16777216/q262144-4   	      32	   1677442 ns/op	10001.66 MB/s	 8750040 B/op	      43 allocs/op
+BenchmarkLR20Acknowledgment/n262144-4     	   40965	      1056 ns/op	248199.85 MB/s	     528 B/op	       6 allocs/op
+BenchmarkLR20Acknowledgment/n2097152-4    	   10000	      3954 ns/op	530452.88 MB/s	     528 B/op	       6 allocs/op
+BenchmarkLR20Acknowledgment/n16777216-4   	    1618	     28001 ns/op	599155.43 MB/s	     528 B/op	       6 allocs/op
+PASS
+
+# lab-reuse2-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR20Output/n4096/q4096-4         	   15632	      2576 ns/op	1589.97 MB/s	    4920 B/op	       9 allocs/op
+BenchmarkLR20Output/n4096/q262144-4       	   19746	      2375 ns/op	1724.81 MB/s	    4920 B/op	       9 allocs/op
+BenchmarkLR20Output/n65536/q4096-4        	    3290	     13372 ns/op	4900.90 MB/s	   66360 B/op	       9 allocs/op
+BenchmarkLR20Output/n65536/q262144-4      	    2714	     15995 ns/op	4097.35 MB/s	   66360 B/op	       9 allocs/op
+BenchmarkLR20Output/n262143/q4096-4       	     796	     76556 ns/op	3424.19 MB/s	  262972 B/op	       9 allocs/op
+BenchmarkLR20Output/n262143/q262144-4     	    1107	     42848 ns/op	6118.05 MB/s	  262973 B/op	       9 allocs/op
+BenchmarkLR20Output/n262145/q4096-4       	     766	     51794 ns/op	5061.34 MB/s	  262976 B/op	      10 allocs/op
+BenchmarkLR20Output/n262145/q262144-4     	     849	     48851 ns/op	5366.25 MB/s	  262974 B/op	      10 allocs/op
+BenchmarkLR20Output/n2097152/q4096-4      	     165	    262277 ns/op	7995.94 MB/s	 1400682 B/op	      15 allocs/op
+BenchmarkLR20Output/n2097152/q262144-4    	     157	    300560 ns/op	6977.49 MB/s	 1358468 B/op	      15 allocs/op
+BenchmarkLR20Output/n16777216/q4096-4     	      24	   1765679 ns/op	9501.85 MB/s	 8750040 B/op	      43 allocs/op
+BenchmarkLR20Output/n16777216/q262144-4   	      31	   2537576 ns/op	6611.51 MB/s	 8761674 B/op	      43 allocs/op
+BenchmarkLR20Acknowledgment/n262144-4     	   36986	      1145 ns/op	228874.12 MB/s	     528 B/op	       6 allocs/op
+BenchmarkLR20Acknowledgment/n2097152-4    	   11128	      3911 ns/op	536266.93 MB/s	     528 B/op	       6 allocs/op
+BenchmarkLR20Acknowledgment/n16777216-4   	    2024	     22200 ns/op	755727.47 MB/s	     528 B/op	       6 allocs/op
+PASS
+
+# lab-reuse2-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR20Output/n4096/q4096-4         	   20506	      2264 ns/op	1809.36 MB/s	    4920 B/op	       9 allocs/op
+BenchmarkLR20Output/n4096/q262144-4       	   23732	      1967 ns/op	2081.84 MB/s	    4920 B/op	       9 allocs/op
+BenchmarkLR20Output/n65536/q4096-4        	    3709	     12307 ns/op	5325.19 MB/s	   66360 B/op	       9 allocs/op
+BenchmarkLR20Output/n65536/q262144-4      	    3484	     13095 ns/op	5004.61 MB/s	   66361 B/op	       9 allocs/op
+BenchmarkLR20Output/n262143/q4096-4       	     696	     58791 ns/op	4458.87 MB/s	  262968 B/op	       9 allocs/op
+BenchmarkLR20Output/n262143/q262144-4     	    1098	     39155 ns/op	6694.92 MB/s	  262970 B/op	       9 allocs/op
+BenchmarkLR20Output/n262145/q4096-4       	    1024	     43165 ns/op	6073.16 MB/s	  262973 B/op	      10 allocs/op
+BenchmarkLR20Output/n262145/q262144-4     	     852	     49164 ns/op	5332.03 MB/s	  262974 B/op	      10 allocs/op
+BenchmarkLR20Output/n2097152/q4096-4      	     174	    248164 ns/op	8450.65 MB/s	 1415664 B/op	      15 allocs/op
+BenchmarkLR20Output/n2097152/q262144-4    	     169	    245570 ns/op	8539.92 MB/s	 1404780 B/op	      15 allocs/op
+BenchmarkLR20Output/n16777216/q4096-4     	      22	   1804901 ns/op	9295.37 MB/s	 8580242 B/op	      42 allocs/op
+BenchmarkLR20Output/n16777216/q262144-4   	      30	   1613260 ns/op	10399.58 MB/s	 8852716 B/op	      43 allocs/op
+BenchmarkLR20Acknowledgment/n262144-4     	   39576	      1009 ns/op	259771.25 MB/s	     528 B/op	       6 allocs/op
+BenchmarkLR20Acknowledgment/n2097152-4    	   13914	      3221 ns/op	651176.84 MB/s	     528 B/op	       6 allocs/op
+BenchmarkLR20Acknowledgment/n16777216-4   	    2296	     20758 ns/op	808237.10 MB/s	     528 B/op	       6 allocs/op
+PASS
+
+# lab-reuse2-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR20Output/n4096/q4096-4         	   22255	      1921 ns/op	2132.74 MB/s	    4920 B/op	       9 allocs/op
+BenchmarkLR20Output/n4096/q262144-4       	   21408	      2278 ns/op	1797.68 MB/s	    4920 B/op	       9 allocs/op
+BenchmarkLR20Output/n65536/q4096-4        	    2846	     13482 ns/op	4861.04 MB/s	   66360 B/op	       9 allocs/op
+BenchmarkLR20Output/n65536/q262144-4      	    3970	     11794 ns/op	5556.52 MB/s	   66362 B/op	       9 allocs/op
+BenchmarkLR20Output/n262143/q4096-4       	     986	     44906 ns/op	5837.66 MB/s	  262970 B/op	       9 allocs/op
+BenchmarkLR20Output/n262143/q262144-4     	     969	     45843 ns/op	5718.26 MB/s	  262973 B/op	       9 allocs/op
+BenchmarkLR20Output/n262145/q4096-4       	    1021	     43597 ns/op	6012.90 MB/s	  262972 B/op	      10 allocs/op
+BenchmarkLR20Output/n262145/q262144-4     	    1077	     44616 ns/op	5875.55 MB/s	  262972 B/op	      10 allocs/op
+BenchmarkLR20Output/n2097152/q4096-4      	     157	    272007 ns/op	7709.91 MB/s	 1410223 B/op	      15 allocs/op
+BenchmarkLR20Output/n2097152/q262144-4    	     154	    273726 ns/op	7661.50 MB/s	 1410434 B/op	      15 allocs/op
+BenchmarkLR20Output/n16777216/q4096-4     	      14	   2737396 ns/op	6128.90 MB/s	 8614286 B/op	      42 allocs/op
+BenchmarkLR20Output/n16777216/q262144-4   	      28	   1801094 ns/op	9315.01 MB/s	 8530026 B/op	      42 allocs/op
+BenchmarkLR20Acknowledgment/n262144-4     	   42318	      1081 ns/op	242427.25 MB/s	     528 B/op	       6 allocs/op
+BenchmarkLR20Acknowledgment/n2097152-4    	   10000	      3887 ns/op	539489.15 MB/s	     528 B/op	       6 allocs/op
+BenchmarkLR20Acknowledgment/n16777216-4   	    2084	     21138 ns/op	793699.96 MB/s	     528 B/op	       6 allocs/op
+PASS
+
+# lab-reuse2-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR20Output/n4096/q4096-4         	   21596	      2081 ns/op	1968.26 MB/s	    4920 B/op	       9 allocs/op
+BenchmarkLR20Output/n4096/q262144-4       	   21064	      2074 ns/op	1975.16 MB/s	    4920 B/op	       9 allocs/op
+BenchmarkLR20Output/n65536/q4096-4        	    3602	     11273 ns/op	5813.72 MB/s	   66361 B/op	       9 allocs/op
+BenchmarkLR20Output/n65536/q262144-4      	    2355	     17634 ns/op	3716.47 MB/s	   66361 B/op	       9 allocs/op
+BenchmarkLR20Output/n262143/q4096-4       	     992	     39261 ns/op	6676.97 MB/s	  262970 B/op	       9 allocs/op
+BenchmarkLR20Output/n262143/q262144-4     	    1024	     44032 ns/op	5953.50 MB/s	  262970 B/op	       9 allocs/op
+BenchmarkLR20Output/n262145/q4096-4       	    1036	     42753 ns/op	6131.64 MB/s	  262975 B/op	      10 allocs/op
+BenchmarkLR20Output/n262145/q262144-4     	     934	     49865 ns/op	5257.08 MB/s	  262977 B/op	      10 allocs/op
+BenchmarkLR20Output/n2097152/q4096-4      	     103	    391653 ns/op	5354.62 MB/s	 1367713 B/op	      15 allocs/op
+BenchmarkLR20Output/n2097152/q262144-4    	     148	    298731 ns/op	7020.19 MB/s	 1347133 B/op	      15 allocs/op
+BenchmarkLR20Output/n16777216/q4096-4     	      24	   2355030 ns/op	7123.99 MB/s	 9077762 B/op	      45 allocs/op
+BenchmarkLR20Output/n16777216/q262144-4   	      25	   1722534 ns/op	9739.85 MB/s	 8578340 B/op	      42 allocs/op
+BenchmarkLR20Acknowledgment/n262144-4     	   37228	      1118 ns/op	234545.21 MB/s	     528 B/op	       6 allocs/op
+BenchmarkLR20Acknowledgment/n2097152-4    	   12862	      3560 ns/op	589073.14 MB/s	     528 B/op	       6 allocs/op
+BenchmarkLR20Acknowledgment/n16777216-4   	    2188	     21908 ns/op	765808.53 MB/s	     528 B/op	       6 allocs/op
+PASS
