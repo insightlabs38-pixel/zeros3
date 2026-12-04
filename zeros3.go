@@ -95,55 +95,55 @@ import (
 //    774    Content-addressed chunk storage (CAS)
 //    2656    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
 //    10340    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    12550    Small-object segments (inline manifests, store level 11)
-//    13832    Manifests (immutable, JSON)
-//    14855    Visibility journal (append-only, checksummed)
-//    16975    Store: format, namespace, and object CRUD
-//    17698    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    22318    Version history/restore, history pruning, ListObjectsV2
-//    22928    SigV4 authentication (header and presigned-URL)
-//    23999    Request payload checksums and S3-shaped XML error/response types
-//    24462    HTTP routing and S3 operation handlers
-//    25142    Conditional operations (PUT/GET/HEAD preconditions)
-//    26309    CopyObject
-//    26611    Multipart upload
-//    28067    Stats and reachability scanning
-//    29723    Verify
-//    29939    Store locking and safe offline GC
-//    30253    Offline compaction (`zeros3 compact`)
-//    31701    Pack reclamation and repacking (`zeros3 repack`)
-//    32697    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    33157    Online maintenance: epochs, pins, live GC and repack (B4)
-//    35245    Online placement and remote lifecycle (DF31)
-//    35513    Optimization scheduling: dirty families, bounded slices (DF27)
-//    35940    Physical tiers: status and pack movement (`zeros3 tier`)
-//    36453    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    37619    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    40736    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    41647    Delta sync client, credentials, and parallel transfer
-//    44899    Bulk logical-chunk transport (v2)
-//    45811    Recursive directory sync
-//    46116    Remote replication (`zeros3 replicate`)
-//    47227    Peer-assisted corruption repair (`zeros3 repair`)
-//    47929    Namespace (prefix/bucket) replication
-//    49936    Copy-on-write namespace fork (`zeros3 fork`)
-//    50144    Snapshots and restore
-//    51636    Structural diff and inspect (introspection)
-//    54007    Portable snapshot bundles (`zeros3 bundle`)
-//    55248    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    56120    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    75334    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    86074    Global representation-graph optimization: closure cost, search, transitions (B6)
-//    92406    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//    93181    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//    94313    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//    95481    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//    96425    Verified decoded-window cache (B9)
-//    98711    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//    100001    Windowed and estimated similarity deltas (extracted dcore)
-//    102033    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//    110113    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//    116385    CLI dispatch, HTTP server/startup, and main
+//    12552    Small-object segments (inline manifests, store level 11)
+//    13834    Manifests (immutable, JSON)
+//    14857    Visibility journal (append-only, checksummed)
+//    16977    Store: format, namespace, and object CRUD
+//    17700    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    22320    Version history/restore, history pruning, ListObjectsV2
+//    22930    SigV4 authentication (header and presigned-URL)
+//    24001    Request payload checksums and S3-shaped XML error/response types
+//    24464    HTTP routing and S3 operation handlers
+//    25144    Conditional operations (PUT/GET/HEAD preconditions)
+//    26311    CopyObject
+//    26613    Multipart upload
+//    28069    Stats and reachability scanning
+//    29725    Verify
+//    29941    Store locking and safe offline GC
+//    30255    Offline compaction (`zeros3 compact`)
+//    31791    Pack reclamation and repacking (`zeros3 repack`)
+//    32787    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    33247    Online maintenance: epochs, pins, live GC and repack (B4)
+//    35335    Online placement and remote lifecycle (DF31)
+//    35603    Optimization scheduling: dirty families, bounded slices (DF27)
+//    36030    Physical tiers: status and pack movement (`zeros3 tier`)
+//    36543    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    37709    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    40826    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    41737    Delta sync client, credentials, and parallel transfer
+//    44989    Bulk logical-chunk transport (v2)
+//    45901    Recursive directory sync
+//    46206    Remote replication (`zeros3 replicate`)
+//    47317    Peer-assisted corruption repair (`zeros3 repair`)
+//    48019    Namespace (prefix/bucket) replication
+//    50026    Copy-on-write namespace fork (`zeros3 fork`)
+//    50234    Snapshots and restore
+//    51726    Structural diff and inspect (introspection)
+//    54097    Portable snapshot bundles (`zeros3 bundle`)
+//    55338    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    56210    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    75424    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    86164    Global representation-graph optimization: closure cost, search, transitions (B6)
+//    92496    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//    93271    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//    94403    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//    95571    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//    96515    Verified decoded-window cache (B9)
+//    98801    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//    100091    Windowed and estimated similarity deltas (extracted dcore)
+//    102123    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//    110203    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//    116475    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -11950,10 +11950,12 @@ type packCompressor struct {
 	blk      *packDict
 	prefix   []byte // caller-selected context for a preset trial
 	preset   bool   // the selected pack has paid for the preset
-	pbuf     packCompressorBuf
-	dfw      *flate.Writer // primed with dfor's dictionary
-	dfor     *packDict
-	bbuf     []byte
+	// noAutoPreset disables the small-record context (DF35) without a prefix.
+	noAutoPreset bool
+	pbuf         packCompressorBuf
+	dfw          *flate.Writer // primed with dfor's dictionary
+	dfor         *packDict
+	bbuf         []byte
 	// native writes restartable LZRC records (codec 6) of 1<<blockLog blocks,
 	// primed with blk when it is an LZRC dictionary (cold packs, DF23).
 	native bool
@@ -31097,12 +31099,17 @@ func (s *Store) stagePackWithin(t tier, batch []compactCandidate, read func([32]
 		if comp.native {
 			comp.blk = stageNativeDict(b, batch, read)
 		}
+		var preset *packDict
 		if len(comp.prefix) > 0 {
-			comp.blk = choosePackPreset(batch, read, comp)
-			if comp.blk != nil {
-				comp.preset = true
-				b.addEncoded(comp.blk.sha, len(comp.blk.data), comp.blk.data, packCodecPresetDict)
-			}
+			preset = choosePackPreset(batch, read, comp)
+		} else if comp.blockLog == 0 && !comp.native && !comp.noAutoPreset {
+			preset = chooseSmallRecordContext(batch, read, comp)
+		}
+		if preset != nil {
+			comp.blk, comp.preset = preset, true
+			b.addEncoded(preset.sha, len(preset.data), preset.data, packCodecPresetDict)
+		} else if !comp.native {
+			comp.blk = nil
 		}
 		if comp.blk == nil && comp.blockLog > 0 && !comp.native {
 			comp.blk = stagePackDict(b, batch, read)
@@ -31139,6 +31146,15 @@ func (s *Store) stagePackWithin(t tier, batch []compactCandidate, read func([32]
 		b.Abort()
 		return "", nil, errMaintStageBudget
 	}
+	if comp != nil && comp.preset && !comp.noAutoPreset && !slices.ContainsFunc(b.entries, func(e packEntry) bool { return e.codec == packCodecPreset }) {
+		// The context paid on its sample but no staged record used it (a
+		// skipped record): a preset pack needs a member, so stage it without.
+		b.Abort()
+		saved := comp.noAutoPreset
+		comp.noAutoPreset, comp.prefix = true, nil
+		defer func(prefix []byte) { comp.noAutoPreset, comp.prefix = saved, prefix }(comp.prefix)
+		return s.stagePackWithin(t, batch, read, skip, comp, stageBytes, checkpoint, bodyHash)
+	}
 	if comp != nil && comp.blk != nil {
 		if b.Records() == 1 {
 			b.Abort() // nothing but the dictionary
@@ -31164,6 +31180,80 @@ func (s *Store) stagePackWithin(t tier, batch []compactCandidate, read func([32]
 		*bodyHash = b.sum
 	}
 	return path, entries, err
+}
+
+// Small-record pack context (DF35): small records (manifests, small files) gain
+// little from independent DEFLATE, which starts every record from an empty
+// window. Without an explicit context, maintenance selects one by COVER from
+// half of the batch's small records (split by digest) and keeps it only when its
+// savings on the other half, scaled to the batch, repay both stored copies with a
+// quarter to spare; the pack then uses the
+// existing pack-local preset layout (codecs 4 and 5, feature packlocaldict).
+const (
+	smallContextMinRecords = 64  // small records a batch needs before a context is tried
+	smallContextSample     = 256 // records the context is selected from
+	smallContextPrice      = 512 // held-out records it is priced on
+	// smallContextBytes bounds the context: DEFLATE primes its whole window per
+	// record, and 16 KiB kept every byte 32 KiB saved on DF35's dev panels at
+	// 60% of the maintenance CPU.
+	smallContextBytes = 16 << 10
+)
+
+func chooseSmallRecordContext(batch []compactCandidate, read func([32]byte) ([]byte, error), comp *packCompressor) *packDict {
+	small := make([]compactCandidate, 0, len(batch))
+	for _, c := range batch {
+		if c.size > 0 && c.size <= packPresetMaxRecord {
+			small = append(small, c)
+		}
+	}
+	if len(small) < smallContextMinRecords {
+		return nil
+	}
+	// Split by digest, not position: batches interleave kinds (a chunk, its manifest).
+	train, held := make([]compactCandidate, 0, len(small)/2+1), make([]compactCandidate, 0, len(small)/2+1)
+	for _, c := range small {
+		if c.sum[31]&1 == 0 {
+			train = append(train, c)
+		} else {
+			held = append(held, c)
+		}
+	}
+	sample := func(from []compactCandidate, k int) [][]byte {
+		k = min(k, len(from))
+		out := make([][]byte, 0, k)
+		for i := range k {
+			if data, err := read(from[i*len(from)/k].sum); err == nil {
+				out = append(out, data)
+			}
+		}
+		return out
+	}
+	data := coverPackDict(sample(train, smallContextSample), smallContextBytes)
+	if data == nil {
+		return nil
+	}
+	copied := append([]byte(packDictCopyMagic), data...)
+	d := &packDict{sha: sha256.Sum256(data), copySHA: sha256.Sum256(copied), data: data}
+	if slices.ContainsFunc(batch, func(c compactCandidate) bool { return c.sum == d.sha || c.sum == d.copySHA }) {
+		return nil // a pack names each digest once
+	}
+	plains := sample(held, smallContextPrice)
+	comp.blk = d
+	saved := 0
+	for _, p := range plains {
+		incumbent, _ := comp.encodeIndependent(p)
+		if offered := comp.encodePreset(p, len(incumbent)); offered != nil {
+			saved += len(incumbent) - len(offered)
+		}
+	}
+	comp.blk = nil
+	// The held-out records are an unbiased sample of the batch's small records;
+	// the estimate must repay both stored copies with a quarter to spare.
+	cost := int64(len(data) + len(copied) + 2*packRecordBytes)
+	if len(plains) == 0 || int64(saved)*int64(len(small))*4 <= 5*cost*int64(len(plains)) {
+		return nil
+	}
+	return d
 }
 
 func choosePackPreset(batch []compactCandidate, read func([32]byte) ([]byte, error), comp *packCompressor) *packDict {

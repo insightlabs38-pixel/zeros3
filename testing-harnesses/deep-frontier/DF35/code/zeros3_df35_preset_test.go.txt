@@ -1,0 +1,49 @@
+//go:build f16cost
+
+package main
+
+import (
+	"os"
+	"testing"
+)
+
+// df35Preset samples manifests (F16_PRESET contains "m") and small objects
+// ("c") of the store and selects a COVER context of up to 32 KiB.
+func df35Preset(t *testing.T, dir, lane string, puts []f16Put) []byte {
+	mode := os.Getenv("F16_PRESET")
+	s := f16Open(t, dir, lane, false)
+	defer s.Close()
+	var recs [][]byte
+	seen := map[string]bool{}
+	for i, p := range puts {
+		if seen[p.key] || i%2 == 1 {
+			continue
+		}
+		seen[p.key] = true
+		hist, cur, err := s.ListVersions("b", p.key)
+		if err != nil || cur == nil {
+			continue
+		}
+		_ = hist
+		if containsRune(mode, 'm') {
+			if b, err := s.loadManifestBytes(cur.manifestUUID, cur.manifestSHA256); err == nil {
+				recs = append(recs, b)
+			}
+		}
+		if containsRune(mode, 'c') && cur.size <= packPresetMaxRecord {
+			if _, b, err := s.GetObject("b", p.key); err == nil {
+				recs = append(recs, b)
+			}
+		}
+	}
+	return coverPackDict(recs, packDictMaxBytes)
+}
+
+func containsRune(s string, r rune) bool {
+	for _, x := range s {
+		if x == r {
+			return true
+		}
+	}
+	return false
+}
