@@ -1,7 +1,7 @@
 # ZeroS3 Dot research state
 
-- Status: READY LR17, then MA28. No lease open.
-- Last completed: MA27, operator paths, fixed-proof bundle/migration improvements and alternative chunk dedup; immutable DF33 0905867a182544959692acbef8fc6bce9179aab8.
-- Upstream read-only: DF33 closed EFFECTIVE at 9fc385045f5b954d3e990c5c774d210deb470823, same engine. Duet 4e8644d F19 negative; main unchanged.
-- Next: study bounded exact digest inventories, density changes and high-overlap data movement in LR17, or broaden if primary evidence points elsewhere. Remap MA28 before implementing.
+- Status: ACTIVE LR17, bounded exact digest inventories.
+- Run LR17/18b7cc59f7fce419, opened 2026-12-04T10:40:45+00:00, expires 2026-12-04T11:25:45+00:00. Last completed: MA27 5f67ccec2b14422ea286000111cc159122d8c3a2.
+- Qualified DF33 0905867a182544959692acbef8fc6bce9179aab8; close 9fc385045f5b954d3e990c5c774d210deb470823. Verify any newer active refs separately.
+- Next: compare recent partition/sort/aggregation/dedup literature, measure exact full-digest native planning under cardinality and locality shifts. MA28 afterwards.
 - Publish only to audit/dot via established connector identity.
