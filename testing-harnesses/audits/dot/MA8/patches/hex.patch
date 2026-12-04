@@ -1,0 +1,13 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..e21daad 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -14146,7 +14146,7 @@ func scanCanonicalChunks(data []byte) (pre, post, sums []byte, ends []int64, ok
+ 		var d [32]byte
+ 		for i := 0; i < 32; i++ {
+ 			hi, lo := servedHexVal[data[p+2*i]], servedHexVal[data[p+2*i+1]]
+-			if hi|lo == 0xff || hi > 15 || lo > 15 {
++			if hi|lo > 15 {
+ 				return
+ 			}
+ 			d[i] = hi<<4 | lo

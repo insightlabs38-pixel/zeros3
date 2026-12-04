@@ -1,0 +1,16 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..99acd64 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -14307,7 +14307,10 @@ func (sh *clockShard[V]) insertLocked(key [32]byte, val V, cost int64, gen uint6
+ 			sh.hand = 0
+ 		}
+ 		e := sh.ring[sh.hand]
+-		if e.ref.Swap(false) {
++		// Insertion holds the write lock; getLocked cannot set this
++		// bit concurrently. Avoid a read-modify-write on cold victims.
++		if e.ref.Load() {
++			e.ref.Store(false)
+ 			sh.hand++
+ 			continue
+ 		}

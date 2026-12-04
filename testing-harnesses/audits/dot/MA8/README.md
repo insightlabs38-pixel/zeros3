@@ -1,0 +1,3 @@
+# MA8: served manifests, cache mechanics and journal
+
+**ACTIVE.** Scope 13994–15991. Q1-tested immutable source 133703d6d8a8d7c6c6eccf4218b88877ae15ab36. Three independent candidates: validated binary rows straight into the served representation; one lowercase-hex guard in the canonical JSON path; avoid an atomic read-modify-write for a cold victim while holding the CLOCK write lock. These are archived candidates, not results. Finish declaration review of journal framing, tail recovery and watermark before closing. Use native A/B timings and existing bounded read-cache/manifest integrity gates; match the incumbent on outputs and field semantics, and expose negative effects.
