@@ -1,0 +1,540 @@
+
+# native-borrow-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA30Native/SQLiteShape/Cold4K-4  	     950	     71990 ns/op	  56.90 MB/s	  305281 B/op	     103 allocs/op
+BenchmarkMA30Native/SQLiteShape/Warm4K-4  	    2269	     30673 ns/op	 133.54 MB/s	  296914 B/op	      68 allocs/op
+BenchmarkMA30Native/SQLiteShape/Tail4K-4  	    2038	     32644 ns/op	 125.48 MB/s	  298178 B/op	      68 allocs/op
+BenchmarkMA30Native/SQLiteShape/WarmWhole-4         	       7	  69897702 ns/op	  70.32 MB/s	15627960 B/op	    7729 allocs/op
+BenchmarkMA30Native/SQLiteField/Cold4K-4            	     938	     94700 ns/op	  43.25 MB/s	  307223 B/op	     103 allocs/op
+BenchmarkMA30Native/SQLiteField/Warm4K-4            	    2491	     30230 ns/op	 135.49 MB/s	  297113 B/op	      68 allocs/op
+BenchmarkMA30Native/SQLiteField/Tail4K-4            	    2205	     30904 ns/op	 132.54 MB/s	  297746 B/op	      69 allocs/op
+BenchmarkMA30Native/SQLiteField/WarmWhole-4         	       5	  14477719 ns/op	 443.05 MB/s	20244454 B/op	   10233 allocs/op
+BenchmarkMA30Native/CARv1/Cold4K-4                  	      33	   2151826 ns/op	   1.90 MB/s	 7170224 B/op	    8143 allocs/op
+BenchmarkMA30Native/CARv1/Warm4K-4                  	    1558	     45519 ns/op	  89.98 MB/s	  273834 B/op	     117 allocs/op
+BenchmarkMA30Native/CARv1/Tail4K-4                  	    1963	     50380 ns/op	  81.30 MB/s	  274030 B/op	     126 allocs/op
+BenchmarkMA30Native/CARv1/WarmWhole-4               	       4	  17891683 ns/op	 163.79 MB/s	14229448 B/op	   55267 allocs/op
+BenchmarkMA30Native/CARv2/Cold4K-4                  	      31	   2677715 ns/op	   1.53 MB/s	 6946238 B/op	    8424 allocs/op
+BenchmarkMA30Native/CARv2/Warm4K-4                  	    2304	     36789 ns/op	 111.34 MB/s	  274452 B/op	     108 allocs/op
+BenchmarkMA30Native/CARv2/Tail4K-4                  	    2983	     27970 ns/op	 146.44 MB/s	  264392 B/op	      27 allocs/op
+BenchmarkMA30Native/CARv2/WarmWhole-4               	       4	  20782620 ns/op	 156.84 MB/s	14361136 B/op	   55189 allocs/op
+BenchmarkMA30Native/TAR/Cold4K-4                    	     326	    237809 ns/op	  17.22 MB/s	  488464 B/op	     665 allocs/op
+BenchmarkMA30Native/TAR/Warm4K-4                    	    3421	     28715 ns/op	 142.64 MB/s	  269333 B/op	      39 allocs/op
+BenchmarkMA30Native/TAR/Tail4K-4                    	    2814	     31336 ns/op	 130.71 MB/s	  269322 B/op	      39 allocs/op
+BenchmarkMA30Native/TAR/WarmWhole-4                 	       1	  96296847 ns/op	 429.35 MB/s	57717112 B/op	    6117 allocs/op
+PASS
+
+# native-borrow-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA30Native/SQLiteShape/Cold4K-4  	     980	     72173 ns/op	  56.75 MB/s	  303789 B/op	     103 allocs/op
+BenchmarkMA30Native/SQLiteShape/Warm4K-4  	    2770	     27524 ns/op	 148.81 MB/s	  297153 B/op	      68 allocs/op
+BenchmarkMA30Native/SQLiteShape/Tail4K-4  	    2500	     30706 ns/op	 133.39 MB/s	  296201 B/op	      68 allocs/op
+BenchmarkMA30Native/SQLiteShape/WarmWhole-4         	       7	  11406084 ns/op	 430.93 MB/s	15627960 B/op	    7729 allocs/op
+BenchmarkMA30Native/SQLiteField/Cold4K-4            	    1047	     74146 ns/op	  55.24 MB/s	  306060 B/op	     103 allocs/op
+BenchmarkMA30Native/SQLiteField/Warm4K-4            	    3073	     26146 ns/op	 156.66 MB/s	  296739 B/op	      68 allocs/op
+BenchmarkMA30Native/SQLiteField/Tail4K-4            	    2720	     30299 ns/op	 135.19 MB/s	  297514 B/op	      69 allocs/op
+BenchmarkMA30Native/SQLiteField/WarmWhole-4         	       4	  19570841 ns/op	 327.75 MB/s	20244432 B/op	   10233 allocs/op
+BenchmarkMA30Native/CARv1/Cold4K-4                  	      37	   6814547 ns/op	   0.60 MB/s	 7159915 B/op	    8143 allocs/op
+BenchmarkMA30Native/CARv1/Warm4K-4                  	     853	    394483 ns/op	  10.38 MB/s	  274263 B/op	     117 allocs/op
+BenchmarkMA30Native/CARv1/Tail4K-4                  	    1989	     35123 ns/op	 116.62 MB/s	  274542 B/op	     126 allocs/op
+BenchmarkMA30Native/CARv1/WarmWhole-4               	       6	  13922379 ns/op	 210.49 MB/s	14229456 B/op	   55267 allocs/op
+BenchmarkMA30Native/CARv2/Cold4K-4                  	      45	   1845914 ns/op	   2.22 MB/s	 6933106 B/op	    8424 allocs/op
+BenchmarkMA30Native/CARv2/Warm4K-4                  	    2647	     28736 ns/op	 142.54 MB/s	  274205 B/op	     108 allocs/op
+BenchmarkMA30Native/CARv2/Tail4K-4                  	    2992	     25184 ns/op	 162.64 MB/s	  264393 B/op	      27 allocs/op
+BenchmarkMA30Native/CARv2/WarmWhole-4               	       5	  13358534 ns/op	 244.00 MB/s	14334908 B/op	   55188 allocs/op
+BenchmarkMA30Native/TAR/Cold4K-4                    	     340	    215958 ns/op	  18.97 MB/s	  489225 B/op	     665 allocs/op
+BenchmarkMA30Native/TAR/Warm4K-4                    	    3576	     24695 ns/op	 165.87 MB/s	  269165 B/op	      39 allocs/op
+BenchmarkMA30Native/TAR/Tail4K-4                    	    2908	     28619 ns/op	 143.12 MB/s	  269217 B/op	      39 allocs/op
+BenchmarkMA30Native/TAR/WarmWhole-4                 	       1	  84478795 ns/op	 489.41 MB/s	57717144 B/op	    6118 allocs/op
+PASS
+
+# native-borrow-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA30Native/SQLiteShape/Cold4K-4  	     854	     76945 ns/op	  53.23 MB/s	  305620 B/op	     103 allocs/op
+BenchmarkMA30Native/SQLiteShape/Warm4K-4  	    2395	     33471 ns/op	 122.37 MB/s	  297433 B/op	      68 allocs/op
+BenchmarkMA30Native/SQLiteShape/Tail4K-4  	    2652	     34591 ns/op	 118.41 MB/s	  297295 B/op	      68 allocs/op
+BenchmarkMA30Native/SQLiteShape/WarmWhole-4         	       6	  13129505 ns/op	 374.36 MB/s	15627968 B/op	    7729 allocs/op
+BenchmarkMA30Native/SQLiteField/Cold4K-4            	     883	     88273 ns/op	  46.40 MB/s	  305312 B/op	     103 allocs/op
+BenchmarkMA30Native/SQLiteField/Warm4K-4            	    2460	     29043 ns/op	 141.03 MB/s	  297481 B/op	      68 allocs/op
+BenchmarkMA30Native/SQLiteField/Tail4K-4            	    2412	     27245 ns/op	 150.34 MB/s	  297574 B/op	      69 allocs/op
+BenchmarkMA30Native/SQLiteField/WarmWhole-4         	       4	  16812363 ns/op	 381.52 MB/s	20244432 B/op	   10233 allocs/op
+BenchmarkMA30Native/CARv1/Cold4K-4                  	      39	   1887658 ns/op	   2.17 MB/s	 7243507 B/op	    8143 allocs/op
+BenchmarkMA30Native/CARv1/Warm4K-4                  	    2856	     27378 ns/op	 149.61 MB/s	  274054 B/op	     117 allocs/op
+BenchmarkMA30Native/CARv1/Tail4K-4                  	    2487	     28596 ns/op	 143.24 MB/s	  274516 B/op	     126 allocs/op
+BenchmarkMA30Native/CARv1/WarmWhole-4               	       5	  14581295 ns/op	 200.98 MB/s	14283515 B/op	   55267 allocs/op
+BenchmarkMA30Native/CARv2/Cold4K-4                  	      42	   1961034 ns/op	   2.09 MB/s	 7010474 B/op	    8424 allocs/op
+BenchmarkMA30Native/CARv2/Warm4K-4                  	    2274	     35599 ns/op	 115.06 MB/s	  275085 B/op	     108 allocs/op
+BenchmarkMA30Native/CARv2/Tail4K-4                  	    2540	     47451 ns/op	  86.32 MB/s	  264392 B/op	      27 allocs/op
+BenchmarkMA30Native/CARv2/WarmWhole-4               	       5	  16458277 ns/op	 198.05 MB/s	14361136 B/op	   55189 allocs/op
+BenchmarkMA30Native/TAR/Cold4K-4                    	     361	    279432 ns/op	  14.66 MB/s	  488384 B/op	     665 allocs/op
+BenchmarkMA30Native/TAR/Warm4K-4                    	    3296	     26801 ns/op	 152.83 MB/s	  269184 B/op	      39 allocs/op
+BenchmarkMA30Native/TAR/Tail4K-4                    	    2793	     27938 ns/op	 146.61 MB/s	  269228 B/op	      39 allocs/op
+BenchmarkMA30Native/TAR/WarmWhole-4                 	       1	  87951346 ns/op	 470.09 MB/s	57717112 B/op	    6117 allocs/op
+PASS
+
+# native-borrow-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA30Native/SQLiteShape/Cold4K-4  	     832	     87942 ns/op	  46.58 MB/s	  305395 B/op	     103 allocs/op
+BenchmarkMA30Native/SQLiteShape/Warm4K-4  	    1750	     38763 ns/op	 105.67 MB/s	  297330 B/op	      68 allocs/op
+BenchmarkMA30Native/SQLiteShape/Tail4K-4  	    1905	     40472 ns/op	 101.21 MB/s	  296775 B/op	      68 allocs/op
+BenchmarkMA30Native/SQLiteShape/WarmWhole-4         	       6	  14545260 ns/op	 337.92 MB/s	15627968 B/op	    7729 allocs/op
+BenchmarkMA30Native/SQLiteField/Cold4K-4            	     826	     83526 ns/op	  49.04 MB/s	  306746 B/op	     103 allocs/op
+BenchmarkMA30Native/SQLiteField/Warm4K-4            	    2283	     33771 ns/op	 121.29 MB/s	  297261 B/op	      68 allocs/op
+BenchmarkMA30Native/SQLiteField/Tail4K-4            	    2832	     32620 ns/op	 125.57 MB/s	  297394 B/op	      69 allocs/op
+BenchmarkMA30Native/SQLiteField/WarmWhole-4         	       4	  16477994 ns/op	 389.27 MB/s	20244432 B/op	   10233 allocs/op
+BenchmarkMA30Native/CARv1/Cold4K-4                  	      39	   2541935 ns/op	   1.61 MB/s	 7155489 B/op	    8143 allocs/op
+BenchmarkMA30Native/CARv1/Warm4K-4                  	    1789	     83375 ns/op	  49.13 MB/s	  273972 B/op	     117 allocs/op
+BenchmarkMA30Native/CARv1/Tail4K-4                  	     501	    233680 ns/op	  17.53 MB/s	  273852 B/op	     126 allocs/op
+BenchmarkMA30Native/CARv1/WarmWhole-4               	       5	  15518070 ns/op	 188.85 MB/s	14229448 B/op	   55267 allocs/op
+BenchmarkMA30Native/CARv2/Cold4K-4                  	      37	   1897875 ns/op	   2.16 MB/s	 6982153 B/op	    8424 allocs/op
+BenchmarkMA30Native/CARv2/Warm4K-4                  	    2618	     28024 ns/op	 146.16 MB/s	  274853 B/op	     108 allocs/op
+BenchmarkMA30Native/CARv2/Tail4K-4                  	    3181	     23286 ns/op	 175.90 MB/s	  264393 B/op	      27 allocs/op
+BenchmarkMA30Native/CARv2/WarmWhole-4               	       5	  15765685 ns/op	 206.75 MB/s	14361136 B/op	   55189 allocs/op
+BenchmarkMA30Native/TAR/Cold4K-4                    	     302	    222128 ns/op	  18.44 MB/s	  488531 B/op	     665 allocs/op
+BenchmarkMA30Native/TAR/Warm4K-4                    	    3511	     27122 ns/op	 151.02 MB/s	  269246 B/op	      39 allocs/op
+BenchmarkMA30Native/TAR/Tail4K-4                    	    2799	     30063 ns/op	 136.25 MB/s	  269324 B/op	      39 allocs/op
+BenchmarkMA30Native/TAR/WarmWhole-4                 	       1	  95410507 ns/op	 433.34 MB/s	57717112 B/op	    6117 allocs/op
+PASS
+
+# native-borrow-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA30Native/SQLiteShape/Cold4K-4  	     998	     77863 ns/op	  52.61 MB/s	  304307 B/op	     103 allocs/op
+BenchmarkMA30Native/SQLiteShape/Warm4K-4  	    2184	     33159 ns/op	 123.53 MB/s	  297151 B/op	      68 allocs/op
+BenchmarkMA30Native/SQLiteShape/Tail4K-4  	    2515	     34196 ns/op	 119.78 MB/s	  297050 B/op	      68 allocs/op
+BenchmarkMA30Native/SQLiteShape/WarmWhole-4         	       7	  11437449 ns/op	 429.75 MB/s	15627960 B/op	    7729 allocs/op
+BenchmarkMA30Native/SQLiteField/Cold4K-4            	    1039	     94669 ns/op	  43.27 MB/s	  307379 B/op	     103 allocs/op
+BenchmarkMA30Native/SQLiteField/Warm4K-4            	    2592	     29543 ns/op	 138.64 MB/s	  297315 B/op	      68 allocs/op
+BenchmarkMA30Native/SQLiteField/Tail4K-4            	    2722	     30689 ns/op	 133.47 MB/s	  296620 B/op	      69 allocs/op
+BenchmarkMA30Native/SQLiteField/WarmWhole-4         	       5	  17560213 ns/op	 365.28 MB/s	20244432 B/op	   10233 allocs/op
+BenchmarkMA30Native/CARv1/Cold4K-4                  	      37	   2842424 ns/op	   1.44 MB/s	 7159912 B/op	    8143 allocs/op
+BenchmarkMA30Native/CARv1/Warm4K-4                  	    2576	     37425 ns/op	 109.45 MB/s	  274028 B/op	     117 allocs/op
+BenchmarkMA30Native/CARv1/Tail4K-4                  	    2170	     31660 ns/op	 129.37 MB/s	  274805 B/op	     126 allocs/op
+BenchmarkMA30Native/CARv1/WarmWhole-4               	       6	  12703171 ns/op	 230.69 MB/s	14274504 B/op	   55267 allocs/op
+BenchmarkMA30Native/CARv2/Cold4K-4                  	      42	   1661369 ns/op	   2.47 MB/s	 6941617 B/op	    8424 allocs/op
+BenchmarkMA30Native/CARv2/Warm4K-4                  	    1962	     49536 ns/op	  82.69 MB/s	  274096 B/op	     108 allocs/op
+BenchmarkMA30Native/CARv2/Tail4K-4                  	     498	    309423 ns/op	  13.24 MB/s	  264411 B/op	      27 allocs/op
+BenchmarkMA30Native/CARv2/WarmWhole-4               	       5	  13282894 ns/op	 245.39 MB/s	14334908 B/op	   55188 allocs/op
+BenchmarkMA30Native/TAR/Cold4K-4                    	     332	    225532 ns/op	  18.16 MB/s	  489263 B/op	     665 allocs/op
+BenchmarkMA30Native/TAR/Warm4K-4                    	    2862	     25110 ns/op	 163.12 MB/s	  269222 B/op	      39 allocs/op
+BenchmarkMA30Native/TAR/Tail4K-4                    	    3093	     25476 ns/op	 160.78 MB/s	  269113 B/op	      39 allocs/op
+BenchmarkMA30Native/TAR/WarmWhole-4                 	       1	  91095744 ns/op	 453.86 MB/s	57717112 B/op	    6117 allocs/op
+PASS
+
+# native-initial-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA30Native/SQLiteShape/Cold4K-4  	     825	     80180 ns/op	  51.09 MB/s	  306837 B/op	     105 allocs/op
+BenchmarkMA30Native/SQLiteShape/Warm4K-4  	    2262	     33194 ns/op	 123.40 MB/s	  299629 B/op	      69 allocs/op
+BenchmarkMA30Native/SQLiteShape/Tail4K-4  	    2404	     32297 ns/op	 126.82 MB/s	  298531 B/op	      69 allocs/op
+BenchmarkMA30Native/SQLiteShape/WarmWhole-4         	       7	  10411752 ns/op	 472.08 MB/s	15671192 B/op	    7748 allocs/op
+BenchmarkMA30Native/SQLiteField/Cold4K-4            	     860	    977022 ns/op	   4.19 MB/s	  309989 B/op	     105 allocs/op
+BenchmarkMA30Native/SQLiteField/Warm4K-4            	    2506	     43723 ns/op	  93.68 MB/s	  299338 B/op	      69 allocs/op
+BenchmarkMA30Native/SQLiteField/Tail4K-4            	    2247	     35571 ns/op	 115.15 MB/s	  299355 B/op	      70 allocs/op
+BenchmarkMA30Native/SQLiteField/WarmWhole-4         	       5	  15506558 ns/op	 413.65 MB/s	20329392 B/op	   10265 allocs/op
+BenchmarkMA30Native/CARv1/Cold4K-4                  	      37	   2115966 ns/op	   1.94 MB/s	 7105685 B/op	    8155 allocs/op
+BenchmarkMA30Native/CARv1/Warm4K-4                  	    2528	     30937 ns/op	 132.40 MB/s	  277558 B/op	     129 allocs/op
+BenchmarkMA30Native/CARv1/Tail4K-4                  	    2390	     36955 ns/op	 110.84 MB/s	  278303 B/op	     140 allocs/op
+BenchmarkMA30Native/CARv1/WarmWhole-4               	       6	  14445412 ns/op	 202.87 MB/s	14229502 B/op	   55267 allocs/op
+BenchmarkMA30Native/CARv2/Cold4K-4                  	      45	   2589161 ns/op	   1.58 MB/s	 6964575 B/op	    8436 allocs/op
+BenchmarkMA30Native/CARv2/Warm4K-4                  	    2169	     32086 ns/op	 127.66 MB/s	  278456 B/op	     119 allocs/op
+BenchmarkMA30Native/CARv2/Tail4K-4                  	    3075	     30761 ns/op	 133.16 MB/s	  264360 B/op	      27 allocs/op
+BenchmarkMA30Native/CARv2/WarmWhole-4               	       5	  16505546 ns/op	 197.48 MB/s	14461568 B/op	   55489 allocs/op
+BenchmarkMA30Native/TAR/Cold4K-4                    	     340	    234047 ns/op	  17.50 MB/s	  572366 B/op	     667 allocs/op
+BenchmarkMA30Native/TAR/Warm4K-4                    	    3093	     26272 ns/op	 155.90 MB/s	  342897 B/op	      40 allocs/op
+BenchmarkMA30Native/TAR/Tail4K-4                    	    2623	     32536 ns/op	 125.89 MB/s	  367520 B/op	      40 allocs/op
+BenchmarkMA30Native/TAR/WarmWhole-4                 	       1	  92436220 ns/op	 447.28 MB/s	85610520 B/op	    6663 allocs/op
+PASS
+
+# native-initial-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA30Native/SQLiteShape/Cold4K-4  	     906	     83899 ns/op	  48.82 MB/s	  307876 B/op	     105 allocs/op
+BenchmarkMA30Native/SQLiteShape/Warm4K-4  	    2598	     31837 ns/op	 128.66 MB/s	  299297 B/op	      69 allocs/op
+BenchmarkMA30Native/SQLiteShape/Tail4K-4  	    2173	     43873 ns/op	  93.36 MB/s	  299516 B/op	      69 allocs/op
+BenchmarkMA30Native/SQLiteShape/WarmWhole-4         	       6	  12638822 ns/op	 388.90 MB/s	15671192 B/op	    7748 allocs/op
+BenchmarkMA30Native/SQLiteField/Cold4K-4            	     742	     99440 ns/op	  41.19 MB/s	  309404 B/op	     105 allocs/op
+BenchmarkMA30Native/SQLiteField/Warm4K-4            	    2398	     27841 ns/op	 147.12 MB/s	  299351 B/op	      69 allocs/op
+BenchmarkMA30Native/SQLiteField/Tail4K-4            	    2712	     30262 ns/op	 135.35 MB/s	  299301 B/op	      70 allocs/op
+BenchmarkMA30Native/SQLiteField/WarmWhole-4         	       4	  17017086 ns/op	 376.94 MB/s	20329392 B/op	   10265 allocs/op
+BenchmarkMA30Native/CARv1/Cold4K-4                  	      37	  14319564 ns/op	   0.29 MB/s	 7191178 B/op	    8156 allocs/op
+BenchmarkMA30Native/CARv1/Warm4K-4                  	    1652	     40414 ns/op	 101.35 MB/s	  278365 B/op	     129 allocs/op
+BenchmarkMA30Native/CARv1/Tail4K-4                  	    1723	     41723 ns/op	  98.17 MB/s	  278433 B/op	     140 allocs/op
+BenchmarkMA30Native/CARv1/WarmWhole-4               	       6	  12907098 ns/op	 227.05 MB/s	14229502 B/op	   55267 allocs/op
+BenchmarkMA30Native/CARv2/Cold4K-4                  	      28	   2534766 ns/op	   1.62 MB/s	 6982262 B/op	    8436 allocs/op
+BenchmarkMA30Native/CARv2/Warm4K-4                  	    2602	     27484 ns/op	 149.03 MB/s	  278143 B/op	     119 allocs/op
+BenchmarkMA30Native/CARv2/Tail4K-4                  	    3224	     26353 ns/op	 155.43 MB/s	  264362 B/op	      27 allocs/op
+BenchmarkMA30Native/CARv2/WarmWhole-4               	       5	  14737824 ns/op	 221.17 MB/s	14515635 B/op	   55489 allocs/op
+BenchmarkMA30Native/TAR/Cold4K-4                    	     351	    226164 ns/op	  18.11 MB/s	  573881 B/op	     667 allocs/op
+BenchmarkMA30Native/TAR/Warm4K-4                    	    2973	     26860 ns/op	 152.50 MB/s	  342726 B/op	      40 allocs/op
+BenchmarkMA30Native/TAR/Tail4K-4                    	    2644	     28158 ns/op	 145.46 MB/s	  367722 B/op	      40 allocs/op
+BenchmarkMA30Native/TAR/WarmWhole-4                 	       1	  92479927 ns/op	 447.07 MB/s	85610504 B/op	    6663 allocs/op
+PASS
+
+# native-initial-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA30Native/SQLiteShape/Cold4K-4  	     540	    414434 ns/op	   9.88 MB/s	  308201 B/op	     105 allocs/op
+BenchmarkMA30Native/SQLiteShape/Warm4K-4  	    2179	     35505 ns/op	 115.36 MB/s	  298886 B/op	      69 allocs/op
+BenchmarkMA30Native/SQLiteShape/Tail4K-4  	    2344	     28583 ns/op	 143.30 MB/s	  299855 B/op	      69 allocs/op
+BenchmarkMA30Native/SQLiteShape/WarmWhole-4         	       7	  10047270 ns/op	 489.21 MB/s	15671192 B/op	    7748 allocs/op
+BenchmarkMA30Native/SQLiteField/Cold4K-4            	     865	     79073 ns/op	  51.80 MB/s	  309346 B/op	     105 allocs/op
+BenchmarkMA30Native/SQLiteField/Warm4K-4            	    2511	     29540 ns/op	 138.66 MB/s	  298904 B/op	      69 allocs/op
+BenchmarkMA30Native/SQLiteField/Tail4K-4            	    2478	     45444 ns/op	  90.13 MB/s	  299980 B/op	      70 allocs/op
+BenchmarkMA30Native/SQLiteField/WarmWhole-4         	       5	  15334124 ns/op	 418.30 MB/s	20329392 B/op	   10265 allocs/op
+BenchmarkMA30Native/CARv1/Cold4K-4                  	      33	   2177845 ns/op	   1.88 MB/s	 7153576 B/op	    8155 allocs/op
+BenchmarkMA30Native/CARv1/Warm4K-4                  	    2436	     32312 ns/op	 126.76 MB/s	  278859 B/op	     129 allocs/op
+BenchmarkMA30Native/CARv1/Tail4K-4                  	    2023	     47017 ns/op	  87.12 MB/s	  278602 B/op	     140 allocs/op
+BenchmarkMA30Native/CARv1/WarmWhole-4               	       4	  16654708 ns/op	 175.96 MB/s	14229428 B/op	   55267 allocs/op
+BenchmarkMA30Native/CARv2/Cold4K-4                  	      30	   3394129 ns/op	   1.21 MB/s	 6979117 B/op	    8436 allocs/op
+BenchmarkMA30Native/CARv2/Warm4K-4                  	    1952	     38888 ns/op	 105.33 MB/s	  278593 B/op	     119 allocs/op
+BenchmarkMA30Native/CARv2/Tail4K-4                  	    2708	     27095 ns/op	 151.17 MB/s	  264361 B/op	      27 allocs/op
+BenchmarkMA30Native/CARv2/WarmWhole-4               	       5	  41672056 ns/op	  78.22 MB/s	14461672 B/op	   55489 allocs/op
+BenchmarkMA30Native/TAR/Cold4K-4                    	     290	    257188 ns/op	  15.93 MB/s	  572503 B/op	     667 allocs/op
+BenchmarkMA30Native/TAR/Warm4K-4                    	    2835	     30619 ns/op	 133.77 MB/s	  342825 B/op	      40 allocs/op
+BenchmarkMA30Native/TAR/Tail4K-4                    	    2575	     34396 ns/op	 119.08 MB/s	  367631 B/op	      40 allocs/op
+BenchmarkMA30Native/TAR/WarmWhole-4                 	       1	  90959963 ns/op	 454.54 MB/s	85610520 B/op	    6663 allocs/op
+PASS
+
+# native-initial-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA30Native/SQLiteShape/Cold4K-4  	     996	     80905 ns/op	  50.63 MB/s	  308722 B/op	     105 allocs/op
+BenchmarkMA30Native/SQLiteShape/Warm4K-4  	    2292	     30860 ns/op	 132.73 MB/s	  299938 B/op	      69 allocs/op
+BenchmarkMA30Native/SQLiteShape/Tail4K-4  	    2468	     28983 ns/op	 141.32 MB/s	  299460 B/op	      69 allocs/op
+BenchmarkMA30Native/SQLiteShape/WarmWhole-4         	       7	  10915416 ns/op	 450.30 MB/s	15897060 B/op	    7748 allocs/op
+BenchmarkMA30Native/SQLiteField/Cold4K-4            	     956	     96081 ns/op	  42.63 MB/s	  309958 B/op	     105 allocs/op
+BenchmarkMA30Native/SQLiteField/Warm4K-4            	    2265	     33826 ns/op	 121.09 MB/s	  298925 B/op	      69 allocs/op
+BenchmarkMA30Native/SQLiteField/Tail4K-4            	    1783	     37423 ns/op	 109.45 MB/s	  299435 B/op	      70 allocs/op
+BenchmarkMA30Native/SQLiteField/WarmWhole-4         	       4	  17900472 ns/op	 358.33 MB/s	20329392 B/op	   10265 allocs/op
+BenchmarkMA30Native/CARv1/Cold4K-4                  	      34	   6690128 ns/op	   0.61 MB/s	 7152216 B/op	    8156 allocs/op
+BenchmarkMA30Native/CARv1/Warm4K-4                  	    2379	     36317 ns/op	 112.79 MB/s	  278033 B/op	     129 allocs/op
+BenchmarkMA30Native/CARv1/Tail4K-4                  	    2013	     33100 ns/op	 123.75 MB/s	  278750 B/op	     140 allocs/op
+BenchmarkMA30Native/CARv1/WarmWhole-4               	       5	  13621110 ns/op	 215.14 MB/s	14229416 B/op	   55267 allocs/op
+BenchmarkMA30Native/CARv2/Cold4K-4                  	      42	   2301805 ns/op	   1.78 MB/s	 6966644 B/op	    8436 allocs/op
+BenchmarkMA30Native/CARv2/Warm4K-4                  	    3019	     35640 ns/op	 114.93 MB/s	  277932 B/op	     119 allocs/op
+BenchmarkMA30Native/CARv2/Tail4K-4                  	    3393	     24744 ns/op	 165.53 MB/s	  264361 B/op	      27 allocs/op
+BenchmarkMA30Native/CARv2/WarmWhole-4               	       5	  15956106 ns/op	 204.28 MB/s	14515635 B/op	   55489 allocs/op
+BenchmarkMA30Native/TAR/Cold4K-4                    	     259	    293185 ns/op	  13.97 MB/s	  572615 B/op	     667 allocs/op
+BenchmarkMA30Native/TAR/Warm4K-4                    	    2850	     25253 ns/op	 162.20 MB/s	  342919 B/op	      40 allocs/op
+BenchmarkMA30Native/TAR/Tail4K-4                    	    2803	     31997 ns/op	 128.01 MB/s	  367693 B/op	      40 allocs/op
+BenchmarkMA30Native/TAR/WarmWhole-4                 	       1	  92647139 ns/op	 446.26 MB/s	85610504 B/op	    6663 allocs/op
+PASS
+
+# native-initial-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA30Native/SQLiteShape/Cold4K-4  	    1016	     83109 ns/op	  49.28 MB/s	  308649 B/op	     105 allocs/op
+BenchmarkMA30Native/SQLiteShape/Warm4K-4  	    2020	     32381 ns/op	 126.49 MB/s	  300028 B/op	      69 allocs/op
+BenchmarkMA30Native/SQLiteShape/Tail4K-4  	    3303	     34565 ns/op	 118.50 MB/s	  299556 B/op	      69 allocs/op
+BenchmarkMA30Native/SQLiteShape/WarmWhole-4         	       7	  12026697 ns/op	 408.69 MB/s	15671192 B/op	    7748 allocs/op
+BenchmarkMA30Native/SQLiteField/Cold4K-4            	     932	     89076 ns/op	  45.98 MB/s	  310914 B/op	     105 allocs/op
+BenchmarkMA30Native/SQLiteField/Warm4K-4            	    1521	     44125 ns/op	  92.83 MB/s	  298845 B/op	      69 allocs/op
+BenchmarkMA30Native/SQLiteField/Tail4K-4            	    2088	     39118 ns/op	 104.71 MB/s	  298909 B/op	      70 allocs/op
+BenchmarkMA30Native/SQLiteField/WarmWhole-4         	       5	  17532533 ns/op	 365.85 MB/s	20329392 B/op	   10265 allocs/op
+BenchmarkMA30Native/CARv1/Cold4K-4                  	      31	   2917886 ns/op	   1.40 MB/s	 7156713 B/op	    8156 allocs/op
+BenchmarkMA30Native/CARv1/Warm4K-4                  	    2036	     40134 ns/op	 102.06 MB/s	  278075 B/op	     129 allocs/op
+BenchmarkMA30Native/CARv1/Tail4K-4                  	    1916	     36257 ns/op	 112.97 MB/s	  278468 B/op	     140 allocs/op
+BenchmarkMA30Native/CARv1/WarmWhole-4               	       6	  14932456 ns/op	 196.25 MB/s	14274472 B/op	   55267 allocs/op
+BenchmarkMA30Native/CARv2/Cold4K-4                  	      34	   7384968 ns/op	   0.55 MB/s	 6973952 B/op	    8436 allocs/op
+BenchmarkMA30Native/CARv2/Warm4K-4                  	    2355	     31700 ns/op	 129.21 MB/s	  279980 B/op	     119 allocs/op
+BenchmarkMA30Native/CARv2/Tail4K-4                  	    3502	     24032 ns/op	 170.44 MB/s	  264361 B/op	      27 allocs/op
+BenchmarkMA30Native/CARv2/WarmWhole-4               	       5	  15201539 ns/op	 214.42 MB/s	14489408 B/op	   55488 allocs/op
+BenchmarkMA30Native/TAR/Cold4K-4                    	     333	    255135 ns/op	  16.05 MB/s	  572382 B/op	     667 allocs/op
+BenchmarkMA30Native/TAR/Warm4K-4                    	    3020	     26260 ns/op	 155.98 MB/s	  342724 B/op	      40 allocs/op
+BenchmarkMA30Native/TAR/Tail4K-4                    	    2412	     31674 ns/op	 129.32 MB/s	  367435 B/op	      40 allocs/op
+BenchmarkMA30Native/TAR/WarmWhole-4                 	       1	  97632602 ns/op	 423.48 MB/s	85610568 B/op	    6664 allocs/op
+PASS
+
+# native-stock-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA30Native/SQLiteShape/Cold4K-4  	    1008	     72245 ns/op	  56.70 MB/s	  308080 B/op	     103 allocs/op
+BenchmarkMA30Native/SQLiteShape/Warm4K-4  	    2809	     38111 ns/op	 107.48 MB/s	  299201 B/op	      67 allocs/op
+BenchmarkMA30Native/SQLiteShape/Tail4K-4  	    2130	     37973 ns/op	 107.87 MB/s	  299265 B/op	      67 allocs/op
+BenchmarkMA30Native/SQLiteShape/WarmWhole-4         	       7	  10903868 ns/op	 450.78 MB/s	16888036 B/op	    6804 allocs/op
+BenchmarkMA30Native/SQLiteField/Cold4K-4            	     681	     97821 ns/op	  41.87 MB/s	  307583 B/op	     103 allocs/op
+BenchmarkMA30Native/SQLiteField/Warm4K-4            	    1795	     46643 ns/op	  87.82 MB/s	  299334 B/op	      67 allocs/op
+BenchmarkMA30Native/SQLiteField/Tail4K-4            	    2814	     30164 ns/op	 135.79 MB/s	  299140 B/op	      68 allocs/op
+BenchmarkMA30Native/SQLiteField/WarmWhole-4         	       5	  13978025 ns/op	 458.89 MB/s	24305160 B/op	    9618 allocs/op
+BenchmarkMA30Native/CARv1/Cold4K-4                  	      39	   1892506 ns/op	   2.16 MB/s	 7179003 B/op	   12274 allocs/op
+BenchmarkMA30Native/CARv1/Warm4K-4                  	    1173	     77623 ns/op	  52.77 MB/s	  318590 B/op	    4252 allocs/op
+BenchmarkMA30Native/CARv1/Tail4K-4                  	     685	    141626 ns/op	  28.92 MB/s	  347807 B/op	    7670 allocs/op
+BenchmarkMA30Native/CARv1/WarmWhole-4               	       4	 120867595 ns/op	  24.25 MB/s	14426036 B/op	   63459 allocs/op
+BenchmarkMA30Native/CARv2/Cold4K-4                  	       7	  11719573 ns/op	   0.35 MB/s	 9833517 B/op	   45808 allocs/op
+BenchmarkMA30Native/CARv2/Warm4K-4                  	     480	    152393 ns/op	  26.88 MB/s	  396226 B/op	   12884 allocs/op
+BenchmarkMA30Native/CARv2/Tail4K-4                  	     375	    187190 ns/op	  21.88 MB/s	  395426 B/op	   16410 allocs/op
+BenchmarkMA30Native/CARv2/WarmWhole-4               	       5	  15672039 ns/op	 207.98 MB/s	14733321 B/op	   72173 allocs/op
+BenchmarkMA30Native/TAR/Cold4K-4                    	     223	    297118 ns/op	  13.79 MB/s	  634222 B/op	     667 allocs/op
+BenchmarkMA30Native/TAR/Warm4K-4                    	    2439	     30400 ns/op	 134.74 MB/s	  404851 B/op	      40 allocs/op
+BenchmarkMA30Native/TAR/Tail4K-4                    	    2568	     36135 ns/op	 113.35 MB/s	  429178 B/op	      40 allocs/op
+BenchmarkMA30Native/TAR/WarmWhole-4                 	       1	  96133411 ns/op	 430.08 MB/s	85584296 B/op	    5876 allocs/op
+PASS
+
+# native-stock-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA30Native/SQLiteShape/Cold4K-4  	     973	    367390 ns/op	  11.15 MB/s	  309020 B/op	     103 allocs/op
+BenchmarkMA30Native/SQLiteShape/Warm4K-4  	    2430	     30349 ns/op	 134.96 MB/s	  299559 B/op	      67 allocs/op
+BenchmarkMA30Native/SQLiteShape/Tail4K-4  	    2203	     33845 ns/op	 121.02 MB/s	  299536 B/op	      67 allocs/op
+BenchmarkMA30Native/SQLiteShape/WarmWhole-4         	       7	  10894523 ns/op	 451.16 MB/s	16662168 B/op	    6804 allocs/op
+BenchmarkMA30Native/SQLiteField/Cold4K-4            	     784	    107061 ns/op	  38.26 MB/s	  308511 B/op	     103 allocs/op
+BenchmarkMA30Native/SQLiteField/Warm4K-4            	    1785	     38022 ns/op	 107.73 MB/s	  298898 B/op	      67 allocs/op
+BenchmarkMA30Native/SQLiteField/Tail4K-4            	    1964	     37250 ns/op	 109.96 MB/s	  298984 B/op	      68 allocs/op
+BenchmarkMA30Native/SQLiteField/WarmWhole-4         	       5	  13247847 ns/op	 484.18 MB/s	23988944 B/op	    9618 allocs/op
+BenchmarkMA30Native/CARv1/Cold4K-4                  	      44	   1975393 ns/op	   2.07 MB/s	 7246255 B/op	   12275 allocs/op
+BenchmarkMA30Native/CARv1/Warm4K-4                  	    1126	     66934 ns/op	  61.19 MB/s	  318276 B/op	    4252 allocs/op
+BenchmarkMA30Native/CARv1/Tail4K-4                  	     766	    102988 ns/op	  39.77 MB/s	  347421 B/op	    7670 allocs/op
+BenchmarkMA30Native/CARv1/WarmWhole-4               	       5	  13767144 ns/op	 212.86 MB/s	14426150 B/op	   63459 allocs/op
+BenchmarkMA30Native/CARv2/Cold4K-4                  	       6	  10911982 ns/op	   0.38 MB/s	 9891454 B/op	   45808 allocs/op
+BenchmarkMA30Native/CARv2/Warm4K-4                  	     624	    152934 ns/op	  26.78 MB/s	  390896 B/op	   12884 allocs/op
+BenchmarkMA30Native/CARv2/Tail4K-4                  	     526	    183006 ns/op	  22.38 MB/s	  395433 B/op	   16410 allocs/op
+BenchmarkMA30Native/CARv2/WarmWhole-4               	       4	  77247996 ns/op	  42.20 MB/s	14801172 B/op	   72174 allocs/op
+BenchmarkMA30Native/TAR/Cold4K-4                    	     316	    233214 ns/op	  17.56 MB/s	  635577 B/op	     667 allocs/op
+BenchmarkMA30Native/TAR/Warm4K-4                    	    2929	     33453 ns/op	 122.44 MB/s	  405091 B/op	      40 allocs/op
+BenchmarkMA30Native/TAR/Tail4K-4                    	    2323	     34673 ns/op	 118.13 MB/s	  429117 B/op	      40 allocs/op
+BenchmarkMA30Native/TAR/WarmWhole-4                 	       1	  95620318 ns/op	 432.39 MB/s	85584296 B/op	    5876 allocs/op
+PASS
+
+# native-stock-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA30Native/SQLiteShape/Cold4K-4  	     754	     95269 ns/op	  42.99 MB/s	  308718 B/op	     103 allocs/op
+BenchmarkMA30Native/SQLiteShape/Warm4K-4  	    2546	     28885 ns/op	 141.80 MB/s	  299084 B/op	      67 allocs/op
+BenchmarkMA30Native/SQLiteShape/Tail4K-4  	    2540	     30294 ns/op	 135.21 MB/s	  298882 B/op	      67 allocs/op
+BenchmarkMA30Native/SQLiteShape/WarmWhole-4         	       7	  10830914 ns/op	 453.81 MB/s	16662168 B/op	    6804 allocs/op
+BenchmarkMA30Native/SQLiteField/Cold4K-4            	     651	    123696 ns/op	  33.11 MB/s	  309273 B/op	     103 allocs/op
+BenchmarkMA30Native/SQLiteField/Warm4K-4            	    2215	     32546 ns/op	 125.85 MB/s	  299158 B/op	      67 allocs/op
+BenchmarkMA30Native/SQLiteField/Tail4K-4            	    2497	     27927 ns/op	 146.67 MB/s	  299458 B/op	      68 allocs/op
+BenchmarkMA30Native/SQLiteField/WarmWhole-4         	       4	  17340488 ns/op	 369.91 MB/s	23988944 B/op	    9618 allocs/op
+BenchmarkMA30Native/CARv1/Cold4K-4                  	      40	  11027743 ns/op	   0.37 MB/s	 7217534 B/op	   12275 allocs/op
+BenchmarkMA30Native/CARv1/Warm4K-4                  	    1234	     68396 ns/op	  59.89 MB/s	  319862 B/op	    4252 allocs/op
+BenchmarkMA30Native/CARv1/Tail4K-4                  	     822	     92497 ns/op	  44.28 MB/s	  351349 B/op	    7670 allocs/op
+BenchmarkMA30Native/CARv1/WarmWhole-4               	       6	  14841782 ns/op	 197.45 MB/s	14516313 B/op	   63459 allocs/op
+BenchmarkMA30Native/CARv2/Cold4K-4                  	       6	  11742535 ns/op	   0.35 MB/s	 9801358 B/op	   45808 allocs/op
+BenchmarkMA30Native/CARv2/Warm4K-4                  	     591	    139565 ns/op	  29.35 MB/s	  392940 B/op	   12884 allocs/op
+BenchmarkMA30Native/CARv2/Tail4K-4                  	     496	    165296 ns/op	  24.78 MB/s	  395426 B/op	   16410 allocs/op
+BenchmarkMA30Native/CARv2/WarmWhole-4               	       5	  15839045 ns/op	 205.79 MB/s	14733315 B/op	   72173 allocs/op
+BenchmarkMA30Native/TAR/Cold4K-4                    	     336	    220867 ns/op	  18.55 MB/s	  633011 B/op	     667 allocs/op
+BenchmarkMA30Native/TAR/Warm4K-4                    	    2790	     31436 ns/op	 130.30 MB/s	  404657 B/op	      40 allocs/op
+BenchmarkMA30Native/TAR/Tail4K-4                    	    2790	     35148 ns/op	 116.54 MB/s	  429330 B/op	      40 allocs/op
+BenchmarkMA30Native/TAR/WarmWhole-4                 	       1	 111756880 ns/op	 369.96 MB/s	85584296 B/op	    5876 allocs/op
+PASS
+
+# native-stock-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA30Native/SQLiteShape/Cold4K-4  	     124	    924559 ns/op	   4.43 MB/s	  309493 B/op	     103 allocs/op
+BenchmarkMA30Native/SQLiteShape/Warm4K-4  	    2312	     33235 ns/op	 123.24 MB/s	  299029 B/op	      67 allocs/op
+BenchmarkMA30Native/SQLiteShape/Tail4K-4  	    1941	     41078 ns/op	  99.71 MB/s	  300118 B/op	      67 allocs/op
+BenchmarkMA30Native/SQLiteShape/WarmWhole-4         	       7	  11565263 ns/op	 425.00 MB/s	16662174 B/op	    6804 allocs/op
+BenchmarkMA30Native/SQLiteField/Cold4K-4            	     991	     72110 ns/op	  56.80 MB/s	  308698 B/op	     103 allocs/op
+BenchmarkMA30Native/SQLiteField/Warm4K-4            	    3313	     25788 ns/op	 158.83 MB/s	  299327 B/op	      67 allocs/op
+BenchmarkMA30Native/SQLiteField/Tail4K-4            	    2684	     24788 ns/op	 165.24 MB/s	  299664 B/op	      68 allocs/op
+BenchmarkMA30Native/SQLiteField/WarmWhole-4         	       6	  13687108 ns/op	 468.64 MB/s	23989030 B/op	    9618 allocs/op
+BenchmarkMA30Native/CARv1/Cold4K-4                  	      51	   1810974 ns/op	   2.26 MB/s	 7143778 B/op	   12274 allocs/op
+BenchmarkMA30Native/CARv1/Warm4K-4                  	    1125	     60389 ns/op	  67.83 MB/s	  320205 B/op	    4252 allocs/op
+BenchmarkMA30Native/CARv1/Tail4K-4                  	     770	     97819 ns/op	  41.87 MB/s	  345614 B/op	    7670 allocs/op
+BenchmarkMA30Native/CARv1/WarmWhole-4               	       6	  12487461 ns/op	 234.68 MB/s	14426040 B/op	   63459 allocs/op
+BenchmarkMA30Native/CARv2/Cold4K-4                  	       6	  11136485 ns/op	   0.37 MB/s	10064769 B/op	   45808 allocs/op
+BenchmarkMA30Native/CARv2/Warm4K-4                  	     714	    103379 ns/op	  39.62 MB/s	  390499 B/op	   12884 allocs/op
+BenchmarkMA30Native/CARv2/Tail4K-4                  	     554	    204544 ns/op	  20.03 MB/s	  395431 B/op	   16410 allocs/op
+BenchmarkMA30Native/CARv2/WarmWhole-4               	       5	  15277670 ns/op	 213.35 MB/s	14733646 B/op	   72174 allocs/op
+BenchmarkMA30Native/TAR/Cold4K-4                    	     309	    265601 ns/op	  15.42 MB/s	  633886 B/op	     667 allocs/op
+BenchmarkMA30Native/TAR/Warm4K-4                    	    3295	     27635 ns/op	 148.22 MB/s	  404732 B/op	      40 allocs/op
+BenchmarkMA30Native/TAR/Tail4K-4                    	    2448	     34523 ns/op	 118.64 MB/s	  429204 B/op	      40 allocs/op
+BenchmarkMA30Native/TAR/WarmWhole-4                 	       1	  97265097 ns/op	 425.08 MB/s	85584296 B/op	    5876 allocs/op
+PASS
+
+# native-stock-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA30Native/SQLiteShape/Cold4K-4  	    1142	     71585 ns/op	  57.22 MB/s	  307974 B/op	     103 allocs/op
+BenchmarkMA30Native/SQLiteShape/Warm4K-4  	    2588	     30187 ns/op	 135.69 MB/s	  299877 B/op	      67 allocs/op
+BenchmarkMA30Native/SQLiteShape/Tail4K-4  	    2217	     31776 ns/op	 128.90 MB/s	  298904 B/op	      67 allocs/op
+BenchmarkMA30Native/SQLiteShape/WarmWhole-4         	       7	  10367213 ns/op	 474.11 MB/s	16662168 B/op	    6804 allocs/op
+BenchmarkMA30Native/SQLiteField/Cold4K-4            	     961	     68131 ns/op	  60.12 MB/s	  309878 B/op	     103 allocs/op
+BenchmarkMA30Native/SQLiteField/Warm4K-4            	    3230	     85928 ns/op	  47.67 MB/s	  298902 B/op	      67 allocs/op
+BenchmarkMA30Native/SQLiteField/Tail4K-4            	    2336	     34514 ns/op	 118.67 MB/s	  299420 B/op	      68 allocs/op
+BenchmarkMA30Native/SQLiteField/WarmWhole-4         	       5	  14096876 ns/op	 455.02 MB/s	23988944 B/op	    9618 allocs/op
+BenchmarkMA30Native/CARv1/Cold4K-4                  	      46	   1704074 ns/op	   2.40 MB/s	 7138479 B/op	   12274 allocs/op
+BenchmarkMA30Native/CARv1/Warm4K-4                  	    1168	     75713 ns/op	  54.10 MB/s	  316314 B/op	    4252 allocs/op
+BenchmarkMA30Native/CARv1/Tail4K-4                  	     674	    108555 ns/op	  37.73 MB/s	  348367 B/op	    7670 allocs/op
+BenchmarkMA30Native/CARv1/WarmWhole-4               	       6	  13388326 ns/op	 218.89 MB/s	14426061 B/op	   63459 allocs/op
+BenchmarkMA30Native/CARv2/Cold4K-4                  	       7	  11607497 ns/op	   0.35 MB/s	 9982217 B/op	   45809 allocs/op
+BenchmarkMA30Native/CARv2/Warm4K-4                  	     633	    132389 ns/op	  30.94 MB/s	  392859 B/op	   12884 allocs/op
+BenchmarkMA30Native/CARv2/Tail4K-4                  	     534	    159919 ns/op	  25.61 MB/s	  395431 B/op	   16410 allocs/op
+BenchmarkMA30Native/CARv2/WarmWhole-4               	       5	  16100288 ns/op	 202.45 MB/s	14707097 B/op	   72172 allocs/op
+BenchmarkMA30Native/TAR/Cold4K-4                    	     348	    233838 ns/op	  17.52 MB/s	  633788 B/op	     667 allocs/op
+BenchmarkMA30Native/TAR/Warm4K-4                    	    2914	     31865 ns/op	 128.54 MB/s	  404818 B/op	      40 allocs/op
+BenchmarkMA30Native/TAR/Tail4K-4                    	    2456	     34959 ns/op	 117.17 MB/s	  429642 B/op	      40 allocs/op
+BenchmarkMA30Native/TAR/WarmWhole-4                 	       1	  90392164 ns/op	 457.40 MB/s	85584296 B/op	    5876 allocs/op
+PASS
+
+# native-without-nav-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA30Native/SQLiteShape/Cold4K-4  	    1074	     73426 ns/op	  55.78 MB/s	  308210 B/op	     105 allocs/op
+BenchmarkMA30Native/SQLiteShape/Warm4K-4  	    2388	     30566 ns/op	 134.00 MB/s	  299567 B/op	      69 allocs/op
+BenchmarkMA30Native/SQLiteShape/Tail4K-4  	    2029	     35124 ns/op	 116.62 MB/s	  298678 B/op	      69 allocs/op
+BenchmarkMA30Native/SQLiteShape/WarmWhole-4         	       7	  11617164 ns/op	 423.10 MB/s	15671192 B/op	    7748 allocs/op
+BenchmarkMA30Native/SQLiteField/Cold4K-4            	     840	     90000 ns/op	  45.51 MB/s	  310070 B/op	     105 allocs/op
+BenchmarkMA30Native/SQLiteField/Warm4K-4            	    1986	     35773 ns/op	 114.50 MB/s	  298576 B/op	      69 allocs/op
+BenchmarkMA30Native/SQLiteField/Tail4K-4            	    1923	     34504 ns/op	 118.71 MB/s	  299237 B/op	      70 allocs/op
+BenchmarkMA30Native/SQLiteField/WarmWhole-4         	       5	  13193124 ns/op	 486.19 MB/s	20329392 B/op	   10265 allocs/op
+BenchmarkMA30Native/CARv1/Cold4K-4                  	       1	  66773291 ns/op	   0.06 MB/s	 7105120 B/op	    8155 allocs/op
+BenchmarkMA30Native/CARv1/Warm4K-4                  	    1080	    389639 ns/op	  10.51 MB/s	  277927 B/op	     129 allocs/op
+BenchmarkMA30Native/CARv1/Tail4K-4                  	    1506	     46604 ns/op	  87.89 MB/s	  279695 B/op	     140 allocs/op
+BenchmarkMA30Native/CARv1/WarmWhole-4               	       5	  14445277 ns/op	 202.87 MB/s	14283600 B/op	   55267 allocs/op
+BenchmarkMA30Native/CARv2/Cold4K-4                  	      38	   2021766 ns/op	   2.03 MB/s	 6976395 B/op	    8435 allocs/op
+BenchmarkMA30Native/CARv2/Warm4K-4                  	    1462	     45123 ns/op	  90.77 MB/s	  279854 B/op	     120 allocs/op
+BenchmarkMA30Native/CARv2/Tail4K-4                  	    1821	     40179 ns/op	 101.94 MB/s	  264369 B/op	      28 allocs/op
+BenchmarkMA30Native/CARv2/WarmWhole-4               	       5	  15480156 ns/op	 210.56 MB/s	14461688 B/op	   55490 allocs/op
+BenchmarkMA30Native/TAR/Cold4K-4                    	     320	    224922 ns/op	  18.21 MB/s	  572416 B/op	     667 allocs/op
+BenchmarkMA30Native/TAR/Warm4K-4                    	    2986	     29098 ns/op	 140.77 MB/s	  342816 B/op	      40 allocs/op
+BenchmarkMA30Native/TAR/Tail4K-4                    	    2452	     35237 ns/op	 116.24 MB/s	  367542 B/op	      40 allocs/op
+BenchmarkMA30Native/TAR/WarmWhole-4                 	       1	  93606996 ns/op	 441.69 MB/s	85610520 B/op	    6663 allocs/op
+PASS
+
+# native-without-nav-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA30Native/SQLiteShape/Cold4K-4  	     790	     87715 ns/op	  46.70 MB/s	  307598 B/op	     105 allocs/op
+BenchmarkMA30Native/SQLiteShape/Warm4K-4  	    2527	     29376 ns/op	 139.43 MB/s	  299811 B/op	      69 allocs/op
+BenchmarkMA30Native/SQLiteShape/Tail4K-4  	    1611	     50353 ns/op	  81.35 MB/s	  298632 B/op	      69 allocs/op
+BenchmarkMA30Native/SQLiteShape/WarmWhole-4         	       7	  11766232 ns/op	 417.74 MB/s	15671192 B/op	    7748 allocs/op
+BenchmarkMA30Native/SQLiteField/Cold4K-4            	    1075	     77548 ns/op	  52.82 MB/s	  310118 B/op	     105 allocs/op
+BenchmarkMA30Native/SQLiteField/Warm4K-4            	    2575	     25476 ns/op	 160.78 MB/s	  299474 B/op	      69 allocs/op
+BenchmarkMA30Native/SQLiteField/Tail4K-4            	    2656	     31424 ns/op	 130.35 MB/s	  299966 B/op	      70 allocs/op
+BenchmarkMA30Native/SQLiteField/WarmWhole-4         	       5	  14378498 ns/op	 446.11 MB/s	20329392 B/op	   10265 allocs/op
+BenchmarkMA30Native/CARv1/Cold4K-4                  	      38	   2603754 ns/op	   1.57 MB/s	 7327392 B/op	    8155 allocs/op
+BenchmarkMA30Native/CARv1/Warm4K-4                  	    2024	     43667 ns/op	  93.80 MB/s	  278762 B/op	     129 allocs/op
+BenchmarkMA30Native/CARv1/Tail4K-4                  	    1525	     48268 ns/op	  84.86 MB/s	  279297 B/op	     140 allocs/op
+BenchmarkMA30Native/CARv1/WarmWhole-4               	       5	  16685541 ns/op	 175.63 MB/s	14229529 B/op	   55267 allocs/op
+BenchmarkMA30Native/CARv2/Cold4K-4                  	      30	   3695117 ns/op	   1.11 MB/s	 6987525 B/op	    8435 allocs/op
+BenchmarkMA30Native/CARv2/Warm4K-4                  	    1693	     48979 ns/op	  83.63 MB/s	  279968 B/op	     120 allocs/op
+BenchmarkMA30Native/CARv2/Tail4K-4                  	    1795	     41319 ns/op	  99.13 MB/s	  264369 B/op	      28 allocs/op
+BenchmarkMA30Native/CARv2/WarmWhole-4               	       4	 107096185 ns/op	  30.44 MB/s	14461584 B/op	   55490 allocs/op
+BenchmarkMA30Native/TAR/Cold4K-4                    	     282	    257019 ns/op	  15.94 MB/s	  573489 B/op	     667 allocs/op
+BenchmarkMA30Native/TAR/Warm4K-4                    	    2859	     31031 ns/op	 132.00 MB/s	  342919 B/op	      40 allocs/op
+BenchmarkMA30Native/TAR/Tail4K-4                    	    2534	     37083 ns/op	 110.46 MB/s	  367638 B/op	      40 allocs/op
+BenchmarkMA30Native/TAR/WarmWhole-4                 	       1	  89269957 ns/op	 463.15 MB/s	85610520 B/op	    6663 allocs/op
+PASS
+
+# native-without-nav-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA30Native/SQLiteShape/Cold4K-4  	     799	     81852 ns/op	  50.04 MB/s	  307225 B/op	     105 allocs/op
+BenchmarkMA30Native/SQLiteShape/Warm4K-4  	    2457	     32887 ns/op	 124.55 MB/s	  299364 B/op	      69 allocs/op
+BenchmarkMA30Native/SQLiteShape/Tail4K-4  	    2635	     43894 ns/op	  93.31 MB/s	  299873 B/op	      69 allocs/op
+BenchmarkMA30Native/SQLiteShape/WarmWhole-4         	       6	  10874371 ns/op	 452.00 MB/s	15671192 B/op	    7748 allocs/op
+BenchmarkMA30Native/SQLiteField/Cold4K-4            	    1030	     81322 ns/op	  50.37 MB/s	  309736 B/op	     105 allocs/op
+BenchmarkMA30Native/SQLiteField/Warm4K-4            	    1946	     34586 ns/op	 118.43 MB/s	  298761 B/op	      69 allocs/op
+BenchmarkMA30Native/SQLiteField/Tail4K-4            	    2290	     34012 ns/op	 120.43 MB/s	  299303 B/op	      70 allocs/op
+BenchmarkMA30Native/SQLiteField/WarmWhole-4         	       1	 208578247 ns/op	  30.75 MB/s	20329392 B/op	   10265 allocs/op
+BenchmarkMA30Native/CARv1/Cold4K-4                  	      32	   2393481 ns/op	   1.71 MB/s	 7212359 B/op	    8155 allocs/op
+BenchmarkMA30Native/CARv1/Warm4K-4                  	    2380	     34578 ns/op	 118.46 MB/s	  278373 B/op	     129 allocs/op
+BenchmarkMA30Native/CARv1/Tail4K-4                  	    1968	     37381 ns/op	 109.57 MB/s	  279914 B/op	     140 allocs/op
+BenchmarkMA30Native/CARv1/WarmWhole-4               	       5	  14074345 ns/op	 208.22 MB/s	14283590 B/op	   55267 allocs/op
+BenchmarkMA30Native/CARv2/Cold4K-4                  	      40	   2038064 ns/op	   2.01 MB/s	 7053357 B/op	    8435 allocs/op
+BenchmarkMA30Native/CARv2/Warm4K-4                  	    2156	     43130 ns/op	  94.97 MB/s	  280612 B/op	     120 allocs/op
+BenchmarkMA30Native/CARv2/Tail4K-4                  	    1722	     40594 ns/op	 100.90 MB/s	  264369 B/op	      28 allocs/op
+BenchmarkMA30Native/CARv2/WarmWhole-4               	       5	  15671240 ns/op	 207.99 MB/s	14515755 B/op	   55490 allocs/op
+BenchmarkMA30Native/TAR/Cold4K-4                    	     315	    285366 ns/op	  14.35 MB/s	  572429 B/op	     667 allocs/op
+BenchmarkMA30Native/TAR/Warm4K-4                    	    3058	     29318 ns/op	 139.71 MB/s	  343077 B/op	      40 allocs/op
+BenchmarkMA30Native/TAR/Tail4K-4                    	    1148	    177054 ns/op	  23.13 MB/s	  367918 B/op	      40 allocs/op
+BenchmarkMA30Native/TAR/WarmWhole-4                 	       1	  99301253 ns/op	 416.36 MB/s	85610504 B/op	    6663 allocs/op
+PASS
+
+# native-without-nav-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA30Native/SQLiteShape/Cold4K-4  	     852	     83953 ns/op	  48.79 MB/s	  308675 B/op	     105 allocs/op
+BenchmarkMA30Native/SQLiteShape/Warm4K-4  	    2678	     30398 ns/op	 134.74 MB/s	  299514 B/op	      69 allocs/op
+BenchmarkMA30Native/SQLiteShape/Tail4K-4  	    2410	     55603 ns/op	  73.67 MB/s	  299312 B/op	      69 allocs/op
+BenchmarkMA30Native/SQLiteShape/WarmWhole-4         	       6	  11160589 ns/op	 440.41 MB/s	15934724 B/op	    7748 allocs/op
+BenchmarkMA30Native/SQLiteField/Cold4K-4            	     861	     81750 ns/op	  50.10 MB/s	  309044 B/op	     105 allocs/op
+BenchmarkMA30Native/SQLiteField/Warm4K-4            	    2715	     29292 ns/op	 139.83 MB/s	  299522 B/op	      69 allocs/op
+BenchmarkMA30Native/SQLiteField/Tail4K-4            	    2365	     32059 ns/op	 127.76 MB/s	  299909 B/op	      70 allocs/op
+BenchmarkMA30Native/SQLiteField/WarmWhole-4         	       5	  15964578 ns/op	 401.79 MB/s	20329401 B/op	   10265 allocs/op
+BenchmarkMA30Native/CARv1/Cold4K-4                  	      37	   1878134 ns/op	   2.18 MB/s	 7233280 B/op	    8155 allocs/op
+BenchmarkMA30Native/CARv1/Warm4K-4                  	    2114	     31940 ns/op	 128.24 MB/s	  279128 B/op	     129 allocs/op
+BenchmarkMA30Native/CARv1/Tail4K-4                  	    2299	     37657 ns/op	 108.77 MB/s	  278985 B/op	     140 allocs/op
+BenchmarkMA30Native/CARv1/WarmWhole-4               	       5	  14376926 ns/op	 203.83 MB/s	14229416 B/op	   55267 allocs/op
+BenchmarkMA30Native/CARv2/Cold4K-4                  	      40	   1968756 ns/op	   2.08 MB/s	 7007122 B/op	    8435 allocs/op
+BenchmarkMA30Native/CARv2/Warm4K-4                  	    1977	     41684 ns/op	  98.26 MB/s	  279531 B/op	     120 allocs/op
+BenchmarkMA30Native/CARv2/Tail4K-4                  	    2793	     30807 ns/op	 132.95 MB/s	  264369 B/op	      28 allocs/op
+BenchmarkMA30Native/CARv2/WarmWhole-4               	       5	  14843375 ns/op	 219.59 MB/s	14461688 B/op	   55490 allocs/op
+BenchmarkMA30Native/TAR/Cold4K-4                    	     366	    213240 ns/op	  19.21 MB/s	  571570 B/op	     667 allocs/op
+BenchmarkMA30Native/TAR/Warm4K-4                    	    3163	     26882 ns/op	 152.37 MB/s	  343148 B/op	      40 allocs/op
+BenchmarkMA30Native/TAR/Tail4K-4                    	    2390	     31549 ns/op	 129.83 MB/s	  367664 B/op	      40 allocs/op
+BenchmarkMA30Native/TAR/WarmWhole-4                 	       1	 106062386 ns/op	 389.82 MB/s	85610520 B/op	    6663 allocs/op
+PASS
+
+# native-without-nav-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA30Native/SQLiteShape/Cold4K-4  	    1086	     72601 ns/op	  56.42 MB/s	  306932 B/op	     105 allocs/op
+BenchmarkMA30Native/SQLiteShape/Warm4K-4  	    2636	     28770 ns/op	 142.37 MB/s	  298642 B/op	      69 allocs/op
+BenchmarkMA30Native/SQLiteShape/Tail4K-4  	    2848	     31602 ns/op	 129.61 MB/s	  299413 B/op	      69 allocs/op
+BenchmarkMA30Native/SQLiteShape/WarmWhole-4         	       7	  10166279 ns/op	 483.48 MB/s	15671192 B/op	    7748 allocs/op
+BenchmarkMA30Native/SQLiteField/Cold4K-4            	    1029	     70687 ns/op	  57.95 MB/s	  309213 B/op	     105 allocs/op
+BenchmarkMA30Native/SQLiteField/Warm4K-4            	    2524	     27381 ns/op	 149.59 MB/s	  298997 B/op	      69 allocs/op
+BenchmarkMA30Native/SQLiteField/Tail4K-4            	    1680	     39179 ns/op	 104.55 MB/s	  298798 B/op	      70 allocs/op
+BenchmarkMA30Native/SQLiteField/WarmWhole-4         	       5	  15011077 ns/op	 427.31 MB/s	20329414 B/op	   10265 allocs/op
+BenchmarkMA30Native/CARv1/Cold4K-4                  	      42	   2019954 ns/op	   2.03 MB/s	 7180360 B/op	    8154 allocs/op
+BenchmarkMA30Native/CARv1/Warm4K-4                  	    2299	     34676 ns/op	 118.12 MB/s	  279654 B/op	     129 allocs/op
+BenchmarkMA30Native/CARv1/Tail4K-4                  	    1896	     42673 ns/op	  95.99 MB/s	  280205 B/op	     140 allocs/op
+BenchmarkMA30Native/CARv1/WarmWhole-4               	       5	  16944554 ns/op	 172.95 MB/s	14229416 B/op	   55267 allocs/op
+BenchmarkMA30Native/CARv2/Cold4K-4                  	      37	   1774555 ns/op	   2.31 MB/s	 6984858 B/op	    8435 allocs/op
+BenchmarkMA30Native/CARv2/Warm4K-4                  	    1976	     37918 ns/op	 108.02 MB/s	  280765 B/op	     120 allocs/op
+BenchmarkMA30Native/CARv2/Tail4K-4                  	    1839	     39077 ns/op	 104.82 MB/s	  264370 B/op	      28 allocs/op
+BenchmarkMA30Native/CARv2/WarmWhole-4               	       5	  17548205 ns/op	 185.75 MB/s	14461584 B/op	   55490 allocs/op
+BenchmarkMA30Native/TAR/Cold4K-4                    	     219	    409968 ns/op	   9.99 MB/s	  572805 B/op	     667 allocs/op
+BenchmarkMA30Native/TAR/Warm4K-4                    	    3376	     27466 ns/op	 149.13 MB/s	  342796 B/op	      40 allocs/op
+BenchmarkMA30Native/TAR/Tail4K-4                    	    2532	     32706 ns/op	 125.24 MB/s	  367638 B/op	      40 allocs/op
+BenchmarkMA30Native/TAR/WarmWhole-4                 	       1	 106882999 ns/op	 386.83 MB/s	85610504 B/op	    6663 allocs/op
+PASS

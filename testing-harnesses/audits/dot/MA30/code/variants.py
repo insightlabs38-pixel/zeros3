@@ -91,6 +91,25 @@ if 'borrow-last' in flags:
 		owner=nil
 		var err error''')
  part('func (src *storeRepSource) chunk','// Prefetch fetches the leading','''	src.last, src.lastD = sum, data''','''	src.last,src.lastD,src.lastOwner=sum,data,owner''')
+if 'borrow-virtual' in flags:
+ assert 'borrow-last' in flags
+ rep('''func (src *storeRepSource) chunk(sum [32]byte, length int64) ([]byte, error) {
+	if src.lastD != nil && src.last == sum {''','''func (src *storeRepSource) chunk(sum [32]byte, length int64) ([]byte,error) {
+	return src.chunkView(sum,length,false)
+}
+
+// chunkView returns a borrowed packed span only to virtual ReadAt, which
+// holds the source mutex and copies before the next source operation.
+func (src *storeRepSource) chunkView(sum [32]byte, length int64, borrow bool) ([]byte, error) {
+	if src.lastD != nil && src.last == sum {
+		if !borrow && src.lastOwner!=nil {
+			src.lastD=bytes.Clone(src.lastD)
+			src.lastOwner=nil
+		}''')
+ part('func (src *storeRepSource) chunkView','// Prefetch fetches the leading','''				data,owner=out[0],r
+''','''				if borrow {data,owner=out[0],r} else {data=bytes.Clone(out[0])}
+''')
+ part('func (src *storeRepSource) ReadAt','// ---- SQLite kind','src.chunk(ref.SHA, int64(ref.Len))','src.chunkView(ref.SHA,int64(ref.Len),true)')
 if 'sql-page' in flags:
  rep('''// page rebuilds page idx from its entry; dst is reused when large enough.
 func (rc *sqliteRecipe) page(c *repCall, e sqliteEntry, idx int64) ([]byte, error) {''','''// page rebuilds page idx using request-local scratch only for split pages.
@@ -206,6 +225,40 @@ func (rep *carRep) cidOf''')
 		pos+=skip
 	}
 	for i := start;i<len(rep.refs);i++ {''')
+if 'car-eager' in flags:
+ assert 'car-sparse' in flags and 'car-geometry' in flags
+ part('type carRep struct','func (rep *carRep) cidOf','rangeOnce sync.Once','payloadMemo int64')
+ part('func (rep *carRep) rangeStart','func (rep *carRep) cidOf','''	rep.rangeOnce.Do(func(){
+		rep.rangeBase=make([]int64,0,(len(rep.refs)+carRangeStride-1)/carRangeStride)
+		var at int64
+		for i:=range rep.refs{
+			if i%carRangeStride==0 {rep.rangeBase=append(rep.rangeBase,at)}
+			at+=rep.sectionLen(&rep.refs[i])
+		}
+	})
+''','')
+ part('func (rep *carRep) payloadSize','func (rep *carRep) v2Header','''	n := int64(len(binary.AppendUvarint(nil, uint64(len(rep.header))))) + int64(len(rep.header))''','''	if rep.payloadMemo>0{return rep.payloadMemo}
+	n := int64(len(binary.AppendUvarint(nil, uint64(len(rep.header))))) + int64(len(rep.header))''')
+ part('func unmarshalCAR','type repCARDecoder','''	for i := uint64(0); i < n; i++ {
+		var r carRef''','''	wide:=n>=2048
+	needGeometry:=wide || (rep.v2&&rep.hdrExact==nil)
+	var at int64
+	if wide {rep.rangeBase=make([]int64,0,min((n+carRangeStride-1)/carRangeStride,256))}
+	for i := uint64(0); i < n; i++ {
+		var r carRef''')
+ part('func unmarshalCAR','type repCARDecoder','''		rep.refs = append(rep.refs, r)
+	}
+	if p != len(b) {''','''		if needGeometry {
+			if wide&&i%carRangeStride==0 {rep.rangeBase=append(rep.rangeBase,at)}
+			at+=rep.sectionLen(&r)
+		}
+		rep.refs = append(rep.refs, r)
+	}
+	if needGeometry{
+		h:=uint64(len(rep.header))
+		rep.payloadMemo=at+int64(h)+int64((bits.Len64(h|1)+6)/7)
+	}
+	if p != len(b) {''')
 if 'car-late-index' in flags:
  part('func carReadRange','// encodeCAR','var pre, idx []byte','var pre []byte')
  part('func carReadRange','// encodeCAR','\n\t\tidx = rep.indexBytesOrRebuilt()','')
