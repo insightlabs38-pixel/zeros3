@@ -1,0 +1,100 @@
+lane=copy pair=1 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA5Inflate/period-1-4         	    2019	     65511 ns/op	1000.38 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA5Inflate/period-3-4         	    2986	     48117 ns/op	1361.99 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA5Inflate/period-7-4         	    2924	     45422 ns/op	1442.78 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA5Inflate/source-4           	    1196	    118715 ns/op	 552.05 MB/s	       0 B/op	       0 allocs/op
+PASS
+lane=copy pair=1 version=copy
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA5Inflate/period-1-4         	   10000	     13870 ns/op	4724.97 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA5Inflate/period-3-4         	   10000	     12946 ns/op	5062.18 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA5Inflate/period-7-4         	   10000	     12809 ns/op	5116.23 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA5Inflate/source-4           	    1162	    127095 ns/op	 515.65 MB/s	       0 B/op	       0 allocs/op
+PASS
+lane=copy pair=2 version=copy
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA5Inflate/period-1-4         	   11397	     15496 ns/op	4229.24 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA5Inflate/period-3-4         	   10000	     12685 ns/op	5166.47 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA5Inflate/period-7-4         	   10000	     13301 ns/op	4926.97 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA5Inflate/source-4           	     996	    131794 ns/op	 497.26 MB/s	       0 B/op	       0 allocs/op
+PASS
+lane=copy pair=2 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA5Inflate/period-1-4         	    2227	     65493 ns/op	1000.66 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA5Inflate/period-3-4         	    3015	     50594 ns/op	1295.31 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA5Inflate/period-7-4         	    2869	     46907 ns/op	1397.12 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA5Inflate/source-4           	    1260	    117035 ns/op	 559.97 MB/s	       0 B/op	       0 allocs/op
+PASS
+lane=copy pair=3 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA5Inflate/period-1-4         	    2256	     64530 ns/op	1015.58 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA5Inflate/period-3-4         	    3084	     46564 ns/op	1407.43 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA5Inflate/period-7-4         	    3052	     46642 ns/op	1405.06 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA5Inflate/source-4           	    1248	    136888 ns/op	 478.76 MB/s	       0 B/op	       0 allocs/op
+PASS
+lane=copy pair=3 version=copy
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA5Inflate/period-1-4         	   12764	     12814 ns/op	5114.55 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA5Inflate/period-3-4         	   10000	     15623 ns/op	4194.85 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA5Inflate/period-7-4         	    8917	     13277 ns/op	4935.88 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA5Inflate/source-4           	    1269	    116231 ns/op	 563.84 MB/s	       0 B/op	       0 allocs/op
+PASS
+lane=copy pair=4 version=copy
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA5Inflate/period-1-4         	   11204	     11187 ns/op	5858.36 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA5Inflate/period-3-4         	    9120	     12484 ns/op	5249.48 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA5Inflate/period-7-4         	   10000	     13075 ns/op	5012.22 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA5Inflate/source-4           	    1278	    124450 ns/op	 526.60 MB/s	       0 B/op	       0 allocs/op
+PASS
+lane=copy pair=4 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA5Inflate/period-1-4         	    2283	     62363 ns/op	1050.88 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA5Inflate/period-3-4         	    2929	     48081 ns/op	1363.01 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA5Inflate/period-7-4         	    3194	     45591 ns/op	1437.44 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA5Inflate/source-4           	    1291	    109909 ns/op	 596.28 MB/s	       0 B/op	       0 allocs/op
+PASS
+lane=copy pair=5 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA5Inflate/period-1-4         	    2242	     63682 ns/op	1029.11 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA5Inflate/period-3-4         	    2970	     45891 ns/op	1428.06 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA5Inflate/period-7-4         	    2767	     49976 ns/op	1311.32 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA5Inflate/source-4           	    1195	    103290 ns/op	 634.49 MB/s	       0 B/op	       0 allocs/op
+PASS
+lane=copy pair=5 version=copy
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA5Inflate/period-1-4         	   10000	     11441 ns/op	5728.03 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA5Inflate/period-3-4         	   10000	     12905 ns/op	5078.14 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA5Inflate/period-7-4         	   10488	     12623 ns/op	5191.69 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA5Inflate/source-4           	    1245	    101702 ns/op	 644.40 MB/s	       0 B/op	       0 allocs/op
+PASS

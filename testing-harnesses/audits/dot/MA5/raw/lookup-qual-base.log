@@ -1,0 +1,23 @@
+=== RUN   TestMA5LookupValue
+--- PASS: TestMA5LookupValue (0.05s)
+=== RUN   TestDF21LocatorRunsDifferential
+DF18_FIXTURE {"cpu_ns":14535000,"inventory":"d3b6e8e00b16d156bfd6f8017d8f5c9533acda985855aecb29d756004fe7a193","spec":{"records":20000,"pack_records":500,"dup_permille":60,"seed":21},"wall_ns":8578458}
+=== RUN   TestDF21LocatorRunsDifferential/build-at-open
+=== RUN   TestDF21LocatorRunsDifferential/reopen-binds-manifest
+=== RUN   TestDF21LocatorRunsDifferential/damaged-row-falls-back-and-is-repaired
+=== RUN   TestDF21LocatorRunsDifferential/damaged-resident-section-is-ignored
+=== RUN   TestDF21LocatorRunsDifferential/retire-and-purge
+=== RUN   TestDF21LocatorRunsDifferential/lost-manifest-rebuilds
+--- PASS: TestDF21LocatorRunsDifferential (0.69s)
+    --- PASS: TestDF21LocatorRunsDifferential/build-at-open (0.07s)
+    --- PASS: TestDF21LocatorRunsDifferential/reopen-binds-manifest (0.12s)
+    --- PASS: TestDF21LocatorRunsDifferential/damaged-row-falls-back-and-is-repaired (0.25s)
+    --- PASS: TestDF21LocatorRunsDifferential/damaged-resident-section-is-ignored (0.08s)
+    --- PASS: TestDF21LocatorRunsDifferential/retire-and-purge (0.05s)
+    --- PASS: TestDF21LocatorRunsDifferential/lost-manifest-rebuilds (0.11s)
+=== RUN   TestDF21LocatorRunsLifecycle
+    zeros3_df21_locator_linux_test.go:427: after ingest: {Levels:7 Runs:5 RunRows:1763 ResidentRecords:292 RunFileBytes:104334 RunResidentByte:5826 RowsRead:1251 RowBatches:635 Spills:5 Merges:0 Purges:0 Builds:0 Fallbacks:0 RowsWritten:1763 BytesWritten:104334 MaxWriteNS:616679 MaxSwapNS:1522} (5057 concurrent reads)
+    zeros3_df21_locator_linux_test.go:453: after maintenance (3 packs retired, 101142792 B reclaimed): {Levels:4 Runs:1 RunRows:509 ResidentRecords:337 RunFileBytes:34130 RunResidentByte:8270 RowsRead:2425 RowBatches:635 Spills:8 Merges:1 Purges:1 Builds:0 Fallbacks:0 RowsWritten:5053 BytesWritten:308114 MaxWriteNS:616679 MaxSwapNS:2574}
+    zeros3_df21_locator_linux_test.go:463: after reopen: {Levels:4 Runs:4 RunRows:846 ResidentRecords:0 RunFileBytes:54540 RunResidentByte:10044 RowsRead:0 RowBatches:0 Spills:0 Merges:0 Purges:0 Builds:3 Fallbacks:0 RowsWritten:337 BytesWritten:20410 MaxWriteNS:94072 MaxSwapNS:0}
+--- PASS: TestDF21LocatorRunsLifecycle (2.04s)
+PASS

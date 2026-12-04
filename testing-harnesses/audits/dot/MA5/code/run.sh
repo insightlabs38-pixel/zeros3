@@ -4,7 +4,7 @@ repo=$(realpath "$1"); go=$(realpath "$2"); mkdir -p "$3"; scratch=$(realpath "$
 here=$(cd "$(dirname "$0")" && pwd)
 export GOMAXPROCS=4
 pin=133703d6d8a8d7c6c6eccf4218b88877ae15ab36
-for v in base spanfd spanpool copy locator; do
+for v in base spanfd spanpool copy locator into; do
   w="$scratch/ma5-$v"
   git -C "$repo" worktree add --detach "$w" "$pin"
   (

@@ -1,0 +1,140 @@
+lane=spanfd pair=1 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA5Span/native-false/4096/cached-false-4         	    6063	     19975 ns/op	    8047 B/op	      17 allocs/op
+BenchmarkMA5Span/native-false/4096/cached-true-4          	    9378	     16029 ns/op	    7535 B/op	       9 allocs/op
+BenchmarkMA5Span/native-false/32768/cached-false-4        	    1036	    121595 ns/op	   48795 B/op	      17 allocs/op
+BenchmarkMA5Span/native-false/32768/cached-true-4         	     986	    112290 ns/op	   47986 B/op	       9 allocs/op
+BenchmarkMA5Span/native-true/4096/cached-false-4          	     679	    179443 ns/op	   12056 B/op	      18 allocs/op
+BenchmarkMA5Span/native-true/4096/cached-true-4           	    1390	     96086 ns/op	   11560 B/op	      10 allocs/op
+BenchmarkMA5Span/native-true/32768/cached-false-4         	     152	    840909 ns/op	   81176 B/op	      25 allocs/op
+BenchmarkMA5Span/native-true/32768/cached-true-4          	     157	    885758 ns/op	   80680 B/op	      17 allocs/op
+PASS
+lane=spanfd pair=1 version=spanfd
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA5Span/native-false/4096/cached-false-4         	    7057	     19557 ns/op	    7763 B/op	      12 allocs/op
+BenchmarkMA5Span/native-false/4096/cached-true-4          	    8833	     16950 ns/op	    7532 B/op	       9 allocs/op
+BenchmarkMA5Span/native-false/32768/cached-false-4        	    1108	    118081 ns/op	   48557 B/op	      12 allocs/op
+BenchmarkMA5Span/native-false/32768/cached-true-4         	    1153	    116749 ns/op	   48147 B/op	       9 allocs/op
+BenchmarkMA5Span/native-true/4096/cached-false-4          	    1473	     89332 ns/op	   11784 B/op	      13 allocs/op
+BenchmarkMA5Span/native-true/4096/cached-true-4           	    1539	     88141 ns/op	   11560 B/op	      10 allocs/op
+BenchmarkMA5Span/native-true/32768/cached-false-4         	     154	    834262 ns/op	   80905 B/op	      20 allocs/op
+BenchmarkMA5Span/native-true/32768/cached-true-4          	     100	   1181696 ns/op	   80680 B/op	      17 allocs/op
+PASS
+lane=spanfd pair=2 version=spanfd
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA5Span/native-false/4096/cached-false-4         	    5877	     31592 ns/op	    7722 B/op	      12 allocs/op
+BenchmarkMA5Span/native-false/4096/cached-true-4          	    8350	     16452 ns/op	    7535 B/op	       9 allocs/op
+BenchmarkMA5Span/native-false/32768/cached-false-4        	     908	    131700 ns/op	   48577 B/op	      12 allocs/op
+BenchmarkMA5Span/native-false/32768/cached-true-4         	    1022	    127165 ns/op	   48177 B/op	       9 allocs/op
+BenchmarkMA5Span/native-true/4096/cached-false-4          	    1369	     94755 ns/op	   11784 B/op	      13 allocs/op
+BenchmarkMA5Span/native-true/4096/cached-true-4           	    1438	     88958 ns/op	   11560 B/op	      10 allocs/op
+BenchmarkMA5Span/native-true/32768/cached-false-4         	     152	    806057 ns/op	   80904 B/op	      20 allocs/op
+BenchmarkMA5Span/native-true/32768/cached-true-4          	     158	    845032 ns/op	   80680 B/op	      17 allocs/op
+PASS
+lane=spanfd pair=2 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA5Span/native-false/4096/cached-false-4         	    6262	     19703 ns/op	    8045 B/op	      17 allocs/op
+BenchmarkMA5Span/native-false/4096/cached-true-4          	    8938	     18104 ns/op	    7516 B/op	       9 allocs/op
+BenchmarkMA5Span/native-false/32768/cached-false-4        	    1064	    129700 ns/op	   48785 B/op	      17 allocs/op
+BenchmarkMA5Span/native-false/32768/cached-true-4         	     637	    174877 ns/op	   48228 B/op	       9 allocs/op
+BenchmarkMA5Span/native-true/4096/cached-false-4          	    1336	    101691 ns/op	   12056 B/op	      18 allocs/op
+BenchmarkMA5Span/native-true/4096/cached-true-4           	    1473	     89232 ns/op	   11560 B/op	      10 allocs/op
+BenchmarkMA5Span/native-true/32768/cached-false-4         	     156	    831884 ns/op	   81176 B/op	      25 allocs/op
+BenchmarkMA5Span/native-true/32768/cached-true-4          	     156	    855993 ns/op	   80680 B/op	      17 allocs/op
+PASS
+lane=spanfd pair=3 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA5Span/native-false/4096/cached-false-4         	    6634	     19232 ns/op	    8010 B/op	      17 allocs/op
+BenchmarkMA5Span/native-false/4096/cached-true-4          	    6950	     15870 ns/op	    7521 B/op	       9 allocs/op
+BenchmarkMA5Span/native-false/32768/cached-false-4        	    1108	    123631 ns/op	   48593 B/op	      17 allocs/op
+BenchmarkMA5Span/native-false/32768/cached-true-4         	    1168	    116177 ns/op	   48200 B/op	       9 allocs/op
+BenchmarkMA5Span/native-true/4096/cached-false-4          	    1478	     95854 ns/op	   12056 B/op	      18 allocs/op
+BenchmarkMA5Span/native-true/4096/cached-true-4           	    1446	     88547 ns/op	   11560 B/op	      10 allocs/op
+BenchmarkMA5Span/native-true/32768/cached-false-4         	     152	   1183519 ns/op	   81176 B/op	      25 allocs/op
+BenchmarkMA5Span/native-true/32768/cached-true-4          	     147	    899114 ns/op	   80680 B/op	      17 allocs/op
+PASS
+lane=spanfd pair=3 version=spanfd
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA5Span/native-false/4096/cached-false-4         	    6908	     18718 ns/op	    7774 B/op	      12 allocs/op
+BenchmarkMA5Span/native-false/4096/cached-true-4          	    8385	     15574 ns/op	    7512 B/op	       9 allocs/op
+BenchmarkMA5Span/native-false/32768/cached-false-4        	    1129	    116440 ns/op	   48439 B/op	      12 allocs/op
+BenchmarkMA5Span/native-false/32768/cached-true-4         	    1171	    116333 ns/op	   48087 B/op	       9 allocs/op
+BenchmarkMA5Span/native-true/4096/cached-false-4          	    1435	     95708 ns/op	   11784 B/op	      13 allocs/op
+BenchmarkMA5Span/native-true/4096/cached-true-4           	    1452	     88287 ns/op	   11560 B/op	      10 allocs/op
+BenchmarkMA5Span/native-true/32768/cached-false-4         	     160	    852292 ns/op	   80904 B/op	      20 allocs/op
+BenchmarkMA5Span/native-true/32768/cached-true-4          	     156	    861013 ns/op	   80680 B/op	      17 allocs/op
+PASS
+lane=spanfd pair=4 version=spanfd
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA5Span/native-false/4096/cached-false-4         	    7153	     43096 ns/op	    7753 B/op	      12 allocs/op
+BenchmarkMA5Span/native-false/4096/cached-true-4          	    7795	     16056 ns/op	    7524 B/op	       9 allocs/op
+BenchmarkMA5Span/native-false/32768/cached-false-4        	    1118	    115157 ns/op	   48319 B/op	      12 allocs/op
+BenchmarkMA5Span/native-false/32768/cached-true-4         	    1093	    112347 ns/op	   48280 B/op	       9 allocs/op
+BenchmarkMA5Span/native-true/4096/cached-false-4          	    1430	     91308 ns/op	   11784 B/op	      13 allocs/op
+BenchmarkMA5Span/native-true/4096/cached-true-4           	    1272	     90181 ns/op	   11560 B/op	      10 allocs/op
+BenchmarkMA5Span/native-true/32768/cached-false-4         	     156	    829297 ns/op	   80904 B/op	      20 allocs/op
+BenchmarkMA5Span/native-true/32768/cached-true-4          	     165	    820713 ns/op	   80680 B/op	      17 allocs/op
+PASS
+lane=spanfd pair=4 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA5Span/native-false/4096/cached-false-4         	    5160	     22041 ns/op	    8037 B/op	      17 allocs/op
+BenchmarkMA5Span/native-false/4096/cached-true-4          	    6703	     17040 ns/op	    7553 B/op	       9 allocs/op
+BenchmarkMA5Span/native-false/32768/cached-false-4        	     966	    119748 ns/op	   48823 B/op	      17 allocs/op
+BenchmarkMA5Span/native-false/32768/cached-true-4         	     979	    119229 ns/op	   48188 B/op	       9 allocs/op
+BenchmarkMA5Span/native-true/4096/cached-false-4          	    1322	     96941 ns/op	   12056 B/op	      18 allocs/op
+BenchmarkMA5Span/native-true/4096/cached-true-4           	    1305	    178213 ns/op	   11560 B/op	      10 allocs/op
+BenchmarkMA5Span/native-true/32768/cached-false-4         	     151	    919234 ns/op	   81176 B/op	      25 allocs/op
+BenchmarkMA5Span/native-true/32768/cached-true-4          	     154	    837793 ns/op	   80680 B/op	      17 allocs/op
+PASS
+lane=spanfd pair=5 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA5Span/native-false/4096/cached-false-4         	    5701	     19551 ns/op	    8018 B/op	      17 allocs/op
+BenchmarkMA5Span/native-false/4096/cached-true-4          	    9243	     16045 ns/op	    7514 B/op	       9 allocs/op
+BenchmarkMA5Span/native-false/32768/cached-false-4        	     932	    122401 ns/op	   48837 B/op	      17 allocs/op
+BenchmarkMA5Span/native-false/32768/cached-true-4         	    1125	    114766 ns/op	   48269 B/op	       9 allocs/op
+BenchmarkMA5Span/native-true/4096/cached-false-4          	    1424	     94096 ns/op	   12056 B/op	      18 allocs/op
+BenchmarkMA5Span/native-true/4096/cached-true-4           	    1533	     87172 ns/op	   11560 B/op	      10 allocs/op
+BenchmarkMA5Span/native-true/32768/cached-false-4         	     153	    905484 ns/op	   81176 B/op	      25 allocs/op
+BenchmarkMA5Span/native-true/32768/cached-true-4          	     152	    806720 ns/op	   80680 B/op	      17 allocs/op
+PASS
+lane=spanfd pair=5 version=spanfd
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA5Span/native-false/4096/cached-false-4         	    5193	     33309 ns/op	    7739 B/op	      12 allocs/op
+BenchmarkMA5Span/native-false/4096/cached-true-4          	    4425	     27119 ns/op	    7509 B/op	       9 allocs/op
+BenchmarkMA5Span/native-false/32768/cached-false-4        	    1066	    132298 ns/op	   48574 B/op	      12 allocs/op
+BenchmarkMA5Span/native-false/32768/cached-true-4         	    1054	    120208 ns/op	   48542 B/op	       9 allocs/op
+BenchmarkMA5Span/native-true/4096/cached-false-4          	    1267	     89757 ns/op	   11784 B/op	      13 allocs/op
+BenchmarkMA5Span/native-true/4096/cached-true-4           	    1576	     92778 ns/op	   11560 B/op	      10 allocs/op
+BenchmarkMA5Span/native-true/32768/cached-false-4         	     164	    820425 ns/op	   80904 B/op	      20 allocs/op
+BenchmarkMA5Span/native-true/32768/cached-true-4          	     153	    826887 ns/op	   80680 B/op	      17 allocs/op
+PASS

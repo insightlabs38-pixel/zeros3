@@ -7,7 +7,7 @@ for v; do
   case "$v" in
     spanfd|spanpool) regex='^BenchmarkMA5Span$' ;;
     copy) regex='^BenchmarkMA5Inflate$' ;;
-    locator) regex='^BenchmarkMA5Lookup$' ;;
+    locator|into) regex='^BenchmarkMA5Lookup$' ;;
   esac
   for i in {1..5}; do
     pair=(base "$v"); if ((i%2==0)); then pair=("$v" base); fi

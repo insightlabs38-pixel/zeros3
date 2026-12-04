@@ -1,0 +1,70 @@
+lane=copycontrol pair=1 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkDF19Inflate/exact-4         	     192	   1583014 ns/op	 600.64 MB/s	     653 B/op	       0 allocs/op
+PASS
+lane=copycontrol pair=1 version=copy
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkDF19Inflate/exact-4         	     176	   1322325 ns/op	 719.05 MB/s	     712 B/op	       0 allocs/op
+PASS
+lane=copycontrol pair=2 version=copy
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkDF19Inflate/exact-4         	     193	   1236262 ns/op	 769.11 MB/s	     649 B/op	       0 allocs/op
+PASS
+lane=copycontrol pair=2 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkDF19Inflate/exact-4         	     186	   1359433 ns/op	 699.42 MB/s	     674 B/op	       0 allocs/op
+PASS
+lane=copycontrol pair=3 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkDF19Inflate/exact-4         	     198	   1245775 ns/op	 763.23 MB/s	     633 B/op	       0 allocs/op
+PASS
+lane=copycontrol pair=3 version=copy
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkDF19Inflate/exact-4         	     174	   1324186 ns/op	 718.04 MB/s	     721 B/op	       0 allocs/op
+PASS
+lane=copycontrol pair=4 version=copy
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkDF19Inflate/exact-4         	     189	   1228231 ns/op	 774.14 MB/s	     663 B/op	       0 allocs/op
+PASS
+lane=copycontrol pair=4 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkDF19Inflate/exact-4         	     190	   1249020 ns/op	 761.25 MB/s	     660 B/op	       0 allocs/op
+PASS
+lane=copycontrol pair=5 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkDF19Inflate/exact-4         	     100	   2051147 ns/op	 463.55 MB/s	    1254 B/op	       0 allocs/op
+PASS
+lane=copycontrol pair=5 version=copy
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkDF19Inflate/exact-4         	     202	   1188394 ns/op	 800.09 MB/s	     621 B/op	       0 allocs/op
+PASS

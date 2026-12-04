@@ -1,0 +1,17 @@
+=== RUN   TestMA5SpanExact
+--- PASS: TestMA5SpanExact (0.05s)
+=== RUN   TestMA5RepeatCopies
+--- PASS: TestMA5RepeatCopies (0.00s)
+=== RUN   TestB5BlockedRoundTrip
+--- PASS: TestB5BlockedRoundTrip (0.29s)
+=== RUN   TestDF19InflateMatchesFlate
+--- PASS: TestDF19InflateMatchesFlate (0.56s)
+=== RUN   TestDF19InflateStoreRecords
+    zeros3_df19_inflate_test.go:205: set ZEROS3_DF19_PACKS to a store directory
+--- SKIP: TestDF19InflateStoreRecords (0.00s)
+=== RUN   TestDF23RemoteSpanBlocked
+    zeros3_df23_test.go:208: blocked 4 KiB range: 25600 remote bytes per read
+--- PASS: TestDF23RemoteSpanBlocked (0.38s)
+=== RUN   TestDF29ParallelBlockDecode
+--- PASS: TestDF29ParallelBlockDecode (0.11s)
+PASS

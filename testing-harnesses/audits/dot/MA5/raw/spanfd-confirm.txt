@@ -1,0 +1,70 @@
+lane=fdconfirm pair=1 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA5Span/native-false/4096/cached-false-4         	   13125	     20923 ns/op	    8046 B/op	      17 allocs/op
+PASS
+lane=fdconfirm pair=1 version=spanfd
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA5Span/native-false/4096/cached-false-4         	   14962	     18914 ns/op	    7750 B/op	      12 allocs/op
+PASS
+lane=fdconfirm pair=2 version=spanfd
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA5Span/native-false/4096/cached-false-4         	   15151	     18075 ns/op	    7775 B/op	      12 allocs/op
+PASS
+lane=fdconfirm pair=2 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA5Span/native-false/4096/cached-false-4         	   13380	     24174 ns/op	    8059 B/op	      17 allocs/op
+PASS
+lane=fdconfirm pair=3 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA5Span/native-false/4096/cached-false-4         	   11773	     20455 ns/op	    8033 B/op	      17 allocs/op
+PASS
+lane=fdconfirm pair=3 version=spanfd
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA5Span/native-false/4096/cached-false-4         	   14676	     18522 ns/op	    7756 B/op	      12 allocs/op
+PASS
+lane=fdconfirm pair=4 version=spanfd
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA5Span/native-false/4096/cached-false-4         	   14427	     17606 ns/op	    7757 B/op	      12 allocs/op
+PASS
+lane=fdconfirm pair=4 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA5Span/native-false/4096/cached-false-4         	   12987	     20721 ns/op	    8057 B/op	      17 allocs/op
+PASS
+lane=fdconfirm pair=5 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA5Span/native-false/4096/cached-false-4         	   10000	     34641 ns/op	    8053 B/op	      17 allocs/op
+PASS
+lane=fdconfirm pair=5 version=spanfd
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA5Span/native-false/4096/cached-false-4         	   15303	     18141 ns/op	    7771 B/op	      12 allocs/op
+PASS

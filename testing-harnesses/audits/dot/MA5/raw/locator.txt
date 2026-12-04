@@ -1,0 +1,120 @@
+lane=locator pair=1 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA5Lookup/runs-4/hit-false-4         	  643974	       186.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/runs-4/hit-true-4          	  632078	       249.4 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA5Lookup/resident/hit-false-4       	 5388910	        26.79 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/resident/hit-true-4        	 1755008	        70.64 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/runs-1/hit-false-4         	 2598652	        58.88 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/runs-1/hit-true-4          	  846723	       150.6 ns/op	      64 B/op	       1 allocs/op
+PASS
+lane=locator pair=1 version=locator
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA5Lookup/runs-4/hit-false-4         	  669362	       226.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/runs-4/hit-true-4          	  590284	       247.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/resident/hit-false-4       	 4049485	        28.66 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/resident/hit-true-4        	 1768138	        95.73 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/runs-1/hit-false-4         	 1857000	        83.01 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/runs-1/hit-true-4          	  599866	       278.4 ns/op	       0 B/op	       0 allocs/op
+PASS
+lane=locator pair=2 version=locator
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA5Lookup/runs-4/hit-false-4         	  696452	       233.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/runs-4/hit-true-4          	  481471	       253.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/resident/hit-false-4       	 5187685	        36.15 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/resident/hit-true-4        	 1664445	        72.48 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/runs-1/hit-false-4         	 2061906	        75.61 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/runs-1/hit-true-4          	  678428	       195.7 ns/op	       0 B/op	       0 allocs/op
+PASS
+lane=locator pair=2 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA5Lookup/runs-4/hit-false-4         	  729900	       198.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/runs-4/hit-true-4          	  580352	       209.4 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA5Lookup/resident/hit-false-4       	 5455998	        24.93 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/resident/hit-true-4        	 2056732	        78.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/runs-1/hit-false-4         	 2459281	        52.21 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/runs-1/hit-true-4          	  794785	       444.7 ns/op	      64 B/op	       1 allocs/op
+PASS
+lane=locator pair=3 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA5Lookup/runs-4/hit-false-4         	  794742	       180.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/runs-4/hit-true-4          	  711494	       187.9 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA5Lookup/resident/hit-false-4       	 5201552	        25.24 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/resident/hit-true-4        	 1789862	        66.73 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/runs-1/hit-false-4         	 2339856	        51.15 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/runs-1/hit-true-4          	 1000000	       130.1 ns/op	      64 B/op	       1 allocs/op
+PASS
+lane=locator pair=3 version=locator
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA5Lookup/runs-4/hit-false-4         	  663927	       201.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/runs-4/hit-true-4          	  592214	       198.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/resident/hit-false-4       	 5419128	        25.01 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/resident/hit-true-4        	 1984549	        96.76 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/runs-1/hit-false-4         	 2170584	        62.41 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/runs-1/hit-true-4          	  879675	       147.7 ns/op	       0 B/op	       0 allocs/op
+PASS
+lane=locator pair=4 version=locator
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA5Lookup/runs-4/hit-false-4         	  672435	       215.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/runs-4/hit-true-4          	  510742	       245.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/resident/hit-false-4       	 5431184	        24.77 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/resident/hit-true-4        	 1816832	        66.15 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/runs-1/hit-false-4         	 2140818	        59.83 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/runs-1/hit-true-4          	  831409	       146.9 ns/op	       0 B/op	       0 allocs/op
+PASS
+lane=locator pair=4 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA5Lookup/runs-4/hit-false-4         	  608577	       181.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/runs-4/hit-true-4          	  604504	       540.9 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA5Lookup/resident/hit-false-4       	 5699282	        24.36 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/resident/hit-true-4        	 1831030	        69.69 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/runs-1/hit-false-4         	 2636548	        50.36 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/runs-1/hit-true-4          	  971853	       150.1 ns/op	      64 B/op	       1 allocs/op
+PASS
+lane=locator pair=5 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA5Lookup/runs-4/hit-false-4         	  784950	       172.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/runs-4/hit-true-4          	  748783	       211.1 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA5Lookup/resident/hit-false-4       	 5482406	        23.78 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/resident/hit-true-4        	 2015640	        64.58 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/runs-1/hit-false-4         	 2536671	        49.89 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/runs-1/hit-true-4          	  890546	       131.6 ns/op	      64 B/op	       1 allocs/op
+PASS
+lane=locator pair=5 version=locator
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA5Lookup/runs-4/hit-false-4         	  629382	       210.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/runs-4/hit-true-4          	  576044	       221.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/resident/hit-false-4       	 5278948	        25.79 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/resident/hit-true-4        	 1947962	        69.35 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/runs-1/hit-false-4         	 1000000	       119.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA5Lookup/runs-1/hit-true-4          	  897788	       156.8 ns/op	       0 B/op	       0 allocs/op
+PASS
