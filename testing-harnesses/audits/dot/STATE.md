@@ -1,7 +1,7 @@
 # ZeroS3 Dot research state
 
-- Status: READY MA27, then LR17. No lease open.
-- Last completed: LR16, native checkpoint coverage, publication economics and reproducible proof scratch candidate.
-- Qualified source: DF33 0905867a182544959692acbef8fc6bce9179aab8; explicit close 9fc385045f5b954d3e990c5c774d210deb470823 has the same engine. Reconcile newest development/Duet on next claim.
-- Next: remap MA27 journal cursor and bundle code from COVERAGE.tsv against the current qualified pin. Exercise distinct live code paths; no automatic promotion of the LR16 patch.
+- Status: ACTIVE MA27, operator tooling and bundle export.
+- Run MA27/b1d403a2b6b5197e, opened 2026-12-04T05:30:28-05:00, expires 2026-12-04T06:15:28-05:00. Last complete: LR16 769ebefc05cd845f83427c306677e29c80b29a30.
+- Qualified DF33 0905867a182544959692acbef8fc6bce9179aab8; engine SHA-256 f1fcbb9ccdbb77b76fe5268f005cdfe966f730c2aa1a88945c21fa6c9f5bf805. Close 9fc385045f5b954d3e990c5c774d210deb470823. Duet 4e8644d and main unchanged.
+- Next: isolate bundle manifest validation, repeated chunk planning and atomic write buffering; characterize cursor/report/admin tooling and preserve proof behavior. Related patches stay under MA27.
 - Publish only to audit/dot via established connector identity.
