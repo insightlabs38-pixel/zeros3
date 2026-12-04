@@ -697,6 +697,19 @@ runs the ordinary `remote offload`; it refuses to start, changing nothing, when
 the remote credentials are not set. Pass `-offload=false` to keep cold packs
 local.
 
+`serve -maintenance-placement` (with `-maintenance gc`, `all` or `optimize`)
+does the same work online, without stopping the server: each pass also moves
+misplaced sealed packs toward the policy within its pack and rewrite budget
+(`-maintenance-max-source-packs`, `-maintenance-max-rewrite-mib`), and, when
+the store has a remote and the server has its credentials, then offloads up to
+1 GiB of local cold packs, rewrites the live members of remote bundles that are
+mostly dead (below `-maintenance-max-live-percent`) and collects retired
+objects after the grace period, at most once per grace period. A stub replaces
+a pack only while no read-only process holds the store open; until then the
+pass defers. Work left over is reported in the pass's `placement` section and
+continued by the next pass. A malformed policy or missing credentials only
+disable placement or the remote step, and are reported there.
+
 The remote page cache lives in `remote-cache/` (1 GiB by default;
 `ZEROS3_REMOTE_DISK_CACHE_MIB`, 0 turns it off). It is disposable: deleting the
 directory while the store is stopped loses nothing.

@@ -526,7 +526,9 @@ Old physical copies are removed only after required replacement content is
 durably published and verified.
 
 Several destructive physical-maintenance operations currently require
-exclusive store ownership.
+exclusive store ownership. Online maintenance does gc, repack, history
+pruning, optimization and, with `-maintenance-placement`, tier placement,
+remote offload, remote compaction and collection while serving.
 
 ## Durability model
 

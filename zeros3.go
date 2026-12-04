@@ -33670,7 +33670,7 @@ func (r *MaintReport) foundNothing() bool {
 		r.PendingPacks == 0 && r.RecordsCopied == 0 && r.BytesWritten == 0 && r.BytesReclaimed == 0 &&
 		r.ChunksDeleted+r.ManifestsDeleted+r.RepRootsDeleted+r.AuthBodiesDeleted+r.TmpFilesDeleted == 0 &&
 		r.RetainedPinned == 0 && r.DeferredItems == 0 && r.LateRecords == 0 && r.RevivedRecords == 0 &&
-		r.HeldPacks == 0 && len(r.Quarantined) == 0 && (r.Placement == nil || r.Placement.MisplacedPacks == 0)
+		r.HeldPacks == 0 && len(r.Quarantined) == 0 && (r.Placement == nil || r.Placement.MisplacedPacks+r.Placement.CompactPacks == 0)
 }
 
 // ---- the pass -------------------------------------------------------------
@@ -34905,7 +34905,8 @@ func (s *Store) maintPruneHistory(keep int) {
 //     TIER_POLICY.json. Sealed packs that existed at T0 and are not where the
 //     policy wants them are classified as `tier rebalance` would, and join the
 //     pass's rewrites in rebalance order within the same pack and source-byte
-//     budget, staged only where the destination tier has room. They go through
+//     budget, staged only where the destination tier has room. Live members of
+//     mostly dead remote objects join them (compaction, F8-004). All go through
 //     the pass's own carry, condemnation, swap, drain and reader-lease gates, so
 //     readers and writers see exactly what an ordinary repack shows them. The
 //     pass skips placement whenever the live set has damage.
@@ -34928,7 +34929,8 @@ type PlacementReport struct {
 	Skipped               string               `json:"skipped,omitempty"`
 	MisplacedPacks        int                  `json:"misplaced_packs"`
 	MisplacedLogicalBytes int64                `json:"misplaced_logical_bytes"`
-	Packs                 int                  `json:"packs"` // rewritten toward their tiers by this pass
+	CompactPacks          int                  `json:"remote_compact_packs,omitempty"` // live members of mostly dead remote objects
+	Packs                 int                  `json:"packs"`                          // rewritten toward their tiers by this pass
 	SourceBytes           int64                `json:"source_bytes"`
 	PendingPacks          int                  `json:"pending_packs,omitempty"` // misplaced, past this pass's budget
 	HeldPacks             int                  `json:"held_packs,omitempty"`
@@ -34985,6 +34987,7 @@ func (s *Store) maintSelectPlacement(ep *maintEpoch, tg *tierTargets, held map[[
 	slices.SortFunc(order, func(a, b int32) int {
 		return cmp.Or(cmp.Compare(st.packs[a].tier, st.packs[b].tier), cmp.Compare(st.packs[a].id, st.packs[b].id))
 	})
+	compact := s.remoteCompactions(st, order, opt.MaxLivePercent)
 	staged := map[tier]int64{}
 	ready := map[tier]bool{tierHot: true}
 	for _, idx := range order {
@@ -34995,11 +34998,15 @@ func (s *Store) maintSelectPlacement(ep *maintEpoch, tg *tierTargets, held map[[
 			continue
 		}
 		action, _ := s.rebalanceAction(p, c, rebalanceOptions{Compress: opt.Compress})
-		if action == "compliant" || action == "deferred" {
+		switch {
+		case action != "compliant" && action != "deferred":
+			pr.MisplacedPacks++
+			pr.MisplacedLogicalBytes += c.movedLogical
+		case compact[idx]:
+			pr.CompactPacks++
+		default:
 			continue
 		}
-		pr.MisplacedPacks++
-		pr.MisplacedLogicalBytes += c.movedLogical
 		if held[[2]string{p.tier.String(), p.id}] {
 			pr.HeldPacks++
 			continue
@@ -35048,6 +35055,35 @@ func (s *Store) maintSelectPlacement(ep *maintEpoch, tg *tierTargets, held map[[
 		rep.RewriteSourceBytes += p.size
 	}
 	return sel, nil
+}
+
+// remoteCompactions names the live member packs, among order, of remote
+// objects whose live members hold less than maxLive percent of their bytes.
+// A bundle keeps every member's bytes until its last member retires (F8-004);
+// carrying its live members into a new local cold pack, which the remote step
+// offloads, retires the old object whole. A store without usable remote
+// credentials compacts nothing, since carrying would have to read the object.
+func (s *Store) remoteCompactions(st *packState, order []int32, maxLive int) map[int32]bool {
+	if maxLive <= 0 {
+		return nil
+	}
+	if rs, err := remoteStoreFor(s.root); err != nil || rs.creds.AccessKeyID == "" || rs.creds.SecretAccessKey == "" {
+		return nil
+	}
+	live, size := map[string]int64{}, map[string]int64{}
+	for i, p := range st.packs {
+		if b := remoteBodyAt(p.path); b != nil && !st.isGone(uint32(i)) {
+			live[b.side.Key] += b.side.Size
+			size[b.side.Key] = b.side.ObjectSize
+		}
+	}
+	out := map[int32]bool{}
+	for _, idx := range order {
+		if b := remoteBodyAt(st.packs[idx].path); b != nil && live[b.side.Key]*100 < int64(maxLive)*size[b.side.Key] {
+			out[idx] = true
+		}
+	}
+	return out
 }
 
 // maintRemote is the remote step after a placement pass; it reports whether

@@ -174,7 +174,7 @@ func df31Converge(t *testing.T, s *Store, opt MaintOptions, max int) []MaintRepo
 		if p == nil || p.PolicyError != "" || p.RemoteError != "" || p.OffloadError != "" || p.CollectError != "" {
 			t.Fatalf("placement report: %+v", p)
 		}
-		if rep.Deferred == "" && p.MisplacedPacks == 0 && (p.Offload == nil || p.Offload.Packs == 0 && p.Offload.PendingPacks == 0) {
+		if rep.Deferred == "" && p.MisplacedPacks+p.CompactPacks == 0 && (p.Offload == nil || p.Offload.Packs == 0 && p.Offload.PendingPacks == 0) {
 			return reps
 		}
 	}
@@ -433,3 +433,67 @@ func TestDF31OffloadCuts(t *testing.T) {
 }
 
 var _ = os.Remove
+
+// TestDF31RemoteCompaction: a bundle of one key's versions loses most members
+// to pruning (F8-004). Online passes carry its live member into a new object,
+// retire the bundle and collect it; nothing live is lost.
+func TestDF31RemoteCompaction(t *testing.T) {
+	r := newDF22Remote(t)
+	dir, bodies := df22Store(t, 16, 1_200_000)
+	df22Init(t, dir, r, "compact")
+	// Everything stays cold: this test is about the remote objects only.
+	mustOK(t, saveTierPolicy(dir, tierPolicy{rules: []tierPolicyRule{{Scope: "current", Bucket: "b", Tier: "cold"}, {Scope: "history", Bucket: "b", Tier: "cold"}}}))
+	oldGrace := remoteGrace
+	remoteGrace = 0
+	t.Cleanup(func() { remoteGrace = oldGrace })
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	defer s.Close()
+	off := DefaultRemoteOffloadOptions()
+	off.Apply, off.BundleBelow, off.BundleTarget = true, 2<<20, 5<<20
+	orep, err := s.remoteOffload(off)
+	mustOK(t, err)
+	if orep.Bundles == 0 {
+		t.Fatalf("no bundle: %+v", orep)
+	}
+	before := df31RemoteKeys(t, r)
+	s.maintPruneHistory(1) // keeps the current version and one older one per key
+	opt := defaultMaintOptions()
+	opt.Placement, opt.Wait = true, time.Minute
+	reps := df31Converge(t, s, opt, 10)
+	compacted, deleted := 0, 0
+	for _, rep := range reps {
+		compacted += rep.Placement.CompactPacks
+		if c := rep.Placement.Collect; c != nil {
+			deleted += len(c.Deleted)
+		}
+	}
+	st := s.remoteStatus()
+	after := df31RemoteKeys(t, r)
+	t.Logf("bundles %d; compacted %d member packs; %d -> %d remote objects (%d deleted); referenced %d", orep.Bundles, compacted, before, after, deleted, st.RemoteObjects)
+	if compacted == 0 || deleted == 0 || after != st.RemoteObjects {
+		t.Fatalf("compaction: compacted %d, deleted %d, remote %d, referenced %d", compacted, deleted, after, st.RemoteObjects)
+	}
+	// No remote object is left mostly dead.
+	live, size := map[string]int64{}, map[string]int64{}
+	for _, p := range s.packSnap().packs {
+		if b := remoteBodyAt(p.path); b != nil {
+			live[b.side.Key] += b.side.Size
+			size[b.side.Key] = b.side.ObjectSize
+		}
+	}
+	for k, n := range live {
+		if n*100 < int64(opt.MaxLivePercent)*size[k] {
+			t.Fatalf("object %s still %d%% live", k, n*100/size[k])
+		}
+	}
+	for key, want := range bodies {
+		got, err := df31Read(s, key)
+		if err != nil || !bytes.Equal(got, want) {
+			t.Fatalf("%s: %v", key, err)
+		}
+	}
+	if res, err := s.Verify(true); err != nil || !res.OK() {
+		t.Fatalf("deep verify: %v %+v", err, res.Issues)
+	}
+}

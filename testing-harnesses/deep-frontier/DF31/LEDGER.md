@@ -37,3 +37,9 @@ Base 3e947b1 (DF30 close). Main 2ac9cab unchanged. Go 1.27.0, 4 vCPU, 15 GiB, ex
   non-stub let a damaged stub verify through the overlay (caught by TestF8RemoteCollectFailsClosed),
   replaced by an explicit in-flight set. Focused suites (DF22, F8, F14, DF26, B4, FB03, rebalance,
   tier move, DF31): pass.
+- 01:24Z: remote compaction of mostly dead bundles (F8-004) in placement selection
+  (TestDF31RemoteCompaction: 10 -> 6 objects, 6 deleted, reads exact); OPERATIONS/ARCHITECTURE docs;
+  service-continuity lane (zeros3_df31_bench_linux_test.go). Pilot (online vs exclusive, one sample each):
+  online 0 failed requests, GET p99 4.5 -> 14.8 ms during 35.7 s of passes; exclusive 17.3 s outage,
+  2,563 failed requests. Costs not yet comparable (writer active during online; verify counted in
+  remote GETs) -> lane revised before the recorded runs.
