@@ -1,0 +1,80 @@
+lane=genbuf pair=1 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA10Generation/rows-1-4         	    2071	    222083 ns/op	 1048787 B/op	       4 allocs/op
+BenchmarkMA10Generation/rows-300-4       	     471	    250211 ns/op	 1048786 B/op	       4 allocs/op
+BenchmarkMA10Generation/rows-16000-4     	     100	   1203635 ns/op	 1048785 B/op	       4 allocs/op
+PASS
+lane=genbuf pair=1 version=genbuf
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA10Generation/rows-1-4         	   70850	      1676 ns/op	    1744 B/op	       4 allocs/op
+BenchmarkMA10Generation/rows-300-4       	    5382	     24576 ns/op	   32976 B/op	       4 allocs/op
+BenchmarkMA10Generation/rows-16000-4     	     100	   1321618 ns/op	 1048790 B/op	       4 allocs/op
+PASS
+lane=genbuf pair=2 version=genbuf
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA10Generation/rows-1-4         	   67953	      1688 ns/op	    1744 B/op	       4 allocs/op
+BenchmarkMA10Generation/rows-300-4       	    4640	     23949 ns/op	   32977 B/op	       4 allocs/op
+BenchmarkMA10Generation/rows-16000-4     	     100	   1369425 ns/op	 1048786 B/op	       4 allocs/op
+PASS
+lane=genbuf pair=2 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA10Generation/rows-1-4         	    1141	     98849 ns/op	 1048793 B/op	       4 allocs/op
+BenchmarkMA10Generation/rows-300-4       	    1376	    127264 ns/op	 1048787 B/op	       4 allocs/op
+BenchmarkMA10Generation/rows-16000-4     	     123	   1529400 ns/op	 1048784 B/op	       4 allocs/op
+PASS
+lane=genbuf pair=3 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA10Generation/rows-1-4         	    1921	     63669 ns/op	 1048787 B/op	       4 allocs/op
+BenchmarkMA10Generation/rows-300-4       	    1173	    137323 ns/op	 1048786 B/op	       4 allocs/op
+BenchmarkMA10Generation/rows-16000-4     	     100	   1121720 ns/op	 1048787 B/op	       4 allocs/op
+PASS
+lane=genbuf pair=3 version=genbuf
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA10Generation/rows-1-4         	   75146	      1588 ns/op	    1744 B/op	       4 allocs/op
+BenchmarkMA10Generation/rows-300-4       	    6016	     21955 ns/op	   32976 B/op	       4 allocs/op
+BenchmarkMA10Generation/rows-16000-4     	     123	   1047734 ns/op	 1048784 B/op	       4 allocs/op
+PASS
+lane=genbuf pair=4 version=genbuf
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA10Generation/rows-1-4         	   70836	      1678 ns/op	    1744 B/op	       4 allocs/op
+BenchmarkMA10Generation/rows-300-4       	    6144	     21248 ns/op	   32976 B/op	       4 allocs/op
+BenchmarkMA10Generation/rows-16000-4     	     122	   1266390 ns/op	 1048785 B/op	       4 allocs/op
+PASS
+lane=genbuf pair=4 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA10Generation/rows-1-4         	    1622	     71630 ns/op	 1048787 B/op	       4 allocs/op
+BenchmarkMA10Generation/rows-300-4       	     849	    141691 ns/op	 1048786 B/op	       4 allocs/op
+BenchmarkMA10Generation/rows-16000-4     	     100	   1113824 ns/op	 1048787 B/op	       4 allocs/op
+PASS
+lane=genbuf pair=5 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA10Generation/rows-1-4         	    1809	     74672 ns/op	 1048789 B/op	       4 allocs/op
+BenchmarkMA10Generation/rows-300-4       	    1058	    129592 ns/op	 1048786 B/op	       4 allocs/op
+BenchmarkMA10Generation/rows-16000-4     	     122	   1020065 ns/op	 1048786 B/op	       4 allocs/op
+PASS
+lane=genbuf pair=5 version=genbuf
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA10Generation/rows-1-4         	   74211	      1800 ns/op	    1744 B/op	       4 allocs/op
+BenchmarkMA10Generation/rows-300-4       	    6003	     22103 ns/op	   32976 B/op	       4 allocs/op
+BenchmarkMA10Generation/rows-16000-4     	     120	   1058239 ns/op	 1048785 B/op	       4 allocs/op
+PASS

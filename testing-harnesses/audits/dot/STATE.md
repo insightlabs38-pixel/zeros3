@@ -1,9 +1,9 @@
 # ZeroS3 Dot research state
 
-- Status: ACTIVE. MA10 namespace table scans, encoding and generation staging.
+- Status: READY. MA10 closed; LR6 next.
 - Branch creation base: 48f26a382e7d17e25d8c103a8df2f68284f38b4a.
 - Current source pin: 133703d6d8a8d7c6c6eccf4218b88877ae15ab36 (Q1 tested); close: 07639e8372ec7cbd9c1e8bdba3cad7ae7bfc97a8.
-- Owner token: ff12e350bf6b72bb6c68bdb6644f9f2c. Lease expires 2026-12-04T06:37:41Z.
-- Last completed: MA9 at c62c0e8c4efe8c1ac7ff4db535a3c6929f12fb76.
-- Next: finish MA10 code/run.sh focus (five immutable builds), exact roots and matched measurements; follow with affected native integration for the relevant results. Retain source and evidence before advancing.
+- No current lease. DF32 remained active at f2a63b2 with a root qualification item under investigation. Duet F18 latest close 0639bd8.
+- Last completed: MA10 EFFECTIVE. Four disjoint results on namespace seek/scan and default/opt-in metadata verification; 12 affected native interaction checks passed.
+- Next: LR6, bound archive read amplification under authenticated range semantics. Reconcile the current upstream and Duet before choosing a new source, expand current literature search, freeze one actionable experiment, then continue MA11 (19916–21930).
 - Publish only to audit/dot by connector; verify exact author and committer and expected-parent non-force fast-forward.

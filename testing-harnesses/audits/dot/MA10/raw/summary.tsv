@@ -1,0 +1,14 @@
+variant	case	base_ns	new_ns	paired_pct	min_pct	max_pct	base_B	new_B	base_allocs	new_allocs
+genbuf	BenchmarkMA10Generation/rows-1-4	74672	1678	-97.7	-99.2	-97.5	1048787	1744	4	4
+genbuf	BenchmarkMA10Generation/rows-16000-4	1.12172e+06	1.26639e+06	3.7	-10.5	13.7	1048786	1048785	4	4
+genbuf	BenchmarkMA10Generation/rows-300-4	137323	22103	-84.0	-90.2	-81.2	1048786	32976	4	4
+iter	BenchmarkMA10View/scan/long-false-4	110319	118122	9.7	-10.6	19.5	160	0	2	0
+iter	BenchmarkMA10View/scan/long-true-4	698228	663959	-6.1	-27.7	64.9	353	1	2	0
+iter	BenchmarkMA10View/seek/long-false-4	550.3	413.6	-24.2	-29.3	-21.9	160	0	2	0
+iter	BenchmarkMA10View/seek/long-true-4	2030	1881	1.7	-26.4	38.7	352	0	2	0
+merge	BenchmarkMA10View/scan/long-false-4	106446	96166	-6.9	-15.6	-5.5	160	160	2	2
+merge	BenchmarkMA10View/scan/long-true-4	629464	481140	-24.2	-49.6	-22.2	353	352	2	2
+merge	BenchmarkMA10View/seek/long-false-4	612	673.8	8.2	-3.1	107.2	160	160	2	2
+merge	BenchmarkMA10View/seek/long-true-4	1949	1981	1.6	-14.2	8.5	352	352	2	2
+metakey	BenchmarkMA10Metadata/long-false-4	146729	157642	4.6	-52.6	148.4	143857	139769	2084	1573
+metakey	BenchmarkMA10Metadata/long-true-4	237832	188391	-18.1	-27.0	-4.8	427594	239545	2084	1573

@@ -1,0 +1,90 @@
+lane=merge pair=1 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA10View/seek/long-false-4         	  186073	       614.2 ns/op	     160 B/op	       2 allocs/op
+BenchmarkMA10View/scan/long-false-4         	    1170	    109546 ns/op	     160 B/op	       2 allocs/op
+BenchmarkMA10View/seek/long-true-4          	   57168	      2281 ns/op	     352 B/op	       2 allocs/op
+BenchmarkMA10View/scan/long-true-4          	     192	    785476 ns/op	     353 B/op	       2 allocs/op
+PASS
+lane=merge pair=1 version=merge
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA10View/seek/long-false-4         	  174393	       656.7 ns/op	     160 B/op	       2 allocs/op
+BenchmarkMA10View/scan/long-false-4         	    1368	    103105 ns/op	     160 B/op	       2 allocs/op
+BenchmarkMA10View/seek/long-true-4          	   60280	      2350 ns/op	     352 B/op	       2 allocs/op
+BenchmarkMA10View/scan/long-true-4          	     279	    507993 ns/op	     352 B/op	       2 allocs/op
+PASS
+lane=merge pair=2 version=merge
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA10View/seek/long-false-4         	  230197	      1125 ns/op	     160 B/op	       2 allocs/op
+BenchmarkMA10View/scan/long-false-4         	    1284	     98475 ns/op	     160 B/op	       2 allocs/op
+BenchmarkMA10View/seek/long-true-4          	   60742	      1981 ns/op	     352 B/op	       2 allocs/op
+BenchmarkMA10View/scan/long-true-4          	     271	    477021 ns/op	     352 B/op	       2 allocs/op
+PASS
+lane=merge pair=2 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA10View/seek/long-false-4         	  219070	       543.0 ns/op	     160 B/op	       2 allocs/op
+BenchmarkMA10View/scan/long-false-4         	    1185	    104250 ns/op	     160 B/op	       2 allocs/op
+BenchmarkMA10View/seek/long-true-4          	   60604	      1949 ns/op	     352 B/op	       2 allocs/op
+BenchmarkMA10View/scan/long-true-4          	     218	    629464 ns/op	     352 B/op	       2 allocs/op
+PASS
+lane=merge pair=3 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA10View/seek/long-false-4         	  259479	       559.3 ns/op	     160 B/op	       2 allocs/op
+BenchmarkMA10View/scan/long-false-4         	    1170	    108079 ns/op	     160 B/op	       2 allocs/op
+BenchmarkMA10View/seek/long-true-4          	   71073	      1867 ns/op	     352 B/op	       2 allocs/op
+BenchmarkMA10View/scan/long-true-4          	     211	    610954 ns/op	     352 B/op	       2 allocs/op
+PASS
+lane=merge pair=3 version=merge
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA10View/seek/long-false-4         	  220830	      1066 ns/op	     160 B/op	       2 allocs/op
+BenchmarkMA10View/scan/long-false-4         	    1368	     95227 ns/op	     160 B/op	       2 allocs/op
+BenchmarkMA10View/seek/long-true-4          	   72184	      2026 ns/op	     352 B/op	       2 allocs/op
+BenchmarkMA10View/scan/long-true-4          	     256	    475357 ns/op	     352 B/op	       2 allocs/op
+PASS
+lane=merge pair=4 version=merge
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA10View/seek/long-false-4         	  225187	       673.8 ns/op	     160 B/op	       2 allocs/op
+BenchmarkMA10View/scan/long-false-4         	    1291	     96166 ns/op	     160 B/op	       2 allocs/op
+BenchmarkMA10View/seek/long-true-4          	   63310	      1828 ns/op	     352 B/op	       2 allocs/op
+BenchmarkMA10View/scan/long-true-4          	     256	    531322 ns/op	     352 B/op	       2 allocs/op
+PASS
+lane=merge pair=4 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA10View/seek/long-false-4         	  214996	       622.8 ns/op	     160 B/op	       2 allocs/op
+BenchmarkMA10View/scan/long-false-4         	    1154	    103331 ns/op	     160 B/op	       2 allocs/op
+BenchmarkMA10View/seek/long-true-4          	   59937	      1936 ns/op	     352 B/op	       2 allocs/op
+BenchmarkMA10View/scan/long-true-4          	     195	   1054106 ns/op	     353 B/op	       2 allocs/op
+PASS
+lane=merge pair=5 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA10View/seek/long-false-4         	  212942	       612.0 ns/op	     160 B/op	       2 allocs/op
+BenchmarkMA10View/scan/long-false-4         	    1251	    106446 ns/op	     160 B/op	       2 allocs/op
+BenchmarkMA10View/seek/long-true-4          	   67203	      2120 ns/op	     352 B/op	       2 allocs/op
+BenchmarkMA10View/scan/long-true-4          	     194	    622141 ns/op	     353 B/op	       2 allocs/op
+PASS
+lane=merge pair=5 version=merge
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA10View/seek/long-false-4         	  231834	       593.3 ns/op	     160 B/op	       2 allocs/op
+BenchmarkMA10View/scan/long-false-4         	    1300	     89843 ns/op	     160 B/op	       2 allocs/op
+BenchmarkMA10View/seek/long-true-4          	   67592	      1820 ns/op	     352 B/op	       2 allocs/op
+BenchmarkMA10View/scan/long-true-4          	     261	    481140 ns/op	     352 B/op	       2 allocs/op
+PASS

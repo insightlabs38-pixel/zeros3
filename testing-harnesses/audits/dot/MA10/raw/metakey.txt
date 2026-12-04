@@ -1,0 +1,70 @@
+lane=metakey pair=1 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA10Metadata/long-false-4         	     924	    348176 ns/op	  143856 B/op	    2084 allocs/op
+BenchmarkMA10Metadata/long-true-4          	     558	    242717 ns/op	  427594 B/op	    2084 allocs/op
+PASS
+lane=metakey pair=1 version=metakey
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA10Metadata/long-false-4         	     736	    165075 ns/op	  139776 B/op	    1573 allocs/op
+BenchmarkMA10Metadata/long-true-4          	     766	    230992 ns/op	  239544 B/op	    1573 allocs/op
+PASS
+lane=metakey pair=2 version=metakey
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA10Metadata/long-false-4         	     872	    152490 ns/op	  139768 B/op	    1573 allocs/op
+BenchmarkMA10Metadata/long-true-4          	     825	    173531 ns/op	  239545 B/op	    1573 allocs/op
+PASS
+lane=metakey pair=2 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA10Metadata/long-false-4         	     896	    145718 ns/op	  143857 B/op	    2084 allocs/op
+BenchmarkMA10Metadata/long-true-4          	     558	    237832 ns/op	  427593 B/op	    2084 allocs/op
+PASS
+lane=metakey pair=3 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA10Metadata/long-false-4         	     765	    146729 ns/op	  143856 B/op	    2084 allocs/op
+BenchmarkMA10Metadata/long-true-4          	     500	    229968 ns/op	  427594 B/op	    2084 allocs/op
+PASS
+lane=metakey pair=3 version=metakey
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA10Metadata/long-false-4         	     819	    364406 ns/op	  139769 B/op	    1573 allocs/op
+BenchmarkMA10Metadata/long-true-4          	     648	    188391 ns/op	  239545 B/op	    1573 allocs/op
+PASS
+lane=metakey pair=4 version=metakey
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA10Metadata/long-false-4         	    1012	    131798 ns/op	  139769 B/op	    1573 allocs/op
+BenchmarkMA10Metadata/long-true-4          	     728	    221444 ns/op	  239545 B/op	    1573 allocs/op
+PASS
+lane=metakey pair=4 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA10Metadata/long-false-4         	     751	    148396 ns/op	  143864 B/op	    2084 allocs/op
+BenchmarkMA10Metadata/long-true-4          	     470	    248111 ns/op	  427593 B/op	    2084 allocs/op
+PASS
+lane=metakey pair=5 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA10Metadata/long-false-4         	     784	    144467 ns/op	  143864 B/op	    2084 allocs/op
+BenchmarkMA10Metadata/long-true-4          	     616	    227706 ns/op	  427594 B/op	    2084 allocs/op
+PASS
+lane=metakey pair=5 version=metakey
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA10Metadata/long-false-4         	    1011	    157642 ns/op	  139768 B/op	    1573 allocs/op
+BenchmarkMA10Metadata/long-true-4          	     656	    174316 ns/op	  239546 B/op	    1573 allocs/op
+PASS
