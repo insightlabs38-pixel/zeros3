@@ -1,0 +1,328 @@
+{
+  "algorithm": "global",
+  "profile": "mixed",
+  "read_weight": 20,
+  "read_budget": 0,
+  "whole_weight": 1,
+  "whole_budget": 0,
+  "model": {
+    "Fixed": 164,
+    "Node": 209,
+    "Rec": 128,
+    "Byte": 0.0064,
+    "Copy": 0.0004,
+    "RecB": 128,
+    "ByteB": 0.0064,
+    "RawByte": 0.0018,
+    "WRec": 340,
+    "WByte": 0.0018,
+    "WCopy": 0.0064,
+    "Block": 0
+  },
+  "discovery": {
+    "method": "region",
+    "contents": 908,
+    "features": 272013,
+    "index_bytes": 3877223,
+    "extract_seconds": 0.739987882,
+    "rank_seconds": 0.032432403,
+    "verify_seconds": 0.9776705030000009,
+    "verified_matches": 2009,
+    "singles": 1447,
+    "multi_sets": 169,
+    "multi_estimated_gain": 176490,
+    "windowed_second_cover": 0
+  },
+  "nodes": 3551,
+  "live": 3551,
+  "partitions": 3119,
+  "largest_partition": 183,
+  "options": 7747,
+  "components": 11880,
+  "encodes": 4848,
+  "encode_seconds": 4.364122217,
+  "candidate_seconds": 7.548962388,
+  "search_seconds": 1.25346873,
+  "evals": 98178,
+  "cdc_only": {
+    "name": "cdc",
+    "read_weight": 20,
+    "bytes": 55259286,
+    "component_bytes": 55255190,
+    "meta_bytes": 4096,
+    "logical_component_bytes": 71346933,
+    "components": 4385,
+    "cold_4k_us": 317.31950756125104,
+    "cold_64k_us": 323.1229630385824,
+    "sparse_us": 320.2212352999168,
+    "whole_us": 597.6050974373418,
+    "records_4k": 1.001161644607153,
+    "decoded_4k": 4337.046852999155,
+    "max_depth": 0,
+    "mean_depth": 0,
+    "max_fanout": 0,
+    "deltas": 0,
+    "local_deltas": 0,
+    "reps": 0,
+    "pins": 0,
+    "cdc": 3551,
+    "required_nodes": 3551,
+    "write_bytes": 0,
+    "objective": 80123493.83200009,
+    "survivor_bytes": 25353782,
+    "survivors": 3406,
+    "survivor_pinned": 1
+  },
+  "current": {
+    "name": "current",
+    "read_weight": 20,
+    "bytes": 54733885,
+    "component_bytes": 54697021,
+    "meta_bytes": 36864,
+    "logical_component_bytes": 68743161,
+    "components": 4369,
+    "cold_4k_us": 318.428306829063,
+    "cold_64k_us": 324.37840147845833,
+    "sparse_us": 321.4033541537608,
+    "whole_us": 603.514335229513,
+    "records_4k": 1.0030625176006758,
+    "decoded_4k": 4341.314277668263,
+    "max_depth": 1,
+    "mean_depth": 0.0016896648831315122,
+    "max_fanout": 5,
+    "deltas": 6,
+    "local_deltas": 0,
+    "reps": 0,
+    "pins": 3,
+    "cdc": 3542,
+    "required_nodes": 3551,
+    "write_bytes": 0,
+    "objective": 79703030.61640011,
+    "survivor_bytes": 25361974,
+    "survivors": 3406,
+    "survivor_pinned": 1
+  },
+  "local": {
+    "name": "local",
+    "read_weight": 20,
+    "bytes": 54539858,
+    "component_bytes": 54388306,
+    "meta_bytes": 151552,
+    "logical_component_bytes": 67114452,
+    "components": 4346,
+    "cold_4k_us": 320.9885405097169,
+    "cold_64k_us": 327.6739101520714,
+    "sparse_us": 324.33122533089454,
+    "whole_us": 610.2765313996061,
+    "records_4k": 1.0104196001126444,
+    "decoded_4k": 4421.140488594762,
+    "max_depth": 2,
+    "mean_depth": 0.008166713601802308,
+    "max_fanout": 5,
+    "deltas": 24,
+    "local_deltas": 8,
+    "reps": 0,
+    "pins": 13,
+    "cdc": 3514,
+    "required_nodes": 3551,
+    "write_bytes": 180032,
+    "objective": 79758956.7860001,
+    "survivor_bytes": 25167947,
+    "survivors": 3406,
+    "survivor_pinned": 1
+  },
+  "planned": {
+    "name": "global",
+    "read_weight": 20,
+    "bytes": 54565865,
+    "component_bytes": 54475753,
+    "meta_bytes": 90112,
+    "logical_component_bytes": 67264338,
+    "components": 4343,
+    "cold_4k_us": 318.6365721346109,
+    "cold_64k_us": 324.2992643339921,
+    "sparse_us": 321.4679182343017,
+    "whole_us": 606.9636184173474,
+    "records_4k": 1.006406646015207,
+    "decoded_4k": 4317.2392987890735,
+    "max_depth": 2,
+    "mean_depth": 0.0047873838355392846,
+    "max_fanout": 5,
+    "deltas": 15,
+    "local_deltas": 6,
+    "reps": 0,
+    "pins": 7,
+    "cdc": 3529,
+    "required_nodes": 3551,
+    "write_bytes": 199382,
+    "objective": 79571782.5620001,
+    "survivor_bytes": 25210414,
+    "survivors": 3406,
+    "survivor_pinned": 1
+  },
+  "changes": [
+    {
+      "sha256": "c8531f43a578f7d4b19bd21b34450bb8735fd6c4486735814d96af41e204d8db",
+      "key": "ng-mjs/core.mjs",
+      "from": "keep-pin",
+      "to": "cdc",
+      "depth": 0,
+      "status": "done"
+    },
+    {
+      "sha256": "bf1748b537a55740d5ed028d3233271c224931adc9541fdc3ab9a252e2044f40",
+      "key": "npmB/immer@11.2.14/dist/cjs/immer.cjs.development.js.map",
+      "from": "cdc",
+      "to": "delta",
+      "bases": [
+        "96694ab2dfc1"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "7970c320b185ae0dc905b3c4c0113a32d5ec4d5e047fdea62d2931f3d5861195",
+      "key": "npmB/immer@11.2.14/dist/cjs/immer.cjs.production.js.map",
+      "from": "cdc",
+      "to": "delta",
+      "bases": [
+        "0265a75010d8"
+      ],
+      "depth": 2,
+      "status": "done"
+    },
+    {
+      "sha256": "590bb613c0b81da40e535a5a5709e1a761cd8be820904f39048334a9ead8934f",
+      "key": "npmB/immer@11.2.14/dist/immer.legacy-esm.js.map",
+      "from": "cdc",
+      "to": "delta",
+      "bases": [
+        "96694ab2dfc1"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "0265a75010d8fe9e7fff4bf1ecf2f5023f0af8a11e5851dce113236076bb110e",
+      "key": "npmB/immer@11.2.14/dist/immer.production.mjs.map",
+      "from": "cdc",
+      "to": "delta-local256",
+      "bases": [
+        "96694ab2dfc1"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "1e41ea39143e34c256fbf9056b56afdd6c0438d84ed772e4e3f6230ccfeee81b",
+      "key": "npmB/rxjs@7.8.2/dist/bundles/rxjs.umd.js",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "81c407ac7178"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "cc08f77b80b923006b40dff4a02bc2d4dfb7f3e2030821a91a4a60f69d0feb19",
+      "key": "npmB/rxjs@7.8.2/dist/bundles/rxjs.umd.js.map",
+      "from": "cdc",
+      "to": "delta",
+      "bases": [
+        "1e41ea39143e"
+      ],
+      "depth": 2,
+      "status": "done"
+    },
+    {
+      "sha256": "d7214e1dacf9e6e70c9ca80247717b4be13b240510428fef132b7da3260d1a32",
+      "key": "npmB/zod@4.6.7/v3/types.js",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "7a2f06d88e28"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "53920c324ac3709a099d2b608398699a6160211738c9ced6473065d9509b7b61",
+      "key": "npmB/zod@4.6.7/v4/core/compile.cjs",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "53fcf24821f5"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "7e35563b275bcc457a6d8ae0f5e1354b3c499ddd38401439f16bed1b8f357e41",
+      "key": "npmB/zod@4.6.7/v4/core/schemas.cjs",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "0ee56e8afbae"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "535304b72e8a4354480292070ffc0574be1106f571a6c3949768bd46f3923af6",
+      "key": "pdfw-js/pdf.worker.mjs",
+      "from": "keep-pin",
+      "to": "cdc",
+      "depth": 0,
+      "status": "done"
+    },
+    {
+      "sha256": "682770dbc7ac4d94017b79628aa8c231934415f80a76ed99be09ed743912a0ab",
+      "key": "pdfw-js/pdf.worker.mjs",
+      "from": "keep-pin",
+      "to": "cdc",
+      "depth": 0,
+      "status": "done"
+    },
+    {
+      "sha256": "08ee175af31a8537ee0ddee910717db78c6751e2016c4ddc3f033d5047ed5aa0",
+      "key": "pdfw-js/pdf.worker.mjs",
+      "from": "keep-delta",
+      "to": "delta-local256",
+      "bases": [
+        "682770dbc7ac"
+      ],
+      "depth": 1,
+      "status": "done"
+    }
+  ],
+  "applied": 10,
+  "bridges": 0,
+  "retired": 1,
+  "failed": 0,
+  "written": 156870,
+  "apply_seconds": 0.340992132,
+  "prepared_encodes": 10,
+  "heap_mib": 107,
+  "seconds": 9.18980948,
+  "reuse": {
+    "feature_hits": 0,
+    "feature_misses": 908,
+    "shortlist_hits": 0,
+    "shortlist_misses": 508,
+    "estimate_hits": 0,
+    "estimate_misses": 2262,
+    "option_hits": 0,
+    "option_misses": 1616,
+    "layout_hits": 0,
+    "layout_misses": 6,
+    "settled_partitions": 0,
+    "read_hits": 0,
+    "read_misses": 16320,
+    "written": 3402,
+    "written_bytes": 6516988,
+    "bytes": 18145280,
+    "files": 3402
+  },
+  "work_bytes": 358804734
+}

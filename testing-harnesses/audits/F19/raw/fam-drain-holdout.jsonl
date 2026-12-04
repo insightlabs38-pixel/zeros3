@@ -1,0 +1,480 @@
+{"phase": "start", "alloc": 708608, "label": "ng-mjs:cdc", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.012187769999854936, "cpu_s": 0.013388999999999998, "maxrss_kb": 16488, "alloc": 708608, "label": "ng-mjs:cdc", "mode": "noopt"}
+{"phase": "repack", "rc": 0, "wall_s": 0.027971735000392073, "cpu_s": 0.03206, "maxrss_kb": 19432, "alloc": 204800, "label": "ng-mjs:cdc", "mode": "noopt"}
+{"phase": "compact", "rc": 0, "wall_s": 0.006770329999653768, "cpu_s": 0.009423, "maxrss_kb": 19432, "alloc": 204800, "label": "ng-mjs:cdc", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.005286755999804882, "cpu_s": 0.006030000000000001, "maxrss_kb": 19432, "alloc": 204800, "label": "ng-mjs:cdc", "mode": "noopt"}
+{"phase": "verify", "rc": 0, "wall_s": 0.011297252000076696, "cpu_s": 0.014017000000000002, "maxrss_kb": 19432, "alloc": 204800, "verify_tail": ["result           OK"], "label": "ng-mjs:cdc", "mode": "noopt"}
+{"bytes":135095,"cpu_s":0.0008539999999999989,"fam":"ng-mjs","kind":"F19_READ","label":"ng-mjs:cdc:noopt","max_wall_s":0.000720713,"mismatch":0,"objects":1,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.000720713}
+{"bytes":808803,"cpu_s":0.005508999999999998,"fam":"ng-mjs","kind":"F19_READ","label":"ng-mjs:cdc:noopt","max_wall_s":0.001592988,"mismatch":0,"objects":6,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.004740203}
+{"phase": "readtest", "rc": 0, "wall_s": 0.013195526000345126, "tail": ["PASS"], "label": "ng-mjs:cdc", "mode": "noopt"}
+{"phase": "start", "alloc": 708608, "label": "ng-mjs:cdc", "mode": "full"}
+{"phase": "authority", "rc": 0, "wall_s": 0.19079216199997973, "cpu_s": 0.394139, "maxrss_kb": 60056, "alloc": 753664, "report": {"encodes": 60, "encode_seconds": 0.022774712, "candidate_seconds": 0.129842741, "search_seconds": 0.0017454, "apply_seconds": 0.046776327, "applied": 5, "failed": 0, "written": 2232, "nodes": 6, "live": 6, "current": 169924, "planned": 62121, "cdc_only": 169924}, "label": "ng-mjs:cdc", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.010751881000032881, "cpu_s": 0.012921999999999989, "maxrss_kb": 60056, "alloc": 753664, "label": "ng-mjs:cdc", "mode": "full"}
+{"phase": "repack", "rc": 0, "wall_s": 0.01418598700001894, "cpu_s": 0.018204000000000026, "maxrss_kb": 60056, "alloc": 114688, "label": "ng-mjs:cdc", "mode": "full"}
+{"phase": "compact", "rc": 0, "wall_s": 0.0075940000001537555, "cpu_s": 0.011595999999999995, "maxrss_kb": 60056, "alloc": 114688, "label": "ng-mjs:cdc", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.0050152879998677236, "cpu_s": 0.005792999999999993, "maxrss_kb": 60056, "alloc": 114688, "label": "ng-mjs:cdc", "mode": "full"}
+{"phase": "verify", "rc": 0, "wall_s": 0.011895488999925874, "cpu_s": 0.016120999999999996, "maxrss_kb": 60056, "alloc": 114688, "verify_tail": ["result           OK"], "label": "ng-mjs:cdc", "mode": "full"}
+{"bytes":135095,"cpu_s":0.0018460000000000004,"fam":"ng-mjs","kind":"F19_READ","label":"ng-mjs:cdc:full","max_wall_s":0.000824977,"mismatch":0,"objects":1,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.000824977}
+{"bytes":808803,"cpu_s":0.013228000000000002,"fam":"ng-mjs","kind":"F19_READ","label":"ng-mjs:cdc:full","max_wall_s":0.002641786,"mismatch":0,"objects":6,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.006223954}
+{"phase": "readtest", "rc": 0, "wall_s": 0.01535197800012611, "tail": ["PASS"], "label": "ng-mjs:cdc", "mode": "full"}
+{"phase": "start", "alloc": 749568, "label": "ng-mjs:ardg", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.011770561000048474, "cpu_s": 0.013175999999999998, "maxrss_kb": 17192, "alloc": 745472, "label": "ng-mjs:ardg", "mode": "noopt"}
+{"phase": "repack", "rc": 0, "wall_s": 0.01934181400019952, "cpu_s": 0.024038, "maxrss_kb": 19304, "alloc": 163840, "label": "ng-mjs:ardg", "mode": "noopt"}
+{"phase": "compact", "rc": 0, "wall_s": 0.007695432000218716, "cpu_s": 0.009818999999999998, "maxrss_kb": 19304, "alloc": 163840, "label": "ng-mjs:ardg", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.0054424009999820555, "cpu_s": 0.006028000000000002, "maxrss_kb": 19304, "alloc": 163840, "label": "ng-mjs:ardg", "mode": "noopt"}
+{"phase": "verify", "rc": 0, "wall_s": 0.014192049000030238, "cpu_s": 0.020029999999999992, "maxrss_kb": 19304, "alloc": 163840, "verify_tail": ["result           OK"], "label": "ng-mjs:ardg", "mode": "noopt"}
+{"bytes":135095,"cpu_s":0.001981000000000001,"fam":"ng-mjs","kind":"F19_READ","label":"ng-mjs:ardg:noopt","max_wall_s":0.001182451,"mismatch":0,"objects":1,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.001182451}
+{"bytes":808803,"cpu_s":0.014463,"fam":"ng-mjs","kind":"F19_READ","label":"ng-mjs:ardg:noopt","max_wall_s":0.002586312,"mismatch":0,"objects":6,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.007199814}
+{"phase": "readtest", "rc": 0, "wall_s": 0.016249559999778285, "tail": ["PASS"], "label": "ng-mjs:ardg", "mode": "noopt"}
+{"phase": "start", "alloc": 749568, "label": "ng-mjs:ardg", "mode": "full"}
+{"phase": "authority", "rc": 0, "wall_s": 0.20898981700020158, "cpu_s": 0.43031200000000003, "maxrss_kb": 60572, "alloc": 757760, "report": {"encodes": 60, "encode_seconds": 0.019290672, "candidate_seconds": 0.165796783, "search_seconds": 0.000865071, "apply_seconds": 0.028131195, "applied": 3, "failed": 0, "written": 1109, "nodes": 6, "live": 6, "current": 117513, "planned": 91585, "cdc_only": 169924}, "label": "ng-mjs:ardg", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.011227706999761722, "cpu_s": 0.012686999999999948, "maxrss_kb": 60572, "alloc": 745472, "label": "ng-mjs:ardg", "mode": "full"}
+{"phase": "repack", "rc": 0, "wall_s": 0.019860370000060357, "cpu_s": 0.024078000000000044, "maxrss_kb": 60572, "alloc": 139264, "label": "ng-mjs:ardg", "mode": "full"}
+{"phase": "compact", "rc": 0, "wall_s": 0.007935356999951182, "cpu_s": 0.010126999999999942, "maxrss_kb": 60572, "alloc": 139264, "label": "ng-mjs:ardg", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.006130864000169822, "cpu_s": 0.0070230000000000015, "maxrss_kb": 60572, "alloc": 139264, "label": "ng-mjs:ardg", "mode": "full"}
+{"phase": "verify", "rc": 0, "wall_s": 0.0157674990000487, "cpu_s": 0.02252900000000002, "maxrss_kb": 60572, "alloc": 139264, "verify_tail": ["result           OK"], "label": "ng-mjs:ardg", "mode": "full"}
+{"bytes":808803,"cpu_s":0.016434,"fam":"ng-mjs","kind":"F19_READ","label":"ng-mjs:ardg:full","max_wall_s":0.002426475,"mismatch":0,"objects":6,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.007852148}
+{"bytes":135095,"cpu_s":0.0006510000000000005,"fam":"ng-mjs","kind":"F19_READ","label":"ng-mjs:ardg:full","max_wall_s":0.000546896,"mismatch":0,"objects":1,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.000546896}
+{"phase": "readtest", "rc": 0, "wall_s": 0.015273547999640869, "tail": ["PASS"], "label": "ng-mjs:ardg", "mode": "full"}
+{"phase": "start", "alloc": 794624, "label": "ng-mjs:ardstarg", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.01566171700005725, "cpu_s": 0.015134, "maxrss_kb": 17256, "alloc": 753664, "label": "ng-mjs:ardstarg", "mode": "noopt"}
+{"phase": "repack", "rc": 0, "wall_s": 0.016963271999884455, "cpu_s": 0.021455999999999996, "maxrss_kb": 18152, "alloc": 114688, "label": "ng-mjs:ardstarg", "mode": "noopt"}
+{"phase": "compact", "rc": 0, "wall_s": 0.01019302200029415, "cpu_s": 0.012701999999999998, "maxrss_kb": 18152, "alloc": 114688, "label": "ng-mjs:ardstarg", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.005929254999955447, "cpu_s": 0.006762000000000004, "maxrss_kb": 18152, "alloc": 114688, "label": "ng-mjs:ardstarg", "mode": "noopt"}
+{"phase": "verify", "rc": 0, "wall_s": 0.013725093999710225, "cpu_s": 0.019196, "maxrss_kb": 18920, "alloc": 114688, "verify_tail": ["result           OK"], "label": "ng-mjs:ardstarg", "mode": "noopt"}
+{"bytes":135095,"cpu_s":0.0024790000000000003,"fam":"ng-mjs","kind":"F19_READ","label":"ng-mjs:ardstarg:noopt","max_wall_s":0.00124178,"mismatch":0,"objects":1,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.00124178}
+{"bytes":808803,"cpu_s":0.010680999999999994,"fam":"ng-mjs","kind":"F19_READ","label":"ng-mjs:ardstarg:noopt","max_wall_s":0.002453355,"mismatch":0,"objects":6,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.006511391}
+{"phase": "readtest", "rc": 0, "wall_s": 0.017437656999845785, "tail": ["PASS"], "label": "ng-mjs:ardstarg", "mode": "noopt"}
+{"phase": "start", "alloc": 794624, "label": "ng-mjs:ardstarg", "mode": "full"}
+{"phase": "authority", "rc": 0, "wall_s": 0.20111782500043773, "cpu_s": 0.44843399999999994, "maxrss_kb": 57512, "alloc": 794624, "report": {"encodes": 60, "encode_seconds": 0.034792722, "candidate_seconds": 0.18304253, "search_seconds": 0.000949456, "apply_seconds": 0.000114084, "applied": 0, "failed": 0, "written": 0, "nodes": 6, "live": 6, "current": 64198, "planned": 64198, "cdc_only": 169924}, "label": "ng-mjs:ardstarg", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.016523767000308, "cpu_s": 0.01363399999999998, "maxrss_kb": 57512, "alloc": 753664, "label": "ng-mjs:ardstarg", "mode": "full"}
+{"phase": "repack", "rc": 0, "wall_s": 0.016313182999965647, "cpu_s": 0.020878000000000008, "maxrss_kb": 57512, "alloc": 114688, "label": "ng-mjs:ardstarg", "mode": "full"}
+{"phase": "compact", "rc": 0, "wall_s": 0.00905787000010605, "cpu_s": 0.011410000000000031, "maxrss_kb": 57512, "alloc": 114688, "label": "ng-mjs:ardstarg", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.006400438000127906, "cpu_s": 0.007339999999999985, "maxrss_kb": 57512, "alloc": 114688, "label": "ng-mjs:ardstarg", "mode": "full"}
+{"phase": "verify", "rc": 0, "wall_s": 0.01401286300006177, "cpu_s": 0.01899400000000001, "maxrss_kb": 57512, "alloc": 114688, "verify_tail": ["result           OK"], "label": "ng-mjs:ardstarg", "mode": "full"}
+{"bytes":135095,"cpu_s":0.003314,"fam":"ng-mjs","kind":"F19_READ","label":"ng-mjs:ardstarg:full","max_wall_s":0.001496899,"mismatch":0,"objects":1,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.001496899}
+{"bytes":808803,"cpu_s":0.009500999999999999,"fam":"ng-mjs","kind":"F19_READ","label":"ng-mjs:ardstarg:full","max_wall_s":0.002162608,"mismatch":0,"objects":6,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.005579678}
+{"phase": "readtest", "rc": 0, "wall_s": 0.015595357999700354, "tail": ["PASS"], "label": "ng-mjs:ardstarg", "mode": "full"}
+{"phase": "start", "alloc": 770048, "label": "ng-mjs:epoch", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.012085427000329219, "cpu_s": 0.013245, "maxrss_kb": 17512, "alloc": 745472, "label": "ng-mjs:epoch", "mode": "noopt"}
+{"phase": "repack", "rc": 0, "wall_s": 0.017391405999660492, "cpu_s": 0.024005000000000002, "maxrss_kb": 18788, "alloc": 139264, "label": "ng-mjs:epoch", "mode": "noopt"}
+{"phase": "compact", "rc": 0, "wall_s": 0.006895106000229134, "cpu_s": 0.008973999999999996, "maxrss_kb": 18788, "alloc": 139264, "label": "ng-mjs:epoch", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.004568840000047203, "cpu_s": 0.005215999999999998, "maxrss_kb": 18788, "alloc": 139264, "label": "ng-mjs:epoch", "mode": "noopt"}
+{"phase": "verify", "rc": 0, "wall_s": 0.012645249000343028, "cpu_s": 0.016700000000000007, "maxrss_kb": 19240, "alloc": 139264, "verify_tail": ["result           OK"], "label": "ng-mjs:epoch", "mode": "noopt"}
+{"bytes":135095,"cpu_s":0.0006560000000000003,"fam":"ng-mjs","kind":"F19_READ","label":"ng-mjs:epoch:noopt","max_wall_s":0.000537954,"mismatch":0,"objects":1,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.000537954}
+{"bytes":808803,"cpu_s":0.009786000000000001,"fam":"ng-mjs","kind":"F19_READ","label":"ng-mjs:epoch:noopt","max_wall_s":0.002297801,"mismatch":0,"objects":6,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.005566923}
+{"phase": "readtest", "rc": 0, "wall_s": 0.013127339000220672, "tail": ["PASS"], "label": "ng-mjs:epoch", "mode": "noopt"}
+{"phase": "start", "alloc": 770048, "label": "ng-mjs:epoch", "mode": "full"}
+{"phase": "authority", "rc": 0, "wall_s": 0.1813811120000537, "cpu_s": 0.385661, "maxrss_kb": 55256, "alloc": 770048, "report": {"encodes": 60, "encode_seconds": 0.020507153, "candidate_seconds": 0.165969495, "search_seconds": 0.002403161, "apply_seconds": 0.000128709, "applied": 0, "failed": 0, "written": 0, "nodes": 6, "live": 6, "current": 91418, "planned": 91418, "cdc_only": 169924}, "label": "ng-mjs:epoch", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.017013331999805814, "cpu_s": 0.014076000000000005, "maxrss_kb": 55256, "alloc": 745472, "label": "ng-mjs:epoch", "mode": "full"}
+{"phase": "repack", "rc": 0, "wall_s": 0.016374923000057606, "cpu_s": 0.022785000000000027, "maxrss_kb": 55256, "alloc": 139264, "label": "ng-mjs:epoch", "mode": "full"}
+{"phase": "compact", "rc": 0, "wall_s": 0.006975548999889725, "cpu_s": 0.009519999999999973, "maxrss_kb": 55256, "alloc": 139264, "label": "ng-mjs:epoch", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.006793569999899773, "cpu_s": 0.00877200000000003, "maxrss_kb": 55256, "alloc": 139264, "label": "ng-mjs:epoch", "mode": "full"}
+{"phase": "verify", "rc": 0, "wall_s": 0.01244975199961118, "cpu_s": 0.01632800000000001, "maxrss_kb": 55256, "alloc": 139264, "verify_tail": ["result           OK"], "label": "ng-mjs:epoch", "mode": "full"}
+{"bytes":808803,"cpu_s":0.009593999999999998,"fam":"ng-mjs","kind":"F19_READ","label":"ng-mjs:epoch:full","max_wall_s":0.002100429,"mismatch":0,"objects":6,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.0049555879999999995}
+{"bytes":135095,"cpu_s":0.0006199999999999999,"fam":"ng-mjs","kind":"F19_READ","label":"ng-mjs:epoch:full","max_wall_s":0.00053396,"mismatch":0,"objects":1,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.00053396}
+{"phase": "readtest", "rc": 0, "wall_s": 0.01282388500021625, "tail": ["PASS"], "label": "ng-mjs:epoch", "mode": "full"}
+{"phase": "start", "alloc": 11055104, "label": "pdfw-js:cdc", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.009319931999925757, "cpu_s": 0.01099, "maxrss_kb": 17256, "alloc": 9261056, "label": "pdfw-js:cdc", "mode": "noopt"}
+{"phase": "repack", "rc": 0, "wall_s": 0.11135952899985568, "cpu_s": 0.119728, "maxrss_kb": 22628, "alloc": 1449984, "label": "pdfw-js:cdc", "mode": "noopt"}
+{"phase": "compact", "rc": 0, "wall_s": 0.006267175999710162, "cpu_s": 0.008162000000000003, "maxrss_kb": 22628, "alloc": 1449984, "label": "pdfw-js:cdc", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.004533639999863226, "cpu_s": 0.005142999999999998, "maxrss_kb": 22628, "alloc": 1449984, "label": "pdfw-js:cdc", "mode": "noopt"}
+{"phase": "verify", "rc": 0, "wall_s": 0.033845336999547726, "cpu_s": 0.05652799999999998, "maxrss_kb": 22628, "alloc": 1449984, "verify_tail": ["result           OK"], "label": "pdfw-js:cdc", "mode": "noopt"}
+{"bytes":2161149,"cpu_s":0.017668999999999997,"fam":"pdfw-js","kind":"F19_READ","label":"pdfw-js:cdc:noopt","max_wall_s":0.011948425,"mismatch":0,"objects":1,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.011948425}
+{"bytes":4360716,"cpu_s":0.023960000000000006,"fam":"pdfw-js","kind":"F19_READ","label":"pdfw-js:cdc:noopt","max_wall_s":0.011533112,"mismatch":0,"objects":2,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.018107832}
+{"phase": "readtest", "rc": 0, "wall_s": 0.04004479300010644, "tail": ["PASS"], "label": "pdfw-js:cdc", "mode": "noopt"}
+{"phase": "start", "alloc": 11055104, "label": "pdfw-js:cdc", "mode": "full"}
+{"phase": "authority", "rc": 0, "wall_s": 0.6830349739998383, "cpu_s": 1.028643, "maxrss_kb": 108588, "alloc": 11124736, "report": {"encodes": 15, "encode_seconds": 0.089019448, "candidate_seconds": 0.476072551, "search_seconds": 0.011084963, "apply_seconds": 0.185498759, "applied": 2, "failed": 0, "written": 46397, "nodes": 3, "live": 3, "current": 1416504, "planned": 551679, "cdc_only": 1416504}, "label": "pdfw-js:cdc", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.011167758999818034, "cpu_s": 0.014071999999999973, "maxrss_kb": 108588, "alloc": 4255744, "label": "pdfw-js:cdc", "mode": "full"}
+{"phase": "repack", "rc": 0, "wall_s": 0.052398863000234996, "cpu_s": 0.05849500000000002, "maxrss_kb": 108588, "alloc": 598016, "label": "pdfw-js:cdc", "mode": "full"}
+{"phase": "compact", "rc": 0, "wall_s": 0.010942809999960446, "cpu_s": 0.015983999999999998, "maxrss_kb": 108588, "alloc": 598016, "label": "pdfw-js:cdc", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.005785034999917116, "cpu_s": 0.006804000000000032, "maxrss_kb": 108588, "alloc": 598016, "label": "pdfw-js:cdc", "mode": "full"}
+{"phase": "verify", "rc": 0, "wall_s": 0.05189015300038591, "cpu_s": 0.05828699999999992, "maxrss_kb": 108588, "alloc": 598016, "verify_tail": ["result           OK"], "label": "pdfw-js:cdc", "mode": "full"}
+{"bytes":2161149,"cpu_s":0.050313,"fam":"pdfw-js","kind":"F19_READ","label":"pdfw-js:cdc:full","max_wall_s":0.023252939,"mismatch":0,"objects":1,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.023252939}
+{"bytes":4360716,"cpu_s":0.07316600000000001,"fam":"pdfw-js","kind":"F19_READ","label":"pdfw-js:cdc:full","max_wall_s":0.02857561,"mismatch":0,"objects":2,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.043065446}
+{"phase": "readtest", "rc": 0, "wall_s": 0.08078466400002071, "tail": ["PASS"], "label": "pdfw-js:cdc", "mode": "full"}
+{"phase": "start", "alloc": 11100160, "label": "pdfw-js:ardg", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.0129358350000075, "cpu_s": 0.014774999999999998, "maxrss_kb": 17512, "alloc": 6320128, "label": "pdfw-js:ardg", "mode": "noopt"}
+{"phase": "repack", "rc": 0, "wall_s": 0.09862555500012604, "cpu_s": 0.110388, "maxrss_kb": 22120, "alloc": 1015808, "label": "pdfw-js:ardg", "mode": "noopt"}
+{"phase": "compact", "rc": 0, "wall_s": 0.010197091000009095, "cpu_s": 0.011520999999999997, "maxrss_kb": 22120, "alloc": 1015808, "label": "pdfw-js:ardg", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.00804449699990073, "cpu_s": 0.008643999999999999, "maxrss_kb": 22120, "alloc": 1015808, "label": "pdfw-js:ardg", "mode": "noopt"}
+{"phase": "verify", "rc": 0, "wall_s": 0.049808208999820636, "cpu_s": 0.061411000000000014, "maxrss_kb": 22120, "alloc": 1015808, "verify_tail": ["result           OK"], "label": "pdfw-js:ardg", "mode": "noopt"}
+{"bytes":2161149,"cpu_s":0.019296,"fam":"pdfw-js","kind":"F19_READ","label":"pdfw-js:ardg:noopt","max_wall_s":0.014923678,"mismatch":0,"objects":1,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.014923678}
+{"bytes":4360716,"cpu_s":0.052693000000000004,"fam":"pdfw-js","kind":"F19_READ","label":"pdfw-js:ardg:noopt","max_wall_s":0.016531769,"mismatch":0,"objects":2,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.031010168}
+{"phase": "readtest", "rc": 0, "wall_s": 0.05917937399999573, "tail": ["PASS"], "label": "pdfw-js:ardg", "mode": "noopt"}
+{"phase": "start", "alloc": 11100160, "label": "pdfw-js:ardg", "mode": "full"}
+{"phase": "authority", "rc": 0, "wall_s": 0.8093114640000749, "cpu_s": 1.357854, "maxrss_kb": 108804, "alloc": 11161600, "report": {"encodes": 15, "encode_seconds": 0.126055519, "candidate_seconds": 0.562362927, "search_seconds": 0.01716966, "apply_seconds": 0.214053229, "applied": 2, "failed": 0, "written": 46397, "nodes": 3, "live": 3, "current": 976586, "planned": 551679, "cdc_only": 1416504}, "label": "pdfw-js:ardg", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.012699930999588105, "cpu_s": 0.016247999999999985, "maxrss_kb": 108804, "alloc": 4255744, "label": "pdfw-js:ardg", "mode": "full"}
+{"phase": "repack", "rc": 0, "wall_s": 0.04656170499993095, "cpu_s": 0.05237700000000001, "maxrss_kb": 108804, "alloc": 598016, "label": "pdfw-js:ardg", "mode": "full"}
+{"phase": "compact", "rc": 0, "wall_s": 0.007769831000132399, "cpu_s": 0.010673999999999961, "maxrss_kb": 108804, "alloc": 598016, "label": "pdfw-js:ardg", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.005188265000015235, "cpu_s": 0.005831000000000031, "maxrss_kb": 108804, "alloc": 598016, "label": "pdfw-js:ardg", "mode": "full"}
+{"phase": "verify", "rc": 0, "wall_s": 0.04984695700022712, "cpu_s": 0.062012999999999985, "maxrss_kb": 108804, "alloc": 598016, "verify_tail": ["result           OK"], "label": "pdfw-js:ardg", "mode": "full"}
+{"bytes":2161149,"cpu_s":0.028386,"fam":"pdfw-js","kind":"F19_READ","label":"pdfw-js:ardg:full","max_wall_s":0.013636337,"mismatch":0,"objects":1,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.013636337}
+{"bytes":4360716,"cpu_s":0.057403,"fam":"pdfw-js","kind":"F19_READ","label":"pdfw-js:ardg:full","max_wall_s":0.028486564,"mismatch":0,"objects":2,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.035201971}
+{"phase": "readtest", "rc": 0, "wall_s": 0.0625562559998798, "tail": ["PASS"], "label": "pdfw-js:ardg", "mode": "full"}
+{"phase": "start", "alloc": 11173888, "label": "pdfw-js:ardstarg", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.012019932999919547, "cpu_s": 0.013821, "maxrss_kb": 17576, "alloc": 7204864, "label": "pdfw-js:ardstarg", "mode": "noopt"}
+{"phase": "repack", "rc": 0, "wall_s": 0.08435307300032946, "cpu_s": 0.089976, "maxrss_kb": 20712, "alloc": 1040384, "label": "pdfw-js:ardstarg", "mode": "noopt"}
+{"phase": "compact", "rc": 0, "wall_s": 0.007436495000092691, "cpu_s": 0.010234999999999994, "maxrss_kb": 20712, "alloc": 1040384, "label": "pdfw-js:ardstarg", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.007369029000074079, "cpu_s": 0.009666000000000001, "maxrss_kb": 20712, "alloc": 1040384, "label": "pdfw-js:ardstarg", "mode": "noopt"}
+{"phase": "verify", "rc": 0, "wall_s": 0.059683927000151016, "cpu_s": 0.08279399999999998, "maxrss_kb": 22928, "alloc": 1040384, "verify_tail": ["result           OK"], "label": "pdfw-js:ardstarg", "mode": "noopt"}
+{"bytes":2161149,"cpu_s":0.043796,"fam":"pdfw-js","kind":"F19_READ","label":"pdfw-js:ardstarg:noopt","max_wall_s":0.020813147,"mismatch":0,"objects":1,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.020813147}
+{"bytes":4360716,"cpu_s":0.05962599999999999,"fam":"pdfw-js","kind":"F19_READ","label":"pdfw-js:ardstarg:noopt","max_wall_s":0.0205393,"mismatch":0,"objects":2,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.033134475999999996}
+{"phase": "readtest", "rc": 0, "wall_s": 0.06814955500021824, "tail": ["PASS"], "label": "pdfw-js:ardstarg", "mode": "noopt"}
+{"phase": "start", "alloc": 11173888, "label": "pdfw-js:ardstarg", "mode": "full"}
+{"phase": "authority", "rc": 0, "wall_s": 0.5492729299999155, "cpu_s": 0.803447, "maxrss_kb": 115308, "alloc": 11190272, "report": {"encodes": 15, "encode_seconds": 0.092467183, "candidate_seconds": 0.448588142, "search_seconds": 0.016921768, "apply_seconds": 0.070718243, "applied": 1, "failed": 0, "written": 15269, "nodes": 3, "live": 3, "current": 1000925, "planned": 976273, "cdc_only": 1420600}, "label": "pdfw-js:ardstarg", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.009735003999594483, "cpu_s": 0.011228999999999933, "maxrss_kb": 115308, "alloc": 7180288, "label": "pdfw-js:ardstarg", "mode": "full"}
+{"phase": "repack", "rc": 0, "wall_s": 0.0742377509996004, "cpu_s": 0.08006100000000005, "maxrss_kb": 115308, "alloc": 1015808, "label": "pdfw-js:ardstarg", "mode": "full"}
+{"phase": "compact", "rc": 0, "wall_s": 0.007129085000087798, "cpu_s": 0.010201000000000016, "maxrss_kb": 115308, "alloc": 1015808, "label": "pdfw-js:ardstarg", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.004647700999612425, "cpu_s": 0.005322999999999967, "maxrss_kb": 115308, "alloc": 1015808, "label": "pdfw-js:ardstarg", "mode": "full"}
+{"phase": "verify", "rc": 0, "wall_s": 0.04162116700035767, "cpu_s": 0.059053999999999995, "maxrss_kb": 115308, "alloc": 1015808, "verify_tail": ["result           OK"], "label": "pdfw-js:ardstarg", "mode": "full"}
+{"bytes":2161149,"cpu_s":0.015837999999999998,"fam":"pdfw-js","kind":"F19_READ","label":"pdfw-js:ardstarg:full","max_wall_s":0.011530706,"mismatch":0,"objects":1,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.011530706}
+{"bytes":4360716,"cpu_s":0.063887,"fam":"pdfw-js","kind":"F19_READ","label":"pdfw-js:ardstarg:full","max_wall_s":0.025795377,"mismatch":0,"objects":2,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.034283982000000005}
+{"phase": "readtest", "rc": 0, "wall_s": 0.057014777999938815, "tail": ["PASS"], "label": "pdfw-js:ardstarg", "mode": "full"}
+{"phase": "start", "alloc": 11169792, "label": "pdfw-js:epoch", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.014852271000108885, "cpu_s": 0.016888, "maxrss_kb": 17704, "alloc": 4255744, "label": "pdfw-js:epoch", "mode": "noopt"}
+{"phase": "repack", "rc": 0, "wall_s": 0.05587569999988773, "cpu_s": 0.06147, "maxrss_kb": 22052, "alloc": 598016, "label": "pdfw-js:epoch", "mode": "noopt"}
+{"phase": "compact", "rc": 0, "wall_s": 0.0090520280000419, "cpu_s": 0.012625999999999998, "maxrss_kb": 22052, "alloc": 598016, "label": "pdfw-js:epoch", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.006360514999869338, "cpu_s": 0.007922000000000005, "maxrss_kb": 22052, "alloc": 598016, "label": "pdfw-js:epoch", "mode": "noopt"}
+{"phase": "verify", "rc": 0, "wall_s": 0.056610477000049286, "cpu_s": 0.06817999999999999, "maxrss_kb": 22052, "alloc": 598016, "verify_tail": ["result           OK"], "label": "pdfw-js:epoch", "mode": "noopt"}
+{"bytes":2161149,"cpu_s":0.041967000000000004,"fam":"pdfw-js","kind":"F19_READ","label":"pdfw-js:epoch:noopt","max_wall_s":0.020758376,"mismatch":0,"objects":1,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.020758376}
+{"bytes":4360716,"cpu_s":0.029151999999999983,"fam":"pdfw-js","kind":"F19_READ","label":"pdfw-js:epoch:noopt","max_wall_s":0.01365542,"mismatch":0,"objects":2,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.020565298}
+{"phase": "readtest", "rc": 0, "wall_s": 0.05380248899973594, "tail": ["PASS"], "label": "pdfw-js:epoch", "mode": "noopt"}
+{"phase": "start", "alloc": 11169792, "label": "pdfw-js:epoch", "mode": "full"}
+{"phase": "authority", "rc": 0, "wall_s": 0.5797132379998402, "cpu_s": 0.855309, "maxrss_kb": 106812, "alloc": 11169792, "report": {"encodes": 15, "encode_seconds": 0.111731091, "candidate_seconds": 0.54356216, "search_seconds": 0.018794833, "apply_seconds": 0.000144072, "applied": 0, "failed": 0, "written": 0, "nodes": 3, "live": 3, "current": 551679, "planned": 551679, "cdc_only": 1416504}, "label": "pdfw-js:epoch", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.011014948000138247, "cpu_s": 0.012645999999999963, "maxrss_kb": 106812, "alloc": 4255744, "label": "pdfw-js:epoch", "mode": "full"}
+{"phase": "repack", "rc": 0, "wall_s": 0.04856453699994745, "cpu_s": 0.05215399999999998, "maxrss_kb": 106812, "alloc": 598016, "label": "pdfw-js:epoch", "mode": "full"}
+{"phase": "compact", "rc": 0, "wall_s": 0.008424871999977768, "cpu_s": 0.01082800000000006, "maxrss_kb": 106812, "alloc": 598016, "label": "pdfw-js:epoch", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.006306740999661997, "cpu_s": 0.007768999999999915, "maxrss_kb": 106812, "alloc": 598016, "label": "pdfw-js:epoch", "mode": "full"}
+{"phase": "verify", "rc": 0, "wall_s": 0.05771004600001106, "cpu_s": 0.069162, "maxrss_kb": 106812, "alloc": 598016, "verify_tail": ["result           OK"], "label": "pdfw-js:epoch", "mode": "full"}
+{"bytes":2161149,"cpu_s":0.047722,"fam":"pdfw-js","kind":"F19_READ","label":"pdfw-js:epoch:full","max_wall_s":0.020755566,"mismatch":0,"objects":1,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.020755566}
+{"bytes":4360716,"cpu_s":0.052486,"fam":"pdfw-js","kind":"F19_READ","label":"pdfw-js:epoch:full","max_wall_s":0.025902286,"mismatch":0,"objects":2,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.032620941}
+{"phase": "readtest", "rc": 0, "wall_s": 0.06794124399993962, "tail": ["PASS"], "label": "pdfw-js:epoch", "mode": "full"}
+{"phase": "start", "alloc": 212992, "label": "e2c-json:cdc", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.019553780000023835, "cpu_s": 0.013517999999999999, "maxrss_kb": 15848, "alloc": 212992, "label": "e2c-json:cdc", "mode": "noopt"}
+{"phase": "repack", "rc": 0, "wall_s": 0.01598472400019091, "cpu_s": 0.019386999999999998, "maxrss_kb": 17896, "alloc": 81920, "label": "e2c-json:cdc", "mode": "noopt"}
+{"phase": "compact", "rc": 0, "wall_s": 0.006102526999711699, "cpu_s": 0.008041, "maxrss_kb": 17896, "alloc": 81920, "label": "e2c-json:cdc", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.005585863999840512, "cpu_s": 0.0064919999999999995, "maxrss_kb": 17896, "alloc": 81920, "label": "e2c-json:cdc", "mode": "noopt"}
+{"phase": "verify", "rc": 0, "wall_s": 0.009135798999977851, "cpu_s": 0.014994000000000004, "maxrss_kb": 17896, "alloc": 81920, "verify_tail": ["result           OK"], "label": "e2c-json:cdc", "mode": "noopt"}
+{"bytes":334249,"cpu_s":0.000879999999999998,"fam":"e2c-json","kind":"F19_READ","label":"e2c-json:cdc:noopt","max_wall_s":0.000217577,"mismatch":0,"objects":10,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.000730581}
+{"bytes":367143,"cpu_s":0.0043170000000000005,"fam":"e2c-json","kind":"F19_READ","label":"e2c-json:cdc:noopt","max_wall_s":0.000952485,"mismatch":0,"objects":11,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.0026500099999999995}
+{"phase": "readtest", "rc": 0, "wall_s": 0.011000745999808714, "tail": ["PASS"], "label": "e2c-json:cdc", "mode": "noopt"}
+{"phase": "start", "alloc": 212992, "label": "e2c-json:cdc", "mode": "full"}
+{"phase": "authority", "rc": 0, "wall_s": 0.18153863699990325, "cpu_s": 0.304181, "maxrss_kb": 37560, "alloc": 212992, "report": {"encodes": 108, "encode_seconds": 0.03583541, "candidate_seconds": 0.168521638, "search_seconds": 0.00126147, "apply_seconds": 1.0542e-05, "applied": 0, "failed": 0, "written": 0, "nodes": 10, "live": 10, "current": 36886, "planned": 36886, "cdc_only": 36886}, "label": "e2c-json:cdc", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.013357647999782785, "cpu_s": 0.01105500000000001, "maxrss_kb": 37560, "alloc": 212992, "label": "e2c-json:cdc", "mode": "full"}
+{"phase": "repack", "rc": 0, "wall_s": 0.01876284400032091, "cpu_s": 0.026398000000000005, "maxrss_kb": 37560, "alloc": 81920, "label": "e2c-json:cdc", "mode": "full"}
+{"phase": "compact", "rc": 0, "wall_s": 0.007677547000184859, "cpu_s": 0.010149999999999992, "maxrss_kb": 37560, "alloc": 81920, "label": "e2c-json:cdc", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.005380005999995774, "cpu_s": 0.006341000000000013, "maxrss_kb": 37560, "alloc": 81920, "label": "e2c-json:cdc", "mode": "full"}
+{"phase": "verify", "rc": 0, "wall_s": 0.009659938999902806, "cpu_s": 0.016545000000000004, "maxrss_kb": 37560, "alloc": 81920, "verify_tail": ["result           OK"], "label": "e2c-json:cdc", "mode": "full"}
+{"bytes":334249,"cpu_s":0.005413000000000003,"fam":"e2c-json","kind":"F19_READ","label":"e2c-json:cdc:full","max_wall_s":0.001590345,"mismatch":0,"objects":10,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.0024097959999999996}
+{"bytes":367143,"cpu_s":0.002677999999999999,"fam":"e2c-json","kind":"F19_READ","label":"e2c-json:cdc:full","max_wall_s":0.000449892,"mismatch":0,"objects":11,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.0015046810000000001}
+{"phase": "readtest", "rc": 0, "wall_s": 0.011258599999564467, "tail": ["PASS"], "label": "e2c-json:cdc", "mode": "full"}
+{"phase": "start", "alloc": 212992, "label": "e2c-json:ardg", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.009801109999898472, "cpu_s": 0.01116, "maxrss_kb": 15848, "alloc": 212992, "label": "e2c-json:ardg", "mode": "noopt"}
+{"phase": "repack", "rc": 0, "wall_s": 0.016505326999777026, "cpu_s": 0.019521999999999998, "maxrss_kb": 17896, "alloc": 81920, "label": "e2c-json:ardg", "mode": "noopt"}
+{"phase": "compact", "rc": 0, "wall_s": 0.007467776000339654, "cpu_s": 0.010143, "maxrss_kb": 17896, "alloc": 81920, "label": "e2c-json:ardg", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.004938176999985444, "cpu_s": 0.005739000000000001, "maxrss_kb": 17896, "alloc": 81920, "label": "e2c-json:ardg", "mode": "noopt"}
+{"phase": "verify", "rc": 0, "wall_s": 0.008540374999938649, "cpu_s": 0.014111999999999996, "maxrss_kb": 17896, "alloc": 81920, "verify_tail": ["result           OK"], "label": "e2c-json:ardg", "mode": "noopt"}
+{"bytes":334249,"cpu_s":0.000952999999999999,"fam":"e2c-json","kind":"F19_READ","label":"e2c-json:ardg:noopt","max_wall_s":0.000272529,"mismatch":0,"objects":10,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.000781774}
+{"bytes":367143,"cpu_s":0.0059789999999999965,"fam":"e2c-json","kind":"F19_READ","label":"e2c-json:ardg:noopt","max_wall_s":0.001718336,"mismatch":0,"objects":11,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.003309856}
+{"phase": "readtest", "rc": 0, "wall_s": 0.012783760000274924, "tail": ["PASS"], "label": "e2c-json:ardg", "mode": "noopt"}
+{"phase": "start", "alloc": 212992, "label": "e2c-json:ardg", "mode": "full"}
+{"phase": "authority", "rc": 0, "wall_s": 0.15276379200031442, "cpu_s": 0.29694, "maxrss_kb": 38524, "alloc": 212992, "report": {"encodes": 108, "encode_seconds": 0.046438406, "candidate_seconds": 0.139442813, "search_seconds": 0.000900299, "apply_seconds": 7.683e-06, "applied": 0, "failed": 0, "written": 0, "nodes": 10, "live": 10, "current": 36886, "planned": 36886, "cdc_only": 36886}, "label": "e2c-json:ardg", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.011427726999954757, "cpu_s": 0.011972999999999984, "maxrss_kb": 38524, "alloc": 212992, "label": "e2c-json:ardg", "mode": "full"}
+{"phase": "repack", "rc": 0, "wall_s": 0.015838011000141705, "cpu_s": 0.019953999999999986, "maxrss_kb": 38524, "alloc": 81920, "label": "e2c-json:ardg", "mode": "full"}
+{"phase": "compact", "rc": 0, "wall_s": 0.006304055000327935, "cpu_s": 0.008550000000000002, "maxrss_kb": 38524, "alloc": 81920, "label": "e2c-json:ardg", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.005692030999853159, "cpu_s": 0.006439, "maxrss_kb": 38524, "alloc": 81920, "label": "e2c-json:ardg", "mode": "full"}
+{"phase": "verify", "rc": 0, "wall_s": 0.008283483000013803, "cpu_s": 0.013306000000000012, "maxrss_kb": 38524, "alloc": 81920, "verify_tail": ["result           OK"], "label": "e2c-json:ardg", "mode": "full"}
+{"bytes":334249,"cpu_s":0.0017489999999999997,"fam":"e2c-json","kind":"F19_READ","label":"e2c-json:ardg:full","max_wall_s":0.00019927,"mismatch":0,"objects":10,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.000898088}
+{"bytes":367143,"cpu_s":0.004111999999999999,"fam":"e2c-json","kind":"F19_READ","label":"e2c-json:ardg:full","max_wall_s":0.000757097,"mismatch":0,"objects":11,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.0025223000000000003}
+{"phase": "readtest", "rc": 0, "wall_s": 0.010984784999891417, "tail": ["PASS"], "label": "e2c-json:ardg", "mode": "full"}
+{"phase": "start", "alloc": 212992, "label": "e2c-json:ardstarg", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.009240680999937467, "cpu_s": 0.010176, "maxrss_kb": 15912, "alloc": 212992, "label": "e2c-json:ardstarg", "mode": "noopt"}
+{"phase": "repack", "rc": 0, "wall_s": 0.013166809999802354, "cpu_s": 0.016337, "maxrss_kb": 18152, "alloc": 81920, "label": "e2c-json:ardstarg", "mode": "noopt"}
+{"phase": "compact", "rc": 0, "wall_s": 0.005240094999862777, "cpu_s": 0.006789, "maxrss_kb": 18152, "alloc": 81920, "label": "e2c-json:ardstarg", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.0048010109999268025, "cpu_s": 0.005442000000000001, "maxrss_kb": 18152, "alloc": 81920, "label": "e2c-json:ardstarg", "mode": "noopt"}
+{"phase": "verify", "rc": 0, "wall_s": 0.007515353000144387, "cpu_s": 0.011832999999999996, "maxrss_kb": 18152, "alloc": 81920, "verify_tail": ["result           OK"], "label": "e2c-json:ardstarg", "mode": "noopt"}
+{"bytes":334249,"cpu_s":0.0009189999999999979,"fam":"e2c-json","kind":"F19_READ","label":"e2c-json:ardstarg:noopt","max_wall_s":0.000233888,"mismatch":0,"objects":10,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.000809237}
+{"bytes":367143,"cpu_s":0.003673000000000001,"fam":"e2c-json","kind":"F19_READ","label":"e2c-json:ardstarg:noopt","max_wall_s":0.000906378,"mismatch":0,"objects":11,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.002016548}
+{"phase": "readtest", "rc": 0, "wall_s": 0.009142977999999857, "tail": ["PASS"], "label": "e2c-json:ardstarg", "mode": "noopt"}
+{"phase": "start", "alloc": 212992, "label": "e2c-json:ardstarg", "mode": "full"}
+{"phase": "authority", "rc": 0, "wall_s": 0.1360354799999186, "cpu_s": 0.26559, "maxrss_kb": 37292, "alloc": 212992, "report": {"encodes": 108, "encode_seconds": 0.043974701, "candidate_seconds": 0.1238923, "search_seconds": 0.00092157, "apply_seconds": 8.165e-06, "applied": 0, "failed": 0, "written": 0, "nodes": 10, "live": 10, "current": 36886, "planned": 36886, "cdc_only": 36886}, "label": "e2c-json:ardstarg", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.009777428999768745, "cpu_s": 0.011228999999999989, "maxrss_kb": 37292, "alloc": 212992, "label": "e2c-json:ardstarg", "mode": "full"}
+{"phase": "repack", "rc": 0, "wall_s": 0.014197187000263511, "cpu_s": 0.017770999999999995, "maxrss_kb": 37292, "alloc": 81920, "label": "e2c-json:ardstarg", "mode": "full"}
+{"phase": "compact", "rc": 0, "wall_s": 0.0069323679999797605, "cpu_s": 0.009320999999999996, "maxrss_kb": 37292, "alloc": 81920, "label": "e2c-json:ardstarg", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.004469720000088273, "cpu_s": 0.005150000000000016, "maxrss_kb": 37292, "alloc": 81920, "label": "e2c-json:ardstarg", "mode": "full"}
+{"phase": "verify", "rc": 0, "wall_s": 0.00818497499994919, "cpu_s": 0.013505000000000017, "maxrss_kb": 37292, "alloc": 81920, "verify_tail": ["result           OK"], "label": "e2c-json:ardstarg", "mode": "full"}
+{"bytes":334249,"cpu_s":0.0007860000000000028,"fam":"e2c-json","kind":"F19_READ","label":"e2c-json:ardstarg:full","max_wall_s":0.000192401,"mismatch":0,"objects":10,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.0007015420000000001}
+{"bytes":367143,"cpu_s":0.0037909999999999992,"fam":"e2c-json","kind":"F19_READ","label":"e2c-json:ardstarg:full","max_wall_s":0.00080513,"mismatch":0,"objects":11,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.001948417}
+{"phase": "readtest", "rc": 0, "wall_s": 0.009116008000091824, "tail": ["PASS"], "label": "e2c-json:ardstarg", "mode": "full"}
+{"phase": "start", "alloc": 212992, "label": "e2c-json:epoch", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.012253032999979041, "cpu_s": 0.013789, "maxrss_kb": 15784, "alloc": 212992, "label": "e2c-json:epoch", "mode": "noopt"}
+{"phase": "repack", "rc": 0, "wall_s": 0.019655195999803254, "cpu_s": 0.024097, "maxrss_kb": 18408, "alloc": 81920, "label": "e2c-json:epoch", "mode": "noopt"}
+{"phase": "compact", "rc": 0, "wall_s": 0.008790598999894428, "cpu_s": 0.011384999999999996, "maxrss_kb": 18408, "alloc": 81920, "label": "e2c-json:epoch", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.006384100000104809, "cpu_s": 0.007892, "maxrss_kb": 18408, "alloc": 81920, "label": "e2c-json:epoch", "mode": "noopt"}
+{"phase": "verify", "rc": 0, "wall_s": 0.012506144999861135, "cpu_s": 0.018887, "maxrss_kb": 18408, "alloc": 81920, "verify_tail": ["result           OK"], "label": "e2c-json:epoch", "mode": "noopt"}
+{"bytes":334249,"cpu_s":0.0008840000000000011,"fam":"e2c-json","kind":"F19_READ","label":"e2c-json:epoch:noopt","max_wall_s":0.00023214,"mismatch":0,"objects":10,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.0008658600000000001}
+{"bytes":367143,"cpu_s":0.004718000000000002,"fam":"e2c-json","kind":"F19_READ","label":"e2c-json:epoch:noopt","max_wall_s":0.001150066,"mismatch":0,"objects":11,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.0030586959999999996}
+{"phase": "readtest", "rc": 0, "wall_s": 0.014175219999742694, "tail": ["PASS"], "label": "e2c-json:epoch", "mode": "noopt"}
+{"phase": "start", "alloc": 212992, "label": "e2c-json:epoch", "mode": "full"}
+{"phase": "authority", "rc": 0, "wall_s": 0.149074421000023, "cpu_s": 0.29585399999999995, "maxrss_kb": 37808, "alloc": 212992, "report": {"encodes": 108, "encode_seconds": 0.039032287, "candidate_seconds": 0.134261666, "search_seconds": 0.001187784, "apply_seconds": 1.122e-05, "applied": 0, "failed": 0, "written": 0, "nodes": 10, "live": 10, "current": 36886, "planned": 36886, "cdc_only": 36886}, "label": "e2c-json:epoch", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.010806970999965415, "cpu_s": 0.011566000000000007, "maxrss_kb": 37808, "alloc": 212992, "label": "e2c-json:epoch", "mode": "full"}
+{"phase": "repack", "rc": 0, "wall_s": 0.014538978000018687, "cpu_s": 0.018661999999999984, "maxrss_kb": 37808, "alloc": 81920, "label": "e2c-json:epoch", "mode": "full"}
+{"phase": "compact", "rc": 0, "wall_s": 0.007715232999998989, "cpu_s": 0.009575000000000014, "maxrss_kb": 37808, "alloc": 81920, "label": "e2c-json:epoch", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.006236153999907401, "cpu_s": 0.007121000000000016, "maxrss_kb": 37808, "alloc": 81920, "label": "e2c-json:epoch", "mode": "full"}
+{"phase": "verify", "rc": 0, "wall_s": 0.008603023999967263, "cpu_s": 0.014388999999999957, "maxrss_kb": 37808, "alloc": 81920, "verify_tail": ["result           OK"], "label": "e2c-json:epoch", "mode": "full"}
+{"bytes":334249,"cpu_s":0.0008020000000000015,"fam":"e2c-json","kind":"F19_READ","label":"e2c-json:epoch:full","max_wall_s":0.000240781,"mismatch":0,"objects":10,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.0007887979999999998}
+{"bytes":367143,"cpu_s":0.004193999999999998,"fam":"e2c-json","kind":"F19_READ","label":"e2c-json:epoch:full","max_wall_s":0.00075145,"mismatch":0,"objects":11,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.002530837}
+{"phase": "readtest", "rc": 0, "wall_s": 0.011695871000029001, "tail": ["PASS"], "label": "e2c-json:epoch", "mode": "full"}
+{"phase": "start", "alloc": 32120832, "label": "swc-node:cdc", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.01124753999965833, "cpu_s": 0.012894, "maxrss_kb": 16168, "alloc": 32124928, "label": "swc-node:cdc", "mode": "noopt"}
+{"phase": "repack", "rc": 0, "wall_s": 0.1614042379997045, "cpu_s": 0.30828999999999995, "maxrss_kb": 43432, "alloc": 31014912, "label": "swc-node:cdc", "mode": "noopt"}
+{"phase": "compact", "rc": 0, "wall_s": 0.007316702000025543, "cpu_s": 0.00884299999999999, "maxrss_kb": 43432, "alloc": 31014912, "label": "swc-node:cdc", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.007154319000164833, "cpu_s": 0.009255999999999986, "maxrss_kb": 43432, "alloc": 31014912, "label": "swc-node:cdc", "mode": "noopt"}
+{"phase": "verify", "rc": 0, "wall_s": 0.08962529700011146, "cpu_s": 0.12970900000000005, "maxrss_kb": 43432, "alloc": 31014912, "verify_tail": ["result           OK"], "label": "swc-node:cdc", "mode": "noopt"}
+{"bytes":21326648,"cpu_s":0.218051,"fam":"swc-node","kind":"F19_READ","label":"swc-node:cdc:noopt","max_wall_s":0.069299933,"mismatch":0,"objects":2,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.111561342}
+{"bytes":10671552,"cpu_s":0.128682,"fam":"swc-node","kind":"F19_READ","label":"swc-node:cdc:noopt","max_wall_s":0.069523893,"mismatch":0,"objects":1,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.069523893}
+{"phase": "readtest", "rc": 0, "wall_s": 0.2162658699999156, "tail": ["PASS"], "label": "swc-node:cdc", "mode": "noopt"}
+{"phase": "start", "alloc": 32120832, "label": "swc-node:cdc", "mode": "full"}
+{"phase": "authority", "rc": 0, "wall_s": 2.3481964070001595, "cpu_s": 5.340313, "maxrss_kb": 215428, "alloc": 32120832, "report": {"encodes": 12, "encode_seconds": 1.66169355, "candidate_seconds": 2.223606653, "search_seconds": 0.095047549, "apply_seconds": 9.995e-06, "applied": 0, "failed": 0, "written": 0, "nodes": 3, "live": 3, "current": 30967475, "planned": 30967475, "cdc_only": 30967475}, "label": "swc-node:cdc", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.009277734000079363, "cpu_s": 0.01028399999999996, "maxrss_kb": 215428, "alloc": 32124928, "label": "swc-node:cdc", "mode": "full"}
+{"phase": "repack", "rc": 0, "wall_s": 0.16894051600002058, "cpu_s": 0.30735400000000035, "maxrss_kb": 215428, "alloc": 31014912, "label": "swc-node:cdc", "mode": "full"}
+{"phase": "compact", "rc": 0, "wall_s": 0.007135501999982807, "cpu_s": 0.010373000000000188, "maxrss_kb": 215428, "alloc": 31014912, "label": "swc-node:cdc", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.006367378000049939, "cpu_s": 0.008609000000000089, "maxrss_kb": 215428, "alloc": 31014912, "label": "swc-node:cdc", "mode": "full"}
+{"phase": "verify", "rc": 0, "wall_s": 0.08884830300030444, "cpu_s": 0.13912899999999984, "maxrss_kb": 215428, "alloc": 31014912, "verify_tail": ["result           OK"], "label": "swc-node:cdc", "mode": "full"}
+{"bytes":10671552,"cpu_s":0.066231,"fam":"swc-node","kind":"F19_READ","label":"swc-node:cdc:full","max_wall_s":0.037701104,"mismatch":0,"objects":1,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.037701104}
+{"bytes":21326648,"cpu_s":0.144712,"fam":"swc-node","kind":"F19_READ","label":"swc-node:cdc:full","max_wall_s":0.038468714,"mismatch":0,"objects":2,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.072670634}
+{"phase": "readtest", "rc": 0, "wall_s": 0.14417074500033777, "tail": ["PASS"], "label": "swc-node:cdc", "mode": "full"}
+{"phase": "start", "alloc": 32120832, "label": "swc-node:ardg", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.00914983900020161, "cpu_s": 0.010576999999999998, "maxrss_kb": 15912, "alloc": 32124928, "label": "swc-node:ardg", "mode": "noopt"}
+{"phase": "repack", "rc": 0, "wall_s": 0.1429475850000017, "cpu_s": 0.288363, "maxrss_kb": 51048, "alloc": 31014912, "label": "swc-node:ardg", "mode": "noopt"}
+{"phase": "compact", "rc": 0, "wall_s": 0.008254070000020874, "cpu_s": 0.011215000000000003, "maxrss_kb": 51048, "alloc": 31014912, "label": "swc-node:ardg", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.0066899690000354894, "cpu_s": 0.00825999999999999, "maxrss_kb": 51048, "alloc": 31014912, "label": "swc-node:ardg", "mode": "noopt"}
+{"phase": "verify", "rc": 0, "wall_s": 0.08429190900005779, "cpu_s": 0.132098, "maxrss_kb": 51048, "alloc": 31014912, "verify_tail": ["result           OK"], "label": "swc-node:ardg", "mode": "noopt"}
+{"bytes":10671552,"cpu_s":0.127409,"fam":"swc-node","kind":"F19_READ","label":"swc-node:ardg:noopt","max_wall_s":0.065230229,"mismatch":0,"objects":1,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.065230229}
+{"bytes":21326648,"cpu_s":0.14654699999999998,"fam":"swc-node","kind":"F19_READ","label":"swc-node:ardg:noopt","max_wall_s":0.04242059,"mismatch":0,"objects":2,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.07463977399999999}
+{"phase": "readtest", "rc": 0, "wall_s": 0.17695145000016055, "tail": ["PASS"], "label": "swc-node:ardg", "mode": "noopt"}
+{"phase": "start", "alloc": 32120832, "label": "swc-node:ardg", "mode": "full"}
+{"phase": "authority", "rc": 0, "wall_s": 2.581993094000154, "cpu_s": 5.668327, "maxrss_kb": 214384, "alloc": 32120832, "report": {"encodes": 12, "encode_seconds": 1.767480861, "candidate_seconds": 2.434513214, "search_seconds": 0.123508816, "apply_seconds": 1.3628e-05, "applied": 0, "failed": 0, "written": 0, "nodes": 3, "live": 3, "current": 30967475, "planned": 30967475, "cdc_only": 30967475}, "label": "swc-node:ardg", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.010739767999893957, "cpu_s": 0.011693000000000175, "maxrss_kb": 214384, "alloc": 32124928, "label": "swc-node:ardg", "mode": "full"}
+{"phase": "repack", "rc": 0, "wall_s": 0.15203433099986796, "cpu_s": 0.29233500000000023, "maxrss_kb": 214384, "alloc": 31014912, "label": "swc-node:ardg", "mode": "full"}
+{"phase": "compact", "rc": 0, "wall_s": 0.008005230999970081, "cpu_s": 0.01088, "maxrss_kb": 214384, "alloc": 31014912, "label": "swc-node:ardg", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.006601676999707706, "cpu_s": 0.00931700000000002, "maxrss_kb": 214384, "alloc": 31014912, "label": "swc-node:ardg", "mode": "full"}
+{"phase": "verify", "rc": 0, "wall_s": 0.09158357600017553, "cpu_s": 0.14534299999999956, "maxrss_kb": 214384, "alloc": 31014912, "verify_tail": ["result           OK"], "label": "swc-node:ardg", "mode": "full"}
+{"bytes":10671552,"cpu_s":0.101127,"fam":"swc-node","kind":"F19_READ","label":"swc-node:ardg:full","max_wall_s":0.053754666,"mismatch":0,"objects":1,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.053754666}
+{"bytes":21326648,"cpu_s":0.113724,"fam":"swc-node","kind":"F19_READ","label":"swc-node:ardg:full","max_wall_s":0.035199195,"mismatch":0,"objects":2,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.055330849}
+{"phase": "readtest", "rc": 0, "wall_s": 0.1490692540000964, "tail": ["PASS"], "label": "swc-node:ardg", "mode": "full"}
+{"phase": "start", "alloc": 32120832, "label": "swc-node:ardstarg", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.010688254999877245, "cpu_s": 0.011453999999999999, "maxrss_kb": 15784, "alloc": 32124928, "label": "swc-node:ardstarg", "mode": "noopt"}
+{"phase": "repack", "rc": 0, "wall_s": 0.1640394269998069, "cpu_s": 0.296269, "maxrss_kb": 46184, "alloc": 31014912, "label": "swc-node:ardstarg", "mode": "noopt"}
+{"phase": "compact", "rc": 0, "wall_s": 0.007907853000233445, "cpu_s": 0.010135999999999978, "maxrss_kb": 46184, "alloc": 31014912, "label": "swc-node:ardstarg", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.007777472999805468, "cpu_s": 0.010733000000000006, "maxrss_kb": 46184, "alloc": 31014912, "label": "swc-node:ardstarg", "mode": "noopt"}
+{"phase": "verify", "rc": 0, "wall_s": 0.09340662400018118, "cpu_s": 0.144598, "maxrss_kb": 46184, "alloc": 31014912, "verify_tail": ["result           OK"], "label": "swc-node:ardstarg", "mode": "noopt"}
+{"bytes":10671552,"cpu_s":0.171108,"fam":"swc-node","kind":"F19_READ","label":"swc-node:ardstarg:noopt","max_wall_s":0.091476477,"mismatch":0,"objects":1,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.091476477}
+{"bytes":21326648,"cpu_s":0.13202300000000003,"fam":"swc-node","kind":"F19_READ","label":"swc-node:ardstarg:noopt","max_wall_s":0.037142772,"mismatch":0,"objects":2,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.068229782}
+{"phase": "readtest", "rc": 0, "wall_s": 0.20740246700006537, "tail": ["PASS"], "label": "swc-node:ardstarg", "mode": "noopt"}
+{"phase": "start", "alloc": 32120832, "label": "swc-node:ardstarg", "mode": "full"}
+{"phase": "authority", "rc": 0, "wall_s": 2.3910279059996355, "cpu_s": 5.438429, "maxrss_kb": 224148, "alloc": 32120832, "report": {"encodes": 12, "encode_seconds": 1.655175377, "candidate_seconds": 2.278407067, "search_seconds": 0.086031493, "apply_seconds": 1.3021e-05, "applied": 0, "failed": 0, "written": 0, "nodes": 3, "live": 3, "current": 30967475, "planned": 30967475, "cdc_only": 30967475}, "label": "swc-node:ardstarg", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.010046847000012349, "cpu_s": 0.011263000000000467, "maxrss_kb": 224148, "alloc": 32124928, "label": "swc-node:ardstarg", "mode": "full"}
+{"phase": "repack", "rc": 0, "wall_s": 0.15368807699996978, "cpu_s": 0.3242499999999995, "maxrss_kb": 224148, "alloc": 31014912, "label": "swc-node:ardstarg", "mode": "full"}
+{"phase": "compact", "rc": 0, "wall_s": 0.007515287999922293, "cpu_s": 0.010381000000000196, "maxrss_kb": 224148, "alloc": 31014912, "label": "swc-node:ardstarg", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.00557292299981782, "cpu_s": 0.007386999999999588, "maxrss_kb": 224148, "alloc": 31014912, "label": "swc-node:ardstarg", "mode": "full"}
+{"phase": "verify", "rc": 0, "wall_s": 0.08277342900009899, "cpu_s": 0.1291950000000004, "maxrss_kb": 224148, "alloc": 31014912, "verify_tail": ["result           OK"], "label": "swc-node:ardstarg", "mode": "full"}
+{"bytes":10671552,"cpu_s":0.080321,"fam":"swc-node","kind":"F19_READ","label":"swc-node:ardstarg:full","max_wall_s":0.042754657,"mismatch":0,"objects":1,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.042754657}
+{"bytes":21326648,"cpu_s":0.10221799999999999,"fam":"swc-node","kind":"F19_READ","label":"swc-node:ardstarg:full","max_wall_s":0.030722422,"mismatch":0,"objects":2,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.052248356999999995}
+{"phase": "readtest", "rc": 0, "wall_s": 0.12480389600023045, "tail": ["PASS"], "label": "swc-node:ardstarg", "mode": "full"}
+{"phase": "start", "alloc": 32120832, "label": "swc-node:epoch", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.011040283000056661, "cpu_s": 0.010176999999999999, "maxrss_kb": 16104, "alloc": 32124928, "label": "swc-node:epoch", "mode": "noopt"}
+{"phase": "repack", "rc": 0, "wall_s": 0.1616223009996247, "cpu_s": 0.286451, "maxrss_kb": 48744, "alloc": 31014912, "label": "swc-node:epoch", "mode": "noopt"}
+{"phase": "compact", "rc": 0, "wall_s": 0.00821784799973102, "cpu_s": 0.010803000000000007, "maxrss_kb": 48744, "alloc": 31014912, "label": "swc-node:epoch", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.006506999000066571, "cpu_s": 0.00823199999999999, "maxrss_kb": 48744, "alloc": 31014912, "label": "swc-node:epoch", "mode": "noopt"}
+{"phase": "verify", "rc": 0, "wall_s": 0.08454944200002501, "cpu_s": 0.137154, "maxrss_kb": 48744, "alloc": 31014912, "verify_tail": ["result           OK"], "label": "swc-node:epoch", "mode": "noopt"}
+{"bytes":10671552,"cpu_s":0.153586,"fam":"swc-node","kind":"F19_READ","label":"swc-node:epoch:noopt","max_wall_s":0.078302356,"mismatch":0,"objects":1,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.078302356}
+{"bytes":21326648,"cpu_s":0.24698900000000001,"fam":"swc-node","kind":"F19_READ","label":"swc-node:epoch:noopt","max_wall_s":0.070166854,"mismatch":0,"objects":2,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.123622936}
+{"phase": "readtest", "rc": 0, "wall_s": 0.24023799099995813, "tail": ["PASS"], "label": "swc-node:epoch", "mode": "noopt"}
+{"phase": "start", "alloc": 32120832, "label": "swc-node:epoch", "mode": "full"}
+{"phase": "authority", "rc": 0, "wall_s": 2.4194663690000198, "cpu_s": 5.475195, "maxrss_kb": 213920, "alloc": 32120832, "report": {"encodes": 12, "encode_seconds": 1.729752197, "candidate_seconds": 2.304637788, "search_seconds": 0.095014347, "apply_seconds": 1.1834e-05, "applied": 0, "failed": 0, "written": 0, "nodes": 3, "live": 3, "current": 30967475, "planned": 30967475, "cdc_only": 30967475}, "label": "swc-node:epoch", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.010871863000375015, "cpu_s": 0.012187999999999644, "maxrss_kb": 213920, "alloc": 32124928, "label": "swc-node:epoch", "mode": "full"}
+{"phase": "repack", "rc": 0, "wall_s": 0.15006803899996157, "cpu_s": 0.28546199999999966, "maxrss_kb": 213920, "alloc": 31014912, "label": "swc-node:epoch", "mode": "full"}
+{"phase": "compact", "rc": 0, "wall_s": 0.009013871000206564, "cpu_s": 0.012242000000000752, "maxrss_kb": 213920, "alloc": 31014912, "label": "swc-node:epoch", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.006343597000068257, "cpu_s": 0.008264000000000049, "maxrss_kb": 213920, "alloc": 31014912, "label": "swc-node:epoch", "mode": "full"}
+{"phase": "verify", "rc": 0, "wall_s": 0.09059511400027986, "cpu_s": 0.1449559999999992, "maxrss_kb": 213920, "alloc": 31014912, "verify_tail": ["result           OK"], "label": "swc-node:epoch", "mode": "full"}
+{"bytes":10671552,"cpu_s":0.096214,"fam":"swc-node","kind":"F19_READ","label":"swc-node:epoch:full","max_wall_s":0.053432428,"mismatch":0,"objects":1,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.053432428}
+{"bytes":21326648,"cpu_s":0.280535,"fam":"swc-node","kind":"F19_READ","label":"swc-node:epoch:full","max_wall_s":0.076680467,"mismatch":0,"objects":2,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.143899993}
+{"phase": "readtest", "rc": 0, "wall_s": 0.2335614200001146, "tail": ["PASS"], "label": "swc-node:epoch", "mode": "full"}
+{"phase": "start", "alloc": 16801792, "label": "npmB:cdc", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.027468288999898505, "cpu_s": 0.046627, "maxrss_kb": 23724, "alloc": 16801792, "label": "npmB:cdc", "mode": "noopt"}
+{"phase": "repack", "rc": 0, "wall_s": 0.2378214619998289, "cpu_s": 0.5502239999999999, "maxrss_kb": 39800, "alloc": 6602752, "label": "npmB:cdc", "mode": "noopt"}
+{"phase": "compact", "rc": 0, "wall_s": 0.03321558900006494, "cpu_s": 0.07292499999999999, "maxrss_kb": 39800, "alloc": 6602752, "label": "npmB:cdc", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.02926815799992255, "cpu_s": 0.062898, "maxrss_kb": 39800, "alloc": 6602752, "label": "npmB:cdc", "mode": "noopt"}
+{"phase": "verify", "rc": 0, "wall_s": 0.06447698200008745, "cpu_s": 0.16420400000000004, "maxrss_kb": 39800, "alloc": 6602752, "verify_tail": ["result           OK"], "label": "npmB:cdc", "mode": "noopt"}
+{"bytes":13084820,"cpu_s":0.07721200000000046,"fam":"npmB","kind":"F19_READ","label":"npmB:cdc:noopt","max_wall_s":0.002709185,"mismatch":0,"objects":3527,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.06506642900000012}
+{"bytes":18861,"cpu_s":0.00010799999999996923,"fam":"npmB","kind":"F19_READ","label":"npmB:cdc:noopt","max_wall_s":0.000060778,"mismatch":0,"objects":2,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.00010709}
+{"phase": "readtest", "rc": 0, "wall_s": 0.1495825550000518, "tail": ["PASS"], "label": "npmB:cdc", "mode": "noopt"}
+{"phase": "start", "alloc": 16801792, "label": "npmB:cdc", "mode": "full"}
+{"phase": "authority", "rc": 0, "wall_s": 6.932702330999746, "cpu_s": 13.482604, "maxrss_kb": 187908, "alloc": 17031168, "report": {"encodes": 4650, "encode_seconds": 2.18410377, "candidate_seconds": 5.308094951, "search_seconds": 1.26131626, "apply_seconds": 0.283898044, "applied": 9, "failed": 0, "written": 141601, "nodes": 3253, "live": 3253, "current": 3842555, "planned": 3699187, "cdc_only": 3842555}, "label": "npmB:cdc", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.031826736999846617, "cpu_s": 0.05678199999999922, "maxrss_kb": 187908, "alloc": 17031168, "label": "npmB:cdc", "mode": "full"}
+{"phase": "repack", "rc": 0, "wall_s": 0.24916666799981613, "cpu_s": 0.5945780000000007, "maxrss_kb": 187908, "alloc": 6488064, "label": "npmB:cdc", "mode": "full"}
+{"phase": "compact", "rc": 0, "wall_s": 0.05479235999973753, "cpu_s": 0.12822800000000045, "maxrss_kb": 187908, "alloc": 6488064, "label": "npmB:cdc", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.036249142000087886, "cpu_s": 0.07667300000000044, "maxrss_kb": 187908, "alloc": 6488064, "label": "npmB:cdc", "mode": "full"}
+{"phase": "verify", "rc": 0, "wall_s": 0.07637006200002361, "cpu_s": 0.18588399999999883, "maxrss_kb": 187908, "alloc": 6488064, "verify_tail": ["result           OK"], "label": "npmB:cdc", "mode": "full"}
+{"bytes":13084820,"cpu_s":0.09573900000000189,"fam":"npmB","kind":"F19_READ","label":"npmB:cdc:full","max_wall_s":0.006253441,"mismatch":0,"objects":3527,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.07925853899999986}
+{"bytes":18861,"cpu_s":0.00010299999999999199,"fam":"npmB","kind":"F19_READ","label":"npmB:cdc:full","max_wall_s":0.000060073,"mismatch":0,"objects":2,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.00010299699999999999}
+{"phase": "readtest", "rc": 0, "wall_s": 0.1625041370002691, "tail": ["PASS"], "label": "npmB:cdc", "mode": "full"}
+{"phase": "start", "alloc": 16801792, "label": "npmB:ardg", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.03384675400002379, "cpu_s": 0.055872, "maxrss_kb": 23976, "alloc": 16801792, "label": "npmB:ardg", "mode": "noopt"}
+{"phase": "repack", "rc": 0, "wall_s": 0.23724123300007705, "cpu_s": 0.5566059999999999, "maxrss_kb": 41076, "alloc": 6602752, "label": "npmB:ardg", "mode": "noopt"}
+{"phase": "compact", "rc": 0, "wall_s": 0.038332099999934144, "cpu_s": 0.076016, "maxrss_kb": 41076, "alloc": 6602752, "label": "npmB:ardg", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.029937216000234912, "cpu_s": 0.06389199999999996, "maxrss_kb": 41076, "alloc": 6602752, "label": "npmB:ardg", "mode": "noopt"}
+{"phase": "verify", "rc": 0, "wall_s": 0.06354055000019798, "cpu_s": 0.17042300000000007, "maxrss_kb": 41076, "alloc": 6602752, "verify_tail": ["result           OK"], "label": "npmB:ardg", "mode": "noopt"}
+{"bytes":13084820,"cpu_s":0.07401999999999943,"fam":"npmB","kind":"F19_READ","label":"npmB:ardg:noopt","max_wall_s":0.001775336,"mismatch":0,"objects":3527,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.06497650700000007}
+{"bytes":18861,"cpu_s":0.00010600000000002274,"fam":"npmB","kind":"F19_READ","label":"npmB:ardg:noopt","max_wall_s":0.000058456,"mismatch":0,"objects":2,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.00010538999999999999}
+{"phase": "readtest", "rc": 0, "wall_s": 0.1499687829996219, "tail": ["PASS"], "label": "npmB:ardg", "mode": "noopt"}
+{"phase": "start", "alloc": 16801792, "label": "npmB:ardg", "mode": "full"}
+{"phase": "authority", "rc": 0, "wall_s": 6.833356719999756, "cpu_s": 12.965321999999999, "maxrss_kb": 189640, "alloc": 17031168, "report": {"encodes": 4650, "encode_seconds": 2.03792257, "candidate_seconds": 5.218210185, "search_seconds": 1.2763689249999999, "apply_seconds": 0.278270887, "applied": 9, "failed": 0, "written": 141601, "nodes": 3253, "live": 3253, "current": 3842555, "planned": 3699187, "cdc_only": 3842555}, "label": "npmB:ardg", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.02604308599984506, "cpu_s": 0.04971900000000007, "maxrss_kb": 189640, "alloc": 17031168, "label": "npmB:ardg", "mode": "full"}
+{"phase": "repack", "rc": 0, "wall_s": 0.22417917500024487, "cpu_s": 0.5201370000000014, "maxrss_kb": 189640, "alloc": 6488064, "label": "npmB:ardg", "mode": "full"}
+{"phase": "compact", "rc": 0, "wall_s": 0.06225562899999204, "cpu_s": 0.14457099999999912, "maxrss_kb": 189640, "alloc": 6488064, "label": "npmB:ardg", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.036049870000169904, "cpu_s": 0.0732219999999999, "maxrss_kb": 189640, "alloc": 6488064, "label": "npmB:ardg", "mode": "full"}
+{"phase": "verify", "rc": 0, "wall_s": 0.07217712400006349, "cpu_s": 0.17866000000000115, "maxrss_kb": 189640, "alloc": 6488064, "verify_tail": ["result           OK"], "label": "npmB:ardg", "mode": "full"}
+{"bytes":13084820,"cpu_s":0.09551999999999905,"fam":"npmB","kind":"F19_READ","label":"npmB:ardg:full","max_wall_s":0.005579413,"mismatch":0,"objects":3527,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.07681122199999992}
+{"bytes":18861,"cpu_s":0.00010899999999997023,"fam":"npmB","kind":"F19_READ","label":"npmB:ardg:full","max_wall_s":0.000067129,"mismatch":0,"objects":2,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.000107168}
+{"phase": "readtest", "rc": 0, "wall_s": 0.15746944400007123, "tail": ["PASS"], "label": "npmB:ardg", "mode": "full"}
+{"phase": "start", "alloc": 16801792, "label": "npmB:ardstarg", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.037102311000126065, "cpu_s": 0.065085, "maxrss_kb": 23784, "alloc": 16801792, "label": "npmB:ardstarg", "mode": "noopt"}
+{"phase": "repack", "rc": 0, "wall_s": 0.2882967479999934, "cpu_s": 0.666809, "maxrss_kb": 38620, "alloc": 6602752, "label": "npmB:ardstarg", "mode": "noopt"}
+{"phase": "compact", "rc": 0, "wall_s": 0.03671951700016507, "cpu_s": 0.08187900000000001, "maxrss_kb": 38620, "alloc": 6602752, "label": "npmB:ardstarg", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.03368084700014151, "cpu_s": 0.07637500000000003, "maxrss_kb": 38620, "alloc": 6602752, "label": "npmB:ardstarg", "mode": "noopt"}
+{"phase": "verify", "rc": 0, "wall_s": 0.07604652800000622, "cpu_s": 0.21018899999999993, "maxrss_kb": 38620, "alloc": 6602752, "verify_tail": ["result           OK"], "label": "npmB:ardstarg", "mode": "noopt"}
+{"bytes":13084820,"cpu_s":0.06768500000000083,"fam":"npmB","kind":"F19_READ","label":"npmB:ardstarg:noopt","max_wall_s":0.00185045,"mismatch":0,"objects":3527,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.058630099000000005}
+{"bytes":18861,"cpu_s":0.00015299999999998648,"fam":"npmB","kind":"F19_READ","label":"npmB:ardstarg:noopt","max_wall_s":0.000081498,"mismatch":0,"objects":2,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.00015164600000000002}
+{"phase": "readtest", "rc": 0, "wall_s": 0.13811013899976388, "tail": ["PASS"], "label": "npmB:ardstarg", "mode": "noopt"}
+{"phase": "start", "alloc": 16801792, "label": "npmB:ardstarg", "mode": "full"}
+{"phase": "authority", "rc": 0, "wall_s": 7.105612128999837, "cpu_s": 13.506062, "maxrss_kb": 192064, "alloc": 17031168, "report": {"encodes": 4650, "encode_seconds": 2.127466405, "candidate_seconds": 5.509042255, "search_seconds": 1.240389733, "apply_seconds": 0.278520282, "applied": 9, "failed": 0, "written": 141601, "nodes": 3253, "live": 3253, "current": 3842555, "planned": 3699187, "cdc_only": 3842555}, "label": "npmB:ardstarg", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.03611607500033642, "cpu_s": 0.062275999999998444, "maxrss_kb": 192064, "alloc": 17031168, "label": "npmB:ardstarg", "mode": "full"}
+{"phase": "repack", "rc": 0, "wall_s": 0.23845913500008464, "cpu_s": 0.562361000000001, "maxrss_kb": 192064, "alloc": 6488064, "label": "npmB:ardstarg", "mode": "full"}
+{"phase": "compact", "rc": 0, "wall_s": 0.060266573000262724, "cpu_s": 0.13020899999999935, "maxrss_kb": 192064, "alloc": 6488064, "label": "npmB:ardstarg", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.04217656099990563, "cpu_s": 0.08997800000000034, "maxrss_kb": 192064, "alloc": 6488064, "label": "npmB:ardstarg", "mode": "full"}
+{"phase": "verify", "rc": 0, "wall_s": 0.07937298499973622, "cpu_s": 0.199141, "maxrss_kb": 192064, "alloc": 6488064, "verify_tail": ["result           OK"], "label": "npmB:ardstarg", "mode": "full"}
+{"bytes":18861,"cpu_s":0.00013599999999999723,"fam":"npmB","kind":"F19_READ","label":"npmB:ardstarg:full","max_wall_s":0.000084723,"mismatch":0,"objects":2,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.000135337}
+{"bytes":13084820,"cpu_s":0.11192000000000071,"fam":"npmB","kind":"F19_READ","label":"npmB:ardstarg:full","max_wall_s":0.005456758,"mismatch":0,"objects":3527,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.0924544069999999}
+{"phase": "readtest", "rc": 0, "wall_s": 0.18899987900022097, "tail": ["PASS"], "label": "npmB:ardstarg", "mode": "full"}
+{"phase": "start", "alloc": 17031168, "label": "npmB:epoch", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.031745137000143586, "cpu_s": 0.05186600000000002, "maxrss_kb": 23524, "alloc": 17031168, "label": "npmB:epoch", "mode": "noopt"}
+{"phase": "repack", "rc": 0, "wall_s": 0.250383330999739, "cpu_s": 0.597476, "maxrss_kb": 38588, "alloc": 6488064, "label": "npmB:epoch", "mode": "noopt"}
+{"phase": "compact", "rc": 0, "wall_s": 0.050454473000172584, "cpu_s": 0.12010700000000007, "maxrss_kb": 38588, "alloc": 6488064, "label": "npmB:epoch", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.03239278999990347, "cpu_s": 0.07100799999999985, "maxrss_kb": 38588, "alloc": 6488064, "label": "npmB:epoch", "mode": "noopt"}
+{"phase": "verify", "rc": 0, "wall_s": 0.07978507899997567, "cpu_s": 0.19270500000000013, "maxrss_kb": 38588, "alloc": 6488064, "verify_tail": ["result           OK"], "label": "npmB:epoch", "mode": "noopt"}
+{"bytes":13084820,"cpu_s":0.10525400000000044,"fam":"npmB","kind":"F19_READ","label":"npmB:epoch:noopt","max_wall_s":0.004915986,"mismatch":0,"objects":3527,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.08420809199999994}
+{"bytes":18861,"cpu_s":0.00015700000000001824,"fam":"npmB","kind":"F19_READ","label":"npmB:epoch:noopt","max_wall_s":0.000082439,"mismatch":0,"objects":2,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.000155459}
+{"phase": "readtest", "rc": 0, "wall_s": 0.17847718500024712, "tail": ["PASS"], "label": "npmB:epoch", "mode": "noopt"}
+{"phase": "start", "alloc": 17031168, "label": "npmB:epoch", "mode": "full"}
+{"phase": "authority", "rc": 0, "wall_s": 6.278767066, "cpu_s": 12.285949, "maxrss_kb": 202476, "alloc": 17031168, "report": {"encodes": 4650, "encode_seconds": 2.003124083, "candidate_seconds": 5.034136377, "search_seconds": 1.160636298, "apply_seconds": 0.000233446, "applied": 0, "failed": 0, "written": 0, "nodes": 3253, "live": 3253, "current": 3699171, "planned": 3699171, "cdc_only": 3842555}, "label": "npmB:epoch", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.034626284999831114, "cpu_s": 0.051550999999999014, "maxrss_kb": 202476, "alloc": 17031168, "label": "npmB:epoch", "mode": "full"}
+{"phase": "repack", "rc": 0, "wall_s": 0.24999133299979803, "cpu_s": 0.5899710000000011, "maxrss_kb": 202476, "alloc": 6488064, "label": "npmB:epoch", "mode": "full"}
+{"phase": "compact", "rc": 0, "wall_s": 0.04589287199996761, "cpu_s": 0.1097699999999997, "maxrss_kb": 202476, "alloc": 6488064, "label": "npmB:epoch", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.029276057000060973, "cpu_s": 0.062394999999999534, "maxrss_kb": 202476, "alloc": 6488064, "label": "npmB:epoch", "mode": "full"}
+{"phase": "verify", "rc": 0, "wall_s": 0.06886207699972147, "cpu_s": 0.16869300000000065, "maxrss_kb": 202476, "alloc": 6488064, "verify_tail": ["result           OK"], "label": "npmB:epoch", "mode": "full"}
+{"bytes":13084820,"cpu_s":0.08926299999999944,"fam":"npmB","kind":"F19_READ","label":"npmB:epoch:full","max_wall_s":0.005597304,"mismatch":0,"objects":3527,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.07301981800000015}
+{"bytes":18861,"cpu_s":0.00010099999999998999,"fam":"npmB","kind":"F19_READ","label":"npmB:epoch:full","max_wall_s":0.00005998,"mismatch":0,"objects":2,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.000100596}
+{"phase": "readtest", "rc": 0, "wall_s": 0.14865744400003678, "tail": ["PASS"], "label": "npmB:epoch", "mode": "full"}
+{"phase": "start", "alloc": 19722240, "label": "ctl:cdc", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.017345607999686763, "cpu_s": 0.022085, "maxrss_kb": 20136, "alloc": 19750912, "label": "ctl:cdc", "mode": "noopt"}
+{"phase": "repack", "rc": 0, "wall_s": 0.10166505100005452, "cpu_s": 0.184693, "maxrss_kb": 46704, "alloc": 19116032, "label": "ctl:cdc", "mode": "noopt"}
+{"phase": "compact", "rc": 0, "wall_s": 0.010470972999883088, "cpu_s": 0.016981999999999997, "maxrss_kb": 46704, "alloc": 19116032, "label": "ctl:cdc", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.009077799999886338, "cpu_s": 0.015626, "maxrss_kb": 46704, "alloc": 19116032, "label": "ctl:cdc", "mode": "noopt"}
+{"phase": "verify", "rc": 0, "wall_s": 0.03746983600012754, "cpu_s": 0.09293200000000001, "maxrss_kb": 46704, "alloc": 19116032, "verify_tail": ["result           OK"], "label": "ctl:cdc", "mode": "noopt"}
+{"bytes":8388608,"cpu_s":0.052676999999999995,"fam":"rnd","kind":"F19_READ","label":"ctl:cdc:noopt","max_wall_s":0.007069856,"mismatch":0,"objects":8,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.030640516}
+{"bytes":1455243,"cpu_s":0.011595000000000001,"fam":"tgz","kind":"F19_READ","label":"ctl:cdc:noopt","max_wall_s":0.005751938,"mismatch":0,"objects":4,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.006111263}
+{"bytes":524288,"cpu_s":0.003069999999999952,"fam":"small","kind":"F19_READ","label":"ctl:cdc:noopt","max_wall_s":0.000536344,"mismatch":0,"objects":128,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.0017092070000000003}
+{"bytes":524288,"cpu_s":0.0043879999999999995,"fam":"small","kind":"F19_READ","label":"ctl:cdc:noopt","max_wall_s":0.000641433,"mismatch":0,"objects":128,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.0034118130000000005}
+{"bytes":8388608,"cpu_s":0.05183300000000001,"fam":"rnd","kind":"F19_READ","label":"ctl:cdc:noopt","max_wall_s":0.009753053,"mismatch":0,"objects":8,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.030825498}
+{"phase": "readtest", "rc": 0, "wall_s": 0.09868602300002749, "tail": ["PASS"], "label": "ctl:cdc", "mode": "noopt"}
+{"phase": "start", "alloc": 19722240, "label": "ctl:cdc", "mode": "full"}
+{"phase": "authority", "rc": 0, "wall_s": 0.4382474240001102, "cpu_s": 0.592384, "maxrss_kb": 50976, "alloc": 19722240, "report": {"encodes": 0, "encode_seconds": 0, "candidate_seconds": 0.414162386, "search_seconds": 0.002058406, "apply_seconds": 2.571e-05, "applied": 0, "failed": 0, "written": 0, "nodes": 276, "live": 276, "current": 18821846, "planned": 18821846, "cdc_only": 18821846}, "label": "ctl:cdc", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.02161836499999481, "cpu_s": 0.030733999999999984, "maxrss_kb": 50976, "alloc": 19750912, "label": "ctl:cdc", "mode": "full"}
+{"phase": "repack", "rc": 0, "wall_s": 0.1300668849999056, "cpu_s": 0.24348499999999995, "maxrss_kb": 50976, "alloc": 19116032, "label": "ctl:cdc", "mode": "full"}
+{"phase": "compact", "rc": 0, "wall_s": 0.012381822999941505, "cpu_s": 0.02221800000000007, "maxrss_kb": 50976, "alloc": 19116032, "label": "ctl:cdc", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.013350848999834852, "cpu_s": 0.023099999999999954, "maxrss_kb": 50976, "alloc": 19116032, "label": "ctl:cdc", "mode": "full"}
+{"phase": "verify", "rc": 0, "wall_s": 0.043559864000144444, "cpu_s": 0.11321999999999999, "maxrss_kb": 50976, "alloc": 19116032, "verify_tail": ["result           OK"], "label": "ctl:cdc", "mode": "full"}
+{"bytes":524288,"cpu_s":0.003341000000000054,"fam":"small","kind":"F19_READ","label":"ctl:cdc:full","max_wall_s":0.000433676,"mismatch":0,"objects":128,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.002111675000000001}
+{"bytes":524288,"cpu_s":0.008257000000000124,"fam":"small","kind":"F19_READ","label":"ctl:cdc:full","max_wall_s":0.001088772,"mismatch":0,"objects":128,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.0051436170000000005}
+{"bytes":8388608,"cpu_s":0.06336599999999998,"fam":"rnd","kind":"F19_READ","label":"ctl:cdc:full","max_wall_s":0.008733452,"mismatch":0,"objects":8,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.038001600999999996}
+{"bytes":8388608,"cpu_s":0.06242800000000002,"fam":"rnd","kind":"F19_READ","label":"ctl:cdc:full","max_wall_s":0.007661857,"mismatch":0,"objects":8,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.034808597}
+{"bytes":1455243,"cpu_s":0.02064300000000001,"fam":"tgz","kind":"F19_READ","label":"ctl:cdc:full","max_wall_s":0.010732527,"mismatch":0,"objects":4,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.011085131000000002}
+{"phase": "readtest", "rc": 0, "wall_s": 0.12217510499976925, "tail": ["PASS"], "label": "ctl:cdc", "mode": "full"}
+{"phase": "start", "alloc": 19722240, "label": "ctl:ardg", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.019398906999867904, "cpu_s": 0.026126, "maxrss_kb": 20968, "alloc": 19750912, "label": "ctl:ardg", "mode": "noopt"}
+{"phase": "repack", "rc": 0, "wall_s": 0.12293342200018742, "cpu_s": 0.232313, "maxrss_kb": 45192, "alloc": 19116032, "label": "ctl:ardg", "mode": "noopt"}
+{"phase": "compact", "rc": 0, "wall_s": 0.013758294999661302, "cpu_s": 0.022751000000000007, "maxrss_kb": 45192, "alloc": 19116032, "label": "ctl:ardg", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.010379168999861577, "cpu_s": 0.019477999999999968, "maxrss_kb": 45192, "alloc": 19116032, "label": "ctl:ardg", "mode": "noopt"}
+{"phase": "verify", "rc": 0, "wall_s": 0.038947449999795936, "cpu_s": 0.09775700000000001, "maxrss_kb": 45192, "alloc": 19116032, "verify_tail": ["result           OK"], "label": "ctl:ardg", "mode": "noopt"}
+{"bytes":524288,"cpu_s":0.0023789999999999246,"fam":"small","kind":"F19_READ","label":"ctl:ardg:noopt","max_wall_s":0.000441284,"mismatch":0,"objects":128,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.001953298}
+{"bytes":524288,"cpu_s":0.005843000000000008,"fam":"small","kind":"F19_READ","label":"ctl:ardg:noopt","max_wall_s":0.001007084,"mismatch":0,"objects":128,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.004637674}
+{"bytes":8388608,"cpu_s":0.046719000000000004,"fam":"rnd","kind":"F19_READ","label":"ctl:ardg:noopt","max_wall_s":0.010807881,"mismatch":0,"objects":8,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.03089784}
+{"bytes":8388608,"cpu_s":0.05391800000000002,"fam":"rnd","kind":"F19_READ","label":"ctl:ardg:noopt","max_wall_s":0.005818308,"mismatch":0,"objects":8,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.030829125000000002}
+{"bytes":1455243,"cpu_s":0.0048970000000000125,"fam":"tgz","kind":"F19_READ","label":"ctl:ardg:noopt","max_wall_s":0.003079185,"mismatch":0,"objects":4,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.0035564290000000003}
+{"phase": "readtest", "rc": 0, "wall_s": 0.10117102599997452, "tail": ["PASS"], "label": "ctl:ardg", "mode": "noopt"}
+{"phase": "start", "alloc": 19722240, "label": "ctl:ardg", "mode": "full"}
+{"phase": "authority", "rc": 0, "wall_s": 0.5134793100000934, "cpu_s": 0.678633, "maxrss_kb": 51436, "alloc": 19722240, "report": {"encodes": 0, "encode_seconds": 0, "candidate_seconds": 0.487719955, "search_seconds": 0.002163215, "apply_seconds": 1.9192e-05, "applied": 0, "failed": 0, "written": 0, "nodes": 276, "live": 276, "current": 18821846, "planned": 18821846, "cdc_only": 18821846}, "label": "ctl:ardg", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.017761370999778592, "cpu_s": 0.024843999999999977, "maxrss_kb": 51436, "alloc": 19750912, "label": "ctl:ardg", "mode": "full"}
+{"phase": "repack", "rc": 0, "wall_s": 0.10643225400008305, "cpu_s": 0.198498, "maxrss_kb": 51436, "alloc": 19116032, "label": "ctl:ardg", "mode": "full"}
+{"phase": "compact", "rc": 0, "wall_s": 0.01064087099985045, "cpu_s": 0.017706999999999973, "maxrss_kb": 51436, "alloc": 19116032, "label": "ctl:ardg", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.008782719999999244, "cpu_s": 0.014875000000000027, "maxrss_kb": 51436, "alloc": 19116032, "label": "ctl:ardg", "mode": "full"}
+{"phase": "verify", "rc": 0, "wall_s": 0.040679575000012846, "cpu_s": 0.09867099999999995, "maxrss_kb": 51436, "alloc": 19116032, "verify_tail": ["result           OK"], "label": "ctl:ardg", "mode": "full"}
+{"bytes":524288,"cpu_s":0.004664999999999989,"fam":"small","kind":"F19_READ","label":"ctl:ardg:full","max_wall_s":0.000475533,"mismatch":0,"objects":128,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.0024271569999999997}
+{"bytes":524288,"cpu_s":0.00734199999999993,"fam":"small","kind":"F19_READ","label":"ctl:ardg:full","max_wall_s":0.001382854,"mismatch":0,"objects":128,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.0051494159999999995}
+{"bytes":8388608,"cpu_s":0.060874000000000004,"fam":"rnd","kind":"F19_READ","label":"ctl:ardg:full","max_wall_s":0.009775205,"mismatch":0,"objects":8,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.036771701000000004}
+{"bytes":8388608,"cpu_s":0.06526800000000003,"fam":"rnd","kind":"F19_READ","label":"ctl:ardg:full","max_wall_s":0.008920346,"mismatch":0,"objects":8,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.037737675}
+{"bytes":1455243,"cpu_s":0.00975100000000001,"fam":"tgz","kind":"F19_READ","label":"ctl:ardg:full","max_wall_s":0.005139539,"mismatch":0,"objects":4,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.0054398960000000005}
+{"phase": "readtest", "rc": 0, "wall_s": 0.11785355499978323, "tail": ["PASS"], "label": "ctl:ardg", "mode": "full"}
+{"phase": "start", "alloc": 19722240, "label": "ctl:ardstarg", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.018982501000209595, "cpu_s": 0.024358, "maxrss_kb": 20200, "alloc": 19750912, "label": "ctl:ardstarg", "mode": "noopt"}
+{"phase": "repack", "rc": 0, "wall_s": 0.11449975300001825, "cpu_s": 0.210701, "maxrss_kb": 42148, "alloc": 19116032, "label": "ctl:ardstarg", "mode": "noopt"}
+{"phase": "compact", "rc": 0, "wall_s": 0.010577577999811183, "cpu_s": 0.017857999999999985, "maxrss_kb": 42148, "alloc": 19116032, "label": "ctl:ardstarg", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.009421621000001323, "cpu_s": 0.01701000000000001, "maxrss_kb": 42148, "alloc": 19116032, "label": "ctl:ardstarg", "mode": "noopt"}
+{"phase": "verify", "rc": 0, "wall_s": 0.039229210000030434, "cpu_s": 0.09436599999999998, "maxrss_kb": 42148, "alloc": 19116032, "verify_tail": ["result           OK"], "label": "ctl:ardstarg", "mode": "noopt"}
+{"bytes":8388608,"cpu_s":0.05114399999999998,"fam":"rnd","kind":"F19_READ","label":"ctl:ardstarg:noopt","max_wall_s":0.008406781,"mismatch":0,"objects":8,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.029332327000000002}
+{"bytes":1455243,"cpu_s":0.01008400000000001,"fam":"tgz","kind":"F19_READ","label":"ctl:ardstarg:noopt","max_wall_s":0.005573145,"mismatch":0,"objects":4,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.005900819999999999}
+{"bytes":524288,"cpu_s":0.0022370000000001547,"fam":"small","kind":"F19_READ","label":"ctl:ardstarg:noopt","max_wall_s":0.000449513,"mismatch":0,"objects":128,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.0016318809999999997}
+{"bytes":524288,"cpu_s":0.005324999999999972,"fam":"small","kind":"F19_READ","label":"ctl:ardstarg:noopt","max_wall_s":0.00106647,"mismatch":0,"objects":128,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.003879014}
+{"bytes":8388608,"cpu_s":0.07078299999999998,"fam":"rnd","kind":"F19_READ","label":"ctl:ardstarg:noopt","max_wall_s":0.009500786,"mismatch":0,"objects":8,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.038606683}
+{"phase": "readtest", "rc": 0, "wall_s": 0.10386040700041121, "tail": ["PASS"], "label": "ctl:ardstarg", "mode": "noopt"}
+{"phase": "start", "alloc": 19722240, "label": "ctl:ardstarg", "mode": "full"}
+{"phase": "authority", "rc": 0, "wall_s": 0.4721358589999909, "cpu_s": 0.6422859999999999, "maxrss_kb": 51500, "alloc": 19722240, "report": {"encodes": 0, "encode_seconds": 0, "candidate_seconds": 0.451831907, "search_seconds": 0.002124127, "apply_seconds": 1.8383e-05, "applied": 0, "failed": 0, "written": 0, "nodes": 276, "live": 276, "current": 18821846, "planned": 18821846, "cdc_only": 18821846}, "label": "ctl:ardstarg", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.016589182000188885, "cpu_s": 0.024090999999999974, "maxrss_kb": 51500, "alloc": 19750912, "label": "ctl:ardstarg", "mode": "full"}
+{"phase": "repack", "rc": 0, "wall_s": 0.10413929000014832, "cpu_s": 0.18574400000000002, "maxrss_kb": 51500, "alloc": 19116032, "label": "ctl:ardstarg", "mode": "full"}
+{"phase": "compact", "rc": 0, "wall_s": 0.012229116000071372, "cpu_s": 0.01927699999999999, "maxrss_kb": 51500, "alloc": 19116032, "label": "ctl:ardstarg", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.011298085999897012, "cpu_s": 0.019317999999999946, "maxrss_kb": 51500, "alloc": 19116032, "label": "ctl:ardstarg", "mode": "full"}
+{"phase": "verify", "rc": 0, "wall_s": 0.04180587300015759, "cpu_s": 0.09996300000000002, "maxrss_kb": 51500, "alloc": 19116032, "verify_tail": ["result           OK"], "label": "ctl:ardstarg", "mode": "full"}
+{"bytes":8388608,"cpu_s":0.06444000000000003,"fam":"rnd","kind":"F19_READ","label":"ctl:ardstarg:full","max_wall_s":0.008083599,"mismatch":0,"objects":8,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.035052493}
+{"bytes":1455243,"cpu_s":0.019435,"fam":"tgz","kind":"F19_READ","label":"ctl:ardstarg:full","max_wall_s":0.010707214,"mismatch":0,"objects":4,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.011065279}
+{"bytes":524288,"cpu_s":0.0036900000000000942,"fam":"small","kind":"F19_READ","label":"ctl:ardstarg:full","max_wall_s":0.000425066,"mismatch":0,"objects":128,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.002239164000000001}
+{"bytes":524288,"cpu_s":0.008099,"fam":"small","kind":"F19_READ","label":"ctl:ardstarg:full","max_wall_s":0.000695177,"mismatch":0,"objects":128,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.004862983000000003}
+{"bytes":8388608,"cpu_s":0.05639499999999998,"fam":"rnd","kind":"F19_READ","label":"ctl:ardstarg:full","max_wall_s":0.01001742,"mismatch":0,"objects":8,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.034847451}
+{"phase": "readtest", "rc": 0, "wall_s": 0.11869022199971369, "tail": ["PASS"], "label": "ctl:ardstarg", "mode": "full"}
+{"phase": "start", "alloc": 19722240, "label": "ctl:epoch", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.020217170000250917, "cpu_s": 0.025187000000000008, "maxrss_kb": 19176, "alloc": 19750912, "label": "ctl:epoch", "mode": "noopt"}
+{"phase": "repack", "rc": 0, "wall_s": 0.10977352600002632, "cpu_s": 0.191348, "maxrss_kb": 45368, "alloc": 19116032, "label": "ctl:epoch", "mode": "noopt"}
+{"phase": "compact", "rc": 0, "wall_s": 0.009561290999954508, "cpu_s": 0.017240000000000005, "maxrss_kb": 45368, "alloc": 19116032, "label": "ctl:epoch", "mode": "noopt"}
+{"phase": "gc", "rc": 0, "wall_s": 0.008854024999891408, "cpu_s": 0.01614399999999999, "maxrss_kb": 45368, "alloc": 19116032, "label": "ctl:epoch", "mode": "noopt"}
+{"phase": "verify", "rc": 0, "wall_s": 0.04275874999984808, "cpu_s": 0.09675799999999996, "maxrss_kb": 45368, "alloc": 19116032, "verify_tail": ["result           OK"], "label": "ctl:epoch", "mode": "noopt"}
+{"bytes":8388608,"cpu_s":0.05132399999999996,"fam":"rnd","kind":"F19_READ","label":"ctl:epoch:noopt","max_wall_s":0.021661781,"mismatch":0,"objects":8,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.04242018000000001}
+{"bytes":8388608,"cpu_s":0.061602000000000004,"fam":"rnd","kind":"F19_READ","label":"ctl:epoch:noopt","max_wall_s":0.00885564,"mismatch":0,"objects":8,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.034557583999999995}
+{"bytes":1455243,"cpu_s":0.0067550000000000145,"fam":"tgz","kind":"F19_READ","label":"ctl:epoch:noopt","max_wall_s":0.004234703,"mismatch":0,"objects":4,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.004586407}
+{"bytes":524288,"cpu_s":0.004452000000000001,"fam":"small","kind":"F19_READ","label":"ctl:epoch:noopt","max_wall_s":0.000890687,"mismatch":0,"objects":128,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.002916579}
+{"bytes":524288,"cpu_s":0.0032600000000000146,"fam":"small","kind":"F19_READ","label":"ctl:epoch:noopt","max_wall_s":0.000162055,"mismatch":0,"objects":128,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.002982532999999998}
+{"phase": "readtest", "rc": 0, "wall_s": 0.12067139999999199, "tail": ["PASS"], "label": "ctl:epoch", "mode": "noopt"}
+{"phase": "start", "alloc": 19722240, "label": "ctl:epoch", "mode": "full"}
+{"phase": "authority", "rc": 0, "wall_s": 0.6602550089996839, "cpu_s": 0.8920699999999999, "maxrss_kb": 51464, "alloc": 19722240, "report": {"encodes": 0, "encode_seconds": 0, "candidate_seconds": 0.626590195, "search_seconds": 0.004711747, "apply_seconds": 3.3818e-05, "applied": 0, "failed": 0, "written": 0, "nodes": 276, "live": 276, "current": 18821846, "planned": 18821846, "cdc_only": 18821846}, "label": "ctl:epoch", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.021064166000087425, "cpu_s": 0.030146000000000006, "maxrss_kb": 51464, "alloc": 19750912, "label": "ctl:epoch", "mode": "full"}
+{"phase": "repack", "rc": 0, "wall_s": 0.11858678699991287, "cpu_s": 0.21522000000000002, "maxrss_kb": 51464, "alloc": 19116032, "label": "ctl:epoch", "mode": "full"}
+{"phase": "compact", "rc": 0, "wall_s": 0.012088503000086348, "cpu_s": 0.01924999999999999, "maxrss_kb": 51464, "alloc": 19116032, "label": "ctl:epoch", "mode": "full"}
+{"phase": "gc", "rc": 0, "wall_s": 0.010810457999923528, "cpu_s": 0.016966999999999954, "maxrss_kb": 51464, "alloc": 19116032, "label": "ctl:epoch", "mode": "full"}
+{"phase": "verify", "rc": 0, "wall_s": 0.04848085699995863, "cpu_s": 0.12314900000000006, "maxrss_kb": 51464, "alloc": 19116032, "verify_tail": ["result           OK"], "label": "ctl:epoch", "mode": "full"}
+{"bytes":8388608,"cpu_s":0.05854699999999998,"fam":"rnd","kind":"F19_READ","label":"ctl:epoch:full","max_wall_s":0.009871385,"mismatch":0,"objects":8,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.033608637}
+{"bytes":1455243,"cpu_s":0.006054999999999998,"fam":"tgz","kind":"F19_READ","label":"ctl:epoch:full","max_wall_s":0.003750539,"mismatch":0,"objects":4,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.004083938}
+{"bytes":524288,"cpu_s":0.0038169999999999055,"fam":"small","kind":"F19_READ","label":"ctl:epoch:full","max_wall_s":0.000663665,"mismatch":0,"objects":128,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.002752387000000001}
+{"bytes":524288,"cpu_s":0.008261999999999941,"fam":"small","kind":"F19_READ","label":"ctl:epoch:full","max_wall_s":0.00055386,"mismatch":0,"objects":128,"read_errors":0,"set":"history","state_errors":0,"wall_s":0.004984548000000001}
+{"bytes":8388608,"cpu_s":0.06914500000000004,"fam":"rnd","kind":"F19_READ","label":"ctl:epoch:full","max_wall_s":0.010941972,"mismatch":0,"objects":8,"read_errors":0,"set":"current","state_errors":0,"wall_s":0.040822316}
+{"phase": "readtest", "rc": 0, "wall_s": 0.12049845299998196, "tail": ["PASS"], "label": "ctl:epoch", "mode": "full"}

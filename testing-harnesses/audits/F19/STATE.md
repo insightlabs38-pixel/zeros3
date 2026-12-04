@@ -16,7 +16,8 @@
   no automation; owner away.
 
 ## Next step
-Holdout frozen in HOLDOUT.md (this commit). Fetch it, build its trace, run the frozen lanes and rules.
+Post-holdout exploratory arm (labelled as such): exclude gate-settled families from the deferred pass on the
+holdout and dev cdc stores; then FINDINGS, DECISIONS, HANDOFF, README, REPRODUCE and the close.
 
 ## Progress
 - 2026-12-04T06:32Z: claim.
@@ -36,6 +37,18 @@ Holdout frozen in HOLDOUT.md (this commit). Fetch it, build its trace, run the f
   pruning (trace-dev-noprune) esb-elf ard keeps 60% at 0.29x CPU and every drain ends 3.9% below Sopt.
   Unrelated overwrites cost ard 4.2 CPU-s for nothing; a bottom-k MinHash at PUT scores them 0 vs >= 0.117 for
   every real version pair, so gate 0.05 is frozen for the holdout.
+
+- 07:06Z: frozen holdout run (raw/*-holdout.jsonl). Whole store: S0 58.34 MB, Sopt 57.29 MB (benefit 1.05 MB,
+  1.8%), deferred optimize 21.7 CPU-s. ardg keeps 45.0% at 3.7 CPU-s (0.17x), ardstarg 47.3% at 5.0 (0.23x), epoch
+  97.7% at 27.1 (1.25x). Rules: H1 PASS (45.0% >= 40%, 0.17x <= 0.75x; tiny absolute benefit), H2 PASS (ardg drain
+  22.2 >= 0.90 x 21.7), H3 FAIL (pdfw-js epoch and ardg full drains end at Sopt; the lock-in shows instead in
+  ng-mjs ardg/epoch +21.4% without pruning and pdfw-js ardstarg +69.9%), H4 FAIL as written (all 136 control
+  overwrites gated, but both swc-node version overwrites were gated too: resemblance 0.031, and the deferred
+  optimizer finds 0 bytes there as well), H5 PASS (every read exact), H6 FAIL (only ng-mjs reaches 80%, at 2.25x
+  its drain CPU; e2c-json and swc-node have no deferred benefit).
+- 07:10Z: severe rechecks at 195bb29 with the earlier reproducers unchanged (raw/recheck-*-195bb29.log): F8-002
+  HIGH still reproduces (restored store copy reads 2 of 6 acknowledged objects as missing after the original's
+  prune and remote collect); F14-001 and F8-001 (CRITICAL) stay fixed (collect refuses, deletes nothing).
 
 ## Decisions made while the owner was away
 - Holdout candidates chosen on dev: gated arrival reverse delta (cheap capture) and gated re-root (near-full
