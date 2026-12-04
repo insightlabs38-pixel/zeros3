@@ -28,6 +28,8 @@ emit({"phase": "start", "alloc": alloc(WORK), "alloc_auth": alloc(WORK, ("plan-c
 steps = [["authority", "optimize", "-store", WORK, "-apply"] + extra, ["gc", "-store", WORK, "-apply"],
          ["repack", "-store", WORK, "-apply", "-recompress", "-max-live-percent", "100"], ["compact", "-store", WORK],
          ["gc", "-store", WORK, "-apply"], ["verify", "-store", WORK, "-deep"]]
+if os.environ.get("F18_NOOPT"):
+    steps = [st for st in steps if st[0] != "authority"]
 for st in steps:
     env = dict(os.environ)
     if PROF and st[0] == "authority":
@@ -40,13 +42,15 @@ for st in steps:
            "alloc": alloc(WORK), "alloc_auth": alloc(WORK, ("plan-cache", "remote-cache"))}
     if st[0] == "authority":
         try:
-            rep = json.loads(p.stdout.strip().splitlines()[-1])
+            rep = json.loads(p.stdout)
             rec["report"] = {k: rep.get(k) for k in ("contents", "encodes", "encode_seconds", "candidate_seconds", "search_seconds",
                                                     "apply_seconds", "seconds", "published", "failed", "planned_bytes", "current_bytes",
                                                     "changes", "deltas", "reps") if k in rep}
-            with open(OUT + "." + LABEL + ".optimize.json", "w") as f: f.write(p.stdout)
         except Exception as e:
             rec["report_err"] = str(e)
+        with open(OUT + "." + LABEL + ".optimize.json", "w") as f: f.write(p.stdout)
+        if os.environ.get("F18_KEEP_STDERR"):
+            with open(OUT + "." + LABEL + ".optimize.stderr", "w") as f: f.write(p.stderr)
     if st[0] == "verify":
         rec["verify_tail"] = (p.stdout + p.stderr).strip().splitlines()[-1:] 
     if p.returncode != 0:
@@ -54,3 +58,10 @@ for st in steps:
     emit(rec)
     if p.returncode != 0:
         sys.exit(1)
+RT = os.environ.get("F18_READTEST")
+if RT:
+    env = dict(os.environ, F18_READ_STORE=WORK, F18_OUT=OUT, F18_LABEL=LABEL)
+    env.pop("GODEBUG", None)
+    t0 = time.perf_counter()
+    p = subprocess.run([RT, "-test.run", "^TestF18Read$", "-test.count=1", "-test.timeout", "0"], capture_output=True, text=True, env=env)
+    emit({"phase": "readtest", "rc": p.returncode, "wall_s": time.perf_counter() - t0, "tail": (p.stdout + p.stderr).strip().splitlines()[-3:]})
