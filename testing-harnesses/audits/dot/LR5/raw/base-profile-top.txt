@@ -1,0 +1,29 @@
+File: lr5-base.test
+Build ID: df0fbaa4ece7784d16d0d00ef5e3fb83c127c10d
+Type: cpu
+Time: 2026-12-04 00:42:38 EST
+Duration: 3.29s, Total samples = 3.28s (99.80%)
+Showing nodes accounting for 3.15s, 96.04% of 3.28s total
+Dropped 40 nodes (cum <= 0.02s)
+Showing top 20 nodes out of 34
+      flat  flat%   sum%        cum   cum%
+     1.03s 31.40% 31.40%      1.41s 42.99%  zeros3.(*lzrcEncoder).find
+     0.70s 21.34% 52.74%      2.77s 84.45%  zeros3.(*lzrcEncoder).parse
+     0.20s  6.10% 58.84%      0.20s  6.10%  zeros3.(*lzrcEncoder).headPos (inline)
+     0.15s  4.57% 63.41%      0.25s  7.62%  zeros3.(*lzrcEncoder).litPrice
+     0.15s  4.57% 67.99%      0.19s  5.79%  zeros3.(*rcEnc).bit
+     0.13s  3.96% 71.95%      0.19s  5.79%  zeros3.(*lzrcEncoder).repLen
+     0.11s  3.35% 75.30%      0.39s 11.89%  zeros3.(*lzrcEncoder).emit
+     0.11s  3.35% 78.66%      0.15s  4.57%  zeros3.lzrcCommon (inline)
+     0.11s  3.35% 82.01%      0.11s  3.35%  zeros3.rcPrice0 (inline)
+     0.11s  3.35% 85.37%      0.11s  3.35%  zeros3.rcPrice1 (inline)
+     0.07s  2.13% 87.50%      0.10s  3.05%  zeros3.(*lzrcEncoder).insert
+     0.04s  1.22% 88.72%      0.04s  1.22%  encoding/binary.littleEndian.Uint64 (inline)
+     0.04s  1.22% 89.94%      0.17s  5.18%  zeros3.(*lzrcEncoder).encodeLit
+     0.04s  1.22% 91.16%      0.10s  3.05%  zeros3.(*lzrcEncoder).repSelPrice
+     0.04s  1.22% 92.38%      0.04s  1.22%  zeros3.(*rcEnc).shiftLow (inline)
+     0.03s  0.91% 93.29%      0.11s  3.35%  zeros3.(*rcEnc).tree
+     0.03s  0.91% 94.21%      0.10s  3.05%  zeros3.rcPrice (inline)
+     0.02s  0.61% 94.82%      0.02s  0.61%  runtime.futex
+     0.02s  0.61% 95.43%      0.06s  1.83%  zeros3.(*rcEnc).length
+     0.02s  0.61% 96.04%      0.02s  0.61%  zeros3.lzrcSlot (inline)

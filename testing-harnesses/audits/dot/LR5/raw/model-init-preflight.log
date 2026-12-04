@@ -1,0 +1,5 @@
+Initial preflight only; suite stopped before measurements.
+=== RUN   TestLR5NativeMatchMatrix
+--- FAIL: TestLR5NativeMatchMatrix (0.02s)
+panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+Cause: the test driver passed nil instead of a freshly reset lzrcModel to the low-level decoder. The caller was fixed; encoder, corpus, thresholds and exactness rule were unchanged.

@@ -28,3 +28,6 @@ for v in base depth8 long8 long16; do
  ) > "$scratch/raw/qual-$v.log" 2>&1
 done
 bash "$here/ab.sh" "$scratch/bin" "$scratch/raw"
+python3 "$here/summarize.py" "$scratch/raw" > "$scratch/raw/summary.tsv"
+python3 "$here/geometry.py" "$LR5_CORPUS" > "$scratch/raw/geometry.tsv"
+python3 "$here/select_geometry.py" "$scratch/raw/geometry.tsv" > "$scratch/raw/geometry-budget.tsv"

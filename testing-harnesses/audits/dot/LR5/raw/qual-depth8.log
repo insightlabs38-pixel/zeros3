@@ -1,0 +1,22 @@
+0261c4f461352f1fa0d7cc6f46bec5092eb998347eabe5e0b094bd384d0febf1  zeros3.go
+=== RUN   TestLR5NativeMatchMatrix
+    lr5_match_test.go:125: SIZE dev zeros3.go dict=false logical=393216 frame_bytes=116903 raw=0 compressed_sha=3d1806bb4ee963ec4cb6729fd7521531f7c5b331668ec3850129c5435d6a43c7 source_sha=342762f3de491816724cf4d6cd059f3ba00eccc639aec355829e209c0ad8ea94
+    lr5_match_test.go:125: SIZE dev zeros3.go dict=true logical=327680 frame_bytes=89495 raw=0 compressed_sha=50b522b7f1a03c271d6a69a6dacd1bf9146e813edf04999cafbb7707fdba8f65 source_sha=342762f3de491816724cf4d6cd059f3ba00eccc639aec355829e209c0ad8ea94
+    lr5_match_test.go:125: SIZE dev testdata.dev.c dict=false logical=81 frame_bytes=97 raw=1 compressed_sha=7489c2c31f26e6909b0d6f7a870ed3b1da660a9f292fc8628b568a11b3867071 source_sha=c4cca0e2253f43a0247e236263a7ea94268e000281fa66953155f34f28e471c6
+    lr5_match_test.go:125: SIZE dev random dict=false logical=393216 frame_bytes=393312 raw=6 compressed_sha=24fab8db883598cb98bc446922fd26360cee1fd1e0d54723218671b370743e53 source_sha=1cf6b00831952e013c0cce762500c3c69a0b62ec5db01c39dabc919a5c959145
+    lr5_match_test.go:125: SIZE dev random dict=true logical=327680 frame_bytes=327760 raw=5 compressed_sha=4295fd57a3be47b4f88e26f73afef4fe6b417341ccab377af7b028fea4df3a13 source_sha=1cf6b00831952e013c0cce762500c3c69a0b62ec5db01c39dabc919a5c959145
+    lr5_match_test.go:125: SIZE dev same-prefix-stress dict=false logical=393216 frame_bytes=83371 raw=0 compressed_sha=12a8c067323815099eb1f7756c55ce323a48af10331d1643e4ec6c4887e00e82 source_sha=c3d36d9d669b8eacfa83bcd72c55d4a4fa491ea4be98da1ee64cbcf3d2553bac
+    lr5_match_test.go:125: SIZE dev same-prefix-stress dict=true logical=327680 frame_bytes=64852 raw=0 compressed_sha=535dd2581c885c3f015761162bb3bd2780c149e742d65a6da88c7a1ca4d1491f source_sha=c3d36d9d669b8eacfa83bcd72c55d4a4fa491ea4be98da1ee64cbcf3d2553bac
+    lr5_match_test.go:125: SIZE holdout net.http.server.go dict=false logical=139414 frame_bytes=43812 raw=0 compressed_sha=9a814552c914276ff5fb65253affd400a2eb9f5020846ffc02c937b1ff24d255 source_sha=8a46dd48f65aba824366170f8f335417af263fc60b7b4e04ef2a4bba4a21253d
+    lr5_match_test.go:125: SIZE holdout net.http.server.go dict=true logical=73878 frame_bytes=20521 raw=0 compressed_sha=4a9fb1e3b3b64b42d8cc5602968667b08e330a2ed58e1d37557552a157ce7159 source_sha=8a46dd48f65aba824366170f8f335417af263fc60b7b4e04ef2a4bba4a21253d
+    lr5_match_test.go:125: SIZE holdout go.tool.elf dict=false logical=393216 frame_bytes=155020 raw=0 compressed_sha=63694b7ea7b025b7b2113d4fc131b98884991d730db4b632249b3b70e76600a4 source_sha=0ea86fa0b54faff34bf672aa67e90341397eb34b791dd252cd42c6ef4d9745e3
+    lr5_match_test.go:125: SIZE holdout go.tool.elf dict=true logical=327680 frame_bytes=129200 raw=0 compressed_sha=4d1da535aad1fc5d691fe2b6259e937bacc019d72459c8afb1ee22c98b18207a source_sha=0ea86fa0b54faff34bf672aa67e90341397eb34b791dd252cd42c6ef4d9745e3
+    lr5_match_test.go:125: SIZE holdout tz.zoneinfo.zip dict=false logical=393216 frame_bytes=80556 raw=0 compressed_sha=24cb557719c75d21719d2d54636c57a18dfc64c66aa479dbb3e3227e64620b69 source_sha=eaf688fde65a3c3043016050514d1ecb0bb6972313b5764397d1b8b21d7c9162
+    lr5_match_test.go:125: SIZE holdout tz.zoneinfo.zip dict=true logical=327680 frame_bytes=51148 raw=0 compressed_sha=7923c9ac4c635164c22eac24211d63386b1e49d9171575155838af2b09512b02 source_sha=eaf688fde65a3c3043016050514d1ecb0bb6972313b5764397d1b8b21d7c9162
+    lr5_match_test.go:125: SIZE holdout fixed.sst dict=false logical=51702 frame_bytes=32891 raw=0 compressed_sha=7afe13db61fbdbc7f0730ee96f6e41a85ba75d2c8d0745d934b9c0f23869ac32 source_sha=7634de48d98ad142e309556ef298794911f68269c6de1e8ef251c19c4b472edc
+--- PASS: TestLR5NativeMatchMatrix (0.81s)
+=== RUN   TestDF29EncoderBlocksIndependent
+--- PASS: TestDF29EncoderBlocksIndependent (0.30s)
+=== RUN   TestDF29ParallelBlockDecode
+--- PASS: TestDF29ParallelBlockDecode (0.12s)
+PASS

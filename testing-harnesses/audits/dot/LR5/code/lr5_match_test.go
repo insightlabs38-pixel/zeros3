@@ -110,7 +110,9 @@ func TestLR5NativeMatchMatrix(t *testing.T) {
 					}
 					w := make([]byte, len(dict)+len(row))
 					copy(w, dict)
-					if err := lzrcDecode(w, len(dict), enc, nil); err != nil || !bytes.Equal(w[len(dict):], row) {
+					var model lzrcModel
+					model.reset()
+					if err := lzrcDecode(w, len(dict), enc, &model); err != nil || !bytes.Equal(w[len(dict):], row) {
 						t.Fatalf("exactness %s: %v", f.name, err)
 					}
 					total += len(row)

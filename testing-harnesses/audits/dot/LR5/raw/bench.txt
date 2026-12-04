@@ -1,0 +1,400 @@
+pair=1 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR5NativeMatch/dev/zeros3.go/dict-false-4         	       7	  12990559 ns/op	  139334 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/zeros3.go/dict-true-4          	       6	  16043413 ns/op	  258941 B/op	       5 allocs/op
+BenchmarkLR5NativeMatch/dev/testdata.dev.c/dict-false-4    	    6997	     15810 ns/op	      25 B/op	       0 allocs/op
+BenchmarkLR5NativeMatch/dev/random/dict-false-4            	       8	  11842894 ns/op	  153442 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/dev/random/dict-true-4             	       7	  13694206 ns/op	  251446 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-false-4         	       9	  10180770 ns/op	  105088 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-true-4          	       8	  12427042 ns/op	  184774 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/holdout/net.http.server.go/dict-false-4     	       6	  18015744 ns/op	  162514 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/holdout/net.http.server.go/dict-true-4      	       9	  11070686 ns/op	  167137 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-false-4            	       7	  15662467 ns/op	  147526 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-true-4             	       6	  17023989 ns/op	  268404 B/op	       6 allocs/op
+BenchmarkLR5NativeMatch/holdout/tz.zoneinfo.zip/dict-false-4        	      12	   7634728 ns/op	   81918 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/tz.zoneinfo.zip/dict-true-4         	      16	   7095901 ns/op	   92847 B/op	       1 allocs/op
+BenchmarkLR5NativeMatch/holdout/fixed.sst/dict-false-4              	      10	   9268711 ns/op	   85081 B/op	       2 allocs/op
+PASS
+pair=1 version=depth8
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR5NativeMatch/dev/zeros3.go/dict-false-4         	       8	  13553973 ns/op	  121888 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/dev/zeros3.go/dict-true-4          	       7	  13661489 ns/op	  221929 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/testdata.dev.c/dict-false-4    	    6931	     15702 ns/op	      26 B/op	       0 allocs/op
+BenchmarkLR5NativeMatch/dev/random/dict-false-4            	       8	  11828668 ns/op	  153442 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/dev/random/dict-true-4             	       7	  13845227 ns/op	  251446 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-false-4         	      10	   9590396 ns/op	   94568 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-true-4          	      10	  17561391 ns/op	  147819 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/net.http.server.go/dict-false-4     	       9	  11470312 ns/op	  108343 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/holdout/net.http.server.go/dict-true-4      	      12	   9511780 ns/op	  125352 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-false-4            	       7	  15015546 ns/op	  147506 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-true-4             	       6	  15004068 ns/op	  267432 B/op	       5 allocs/op
+BenchmarkLR5NativeMatch/holdout/tz.zoneinfo.zip/dict-false-4        	      12	   7937760 ns/op	   81897 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/tz.zoneinfo.zip/dict-true-4         	      14	   7312632 ns/op	  106092 B/op	       1 allocs/op
+BenchmarkLR5NativeMatch/holdout/fixed.sst/dict-false-4              	       9	  10479763 ns/op	   94535 B/op	       3 allocs/op
+PASS
+pair=1 version=long8
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR5NativeMatch/dev/zeros3.go/dict-false-4         	       6	  15490367 ns/op	  162514 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/zeros3.go/dict-true-4          	       7	  14613741 ns/op	  221913 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/testdata.dev.c/dict-false-4    	    6405	     17087 ns/op	      28 B/op	       0 allocs/op
+BenchmarkLR5NativeMatch/dev/random/dict-false-4            	       8	  13302771 ns/op	  153442 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/dev/random/dict-true-4             	       7	  15943804 ns/op	  251430 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-false-4         	      10	  11194509 ns/op	   94568 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-true-4          	       6	  23491586 ns/op	  246365 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/holdout/net.http.server.go/dict-false-4     	       9	  11927770 ns/op	  108355 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/holdout/net.http.server.go/dict-true-4      	      10	  10045736 ns/op	  150411 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-false-4            	       7	  15330231 ns/op	  147490 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-true-4             	       6	  19022492 ns/op	  267432 B/op	       5 allocs/op
+BenchmarkLR5NativeMatch/holdout/tz.zoneinfo.zip/dict-false-4        	      12	  10404392 ns/op	   81897 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/tz.zoneinfo.zip/dict-true-4         	      13	   8918981 ns/op	  114253 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/fixed.sst/dict-false-4              	       8	  12124785 ns/op	  106352 B/op	       3 allocs/op
+PASS
+pair=1 version=long16
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR5NativeMatch/dev/zeros3.go/dict-false-4         	       6	  16129223 ns/op	  162576 B/op	       5 allocs/op
+BenchmarkLR5NativeMatch/dev/zeros3.go/dict-true-4          	       6	  21056340 ns/op	  258941 B/op	       5 allocs/op
+BenchmarkLR5NativeMatch/dev/testdata.dev.c/dict-false-4    	    6736	     19067 ns/op	      26 B/op	       0 allocs/op
+BenchmarkLR5NativeMatch/dev/random/dict-false-4            	       7	  14009326 ns/op	  175378 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/random/dict-true-4             	       6	  15491540 ns/op	  293338 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-false-4         	       9	  13045810 ns/op	  105075 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-true-4          	       4	  45358503 ns/op	  369548 B/op	       6 allocs/op
+BenchmarkLR5NativeMatch/holdout/net.http.server.go/dict-false-4     	       8	  12558986 ns/op	  121886 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/holdout/net.http.server.go/dict-true-4      	       9	  10809405 ns/op	  167137 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-false-4            	       7	  16272827 ns/op	  147542 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-true-4             	       6	  18635823 ns/op	  267474 B/op	       5 allocs/op
+BenchmarkLR5NativeMatch/holdout/tz.zoneinfo.zip/dict-false-4        	      12	   8873487 ns/op	   81928 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/tz.zoneinfo.zip/dict-true-4         	      12	  11170362 ns/op	  122430 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/fixed.sst/dict-false-4              	       8	  11929723 ns/op	  106352 B/op	       3 allocs/op
+PASS
+pair=2 version=long16
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR5NativeMatch/dev/zeros3.go/dict-false-4         	       5	  20015230 ns/op	  195072 B/op	       6 allocs/op
+BenchmarkLR5NativeMatch/dev/zeros3.go/dict-true-4          	       5	  18901758 ns/op	  310729 B/op	       6 allocs/op
+BenchmarkLR5NativeMatch/dev/testdata.dev.c/dict-false-4    	    6200	     17258 ns/op	      29 B/op	       0 allocs/op
+BenchmarkLR5NativeMatch/dev/random/dict-false-4            	       7	  13959670 ns/op	  175362 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/random/dict-true-4             	       6	  17122200 ns/op	  293336 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-false-4         	       9	  22091744 ns/op	  105075 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-true-4          	       4	  35033780 ns/op	  369552 B/op	       6 allocs/op
+BenchmarkLR5NativeMatch/holdout/net.http.server.go/dict-false-4     	       8	  15647262 ns/op	  121886 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/holdout/net.http.server.go/dict-true-4      	       8	  12213302 ns/op	  188030 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-false-4            	       6	  15466602 ns/op	  172114 B/op	       5 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-true-4             	       6	  17828996 ns/op	  267474 B/op	       5 allocs/op
+BenchmarkLR5NativeMatch/holdout/tz.zoneinfo.zip/dict-false-4        	      10	  10783753 ns/op	   98302 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/holdout/tz.zoneinfo.zip/dict-true-4         	      14	   8708860 ns/op	  104940 B/op	       1 allocs/op
+BenchmarkLR5NativeMatch/holdout/fixed.sst/dict-false-4              	       7	  13318914 ns/op	  121545 B/op	       4 allocs/op
+PASS
+pair=2 version=long8
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR5NativeMatch/dev/zeros3.go/dict-false-4         	       6	  15895563 ns/op	  162517 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/zeros3.go/dict-true-4          	       7	  16503133 ns/op	  221913 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/testdata.dev.c/dict-false-4    	    6351	     17444 ns/op	      28 B/op	       0 allocs/op
+BenchmarkLR5NativeMatch/dev/random/dict-false-4            	       7	  12995304 ns/op	  175364 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/random/dict-true-4             	       6	  15872776 ns/op	  293336 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-false-4         	       9	  22459007 ns/op	  105088 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-true-4          	       8	  11300061 ns/op	  184774 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/holdout/net.http.server.go/dict-false-4     	      10	  10317340 ns/op	   97508 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/net.http.server.go/dict-true-4      	      12	   8586242 ns/op	  125342 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-false-4            	       7	  14214536 ns/op	  147490 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-true-4             	       6	  15095134 ns/op	  267432 B/op	       5 allocs/op
+BenchmarkLR5NativeMatch/holdout/tz.zoneinfo.zip/dict-false-4        	      13	   8104384 ns/op	   75597 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/tz.zoneinfo.zip/dict-true-4         	      16	   7681165 ns/op	   92831 B/op	       1 allocs/op
+BenchmarkLR5NativeMatch/holdout/fixed.sst/dict-false-4              	       9	  11154543 ns/op	   94533 B/op	       3 allocs/op
+PASS
+pair=2 version=depth8
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR5NativeMatch/dev/zeros3.go/dict-false-4         	       6	  15104873 ns/op	  162514 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/zeros3.go/dict-true-4          	       7	  16562173 ns/op	  221913 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/testdata.dev.c/dict-false-4    	    6639	     16434 ns/op	      27 B/op	       0 allocs/op
+BenchmarkLR5NativeMatch/dev/random/dict-false-4            	       8	  12565053 ns/op	  153458 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/dev/random/dict-true-4             	       7	  22913854 ns/op	  251430 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-false-4         	       6	  23755887 ns/op	  157613 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-true-4          	       9	  11250133 ns/op	  164245 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/net.http.server.go/dict-false-4     	      12	   9620981 ns/op	   81257 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/net.http.server.go/dict-true-4      	      12	   8257611 ns/op	  125342 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-false-4            	       8	  15102585 ns/op	  129054 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-true-4             	       6	  16352924 ns/op	  267432 B/op	       5 allocs/op
+BenchmarkLR5NativeMatch/holdout/tz.zoneinfo.zip/dict-false-4        	      12	   8255754 ns/op	   81897 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/tz.zoneinfo.zip/dict-true-4         	      13	   7632969 ns/op	  114253 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/fixed.sst/dict-false-4              	       9	  10162200 ns/op	   94535 B/op	       3 allocs/op
+PASS
+pair=2 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR5NativeMatch/dev/zeros3.go/dict-false-4         	       7	  14374826 ns/op	  139337 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/zeros3.go/dict-true-4          	       6	  16992109 ns/op	  258944 B/op	       5 allocs/op
+BenchmarkLR5NativeMatch/dev/testdata.dev.c/dict-false-4    	    6856	     15433 ns/op	      26 B/op	       0 allocs/op
+BenchmarkLR5NativeMatch/dev/random/dict-false-4            	       7	  14097012 ns/op	  175362 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/random/dict-true-4             	       7	  37905993 ns/op	  251430 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-false-4         	       6	  19254370 ns/op	  158564 B/op	       5 allocs/op
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-true-4          	       8	  12003284 ns/op	  184774 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/holdout/net.http.server.go/dict-false-4     	       9	  14159138 ns/op	  108343 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/holdout/net.http.server.go/dict-true-4      	       9	  11991915 ns/op	  167137 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-false-4            	       7	  14346916 ns/op	  147526 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-true-4             	       6	  17214698 ns/op	  267477 B/op	       5 allocs/op
+BenchmarkLR5NativeMatch/holdout/tz.zoneinfo.zip/dict-false-4        	      12	   7751379 ns/op	   81918 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/tz.zoneinfo.zip/dict-true-4         	      13	   7277311 ns/op	  114273 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/fixed.sst/dict-false-4              	       9	  10617481 ns/op	   94535 B/op	       3 allocs/op
+PASS
+pair=3 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR5NativeMatch/dev/zeros3.go/dict-false-4         	       7	  13741027 ns/op	  139337 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/zeros3.go/dict-true-4          	       6	  17795878 ns/op	  258960 B/op	       5 allocs/op
+BenchmarkLR5NativeMatch/dev/testdata.dev.c/dict-false-4    	    6277	     18640 ns/op	      28 B/op	       0 allocs/op
+BenchmarkLR5NativeMatch/dev/random/dict-false-4            	       7	  17177540 ns/op	  175362 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/random/dict-true-4             	       6	  15064861 ns/op	  293336 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-false-4         	       9	  10099979 ns/op	  105077 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-true-4          	       8	  11856587 ns/op	  184774 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/holdout/net.http.server.go/dict-false-4     	       7	  14373136 ns/op	  139298 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/holdout/net.http.server.go/dict-true-4      	       9	  10707013 ns/op	  167139 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-false-4            	       7	  15790834 ns/op	  147526 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-true-4             	       6	  17562004 ns/op	  267474 B/op	       5 allocs/op
+BenchmarkLR5NativeMatch/holdout/tz.zoneinfo.zip/dict-false-4        	      10	   9599443 ns/op	   98302 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/holdout/tz.zoneinfo.zip/dict-true-4         	      16	   7412482 ns/op	   92854 B/op	       1 allocs/op
+BenchmarkLR5NativeMatch/holdout/fixed.sst/dict-false-4              	      10	  10173853 ns/op	   85080 B/op	       2 allocs/op
+PASS
+pair=3 version=depth8
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR5NativeMatch/dev/zeros3.go/dict-false-4         	       7	  14763435 ns/op	  139300 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/zeros3.go/dict-true-4          	       7	  17893292 ns/op	  221913 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/testdata.dev.c/dict-false-4    	    6652	     16296 ns/op	      27 B/op	       0 allocs/op
+BenchmarkLR5NativeMatch/dev/random/dict-false-4            	       3	  30915152 ns/op	  409178 B/op	       9 allocs/op
+BenchmarkLR5NativeMatch/dev/random/dict-true-4             	       1	 104951041 ns/op	 1760128 B/op	      29 allocs/op
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-false-4         	       9	  10667037 ns/op	  105075 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-true-4          	       9	  10635149 ns/op	  164243 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/net.http.server.go/dict-false-4     	      10	  10618380 ns/op	   97520 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/net.http.server.go/dict-true-4      	       9	  11283331 ns/op	  167123 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-false-4            	       7	  13804315 ns/op	  147490 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-true-4             	       7	  17401828 ns/op	  229227 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/holdout/tz.zoneinfo.zip/dict-false-4        	      13	   8427813 ns/op	   75597 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/tz.zoneinfo.zip/dict-true-4         	      14	   7005792 ns/op	  106092 B/op	       1 allocs/op
+BenchmarkLR5NativeMatch/holdout/fixed.sst/dict-false-4              	      10	   9494707 ns/op	   85081 B/op	       2 allocs/op
+PASS
+pair=3 version=long8
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR5NativeMatch/dev/zeros3.go/dict-false-4         	       6	  15227210 ns/op	  162536 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/zeros3.go/dict-true-4          	       6	  15486745 ns/op	  258898 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/testdata.dev.c/dict-false-4    	    6115	     17708 ns/op	      29 B/op	       0 allocs/op
+BenchmarkLR5NativeMatch/dev/random/dict-false-4            	       7	  14301121 ns/op	  175362 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/random/dict-true-4             	       3	  31122244 ns/op	  586672 B/op	       9 allocs/op
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-false-4         	       9	  10365944 ns/op	  105075 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-true-4          	       9	  11875362 ns/op	  164243 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/net.http.server.go/dict-false-4     	       9	  10160823 ns/op	  108343 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/holdout/net.http.server.go/dict-true-4      	      10	   9437224 ns/op	  150411 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-false-4            	       7	  13674503 ns/op	  147490 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-true-4             	       6	  15372383 ns/op	  267432 B/op	       5 allocs/op
+BenchmarkLR5NativeMatch/holdout/tz.zoneinfo.zip/dict-false-4        	      12	   8207015 ns/op	   81897 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/tz.zoneinfo.zip/dict-true-4         	      14	   7263136 ns/op	  106092 B/op	       1 allocs/op
+BenchmarkLR5NativeMatch/holdout/fixed.sst/dict-false-4              	       9	  11770514 ns/op	   94535 B/op	       3 allocs/op
+PASS
+pair=3 version=long16
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR5NativeMatch/dev/zeros3.go/dict-false-4         	       7	  15826382 ns/op	  139337 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/zeros3.go/dict-true-4          	       6	  36668770 ns/op	  258941 B/op	       5 allocs/op
+BenchmarkLR5NativeMatch/dev/testdata.dev.c/dict-false-4    	    6207	     16398 ns/op	      29 B/op	       0 allocs/op
+BenchmarkLR5NativeMatch/dev/random/dict-false-4            	       7	  13130230 ns/op	  175362 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/random/dict-true-4             	       7	  14121066 ns/op	  251430 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-false-4         	       8	  11541713 ns/op	  118210 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-true-4          	       8	  11483196 ns/op	  184774 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/holdout/net.http.server.go/dict-false-4     	       9	  10478532 ns/op	  108355 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/holdout/net.http.server.go/dict-true-4      	       9	  10762314 ns/op	  167137 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-false-4            	       6	  17917489 ns/op	  172117 B/op	       5 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-true-4             	       6	  17660992 ns/op	  267474 B/op	       5 allocs/op
+BenchmarkLR5NativeMatch/holdout/tz.zoneinfo.zip/dict-false-4        	      12	   8583249 ns/op	   81918 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/tz.zoneinfo.zip/dict-true-4         	      15	   8886848 ns/op	   97944 B/op	       1 allocs/op
+BenchmarkLR5NativeMatch/holdout/fixed.sst/dict-false-4              	       9	  19801876 ns/op	   94533 B/op	       3 allocs/op
+PASS
+pair=4 version=long16
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR5NativeMatch/dev/zeros3.go/dict-false-4         	       6	  17025910 ns/op	  162557 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/zeros3.go/dict-true-4          	       6	  19689676 ns/op	  258941 B/op	       5 allocs/op
+BenchmarkLR5NativeMatch/dev/testdata.dev.c/dict-false-4    	    6316	     17196 ns/op	      28 B/op	       0 allocs/op
+BenchmarkLR5NativeMatch/dev/random/dict-false-4            	       7	  13486662 ns/op	  175364 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/random/dict-true-4             	       6	  15827841 ns/op	  293336 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-false-4         	       8	  11447932 ns/op	  118212 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-true-4          	       8	  15251505 ns/op	  184774 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/holdout/net.http.server.go/dict-false-4     	       6	  16555302 ns/op	  162514 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/holdout/net.http.server.go/dict-true-4      	       7	  14305813 ns/op	  214891 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-false-4            	       4	  23749604 ns/op	  258172 B/op	       7 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-true-4             	       5	  68242717 ns/op	  320969 B/op	       6 allocs/op
+BenchmarkLR5NativeMatch/holdout/tz.zoneinfo.zip/dict-false-4        	       8	  12357888 ns/op	  122878 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/holdout/tz.zoneinfo.zip/dict-true-4         	      10	   9886296 ns/op	  146916 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/fixed.sst/dict-false-4              	       8	  12590159 ns/op	  106352 B/op	       3 allocs/op
+PASS
+pair=4 version=long8
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR5NativeMatch/dev/zeros3.go/dict-false-4         	       6	  16720603 ns/op	  162514 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/zeros3.go/dict-true-4          	       6	  16901983 ns/op	  258901 B/op	       5 allocs/op
+BenchmarkLR5NativeMatch/dev/testdata.dev.c/dict-false-4    	    6186	     17098 ns/op	      29 B/op	       0 allocs/op
+BenchmarkLR5NativeMatch/dev/random/dict-false-4            	       7	  14849467 ns/op	  175364 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/random/dict-true-4             	       6	  16379359 ns/op	  293336 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-false-4         	       8	  12870489 ns/op	  118210 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-true-4          	       9	  11963125 ns/op	  164243 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/net.http.server.go/dict-false-4     	       9	  23110924 ns/op	  108343 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/holdout/net.http.server.go/dict-true-4      	       9	  10939220 ns/op	  167123 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-false-4            	       6	  17513097 ns/op	  172072 B/op	       5 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-true-4             	       6	  16757109 ns/op	  267432 B/op	       5 allocs/op
+BenchmarkLR5NativeMatch/holdout/tz.zoneinfo.zip/dict-false-4        	      10	   9040662 ns/op	   98276 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/tz.zoneinfo.zip/dict-true-4         	      14	   8832122 ns/op	  106092 B/op	       1 allocs/op
+BenchmarkLR5NativeMatch/holdout/fixed.sst/dict-false-4              	       9	  11370685 ns/op	   94535 B/op	       3 allocs/op
+PASS
+pair=4 version=depth8
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR5NativeMatch/dev/zeros3.go/dict-false-4         	       7	  12994855 ns/op	  139298 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/zeros3.go/dict-true-4          	       7	  16356815 ns/op	  221913 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/testdata.dev.c/dict-false-4    	    6657	     17401 ns/op	      27 B/op	       0 allocs/op
+BenchmarkLR5NativeMatch/dev/random/dict-false-4            	       7	  13502640 ns/op	  175362 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/random/dict-true-4             	       6	  15554841 ns/op	  293336 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-false-4         	       9	  10172888 ns/op	  105075 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-true-4          	       9	  15117224 ns/op	  164243 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/net.http.server.go/dict-false-4     	      10	  10338146 ns/op	   97508 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/net.http.server.go/dict-true-4      	      12	   8432034 ns/op	  125342 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-false-4            	       7	  13416907 ns/op	  147490 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-true-4             	       6	  15503675 ns/op	  267432 B/op	       5 allocs/op
+BenchmarkLR5NativeMatch/holdout/tz.zoneinfo.zip/dict-false-4        	      12	   8268575 ns/op	   81897 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/tz.zoneinfo.zip/dict-true-4         	      15	   7616066 ns/op	   99019 B/op	       1 allocs/op
+BenchmarkLR5NativeMatch/holdout/fixed.sst/dict-false-4              	      10	  10053493 ns/op	   85081 B/op	       2 allocs/op
+PASS
+pair=4 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR5NativeMatch/dev/zeros3.go/dict-false-4         	       7	  14257992 ns/op	  139337 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/zeros3.go/dict-true-4          	       6	  16165530 ns/op	  258941 B/op	       5 allocs/op
+BenchmarkLR5NativeMatch/dev/testdata.dev.c/dict-false-4    	    6619	     16735 ns/op	      27 B/op	       0 allocs/op
+BenchmarkLR5NativeMatch/dev/random/dict-false-4            	       7	  13854313 ns/op	  175362 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/random/dict-true-4             	       7	  18444371 ns/op	  251430 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-false-4         	       9	  12384387 ns/op	  105075 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-true-4          	       8	  12450719 ns/op	  184774 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/holdout/net.http.server.go/dict-false-4     	       8	  13565539 ns/op	  121886 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/holdout/net.http.server.go/dict-true-4      	       7	  15242747 ns/op	  214891 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-false-4            	       6	  17472114 ns/op	  172114 B/op	       5 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-true-4             	       5	  21095501 ns/op	  320969 B/op	       6 allocs/op
+BenchmarkLR5NativeMatch/holdout/tz.zoneinfo.zip/dict-false-4        	       8	  28821841 ns/op	  122878 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/holdout/tz.zoneinfo.zip/dict-true-4         	      12	   9440866 ns/op	  123805 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/fixed.sst/dict-false-4              	       9	  10013682 ns/op	   94535 B/op	       3 allocs/op
+PASS
+pair=5 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR5NativeMatch/dev/zeros3.go/dict-false-4         	       7	  17616802 ns/op	  139334 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/zeros3.go/dict-true-4          	       6	  17510109 ns/op	  258944 B/op	       5 allocs/op
+BenchmarkLR5NativeMatch/dev/testdata.dev.c/dict-false-4    	    5505	     19535 ns/op	      32 B/op	       0 allocs/op
+BenchmarkLR5NativeMatch/dev/random/dict-false-4            	       8	  12111057 ns/op	  153456 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/dev/random/dict-true-4             	       6	  16525846 ns/op	  293336 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-false-4         	       8	  11943620 ns/op	  118210 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-true-4          	       8	  11860490 ns/op	  184774 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/holdout/net.http.server.go/dict-false-4     	       9	  10772510 ns/op	  108343 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/holdout/net.http.server.go/dict-true-4      	      12	  11265073 ns/op	  125362 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-false-4            	       4	  28103841 ns/op	  258172 B/op	       7 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-true-4             	       5	  18999849 ns/op	  320969 B/op	       6 allocs/op
+BenchmarkLR5NativeMatch/holdout/tz.zoneinfo.zip/dict-false-4        	      12	   9206698 ns/op	   81918 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/tz.zoneinfo.zip/dict-true-4         	      13	   8738536 ns/op	  114273 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/fixed.sst/dict-false-4              	       9	  12594421 ns/op	   94535 B/op	       3 allocs/op
+PASS
+pair=5 version=depth8
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR5NativeMatch/dev/zeros3.go/dict-false-4         	       6	  15944846 ns/op	  162517 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/zeros3.go/dict-true-4          	       6	  15212730 ns/op	  258920 B/op	       5 allocs/op
+BenchmarkLR5NativeMatch/dev/testdata.dev.c/dict-false-4    	    6141	     16712 ns/op	      29 B/op	       0 allocs/op
+BenchmarkLR5NativeMatch/dev/random/dict-false-4            	       7	  16473953 ns/op	  175362 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/random/dict-true-4             	       7	  14045602 ns/op	  251430 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-false-4         	      10	   9698449 ns/op	   94579 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-true-4          	      10	  10621690 ns/op	  147819 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/net.http.server.go/dict-false-4     	       8	  16431863 ns/op	  121902 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/holdout/net.http.server.go/dict-true-4      	      13	  10716974 ns/op	  115700 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-false-4            	       7	  13032033 ns/op	  147490 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-true-4             	       6	  15364813 ns/op	  267450 B/op	       5 allocs/op
+BenchmarkLR5NativeMatch/holdout/tz.zoneinfo.zip/dict-false-4        	      13	   9125726 ns/op	   75597 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/tz.zoneinfo.zip/dict-true-4         	      15	   7653718 ns/op	   99027 B/op	       1 allocs/op
+BenchmarkLR5NativeMatch/holdout/fixed.sst/dict-false-4              	      10	   9508376 ns/op	   85081 B/op	       2 allocs/op
+PASS
+pair=5 version=long8
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR5NativeMatch/dev/zeros3.go/dict-false-4         	       7	  12869781 ns/op	  139300 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/zeros3.go/dict-true-4          	       7	  15393040 ns/op	  221929 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/testdata.dev.c/dict-false-4    	    6330	     16527 ns/op	      28 B/op	       0 allocs/op
+BenchmarkLR5NativeMatch/dev/random/dict-false-4            	       7	  13072230 ns/op	  175362 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/random/dict-true-4             	       7	  14439377 ns/op	  251430 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-false-4         	      10	  10185430 ns/op	   94569 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-true-4          	       9	  13333901 ns/op	  164243 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/net.http.server.go/dict-false-4     	       9	  10092742 ns/op	  108344 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/holdout/net.http.server.go/dict-true-4      	      12	   8332505 ns/op	  125342 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-false-4            	       7	  14177936 ns/op	  147492 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-true-4             	       6	  16669151 ns/op	  267432 B/op	       5 allocs/op
+BenchmarkLR5NativeMatch/holdout/tz.zoneinfo.zip/dict-false-4        	      13	   8803656 ns/op	   75597 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/tz.zoneinfo.zip/dict-true-4         	      16	   7679331 ns/op	   92831 B/op	       1 allocs/op
+BenchmarkLR5NativeMatch/holdout/fixed.sst/dict-false-4              	       9	  11231624 ns/op	   94535 B/op	       3 allocs/op
+PASS
+pair=5 version=long16
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR5NativeMatch/dev/zeros3.go/dict-false-4         	       6	  15805084 ns/op	  162560 B/op	       5 allocs/op
+BenchmarkLR5NativeMatch/dev/zeros3.go/dict-true-4          	       6	  17849156 ns/op	  258960 B/op	       5 allocs/op
+BenchmarkLR5NativeMatch/dev/testdata.dev.c/dict-false-4    	    6735	     16928 ns/op	      26 B/op	       0 allocs/op
+BenchmarkLR5NativeMatch/dev/random/dict-false-4            	       7	  13440801 ns/op	  175362 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/random/dict-true-4             	       6	  15488550 ns/op	  293338 B/op	       4 allocs/op
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-false-4         	       9	  11003842 ns/op	  105075 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-true-4          	       7	  14204389 ns/op	  211170 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/holdout/net.http.server.go/dict-false-4     	       9	  10700029 ns/op	  108343 B/op	       3 allocs/op
+BenchmarkLR5NativeMatch/holdout/net.http.server.go/dict-true-4      	      10	   9647207 ns/op	  150424 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-false-4            	       6	  15502723 ns/op	  172114 B/op	       5 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-true-4             	       6	  17853621 ns/op	  267474 B/op	       5 allocs/op
+BenchmarkLR5NativeMatch/holdout/tz.zoneinfo.zip/dict-false-4        	      12	   8148488 ns/op	   81918 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/tz.zoneinfo.zip/dict-true-4         	      12	   8206485 ns/op	  122440 B/op	       2 allocs/op
+BenchmarkLR5NativeMatch/holdout/fixed.sst/dict-false-4              	       9	  11138077 ns/op	   94535 B/op	       3 allocs/op
+PASS

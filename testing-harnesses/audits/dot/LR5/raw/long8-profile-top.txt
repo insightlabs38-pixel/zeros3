@@ -1,0 +1,29 @@
+File: lr5-long8.test
+Build ID: f4f5341d5c1ee4c2d1efab5354aa65c6572368cd
+Type: cpu
+Time: 2026-12-04 00:42:42 EST
+Duration: 2.39s, Total samples = 2.37s (99.19%)
+Showing nodes accounting for 2.27s, 95.78% of 2.37s total
+Dropped 15 nodes (cum <= 0.01s)
+Showing top 20 nodes out of 28
+      flat  flat%   sum%        cum   cum%
+     0.66s 27.85% 27.85%      2.01s 84.81%  zeros3.(*lzrcEncoder).parse
+     0.46s 19.41% 47.26%      0.80s 33.76%  zeros3.(*lzrcEncoder).find
+     0.18s  7.59% 54.85%      0.18s  7.59%  zeros3.(*lzrcEncoder).headPos (inline)
+     0.17s  7.17% 62.03%      0.23s  9.70%  zeros3.(*lzrcEncoder).litPrice
+     0.15s  6.33% 68.35%      0.16s  6.75%  zeros3.(*rcEnc).bit
+     0.12s  5.06% 73.42%      0.18s  7.59%  zeros3.(*lzrcEncoder).repLen
+     0.12s  5.06% 78.48%      0.12s  5.06%  zeros3.lzrcCommon (inline)
+     0.07s  2.95% 81.43%      0.33s 13.92%  zeros3.(*lzrcEncoder).emit
+     0.05s  2.11% 83.54%      0.05s  2.11%  zeros3.rcPrice1 (inline)
+     0.04s  1.69% 85.23%      0.07s  2.95%  zeros3.(*lzrcEncoder).insert
+     0.04s  1.69% 86.92%      0.09s  3.80%  zeros3.(*rcEnc).tree
+     0.03s  1.27% 88.19%      0.14s  5.91%  zeros3.(*lzrcEncoder).encodeLit
+     0.03s  1.27% 89.45%      0.03s  1.27%  zeros3.(*rcEnc).direct
+     0.03s  1.27% 90.72%      0.03s  1.27%  zeros3.lzrcSlot (inline)
+     0.02s  0.84% 91.56%      0.02s  0.84%  encoding/binary.littleEndian.Uint16 (inline)
+     0.02s  0.84% 92.41%      0.02s  0.84%  encoding/binary.littleEndian.Uint32 (inline)
+     0.02s  0.84% 93.25%      0.02s  0.84%  runtime.memmove
+     0.02s  0.84% 94.09%      0.05s  2.11%  zeros3.(*lzrcEncoder).distPrice (inline)
+     0.02s  0.84% 94.94%      0.03s  1.27%  zeros3.(*lzrcEncoder).repSelPrice
+     0.02s  0.84% 95.78%      0.06s  2.53%  zeros3.rcPrice (inline)

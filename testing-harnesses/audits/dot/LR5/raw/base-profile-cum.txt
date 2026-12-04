@@ -1,0 +1,29 @@
+File: lr5-base.test
+Build ID: df0fbaa4ece7784d16d0d00ef5e3fb83c127c10d
+Type: cpu
+Time: 2026-12-04 00:42:38 EST
+Duration: 3.29s, Total samples = 3.28s (99.80%)
+Showing nodes accounting for 3.03s, 92.38% of 3.28s total
+Dropped 40 nodes (cum <= 0.02s)
+Showing top 20 nodes out of 34
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      3.25s 99.09%  testing.(*B).runN
+     0.01s   0.3%   0.3%      3.23s 98.48%  zeros3.BenchmarkLR5NativeMatch.func1
+     0.01s   0.3%  0.61%      3.21s 97.87%  zeros3.(*lzrcEncoder).encodeBlock
+         0     0%  0.61%      3.19s 97.26%  testing.(*B).launch
+     0.70s 21.34% 21.95%      2.77s 84.45%  zeros3.(*lzrcEncoder).parse
+     1.03s 31.40% 53.35%      1.41s 42.99%  zeros3.(*lzrcEncoder).find
+     0.11s  3.35% 56.71%      0.39s 11.89%  zeros3.(*lzrcEncoder).emit
+     0.15s  4.57% 61.28%      0.25s  7.62%  zeros3.(*lzrcEncoder).litPrice
+     0.20s  6.10% 67.38%      0.20s  6.10%  zeros3.(*lzrcEncoder).headPos (inline)
+     0.13s  3.96% 71.34%      0.19s  5.79%  zeros3.(*lzrcEncoder).repLen
+     0.15s  4.57% 75.91%      0.19s  5.79%  zeros3.(*rcEnc).bit
+     0.04s  1.22% 77.13%      0.17s  5.18%  zeros3.(*lzrcEncoder).encodeLit
+     0.11s  3.35% 80.49%      0.15s  4.57%  zeros3.lzrcCommon (inline)
+     0.03s  0.91% 81.40%      0.11s  3.35%  zeros3.(*rcEnc).tree
+     0.11s  3.35% 84.76%      0.11s  3.35%  zeros3.rcPrice0 (inline)
+     0.11s  3.35% 88.11%      0.11s  3.35%  zeros3.rcPrice1 (inline)
+     0.07s  2.13% 90.24%      0.10s  3.05%  zeros3.(*lzrcEncoder).insert
+     0.04s  1.22% 91.46%      0.10s  3.05%  zeros3.(*lzrcEncoder).repSelPrice
+     0.03s  0.91% 92.38%      0.10s  3.05%  zeros3.rcPrice (inline)
+         0     0% 92.38%      0.06s  1.83%  testing.(*B).run1.func1

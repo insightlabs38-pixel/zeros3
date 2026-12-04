@@ -1,0 +1,7 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR5NativeMatch/dev/same-prefix-stress/dict-true-4         	     100	  10655346 ns/op	   14783 B/op	       0 allocs/op
+BenchmarkLR5NativeMatch/holdout/go.tool.elf/dict-true-4            	      78	  16441097 ns/op	   20571 B/op	       0 allocs/op
+PASS
