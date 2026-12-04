@@ -1,0 +1,100 @@
+lane=hash pair=1 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA11Hash/empty-4         	    1226	     97997 ns/op	 1049003 B/op	       8 allocs/op
+BenchmarkMA11Hash/small-tail-4    	    1395	    103938 ns/op	  78.82 MB/s	 1049226 B/op	      11 allocs/op
+BenchmarkMA11Hash/reuse-only-4    	    1177	    104104 ns/op	 1049243 B/op	       9 allocs/op
+BenchmarkMA11Hash/reuse-and-tail-4         	    1066	     99033 ns/op	  82.72 MB/s	 1049464 B/op	      11 allocs/op
+BenchmarkMA11Hash/full-4                   	      58	   2071443 ns/op	3041.19 MB/s	 4197055 B/op	      32 allocs/op
+PASS
+lane=hash pair=1 version=hash
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA11Hash/empty-4         	 1000000	       120.6 ns/op	      48 B/op	       2 allocs/op
+BenchmarkMA11Hash/small-tail-4    	    8228	     13590 ns/op	 602.79 MB/s	    8856 B/op	      11 allocs/op
+BenchmarkMA11Hash/reuse-only-4    	   45572	      2656 ns/op	     240 B/op	       3 allocs/op
+BenchmarkMA11Hash/reuse-and-tail-4         	    6043	     17595 ns/op	 465.60 MB/s	    9048 B/op	      11 allocs/op
+BenchmarkMA11Hash/full-4                   	      58	   2012322 ns/op	3130.54 MB/s	 4197112 B/op	      32 allocs/op
+PASS
+lane=hash pair=2 version=hash
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA11Hash/empty-4         	 1202443	       100.4 ns/op	      48 B/op	       2 allocs/op
+BenchmarkMA11Hash/small-tail-4    	    8385	     13996 ns/op	 585.32 MB/s	    8856 B/op	      11 allocs/op
+BenchmarkMA11Hash/reuse-only-4    	   45334	      2672 ns/op	     240 B/op	       3 allocs/op
+BenchmarkMA11Hash/reuse-and-tail-4         	    7744	     18000 ns/op	 455.12 MB/s	    9048 B/op	      11 allocs/op
+BenchmarkMA11Hash/full-4                   	      60	   2033221 ns/op	3098.36 MB/s	 4197272 B/op	      33 allocs/op
+PASS
+lane=hash pair=2 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA11Hash/empty-4         	    2275	     72387 ns/op	 1049002 B/op	       8 allocs/op
+BenchmarkMA11Hash/small-tail-4    	     994	    243842 ns/op	  33.60 MB/s	 1049225 B/op	      11 allocs/op
+BenchmarkMA11Hash/reuse-only-4    	    1095	    134388 ns/op	 1049242 B/op	       9 allocs/op
+BenchmarkMA11Hash/reuse-and-tail-4         	    1028	    115419 ns/op	  70.98 MB/s	 1049466 B/op	      11 allocs/op
+BenchmarkMA11Hash/full-4                   	      62	   1725863 ns/op	3650.14 MB/s	 4196623 B/op	      32 allocs/op
+PASS
+lane=hash pair=3 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA11Hash/empty-4         	    2408	     83251 ns/op	 1049005 B/op	       8 allocs/op
+BenchmarkMA11Hash/small-tail-4    	    1383	     95986 ns/op	  85.35 MB/s	 1049229 B/op	      11 allocs/op
+BenchmarkMA11Hash/reuse-only-4    	    1434	     82469 ns/op	 1049242 B/op	       9 allocs/op
+BenchmarkMA11Hash/reuse-and-tail-4         	    1320	    114638 ns/op	  71.46 MB/s	 1049465 B/op	      11 allocs/op
+BenchmarkMA11Hash/full-4                   	      63	   2157276 ns/op	2920.19 MB/s	 4196950 B/op	      32 allocs/op
+PASS
+lane=hash pair=3 version=hash
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA11Hash/empty-4         	 1021778	       267.2 ns/op	      48 B/op	       2 allocs/op
+BenchmarkMA11Hash/small-tail-4    	    7164	     14822 ns/op	 552.70 MB/s	    8856 B/op	      11 allocs/op
+BenchmarkMA11Hash/reuse-only-4    	   39927	      2871 ns/op	     240 B/op	       3 allocs/op
+BenchmarkMA11Hash/reuse-and-tail-4         	    6939	     19792 ns/op	 413.91 MB/s	    9048 B/op	      11 allocs/op
+BenchmarkMA11Hash/full-4                   	      60	   1831676 ns/op	3439.28 MB/s	 4196979 B/op	      32 allocs/op
+PASS
+lane=hash pair=4 version=hash
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA11Hash/empty-4         	 1000000	       101.1 ns/op	      48 B/op	       2 allocs/op
+BenchmarkMA11Hash/small-tail-4    	    7959	     15023 ns/op	 545.29 MB/s	    8857 B/op	      11 allocs/op
+BenchmarkMA11Hash/reuse-only-4    	   44828	      2768 ns/op	     240 B/op	       3 allocs/op
+BenchmarkMA11Hash/reuse-and-tail-4         	    5688	     19674 ns/op	 416.39 MB/s	    9048 B/op	      11 allocs/op
+BenchmarkMA11Hash/full-4                   	      63	   2094588 ns/op	3007.58 MB/s	 4197231 B/op	      32 allocs/op
+PASS
+lane=hash pair=4 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA11Hash/empty-4         	    2162	     84133 ns/op	 1049002 B/op	       8 allocs/op
+BenchmarkMA11Hash/small-tail-4    	    1279	    285256 ns/op	  28.72 MB/s	 1049225 B/op	      11 allocs/op
+BenchmarkMA11Hash/reuse-only-4    	    1065	    129814 ns/op	 1049243 B/op	       9 allocs/op
+BenchmarkMA11Hash/reuse-and-tail-4         	     916	    142182 ns/op	  57.62 MB/s	 1049466 B/op	      11 allocs/op
+BenchmarkMA11Hash/full-4                   	      49	   2092120 ns/op	3011.13 MB/s	 4197057 B/op	      32 allocs/op
+PASS
+lane=hash pair=5 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA11Hash/empty-4         	    1038	    100807 ns/op	 1049010 B/op	       8 allocs/op
+BenchmarkMA11Hash/small-tail-4    	     967	    118269 ns/op	  69.27 MB/s	 1049227 B/op	      11 allocs/op
+BenchmarkMA11Hash/reuse-only-4    	    1197	    116129 ns/op	 1049244 B/op	       9 allocs/op
+BenchmarkMA11Hash/reuse-and-tail-4         	     970	    124453 ns/op	  65.82 MB/s	 1049467 B/op	      11 allocs/op
+BenchmarkMA11Hash/full-4                   	      58	   1974517 ns/op	3190.47 MB/s	 4196932 B/op	      32 allocs/op
+PASS
+lane=hash pair=5 version=hash
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA11Hash/empty-4         	 1000000	       104.5 ns/op	      48 B/op	       2 allocs/op
+BenchmarkMA11Hash/small-tail-4    	   10000	     14966 ns/op	 547.36 MB/s	    8856 B/op	      11 allocs/op
+BenchmarkMA11Hash/reuse-only-4    	   45642	      2739 ns/op	     240 B/op	       3 allocs/op
+BenchmarkMA11Hash/reuse-and-tail-4         	   10000	     37226 ns/op	 220.06 MB/s	    9048 B/op	      11 allocs/op
+BenchmarkMA11Hash/full-4                   	      52	   2294678 ns/op	2745.33 MB/s	 4196871 B/op	      32 allocs/op
+PASS

@@ -1,0 +1,16 @@
+variant	case	base_ns	new_ns	paired_pct	min_pct	max_pct	base_B	new_B	base_allocs	new_allocs
+archtime	BenchmarkMA11Archived/false-4	1989	1944	-2.7	-9.7	116.2	896	864	11	10
+archtime	BenchmarkMA11Archived/true-4	2088	2068	-3.6	-5.7	2.7	1072	1024	14	13
+commitkey	BenchmarkMA11Commit/1/overwrite-false-4	11157	8250	6.0	-35.0	31.4	3659	2723	13	11
+commitkey	BenchmarkMA11Commit/1/overwrite-true-4	8415	8362	0.5	-43.8	66.1	5545	4128	22	19
+commitkey	BenchmarkMA11Commit/16/overwrite-false-4	55415	46362	-16.3	-51.0	29.3	58230	43428	160	128
+commitkey	BenchmarkMA11Commit/16/overwrite-true-4	89777	79434	-14.0	-23.1	2.9	88240	65754	309	261
+hash	BenchmarkMA11Hash/empty-4	84133	104.5	-99.9	-99.9	-99.7	1049003	48	8	2
+hash	BenchmarkMA11Hash/full-4	2.07144e+06	2.03322e+06	0.1	-15.1	17.8	4196950	4197112	32	32
+hash	BenchmarkMA11Hash/reuse-and-tail-4	115419	19674	-82.7	-86.2	-70.1	1049466	9048	11	11
+hash	BenchmarkMA11Hash/reuse-only-4	116129	2739	-97.6	-98.0	-96.5	1049243	240	9	3
+hash	BenchmarkMA11Hash/small-tail-4	118269	14822	-87.3	-94.7	-84.6	1049226	8856	11	11
+prune	BenchmarkMA11Prune/4096/no-match-false-4	60080	58909	-2.9	-10.3	0.9	32867	32867	4	4
+prune	BenchmarkMA11Prune/4096/no-match-true-4	60948	51720	-15.2	-25.9	-11.3	32819	51	3	2
+prune	BenchmarkMA11Prune/64/no-match-false-4	1217	1080	-15.1	-53.1	72.0	611	611	4	4
+prune	BenchmarkMA11Prune/64/no-match-true-4	1004	893.2	-12.7	-31.4	-10.1	563	51	3	2

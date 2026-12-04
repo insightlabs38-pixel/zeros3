@@ -1,0 +1,43 @@
+stack= hash archtime prune commitkey
+5dd9efa7263f3afd3754745bcd8cac6a0fa85ac6c2fa46037cf85b2ee3076fe6  zeros3.go
+4f5ab25f72f02d407c59b008aa5813c1183af91d3e8a3362dc32ad24508755c1
+=== RUN   TestMA11CheckpointPrefixes
+--- PASS: TestMA11CheckpointPrefixes (0.01s)
+=== RUN   TestMA11ArchivedTimeParity
+--- PASS: TestMA11ArchivedTimeParity (0.01s)
+=== RUN   TestMA11PruneModel
+--- PASS: TestMA11PruneModel (0.00s)
+=== RUN   TestMA11NativeRootBatch
+--- PASS: TestMA11NativeRootBatch (0.00s)
+=== RUN   TestNamespaceGenerationHashChain
+--- PASS: TestNamespaceGenerationHashChain (0.01s)
+=== RUN   TestNamespaceGenerationBlockHashes
+--- PASS: TestNamespaceGenerationBlockHashes (0.01s)
+=== RUN   TestNamespaceCheckpointMatchesHistoryMultipartAndTail
+--- PASS: TestNamespaceCheckpointMatchesHistoryMultipartAndTail (0.01s)
+=== RUN   TestNamespaceCheckpointCompactHistoryAndLegacyFallback
+--- PASS: TestNamespaceCheckpointCompactHistoryAndLegacyFallback (0.01s)
+=== RUN   TestFB10JournalBinUpgradeReplay
+    zeros3_fb10_test.go:168: reopened 1 legacy and 3 compact PUTs, exact archive, validated checkpoint and suffix
+--- PASS: TestFB10JournalBinUpgradeReplay (0.00s)
+=== RUN   TestP1B_GroupCommit_ConcurrentPutsReplayIdentically
+    zeros3_p1b_test.go:409: 128 commits, 43 journal fsyncs
+--- PASS: TestP1B_GroupCommit_ConcurrentPutsReplayIdentically (0.01s)
+=== RUN   TestP1B_GroupCommit_ConditionalCreateRace
+--- PASS: TestP1B_GroupCommit_ConditionalCreateRace (0.00s)
+=== RUN   TestP1B_GroupCommit_JournalFailureFailsWholeBatch
+--- PASS: TestP1B_GroupCommit_JournalFailureFailsWholeBatch (0.00s)
+=== RUN   TestP1B_GroupCommit_LeaderPanicDoesNotStrandFollowers
+--- PASS: TestP1B_GroupCommit_LeaderPanicDoesNotStrandFollowers (0.00s)
+=== RUN   TestP1C_GroupCommitSharesOneWriteAndFsync
+--- PASS: TestP1C_GroupCommitSharesOneWriteAndFsync (0.00s)
+=== RUN   TestP3_FastJournalDecodeMatchesJSON
+    zeros3_p3_test.go:905: accepted 5509, fell back 18491
+--- PASS: TestP3_FastJournalDecodeMatchesJSON (0.12s)
+=== RUN   TestPrune_DeletedBucketHistoryIsPruneable
+--- PASS: TestPrune_DeletedBucketHistoryIsPruneable (0.00s)
+=== RUN   TestPrune_DryRunMakesNoChange
+--- PASS: TestPrune_DryRunMakesNoChange (0.00s)
+=== RUN   TestPrune_ApplyBatchedFramesMatchReplay
+--- PASS: TestPrune_ApplyBatchedFramesMatchReplay (0.01s)
+PASS

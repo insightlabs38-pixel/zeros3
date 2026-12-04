@@ -1,0 +1,90 @@
+lane=commitkey pair=1 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA11Commit/1/overwrite-false-4         	   10000	     13938 ns/op	    3659 B/op	      13 allocs/op
+BenchmarkMA11Commit/1/overwrite-true-4          	   15236	      7809 ns/op	    5545 B/op	      22 allocs/op
+BenchmarkMA11Commit/16/overwrite-false-4        	    2391	     45974 ns/op	   58229 B/op	     160 allocs/op
+BenchmarkMA11Commit/16/overwrite-true-4         	    1429	     87506 ns/op	   88223 B/op	     309 allocs/op
+PASS
+lane=commitkey pair=1 version=commitkey
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA11Commit/1/overwrite-false-4         	   23319	     10236 ns/op	    2722 B/op	      11 allocs/op
+BenchmarkMA11Commit/1/overwrite-true-4          	   17976	      8362 ns/op	    4126 B/op	      19 allocs/op
+BenchmarkMA11Commit/16/overwrite-false-4        	    2295	     43654 ns/op	   43426 B/op	     128 allocs/op
+BenchmarkMA11Commit/16/overwrite-true-4         	    1790	     78499 ns/op	   65754 B/op	     261 allocs/op
+PASS
+lane=commitkey pair=2 version=commitkey
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA11Commit/1/overwrite-false-4         	   10000	     12946 ns/op	    2723 B/op	      11 allocs/op
+BenchmarkMA11Commit/1/overwrite-true-4          	   13250	      8432 ns/op	    4127 B/op	      19 allocs/op
+BenchmarkMA11Commit/16/overwrite-false-4        	    2065	     48756 ns/op	   43424 B/op	     128 allocs/op
+BenchmarkMA11Commit/16/overwrite-true-4         	    1537	     81189 ns/op	   65757 B/op	     261 allocs/op
+PASS
+lane=commitkey pair=2 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA11Commit/1/overwrite-false-4         	   20241	     11157 ns/op	    3659 B/op	      13 allocs/op
+BenchmarkMA11Commit/1/overwrite-true-4          	   13680	      9592 ns/op	    5546 B/op	      22 allocs/op
+BenchmarkMA11Commit/16/overwrite-false-4        	    2362	     99471 ns/op	   58234 B/op	     160 allocs/op
+BenchmarkMA11Commit/16/overwrite-true-4         	    1004	    105554 ns/op	   88246 B/op	     309 allocs/op
+PASS
+lane=commitkey pair=3 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA11Commit/1/overwrite-false-4         	   20224	      6056 ns/op	    3659 B/op	      13 allocs/op
+BenchmarkMA11Commit/1/overwrite-true-4          	   15963	     14079 ns/op	    5545 B/op	      22 allocs/op
+BenchmarkMA11Commit/16/overwrite-false-4        	    2539	     55415 ns/op	   58230 B/op	     160 allocs/op
+BenchmarkMA11Commit/16/overwrite-true-4         	    1419	     89777 ns/op	   88234 B/op	     309 allocs/op
+PASS
+lane=commitkey pair=3 version=commitkey
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA11Commit/1/overwrite-false-4         	   23380	      7957 ns/op	    2722 B/op	      11 allocs/op
+BenchmarkMA11Commit/1/overwrite-true-4          	   14162	      7906 ns/op	    4128 B/op	      19 allocs/op
+BenchmarkMA11Commit/16/overwrite-false-4        	    2358	     46362 ns/op	   43428 B/op	     128 allocs/op
+BenchmarkMA11Commit/16/overwrite-true-4         	    1670	     76118 ns/op	   65754 B/op	     261 allocs/op
+PASS
+lane=commitkey pair=4 version=commitkey
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA11Commit/1/overwrite-false-4         	   21390	      8250 ns/op	    2723 B/op	      11 allocs/op
+BenchmarkMA11Commit/1/overwrite-true-4          	   13843	      8314 ns/op	    4128 B/op	      19 allocs/op
+BenchmarkMA11Commit/16/overwrite-false-4        	    1909	     66591 ns/op	   43430 B/op	     128 allocs/op
+BenchmarkMA11Commit/16/overwrite-true-4         	    1711	     79434 ns/op	   65747 B/op	     261 allocs/op
+PASS
+lane=commitkey pair=4 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA11Commit/1/overwrite-false-4         	    7999	     12701 ns/op	    3660 B/op	      13 allocs/op
+BenchmarkMA11Commit/1/overwrite-true-4          	   12296	      8269 ns/op	    5544 B/op	      22 allocs/op
+BenchmarkMA11Commit/16/overwrite-false-4        	    2017	     51519 ns/op	   58231 B/op	     160 allocs/op
+BenchmarkMA11Commit/16/overwrite-true-4         	    1435	     77175 ns/op	   88240 B/op	     309 allocs/op
+PASS
+lane=commitkey pair=5 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA11Commit/1/overwrite-false-4         	   17913	      5728 ns/op	    3659 B/op	      13 allocs/op
+BenchmarkMA11Commit/1/overwrite-true-4          	   14419	      8415 ns/op	    5544 B/op	      22 allocs/op
+BenchmarkMA11Commit/16/overwrite-false-4        	    2056	     65656 ns/op	   58229 B/op	     160 allocs/op
+BenchmarkMA11Commit/16/overwrite-true-4         	    1314	     94069 ns/op	   88249 B/op	     309 allocs/op
+PASS
+lane=commitkey pair=5 version=commitkey
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA11Commit/1/overwrite-false-4         	   23196	      6071 ns/op	    2723 B/op	      11 allocs/op
+BenchmarkMA11Commit/1/overwrite-true-4          	   10000	     13975 ns/op	    4128 B/op	      19 allocs/op
+BenchmarkMA11Commit/16/overwrite-false-4        	    2265	     44598 ns/op	   43430 B/op	     128 allocs/op
+BenchmarkMA11Commit/16/overwrite-true-4         	    1341	     80903 ns/op	   65740 B/op	     261 allocs/op
+PASS

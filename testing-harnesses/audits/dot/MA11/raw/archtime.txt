@@ -1,0 +1,70 @@
+lane=archtime pair=1 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA11Archived/false-4         	   56554	      2173 ns/op	     896 B/op	      11 allocs/op
+BenchmarkMA11Archived/true-4          	   53791	      2146 ns/op	    1072 B/op	      14 allocs/op
+PASS
+lane=archtime pair=1 version=archtime
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA11Archived/false-4         	   61940	      2094 ns/op	     864 B/op	      10 allocs/op
+BenchmarkMA11Archived/true-4          	   61274	      2068 ns/op	    1024 B/op	      13 allocs/op
+PASS
+lane=archtime pair=2 version=archtime
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA11Archived/false-4         	   60999	      1840 ns/op	     864 B/op	      10 allocs/op
+BenchmarkMA11Archived/true-4          	   59641	      2104 ns/op	    1024 B/op	      13 allocs/op
+PASS
+lane=archtime pair=2 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA11Archived/false-4         	   57050	      2037 ns/op	     896 B/op	      11 allocs/op
+BenchmarkMA11Archived/true-4          	   53144	      2049 ns/op	    1072 B/op	      14 allocs/op
+PASS
+lane=archtime pair=3 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA11Archived/false-4         	   63345	      1942 ns/op	     896 B/op	      11 allocs/op
+BenchmarkMA11Archived/true-4          	   56982	      2088 ns/op	    1072 B/op	      14 allocs/op
+PASS
+lane=archtime pair=3 version=archtime
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA11Archived/false-4         	   60042	      4199 ns/op	     864 B/op	      10 allocs/op
+BenchmarkMA11Archived/true-4          	   49119	      2119 ns/op	    1024 B/op	      13 allocs/op
+PASS
+lane=archtime pair=4 version=archtime
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA11Archived/false-4         	   59235	      1935 ns/op	     864 B/op	      10 allocs/op
+BenchmarkMA11Archived/true-4          	   51286	      1988 ns/op	    1024 B/op	      13 allocs/op
+PASS
+lane=archtime pair=4 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA11Archived/false-4         	   54906	      1989 ns/op	     896 B/op	      11 allocs/op
+BenchmarkMA11Archived/true-4          	   53360	      2067 ns/op	    1072 B/op	      14 allocs/op
+PASS
+lane=archtime pair=5 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA11Archived/false-4         	   57580	      1918 ns/op	     896 B/op	      11 allocs/op
+BenchmarkMA11Archived/true-4          	   56970	      2155 ns/op	    1072 B/op	      14 allocs/op
+PASS
+lane=archtime pair=5 version=archtime
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA11Archived/false-4         	   61326	      1944 ns/op	     864 B/op	      10 allocs/op
+BenchmarkMA11Archived/true-4          	   59013	      2033 ns/op	    1024 B/op	      13 allocs/op
+PASS

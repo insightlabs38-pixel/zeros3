@@ -1,0 +1,90 @@
+lane=prune pair=1 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA11Prune/64/no-match-false-4         	  103348	      1111 ns/op	     611 B/op	       4 allocs/op
+BenchmarkMA11Prune/64/no-match-true-4          	  113238	       993.3 ns/op	     563 B/op	       3 allocs/op
+BenchmarkMA11Prune/4096/no-match-false-4       	    1740	     58406 ns/op	   32867 B/op	       4 allocs/op
+BenchmarkMA11Prune/4096/no-match-true-4        	    1939	     65227 ns/op	   32819 B/op	       3 allocs/op
+PASS
+lane=prune pair=1 version=prune
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA11Prune/64/no-match-false-4         	  105228	      1911 ns/op	     611 B/op	       4 allocs/op
+BenchmarkMA11Prune/64/no-match-true-4          	  144488	       893.2 ns/op	      51 B/op	       2 allocs/op
+BenchmarkMA11Prune/4096/no-match-false-4       	    2148	     58909 ns/op	   32867 B/op	       4 allocs/op
+BenchmarkMA11Prune/4096/no-match-true-4        	    2424	     48318 ns/op	      51 B/op	       2 allocs/op
+PASS
+lane=prune pair=2 version=prune
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA11Prune/64/no-match-false-4         	  110156	      1033 ns/op	     611 B/op	       4 allocs/op
+BenchmarkMA11Prune/64/no-match-true-4          	  145972	       900.1 ns/op	      51 B/op	       2 allocs/op
+BenchmarkMA11Prune/4096/no-match-false-4       	    1743	     60385 ns/op	   32867 B/op	       4 allocs/op
+BenchmarkMA11Prune/4096/no-match-true-4        	    2446	     52758 ns/op	      51 B/op	       2 allocs/op
+PASS
+lane=prune pair=2 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA11Prune/64/no-match-false-4         	  103875	      1217 ns/op	     611 B/op	       4 allocs/op
+BenchmarkMA11Prune/64/no-match-true-4          	  117343	      1004 ns/op	     563 B/op	       3 allocs/op
+BenchmarkMA11Prune/4096/no-match-false-4       	    1711	     62191 ns/op	   32867 B/op	       4 allocs/op
+BenchmarkMA11Prune/4096/no-match-true-4        	    1648	     62190 ns/op	   32819 B/op	       3 allocs/op
+PASS
+lane=prune pair=3 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA11Prune/64/no-match-false-4         	  117382	      2463 ns/op	     611 B/op	       4 allocs/op
+BenchmarkMA11Prune/64/no-match-true-4          	  111007	      1027 ns/op	     563 B/op	       3 allocs/op
+BenchmarkMA11Prune/4096/no-match-false-4       	    2074	     60080 ns/op	   32867 B/op	       4 allocs/op
+BenchmarkMA11Prune/4096/no-match-true-4        	    2120	     58285 ns/op	   32819 B/op	       3 allocs/op
+PASS
+lane=prune pair=3 version=prune
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA11Prune/64/no-match-false-4         	   87889	      1156 ns/op	     611 B/op	       4 allocs/op
+BenchmarkMA11Prune/64/no-match-true-4          	  147412	       896.4 ns/op	      51 B/op	       2 allocs/op
+BenchmarkMA11Prune/4096/no-match-false-4       	    2052	     60092 ns/op	   32867 B/op	       4 allocs/op
+BenchmarkMA11Prune/4096/no-match-true-4        	    2383	     51720 ns/op	      51 B/op	       2 allocs/op
+PASS
+lane=prune pair=4 version=prune
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA11Prune/64/no-match-false-4         	  107637	      1080 ns/op	     611 B/op	       4 allocs/op
+BenchmarkMA11Prune/64/no-match-true-4          	  142330	       848.8 ns/op	      51 B/op	       2 allocs/op
+BenchmarkMA11Prune/4096/no-match-false-4       	    2108	     57927 ns/op	   32870 B/op	       4 allocs/op
+BenchmarkMA11Prune/4096/no-match-true-4        	    2540	     48642 ns/op	      51 B/op	       2 allocs/op
+PASS
+lane=prune pair=4 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA11Prune/64/no-match-false-4         	   99016	      1530 ns/op	     611 B/op	       4 allocs/op
+BenchmarkMA11Prune/64/no-match-true-4          	  121172	       973.4 ns/op	     563 B/op	       3 allocs/op
+BenchmarkMA11Prune/4096/no-match-false-4       	    2043	     59977 ns/op	   32867 B/op	       4 allocs/op
+BenchmarkMA11Prune/4096/no-match-true-4        	    1924	     60948 ns/op	   32819 B/op	       3 allocs/op
+PASS
+lane=prune pair=5 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA11Prune/64/no-match-false-4         	  108412	      1136 ns/op	     611 B/op	       4 allocs/op
+BenchmarkMA11Prune/64/no-match-true-4          	  107436	      1249 ns/op	     563 B/op	       3 allocs/op
+BenchmarkMA11Prune/4096/no-match-false-4       	    2020	     64528 ns/op	   32867 B/op	       4 allocs/op
+BenchmarkMA11Prune/4096/no-match-true-4        	    1777	     60488 ns/op	   32819 B/op	       3 allocs/op
+PASS
+lane=prune pair=5 version=prune
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA11Prune/64/no-match-false-4         	  107042	      1077 ns/op	     611 B/op	       4 allocs/op
+BenchmarkMA11Prune/64/no-match-true-4          	  130516	       856.5 ns/op	      51 B/op	       2 allocs/op
+BenchmarkMA11Prune/4096/no-match-false-4       	    1849	     57869 ns/op	   32867 B/op	       4 allocs/op
+BenchmarkMA11Prune/4096/no-match-true-4        	    2242	     51907 ns/op	      51 B/op	       2 allocs/op
+PASS
