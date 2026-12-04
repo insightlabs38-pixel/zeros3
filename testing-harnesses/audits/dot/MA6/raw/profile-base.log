@@ -1,0 +1,15 @@
+File: ma6-base.test
+Build ID: f91aff16feaff37bb3b2feb31eae0441e4e37d15
+Type: alloc_objects
+Showing nodes accounting for 108923, 99.41% of 109564 total
+Dropped 174 nodes (cum <= 547)
+Showing top 8 nodes out of 18
+      flat  flat%   sum%        cum   cum%
+    106698 97.38% 97.38%     106698 97.38%  zeros3.(*lzrcEncoder).find
+      2204  2.01% 99.40%       2204  2.01%  strings.genSplit
+         8 0.0073% 99.40%     106706 97.39%  zeros3.(*lzrcEncoder).encodeBlock
+         5 0.0046% 99.41%     107126 97.77%  testing.(*B).runN
+         3 0.0027% 99.41%       2434  2.22%  testing.(*M).Run
+         3 0.0027% 99.41%       2122  1.94%  testing.runTests
+         2 0.0018% 99.41%     106720 97.40%  zeros3.BenchmarkMA6Encode.func1
+         0     0% 99.41%       2434  2.22%  main.main

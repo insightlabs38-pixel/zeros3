@@ -72,6 +72,18 @@ elif sys.argv[1]=='horizon':
     edit('''			hi := min(int(m.len), horizon-k)
 			for l := lo; l <= hi; l++ {''',
          '''			for l := lo; l <= hi; l++ {''')
+elif sys.argv[1]=='matches':
+    edit('''	// A short match far away costs more than its literals.
+	for len(ms) > 0 && ms[0].len == 2 && ms[0].dist > 128 {
+		ms = ms[1:]
+	}
+	e.matches = ms''','''	// Keep the scratch base. Returning a trimmed view must not advance
+	// the base that the next match search reuses.
+	e.matches = ms
+	// A short match far away costs more than its literals.
+	for len(ms) > 0 && ms[0].len == 2 && ms[0].dist > 128 {
+		ms = ms[1:]
+	}''')
 elif sys.argv[1]=='fd':
     edit('''		d.refs++
 		c.unlink(d)

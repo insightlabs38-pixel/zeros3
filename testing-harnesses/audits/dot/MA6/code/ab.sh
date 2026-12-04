@@ -6,7 +6,7 @@ mkdir -p "$dir"
 for variant; do
   case "$variant" in
     repeat) regex='^BenchmarkMA6Decode$' ;;
-    prices|horizon) regex='^BenchmarkMA6Encode$' ;;
+    prices|horizon|matches) regex='^BenchmarkMA6Encode$' ;;
     fd) regex='^BenchmarkMA6FD$' ;;
   esac
   for i in {1..5}; do

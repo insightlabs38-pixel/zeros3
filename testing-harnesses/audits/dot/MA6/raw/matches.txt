@@ -1,0 +1,100 @@
+lane=matches pair=1 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA6Encode/source-4         	       9	  13800165 ns/op	   4.75 MB/s	  213825 B/op	    8827 allocs/op
+BenchmarkMA6Encode/source-prior-dict-4         	       8	  16063954 ns/op	   4.08 MB/s	  227371 B/op	    8115 allocs/op
+BenchmarkMA6Encode/period-1-4                  	      86	   1544209 ns/op	  42.44 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA6Encode/period-5-4                  	     100	   2314724 ns/op	  28.31 MB/s	       0 B/op	       0 allocs/op
+PASS
+lane=matches pair=1 version=matches
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA6Encode/source-4         	      10	  15519612 ns/op	   4.22 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA6Encode/source-prior-dict-4         	       8	  15533057 ns/op	   4.22 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA6Encode/period-1-4                  	      94	   1548056 ns/op	  42.33 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA6Encode/period-5-4                  	     100	   1305754 ns/op	  50.19 MB/s	       0 B/op	       0 allocs/op
+PASS
+lane=matches pair=2 version=matches
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA6Encode/source-4         	       9	  13379280 ns/op	   4.90 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA6Encode/source-prior-dict-4         	       9	  19649062 ns/op	   3.34 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA6Encode/period-1-4                  	      85	   1607203 ns/op	  40.78 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA6Encode/period-5-4                  	     100	   1468013 ns/op	  44.64 MB/s	       0 B/op	       0 allocs/op
+PASS
+lane=matches pair=2 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA6Encode/source-4         	       9	  15417444 ns/op	   4.25 MB/s	  213824 B/op	    8827 allocs/op
+BenchmarkMA6Encode/source-prior-dict-4         	       7	  17193328 ns/op	   3.81 MB/s	  226672 B/op	    8115 allocs/op
+BenchmarkMA6Encode/period-1-4                  	      96	   1524444 ns/op	  42.99 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA6Encode/period-5-4                  	     100	   1711418 ns/op	  38.29 MB/s	       0 B/op	       0 allocs/op
+PASS
+lane=matches pair=3 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA6Encode/source-4         	       8	  18015422 ns/op	   3.64 MB/s	  213826 B/op	    8827 allocs/op
+BenchmarkMA6Encode/source-prior-dict-4         	       7	  17323376 ns/op	   3.78 MB/s	  226672 B/op	    8115 allocs/op
+BenchmarkMA6Encode/period-1-4                  	      82	   1563421 ns/op	  41.92 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA6Encode/period-5-4                  	     100	   1405967 ns/op	  46.61 MB/s	       0 B/op	       0 allocs/op
+PASS
+lane=matches pair=3 version=matches
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA6Encode/source-4         	       9	  13758607 ns/op	   4.76 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA6Encode/source-prior-dict-4         	       8	  16911060 ns/op	   3.88 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA6Encode/period-1-4                  	      86	   1618332 ns/op	  40.50 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA6Encode/period-5-4                  	     100	   1580955 ns/op	  41.45 MB/s	       0 B/op	       0 allocs/op
+PASS
+lane=matches pair=4 version=matches
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA6Encode/source-4         	       8	  38487464 ns/op	   1.70 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA6Encode/source-prior-dict-4         	       8	  16511303 ns/op	   3.97 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA6Encode/period-1-4                  	      79	   1560938 ns/op	  41.99 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA6Encode/period-5-4                  	     100	   1591040 ns/op	  41.19 MB/s	       0 B/op	       0 allocs/op
+PASS
+lane=matches pair=4 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA6Encode/source-4         	       9	  20696749 ns/op	   3.17 MB/s	  213825 B/op	    8827 allocs/op
+BenchmarkMA6Encode/source-prior-dict-4         	       8	  16144062 ns/op	   4.06 MB/s	  227383 B/op	    8116 allocs/op
+BenchmarkMA6Encode/period-1-4                  	      82	   1573394 ns/op	  41.65 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA6Encode/period-5-4                  	     100	   1396225 ns/op	  46.94 MB/s	       0 B/op	       0 allocs/op
+PASS
+lane=matches pair=5 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA6Encode/source-4         	       9	  15101762 ns/op	   4.34 MB/s	  213824 B/op	    8827 allocs/op
+BenchmarkMA6Encode/source-prior-dict-4         	       8	  16812386 ns/op	   3.90 MB/s	  226674 B/op	    8115 allocs/op
+BenchmarkMA6Encode/period-1-4                  	      94	   2096947 ns/op	  31.25 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA6Encode/period-5-4                  	      93	   1758007 ns/op	  37.28 MB/s	       0 B/op	       0 allocs/op
+PASS
+lane=matches pair=5 version=matches
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA6Encode/source-4         	      10	  13470229 ns/op	   4.87 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA6Encode/source-prior-dict-4         	       9	  14629710 ns/op	   4.48 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA6Encode/period-1-4                  	      94	   1565363 ns/op	  41.87 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA6Encode/period-5-4                  	     100	   1399781 ns/op	  46.82 MB/s	       0 B/op	       0 allocs/op
+PASS

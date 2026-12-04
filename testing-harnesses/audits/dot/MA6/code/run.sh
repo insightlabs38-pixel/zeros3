@@ -5,7 +5,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 export GOMAXPROCS=4
 pin=133703d6d8a8d7c6c6eccf4218b88877ae15ab36
 mkdir -p "$scratch/raw"
-for v in base repeat prices horizon fd; do
+for v in base repeat prices horizon fd matches; do
  w="$scratch/ma6-$v"
  git -C "$repo" worktree add --detach "$w" "$pin"
  (

@@ -1,0 +1,35 @@
+=== RUN   TestMA6Receipts
+    ma6_probe_test.go:49: receipt source 17 21 7886edec733f33eab1d2b6a42504fa401d0f610e99ee4db174418ec19dff53e6
+    ma6_probe_test.go:49: receipt source 4095 1784 bd3d099c2035645a29e8417fbc7f5a30b1de2843fc7c35890a846422c170d4c7
+    ma6_probe_test.go:49: receipt source 4096 1784 742934f2ffe75408e8093fb11500f7a33cfde5bca2e9f37371859e78be0ea9ea
+    ma6_probe_test.go:49: receipt source 4103 1786 fccf10b006acbb0f208233ff63d4c54eef860e2f01e68d22ac8929e64a802f26
+    ma6_probe_test.go:49: receipt source 16384 5796 c96a6d151ff90540c4fbde1941d2594c6a661cf59cd47352125c85bb9b3dc87a
+    ma6_probe_test.go:49: receipt source 65536 18412 81d4b9cbf8a7cf835892d97528ffe252b18cf38e458fd55b9f6374e97074e80b
+    ma6_probe_test.go:49: receipt source-prior-dict 17 11 a5eecef4f1978407b7bf7880a6b5a69d30c6e217727045cc59dcd502b789d308
+    ma6_probe_test.go:49: receipt source-prior-dict 4095 1244 276ab3308fc705a62489659b389627c4e6ef8518101572c4af58380119756b89
+    ma6_probe_test.go:49: receipt source-prior-dict 4096 1244 1aa7fd3a4d4272b2c897969ab33715b27df3d45b3d900727bae047ec1331e0e4
+    ma6_probe_test.go:49: receipt source-prior-dict 4103 1246 b75c20eafdc3ff636400158be8f0e5a49cbae1131dd6e135b10d6242754f37e7
+    ma6_probe_test.go:49: receipt source-prior-dict 16384 4829 41e612a4c9cf3de71293ee2634894b0346cac3a4035360da2f681022b93beb4e
+    ma6_probe_test.go:49: receipt source-prior-dict 65536 17112 21eafef3737a9ed363f88dc8f3534ab8620b629f914fe91ab89592607067ecad
+    ma6_probe_test.go:49: receipt period-1 17 6 e12665f9f89bec2840e1f10ee56ca97dd6f514eb8b05827be1dce01656891148
+    ma6_probe_test.go:49: receipt period-1 4095 26 1f818680d3511610710da18219ebbe8c7612f6842f299102788d73f44cff8367
+    ma6_probe_test.go:49: receipt period-1 4096 25 667e706ac101fef1260fcc91a576ff3a6603f774b59e491f656a517082cdc6d6
+    ma6_probe_test.go:49: receipt period-1 4103 26 d03f50a5f26cb7172e05df628b7629413c007a2a0f2d85fe2f5b0f662d90928c
+    ma6_probe_test.go:49: receipt period-1 16384 53 b9d5cfcc4d2dd57b533adb5db9baf74edd23a17b9899053d7a3f596c34c53dec
+    ma6_probe_test.go:49: receipt period-1 65536 76 a6455ededdee86c029d7ff5d188ec4acda86776d25bbab7f97dd06d2c2796685
+    ma6_probe_test.go:49: receipt period-5 17 11 12e1052efbd6842720b43fec638486dae725cbe8437b4bb8e5c08c3646a7633e
+    ma6_probe_test.go:49: receipt period-5 4095 31 9a7d6b13784a2036a24dffff539f8f8fcd46d4ba20150401b73d52f684b2106f
+    ma6_probe_test.go:49: receipt period-5 4096 31 4fa1c622f08ce734ae7169a1fd842c9da7b4df84f0286762e20a83a8d8413cab
+    ma6_probe_test.go:49: receipt period-5 4103 32 0b40c07a1338e9f5f125936e2c832a7b2e877965e69507787f6f6f80d8b52e65
+    ma6_probe_test.go:49: receipt period-5 16384 59 9087e8552c1c8e05e4efb0d33763ddb1c241e38cfe802d6d553fc7fd1246c80b
+    ma6_probe_test.go:49: receipt period-5 65535 82 e3e310d9067d32c3f4e2be9c7b8a9be0e39ee23009aafc4454f8e78f547beec0
+--- PASS: TestMA6Receipts (0.07s)
+=== RUN   TestDF29EncoderBlocksIndependent
+--- PASS: TestDF29EncoderBlocksIndependent (0.56s)
+=== RUN   TestDF29ParallelBlockDecode
+--- PASS: TestDF29ParallelBlockDecode (0.13s)
+=== RUN   TestFB03_PackFDCacheUnit
+--- PASS: TestFB03_PackFDCacheUnit (0.00s)
+=== RUN   TestFB03_PackFDCacheConcurrent
+--- PASS: TestFB03_PackFDCacheConcurrent (0.05s)
+PASS

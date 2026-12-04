@@ -1,0 +1,120 @@
+lane=fd pair=1 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA6FD/keys-1/read-false-4         	 2760562	        50.67 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-1/read-true-4          	  740908	       192.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-8/read-false-4         	 1995344	        77.60 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-8/read-true-4          	  673452	       223.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-32/read-false-4        	 2266053	        64.08 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-32/read-true-4         	  614000	       205.6 ns/op	       0 B/op	       0 allocs/op
+PASS
+lane=fd pair=1 version=fd
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA6FD/keys-1/read-false-4         	 2895639	        47.15 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-1/read-true-4          	  873475	       156.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-8/read-false-4         	 2015894	        73.39 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-8/read-true-4          	  628526	       214.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-32/read-false-4        	 2224926	        69.93 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-32/read-true-4         	  532192	       292.0 ns/op	       0 B/op	       0 allocs/op
+PASS
+lane=fd pair=2 version=fd
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA6FD/keys-1/read-false-4         	 2784620	        46.29 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-1/read-true-4          	  950865	       154.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-8/read-false-4         	 2087738	        69.66 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-8/read-true-4          	  644908	       224.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-32/read-false-4        	 2129104	        62.90 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-32/read-true-4         	  637228	       222.4 ns/op	       0 B/op	       0 allocs/op
+PASS
+lane=fd pair=2 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA6FD/keys-1/read-false-4         	 2884375	        44.13 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-1/read-true-4          	  921212	       178.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-8/read-false-4         	 2104488	        70.77 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-8/read-true-4          	  734616	       228.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-32/read-false-4        	 1805005	        71.73 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-32/read-true-4         	  537894	       230.8 ns/op	       0 B/op	       0 allocs/op
+PASS
+lane=fd pair=3 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA6FD/keys-1/read-false-4         	 2936373	        52.37 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-1/read-true-4          	  757278	       275.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-8/read-false-4         	 1799894	        67.69 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-8/read-true-4          	  607549	       231.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-32/read-false-4        	 2211164	        65.94 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-32/read-true-4         	  615079	       214.5 ns/op	       0 B/op	       0 allocs/op
+PASS
+lane=fd pair=3 version=fd
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA6FD/keys-1/read-false-4         	 3224444	        43.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-1/read-true-4          	 1306719	       199.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-8/read-false-4         	 1858177	        81.20 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-8/read-true-4          	  687694	       226.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-32/read-false-4        	 2214350	        64.31 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-32/read-true-4         	  598732	       229.6 ns/op	       0 B/op	       0 allocs/op
+PASS
+lane=fd pair=4 version=fd
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA6FD/keys-1/read-false-4         	 2980149	        49.70 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-1/read-true-4          	 1000000	       124.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-8/read-false-4         	 2149411	        63.65 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-8/read-true-4          	  702232	       214.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-32/read-false-4        	 2231834	        65.63 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-32/read-true-4         	  704682	       222.7 ns/op	       0 B/op	       0 allocs/op
+PASS
+lane=fd pair=4 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA6FD/keys-1/read-false-4         	 2528199	        52.39 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-1/read-true-4          	  847009	       190.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-8/read-false-4         	 2089154	        67.31 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-8/read-true-4          	  730990	       223.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-32/read-false-4        	 2244312	        63.37 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-32/read-true-4         	  679664	       225.5 ns/op	       0 B/op	       0 allocs/op
+PASS
+lane=fd pair=5 version=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA6FD/keys-1/read-false-4         	 2750871	        54.08 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-1/read-true-4          	  743299	       179.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-8/read-false-4         	 2203869	        65.53 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-8/read-true-4          	  733818	       204.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-32/read-false-4        	 2321599	        66.79 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-32/read-true-4         	  671402	       213.0 ns/op	       0 B/op	       0 allocs/op
+PASS
+lane=fd pair=5 version=fd
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA6FD/keys-1/read-false-4         	 2769547	        47.49 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-1/read-true-4          	  919238	       174.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-8/read-false-4         	 1993076	        67.71 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-8/read-true-4          	  732273	       221.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-32/read-false-4        	 2237058	        67.30 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA6FD/keys-32/read-true-4         	  651409	       214.1 ns/op	       0 B/op	       0 allocs/op
+PASS
