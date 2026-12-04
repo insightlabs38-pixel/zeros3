@@ -378,3 +378,28 @@ func df33DropRemote(dir string) {
 		v.(*remoteStore).http.CloseIdleConnections()
 	}
 }
+
+// TestDF33OldReaderFixtures writes two cold stores into DF33_OLDREADER_DIR for the previous binary:
+// small/ (dictionaries of at most 32 KiB: readable by older builds) and big/ (a larger dictionary and
+// store feature packndict2: older builds must refuse the store, not report chunks missing).
+func TestDF33OldReaderFixtures(t *testing.T) {
+	out := os.Getenv("DF33_OLDREADER_DIR")
+	if out == "" {
+		t.Skip("DF33_OLDREADER_DIR unset")
+	}
+	for name, objs := range map[string]map[string][]byte{"small": df33SmallObjects(300), "big": df33BigObjects(600)} {
+		dir := df23Native(t, objs)
+		dst := filepath.Join(out, name)
+		os.RemoveAll(dst)
+		if b, err := exec.Command("cp", "-a", dir, dst).CombinedOutput(); err != nil {
+			t.Fatalf("%v %s", err, b)
+		}
+		var keys []string
+		for k, v := range objs {
+			h := sha256.Sum256(v)
+			keys = append(keys, k+"\t"+hex.EncodeToString(h[:]))
+		}
+		slices.Sort(keys)
+		os.WriteFile(dst+".objects.tsv", []byte(strings.Join(keys, "\n")+"\n"), 0o644)
+	}
+}

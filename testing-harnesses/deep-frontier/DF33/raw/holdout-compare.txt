@@ -1,0 +1,21 @@
+family                 cold          alloc  rebalance_cpu rebalance_wall       read_cpu      read_wall     range4k_us       rss_peak  r.local_alloc r.remote_bytes r.sparse4k.byt r.sparse4k.get r.sparse4k.ms_  r.whole.bytes   r.whole.wall
+h-npm                -22.4%         -12.5%          -3.8%         -19.1%         -21.7%         -20.8%          +1.8%         +11.4%          +3.5%         -22.4%         -11.0%         -10.8%         -10.8%         -24.9%         -27.4%
+h-json               -44.2%         -31.4%         -21.1%         -12.5%         -43.0%         -43.1%         -42.5%         +17.5%          +3.1%         -44.2%         -26.5%         -19.3%         -20.5%         -47.3%         -47.4%
+h-bin                 -6.5%          -6.4%         +53.0%         +58.7%         -11.3%         -12.1%          -1.5%         +32.8%         +51.4%          -6.5%          -9.1%          -3.0%          -4.0%         -10.2%          -2.0%
+h-ver                -18.8%         -18.1%         +72.9%         +24.5%         -13.8%          -8.5%          -4.7%          +3.5%         +80.0%         -18.8%         -33.2%         -31.2%         -32.2%         -33.3%          -6.6%
+h-src                -16.8%         -10.4%        +167.3%         +59.3%         -28.5%         -18.8%         -24.6%          -0.5%          +6.7%         -16.8%         -17.0%         -20.0%         -19.3%          +0.0%          -0.5%
+h-mix                 -0.6%          -0.5%        +118.0%         +49.2%          +9.1%         +10.2%          +0.4%          +8.8%          +0.0%          -0.6%          -9.7%          -8.7%          -7.2%          +0.0%          -9.7%
+h-rnd                 +0.0%          +0.0%         -20.7%         -16.7%         +89.9%         +22.9%         -14.9%         -13.0%          +0.0%          +0.0%          +0.0%          +0.0%          +0.1%          +0.0%          +5.4%
+AGG ratio             0.808          0.860          1.103          1.044          0.769          0.754          0.899          1.086          1.044          0.808          0.874          0.897          0.884          0.773          0.670
+AGG incumbent {'cold': 27315982.0, 'alloc': 37449728.0, 'rebalance_cpu': 35.76, 'rebalance_wall': 13.96, 'read_cpu': 2.86, 'read_wall': 2.37, 'range4k_us': 1130.8, 'rss_peak': 789.88, 'remote.local_alloc': 11649024.0, 'remote.remote_bytes': 27315982.0, 'remote.sparse4k.bytes': 12949241.0, 'remote.sparse4k.gets': 601.0, 'remote.sparse4k.ms_per_read': 68.29, 'remote.whole.bytes': 24395776.0, 'remote.whole.wall': 22.79}
+AGG df33 {'cold': 22078463.0, 'alloc': 32215040.0, 'rebalance_cpu': 39.42, 'rebalance_wall': 14.58, 'read_cpu': 2.2, 'read_wall': 1.79, 'range4k_us': 1016.84, 'rss_peak': 858.17, 'remote.local_alloc': 12165120.0, 'remote.remote_bytes': 22078463.0, 'remote.sparse4k.bytes': 11315147.0, 'remote.sparse4k.gets': 539.0, 'remote.sparse4k.ms_per_read': 60.36, 'remote.whole.bytes': 18857984.0, 'remote.whole.wall': 15.28}
+reps 14 n per {2}
+family                      incumbent                    df33
+h-npm           9,422,165 d1:9K 14.4s  7,312,323 d1:256K 14.1s
+h-json         5,873,000 d1:32K 10.7s  3,277,683 d1:256K 7.9s
+h-bin           5,490,376 d1:32K 7.7s  5,135,020 d1:256K 12.2s
+h-ver             735,564 d1:15K 1.2s    597,559 d1:211K 2.2s
+h-src              177,634 d1:9K 0.3s     147,823 d1:42K 0.8s
+h-mix           1,494,672 d1:29K 0.8s   1,485,484 d1:64K 1.6s
+h-rnd            4,122,571 d0:0K 0.1s    4,122,571 d0:0K 0.0s
+TOTAL                      27,315,982              22,078,463
