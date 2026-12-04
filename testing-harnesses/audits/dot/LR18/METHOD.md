@@ -1,3 +1,5 @@
 # LR18: exact native manifest preparation
 
 Measure whether a narrower representation, native binary projection, or Go 1.27's parser reduces MA28's remaining large-manifest overhead. Keep original proof and schema checks; separate published supported-API behavior from performance-only lab alternatives. Verify on archived native byte lengths, mixed formats, and normal compatibility cases. No third-party dependency, wider accepted shape, or forced minimum toolchain change in engine defaults.
+
+Transfer from on-demand parsing is narrowly scoped: prove the original SHA, scan the literal chunk array into fully typed rows, then parse and remarshal every non-chunk field to prove a canonical root representation. Any noncanonical, uncertain or below-threshold JSON falls back to the original parser; the binary route uses the original framing, metadata and chunk-list proof. Verify both native storage formats on identical fixed bytes per representation, and price full read and gzip/physical storage separately.
