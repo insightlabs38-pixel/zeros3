@@ -3,7 +3,7 @@
 - Batch: F17 Global optimization and cross-mechanism synthesis
 - State: **active** (claimed 2026-12-03T23:36:16Z)
 - Run token: ca4973afde1e92bc1ad323e01467d819
-- Lease-until: 2026-12-04T00:37:56Z (45 min, renewed at checkpoints)
+- Lease-until: 2026-12-04T00:58:07Z (45 min, renewed at checkpoints)
 - Audit branch tip at claim: 1500a5f (F16 close: LIMITED)
 - Predecessor: F16 closed LIMITED at 1500a5f (terminal close verified on remote)
 - Primary source pin: 89cf2f4 (DF29 close, DF29_EFFECTIVE), newest closed development batch
@@ -12,8 +12,9 @@
 - Launch context: launched alone by the owner's coordinator after F16 closed. Coordinator assignment: F17 only, no successor claim; owner away.
 
 ## Next step
-Track A: finish bin/mix matrices, decode-verified eval of key assignments, multi-dictionary writer patch and base-binary
-read check. Track B: build the baseFilter research engine and run the units scenario (npmA). Then RECONCILIATION.md.
+Track B: hold the stranded-pin result against more deletion patterns and families (ts-js, holdout lodash), measure the
+research pin-free start on them and on undisturbed stores (no regression), then write the patch. Track A: bin/mix
+results, decode-verified eval, multi-dictionary writer patch. Then RECONCILIATION.md.
 
 ## Progress
 - 2026-12-03T23:36:16Z: claim.
@@ -22,6 +23,15 @@ read check. Track B: build the baseFilter research engine and run the units scen
   (raw/ctx-matrix.jsonl, raw/ctx-solve.jsonl; model totals, decode-verified eval pending). npmA: exact optimum over
   the candidate set (9 dictionaries) 2,967,497 B vs one COVER pack dictionary 3,180,744 (-6.7%) vs engine sampler
   3,463,072 vs none 3,777,386. jsonA: 449,581 vs 469,318 (-4.2%), almost all from picking the best single dictionary.
+- 00:05-00:30Z: Track B on the real engine (code/zeros3_f17_life_test.go, raw/life-dev.jsonl). npmA: the optimizer made
+  26 deltas, all inside one package (0 cross-unit; first counts said 26 because OptimizeChange.Bases carries 6-byte SHA
+  prefixes); after deleting half the packages the packs equal a fresh store of the survivors (1,048,576 vs 1,052,672);
+  the remaining gap is the visibility journal (F16-004). jq-ver with each release its own object, delete the oldest half
+  (hub 3.4.1 among them): store stays 172,032 B vs 147,456 for the survivors optimized fresh (+16.7%); the next optimize
+  pass plans nothing (objective 327,498 = current) while the engine's own exact oracle on the same 5-node partition finds
+  277,071 (-15.4%), the fresh layout. Cause: the arborescence start treats the dead base as a required vertex and ignores
+  the depth bound; the repair falls back to current options. Research start (pin-free + depth-feasible re-hang) plans
+  282,042 and realizes 155,648 B (closes 90% of the objective gap, 67% of the allocation gap).
 
 ## Decisions made while the owner was away
 - Primary baseline 89cf2f4 (DF29 close). DF30 heads are provisional and are not used as a baseline.

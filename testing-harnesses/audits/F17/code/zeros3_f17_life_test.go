@@ -19,6 +19,7 @@ package main
 // optimize CPU (the space-time integral is summed offline).
 //
 // F17L_CORPUS F17L_MANIFEST F17L_FAMILY F17L_WORK F17L_OUT F17L_SCENARIO=units|series F17L_POLICY=all|unit
+// F17L_KEYS=distinct (versioned families: each version its own key and unit) F17L_DELETE=alternate|oldest
 // F17L_PROFILE=mixed F17L_KEEP=K F17L_EVERY=E
 //   go test -tags f17life -run TestF17Life -count=1 -timeout 0 .
 
@@ -36,14 +37,15 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"syscall"
 	"testing"
 	"time"
 )
 
 type f17lObj struct {
-	key, file, unit string
-	size            int64
+	key, file, unit, sha string
+	size                 int64
 }
 
 func f17lLoad(t *testing.T) []f17lObj {
@@ -70,14 +72,37 @@ func f17lLoad(t *testing.T) []f17lObj {
 			t.Fatalf("%s: sha mismatch", file)
 		}
 		key, unit := r[3], r[3]
-		if r[2] == "V" {
+		if r[2] == "V" && os.Getenv("F17L_KEYS") == "distinct" {
+			// versions as separate objects, one unit each (a mirror that keeps several releases)
+		} else if r[2] == "V" {
 			key, _, _ = strings.Cut(r[3], "@")
 			unit = key
 		} else if u, _, ok := strings.Cut(r[3], "/"); ok {
 			unit = u
 		}
-		out = append(out, f17lObj{key: key, file: file, unit: unit, size: int64(len(d))})
+		out = append(out, f17lObj{key: key, file: file, unit: unit, sha: r[5], size: int64(len(d))})
 	}
+	return out
+}
+
+// f17lBreak is the store's allocation by top-level entry (plan cache included under its own name).
+func f17lBreak(dir string) map[string]int64 {
+	out := map[string]int64{}
+	filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return nil
+		}
+		fi, err := d.Info()
+		if err != nil {
+			return nil
+		}
+		if st, ok := fi.Sys().(*syscall.Stat_t); ok {
+			rel, _ := filepath.Rel(dir, p)
+			top, _, _ := strings.Cut(rel, string(filepath.Separator))
+			out[top] += st.Blocks * 512
+		}
+		return nil
+	})
 	return out
 }
 
@@ -147,11 +172,13 @@ func f17lPrune(t *testing.T, dir string, keep int) {
 type f17lOpt struct {
 	rep       OptimizeReport
 	cpu       float64
-	cross     int   // published deltas with a base of another unit
-	crossKeys []string
+	cross     int      // published deltas with a base of another unit
+	crossKeys []string // "target-key <- base units" for each cross-unit delta
+	kinds     map[string]int
 }
 
-func f17lOptimize(t *testing.T, dir string, unitOf map[string]string, policy string) f17lOpt {
+// f17lOptimize runs one pass with the CLI's default optimize policy (flags at their defaults plus -apply).
+func f17lOptimize(t *testing.T, dir string, unitOf map[string]string, unitsOfSHA map[string][]string, policy string) f17lOpt {
 	lock, err := acquireStoreLock(dir, true)
 	if err != nil {
 		t.Fatal(err)
@@ -162,8 +189,10 @@ func f17lOptimize(t *testing.T, dir string, unitOf map[string]string, policy str
 		t.Fatal(err)
 	}
 	defer s.Close()
-	pol := OptimizePolicy{AuthPolicy: AuthPolicy{Order: "newest", MaxDepth: 2, MaxBases: 2, MinSaving: 0.10, MaxReadAmp: 4, MinReadRatio: 0.5, AllowDelta: true, Apply: true},
-		Profile: cmp.Or(os.Getenv("F17L_PROFILE"), "mixed")}
+	pol := OptimizePolicy{AuthPolicy: AuthPolicy{Order: "newest", MaxDepth: 2, MaxBases: 2, MinSaving: 0.10, Candidates: 4, AllowRep: true, AllowDelta: true,
+		Workers: 2, Apply: true}, Profile: cmp.Or(os.Getenv("F17L_PROFILE"), "mixed"), Discovery: "region", Locality: []int{0, 32, 256}}
+	pol.Oracle = os.Getenv("F17L_ORACLE") == "1"
+	pol.pinFreeStart = os.Getenv("F17L_PINFREE") == "1" // research start (patches/F17-research-pinfree.patch)
 	if policy == "unit" {
 		pol.baseFilter = func(g *rgGraph, v, u int32) bool {
 			a, b := g.nodes[v].obj, g.nodes[u].obj
@@ -171,6 +200,31 @@ func f17lOptimize(t *testing.T, dir string, unitOf map[string]string, policy str
 				return false // a base no live manifest names has no unit: refuse it
 			}
 			return unitOf[a.key] != "" && unitOf[a.key] == unitOf[b.key]
+		}
+	}
+	// diagnostic: name every discovered node (record SHA -> key of the live object it is, or its size if none)
+	var mu sync.Mutex
+	nodeName := map[string]string{}
+	name := func(g *rgGraph, u int32) {
+		nd := g.nodes[u]
+		hx := hex.EncodeToString(nd.sha[:6])
+		if nd.obj != nil {
+			nodeName[hx] = nd.obj.key
+		} else {
+			nodeName[hx] = fmt.Sprintf("record(%d B, live=%v)", nd.size, nd.live)
+		}
+	}
+	pol.observeDiscovery = func(g *rgGraph, v int32, cs rgCandSet) {
+		mu.Lock()
+		defer mu.Unlock()
+		name(g, v)
+		for _, u := range cs.singles {
+			name(g, u)
+		}
+		for _, set := range cs.multi {
+			for _, u := range set {
+				name(g, u)
+			}
 		}
 	}
 	var ru0, ru1 syscall.Rusage
@@ -182,31 +236,35 @@ func f17lOptimize(t *testing.T, dir string, unitOf map[string]string, policy str
 	syscall.Getrusage(syscall.RUSAGE_SELF, &ru1)
 	cpu := float64(ru1.Utime.Nano()+ru1.Stime.Nano()-ru0.Utime.Nano()-ru0.Stime.Nano()) / 1e9
 	out := f17lOpt{rep: rep, cpu: cpu}
-	// units of bases: map content SHA -> keys from the current namespace
-	keysOf := map[string][]string{}
-	for _, b := range []string{"b"} {
-		objs, _ := s.ListObjects(b, "", "", 1<<30)
-		for _, o := range objs {
-			keysOf[o.SHA256] = append(keysOf[o.SHA256], o.Key)
-		}
-	}
+	// a published delta is cross-unit when no key holding one of its bases' content belongs to the target's unit
+	out.kinds = map[string]int{}
 	for _, ch := range rep.Changes {
-		if ch.Status != "" && ch.Status != "applied" || len(ch.Bases) == 0 {
+		out.kinds[ch.From+">"+ch.To+":"+ch.Status]++
+		if ch.Status != "done" || len(ch.Bases) == 0 {
 			continue
 		}
 		u := unitOf[ch.Key]
+		var bu []string
+		cross := false
 		for _, b := range ch.Bases {
-			cross := true
-			for _, k := range keysOf[b] {
-				if unitOf[k] == u {
-					cross = false
+			us := unitsOfSHA[b[:min(len(b), 12)]]
+			if k, ok := nodeName[b[:min(len(b), 12)]]; ok && len(us) == 0 {
+				if u2, ok := unitOf[k]; ok {
+					us = []string{u2}
+				} else {
+					us = []string{"?" + b[:8] + "=" + k}
 				}
+			} else if len(us) == 0 {
+				us = []string{"?" + b[:8]}
 			}
-			if cross {
-				out.cross++
-				out.crossKeys = append(out.crossKeys, ch.Key)
-				break
+			bu = append(bu, strings.Join(us, "|"))
+			if !slices.Contains(us, u) {
+				cross = true
 			}
+		}
+		if cross {
+			out.cross++
+			out.crossKeys = append(out.crossKeys, ch.Key+" <- "+strings.Join(bu, ","))
 		}
 	}
 	return out
@@ -233,7 +291,7 @@ func f17lVerify(t *testing.T, dir string, objs []f17lObj) int {
 	n := 0
 	for _, o := range objs {
 		want, _ := os.ReadFile(o.file)
-		got, _, err := s.GetObject("b", o.key)
+		_, got, err := s.GetObject("b", o.key)
 		if err != nil || sha256.Sum256(got) != sha256.Sum256(want) {
 			t.Fatalf("read %s: %v", o.key, err)
 		}
@@ -249,14 +307,33 @@ func TestF17Life(t *testing.T) {
 	t.Setenv("ZEROS3_CHUNK_CACHE_MIB", "0")
 	t.Setenv("ZEROS3_PLAN_CACHE", "off")
 	objs := f17lLoad(t)
-	unitOf := map[string]string{}
+	// optimizer nodes are records: whole-object content and the CDC chunks puts write. A base's units are
+	// the units of every object whose content or chunk list contains it. OptimizeChange.Bases carries the
+	// first 6 bytes of a base's SHA-256, so the map is keyed by that prefix (12 hex digits).
+	unitOf, unitsOfSHA := map[string]string{}, map[string][]string{}
+	addU := func(sha, u string) {
+		sha = sha[:12]
+		if !slices.Contains(unitsOfSHA[sha], u) {
+			unitsOfSHA[sha] = append(unitsOfSHA[sha], u)
+		}
+	}
 	for _, o := range objs {
 		unitOf[o.key] = o.unit
+		addU(o.sha, o.unit)
+		d, _ := os.ReadFile(o.file)
+		for len(d) > 0 {
+			n := findCDCBoundary(d, true)
+			sum := sha256.Sum256(d[:n])
+			addU(hex.EncodeToString(sum[:]), o.unit)
+			d = d[n:]
+		}
 	}
 	work := os.Getenv("F17L_WORK")
 	fam := os.Getenv("F17L_FAMILY")
 	policy := cmp.Or(os.Getenv("F17L_POLICY"), "all")
-	base := map[string]any{"family": fam, "policy": policy, "profile": cmp.Or(os.Getenv("F17L_PROFILE"), "mixed")}
+	base := map[string]any{"family": fam, "policy": policy, "profile": cmp.Or(os.Getenv("F17L_PROFILE"), "mixed"),
+		"keys": cmp.Or(os.Getenv("F17L_KEYS"), "default"), "delete": cmp.Or(os.Getenv("F17L_DELETE"), "alternate"),
+		"pinfree": os.Getenv("F17L_PINFREE") == "1", "use_oracle": os.Getenv("F17L_ORACLE") == "1"}
 	row := func(extra map[string]any) map[string]any {
 		r := map[string]any{}
 		for k, v := range base {
@@ -282,8 +359,15 @@ func TestF17Life(t *testing.T) {
 		})
 		del := map[string]bool{}
 		for i, u := range ul {
-			if i%2 == 1 {
-				del[u] = true
+			switch os.Getenv("F17L_DELETE") {
+			case "oldest": // the first half in sort order (retention of the newest releases)
+				if i < len(ul)/2 {
+					del[u] = true
+				}
+			default: // alternate
+				if i%2 == 1 {
+					del[u] = true
+				}
 			}
 		}
 		var gone, kept []f17lObj
@@ -299,34 +383,37 @@ func TestF17Life(t *testing.T) {
 		f17lPut(t, dir, objs)
 		econReclaim(t, dir)
 		a0, _ := f17lAlloc(dir)
-		o1 := f17lOptimize(t, dir, unitOf, policy)
+		o1 := f17lOptimize(t, dir, unitOf, unitsOfSHA, policy)
 		econReclaim(t, dir)
 		a1, c1 := f17lAlloc(dir)
 		f17lEmit(t, row(map[string]any{"step": "optimized", "alloc_cdc": a0, "alloc": a1, "plan_cache": c1, "applied": o1.rep.Applied, "written": o1.rep.Written,
-			"cross_unit_deltas": o1.cross, "cpu_s": o1.cpu, "planned": o1.rep.Planned, "units": len(ul), "units_deleted": len(del), "objects": len(objs)}))
+			"cross_unit_deltas": o1.cross, "cpu_s": o1.cpu, "planned": o1.rep.Planned, "changes": len(o1.rep.Changes),
+			"kinds": o1.kinds, "cross": o1.crossKeys, "by_dir": f17lBreak(dir), "units": len(ul), "units_deleted": len(del), "objects": len(objs)}))
 		f17lDelete(t, dir, gone)
 		f17lPrune(t, dir, 0)
 		econReclaim(t, dir)
 		a2, _ := f17lAlloc(dir)
 		n2 := f17lVerify(t, dir, kept)
-		f17lEmit(t, row(map[string]any{"step": "deleted", "alloc": a2, "deleted_objects": len(gone), "verified_reads": n2}))
-		o3 := f17lOptimize(t, dir, unitOf, policy)
+		f17lEmit(t, row(map[string]any{"step": "deleted", "alloc": a2, "deleted_objects": len(gone), "verified_reads": n2, "by_dir": f17lBreak(dir)}))
+		o3 := f17lOptimize(t, dir, unitOf, unitsOfSHA, policy)
 		econReclaim(t, dir)
 		a3, _ := f17lAlloc(dir)
 		n3 := f17lVerify(t, dir, kept)
 		f17lEmit(t, row(map[string]any{"step": "reoptimized", "alloc": a3, "applied": o3.rep.Applied, "written": o3.rep.Written, "cpu_s": o3.cpu,
-			"cross_unit_deltas": o3.cross, "verified_reads": n3, "planned": o3.rep.Planned}))
+			"cross_unit_deltas": o3.cross, "verified_reads": n3, "planned": o3.rep.Planned, "kinds": o3.kinds, "by_dir": f17lBreak(dir),
+			"current": o3.rep.Current, "oracle": o3.rep.Oracle, "cross": o3.crossKeys}))
 		// clairvoyant control: the survivors alone, optimized from scratch with the same policy
 		fresh := filepath.Join(work, fam+"-"+policy+"-fresh")
 		os.RemoveAll(fresh)
 		f17lPut(t, fresh, kept)
 		econReclaim(t, fresh)
 		a4c, _ := f17lAlloc(fresh)
-		o4 := f17lOptimize(t, fresh, unitOf, policy)
+		o4 := f17lOptimize(t, fresh, unitOf, unitsOfSHA, policy)
 		econReclaim(t, fresh)
 		a4, _ := f17lAlloc(fresh)
 		f17lEmit(t, row(map[string]any{"step": "fresh-survivors", "alloc_cdc": a4c, "alloc": a4, "applied": o4.rep.Applied, "written": o4.rep.Written, "cpu_s": o4.cpu,
-			"cross_unit_deltas": o4.cross}))
+			"cross_unit_deltas": o4.cross, "kinds": o4.kinds, "cross": o4.crossKeys, "by_dir": f17lBreak(fresh), "planned": o4.rep.Planned,
+			"oracle": o4.rep.Oracle}))
 	case "series":
 		keep, _ := strconv.Atoi(cmp.Or(os.Getenv("F17L_KEEP"), "-1"))
 		every, _ := strconv.Atoi(cmp.Or(os.Getenv("F17L_EVERY"), "1"))
@@ -341,7 +428,7 @@ func TestF17Life(t *testing.T) {
 			ran := (i+1)%every == 0 || i == len(objs)-1
 			t0 := time.Now()
 			if ran {
-				o1 = f17lOptimize(t, dir, unitOf, policy)
+				o1 = f17lOptimize(t, dir, unitOf, unitsOfSHA, policy)
 			}
 			econReclaim(t, dir)
 			a, _ := f17lAlloc(dir)
