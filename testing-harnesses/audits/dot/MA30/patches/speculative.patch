@@ -1,0 +1,28 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -58656,6 +58656,15 @@
+ 	if src.preB > repPrefetchCap/2 {
+ 		src.pre, src.preB = nil, 0
+ 	}
++	// Keep the same relative order for misses. All retained values here
++	// were verified against their complete digest before insertion.
++	out := ents[:0]
++	for _, e := range ents {
++		if _, ok := src.pre[e.sum]; !ok && !(src.lastD != nil && src.last == e.sum) {
++			out = append(out, e)
++		}
++	}
++	ents = out
+ 	for i := 0; i < len(ents) && src.preB < repPrefetchCap; {
+ 		first := ents[i].loc
+ 		rs, rl := [][32]byte{ents[i].sum}, []packLoc{first}
+@@ -58686,8 +58695,8 @@
+ 					src.pre = map[[32]byte][]byte{}
+ 				}
+ 				cp := append([]byte(nil), out[k]...)
++				src.preB += len(cp) - len(src.pre[rs[k]])
+ 				src.pre[rs[k]] = cp
+-				src.preB += len(cp)
+ 				src.note(rs[k], cp, &rl[k])
+ 			}
+ 		}

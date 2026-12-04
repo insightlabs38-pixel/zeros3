@@ -1,0 +1,32 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -58537,10 +58537,19 @@
+ 	return r
+ }
+ 
++// repChunkLength also applies to verified cached data: a verified content
++// identity and the current descriptor's declared length are separate checks.
++func repChunkLength(sum [32]byte, data []byte, length int64) ([]byte, error) {
++	if length >= 0 && int64(len(data)) != length {
++		return nil, fmt.Errorf("%w: chunk %x is %d bytes, expected %d", errRepMismatch, sum[:6], len(data), length)
++	}
++	return data, nil
++}
++
+ // chunk returns one verified production chunk. length < 0 means unknown.
+ func (src *storeRepSource) chunk(sum [32]byte, length int64) ([]byte, error) {
+ 	if src.lastD != nil && src.last == sum {
+-		return src.lastD, nil
++		return repChunkLength(sum, src.lastD, length)
+ 	}
+ 	if d, ok := src.mem[sum]; ok {
+ 		if length >= 0 && int64(len(d)) != length {
+@@ -58549,7 +58558,7 @@
+ 		return d, nil
+ 	}
+ 	if d, ok := src.pre[sum]; ok {
+-		return d, nil
++		return repChunkLength(sum, d, length)
+ 	}
+ 	var data []byte
+ 	if st := src.snapshot(); len(st.packs) > 0 {

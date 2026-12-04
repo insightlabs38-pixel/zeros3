@@ -1,0 +1,65 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -59778,9 +59778,33 @@
+ 	indexMode  int
+ 	indexCodec uint64
+ 	indexBytes []byte
++	hdrOnce    sync.Once
++	hdrMemo    [carV2HeaderLen]byte
+ 
+-	idxOnce sync.Once // derived index, rebuilt at most once per cached table
+-	idxMemo []byte
++	idxOnce   sync.Once // derived index, rebuilt at most once per cached table
++	idxMemo   []byte
++	rangeOnce sync.Once
++	rangeBase []int64
++}
++
++const carRangeStride = 128
++
++func (rep *carRep) rangeStart(off int64) (int, int64) {
++	rep.rangeOnce.Do(func() {
++		rep.rangeBase = make([]int64, 0, (len(rep.refs)+carRangeStride-1)/carRangeStride)
++		var at int64
++		for i := range rep.refs {
++			if i%carRangeStride == 0 {
++				rep.rangeBase = append(rep.rangeBase, at)
++			}
++			at += rep.sectionLen(&rep.refs[i])
++		}
++	})
++	k := sort.Search(len(rep.rangeBase), func(k int) bool { return rep.rangeBase[k] > off }) - 1
++	if k < 0 {
++		return 0, 0
++	}
++	return k * carRangeStride, rep.rangeBase[k]
+ }
+ 
+ func (rep *carRep) cidOf(r *carRef) []byte {
+@@ -59916,7 +59940,10 @@
+ 		copy(hdr[:], rep.hdrExact)
+ 		return hdr
+ 	}
+-	return carDeriveHeader(rep.char[:], len(rep.padBefore), rep.payloadSize(), len(rep.padAfter), rep.indexMode != carIndexNone)
++	rep.hdrOnce.Do(func() {
++		rep.hdrMemo = carDeriveHeader(rep.char[:], len(rep.padBefore), rep.payloadSize(), len(rep.padAfter), rep.indexMode != carIndexNone)
++	})
++	return rep.hdrMemo
+ }
+ 
+ func (rep *carRep) indexBytesOrRebuilt() []byte {
+@@ -60328,7 +60355,13 @@
+ 		return err
+ 	}
+ 	var buf []byte
+-	for i := range rep.refs {
++	start := 0
++	if c.env.Cache != nil && len(rep.refs) >= 2048 && off-pos >= 1<<20 {
++		var skip int64
++		start, skip = rep.rangeStart(off - pos)
++		pos += skip
++	}
++	for i := start; i < len(rep.refs); i++ {
+ 		r := &rep.refs[i]
+ 		secLen := rep.sectionLen(r)
+ 		if pos+secLen <= off || pos >= end {

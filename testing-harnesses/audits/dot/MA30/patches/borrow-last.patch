@@ -1,0 +1,96 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -58342,17 +58342,18 @@
+ 	// here only after the production representation walker tries CAS.
+ 	missing func([32]byte, int64) ([]byte, error)
+ 
+-	mu    sync.Mutex
+-	st    *packState // one locator snapshot for the whole request
+-	prs   map[int32]*packRunReader
+-	prOrd []int32
+-	bad   map[int32]bool
+-	pre   map[[32]byte][]byte // verified chunks fetched ahead
+-	preB  int
+-	last  [32]byte
+-	lastD []byte
+-	stats repReadStats
+-	codec repCodecTrace
++	mu        sync.Mutex
++	st        *packState // one locator snapshot for the whole request
++	prs       map[int32]*packRunReader
++	prOrd     []int32
++	bad       map[int32]bool
++	pre       map[[32]byte][]byte // verified chunks fetched ahead
++	preB      int
++	last      [32]byte
++	lastD     []byte
++	lastOwner *packRunReader // lastD may alias only this request-local reader's arena
++	stats     repReadStats
++	codec     repCodecTrace
+ 	// the virtual component read last, where that read ended and how long it has been read sequentially
+ 	seqID          [32]byte
+ 	seqEnd, seqRun int64
+@@ -58401,7 +58402,7 @@
+ 		r.close()
+ 	}
+ 	src.prs, src.prOrd, src.st = nil, nil, nil
+-	src.pre, src.preB, src.lastD = nil, 0, nil
++	src.pre, src.preB, src.lastD, src.lastOwner = nil, 0, nil, nil
+ }
+ 
+ func (src *storeRepSource) desc(id [32]byte) *repDesc {
+@@ -58520,11 +58521,20 @@
+ // several), so a scattered read pattern does not reopen the same pack.
+ func (src *storeRepSource) readerFor(pack int32) *packRunReader {
+ 	if r, ok := src.prs[pack]; ok {
++		// Both callers are about to overwrite this reader's buffer or
++		// arena. Invalidate the borrowed view before either can happen.
++		if r == src.lastOwner {
++			src.lastD, src.lastOwner = nil, nil
++		}
+ 		return r
+ 	}
+ 	if len(src.prOrd) >= repMaxOpenPacks {
+ 		old := src.prOrd[0]
+-		src.prs[old].close()
++		r := src.prs[old]
++		if r == src.lastOwner {
++			src.lastD, src.lastOwner = nil, nil
++		}
++		r.close()
+ 		delete(src.prs, old)
+ 		src.prOrd = src.prOrd[1:]
+ 	}
+@@ -58552,11 +58562,13 @@
+ 		return d, nil
+ 	}
+ 	var data []byte
++	var owner *packRunReader
+ 	if st := src.snapshot(); len(st.packs) > 0 {
+ 		if loc, ok := packPrimary(src.s, st, src.bad, sum, length); ok {
+-			out, errs := src.readerFor(loc.pack).read([][32]byte{sum}, []packLoc{loc})
++			r := src.readerFor(loc.pack)
++			out, errs := r.read([][32]byte{sum}, []packLoc{loc})
+ 			if errs[0] == nil {
+-				data = append([]byte(nil), out[0]...)
++				data, owner = out[0], r
+ 				src.note(sum, data, &loc)
+ 			} else {
+ 				if src.bad == nil {
+@@ -58567,6 +58579,7 @@
+ 		}
+ 	}
+ 	if data == nil {
++		owner = nil
+ 		var err error
+ 		data, err = src.s.casRead(sum)
+ 		if err != nil && src.missing != nil {
+@@ -58580,7 +58593,7 @@
+ 	if length >= 0 && int64(len(data)) != length {
+ 		return nil, fmt.Errorf("%w: chunk %x is %d bytes, expected %d", errRepMismatch, sum[:6], len(data), length)
+ 	}
+-	src.last, src.lastD = sum, data
++	src.last, src.lastD, src.lastOwner = sum, data, owner
+ 	return data, nil
+ }
+ 

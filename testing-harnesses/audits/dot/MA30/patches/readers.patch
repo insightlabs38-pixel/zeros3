@@ -1,0 +1,12 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -58526,7 +58526,8 @@
+ 		old := src.prOrd[0]
+ 		src.prs[old].close()
+ 		delete(src.prs, old)
+-		src.prOrd = src.prOrd[1:]
++		copy(src.prOrd, src.prOrd[1:])
++		src.prOrd = src.prOrd[:len(src.prOrd)-1]
+ 	}
+ 	if src.prs == nil {
+ 		src.prs = map[int32]*packRunReader{}

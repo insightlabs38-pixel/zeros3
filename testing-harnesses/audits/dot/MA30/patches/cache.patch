@@ -1,0 +1,12 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -58686,8 +58686,8 @@
+ 					src.pre = map[[32]byte][]byte{}
+ 				}
+ 				cp := append([]byte(nil), out[k]...)
++				src.preB += len(cp) - len(src.pre[rs[k]])
+ 				src.pre[rs[k]] = cp
+-				src.preB += len(cp)
+ 				src.note(rs[k], cp, &rl[k])
+ 			}
+ 		}

@@ -1,0 +1,15 @@
+from pathlib import Path
+import hashlib, sqlite3, sys, random
+p=Path(sys.argv[1])
+assert not p.exists()
+db=sqlite3.connect(p)
+db.execute('pragma page_size=4096')
+db.execute('pragma journal_mode=delete')
+db.execute('create table d(k integer primary key, v blob not null)')
+rng=random.Random(6121)
+db.executemany('insert into d values(?,?)',((i,rng.randbytes(700+(i*3571)%9000)) for i in range(1100)))
+db.execute('delete from d where k%17=0')
+db.commit()
+assert db.execute('pragma integrity_check').fetchone()==('ok',)
+db.close()
+print(sqlite3.sqlite_version,p.stat().st_size,hashlib.sha256(p.read_bytes()).hexdigest())

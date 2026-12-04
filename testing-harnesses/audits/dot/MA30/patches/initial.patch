@@ -1,0 +1,364 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -58537,10 +58537,19 @@
+ 	return r
+ }
+ 
++// repChunkLength also applies to verified cached data: a verified content
++// identity and the current descriptor's declared length are separate checks.
++func repChunkLength(sum [32]byte, data []byte, length int64) ([]byte, error) {
++	if length >= 0 && int64(len(data)) != length {
++		return nil, fmt.Errorf("%w: chunk %x is %d bytes, expected %d", errRepMismatch, sum[:6], len(data), length)
++	}
++	return data, nil
++}
++
+ // chunk returns one verified production chunk. length < 0 means unknown.
+ func (src *storeRepSource) chunk(sum [32]byte, length int64) ([]byte, error) {
+ 	if src.lastD != nil && src.last == sum {
+-		return src.lastD, nil
++		return repChunkLength(sum, src.lastD, length)
+ 	}
+ 	if d, ok := src.mem[sum]; ok {
+ 		if length >= 0 && int64(len(d)) != length {
+@@ -58549,7 +58558,7 @@
+ 		return d, nil
+ 	}
+ 	if d, ok := src.pre[sum]; ok {
+-		return d, nil
++		return repChunkLength(sum, d, length)
+ 	}
+ 	var data []byte
+ 	if st := src.snapshot(); len(st.packs) > 0 {
+@@ -58686,8 +58695,8 @@
+ 					src.pre = map[[32]byte][]byte{}
+ 				}
+ 				cp := append([]byte(nil), out[k]...)
++				src.preB += len(cp) - len(src.pre[rs[k]])
+ 				src.pre[rs[k]] = cp
+-				src.preB += len(cp)
+ 				src.note(rs[k], cp, &rl[k])
+ 			}
+ 		}
+@@ -58740,8 +58749,9 @@
+ 	defer func() { src.seqEnd = off + int64(n) }()
+ 	for ; n < len(p) && i < len(d.Refs); i++ {
+ 		ref := d.Refs[i]
+-		if _, cached := src.pre[ref.SHA]; !cached && !(src.lastD != nil && src.last == ref.SHA) {
+-			// Fetch ahead along the descriptor: one coalesced read for several chunks.
++		if _, cached := src.pre[ref.SHA]; !cached && !(src.lastD != nil && src.last == ref.SHA) &&
++			i+1 < len(d.Refs) && offs[i+1] < off+int64(n)+span {
++			// A single hint is already a no-op in prefetchSums.
+ 			var sums [][32]byte
+ 			var lens []int64
+ 			for k := i; k < len(d.Refs) && k < i+packRunMaxRecords && offs[k] < off+int64(n)+span; k++ {
+@@ -58847,15 +58857,15 @@
+ 	}
+ 	npages := size / int64(ps)
+ 	tail := size % int64(ps)
+-	head = append([]byte(sqliteRecipeTag), binary.AppendUvarint(nil, uint64(ps))...)
++	head = binary.AppendUvarint([]byte(sqliteRecipeTag), uint64(ps))
+ 	head = binary.AppendUvarint(head, sqliteFanout)
+ 	head = binary.AppendUvarint(head, uint64(size))
+ 	if tail > 0 {
+-		tb := make([]byte, tail)
+-		if err := repReadFullAt(r, tb, npages*int64(ps)); err != nil {
++		old := len(head)
++		head = slices.Grow(head, int(tail))[:old+int(tail)]
++		if err := repReadFullAt(r, head[old:], npages*int64(ps)); err != nil {
+ 			return nil, nil, err
+ 		}
+-		head = append(head, tb...)
+ 	}
+ 	page := make([]byte, ps)
+ 	var node []byte
+@@ -58956,7 +58966,14 @@
+ }
+ 
+ func parseSQLiteNode(nb []byte, want int64) ([]sqliteEntry, error) {
+-	out := make([]sqliteEntry, 0, want)
++	return parseSQLiteNodeInto(nb, want, nil)
++}
++
++func parseSQLiteNodeInto(nb []byte, want int64, scratch []sqliteEntry) ([]sqliteEntry, error) {
++	out := scratch[:0]
++	if int64(cap(out)) < want {
++		out = make([]sqliteEntry, 0, want)
++	}
+ 	pos := 0
+ 	for int64(len(out)) < want {
+ 		if pos >= len(nb) {
+@@ -59002,20 +59019,20 @@
+ 	return parseSQLiteRecipe(c.Rep.Recipe, nodes)
+ }
+ 
+-func (rc *sqliteRecipe) loadNode(c *repCall, k int64) ([]sqliteEntry, error) {
++func (rc *sqliteRecipe) loadNode(c *repCall, k int64, scratch []sqliteEntry) ([]sqliteEntry, error) {
+ 	nb, err := c.get(rc.nodes[k])
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	ents, err := parseSQLiteNode(nb, rc.pagesIn(k))
++	ents, err := parseSQLiteNodeInto(nb, rc.pagesIn(k), scratch)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	return ents, nil
+ }
+ 
+-// page rebuilds page idx from its entry; dst is reused when large enough.
+-func (rc *sqliteRecipe) page(c *repCall, e sqliteEntry, idx int64) ([]byte, error) {
++// page rebuilds page idx using request-local scratch only for split pages.
++func (rc *sqliteRecipe) page(c *repCall, e sqliteEntry, idx int64, scratch *[]byte) ([]byte, error) {
+ 	body, err := c.getAny(e.id)
+ 	if err != nil {
+ 		return nil, err
+@@ -59033,12 +59050,18 @@
+ 	if head < 0 || head > 1<<32-1 {
+ 		return nil, repCorrupt("SQLite page %d head %d out of range", idx, head)
+ 	}
+-	out := make([]byte, 0, rc.pageSize)
+-	out = binary.BigEndian.AppendUint32(out, uint32(head))
+-	return append(out, body...), nil
++	if cap(*scratch) < rc.pageSize {
++		*scratch = make([]byte, 0, rc.pageSize)
++	}
++	out := binary.BigEndian.AppendUint32((*scratch)[:0], uint32(head))
++	*scratch = append(out, body...)
++	return *scratch, nil
+ }
+ 
+ func entryIDs(ents []sqliteEntry) [][32]byte {
++	if len(ents) < 2 {
++		return nil
++	} // callers only use these as multi-entry hints
+ 	ids := make([][32]byte, len(ents))
+ 	for i, e := range ents {
+ 		ids[i] = e.id
+@@ -59051,14 +59074,17 @@
+ 	if err != nil {
+ 		return err
+ 	}
++	var pageBuf []byte
++	var entryBuf []sqliteEntry
+ 	for k := int64(0); k < int64(len(rc.nodes)); k++ {
+-		ents, err := rc.loadNode(c, k)
++		ents, err := rc.loadNode(c, k, entryBuf)
+ 		if err != nil {
+ 			return err
+ 		}
++		entryBuf = ents
+ 		c.prefetch(entryIDs(ents))
+ 		for j, e := range ents {
+-			pg, err := rc.page(c, e, k*int64(rc.fanout)+int64(j))
++			pg, err := rc.page(c, e, k*int64(rc.fanout)+int64(j), &pageBuf)
+ 			if err != nil {
+ 				return err
+ 			}
+@@ -59076,11 +59102,13 @@
+ 	if err != nil {
+ 		return err
+ 	}
++	var entryBuf []sqliteEntry
+ 	for k := int64(0); k < int64(len(rc.nodes)); k++ {
+-		ents, err := rc.loadNode(c, k)
++		ents, err := rc.loadNode(c, k, entryBuf)
+ 		if err != nil {
+ 			return err
+ 		}
++		entryBuf = ents
+ 		for _, e := range ents {
+ 			emit(e.id)
+ 		}
+@@ -59101,6 +59129,8 @@
+ 	}
+ 	end := off + n
+ 	ps := int64(rc.pageSize)
++	var pageBuf []byte
++	var entryBuf []sqliteEntry
+ 	for pos := off; pos < end; {
+ 		pg := pos / ps
+ 		if pg >= rc.pages { // inside the raw tail
+@@ -59111,14 +59141,15 @@
+ 			return nil
+ 		}
+ 		k := pg / int64(rc.fanout)
+-		ents, err := rc.loadNode(c, k)
++		ents, err := rc.loadNode(c, k, entryBuf)
+ 		if err != nil {
+ 			return err
+ 		}
++		entryBuf = ents
+ 		last := min((end-1)/ps, rc.pages-1, (k+1)*int64(rc.fanout)-1)
+ 		c.prefetch(entryIDs(ents[pg-k*int64(rc.fanout) : last-k*int64(rc.fanout)+1]))
+ 		for ; pg <= last && pos < end; pg++ {
+-			data, err := rc.page(c, ents[pg-k*int64(rc.fanout)], pg)
++			data, err := rc.page(c, ents[pg-k*int64(rc.fanout)], pg, &pageBuf)
+ 			if err != nil {
+ 				return err
+ 			}
+@@ -59778,9 +59809,33 @@
+ 	indexMode  int
+ 	indexCodec uint64
+ 	indexBytes []byte
++	hdrOnce    sync.Once
++	hdrMemo    [carV2HeaderLen]byte
++
++	idxOnce   sync.Once // derived index, rebuilt at most once per cached table
++	idxMemo   []byte
++	rangeOnce sync.Once
++	rangeBase []int64
++}
++
++const carRangeStride = 128
+ 
+-	idxOnce sync.Once // derived index, rebuilt at most once per cached table
+-	idxMemo []byte
++func (rep *carRep) rangeStart(off int64) (int, int64) {
++	rep.rangeOnce.Do(func() {
++		rep.rangeBase = make([]int64, 0, (len(rep.refs)+carRangeStride-1)/carRangeStride)
++		var at int64
++		for i := range rep.refs {
++			if i%carRangeStride == 0 {
++				rep.rangeBase = append(rep.rangeBase, at)
++			}
++			at += rep.sectionLen(&rep.refs[i])
++		}
++	})
++	k := sort.Search(len(rep.rangeBase), func(k int) bool { return rep.rangeBase[k] > off }) - 1
++	if k < 0 {
++		return 0, 0
++	}
++	return k * carRangeStride, rep.rangeBase[k]
+ }
+ 
+ func (rep *carRep) cidOf(r *carRef) []byte {
+@@ -59799,7 +59854,7 @@
+ 
+ func (rep *carRep) sectionLen(r *carRef) int64 {
+ 	cl := rep.cidLen(r)
+-	return int64(len(binary.AppendUvarint(nil, uint64(cl+r.length)))) + cl + r.length
++	return int64((bits.Len64(uint64(cl+r.length)|1)+6)/7) + cl + r.length
+ }
+ 
+ // buildCAR parses the CAR (v1 or v2) in src and returns its representation. It
+@@ -59916,7 +59971,10 @@
+ 		copy(hdr[:], rep.hdrExact)
+ 		return hdr
+ 	}
+-	return carDeriveHeader(rep.char[:], len(rep.padBefore), rep.payloadSize(), len(rep.padAfter), rep.indexMode != carIndexNone)
++	rep.hdrOnce.Do(func() {
++		rep.hdrMemo = carDeriveHeader(rep.char[:], len(rep.padBefore), rep.payloadSize(), len(rep.padAfter), rep.indexMode != carIndexNone)
++	})
++	return rep.hdrMemo
+ }
+ 
+ func (rep *carRep) indexBytesOrRebuilt() []byte {
+@@ -60238,9 +60296,13 @@
+ 	if err != nil {
+ 		return buf, err
+ 	}
+-	cid := rep.cidOf(r)
+-	buf = binary.AppendUvarint(buf[:0], uint64(len(cid))+uint64(len(d)))
+-	buf = append(buf, cid...)
++	buf = binary.AppendUvarint(buf[:0], uint64(rep.cidLen(r))+uint64(len(d)))
++	if r.derived {
++		buf = append(buf, rep.prefixes[r.prefix]...)
++		buf = append(buf, r.sum[:]...)
++	} else {
++		buf = append(buf, r.cid...)
++	}
+ 	buf = append(buf, d...)
+ 	_, err = w.Write(buf)
+ 	return buf, err
+@@ -60304,11 +60366,10 @@
+ 	if err != nil {
+ 		return err
+ 	}
+-	var pre, idx []byte
++	var pre []byte
+ 	if rep.v2 {
+ 		hdr := rep.v2Header()
+ 		pre = append(append(append(pre, carV2Pragma...), hdr[:]...), rep.padBefore...)
+-		idx = rep.indexBytesOrRebuilt()
+ 	}
+ 	head := append(pre, binary.AppendUvarint(nil, uint64(len(rep.header)))...)
+ 	head = append(head, rep.header...)
+@@ -60328,7 +60389,13 @@
+ 		return err
+ 	}
+ 	var buf []byte
+-	for i := range rep.refs {
++	start := 0
++	if c.env.Cache != nil && len(rep.refs) >= 2048 && off-pos >= 1<<20 {
++		var skip int64
++		start, skip = rep.rangeStart(off - pos)
++		pos += skip
++	}
++	for i := start; i < len(rep.refs); i++ {
+ 		r := &rep.refs[i]
+ 		secLen := rep.sectionLen(r)
+ 		if pos+secLen <= off || pos >= end {
+@@ -60342,12 +60409,33 @@
+ 		if err != nil {
+ 			return err
+ 		}
+-		cid := rep.cidOf(r)
+-		buf = binary.AppendUvarint(buf[:0], uint64(len(cid))+uint64(len(d)))
+-		buf = append(append(buf, cid...), d...)
+-		if err := emit(buf); err != nil {
++		cidLen := rep.cidLen(r)
++		encodedLen := uint64(cidLen) + uint64(len(d))
++		h := cidLen + int64((bits.Len64(encodedLen|1)+6)/7)
++		e := pos + h + int64(len(d))
++		lo, hi := max(off, pos)-pos, min(end, e)-pos
++		var selected []byte
++		if lo >= h {
++			selected = d[lo-h : hi-h]
++		} else {
++			buf = binary.AppendUvarint(buf[:0], uint64(cidLen)+uint64(len(d)))
++			if r.derived {
++				buf = append(buf, rep.prefixes[r.prefix]...)
++				buf = append(buf, r.sum[:]...)
++			} else {
++				buf = append(buf, r.cid...)
++			}
++			if hi <= h {
++				selected = buf[lo:hi]
++			} else {
++				buf = append(buf, d[:hi-h]...)
++				selected = buf[lo:]
++			}
++		}
++		if _, err := w.Write(selected); err != nil {
+ 			return err
+ 		}
++		pos = e
+ 		if pos >= end {
+ 			break
+ 		}
+@@ -60356,8 +60444,10 @@
+ 		if err := emit(rep.padAfter); err != nil {
+ 			return err
+ 		}
+-		if err := emit(idx); err != nil {
+-			return err
++		if pos < end && rep.v2 {
++			if err := emit(rep.indexBytesOrRebuilt()); err != nil {
++				return err
++			}
+ 		}
+ 	}
+ 	if end > pos {
+@@ -63718,7 +63808,10 @@
+ // digest is not re-checked (this is a range, not the whole component).
+ func concatLargeRange(c *repCall, m *repMember, pos, off, end int64, w io.Writer) error {
+ 	lo, hi := max(off-pos, 0), min(end-pos, m.Size)
+-	buf := make([]byte, 64<<10)
++	if hi <= lo {
++		return nil
++	}
++	buf := make([]byte, min(64<<10, hi-lo))
+ 	for at := lo; at < hi; {
+ 		n := int(min(int64(len(buf)), hi-at))
+ 		if err := repReadFull(c.env.Src, m.SHA, buf[:n], at); err != nil {

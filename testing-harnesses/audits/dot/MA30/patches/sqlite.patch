@@ -1,0 +1,147 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -58847,15 +58847,15 @@
+ 	}
+ 	npages := size / int64(ps)
+ 	tail := size % int64(ps)
+-	head = append([]byte(sqliteRecipeTag), binary.AppendUvarint(nil, uint64(ps))...)
++	head = binary.AppendUvarint([]byte(sqliteRecipeTag), uint64(ps))
+ 	head = binary.AppendUvarint(head, sqliteFanout)
+ 	head = binary.AppendUvarint(head, uint64(size))
+ 	if tail > 0 {
+-		tb := make([]byte, tail)
+-		if err := repReadFullAt(r, tb, npages*int64(ps)); err != nil {
++		old := len(head)
++		head = slices.Grow(head, int(tail))[:old+int(tail)]
++		if err := repReadFullAt(r, head[old:], npages*int64(ps)); err != nil {
+ 			return nil, nil, err
+ 		}
+-		head = append(head, tb...)
+ 	}
+ 	page := make([]byte, ps)
+ 	var node []byte
+@@ -58956,7 +58956,14 @@
+ }
+ 
+ func parseSQLiteNode(nb []byte, want int64) ([]sqliteEntry, error) {
+-	out := make([]sqliteEntry, 0, want)
++	return parseSQLiteNodeInto(nb, want, nil)
++}
++
++func parseSQLiteNodeInto(nb []byte, want int64, scratch []sqliteEntry) ([]sqliteEntry, error) {
++	out := scratch[:0]
++	if int64(cap(out)) < want {
++		out = make([]sqliteEntry, 0, want)
++	}
+ 	pos := 0
+ 	for int64(len(out)) < want {
+ 		if pos >= len(nb) {
+@@ -59002,20 +59009,20 @@
+ 	return parseSQLiteRecipe(c.Rep.Recipe, nodes)
+ }
+ 
+-func (rc *sqliteRecipe) loadNode(c *repCall, k int64) ([]sqliteEntry, error) {
++func (rc *sqliteRecipe) loadNode(c *repCall, k int64, scratch []sqliteEntry) ([]sqliteEntry, error) {
+ 	nb, err := c.get(rc.nodes[k])
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	ents, err := parseSQLiteNode(nb, rc.pagesIn(k))
++	ents, err := parseSQLiteNodeInto(nb, rc.pagesIn(k), scratch)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	return ents, nil
+ }
+ 
+-// page rebuilds page idx from its entry; dst is reused when large enough.
+-func (rc *sqliteRecipe) page(c *repCall, e sqliteEntry, idx int64) ([]byte, error) {
++// page rebuilds page idx using request-local scratch only for split pages.
++func (rc *sqliteRecipe) page(c *repCall, e sqliteEntry, idx int64, scratch *[]byte) ([]byte, error) {
+ 	body, err := c.getAny(e.id)
+ 	if err != nil {
+ 		return nil, err
+@@ -59033,12 +59040,18 @@
+ 	if head < 0 || head > 1<<32-1 {
+ 		return nil, repCorrupt("SQLite page %d head %d out of range", idx, head)
+ 	}
+-	out := make([]byte, 0, rc.pageSize)
+-	out = binary.BigEndian.AppendUint32(out, uint32(head))
+-	return append(out, body...), nil
++	if cap(*scratch) < rc.pageSize {
++		*scratch = make([]byte, 0, rc.pageSize)
++	}
++	out := binary.BigEndian.AppendUint32((*scratch)[:0], uint32(head))
++	*scratch = append(out, body...)
++	return *scratch, nil
+ }
+ 
+ func entryIDs(ents []sqliteEntry) [][32]byte {
++	if len(ents) < 2 {
++		return nil
++	} // callers only use these as multi-entry hints
+ 	ids := make([][32]byte, len(ents))
+ 	for i, e := range ents {
+ 		ids[i] = e.id
+@@ -59051,14 +59064,17 @@
+ 	if err != nil {
+ 		return err
+ 	}
++	var pageBuf []byte
++	var entryBuf []sqliteEntry
+ 	for k := int64(0); k < int64(len(rc.nodes)); k++ {
+-		ents, err := rc.loadNode(c, k)
++		ents, err := rc.loadNode(c, k, entryBuf)
+ 		if err != nil {
+ 			return err
+ 		}
++		entryBuf = ents
+ 		c.prefetch(entryIDs(ents))
+ 		for j, e := range ents {
+-			pg, err := rc.page(c, e, k*int64(rc.fanout)+int64(j))
++			pg, err := rc.page(c, e, k*int64(rc.fanout)+int64(j), &pageBuf)
+ 			if err != nil {
+ 				return err
+ 			}
+@@ -59076,11 +59092,13 @@
+ 	if err != nil {
+ 		return err
+ 	}
++	var entryBuf []sqliteEntry
+ 	for k := int64(0); k < int64(len(rc.nodes)); k++ {
+-		ents, err := rc.loadNode(c, k)
++		ents, err := rc.loadNode(c, k, entryBuf)
+ 		if err != nil {
+ 			return err
+ 		}
++		entryBuf = ents
+ 		for _, e := range ents {
+ 			emit(e.id)
+ 		}
+@@ -59101,6 +59119,8 @@
+ 	}
+ 	end := off + n
+ 	ps := int64(rc.pageSize)
++	var pageBuf []byte
++	var entryBuf []sqliteEntry
+ 	for pos := off; pos < end; {
+ 		pg := pos / ps
+ 		if pg >= rc.pages { // inside the raw tail
+@@ -59111,14 +59131,15 @@
+ 			return nil
+ 		}
+ 		k := pg / int64(rc.fanout)
+-		ents, err := rc.loadNode(c, k)
++		ents, err := rc.loadNode(c, k, entryBuf)
+ 		if err != nil {
+ 			return err
+ 		}
++		entryBuf = ents
+ 		last := min((end-1)/ps, rc.pages-1, (k+1)*int64(rc.fanout)-1)
+ 		c.prefetch(entryIDs(ents[pg-k*int64(rc.fanout) : last-k*int64(rc.fanout)+1]))
+ 		for ; pg <= last && pos < end; pg++ {
+-			data, err := rc.page(c, ents[pg-k*int64(rc.fanout)], pg)
++			data, err := rc.page(c, ents[pg-k*int64(rc.fanout)], pg, &pageBuf)
+ 			if err != nil {
+ 				return err
+ 			}

@@ -1,0 +1,26 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -58740,8 +58740,9 @@
+ 	defer func() { src.seqEnd = off + int64(n) }()
+ 	for ; n < len(p) && i < len(d.Refs); i++ {
+ 		ref := d.Refs[i]
+-		if _, cached := src.pre[ref.SHA]; !cached && !(src.lastD != nil && src.last == ref.SHA) {
+-			// Fetch ahead along the descriptor: one coalesced read for several chunks.
++		if _, cached := src.pre[ref.SHA]; !cached && !(src.lastD != nil && src.last == ref.SHA) &&
++			i+1 < len(d.Refs) && offs[i+1] < off+int64(n)+span {
++			// A single hint is already a no-op in prefetchSums.
+ 			var sums [][32]byte
+ 			var lens []int64
+ 			for k := i; k < len(d.Refs) && k < i+packRunMaxRecords && offs[k] < off+int64(n)+span; k++ {
+@@ -63718,7 +63719,10 @@
+ // digest is not re-checked (this is a range, not the whole component).
+ func concatLargeRange(c *repCall, m *repMember, pos, off, end int64, w io.Writer) error {
+ 	lo, hi := max(off-pos, 0), min(end-pos, m.Size)
+-	buf := make([]byte, 64<<10)
++	if hi <= lo {
++		return nil
++	}
++	buf := make([]byte, min(64<<10, hi-lo))
+ 	for at := lo; at < hi; {
+ 		n := int(min(int64(len(buf)), hi-at))
+ 		if err := repReadFull(c.env.Src, m.SHA, buf[:n], at); err != nil {

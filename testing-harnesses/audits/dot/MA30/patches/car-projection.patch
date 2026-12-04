@@ -1,0 +1,92 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -59799,7 +59799,7 @@
+ 
+ func (rep *carRep) sectionLen(r *carRef) int64 {
+ 	cl := rep.cidLen(r)
+-	return int64(len(binary.AppendUvarint(nil, uint64(cl+r.length)))) + cl + r.length
++	return int64((bits.Len64(uint64(cl+r.length)|1)+6)/7) + cl + r.length
+ }
+ 
+ // buildCAR parses the CAR (v1 or v2) in src and returns its representation. It
+@@ -60238,9 +60238,13 @@
+ 	if err != nil {
+ 		return buf, err
+ 	}
+-	cid := rep.cidOf(r)
+-	buf = binary.AppendUvarint(buf[:0], uint64(len(cid))+uint64(len(d)))
+-	buf = append(buf, cid...)
++	buf = binary.AppendUvarint(buf[:0], uint64(rep.cidLen(r))+uint64(len(d)))
++	if r.derived {
++		buf = append(buf, rep.prefixes[r.prefix]...)
++		buf = append(buf, r.sum[:]...)
++	} else {
++		buf = append(buf, r.cid...)
++	}
+ 	buf = append(buf, d...)
+ 	_, err = w.Write(buf)
+ 	return buf, err
+@@ -60304,11 +60308,10 @@
+ 	if err != nil {
+ 		return err
+ 	}
+-	var pre, idx []byte
++	var pre []byte
+ 	if rep.v2 {
+ 		hdr := rep.v2Header()
+ 		pre = append(append(append(pre, carV2Pragma...), hdr[:]...), rep.padBefore...)
+-		idx = rep.indexBytesOrRebuilt()
+ 	}
+ 	head := append(pre, binary.AppendUvarint(nil, uint64(len(rep.header)))...)
+ 	head = append(head, rep.header...)
+@@ -60342,12 +60345,33 @@
+ 		if err != nil {
+ 			return err
+ 		}
+-		cid := rep.cidOf(r)
+-		buf = binary.AppendUvarint(buf[:0], uint64(len(cid))+uint64(len(d)))
+-		buf = append(append(buf, cid...), d...)
+-		if err := emit(buf); err != nil {
++		cidLen := rep.cidLen(r)
++		encodedLen := uint64(cidLen) + uint64(len(d))
++		h := cidLen + int64((bits.Len64(encodedLen|1)+6)/7)
++		e := pos + h + int64(len(d))
++		lo, hi := max(off, pos)-pos, min(end, e)-pos
++		var selected []byte
++		if lo >= h {
++			selected = d[lo-h : hi-h]
++		} else {
++			buf = binary.AppendUvarint(buf[:0], uint64(cidLen)+uint64(len(d)))
++			if r.derived {
++				buf = append(buf, rep.prefixes[r.prefix]...)
++				buf = append(buf, r.sum[:]...)
++			} else {
++				buf = append(buf, r.cid...)
++			}
++			if hi <= h {
++				selected = buf[lo:hi]
++			} else {
++				buf = append(buf, d[:hi-h]...)
++				selected = buf[lo:]
++			}
++		}
++		if _, err := w.Write(selected); err != nil {
+ 			return err
+ 		}
++		pos = e
+ 		if pos >= end {
+ 			break
+ 		}
+@@ -60356,8 +60380,10 @@
+ 		if err := emit(rep.padAfter); err != nil {
+ 			return err
+ 		}
+-		if err := emit(idx); err != nil {
+-			return err
++		if pos < end && rep.v2 {
++			if err := emit(rep.indexBytesOrRebuilt()); err != nil {
++				return err
++			}
+ 		}
+ 	}
+ 	if end > pos {
