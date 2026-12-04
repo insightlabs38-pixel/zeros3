@@ -84,10 +84,7 @@ func df37CorpusFixture(t *testing.T, s *Store, load *df31Load, dir string) int64
 	if len(load.keys) == 0 {
 		t.Fatal("corpus: no versioned members")
 	}
-	load.maxOff = map[string]int{}
-	for _, k := range load.keys {
-		load.maxOff[k] = max(1, len(load.bodies[k][0])/4)
-	}
+	load.maxOff = map[string]int{} // non-nil: readers bound ranges by the shortest admissible body
 	rng := rand.New(rand.NewPCG(37, 37))
 	load.next = func(i int) (string, []byte) {
 		if i < len(later) {

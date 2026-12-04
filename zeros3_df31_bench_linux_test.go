@@ -185,8 +185,14 @@ func (l *df31Load) run(c *df31Client, stop <-chan struct{}, wg *sync.WaitGroup, 
 				kind, hdr, off := "get", "", 0
 				if rng.IntN(10) < 3 {
 					lim := 150_000
-					if m, ok := l.maxOff[key]; ok {
-						lim = m
+					if l.maxOff != nil { // corpus lanes: within the shortest admissible body
+						l.mu.Lock()
+						n := len(l.bodies[key][0])
+						for _, b := range l.bodies[key] {
+							n = min(n, len(b))
+						}
+						l.mu.Unlock()
+						lim = max(1, n/2)
 					}
 					kind, off = "range", rng.IntN(lim)
 					hdr = fmt.Sprintf("bytes=%d-%d", off, off+65535)
