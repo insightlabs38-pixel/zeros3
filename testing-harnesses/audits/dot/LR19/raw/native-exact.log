@@ -1,0 +1,57 @@
+
+# native-exact-candidate.log
+=== RUN   TestLR19NativeExact
+=== RUN   TestLR19NativeExact/small
+    lr19_native_test.go:188: LR19NATIVE small 0 e66715bca81f08f76529d9feb557895749ffe4f4069207be2fa0802c07cf2e6c 2 200189 200101
+    lr19_native_test.go:188: LR19NATIVE small 1 42c24b7865718f39be1864df6e8917036e173105e64e1126aa35ad8f5af7055a 1 109842 109798
+    lr19_native_test.go:188: LR19NATIVE small 2 502b97a84ae183f32a3acaa53a0e9b0c6308e5bbebb2c0642daf0921461fd0f1 1 36186 36142
+    lr19_native_test.go:188: LR19NATIVE small 3 b80607d3238a41484b613832d996970bb1617ff1b2ccc3a8b7f70405b0d2931c 26 1165432 1164288
+    lr19_native_test.go:210: LR19STATE small false 4 3e2ec0c9f77214ffff78e3dbac5c897c309d4c0958814feb3d3f7e44d9907743
+=== RUN   TestLR19NativeExact/wide
+    lr19_native_test.go:188: LR19NATIVE wide 0 d0628acfa2d4ab3d171e689593a843a71abb5084c7fac5d0fb6c664955357e5f 2 80497 80409
+    lr19_native_test.go:188: LR19NATIVE wide 1 0b82bb164f3b669f221a832d9458b86ff78876ce29fabf9589578d5955fd54f5 2 238631 238543
+    lr19_native_test.go:188: LR19NATIVE wide 2 0ff6abe19c6324245a1f89d7df1cafecdc7e3afdfe2699e2914b623868eb99dc 1 94521 94477
+    lr19_native_test.go:188: LR19NATIVE wide 3 b6d12cf2b7dea07a28de0759f114c094aaedc229cd85d35f7f5d7e5a90f1ce61 859 41382820 41345024
+    lr19_native_test.go:210: LR19STATE wide true 140 80178f827267972a86401fd3de460418c25fe4bc5f6c1d3cf06bd548650b33d5
+--- PASS: TestLR19NativeExact (0.38s)
+    --- PASS: TestLR19NativeExact/small (0.01s)
+    --- PASS: TestLR19NativeExact/wide (0.36s)
+PASS
+
+# native-exact-nonmemo.log
+=== RUN   TestLR19NativeExact
+=== RUN   TestLR19NativeExact/small
+    lr19_native_test.go:188: LR19NATIVE small 0 e66715bca81f08f76529d9feb557895749ffe4f4069207be2fa0802c07cf2e6c 2 200189 200101
+    lr19_native_test.go:188: LR19NATIVE small 1 42c24b7865718f39be1864df6e8917036e173105e64e1126aa35ad8f5af7055a 1 109842 109798
+    lr19_native_test.go:188: LR19NATIVE small 2 502b97a84ae183f32a3acaa53a0e9b0c6308e5bbebb2c0642daf0921461fd0f1 1 36186 36142
+    lr19_native_test.go:188: LR19NATIVE small 3 b80607d3238a41484b613832d996970bb1617ff1b2ccc3a8b7f70405b0d2931c 26 1165432 1164288
+    lr19_native_test.go:210: LR19STATE small false 4 3e2ec0c9f77214ffff78e3dbac5c897c309d4c0958814feb3d3f7e44d9907743
+=== RUN   TestLR19NativeExact/wide
+    lr19_native_test.go:188: LR19NATIVE wide 0 d0628acfa2d4ab3d171e689593a843a71abb5084c7fac5d0fb6c664955357e5f 2 80497 80409
+    lr19_native_test.go:188: LR19NATIVE wide 1 0b82bb164f3b669f221a832d9458b86ff78876ce29fabf9589578d5955fd54f5 2 238631 238543
+    lr19_native_test.go:188: LR19NATIVE wide 2 0ff6abe19c6324245a1f89d7df1cafecdc7e3afdfe2699e2914b623868eb99dc 1 94521 94477
+    lr19_native_test.go:188: LR19NATIVE wide 3 b6d12cf2b7dea07a28de0759f114c094aaedc229cd85d35f7f5d7e5a90f1ce61 859 41382820 41345024
+    lr19_native_test.go:210: LR19STATE wide true 140 80178f827267972a86401fd3de460418c25fe4bc5f6c1d3cf06bd548650b33d5
+--- PASS: TestLR19NativeExact (0.42s)
+    --- PASS: TestLR19NativeExact/small (0.01s)
+    --- PASS: TestLR19NativeExact/wide (0.41s)
+PASS
+
+# native-exact-stock.log
+=== RUN   TestLR19NativeExact
+=== RUN   TestLR19NativeExact/small
+    lr19_native_test.go:188: LR19NATIVE small 0 e66715bca81f08f76529d9feb557895749ffe4f4069207be2fa0802c07cf2e6c 2 200189 200101
+    lr19_native_test.go:188: LR19NATIVE small 1 42c24b7865718f39be1864df6e8917036e173105e64e1126aa35ad8f5af7055a 1 109842 109798
+    lr19_native_test.go:188: LR19NATIVE small 2 502b97a84ae183f32a3acaa53a0e9b0c6308e5bbebb2c0642daf0921461fd0f1 1 36186 36142
+    lr19_native_test.go:188: LR19NATIVE small 3 b80607d3238a41484b613832d996970bb1617ff1b2ccc3a8b7f70405b0d2931c 26 1165432 1164288
+    lr19_native_test.go:210: LR19STATE small false 4 3e2ec0c9f77214ffff78e3dbac5c897c309d4c0958814feb3d3f7e44d9907743
+=== RUN   TestLR19NativeExact/wide
+    lr19_native_test.go:188: LR19NATIVE wide 0 d0628acfa2d4ab3d171e689593a843a71abb5084c7fac5d0fb6c664955357e5f 2 80497 80409
+    lr19_native_test.go:188: LR19NATIVE wide 1 0b82bb164f3b669f221a832d9458b86ff78876ce29fabf9589578d5955fd54f5 2 238631 238543
+    lr19_native_test.go:188: LR19NATIVE wide 2 0ff6abe19c6324245a1f89d7df1cafecdc7e3afdfe2699e2914b623868eb99dc 1 94521 94477
+    lr19_native_test.go:188: LR19NATIVE wide 3 b6d12cf2b7dea07a28de0759f114c094aaedc229cd85d35f7f5d7e5a90f1ce61 859 41382820 41345024
+    lr19_native_test.go:210: LR19STATE wide false 140 80178f827267972a86401fd3de460418c25fe4bc5f6c1d3cf06bd548650b33d5
+--- PASS: TestLR19NativeExact (1.16s)
+    --- PASS: TestLR19NativeExact/small (0.02s)
+    --- PASS: TestLR19NativeExact/wide (1.14s)
+PASS

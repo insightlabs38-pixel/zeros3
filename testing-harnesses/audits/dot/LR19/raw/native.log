@@ -1,0 +1,225 @@
+
+# native-stock-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR19Native/small/Cold4K-4  	     795	    176542 ns/op	  23.20 MB/s	  446420 B/op	      65 allocs/op
+BenchmarkLR19Native/small/Warm4K-4  	    1554	     92668 ns/op	  44.20 MB/s	  435849 B/op	      40 allocs/op
+BenchmarkLR19Native/small/Warm64K-4 	    1161	    119940 ns/op	 546.41 MB/s	  491622 B/op	      46 allocs/op
+BenchmarkLR19Native/small/WarmWhole-4         	      45	   7662106 ns/op	 151.95 MB/s	 2595017 B/op	     240 allocs/op
+BenchmarkLR19Native/wide/Cold4K-4             	     794	    183333 ns/op	  22.34 MB/s	  515516 B/op	     475 allocs/op
+BenchmarkLR19Native/wide/Warm4K-4             	    3759	     35965 ns/op	 113.89 MB/s	  426604 B/op	      40 allocs/op
+BenchmarkLR19Native/wide/Warm64K-4            	    2505	     58613 ns/op	1118.11 MB/s	  498657 B/op	      50 allocs/op
+BenchmarkLR19Native/wide/WarmWhole-4          	       2	 104657468 ns/op	 395.05 MB/s	85584808 B/op	    5877 allocs/op
+PASS
+
+# native-stock-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR19Native/small/Cold4K-4  	     884	    203288 ns/op	  20.15 MB/s	  446263 B/op	      65 allocs/op
+BenchmarkLR19Native/small/Warm4K-4  	    1566	     91871 ns/op	  44.58 MB/s	  435780 B/op	      40 allocs/op
+BenchmarkLR19Native/small/Warm64K-4 	    1275	    128020 ns/op	 511.92 MB/s	  490346 B/op	      46 allocs/op
+BenchmarkLR19Native/small/WarmWhole-4         	      39	   3090903 ns/op	 376.68 MB/s	 2595012 B/op	     240 allocs/op
+BenchmarkLR19Native/wide/Cold4K-4             	     720	    181104 ns/op	  22.62 MB/s	  515916 B/op	     475 allocs/op
+BenchmarkLR19Native/wide/Warm4K-4             	    4300	     35187 ns/op	 116.41 MB/s	  426571 B/op	      40 allocs/op
+BenchmarkLR19Native/wide/Warm64K-4            	    2966	     54195 ns/op	1209.27 MB/s	  499053 B/op	      50 allocs/op
+BenchmarkLR19Native/wide/WarmWhole-4          	       1	 314871627 ns/op	 131.31 MB/s	85584808 B/op	    5877 allocs/op
+PASS
+
+# native-stock-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR19Native/small/Cold4K-4  	     825	    177995 ns/op	  23.01 MB/s	  446525 B/op	      65 allocs/op
+BenchmarkLR19Native/small/Warm4K-4  	    1534	     89949 ns/op	  45.54 MB/s	  435089 B/op	      40 allocs/op
+BenchmarkLR19Native/small/Warm64K-4 	    1048	    130790 ns/op	 501.08 MB/s	  490324 B/op	      46 allocs/op
+BenchmarkLR19Native/small/WarmWhole-4         	      45	   2997887 ns/op	 388.37 MB/s	 2607032 B/op	     240 allocs/op
+BenchmarkLR19Native/wide/Cold4K-4             	     800	    166320 ns/op	  24.63 MB/s	  516543 B/op	     475 allocs/op
+BenchmarkLR19Native/wide/Warm4K-4             	    4176	     32704 ns/op	 125.25 MB/s	  426504 B/op	      40 allocs/op
+BenchmarkLR19Native/wide/Warm64K-4            	    2784	     51955 ns/op	1261.41 MB/s	  498831 B/op	      50 allocs/op
+BenchmarkLR19Native/wide/WarmWhole-4          	       2	 264378652 ns/op	 156.39 MB/s	85584808 B/op	    5877 allocs/op
+PASS
+
+# native-stock-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR19Native/small/Cold4K-4  	     780	    174632 ns/op	  23.46 MB/s	  446286 B/op	      65 allocs/op
+BenchmarkLR19Native/small/Warm4K-4  	    1686	     90974 ns/op	  45.02 MB/s	  435289 B/op	      40 allocs/op
+BenchmarkLR19Native/small/Warm64K-4 	    1435	     97296 ns/op	 673.58 MB/s	  491458 B/op	      46 allocs/op
+BenchmarkLR19Native/small/WarmWhole-4         	      45	   2834144 ns/op	 410.81 MB/s	 2595039 B/op	     240 allocs/op
+BenchmarkLR19Native/wide/Cold4K-4             	     763	    185152 ns/op	  22.12 MB/s	  515860 B/op	     475 allocs/op
+BenchmarkLR19Native/wide/Warm4K-4             	    4470	     35270 ns/op	 116.13 MB/s	  426616 B/op	      40 allocs/op
+BenchmarkLR19Native/wide/Warm64K-4            	    2799	     54025 ns/op	1213.06 MB/s	  499238 B/op	      50 allocs/op
+BenchmarkLR19Native/wide/WarmWhole-4          	       2	  96314722 ns/op	 429.27 MB/s	85584816 B/op	    5877 allocs/op
+PASS
+
+# native-stock-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR19Native/small/Cold4K-4  	     816	    176663 ns/op	  23.19 MB/s	  444953 B/op	      65 allocs/op
+BenchmarkLR19Native/small/Warm4K-4  	    1474	     82916 ns/op	  49.40 MB/s	  435247 B/op	      40 allocs/op
+BenchmarkLR19Native/small/Warm64K-4 	    1203	    117806 ns/op	 556.30 MB/s	  491192 B/op	      46 allocs/op
+BenchmarkLR19Native/small/WarmWhole-4         	      48	   3254071 ns/op	 357.79 MB/s	 2595015 B/op	     240 allocs/op
+BenchmarkLR19Native/wide/Cold4K-4             	     776	    177351 ns/op	  23.10 MB/s	  515610 B/op	     475 allocs/op
+BenchmarkLR19Native/wide/Warm4K-4             	    4291	     35401 ns/op	 115.70 MB/s	  426507 B/op	      40 allocs/op
+BenchmarkLR19Native/wide/Warm64K-4            	    2902	     52449 ns/op	1249.52 MB/s	  499137 B/op	      50 allocs/op
+BenchmarkLR19Native/wide/WarmWhole-4          	       2	 122734120 ns/op	 336.87 MB/s	85584808 B/op	    5877 allocs/op
+PASS
+
+# native-candidate-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR19Native/small/Cold4K-4  	     769	    173154 ns/op	  23.66 MB/s	  446020 B/op	      65 allocs/op
+BenchmarkLR19Native/small/Warm4K-4  	    1609	    601702 ns/op	   6.81 MB/s	  435216 B/op	      40 allocs/op
+BenchmarkLR19Native/small/Warm64K-4 	    1166	    134655 ns/op	 486.70 MB/s	  490879 B/op	      46 allocs/op
+BenchmarkLR19Native/small/WarmWhole-4         	      38	   3731268 ns/op	 312.04 MB/s	 2602190 B/op	     240 allocs/op
+BenchmarkLR19Native/wide/Cold4K-4             	     970	    163612 ns/op	  25.03 MB/s	  463021 B/op	      57 allocs/op
+BenchmarkLR19Native/wide/Warm4K-4             	    3304	     37459 ns/op	 109.35 MB/s	  427084 B/op	      44 allocs/op
+BenchmarkLR19Native/wide/Warm64K-4            	    2869	     58009 ns/op	1129.76 MB/s	  499481 B/op	      54 allocs/op
+BenchmarkLR19Native/wide/WarmWhole-4          	       2	 274597922 ns/op	 150.57 MB/s	85628000 B/op	    6298 allocs/op
+PASS
+
+# native-candidate-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR19Native/small/Cold4K-4  	     806	    186772 ns/op	  21.93 MB/s	  445195 B/op	      65 allocs/op
+BenchmarkLR19Native/small/Warm4K-4  	    1876	     76306 ns/op	  53.68 MB/s	  434761 B/op	      40 allocs/op
+BenchmarkLR19Native/small/Warm64K-4 	    1425	     99943 ns/op	 655.74 MB/s	  491968 B/op	      46 allocs/op
+BenchmarkLR19Native/small/WarmWhole-4         	      51	   2709271 ns/op	 429.74 MB/s	 2595038 B/op	     240 allocs/op
+BenchmarkLR19Native/wide/Cold4K-4             	     819	    156190 ns/op	  26.22 MB/s	  463439 B/op	      57 allocs/op
+BenchmarkLR19Native/wide/Warm4K-4             	    4423	     35235 ns/op	 116.25 MB/s	  426951 B/op	      44 allocs/op
+BenchmarkLR19Native/wide/Warm64K-4            	    2919	     53230 ns/op	1231.19 MB/s	  499275 B/op	      54 allocs/op
+BenchmarkLR19Native/wide/WarmWhole-4          	       2	 213959884 ns/op	 193.24 MB/s	85628000 B/op	    6298 allocs/op
+PASS
+
+# native-candidate-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR19Native/small/Cold4K-4  	     738	    191552 ns/op	  21.38 MB/s	  443628 B/op	      65 allocs/op
+BenchmarkLR19Native/small/Warm4K-4  	    1566	     78403 ns/op	  52.24 MB/s	  433910 B/op	      40 allocs/op
+BenchmarkLR19Native/small/Warm64K-4 	    1432	     96983 ns/op	 675.75 MB/s	  492684 B/op	      46 allocs/op
+BenchmarkLR19Native/small/WarmWhole-4         	      49	   2749842 ns/op	 423.40 MB/s	 2600561 B/op	     240 allocs/op
+BenchmarkLR19Native/wide/Cold4K-4             	     813	    155766 ns/op	  26.30 MB/s	  463647 B/op	      57 allocs/op
+BenchmarkLR19Native/wide/Warm4K-4             	    4420	     33368 ns/op	 122.75 MB/s	  426910 B/op	      44 allocs/op
+BenchmarkLR19Native/wide/Warm64K-4            	    2694	     53397 ns/op	1227.33 MB/s	  499265 B/op	      54 allocs/op
+BenchmarkLR19Native/wide/WarmWhole-4          	       2	 282128096 ns/op	 146.55 MB/s	85763168 B/op	    6298 allocs/op
+PASS
+
+# native-candidate-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR19Native/small/Cold4K-4  	     880	    165388 ns/op	  24.77 MB/s	  442983 B/op	      65 allocs/op
+BenchmarkLR19Native/small/Warm4K-4  	    2169	     76833 ns/op	  53.31 MB/s	  436634 B/op	      40 allocs/op
+BenchmarkLR19Native/small/Warm64K-4 	    1383	     91482 ns/op	 716.38 MB/s	  491723 B/op	      46 allocs/op
+BenchmarkLR19Native/small/WarmWhole-4         	      45	   2667804 ns/op	 436.42 MB/s	 2595059 B/op	     240 allocs/op
+BenchmarkLR19Native/wide/Cold4K-4             	     944	    174201 ns/op	  23.51 MB/s	  462674 B/op	      57 allocs/op
+BenchmarkLR19Native/wide/Warm4K-4             	    4567	     41499 ns/op	  98.70 MB/s	  426832 B/op	      44 allocs/op
+BenchmarkLR19Native/wide/Warm64K-4            	    2185	     65096 ns/op	1006.75 MB/s	  499251 B/op	      54 allocs/op
+BenchmarkLR19Native/wide/WarmWhole-4          	       1	 714792568 ns/op	  57.84 MB/s	85628000 B/op	    6298 allocs/op
+PASS
+
+# native-candidate-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR19Native/small/Cold4K-4  	     901	    160104 ns/op	  25.58 MB/s	  445240 B/op	      65 allocs/op
+BenchmarkLR19Native/small/Warm4K-4  	    2046	     82069 ns/op	  49.91 MB/s	  435257 B/op	      40 allocs/op
+BenchmarkLR19Native/small/Warm64K-4 	    1260	    101176 ns/op	 647.75 MB/s	  491412 B/op	      46 allocs/op
+BenchmarkLR19Native/small/WarmWhole-4         	      46	   2747479 ns/op	 423.77 MB/s	 2595058 B/op	     240 allocs/op
+BenchmarkLR19Native/wide/Cold4K-4             	     997	    145874 ns/op	  28.08 MB/s	  462922 B/op	      57 allocs/op
+BenchmarkLR19Native/wide/Warm4K-4             	    4032	     30197 ns/op	 135.64 MB/s	  426801 B/op	      44 allocs/op
+BenchmarkLR19Native/wide/Warm64K-4            	    3056	     52434 ns/op	1249.87 MB/s	  499240 B/op	      54 allocs/op
+BenchmarkLR19Native/wide/WarmWhole-4          	       2	 109091321 ns/op	 378.99 MB/s	85627992 B/op	    6298 allocs/op
+PASS
+
+# native-nonmemo-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR19Native/small/Cold4K-4  	     686	    218950 ns/op	  18.71 MB/s	  444664 B/op	      65 allocs/op
+BenchmarkLR19Native/small/Warm4K-4  	    1724	     71277 ns/op	  57.47 MB/s	  435949 B/op	      40 allocs/op
+BenchmarkLR19Native/small/Warm64K-4 	    1268	     97787 ns/op	 670.19 MB/s	  491761 B/op	      46 allocs/op
+BenchmarkLR19Native/small/WarmWhole-4         	      46	   2753924 ns/op	 422.77 MB/s	 2612676 B/op	     240 allocs/op
+BenchmarkLR19Native/wide/Cold4K-4             	     868	    157698 ns/op	  25.97 MB/s	  462627 B/op	      57 allocs/op
+BenchmarkLR19Native/wide/Warm4K-4             	    4575	     32045 ns/op	 127.82 MB/s	  426764 B/op	      44 allocs/op
+BenchmarkLR19Native/wide/Warm64K-4            	    2799	     48708 ns/op	1345.49 MB/s	  499433 B/op	      54 allocs/op
+BenchmarkLR19Native/wide/WarmWhole-4          	       2	  92076288 ns/op	 449.03 MB/s	85800448 B/op	    7978 allocs/op
+PASS
+
+# native-nonmemo-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR19Native/small/Cold4K-4  	     768	    587588 ns/op	   6.97 MB/s	  449089 B/op	      65 allocs/op
+BenchmarkLR19Native/small/Warm4K-4  	    2023	     84116 ns/op	  48.69 MB/s	  434656 B/op	      40 allocs/op
+BenchmarkLR19Native/small/Warm64K-4 	    1380	     97674 ns/op	 670.97 MB/s	  491003 B/op	      46 allocs/op
+BenchmarkLR19Native/small/WarmWhole-4         	      50	   2807352 ns/op	 414.73 MB/s	 2605867 B/op	     240 allocs/op
+BenchmarkLR19Native/wide/Cold4K-4             	     932	    146929 ns/op	  27.88 MB/s	  463353 B/op	      57 allocs/op
+BenchmarkLR19Native/wide/Warm4K-4             	    4478	     33632 ns/op	 121.79 MB/s	  426632 B/op	      44 allocs/op
+BenchmarkLR19Native/wide/Warm64K-4            	    3141	     51737 ns/op	1266.71 MB/s	  499248 B/op	      54 allocs/op
+BenchmarkLR19Native/wide/WarmWhole-4          	       2	 221802352 ns/op	 186.40 MB/s	85800440 B/op	    7978 allocs/op
+PASS
+
+# native-nonmemo-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR19Native/small/Cold4K-4  	     780	    198201 ns/op	  20.67 MB/s	  446711 B/op	      65 allocs/op
+BenchmarkLR19Native/small/Warm4K-4  	    1694	     89025 ns/op	  46.01 MB/s	  435758 B/op	      40 allocs/op
+BenchmarkLR19Native/small/Warm64K-4 	    1375	    116060 ns/op	 564.67 MB/s	  489427 B/op	      46 allocs/op
+BenchmarkLR19Native/small/WarmWhole-4         	      42	   3511108 ns/op	 331.60 MB/s	 2595056 B/op	     240 allocs/op
+BenchmarkLR19Native/wide/Cold4K-4             	     918	    160707 ns/op	  25.49 MB/s	  463268 B/op	      57 allocs/op
+BenchmarkLR19Native/wide/Warm4K-4             	    3919	     38830 ns/op	 105.49 MB/s	  426910 B/op	      44 allocs/op
+BenchmarkLR19Native/wide/Warm64K-4            	    2786	     54110 ns/op	1211.16 MB/s	  499268 B/op	      54 allocs/op
+BenchmarkLR19Native/wide/WarmWhole-4          	       1	 129301345 ns/op	 319.76 MB/s	85800448 B/op	    7978 allocs/op
+PASS
+
+# native-nonmemo-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR19Native/small/Cold4K-4  	     478	    257802 ns/op	  15.89 MB/s	  443474 B/op	      65 allocs/op
+BenchmarkLR19Native/small/Warm4K-4  	    1832	     84084 ns/op	  48.71 MB/s	  435698 B/op	      40 allocs/op
+BenchmarkLR19Native/small/Warm64K-4 	    1394	     97295 ns/op	 673.58 MB/s	  490657 B/op	      46 allocs/op
+BenchmarkLR19Native/small/WarmWhole-4         	      48	   2692508 ns/op	 432.42 MB/s	 2595033 B/op	     240 allocs/op
+BenchmarkLR19Native/wide/Cold4K-4             	     830	    155947 ns/op	  26.27 MB/s	  463197 B/op	      57 allocs/op
+BenchmarkLR19Native/wide/Warm4K-4             	    4471	     33972 ns/op	 120.57 MB/s	  426764 B/op	      44 allocs/op
+BenchmarkLR19Native/wide/Warm64K-4            	    2972	     49561 ns/op	1322.32 MB/s	  499145 B/op	      54 allocs/op
+BenchmarkLR19Native/wide/WarmWhole-4          	       1	 282950806 ns/op	 146.12 MB/s	85800448 B/op	    7978 allocs/op
+PASS
+
+# native-nonmemo-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR19Native/small/Cold4K-4  	     790	    164782 ns/op	  24.86 MB/s	  444158 B/op	      65 allocs/op
+BenchmarkLR19Native/small/Warm4K-4  	    1801	     80264 ns/op	  51.03 MB/s	  436110 B/op	      40 allocs/op
+BenchmarkLR19Native/small/Warm64K-4 	    1160	    120622 ns/op	 543.32 MB/s	  492623 B/op	      46 allocs/op
+BenchmarkLR19Native/small/WarmWhole-4         	      42	   2914961 ns/op	 399.42 MB/s	 2601479 B/op	     240 allocs/op
+BenchmarkLR19Native/wide/Cold4K-4             	     782	    153534 ns/op	  26.68 MB/s	  463286 B/op	      57 allocs/op
+BenchmarkLR19Native/wide/Warm4K-4             	    4322	     36400 ns/op	 112.53 MB/s	  426826 B/op	      44 allocs/op
+BenchmarkLR19Native/wide/Warm64K-4            	    2719	     55247 ns/op	1186.23 MB/s	  499210 B/op	      54 allocs/op
+BenchmarkLR19Native/wide/WarmWhole-4          	       2	 185657578 ns/op	 222.70 MB/s	85800440 B/op	    7978 allocs/op
+PASS
