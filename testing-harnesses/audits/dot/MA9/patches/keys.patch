@@ -1,0 +1,14 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..7d7f5f6 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -17843,7 +17843,8 @@ func nsValidatePage(b, first, next []byte) error {
+ 	}
+ 	want := uint64(binary.LittleEndian.Uint32(b[len(b)-8:]))
+ 	nr := len(p.restarts) / 4
+-	var key, prev []byte
++	var scratch, last [96]byte
++	key, prev := scratch[:0], last[:0]
+ 	rows := 0
+ 	for pos := 0; pos < len(p.rows); rows++ {
+ 		if rows%nsRestartEvery == 0 {

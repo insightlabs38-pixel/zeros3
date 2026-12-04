@@ -1,0 +1,22 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..4352de9 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -17656,16 +17656,7 @@ func (t *nsTable) pageFor(key string) int {
+ }
+ 
+ func nsCmpBS(b []byte, s string) int {
+-	n := min(len(b), len(s))
+-	for i := 0; i < n; i++ {
+-		if b[i] != s[i] {
+-			if b[i] < s[i] {
+-				return -1
+-			}
+-			return 1
+-		}
+-	}
+-	return cmp.Compare(len(b), len(s))
++	return bytes.Compare(b, []byte(s))
+ }
+ 
+ func (t *nsTable) page(i int) ([]byte, error) {

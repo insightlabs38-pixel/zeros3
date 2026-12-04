@@ -1,0 +1,46 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..4485a2f 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -16987,6 +16987,31 @@ func nsCheckpointDefault() bool { return os.Getenv("ZEROS3_NAMESPACE_CHECKPOINT"
+ // openGCPercent is the collector's GOGC while a store is opened.
+ const openGCPercent = 400
+ 
++// GOGC is process-wide. Overlapping opens share one elevation and only
++// the final one restores the caller's previous setting.
++var openGCState struct {
++	sync.Mutex
++	inFlight, previous int
++}
++
++func beginOpenGC() {
++	openGCState.Lock()
++	if openGCState.inFlight == 0 {
++		openGCState.previous = debug.SetGCPercent(openGCPercent)
++	}
++	openGCState.inFlight++
++	openGCState.Unlock()
++}
++
++func endOpenGC() {
++	openGCState.Lock()
++	openGCState.inFlight--
++	if openGCState.inFlight == 0 {
++		debug.SetGCPercent(openGCState.previous)
++	}
++	openGCState.Unlock()
++}
++
+ func openStore(root string, ownSegments, useCheckpoint bool) (*Store, error) {
+ 	return openStoreWith(root, ownSegments, useCheckpoint, false)
+ }
+@@ -17116,7 +17141,8 @@ func openStoreLocked(root string, ownSegments, useCheckpoint, locatorCache, loca
+ 	// Replay builds the namespace: nearly everything it allocates stays live, so
+ 	// collecting often only rescans a growing heap. Collect less often while the
+ 	// namespace is built; the heap cannot outgrow what replay allocates in total.
+-	defer debug.SetGCPercent(debug.SetGCPercent(openGCPercent))
++	beginOpenGC()
++	defer endOpenGC()
+ 	// The namespace is folded in while the journal is read: no record list is kept.
+ 	s.replayIn = &strIntern{m: map[string]string{}}
+ 	opts := journalOpenOpts{readOnly: !ownSegments, apply: s.applyRecord, witness: s.checkpointWitness,

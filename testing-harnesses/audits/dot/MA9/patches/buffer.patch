@@ -1,0 +1,17 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..175ead0 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -16136,7 +16136,11 @@ var journalProbeBudget int64 = 256 << 20
+ // validate, describing it in Damage. err is only for I/O failures. Reads never
+ // allocate more than the range holds.
+ func scanJournalRange(f io.ReaderAt, start, end int64, previous uint64, keep bool, apply func(journalRecord) error) (sc journalScan, applyErr, err error) {
+-	r := bufio.NewReaderSize(io.NewSectionReader(f, start, end-start), journalReadBuffer)
++	if start == end {
++		return journalScan{ValidEnd: start, LastSeq: previous, LastStart: -1, Size: end}, nil, nil
++	}
++	nread := int(max(16, min(int64(journalReadBuffer), end-start)))
++	r := bufio.NewReaderSize(io.NewSectionReader(f, start, end-start), nread)
+ 	offset, lastSeq := start, previous
+ 	sc.Size = end
+ 	var hdr [journalHeaderSize]byte

@@ -1,0 +1,5 @@
+=== RUN   TestMA9OverlappingOpensRestoreGOGC
+    ma9_opengc_test.go:91: both started=400 second still active=123 after both complete=400
+    ma9_opengc_test.go:96: expected 400/400/123, got 400/123/400
+--- FAIL: TestMA9OverlappingOpensRestoreGOGC (0.00s)
+FAIL

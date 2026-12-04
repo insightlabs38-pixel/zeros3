@@ -1,0 +1,43 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..0eb5f55 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -16184,19 +16184,28 @@ func scanJournalRange(f io.ReaderAt, start, end int64, previous uint64, keep boo
+ 		if frameEnd := offset + journalHeaderSize + int64(plen) + 4; frameEnd > end {
+ 			return stop(journalCauseShortFrame, true, fmt.Sprintf("journal: incomplete frame at offset %d: declared length %d needs %d bytes, %d present", offset, plen, frameEnd-offset, end-offset))
+ 		}
+-		var rest []byte
+-		if keep {
+-			rest = make([]byte, int(plen)+4)
++		var rest, payload []byte
++		need := int(plen) + 4
++		if !keep && r.Buffered() >= need {
++			// These calls neither refill the reader nor overwrite its storage.
++			// The callback may borrow this row, never later buffered bytes.
++			rest, _ = r.Peek(need)
++			_, _ = r.Discard(need)
++			payload = rest[:plen:plen]
+ 		} else {
+-			if cap(scratch) < int(plen)+4 {
+-				scratch = make([]byte, max(int(plen)+4, 2*cap(scratch)))
++			if keep {
++				rest = make([]byte, need)
++			} else {
++				if cap(scratch) < need {
++					scratch = make([]byte, max(need, 2*cap(scratch)))
++				}
++				rest = scratch[:need]
+ 			}
+-			rest = scratch[:int(plen)+4]
+-		}
+-		if _, rerr := io.ReadFull(r, rest); rerr != nil {
+-			return sc, nil, fmt.Errorf("journal: read failed at offset %d: %w", offset+journalHeaderSize, rerr)
++			if _, rerr := io.ReadFull(r, rest); rerr != nil {
++				return sc, nil, fmt.Errorf("journal: read failed at offset %d: %w", offset+journalHeaderSize, rerr)
++			}
++			payload = rest[:plen]
+ 		}
+-		payload := rest[:plen]
+ 		crc := crc32.Update(crc32.Checksum(hdr[:], castagnoliTable), castagnoliTable, payload)
+ 		if crc != binary.BigEndian.Uint32(rest[plen:]) {
+ 			return stop(journalCauseCRC, false, fmt.Sprintf("journal: corrupt at offset %d: crc mismatch (seq=%d)", offset, seq))
