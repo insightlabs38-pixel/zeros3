@@ -1,0 +1,3 @@
+# LR16: native journal replay and checkpoint economics
+
+Compare bounded redo scheduling, checkpoint coverage and replay acceleration against current journal/authority handling, not an empty design. Start with native stock paths and distinguish journal inspection, startup/replay and checkpoint loading. Hold exact log/CRC, sequence, transaction order and resulting namespace constant. No new trusted cursor, checksum downgrade, public service, or modified engine defaults. Prefer multiple recent primary works and reproduce any promising finding across journal shapes, costs and repeatable exactness controls.
