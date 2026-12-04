@@ -52,3 +52,17 @@
   Auth*, Rep*, Loc*): 441 tests, 400 pass, 41 policy skips, 0 fail. `validate.sh fast` PASS.
 - Mutants: revert MA30-001, MA30-002, piece-buffer sizing, any-SHA record reuse: each fails a DF36 test.
 - `707a5a48` FROZEN.md before the holdout measurement.
+- Holdout (FROZEN.md rules, applied once; raw/holdout-rules.txt, hold-engine-ab.txt, hold-panel.jsonl.gz):
+  R1 PASS (both signed panels exact, verify -deep clean on 28 lanes). R2 FAIL: h-ver-opt 4 KiB CPU 0.13x, alloc
+  0.04x; h-bin-opt 0.98x / 0.79x (its contents are XD delta frames, re-decoded per request). R3 FAIL as written on 8
+  cells, all of 1-6 us reads or small-n whole reads; aggregate 0.934x PASS. R4 FAIL as written: range4k-cold 1.09x,
+  range64k-cold 1.07x, range64k-warm 1.06x summed CPU; remote GETs and bytes identical in every workload.
+- Post-holdout investigation (labeled, not a re-test of the rules):
+  - h-src-hot whole 4.33x: 40-read cell where one 600 KB allocation dominates; at 400 reads candidate <= incumbent
+    (both orders). Not a regression.
+  - R4: rerunning the worst cells alternated with the incumbent first gave candidate 1.18x
+    (raw/posthold-order-incfirst.jsonl); with the candidate first the incumbent is the slower one in 7 of 8 cells
+    (raw/posthold-order-candfirst.jsonl). The gap follows position in the pair, not the engine; no DF36 change
+    touches the cold/remote CDC range path except the faster digest decode.
+  - h-bin-opt attribution (raw/attribution.txt): handed off as IDEAS I0 rather than built after the holdout.
+- `d34588c5` sources frozen (engine d3a40751..., DF36 tests 81a111bd...). Fuzz receipts raw/fuzz.txt.

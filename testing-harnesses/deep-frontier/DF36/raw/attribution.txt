@@ -8,3 +8,6 @@ engine-only warm 4 KiB range, CPU/read and allocation (TestDF36RangeProfile, 200
 cold whole read (esb-elf, 10 MB): lzrcDecode+rcDec 94% of CPU, 45 MB/s/core; ts-js cold 9 MB 100 ms CPU.
 remote (20 ms, 200 Mbit/s) incumbent, ts-js: range4k-cold 300 reads -> 64 GETs 1.36 MB; clustered4k 256 -> 26 GETs
   0.51 MB; whole-cold 9 MB -> 7 GETs 1.44 MB; hist-range4k 147 GETs 3.13 MB. npmA range4k 74 GETs 1.26 MB.
+# post-holdout (labeled): h-bin-opt warm 4 KiB range, candidate engine, 1500 reads
+  authDeltaBody.loadFrame -> xdDecodeFrameWith 54% of CPU, 75% of allocation (454 MB / 1500 reads); authExecState.exec
+  27% (base reads, inflate). Each request decodes the covering frame program again: frames live in the request context.
