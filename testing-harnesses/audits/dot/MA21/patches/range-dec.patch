@@ -1,0 +1,53 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -40396,6 +40396,23 @@
+ // that parses fine but shares no bytes with the object (e.g. start at or
+ // past size, or a zero-length suffix) reports ok=true, satisfiable=false,
+ // which the caller must answer with 416.
++// parseRangeDecimal skips general radix handling for short unsigned
++// decimal values and falls back for signed or full-width inputs.
++func parseRangeDecimal(s string) (int64, error) {
++	if 0 < len(s) && len(s) <= 18 {
++		var n int64
++		for i := range len(s) {
++			b := s[i] - '0'
++			if b > 9 {
++				return strconv.ParseInt(s, 10, 64)
++			}
++			n = n*10 + int64(b)
++		}
++		return n, nil
++	}
++	return strconv.ParseInt(s, 10, 64)
++}
++
+ func parseRangeSpec(header string, size int64) (rng byteRange, ok, satisfiable bool) {
+ 	const prefix = "bytes="
+ 	if !strings.HasPrefix(header, prefix) {
+@@ -40413,7 +40430,7 @@
+ 
+ 	if startStr == "" {
+ 		// Suffix range: "bytes=-N" means the last N bytes.
+-		n, err := strconv.ParseInt(endStr, 10, 64)
++		n, err := parseRangeDecimal(endStr)
+ 		if err != nil || n < 0 {
+ 			return byteRange{}, false, false
+ 		}
+@@ -40427,7 +40444,7 @@
+ 		return byteRange{start: start, end: size - 1}, true, true
+ 	}
+ 
+-	start, err := strconv.ParseInt(startStr, 10, 64)
++	start, err := parseRangeDecimal(startStr)
+ 	if err != nil || start < 0 {
+ 		return byteRange{}, false, false
+ 	}
+@@ -40437,7 +40454,7 @@
+ 	if endStr == "" {
+ 		return byteRange{start: start, end: size - 1}, true, true
+ 	}
+-	end, err := strconv.ParseInt(endStr, 10, 64)
++	end, err := parseRangeDecimal(endStr)
+ 	if err != nil || end < start {
+ 		return byteRange{}, false, false
+ 	}

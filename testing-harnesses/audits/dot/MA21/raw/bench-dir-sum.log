@@ -1,0 +1,100 @@
+
+### dir.0.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21Status/64/refs=false-4         	    7815	     15555 ns/op	    4594 B/op	      89 allocs/op
+BenchmarkMA21Status/64/refs=true-4          	    1696	     71866 ns/op	   22422 B/op	     202 allocs/op
+BenchmarkMA21Status/2048/refs=false-4       	     475	    293045 ns/op	  110240 B/op	    2194 allocs/op
+BenchmarkMA21Status/2048/refs=true-4        	      33	   3377700 ns/op	  700453 B/op	    5723 allocs/op
+PASS
+
+### dir.1.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21Status/64/refs=false-4         	    6909	     18332 ns/op	    4592 B/op	      89 allocs/op
+BenchmarkMA21Status/64/refs=true-4          	    1656	     78815 ns/op	   22451 B/op	     202 allocs/op
+BenchmarkMA21Status/2048/refs=false-4       	     405	    341455 ns/op	  110334 B/op	    2194 allocs/op
+BenchmarkMA21Status/2048/refs=true-4        	      38	   2925352 ns/op	  699876 B/op	    5722 allocs/op
+PASS
+
+### dir.2.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21Status/64/refs=false-4         	    8617	     13049 ns/op	    4588 B/op	      89 allocs/op
+BenchmarkMA21Status/64/refs=true-4          	    1780	     69507 ns/op	   22438 B/op	     202 allocs/op
+BenchmarkMA21Status/2048/refs=false-4       	     433	    279731 ns/op	  110195 B/op	    2194 allocs/op
+BenchmarkMA21Status/2048/refs=true-4        	      51	   2401199 ns/op	  699746 B/op	    5721 allocs/op
+PASS
+
+### dir.3.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21Status/64/refs=false-4         	    9380	     31839 ns/op	    4593 B/op	      89 allocs/op
+BenchmarkMA21Status/64/refs=true-4          	     951	    142935 ns/op	   22420 B/op	     202 allocs/op
+BenchmarkMA21Status/2048/refs=false-4       	      60	   2231386 ns/op	  110329 B/op	    2194 allocs/op
+BenchmarkMA21Status/2048/refs=true-4        	       8	  15723256 ns/op	  701596 B/op	    5723 allocs/op
+PASS
+
+### dir.4.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21Status/64/refs=false-4         	    1562	     64996 ns/op	    4599 B/op	      89 allocs/op
+BenchmarkMA21Status/64/refs=true-4          	    1567	     76908 ns/op	   22425 B/op	     202 allocs/op
+BenchmarkMA21Status/2048/refs=false-4       	     397	    259851 ns/op	  110211 B/op	    2194 allocs/op
+BenchmarkMA21Status/2048/refs=true-4        	      60	   1972290 ns/op	  700087 B/op	    5722 allocs/op
+PASS
+
+### sum.0.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21Status/64/refs=false-4         	    6188	     19880 ns/op	    8694 B/op	     153 allocs/op
+BenchmarkMA21Status/64/refs=true-4          	    1776	     82087 ns/op	   26540 B/op	     266 allocs/op
+BenchmarkMA21Status/2048/refs=false-4       	     284	    454062 ns/op	  270811 B/op	    4127 allocs/op
+BenchmarkMA21Status/2048/refs=true-4        	      30	   4179851 ns/op	  860266 B/op	    7656 allocs/op
+PASS
+
+### sum.1.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21Status/64/refs=false-4         	    4908	     23514 ns/op	    8693 B/op	     153 allocs/op
+BenchmarkMA21Status/64/refs=true-4          	    1425	     84311 ns/op	   26525 B/op	     266 allocs/op
+BenchmarkMA21Status/2048/refs=false-4       	     244	    448632 ns/op	  270893 B/op	    4127 allocs/op
+BenchmarkMA21Status/2048/refs=true-4        	      44	   3728045 ns/op	  860499 B/op	    7655 allocs/op
+PASS
+
+### sum.2.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21Status/64/refs=false-4         	    7602	     25922 ns/op	    8691 B/op	     153 allocs/op
+BenchmarkMA21Status/64/refs=true-4          	     799	    217597 ns/op	   26523 B/op	     266 allocs/op
+BenchmarkMA21Status/2048/refs=false-4       	      92	   1283204 ns/op	  270858 B/op	    4127 allocs/op
+BenchmarkMA21Status/2048/refs=true-4        	      13	   7927339 ns/op	  862151 B/op	    7657 allocs/op
+PASS
+
+### sum.3.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21Status/64/refs=false-4         	    5358	     18760 ns/op	    8697 B/op	     153 allocs/op
+BenchmarkMA21Status/64/refs=true-4          	    1704	     66709 ns/op	   26520 B/op	     266 allocs/op
+BenchmarkMA21Status/2048/refs=false-4       	     262	    439695 ns/op	  270805 B/op	    4127 allocs/op
+BenchmarkMA21Status/2048/refs=true-4        	      42	   2957481 ns/op	  861063 B/op	    7656 allocs/op
+PASS
+
+### sum.4.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21Status/64/refs=false-4         	    7476	     15681 ns/op	    8697 B/op	     153 allocs/op
+BenchmarkMA21Status/64/refs=true-4          	    2126	     63347 ns/op	   26529 B/op	     266 allocs/op
+BenchmarkMA21Status/2048/refs=false-4       	     360	    366647 ns/op	  270792 B/op	    4127 allocs/op
+BenchmarkMA21Status/2048/refs=true-4        	      49	   2261468 ns/op	  860672 B/op	    7655 allocs/op
+PASS

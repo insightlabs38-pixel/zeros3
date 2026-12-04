@@ -132,6 +132,38 @@ if 'small-wait' in modes:
 		contains = func(sum [32]byte) bool { return want[sum] }
 	}''')
     patch(fn,'return want[record.sum]','return contains(record.sum)')
+if 'small-wait-direct' in modes:
+    fn='func (f *nativeStreamFlights) await'
+    patch(fn,'''want := make(map[[32]byte]bool, len(sums))
+	for _, sum := range sums {
+		want[sum] = true
+	}
+	var waits []chan struct{}
+	for done, records := range f.active {
+		if slices.ContainsFunc(records, func(record nativeStreamRecord) bool { return want[record.sum] }) {
+			waits = append(waits, done)
+		}
+	}''','''var waits []chan struct{}
+	if len(sums) <= 4 {
+		for done, records := range f.active {
+			for _, record := range records {
+				if slices.Contains(sums, record.sum) {
+					waits = append(waits, done)
+					break
+				}
+			}
+		}
+	} else {
+		want := make(map[[32]byte]bool, len(sums))
+		for _, sum := range sums {
+			want[sum] = true
+		}
+		for done, records := range f.active {
+			if slices.ContainsFunc(records, func(record nativeStreamRecord) bool { return want[record.sum] }) {
+				waits = append(waits, done)
+			}
+		}
+	}''')
 if 'batch-query' in modes:
     fn='func (srv *Server) handleNativeBatch'
     patch(fn,'query := url.Values{"bucket": {item.Bucket}, "key": {item.Key}, "retained-version": {item.RetainedVersion}}\n\t\t\tvar captured nativeBatchWriter\n\t\t\tsrv.handleSyncDescribeObject(&captured, &http.Request{URL: &url.URL{RawQuery: query.Encode()}})',

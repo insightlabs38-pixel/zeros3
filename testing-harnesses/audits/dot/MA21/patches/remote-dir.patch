@@ -1,0 +1,48 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -40254,19 +40254,38 @@
+ 		objectBytes += n
+ 	}
+ 	res.DeadMemberBytes = max(objectBytes-res.RemoteBytes, 0)
+-	if ents, err := os.ReadDir(tierPackDir(s.root, tierCold)); err == nil {
+-		for _, e := range ents {
+-			if strings.HasSuffix(e.Name(), remoteRetiredSuffix) {
+-				res.Retired++
+-			}
+-		}
+-	}
++	res.Retired = countRemoteRetired(tierPackDir(s.root, tierCold))
+ 	if rs, err := remoteStoreFor(s.root); err == nil {
+ 		res.Stats = rs.snapshot()
+ 	}
+ 	return res
+ }
+ 
++// countRemoteRetired does not need sorted entries or FileInfos. Like
++// os.ReadDir's caller before, a failed listing contributes no count.
++func countRemoteRetired(path string) int {
++	f, err := os.Open(path)
++	if err != nil {
++		return 0
++	}
++	defer f.Close()
++	count := 0
++	for {
++		names, err := f.Readdirnames(128)
++		for _, name := range names {
++			if strings.HasSuffix(name, remoteRetiredSuffix) {
++				count++
++			}
++		}
++		if err == io.EOF {
++			return count
++		}
++		if err != nil {
++			return 0
++		}
++	}
++}
++
+ const (
+ 	hookRemoteBeforeUpload   = "remote-before-upload"
+ 	hookRemoteAfterUpload    = "remote-after-upload"

@@ -1,0 +1,5 @@
+benchmark	base_ns	alt_ns	paired_median_pct	pair_min_pct	pair_max_pct	base_B	alt_B	base_allocs	alt_allocs
+BenchmarkMA21Status/64/refs=false	16889.0	19880.0	15.974	-7.153	40.735	8693.0	8694.0	153.0	153.0
+BenchmarkMA21Status/64/refs=true	69575.0	82087.0	12.693	-4.119	188.575	26524.0	26525.0	266.0	266.0
+BenchmarkMA21Status/2048/refs=false	333066.0	448632.0	35.112	10.006	200.222	270852.0	270811.0	4127.0	4127.0
+BenchmarkMA21Status/2048/refs=true	2333746.0	3728045.0	55.459	14.131	193.607	860599.0	860672.0	7655.0	7656.0

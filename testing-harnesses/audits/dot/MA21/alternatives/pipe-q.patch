@@ -1,0 +1,14 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -40905,7 +40905,10 @@
+ 				}
+ 				return nil, io.EOF
+ 			}
+-			p.cur, p.queue, p.curK = p.queue[0], p.queue[1:], 0
++			p.cur, p.curK = p.queue[0], 0
++			n := copy(p.queue, p.queue[1:])
++			p.queue[n] = nil
++			p.queue = p.queue[:n]
+ 			<-p.cur.done
+ 		}
+ 		if p.curK >= p.cur.n {

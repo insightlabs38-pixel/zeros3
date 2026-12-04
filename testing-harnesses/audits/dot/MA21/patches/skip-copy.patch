@@ -1,0 +1,24 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -40605,7 +40605,11 @@
+ 	if k := sh.throttle.Load(); k > 0 && sh.sightings.Add(1)&(1<<k-1) != 0 {
+ 		return // admission is throttled: this repeat sighting is not the one that is copied
+ 	}
+-	cp := bytes.Clone(data)
++	cost := int64(len(data)) + 128
++	var cp []byte
++	if cost <= sh.cap {
++		cp = bytes.Clone(data)
++	}
+ 	sh.mu.Lock()
+ 	if epoch != c.epoch.Load() {
+ 		sh.mu.Unlock()
+@@ -40616,7 +40620,7 @@
+ 		sh.mu.Unlock()
+ 		return
+ 	}
+-	ev, stored, _, _ := sh.insertLocked(*sum, cp, int64(len(cp))+128, sh.gen)
++	ev, stored, _, _ := sh.insertLocked(*sum, cp, cost, sh.gen)
+ 	sh.mu.Unlock()
+ 	sh.evictions.Add(ev)
+ 	if stored && sh.admits.Add(1)-sh.snapAdmits.Load() >= chunkAdaptAdmits {

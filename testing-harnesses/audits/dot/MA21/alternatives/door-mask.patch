@@ -1,0 +1,20 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -40575,7 +40575,7 @@
+ 	}
+ 	sh := c.shard(sum)
+ 	fp := binary.LittleEndian.Uint64(sum[8:16]) | 1
+-	slot := &sh.door[(fp>>5)%uint64(len(sh.door))]
++	slot := &sh.door[(fp>>5)&uint64(len(sh.door)-1)]
+ 	if slot.Load() == fp {
+ 		return true
+ 	}
+@@ -40591,7 +40591,7 @@
+ 	}
+ 	sh := c.shard(sum)
+ 	fp := binary.LittleEndian.Uint64(sum[8:16]) | 1
+-	slot := &sh.door[(fp>>5)%uint64(len(sh.door))]
++	slot := &sh.door[(fp>>5)&uint64(len(sh.door)-1)]
+ 	if slot.Load() != fp {
+ 		slot.Store(fp)
+ 		return

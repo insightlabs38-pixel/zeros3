@@ -1,0 +1,80 @@
+
+### queue.0.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21Pipe/archive=false-4         	      28	   3830847 ns/op	2189.75 MB/s	  492632 B/op	     149 allocs/op
+BenchmarkMA21Pipe/archive=true-4          	      40	   2765152 ns/op	3033.68 MB/s	  341823 B/op	     142 allocs/op
+PASS
+
+### queue.1.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21Pipe/archive=false-4         	      31	   3613739 ns/op	2321.31 MB/s	  446990 B/op	     147 allocs/op
+BenchmarkMA21Pipe/archive=true-4          	      31	   3484925 ns/op	2407.11 MB/s	  479071 B/op	     142 allocs/op
+PASS
+
+### queue.2.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21Pipe/archive=false-4         	      31	   3971048 ns/op	2112.44 MB/s	  447118 B/op	     148 allocs/op
+BenchmarkMA21Pipe/archive=true-4          	      31	   3889565 ns/op	2156.69 MB/s	  479441 B/op	     144 allocs/op
+PASS
+
+### queue.3.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21Pipe/archive=false-4         	      38	   3050477 ns/op	2749.93 MB/s	  368953 B/op	     148 allocs/op
+BenchmarkMA21Pipe/archive=true-4          	      43	   2819394 ns/op	2975.32 MB/s	  349160 B/op	     141 allocs/op
+PASS
+
+### queue.4.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21Pipe/archive=false-4         	      32	   3310133 ns/op	2534.22 MB/s	  433681 B/op	     147 allocs/op
+BenchmarkMA21Pipe/archive=true-4          	      37	   3111780 ns/op	2695.75 MB/s	  368068 B/op	     141 allocs/op
+PASS
+
+### single.0.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21Pipe/archive=false-4         	      36	   3308931 ns/op	2535.14 MB/s	  388060 B/op	     146 allocs/op
+BenchmarkMA21Pipe/archive=true-4          	      31	   3699304 ns/op	2267.61 MB/s	  437392 B/op	     142 allocs/op
+PASS
+
+### single.1.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21Pipe/archive=false-4         	      22	  13939875 ns/op	 601.77 MB/s	  620378 B/op	     149 allocs/op
+BenchmarkMA21Pipe/archive=true-4          	      15	  16957400 ns/op	 494.69 MB/s	  888388 B/op	     143 allocs/op
+PASS
+
+### single.2.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21Pipe/archive=false-4         	      27	   4033626 ns/op	2079.67 MB/s	  510541 B/op	     148 allocs/op
+BenchmarkMA21Pipe/archive=true-4          	      38	   2968938 ns/op	2825.45 MB/s	  393819 B/op	     141 allocs/op
+PASS
+
+### single.3.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21Pipe/archive=false-4         	      36	   3191375 ns/op	2628.52 MB/s	  388558 B/op	     147 allocs/op
+BenchmarkMA21Pipe/archive=true-4          	      37	   3201419 ns/op	2620.27 MB/s	  404269 B/op	     141 allocs/op
+PASS
+
+### single.4.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21Pipe/archive=false-4         	      37	   3160729 ns/op	2654.01 MB/s	  378516 B/op	     146 allocs/op
+BenchmarkMA21Pipe/archive=true-4          	      36	   3284489 ns/op	2554.00 MB/s	  415147 B/op	     144 allocs/op
+PASS

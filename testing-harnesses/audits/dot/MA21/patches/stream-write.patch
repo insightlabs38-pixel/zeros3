@@ -1,0 +1,23 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -41838,7 +41838,9 @@
+ }
+ 
+ func encodeNativeStreamPlan(records []nativeStreamRecord) (head, end []byte, decoded int64) {
+-	head = make([]byte, nativeStreamHeader+len(records)*nativeStreamRecordSize)
++	n := nativeStreamHeader + len(records)*nativeStreamRecordSize
++	buf := make([]byte, n+nativeStreamEnd)
++	head, end = buf[:n:n], buf[n:]
+ 	copy(head, "ZSV3")
+ 	binary.LittleEndian.PutUint32(head[8:], uint32(len(records)))
+ 	decoded = int64(len(head) + nativeStreamEnd)
+@@ -41851,7 +41853,8 @@
+ 		decoded += int64(record.wire)
+ 	}
+ 	digest := sha256.Sum256(head)
+-	end = append([]byte("ZEND"), digest[:]...)
++	copy(end, "ZEND")
++	copy(end[4:], digest[:])
+ 	return head, end, decoded
+ }
+ 

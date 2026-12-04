@@ -1,0 +1,50 @@
+
+### wait-wait-direct.0.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21Flight/1-4 	   12954	     18757 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Flight/4-4 	    9134	     29109 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Flight/32-4         	    4820	     46349 ns/op	    2344 B/op	       3 allocs/op
+BenchmarkMA21Flight/128-4        	    4969	     54317 ns/op	    9512 B/op	       3 allocs/op
+PASS
+
+### wait-wait-direct.1.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21Flight/1-4 	    8808	     25305 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Flight/4-4 	    8680	     29421 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Flight/32-4         	    5107	     45235 ns/op	    2344 B/op	       3 allocs/op
+BenchmarkMA21Flight/128-4        	    4581	     51098 ns/op	    9512 B/op	       3 allocs/op
+PASS
+
+### wait-wait-direct.2.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21Flight/1-4 	   12892	     18411 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Flight/4-4 	    9370	     33946 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Flight/32-4         	    4994	     48100 ns/op	    2344 B/op	       3 allocs/op
+BenchmarkMA21Flight/128-4        	    4839	     50107 ns/op	    9513 B/op	       3 allocs/op
+PASS
+
+### wait-wait-direct.3.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21Flight/1-4 	   10000	     20896 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Flight/4-4 	    8113	     28581 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Flight/32-4         	    5692	     41007 ns/op	    2344 B/op	       3 allocs/op
+BenchmarkMA21Flight/128-4        	    5652	     47173 ns/op	    9512 B/op	       3 allocs/op
+PASS
+
+### wait-wait-direct.4.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21Flight/1-4 	   13278	     18004 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Flight/4-4 	    8444	     30301 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Flight/32-4         	    5248	     42423 ns/op	    2344 B/op	       3 allocs/op
+BenchmarkMA21Flight/128-4        	    4676	     92392 ns/op	    9512 B/op	       3 allocs/op
+PASS

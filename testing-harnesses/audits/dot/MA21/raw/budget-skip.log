@@ -1,0 +1,90 @@
+
+### budget-skip.0.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21Budget/1MiB/48KiB-4         	  292986	       255.0 ns/op	    1195 B/op	       0 allocs/op
+BenchmarkMA21Budget/1MiB/64KiB-4         	 2690816	        32.84 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Budget/1MiB/128KiB-4        	 2151723	        35.92 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Budget/1MiB/256KiB-4        	 2105569	        38.17 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Budget/8MiB/48KiB-4         	     176	    437463 ns/op	   49360 B/op	       2 allocs/op
+BenchmarkMA21Budget/8MiB/64KiB-4         	   58874	      1204 ns/op	    3781 B/op	       0 allocs/op
+BenchmarkMA21Budget/8MiB/128KiB-4        	  129220	       554.3 ns/op	    4576 B/op	       0 allocs/op
+BenchmarkMA21Budget/8MiB/256KiB-4        	   27178	      2715 ns/op	   28020 B/op	       0 allocs/op
+BenchmarkMA21Budget/32MiB/48KiB-4        	  515798	       138.3 ns/op	     511 B/op	       0 allocs/op
+BenchmarkMA21Budget/32MiB/64KiB-4        	  642120	       114.9 ns/op	     797 B/op	       0 allocs/op
+BenchmarkMA21Budget/32MiB/128KiB-4       	  252394	       300.7 ns/op	    2918 B/op	       0 allocs/op
+BenchmarkMA21Budget/32MiB/256KiB-4       	   38764	      1907 ns/op	   20978 B/op	       0 allocs/op
+PASS
+
+### budget-skip.1.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21Budget/1MiB/48KiB-4         	  259002	       303.8 ns/op	    1251 B/op	       0 allocs/op
+BenchmarkMA21Budget/1MiB/64KiB-4         	 3427830	        25.16 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Budget/1MiB/128KiB-4        	 2631691	        27.59 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Budget/1MiB/256KiB-4        	 3347559	        24.85 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Budget/8MiB/48KiB-4         	  602967	       129.5 ns/op	     864 B/op	       0 allocs/op
+BenchmarkMA21Budget/8MiB/64KiB-4         	  522549	       147.0 ns/op	    1241 B/op	       0 allocs/op
+BenchmarkMA21Budget/8MiB/128KiB-4        	  184165	       380.9 ns/op	    3796 B/op	       0 allocs/op
+BenchmarkMA21Budget/8MiB/256KiB-4        	   19281	      3744 ns/op	   36110 B/op	       0 allocs/op
+BenchmarkMA21Budget/32MiB/48KiB-4        	  830545	        85.59 ns/op	     419 B/op	       0 allocs/op
+BenchmarkMA21Budget/32MiB/64KiB-4        	  755911	       104.4 ns/op	     757 B/op	       0 allocs/op
+BenchmarkMA21Budget/32MiB/128KiB-4       	  214990	       328.4 ns/op	    3152 B/op	       0 allocs/op
+BenchmarkMA21Budget/32MiB/256KiB-4       	   42937	      1689 ns/op	   19324 B/op	       0 allocs/op
+PASS
+
+### budget-skip.2.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21Budget/1MiB/48KiB-4         	   95012	       738.2 ns/op	    2092 B/op	       0 allocs/op
+BenchmarkMA21Budget/1MiB/64KiB-4         	 3244863	        25.23 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Budget/1MiB/128KiB-4        	 3172701	        25.41 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Budget/1MiB/256KiB-4        	 1786785	        40.07 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Budget/8MiB/48KiB-4         	  491527	       153.7 ns/op	     911 B/op	       0 allocs/op
+BenchmarkMA21Budget/8MiB/64KiB-4         	  456385	       178.4 ns/op	    1287 B/op	       0 allocs/op
+BenchmarkMA21Budget/8MiB/128KiB-4        	  172881	       433.0 ns/op	    3915 B/op	       0 allocs/op
+BenchmarkMA21Budget/8MiB/256KiB-4        	   15000	      4701 ns/op	   43462 B/op	       0 allocs/op
+BenchmarkMA21Budget/32MiB/48KiB-4        	  661068	       114.6 ns/op	     458 B/op	       0 allocs/op
+BenchmarkMA21Budget/32MiB/64KiB-4        	  610465	       125.8 ns/op	     811 B/op	       0 allocs/op
+BenchmarkMA21Budget/32MiB/128KiB-4       	  187258	       736.0 ns/op	    3383 B/op	       0 allocs/op
+BenchmarkMA21Budget/32MiB/256KiB-4       	     100	   2853919 ns/op	  262313 B/op	       2 allocs/op
+PASS
+
+### budget-skip.3.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21Budget/1MiB/48KiB-4         	    8028	      8757 ns/op	   12571 B/op	       0 allocs/op
+BenchmarkMA21Budget/1MiB/64KiB-4         	 3566199	        25.05 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Budget/1MiB/128KiB-4        	 2979804	        27.81 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Budget/1MiB/256KiB-4        	 2672091	        28.90 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Budget/8MiB/48KiB-4         	   50679	      1392 ns/op	    3148 B/op	       0 allocs/op
+BenchmarkMA21Budget/8MiB/64KiB-4         	  312997	       254.0 ns/op	    1456 B/op	       0 allocs/op
+BenchmarkMA21Budget/8MiB/128KiB-4        	   73766	       968.5 ns/op	    6536 B/op	       0 allocs/op
+BenchmarkMA21Budget/8MiB/256KiB-4        	   14324	      5189 ns/op	   44817 B/op	       0 allocs/op
+BenchmarkMA21Budget/32MiB/48KiB-4        	  744717	       100.7 ns/op	     436 B/op	       0 allocs/op
+BenchmarkMA21Budget/32MiB/64KiB-4        	  773730	        93.89 ns/op	     752 B/op	       0 allocs/op
+BenchmarkMA21Budget/32MiB/128KiB-4       	  281473	       252.9 ns/op	    2780 B/op	       0 allocs/op
+BenchmarkMA21Budget/32MiB/256KiB-4       	   47098	      1626 ns/op	   17951 B/op	       0 allocs/op
+PASS
+
+### budget-skip.4.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21Budget/1MiB/48KiB-4         	  404469	       195.2 ns/op	    1076 B/op	       0 allocs/op
+BenchmarkMA21Budget/1MiB/64KiB-4         	 2996338	        26.41 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Budget/1MiB/128KiB-4        	 3259734	        27.12 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Budget/1MiB/256KiB-4        	 3683016	        23.38 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Budget/8MiB/48KiB-4         	  632362	       114.9 ns/op	     854 B/op	       0 allocs/op
+BenchmarkMA21Budget/8MiB/64KiB-4         	  453438	       167.7 ns/op	    1290 B/op	       0 allocs/op
+BenchmarkMA21Budget/8MiB/128KiB-4        	  112642	       622.5 ns/op	    4960 B/op	       0 allocs/op
+BenchmarkMA21Budget/8MiB/256KiB-4        	   14377	      4898 ns/op	   44689 B/op	       0 allocs/op
+BenchmarkMA21Budget/32MiB/48KiB-4        	  729460	       101.0 ns/op	     440 B/op	       0 allocs/op
+BenchmarkMA21Budget/32MiB/64KiB-4        	  666849	       115.2 ns/op	     787 B/op	       0 allocs/op
+BenchmarkMA21Budget/32MiB/128KiB-4       	  185504	       395.8 ns/op	    3400 B/op	       0 allocs/op
+BenchmarkMA21Budget/32MiB/256KiB-4       	   23366	      3051 ns/op	   30583 B/op	       0 allocs/op
+PASS

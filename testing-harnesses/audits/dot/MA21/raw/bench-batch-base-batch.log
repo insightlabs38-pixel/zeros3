@@ -1,0 +1,90 @@
+
+### batch-base.0.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21BatchDescribe/1-4 	    6420	     15510 ns/op	   12943 B/op	      82 allocs/op
+BenchmarkMA21BatchDescribe/32-4         	     145	    730359 ns/op	  175425 B/op	    1462 allocs/op
+BenchmarkMA21BatchDescribe/256-4        	      19	   5138575 ns/op	 1282410 B/op	   11352 allocs/op
+PASS
+
+### batch-base.1.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21BatchDescribe/1-4 	    6782	     13585 ns/op	   12942 B/op	      82 allocs/op
+BenchmarkMA21BatchDescribe/32-4         	     530	    213336 ns/op	  175363 B/op	    1462 allocs/op
+BenchmarkMA21BatchDescribe/256-4        	      69	   1500030 ns/op	 1281625 B/op	   11349 allocs/op
+PASS
+
+### batch-base.2.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21BatchDescribe/1-4 	    7032	     14793 ns/op	   12942 B/op	      82 allocs/op
+BenchmarkMA21BatchDescribe/32-4         	     547	    197809 ns/op	  175423 B/op	    1462 allocs/op
+BenchmarkMA21BatchDescribe/256-4        	      57	   1600287 ns/op	 1281212 B/op	   11348 allocs/op
+PASS
+
+### batch-base.3.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21BatchDescribe/1-4 	    9216	     12023 ns/op	   12946 B/op	      82 allocs/op
+BenchmarkMA21BatchDescribe/32-4         	     313	    547144 ns/op	  175282 B/op	    1462 allocs/op
+BenchmarkMA21BatchDescribe/256-4        	       9	  13214279 ns/op	 1283221 B/op	   11355 allocs/op
+PASS
+
+### batch-base.4.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21BatchDescribe/1-4 	    2517	     39587 ns/op	   12938 B/op	      82 allocs/op
+BenchmarkMA21BatchDescribe/32-4         	     225	    406614 ns/op	  175218 B/op	    1462 allocs/op
+BenchmarkMA21BatchDescribe/256-4        	      69	   1538749 ns/op	 1280973 B/op	   11348 allocs/op
+PASS
+
+### batch.0.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21BatchDescribe/1-4 	    1708	    116040 ns/op	   10645 B/op	      48 allocs/op
+BenchmarkMA21BatchDescribe/32-4         	     704	    144298 ns/op	  111407 B/op	     459 allocs/op
+BenchmarkMA21BatchDescribe/256-4        	     144	    756650 ns/op	  769746 B/op	    3320 allocs/op
+PASS
+
+### batch.1.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21BatchDescribe/1-4 	    8553	     13518 ns/op	   10624 B/op	      48 allocs/op
+BenchmarkMA21BatchDescribe/32-4         	     921	    118725 ns/op	  111393 B/op	     459 allocs/op
+BenchmarkMA21BatchDescribe/256-4        	     140	    765927 ns/op	  769833 B/op	    3320 allocs/op
+PASS
+
+### batch.2.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21BatchDescribe/1-4 	    9967	     10658 ns/op	   10628 B/op	      48 allocs/op
+BenchmarkMA21BatchDescribe/32-4         	    1077	    110860 ns/op	  111369 B/op	     459 allocs/op
+BenchmarkMA21BatchDescribe/256-4        	     129	    821799 ns/op	  769964 B/op	    3321 allocs/op
+PASS
+
+### batch.3.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21BatchDescribe/1-4 	   10179	     10341 ns/op	   10625 B/op	      48 allocs/op
+BenchmarkMA21BatchDescribe/32-4         	     919	    116353 ns/op	  111373 B/op	     459 allocs/op
+BenchmarkMA21BatchDescribe/256-4        	     144	    777430 ns/op	  769912 B/op	    3320 allocs/op
+PASS
+
+### batch.4.bench
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21BatchDescribe/1-4 	    8919	     10142 ns/op	   10627 B/op	      48 allocs/op
+BenchmarkMA21BatchDescribe/32-4         	    1046	    102778 ns/op	  111357 B/op	     459 allocs/op
+BenchmarkMA21BatchDescribe/256-4        	     148	    713272 ns/op	  769808 B/op	    3320 allocs/op
+PASS

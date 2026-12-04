@@ -1,0 +1,21 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -40175,7 +40175,8 @@
+ 			Initiated string `xml:"Initiated"`
+ 		} `xml:"Upload"`
+ 	}
+-	q := url.Values{"uploads": {""}, "prefix": {rs.fullKey("")}}
++	root := rs.keyRoot()
++	q := url.Values{"uploads": {""}, "prefix": {root}}
+ 	u := strings.TrimRight(rs.cfg.Endpoint, "/") + "/" + rs.cfg.Bucket + "?" + q.Encode()
+ 	supported := true
+ 	err := rs.do(context.Background(), "list uploads", http.MethodGet, u, nil, nil, func(resp *http.Response) error {
+@@ -40195,7 +40196,7 @@
+ 	n := 0
+ 	for _, up := range out.Uploads {
+ 		t, err := time.Parse(time.RFC3339, up.Initiated)
+-		key, mine := strings.CutPrefix(up.Key, rs.keyRoot())
++		key, mine := strings.CutPrefix(up.Key, root)
+ 		if err != nil || !mine || time.Since(t) < grace || !remoteObjectKeyOK(key) {
+ 			continue
+ 		}

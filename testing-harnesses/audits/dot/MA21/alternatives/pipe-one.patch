@@ -1,0 +1,59 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -40751,14 +40751,17 @@
+ }
+ 
+ type pipeTask struct {
+-	first, n int        // chunks [first, first+n)
+-	sums     [][32]byte // run records; nil for a single chunk read through casRead
+-	locs     []packLoc  // parallel to sums
+-	bytes    int64      // logical bytes
+-	done     chan struct{}
+-	pr       *packRunReader // owns data's backing buffers until released
+-	data     [][]byte
+-	errs     []error
++	first, n    int        // chunks [first, first+n)
++	sums        [][32]byte // run records; nil for a single chunk read through casRead
++	locs        []packLoc  // parallel to sums
++	bytes       int64      // logical bytes
++	done        chan struct{}
++	pr          *packRunReader // owns data's backing buffers until released
++	data        [][]byte
++	errs        []error
++	singleData  []byte
++	singleErr   error
++	singleReady bool
+ }
+ 
+ type pipeReader struct {
+@@ -40834,8 +40837,6 @@
+ 		if sums, locs, ok := pl.planOnly(i, p.m.sum(i), start); ok {
+ 			pl.prefetchRemote(i)
+ 			t.sums, t.locs, t.n = sums, locs, len(sums)
+-		} else {
+-			t.sums = [][32]byte{p.m.sum(i)}
+ 		}
+ 		for k := 0; k < t.n; k++ {
+ 			t.bytes += p.m.length(i + k)
+@@ -40864,8 +40865,8 @@
+ 	default:
+ 	}
+ 	if t.locs == nil {
+-		data, err := p.s.casRead(t.sums[0])
+-		t.data, t.errs = [][]byte{data}, []error{err}
++		t.singleData, t.singleErr = p.s.casRead(p.m.sum(t.first))
++		t.singleReady = true
+ 		return
+ 	}
+ 	pr := newPackRunReader(p.plan.pr.st, p.s.packTrace, &p.s.fds)
+@@ -40919,7 +40920,9 @@
+ 		sum := p.cur.sums[k]
+ 		var data []byte
+ 		var err error
+-		if k < len(p.cur.data) {
++		if p.cur.locs == nil && p.cur.singleReady {
++			data, err = p.cur.singleData, p.cur.singleErr
++		} else if k < len(p.cur.data) {
+ 			data, err = p.cur.data[k], p.cur.errs[k]
+ 		} else {
+ 			err = errors.New("read canceled")

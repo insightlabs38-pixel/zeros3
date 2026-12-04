@@ -1,0 +1,150 @@
+
+### confirm-base.0.bench
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21Range/common-4 	 4833318	        35.73 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Range/extended-4         	 2963392	        47.97 ns/op	      18 B/op	       0 allocs/op
+BenchmarkMA21Status/64/refs=false-4   	    8721	     17694 ns/op	    8697 B/op	     153 allocs/op
+BenchmarkMA21Status/64/refs=true-4    	    2170	     72349 ns/op	   26529 B/op	     266 allocs/op
+BenchmarkMA21Status/2048/refs=false-4 	     396	    443223 ns/op	  270779 B/op	    4127 allocs/op
+BenchmarkMA21Status/2048/refs=true-4  	      64	   3057474 ns/op	  860126 B/op	    7655 allocs/op
+BenchmarkMA21Uploads/8-4              	    3150	    106442 ns/op	   23153 B/op	     423 allocs/op
+BenchmarkMA21Uploads/512-4            	      62	   3030821 ns/op	 1021739 B/op	   19593 allocs/op
+BenchmarkMA21Door/32MiB-4             	53295535	         3.101 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Door/512MiB-4            	45203528	         3.145 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Offer/2048-4             	 2435650	        68.27 ns/op	      28 B/op	       0 allocs/op
+BenchmarkMA21Offer/32768-4            	   22707	      7028 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA21Offer/131072-4           	    7056	     30769 ns/op	  131072 B/op	       1 allocs/op
+BenchmarkMA21StreamPlan/1-4           	  772263	       193.1 ns/op	     116 B/op	       3 allocs/op
+BenchmarkMA21StreamPlan/16-4          	  147664	      1119 ns/op	     820 B/op	       3 allocs/op
+BenchmarkMA21StreamPlan/128-4         	   24854	      6813 ns/op	    6196 B/op	       3 allocs/op
+BenchmarkMA21StreamPlan/512-4         	    5437	     28055 ns/op	   24628 B/op	       3 allocs/op
+BenchmarkMA21Flight/1-4               	    4962	     33920 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Flight/4-4               	    4767	     38285 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Flight/32-4              	    3164	     51186 ns/op	    2344 B/op	       3 allocs/op
+BenchmarkMA21Flight/128-4             	    3538	     50495 ns/op	    9512 B/op	       3 allocs/op
+BenchmarkMA21Pipe/archive=false-4     	      45	   3666383 ns/op	2287.98 MB/s	  314991 B/op	     145 allocs/op
+BenchmarkMA21Pipe/archive=true-4      	      52	   3122717 ns/op	2686.31 MB/s	  265717 B/op	     140 allocs/op
+PASS
+
+### confirm-base.1.bench
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21Range/common-4 	 6011198	        27.22 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Range/extended-4         	 3665275	        45.05 ns/op	      18 B/op	       0 allocs/op
+BenchmarkMA21Status/64/refs=false-4   	   10183	     18169 ns/op	    8693 B/op	     153 allocs/op
+BenchmarkMA21Status/64/refs=true-4    	    2283	     69568 ns/op	   26529 B/op	     266 allocs/op
+BenchmarkMA21Status/2048/refs=false-4 	     536	    306219 ns/op	  270831 B/op	    4127 allocs/op
+BenchmarkMA21Status/2048/refs=true-4  	      78	   2095415 ns/op	  860420 B/op	    7655 allocs/op
+BenchmarkMA21Uploads/8-4              	    2797	     52543 ns/op	   23155 B/op	     423 allocs/op
+BenchmarkMA21Uploads/512-4            	      57	   2871725 ns/op	 1021643 B/op	   19592 allocs/op
+BenchmarkMA21Door/32MiB-4             	50395242	         3.119 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Door/512MiB-4            	51777158	         2.997 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Offer/2048-4             	 3929005	        39.92 ns/op	      27 B/op	       0 allocs/op
+BenchmarkMA21Offer/32768-4            	   23656	      6921 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA21Offer/131072-4           	    5770	     28860 ns/op	  131072 B/op	       1 allocs/op
+BenchmarkMA21StreamPlan/1-4           	  912528	       227.6 ns/op	     116 B/op	       3 allocs/op
+BenchmarkMA21StreamPlan/16-4          	  108080	      1317 ns/op	     820 B/op	       3 allocs/op
+BenchmarkMA21StreamPlan/128-4         	   21433	      7368 ns/op	    6196 B/op	       3 allocs/op
+BenchmarkMA21StreamPlan/512-4         	    5206	     33635 ns/op	   24628 B/op	       3 allocs/op
+BenchmarkMA21Flight/1-4               	    4416	     36479 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Flight/4-4               	    4976	     35313 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Flight/32-4              	    4156	     45208 ns/op	    2344 B/op	       3 allocs/op
+BenchmarkMA21Flight/128-4             	    3211	     66504 ns/op	    9512 B/op	       3 allocs/op
+BenchmarkMA21Pipe/archive=false-4     	      39	   3971649 ns/op	2112.12 MB/s	  359765 B/op	     145 allocs/op
+BenchmarkMA21Pipe/archive=true-4      	      56	   2871123 ns/op	2921.71 MB/s	  271557 B/op	     142 allocs/op
+PASS
+
+### confirm-base.2.bench
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21Range/common-4 	 6500890	        25.92 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Range/extended-4         	 3556772	        42.33 ns/op	      18 B/op	       0 allocs/op
+BenchmarkMA21Status/64/refs=false-4   	   10000	     15878 ns/op	    8697 B/op	     153 allocs/op
+BenchmarkMA21Status/64/refs=true-4    	    2464	     65744 ns/op	   26539 B/op	     266 allocs/op
+BenchmarkMA21Status/2048/refs=false-4 	     468	    449556 ns/op	  270788 B/op	    4127 allocs/op
+BenchmarkMA21Status/2048/refs=true-4  	      58	   2802928 ns/op	  860799 B/op	    7655 allocs/op
+BenchmarkMA21Uploads/8-4              	    3627	     56379 ns/op	   23153 B/op	     423 allocs/op
+BenchmarkMA21Uploads/512-4            	      90	   2409799 ns/op	 1021672 B/op	   19593 allocs/op
+BenchmarkMA21Door/32MiB-4             	58367563	         3.337 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Door/512MiB-4            	41977593	         3.530 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Offer/2048-4             	 4438207	        39.04 ns/op	      27 B/op	       0 allocs/op
+BenchmarkMA21Offer/32768-4            	   12666	     12182 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA21Offer/131072-4           	    4652	     30751 ns/op	  131072 B/op	       1 allocs/op
+BenchmarkMA21StreamPlan/1-4           	  826945	       233.7 ns/op	     116 B/op	       3 allocs/op
+BenchmarkMA21StreamPlan/16-4          	  150939	      1259 ns/op	     820 B/op	       3 allocs/op
+BenchmarkMA21StreamPlan/128-4         	   22384	      7648 ns/op	    6196 B/op	       3 allocs/op
+BenchmarkMA21StreamPlan/512-4         	    7572	     29664 ns/op	   24628 B/op	       3 allocs/op
+BenchmarkMA21Flight/1-4               	    4837	     39961 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Flight/4-4               	    4684	     39229 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Flight/32-4              	    4182	     44077 ns/op	    2344 B/op	       3 allocs/op
+BenchmarkMA21Flight/128-4             	    3568	     64128 ns/op	    9512 B/op	       3 allocs/op
+BenchmarkMA21Pipe/archive=false-4     	      50	   3099506 ns/op	2706.43 MB/s	  285685 B/op	     145 allocs/op
+BenchmarkMA21Pipe/archive=true-4      	      60	   2786085 ns/op	3010.89 MB/s	  254085 B/op	     141 allocs/op
+PASS
+
+### confirm-base.3.bench
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21Range/common-4 	 5479822	        29.21 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Range/extended-4         	 3251625	        49.55 ns/op	      18 B/op	       0 allocs/op
+BenchmarkMA21Status/64/refs=false-4   	   10000	     16041 ns/op	    8693 B/op	     153 allocs/op
+BenchmarkMA21Status/64/refs=true-4    	    2667	     77905 ns/op	   26525 B/op	     266 allocs/op
+BenchmarkMA21Status/2048/refs=false-4 	     332	    431052 ns/op	  270779 B/op	    4127 allocs/op
+BenchmarkMA21Status/2048/refs=true-4  	      44	   3511577 ns/op	  860259 B/op	    7655 allocs/op
+BenchmarkMA21Uploads/8-4              	    2932	     57468 ns/op	   23155 B/op	     423 allocs/op
+BenchmarkMA21Uploads/512-4            	      62	   2395491 ns/op	 1021671 B/op	   19593 allocs/op
+BenchmarkMA21Door/32MiB-4             	48484497	         3.047 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Door/512MiB-4            	47618102	         2.983 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Offer/2048-4             	 4318359	        32.62 ns/op	      27 B/op	       0 allocs/op
+BenchmarkMA21Offer/32768-4            	   22522	      8051 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA21Offer/131072-4           	    4387	     54831 ns/op	  131072 B/op	       1 allocs/op
+BenchmarkMA21StreamPlan/1-4           	  823611	       199.6 ns/op	     116 B/op	       3 allocs/op
+BenchmarkMA21StreamPlan/16-4          	  193346	      1043 ns/op	     820 B/op	       3 allocs/op
+BenchmarkMA21StreamPlan/128-4         	   26482	      6469 ns/op	    6196 B/op	       3 allocs/op
+BenchmarkMA21StreamPlan/512-4         	    6819	     28183 ns/op	   24628 B/op	       3 allocs/op
+BenchmarkMA21Flight/1-4               	    4682	     37184 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Flight/4-4               	    4686	     35196 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Flight/32-4              	    3807	     42834 ns/op	    2344 B/op	       3 allocs/op
+BenchmarkMA21Flight/128-4             	    3373	     48726 ns/op	    9512 B/op	       3 allocs/op
+BenchmarkMA21Pipe/archive=false-4     	      48	   3298568 ns/op	2543.10 MB/s	  296582 B/op	     144 allocs/op
+BenchmarkMA21Pipe/archive=true-4      	      56	   2960706 ns/op	2833.31 MB/s	  247839 B/op	     141 allocs/op
+PASS
+
+### confirm-base.4.bench
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA21Range/common-4 	 5108499	        27.76 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Range/extended-4         	 2420944	        63.63 ns/op	      18 B/op	       0 allocs/op
+BenchmarkMA21Status/64/refs=false-4   	    9750	     16375 ns/op	    8692 B/op	     153 allocs/op
+BenchmarkMA21Status/64/refs=true-4    	    2800	     63448 ns/op	   25669 B/op	     266 allocs/op
+BenchmarkMA21Status/2048/refs=false-4 	     517	    319867 ns/op	  270779 B/op	    4127 allocs/op
+BenchmarkMA21Status/2048/refs=true-4  	      64	   2419976 ns/op	  860187 B/op	    7655 allocs/op
+BenchmarkMA21Uploads/8-4              	    3728	     56634 ns/op	   23154 B/op	     423 allocs/op
+BenchmarkMA21Uploads/512-4            	      86	   3244948 ns/op	 1021696 B/op	   19593 allocs/op
+BenchmarkMA21Door/32MiB-4             	46499694	         3.365 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Door/512MiB-4            	52455248	         3.173 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Offer/2048-4             	 3603775	        44.02 ns/op	      27 B/op	       0 allocs/op
+BenchmarkMA21Offer/32768-4            	   21661	      8357 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA21Offer/131072-4           	    4208	     57840 ns/op	  131072 B/op	       1 allocs/op
+BenchmarkMA21StreamPlan/1-4           	  275688	       581.3 ns/op	     116 B/op	       3 allocs/op
+BenchmarkMA21StreamPlan/16-4          	  117247	      1287 ns/op	     820 B/op	       3 allocs/op
+BenchmarkMA21StreamPlan/128-4         	   20389	      7747 ns/op	    6196 B/op	       3 allocs/op
+BenchmarkMA21StreamPlan/512-4         	    7581	     32808 ns/op	   24628 B/op	       3 allocs/op
+BenchmarkMA21Flight/1-4               	    4689	     37531 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Flight/4-4               	    4794	     34836 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA21Flight/32-4              	    3555	     46417 ns/op	    2344 B/op	       3 allocs/op
+BenchmarkMA21Flight/128-4             	    3271	     51078 ns/op	    9512 B/op	       3 allocs/op
+BenchmarkMA21Pipe/archive=false-4     	      36	   4208197 ns/op	1993.39 MB/s	  387707 B/op	     145 allocs/op
+BenchmarkMA21Pipe/archive=true-4      	      56	   2865735 ns/op	2927.21 MB/s	  247868 B/op	     141 allocs/op
+PASS

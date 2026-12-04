@@ -1,0 +1,218 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -40254,19 +40254,38 @@
+ 		objectBytes += n
+ 	}
+ 	res.DeadMemberBytes = max(objectBytes-res.RemoteBytes, 0)
+-	if ents, err := os.ReadDir(tierPackDir(s.root, tierCold)); err == nil {
+-		for _, e := range ents {
+-			if strings.HasSuffix(e.Name(), remoteRetiredSuffix) {
+-				res.Retired++
+-			}
+-		}
+-	}
++	res.Retired = countRemoteRetired(tierPackDir(s.root, tierCold))
+ 	if rs, err := remoteStoreFor(s.root); err == nil {
+ 		res.Stats = rs.snapshot()
+ 	}
+ 	return res
+ }
+ 
++// countRemoteRetired does not need sorted entries or FileInfos. Like
++// os.ReadDir's caller before, a failed listing contributes no count.
++func countRemoteRetired(path string) int {
++	f, err := os.Open(path)
++	if err != nil {
++		return 0
++	}
++	defer f.Close()
++	count := 0
++	for {
++		names, err := f.Readdirnames(128)
++		for _, name := range names {
++			if strings.HasSuffix(name, remoteRetiredSuffix) {
++				count++
++			}
++		}
++		if err == io.EOF {
++			return count
++		}
++		if err != nil {
++			return 0
++		}
++	}
++}
++
+ const (
+ 	hookRemoteBeforeUpload   = "remote-before-upload"
+ 	hookRemoteAfterUpload    = "remote-after-upload"
+@@ -40396,6 +40415,23 @@
+ // that parses fine but shares no bytes with the object (e.g. start at or
+ // past size, or a zero-length suffix) reports ok=true, satisfiable=false,
+ // which the caller must answer with 416.
++// parseRangeDecimal skips general radix handling for short unsigned
++// decimal values and falls back for signed or full-width inputs.
++func parseRangeDecimal(s string) (int64, error) {
++	if 0 < len(s) && len(s) <= 18 {
++		var n int64
++		for i := range len(s) {
++			b := s[i] - '0'
++			if b > 9 {
++				return strconv.ParseInt(s, 10, 64)
++			}
++			n = n*10 + int64(b)
++		}
++		return n, nil
++	}
++	return strconv.ParseInt(s, 10, 64)
++}
++
+ func parseRangeSpec(header string, size int64) (rng byteRange, ok, satisfiable bool) {
+ 	const prefix = "bytes="
+ 	if !strings.HasPrefix(header, prefix) {
+@@ -40413,7 +40449,7 @@
+ 
+ 	if startStr == "" {
+ 		// Suffix range: "bytes=-N" means the last N bytes.
+-		n, err := strconv.ParseInt(endStr, 10, 64)
++		n, err := parseRangeDecimal(endStr)
+ 		if err != nil || n < 0 {
+ 			return byteRange{}, false, false
+ 		}
+@@ -40427,7 +40463,7 @@
+ 		return byteRange{start: start, end: size - 1}, true, true
+ 	}
+ 
+-	start, err := strconv.ParseInt(startStr, 10, 64)
++	start, err := parseRangeDecimal(startStr)
+ 	if err != nil || start < 0 {
+ 		return byteRange{}, false, false
+ 	}
+@@ -40437,7 +40473,7 @@
+ 	if endStr == "" {
+ 		return byteRange{start: start, end: size - 1}, true, true
+ 	}
+-	end, err := strconv.ParseInt(endStr, 10, 64)
++	end, err := parseRangeDecimal(endStr)
+ 	if err != nil || end < start {
+ 		return byteRange{}, false, false
+ 	}
+@@ -40605,7 +40641,11 @@
+ 	if k := sh.throttle.Load(); k > 0 && sh.sightings.Add(1)&(1<<k-1) != 0 {
+ 		return // admission is throttled: this repeat sighting is not the one that is copied
+ 	}
+-	cp := bytes.Clone(data)
++	cost := int64(len(data)) + 128
++	var cp []byte
++	if cost <= sh.cap {
++		cp = bytes.Clone(data)
++	}
+ 	sh.mu.Lock()
+ 	if epoch != c.epoch.Load() {
+ 		sh.mu.Unlock()
+@@ -40616,7 +40656,7 @@
+ 		sh.mu.Unlock()
+ 		return
+ 	}
+-	ev, stored, _, _ := sh.insertLocked(*sum, cp, int64(len(cp))+128, sh.gen)
++	ev, stored, _, _ := sh.insertLocked(*sum, cp, cost, sh.gen)
+ 	sh.mu.Unlock()
+ 	sh.evictions.Add(ev)
+ 	if stored && sh.admits.Add(1)-sh.snapAdmits.Load() >= chunkAdaptAdmits {
+@@ -41698,9 +41738,8 @@
+ 			if r.Context().Err() != nil {
+ 				return
+ 			}
+-			query := url.Values{"bucket": {item.Bucket}, "key": {item.Key}, "retained-version": {item.RetainedVersion}}
+ 			var captured nativeBatchWriter
+-			srv.handleSyncDescribeObject(&captured, &http.Request{URL: &url.URL{RawQuery: query.Encode()}})
++			srv.writeSyncObjectDescriptor(&captured, item.Bucket, item.Key, item.RetainedVersion, false, false)
+ 			budget -= len(captured.item.Body)
+ 			if budget < 0 {
+ 				writeSyncError(w, http.StatusRequestEntityTooLarge, "BatchTooLarge", "split this batch to fit the descriptor response limit")
+@@ -41811,14 +41850,25 @@
+ 		f.mu.Unlock()
+ 		return nil
+ 	}
+-	want := make(map[[32]byte]bool, len(sums))
+-	for _, sum := range sums {
+-		want[sum] = true
+-	}
+ 	var waits []chan struct{}
+-	for done, records := range f.active {
+-		if slices.ContainsFunc(records, func(record nativeStreamRecord) bool { return want[record.sum] }) {
+-			waits = append(waits, done)
++	if len(sums) <= 4 {
++		for done, records := range f.active {
++			for _, record := range records {
++				if slices.Contains(sums, record.sum) {
++					waits = append(waits, done)
++					break
++				}
++			}
++		}
++	} else {
++		want := make(map[[32]byte]bool, len(sums))
++		for _, sum := range sums {
++			want[sum] = true
++		}
++		for done, records := range f.active {
++			if slices.ContainsFunc(records, func(record nativeStreamRecord) bool { return want[record.sum] }) {
++				waits = append(waits, done)
++			}
+ 		}
+ 	}
+ 	f.mu.Unlock()
+@@ -41838,7 +41888,9 @@
+ }
+ 
+ func encodeNativeStreamPlan(records []nativeStreamRecord) (head, end []byte, decoded int64) {
+-	head = make([]byte, nativeStreamHeader+len(records)*nativeStreamRecordSize)
++	n := nativeStreamHeader + len(records)*nativeStreamRecordSize
++	buf := make([]byte, n+nativeStreamEnd)
++	head, end = buf[:n:n], buf[n:]
+ 	copy(head, "ZSV3")
+ 	binary.LittleEndian.PutUint32(head[8:], uint32(len(records)))
+ 	decoded = int64(len(head) + nativeStreamEnd)
+@@ -41851,7 +41903,8 @@
+ 		decoded += int64(record.wire)
+ 	}
+ 	digest := sha256.Sum256(head)
+-	end = append([]byte("ZEND"), digest[:]...)
++	copy(end, "ZEND")
++	copy(end[4:], digest[:])
+ 	return head, end, decoded
+ }
+ 
+@@ -42069,9 +42122,11 @@
+ // doc comment): a multi-GiB object legitimately has far more than 1024
+ // chunks, and that per-batch negotiate limit doesn't apply here.
+ func (srv *Server) handleSyncDescribeObject(w http.ResponseWriter, r *http.Request) {
+-	bucket := r.URL.Query().Get("bucket")
+-	key := r.URL.Query().Get("key")
+-	version := r.URL.Query().Get("retained-version")
++	q := r.URL.Query()
++	srv.writeSyncObjectDescriptor(w, q.Get("bucket"), q.Get("key"), q.Get("retained-version"), q.Get("closure") == "1", q.Get("closure-bases") == "1")
++}
++
++func (srv *Server) writeSyncObjectDescriptor(w http.ResponseWriter, bucket, key, version string, wantComponents, wantBases bool) {
+ 	if bucket == "" || key == "" {
+ 		writeSyncError(w, http.StatusBadRequest, "InvalidArgument", "bucket and key query parameters are required")
+ 		return
+@@ -42100,7 +42155,6 @@
+ 	}
+ 	var authoritative *authRecord
+ 	components := man.Chunks
+-	wantComponents := r.URL.Query().Get("closure") == "1"
+ 	if srv.store.authMay() {
+ 		if digest, err := decodeHexSHA256(man.ObjectSHA256); err == nil {
+ 			rec, err := srv.store.authLoad(digest)
+@@ -42113,7 +42167,7 @@
+ 		}
+ 	}
+ 	var bases []string
+-	if authoritative != nil && wantComponents && r.URL.Query().Get("closure-bases") == "1" {
++	if authoritative != nil && wantComponents && wantBases {
+ 		// The walk starts at this authenticated, named object. The request
+ 		// provides neither an arbitrary digest nor a store-wide query.
+ 		queue := slices.Clone(authoritative.Bases)

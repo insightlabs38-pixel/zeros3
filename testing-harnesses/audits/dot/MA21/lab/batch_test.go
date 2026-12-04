@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"testing"
 )
 
@@ -67,7 +68,21 @@ func TestMA21BatchMixedValues(t *testing.T) {
 			}
 		}
 	}
-	t.Logf("MA21 batch response status/ordered real values checked; wire SHA varies only with the native random manifest UUID")
+	// Replay stock's virtual HTTP request for each item against the exact
+	// same store/manifest IDs. This preserves already canonical JSON bytes,
+	// not just the decoded fields compared above.
+	wantWire := nativeBatchEnvelope[nativeBatchItem]{Version: nativeBatchVersion, Items: make([]nativeBatchItem, len(items))}
+	for i, item := range items {
+		query := url.Values{"bucket": {item.Bucket}, "key": {item.Key}, "retained-version": {item.RetainedVersion}}
+		var captured nativeBatchWriter
+		srv.handleSyncDescribeObject(&captured, &http.Request{URL: &url.URL{RawQuery: query.Encode()}})
+		wantWire.Items[i] = captured.item
+	}
+	wire, e := json.Marshal(wantWire)
+	if e != nil || !bytes.Equal(got.Body.Bytes(), wire) {
+		t.Fatalf("stock virtual requests produced different batch wire: %v", e)
+	}
+	t.Log("51 ordered responses and exact batch JSON bytes match stock virtual HTTP queries")
 }
 func BenchmarkMA21BatchDescribe(b *testing.B) {
 	for _, n := range []int{1, 32, 256} {

@@ -1,0 +1,19 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -40244,15 +40244,13 @@
+ 			res.RemotePacks++
+ 			res.RemoteBytes += p.size
+ 			res.StubBytes += allocatedBytes(p.path)
++			objectBytes += b.side.ObjectSize - objects[b.side.Key]
+ 			objects[b.side.Key] = b.side.ObjectSize
+ 		} else if p.tier == tierCold {
+ 			res.LocalCold++
+ 		}
+ 	}
+ 	res.RemoteObjects = len(objects)
+-	for _, n := range objects {
+-		objectBytes += n
+-	}
+ 	res.DeadMemberBytes = max(objectBytes-res.RemoteBytes, 0)
+ 	if ents, err := os.ReadDir(tierPackDir(s.root, tierCold)); err == nil {
+ 		for _, e := range ents {

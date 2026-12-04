@@ -1,0 +1,26 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -41811,13 +41811,19 @@
+ 		f.mu.Unlock()
+ 		return nil
+ 	}
+-	want := make(map[[32]byte]bool, len(sums))
+-	for _, sum := range sums {
+-		want[sum] = true
++	var contains func([32]byte) bool
++	if len(sums) <= 4 {
++		contains = func(sum [32]byte) bool { return slices.Contains(sums, sum) }
++	} else {
++		want := make(map[[32]byte]bool, len(sums))
++		for _, sum := range sums {
++			want[sum] = true
++		}
++		contains = func(sum [32]byte) bool { return want[sum] }
+ 	}
+ 	var waits []chan struct{}
+ 	for done, records := range f.active {
+-		if slices.ContainsFunc(records, func(record nativeStreamRecord) bool { return want[record.sum] }) {
++		if slices.ContainsFunc(records, func(record nativeStreamRecord) bool { return contains(record.sum) }) {
+ 			waits = append(waits, done)
+ 		}
+ 	}

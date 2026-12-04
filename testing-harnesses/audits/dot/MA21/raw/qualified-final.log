@@ -1,0 +1,139 @@
+=== RUN   TestMA21BatchMixedValues
+    batch_test.go:85: 51 ordered responses and exact batch JSON bytes match stock virtual HTTP queries
+--- PASS: TestMA21BatchMixedValues (0.00s)
+=== RUN   TestMA21RangeDecimalParity
+--- PASS: TestMA21RangeDecimalParity (0.00s)
+=== RUN   TestMA21StatusParity
+--- PASS: TestMA21StatusParity (0.01s)
+=== RUN   TestMA21UploadDryRun
+--- PASS: TestMA21UploadDryRun (0.00s)
+=== RUN   TestMA21OversizeCacheAccounting
+--- PASS: TestMA21OversizeCacheAccounting (0.00s)
+=== RUN   TestMA21FramingParity
+--- PASS: TestMA21FramingParity (0.00s)
+=== RUN   TestMA21FlightLifecycle
+--- PASS: TestMA21FlightLifecycle (0.00s)
+=== RUN   TestMA21Pipe
+--- PASS: TestMA21Pipe (0.07s)
+=== RUN   TestDF22RemoteOffloadReadRecallCollect
+    zeros3_df22_remote_test.go:148: offload: {DryRun:false KeptMetadata:1 Packs:16 Objects:10 Bundles:4 PackBytes:16925259 ObjectBytes:16926409 VerifyBytes:16926409 StubBytes:131072 PendingPacks:0 PendingBytes:0 Remote:{Gets:26 GetBytes:18080684 Puts:10 PutBytes:16926409 Heads:10 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:0.6120765213048655 LinkMBps:776.755695383037 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0}}
+--- PASS: TestDF22RemoteOffloadReadRecallCollect (1.30s)
+=== RUN   TestDF22RemoteRetireThroughGC
+    zeros3_df22_remote_test.go:480: gc: {Applied:true RecordGroups:<nil> CurrentRootCount:0 HistoricalRootCount:0 MultipartRootCount:0 SnapshotRootCount:0 LiveSetOK:true Issues:[] Damage: ChunksScanned:0 ChunksReachable:0 ChunksUnreachable:0 ManifestsScanned:0 ManifestsUnreachable:0 RepresentationOrphanRoots:0 RepresentationRootsDeleted:0 AuthorityOrphanBodies:0 AuthorityBodiesDeleted:0 ReachablePayloadBytes:0 ReclaimablePayloadBytes:0 ReclaimableDiskBytes:8717504 PackSummary:{PackCount:9 PackedChunkCount:143 PackFileBytes:8717504 PackedLiveManifestRecords:0 OpenSegments:0 OpenSegmentBytes:0 OpenSegmentRecords:0 PackedRawRecords:143 PackedCompressedRecs:0 PackedLogicalBytes:8703056 PackedStoredBytes:8703056 PackCompressionSaved:0 PackCompressionRatio:1 PackedLiveChunkCount:0 PackedLiveBytes:0 PackedLiveLogicalBytes:0 PackedDeadChunkCount:143 PackedDeadBytes:8703056 PacksFullyDead:9 PacksPartiallyDead:0 PackUtilization:0 PackWholeReclaimBytes:8717504 PackRepackReclaimBytes:0} ChunksDeleted:0 ManifestsDeleted:0 PacksDeleted:9 BytesDeleted:8717504}
+--- PASS: TestDF22RemoteRetireThroughGC (0.22s)
+=== RUN   TestDF22RemoteMultipartAndCredentials
+--- PASS: TestDF22RemoteMultipartAndCredentials (0.45s)
+=== RUN   TestDF23NativeRemoteSpans
+    zeros3_df23_codec_test.go:369: LZRC 4 KiB range: 26112 remote bytes per read
+--- PASS: TestDF23NativeRemoteSpans (1.93s)
+=== RUN   TestDF23RemoteSpanRaw
+    zeros3_df23_test.go:119: 4 KiB range: 28672 remote bytes per read with the read index, 88064 without
+--- PASS: TestDF23RemoteSpanRaw (0.18s)
+=== RUN   TestFB08NativeNamespaceThousandObjects
+=== RUN   TestFB08NativeNamespaceThousandObjects/shared-payload-true
+    zeros3_fb08_test.go:24: replicated 1000 objects and 1 unique records in 9 signed requests (1 streams); 1000 equivalent objects on rerun
+=== RUN   TestFB08NativeNamespaceThousandObjects/shared-payload-false
+    zeros3_fb08_test.go:24: replicated 1000 objects and 1000 unique records in 11 signed requests (2 streams); 1000 equivalent objects on rerun
+--- PASS: TestFB08NativeNamespaceThousandObjects (0.35s)
+    --- PASS: TestFB08NativeNamespaceThousandObjects/shared-payload-true (0.15s)
+    --- PASS: TestFB08NativeNamespaceThousandObjects/shared-payload-false (0.21s)
+=== RUN   TestFB08NativeNegotiationFallsBackToOldPeer
+--- PASS: TestFB08NativeNegotiationFallsBackToOldPeer (0.00s)
+=== RUN   TestFB08NativeResumeWaitsForMatchingStream
+--- PASS: TestFB08NativeResumeWaitsForMatchingStream (0.00s)
+=== RUN   TestFB08NativeWireSelection
+    zeros3_fb08_test.go:493: wire pair=0 case=text-slow raw_bytes=525669 selected_bytes=165488 raw_ms=422.121 selected_ms=142.747
+    zeros3_fb08_test.go:493: wire pair=0 case=entropy-slow raw_bytes=525669 selected_bytes=525669 raw_ms=457.855 selected_ms=454.306
+    zeros3_fb08_test.go:493: wire pair=0 case=text-fast raw_bytes=525669 selected_bytes=525669 raw_ms=17.262 selected_ms=6.670
+    zeros3_fb08_test.go:493: wire pair=1 case=text-slow raw_bytes=525669 selected_bytes=165488 raw_ms=422.286 selected_ms=150.058
+    zeros3_fb08_test.go:493: wire pair=1 case=entropy-slow raw_bytes=525669 selected_bytes=525669 raw_ms=421.993 selected_ms=423.979
+    zeros3_fb08_test.go:493: wire pair=1 case=text-fast raw_bytes=525669 selected_bytes=525669 raw_ms=2.356 selected_ms=3.182
+    zeros3_fb08_test.go:493: wire pair=2 case=text-slow raw_bytes=525669 selected_bytes=207969 raw_ms=442.303 selected_ms=196.237
+    zeros3_fb08_test.go:493: wire pair=2 case=entropy-slow raw_bytes=525669 selected_bytes=525669 raw_ms=423.310 selected_ms=427.016
+    zeros3_fb08_test.go:493: wire pair=2 case=text-fast raw_bytes=525669 selected_bytes=525669 raw_ms=4.977 selected_ms=3.503
+--- PASS: TestFB08NativeWireSelection (4.58s)
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout/loose/serial
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout/loose/pipelined
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout/loose/nocache
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout/segments-and-packs/serial
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout/segments-and-packs/pipelined
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout/segments-and-packs/nocache
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout/sealed/serial
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout/sealed/pipelined
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout/sealed/nocache
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout/compressed-pack/serial
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout/compressed-pack/pipelined
+=== RUN   TestP2_RangeReadsMatchReferenceOnEveryLayout/compressed-pack/nocache
+--- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout (24.81s)
+    --- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout/loose/serial (1.97s)
+    --- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout/loose/pipelined (1.54s)
+    --- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout/loose/nocache (3.67s)
+    --- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout/segments-and-packs/serial (1.02s)
+    --- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout/segments-and-packs/pipelined (2.09s)
+    --- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout/segments-and-packs/nocache (2.70s)
+    --- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout/sealed/serial (1.57s)
+    --- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout/sealed/pipelined (1.53s)
+    --- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout/sealed/nocache (3.15s)
+    --- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout/compressed-pack/serial (1.09s)
+    --- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout/compressed-pack/pipelined (1.77s)
+    --- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout/compressed-pack/nocache (2.72s)
+=== RUN   TestP2_ChunkCacheBoundedAndScanResistant
+--- PASS: TestP2_ChunkCacheBoundedAndScanResistant (0.00s)
+=== RUN   TestP2_PipeReaderCloseSemantics
+--- PASS: TestP2_PipeReaderCloseSemantics (0.09s)
+=== RUN   TestP2_ReadsDuringWritesSealsAndOverwrites
+--- PASS: TestP2_ReadsDuringWritesSealsAndOverwrites (0.03s)
+=== RUN   TestP2_PipeliningIsAdaptiveToActiveStreams
+--- PASS: TestP2_PipeliningIsAdaptiveToActiveStreams (0.05s)
+=== RUN   TestP2_ChunkCacheAdmissionAdaptsToTheWorkingSet
+--- PASS: TestP2_ChunkCacheAdmissionAdaptsToTheWorkingSet (0.14s)
+=== RUN   TestRange_VariousForms
+=== RUN   TestRange_VariousForms/one_byte_at_start
+=== RUN   TestRange_VariousForms/one_byte_in_middle
+=== RUN   TestRange_VariousForms/one_byte_at_end
+=== RUN   TestRange_VariousForms/explicit_start/end
+=== RUN   TestRange_VariousForms/open-ended_start
+=== RUN   TestRange_VariousForms/suffix_range
+=== RUN   TestRange_VariousForms/near_a_chunk_boundary_region
+=== RUN   TestRange_VariousForms/clamp_end_beyond_length
+=== RUN   TestRange_VariousForms/whole_object_as_an_explicit_range
+--- PASS: TestRange_VariousForms (0.01s)
+    --- PASS: TestRange_VariousForms/one_byte_at_start (0.00s)
+    --- PASS: TestRange_VariousForms/one_byte_in_middle (0.00s)
+    --- PASS: TestRange_VariousForms/one_byte_at_end (0.00s)
+    --- PASS: TestRange_VariousForms/explicit_start/end (0.00s)
+    --- PASS: TestRange_VariousForms/open-ended_start (0.00s)
+    --- PASS: TestRange_VariousForms/suffix_range (0.00s)
+    --- PASS: TestRange_VariousForms/near_a_chunk_boundary_region (0.00s)
+    --- PASS: TestRange_VariousForms/clamp_end_beyond_length (0.00s)
+    --- PASS: TestRange_VariousForms/whole_object_as_an_explicit_range (0.00s)
+=== RUN   TestRange_Unsatisfiable
+--- PASS: TestRange_Unsatisfiable (0.00s)
+=== RUN   TestRange_EmptyObjectUnsatisfiable
+--- PASS: TestRange_EmptyObjectUnsatisfiable (0.00s)
+=== RUN   TestRange_MalformedHeaderIgnoredServesFullObject
+--- PASS: TestRange_MalformedHeaderIgnoredServesFullObject (0.00s)
+=== RUN   TestRange_MultiRangeUnsupportedIgnoredServesFullObject
+--- PASS: TestRange_MultiRangeUnsupportedIgnoredServesFullObject (0.00s)
+=== RUN   TestRange_ReadsOnlyOverlappingChunks
+--- PASS: TestRange_ReadsOnlyOverlappingChunks (0.00s)
+=== RUN   TestSyncNegotiate_BatchSizeBoundary
+--- PASS: TestSyncNegotiate_BatchSizeBoundary (0.04s)
+=== RUN   TestSyncNegotiate_MultiBatchViaClient
+--- PASS: TestSyncNegotiate_MultiBatchViaClient (0.13s)
+=== RUN   TestPackRun_RangesMatchOrdinaryReads
+=== RUN   TestPackRun_RangesMatchOrdinaryReads/digest/compress=false
+=== RUN   TestPackRun_RangesMatchOrdinaryReads/digest/compress=true
+=== RUN   TestPackRun_RangesMatchOrdinaryReads/locality/compress=false
+=== RUN   TestPackRun_RangesMatchOrdinaryReads/locality/compress=true
+--- PASS: TestPackRun_RangesMatchOrdinaryReads (0.19s)
+    --- PASS: TestPackRun_RangesMatchOrdinaryReads/digest/compress=false (0.04s)
+    --- PASS: TestPackRun_RangesMatchOrdinaryReads/digest/compress=true (0.05s)
+    --- PASS: TestPackRun_RangesMatchOrdinaryReads/locality/compress=false (0.05s)
+    --- PASS: TestPackRun_RangesMatchOrdinaryReads/locality/compress=true (0.05s)
+=== RUN   TestPackRun_RangeFetchesOnlyNeededChunks
+--- PASS: TestPackRun_RangeFetchesOnlyNeededChunks (0.03s)
+=== RUN   TestPackRun_ConcurrentReadersAndHTTP
+--- PASS: TestPackRun_ConcurrentReadersAndHTTP (0.04s)
+PASS
