@@ -1,0 +1,7 @@
+# LR21: price Merkle ownership after pruning
+
+Primary source is tested DF37 d168103a8cfccac9ca1e5a5ae8bb4426bd7b6356. DF38 is only claimed at eccf1029; no later closed source yet. MA31 is complete and its isolated optional patches are not prerequisites.
+
+Question: For non-direct native hashes, when a long revision chain overflows its owning-section budget, does the default largest inherited section minimize total persisted bytes after actual retention? Compare exact closure-preserving smaller, overlap-aware or full sections without changing format, record payload, digest checks, or graph traversal. Distinguish allocation from raw/allocated CAS storage and count the entire reachable union, including stale nodes a retained section keeps alive. Exact native output/closed reconstruction and GC are mandatory.
+
+Start with a broad current primary literature search over versioned authenticated trees, snapshot retention, shared-content accounting and section construction. Read complete public copies, not abstracts alone. Investigate authentic repo history plus seeded behavior controls; separate a recent held-out history and freeze retention policies and candidate gates before running it. SHA-256 direct mode is a no-owning-sections control. DF17 survivor pricing, LR7 expiry bands, LR19 root representation and DF37 whole-store maintenance operate at different layers; check overlap before duplicating work.
