@@ -1,0 +1,15 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -63070,8 +63070,10 @@
+ 		ra = mra
+ 	}
+ 	kind, ok := repCandidate(ra, man.TotalLength)
+-	if ck := canonKind(ra, man.TotalLength); canon != nil && (ck == repKindZip || ck == repKindExe && canon.Exe) {
+-		kind, ok = ck, true
++	if canon != nil {
++		if ck := canonKind(ra, man.TotalLength); ck == repKindZip || ck == repKindExe && canon.Exe {
++			kind, ok = ck, true
++		}
+ 	}
+ 	if !ok || canon != nil && kind != repKindGzip && kind != repKindZstd && kind != repKindZip && kind != repKindExe {
+ 		return nil, 0, errRepUnsupported

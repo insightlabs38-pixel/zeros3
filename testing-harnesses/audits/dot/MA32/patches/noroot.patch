@@ -1,0 +1,30 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -63680,14 +63680,14 @@
+ // manifest, nil when it has none or the root cannot be trusted (in which case
+ // an issue was recorded: destructive maintenance fails closed on it).
+ func (rc *repReachCtx) closureOf(uuid string, man manifestV1) *repClosure {
++	if !rc.s.rep.mayHaveRoots.Load() {
++		return nil // never-used stores need neither a file lookup nor a miss memo
++	}
+ 	if cl, ok := rc.byUUID[uuid]; ok {
+ 		return cl
+ 	}
+ 	var cl *repClosure
+ 	defer func() { rc.byUUID[uuid] = cl }()
+-	if !rc.s.rep.mayHaveRoots.Load() {
+-		return nil
+-	}
+ 	root, err := rc.s.loadRepRoot(uuid)
+ 	if err != nil {
+ 		if !os.IsNotExist(err) {
+@@ -63803,6 +63803,9 @@
+ // length and SHA-256 with its root and the authoritative object. Roots that
+ // reachability already reported are not reported twice.
+ func (s *Store) verifyRepresentationsDeep(rr reachabilityResult, res *VerifyResult) {
++	if !s.rep.mayHaveRoots.Load() {
++		return
++	}
+ 	uuids := slices.Sorted(maps.Keys(rr.ReferencedManifests))
+ 	type outcome struct {
+ 		kind, detail string // an issue, or both empty when exact
