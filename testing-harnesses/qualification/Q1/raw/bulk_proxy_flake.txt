@@ -1,0 +1,15 @@
+Pre-existing flaky test, found in the Q1 baseline run (old runner, fresh, 4 jobs): TestBulkReplicate_ThroughStandardReverseProxy
+FAIL 0.09 s, the only failure of 2142 (1898 PASS, 243 SKIP).
+  httputil: ReverseProxy read error during body copy: read tcp 127.0.0.1:43070->127.0.0.1:44285: use of closed network connection
+  zeros3_test.go:35314: replicate: fetching 87 chunks from source: bulk fetch response: bulk: malformed frame: truncated descriptor: unexpected EOF
+
+Stress (test binary run directly, -test.count=1 per process):
+  alone, 30 sequential runs (DF31 binary 839db4fb):           0/30 FAIL
+  6 concurrent loops x 40 (DF31 binary 839db4fb):             15/240 FAIL
+  6 concurrent loops x 40, DF30 close 3e947b1:                 7/240 FAIL
+  6 concurrent loops x 40, stable main 2ac9cab:                7/240 FAIL
+Reproduce: for j in 1..6 (background): for i in 1..40: ./x.test -test.run '^TestBulkReplicate_ThroughStandardReverseProxy$' -test.count=1
+The failing side is the test's httputil.ReverseProxy losing its upstream connection mid-body; the replicate fails
+closed (malformed frame), it never accepts wrong bytes. Root cause not identified in a bounded look; handed off.
+In a strict qualification it shows as FAIL or, if it passes on retry for the same binary, as a flaky sequence that
+needs a prior-failure acknowledgement with this reference.

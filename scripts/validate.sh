@@ -123,11 +123,11 @@ t1stages=" test fast authority authority-race race root-qualify "
 stage_test()    { t1 normal -v; }
 # The DF root-suite qualification: strict gate over every test of the binary, resumable, evidence kept in $Q_OUT.
 stage_root-qualify() {
-	out=${Q_OUT:-$logs/root-qualify}
+	out=$(realpath -m "${Q_OUT:-$logs/root-qualify}")
 	mkdir -p "$out" || return 1
 	base=${Q_BASELINE:-$root/testing-harnesses/z4/t1/baseline-normal.tsv}
 	T1_EVIDENCE="$out/t1-normal.json" t1 normal -v -strict $([ -f "$base" ] && echo "-baseline $base") \
-		${Q_ACK:+-ack $Q_ACK} ${Q_UPDATE_COSTS:+-update-costs}
+		-summary "$out/summary.tsv" ${Q_ACK:+-ack $Q_ACK} ${Q_UPDATE_COSTS:+-update-costs}
 }
 stage_fast()    {
 	stage_format && (cd "$root" && go vet .) &&

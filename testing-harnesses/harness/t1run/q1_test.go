@@ -412,6 +412,18 @@ func TestAmbientCloudCredentialsWithheld(t *testing.T) {
 	}
 }
 
+func TestSummaryIsABaseline(t *testing.T) {
+	f := newFix(t)
+	sum := filepath.Join(t.TempDir(), "s.tsv")
+	if r := f.run(t, nil, "-run", "^(TestOK|TestGated)$", "-summary", sum); r.code != 0 {
+		t.Fatalf("%d\n%s", r.code, r.out)
+	}
+	b, err := loadBaseline(sum)
+	if err != nil || b["TestOK"] != "pass" || b["TestGated"] != "skip" || len(b) != 2 {
+		t.Fatalf("summary as baseline: %v %v\n%s", b, err, mustRead(sum))
+	}
+}
+
 func TestBrokenProductionBuildStops(t *testing.T) {
 	f := newFix(t)
 	os.WriteFile(filepath.Join(f.dir, "zeros3.go"), []byte("package main\n\nfunc main() { undefined() }\n"), 0o644)

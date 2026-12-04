@@ -165,6 +165,7 @@ var (
 	baseFile    = flag.String("baseline", "", "predecessor per-test outcomes (evidence JSON or status/name lines)")
 	ackFile     = flag.String("ack", "", "acknowledgements TSV: KIND<TAB>TEST<TAB>REASON (removed, pass-to-skip, prior-failure)")
 	lockWait    = flag.Duration("lock-wait", -1, "how long to wait for another runner of the same identity (negative: forever)")
+	summaryOut  = flag.String("summary", "", "write a per-test TSV (status, test, seconds, attempts, run, skip rule, skip reason): compact evidence and a baseline for the next qualification")
 	needDisk    = flag.String("need-disk", "", "PATH=MIB: check that the filesystem of PATH has that much free space, then exit")
 )
 
@@ -418,6 +419,14 @@ func main() {
 	if err := writeAtomic(filepath.Join(rc.dir, "evidence.json"), b); err != nil {
 		fmt.Fprintln(os.Stderr, "t1run: run evidence:", err)
 	}
+	if *summaryOut != "" {
+		if err := writeAtomic(*summaryOut, summaryTSV(ev)); err != nil {
+			fmt.Fprintln(os.Stderr, "t1run: summary:", err)
+			if ev.Exit == 0 {
+				ev.Exit = 2
+			}
+		}
+	}
 	if *evOut != "" {
 		if err := writeAtomic(*evOut, b); err != nil {
 			fmt.Fprintln(os.Stderr, "t1run: evidence:", err)
@@ -448,6 +457,20 @@ func main() {
 		fmt.Println("note:", nt)
 	}
 	os.Exit(ev.Exit)
+}
+
+// summaryTSV is one line per selected test, sorted by name, with a header naming the run and binaries.
+func summaryTSV(ev *evidence) []byte {
+	var b bytes.Buffer
+	fmt.Fprintf(&b, "# t1run %s mode=%s scope=%s strict=%v run=%s identity=%s test_binary=%s production_binary=%s git=%s selection=%s exit=%d\n",
+		ev.Schema, ev.Mode, ev.Scope, ev.Strict, ev.RunID, ev.EnvHash, ev.BinHash, ev.ProdBinHash, ev.GitHead, ev.SelectionDigest[:16], ev.Exit)
+	fmt.Fprintln(&b, "# status\ttest\tseconds\tattempts\trun\tskip_rule\tskip_reason")
+	rs := append([]result(nil), ev.Results...)
+	sort.Slice(rs, func(i, j int) bool { return rs[i].Test < rs[j].Test })
+	for _, r := range rs {
+		fmt.Fprintf(&b, "%s\t%s\t%.2f\t%d\t%s\t%s\t%s\n", r.Status, r.Test, r.Seconds, r.Attempts, r.Run, r.SkipRule, strings.ReplaceAll(r.SkipReason, "\t", " "))
+	}
+	return b.Bytes()
 }
 
 // selectTests applies -tests/-run/-skip/-fast and the unknown-cost guard. scope is "full" only without filters.
