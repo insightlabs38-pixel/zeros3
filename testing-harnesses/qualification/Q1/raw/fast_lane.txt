@@ -1,0 +1,7 @@
+scripts/validate.sh fast (gofmt, go vet, toc checks, then t1run -mode normal -fast 1) at 234f6dc, 4 vCPU.
+Interim costs-normal.json (Q1 baseline timings). Same Go build cache in both runs.
+cold (T1_FRESH=1): script exit 0 wall 86.100550438; t1run selected 1883 of 2143 (excluded 260 costing >1 s, unknown cost 1), fresh 1883, reused 0, pass 1641, skip 242, t1run wall 65.8 s, test build 7.2 s, test CPU 228 s
+warm (result cache): script exit 0 wall 2.766098504; t1run selected 1883 of 2143 (excluded 260 costing >1 s, unknown cost 1), fresh 242, reused 1641, pass 1641, skip 242, t1run wall 0.8 s, test build 0.1 s, test CPU 0 s
+Recorded CPU of the selected tests ~236 s; of the excluded 260 ~2259 s (they run in root-qualify/test).
+Only complete passes are reusable; skips (and failures) always re-run. The 242 skips cost <1 s together.
+Target <= ~120 s cold: met (86 s). The unknown-cost guard (10%) did not trip: 1 new test without a cost.
