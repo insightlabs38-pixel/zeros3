@@ -1,0 +1,17 @@
+DF34 authority gate (scripts/validate.sh authority, T1_TIMEOUT=40m), test binary e406cddb6f0d (the root-qualify binary).
+Run 20261204T115100Z-298bb2043004, stage 1 (non-authority root tests under ZEROS3_G1_RETIRE_ALL=1): 2043 selected,
+1674 pass, 218 skip, 151 fail (DF32 recorded 342 on its engine and incumbent alike; most were runner artefacts).
+Stage 2 (authority suite natively) did not start; that suite passed in normal mode inside root-qualify.
+Comparison with the DF33 close engine (9fc3850), same 151 tests, one process per test, ZEROS3_G1_RETIRE_ALL=1,
+AWS_* unset, 2 at a time (code: per-test loop in LEDGER): DF34 117 fail / 33 pass / 1 panic (TestB6JointMoveOnly, nil dereference in the test, both engines), DF33 115 / 35 / 1; they differ only in:
+  TestDF21LocatorRunsLifecycle: flaky on both (reruns: DF34 fail,pass,pass; DF33 fail); DF32 saw it pass alone.
+  TestDF27KeptRecordDepth: fails on DF34 (3/3), passes on DF33 (1/1); passes on both in normal mode.
+Cause (code/zeros3_df34_g1debug_test.go.txt, the same scenario with deep verify after each pass): at step 8 the
+store already fails deep verify on BOTH engines (DF34 with the root candidate disabled reproduces the same state):
+chunk e9f3a75d is named by fam0/k1 ccaea616, which the optimizer made CDC-authoritative at step 2, and by a newer
+fam0/k1 version b0c03dc3 to which the G1 hook gave a delta body; the hook's g1Retire then marks every chunk of
+b0c03dc3 retired, including the one the CDC-authoritative older version still names (it exempts only body
+components and objects it skipped). Production retirement is by reachability and keeps that chunk. Later passes
+happen to re-store it on DF33's plan path and not on DF34's. Conclusion: a pre-existing G1 hook artefact exposed by
+a different plan sequence, not an engine regression; normal-mode TestDF27KeptRecordDepth passes (root suite).
+Handoff (Q-series): g1Retire should exempt chunks named by any CDC-authoritative manifest.

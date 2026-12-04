@@ -1,0 +1,92 @@
+package main
+
+import (
+	"fmt"
+	"math/rand/v2"
+	"strings"
+	"testing"
+)
+
+func TestDbg34(t *testing.T) {
+	s, err := openStoreWith(t.TempDir(), true, true, true)
+	mustOK(t, err)
+	defer s.Close()
+	mustOK(t, s.CreateBucket("b"))
+	pol := defaultServeOptimizePolicy()
+	pol.WorkBudget = 8 << 20
+	vs := make([][]byte, 4)
+	for f := range 4 {
+		vs[f] = b5Text(uint64(2700+f), 96<<10)
+	}
+	rnd := rand.New(rand.NewPCG(4, 9))
+	for step := range 90 {
+		f := rnd.IntN(4)
+		key := fmt.Sprintf("fam%d/k%d", f, rnd.IntN(2))
+		if rnd.IntN(10) == 0 {
+			s.DeleteObject("b", key)
+			t.Logf("step %d delete %s", step, key)
+		} else {
+			vs[f] = b5Mutate(vs[f], uint64(f*1000+step), 6)
+			_, err := s.PutObject("b", key, vs[f], "application/octet-stream", nil)
+			mustOK(t, err)
+			t.Logf("step %d put %s", step, key)
+		}
+		if step%3 != 2 {
+			continue
+		}
+		p := pol
+		if rnd.IntN(2) == 0 {
+			p.scopes = []optScope{{"b", fmt.Sprintf("fam%d/", f)}}
+		}
+		rep, err := s.AuthorityOptimize(t.Context(), p)
+		mustOK(t, err)
+		for _, c := range rep.Changes {
+			t.Logf("step %d change %s %.8s %s->%s bases %v depth %d %s", step, c.Key, c.SHA, c.From, c.To, c.Bases, c.Depth, c.Status)
+		}
+		res, _ := s.Verify(true)
+		if !res.OK() {
+			t.Logf("step %d after optimize: %v", step, res.Issues)
+			dbgRefs(t, s, res)
+			t.FailNow()
+		}
+		if rnd.IntN(3) == 0 {
+			_, err := s.maintainOnline(t.Context(), defaultMaintOptions())
+			mustOK(t, err)
+			res, _ := s.Verify(true)
+			if !res.OK() {
+				t.Logf("step %d after maint: %v", step, res.Issues)
+			}
+		}
+	}
+	res, _ := s.Verify(true)
+	if res.OK() {
+		return
+	}
+	dbgRefs(t, s, res)
+	t.Fatal("verify failed")
+}
+
+func dbgRefs(t *testing.T, s *Store, res VerifyResult) {
+	lms, err := s.liveManifests()
+	if err != nil { t.Fatal(err) }
+	for _, is := range res.Issues {
+		t.Logf("ISSUE %+v", is)
+		for _, lm := range lms {
+			for _, c := range lm.man.Chunks {
+				if strings.Contains(is.Detail+is.Subject, c.SHA256) {
+					sha, _ := decodeHexSHA256(lm.man.ObjectSHA256)
+					rec, _ := s.authLoad(sha)
+					form := -1
+					var bases []string
+					if rec != nil {
+						form = int(rec.Form)
+						for _, b := range rec.Bases {
+							bases = append(bases, fmt.Sprintf("%x", b.SHA[:4]))
+						}
+					}
+					t.Logf("  referenced by %s %.8s rec form %d bases %v", lm.key, lm.man.ObjectSHA256, form, bases)
+				}
+			}
+		}
+	}
+}

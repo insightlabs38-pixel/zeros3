@@ -42,3 +42,15 @@ Run token `c089d0709991c4553cc83c82596070f1`; claimed 2026-12-04T11:02Z (80a09fe
 | F19-011 / F8-002 / F18-006 store-copy identity (HIGH) | owner decision, not touched | DF34 changes no remote/collect code |
 | Dot MA17-001 grace period (HIGH, PATCH_READY since 923d85a, never dispositioned) | adopt (exact patch) | `TestDF34GraceKeepsTimedOutEpoch` |
 | Dot LOW performance items (MA6, MA9-MA27) | not applicable | none in planner pricing/search |
+
+## Qualification and close
+- d4168f1 frozen (engine 07c18cfa). Root-qualify strict PASS (run 20261204T113247Z-5d949e4b9d24), race clean,
+  fuzz, mutants, build, old reader: raw/qualification.txt.
+- Authority gate: 151 pre-existing G1 failures; per-test vs DF33 differs in TestDF21LocatorRunsLifecycle (flaky on
+  both) and TestDF27KeptRecordDepth, investigated: G1 hook `g1Retire` marks retired a chunk still named by a
+  CDC-authoritative older version; the same broken state appears at step 8 with the root candidate disabled
+  (code/zeros3_df34_g1debug_test.go.txt). Not an engine regression; hand-off to the Q series (exempt chunks named
+  by CDC-authoritative manifests in g1Retire). Separately TestB6JointMoveOnly panics in G1 mode on both engines.
+- At close: `audit/df-f7-f14` unchanged at 4e8644d3; `audit/dot` advanced to e00c7d41 (MA29, MA30 closed, LR20
+  active): no new CRITICAL/HIGH; LOW items not applicable to the planner. Main unchanged at 2ac9caba.
+- New-range identity: every DF34 commit authored and committed by insightlabs38-pixel <insightlabs38@gmail.com>.
