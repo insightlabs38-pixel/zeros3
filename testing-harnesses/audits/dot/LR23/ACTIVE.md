@@ -1,0 +1,5 @@
+# LR23: exact match-candidate search on the native archive encoder
+
+Tested DF37 d168103a8cfccac9ca1e5a5ae8bb4426bd7b6356. MA33's native nginx encoder profiles attribute about 56–60% of flat samples to exact predictor-window candidate search. Find recent original work on efficient longest-common extension, materialized prefix gates, dictionary candidate layout and LZ77 search. Include well-matched negative or theoretical controls, original full text, and go beyond one paper.
+
+First reconcile current predictor chain, dense candidate and optional bucket paths with DF10 and DF29; do not repeat a rejected idea just under another name. The first family of experiments must preserve candidate order, search budget/exploration count, tie-break and original compressed output, plus byte-identical native IR and index where the change is claimed equivalent. Start on actual matching call sites; prefer candidate evidence or an exact oracle to heuristic performance claims. Benchmark meaningful native workloads and an unobserved family. Use audit/dot only.
