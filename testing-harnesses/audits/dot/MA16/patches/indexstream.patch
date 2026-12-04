@@ -1,0 +1,35 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -30703,11 +30703,18 @@
+ 	if b.limitHit {
+ 		return fail(errMaintStageBudget)
+ 	}
+-	index := make([]byte, len(b.entries)*packIndexEntrySize)
+-	for i, e := range b.entries {
+-		putPackIndexEntry(index[i*packIndexEntrySize:], e)
+-	}
+-	b.w.Write(index)
++	// Write consumes a copy before returning; its async consumers see the
++	// same bytes, never an alias of this bounded index scratch.
++	var scratch [256 * packIndexEntrySize]byte
++	var indexCRC uint32
++	for batch := range slices.Chunk(b.entries, 256) {
++		index := scratch[:len(batch)*packIndexEntrySize]
++		for i, e := range batch {
++			putPackIndexEntry(index[i*packIndexEntrySize:], e)
++		}
++		indexCRC = crc32.Update(indexCRC, packCRC, index)
++		b.w.Write(index)
++	}
+ 	if err := b.w.Flush(); err != nil {
+ 		return fail(err)
+ 	}
+@@ -30715,7 +30722,7 @@
+ 	b.w.close()
+ 	b.sum = bodySHA
+ 	var ft [packFooterSize]byte
+-	putPackFooter(ft[:], uint64(len(b.entries)), b.off, bodySHA, crc32.Checksum(index, packCRC))
++	putPackFooter(ft[:], uint64(len(b.entries)), b.off, bodySHA, indexCRC)
+ 	if _, err := b.f.Write(ft[:]); err != nil {
+ 		return fail(err)
+ 	}

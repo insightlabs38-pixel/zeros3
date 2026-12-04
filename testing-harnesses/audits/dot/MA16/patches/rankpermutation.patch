@@ -1,0 +1,43 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -30136,8 +30136,12 @@
+ // digest-keyed map. It returns how many candidates were ranked.
+ func localityOrder(cands []compactCandidate, walk func(rootObserver) error) (int, error) {
+ 	slices.SortFunc(cands, func(a, b compactCandidate) int { return bytes.Compare(a.sum[:], b.sum[:]) })
++	unique := true
+ 	for i := range cands {
+ 		cands[i].rank = 0
++		if i > 0 && cands[i].sum == cands[i-1].sum {
++			unique = false
++		}
+ 	}
+ 	var next uint32
+ 	obs := func(_ rootScope, _, _ string, chunks []chunkRef) {
+@@ -30158,6 +30162,27 @@
+ 	}
+ 	if err := walk(obs); err != nil {
+ 		return 0, err
++	}
++	if unique && len(cands) >= 256 && uint64(len(cands)) <= math.MaxUint32 {
++		// First-reference ranks are unique. Give the still digest-sorted
++		// tail consecutive temporary ranks, then permute in place.
++		tail := next
++		for i := range cands {
++			if cands[i].rank == 0 {
++				tail++
++				cands[i].rank = tail
++			}
++		}
++		for i := range cands {
++			for int(cands[i].rank)-1 != i {
++				j := int(cands[i].rank) - 1
++				cands[i], cands[j] = cands[j], cands[i]
++			}
++		}
++		for i := int(next); i < len(cands); i++ {
++			cands[i].rank = 0
++		}
++		return int(next), nil
+ 	}
+ 	slices.SortFunc(cands, func(a, b compactCandidate) int {
+ 		switch {

@@ -1,0 +1,12 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -30275,7 +30275,8 @@
+ 	res.Layout = opt.Layout.String()
+ 	if opt.Layout >= layoutLocality && len(cands) > 1 {
+ 		ranked, err := localityOrder(cands, func(obs rootObserver) error {
+-			_, err := s.computeReachabilityObserved(false, obs)
++			// Locality consumes the observer, not the scan's hex maps.
++			_, err := s.reachabilityScan(false, obs)
+ 			return err
+ 		})
+ 		if err != nil {

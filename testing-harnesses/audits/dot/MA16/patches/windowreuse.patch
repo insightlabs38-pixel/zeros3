@@ -1,0 +1,57 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -31039,8 +31039,7 @@
+ 		}
+ 		return hi
+ 	}
+-	prepare := func(lo, hi int) []stagedRecord {
+-		out := make([]stagedRecord, hi-lo)
++	prepare := func(lo, hi int, out []stagedRecord) []stagedRecord {
+ 		parallelForState(hi-lo, workers, 1, func() *packCompressor {
+ 			if tmpl == nil {
+ 				return nil
+@@ -31071,18 +31070,21 @@
+ 		return out
+ 	}
+ 	type window struct {
+-		lo   int
+-		recs []stagedRecord
+-	}
+-	start := func(lo int) <-chan window {
++		lo, slot int
++		recs     []stagedRecord
++	}
++	// Alternate between two owned slots. The next producer never touches
++	// records the writer is appending; clear the old slot when drained.
++	var records [2][stageWindowRecords]stagedRecord
++	start := func(lo, slot int) <-chan window {
+ 		ch := make(chan window, 1)
+ 		hi := windowEnd(lo)
+-		go func() { ch <- window{lo, prepare(lo, hi)} }()
++		go func() { ch <- window{lo, slot, prepare(lo, hi, records[slot][:hi-lo])} }()
+ 		return ch
+ 	}
+ 	var pending <-chan window
+ 	if len(batch) > 0 {
+-		pending = start(0)
++		pending = start(0, 0)
+ 	}
+ 	for pending != nil {
+ 		w := <-pending
+@@ -31097,7 +31099,7 @@
+ 			}
+ 		}
+ 		if next := w.lo + len(w.recs); next < len(batch) {
+-			pending = start(next)
++			pending = start(next, 1-w.slot)
+ 		}
+ 		for k, r := range w.recs {
+ 			c := batch[w.lo+k]
+@@ -31118,6 +31120,7 @@
+ 				return errMaintStageBudget
+ 			}
+ 		}
++		clear(w.recs)
+ 	}
+ 	return nil
+ }

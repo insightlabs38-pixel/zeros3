@@ -1,0 +1,41 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -30177,24 +30177,29 @@
+ // packs of at least target bytes; a short tail joins the previous pack, or
+ // is deferred when it is the only data and under min.
+ func planPackBatches(cands []compactCandidate, target, min int64) (batches [][]compactCandidate, deferred []compactCandidate) {
+-	var cur []compactCandidate
++	start := 0
+ 	var curBytes int64
+-	for _, c := range cands {
+-		cur = append(cur, c)
++	for i, c := range cands {
+ 		curBytes += c.size + packRecordHeaderSize
+ 		if curBytes >= target {
+-			batches = append(batches, cur)
+-			cur, curBytes = nil, 0
++			batches = append(batches, cands[start:i+1])
++			start, curBytes = i+1, 0
+ 		}
+ 	}
+ 	switch {
+-	case len(cur) == 0:
++	case start == len(cands):
+ 	case curBytes >= min:
+-		batches = append(batches, cur)
++		batches = append(batches, cands[start:])
+ 	case len(batches) > 0:
+-		batches[len(batches)-1] = append(batches[len(batches)-1], cur...)
++		i := len(batches) - 1
++		batches[i] = cands[start-len(batches[i]):]
+ 	default:
+-		deferred = cur
++		deferred = slices.Clone(cands[start:])
++	}
++	// Each result still owns its records. Copy after the cut decisions
++	// instead of growing every batch and then copying a short tail again.
++	for i := range batches {
++		batches[i] = slices.Clone(batches[i])
+ 	}
+ 	return batches, deferred
+ }
