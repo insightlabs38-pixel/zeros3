@@ -94,56 +94,56 @@ import (
 //    587    Content-defined chunking (CDC)
 //    774    Content-addressed chunk storage (CAS)
 //    2656    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    10311    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    12262    Small-object segments (inline manifests, store level 11)
-//    13544    Manifests (immutable, JSON)
-//    14567    Visibility journal (append-only, checksummed)
-//    16687    Store: format, namespace, and object CRUD
-//    17410    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    22030    Version history/restore, history pruning, ListObjectsV2
-//    22640    SigV4 authentication (header and presigned-URL)
-//    23711    Request payload checksums and S3-shaped XML error/response types
-//    24174    HTTP routing and S3 operation handlers
-//    24854    Conditional operations (PUT/GET/HEAD preconditions)
-//    26021    CopyObject
-//    26323    Multipart upload
-//    27779    Stats and reachability scanning
-//    29435    Verify
-//    29651    Store locking and safe offline GC
-//    29965    Offline compaction (`zeros3 compact`)
-//    31390    Pack reclamation and repacking (`zeros3 repack`)
-//    32386    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    32846    Online maintenance: epochs, pins, live GC and repack (B4)
-//    34901    Online placement and remote lifecycle (DF31)
-//    35169    Optimization scheduling: dirty families, bounded slices (DF27)
-//    35596    Physical tiers: status and pack movement (`zeros3 tier`)
-//    36109    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    37275    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    40378    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    41289    Delta sync client, credentials, and parallel transfer
-//    44541    Bulk logical-chunk transport (v2)
-//    45453    Recursive directory sync
-//    45758    Remote replication (`zeros3 replicate`)
-//    46869    Peer-assisted corruption repair (`zeros3 repair`)
-//    47571    Namespace (prefix/bucket) replication
-//    49578    Copy-on-write namespace fork (`zeros3 fork`)
-//    49786    Snapshots and restore
-//    51278    Structural diff and inspect (introspection)
-//    53649    Portable snapshot bundles (`zeros3 bundle`)
-//    54890    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    55762    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    74976    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    85716    Global representation-graph optimization: closure cost, search, transitions (B6)
-//    92024    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//    92798    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//    93930    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//    95098    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//    96042    Verified decoded-window cache (B9)
-//    98328    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//    99618    Windowed and estimated similarity deltas (extracted dcore)
-//    101650    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//    109730    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//    116002    CLI dispatch, HTTP server/startup, and main
+//    10340    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    12545    Small-object segments (inline manifests, store level 11)
+//    13827    Manifests (immutable, JSON)
+//    14850    Visibility journal (append-only, checksummed)
+//    16970    Store: format, namespace, and object CRUD
+//    17693    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    22313    Version history/restore, history pruning, ListObjectsV2
+//    22923    SigV4 authentication (header and presigned-URL)
+//    23994    Request payload checksums and S3-shaped XML error/response types
+//    24457    HTTP routing and S3 operation handlers
+//    25137    Conditional operations (PUT/GET/HEAD preconditions)
+//    26304    CopyObject
+//    26606    Multipart upload
+//    28062    Stats and reachability scanning
+//    29718    Verify
+//    29934    Store locking and safe offline GC
+//    30248    Offline compaction (`zeros3 compact`)
+//    31696    Pack reclamation and repacking (`zeros3 repack`)
+//    32692    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    33152    Online maintenance: epochs, pins, live GC and repack (B4)
+//    35207    Online placement and remote lifecycle (DF31)
+//    35475    Optimization scheduling: dirty families, bounded slices (DF27)
+//    35902    Physical tiers: status and pack movement (`zeros3 tier`)
+//    36415    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    37581    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    40698    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    41609    Delta sync client, credentials, and parallel transfer
+//    44861    Bulk logical-chunk transport (v2)
+//    45773    Recursive directory sync
+//    46078    Remote replication (`zeros3 replicate`)
+//    47189    Peer-assisted corruption repair (`zeros3 repair`)
+//    47891    Namespace (prefix/bucket) replication
+//    49898    Copy-on-write namespace fork (`zeros3 fork`)
+//    50106    Snapshots and restore
+//    51598    Structural diff and inspect (introspection)
+//    53969    Portable snapshot bundles (`zeros3 bundle`)
+//    55210    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    56082    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    75296    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    86036    Global representation-graph optimization: closure cost, search, transitions (B6)
+//    92344    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//    93118    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//    94250    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//    95418    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//    96362    Verified decoded-window cache (B9)
+//    98648    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//    99938    Windowed and estimated similarity deltas (extracted dcore)
+//    101970    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//    110050    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//    116322    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -2702,7 +2702,8 @@ func (s *Store) ingestPipelinedTo(r io.Reader, withMD5 bool, opt ingestOptions, 
 //	                  dictionary dict_sha256 (codec 7, same pack; zero: none) and
 //	                  whose model starts from the one that dictionary's decode
 //	                  leaves; 0 < stored_len < logical_len
-//	codec 7  ndict    an LZRC dictionary (at most 32 KiB): the payload is its LZRC
+//	codec 7  ndict    an LZRC dictionary (at most 32 KiB; up to 256 KiB - 4 with
+//	                  store feature "packndict2", DF33): the payload is its LZRC
 //	                  stream decoded from a reset model, or "ZSND" + that stream
 //	                  for the pack's second copy, whose logical bytes are
 //	                  "ZSND" + the dictionary; overhead, like codec 3
@@ -3002,7 +3003,7 @@ func checkPackLengths(codec byte, stored, logical uint32) error {
 	case packCodecDeflate, packCodecBlocked, packCodecNative:
 		ok = stored > 0 && stored < logical
 	case packCodecNativeDict:
-		ok = stored > 0 && stored <= logical && logical <= packDictMaxBytes+uint32(len(nativeDictCopyMagic))
+		ok = stored > 0 && stored <= logical && logical <= uint32(nativeDictMaxBytes+len(nativeDictCopyMagic))
 	case packCodecPreset:
 		ok = stored > 0 && stored < logical && logical <= packPresetMaxRecord
 	default:
@@ -9259,6 +9260,18 @@ func (b *packBlocks) decodeBlock(i int, p []byte, dict packDictValue, dst []byte
 	switch {
 	case b.lens[i]&packBlockRaw != 0:
 		copy(dst, p)
+	case b.coder == packCoderLZRC && dict.wins != nil && len(dst) <= 1<<nativeBlockLog:
+		wp := dict.wins.Get().(*[]byte)
+		w := (*wp)[:len(dict.data)+len(dst)]
+		m := *dict.model
+		err := lzrcDecode(w, len(dict.data), p, &m)
+		if err == nil {
+			copy(dst, w[len(dict.data):])
+		}
+		dict.wins.Put(wp)
+		if err != nil {
+			return fmt.Errorf("block %d: %w", i, err)
+		}
 	case b.coder == packCoderLZRC:
 		if len(win) != len(dict.data)+len(dst) {
 			win = make([]byte, len(dict.data)+len(dst))
@@ -9293,6 +9306,18 @@ type packDictFunc func(sha [32]byte) (packDictValue, error)
 type packDictValue struct {
 	data  []byte
 	model *lzrcModel
+	wins  *sync.Pool // LZRC only: decode windows whose prefix already holds data
+}
+
+// newDictWins returns a pool of decode windows with the dictionary as their
+// prefix: lzrcDecode writes only past its start, so the prefix stays intact
+// and a block decode need not copy the dictionary again.
+func newDictWins(dict []byte) *sync.Pool {
+	return &sync.Pool{New: func() any {
+		w := make([]byte, len(dict), len(dict)+1<<nativeBlockLog)
+		copy(w, dict)
+		return &w
+	}}
 }
 
 // decodeBlockedPayload decodes a whole restartable record of codec into dst
@@ -9313,7 +9338,7 @@ func decodeBlockedPayload(codec byte, stored []byte, logical uint32, dst []byte,
 	var win []byte
 	for i := range b.lens {
 		lo, hi := b.blockSpan(i, logical)
-		if b.coder == packCoderLZRC && b.lens[i]&packBlockRaw == 0 {
+		if b.coder == packCoderLZRC && b.lens[i]&packBlockRaw == 0 && d.wins == nil {
 			win = slices.Grow(win[:0], len(d.data)+hi-lo)[:len(d.data)+hi-lo]
 		}
 		if err := b.decodeBlock(i, stored[b.offs[i]:b.offs[i]+int(b.lens[i]&^packBlockRaw)], d, dst[lo:hi], checkBlocks, win); err != nil {
@@ -9355,8 +9380,11 @@ func (b *packBlocks) decodeParallel(stored []byte, logical uint32, d packDictVal
 		}
 		for i := int(next.Add(1)) - 1; i < n; i = int(next.Add(1)) - 1 {
 			lo, hi := b.blockSpan(i, logical)
-			win := slices.Grow((*wp)[:0], len(d.data)+hi-lo)[:len(d.data)+hi-lo]
-			*wp = win
+			var win []byte
+			if d.wins == nil { // a pooled dictionary window needs no scratch window
+				win = slices.Grow((*wp)[:0], len(d.data)+hi-lo)[:len(d.data)+hi-lo]
+				*wp = win
+			}
 			errs[i] = b.decodeBlock(i, stored[b.offs[i]:b.offs[i]+int(b.lens[i]&^packBlockRaw)], d, dst[lo:hi], checkBlocks, win)
 		}
 		lzrcWindows.Put(wp)
@@ -9394,7 +9422,8 @@ func (b *packBlocks) dictBytes(dict packDictFunc) (packDictValue, error) {
 	return d, err
 }
 
-// packDicts caches verified pack dictionaries (32 KiB each) by pack file and digest.
+// packDicts caches verified pack dictionaries (32 KiB each; cold LZRC ones up to
+// 256 KiB since DF33, with their model and window pool) by pack file and digest.
 var packDicts = struct {
 	sync.Mutex
 	m     map[packDictKey]packDictValue
@@ -9428,7 +9457,7 @@ func (st *packState) dictFor(i int32) packDictFunc {
 		} else {
 			var locs [4]packLoc
 			for _, loc := range st.appendLocs(locs[:0], sha) {
-				if loc.pack != i || loc.codec != packCodecDict && loc.codec != packCodecNativeDict || loc.logical > packDictMaxBytes {
+				if loc.pack != i || loc.codec != packCodecDict && loc.codec != packCodecNativeDict || loc.codec == packCodecDict && loc.logical > packDictMaxBytes || loc.logical > uint32(nativeDictMaxBytes) {
 					continue
 				}
 				if loc.codec == packCodecNativeDict {
@@ -9518,7 +9547,7 @@ func decodeNativeDict(stored []byte, logical uint32, sum [32]byte) (nativeDictRe
 		if lzrcDecode(win, 0, stream, m) != nil {
 			return packDictValue{}, false
 		}
-		return packDictValue{data: win, model: m}, true
+		return packDictValue{data: win, model: m, wins: newDictWins(win)}, true
 	}
 	if v, ok := decode(stored, int(logical)); ok && sha256.Sum256(v.data) == sum {
 		return nativeDictRecord{v.data, v}, nil
@@ -11028,11 +11057,13 @@ func (e *lzrcEncoder) find(i, limit int) []lzrcMatch {
 		}
 	}
 	e.insert(i)
+	// Keep the scratch base. Returning a trimmed view must not advance
+	// the base that the next match search reuses.
+	e.matches = ms
 	// A short match far away costs more than its literals.
 	for len(ms) > 0 && ms[0].len == 2 && ms[0].dist > 128 {
 		ms = ms[1:]
 	}
-	e.matches = ms
 	return ms
 }
 
@@ -12185,24 +12216,276 @@ func (c *packCompressor) encodeNative(data []byte) ([]byte, bool) {
 // block's matcher sees come from the end of the pack (DEFLATE favors short distances).
 func trainPackDict(recs [][]byte) []byte {
 	const sample, per = 128, 4
-	var dict []byte
-	for _, r := range recs {
+	// Only the suffix can survive the dictionary cap. Compute its first
+	// record and the exact number of sampled bytes to skip before copying.
+	start, keep := len(recs), 0
+	for start > 0 && keep < packDictMaxBytes {
+		start--
+		keep += min(len(recs[start]), sample*per)
+	}
+	if keep < 1<<10 {
+		return nil
+	}
+	skip := max(0, keep-packDictMaxBytes)
+	dict := make([]byte, 0, keep-skip)
+	take := func(b []byte) {
+		cut := min(skip, len(b))
+		skip -= cut
+		dict = append(dict, b[cut:]...)
+	}
+	for _, r := range recs[start:] {
 		if len(r) <= sample*per {
-			dict = append(dict, r...)
+			take(r)
 		} else {
 			for j := range per {
 				o := (2*j+1)*len(r)/(2*per) - sample/2
-				dict = append(dict, r[o:o+sample]...)
+				take(r[o : o+sample])
 			}
 		}
 	}
-	if len(dict) > packDictMaxBytes {
-		dict = dict[len(dict)-packDictMaxBytes:]
+	return dict
+}
+
+// coverPackDict selects a dictionary of at most budget bytes from sampled
+// records by the COVER method (Liao, Petri, Moffat and Wirth, "Effective
+// construction of relative Lempel-Ziv dictionaries", WWW 2016; the method of
+// zstd's dictionary builder, reimplemented after audit F15): each k-byte
+// segment scores the distinct d-mers it holds, each weighted by the number of
+// sampled records containing it; the best segment of each of budget/k equal
+// epochs of the sample is kept and its d-mers score zero from then on, over up
+// to four passes. Segments fill the dictionary from its end, best first, so the
+// strongest strings sit nearest the data and every suffix is itself a
+// dictionary of the strongest segments. Deterministic; nil under 1 KiB.
+func coverPackDict(recs [][]byte, budget int) []byte {
+	const k, d = 1024, 8
+	hbits := 20
+	if budget > packDictMaxBytes {
+		hbits = 22 // a larger sample needs a larger d-mer table
 	}
-	if len(dict) < 1<<10 {
+	hash := func(b []byte) uint32 {
+		return uint32(binary.LittleEndian.Uint64(b) * 0x9E3779B97F4A7C15 >> (64 - hbits))
+	}
+	if len(recs) >= 1<<16 {
+		recs = recs[:1<<16-1]
+	}
+	n := 0
+	for _, r := range recs {
+		n += len(r)
+	}
+	if n < k || budget < 1<<10 {
 		return nil
 	}
-	return dict
+	freq := make([]uint16, 1<<hbits) // records holding the d-mer (a record counts once)
+	last := make([]uint16, 1<<hbits) // last record to count it, plus one
+	buf := make([]byte, 0, n)
+	for ri, r := range recs {
+		for i := 0; i+d <= len(r); i++ {
+			if h := hash(r[i:]); last[h] != uint16(ri+1) {
+				last[h] = uint16(ri + 1)
+				freq[h]++
+			}
+		}
+		buf = append(buf, r...)
+	}
+	seg := last // reused: occurrences of each d-mer in the sliding segment
+	clear(seg)
+	dict := make([]byte, budget)
+	tail := budget
+	epochs := max(1, budget/k)
+	size := max(k, len(buf)/epochs)
+	for pass := 0; pass < 4 && tail > 0; pass++ {
+		for e := 0; e < epochs && tail > 0; e++ {
+			lo, hi := e*size, min(len(buf), (e+1)*size)
+			if hi-lo < k {
+				continue
+			}
+			var score, best uint64
+			at := -1
+			for i := lo; i+d <= hi; i++ {
+				h := hash(buf[i:])
+				if seg[h] == 0 {
+					score += uint64(freq[h])
+				}
+				seg[h]++
+				if i-lo >= k-d+1 {
+					o := hash(buf[i-(k-d+1):])
+					if seg[o]--; seg[o] == 0 {
+						score -= uint64(freq[o])
+					}
+				}
+				if i-lo >= k-d && score > best {
+					best, at = score, i-(k-d)
+				}
+			}
+			for i := max(lo, hi-k); i+d <= hi; i++ {
+				seg[hash(buf[i:])] = 0
+			}
+			if at < 0 {
+				continue
+			}
+			s := buf[at : at+k]
+			for i := 0; i+d <= len(s); i++ {
+				freq[hash(s[i:])] = 0
+			}
+			m := min(len(s), tail)
+			copy(dict[tail-m:tail], s[len(s)-m:])
+			tail -= m
+		}
+	}
+	if budget-tail < 1<<10 {
+		return nil
+	}
+	return dict[tail:]
+}
+
+const (
+	// nativeDictMaxBytes is the largest cold (LZRC) pack dictionary: its second
+	// copy ("ZSND" + the dictionary) must still be a record (DF33). Dictionaries
+	// over packDictMaxBytes need store feature nativeDictFeature.
+	nativeDictMaxBytes = maxPackedChunkBytes - len(nativeDictCopyMagic)
+	nativeDictFeature  = "packndict2"
+	// The selection's bounded work per cold pack: sampled records, the sample's
+	// bytes (per record and in all, by the largest size considered) and the
+	// probe of block starts every candidate is trial coded on.
+	nativeDictSampleRecords = 1024
+	nativeDictSamplePer     = 64 << 10
+	nativeDictProbeRecords  = 32
+	nativeDictProbeMin      = 256 << 10
+	nativeDictProbeMax      = 2 << 20
+)
+
+// nativeDictSample is the training sample of a cold pack's dictionary: records
+// spread over the batch, of any size (every cold block is primed with the
+// dictionary), kept when DEFLATE compresses their first 8 KiB, each
+// contributing at most its middle 64 KiB and total bytes in all.
+func nativeDictSample(batch []compactCandidate, read func([32]byte) ([]byte, error), total int) [][]byte {
+	k := min(nativeDictSampleRecords, len(batch))
+	probe := newPackCompressor()
+	var recs [][]byte
+	tot := 0
+	for i := range k {
+		data, err := read(batch[i*len(batch)/k].sum)
+		if err != nil || len(data) == 0 {
+			continue
+		}
+		if _, codec := probe.encodeIndependent(data[:min(len(data), 8<<10)]); codec != packCodecDeflate {
+			continue
+		}
+		if len(data) > nativeDictSamplePer {
+			o := (len(data) - nativeDictSamplePer) / 2
+			data = data[o : o+nativeDictSamplePer]
+		}
+		if tot+len(data) > total {
+			break
+		}
+		recs = append(recs, data)
+		tot += len(data)
+	}
+	return recs
+}
+
+// selectNativeDict chooses the cold pack dictionary of batch (DF33). The
+// candidates are the DF23 sampled dictionary and COVER selections of 32 KiB up
+// to maxDict bytes (suffixes of one selection: its strongest segments sit last),
+// never over 1/16 of the batch. A probe of block starts (the first block of
+// records spread over the batch, at most nativeDictProbeMax bytes) is trial
+// coded with no dictionary and with each candidate, on up to maintWorkers
+// goroutines; every block of a cold record restarts from the dictionary, so a
+// candidate's mean saving per probed block times the batch's block count, less
+// its two stored streams, is its net. The best positive net wins; ties keep the
+// earlier candidate (DF23's, then smaller). The result depends only on batch.
+func selectNativeDict(batch []compactCandidate, read func([32]byte) ([]byte, error), maxDict int) *packDict {
+	bs := int64(1) << nativeBlockLog
+	var blocks, total int64
+	for _, c := range batch {
+		blocks += max(1, (c.size+bs-1)/bs)
+		total += c.size
+	}
+	if len(batch) == 0 || total < 4<<10 {
+		return nil
+	}
+	// probe: first blocks of records halfway between evenly spread ones
+	budget := min(nativeDictProbeMax, max(nativeDictProbeMin, int(total/8)))
+	var probe [][]byte
+	pb := 0
+	k := min(nativeDictProbeRecords, len(batch))
+	for i := range k {
+		data, err := read(batch[(2*i+1)*len(batch)/(2*k)].sum)
+		if err != nil || len(data) == 0 {
+			continue
+		}
+		blk := data[:min(len(data), int(bs), budget-pb)]
+		if len(blk) == 0 {
+			break
+		}
+		if lzrcWorthTrying(blk) {
+			probe = append(probe, blk)
+		}
+		pb += len(blk)
+	}
+	if len(probe) == 0 {
+		return nil
+	}
+	cost := func(d *packDict) (c int64) {
+		e := newLZRCEncoder()
+		if d != nil {
+			e.setDict(d.data, d.model)
+		}
+		for _, blk := range probe {
+			if out, ok := e.encodeBlock(nil, blk, len(blk)-1); ok {
+				c += int64(len(out))
+			} else {
+				c += int64(len(blk))
+			}
+		}
+		return c
+	}
+	// Candidates are built while the baseline and DF23's candidate are trial coded.
+	cands := []*packDict{nil, newNativeDict(legacyNativeDict(batch, read), batch)}
+	costs := make([]int64, len(cands), 8)
+	var wg sync.WaitGroup
+	for i := range cands {
+		wg.Go(func() { costs[i] = cost(cands[i]) })
+	}
+	top := min(maxDict, int(max(packDictMaxBytes, total/16)))
+	sample := 4 << 20
+	if top > packDictMaxBytes {
+		sample = min(32<<20, max(4<<20, 64*top))
+	}
+	full := coverPackDict(nativeDictSample(batch, read, sample), top)
+	last := 0
+	for _, size := range []int{packDictMaxBytes, 64 << 10, 128 << 10, nativeDictMaxBytes} {
+		if size = min(size, len(full)); size >= 1<<10 && size > last {
+			cands, last = append(cands, newNativeDict(full[len(full)-size:], batch)), size
+		}
+	}
+	wg.Wait()
+	sem := make(chan struct{}, max(1, min(maintWorkers(), 4)))
+	for i := len(costs); i < len(cands); i++ {
+		costs = append(costs, 0)
+		if cands[i] == nil {
+			continue
+		}
+		sem <- struct{}{}
+		wg.Go(func() {
+			defer func() { <-sem }()
+			costs[i] = cost(cands[i])
+		})
+	}
+	wg.Wait()
+	var best *packDict
+	var bestNet int64
+	n := int64(len(probe))
+	for i, d := range cands {
+		if d == nil {
+			continue
+		}
+		net := (costs[0]-costs[i])*blocks/n - 2*int64(len(d.stream))
+		if net > bestNet {
+			best, bestNet = d, net
+		}
+	}
+	return best
 }
 
 // verifyPacks adds pack-level findings to a verify result: packs that
@@ -30948,11 +31231,44 @@ func stagePackDict(b *packBuilder, batch []compactCandidate, read func([32]byte)
 	return d
 }
 
-// stageNativeDict trains the LZRC dictionary of the cold pack about to hold
-// batch, as stagePackDict does, and appends it as the pack's first record:
-// its LZRC stream from a reset model. Its decode (not the encoder) defines the
-// model the pack's blocks start from. nil when it would not shrink.
+// stageNativeDict selects the LZRC dictionary of the cold pack about to hold
+// batch (DF33) and appends it as the pack's first record: its LZRC stream from a
+// reset model. Its decode (not the encoder) defines the model the pack's blocks
+// start from. nil when no candidate pays for its two stored copies.
 func stageNativeDict(b *packBuilder, batch []compactCandidate, read func([32]byte) ([]byte, error)) *packDict {
+	d := selectNativeDict(batch, read, nativeDictMaxBytes)
+	if d == nil {
+		return nil
+	}
+	b.addEncoded(d.sha, len(d.data), d.stream, packCodecNativeDict)
+	return d
+}
+
+// newNativeDict codes data as a cold pack dictionary; nil when its stream does
+// not shrink, its decode differs, or batch already names one of its digests.
+func newNativeDict(data []byte, batch []compactCandidate) *packDict {
+	if len(data) < 1<<10 {
+		return nil
+	}
+	stream, ok := newLZRCEncoder().encodeBlock(nil, data, len(data)-1)
+	if !ok {
+		return nil
+	}
+	sha := sha256.Sum256(data)
+	r, err := decodeNativeDict(stream, uint32(len(data)), sha)
+	if err != nil {
+		return nil
+	}
+	d := &packDict{sha: sha, copySHA: sha256.Sum256(append([]byte(nativeDictCopyMagic), data...)), data: data, stream: stream, model: r.value.model}
+	if slices.ContainsFunc(batch, func(c compactCandidate) bool { return c.sum == d.sha || c.sum == d.copySHA }) {
+		return nil // a pack names each digest once
+	}
+	return d
+}
+
+// legacyNativeDict is the DF23 dictionary: four 128-byte samples from each of up
+// to 64 compressible records over 4 KiB, spread over the batch.
+func legacyNativeDict(batch []compactCandidate, read func([32]byte) ([]byte, error)) []byte {
 	k := min(2*packDictRecords, len(batch))
 	recs := make([][]byte, 0, k)
 	probe := newPackCompressor()
@@ -30972,25 +31288,7 @@ func stageNativeDict(b *packBuilder, batch []compactCandidate, read func([32]byt
 		}
 		recs = thin
 	}
-	data := trainPackDict(recs)
-	if data == nil {
-		return nil
-	}
-	stream, ok := newLZRCEncoder().encodeBlock(nil, data, len(data)-1)
-	if !ok {
-		return nil
-	}
-	sha := sha256.Sum256(data)
-	r, err := decodeNativeDict(stream, uint32(len(data)), sha)
-	if err != nil {
-		return nil
-	}
-	d := &packDict{sha: sha, copySHA: sha256.Sum256(append([]byte(nativeDictCopyMagic), data...)), data: data, stream: stream, model: r.value.model}
-	if slices.ContainsFunc(batch, func(c compactCandidate) bool { return c.sum == d.sha || c.sum == d.copySHA }) {
-		return nil // a pack names each digest once
-	}
-	b.addEncoded(d.sha, len(data), stream, packCodecNativeDict)
-	return d
+	return trainPackDict(recs)
 }
 
 // addDictCopy appends the second dictionary copy as the pack's last record.
@@ -31182,6 +31480,14 @@ func (s *Store) publishCheckedPack(t tier, staged string, entries []packEntry, i
 		if err := s.ensureFeature(packNativeFeature); err != nil {
 			os.Remove(staged)
 			return info, fmt.Errorf("recording store feature %s: %w", packNativeFeature, err)
+		}
+	}
+	if slices.ContainsFunc(entries, func(e packEntry) bool {
+		return e.codec == packCodecNativeDict && e.logical > packDictMaxBytes+uint32(len(nativeDictCopyMagic))
+	}) {
+		if err := s.ensureFeature(nativeDictFeature); err != nil {
+			os.Remove(staged)
+			return info, fmt.Errorf("recording store feature %s: %w", nativeDictFeature, err)
 		}
 	}
 	if slices.ContainsFunc(entries, func(e packEntry) bool { return e.codec == packCodecBlocked }) {
@@ -38915,8 +39221,9 @@ func remoteRetireStub(path string) {
 //	        block is exactly one cache page of the object (the first and last
 //	        may be shorter)
 //	kind 1  restartable record (codec 2 or 6): its block header and table
-//	kind 2  dictionary record (codec 3 or 7): its whole payload, so the
-//	        dictionary its blocks need costs no remote request
+//	kind 2  dictionary record (codec 3 or 7) that a block header cites: its
+//	        whole payload, so the dictionary its blocks need costs no remote
+//	        request (its second copy is not indexed since DF33)
 //
 // A partial read looks the record up locally, fetches only the covered block
 // bytes (through the page cache, so one ranged GET at most) and returns them
@@ -39014,6 +39321,19 @@ func buildRemoteReadIndex(f io.ReaderAt, size int64, id string, objectOffset int
 	head := []byte(remoteReadIndexMagic)
 	head = append(head, remoteReadIndexVersion, rawLog, 0, 0, 0, 0, 0, 0)
 	head = binary.LittleEndian.AppendUint32(head, uint32(align))
+	// Readers look a dictionary up in the index only by the digest block headers
+	// cite; the second copy is reached through the pack itself (DF33: with larger
+	// dictionaries, indexing it too doubled their local cost).
+	cited := map[[32]byte]bool{}
+	for _, e := range entries {
+		if isBlockedCodec(e.codec) && e.stored >= packBlockHeader {
+			var bh [packBlockHeader]byte
+			if _, err := f.ReadAt(bh[:], int64(e.off)); err != nil {
+				return nil, err
+			}
+			cited[[32]byte(bh[4:36])] = true
+		}
+	}
 	var data, buf []byte
 	count := 0
 	for _, e := range entries {
@@ -39056,7 +39376,7 @@ func buildRemoteReadIndex(f io.ReaderAt, size int64, id string, objectOffset int
 			}
 			data = append(data, tbl...)
 			kind = remoteReadTable
-		case e.codec == packCodecDict || e.codec == packCodecNativeDict:
+		case (e.codec == packCodecDict || e.codec == packCodecNativeDict) && cited[e.sha]:
 			rec := make([]byte, e.stored)
 			if _, err := f.ReadAt(rec, int64(e.off)); err != nil {
 				return nil, err
@@ -81751,7 +82071,7 @@ func (s *Store) authLowerFloor() (int, error) {
 	f := s.format
 	// Pack features describe pack records, not bodies: they stay while such packs may exist.
 	keep := slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool {
-		return x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature
+		return x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature
 	})
 	f.StoreFormatVersion, f.RequiredLevel, f.Features = max(f.RequiredLevel, storeFormatVersion), 0, keep
 	data, err := json.MarshalIndent(f, "", "  ")
@@ -109586,7 +109906,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != manifestBinFeature && x != journalBinFeature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != manifestBinFeature && x != journalBinFeature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature {
 			return x
 		}
 	}

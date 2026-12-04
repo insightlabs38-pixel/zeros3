@@ -228,9 +228,9 @@ func TestDF23NativeColdRoundTrip(t *testing.T) {
 func df23ColdPack(t *testing.T, dir string) (string, []packEntry) {
 	t.Helper()
 	ps, _ := filepath.Glob(filepath.Join(tierPackDir(dir, tierCold), "*.pack"))
-	for _, p := range ps { // the data pack: it has the LZRC dictionary
+	for _, p := range ps { // the data pack: it has the LZRC dictionary and multi-block LZRC records (a cold manifest pack may have a dictionary too)
 		_, entries, err := loadPackFile(p)
-		if err == nil && entries[0].codec == packCodecNativeDict && slices.ContainsFunc(entries, func(e packEntry) bool { return e.codec == packCodecNative }) {
+		if err == nil && entries[0].codec == packCodecNativeDict && slices.ContainsFunc(entries, func(e packEntry) bool { return e.codec == packCodecNative && e.logical > 1<<nativeBlockLog }) {
 			return p, entries
 		}
 	}
