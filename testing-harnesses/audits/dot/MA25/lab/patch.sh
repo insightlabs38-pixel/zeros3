@@ -12,6 +12,7 @@ copy(){
 }
 copy selected.stack hint,guardjoin,control,credit,length,snapshot patches
 copy hint-mask hint patches
+copy hint-mask-multiply hintmul alternatives
 copy guard-merge guardjoin patches
 copy control-reuse control patches
 copy transfer-credit credit patches

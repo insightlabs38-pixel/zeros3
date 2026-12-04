@@ -1,0 +1,5 @@
+tag	benchmark	repeats	median_ns	median_B	median_alloc	ns_delta_pct	bytes_delta_pct	alloc_count_delta_pct
+all	BenchmarkMA25Snapshot/16384/true	5	30473216.0	17651640.0	66.0	-10.48	-27.1	0.0
+all	BenchmarkMA25Snapshot/65536/true	5	131999762.0	79885938.0	24.0	4.29	-24.77	4.35
+stock	BenchmarkMA25Snapshot/16384/true	5	34041159.0	24213322.0	66.0	0.0	0.0	0.0
+stock	BenchmarkMA25Snapshot/65536/true	5	126565356.0	106190338.0	23.0	0.0	0.0	0.0

@@ -1,0 +1,65 @@
+
+== raw/native-window.1.slow ==
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA25NativeWindow/64/false-4         	       1	  17719274 ns/op	 6905896 B/op	   23203 allocs/op
+--- BENCH: BenchmarkMA25NativeWindow/64/false-4
+    ma25_native_test.go:165: NATIVE,64,13,1,22452,11576,51,428400,51
+BenchmarkMA25NativeWindow/256/false-4        	       1	  45234522 ns/op	19150560 B/op	   82992 allocs/op
+--- BENCH: BenchmarkMA25NativeWindow/256/false-4
+    ma25_native_test.go:165: NATIVE,256,52,1,89887,45402,204,1713600,204
+PASS
+
+== raw/native-window.2.slow ==
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA25NativeWindow/64/false-4         	       1	  14385825 ns/op	 6832112 B/op	   23188 allocs/op
+--- BENCH: BenchmarkMA25NativeWindow/64/false-4
+    ma25_native_test.go:165: NATIVE,64,13,1,22452,11576,51,428400,51
+BenchmarkMA25NativeWindow/256/false-4        	       1	  43391477 ns/op	19100664 B/op	   83023 allocs/op
+--- BENCH: BenchmarkMA25NativeWindow/256/false-4
+    ma25_native_test.go:165: NATIVE,256,52,1,89887,45402,204,1713600,204
+PASS
+
+== raw/native-window.3.slow ==
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA25NativeWindow/64/false-4         	       1	  26916424 ns/op	 6785528 B/op	   23176 allocs/op
+--- BENCH: BenchmarkMA25NativeWindow/64/false-4
+    ma25_native_test.go:165: NATIVE,64,13,1,22452,11576,51,428400,51
+BenchmarkMA25NativeWindow/256/false-4        	       1	  53415170 ns/op	19147344 B/op	   82914 allocs/op
+--- BENCH: BenchmarkMA25NativeWindow/256/false-4
+    ma25_native_test.go:165: NATIVE,256,52,1,89887,45402,204,1713600,204
+PASS
+
+== raw/native-window.4.slow ==
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA25NativeWindow/64/false-4         	       1	  16595154 ns/op	 6860936 B/op	   23083 allocs/op
+--- BENCH: BenchmarkMA25NativeWindow/64/false-4
+    ma25_native_test.go:165: NATIVE,64,13,1,22452,11576,51,428400,51
+BenchmarkMA25NativeWindow/256/false-4        	       1	  42234167 ns/op	19281848 B/op	   83020 allocs/op
+--- BENCH: BenchmarkMA25NativeWindow/256/false-4
+    ma25_native_test.go:165: NATIVE,256,52,1,89887,45402,204,1713600,204
+PASS
+
+== raw/native-window.5.slow ==
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA25NativeWindow/64/false-4         	       1	  14162704 ns/op	 6830208 B/op	   23150 allocs/op
+--- BENCH: BenchmarkMA25NativeWindow/64/false-4
+    ma25_native_test.go:165: NATIVE,64,13,1,22452,11576,51,428400,51
+BenchmarkMA25NativeWindow/256/false-4        	       1	  49965653 ns/op	19143824 B/op	   82990 allocs/op
+--- BENCH: BenchmarkMA25NativeWindow/256/false-4
+    ma25_native_test.go:165: NATIVE,256,52,1,89887,45402,204,1713600,204
+PASS

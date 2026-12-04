@@ -1,0 +1,5 @@
+tag	benchmark	repeats	median_ns	median_B	median_alloc	ns_delta_pct	bytes_delta_pct	alloc_count_delta_pct
+native-slow	BenchmarkMA25NativeWindow/256/false	5	45158608.0	18997504.0	82775.0	-0.17	-0.78	-0.26
+native-slow	BenchmarkMA25NativeWindow/64/false	5	18700894.0	6898880.0	23112.0	12.69	0.98	-0.28
+native-window	BenchmarkMA25NativeWindow/256/false	5	45234522.0	19147344.0	82992.0	0.0	0.0	0.0
+native-window	BenchmarkMA25NativeWindow/64/false	5	16595154.0	6832112.0	23176.0	0.0	0.0	0.0

@@ -1,0 +1,9 @@
+bench	pairs	time_delta_pct	allocation_B_delta_pct	alloc_count_delta_pct
+BenchmarkMA25Snapshot/1024/false	5	-22.61	-50.27	25.0
+BenchmarkMA25Snapshot/1024/true	5	-22.27	-51.79	0.0
+BenchmarkMA25Snapshot/16384/false	5	-43.66	-50.0	-39.29
+BenchmarkMA25Snapshot/16384/true	5	41.23	-22.05	3.45
+BenchmarkMA25Snapshot/64/false	5	-14.32	-49.33	25.0
+BenchmarkMA25Snapshot/64/true	5	-17.96	-49.65	25.0
+BenchmarkMA25Snapshot/65536/false	5	-36.93	-12.87	1.75
+BenchmarkMA25Snapshot/65536/true	5	6.53	-12.33	1.69

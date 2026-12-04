@@ -1,0 +1,40 @@
+
+== raw/all.1.large ==
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA25Snapshot/16384/true-2         	       3	  26668190 ns/op	17651640 B/op	      66 allocs/op
+BenchmarkMA25Snapshot/65536/true-2         	       3	  95894777 ns/op	79885938 B/op	      24 allocs/op
+PASS
+
+== raw/all.2.large ==
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA25Snapshot/16384/true-2         	       3	  30713359 ns/op	17651533 B/op	      66 allocs/op
+BenchmarkMA25Snapshot/65536/true-2         	       3	 335412508 ns/op	79885938 B/op	      24 allocs/op
+PASS
+
+== raw/all.3.large ==
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA25Snapshot/16384/true-2         	       3	  97437684 ns/op	17651640 B/op	      66 allocs/op
+BenchmarkMA25Snapshot/65536/true-2         	       3	 118373094 ns/op	79885850 B/op	      23 allocs/op
+PASS
+
+== raw/all.4.large ==
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA25Snapshot/16384/true-2         	       3	  30473216 ns/op	17651496 B/op	      65 allocs/op
+BenchmarkMA25Snapshot/65536/true-2         	       3	 141022613 ns/op	79885976 B/op	      24 allocs/op
+PASS
+
+== raw/all.5.large ==
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA25Snapshot/16384/true-2         	       3	  22692567 ns/op	28737829 B/op	      81 allocs/op
+BenchmarkMA25Snapshot/65536/true-2         	       3	 131999762 ns/op	79885976 B/op	      24 allocs/op
+PASS

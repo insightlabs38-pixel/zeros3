@@ -1,0 +1,96 @@
+=== RUN   TestMA25NativeWindows
+=== RUN   TestMA25NativeWindows/8/10/false
+    ma25_native_test.go:137: NATIVE,8,2,1,2651,1629,6,50400,6
+    ma25_native_test.go:137: CONTROL,2651,f4541f580b021d6f798e71f9132b98ab1f623b196a4e8e35a7d3aa760e48099f
+=== RUN   TestMA25NativeWindows/8/10/true
+    ma25_native_test.go:137: NATIVE,8,2,1,2651,1408,5,42000,5
+    ma25_native_test.go:137: CONTROL,2651,75d4669394a325666f0d6076b38ef38fdfa300dfc1f813af49ebc8a2ea7c9281
+=== RUN   TestMA25NativeWindows/8/1000/false
+    ma25_native_test.go:137: NATIVE,8,2,1,2651,51507,6,50400,6
+    ma25_native_test.go:137: CONTROL,2651,f4541f580b021d6f798e71f9132b98ab1f623b196a4e8e35a7d3aa760e48099f
+=== RUN   TestMA25NativeWindows/8/1000/true
+    ma25_native_test.go:137: NATIVE,8,2,1,2651,42973,5,42000,5
+    ma25_native_test.go:137: CONTROL,2651,75d4669394a325666f0d6076b38ef38fdfa300dfc1f813af49ebc8a2ea7c9281
+=== RUN   TestMA25NativeWindows/64/10/false
+    ma25_native_test.go:137: NATIVE,64,13,1,22452,11576,51,428400,51
+    ma25_native_test.go:137: CONTROL,22452,8a9c6f5fbeff0d8e0fa9f18b7b0fa6b04c08bf8d48b3715735c27c316fc46e73
+=== RUN   TestMA25NativeWindows/64/10/true
+    ma25_native_test.go:137: NATIVE,64,13,1,22452,0,0,0,0
+    ma25_native_test.go:137: CONTROL,22452,ccf6c9368bc668f661dfc2316dfddf5ae2104054f480d440fb374e0c97544acd
+=== RUN   TestMA25NativeWindows/64/1000/false
+    ma25_native_test.go:137: NATIVE,64,13,1,22452,435492,51,428400,51
+    ma25_native_test.go:137: CONTROL,22452,8a9c6f5fbeff0d8e0fa9f18b7b0fa6b04c08bf8d48b3715735c27c316fc46e73
+=== RUN   TestMA25NativeWindows/64/1000/true
+    ma25_native_test.go:137: NATIVE,64,13,1,22452,0,0,0,0
+    ma25_native_test.go:137: CONTROL,22452,ccf6c9368bc668f661dfc2316dfddf5ae2104054f480d440fb374e0c97544acd
+=== RUN   TestMA25NativeWindows/256/10/false
+    ma25_native_test.go:137: NATIVE,256,52,1,89887,45402,204,1713600,204
+    ma25_native_test.go:137: CONTROL,89887,ed3cbfadf22d557b975bdd0bca624f9e03c4ba775e9ca008adcc5d443eb75130
+=== RUN   TestMA25NativeWindows/256/10/true
+    ma25_native_test.go:137: NATIVE,256,52,1,89887,0,0,0,0
+    ma25_native_test.go:137: CONTROL,89887,d8296b1ab73708a8339a78c4c6d472559aef11c90c08e4ac0696cf38eba44915
+=== RUN   TestMA25NativeWindows/256/1000/false
+    ma25_native_test.go:137: NATIVE,256,52,1,89887,1741042,204,1713600,204
+    ma25_native_test.go:137: CONTROL,89887,ed3cbfadf22d557b975bdd0bca624f9e03c4ba775e9ca008adcc5d443eb75130
+=== RUN   TestMA25NativeWindows/256/1000/true
+    ma25_native_test.go:137: NATIVE,256,52,1,89887,0,0,0,0
+    ma25_native_test.go:137: CONTROL,89887,d8296b1ab73708a8339a78c4c6d472559aef11c90c08e4ac0696cf38eba44915
+--- PASS: TestMA25NativeWindows (0.55s)
+    --- PASS: TestMA25NativeWindows/8/10/false (0.01s)
+    --- PASS: TestMA25NativeWindows/8/10/true (0.01s)
+    --- PASS: TestMA25NativeWindows/8/1000/false (0.01s)
+    --- PASS: TestMA25NativeWindows/8/1000/true (0.01s)
+    --- PASS: TestMA25NativeWindows/64/10/false (0.04s)
+    --- PASS: TestMA25NativeWindows/64/10/true (0.03s)
+    --- PASS: TestMA25NativeWindows/64/1000/false (0.03s)
+    --- PASS: TestMA25NativeWindows/64/1000/true (0.03s)
+    --- PASS: TestMA25NativeWindows/256/10/false (0.11s)
+    --- PASS: TestMA25NativeWindows/256/10/true (0.08s)
+    --- PASS: TestMA25NativeWindows/256/1000/false (0.11s)
+    --- PASS: TestMA25NativeWindows/256/1000/true (0.08s)
+=== RUN   TestMA25HintMultiplicity
+--- PASS: TestMA25HintMultiplicity (0.09s)
+=== RUN   TestMA25ExactSnapshot
+--- PASS: TestMA25ExactSnapshot (0.67s)
+=== RUN   TestMA25AWSSizeExact
+--- PASS: TestMA25AWSSizeExact (0.00s)
+=== RUN   TestMA25ExactProjectionJoin
+--- PASS: TestMA25ExactProjectionJoin (0.57s)
+=== RUN   TestFB02_SnapshotDescribeAndRestoreEquivalence
+--- PASS: TestFB02_SnapshotDescribeAndRestoreEquivalence (0.12s)
+=== RUN   TestFB02_SnapshotSessionDescribeEqualsFresh
+--- PASS: TestFB02_SnapshotSessionDescribeEqualsFresh (0.01s)
+=== RUN   TestFB08NativeNamespaceThousandObjects
+=== RUN   TestFB08NativeNamespaceThousandObjects/shared-payload-true
+    zeros3_fb08_test.go:24: replicated 1000 objects and 1 unique records in 9 signed requests (1 streams); 1000 equivalent objects on rerun
+=== RUN   TestFB08NativeNamespaceThousandObjects/shared-payload-false
+    zeros3_fb08_test.go:24: replicated 1000 objects and 1000 unique records in 11 signed requests (2 streams); 1000 equivalent objects on rerun
+--- PASS: TestFB08NativeNamespaceThousandObjects (0.40s)
+    --- PASS: TestFB08NativeNamespaceThousandObjects/shared-payload-true (0.18s)
+    --- PASS: TestFB08NativeNamespaceThousandObjects/shared-payload-false (0.23s)
+=== RUN   TestFB08NativeControlSignedAndBounded
+--- PASS: TestFB08NativeControlSignedAndBounded (0.01s)
+=== RUN   TestFB08NativeNegotiationFallsBackToOldPeer
+--- PASS: TestFB08NativeNegotiationFallsBackToOldPeer (0.01s)
+=== RUN   TestFB08NativeResumeWaitsForMatchingStream
+--- PASS: TestFB08NativeResumeWaitsForMatchingStream (0.00s)
+=== RUN   TestFB08NativeWireSelection
+    zeros3_fb08_test.go:493: wire pair=0 case=text-slow raw_bytes=525669 selected_bytes=208146 raw_ms=422.392 selected_ms=176.939
+    zeros3_fb08_test.go:493: wire pair=0 case=entropy-slow raw_bytes=525669 selected_bytes=525669 raw_ms=451.433 selected_ms=494.317
+    zeros3_fb08_test.go:493: wire pair=0 case=text-fast raw_bytes=525669 selected_bytes=525669 raw_ms=13.221 selected_ms=8.364
+    zeros3_fb08_test.go:493: wire pair=1 case=text-slow raw_bytes=525669 selected_bytes=208146 raw_ms=422.831 selected_ms=180.549
+    zeros3_fb08_test.go:493: wire pair=1 case=entropy-slow raw_bytes=525669 selected_bytes=525669 raw_ms=422.593 selected_ms=425.694
+    zeros3_fb08_test.go:493: wire pair=1 case=text-fast raw_bytes=525669 selected_bytes=525669 raw_ms=3.438 selected_ms=4.129
+    zeros3_fb08_test.go:493: wire pair=2 case=text-slow raw_bytes=525669 selected_bytes=253270 raw_ms=486.475 selected_ms=275.181
+    zeros3_fb08_test.go:493: wire pair=2 case=entropy-slow raw_bytes=525669 selected_bytes=525669 raw_ms=421.606 selected_ms=423.963
+    zeros3_fb08_test.go:493: wire pair=2 case=text-fast raw_bytes=525669 selected_bytes=525669 raw_ms=3.487 selected_ms=3.675
+--- PASS: TestFB08NativeWireSelection (4.82s)
+=== RUN   TestFB16ProjectionRandomized
+--- PASS: TestFB16ProjectionRandomized (0.15s)
+=== RUN   TestFB16SignedProjectionReplication
+--- PASS: TestFB16SignedProjectionReplication (0.03s)
+=== RUN   TestDryRun_PredictionMatchesActualExecution_Recursive
+--- PASS: TestDryRun_PredictionMatchesActualExecution_Recursive (0.01s)
+=== RUN   TestBulkReplicate_NewToNewUsesBulkAndCollapsesRequests
+--- PASS: TestBulkReplicate_NewToNewUsesBulkAndCollapsesRequests (0.19s)
+PASS

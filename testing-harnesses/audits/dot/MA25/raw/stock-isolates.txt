@@ -1,0 +1,80 @@
+
+== raw/stock.1.isolate ==
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA25Hint/1-2       	 1000000	        68.05 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA25Hint/2-2       	  620052	       118.2 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA25Hint/4-2       	  347949	       216.3 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA25Hint/8-2       	  182980	       439.3 ns/op	     192 B/op	       2 allocs/op
+BenchmarkMA25Hint/16-2      	   53259	      1311 ns/op	    1896 B/op	       6 allocs/op
+BenchmarkMA25Hint/128-2     	    8542	      9456 ns/op	   14952 B/op	       9 allocs/op
+BenchmarkMA25Projection/1-2 	    2490	     29170 ns/op	    7033 B/op	     120 allocs/op
+BenchmarkMA25Projection/8-2 	     890	     86530 ns/op	   34224 B/op	     310 allocs/op
+BenchmarkMA25Projection/128-2         	      84	    841571 ns/op	  584182 B/op	    2695 allocs/op
+BenchmarkMA25Projection/1024-2        	      13	   5073243 ns/op	 4327468 B/op	   19478 allocs/op
+PASS
+
+== raw/stock.2.isolate ==
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA25Hint/1-2       	 1000000	       116.0 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA25Hint/2-2       	  274177	       280.7 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA25Hint/4-2       	   85231	       777.1 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA25Hint/8-2       	   76622	       810.3 ns/op	     192 B/op	       2 allocs/op
+BenchmarkMA25Hint/16-2      	   36963	      1731 ns/op	    1896 B/op	       6 allocs/op
+BenchmarkMA25Hint/128-2     	    5544	     11229 ns/op	   14952 B/op	       9 allocs/op
+BenchmarkMA25Projection/1-2 	    1528	     39536 ns/op	    7037 B/op	     120 allocs/op
+BenchmarkMA25Projection/8-2 	     710	    104888 ns/op	   34226 B/op	     310 allocs/op
+BenchmarkMA25Projection/128-2         	      88	    924173 ns/op	  584184 B/op	    2695 allocs/op
+BenchmarkMA25Projection/1024-2        	      12	   5645083 ns/op	 4327478 B/op	   19478 allocs/op
+PASS
+
+== raw/stock.3.isolate ==
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA25Hint/1-2       	 1000000	        66.24 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA25Hint/2-2       	  614874	       126.1 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA25Hint/4-2       	  307950	       242.9 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA25Hint/8-2       	  176743	       407.1 ns/op	     192 B/op	       2 allocs/op
+BenchmarkMA25Hint/16-2      	   60504	      1186 ns/op	    1896 B/op	       6 allocs/op
+BenchmarkMA25Hint/128-2     	    9319	      8969 ns/op	   14952 B/op	       9 allocs/op
+BenchmarkMA25Projection/1-2 	    2548	     27477 ns/op	    7034 B/op	     120 allocs/op
+BenchmarkMA25Projection/8-2 	     783	     80279 ns/op	   34224 B/op	     310 allocs/op
+BenchmarkMA25Projection/128-2         	      86	    817367 ns/op	  584193 B/op	    2695 allocs/op
+BenchmarkMA25Projection/1024-2        	      15	   4688738 ns/op	 4327475 B/op	   19478 allocs/op
+PASS
+
+== raw/stock.4.isolate ==
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA25Hint/1-2       	  932367	        76.29 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA25Hint/2-2       	  611570	       118.4 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA25Hint/4-2       	  325947	       226.5 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA25Hint/8-2       	  191238	       406.9 ns/op	     192 B/op	       2 allocs/op
+BenchmarkMA25Hint/16-2      	   59809	      1242 ns/op	    1896 B/op	       6 allocs/op
+BenchmarkMA25Hint/128-2     	    7533	      9512 ns/op	   14952 B/op	       9 allocs/op
+BenchmarkMA25Projection/1-2 	    2612	     30270 ns/op	    7032 B/op	     120 allocs/op
+BenchmarkMA25Projection/8-2 	     951	     84995 ns/op	   34224 B/op	     310 allocs/op
+BenchmarkMA25Projection/128-2         	      69	    880278 ns/op	  584183 B/op	    2695 allocs/op
+BenchmarkMA25Projection/1024-2        	      14	   4817762 ns/op	 4327469 B/op	   19478 allocs/op
+PASS
+
+== raw/stock.5.isolate ==
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA25Hint/1-2       	  893793	        68.37 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA25Hint/2-2       	  661155	       120.7 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA25Hint/4-2       	  342033	       219.0 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA25Hint/8-2       	  182809	       416.1 ns/op	     192 B/op	       2 allocs/op
+BenchmarkMA25Hint/16-2      	   60567	      1711 ns/op	    1896 B/op	       6 allocs/op
+BenchmarkMA25Hint/128-2     	    7935	      9661 ns/op	   14952 B/op	       9 allocs/op
+BenchmarkMA25Projection/1-2 	    2479	     29297 ns/op	    7032 B/op	     120 allocs/op
+BenchmarkMA25Projection/8-2 	     870	     85789 ns/op	   34227 B/op	     310 allocs/op
+BenchmarkMA25Projection/128-2         	       1	  87323150 ns/op	  584664 B/op	    2696 allocs/op
+BenchmarkMA25Projection/1024-2        	       9	   7301396 ns/op	 4327468 B/op	   19478 allocs/op
+PASS
