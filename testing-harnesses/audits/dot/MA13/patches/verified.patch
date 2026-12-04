@@ -1,0 +1,49 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -25422,6 +25422,10 @@
+ 		return
+ 	}
+ 	if c.size > c.limit-n || len(c.cache) >= verifiedBodyMaxEntries {
++		if price == nil && c.evictOneIfSufficient(n) {
++			c.admitVerifiedBody(key, data, elapsed, n)
++			return
++		}
+ 		type candidate struct {
+ 			key  verifiedReplayRevision
+ 			body *verifiedBody
+@@ -25470,6 +25474,35 @@
+ 		}
+ 		c.size -= reclaimed
+ 	}
++	c.admitVerifiedBody(key, data, elapsed, n)
++}
++
++// evictOneIfSufficient handles an unambiguous unpriced single victim. With
++// ties, pinned entries or a larger deficit, preserve the collective planner.
++func (c *verifiedBodyCache) evictOneIfSufficient(n int) bool {
++	var oldest *verifiedBody
++	var key verifiedReplayRevision
++	tied := false
++	for k, body := range c.cache {
++		if body.refs > 0 {
++			continue
++		}
++		if oldest == nil || body.seq < oldest.seq {
++			oldest, key, tied = body, k, false
++		} else if body.seq == oldest.seq {
++			tied = true
++		}
++	}
++	if oldest == nil || tied || c.size-cap(oldest.data) > c.limit-n || len(c.cache) > verifiedBodyMaxEntries {
++		return false
++	}
++	delete(c.cache, key)
++	c.stats.Evicted++
++	c.size -= cap(oldest.data)
++	return true
++}
++
++func (c *verifiedBodyCache) admitVerifiedBody(key verifiedReplayRevision, data []byte, elapsed int64, n int) {
+ 	c.cache[key] = &verifiedBody{data: data, seq: c.clock, buildNS: elapsed}
+ 	c.size += n
+ 	c.stats.Inserted++

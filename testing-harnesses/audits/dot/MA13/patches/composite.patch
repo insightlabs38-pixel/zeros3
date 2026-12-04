@@ -1,0 +1,29 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -23922,9 +23922,24 @@
+ // isMultipartChecksum reports a CompleteMultipartUpload composite value,
+ // "<base64 checksum>-<part count>".
+ func isMultipartChecksum(b64, parts string, algo checksumAlgo) bool {
++	// A nonzero leading digit, together with Atoi's decimal syntax, makes
++	// the count canonical without building a decimal string to compare.
++	if len(parts) == 0 || parts[0] < '1' || parts[0] > '9' {
++		return false
++	}
++	n, err := strconv.Atoi(parts)
++	if err != nil || n > maxPartNumber {
++		return false
++	}
++	var buf [36]byte // Max checksum is 32 B; padded input can decode to <= 33.
++	if base64.StdEncoding.DecodedLen(len(b64)) <= len(buf) {
++		size, err := base64.StdEncoding.Decode(buf[:], []byte(b64))
++		return err == nil && size == algo.size()
++	}
++	// DecodeString accepts CR/LF in base64, so long encoded text alone
++	// cannot reject an otherwise valid checksum.
+ 	v, err := base64.StdEncoding.DecodeString(b64)
+-	n, perr := strconv.Atoi(parts)
+-	return err == nil && len(v) == algo.size() && perr == nil && n >= 1 && n <= maxPartNumber && strconv.Itoa(n) == parts
++	return err == nil && len(v) == algo.size()
+ }
+ 
+ // bindPayload ties the checksum claims to how SigV4 authenticated the body:

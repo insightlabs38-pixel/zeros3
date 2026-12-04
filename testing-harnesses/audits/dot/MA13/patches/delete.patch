@@ -1,0 +1,34 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -25801,20 +25801,29 @@
+ 		writeS3Error(w, "MalformedXML", fmt.Sprintf("the Delete request must list 1 to %d objects", maxDeleteObjectsKeys), res)
+ 		return
+ 	}
++	var eligible int
+ 	for _, o := range req.Objects {
+ 		if o.Key == nil || *o.Key == "" {
+ 			writeS3Error(w, "MalformedXML", "every Object in the Delete request needs a Key", res)
+ 			return
+ 		}
++		if o.VersionID == "" || o.VersionID == "null" {
++			eligible++
++		}
+ 	}
+ 	if err := srv.store.HeadBucket(bucket); err != nil {
+ 		writeS3Error(w, "NoSuchBucket", "the specified bucket does not exist", res)
+ 		return
+ 	}
+-	mutations := make([]*rootCommitReq, 0, len(req.Objects))
++	// submitRootCommits joins the whole submitted batch before returning.
++	// Keep the group's fixed request headers together without changing order.
++	rows := make([]rootCommitReq, eligible)
++	mutations := make([]*rootCommitReq, 0, eligible)
+ 	for _, o := range req.Objects {
+ 		if o.VersionID == "" || o.VersionID == "null" {
+-			mutations = append(mutations, &rootCommitReq{bucket: bucket, key: *o.Key, deleteRoot: true})
++			req := &rows[len(mutations)]
++			req.bucket, req.key, req.deleteRoot = bucket, *o.Key, true
++			mutations = append(mutations, req)
+ 		}
+ 	}
+ 	srv.store.submitRootCommits(mutations)

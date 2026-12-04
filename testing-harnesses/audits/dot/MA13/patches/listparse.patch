@@ -1,0 +1,43 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -24736,7 +24736,7 @@
+ 	// real S3 uses -- so they are checked first, ahead of the ordinary
+ 	// dispatch below, exactly the same way handlePutObject already checks
+ 	// for x-amz-copy-source before falling through to an ordinary PUT.
+-	mpQuery, _ := url.ParseQuery(rawQuery)
++	mpQuery, queryErr := url.ParseQuery(rawQuery)
+ 	_, hasUploads := mpQuery["uploads"]
+ 	_, hasLocation := mpQuery["location"]
+ 	_, hasDelete := mpQuery["delete"]
+@@ -24774,7 +24774,7 @@
+ 	case r.Method == http.MethodPut:
+ 		srv.handlePutObject(w, r, bucket, key, check)
+ 	case r.Method == http.MethodGet && key == "":
+-		srv.handleListObjectsV2(w, bucket, rawQuery)
++		srv.handleListObjectsV2(w, bucket, mpQuery, queryErr)
+ 	case r.Method == http.MethodGet:
+ 		srv.handleGetObject(w, r, bucket, key)
+ 	case r.Method == http.MethodHead && key == "":
+@@ -25853,6 +25853,11 @@
+ // cannot carry every legal object-key byte (NUL, most C0 controls).
+ func parseListObjectsV2Query(rawQuery string) (listType, prefix, delimiter, continuationToken, encodingType string, maxKeys int, err error) {
+ 	values, err := url.ParseQuery(rawQuery)
++	return parseListObjectsV2Values(values, err)
++}
++
++func parseListObjectsV2Values(values url.Values, parseErr error) (listType, prefix, delimiter, continuationToken, encodingType string, maxKeys int, err error) {
++	err = parseErr
+ 	if err != nil {
+ 		return "", "", "", "", "", 0, fmt.Errorf("malformed query string")
+ 	}
+@@ -25948,8 +25953,8 @@
+ 	return prefix, delimiter, keyMarker, uploadIDMarker, maxUploads, nil
+ }
+ 
+-func (srv *Server) handleListObjectsV2(w http.ResponseWriter, bucket, rawQuery string) {
+-	listType, prefix, delimiter, continuationToken, encodingType, maxKeys, err := parseListObjectsV2Query(rawQuery)
++func (srv *Server) handleListObjectsV2(w http.ResponseWriter, bucket string, values url.Values, queryErr error) {
++	listType, prefix, delimiter, continuationToken, encodingType, maxKeys, err := parseListObjectsV2Values(values, queryErr)
+ 	if err != nil {
+ 		writeS3Error(w, "InvalidArgument", err.Error(), "/"+bucket)
+ 		return
