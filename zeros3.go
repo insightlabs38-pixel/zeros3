@@ -41236,6 +41236,7 @@ const (
 	remoteRootMagic        = "ZS3BKRT1"
 	remoteRootEntryBytes   = 1 + 32 + 8 + 32
 	remoteRegistryMaxBytes = 16 << 20
+	remoteReleasedKeep     = 4096 // release tombstones kept in the registry
 	remoteRootMaxBytes     = 1 << 30
 	remoteRoleOwner        = "owner"
 	remoteRoleReader       = "reader"
@@ -43239,6 +43240,11 @@ func RemoteBackupRelease(root, id string, apply bool) (RemoteBackupReleaseReport
 	rel := remoteReleased{ID: id, Released: time.Now().UTC().Format(time.RFC3339)}
 	i, _ := slices.BinarySearchFunc(next.Released, id, func(r remoteReleased, id string) int { return strings.Compare(r.ID, id) })
 	next.Released = slices.Insert(next.Released, i, rel)
+	if n := len(next.Released) - remoteReleasedKeep; n > 0 {
+		// Tombstones only refuse an id's reuse; ids are time-ordered and
+		// random, so the oldest go first and the registry stays bounded.
+		next.Released = slices.Delete(next.Released, 0, n)
+	}
 	if err := commitRegistry(ctx, root, rs, m, next, etag); err != nil {
 		return rep, fmt.Errorf("backup release: %w", err)
 	}

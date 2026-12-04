@@ -1002,3 +1002,93 @@ func TestDF38ProbeRefusesUnconditionalEndpoint(t *testing.T) {
 	}
 	_ = time.Second
 }
+
+// C1 (online maintenance): with a backup registered, `serve`'s maintenance
+// retires the deleted keys' stubs and collects with zero grace, yet keeps every
+// protected object; after the release the same maintenance reclaims them.
+func TestDF38OnlineMaintenanceCollect(t *testing.T) {
+	r := newDF22Remote(t)
+	dir, bodies := df38Setup(t, r, "c1online", 6, 0)
+	acked := maps.Clone(bodies)
+	art := filepath.Join(t.TempDir(), "backup")
+	b := df38Backup(t, dir, art)
+	before := df38PayloadKeys(t, dir)
+	oldGrace := remoteGrace
+	t.Cleanup(func() { remoteGrace = oldGrace })
+	remoteGrace = 0
+	opt := defaultMaintOptions()
+	opt.Placement, opt.Wait = true, time.Minute
+	passes := func(s *Store) (deleted, keptProtected int, disabled string) {
+		for range 10 {
+			rep, err := s.maintainOnline(context.Background(), opt)
+			if err != nil {
+				t.Fatalf("pass: %v", err)
+			}
+			p := rep.Placement
+			if p == nil || p.RemoteError != "" || p.CollectError != "" || p.OffloadError != "" {
+				t.Fatalf("placement: %+v", p)
+			}
+			if p.CollectDisabled != "" {
+				disabled = p.CollectDisabled
+			}
+			if c := p.Collect; c != nil {
+				deleted += len(c.Deleted)
+				keptProtected = c.KeptProtected
+				if len(c.Deleted) == 0 && c.Kept == 0 && rep.Deferred == "" {
+					return
+				}
+			}
+		}
+		return
+	}
+	s, err := openStoreWith(dir, true, true, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, key := range []string{"k001", "k002", "k004"} {
+		if err := s.DeleteObject("b", key); err != nil {
+			t.Fatal(err)
+		}
+		delete(bodies, key)
+	}
+	s.maintPruneHistory(1)
+	deleted, kept, disabled := passes(s)
+	s.Close()
+	if deleted != 0 || kept == 0 || disabled != "" {
+		t.Fatalf("online collect under a protected root: deleted %d kept-protected %d disabled %q", deleted, kept, disabled)
+	}
+	if after := df38PayloadKeys(t, dir); !slices.Equal(after, before) {
+		t.Fatalf("online maintenance deleted protected objects: %d -> %d", len(before), len(after))
+	}
+	df38Read(t, dir, bodies)
+	reader := filepath.Join(t.TempDir(), "reader")
+	df38Restore(t, art, reader, remoteRoleReader)
+	df38Read(t, reader, acked)
+
+	// A protected reader's maintenance never collects (reported once).
+	rs, err := openStoreWith(reader, true, true, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var pr PlacementReport
+	rs.maintRemote(context.Background(), &pr)
+	rs.Close()
+	if pr.RemoteError == "" || pr.Collect != nil {
+		t.Fatalf("reader maintenance: %+v", pr)
+	}
+
+	if _, err := RemoteBackupRelease(dir, b.Backup, true); err != nil {
+		t.Fatal(err)
+	}
+	s, err = openStoreWith(dir, true, true, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.remoteCollected = time.Time{}
+	deleted, _, _ = passes(s)
+	s.Close()
+	if after := df38PayloadKeys(t, dir); deleted == 0 || len(after) != len(before)-deleted {
+		t.Fatalf("after release: deleted %d, objects %d -> %d", deleted, len(before), len(after))
+	}
+	df38Read(t, dir, bodies)
+}

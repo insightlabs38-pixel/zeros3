@@ -1,0 +1,31 @@
+# DF38 C10 old binary (DF37 build b4bb983f) vs managed store and legacy store, 2026-12-04T23:32:39Z
+== managed store (after C1 lane, grace 0s): every command refuses; tree fingerprint unchanged
+df37 verify -store store:                                    zeros3: failed to open store: store: the store requires the "remotemanaged" feature, which this build does not
+df37 gc -store store -apply:                                 zeros3: gc failed: store: the store requires the "remotemanaged" feature, which this build does not support
+df37 remote collect -store store -grace 0s -apply:           zeros3: remote collect: store: the store requires the "remotemanaged" feature, which this build does not suppo
+df37 versions prune -store store -bucket b -keep-last 0 -apply: zeros3: versions prune failed: store: the store requires the "remotemanaged" feature, which this build does no
+df37 verify -store backup/store:                             zeros3: failed to open store: store: the store requires the "remotemanaged" feature, which this build does not
+df37 gc -store backup/store -apply:                          zeros3: gc failed: store: the store requires the "remotemanaged" feature, which this build does not support
+df37 remote collect -store backup/store -grace 0s -apply:    zeros3: remote collect: store: the store requires the "remotemanaged" feature, which this build does not suppo
+df37 versions prune -store backup/store -bucket b -keep-last 0 -apply: zeros3: versions prune failed: store: the store requires the "remotemanaged" feature, which this build does no
+df37 verify -store r-reader:                                 zeros3: failed to open store: store: the store requires the "remotemanaged" feature, which this build does not
+df37 gc -store r-reader -apply:                              zeros3: gc failed: store: the store requires the "remotemanaged" feature, which this build does not support
+df37 remote collect -store r-reader -grace 0s -apply:        zeros3: remote collect: store: the store requires the "remotemanaged" feature, which this build does not suppo
+df37 versions prune -store r-reader -bucket b -keep-last 0 -apply: zeros3: versions prune failed: store: the store requires the "remotemanaged" feature, which this build does no
+df37 verify -store r-local:                                  zeros3: failed to open store: store: the store requires the "remotemanaged" feature, which this build does not
+df37 gc -store r-local -apply:                               zeros3: gc failed: store: the store requires the "remotemanaged" feature, which this build does not support
+df37 remote collect -store r-local -grace 0s -apply:         zeros3: remote collect: store: the store requires the "remotemanaged" feature, which this build does not suppo
+df37 versions prune -store r-local -bucket b -keep-last 0 -apply: zeros3: versions prune failed: store: the store requires the "remotemanaged" feature, which this build does no
+df37 serve -store store: zeros3: failed to open store: store: the store requires the "remotemanaged" feature, which this build does not support
+trees unchanged (store, backup, r-reader, r-local): NO -- the only change: an empty LOCK file created by the
+  old binary's flock open (backup/store, r-reader, r-local had none: capture skips LOCK) before its feature
+  check; per-command file/size/mtime diffs on a rerun show no change; `remote backup verify` of the artifact
+  afterwards: OK (LOCK is outside the inventory). No store data, sidecar, manifest or remote object changed.
+== legacy store (dev binary, no remote manage, offloaded) read by DF37
+setup (dev binary, legacy remote, offloaded) exit 0
+features: "features":["remotepack"]  sidecars: 6
+zeros3: remote collect: remote collect is disabled: the repository is not managed (run `zeros3 remote manage -init`; see docs/OPERATIONS.md)
+oracle ok=6 bad=0
+result           OK
+{"dry_run":true,"live_objects":6,"deleted":null,"kept_in_grace":0,"pending_sidecars_cleared":0,"aborted_uploads":0,"retired_sidecars_removed":0}
+

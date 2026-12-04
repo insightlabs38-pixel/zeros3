@@ -1,0 +1,18 @@
+# DF38 C2 controls, DF38 engine (working tree), 2026-12-04T23:32:39Z
+== MODE=unmanaged
+offload exit 0
+zeros3:remotecollect:remotecollectisdisabled:therepositoryisnotmanaged(run`zeros3remotemanage-init`;seedocs/OPERATIONS.md)
+
+remote payload objects after collect: 6
+zeros3: remote collect: remote collect is disabled: the repository is not managed (run `zeros3 remote manage -init`; see docs/OPERATIONS.md)
+--- restored cp -a copy (unmanaged)
+oracle ok=6 bad=0
+== MODE=managed-copy
+managed
+offload exit 0
+{"dry_run":false,"live_objects":4,"deleted":["packs/2c19bb579dbb01ebc62935a9af63aae4d9dc37361df1a3fcd486505c458ca641.pack","packs/907a1f2d3983226cfdbc142c2a3db4cca6af5efc7f7c276362354920a842e5db.pack"],"kept_in_grace":0,"pending_sidecars_cleared":0,"aborted_uploads":0,"retired_sidecars_removed":2,"p
+
+remote payload objects after collect: 4
+zeros3: remote collect: remote collect refused: this directory is not the one that became the repository owner (it was copied, moved or restored); if the previous location is gone for good, run `zeros
+--- restored cp -a copy (managed-copy)
+oracle ok=4 bad=2 badkeys= k000 k001
