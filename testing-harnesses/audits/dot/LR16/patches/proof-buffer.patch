@@ -1,0 +1,21 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -20272,6 +20272,9 @@
+ 	out := make([][32]byte, (to+block-1)/block)
+ 	reuse := min(int(priorTo/block), len(prior), len(out))
+ 	copy(out, prior[:reuse])
++	if reuse == len(out) {
++		return out, nil
++	}
+ 	todo := make(chan int, len(out))
+ 	for i := reuse; i < len(out); i++ {
+ 		todo <- i
+@@ -20281,7 +20284,7 @@
+ 	errs := make([]error, 8)
+ 	for w := range min(runtime.GOMAXPROCS(0), 8, max(len(out)-reuse, 1)) {
+ 		wg.Go(func() {
+-			buf := make([]byte, 1<<20)
++			buf := make([]byte, min(256<<10, to-int64(reuse)*block))
+ 			for i := range todo {
+ 				off := int64(i) * block
+ 				size := min(block, to-off)
