@@ -1,0 +1,235 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -54517,6 +54517,219 @@
+ 	chunk      func(sum [32]byte, data []byte) error
+ }
+ 
++type bundleProjectedManifest struct {
++	id   string
++	raw  []byte
++	want [32]byte
++}
++
++func bundleProjectedManifestRules(m manifestV1, id string) error {
++	if m.ManifestFormatVersion != manifestFormatVersion || m.CDCFormatVersion != cdcFormatVersion || m.HashAlgorithm != "sha256" {
++		return bundleErr("manifest %s declares an unsupported format/CDC/hash version", id)
++	}
++	if m.ManifestUUID != id {
++		return bundleErr("manifest record %s contains manifest %s", id, m.ManifestUUID)
++	}
++	return nil
++}
++func appendBundleManifestStock(out []bundleChunkDesc, v bundleProjectedManifest) ([]bundleChunkDesc, error) {
++	m, e := parseBundleManifest(v.id, v.raw, v.want)
++	if e != nil {
++		return nil, e
++	}
++	return appendManifestChunks(out, m)
++}
++
++func decodeBinaryManifestView(data []byte) (manifestV1, []byte, error) {
++	m := manifestV1{ManifestFormatVersion: manifestFormatVersion, CDCFormatVersion: cdcFormatVersion, HashAlgorithm: "sha256"}
++	if len(data) < manifestBinHeader || len(data) > maxManifestBin || string(data[:4]) != manifestBinMagic ||
++		data[4]&^15 != 0 || !allZero(data[5:8]) || binary.LittleEndian.Uint64(data[8:]) > math.MaxInt64 {
++		return m, nil, errors.New("manifest binary: invalid header")
++	}
++	flags := data[4]
++	m.VerifiedIngest = flags&8 != 0
++	m.TotalLength = int64(binary.LittleEndian.Uint64(data[8:]))
++	r := binaryManifestReader{rest: data[manifestBinHeader:]}
++	m.ManifestUUID, m.VersionID, m.ContentType, m.ETag = r.text(), r.text(), r.text(), r.text()
++	stamp := r.text()
++	if err := m.CreatedAt.UnmarshalText([]byte(stamp)); err != nil || m.ManifestUUID == "" {
++		return m, nil, errors.New("manifest binary: invalid identity or creation time")
++	}
++	if canonical, _ := m.CreatedAt.MarshalText(); string(canonical) != stamp {
++		return m, nil, errors.New("manifest binary: noncanonical creation time")
++	}
++	if flags&4 != 0 {
++		m.ObjectSHA256 = hex.EncodeToString(r.take(sha256.Size))
++	}
++	nm := r.count(min(len(r.rest)/2, 1<<20))
++	if flags&2 == 0 || nm != 0 {
++		m.Metadata = make([]metadataKV, nm)
++	}
++	for i := range m.Metadata {
++		m.Metadata[i] = metadataKV{Key: r.text(), Value: r.text()}
++		if i > 0 && m.Metadata[i-1].Key >= m.Metadata[i].Key {
++			return m, nil, errors.New("manifest binary: unordered metadata")
++		}
++	}
++	n := r.count(len(r.rest) / manifestBinChunk)
++	rows := r.take(n * manifestBinChunk)
++	claimed := r.take(sha256.Size)
++	if r.err != nil {
++		return m, nil, r.err
++	}
++	clid := manifestChunkListID(rows)
++	if len(r.rest) != 0 || !bytes.Equal(clid[:], claimed) || flags&1 != 0 && n != 0 || flags&2 != 0 && nm != 0 {
++		return m, nil, errors.New("manifest binary: chunk-list identity, flags, or length mismatch")
++	}
++	var total int64
++	for i := range n {
++		row := rows[i*manifestBinChunk:]
++		length := int64(binary.LittleEndian.Uint32(row[32:]))
++		if length == 0 || length > cdcMaxChunkSize {
++			return m, nil, errors.New("manifest binary: invalid chunk length")
++		}
++		total += length
++	}
++	if total != m.TotalLength {
++		return m, nil, errors.New("manifest binary: chunk lengths disagree with total")
++	}
++	return m, rows, nil
++}
++func scanBundleManifestChunksDirect(dst []bundleChunkDesc, data []byte) (pre, post []byte, out []bundleChunkDesc, total int64, ok bool) {
++	out = dst
++	if bytes.HasPrefix(data, []byte(manifestBinMagic)) {
++		return
++	}
++	k := bytes.Index(data, servedChunksKey)
++	if k < 0 {
++		return
++	}
++	// A second "chunks" member (any shape) would override this list in encoding/json.
++	if bytes.Count(data, servedChunksName) != 1 {
++		return
++	}
++	pre = data[:k+len(servedChunksKey)-1] // ... "chunks":
++	p := k + len(servedChunksKey)
++	if p >= len(data) {
++		return
++	}
++	if data[p] == ']' {
++		return pre, data[p+1:], out, total, true
++	}
++	for {
++		if !bytes.HasPrefix(data[p:], servedRecHead) {
++			return
++		}
++		p += len(servedRecHead)
++		if p+64 > len(data) {
++			return
++		}
++		var d [32]byte
++		for i := 0; i < 32; i++ {
++			hi, lo := servedHexVal[data[p+2*i]], servedHexVal[data[p+2*i+1]]
++			if hi|lo == 0xff || hi > 15 || lo > 15 {
++				return
++			}
++			d[i] = hi<<4 | lo
++		}
++		p += 64
++		if !bytes.HasPrefix(data[p:], servedRecMid) {
++			return
++		}
++		p += len(servedRecMid)
++		start := p
++		var n int64
++		for p < len(data) && data[p] >= '0' && data[p] <= '9' {
++			if p-start >= 18 {
++				return
++			}
++			n = n*10 + int64(data[p]-'0')
++			p++
++		}
++		if p == start || (data[start] == '0' && p-start > 1) || p >= len(data) || data[p] != '}' {
++			return
++		}
++		p++
++		if n < 1 || n > cdcMaxChunkSize || len(out) >= maxBundleChunkOccurrences || total > math.MaxInt64-n {
++			return
++		}
++		total += n
++		out = append(out, bundleChunkDesc{sha: d, length: uint32(n)})
++		if p >= len(data) {
++			return
++		}
++		switch data[p] {
++		case ',':
++			p++
++		case ']':
++			return pre, data[p+1:], out, total, true
++		default:
++			return
++		}
++	}
++}
++
++// Revalidate the complete canonical non-chunk representation before using
++// a projected array. On any uncertainty, use the stock full parser.
++func appendBundleCanonicalChunks(out []bundleChunkDesc, v bundleProjectedManifest) ([]bundleChunkDesc, bool, error) {
++	pre, post, direct, total, ok := scanBundleManifestChunksDirect(out, v.raw)
++	if !ok {
++		return nil, false, nil
++	}
++	splice := make([]byte, 0, len(pre)+2+len(post))
++	splice = append(append(append(splice, pre...), '[', ']'), post...)
++	var m manifestV1
++	if e := json.Unmarshal(splice, &m); e != nil {
++		return nil, false, nil
++	}
++	canonical, e := json.Marshal(m)
++	if e != nil || !bytes.Equal(canonical, splice) {
++		return nil, false, nil
++	}
++	if e = bundleProjectedManifestRules(m, v.id); e != nil {
++		return nil, true, e
++	}
++	if total != m.TotalLength {
++		return nil, true, bundleErr("manifest %s: chunk lengths sum to %d, want total_length %d", v.id, total, m.TotalLength)
++	}
++	return direct, true, nil
++}
++
++func appendBundleManifestProjected(out []bundleChunkDesc, v bundleProjectedManifest) ([]bundleChunkDesc, bool, error) {
++	bin := bytes.HasPrefix(v.raw, []byte(manifestBinMagic))
++	// Avoid canonical setup on the small objects that lost in the isolated
++	// benchmark, or on pretty-printed JSON that will need a stock fallback.
++	if bin && len(v.raw) < 512 || !bin && (len(v.raw) < 8192 || v.raw[0] != '{' || v.raw[1] != '"') {
++		x, e := appendBundleManifestStock(out, v)
++		return x, false, e
++	}
++	if sha256.Sum256(v.raw) != v.want {
++		return nil, false, bundleErr("manifest %s does not match its recorded sha256", v.id)
++	}
++	if !bin {
++		if x, ok, e := appendBundleCanonicalChunks(out, v); ok || e != nil {
++			return x, ok, e
++		}
++		x, e := appendBundleManifestStock(out, v)
++		return x, false, e
++	}
++	m, rows, e := decodeBinaryManifestView(v.raw)
++	if e != nil {
++		return nil, true, bundleErr("manifest %s is malformed: %v", v.id, e)
++	}
++	if e = bundleProjectedManifestRules(m, v.id); e != nil {
++		return nil, true, e
++	}
++	if len(out)+len(rows)/manifestBinChunk > maxBundleChunkOccurrences {
++		return nil, true, bundleErr("snapshot references more than %d chunk occurrences", maxBundleChunkOccurrences)
++	}
++	for i := 0; i < len(rows); i += manifestBinChunk {
++		r := rows[i : i+manifestBinChunk]
++		out = append(out, bundleChunkDesc{sha: [32]byte(r[:32]), length: binary.LittleEndian.Uint32(r[32:])})
++	}
++	return out, true, nil
++}
++
+ // readBundleManifests reads exactly refs' manifest records (in UUID order),
+ // verifying each, hands each verified manifest to emit (may be nil) and
+ // returns the chunk occurrences they require. Shared by full and delta
+@@ -54562,11 +54775,7 @@
+ 		if cap(data) <= 1<<20 {
+ 			scratch = data
+ 		}
+-		m, err := parseBundleManifest(uuid, data, ref.sha)
+-		if err != nil {
+-			return nil, err
+-		}
+-		if plan, err = appendManifestChunks(plan, m); err != nil {
++		if plan, _, err = appendBundleManifestProjected(plan, bundleProjectedManifest{id: uuid, raw: data, want: ref.sha}); err != nil {
+ 			return nil, err
+ 		}
+ 		if emit != nil {

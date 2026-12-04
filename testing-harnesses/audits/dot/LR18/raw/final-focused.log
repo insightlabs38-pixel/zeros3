@@ -1,0 +1,29 @@
+=== RUN   TestLR18FullProof
+=== RUN   TestLR18FullProof/catalog
+LR18WIRE catalog b9eaf6da112998bc63849c106a99c953e424c84af845fd8bab015a8a3e2c9d89 936f2481426efc11d81518ecf711ef40ea5bd7e721e45361780921c220bb6fd5 433555 257 0 257 136955
+=== RUN   TestLR18FullProof/wide
+LR18WIRE wide 585164a22efdf6b6e3a1636af23fefac95346afcb8a27b166c596ba295d03fc2 f8ecd9240341085b1de7154810f086ffd8143ce98ed1d393bc5af71a7442a491 120186282 204307 0 515 19291622
+=== RUN   TestLR18FullProof/writer-json
+LR18WIRE writer-json 0e894387c0b00ae54565648a504fc691bfd363ae05233186a3f934ad2f634344 04121470c66e9d630654d2e2e7201b7d82e1300810d0450318e0c6fe3a07dbba 59072118 90643 0 322 8603797
+=== RUN   TestLR18FullProof/writer-binary
+LR18WIRE writer-binary 0b57e4d26325f3ef041b5bc3f0977c7e3dcd9b4d18780ec6b3c56bf8ffa2798c 0d20b1e2665d15431690e2c03db552f50b26bebded6ecc75dd0ad97dcdba250a 53810653 90643 322 322 3342332
+--- PASS: TestLR18FullProof (0.66s)
+    --- PASS: TestLR18FullProof/catalog (0.00s)
+    --- PASS: TestLR18FullProof/wide (0.37s)
+    --- PASS: TestLR18FullProof/writer-json (0.15s)
+    --- PASS: TestLR18FullProof/writer-binary (0.14s)
+=== RUN   TestFB09MixedManifestsAndBundle
+    zeros3_fb09_test.go:219: mixed JSON and binary manifests survived current reads, a range, exact mark, and verified bundle import
+--- PASS: TestFB09MixedManifestsAndBundle (0.05s)
+=== RUN   TestFB11DeltaChangesOnly
+    zeros3_fb11_delta_test.go:121: 512-key v1 delta=445342 bytes, v2=2419, zero-change=527; changed=3 transferred manifests=2 reused payload refs=510
+--- PASS: TestFB11DeltaChangesOnly (0.17s)
+=== RUN   TestBundle_RoundTripPreservesIdentityAndDeduplicates
+--- PASS: TestBundle_RoundTripPreservesIdentityAndDeduplicates (0.04s)
+=== RUN   TestBundle_ImportNeverTouchesNamespaceOrFormat
+--- PASS: TestBundle_ImportNeverTouchesNamespaceOrFormat (0.04s)
+=== RUN   TestBundleDelta_ExportImportRestoresTargetOverBase
+    zeros3_test.go:42169: delta 0.29 MiB vs full 1.06 MiB; payload 0.29 MiB, base-reused 0.76 MiB (72.7%)
+--- PASS: TestBundleDelta_ExportImportRestoresTargetOverBase (0.08s)
+PASS
+ok  	zeros3	1.063s

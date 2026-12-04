@@ -1,0 +1,9 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR18Full/catalog-4         	       4	   1771988 ns/op	 244.67 MB/s	  486092 B/op	    3412 allocs/op
+BenchmarkLR18Full/wide-4            	       4	 335415821 ns/op	 358.32 MB/s	43233452 B/op	    5830 allocs/op
+BenchmarkLR18Full/writer-json-4     	       4	 112042125 ns/op	 527.23 MB/s	17686872 B/op	    3652 allocs/op
+BenchmarkLR18Full/writer-binary-4   	       4	 101090180 ns/op	 532.30 MB/s	17297464 B/op	    4593 allocs/op
+PASS
