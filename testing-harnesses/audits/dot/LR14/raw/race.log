@@ -1,0 +1,41 @@
+=== RUN   TestLR14Matrix
+=== RUN   TestLR14Matrix/development/0/0
+    lr14_matrix_test.go:205: WAVES,development,0,4096,0,bounded,1,1,317,317,2,0,0
+    lr14_matrix_test.go:205: WAVES,development,0,4096,0,wide,1,1,317,317,2,0,0
+    lr14_matrix_test.go:207: BODY,development,0,4096,0,0,2,317,317,317,317,317,317,0,0,0,0,95571
+=== RUN   TestLR14Matrix/development/0/1
+    lr14_matrix_test.go:205: WAVES,development,0,4096,1,bounded,8,6,1914,5844,15,2,4446
+    lr14_matrix_test.go:205: WAVES,development,0,4096,1,wide,8,6,1914,5844,15,2,4446
+    lr14_matrix_test.go:207: BODY,development,0,4096,1,1,15,1914,1914,1770,1926,1917,1785,1030,141,265,161,287223
+=== RUN   TestLR14Matrix/development/0/24
+    lr14_matrix_test.go:205: WAVES,development,0,4096,24,bounded,8,7,13406,13796,15,1,2207
+    lr14_matrix_test.go:205: WAVES,development,0,4096,24,wide,8,7,13406,13796,15,1,2207
+    lr14_matrix_test.go:207: BODY,development,0,4096,24,24,15,13406,9258,9798,13298,12672,8956,8636,447,2449,1557,19127788
+=== RUN   TestLR14Matrix/development/0/256
+    lr14_matrix_test.go:205: WAVES,development,0,4096,256,bounded,8,7,101042,101042,15,1,2207
+    lr14_matrix_test.go:205: WAVES,development,0,4096,256,wide,8,7,101042,101042,15,1,2207
+    lr14_matrix_test.go:207: BODY,development,0,4096,256,256,15,101042,52350,66582,99442,89293,53233,56532,3547,24929,15717,54273359
+--- PASS: TestLR14Matrix (0.38s)
+    --- PASS: TestLR14Matrix/development/0/0 (0.07s)
+    --- PASS: TestLR14Matrix/development/0/1 (0.07s)
+    --- PASS: TestLR14Matrix/development/0/24 (0.09s)
+    --- PASS: TestLR14Matrix/development/0/256 (0.14s)
+=== RUN   TestLR14Signed
+=== RUN   TestLR14Signed/64/0
+    lr14_signed_test.go:142: SIGNED,64,0,0,0,false,2,329,1,0,859900
+    lr14_signed_test.go:142: SIGNED,64,0,0,0,true,2,329,1,0,719945
+=== RUN   TestLR14Signed/64/1
+    lr14_signed_test.go:142: SIGNED,64,1,0,0,false,15,1977,8,0,5078108
+    lr14_signed_test.go:142: SIGNED,64,1,0,0,true,15,5907,6,4470,4603128
+=== RUN   TestLR14Signed/64/8
+    lr14_signed_test.go:142: SIGNED,64,8,0,0,false,15,6146,8,0,5118690
+    lr14_signed_test.go:142: SIGNED,64,8,0,0,true,15,7446,7,2219,5427224
+=== RUN   TestLR14Signed/64/32
+    lr14_signed_test.go:142: SIGNED,64,32,0,0,false,15,19415,8,0,5947608
+    lr14_signed_test.go:142: SIGNED,64,32,0,0,true,15,19675,7,2219,6019856
+--- PASS: TestLR14Signed (0.35s)
+    --- PASS: TestLR14Signed/64/0 (0.08s)
+    --- PASS: TestLR14Signed/64/1 (0.09s)
+    --- PASS: TestLR14Signed/64/8 (0.10s)
+    --- PASS: TestLR14Signed/64/32 (0.09s)
+PASS

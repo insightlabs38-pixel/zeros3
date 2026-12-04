@@ -1,0 +1,43 @@
+=== RUN   TestLR14HealthyTurnover
+=== RUN   TestLR14HealthyTurnover/false
+    lr14_followup_test.go:136: TURNOVER,fast=false,stale_refused=true,fresh_changes=2
+=== RUN   TestLR14HealthyTurnover/true
+    lr14_followup_test.go:136: TURNOVER,fast=true,stale_refused=true,fresh_changes=2
+--- PASS: TestLR14HealthyTurnover (0.02s)
+    --- PASS: TestLR14HealthyTurnover/false (0.01s)
+    --- PASS: TestLR14HealthyTurnover/true (0.01s)
+=== RUN   TestLR14Intermediate
+=== RUN   TestLR14Intermediate/go/8
+    lr14_followup_test.go:167: MID,go,8,bounded,8,7,5819,7119,2207
+    lr14_followup_test.go:167: MID,go,8,wide,8,6,5819,22961,19232
+=== RUN   TestLR14Intermediate/go/16
+    lr14_followup_test.go:167: MID,go,16,bounded,8,7,9987,10767,2207
+    lr14_followup_test.go:167: MID,go,16,wide,8,7,9987,10767,2207
+=== RUN   TestLR14Intermediate/kube/8
+    lr14_followup_test.go:167: MID,kube,8,bounded,8,7,6345,7515,2207
+    lr14_followup_test.go:167: MID,kube,8,wide,8,6,6345,23357,19232
+=== RUN   TestLR14Intermediate/kube/16
+    lr14_followup_test.go:167: MID,kube,16,bounded,8,7,11315,11705,2207
+    lr14_followup_test.go:167: MID,kube,16,wide,8,7,11315,11705,2207
+=== RUN   TestLR14Intermediate/python/8
+    lr14_followup_test.go:167: MID,python,8,bounded,8,7,5775,6815,2207
+    lr14_followup_test.go:167: MID,python,8,wide,8,6,5775,22657,19232
+=== RUN   TestLR14Intermediate/python/16
+    lr14_followup_test.go:167: MID,python,16,bounded,8,7,9474,10254,2207
+    lr14_followup_test.go:167: MID,python,16,wide,8,7,9474,10254,2207
+=== RUN   TestLR14Intermediate/development/8
+    lr14_followup_test.go:167: MID,development,8,bounded,8,7,5555,6855,2207
+    lr14_followup_test.go:167: MID,development,8,wide,8,6,5555,22697,19232
+=== RUN   TestLR14Intermediate/development/16
+    lr14_followup_test.go:167: MID,development,16,bounded,8,7,9475,10385,2207
+    lr14_followup_test.go:167: MID,development,16,wide,8,7,9475,10385,2207
+--- PASS: TestLR14Intermediate (0.16s)
+    --- PASS: TestLR14Intermediate/go/8 (0.02s)
+    --- PASS: TestLR14Intermediate/go/16 (0.02s)
+    --- PASS: TestLR14Intermediate/kube/8 (0.02s)
+    --- PASS: TestLR14Intermediate/kube/16 (0.02s)
+    --- PASS: TestLR14Intermediate/python/8 (0.01s)
+    --- PASS: TestLR14Intermediate/python/16 (0.02s)
+    --- PASS: TestLR14Intermediate/development/8 (0.02s)
+    --- PASS: TestLR14Intermediate/development/16 (0.02s)
+PASS

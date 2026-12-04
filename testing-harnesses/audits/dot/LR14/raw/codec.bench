@@ -1,0 +1,49 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR14Codec/1/identity-2         	 3279031	        35.97 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR14Codec/1/identity-2         	 3292770	        50.89 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR14Codec/1/identity-2         	 3066237	        38.67 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR14Codec/1/identity-2         	 3483540	        34.39 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR14Codec/1/identity-2         	 3417584	        35.03 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR14Codec/1/gzip-2             	 1400646	        82.83 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR14Codec/1/gzip-2             	 1510057	        79.78 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR14Codec/1/gzip-2             	 1486198	        82.23 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR14Codec/1/gzip-2             	 1492676	        78.51 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR14Codec/1/gzip-2             	 1536632	        76.77 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR14Codec/1/shapes-2           	   27892	      4189 ns/op	    3104 B/op	      66 allocs/op
+BenchmarkLR14Codec/1/shapes-2           	   22536	      4451 ns/op	    3104 B/op	      66 allocs/op
+BenchmarkLR14Codec/1/shapes-2           	   30162	      3860 ns/op	    3104 B/op	      66 allocs/op
+BenchmarkLR14Codec/1/shapes-2           	   31285	      3741 ns/op	    3104 B/op	      66 allocs/op
+BenchmarkLR14Codec/1/shapes-2           	   30292	      3819 ns/op	    3104 B/op	      66 allocs/op
+BenchmarkLR14Codec/128/identity-2       	 3524470	        33.30 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR14Codec/128/identity-2       	 3505248	        33.16 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR14Codec/128/identity-2       	 3836200	        32.37 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR14Codec/128/identity-2       	 3505178	        34.19 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR14Codec/128/identity-2       	 3551403	        34.14 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR14Codec/128/gzip-2           	      24	   5838179 ns/op	17313658 B/op	     638 allocs/op
+BenchmarkLR14Codec/128/gzip-2           	      19	   6131404 ns/op	17312618 B/op	     638 allocs/op
+BenchmarkLR14Codec/128/gzip-2           	      20	   6172720 ns/op	17312604 B/op	     638 allocs/op
+BenchmarkLR14Codec/128/gzip-2           	      18	   6478436 ns/op	17312618 B/op	     638 allocs/op
+BenchmarkLR14Codec/128/gzip-2           	      24	   5108730 ns/op	17312606 B/op	     638 allocs/op
+BenchmarkLR14Codec/128/shapes-2         	     618	    213075 ns/op	  268608 B/op	     802 allocs/op
+BenchmarkLR14Codec/128/shapes-2         	     492	    207541 ns/op	  268608 B/op	     802 allocs/op
+BenchmarkLR14Codec/128/shapes-2         	     498	    216747 ns/op	  268608 B/op	     802 allocs/op
+BenchmarkLR14Codec/128/shapes-2         	     598	    231802 ns/op	  268608 B/op	     802 allocs/op
+BenchmarkLR14Codec/128/shapes-2         	     511	    237563 ns/op	  268608 B/op	     802 allocs/op
+BenchmarkLR14Codec/2048/identity-2      	 3337627	        34.72 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR14Codec/2048/identity-2      	 3326217	        35.36 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR14Codec/2048/identity-2      	 1984550	        58.61 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR14Codec/2048/identity-2      	 2382888	        43.29 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR14Codec/2048/identity-2      	 3632702	        33.21 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR14Codec/2048/gzip-2          	      12	   9363591 ns/op	19210354 B/op	     740 allocs/op
+BenchmarkLR14Codec/2048/gzip-2          	      13	   8868645 ns/op	19210331 B/op	     740 allocs/op
+BenchmarkLR14Codec/2048/gzip-2          	      12	  10936533 ns/op	19210334 B/op	     740 allocs/op
+BenchmarkLR14Codec/2048/gzip-2          	       6	  24271482 ns/op	19210352 B/op	     740 allocs/op
+BenchmarkLR14Codec/2048/gzip-2          	      10	  10794110 ns/op	19210344 B/op	     740 allocs/op
+BenchmarkLR14Codec/2048/shapes-2        	      46	   2534415 ns/op	 4248405 B/op	    9892 allocs/op
+BenchmarkLR14Codec/2048/shapes-2        	      58	   2646347 ns/op	 4248396 B/op	    9892 allocs/op
+BenchmarkLR14Codec/2048/shapes-2        	      42	   2395466 ns/op	 4248391 B/op	    9892 allocs/op
+BenchmarkLR14Codec/2048/shapes-2        	      54	   2391724 ns/op	 4248394 B/op	    9892 allocs/op
+BenchmarkLR14Codec/2048/shapes-2        	      50	   2333013 ns/op	 4248392 B/op	    9892 allocs/op
+PASS

@@ -1,0 +1,9 @@
+=== RUN   TestLR14HealthyTurnover
+=== RUN   TestLR14HealthyTurnover/false
+    lr14_followup_test.go:136: TURNOVER,fast=false,stale_refused=true,fresh_changes=2
+=== RUN   TestLR14HealthyTurnover/true
+    lr14_followup_test.go:136: TURNOVER,fast=true,stale_refused=true,fresh_changes=2
+--- PASS: TestLR14HealthyTurnover (0.14s)
+    --- PASS: TestLR14HealthyTurnover/false (0.08s)
+    --- PASS: TestLR14HealthyTurnover/true (0.06s)
+PASS

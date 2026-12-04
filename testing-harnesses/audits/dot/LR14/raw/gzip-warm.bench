@@ -1,0 +1,19 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR14WarmGzip/1-2 	 1638969	        69.83 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR14WarmGzip/1-2 	 1582003	        71.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR14WarmGzip/1-2 	 1865553	        63.96 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR14WarmGzip/1-2 	 1890307	        64.18 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR14WarmGzip/1-2 	 1663471	        70.95 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR14WarmGzip/128-2         	     150	    797352 ns/op	  137810 B/op	     169 allocs/op
+BenchmarkLR14WarmGzip/128-2         	     159	    769234 ns/op	  137808 B/op	     169 allocs/op
+BenchmarkLR14WarmGzip/128-2         	     156	    803726 ns/op	  137808 B/op	     169 allocs/op
+BenchmarkLR14WarmGzip/128-2         	     153	    788413 ns/op	  137808 B/op	     169 allocs/op
+BenchmarkLR14WarmGzip/128-2         	     144	    838723 ns/op	  137808 B/op	     169 allocs/op
+BenchmarkLR14WarmGzip/2048-2        	      21	   5197328 ns/op	 1568147 B/op	     254 allocs/op
+BenchmarkLR14WarmGzip/2048-2        	      24	   5014815 ns/op	 1568141 B/op	     254 allocs/op
+BenchmarkLR14WarmGzip/2048-2        	      24	   5000281 ns/op	 1568152 B/op	     254 allocs/op
+BenchmarkLR14WarmGzip/2048-2        	      24	   5167820 ns/op	 1568142 B/op	     254 allocs/op
+BenchmarkLR14WarmGzip/2048-2        	      10	  22359572 ns/op	 1568153 B/op	     254 allocs/op
+PASS

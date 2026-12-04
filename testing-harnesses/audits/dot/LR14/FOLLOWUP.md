@@ -1,0 +1,7 @@
+# LR14 follow-up cost and same-scope turnover controls
+
+The primary matrix and gates remain frozen. Conditional gzip is a strong space control, but its first CPU lens allocates a fresh compressor per body. Benchmark a reused writer, reader and HTTP-body buffer against the same recorded transcript, with reset between each body and no inter-body dictionary. This is a materially stronger CPU comparison, not another holdout gate or wire-format change. Include original gzip fresh times and same-size checks.
+
+Price overlap under a shared-rate conservative model (1/10/100/1000 Mbit/s, 0.5/1/5/25/75 ms) as dependency RTTs plus aggregate verified body bytes. No WAN timing inference. Separate the conservative entire-buffer quote from extra bytes actually spent. Healthy scope turnover must reject an old projection token or produce a wholly fresh exact comparison; the test inserts one valid object between root disclosure and branch work in a private native store, never attempting access outside its fixture. No production TLS, failure injection into unrelated systems, or weakening of authentication.
+
+The two budgets are identical on the registered matrix edit counts (one change or at least 24 except zero). Probe the missing eight and sixteen changes on three existing archival path sets and the synthetic path stream; quantify whether wider overlap changes a wave, its additional traffic, and actual benefit in the rate model. Treat these as post-hoc, without altering the gate.

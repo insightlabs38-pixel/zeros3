@@ -1,0 +1,213 @@
+=== RUN   TestLR14Matrix
+=== RUN   TestLR14Matrix/go/0/0
+    lr14_matrix_test.go:205: WAVES,go,0,4096,0,bounded,1,1,317,317,2,0,0
+    lr14_matrix_test.go:205: WAVES,go,0,4096,0,wide,1,1,317,317,2,0,0
+    lr14_matrix_test.go:207: BODY,go,0,4096,0,0,2,317,317,317,317,317,317,0,0,0,0,53540
+=== RUN   TestLR14Matrix/go/0/1
+    lr14_matrix_test.go:205: WAVES,go,0,4096,1,bounded,8,6,1971,5901,15,2,4446
+    lr14_matrix_test.go:205: WAVES,go,0,4096,1,wide,8,6,1971,5901,15,2,4446
+    lr14_matrix_test.go:207: BODY,go,0,4096,1,1,15,1971,1971,1851,1983,1974,1866,1030,141,303,180,119560
+=== RUN   TestLR14Matrix/go/0/24
+    lr14_matrix_test.go:205: WAVES,go,0,4096,24,bounded,8,7,13514,14164,15,1,2207
+    lr14_matrix_test.go:205: WAVES,go,0,4096,24,wide,8,7,13514,14164,15,1,2207
+    lr14_matrix_test.go:207: BODY,go,0,4096,24,24,15,13514,9977,10098,13393,13132,9595,8254,465,2720,1758,1997633
+=== RUN   TestLR14Matrix/go/0/256
+    lr14_matrix_test.go:205: WAVES,go,0,4096,256,bounded,8,7,103125,103125,15,1,2207
+    lr14_matrix_test.go:205: WAVES,go,0,4096,256,wide,8,7,103125,103125,15,1,2207
+    lr14_matrix_test.go:207: BODY,go,0,4096,256,256,15,103125,58969,69433,101583,96959,61725,55472,3453,26790,17093,6653489
+=== RUN   TestLR14Matrix/go/0/1024
+    lr14_matrix_test.go:205: WAVES,go,0,4096,1024,bounded,8,7,343593,343593,15,1,2207
+    lr14_matrix_test.go:205: WAVES,go,0,4096,1024,wide,8,7,343593,343593,15,1,2207
+    lr14_matrix_test.go:207: BODY,go,0,4096,1024,1024,15,343593,177501,231713,336222,314578,195327,155144,13613,106445,68074,12714584
+=== RUN   TestLR14Matrix/go/0/-1
+    lr14_matrix_test.go:205: WAVES,go,0,4096,-1,bounded,8,7,1970541,1970541,15,1,2207
+    lr14_matrix_test.go:205: WAVES,go,0,4096,-1,wide,8,7,1970541,1970541,15,1,2207
+    lr14_matrix_test.go:207: BODY,go,0,4096,-1,8192,15,1970541,1076955,1551909,1922097,1771901,1304825,503984,90563,760581,615096,52673328
+=== RUN   TestLR14Matrix/go/1/0
+    lr14_matrix_test.go:205: WAVES,go,1,10380,0,bounded,1,1,317,317,2,0,0
+    lr14_matrix_test.go:205: WAVES,go,1,10380,0,wide,1,1,317,317,2,0,0
+    lr14_matrix_test.go:207: BODY,go,1,10380,0,0,2,317,317,317,317,317,317,0,0,0,0,34772
+=== RUN   TestLR14Matrix/go/1/1
+    lr14_matrix_test.go:205: WAVES,go,1,10380,1,bounded,8,6,1855,5785,15,2,4446
+    lr14_matrix_test.go:205: WAVES,go,1,10380,1,wide,8,6,1855,5785,15,2,4446
+    lr14_matrix_test.go:207: BODY,go,1,10380,1,1,15,1855,1855,1775,1867,1858,1790,1030,147,221,140,99620
+=== RUN   TestLR14Matrix/go/1/24
+    lr14_matrix_test.go:205: WAVES,go,1,10380,24,bounded,8,7,13841,14101,15,1,2207
+    lr14_matrix_test.go:205: WAVES,go,1,10380,24,wide,8,7,13841,14101,15,1,2207
+    lr14_matrix_test.go:207: BODY,go,1,10380,24,24,15,13841,11094,11245,13741,13463,10767,8776,465,2612,1671,2486915
+=== RUN   TestLR14Matrix/go/1/256
+    lr14_matrix_test.go:205: WAVES,go,1,10380,256,bounded,8,7,104211,104211,15,1,2207
+    lr14_matrix_test.go:205: WAVES,go,1,10380,256,wide,8,7,104211,104211,15,1,2207
+    lr14_matrix_test.go:207: BODY,go,1,10380,256,256,15,104211,68141,77723,102662,98379,70342,57588,3679,25996,16631,7781229
+=== RUN   TestLR14Matrix/go/1/2595
+    lr14_matrix_test.go:205: WAVES,go,1,10380,2595,bounded,8,7,767116,767116,15,1,2207
+    lr14_matrix_test.go:205: WAVES,go,1,10380,2595,wide,8,7,767116,767116,15,1,2207
+    lr14_matrix_test.go:207: BODY,go,1,10380,2595,2595,15,767116,426219,566096,748337,689270,469471,294848,35677,266123,170151,23194759
+=== RUN   TestLR14Matrix/go/1/-1
+    lr14_matrix_test.go:205: WAVES,go,1,10380,-1,bounded,8,7,4269338,4269338,15,1,2207
+    lr14_matrix_test.go:205: WAVES,go,1,10380,-1,wide,8,7,4269338,4269338,15,1,2207
+    lr14_matrix_test.go:207: BODY,go,1,10380,-1,20760,15,4269338,2634366,3840446,4162878,3744755,3209403,572716,216499,1924109,1555697,128311535
+=== RUN   TestLR14Matrix/kube/0/0
+    lr14_matrix_test.go:205: WAVES,kube,0,4096,0,bounded,1,1,317,317,2,0,0
+    lr14_matrix_test.go:205: WAVES,kube,0,4096,0,wide,1,1,317,317,2,0,0
+    lr14_matrix_test.go:207: BODY,kube,0,4096,0,0,2,317,317,317,317,317,317,0,0,0,0,36034
+=== RUN   TestLR14Matrix/kube/0/1
+    lr14_matrix_test.go:205: WAVES,kube,0,4096,1,bounded,8,6,2063,5993,15,2,4446
+    lr14_matrix_test.go:205: WAVES,kube,0,4096,1,wide,8,6,2063,5993,15,2,4446
+    lr14_matrix_test.go:207: BODY,kube,0,4096,1,1,15,2063,2063,1935,2075,2066,1950,1032,141,363,210,148824
+=== RUN   TestLR14Matrix/kube/0/24
+    lr14_matrix_test.go:205: WAVES,kube,0,4096,24,bounded,8,7,15316,15576,15,1,2207
+    lr14_matrix_test.go:205: WAVES,kube,0,4096,24,wide,8,7,15316,15576,15,1,2207
+    lr14_matrix_test.go:207: BODY,kube,0,4096,24,24,15,15316,10970,11748,15206,14787,11109,8776,447,3483,2293,2781780
+=== RUN   TestLR14Matrix/kube/0/256
+    lr14_matrix_test.go:205: WAVES,kube,0,4096,256,bounded,8,7,123427,123427,15,1,2207
+    lr14_matrix_test.go:205: WAVES,kube,0,4096,256,wide,8,7,123427,123427,15,1,2207
+    lr14_matrix_test.go:207: BODY,kube,0,4096,256,256,15,123427,64728,88071,121904,112570,75691,58504,3553,36750,24303,6361163
+=== RUN   TestLR14Matrix/kube/0/1024
+    lr14_matrix_test.go:205: WAVES,kube,0,4096,1024,bounded,8,7,411237,411237,15,1,2207
+    lr14_matrix_test.go:205: WAVES,kube,0,4096,1024,wide,8,7,411237,411237,15,1,2207
+    lr14_matrix_test.go:207: BODY,kube,0,4096,1024,1024,15,411237,189863,298965,404001,362522,243014,155528,13689,145208,96495,12984526
+=== RUN   TestLR14Matrix/kube/0/-1
+    lr14_matrix_test.go:205: WAVES,kube,0,4096,-1,bounded,8,7,2183617,2183617,15,1,2207
+    lr14_matrix_test.go:205: WAVES,kube,0,4096,-1,wide,8,7,2183617,2183617,15,1,2207
+    lr14_matrix_test.go:207: BODY,kube,0,4096,-1,8192,15,2183617,1110677,1767165,2135388,1899996,1435315,501334,90555,868407,723004,64269045
+=== RUN   TestLR14Matrix/kube/1/0
+    lr14_matrix_test.go:205: WAVES,kube,1,16384,0,bounded,1,1,317,317,2,0,0
+    lr14_matrix_test.go:205: WAVES,kube,1,16384,0,wide,1,1,317,317,2,0,0
+    lr14_matrix_test.go:207: BODY,kube,1,16384,0,0,2,317,317,317,317,317,317,0,0,0,0,464070
+=== RUN   TestLR14Matrix/kube/1/1
+    lr14_matrix_test.go:205: WAVES,kube,1,16384,1,bounded,8,6,2050,5980,15,2,4446
+    lr14_matrix_test.go:205: WAVES,kube,1,16384,1,wide,8,6,2050,5980,15,2,4446
+    lr14_matrix_test.go:207: BODY,kube,1,16384,1,1,15,2050,2050,1966,2062,2053,1981,1030,147,351,205,944189
+=== RUN   TestLR14Matrix/kube/1/24
+    lr14_matrix_test.go:205: WAVES,kube,1,16384,24,bounded,8,7,14796,15186,15,1,2207
+    lr14_matrix_test.go:205: WAVES,kube,1,16384,24,wide,8,7,14796,15186,15,1,2207
+    lr14_matrix_test.go:207: BODY,kube,1,16384,24,24,15,14796,12029,12580,14719,14506,12213,8634,481,3246,2118,3693579
+=== RUN   TestLR14Matrix/kube/1/256
+    lr14_matrix_test.go:205: WAVES,kube,1,16384,256,bounded,8,7,117822,117822,15,1,2207
+    lr14_matrix_test.go:205: WAVES,kube,1,16384,256,wide,8,7,117822,117822,15,1,2207
+    lr14_matrix_test.go:207: BODY,kube,1,16384,256,256,15,117822,73916,95082,116335,108714,84487,55606,3977,34867,23055,9305022
+=== RUN   TestLR14Matrix/kube/1/4096
+    lr14_matrix_test.go:205: WAVES,kube,1,16384,4096,bounded,8,7,1383019,1383019,15,1,2207
+    lr14_matrix_test.go:205: WAVES,kube,1,16384,4096,wide,8,7,1383019,1383019,15,1,2207
+    lr14_matrix_test.go:207: BODY,kube,1,16384,4096,4096,15,1383019,703981,1140847,1354577,1175982,905368,377720,58337,567992,378653,47182321
+=== RUN   TestLR14Matrix/kube/1/-1
+    lr14_matrix_test.go:205: WAVES,kube,1,16384,-1,bounded,8,7,7269831,7269831,15,1,2207
+    lr14_matrix_test.go:205: WAVES,kube,1,16384,-1,wide,8,7,7269831,7269831,15,1,2207
+    lr14_matrix_test.go:207: BODY,kube,1,16384,-1,32768,15,7269831,4200513,6877875,7114456,6036017,5488686,576410,323991,3475354,2893759,253652873
+=== RUN   TestLR14Matrix/python/0/0
+    lr14_matrix_test.go:205: WAVES,python,0,4096,0,bounded,1,1,317,317,2,0,0
+    lr14_matrix_test.go:205: WAVES,python,0,4096,0,wide,1,1,317,317,2,0,0
+    lr14_matrix_test.go:207: BODY,python,0,4096,0,0,2,317,317,317,317,317,317,0,0,0,0,83225
+=== RUN   TestLR14Matrix/python/0/1
+    lr14_matrix_test.go:205: WAVES,python,0,4096,1,bounded,8,6,1926,5856,15,2,4446
+    lr14_matrix_test.go:205: WAVES,python,0,4096,1,wide,8,6,1926,5856,15,2,4446
+    lr14_matrix_test.go:207: BODY,python,0,4096,1,1,15,1926,1926,1782,1938,1929,1797,1030,141,273,165,126561
+=== RUN   TestLR14Matrix/python/0/24
+    lr14_matrix_test.go:205: WAVES,python,0,4096,24,bounded,8,7,13208,13598,15,1,2207
+    lr14_matrix_test.go:205: WAVES,python,0,4096,24,wide,8,7,13208,13598,15,1,2207
+    lr14_matrix_test.go:207: BODY,python,0,4096,24,24,15,13208,9894,9660,13112,12932,9288,8506,441,2418,1526,3073475
+=== RUN   TestLR14Matrix/python/0/256
+    lr14_matrix_test.go:205: WAVES,python,0,4096,256,bounded,8,7,99179,99179,15,1,2207
+    lr14_matrix_test.go:205: WAVES,python,0,4096,256,wide,8,7,99179,99179,15,1,2207
+    lr14_matrix_test.go:207: BODY,python,0,4096,256,256,15,99179,58482,65139,97635,94781,59197,56264,3453,24056,15089,6003569
+=== RUN   TestLR14Matrix/python/0/1024
+    lr14_matrix_test.go:205: WAVES,python,0,4096,1024,bounded,8,7,327126,327126,15,1,2207
+    lr14_matrix_test.go:205: WAVES,python,0,4096,1024,wide,8,7,327126,327126,15,1,2207
+    lr14_matrix_test.go:207: BODY,python,0,4096,1024,1024,15,327126,174336,213718,319830,306011,185307,157116,13587,95820,60286,12542550
+=== RUN   TestLR14Matrix/python/0/-1
+    lr14_matrix_test.go:205: WAVES,python,0,4096,-1,bounded,8,7,1910209,1910209,15,1,2207
+    lr14_matrix_test.go:205: WAVES,python,0,4096,-1,wide,8,7,1910209,1910209,15,1,2207
+    lr14_matrix_test.go:207: BODY,python,0,4096,-1,8192,15,1910209,1065651,1492497,1861724,1744789,1278592,502788,90777,730897,585430,55642130
+=== RUN   TestLR14Matrix/python/1/0
+    lr14_matrix_test.go:205: WAVES,python,1,672,0,bounded,1,1,317,317,2,0,0
+    lr14_matrix_test.go:205: WAVES,python,1,672,0,wide,1,1,317,317,2,0,0
+    lr14_matrix_test.go:207: BODY,python,1,672,0,0,2,317,317,317,317,317,317,0,0,0,0,27742
+=== RUN   TestLR14Matrix/python/1/1
+    lr14_matrix_test.go:205: WAVES,python,1,672,1,bounded,8,6,1902,5832,15,2,4446
+    lr14_matrix_test.go:205: WAVES,python,1,672,1,wide,8,6,1902,5832,15,2,4446
+    lr14_matrix_test.go:207: BODY,python,1,672,1,1,15,1902,1902,1722,1914,1905,1737,1030,141,257,157,92920
+=== RUN   TestLR14Matrix/python/1/24
+    lr14_matrix_test.go:205: WAVES,python,1,672,24,bounded,8,7,12728,13378,15,1,2207
+    lr14_matrix_test.go:205: WAVES,python,1,672,24,wide,8,7,12728,13378,15,1,2207
+    lr14_matrix_test.go:207: BODY,python,1,672,24,24,15,12728,7657,7556,12621,12534,7255,8248,437,2282,1444,2080513
+=== RUN   TestLR14Matrix/python/1/256
+    lr14_matrix_test.go:205: WAVES,python,1,672,256,bounded,8,7,100501,100501,15,1,2207
+    lr14_matrix_test.go:205: WAVES,python,1,672,256,wide,8,7,100501,100501,15,1,2207
+    lr14_matrix_test.go:207: BODY,python,1,672,256,256,15,100501,46041,53817,98915,96389,48119,57864,3431,23920,14969,6197887
+=== RUN   TestLR14Matrix/python/1/168
+    lr14_matrix_test.go:205: WAVES,python,1,672,168,bounded,8,7,70402,70402,15,1,2207
+    lr14_matrix_test.go:205: WAVES,python,1,672,168,wide,8,7,70402,70402,15,1,2207
+    lr14_matrix_test.go:207: BODY,python,1,672,168,168,15,70402,33437,37342,69441,67897,33876,42052,2287,15818,9928,6790050
+=== RUN   TestLR14Matrix/python/1/-1
+    lr14_matrix_test.go:205: WAVES,python,1,672,-1,bounded,8,7,422194,422194,15,1,2207
+    lr14_matrix_test.go:205: WAVES,python,1,672,-1,wide,8,7,422194,422194,15,1,2207
+    lr14_matrix_test.go:207: BODY,python,1,672,-1,1344,15,422194,190484,255986,413212,398254,223064,190362,15497,119959,96059,14391582
+=== RUN   TestLR14Matrix/random-control/0/0
+    lr14_matrix_test.go:205: WAVES,random-control,0,4096,0,bounded,1,1,317,317,2,0,0
+    lr14_matrix_test.go:205: WAVES,random-control,0,4096,0,wide,1,1,317,317,2,0,0
+    lr14_matrix_test.go:207: BODY,random-control,0,4096,0,0,2,317,317,317,317,317,317,0,0,0,0,31517
+=== RUN   TestLR14Matrix/random-control/0/1
+    lr14_matrix_test.go:205: WAVES,random-control,0,4096,1,bounded,8,6,2009,5939,15,2,4446
+    lr14_matrix_test.go:205: WAVES,random-control,0,4096,1,wide,8,6,2009,5939,15,2,4446
+    lr14_matrix_test.go:207: BODY,random-control,0,4096,1,1,15,2009,2009,1881,2021,2012,1896,1032,141,327,192,202386
+=== RUN   TestLR14Matrix/random-control/0/24
+    lr14_matrix_test.go:205: WAVES,random-control,0,4096,24,bounded,8,7,15140,15400,15,1,2207
+    lr14_matrix_test.go:205: WAVES,random-control,0,4096,24,wide,8,7,15140,15400,15,1,2207
+    lr14_matrix_test.go:207: BODY,random-control,0,4096,24,24,15,15140,12119,11676,15040,15043,11479,8640,443,3439,2301,1965560
+=== RUN   TestLR14Matrix/random-control/0/256
+    lr14_matrix_test.go:205: WAVES,random-control,0,4096,256,bounded,8,7,120558,120558,15,1,2207
+    lr14_matrix_test.go:205: WAVES,random-control,0,4096,256,wide,8,7,120558,120558,15,1,2207
+    lr14_matrix_test.go:207: BODY,random-control,0,4096,256,256,15,120558,86286,86510,119028,119294,83716,57566,3513,35509,23653,6814250
+=== RUN   TestLR14Matrix/random-control/0/1024
+    lr14_matrix_test.go:205: WAVES,random-control,0,4096,1024,bounded,8,7,403733,403733,15,1,2207
+    lr14_matrix_test.go:205: WAVES,random-control,0,4096,1024,wide,8,7,403733,403733,15,1,2207
+    lr14_matrix_test.go:207: BODY,random-control,0,4096,1024,1024,15,403733,276938,293369,396439,398163,280505,153950,13645,141512,94309,12223974
+=== RUN   TestLR14Matrix/random-control/0/-1
+    lr14_matrix_test.go:205: WAVES,random-control,0,4096,-1,bounded,8,7,2181497,2181497,15,1,2207
+    lr14_matrix_test.go:205: WAVES,random-control,0,4096,-1,wide,8,7,2181497,2181497,15,1,2207
+    lr14_matrix_test.go:207: BODY,random-control,0,4096,-1,8192,15,2181497,1469650,1763233,2133290,2092524,1626053,503324,90497,866369,720990,57995883
+--- PASS: TestLR14Matrix (3.34s)
+    --- PASS: TestLR14Matrix/go/0/0 (0.03s)
+    --- PASS: TestLR14Matrix/go/0/1 (0.02s)
+    --- PASS: TestLR14Matrix/go/0/24 (0.02s)
+    --- PASS: TestLR14Matrix/go/0/256 (0.03s)
+    --- PASS: TestLR14Matrix/go/0/1024 (0.04s)
+    --- PASS: TestLR14Matrix/go/0/-1 (0.15s)
+    --- PASS: TestLR14Matrix/go/1/0 (0.04s)
+    --- PASS: TestLR14Matrix/go/1/1 (0.04s)
+    --- PASS: TestLR14Matrix/go/1/24 (0.04s)
+    --- PASS: TestLR14Matrix/go/1/256 (0.05s)
+    --- PASS: TestLR14Matrix/go/1/2595 (0.08s)
+    --- PASS: TestLR14Matrix/go/1/-1 (0.38s)
+    --- PASS: TestLR14Matrix/kube/0/0 (0.02s)
+    --- PASS: TestLR14Matrix/kube/0/1 (0.02s)
+    --- PASS: TestLR14Matrix/kube/0/24 (0.03s)
+    --- PASS: TestLR14Matrix/kube/0/256 (0.03s)
+    --- PASS: TestLR14Matrix/kube/0/1024 (0.05s)
+    --- PASS: TestLR14Matrix/kube/0/-1 (0.17s)
+    --- PASS: TestLR14Matrix/kube/1/0 (0.23s)
+    --- PASS: TestLR14Matrix/kube/1/1 (0.10s)
+    --- PASS: TestLR14Matrix/kube/1/24 (0.07s)
+    --- PASS: TestLR14Matrix/kube/1/256 (0.10s)
+    --- PASS: TestLR14Matrix/kube/1/4096 (0.18s)
+    --- PASS: TestLR14Matrix/kube/1/-1 (0.71s)
+    --- PASS: TestLR14Matrix/python/0/0 (0.02s)
+    --- PASS: TestLR14Matrix/python/0/1 (0.02s)
+    --- PASS: TestLR14Matrix/python/0/24 (0.02s)
+    --- PASS: TestLR14Matrix/python/0/256 (0.03s)
+    --- PASS: TestLR14Matrix/python/0/1024 (0.04s)
+    --- PASS: TestLR14Matrix/python/0/-1 (0.16s)
+    --- PASS: TestLR14Matrix/python/1/0 (0.00s)
+    --- PASS: TestLR14Matrix/python/1/1 (0.01s)
+    --- PASS: TestLR14Matrix/python/1/24 (0.01s)
+    --- PASS: TestLR14Matrix/python/1/256 (0.02s)
+    --- PASS: TestLR14Matrix/python/1/168 (0.02s)
+    --- PASS: TestLR14Matrix/python/1/-1 (0.03s)
+    --- PASS: TestLR14Matrix/random-control/0/0 (0.02s)
+    --- PASS: TestLR14Matrix/random-control/0/1 (0.02s)
+    --- PASS: TestLR14Matrix/random-control/0/24 (0.02s)
+    --- PASS: TestLR14Matrix/random-control/0/256 (0.03s)
+    --- PASS: TestLR14Matrix/random-control/0/1024 (0.04s)
+    --- PASS: TestLR14Matrix/random-control/0/-1 (0.18s)
+PASS
