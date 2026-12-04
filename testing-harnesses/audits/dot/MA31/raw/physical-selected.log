@@ -1,0 +1,9 @@
+=== RUN   TestMA31PhysicalManifest
+=== RUN   TestMA31PhysicalManifest/SHA1
+    ma31_manifest_test.go:46: MA31PHYSICAL tag=1 len=2513714 sha=dd784e08b11c85071496f87402ddca6ca96f1769dd8685db12e7dced03599e73 recipe=7451702602d56a26f231d1a5b7e40e1c38f4e6b73dcf4ab0b88c6b3a6d646b1f total_calls=71140 total_requested=7648862
+=== RUN   TestMA31PhysicalManifest/SHA3
+    ma31_manifest_test.go:46: MA31PHYSICAL tag=3 len=2513714 sha=5f16a420d5b1fb76a394980d0175ce52755a00467448512c05ecd30c7cdba606 recipe=7190f12b5e94086944e3124151d07f9a3220e43065b00caccb29750f78928cef total_calls=71140 total_requested=7648862
+--- PASS: TestMA31PhysicalManifest (0.80s)
+    --- PASS: TestMA31PhysicalManifest/SHA1 (0.55s)
+    --- PASS: TestMA31PhysicalManifest/SHA3 (0.25s)
+PASS

@@ -1,0 +1,100 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -61051,12 +61051,13 @@
+ // merkleScan is the streaming first pass: it reads each record once, recognises
+ // the native hash from the root node, and keeps only identities and offsets.
+ type merkleScan struct {
+-	src   io.ReaderAt
+-	tag   byte
+-	h     merkleHash
+-	root  string
+-	nodes []merkleNode
+-	byID  map[string]int32
++	src      io.ReaderAt
++	tag      byte
++	h        merkleHash
++	root     string
++	nodes    []merkleNode
++	byID     map[string]int32
++	preorder bool
+ }
+ 
+ func (m *merkleScan) payload(i int32) ([]byte, error) {
+@@ -61102,6 +61103,17 @@
+ 	p += int64(rl)
+ 	m := &merkleScan{src: src, root: string(rootID), byID: map[string]int32{}}
+ 	var buf []byte
++	expected := []string{m.root}
++	canonical := true
++	dropVisited := func() {
++		for len(expected) > 0 {
++			id := expected[len(expected)-1]
++			if _, ok := m.byID[id]; id != "" && !ok {
++				break
++			}
++			expected = expected[:len(expected)-1]
++		}
++	}
+ 	for p < size {
+ 		var lb [binary.MaxVarintLen64]byte
+ 		ln, _ := src.ReadAt(lb[:], p)
+@@ -61119,7 +61131,8 @@
+ 		if err := repReadFullAt(src, pl, p+int64(n)); err != nil {
+ 			return nil, err
+ 		}
+-		if _, err := merkleKids(pl); err != nil {
++		kids, err := merkleKids(pl)
++		if err != nil {
+ 			return nil, fmt.Errorf("%w: %v", errRepUnsupported, err)
+ 		}
+ 		if len(m.nodes) == 0 { // the first record is the root: it names the native hash
+@@ -61137,6 +61150,24 @@
+ 		if _, dup := m.byID[id]; dup {
+ 			return nil, fmt.Errorf("%w: duplicate Merkle node", errRepUnsupported)
+ 		}
++		if canonical {
++			dropVisited()
++			if m.tag != 3 || len(expected) == 0 || expected[len(expected)-1] != id {
++				canonical = false
++				expected = nil
++			} else {
++				expected = expected[:len(expected)-1]
++				for i := len(kids) - 1; i >= 0; i-- {
++					if kids[i] != "" {
++						expected = append(expected, kids[i])
++					}
++				}
++				if len(expected) > 1<<14 { // bound metadata for the speculative order proof
++					canonical = false
++					expected = nil
++				}
++			}
++		}
+ 		m.byID[id] = int32(len(m.nodes))
+ 		m.nodes = append(m.nodes, merkleNode{id: id, sha: sha256.Sum256(pl), off: p + int64(n), ln: int(l)})
+ 		p += int64(n) + int64(l)
+@@ -61144,6 +61175,8 @@
+ 	if len(m.nodes) == 0 || m.nodes[0].id != m.root {
+ 		return nil, fmt.Errorf("%w: Merkle snapshot has no root node", errRepUnsupported)
+ 	}
++	dropVisited()
++	m.preorder = canonical && len(expected) == 0
+ 	return m, nil
+ }
+ 
+@@ -61171,7 +61204,14 @@
+ 	// Discover the nodes this revision must write; a known node prunes its subtree.
+ 	var fresh []int32
+ 	var reused []string
+-	{
++	if direct && m.preorder {
++		// The streaming scan proved this exact visited-once order, including
++		// every referenced ID. Retain the later content proof and write pass.
++		fresh = make([]int32, len(m.nodes))
++		for i := range fresh {
++			fresh[i] = int32(i)
++		}
++	} else {
+ 		stack := []string{m.root}
+ 		seen := map[string]bool{}
+ 		for len(stack) > 0 {

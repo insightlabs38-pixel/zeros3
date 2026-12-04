@@ -1,6 +1,6 @@
 # ZeroS3 Dot research state
 
-- Status: ACTIVE MA31. Run token: 8fad208e01c4093ef9d2f28a. Heartbeat: 2026-12-04T22:49:59+0000. Lease until: 2026-12-04T23:34:59+0000.
-- Source: tested DF37 d168103a8cfccac9ca1e5a5ae8bb4426bd7b6356; primary range 60813–62670 Merkle through repCandidate. Exact earlier-coverage delta now recorded by original declaration.
-- Durable MA31 screens: read-ahead and scan controls; Merkle decoder map elimination (positive), alternate fixed keys and sparse walk (not selected), batched ELF partition (strong, narrow), Zstd unit staging (small and mixed). Exact output/format/reachability receipts and runnable diffs are preserved.
-- Next: finish TAR framed proof, direct-preorder, builder payload scratch and direct-only hash isolation. Select defensible variants, then run actual stored-reader and full ELF construction comparisons and affected/race tests. Publish only to audit/dot.
+- Status: MA31 CLOSED / EFFECTIVE. Run token: 8fad208e01c4093ef9d2f28a. Heartbeat: 2026-12-04T23:00:31+0000. Rolling immediately into LR21.
+- Tested source: DF37 d168103a8cfccac9ca1e5a5ae8bb4426bd7b6356; audit 60813–62670 with declaration-by-declaration lineage. Three tested structural changes plus explicit negative controls, selected patch SHA256 250c2a76dc13fdfc8252a0f3f219cf912d5b0ea30bae53c67cb63e90cdfc0408.
+- Last completed: exact native parity, affected/race qualification, valid ELF fuzz and standalone build; seven paired store-backed proof/build retests. Read-ahead remains a pure scan win, not selected for full builds. Direct preorder remains separately promising.
+- Next: LR21, seek broad full-text current literature and independently weigh exact storage costs of inherited Merkle ownership under revision churn/pruning. Must preserve component reachability, proof and hashes; publish only to audit/dot.

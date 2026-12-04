@@ -1,0 +1,170 @@
+
+# pair-scandirect-scandirect-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31Merkle/treeSHA1/ScanMem-4         	      16	   4521688 ns/op	 162.71 MB/s	 1487320 B/op	   13535 allocs/op
+BenchmarkMA31Merkle/treeSHA1/ScanFile-4        	      13	   5787534 ns/op	 127.12 MB/s	 1487312 B/op	   13535 allocs/op
+BenchmarkMA31Merkle/treeSHA1/BuildProof-4      	       4	  19267307 ns/op	  38.18 MB/s	 9801158 B/op	   57383 allocs/op
+BenchmarkMA31Merkle/treeSHA3/ScanMem-4         	      45	   1580836 ns/op	 465.40 MB/s	 1207220 B/op	    6679 allocs/op
+BenchmarkMA31Merkle/treeSHA3/ScanFile-4        	      30	   2436151 ns/op	 302.00 MB/s	 1207219 B/op	    6679 allocs/op
+BenchmarkMA31Merkle/treeSHA3/BuildProof-4      	       7	  10735739 ns/op	  68.53 MB/s	 9556360 B/op	   60682 allocs/op
+BenchmarkMA31Merkle/smallSHA3/ScanMem-4        	      98	   2189572 ns/op	 152.63 MB/s	  925653 B/op	    5646 allocs/op
+BenchmarkMA31Merkle/smallSHA3/ScanFile-4       	      25	   2828540 ns/op	 118.15 MB/s	  925648 B/op	    5646 allocs/op
+BenchmarkMA31Merkle/smallSHA3/BuildProof-4     	       7	  11998703 ns/op	  27.85 MB/s	 7018392 B/op	   51405 allocs/op
+BenchmarkMA31Merkle/wideSHA3/ScanMem-4         	       7	  10325150 ns/op	 243.46 MB/s	 7533200 B/op	   35761 allocs/op
+PASS
+
+# pair-scandirect-scandirect-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31Merkle/treeSHA1/ScanMem-4         	      15	   4625466 ns/op	 159.06 MB/s	 1487342 B/op	   13535 allocs/op
+BenchmarkMA31Merkle/treeSHA1/ScanFile-4        	      12	   5784670 ns/op	 127.18 MB/s	 1487322 B/op	   13535 allocs/op
+BenchmarkMA31Merkle/treeSHA1/BuildProof-4      	       4	  16922478 ns/op	  43.48 MB/s	 9801260 B/op	   57383 allocs/op
+BenchmarkMA31Merkle/treeSHA3/ScanMem-4         	      46	   1665641 ns/op	 441.70 MB/s	 1207216 B/op	    6679 allocs/op
+BenchmarkMA31Merkle/treeSHA3/ScanFile-4        	      21	   3121106 ns/op	 235.72 MB/s	 1209829 B/op	    6679 allocs/op
+BenchmarkMA31Merkle/treeSHA3/BuildProof-4      	       7	  12801316 ns/op	  57.47 MB/s	 9571976 B/op	   60683 allocs/op
+BenchmarkMA31Merkle/smallSHA3/ScanMem-4        	      91	   1068970 ns/op	 312.64 MB/s	  925654 B/op	    5646 allocs/op
+BenchmarkMA31Merkle/smallSHA3/ScanFile-4       	      44	   1917864 ns/op	 174.26 MB/s	  925650 B/op	    5646 allocs/op
+BenchmarkMA31Merkle/smallSHA3/BuildProof-4     	       9	   8752074 ns/op	  38.19 MB/s	 7018427 B/op	   51405 allocs/op
+BenchmarkMA31Merkle/wideSHA3/ScanMem-4         	       9	   7449500 ns/op	 337.43 MB/s	 7533212 B/op	   35761 allocs/op
+PASS
+
+# pair-scandirect-scandirect-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31Merkle/treeSHA1/ScanMem-4         	      16	   4386425 ns/op	 167.73 MB/s	 1487328 B/op	   13535 allocs/op
+BenchmarkMA31Merkle/treeSHA1/ScanFile-4        	      13	   5603550 ns/op	 131.30 MB/s	 1487320 B/op	   13535 allocs/op
+BenchmarkMA31Merkle/treeSHA1/BuildProof-4      	       4	  16459392 ns/op	  44.70 MB/s	 9801214 B/op	   57383 allocs/op
+BenchmarkMA31Merkle/treeSHA3/ScanMem-4         	      70	   1574602 ns/op	 467.24 MB/s	 1208084 B/op	    6679 allocs/op
+BenchmarkMA31Merkle/treeSHA3/ScanFile-4        	      31	   2577446 ns/op	 285.44 MB/s	 1207219 B/op	    6679 allocs/op
+BenchmarkMA31Merkle/treeSHA3/BuildProof-4      	       6	  11514005 ns/op	  63.90 MB/s	 9565454 B/op	   60683 allocs/op
+BenchmarkMA31Merkle/smallSHA3/ScanMem-4        	     100	    998542 ns/op	 334.69 MB/s	  925650 B/op	    5646 allocs/op
+BenchmarkMA31Merkle/smallSHA3/ScanFile-4       	      39	   3372471 ns/op	  99.10 MB/s	  925650 B/op	    5646 allocs/op
+BenchmarkMA31Merkle/smallSHA3/BuildProof-4     	       5	  14974886 ns/op	  22.32 MB/s	 7018372 B/op	   51405 allocs/op
+BenchmarkMA31Merkle/wideSHA3/ScanMem-4         	       7	  10452578 ns/op	 240.49 MB/s	 7533200 B/op	   35761 allocs/op
+PASS
+
+# pair-scandirect-scandirect-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31Merkle/treeSHA1/ScanMem-4         	      19	   4457058 ns/op	 165.07 MB/s	 1493077 B/op	   13535 allocs/op
+BenchmarkMA31Merkle/treeSHA1/ScanFile-4        	      12	   5974570 ns/op	 123.14 MB/s	 1487312 B/op	   13535 allocs/op
+BenchmarkMA31Merkle/treeSHA1/BuildProof-4      	       4	  17986890 ns/op	  40.90 MB/s	 9887274 B/op	   57387 allocs/op
+BenchmarkMA31Merkle/treeSHA3/ScanMem-4         	      64	   1737108 ns/op	 423.53 MB/s	 1207310 B/op	    6679 allocs/op
+BenchmarkMA31Merkle/treeSHA3/ScanFile-4        	      28	   2621191 ns/op	 280.68 MB/s	 1209172 B/op	    6679 allocs/op
+BenchmarkMA31Merkle/treeSHA3/BuildProof-4      	       5	  15738695 ns/op	  46.75 MB/s	 9556324 B/op	   60682 allocs/op
+BenchmarkMA31Merkle/smallSHA3/ScanMem-4        	      67	   1180492 ns/op	 283.11 MB/s	  925653 B/op	    5646 allocs/op
+BenchmarkMA31Merkle/smallSHA3/ScanFile-4       	      33	   2234824 ns/op	 149.54 MB/s	  925658 B/op	    5646 allocs/op
+BenchmarkMA31Merkle/smallSHA3/BuildProof-4     	       9	   8097281 ns/op	  41.27 MB/s	 7018415 B/op	   51405 allocs/op
+BenchmarkMA31Merkle/wideSHA3/ScanMem-4         	       8	   8908785 ns/op	 282.16 MB/s	 7533214 B/op	   35761 allocs/op
+PASS
+
+# pair-scandirect-scandirect-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31Merkle/treeSHA1/ScanMem-4         	      19	   4386266 ns/op	 167.73 MB/s	 1487324 B/op	   13535 allocs/op
+BenchmarkMA31Merkle/treeSHA1/ScanFile-4        	      13	   5819925 ns/op	 126.41 MB/s	 1487313 B/op	   13535 allocs/op
+BenchmarkMA31Merkle/treeSHA1/BuildProof-4      	       5	  15503971 ns/op	  47.45 MB/s	 9801188 B/op	   57383 allocs/op
+BenchmarkMA31Merkle/treeSHA3/ScanMem-4         	      69	   1372345 ns/op	 536.10 MB/s	 1208088 B/op	    6679 allocs/op
+BenchmarkMA31Merkle/treeSHA3/ScanFile-4        	      28	   2525702 ns/op	 291.29 MB/s	 1211120 B/op	    6679 allocs/op
+BenchmarkMA31Merkle/treeSHA3/BuildProof-4      	       7	  11227966 ns/op	  65.53 MB/s	 9556456 B/op	   60683 allocs/op
+BenchmarkMA31Merkle/smallSHA3/ScanMem-4        	      86	   1089701 ns/op	 306.69 MB/s	  925651 B/op	    5646 allocs/op
+BenchmarkMA31Merkle/smallSHA3/ScanFile-4       	      37	   9900647 ns/op	  33.76 MB/s	  925648 B/op	    5646 allocs/op
+BenchmarkMA31Merkle/smallSHA3/BuildProof-4     	       6	  12408795 ns/op	  26.93 MB/s	 7018430 B/op	   51405 allocs/op
+BenchmarkMA31Merkle/wideSHA3/ScanMem-4         	       7	  10512275 ns/op	 239.12 MB/s	 7533232 B/op	   35761 allocs/op
+PASS
+
+# pair-scandirect-stock-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31Merkle/treeSHA1/ScanMem-4         	      16	   5289047 ns/op	 139.10 MB/s	 1487676 B/op	   13535 allocs/op
+BenchmarkMA31Merkle/treeSHA1/ScanFile-4        	      13	   5667251 ns/op	 129.82 MB/s	 1487312 B/op	   13535 allocs/op
+BenchmarkMA31Merkle/treeSHA1/BuildProof-4      	       4	  17313981 ns/op	  42.49 MB/s	 9801170 B/op	   57383 allocs/op
+BenchmarkMA31Merkle/treeSHA3/ScanMem-4         	      31	   2474569 ns/op	 297.31 MB/s	 1489142 B/op	   13537 allocs/op
+BenchmarkMA31Merkle/treeSHA3/ScanFile-4        	      24	   3517836 ns/op	 209.14 MB/s	 1489653 B/op	   13537 allocs/op
+BenchmarkMA31Merkle/treeSHA3/BuildProof-4      	       5	  13602657 ns/op	  54.09 MB/s	 9859470 B/op	   67541 allocs/op
+BenchmarkMA31Merkle/smallSHA3/ScanMem-4        	      45	   1449342 ns/op	 230.59 MB/s	 1171376 B/op	   11470 allocs/op
+BenchmarkMA31Merkle/smallSHA3/ScanFile-4       	      34	   2480607 ns/op	 134.73 MB/s	 1171382 B/op	   11470 allocs/op
+BenchmarkMA31Merkle/smallSHA3/BuildProof-4     	       8	   9125806 ns/op	  36.62 MB/s	 7264189 B/op	   57229 allocs/op
+BenchmarkMA31Merkle/wideSHA3/ScanMem-4         	       5	  15161797 ns/op	 165.79 MB/s	 9171078 B/op	   73266 allocs/op
+PASS
+
+# pair-scandirect-stock-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31Merkle/treeSHA1/ScanMem-4         	      14	   4788784 ns/op	 153.63 MB/s	 1487719 B/op	   13535 allocs/op
+BenchmarkMA31Merkle/treeSHA1/ScanFile-4        	      13	   6107286 ns/op	 120.47 MB/s	 1487320 B/op	   13535 allocs/op
+BenchmarkMA31Merkle/treeSHA1/BuildProof-4      	       4	  18444326 ns/op	  39.89 MB/s	 9801158 B/op	   57383 allocs/op
+BenchmarkMA31Merkle/treeSHA3/ScanMem-4         	      27	   2704399 ns/op	 272.05 MB/s	 1489404 B/op	   13537 allocs/op
+BenchmarkMA31Merkle/treeSHA3/ScanFile-4        	      22	   4300734 ns/op	 171.07 MB/s	 1487381 B/op	   13537 allocs/op
+BenchmarkMA31Merkle/treeSHA3/BuildProof-4      	       6	  11945380 ns/op	  61.59 MB/s	 9855697 B/op	   67541 allocs/op
+BenchmarkMA31Merkle/smallSHA3/ScanMem-4        	      57	   1506897 ns/op	 221.78 MB/s	 1171379 B/op	   11470 allocs/op
+BenchmarkMA31Merkle/smallSHA3/ScanFile-4       	      30	   5784687 ns/op	  57.77 MB/s	 1171376 B/op	   11470 allocs/op
+BenchmarkMA31Merkle/smallSHA3/BuildProof-4     	       6	  12225105 ns/op	  27.34 MB/s	 7264177 B/op	   57229 allocs/op
+BenchmarkMA31Merkle/wideSHA3/ScanMem-4         	       6	  13770199 ns/op	 182.55 MB/s	 9171056 B/op	   73266 allocs/op
+PASS
+
+# pair-scandirect-stock-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31Merkle/treeSHA1/ScanMem-4         	      18	   4383628 ns/op	 167.83 MB/s	 1487324 B/op	   13535 allocs/op
+BenchmarkMA31Merkle/treeSHA1/ScanFile-4        	      14	   5675966 ns/op	 129.62 MB/s	 1487320 B/op	   13535 allocs/op
+BenchmarkMA31Merkle/treeSHA1/BuildProof-4      	       4	  16528232 ns/op	  44.51 MB/s	 9802588 B/op	   57385 allocs/op
+BenchmarkMA31Merkle/treeSHA3/ScanMem-4         	      31	   2295757 ns/op	 320.47 MB/s	 1487386 B/op	   13537 allocs/op
+BenchmarkMA31Merkle/treeSHA3/ScanFile-4        	      20	   3692678 ns/op	 199.24 MB/s	 1487381 B/op	   13537 allocs/op
+BenchmarkMA31Merkle/treeSHA3/BuildProof-4      	       6	  12159998 ns/op	  60.50 MB/s	 9850180 B/op	   67541 allocs/op
+BenchmarkMA31Merkle/smallSHA3/ScanMem-4        	      58	   1634229 ns/op	 204.50 MB/s	 1171376 B/op	   11470 allocs/op
+BenchmarkMA31Merkle/smallSHA3/ScanFile-4       	      33	   2439778 ns/op	 136.98 MB/s	 1171376 B/op	   11470 allocs/op
+BenchmarkMA31Merkle/smallSHA3/BuildProof-4     	       7	   9840234 ns/op	  33.96 MB/s	 7264136 B/op	   57229 allocs/op
+BenchmarkMA31Merkle/wideSHA3/ScanMem-4         	       6	  12921799 ns/op	 194.53 MB/s	 9171056 B/op	   73266 allocs/op
+PASS
+
+# pair-scandirect-stock-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31Merkle/treeSHA1/ScanMem-4         	      14	   4660268 ns/op	 157.87 MB/s	 1491225 B/op	   13535 allocs/op
+BenchmarkMA31Merkle/treeSHA1/ScanFile-4        	      12	   5829277 ns/op	 126.21 MB/s	 1487321 B/op	   13535 allocs/op
+BenchmarkMA31Merkle/treeSHA1/BuildProof-4      	       5	  16089742 ns/op	  45.73 MB/s	 9812145 B/op	   57384 allocs/op
+BenchmarkMA31Merkle/treeSHA3/ScanMem-4         	      40	   2684754 ns/op	 274.04 MB/s	 1487378 B/op	   13537 allocs/op
+BenchmarkMA31Merkle/treeSHA3/ScanFile-4        	      22	   3624475 ns/op	 202.99 MB/s	 1487391 B/op	   13537 allocs/op
+BenchmarkMA31Merkle/treeSHA3/BuildProof-4      	       5	  14496205 ns/op	  50.75 MB/s	 9837644 B/op	   67542 allocs/op
+BenchmarkMA31Merkle/smallSHA3/ScanMem-4        	      48	   1790834 ns/op	 186.62 MB/s	 1171380 B/op	   11470 allocs/op
+BenchmarkMA31Merkle/smallSHA3/ScanFile-4       	      30	   5530188 ns/op	  60.43 MB/s	 1171376 B/op	   11470 allocs/op
+BenchmarkMA31Merkle/smallSHA3/BuildProof-4     	       5	  14362502 ns/op	  23.27 MB/s	 7264100 B/op	   57229 allocs/op
+BenchmarkMA31Merkle/wideSHA3/ScanMem-4         	       6	  11598208 ns/op	 216.73 MB/s	 9171056 B/op	   73266 allocs/op
+PASS
+
+# pair-scandirect-stock-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31Merkle/treeSHA1/ScanMem-4         	      19	   4490227 ns/op	 163.85 MB/s	 1487325 B/op	   13535 allocs/op
+BenchmarkMA31Merkle/treeSHA1/ScanFile-4        	      12	   5872335 ns/op	 125.29 MB/s	 1487313 B/op	   13535 allocs/op
+BenchmarkMA31Merkle/treeSHA1/BuildProof-4      	       5	  16177479 ns/op	  45.48 MB/s	 9812288 B/op	   57385 allocs/op
+BenchmarkMA31Merkle/treeSHA3/ScanMem-4         	      38	   2293245 ns/op	 320.82 MB/s	 1488972 B/op	   13537 allocs/op
+BenchmarkMA31Merkle/treeSHA3/ScanFile-4        	      24	   3556755 ns/op	 206.85 MB/s	 1489658 B/op	   13537 allocs/op
+BenchmarkMA31Merkle/treeSHA3/BuildProof-4      	       6	  12354320 ns/op	  59.55 MB/s	 9836505 B/op	   67540 allocs/op
+BenchmarkMA31Merkle/smallSHA3/ScanMem-4        	      61	   1706181 ns/op	 195.88 MB/s	 1171379 B/op	   11470 allocs/op
+BenchmarkMA31Merkle/smallSHA3/ScanFile-4       	      33	   2928180 ns/op	 114.13 MB/s	 1171376 B/op	   11470 allocs/op
+BenchmarkMA31Merkle/smallSHA3/BuildProof-4     	       6	  11483776 ns/op	  29.10 MB/s	 7264140 B/op	   57229 allocs/op
+BenchmarkMA31Merkle/wideSHA3/ScanMem-4         	       6	  12765555 ns/op	 196.91 MB/s	 9171074 B/op	   73266 allocs/op
+PASS

@@ -1,0 +1,17 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -61839,8 +61839,12 @@
+ 		return repMember{}, false, nil
+ 	}
+ 	ch := sha256.New()
+-	cn, _, err := b.env.reconstruct(id, ch)
+-	if err != nil || cn != esz {
++	childRep, err := b.env.load(id, 1, nil)
++	if err != nil || childRep.Size != esz {
++		return repMember{}, false, nil
++	}
++	// ch is already the proof sink; the digest of unframed bytes was unused.
++	if err := b.env.run(id, childRep, 1, nil, ch); err != nil {
+ 		return repMember{}, false, nil
+ 	}
+ 	ch.Write(pad)

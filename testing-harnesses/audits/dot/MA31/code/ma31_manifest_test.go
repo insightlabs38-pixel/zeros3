@@ -21,12 +21,20 @@ func TestMA31PhysicalManifest(t *testing.T) {
 			l.put("snapshot", p)
 			_, man := l.manifest("snapshot")
 			mr := l.s.newManifestReaderAt(man)
-			defer mr.close()
-			r := &ma31Reads{ReaderAt: mr}
 			mem := map[[32]byte][]byte{}
-			rt, _, e := l.s.repConstructMem(man, r, nil, 0, false, mem)
+			rt, _, e := l.s.repConstructMem(man, mr, nil, 0, false, mem)
+			mr.close()
 			if e != nil {
 				t.Fatal(e)
+			}
+			// The trace is a control with an instrumented wrapper. The
+			// first build keeps the production ReaderAt dynamic type.
+			mr = l.s.newManifestReaderAt(man)
+			r := &ma31Reads{ReaderAt: mr}
+			traced, _, traceErr := l.s.repConstructMem(man, r, nil, 0, false, map[[32]byte][]byte{})
+			mr.close()
+			if traceErr != nil || rt.Rep != traced.Rep {
+				t.Fatalf("counting changed recipe: %v", traceErr)
 			}
 			src := l.s.newRepSource(rt.Descs, nil)
 			src.mem = mem

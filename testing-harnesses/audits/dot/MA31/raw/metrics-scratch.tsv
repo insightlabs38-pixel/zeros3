@@ -1,0 +1,4 @@
+bench	baseline	variant	pairs	base_ns	candidate_ns	paired_pct	faster_pairs	base_B	candidate_B	base_allocs	candidate_allocs
+BenchmarkMA31Merkle/smallSHA3/BuildProof	stock	scratch	5	9634640.0	9021008.0	-11.42	3	7264158.0	6556824.0	57229.0	51653.0
+BenchmarkMA31Merkle/treeSHA1/BuildProof	stock	scratch	5	18936668.0	17405866.0	-14.21	5	9801214.0	8272556.0	57383.0	50780.0
+BenchmarkMA31Merkle/treeSHA3/BuildProof	stock	scratch	5	15377405.0	12716096.0	-7.21	4	9836542.0	8318860.0	67540.0	60938.0

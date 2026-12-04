@@ -1,0 +1,110 @@
+
+# pair-native-preorder-preorder-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31ManifestScan/SHA1-4         	       4	  25091885 ns/op	 100.18 MB/s	10939100 B/op	   73342 allocs/op
+BenchmarkMA31ManifestScan/SHA3-4         	       7	  15512474 ns/op	 162.04 MB/s	10196884 B/op	   73312 allocs/op
+BenchmarkMA31ManifestBuild/SHA1-4        	       1	 125303164 ns/op	  20.06 MB/s	79409872 B/op	  452951 allocs/op
+BenchmarkMA31ManifestBuild/SHA3-4        	       2	 166319450 ns/op	  15.11 MB/s	60641248 B/op	  398689 allocs/op
+PASS
+
+# pair-native-preorder-preorder-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31ManifestScan/SHA1-4         	       4	  28860014 ns/op	  87.10 MB/s	10937706 B/op	   73340 allocs/op
+BenchmarkMA31ManifestScan/SHA3-4         	       6	  18041073 ns/op	 139.33 MB/s	10367021 B/op	   73317 allocs/op
+BenchmarkMA31ManifestBuild/SHA1-4        	       1	 141432360 ns/op	  17.77 MB/s	79680952 B/op	  452957 allocs/op
+BenchmarkMA31ManifestBuild/SHA3-4        	       2	  86378289 ns/op	  29.10 MB/s	60640796 B/op	  398686 allocs/op
+PASS
+
+# pair-native-preorder-preorder-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31ManifestScan/SHA1-4         	       4	  27033124 ns/op	  92.99 MB/s	10937710 B/op	   73340 allocs/op
+BenchmarkMA31ManifestScan/SHA3-4         	       7	  15988218 ns/op	 157.22 MB/s	10196916 B/op	   73313 allocs/op
+BenchmarkMA31ManifestBuild/SHA1-4        	       1	 112269597 ns/op	  22.39 MB/s	79680464 B/op	  452956 allocs/op
+BenchmarkMA31ManifestBuild/SHA3-4        	       2	  75142922 ns/op	  33.45 MB/s	60370364 B/op	  398683 allocs/op
+PASS
+
+# pair-native-preorder-preorder-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31ManifestScan/SHA1-4         	       4	  26716011 ns/op	  94.09 MB/s	11987676 B/op	   73342 allocs/op
+BenchmarkMA31ManifestScan/SHA3-4         	       6	  18349320 ns/op	 136.99 MB/s	10367021 B/op	   73317 allocs/op
+BenchmarkMA31ManifestBuild/SHA1-4        	       1	 115751413 ns/op	  21.72 MB/s	79139552 B/op	  452950 allocs/op
+BenchmarkMA31ManifestBuild/SHA3-4        	       2	 208742008 ns/op	  12.04 MB/s	60640960 B/op	  398685 allocs/op
+PASS
+
+# pair-native-preorder-preorder-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31ManifestScan/SHA1-4         	       4	  28075898 ns/op	  89.53 MB/s	11986286 B/op	   73341 allocs/op
+BenchmarkMA31ManifestScan/SHA3-4         	       7	  31524929 ns/op	  79.74 MB/s	10196939 B/op	   73313 allocs/op
+BenchmarkMA31ManifestBuild/SHA1-4        	       1	 144263467 ns/op	  17.42 MB/s	79139776 B/op	  452953 allocs/op
+BenchmarkMA31ManifestBuild/SHA3-4        	       2	  78736302 ns/op	  31.93 MB/s	60640960 B/op	  398685 allocs/op
+PASS
+
+# pair-native-preorder-stock-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31ManifestScan/SHA1-4         	       4	  26449906 ns/op	  95.04 MB/s	10937690 B/op	   73340 allocs/op
+BenchmarkMA31ManifestScan/SHA3-4         	       6	  16711310 ns/op	 150.42 MB/s	10364948 B/op	   73312 allocs/op
+BenchmarkMA31ManifestBuild/SHA1-4        	       1	 121976141 ns/op	  20.61 MB/s	79680416 B/op	  452955 allocs/op
+BenchmarkMA31ManifestBuild/SHA3-4        	       2	  89824114 ns/op	  27.98 MB/s	73009628 B/op	  507502 allocs/op
+PASS
+
+# pair-native-preorder-stock-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31ManifestScan/SHA1-4         	       4	  26973883 ns/op	  93.19 MB/s	10937718 B/op	   73340 allocs/op
+BenchmarkMA31ManifestScan/SHA3-4         	       7	  16493409 ns/op	 152.41 MB/s	10194724 B/op	   73306 allocs/op
+BenchmarkMA31ManifestBuild/SHA1-4        	       1	 107575682 ns/op	  23.37 MB/s	79680528 B/op	  452956 allocs/op
+BenchmarkMA31ManifestBuild/SHA3-4        	       1	 111142715 ns/op	  22.62 MB/s	77126944 B/op	  507754 allocs/op
+PASS
+
+# pair-native-preorder-stock-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31ManifestScan/SHA1-4         	       4	  28689111 ns/op	  87.62 MB/s	10937820 B/op	   73341 allocs/op
+BenchmarkMA31ManifestScan/SHA3-4         	       4	  67436984 ns/op	  37.28 MB/s	10961830 B/op	   73331 allocs/op
+BenchmarkMA31ManifestBuild/SHA1-4        	       1	 125770813 ns/op	  19.99 MB/s	79410616 B/op	  452956 allocs/op
+BenchmarkMA31ManifestBuild/SHA3-4        	       2	  89825793 ns/op	  27.98 MB/s	73144852 B/op	  507503 allocs/op
+PASS
+
+# pair-native-preorder-stock-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31ManifestScan/SHA1-4         	       4	  28362314 ns/op	  88.63 MB/s	10937690 B/op	   73340 allocs/op
+BenchmarkMA31ManifestScan/SHA3-4         	       7	  15069666 ns/op	 166.81 MB/s	10194724 B/op	   73306 allocs/op
+BenchmarkMA31ManifestBuild/SHA1-4        	       1	 119313630 ns/op	  21.07 MB/s	79951272 B/op	  452958 allocs/op
+BenchmarkMA31ManifestBuild/SHA3-4        	       1	 122675786 ns/op	  20.49 MB/s	76856184 B/op	  507752 allocs/op
+PASS
+
+# pair-native-preorder-stock-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31ManifestScan/SHA1-4         	       4	  25639399 ns/op	  98.04 MB/s	10937690 B/op	   73340 allocs/op
+BenchmarkMA31ManifestScan/SHA3-4         	       7	  15739762 ns/op	 159.70 MB/s	10194724 B/op	   73306 allocs/op
+BenchmarkMA31ManifestBuild/SHA1-4        	       1	 123272855 ns/op	  20.39 MB/s	80221624 B/op	  452959 allocs/op
+BenchmarkMA31ManifestBuild/SHA3-4        	       2	  91814690 ns/op	  27.38 MB/s	73009524 B/op	  507501 allocs/op
+PASS

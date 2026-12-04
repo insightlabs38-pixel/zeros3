@@ -1,0 +1,65 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -61081,6 +61081,34 @@
+ 	return p, kids, err
+ }
+ 
++// merkleScanWindow amortizes tiny sequential ReaderAt calls only in the
++// inspection pass. The later DAG visits keep the original random-access source.
++type merkleScanWindow struct {
++	src         io.ReaderAt
++	size, start int64
++	buf         []byte
++	valid       int
++}
++
++func (w *merkleScanWindow) ReadAt(p []byte, off int64) (int, error) {
++	i := off - w.start
++	if i >= 0 && i <= int64(w.valid) && int64(len(p)) <= int64(w.valid)-i {
++		return copy(p, w.buf[i:]), nil
++	}
++	if len(p) >= cap(w.buf) || off < 0 || int64(len(p)) > w.size-off {
++		return w.src.ReadAt(p, off)
++	}
++	b := w.buf[:min(int64(cap(w.buf)), w.size-off)]
++	n, err := w.src.ReadAt(b, off)
++	w.valid = 0
++	if err == nil && n == len(b) {
++		w.start, w.valid = off, n
++		return copy(p, b), nil
++	}
++	// A speculative extent has no authority over the original exact read.
++	return w.src.ReadAt(p, off)
++}
++
+ func scanMerkle(src io.ReaderAt, size int64) (*merkleScan, error) {
+ 	if size < int64(len(merkleMagic))+2 {
+ 		return nil, fmt.Errorf("%w: not a Merkle snapshot", errRepUnsupported)
+@@ -61101,10 +61129,17 @@
+ 	}
+ 	p += int64(rl)
+ 	m := &merkleScan{src: src, root: string(rootID), byID: map[string]int32{}}
++	read := src
++	switch src.(type) {
++	case *manifestReaderAt, *os.File:
++		if size >= 64<<10 {
++			read = &merkleScanWindow{src: src, size: size, buf: make([]byte, 32<<10)}
++		}
++	}
+ 	var buf []byte
+ 	for p < size {
+ 		var lb [binary.MaxVarintLen64]byte
+-		ln, _ := src.ReadAt(lb[:], p)
++		ln, _ := read.ReadAt(lb[:], p)
+ 		l, n := binary.Uvarint(lb[:ln])
+ 		if n <= 0 || l > merkleMaxPayload || int64(l) > size-p-int64(n) {
+ 			return nil, fmt.Errorf("%w: truncated Merkle record", errRepUnsupported)
+@@ -61116,7 +61151,7 @@
+ 			buf = make([]byte, l)
+ 		}
+ 		pl := buf[:l]
+-		if err := repReadFullAt(src, pl, p+int64(n)); err != nil {
++		if err := repReadFullAt(read, pl, p+int64(n)); err != nil {
+ 			return nil, err
+ 		}
+ 		if _, err := merkleKids(pl); err != nil {

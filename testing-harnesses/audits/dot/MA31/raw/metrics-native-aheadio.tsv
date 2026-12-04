@@ -1,0 +1,5 @@
+bench	baseline	variant	pairs	base_ns	candidate_ns	paired_pct	faster_pairs	base_B	candidate_B	base_allocs	candidate_allocs
+BenchmarkMA31ManifestBuild/SHA1	stock	aheadio	5	118541534.0	131780234.0	6.18	1	79680416.0	79713312.0	452954.0	452957.0
+BenchmarkMA31ManifestBuild/SHA3	stock	aheadio	5	95632218.0	101140743.0	7.89	2	73009628.0	76348248.0	507502.0	507751.0
+BenchmarkMA31ManifestScan/SHA1	stock	aheadio	5	28255851.0	24048520.0	-15.6	4	10937690.0	10620345.0	73340.0	73335.0
+BenchmarkMA31ManifestScan/SHA3	stock	aheadio	5	15698062.0	13344816.0	-14.99	4	10194726.0	10099954.0	73307.0	73305.0

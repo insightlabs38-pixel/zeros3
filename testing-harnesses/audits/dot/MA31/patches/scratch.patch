@@ -1,0 +1,72 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -61052,6 +61052,7 @@
+ // the native hash from the root node, and keeps only identities and offsets.
+ type merkleScan struct {
+ 	src   io.ReaderAt
++	buf   []byte // builder-local payload view; no view survives a subsequent read
+ 	tag   byte
+ 	h     merkleHash
+ 	root  string
+@@ -61059,26 +61060,36 @@
+ 	byID  map[string]int32
+ }
+ 
++const merkleScratchLimit = 64 << 10
++
+ func (m *merkleScan) payload(i int32) ([]byte, error) {
+ 	n := &m.nodes[i]
+-	p := make([]byte, n.ln)
++	var p []byte
++	if n.ln <= merkleScratchLimit {
++		if cap(m.buf) < n.ln {
++			m.buf = make([]byte, min(merkleScratchLimit, max(n.ln, 2*cap(m.buf))))
++		}
++		p = m.buf[:n.ln]
++	} else {
++		p = make([]byte, n.ln)
++	}
+ 	if err := repReadFullAt(m.src, p, n.off); err != nil {
+ 		return nil, err
+ 	}
+ 	return p, nil
+ }
+ 
+-func (m *merkleScan) get(id string) ([]byte, []string, error) {
++func (m *merkleScan) children(id string) ([]string, error) {
+ 	i, ok := m.byID[id]
+ 	if !ok {
+-		return nil, nil, fmt.Errorf("%w: native node %x is not in the snapshot", errRepMissing, id[:min(len(id), 6)])
++		return nil, fmt.Errorf("%w: native node %x is not in the snapshot", errRepMissing, id[:min(len(id), 6)])
+ 	}
+ 	p, err := m.payload(i)
+ 	if err != nil {
+-		return nil, nil, err
++		return nil, err
+ 	}
+-	kids, err := merkleKids(p)
+-	return p, kids, err
++	// Child strings are copies; the payload is not part of this API.
++	return merkleKids(p)
+ }
+ 
+ func scanMerkle(src io.ReaderAt, size int64) (*merkleScan, error) {
+@@ -61144,6 +61155,9 @@
+ 	if len(m.nodes) == 0 || m.nodes[0].id != m.root {
+ 		return nil, fmt.Errorf("%w: Merkle snapshot has no root node", errRepUnsupported)
+ 	}
++	if cap(buf) <= merkleScratchLimit {
++		m.buf = buf
++	}
+ 	return m, nil
+ }
+ 
+@@ -61186,7 +61200,7 @@
+ 				}
+ 				continue
+ 			}
+-			_, kids, err := m.get(id)
++			kids, err := m.children(id)
+ 			if err != nil {
+ 				return nil, fmt.Errorf("%w: %v", errRepUnsupported, err)
+ 			}

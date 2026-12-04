@@ -1,0 +1,130 @@
+
+# pair-physical-selected-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31ManifestScan/SHA1-4         	       4	  29941974 ns/op	  83.95 MB/s	10939116 B/op	   73342 allocs/op
+BenchmarkMA31ManifestScan/SHA3-4         	       7	  13724162 ns/op	 183.16 MB/s	10194701 B/op	   73306 allocs/op
+BenchmarkMA31ManifestBuild/SHA1-4        	       1	 112772147 ns/op	  22.29 MB/s	70961960 B/op	  417244 allocs/op
+BenchmarkMA31ManifestBuild/SHA3-4        	       1	 159250114 ns/op	  15.78 MB/s	64468744 B/op	  471896 allocs/op
+BenchmarkMA31NativeELFBuild/git.elf-4    	       2	  57971080 ns/op	 364.05 MB/s	49965112 B/op	    1672 allocs/op
+BenchmarkMA31NativeELFBuild/zstd.elf-4   	      14	   8306856 ns/op	 171.29 MB/s	22121482 B/op	     491 allocs/op
+PASS
+
+# pair-physical-selected-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31ManifestScan/SHA1-4         	       4	  28604938 ns/op	  87.88 MB/s	10937750 B/op	   73340 allocs/op
+BenchmarkMA31ManifestScan/SHA3-4         	       6	  16075595 ns/op	 156.37 MB/s	10364829 B/op	   73311 allocs/op
+BenchmarkMA31ManifestBuild/SHA1-4        	       1	 115123070 ns/op	  21.84 MB/s	70691744 B/op	  417240 allocs/op
+BenchmarkMA31ManifestBuild/SHA3-4        	       2	  86470840 ns/op	  29.07 MB/s	60216292 B/op	  471640 allocs/op
+BenchmarkMA31NativeELFBuild/git.elf-4    	       2	  53314602 ns/op	 395.85 MB/s	49965648 B/op	    1674 allocs/op
+BenchmarkMA31NativeELFBuild/zstd.elf-4   	      13	   8818286 ns/op	 161.35 MB/s	22122134 B/op	     491 allocs/op
+PASS
+
+# pair-physical-selected-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31ManifestScan/SHA1-4         	       4	  26858380 ns/op	  93.59 MB/s	10937722 B/op	   73340 allocs/op
+BenchmarkMA31ManifestScan/SHA3-4         	       7	  14881466 ns/op	 168.92 MB/s	10194846 B/op	   73307 allocs/op
+BenchmarkMA31ManifestBuild/SHA1-4        	       1	 118963935 ns/op	  21.13 MB/s	70691256 B/op	  417238 allocs/op
+BenchmarkMA31ManifestBuild/SHA3-4        	       2	 126045298 ns/op	  19.94 MB/s	60081420 B/op	  471643 allocs/op
+BenchmarkMA31NativeELFBuild/git.elf-4    	       2	  55607894 ns/op	 379.52 MB/s	49964820 B/op	    1671 allocs/op
+BenchmarkMA31NativeELFBuild/zstd.elf-4   	      12	   7921265 ns/op	 179.63 MB/s	22122086 B/op	     491 allocs/op
+PASS
+
+# pair-physical-selected-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31ManifestScan/SHA1-4         	       4	  25406916 ns/op	  98.94 MB/s	10937726 B/op	   73340 allocs/op
+BenchmarkMA31ManifestScan/SHA3-4         	       7	  14606582 ns/op	 172.09 MB/s	10195553 B/op	   73307 allocs/op
+BenchmarkMA31ManifestBuild/SHA1-4        	       1	 103254140 ns/op	  24.34 MB/s	70421112 B/op	  417240 allocs/op
+BenchmarkMA31ManifestBuild/SHA3-4        	       2	  77169082 ns/op	  32.57 MB/s	60351596 B/op	  471643 allocs/op
+BenchmarkMA31NativeELFBuild/git.elf-4    	       2	  48307112 ns/op	 436.88 MB/s	49965608 B/op	    1674 allocs/op
+BenchmarkMA31NativeELFBuild/zstd.elf-4   	      14	   7303263 ns/op	 194.83 MB/s	22122034 B/op	     491 allocs/op
+PASS
+
+# pair-physical-selected-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31ManifestScan/SHA1-4         	       4	  24928782 ns/op	 100.84 MB/s	10937626 B/op	   73339 allocs/op
+BenchmarkMA31ManifestScan/SHA3-4         	       7	  14895755 ns/op	 168.75 MB/s	10194756 B/op	   73306 allocs/op
+BenchmarkMA31ManifestBuild/SHA1-4        	       1	 101432276 ns/op	  24.78 MB/s	70691560 B/op	  417242 allocs/op
+BenchmarkMA31ManifestBuild/SHA3-4        	       2	 121210020 ns/op	  20.74 MB/s	60081172 B/op	  471640 allocs/op
+BenchmarkMA31NativeELFBuild/git.elf-4    	       2	  56001922 ns/op	 376.85 MB/s	49965908 B/op	    1675 allocs/op
+BenchmarkMA31NativeELFBuild/zstd.elf-4   	      12	   8184055 ns/op	 173.86 MB/s	22122096 B/op	     491 allocs/op
+PASS
+
+# pair-physical-stock-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31ManifestScan/SHA1-4         	       4	  24485523 ns/op	 102.66 MB/s	10937622 B/op	   73339 allocs/op
+BenchmarkMA31ManifestScan/SHA3-4         	       7	  14772816 ns/op	 170.16 MB/s	10194724 B/op	   73306 allocs/op
+BenchmarkMA31ManifestBuild/SHA1-4        	       1	 120347014 ns/op	  20.89 MB/s	79680320 B/op	  452953 allocs/op
+BenchmarkMA31ManifestBuild/SHA3-4        	       1	  98333044 ns/op	  25.56 MB/s	76856088 B/op	  507751 allocs/op
+BenchmarkMA31NativeELFBuild/git.elf-4    	       2	  50040550 ns/op	 421.75 MB/s	49965008 B/op	    1711 allocs/op
+BenchmarkMA31NativeELFBuild/zstd.elf-4   	      14	   7961030 ns/op	 178.73 MB/s	22122013 B/op	     521 allocs/op
+PASS
+
+# pair-physical-stock-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31ManifestScan/SHA1-4         	       4	  26598658 ns/op	  94.51 MB/s	10937718 B/op	   73340 allocs/op
+BenchmarkMA31ManifestScan/SHA3-4         	       7	  14823514 ns/op	 169.58 MB/s	10194814 B/op	   73307 allocs/op
+BenchmarkMA31ManifestBuild/SHA1-4        	       1	 113130387 ns/op	  22.22 MB/s	79951272 B/op	  452958 allocs/op
+BenchmarkMA31ManifestBuild/SHA3-4        	       1	 251440857 ns/op	  10.00 MB/s	76856760 B/op	  507757 allocs/op
+BenchmarkMA31NativeELFBuild/git.elf-4    	       2	  56861300 ns/op	 371.15 MB/s	49965016 B/op	    1711 allocs/op
+BenchmarkMA31NativeELFBuild/zstd.elf-4   	      14	   7655586 ns/op	 185.86 MB/s	22121852 B/op	     520 allocs/op
+PASS
+
+# pair-physical-stock-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31ManifestScan/SHA1-4         	       4	  25890733 ns/op	  97.09 MB/s	11986554 B/op	   73342 allocs/op
+BenchmarkMA31ManifestScan/SHA3-4         	       7	  15146191 ns/op	 165.96 MB/s	10194756 B/op	   73307 allocs/op
+BenchmarkMA31ManifestBuild/SHA1-4        	       1	 119870677 ns/op	  20.97 MB/s	79680208 B/op	  452952 allocs/op
+BenchmarkMA31ManifestBuild/SHA3-4        	       1	  95367513 ns/op	  26.36 MB/s	76586272 B/op	  507752 allocs/op
+BenchmarkMA31NativeELFBuild/git.elf-4    	       2	  49916159 ns/op	 422.80 MB/s	49965480 B/op	    1713 allocs/op
+BenchmarkMA31NativeELFBuild/zstd.elf-4   	      13	   8085124 ns/op	 175.99 MB/s	22121708 B/op	     520 allocs/op
+PASS
+
+# pair-physical-stock-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31ManifestScan/SHA1-4         	       4	  26441592 ns/op	  95.07 MB/s	10937690 B/op	   73340 allocs/op
+BenchmarkMA31ManifestScan/SHA3-4         	       7	  15172699 ns/op	 165.67 MB/s	10194724 B/op	   73306 allocs/op
+BenchmarkMA31ManifestBuild/SHA1-4        	       1	 112145933 ns/op	  22.41 MB/s	79409872 B/op	  452951 allocs/op
+BenchmarkMA31ManifestBuild/SHA3-4        	       1	 103649241 ns/op	  24.25 MB/s	76315208 B/op	  507746 allocs/op
+BenchmarkMA31NativeELFBuild/git.elf-4    	       1	 272849786 ns/op	  77.35 MB/s	49970104 B/op	    1726 allocs/op
+BenchmarkMA31NativeELFBuild/zstd.elf-4   	      12	   8527490 ns/op	 166.86 MB/s	22122002 B/op	     521 allocs/op
+PASS
+
+# pair-physical-stock-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31ManifestScan/SHA1-4         	       4	  30192930 ns/op	  83.26 MB/s	10937690 B/op	   73340 allocs/op
+BenchmarkMA31ManifestScan/SHA3-4         	       6	  15876868 ns/op	 158.33 MB/s	10365726 B/op	   73312 allocs/op
+BenchmarkMA31ManifestBuild/SHA1-4        	       1	 121288840 ns/op	  20.73 MB/s	79680640 B/op	  452957 allocs/op
+BenchmarkMA31ManifestBuild/SHA3-4        	       2	  92748942 ns/op	  27.10 MB/s	73009628 B/op	  507502 allocs/op
+BenchmarkMA31NativeELFBuild/git.elf-4    	       2	  55235470 ns/op	 382.08 MB/s	49965104 B/op	    1712 allocs/op
+BenchmarkMA31NativeELFBuild/zstd.elf-4   	      14	   7733635 ns/op	 183.98 MB/s	22121858 B/op	     520 allocs/op
+PASS
