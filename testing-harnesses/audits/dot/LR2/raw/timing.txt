@@ -1,0 +1,200 @@
+# trial 1
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR2Row/fixed/0/random-4         	 4746622	        32.28 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/fixed/0/sequential-4     	 4932192	        33.02 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/fixed/1/random-4         	 4619491	        37.14 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/fixed/1/sequential-4     	 3192895	        41.77 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/fixed/2/random-4         	 4144592	        39.80 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/fixed/2/sequential-4     	 3772069	        40.70 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/fixed/3/random-4         	 4032056	        40.12 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/fixed/3/sequential-4     	 4048790	        36.58 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR2Row/cluster/0/random-4         	 5359046	        30.29 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/cluster/0/sequential-4     	 5441278	        29.47 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/cluster/1/random-4         	 4154773	        35.73 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/cluster/1/sequential-4     	 4477712	        34.56 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/cluster/2/random-4         	 3993030	        43.56 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/cluster/2/sequential-4     	 3885706	        42.85 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/cluster/3/random-4         	 1402298	       109.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/cluster/3/sequential-4     	 1406179	       118.7 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR2Row/outlier/0/random-4         	 4989471	        34.50 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/outlier/0/sequential-4     	 4599150	        30.79 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/outlier/1/random-4         	 4375592	        34.90 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/outlier/1/sequential-4     	 4942573	        32.48 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/outlier/2/random-4         	 3912163	        42.63 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/outlier/2/sequential-4     	 3363417	        43.21 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/outlier/3/random-4         	 1531941	       100.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/outlier/3/sequential-4     	 2384739	        68.81 ns/op	       0 B/op	       0 allocs/op
+PASS
+# trial 2
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR2Row/outlier/0/random-4         	 5011417	        31.17 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/outlier/0/sequential-4     	 5305606	        31.43 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/outlier/1/random-4         	 4125818	        34.75 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/outlier/1/sequential-4     	 3809911	        57.40 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/outlier/2/random-4         	 3663110	        42.32 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/outlier/2/sequential-4     	 3469573	        41.93 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/outlier/3/random-4         	 1425626	       105.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/outlier/3/sequential-4     	 2178698	        74.06 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR2Row/cluster/0/random-4         	 5148195	        34.38 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/cluster/0/sequential-4     	 4352826	        30.78 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/cluster/1/random-4         	 4298013	        35.60 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/cluster/1/sequential-4     	 4584156	        33.99 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/cluster/2/random-4         	 3835004	        41.94 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/cluster/2/sequential-4     	 3942518	        40.18 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/cluster/3/random-4         	 1419098	       109.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/cluster/3/sequential-4     	 1753370	        85.75 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR2Row/fixed/0/random-4         	 3070527	        44.85 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/fixed/0/sequential-4     	 4917799	        30.77 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/fixed/1/random-4         	 3964057	        35.54 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/fixed/1/sequential-4     	 4610630	        33.91 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/fixed/2/random-4         	 4048066	        36.83 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/fixed/2/sequential-4     	 3853622	        38.24 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/fixed/3/random-4         	 3783237	        40.91 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/fixed/3/sequential-4     	 3917328	        39.16 ns/op	       0 B/op	       0 allocs/op
+PASS
+# trial 3
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR2Row/fixed/0/random-4         	 4886742	        30.35 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/fixed/0/sequential-4     	 5362872	        29.13 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/fixed/1/random-4         	 4567178	        33.47 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/fixed/1/sequential-4     	 4486524	        35.12 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/fixed/2/random-4         	 3916071	        39.56 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/fixed/2/sequential-4     	 3670623	        41.72 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/fixed/3/random-4         	 3784879	        39.33 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/fixed/3/sequential-4     	 4253450	        37.00 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR2Row/cluster/0/random-4         	 5234128	        30.73 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/cluster/0/sequential-4     	 5388228	        29.99 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/cluster/1/random-4         	 4431378	        36.00 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/cluster/1/sequential-4     	 4715300	        35.02 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/cluster/2/random-4         	 3824299	        43.54 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/cluster/2/sequential-4     	 3621711	        42.33 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/cluster/3/random-4         	 1395474	       110.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/cluster/3/sequential-4     	 1941433	        80.28 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR2Row/outlier/0/random-4         	 5339800	        31.33 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/outlier/0/sequential-4     	 3616346	        39.51 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/outlier/1/random-4         	 4665730	        34.58 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/outlier/1/sequential-4     	 4305488	        34.84 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/outlier/2/random-4         	 3867037	        42.62 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/outlier/2/sequential-4     	 3865159	        42.22 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/outlier/3/random-4         	 1553259	       101.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/outlier/3/sequential-4     	 2057641	        77.82 ns/op	       0 B/op	       0 allocs/op
+PASS
+# trial 4
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR2Row/outlier/0/random-4         	 4797672	        31.55 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/outlier/0/sequential-4     	 5412877	        29.12 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/outlier/1/random-4         	 4619652	        33.72 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/outlier/1/sequential-4     	 4342848	        37.75 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/outlier/2/random-4         	 3798661	        42.93 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/outlier/2/sequential-4     	 3878162	        53.50 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/outlier/3/random-4         	 1553973	        99.80 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/outlier/3/sequential-4     	 2175357	        70.44 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR2Row/cluster/0/random-4         	 4896522	        32.82 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/cluster/0/sequential-4     	 5217037	        31.76 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/cluster/1/random-4         	 4164187	        36.63 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/cluster/1/sequential-4     	 4254661	        34.12 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/cluster/2/random-4         	 3577040	        41.46 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/cluster/2/sequential-4     	 3752961	        40.82 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/cluster/3/random-4         	 1393342	       109.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/cluster/3/sequential-4     	 1697902	        84.13 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR2Row/fixed/0/random-4         	 4343194	        31.55 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/fixed/0/sequential-4     	 5314593	        31.32 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/fixed/1/random-4         	 3796658	        40.22 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/fixed/1/sequential-4     	 4380015	        35.18 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/fixed/2/random-4         	 3164160	        43.33 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/fixed/2/sequential-4     	 3806839	        38.63 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/fixed/3/random-4         	 4205325	        38.23 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/fixed/3/sequential-4     	 4101829	        36.97 ns/op	       0 B/op	       0 allocs/op
+PASS
+# trial 5
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR2Row/fixed/0/random-4         	 4599398	        37.24 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/fixed/0/sequential-4     	 5423342	        32.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/fixed/1/random-4         	 4008122	        36.30 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/fixed/1/sequential-4     	 4783430	        35.90 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/fixed/2/random-4         	 3680365	        40.27 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/fixed/2/sequential-4     	 4209279	        38.01 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/fixed/3/random-4         	 4153908	        46.91 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/fixed/3/sequential-4     	 4375352	        35.28 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR2Row/cluster/0/random-4         	 4652314	        31.89 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/cluster/0/sequential-4     	 4792100	        30.12 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/cluster/1/random-4         	 4685692	        33.22 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/cluster/1/sequential-4     	 4656489	        33.87 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/cluster/2/random-4         	 3702295	        44.77 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/cluster/2/sequential-4     	 3155109	        43.97 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/cluster/3/random-4         	 1000000	       139.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/cluster/3/sequential-4     	 1532415	        96.92 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR2Row/outlier/0/random-4         	 4579693	        32.32 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/outlier/0/sequential-4     	 5599848	        28.66 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/outlier/1/random-4         	 4698000	        38.30 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/outlier/1/sequential-4     	 4842421	        34.50 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/outlier/2/random-4         	 3634450	        44.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/outlier/2/sequential-4     	 3871486	        42.54 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/outlier/3/random-4         	 1487037	       104.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLR2Row/outlier/3/sequential-4     	 2138766	        72.27 ns/op	       0 B/op	       0 allocs/op
+PASS

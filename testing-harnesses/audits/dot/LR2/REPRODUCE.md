@@ -1,0 +1,5 @@
+# Reproduce LR2
+
+Pin ZeroS3 at `133703d6d8a8d7c6c6eccf4218b88877ae15ab36` in a disposable detached worktree. Use Go 1.27.0, Python 3, Bash, and absolute WORK and OUT paths. Run `bash code/run.sh "$WORK" "$OUT"` from this audit directory. It only adds the research test to the disposable worktree, compiles the ordinary engine test binary, verifies native packs and reconstructed descriptors, and runs the serial witness matrix. It does not create or install a new pack format.
+
+The baseline index rows are serialized by the native `putPackIndexEntry` on the identical inputs, and row timings concern exact descriptor reconstruction after the index is trusted. They are neither a timed physical read nor a fully validating store open. The I/O model assumes the directory is resident and both offsets' complete geometry blocks are fetched on a miss. That is conservative for FOR (two residuals could be read directly) and does not model SSD page rounding, kernel readahead, caches, read coalescing or network latency. No production patch, full suite, or migration/crash test was attempted.
