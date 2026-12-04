@@ -1,0 +1,6 @@
+# LR6 post-result diagnostics (not part of the frozen promotion gate)
+
+The primary result failed its three-family rule. This second pass explains where the gain came from and what got worse. Use the same pinned files (omit the generated stress control), 4/16/32/64 candidates, framing and source. Do not tune the primary 16 KiB result.
+
+1. Change only the hard budget to 9/12/16/24/32 KiB. For each object, compare the exact optimization against its own best feasible fixed size at that budget. The conservative policy has the same cap but less global information. Do not compare a plan to an infeasible baseline.
+2. For the three non-development primary-panel objects where the exact choice had a different layout (Unicode tables, raw Parquet, and the earlier timezone cross-check), replay fixed vs exact on 192 identical unaligned 4 KiB queries. The Parquet/Unicode data are new holdouts for the primary lane; the timezone was reused. For every request verify each selected stored frame's SHA, execute the native/flate/raw codec, reconstruct exactly, and compare to source. Five alternate-order pairs after one warm-up for each layout. In-memory prototype CPU/time only, not disk, network or native signed-request measurements.

@@ -1,0 +1,53 @@
+=== RUN   TestLR6Diagnostic
+=== RUN   TestLR6Diagnostic/zeros3-prefix
+    lr6_followup_test.go:67: CAP zeros3-prefix 9 fixed=4 base=165096 exact=165096 guard=165096 pct=0.000
+    lr6_followup_test.go:67: CAP zeros3-prefix 12 fixed=4 base=165096 exact=138951 guard=138951 pct=-15.836
+    lr6_followup_test.go:67: CAP zeros3-prefix 16 fixed=16 base=134033 exact=134033 guard=134033 pct=0.000
+    lr6_followup_test.go:67: CAP zeros3-prefix 24 fixed=32 base=123154 exact=123154 guard=123154 pct=0.000
+    lr6_followup_test.go:67: CAP zeros3-prefix 32 fixed=32 base=123154 exact=119583 guard=123154 pct=-2.900
+=== RUN   TestLR6Diagnostic/compiler-elf
+    lr6_followup_test.go:67: CAP compiler-elf 9 fixed=4 base=200437 exact=200437 guard=200437 pct=0.000
+    lr6_followup_test.go:67: CAP compiler-elf 12 fixed=4 base=200437 exact=195489 guard=200437 pct=-2.469
+    lr6_followup_test.go:67: CAP compiler-elf 16 fixed=16 base=169643 exact=169643 guard=169643 pct=0.000
+    lr6_followup_test.go:67: CAP compiler-elf 24 fixed=16 base=169643 exact=168468 guard=168468 pct=-0.693
+    lr6_followup_test.go:67: CAP compiler-elf 32 fixed=32 base=160969 exact=160969 guard=160969 pct=0.000
+=== RUN   TestLR6Diagnostic/unicode-tables
+    lr6_followup_test.go:67: CAP unicode-tables 9 fixed=16 base=49241 exact=44905 guard=44905 pct=-8.806
+    lr6_followup_test.go:67: CAP unicode-tables 12 fixed=32 base=41072 exact=41072 guard=41927 pct=0.000
+    lr6_followup_test.go:67: CAP unicode-tables 16 fixed=32 base=41072 exact=39621 guard=40371 pct=-3.533
+    lr6_followup_test.go:67: CAP unicode-tables 24 fixed=64 base=38309 exact=38309 guard=38309 pct=0.000
+    lr6_followup_test.go:67: CAP unicode-tables 32 fixed=64 base=38309 exact=38309 guard=38309 pct=0.000
+    lr6_followup_test.go:91: CPU unicode-tables pair=1 fixed_ns=410682.6 exact_ns=561306.0 pct=36.7
+    lr6_followup_test.go:91: CPU unicode-tables pair=2 fixed_ns=408457.6 exact_ns=543882.8 pct=33.2
+    lr6_followup_test.go:91: CPU unicode-tables pair=3 fixed_ns=440337.6 exact_ns=531679.4 pct=20.7
+    lr6_followup_test.go:91: CPU unicode-tables pair=4 fixed_ns=398413.7 exact_ns=529203.6 pct=32.8
+    lr6_followup_test.go:91: CPU unicode-tables pair=5 fixed_ns=408028.5 exact_ns=524753.3 pct=28.6
+=== RUN   TestLR6Diagnostic/parquet-plain
+    lr6_followup_test.go:67: CAP parquet-plain 9 fixed=4 base=93672 exact=93672 guard=93672 pct=0.000
+    lr6_followup_test.go:67: CAP parquet-plain 12 fixed=4 base=93672 exact=93672 guard=93672 pct=0.000
+    lr6_followup_test.go:67: CAP parquet-plain 16 fixed=4 base=93672 exact=92370 guard=93672 pct=-1.390
+    lr6_followup_test.go:67: CAP parquet-plain 24 fixed=16 base=89491 exact=89491 guard=89491 pct=0.000
+    lr6_followup_test.go:67: CAP parquet-plain 32 fixed=16 base=89491 exact=88762 guard=88762 pct=-0.815
+    lr6_followup_test.go:91: CPU parquet-plain pair=1 fixed_ns=163161.5 exact_ns=290282.5 pct=77.9
+    lr6_followup_test.go:91: CPU parquet-plain pair=2 fixed_ns=156243.7 exact_ns=296175.9 pct=89.6
+    lr6_followup_test.go:91: CPU parquet-plain pair=3 fixed_ns=174770.9 exact_ns=314537.0 pct=80.0
+    lr6_followup_test.go:91: CPU parquet-plain pair=4 fixed_ns=157941.2 exact_ns=299930.6 pct=89.9
+    lr6_followup_test.go:91: CPU parquet-plain pair=5 fixed_ns=170478.4 exact_ns=316016.3 pct=85.4
+=== RUN   TestLR6Diagnostic/timezone-crosscheck
+    lr6_followup_test.go:67: CAP timezone-crosscheck 9 fixed=4 base=139474 exact=125365 guard=131979 pct=-10.116
+    lr6_followup_test.go:67: CAP timezone-crosscheck 12 fixed=16 base=103294 exact=100630 guard=103294 pct=-2.579
+    lr6_followup_test.go:67: CAP timezone-crosscheck 16 fixed=16 base=103294 exact=91982 guard=95619 pct=-10.951
+    lr6_followup_test.go:67: CAP timezone-crosscheck 24 fixed=32 base=91490 exact=85335 guard=86422 pct=-6.728
+    lr6_followup_test.go:67: CAP timezone-crosscheck 32 fixed=64 base=80560 exact=80560 guard=80560 pct=0.000
+    lr6_followup_test.go:91: CPU timezone-crosscheck pair=1 fixed_ns=321447.6 exact_ns=702007.8 pct=118.4
+    lr6_followup_test.go:91: CPU timezone-crosscheck pair=2 fixed_ns=304239.0 exact_ns=392279.1 pct=28.9
+    lr6_followup_test.go:91: CPU timezone-crosscheck pair=3 fixed_ns=306650.1 exact_ns=403754.4 pct=31.7
+    lr6_followup_test.go:91: CPU timezone-crosscheck pair=4 fixed_ns=300890.0 exact_ns=421923.0 pct=40.2
+    lr6_followup_test.go:91: CPU timezone-crosscheck pair=5 fixed_ns=305295.2 exact_ns=405006.6 pct=32.7
+--- PASS: TestLR6Diagnostic (3.96s)
+    --- PASS: TestLR6Diagnostic/zeros3-prefix (0.38s)
+    --- PASS: TestLR6Diagnostic/compiler-elf (0.44s)
+    --- PASS: TestLR6Diagnostic/unicode-tables (1.30s)
+    --- PASS: TestLR6Diagnostic/parquet-plain (0.68s)
+    --- PASS: TestLR6Diagnostic/timezone-crosscheck (1.16s)
+PASS

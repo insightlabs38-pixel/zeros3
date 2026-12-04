@@ -1,0 +1,59 @@
+fba9966321f4ec8b8435d1d5f8e519bda704acbec9043a3fa0f9552a09d71409  zeros3.go
+92b52b52b9e7ff3820287ee18e199c59ea768230de912661690402123baa9d2c
+=== RUN   TestLR6NativeBudget
+=== RUN   TestLR6NativeBudget/zeros3-prefix
+    lr6_ranges_test.go:321: OPTIONS zeros3-prefix logical=393216 sha=342762f3de491816724cf4d6cd059f3ba00eccc639aec355829e209c0ad8ea94 wall_ms=357.94
+    lr6_ranges_test.go:335: LAYOUT zeros3-prefix fixed-4 archive=165096 frames=96 p50=3555 p95=3879 max=3901 aligned_p95=2049 decoded_p95=8192 wide_p95=28927 tiles=[6 0 0 0]
+    lr6_ranges_test.go:335: LAYOUT zeros3-prefix fixed-16 archive=134033 frames=24 p50=5804 p95=11773 max=12470 aligned_p95=6186 decoded_p95=32768 wide_p95=29736 tiles=[0 6 0 0]
+    lr6_ranges_test.go:335: LAYOUT zeros3-prefix fixed-32 archive=123154 frames=12 p50=10477 p95=20593 max=22377 aligned_p95=11752 decoded_p95=65536 wide_p95=33262 tiles=[0 0 6 0]
+    lr6_ranges_test.go:335: LAYOUT zeros3-prefix fixed-64 archive=116262 frames=6 p50=19674 p95=36368 max=40401 aligned_p95=21355 decoded_p95=131072 wide_p95=40401 tiles=[0 0 0 6]
+    lr6_ranges_test.go:335: LAYOUT zeros3-prefix guard archive=134033 frames=24 p50=5804 p95=11773 max=12470 aligned_p95=6186 decoded_p95=32768 wide_p95=29736 tiles=[0 6 0 0]
+    lr6_ranges_test.go:335: LAYOUT zeros3-prefix exact archive=134033 frames=24 p50=5804 p95=11773 max=12470 aligned_p95=6186 decoded_p95=32768 wide_p95=29736 tiles=[0 6 0 0]
+=== RUN   TestLR6NativeBudget/control
+    lr6_ranges_test.go:321: OPTIONS control logical=262144 sha=11aec6b6472e683aa2585373bed4f45f5c68f723484efc376c1c2aa57594519c wall_ms=129.45
+    lr6_ranges_test.go:335: LAYOUT control fixed-4 archive=139214 frames=64 p50=4444 p95=8416 max=8416 aligned_p95=4256 decoded_p95=8192 wide_p95=62684 tiles=[4 0 0 0]
+    lr6_ranges_test.go:335: LAYOUT control fixed-16 archive=133406 frames=16 p50=16544 p95=32992 max=32992 aligned_p95=16544 decoded_p95=32768 wide_p95=66104 tiles=[0 4 0 0]
+    lr6_ranges_test.go:335: LAYOUT control fixed-32 archive=132336 frames=8 p50=32928 p95=33156 max=65760 aligned_p95=32928 decoded_p95=65536 wide_p95=65988 tiles=[0 0 4 0]
+    lr6_ranges_test.go:335: LAYOUT control fixed-64 archive=131772 frames=4 p50=65696 p95=65696 max=65934 aligned_p95=65696 decoded_p95=65536 wide_p95=65934 tiles=[0 0 0 4]
+    lr6_ranges_test.go:335: LAYOUT control guard archive=133692 frames=34 p50=4494 p95=8416 max=8416 aligned_p95=4256 decoded_p95=65536 wide_p95=62734 tiles=[2 0 0 2]
+    lr6_ranges_test.go:335: LAYOUT control exact archive=133692 frames=34 p50=4494 p95=8416 max=8416 aligned_p95=4256 decoded_p95=65536 wide_p95=62734 tiles=[2 0 0 2]
+=== RUN   TestLR6NativeBudget/compiler-elf
+    lr6_ranges_test.go:321: OPTIONS compiler-elf logical=393216 sha=8f34c3f0d2beb81e76de3cda47678b56b1e43144c15ceb51fb465dbae51fbf5f wall_ms=468.88
+    lr6_ranges_test.go:335: LAYOUT compiler-elf fixed-4 archive=200437 frames=96 p50=4367 p95=4808 max=4891 aligned_p95=2480 decoded_p95=8192 wide_p95=35727 tiles=[6 0 0 0]
+    lr6_ranges_test.go:335: LAYOUT compiler-elf fixed-16 archive=169643 frames=24 p50=7408 p95=15302 max=15667 aligned_p95=7965 decoded_p95=32768 wide_p95=37761 tiles=[0 6 0 0]
+    lr6_ranges_test.go:335: LAYOUT compiler-elf fixed-32 archive=160969 frames=12 p50=13836 p95=27458 max=29079 aligned_p95=14779 decoded_p95=65536 wide_p95=42819 tiles=[0 0 6 0]
+    lr6_ranges_test.go:335: LAYOUT compiler-elf fixed-64 archive=155136 frames=6 p50=26999 p95=46980 max=54604 aligned_p95=27815 decoded_p95=131072 wide_p95=54604 tiles=[0 0 0 6]
+    lr6_ranges_test.go:335: LAYOUT compiler-elf guard archive=169643 frames=24 p50=7408 p95=15302 max=15667 aligned_p95=7965 decoded_p95=32768 wide_p95=37761 tiles=[0 6 0 0]
+    lr6_ranges_test.go:335: LAYOUT compiler-elf exact archive=169643 frames=24 p50=7408 p95=15302 max=15667 aligned_p95=7965 decoded_p95=32768 wide_p95=37761 tiles=[0 6 0 0]
+=== RUN   TestLR6NativeBudget/unicode-tables
+    lr6_ranges_test.go:321: OPTIONS unicode-tables logical=256788 sha=ac0e5d5d1b58ed4b02d7cb4a0085bdefbdb4f7aae6fadddbc9477f8463da8bd8 wall_ms=212.40
+    lr6_ranges_test.go:335: LAYOUT unicode-tables fixed-4 archive=64712 frames=63 p50=2169 p95=2571 max=2662 aligned_p95=1369 decoded_p95=8192 wide_p95=18075 tiles=[4 0 0 0]
+    lr6_ranges_test.go:335: LAYOUT unicode-tables fixed-16 archive=49241 frames=16 p50=3315 p95=6670 max=6786 aligned_p95=3612 decoded_p95=32768 wide_p95=16434 tiles=[0 4 0 0]
+    lr6_ranges_test.go:335: LAYOUT unicode-tables fixed-32 archive=41072 frames=8 p50=5450 p95=10925 max=11590 aligned_p95=6226 decoded_p95=65536 wide_p95=16944 tiles=[0 0 4 0]
+    lr6_ranges_test.go:335: LAYOUT unicode-tables fixed-64 archive=38309 frames=4 p50=10310 p95=10524 max=20475 aligned_p95=10524 decoded_p95=65536 wide_p95=20475 tiles=[0 0 0 4]
+    lr6_ranges_test.go:335: LAYOUT unicode-tables guard archive=40371 frames=7 p50=5867 p95=11204 max=13070 aligned_p95=7716 decoded_p95=65536 wide_p95=18841 tiles=[0 0 3 1]
+    lr6_ranges_test.go:335: LAYOUT unicode-tables exact archive=39621 frames=6 p50=7716 p95=11221 max=16177 aligned_p95=10047 decoded_p95=65536 wide_p95=21172 tiles=[0 0 2 2]
+=== RUN   TestLR6NativeBudget/parquet-plain
+    lr6_ranges_test.go:321: OPTIONS parquet-plain logical=173746 sha=cd1d68449dfac7a14a6ea17f739c8fd5a5de67fca219f851777ef4b8c7fe1e8c wall_ms=157.01
+    lr6_ranges_test.go:335: LAYOUT parquet-plain fixed-4 archive=93672 frames=43 p50=4177 p95=8245 max=8416 aligned_p95=4256 decoded_p95=8192 wide_p95=39279 tiles=[3 0 0 0]
+    lr6_ranges_test.go:335: LAYOUT parquet-plain fixed-16 archive=89491 frames=11 p50=9211 p95=18890 max=20543 aligned_p95=12271 decoded_p95=32768 wide_p95=45049 tiles=[0 3 0 0]
+    lr6_ranges_test.go:335: LAYOUT parquet-plain fixed-32 archive=88208 frames=6 p50=15869 p95=30569 max=34418 aligned_p95=19975 decoded_p95=65536 wide_p95=50191 tiles=[0 0 3 0]
+    lr6_ranges_test.go:335: LAYOUT parquet-plain fixed-64 archive=87596 frames=3 p50=30188 p95=30246 max=60338 aligned_p95=30246 decoded_p95=65536 wide_p95=60338 tiles=[0 0 0 3]
+    lr6_ranges_test.go:335: LAYOUT parquet-plain guard archive=93672 frames=43 p50=4177 p95=8245 max=8416 aligned_p95=4256 decoded_p95=8192 wide_p95=39279 tiles=[3 0 0 0]
+    lr6_ranges_test.go:335: LAYOUT parquet-plain exact archive=92370 frames=31 p50=6804 p95=15076 max=16061 aligned_p95=9211 decoded_p95=32768 wide_p95=43289 tiles=[2 1 0 0]
+=== RUN   TestLR6NativeBudget/timezone-crosscheck
+    lr6_ranges_test.go:321: OPTIONS timezone-crosscheck logical=393216 sha=eaf688fde65a3c3043016050514d1ecb0bb6972313b5764397d1b8b21d7c9162 wall_ms=253.99
+    lr6_ranges_test.go:335: LAYOUT timezone-crosscheck fixed-4 archive=139474 frames=96 p50=3051 p95=3461 max=3574 aligned_p95=1821 decoded_p95=8192 wide_p95=24795 tiles=[6 0 0 0]
+    lr6_ranges_test.go:335: LAYOUT timezone-crosscheck fixed-16 archive=103294 frames=24 p50=4763 p95=9634 max=10286 aligned_p95=5258 decoded_p95=32768 wide_p95=23535 tiles=[0 6 0 0]
+    lr6_ranges_test.go:335: LAYOUT timezone-crosscheck fixed-32 archive=91490 frames=12 p50=7920 p95=15108 max=17985 aligned_p95=9299 decoded_p95=65536 wide_p95=24324 tiles=[0 0 6 0]
+    lr6_ranges_test.go:335: LAYOUT timezone-crosscheck fixed-64 archive=80560 frames=6 p50=14926 p95=24248 max=29850 aligned_p95=16113 decoded_p95=131072 wide_p95=29850 tiles=[0 0 0 6]
+    lr6_ranges_test.go:335: LAYOUT timezone-crosscheck guard archive=95619 frames=18 p50=6422 p95=11795 max=14997 aligned_p95=8087 decoded_p95=49152 wide_p95=25260 tiles=[0 3 3 0]
+    lr6_ranges_test.go:335: LAYOUT timezone-crosscheck exact archive=91982 frames=18 p50=5622 p95=11670 max=16293 aligned_p95=11670 decoded_p95=65536 wide_p95=28256 tiles=[0 4 0 2]
+--- PASS: TestLR6NativeBudget (4.73s)
+    --- PASS: TestLR6NativeBudget/zeros3-prefix (1.00s)
+    --- PASS: TestLR6NativeBudget/control (0.20s)
+    --- PASS: TestLR6NativeBudget/compiler-elf (1.26s)
+    --- PASS: TestLR6NativeBudget/unicode-tables (0.66s)
+    --- PASS: TestLR6NativeBudget/parquet-plain (0.80s)
+    --- PASS: TestLR6NativeBudget/timezone-crosscheck (0.81s)
+PASS
