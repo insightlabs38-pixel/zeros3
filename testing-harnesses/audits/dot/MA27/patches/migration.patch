@@ -1,0 +1,64 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -53012,24 +53012,8 @@
+ 		if m.TotalLength != e.size || m.ETag != e.etag || m.ContentType != e.contentType {
+ 			return errors.New("legacy copy source manifest disagrees with its namespace root")
+ 		}
+-		h := sha256.New()
+-		for _, chunk := range m.Chunks {
+-			// The exact reference was parsed and validated by readBundleManifest.
+-			sum, _ := decodeHexSHA256(chunk.SHA256)
+-			body, err := s.casRead(sum)
+-			if err != nil {
+-				return err
+-			}
+-			if int64(len(body)) != chunk.Length {
+-				return errors.New("legacy copy chunk length differs from its manifest")
+-			}
+-			h.Write(body)
+-			if _, err := dst.casWrite(body); err != nil {
+-				return err
+-			}
+-		}
+-		if hex.EncodeToString(h.Sum(nil)) != m.ObjectSHA256 {
+-			return errors.New("legacy copy source whole-object SHA-256 mismatch")
++		if err := s.copyLegacyChunks(dst, m); err != nil {
++			return err
+ 		}
+ 		m.VerifiedIngest = false // omit the research provenance in a legacy copy
+ 		id, digest, err := dst.publishManifest(m)
+@@ -53043,6 +53027,34 @@
+ 	return view.err
+ }
+ 
++// Copy into the private destination by a bounded batch. The source still
++// verifies every chunk and the complete object. The destination batch
++// finishes before the caller publishes the manifest or namespace entry.
++func (s *Store) copyLegacyChunks(dst *Store, m manifestV1) error {
++	batch := dst.newCASBatch()
++	defer batch.Abort()
++	h := sha256.New()
++	for _, chunk := range m.Chunks {
++		// The exact reference was parsed and validated by readBundleManifest.
++		sum, _ := decodeHexSHA256(chunk.SHA256)
++		body, err := s.casRead(sum)
++		if err != nil {
++			return err
++		}
++		if int64(len(body)) != chunk.Length {
++			return errors.New("legacy copy chunk length differs from its manifest")
++		}
++		h.Write(body)
++		if _, err := batch.add(sum, body); err != nil {
++			return err
++		}
++	}
++	if hex.EncodeToString(h.Sum(nil)) != m.ObjectSHA256 {
++		return errors.New("legacy copy source whole-object SHA-256 mismatch")
++	}
++	return batch.Flush()
++}
++
+ func runLegacyCopy(args []string) {
+ 	fs := flag.NewFlagSet("legacy-copy", flag.ExitOnError)
+ 	root := fs.String("store", "./zeros3-data", "path to the offline source store")

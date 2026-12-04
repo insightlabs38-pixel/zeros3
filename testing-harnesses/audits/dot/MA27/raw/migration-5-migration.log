@@ -1,0 +1,8 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA27Migration/shared-4         	       4	  37970970 ns/op	 310.67 MB/s	32518782 B/op	    8752 allocs/op
+BenchmarkMA27Migration/distinct-4       	       4	  55401392 ns/op	 212.93 MB/s	44185140 B/op	   20283 allocs/op
+BenchmarkMA27Migration/larger-4         	       4	 180011258 ns/op	  81.55 MB/s	54476104 B/op	   21331 allocs/op
+PASS

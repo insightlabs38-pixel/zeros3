@@ -1,0 +1,8 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA27Atomic/512-4         	       8	    294837 ns/op	   1.74 MB/s	 1049524 B/op	      15 allocs/op
+BenchmarkMA27Atomic/98304-4       	       8	    414594 ns/op	 237.11 MB/s	 1049538 B/op	      15 allocs/op
+BenchmarkMA27Atomic/4194304-4     	       8	   2005568 ns/op	2091.33 MB/s	 1049558 B/op	      15 allocs/op
+PASS

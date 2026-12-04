@@ -6,3 +6,4 @@
 - Next: isolate bundle manifest validation, repeated chunk planning and atomic write buffering; characterize cursor/report/admin tooling and preserve proof behavior. Related patches stay under MA27.
 - Publish only to audit/dot via established connector identity.
 - Checkpoint: 30 byte-identical native full/delta/changelog exports across five pinned fixtures. Four-path stack reduced snapshot catalog export time; decomposing and checking longer/larger cases. Separate dense chunk planning and cursor controls are implemented and running.
+- Second checkpoint: atomic buffer controls, five paired migration results (17–32% faster), dense actual-copy receipts and decomposed native plan/export. Integrated focused, CLI, paired full/atomic and race qualifications remain in-flight. Experimental density patch is separate.

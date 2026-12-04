@@ -10,7 +10,7 @@ def read(p):
   x={k:float(v) for v,k in re.findall(r'([\d.]+)\s+([\w/.-]+)',m[3])}
   r.setdefault(name,[]).append((float(m[2]),x.get('B/op',0),x.get('allocs/op',0),x.get('occurrences',0),x.get('unique',0)))
  return r
-for stem in ['batch','variants','atomic','cursor','planner','deep']:
+for stem in ['batch','variants','atomic','cursor','planner','deep','migration','holdout']:
  data={}
  with (p/(stem+'.tsv')).open('w') as o:
   w=csv.writer(o,delimiter='\t',lineterminator='\n')

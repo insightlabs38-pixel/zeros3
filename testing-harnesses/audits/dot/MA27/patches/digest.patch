@@ -1,0 +1,48 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -54056,6 +54056,18 @@
+ 
+ // bundleManifestRefs returns the descriptor's unique manifests in UUID
+ // order, rejecting one UUID claimed with two different hashes.
++// Fixed-width bundle digests normally decode directly into their value.
++// Route noncanonical lengths and bad hex through the shared diagnostic.
++func decodeBundleSHA256(s string) ([32]byte, error) {
++	var out [32]byte
++	if len(s) == sha256.Size*2 {
++		if _, err := hex.Decode(out[:], []byte(s)); err == nil {
++			return out, nil
++		}
++	}
++	return decodeHexSHA256(s)
++}
++
+ func bundleManifestRefs(d snapshotDescriptorV1) ([]bundleManifestRef, error) {
+ 	seen := make(map[string]string, len(d.Entries))
+ 	for _, e := range d.Entries {
+@@ -54069,7 +54081,7 @@
+ 	}
+ 	refs := make([]bundleManifestRef, 0, len(seen))
+ 	for id, h := range seen {
+-		sum, err := decodeHexSHA256(h)
++		sum, err := decodeBundleSHA256(h)
+ 		if err != nil {
+ 			return nil, bundleErr("manifest %s: %v", id, err)
+ 		}
+@@ -54098,7 +54110,7 @@
+ 	}
+ 	var sum int64
+ 	for _, c := range m.Chunks {
+-		if _, err := decodeHexSHA256(c.SHA256); err != nil {
++		if _, err := decodeBundleSHA256(c.SHA256); err != nil {
+ 			return m, bundleErr("manifest %s: chunk reference %q is malformed", uuid, c.SHA256)
+ 		}
+ 		if c.Length < 1 || c.Length > cdcMaxChunkSize {
+@@ -54117,7 +54129,7 @@
+ 		return nil, bundleErr("snapshot references more than %d chunk occurrences", maxBundleChunkOccurrences)
+ 	}
+ 	for _, c := range m.Chunks {
+-		sum, _ := decodeHexSHA256(c.SHA256)
++		sum, _ := decodeBundleSHA256(c.SHA256)
+ 		plan = append(plan, bundleChunkDesc{sha: sum, length: uint32(c.Length)})
+ 	}
+ 	return plan, nil

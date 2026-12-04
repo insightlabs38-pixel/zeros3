@@ -1,0 +1,32 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA27Cursor/64/none-4    	       8	    482831 ns/op	 1118483 B/op	     385 allocs/op
+BenchmarkMA27Cursor/64/none-4    	       8	    277782 ns/op	 1119115 B/op	     385 allocs/op
+BenchmarkMA27Cursor/64/none-4    	       8	    305549 ns/op	 1119137 B/op	     385 allocs/op
+BenchmarkMA27Cursor/64/current-4 	       8	    245682 ns/op	 1119127 B/op	     385 allocs/op
+BenchmarkMA27Cursor/64/current-4 	       8	    356797 ns/op	 1118467 B/op	     384 allocs/op
+BenchmarkMA27Cursor/64/current-4 	       8	    291765 ns/op	 1119791 B/op	     386 allocs/op
+BenchmarkMA27Cursor/64/half-4    	       8	   1076133 ns/op	 2169749 B/op	     396 allocs/op
+BenchmarkMA27Cursor/64/half-4    	       8	    941470 ns/op	 2169154 B/op	     395 allocs/op
+BenchmarkMA27Cursor/64/half-4    	       8	    855116 ns/op	 2170423 B/op	     397 allocs/op
+BenchmarkMA27Cursor/512/none-4   	       8	    868101 ns/op	 1216401 B/op	    1734 allocs/op
+BenchmarkMA27Cursor/512/none-4   	       8	    883350 ns/op	 1217778 B/op	    1736 allocs/op
+BenchmarkMA27Cursor/512/none-4   	       8	   1670770 ns/op	 1217778 B/op	    1736 allocs/op
+BenchmarkMA27Cursor/512/current-4         	       8	    918793 ns/op	 1217063 B/op	    1735 allocs/op
+BenchmarkMA27Cursor/512/current-4         	       8	    805740 ns/op	 1217063 B/op	    1735 allocs/op
+BenchmarkMA27Cursor/512/current-4         	       8	    904352 ns/op	 1216403 B/op	    1734 allocs/op
+BenchmarkMA27Cursor/512/half-4            	       8	   1558744 ns/op	 2267675 B/op	    1745 allocs/op
+BenchmarkMA27Cursor/512/half-4            	       8	   1351767 ns/op	 2267120 B/op	    1746 allocs/op
+BenchmarkMA27Cursor/512/half-4            	       8	   1255590 ns/op	 2269084 B/op	    1748 allocs/op
+BenchmarkMA27Cursor/4096/none-4           	       8	   4983457 ns/op	 2001006 B/op	   12521 allocs/op
+BenchmarkMA27Cursor/4096/none-4           	       8	   4783591 ns/op	 2001658 B/op	   12521 allocs/op
+BenchmarkMA27Cursor/4096/none-4           	       8	   5280689 ns/op	 2001658 B/op	   12521 allocs/op
+BenchmarkMA27Cursor/4096/current-4        	       8	   5270958 ns/op	 2001658 B/op	   12521 allocs/op
+BenchmarkMA27Cursor/4096/current-4        	       8	  32187650 ns/op	 2002310 B/op	   12522 allocs/op
+BenchmarkMA27Cursor/4096/current-4        	       8	   7217356 ns/op	 2001658 B/op	   12521 allocs/op
+BenchmarkMA27Cursor/4096/half-4           	       8	   6768584 ns/op	 3052388 B/op	   12532 allocs/op
+BenchmarkMA27Cursor/4096/half-4           	       8	   5605351 ns/op	 3052388 B/op	   12532 allocs/op
+BenchmarkMA27Cursor/4096/half-4           	       8	   5470471 ns/op	 3052396 B/op	   12532 allocs/op
+PASS

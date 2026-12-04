@@ -1,0 +1,17 @@
+symbols	unit_scope	disposition	reason
+journalCursor;readJournalCursor;runJournalCursor	52470..52550	CHARACTERIZED	Separate current and historical cursor costs on the exact same real grouped journal; existing root proof kept.
+runJournal;printJournalReport	52551..52650	REVIEWED	Output size bounded by the report; do not remove full SHA simply to streamline printing.
+salvageRecord;salvageJournal;copyFileDurable;fileSHA256Hex	52651..52809	REVIEWED_ONLY	Manual destructive workflow; keep quarantine and original digest observations separate; no mutation experiment.
+runNamespaceCheckpoint;runNamespacePages	52810..52902	REVIEWED	Publication/confirmation/verification order is intentional; LR16 measured provider costs, do not repeat.
+copyLegacyStore;copyLegacyRoots;runLegacyCopy	52903..53059	TESTED	Private destination may batch already verified chunks; whole-object and final deep verifier stay unchanged.
+runLocatorBuild;runScrub	53060..53137	REVIEWED	Dispatch, options and output; scan/writer implementations outside this range.
+runServe	53138..53422	REVIEWED	Shutdown/adoption gates dominate correctness, not small process-start allocations. No runtime behavior change.
+runStats;runVerify;runPresign	53423..53602	REVIEWED	Flag and output plumbing, local only; independent core verifier off-range.
+versionRow;runVersions;parseRetentionAge;runVersionsPrune	53603..53776	REVIEWED	History iteration/retention semantics are intentional, leave untouched.
+printPruneHuman;runRestore;printGCHuman;runGC;runDoctor	53777..53990	REVIEWED	Administrative surfaces, no object/kernel processing candidate in their own loops.
+bundleChunkDesc;planBundleChunks;appendManifestChunks	54028..54126	TESTED	Compare flat sort vs adaptive map under native and isolated duplicate/unique workloads.
+bundleManifestRef;bundleManifestRefs;parseBundleManifest	54054..54114	TESTED	Keep exact reference identity, deterministic UUID sort and native parser diagnostics; direct fixed digest decode is optional candidate.
+BundleStats;bundleDescriptorStats;bundleHashWriter	54127..54205	REVIEWED	Wire digest updates only actually accepted bytes by design.
+readBundleManifest;planBundleSnapshot;planBundleSnapshotFrame	54206..54267	TESTED	Reuse already decoded manifest fields but recheck size, SHA and structure.
+writeBundleManifestRecords;exportBundle	54268..54365	TESTED	Reread and verify the same expected digest from the preverified plan, reuse record scratch.
+exportBundleFile;exportBundleToPath;writeBundleAtomic	54368..54423	TESTED	Experiment with staging buffer size only; retain flush, file sync, rename, directory sync.

@@ -1,0 +1,9 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA27Dense/dense/plan-4    	       5	  21978833 ns/op	      8847 occurrences	       271.0 unique	 5232638 B/op	   32514 allocs/op
+BenchmarkMA27Dense/dense/full-4    	       5	  86906269 ns/op	      8847 occurrences	       271.0 unique	34899286 B/op	   56381 allocs/op
+BenchmarkMA27Dense/mixed/plan-4    	       5	  16163435 ns/op	      8895 occurrences	       271.0 unique	 5329355 B/op	   34223 allocs/op
+BenchmarkMA27Dense/mixed/full-4    	       5	  73205538 ns/op	      8895 occurrences	       271.0 unique	35092664 B/op	   59769 allocs/op
+PASS

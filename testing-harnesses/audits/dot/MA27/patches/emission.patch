@@ -1,0 +1,51 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -54266,15 +54266,27 @@
+ }
+ 
+ // writeBundleManifestRecords writes refs' manifest records (UUID order),
+-// re-reading and re-validating each manifest. Full and delta bundles share
+-// this identical section.
++// re-reading the exact bytes verified by the snapshot planner. Both callers
++// supply only refs from a completed plan (the changes-only delta uses a subset).
++// The digest is still checked against the newly read bytes before any write.
+ func (s *Store) writeBundleManifestRecords(w io.Writer, refs []bundleManifestRef) error {
++	rec := make([]byte, bundleManifestHdr)
+ 	for _, r := range refs {
+-		data, _, err := s.readBundleManifest(r)
++		data, err := s.loadManifestBytes(r.uuid, r.sha)
+ 		if err != nil {
+-			return err
++			return fmt.Errorf("%w: %v", errManifestUnavailable, err)
++		}
++		if len(data) > maxBundleManifest || sha256.Sum256(data) != r.sha {
++			// Preserve the original diagnostic precedence using these same bytes.
++			var m manifestV1
++			if e := unmarshalManifest(data, &m); e != nil {
++				return fmt.Errorf("%w: manifest %s is corrupt: %v", errManifestUnavailable, r.uuid, e)
++			}
++			if len(data) > maxBundleManifest {
++				return bundleErr("manifest %s of %d bytes is too large for a bundle", r.uuid, len(data))
++			}
++			return bundleErr("manifest %s does not match its recorded sha256", r.uuid)
+ 		}
+-		rec := make([]byte, bundleManifestHdr)
+ 		copy(rec, r.uuid)
+ 		copy(rec[36:], r.sha[:])
+ 		binary.BigEndian.PutUint32(rec[68:], uint32(len(data)))
+@@ -54319,6 +54331,7 @@
+ 		return BundleStats{}, err
+ 	}
+ 	comp := newCompressor(compress)
++	rec := make([]byte, bundleChunkHdr)
+ 	for _, c := range plan {
+ 		data, _, err := s.casReadOrVirtual(c.sha)
+ 		if err != nil {
+@@ -54328,7 +54341,6 @@
+ 			return BundleStats{}, bundleErr("chunk %x is %d bytes in the store but %d in its manifest", c.sha, len(data), c.length)
+ 		}
+ 		payload, codec := comp.encode(data)
+-		rec := make([]byte, bundleChunkHdr)
+ 		copy(rec, c.sha[:])
+ 		binary.BigEndian.PutUint32(rec[32:], c.length)
+ 		binary.BigEndian.PutUint32(rec[36:], uint32(len(payload)))
