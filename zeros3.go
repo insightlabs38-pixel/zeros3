@@ -114,36 +114,36 @@ import (
 //    31701    Pack reclamation and repacking (`zeros3 repack`)
 //    32697    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
 //    33157    Online maintenance: epochs, pins, live GC and repack (B4)
-//    35212    Online placement and remote lifecycle (DF31)
-//    35480    Optimization scheduling: dirty families, bounded slices (DF27)
-//    35907    Physical tiers: status and pack movement (`zeros3 tier`)
-//    36420    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    37586    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    40703    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    41614    Delta sync client, credentials, and parallel transfer
-//    44866    Bulk logical-chunk transport (v2)
-//    45778    Recursive directory sync
-//    46083    Remote replication (`zeros3 replicate`)
-//    47194    Peer-assisted corruption repair (`zeros3 repair`)
-//    47896    Namespace (prefix/bucket) replication
-//    49903    Copy-on-write namespace fork (`zeros3 fork`)
-//    50111    Snapshots and restore
-//    51603    Structural diff and inspect (introspection)
-//    53974    Portable snapshot bundles (`zeros3 bundle`)
-//    55215    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    56087    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    75301    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    86041    Global representation-graph optimization: closure cost, search, transitions (B6)
-//    92349    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//    93123    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//    94255    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//    95423    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//    96367    Verified decoded-window cache (B9)
-//    98653    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//    99943    Windowed and estimated similarity deltas (extracted dcore)
-//    101975    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//    110055    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//    116327    CLI dispatch, HTTP server/startup, and main
+//    35245    Online placement and remote lifecycle (DF31)
+//    35513    Optimization scheduling: dirty families, bounded slices (DF27)
+//    35940    Physical tiers: status and pack movement (`zeros3 tier`)
+//    36453    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    37619    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    40736    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    41647    Delta sync client, credentials, and parallel transfer
+//    44899    Bulk logical-chunk transport (v2)
+//    45811    Recursive directory sync
+//    46116    Remote replication (`zeros3 replicate`)
+//    47227    Peer-assisted corruption repair (`zeros3 repair`)
+//    47929    Namespace (prefix/bucket) replication
+//    49936    Copy-on-write namespace fork (`zeros3 fork`)
+//    50144    Snapshots and restore
+//    51636    Structural diff and inspect (introspection)
+//    54007    Portable snapshot bundles (`zeros3 bundle`)
+//    55248    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    56120    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    75334    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    86074    Global representation-graph optimization: closure cost, search, transitions (B6)
+//    92406    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//    93181    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//    94313    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//    95481    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//    96425    Verified decoded-window cache (B9)
+//    98711    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//    100001    Windowed and estimated similarity deltas (extracted dcore)
+//    102033    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//    110113    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//    116385    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -33196,7 +33196,13 @@ type opEpoch struct {
 // opGate tracks every request and background job that reads or references
 // store content. wait is a grace period: it returns once every operation that
 // entered before the call has exited.
-type opGate struct{ cur atomic.Pointer[opEpoch] }
+type opGate struct {
+	cur atomic.Pointer[opEpoch]
+	// Requests never take waitMu. The maintenance waiter retains at most
+	// one incomplete grace period, even if several passes are deferred.
+	waitMu  sync.Mutex
+	pending *opEpoch
+}
 
 func (g *opGate) enter() *opEpoch {
 	for {
@@ -33220,8 +33226,39 @@ func (g *opGate) exit(e *opEpoch) {
 }
 
 func (g *opGate) wait(ctx context.Context, limit time.Duration) error {
+	g.waitMu.Lock()
+	defer g.waitMu.Unlock()
 	if err := ctx.Err(); err != nil {
 		return err
+	}
+	end := time.Now().Add(limit)
+	drain := func(e *opEpoch) error {
+		select {
+		case <-e.done:
+			return nil
+		default:
+		}
+		t := time.NewTimer(time.Until(end))
+		defer t.Stop()
+		select {
+		case <-e.done:
+			return nil
+		case <-t.C:
+			return errMaintWait
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+	}
+	// Do not advance while an older grace period is still pending. This
+	// also bounds retained epoch state, independent of the retry count.
+	if g.pending != nil {
+		if err := drain(g.pending); err != nil {
+			return err
+		}
+		g.pending = nil
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 	}
 	old := g.cur.Swap(&opEpoch{done: make(chan struct{})})
 	if old == nil {
@@ -33231,16 +33268,12 @@ func (g *opGate) wait(ctx context.Context, limit time.Duration) error {
 	if old.n.Load() == 0 {
 		old.once.Do(func() { close(old.done) })
 	}
-	t := time.NewTimer(limit)
-	defer t.Stop()
-	select {
-	case <-old.done:
-		return nil
-	case <-t.C:
-		return errMaintWait
-	case <-ctx.Done():
-		return ctx.Err()
+	g.pending = old
+	if err := drain(old); err != nil {
+		return err
 	}
+	g.pending = nil
+	return nil
 }
 
 // beginOp registers an in-process operation that may reference content in a
@@ -86110,6 +86143,7 @@ type OptimizePolicy struct {
 	survivorCDC    bool    // DF17 ablation: survivors keep CDC (the newest-order rule applied to the survivor set)
 	noPlanCache    bool    // DF24 control: recompute every analysis
 	noWarmVerify   bool    // DF28 control: verify shortlists target by target
+	noRootCand     bool    // DF34 control: discovery without the key's forced root (F18-010)
 	// WorkBudget bounds the content bytes a pass analyses afresh (features, estimates, encodings; 0: no
 	// bound). Work past it is deferred: the pass plans with what it has, and since finished work is cached,
 	// repeated bounded passes converge on the unbounded plan (DF24: a scheduler's unit of work).
@@ -88059,6 +88093,26 @@ func (g *rgGraph) rgCandidates(v int32, inv map[uint64][]int32, byKey map[string
 	return out
 }
 
+// rootCands offers v its key's forced root (DF34, audit F18-010). Under -order newest the newest version of a
+// key stays CDC, so it is the one base that never costs a level of depth; ranking by pairwise similarity can
+// leave it out for a hub version (the best base of its neighbours), and the plan then keeps the hub as a
+// second root. The root is appended beyond the shortlist bound, at most once.
+func (g *rgGraph) rootCands(v int32, byKey map[string][]int32, singles []int32) []int32 {
+	nd := g.nodes[v]
+	if nd.obj == nil || nd.newest {
+		return singles
+	}
+	for _, u := range byKey[nd.obj.bucket+"\x00"+nd.obj.key] {
+		un := g.nodes[u]
+		if u == v || !un.newest || un.sk == nil || un.size > xdMaxObject || slices.Contains(singles, u) {
+			continue
+		}
+		singles = append(singles, u)
+		g.disc.RootCandidates++
+	}
+	return singles
+}
+
 // rgIndexedCandidates maps bounded postings back to the current same-bucket
 // graph. A stale digest can only waste a lookup; it cannot supply base bytes.
 func (g *rgGraph) rgIndexedCandidates(v int32) ([]int32, error) {
@@ -88361,6 +88415,9 @@ func (g *rgGraph) generate(ctx context.Context) error {
 							}
 						}
 					}
+				}
+				if pol.Order == "newest" && pol.discover == nil && !pol.noRootCand {
+					cs.singles = g.rootCands(v, byKey, cs.singles)
 				}
 				if pol.observeDiscovery != nil {
 					pol.observeDiscovery(g, v, cs)
@@ -92744,6 +92801,7 @@ type DiscoveryStats struct {
 	IndexedCandidates int     `json:"indexed_candidates,omitempty"`
 	SparseCandidates  int     `json:"sparse_candidates,omitempty"`
 	IndexFallback     bool    `json:"index_fallback,omitempty"`
+	RootCandidates    int     `json:"root_candidates,omitempty"` // forced roots added beyond the shortlist (DF34)
 	Multi             int     `json:"multi_sets"`
 	MultiGain         int64   `json:"multi_estimated_gain"`  // estimated bytes multi-base programs save over the best single
 	WindowedCover     int64   `json:"windowed_second_cover"` // windowed targets: bytes a second base would add (not encodable)

@@ -27,3 +27,16 @@ store: tier init cold, current+history -> cold, rebalance -apply, gc, verify -de
 - **R5 exactness:** every lane passes verify -deep and reads every version back exactly; any failure fails all rules.
 Reported, not rules: size of the gain, encodes, read wall, rebalance CPU. A mechanism adopted after this
 freeze needs its own fresh split.
+
+## Result (appended after the run; raw/holdout34.jsonl)
+Fetch: every listed version and member present, no deviation (raw/manifest-df34.tsv). Engine under test: the N9
+discovery change only (binary built from 9fc3850 + N9; the later MA17-001 gate fix touches no planner code).
+| rule | base | df34 | verdict |
+|---|---:|---:|---|
+| R1 whole-store final allocation | 38,899,712 | 38,899,712 | PASS (equal) |
+| R2 per family final (ech/bab/tw/emoji) | 1,384,448 / 1,351,680 / 3,485,696 / 241,664 | identical | PASS |
+| R3 whole-store cold final | 37,212,160 | 37,212,160 | PASS (equal) |
+| R4 optimize CPU, whole store | 60.2 s | 61.9 s (1.03x) | PASS |
+| R5 verify -deep + 1,978 versions read back (every lane) | pass | pass | PASS |
+Reported: the gain is zero on this split: discovery already shortlisted every root except 2 (tw-node), and those
+were encoded (encodes 2,433 -> 2,439) but not chosen.
