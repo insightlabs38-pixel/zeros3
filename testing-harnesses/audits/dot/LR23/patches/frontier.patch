@@ -1,0 +1,59 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -66219,13 +66219,14 @@
+ 		// The chain walk is the analysis hot loop: everything it needs is held in locals.
+ 		prof, plain, prev, base, work := w.prof, w.plain, &w.prev, w.base, w.work
+ 		maxc, maxChain, frontier, nice := prof.MaxCand, prof.MaxChain, prof.Frontier, prof.Nice
++		var frontierByte byte
+ 		for steps := 0; q != 0 && steps < maxChain; steps++ {
+ 			qa := base + q - 1
+ 			d := pos - qa
+ 			if d <= 0 || d > 32768 {
+ 				break
+ 			}
+-			if frontier && lmax >= n && lmax < capLen && plain[qa+lmax] != plain[pos+lmax] {
++			if frontier && lmax >= n && lmax < capLen && plain[qa+lmax] != frontierByte {
+ 				work++ // cannot beat the best so far (zlib's quick reject)
+ 			} else {
+ 				l := repIRmatchLen(plain, qa, pos, capLen)
+@@ -66233,6 +66234,9 @@
+ 				if l >= n {
+ 					if l > lmax {
+ 						lmax = l
++						if frontier && lmax < capLen {
++							frontierByte = plain[pos+lmax]
++						}
+ 					}
+ 					if !frontier || l == lmax && (len(out) == 0 || out[len(out)-1].length < l) {
+ 						if len(out) < maxc {
+@@ -66312,6 +66316,7 @@
+ 	first := max(int(d.starts[h]), end-prof.MaxChain)
+ 	candidates := d.positions[first:end]
+ 	lmax := 0
++	var frontierByte byte
+ 	work := w.work
+ 	minPos := max(w.base, pos-32768)
+ 	for i := len(candidates) - 1; i >= 0; i-- {
+@@ -66319,7 +66324,7 @@
+ 		if at < minPos {
+ 			break
+ 		}
+-		if prof.Frontier && lmax >= prof.HashLen && lmax < capLen && plain[at+lmax] != plain[pos+lmax] {
++		if prof.Frontier && lmax >= prof.HashLen && lmax < capLen && plain[at+lmax] != frontierByte {
+ 			work++
+ 			continue
+ 		}
+@@ -66328,7 +66333,12 @@
+ 		if length < prof.HashLen {
+ 			continue
+ 		}
+-		lmax = max(lmax, length)
++		if length > lmax {
++			lmax = length
++			if prof.Frontier && lmax < capLen {
++				frontierByte = plain[pos+lmax]
++			}
++		}
+ 		if !prof.Frontier || length == lmax && (len(out) == 0 || out[len(out)-1].length < length) {
+ 			if len(out) < prof.MaxCand {
+ 				out = append(out, repIRcand{pos - at, length})

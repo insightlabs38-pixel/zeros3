@@ -1,0 +1,56 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -66219,6 +66219,10 @@
+ 		// The chain walk is the analysis hot loop: everything it needs is held in locals.
+ 		prof, plain, prev, base, work := w.prof, w.plain, &w.prev, w.base, w.work
+ 		maxc, maxChain, frontier, nice := prof.MaxCand, prof.MaxChain, prof.Frontier, prof.Nice
++		var first uint64
++		if capLen >= 8 {
++			first = binary.LittleEndian.Uint64(plain[pos:])
++		}
+ 		for steps := 0; q != 0 && steps < maxChain; steps++ {
+ 			qa := base + q - 1
+ 			d := pos - qa
+@@ -66228,7 +66232,14 @@
+ 			if frontier && lmax >= n && lmax < capLen && plain[qa+lmax] != plain[pos+lmax] {
+ 				work++ // cannot beat the best so far (zlib's quick reject)
+ 			} else {
+-				l := repIRmatchLen(plain, qa, pos, capLen)
++				var l int
++				if capLen < 8 {
++					l = repIRmatchLen(plain, qa, pos, capLen)
++				} else if x := binary.LittleEndian.Uint64(plain[qa:]) ^ first; x != 0 {
++					l = bits.TrailingZeros64(x) / 8
++				} else {
++					l = 8 + repIRmatchLen(plain, qa+8, pos+8, capLen-8)
++				}
+ 				work += int64(l) + 1
+ 				if l >= n {
+ 					if l > lmax {
+@@ -66313,6 +66324,10 @@
+ 	candidates := d.positions[first:end]
+ 	lmax := 0
+ 	work := w.work
++	var firstWord uint64
++	if capLen >= 8 {
++		firstWord = binary.LittleEndian.Uint64(plain[pos:])
++	}
+ 	minPos := max(w.base, pos-32768)
+ 	for i := len(candidates) - 1; i >= 0; i-- {
+ 		at := w.base + int(candidates[i])
+@@ -66323,7 +66338,14 @@
+ 			work++
+ 			continue
+ 		}
+-		length := repIRmatchLen(plain, at, pos, capLen)
++		var length int
++		if capLen < 8 {
++			length = repIRmatchLen(plain, at, pos, capLen)
++		} else if x := binary.LittleEndian.Uint64(plain[at:]) ^ firstWord; x != 0 {
++			length = bits.TrailingZeros64(x) / 8
++		} else {
++			length = 8 + repIRmatchLen(plain, at+8, pos+8, capLen-8)
++		}
+ 		work += int64(length) + 1
+ 		if length < prof.HashLen {
+ 			continue

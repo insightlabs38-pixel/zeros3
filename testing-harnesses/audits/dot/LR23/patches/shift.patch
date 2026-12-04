@@ -1,0 +1,69 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -66056,6 +66056,7 @@
+ 	ent       [2]repIRcentry // two-entry candidate cache (pos and its lookahead)
+ 	nextEvict int
+ 	dense     *repIRdenseChain
++	lr23      [64]lr23MatchMemory
+ }
+ 
+ // Port source: zeros3-z3/ir/predict.go
+@@ -66108,6 +66109,7 @@
+ 	w := repIRwindowPool.Get().(*repIRwindow)
+ 	w.plain, w.prof, w.end, w.work, w.nextEvict = plain, prof, start+plainLen, 0, 0
+ 	w.ent[0].valid, w.ent[1].valid = false, false
++	clear(w.lr23[:]) // matcher-owned history must not cross pooled units
+ 	w.base = max(0, start-32768)
+ 	w.inserted = w.base
+ 	w.budget = int64(plainLen)*512 + 1<<20
+@@ -66228,7 +66230,7 @@
+ 			if frontier && lmax >= n && lmax < capLen && plain[qa+lmax] != plain[pos+lmax] {
+ 				work++ // cannot beat the best so far (zlib's quick reject)
+ 			} else {
+-				l := repIRmatchLen(plain, qa, pos, capLen)
++				l := w.lr23Length(plain, qa, pos, capLen)
+ 				work += int64(l) + 1
+ 				if l >= n {
+ 					if l > lmax {
+@@ -66323,7 +66325,7 @@
+ 			work++
+ 			continue
+ 		}
+-		length := repIRmatchLen(plain, at, pos, capLen)
++		length := w.lr23Length(plain, at, pos, capLen)
+ 		work += int64(length) + 1
+ 		if length < prof.HashLen {
+ 			continue
+@@ -135881,3 +135883,32 @@
+ 	}
+ 	return c.get(id)
+ }
++
++type lr23MatchMemory struct {
++	pos, distance int
++	n, cap        int
++}
++
++func (w *repIRwindow) lr23Length(plain []byte, q, pos, capLen int) int {
++	d := pos - q
++	ptr := &w.lr23[uint(d)&63]
++	step := pos - ptr.pos
++	known := 0
++	exact := false
++	if ptr.distance == d && step >= 0 && step <= ptr.n {
++		known = min(capLen, ptr.n-step)
++		exact = known == capLen || ptr.n < ptr.cap
++	}
++
++	var n int
++	switch {
++	case exact:
++		n = known
++	case known >= 8:
++		n = known + repIRmatchLen(plain, q+known, pos+known, capLen-known)
++	default:
++		n = repIRmatchLen(plain, q, pos, capLen)
++	}
++	*ptr = lr23MatchMemory{pos, d, n, capLen}
++	return n
++}

@@ -1,0 +1,250 @@
+
+=== FILE lane-frontier-1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23Native/lua/p0         	       2	 109076464 ns/op	  12.77 MB/s	 108975500 cpu-ns/op	 2811892 B/op	    1041 allocs/op
+BenchmarkLR23Native/lua/p7         	       3	  74554740 ns/op	  18.68 MB/s	  74546333 cpu-ns/op	 2729290 B/op	    1119 allocs/op
+BenchmarkLR23Native/nginx/p0       	       1	 479645279 ns/op	  16.46 MB/s	 479711000 cpu-ns/op	 5942312 B/op	    7100 allocs/op
+BenchmarkLR23Native/nginx/p7       	       1	 307353359 ns/op	  25.69 MB/s	 307345000 cpu-ns/op	 6486032 B/op	    7745 allocs/op
+PASS
+
+=== FILE lane-frontier-2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23Native/lua/p0         	       1	 201257193 ns/op	   6.92 MB/s	 181351000 cpu-ns/op	 3014664 B/op	    1048 allocs/op
+BenchmarkLR23Native/lua/p7         	       2	  83139172 ns/op	  16.75 MB/s	  83229500 cpu-ns/op	 2729268 B/op	    1119 allocs/op
+BenchmarkLR23Native/nginx/p0       	       1	 488889631 ns/op	  16.15 MB/s	 487816000 cpu-ns/op	 5942296 B/op	    7099 allocs/op
+BenchmarkLR23Native/nginx/p7       	       1	 316853771 ns/op	  24.92 MB/s	 316811000 cpu-ns/op	 6486048 B/op	    7745 allocs/op
+PASS
+
+=== FILE lane-frontier-3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23Native/lua/p0         	       2	 109058418 ns/op	  12.77 MB/s	 109088000 cpu-ns/op	 2811892 B/op	    1041 allocs/op
+BenchmarkLR23Native/lua/p7         	       3	  73512886 ns/op	  18.94 MB/s	  73485667 cpu-ns/op	 2729290 B/op	    1119 allocs/op
+BenchmarkLR23Native/nginx/p0       	       1	 572977344 ns/op	  13.78 MB/s	 551056000 cpu-ns/op	 5942312 B/op	    7100 allocs/op
+BenchmarkLR23Native/nginx/p7       	       1	 305751852 ns/op	  25.83 MB/s	 305762000 cpu-ns/op	 6486048 B/op	    7745 allocs/op
+PASS
+
+=== FILE lane-frontier-4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23Native/lua/p0         	       2	 109584149 ns/op	  12.71 MB/s	 109633000 cpu-ns/op	 2811892 B/op	    1041 allocs/op
+BenchmarkLR23Native/lua/p7         	       3	  73062298 ns/op	  19.06 MB/s	  73065333 cpu-ns/op	 2729290 B/op	    1119 allocs/op
+BenchmarkLR23Native/nginx/p0       	       1	 543919559 ns/op	  14.52 MB/s	 528016000 cpu-ns/op	 5942312 B/op	    7100 allocs/op
+BenchmarkLR23Native/nginx/p7       	       1	 333542065 ns/op	  23.67 MB/s	 333535000 cpu-ns/op	 6486048 B/op	    7745 allocs/op
+PASS
+
+=== FILE lane-frontier-5.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23Native/lua/p0         	       2	 114227093 ns/op	  12.19 MB/s	 114249500 cpu-ns/op	 2811892 B/op	    1041 allocs/op
+BenchmarkLR23Native/lua/p7         	       2	  77199275 ns/op	  18.04 MB/s	  77257500 cpu-ns/op	 2729268 B/op	    1119 allocs/op
+BenchmarkLR23Native/nginx/p0       	       1	 533716748 ns/op	  14.80 MB/s	 514634000 cpu-ns/op	 5942296 B/op	    7099 allocs/op
+BenchmarkLR23Native/nginx/p7       	       1	 324372640 ns/op	  24.34 MB/s	 324298000 cpu-ns/op	 6486048 B/op	    7745 allocs/op
+PASS
+
+=== FILE lane-prefix-1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23Native/lua/p0         	       2	  99588224 ns/op	  13.98 MB/s	  99489500 cpu-ns/op	 2811892 B/op	    1041 allocs/op
+BenchmarkLR23Native/lua/p7         	       3	  70422154 ns/op	  19.78 MB/s	  70333333 cpu-ns/op	 2729290 B/op	    1119 allocs/op
+BenchmarkLR23Native/nginx/p0       	       1	 468492744 ns/op	  16.86 MB/s	 467758000 cpu-ns/op	 5942312 B/op	    7100 allocs/op
+BenchmarkLR23Native/nginx/p7       	       1	 344514961 ns/op	  22.92 MB/s	 343264000 cpu-ns/op	 6486032 B/op	    7745 allocs/op
+PASS
+
+=== FILE lane-prefix-2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23Native/lua/p0         	       2	 110300956 ns/op	  12.63 MB/s	 110354500 cpu-ns/op	 2811892 B/op	    1041 allocs/op
+BenchmarkLR23Native/lua/p7         	       3	  73958708 ns/op	  18.83 MB/s	  73964667 cpu-ns/op	 2729290 B/op	    1119 allocs/op
+BenchmarkLR23Native/nginx/p0       	       1	 466737233 ns/op	  16.92 MB/s	 466694000 cpu-ns/op	 5942312 B/op	    7100 allocs/op
+BenchmarkLR23Native/nginx/p7       	       1	 394462691 ns/op	  20.02 MB/s	 376536000 cpu-ns/op	 6486032 B/op	    7745 allocs/op
+PASS
+
+=== FILE lane-prefix-3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23Native/lua/p0         	       1	 150216645 ns/op	   9.27 MB/s	 127642000 cpu-ns/op	 3014664 B/op	    1048 allocs/op
+BenchmarkLR23Native/lua/p7         	       2	  75994629 ns/op	  18.33 MB/s	  76099500 cpu-ns/op	 2729268 B/op	    1119 allocs/op
+BenchmarkLR23Native/nginx/p0       	       1	 457227115 ns/op	  17.27 MB/s	 457190000 cpu-ns/op	 5942296 B/op	    7099 allocs/op
+BenchmarkLR23Native/nginx/p7       	       1	 296369381 ns/op	  26.64 MB/s	 296189000 cpu-ns/op	 6486032 B/op	    7745 allocs/op
+PASS
+
+=== FILE lane-prefix-4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23Native/lua/p0         	       2	  98665326 ns/op	  14.11 MB/s	  98695500 cpu-ns/op	 2811892 B/op	    1041 allocs/op
+BenchmarkLR23Native/lua/p7         	       3	  72475143 ns/op	  19.22 MB/s	  72479667 cpu-ns/op	 2729290 B/op	    1119 allocs/op
+BenchmarkLR23Native/nginx/p0       	       1	 457818753 ns/op	  17.25 MB/s	 457861000 cpu-ns/op	 5942312 B/op	    7100 allocs/op
+BenchmarkLR23Native/nginx/p7       	       1	 307957462 ns/op	  25.64 MB/s	 307923000 cpu-ns/op	 6486032 B/op	    7745 allocs/op
+PASS
+
+=== FILE lane-prefix-5.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23Native/lua/p0         	       2	 106610558 ns/op	  13.06 MB/s	 106621500 cpu-ns/op	 2811892 B/op	    1041 allocs/op
+BenchmarkLR23Native/lua/p7         	       3	  74252117 ns/op	  18.76 MB/s	  74234333 cpu-ns/op	 2729290 B/op	    1119 allocs/op
+BenchmarkLR23Native/nginx/p0       	       1	 478244037 ns/op	  16.51 MB/s	 478280000 cpu-ns/op	 5942312 B/op	    7100 allocs/op
+BenchmarkLR23Native/nginx/p7       	       1	 301105670 ns/op	  26.23 MB/s	 301127000 cpu-ns/op	 6486032 B/op	    7745 allocs/op
+PASS
+
+=== FILE lane-prefix-frontier-1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23Native/lua/p0         	       2	 105135004 ns/op	  13.25 MB/s	 105177000 cpu-ns/op	 2811892 B/op	    1041 allocs/op
+BenchmarkLR23Native/lua/p7         	       3	  74558192 ns/op	  18.68 MB/s	  74554333 cpu-ns/op	 2729290 B/op	    1119 allocs/op
+BenchmarkLR23Native/nginx/p0       	       1	 464121897 ns/op	  17.01 MB/s	 464131000 cpu-ns/op	 5942312 B/op	    7100 allocs/op
+BenchmarkLR23Native/nginx/p7       	       1	 325696234 ns/op	  24.25 MB/s	 325688000 cpu-ns/op	 6486048 B/op	    7745 allocs/op
+PASS
+
+=== FILE lane-prefix-frontier-2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23Native/lua/p0         	       2	 107860518 ns/op	  12.91 MB/s	 107921000 cpu-ns/op	 2811892 B/op	    1041 allocs/op
+BenchmarkLR23Native/lua/p7         	       2	 105569046 ns/op	  13.19 MB/s	 101838000 cpu-ns/op	 2729268 B/op	    1119 allocs/op
+BenchmarkLR23Native/nginx/p0       	       1	 528692798 ns/op	  14.94 MB/s	 510826000 cpu-ns/op	 5942296 B/op	    7099 allocs/op
+BenchmarkLR23Native/nginx/p7       	       1	 324326588 ns/op	  24.35 MB/s	 324306000 cpu-ns/op	 6486032 B/op	    7745 allocs/op
+PASS
+
+=== FILE lane-prefix-frontier-3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23Native/lua/p0         	       2	 109671395 ns/op	  12.70 MB/s	 109709000 cpu-ns/op	 2811892 B/op	    1041 allocs/op
+BenchmarkLR23Native/lua/p7         	       2	  75448802 ns/op	  18.46 MB/s	  75500500 cpu-ns/op	 2729268 B/op	    1119 allocs/op
+BenchmarkLR23Native/nginx/p0       	       1	 456841508 ns/op	  17.29 MB/s	 456858000 cpu-ns/op	 5942296 B/op	    7099 allocs/op
+BenchmarkLR23Native/nginx/p7       	       1	 307853042 ns/op	  25.65 MB/s	 307856000 cpu-ns/op	 6486048 B/op	    7745 allocs/op
+PASS
+
+=== FILE lane-prefix-frontier-4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23Native/lua/p0         	       2	 118425518 ns/op	  11.76 MB/s	 112053000 cpu-ns/op	 2811892 B/op	    1041 allocs/op
+BenchmarkLR23Native/lua/p7         	       3	  77561518 ns/op	  17.96 MB/s	  77543667 cpu-ns/op	 2729290 B/op	    1119 allocs/op
+BenchmarkLR23Native/nginx/p0       	       1	 491646990 ns/op	  16.06 MB/s	 491762000 cpu-ns/op	 5942312 B/op	    7100 allocs/op
+BenchmarkLR23Native/nginx/p7       	       1	 320522653 ns/op	  24.64 MB/s	 320516000 cpu-ns/op	 6486032 B/op	    7745 allocs/op
+PASS
+
+=== FILE lane-prefix-frontier-5.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23Native/lua/p0         	       2	 115891938 ns/op	  12.02 MB/s	 115932500 cpu-ns/op	 2811892 B/op	    1041 allocs/op
+BenchmarkLR23Native/lua/p7         	       2	  75593434 ns/op	  18.42 MB/s	  75687500 cpu-ns/op	 2729268 B/op	    1119 allocs/op
+BenchmarkLR23Native/nginx/p0       	       1	 456092790 ns/op	  17.31 MB/s	 456087000 cpu-ns/op	 5942296 B/op	    7099 allocs/op
+BenchmarkLR23Native/nginx/p7       	       1	 330389882 ns/op	  23.90 MB/s	 314685000 cpu-ns/op	 6486032 B/op	    7745 allocs/op
+PASS
+
+=== FILE lane-shift-1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23Native/lua/p0         	       2	 102896708 ns/op	  13.53 MB/s	 102921500 cpu-ns/op	 2811892 B/op	    1041 allocs/op
+BenchmarkLR23Native/lua/p7         	       3	  78381481 ns/op	  17.77 MB/s	  78384000 cpu-ns/op	 2729290 B/op	    1119 allocs/op
+BenchmarkLR23Native/nginx/p0       	       1	 552147006 ns/op	  14.30 MB/s	 538240000 cpu-ns/op	 5942312 B/op	    7100 allocs/op
+BenchmarkLR23Native/nginx/p7       	       1	 312350326 ns/op	  25.28 MB/s	 312306000 cpu-ns/op	 6486048 B/op	    7745 allocs/op
+PASS
+
+=== FILE lane-shift-2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23Native/lua/p0         	       2	 106865845 ns/op	  13.03 MB/s	 106921000 cpu-ns/op	 2811892 B/op	    1041 allocs/op
+BenchmarkLR23Native/lua/p7         	       2	  76023488 ns/op	  18.32 MB/s	  76048000 cpu-ns/op	 2729268 B/op	    1119 allocs/op
+BenchmarkLR23Native/nginx/p0       	       1	 486377081 ns/op	  16.24 MB/s	 486123000 cpu-ns/op	 5942296 B/op	    7099 allocs/op
+BenchmarkLR23Native/nginx/p7       	       1	 339688459 ns/op	  23.25 MB/s	 339570000 cpu-ns/op	 6486048 B/op	    7745 allocs/op
+PASS
+
+=== FILE lane-shift-3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23Native/lua/p0         	       2	 103971430 ns/op	  13.39 MB/s	 104010000 cpu-ns/op	 2811892 B/op	    1041 allocs/op
+BenchmarkLR23Native/lua/p7         	       2	 100498703 ns/op	  13.86 MB/s	  90355500 cpu-ns/op	 2729268 B/op	    1119 allocs/op
+BenchmarkLR23Native/nginx/p0       	       1	 479834648 ns/op	  16.46 MB/s	 479756000 cpu-ns/op	 5942296 B/op	    7099 allocs/op
+BenchmarkLR23Native/nginx/p7       	       1	 315096378 ns/op	  25.06 MB/s	 315087000 cpu-ns/op	 6486032 B/op	    7745 allocs/op
+PASS
+
+=== FILE lane-shift-4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23Native/lua/p0         	       2	 117764473 ns/op	  11.83 MB/s	 117814500 cpu-ns/op	 2811892 B/op	    1041 allocs/op
+BenchmarkLR23Native/lua/p7         	       3	  73562903 ns/op	  18.93 MB/s	  73494000 cpu-ns/op	 2729290 B/op	    1119 allocs/op
+BenchmarkLR23Native/nginx/p0       	       1	 479596919 ns/op	  16.47 MB/s	 479687000 cpu-ns/op	 5942312 B/op	    7100 allocs/op
+BenchmarkLR23Native/nginx/p7       	       1	 298343098 ns/op	  26.47 MB/s	 298332000 cpu-ns/op	 6486048 B/op	    7745 allocs/op
+PASS
+
+=== FILE lane-shift-5.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23Native/lua/p0         	       2	 105696828 ns/op	  13.18 MB/s	 105745500 cpu-ns/op	 2811892 B/op	    1041 allocs/op
+BenchmarkLR23Native/lua/p7         	       2	  75490424 ns/op	  18.45 MB/s	  75532000 cpu-ns/op	 2729268 B/op	    1119 allocs/op
+BenchmarkLR23Native/nginx/p0       	       1	 474373885 ns/op	  16.65 MB/s	 474399000 cpu-ns/op	 5942296 B/op	    7099 allocs/op
+BenchmarkLR23Native/nginx/p7       	       1	 329718897 ns/op	  23.95 MB/s	 329694000 cpu-ns/op	 6486048 B/op	    7745 allocs/op
+PASS
+
+=== FILE lane-stock-1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23Native/lua/p0         	       2	 146261260 ns/op	   9.52 MB/s	 145209000 cpu-ns/op	 2811892 B/op	    1041 allocs/op
+BenchmarkLR23Native/lua/p7         	       2	  97612744 ns/op	  14.27 MB/s	  98327000 cpu-ns/op	 2729268 B/op	    1119 allocs/op
+BenchmarkLR23Native/nginx/p0       	       1	 484931813 ns/op	  16.28 MB/s	 481047000 cpu-ns/op	 5942296 B/op	    7099 allocs/op
+BenchmarkLR23Native/nginx/p7       	       1	 290705912 ns/op	  27.16 MB/s	 290192000 cpu-ns/op	 6486032 B/op	    7745 allocs/op
+PASS
+
+=== FILE lane-stock-2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23Native/lua/p0         	       2	 109197913 ns/op	  12.75 MB/s	 109269000 cpu-ns/op	 2811892 B/op	    1041 allocs/op
+BenchmarkLR23Native/lua/p7         	       2	  75523310 ns/op	  18.44 MB/s	  75579000 cpu-ns/op	 2729268 B/op	    1119 allocs/op
+BenchmarkLR23Native/nginx/p0       	       1	 466123878 ns/op	  16.94 MB/s	 466100000 cpu-ns/op	 5942296 B/op	    7099 allocs/op
+BenchmarkLR23Native/nginx/p7       	       1	 318775583 ns/op	  24.77 MB/s	 318775000 cpu-ns/op	 6486048 B/op	    7745 allocs/op
+PASS
+
+=== FILE lane-stock-3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23Native/lua/p0         	       2	 108642752 ns/op	  12.82 MB/s	 108651000 cpu-ns/op	 2811892 B/op	    1041 allocs/op
+BenchmarkLR23Native/lua/p7         	       3	  72013909 ns/op	  19.34 MB/s	  72023000 cpu-ns/op	 2729290 B/op	    1119 allocs/op
+BenchmarkLR23Native/nginx/p0       	       1	 460748683 ns/op	  17.14 MB/s	 460785000 cpu-ns/op	 5942312 B/op	    7100 allocs/op
+BenchmarkLR23Native/nginx/p7       	       1	 304446973 ns/op	  25.94 MB/s	 304352000 cpu-ns/op	 6486032 B/op	    7745 allocs/op
+PASS
+
+=== FILE lane-stock-4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23Native/lua/p0         	       2	 107138148 ns/op	  13.00 MB/s	 105862500 cpu-ns/op	 2811892 B/op	    1041 allocs/op
+BenchmarkLR23Native/lua/p7         	       3	  73244970 ns/op	  19.01 MB/s	  73243000 cpu-ns/op	 2729290 B/op	    1119 allocs/op
+BenchmarkLR23Native/nginx/p0       	       1	 462492261 ns/op	  17.07 MB/s	 462564000 cpu-ns/op	 5942312 B/op	    7100 allocs/op
+BenchmarkLR23Native/nginx/p7       	       1	 309324870 ns/op	  25.53 MB/s	 296686000 cpu-ns/op	 6486048 B/op	    7745 allocs/op
+PASS
+
+=== FILE lane-stock-5.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23Native/lua/p0         	       2	 105617244 ns/op	  13.19 MB/s	 105641000 cpu-ns/op	 2811892 B/op	    1041 allocs/op
+BenchmarkLR23Native/lua/p7         	       2	  94909186 ns/op	  14.67 MB/s	  87782000 cpu-ns/op	 2729268 B/op	    1119 allocs/op
+BenchmarkLR23Native/nginx/p0       	       1	 461609444 ns/op	  17.11 MB/s	 461619000 cpu-ns/op	 5942296 B/op	    7099 allocs/op
+BenchmarkLR23Native/nginx/p7       	       1	 308056686 ns/op	  25.63 MB/s	 308065000 cpu-ns/op	 6486032 B/op	    7745 allocs/op
+PASS
