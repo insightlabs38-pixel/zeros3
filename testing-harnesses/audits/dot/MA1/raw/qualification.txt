@@ -1,0 +1,157 @@
+go version go1.27.0 linux/amd64
+48f26a382e7d17e25d8c103a8df2f68284f38b4a
+1e80f6791ae9a2ec702653c87892d38dab2a1d12a2195d7f9e37902b73cb8b53  ma1-base.test
+992256c5768428c4ead6786e4fc9090a7528d3d81cfe875ccbf2aace321ff821  ma1-decode.test
+4d73904ec3454d65ab626b1f611f5b153d97cb35239bc8d379d5f5475e2bbd08  ma1-path.test
+=== base: focused native tests ===
+=== RUN   TestMA1HelpersEquivalent
+--- PASS: TestMA1HelpersEquivalent (0.05s)
+=== RUN   TestFB09BinaryManifestGolden
+    zeros3_fb09_test.go:145: binary manifest golden is 273 bytes with two 36-byte refs and an independent chunk-list ID
+--- PASS: TestFB09BinaryManifestGolden (0.00s)
+=== RUN   TestCAS_ChunkPathMatchesSHA256
+--- PASS: TestCAS_ChunkPathMatchesSHA256 (0.00s)
+=== RUN   TestCAS_RoundTrip
+--- PASS: TestCAS_RoundTrip (0.00s)
+=== RUN   TestCAS_DedupNoDuplication
+--- PASS: TestCAS_DedupNoDuplication (0.00s)
+=== RUN   TestCAS_CorruptExistingChunkDetected
+--- PASS: TestCAS_CorruptExistingChunkDetected (0.00s)
+=== RUN   TestManifest_RoundTrip
+--- PASS: TestManifest_RoundTrip (0.00s)
+=== RUN   TestManifest_MetadataDeterministicOrdering
+--- PASS: TestManifest_MetadataDeterministicOrdering (0.00s)
+=== RUN   TestManifest_ByteSHA256MatchesJournalReference
+--- PASS: TestManifest_ByteSHA256MatchesJournalReference (0.00s)
+=== RUN   TestManifest_CorruptOrMissingDetected
+--- PASS: TestManifest_CorruptOrMissingDetected (0.00s)
+=== RUN   TestJournal_CreateBucketReplay
+--- PASS: TestJournal_CreateBucketReplay (0.00s)
+=== RUN   TestJournal_PutObjectRootReplay
+--- PASS: TestJournal_PutObjectRootReplay (0.00s)
+=== RUN   TestJournal_MultiFrameReplay
+--- PASS: TestJournal_MultiFrameReplay (0.00s)
+=== RUN   TestCASBatch_PublicationBarrier
+--- PASS: TestCASBatch_PublicationBarrier (0.00s)
+=== RUN   TestCASBatch_ConcurrentWritersOfOneDigest
+=== RUN   TestCASBatch_ConcurrentWritersOfOneDigest/another_writer_publishes_first
+=== RUN   TestCASBatch_ConcurrentWritersOfOneDigest/two_batches_stage_the_same_chunks
+--- PASS: TestCASBatch_ConcurrentWritersOfOneDigest (0.01s)
+    --- PASS: TestCASBatch_ConcurrentWritersOfOneDigest/another_writer_publishes_first (0.00s)
+    --- PASS: TestCASBatch_ConcurrentWritersOfOneDigest/two_batches_stage_the_same_chunks (0.01s)
+=== RUN   TestCASBatch_ExistingChunksInAnyTierStageNothing
+--- PASS: TestCASBatch_ExistingChunksInAnyTierStageNothing (0.07s)
+=== RUN   TestCASShardDirs_ParentDurabilityOrdering
+--- PASS: TestCASShardDirs_ParentDurabilityOrdering (0.02s)
+=== RUN   TestCASShardDirs_ConcurrentFirstUseOfOneShard
+--- PASS: TestCASShardDirs_ConcurrentFirstUseOfOneShard (0.21s)
+=== RUN   TestCASShardDirs_FailedPublishRemovesItsNewDirs
+--- PASS: TestCASShardDirs_FailedPublishRemovesItsNewDirs (0.00s)
+PASS
+focused_exit=0
+=== path: focused native tests ===
+=== RUN   TestMA1HelpersEquivalent
+--- PASS: TestMA1HelpersEquivalent (0.03s)
+=== RUN   TestFB09BinaryManifestGolden
+    zeros3_fb09_test.go:145: binary manifest golden is 273 bytes with two 36-byte refs and an independent chunk-list ID
+--- PASS: TestFB09BinaryManifestGolden (0.00s)
+=== RUN   TestCAS_ChunkPathMatchesSHA256
+--- PASS: TestCAS_ChunkPathMatchesSHA256 (0.00s)
+=== RUN   TestCAS_RoundTrip
+--- PASS: TestCAS_RoundTrip (0.00s)
+=== RUN   TestCAS_DedupNoDuplication
+--- PASS: TestCAS_DedupNoDuplication (0.00s)
+=== RUN   TestCAS_CorruptExistingChunkDetected
+--- PASS: TestCAS_CorruptExistingChunkDetected (0.00s)
+=== RUN   TestManifest_RoundTrip
+--- PASS: TestManifest_RoundTrip (0.01s)
+=== RUN   TestManifest_MetadataDeterministicOrdering
+--- PASS: TestManifest_MetadataDeterministicOrdering (0.00s)
+=== RUN   TestManifest_ByteSHA256MatchesJournalReference
+--- PASS: TestManifest_ByteSHA256MatchesJournalReference (0.00s)
+=== RUN   TestManifest_CorruptOrMissingDetected
+--- PASS: TestManifest_CorruptOrMissingDetected (0.00s)
+=== RUN   TestJournal_CreateBucketReplay
+--- PASS: TestJournal_CreateBucketReplay (0.00s)
+=== RUN   TestJournal_PutObjectRootReplay
+--- PASS: TestJournal_PutObjectRootReplay (0.00s)
+=== RUN   TestJournal_MultiFrameReplay
+--- PASS: TestJournal_MultiFrameReplay (0.00s)
+=== RUN   TestCASBatch_PublicationBarrier
+--- PASS: TestCASBatch_PublicationBarrier (0.00s)
+=== RUN   TestCASBatch_ConcurrentWritersOfOneDigest
+=== RUN   TestCASBatch_ConcurrentWritersOfOneDigest/another_writer_publishes_first
+=== RUN   TestCASBatch_ConcurrentWritersOfOneDigest/two_batches_stage_the_same_chunks
+--- PASS: TestCASBatch_ConcurrentWritersOfOneDigest (0.01s)
+    --- PASS: TestCASBatch_ConcurrentWritersOfOneDigest/another_writer_publishes_first (0.00s)
+    --- PASS: TestCASBatch_ConcurrentWritersOfOneDigest/two_batches_stage_the_same_chunks (0.01s)
+=== RUN   TestCASBatch_ExistingChunksInAnyTierStageNothing
+--- PASS: TestCASBatch_ExistingChunksInAnyTierStageNothing (0.07s)
+=== RUN   TestCASShardDirs_ParentDurabilityOrdering
+--- PASS: TestCASShardDirs_ParentDurabilityOrdering (0.02s)
+=== RUN   TestCASShardDirs_ConcurrentFirstUseOfOneShard
+--- PASS: TestCASShardDirs_ConcurrentFirstUseOfOneShard (0.18s)
+=== RUN   TestCASShardDirs_FailedPublishRemovesItsNewDirs
+--- PASS: TestCASShardDirs_FailedPublishRemovesItsNewDirs (0.00s)
+PASS
+focused_exit=0
+=== decode: focused native tests ===
+=== RUN   TestMA1HelpersEquivalent
+--- PASS: TestMA1HelpersEquivalent (0.03s)
+=== RUN   TestFB09BinaryManifestGolden
+    zeros3_fb09_test.go:145: binary manifest golden is 273 bytes with two 36-byte refs and an independent chunk-list ID
+--- PASS: TestFB09BinaryManifestGolden (0.00s)
+=== RUN   TestCAS_ChunkPathMatchesSHA256
+--- PASS: TestCAS_ChunkPathMatchesSHA256 (0.00s)
+=== RUN   TestCAS_RoundTrip
+--- PASS: TestCAS_RoundTrip (0.00s)
+=== RUN   TestCAS_DedupNoDuplication
+--- PASS: TestCAS_DedupNoDuplication (0.00s)
+=== RUN   TestCAS_CorruptExistingChunkDetected
+--- PASS: TestCAS_CorruptExistingChunkDetected (0.00s)
+=== RUN   TestManifest_RoundTrip
+--- PASS: TestManifest_RoundTrip (0.00s)
+=== RUN   TestManifest_MetadataDeterministicOrdering
+--- PASS: TestManifest_MetadataDeterministicOrdering (0.00s)
+=== RUN   TestManifest_ByteSHA256MatchesJournalReference
+--- PASS: TestManifest_ByteSHA256MatchesJournalReference (0.00s)
+=== RUN   TestManifest_CorruptOrMissingDetected
+--- PASS: TestManifest_CorruptOrMissingDetected (0.00s)
+=== RUN   TestJournal_CreateBucketReplay
+--- PASS: TestJournal_CreateBucketReplay (0.00s)
+=== RUN   TestJournal_PutObjectRootReplay
+--- PASS: TestJournal_PutObjectRootReplay (0.00s)
+=== RUN   TestJournal_MultiFrameReplay
+--- PASS: TestJournal_MultiFrameReplay (0.00s)
+=== RUN   TestCASBatch_PublicationBarrier
+--- PASS: TestCASBatch_PublicationBarrier (0.00s)
+=== RUN   TestCASBatch_ConcurrentWritersOfOneDigest
+=== RUN   TestCASBatch_ConcurrentWritersOfOneDigest/another_writer_publishes_first
+=== RUN   TestCASBatch_ConcurrentWritersOfOneDigest/two_batches_stage_the_same_chunks
+--- PASS: TestCASBatch_ConcurrentWritersOfOneDigest (0.01s)
+    --- PASS: TestCASBatch_ConcurrentWritersOfOneDigest/another_writer_publishes_first (0.00s)
+    --- PASS: TestCASBatch_ConcurrentWritersOfOneDigest/two_batches_stage_the_same_chunks (0.01s)
+=== RUN   TestCASBatch_ExistingChunksInAnyTierStageNothing
+--- PASS: TestCASBatch_ExistingChunksInAnyTierStageNothing (0.07s)
+=== RUN   TestCASShardDirs_ParentDurabilityOrdering
+--- PASS: TestCASShardDirs_ParentDurabilityOrdering (0.02s)
+=== RUN   TestCASShardDirs_ConcurrentFirstUseOfOneShard
+--- PASS: TestCASShardDirs_ConcurrentFirstUseOfOneShard (0.20s)
+=== RUN   TestCASShardDirs_FailedPublishRemovesItsNewDirs
+--- PASS: TestCASShardDirs_FailedPublishRemovesItsNewDirs (0.00s)
+PASS
+focused_exit=0
+=== path: exact patch reconstruction and standalone ===
+apply_check_exit=0
+apply_exit=0
+reconstructed_diff_exit=0
+6843e03fdb43ac2057aca55f9b08d06fd45e594a5929bc29520f671ccb4701c4  zeros3.go
+standalone_exit=0
+standalone_vet_exit=0
+=== decode: exact patch reconstruction and standalone ===
+apply_check_exit=0
+apply_exit=0
+reconstructed_diff_exit=0
+fb399c41922d0d6cf7480d9dd2231ee7d6f9cf65308c9022d4cd88e9ccdaf60b  zeros3.go
+standalone_exit=0
+standalone_vet_exit=0

@@ -1,0 +1,19 @@
+diff --git a/zeros3.go b/zeros3.go
+index 20a5b25..7c7eb67 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -377,6 +377,14 @@ var (
+ // manifests/journal payloads.
+ func decodeHexSHA256(s string) ([32]byte, error) {
+ 	var out [32]byte
++	if len(s) == hex.EncodedLen(len(out)) {
++		if _, err := hex.Decode(out[:], []byte(s)); err != nil {
++			return [32]byte{}, fmt.Errorf("invalid sha256 hex %q: %w", s, err)
++		}
++		return out, nil
++	}
++	// Decode wrong-length inputs too: a malformed nibble must retain its
++	// original error precedence over the digest length check.
+ 	b, err := hex.DecodeString(s)
+ 	if err != nil {
+ 		return out, fmt.Errorf("invalid sha256 hex %q: %w", s, err)

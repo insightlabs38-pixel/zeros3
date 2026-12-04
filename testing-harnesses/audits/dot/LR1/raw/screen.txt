@@ -1,0 +1,216 @@
+# round=1 lane=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkLR1Chunker/random8m-2         	      45	   5656150 ns/op	1483.09 MB/s	   11785 B/op	       2 allocs/op
+BenchmarkLR1Chunker/source8m-2         	      50	   5896052 ns/op	1422.75 MB/s	     133 B/op	       2 allocs/op
+BenchmarkLR1Chunker/zeros8m-2          	      36	   6979447 ns/op	1201.90 MB/s	   14700 B/op	       2 allocs/op
+BenchmarkLR1Chunker/tiny4k-2           	 1336515	       195.9 ns/op	20905.50 MB/s	     129 B/op	       2 allocs/op
+BenchmarkLR1RepeatIngest/random8m-2    	      13	  19319004 ns/op	 434.22 MB/s	   23272 B/op	     254 allocs/op
+BenchmarkLR1RepeatIngest/source8m-2    	      14	  19388186 ns/op	 432.67 MB/s	   20200 B/op	     206 allocs/op
+PASS
+# round=1 lane=paired
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkLR1Chunker/random8m-2         	      56	   4532804 ns/op	1850.64 MB/s	    9495 B/op	       2 allocs/op
+BenchmarkLR1Chunker/source8m-2         	      64	   4566280 ns/op	1837.08 MB/s	     132 B/op	       2 allocs/op
+BenchmarkLR1Chunker/zeros8m-2          	      63	   4638276 ns/op	1808.56 MB/s	     132 B/op	       2 allocs/op
+BenchmarkLR1Chunker/tiny4k-2           	 1740210	       154.0 ns/op	26601.67 MB/s	     128 B/op	       2 allocs/op
+BenchmarkLR1RepeatIngest/random8m-2    	      12	  24273806 ns/op	 345.58 MB/s	   23272 B/op	     254 allocs/op
+BenchmarkLR1RepeatIngest/source8m-2    	      15	  27570610 ns/op	 304.26 MB/s	   20200 B/op	     206 allocs/op
+PASS
+# round=1 lane=grouped
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkLR1Chunker/random8m-2         	      44	   6523245 ns/op	1285.96 MB/s	   12050 B/op	       2 allocs/op
+BenchmarkLR1Chunker/source8m-2         	      39	   7335278 ns/op	1143.60 MB/s	     135 B/op	       2 allocs/op
+BenchmarkLR1Chunker/zeros8m-2          	      42	   7002010 ns/op	1198.03 MB/s	     134 B/op	       2 allocs/op
+BenchmarkLR1Chunker/tiny4k-2           	 1000000	       280.1 ns/op	14623.10 MB/s	     129 B/op	       2 allocs/op
+BenchmarkLR1RepeatIngest/random8m-2    	      12	  23084928 ns/op	 363.38 MB/s	   23272 B/op	     254 allocs/op
+BenchmarkLR1RepeatIngest/source8m-2    	      13	  20120573 ns/op	 416.92 MB/s	   20200 B/op	     206 allocs/op
+PASS
+# round=2 lane=paired
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkLR1Chunker/random8m-2         	      64	   4571316 ns/op	1835.05 MB/s	    8324 B/op	       2 allocs/op
+BenchmarkLR1Chunker/source8m-2         	      63	   4641571 ns/op	1807.28 MB/s	     132 B/op	       2 allocs/op
+BenchmarkLR1Chunker/zeros8m-2          	      64	   4790600 ns/op	1751.06 MB/s	    8324 B/op	       2 allocs/op
+BenchmarkLR1Chunker/tiny4k-2           	 1000000	       340.4 ns/op	12032.22 MB/s	     129 B/op	       2 allocs/op
+BenchmarkLR1RepeatIngest/random8m-2    	      12	  22745362 ns/op	 368.81 MB/s	   23272 B/op	     254 allocs/op
+BenchmarkLR1RepeatIngest/source8m-2    	       5	  52722531 ns/op	 159.11 MB/s	   20200 B/op	     206 allocs/op
+PASS
+# round=2 lane=grouped
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkLR1Chunker/random8m-2         	      46	  14470852 ns/op	 579.69 MB/s	   11531 B/op	       2 allocs/op
+BenchmarkLR1Chunker/source8m-2         	      13	  20093599 ns/op	 417.48 MB/s	     149 B/op	       2 allocs/op
+BenchmarkLR1Chunker/zeros8m-2          	      14	  19375263 ns/op	 432.95 MB/s	     146 B/op	       2 allocs/op
+BenchmarkLR1Chunker/tiny4k-2           	  846364	       312.2 ns/op	13121.38 MB/s	     128 B/op	       2 allocs/op
+BenchmarkLR1RepeatIngest/random8m-2    	      15	  19156105 ns/op	 437.91 MB/s	   23272 B/op	     254 allocs/op
+BenchmarkLR1RepeatIngest/source8m-2    	      14	  24077863 ns/op	 348.40 MB/s	   20200 B/op	     206 allocs/op
+PASS
+# round=2 lane=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkLR1Chunker/random8m-2         	      34	   9908315 ns/op	 846.62 MB/s	   15556 B/op	       2 allocs/op
+BenchmarkLR1Chunker/source8m-2         	      45	   6441731 ns/op	1302.23 MB/s	   11785 B/op	       2 allocs/op
+BenchmarkLR1Chunker/zeros8m-2          	      33	   8764167 ns/op	 957.15 MB/s	     136 B/op	       2 allocs/op
+BenchmarkLR1Chunker/tiny4k-2           	 1463325	       183.1 ns/op	22371.58 MB/s	     128 B/op	       2 allocs/op
+BenchmarkLR1RepeatIngest/random8m-2    	      14	  23811329 ns/op	 352.29 MB/s	   23272 B/op	     254 allocs/op
+BenchmarkLR1RepeatIngest/source8m-2    	      14	  27048531 ns/op	 310.13 MB/s	   20200 B/op	     206 allocs/op
+PASS
+# round=3 lane=grouped
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkLR1Chunker/random8m-2         	      45	   6250156 ns/op	1342.14 MB/s	   11785 B/op	       2 allocs/op
+BenchmarkLR1Chunker/source8m-2         	      38	   8589646 ns/op	 976.60 MB/s	   13933 B/op	       2 allocs/op
+BenchmarkLR1Chunker/zeros8m-2          	      33	   8448771 ns/op	 992.88 MB/s	   16024 B/op	       2 allocs/op
+BenchmarkLR1Chunker/tiny4k-2           	 1591497	       180.5 ns/op	22692.51 MB/s	     128 B/op	       2 allocs/op
+BenchmarkLR1RepeatIngest/random8m-2    	      13	  27936977 ns/op	 300.27 MB/s	   23272 B/op	     254 allocs/op
+BenchmarkLR1RepeatIngest/source8m-2    	      12	  22829643 ns/op	 367.44 MB/s	   20200 B/op	     206 allocs/op
+PASS
+# round=3 lane=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkLR1Chunker/random8m-2         	      32	   9151459 ns/op	 916.64 MB/s	   16521 B/op	       2 allocs/op
+BenchmarkLR1Chunker/source8m-2         	      32	   9328374 ns/op	 899.26 MB/s	     136 B/op	       2 allocs/op
+BenchmarkLR1Chunker/zeros8m-2          	      28	  10252591 ns/op	 818.19 MB/s	     137 B/op	       2 allocs/op
+BenchmarkLR1Chunker/tiny4k-2           	 1235410	       336.8 ns/op	12162.75 MB/s	     129 B/op	       2 allocs/op
+BenchmarkLR1RepeatIngest/random8m-2    	      14	  25773343 ns/op	 325.48 MB/s	   23272 B/op	     254 allocs/op
+BenchmarkLR1RepeatIngest/source8m-2    	      10	  29917593 ns/op	 280.39 MB/s	   20200 B/op	     206 allocs/op
+PASS
+# round=3 lane=paired
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkLR1Chunker/random8m-2         	      60	   4895563 ns/op	1713.51 MB/s	    8870 B/op	       2 allocs/op
+BenchmarkLR1Chunker/source8m-2         	      62	   4724025 ns/op	1775.73 MB/s	     132 B/op	       2 allocs/op
+BenchmarkLR1Chunker/zeros8m-2          	      63	   4642634 ns/op	1806.86 MB/s	     132 B/op	       2 allocs/op
+BenchmarkLR1Chunker/tiny4k-2           	 1000000	       258.2 ns/op	15861.11 MB/s	     129 B/op	       2 allocs/op
+BenchmarkLR1RepeatIngest/random8m-2    	      14	  25653647 ns/op	 326.99 MB/s	   23272 B/op	     254 allocs/op
+BenchmarkLR1RepeatIngest/source8m-2    	       9	  30170961 ns/op	 278.04 MB/s	   20200 B/op	     206 allocs/op
+PASS
+# round=4 lane=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkLR1Chunker/random8m-2         	      51	   5664774 ns/op	1480.84 MB/s	   10413 B/op	       2 allocs/op
+BenchmarkLR1Chunker/source8m-2         	      44	   7764416 ns/op	1080.39 MB/s	   12050 B/op	       2 allocs/op
+BenchmarkLR1Chunker/zeros8m-2          	      33	   8250783 ns/op	1016.70 MB/s	   16024 B/op	       2 allocs/op
+BenchmarkLR1Chunker/tiny4k-2           	 1000000	       289.5 ns/op	14147.90 MB/s	     129 B/op	       2 allocs/op
+BenchmarkLR1RepeatIngest/random8m-2    	      14	  20642586 ns/op	 406.37 MB/s	   23272 B/op	     254 allocs/op
+BenchmarkLR1RepeatIngest/source8m-2    	      15	  22559216 ns/op	 371.85 MB/s	   20200 B/op	     206 allocs/op
+PASS
+# round=4 lane=paired
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkLR1Chunker/random8m-2         	      42	   5970056 ns/op	1405.11 MB/s	   12617 B/op	       2 allocs/op
+BenchmarkLR1Chunker/source8m-2         	      58	   4490985 ns/op	1867.88 MB/s	     132 B/op	       2 allocs/op
+BenchmarkLR1Chunker/zeros8m-2          	      31	   8651278 ns/op	 969.64 MB/s	   17049 B/op	       2 allocs/op
+BenchmarkLR1Chunker/tiny4k-2           	 1641300	       157.5 ns/op	26001.37 MB/s	     128 B/op	       2 allocs/op
+BenchmarkLR1RepeatIngest/random8m-2    	      14	  18856017 ns/op	 444.88 MB/s	   23272 B/op	     254 allocs/op
+BenchmarkLR1RepeatIngest/source8m-2    	      16	  17701242 ns/op	 473.90 MB/s	   20200 B/op	     206 allocs/op
+PASS
+# round=4 lane=grouped
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkLR1Chunker/random8m-2         	      39	   6704710 ns/op	1251.15 MB/s	   13578 B/op	       2 allocs/op
+BenchmarkLR1Chunker/source8m-2         	      42	   6871782 ns/op	1220.73 MB/s	     134 B/op	       2 allocs/op
+BenchmarkLR1Chunker/zeros8m-2          	      33	   8353571 ns/op	1004.19 MB/s	   16024 B/op	       2 allocs/op
+BenchmarkLR1Chunker/tiny4k-2           	 1855383	       161.5 ns/op	25365.76 MB/s	     129 B/op	       2 allocs/op
+BenchmarkLR1RepeatIngest/random8m-2    	      14	  30389069 ns/op	 276.04 MB/s	   23272 B/op	     254 allocs/op
+BenchmarkLR1RepeatIngest/source8m-2    	      13	  19444218 ns/op	 431.42 MB/s	   20200 B/op	     206 allocs/op
+PASS
+# round=5 lane=paired
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkLR1Chunker/random8m-2         	      28	  10262389 ns/op	 817.41 MB/s	   18862 B/op	       2 allocs/op
+BenchmarkLR1Chunker/source8m-2         	      21	  12517224 ns/op	 670.17 MB/s	     141 B/op	       2 allocs/op
+BenchmarkLR1Chunker/zeros8m-2          	      54	   5138810 ns/op	1632.40 MB/s	    9842 B/op	       2 allocs/op
+BenchmarkLR1Chunker/tiny4k-2           	 2037057	       147.5 ns/op	27768.36 MB/s	     128 B/op	       2 allocs/op
+BenchmarkLR1RepeatIngest/random8m-2    	      16	  18783076 ns/op	 446.60 MB/s	   23272 B/op	     254 allocs/op
+BenchmarkLR1RepeatIngest/source8m-2    	       9	  30153017 ns/op	 278.20 MB/s	   20200 B/op	     206 allocs/op
+PASS
+# round=5 lane=grouped
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkLR1Chunker/random8m-2         	      44	  11487505 ns/op	 730.24 MB/s	   12050 B/op	       2 allocs/op
+BenchmarkLR1Chunker/source8m-2         	      43	   6607708 ns/op	1269.52 MB/s	     134 B/op	       2 allocs/op
+BenchmarkLR1Chunker/zeros8m-2          	      32	   9518287 ns/op	 881.31 MB/s	     136 B/op	       2 allocs/op
+BenchmarkLR1Chunker/tiny4k-2           	 1000000	       286.4 ns/op	14302.98 MB/s	     129 B/op	       2 allocs/op
+BenchmarkLR1RepeatIngest/random8m-2    	      13	  27244839 ns/op	 307.90 MB/s	   23272 B/op	     254 allocs/op
+BenchmarkLR1RepeatIngest/source8m-2    	       8	  33433910 ns/op	 250.90 MB/s	   20200 B/op	     206 allocs/op
+PASS
+# round=5 lane=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkLR1Chunker/random8m-2         	      43	   6453752 ns/op	1299.80 MB/s	   12327 B/op	       2 allocs/op
+BenchmarkLR1Chunker/source8m-2         	      49	   6017153 ns/op	1394.12 MB/s	     133 B/op	       2 allocs/op
+BenchmarkLR1Chunker/zeros8m-2          	      38	   8044526 ns/op	1042.77 MB/s	   13933 B/op	       2 allocs/op
+BenchmarkLR1Chunker/tiny4k-2           	 1784377	       144.0 ns/op	28437.92 MB/s	     128 B/op	       2 allocs/op
+BenchmarkLR1RepeatIngest/random8m-2    	      10	  29443664 ns/op	 284.90 MB/s	   23272 B/op	     254 allocs/op
+BenchmarkLR1RepeatIngest/source8m-2    	      14	  21415455 ns/op	 391.71 MB/s	   20200 B/op	     206 allocs/op
+PASS
+# round=6 lane=grouped
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkLR1Chunker/random8m-2         	      33	   9166104 ns/op	 915.18 MB/s	   16024 B/op	       2 allocs/op
+BenchmarkLR1Chunker/source8m-2         	      45	   6504965 ns/op	1289.57 MB/s	   11785 B/op	       2 allocs/op
+BenchmarkLR1Chunker/zeros8m-2          	      30	   8848774 ns/op	 948.00 MB/s	   17613 B/op	       2 allocs/op
+BenchmarkLR1Chunker/tiny4k-2           	 1351797	       216.2 ns/op	18948.92 MB/s	     128 B/op	       2 allocs/op
+BenchmarkLR1RepeatIngest/random8m-2    	       9	  30091072 ns/op	 278.77 MB/s	   23272 B/op	     254 allocs/op
+BenchmarkLR1RepeatIngest/source8m-2    	      14	  19765698 ns/op	 424.40 MB/s	   20200 B/op	     206 allocs/op
+PASS
+# round=6 lane=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkLR1Chunker/random8m-2         	      51	   5590618 ns/op	1500.48 MB/s	   10413 B/op	       2 allocs/op
+BenchmarkLR1Chunker/source8m-2         	      40	   6767964 ns/op	1239.46 MB/s	     135 B/op	       2 allocs/op
+BenchmarkLR1Chunker/zeros8m-2          	      44	   6627562 ns/op	1265.72 MB/s	   12050 B/op	       2 allocs/op
+BenchmarkLR1Chunker/tiny4k-2           	 1643850	       162.0 ns/op	25279.98 MB/s	     128 B/op	       2 allocs/op
+BenchmarkLR1RepeatIngest/random8m-2    	      15	  19110742 ns/op	 438.95 MB/s	   23272 B/op	     254 allocs/op
+BenchmarkLR1RepeatIngest/source8m-2    	      14	  18908364 ns/op	 443.65 MB/s	   20200 B/op	     206 allocs/op
+PASS
+# round=6 lane=paired
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkLR1Chunker/random8m-2         	      64	   4635269 ns/op	1809.73 MB/s	    8324 B/op	       2 allocs/op
+BenchmarkLR1Chunker/source8m-2         	      66	   4470349 ns/op	1876.50 MB/s	    8076 B/op	       2 allocs/op
+BenchmarkLR1Chunker/zeros8m-2          	      63	   4788110 ns/op	1751.97 MB/s	    8454 B/op	       2 allocs/op
+BenchmarkLR1Chunker/tiny4k-2           	 1951798	       133.9 ns/op	30586.92 MB/s	     128 B/op	       2 allocs/op
+BenchmarkLR1RepeatIngest/random8m-2    	      16	  17113101 ns/op	 490.19 MB/s	   23272 B/op	     254 allocs/op
+BenchmarkLR1RepeatIngest/source8m-2    	      16	  19074979 ns/op	 439.77 MB/s	   20200 B/op	     206 allocs/op
+PASS

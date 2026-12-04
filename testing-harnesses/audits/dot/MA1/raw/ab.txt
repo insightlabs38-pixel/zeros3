@@ -1,0 +1,228 @@
+# variant=path round=1 lane=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkMA1Path-2   	  869980	       403.1 ns/op	     240 B/op	       3 allocs/op
+BenchmarkMA1CAS/loose-hit-2         	  102421	      3050 ns/op	    1048 B/op	       9 allocs/op
+BenchmarkMA1CAS/same-shard-miss-2   	  108686	      2830 ns/op	     640 B/op	       6 allocs/op
+PASS
+# variant=path round=1 lane=path
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkMA1Path-2   	  995082	       358.7 ns/op	     192 B/op	       2 allocs/op
+BenchmarkMA1CAS/loose-hit-2         	  111590	      3134 ns/op	    1000 B/op	       8 allocs/op
+BenchmarkMA1CAS/same-shard-miss-2   	  143204	      2739 ns/op	     592 B/op	       5 allocs/op
+PASS
+# variant=path round=2 lane=path
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkMA1Path-2   	  870784	       366.8 ns/op	     192 B/op	       2 allocs/op
+BenchmarkMA1CAS/loose-hit-2         	  105171	      3087 ns/op	    1000 B/op	       8 allocs/op
+BenchmarkMA1CAS/same-shard-miss-2   	  140416	      2261 ns/op	     592 B/op	       5 allocs/op
+PASS
+# variant=path round=2 lane=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkMA1Path-2   	  753259	       459.6 ns/op	     240 B/op	       3 allocs/op
+BenchmarkMA1CAS/loose-hit-2         	  104967	      2988 ns/op	    1048 B/op	       9 allocs/op
+BenchmarkMA1CAS/same-shard-miss-2   	  155449	      2808 ns/op	     640 B/op	       6 allocs/op
+PASS
+# variant=path round=3 lane=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkMA1Path-2   	  780174	       429.1 ns/op	     240 B/op	       3 allocs/op
+BenchmarkMA1CAS/loose-hit-2         	  100980	      3250 ns/op	    1048 B/op	       9 allocs/op
+BenchmarkMA1CAS/same-shard-miss-2   	  170250	      2300 ns/op	     640 B/op	       6 allocs/op
+PASS
+# variant=path round=3 lane=path
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkMA1Path-2   	 1023612	       350.5 ns/op	     192 B/op	       2 allocs/op
+BenchmarkMA1CAS/loose-hit-2         	  107936	      3749 ns/op	    1000 B/op	       8 allocs/op
+BenchmarkMA1CAS/same-shard-miss-2   	  147657	      2483 ns/op	     592 B/op	       5 allocs/op
+PASS
+# variant=path round=4 lane=path
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkMA1Path-2   	 1087485	       327.3 ns/op	     192 B/op	       2 allocs/op
+BenchmarkMA1CAS/loose-hit-2         	  111416	      3362 ns/op	    1000 B/op	       8 allocs/op
+BenchmarkMA1CAS/same-shard-miss-2   	  160557	      2258 ns/op	     592 B/op	       5 allocs/op
+PASS
+# variant=path round=4 lane=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkMA1Path-2   	  928192	       382.2 ns/op	     240 B/op	       3 allocs/op
+BenchmarkMA1CAS/loose-hit-2         	  104638	      3397 ns/op	    1048 B/op	       9 allocs/op
+BenchmarkMA1CAS/same-shard-miss-2   	  146649	      2229 ns/op	     640 B/op	       6 allocs/op
+PASS
+# variant=path round=5 lane=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkMA1Path-2   	  854734	       434.6 ns/op	     240 B/op	       3 allocs/op
+BenchmarkMA1CAS/loose-hit-2         	  115668	      3165 ns/op	    1048 B/op	       9 allocs/op
+BenchmarkMA1CAS/same-shard-miss-2   	  141654	      2294 ns/op	     640 B/op	       6 allocs/op
+PASS
+# variant=path round=5 lane=path
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkMA1Path-2   	  722763	       454.4 ns/op	     192 B/op	       2 allocs/op
+BenchmarkMA1CAS/loose-hit-2         	  106420	      3101 ns/op	    1000 B/op	       8 allocs/op
+BenchmarkMA1CAS/same-shard-miss-2   	  144255	      2248 ns/op	     592 B/op	       5 allocs/op
+PASS
+# variant=path round=6 lane=path
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkMA1Path-2   	  936073	       329.6 ns/op	     192 B/op	       2 allocs/op
+BenchmarkMA1CAS/loose-hit-2         	  104623	      2936 ns/op	    1000 B/op	       8 allocs/op
+BenchmarkMA1CAS/same-shard-miss-2   	  152212	      2333 ns/op	     592 B/op	       5 allocs/op
+PASS
+# variant=path round=6 lane=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkMA1Path-2   	  778929	       473.9 ns/op	     240 B/op	       3 allocs/op
+BenchmarkMA1CAS/loose-hit-2         	  105514	      2915 ns/op	    1048 B/op	       9 allocs/op
+BenchmarkMA1CAS/same-shard-miss-2   	  145210	      2489 ns/op	     640 B/op	       6 allocs/op
+PASS
+# variant=decode round=1 lane=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkMA1Decode-2     	 5599144	        66.49 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1Manifest/1-2 	  623251	       564.6 ns/op	     536 B/op	       5 allocs/op
+BenchmarkMA1Manifest/64-2         	   48690	      6852 ns/op	    4920 B/op	      68 allocs/op
+BenchmarkMA1Manifest/1024-2       	    3991	    112876 ns/op	   73912 B/op	    1028 allocs/op
+PASS
+# variant=decode round=1 lane=decode
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkMA1Decode-2     	 8765689	        40.99 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1Manifest/1-2 	  666686	       526.1 ns/op	     472 B/op	       3 allocs/op
+BenchmarkMA1Manifest/64-2         	   62655	      5668 ns/op	    2840 B/op	       3 allocs/op
+BenchmarkMA1Manifest/1024-2       	    4500	     80373 ns/op	   41112 B/op	       3 allocs/op
+PASS
+# variant=decode round=2 lane=decode
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkMA1Decode-2     	 8853556	        40.78 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1Manifest/1-2 	  657166	       558.6 ns/op	     472 B/op	       3 allocs/op
+BenchmarkMA1Manifest/64-2         	   60694	      5687 ns/op	    2840 B/op	       3 allocs/op
+BenchmarkMA1Manifest/1024-2       	    4369	     80892 ns/op	   41113 B/op	       3 allocs/op
+PASS
+# variant=decode round=2 lane=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkMA1Decode-2     	 5728540	        60.92 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1Manifest/1-2 	  518427	       643.2 ns/op	     536 B/op	       5 allocs/op
+BenchmarkMA1Manifest/64-2         	   52527	      7063 ns/op	    4920 B/op	      68 allocs/op
+BenchmarkMA1Manifest/1024-2       	    3438	    104246 ns/op	   73912 B/op	    1028 allocs/op
+PASS
+# variant=decode round=3 lane=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkMA1Decode-2     	 5630578	        63.22 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1Manifest/1-2 	  544928	       602.6 ns/op	     536 B/op	       5 allocs/op
+BenchmarkMA1Manifest/64-2         	   50517	      7564 ns/op	    4920 B/op	      68 allocs/op
+BenchmarkMA1Manifest/1024-2       	    3913	    118790 ns/op	   73912 B/op	    1028 allocs/op
+PASS
+# variant=decode round=3 lane=decode
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkMA1Decode-2     	 9122816	        37.27 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1Manifest/1-2 	  528259	       703.0 ns/op	     472 B/op	       3 allocs/op
+BenchmarkMA1Manifest/64-2         	   60399	      5454 ns/op	    2840 B/op	       3 allocs/op
+BenchmarkMA1Manifest/1024-2       	    4228	     87230 ns/op	   41112 B/op	       3 allocs/op
+PASS
+# variant=decode round=4 lane=decode
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkMA1Decode-2     	 9146950	        41.43 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1Manifest/1-2 	  677152	       528.2 ns/op	     472 B/op	       3 allocs/op
+BenchmarkMA1Manifest/64-2         	   61976	      5937 ns/op	    2840 B/op	       3 allocs/op
+BenchmarkMA1Manifest/1024-2       	    4209	     81938 ns/op	   41112 B/op	       3 allocs/op
+PASS
+# variant=decode round=4 lane=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkMA1Decode-2     	 5391837	        63.26 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1Manifest/1-2 	  626250	       618.7 ns/op	     536 B/op	       5 allocs/op
+BenchmarkMA1Manifest/64-2         	   52134	      7211 ns/op	    4920 B/op	      68 allocs/op
+BenchmarkMA1Manifest/1024-2       	    3289	    102175 ns/op	   73912 B/op	    1028 allocs/op
+PASS
+# variant=decode round=5 lane=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkMA1Decode-2     	 5185904	        65.89 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1Manifest/1-2 	  562429	       577.9 ns/op	     536 B/op	       5 allocs/op
+BenchmarkMA1Manifest/64-2         	   53186	      6825 ns/op	    4920 B/op	      68 allocs/op
+BenchmarkMA1Manifest/1024-2       	    3542	    100217 ns/op	   73912 B/op	    1028 allocs/op
+PASS
+# variant=decode round=5 lane=decode
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkMA1Decode-2     	 9818076	        36.30 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1Manifest/1-2 	  697423	       513.7 ns/op	     472 B/op	       3 allocs/op
+BenchmarkMA1Manifest/64-2         	   55453	      5643 ns/op	    2840 B/op	       3 allocs/op
+BenchmarkMA1Manifest/1024-2       	    4826	     78641 ns/op	   41112 B/op	       3 allocs/op
+PASS
+# variant=decode round=6 lane=decode
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkMA1Decode-2     	10060738	        36.23 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1Manifest/1-2 	  700386	       508.5 ns/op	     472 B/op	       3 allocs/op
+BenchmarkMA1Manifest/64-2         	   67912	      5319 ns/op	    2840 B/op	       3 allocs/op
+BenchmarkMA1Manifest/1024-2       	    3816	     85054 ns/op	   41112 B/op	       3 allocs/op
+PASS
+# variant=decode round=6 lane=base
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkMA1Decode-2     	 5855619	        62.46 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1Manifest/1-2 	  629584	       581.4 ns/op	     536 B/op	       5 allocs/op
+BenchmarkMA1Manifest/64-2         	   50346	      7077 ns/op	    4920 B/op	      68 allocs/op
+BenchmarkMA1Manifest/1024-2       	    3585	    100141 ns/op	   73912 B/op	    1028 allocs/op
+PASS

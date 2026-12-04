@@ -1,0 +1,15 @@
+variant	lane	benchmark	n	median_ns	min_ns	max_ns	bytes_per_op	allocs_per_op
+decode	base	BenchmarkMA1Decode-2	6	63.239999999999995	60.92	66.49	32	1
+decode	base	BenchmarkMA1Manifest/1-2	6	592.0	564.6	643.2	536	5
+decode	base	BenchmarkMA1Manifest/1024-2	6	103210.5	100141.0	118790.0	73912	1028
+decode	base	BenchmarkMA1Manifest/64-2	6	7070.0	6825.0	7564.0	4920	68
+decode	decode	BenchmarkMA1Decode-2	6	39.025000000000006	36.23	41.43	0	0
+decode	decode	BenchmarkMA1Manifest/1-2	6	527.1500000000001	508.5	703.0	472	3
+decode	decode	BenchmarkMA1Manifest/1024-2	6	81415.0	78641.0	87230.0	41112	3
+decode	decode	BenchmarkMA1Manifest/64-2	6	5655.5	5319.0	5937.0	2840	3
+path	base	BenchmarkMA1CAS/loose-hit-2	6	3107.5	2915.0	3397.0	1048	9
+path	base	BenchmarkMA1CAS/same-shard-miss-2	6	2394.5	2229.0	2830.0	640	6
+path	base	BenchmarkMA1Path-2	6	431.85	382.2	473.9	240	3
+path	path	BenchmarkMA1CAS/loose-hit-2	6	3117.5	2936.0	3749.0	1000	8
+path	path	BenchmarkMA1CAS/same-shard-miss-2	6	2297.0	2248.0	2739.0	592	5
+path	path	BenchmarkMA1Path-2	6	354.6	327.3	454.4	192	2

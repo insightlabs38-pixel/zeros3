@@ -1,0 +1,57 @@
+diff --git a/zeros3.go b/zeros3.go
+index 20a5b25..035d3a4 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -644,26 +644,36 @@ func findCDCBoundary(data []byte, eof bool) int {
+ // first byte after which hash&mask == 0. With no cut it returns -(end+1) and
+ // the final hash. Four bytes per step keep the rare-hit test off the
+ // dependency chain; a hit inside a step is located byte by byte.
++var lr1ShiftedGear = func() (out [256]uint64) {
++	for i, v := range gearTable {
++		out[i] = v << 1
++	}
++	return out
++}()
++
+ func cdcScan(d []byte, i, end int, hash uint64, mask uint64) (int, uint64) {
+-	for ; i+4 <= end; i += 4 {
+-		b := d[i : i+4 : i+4]
+-		h0 := (hash << 1) + gearTable[b[0]]
+-		h1 := (h0 << 1) + gearTable[b[1]]
+-		h2 := (h1 << 1) + gearTable[b[2]]
+-		h3 := (h2 << 1) + gearTable[b[3]]
+-		if h0&mask == 0 {
+-			return i, h0
+-		}
+-		if h1&mask == 0 {
+-			return i + 1, h1
++	// CDC v1 uses low masks. Keep the full-word behavior of this helper
++	// if another caller ever introduces a mask with the high bit set.
++	if mask>>63 != 0 {
++		for ; i < end; i++ {
++			hash = (hash << 1) + gearTable[d[i]]
++			if hash&mask == 0 {
++				return i, hash
++			}
+ 		}
+-		if h2&mask == 0 {
+-			return i + 2, h2
++		return -(end + 1), hash
++	}
++	wideMask := mask << 1
++	for ; i+2 <= end; i += 2 {
++		b := d[i : i+2 : i+2]
++		p := (hash << 2) + lr1ShiftedGear[b[0]]
++		if p&wideMask == 0 {
++			return i, (hash << 1) + gearTable[b[0]]
+ 		}
+-		if h3&mask == 0 {
+-			return i + 3, h3
++		hash = p + gearTable[b[1]]
++		if hash&mask == 0 {
++			return i + 1, hash
+ 		}
+-		hash = h3
+ 	}
+ 	for ; i < end; i++ {
+ 		hash = (hash << 1) + gearTable[d[i]]

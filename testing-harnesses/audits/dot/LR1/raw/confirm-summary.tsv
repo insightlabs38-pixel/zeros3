@@ -1,0 +1,11 @@
+lane	benchmark	n	median_ns	min_ns	max_ns	median_MBps	median_bytes	median_allocs	median_paired_ns_ratio
+base	BenchmarkLR1Chunker/random8m	8	9158122.5	6296216.0	16841113.0	917.0799999999999	7859.5	2.0	1.0000
+base	BenchmarkLR1Chunker/source8m	8	9299558.0	6640515.0	11427846.0	902.2950000000001	130.0	2.0	1.0000
+base	BenchmarkLR1Chunker/zeros8m	8	9424602.0	6931498.0	12273763.0	890.325	130.0	2.0	1.0000
+base	BenchmarkLR1RepeatIngest/random8m	8	31102879.5	20983246.0	82235392.0	270.405	23272.0	254.0	1.0000
+base	BenchmarkLR1RepeatIngest/source8m	8	29762053.5	21344614.0	83960963.0	281.875	20200.0	206.0	1.0000
+paired-final	BenchmarkLR1Chunker/random8m	8	7606342.5	5023443.0	10679904.0	1102.9299999999998	6094.0	2.0	0.7865
+paired-final	BenchmarkLR1Chunker/source8m	8	8650071.5	5641359.0	17300407.0	991.01	130.5	2.0	1.0925
+paired-final	BenchmarkLR1Chunker/zeros8m	8	7508787.0	5190559.0	18830158.0	1117.4	129.0	2.0	1.0404
+paired-final	BenchmarkLR1RepeatIngest/random8m	8	30553593.5	20441815.0	53549544.0	275.645	23272.0	254.0	0.9402
+paired-final	BenchmarkLR1RepeatIngest/source8m	8	31440446.0	20820839.0	50139565.0	267.89	20200.0	206.0	0.9723

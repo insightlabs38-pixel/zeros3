@@ -1,0 +1,56 @@
+=== base: source repeat ingest; single 2s profile ===
+File: lr1-base.test
+Build ID: 9cd7eeed00cfdc9c7a31042086389c46b1b9a74f
+Type: cpu
+Time: omitted
+Duration: 3.37s, Total samples = 3.30s (97.99%)
+Showing nodes accounting for 3.25s, 98.48% of 3.30s total
+Dropped 65 nodes (cum <= 0.02s)
+Showing top 18 nodes out of 27
+      flat  flat%   sum%        cum   cum%
+     1.98s 60.00% 60.00%      1.98s 60.00%  crypto/internal/fips140/sha256.blockSHANI
+     0.82s 24.85% 84.85%      0.87s 26.36%  zeros3.cdcScan
+     0.28s  8.48% 93.33%      0.28s  8.48%  runtime.memmove
+     0.06s  1.82% 95.15%      0.09s  2.73%  zeros3.lr1Random
+     0.05s  1.52% 96.67%      0.05s  1.52%  runtime.asyncPreempt
+     0.03s  0.91% 97.58%      0.03s  0.91%  internal/runtime/syscall/linux.Syscall6
+     0.01s   0.3% 97.88%      0.02s  0.61%  math/rand/v2.(*PCG).Uint64
+     0.01s   0.3% 98.18%      0.03s  0.91%  math/rand/v2.(*Rand).Uint32 (inline)
+     0.01s   0.3% 98.48%      3.09s 93.64%  zeros3.(*Store).ingestStream
+         0     0% 98.48%      0.19s  5.76%  bytes.(*Reader).Read
+         0     0% 98.48%      0.07s  2.12%  bytes.Repeat
+         0     0% 98.48%      1.98s 60.00%  crypto/internal/fips140/sha256.(*Digest).Write
+         0     0% 98.48%      1.98s 60.00%  crypto/internal/fips140/sha256.block
+         0     0% 98.48%      0.93s 28.18%  crypto/sha256.Sum256
+         0     0% 98.48%      0.02s  0.61%  internal/poll.ignoringEINTRIO (inline)
+         0     0% 98.48%      0.02s  0.61%  runtime.growslice
+         0     0% 98.48%      0.02s  0.61%  runtime.mallocgc
+         0     0% 98.48%      0.03s  0.91%  syscall.RawSyscall6
+=== paired-final: source repeat ingest; single 2s profile ===
+File: lr1-paired-final.test
+Build ID: feead74fbcd40b8e744f36a5243afb9070b789de
+Type: cpu
+Time: omitted
+Duration: 3.44s, Total samples = 3.40s (98.73%)
+Showing nodes accounting for 3.34s, 98.24% of 3.40s total
+Dropped 68 nodes (cum <= 0.02s)
+Showing top 18 nodes out of 47
+      flat  flat%   sum%        cum   cum%
+     2.30s 67.65% 67.65%      2.30s 67.65%  crypto/internal/fips140/sha256.blockSHANI
+     0.77s 22.65% 90.29%      0.79s 23.24%  zeros3.cdcScan
+     0.18s  5.29% 95.59%      0.18s  5.29%  runtime.memmove
+     0.04s  1.18% 96.76%      0.04s  1.18%  internal/runtime/syscall/linux.Syscall6
+     0.02s  0.59% 97.35%      0.02s  0.59%  runtime.asyncPreempt
+     0.01s  0.29% 97.65%      0.02s  0.59%  math/rand/v2.(*Rand).Uint32 (inline)
+     0.01s  0.29% 97.94%      0.02s  0.59%  runtime.(*mheap).allocSpan
+     0.01s  0.29% 98.24%      0.03s  0.88%  zeros3.lr1Random
+         0     0% 98.24%      0.09s  2.65%  bytes.(*Reader).Read
+         0     0% 98.24%      0.03s  0.88%  bytes.Repeat
+         0     0% 98.24%      2.30s 67.65%  crypto/internal/fips140/sha256.(*Digest).Write
+         0     0% 98.24%      2.30s 67.65%  crypto/internal/fips140/sha256.block
+         0     0% 98.24%      1.14s 33.53%  crypto/sha256.Sum256
+         0     0% 98.24%      0.03s  0.88%  encoding/hex.EncodeToString
+         0     0% 98.24%      0.02s  0.59%  internal/poll.ignoringEINTRIO
+         0     0% 98.24%      0.03s  0.88%  runtime.(*mcache).nextFree
+         0     0% 98.24%      0.03s  0.88%  runtime.(*mcache).refill
+         0     0% 98.24%      0.03s  0.88%  runtime.(*mcentral).cacheSpan

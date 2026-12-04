@@ -1,0 +1,22 @@
+diff --git a/zeros3.go b/zeros3.go
+index 20a5b25..0266abc 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -784,8 +784,15 @@ func (c *cdcChunker) next() ([]byte, error) {
+ // digest -- not any caller-supplied name -- is the only thing that
+ // determines this path.
+ func (s *Store) chunkPath(sum [32]byte) string {
+-	h := hex.EncodeToString(sum[:])
+-	return filepath.Join(s.root, "chunks", h[0:2], h[2:4], h)
++	// Encode once into the final relative layout. Join still applies exactly
++	// the usual cleaning of the store root and the native separators.
++	var tail [13 + sha256.Size*2]byte
++	copy(tail[:6], "chunks")
++	tail[6], tail[9], tail[12] = filepath.Separator, filepath.Separator, filepath.Separator
++	hex.Encode(tail[13:], sum[:])
++	copy(tail[7:9], tail[13:15])
++	copy(tail[10:12], tail[15:17])
++	return filepath.Join(s.root, string(tail[:]))
+ }
+ 
+ // CAS publication barrier. A loose chunk becomes visible to casStat, casRead
