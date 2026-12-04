@@ -1,0 +1,221 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -35234,6 +35234,14 @@
+ const optSchedFamilies = 1024
+ 
+ type optSched struct {
++	// Local research arms, selected independently for each scheduler.
++	lr10Mode  uint8
++	lr10Valid bool
++	lr10Min   lr10Deadline
++	lr10MinOK bool
++	lr10Heap  []lr10Deadline
++	lr10Index map[optScope]int
++
+ 	pol      OptimizePolicy // the optimizer policy of every slice (Apply set)
+ 	settle   time.Duration
+ 	maxDelay time.Duration
+@@ -35340,6 +35348,9 @@
+ 		defer q.wake()
+ 	}
+ 	f.last, f.bytes = now, f.bytes+n
++	if q.lr10Mode != 0 && q.lr10Valid {
++		q.lr10Note(sc, f.dueAt(q.settle, q.maxDelay))
++	}
+ 	if q.running {
+ 		if f.since.IsZero() {
+ 			f.since = now
+@@ -35355,6 +35366,7 @@
+ 		q.all = mergeOptFamily(q.all, f)
+ 	}
+ 	clear(q.fams)
++	q.lr10Invalidate()
+ }
+ 
+ func mergeOptFamily(a, f *optFamily) *optFamily {
+@@ -35377,9 +35389,8 @@
+ }
+ 
+ // nextDue is when the next slice may start, if anything is pending.
+-func (q *optSched) nextDue() (time.Time, bool) {
+-	q.mu.Lock()
+-	defer q.mu.Unlock()
++
++func (q *optSched) lr10NativeAgenda() (time.Time, bool) {
+ 	var at time.Time
+ 	found := false
+ 	consider := func(f *optFamily) {
+@@ -35397,7 +35408,162 @@
+ 		at = q.notBefore
+ 	}
+ 	// The runner's timer is real time; a test clock is translated to it.
+-	return time.Now().Add(at.Sub(q.now())), found
++	return at, found
++}
++
++type lr10Deadline struct {
++	scope optScope
++	when  time.Time
++}
++
++func (q *optSched) lr10Invalidate() { q.lr10Valid = false }
++
++// lr10Fix restores a typed, unique-entry deadline heap. Equal deadlines need
++// no ordering rule here: the exact native take() still orders every due family.
++func (q *optSched) lr10Swap(a, b int) {
++	h := q.lr10Heap
++	h[a], h[b] = h[b], h[a]
++	q.lr10Index[h[a].scope] = a
++	q.lr10Index[h[b].scope] = b
++}
++func (q *optSched) lr10Down(i int) {
++	h := q.lr10Heap
++	for {
++		j := i*2 + 1
++		if j >= len(h) {
++			break
++		}
++		if j+1 < len(h) && h[j+1].when.Before(h[j].when) {
++			j++
++		}
++		if !h[j].when.Before(h[i].when) {
++			break
++		}
++		q.lr10Swap(i, j)
++		i = j
++	}
++}
++func (q *optSched) lr10Fix(i int) {
++	h := q.lr10Heap
++	if i > 0 && h[i].when.Before(h[(i-1)/2].when) {
++		for i > 0 {
++			p := (i - 1) / 2
++			if !h[i].when.Before(h[p].when) {
++				break
++			}
++			q.lr10Swap(i, p)
++			i = p
++		}
++		return
++	}
++	q.lr10Down(i)
++}
++
++// lr10Note is called under q.mu. An invalid table is rebuilt on the next peek.
++func (q *optSched) lr10Note(sc optScope, at time.Time) {
++	if q.lr10Mode == 0 || !q.lr10Valid {
++		return
++	}
++	if q.lr10Mode == 2 {
++		i, ok := q.lr10Index[sc]
++		if !ok {
++			i = len(q.lr10Heap)
++			q.lr10Heap = append(q.lr10Heap, lr10Deadline{sc, at})
++			q.lr10Index[sc] = i
++		} else {
++			if q.lr10Heap[i].when.Equal(at) {
++				return
++			}
++			q.lr10Heap[i].when = at
++		}
++		q.lr10Fix(i)
++		return
++	}
++	if !q.lr10MinOK || at.Before(q.lr10Min.when) {
++		q.lr10Min = lr10Deadline{sc, at}
++		q.lr10MinOK = true
++		return
++	}
++	if q.lr10Mode == 1 && sc == q.lr10Min.scope && at.After(q.lr10Min.when) {
++		q.lr10Invalidate()
++	}
++}
++
++// lr10Due holds q.mu, consumes the same authoritative family timestamps,
++// and leaves native take/finish semantics untouched.
++func (q *optSched) lr10Due(now time.Time) (time.Time, bool) {
++	var at time.Time
++	found := false
++	if q.lr10Mode == 0 {
++		return q.lr10NativeAgenda()
++	} else {
++		if q.lr10Mode == 3 && q.lr10Valid && q.lr10MinOK && !q.lr10Min.when.After(now) {
++			// Allow an earlier speculative peek, but repair it before a
++			// due or overdue return; avoid a timer busy loop.
++			if f := q.fams[q.lr10Min.scope]; f == nil || !f.dueAt(q.settle, q.maxDelay).Equal(q.lr10Min.when) {
++				q.lr10Invalidate()
++			}
++		}
++		if !q.lr10Valid {
++			if q.lr10Mode == 2 {
++				clear(q.lr10Heap)
++				q.lr10Heap = q.lr10Heap[:0]
++				if q.lr10Index == nil {
++					q.lr10Index = make(map[optScope]int, len(q.fams))
++				} else {
++					clear(q.lr10Index)
++				}
++				for sc, f := range q.fams {
++					q.lr10Index[sc] = len(q.lr10Heap)
++					q.lr10Heap = append(q.lr10Heap, lr10Deadline{sc, f.dueAt(q.settle, q.maxDelay)})
++				}
++				for i := len(q.lr10Heap)/2 - 1; i >= 0; i-- {
++					q.lr10Down(i)
++				}
++			} else {
++				q.lr10Min = lr10Deadline{}
++				q.lr10MinOK = false
++				for sc, f := range q.fams {
++					t := f.dueAt(q.settle, q.maxDelay)
++					if !q.lr10MinOK || t.Before(q.lr10Min.when) {
++						q.lr10Min = lr10Deadline{sc, t}
++						q.lr10MinOK = true
++					}
++				}
++			}
++			q.lr10Valid = true
++		}
++		if q.lr10Mode == 2 {
++			if len(q.lr10Heap) > 0 {
++				at, found = q.lr10Heap[0].when, true
++			}
++		} else {
++			at, found = q.lr10Min.when, q.lr10MinOK
++		}
++	}
++	if q.all != nil {
++		t := q.all.dueAt(q.settle, q.maxDelay)
++		if !found || t.Before(at) {
++			at, found = t, true
++		}
++	}
++	if found && at.Before(q.notBefore) {
++		at = q.notBefore
++	}
++	return at, found
++}
++
++func (q *optSched) nextDue() (time.Time, bool) {
++	q.mu.Lock()
++	defer q.mu.Unlock()
++	if q.lr10Mode == 0 {
++		at, found := q.lr10NativeAgenda()
++		return time.Now().Add(at.Sub(q.now())), found
++	}
++	now := q.now()
++	at, found := q.lr10Due(now)
++	// The runner's timer is real time; a test clock is translated to it.
++	return time.Now().Add(at.Sub(now)), found
+ }
+ 
+ // take selects the due work: the whole store when it is due, else every due
+@@ -35464,6 +35630,9 @@
+ 	q.mu.Lock()
+ 	defer q.mu.Unlock()
+ 	q.running = false
++	if out == optConverged || out == optStuck {
++		q.lr10Invalidate()
++	}
+ 	q.st.Slices++
+ 	q.st.Last = rep
+ 	now := q.now()
