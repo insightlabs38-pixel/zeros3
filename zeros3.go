@@ -137,13 +137,13 @@ import (
 //    92522    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
 //    93297    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
 //    94429    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//    95597    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//    96541    Verified decoded-window cache (B9)
-//    98827    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//    100117    Windowed and estimated similarity deltas (extracted dcore)
-//    102149    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//    110229    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//    116501    CLI dispatch, HTTP server/startup, and main
+//    95605    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//    96549    Verified decoded-window cache (B9)
+//    98835    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//    100125    Windowed and estimated similarity deltas (extracted dcore)
+//    102157    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//    110237    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//    116509    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -77423,7 +77423,7 @@ func (s *Store) authLoad(sha [32]byte) (*authRecord, error) {
 		return nil, nil // retired by a tomb
 	}
 	if !known {
-		if data, err = os.ReadFile(s.authPath(sha)); os.IsNotExist(err) && s.auth.ag.last > 0 {
+		if data, err = os.ReadFile(s.authPath(sha)); os.IsNotExist(err) && s.agHasGroups() {
 			// Another process may have moved the record into the log since the lookup.
 			if data, known, err = s.agLoadRecord(sha); err == nil && data == nil {
 				return nil, nil
@@ -94728,6 +94728,14 @@ func (x *agLog) apply(g *agGroup, ents []agEnt) {
 	if !g.sealed {
 		g.ents = append(g.ents, ents...)
 	}
+}
+
+// agHasGroups reports, under the log's lock, whether any group has been indexed (a reload may be resetting it).
+func (s *Store) agHasGroups() bool {
+	x := &s.auth.ag
+	x.mu.RLock()
+	defer x.mu.RUnlock()
+	return x.last > 0
 }
 
 func (x *agLog) reset() {
