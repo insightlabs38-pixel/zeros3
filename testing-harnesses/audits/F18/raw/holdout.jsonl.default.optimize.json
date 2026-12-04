@@ -1,0 +1,501 @@
+{
+  "algorithm": "global",
+  "profile": "mixed",
+  "read_weight": 20,
+  "read_budget": 0,
+  "whole_weight": 1,
+  "whole_budget": 0,
+  "model": {
+    "Fixed": 164,
+    "Node": 209,
+    "Rec": 128,
+    "Byte": 0.0064,
+    "Copy": 0.0004,
+    "RecB": 128,
+    "ByteB": 0.0064,
+    "RawByte": 0.0018,
+    "WRec": 340,
+    "WByte": 0.0018,
+    "WCopy": 0.0064,
+    "Block": 0
+  },
+  "discovery": {
+    "method": "region",
+    "contents": 608,
+    "features": 341341,
+    "index_bytes": 4693659,
+    "extract_seconds": 0.9288609,
+    "rank_seconds": 0.14611713400000007,
+    "verify_seconds": 10.060080207000002,
+    "verified_matches": 640,
+    "singles": 641,
+    "multi_sets": 42,
+    "multi_estimated_gain": 352926,
+    "windowed_second_cover": 0
+  },
+  "nodes": 2931,
+  "live": 2931,
+  "partitions": 2720,
+  "largest_partition": 49,
+  "options": 4757,
+  "components": 11100,
+  "encodes": 2049,
+  "encode_seconds": 48.497165821,
+  "candidate_seconds": 89.523496437,
+  "search_seconds": 4.216027293,
+  "evals": 55570,
+  "cdc_only": {
+    "name": "cdc",
+    "read_weight": 20,
+    "bytes": 54035105,
+    "component_bytes": 54035105,
+    "meta_bytes": 0,
+    "logical_component_bytes": 186471414,
+    "components": 4475,
+    "cold_4k_us": 319.3860370436686,
+    "cold_64k_us": 328.41724136813144,
+    "sparse_us": 323.9016392058999,
+    "whole_us": 794.4262686455136,
+    "records_4k": 1.0012367792562265,
+    "decoded_4k": 4876.902038553395,
+    "max_depth": 0,
+    "mean_depth": 0,
+    "max_fanout": 0,
+    "deltas": 0,
+    "local_deltas": 0,
+    "reps": 0,
+    "pins": 0,
+    "cdc": 2931,
+    "required_nodes": 2931,
+    "write_bytes": 0,
+    "objective": 75350682.48364985,
+    "survivor_bytes": 30040181,
+    "survivors": 2910,
+    "survivor_pinned": 0
+  },
+  "current": {
+    "name": "current",
+    "read_weight": 20,
+    "bytes": 54035105,
+    "component_bytes": 54035105,
+    "meta_bytes": 0,
+    "logical_component_bytes": 186471414,
+    "components": 4475,
+    "cold_4k_us": 319.3860370436686,
+    "cold_64k_us": 328.41724136813144,
+    "sparse_us": 323.9016392058999,
+    "whole_us": 794.4262686455136,
+    "records_4k": 1.0012367792562265,
+    "decoded_4k": 4876.902038553395,
+    "max_depth": 0,
+    "mean_depth": 0,
+    "max_fanout": 0,
+    "deltas": 0,
+    "local_deltas": 0,
+    "reps": 0,
+    "pins": 0,
+    "cdc": 2931,
+    "required_nodes": 2931,
+    "write_bytes": 0,
+    "objective": 75350682.48364985,
+    "survivor_bytes": 30040181,
+    "survivors": 2910,
+    "survivor_pinned": 0
+  },
+  "local": {
+    "name": "local",
+    "read_weight": 20,
+    "bytes": 35158196,
+    "component_bytes": 34969780,
+    "meta_bytes": 188416,
+    "logical_component_bytes": 63467122,
+    "components": 3834,
+    "cold_4k_us": 328.9294236864527,
+    "cold_64k_us": 349.61043077447744,
+    "sparse_us": 339.269927230465,
+    "whole_us": 1363.412648038212,
+    "records_4k": 1.027848857045377,
+    "decoded_4k": 5541.586062777209,
+    "max_depth": 2,
+    "mean_depth": 0.017059024223814397,
+    "max_fanout": 6,
+    "deltas": 34,
+    "local_deltas": 20,
+    "reps": 0,
+    "pins": 12,
+    "cdc": 2885,
+    "required_nodes": 2931,
+    "write_bytes": 5369968,
+    "objective": 59579358.40564985,
+    "survivor_bytes": 29757479,
+    "survivors": 2910,
+    "survivor_pinned": 0
+  },
+  "planned": {
+    "name": "global",
+    "read_weight": 20,
+    "bytes": 35345392,
+    "component_bytes": 35185648,
+    "meta_bytes": 159744,
+    "logical_component_bytes": 77094891,
+    "components": 3830,
+    "cold_4k_us": 324.41109153872145,
+    "cold_64k_us": 337.79465059706354,
+    "sparse_us": 331.10287106789247,
+    "whole_us": 1150.1882633230975,
+    "records_4k": 1.0199164107813032,
+    "decoded_4k": 5072.410610713067,
+    "max_depth": 2,
+    "mean_depth": 0.012282497441146366,
+    "max_fanout": 4,
+    "deltas": 28,
+    "local_deltas": 25,
+    "reps": 0,
+    "pins": 11,
+    "cdc": 2892,
+    "required_nodes": 2931,
+    "write_bytes": 4899950,
+    "objective": 58615839.1017998,
+    "survivor_bytes": 29832186,
+    "survivors": 2910,
+    "survivor_pinned": 0
+  },
+  "changes": [
+    {
+      "sha256": "bec194b9abb10147d3bb77e544d95cf1c7b4f9f42dad00dfc83791909ebf49c7",
+      "key": "npmC/acorn@8.14.0/dist/acorn.js",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "402f6759c744"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "adae02881ece750ce430aa5b250c54e23e0e3d1854c7ff348dfb5eb34daf687a",
+      "key": "npmC/katex@0.16.18/dist/contrib/mhchem.js",
+      "from": "cdc",
+      "to": "delta-local256",
+      "bases": [
+        "1f5492e68752"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "c5d4b68a7921c218ffdcf4d7c17900d783af7b48430513810cb14e791a54abb4",
+      "key": "npmC/katex@0.16.18/dist/contrib/mhchem.mjs",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "adae02881ece"
+      ],
+      "depth": 2,
+      "status": "done"
+    },
+    {
+      "sha256": "5a5bddea834533ace2484f31335ad01085d6e6492b0ff7dc1e185d602fdbd6d0",
+      "key": "npmC/katex@0.16.18/dist/katex.mjs",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "4739a50ea559"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "f28abb01210e28a0b080b71cd003922a42e42415005b3c31d157ac7a6ea04e2b",
+      "key": "npmC/rxjs@7.8.1/dist/bundles/rxjs.umd.js",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "81c407ac7178"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "ad5091dc3281e82bfb04358f17cfcd34edde71119b3ea6918314909fe1968c6c",
+      "key": "npmC/rxjs@7.8.1/dist/bundles/rxjs.umd.js.map",
+      "from": "cdc",
+      "to": "delta",
+      "bases": [
+        "f28abb01210e"
+      ],
+      "depth": 2,
+      "status": "done"
+    },
+    {
+      "sha256": "826b6a0d5b2510fb8c0461f0eb59f46bafc38f4c54f6466654869b92cfa0d3be",
+      "key": "npmC/validator@13.12.0/validator.js",
+      "from": "cdc",
+      "to": "delta-local256",
+      "bases": [
+        "8b7e91fae384"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "3475bbbc19f0117ad3f4eedd03a90a795bf740112ab7a73d39831dd38370393e",
+      "key": "npmC/yup@1.6.1/index.js",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "59cc37a38552"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "5203a6f7493ca5cbaa2959da2fff7b48387fc49a08f8f857c3fb6f86b723b0f6",
+      "key": "bcd-json/data.json",
+      "from": "cdc",
+      "to": "delta-local256",
+      "bases": [
+        "5addbc848bc2"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "67a0ce4fc69ec1ae20819fd592b91a0bf2472c188fb3990f196cebf301eae786",
+      "key": "bcd-json/data.json",
+      "from": "cdc",
+      "to": "delta-local256",
+      "bases": [
+        "5addbc848bc2"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "91f04935df2ce94fa51562e1124e5ffb8e226b28c82f4a705a0e201d780eb220",
+      "key": "bcd-json/data.json",
+      "from": "cdc",
+      "to": "delta-local256",
+      "bases": [
+        "5addbc848bc2"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "827bafee0088cf02cceb828c9f251466261dbfc51ff3fdc4cb96a99d2453a481",
+      "key": "bcd-json/data.json",
+      "from": "cdc",
+      "to": "delta-local256",
+      "bases": [
+        "2e23059831d8"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "9580201922b74d57d515a09ab78431ee1af6ccf09a5a7fa0ef322cacb7f74499",
+      "key": "lcss-node/lightningcss.linux-x64-gnu.node",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "a53366c6ccca"
+      ],
+      "depth": 2,
+      "status": "done"
+    },
+    {
+      "sha256": "a53366c6cccad881d943f7692b1c2012cb4aec5eb1eb908c380522c29f11c135",
+      "key": "lcss-node/lightningcss.linux-x64-gnu.node",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "3e24c7e47b97"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "17f1f5ee2f7a200d70d04ebc4e45e1b23ec69fa3a5cf6dfb1765e6ad67fb0a44",
+      "key": "lcss-node/lightningcss.linux-x64-gnu.node",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "3e24c7e47b97"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "87d3f7da0cd90eb5d6203b30c7c0ee1445a91aedaf5596fe21c0dd0f1905b4a9",
+      "key": "lcss-node/lightningcss.linux-x64-gnu.node",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "dd1d20ca70dd"
+      ],
+      "depth": 2,
+      "status": "done"
+    },
+    {
+      "sha256": "dd1d20ca70ddd538447b19cb8c27a9a9f50f7ac9dc461d0d15a01c51e537b67c",
+      "key": "lcss-node/lightningcss.linux-x64-gnu.node",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "3e24c7e47b97"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "fb17de90208676d4abd169c57bf84fd2005e1ebee40361eaf96a3d1305cf5bd4",
+      "key": "rdom-js/react-dom.development.js",
+      "from": "cdc",
+      "to": "delta",
+      "bases": [
+        "e46a6216a952"
+      ],
+      "depth": 2,
+      "status": "done"
+    },
+    {
+      "sha256": "925326e840eb7ce68c719065000c477ed788e19ae3fd719d6a9bdcd4755f2f1f",
+      "key": "rdom-js/react-dom.development.js",
+      "from": "cdc",
+      "to": "delta",
+      "bases": [
+        "e46a6216a952"
+      ],
+      "depth": 2,
+      "status": "done"
+    },
+    {
+      "sha256": "e46a6216a952dfb7c630d8d8ac999514f9b10a4e21ef88fd7e4508925f362df3",
+      "key": "rdom-js/react-dom.development.js",
+      "from": "cdc",
+      "to": "delta-local256",
+      "bases": [
+        "1459b808bc69"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "d207c49120dff2044707b4940370efa8aad2cbd64962f0ce473b677bcead3ebd",
+      "key": "rdom-js/react-dom.development.js",
+      "from": "cdc",
+      "to": "delta-local256",
+      "bases": [
+        "1459b808bc69"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "9b397c41cf14c3d18bf7e2cd88082bc43ff2ed3f37f3d2968bdc615871ef22b1",
+      "key": "rdom-js/react-dom.development.js",
+      "from": "cdc",
+      "to": "delta-local256",
+      "bases": [
+        "1459b808bc69"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "ab0fe9b1fa3c428126a7235e30c41b69b3dc9976349788a8d6cba8964105f682",
+      "key": "rdom-js/react-dom.development.js",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "1459b808bc69"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "21755031dfd12b4d329ff9923ababc9dca8e61432b1223338cd63dd072326a2d",
+      "key": "vue-js/vue.global.js",
+      "from": "cdc",
+      "to": "delta-local256",
+      "bases": [
+        "fba0605e0270"
+      ],
+      "depth": 2,
+      "status": "done"
+    },
+    {
+      "sha256": "0145b7579fd6a5d182661708f5472c0c2d4b37dc712a052d8a3db6bfbd307ea5",
+      "key": "vue-js/vue.global.js",
+      "from": "cdc",
+      "to": "delta-local256",
+      "bases": [
+        "fba0605e0270"
+      ],
+      "depth": 2,
+      "status": "done"
+    },
+    {
+      "sha256": "fba0605e02708808ef97633e9e25e83784631b31f1b415851831e7356b389e7a",
+      "key": "vue-js/vue.global.js",
+      "from": "cdc",
+      "to": "delta-local256",
+      "bases": [
+        "370d04e6832c"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "d50c7a5c766cb5eb158df2ef64c0b46a3087db9d4e811407a34fddb102aafa20",
+      "key": "vue-js/vue.global.js",
+      "from": "cdc",
+      "to": "delta-local256",
+      "bases": [
+        "370d04e6832c"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "4f5829031d7abd4202c810fbac3e76a4a329941f88171457cfcb7492e1f39cf5",
+      "key": "vue-js/vue.global.js",
+      "from": "cdc",
+      "to": "delta-local256",
+      "bases": [
+        "370d04e6832c"
+      ],
+      "depth": 1,
+      "status": "done"
+    }
+  ],
+  "applied": 28,
+  "bridges": 0,
+  "retired": 0,
+  "failed": 0,
+  "written": 3976890,
+  "apply_seconds": 22.158140876,
+  "heap_mib": 421,
+  "seconds": 116.002952892,
+  "reuse": {
+    "feature_hits": 0,
+    "feature_misses": 608,
+    "shortlist_hits": 0,
+    "shortlist_misses": 245,
+    "estimate_hits": 0,
+    "estimate_misses": 729,
+    "option_hits": 0,
+    "option_misses": 683,
+    "layout_hits": 0,
+    "layout_misses": 0,
+    "settled_partitions": 0,
+    "read_hits": 0,
+    "read_misses": 7678,
+    "written": 1672,
+    "written_bytes": 18724067,
+    "bytes": 24227840,
+    "files": 1672
+  },
+  "work_bytes": 3084645943
+}

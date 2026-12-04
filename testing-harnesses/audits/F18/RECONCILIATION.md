@@ -42,17 +42,20 @@
 Dev workload (154.8 MB logical, 2,502 objects), `authority optimize -apply` at CLI defaults, then gc, repack
 -recompress, compact, gc, verify -deep (raw/engine-dev.jsonl, raw/matrix-gc.jsonl, raw/prof-dev-default.pprof):
 
-| configuration | optimize wall | optimize CPU | peak RSS | plan | store after maintenance |
+| configuration | optimize wall | optimize CPU | peak RSS (MiB) | plan | store after maintenance |
 |---|---:|---:|---:|---|---:|
 | CDC only (no optimize) | - | - | - | - | 67.46 MB |
-| CLI default (GOGC=25, 192 MiB soft limit) | 129 s | 374 CPU-s | 598 MB | 39 changes | 43.78 MB (+25.8 MB plan cache) |
-| GOGC=25, no soft limit | 51 s | 64 CPU-s | 729 MB | identical | 43.78 MB |
-| GOGC=100, no soft limit | 50 s | 54 CPU-s | 1,092 MB | identical | 43.78 MB |
+| CLI default (GOGC=25, 192 MiB soft limit) | 129 s | 374 CPU-s | 584 | 39 changes | 43.78 MB (+25.8 MB plan cache) |
+| GOGC=25, no soft limit | 51 s | 64 CPU-s | 730 | identical | 43.78 MB |
+| GOGC=100, no soft limit | 50 s | 54 CPU-s | 1,092 | identical | 43.78 MB |
 
 Profile of the default run: runtime.gcDrain 226 s and sweeping 34 s of 380 s sampled; the engine's own path is 124 s
 (candidate generation 88 s: trial encodes 55 s, of it payload compression 45 s, matcher 19 s, index builds 8 s;
 apply 30 s: re-encode of the chosen programs 25 s, warm verify 8 s; solver and local search 8 s). The optimizer
 reports a 377 MiB heap, about twice the soft limit, so the collector runs continuously at its CPU cap.
+
+Units: peak RSS is `ru_maxrss` in MiB (earlier checkpoints printed the KiB count as "MB"); heap sizes from pprof and
+gctrace are in MiB as those tools print them ("MB"); store sizes are bytes (MB = 10^6 B).
 
 ## Research questions chosen
 1. **Track A (principal): work-efficient exact representation selection.** H-A: the engine's first-pass optimize CPU

@@ -3,7 +3,7 @@
 - Batch: F18 Unexplored frontier discovery and experimental validation
 - State: **active** (claimed 2026-12-04T02:35Z)
 - Run token: d9d13c0dbb516f65bd0705e147b37552
-- Lease-until: 2026-12-04T04:42:38Z (45 min, renewed at checkpoints; the commit body is authoritative)
+- Lease-until: 2026-12-04T04:51:17Z (45 min, renewed at checkpoints; the commit body is authoritative)
 - Audit branch tip at claim: 16e46e8 (F17 close: LIMITED)
 - Predecessor: F17 closed LIMITED at 16e46e8 (terminal close verified on remote)
 - Primary source pin: 48f26a3 (DF31 close, DF31_EFFECTIVE); tested engine ce93ff3 (no .go/go.mod change between them)
@@ -36,8 +36,8 @@ and queue, close.
   apply 30 s (re-encode of winners 25 s, warm verify 8 s), solver plus local search 8 s. The CLI sets GOGC=25 and a
   192 MiB soft memory limit for offline maintenance while the process grows to ~600 MB resident.
 - 02:53Z: GC matrix (raw/matrix-gc.jsonl; same plan in every lane, 39 changes, planned 41,821,433 B): CLI default
-  374 CPU-s / 129 s wall / 598 MB RSS; GOGC=25 without the soft limit 64 CPU-s / 51 s / 729 MB; GOGC=100 without
-  limit 54 CPU-s / 50 s / 1,092 MB; GOGC=100 with the limit 330 CPU-s (that lane overlapped a test-binary build;
+  374 CPU-s / 129 s wall / 584 MiB RSS; GOGC=25 without the soft limit 64 CPU-s / 51 s / 730 MiB; GOGC=100 without
+  limit 54 CPU-s / 50 s / 1,092 MiB; GOGC=100 with the limit 330 CPU-s (that lane overlapped a test-binary build;
   rerun queued). Final store 43,782,144 B in every lane but one (43,786,240 B: one 4 KiB block, same plan). CDC-only
   maintenance of the same ingest: 67,457,024 B. Planning is ~1.2 cores once the collector stops thrashing.
 - Correction recorded in RECONCILIATION.md: the ~3.4 cores seen in the first run were GC workers.
@@ -111,6 +111,16 @@ and queue, close.
   and all-stubs variants; after restoring the local copy all 6 objects read exactly and verify -deep is clean.
 - 03:57Z: holdout acceptance rules H-1..H-8 frozen in HOLDOUT.md (before any holdout byte was fetched). Research gate
   patch regenerated (patches/F18-research-gate.patch, 369 lines, applies to 48f26a3 and builds).
+
+- 03:58Z: holdout fetched (192,422,021 B, 3,018 objects: vue-js, rdom-js, lcss-node, bcd-json V families, npmC,
+  tgz, rnd, small; registry digests checked; manifest raw/manifest-holdout.tsv) and ingested; code/run_holdout.sh
+  running the frozen lanes. Whole store so far (raw/holdout.jsonl): CDC 56,487,936 B; default 343.6 CPU-s / 116 s /
+  588 MiB vs no limit 59.4 / 45.7 / 733, identical plan (28 changes, 35,345,392 planned bytes) and final 37,666,816 B
+  (H-1 PASS); adaptive patch 63.1 CPU-s / 704 MiB, identical (H-2 PASS); loc32 37,867,520 B (+0.53%: H-3 FAIL on
+  bytes) at 0.60x CPU; gloc 37,851,136 B (+0.49%) at 0.80x (PASS); cand1 and est1 keep 82.2% and 81.1% of the
+  reduction (H-4 holds, higher than dev's 63-69%).
+- 04:08Z: FINDINGS (F18-001..009, holdout fields partly pending), DECISIONS, FRONTIER_INDEX and FRONTIER_QUEUE
+  drafted; F18-006 records the F8-002 recheck (HIGH, still reproduces) and is published at this checkpoint.
 
 ## Decisions made while the owner was away
 - Primary baseline 48f26a3 (DF31 close), newest closed development batch; Q1 (research/next ca15d64) changes only
