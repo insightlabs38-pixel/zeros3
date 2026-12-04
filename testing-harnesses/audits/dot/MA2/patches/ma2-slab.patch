@@ -1,0 +1,53 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..14aca6a 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -3176,26 +3176,38 @@ func scanPackLayout(f io.ReaderAt, size int64, br *bufio.Reader, start func(n ui
+ 		start(count)
+ 	}
+ 	sec := io.NewSectionReader(f, int64(indexOff), int64(indexLen))
+-	if br == nil {
++	if br == nil || br.Size() < packIndexEntrySize {
+ 		br = bufio.NewReaderSize(sec, 256<<10)
+ 	} else {
+ 		br.Reset(sec)
+ 	}
+-	// buf and e escape (the reader and visit see them), so they are made once
+-	// per pack, not once per entry: an open reads every index entry, and a
+-	// per-entry allocation would make the open's peak heap several times the
+-	// locator it builds. visit copies what it keeps.
+-	buf := make([]byte, packIndexEntrySize)
++	// visit copies what it keeps. Reuse the same entry for the whole scan.
+ 	e := new(packEntry)
++	rows := uint64(br.Size() / packIndexEntrySize)
++	var slab []byte
++	var pending int
++	var readErr error
+ 	crc := uint32(0)
+ 	next := uint64(packHeaderSize)
+ 	presetMembers, presetCopies := 0, 0
+ 	var first, last packEntry
+ 	for i := uint64(0); i < count; i++ {
+-		if _, err := io.ReadFull(br, buf); err != nil {
+-			return bodySHA, fmt.Errorf("pack: reading index entry %d: %w", i, err)
+-		}
+-		crc = crc32.Update(crc, packCRC, buf)
++		if len(slab) == 0 && readErr == nil {
++			// Read and checksum whole buffers, not one 52-byte row at a time.
++			// Peek keeps the bytes valid until we finish parsing the slab.
++			br.Discard(pending)
++			slab, readErr = br.Peek(int(min(rows, count-i)) * packIndexEntrySize)
++			pending = len(slab)
++			crc = crc32.Update(crc, packCRC, slab)
++		}
++		if len(slab) < packIndexEntrySize {
++			if len(slab) != 0 && readErr == io.EOF {
++				readErr = io.ErrUnexpectedEOF
++			}
++			return bodySHA, fmt.Errorf("pack: reading index entry %d: %w", i, readErr)
++		}
++		buf := slab[:packIndexEntrySize]
++		slab = slab[packIndexEntrySize:]
+ 		*e = packEntry{}
+ 		copy(e.sha[:], buf[0:32])
+ 		e.off = binary.LittleEndian.Uint64(buf[32:40])

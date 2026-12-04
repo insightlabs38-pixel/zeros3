@@ -1,0 +1,21 @@
+Q1 tested SHA 133703d6d8a8d7c6c6eccf4218b88877ae15ab36; no source/test/validation-script diff to Q1 close.
+PASS git apply --check for independently preserved slab and peek-only patches from clean pinned control.
+PASS actual detached application of slab matches tested source bytes; source SHA256 bf6e6bc0a043ca552c259934f30cdbfa139537f2ae785c8c7e659258ced8650f.
+PASS actual detached application of peek matches tested source bytes; source SHA256 652a779fa11eb2e09aabea16b4530ed26f48d93f14616c10c73101ff013c408d.
+Commands: code/qualify.sh WORK OUT (single focused Q1 runner job); code/ab.sh OUT; see REPRODUCE.md.
+go version go1.27.0 linux/amd64
+PASS standalone build and go vet
+t1run: 1 of 17 selected tests have no recorded cost in WORK/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+t1run normal (subset, non-strict): 17 selected of 2145, 17 fresh, 0 reused: 17 pass; 0 unexpected skips, 0 failing; build 1.9s wall 8.6s (test wall 10s, cpu 9s = 142% of 1 jobs, idle slots 0s, peak rss 62 MiB, scratch 6 MiB) bin=8f2d310a856b id=a78a481d run=20261204T043018Z-788e722ab1e2
+fuzz: elapsed: 0s, gathering baseline coverage: 0/5 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 5/5 completed, now fuzzing with 2 workers
+fuzz: elapsed: 3s, execs: 7134 (2377/sec), new interesting: 64 (total: 69)
+fuzz: elapsed: 6s, execs: 21696 (4854/sec), new interesting: 70 (total: 75)
+fuzz: elapsed: 9s, execs: 36154 (4820/sec), new interesting: 70 (total: 75)
+fuzz: elapsed: 12s, execs: 51350 (5065/sec), new interesting: 71 (total: 76)
+fuzz: elapsed: 15s, execs: 65196 (4615/sec), new interesting: 72 (total: 77)
+fuzz: elapsed: 15s, execs: 65196 (0/sec), new interesting: 72 (total: 77)
+PASS
+ok  	zeros3	15.079s
+1a1c0cac6987dc740f297bcaf07130f0049f16abb56eed3420756bed4dc48251  OUT/ma2-engine
+Exit status: 0. Full root suite, race, source-map regeneration, cold media and live integration not run.

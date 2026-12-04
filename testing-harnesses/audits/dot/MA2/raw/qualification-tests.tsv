@@ -1,0 +1,19 @@
+# t1run t1run-v3 mode=normal scope=subset strict=false run=20261204T043018Z-788e722ab1e2 identity=a78a481db8fedf05220702eb test_binary=8f2d310a856b51eca946e26e15c5ac9ce703823d74e68559d2927b97e2e20dea production_binary=1a1c0cac6987dc740f297bcaf07130f0049f16abb56eed3420756bed4dc48251 git=133703d6d8a8d7c6c6eccf4218b88877ae15ab36 selection=f7daa7156b432d54 exit=0
+# status	test	seconds	attempts	run	skip_rule	skip_reason
+pass	TestDirectPack_BuilderEmitsSpecPackBytes	0.02	1	20261204T043018Z-788e722ab1e2	-	-
+pass	TestDirectPack_RecordOrderFollowsObjectAndRepeatsWriteOnce	0.10	1	20261204T043018Z-788e722ab1e2	-	-
+pass	TestLocator_DifferentialAgainstReferenceMap	0.08	1	20261204T043018Z-788e722ab1e2	-	-
+pass	TestLocator_TableCases	0.00	1	20261204T043018Z-788e722ab1e2	-	-
+pass	TestMA2ScanDifferential	0.03	1	20261204T043018Z-788e722ab1e2	-	-
+pass	TestP1A_PackPublishFailureFailsRequestAndCleansUp	0.04	1	20261204T043018Z-788e722ab1e2	-	-
+pass	TestP1A_StagedPackCorruptionIsCaughtByBackgroundVerify	0.07	1	20261204T043018Z-788e722ab1e2	-	-
+pass	TestP1A_VerifyPackExactEquivalentToFull	5.99	1	20261204T043018Z-788e722ab1e2	-	-
+pass	TestP1A_VerifyPackExactRejectsOtherValidPack	0.01	1	20261204T043018Z-788e722ab1e2	-	-
+pass	TestPackCompression_DeepVerifyDetectsCompressedPayloadCorruption	0.08	1	20261204T043018Z-788e722ab1e2	-	-
+pass	TestPackCompression_InvalidRecordLengthsRejectedAtOpen	0.32	1	20261204T043018Z-788e722ab1e2	-	-
+pass	TestPackCompression_RecordIndexCodecDisagreement	0.05	1	20261204T043018Z-788e722ab1e2	-	-
+pass	TestPack_CompactCrashPoints	1.29	1	20261204T043018Z-788e722ab1e2	-	-
+pass	TestPack_DuplicateCopiesCorruptionPreference	0.53	1	20261204T043018Z-788e722ab1e2	-	-
+pass	TestPack_MalformedPacksRejectedSafely	0.35	1	20261204T043018Z-788e722ab1e2	-	-
+pass	TestPack_ParityRestoresExactPackAndRefusesMultipleLoss	0.77	1	20261204T043018Z-788e722ab1e2	-	-
+pass	TestPack_PayloadAndRecordHeaderDamageFailSafely	0.50	1	20261204T043018Z-788e722ab1e2	-	-
