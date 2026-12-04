@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -634,5 +635,71 @@ func TestDF37RotateWaitsForQuiet(t *testing.T) {
 	p = pass()
 	if p.RotatedBytes == 0 {
 		t.Fatalf("large eligible payload while growing: %+v", p)
+	}
+}
+
+// FuzzDF37ContinueGap: the continuation gap stays within [min gap, interval]
+// and, inside those bounds, equals the duty-scaled pass time, for any pass
+// duration (including clock steps backwards), duty and interval.
+func FuzzDF37ContinueGap(f *testing.F) {
+	f.Add(int64(4e9), 0, int64(3600e9))
+	f.Add(int64(0), 50, int64(0))
+	f.Add(int64(-5e9), 1, int64(10e9))
+	f.Add(int64(math.MaxInt64/2), 99, int64(1))
+	f.Add(int64(math.MaxInt64/2), 1, int64(3600e9)) // overflow without saturation
+	f.Fuzz(func(t *testing.T, took int64, duty int, every int64) {
+		if duty < 0 || duty > 100 || every < 0 {
+			t.Skip() // flag validation keeps duty in [0,100]; a negative interval disables the runner
+		}
+		r := &maintRunner{every: time.Duration(every)}
+		r.opt.DutyPercent = duty
+		t0 := time.Unix(0, 0)
+		rep := MaintReport{Started: t0, Finished: t0.Add(time.Duration(took))}
+		g := r.continueGap(&rep)
+		if every > 0 && g > time.Duration(every) {
+			t.Fatalf("gap %v past the interval %v", g, time.Duration(every))
+		}
+		if (every == 0 || time.Duration(every) >= maintContinueMinGap) && g < maintContinueMinGap {
+			t.Fatalf("gap %v below the minimum", g)
+		}
+		// Independent model in float64: pass time / duty share, saturating.
+		d := float64(cmp.Or(duty, 50))
+		model := float64(time.Duration(took)/time.Duration(cmp.Or(duty, 50))) * (100 - d)
+		if took >= 0 && every > 0 && model >= float64(every) && g != time.Duration(every) {
+			t.Fatalf("a long pass (%v, duty %d) must wait the whole interval %v, got %v", time.Duration(took), duty, time.Duration(every), g)
+		}
+		if took >= 0 && model < float64(math.MaxInt64)/2 && (every == 0 || model < float64(every)) && model >= float64(maintContinueMinGap) {
+			if diff := math.Abs(float64(g) - model); diff > model*1e-9+1 {
+				t.Fatalf("gap %v, model %v", g, time.Duration(model))
+			}
+		}
+	})
+}
+
+// TestDF37RotateQuarterRule: eligible payload above the minimum but under a
+// quarter of a mostly current segment never rotates, quiet or not.
+func TestDF37RotateQuarterRule(t *testing.T) {
+	df37SetRotateMin(t, 100_000)
+	s, err := openStoreWith(t.TempDir(), true, true, true)
+	mustOK(t, err)
+	defer s.Close()
+	mustOK(t, s.CreateBucket("b"))
+	for k := range 12 { // current content
+		_, err := s.PutObject("b", fmt.Sprintf("cur%02d", k), df31Body(uint64(900+k), 300_000), "", nil)
+		mustOK(t, err)
+	}
+	for v := range 2 { // one history version: ~300 KB eligible of ~4.2 MB
+		_, err := s.PutObject("b", "hist", df31Body(uint64(990+v), 300_000), "", nil)
+		mustOK(t, err)
+	}
+	opt := defaultMaintOptions()
+	opt.Placement, opt.Wait = true, time.Minute
+	for i := range 3 {
+		rep, err := s.maintainOnline(context.Background(), opt)
+		mustOK(t, err)
+		p := rep.Placement
+		if p.ActiveEligibleBytes < 250_000 || p.RotatedBytes != 0 || p.RotateWaiting {
+			t.Fatalf("pass %d: %+v", i, p)
+		}
 	}
 }
