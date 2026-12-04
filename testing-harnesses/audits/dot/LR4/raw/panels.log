@@ -1,0 +1,52 @@
+=== RUN   TestLR4CacheWorkloads
+    lr4_probe_test.go:99: PANEL hot cap=16 policy=0 ops=32768 opens=12
+    lr4_probe_test.go:99: PANEL hot cap=16 policy=1 ops=32768 opens=12
+    lr4_probe_test.go:99: PANEL hot cap=16 policy=2 ops=32768 opens=12
+    lr4_probe_test.go:99: PANEL hot cap=32 policy=0 ops=32768 opens=12
+    lr4_probe_test.go:99: PANEL hot cap=32 policy=1 ops=32768 opens=12
+    lr4_probe_test.go:99: PANEL hot cap=32 policy=2 ops=32768 opens=12
+    lr4_probe_test.go:99: PANEL hot cap=64 policy=0 ops=32768 opens=12
+    lr4_probe_test.go:99: PANEL hot cap=64 policy=1 ops=32768 opens=12
+    lr4_probe_test.go:99: PANEL hot cap=64 policy=2 ops=32768 opens=12
+    lr4_probe_test.go:99: PANEL zipf cap=16 policy=0 ops=32768 opens=15426
+    lr4_probe_test.go:99: PANEL zipf cap=16 policy=1 ops=32768 opens=12039
+    lr4_probe_test.go:99: PANEL zipf cap=16 policy=2 ops=32768 opens=17538
+    lr4_probe_test.go:99: PANEL zipf cap=32 policy=0 ops=32768 opens=11139
+    lr4_probe_test.go:99: PANEL zipf cap=32 policy=1 ops=32768 opens=8426
+    lr4_probe_test.go:99: PANEL zipf cap=32 policy=2 ops=32768 opens=13174
+    lr4_probe_test.go:99: PANEL zipf cap=64 policy=0 ops=32768 opens=7042
+    lr4_probe_test.go:99: PANEL zipf cap=64 policy=1 ops=32768 opens=5459
+    lr4_probe_test.go:99: PANEL zipf cap=64 policy=2 ops=32768 opens=8778
+    lr4_probe_test.go:99: PANEL scans cap=16 policy=0 ops=32768 opens=16942
+    lr4_probe_test.go:99: PANEL scans cap=16 policy=1 ops=32768 opens=16491
+    lr4_probe_test.go:99: PANEL scans cap=16 policy=2 ops=32768 opens=16985
+    lr4_probe_test.go:99: PANEL scans cap=32 policy=0 ops=32768 opens=13568
+    lr4_probe_test.go:99: PANEL scans cap=32 policy=1 ops=32768 opens=12308
+    lr4_probe_test.go:99: PANEL scans cap=32 policy=2 ops=32768 opens=13568
+    lr4_probe_test.go:99: PANEL scans cap=64 policy=0 ops=32768 opens=13568
+    lr4_probe_test.go:99: PANEL scans cap=64 policy=1 ops=32768 opens=12308
+    lr4_probe_test.go:99: PANEL scans cap=64 policy=2 ops=32768 opens=13568
+    lr4_probe_test.go:99: PANEL shift cap=16 policy=0 ops=32768 opens=15945
+    lr4_probe_test.go:99: PANEL shift cap=16 policy=1 ops=32768 opens=14412
+    lr4_probe_test.go:99: PANEL shift cap=16 policy=2 ops=32768 opens=16980
+    lr4_probe_test.go:99: PANEL shift cap=32 policy=0 ops=32768 opens=4443
+    lr4_probe_test.go:99: PANEL shift cap=32 policy=1 ops=32768 opens=5227
+    lr4_probe_test.go:99: PANEL shift cap=32 policy=2 ops=32768 opens=8274
+    lr4_probe_test.go:99: PANEL shift cap=64 policy=0 ops=32768 opens=3087
+    lr4_probe_test.go:99: PANEL shift cap=64 policy=1 ops=32768 opens=3664
+    lr4_probe_test.go:99: PANEL shift cap=64 policy=2 ops=32768 opens=4255
+    lr4_probe_test.go:99: PANEL rotate cap=16 policy=0 ops=32768 opens=1652
+    lr4_probe_test.go:99: PANEL rotate cap=16 policy=1 ops=32768 opens=1883
+    lr4_probe_test.go:99: PANEL rotate cap=16 policy=2 ops=32768 opens=1653
+    lr4_probe_test.go:99: PANEL rotate cap=32 policy=0 ops=32768 opens=1650
+    lr4_probe_test.go:99: PANEL rotate cap=32 policy=1 ops=32768 opens=1703
+    lr4_probe_test.go:99: PANEL rotate cap=32 policy=2 ops=32768 opens=1650
+    lr4_probe_test.go:99: PANEL rotate cap=64 policy=0 ops=32768 opens=1650
+    lr4_probe_test.go:99: PANEL rotate cap=64 policy=1 ops=32768 opens=1683
+    lr4_probe_test.go:99: PANEL rotate cap=64 policy=2 ops=32768 opens=1650
+--- PASS: TestLR4CacheWorkloads (1.17s)
+=== RUN   TestLR4HeldDescriptors
+--- PASS: TestLR4HeldDescriptors (0.05s)
+=== RUN   TestFB03_PackFDCacheUnit
+--- PASS: TestFB03_PackFDCacheUnit (0.00s)
+PASS

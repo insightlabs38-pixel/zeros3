@@ -1,0 +1,105 @@
+round=1
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR4Cache/hot/policy-0-4         	  612169	       217.4 ns/op	         0 opens/op	       1 B/op	       1 allocs/op
+BenchmarkLR4Cache/hot/policy-1-4         	  849985	       170.7 ns/op	         0 opens/op	       1 B/op	       1 allocs/op
+BenchmarkLR4Cache/hot/policy-2-4         	  782716	       175.3 ns/op	         0 opens/op	       1 B/op	       1 allocs/op
+BenchmarkLR4Cache/zipf/policy-0-4        	   83740	      1731 ns/op	         0.3389 opens/op	      85 B/op	       2 allocs/op
+BenchmarkLR4Cache/zipf/policy-1-4        	  103467	      1495 ns/op	         0.2684 opens/op	      67 B/op	       2 allocs/op
+BenchmarkLR4Cache/zipf/policy-2-4        	  108397	      1239 ns/op	         0.4024 opens/op	     100 B/op	       3 allocs/op
+BenchmarkLR4Cache/scans/policy-0-4       	  128008	      1241 ns/op	         0.4278 opens/op	     107 B/op	       3 allocs/op
+BenchmarkLR4Cache/scans/policy-1-4       	  132386	       927.2 ns/op	         0.3723 opens/op	      93 B/op	       2 allocs/op
+BenchmarkLR4Cache/scans/policy-2-4       	  141831	      1429 ns/op	         0.4398 opens/op	     110 B/op	       3 allocs/op
+BenchmarkLR4Cache/shift/policy-0-4       	  116206	      1270 ns/op	         0.3575 opens/op	      89 B/op	       2 allocs/op
+BenchmarkLR4Cache/shift/policy-1-4       	  146695	      1140 ns/op	         0.3700 opens/op	      92 B/op	       2 allocs/op
+BenchmarkLR4Cache/shift/policy-2-4       	   99639	      1521 ns/op	         0.3840 opens/op	      96 B/op	       2 allocs/op
+BenchmarkLR4Cache/rotate/policy-0-4      	  212515	       623.7 ns/op	         0.1114 opens/op	      28 B/op	       1 allocs/op
+BenchmarkLR4Cache/rotate/policy-1-4      	  208627	       686.2 ns/op	         0.1264 opens/op	      32 B/op	       1 allocs/op
+BenchmarkLR4Cache/rotate/policy-2-4      	  247264	       676.1 ns/op	         0.1199 opens/op	      30 B/op	       1 allocs/op
+PASS
+round=2
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR4Cache/hot/policy-2-4         	  430844	       332.5 ns/op	         0 opens/op	       1 B/op	       1 allocs/op
+BenchmarkLR4Cache/hot/policy-1-4         	  671985	       315.9 ns/op	         0 opens/op	       1 B/op	       1 allocs/op
+BenchmarkLR4Cache/hot/policy-0-4         	  704227	       381.0 ns/op	         0 opens/op	       1 B/op	       1 allocs/op
+BenchmarkLR4Cache/zipf/policy-2-4        	  104866	      1233 ns/op	         0.4012 opens/op	     100 B/op	       3 allocs/op
+BenchmarkLR4Cache/zipf/policy-1-4        	  164509	       878.4 ns/op	         0.2677 opens/op	      67 B/op	       2 allocs/op
+BenchmarkLR4Cache/zipf/policy-0-4        	  144468	      1057 ns/op	         0.3373 opens/op	      84 B/op	       2 allocs/op
+BenchmarkLR4Cache/scans/policy-2-4       	  134002	      1160 ns/op	         0.4452 opens/op	     111 B/op	       3 allocs/op
+BenchmarkLR4Cache/scans/policy-1-4       	  165968	      1329 ns/op	         0.3708 opens/op	      92 B/op	       2 allocs/op
+BenchmarkLR4Cache/scans/policy-0-4       	   85506	      1556 ns/op	         0.4300 opens/op	     107 B/op	       3 allocs/op
+BenchmarkLR4Cache/shift/policy-2-4       	   91788	      1505 ns/op	         0.3956 opens/op	      99 B/op	       2 allocs/op
+BenchmarkLR4Cache/shift/policy-1-4       	   81397	      1588 ns/op	         0.4329 opens/op	     108 B/op	       3 allocs/op
+BenchmarkLR4Cache/shift/policy-0-4       	  124651	      1189 ns/op	         0.3126 opens/op	      78 B/op	       2 allocs/op
+BenchmarkLR4Cache/rotate/policy-2-4      	  247338	       756.2 ns/op	         0.1093 opens/op	      28 B/op	       1 allocs/op
+BenchmarkLR4Cache/rotate/policy-1-4      	  219466	       555.1 ns/op	         0.1228 opens/op	      31 B/op	       1 allocs/op
+BenchmarkLR4Cache/rotate/policy-0-4      	  245164	       547.2 ns/op	         0.1051 opens/op	      27 B/op	       1 allocs/op
+PASS
+round=3
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR4Cache/hot/policy-0-4         	  673761	       255.7 ns/op	         0 opens/op	       1 B/op	       1 allocs/op
+BenchmarkLR4Cache/hot/policy-1-4         	  903308	       181.9 ns/op	         0 opens/op	       1 B/op	       1 allocs/op
+BenchmarkLR4Cache/hot/policy-2-4         	  862048	       167.4 ns/op	         0 opens/op	       1 B/op	       1 allocs/op
+BenchmarkLR4Cache/zipf/policy-0-4        	  125028	      1192 ns/op	         0.3398 opens/op	      85 B/op	       2 allocs/op
+BenchmarkLR4Cache/zipf/policy-1-4        	  140188	      1013 ns/op	         0.2703 opens/op	      68 B/op	       2 allocs/op
+BenchmarkLR4Cache/zipf/policy-2-4        	  117710	      1238 ns/op	         0.4014 opens/op	     100 B/op	       3 allocs/op
+BenchmarkLR4Cache/scans/policy-0-4       	  120138	      1309 ns/op	         0.4264 opens/op	     106 B/op	       3 allocs/op
+BenchmarkLR4Cache/scans/policy-1-4       	  128041	      1004 ns/op	         0.3715 opens/op	      93 B/op	       2 allocs/op
+BenchmarkLR4Cache/scans/policy-2-4       	  138938	      1223 ns/op	         0.4447 opens/op	     111 B/op	       3 allocs/op
+BenchmarkLR4Cache/shift/policy-0-4       	  137774	       935.5 ns/op	         0.3104 opens/op	      77 B/op	       2 allocs/op
+BenchmarkLR4Cache/shift/policy-1-4       	  119749	      1322 ns/op	         0.4106 opens/op	     102 B/op	       3 allocs/op
+BenchmarkLR4Cache/shift/policy-2-4       	   80283	      1502 ns/op	         0.4491 opens/op	     112 B/op	       3 allocs/op
+BenchmarkLR4Cache/rotate/policy-0-4      	  282648	       518.8 ns/op	         0.1136 opens/op	      29 B/op	       1 allocs/op
+BenchmarkLR4Cache/rotate/policy-1-4      	  230074	       539.9 ns/op	         0.1284 opens/op	      32 B/op	       1 allocs/op
+BenchmarkLR4Cache/rotate/policy-2-4      	  275006	       538.5 ns/op	         0.1308 opens/op	      33 B/op	       1 allocs/op
+PASS
+round=4
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR4Cache/hot/policy-2-4         	  859348	       148.8 ns/op	         0 opens/op	       1 B/op	       1 allocs/op
+BenchmarkLR4Cache/hot/policy-1-4         	  871816	       231.5 ns/op	         0 opens/op	       1 B/op	       1 allocs/op
+BenchmarkLR4Cache/hot/policy-0-4         	  617583	       245.2 ns/op	         0 opens/op	       1 B/op	       1 allocs/op
+BenchmarkLR4Cache/zipf/policy-2-4        	  114889	      1210 ns/op	         0.4009 opens/op	     100 B/op	       3 allocs/op
+BenchmarkLR4Cache/zipf/policy-1-4        	  178208	       934.4 ns/op	         0.2689 opens/op	      67 B/op	       2 allocs/op
+BenchmarkLR4Cache/zipf/policy-0-4        	  108879	      1155 ns/op	         0.3382 opens/op	      84 B/op	       2 allocs/op
+BenchmarkLR4Cache/scans/policy-2-4       	  125469	      1243 ns/op	         0.4463 opens/op	     111 B/op	       3 allocs/op
+BenchmarkLR4Cache/scans/policy-1-4       	  110319	      2207 ns/op	         0.3687 opens/op	      92 B/op	       2 allocs/op
+BenchmarkLR4Cache/scans/policy-0-4       	  110226	      1258 ns/op	         0.4376 opens/op	     109 B/op	       3 allocs/op
+BenchmarkLR4Cache/shift/policy-2-4       	  130440	      1247 ns/op	         0.4310 opens/op	     107 B/op	       3 allocs/op
+BenchmarkLR4Cache/shift/policy-1-4       	  111610	      1185 ns/op	         0.4084 opens/op	     102 B/op	       3 allocs/op
+BenchmarkLR4Cache/shift/policy-0-4       	  197829	      1123 ns/op	         0.3231 opens/op	      81 B/op	       2 allocs/op
+BenchmarkLR4Cache/rotate/policy-2-4      	  276192	       578.3 ns/op	         0.1316 opens/op	      33 B/op	       1 allocs/op
+BenchmarkLR4Cache/rotate/policy-1-4      	  256644	       575.3 ns/op	         0.1345 opens/op	      34 B/op	       1 allocs/op
+BenchmarkLR4Cache/rotate/policy-0-4      	  258337	       523.8 ns/op	         0.1191 opens/op	      30 B/op	       1 allocs/op
+PASS
+round=5
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR4Cache/hot/policy-0-4         	  588254	       249.5 ns/op	         0 opens/op	       1 B/op	       1 allocs/op
+BenchmarkLR4Cache/hot/policy-1-4         	  618618	       263.3 ns/op	         0 opens/op	       1 B/op	       1 allocs/op
+BenchmarkLR4Cache/hot/policy-2-4         	  640251	       256.4 ns/op	         0 opens/op	       1 B/op	       1 allocs/op
+BenchmarkLR4Cache/zipf/policy-0-4        	  127452	      1468 ns/op	         0.3414 opens/op	      85 B/op	       2 allocs/op
+BenchmarkLR4Cache/zipf/policy-1-4        	  173952	       895.1 ns/op	         0.2691 opens/op	      67 B/op	       2 allocs/op
+BenchmarkLR4Cache/zipf/policy-2-4        	  134563	      1153 ns/op	         0.3998 opens/op	     100 B/op	       2 allocs/op
+BenchmarkLR4Cache/scans/policy-0-4       	  124815	      1262 ns/op	         0.4340 opens/op	     108 B/op	       3 allocs/op
+BenchmarkLR4Cache/scans/policy-1-4       	  136417	      1153 ns/op	         0.3693 opens/op	      92 B/op	       2 allocs/op
+BenchmarkLR4Cache/scans/policy-2-4       	  114470	      1384 ns/op	         0.4397 opens/op	     110 B/op	       3 allocs/op
+BenchmarkLR4Cache/shift/policy-0-4       	  109726	      1221 ns/op	         0.3489 opens/op	      87 B/op	       2 allocs/op
+BenchmarkLR4Cache/shift/policy-1-4       	  113346	      1413 ns/op	         0.4633 opens/op	     115 B/op	       3 allocs/op
+BenchmarkLR4Cache/shift/policy-2-4       	  109305	      1384 ns/op	         0.4303 opens/op	     107 B/op	       3 allocs/op
+BenchmarkLR4Cache/rotate/policy-0-4      	  300043	       567.4 ns/op	         0.1150 opens/op	      29 B/op	       1 allocs/op
+BenchmarkLR4Cache/rotate/policy-1-4      	  169904	       713.6 ns/op	         0.1226 opens/op	      31 B/op	       1 allocs/op
+BenchmarkLR4Cache/rotate/policy-2-4      	  209066	       680.2 ns/op	         0.09215 opens/op	      23 B/op	       1 allocs/op
+PASS
