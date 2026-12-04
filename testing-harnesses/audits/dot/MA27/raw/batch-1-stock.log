@@ -1,0 +1,29 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA27Native/tiny/plan-4    	       4	    159010 ns/op	   33434 B/op	     248 allocs/op
+BenchmarkMA27Native/tiny/full-4    	       4	    227088 ns/op	  56.95 MB/s	         9.000 occurrences	         9.000 unique	   48952 B/op	     353 allocs/op
+BenchmarkMA27Native/tiny/full-compressed-4         	       4	   1049596 ns/op	  11.77 MB/s	         9.000 occurrences	         9.000 unique	 1129378 B/op	     391 allocs/op
+BenchmarkMA27Native/tiny/changes-4                 	       4	    264173 ns/op	  12.87 MB/s	         9.000 occurrences	         9.000 unique	   60388 B/op	     422 allocs/op
+BenchmarkMA27Native/tiny/atomic-4                  	       4	    519853 ns/op	  24.88 MB/s	         9.000 occurrences	         9.000 unique	 1102006 B/op	     388 allocs/op
+BenchmarkMA27Native/catalog/plan-4                 	       4	   2646426 ns/op	  715064 B/op	    5413 allocs/op
+BenchmarkMA27Native/catalog/full-4                 	       4	   6269556 ns/op	  69.15 MB/s	       257.0 occurrences	       257.0 unique	 1450056 B/op	   11056 allocs/op
+BenchmarkMA27Native/catalog/full-compressed-4      	       4	  18860286 ns/op	  20.43 MB/s	       257.0 occurrences	       257.0 unique	 2527882 B/op	   11074 allocs/op
+BenchmarkMA27Native/catalog/changes-4              	       4	   7261862 ns/op	   0.55 MB/s	       257.0 occurrences	       257.0 unique	 1470568 B/op	   10876 allocs/op
+BenchmarkMA27Native/catalog/atomic-4               	       4	  76851138 ns/op	   5.64 MB/s	       257.0 occurrences	       257.0 unique	 2499932 B/op	   11073 allocs/op
+BenchmarkMA27Native/shared/plan-4                  	       4	   1375730 ns/op	  354734 B/op	    2580 allocs/op
+BenchmarkMA27Native/shared/full-4                  	       4	   7090577 ns/op	 236.92 MB/s	       313.0 occurrences	        18.00 unique	 2205406 B/op	    4580 allocs/op
+BenchmarkMA27Native/shared/full-compressed-4       	       4	  32113657 ns/op	  33.79 MB/s	       313.0 occurrences	        18.00 unique	 3976500 B/op	    4701 allocs/op
+BenchmarkMA27Native/shared/changes-4               	       4	   3715594 ns/op	 141.87 MB/s	       313.0 occurrences	        18.00 unique	 1280836 B/op	    5210 allocs/op
+BenchmarkMA27Native/shared/atomic-4                	       4	   6988418 ns/op	 240.38 MB/s	       313.0 occurrences	        18.00 unique	 3262970 B/op	    4673 allocs/op
+BenchmarkMA27Native/distinct/plan-4                	       4	   1634971 ns/op	  409650 B/op	    3301 allocs/op
+BenchmarkMA27Native/distinct/full-4                	       4	  43603008 ns/op	 586.03 MB/s	       355.0 occurrences	       355.0 unique	27467504 B/op	    8287 allocs/op
+BenchmarkMA27Native/distinct/changes-4             	       4	   3713468 ns/op	 141.95 MB/s	       355.0 occurrences	       355.0 unique	 1392366 B/op	    6689 allocs/op
+BenchmarkMA27Native/distinct/atomic-4              	       4	  64177006 ns/op	 398.16 MB/s	       355.0 occurrences	       355.0 unique	28519282 B/op	    8319 allocs/op
+BenchmarkMA27Native/large/plan-4                   	       4	    526504 ns/op	  141566 B/op	    1033 allocs/op
+BenchmarkMA27Native/large/full-4                   	       4	   7918075 ns/op	 601.07 MB/s	       201.0 occurrences	        47.00 unique	 5137118 B/op	    2163 allocs/op
+BenchmarkMA27Native/large/full-compressed-4        	       4	  70012998 ns/op	  42.50 MB/s	       201.0 occurrences	        47.00 unique	 6898758 B/op	    2181 allocs/op
+BenchmarkMA27Native/large/changes-4                	       4	   3288119 ns/op	 479.62 MB/s	       201.0 occurrences	        47.00 unique	 1915558 B/op	    2204 allocs/op
+BenchmarkMA27Native/large/atomic-4                 	       4	  10642352 ns/op	 447.21 MB/s	       201.0 occurrences	        47.00 unique	 6188468 B/op	    2185 allocs/op
+PASS

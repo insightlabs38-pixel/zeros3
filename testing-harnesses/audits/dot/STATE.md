@@ -5,3 +5,4 @@
 - Qualified DF33 0905867a182544959692acbef8fc6bce9179aab8; engine SHA-256 f1fcbb9ccdbb77b76fe5268f005cdfe966f730c2aa1a88945c21fa6c9f5bf805. Close 9fc385045f5b954d3e990c5c774d210deb470823. Duet 4e8644d and main unchanged.
 - Next: isolate bundle manifest validation, repeated chunk planning and atomic write buffering; characterize cursor/report/admin tooling and preserve proof behavior. Related patches stay under MA27.
 - Publish only to audit/dot via established connector identity.
+- Checkpoint: 30 byte-identical native full/delta/changelog exports across five pinned fixtures. Four-path stack reduced snapshot catalog export time; decomposing and checking longer/larger cases. Separate dense chunk planning and cursor controls are implemented and running.
