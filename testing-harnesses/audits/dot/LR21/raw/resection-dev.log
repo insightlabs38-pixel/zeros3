@@ -1,0 +1,9 @@
+=== RUN   TestLR21ResectionAfterPrune
+    lr21_resection_test.go:121: LR21UNION before roots=1 secs=5 secB=255488 live_nodes=3216 live_nodeB=717480 closure=3668 closureB=1121232 rootMetaB=114 stale_targetB=148004
+    lr21_resection_test.go:122: LR21PHYS before repChunkB=1121232 repMetaB=114 repRoots=1 storeFileB=14083360 chunkFileB=14061088 uniqueLogicalB=1844047 allocatedB=15945728
+    lr21_resection_test.go:125: LR21RESECTION component_wireB=205941 elapsedNs=29436413 recipeChanged=true
+    lr21_resection_test.go:131: LR21RESECTION reclaimLogicalB=105800 reclaimDiskB=105800
+    lr21_resection_test.go:138: LR21UNION after roots=1 secs=1 secB=205824 live_nodes=3216 live_nodeB=717480 closure=3218 closureB=923421 rootMetaB=114 stale_targetB=0
+    lr21_resection_test.go:139: LR21PHYS after repChunkB=923421 repMetaB=114 repRoots=1 storeFileB=14183773 chunkFileB=14161501 uniqueLogicalB=1646236 allocatedB=15560704
+--- PASS: TestLR21ResectionAfterPrune (1.31s)
+PASS

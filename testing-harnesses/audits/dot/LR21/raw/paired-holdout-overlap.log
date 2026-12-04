@@ -1,0 +1,180 @@
+
+# time-holdout-1-overlap.log
+=== RUN   TestLR21Native
+    lr21_test.go:283: LR21REV ordinal=0 sections=1 graph=988 closure=990 rollover=0 object=d6cb28032755d3036af91142afa98ff82f28f7dc9d3e2f2eb82c022feb2fefa4
+    lr21_test.go:283: LR21REV ordinal=1 sections=2 graph=988 closure=1011 rollover=0 object=2adc7d83e7547ffe70672effb63204f014e3eea30c4ed97956d7ed4a8c83404e
+    lr21_test.go:283: LR21REV ordinal=2 sections=3 graph=988 closure=1078 rollover=0 object=3c98f506c83623ae0c8f5fd266d1066f3e6731d4f772a22e284f039247699769
+    lr21_test.go:283: LR21REV ordinal=3 sections=4 graph=988 closure=1125 rollover=0 object=2e8b23686a964663f3cf4e55ff9c8a96057388415627de31fc3af06b30269a18
+    lr21_test.go:283: LR21REV ordinal=4 sections=5 graph=988 closure=1175 rollover=0 object=2e0cc41f36af1591a8c6a0581cf17ac0e9b434d271d779e66b9ea5948f45d0ec
+    lr21_test.go:283: LR21REV ordinal=5 sections=6 graph=996 closure=1278 rollover=0 object=6137f0fc762dd6f8df94350799ea7c409b6b7de0e5ddefafecfc2650d18cb334
+    lr21_test.go:283: LR21REV ordinal=6 sections=7 graph=996 closure=1314 rollover=0 object=1d98be3b0912a2d4e9033423ee2ae1193da57844ab634790ec0811dd9f95e9f0
+    lr21_test.go:283: LR21REV ordinal=7 sections=8 graph=996 closure=1354 rollover=0 object=67ee4f0012eabae708c7b2bcf1f359b6d62ed5941121625b2376ac8d33987f5f
+    lr21_test.go:283: LR21REV ordinal=8 sections=2 graph=996 closure=1198 rollover=1 object=05c17eabdfc6c5cc60921fb5f736af49fcb37e06ab92961c1011724e981f3acb
+    lr21_test.go:283: LR21REV ordinal=9 sections=3 graph=996 closure=1236 rollover=0 object=9c86cd872ac32faa911510fefb0248ae075f1b44a5e794107a59af10ecdc881e
+    lr21_test.go:283: LR21REV ordinal=10 sections=4 graph=996 closure=1269 rollover=0 object=f6cc7c8646b4874c605cacf95acda64fb187792ae1cce0f1205482cd6e5a9835
+    lr21_test.go:283: LR21REV ordinal=11 sections=5 graph=996 closure=1306 rollover=0 object=daa1b1509186e577074d88bb106654990497a16620f7015bf5349616a51bfa90
+    lr21_test.go:283: LR21REV ordinal=12 sections=6 graph=996 closure=1326 rollover=0 object=5c8c91770276e5c3eb0d9afcc8d3c0a3e0c50d0f18096d08c12747f2eed0feae
+    lr21_test.go:283: LR21REV ordinal=13 sections=7 graph=997 closure=1367 rollover=0 object=d3941ab4a15d28c367c4dab48bf448cd5d1d406cb18a3707208c240fa3fbcd5f
+    lr21_test.go:283: LR21REV ordinal=14 sections=8 graph=997 closure=1412 rollover=0 object=6756cff5e54c7a786cadb6f1ae09c1841b6001ec710d55f4d8ac06eb66cbf053
+    lr21_test.go:283: LR21REV ordinal=15 sections=2 graph=997 closure=1233 rollover=1 object=a493f560a5af2b5d86715e4b0f2d9f274d2b270b10df4dd1e25e4ceb1d158ec4
+    lr21_test.go:283: LR21REV ordinal=16 sections=4 graph=997 closure=1346 rollover=0 object=41c7cd5d7a48664489c0f769e28eb95bb52b4d053adf2e63b01eac447b976d0a
+    lr21_test.go:283: LR21REV ordinal=17 sections=5 graph=997 closure=1356 rollover=0 object=4f36e197af09648c868a3dd8f1dd986cb547ca27de423915864c5e3c159e9def
+    lr21_test.go:283: LR21REV ordinal=18 sections=6 graph=997 closure=1416 rollover=0 object=0f7cc2bfcc15a0d966027c2543e102d11b85c3fbf748c68d54b6687151e45332
+    lr21_test.go:283: LR21REV ordinal=19 sections=7 graph=997 closure=1444 rollover=0 object=3b42b0b23d48537a2da0c30c5db6a06cd1b5848ce0760bb3d597ff8ebe3ebe4e
+    lr21_test.go:283: LR21REV ordinal=20 sections=8 graph=997 closure=1479 rollover=0 object=e276ad9585da0f4dfdcf475dbafa739bde35606eaad0b6ced8943e791c158b35
+    lr21_test.go:283: LR21REV ordinal=21 sections=2 graph=997 closure=1258 rollover=1 object=4445260ae1b7b99d64fb0eaf0dfbe207b6dcb16aba89728b641fa1011453ab60
+    lr21_test.go:283: LR21REV ordinal=22 sections=4 graph=997 closure=1416 rollover=0 object=1dc844538c982402e4e600debd2773cfbe3d2eee9431dd59f032c492497c73df
+    lr21_test.go:283: LR21REV ordinal=23 sections=5 graph=997 closure=1446 rollover=0 object=42d5b69d4a060e3089dc4bee1e5318a86a3f1fcd9f0a07454567628e449a1ab5
+    lr21_test.go:286: LR21META real=true tag=1 revisions=24 rollovers=3 sumBuildNs=191865615 writtenUnionSections=24 writtenUnionSectionB=159936 uniqueCandidateComponents=1938
+    lr21_test.go:290: LR21UNION all roots=24 secs=24 secB=159936 live_nodes=1890 live_nodeB=561457 closure=1938 closureB=727374 rootMetaB=2736 stale_targetB=0
+    lr21_test.go:292: LR21UNION last8 roots=8 secs=11 secB=123776 live_nodes=1219 live_nodeB=300863 closure=1582 closureB=545604 rootMetaB=912 stale_targetB=118859
+    lr21_test.go:292: LR21UNION last3 roots=3 secs=5 secB=98176 live_nodes=1069 live_nodeB=244583 closure=1448 closureB=464247 rootMetaB=342 stale_targetB=120852
+    lr21_test.go:292: LR21UNION last1 roots=1 secs=5 secB=98176 live_nodes=997 live_nodeB=216012 closure=1446 closureB=463870 rootMetaB=114 stale_targetB=149423
+    lr21_test.go:294: LR21UNION pinned roots=3 secs=9 secB=106112 live_nodes=1381 live_nodeB=343115 closure=1562 closureB=518195 rootMetaB=342 stale_targetB=68299
+    lr21_test.go:295: LR21PHYS all repChunkB=727374 repMetaB=2736 repRoots=24 storeFileB=6048400 chunkFileB=6021245 uniqueLogicalB=5933993 allocatedB=6168576
+--- PASS: TestLR21Native (0.42s)
+PASS
+
+# time-holdout-2-overlap.log
+=== RUN   TestLR21Native
+    lr21_test.go:283: LR21REV ordinal=0 sections=1 graph=988 closure=990 rollover=0 object=d6cb28032755d3036af91142afa98ff82f28f7dc9d3e2f2eb82c022feb2fefa4
+    lr21_test.go:283: LR21REV ordinal=1 sections=2 graph=988 closure=1011 rollover=0 object=2adc7d83e7547ffe70672effb63204f014e3eea30c4ed97956d7ed4a8c83404e
+    lr21_test.go:283: LR21REV ordinal=2 sections=3 graph=988 closure=1078 rollover=0 object=3c98f506c83623ae0c8f5fd266d1066f3e6731d4f772a22e284f039247699769
+    lr21_test.go:283: LR21REV ordinal=3 sections=4 graph=988 closure=1125 rollover=0 object=2e8b23686a964663f3cf4e55ff9c8a96057388415627de31fc3af06b30269a18
+    lr21_test.go:283: LR21REV ordinal=4 sections=5 graph=988 closure=1175 rollover=0 object=2e0cc41f36af1591a8c6a0581cf17ac0e9b434d271d779e66b9ea5948f45d0ec
+    lr21_test.go:283: LR21REV ordinal=5 sections=6 graph=996 closure=1278 rollover=0 object=6137f0fc762dd6f8df94350799ea7c409b6b7de0e5ddefafecfc2650d18cb334
+    lr21_test.go:283: LR21REV ordinal=6 sections=7 graph=996 closure=1314 rollover=0 object=1d98be3b0912a2d4e9033423ee2ae1193da57844ab634790ec0811dd9f95e9f0
+    lr21_test.go:283: LR21REV ordinal=7 sections=8 graph=996 closure=1354 rollover=0 object=67ee4f0012eabae708c7b2bcf1f359b6d62ed5941121625b2376ac8d33987f5f
+    lr21_test.go:283: LR21REV ordinal=8 sections=2 graph=996 closure=1198 rollover=1 object=05c17eabdfc6c5cc60921fb5f736af49fcb37e06ab92961c1011724e981f3acb
+    lr21_test.go:283: LR21REV ordinal=9 sections=3 graph=996 closure=1236 rollover=0 object=9c86cd872ac32faa911510fefb0248ae075f1b44a5e794107a59af10ecdc881e
+    lr21_test.go:283: LR21REV ordinal=10 sections=4 graph=996 closure=1269 rollover=0 object=f6cc7c8646b4874c605cacf95acda64fb187792ae1cce0f1205482cd6e5a9835
+    lr21_test.go:283: LR21REV ordinal=11 sections=5 graph=996 closure=1306 rollover=0 object=daa1b1509186e577074d88bb106654990497a16620f7015bf5349616a51bfa90
+    lr21_test.go:283: LR21REV ordinal=12 sections=6 graph=996 closure=1326 rollover=0 object=5c8c91770276e5c3eb0d9afcc8d3c0a3e0c50d0f18096d08c12747f2eed0feae
+    lr21_test.go:283: LR21REV ordinal=13 sections=7 graph=997 closure=1367 rollover=0 object=d3941ab4a15d28c367c4dab48bf448cd5d1d406cb18a3707208c240fa3fbcd5f
+    lr21_test.go:283: LR21REV ordinal=14 sections=8 graph=997 closure=1412 rollover=0 object=6756cff5e54c7a786cadb6f1ae09c1841b6001ec710d55f4d8ac06eb66cbf053
+    lr21_test.go:283: LR21REV ordinal=15 sections=2 graph=997 closure=1233 rollover=1 object=a493f560a5af2b5d86715e4b0f2d9f274d2b270b10df4dd1e25e4ceb1d158ec4
+    lr21_test.go:283: LR21REV ordinal=16 sections=4 graph=997 closure=1346 rollover=0 object=41c7cd5d7a48664489c0f769e28eb95bb52b4d053adf2e63b01eac447b976d0a
+    lr21_test.go:283: LR21REV ordinal=17 sections=5 graph=997 closure=1356 rollover=0 object=4f36e197af09648c868a3dd8f1dd986cb547ca27de423915864c5e3c159e9def
+    lr21_test.go:283: LR21REV ordinal=18 sections=6 graph=997 closure=1416 rollover=0 object=0f7cc2bfcc15a0d966027c2543e102d11b85c3fbf748c68d54b6687151e45332
+    lr21_test.go:283: LR21REV ordinal=19 sections=7 graph=997 closure=1444 rollover=0 object=3b42b0b23d48537a2da0c30c5db6a06cd1b5848ce0760bb3d597ff8ebe3ebe4e
+    lr21_test.go:283: LR21REV ordinal=20 sections=8 graph=997 closure=1479 rollover=0 object=e276ad9585da0f4dfdcf475dbafa739bde35606eaad0b6ced8943e791c158b35
+    lr21_test.go:283: LR21REV ordinal=21 sections=2 graph=997 closure=1258 rollover=1 object=4445260ae1b7b99d64fb0eaf0dfbe207b6dcb16aba89728b641fa1011453ab60
+    lr21_test.go:283: LR21REV ordinal=22 sections=4 graph=997 closure=1416 rollover=0 object=1dc844538c982402e4e600debd2773cfbe3d2eee9431dd59f032c492497c73df
+    lr21_test.go:283: LR21REV ordinal=23 sections=5 graph=997 closure=1446 rollover=0 object=42d5b69d4a060e3089dc4bee1e5318a86a3f1fcd9f0a07454567628e449a1ab5
+    lr21_test.go:286: LR21META real=true tag=1 revisions=24 rollovers=3 sumBuildNs=203384018 writtenUnionSections=24 writtenUnionSectionB=159936 uniqueCandidateComponents=1938
+    lr21_test.go:290: LR21UNION all roots=24 secs=24 secB=159936 live_nodes=1890 live_nodeB=561457 closure=1938 closureB=727374 rootMetaB=2736 stale_targetB=0
+    lr21_test.go:292: LR21UNION last8 roots=8 secs=11 secB=123776 live_nodes=1219 live_nodeB=300863 closure=1582 closureB=545604 rootMetaB=912 stale_targetB=118859
+    lr21_test.go:292: LR21UNION last3 roots=3 secs=5 secB=98176 live_nodes=1069 live_nodeB=244583 closure=1448 closureB=464247 rootMetaB=342 stale_targetB=120852
+    lr21_test.go:292: LR21UNION last1 roots=1 secs=5 secB=98176 live_nodes=997 live_nodeB=216012 closure=1446 closureB=463870 rootMetaB=114 stale_targetB=149423
+    lr21_test.go:294: LR21UNION pinned roots=3 secs=9 secB=106112 live_nodes=1381 live_nodeB=343115 closure=1562 closureB=518195 rootMetaB=342 stale_targetB=68299
+    lr21_test.go:295: LR21PHYS all repChunkB=727374 repMetaB=2736 repRoots=24 storeFileB=6048395 chunkFileB=6021245 uniqueLogicalB=5933993 allocatedB=6168576
+--- PASS: TestLR21Native (0.44s)
+PASS
+
+# time-holdout-3-overlap.log
+=== RUN   TestLR21Native
+    lr21_test.go:283: LR21REV ordinal=0 sections=1 graph=988 closure=990 rollover=0 object=d6cb28032755d3036af91142afa98ff82f28f7dc9d3e2f2eb82c022feb2fefa4
+    lr21_test.go:283: LR21REV ordinal=1 sections=2 graph=988 closure=1011 rollover=0 object=2adc7d83e7547ffe70672effb63204f014e3eea30c4ed97956d7ed4a8c83404e
+    lr21_test.go:283: LR21REV ordinal=2 sections=3 graph=988 closure=1078 rollover=0 object=3c98f506c83623ae0c8f5fd266d1066f3e6731d4f772a22e284f039247699769
+    lr21_test.go:283: LR21REV ordinal=3 sections=4 graph=988 closure=1125 rollover=0 object=2e8b23686a964663f3cf4e55ff9c8a96057388415627de31fc3af06b30269a18
+    lr21_test.go:283: LR21REV ordinal=4 sections=5 graph=988 closure=1175 rollover=0 object=2e0cc41f36af1591a8c6a0581cf17ac0e9b434d271d779e66b9ea5948f45d0ec
+    lr21_test.go:283: LR21REV ordinal=5 sections=6 graph=996 closure=1278 rollover=0 object=6137f0fc762dd6f8df94350799ea7c409b6b7de0e5ddefafecfc2650d18cb334
+    lr21_test.go:283: LR21REV ordinal=6 sections=7 graph=996 closure=1314 rollover=0 object=1d98be3b0912a2d4e9033423ee2ae1193da57844ab634790ec0811dd9f95e9f0
+    lr21_test.go:283: LR21REV ordinal=7 sections=8 graph=996 closure=1354 rollover=0 object=67ee4f0012eabae708c7b2bcf1f359b6d62ed5941121625b2376ac8d33987f5f
+    lr21_test.go:283: LR21REV ordinal=8 sections=2 graph=996 closure=1198 rollover=1 object=05c17eabdfc6c5cc60921fb5f736af49fcb37e06ab92961c1011724e981f3acb
+    lr21_test.go:283: LR21REV ordinal=9 sections=3 graph=996 closure=1236 rollover=0 object=9c86cd872ac32faa911510fefb0248ae075f1b44a5e794107a59af10ecdc881e
+    lr21_test.go:283: LR21REV ordinal=10 sections=4 graph=996 closure=1269 rollover=0 object=f6cc7c8646b4874c605cacf95acda64fb187792ae1cce0f1205482cd6e5a9835
+    lr21_test.go:283: LR21REV ordinal=11 sections=5 graph=996 closure=1306 rollover=0 object=daa1b1509186e577074d88bb106654990497a16620f7015bf5349616a51bfa90
+    lr21_test.go:283: LR21REV ordinal=12 sections=6 graph=996 closure=1326 rollover=0 object=5c8c91770276e5c3eb0d9afcc8d3c0a3e0c50d0f18096d08c12747f2eed0feae
+    lr21_test.go:283: LR21REV ordinal=13 sections=7 graph=997 closure=1367 rollover=0 object=d3941ab4a15d28c367c4dab48bf448cd5d1d406cb18a3707208c240fa3fbcd5f
+    lr21_test.go:283: LR21REV ordinal=14 sections=8 graph=997 closure=1412 rollover=0 object=6756cff5e54c7a786cadb6f1ae09c1841b6001ec710d55f4d8ac06eb66cbf053
+    lr21_test.go:283: LR21REV ordinal=15 sections=2 graph=997 closure=1233 rollover=1 object=a493f560a5af2b5d86715e4b0f2d9f274d2b270b10df4dd1e25e4ceb1d158ec4
+    lr21_test.go:283: LR21REV ordinal=16 sections=4 graph=997 closure=1346 rollover=0 object=41c7cd5d7a48664489c0f769e28eb95bb52b4d053adf2e63b01eac447b976d0a
+    lr21_test.go:283: LR21REV ordinal=17 sections=5 graph=997 closure=1356 rollover=0 object=4f36e197af09648c868a3dd8f1dd986cb547ca27de423915864c5e3c159e9def
+    lr21_test.go:283: LR21REV ordinal=18 sections=6 graph=997 closure=1416 rollover=0 object=0f7cc2bfcc15a0d966027c2543e102d11b85c3fbf748c68d54b6687151e45332
+    lr21_test.go:283: LR21REV ordinal=19 sections=7 graph=997 closure=1444 rollover=0 object=3b42b0b23d48537a2da0c30c5db6a06cd1b5848ce0760bb3d597ff8ebe3ebe4e
+    lr21_test.go:283: LR21REV ordinal=20 sections=8 graph=997 closure=1479 rollover=0 object=e276ad9585da0f4dfdcf475dbafa739bde35606eaad0b6ced8943e791c158b35
+    lr21_test.go:283: LR21REV ordinal=21 sections=2 graph=997 closure=1258 rollover=1 object=4445260ae1b7b99d64fb0eaf0dfbe207b6dcb16aba89728b641fa1011453ab60
+    lr21_test.go:283: LR21REV ordinal=22 sections=4 graph=997 closure=1416 rollover=0 object=1dc844538c982402e4e600debd2773cfbe3d2eee9431dd59f032c492497c73df
+    lr21_test.go:283: LR21REV ordinal=23 sections=5 graph=997 closure=1446 rollover=0 object=42d5b69d4a060e3089dc4bee1e5318a86a3f1fcd9f0a07454567628e449a1ab5
+    lr21_test.go:286: LR21META real=true tag=1 revisions=24 rollovers=3 sumBuildNs=212788051 writtenUnionSections=24 writtenUnionSectionB=159936 uniqueCandidateComponents=1938
+    lr21_test.go:290: LR21UNION all roots=24 secs=24 secB=159936 live_nodes=1890 live_nodeB=561457 closure=1938 closureB=727374 rootMetaB=2736 stale_targetB=0
+    lr21_test.go:292: LR21UNION last8 roots=8 secs=11 secB=123776 live_nodes=1219 live_nodeB=300863 closure=1582 closureB=545604 rootMetaB=912 stale_targetB=118859
+    lr21_test.go:292: LR21UNION last3 roots=3 secs=5 secB=98176 live_nodes=1069 live_nodeB=244583 closure=1448 closureB=464247 rootMetaB=342 stale_targetB=120852
+    lr21_test.go:292: LR21UNION last1 roots=1 secs=5 secB=98176 live_nodes=997 live_nodeB=216012 closure=1446 closureB=463870 rootMetaB=114 stale_targetB=149423
+    lr21_test.go:294: LR21UNION pinned roots=3 secs=9 secB=106112 live_nodes=1381 live_nodeB=343115 closure=1562 closureB=518195 rootMetaB=342 stale_targetB=68299
+    lr21_test.go:295: LR21PHYS all repChunkB=727374 repMetaB=2736 repRoots=24 storeFileB=6048397 chunkFileB=6021245 uniqueLogicalB=5933993 allocatedB=6168576
+--- PASS: TestLR21Native (0.43s)
+PASS
+
+# time-holdout-4-overlap.log
+=== RUN   TestLR21Native
+    lr21_test.go:283: LR21REV ordinal=0 sections=1 graph=988 closure=990 rollover=0 object=d6cb28032755d3036af91142afa98ff82f28f7dc9d3e2f2eb82c022feb2fefa4
+    lr21_test.go:283: LR21REV ordinal=1 sections=2 graph=988 closure=1011 rollover=0 object=2adc7d83e7547ffe70672effb63204f014e3eea30c4ed97956d7ed4a8c83404e
+    lr21_test.go:283: LR21REV ordinal=2 sections=3 graph=988 closure=1078 rollover=0 object=3c98f506c83623ae0c8f5fd266d1066f3e6731d4f772a22e284f039247699769
+    lr21_test.go:283: LR21REV ordinal=3 sections=4 graph=988 closure=1125 rollover=0 object=2e8b23686a964663f3cf4e55ff9c8a96057388415627de31fc3af06b30269a18
+    lr21_test.go:283: LR21REV ordinal=4 sections=5 graph=988 closure=1175 rollover=0 object=2e0cc41f36af1591a8c6a0581cf17ac0e9b434d271d779e66b9ea5948f45d0ec
+    lr21_test.go:283: LR21REV ordinal=5 sections=6 graph=996 closure=1278 rollover=0 object=6137f0fc762dd6f8df94350799ea7c409b6b7de0e5ddefafecfc2650d18cb334
+    lr21_test.go:283: LR21REV ordinal=6 sections=7 graph=996 closure=1314 rollover=0 object=1d98be3b0912a2d4e9033423ee2ae1193da57844ab634790ec0811dd9f95e9f0
+    lr21_test.go:283: LR21REV ordinal=7 sections=8 graph=996 closure=1354 rollover=0 object=67ee4f0012eabae708c7b2bcf1f359b6d62ed5941121625b2376ac8d33987f5f
+    lr21_test.go:283: LR21REV ordinal=8 sections=2 graph=996 closure=1198 rollover=1 object=05c17eabdfc6c5cc60921fb5f736af49fcb37e06ab92961c1011724e981f3acb
+    lr21_test.go:283: LR21REV ordinal=9 sections=3 graph=996 closure=1236 rollover=0 object=9c86cd872ac32faa911510fefb0248ae075f1b44a5e794107a59af10ecdc881e
+    lr21_test.go:283: LR21REV ordinal=10 sections=4 graph=996 closure=1269 rollover=0 object=f6cc7c8646b4874c605cacf95acda64fb187792ae1cce0f1205482cd6e5a9835
+    lr21_test.go:283: LR21REV ordinal=11 sections=5 graph=996 closure=1306 rollover=0 object=daa1b1509186e577074d88bb106654990497a16620f7015bf5349616a51bfa90
+    lr21_test.go:283: LR21REV ordinal=12 sections=6 graph=996 closure=1326 rollover=0 object=5c8c91770276e5c3eb0d9afcc8d3c0a3e0c50d0f18096d08c12747f2eed0feae
+    lr21_test.go:283: LR21REV ordinal=13 sections=7 graph=997 closure=1367 rollover=0 object=d3941ab4a15d28c367c4dab48bf448cd5d1d406cb18a3707208c240fa3fbcd5f
+    lr21_test.go:283: LR21REV ordinal=14 sections=8 graph=997 closure=1412 rollover=0 object=6756cff5e54c7a786cadb6f1ae09c1841b6001ec710d55f4d8ac06eb66cbf053
+    lr21_test.go:283: LR21REV ordinal=15 sections=2 graph=997 closure=1233 rollover=1 object=a493f560a5af2b5d86715e4b0f2d9f274d2b270b10df4dd1e25e4ceb1d158ec4
+    lr21_test.go:283: LR21REV ordinal=16 sections=4 graph=997 closure=1346 rollover=0 object=41c7cd5d7a48664489c0f769e28eb95bb52b4d053adf2e63b01eac447b976d0a
+    lr21_test.go:283: LR21REV ordinal=17 sections=5 graph=997 closure=1356 rollover=0 object=4f36e197af09648c868a3dd8f1dd986cb547ca27de423915864c5e3c159e9def
+    lr21_test.go:283: LR21REV ordinal=18 sections=6 graph=997 closure=1416 rollover=0 object=0f7cc2bfcc15a0d966027c2543e102d11b85c3fbf748c68d54b6687151e45332
+    lr21_test.go:283: LR21REV ordinal=19 sections=7 graph=997 closure=1444 rollover=0 object=3b42b0b23d48537a2da0c30c5db6a06cd1b5848ce0760bb3d597ff8ebe3ebe4e
+    lr21_test.go:283: LR21REV ordinal=20 sections=8 graph=997 closure=1479 rollover=0 object=e276ad9585da0f4dfdcf475dbafa739bde35606eaad0b6ced8943e791c158b35
+    lr21_test.go:283: LR21REV ordinal=21 sections=2 graph=997 closure=1258 rollover=1 object=4445260ae1b7b99d64fb0eaf0dfbe207b6dcb16aba89728b641fa1011453ab60
+    lr21_test.go:283: LR21REV ordinal=22 sections=4 graph=997 closure=1416 rollover=0 object=1dc844538c982402e4e600debd2773cfbe3d2eee9431dd59f032c492497c73df
+    lr21_test.go:283: LR21REV ordinal=23 sections=5 graph=997 closure=1446 rollover=0 object=42d5b69d4a060e3089dc4bee1e5318a86a3f1fcd9f0a07454567628e449a1ab5
+    lr21_test.go:286: LR21META real=true tag=1 revisions=24 rollovers=3 sumBuildNs=179073468 writtenUnionSections=24 writtenUnionSectionB=159936 uniqueCandidateComponents=1938
+    lr21_test.go:290: LR21UNION all roots=24 secs=24 secB=159936 live_nodes=1890 live_nodeB=561457 closure=1938 closureB=727374 rootMetaB=2736 stale_targetB=0
+    lr21_test.go:292: LR21UNION last8 roots=8 secs=11 secB=123776 live_nodes=1219 live_nodeB=300863 closure=1582 closureB=545604 rootMetaB=912 stale_targetB=118859
+    lr21_test.go:292: LR21UNION last3 roots=3 secs=5 secB=98176 live_nodes=1069 live_nodeB=244583 closure=1448 closureB=464247 rootMetaB=342 stale_targetB=120852
+    lr21_test.go:292: LR21UNION last1 roots=1 secs=5 secB=98176 live_nodes=997 live_nodeB=216012 closure=1446 closureB=463870 rootMetaB=114 stale_targetB=149423
+    lr21_test.go:294: LR21UNION pinned roots=3 secs=9 secB=106112 live_nodes=1381 live_nodeB=343115 closure=1562 closureB=518195 rootMetaB=342 stale_targetB=68299
+    lr21_test.go:295: LR21PHYS all repChunkB=727374 repMetaB=2736 repRoots=24 storeFileB=6048397 chunkFileB=6021245 uniqueLogicalB=5933993 allocatedB=6168576
+--- PASS: TestLR21Native (0.40s)
+PASS
+
+# time-holdout-5-overlap.log
+=== RUN   TestLR21Native
+    lr21_test.go:283: LR21REV ordinal=0 sections=1 graph=988 closure=990 rollover=0 object=d6cb28032755d3036af91142afa98ff82f28f7dc9d3e2f2eb82c022feb2fefa4
+    lr21_test.go:283: LR21REV ordinal=1 sections=2 graph=988 closure=1011 rollover=0 object=2adc7d83e7547ffe70672effb63204f014e3eea30c4ed97956d7ed4a8c83404e
+    lr21_test.go:283: LR21REV ordinal=2 sections=3 graph=988 closure=1078 rollover=0 object=3c98f506c83623ae0c8f5fd266d1066f3e6731d4f772a22e284f039247699769
+    lr21_test.go:283: LR21REV ordinal=3 sections=4 graph=988 closure=1125 rollover=0 object=2e8b23686a964663f3cf4e55ff9c8a96057388415627de31fc3af06b30269a18
+    lr21_test.go:283: LR21REV ordinal=4 sections=5 graph=988 closure=1175 rollover=0 object=2e0cc41f36af1591a8c6a0581cf17ac0e9b434d271d779e66b9ea5948f45d0ec
+    lr21_test.go:283: LR21REV ordinal=5 sections=6 graph=996 closure=1278 rollover=0 object=6137f0fc762dd6f8df94350799ea7c409b6b7de0e5ddefafecfc2650d18cb334
+    lr21_test.go:283: LR21REV ordinal=6 sections=7 graph=996 closure=1314 rollover=0 object=1d98be3b0912a2d4e9033423ee2ae1193da57844ab634790ec0811dd9f95e9f0
+    lr21_test.go:283: LR21REV ordinal=7 sections=8 graph=996 closure=1354 rollover=0 object=67ee4f0012eabae708c7b2bcf1f359b6d62ed5941121625b2376ac8d33987f5f
+    lr21_test.go:283: LR21REV ordinal=8 sections=2 graph=996 closure=1198 rollover=1 object=05c17eabdfc6c5cc60921fb5f736af49fcb37e06ab92961c1011724e981f3acb
+    lr21_test.go:283: LR21REV ordinal=9 sections=3 graph=996 closure=1236 rollover=0 object=9c86cd872ac32faa911510fefb0248ae075f1b44a5e794107a59af10ecdc881e
+    lr21_test.go:283: LR21REV ordinal=10 sections=4 graph=996 closure=1269 rollover=0 object=f6cc7c8646b4874c605cacf95acda64fb187792ae1cce0f1205482cd6e5a9835
+    lr21_test.go:283: LR21REV ordinal=11 sections=5 graph=996 closure=1306 rollover=0 object=daa1b1509186e577074d88bb106654990497a16620f7015bf5349616a51bfa90
+    lr21_test.go:283: LR21REV ordinal=12 sections=6 graph=996 closure=1326 rollover=0 object=5c8c91770276e5c3eb0d9afcc8d3c0a3e0c50d0f18096d08c12747f2eed0feae
+    lr21_test.go:283: LR21REV ordinal=13 sections=7 graph=997 closure=1367 rollover=0 object=d3941ab4a15d28c367c4dab48bf448cd5d1d406cb18a3707208c240fa3fbcd5f
+    lr21_test.go:283: LR21REV ordinal=14 sections=8 graph=997 closure=1412 rollover=0 object=6756cff5e54c7a786cadb6f1ae09c1841b6001ec710d55f4d8ac06eb66cbf053
+    lr21_test.go:283: LR21REV ordinal=15 sections=2 graph=997 closure=1233 rollover=1 object=a493f560a5af2b5d86715e4b0f2d9f274d2b270b10df4dd1e25e4ceb1d158ec4
+    lr21_test.go:283: LR21REV ordinal=16 sections=4 graph=997 closure=1346 rollover=0 object=41c7cd5d7a48664489c0f769e28eb95bb52b4d053adf2e63b01eac447b976d0a
+    lr21_test.go:283: LR21REV ordinal=17 sections=5 graph=997 closure=1356 rollover=0 object=4f36e197af09648c868a3dd8f1dd986cb547ca27de423915864c5e3c159e9def
+    lr21_test.go:283: LR21REV ordinal=18 sections=6 graph=997 closure=1416 rollover=0 object=0f7cc2bfcc15a0d966027c2543e102d11b85c3fbf748c68d54b6687151e45332
+    lr21_test.go:283: LR21REV ordinal=19 sections=7 graph=997 closure=1444 rollover=0 object=3b42b0b23d48537a2da0c30c5db6a06cd1b5848ce0760bb3d597ff8ebe3ebe4e
+    lr21_test.go:283: LR21REV ordinal=20 sections=8 graph=997 closure=1479 rollover=0 object=e276ad9585da0f4dfdcf475dbafa739bde35606eaad0b6ced8943e791c158b35
+    lr21_test.go:283: LR21REV ordinal=21 sections=2 graph=997 closure=1258 rollover=1 object=4445260ae1b7b99d64fb0eaf0dfbe207b6dcb16aba89728b641fa1011453ab60
+    lr21_test.go:283: LR21REV ordinal=22 sections=4 graph=997 closure=1416 rollover=0 object=1dc844538c982402e4e600debd2773cfbe3d2eee9431dd59f032c492497c73df
+    lr21_test.go:283: LR21REV ordinal=23 sections=5 graph=997 closure=1446 rollover=0 object=42d5b69d4a060e3089dc4bee1e5318a86a3f1fcd9f0a07454567628e449a1ab5
+    lr21_test.go:286: LR21META real=true tag=1 revisions=24 rollovers=3 sumBuildNs=230914426 writtenUnionSections=24 writtenUnionSectionB=159936 uniqueCandidateComponents=1938
+    lr21_test.go:290: LR21UNION all roots=24 secs=24 secB=159936 live_nodes=1890 live_nodeB=561457 closure=1938 closureB=727374 rootMetaB=2736 stale_targetB=0
+    lr21_test.go:292: LR21UNION last8 roots=8 secs=11 secB=123776 live_nodes=1219 live_nodeB=300863 closure=1582 closureB=545604 rootMetaB=912 stale_targetB=118859
+    lr21_test.go:292: LR21UNION last3 roots=3 secs=5 secB=98176 live_nodes=1069 live_nodeB=244583 closure=1448 closureB=464247 rootMetaB=342 stale_targetB=120852
+    lr21_test.go:292: LR21UNION last1 roots=1 secs=5 secB=98176 live_nodes=997 live_nodeB=216012 closure=1446 closureB=463870 rootMetaB=114 stale_targetB=149423
+    lr21_test.go:294: LR21UNION pinned roots=3 secs=9 secB=106112 live_nodes=1381 live_nodeB=343115 closure=1562 closureB=518195 rootMetaB=342 stale_targetB=68299
+    lr21_test.go:295: LR21PHYS all repChunkB=727374 repMetaB=2736 repRoots=24 storeFileB=6048397 chunkFileB=6021245 uniqueLogicalB=5933993 allocatedB=6168576
+--- PASS: TestLR21Native (0.51s)
+PASS
