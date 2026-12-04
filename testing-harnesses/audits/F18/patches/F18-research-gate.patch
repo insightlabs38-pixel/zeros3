@@ -1,5 +1,5 @@
 diff --git a/zeros3.go b/zeros3.go
-index 20a5b25..de9f704 100644
+index 20a5b25..18de8ee 100644
 --- a/zeros3.go
 +++ b/zeros3.go
 @@ -85545,6 +85545,7 @@ func runAuthority(args []string) {
@@ -10,15 +10,24 @@ index 20a5b25..de9f704 100644
  		var hintSeconds float64
  		if *indexedDiscovery && pol.AllowDelta {
  			start := time.Now()
-@@ -85911,6 +85912,7 @@ type rgModel struct {
+@@ -85911,6 +85912,8 @@ type rgModel struct {
  var rgDefaultModel = rgModel{Fixed: 164, Node: 209, Rec: 128, Byte: 0.0064, RecB: 128, ByteB: 0.0064, RawByte: 0.0018, Copy: 0.0004, WRec: 340, WByte: 0.0018, WCopy: 0.0064}
  
  type rgGraph struct {
 +	f18Gated    int // F18 research: trial encodes skipped by ZEROS3_F18_GATE
++	f18Added    int // F18 research: same-key candidates added by ZEROS3_F18_ADDNEXT
  	s           *Store
  	pol         OptimizePolicy
  	nodes       []*rgNode
-@@ -88335,6 +88337,9 @@ func (g *rgGraph) memOpts(ctx context.Context, m *authMigrator, v int32, cs rgCa
+@@ -87977,6 +87980,7 @@ func (g *rgGraph) generate(ctx context.Context) error {
+ 							}
+ 						}
+ 					}
++					cs = g.f18AddSameKeyNewer(v, cs)
+ 				default:
+ 					t0 := time.Now()
+ 					cs.singles = g.rgCandidates(v, inv, byKey)
+@@ -88335,6 +88339,9 @@ func (g *rgGraph) memOpts(ctx context.Context, m *authMigrator, v int32, cs rgCa
  		}
  		return terr == nil
  	}
@@ -28,7 +37,7 @@ index 20a5b25..de9f704 100644
  	prm := dwDcoreDefaultParams()
  	type single struct {
  		u   int32
-@@ -88390,6 +88395,8 @@ func (g *rgGraph) memOpts(ctx context.Context, m *authMigrator, v int32, cs rgCa
+@@ -88390,6 +88397,8 @@ func (g *rgGraph) memOpts(ctx context.Context, m *authMigrator, v int32, cs rgCa
  				return nil
  			}
  			var best []dwDcoreOp
@@ -37,7 +46,7 @@ index 20a5b25..de9f704 100644
  			for _, loc := range g.pol.Locality {
  				if err := ctx.Err(); err != nil {
  					return err
-@@ -88401,10 +88408,22 @@ func (g *rgGraph) memOpts(ctx context.Context, m *authMigrator, v int32, cs rgCa
+@@ -88401,10 +88410,22 @@ func (g *rgGraph) memOpts(ctx context.Context, m *authMigrator, v int32, cs rgCa
  				if loc == 0 {
  					best = ops
  				}
@@ -60,17 +69,17 @@ index 20a5b25..de9f704 100644
  			if refine {
  				if best == nil {
  					best = x.MatchLocal(target, g.pol.Locality[0])
-@@ -90020,6 +90039,9 @@ func (s *Store) AuthorityOptimize(ctx context.Context, pol OptimizePolicy) (Opti
+@@ -90020,6 +90041,9 @@ func (s *Store) AuthorityOptimize(ctx context.Context, pol OptimizePolicy) (Opti
  	rep.Discovery = g.disc
  	rep.CandidateSeconds = time.Since(t0).Seconds()
  	rep.Encodes, rep.EncodeSeconds = g.encs, float64(g.encNS)/1e9
-+	if f18Gate.estK > 0 || f18Gate.loc {
-+		fmt.Fprintf(os.Stderr, "F18_GATE est=%d loc=%v skipped=%d encodes=%d\n", f18Gate.estK, f18Gate.loc, g.f18Gated, g.encs)
++	if f18Gate.estK > 0 || f18Gate.loc || f18AddNext > 0 {
++		fmt.Fprintf(os.Stderr, "F18_GATE est=%d loc=%v skipped=%d addnext=%d added=%d encodes=%d\n", f18Gate.estK, f18Gate.loc, g.f18Gated, f18AddNext, g.f18Added, g.encs)
 +	}
  	rep.SkippedTargets = g.skipped
  	rep.WorkBytes, rep.Deferred = g.work, g.deferred
  	g.markSurvivors()
-@@ -115668,6 +115690,7 @@ func runPackParity(args []string) {
+@@ -115668,6 +115692,7 @@ func runPackParity(args []string) {
  }
  
  func main() {
@@ -80,10 +89,10 @@ index 20a5b25..de9f704 100644
  	if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
 diff --git a/zeros3_f18gate.go b/zeros3_f18gate.go
 new file mode 100644
-index 0000000..a1025d3
+index 0000000..93b077d
 --- /dev/null
 +++ b/zeros3_f18gate.go
-@@ -0,0 +1,87 @@
+@@ -0,0 +1,107 @@
 +package main
 +
 +// F18 research gates on the optimizer's trial encodes (research only; default off).
@@ -94,6 +103,9 @@ index 0000000..a1025d3
 +//
 +// Both may be combined ("est1,loc"). Everything else (discovery, shortlist verification, pricing of encoded options,
 +// search, apply) is the engine's own.
++//
++//	ZEROS3_F18_ADDNEXT=N    after the engine's region discovery, also offer the N nearest newer versions of the
++//	                        target's key as single-base candidates (union of region and newest-anchored same-key)
 +
 +import (
 +	"cmp"
@@ -171,12 +183,29 @@ index 0000000..a1025d3
 +	g.f18Gated += len(cands) - len(out)
 +	return out
 +}
++
++var f18AddNext = func() int { n, _ := strconv.Atoi(os.Getenv("ZEROS3_F18_ADDNEXT")); return max(n, 0) }()
++
++// f18AddSameKeyNewer appends up to ZEROS3_F18_ADDNEXT nearest newer same-key versions to a discovered set.
++func (g *rgGraph) f18AddSameKeyNewer(v int32, cs rgCandSet) rgCandSet {
++	if f18AddNext == 0 || g.nodes[v].obj == nil {
++		return cs
++	}
++	_, newer := f18SameKey(g, v)
++	for _, u := range newer[:min(f18AddNext, len(newer))] {
++		if !slices.Contains(cs.singles, u) {
++			cs.singles = append(cs.singles, u)
++			g.f18Added++
++		}
++	}
++	return cs
++}
 diff --git a/zeros3_f18hook.go b/zeros3_f18hook.go
 new file mode 100644
-index 0000000..8f6c80b
+index 0000000..54ea6a1
 --- /dev/null
 +++ b/zeros3_f18hook.go
-@@ -0,0 +1,103 @@
+@@ -0,0 +1,109 @@
 +package main
 +
 +// F18 research tooling (not for integration): ZEROS3_F18_HOOK replaces optimize's candidate discovery with a
@@ -245,26 +274,10 @@ index 0000000..8f6c80b
 +		return f18PlanHook(os.Getenv("ZEROS3_F18_PLAN"))
 +	}
 +	return func(g *rgGraph, v int32) rgCandSet {
-+		t := g.nodes[v]
-+		if t.obj == nil {
++		if g.nodes[v].obj == nil {
 +			return rgCandSet{}
 +		}
-+		order := func(a, b int32) int { return cmp.Or(g.nodes[a].obj.t.Compare(g.nodes[b].obj.t), cmp.Compare(a, b)) }
-+		var older, newer []int32
-+		for i, b := range g.nodes {
-+			u := int32(i)
-+			if u == v || !(b.live || b.canon != nil) || b.obj == nil || b.obj.bucket != t.obj.bucket || b.obj.key != t.obj.key ||
-+				b.sk == nil || b.size > xdMaxObject {
-+				continue
-+			}
-+			if order(u, v) < 0 {
-+				older = append(older, u)
-+			} else {
-+				newer = append(newer, u)
-+			}
-+		}
-+		slices.SortFunc(older, func(a, b int32) int { return order(b, a) }) // nearest first
-+		slices.SortFunc(newer, order)                                       // nearest first
++		older, newer := f18SameKey(g, v)
 +		n := max(1, g.pol.Candidates)
 +		var c []int32
 +		switch mode {
@@ -279,6 +292,28 @@ index 0000000..8f6c80b
 +		}
 +		return rgCandSet{singles: c}
 +	}
++}
++
++// f18SameKey lists the other live versions of v's key (same bucket, sketched, within xdMaxObject), each list nearest
++// first: older ones (earlier archival time) and newer ones.
++func f18SameKey(g *rgGraph, v int32) (older, newer []int32) {
++	t := g.nodes[v]
++	order := func(a, b int32) int { return cmp.Or(g.nodes[a].obj.t.Compare(g.nodes[b].obj.t), cmp.Compare(a, b)) }
++	for i, b := range g.nodes {
++		u := int32(i)
++		if u == v || !(b.live || b.canon != nil) || b.obj == nil || b.obj.bucket != t.obj.bucket || b.obj.key != t.obj.key ||
++			b.sk == nil || b.size > xdMaxObject {
++			continue
++		}
++		if order(u, v) < 0 {
++			older = append(older, u)
++		} else {
++			newer = append(newer, u)
++		}
++	}
++	slices.SortFunc(older, func(a, b int32) int { return order(b, a) })
++	slices.SortFunc(newer, order)
++	return older, newer
 +}
 diff --git a/zeros3_f18prof.go b/zeros3_f18prof.go
 new file mode 100644

@@ -3,7 +3,7 @@
 - Batch: F18 Unexplored frontier discovery and experimental validation
 - State: **active** (claimed 2026-12-04T02:35Z)
 - Run token: d9d13c0dbb516f65bd0705e147b37552
-- Lease-until: 2026-12-04T03:20:00Z (45 min, renewed at checkpoints)
+- Lease-until: 2026-12-04T04:42:38Z (45 min, renewed at checkpoints; the commit body is authoritative)
 - Audit branch tip at claim: 16e46e8 (F17 close: LIMITED)
 - Predecessor: F17 closed LIMITED at 16e46e8 (terminal close verified on remote)
 - Primary source pin: 48f26a3 (DF31 close, DF31_EFFECTIVE); tested engine ce93ff3 (no .go/go.mod change between them)
@@ -13,9 +13,9 @@
   no successor; owner away.
 
 ## Next step
-Batch 3 (peak heap profile of optimize, CPU profile without the soft limit, knob and hook lanes rerun with the fixed
-read-back harness), then per-family lanes (code/run_dev_batch4.sh), pricing experiment (TestF18Price), external
-controls, F8-002 recheck, holdout rules frozen, holdout run, write-up, frontier index and queue.
+Holdout (rules frozen 03:57Z in HOLDOUT.md): fetch, ingest, whole-store lanes, per-family V lanes, pricing and chain
+model, controls (code/run_holdout.sh). Then FINDINGS, DECISIONS, README, RECONCILIATION, MANIFEST, frontier index
+and queue, close.
 
 ## Progress
 - 2026-12-04T02:35Z: claim.
@@ -90,6 +90,27 @@ controls, F8-002 recheck, holdout rules frozen, holdout run, write-up, frontier 
   oracle lanes (code/run_dev_batch5b.sh): 8 candidates, and region discovery plus the 4 nearest newer same-key
   versions (zeros3-gate ZEROS3_F18_ADDNEXT=4, binary sha256 388afe65...; earlier gate lanes used 2d3c314e...,
   identical behaviour with ADDNEXT unset).
+
+  Result: the default plan reappears unchanged in both (objective 11,300,157 on esb-elf; 66-72 options; 6,291-7,701
+  of 400,000 evaluations), while nextN, whose candidates are contained in the addnext4 lane's (2 of 4 newer
+  versions were added; the rest were already discovered), finds 10,883,753 (-3.7%; final 8,880,128 vs 9,244,672 B).
+  The search stops in a local optimum: a coordinated 3-node move under depth <= 2. searchGroups' exact pass is capped
+  at 2^10 combinations with read pricing. Finding F18-004 (LOST_OPTIMIZATION, dev; holdout H-7). Union on the
+  whole dev store: same bytes as default (43,782,144 B), 68.3 CPU-s; with -locality 32 42.4 CPU-s.
+- 03:53-03:56Z: controls on dev (raw/controls-dev.jsonl, raw/restic-dev.jsonl): zstd 1.5.5 --patch-from -19
+  --long=27 chains ts-js 1,861,391 B (reverse 1,865,293), esb-elf 7,506,831 (7,497,680), mime-json 22,343 (22,128);
+  xdelta3 -9 is +1.6% (ts-js), +22% (esb-elf) and +7% (mime-json) over zstd. Orientation is a wash for both tools (<= 0.3%). Engine
+  per-family stores are 1.61x (ts-js) and 1.23x (esb-elf; nextN 1.18x) the zstd chain; the zstd anchor alone is 59%
+  (ts-js) and 47% (esb-elf) of its chain, so most of the gap is the root's compressor, not delta choice (not
+  attributed inside the engine). restic 0.17.3 on all of dev: 67,280,896 B (CDC + zstd), the engine's CDC store
+  67.4 MB, optimized default 43,782,144 B (0.65x restic). All control members decoded exactly.
+- 03:55Z: severe-finding recheck at 48f26a3 (raw/recheck-severe-48f26a3.log, the F8/F14 reproducers unchanged):
+  F8-002 still reproduces (a store-copy backup restored after the original's prune and collect reads 2 of 6
+  acknowledged objects as missing: remote pack deleted). It remains HIGH and open (DF31: owner decision pending).
+  F14-001 is fixed: collect refuses with "live data is missing or damaged ... nothing deleted" in both the one-stub
+  and all-stubs variants; after restoring the local copy all 6 objects read exactly and verify -deep is clean.
+- 03:57Z: holdout acceptance rules H-1..H-8 frozen in HOLDOUT.md (before any holdout byte was fetched). Research gate
+  patch regenerated (patches/F18-research-gate.patch, 369 lines, applies to 48f26a3 and builds).
 
 ## Decisions made while the owner was away
 - Primary baseline 48f26a3 (DF31 close), newest closed development batch; Q1 (research/next ca15d64) changes only

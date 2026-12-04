@@ -8,6 +8,9 @@ package main
 //
 // Both may be combined ("est1,loc"). Everything else (discovery, shortlist verification, pricing of encoded options,
 // search, apply) is the engine's own.
+//
+//	ZEROS3_F18_ADDNEXT=N    after the engine's region discovery, also offer the N nearest newer versions of the
+//	                        target's key as single-base candidates (union of region and newest-anchored same-key)
 
 import (
 	"cmp"
@@ -84,4 +87,21 @@ func (g *rgGraph) f18GateSingles(m *authMigrator, v int32, cands []int32, target
 	}
 	g.f18Gated += len(cands) - len(out)
 	return out
+}
+
+var f18AddNext = func() int { n, _ := strconv.Atoi(os.Getenv("ZEROS3_F18_ADDNEXT")); return max(n, 0) }()
+
+// f18AddSameKeyNewer appends up to ZEROS3_F18_ADDNEXT nearest newer same-key versions to a discovered set.
+func (g *rgGraph) f18AddSameKeyNewer(v int32, cs rgCandSet) rgCandSet {
+	if f18AddNext == 0 || g.nodes[v].obj == nil {
+		return cs
+	}
+	_, newer := f18SameKey(g, v)
+	for _, u := range newer[:min(f18AddNext, len(newer))] {
+		if !slices.Contains(cs.singles, u) {
+			cs.singles = append(cs.singles, u)
+			g.f18Added++
+		}
+	}
+	return cs
 }

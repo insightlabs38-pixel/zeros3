@@ -66,26 +66,10 @@ func f18Hook() func(g *rgGraph, v int32) rgCandSet {
 		return f18PlanHook(os.Getenv("ZEROS3_F18_PLAN"))
 	}
 	return func(g *rgGraph, v int32) rgCandSet {
-		t := g.nodes[v]
-		if t.obj == nil {
+		if g.nodes[v].obj == nil {
 			return rgCandSet{}
 		}
-		order := func(a, b int32) int { return cmp.Or(g.nodes[a].obj.t.Compare(g.nodes[b].obj.t), cmp.Compare(a, b)) }
-		var older, newer []int32
-		for i, b := range g.nodes {
-			u := int32(i)
-			if u == v || !(b.live || b.canon != nil) || b.obj == nil || b.obj.bucket != t.obj.bucket || b.obj.key != t.obj.key ||
-				b.sk == nil || b.size > xdMaxObject {
-				continue
-			}
-			if order(u, v) < 0 {
-				older = append(older, u)
-			} else {
-				newer = append(newer, u)
-			}
-		}
-		slices.SortFunc(older, func(a, b int32) int { return order(b, a) }) // nearest first
-		slices.SortFunc(newer, order)                                       // nearest first
+		older, newer := f18SameKey(g, v)
 		n := max(1, g.pol.Candidates)
 		var c []int32
 		switch mode {
@@ -100,4 +84,26 @@ func f18Hook() func(g *rgGraph, v int32) rgCandSet {
 		}
 		return rgCandSet{singles: c}
 	}
+}
+
+// f18SameKey lists the other live versions of v's key (same bucket, sketched, within xdMaxObject), each list nearest
+// first: older ones (earlier archival time) and newer ones.
+func f18SameKey(g *rgGraph, v int32) (older, newer []int32) {
+	t := g.nodes[v]
+	order := func(a, b int32) int { return cmp.Or(g.nodes[a].obj.t.Compare(g.nodes[b].obj.t), cmp.Compare(a, b)) }
+	for i, b := range g.nodes {
+		u := int32(i)
+		if u == v || !(b.live || b.canon != nil) || b.obj == nil || b.obj.bucket != t.obj.bucket || b.obj.key != t.obj.key ||
+			b.sk == nil || b.size > xdMaxObject {
+			continue
+		}
+		if order(u, v) < 0 {
+			older = append(older, u)
+		} else {
+			newer = append(newer, u)
+		}
+	}
+	slices.SortFunc(older, func(a, b int32) int { return order(b, a) })
+	slices.SortFunc(newer, order)
+	return older, newer
 }
