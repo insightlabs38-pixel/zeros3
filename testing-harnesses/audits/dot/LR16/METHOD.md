@@ -1,3 +1,5 @@
 # LR16: native journal replay and checkpoint economics
 
 Compare bounded redo scheduling, checkpoint coverage and replay acceleration against current journal/authority handling, not an empty design. Start with native stock paths and distinguish journal inspection, startup/replay and checkpoint loading. Hold exact log/CRC, sequence, transaction order and resulting namespace constant. No new trusted cursor, checksum downgrade, public service, or modified engine defaults. Prefer multiple recent primary works and reproduce any promising finding across journal shapes, costs and repeatable exactness controls.
+
+Qualified DF33 source and exact healthy native journals. Separate tests cover (1) pure checkpoint-binding SHA side-by-side at 1, 2, 4 Go threads on 8 KiB through 96 MiB, (2) actual independent close/reopen with checkpoint policies, (3) five alternated pairs for the runtime candidate, and (4) actual native checkpoint capacity/rewrite cost. Budget policy is deliberately not tuned against the sampled costs. Portable WAL records continue to be applied in their original order; no remote side effects, no crash injection or skipped verification.

@@ -301,3 +301,40 @@ func BenchmarkLR16Open(b *testing.B) {
 		}
 	}
 }
+
+func BenchmarkLR16Publish(b *testing.B) {
+	for _, group := range []bool{false, true} {
+		for _, churn := range []bool{false, true} {
+			for _, cover := range []int{0, 512, 1792} {
+				b.Run(fmt.Sprintf("group-%t/churn-%t/prior-%d", group, churn, cover), func(b *testing.B) {
+					b.ReportAllocs()
+					for i := 0; i < b.N; i++ {
+						b.StopTimer()
+						dir := lr16Seed(b, group, 2048, cover, churn)
+						s, e := openStoreWith(dir, true, true, false)
+						if e != nil {
+							b.Fatal(e)
+						}
+						b.StartTimer()
+						e = s.nsConsolidate(true)
+						b.StopTimer()
+						if e != nil {
+							b.Fatal(e)
+						}
+						st, e := os.Stat(filepath.Join(dir, "journal", nsGenName))
+						if e != nil {
+							b.Fatal(e)
+						}
+						b.ReportMetric(float64(st.Size()), "v4-B")
+						if e = s.Close(); e != nil {
+							b.Fatal(e)
+						}
+						if e = os.RemoveAll(dir); e != nil {
+							b.Fatal(e)
+						}
+					}
+				})
+			}
+		}
+	}
+}

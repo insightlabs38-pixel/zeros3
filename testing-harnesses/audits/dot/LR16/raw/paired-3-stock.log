@@ -1,0 +1,13 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR16Open/group-false/churn-false/covered-512/v4-true-4 	      12	   5611928 ns/op	    770134 journal-B	     47401 v4-B	 6511665 B/op	   17287 allocs/op
+BenchmarkLR16Open/group-false/churn-false/covered-2048/v4-true-4         	      12	   5010599 ns/op	    770134 journal-B	    185481 v4-B	 5631360 B/op	    4987 allocs/op
+BenchmarkLR16Open/group-false/churn-true/covered-512/v4-true-4           	      12	   9478528 ns/op	   1478408 journal-B	     53273 v4-B	 7626892 B/op	   34585 allocs/op
+BenchmarkLR16Open/group-false/churn-true/covered-2048/v4-true-4          	      12	   5152464 ns/op	   1478381 journal-B	    199294 v4-B	 5564261 B/op	    3071 allocs/op
+BenchmarkLR16Open/group-true/churn-false/covered-512/v4-true-4           	      12	   7115190 ns/op	   1032454 journal-B	     47397 v4-B	 6499065 B/op	   17278 allocs/op
+BenchmarkLR16Open/group-true/churn-false/covered-2048/v4-true-4          	      12	   4791781 ns/op	   1032454 journal-B	    185488 v4-B	 5625393 B/op	    4980 allocs/op
+BenchmarkLR16Open/group-true/churn-true/covered-512/v4-true-4            	      12	   9437463 ns/op	   1740749 journal-B	     53279 v4-B	 7620704 B/op	   34580 allocs/op
+BenchmarkLR16Open/group-true/churn-true/covered-2048/v4-true-4           	      12	   4993243 ns/op	   1740704 journal-B	    201215 v4-B	 5575524 B/op	    3068 allocs/op
+PASS

@@ -91,3 +91,5 @@
 - **IDEA-LR15-02: cold-only compressed metadata segment if access is explicitly scan/restore-only.** Compression cuts allocated blocks but repeatedly decoding pages blunts point lookup. Do not promote a generic compression switch based on highly repeated synthetic digests or single fully warm directory. Price actual reuse separately.
 
 - MA26: Keep distinct scratch policies for operator inspection and normal replay. If revisiting inspection throughput, compare sustainable streaming hash and parser fusion only with exact proof/error semantics and a target-CPU size crossover. For snapshot catalog retention, measure live heap separately from total allocations before reviving the streaming visitor.
+
+- LR16: Measure checkpoint backlog using native unapplied work, checkpoint bytes and number of actual restarts, not only journal length. Prioritize a 16K+ real workload with cold working sets and net foreground write cost before altering cadence. Retain the exact 256 KiB binding scratch patch as a memory candidate, and recheck timing around grouped overwrite. Do not equate a persisted prefix digest with verified local contents.

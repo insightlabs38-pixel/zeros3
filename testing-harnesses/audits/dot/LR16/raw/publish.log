@@ -1,0 +1,41 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR16Publish/group-false/churn-false/prior-0-4         	       2	   2851954 ns/op	    185482 v4-B	 2302936 B/op	     175 allocs/op
+BenchmarkLR16Publish/group-false/churn-false/prior-0-4         	       2	   3598575 ns/op	    185487 v4-B	 2302464 B/op	     173 allocs/op
+BenchmarkLR16Publish/group-false/churn-false/prior-0-4         	       2	   3171474 ns/op	    185477 v4-B	 2302160 B/op	     172 allocs/op
+BenchmarkLR16Publish/group-false/churn-false/prior-512-4       	       2	   2762646 ns/op	    185481 v4-B	 2280664 B/op	     170 allocs/op
+BenchmarkLR16Publish/group-false/churn-false/prior-512-4       	       2	   6006809 ns/op	    185485 v4-B	 2280656 B/op	     170 allocs/op
+BenchmarkLR16Publish/group-false/churn-false/prior-512-4       	       2	   5089776 ns/op	    185474 v4-B	 2280664 B/op	     170 allocs/op
+BenchmarkLR16Publish/group-false/churn-false/prior-1792-4      	       2	   1814075 ns/op	    185483 v4-B	 2213664 B/op	     162 allocs/op
+BenchmarkLR16Publish/group-false/churn-false/prior-1792-4      	       2	   2628084 ns/op	    185483 v4-B	 2213664 B/op	     162 allocs/op
+BenchmarkLR16Publish/group-false/churn-false/prior-1792-4      	       2	   2509512 ns/op	    185487 v4-B	 2213664 B/op	     162 allocs/op
+BenchmarkLR16Publish/group-false/churn-true/prior-0-4          	       2	   3287207 ns/op	    201213 v4-B	 2261432 B/op	     183 allocs/op
+BenchmarkLR16Publish/group-false/churn-true/prior-0-4          	       2	   4050980 ns/op	    201222 v4-B	 2261464 B/op	     183 allocs/op
+BenchmarkLR16Publish/group-false/churn-true/prior-0-4          	       2	   3142874 ns/op	    201221 v4-B	 2261440 B/op	     183 allocs/op
+BenchmarkLR16Publish/group-false/churn-true/prior-512-4        	       2	   3896586 ns/op	    201224 v4-B	 2261312 B/op	     185 allocs/op
+BenchmarkLR16Publish/group-false/churn-true/prior-512-4        	       2	   3773250 ns/op	    201224 v4-B	 2261256 B/op	     185 allocs/op
+BenchmarkLR16Publish/group-false/churn-true/prior-512-4        	       2	   3696216 ns/op	    199300 v4-B	 2261248 B/op	     185 allocs/op
+BenchmarkLR16Publish/group-false/churn-true/prior-1792-4       	       2	   3252236 ns/op	    199985 v4-B	 2261528 B/op	     185 allocs/op
+BenchmarkLR16Publish/group-false/churn-true/prior-1792-4       	       2	   3051245 ns/op	    201219 v4-B	 2261520 B/op	     185 allocs/op
+BenchmarkLR16Publish/group-false/churn-true/prior-1792-4       	       2	   3241732 ns/op	    201217 v4-B	 2261512 B/op	     185 allocs/op
+BenchmarkLR16Publish/group-true/churn-false/prior-0-4          	       2	   4457980 ns/op	    185478 v4-B	 2302256 B/op	     173 allocs/op
+BenchmarkLR16Publish/group-true/churn-false/prior-0-4          	       2	   4929698 ns/op	    185485 v4-B	 2302176 B/op	     172 allocs/op
+BenchmarkLR16Publish/group-true/churn-false/prior-0-4          	       2	   3745494 ns/op	    185481 v4-B	 2302208 B/op	     172 allocs/op
+BenchmarkLR16Publish/group-true/churn-false/prior-512-4        	       2	   3826406 ns/op	    185482 v4-B	 2280672 B/op	     170 allocs/op
+BenchmarkLR16Publish/group-true/churn-false/prior-512-4        	       2	   3516747 ns/op	    185481 v4-B	 2280664 B/op	     170 allocs/op
+BenchmarkLR16Publish/group-true/churn-false/prior-512-4        	       2	   4107318 ns/op	    185487 v4-B	 2280656 B/op	     170 allocs/op
+BenchmarkLR16Publish/group-true/churn-false/prior-1792-4       	       2	   3015102 ns/op	    185482 v4-B	 2213640 B/op	     162 allocs/op
+BenchmarkLR16Publish/group-true/churn-false/prior-1792-4       	       2	   2765110 ns/op	    185478 v4-B	 2213632 B/op	     162 allocs/op
+BenchmarkLR16Publish/group-true/churn-false/prior-1792-4       	       2	   2659226 ns/op	    185480 v4-B	 2213632 B/op	     162 allocs/op
+BenchmarkLR16Publish/group-true/churn-true/prior-0-4           	       2	   4402940 ns/op	    199301 v4-B	 2261168 B/op	     183 allocs/op
+BenchmarkLR16Publish/group-true/churn-true/prior-0-4           	       2	   3399112 ns/op	    199301 v4-B	 2261128 B/op	     183 allocs/op
+BenchmarkLR16Publish/group-true/churn-true/prior-0-4           	       2	   3362824 ns/op	    201221 v4-B	 2261152 B/op	     183 allocs/op
+BenchmarkLR16Publish/group-true/churn-true/prior-512-4         	       2	   4288716 ns/op	    201214 v4-B	 2261528 B/op	     185 allocs/op
+BenchmarkLR16Publish/group-true/churn-true/prior-512-4         	       2	   4578064 ns/op	    201219 v4-B	 2261256 B/op	     185 allocs/op
+BenchmarkLR16Publish/group-true/churn-true/prior-512-4         	       2	   4101568 ns/op	    201220 v4-B	 2261256 B/op	     185 allocs/op
+BenchmarkLR16Publish/group-true/churn-true/prior-1792-4        	       2	   6278225 ns/op	    199299 v4-B	 2261272 B/op	     185 allocs/op
+BenchmarkLR16Publish/group-true/churn-true/prior-1792-4        	       2	   3691028 ns/op	    201217 v4-B	 2261736 B/op	     185 allocs/op
+BenchmarkLR16Publish/group-true/churn-true/prior-1792-4        	       2	   4559163 ns/op	    201223 v4-B	 2261328 B/op	     185 allocs/op
+PASS
