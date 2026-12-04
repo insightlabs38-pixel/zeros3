@@ -247,15 +247,17 @@ func TestFB08NativeStreamKeepsVerifiedPrefix(t *testing.T) {
 	if err == nil {
 		t.Fatal("truncated signed stream was acknowledged")
 	}
-	reply, err := nativeBatchCall[syncChunkDescriptor, nativeBatchMissing](cfg, nativeBatchNegotiate, descs)
-	mustOK(t, err)
-	if reply.Count != 3 || !bytes.Equal(reply.Bits, []byte{0b110}) {
-		t.Fatalf("destination advertised an incorrect resume bitmap: %+v", reply)
-	}
+	// The client sees the error before the handler returns; negotiate only after
+	// the handler's verified-prefix flush (DF33 hand-off: the bitmap raced it).
 	select {
 	case <-done:
 	case <-time.After(3 * time.Second):
 		t.Fatal("truncated stream did not finish its verified-prefix flush")
+	}
+	reply, err := nativeBatchCall[syncChunkDescriptor, nativeBatchMissing](cfg, nativeBatchNegotiate, descs)
+	mustOK(t, err)
+	if reply.Count != 3 || !bytes.Equal(reply.Bits, []byte{0b110}) {
+		t.Fatalf("destination advertised an incorrect resume bitmap: %+v", reply)
 	}
 	emitted := 0
 	err = postNativeStream(t.Context(), cfg, records[1:], func(_ context.Context, emit func(int, []byte) error) error {
