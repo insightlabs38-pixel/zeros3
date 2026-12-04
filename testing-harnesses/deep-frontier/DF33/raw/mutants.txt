@@ -1,0 +1,9 @@
+M1-index-copy | TestDF33RemoteIndexCitedDict | --- FAIL: TestDF33RemoteIndexCitedDict (1.53s) FAIL FAIL	zeros3	1.534s FAIL 
+M2-admit-any | TestDF33SelectNativeDict | --- FAIL: TestDF33SelectNativeDict (0.06s) FAIL FAIL	zeros3	0.067s FAIL 
+M3-no-fence | TestDF33BigDictLifecycle|TestDF33BigDictPublicationKill | --- FAIL: TestDF33BigDictLifecycle (1.86s) --- FAIL: TestDF33BigDictPublicationKill (3.45s) FAIL FAIL	zeros3	5.333s 
+M4-len-32k | TestDF33NativeDictLengthRule|TestDF33BigDictLifecycle | --- FAIL: TestDF33NativeDictLengthRule (0.00s) --- FAIL: TestDF33BigDictLifecycle (2.01s) FAIL FAIL	zeros3	2.053s 
+M5-pool-noprefix | TestF15DictWindowPool | --- FAIL: TestF15DictWindowPool (0.04s) FAIL FAIL	zeros3	0.051s FAIL 
+M6-no-incumbent | TestDF33|TestDF23Native | ok  	zeros3	57.064s 
+M7-sizes-32k-only | TestDF33SelectNativeDict|TestDF33BigDict | --- FAIL: TestDF33SelectNativeDict (1.62s) --- FAIL: TestDF33BigDictLifecycle (1.85s) --- FAIL: TestDF33BigDictDamage (7.05s) --- FAIL: TestDF33BigDictPublicationKill (3.39s) 
+M6 after test: --- FAIL: TestDF33SelectNativeDict (0.61s)
+M6 after test: FAIL

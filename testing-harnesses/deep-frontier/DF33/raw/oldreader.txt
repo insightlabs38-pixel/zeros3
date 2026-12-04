@@ -1,0 +1,20 @@
+== small: features ['packlzrc']
+-- DF32 binary (195bb29) verify -deep:
+integrity        0 missing | 0 corrupt | 0 invalid
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK
+-- DF33 binary verify -deep:
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK
+== big: features ['packlzrc', 'packndict2']
+-- DF32 binary (195bb29) verify -deep:
+2026/12/04 09:21:16 zeros3: failed to open store: store: the store requires the "packndict2" feature, which this build does not support
+-- DF33 binary verify -deep:
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK
+fd216cd590892d641c4faded334de757c43e47cd3352caacadadcdfe6550fe2f  $W/z-base
+9345073fa08dacb5f199cb54e24b3819a7a5d7d0dc84a5f82dec377d54c4bb3d  $W/z-new
+== DF32-written small, DF33 binary verify -deep:
+result           OK
+== DF32-written big, DF33 binary verify -deep:
+result           OK

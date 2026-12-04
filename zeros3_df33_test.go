@@ -113,7 +113,8 @@ func df33BigObjects(n int) map[string][]byte {
 // TestDF33SelectNativeDict: the selection admits a dictionary only when its trial
 // saving pays for two stored copies: never for one record cut from itself or for
 // incompressible data, always for small objects sharing structure; larger sizes
-// only when they pay more and never above the bound; deterministic.
+// only when they pay more and never above the bound; the DF23 dictionary is
+// always a candidate; deterministic.
 func TestDF33SelectNativeDict(t *testing.T) {
 	b, read := df33Batch([][]byte{b5Text(94, 40<<10)})
 	if d := selectNativeDict(b, read, nativeDictMaxBytes); d != nil {
@@ -133,6 +134,10 @@ func TestDF33SelectNativeDict(t *testing.T) {
 		t.Fatalf("300 small objects sharing structure: %v", small)
 	}
 	b, read = df33Batch(df33Values(df33BigObjects(600)))
+	// without COVER sizes (a bound under 1 KiB) the DF23 dictionary is still a candidate and wins when it pays
+	if d, inc := selectNativeDict(b, read, 0), newNativeDict(legacyNativeDict(b, read), b); inc == nil || d == nil || d.sha != inc.sha {
+		t.Fatalf("the incumbent DF23 dictionary was not considered: %v %v", d, inc)
+	}
 	for _, max := range []int{packDictMaxBytes, nativeDictMaxBytes} {
 		d1, d2 := selectNativeDict(b, read, max), selectNativeDict(b, read, max)
 		if d1 == nil || d2 == nil || d1.sha != d2.sha || len(d1.data) > max {
