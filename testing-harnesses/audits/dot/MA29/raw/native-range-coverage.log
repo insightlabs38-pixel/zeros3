@@ -1,0 +1,35 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Decode/d1-4         	  438567	       177.6 ns/op	     208 B/op	       2 allocs/op
+BenchmarkMA29/Reconstruct/d1-4    	   10000	     12898 ns/op	   1.32 MB/s	   66041 B/op	      10 allocs/op
+BenchmarkMA29/Decode/d2-4         	  139912	       783.7 ns/op	     576 B/op	       6 allocs/op
+BenchmarkMA29/Reconstruct/d2-4    	     564	    130178 ns/op	   3.66 MB/s	  264828 B/op	      48 allocs/op
+BenchmarkMA29/Decode/d3-4         	   82306	      1023 ns/op	    1184 B/op	      10 allocs/op
+BenchmarkMA29/Reconstruct/d3-4    	      74	   1288210 ns/op	 102.03 MB/s	 4236407 B/op	     712 allocs/op
+BenchmarkMA29/CacheReplace/n1-4   	  144016	       594.1 ns/op	    150089 queue-slots	     282 B/op	       0 allocs/op
+BenchmarkMA29/CacheReplace/n32-4  	  459505	       530.2 ns/op	    460361 queue-slots	     276 B/op	       0 allocs/op
+BenchmarkMA29/CacheReplace/n4096-4         	  427658	       246.6 ns/op	    460361 queue-slots	     299 B/op	       0 allocs/op
+BenchmarkMA29Native/SQLite/Warm4KiB-4      	    1399	     56651 ns/op	  72.30 MB/s	  290318 B/op	      54 allocs/op
+BenchmarkMA29Native/SQLite/ColdRoot4KiB-4  	    1176	     94521 ns/op	  43.33 MB/s	  292721 B/op	      69 allocs/op
+BenchmarkMA29Native/SQLite/WarmWhole-4     	      85	    979658 ns/op	1003.45 MB/s	 3472618 B/op	    1412 allocs/op
+BenchmarkMA29Native/CAR/Warm4KiB-4         	    1226	     60308 ns/op	  67.92 MB/s	  292212 B/op	      81 allocs/op
+BenchmarkMA29Native/CAR/ColdRoot4KiB-4     	     733	    122303 ns/op	  33.49 MB/s	  296143 B/op	      96 allocs/op
+BenchmarkMA29Native/CAR/WarmWhole-4        	     169	    519732 ns/op	 863.22 MB/s	 1613205 B/op	    1494 allocs/op
+--- FAIL: BenchmarkMA29Native/Merkle/Warm4KiB
+    ma29_native_test.go:96: native reader absent
+--- FAIL: BenchmarkMA29Native/Merkle/ColdRoot4KiB
+    ma29_native_test.go:96: native reader absent
+BenchmarkMA29Native/Merkle/WarmWhole-4     	      69	   1380766 ns/op	 137.36 MB/s	 2365079 B/op	   12472 allocs/op
+--- FAIL: BenchmarkMA29Native/Merkle
+    ma29_native_test.go:135: Merkle payload=4bbb2d2048a7443ba0f7f1702705fce37ea891301ae6daa683693b4bc8d6b670 canonical-root-minus-uuid=9d48ca2d4f6919da2c1da900cf8eb1db9db7309197b071ce4632f3f6244e6599 root-bytes=114 descriptors=0
+--- FAIL: BenchmarkMA29Native/TAR/Warm4KiB
+    ma29_native_test.go:96: native reader absent
+--- FAIL: BenchmarkMA29Native/TAR/ColdRoot4KiB
+    ma29_native_test.go:96: native reader absent
+BenchmarkMA29Native/TAR/WarmWhole-4        	      99	    846910 ns/op	1184.92 MB/s	 3584869 B/op	    2090 allocs/op
+--- FAIL: BenchmarkMA29Native/TAR
+    ma29_native_test.go:135: TAR payload=79963b096d4482675ac07efc4797926d16ffbf09ffea15b2217fe79e13803657 canonical-root-minus-uuid=ff5456bcbc5cc427242f9b44f720cd74585ff99d045e1bd69072d58ecf8f21b1 root-bytes=114 descriptors=0
+--- FAIL: BenchmarkMA29Native
+FAIL

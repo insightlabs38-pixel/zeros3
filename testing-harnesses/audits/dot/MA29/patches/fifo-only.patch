@@ -1,0 +1,138 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -56793,21 +56793,24 @@
+ // work whose result cannot differ; every data chunk a read then touches is still
+ // read and SHA-256 verified, and deep verification never consults the cache.
+ type repReadCache struct {
+-	mu      sync.Mutex
+-	max     int64
+-	cost    int64
+-	reps    map[[32]byte]repCacheRep
+-	derived map[[32]byte]repCacheDerived
+-	roots   map[string]repCacheRoot
+-	order   []repCacheKey // insertion order: oldest first
+-	hits    atomic.Int64
+-	misses  atomic.Int64
++	mu             sync.Mutex
++	max            int64
++	cost           int64
++	reps           map[[32]byte]repCacheRep
++	derived        map[[32]byte]repCacheDerived
++	roots          map[string]repCacheRoot
++	order          []repCacheKey // insertion order: oldest first
++	rootGeneration uint64
++	orderHead      int
++	hits           atomic.Int64
++	misses         atomic.Int64
+ }
+ 
+ type repCacheKey struct {
+-	id      [32]byte
+-	uuid    string
+-	derived bool
++	id             [32]byte
++	uuid           string
++	derived        bool
++	rootGeneration uint64
+ }
+ 
+ type repCacheDerived struct {
+@@ -56821,9 +56824,10 @@
+ }
+ 
+ type repCacheRoot struct {
+-	root *repRoot
+-	cost int64
+-	sig  repFileSignature
++	root       *repRoot
++	cost       int64
++	sig        repFileSignature
++	generation uint64
+ }
+ 
+ const repReadCacheBytes = 96 << 20
+@@ -56923,9 +56927,10 @@
+ 		c.cost -= old.cost
+ 		delete(c.roots, r.ManifestUUID)
+ 	}
+-	c.roots[r.ManifestUUID] = repCacheRoot{r, cost, sig}
++	c.rootGeneration++
++	c.roots[r.ManifestUUID] = repCacheRoot{r, cost, sig, c.rootGeneration}
+ 	c.cost += cost
+-	c.order = append(c.order, repCacheKey{uuid: r.ManifestUUID, id: [32]byte{1}})
++	c.order = append(c.order, repCacheKey{uuid: r.ManifestUUID, rootGeneration: c.rootGeneration})
+ 	c.evictLocked()
+ }
+ 
+@@ -56935,21 +56940,59 @@
+ 	if e, ok := c.roots[uuid]; ok {
+ 		c.cost -= e.cost
+ 		delete(c.roots, uuid)
++		c.compactOrderLocked()
++	}
++}
++
++// Replacement and retirement can leave obsolete root queue records even at a
++// low accounted cache cost. Keep queue work amortized and only evict the
++// incarnation named by that insertion record.
++func (c *repReadCache) compactOrderLocked() {
++	live := len(c.roots) + len(c.reps) + len(c.derived)
++	if live == 0 {
++		if cap(c.order) > 256 {
++			c.order = nil
++		} else {
++			clear(c.order)
++			c.order = c.order[:0]
++		}
++		c.orderHead = 0
++		return
++	}
++	if len(c.order) <= 2*live+256 && cap(c.order) <= 4*live+512 {
++		return
++	}
++	out := c.order[:0]
++	for _, k := range c.order[c.orderHead:] {
++		if k.uuid != "" {
++			if x, ok := c.roots[k.uuid]; !ok || x.generation != k.rootGeneration {
++				continue
++			}
++		}
++		out = append(out, k)
++	}
++	clear(c.order[len(out):])
++	c.order = out
++	c.orderHead = 0
++	if cap(c.order) > 4*live+512 {
++		c.order = slices.Clone(c.order)
+ 	}
+ }
+ 
+ func (c *repReadCache) purge() {
+ 	c.mu.Lock()
+ 	defer c.mu.Unlock()
++	c.orderHead = 0
+ 	c.reps, c.derived, c.roots, c.order, c.cost = map[[32]byte]repCacheRep{}, map[[32]byte]repCacheDerived{}, map[string]repCacheRoot{}, nil, 0
+ }
+ 
+ func (c *repReadCache) evictLocked() {
+-	for c.cost > c.max && len(c.order) > 0 {
+-		k := c.order[0]
+-		c.order = c.order[1:]
++	for c.cost > c.max && c.orderHead < len(c.order) {
++		k := c.order[c.orderHead]
++		c.order[c.orderHead] = repCacheKey{}
++		c.orderHead++
+ 		if k.uuid != "" {
+-			if e, ok := c.roots[k.uuid]; ok {
++			if e, ok := c.roots[k.uuid]; ok && e.generation == k.rootGeneration {
+ 				c.cost -= e.cost
+ 				delete(c.roots, k.uuid)
+ 			}
+@@ -56963,6 +57006,7 @@
+ 			delete(c.reps, k.id)
+ 		}
+ 	}
++	c.compactOrderLocked()
+ }
+ 
+ // repCache returns the store's read cache, creating it on first use.

@@ -1,0 +1,435 @@
+
+# native-final-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Decode/d1-4         	  400363	       183.6 ns/op	     208 B/op	       2 allocs/op
+BenchmarkMA29/Reconstruct/d1-4    	  174272	       496.0 ns/op	  34.27 MB/s	     528 B/op	      10 allocs/op
+BenchmarkMA29/Decode/d2-4         	  247724	       439.2 ns/op	     576 B/op	       6 allocs/op
+BenchmarkMA29/Reconstruct/d2-4    	   24127	      3564 ns/op	 133.54 MB/s	    3192 B/op	      48 allocs/op
+BenchmarkMA29/Decode/d3-4         	  113415	       738.3 ns/op	    1184 B/op	      10 allocs/op
+BenchmarkMA29/Reconstruct/d3-4    	     201	    400201 ns/op	 328.42 MB/s	  173104 B/op	     712 allocs/op
+BenchmarkMA29/CacheReplace/n1-4   	 1430434	        59.09 ns/op	        17.00 queue-slots	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheReplace/n32-4  	 1000000	        87.38 ns/op	       319.0 queue-slots	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheReplace/n4096-4         	  534494	       183.0 ns/op	      8704 queue-slots	       6 B/op	       0 allocs/op
+BenchmarkMA29Native/SQLite/Warm4KiB-4      	    1646	     59914 ns/op	  68.36 MB/s	  290632 B/op	      54 allocs/op
+BenchmarkMA29Native/SQLite/ColdRoot4KiB-4  	     801	     90719 ns/op	  45.15 MB/s	  293299 B/op	      66 allocs/op
+BenchmarkMA29Native/SQLite/WarmWhole-4     	      98	    838035 ns/op	1173.03 MB/s	 3462706 B/op	    1411 allocs/op
+BenchmarkMA29Native/CAR/Warm4KiB-4         	    1556	     61395 ns/op	  66.72 MB/s	  292287 B/op	      81 allocs/op
+BenchmarkMA29Native/CAR/ColdRoot4KiB-4     	     808	     92394 ns/op	  44.33 MB/s	  294834 B/op	      93 allocs/op
+BenchmarkMA29Native/CAR/WarmWhole-4        	     175	    468201 ns/op	 958.22 MB/s	 1604435 B/op	    1494 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29Native/Merkle/WarmWhole-4         	      50	   2129786 ns/op	  89.05 MB/s	 2385756 B/op	   12471 allocs/op
+BenchmarkMA29Native/TAR/WarmWhole-4            	      86	    902792 ns/op	1111.57 MB/s	 3520102 B/op	    2091 allocs/op
+PASS
+
+# native-final-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Decode/d1-4         	  458832	       171.4 ns/op	     208 B/op	       2 allocs/op
+BenchmarkMA29/Reconstruct/d1-4    	  170953	       510.8 ns/op	  33.28 MB/s	     528 B/op	      10 allocs/op
+BenchmarkMA29/Decode/d2-4         	  222661	       422.9 ns/op	     576 B/op	       6 allocs/op
+BenchmarkMA29/Reconstruct/d2-4    	   23588	      3695 ns/op	 128.81 MB/s	    3192 B/op	      48 allocs/op
+BenchmarkMA29/Decode/d3-4         	  115059	       691.4 ns/op	    1184 B/op	      10 allocs/op
+BenchmarkMA29/Reconstruct/d3-4    	     208	    461545 ns/op	 284.77 MB/s	  173105 B/op	     712 allocs/op
+BenchmarkMA29/CacheReplace/n1-4   	 1325965	        63.45 ns/op	        17.00 queue-slots	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheReplace/n32-4  	 1000000	        77.74 ns/op	       319.0 queue-slots	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheReplace/n4096-4         	  607986	       133.8 ns/op	      8704 queue-slots	       5 B/op	       0 allocs/op
+BenchmarkMA29Native/SQLite/Warm4KiB-4      	    1435	     59393 ns/op	  68.96 MB/s	  288773 B/op	      54 allocs/op
+BenchmarkMA29Native/SQLite/ColdRoot4KiB-4  	     702	    104045 ns/op	  39.37 MB/s	  292903 B/op	      66 allocs/op
+BenchmarkMA29Native/SQLite/WarmWhole-4     	      85	    837163 ns/op	1174.25 MB/s	 3435398 B/op	    1411 allocs/op
+BenchmarkMA29Native/CAR/Warm4KiB-4         	    1356	     60971 ns/op	  67.18 MB/s	  292301 B/op	      81 allocs/op
+BenchmarkMA29Native/CAR/ColdRoot4KiB-4     	     642	    130781 ns/op	  31.32 MB/s	  297702 B/op	      93 allocs/op
+BenchmarkMA29Native/CAR/WarmWhole-4        	     164	    558044 ns/op	 803.95 MB/s	 1607513 B/op	    1494 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29Native/Merkle/WarmWhole-4         	      48	   1551128 ns/op	 122.28 MB/s	 2381506 B/op	   12471 allocs/op
+BenchmarkMA29Native/TAR/WarmWhole-4            	      46	   2086600 ns/op	 480.94 MB/s	 3589898 B/op	    2092 allocs/op
+PASS
+
+# native-final-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Decode/d1-4         	  429034	       169.2 ns/op	     208 B/op	       2 allocs/op
+BenchmarkMA29/Reconstruct/d1-4    	  135072	       533.9 ns/op	  31.84 MB/s	     528 B/op	      10 allocs/op
+BenchmarkMA29/Decode/d2-4         	  254614	       405.2 ns/op	     576 B/op	       6 allocs/op
+BenchmarkMA29/Reconstruct/d2-4    	   24001	      3586 ns/op	 132.73 MB/s	    3192 B/op	      48 allocs/op
+BenchmarkMA29/Decode/d3-4         	  120478	       768.6 ns/op	    1184 B/op	      10 allocs/op
+BenchmarkMA29/Reconstruct/d3-4    	     126	    634656 ns/op	 207.09 MB/s	  173119 B/op	     712 allocs/op
+BenchmarkMA29/CacheReplace/n1-4   	 1291980	        67.90 ns/op	        17.00 queue-slots	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheReplace/n32-4  	 1000000	        86.37 ns/op	       319.0 queue-slots	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheReplace/n4096-4         	  642615	       124.8 ns/op	      8704 queue-slots	       5 B/op	       0 allocs/op
+BenchmarkMA29Native/SQLite/Warm4KiB-4      	    1508	     54276 ns/op	  75.47 MB/s	  290030 B/op	      54 allocs/op
+BenchmarkMA29Native/SQLite/ColdRoot4KiB-4  	     876	     94589 ns/op	  43.30 MB/s	  294535 B/op	      66 allocs/op
+BenchmarkMA29Native/SQLite/WarmWhole-4     	      98	    814401 ns/op	1207.07 MB/s	 3446597 B/op	    1411 allocs/op
+BenchmarkMA29Native/CAR/Warm4KiB-4         	    1478	     58743 ns/op	  69.73 MB/s	  292242 B/op	      81 allocs/op
+BenchmarkMA29Native/CAR/ColdRoot4KiB-4     	     732	    123106 ns/op	  33.27 MB/s	  294141 B/op	      93 allocs/op
+BenchmarkMA29Native/CAR/WarmWhole-4        	     163	    482034 ns/op	 930.72 MB/s	 1609347 B/op	    1494 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29Native/Merkle/WarmWhole-4         	      55	   1542485 ns/op	 122.96 MB/s	 2372953 B/op	   12471 allocs/op
+BenchmarkMA29Native/TAR/WarmWhole-4            	      91	    907573 ns/op	1105.72 MB/s	 3464863 B/op	    2091 allocs/op
+PASS
+
+# native-final-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Decode/d1-4         	  390391	       195.1 ns/op	     208 B/op	       2 allocs/op
+BenchmarkMA29/Reconstruct/d1-4    	  148347	       514.2 ns/op	  33.06 MB/s	     528 B/op	      10 allocs/op
+BenchmarkMA29/Decode/d2-4         	  240093	       387.7 ns/op	     576 B/op	       6 allocs/op
+BenchmarkMA29/Reconstruct/d2-4    	   22327	      3709 ns/op	 128.33 MB/s	    3192 B/op	      48 allocs/op
+BenchmarkMA29/Decode/d3-4         	  140170	       693.6 ns/op	    1184 B/op	      10 allocs/op
+BenchmarkMA29/Reconstruct/d3-4    	     207	    401506 ns/op	 327.35 MB/s	  173104 B/op	     712 allocs/op
+BenchmarkMA29/CacheReplace/n1-4   	 1377231	        61.65 ns/op	        17.00 queue-slots	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheReplace/n32-4  	 1000000	        83.71 ns/op	       319.0 queue-slots	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheReplace/n4096-4         	  637669	       125.8 ns/op	      8704 queue-slots	       5 B/op	       0 allocs/op
+BenchmarkMA29Native/SQLite/Warm4KiB-4      	    1410	     53174 ns/op	  77.03 MB/s	  290057 B/op	      54 allocs/op
+BenchmarkMA29Native/SQLite/ColdRoot4KiB-4  	     852	    119213 ns/op	  34.36 MB/s	  296143 B/op	      66 allocs/op
+BenchmarkMA29Native/SQLite/WarmWhole-4     	      93	    844272 ns/op	1164.36 MB/s	 3415189 B/op	    1411 allocs/op
+BenchmarkMA29Native/CAR/Warm4KiB-4         	    1220	     63499 ns/op	  64.51 MB/s	  291602 B/op	      81 allocs/op
+BenchmarkMA29Native/CAR/ColdRoot4KiB-4     	     697	    106063 ns/op	  38.62 MB/s	  295826 B/op	      93 allocs/op
+BenchmarkMA29Native/CAR/WarmWhole-4        	     162	    500693 ns/op	 896.04 MB/s	 1601156 B/op	    1494 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29Native/Merkle/WarmWhole-4         	      50	   1620728 ns/op	 117.03 MB/s	 2369493 B/op	   12471 allocs/op
+BenchmarkMA29Native/TAR/WarmWhole-4            	      96	   1620468 ns/op	 619.28 MB/s	 3508766 B/op	    2091 allocs/op
+PASS
+
+# native-final-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Decode/d1-4         	  397916	       185.0 ns/op	     208 B/op	       2 allocs/op
+BenchmarkMA29/Reconstruct/d1-4    	  151610	       554.6 ns/op	  30.65 MB/s	     528 B/op	      10 allocs/op
+BenchmarkMA29/Decode/d2-4         	  190885	       412.2 ns/op	     576 B/op	       6 allocs/op
+BenchmarkMA29/Reconstruct/d2-4    	   22400	      3732 ns/op	 127.53 MB/s	    3192 B/op	      48 allocs/op
+BenchmarkMA29/Decode/d3-4         	   97909	       758.3 ns/op	    1184 B/op	      10 allocs/op
+BenchmarkMA29/Reconstruct/d3-4    	     207	    444887 ns/op	 295.43 MB/s	  173105 B/op	     712 allocs/op
+BenchmarkMA29/CacheReplace/n1-4   	 1000000	        70.15 ns/op	        17.00 queue-slots	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheReplace/n32-4  	 1002598	        83.76 ns/op	       319.0 queue-slots	       0 B/op	       0 allocs/op
+BenchmarkMA29/CacheReplace/n4096-4         	  502065	       154.8 ns/op	      8704 queue-slots	       6 B/op	       0 allocs/op
+BenchmarkMA29Native/SQLite/Warm4KiB-4      	    1194	    117827 ns/op	  34.76 MB/s	  290250 B/op	      54 allocs/op
+BenchmarkMA29Native/SQLite/ColdRoot4KiB-4  	     456	    153945 ns/op	  26.61 MB/s	  292008 B/op	      66 allocs/op
+BenchmarkMA29Native/SQLite/WarmWhole-4     	      32	   3254669 ns/op	 302.04 MB/s	 3645257 B/op	    1412 allocs/op
+BenchmarkMA29Native/CAR/Warm4KiB-4         	    1185	     72971 ns/op	  56.13 MB/s	  292090 B/op	      81 allocs/op
+BenchmarkMA29Native/CAR/ColdRoot4KiB-4     	     736	    123961 ns/op	  33.04 MB/s	  292586 B/op	      93 allocs/op
+BenchmarkMA29Native/CAR/WarmWhole-4        	     141	    935811 ns/op	 479.41 MB/s	 1609633 B/op	    1494 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29Native/Merkle/WarmWhole-4         	      49	   2692702 ns/op	  70.44 MB/s	 2375438 B/op	   12471 allocs/op
+BenchmarkMA29Native/TAR/WarmWhole-4            	      80	   1166708 ns/op	 860.13 MB/s	 3559024 B/op	    2091 allocs/op
+PASS
+
+# native-stream-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Decode/d1-4         	  277380	       276.0 ns/op	     208 B/op	       2 allocs/op
+BenchmarkMA29/Reconstruct/d1-4    	  116943	       630.2 ns/op	  26.97 MB/s	     528 B/op	      10 allocs/op
+BenchmarkMA29/Decode/d2-4         	  183481	       455.8 ns/op	     576 B/op	       6 allocs/op
+BenchmarkMA29/Reconstruct/d2-4    	   23868	      3677 ns/op	 129.45 MB/s	    3192 B/op	      48 allocs/op
+BenchmarkMA29/Decode/d3-4         	  128736	       740.9 ns/op	    1184 B/op	      10 allocs/op
+BenchmarkMA29/Reconstruct/d3-4    	     100	    734148 ns/op	 179.03 MB/s	  173128 B/op	     712 allocs/op
+BenchmarkMA29/CacheReplace/n1-4   	  775434	       878.7 ns/op	    900242 queue-slots	     322 B/op	       0 allocs/op
+BenchmarkMA29/CacheReplace/n32-4  	  574257	       140.9 ns/op	    575780 queue-slots	     277 B/op	       0 allocs/op
+BenchmarkMA29/CacheReplace/n4096-4         	  509864	       155.3 ns/op	    575780 queue-slots	     314 B/op	       0 allocs/op
+BenchmarkMA29Native/SQLite/Warm4KiB-4      	    1376	     60814 ns/op	  67.35 MB/s	  289880 B/op	      54 allocs/op
+BenchmarkMA29Native/SQLite/ColdRoot4KiB-4  	     867	     89602 ns/op	  45.71 MB/s	  292373 B/op	      69 allocs/op
+BenchmarkMA29Native/SQLite/WarmWhole-4     	      94	    848477 ns/op	1158.59 MB/s	 3465473 B/op	    1411 allocs/op
+BenchmarkMA29Native/CAR/Warm4KiB-4         	     913	     94682 ns/op	  43.26 MB/s	  293687 B/op	      81 allocs/op
+BenchmarkMA29Native/CAR/ColdRoot4KiB-4     	     423	    176335 ns/op	  23.23 MB/s	  293256 B/op	      96 allocs/op
+BenchmarkMA29Native/CAR/WarmWhole-4        	     158	    494914 ns/op	 906.50 MB/s	 1606756 B/op	    1494 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29Native/Merkle/WarmWhole-4         	      36	   2760138 ns/op	  68.72 MB/s	 2383548 B/op	   12472 allocs/op
+BenchmarkMA29Native/TAR/WarmWhole-4            	      88	    999647 ns/op	1003.87 MB/s	 3476124 B/op	    2091 allocs/op
+PASS
+
+# native-stream-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Decode/d1-4         	  218198	       329.2 ns/op	     208 B/op	       2 allocs/op
+BenchmarkMA29/Reconstruct/d1-4    	  116136	       697.6 ns/op	  24.37 MB/s	     528 B/op	      10 allocs/op
+BenchmarkMA29/Decode/d2-4         	  231506	       434.6 ns/op	     576 B/op	       6 allocs/op
+BenchmarkMA29/Reconstruct/d2-4    	   23084	      3742 ns/op	 127.21 MB/s	    3192 B/op	      48 allocs/op
+BenchmarkMA29/Decode/d3-4         	  128462	       856.9 ns/op	    1184 B/op	      10 allocs/op
+BenchmarkMA29/Reconstruct/d3-4    	     202	    434128 ns/op	 302.75 MB/s	  173104 B/op	     712 allocs/op
+BenchmarkMA29/CacheReplace/n1-4   	  221931	       534.1 ns/op	    235081 queue-slots	     289 B/op	       0 allocs/op
+BenchmarkMA29/CacheReplace/n32-4  	  949018	       559.3 ns/op	   1125522 queue-slots	     330 B/op	       0 allocs/op
+BenchmarkMA29/CacheReplace/n4096-4         	  437811	       165.5 ns/op	    460361 queue-slots	     292 B/op	       0 allocs/op
+BenchmarkMA29Native/SQLite/Warm4KiB-4      	    1441	     55382 ns/op	  73.96 MB/s	  289680 B/op	      54 allocs/op
+BenchmarkMA29Native/SQLite/ColdRoot4KiB-4  	     754	     98141 ns/op	  41.74 MB/s	  292361 B/op	      69 allocs/op
+BenchmarkMA29Native/SQLite/WarmWhole-4     	      96	    806971 ns/op	1218.18 MB/s	 3431140 B/op	    1411 allocs/op
+BenchmarkMA29Native/CAR/Warm4KiB-4         	    1227	     64953 ns/op	  63.06 MB/s	  293085 B/op	      81 allocs/op
+BenchmarkMA29Native/CAR/ColdRoot4KiB-4     	     699	    110523 ns/op	  37.06 MB/s	  291306 B/op	      96 allocs/op
+BenchmarkMA29Native/CAR/WarmWhole-4        	     157	    568140 ns/op	 789.67 MB/s	 1613812 B/op	    1494 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29Native/Merkle/WarmWhole-4         	      51	   1589352 ns/op	 119.34 MB/s	 2385282 B/op	   12472 allocs/op
+BenchmarkMA29Native/TAR/WarmWhole-4            	      99	    887526 ns/op	1130.69 MB/s	 3487860 B/op	    2091 allocs/op
+PASS
+
+# native-stream-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Decode/d1-4         	  504855	       165.7 ns/op	     208 B/op	       2 allocs/op
+BenchmarkMA29/Reconstruct/d1-4    	  145448	       500.0 ns/op	  34.00 MB/s	     528 B/op	      10 allocs/op
+BenchmarkMA29/Decode/d2-4         	  246487	       386.2 ns/op	     576 B/op	       6 allocs/op
+BenchmarkMA29/Reconstruct/d2-4    	   25012	      3423 ns/op	 139.05 MB/s	    3192 B/op	      48 allocs/op
+BenchmarkMA29/Decode/d3-4         	  112232	       714.0 ns/op	    1184 B/op	      10 allocs/op
+BenchmarkMA29/Reconstruct/d3-4    	     211	    393604 ns/op	 333.92 MB/s	  173103 B/op	     712 allocs/op
+BenchmarkMA29/CacheReplace/n1-4   	  692515	       255.5 ns/op	    720018 queue-slots	     288 B/op	       0 allocs/op
+BenchmarkMA29/CacheReplace/n32-4  	  742892	       301.7 ns/op	    900242 queue-slots	     336 B/op	       0 allocs/op
+BenchmarkMA29/CacheReplace/n4096-4         	  532230	       150.2 ns/op	    575780 queue-slots	     301 B/op	       0 allocs/op
+BenchmarkMA29Native/SQLite/Warm4KiB-4      	    1306	     69524 ns/op	  58.92 MB/s	  289088 B/op	      54 allocs/op
+BenchmarkMA29Native/SQLite/ColdRoot4KiB-4  	     744	     95988 ns/op	  42.67 MB/s	  293943 B/op	      69 allocs/op
+BenchmarkMA29Native/SQLite/WarmWhole-4     	     100	    824551 ns/op	1192.21 MB/s	 3493055 B/op	    1412 allocs/op
+BenchmarkMA29Native/CAR/Warm4KiB-4         	    1378	     63210 ns/op	  64.80 MB/s	  292932 B/op	      81 allocs/op
+BenchmarkMA29Native/CAR/ColdRoot4KiB-4     	     844	    105784 ns/op	  38.72 MB/s	  297450 B/op	      96 allocs/op
+BenchmarkMA29Native/CAR/WarmWhole-4        	     154	    538044 ns/op	 833.84 MB/s	 1609148 B/op	    1494 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29Native/Merkle/WarmWhole-4         	      46	   1689807 ns/op	 112.24 MB/s	 2376802 B/op	   12472 allocs/op
+BenchmarkMA29Native/TAR/WarmWhole-4            	      96	    891690 ns/op	1125.41 MB/s	 3562327 B/op	    2091 allocs/op
+PASS
+
+# native-stream-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Decode/d1-4         	  177216	       397.7 ns/op	     208 B/op	       2 allocs/op
+BenchmarkMA29/Reconstruct/d1-4    	  140518	       712.1 ns/op	  23.87 MB/s	     528 B/op	      10 allocs/op
+BenchmarkMA29/Decode/d2-4         	  144567	       518.0 ns/op	     576 B/op	       6 allocs/op
+BenchmarkMA29/Reconstruct/d2-4    	   22746	      3705 ns/op	 128.47 MB/s	    3192 B/op	      48 allocs/op
+BenchmarkMA29/Decode/d3-4         	  123169	       710.3 ns/op	    1184 B/op	      10 allocs/op
+BenchmarkMA29/Reconstruct/d3-4    	     198	    425527 ns/op	 308.87 MB/s	  173106 B/op	     712 allocs/op
+BenchmarkMA29/CacheReplace/n1-4   	  990180	       435.4 ns/op	   1125522 queue-slots	     316 B/op	       0 allocs/op
+BenchmarkMA29/CacheReplace/n32-4  	  564157	       143.9 ns/op	    575780 queue-slots	     282 B/op	       0 allocs/op
+BenchmarkMA29/CacheReplace/n4096-4         	  453942	       175.6 ns/op	    460361 queue-slots	     282 B/op	       0 allocs/op
+BenchmarkMA29Native/SQLite/Warm4KiB-4      	    1178	     73088 ns/op	  56.04 MB/s	  289690 B/op	      54 allocs/op
+BenchmarkMA29Native/SQLite/ColdRoot4KiB-4  	     784	     95361 ns/op	  42.95 MB/s	  290596 B/op	      69 allocs/op
+BenchmarkMA29Native/SQLite/WarmWhole-4     	      97	    816306 ns/op	1204.25 MB/s	 3479691 B/op	    1411 allocs/op
+BenchmarkMA29Native/CAR/Warm4KiB-4         	    1216	     57605 ns/op	  71.10 MB/s	  291184 B/op	      81 allocs/op
+BenchmarkMA29Native/CAR/ColdRoot4KiB-4     	     753	    106997 ns/op	  38.28 MB/s	  295467 B/op	      96 allocs/op
+BenchmarkMA29Native/CAR/WarmWhole-4        	     145	    519470 ns/op	 863.65 MB/s	 1620095 B/op	    1494 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29Native/Merkle/WarmWhole-4         	      48	   2193824 ns/op	  86.46 MB/s	 2398405 B/op	   12472 allocs/op
+BenchmarkMA29Native/TAR/WarmWhole-4            	      39	   1833034 ns/op	 547.46 MB/s	 3847491 B/op	    2093 allocs/op
+PASS
+
+# native-stream-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Decode/d1-4         	  525524	       157.3 ns/op	     208 B/op	       2 allocs/op
+BenchmarkMA29/Reconstruct/d1-4    	  140614	       530.7 ns/op	  32.04 MB/s	     528 B/op	      10 allocs/op
+BenchmarkMA29/Decode/d2-4         	  226642	       392.8 ns/op	     576 B/op	       6 allocs/op
+BenchmarkMA29/Reconstruct/d2-4    	   18764	      4035 ns/op	 117.95 MB/s	    3192 B/op	      48 allocs/op
+BenchmarkMA29/Decode/d3-4         	  100160	       751.6 ns/op	    1184 B/op	      10 allocs/op
+BenchmarkMA29/Reconstruct/d3-4    	     211	    389021 ns/op	 337.85 MB/s	  173103 B/op	     712 allocs/op
+BenchmarkMA29/CacheReplace/n1-4   	  958858	       398.0 ns/op	   1125522 queue-slots	     326 B/op	       0 allocs/op
+BenchmarkMA29/CacheReplace/n32-4  	  733395	       134.3 ns/op	    900242 queue-slots	     341 B/op	       0 allocs/op
+BenchmarkMA29/CacheReplace/n4096-4         	  411160	       190.9 ns/op	    460361 queue-slots	     311 B/op	       0 allocs/op
+BenchmarkMA29Native/SQLite/Warm4KiB-4      	    1339	     63744 ns/op	  64.26 MB/s	  289301 B/op	      54 allocs/op
+BenchmarkMA29Native/SQLite/ColdRoot4KiB-4  	     888	     99084 ns/op	  41.34 MB/s	  294280 B/op	      69 allocs/op
+BenchmarkMA29Native/SQLite/WarmWhole-4     	      79	   1077917 ns/op	 911.98 MB/s	 3458236 B/op	    1411 allocs/op
+BenchmarkMA29Native/CAR/Warm4KiB-4         	    1305	     69966 ns/op	  58.54 MB/s	  292263 B/op	      81 allocs/op
+BenchmarkMA29Native/CAR/ColdRoot4KiB-4     	     639	    128083 ns/op	  31.98 MB/s	  297057 B/op	      96 allocs/op
+BenchmarkMA29Native/CAR/WarmWhole-4        	     133	    602416 ns/op	 744.74 MB/s	 1615334 B/op	    1494 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29Native/Merkle/WarmWhole-4         	      20	   3564949 ns/op	  53.20 MB/s	 2394012 B/op	   12473 allocs/op
+BenchmarkMA29Native/TAR/WarmWhole-4            	      87	    915040 ns/op	1096.70 MB/s	 3572863 B/op	    2092 allocs/op
+PASS
+
+# native-stock-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Decode/d1-4         	  402441	       195.7 ns/op	     208 B/op	       2 allocs/op
+BenchmarkMA29/Reconstruct/d1-4    	    9816	     11864 ns/op	   1.43 MB/s	   66041 B/op	      10 allocs/op
+BenchmarkMA29/Decode/d2-4         	  164804	       455.1 ns/op	     576 B/op	       6 allocs/op
+BenchmarkMA29/Reconstruct/d2-4    	    1267	     57694 ns/op	   8.25 MB/s	  264826 B/op	      48 allocs/op
+BenchmarkMA29/Decode/d3-4         	  105067	       785.7 ns/op	    1184 B/op	      10 allocs/op
+BenchmarkMA29/Reconstruct/d3-4    	      62	   1232541 ns/op	 106.64 MB/s	 4236411 B/op	     712 allocs/op
+BenchmarkMA29/CacheReplace/n1-4   	  447115	       688.3 ns/op	    460361 queue-slots	     284 B/op	       0 allocs/op
+BenchmarkMA29/CacheReplace/n32-4  	  363463	       210.5 ns/op	    368054 queue-slots	     279 B/op	       0 allocs/op
+BenchmarkMA29/CacheReplace/n4096-4         	  265272	       270.4 ns/op	    294180 queue-slots	     308 B/op	       0 allocs/op
+BenchmarkMA29Native/SQLite/Warm4KiB-4      	    1340	     60070 ns/op	  68.19 MB/s	  290105 B/op	      54 allocs/op
+BenchmarkMA29Native/SQLite/ColdRoot4KiB-4  	     841	     89006 ns/op	  46.02 MB/s	  295883 B/op	      69 allocs/op
+BenchmarkMA29Native/SQLite/WarmWhole-4     	      93	    810508 ns/op	1212.87 MB/s	 3466208 B/op	    1412 allocs/op
+BenchmarkMA29Native/CAR/Warm4KiB-4         	    1218	     60238 ns/op	  68.00 MB/s	  293161 B/op	      81 allocs/op
+BenchmarkMA29Native/CAR/ColdRoot4KiB-4     	     742	    124537 ns/op	  32.89 MB/s	  293810 B/op	      96 allocs/op
+BenchmarkMA29Native/CAR/WarmWhole-4        	     151	    523987 ns/op	 856.21 MB/s	 1600718 B/op	    1494 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29Native/Merkle/WarmWhole-4         	      56	   1508029 ns/op	 125.77 MB/s	 2372621 B/op	   12472 allocs/op
+BenchmarkMA29Native/TAR/WarmWhole-4            	      39	   2330825 ns/op	 430.54 MB/s	 3776466 B/op	    2091 allocs/op
+PASS
+
+# native-stock-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Decode/d1-4         	  493982	       167.5 ns/op	     208 B/op	       2 allocs/op
+BenchmarkMA29/Reconstruct/d1-4    	    7647	     16464 ns/op	   1.03 MB/s	   66040 B/op	      10 allocs/op
+BenchmarkMA29/Decode/d2-4         	  207086	       402.4 ns/op	     576 B/op	       6 allocs/op
+BenchmarkMA29/Reconstruct/d2-4    	    1840	     53158 ns/op	   8.95 MB/s	  264826 B/op	      48 allocs/op
+BenchmarkMA29/Decode/d3-4         	   99936	       845.4 ns/op	    1184 B/op	      10 allocs/op
+BenchmarkMA29/Reconstruct/d3-4    	      79	   1224325 ns/op	 107.35 MB/s	 4236382 B/op	     712 allocs/op
+BenchmarkMA29/CacheReplace/n1-4   	  564952	       249.8 ns/op	    575780 queue-slots	     282 B/op	       0 allocs/op
+BenchmarkMA29/CacheReplace/n32-4  	  498841	       158.6 ns/op	    575780 queue-slots	     319 B/op	       0 allocs/op
+BenchmarkMA29/CacheReplace/n4096-4         	  485085	       181.4 ns/op	    575780 queue-slots	     330 B/op	       0 allocs/op
+BenchmarkMA29Native/SQLite/Warm4KiB-4      	    1573	     53581 ns/op	  76.45 MB/s	  290363 B/op	      54 allocs/op
+BenchmarkMA29Native/SQLite/ColdRoot4KiB-4  	     897	     88321 ns/op	  46.38 MB/s	  295976 B/op	      69 allocs/op
+BenchmarkMA29Native/SQLite/WarmWhole-4     	      98	    763083 ns/op	1288.25 MB/s	 3414314 B/op	    1411 allocs/op
+BenchmarkMA29Native/CAR/Warm4KiB-4         	    1383	     61355 ns/op	  66.76 MB/s	  291529 B/op	      81 allocs/op
+BenchmarkMA29Native/CAR/ColdRoot4KiB-4     	     720	    101750 ns/op	  40.26 MB/s	  293352 B/op	      96 allocs/op
+BenchmarkMA29Native/CAR/WarmWhole-4        	     159	    480566 ns/op	 933.57 MB/s	 1615125 B/op	    1494 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29Native/Merkle/WarmWhole-4         	      44	   1710150 ns/op	 110.91 MB/s	 2371769 B/op	   12472 allocs/op
+BenchmarkMA29Native/TAR/WarmWhole-4            	      85	    927989 ns/op	1081.39 MB/s	 3631835 B/op	    2090 allocs/op
+PASS
+
+# native-stock-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Decode/d1-4         	  459816	       175.5 ns/op	     208 B/op	       2 allocs/op
+BenchmarkMA29/Reconstruct/d1-4    	    6588	     12124 ns/op	   1.40 MB/s	   66040 B/op	      10 allocs/op
+BenchmarkMA29/Decode/d2-4         	  211740	       378.2 ns/op	     576 B/op	       6 allocs/op
+BenchmarkMA29/Reconstruct/d2-4    	    1545	     47402 ns/op	  10.04 MB/s	  264826 B/op	      48 allocs/op
+BenchmarkMA29/Decode/d3-4         	  107557	       759.8 ns/op	    1184 B/op	      10 allocs/op
+BenchmarkMA29/Reconstruct/d3-4    	      81	   1076675 ns/op	 122.07 MB/s	 4236404 B/op	     712 allocs/op
+BenchmarkMA29/CacheReplace/n1-4   	  324622	       218.2 ns/op	    368054 queue-slots	     312 B/op	       0 allocs/op
+BenchmarkMA29/CacheReplace/n32-4  	  565593	       338.1 ns/op	    575780 queue-slots	     281 B/op	       0 allocs/op
+BenchmarkMA29/CacheReplace/n4096-4         	  421510	       175.2 ns/op	    460361 queue-slots	     304 B/op	       0 allocs/op
+BenchmarkMA29Native/SQLite/Warm4KiB-4      	    1401	     59262 ns/op	  69.12 MB/s	  288174 B/op	      54 allocs/op
+BenchmarkMA29Native/SQLite/ColdRoot4KiB-4  	     747	    108532 ns/op	  37.74 MB/s	  292813 B/op	      69 allocs/op
+BenchmarkMA29Native/SQLite/WarmWhole-4     	      93	    824842 ns/op	1191.79 MB/s	 3432185 B/op	    1411 allocs/op
+BenchmarkMA29Native/CAR/Warm4KiB-4         	    1128	     66851 ns/op	  61.27 MB/s	  294234 B/op	      81 allocs/op
+BenchmarkMA29Native/CAR/ColdRoot4KiB-4     	     697	    109107 ns/op	  37.54 MB/s	  297533 B/op	      96 allocs/op
+BenchmarkMA29Native/CAR/WarmWhole-4        	     163	    551443 ns/op	 813.58 MB/s	 1609366 B/op	    1494 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29Native/Merkle/WarmWhole-4         	      36	   2224261 ns/op	  85.27 MB/s	 2383381 B/op	   12472 allocs/op
+BenchmarkMA29Native/TAR/WarmWhole-4            	      80	    886558 ns/op	1131.93 MB/s	 3540899 B/op	    2090 allocs/op
+PASS
+
+# native-stock-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Decode/d1-4         	  388852	       200.2 ns/op	     208 B/op	       2 allocs/op
+BenchmarkMA29/Reconstruct/d1-4    	    4999	     16187 ns/op	   1.05 MB/s	   66041 B/op	      10 allocs/op
+BenchmarkMA29/Decode/d2-4         	  169292	       485.8 ns/op	     576 B/op	       6 allocs/op
+BenchmarkMA29/Reconstruct/d2-4    	     968	    105522 ns/op	   4.51 MB/s	  264826 B/op	      48 allocs/op
+BenchmarkMA29/Decode/d3-4         	   74811	      1079 ns/op	    1184 B/op	      10 allocs/op
+BenchmarkMA29/Reconstruct/d3-4    	      48	   1697358 ns/op	  77.43 MB/s	 4236445 B/op	     712 allocs/op
+BenchmarkMA29/CacheReplace/n1-4   	  316120	       388.8 ns/op	    368054 queue-slots	     320 B/op	       0 allocs/op
+BenchmarkMA29/CacheReplace/n32-4  	  375625	       370.0 ns/op	    460361 queue-slots	     338 B/op	       0 allocs/op
+BenchmarkMA29/CacheReplace/n4096-4         	  400731	       229.4 ns/op	    460361 queue-slots	     320 B/op	       0 allocs/op
+BenchmarkMA29Native/SQLite/Warm4KiB-4      	    1588	     61338 ns/op	  66.78 MB/s	  289257 B/op	      54 allocs/op
+BenchmarkMA29Native/SQLite/ColdRoot4KiB-4  	     772	    131182 ns/op	  31.22 MB/s	  294941 B/op	      69 allocs/op
+BenchmarkMA29Native/SQLite/WarmWhole-4     	      98	    831055 ns/op	1182.88 MB/s	 3543383 B/op	    1412 allocs/op
+BenchmarkMA29Native/CAR/Warm4KiB-4         	    1227	     93679 ns/op	  43.72 MB/s	  292426 B/op	      81 allocs/op
+BenchmarkMA29Native/CAR/ColdRoot4KiB-4     	     778	    161234 ns/op	  25.40 MB/s	  293714 B/op	      96 allocs/op
+BenchmarkMA29Native/CAR/WarmWhole-4        	     116	   1044845 ns/op	 429.39 MB/s	 1615499 B/op	    1495 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29Native/Merkle/WarmWhole-4         	      37	   2149828 ns/op	  88.22 MB/s	 2382597 B/op	   12472 allocs/op
+BenchmarkMA29Native/TAR/WarmWhole-4            	      92	   1002493 ns/op	1001.02 MB/s	 3535425 B/op	    2090 allocs/op
+PASS
+
+# native-stock-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29/Decode/d1-4         	  390829	       184.4 ns/op	     208 B/op	       2 allocs/op
+BenchmarkMA29/Reconstruct/d1-4    	    7294	     10215 ns/op	   1.66 MB/s	   66040 B/op	      10 allocs/op
+BenchmarkMA29/Decode/d2-4         	  194521	       488.3 ns/op	     576 B/op	       6 allocs/op
+BenchmarkMA29/Reconstruct/d2-4    	    1610	     47712 ns/op	   9.98 MB/s	  264826 B/op	      48 allocs/op
+BenchmarkMA29/Decode/d3-4         	   92004	       864.7 ns/op	    1184 B/op	      10 allocs/op
+BenchmarkMA29/Reconstruct/d3-4    	      67	   1088596 ns/op	 120.74 MB/s	 4236403 B/op	     712 allocs/op
+BenchmarkMA29/CacheReplace/n1-4   	  438134	       246.6 ns/op	    460361 queue-slots	     290 B/op	       0 allocs/op
+BenchmarkMA29/CacheReplace/n32-4  	  564529	       152.6 ns/op	    575780 queue-slots	     282 B/op	       0 allocs/op
+BenchmarkMA29/CacheReplace/n4096-4         	  464540	       200.7 ns/op	    575780 queue-slots	     345 B/op	       0 allocs/op
+BenchmarkMA29Native/SQLite/Warm4KiB-4      	    1488	     63639 ns/op	  64.36 MB/s	  288690 B/op	      54 allocs/op
+BenchmarkMA29Native/SQLite/ColdRoot4KiB-4  	     841	    101254 ns/op	  40.45 MB/s	  292988 B/op	      69 allocs/op
+BenchmarkMA29Native/SQLite/WarmWhole-4     	      97	    777961 ns/op	1263.61 MB/s	 3463388 B/op	    1411 allocs/op
+BenchmarkMA29Native/CAR/Warm4KiB-4         	    1406	     53569 ns/op	  76.46 MB/s	  292347 B/op	      81 allocs/op
+BenchmarkMA29Native/CAR/ColdRoot4KiB-4     	     898	     96479 ns/op	  42.46 MB/s	  295151 B/op	      96 allocs/op
+BenchmarkMA29Native/CAR/WarmWhole-4        	     187	    488243 ns/op	 918.89 MB/s	 1607358 B/op	    1494 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA29Native/Merkle/WarmWhole-4         	      63	   1222184 ns/op	 155.19 MB/s	 2366204 B/op	   12472 allocs/op
+BenchmarkMA29Native/TAR/WarmWhole-4            	      88	    893989 ns/op	1122.52 MB/s	 3526815 B/op	    2090 allocs/op
+PASS

@@ -30,6 +30,7 @@ for v in stock stream final; do
 done
 for i in 1 2 3 4 5; do
  for v in $([[ $((i%2)) == 1 ]] && echo 'stock stream final' || echo 'final stream stock'); do
-  GOMAXPROCS=4 variants/native-$v.test -test.run '^$' -test.bench '^BenchmarkMA29(Native)?$/SQLite|CAR|Merkle|TAR|Reconstruct|CacheReplace|Decode' -test.benchtime=70ms -test.benchmem -test.count=1 > "raw/native-$v-$i.log"
+  GOMAXPROCS=4 variants/native-$v.test -test.run '^$' -test.bench '^BenchmarkMA29(Native)?$/^(SQLite|CAR|Reconstruct|CacheReplace|Decode)$' -test.benchtime=70ms -test.benchmem -test.count=1 > "raw/native-$v-$i.log"
+  GOMAXPROCS=4 variants/native-$v.test -test.run '^$' -test.bench '^BenchmarkMA29Native$/^(Merkle|TAR)$/^WarmWhole$' -test.benchtime=70ms -test.benchmem -test.count=1 >> "raw/native-$v-$i.log"
  done
 done

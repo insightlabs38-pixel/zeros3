@@ -1,8 +1,7 @@
 # ZeroS3 Dot research state
 
-- Status: ACTIVE MA29, representation codec, recursive runtime and read/catalog cache.
-- Run MA29/256c799384765dd3 opened 2026-12-04T11:11:45+00:00, expires 2026-12-04T11:56:45+00:00. Last completed LR18 b585690fb1da41e37224d78da025ccb50dce60a7.
+- Status: MA29 CLOSED, next LR19 (compact immutable root descriptor representations and full-proof narrow reads).
+- MA29 run 256c799384765dd3 covered the representation parser, recursive runtime, index, catalog, descriptor codec and root lifecycle. Isolate FIFO lifecycle fix first; packed whole-read benefits did not generalize. Tests, negative variants and exact patches are under MA29.
 - Qualifying pin DF33 0905867a182544959692acbef8fc6bce9179aab8; explicit close 9fc385045f5b954d3e990c5c774d210deb470823. Main and Duet read only.
-- Upstream read-only: DF34 c8c4f11 active on cold-tier holdouts, not a new qualified pin; Duet 4e8644d closed F19. MA29 concerns independent representation machinery.
-- Next: independently test common read varints, recursive path scratch, read-cache locks/FIFO and catalog ownership allocations without weakening validation, runtime caps or immutable proof.
+- Upstream read-only: DF34 463d616 active on cold-tier oracle-regret attribution, not a new baseline; Duet 4e8644d closed F19. MA29 machinery is independent.
 - Publish only to audit/dot with the established connector identity.
