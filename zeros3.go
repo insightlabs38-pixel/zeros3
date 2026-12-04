@@ -91,59 +91,59 @@ import (
 //   Lines    Subsystem
 //   -----    ---------
 //    1    Package overview, imports, constants, and shared utilities
-//    587    Content-defined chunking (CDC)
-//    774    Content-addressed chunk storage (CAS)
-//    2656    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    10340    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    12552    Small-object segments (inline manifests, store level 11)
-//    13834    Manifests (immutable, JSON)
-//    14857    Visibility journal (append-only, checksummed)
-//    16977    Store: format, namespace, and object CRUD
-//    17700    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    22320    Version history/restore, history pruning, ListObjectsV2
-//    22930    SigV4 authentication (header and presigned-URL)
-//    24001    Request payload checksums and S3-shaped XML error/response types
-//    24464    HTTP routing and S3 operation handlers
-//    25144    Conditional operations (PUT/GET/HEAD preconditions)
-//    26311    CopyObject
-//    26613    Multipart upload
-//    28069    Stats and reachability scanning
-//    29725    Verify
-//    29941    Store locking and safe offline GC
-//    30255    Offline compaction (`zeros3 compact`)
-//    31791    Pack reclamation and repacking (`zeros3 repack`)
-//    32787    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    33247    Online maintenance: epochs, pins, live GC and repack (B4)
-//    35335    Online placement and remote lifecycle (DF31)
-//    35603    Optimization scheduling: dirty families, bounded slices (DF27)
-//    36030    Physical tiers: status and pack movement (`zeros3 tier`)
-//    36543    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    37709    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    40826    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    41737    Delta sync client, credentials, and parallel transfer
-//    44989    Bulk logical-chunk transport (v2)
-//    45901    Recursive directory sync
-//    46206    Remote replication (`zeros3 replicate`)
-//    47317    Peer-assisted corruption repair (`zeros3 repair`)
-//    48019    Namespace (prefix/bucket) replication
-//    50026    Copy-on-write namespace fork (`zeros3 fork`)
-//    50234    Snapshots and restore
-//    51726    Structural diff and inspect (introspection)
-//    54097    Portable snapshot bundles (`zeros3 bundle`)
-//    55338    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    56210    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    75424    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    86164    Global representation-graph optimization: closure cost, search, transitions (B6)
-//    92496    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//    93271    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//    94403    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//    95571    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//    96515    Verified decoded-window cache (B9)
-//    98801    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//    100091    Windowed and estimated similarity deltas (extracted dcore)
-//    102123    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//    110203    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//    116475    CLI dispatch, HTTP server/startup, and main
+//    595    Content-defined chunking (CDC)
+//    782    Content-addressed chunk storage (CAS)
+//    2664    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    10348    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    12560    Small-object segments (inline manifests, store level 11)
+//    13842    Manifests (immutable, JSON)
+//    14865    Visibility journal (append-only, checksummed)
+//    16985    Store: format, namespace, and object CRUD
+//    17708    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    22328    Version history/restore, history pruning, ListObjectsV2
+//    22938    SigV4 authentication (header and presigned-URL)
+//    24009    Request payload checksums and S3-shaped XML error/response types
+//    24472    HTTP routing and S3 operation handlers
+//    25152    Conditional operations (PUT/GET/HEAD preconditions)
+//    26319    CopyObject
+//    26621    Multipart upload
+//    28077    Stats and reachability scanning
+//    29733    Verify
+//    29949    Store locking and safe offline GC
+//    30263    Offline compaction (`zeros3 compact`)
+//    31799    Pack reclamation and repacking (`zeros3 repack`)
+//    32795    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    33255    Online maintenance: epochs, pins, live GC and repack (B4)
+//    35343    Online placement and remote lifecycle (DF31)
+//    35611    Optimization scheduling: dirty families, bounded slices (DF27)
+//    36038    Physical tiers: status and pack movement (`zeros3 tier`)
+//    36551    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    37717    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    40834    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    41745    Delta sync client, credentials, and parallel transfer
+//    44997    Bulk logical-chunk transport (v2)
+//    45909    Recursive directory sync
+//    46214    Remote replication (`zeros3 replicate`)
+//    47325    Peer-assisted corruption repair (`zeros3 repair`)
+//    48027    Namespace (prefix/bucket) replication
+//    50034    Copy-on-write namespace fork (`zeros3 fork`)
+//    50242    Snapshots and restore
+//    51734    Structural diff and inspect (introspection)
+//    54105    Portable snapshot bundles (`zeros3 bundle`)
+//    55346    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    56218    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    75441    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    86190    Global representation-graph optimization: closure cost, search, transitions (B6)
+//    92522    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//    93297    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//    94429    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//    95597    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//    96541    Verified decoded-window cache (B9)
+//    98827    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//    100117    Windowed and estimated similarity deltas (extracted dcore)
+//    102149    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//    110229    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//    116501    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -378,6 +378,14 @@ var (
 // manifests/journal payloads.
 func decodeHexSHA256(s string) ([32]byte, error) {
 	var out [32]byte
+	if len(s) == hex.EncodedLen(len(out)) {
+		if _, err := hex.Decode(out[:], []byte(s)); err != nil {
+			return [32]byte{}, fmt.Errorf("invalid sha256 hex %q: %w", s, err)
+		}
+		return out, nil
+	}
+	// Decode wrong-length inputs too: a malformed nibble must retain its
+	// original error precedence over the digest length check.
 	b, err := hex.DecodeString(s)
 	if err != nil {
 		return out, fmt.Errorf("invalid sha256 hex %q: %w", s, err)
@@ -5814,7 +5822,8 @@ func (lv *locRunLevel) rows(sum *[32]byte, dst []locRec) ([]locRec, *locIndex) {
 		return dst, fb
 	}
 	n := len(dst)
-	lo, hi := lv.run.span(sum)
+	lo, end := lv.run.span(sum)
+	hi := end
 	var rec locRec
 	// Rows sharing a fingerprint are digest-sorted, so a span crowded by
 	// digests made to collide in it is searched in a logarithmic number of
@@ -5833,7 +5842,6 @@ func (lv *locRunLevel) rows(sum *[32]byte, dst []locRec) ([]locRec, *locIndex) {
 			}
 		}
 	}
-	_, end := lv.run.span(sum)
 	for i := lo; i < end; i++ {
 		if err := lv.run.readRow(i, &rec); err != nil {
 			return dst[:n], lv.rebuild(err)
@@ -58660,10 +58668,19 @@ func (src *storeRepSource) readerFor(pack int32) *packRunReader {
 	return r
 }
 
+// repChunkLength also applies to verified cached data: a verified content
+// identity and the current descriptor's declared length are separate checks.
+func repChunkLength(sum [32]byte, data []byte, length int64) ([]byte, error) {
+	if length >= 0 && int64(len(data)) != length {
+		return nil, fmt.Errorf("%w: chunk %x is %d bytes, expected %d", errRepMismatch, sum[:6], len(data), length)
+	}
+	return data, nil
+}
+
 // chunk returns one verified production chunk. length < 0 means unknown.
 func (src *storeRepSource) chunk(sum [32]byte, length int64) ([]byte, error) {
 	if src.lastD != nil && src.last == sum {
-		return src.lastD, nil
+		return repChunkLength(sum, src.lastD, length)
 	}
 	if d, ok := src.mem[sum]; ok {
 		if length >= 0 && int64(len(d)) != length {
@@ -58672,7 +58689,7 @@ func (src *storeRepSource) chunk(sum [32]byte, length int64) ([]byte, error) {
 		return d, nil
 	}
 	if d, ok := src.pre[sum]; ok {
-		return d, nil
+		return repChunkLength(sum, d, length)
 	}
 	var data []byte
 	if st := src.snapshot(); len(st.packs) > 0 {
@@ -58809,8 +58826,8 @@ func (src *storeRepSource) prefetchEnts(ents []repPrefetchEnt) {
 					src.pre = map[[32]byte][]byte{}
 				}
 				cp := append([]byte(nil), out[k]...)
+				src.preB += len(cp) - len(src.pre[rs[k]])
 				src.pre[rs[k]] = cp
-				src.preB += len(cp)
 				src.note(rs[k], cp, &rl[k])
 			}
 		}
@@ -77713,6 +77730,9 @@ type authCtx struct {
 	// ranged lets windowed bodies serve part of a frame by executing its program over authenticated inputs
 	// instead of reconstructing and digest-checking the whole frame. Proofs and verification leave it off.
 	ranged bool
+	// topRec is the record a served read already loaded for its own content: record returns it instead of
+	// loading and parsing it a second time. It is not an overlay: a B10 reload may still replace it.
+	topRec *authRecord
 	// trace, when set, observes reconstruction events: 'r' chunk requested, 'c' chunk fetched, 'w' window reconstructed,
 	// 'p' program parsed, 'i' pinned interval read (experiments only; sha names the chunk or the record).
 	trace func(kind byte, sha [32]byte, off, n int64)
@@ -77839,6 +77859,9 @@ func (c *authCtx) prefetchPieces(q *pieceSeq, off, n int64) {
 func (c *authCtx) record(sha [32]byte) (*authRecord, error) {
 	if rec := c.overlay[sha]; rec != nil {
 		return rec, nil
+	}
+	if c.topRec != nil && c.topRec.SHA == sha {
+		return c.topRec, nil // the served request's own record, loaded and checked by authOpenReader
 	}
 	return c.s.authLoad(sha)
 }
@@ -79243,7 +79266,8 @@ func (r *authObjReader) next() ([]byte, error) {
 		pf.prefetch(r.off, min(2*authReadPiece, r.end+1-r.off)) // this step and the next
 	}
 	if cap(r.buf) < n {
-		r.buf = make([]byte, authReadPiece)
+		// n only shrinks after the first piece, so a short range allocates what it returns, not a whole piece.
+		r.buf = make([]byte, n)
 	}
 	buf := r.buf[:n]
 	if k, err := r.body.ReadAt(buf, r.off); k != n {
@@ -79311,6 +79335,7 @@ func (s *Store) authOpenReader(man manifestV1, rng byteRange) (objectReader, err
 	if authPrefetch {
 		ctx.release = func() { s.auth.active.Add(-1) }
 	}
+	ctx.topRec = rec
 	if ctx.sparse = rng.end-rng.start+1 <= authSpanReadMax; ctx.sparse && authPackWindows {
 		ctx.win = &packWindows{tr: s.packTrace}
 	}
@@ -79339,7 +79364,8 @@ func (s *Store) authOpenReader(man manifestV1, rng byteRange) (objectReader, err
 	if err == io.EOF {
 		return &primedReader{rd: rd}, nil
 	}
-	first = append([]byte(nil), first...)
+	// first is rd's buffer: like every objectReader piece it stays valid until the next call, which
+	// primedReader makes only after its caller has consumed first.
 	return &primedReader{first: first, have: true, rd: rd}, nil
 }
 
