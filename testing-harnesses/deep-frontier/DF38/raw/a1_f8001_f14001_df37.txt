@@ -1,0 +1,113 @@
+=== E1 eacces (DF37 b4bb983f)
+victim pack 18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c
+remote objects before: 6
+--- remote status (eacces)
+--- collect dry run
+env:'$SCRATCH/bin/zeros3-df37':Permissiondenied
+--- collect apply
+env:'$SCRATCH/bin/zeros3-df37':Permissiondenied
+remote objects after: 6; victim object present: 1
+sidecars now: 6 live, 0 retired
+oracle ok=6 bad=0
+--- verify -deep
+packs            7 checked
+integrity        0 missing | 0 corrupt | 0 invalid
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK
+=== E1 nosidecar (DF37 b4bb983f)
+victim pack 18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c
+remote objects before: 6
+--- remote status (nosidecar)
+  "remote_packs": 5,
+  "local_cold_packs": 1,
+  "retired_sidecars": 0,
+--- collect dry run
+zeros3:remotecollect:remotecollect:stub18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869chasnovalidsidecar(remotesidecar18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c.remote:open$SCRATCH/runs/e1-nosidecar/store/tiers/cold/packs/18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c.remote:nosuchfileordirectory);nothingdeleted
+--- collect apply
+zeros3:remotecollect:remotecollect:stub18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869chasnovalidsidecar(remotesidecar18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c.remote:open$SCRATCH/runs/e1-nosidecar/store/tiers/cold/packs/18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c.remote:nosuchfileordirectory);nothingdeleted
+remote objects after: 6; victim object present: 1
+sidecars now: 5 live, 0 retired
+oracle ok=5 bad=1 badkeys= k004
+--- verify -deep
+  missing: chunk 18084290e761bfc7cdeab5dc9858be17cd8ad28621d71324f11d548f5fada445: chunk file does not exist
+  missing: chunk 737ae8798e0e07f3d6ca11d7639b0ce317c10e0dacdb33ce98bd74a140d36f1d: chunk file does not exist
+  corrupt: pack cold/18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c.pack: pack: bad header magic
+result           FAILED
+=== E1 magic (DF37 b4bb983f)
+victim pack 18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c
+remote objects before: 6
+--- remote status (magic)
+  "remote_packs": 5,
+  "local_cold_packs": 1,
+  "retired_sidecars": 0,
+--- collect dry run
+zeros3:remotecollect:remotecollect:livedataismissingordamaged(12missing,0corrupt,0invalid;runverify);nothingdeleted
+--- collect apply
+zeros3:remotecollect:remotecollect:livedataismissingordamaged(12missing,0corrupt,0invalid;runverify);nothingdeleted
+remote objects after: 6; victim object present: 1
+sidecars now: 6 live, 0 retired
+oracle ok=5 bad=1 badkeys= k004
+--- verify -deep
+  missing: chunk 18084290e761bfc7cdeab5dc9858be17cd8ad28621d71324f11d548f5fada445: chunk file does not exist
+  missing: chunk 737ae8798e0e07f3d6ca11d7639b0ce317c10e0dacdb33ce98bd74a140d36f1d: chunk file does not exist
+  corrupt: pack cold/18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c.pack: pack: bad header magic
+result           FAILED
+=== F14 X3 one (cold cache: fresh process; DF37)
+victim pack 18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c; remote objects before: 6
+local cold files now: 11
+--- verify (before collect)
+  missing: chunk 18084290e761bfc7cdeab5dc9858be17cd8ad28621d71324f11d548f5fada445: chunk file does not exist
+  missing: chunk 737ae8798e0e07f3d6ca11d7639b0ce317c10e0dacdb33ce98bd74a140d36f1d: chunk file does not exist
+result           FAILED
+--- remote status
+{"configured":true,"endpoint":"http://127.0.0.1:19304","bucket":"f8remote","prefix":"f8","remote_packs":5,"remote_objects":5,"remote_pack_bytes":6005872,"dead_member_bytes":0,"stub_allocated_bytes":40960,"local_cold_packs":1,"retired_sidecars":0,"stats":{"gets":0,"get_bytes":0,"puts":0,"put_bytes":0
+
+--- collect apply (grace 1s)
+zeros3:remotecollect:remotecollect:livedataismissingordamaged(12missing,0corrupt,0invalid;runverify);nothingdeleted
+
+remote objects after: 6; victim present: 1
+--- restore cold/packs from the saved copy and read everything
+oracle ok=6 bad=0
+--- verify -deep
+integrity        0 missing | 0 corrupt | 0 invalid
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK
+=== F14 X3 all (cold cache: fresh process; DF37)
+victim pack 18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c; remote objects before: 6
+local cold files now: 0
+--- verify (before collect)
+  missing: b/k004: manifest file 01a2434a-236f-71e4-8900-da69ec6e76ec.json does not exist
+  missing: b/k005: manifest file 01a2434a-237f-7567-a41c-93affa3b9253.json does not exist
+result           FAILED
+--- remote status
+{"configured":true,"endpoint":"http://127.0.0.1:19305","bucket":"f8remote","prefix":"f8","remote_packs":0,"remote_objects":0,"remote_pack_bytes":0,"dead_member_bytes":0,"stub_allocated_bytes":0,"local_cold_packs":0,"retired_sidecars":0,"stats":{"gets":0,"get_bytes":0,"puts":0,"put_bytes":0,"heads":0
+
+--- collect apply (grace 1s)
+zeros3:remotecollect:remotecollect:livedataismissingordamaged(6missing,0corrupt,0invalid;runverify);nothingdeleted
+
+remote objects after: 6; victim present: 1
+--- restore cold/packs from the saved copy and read everything
+oracle ok=6 bad=0
+--- verify -deep
+integrity        0 missing | 0 corrupt | 0 invalid
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK
+=== E1 eacces (DF37 b4bb983f; world-readable binary path)
+victim pack 18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c
+remote objects before: 6
+--- remote status (eacces)
+  "remote_packs": 5,
+  "local_cold_packs": 1,
+  "retired_sidecars": 0,
+--- collect dry run
+zeros3:remotecollect:remotecollect:pack18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869ccannotberead(open/tmp/df38-e1/w/store/tiers/cold/packs/18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c.pack:permissionde
+--- collect apply
+zeros3:remotecollect:remotecollect:pack18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869ccannotberead(open/tmp/df38-e1/w/store/tiers/cold/packs/18575f3c62532a6764515a22ad06abb153a852a9f3e05b15a61de906e03d869c.pack:permissionde
+remote objects after: 6; victim object present: 1
+sidecars now: 6 live, 0 retired
+oracle ok=6 bad=0
+--- verify -deep
+packs            7 checked
+integrity        0 missing | 0 corrupt | 0 invalid
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK

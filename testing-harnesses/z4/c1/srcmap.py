@@ -44,6 +44,7 @@ ents = [
  ("Physical tiers: status and pack movement (`zeros3 tier`)", "// 13e. Physical tiers"),
  ("Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)", "// 13f. Content-aware tier policy"),
  ("Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)", "// 13g. Remote pack bodies"),
+ ("Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)", "// 13g2. Managed remote repository"),
  ("Streaming object reads (full and ranged GET), verified chunk cache, pipelining", "// 14. Streaming object reads"),
  ("Delta sync client, credentials, and parallel transfer", "// 15. Optional ZeroS3 Delta Sync"),
  ("Bulk logical-chunk transport (v2)", "// 15b-ter. Bulk logical-chunk"),

@@ -368,6 +368,7 @@ func df31Lane(t *testing.T, lane string) map[string]any {
 	if err := RemoteInit(dir, remoteConfig{Endpoint: shaped.URL, Bucket: r.bucket, Prefix: "df31", Region: "us-east-1"}); err != nil {
 		t.Fatal(err)
 	}
+	df38Manage(t, dir)
 	alloc0, _ := df31Alloc(dir)
 
 	sv := &df31Server{addr: "127.0.0.1:0"}

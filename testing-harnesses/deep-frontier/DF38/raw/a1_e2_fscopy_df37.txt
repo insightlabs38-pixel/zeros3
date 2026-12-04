@@ -1,0 +1,12 @@
+=== E2 on DF37 engine b4bb983f (2026-12-04T23:00:40Z)
+backup taken: 6 live sidecars, remote objects 6
+prune exit 0
+"packs_deleted":2,
+original after gc: 2 retired sidecars
+{"dry_run":false,"live_objects":4,"deleted":["packs/2c19bb579dbb01ebc62935a9af63aae4d9dc37361df1a3fcd486505c458ca641.pack","packs/907a1f2d3983226cfdbc142c2a3db4cca6af5efc7f7c276362354920a842e5db.pack"],"kept_in_grace":0,"pending_sidecars_cleared":0,"aborted_uploads":0,"retired_sidecars_removed":2}
+
+remote objects after collect: 4
+--- restored backup, reading its acknowledged objects
+oracle ok=4 bad=2 badkeys= k000 k001
+  corrupt: pack cold/907a1f2d3983226cfdbc142c2a3db4cca6af5efc7f7c276362354920a842e5db: pack: reading record 0 header: pack 907a1f2d3983226cfdbc142c2a3db4cca6af5efc7f7c276362354920a842e5db: remote get packs/907a1f2d3983226cfdbc142c2a3db4cca6af5efc7f7c276362354920a842e5db.pack: remote object is missing
+result           FAILED

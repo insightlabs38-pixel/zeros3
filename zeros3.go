@@ -89,60 +89,60 @@ import (
 //
 //   Lines    Subsystem
 //   -----    ---------
-//    1    Package overview, imports, constants, and shared utilities
-//    594    Content-defined chunking (CDC)
-//    781    Content-addressed chunk storage (CAS)
-//    2663    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//        1    Package overview, imports, constants, and shared utilities
+//      594    Content-defined chunking (CDC)
+//      781    Content-addressed chunk storage (CAS)
+//     2663    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
 //    10347    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
 //    12559    Small-object segments (inline manifests, store level 11)
 //    13934    Manifests (immutable, JSON)
 //    14957    Visibility journal (append-only, checksummed)
 //    17077    Store: format, namespace, and object CRUD
-//    17804    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    22424    Version history/restore, history pruning, ListObjectsV2
-//    23034    SigV4 authentication (header and presigned-URL)
-//    24105    Request payload checksums and S3-shaped XML error/response types
-//    24568    HTTP routing and S3 operation handlers
-//    25248    Conditional operations (PUT/GET/HEAD preconditions)
-//    26415    CopyObject
-//    26717    Multipart upload
-//    28173    Stats and reachability scanning
-//    29829    Verify
-//    30045    Store locking and safe offline GC
-//    30359    Offline compaction (`zeros3 compact`)
-//    31895    Pack reclamation and repacking (`zeros3 repack`)
-//    32891    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    33351    Online maintenance: epochs, pins, live GC and repack (B4)
-//    35587    Online placement and remote lifecycle (DF31)
-//    35867    Optimization scheduling: dirty families, bounded slices (DF27)
-//    36294    Physical tiers: status and pack movement (`zeros3 tier`)
-//    36807    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    37982    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    41099    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    42010    Delta sync client, credentials, and parallel transfer
-//    45262    Bulk logical-chunk transport (v2)
-//    46174    Recursive directory sync
-//    46479    Remote replication (`zeros3 replicate`)
-//    47590    Peer-assisted corruption repair (`zeros3 repair`)
-//    48292    Namespace (prefix/bucket) replication
-//    50299    Copy-on-write namespace fork (`zeros3 fork`)
-//    50507    Snapshots and restore
-//    51999    Structural diff and inspect (introspection)
-//    54370    Portable snapshot bundles (`zeros3 bundle`)
-//    55611    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    56483    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    75706    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    86455    Global representation-graph optimization: closure cost, search, transitions (B6)
-//    92787    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//    93562    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//    94694    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//    95870    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//    96814    Verified decoded-window cache (B9)
-//    99100    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//    100390    Windowed and estimated similarity deltas (extracted dcore)
-//    102422    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//    110502    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//    116774    CLI dispatch, HTTP server/startup, and main
+//    17806    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    22426    Version history/restore, history pruning, ListObjectsV2
+//    23036    SigV4 authentication (header and presigned-URL)
+//    24107    Request payload checksums and S3-shaped XML error/response types
+//    24570    HTTP routing and S3 operation handlers
+//    25274    Conditional operations (PUT/GET/HEAD preconditions)
+//    26441    CopyObject
+//    26743    Multipart upload
+//    28199    Stats and reachability scanning
+//    29855    Verify
+//    30071    Store locking and safe offline GC
+//    30385    Offline compaction (`zeros3 compact`)
+//    31921    Pack reclamation and repacking (`zeros3 repack`)
+//    32917    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    33377    Online maintenance: epochs, pins, live GC and repack (B4)
+//    35905    Optimization scheduling: dirty families, bounded slices (DF27)
+//    36332    Physical tiers: status and pack movement (`zeros3 tier`)
+//    36845    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    38020    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    41202    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    43560    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    44471    Delta sync client, credentials, and parallel transfer
+//    47723    Bulk logical-chunk transport (v2)
+//    48635    Recursive directory sync
+//    48940    Remote replication (`zeros3 replicate`)
+//    50051    Peer-assisted corruption repair (`zeros3 repair`)
+//    50753    Namespace (prefix/bucket) replication
+//    52760    Copy-on-write namespace fork (`zeros3 fork`)
+//    52968    Snapshots and restore
+//    54460    Structural diff and inspect (introspection)
+//    56837    Portable snapshot bundles (`zeros3 bundle`)
+//    58078    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    58950    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    78173    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    88922    Global representation-graph optimization: closure cost, search, transitions (B6)
+//    95254    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//    96029    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//    97161    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//    98337    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//    99281    Verified decoded-window cache (B9)
+//   101567    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   102857    Windowed and estimated similarity deltas (extracted dcore)
+//   104889    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   112969    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   119241    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -17284,7 +17284,9 @@ type Store struct {
 	// local for their live manifests, and when collection last ran.
 	offloadKept     map[string]bool
 	remoteCollected time.Time
-	remoteRecheck   bool
+	// remoteCollectDisabled is why this process's maintenance does not collect.
+	remoteCollectDisabled string
+	remoteRecheck         bool
 	// rotSeq, rotSize: the active segment as the last pass's rotation check saw
 	// it (DF37; under maintMu), to tell a quiet segment from a growing one.
 	rotSeq     uint64
@@ -24582,6 +24584,8 @@ type Credentials struct {
 }
 
 type Server struct {
+	// readOnly, when set, refuses every request but GET and HEAD (DF38).
+	readOnly         string
 	nativeStreams    nativeStreamFlights
 	projections      *projectionCache
 	projectionMirror bool
@@ -24609,7 +24613,25 @@ type Server struct {
 }
 
 func NewServer(store *Store, creds Credentials, region string) *Server {
-	return &Server{store: store, creds: creds, region: region, snapSessions: newSnapshotSessionTable()}
+	srv := &Server{store: store, creds: creds, region: region, snapSessions: newSnapshotSessionTable()}
+	if store != nil {
+		srv.readOnly = remoteReadOnlyReason(store.root)
+	}
+	return srv
+}
+
+// remoteReadOnlyReason is non-empty for a store that may only be read: a
+// protected restore or a backup artifact of a managed repository (DF38), or
+// one whose managed state cannot be read.
+func remoteReadOnlyReason(root string) string {
+	m, err := readRemoteManaged(root)
+	switch {
+	case err != nil:
+		return err.Error()
+	case m != nil && m.Role != remoteRoleOwner:
+		return fmt.Sprintf("this store is a protected %s of backup %s", m.Role, m.Backup)
+	}
+	return ""
 }
 
 // SetVirtualHostBase enables virtual-hosted-style addressing
@@ -25028,6 +25050,10 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		} else {
 			writeS3Error(w, "AccessDenied", err.Error(), rawPath)
 		}
+		return
+	}
+	if srv.readOnly != "" && r.Method != http.MethodGet && r.Method != http.MethodHead {
+		writeS3Error(w, "AccessDenied", srv.readOnly+": the store is read-only", rawPath)
 		return
 	}
 
@@ -35640,6 +35666,8 @@ type PlacementReport struct {
 	OffloadError  string               `json:"offload_error,omitempty"`
 	Collect       *RemoteCollectReport `json:"collect,omitempty"`
 	CollectError  string               `json:"collect_error,omitempty"`
+	// CollectDisabled: why this store does not collect (unmanaged, on hold).
+	CollectDisabled string `json:"collect_disabled,omitempty"`
 }
 
 // maintOffloadBytes bounds the pack bytes one pass offloads (a single larger
@@ -35797,6 +35825,11 @@ func (s *Store) maintRemote(ctx context.Context, pr *PlacementReport) bool {
 	if err == nil && (rs.creds.AccessKeyID == "" || rs.creds.SecretAccessKey == "") {
 		err = errors.New("ZEROS3_REMOTE_ACCESS_KEY_ID/ZEROS3_REMOTE_SECRET_ACCESS_KEY are not set")
 	}
+	if err == nil {
+		// Protected readers, artifacts and copied owner directories neither
+		// offload nor collect (DF38); an unmanaged store offloads only.
+		_, err = remoteRoleCheck(s.root, "maintenance", false)
+	}
 	if err != nil {
 		pr.RemoteError = err.Error() // nothing can progress until the operator fixes it
 		return false
@@ -35815,7 +35848,12 @@ func (s *Store) maintRemote(ctx context.Context, pr *PlacementReport) bool {
 		}
 		busy = r.Packs > 0 || r.PendingPacks > 0 || err != nil
 	}
-	if ctx.Err() == nil && s.remoteCollectDue(time.Now()) {
+	if _, err := remoteRoleCheck(s.root, "collect", true); err != nil {
+		if s.remoteCollectDisabled != err.Error() {
+			s.remoteCollectDisabled = err.Error()
+			pr.CollectDisabled = err.Error() // reported when it changes, not as a failure
+		}
+	} else if ctx.Err() == nil && s.remoteCollectDue(time.Now()) {
 		r, err := s.remoteCollect(remoteGrace, true)
 		pr.Collect = &r
 		s.remoteCollected, s.remoteRecheck = time.Now(), r.Kept > 0 || err != nil
@@ -40165,6 +40203,19 @@ func RemoteInit(storeDir string, cfg remoteConfig) error {
 	if err := cfg.validate(); err != nil {
 		return err
 	}
+	if m, err := readRemoteManaged(s.root); err != nil || m != nil {
+		// The registry lives under the configured key root: a managed store
+		// may change only its endpoint, and only as the owner (DF38).
+		if err != nil {
+			return err
+		}
+		if _, err := remoteRoleCheck(s.root, "init", false); err != nil {
+			return err
+		}
+		if cfg.Bucket != m.Bucket || cfg.Prefix != m.Prefix || cfg.StoreID != m.StoreID {
+			return errors.New("remote: a managed repository cannot move to another bucket or prefix")
+		}
+	}
 	if s.hasRemoteBodies() {
 		// Sidecars name keys, not buckets: with stubs present, only the
 		// configuration that wrote them may be changed, and only its endpoint
@@ -40195,6 +40246,13 @@ func (s *Store) remoteOffload(opt RemoteOffloadOptions) (RemoteOffloadReport, er
 	rs, err := remoteStoreFor(s.root)
 	if err != nil {
 		return rep, err
+	}
+	if opt.Apply {
+		// A protected restore, an artifact or a copied owner directory must
+		// not publish bodies the real owner would collect as orphans (DF38).
+		if _, err := remoteRoleCheck(s.root, "offload", false); err != nil {
+			return rep, err
+		}
 	}
 	ctx := cmp.Or(opt.ctx, context.Background())
 	if !opt.online {
@@ -40716,6 +40774,13 @@ type RemoteCollectReport struct {
 	RetiredSidecars int      `json:"retired_sidecars_removed"`
 	// Live sidecars beside no pack, retired by this collection (F8-006).
 	StubLessSidecars int `json:"stubless_sidecars_retired,omitempty"`
+	// DF38: roots in the registry, the objects they name, and unreferenced
+	// objects kept because a root names them.
+	ProtectedRoots   int `json:"protected_roots"`
+	ProtectedObjects int `json:"protected_objects"`
+	KeptProtected    int `json:"kept_protected"`
+	// Root manifests no registry entry names (an interrupted backup create).
+	OrphanManifests int `json:"unregistered_manifests_deleted"`
 }
 
 // remoteCollect deletes remote objects no live sidecar names once they are
@@ -40727,6 +40792,11 @@ func (s *Store) remoteCollect(grace time.Duration, apply bool) (RemoteCollectRep
 	rep := RemoteCollectReport{DryRun: !apply}
 	rs, err := remoteStoreFor(s.root)
 	if err != nil {
+		return rep, err
+	}
+	// Only a managed repository's owner collects (DF38): an unmanaged
+	// repository cannot tell what a copy of the store still needs.
+	if _, err := remoteRoleCheck(s.root, "collect", true); err != nil {
 		return rep, err
 	}
 	dir := tierPackDir(s.root, tierCold)
@@ -40830,13 +40900,25 @@ func (s *Store) remoteCollect(grace time.Duration, apply bool) (RemoteCollectRep
 		}
 	}
 	rep.LiveObjects = len(live)
+	// The protected roots, read after the live set and under the owner's
+	// lock: the registry against the owner's fence, then every manifest.
+	prot, reg, err := s.remoteCollectAuthority(context.Background(), rs)
+	if err != nil {
+		return rep, fmt.Errorf("remote collect: %w; nothing deleted", err)
+	}
+	rep.ProtectedRoots, rep.ProtectedObjects = prot.roots, len(prot.entries)
 	objects, err := rs.list(context.Background(), "")
 	if err != nil {
 		return rep, fmt.Errorf("remote collect: %w; nothing deleted", err)
 	}
+	fireTestHook(hookCollectBeforeDelete)
 	remaining := map[string]bool{}
 	for _, o := range objects {
 		if live[o.Key] || !remoteObjectKeyOK(o.Key) {
+			continue
+		}
+		if prot.has(o.Key) {
+			rep.KeptProtected++
 			continue
 		}
 		since := o.LastModified
@@ -40883,6 +40965,10 @@ func (s *Store) remoteCollect(grace time.Duration, apply bool) (RemoteCollectRep
 	}
 	n, err := rs.abortStaleUploads(grace, apply)
 	rep.AbortedUploads = n
+	if err != nil {
+		return rep, err
+	}
+	rep.OrphanManifests, err = collectOrphanRoots(context.Background(), rs, reg, grace, apply)
 	return rep, err
 }
 
@@ -40947,6 +41033,8 @@ type RemoteStatusResult struct {
 	LocalCold       int                 `json:"local_cold_packs"`
 	Retired         int                 `json:"retired_sidecars"`
 	Stats           RemoteStatsSnapshot `json:"stats"`
+	// Managed is the local managed-repository state (DF38; no remote request).
+	Managed *RemoteManagedStatus `json:"managed,omitempty"`
 }
 
 func (s *Store) remoteStatus() RemoteStatusResult {
@@ -40985,6 +41073,9 @@ func (s *Store) remoteStatus() RemoteStatusResult {
 	if rs, err := remoteStoreFor(s.root); err == nil {
 		res.Stats = rs.snapshot()
 	}
+	if res.Configured {
+		res.Managed = remoteManagedStatus(s.root)
+	}
 	return res
 }
 
@@ -41005,10 +41096,22 @@ func runRemote(args []string) {
 		"       zeros3 remote recall -store DIR [-pack ID ...] [-apply] [-json]\n" +
 		"       zeros3 remote collect -store DIR [-grace DURATION] [-apply] [-json]\n" +
 		"       zeros3 remote status -store DIR [-json]\n" +
-		"credentials: ZEROS3_REMOTE_ACCESS_KEY_ID, ZEROS3_REMOTE_SECRET_ACCESS_KEY"
-	if len(args) == 0 || !slices.Contains([]string{"init", "offload", "recall", "collect", "status"}, args[0]) {
+		"       zeros3 remote manage -store DIR [-init|-takeover|-release-hold] [-confirm-no-unmanaged-copies] [-previous-owner-stopped] [-apply]\n" +
+		"       zeros3 remote backup create -store DIR -dest NEWDIR [-from STOPPED_COPY]\n" +
+		"       zeros3 remote backup list -store DIR\n" +
+		"       zeros3 remote backup verify -artifact DIR [-no-remote]\n" +
+		"       zeros3 remote backup release -store DIR -id ID [-apply]\n" +
+		"       zeros3 remote backup restore -artifact DIR -dest NEWDIR -mode reader|local|owner [-previous-owner-stopped]\n" +
+		"credentials: ZEROS3_REMOTE_ACCESS_KEY_ID, ZEROS3_REMOTE_SECRET_ACCESS_KEY\n" +
+		"WARNING: a filesystem copy of a store with offloaded packs is not a backup: its bodies live in the bucket\n" +
+		"and the original's collection may delete them. Use `remote backup create` (managed) or `bundle export`."
+	if len(args) == 0 || !slices.Contains([]string{"init", "offload", "recall", "collect", "status", "manage", "backup"}, args[0]) {
 		fmt.Fprintln(os.Stderr, usage)
 		os.Exit(2)
+	}
+	if args[0] == "manage" || args[0] == "backup" {
+		runRemoteManaged(args[0], args[1:])
+		return
 	}
 	cmd := args[0]
 	fs := flag.NewFlagSet("remote "+cmd, flag.ExitOnError)
@@ -41092,6 +41195,2364 @@ func runRemote(args []string) {
 			fail(err)
 		}
 		emit(res)
+	}
+}
+
+// =============================================================================
+// 13g2. Managed remote repository and protected backups (DF38)
+//
+// A remote-backed store's offloaded bodies live only in the bucket, so a copy
+// of the store directory names objects its original may later collect. A
+// managed repository announces every backup before acknowledging it: the
+// repository's registry (meta/registry.json, the only mutable object) lists the
+// committed backup roots, each an immutable manifest (meta/roots/<id>.zbr) of
+// the payload objects the backup's stubs name. The collector deletes nothing a
+// root names, and nothing at all when the registry or a manifest cannot be
+// read, validated and bound to this repository and owner.
+//
+// One owner per repository (testing-harnesses/deep-frontier/DF38/DESIGN.md):
+// registry writes and payload deletes run only in the owner's store directory,
+// under its store lock (CLI: exclusive flock; online maintenance: inside
+// `serve`, whose shared flock excludes those CLI commands), and the collector
+// reads the registry after taking that lock. The owner keeps a local fence
+// (REMOTE-MANAGED.json: repository, owner epoch and instance, the last
+// registry generation and digest it wrote, and the inode of its directory);
+// a registry that disagrees, a copied or moved directory, or a takeover by
+// another directory stops destructive work. These are detections, not a fence
+// against a credentialed process outside the lock domain: credential
+// separation is (only the owner may delete). Copies the engine never saw (cp
+// -a, a filesystem snapshot) remain unprotected.
+// =============================================================================
+
+const (
+	remoteManagedName      = "REMOTE-MANAGED.json"
+	remoteManagedFeature   = "remotemanaged"
+	remoteManagedVersion   = 1
+	remoteRegistryKey      = "meta/registry.json"
+	remoteRegistryVersion  = 1
+	remoteRootPrefix       = "meta/roots/"
+	remoteRootSuffix       = ".zbr"
+	remoteProbePrefix      = "meta/probe/"
+	remoteRootMagic        = "ZS3BKRT1"
+	remoteRootEntryBytes   = 1 + 32 + 8 + 32
+	remoteRegistryMaxBytes = 16 << 20
+	remoteRootMaxBytes     = 1 << 30
+	remoteRoleOwner        = "owner"
+	remoteRoleReader       = "reader"
+	remoteRoleArtifact     = "artifact"
+	backupImageDir         = "store"
+	backupRecordName       = "BACKUP.json"
+	backupInventoryName    = "INVENTORY"
+	backupRootName         = "ROOT.zbr"
+	backupStagingName      = "STAGING"
+	backupInventoryHeader  = "zeros3-backup-inventory 1\n"
+	backupRecordVersion    = 1
+)
+
+var (
+	errRemotePrecondition = errors.New("remote: precondition failed")
+	errRemoteUnmanaged    = errors.New("remote collect is disabled: the repository is not managed (run `zeros3 remote manage -init`; see docs/OPERATIONS.md)")
+)
+
+func isLowerHex(s string, n int) bool {
+	if len(s) != n {
+		return false
+	}
+	for i := 0; i < len(s); i++ {
+		if c := s[i]; !(c >= '0' && c <= '9' || c >= 'a' && c <= 'f') {
+			return false
+		}
+	}
+	return true
+}
+
+func randomHex(n int) string {
+	b := make([]byte, n)
+	if _, err := cryptorand.Read(b); err != nil {
+		panic(err) // crypto/rand never fails on Linux
+	}
+	return hex.EncodeToString(b)
+}
+
+// newBackupID is time-ordered: YYYYMMDD-HHMMSS-<16 hex>.
+func newBackupID(now time.Time) string {
+	return now.UTC().Format("20060102-150405") + "-" + randomHex(8)
+}
+
+func validBackupID(id string) bool {
+	if len(id) != 32 || id[8] != '-' || id[15] != '-' || !isLowerHex(id[16:], 16) {
+		return false
+	}
+	for _, i := range []int{0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14} {
+		if id[i] < '0' || id[i] > '9' {
+			return false
+		}
+	}
+	return true
+}
+
+// sealJSON marshals v with its digest field set to the SHA-256 of the
+// marshaling with that field empty; openJSON checks it. Only the engine writes
+// these files, so any other spelling of the same values fails closed.
+func sealJSON(v any, sum *string) ([]byte, error) {
+	*sum = ""
+	data, err := json.Marshal(v)
+	if err != nil {
+		return nil, err
+	}
+	d := sha256.Sum256(data)
+	*sum = hex.EncodeToString(d[:])
+	return json.Marshal(v)
+}
+
+func openJSON(data []byte, v any, sum *string) error {
+	dec := json.NewDecoder(bytes.NewReader(data))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(v); err != nil {
+		return err
+	}
+	if dec.More() {
+		return errors.New("trailing data")
+	}
+	got := *sum
+	again, err := sealJSON(v, sum)
+	if err != nil {
+		return err
+	}
+	if got != *sum || !bytes.Equal(again, data) {
+		return errors.New("digest mismatch")
+	}
+	return nil
+}
+
+// ---- local managed state ------------------------------------------------------
+
+// remoteManaged is REMOTE-MANAGED.json. Owners keep the fence; readers and
+// artifacts name the backup they hold.
+type remoteManaged struct {
+	Format      int    `json:"format"`
+	Role        string `json:"role"`
+	Repository  string `json:"repository_id"`
+	StoreID     string `json:"store_id"`
+	Bucket      string `json:"bucket"`
+	Prefix      string `json:"prefix"`
+	OwnerEpoch  uint64 `json:"owner_epoch"`
+	Instance    string `json:"owner_instance,omitempty"`
+	Generation  uint64 `json:"generation"`
+	RegistrySHA string `json:"registry_sha256,omitempty"`
+	// PendingGeneration/PendingSHA: the registry this owner is about to write;
+	// finding it remotely later means the write happened.
+	PendingGeneration uint64 `json:"pending_generation,omitempty"`
+	PendingSHA        string `json:"pending_sha256,omitempty"`
+	RootDev           uint64 `json:"root_dev,omitempty"`
+	RootIno           uint64 `json:"root_ino,omitempty"`
+	Backup            string `json:"backup_id,omitempty"`
+	// CollectHold, when set, disables collection (a legacy repository whose
+	// unmanaged copies were neither adopted nor ruled out).
+	CollectHold string `json:"collect_hold,omitempty"`
+	Sum         string `json:"sha256"`
+}
+
+func (m *remoteManaged) validate() error {
+	switch {
+	case m.Format != remoteManagedVersion:
+		return fmt.Errorf("unsupported format %d", m.Format)
+	case m.Role != remoteRoleOwner && m.Role != remoteRoleReader && m.Role != remoteRoleArtifact:
+		return fmt.Errorf("unknown role %q", m.Role)
+	case !isLowerHex(m.Repository, 32):
+		return errors.New("invalid repository id")
+	case m.StoreID == "" || !remoteKeyChars(m.StoreID) || strings.Contains(m.StoreID, "/"):
+		return errors.New("invalid store id")
+	case m.Role == remoteRoleOwner && (m.OwnerEpoch == 0 || !isLowerHex(m.Instance, 32) || m.RootIno == 0):
+		return errors.New("owner state is incomplete")
+	case m.RegistrySHA != "" && !isLowerHex(m.RegistrySHA, 64), m.PendingSHA != "" && !isLowerHex(m.PendingSHA, 64):
+		return errors.New("malformed registry digest")
+	case (m.PendingGeneration == 0) != (m.PendingSHA == ""):
+		return errors.New("malformed pending registry")
+	case m.Role != remoteRoleOwner && !validBackupID(m.Backup):
+		return errors.New("reader state names no backup")
+	}
+	return nil
+}
+
+// readRemoteManaged returns (nil, nil) for a store without managed state.
+func readRemoteManaged(root string) (*remoteManaged, error) {
+	data, err := readBoundedFile(filepath.Join(root, remoteManagedName), 64<<10)
+	if os.IsNotExist(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("remote: %s cannot be read: %w", remoteManagedName, err)
+	}
+	var m remoteManaged
+	if err := openJSON(data, &m, &m.Sum); err != nil {
+		return nil, fmt.Errorf("remote: %s is damaged: %w", remoteManagedName, err)
+	}
+	if err := m.validate(); err != nil {
+		return nil, fmt.Errorf("remote: %s: %w", remoteManagedName, err)
+	}
+	return &m, nil
+}
+
+func writeRemoteManaged(root string, m *remoteManaged) error {
+	if err := m.validate(); err != nil {
+		return err
+	}
+	data, err := sealJSON(m, &m.Sum)
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Join(root, "tmp"), 0o755); err != nil {
+		return err
+	}
+	if err := writeFileDurable(filepath.Join(root, "tmp"), filepath.Join(root, remoteManagedName), data); err != nil {
+		return err
+	}
+	return syncDir(root)
+}
+
+func rootBinding(root string) (dev, ino uint64, err error) {
+	fi, err := os.Stat(root)
+	if err != nil {
+		return 0, 0, err
+	}
+	st, ok := fi.Sys().(*syscall.Stat_t)
+	if !ok {
+		return 0, 0, errors.New("remote: directory identity unavailable")
+	}
+	return uint64(st.Dev), st.Ino, nil
+}
+
+// remoteRoleCheck is the local gate of every remote operation that publishes
+// or deletes (no remote request). op names the operation for the error.
+// Unmanaged stores may offload (legacy behavior) but never collect.
+func remoteRoleCheck(root, op string, destructive bool) (*remoteManaged, error) {
+	m, err := readRemoteManaged(root)
+	if err != nil {
+		return nil, fmt.Errorf("remote %s refused: %w", op, err)
+	}
+	if m == nil {
+		if destructive {
+			return nil, errRemoteUnmanaged
+		}
+		return nil, nil
+	}
+	if m.Role != remoteRoleOwner {
+		return nil, fmt.Errorf("remote %s refused: this store is a protected %s of backup %s and has no remote write or delete authority", op, m.Role, m.Backup)
+	}
+	dev, ino, err := rootBinding(root)
+	if err != nil {
+		return nil, err
+	}
+	if dev != m.RootDev || ino != m.RootIno {
+		return nil, fmt.Errorf("remote %s refused: this directory is not the one that became the repository owner (it was copied, moved or restored); if the previous location is gone for good, run `zeros3 remote manage -takeover -previous-owner-stopped -apply`", op)
+	}
+	if destructive && m.CollectHold != "" {
+		return nil, fmt.Errorf("remote %s refused: collection is on hold: %s", op, m.CollectHold)
+	}
+	if m.PendingGeneration != 0 && destructive {
+		// resolved by ownerRegistry, which reads the registry
+		return m, nil
+	}
+	return m, nil
+}
+
+// ---- registry -------------------------------------------------------------------
+
+type remoteRootRef struct {
+	ID              string `json:"id"`
+	ManifestSHA256  string `json:"manifest_sha256"`
+	ManifestBytes   int64  `json:"manifest_bytes"`
+	InventorySHA256 string `json:"inventory_sha256"`
+	Objects         int64  `json:"objects"`
+	ObjectBytes     int64  `json:"object_bytes"`
+	Created         string `json:"created"`
+	Source          string `json:"source"`
+}
+
+type remoteReleased struct {
+	ID       string `json:"id"`
+	Released string `json:"released"`
+}
+
+type remoteRegistry struct {
+	Format     int              `json:"format"`
+	Repository string           `json:"repository_id"`
+	StoreID    string           `json:"store_id"`
+	Bucket     string           `json:"bucket"`
+	Prefix     string           `json:"prefix"`
+	Generation uint64           `json:"generation"`
+	Prev       string           `json:"prev_sha256"`
+	OwnerEpoch uint64           `json:"owner_epoch"`
+	Instance   string           `json:"owner_instance"`
+	Updated    string           `json:"updated"`
+	Roots      []remoteRootRef  `json:"roots"`
+	Released   []remoteReleased `json:"released"`
+	Sum        string           `json:"sha256"`
+}
+
+func (g *remoteRegistry) validate() error {
+	switch {
+	case g.Format != remoteRegistryVersion:
+		return fmt.Errorf("unsupported registry format %d", g.Format)
+	case !isLowerHex(g.Repository, 32) || g.StoreID == "" || g.Generation == 0 || g.OwnerEpoch == 0 || !isLowerHex(g.Instance, 32):
+		return errors.New("registry identity is incomplete")
+	case g.Generation == 1 && g.Prev != "", g.Generation > 1 && !isLowerHex(g.Prev, 64):
+		return errors.New("registry chain is malformed")
+	case g.Roots == nil || g.Released == nil:
+		return errors.New("registry lists are missing")
+	}
+	seen := map[string]bool{}
+	for i, r := range g.Roots {
+		if !validBackupID(r.ID) || i > 0 && g.Roots[i-1].ID >= r.ID {
+			return fmt.Errorf("registry root %q is invalid or out of order", r.ID)
+		}
+		if !isLowerHex(r.ManifestSHA256, 64) || !isLowerHex(r.InventorySHA256, 64) || r.ManifestBytes <= int64(len(remoteRootMagic)) || r.ManifestBytes > remoteRootMaxBytes || r.Objects < 0 || r.ObjectBytes < 0 {
+			return fmt.Errorf("registry root %s is malformed", r.ID)
+		}
+		seen[r.ID] = true
+	}
+	for i, r := range g.Released {
+		if !validBackupID(r.ID) || i > 0 && g.Released[i-1].ID >= r.ID || seen[r.ID] {
+			return fmt.Errorf("released root %q is invalid, out of order or still listed", r.ID)
+		}
+	}
+	return nil
+}
+
+func decodeRemoteRegistry(data []byte) (*remoteRegistry, error) {
+	var g remoteRegistry
+	if err := openJSON(data, &g, &g.Sum); err != nil {
+		return nil, fmt.Errorf("remote registry is damaged: %w", err)
+	}
+	if err := g.validate(); err != nil {
+		return nil, fmt.Errorf("remote registry: %w", err)
+	}
+	return &g, nil
+}
+
+func (g *remoteRegistry) encode() ([]byte, error) {
+	if err := g.validate(); err != nil {
+		return nil, err
+	}
+	return sealJSON(g, &g.Sum)
+}
+
+func (g *remoteRegistry) root(id string) (remoteRootRef, bool) {
+	i, ok := slices.BinarySearchFunc(g.Roots, id, func(r remoteRootRef, id string) int { return strings.Compare(r.ID, id) })
+	if !ok {
+		return remoteRootRef{}, false
+	}
+	return g.Roots[i], true
+}
+
+// bound checks the registry describes this repository.
+func (g *remoteRegistry) bound(cfg remoteConfig, repository string) error {
+	if g.StoreID != cfg.StoreID || g.Bucket != cfg.Bucket || g.Prefix != cfg.Prefix {
+		return fmt.Errorf("remote registry describes store %s in %s/%s, not %s in %s/%s", g.StoreID, g.Bucket, g.Prefix, cfg.StoreID, cfg.Bucket, cfg.Prefix)
+	}
+	if repository != "" && g.Repository != repository {
+		return fmt.Errorf("remote registry is repository %s, this store expects %s", g.Repository, repository)
+	}
+	return nil
+}
+
+// next returns a copy for generation+1 chained to cur (whose digest is sum).
+func (g *remoteRegistry) next(sum string) *remoteRegistry {
+	n := *g
+	n.Generation, n.Prev, n.Sum = g.Generation+1, sum, ""
+	n.Updated = time.Now().UTC().Format(time.RFC3339)
+	n.Roots = slices.Clone(g.Roots)
+	n.Released = slices.Clone(g.Released)
+	return &n
+}
+
+// ---- root manifests --------------------------------------------------------------
+
+// remoteRootEntry names one protected payload object. kind 1: packs/<id>.pack,
+// kind 2: bundles/<id>.zrb (id is then the object's SHA-256).
+type remoteRootEntry struct {
+	Kind   byte
+	ID     [32]byte
+	Size   int64
+	SHA256 [32]byte
+}
+
+func (e remoteRootEntry) key() string {
+	if e.Kind == 1 {
+		return "packs/" + hex.EncodeToString(e.ID[:]) + packFileSuffix
+	}
+	return "bundles/" + hex.EncodeToString(e.ID[:]) + remoteBundleSuffix
+}
+
+func (e remoteRootEntry) less(o remoteRootEntry) int {
+	if e.Kind != o.Kind {
+		return int(e.Kind) - int(o.Kind)
+	}
+	return bytes.Compare(e.ID[:], o.ID[:])
+}
+
+func remoteEntryForKey(key string) (remoteRootEntry, bool) {
+	var e remoteRootEntry
+	var h string
+	if id, ok := strings.CutPrefix(key, "packs/"); ok {
+		h, ok = strings.CutSuffix(id, packFileSuffix)
+		if !ok {
+			return e, false
+		}
+		e.Kind = 1
+	} else if id, ok := strings.CutPrefix(key, "bundles/"); ok {
+		h, ok = strings.CutSuffix(id, remoteBundleSuffix)
+		if !ok {
+			return e, false
+		}
+		e.Kind = 2
+	} else {
+		return e, false
+	}
+	if !isLowerHex(h, 64) {
+		return e, false
+	}
+	hex.Decode(e.ID[:], []byte(h))
+	return e, true
+}
+
+type remoteRootManifest struct {
+	Repository, Backup, StoreID string
+	Created                     time.Time
+	InventorySHA256             [32]byte
+	InventoryBytes              int64
+	Entries                     []remoteRootEntry
+}
+
+func putLenString(b []byte, s string) []byte {
+	b = binary.BigEndian.AppendUint16(b, uint16(len(s)))
+	return append(b, s...)
+}
+
+func (m *remoteRootManifest) encode() ([]byte, error) {
+	if !isLowerHex(m.Repository, 32) || !validBackupID(m.Backup) || m.StoreID == "" || len(m.StoreID) > 256 || m.InventoryBytes < 0 {
+		return nil, errors.New("root manifest: invalid header")
+	}
+	b := make([]byte, 0, 128+len(m.Entries)*remoteRootEntryBytes+32)
+	b = append(b, remoteRootMagic...)
+	b = putLenString(b, m.Repository)
+	b = putLenString(b, m.Backup)
+	b = putLenString(b, m.StoreID)
+	b = binary.BigEndian.AppendUint64(b, uint64(m.Created.UnixNano()))
+	b = append(b, m.InventorySHA256[:]...)
+	b = binary.BigEndian.AppendUint64(b, uint64(m.InventoryBytes))
+	b = binary.BigEndian.AppendUint64(b, uint64(len(m.Entries)))
+	for i, e := range m.Entries {
+		if e.Kind != 1 && e.Kind != 2 || e.Size <= 0 || i > 0 && m.Entries[i-1].less(e) >= 0 || e.Kind == 2 && e.ID != e.SHA256 {
+			return nil, errors.New("root manifest: entries are invalid, unsorted or duplicated")
+		}
+		b = append(b, e.Kind)
+		b = append(b, e.ID[:]...)
+		b = binary.BigEndian.AppendUint64(b, uint64(e.Size))
+		b = append(b, e.SHA256[:]...)
+	}
+	sum := sha256.Sum256(b)
+	return append(b, sum[:]...), nil
+}
+
+// decodeRemoteRootManifest parses and fully validates a manifest; the entry
+// count must equal what the length leaves room for, so a corrupt count can
+// neither over-allocate nor truncate.
+func decodeRemoteRootManifest(b []byte) (*remoteRootManifest, error) {
+	bad := func(why string) (*remoteRootManifest, error) {
+		return nil, fmt.Errorf("root manifest: %s", why)
+	}
+	if len(b) < len(remoteRootMagic)+32 || len(b) > remoteRootMaxBytes || string(b[:len(remoteRootMagic)]) != remoteRootMagic {
+		return bad("bad magic or size")
+	}
+	body, tail := b[:len(b)-32], b[len(b)-32:]
+	if sum := sha256.Sum256(body); !bytes.Equal(sum[:], tail) {
+		return bad("digest mismatch")
+	}
+	p := body[len(remoteRootMagic):]
+	str := func(max int) (string, bool) {
+		if len(p) < 2 {
+			return "", false
+		}
+		n := int(binary.BigEndian.Uint16(p))
+		if n == 0 || n > max || len(p) < 2+n {
+			return "", false
+		}
+		s := string(p[2 : 2+n])
+		p = p[2+n:]
+		return s, true
+	}
+	var m remoteRootManifest
+	var ok1, ok2, ok3 bool
+	m.Repository, ok1 = str(32)
+	m.Backup, ok2 = str(32)
+	m.StoreID, ok3 = str(256)
+	if !ok1 || !ok2 || !ok3 || !isLowerHex(m.Repository, 32) || !validBackupID(m.Backup) || !remoteKeyChars(m.StoreID) {
+		return bad("invalid header")
+	}
+	if len(p) < 8+32+8+8 {
+		return bad("truncated header")
+	}
+	m.Created = time.Unix(0, int64(binary.BigEndian.Uint64(p)))
+	copy(m.InventorySHA256[:], p[8:40])
+	inv := binary.BigEndian.Uint64(p[40:48])
+	n := binary.BigEndian.Uint64(p[48:56])
+	p = p[56:]
+	if inv > math.MaxInt64 || uint64(len(p))%remoteRootEntryBytes != 0 || n != uint64(len(p))/remoteRootEntryBytes {
+		return bad("entry count does not match the manifest length")
+	}
+	m.InventoryBytes = int64(inv)
+	m.Entries = make([]remoteRootEntry, n)
+	for i := range m.Entries {
+		q := p[i*remoteRootEntryBytes:]
+		e := &m.Entries[i]
+		e.Kind = q[0]
+		copy(e.ID[:], q[1:33])
+		sz := binary.BigEndian.Uint64(q[33:41])
+		copy(e.SHA256[:], q[41:73])
+		if e.Kind != 1 && e.Kind != 2 || sz == 0 || sz > math.MaxInt64 || e.Kind == 2 && e.ID != e.SHA256 {
+			return bad("invalid entry")
+		}
+		e.Size = int64(sz)
+		if i > 0 && m.Entries[i-1].less(*e) >= 0 {
+			return bad("entries unsorted or duplicated")
+		}
+	}
+	return &m, nil
+}
+
+// ---- metadata requests --------------------------------------------------------
+
+func remoteMetaKeyOK(key string) bool {
+	if key == remoteRegistryKey {
+		return true
+	}
+	if id, ok := strings.CutPrefix(key, remoteRootPrefix); ok {
+		id, ok = strings.CutSuffix(id, remoteRootSuffix)
+		return ok && validBackupID(id)
+	}
+	if id, ok := strings.CutPrefix(key, remoteProbePrefix); ok {
+		return isLowerHex(id, 32)
+	}
+	return false
+}
+
+// getMeta reads a whole metadata object of at most limit bytes, with its ETag.
+func (r *remoteStore) getMeta(ctx context.Context, key string, limit int64) ([]byte, string, error) {
+	if !remoteMetaKeyOK(key) {
+		return nil, "", fmt.Errorf("remote: %q is not a metadata key", key)
+	}
+	var data []byte
+	var etag string
+	err := r.do(ctx, "get "+key, http.MethodGet, r.objectURL(key, ""), nil, nil, func(resp *http.Response) error {
+		if resp.StatusCode != http.StatusOK {
+			return remoteStatusError(resp)
+		}
+		if resp.ContentLength > limit {
+			return fmt.Errorf("%s is %d bytes, over the %d-byte limit", key, resp.ContentLength, limit)
+		}
+		b, err := io.ReadAll(io.LimitReader(resp.Body, limit+1))
+		if err != nil {
+			return remoteRetryable{err}
+		}
+		if int64(len(b)) > limit {
+			return fmt.Errorf("%s is over the %d-byte limit", key, limit)
+		}
+		if resp.ContentLength >= 0 && int64(len(b)) != resp.ContentLength {
+			return remoteRetryable{fmt.Errorf("%s: body ended after %d of %d bytes", key, len(b), resp.ContentLength)}
+		}
+		data, etag = b, resp.Header.Get("ETag")
+		return nil
+	})
+	r.stats.Gets.Add(1)
+	r.stats.GetBytes.Add(int64(len(data)))
+	return data, etag, err
+}
+
+// putMeta writes a metadata object conditionally: create (If-None-Match: *)
+// when ifMatch is empty, else replace exactly that ETag. 412 is
+// errRemotePrecondition; a retried attempt can see its own earlier success as
+// 412, so callers resolve a precondition failure by reading the object.
+func (r *remoteStore) putMeta(ctx context.Context, key string, data []byte, ifMatch string) error {
+	if !remoteMetaKeyOK(key) {
+		return fmt.Errorf("remote: %q is not a metadata key", key)
+	}
+	hdr := map[string]string{"If-None-Match": "*"}
+	if ifMatch != "" {
+		hdr = map[string]string{"If-Match": ifMatch}
+	}
+	err := r.do(ctx, "put "+key, http.MethodPut, r.objectURL(key, ""), data, hdr, func(resp *http.Response) error {
+		io.Copy(io.Discard, io.LimitReader(resp.Body, 4096))
+		switch resp.StatusCode {
+		case http.StatusOK:
+			return nil
+		case http.StatusPreconditionFailed, http.StatusConflict:
+			return errRemotePrecondition
+		}
+		return fmt.Errorf("status %d", resp.StatusCode)
+	})
+	r.stats.Puts.Add(1)
+	r.stats.PutBytes.Add(int64(len(data)))
+	return err
+}
+
+func (r *remoteStore) delMeta(ctx context.Context, key string) error {
+	if key == remoteRegistryKey || !remoteMetaKeyOK(key) {
+		return fmt.Errorf("remote: refusing to delete %q", key)
+	}
+	return r.del(ctx, key, "")
+}
+
+// ---- owner registry access -------------------------------------------------------
+
+// ownerRegistry reads the registry and checks it against the owner's fence:
+// same repository and binding, same owner epoch and instance, and exactly the
+// generation the owner last wrote (or the one it was about to write, which is
+// then recorded). Any disagreement is an error: the caller deletes nothing.
+func ownerRegistry(ctx context.Context, root string, rs *remoteStore, m *remoteManaged) (*remoteRegistry, string, error) {
+	data, etag, err := rs.getMeta(ctx, remoteRegistryKey, remoteRegistryMaxBytes)
+	if errors.Is(err, errRemoteMissing) {
+		return nil, "", errors.New("remote registry is missing: the repository's protection state is unknown (it is never recreated implicitly)")
+	}
+	if err != nil {
+		return nil, "", err
+	}
+	g, err := decodeRemoteRegistry(data)
+	if err != nil {
+		return nil, "", err
+	}
+	if err := g.bound(rs.cfg, m.Repository); err != nil {
+		return nil, "", err
+	}
+	if m.PendingGeneration != 0 && g.Generation == m.PendingGeneration && g.Sum == m.PendingSHA {
+		m.Generation, m.RegistrySHA, m.OwnerEpoch, m.Instance = g.Generation, g.Sum, g.OwnerEpoch, g.Instance
+		m.PendingGeneration, m.PendingSHA = 0, ""
+		if err := writeRemoteManaged(root, m); err != nil {
+			return nil, "", err
+		}
+	}
+	switch {
+	case g.OwnerEpoch != m.OwnerEpoch || g.Instance != m.Instance:
+		return nil, "", fmt.Errorf("remote registry names owner epoch %d (%s), this store holds epoch %d (%s): ownership moved to another directory", g.OwnerEpoch, g.Instance[:8], m.OwnerEpoch, m.Instance[:min(8, len(m.Instance))])
+	case g.Generation < m.Generation:
+		return nil, "", fmt.Errorf("remote registry generation %d is behind this owner's %d: it was rolled back", g.Generation, m.Generation)
+	case g.Generation > m.Generation:
+		return nil, "", fmt.Errorf("remote registry generation %d is ahead of this owner's %d: another process wrote it", g.Generation, m.Generation)
+	case g.Sum != m.RegistrySHA:
+		return nil, "", fmt.Errorf("remote registry generation %d differs from the one this owner wrote", g.Generation)
+	}
+	return g, etag, nil
+}
+
+// commitRegistry writes next (generation+1 of cur, read with etag) and records
+// it in the owner's fence: intent first, then the conditional write, then the
+// read-back, then the fence. An ambiguous write is resolved by reading.
+func commitRegistry(ctx context.Context, root string, rs *remoteStore, m *remoteManaged, next *remoteRegistry, etag string) error {
+	data, err := next.encode()
+	if err != nil {
+		return err
+	}
+	m.PendingGeneration, m.PendingSHA = next.Generation, next.Sum
+	if err := writeRemoteManaged(root, m); err != nil {
+		return err
+	}
+	fireTestHook(hookManagedIntent)
+	if etag == "" {
+		return errors.New("remote registry: the endpoint returned no ETag; conditional replacement is impossible")
+	}
+	werr := rs.putMeta(ctx, remoteRegistryKey, data, etag)
+	fireTestHook(hookManagedRegistryPut)
+	got, _, rerr := rs.getMeta(ctx, remoteRegistryKey, remoteRegistryMaxBytes)
+	if rerr != nil {
+		return fmt.Errorf("remote registry write is unconfirmed (%v; read back: %v); rerun to resolve", werr, rerr)
+	}
+	if !bytes.Equal(got, data) {
+		if werr == nil {
+			werr = errors.New("the stored registry differs from the one written")
+		}
+		return fmt.Errorf("remote registry was not updated: %w", werr)
+	}
+	m.Generation, m.RegistrySHA, m.OwnerEpoch, m.Instance = next.Generation, next.Sum, next.OwnerEpoch, next.Instance
+	m.PendingGeneration, m.PendingSHA = 0, ""
+	if err := writeRemoteManaged(root, m); err != nil {
+		return err
+	}
+	fireTestHook(hookManagedFenced)
+	return nil
+}
+
+// remoteProtectedSet is the sorted union of the payload objects that the
+// registry's roots name.
+type remoteProtectedSet struct {
+	entries []remoteRootEntry
+	roots   int
+}
+
+func (p *remoteProtectedSet) has(key string) bool {
+	e, ok := remoteEntryForKey(key)
+	if !ok {
+		return false
+	}
+	_, found := slices.BinarySearchFunc(p.entries, e, func(a, b remoteRootEntry) int { return a.less(b) })
+	return found
+}
+
+// loadRoot fetches one root manifest and checks it against its registry entry.
+func loadRoot(ctx context.Context, rs *remoteStore, g *remoteRegistry, ref remoteRootRef) (*remoteRootManifest, error) {
+	data, _, err := rs.getMeta(ctx, remoteRootPrefix+ref.ID+remoteRootSuffix, ref.ManifestBytes)
+	if err != nil {
+		return nil, fmt.Errorf("root %s: %w", ref.ID, err)
+	}
+	sum := sha256.Sum256(data)
+	if int64(len(data)) != ref.ManifestBytes || hex.EncodeToString(sum[:]) != ref.ManifestSHA256 {
+		return nil, fmt.Errorf("root %s: manifest differs from its registry entry", ref.ID)
+	}
+	m, err := decodeRemoteRootManifest(data)
+	if err != nil {
+		return nil, fmt.Errorf("root %s: %w", ref.ID, err)
+	}
+	if m.Repository != g.Repository || m.Backup != ref.ID || m.StoreID != g.StoreID || hex.EncodeToString(m.InventorySHA256[:]) != ref.InventorySHA256 || int64(len(m.Entries)) != ref.Objects {
+		return nil, fmt.Errorf("root %s: manifest is bound to another repository, backup or inventory", ref.ID)
+	}
+	return m, nil
+}
+
+func loadProtectedSet(ctx context.Context, rs *remoteStore, g *remoteRegistry) (*remoteProtectedSet, error) {
+	p := &remoteProtectedSet{roots: len(g.Roots)}
+	for _, ref := range g.Roots {
+		m, err := loadRoot(ctx, rs, g, ref)
+		if err != nil {
+			return nil, err
+		}
+		p.entries = append(p.entries, m.Entries...)
+	}
+	slices.SortFunc(p.entries, func(a, b remoteRootEntry) int { return a.less(b) })
+	p.entries = slices.CompactFunc(p.entries, func(a, b remoteRootEntry) bool { return a.less(b) == 0 })
+	return p, nil
+}
+
+// remoteCollectAuthority is the shared gate of every payload deletion (the
+// `remote collect` command and online maintenance): the local role gate, then
+// the registry against the owner's fence, then every root manifest. It
+// returns the protected set or an error; on error nothing may be deleted.
+func (s *Store) remoteCollectAuthority(ctx context.Context, rs *remoteStore) (*remoteProtectedSet, *remoteRegistry, error) {
+	m, err := remoteRoleCheck(s.root, "collect", true)
+	if err != nil {
+		return nil, nil, err
+	}
+	g, _, err := ownerRegistry(ctx, s.root, rs, m)
+	if err != nil {
+		return nil, nil, err
+	}
+	p, err := loadProtectedSet(ctx, rs, g)
+	if err != nil {
+		return nil, nil, err
+	}
+	return p, g, nil
+}
+
+// collectOrphanRoots deletes root manifests no registry entry names (a backup
+// create that stopped between its manifest and its registry write), older
+// than grace. Runs under the owner lock, after the registry was read.
+func collectOrphanRoots(ctx context.Context, rs *remoteStore, g *remoteRegistry, grace time.Duration, apply bool) (int, error) {
+	objs, err := rs.list(ctx, remoteRootPrefix)
+	if err != nil {
+		return 0, err
+	}
+	n := 0
+	for _, o := range objs {
+		if !remoteMetaKeyOK(o.Key) || !strings.HasPrefix(o.Key, remoteRootPrefix) {
+			continue
+		}
+		id := strings.TrimSuffix(strings.TrimPrefix(o.Key, remoteRootPrefix), remoteRootSuffix)
+		if _, ok := g.root(id); ok || time.Since(o.LastModified) < grace {
+			continue
+		}
+		n++
+		if apply {
+			if err := rs.delMeta(ctx, o.Key); err != nil {
+				return n, err
+			}
+		}
+	}
+	return n, nil
+}
+
+// ---- local capture and inventory ------------------------------------------------
+
+// backupPathOK accepts the store-relative paths an inventory may name: slash
+// separated, no empty, "." or ".." component, printable ASCII without spaces.
+func backupPathOK(p string) bool {
+	if p == "" || len(p) > 4096 || p[0] == '/' {
+		return false
+	}
+	for _, c := range strings.Split(p, "/") {
+		if c == "" || c == "." || c == ".." {
+			return false
+		}
+	}
+	for i := 0; i < len(p); i++ {
+		if p[i] <= ' ' || p[i] > '~' || p[i] == '\\' {
+			return false
+		}
+	}
+	return true
+}
+
+// backupPathLess orders paths component by component, the order of a walk
+// that visits each directory's entries by name.
+func backupPathCompare(a, b string) int {
+	for {
+		ai, bi := strings.IndexByte(a, '/'), strings.IndexByte(b, '/')
+		ac, bc := a, b
+		if ai >= 0 {
+			ac = a[:ai]
+		}
+		if bi >= 0 {
+			bc = b[:bi]
+		}
+		if c := strings.Compare(ac, bc); c != 0 {
+			return c
+		}
+		if ai < 0 || bi < 0 {
+			switch {
+			case ai < 0 && bi < 0:
+				return 0
+			case ai < 0:
+				return -1
+			}
+			return 1
+		}
+		a, b = a[ai+1:], b[bi+1:]
+	}
+}
+
+const (
+	seekData = 3 // SEEK_DATA (Linux)
+	seekHole = 4 // SEEK_HOLE
+)
+
+var zeroPage = make([]byte, 64<<10)
+
+// copySparse copies size bytes of src into dst at the same offsets, leaving
+// the source's holes as holes, and hashes the logical content (holes as
+// zeros) into h. Where the filesystem cannot report holes it copies all.
+func copySparse(dst, src *os.File, size int64, h hash.Hash) error {
+	buf := make([]byte, 1<<20)
+	var off int64
+	for off < size {
+		data, err := src.Seek(off, seekData)
+		hole := size
+		switch {
+		case errors.Is(err, syscall.ENXIO):
+			data = size
+		case err != nil:
+			data = off
+		default:
+			if hole, err = src.Seek(data, seekHole); err != nil || hole > size {
+				hole = size
+			}
+		}
+		data = min(data, size)
+		for z := data - off; z > 0; {
+			n := min(z, int64(len(zeroPage)))
+			h.Write(zeroPage[:n])
+			z -= n
+		}
+		for p := data; p < hole; {
+			n := int(min(int64(len(buf)), hole-p))
+			k, err := src.ReadAt(buf[:n], p)
+			if k < n {
+				if err == nil || err == io.EOF {
+					err = io.ErrUnexpectedEOF
+				}
+				return err
+			}
+			if _, err := dst.WriteAt(buf[:n], p); err != nil {
+				return err
+			}
+			h.Write(buf[:n])
+			p += int64(n)
+		}
+		off = hole
+	}
+	return dst.Truncate(size)
+}
+
+// backupSkip reports store entries a capture leaves out: the lock file and
+// disposable caches. Staging directories (tmp) are kept, empty.
+func backupSkip(rel string, dir bool) bool {
+	if rel == "LOCK" {
+		return true
+	}
+	return dir && (rel == remoteDiskCacheDir || rel == rgPlanCacheDir)
+}
+
+func backupStagingDir(rel string) bool { return rel[strings.LastIndexByte(rel, '/')+1:] == "tmp" }
+
+// managedDirEntry stands for the managed state an image gains when its
+// source has none.
+type managedDirEntry struct{}
+
+func (managedDirEntry) Name() string               { return remoteManagedName }
+func (managedDirEntry) IsDir() bool                { return false }
+func (managedDirEntry) Type() fs.FileMode          { return 0 }
+func (managedDirEntry) Info() (fs.FileInfo, error) { return nil, errors.New("synthetic entry") }
+
+type captureStats struct {
+	Files, Bytes, Allocated int64
+}
+
+// captureStore copies the stopped store at src into dst (a new directory),
+// writes one inventory line per file to inv, and replaces the store's
+// REMOTE-MANAGED.json with managed (nil: copied as is). Tier roots may be
+// symbolic links to other mounts; they are copied as directories. Any other
+// link or special file refuses the capture.
+func captureStore(src, dst string, inv io.Writer, managed []byte) (captureStats, error) {
+	var st captureStats
+	var walk func(srcDir, rel, dstDir string) error
+	walk = func(srcDir, rel, dstDir string) error {
+		ents, err := os.ReadDir(srcDir)
+		if err != nil {
+			return err
+		}
+		if err := os.MkdirAll(dstDir, 0o755); err != nil {
+			return err
+		}
+		if rel == "" && managed != nil && !slices.ContainsFunc(ents, func(e fs.DirEntry) bool { return e.Name() == remoteManagedName }) {
+			// an adopted legacy copy has no managed state: its image gets one
+			ents = append(ents, managedDirEntry{})
+			slices.SortFunc(ents, func(a, b fs.DirEntry) int { return strings.Compare(a.Name(), b.Name()) })
+		}
+		for _, e := range ents {
+			r := e.Name()
+			if rel != "" {
+				r = rel + "/" + e.Name()
+			}
+			sp, dp := filepath.Join(srcDir, e.Name()), filepath.Join(dstDir, e.Name())
+			typ := e.Type()
+			if typ&fs.ModeSymlink != 0 && strings.HasPrefix(r, "tiers/") && strings.Count(r, "/") == 1 {
+				fi, err := os.Stat(sp)
+				if err != nil || !fi.IsDir() {
+					return fmt.Errorf("backup: tier root %s is a link to no directory", r)
+				}
+				typ = fs.ModeDir
+			}
+			if backupSkip(r, typ.IsDir()) {
+				continue
+			}
+			if !backupPathOK(r) {
+				return fmt.Errorf("backup: store path %q cannot be inventoried", r)
+			}
+			switch {
+			case typ.IsDir():
+				if _, err := fmt.Fprintf(inv, "dir 0 %s\n", r); err != nil {
+					return err
+				}
+				if backupStagingDir(r) {
+					if err := os.Mkdir(dp, 0o755); err != nil {
+						return err
+					}
+					continue
+				}
+				if err := walk(sp, r, dp); err != nil {
+					return err
+				}
+			case typ.IsRegular():
+				h := sha256.New()
+				var size int64
+				if r == remoteManagedName && managed != nil {
+					if err := writeFileDurable(dstDir, dp, managed); err != nil {
+						return err
+					}
+					h.Write(managed)
+					size = int64(len(managed))
+				} else {
+					var err error
+					if size, err = copyFileSparse(sp, dp, h); err != nil {
+						return fmt.Errorf("backup: copying %s: %w", r, err)
+					}
+				}
+				st.Files++
+				st.Bytes += size
+				st.Allocated += allocatedBytes(dp)
+				if _, err := fmt.Fprintf(inv, "%x %d %s\n", h.Sum(nil), size, r); err != nil {
+					return err
+				}
+			default:
+				return fmt.Errorf("backup: %s is not a regular file or directory", r)
+			}
+		}
+		return syncDir(dstDir)
+	}
+	err := walk(src, "", dst)
+	return st, err
+}
+
+func copyFileSparse(src, dst string, h hash.Hash) (int64, error) {
+	in, err := os.Open(src)
+	if err != nil {
+		return 0, err
+	}
+	defer in.Close()
+	fi, err := in.Stat()
+	if err != nil {
+		return 0, err
+	}
+	out, err := os.OpenFile(dst, os.O_WRONLY|os.O_CREATE|os.O_EXCL, fi.Mode().Perm()|0o600)
+	if err != nil {
+		return 0, err
+	}
+	err = copySparse(out, in, fi.Size(), h)
+	if err == nil {
+		err = out.Sync()
+	}
+	if cerr := out.Close(); err == nil {
+		err = cerr
+	}
+	return fi.Size(), err
+}
+
+type backupInventoryLine struct {
+	dir  bool // a directory (kept even when empty)
+	sum  [32]byte
+	size int64
+	path string
+}
+
+// readBackupInventory streams an inventory, checking its form and order,
+// calling fn for each line. It returns the inventory's SHA-256 and size.
+func readBackupInventory(name string, fn func(backupInventoryLine) error) ([32]byte, int64, error) {
+	var zero [32]byte
+	f, err := os.Open(name)
+	if err != nil {
+		return zero, 0, err
+	}
+	defer f.Close()
+	h := sha256.New()
+	br := bufio.NewReaderSize(io.TeeReader(f, h), 64<<10)
+	head, err := br.ReadString('\n')
+	if err != nil || head != backupInventoryHeader {
+		return zero, 0, errors.New("backup inventory: bad header")
+	}
+	prev := ""
+	for n := 0; ; n++ {
+		line, err := br.ReadSlice('\n')
+		if err == io.EOF && len(line) == 0 {
+			break
+		}
+		if err != nil {
+			return zero, 0, fmt.Errorf("backup inventory: line %d: %v", n+2, err)
+		}
+		s := string(line[:len(line)-1])
+		a, rest, ok1 := strings.Cut(s, " ")
+		sz, p, ok2 := strings.Cut(rest, " ")
+		var l backupInventoryLine
+		size, perr := strconv.ParseInt(sz, 10, 64)
+		l.dir = a == "dir"
+		if !ok1 || !ok2 || !l.dir && !isLowerHex(a, 64) || l.dir && sz != "0" || perr != nil || size < 0 || sz != strconv.FormatInt(size, 10) || !backupPathOK(p) {
+			return zero, 0, fmt.Errorf("backup inventory: line %d is malformed", n+2)
+		}
+		if prev != "" && backupPathCompare(prev, p) >= 0 {
+			return zero, 0, fmt.Errorf("backup inventory: line %d is out of order or repeated", n+2)
+		}
+		if !l.dir {
+			hex.Decode(l.sum[:], []byte(a))
+		}
+		l.size, l.path, prev = size, p, p
+		if err := fn(l); err != nil {
+			return zero, 0, err
+		}
+	}
+	fi, err := f.Stat()
+	if err != nil {
+		return zero, 0, err
+	}
+	var sum [32]byte
+	copy(sum[:], h.Sum(nil))
+	return sum, fi.Size(), nil
+}
+
+// imageRemoteInventory lists the payload objects the live stubs of a store
+// image name, checking that every sidecar naming one object agrees on its
+// size and digest and that members lie inside it.
+type imageObject struct {
+	entry   remoteRootEntry
+	members []remoteBundleMember
+}
+
+func imageRemoteInventory(image string) (map[string]*imageObject, error) {
+	objs := map[string]*imageObject{}
+	for _, t := range []tier{tierHot, tierWarm, tierCold} {
+		dir := tierPackDir(image, t)
+		ents, err := os.ReadDir(dir)
+		if os.IsNotExist(err) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		for _, e := range ents {
+			id, ok := strings.CutSuffix(e.Name(), remoteSidecarSuffix)
+			if !ok {
+				continue
+			}
+			pack := filepath.Join(dir, id+packFileSuffix)
+			stub, exists, err := probeRemoteStub(pack)
+			if err != nil {
+				return nil, fmt.Errorf("backup: pack %s cannot be read: %w", id, err)
+			}
+			if !exists || !stub {
+				continue // a retired-to-be or never-published sidecar: no body is needed
+			}
+			side, err := readRemoteSidecar(filepath.Join(dir, e.Name()))
+			if err != nil || side.ID != id {
+				return nil, fmt.Errorf("backup: stub %s has no valid sidecar (%v)", id, err)
+			}
+			if fi, err := os.Stat(pack); err != nil || fi.Size() != side.Size {
+				return nil, fmt.Errorf("backup: stub %s does not have its pack's size", id)
+			}
+			ent, ok := remoteEntryForKey(side.Key)
+			if !ok {
+				return nil, fmt.Errorf("backup: stub %s names an invalid key", id)
+			}
+			sum, err := decodeHexSHA256(side.ObjectSHA256)
+			if err != nil {
+				return nil, fmt.Errorf("backup: stub %s: %w", id, err)
+			}
+			ent.Size, ent.SHA256 = side.ObjectSize, sum
+			o := objs[side.Key]
+			if o == nil {
+				o = &imageObject{entry: ent}
+				objs[side.Key] = o
+			} else if o.entry != ent {
+				return nil, fmt.Errorf("backup: sidecars disagree about object %s", side.Key)
+			}
+			if ent.Kind == 1 && (len(o.members) > 0 || side.ID != hex.EncodeToString(ent.ID[:]) || side.Offset != 0 || side.Size != side.ObjectSize) {
+				return nil, fmt.Errorf("backup: pack object %s is named by another pack", side.Key)
+			}
+			o.members = append(o.members, remoteBundleMember{ID: side.ID, Offset: side.Offset, Size: side.Size})
+		}
+	}
+	return objs, nil
+}
+
+// verifyRemoteObjects reads every object back (no cache), checking size and
+// SHA-256, and for bundles that the trailer lists every member a sidecar
+// names at the same extent.
+func verifyRemoteObjects(ctx context.Context, rs *remoteStore, objs map[string]*imageObject) (int64, error) {
+	keys := slices.Sorted(maps.Keys(objs))
+	var total atomic.Int64
+	errs := make([]error, len(keys))
+	var wg sync.WaitGroup
+	sem := make(chan struct{}, 4)
+	for i, k := range keys {
+		wg.Add(1)
+		sem <- struct{}{}
+		go func() {
+			defer func() { <-sem; wg.Done() }()
+			errs[i] = verifyRemoteObject(ctx, rs, k, objs[k])
+			if errs[i] == nil {
+				total.Add(objs[k].entry.Size)
+			}
+		}()
+	}
+	wg.Wait()
+	return total.Load(), errors.Join(errs...)
+}
+
+type tailWriter struct {
+	h    hash.Hash
+	tail []byte
+	max  int
+}
+
+func (w *tailWriter) Write(p []byte) (int, error) {
+	w.h.Write(p)
+	w.tail = append(w.tail, p...)
+	if len(w.tail) > 2*w.max {
+		w.tail = append(w.tail[:0], w.tail[len(w.tail)-w.max:]...)
+	}
+	return len(p), nil
+}
+
+func verifyRemoteObject(ctx context.Context, rs *remoteStore, key string, o *imageObject) error {
+	var w *tailWriter
+	err := rs.stream(ctx, key, o.entry.Size, func() io.Writer { w = &tailWriter{h: sha256.New(), max: 1 << 20}; return w })
+	if err != nil {
+		return fmt.Errorf("remote object %s: %w", key, err)
+	}
+	if !bytes.Equal(w.h.Sum(nil), o.entry.SHA256[:]) {
+		return fmt.Errorf("remote object %s has a different SHA-256 than its sidecars record", key)
+	}
+	if o.entry.Kind != 2 {
+		return nil
+	}
+	t := w.tail[max(0, len(w.tail)-w.max):]
+	if len(t) < 16 || string(t[len(t)-8:]) != remoteBundleMagic {
+		return fmt.Errorf("remote bundle %s has no trailer", key)
+	}
+	n := binary.LittleEndian.Uint64(t[len(t)-16 : len(t)-8])
+	if n > uint64(len(t)-16) {
+		return fmt.Errorf("remote bundle %s: trailer exceeds the bytes read", key)
+	}
+	var tr remoteBundleTrailer
+	if err := json.Unmarshal(t[len(t)-16-int(n):len(t)-16], &tr); err != nil {
+		return fmt.Errorf("remote bundle %s: trailer: %w", key, err)
+	}
+	for _, m := range o.members {
+		if !slices.Contains(tr.Members, m) {
+			return fmt.Errorf("remote bundle %s does not hold pack %s at %d+%d", key, m.ID, m.Offset, m.Size)
+		}
+	}
+	return nil
+}
+
+// ---- backup records -----------------------------------------------------------
+
+type backupRecord struct {
+	Format          int    `json:"format"`
+	Backup          string `json:"backup_id"`
+	Repository      string `json:"repository_id"`
+	StoreID         string `json:"store_id"`
+	Bucket          string `json:"bucket"`
+	Prefix          string `json:"prefix"`
+	Created         string `json:"created"`
+	Generation      uint64 `json:"registry_generation"`
+	ManifestSHA256  string `json:"manifest_sha256"`
+	ManifestBytes   int64  `json:"manifest_bytes"`
+	InventorySHA256 string `json:"inventory_sha256"`
+	InventoryBytes  int64  `json:"inventory_bytes"`
+	Files           int64  `json:"files"`
+	Bytes           int64  `json:"bytes"`
+	Objects         int64  `json:"objects"`
+	ObjectBytes     int64  `json:"object_bytes"`
+	Source          string `json:"source"`
+	Sum             string `json:"sha256"`
+}
+
+func readBackupRecord(artifact string) (*backupRecord, error) {
+	data, err := readBoundedFile(filepath.Join(artifact, backupRecordName), 64<<10)
+	if err != nil {
+		return nil, fmt.Errorf("backup: %s is not a completed managed backup: %w", artifact, err)
+	}
+	var r backupRecord
+	if err := openJSON(data, &r, &r.Sum); err != nil {
+		return nil, fmt.Errorf("backup: %s is damaged: %w", backupRecordName, err)
+	}
+	if r.Format != backupRecordVersion || !validBackupID(r.Backup) || !isLowerHex(r.Repository, 32) || !isLowerHex(r.ManifestSHA256, 64) || !isLowerHex(r.InventorySHA256, 64) || r.Generation == 0 {
+		return nil, fmt.Errorf("backup: %s is malformed", backupRecordName)
+	}
+	return &r, nil
+}
+
+func fileSHA256(name string, limit int64) ([]byte, [32]byte, error) {
+	data, err := readBoundedFile(name, limit)
+	if err != nil {
+		return nil, [32]byte{}, err
+	}
+	return data, sha256.Sum256(data), nil
+}
+
+// ---- manage ---------------------------------------------------------------------
+
+type RemoteManageOptions struct {
+	Init, Takeover, ReleaseHold bool
+	ConfirmNoCopies             bool // the operator states no unmanaged copy needs protection
+	PreviousOwnerStopped        bool // the operator states the previous owner can no longer act
+	Apply                       bool
+}
+
+type RemoteManageReport struct {
+	DryRun        bool   `json:"dry_run"`
+	Action        string `json:"action"`
+	Role          string `json:"role,omitempty"`
+	Repository    string `json:"repository_id,omitempty"`
+	OwnerEpoch    uint64 `json:"owner_epoch,omitempty"`
+	Generation    uint64 `json:"generation,omitempty"`
+	CollectHold   string `json:"collect_hold,omitempty"`
+	LiveObjects   int    `json:"live_objects"`
+	PayloadObject int    `json:"payload_objects"`
+	Unreferenced  int    `json:"unreferenced_objects"`
+}
+
+func liveSidecarKeys(root string) (map[string]bool, error) {
+	objs, err := imageRemoteInventory(root)
+	if err != nil {
+		return nil, err
+	}
+	live := map[string]bool{}
+	for k := range objs {
+		live[k] = true
+	}
+	return live, nil
+}
+
+// RemoteManage establishes (-init) or takes over (-takeover) the managed
+// repository of a store's REMOTE.json, or lifts a legacy collection hold.
+func RemoteManage(root string, opt RemoteManageOptions) (RemoteManageReport, error) {
+	rep := RemoteManageReport{DryRun: !opt.Apply}
+	lock, err := acquireStoreLock(root, true)
+	if err != nil {
+		return rep, err
+	}
+	defer lock.release()
+	cfg, err := readRemoteConfig(root)
+	if err != nil {
+		return rep, fmt.Errorf("remote manage: the store has no usable %s: %w", remoteConfigName, err)
+	}
+	m, err := readRemoteManaged(root)
+	if err != nil {
+		return rep, err
+	}
+	rs, err := remoteStoreFor(root)
+	if err != nil {
+		return rep, err
+	}
+	ctx := context.Background()
+	fill := func() {
+		if m != nil {
+			rep.Role, rep.Repository, rep.OwnerEpoch, rep.Generation, rep.CollectHold = m.Role, m.Repository, m.OwnerEpoch, m.Generation, m.CollectHold
+		}
+	}
+	switch {
+	case opt.Init:
+		rep.Action = "init"
+		return manageInit(ctx, root, cfg, rs, m, opt, rep)
+	case opt.Takeover:
+		rep.Action = "takeover"
+		if m == nil {
+			return rep, errors.New("remote manage: this store has no managed state to take over from (use -init for a new repository)")
+		}
+		if !opt.PreviousOwnerStopped {
+			return rep, errors.New("remote manage -takeover needs -previous-owner-stopped: the previous owner directory must never act again (stop it and revoke its credentials)")
+		}
+		if opt.Apply {
+			if err := remoteTakeover(ctx, root, cfg, rs, m); err != nil {
+				return rep, err
+			}
+		}
+		fill()
+		return rep, nil
+	case opt.ReleaseHold:
+		rep.Action = "release-hold"
+		if m == nil || m.Role != remoteRoleOwner {
+			return rep, errors.New("remote manage: only the owner has a collection hold")
+		}
+		if !opt.ConfirmNoCopies {
+			return rep, errors.New("remote manage -release-hold needs -confirm-no-unmanaged-copies (adopt copies first with `remote backup create -from COPY`)")
+		}
+		if _, err := remoteRoleCheck(root, "manage", false); err != nil {
+			return rep, err
+		}
+		if _, _, err := ownerRegistry(ctx, root, rs, m); err != nil {
+			return rep, err
+		}
+		if opt.Apply && m.CollectHold != "" {
+			m.CollectHold = ""
+			if err := writeRemoteManaged(root, m); err != nil {
+				return rep, err
+			}
+		}
+		fill()
+		return rep, nil
+	}
+	rep.Action, rep.DryRun = "show", true
+	fill()
+	return rep, nil
+}
+
+func manageInit(ctx context.Context, root string, cfg remoteConfig, rs *remoteStore, m *remoteManaged, opt RemoteManageOptions, rep RemoteManageReport) (RemoteManageReport, error) {
+	resume := m != nil && m.Role == remoteRoleOwner && m.Generation == 0 && m.PendingGeneration == 1
+	if m != nil && !resume {
+		return rep, fmt.Errorf("remote manage: the store is already managed (role %s, repository %s)", m.Role, m.Repository)
+	}
+	data, _, err := rs.getMeta(ctx, remoteRegistryKey, remoteRegistryMaxBytes)
+	switch {
+	case err == nil && resume:
+		g, derr := decodeRemoteRegistry(data)
+		if derr != nil || g.Sum != m.PendingSHA {
+			return rep, errors.New("remote manage: a different registry exists in this repository; refusing to initialise over it")
+		}
+		_, _, err := ownerRegistry(ctx, root, rs, m) // records the pending generation
+		rep.Role, rep.Repository, rep.OwnerEpoch, rep.Generation = m.Role, m.Repository, m.OwnerEpoch, m.Generation
+		return rep, err
+	case err == nil:
+		return rep, errors.New("remote manage: a registry already exists in this repository; it is never recreated (restore a managed backup with -mode owner, or take over from a managed directory)")
+	case !errors.Is(err, errRemoteMissing):
+		return rep, fmt.Errorf("remote manage: %w", err)
+	}
+	live, err := liveSidecarKeys(root)
+	if err != nil {
+		return rep, err
+	}
+	objs, err := rs.list(ctx, "")
+	if err != nil {
+		return rep, err
+	}
+	rep.LiveObjects = len(live)
+	for _, o := range objs {
+		if remoteObjectKeyOK(o.Key) {
+			rep.PayloadObject++
+			if !live[o.Key] {
+				rep.Unreferenced++
+			}
+		}
+	}
+	hold := ""
+	if (rep.LiveObjects > 0 || rep.PayloadObject > 0) && !opt.ConfirmNoCopies {
+		hold = fmt.Sprintf("legacy repository (%d payload objects before management): adopt unmanaged copies with `remote backup create -from COPY`, or state none exist with `remote manage -release-hold -confirm-no-unmanaged-copies`", rep.PayloadObject)
+	}
+	rep.CollectHold = hold
+	if !opt.Apply {
+		return rep, nil
+	}
+	if err := probeConditionalWrites(ctx, rs); err != nil {
+		return rep, err
+	}
+	s, err := OpenStore(root)
+	if err != nil {
+		return rep, err
+	}
+	err = s.ensureFeature(remoteManagedFeature)
+	s.Close()
+	if err != nil {
+		return rep, err
+	}
+	dev, ino, err := rootBinding(root)
+	if err != nil {
+		return rep, err
+	}
+	g := &remoteRegistry{Format: remoteRegistryVersion, Repository: randomHex(16), StoreID: cfg.StoreID, Bucket: cfg.Bucket, Prefix: cfg.Prefix,
+		Generation: 1, OwnerEpoch: 1, Instance: randomHex(16), Updated: time.Now().UTC().Format(time.RFC3339), Roots: []remoteRootRef{}, Released: []remoteReleased{}}
+	body, err := g.encode()
+	if err != nil {
+		return rep, err
+	}
+	m = &remoteManaged{Format: remoteManagedVersion, Role: remoteRoleOwner, Repository: g.Repository, StoreID: cfg.StoreID, Bucket: cfg.Bucket, Prefix: cfg.Prefix,
+		OwnerEpoch: 1, Instance: g.Instance, PendingGeneration: 1, PendingSHA: g.Sum, RootDev: dev, RootIno: ino, CollectHold: hold}
+	if err := writeRemoteManaged(root, m); err != nil {
+		return rep, err
+	}
+	fireTestHook(hookManagedIntent)
+	if err := rs.putMeta(ctx, remoteRegistryKey, body, ""); err != nil && !errors.Is(err, errRemotePrecondition) {
+		return rep, fmt.Errorf("remote manage: creating the registry: %w (rerun to resolve)", err)
+	}
+	if _, _, err := ownerRegistry(ctx, root, rs, m); err != nil {
+		return rep, fmt.Errorf("remote manage: %w", err)
+	}
+	rep.Role, rep.Repository, rep.OwnerEpoch, rep.Generation = m.Role, m.Repository, m.OwnerEpoch, m.Generation
+	return rep, nil
+}
+
+// probeConditionalWrites proves the endpoint refuses a create over an
+// existing object and a replace with a stale ETag; managed repositories need
+// both and are not set up without them.
+func probeConditionalWrites(ctx context.Context, rs *remoteStore) error {
+	key := remoteProbePrefix + randomHex(16)
+	if err := rs.putMeta(ctx, key, []byte("probe"), ""); err != nil {
+		return fmt.Errorf("remote manage: conditional create failed: %w", err)
+	}
+	defer rs.delMeta(ctx, key)
+	if err := rs.putMeta(ctx, key, []byte("probe-2"), ""); !errors.Is(err, errRemotePrecondition) {
+		return fmt.Errorf("remote manage: the endpoint does not enforce If-None-Match (%v); managed repositories need conditional writes", err)
+	}
+	if err := rs.putMeta(ctx, key, []byte("probe-3"), `"00000000000000000000000000000000"`); !errors.Is(err, errRemotePrecondition) {
+		return fmt.Errorf("remote manage: the endpoint does not enforce If-Match (%v); managed repositories need conditional writes", err)
+	}
+	return nil
+}
+
+// remoteTakeover makes root the repository owner: epoch+1 and a new instance
+// in the registry, the local fence rebound to this directory. The previous
+// owner then fails its fence check before any destructive step.
+func remoteTakeover(ctx context.Context, root string, cfg remoteConfig, rs *remoteStore, m *remoteManaged) error {
+	data, etag, err := rs.getMeta(ctx, remoteRegistryKey, remoteRegistryMaxBytes)
+	if err != nil {
+		return fmt.Errorf("remote takeover: reading the registry: %w", err)
+	}
+	g, err := decodeRemoteRegistry(data)
+	if err != nil {
+		return err
+	}
+	if err := g.bound(cfg, m.Repository); err != nil {
+		return err
+	}
+	dev, ino, err := rootBinding(root)
+	if err != nil {
+		return err
+	}
+	next := g.next(g.Sum)
+	next.OwnerEpoch, next.Instance = g.OwnerEpoch+1, randomHex(16)
+	nm := &remoteManaged{Format: remoteManagedVersion, Role: remoteRoleOwner, Repository: g.Repository, StoreID: cfg.StoreID, Bucket: cfg.Bucket, Prefix: cfg.Prefix,
+		OwnerEpoch: next.OwnerEpoch, Instance: next.Instance, Generation: g.Generation, RegistrySHA: g.Sum, RootDev: dev, RootIno: ino}
+	if m.Role == remoteRoleOwner {
+		nm.CollectHold = m.CollectHold
+	}
+	if err := commitRegistry(ctx, root, rs, nm, next, etag); err != nil {
+		return err
+	}
+	*m = *nm
+	return nil
+}
+
+// ---- backup create ------------------------------------------------------------
+
+type RemoteBackupOptions struct {
+	Dest, From string
+}
+
+type RemoteBackupReport struct {
+	Backup         string              `json:"backup_id"`
+	Repository     string              `json:"repository_id"`
+	Generation     uint64              `json:"registry_generation"`
+	Resumed        bool                `json:"resumed,omitempty"`
+	AlreadyDone    bool                `json:"already_complete,omitempty"`
+	Source         string              `json:"source"`
+	Files          int64               `json:"files"`
+	Bytes          int64               `json:"bytes"`
+	Allocated      int64               `json:"allocated_bytes"`
+	Objects        int64               `json:"objects"`
+	ObjectBytes    int64               `json:"object_bytes"`
+	VerifiedBytes  int64               `json:"verified_bytes"`
+	ManifestBytes  int64               `json:"manifest_bytes"`
+	InventoryBytes int64               `json:"inventory_bytes"`
+	Remote         RemoteStatsSnapshot `json:"remote"`
+}
+
+// RemoteBackupCreate captures a stopped owner store (or, with From, a stopped
+// unmanaged copy of the same repository) into Dest and registers it as a
+// protected root. It is acknowledged (returns nil) only once the registry
+// lists it and Dest holds BACKUP.json.
+func RemoteBackupCreate(root string, opt RemoteBackupOptions) (rep RemoteBackupReport, err error) {
+	if opt.Dest == "" {
+		return rep, errors.New("backup create: -dest is required")
+	}
+	lock, err := acquireStoreLock(root, true)
+	if err != nil {
+		return rep, err
+	}
+	defer lock.release()
+	m, err := remoteRoleCheck(root, "backup create", false)
+	if err != nil {
+		return rep, err
+	}
+	if m == nil {
+		return rep, errors.New("backup create: the store's repository is not managed (run `zeros3 remote manage -init`)")
+	}
+	cfg, err := readRemoteConfig(root)
+	if err != nil {
+		return rep, err
+	}
+	rs, err := remoteStoreFor(root)
+	if err != nil {
+		return rep, err
+	}
+	ctx := context.Background()
+	before := rs.snapshot()
+	defer func() { rep.Remote = remoteStatsDelta(rs.snapshot(), before) }()
+	g, etag, err := ownerRegistry(ctx, root, rs, m)
+	if err != nil {
+		return rep, fmt.Errorf("backup create: %w", err)
+	}
+	rep.Repository = g.Repository
+	dest := filepath.Clean(opt.Dest)
+	if done, err := resumeBackup(dest, g, &rep); done || err != nil {
+		return rep, err
+	}
+	src, srcLabel := root, "store"
+	if opt.From != "" {
+		src, srcLabel = filepath.Clean(opt.From), "adopted-copy"
+		if src == filepath.Clean(root) {
+			return rep, errors.New("backup create: -from names the owner store itself")
+		}
+		clock, err := acquireStoreLock(src, true)
+		if err != nil {
+			return rep, fmt.Errorf("backup create: the copy %s is in use: %w", src, err)
+		}
+		defer clock.release()
+		ccfg, err := readRemoteConfig(src)
+		if err != nil || ccfg.StoreID != cfg.StoreID || ccfg.Bucket != cfg.Bucket || ccfg.Prefix != cfg.Prefix {
+			return rep, fmt.Errorf("backup create: %s is not a copy of this repository's store (%v)", src, err)
+		}
+	}
+	rep.Source = srcLabel
+	// The backup's live set must be complete, as collection requires.
+	var s *Store
+	if opt.From != "" {
+		s, err = OpenStoreShared(src)
+	} else {
+		s, err = OpenStore(src)
+	}
+	if err != nil {
+		return rep, err
+	}
+	rr, err := s.reachabilityScan(false, nil)
+	s.Close()
+	if err == nil && !rr.OK() {
+		err = fmt.Errorf("live data is missing or damaged (%d missing, %d corrupt, %d invalid; run verify)", rr.Missing, rr.Corrupt, rr.Invalid)
+	}
+	if err != nil {
+		return rep, fmt.Errorf("backup create: %w; nothing captured", err)
+	}
+	id := newBackupID(time.Now())
+	rep.Backup = id
+	if err := os.MkdirAll(dest, 0o755); err != nil {
+		return rep, err
+	}
+	if err := writeFileDurable(dest, filepath.Join(dest, backupStagingName), []byte(id+"\n")); err != nil {
+		return rep, err
+	}
+	if err := syncDir(filepath.Dir(dest)); err != nil {
+		return rep, err
+	}
+	art := &remoteManaged{Format: remoteManagedVersion, Role: remoteRoleArtifact, Repository: g.Repository, StoreID: cfg.StoreID, Bucket: cfg.Bucket, Prefix: cfg.Prefix, Backup: id}
+	if err := art.validate(); err != nil {
+		return rep, err
+	}
+	artData, err := sealJSON(art, &art.Sum)
+	if err != nil {
+		return rep, err
+	}
+	invFile, err := os.Create(filepath.Join(dest, backupInventoryName))
+	if err != nil {
+		return rep, err
+	}
+	bw := bufio.NewWriterSize(invFile, 256<<10)
+	bw.WriteString(backupInventoryHeader)
+	st, err := captureStore(src, filepath.Join(dest, backupImageDir), bw, artData)
+	if err == nil {
+		err = bw.Flush()
+	}
+	if err == nil {
+		err = invFile.Sync()
+	}
+	if cerr := invFile.Close(); err == nil {
+		err = cerr
+	}
+	if err != nil {
+		return rep, fmt.Errorf("backup create: capture: %w", err)
+	}
+	fireTestHook(hookBackupCaptured)
+	rep.Files, rep.Bytes, rep.Allocated = st.Files, st.Bytes, st.Allocated
+	invSum, invSize, err := readBackupInventory(filepath.Join(dest, backupInventoryName), func(backupInventoryLine) error { return nil })
+	if err != nil {
+		return rep, err
+	}
+	rep.InventoryBytes = invSize
+	image := filepath.Join(dest, backupImageDir)
+	objs, err := imageRemoteInventory(image)
+	if err != nil {
+		return rep, err
+	}
+	rep.VerifiedBytes, err = verifyRemoteObjects(ctx, rs, objs)
+	if err != nil {
+		return rep, fmt.Errorf("backup create: %w; nothing registered", err)
+	}
+	man := &remoteRootManifest{Repository: g.Repository, Backup: id, StoreID: cfg.StoreID, Created: time.Now(), InventorySHA256: invSum, InventoryBytes: invSize}
+	for _, o := range objs {
+		man.Entries = append(man.Entries, o.entry)
+		rep.ObjectBytes += o.entry.Size
+	}
+	slices.SortFunc(man.Entries, func(a, b remoteRootEntry) int { return a.less(b) })
+	rep.Objects = int64(len(man.Entries))
+	body, err := man.encode()
+	if err != nil {
+		return rep, err
+	}
+	rep.ManifestBytes = int64(len(body))
+	if err := writeFileDurable(dest, filepath.Join(dest, backupRootName), body); err != nil {
+		return rep, err
+	}
+	if err := syncDir(dest); err != nil {
+		return rep, err
+	}
+	fireTestHook(hookBackupStaged)
+	key := remoteRootPrefix + id + remoteRootSuffix
+	if err := rs.putMeta(ctx, key, body, ""); err != nil {
+		got, _, gerr := rs.getMeta(ctx, key, int64(len(body)))
+		if gerr != nil || !bytes.Equal(got, body) {
+			return rep, fmt.Errorf("backup create: publishing root manifest: %w; nothing registered", err)
+		}
+	}
+	fireTestHook(hookBackupManifest)
+	msum := sha256.Sum256(body)
+	ref := remoteRootRef{ID: id, ManifestSHA256: hex.EncodeToString(msum[:]), ManifestBytes: int64(len(body)), InventorySHA256: hex.EncodeToString(invSum[:]),
+		Objects: rep.Objects, ObjectBytes: rep.ObjectBytes, Created: man.Created.UTC().Format(time.RFC3339), Source: srcLabel}
+	next := g.next(g.Sum)
+	i, _ := slices.BinarySearchFunc(next.Roots, id, func(r remoteRootRef, id string) int { return strings.Compare(r.ID, id) })
+	next.Roots = slices.Insert(next.Roots, i, ref)
+	if err := commitRegistry(ctx, root, rs, m, next, etag); err != nil {
+		return rep, fmt.Errorf("backup create: %w", err)
+	}
+	rep.Generation = next.Generation
+	fireTestHook(hookBackupCommitted)
+	if err := finishBackup(dest, next, ref, cfg, srcLabel, st); err != nil {
+		return rep, err
+	}
+	return rep, nil
+}
+
+// finishBackup writes BACKUP.json (the artifact's completion record) and
+// removes the staging marker.
+func finishBackup(dest string, g *remoteRegistry, ref remoteRootRef, cfg remoteConfig, source string, st captureStats) error {
+	inv, err := os.Stat(filepath.Join(dest, backupInventoryName))
+	if err != nil {
+		return err
+	}
+	rec := &backupRecord{Format: backupRecordVersion, Backup: ref.ID, Repository: g.Repository, StoreID: cfg.StoreID, Bucket: cfg.Bucket, Prefix: cfg.Prefix,
+		Created: ref.Created, Generation: g.Generation, ManifestSHA256: ref.ManifestSHA256, ManifestBytes: ref.ManifestBytes,
+		InventorySHA256: ref.InventorySHA256, InventoryBytes: inv.Size(), Files: st.Files, Bytes: st.Bytes, Objects: ref.Objects, ObjectBytes: ref.ObjectBytes, Source: source}
+	data, err := sealJSON(rec, &rec.Sum)
+	if err != nil {
+		return err
+	}
+	if err := writeFileDurable(dest, filepath.Join(dest, backupRecordName), data); err != nil {
+		return err
+	}
+	if err := os.Remove(filepath.Join(dest, backupStagingName)); err != nil && !os.IsNotExist(err) {
+		return err
+	}
+	return syncDir(dest)
+}
+
+// resumeBackup handles an existing destination: a completed backup that the
+// registry lists is reported again; a staging directory whose root the
+// registry lists is completed after its files are re-hashed against the
+// registered inventory; any other staging directory is discarded. It
+// returns done when rep describes the finished backup.
+func resumeBackup(dest string, g *remoteRegistry, rep *RemoteBackupReport) (bool, error) {
+	ents, err := os.ReadDir(dest)
+	if os.IsNotExist(err) || err == nil && len(ents) == 0 {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	if rec, err := readBackupRecord(dest); err == nil {
+		if ref, ok := g.root(rec.Backup); ok && ref.ManifestSHA256 == rec.ManifestSHA256 && rec.Repository == g.Repository {
+			rep.Backup, rep.Generation, rep.AlreadyDone, rep.Objects, rep.ObjectBytes = rec.Backup, rec.Generation, true, rec.Objects, rec.ObjectBytes
+			return true, nil
+		}
+		return false, fmt.Errorf("backup create: %s holds backup %s, which this repository does not list; choose another -dest", dest, rec.Backup)
+	}
+	if _, err := os.Stat(filepath.Join(dest, backupStagingName)); err != nil {
+		return false, fmt.Errorf("backup create: %s exists and is not a backup staging directory", dest)
+	}
+	if body, err := readBoundedFile(filepath.Join(dest, backupRootName), remoteRootMaxBytes); err == nil {
+		if man, err := decodeRemoteRootManifest(body); err == nil {
+			msum := sha256.Sum256(body)
+			if ref, ok := g.root(man.Backup); ok && ref.ManifestSHA256 == hex.EncodeToString(msum[:]) {
+				// Committed before the interruption: finish this same backup.
+				var st captureStats
+				err := checkBackupImage(dest, func(l backupInventoryLine) {
+					if !l.dir {
+						st.Files++
+						st.Bytes += l.size
+					}
+				})
+				if err != nil {
+					return false, fmt.Errorf("backup create: the interrupted backup %s is registered but its staged files do not match (%w); release it with `remote backup release -id %s -apply`", man.Backup, err, man.Backup)
+				}
+				invSum, _, err := readBackupInventory(filepath.Join(dest, backupInventoryName), func(backupInventoryLine) error { return nil })
+				if err != nil || hex.EncodeToString(invSum[:]) != ref.InventorySHA256 {
+					return false, fmt.Errorf("backup create: the staged inventory of %s differs from the registered one", man.Backup)
+				}
+				cfg := remoteConfig{StoreID: g.StoreID, Bucket: g.Bucket, Prefix: g.Prefix}
+				if err := finishBackup(dest, g, ref, cfg, ref.Source, st); err != nil {
+					return false, err
+				}
+				rep.Backup, rep.Generation, rep.Resumed, rep.Objects, rep.ObjectBytes = man.Backup, g.Generation, true, ref.Objects, ref.ObjectBytes
+				return true, nil
+			}
+		}
+	}
+	// Never registered: nothing protects it and nothing acknowledged it.
+	if err := os.RemoveAll(dest); err != nil {
+		return false, err
+	}
+	return false, nil
+}
+
+// checkBackupImage hashes every inventoried file of an artifact's image and
+// fails on any difference; fn sees each line.
+func checkBackupImage(artifact string, fn func(backupInventoryLine)) error {
+	image := filepath.Join(artifact, backupImageDir)
+	_, _, err := readBackupInventory(filepath.Join(artifact, backupInventoryName), func(l backupInventoryLine) error {
+		if l.dir {
+			if fi, err := os.Lstat(filepath.Join(image, filepath.FromSlash(l.path))); err != nil || !fi.IsDir() {
+				return fmt.Errorf("%s: directory missing", l.path)
+			}
+			return nil
+		}
+		f, err := os.Open(filepath.Join(image, filepath.FromSlash(l.path)))
+		if err != nil {
+			return err
+		}
+		defer f.Close()
+		fi, err := f.Stat()
+		if err != nil {
+			return err
+		}
+		if !fi.Mode().IsRegular() || fi.Size() != l.size {
+			return fmt.Errorf("%s: size %d, inventory %d", l.path, fi.Size(), l.size)
+		}
+		h := sha256.New()
+		if _, err := io.Copy(h, io.LimitReader(f, l.size+1)); err != nil {
+			return err
+		}
+		if !bytes.Equal(h.Sum(nil), l.sum[:]) {
+			return fmt.Errorf("%s: content differs from the inventory", l.path)
+		}
+		if fn != nil {
+			fn(l)
+		}
+		return nil
+	})
+	return err
+}
+
+// ---- verify, list, release ---------------------------------------------------------
+
+type RemoteBackupVerifyReport struct {
+	Backup        string `json:"backup_id"`
+	Registered    bool   `json:"registered"`
+	Generation    uint64 `json:"registry_generation"`
+	Files         int64  `json:"files"`
+	Bytes         int64  `json:"bytes"`
+	Objects       int64  `json:"objects"`
+	VerifiedBytes int64  `json:"verified_bytes"`
+	RemoteChecked bool   `json:"remote_checked"`
+}
+
+// artifactCheck validates an artifact locally: BACKUP.json, the inventory
+// digest, every file, and the root manifest against the image's stubs.
+func artifactCheck(artifact string) (*backupRecord, *remoteRootManifest, map[string]*imageObject, RemoteBackupVerifyReport, error) {
+	var rep RemoteBackupVerifyReport
+	rec, err := readBackupRecord(artifact)
+	if err != nil {
+		return nil, nil, nil, rep, err
+	}
+	rep.Backup = rec.Backup
+	invSum, invSize, err := readBackupInventory(filepath.Join(artifact, backupInventoryName), func(backupInventoryLine) error { return nil })
+	if err != nil {
+		return nil, nil, nil, rep, err
+	}
+	if hex.EncodeToString(invSum[:]) != rec.InventorySHA256 || invSize != rec.InventoryBytes {
+		return nil, nil, nil, rep, errors.New("backup verify: the inventory differs from BACKUP.json")
+	}
+	if err := checkBackupImage(artifact, func(l backupInventoryLine) {
+		if !l.dir {
+			rep.Files++
+			rep.Bytes += l.size
+		}
+	}); err != nil {
+		return nil, nil, nil, rep, fmt.Errorf("backup verify: %w", err)
+	}
+	body, msum, err := fileSHA256(filepath.Join(artifact, backupRootName), remoteRootMaxBytes)
+	if err != nil {
+		return nil, nil, nil, rep, err
+	}
+	if hex.EncodeToString(msum[:]) != rec.ManifestSHA256 || int64(len(body)) != rec.ManifestBytes {
+		return nil, nil, nil, rep, errors.New("backup verify: ROOT.zbr differs from BACKUP.json")
+	}
+	man, err := decodeRemoteRootManifest(body)
+	if err != nil {
+		return nil, nil, nil, rep, err
+	}
+	if man.Backup != rec.Backup || man.Repository != rec.Repository || man.InventorySHA256 != invSum {
+		return nil, nil, nil, rep, errors.New("backup verify: ROOT.zbr is bound to another backup")
+	}
+	objs, err := imageRemoteInventory(filepath.Join(artifact, backupImageDir))
+	if err != nil {
+		return nil, nil, nil, rep, err
+	}
+	if len(objs) != len(man.Entries) {
+		return nil, nil, nil, rep, fmt.Errorf("backup verify: the image's stubs name %d objects, the root %d", len(objs), len(man.Entries))
+	}
+	for _, e := range man.Entries {
+		if o := objs[e.key()]; o == nil || o.entry != e {
+			return nil, nil, nil, rep, fmt.Errorf("backup verify: root object %s is not what the image's stubs name", e.key())
+		}
+	}
+	rep.Objects = int64(len(man.Entries))
+	return rec, man, objs, rep, nil
+}
+
+// RemoteBackupVerify checks an artifact and, with remote, that the registry
+// still lists it and that every protected object reads back exactly. It
+// writes nothing, locally or remotely.
+func RemoteBackupVerify(artifact string, remote bool) (RemoteBackupVerifyReport, error) {
+	rec, _, objs, rep, err := artifactCheck(artifact)
+	if err != nil || !remote {
+		return rep, err
+	}
+	rs, err := remoteStoreFor(filepath.Join(artifact, backupImageDir))
+	if err != nil {
+		return rep, err
+	}
+	ctx := context.Background()
+	data, _, err := rs.getMeta(ctx, remoteRegistryKey, remoteRegistryMaxBytes)
+	if err != nil {
+		return rep, fmt.Errorf("backup verify: registry: %w", err)
+	}
+	g, err := decodeRemoteRegistry(data)
+	if err != nil {
+		return rep, err
+	}
+	if err := g.bound(rs.cfg, rec.Repository); err != nil {
+		return rep, err
+	}
+	ref, ok := g.root(rec.Backup)
+	if !ok {
+		return rep, fmt.Errorf("backup verify: the repository no longer lists backup %s (released?); its remote bodies are unprotected", rec.Backup)
+	}
+	if ref.ManifestSHA256 != rec.ManifestSHA256 || ref.InventorySHA256 != rec.InventorySHA256 {
+		return rep, fmt.Errorf("backup verify: the registered root %s differs from this artifact", rec.Backup)
+	}
+	if _, err := loadRoot(ctx, rs, g, ref); err != nil {
+		return rep, fmt.Errorf("backup verify: %w", err)
+	}
+	rep.Registered, rep.Generation, rep.RemoteChecked = true, g.Generation, true
+	rep.VerifiedBytes, err = verifyRemoteObjects(ctx, rs, objs)
+	return rep, err
+}
+
+type RemoteBackupListEntry struct {
+	remoteRootRef
+}
+
+type RemoteBackupListReport struct {
+	Repository      string          `json:"repository_id"`
+	Generation      uint64          `json:"registry_generation"`
+	OwnerEpoch      uint64          `json:"owner_epoch"`
+	Roots           []remoteRootRef `json:"roots"`
+	Released        int             `json:"released"`
+	LogicalObjects  int64           `json:"logical_objects"`
+	LogicalBytes    int64           `json:"logical_bytes"`
+	PhysicalObjects int64           `json:"physical_objects"`
+	PhysicalBytes   int64           `json:"physical_bytes"`
+	OrphanManifests int             `json:"unregistered_manifests"`
+	ManifestBytes   int64           `json:"manifest_bytes"`
+	RegistryBytes   int64           `json:"registry_bytes"`
+}
+
+// RemoteBackupList reads the registry and every root manifest (read-only).
+func RemoteBackupList(root string) (RemoteBackupListReport, error) {
+	var rep RemoteBackupListReport
+	m, err := readRemoteManaged(root)
+	if err != nil {
+		return rep, err
+	}
+	if m == nil {
+		return rep, errors.New("backup list: the store's repository is not managed")
+	}
+	rs, err := remoteStoreFor(root)
+	if err != nil {
+		return rep, err
+	}
+	ctx := context.Background()
+	data, _, err := rs.getMeta(ctx, remoteRegistryKey, remoteRegistryMaxBytes)
+	if err != nil {
+		return rep, fmt.Errorf("backup list: registry: %w", err)
+	}
+	g, err := decodeRemoteRegistry(data)
+	if err != nil {
+		return rep, err
+	}
+	if err := g.bound(rs.cfg, m.Repository); err != nil {
+		return rep, err
+	}
+	rep.Repository, rep.Generation, rep.OwnerEpoch, rep.Roots, rep.Released, rep.RegistryBytes = g.Repository, g.Generation, g.OwnerEpoch, g.Roots, len(g.Released), int64(len(data))
+	p, err := loadProtectedSet(ctx, rs, g)
+	if err != nil {
+		return rep, err
+	}
+	for _, r := range g.Roots {
+		rep.LogicalObjects += r.Objects
+		rep.LogicalBytes += r.ObjectBytes
+		rep.ManifestBytes += r.ManifestBytes
+	}
+	rep.PhysicalObjects = int64(len(p.entries))
+	for _, e := range p.entries {
+		rep.PhysicalBytes += e.Size
+	}
+	if objs, err := rs.list(ctx, remoteRootPrefix); err == nil {
+		for _, o := range objs {
+			id := strings.TrimSuffix(strings.TrimPrefix(o.Key, remoteRootPrefix), remoteRootSuffix)
+			if _, ok := g.root(id); !ok {
+				rep.OrphanManifests++
+			}
+		}
+	}
+	return rep, nil
+}
+
+type RemoteBackupReleaseReport struct {
+	DryRun     bool   `json:"dry_run"`
+	Backup     string `json:"backup_id"`
+	Generation uint64 `json:"registry_generation"`
+	Remaining  int    `json:"remaining_roots"`
+	Objects    int64  `json:"objects"`
+}
+
+// RemoteBackupRelease removes one root from the registry (explicitly; roots
+// never expire). Its bodies become collectable after grace unless live or
+// named by another root.
+func RemoteBackupRelease(root, id string, apply bool) (RemoteBackupReleaseReport, error) {
+	rep := RemoteBackupReleaseReport{DryRun: !apply, Backup: id}
+	if !validBackupID(id) {
+		return rep, fmt.Errorf("backup release: invalid backup id %q", id)
+	}
+	lock, err := acquireStoreLock(root, true)
+	if err != nil {
+		return rep, err
+	}
+	defer lock.release()
+	m, err := remoteRoleCheck(root, "backup release", false)
+	if err != nil {
+		return rep, err
+	}
+	if m == nil {
+		return rep, errors.New("backup release: the store's repository is not managed")
+	}
+	rs, err := remoteStoreFor(root)
+	if err != nil {
+		return rep, err
+	}
+	ctx := context.Background()
+	g, etag, err := ownerRegistry(ctx, root, rs, m)
+	if err != nil {
+		return rep, fmt.Errorf("backup release: %w", err)
+	}
+	ref, ok := g.root(id)
+	if !ok {
+		return rep, fmt.Errorf("backup release: the repository lists no backup %s", id)
+	}
+	rep.Objects, rep.Remaining, rep.Generation = ref.Objects, len(g.Roots)-1, g.Generation
+	if !apply {
+		return rep, nil
+	}
+	next := g.next(g.Sum)
+	next.Roots = slices.DeleteFunc(next.Roots, func(r remoteRootRef) bool { return r.ID == id })
+	rel := remoteReleased{ID: id, Released: time.Now().UTC().Format(time.RFC3339)}
+	i, _ := slices.BinarySearchFunc(next.Released, id, func(r remoteReleased, id string) int { return strings.Compare(r.ID, id) })
+	next.Released = slices.Insert(next.Released, i, rel)
+	if err := commitRegistry(ctx, root, rs, m, next, etag); err != nil {
+		return rep, fmt.Errorf("backup release: %w", err)
+	}
+	rep.Generation = next.Generation
+	fireTestHook(hookBackupReleased)
+	// The manifest is unreferenced metadata now; collect removes it if this fails.
+	rs.delMeta(ctx, remoteRootPrefix+id+remoteRootSuffix)
+	return rep, nil
+}
+
+// ---- restore ------------------------------------------------------------------
+
+type RemoteRestoreOptions struct {
+	Artifact, Dest, Mode string
+	PreviousOwnerStopped bool
+	SkipRemoteVerify     bool
+}
+
+type RemoteRestoreReport struct {
+	Backup        string `json:"backup_id"`
+	Mode          string `json:"mode"`
+	Files         int64  `json:"files"`
+	Bytes         int64  `json:"bytes"`
+	Objects       int64  `json:"objects"`
+	VerifiedBytes int64  `json:"verified_bytes"`
+	RecalledPacks int    `json:"recalled_packs"`
+	RecalledBytes int64  `json:"recalled_bytes"`
+	OwnerEpoch    uint64 `json:"owner_epoch,omitempty"`
+	Generation    uint64 `json:"registry_generation,omitempty"`
+}
+
+// RemoteBackupRestore restores an artifact into a new directory. reader:
+// protected, read-only, depends on the backup's root. local: every offloaded
+// pack is recalled and verified, then the remote configuration is removed;
+// independent and writable. owner: the restored directory takes the
+// repository over (disaster recovery, rollback). None of them writes the
+// source store; only owner writes the registry.
+func RemoteBackupRestore(opt RemoteRestoreOptions) (RemoteRestoreReport, error) {
+	rep := RemoteRestoreReport{Mode: opt.Mode}
+	switch opt.Mode {
+	case remoteRoleReader, "local", remoteRoleOwner:
+	default:
+		return rep, fmt.Errorf("backup restore: -mode must be reader, local or owner")
+	}
+	if opt.Mode == remoteRoleOwner && !opt.PreviousOwnerStopped {
+		return rep, errors.New("backup restore -mode owner needs -previous-owner-stopped: the current owner must never act again (stop it and revoke its credentials)")
+	}
+	dest := filepath.Clean(opt.Dest)
+	if _, err := os.Lstat(dest); !os.IsNotExist(err) {
+		return rep, fmt.Errorf("backup restore: %s already exists", dest)
+	}
+	rec, _, objs, vr, err := artifactCheck(opt.Artifact)
+	if err != nil {
+		return rep, err
+	}
+	rep.Backup, rep.Objects = rec.Backup, vr.Objects
+	if !opt.SkipRemoteVerify && opt.Mode != "local" {
+		v, err := RemoteBackupVerify(opt.Artifact, true)
+		if err != nil {
+			return rep, err
+		}
+		rep.VerifiedBytes = v.VerifiedBytes
+	}
+	tmp := dest + ".restoring-" + randomHex(4)
+	if err := os.MkdirAll(tmp, 0o755); err != nil {
+		return rep, err
+	}
+	keep := false
+	defer func() {
+		if !keep {
+			os.RemoveAll(tmp)
+		}
+	}()
+	image := filepath.Join(opt.Artifact, backupImageDir)
+	_, _, err = readBackupInventory(filepath.Join(opt.Artifact, backupInventoryName), func(l backupInventoryLine) error {
+		to := filepath.Join(tmp, filepath.FromSlash(l.path))
+		if l.dir {
+			return os.MkdirAll(to, 0o755)
+		}
+		if err := os.MkdirAll(filepath.Dir(to), 0o755); err != nil {
+			return err
+		}
+		h := sha256.New()
+		n, err := copyFileSparse(filepath.Join(image, filepath.FromSlash(l.path)), to, h)
+		if err != nil {
+			return err
+		}
+		if n != l.size || !bytes.Equal(h.Sum(nil), l.sum[:]) {
+			return fmt.Errorf("backup restore: %s changed while it was copied", l.path)
+		}
+		rep.Files++
+		rep.Bytes += n
+		return nil
+	})
+	if err != nil {
+		return rep, err
+	}
+	if err := syncTree(tmp); err != nil {
+		return rep, err
+	}
+	switch opt.Mode {
+	case remoteRoleReader:
+		m := &remoteManaged{Format: remoteManagedVersion, Role: remoteRoleReader, Repository: rec.Repository, StoreID: rec.StoreID, Bucket: rec.Bucket, Prefix: rec.Prefix, Backup: rec.Backup}
+		if err := writeRemoteManaged(tmp, m); err != nil {
+			return rep, err
+		}
+	case "local":
+		if err := restoreLocal(tmp, &rep); err != nil {
+			return rep, err
+		}
+	}
+	if err := os.Rename(tmp, dest); err != nil {
+		return rep, err
+	}
+	keep = true
+	if err := syncDir(filepath.Dir(dest)); err != nil {
+		return rep, err
+	}
+	if opt.Mode == remoteRoleOwner {
+		lock, err := acquireStoreLock(dest, true)
+		if err != nil {
+			return rep, err
+		}
+		defer lock.release()
+		cfg, err := readRemoteConfig(dest)
+		if err != nil {
+			return rep, err
+		}
+		m, err := readRemoteManaged(dest)
+		if err != nil || m == nil {
+			return rep, fmt.Errorf("backup restore: the image has no managed state (%v)", err)
+		}
+		rs, err := remoteStoreFor(dest)
+		if err != nil {
+			return rep, err
+		}
+		if err := remoteTakeover(context.Background(), dest, cfg, rs, m); err != nil {
+			return rep, fmt.Errorf("backup restore: %s is restored but did not become the owner (%w); rerun `zeros3 remote manage -takeover -previous-owner-stopped -apply -store %s`", dest, err, dest)
+		}
+		rep.OwnerEpoch, rep.Generation = m.OwnerEpoch, m.Generation
+	}
+	_ = objs
+	return rep, nil
+}
+
+// restoreLocal turns a restored image into an independent local store:
+// recall (verified) every offloaded pack, then drop every remote reference.
+func restoreLocal(dir string, rep *RemoteRestoreReport) error {
+	os.Remove(filepath.Join(dir, remoteManagedName)) // an artifact role would refuse nothing here, but the store leaves the repository
+	s, err := OpenStore(dir)
+	if err != nil {
+		return err
+	}
+	rr, err := s.remoteRecall(nil, true)
+	rep.RecalledPacks, rep.RecalledBytes = rr.Packs, rr.Bytes
+	if err == nil {
+		s.reloadPacks()
+		for _, p := range s.packSnap().packs {
+			if remoteBodyAt(p.path) != nil || isRemoteStub(p.path) {
+				err = fmt.Errorf("backup restore: pack %s is still remote after recall", p.id)
+				break
+			}
+		}
+	}
+	s.Close()
+	closeRemoteStore(dir)
+	if err != nil {
+		return fmt.Errorf("backup restore: recall: %w", err)
+	}
+	for _, t := range []tier{tierHot, tierWarm, tierCold} {
+		d := tierPackDir(dir, t)
+		ents, _ := os.ReadDir(d)
+		for _, e := range ents {
+			if strings.HasSuffix(e.Name(), remoteSidecarSuffix) || strings.HasSuffix(e.Name(), remoteRetiredSuffix) {
+				if err := os.Remove(filepath.Join(d, e.Name())); err != nil {
+					return err
+				}
+			}
+		}
+		if len(ents) > 0 {
+			syncDir(d)
+		}
+	}
+	if err := os.Remove(filepath.Join(dir, remoteConfigName)); err != nil && !os.IsNotExist(err) {
+		return err
+	}
+	os.RemoveAll(filepath.Join(dir, remoteDiskCacheDir))
+	if err := syncDir(dir); err != nil {
+		return err
+	}
+	s, err = OpenStore(dir)
+	if err != nil {
+		return err
+	}
+	defer s.Close()
+	res, err := s.reachabilityScan(true, nil)
+	if err == nil && !res.OK() {
+		err = fmt.Errorf("%d missing, %d corrupt, %d invalid", res.Missing, res.Corrupt, res.Invalid)
+	}
+	if err != nil {
+		return fmt.Errorf("backup restore: the recalled store does not verify: %w", err)
+	}
+	return nil
+}
+
+func syncTree(root string) error {
+	return filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if d.IsDir() {
+			return syncDir(p)
+		}
+		return nil
+	})
+}
+
+// ---- status -----------------------------------------------------------------
+
+// RemoteManagedStatus is the local view of a store's managed state (no
+// remote request).
+type RemoteManagedStatus struct {
+	Role        string `json:"role"`
+	Repository  string `json:"repository_id,omitempty"`
+	OwnerEpoch  uint64 `json:"owner_epoch,omitempty"`
+	Generation  uint64 `json:"registry_generation,omitempty"`
+	Pending     uint64 `json:"pending_generation,omitempty"`
+	Backup      string `json:"backup_id,omitempty"`
+	CollectHold string `json:"collect_hold,omitempty"`
+	// Collect is "enabled" or why collection is refused.
+	Collect string `json:"collect"`
+}
+
+func remoteManagedStatus(root string) *RemoteManagedStatus {
+	m, err := readRemoteManaged(root)
+	st := &RemoteManagedStatus{Role: "unmanaged"}
+	if err != nil {
+		st.Role, st.Collect = "damaged", err.Error()
+		return st
+	}
+	if m != nil {
+		st.Role, st.Repository, st.OwnerEpoch, st.Generation, st.Pending, st.Backup, st.CollectHold = m.Role, m.Repository, m.OwnerEpoch, m.Generation, m.PendingGeneration, m.Backup, m.CollectHold
+	}
+	if _, err := remoteRoleCheck(root, "collect", true); err != nil {
+		st.Collect = err.Error()
+	} else {
+		st.Collect = "enabled (each collection also checks the remote registry and roots)"
+	}
+	return st
+}
+
+const (
+	hookManagedIntent       = "managed-intent"
+	hookManagedRegistryPut  = "managed-registry-put"
+	hookManagedFenced       = "managed-fenced"
+	hookBackupCaptured      = "backup-captured"
+	hookBackupStaged        = "backup-staged"
+	hookBackupManifest      = "backup-manifest"
+	hookBackupCommitted     = "backup-committed"
+	hookBackupReleased      = "backup-released"
+	hookCollectBeforeDelete = "collect-before-delete"
+)
+
+// runRemoteManaged is `zeros3 remote manage` and `zeros3 remote backup ...`.
+func runRemoteManaged(cmd string, args []string) {
+	fs := flag.NewFlagSet("remote "+cmd, flag.ExitOnError)
+	storeDir := fs.String("store", "./zeros3-data", "path to the (owner) store directory")
+	asJSON := fs.Bool("json", false, "emit JSON")
+	apply := fs.Bool("apply", false, "make the change (default: dry-run)")
+	initF := fs.Bool("init", false, "manage: establish the managed repository of this store's REMOTE.json")
+	takeover := fs.Bool("takeover", false, "manage: make this directory the repository owner (owner epoch + 1)")
+	releaseHold := fs.Bool("release-hold", false, "manage: lift a legacy repository's collection hold")
+	confirm := fs.Bool("confirm-no-unmanaged-copies", false, "state that no unmanaged copy of the store needs its remote bodies")
+	stopped := fs.Bool("previous-owner-stopped", false, "state that the previous owner directory will never act again")
+	dest := fs.String("dest", "", "backup create/restore: new directory")
+	from := fs.String("from", "", "backup create: adopt this stopped unmanaged copy of the store instead of capturing the store")
+	artifact := fs.String("artifact", "", "backup verify/restore: a backup directory made by `backup create`")
+	id := fs.String("id", "", "backup release: backup id")
+	mode := fs.String("mode", remoteRoleReader, "backup restore: reader (protected, read-only), local (recall everything; independent) or owner (take over the repository)")
+	noRemote := fs.Bool("no-remote", false, "backup verify: check the local artifact only")
+	sub := cmd
+	if cmd == "backup" {
+		if len(args) == 0 || !slices.Contains([]string{"create", "list", "verify", "release", "restore"}, args[0]) {
+			fmt.Fprintln(os.Stderr, "usage: zeros3 remote backup create|list|verify|release|restore ...")
+			os.Exit(2)
+		}
+		sub, args = args[0], args[1:]
+	}
+	fs.Parse(args)
+	emit := func(v any, err error) {
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "zeros3: remote %s: %v\n", sub, err)
+			os.Exit(1)
+		}
+		if !*asJSON {
+			fmt.Fprintf(os.Stdout, "ZeroS3 remote %s %s\n", cmd, sub)
+		}
+		enc := json.NewEncoder(os.Stdout)
+		enc.SetIndent("", "  ")
+		enc.Encode(v)
+	}
+	switch sub {
+	case "manage":
+		emit(RemoteManage(*storeDir, RemoteManageOptions{Init: *initF, Takeover: *takeover, ReleaseHold: *releaseHold, ConfirmNoCopies: *confirm, PreviousOwnerStopped: *stopped, Apply: *apply}))
+	case "create":
+		emit(RemoteBackupCreate(*storeDir, RemoteBackupOptions{Dest: *dest, From: *from}))
+	case "list":
+		emit(RemoteBackupList(*storeDir))
+	case "verify":
+		emit(RemoteBackupVerify(*artifact, !*noRemote))
+	case "release":
+		emit(RemoteBackupRelease(*storeDir, *id, *apply))
+	case "restore":
+		emit(RemoteBackupRestore(RemoteRestoreOptions{Artifact: *artifact, Dest: *dest, Mode: *mode, PreviousOwnerStopped: *stopped}))
 	}
 }
 
@@ -53681,6 +56142,12 @@ func runServe(args []string) {
 		log.Fatalf("zeros3: failed to open store: %v", err)
 	}
 	defer store.Close()
+	if ro := remoteReadOnlyReason(store.root); ro != "" {
+		if *maintMode != "off" {
+			log.Fatalf("zeros3: serve: %s: online maintenance is not allowed", ro)
+		}
+		log.Printf("zeros3: %s: serving read-only (writes are refused)", ro)
+	}
 	store.writeBinaryManifests = *binaryManifests
 	store.writeMetadataPages = *metadataPages
 	if *reserveFree >= 0 {
@@ -110358,7 +112825,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != manifestBinFeature && x != journalBinFeature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != manifestBinFeature && x != journalBinFeature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature {
 			return x
 		}
 	}

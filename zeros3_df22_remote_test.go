@@ -125,6 +125,7 @@ func df22Init(t *testing.T, dir string, r *df22Remote, prefix string) {
 	if err := RemoteInit(dir, remoteConfig{Endpoint: r.url, Bucket: r.bucket, Prefix: prefix, Region: "us-east-1"}); err != nil {
 		t.Fatal(err)
 	}
+	df38Manage(t, dir) // collection needs a managed repository (DF38)
 }
 
 func TestDF22RemoteOffloadReadRecallCollect(t *testing.T) {

@@ -202,7 +202,13 @@ func df31RemoteKeys(t *testing.T, r *df22Remote) int {
 	t.Helper()
 	page, err := r.store.ListObjectsV2(r.bucket, "", "", "", 10000)
 	mustOK(t, err)
-	return len(page.contents)
+	n := 0
+	for _, c := range page.contents {
+		if !strings.Contains(c.key, "/meta/") { // payload only: DF38's registry lives in meta/
+			n++
+		}
+	}
+	return n
 }
 
 // TestDF31OnlinePlacementLifecycle: with traffic running, passes move history
