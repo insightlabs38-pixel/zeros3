@@ -1,0 +1,70 @@
+TRIAL 1 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Healthy/32-4         	    6346	     16302 ns/op	    7457 B/op	     110 allocs/op
+BenchmarkMA15Healthy/512-4        	     739	    151064 ns/op	  108968 B/op	    1394 allocs/op
+PASS
+TRIAL 1 verifyhealthy
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Healthy/32-4         	    4958	     18873 ns/op	    5345 B/op	      66 allocs/op
+BenchmarkMA15Healthy/512-4        	     582	    176804 ns/op	   76145 B/op	     710 allocs/op
+PASS
+TRIAL 2 verifyhealthy
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Healthy/32-4         	    8595	     12805 ns/op	    5344 B/op	      66 allocs/op
+BenchmarkMA15Healthy/512-4        	     618	    148996 ns/op	   76121 B/op	     710 allocs/op
+PASS
+TRIAL 2 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Healthy/32-4         	    6813	     15583 ns/op	    7458 B/op	     110 allocs/op
+BenchmarkMA15Healthy/512-4        	     757	    158499 ns/op	  108955 B/op	    1394 allocs/op
+PASS
+TRIAL 3 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Healthy/32-4         	    7443	     14642 ns/op	    7458 B/op	     110 allocs/op
+BenchmarkMA15Healthy/512-4        	     567	    171237 ns/op	  108968 B/op	    1394 allocs/op
+PASS
+TRIAL 3 verifyhealthy
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Healthy/32-4         	    8058	     13021 ns/op	    5344 B/op	      66 allocs/op
+BenchmarkMA15Healthy/512-4        	     132	    722504 ns/op	   76150 B/op	     710 allocs/op
+PASS
+TRIAL 4 verifyhealthy
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Healthy/32-4         	    6366	     15372 ns/op	    5346 B/op	      66 allocs/op
+BenchmarkMA15Healthy/512-4        	     694	    146916 ns/op	   76135 B/op	     710 allocs/op
+PASS
+TRIAL 4 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Healthy/32-4         	    6212	     16601 ns/op	    7457 B/op	     110 allocs/op
+BenchmarkMA15Healthy/512-4        	     750	    156929 ns/op	  108964 B/op	    1394 allocs/op
+PASS
+TRIAL 5 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Healthy/32-4         	    6951	     14619 ns/op	    7456 B/op	     110 allocs/op
+BenchmarkMA15Healthy/512-4        	     546	    182935 ns/op	  108987 B/op	    1394 allocs/op
+PASS
+TRIAL 5 verifyhealthy
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Healthy/32-4         	    6198	     17661 ns/op	    5344 B/op	      66 allocs/op
+BenchmarkMA15Healthy/512-4        	     584	    173905 ns/op	   76158 B/op	     710 allocs/op
+PASS

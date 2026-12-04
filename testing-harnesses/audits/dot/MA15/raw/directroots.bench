@@ -1,0 +1,90 @@
+TRIAL 1 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Direct/128/stats-false-4         	     100	   1214024 ns/op	 1501847 B/op	    1876 allocs/op
+BenchmarkMA15Direct/128/stats-true-4          	     128	   1101583 ns/op	 1586518 B/op	    2190 allocs/op
+BenchmarkMA15Direct/1536/stats-false-4        	      19	   8197167 ns/op	 6375866 B/op	   20659 allocs/op
+BenchmarkMA15Direct/1536/stats-true-4         	       7	  28211770 ns/op	 6696477 B/op	   22957 allocs/op
+PASS
+TRIAL 1 directroots
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Direct/128/stats-false-4         	     133	   1068682 ns/op	 1490346 B/op	    1861 allocs/op
+BenchmarkMA15Direct/128/stats-true-4          	     100	   1304244 ns/op	 1568054 B/op	    2134 allocs/op
+BenchmarkMA15Direct/1536/stats-false-4        	      13	   9329113 ns/op	 6219062 B/op	   20603 allocs/op
+BenchmarkMA15Direct/1536/stats-true-4         	      16	   7984707 ns/op	 6525252 B/op	   22804 allocs/op
+PASS
+TRIAL 2 directroots
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Direct/128/stats-false-4         	     130	   1150045 ns/op	 1489710 B/op	    1855 allocs/op
+BenchmarkMA15Direct/128/stats-true-4          	     100	   1210689 ns/op	 1572413 B/op	    2165 allocs/op
+BenchmarkMA15Direct/1536/stats-false-4        	      19	   7596944 ns/op	 6208459 B/op	   20568 allocs/op
+BenchmarkMA15Direct/1536/stats-true-4         	      21	   6695616 ns/op	 6529220 B/op	   22849 allocs/op
+PASS
+TRIAL 2 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Direct/128/stats-false-4         	     118	   1180731 ns/op	 1502655 B/op	    1873 allocs/op
+BenchmarkMA15Direct/128/stats-true-4          	     100	   1547096 ns/op	 1581238 B/op	    2148 allocs/op
+BenchmarkMA15Direct/1536/stats-false-4        	      14	   8853714 ns/op	 6372965 B/op	   20632 allocs/op
+BenchmarkMA15Direct/1536/stats-true-4         	      14	   9256103 ns/op	 6687939 B/op	   22880 allocs/op
+PASS
+TRIAL 3 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Direct/128/stats-false-4         	     168	    894363 ns/op	 1501117 B/op	    1856 allocs/op
+BenchmarkMA15Direct/128/stats-true-4          	     100	   3115138 ns/op	 1582466 B/op	    2156 allocs/op
+BenchmarkMA15Direct/1536/stats-false-4        	      15	   8459348 ns/op	 6384225 B/op	   20764 allocs/op
+BenchmarkMA15Direct/1536/stats-true-4         	      18	   7926207 ns/op	 6682816 B/op	   22894 allocs/op
+PASS
+TRIAL 3 directroots
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Direct/128/stats-false-4         	     135	   1026063 ns/op	 1490839 B/op	    1866 allocs/op
+BenchmarkMA15Direct/128/stats-true-4          	     138	   1099461 ns/op	 1572317 B/op	    2168 allocs/op
+BenchmarkMA15Direct/1536/stats-false-4        	      21	   6486774 ns/op	 6215586 B/op	   20628 allocs/op
+BenchmarkMA15Direct/1536/stats-true-4         	      22	   7698068 ns/op	 6529115 B/op	   22852 allocs/op
+PASS
+TRIAL 4 directroots
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Direct/128/stats-false-4         	     136	   1034393 ns/op	 1489888 B/op	    1857 allocs/op
+BenchmarkMA15Direct/128/stats-true-4          	     133	   1073940 ns/op	 1571883 B/op	    2152 allocs/op
+BenchmarkMA15Direct/1536/stats-false-4        	      21	   5740155 ns/op	 6213991 B/op	   20608 allocs/op
+BenchmarkMA15Direct/1536/stats-true-4         	      19	   7315050 ns/op	 6527248 B/op	   22815 allocs/op
+PASS
+TRIAL 4 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Direct/128/stats-false-4         	     141	    985466 ns/op	 1501941 B/op	    1859 allocs/op
+BenchmarkMA15Direct/128/stats-true-4          	     140	    985431 ns/op	 1585430 B/op	    2167 allocs/op
+BenchmarkMA15Direct/1536/stats-false-4        	      19	  15112119 ns/op	 6369620 B/op	   20610 allocs/op
+BenchmarkMA15Direct/1536/stats-true-4         	      14	   8871894 ns/op	 6686105 B/op	   22872 allocs/op
+PASS
+TRIAL 5 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Direct/128/stats-false-4         	     127	   1031664 ns/op	 1501596 B/op	    1855 allocs/op
+BenchmarkMA15Direct/128/stats-true-4          	     130	   1106099 ns/op	 1586014 B/op	    2170 allocs/op
+BenchmarkMA15Direct/1536/stats-false-4        	      21	   6264456 ns/op	 6371677 B/op	   20651 allocs/op
+BenchmarkMA15Direct/1536/stats-true-4         	      19	   7004687 ns/op	 6684326 B/op	   22868 allocs/op
+PASS
+TRIAL 5 directroots
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Direct/128/stats-false-4         	     170	    871871 ns/op	 1489037 B/op	    1852 allocs/op
+BenchmarkMA15Direct/128/stats-true-4          	     151	    980168 ns/op	 1570672 B/op	    2154 allocs/op
+BenchmarkMA15Direct/1536/stats-false-4        	      24	   5883910 ns/op	 6209559 B/op	   20595 allocs/op
+BenchmarkMA15Direct/1536/stats-true-4         	      20	   7000496 ns/op	 6528165 B/op	   22856 allocs/op
+PASS

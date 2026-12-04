@@ -1,0 +1,90 @@
+TRIAL 1 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Digest/half-duplicate-add-4         	     433	    244351 ns/op	  524305 B/op	       1 allocs/op
+BenchmarkMA15Digest/half-duplicate-put-4         	     558	    168821 ns/op	  524289 B/op	       1 allocs/op
+BenchmarkMA15Digest/below-half-hit-4             	11807452	         8.864 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA15Digest/half-new-4                   	     278	    367690 ns/op	 2179072 B/op	       3 allocs/op
+PASS
+TRIAL 1 digestgrowth
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Digest/half-duplicate-add-4         	12847038	         9.576 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA15Digest/half-duplicate-put-4         	 9649320	        10.74 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA15Digest/below-half-hit-4             	10532244	        10.29 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA15Digest/half-new-4                   	     206	    465937 ns/op	 2179101 B/op	       3 allocs/op
+PASS
+TRIAL 2 digestgrowth
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Digest/half-duplicate-add-4         	12398150	         8.830 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA15Digest/half-duplicate-put-4         	12129778	         8.980 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA15Digest/below-half-hit-4             	12699433	         9.034 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA15Digest/half-new-4                   	     378	    274385 ns/op	 2179087 B/op	       3 allocs/op
+PASS
+TRIAL 2 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Digest/half-duplicate-add-4         	     458	    225054 ns/op	  524292 B/op	       1 allocs/op
+BenchmarkMA15Digest/half-duplicate-put-4         	     471	    227869 ns/op	  524301 B/op	       1 allocs/op
+BenchmarkMA15Digest/below-half-hit-4             	11747961	         9.027 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA15Digest/half-new-4                   	     292	    397663 ns/op	 2179077 B/op	       3 allocs/op
+PASS
+TRIAL 3 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Digest/half-duplicate-add-4         	     579	    159328 ns/op	  524291 B/op	       1 allocs/op
+BenchmarkMA15Digest/half-duplicate-put-4         	     740	    156727 ns/op	  524297 B/op	       1 allocs/op
+BenchmarkMA15Digest/below-half-hit-4             	12206488	         8.986 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA15Digest/half-new-4                   	     270	    421170 ns/op	 2179076 B/op	       3 allocs/op
+PASS
+TRIAL 3 digestgrowth
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Digest/half-duplicate-add-4         	12558652	         9.024 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA15Digest/half-duplicate-put-4         	12027260	         8.944 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA15Digest/below-half-hit-4             	12057962	        10.50 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA15Digest/half-new-4                   	      93	    972485 ns/op	 2179078 B/op	       3 allocs/op
+PASS
+TRIAL 4 digestgrowth
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Digest/half-duplicate-add-4         	12750111	         8.782 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA15Digest/half-duplicate-put-4         	12409507	         8.956 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA15Digest/below-half-hit-4             	12480166	         8.820 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA15Digest/half-new-4                   	     255	    354148 ns/op	 2179076 B/op	       3 allocs/op
+PASS
+TRIAL 4 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Digest/half-duplicate-add-4         	     504	    186187 ns/op	  524302 B/op	       1 allocs/op
+BenchmarkMA15Digest/half-duplicate-put-4         	     420	    239199 ns/op	  524292 B/op	       1 allocs/op
+BenchmarkMA15Digest/below-half-hit-4             	10847059	         9.246 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA15Digest/half-new-4                   	     259	    359656 ns/op	 2179073 B/op	       3 allocs/op
+PASS
+TRIAL 5 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Digest/half-duplicate-add-4         	     585	    201800 ns/op	  524311 B/op	       1 allocs/op
+BenchmarkMA15Digest/half-duplicate-put-4         	     522	    227804 ns/op	  524291 B/op	       1 allocs/op
+BenchmarkMA15Digest/below-half-hit-4             	11370894	         9.175 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA15Digest/half-new-4                   	     370	    288818 ns/op	 2179072 B/op	       3 allocs/op
+PASS
+TRIAL 5 digestgrowth
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Digest/half-duplicate-add-4         	12375583	         8.795 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA15Digest/half-duplicate-put-4         	12311383	         9.137 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA15Digest/below-half-hit-4             	12569601	         9.019 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA15Digest/half-new-4                   	     219	    489315 ns/op	 2179104 B/op	       3 allocs/op
+PASS

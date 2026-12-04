@@ -1,0 +1,110 @@
+TRIAL 1 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Parts/1/observer-false-4         	     604	    200433 ns/op	 1054789 B/op	      75 allocs/op
+BenchmarkMA15Parts/1/observer-true-4          	     777	    192785 ns/op	 1054727 B/op	      77 allocs/op
+BenchmarkMA15Parts/1024/observer-false-4      	     458	    268439 ns/op	 1095337 B/op	    1157 allocs/op
+BenchmarkMA15Parts/1024/observer-true-4       	     529	    279572 ns/op	 1122591 B/op	    1159 allocs/op
+BenchmarkMA15Parts/32768/observer-false-4     	      27	   6012076 ns/op	 2111851 B/op	   32901 allocs/op
+BenchmarkMA15Parts/32768/observer-true-4      	      42	   2881848 ns/op	 2898857 B/op	   32904 allocs/op
+PASS
+TRIAL 1 decoder-composed
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Parts/1/observer-false-4         	     544	    237059 ns/op	 1054467 B/op	      74 allocs/op
+BenchmarkMA15Parts/1/observer-true-4          	     640	    180799 ns/op	 1054699 B/op	      76 allocs/op
+BenchmarkMA15Parts/1024/observer-false-4      	     561	    253166 ns/op	 1062338 B/op	     133 allocs/op
+BenchmarkMA15Parts/1024/observer-true-4       	     588	    262861 ns/op	 1089628 B/op	     135 allocs/op
+BenchmarkMA15Parts/32768/observer-false-4     	      88	   1635677 ns/op	 1061604 B/op	     132 allocs/op
+BenchmarkMA15Parts/32768/observer-true-4      	      78	   1960537 ns/op	 1848571 B/op	     135 allocs/op
+PASS
+TRIAL 2 decoder-composed
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Parts/1/observer-false-4         	     488	    237355 ns/op	 1054673 B/op	      74 allocs/op
+BenchmarkMA15Parts/1/observer-true-4          	     681	    214493 ns/op	 1054805 B/op	      76 allocs/op
+BenchmarkMA15Parts/1024/observer-false-4      	     552	    282011 ns/op	 1062550 B/op	     133 allocs/op
+BenchmarkMA15Parts/1024/observer-true-4       	     354	    389058 ns/op	 1090307 B/op	     135 allocs/op
+BenchmarkMA15Parts/32768/observer-false-4     	      86	   1813115 ns/op	 1061529 B/op	     132 allocs/op
+BenchmarkMA15Parts/32768/observer-true-4      	      81	   2077092 ns/op	 1849555 B/op	     135 allocs/op
+PASS
+TRIAL 2 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Parts/1/observer-false-4         	     694	    184575 ns/op	 1054502 B/op	      75 allocs/op
+BenchmarkMA15Parts/1/observer-true-4          	     478	    749974 ns/op	 1054957 B/op	      77 allocs/op
+BenchmarkMA15Parts/1024/observer-false-4      	     512	    312934 ns/op	 1095354 B/op	    1157 allocs/op
+BenchmarkMA15Parts/1024/observer-true-4       	     406	    303309 ns/op	 1122562 B/op	    1159 allocs/op
+BenchmarkMA15Parts/32768/observer-false-4     	      57	   2251709 ns/op	 2112282 B/op	   32901 allocs/op
+BenchmarkMA15Parts/32768/observer-true-4      	      68	   2497769 ns/op	 2899427 B/op	   32904 allocs/op
+PASS
+TRIAL 3 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Parts/1/observer-false-4         	     493	    247228 ns/op	 1054592 B/op	      75 allocs/op
+BenchmarkMA15Parts/1/observer-true-4          	     585	    222459 ns/op	 1054609 B/op	      77 allocs/op
+BenchmarkMA15Parts/1024/observer-false-4      	     373	    339474 ns/op	 1095435 B/op	    1157 allocs/op
+BenchmarkMA15Parts/1024/observer-true-4       	     514	    284991 ns/op	 1122517 B/op	    1159 allocs/op
+BenchmarkMA15Parts/32768/observer-false-4     	      52	   2367319 ns/op	 2111938 B/op	   32901 allocs/op
+BenchmarkMA15Parts/32768/observer-true-4      	      48	   2643069 ns/op	 2899167 B/op	   32904 allocs/op
+PASS
+TRIAL 3 decoder-composed
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Parts/1/observer-false-4         	     672	    176081 ns/op	 1054690 B/op	      74 allocs/op
+BenchmarkMA15Parts/1/observer-true-4          	     855	    156119 ns/op	 1054504 B/op	      76 allocs/op
+BenchmarkMA15Parts/1024/observer-false-4      	     512	    244483 ns/op	 1062293 B/op	     133 allocs/op
+BenchmarkMA15Parts/1024/observer-true-4       	     526	    317686 ns/op	 1089879 B/op	     135 allocs/op
+BenchmarkMA15Parts/32768/observer-false-4     	      15	  10635718 ns/op	 1063506 B/op	     133 allocs/op
+BenchmarkMA15Parts/32768/observer-true-4      	      74	   1855268 ns/op	 1849225 B/op	     135 allocs/op
+PASS
+TRIAL 4 decoder-composed
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Parts/1/observer-false-4         	     704	    182283 ns/op	 1054660 B/op	      74 allocs/op
+BenchmarkMA15Parts/1/observer-true-4          	     774	    191939 ns/op	 1054769 B/op	      76 allocs/op
+BenchmarkMA15Parts/1024/observer-false-4      	     570	    252727 ns/op	 1062375 B/op	     133 allocs/op
+BenchmarkMA15Parts/1024/observer-true-4       	     618	    288410 ns/op	 1089794 B/op	     135 allocs/op
+BenchmarkMA15Parts/32768/observer-false-4     	      84	   1681891 ns/op	 1061545 B/op	     132 allocs/op
+BenchmarkMA15Parts/32768/observer-true-4      	      88	   1807240 ns/op	 1848893 B/op	     135 allocs/op
+PASS
+TRIAL 4 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Parts/1/observer-false-4         	     658	    190367 ns/op	 1054539 B/op	      75 allocs/op
+BenchmarkMA15Parts/1/observer-true-4          	     867	    163017 ns/op	 1054426 B/op	      77 allocs/op
+BenchmarkMA15Parts/1024/observer-false-4      	     434	    291521 ns/op	 1095094 B/op	    1157 allocs/op
+BenchmarkMA15Parts/1024/observer-true-4       	     468	    285307 ns/op	 1122754 B/op	    1159 allocs/op
+BenchmarkMA15Parts/32768/observer-false-4     	      52	   2385438 ns/op	 2112397 B/op	   32901 allocs/op
+BenchmarkMA15Parts/32768/observer-true-4      	      60	   2397926 ns/op	 2899201 B/op	   32904 allocs/op
+PASS
+TRIAL 5 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Parts/1/observer-false-4         	     633	    575029 ns/op	 1055322 B/op	      75 allocs/op
+BenchmarkMA15Parts/1/observer-true-4          	     518	    258331 ns/op	 1055049 B/op	      77 allocs/op
+BenchmarkMA15Parts/1024/observer-false-4      	     255	    464078 ns/op	 1095237 B/op	    1157 allocs/op
+BenchmarkMA15Parts/1024/observer-true-4       	     286	    454765 ns/op	 1123110 B/op	    1159 allocs/op
+BenchmarkMA15Parts/32768/observer-false-4     	      44	   2795532 ns/op	 2111453 B/op	   32901 allocs/op
+BenchmarkMA15Parts/32768/observer-true-4      	      62	   2684841 ns/op	 2898819 B/op	   32904 allocs/op
+PASS
+TRIAL 5 decoder-composed
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Parts/1/observer-false-4         	     525	    238079 ns/op	 1054673 B/op	      74 allocs/op
+BenchmarkMA15Parts/1/observer-true-4          	     536	    227312 ns/op	 1054549 B/op	      76 allocs/op
+BenchmarkMA15Parts/1024/observer-false-4      	     440	    292962 ns/op	 1062206 B/op	     133 allocs/op
+BenchmarkMA15Parts/1024/observer-true-4       	     330	    378033 ns/op	 1089903 B/op	     135 allocs/op
+BenchmarkMA15Parts/32768/observer-false-4     	      82	   1666682 ns/op	 1061368 B/op	     132 allocs/op
+BenchmarkMA15Parts/32768/observer-true-4      	      81	   1834649 ns/op	 1848713 B/op	     135 allocs/op
+PASS

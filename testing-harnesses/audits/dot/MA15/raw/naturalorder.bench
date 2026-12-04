@@ -1,0 +1,100 @@
+TRIAL 1 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Chunks/64/deep-false-4         	    1194	    145446 ns/op	   38328 B/op	     326 allocs/op
+BenchmarkMA15Chunks/64/deep-true-4          	     379	    268266 ns/op	  117279 B/op	     848 allocs/op
+BenchmarkMA15Chunks/2048/deep-false-4       	      90	   1171164 ns/op	 1221216 B/op	   10255 allocs/op
+BenchmarkMA15Chunks/2048/deep-true-4        	      20	   5800869 ns/op	 3727971 B/op	   26640 allocs/op
+BenchmarkMA15Chunks/8192/deep-false-4       	      21	   4801701 ns/op	 4883313 B/op	   40975 allocs/op
+PASS
+TRIAL 1 naturalorder
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Chunks/64/deep-false-4         	    1482	     72945 ns/op	   38072 B/op	     325 allocs/op
+BenchmarkMA15Chunks/64/deep-true-4          	     571	    185831 ns/op	  117208 B/op	     848 allocs/op
+BenchmarkMA15Chunks/2048/deep-false-4       	      90	   1210809 ns/op	 1213023 B/op	   10254 allocs/op
+BenchmarkMA15Chunks/2048/deep-true-4        	      19	   5260713 ns/op	 3727960 B/op	   26640 allocs/op
+BenchmarkMA15Chunks/8192/deep-false-4       	      20	   4874125 ns/op	 4850275 B/op	   40974 allocs/op
+PASS
+TRIAL 2 naturalorder
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Chunks/64/deep-false-4         	    1478	     71729 ns/op	   38072 B/op	     325 allocs/op
+BenchmarkMA15Chunks/64/deep-true-4          	     534	    201217 ns/op	  117226 B/op	     848 allocs/op
+BenchmarkMA15Chunks/2048/deep-false-4       	      94	   1161757 ns/op	 1213017 B/op	   10254 allocs/op
+BenchmarkMA15Chunks/2048/deep-true-4        	      22	   4573602 ns/op	 3727995 B/op	   26640 allocs/op
+BenchmarkMA15Chunks/8192/deep-false-4       	      19	  10996268 ns/op	 4850593 B/op	   40974 allocs/op
+PASS
+TRIAL 2 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Chunks/64/deep-false-4         	    1206	     81473 ns/op	   38328 B/op	     326 allocs/op
+BenchmarkMA15Chunks/64/deep-true-4          	     538	    182639 ns/op	  117231 B/op	     848 allocs/op
+BenchmarkMA15Chunks/2048/deep-false-4       	      80	   1192070 ns/op	 1221270 B/op	   10255 allocs/op
+BenchmarkMA15Chunks/2048/deep-true-4        	      25	   4481356 ns/op	 3727973 B/op	   26640 allocs/op
+BenchmarkMA15Chunks/8192/deep-false-4       	      19	   5451554 ns/op	 4883343 B/op	   40975 allocs/op
+PASS
+TRIAL 3 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Chunks/64/deep-false-4         	    1436	     74343 ns/op	   38328 B/op	     326 allocs/op
+BenchmarkMA15Chunks/64/deep-true-4          	     577	    170362 ns/op	  117233 B/op	     848 allocs/op
+BenchmarkMA15Chunks/2048/deep-false-4       	      88	   1181581 ns/op	 1221214 B/op	   10255 allocs/op
+BenchmarkMA15Chunks/2048/deep-true-4        	      26	   3923514 ns/op	 3727968 B/op	   26640 allocs/op
+BenchmarkMA15Chunks/8192/deep-false-4       	      16	   5848138 ns/op	 4883401 B/op	   40975 allocs/op
+PASS
+TRIAL 3 naturalorder
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Chunks/64/deep-false-4         	    1366	     76134 ns/op	   38076 B/op	     325 allocs/op
+BenchmarkMA15Chunks/64/deep-true-4          	     631	    181014 ns/op	  117192 B/op	     848 allocs/op
+BenchmarkMA15Chunks/2048/deep-false-4       	      88	   1168691 ns/op	 1213018 B/op	   10254 allocs/op
+BenchmarkMA15Chunks/2048/deep-true-4        	      28	   9692278 ns/op	 3728382 B/op	   26640 allocs/op
+BenchmarkMA15Chunks/8192/deep-false-4       	      20	   5072588 ns/op	 4850292 B/op	   40974 allocs/op
+PASS
+TRIAL 4 naturalorder
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Chunks/64/deep-false-4         	    1438	     76059 ns/op	   38076 B/op	     325 allocs/op
+BenchmarkMA15Chunks/64/deep-true-4          	     589	    172404 ns/op	  117202 B/op	     848 allocs/op
+BenchmarkMA15Chunks/2048/deep-false-4       	      99	   1120366 ns/op	 1213030 B/op	   10254 allocs/op
+BenchmarkMA15Chunks/2048/deep-true-4        	      28	   3233398 ns/op	 3728171 B/op	   26640 allocs/op
+BenchmarkMA15Chunks/8192/deep-false-4       	      22	   4294188 ns/op	 4850285 B/op	   40974 allocs/op
+PASS
+TRIAL 4 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Chunks/64/deep-false-4         	    1359	     76504 ns/op	   38328 B/op	     326 allocs/op
+BenchmarkMA15Chunks/64/deep-true-4          	     723	    140782 ns/op	  117189 B/op	     848 allocs/op
+BenchmarkMA15Chunks/2048/deep-false-4       	      87	   1157241 ns/op	 1221217 B/op	   10255 allocs/op
+BenchmarkMA15Chunks/2048/deep-true-4        	      30	   3735011 ns/op	 3727971 B/op	   26640 allocs/op
+BenchmarkMA15Chunks/8192/deep-false-4       	      21	   4857406 ns/op	 4883058 B/op	   40975 allocs/op
+PASS
+TRIAL 5 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Chunks/64/deep-false-4         	    1447	     74433 ns/op	   38328 B/op	     326 allocs/op
+BenchmarkMA15Chunks/64/deep-true-4          	     632	    267335 ns/op	  117200 B/op	     848 allocs/op
+BenchmarkMA15Chunks/2048/deep-false-4       	      75	   1330998 ns/op	 1221212 B/op	   10255 allocs/op
+BenchmarkMA15Chunks/2048/deep-true-4        	      28	   3495112 ns/op	 3727988 B/op	   26640 allocs/op
+BenchmarkMA15Chunks/8192/deep-false-4       	      22	   4620398 ns/op	 4883037 B/op	   40975 allocs/op
+PASS
+TRIAL 5 naturalorder
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Chunks/64/deep-false-4         	    1290	     73725 ns/op	   38072 B/op	     325 allocs/op
+BenchmarkMA15Chunks/64/deep-true-4          	     596	    198273 ns/op	  117238 B/op	     848 allocs/op
+BenchmarkMA15Chunks/2048/deep-false-4       	      85	   1180282 ns/op	 1213021 B/op	   10254 allocs/op
+BenchmarkMA15Chunks/2048/deep-true-4        	      28	   4152556 ns/op	 3727976 B/op	   26640 allocs/op
+BenchmarkMA15Chunks/8192/deep-false-4       	      20	   4964707 ns/op	 4850280 B/op	   40974 allocs/op
+PASS

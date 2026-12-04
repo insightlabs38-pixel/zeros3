@@ -1,0 +1,80 @@
+TRIAL 1 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15DryRun/64-4         	     180	    573381 ns/op	 1147649 B/op	    1452 allocs/op
+BenchmarkMA15DryRun/4096-4       	       5	  19857560 ns/op	 5901153 B/op	   59674 allocs/op
+BenchmarkMA15DryRun/12000-4      	       1	 103619971 ns/op	15086056 B/op	  164327 allocs/op
+PASS
+TRIAL 1 drypaths
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15DryRun/64-4         	      30	   9329026 ns/op	 1146577 B/op	    1446 allocs/op
+BenchmarkMA15DryRun/4096-4       	       4	  25905937 ns/op	 5662502 B/op	   59660 allocs/op
+BenchmarkMA15DryRun/12000-4      	       2	  60144293 ns/op	14173500 B/op	  164301 allocs/op
+PASS
+TRIAL 2 drypaths
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15DryRun/64-4         	     183	    579556 ns/op	 1145555 B/op	    1445 allocs/op
+BenchmarkMA15DryRun/4096-4       	       4	  24445072 ns/op	 5656312 B/op	   59658 allocs/op
+BenchmarkMA15DryRun/12000-4      	       2	  59845018 ns/op	14173556 B/op	  164301 allocs/op
+PASS
+TRIAL 2 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15DryRun/64-4         	     199	    525931 ns/op	 1146599 B/op	    1452 allocs/op
+BenchmarkMA15DryRun/4096-4       	       5	  19243069 ns/op	 5891516 B/op	   59674 allocs/op
+BenchmarkMA15DryRun/12000-4      	       2	  61873018 ns/op	15069784 B/op	  164324 allocs/op
+PASS
+TRIAL 3 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15DryRun/64-4         	     204	    809857 ns/op	 1147735 B/op	    1452 allocs/op
+BenchmarkMA15DryRun/4096-4       	       4	  23386540 ns/op	 5896220 B/op	   59673 allocs/op
+BenchmarkMA15DryRun/12000-4      	       2	  58385662 ns/op	15078204 B/op	  164327 allocs/op
+PASS
+TRIAL 3 drypaths
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15DryRun/64-4         	     181	    591493 ns/op	 1144851 B/op	    1445 allocs/op
+BenchmarkMA15DryRun/4096-4       	       5	  19853478 ns/op	 5658907 B/op	   59659 allocs/op
+BenchmarkMA15DryRun/12000-4      	       2	  58950622 ns/op	14189796 B/op	  164303 allocs/op
+PASS
+TRIAL 4 drypaths
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15DryRun/64-4         	     194	    549602 ns/op	 1145141 B/op	    1445 allocs/op
+BenchmarkMA15DryRun/4096-4       	       5	  21814944 ns/op	 5654593 B/op	   59657 allocs/op
+BenchmarkMA15DryRun/12000-4      	       2	  57537701 ns/op	14173380 B/op	  164300 allocs/op
+PASS
+TRIAL 4 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15DryRun/64-4         	      26	   3660318 ns/op	 1148317 B/op	    1452 allocs/op
+BenchmarkMA15DryRun/4096-4       	       4	  22771816 ns/op	 5900388 B/op	   59674 allocs/op
+BenchmarkMA15DryRun/12000-4      	       2	  71173006 ns/op	15086252 B/op	  164327 allocs/op
+PASS
+TRIAL 5 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15DryRun/64-4         	     175	    591773 ns/op	 1146562 B/op	    1452 allocs/op
+BenchmarkMA15DryRun/4096-4       	       5	  22498330 ns/op	 5893726 B/op	   59673 allocs/op
+BenchmarkMA15DryRun/12000-4      	       2	  64273293 ns/op	15074028 B/op	  164327 allocs/op
+PASS
+TRIAL 5 drypaths
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15DryRun/64-4         	     188	    540299 ns/op	 1145277 B/op	    1445 allocs/op
+BenchmarkMA15DryRun/4096-4       	       5	  20312433 ns/op	 5656262 B/op	   59658 allocs/op
+BenchmarkMA15DryRun/12000-4      	       2	  59930611 ns/op	14173388 B/op	  164300 allocs/op
+PASS

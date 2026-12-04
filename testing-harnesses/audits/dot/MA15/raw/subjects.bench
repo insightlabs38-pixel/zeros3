@@ -1,0 +1,70 @@
+TRIAL 1 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Subjects/64-4         	     126	    893750 ns/op	 1282385 B/op	    1136 allocs/op
+BenchmarkMA15Subjects/768-4        	      25	   4725986 ns/op	 3801647 B/op	   12195 allocs/op
+PASS
+TRIAL 1 subjects
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Subjects/64-4         	     141	    780805 ns/op	 1277837 B/op	     987 allocs/op
+BenchmarkMA15Subjects/768-4        	      24	   3996784 ns/op	 3745453 B/op	   10337 allocs/op
+PASS
+TRIAL 2 subjects
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Subjects/64-4         	     135	    794606 ns/op	 1277136 B/op	     984 allocs/op
+BenchmarkMA15Subjects/768-4        	      27	   3771249 ns/op	 3751106 B/op	   10416 allocs/op
+PASS
+TRIAL 2 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Subjects/64-4         	     117	    844021 ns/op	 1282667 B/op	    1142 allocs/op
+BenchmarkMA15Subjects/768-4        	      30	   3986584 ns/op	 3798134 B/op	   12151 allocs/op
+PASS
+TRIAL 3 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Subjects/64-4         	      93	   1108512 ns/op	 1283290 B/op	    1150 allocs/op
+BenchmarkMA15Subjects/768-4        	      19	   5111889 ns/op	 3799591 B/op	   12155 allocs/op
+PASS
+TRIAL 3 subjects
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Subjects/64-4         	     121	    901254 ns/op	 1277237 B/op	     977 allocs/op
+BenchmarkMA15Subjects/768-4        	      20	   4560890 ns/op	 3747782 B/op	   10366 allocs/op
+PASS
+TRIAL 4 subjects
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Subjects/64-4         	     110	    863953 ns/op	 1278044 B/op	     991 allocs/op
+BenchmarkMA15Subjects/768-4        	      21	   4424425 ns/op	 3749144 B/op	   10377 allocs/op
+PASS
+TRIAL 4 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Subjects/64-4         	     127	    851923 ns/op	 1282159 B/op	    1137 allocs/op
+BenchmarkMA15Subjects/768-4        	      26	   3999622 ns/op	 3800527 B/op	   12167 allocs/op
+PASS
+TRIAL 5 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Subjects/64-4         	     134	    814518 ns/op	 1282646 B/op	    1138 allocs/op
+BenchmarkMA15Subjects/768-4        	      22	   4514820 ns/op	 3801134 B/op	   12164 allocs/op
+PASS
+TRIAL 5 subjects
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA15Subjects/64-4         	     151	    720471 ns/op	 1276849 B/op	     981 allocs/op
+BenchmarkMA15Subjects/768-4        	      26	   3478933 ns/op	 3753795 B/op	   10423 allocs/op
+PASS
