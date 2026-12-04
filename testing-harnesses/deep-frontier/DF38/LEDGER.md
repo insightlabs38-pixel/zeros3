@@ -29,3 +29,32 @@
 - D3 Unmanaged remote stores keep offload but lose collection until `remote manage -init` (fail closed).
 - D4 Roots never expire; release is explicit. Grace stays crash hygiene only.
 - D5 Legacy stores with payload get a collection hold unless the operator adopts copies or confirms none exist.
+
+## Phase B-D receipts (frozen rules: FROZEN.md, pushed c2b47cab before the lanes)
+- C1 F8 E2 managed, real binaries, grace 0s and 1s: create 6 objects/7,207,104 B verified, no payload PUT; collect
+  kept_protected=2, deleted none; reader restore oracle 6/6 + write 403 + verify -deep OK; local restore 6/6 with
+  the remote endpoint stopped + verify -deep OK (raw/c1_e2_managed_grace*.txt). Online maintenance:
+  TestDF38OnlineMaintenanceCollect (protected kept at grace 0; reclaimed after release; reader never collects).
+- C2 (raw/c2_controls.txt): unmanaged store -> collect refused, `cp -a` copy reads 6/6. Managed store copied with
+  `cp -a` -> the original collects 2 and the copy reads 4/6 (the documented warning holds); the copy itself refuses
+  collect (location binding).
+- C3/C4/C8/C9 TestDF38OverlappingRootsRelease, BundleRetainedWhole, OwnerRestore, ManagedBackupSurvivesCollect.
+- C5 crash tables: create (7 hooks), release (4), init (2), takeover (3); every rerun converges, and no committed
+  root's body is ever deleted.
+- C6 TestDF38CollectFailsClosed (11 damage cases), CollectRemoteFaults (5 proxy faults), CollectLostUnprotectedStub
+  (F14-001 on a managed owner); TestF8*/TestF14* unchanged and passing.
+- C7 TestDF38RolesAndCopies, UnmanagedRefusesCollect; serve and backup create/collect serialized by the store
+  lock (raw/c7_serialize.txt).
+- C10 (raw/c10_old_binary.txt): DF37 binary refuses the managed store, artifact and both restores on verify,
+  gc, collect, prune and serve. Its only effect is an empty LOCK file created before the feature check. It reads
+  a legacy offloaded store 6/6, verify -deep OK.
+- C11 four fuzz targets, 60 s each, 1.25M execs total, no failure (raw/c11_fuzz.txt); TestDF38ArtifactTamper,
+  RegistryValidation.
+- C12 five mutants, each killed by a DF38 test (raw/mutants.txt).
+- E1-E5: raw/e1_e4_economics.txt and raw/e5_metadata_scale.txt (summary in README).
+
+## Engine changes after the confirmation lanes opened (all inside DF38's design; no rule change)
+- Release tombstones capped at 4096 (registry size bound).
+- `parseBackupRecord` split from the file read (fuzzable); `remoteProtectedSet.merge` split out (measured as is).
+- `manageInit` fires the registry-put test hook; the redundant pending branch in `remoteRoleCheck` was removed.
+- CLI error labels name `remote backup <cmd>`.
