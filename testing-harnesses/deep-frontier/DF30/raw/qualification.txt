@@ -1,0 +1,30 @@
+DF30 qualification. Engine zeros3.go sha256 9c4efa46e6725bc8... (identical at d857743 and 7bddedf; the
+only later source change is the test helper authRebuildZW2 in zeros3_authority_test.go). Go 1.27.0
+linux/amd64, 4 vCPU, 15 GiB, ext4 overlay.
+
+Root suite (qualify.sh, 10 round-robin partitions of all 2137 top-level Test/Fuzz/Example names, 2 at a time):
+  binary q.test (go test -c at d857743, sha256 892009fceb3eefa5...): p00-p03, p05-p09 pass, 0 fail.
+  p04 first run: 1 FAIL, TestAuthorityPartialReadBinding/inconsistent-segment-directory: its forging
+    helper rebuilt a ZW3 record (the new default) with the ZW2 trailer magic, so the engine refused the
+    forgery as malformed before reaching the inconsistent directory under test. The helper now keeps the
+    record's version; the test again forges the inconsistent directory and requires the read and deep
+    verify to refuse it (they do). Not an engine defect; no assertion weakened.
+  p04 rerun with q2.test (same engine, helper fixed, sha256 abd80cef47650f9e...): 193 pass, 0 fail, 21 skip.
+  Total: 1895 PASS, 242 SKIP, 0 FAIL, 0 TIMEOUT (receipts: qual/*.done; p04-first.done is the failed run).
+  Skips are lab panels and fixtures gated on environment variables, as in DF29 (1888/239).
+
+Other checks:
+  go vet (default and df30bench,df25bench,b6bench,b5locality,b1rangeexperiment tags): clean.
+  Source map: toc_check PASS (53 entries).
+  Standalone: go build zeros3.go with go.mod alone; non-standard deps: zeros3 only.
+  Old reader: DF29 close binary (89cf2f4) refuses a ZW3 store ("requires the zw3 feature") and reads an
+    xd4 store without windowed records; the final engine verifies both (oldreader.txt).
+  Race (go test -race -c at 7bddedf, verbose groups, receipts not kept beyond this summary):
+    TestDF30|TestDF25|TestAuthorityPartialReadBinding: 12 pass, 3 skip (lab), 0 fail, 0 races
+    TestDF29|TestB8 (TestB8CrashMatrix skipped under race; it passed in the root suite): 13 pass, 4 skip, 0 races
+    TestDF24|TestDF28 (plan cache): 16 pass, 3 skip, 0 fail, 0 races
+    An earlier single race invocation of all of these hit its 45-minute -timeout inside TestDF28 with no
+    race reported; superseded by the groups above.
+  Fuzz (go test -fuzz, fresh seeds only): FuzzDF30ZW3 120 s 20,779 execs (setup-bound); FuzzDF25ResidualFrame
+    60 s 237,690 execs; FuzzDF29XDLZRC 60 s 245,711 execs; no failures.
+  NOT RUN: real cloud, real media, power loss, WAN emulation.

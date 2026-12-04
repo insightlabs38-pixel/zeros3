@@ -55,3 +55,16 @@ closed LIMITED with cold-dictionary patch candidates, no CRITICAL/HIGH, outside 
 9. Canonical streams (D): F9-006's cache (first run) plus negative verdicts cached; admission economics
    measured with a canonical lane (opt-in) rather than enabled by default: CLI defaults (`AllowRep`) already
    build gzip group representations in `repOpts`, so a profile default would analyze containers twice.
+10. Rule 6 (near seeds) frozen with an adoption criterion before its holdout; the holdout met it; the signed
+    windowed panel afterwards showed a read regression on terraform (whole 210 → 974 ms). Removed from the
+    engine at `d857743`; receipts reproduce at `6d6a599` (engine with near seeds and all harnesses as run).
+11. Canonical admission economics measured with an opt-in lane (`can-archive`); not made a default (README).
+12. Engine frozen at `d857743` (zeros3.go sha256 `9c4efa46…`): rules 1-5 as frozen plus cached canonical
+    rejections. Qualification receipts: [qualification.txt](raw/qualification.txt).
+
+## Completion state
+
+Milestones A-E done for this batch: A (reconciliation, first run), B (screen, engine prototype, removed),
+C (ZW3, demotion, LZRC segments, signed reads), D (analysis cache incl. rejections; admission measured,
+not adopted), E (dev and frozen holdout lanes, signed panel, qualification). Open items are the README's
+handoffs; nothing is left mid-way.
