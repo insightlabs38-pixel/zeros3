@@ -1,0 +1,15 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -43918,6 +43918,12 @@
+ 	wg   *sync.WaitGroup
+ }
+ 
++// WriteTo forwards the fast write of the underlying bytes.Reader.
++// Buffer ownership still ends exclusively at Close.
++func (b *trackedBody) WriteTo(w io.Writer) (int64, error) {
++	return io.Copy(w, b.Reader)
++}
++
+ func (b *trackedBody) Close() error {
+ 	b.once.Do(b.wg.Done)
+ 	return nil

@@ -1,0 +1,7 @@
+client_limit	family	reps	p50_delta_pct	p95_delta_pct	RSS_delta_pct	baseline_GC	tiny_GC	baseline_alloc	tiny_alloc
+96MiB	go-2	5	-2.15	5.52	-24.57	0	4	8762600	8812088
+96MiB	kube-2	5	2.4	-9.01	-23.56	0	3	8532144	8781992
+96MiB	python-2	5	15.66	30.68	-24.08	0	4	8510168	8567240
+off	go-2	5	-1.18	4.5	-24.34	0	4	8511096	8789216
+off	kube-2	5	-1.08	19.77	-24.1	0	4	8773632	8518312
+off	python-2	5	11.97	33.44	-22.98	0	3	8760336	8589016

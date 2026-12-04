@@ -1,0 +1,26 @@
+File: writer.test
+Build ID: 5e7edb2076079e291bd6e6e84169db43163ac79e
+Type: alloc_space
+Time: 2026-12-04 04:25:11 EST
+Showing nodes accounting for 39.38MB, 92.60% of 42.53MB total
+Dropped 85 nodes (cum <= 0.21MB)
+Showing top 18 nodes out of 35
+      flat  flat%   sum%        cum   cum%
+   33.59MB 79.00% 79.00%    33.59MB 79.00%  command-line-arguments.getBulkFrame
+    4.72MB 11.09% 90.08%     4.72MB 11.09%  io.copyBuffer
+    0.25MB   0.6% 90.68%     1.88MB  4.43%  command-line-arguments.fetchBulkChunks
+    0.19MB  0.44% 91.12%     0.25MB  0.59%  context.(*cancelCtx).propagateCancel
+    0.19MB  0.44% 91.57%     1.06MB  2.50%  command-line-arguments.signSigV4Request
+    0.13MB  0.29% 91.86%     0.31MB  0.74%  command-line-arguments.hmacSHA256
+    0.13MB  0.29% 92.15%     0.38MB  0.88%  net/http.setRequestCancel
+    0.06MB  0.15% 92.30%     0.31MB  0.74%  context.withCancel (inline)
+    0.06MB  0.15% 92.45%     0.94MB  2.21%  command-line-arguments.(*lr13Meter).RoundTrip
+    0.06MB  0.15% 92.60%     0.31MB  0.74%  net/http.(*persistConn).readLoop
+         0     0% 92.60%     4.72MB 11.09%  bufio.(*Writer).ReadFrom
+         0     0% 92.60%     0.27MB  0.63%  command-line-arguments.TestLR13Cell
+         0     0% 92.60%    37.04MB 87.10%  command-line-arguments.relayBulkChunks.func1
+         0     0% 92.60%    37.04MB 87.10%  command-line-arguments.runTransferWorkers.func1
+         0     0% 92.60%     2.88MB  6.77%  command-line-arguments.syncClientConfig.signAndDoBody
+         0     0% 92.60%     1.31MB  3.09%  command-line-arguments.syncClientConfig.signAndDoStream (inline)
+         0     0% 92.60%     1.56MB  3.68%  command-line-arguments.uploadBulkFrame
+         0     0% 92.60%     0.31MB  0.74%  context.WithCancelCause

@@ -1,0 +1,26 @@
+File: selected.test
+Build ID: 473e8dd036c9dd5635ae279a9448f5342941b757
+Type: alloc_space
+Time: 2026-12-04 04:22:49 EST
+Showing nodes accounting for 41.44MB, 95.04% of 43.61MB total
+Dropped 69 nodes (cum <= 0.22MB)
+Showing top 18 nodes out of 42
+      flat  flat%   sum%        cum   cum%
+   33.59MB 77.04% 77.04%    33.59MB 77.04%  command-line-arguments.getBulkFrame
+    5.15MB 11.80% 88.84%     5.15MB 11.80%  io.copyBuffer
+    0.76MB  1.75% 90.59%     2.58MB  5.92%  command-line-arguments.fetchBulkChunks
+    0.38MB  0.86% 91.45%     0.38MB  0.86%  net/textproto.MIMEHeader.Set (inline)
+    0.38MB  0.86% 92.31%     0.50MB  1.15%  net/http.setRequestCancel
+    0.25MB  0.58% 92.89%     0.31MB  0.72%  command-line-arguments.encodeBulkDescriptors
+    0.25MB  0.57% 93.46%     0.25MB  0.57%  internal/bytealg.MakeNoZero
+    0.25MB  0.57% 94.03%     0.25MB  0.57%  command-line-arguments.(*bulkReader).next
+    0.13MB  0.29% 94.32%     0.38MB  0.86%  net/http.(*persistConn).roundTrip
+    0.06MB  0.14% 94.46%     0.75MB  1.72%  command-line-arguments.signSigV4Request
+    0.06MB  0.14% 94.61%     0.31MB  0.72%  net/http.(*persistConn).readLoop
+    0.06MB  0.14% 94.75%     2.38MB  5.45%  command-line-arguments.syncClientConfig.signAndDoBody
+    0.06MB  0.14% 94.89%     0.75MB  1.72%  net/http.(*Transport).roundTrip
+    0.06MB  0.14% 95.04%     5.29MB 12.13%  net/http.(*Request).write
+         0     0% 95.04%     5.15MB 11.80%  bufio.(*Writer).ReadFrom
+         0     0% 95.04%     0.75MB  1.72%  command-line-arguments.(*lr13Meter).RoundTrip
+         0     0% 95.04%     0.27MB  0.61%  command-line-arguments.TestLR13Cell
+         0     0% 95.04%    37.55MB 86.11%  command-line-arguments.relayBulkChunks.func1

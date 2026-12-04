@@ -1,0 +1,3 @@
+# LR13 post-hoc confirmation, specified before fresh cases
+
+The primary default-GC gate stands. At a 96 MiB soft client limit, two prior split repeats happened to meet both selected-small thresholds; this might be timing noise. Run a separate 5-pair check at 96 MiB and runtime default (no soft limit), with the exact selected-vs-selected-small code and same split-process 64-row workload, using the next minor-release Go/Kubernetes/CPython archives. Each run builds fresh scratch stores and repeats the same 36 warm verified waves. Count both ratios independently and report limitations: releases differ but these are not three new software families. We cannot use this phase to replace the frozen primary test or claim fleet deployment results.

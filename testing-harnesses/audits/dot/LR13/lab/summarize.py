@@ -23,6 +23,7 @@ for p in where.glob('*.log'):
             assert row[1:4]==[family,topo,lane]
             cell=tuple(map(int,row[4:]))
         if row[0]=='P95':p95=int(row[1])
+    if topo=='shared' and set(groups)=={'client'}: groups={'all':groups['client']}
     assert set(groups)==({'client','source','dest'} if topo=='split' else {'all'})
     live=groups['client' if topo=='split' else 'all']
     store[family,lane,topo,int(rep),arm]=(cell,p95,live,groups)
@@ -37,7 +38,7 @@ def cols(c,p,l,stats):
     allsum=[sum(v[i] for v in stats.values()) for i in range(10)]
     return [c[-1],p,c[-2],l[0],l[2],l[7],l[9],allsum[0],allsum[2],allsum[7],allsum[9]]
 w=csv.writer(sys.stdout,delimiter='\t',lineterminator='\n')
-w.writerow('family lane topology arm repeats p50_ns p95_ns idle_B client_alloc client_gc client_end_RSS client_peak_RSS combined_alloc combined_gc combined_end_RSS combined_peak_RSS'.split())
+w.writerow('family lane topology arm repeats p50_ns p95_ns idle_B client_alloc client_gc client_end_RSS client_HWM combined_alloc combined_gc combined_end_RSS sum_process_HWM'.split())
 out=csv.writer(sys.stderr,delimiter='\t',lineterminator='\n')
 out.writerow('family lane topology arm reference p50_pct p95_pct client_end_RSS_pct combined_end_RSS_pct client_GC client_GC_reference'.split())
 def pct(a,b):return round((a/b-1)*100,2) if b else 'NA'

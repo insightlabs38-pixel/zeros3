@@ -1,0 +1,26 @@
+File: stock.test
+Build ID: 745a9a95d0cd6c2caedb78dbe33f7a878520530a
+Type: alloc_space
+Time: 2026-12-04 04:22:47 EST
+Showing nodes accounting for 78.03MB, 96.11% of 81.19MB total
+Dropped 94 nodes (cum <= 0.41MB)
+Showing top 18 nodes out of 32
+      flat  flat%   sum%        cum   cum%
+   38.71MB 47.68% 47.68%    41.21MB 50.76%  command-line-arguments.fetchBulkChunks
+   33.59MB 41.38% 89.06%    33.59MB 41.38%  command-line-arguments.getBulkFrame
+    4.54MB  5.59% 94.65%     4.54MB  5.59%  io.copyBuffer
+    0.81MB  1.00% 95.65%     0.81MB  1.00%  encoding/hex.EncodeToString (inline)
+    0.13MB  0.15% 95.80%     0.56MB  0.69%  command-line-arguments.encodeBulkDescriptors
+    0.13MB  0.15% 95.96%     0.94MB  1.16%  net/http.(*Transport).roundTrip
+    0.13MB  0.15% 96.11%     2.38MB  2.93%  command-line-arguments.syncClientConfig.signAndDoBody
+         0     0% 96.11%     4.54MB  5.59%  bufio.(*Writer).ReadFrom
+         0     0% 96.11%     0.94MB  1.16%  command-line-arguments.(*lr13Meter).RoundTrip
+         0     0% 96.11%     0.44MB  0.55%  command-line-arguments.TestLR13Cell
+         0     0% 96.11%     0.44MB  0.54%  command-line-arguments.normalizedSyncDigest
+         0     0% 96.11%    75.75MB 93.30%  command-line-arguments.relayBulkChunks.func1
+         0     0% 96.11%    75.75MB 93.30%  command-line-arguments.runTransferWorkers.func1
+         0     0% 96.11%     0.69MB  0.85%  command-line-arguments.signSigV4Request
+         0     0% 96.11%     1.44MB  1.77%  command-line-arguments.syncClientConfig.signAndDoStream (inline)
+         0     0% 96.11%     0.94MB  1.16%  command-line-arguments.uploadBulkFrame
+         0     0% 96.11%     4.54MB  5.59%  io.Copy (inline)
+         0     0% 96.11%     4.54MB  5.59%  io.CopyBuffer
