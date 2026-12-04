@@ -4,7 +4,7 @@
 DF36 removes most of it (warm 4 KiB range CPU -64%, allocation -90% on dev). On the frozen holdout this held for one
 of the two authority-served families (h-ver -87% CPU) but not the other (h-bin, whose XD delta frames are re-decoded
 on every request), and the signed-panel rule failed as written for a reason traced to run order after the holdout. Ordinary CDC, cold and remote reads were already
-close to their floor on this host. Three Dot correctness/efficiency patches are adopted.
+close to their floor on this host. Four Dot patches are adopted (two MEDIUM correctness fixes), plus a pre-existing data race fixed.
 
 ## What the read path costs (DF35 engine; raw/attribution.txt, raw/screen-dev-incumbent.jsonl)
 - Small signed requests (npmA, 2,489 objects): 150-500 us of in-process CPU each, but the engine handler is only
@@ -16,7 +16,7 @@ close to their floor on this host. Three Dot correctness/efficiency patches are 
 - Remote (20 ms, 200 Mbit/s): sparse 4 KiB reads fetch 1.0-1.1x the bytes asked for, clustered reads 0.5x,
   9 MB whole reads use 7 GETs. DF23's overfetch regressions do not reproduce on DF33-35 formats. Nothing to fix.
 
-## Engine changes (`zeros3.go` sha256 d3a40751..., commit 4d3df7a5)
+## Engine changes (final `zeros3.go` sha256 4d74a3a6..., commits 4d3df7a5 and 575197e0)
 1. Authority reader: the piece buffer is sized to the request, the first piece is not copied again, and the
    request's own record is reused by its context instead of being loaded and parsed twice (`authCtx.topRec`).
 2. Dot MA1-001: digest hex decode without allocation (every internal/history read and manifest-cache miss).
@@ -24,6 +24,8 @@ close to their floor on this host. Three Dot correctness/efficiency patches are 
 3. Dot MA30-001 (MEDIUM): a verified chunk served from the request's last/prefetch cache is refused when the
    asking descriptor declares another length. Dot MA30-002 (MEDIUM): prefetch replacements are charged by net bytes.
 4. Dot MA3-001: persisted locator runs reuse the fingerprint span (exact; only matters above 2^20 records).
+5. Race fix (pre-existing, found by DF36's race lane): `authLoad` read the group log's `last` without its lock
+   while a reload reset it (`agHasGroups`).
 No format, journal, authority, remote-contract or default-policy change.
 
 ## Results (medians; raw/dev-engine-ab.txt, raw/hold-engine-ab.txt, raw/holdout-rules.txt)
@@ -50,10 +52,11 @@ fetch (Duet D10, low value at today's 1.0x sparse overfetch), I5 LZRC decode, I6
 F8-002 (store-copy retention) is untouched and still needs an owner decision.
 
 ## Qualification (raw/qualification.txt)
-Strict root suite PASS on frozen d34588c5: 2,174 tests, 1,930 pass, 244 policy skips, 0 failing, no
-acknowledgement; +6 tests vs DF35, none removed, no PASS->SKIP. Costs refreshed. Targeted race, fuzz (two targets),
-4/4 mutants killed, old-reader check: see raw/qualification.txt. Limits: one 4-vCPU host, in-process client,
-simulated WAN, no real provider, no power loss.
+Final identity 575197e0. Strict root suite PASS: 2,174 tests, 1,930 pass, 244 policy skips, 0 failing, no
+acknowledgement; +6 DF36 tests vs DF35, none removed, no PASS->SKIP; costs and baseline refreshed. Targeted race
+(DF36, Auth, Rep, DF19/21/22/23/29/35, Loc): 430 tests, 0 failing. Fuzz: two targets, 105-319 k execs. Mutants 4/4.
+Reproducible standard-library build; the DF35 binary deep-verifies DF36 stores. Authority gate not run (no selection
+or publication change). Limits: one 4-vCPU host, in-process client, simulated WAN, no real provider, no power loss.
 
 ## Handoff to DF37
 Measured cost calibration: CDC warm range ~15-20 us; authority range ~40-50 us (pin/delta), ~280 us (XD frames);

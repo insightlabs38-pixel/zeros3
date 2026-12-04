@@ -1,0 +1,31 @@
+# DF36 qualification (final identity: git 575197e0, zeros3.go sha256 4d74a3a637405283df50d35a995f2cc647658072147daf7bf40fba6329de1a5c)
+
+## Root suite (Q1 canonical runner)
+Q_UPDATE_COSTS=1 Q_OUT=testing-harnesses/deep-frontier/DF36/raw/qual T1_TIMEOUT=40m scripts/validate.sh root-qualify
+-> PASS (486 s). t1run normal (full, strict): 2174 selected, 2174 fresh, 1930 pass, 244 policy skips, 0 unexpected
+   skips, 0 failing. run=20261204T184233Z-2819a50fac08 identity=f81f94d56fa2e78dc6110149
+   test_binary=a564d9ece3b442c25fb3e38a59e1ce8e567dc8f2e2d3bb7d42c878ae8ad8aaec
+   production_binary=d5efbcbbf127fcf1ca6dc490a0b5f2501922e179dfab971269811becdf4ad316
+   No acknowledgement file used. vs DF35 baseline: +6 (TestDF36AuthRangeReader, TestDF36DecodeHexSHA256Parity,
+   TestDF36PrefetchChargesResidentBytes, TestDF36RepCachedHitLength, FuzzDF36AuthRange, FuzzDF36DecodeHexSHA256
+   seed runs), 0 removed, 0 PASS->SKIP. Costs refreshed from this run (z4/t1/costs-normal.json + .meta.json);
+   summary.tsv copied to z4/t1/baseline-normal.tsv in the close commit.
+   An earlier strict PASS on d34588c5 (2174/1930/244, run 20261204T175908Z-57f4341fbbb7) was superseded by the fix below.
+
+## Targeted race (T1 runner)
+cd testing-harnesses && go run ./harness/t1run -mode race -run '^(TestDF36|TestAuth|TestRep|TestDF21|TestLoc|TestDF29|TestDF22|TestDF23|TestDF19|TestDF35|FuzzDF36)' -test-timeout 30m ...
+-> final 575197e0: 430 selected, 390 pass, 40 policy skips, 0 failing (run 20261204T185044Z-ced04680bdfc,
+   test_binary a9c914c3...). raw/race/race.tsv, t1-race.json.gz.
+-> pre-fix d34588c5: TestAuthorityMixedLifecycle FAIL (data race: authLoad read s.auth.ag.last without the log lock
+   while AuthorityRevertAll/agReload reset it). Same failure on the DF35 engine (raw/race-aml-df35-engine.log):
+   pre-existing, first seen because no earlier batch ran this test under race. Fixed (agHasGroups under RLock);
+   receipts raw/race/race-prefix-d34588c5.tsv, t1-race-prefix-d34588c5.json.gz.
+
+## Fuzz (30 s windows, final engine)
+FuzzDF36DecodeHexSHA256 319,212 execs; FuzzDF36AuthRange 105,561 execs; no failures (earlier windows: raw/fuzz.txt).
+## Mutants: revert MA30-001, MA30-002, piece-buffer sizing, any-SHA record reuse -> each fails a DF36 test (4/4).
+## Build: CGO_ENABLED=0 go build -trimpath zeros3.go twice -> identical db121910...; no non-standard imports; gofmt,
+   vet, both source maps (validate.sh fast PASS).
+## Old reader: DF35 binary (fc57e7b) `verify -deep` OK on 4 stores written and maintained by DF36 (h-src, h-ver; opt, cold).
+## Authority gate: not run. No authority selection or publication change (the fix is a read-side lock).
+## Not run: full race, authority-race, lab multi-lane (not required: no format, publication or selection change).

@@ -66,3 +66,18 @@
     touches the cold/remote CDC range path except the faster digest decode.
   - h-bin-opt attribution (raw/attribution.txt): handed off as IDEAS I0 rather than built after the holdout.
 - `d34588c5` sources frozen (engine d3a40751..., DF36 tests 81a111bd...). Fuzz receipts raw/fuzz.txt.
+- Race lane on d34588c5 found a pre-existing data race (authLoad read of `s.auth.ag.last` without the log lock;
+  reproduced on the DF35 engine). Fixed in `575197e0` (`agHasGroups`); root-qualify and race rerun for the new identity.
+- Final gates on 575197e0: strict root suite PASS (2,174 / 1,930 pass / 244 policy skips / 0 failing, no ack), race
+  430 / 390 / 40 / 0, fuzz x2, mutants 4/4, reproducible stdlib build, DF35 binary verifies DF36 stores.
+- Close: audit/dot e00c7d41 and audit/df-f7-f14 4e8644d3 unchanged since the start; main 2ac9cab unchanged.
+
+## Handoff (DF37)
+- Read cost calibration (4 vCPU, warm, engine only): CDC range 15-20 us; authority pin/delta range 40-50 us;
+  authority XD-frame range ~280 us (frame re-decode, IDEAS I0); cold whole 11-22 ms CPU per MB (LZRC); hot whole
+  2-4 ms per MB. Remote 20 ms/200 Mbit: sparse range ~1 RTT, ~1.0x bytes; history ranges 2.6x bytes.
+- Cache/memory interfaces unchanged: chunk cache, manifest cache (30 s revalidation), request-local authority
+  pieces (authPieceCacheBytes) and frames (16 + authServedFrameBytes). A shared frame cache (I0) needs a store-wide
+  budget and must never serve as publication or durability proof.
+- No index format or placement-generation change; maintenance interference not measured beyond the existing
+  lifecycle tests.
