@@ -1,0 +1,25 @@
+=== RUN   TestMA33CopyExact
+--- PASS: TestMA33CopyExact (0.12s)
+=== RUN   TestMA33RefillExact
+--- PASS: TestMA33RefillExact (0.00s)
+=== RUN   TestMA33ArchivesExact
+=== RUN   TestMA33ArchivesExact/stored
+    ma33_test.go:294: MA33EXACT compressed=fe766ccd570c3901699e52ed963322d11aa07cc44961ae8ef37e4e7e7ec95198 plaintext=1494d93ea639bdea109bf986dd43995cb83e53a6e24c52c87366eaf86365861a blocks=3
+=== RUN   TestMA33ArchivesExact/fixed
+    ma33_test.go:294: MA33EXACT compressed=151942ce6b1f93d3ec55329e55406153b5b9544aff7465988828c65c239e6ab8 plaintext=3d8a34a36aa0ceb10386e6c3193458c67ee5adc448e96258b93a8910495b92f8 blocks=2
+=== RUN   TestMA33ArchivesExact/rle
+    ma33_test.go:294: MA33EXACT compressed=2546cc6be38578b6a66fea0e1ea3bd089082b69c63367ce98be058e475d2a6f4 plaintext=aaf05d2d304ac814a30bda351adb768a0c46e1a1f2edf734eb34d73230d381e9 blocks=2
+=== RUN   TestMA33ArchivesExact/text
+    ma33_test.go:294: MA33EXACT compressed=b04269b466dc9973e62f7edc3dd4e23865e1f7eb8305995616510ff5bb1716dd plaintext=097cd2061b235ae5017865779b9c206a2226ac35dd98d0b079f51d2c3ac13182 blocks=2
+=== RUN   TestMA33ArchivesExact/multi
+    ma33_test.go:294: MA33EXACT compressed=e2712c1c6a631b1ea0ca3768a3cebcb45f159dad7733dc10e798508cb8b35198 plaintext=b656df8b8e213224032518f272e8790e98a2d8f3ebf3b29fea83d6eb97322743 blocks=40
+=== RUN   TestMA33ArchivesExact/lua
+    ma33_test.go:294: MA33EXACT compressed=9fbf5e28ef86c69858f6d3d34eccc32e911c1a28b4120ff3e84aaa70cfbf1e30 plaintext=1a8b517ca175395e17808babc8cdd00c303f0eeb4ac888f642489cba6a7e2371 blocks=10
+--- PASS: TestMA33ArchivesExact (0.47s)
+    --- PASS: TestMA33ArchivesExact/stored (0.01s)
+    --- PASS: TestMA33ArchivesExact/fixed (0.00s)
+    --- PASS: TestMA33ArchivesExact/rle (0.01s)
+    --- PASS: TestMA33ArchivesExact/text (0.01s)
+    --- PASS: TestMA33ArchivesExact/multi (0.06s)
+    --- PASS: TestMA33ArchivesExact/lua (0.34s)
+PASS

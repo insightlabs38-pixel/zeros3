@@ -1,0 +1,18 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA33Archive/stream/stored         	   11722	     12195 ns/op	8060.70 MB/s	   99128 B/op	      14 allocs/op
+BenchmarkMA33Archive/memory/stored         	    9177	     15941 ns/op	6166.90 MB/s	  173392 B/op	       6 allocs/op
+BenchmarkMA33Archive/stream/fixed          	   20658	      6964 ns/op	   3.30 MB/s	   98920 B/op	       9 allocs/op
+BenchmarkMA33Archive/memory/fixed          	  293850	       659.4 ns/op	  34.88 MB/s	     896 B/op	      11 allocs/op
+BenchmarkMA33Archive/stream/rle            	    2619	     80302 ns/op	1632.23 MB/s	  102712 B/op	      16 allocs/op
+BenchmarkMA33Archive/memory/rle            	    1354	     91102 ns/op	1438.74 MB/s	  527104 B/op	      40 allocs/op
+BenchmarkMA33Archive/stream/text           	    7114	     25297 ns/op	3201.90 MB/s	  103032 B/op	      19 allocs/op
+BenchmarkMA33Archive/memory/text           	    3139	     52240 ns/op	1550.52 MB/s	  393104 B/op	      44 allocs/op
+BenchmarkMA33Archive/stream/multi          	     152	    881086 ns/op	  92.98 MB/s	  119904 B/op	     203 allocs/op
+BenchmarkMA33Archive/memory/multi          	     200	    685792 ns/op	 119.45 MB/s	 1417808 B/op	     429 allocs/op
+BenchmarkMA33Archive/stream/curl           	       2	  75604542 ns/op	 317.75 MB/s	  302328 B/op	    1182 allocs/op
+BenchmarkMA33Archive/memory/curl           	       2	  97357542 ns/op	 246.75 MB/s	165122560 B/op	    3389 allocs/op
+BenchmarkMA33Archive/stream/lua            	      20	   7175265 ns/op	 194.09 MB/s	  120072 B/op	     105 allocs/op
+BenchmarkMA33Archive/memory/lua            	      22	   8437260 ns/op	 165.06 MB/s	10042192 B/op	     314 allocs/op
+PASS

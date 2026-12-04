@@ -1,0 +1,55 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -65246,6 +65246,9 @@
+ 		if sym > 285 || sym == 256 || sym >= len(le.len) || le.len[sym] == 0 {
+ 			return fmt.Errorf("%w: token symbol %d has no code", repDFErrInvalidIR, sym)
+ 		}
++		if sym >= 257 && repDFFusedMatch(bw, t, sym, le, de) {
++			continue
++		}
+ 		bw.put(uint32(le.code[sym]), uint(le.len[sym]))
+ 		if sym < 256 {
+ 			continue
+@@ -65266,6 +65269,32 @@
+ 	return nil
+ }
+ 
++// repDFFusedMatch joins the four fields only when there can be no flush
++// inside this token. The caller checked the literal/length symbol already;
++// invalid or unusual supplied fields fall through to the original path.
++func repDFFusedMatch(w *repDFbitWriter, t repDFToken, sym int, le, de *repDFencoder) bool {
++	if len(w.buf) >= repDFflushAt-6 {
++		return false
++	}
++	d := t.DistCode()
++	if d > 29 || d >= len(de.len) || de.len[d] == 0 {
++		return false
++	}
++	lWidth, dWidth := uint(repDFlenExtra[sym-257]), uint(repDFdistExtr[d])
++	lExtra, dExtra := uint64(t.LenExtra()), uint64(t.DistExtra())
++	if lExtra >= 1<<lWidth || dExtra >= 1<<dWidth {
++		return false
++	}
++	width := uint(le.len[sym])
++	word := uint64(le.code[sym]) | lExtra<<width
++	width += lWidth
++	word |= uint64(de.code[d]) << width
++	width += uint(de.len[d])
++	word |= dExtra << width
++	w.putWord(word, width+dWidth)
++	return true
++}
++
+ // Port source: zeros3-z3/deflate/stats.go
+ // Stats are structural counters of a parsed stream, for sizing later IR work.
+ type repDFStats struct {
+@@ -65782,6 +65811,9 @@
+ 	if sym > 285 || sym == 256 || sym >= len(le.len) || le.len[sym] == 0 {
+ 		return fmt.Errorf("%w: token symbol %d has no code", repDFErrInvalidIR, sym)
+ 	}
++	if sym >= 257 && repDFFusedMatch(s.bw, t, sym, le, de) {
++		return s.bw.err
++	}
+ 	s.bw.put(uint32(le.code[sym]), uint(le.len[sym]))
+ 	if sym >= 256 {
+ 		s.bw.put(t.LenExtra(), uint(repDFlenExtra[sym-257]))

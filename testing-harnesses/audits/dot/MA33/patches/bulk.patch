@@ -1,0 +1,20 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -64315,6 +64315,17 @@
+ 
+ // Port source: zeros3-z3/deflate/bits.go
+ func (b *repDFbitReader) fill() {
++	// Only load within the current buffer. Preserve the exact eager
++	// refill and unread suffix, including streaming reader call order.
++	if b.nacc < 16 && len(b.data)-b.pos >= 8 {
++		k := (64 - b.nacc) / 8
++		raw := binary.LittleEndian.Uint64(b.data[b.pos:])
++		raw &= ^uint64(0) >> (64 - 8*k)
++		b.acc |= raw << b.nacc
++		b.pos += int(k)
++		b.nacc += 8 * k
++		return
++	}
+ 	for b.nacc <= 56 {
+ 		if b.pos >= len(b.data) {
+ 			if b.src == nil || !b.refill() {

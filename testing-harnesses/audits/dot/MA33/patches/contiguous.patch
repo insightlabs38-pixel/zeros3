@@ -1,0 +1,26 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -65104,8 +65104,21 @@
+ 	if d >= length {
+ 		return append(plain, plain[from:from+length]...)
+ 	}
+-	for i := 0; i < length; i++ {
+-		plain = append(plain, plain[from+i])
++	if length < 16 {
++		for i := 0; i < length; i++ {
++			plain = append(plain, plain[from+i])
++		}
++		return plain
++	}
++	start := len(plain)
++	// The already-admitted distance and length bound the seed and
++	// extension. Doubling the filled prefix preserves LZ overlap.
++	plain = slices.Grow(plain, length)
++	plain = plain[:start+length]
++	out := plain[start:]
++	n := copy(out, plain[from:start])
++	for n < length {
++		n += copy(out[n:], out[:n])
+ 	}
+ 	return plain
+ }

@@ -1,0 +1,46 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -65401,9 +65401,40 @@
+ // Copy appends length bytes taken d bytes back (overlap allowed). d must not
+ // exceed Len() or the ring size.
+ func (w *repDFWindow) Copy(d, length int) {
+-	for i := 0; i < length; i++ {
+-		w.buf[w.n&w.mask] = w.buf[(w.n-int64(d))&w.mask]
+-		w.n++
++	// Tiny matches are cheaper without constructing copy spans.
++	if length < 16 || d <= 0 || d > len(w.buf) {
++		n := w.n
++		for i := 0; i < length; i++ {
++			w.buf[n&w.mask] = w.buf[(n-int64(d))&w.mask]
++			n++
++		}
++		w.n = n
++		return
++	}
++	if d == len(w.buf) {
++		// Source and destination occupy exactly the same ring coordinates.
++		w.n += int64(length)
++		return
++	}
++	for length > 0 {
++		dst := int(w.n & w.mask)
++		src := int((w.n - int64(d)) & w.mask)
++		n := min(length, len(w.buf)-dst)
++		p := w.buf[dst : dst+n]
++		// Seed the period from the preceding dictionary. If it wraps,
++		// the low source fragment ends at or before dst because its
++		// total seed length is at most d. Copy never overwrites it.
++		seed := min(d, n)
++		k := copy(p[:seed], w.buf[src:])
++		if k < seed {
++			copy(p[k:seed], w.buf[:seed-k])
++		}
++		// Bytes just constructed are the same period, even for d == 1.
++		for m := seed; m < n; {
++			m += copy(p[m:], p[:m])
++		}
++		length -= n
++		w.n += int64(n)
+ 	}
+ }
+ 

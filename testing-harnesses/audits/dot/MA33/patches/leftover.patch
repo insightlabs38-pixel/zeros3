@@ -1,0 +1,26 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -64391,13 +64391,19 @@
+ // Port source: zeros3-z3/deflate/bits.go
+ // leftover returns the whole bytes read ahead but not consumed.
+ func (b *repDFbitReader) leftover() []byte {
+-	var out []byte
+-	for b.nacc >= 8 {
+-		out = append(out, byte(b.acc))
++	n := int(b.nacc / 8)
++	m := len(b.data) - b.pos
++	if n+m == 0 {
++		return nil
++	}
++	out := make([]byte, n+m)
++	for i := range n {
++		out[i] = byte(b.acc)
+ 		b.acc >>= 8
+ 		b.nacc -= 8
+ 	}
+-	return append(out, b.data[b.pos:]...)
++	copy(out[n:], b.data[b.pos:])
++	return out
+ }
+ 
+ // Port source: zeros3-z3/deflate/bits.go
