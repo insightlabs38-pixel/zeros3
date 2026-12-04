@@ -1,0 +1,29 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -36613,15 +36613,23 @@
+ 			c.deadStored += int64(e.stored)
+ 			continue
+ 		}
+-		other := false
++		other, firstTarget := false, false
++		haveTarget := false
+ 		for _, loc := range st.appendLocs(locs[:0], e.sha) {
+-			if loc.tier == w.t && loc.pack != idx {
++			if loc.tier != w.t {
++				continue
++			}
++			if !haveTarget {
++				firstTarget = loc.pack == idx
++				haveTarget = true
++			}
++			if loc.pack != idx {
+ 				other = true
+ 			}
+ 		}
+ 		_, isLoose := loose[e.sha]
+ 		switch {
+-		case w.t == p.tier && st.designated(e.sha, idx):
++		case w.t == p.tier && firstTarget:
+ 			c.keep++
+ 			c.keepStored += int64(e.stored)
+ 			c.keepLogical += int64(e.logical)

@@ -1,0 +1,8 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA19/policy-8-4         	 1564136	        53.29 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA19/policy-build-8-4   	   29421	      2690 ns/op	    7488 B/op	      20 allocs/op
+BenchmarkMA19/policy-4096-4      	    4994	     17209 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA19/policy-build-4096-4         	      60	   1341025 ns/op	 3046729 B/op	      60 allocs/op
+PASS

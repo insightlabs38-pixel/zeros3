@@ -1,0 +1,67 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -36263,7 +36263,14 @@
+ }
+ 
+ // tierResolver maps one root (scope, bucket, key) to its requested tier.
+-type tierResolver struct{ rules [numScopes][]resolvedRule }
++type tierResolver struct {
++	rules   [numScopes][]resolvedRule
++	indexed *tierResolverIndex // nil for small policies
++}
++type tierResolverIndex struct {
++	defaultTier [numScopes]tier
++	scopes      [numScopes]map[string][]resolvedRule
++}
+ 
+ func (p tierPolicy) resolver() tierResolver {
+ 	var rs tierResolver
+@@ -36279,6 +36286,33 @@
+ 		}
+ 		rs.rules[sc] = append(rs.rules[sc], resolvedRule{r.Bucket, r.Prefix, rank, t})
+ 	}
++	if len(p.rules) > 16 {
++		index := &tierResolverIndex{defaultTier: builtinScopeTiers}
++		for sc, group := range rs.rules {
++			if len(group) <= 8 {
++				continue
++			}
++			by := make(map[string][]resolvedRule)
++			hasDefault := false
++			for _, r := range group {
++				if r.bucket == "" {
++					if !hasDefault {
++						index.defaultTier[sc] = r.t
++						hasDefault = true
++					}
++					continue
++				}
++				by[r.bucket] = append(by[r.bucket], r)
++			}
++			for bucket, rules := range by {
++				slices.SortStableFunc(rules, func(a, b resolvedRule) int { return cmp.Compare(len(b.prefix), len(a.prefix)) })
++				by[bucket] = rules
++			}
++			index.scopes[sc] = by
++			rs.rules[sc] = nil
++		}
++		rs.indexed = index
++	}
+ 	return rs
+ }
+ 
+@@ -36286,6 +36320,14 @@
+ // matching rules cannot share a rank (that would be one selector), so the
+ // choice is deterministic.
+ func (rs tierResolver) resolve(scope rootScope, bucket, key string) tier {
++	if rs.indexed != nil && rs.indexed.scopes[scope] != nil {
++		for _, r := range rs.indexed.scopes[scope][bucket] {
++			if strings.HasPrefix(key, r.prefix) {
++				return r.t
++			}
++		}
++		return rs.indexed.defaultTier[scope]
++	}
+ 	best, bestRank := builtinScopeTiers[scope], [2]int{-1, -1}
+ 	for _, r := range rs.rules[scope] {
+ 		if (r.bucket == "" || r.bucket == bucket && strings.HasPrefix(key, r.prefix)) && (r.rank[0] > bestRank[0] || r.rank[0] == bestRank[0] && r.rank[1] > bestRank[1]) {

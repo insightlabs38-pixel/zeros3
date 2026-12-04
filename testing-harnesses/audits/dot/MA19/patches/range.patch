@@ -1,0 +1,21 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -37763,6 +37763,18 @@
+ 
+ // checkContentRange accepts exactly "bytes off-(off+n-1)/size".
+ func checkContentRange(h string, off, n, size int64) error {
++	// Canonical successful response needs neither scanning nor formatting
++	// interfaces. Everything else follows the existing diagnostic path.
++	var buf [80]byte
++	want := append(buf[:0], "bytes "...)
++	want = strconv.AppendInt(want, off, 10)
++	want = append(want, '-')
++	want = strconv.AppendInt(want, off+n-1, 10)
++	want = append(want, '/')
++	want = strconv.AppendInt(want, size, 10)
++	if h == string(want) {
++		return nil
++	}
+ 	var a, b, total int64
+ 	if _, err := fmt.Sscanf(h, "bytes %d-%d/%d", &a, &b, &total); err != nil || h != fmt.Sprintf("bytes %d-%d/%d", a, b, total) {
+ 		return fmt.Errorf("malformed Content-Range %q", h)

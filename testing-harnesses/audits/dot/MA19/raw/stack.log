@@ -1,0 +1,113 @@
+=== RUN   TestDF22RemoteOffloadReadRecallCollect
+    zeros3_df22_remote_test.go:148: offload: {DryRun:false KeptMetadata:1 Packs:16 Objects:10 Bundles:4 PackBytes:16925259 ObjectBytes:16926409 VerifyBytes:16926409 StubBytes:131072 PendingPacks:0 PendingBytes:0 Remote:{Gets:26 GetBytes:18080684 Puts:10 PutBytes:16926409 Heads:10 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:0.7586663762045646 LinkMBps:809.867086941152 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0}}
+--- PASS: TestDF22RemoteOffloadReadRecallCollect (1.01s)
+=== RUN   TestDF22RemoteRetireThroughGC
+    zeros3_df22_remote_test.go:480: gc: {Applied:true RecordGroups:<nil> CurrentRootCount:0 HistoricalRootCount:0 MultipartRootCount:0 SnapshotRootCount:0 LiveSetOK:true Issues:[] Damage: ChunksScanned:0 ChunksReachable:0 ChunksUnreachable:0 ManifestsScanned:0 ManifestsUnreachable:0 RepresentationOrphanRoots:0 RepresentationRootsDeleted:0 AuthorityOrphanBodies:0 AuthorityBodiesDeleted:0 ReachablePayloadBytes:0 ReclaimablePayloadBytes:0 ReclaimableDiskBytes:8717505 PackSummary:{PackCount:9 PackedChunkCount:143 PackFileBytes:8717505 PackedLiveManifestRecords:0 OpenSegments:0 OpenSegmentBytes:0 OpenSegmentRecords:0 PackedRawRecords:143 PackedCompressedRecs:0 PackedLogicalBytes:8703057 PackedStoredBytes:8703057 PackCompressionSaved:0 PackCompressionRatio:1 PackedLiveChunkCount:0 PackedLiveBytes:0 PackedLiveLogicalBytes:0 PackedDeadChunkCount:143 PackedDeadBytes:8703057 PacksFullyDead:9 PacksPartiallyDead:0 PackUtilization:0 PackWholeReclaimBytes:8717505 PackRepackReclaimBytes:0} ChunksDeleted:0 ManifestsDeleted:0 PacksDeleted:9 BytesDeleted:8717505}
+--- PASS: TestDF22RemoteRetireThroughGC (0.24s)
+=== RUN   TestDF22RemoteMultipartAndCredentials
+--- PASS: TestDF22RemoteMultipartAndCredentials (0.45s)
+=== RUN   TestDF23NativeRemoteSpans
+    zeros3_df23_codec_test.go:369: LZRC 4 KiB range: 26112 remote bytes per read
+--- PASS: TestDF23NativeRemoteSpans (1.66s)
+=== RUN   TestDF23RemoteSpanRaw
+    zeros3_df23_test.go:119: 4 KiB range: 28672 remote bytes per read with the read index, 88064 without
+--- PASS: TestDF23RemoteSpanRaw (0.19s)
+=== RUN   TestDF23RemoteSpanBlocked
+    zeros3_df23_test.go:208: blocked 4 KiB range: 25600 remote bytes per read
+--- PASS: TestDF23RemoteSpanBlocked (0.36s)
+=== RUN   TestDF23RebalanceRecodeOffload
+    zeros3_df23_test.go:336: recoded 3 packs, wrote 1587513 bytes for 4608000 misplaced logical; offloaded 1 packs in 1 objects
+--- PASS: TestDF23RebalanceRecodeOffload (1.92s)
+=== RUN   TestDF23DiskCacheRestart
+    zeros3_df23_test.go:503: cold: 7 GETs, 2420790 bytes; warm restart: 149 disk hits, 0 GETs
+--- PASS: TestDF23DiskCacheRestart (0.18s)
+=== RUN   TestDF23DiskCacheEviction
+--- PASS: TestDF23DiskCacheEviction (0.19s)
+=== RUN   TestDF31OnlinePlacementLifecycle
+    zeros3_df31_linux_test.go:220: fixture: 3 hot packs
+    zeros3_df31_linux_test.go:248: 4 passes, 3 packs placed, 3 offloaded; 4930 reads, 57 writes; cold local 0, stubs 3
+    zeros3_df31_linux_test.go:293: after delete: 1 of 3 remote objects deleted, 1 uploaded, 3 left (3 referenced, 3 stubs)
+--- PASS: TestDF31OnlinePlacementLifecycle (0.56s)
+=== RUN   TestDF31SharedOpenerDefersStubs
+--- PASS: TestDF31SharedOpenerDefersStubs (0.10s)
+=== RUN   TestDF31RemoteCompaction
+    zeros3_df31_linux_test.go:473: bundles 4; compacted 4 member packs; 10 -> 6 remote objects (6 deleted); referenced 6
+--- PASS: TestDF31RemoteCompaction (0.57s)
+=== RUN   TestTierPolicy_RuleResolution
+=== RUN   TestTierPolicy_RuleResolution/built-in_defaults
+=== RUN   TestTierPolicy_RuleResolution/scope-wide_override
+=== RUN   TestTierPolicy_RuleResolution/bucket-wide_beats_scope-wide
+=== RUN   TestTierPolicy_RuleResolution/short_and_longer_prefix
+=== RUN   TestTierPolicy_RuleResolution/prefix_beats_bucket-wide_beats_scope-wide
+=== RUN   TestTierPolicy_RuleResolution/same_prefix_in_different_scopes
+=== RUN   TestTierPolicy_RuleResolution/deleted_bucket_history
+--- PASS: TestTierPolicy_RuleResolution (0.00s)
+    --- PASS: TestTierPolicy_RuleResolution/built-in_defaults (0.00s)
+    --- PASS: TestTierPolicy_RuleResolution/scope-wide_override (0.00s)
+    --- PASS: TestTierPolicy_RuleResolution/bucket-wide_beats_scope-wide (0.00s)
+    --- PASS: TestTierPolicy_RuleResolution/short_and_longer_prefix (0.00s)
+    --- PASS: TestTierPolicy_RuleResolution/prefix_beats_bucket-wide_beats_scope-wide (0.00s)
+    --- PASS: TestTierPolicy_RuleResolution/same_prefix_in_different_scopes (0.00s)
+    --- PASS: TestTierPolicy_RuleResolution/deleted_bucket_history (0.00s)
+=== RUN   TestTierPolicy_Persistence
+--- PASS: TestTierPolicy_Persistence (0.00s)
+=== RUN   TestTierPolicy_MalformedFileOnlyBlocksAdministration
+=== RUN   TestTierPolicy_MalformedFileOnlyBlocksAdministration/garbage
+=== RUN   TestTierPolicy_MalformedFileOnlyBlocksAdministration/unknown_field
+=== RUN   TestTierPolicy_MalformedFileOnlyBlocksAdministration/wrong_version
+=== RUN   TestTierPolicy_MalformedFileOnlyBlocksAdministration/duplicate
+=== RUN   TestTierPolicy_MalformedFileOnlyBlocksAdministration/bad_tier
+=== RUN   TestTierPolicy_MalformedFileOnlyBlocksAdministration/truncated
+=== RUN   TestTierPolicy_MalformedFileOnlyBlocksAdministration/trailing_data
+--- PASS: TestTierPolicy_MalformedFileOnlyBlocksAdministration (0.36s)
+    --- PASS: TestTierPolicy_MalformedFileOnlyBlocksAdministration/garbage (0.03s)
+    --- PASS: TestTierPolicy_MalformedFileOnlyBlocksAdministration/unknown_field (0.03s)
+    --- PASS: TestTierPolicy_MalformedFileOnlyBlocksAdministration/wrong_version (0.12s)
+    --- PASS: TestTierPolicy_MalformedFileOnlyBlocksAdministration/duplicate (0.08s)
+    --- PASS: TestTierPolicy_MalformedFileOnlyBlocksAdministration/bad_tier (0.04s)
+    --- PASS: TestTierPolicy_MalformedFileOnlyBlocksAdministration/truncated (0.03s)
+    --- PASS: TestTierPolicy_MalformedFileOnlyBlocksAdministration/trailing_data (0.03s)
+=== RUN   TestTierPolicy_MutationNeedsExclusiveStore
+--- PASS: TestTierPolicy_MutationNeedsExclusiveStore (0.02s)
+=== RUN   TestTierPolicy_HottestReferenceWins
+=== RUN   TestTierPolicy_HottestReferenceWins/current+history:_shared_hot,_history-only_cold
+=== RUN   TestTierPolicy_HottestReferenceWins/history+snapshot:_shared_warm
+=== RUN   TestTierPolicy_HottestReferenceWins/current_cold_by_prefix_+_snapshot_warm:_shared_warm
+=== RUN   TestTierPolicy_HottestReferenceWins/multipart+history:_shared_hot
+--- PASS: TestTierPolicy_HottestReferenceWins (0.09s)
+    --- PASS: TestTierPolicy_HottestReferenceWins/current+history:_shared_hot,_history-only_cold (0.02s)
+    --- PASS: TestTierPolicy_HottestReferenceWins/history+snapshot:_shared_warm (0.02s)
+    --- PASS: TestTierPolicy_HottestReferenceWins/current_cold_by_prefix_+_snapshot_warm:_shared_warm (0.02s)
+    --- PASS: TestTierPolicy_HottestReferenceWins/multipart+history:_shared_hot (0.02s)
+=== RUN   TestTierPolicy_DeletedBucketHistoryKeepsPolicy
+--- PASS: TestTierPolicy_DeletedBucketHistoryKeepsPolicy (0.02s)
+=== RUN   TestTierRebalance_DryRunThenApplyOnLooseChunks
+--- PASS: TestTierRebalance_DryRunThenApplyOnLooseChunks (0.07s)
+=== RUN   TestTierRebalance_WholePackMoveKeepsBytes
+--- PASS: TestTierRebalance_WholePackMoveKeepsBytes (0.04s)
+=== RUN   TestTierRebalance_MixedPacksAreRewritten
+--- PASS: TestTierRebalance_MixedPacksAreRewritten (0.11s)
+=== RUN   TestTierRebalance_MinMisplacedDefersCostlyRewrites
+--- PASS: TestTierRebalance_MinMisplacedDefersCostlyRewrites (0.09s)
+=== RUN   TestTierRebalance_DriftAndDuplicatesConverge
+--- PASS: TestTierRebalance_DriftAndDuplicatesConverge (0.10s)
+=== RUN   TestTierRebalance_HistoryPruneChangesTargets
+--- PASS: TestTierRebalance_HistoryPruneChangesTargets (0.07s)
+=== RUN   TestTierRebalance_WholeMoveCrashConverges
+=== RUN   TestTierRebalance_WholeMoveCrashConverges/move-validated
+=== RUN   TestTierRebalance_WholeMoveCrashConverges/move-after-rename
+=== RUN   TestTierRebalance_WholeMoveCrashConverges/move-before-delete
+=== RUN   TestTierRebalance_WholeMoveCrashConverges/move-after-delete
+--- PASS: TestTierRebalance_WholeMoveCrashConverges (0.17s)
+    --- PASS: TestTierRebalance_WholeMoveCrashConverges/move-validated (0.05s)
+    --- PASS: TestTierRebalance_WholeMoveCrashConverges/move-after-rename (0.04s)
+    --- PASS: TestTierRebalance_WholeMoveCrashConverges/move-before-delete (0.04s)
+    --- PASS: TestTierRebalance_WholeMoveCrashConverges/move-after-delete (0.04s)
+=== RUN   TestTierRebalance_MultipartRootsStaySafe
+--- PASS: TestTierRebalance_MultipartRootsStaySafe (0.04s)
+=== RUN   TestTierRebalance_SharedCheckpointBlocksStayHot
+--- PASS: TestTierRebalance_SharedCheckpointBlocksStayHot (0.03s)
+=== RUN   TestTierRebalance_CLI
+--- PASS: TestTierRebalance_CLI (11.13s)
+PASS
+ok  	zeros3	19.793s

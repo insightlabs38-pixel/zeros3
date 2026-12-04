@@ -1,0 +1,32 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -38071,17 +38071,23 @@
+ 		for hi < len(owned) && owned[hi] == owned[hi-1]+1 && int64(hi-lo) < maxPages {
+ 			hi++
+ 		}
+-		run := make([]*remotePage, 0, hi-lo)
+-		dst := make([][]byte, 0, hi-lo)
+-		for _, idx := range owned[lo:hi] {
+-			p := pages[idx-first]
+-			start := idx * remotePageBytes
++		pos := int(owned[lo] - first)
++		run := pages[pos : pos+hi-lo]
++		for _, p := range run {
++			start := p.k.idx * remotePageBytes
+ 			p.data = make([]byte, min(remotePageBytes, size-start))
+-			run, dst = append(run, p), append(dst, p.data)
+ 		}
+ 		wg.Add(1)
+ 		go func() {
+ 			defer wg.Done()
++			var small [16][]byte
++			dst := small[:0]
++			if len(run) > len(small) {
++				dst = make([][]byte, 0, len(run))
++			}
++			for _, p := range run {
++				dst = append(dst, p.data)
++			}
+ 			done := 0 // pages are published as they arrive, so a reader need not wait for the whole GET
+ 			err := r.getInto(context.Background(), key, size, run[0].k.idx*remotePageBytes, dst, func(i int) {
+ 				if name != "" {

@@ -1,0 +1,19 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA19/policy-8-4         	 1000000	        79.11 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA19/policy-build-8-4   	   17241	      4893 ns/op	    7488 B/op	      20 allocs/op
+BenchmarkMA19/policy-4096-4      	    3319	     19980 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA19/policy-build-4096-4         	      30	   2134431 ns/op	 3046727 B/op	      60 allocs/op
+BenchmarkMA19/classify-128-4              	     702	    116871 ns/op	  280913 B/op	      20 allocs/op
+BenchmarkMA19/targets-1024-4              	     908	     74841 ns/op	    1376 B/op	       9 allocs/op
+BenchmarkMA19/classify-4096-4             	      19	   4088987 ns/op	  820589 B/op	      34 allocs/op
+BenchmarkMA19/targets-32768-4             	      12	   5361452 ns/op	    1376 B/op	       9 allocs/op
+BenchmarkMA19/range-4                     	   51834	      1407 ns/op	     176 B/op	      11 allocs/op
+BenchmarkMA19/url-4                       	  327753	       216.2 ns/op	     336 B/op	       4 allocs/op
+BenchmarkMA19/cache-hit-4-4               	  601489	       116.5 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA19/fill-4-4                    	    1190	     48645 ns/op	   74432 B/op	     124 allocs/op
+BenchmarkMA19/cache-hit-128-4             	   17854	      3686 ns/op	    1152 B/op	       1 allocs/op
+BenchmarkMA19/fill-128-4                  	     140	    447921 ns/op	 2161029 B/op	     517 allocs/op
+BenchmarkMA19/retry-24-4                  	       2	  35189158 ns/op	  761228 B/op	     267 allocs/op
+PASS

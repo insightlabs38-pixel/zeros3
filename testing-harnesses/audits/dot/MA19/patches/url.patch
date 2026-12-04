@@ -1,0 +1,18 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -37658,11 +37658,12 @@
+ func (r *remoteStore) fullKey(key string) string { return r.keyRoot() + key }
+ 
+ func (r *remoteStore) objectURL(key, query string) string {
+-	u := strings.TrimRight(r.cfg.Endpoint, "/") + "/" + r.cfg.Bucket + "/" + r.fullKey(key)
++	endpoint := strings.TrimRight(r.cfg.Endpoint, "/")
++	root := r.keyRoot()
+ 	if query != "" {
+-		u += "?" + query
++		return endpoint + "/" + r.cfg.Bucket + "/" + root + key + "?" + query
+ 	}
+-	return u
++	return endpoint + "/" + r.cfg.Bucket + "/" + root + key
+ }
+ 
+ // remoteRetryable marks a failure worth another attempt: a transport error,
