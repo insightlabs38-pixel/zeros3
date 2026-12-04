@@ -1,0 +1,183 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -48692,6 +48692,29 @@
+ }
+ 
+ func projectionHintPositions(a, b []byte, width, leaf int) []projectionPosition {
++	// For a small pair of leaf buckets, consume exact matches with a
++	// local mask. The wider case retains amortized map lookup.
++	if len(a)/width <= 8 && len(b)/width <= 8 {
++		var consumed uint16
++		var out []projectionPosition
++		for at := 0; at < len(a); at += width {
++			needle := a[at : at+width]
++			matched := false
++			for p := 0; p < len(b); p += width {
++				bit := uint16(1) << (p / width)
++				if consumed&bit == 0 && bytes.Equal(needle, b[p:p+width]) {
++					consumed |= bit
++					matched = true
++					break
++				}
++			}
++			if !matched {
++				out = append(out, projectionPosition{leaf, at / width})
++			}
++		}
++		return out
++	}
++
+ 	seen := make(map[[32]byte]int, len(b)/width)
+ 	for at := 0; at < len(b); at += width {
+ 		var digest [32]byte
+@@ -48825,11 +48848,11 @@
+ 		return p, err
+ 	}
+ 	p.rounds++
++	// A left-only item already has a slot in edits. Hold the local
++	// root guard there until the peer approves the deletion.
+ 	edits := make(map[string]projectionEdit, len(a)+len(b))
+-	old := make(map[string]projectionEdit, len(a))
+ 	for _, row := range a {
+-		old[row.key] = row
+-		edits[row.key] = projectionEdit{key: row.key, remove: true}
++		edits[row.key] = projectionEdit{key: row.key, remove: true, guard: row.sum}
+ 	}
+ 	for _, row := range b {
+ 		edits[row.key] = row
+@@ -48854,10 +48877,11 @@
+ 		if code > 3 || (code == 3) != edit.remove {
+ 			return p, errProjectionProof
+ 		}
+-		p.edits, p.status = append(p.edits, edit), append(p.status, code)
+ 		if mirror && edit.remove {
+-			p.guards = append(p.guards, old[edit.key])
++			p.guards = append(p.guards, projectionEdit{key: edit.key, sum: edit.guard})
++			edit.guard = [32]byte{}
+ 		}
++		p.edits, p.status = append(p.edits, edit), append(p.status, code)
+ 	}
+ 	return p, nil
+ }
+@@ -49075,6 +49099,11 @@
+ 	if err != nil {
+ 		return output, err
+ 	}
++	return nativeBatchCallEncoded[R](cfg, path, body)
++}
++
++func nativeBatchCallEncoded[R any](cfg syncClientConfig, path string, body []byte) (R, error) {
++	var output R
+ 	if len(body) > maxNativeBatchBytes {
+ 		return output, errNativeBatchSize
+ 	}
+@@ -49097,17 +49126,27 @@
+ 
+ func nativeBatchItems[T any](cfg syncClientConfig, path string, items []T) ([]nativeBatchItem, error) {
+ 	reply, err := nativeBatchCall[T, nativeBatchEnvelope[nativeBatchItem]](cfg, path, items)
++	return nativeBatchCheckedItems(reply, len(items), err)
++}
++
++func nativeBatchCheckedItems(reply nativeBatchEnvelope[nativeBatchItem], count int, err error) ([]nativeBatchItem, error) {
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	if reply.Version != nativeBatchVersion || len(reply.Items) != len(items) {
++	if reply.Version != nativeBatchVersion || len(reply.Items) != count {
+ 		return nil, errors.New("native batch reply does not match its request")
+ 	}
+ 	return reply.Items, nil
+ }
+ 
+ func wireAWSChunkSize(data int64) int64 {
+-	return data + int64(len(strconv.FormatInt(data, 16))+len(awsChunkSigMarker)+2*sha256.Size+4)
++	digits := 1
++	if data >= 0 {
++		digits = max(1, (bits.Len64(uint64(data))+3)/4)
++	} else {
++		digits = len(strconv.FormatInt(data, 16))
++	}
++	return data + int64(digits+len(awsChunkSigMarker)+2*sha256.Size+4)
+ }
+ 
+ func nativeStreamWireBytes(records []nativeStreamRecord) int64 {
+@@ -49446,7 +49485,7 @@
+ 	if len(control) > maxNativeBatchBytes {
+ 		return errNativeBatchSize
+ 	}
+-	missing := make(map[string]bool)
++	missing := make(map[string]uint8)
+ 	var want []syncChunkDescriptor
+ 	for len(unique) != 0 {
+ 		n := min(len(unique), maxSyncBatchDescriptors)
+@@ -49462,7 +49501,7 @@
+ 		for i, chunk := range part {
+ 			if reply.Bits[i/8]&(1<<uint(i%8)) != 0 {
+ 				want = append(want, chunk)
+-				missing[chunk.SHA256] = true
++				missing[chunk.SHA256] = 1
+ 			}
+ 		}
+ 		unique = unique[n:]
+@@ -49479,11 +49518,11 @@
+ 		return transferErr
+ 	}
+ 	if len(commits) != 0 {
+-		replies, err := nativeBatchItems(cfg.Dest, nativeBatchCommit, commits)
++		reply, err := nativeBatchCallEncoded[nativeBatchEnvelope[nativeBatchItem]](cfg.Dest, nativeBatchCommit, control)
++		replies, err := nativeBatchCheckedItems(reply, len(commits), err)
+ 		if err != nil {
+ 			return err
+ 		}
+-		credited := make(map[string]bool)
+ 		for i, reply := range replies {
+ 			if reply.Status != http.StatusOK {
+ 				markFailure(commitIndex[i], fmt.Errorf("commit status %d: %s", reply.Status, reply.Body))
+@@ -49502,10 +49541,10 @@
+ 			result.Stats.Unchanged += btoi(committed.Unchanged)
+ 			for _, chunk := range request.Chunks {
+ 				result.Stats.TotalChunks++
+-				if missing[chunk.SHA256] {
++				if state := missing[chunk.SHA256]; state != 0 {
+ 					result.Stats.MissingChunkOccur++
+-					if !credited[chunk.SHA256] {
+-						credited[chunk.SHA256] = true
++					if state == 1 {
++						missing[chunk.SHA256] = 2
+ 						result.Stats.UniqueChunksUploaded++
+ 						result.Stats.UploadedBytes += chunk.Length
+ 					}
+@@ -50010,22 +50049,22 @@
+ // identical -- json.Marshal of a fixed-field-order struct with a
+ // pre-sorted slice is deterministic, no canonicalization pass needed.
+ func encodeSnapshotDescriptor(d snapshotDescriptorV1) ([]byte, error) {
+-	payload, err := json.Marshal(d)
+-	if err != nil {
++	var output bytes.Buffer
++
++	output.Write(make([]byte, snapshotHeaderSize))
++	if err := json.NewEncoder(&output).Encode(d); err != nil {
+ 		return nil, err
+ 	}
+-	if len(payload) > maxSnapshotPayload {
+-		return nil, fmt.Errorf("snapshot descriptor payload of %d bytes exceeds max %d", len(payload), maxSnapshotPayload)
++	// Encoder appends one newline, not part of the existing frame.
++	frame := output.Bytes()[:output.Len()-1]
++	payload := len(frame) - snapshotHeaderSize
++	if payload > maxSnapshotPayload {
++		return nil, fmt.Errorf("snapshot descriptor payload of %d bytes exceeds max %d", payload, maxSnapshotPayload)
+ 	}
+-	frame := make([]byte, snapshotHeaderSize, snapshotHeaderSize+len(payload)+4)
+ 	copy(frame[0:4], snapshotMagic)
+ 	binary.BigEndian.PutUint16(frame[4:6], snapshotFormatVersion)
+-	binary.BigEndian.PutUint32(frame[6:10], uint32(len(payload)))
+-	frame = append(frame, payload...)
+-	crc := crc32.Checksum(frame, castagnoliTable)
+-	crcBytes := make([]byte, 4)
+-	binary.BigEndian.PutUint32(crcBytes, crc)
+-	return append(frame, crcBytes...), nil
++	binary.BigEndian.PutUint32(frame[6:10], uint32(payload))
++	return binary.BigEndian.AppendUint32(frame, crc32.Checksum(frame, castagnoliTable)), nil
+ }
+ 
+ // decodeSnapshotDescriptor parses and fully structurally validates one

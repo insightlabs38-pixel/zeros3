@@ -1,0 +1,36 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -50010,22 +50010,22 @@
+ // identical -- json.Marshal of a fixed-field-order struct with a
+ // pre-sorted slice is deterministic, no canonicalization pass needed.
+ func encodeSnapshotDescriptor(d snapshotDescriptorV1) ([]byte, error) {
+-	payload, err := json.Marshal(d)
+-	if err != nil {
++	var output bytes.Buffer
++	output.Grow(min(len(d.Entries), maxSnapshotEntries)*184 + 4096)
++	output.Write(make([]byte, snapshotHeaderSize))
++	if err := json.NewEncoder(&output).Encode(d); err != nil {
+ 		return nil, err
+ 	}
+-	if len(payload) > maxSnapshotPayload {
+-		return nil, fmt.Errorf("snapshot descriptor payload of %d bytes exceeds max %d", len(payload), maxSnapshotPayload)
++	// Encoder appends one newline, not part of the existing frame.
++	frame := output.Bytes()[:output.Len()-1]
++	payload := len(frame) - snapshotHeaderSize
++	if payload > maxSnapshotPayload {
++		return nil, fmt.Errorf("snapshot descriptor payload of %d bytes exceeds max %d", payload, maxSnapshotPayload)
+ 	}
+-	frame := make([]byte, snapshotHeaderSize, snapshotHeaderSize+len(payload)+4)
+ 	copy(frame[0:4], snapshotMagic)
+ 	binary.BigEndian.PutUint16(frame[4:6], snapshotFormatVersion)
+-	binary.BigEndian.PutUint32(frame[6:10], uint32(len(payload)))
+-	frame = append(frame, payload...)
+-	crc := crc32.Checksum(frame, castagnoliTable)
+-	crcBytes := make([]byte, 4)
+-	binary.BigEndian.PutUint32(crcBytes, crc)
+-	return append(frame, crcBytes...), nil
++	binary.BigEndian.PutUint32(frame[6:10], uint32(payload))
++	return binary.BigEndian.AppendUint32(frame, crc32.Checksum(frame, castagnoliTable)), nil
+ }
+ 
+ // decodeSnapshotDescriptor parses and fully structurally validates one

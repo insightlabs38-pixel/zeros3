@@ -1,0 +1,30 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -49283,12 +49283,26 @@
+ 				defer release()
+ 				compressor := newBlockCompressor(true, 0)
+ 				payloads := make([][]byte, len(records))
++				// Small payloads can share pages local to this one producer.
++				// The callback owns its input only during emit: always copy
++				// native input into owned bytes, never keep producer aliases.
++				var page []byte
++				const wirePage = 16 << 10
+ 				if err := produce(ctx, func(i int, data []byte) error {
+ 					if len(data) != int(records[i].logical) {
+ 						return errors.New("source relay length disagrees with its descriptor")
+ 					}
+ 					wire, codec := chooseNativeWireCodec(compressor, data, linkMbit)
+-					payloads[i] = bytes.Clone(wire)
++					if len(wire) > wirePage/4 {
++						payloads[i] = bytes.Clone(wire)
++					} else {
++						if len(wire) > cap(page)-len(page) {
++							page = make([]byte, 0, wirePage)
++						}
++						at := len(page)
++						page = append(page, wire...)
++						payloads[i] = page[at:len(page):len(page)]
++					}
+ 					records[i].wire, records[i].codec = uint32(len(wire)), codec
+ 					return nil
+ 				}); err != nil {

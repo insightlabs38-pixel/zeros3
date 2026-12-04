@@ -3,7 +3,8 @@ from statistics import median
 from collections import defaultdict
 import csv,re,sys
 data=defaultdict(list)
-for p in Path('raw').glob('*.bench'):
+suffix=sys.argv[1] if len(sys.argv)>1 else 'bench'
+for p in Path('raw').glob('*.'+suffix):
  s=p.read_text()
  assert '\nPASS\n' in s,p
  tag=p.name.split('.')[0]
@@ -15,7 +16,7 @@ for p in Path('raw').glob('*.bench'):
 out=csv.writer(sys.stdout,delimiter='\t',lineterminator='\n')
 out.writerow('tag benchmark repeats median_ns median_B median_alloc ns_delta_pct bytes_delta_pct alloc_count_delta_pct'.split())
 for (tag,key),values in sorted(data.items()):
- ref='native-stock' if tag.startswith('native-') else 'stock'
+ ref='native-window' if suffix=='slow' else 'native-stock' if tag.startswith('native-') else 'stock'
  ref_vals=data[ref,key]
  if len(values)!=5 or len(ref_vals)!=5:continue
  v=list(map(median,zip(*values)))

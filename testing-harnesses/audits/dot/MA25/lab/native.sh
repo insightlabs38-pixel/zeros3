@@ -14,6 +14,7 @@ if [[ "$phase" == build ]];then
    stock) flags=stock;;
    all) flags=hint,guardjoin,control,credit,length,snapshot;;
    window) flags=control,credit;;
+   slow) flags=control,credit,arena;;
    final) flags="$MA25_FINAL_FLAGS";;
   esac
   mkdir -p "$tag"
@@ -29,6 +30,14 @@ elif [[ "$phase" == bench ]];then
   if ((r%2));then order='stock window';else order='window stock';fi
   for a in $order;do
    (cd "native-$a";"../native-$a.test" -test.run '^$' -test.bench '^BenchmarkMA25NativeWindow$' -test.benchmem -test.benchtime=1x -test.timeout=3m) >"raw/native-$a.$r.bench"
+  done
+ done
+elif [[ "$phase" == slow ]];then
+ export MA25_SLOW=1
+ for r in 1 2 3 4 5;do
+  if ((r%2));then order='window slow';else order='slow window';fi
+  for a in $order;do
+   (cd "native-$a";"../native-$a.test" -test.run '^$' -test.bench '^BenchmarkMA25NativeWindow/(64|256)/false$' -test.benchmem -test.benchtime=1x -test.timeout=3m) >"raw/native-$a.$r.slow"
   done
  done
 elif [[ "$phase" == qualify ]];then

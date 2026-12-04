@@ -4,8 +4,10 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"sync"
 	"testing"
 )
@@ -17,6 +19,7 @@ type ma25NativeLab struct {
 	expected    map[string][]byte
 	commits     int
 	commitBytes int64
+	commitSHA   [32]byte
 	saved       int
 }
 
@@ -45,6 +48,16 @@ func ma25NativeFixture(t testing.TB, n, link int, share bool) *ma25NativeLab {
 			mu.Lock()
 			lab.commits++
 			lab.commitBytes += r.ContentLength
+			if _, bench := t.(*testing.B); !bench {
+				body, err := io.ReadAll(r.Body)
+				r.Body.Close()
+				if err != nil {
+					t.Error(err)
+				} else {
+					r.Body = io.NopCloser(bytes.NewReader(body))
+					lab.commitSHA = sha256.Sum256(body)
+				}
+			}
 			mu.Unlock()
 		}
 		dst.ServeHTTP(w, r)
@@ -107,6 +120,9 @@ func ma25CheckNative(t testing.TB, l *ma25NativeLab, res nsReplicateResult) {
 		}
 	}
 	t.Logf("NATIVE,%d,%d,%d,%d,%d,%d,%d,%d", len(l.expected), l.saved, l.commits, l.commitBytes, res.NativeWireBytes, res.Stats.UniqueChunksUploaded, res.Stats.UploadedBytes, res.Stats.MissingChunkOccur)
+	if _, bench := t.(*testing.B); !bench {
+		t.Logf("CONTROL,%d,%x", l.commitBytes, l.commitSHA)
+	}
 }
 func TestMA25NativeWindows(t *testing.T) {
 	for _, n := range []int{8, 64, 256} {
@@ -128,7 +144,11 @@ func BenchmarkMA25NativeWindow(b *testing.B) {
 	for _, n := range []int{8, 64, 256} {
 		for _, share := range []bool{false, true} {
 			b.Run(fmt.Sprintf("%d/%t", n, share), func(b *testing.B) {
-				l := ma25NativeFixture(b, n, 1000, share)
+				link := 1000
+				if os.Getenv("MA25_SLOW") == "1" {
+					link = 1
+				}
+				l := ma25NativeFixture(b, n, link, share)
 				var out nsReplicateResult
 				b.ReportAllocs()
 				i := 0

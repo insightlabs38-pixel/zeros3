@@ -1,0 +1,135 @@
+
+== raw/grown.1.bench ==
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA25Hint/1-2         	 1907338	        26.94 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA25Hint/2-2         	 1306341	        41.05 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA25Hint/4-2         	  564534	        84.70 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA25Hint/8-2         	  161049	       370.4 ns/op	     192 B/op	       2 allocs/op
+BenchmarkMA25Hint/16-2        	   43112	      1339 ns/op	    1896 B/op	       6 allocs/op
+BenchmarkMA25Hint/128-2       	    6548	      9699 ns/op	   14952 B/op	       9 allocs/op
+BenchmarkMA25Snapshot/64/false-2         	    1210	     38588 ns/op	   49575 B/op	       5 allocs/op
+BenchmarkMA25Snapshot/64/true-2          	    1200	     46099 ns/op	   49546 B/op	       5 allocs/op
+BenchmarkMA25Snapshot/1024/false-2       	      88	    590542 ns/op	  615850 B/op	       5 allocs/op
+BenchmarkMA25Snapshot/1024/true-2        	      60	    777198 ns/op	  639575 B/op	       6 allocs/op
+BenchmarkMA25Snapshot/16384/false-2      	       2	  37993348 ns/op	22323452 B/op	      30 allocs/op
+BenchmarkMA25Snapshot/16384/true-2       	       2	  26689268 ns/op	26214464 B/op	      29 allocs/op
+BenchmarkMA25Snapshot/65536/false-2      	       1	 133392576 ns/op	138837984 B/op	      59 allocs/op
+BenchmarkMA25Snapshot/65536/true-2       	       1	 221758377 ns/op	199114608 B/op	      60 allocs/op
+BenchmarkMA25NativeLength/4-2            	 2935978	        16.85 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA25NativeLength/64-2           	  312678	       144.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA25NativeLength/512-2          	   47895	      1078 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA25Projection/1-2              	    1714	     29572 ns/op	    7032 B/op	     120 allocs/op
+BenchmarkMA25Projection/8-2              	     661	     80814 ns/op	   34224 B/op	     310 allocs/op
+BenchmarkMA25Projection/128-2            	      73	    864358 ns/op	  556872 B/op	    2692 allocs/op
+BenchmarkMA25Projection/1024-2           	      10	   4826336 ns/op	 4098081 B/op	   19473 allocs/op
+PASS
+
+== raw/grown.2.bench ==
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA25Hint/1-2         	 2057005	        25.39 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA25Hint/2-2         	 1423608	        38.00 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA25Hint/4-2         	  605710	        88.60 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA25Hint/8-2         	  173502	       351.4 ns/op	     192 B/op	       2 allocs/op
+BenchmarkMA25Hint/16-2        	   42853	      1202 ns/op	    1896 B/op	       6 allocs/op
+BenchmarkMA25Hint/128-2       	    6843	      9164 ns/op	   14952 B/op	       9 allocs/op
+BenchmarkMA25Snapshot/64/false-2         	    1288	     40302 ns/op	   49501 B/op	       5 allocs/op
+BenchmarkMA25Snapshot/64/true-2          	    1071	     49587 ns/op	   49667 B/op	       5 allocs/op
+BenchmarkMA25Snapshot/1024/false-2       	      80	    672559 ns/op	  649520 B/op	       7 allocs/op
+BenchmarkMA25Snapshot/1024/true-2        	      69	    735212 ns/op	  635266 B/op	       5 allocs/op
+BenchmarkMA25Snapshot/16384/false-2      	       2	  27817565 ns/op	22323396 B/op	      29 allocs/op
+BenchmarkMA25Snapshot/16384/true-2       	       3	  16762107 ns/op	11835157 B/op	       6 allocs/op
+BenchmarkMA25Snapshot/65536/false-2      	       1	 227786182 ns/op	138837872 B/op	      58 allocs/op
+BenchmarkMA25Snapshot/65536/true-2       	       1	 214218791 ns/op	199114608 B/op	      60 allocs/op
+BenchmarkMA25NativeLength/4-2            	 3454441	        15.65 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA25NativeLength/64-2           	  324896	       142.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA25NativeLength/512-2          	   46338	      1101 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA25Projection/1-2              	    1863	     27977 ns/op	    7036 B/op	     120 allocs/op
+BenchmarkMA25Projection/8-2              	     673	     84985 ns/op	   34224 B/op	     310 allocs/op
+BenchmarkMA25Projection/128-2            	      58	    808136 ns/op	  556873 B/op	    2692 allocs/op
+BenchmarkMA25Projection/1024-2           	      12	   4390767 ns/op	 4098009 B/op	   19473 allocs/op
+PASS
+
+== raw/grown.3.bench ==
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA25Hint/1-2         	 2142264	        26.63 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA25Hint/2-2         	 1321210	        39.89 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA25Hint/4-2         	  504062	        89.52 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA25Hint/8-2         	  171270	       338.1 ns/op	     192 B/op	       2 allocs/op
+BenchmarkMA25Hint/16-2        	   41661	      1303 ns/op	    1896 B/op	       6 allocs/op
+BenchmarkMA25Hint/128-2       	    6482	      9710 ns/op	   14952 B/op	       9 allocs/op
+BenchmarkMA25Snapshot/64/false-2         	    1347	     37448 ns/op	   49560 B/op	       5 allocs/op
+BenchmarkMA25Snapshot/64/true-2          	    1245	     44274 ns/op	   49450 B/op	       5 allocs/op
+BenchmarkMA25Snapshot/1024/false-2       	      88	    547367 ns/op	  615847 B/op	       5 allocs/op
+BenchmarkMA25Snapshot/1024/true-2        	      56	    985897 ns/op	  641935 B/op	       6 allocs/op
+BenchmarkMA25Snapshot/16384/false-2      	       1	 310156743 ns/op	35577712 B/op	      52 allocs/op
+BenchmarkMA25Snapshot/16384/true-2       	       1	  57525433 ns/op	42844016 B/op	      53 allocs/op
+BenchmarkMA25Snapshot/65536/false-2      	       1	 102538014 ns/op	138837872 B/op	      58 allocs/op
+BenchmarkMA25Snapshot/65536/true-2       	       1	 142941559 ns/op	199114608 B/op	      60 allocs/op
+BenchmarkMA25NativeLength/4-2            	 3488750	        14.81 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA25NativeLength/64-2           	  400514	       134.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA25NativeLength/512-2          	   52218	      1055 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA25Projection/1-2              	    2049	     28014 ns/op	    7032 B/op	     120 allocs/op
+BenchmarkMA25Projection/8-2              	     666	     81717 ns/op	   34224 B/op	     310 allocs/op
+BenchmarkMA25Projection/128-2            	      64	    811817 ns/op	  556908 B/op	    2692 allocs/op
+BenchmarkMA25Projection/1024-2           	      12	   4569426 ns/op	 4098098 B/op	   19473 allocs/op
+PASS
+
+== raw/grown.4.bench ==
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA25Hint/1-2         	 2073283	        29.94 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA25Hint/2-2         	 1292944	        45.23 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA25Hint/4-2         	  654954	        84.94 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA25Hint/8-2         	  137991	       377.9 ns/op	     192 B/op	       2 allocs/op
+BenchmarkMA25Hint/16-2        	   37164	      1407 ns/op	    1896 B/op	       6 allocs/op
+BenchmarkMA25Hint/128-2       	    6132	     10275 ns/op	   14952 B/op	       9 allocs/op
+BenchmarkMA25Snapshot/64/false-2         	    1356	     39743 ns/op	   49560 B/op	       5 allocs/op
+BenchmarkMA25Snapshot/64/true-2          	    1142	     45071 ns/op	   49552 B/op	       5 allocs/op
+BenchmarkMA25Snapshot/1024/false-2       	      78	    586217 ns/op	  634358 B/op	       6 allocs/op
+BenchmarkMA25Snapshot/1024/true-2        	      73	    719397 ns/op	  633700 B/op	       6 allocs/op
+BenchmarkMA25Snapshot/16384/false-2      	       1	  50218796 ns/op	35577712 B/op	      52 allocs/op
+BenchmarkMA25Snapshot/16384/true-2       	       2	  23260760 ns/op	26214464 B/op	      29 allocs/op
+BenchmarkMA25Snapshot/65536/false-2      	       1	 396124944 ns/op	138837872 B/op	      58 allocs/op
+BenchmarkMA25Snapshot/65536/true-2       	       1	 157494798 ns/op	199114608 B/op	      60 allocs/op
+BenchmarkMA25NativeLength/4-2            	 3257620	        16.43 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA25NativeLength/64-2           	  333624	       152.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA25NativeLength/512-2          	   41101	      1173 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA25Projection/1-2              	    1882	     28271 ns/op	    7032 B/op	     120 allocs/op
+BenchmarkMA25Projection/8-2              	     631	     82265 ns/op	   34224 B/op	     310 allocs/op
+BenchmarkMA25Projection/128-2            	      54	    848393 ns/op	  556872 B/op	    2692 allocs/op
+BenchmarkMA25Projection/1024-2           	      10	   4602719 ns/op	 4098008 B/op	   19473 allocs/op
+PASS
+
+== raw/grown.5.bench ==
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA25Hint/1-2         	 1843570	        27.25 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA25Hint/2-2         	 1319484	        40.39 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA25Hint/4-2         	  684045	        94.84 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA25Hint/8-2         	  171716	       367.4 ns/op	     192 B/op	       2 allocs/op
+BenchmarkMA25Hint/16-2        	   38709	      1507 ns/op	    1896 B/op	       6 allocs/op
+BenchmarkMA25Hint/128-2       	    5954	     11468 ns/op	   14952 B/op	       9 allocs/op
+BenchmarkMA25Snapshot/64/false-2         	    1438	     37049 ns/op	   49492 B/op	       5 allocs/op
+BenchmarkMA25Snapshot/64/true-2          	    1161	     43998 ns/op	   49452 B/op	       5 allocs/op
+BenchmarkMA25Snapshot/1024/false-2       	      92	    639922 ns/op	  627634 B/op	       6 allocs/op
+BenchmarkMA25Snapshot/1024/true-2        	      61	    852694 ns/op	  619580 B/op	       5 allocs/op
+BenchmarkMA25Snapshot/16384/false-2      	       2	  29844654 ns/op	22323452 B/op	      30 allocs/op
+BenchmarkMA25Snapshot/16384/true-2       	       2	  31664184 ns/op	29589700 B/op	      30 allocs/op
+BenchmarkMA25Snapshot/65536/false-2      	       1	 115890095 ns/op	138837984 B/op	      59 allocs/op
+BenchmarkMA25Snapshot/65536/true-2       	       1	 187105155 ns/op	199114608 B/op	      60 allocs/op
+BenchmarkMA25NativeLength/4-2            	 3525393	        15.27 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA25NativeLength/64-2           	  385218	       140.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA25NativeLength/512-2          	   48262	      1056 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA25Projection/1-2              	    1610	     29411 ns/op	    7032 B/op	     120 allocs/op
+BenchmarkMA25Projection/8-2              	     620	    152937 ns/op	   34224 B/op	     310 allocs/op
+BenchmarkMA25Projection/128-2            	      74	    724929 ns/op	  556872 B/op	    2692 allocs/op
+BenchmarkMA25Projection/1024-2           	      10	   4559563 ns/op	 4098009 B/op	   19473 allocs/op
+PASS

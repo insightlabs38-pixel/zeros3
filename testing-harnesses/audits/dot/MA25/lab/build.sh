@@ -10,6 +10,10 @@ for tag in "$@";do
  all) flags=hint,guardjoin,control,credit,length,snapshot;;
  sorted) flags=hint,sortjoin,control,credit,length,snapshot;;
  grown) flags=hint,guardjoin,control,credit,length,snapgrow;;
+ direct) flags=snapdirect;;
+ hint) flags=hint;;
+ guard) flags=guardjoin;;
+ hintmul) flags=hintmul;;
  esac
  mkdir -p "$tag"
  python3 variants.py base.go.txt "$tag/zeros3.go" "$flags"

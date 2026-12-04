@@ -12,7 +12,7 @@ def within(start,end,a,b):
  p=s[i:j]
  assert p.count(a)==1,(p.count(a),a[:120])
  s=s[:i]+p.replace(a,b)+s[j:]
-if 'hint' in flags:
+if 'hint' in flags or 'hintmul' in flags:
  f('func projectionHintPositions(a, b []byte, width, leaf int) []projectionPosition {', '''func projectionHintPositions(a, b []byte, width, leaf int) []projectionPosition {
 	// For a small pair of leaf buckets, consume exact matches with a
 	// local mask. The wider case retains amortized map lookup.
@@ -37,6 +37,8 @@ if 'hint' in flags:
 		return out
 	}
 ''')
+if 'hintmul' in flags:
+ f('if len(a)/width <= 8 && len(b)/width <= 8 {','if len(a) <= 8*width && len(b) <= 8*width {')
 if 'guardjoin' in flags:
  f('''	edits := make(map[string]projectionEdit, len(a)+len(b))
 	old := make(map[string]projectionEdit, len(a))
@@ -155,7 +157,27 @@ if 'length' in flags:
 		digits = len(strconv.FormatInt(data, 16))
 	}
 	return data + int64(digits+len(awsChunkSigMarker)+2*sha256.Size+4)''')
-if 'snapshot' in flags or 'snapgrow' in flags:
+
+if 'arena' in flags:
+ start,end='func relayNativeStreams(','func nativeObjectDescription('
+ within(start,end,'payloads := make([][]byte, len(records))','''payloads := make([][]byte, len(records))
+				// Small payloads can share pages local to this one producer.
+				// The callback owns its input only during emit: always copy
+				// native input into owned bytes, never keep producer aliases.
+				var page []byte
+				const wirePage = 16 << 10''')
+ within(start,end,'payloads[i] = bytes.Clone(wire)','''if len(wire) > wirePage/4 {
+						payloads[i] = bytes.Clone(wire)
+					} else {
+						if len(wire) > cap(page)-len(page) {
+							page = make([]byte,0,wirePage)
+						}
+						at := len(page)
+						page = append(page,wire...)
+						payloads[i] = page[at:len(page):len(page)]
+					}''')
+
+if 'snapshot' in flags or 'snapgrow' in flags or 'snapdirect' in flags:
  f('''	payload, err := json.Marshal(d)
 	if err != nil {
 		return nil, err
@@ -186,5 +208,31 @@ if 'snapshot' in flags or 'snapgrow' in flags:
 	copy(frame[0:4], snapshotMagic)
 	binary.BigEndian.PutUint16(frame[4:6], snapshotFormatVersion)
 	binary.BigEndian.PutUint32(frame[6:10], uint32(payload))
-	return binary.BigEndian.AppendUint32(frame, crc32.Checksum(frame, castagnoliTable)), nil'''.replace('RESERVE','output.Grow(min(len(d.Entries),maxSnapshotEntries)*184+4096)' if 'snapgrow' in flags else ''))
+	return binary.BigEndian.AppendUint32(frame, crc32.Checksum(frame, castagnoliTable)), nil'''.replace('\tRESERVE','\toutput.Grow(min(len(d.Entries),maxSnapshotEntries)*184+4096)' if 'snapgrow' in flags else ''))
+
+if 'snapdirect' in flags:
+ f('''func encodeSnapshotDescriptor(d snapshotDescriptorV1) ([]byte, error) {
+	var output bytes.Buffer
+
+	output.Write(make([]byte,snapshotHeaderSize))
+	if err := json.NewEncoder(&output).Encode(d); err != nil {
+		return nil, err
+	}
+	// Encoder appends one newline, not part of the existing frame.
+	frame := output.Bytes()[:output.Len()-1]''','''// snapshotFrameSink keeps four available bytes for the trailing CRC.
+type snapshotFrameSink struct { frame []byte }
+func (s *snapshotFrameSink) Write(p []byte) (int,error) {
+	s.frame=slices.Grow(s.frame,len(p)+4)
+	s.frame=append(s.frame,p...)
+	return len(p),nil
+}
+
+func encodeSnapshotDescriptor(d snapshotDescriptorV1) ([]byte, error) {
+	sink:=snapshotFrameSink{frame:make([]byte,snapshotHeaderSize)}
+	if err := json.NewEncoder(&sink).Encode(d); err != nil {
+		return nil, err
+	}
+	// Encoder appends one newline, not part of the existing frame.
+	frame := sink.frame[:len(sink.frame)-1]''')
+
 Path(sys.argv[2]).write_text(s)

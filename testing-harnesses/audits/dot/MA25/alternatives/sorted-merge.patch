@@ -1,0 +1,59 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -48825,18 +48825,30 @@
+ 		return p, err
+ 	}
+ 	p.rounds++
+-	edits := make(map[string]projectionEdit, len(a)+len(b))
+-	old := make(map[string]projectionEdit, len(a))
+-	for _, row := range a {
+-		old[row.key] = row
+-		edits[row.key] = projectionEdit{key: row.key, remove: true}
+-	}
+-	for _, row := range b {
+-		edits[row.key] = row
+-	}
+-	selected := make([]projectionEdit, 0, len(edits))
+-	for _, key := range slices.Sorted(maps.Keys(edits)) {
+-		selected = append(selected, edits[key])
++	sortRows := func(in []projectionEdit) []projectionEdit {
++		slices.SortStableFunc(in, func(a, b projectionEdit) int { return cmp.Compare(a.key, b.key) })
++		out := in[:0]
++		for i, row := range in {
++			if i+1 == len(in) || in[i+1].key != row.key {
++				out = append(out, row)
++			}
++		}
++		return out
++	}
++	a, b = sortRows(a), sortRows(b)
++	selected := make([]projectionEdit, 0, len(a)+len(b))
++	for i, j := 0, 0; i < len(a) || j < len(b); {
++		if j == len(b) || i < len(a) && a[i].key < b[j].key {
++			row := a[i]
++			selected = append(selected, projectionEdit{key: row.key, remove: true, guard: row.sum})
++			i++
++		} else {
++			if i < len(a) && a[i].key == b[j].key {
++				i++
++			}
++			selected = append(selected, b[j])
++			j++
++		}
+ 	}
+ 	result, err := dest.exchange(projectionVerifyRequest, dest.token, projectionAppendEdits(slices.Clone(source.root[:]), selected))
+ 	p.rounds++
+@@ -48854,10 +48866,11 @@
+ 		if code > 3 || (code == 3) != edit.remove {
+ 			return p, errProjectionProof
+ 		}
+-		p.edits, p.status = append(p.edits, edit), append(p.status, code)
+ 		if mirror && edit.remove {
+-			p.guards = append(p.guards, old[edit.key])
++			p.guards = append(p.guards, projectionEdit{key: edit.key, sum: edit.guard})
++			edit.guard = [32]byte{}
+ 		}
++		p.edits, p.status = append(p.edits, edit), append(p.status, code)
+ 	}
+ 	return p, nil
+ }

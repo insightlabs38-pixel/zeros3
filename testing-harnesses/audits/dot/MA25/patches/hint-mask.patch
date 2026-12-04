@@ -1,0 +1,32 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -48692,6 +48692,29 @@
+ }
+ 
+ func projectionHintPositions(a, b []byte, width, leaf int) []projectionPosition {
++	// For a small pair of leaf buckets, consume exact matches with a
++	// local mask. The wider case retains amortized map lookup.
++	if len(a)/width <= 8 && len(b)/width <= 8 {
++		var consumed uint16
++		var out []projectionPosition
++		for at := 0; at < len(a); at += width {
++			needle := a[at : at+width]
++			matched := false
++			for p := 0; p < len(b); p += width {
++				bit := uint16(1) << (p / width)
++				if consumed&bit == 0 && bytes.Equal(needle, b[p:p+width]) {
++					consumed |= bit
++					matched = true
++					break
++				}
++			}
++			if !matched {
++				out = append(out, projectionPosition{leaf, at / width})
++			}
++		}
++		return out
++	}
++
+ 	seen := make(map[[32]byte]int, len(b)/width)
+ 	for at := 0; at < len(b); at += width {
+ 		var digest [32]byte

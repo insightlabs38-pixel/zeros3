@@ -1,0 +1,125 @@
+
+== raw/native-stock.1.bench ==
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA25NativeWindow/8/false-4         	       1	   4508854 ns/op	 1723648 B/op	    4986 allocs/op
+--- BENCH: BenchmarkMA25NativeWindow/8/false-4
+    ma25_native_test.go:145: NATIVE,8,2,1,2651,51507,6,50400,6
+BenchmarkMA25NativeWindow/8/true-4          	       1	   3146029 ns/op	 1630680 B/op	    4241 allocs/op
+--- BENCH: BenchmarkMA25NativeWindow/8/true-4
+    ma25_native_test.go:145: NATIVE,8,2,1,2651,42973,5,42000,5
+BenchmarkMA25NativeWindow/64/false-4        	       1	  11775476 ns/op	 5158096 B/op	   22658 allocs/op
+--- BENCH: BenchmarkMA25NativeWindow/64/false-4
+    ma25_native_test.go:145: NATIVE,64,13,1,22452,435492,51,428400,51
+BenchmarkMA25NativeWindow/64/true-4         	       1	   6501683 ns/op	 3146216 B/op	   15153 allocs/op
+--- BENCH: BenchmarkMA25NativeWindow/64/true-4
+    ma25_native_test.go:145: NATIVE,64,13,1,22452,0,0,0,0
+BenchmarkMA25NativeWindow/256/false-4       	       1	  31978373 ns/op	16046424 B/op	   83376 allocs/op
+--- BENCH: BenchmarkMA25NativeWindow/256/false-4
+    ma25_native_test.go:145: NATIVE,256,52,1,89887,1741042,204,1713600,204
+BenchmarkMA25NativeWindow/256/true-4        	       1	  20043027 ns/op	10509840 B/op	   56574 allocs/op
+--- BENCH: BenchmarkMA25NativeWindow/256/true-4
+    ma25_native_test.go:145: NATIVE,256,52,1,89887,0,0,0,0
+PASS
+
+== raw/native-stock.2.bench ==
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA25NativeWindow/8/false-4         	       1	   6610033 ns/op	 1756656 B/op	    4981 allocs/op
+--- BENCH: BenchmarkMA25NativeWindow/8/false-4
+    ma25_native_test.go:145: NATIVE,8,2,1,2651,51507,6,50400,6
+BenchmarkMA25NativeWindow/8/true-4          	       1	   2773422 ns/op	 1675056 B/op	    4158 allocs/op
+--- BENCH: BenchmarkMA25NativeWindow/8/true-4
+    ma25_native_test.go:145: NATIVE,8,2,1,2651,42973,5,42000,5
+BenchmarkMA25NativeWindow/64/false-4        	       1	  12815970 ns/op	 5182408 B/op	   22687 allocs/op
+--- BENCH: BenchmarkMA25NativeWindow/64/false-4
+    ma25_native_test.go:145: NATIVE,64,13,1,22452,435492,51,428400,51
+BenchmarkMA25NativeWindow/64/true-4         	       1	   7778740 ns/op	 3126080 B/op	   15283 allocs/op
+--- BENCH: BenchmarkMA25NativeWindow/64/true-4
+    ma25_native_test.go:145: NATIVE,64,13,1,22452,0,0,0,0
+BenchmarkMA25NativeWindow/256/false-4       	       1	  40869440 ns/op	16455520 B/op	   83371 allocs/op
+--- BENCH: BenchmarkMA25NativeWindow/256/false-4
+    ma25_native_test.go:145: NATIVE,256,52,1,89887,1741042,204,1713600,204
+BenchmarkMA25NativeWindow/256/true-4        	       1	  22644263 ns/op	10936888 B/op	   56713 allocs/op
+--- BENCH: BenchmarkMA25NativeWindow/256/true-4
+    ma25_native_test.go:145: NATIVE,256,52,1,89887,0,0,0,0
+PASS
+
+== raw/native-stock.3.bench ==
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA25NativeWindow/8/false-4         	       1	   4593065 ns/op	 1671184 B/op	    4913 allocs/op
+--- BENCH: BenchmarkMA25NativeWindow/8/false-4
+    ma25_native_test.go:145: NATIVE,8,2,1,2651,51507,6,50400,6
+BenchmarkMA25NativeWindow/8/true-4          	       1	   3741832 ns/op	 1770904 B/op	    4291 allocs/op
+--- BENCH: BenchmarkMA25NativeWindow/8/true-4
+    ma25_native_test.go:145: NATIVE,8,2,1,2651,42973,5,42000,5
+BenchmarkMA25NativeWindow/64/false-4        	       1	  13913540 ns/op	 5277824 B/op	   22575 allocs/op
+--- BENCH: BenchmarkMA25NativeWindow/64/false-4
+    ma25_native_test.go:145: NATIVE,64,13,1,22452,435492,51,428400,51
+BenchmarkMA25NativeWindow/64/true-4         	       1	   7721552 ns/op	 2883864 B/op	   15036 allocs/op
+--- BENCH: BenchmarkMA25NativeWindow/64/true-4
+    ma25_native_test.go:145: NATIVE,64,13,1,22452,0,0,0,0
+BenchmarkMA25NativeWindow/256/false-4       	       1	  42881239 ns/op	16429296 B/op	   83378 allocs/op
+--- BENCH: BenchmarkMA25NativeWindow/256/false-4
+    ma25_native_test.go:145: NATIVE,256,52,1,89887,1741042,204,1713600,204
+BenchmarkMA25NativeWindow/256/true-4        	       1	  19012427 ns/op	10914064 B/op	   56548 allocs/op
+--- BENCH: BenchmarkMA25NativeWindow/256/true-4
+    ma25_native_test.go:145: NATIVE,256,52,1,89887,0,0,0,0
+PASS
+
+== raw/native-stock.4.bench ==
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA25NativeWindow/8/false-4         	       1	   4651739 ns/op	 1676864 B/op	    4923 allocs/op
+--- BENCH: BenchmarkMA25NativeWindow/8/false-4
+    ma25_native_test.go:145: NATIVE,8,2,1,2651,51507,6,50400,6
+BenchmarkMA25NativeWindow/8/true-4          	       1	   3756289 ns/op	 1639976 B/op	    4263 allocs/op
+--- BENCH: BenchmarkMA25NativeWindow/8/true-4
+    ma25_native_test.go:145: NATIVE,8,2,1,2651,42973,5,42000,5
+BenchmarkMA25NativeWindow/64/false-4        	       1	  11670503 ns/op	 5150136 B/op	   22487 allocs/op
+--- BENCH: BenchmarkMA25NativeWindow/64/false-4
+    ma25_native_test.go:145: NATIVE,64,13,1,22452,435492,51,428400,51
+BenchmarkMA25NativeWindow/64/true-4         	       1	   8765882 ns/op	 3103480 B/op	   15178 allocs/op
+--- BENCH: BenchmarkMA25NativeWindow/64/true-4
+    ma25_native_test.go:145: NATIVE,64,13,1,22452,0,0,0,0
+BenchmarkMA25NativeWindow/256/false-4       	       1	  36676387 ns/op	16299024 B/op	   83321 allocs/op
+--- BENCH: BenchmarkMA25NativeWindow/256/false-4
+    ma25_native_test.go:145: NATIVE,256,52,1,89887,1741042,204,1713600,204
+BenchmarkMA25NativeWindow/256/true-4        	       1	  19831738 ns/op	10620160 B/op	   56572 allocs/op
+--- BENCH: BenchmarkMA25NativeWindow/256/true-4
+    ma25_native_test.go:145: NATIVE,256,52,1,89887,0,0,0,0
+PASS
+
+== raw/native-stock.5.bench ==
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA25NativeWindow/8/false-4         	       1	   4857354 ns/op	 1653296 B/op	    4938 allocs/op
+--- BENCH: BenchmarkMA25NativeWindow/8/false-4
+    ma25_native_test.go:145: NATIVE,8,2,1,2651,51507,6,50400,6
+BenchmarkMA25NativeWindow/8/true-4          	       1	   3537760 ns/op	 1637840 B/op	    4213 allocs/op
+--- BENCH: BenchmarkMA25NativeWindow/8/true-4
+    ma25_native_test.go:145: NATIVE,8,2,1,2651,42973,5,42000,5
+BenchmarkMA25NativeWindow/64/false-4        	       1	  13189853 ns/op	 5280704 B/op	   22628 allocs/op
+--- BENCH: BenchmarkMA25NativeWindow/64/false-4
+    ma25_native_test.go:145: NATIVE,64,13,1,22452,435492,51,428400,51
+BenchmarkMA25NativeWindow/64/true-4         	       1	   7941154 ns/op	 3227144 B/op	   15279 allocs/op
+--- BENCH: BenchmarkMA25NativeWindow/64/true-4
+    ma25_native_test.go:145: NATIVE,64,13,1,22452,0,0,0,0
+BenchmarkMA25NativeWindow/256/false-4       	       1	  37164493 ns/op	16354344 B/op	   83370 allocs/op
+--- BENCH: BenchmarkMA25NativeWindow/256/false-4
+    ma25_native_test.go:145: NATIVE,256,52,1,89887,1741042,204,1713600,204
+BenchmarkMA25NativeWindow/256/true-4        	       1	  18965190 ns/op	10614712 B/op	   56644 allocs/op
+--- BENCH: BenchmarkMA25NativeWindow/256/true-4
+    ma25_native_test.go:145: NATIVE,256,52,1,89887,0,0,0,0
+PASS

@@ -1,0 +1,40 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -49075,6 +49075,11 @@
+ 	if err != nil {
+ 		return output, err
+ 	}
++	return nativeBatchCallEncoded[R](cfg, path, body)
++}
++
++func nativeBatchCallEncoded[R any](cfg syncClientConfig, path string, body []byte) (R, error) {
++	var output R
+ 	if len(body) > maxNativeBatchBytes {
+ 		return output, errNativeBatchSize
+ 	}
+@@ -49097,10 +49102,14 @@
+ 
+ func nativeBatchItems[T any](cfg syncClientConfig, path string, items []T) ([]nativeBatchItem, error) {
+ 	reply, err := nativeBatchCall[T, nativeBatchEnvelope[nativeBatchItem]](cfg, path, items)
++	return nativeBatchCheckedItems(reply, len(items), err)
++}
++
++func nativeBatchCheckedItems(reply nativeBatchEnvelope[nativeBatchItem], count int, err error) ([]nativeBatchItem, error) {
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	if reply.Version != nativeBatchVersion || len(reply.Items) != len(items) {
++	if reply.Version != nativeBatchVersion || len(reply.Items) != count {
+ 		return nil, errors.New("native batch reply does not match its request")
+ 	}
+ 	return reply.Items, nil
+@@ -49479,7 +49488,8 @@
+ 		return transferErr
+ 	}
+ 	if len(commits) != 0 {
+-		replies, err := nativeBatchItems(cfg.Dest, nativeBatchCommit, commits)
++		reply, err := nativeBatchCallEncoded[nativeBatchEnvelope[nativeBatchItem]](cfg.Dest, nativeBatchCommit, control)
++		replies, err := nativeBatchCheckedItems(reply, len(commits), err)
+ 		if err != nil {
+ 			return err
+ 		}

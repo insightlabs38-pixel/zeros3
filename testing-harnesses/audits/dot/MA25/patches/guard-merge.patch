@@ -1,0 +1,31 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -48825,11 +48825,11 @@
+ 		return p, err
+ 	}
+ 	p.rounds++
++	// A left-only item already has a slot in edits. Hold the local
++	// root guard there until the peer approves the deletion.
+ 	edits := make(map[string]projectionEdit, len(a)+len(b))
+-	old := make(map[string]projectionEdit, len(a))
+ 	for _, row := range a {
+-		old[row.key] = row
+-		edits[row.key] = projectionEdit{key: row.key, remove: true}
++		edits[row.key] = projectionEdit{key: row.key, remove: true, guard: row.sum}
+ 	}
+ 	for _, row := range b {
+ 		edits[row.key] = row
+@@ -48854,10 +48854,11 @@
+ 		if code > 3 || (code == 3) != edit.remove {
+ 			return p, errProjectionProof
+ 		}
+-		p.edits, p.status = append(p.edits, edit), append(p.status, code)
+ 		if mirror && edit.remove {
+-			p.guards = append(p.guards, old[edit.key])
++			p.guards = append(p.guards, projectionEdit{key: edit.key, sum: edit.guard})
++			edit.guard = [32]byte{}
+ 		}
++		p.edits, p.status = append(p.edits, edit), append(p.status, code)
+ 	}
+ 	return p, nil
+ }

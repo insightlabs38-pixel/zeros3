@@ -1,0 +1,42 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -49446,7 +49446,7 @@
+ 	if len(control) > maxNativeBatchBytes {
+ 		return errNativeBatchSize
+ 	}
+-	missing := make(map[string]bool)
++	missing := make(map[string]uint8)
+ 	var want []syncChunkDescriptor
+ 	for len(unique) != 0 {
+ 		n := min(len(unique), maxSyncBatchDescriptors)
+@@ -49462,7 +49462,7 @@
+ 		for i, chunk := range part {
+ 			if reply.Bits[i/8]&(1<<uint(i%8)) != 0 {
+ 				want = append(want, chunk)
+-				missing[chunk.SHA256] = true
++				missing[chunk.SHA256] = 1
+ 			}
+ 		}
+ 		unique = unique[n:]
+@@ -49483,7 +49483,6 @@
+ 		if err != nil {
+ 			return err
+ 		}
+-		credited := make(map[string]bool)
+ 		for i, reply := range replies {
+ 			if reply.Status != http.StatusOK {
+ 				markFailure(commitIndex[i], fmt.Errorf("commit status %d: %s", reply.Status, reply.Body))
+@@ -49502,10 +49501,10 @@
+ 			result.Stats.Unchanged += btoi(committed.Unchanged)
+ 			for _, chunk := range request.Chunks {
+ 				result.Stats.TotalChunks++
+-				if missing[chunk.SHA256] {
++				if state := missing[chunk.SHA256]; state != 0 {
+ 					result.Stats.MissingChunkOccur++
+-					if !credited[chunk.SHA256] {
+-						credited[chunk.SHA256] = true
++					if state == 1 {
++						missing[chunk.SHA256] = 2
+ 						result.Stats.UniqueChunksUploaded++
+ 						result.Stats.UploadedBytes += chunk.Length
+ 					}
