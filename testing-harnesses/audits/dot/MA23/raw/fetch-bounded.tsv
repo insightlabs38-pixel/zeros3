@@ -1,0 +1,5 @@
+benchmark	base_ns	alt_ns	paired_median_pct	pair_min_pct	pair_max_pct	base_B	alt_B	base_allocs	alt_allocs	base_idle_B	alt_idle_B
+BenchmarkMA23Fetch/8/2048	376938.0	254318.0	-36.483	-85.51	-22.856	324368.0	55054.0	449.0	445.0	0	0
+BenchmarkMA23Fetch/8/32768	699779.0	640742.0	-7.046	-19.405	-2.406	646082.0	375728.0	456.0	449.0	0	0
+BenchmarkMA23Fetch/64/2048	1141313.0	1036080.0	-8.926	-11.09	-4.724	615180.0	344606.0	1867.0	1863.0	0	0
+BenchmarkMA23Fetch/64/32768	4177510.0	3895659.0	-2.5	-6.747	260.965	3106882.0	2842115.0	1887.0	1885.0	0	0

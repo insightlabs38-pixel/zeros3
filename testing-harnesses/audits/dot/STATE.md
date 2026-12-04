@@ -6,5 +6,5 @@
 - DF33 active c59a14d now changes dictionaries/window pools and remote codec support. It is not a qualified pin and was not applied to this audit.
 - Lease MA23/8462998f987554fb; opened 2026-12-04T09:01:50+00:00; expires 2026-12-04T09:46:50+00:00. Use qualified DF32 unless explicitly closed upstream evidence supersedes it.
 - Last completed: MA22 EFFECTIVE. Five exact changes retained plus five alternatives; worker, receive-buffer and root accounting tested separately.
-- Next: MA23 continues at DF32 readSyncFileRange, lines 44110–46151 if the pin is unchanged; reconcile before claiming.
+- Next: MA23 qualify chosen exact transfer changes and attribute the small-frame retention versus GC tradeoff.
 - Publish only to audit/dot by connector; verify exact author and committer and expected-parent non-force fast-forward.

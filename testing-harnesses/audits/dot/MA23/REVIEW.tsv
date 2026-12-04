@@ -1,0 +1,11 @@
+lines	policy	result_shape
+44110–44205	local file range and distinct planning	first occurrence/offset/length identical; don't reuse opened inode across caller's verified reread
+44206–44390	v1 upload and publication	sparse work staging and length accounting only; keep preconditions and real errors
+44391–44540	plain PUT fallback, sync client and S3 path parsing	no discovery/fallback ordering or URL interpretation changes
+44541–44794	bulk descriptor framing and validated reader	full digests, exact byte limits and wire preserved; avoid unused hex normalization on sender
+44795–45057	native bulk server transfer	current signed input, framing and per-batch publication verified in unchanged path
+45058–45184	bulk split, pooled frame ownership and byte budget	cold/warm/mixed capacities, same active charge/cancellation and no transport borrowing
+45185–45452	client negotiate/fetch/relay/sync uploads	exact digest/order, bounded scratch retention and signed relay; don't shorten proof
+45453–45757	directory sync and CLI	resume and per-file partial results untouched
+45758–46053	remote descriptor/source reads and config	independent endpoint credentials and verified chunk transport kept
+46054–46151	replication plan and output accounting	remote plan skips unused local offset table; source order, skip, preconditions and byte quote identical

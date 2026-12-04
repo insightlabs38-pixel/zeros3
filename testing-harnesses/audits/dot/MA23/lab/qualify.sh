@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export GOMAXPROCS=4
+normal='^Test(MA23|Bulk(Framing_BoundaryBatchesParse|Discovery_AdvertisedAdditivelyAndWithdrawable|Negotiate_(MatchesV1ForEveryPhysicalState|SplitsLargeSetsAndStaysReadOnly)|Fetch_SendsOnlyLogicalBytesFromAnyRepresentation|Upload_(PublishesThroughCASAndIsIdempotent|NearByteLimit|PresentAndPackedChunksAreNoOps|WaitsForTransportToReleaseFrame)|Planner_BoundsBothAxesAndKeepsOrder|Budget_BoundsConcurrentBytesRegardlessOfWorkers|Sync_(UsesBulkAndMatchesV1Stats|ChunkChangedAfterScanIsNeverSent)|Replicate_(NewToNewUsesBulkAndCollapsesRequests|ThroughStandardReverseProxy|FallsBackToV1WhenEitherEndLacksBulk|PhysicalSourceRepresentationDoesNotChangeWireBytes|InterruptedTransferResumesThroughNegotiation)|Restore_UsesBulkAcrossServers|Repair_PartialSuccessSurvivesBatchFailure)|Sync_(CDCEquivalenceWithOrdinaryPut|UnmodifiedFileCommitsNormally|LocalMutationDuringOperationAborts|LocalMutationDuringConcurrentUploadStillDetected)|FB02_(BulkRequiresSignedPayload|CommitIfUnchanged))'
+race='^Test(MA23.*|BulkBudget_BoundsConcurrentBytesRegardlessOfWorkers|BulkFetch_SendsOnlyLogicalBytesFromAnyRepresentation|BulkUpload_WaitsForTransportToReleaseFrame|BulkSync_UsesBulkAndMatchesV1Stats|BulkReplicate_NewToNewUsesBulkAndCollapsesRequests|BulkReplicate_ThroughStandardReverseProxy|BulkPlanner_BoundsBothAxesAndKeepsOrder|Sync_LocalMutationDuringConcurrentUploadStillDetected)$'
+case "$1" in
+    normal) printf '%s\n' "$normal";;
+    race) printf '%s\n' "$race";;
+    *) "$1" -test.v -test.timeout=6m -test.run "$normal";;
+esac
