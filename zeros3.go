@@ -91,59 +91,59 @@ import (
 //   Lines    Subsystem
 //   -----    ---------
 //    1    Package overview, imports, constants, and shared utilities
-//    586    Content-defined chunking (CDC)
-//    773    Content-addressed chunk storage (CAS)
-//    2655    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    10310    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    12261    Small-object segments (inline manifests, store level 11)
-//    13543    Manifests (immutable, JSON)
-//    14566    Visibility journal (append-only, checksummed)
-//    16686    Store: format, namespace, and object CRUD
-//    17409    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    22029    Version history/restore, history pruning, ListObjectsV2
-//    22639    SigV4 authentication (header and presigned-URL)
-//    23710    Request payload checksums and S3-shaped XML error/response types
-//    24173    HTTP routing and S3 operation handlers
-//    24853    Conditional operations (PUT/GET/HEAD preconditions)
-//    26020    CopyObject
-//    26322    Multipart upload
-//    27778    Stats and reachability scanning
-//    29434    Verify
-//    29650    Store locking and safe offline GC
-//    29964    Offline compaction (`zeros3 compact`)
-//    31389    Pack reclamation and repacking (`zeros3 repack`)
-//    32385    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    32845    Online maintenance: epochs, pins, live GC and repack (B4)
-//    34900    Online placement and remote lifecycle (DF31)
-//    35168    Optimization scheduling: dirty families, bounded slices (DF27)
-//    35595    Physical tiers: status and pack movement (`zeros3 tier`)
-//    36108    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    37274    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    40377    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    41288    Delta sync client, credentials, and parallel transfer
-//    44540    Bulk logical-chunk transport (v2)
-//    45452    Recursive directory sync
-//    45757    Remote replication (`zeros3 replicate`)
-//    46868    Peer-assisted corruption repair (`zeros3 repair`)
-//    47570    Namespace (prefix/bucket) replication
-//    49577    Copy-on-write namespace fork (`zeros3 fork`)
-//    49785    Snapshots and restore
-//    51277    Structural diff and inspect (introspection)
-//    53648    Portable snapshot bundles (`zeros3 bundle`)
-//    54889    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    55761    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    74975    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    85679    Global representation-graph optimization: closure cost, search, transitions (B6)
-//    91667    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//    92421    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//    93553    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//    94721    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//    95665    Verified decoded-window cache (B9)
-//    97951    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//    99241    Windowed and estimated similarity deltas (extracted dcore)
-//    101273    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//    109353    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//    115625    CLI dispatch, HTTP server/startup, and main
+//    587    Content-defined chunking (CDC)
+//    774    Content-addressed chunk storage (CAS)
+//    2656    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    10311    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    12262    Small-object segments (inline manifests, store level 11)
+//    13544    Manifests (immutable, JSON)
+//    14567    Visibility journal (append-only, checksummed)
+//    16687    Store: format, namespace, and object CRUD
+//    17410    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    22030    Version history/restore, history pruning, ListObjectsV2
+//    22640    SigV4 authentication (header and presigned-URL)
+//    23711    Request payload checksums and S3-shaped XML error/response types
+//    24174    HTTP routing and S3 operation handlers
+//    24854    Conditional operations (PUT/GET/HEAD preconditions)
+//    26021    CopyObject
+//    26323    Multipart upload
+//    27779    Stats and reachability scanning
+//    29435    Verify
+//    29651    Store locking and safe offline GC
+//    29965    Offline compaction (`zeros3 compact`)
+//    31390    Pack reclamation and repacking (`zeros3 repack`)
+//    32386    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    32846    Online maintenance: epochs, pins, live GC and repack (B4)
+//    34901    Online placement and remote lifecycle (DF31)
+//    35169    Optimization scheduling: dirty families, bounded slices (DF27)
+//    35596    Physical tiers: status and pack movement (`zeros3 tier`)
+//    36109    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    37275    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    40378    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    41289    Delta sync client, credentials, and parallel transfer
+//    44541    Bulk logical-chunk transport (v2)
+//    45453    Recursive directory sync
+//    45758    Remote replication (`zeros3 replicate`)
+//    46869    Peer-assisted corruption repair (`zeros3 repair`)
+//    47571    Namespace (prefix/bucket) replication
+//    49578    Copy-on-write namespace fork (`zeros3 fork`)
+//    49786    Snapshots and restore
+//    51278    Structural diff and inspect (introspection)
+//    53649    Portable snapshot bundles (`zeros3 bundle`)
+//    54890    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    55762    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    74976    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    85716    Global representation-graph optimization: closure cost, search, transitions (B6)
+//    92024    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//    92798    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//    93930    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//    95098    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//    96042    Verified decoded-window cache (B9)
+//    98328    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//    99618    Windowed and estimated similarity deltas (extracted dcore)
+//    101650    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//    109730    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//    116002    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -75423,29 +75423,6 @@ type xdEncOpts struct {
 	resid               bool  // DF25: also try residual copies (version-3 frames)
 	demote              bool  // DF30: also try residual copies over demoted short copies (xdDemote)
 	altSpan, altProgram int64 // altSpan > 0: also encode with this framing and keep the smaller envelope
-
-	memo *xdFrameMemo // DF32: payloads of frames already coded for the same target and bases
-}
-
-// xdFrameMemo shares frame payloads between encodes of one target over one base list (the locality variants of a
-// candidate, DF32). A frame's mode and payload are a function of its position, its program (which determines its
-// operations and literals), the envelope's base order, the target and the coding flags; the memo is created per
-// (target, base list, flags) and is used only without base-primed dictionaries, whose candidates depend on every
-// frame of the envelope.
-type xdFrameMemo struct {
-	mu           sync.Mutex
-	m            map[xdFrameKey]xdFrameVal
-	hits, frames int64
-}
-
-type xdFrameKey struct {
-	tpos, span int64
-	prog, refs [32]byte
-}
-
-type xdFrameVal struct {
-	mode    byte
-	payload []byte
 }
 
 func (p AuthPolicy) xdOpts() xdEncOpts {
@@ -75557,39 +75534,8 @@ func xdEncodeExt(bases []xdSrc, ops []xdOp, target []byte, sum [32]byte, frameSp
 	modes := make([]byte, len(frames))
 	payloads := make([][]byte, len(frames))
 	ver := byte(xdVersion)
-	memo := o.memo
-	var rk [32]byte
-	if memo != nil && idx == nil {
-		h := sha256.New()
-		for _, r := range refs {
-			h.Write(r.SHA[:])
-		}
-		h.Sum(rk[:0])
-	} else {
-		memo = nil
-	}
 	for i := range frames {
-		var k xdFrameKey
-		hit := false
-		if memo != nil {
-			k = xdFrameKey{frames[i].tpos, frames[i].span, sha256.Sum256(frames[i].prog), rk}
-			memo.mu.Lock()
-			var v xdFrameVal
-			if v, hit = memo.m[k]; hit {
-				modes[i], payloads[i] = v.mode, v.payload
-				memo.hits++
-			}
-			memo.frames++
-			memo.mu.Unlock()
-		}
-		if !hit {
-			modes[i], payloads[i] = xdFramePayload(&frames[i], target[frames[i].tpos:frames[i].tpos+frames[i].span], srcs, xdSrcsAt(srcs), func(b int) int64 { return int64(len(srcs[b])) }, idx, o.coding, o.resid, o.demote)
-			if memo != nil {
-				memo.mu.Lock()
-				memo.m[k] = xdFrameVal{modes[i], payloads[i]}
-				memo.mu.Unlock()
-			}
-		}
+		modes[i], payloads[i] = xdFramePayload(&frames[i], target[frames[i].tpos:frames[i].tpos+frames[i].span], srcs, xdSrcsAt(srcs), func(b int) int64 { return int64(len(srcs[b])) }, idx, o.coding, o.resid, o.demote)
 		if modes[i]&xdModeResid != 0 {
 			ver = xdVersionResid
 		} else if modes[i] > 1 && ver == xdVersion {
@@ -86021,7 +85967,6 @@ type rgGraph struct {
 	encs        int
 	skipped     int
 	encNS       int64
-	frameReuse  int64 // DF32: frames whose payload an earlier variant's encode had coded
 	parts       [][]int32
 	partOf      []int32
 	wc          *authWinCache // decoded windows shared by the windowed encoders of planning and transitions
@@ -88420,7 +88365,6 @@ func (g *rgGraph) pairOpts(m *authMigrator, v int32, sub byte, bases []int32, de
 type rgPairJob struct {
 	sub   byte
 	bases []int32
-	eo    xdEncOpts
 	cache bool
 	key   [32]byte
 	hit   []*rgOpt // options the plan cache holds
@@ -88570,25 +88514,18 @@ func (g *rgGraph) memOptsPar(ctx context.Context, m *authMigrator, v int32, cs r
 			return
 		}
 		j.tr = make([]rgTrial, len(g.pol.Locality))
-		j.eo = g.pol.xdOpts()
-		if len(j.tr) > 1 {
-			j.eo.memo = &xdFrameMemo{m: map[xdFrameKey]xdFrameVal{}}
-		}
 	})
 	type task struct {
 		j *rgPairJob
 		k int
 	}
-	// Locality-major: the variants of one candidate mostly run one after another, so later ones find the
-	// frames the first one coded (the reuse, not the result, depends on the schedule).
 	var tasks []task
-	for k := range g.pol.Locality {
-		for _, j := range run {
-			if k < len(j.tr) {
-				tasks = append(tasks, task{j, k})
-			}
+	for _, j := range run {
+		for k := range j.tr {
+			tasks = append(tasks, task{j, k})
 		}
 	}
+	opts := g.pol.xdOpts()
 	rgParallel(len(tasks), workers, func(i int) {
 		j, k := tasks[i].j, tasks[i].k
 		if ctx.Err() != nil {
@@ -88601,7 +88538,7 @@ func (g *rgGraph) memOptsPar(ctx context.Context, m *authMigrator, v int32, cs r
 		}
 		t0 := time.Now()
 		tr := &j.tr[k]
-		tr.blob, tr.refs, tr.err = xdEncodeOpsPol(j.srcs, xdFromDw(ops), target, nd.sha, j.eo)
+		tr.blob, tr.refs, tr.err = xdEncodeOpsPol(j.srcs, xdFromDw(ops), target, nd.sha, opts)
 		tr.ns = time.Since(t0).Nanoseconds()
 	})
 	if err := ctx.Err(); err != nil {
@@ -88622,9 +88559,6 @@ func (g *rgGraph) memOptsPar(ctx context.Context, m *authMigrator, v int32, cs r
 		m.gaps += j.gaps
 		if !j.run {
 			continue
-		}
-		if j.eo.memo != nil {
-			g.frameReuse += j.eo.memo.hits
 		}
 		var raw []*rgOpt
 		for k, tr := range j.tr {
@@ -89818,7 +89752,6 @@ type OptimizeReport struct {
 	Options          int              `json:"options"`
 	Components       int              `json:"components"`
 	Encodes          int              `json:"encodes"`
-	FrameReuse       int64            `json:"frame_reuse,omitempty"` // DF32: frame payloads shared between locality variants
 	SkippedTargets   int              `json:"skipped_targets,omitempty"`
 	AnalysisReused   bool             `json:"analysis_reused,omitempty"`
 	EncodeSeconds    float64          `json:"encode_seconds"`
@@ -90367,7 +90300,6 @@ func (s *Store) AuthorityOptimize(ctx context.Context, pol OptimizePolicy) (Opti
 	rep.Discovery = g.disc
 	rep.CandidateSeconds = time.Since(t0).Seconds()
 	rep.Encodes, rep.EncodeSeconds = g.encs, float64(g.encNS)/1e9
-	rep.FrameReuse = g.frameReuse
 	rep.SkippedTargets = g.skipped
 	rep.WorkBytes, rep.Deferred = g.work, g.deferred
 	g.markSurvivors()

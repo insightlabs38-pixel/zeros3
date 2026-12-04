@@ -4,7 +4,7 @@
 usage: lane.py BINARY FIXTURE WORK LABEL OUT.jsonl [-- extra authority optimize args...]
 Environment passes through (GOMAXPROCS, ZEROS3_*, GODEBUG). Records wall, child user/sys CPU, max RSS,
 the optimizer report's phase fields, plan digest (ordered changes) and allocation with and without plan-cache/.
-With DF32_VERIFY=1 also runs `verify -deep` and checks every object's SHA-256 through `serve` is not needed:
+With DF32_READS=SUMS.json also GETs every object (reads.py). With DF32_VERIFY=1 also runs `verify -deep` and checks every object's SHA-256 through `serve` is not needed:
 verify -deep re-hashes every retained version against its manifest.
 """
 import hashlib, json, os, resource, subprocess, sys, time
@@ -56,11 +56,15 @@ def main():
            "alloc": alloc(store), "alloc_auth": alloc(store, ("plan-cache", "remote-cache")), "changes": len(ch), "plan": plan,
            "planned_bytes": (r.get("planned") or {}).get("bytes"), "disc_verify_s": (r.get("discovery") or {}).get("verify_seconds")}
     for k in ("seconds", "candidate_seconds", "encode_seconds", "encodes", "search_seconds", "apply_seconds", "heap_mib", "options",
-              "components", "evals", "work_bytes", "applied", "failed", "written", "reuse", "prepared_encodes", "frame_reuse"):
+              "components", "evals", "work_bytes", "applied", "failed", "written", "reuse", "prepared_encodes"):
         row[k] = r.get(k)
     if os.environ.get("DF32_VERIFY") == "1":
         vrc, vw, vu, vs, _ = run([binary, "verify", "-store", str(store), "-deep"], work / "verify.out", work / "verify.err")
         row["verify_rc"], row["verify_wall"] = vrc, round(vw, 2)
+    if os.environ.get("DF32_READS"):  # SUMS.json from ingest.py: signed GET of every object (reads.py)
+        rd = subprocess.run([sys.executable, "-I", str(Path(__file__).resolve().parent / "reads.py"), binary, str(store),
+                             os.environ["DF32_READS"]], capture_output=True, text=True)
+        row["reads_rc"], row["reads"] = rd.returncode, (rd.stdout.strip() or rd.stderr.strip()[-300:])
     (work / "row.json").write_text(json.dumps(row))
     with open(outp, "a") as f:
         f.write(json.dumps(row) + "\n")
