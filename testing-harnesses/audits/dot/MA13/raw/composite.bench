@@ -1,0 +1,80 @@
+TRIAL 1 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA13Composite/4-4 	 2181811	        49.88 ns/op	      10 B/op	       2 allocs/op
+BenchmarkMA13Composite/20-4         	 1490797	        66.56 ns/op	      27 B/op	       2 allocs/op
+BenchmarkMA13Composite/32-4         	 1300465	        77.94 ns/op	      51 B/op	       2 allocs/op
+PASS
+TRIAL 1 composite
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA13Composite/4-4 	 2588209	        34.92 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA13Composite/20-4         	 2039286	        43.08 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA13Composite/32-4         	 2213400	        45.20 ns/op	       0 B/op	       0 allocs/op
+PASS
+TRIAL 2 composite
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA13Composite/4-4 	 3471614	        30.80 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA13Composite/20-4         	 2873727	        34.72 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA13Composite/32-4         	 2348827	        43.54 ns/op	       0 B/op	       0 allocs/op
+PASS
+TRIAL 2 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA13Composite/4-4 	 2183142	        47.27 ns/op	      10 B/op	       2 allocs/op
+BenchmarkMA13Composite/20-4         	 1491180	        67.83 ns/op	      27 B/op	       2 allocs/op
+BenchmarkMA13Composite/32-4         	 1000000	        85.02 ns/op	      51 B/op	       2 allocs/op
+PASS
+TRIAL 3 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA13Composite/4-4 	 1888600	        50.46 ns/op	      10 B/op	       2 allocs/op
+BenchmarkMA13Composite/20-4         	 1634432	        61.47 ns/op	      27 B/op	       2 allocs/op
+BenchmarkMA13Composite/32-4         	 1336663	        76.43 ns/op	      51 B/op	       2 allocs/op
+PASS
+TRIAL 3 composite
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA13Composite/4-4 	 3346953	        29.56 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA13Composite/20-4         	 2962708	        42.19 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA13Composite/32-4         	 1989921	        53.49 ns/op	       0 B/op	       0 allocs/op
+PASS
+TRIAL 4 composite
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA13Composite/4-4 	 3401692	        29.87 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA13Composite/20-4         	 2840224	        37.28 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA13Composite/32-4         	 2317989	        43.86 ns/op	       0 B/op	       0 allocs/op
+PASS
+TRIAL 4 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA13Composite/4-4 	 1704033	        61.90 ns/op	      10 B/op	       2 allocs/op
+BenchmarkMA13Composite/20-4         	 1604187	        63.22 ns/op	      27 B/op	       2 allocs/op
+BenchmarkMA13Composite/32-4         	 1232546	        82.02 ns/op	      51 B/op	       2 allocs/op
+PASS
+TRIAL 5 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA13Composite/4-4 	 1854320	        53.60 ns/op	      10 B/op	       2 allocs/op
+BenchmarkMA13Composite/20-4         	 1570711	        64.59 ns/op	      27 B/op	       2 allocs/op
+BenchmarkMA13Composite/32-4         	 1319316	        76.63 ns/op	      51 B/op	       2 allocs/op
+PASS
+TRIAL 5 composite
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA13Composite/4-4 	 3324910	        30.21 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA13Composite/20-4         	 3000477	        33.91 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA13Composite/32-4         	 2233126	        44.99 ns/op	       0 B/op	       0 allocs/op
+PASS

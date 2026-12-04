@@ -1,0 +1,70 @@
+TRIAL 1 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA13List/page-min-4         	    7843	     12241 ns/op	    9771 B/op	     101 allocs/op
+BenchmarkMA13List/page-rich-4        	    7762	     15793 ns/op	   11779 B/op	     171 allocs/op
+PASS
+TRIAL 1 listparse
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA13List/page-min-4         	    8497	     11697 ns/op	    9739 B/op	      99 allocs/op
+BenchmarkMA13List/page-rich-4        	    7243	     16281 ns/op	   11595 B/op	     160 allocs/op
+PASS
+TRIAL 2 listparse
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA13List/page-min-4         	    8172	     17806 ns/op	    9739 B/op	      99 allocs/op
+BenchmarkMA13List/page-rich-4        	    1206	     71823 ns/op	   11595 B/op	     160 allocs/op
+PASS
+TRIAL 2 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA13List/page-min-4         	    4690	     18863 ns/op	    9772 B/op	     101 allocs/op
+BenchmarkMA13List/page-rich-4        	    7035	     19178 ns/op	   11778 B/op	     171 allocs/op
+PASS
+TRIAL 3 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA13List/page-min-4         	    7785	     12457 ns/op	    9771 B/op	     101 allocs/op
+BenchmarkMA13List/page-rich-4        	    7168	     17032 ns/op	   11779 B/op	     171 allocs/op
+PASS
+TRIAL 3 listparse
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA13List/page-min-4         	    9255	     10461 ns/op	    9739 B/op	      99 allocs/op
+BenchmarkMA13List/page-rich-4        	    8634	     14408 ns/op	   11595 B/op	     160 allocs/op
+PASS
+TRIAL 4 listparse
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA13List/page-min-4         	    9411	     10579 ns/op	    9739 B/op	      99 allocs/op
+BenchmarkMA13List/page-rich-4        	    6858	     14265 ns/op	   11595 B/op	     160 allocs/op
+PASS
+TRIAL 4 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA13List/page-min-4         	    8990	     10975 ns/op	    9771 B/op	     101 allocs/op
+BenchmarkMA13List/page-rich-4        	    8526	     15311 ns/op	   11778 B/op	     171 allocs/op
+PASS
+TRIAL 5 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA13List/page-min-4         	    8511	     11085 ns/op	    9772 B/op	     101 allocs/op
+BenchmarkMA13List/page-rich-4        	    6230	     15314 ns/op	   11779 B/op	     171 allocs/op
+PASS
+TRIAL 5 listparse
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA13List/page-min-4         	    9688	     10403 ns/op	    9738 B/op	      99 allocs/op
+BenchmarkMA13List/page-rich-4        	    8990	     13678 ns/op	   11594 B/op	     160 allocs/op
+PASS

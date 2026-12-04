@@ -1,0 +1,130 @@
+TRIAL 1 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA13Cursor/encode-12-4         	 1917712	        50.97 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA13Cursor/decode-12-4         	 1742156	        58.31 ns/op	      48 B/op	       2 allocs/op
+BenchmarkMA13Cursor/encode-94-4         	  540262	       198.5 ns/op	     400 B/op	       3 allocs/op
+BenchmarkMA13Cursor/decode-94-4         	  653710	       173.7 ns/op	     224 B/op	       2 allocs/op
+BenchmarkMA13Cursor/encode-240-4        	  218704	       432.8 ns/op	     960 B/op	       3 allocs/op
+BenchmarkMA13Cursor/decode-240-4        	  235702	       366.6 ns/op	     512 B/op	       2 allocs/op
+BenchmarkMA13Cursor/encode-1000-4       	   63061	      1919 ns/op	    3840 B/op	       3 allocs/op
+BenchmarkMA13Cursor/decode-1000-4       	   10000	      8861 ns/op	    2048 B/op	       2 allocs/op
+PASS
+TRIAL 1 cursor
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA13Cursor/encode-12-4         	 2124369	        46.53 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA13Cursor/decode-12-4         	 2171382	        45.16 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA13Cursor/encode-94-4         	  762504	       155.4 ns/op	     288 B/op	       2 allocs/op
+BenchmarkMA13Cursor/decode-94-4         	  891198	       117.6 ns/op	      96 B/op	       1 allocs/op
+BenchmarkMA13Cursor/encode-240-4        	  267807	       378.5 ns/op	     960 B/op	       3 allocs/op
+BenchmarkMA13Cursor/decode-240-4        	  296114	       315.7 ns/op	     512 B/op	       2 allocs/op
+BenchmarkMA13Cursor/encode-1000-4       	   76986	      1418 ns/op	    3840 B/op	       3 allocs/op
+BenchmarkMA13Cursor/decode-1000-4       	   89928	      1158 ns/op	    2048 B/op	       2 allocs/op
+PASS
+TRIAL 2 cursor
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA13Cursor/encode-12-4         	 2492378	        37.94 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA13Cursor/decode-12-4         	 2343742	        44.22 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA13Cursor/encode-94-4         	  811328	       164.7 ns/op	     288 B/op	       2 allocs/op
+BenchmarkMA13Cursor/decode-94-4         	  953329	       119.2 ns/op	      96 B/op	       1 allocs/op
+BenchmarkMA13Cursor/encode-240-4        	  252925	       433.1 ns/op	     960 B/op	       3 allocs/op
+BenchmarkMA13Cursor/decode-240-4        	  264638	       416.5 ns/op	     512 B/op	       2 allocs/op
+BenchmarkMA13Cursor/encode-1000-4       	   64964	      1773 ns/op	    3840 B/op	       3 allocs/op
+BenchmarkMA13Cursor/decode-1000-4       	   82113	      1427 ns/op	    2048 B/op	       2 allocs/op
+PASS
+TRIAL 2 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA13Cursor/encode-12-4         	 1966344	        49.97 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA13Cursor/decode-12-4         	 1735098	        58.89 ns/op	      48 B/op	       2 allocs/op
+BenchmarkMA13Cursor/encode-94-4         	  568200	       380.6 ns/op	     400 B/op	       3 allocs/op
+BenchmarkMA13Cursor/decode-94-4         	  533548	       297.5 ns/op	     224 B/op	       2 allocs/op
+BenchmarkMA13Cursor/encode-240-4        	  189987	       480.2 ns/op	     960 B/op	       3 allocs/op
+BenchmarkMA13Cursor/decode-240-4        	  264626	       382.6 ns/op	     512 B/op	       2 allocs/op
+BenchmarkMA13Cursor/encode-1000-4       	   60922	      1627 ns/op	    3840 B/op	       3 allocs/op
+BenchmarkMA13Cursor/decode-1000-4       	   67693	      1375 ns/op	    2048 B/op	       2 allocs/op
+PASS
+TRIAL 3 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA13Cursor/encode-12-4         	 2121433	        49.53 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA13Cursor/decode-12-4         	 1724649	        57.35 ns/op	      48 B/op	       2 allocs/op
+BenchmarkMA13Cursor/encode-94-4         	  559801	       213.7 ns/op	     400 B/op	       3 allocs/op
+BenchmarkMA13Cursor/decode-94-4         	  475431	       211.4 ns/op	     224 B/op	       2 allocs/op
+BenchmarkMA13Cursor/encode-240-4        	  265795	       399.6 ns/op	     960 B/op	       3 allocs/op
+BenchmarkMA13Cursor/decode-240-4        	  311907	       330.4 ns/op	     512 B/op	       2 allocs/op
+BenchmarkMA13Cursor/encode-1000-4       	   81556	      1433 ns/op	    3840 B/op	       3 allocs/op
+BenchmarkMA13Cursor/decode-1000-4       	   72128	      1261 ns/op	    2048 B/op	       2 allocs/op
+PASS
+TRIAL 3 cursor
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA13Cursor/encode-12-4         	 2607415	        37.59 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA13Cursor/decode-12-4         	 2231385	        44.67 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA13Cursor/encode-94-4         	  797223	       174.2 ns/op	     288 B/op	       2 allocs/op
+BenchmarkMA13Cursor/decode-94-4         	  920434	       125.9 ns/op	      96 B/op	       1 allocs/op
+BenchmarkMA13Cursor/encode-240-4        	  243339	       473.1 ns/op	     960 B/op	       3 allocs/op
+BenchmarkMA13Cursor/decode-240-4        	  323152	       415.1 ns/op	     512 B/op	       2 allocs/op
+BenchmarkMA13Cursor/encode-1000-4       	   17794	      6493 ns/op	    3840 B/op	       3 allocs/op
+BenchmarkMA13Cursor/decode-1000-4       	   49420	      2931 ns/op	    2048 B/op	       2 allocs/op
+PASS
+TRIAL 4 cursor
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA13Cursor/encode-12-4         	 2327031	        42.37 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA13Cursor/decode-12-4         	 2132242	        46.84 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA13Cursor/encode-94-4         	  871507	       161.1 ns/op	     288 B/op	       2 allocs/op
+BenchmarkMA13Cursor/decode-94-4         	  961138	       124.5 ns/op	      96 B/op	       1 allocs/op
+BenchmarkMA13Cursor/encode-240-4        	  266178	       383.2 ns/op	     960 B/op	       3 allocs/op
+BenchmarkMA13Cursor/decode-240-4        	  265845	       413.5 ns/op	     512 B/op	       2 allocs/op
+BenchmarkMA13Cursor/encode-1000-4       	   64909	      1586 ns/op	    3840 B/op	       3 allocs/op
+BenchmarkMA13Cursor/decode-1000-4       	   85806	      1322 ns/op	    2048 B/op	       2 allocs/op
+PASS
+TRIAL 4 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA13Cursor/encode-12-4         	 1782896	        54.99 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA13Cursor/decode-12-4         	 1671824	        61.40 ns/op	      48 B/op	       2 allocs/op
+BenchmarkMA13Cursor/encode-94-4         	  591273	       252.4 ns/op	     400 B/op	       3 allocs/op
+BenchmarkMA13Cursor/decode-94-4         	  550543	       185.1 ns/op	     224 B/op	       2 allocs/op
+BenchmarkMA13Cursor/encode-240-4        	  221043	       409.6 ns/op	     960 B/op	       3 allocs/op
+BenchmarkMA13Cursor/decode-240-4        	  334904	       348.3 ns/op	     512 B/op	       2 allocs/op
+BenchmarkMA13Cursor/encode-1000-4       	   58250	      1725 ns/op	    3840 B/op	       3 allocs/op
+BenchmarkMA13Cursor/decode-1000-4       	   71902	      1359 ns/op	    2048 B/op	       2 allocs/op
+PASS
+TRIAL 5 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA13Cursor/encode-12-4         	 2161592	        49.33 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA13Cursor/decode-12-4         	 1736269	        61.49 ns/op	      48 B/op	       2 allocs/op
+BenchmarkMA13Cursor/encode-94-4         	  465406	       715.1 ns/op	     400 B/op	       3 allocs/op
+BenchmarkMA13Cursor/decode-94-4         	  467194	       227.1 ns/op	     224 B/op	       2 allocs/op
+BenchmarkMA13Cursor/encode-240-4        	  222592	       495.0 ns/op	     960 B/op	       3 allocs/op
+BenchmarkMA13Cursor/decode-240-4        	  287316	       372.2 ns/op	     512 B/op	       2 allocs/op
+BenchmarkMA13Cursor/encode-1000-4       	   66444	      1550 ns/op	    3840 B/op	       3 allocs/op
+BenchmarkMA13Cursor/decode-1000-4       	   89288	      1319 ns/op	    2048 B/op	       2 allocs/op
+PASS
+TRIAL 5 cursor
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA13Cursor/encode-12-4         	 2748256	        39.88 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA13Cursor/decode-12-4         	 2257000	        46.01 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA13Cursor/encode-94-4         	  731403	       171.8 ns/op	     288 B/op	       2 allocs/op
+BenchmarkMA13Cursor/decode-94-4         	  913524	       125.6 ns/op	      96 B/op	       1 allocs/op
+BenchmarkMA13Cursor/encode-240-4        	  241384	       431.8 ns/op	     960 B/op	       3 allocs/op
+BenchmarkMA13Cursor/decode-240-4        	  327076	       344.5 ns/op	     512 B/op	       2 allocs/op
+BenchmarkMA13Cursor/encode-1000-4       	   79294	      1571 ns/op	    3840 B/op	       3 allocs/op
+BenchmarkMA13Cursor/decode-1000-4       	   76916	      1285 ns/op	    2048 B/op	       2 allocs/op
+PASS

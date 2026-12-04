@@ -1,0 +1,49 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -24149,7 +24149,13 @@
+ // exists, encoded only to keep the token opaque and to leave room for a
+ // version tag.
+ func encodeContinuationToken(lastKey string) string {
+-	return base64.RawURLEncoding.EncodeToString([]byte(continuationTokenVersion + lastKey))
++	if len(lastKey) > 128-len(continuationTokenVersion) {
++		return base64.RawURLEncoding.EncodeToString([]byte(continuationTokenVersion + lastKey))
++	}
++	var prefix [128]byte
++	raw := append(prefix[:0], continuationTokenVersion...)
++	raw = append(raw, lastKey...)
++	return base64.RawURLEncoding.EncodeToString(raw)
+ }
+ 
+ // decodeContinuationToken recovers the "resume after this key" cursor from
+@@ -24158,15 +24164,27 @@
+ // S3-shaped InvalidArgument response rather than silently starting over or
+ // panicking on a malformed index.
+ func decodeContinuationToken(tok string) (string, error) {
+-	raw, err := base64.RawURLEncoding.DecodeString(tok)
++	var short [128]byte
++	if base64.RawURLEncoding.DecodedLen(len(tok)) > len(short) {
++		raw, err := base64.RawURLEncoding.DecodeString(tok)
++		if err != nil {
++			return "", fmt.Errorf("invalid continuation token")
++		}
++		s := string(raw)
++		if !strings.HasPrefix(s, continuationTokenVersion) {
++			return "", fmt.Errorf("unsupported or corrupt continuation token")
++		}
++		return strings.TrimPrefix(s, continuationTokenVersion), nil
++	}
++	n, err := base64.RawURLEncoding.Decode(short[:], []byte(tok))
+ 	if err != nil {
+ 		return "", fmt.Errorf("invalid continuation token")
+ 	}
+-	s := string(raw)
+-	if !strings.HasPrefix(s, continuationTokenVersion) {
++	raw := short[:n]
++	if !bytes.HasPrefix(raw, []byte(continuationTokenVersion)) {
+ 		return "", fmt.Errorf("unsupported or corrupt continuation token")
+ 	}
+-	return strings.TrimPrefix(s, continuationTokenVersion), nil
++	return string(raw[len(continuationTokenVersion):]), nil
+ }
+ 
+ // =============================================================================

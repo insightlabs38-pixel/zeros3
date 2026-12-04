@@ -1,9 +1,9 @@
 # ZeroS3 Dot research state
 
-- Status: ACTIVE. MA13 multipart checksum metadata and gateway requests.
+- Status: READY. MA13 closed; MA14 next.
 - Branch creation base: 48f26a382e7d17e25d8c103a8df2f68284f38b4a.
-- Current source pin: 133703d6d8a8d7c6c6eccf4218b88877ae15ab36 (Q1 tested); close: 07639e8372ec7cbd9c1e8bdba3cad7ae7bfc97a8.
-- Lease: MA13 token a3a2a04b-ec56-43fc-8c65-28bdaa5bfac7 through 2026-12-04T07:10:26Z. DF32 active at 195bb29 explicitly closed (new tested pin 923d85a; adopt after this matched Q1 unit); Duet F18 latest closed 0639bd8 when last reconciled.
-- Last completed: LR7 PROMISING in native-codec model. Exact graph unchanged; known expiry cut rewrite bytes 88.6–97.1% and raised pack-epochs 24.6–116.3% across six held-out cells.
-- Current checkpoint: full MA13 source slice read; five exact candidate diffs and harness in MA13. Matched runs then affected root/interaction checks. Reconcile unchanged prior coverage by content for DF32 before MA14.
+- Current source pin: 923d85ad260e35c603cdb0a66255267dc7682605 (DF32 tested); close: 195bb29bddad93460d34be24b7adeec53f66a140. Same engine hash at both; gate's known failures match incumbent.
+- No current lease. Duet F19 active at f0be1c3 for write-time representation; published F18 closes at 0639bd8. No overlap with multipart/copy handler audit.
+- Last completed: MA13 EFFECTIVE. Five independent native paths, two refined alternatives, 35 affected checks on the final stacked DF32 source and nine focused race trials.
+- Next: MA14 DF32 lines 25882–27845 (multipart query/complete and copy through snapshot namespace). The first 13 ranges were reconciled by declaration content; MA1 change import/TOC only. See MA13/raw/df32-recheck.tsv. Avoid duplicating F19 write-time placement.
 - Publish only to audit/dot by connector; verify exact author and committer and expected-parent non-force fast-forward.

@@ -1,0 +1,90 @@
+TRIAL 1 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA13Verified/count-full-4         	    3098	     30235 ns/op	   18503 B/op	       2 allocs/op
+BenchmarkMA13Verified/bytes-full-pinned-4  	    9400	     10664 ns/op	    9524 B/op	       2 allocs/op
+BenchmarkMA13Verified/all-pinned-4         	   22066	      5155 ns/op	   18432 B/op	       1 allocs/op
+BenchmarkMA13Verified/priced-4             	    3895	     28856 ns/op	   18498 B/op	       2 allocs/op
+PASS
+TRIAL 1 verified
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA13Verified/count-full-4         	   50572	      2100 ns/op	      52 B/op	       1 allocs/op
+BenchmarkMA13Verified/bytes-full-pinned-4  	   80644	      1285 ns/op	      49 B/op	       1 allocs/op
+BenchmarkMA13Verified/all-pinned-4         	   10000	     13292 ns/op	   18433 B/op	       1 allocs/op
+BenchmarkMA13Verified/priced-4             	     361	    245547 ns/op	   18480 B/op	       2 allocs/op
+PASS
+TRIAL 2 verified
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA13Verified/count-full-4         	   42110	      2537 ns/op	      49 B/op	       1 allocs/op
+BenchmarkMA13Verified/bytes-full-pinned-4  	   82773	      1240 ns/op	      49 B/op	       1 allocs/op
+BenchmarkMA13Verified/all-pinned-4         	   17048	      6079 ns/op	   18432 B/op	       1 allocs/op
+BenchmarkMA13Verified/priced-4             	    3496	     30432 ns/op	   18501 B/op	       2 allocs/op
+PASS
+TRIAL 2 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA13Verified/count-full-4         	    3446	     29480 ns/op	   18501 B/op	       2 allocs/op
+BenchmarkMA13Verified/bytes-full-pinned-4  	   10000	      9990 ns/op	    9524 B/op	       2 allocs/op
+BenchmarkMA13Verified/all-pinned-4         	   21883	      5279 ns/op	   18432 B/op	       1 allocs/op
+BenchmarkMA13Verified/priced-4             	    3465	     29666 ns/op	   18501 B/op	       2 allocs/op
+PASS
+TRIAL 3 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA13Verified/count-full-4         	    2833	     30911 ns/op	   18506 B/op	       2 allocs/op
+BenchmarkMA13Verified/bytes-full-pinned-4  	   10000	      9749 ns/op	    9524 B/op	       2 allocs/op
+BenchmarkMA13Verified/all-pinned-4         	   19592	      5309 ns/op	   18432 B/op	       1 allocs/op
+BenchmarkMA13Verified/priced-4             	    3104	     29848 ns/op	   18503 B/op	       2 allocs/op
+PASS
+TRIAL 3 verified
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA13Verified/count-full-4         	   55218	      2152 ns/op	      51 B/op	       1 allocs/op
+BenchmarkMA13Verified/bytes-full-pinned-4  	   72540	      1270 ns/op	      48 B/op	       1 allocs/op
+BenchmarkMA13Verified/all-pinned-4         	   15702	      6408 ns/op	   18432 B/op	       1 allocs/op
+BenchmarkMA13Verified/priced-4             	    3817	     29995 ns/op	   18499 B/op	       2 allocs/op
+PASS
+TRIAL 4 verified
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA13Verified/count-full-4         	   48204	      2038 ns/op	      49 B/op	       1 allocs/op
+BenchmarkMA13Verified/bytes-full-pinned-4  	   76212	      1251 ns/op	      49 B/op	       1 allocs/op
+BenchmarkMA13Verified/all-pinned-4         	   17066	      5765 ns/op	   18432 B/op	       1 allocs/op
+BenchmarkMA13Verified/priced-4             	    3526	     28569 ns/op	   18500 B/op	       2 allocs/op
+PASS
+TRIAL 4 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA13Verified/count-full-4         	    1779	     54851 ns/op	   18521 B/op	       2 allocs/op
+BenchmarkMA13Verified/bytes-full-pinned-4  	    5571	     38402 ns/op	    9528 B/op	       2 allocs/op
+BenchmarkMA13Verified/all-pinned-4         	   18411	      5397 ns/op	   18432 B/op	       1 allocs/op
+BenchmarkMA13Verified/priced-4             	    3510	     29727 ns/op	   18501 B/op	       2 allocs/op
+PASS
+TRIAL 5 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA13Verified/count-full-4         	    3349	     29952 ns/op	   18502 B/op	       2 allocs/op
+BenchmarkMA13Verified/bytes-full-pinned-4  	   10000	     10501 ns/op	    9524 B/op	       2 allocs/op
+BenchmarkMA13Verified/all-pinned-4         	   18591	      5915 ns/op	   18432 B/op	       1 allocs/op
+BenchmarkMA13Verified/priced-4             	    2940	     29558 ns/op	   18505 B/op	       2 allocs/op
+PASS
+TRIAL 5 verified
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA13Verified/count-full-4         	   50169	      2011 ns/op	      52 B/op	       1 allocs/op
+BenchmarkMA13Verified/bytes-full-pinned-4  	   88185	      1202 ns/op	      49 B/op	       1 allocs/op
+BenchmarkMA13Verified/all-pinned-4         	   17948	      5911 ns/op	   18432 B/op	       1 allocs/op
+BenchmarkMA13Verified/priced-4             	    3716	     28719 ns/op	   18499 B/op	       2 allocs/op
+PASS

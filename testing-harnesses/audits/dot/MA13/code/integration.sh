@@ -8,7 +8,7 @@ pattern='^Test(MA13|ListObjectsV2|VHost|DeleteObjects|FB04_DeleteObjectsSyncCoun
 mkdir -p "$work"
 git -C "$repo" worktree add -q --detach "$work/engine" "$pin"
 cd "$work/engine"
-cp "$here/ma13_test.go" .
+cp "$here"/ma13{,_concurrent}_test.go .
 for side in base stack; do
   if [[ "$side" == stack ]]; then
     for p in "$here"/../patches/*.patch; do git apply --check "$p"; git apply "$p"; done

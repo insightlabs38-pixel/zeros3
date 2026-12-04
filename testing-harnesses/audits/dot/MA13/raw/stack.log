@@ -1,0 +1,153 @@
+go version go1.27.0 linux/amd64
+15cc5312efed8ac20772825704f9695cacaeb919a91d482197b3593af53dc34f  zeros3.go
+=== RUN   TestMA13ConcurrentDeleteGroups
+--- PASS: TestMA13ConcurrentDeleteGroups (0.01s)
+=== RUN   TestMA13Composite
+--- PASS: TestMA13Composite (0.00s)
+=== RUN   TestMA13Cursor
+--- PASS: TestMA13Cursor (0.01s)
+=== RUN   TestMA13SignedList
+--- PASS: TestMA13SignedList (0.00s)
+=== RUN   TestMA13Verified
+--- PASS: TestMA13Verified (0.00s)
+=== RUN   TestDF26SpaceGateAdmission
+--- PASS: TestDF26SpaceGateAdmission (0.00s)
+=== RUN   TestDF26SpaceGateConcurrent
+--- PASS: TestDF26SpaceGateConcurrent (0.00s)
+=== RUN   TestDF26SlotGate
+--- PASS: TestDF26SlotGate (0.03s)
+=== RUN   TestDF4OverlayChargePinnedReader
+--- PASS: TestDF4OverlayChargePinnedReader (0.00s)
+=== RUN   TestDF4VerifiedTierLimits
+--- PASS: TestDF4VerifiedTierLimits (0.00s)
+=== RUN   TestDF4RangeReuseTracksSignedRevision
+--- PASS: TestDF4RangeReuseTracksSignedRevision (0.05s)
+=== RUN   TestFB02_MultipartChecksums
+=== RUN   TestFB02_MultipartChecksums/part-claim-mismatch
+=== RUN   TestFB02_MultipartChecksums/full-object-crc32
+=== RUN   TestFB02_MultipartChecksums/full-object-crc32c
+=== RUN   TestFB02_MultipartChecksums/full-object-crc64nvme
+=== RUN   TestFB02_MultipartChecksums/full-object-sha1
+=== RUN   TestFB02_MultipartChecksums/full-object-sha256
+=== RUN   TestFB02_MultipartChecksums/composite-claim-not-implemented
+=== RUN   TestFB02_MultipartChecksums/complete-body-md5-still-checks-xml
+--- PASS: TestFB02_MultipartChecksums (2.33s)
+    --- PASS: TestFB02_MultipartChecksums/part-claim-mismatch (0.00s)
+    --- PASS: TestFB02_MultipartChecksums/full-object-crc32 (0.23s)
+    --- PASS: TestFB02_MultipartChecksums/full-object-crc32c (0.57s)
+    --- PASS: TestFB02_MultipartChecksums/full-object-crc64nvme (0.61s)
+    --- PASS: TestFB02_MultipartChecksums/full-object-sha1 (0.23s)
+    --- PASS: TestFB02_MultipartChecksums/full-object-sha256 (0.23s)
+    --- PASS: TestFB02_MultipartChecksums/composite-claim-not-implemented (0.22s)
+    --- PASS: TestFB02_MultipartChecksums/complete-body-md5-still-checks-xml (0.19s)
+=== RUN   TestFB02_DeleteObjectsBodyChecksum
+--- PASS: TestFB02_DeleteObjectsBodyChecksum (0.00s)
+=== RUN   TestFB04_DeleteObjectsSyncCount
+    zeros3_fb04_bench_test.go:101: DeleteObjects of 1000 keys: 1 journal fsyncs, 3.867042ms
+--- PASS: TestFB04_DeleteObjectsSyncCount (0.02s)
+=== RUN   TestP1B_GroupCommit_ConditionalCreateRace
+--- PASS: TestP1B_GroupCommit_ConditionalCreateRace (0.00s)
+=== RUN   TestP2_ConditionalAndVersionSemanticsWithWarmCache
+--- PASS: TestP2_ConditionalAndVersionSemanticsWithWarmCache (0.01s)
+=== RUN   TestListObjectsV2_Empty
+--- PASS: TestListObjectsV2_Empty (0.00s)
+=== RUN   TestListObjectsV2_LexicalOrderingAndUnicode
+--- PASS: TestListObjectsV2_LexicalOrderingAndUnicode (0.00s)
+=== RUN   TestListObjectsV2_XMLEscaping
+--- PASS: TestListObjectsV2_XMLEscaping (0.00s)
+=== RUN   TestListObjectsV2_EncodingTypeURL
+--- PASS: TestListObjectsV2_EncodingTypeURL (0.01s)
+=== RUN   TestListObjectsV2_PrefixDelimiterCommonPrefixes
+--- PASS: TestListObjectsV2_PrefixDelimiterCommonPrefixes (0.00s)
+=== RUN   TestListObjectsV2_MaxKeysZero
+--- PASS: TestListObjectsV2_MaxKeysZero (0.00s)
+=== RUN   TestListObjectsV2_MaxKeysOnePagination
+--- PASS: TestListObjectsV2_MaxKeysOnePagination (0.00s)
+=== RUN   TestListObjectsV2_DefaultAndLargeMaxKeysClamped
+--- PASS: TestListObjectsV2_DefaultAndLargeMaxKeysClamped (0.00s)
+=== RUN   TestListObjectsV2_InvalidContinuationToken
+--- PASS: TestListObjectsV2_InvalidContinuationToken (0.00s)
+=== RUN   TestListObjectsV2_PaginationNoDuplicateOrSkipWithDelimiter
+--- PASS: TestListObjectsV2_PaginationNoDuplicateOrSkipWithDelimiter (0.00s)
+=== RUN   TestVHost_BucketFromHost
+=== RUN   TestVHost_BucketFromHost/mybucket.s3.test.local
+=== RUN   TestVHost_BucketFromHost/mybucket.s3.test.local:9000
+=== RUN   TestVHost_BucketFromHost/MyBucket.S3.Test.Local:9000
+=== RUN   TestVHost_BucketFromHost/my.bucket.with.dots.s3.test.local
+=== RUN   TestVHost_BucketFromHost/my-bucket-with-hyphens.s3.test.local
+=== RUN   TestVHost_BucketFromHost/s3.test.local
+=== RUN   TestVHost_BucketFromHost/s3.test.local:9000
+=== RUN   TestVHost_BucketFromHost/127.0.0.1:9000
+=== RUN   TestVHost_BucketFromHost/localhost:9000
+=== RUN   TestVHost_BucketFromHost/unrelated.example.com
+=== RUN   TestVHost_BucketFromHost/#00
+=== RUN   TestVHost_BucketFromHost/.s3.test.local
+--- PASS: TestVHost_BucketFromHost (0.00s)
+    --- PASS: TestVHost_BucketFromHost/mybucket.s3.test.local (0.00s)
+    --- PASS: TestVHost_BucketFromHost/mybucket.s3.test.local:9000 (0.00s)
+    --- PASS: TestVHost_BucketFromHost/MyBucket.S3.Test.Local:9000 (0.00s)
+    --- PASS: TestVHost_BucketFromHost/my.bucket.with.dots.s3.test.local (0.00s)
+    --- PASS: TestVHost_BucketFromHost/my-bucket-with-hyphens.s3.test.local (0.00s)
+    --- PASS: TestVHost_BucketFromHost/s3.test.local (0.00s)
+    --- PASS: TestVHost_BucketFromHost/s3.test.local:9000 (0.00s)
+    --- PASS: TestVHost_BucketFromHost/127.0.0.1:9000 (0.00s)
+    --- PASS: TestVHost_BucketFromHost/localhost:9000 (0.00s)
+    --- PASS: TestVHost_BucketFromHost/unrelated.example.com (0.00s)
+    --- PASS: TestVHost_BucketFromHost/#00 (0.00s)
+    --- PASS: TestVHost_BucketFromHost/.s3.test.local (0.00s)
+=== RUN   TestVHost_DisabledByDefaultFallsBackToPathStyle
+--- PASS: TestVHost_DisabledByDefaultFallsBackToPathStyle (0.00s)
+=== RUN   TestVHost_EndToEndCreateBucketPutGetListDelete
+--- PASS: TestVHost_EndToEndCreateBucketPutGetListDelete (0.00s)
+=== RUN   TestVHost_PathStyleStillWorksWhenVHostConfigured
+--- PASS: TestVHost_PathStyleStillWorksWhenVHostConfigured (0.00s)
+=== RUN   TestVHost_ListBucketsStillWorksOnBareHost
+--- PASS: TestVHost_ListBucketsStillWorksOnBareHost (0.00s)
+=== RUN   TestVHost_PresignedURLWithVHostAddressing
+--- PASS: TestVHost_PresignedURLWithVHostAddressing (0.00s)
+=== RUN   TestDeleteObjects_Table
+=== RUN   TestDeleteObjects_Table/one
+    zeros3_test.go:36501: DeleteObjects of 1 keys took 570.06µs
+=== RUN   TestDeleteObjects_Table/many
+    zeros3_test.go:36501: DeleteObjects of 10 keys took 2.221271ms
+=== RUN   TestDeleteObjects_Table/max1000
+    zeros3_test.go:36501: DeleteObjects of 1000 keys took 5.833947ms
+=== RUN   TestDeleteObjects_Table/1001_rejected
+    zeros3_test.go:36501: DeleteObjects of 1001 keys took 2.587984ms
+=== RUN   TestDeleteObjects_Table/zero_rejected
+    zeros3_test.go:36501: DeleteObjects of 0 keys took 399.849µs
+=== RUN   TestDeleteObjects_Table/missing_keys_succeed
+    zeros3_test.go:36501: DeleteObjects of 2 keys took 604.421µs
+=== RUN   TestDeleteObjects_Table/duplicates
+    zeros3_test.go:36501: DeleteObjects of 2 keys took 730.437µs
+=== RUN   TestDeleteObjects_Table/quiet
+    zeros3_test.go:36501: DeleteObjects of 3 keys took 381.636µs
+=== RUN   TestDeleteObjects_Table/malformed_xml
+    zeros3_test.go:36501: DeleteObjects of 1 keys took 536.945µs
+=== RUN   TestDeleteObjects_Table/wrong_root
+    zeros3_test.go:36501: DeleteObjects of 0 keys took 218.039µs
+=== RUN   TestDeleteObjects_Table/missing_Key
+    zeros3_test.go:36501: DeleteObjects of 1 keys took 431.31µs
+=== RUN   TestDeleteObjects_Table/empty_Key
+    zeros3_test.go:36501: DeleteObjects of 1 keys took 287.854µs
+=== RUN   TestDeleteObjects_Table/bad_Quiet
+    zeros3_test.go:36501: DeleteObjects of 1 keys took 335.796µs
+--- PASS: TestDeleteObjects_Table (0.09s)
+    --- PASS: TestDeleteObjects_Table/one (0.00s)
+    --- PASS: TestDeleteObjects_Table/many (0.01s)
+    --- PASS: TestDeleteObjects_Table/max1000 (0.03s)
+    --- PASS: TestDeleteObjects_Table/1001_rejected (0.03s)
+    --- PASS: TestDeleteObjects_Table/zero_rejected (0.00s)
+    --- PASS: TestDeleteObjects_Table/missing_keys_succeed (0.00s)
+    --- PASS: TestDeleteObjects_Table/duplicates (0.00s)
+    --- PASS: TestDeleteObjects_Table/quiet (0.00s)
+    --- PASS: TestDeleteObjects_Table/malformed_xml (0.00s)
+    --- PASS: TestDeleteObjects_Table/wrong_root (0.00s)
+    --- PASS: TestDeleteObjects_Table/missing_Key (0.00s)
+    --- PASS: TestDeleteObjects_Table/empty_Key (0.00s)
+    --- PASS: TestDeleteObjects_Table/bad_Quiet (0.00s)
+=== RUN   TestDeleteObjects_BucketVersionAndBounds
+--- PASS: TestDeleteObjects_BucketVersionAndBounds (0.07s)
+=== RUN   TestDeleteObjects_HistoryPruneGC
+--- PASS: TestDeleteObjects_HistoryPruneGC (0.01s)
+PASS
