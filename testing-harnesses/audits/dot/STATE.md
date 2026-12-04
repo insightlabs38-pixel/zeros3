@@ -1,9 +1,10 @@
 # ZeroS3 Dot research state
 
-- Status: READY for MA24; LR13 completed, no active lease.
+- Status: ACTIVE MA24: namespace projection, replication and repair bookkeeping.
 - Branch creation base: 48f26a382e7d17e25d8c103a8df2f68284f38b4a.
-- Current source pin: 923d85ad260e35c603cdb0a66255267dc7682605 (qualified DF32); close: 195bb29bddad93460d34be24b7adeec53f66a140, same engine.
-- DF33 engine frozen for qualification at f68e8f6; no close seen during LR13. Recheck current research and Duet before claiming MA24.
-- Last completed: LR13 NEGATIVE_WITH_EVIDENCE for changing the default. Separate-process client RSS drops ~25% on MA23 stack with the smaller pool, but primary p95 gate missed on Kubernetes and CPython. Soft limit retest did not rescue. Request-writer forwarding cannot pierce HTTP length wrapper.
-- Next: MA24 pack/finalization or remaining adjacent native source. Claim with lease after current branch/source conflict review.
-- Publish only to audit/dot by connector; verify exact author and committer and expected-parent non-force fast-forward.
+- Source: 923d85ad260e35c603cdb0a66255267dc7682605 (qualified DF32), explicit close 195bb29bddad93460d34be24b7adeec53f66a140; same engine.
+- Upstream read-only check: research/next f68e8f6 DF33 qualification in progress; audit/df-f7-f14 4e8644d F19 negative; main 2ac9cab. No conflicting active candidate in remapped core.
+- Lease MA24/ab1952cb68a2883a opened 2026-12-04T09:27:05+00:00; expires 2026-12-04T10:12:05+00:00. Verify live expected parent before publication.
+- Last completed: LR13 at 2d9a9d3e5314f164612254bae5f0463ba2377c46; small pool default rejected.
+- Next: remap exact anchors, freeze projection and namespace counters, qualify healthy signed cases per MA24/PLAN.md.
+- Publish only to audit/dot by connector with exact committed identity.
