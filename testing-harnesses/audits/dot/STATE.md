@@ -1,7 +1,7 @@
 # ZeroS3 Dot research state
 
-- Status: MA29 CLOSED, next LR19 (compact immutable root descriptor representations and full-proof narrow reads).
-- MA29 run 256c799384765dd3 covered the representation parser, recursive runtime, index, catalog, descriptor codec and root lifecycle. Isolate FIFO lifecycle fix first; packed whole-read benefits did not generalize. Tests, negative variants and exact patches are under MA29.
-- Qualifying pin DF33 0905867a182544959692acbef8fc6bce9179aab8; explicit close 9fc385045f5b954d3e990c5c774d210deb470823. Main and Duet read only.
-- Upstream read-only: DF34 463d616 active on cold-tier oracle-regret attribution, not a new baseline; Duet 4e8644d closed F19. MA29 machinery is independent.
-- Publish only to audit/dot with the established connector identity.
+- Status: ACTIVE LR19, immutable resident root descriptor layouts with full canonical proof.
+- Opened 2026-12-04T16:26:46+00:00; lease expires 2026-12-04T17:11:46+00:00. Last completed MA29 0a94de32a29869d3f90fd8ec9e0aecb33c80424b.
+- Qualifying pin DF33 0905867a182544959692acbef8fc6bce9179aab8; reject baseline drift while DF34 463d616 remains active. Experimental incumbent additionally applies exact MA29 selected patch dd95f0484bbe905cd6ecc1f0b46fde9b585d8dc1779395e9a8f4e61f18d8ac94.
+- Compare Go maps against dense descriptor arenas, validated immutable wire offsets and a small exact lookup directory. Price both full load and repeated lookups; preserve every stored byte and validation step.
+- Publish only to audit/dot. Main, research/next and Duet are read only.
