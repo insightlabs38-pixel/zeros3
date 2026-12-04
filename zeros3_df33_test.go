@@ -2,12 +2,17 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"crypto/sha256"
+	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
+	"syscall"
 	"testing"
+	"time"
 )
 
 // TestDF33CoverPackDict: COVER selection is deterministic, within budget, nil on
@@ -484,5 +489,73 @@ func TestDF33RemoteIndexCitedDict(t *testing.T) {
 	b5CheckAll(t, s, objs)
 	if vr, err := s.Verify(true); err != nil || !vr.OK() {
 		t.Fatalf("verify -deep: %v %+v", err, vr.Issues)
+	}
+}
+
+// TestDF33BigDictPublicationKill: a process killed while publishing a cold pack
+// with a dictionary over 32 KiB (before and after the pack's rename) leaves a
+// store that already records nativeDictFeature (the fence precedes the pack),
+// reads every object exactly and verifies; a second repack converges to the
+// large dictionary.
+func TestDF33BigDictPublicationKill(t *testing.T) {
+	opt := repackOptions{Tier: "cold", TargetBytes: defaultPackTargetBytes, MaxLivePercent: 100, Compress: true, Recompress: true}
+	if cut := os.Getenv("ZEROS3_DF33_KILL"); cut != "" {
+		testHook = func(point string) {
+			if point == cut {
+				syscall.Kill(os.Getpid(), syscall.SIGKILL)
+			}
+		}
+		_, err := repackStore(os.Getenv("ZEROS3_DF33_STORE"), opt)
+		t.Fatalf("missed the requested publication cut: %v", err)
+	}
+	objs := df33BigObjects(600)
+	for _, cut := range []string{hookPackBeforePublish, hookPackAfterRename} {
+		t.Run(cut, func(t *testing.T) {
+			dir := t.TempDir()
+			s, err := OpenStore(dir)
+			if err != nil {
+				t.Fatal(err)
+			}
+			b5PutAll(t, s, objs)
+			s.Close()
+			if _, err := tierMove(dir, tierMoveOptions{From: tierHot, To: tierCold, All: true, Apply: true}); err != nil {
+				t.Fatal(err)
+			}
+			ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+			defer cancel()
+			child := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestDF33BigDictPublicationKill$")
+			child.Env = append(os.Environ(), "ZEROS3_DF33_KILL="+cut, "ZEROS3_DF33_STORE="+dir)
+			out, err := child.CombinedOutput()
+			var exit *exec.ExitError
+			if ctx.Err() != nil || !errors.As(err, &exit) || exit.Sys().(syscall.WaitStatus).Signal() != syscall.SIGKILL {
+				t.Fatalf("expected a SIGKILL at %s: %v\n%s", cut, err, out)
+			}
+			check := func(wantBig bool) {
+				df33ResetDicts()
+				s, err := OpenStore(dir)
+				if err != nil {
+					t.Fatal(err)
+				}
+				defer s.Close()
+				if !slices.Contains(s.formatSnapshot().Features, nativeDictFeature) {
+					t.Fatalf("features %v: the fence did not precede the pack", s.formatSnapshot().Features)
+				}
+				if _, big := df33Dicts(s); wantBig && len(big) == 0 {
+					t.Fatal("no large dictionary after the second repack")
+				}
+				b5CheckAll(t, s, objs)
+				if vr, err := s.Verify(true); err != nil || !vr.OK() {
+					t.Fatalf("verify -deep: %v %+v", err, vr.Issues)
+				}
+			}
+			check(false)
+			if _, err := repackStore(dir, opt); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := gcCollect(dir, true); err != nil {
+				t.Fatal(err)
+			}
+			check(true)
+		})
 	}
 }
