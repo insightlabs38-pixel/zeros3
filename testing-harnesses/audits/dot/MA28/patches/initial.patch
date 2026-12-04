@@ -1,0 +1,144 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -54450,12 +54450,25 @@
+ // bundleReadN reads n bytes in bounded steps so a lying length on a short
+ // file fails before a large allocation.
+ func bundleReadN(r io.Reader, n int, what string) ([]byte, error) {
++	return bundleReadNInto(r, nil, n, what, "")
++}
++
++// Keep the same first-allocation and incremental read caps when sourcing
++// new storage. Callers that already own scratch may reuse it.
++func bundleReadNInto(r io.Reader, buf []byte, n int, what, key string) ([]byte, error) {
+ 	const step = 1 << 20
+-	buf := make([]byte, 0, min(n, step))
++	if cap(buf) == 0 {
++		buf = make([]byte, 0, min(n, step))
++	} else {
++		buf = buf[:0]
++	}
+ 	for len(buf) < n {
+ 		m := min(n-len(buf), step)
+ 		buf = slices.Grow(buf, m)
+-		if err := bundleReadFull(r, buf[len(buf):len(buf)+m], what); err != nil {
++		if _, err := io.ReadFull(r, buf[len(buf):len(buf)+m]); err != nil {
++			if err == io.EOF || err == io.ErrUnexpectedEOF {
++				err = bundleErr("truncated %s%s", what, key)
++			}
+ 			return nil, err
+ 		}
+ 		buf = buf[:len(buf)+m]
+@@ -54510,12 +54523,16 @@
+ // bundles, whose manifest sections are identical.
+ func readBundleManifests(hr io.Reader, refs []bundleManifestRef, emit func(uuid string, data []byte) error) ([]bundleChunkDesc, error) {
+ 	var plan []bundleChunkDesc
++	var scratch []byte
+ 	rec := make([]byte, bundleManifestHdr)
+ 	for i, ref := range refs {
+ 		if err := bundleReadFull(hr, rec, "manifest record"); err != nil {
+ 			return nil, err
+ 		}
+-		uuid := string(rec[:36])
++		uuid := ref.uuid
++		if !bytes.Equal(rec[:36], []byte(uuid)) {
++			uuid = string(rec[:36])
++		}
+ 		if !validSnapshotUUID(uuid) {
+ 			return nil, bundleErr("manifest record %d has a malformed UUID", i)
+ 		}
+@@ -54535,10 +54552,11 @@
+ 		if n == 0 || n > maxBundleManifest {
+ 			return nil, bundleErr("manifest %s length %d is out of bounds", uuid, n)
+ 		}
+-		data, err := bundleReadN(hr, int(n), "manifest "+uuid)
++		data, err := bundleReadNInto(hr, scratch, int(n), "manifest ", uuid)
+ 		if err != nil {
+ 			return nil, err
+ 		}
++		scratch = data // callback bytes below are valid for the call only
+ 		m, err := parseBundleManifest(uuid, data, ref.sha)
+ 		if err != nil {
+ 			return nil, err
+@@ -54560,7 +54578,7 @@
+ // exactly the unique chunks those manifests require (in digest order), every
+ // hash, the footer statistics and whole-bundle SHA-256, and exact EOF.
+ func readBundle(r io.Reader, sink bundleSink) (BundleStats, error) {
+-	hr := &bundleHashReader{r: bufio.NewReaderSize(r, 1<<20), h: sha256.New()}
++	hr := &bundleHashReader{r: bufio.NewReaderSize(r, 128<<10), h: sha256.New()}
+ 	hdrBytes := make([]byte, bundleHeaderSize)
+ 	if err := bundleReadFull(hr, hdrBytes, "header"); err != nil {
+ 		return BundleStats{}, err
+@@ -54612,8 +54630,7 @@
+ 	st.UniqueChunks, st.UniqueLogicalBytes = int64(len(plan)), uniqueBytes
+ 
+ 	crec := make([]byte, bundleChunkHdr)
+-	payload := make([]byte, cdcMaxChunkSize)
+-	decoded := make([]byte, cdcMaxChunkSize)
++	var payload, decoded []byte
+ 	for i, want := range plan {
+ 		if err := bundleReadFull(hr, crec, "chunk record"); err != nil {
+ 			return BundleStats{}, err
+@@ -54637,7 +54654,16 @@
+ 		if err := checkPackLengths(codec, stored, logical); err != nil {
+ 			return BundleStats{}, bundleErr("chunk %x: %v", sum, err)
+ 		}
+-		if err := bundleReadFull(hr, payload[:stored], fmt.Sprintf("chunk %x payload", sum)); err != nil {
++		if cap(payload) < int(stored) {
++			payload = make([]byte, min(cdcMaxChunkSize, max(int(stored), 2*cap(payload))))
++		}
++		if (codec == packCodecDeflate || codec == packCodecPreset || isBlockedCodec(codec)) && cap(decoded) < int(logical) {
++			decoded = make([]byte, min(cdcMaxChunkSize, max(int(logical), 2*cap(decoded))))
++		}
++		if _, err := io.ReadFull(hr, payload[:stored]); err != nil {
++			if err == io.EOF || err == io.ErrUnexpectedEOF {
++				err = bundleErr("truncated chunk %x payload", sum)
++			}
+ 			return BundleStats{}, err
+ 		}
+ 		data, err := decodePackPayload(codec, payload[:stored], logical, sum, decoded)
+@@ -54840,7 +54866,7 @@
+ 	existing, rerr := os.ReadFile(path)
+ 	switch {
+ 	case rerr == nil:
+-		if sha256.Sum256(existing) != sha256.Sum256(data) {
++		if !bytes.Equal(existing, data) {
+ 			return fmt.Errorf("bundle import: manifest %s already exists with different content (identity collision)", uuid)
+ 		}
+ 		im.res.ManifestsReused++
+@@ -55716,7 +55742,7 @@
+ }
+ 
+ func readDeltaBundleWithBase(r io.Reader, resolve func(deltaHeader) (bundleSnapshotPlan, error), sink deltaSink) (BundleStats, error) {
+-	hr := &bundleHashReader{r: bufio.NewReaderSize(r, 1<<20), h: sha256.New()}
++	hr := &bundleHashReader{r: bufio.NewReaderSize(r, 128<<10), h: sha256.New()}
+ 	hdrBytes := make([]byte, deltaHeaderSize)
+ 	if err := bundleReadFull(hr, hdrBytes, "delta header"); err != nil {
+ 		return BundleStats{}, err
+@@ -55809,8 +55835,7 @@
+ 	st.UniqueChunks, st.UniqueLogicalBytes = int64(len(plan)), uniqueBytes
+ 
+ 	crec := make([]byte, bundleChunkHdr)
+-	payload := make([]byte, cdcMaxChunkSize)
+-	decoded := make([]byte, cdcMaxChunkSize)
++	var payload, decoded []byte
+ 	base := bp.plan
+ 	reuse := func(sum [32]byte, logical uint32) error {
+ 		st.BaseReusedChunks++
+@@ -55869,7 +55894,16 @@
+ 		if inBase {
+ 			return BundleStats{}, bundleErr("chunk %x is held by the base snapshot but carried as payload", sum)
+ 		}
+-		if err := bundleReadFull(hr, payload[:stored], fmt.Sprintf("chunk %x payload", sum)); err != nil {
++		if cap(payload) < int(stored) {
++			payload = make([]byte, min(cdcMaxChunkSize, max(int(stored), 2*cap(payload))))
++		}
++		if (codec == packCodecDeflate || codec == packCodecPreset || isBlockedCodec(codec)) && cap(decoded) < int(logical) {
++			decoded = make([]byte, min(cdcMaxChunkSize, max(int(logical), 2*cap(decoded))))
++		}
++		if _, err := io.ReadFull(hr, payload[:stored]); err != nil {
++			if err == io.EOF || err == io.ErrUnexpectedEOF {
++				err = bundleErr("truncated chunk %x payload", sum)
++			}
+ 			return BundleStats{}, err
+ 		}
+ 		data, err := decodePackPayload(codec, payload[:stored], logical, sum, decoded)

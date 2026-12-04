@@ -1,0 +1,77 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -54083,33 +54083,47 @@
+ // structure: exact SHA-256, schema, UUID agreeing with its record, valid
+ // chunk references within CDC bounds, lengths summing to the total.
+ func parseBundleManifest(uuid string, data []byte, want [32]byte) (manifestV1, error) {
+-	var m manifestV1
++	var work manifestV1
++	return parseBundleManifestReuse(uuid, data, want, &work)
++}
++
++func parseBundleManifestReuse(uuid string, data []byte, want [32]byte, m *manifestV1) (manifestV1, error) {
++	old := m.Chunks
++	// JSON decoding may reuse fields in slice entries. Zero the entire saved
++	// capacity so omitted fields are handled exactly as for a new manifest.
++	if cap(old) <= 8192 {
++		clear(old[:cap(old)])
++		old = old[:0]
++	} else {
++		old = nil
++	}
++	*m = manifestV1{Chunks: old}
+ 	if sha256.Sum256(data) != want {
+-		return m, bundleErr("manifest %s does not match its recorded sha256", uuid)
++		return *m, bundleErr("manifest %s does not match its recorded sha256", uuid)
+ 	}
+-	if err := unmarshalManifest(data, &m); err != nil {
+-		return m, bundleErr("manifest %s is malformed: %v", uuid, err)
++	if err := unmarshalManifest(data, m); err != nil {
++		return *m, bundleErr("manifest %s is malformed: %v", uuid, err)
+ 	}
+ 	if m.ManifestFormatVersion != manifestFormatVersion || m.CDCFormatVersion != cdcFormatVersion || m.HashAlgorithm != "sha256" {
+-		return m, bundleErr("manifest %s declares an unsupported format/CDC/hash version", uuid)
++		return *m, bundleErr("manifest %s declares an unsupported format/CDC/hash version", uuid)
+ 	}
+ 	if m.ManifestUUID != uuid {
+-		return m, bundleErr("manifest record %s contains manifest %s", uuid, m.ManifestUUID)
++		return *m, bundleErr("manifest record %s contains manifest %s", uuid, m.ManifestUUID)
+ 	}
+ 	var sum int64
+ 	for _, c := range m.Chunks {
+ 		if _, err := decodeHexSHA256(c.SHA256); err != nil {
+-			return m, bundleErr("manifest %s: chunk reference %q is malformed", uuid, c.SHA256)
++			return *m, bundleErr("manifest %s: chunk reference %q is malformed", uuid, c.SHA256)
+ 		}
+ 		if c.Length < 1 || c.Length > cdcMaxChunkSize {
+-			return m, bundleErr("manifest %s: chunk length %d is outside CDC bounds", uuid, c.Length)
++			return *m, bundleErr("manifest %s: chunk length %d is outside CDC bounds", uuid, c.Length)
+ 		}
+ 		sum += c.Length
+ 	}
+ 	if sum != m.TotalLength {
+-		return m, bundleErr("manifest %s: chunk lengths sum to %d, want total_length %d", uuid, sum, m.TotalLength)
++		return *m, bundleErr("manifest %s: chunk lengths sum to %d, want total_length %d", uuid, sum, m.TotalLength)
+ 	}
+-	return m, nil
++	return *m, nil
+ }
+ 
+ func appendManifestChunks(plan []bundleChunkDesc, m manifestV1) ([]bundleChunkDesc, error) {
+@@ -54510,6 +54524,7 @@
+ // bundles, whose manifest sections are identical.
+ func readBundleManifests(hr io.Reader, refs []bundleManifestRef, emit func(uuid string, data []byte) error) ([]bundleChunkDesc, error) {
+ 	var plan []bundleChunkDesc
++	var manifestWork manifestV1
+ 	rec := make([]byte, bundleManifestHdr)
+ 	for i, ref := range refs {
+ 		if err := bundleReadFull(hr, rec, "manifest record"); err != nil {
+@@ -54539,7 +54554,7 @@
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		m, err := parseBundleManifest(uuid, data, ref.sha)
++		m, err := parseBundleManifestReuse(uuid, data, ref.sha, &manifestWork)
+ 		if err != nil {
+ 			return nil, err
+ 		}

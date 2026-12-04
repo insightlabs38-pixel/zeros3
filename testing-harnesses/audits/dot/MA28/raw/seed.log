@@ -1,0 +1,25 @@
+=== RUN   TestMA28MakeWire
+=== RUN   TestMA28MakeWire/empty/full
+=== RUN   TestMA28MakeWire/tiny/full
+=== RUN   TestMA28MakeWire/catalog/full
+=== RUN   TestMA28MakeWire/shared/full
+=== RUN   TestMA28MakeWire/shared/full#01
+=== RUN   TestMA28MakeWire/distinct/full
+=== RUN   TestMA28MakeWire/wide/full
+=== RUN   TestMA28MakeWire/catalog/delta
+=== RUN   TestMA28MakeWire/catalog/changes
+=== RUN   TestMA28MakeWire/catalog/same
+=== RUN   TestMA28MakeWire/shared/changes
+--- PASS: TestMA28MakeWire (1.97s)
+    --- PASS: TestMA28MakeWire/empty/full (0.00s)
+    --- PASS: TestMA28MakeWire/tiny/full (0.03s)
+    --- PASS: TestMA28MakeWire/catalog/full (0.08s)
+    --- PASS: TestMA28MakeWire/shared/full (0.04s)
+    --- PASS: TestMA28MakeWire/shared/full#01 (0.03s)
+    --- PASS: TestMA28MakeWire/distinct/full (0.75s)
+    --- PASS: TestMA28MakeWire/wide/full (0.93s)
+    --- PASS: TestMA28MakeWire/catalog/delta (0.01s)
+    --- PASS: TestMA28MakeWire/catalog/changes (0.01s)
+    --- PASS: TestMA28MakeWire/catalog/same (0.01s)
+    --- PASS: TestMA28MakeWire/shared/changes (0.02s)
+PASS

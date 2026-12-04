@@ -1,0 +1,70 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -54600,8 +54600,10 @@
+ 		return BundleStats{}, err
+ 	}
+ 	var uniqueBytes int64
++	maxPlan := 0
+ 	for _, c := range plan {
+ 		uniqueBytes += int64(c.length)
++		maxPlan = max(maxPlan, int(c.length))
+ 	}
+ 	if uint64(len(plan)) != hdr.chunks {
+ 		return BundleStats{}, bundleErr("header declares %d unique chunks but the manifests require %d", hdr.chunks, len(plan))
+@@ -54612,8 +54614,7 @@
+ 	st.UniqueChunks, st.UniqueLogicalBytes = int64(len(plan)), uniqueBytes
+ 
+ 	crec := make([]byte, bundleChunkHdr)
+-	payload := make([]byte, cdcMaxChunkSize)
+-	decoded := make([]byte, cdcMaxChunkSize)
++	var payload, decoded []byte
+ 	for i, want := range plan {
+ 		if err := bundleReadFull(hr, crec, "chunk record"); err != nil {
+ 			return BundleStats{}, err
+@@ -54637,6 +54638,12 @@
+ 		if err := checkPackLengths(codec, stored, logical); err != nil {
+ 			return BundleStats{}, bundleErr("chunk %x: %v", sum, err)
+ 		}
++		if payload == nil {
++			payload = make([]byte, maxPlan)
++		}
++		if (codec == packCodecDeflate || codec == packCodecPreset || isBlockedCodec(codec)) && decoded == nil {
++			decoded = make([]byte, maxPlan)
++		}
+ 		if err := bundleReadFull(hr, payload[:stored], fmt.Sprintf("chunk %x payload", sum)); err != nil {
+ 			return BundleStats{}, err
+ 		}
+@@ -55797,8 +55804,10 @@
+ 		return BundleStats{}, err
+ 	}
+ 	var uniqueBytes int64
++	maxPlan := 0
+ 	for _, c := range plan {
+ 		uniqueBytes += int64(c.length)
++		maxPlan = max(maxPlan, int(c.length))
+ 	}
+ 	if uint64(len(plan)) != hdr.chunks {
+ 		return BundleStats{}, bundleErr("header declares %d target chunks but the manifests require %d", hdr.chunks, len(plan))
+@@ -55809,8 +55818,7 @@
+ 	st.UniqueChunks, st.UniqueLogicalBytes = int64(len(plan)), uniqueBytes
+ 
+ 	crec := make([]byte, bundleChunkHdr)
+-	payload := make([]byte, cdcMaxChunkSize)
+-	decoded := make([]byte, cdcMaxChunkSize)
++	var payload, decoded []byte
+ 	base := bp.plan
+ 	reuse := func(sum [32]byte, logical uint32) error {
+ 		st.BaseReusedChunks++
+@@ -55869,6 +55877,12 @@
+ 		if inBase {
+ 			return BundleStats{}, bundleErr("chunk %x is held by the base snapshot but carried as payload", sum)
+ 		}
++		if payload == nil {
++			payload = make([]byte, maxPlan)
++		}
++		if (codec == packCodecDeflate || codec == packCodecPreset || isBlockedCodec(codec)) && decoded == nil {
++			decoded = make([]byte, maxPlan)
++		}
+ 		if err := bundleReadFull(hr, payload[:stored], fmt.Sprintf("chunk %x payload", sum)); err != nil {
+ 			return BundleStats{}, err
+ 		}

@@ -1,0 +1,90 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -10101,6 +10101,10 @@
+ func inflateInto(dst, src, dict []byte, limit int) ([]byte, error) {
+ 	st := infPool.Get().(*infState)
+ 	defer infPool.Put(st)
++	return inflateIntoState(dst, src, dict, limit, st)
++}
++
++func inflateIntoState(dst, src, dict []byte, limit int, st *infState) ([]byte, error) {
+ 	if len(dict) > 32<<10 {
+ 		dict = dict[len(dict)-32<<10:]
+ 	}
+@@ -54559,6 +54563,40 @@
+ // snapshot descriptor, exactly the manifests it references (in UUID order),
+ // exactly the unique chunks those manifests require (in digest order), every
+ // hash, the footer statistics and whole-bundle SHA-256, and exact EOF.
++// A parse may decode many independent DEFLATE frames. Leave other pack
++// codecs on their existing verification paths, and use the same exact
++// inflater and SHA for this frame with owned per-parse work tables.
++type bundleInflater struct{ scratch *infState }
++
++func (v *bundleInflater) close() {
++	if v.scratch != nil {
++		infPool.Put(v.scratch)
++	}
++}
++
++func (v *bundleInflater) decode(codec byte, stored []byte, logical uint32, sum [32]byte, dst []byte) ([]byte, error) {
++	if codec != packCodecDeflate {
++		return decodePackPayload(codec, stored, logical, sum, dst)
++	}
++	if err := checkPackLengths(codec, uint32(len(stored)), logical); err != nil {
++		return nil, fmt.Errorf("chunk %x: %w", sum, err)
++	}
++	if cap(dst) < int(logical) {
++		dst = make([]byte, logical)
++	}
++	if v.scratch == nil {
++		v.scratch = infPool.Get().(*infState)
++	}
++	data, err := inflateIntoState(dst[:logical], stored, nil, int(logical), v.scratch)
++	if err != nil || len(data) != int(logical) {
++		return nil, fmt.Errorf("chunk %x: deflate payload is malformed or does not end at the declared length (%w)", sum, errChunkCorrupt)
++	}
++	if sha256.Sum256(data) != sum {
++		return nil, fmt.Errorf("chunk %x is corrupt (%w)", sum, errChunkCorrupt)
++	}
++	return data, nil
++}
++
+ func readBundle(r io.Reader, sink bundleSink) (BundleStats, error) {
+ 	hr := &bundleHashReader{r: bufio.NewReaderSize(r, 1<<20), h: sha256.New()}
+ 	hdrBytes := make([]byte, bundleHeaderSize)
+@@ -54611,6 +54649,8 @@
+ 	}
+ 	st.UniqueChunks, st.UniqueLogicalBytes = int64(len(plan)), uniqueBytes
+ 
++	var inflater bundleInflater
++	defer inflater.close()
+ 	crec := make([]byte, bundleChunkHdr)
+ 	payload := make([]byte, cdcMaxChunkSize)
+ 	decoded := make([]byte, cdcMaxChunkSize)
+@@ -54640,7 +54680,7 @@
+ 		if err := bundleReadFull(hr, payload[:stored], fmt.Sprintf("chunk %x payload", sum)); err != nil {
+ 			return BundleStats{}, err
+ 		}
+-		data, err := decodePackPayload(codec, payload[:stored], logical, sum, decoded)
++		data, err := inflater.decode(codec, payload[:stored], logical, sum, decoded)
+ 		if err != nil {
+ 			return BundleStats{}, bundleErr("%v", err)
+ 		}
+@@ -55808,6 +55848,8 @@
+ 	}
+ 	st.UniqueChunks, st.UniqueLogicalBytes = int64(len(plan)), uniqueBytes
+ 
++	var inflater bundleInflater
++	defer inflater.close()
+ 	crec := make([]byte, bundleChunkHdr)
+ 	payload := make([]byte, cdcMaxChunkSize)
+ 	decoded := make([]byte, cdcMaxChunkSize)
+@@ -55872,7 +55914,7 @@
+ 		if err := bundleReadFull(hr, payload[:stored], fmt.Sprintf("chunk %x payload", sum)); err != nil {
+ 			return BundleStats{}, err
+ 		}
+-		data, err := decodePackPayload(codec, payload[:stored], logical, sum, decoded)
++		data, err := inflater.decode(codec, payload[:stored], logical, sum, decoded)
+ 		if err != nil {
+ 			return BundleStats{}, bundleErr("%v", err)
+ 		}

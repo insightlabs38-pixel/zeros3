@@ -1,0 +1,61 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -54783,6 +54783,7 @@
+ 	frame              []byte
+ 	haveSnap           bool
+ 	staged             []stagedManifest
++	manifestScratch    []byte
+ 	batch              *casBatch
+ 	committed          bool
+ 	manifests          []string // optional backfill; includes reused manifests
+@@ -54831,16 +54832,48 @@
+ 	return nil
+ }
+ 
++// Reimport identity is byte identity, not another digest of the already
++// verified wire bytes. Still read the existing file to EOF and return an
++// operating-system read error before diagnosing the content.
++func (im *bundleImporter) sameManifest(path string, want []byte) (bool, error) {
++	f, err := os.Open(path)
++	if err != nil {
++		return false, err
++	}
++	defer f.Close()
++	if im.manifestScratch == nil {
++		im.manifestScratch = make([]byte, 32<<10)
++	}
++	left := want
++	equal := true
++	for {
++		n, rerr := f.Read(im.manifestScratch)
++		if n != 0 && equal {
++			if n > len(left) || !bytes.Equal(left[:n], im.manifestScratch[:n]) {
++				equal = false
++			} else {
++				left = left[n:]
++			}
++		}
++		if rerr == io.EOF {
++			return equal && len(left) == 0, nil
++		}
++		if rerr != nil {
++			return false, rerr
++		}
++	}
++}
++
+ func (im *bundleImporter) manifest(uuid string, data []byte) error {
+ 	if bytes.HasPrefix(data, []byte(manifestBinMagic)) {
+ 		im.binaryManifests = true
+ 		im.ingestProvenance = im.ingestProvenance || len(data) >= manifestBinHeader && data[4]&8 != 0
+ 	}
+ 	path := filepath.Join(im.s.root, "manifests", uuid+".json")
+-	existing, rerr := os.ReadFile(path)
++	same, rerr := im.sameManifest(path, data)
+ 	switch {
+ 	case rerr == nil:
+-		if sha256.Sum256(existing) != sha256.Sum256(data) {
++		if !same {
+ 			return fmt.Errorf("bundle import: manifest %s already exists with different content (identity collision)", uuid)
+ 		}
+ 		im.res.ManifestsReused++
