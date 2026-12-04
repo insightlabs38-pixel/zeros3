@@ -1,0 +1,334 @@
+diff --git a/zeros3.go b/zeros3.go
+index 20a5b25..de9f704 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -85545,6 +85545,7 @@ func runAuthority(args []string) {
+ 			Discovery: *discovery, AnchorBytes: *anchorBytes, Canonical: *canonical || *execs, Executables: *execs, Splice: *splice, MaxTargets: *maxTargets, WorkBudget: *workMiB << 20,
+ 			FastReencode: *fastReencode, RetainDeltaPlans: *retainDeltaPlans, SparseFiles: *sparseFiles,
+ 			MigrationWeight: *migrationWeight, WholeWeight: *wholeReadWeight, WholeBudget: *wholeReadBudget, RetainCanonicalPlans: *retainCanonicalPlans, CompiledTransforms: *compiledTransforms, PackSmall: *packSmall, JointPlacement: *jointPlacement, CohortExchange: *cohortExchange}
++		pol.discover = f18Hook()
+ 		var hintSeconds float64
+ 		if *indexedDiscovery && pol.AllowDelta {
+ 			start := time.Now()
+@@ -85911,6 +85912,7 @@ type rgModel struct {
+ var rgDefaultModel = rgModel{Fixed: 164, Node: 209, Rec: 128, Byte: 0.0064, RecB: 128, ByteB: 0.0064, RawByte: 0.0018, Copy: 0.0004, WRec: 340, WByte: 0.0018, WCopy: 0.0064}
+ 
+ type rgGraph struct {
++	f18Gated    int // F18 research: trial encodes skipped by ZEROS3_F18_GATE
+ 	s           *Store
+ 	pol         OptimizePolicy
+ 	nodes       []*rgNode
+@@ -88335,6 +88337,9 @@ func (g *rgGraph) memOpts(ctx context.Context, m *authMigrator, v int32, cs rgCa
+ 		}
+ 		return terr == nil
+ 	}
++	if f18Gate.estK > 0 {
++		cands = g.f18GateSingles(m, v, cands, func() ([]byte, bool) { ok := tgt(); return target, ok })
++	}
+ 	prm := dwDcoreDefaultParams()
+ 	type single struct {
+ 		u   int32
+@@ -88390,6 +88395,8 @@ func (g *rgGraph) memOpts(ctx context.Context, m *authMigrator, v int32, cs rgCa
+ 				return nil
+ 			}
+ 			var best []dwDcoreOp
++			gLoc, gEst := -1, int64(math.MaxInt64)
++			var gOps []dwDcoreOp
+ 			for _, loc := range g.pol.Locality {
+ 				if err := ctx.Err(); err != nil {
+ 					return err
+@@ -88401,10 +88408,22 @@ func (g *rgGraph) memOpts(ctx context.Context, m *authMigrator, v int32, cs rgCa
+ 				if loc == 0 {
+ 					best = ops
+ 				}
++				if f18Gate.loc {
++					if e := dwDcoreEstimateProgram(ops, dwDcoreEstimateOpts{}).Est; e < gEst {
++						gLoc, gEst, gOps = loc, e, ops
++					}
++					continue
++				}
+ 				if err := enc(emit, []xdSrc{{un.sha, b}}, []int32{u}, ops, loc, false); err != nil {
+ 					return err
+ 				}
+ 			}
++			if gLoc >= 0 {
++				g.f18Gated += len(g.pol.Locality) - 1
++				if err := enc(emit, []xdSrc{{un.sha, b}}, []int32{u}, gOps, gLoc, false); err != nil {
++					return err
++				}
++			}
+ 			if refine {
+ 				if best == nil {
+ 					best = x.MatchLocal(target, g.pol.Locality[0])
+@@ -90020,6 +90039,9 @@ func (s *Store) AuthorityOptimize(ctx context.Context, pol OptimizePolicy) (Opti
+ 	rep.Discovery = g.disc
+ 	rep.CandidateSeconds = time.Since(t0).Seconds()
+ 	rep.Encodes, rep.EncodeSeconds = g.encs, float64(g.encNS)/1e9
++	if f18Gate.estK > 0 || f18Gate.loc {
++		fmt.Fprintf(os.Stderr, "F18_GATE est=%d loc=%v skipped=%d encodes=%d\n", f18Gate.estK, f18Gate.loc, g.f18Gated, g.encs)
++	}
+ 	rep.SkippedTargets = g.skipped
+ 	rep.WorkBytes, rep.Deferred = g.work, g.deferred
+ 	g.markSurvivors()
+@@ -115668,6 +115690,7 @@ func runPackParity(args []string) {
+ }
+ 
+ func main() {
++	defer f18StopProfile()
+ 	args := os.Args[1:]
+ 	cmd := "serve"
+ 	if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
+diff --git a/zeros3_f18gate.go b/zeros3_f18gate.go
+new file mode 100644
+index 0000000..a1025d3
+--- /dev/null
++++ b/zeros3_f18gate.go
+@@ -0,0 +1,87 @@
++package main
++
++// F18 research gates on the optimizer's trial encodes (research only; default off).
++//
++//	ZEROS3_F18_GATE=est<K>  memOpts keeps only the K single-base candidates whose locality-0 program estimate
++//	                        (dwDcoreEstimateProgram, no payload compression) is smallest; multi-base sets unchanged
++//	ZEROS3_F18_GATE=loc     per candidate base, only the locality whose program estimate is smallest is encoded
++//
++// Both may be combined ("est1,loc"). Everything else (discovery, shortlist verification, pricing of encoded options,
++// search, apply) is the engine's own.
++
++import (
++	"cmp"
++	"os"
++	"slices"
++	"strconv"
++	"strings"
++)
++
++type f18GateCfg struct {
++	estK int
++	loc  bool
++}
++
++var f18Gate = func() f18GateCfg {
++	var c f18GateCfg
++	for _, f := range strings.Split(os.Getenv("ZEROS3_F18_GATE"), ",") {
++		switch {
++		case f == "loc":
++			c.loc = true
++		case strings.HasPrefix(f, "est"):
++			if n, err := strconv.Atoi(f[3:]); err == nil && n > 0 {
++				c.estK = n
++			}
++		}
++	}
++	return c
++}()
++
++// f18GateSingles keeps the K candidates with the smallest locality-0 program estimate (ties: discovery order).
++// A program matched during shortlist verification is reused, as memOpts itself does.
++func (g *rgGraph) f18GateSingles(m *authMigrator, v int32, cands []int32, target func() ([]byte, bool)) []int32 {
++	k := f18Gate.estK
++	if k == 0 || len(cands) <= k {
++		return cands
++	}
++	type ce struct {
++		u   int32
++		est int64
++	}
++	var es []ce
++	prm := dwDcoreDefaultParams()
++	for _, u := range cands {
++		un := g.nodes[u]
++		if un.size > xdMaxObject {
++			continue
++		}
++		ops, ok := g.vops[v][u]
++		if !ok {
++			t, ok := target()
++			if !ok {
++				return cands
++			}
++			b, err := m.source(un.obj.man)
++			if err != nil {
++				continue
++			}
++			x, err := m.idx.get(un.sha, b, prm)
++			if err != nil {
++				continue
++			}
++			ops = x.Match(t)
++			if g.vops[v] == nil {
++				g.vops[v] = map[int32][]dwDcoreOp{}
++			}
++			g.vops[v][u] = ops
++		}
++		es = append(es, ce{u, dwDcoreEstimateProgram(ops, dwDcoreEstimateOpts{}).Est})
++	}
++	slices.SortStableFunc(es, func(a, b ce) int { return cmp.Compare(a.est, b.est) })
++	var out []int32
++	for _, e := range es[:min(k, len(es))] {
++		out = append(out, e.u)
++	}
++	g.f18Gated += len(cands) - len(out)
++	return out
++}
+diff --git a/zeros3_f18hook.go b/zeros3_f18hook.go
+new file mode 100644
+index 0000000..8f6c80b
+--- /dev/null
++++ b/zeros3_f18hook.go
+@@ -0,0 +1,103 @@
++package main
++
++// F18 research tooling (not for integration): ZEROS3_F18_HOOK replaces optimize's candidate discovery with a
++// same-key version chain, to isolate delta orientation (track B) from base discovery:
++//
++//	prev1 / prevN  the nearest earlier version(s) of the same key (forward, oldest-anchored chains)
++//	next1 / nextN  the nearest later version(s) of the same key (reverse, newest-anchored chains)
++//
++//	plan           exactly the bases an earlier optimize chose (ZEROS3_F18_PLAN: "target-sha\tbase-prefix[,base-prefix]"
++//	               lines from its report), as one single or one multi-base set; every other target gets none
++//
++// N is the policy's candidate count. Objects with no other version of their key get no candidates (CDC).
++
++import (
++	"bufio"
++	"cmp"
++	"encoding/hex"
++	"os"
++	"slices"
++	"strings"
++)
++
++func f18PlanHook(path string) func(g *rgGraph, v int32) rgCandSet {
++	plan := map[string][]string{}
++	if f, err := os.Open(path); err == nil {
++		sc := bufio.NewScanner(f)
++		for sc.Scan() {
++			if t, b, ok := strings.Cut(sc.Text(), "\t"); ok {
++				plan[t] = strings.Split(b, ",")
++			}
++		}
++		f.Close()
++	}
++	return func(g *rgGraph, v int32) rgCandSet {
++		t := g.nodes[v]
++		want, ok := plan[hex.EncodeToString(t.sha[:])]
++		if !ok || t.obj == nil {
++			return rgCandSet{}
++		}
++		var set []int32
++		for _, p := range want {
++			for i, b := range g.nodes {
++				if int32(i) != v && b.live && b.obj != nil && b.obj.bucket == t.obj.bucket && b.sk != nil &&
++					strings.HasPrefix(hex.EncodeToString(b.sha[:]), p) {
++					set = append(set, int32(i))
++					break
++				}
++			}
++		}
++		if len(set) != len(want) {
++			return rgCandSet{}
++		}
++		if len(set) == 1 {
++			return rgCandSet{singles: set}
++		}
++		return rgCandSet{multi: [][]int32{set}}
++	}
++}
++
++func f18Hook() func(g *rgGraph, v int32) rgCandSet {
++	mode := os.Getenv("ZEROS3_F18_HOOK")
++	if mode == "" {
++		return nil
++	}
++	if mode == "plan" {
++		return f18PlanHook(os.Getenv("ZEROS3_F18_PLAN"))
++	}
++	return func(g *rgGraph, v int32) rgCandSet {
++		t := g.nodes[v]
++		if t.obj == nil {
++			return rgCandSet{}
++		}
++		order := func(a, b int32) int { return cmp.Or(g.nodes[a].obj.t.Compare(g.nodes[b].obj.t), cmp.Compare(a, b)) }
++		var older, newer []int32
++		for i, b := range g.nodes {
++			u := int32(i)
++			if u == v || !(b.live || b.canon != nil) || b.obj == nil || b.obj.bucket != t.obj.bucket || b.obj.key != t.obj.key ||
++				b.sk == nil || b.size > xdMaxObject {
++				continue
++			}
++			if order(u, v) < 0 {
++				older = append(older, u)
++			} else {
++				newer = append(newer, u)
++			}
++		}
++		slices.SortFunc(older, func(a, b int32) int { return order(b, a) }) // nearest first
++		slices.SortFunc(newer, order)                                       // nearest first
++		n := max(1, g.pol.Candidates)
++		var c []int32
++		switch mode {
++		case "prev1":
++			c = older[:min(1, len(older))]
++		case "next1":
++			c = newer[:min(1, len(newer))]
++		case "prevN":
++			c = older[:min(n, len(older))]
++		case "nextN":
++			c = newer[:min(n, len(newer))]
++		}
++		return rgCandSet{singles: c}
++	}
++}
+diff --git a/zeros3_f18prof.go b/zeros3_f18prof.go
+new file mode 100644
+index 0000000..844d6c7
+--- /dev/null
++++ b/zeros3_f18prof.go
+@@ -0,0 +1,46 @@
++package main
++
++// F18 research tooling (not for integration): CPU profile of a CLI run when ZEROS3_F18_CPUPROFILE is set; heap
++// profile (in-use at the largest live heap seen, sampled every 500 ms) when ZEROS3_F18_HEAPPROFILE is set.
++
++import (
++	"os"
++	"runtime/metrics"
++	"runtime/pprof"
++	"time"
++)
++
++var f18ProfFile *os.File
++
++func init() {
++	if p := os.Getenv("ZEROS3_F18_CPUPROFILE"); p != "" {
++		if f, err := os.Create(p); err == nil && pprof.StartCPUProfile(f) == nil {
++			f18ProfFile = f
++		}
++	}
++	if p := os.Getenv("ZEROS3_F18_HEAPPROFILE"); p != "" {
++		go func() {
++			s := []metrics.Sample{{Name: "/gc/heap/live:bytes"}}
++			var best uint64
++			for range time.Tick(500 * time.Millisecond) {
++				metrics.Read(s)
++				if live := s[0].Value.Uint64(); live > best+best/20 {
++					best = live
++					if f, err := os.Create(p + ".tmp"); err == nil {
++						pprof.Lookup("heap").WriteTo(f, 0)
++						f.Close()
++						os.Rename(p+".tmp", p)
++					}
++				}
++			}
++		}()
++	}
++}
++
++func f18StopProfile() {
++	if f18ProfFile != nil {
++		pprof.StopCPUProfile()
++		f18ProfFile.Close()
++		f18ProfFile = nil
++	}
++}

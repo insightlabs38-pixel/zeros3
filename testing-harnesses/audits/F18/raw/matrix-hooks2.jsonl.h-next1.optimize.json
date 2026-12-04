@@ -1,0 +1,306 @@
+{
+  "algorithm": "global",
+  "profile": "mixed",
+  "read_weight": 20,
+  "read_budget": 0,
+  "whole_weight": 1,
+  "whole_budget": 0,
+  "model": {
+    "Fixed": 164,
+    "Node": 209,
+    "Rec": 128,
+    "Byte": 0.0064,
+    "Copy": 0.0004,
+    "RecB": 128,
+    "ByteB": 0.0064,
+    "RawByte": 0.0018,
+    "WRec": 340,
+    "WByte": 0.0018,
+    "WCopy": 0.0064,
+    "Block": 0
+  },
+  "discovery": {
+    "method": "hook",
+    "contents": 544,
+    "features": 0,
+    "index_bytes": 0,
+    "extract_seconds": 0.362705462,
+    "rank_seconds": 0,
+    "verify_seconds": 0,
+    "verified_matches": 0,
+    "singles": 0,
+    "multi_sets": 0,
+    "multi_estimated_gain": 0,
+    "windowed_second_cover": 0
+  },
+  "nodes": 2176,
+  "live": 2176,
+  "partitions": 2157,
+  "largest_partition": 8,
+  "options": 2226,
+  "components": 4812,
+  "encodes": 51,
+  "encode_seconds": 3.462055647,
+  "candidate_seconds": 7.555784691,
+  "search_seconds": 31.685304564,
+  "evals": 4327,
+  "cdc_only": {
+    "name": "cdc",
+    "read_weight": 20,
+    "bytes": 65449079,
+    "component_bytes": 65449079,
+    "meta_bytes": 0,
+    "logical_component_bytes": 147388824,
+    "components": 3757,
+    "cold_4k_us": 325.64125604319514,
+    "cold_64k_us": 338.3191113510998,
+    "sparse_us": 331.9801836971475,
+    "whole_us": 873.1421002757368,
+    "records_4k": 1.0022403492647058,
+    "decoded_4k": 5853.777975643382,
+    "max_depth": 0,
+    "mean_depth": 0,
+    "max_fanout": 0,
+    "deltas": 0,
+    "local_deltas": 0,
+    "reps": 0,
+    "pins": 0,
+    "cdc": 2176,
+    "required_nodes": 2176,
+    "write_bytes": 0,
+    "objective": 81796813.80469985,
+    "survivor_bytes": 36387893,
+    "survivors": 2159,
+    "survivor_pinned": 0
+  },
+  "current": {
+    "name": "current",
+    "read_weight": 20,
+    "bytes": 65449079,
+    "component_bytes": 65449079,
+    "meta_bytes": 0,
+    "logical_component_bytes": 147388824,
+    "components": 3757,
+    "cold_4k_us": 325.64125604319514,
+    "cold_64k_us": 338.3191113510998,
+    "sparse_us": 331.9801836971475,
+    "whole_us": 873.1421002757368,
+    "records_4k": 1.0022403492647058,
+    "decoded_4k": 5853.777975643382,
+    "max_depth": 0,
+    "mean_depth": 0,
+    "max_fanout": 0,
+    "deltas": 0,
+    "local_deltas": 0,
+    "reps": 0,
+    "pins": 0,
+    "cdc": 2176,
+    "required_nodes": 2176,
+    "write_bytes": 0,
+    "objective": 81796813.80469985,
+    "survivor_bytes": 36387893,
+    "survivors": 2159,
+    "survivor_pinned": 0
+  },
+  "local": {
+    "name": "local",
+    "read_weight": 20,
+    "bytes": 47319625,
+    "component_bytes": 47237705,
+    "meta_bytes": 81920,
+    "logical_component_bytes": 81126515,
+    "components": 3321,
+    "cold_4k_us": 332.08761789981287,
+    "cold_64k_us": 360.7619393841882,
+    "sparse_us": 346.4247786420005,
+    "whole_us": 1286.6691557904423,
+    "records_4k": 1.019186580882353,
+    "decoded_4k": 6340.317325367647,
+    "max_depth": 2,
+    "mean_depth": 0.008731617647058824,
+    "max_fanout": 1,
+    "deltas": 13,
+    "local_deltas": 10,
+    "reps": 0,
+    "pins": 7,
+    "cdc": 2156,
+    "required_nodes": 2176,
+    "write_bytes": 4610752,
+    "objective": 65656898.64949986,
+    "survivor_bytes": 36387893,
+    "survivors": 2159,
+    "survivor_pinned": 0
+  },
+  "planned": {
+    "name": "global",
+    "read_weight": 20,
+    "bytes": 47378768,
+    "component_bytes": 47296848,
+    "meta_bytes": 81920,
+    "logical_component_bytes": 81349759,
+    "components": 3322,
+    "cold_4k_us": 330.71988841911434,
+    "cold_64k_us": 354.1784854779381,
+    "sparse_us": 342.4491869485261,
+    "whole_us": 1284.412175643384,
+    "records_4k": 1.0170611213235294,
+    "decoded_4k": 6216.4658203125,
+    "max_depth": 2,
+    "mean_depth": 0.007352941176470588,
+    "max_fanout": 1,
+    "deltas": 12,
+    "local_deltas": 11,
+    "reps": 0,
+    "pins": 8,
+    "cdc": 2156,
+    "required_nodes": 2176,
+    "write_bytes": 4644414,
+    "objective": 65541478.91019988,
+    "survivor_bytes": 36387893,
+    "survivors": 2159,
+    "survivor_pinned": 0
+  },
+  "changes": [
+    {
+      "sha256": "632bda406e338d3c5f332087171354595ded72a97a7defb47f5f47a0785d6363",
+      "key": "esb-elf/esbuild",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "eff84696eb6f"
+      ],
+      "depth": 2,
+      "status": "done"
+    },
+    {
+      "sha256": "eff84696eb6f0eeef2964951767d290c222baa4a08c4ff9a48a94080325fef66",
+      "key": "esb-elf/esbuild",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "8367cdb8aa80"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "f3d7d426598d8fbb0d3cdaa9da52586f5580411a0040648cf0a2d020d4d545ec",
+      "key": "esb-elf/esbuild",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "75d1eba92250"
+      ],
+      "depth": 2,
+      "status": "done"
+    },
+    {
+      "sha256": "75d1eba922507d7bd02cafe0bccd6c5ff8c8a427b34a700494c8f913328ce430",
+      "key": "esb-elf/esbuild",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "98f635ee8852"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "4ce30bef44690f65ecd0fc71dc556fcf5135167705001f496bef0ea4eed0de4f",
+      "key": "mime-json/db.json",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "d3cb9cf8c3f9"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "66d7569759d8f66ad24b619f15e643be31144d1a51ee29b26b81c3b0a0b6fbb5",
+      "key": "mime-json/db.json",
+      "from": "cdc",
+      "to": "delta",
+      "bases": [
+        "b16b1140c999"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "2c91145113c55514925ae42d77f243b448dfe8dfe2bfa1fedf1f257393e564e6",
+      "key": "mime-json/db.json",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "85c8e1ba6090"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "3c41136860f9eb7893b4b4062c7872f4083f384056bb1499f48028aae8c51f32",
+      "key": "mime-json/db.json",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "96b8a5746867"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "d4eeb6e18a598a21aa0a5c09a52270856e4b23bd31d9c7c60ab80a22b275b07b",
+      "key": "ts-js/typescript.js",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "f7ff3e27aafe"
+      ],
+      "depth": 2,
+      "status": "done"
+    },
+    {
+      "sha256": "f7ff3e27aafe5dcc82d0307575e9a7dc5b053b141da123bec81c858537765b56",
+      "key": "ts-js/typescript.js",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "f316520790d4"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "0fba5508ecbe50cd00a45f132a76582fb22a4ec55769fd3d794fd0e026f9fb67",
+      "key": "ts-js/typescript.js",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "dd17428736a0"
+      ],
+      "depth": 2,
+      "status": "done"
+    },
+    {
+      "sha256": "dd17428736a07e1db1a138d8a14295ddb2699ba780ee15038acdd2c6da5373a0",
+      "key": "ts-js/typescript.js",
+      "from": "cdc",
+      "to": "delta-local32",
+      "bases": [
+        "3ae902c92cc4"
+      ],
+      "depth": 1,
+      "status": "done"
+    }
+  ],
+  "applied": 12,
+  "bridges": 0,
+  "retired": 0,
+  "failed": 0,
+  "written": 3895510,
+  "apply_seconds": 6.009589205,
+  "heap_mib": 199,
+  "seconds": 45.261771061,
+  "work_bytes": 346291481
+}

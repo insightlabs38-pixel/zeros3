@@ -1,0 +1,9 @@
+{"phase": "start", "alloc": 50171904, "alloc_auth": 50171904, "label": "ts-js:cdc", "bin": "zeros3-base"}
+{"phase": "gc", "rc": 0, "wall_s": 0.009719417999804136, "cpu_s": 0.011818999999999998, "maxrss_kb": 16260, "alloc": 50171904, "alloc_auth": 50171904, "label": "ts-js:cdc", "bin": "zeros3-base"}
+{"phase": "repack", "rc": 0, "wall_s": 0.31475898799999413, "cpu_s": 0.77189, "maxrss_kb": 41104, "alloc": 9883648, "alloc_auth": 9883648, "label": "ts-js:cdc", "bin": "zeros3-base"}
+{"phase": "compact", "rc": 0, "wall_s": 0.0077552640000249085, "cpu_s": 0.010709999999999997, "maxrss_kb": 41104, "alloc": 9883648, "alloc_auth": 9883648, "label": "ts-js:cdc", "bin": "zeros3-base"}
+{"phase": "gc", "rc": 0, "wall_s": 0.00753091599972322, "cpu_s": 0.012459000000000053, "maxrss_kb": 41104, "alloc": 9883648, "alloc_auth": 9883648, "label": "ts-js:cdc", "bin": "zeros3-base"}
+{"phase": "verify", "rc": 0, "wall_s": 0.20626421399992978, "cpu_s": 0.345116, "maxrss_kb": 41104, "alloc": 9883648, "alloc_auth": 9883648, "verify_tail": ["result           OK"], "label": "ts-js:cdc", "bin": "zeros3-base"}
+{"phase": "readtest", "rc": 0, "wall_s": 0.6065031570001338, "tail": ["PASS"], "label": "ts-js:cdc", "bin": "zeros3-base"}
+{"phase": "start", "alloc": 50171904, "alloc_auth": 50171904, "label": "ts-js:oracle", "bin": "zeros3-base"}
+03:48Z ts-js:oracle lane stopped by F18 after 10.5 min at 100% CPU (exhaustive per-partition oracle did not finish; time-boxed)

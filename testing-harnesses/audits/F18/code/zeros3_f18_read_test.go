@@ -16,6 +16,8 @@ import (
 	"crypto/sha256"
 	"io"
 	"os"
+	"slices"
+	"strconv"
 	"testing"
 	"time"
 )
@@ -66,6 +68,29 @@ func TestF18Read(t *testing.T) {
 		objects, mismatch, errs int
 		bytes                   int64
 		wall, cpu, maxWall      float64
+		med, medCPU             float64 // sum over objects of the per-object median of F18_READ_REPEAT reads
+	}
+	rep := 1
+	if v, err := strconv.Atoi(os.Getenv("F18_READ_REPEAT")); err == nil && v > 1 {
+		rep = v
+	}
+	// timed repeats of an already checked read: each must return the same bytes; the median wall and CPU per
+	// object are added to the aggregate.
+	repeat := func(a *agg, o f18Obj, first []byte, wall0, cpu0 float64, read func() ([]byte, error)) {
+		walls, cpus := []float64{wall0}, []float64{cpu0}
+		for r := 1; r < rep && first != nil; r++ {
+			c0, w0 := f18CPU(), time.Now()
+			got, err := read()
+			walls, cpus = append(walls, time.Since(w0).Seconds()), append(cpus, f18CPU()-c0)
+			if err != nil || !bytes.Equal(got, first) {
+				a.mismatch++
+				t.Errorf("%s %s: repeat read %d differs (%v)", o.key, o.name, r, err)
+			}
+		}
+		slices.Sort(walls)
+		slices.Sort(cpus)
+		a.med += walls[len(walls)/2]
+		a.medCPU += cpus[len(cpus)/2]
 	}
 	cur, hist := map[string]*agg{}, map[string]*agg{}
 	get := func(m map[string]*agg, f string) *agg {
@@ -96,13 +121,18 @@ func TestF18Read(t *testing.T) {
 	for _, k := range keys {
 		vs := versions[k]
 		o := vs[len(vs)-1]
-		c0, w0 := f18CPU(), time.Now()
-		var got []byte
-		entry, sm, err := s.headServed("b", k)
-		if err == nil {
-			got, err = f18ReadAll(s.openServedReader(sm, byteRange{0, entry.size - 1}))
+		read := func() ([]byte, error) {
+			entry, sm, err := s.headServed("b", k)
+			if err != nil {
+				return nil, err
+			}
+			return f18ReadAll(s.openServedReader(sm, byteRange{0, entry.size - 1}))
 		}
-		check(get(cur, o.family), o, got, err, time.Since(w0).Seconds(), f18CPU()-c0)
+		c0, w0 := f18CPU(), time.Now()
+		got, err := read()
+		w, c := time.Since(w0).Seconds(), f18CPU()-c0
+		check(get(cur, o.family), o, got, err, w, c)
+		repeat(get(cur, o.family), o, got, w, c, read)
 	}
 	// Retained history in archival order: one entry per earlier version, same order as the manifest.
 	for _, k := range keys {
@@ -115,13 +145,18 @@ func TestF18Read(t *testing.T) {
 		}
 		for i, h := range hs {
 			o := vs[i]
-			c0, w0 := f18CPU(), time.Now()
-			var got []byte
-			man, err := s.readVerifiedManifest(h.manifestUUID, h.manifestSHA256)
-			if err == nil {
-				got, err = f18ReadAll(s.openObjectReader(man, byteRange{0, man.TotalLength - 1}))
+			read := func() ([]byte, error) {
+				man, err := s.readVerifiedManifest(h.manifestUUID, h.manifestSHA256)
+				if err != nil {
+					return nil, err
+				}
+				return f18ReadAll(s.openObjectReader(man, byteRange{0, man.TotalLength - 1}))
 			}
-			check(get(hist, o.family), o, got, err, time.Since(w0).Seconds(), f18CPU()-c0)
+			c0, w0 := f18CPU(), time.Now()
+			got, err := read()
+			w, c := time.Since(w0).Seconds(), f18CPU()-c0
+			check(get(hist, o.family), o, got, err, w, c)
+			repeat(get(hist, o.family), o, got, w, c, read)
 		}
 	}
 	for _, part := range []struct {
@@ -131,7 +166,8 @@ func TestF18Read(t *testing.T) {
 		for f, a := range part.m {
 			f18Emit(t, map[string]any{"kind": "F18_READ", "label": os.Getenv("F18_LABEL"), "split": os.Getenv("F18_SPLIT"),
 				"set": part.name, "family": f, "objects": a.objects, "bytes": a.bytes, "wall_s": a.wall, "cpu_s": a.cpu,
-				"max_wall_s": a.maxWall, "mismatch": a.mismatch, "read_errors": a.errs})
+				"max_wall_s": a.maxWall, "mismatch": a.mismatch, "read_errors": a.errs, "repeat": rep, "wall_med_s": a.med,
+				"cpu_med_s": a.medCPU})
 		}
 	}
 }

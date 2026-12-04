@@ -9,7 +9,8 @@ with Go 1.27.0 in detached worktrees. Binaries:
 | `zeros3-prof` | 48f26a3 + `code/zeros3_f18prof.go` + one `defer` in `main` | CPU profile of a CLI run (tooling) |
 | `zeros3-hook` | `zeros3-prof` + `code/zeros3_f18hook.go` + one line in the optimize case | research discovery hooks, peak heap profile (`patches/F18-research-hooks.patch`) |
 | `zeros3-adapt` | 48f26a3 + `patches/F18-001_adaptive_soft_limit.patch` | candidate patch (adaptive soft limit) |
-| `f18.test` | 48f26a3 + `code/zeros3_f18_*_test.go` (tag `f18`) | ingest, read-back, pricing harnesses |
+| `zeros3-gate` | 48f26a3 + `patches/F18-research-gate.patch` (the hooks patch, `code/zeros3_f18gate.go`, two edits in `memOpts`, one report line) | research estimate gates on trial encodes (`ZEROS3_F18_GATE`, default off) |
+| `f18.test` | the `zeros3-gate` source + `code/zeros3_f18_*_test.go` (tag `f18`); hooks and gates off unless set | ingest, read-back, pricing harnesses |
 
 ## Workloads
 `code/fetch_f18.py` fetches public npm registry tarballs (sha512 integrity checked) and writes one file per object
@@ -45,11 +46,26 @@ and exactness together. One sample per lane unless stated; differences under ~5%
    remaining CPU is encoding, pricing and apply without search.
 6. Pricing experiment (`TestF18Price`): for every ordered version pair and locality, the engine matcher, then the
    sampled program estimate vs the full trial encode; every trial blob decoded by an independent applier.
+   `code/price_analyze.py`: calibration, per-target choice of (base, locality) by estimate vs by trial bytes.
+7. Estimate gates (`zeros3-gate`, `ZEROS3_F18_GATE`): `est<K>` keeps the K single-base candidates with the smallest
+   locality-0 program estimate before any trial encode (multi-base sets unchanged); `loc` encodes, per base, only the
+   locality with the smallest estimate. Discovery, verification, search and apply stay the engine's.
+
+Read-back (`TestF18Read`) since 03:27Z: `F18_READ_REPEAT=3` reads every object three times (each must return the
+same bytes) and reports the per-object median wall and CPU summed per family (`wall_med_s`, `cpu_med_s`) beside the
+first, checked read.
 
 ## Track B: orientation of version chains
 `ZEROS3_F18_HOOK=prev1|next1|prevN|nextN`: discovery offers only same-key versions, the nearest earlier (forward,
 oldest-anchored) or nearest later (reverse, newest-anchored) one(s); the optimizer's normal pricing, search and
 apply decide. Compared on bytes, current-version read time, history read time and exactness.
+
+Exact chain model (`code/chain_model.py`, small instances): per version family, edge cost = smallest trial bytes of
+(target, base) over the measured localities, root cost = zlib-6 of the version. Exact optimum over depth-<=D layouts by
+enumerating level assignments (3^n, 4^n), the same with the newest version forced to be a root, fixed shapes (star,
+depth-capped chains), an online write-time reverse policy, and the engine's default plan priced in the same units.
+Model bytes are not store bytes (no shared CDC chunks, no read pricing, no LZRC recode): its optimum is tested in the
+engine by offering it through the plan hook on per-family stores (`code/run_dev_batch4.sh`).
 
 ## External controls
 `code/controls.py`: zstd 1.5.5 `--patch-from` (level 19, `--long=27`) and xdelta3 3.0.11 (`-9`) chains in both

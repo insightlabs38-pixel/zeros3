@@ -1,0 +1,9 @@
+{"phase": "start", "alloc": 50171904, "alloc_auth": 50171904, "label": "ts-js:cdc", "bin": "zeros3-base"}
+{"phase": "gc", "rc": 0, "wall_s": 0.009719417999804136, "cpu_s": 0.011818999999999998, "maxrss_kb": 16260, "alloc": 50171904, "alloc_auth": 50171904, "label": "ts-js:cdc", "bin": "zeros3-base"}
+{"phase": "repack", "rc": 0, "wall_s": 0.31475898799999413, "cpu_s": 0.77189, "maxrss_kb": 41104, "alloc": 9883648, "alloc_auth": 9883648, "label": "ts-js:cdc", "bin": "zeros3-base"}
+{"phase": "compact", "rc": 0, "wall_s": 0.0077552640000249085, "cpu_s": 0.010709999999999997, "maxrss_kb": 41104, "alloc": 9883648, "alloc_auth": 9883648, "label": "ts-js:cdc", "bin": "zeros3-base"}
+{"phase": "gc", "rc": 0, "wall_s": 0.00753091599972322, "cpu_s": 0.012459000000000053, "maxrss_kb": 41104, "alloc": 9883648, "alloc_auth": 9883648, "label": "ts-js:cdc", "bin": "zeros3-base"}
+{"phase": "verify", "rc": 0, "wall_s": 0.20626421399992978, "cpu_s": 0.345116, "maxrss_kb": 41104, "alloc": 9883648, "alloc_auth": 9883648, "verify_tail": ["result           OK"], "label": "ts-js:cdc", "bin": "zeros3-base"}
+{"bytes":9112572,"cpu_med_s":0.05680299999999999,"cpu_s":0.18570899999999999,"family":"ts-js","kind":"F18_READ","label":"ts-js:cdc","max_wall_s":0.097367406,"mismatch":0,"objects":1,"read_errors":0,"repeat":3,"set":"current","split":"dev","wall_med_s":0.028602966,"wall_s":0.097367406}
+{"bytes":45053318,"cpu_med_s":0.174956,"cpu_s":0.166717,"family":"ts-js","kind":"F18_READ","label":"ts-js:cdc","max_wall_s":0.023186973,"mismatch":0,"objects":5,"read_errors":0,"repeat":3,"set":"history","split":"dev","wall_med_s":0.100653549,"wall_s":0.091689806}
+{"phase": "readtest", "rc": 0, "wall_s": 0.6065031570001338, "tail": ["PASS"], "label": "ts-js:cdc", "bin": "zeros3-base"}

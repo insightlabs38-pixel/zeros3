@@ -57,6 +57,39 @@ controls, F8-002 recheck, holdout rules frozen, holdout run, write-up, frontier 
   batch 2 read results are void and rerun in batch 3. Not an engine defect.
 - 03:15Z: batch 3 started (code/run_dev_batch3.sh). RSS figures are MiB (maxrss_kb/1024); earlier "MB" for RSS
   means MiB.
+- 03:24Z: batch 3 done. Peak heap of optimize alone 520 MB (raw/heap-dev-optimize.pprof): source window cache
+  (manifestBytes) 143 MB, per-option copy lists (layoutDelta) 138 MB, shortlist-verified match programs held for a
+  block (warmVerify -> Match) 165 MB, indexes 16 MB. CPU without the soft limit (raw/prof-dev-limoff.pprof, 66.9 s
+  sampled): GC 12-14 s; candidate generation 38.7 s (trial encodes 19.6 s, of it DEFLATE 15.3 s; matcher 11 s;
+  index 5.7 s); warm verify 4.6 s; apply 8.6 s (re-encode 7.4 s, LZRC 4.0 s). Knob/hook lanes rerun with read-back:
+  every current and history object exact in all 12 lanes (raw/matrix-knobs2.jsonl, raw/matrix-hooks2.jsonl).
+- 03:26Z: pricing experiment (TestF18Price, raw/price-dev.jsonl, 348 programs, every trial blob decoded by the
+  independent applier): the engine's program estimate is 0.52-0.64x the trial bytes and misranks; choosing
+  (base, locality) per target by estimate loses 4.2% of the best trial bytes (ts-js 14.8%). The estimate prices the
+  matcher program, not the encoder's residual/demote transform (locality-256 programs: 8 MB of literals, estimate
+  2.3 MB, trial 2.2 MB; locality 0: estimate 1.9 MB, trial 3.3 MB). Estimates cost 1.5% of trial encode time.
+- 03:31Z: estimate gates (research patch code/zeros3_f18gate.go, binary zeros3-gate, raw/matrix-gate.jsonl):
+  keeping the 1 (2) best-estimated candidates saves 24.3% (28.4%) vs default 35.1% at 0.40x (0.58x) CPU, so H-A
+  is refuted for estimate-first selection too; estimate-chosen locality per base keeps the bytes (43,741,184 B) at
+  0.71x CPU, -locality 32 alone at 0.64x. Reads exact (3 timed repeats).
+- 03:30Z: exact chain model (code/chain_model.py, raw/chain-model-dev.jsonl; edge = min trial bytes over localities,
+  root = zlib-6): the depth-2 optimum with the newest version a root costs +0.0-2.3% over the unconstrained optimum;
+  depth 3 gains 0.3-2%; star at newest +24-44%; an online write-time reverse policy +12-38% (9-16 encodes); the
+  engine's default plan, priced in the same units, +8% (esb-elf), +25% (ts-js), +85% (mime-json). Model units only;
+  the engine also prices reads and shared CDC chunks. Engine test: per-family lanes with the model's optimum offered
+  through the plan hook (code/run_dev_batch4.sh), started 03:31Z.
+- 03:36Z: per-family stores (raw/matrix-fam.jsonl, code/run_dev_batch4.sh; each V family alone): default vs CDC
+  ts-js -69.7%, esb-elf -63.7%, mime-json -37.3%; -locality 32 identical bytes at 0.57-0.61x CPU; newest-anchored
+  same-key candidates (nextN) beat the default plan on esb-elf (8,880,128 vs 9,244,672 B, -3.9%; planned objective
+  10.88M vs 11.30M) and lose 0.8% (ts-js) and 3.1% (mime-json); oldest-anchored (prevN) loses 17-90%. The chain model's
+  optimum offered through the plan hook is far worse in the engine (ts-js 5,550,080 B, esb-elf 12,177,408 B): the
+  model's objective (trial DEFLATE bytes, zlib roots) is not the engine's (LZRC recode, shared CDC chunks, read
+  pricing), so the model's "engine plan +8-85%" is a model artifact, not a planner gap.
+- 03:37-03:48Z: batch 5 (is the esb-elf gap discovery or search?): the exhaustive `-algorithm oracle` lane on ts-js
+  ran 10.5 min at 100% CPU without finishing and was stopped (time box; F17 saw the same heavy tail). Rerun without
+  oracle lanes (code/run_dev_batch5b.sh): 8 candidates, and region discovery plus the 4 nearest newer same-key
+  versions (zeros3-gate ZEROS3_F18_ADDNEXT=4, binary sha256 388afe65...; earlier gate lanes used 2d3c314e...,
+  identical behaviour with ADDNEXT unset).
 
 ## Decisions made while the owner was away
 - Primary baseline 48f26a3 (DF31 close), newest closed development batch; Q1 (research/next ca15d64) changes only
