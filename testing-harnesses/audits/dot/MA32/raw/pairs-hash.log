@@ -1,0 +1,100 @@
+
+# pair-hash-hash-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA32NativeRanges/4K-4         	     602	    124748 ns/op	  32.83 MB/s	  426571 B/op	      38 allocs/op
+BenchmarkMA32NativeRanges/64K-4        	     708	    129025 ns/op	 507.93 MB/s	  427140 B/op	      38 allocs/op
+BenchmarkMA32NativeRanges/CrossMembers-4         	     150	    558921 ns/op	 512.99 MB/s	 1121577 B/op	      99 allocs/op
+PASS
+
+# pair-hash-hash-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA32NativeRanges/4K-4         	     734	    126322 ns/op	  32.43 MB/s	  425803 B/op	      38 allocs/op
+BenchmarkMA32NativeRanges/64K-4        	     721	    115714 ns/op	 566.36 MB/s	  424011 B/op	      38 allocs/op
+BenchmarkMA32NativeRanges/CrossMembers-4         	     168	    510841 ns/op	 561.27 MB/s	 1117397 B/op	      99 allocs/op
+PASS
+
+# pair-hash-hash-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA32NativeRanges/4K-4         	     753	    116158 ns/op	  35.26 MB/s	  423151 B/op	      38 allocs/op
+BenchmarkMA32NativeRanges/64K-4        	     792	    117252 ns/op	 558.93 MB/s	  426064 B/op	      38 allocs/op
+BenchmarkMA32NativeRanges/CrossMembers-4         	     200	    448233 ns/op	 639.67 MB/s	 1122033 B/op	      99 allocs/op
+PASS
+
+# pair-hash-hash-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA32NativeRanges/4K-4         	     645	    132567 ns/op	  30.90 MB/s	  427407 B/op	      38 allocs/op
+BenchmarkMA32NativeRanges/64K-4        	     726	    134331 ns/op	 487.87 MB/s	  426220 B/op	      38 allocs/op
+BenchmarkMA32NativeRanges/CrossMembers-4         	     192	    562602 ns/op	 509.63 MB/s	 1119596 B/op	      99 allocs/op
+PASS
+
+# pair-hash-hash-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA32NativeRanges/4K-4         	     524	    176119 ns/op	  23.26 MB/s	  426983 B/op	      38 allocs/op
+BenchmarkMA32NativeRanges/64K-4        	     573	    171241 ns/op	 382.71 MB/s	  428766 B/op	      38 allocs/op
+BenchmarkMA32NativeRanges/CrossMembers-4         	     158	    570167 ns/op	 502.87 MB/s	 1117700 B/op	      99 allocs/op
+PASS
+
+# pair-hash-stock-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA32NativeRanges/4K-4         	     109	    786613 ns/op	   5.21 MB/s	  425425 B/op	      40 allocs/op
+BenchmarkMA32NativeRanges/64K-4        	      92	   1101315 ns/op	  59.51 MB/s	  435087 B/op	      40 allocs/op
+BenchmarkMA32NativeRanges/CrossMembers-4         	     133	    675780 ns/op	 424.28 MB/s	 1120824 B/op	     101 allocs/op
+PASS
+
+# pair-hash-stock-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA32NativeRanges/4K-4         	     742	    124925 ns/op	  32.79 MB/s	  427332 B/op	      40 allocs/op
+BenchmarkMA32NativeRanges/64K-4        	     678	    122555 ns/op	 534.75 MB/s	  424774 B/op	      40 allocs/op
+BenchmarkMA32NativeRanges/CrossMembers-4         	     198	    485054 ns/op	 591.11 MB/s	 1120888 B/op	     101 allocs/op
+PASS
+
+# pair-hash-stock-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA32NativeRanges/4K-4         	     757	    117530 ns/op	  34.85 MB/s	  425408 B/op	      40 allocs/op
+BenchmarkMA32NativeRanges/64K-4        	     679	    121306 ns/op	 540.25 MB/s	  427161 B/op	      40 allocs/op
+BenchmarkMA32NativeRanges/CrossMembers-4         	     207	    435760 ns/op	 657.98 MB/s	 1119219 B/op	     101 allocs/op
+PASS
+
+# pair-hash-stock-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA32NativeRanges/4K-4         	     457	    188171 ns/op	  21.77 MB/s	  426914 B/op	      40 allocs/op
+BenchmarkMA32NativeRanges/64K-4        	     520	    156448 ns/op	 418.90 MB/s	  429230 B/op	      40 allocs/op
+BenchmarkMA32NativeRanges/CrossMembers-4         	     135	    565745 ns/op	 506.80 MB/s	 1114699 B/op	     101 allocs/op
+PASS
+
+# pair-hash-stock-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA32NativeRanges/4K-4         	     567	    150547 ns/op	  27.21 MB/s	  425650 B/op	      40 allocs/op
+BenchmarkMA32NativeRanges/64K-4        	     763	    153985 ns/op	 425.60 MB/s	  426774 B/op	      40 allocs/op
+BenchmarkMA32NativeRanges/CrossMembers-4         	     176	    592765 ns/op	 483.70 MB/s	 1121916 B/op	     101 allocs/op
+PASS

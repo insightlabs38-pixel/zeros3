@@ -1,0 +1,10 @@
+=== RUN   TestMA32QueueStopCountsPendingAndRunningSeparately
+    ma32_queue_test.go:54: MA32QUEUE shutdown active_bytes=1926144 final_bytes=0
+--- PASS: TestMA32QueueStopCountsPendingAndRunningSeparately (0.03s)
+=== RUN   TestMA32LateCloneIsStillScheduled
+    ma32_queue_test.go:95: MA32QUEUE late acknowledged roots=3 built=1 cloned=2
+--- PASS: TestMA32LateCloneIsStillScheduled (0.32s)
+=== RUN   TestMA32OptionalWaiterBudget
+    ma32_queue_test.go:132: MA32QUEUE bounded optional accepted=2 skipped=1
+--- PASS: TestMA32OptionalWaiterBudget (0.28s)
+PASS

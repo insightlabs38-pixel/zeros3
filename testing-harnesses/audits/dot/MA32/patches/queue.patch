@@ -1,0 +1,86 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -63275,11 +63275,12 @@
+ 	bucket, key string
+ 	cloneFrom   string      // a manifest already carrying this content's root
+ 	more        []repWaiter // identical content requested while this job was queued or running
++	waiting     int         // also includes waiters handed to the worker during cloning
+ }
+ 
+ type repWaiter struct {
+-	man         manifestV1
+-	bucket, key string
++	uuid, bucket, key string
++	size              int64
+ }
+ 
+ type repQueue struct {
+@@ -63292,6 +63293,7 @@
+ 	doneOrd []string
+ 	bytes   int64
+ 	running int
++	waiting int // globally bounded independent of unique admitted jobs
+ 	closed  bool
+ 	maxJobs int
+ 	maxByte int64
+@@ -63366,8 +63368,10 @@
+ 		for _, j := range q.pending {
+ 			q.abandoned.Add(1 + int64(len(j.more)))
+ 			delete(q.byKey, j.sha)
++			q.bytes -= j.size // leave in-flight jobs charged until their workers return
++			q.waiting -= j.waiting
+ 		}
+-		q.pending, q.bytes = nil, 0
++		q.pending = nil
+ 	}
+ 	q.cond.Broadcast()
+ 	q.mu.Unlock()
+@@ -63436,7 +63440,13 @@
+ 		return
+ 	}
+ 	if j := q.byKey[man.ObjectSHA256]; j != nil {
+-		j.more = append(j.more, repWaiter{man: man, bucket: bucket, key: key})
++		if q.waiting >= q.maxJobs {
++			q.dropped.Add(1)
++			return // only optional shadow work is skipped; the PUT is already committed
++		}
++		j.more = append(j.more, repWaiter{uuid: man.ManifestUUID, bucket: bucket, key: key, size: man.TotalLength})
++		j.waiting++
++		q.waiting++
+ 		q.coalesced.Add(1)
+ 		return
+ 	}
+@@ -63481,7 +63491,11 @@
+ 		done()
+ 
+ 		q.mu.Lock()
+-		delete(q.byKey, j.sha)
++		if q.byKey[j.sha] == j {
++			delete(q.byKey, j.sha)
++		}
++		q.abandoned.Add(int64(len(j.more)))
++		q.waiting -= j.waiting
+ 		q.bytes -= j.size
+ 		q.running--
+ 		q.cond.Broadcast()
+@@ -63534,13 +63548,19 @@
+ 	q.mu.Lock()
+ 	waiters := j.more
+ 	j.more = nil
++	// This job no longer accepts waiters. The completed root is already
++	// remembered, so a later admission can independently clone it.
++	if q.byKey[j.sha] == j {
++		delete(q.byKey, j.sha)
++	}
+ 	q.mu.Unlock()
+ 	for _, w := range waiters {
+ 		if s.rep.stopping.Load() {
+ 			q.abandoned.Add(1)
+ 			continue
+ 		}
+-		if s.repManifestLive(w.bucket, w.key, w.man.ManifestUUID) && s.repCloneRoot(primary, w.man) {
++		dst := manifestV1{ManifestUUID: w.uuid, ObjectSHA256: j.sha, TotalLength: w.size}
++		if s.repManifestLive(w.bucket, w.key, w.uuid) && s.repCloneRoot(primary, dst) {
+ 			q.cloned.Add(1)
+ 		}
+ 	}

@@ -1,0 +1,4 @@
+bench	baseline	variant	pairs	base_ns	candidate_ns	paired_pct	faster_pairs	base_B	candidate_B	base_allocs	candidate_allocs
+BenchmarkMA32NativeRanges/4K	stock	ranges	5	148301.0	161728.0	3.81	2	426381.0	363040.0	40.0	40.0
+BenchmarkMA32NativeRanges/64K	stock	ranges	5	174934.0	160226.0	-5.92	4	426428.0	427161.0	40.0	40.0
+BenchmarkMA32NativeRanges/CrossMembers	stock	ranges	5	657649.0	641214.0	-5.91	3	1123515.0	1066173.0	101.0	100.0

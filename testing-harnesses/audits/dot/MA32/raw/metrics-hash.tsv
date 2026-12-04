@@ -1,0 +1,4 @@
+bench	baseline	variant	pairs	base_ns	candidate_ns	paired_pct	faster_pairs	base_B	candidate_B	base_allocs	candidate_allocs
+BenchmarkMA32NativeRanges/4K	stock	hash	5	150547.0	126322.0	-1.17	3	425650.0	426571.0	40.0	38.0
+BenchmarkMA32NativeRanges/64K	stock	hash	5	153985.0	129025.0	-5.58	4	427161.0	426220.0	40.0	38.0
+BenchmarkMA32NativeRanges/CrossMembers	stock	hash	5	565745.0	558921.0	-0.56	3	1120824.0	1119596.0	101.0	99.0

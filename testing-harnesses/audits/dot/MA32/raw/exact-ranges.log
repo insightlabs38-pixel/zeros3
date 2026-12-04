@@ -1,0 +1,12 @@
+=== RUN   TestMA32ProbeAndDormantTransition
+    ma32_test.go:52: MA32READS opaque calls=3 requested=524
+    ma32_test.go:62: MA32DORMANT past_misses=1
+--- PASS: TestMA32ProbeAndDormantTransition (0.10s)
+=== RUN   TestMA32NativeRangeAndClosure
+    ma32_test.go:87: MA32EXACT reach RepRoots=2 RepObjects=2 RepComponents=855 RepLogicalBytes=2112506 RepChunkCount=883 RepChunkBytes=2112883 directClosure=34
+    ma32_test.go:102: MA32EXACT signed 0+42 7090fdb2b1dcbd44c6c4a651101bc8576a93a1815db59f0db988b5cda33e05bb
+    ma32_test.go:102: MA32EXACT signed 8704+4096 4934b744ea364c3a519a46e01e2208e07efa2ee5fb244a5fc7516d9588f1f54c
+    ma32_test.go:102: MA32EXACT signed 877224+286720 508b067622bce780f9c5641f9adec881049793c216bc326ce4d640296ae84ca3
+    ma32_test.go:102: MA32EXACT signed 1750144+151623 1622ecf1796ffe08bde33a8ba55d11668b675dc17700afc464ab36a20ef0d70e
+--- PASS: TestMA32NativeRangeAndClosure (0.05s)
+PASS

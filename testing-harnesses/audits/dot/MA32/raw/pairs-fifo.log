@@ -1,0 +1,80 @@
+
+# pair-fifo-fifo-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA32FIFOMemo-4   	  975175	        96.79 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+# pair-fifo-fifo-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA32FIFOMemo-4   	 1000000	        94.60 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+# pair-fifo-fifo-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA32FIFOMemo-4   	  921363	       121.6 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+# pair-fifo-fifo-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA32FIFOMemo-4   	  459033	       165.8 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+# pair-fifo-fifo-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA32FIFOMemo-4   	 1000000	        93.77 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+# pair-fifo-stock-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA32FIFOMemo-4   	  968980	       112.7 ns/op	      58 B/op	       0 allocs/op
+PASS
+
+# pair-fifo-stock-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA32FIFOMemo-4   	  915787	       115.7 ns/op	      58 B/op	       0 allocs/op
+PASS
+
+# pair-fifo-stock-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA32FIFOMemo-4   	  871614	       115.7 ns/op	      58 B/op	       0 allocs/op
+PASS
+
+# pair-fifo-stock-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA32FIFOMemo-4   	  539040	       145.6 ns/op	      58 B/op	       0 allocs/op
+PASS
+
+# pair-fifo-stock-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA32FIFOMemo-4   	  634388	       135.8 ns/op	      58 B/op	       0 allocs/op
+PASS

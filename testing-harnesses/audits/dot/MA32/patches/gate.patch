@@ -1,0 +1,44 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -63210,11 +63210,12 @@
+ 	mu      sync.Mutex
+ 	cond    *sync.Cond
+ 	waiters int
++	waiting atomic.Bool
+ }
+ 
+ func (g *fgGate) enter() { g.n.Add(1) }
+ func (g *fgGate) exit() {
+-	if g.n.Add(-1) == 0 {
++	if g.n.Add(-1) == 0 && g.waiting.Load() {
+ 		g.mu.Lock()
+ 		if g.waiters > 0 {
+ 			g.cond.Broadcast()
+@@ -63232,6 +63233,12 @@
+ 	}
+ 	g.mu.Lock()
+ 	defer g.mu.Unlock()
++	if g.n.Load() == 0 {
++		return true
++	}
++	if ctx.Err() != nil || stop != nil && stop.Load() {
++		return false
++	}
+ 	if g.cond == nil {
+ 		g.cond = sync.NewCond(&g.mu)
+ 	}
+@@ -63241,7 +63248,13 @@
+ 	cancel := context.AfterFunc(ctx, func() { g.mu.Lock(); g.cond.Broadcast(); g.mu.Unlock() })
+ 	defer cancel()
+ 	g.waiters++
+-	defer func() { g.waiters-- }()
++	g.waiting.Store(true)
++	defer func() {
++		g.waiters--
++		if g.waiters == 0 {
++			g.waiting.Store(false)
++		}
++	}()
+ 	for g.n.Load() != 0 && !expired && ctx.Err() == nil && (stop == nil || !stop.Load()) {
+ 		g.cond.Wait()
+ 	}

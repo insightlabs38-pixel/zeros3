@@ -1,0 +1,53 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -63283,19 +63283,20 @@
+ }
+ 
+ type repQueue struct {
+-	s       *Store
+-	mu      sync.Mutex
+-	cond    *sync.Cond
+-	pending []*repJob
+-	byKey   map[string]*repJob // pending and running
+-	done    map[string]string  // object sha -> manifest uuid whose root was published (bounded)
+-	doneOrd []string
+-	bytes   int64
+-	running int
+-	closed  bool
+-	maxJobs int
+-	maxByte int64
+-	wg      sync.WaitGroup
++	s        *Store
++	mu       sync.Mutex
++	cond     *sync.Cond
++	pending  []*repJob
++	byKey    map[string]*repJob // pending and running
++	done     map[string]string  // object sha -> manifest uuid whose root was published (bounded)
++	doneOrd  []string
++	doneHead int
++	bytes    int64
++	running  int
++	closed   bool
++	maxJobs  int
++	maxByte  int64
++	wg       sync.WaitGroup
+ 
+ 	enqueued, coalesced, dropped, built, cloned, abandoned, yielded atomic.Int64
+ }
+@@ -63550,10 +63551,12 @@
+ 	q.mu.Lock()
+ 	defer q.mu.Unlock()
+ 	if _, ok := q.done[sha]; !ok {
+-		q.doneOrd = append(q.doneOrd, sha)
+-		if len(q.doneOrd) > repDeferDoneMax {
+-			delete(q.done, q.doneOrd[0])
+-			q.doneOrd = q.doneOrd[1:]
++		if len(q.doneOrd) < repDeferDoneMax {
++			q.doneOrd = append(q.doneOrd, sha)
++		} else {
++			delete(q.done, q.doneOrd[q.doneHead])
++			q.doneOrd[q.doneHead] = sha
++			q.doneHead = (q.doneHead + 1) % repDeferDoneMax
+ 		}
+ 	}
+ 	q.done[sha] = uuid

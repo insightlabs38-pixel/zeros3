@@ -1,0 +1,41 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -63567,12 +63567,19 @@
+ 	return err == nil
+ }
+ 
++// repMatchesHex retains the canonical lower-case string identity check.
++func repMatchesHex(sum [32]byte, want string) bool {
++	var canonical [64]byte
++	hex.Encode(canonical[:], sum[:])
++	return string(canonical[:]) == want
++}
++
+ func (s *Store) repCloneRoot(srcUUID string, dst manifestV1) bool {
+ 	r, err := s.loadRepRoot(srcUUID)
+ 	if err != nil {
+ 		return false
+ 	}
+-	if hex.EncodeToString(r.ObjSHA[:]) != dst.ObjectSHA256 || r.ObjSize != dst.TotalLength {
++	if !repMatchesHex(r.ObjSHA, dst.ObjectSHA256) || r.ObjSize != dst.TotalLength {
+ 		return false
+ 	}
+ 	clone := *r
+@@ -63695,7 +63702,7 @@
+ 		}
+ 		return nil
+ 	}
+-	if hex.EncodeToString(root.ObjSHA[:]) != man.ObjectSHA256 || root.ObjSize != man.TotalLength {
++	if !repMatchesHex(root.ObjSHA, man.ObjectSHA256) || root.ObjSize != man.TotalLength {
+ 		rc.fault(uuid, fmt.Errorf("%w: root names a different object than manifest %s", errRepMismatch, uuid))
+ 		return nil
+ 	}
+@@ -64169,7 +64176,7 @@
+ 		}
+ 		cache.putRoot(root, fi.Size(), sig)
+ 	}
+-	if hex.EncodeToString(root.ObjSHA[:]) != man.ObjectSHA256 || root.ObjSize != man.TotalLength {
++	if !repMatchesHex(root.ObjSHA, man.ObjectSHA256) || root.ObjSize != man.TotalLength {
+ 		return nil, fmt.Errorf("%w: root names a different object", errRepMismatch)
+ 	}
+ 	return s.repOpenRootReader(root, rng)

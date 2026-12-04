@@ -1,0 +1,46 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -63623,12 +63623,12 @@
+ 	byUUID map[string]*repClosure
+ 	byRep  map[[32]byte]*repClosure
+ 	seen   map[[32]byte]struct{} // logical objects already counted, across roots
+-	chunks map[[32]byte]struct{} // physical chunks already counted
++	chunks map[string]struct{}   // canonical digests emitted by repClosureFromSource
+ }
+ 
+ func (s *Store) newRepReachCtx(res *reachabilityResult) *repReachCtx {
+ 	return &repReachCtx{s: s, res: res, byUUID: map[string]*repClosure{}, byRep: map[[32]byte]*repClosure{},
+-		seen: map[[32]byte]struct{}{}, chunks: map[[32]byte]struct{}{}}
++		seen: map[[32]byte]struct{}{}, chunks: map[string]struct{}{}}
+ }
+ 
+ // count folds a new closure into the scan's distinct totals: objects, components
+@@ -63638,7 +63638,7 @@
+ 		rc.seen = make(map[[32]byte]struct{}, len(cl.logic))
+ 	}
+ 	if len(rc.chunks) == 0 {
+-		rc.chunks = make(map[[32]byte]struct{}, len(cl.chunks))
++		rc.chunks = make(map[string]struct{}, len(cl.chunks))
+ 	}
+ 	for _, o := range cl.logic {
+ 		if _, dup := rc.seen[o.id]; dup {
+@@ -63653,13 +63653,13 @@
+ 		}
+ 	}
+ 	cl.logic = nil
++	// Every entry is constructed from a verified-width digest using the same
++	// canonical encoder; do not convert the same string back to binary.
+ 	for _, c := range cl.chunks {
+-		if sum, err := decodeHexSHA256(c.SHA256); err == nil {
+-			if _, dup := rc.chunks[sum]; !dup {
+-				rc.chunks[sum] = struct{}{}
+-				rc.res.RepChunkCount++
+-				rc.res.RepChunkBytes += c.Length
+-			}
++		if _, dup := rc.chunks[c.SHA256]; !dup {
++			rc.chunks[c.SHA256] = struct{}{}
++			rc.res.RepChunkCount++
++			rc.res.RepChunkBytes += c.Length
+ 		}
+ 	}
+ }
