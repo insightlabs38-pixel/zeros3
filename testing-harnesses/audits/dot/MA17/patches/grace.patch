@@ -1,0 +1,80 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -32885,7 +32885,13 @@
+ // opGate tracks every request and background job that reads or references
+ // store content. wait is a grace period: it returns once every operation that
+ // entered before the call has exited.
+-type opGate struct{ cur atomic.Pointer[opEpoch] }
++type opGate struct {
++	cur atomic.Pointer[opEpoch]
++	// Requests never take waitMu. The maintenance waiter retains at most
++	// one incomplete grace period, even if several passes are deferred.
++	waitMu  sync.Mutex
++	pending *opEpoch
++}
+ 
+ func (g *opGate) enter() *opEpoch {
+ 	for {
+@@ -32909,9 +32915,40 @@
+ }
+ 
+ func (g *opGate) wait(ctx context.Context, limit time.Duration) error {
++	g.waitMu.Lock()
++	defer g.waitMu.Unlock()
+ 	if err := ctx.Err(); err != nil {
+ 		return err
+ 	}
++	end := time.Now().Add(limit)
++	drain := func(e *opEpoch) error {
++		select {
++		case <-e.done:
++			return nil
++		default:
++		}
++		t := time.NewTimer(time.Until(end))
++		defer t.Stop()
++		select {
++		case <-e.done:
++			return nil
++		case <-t.C:
++			return errMaintWait
++		case <-ctx.Done():
++			return ctx.Err()
++		}
++	}
++	// Do not advance while an older grace period is still pending. This
++	// also bounds retained epoch state, independent of the retry count.
++	if g.pending != nil {
++		if err := drain(g.pending); err != nil {
++			return err
++		}
++		g.pending = nil
++		if err := ctx.Err(); err != nil {
++			return err
++		}
++	}
+ 	old := g.cur.Swap(&opEpoch{done: make(chan struct{})})
+ 	if old == nil {
+ 		return nil
+@@ -32920,16 +32957,12 @@
+ 	if old.n.Load() == 0 {
+ 		old.once.Do(func() { close(old.done) })
+ 	}
+-	t := time.NewTimer(limit)
+-	defer t.Stop()
+-	select {
+-	case <-old.done:
+-		return nil
+-	case <-t.C:
+-		return errMaintWait
+-	case <-ctx.Done():
+-		return ctx.Err()
++	g.pending = old
++	if err := drain(old); err != nil {
++		return err
+ 	}
++	g.pending = nil
++	return nil
+ }
+ 
+ // beginOp registers an in-process operation that may reference content in a
