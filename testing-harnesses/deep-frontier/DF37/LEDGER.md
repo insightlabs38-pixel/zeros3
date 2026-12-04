@@ -39,5 +39,51 @@ Run token `ee218d6301bb8f6fc9b5c12db1ff79c5` (claim `e1667e22`, 2026-12-04 20:03
 - online-duty50 lane: killed at 23 min, RSS 11.9 GB (the harness keeps every written body for admissibility
   and the in-process remote holds every object); DF31's published duty-50 result is the reference. NOT RUN here.
 
+## Decisions after Phase A
+- Build H1 (online rotation) and H2 (backlog continuation); adopt Dot MA19-002 and MA17-007 (exact, on the per-pass
+  path). Do not build H3/H4/H5 (measured not material here; IDEAS I1-I5).
+- Screening found the first rotation rule sealed a pack every pass under a continuous writer (61 remote objects,
+  raw/screen1-dev.jsonl "online"). Replaced by the growth-aware rule (quiet >= 4 MiB; growing >= segTargetBytes/2;
+  first sight of a growing segment gets one re-check continuation). Rotation never feeds deletion or liveness.
+
 ## Milestones
-- (pending)
+- `01139fdc` engine + tests + FROZEN.md (before the holdout fetch). Focused suites (DF31, DF22, F8, F14, DF27, Maint,
+  P1C crash, Seg, DF20/21) pass.
+- `7cd78b67` corpus-lane reader range fix found on the dev corpus (1.8k false failures from ranges past small overwrite
+  bodies; raw/devcorpus-harness-bug.jsonl), before any holdout measurement.
+- Holdout applied once on test binary a3eae26a (engine 11b3c203); raw/holdout-rules.txt. Post-holdout, labeled: H1's
+  drain ends at ~5 s (the 15 s wall is the confirming tick); H2's eligible debt was 4.14 MB, under the 4 MiB floor.
+  No tuning after the holdout. The only engine edit after it is the continuation-gap overflow saturation (found by
+  the new fuzz target; changes nothing below 292 years / 99 of pass time).
+- `d168103a` sources frozen. Mutants 5/6 killed (M5 killed after adding TestDF37RotateQuarterRule).
+- Root suite strict PASS (2186: 1942 pass, 244 skip; one acknowledged load-sensitive prior failure with evidence),
+  race 78 (68 pass, 10 env-gated skips, 0 fail), fuzz, reproducible stdlib build, real-binary smoke + DF36 old reader.
+- Close: audit/dot e00c7d41 and audit/df-f7-f14 4e8644d3 unchanged since the start; main 2ac9caba unchanged.
+
+## Dispositions
+| item | disposition | evidence |
+|---|---|---|
+| F18 D9 active segment history | fixed (online rotation) | dev 46.8 -> 26.1 MB; H1 0.27x; TestDF37Rotate* |
+| F18 D9 incremental classification | investigate -> defer | classify 1.4-11 ms / ~71 packs (<0.3% of a pass); IDEAS I1 |
+| F18 D9 offload bundling | refuted for objects at this layout | packs >= 1 MiB offload alone; IDEAS I3 |
+| F18 D9 loose chunks | not applicable to default ingest | 0 loose bytes on every lane; IDEAS I5 |
+| DF27 max delay = eligibility, not finish | fixed for maintenance passes (continuation) | runner drain 0.50x; TestDF37RunnerContinuesBacklog |
+| Dot MA19-002 classify single walk | adopt (exact) | TestDF37ClassifyOneWalk (oracle) |
+| Dot MA17-007 mark pack key | adopt (exact) | TestDF37SealedPackKeyFNV |
+| Dot MA18-001..007, MA19-001/003..008 | defer | maintenance/remote micro-costs at 4096-entry scale; not measurable at lane scale |
+| Dot MA29-001 rep read cache FIFO (MEDIUM, opt-in representations) | defer (not DF37 scope; still PATCH_READY) | handed off |
+| Dot MA30-007 (MEDIUM resource) | defer | representation-specific |
+| Duet F19-H01 / F8-002 / F18-006 store-copy retention (HIGH) | owner decision, untouched | no deletion/retention change |
+| Duet F19-H02/H03/H06 optimizer | not applicable (optimizer scope) | handed off |
+| F14-001 / F8-001 collect gates | preserved | F8/F14 suites pass normal + race |
+
+## Handoff (next frontier, suggestions only)
+- Rotation floor: H2 shows debt just under 4 MiB stays hot until roll/close. A relative floor (e.g. >= 1 MiB when
+  quiet and >= 50% eligible) needs a fresh holdout; IDEAS I7 (age bound) for slow steady writers.
+- Online raw-hot compression: exclusive rebalance recodes raw hot segment packs; online does so only with
+  `-maintenance-recompress-raw` (off). Whether to default it is a CPU/foreground trade not measured here.
+- Continuous overwrite churn: small hot keep packs per pass (IDEAS I4); objects per pass (I3) need provider pricing (DF34).
+- Many-pack scale for I1/I2 (synthetic index-only packs) before building incremental state.
+- Owner decisions: F8-002 retention floor/copy identity. Unresolved gates: real provider, power loss, multi-host.
+- Load-sensitive tests seen this batch: TestP3_RealKillDuringMaintenance (calibration), TestFB10JournalCursorAndBenignX14
+  (background checkpoint vs truncation). Both pre-existing; candidates for Q1's known list or a test fix.

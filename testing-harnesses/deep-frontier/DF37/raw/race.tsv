@@ -1,0 +1,80 @@
+# t1run t1run-v3 mode=race scope=subset strict=false run=20261204T211851Z-4e52db67daef identity=06a49ba31a9264a781e84044 test_binary=98ccca2528c4402bcd4d9fc46175352d3f1123eae9455d8aa972e92119ff8ac2 production_binary=b4bb983f2e2d96c9bb647b79055f020d45cb70dd8ead88ac08cb848d44de6775 git=b46c11cb80c871b6b2f3340c96faa8b619e730fc selection=7f1e6d6697c49a08 exit=0
+# status	test	seconds	attempts	run	skip_rule	skip_reason
+pass	TestB4AuthorityClosuresSurvivePasses	3.56	1	20261204T211851Z-4e52db67daef		
+pass	TestB4BadReplacementRemovesNothing	0.59	1	20261204T211851Z-4e52db67daef		
+pass	TestB4CancelledPass	1.17	1	20261204T211851Z-4e52db67daef		
+pass	TestB4ConcurrentWorkloadDuringPasses	5.43	1	20261204T211851Z-4e52db67daef		
+pass	TestB4CrashCutsRecover	10.12	1	20261204T211851Z-4e52db67daef		
+pass	TestB4DeadDigestReusedDuringPass	1.42	1	20261204T211851Z-4e52db67daef		
+pass	TestB4HelperProcess	0.00	1	20261204T211851Z-4e52db67daef		
+pass	TestB4InFlightPutAcrossPass	0.80	1	20261204T211851Z-4e52db67daef		
+skip	TestB4LatencyUnderMaintenance	0.00	1	20261204T211851Z-4e52db67daef		set ZEROS3_B4_BENCH to the output file
+pass	TestB4OldReadersSurviveRetirement	0.57	1	20261204T211851Z-4e52db67daef		
+pass	TestB4OnlineReclaimsDeadData	0.65	1	20261204T211851Z-4e52db67daef		
+pass	TestB4OpGateWaitsForEarlierOperations	0.03	1	20261204T211851Z-4e52db67daef		
+pass	TestB4PinTableCondemnReviveHold	0.02	1	20261204T211851Z-4e52db67daef		
+pass	TestB4ServeMaintenanceWorkflow	0.35	1	20261204T211851Z-4e52db67daef		
+pass	TestB4SharedReaderProcessDefersUnlink	1.36	1	20261204T211851Z-4e52db67daef		
+pass	TestB4WriterExclusion	1.05	1	20261204T211851Z-4e52db67daef		
+skip	TestDF22BenchOpen	0.00	1	20261204T211851Z-4e52db67daef		set ZEROS3_DF22_BENCH=1
+skip	TestDF22BenchRemoteReads	0.00	1	20261204T211851Z-4e52db67daef		set ZEROS3_DF22_BENCH=1
+skip	TestDF22BenchReplication	0.00	1	20261204T211851Z-4e52db67daef		set ZEROS3_DF22_BENCH=1
+skip	TestDF22BenchSizing	0.00	1	20261204T211851Z-4e52db67daef		set ZEROS3_DF22_BENCH=1 and ZEROS3_DF22_CORPUS
+pass	TestDF22NativeWindowFallsBackPerObject	0.63	1	20261204T211851Z-4e52db67daef		
+pass	TestDF22RemoteMultipartAndCredentials	3.48	1	20261204T211851Z-4e52db67daef		
+pass	TestDF22RemoteOffloadCrashes	8.18	1	20261204T211851Z-4e52db67daef		
+pass	TestDF22RemoteOffloadReadRecallCollect	4.74	1	20261204T211851Z-4e52db67daef		
+pass	TestDF22RemoteRangeFaults	2.80	1	20261204T211851Z-4e52db67daef		
+pass	TestDF22RemoteRetireThroughGC	1.44	1	20261204T211851Z-4e52db67daef		
+skip	TestDF27Foreground	0.00	1	20261204T211851Z-4e52db67daef		set ZEROS3_DF27_ROOT
+pass	TestDF27KeptRecordDepth	47.22	1	20261204T211851Z-4e52db67daef		
+skip	TestDF27Lifecycle	0.00	1	20261204T211851Z-4e52db67daef		set ZEROS3_DF27_ROOT
+pass	TestDF27OnlineOptimizeChurn	59.23	1	20261204T211851Z-4e52db67daef		
+pass	TestDF27SchedulerRules	0.00	1	20261204T211851Z-4e52db67daef		
+pass	TestDF27ShutdownDuringSlice	7.28	1	20261204T211851Z-4e52db67daef		
+pass	TestDF27SweepRemoteStaging	0.02	1	20261204T211851Z-4e52db67daef		
+skip	TestDF31BenchServiceContinuity	0.00	1	20261204T211851Z-4e52db67daef		set ZEROS3_DF31_BENCH=1 (DF31 lanes)
+pass	TestDF31OffloadCuts	7.73	1	20261204T211851Z-4e52db67daef		
+pass	TestDF31OnlinePlacementLifecycle	6.03	1	20261204T211851Z-4e52db67daef		
+pass	TestDF31RemoteCompaction	4.46	1	20261204T211851Z-4e52db67daef		
+pass	TestDF31SharedOpenerDefersStubs	0.86	1	20261204T211851Z-4e52db67daef		
+pass	TestDF37ClassifyOneWalk	1.15	1	20261204T211851Z-4e52db67daef		
+pass	TestDF37ContinuationRule	0.00	1	20261204T211851Z-4e52db67daef		
+pass	TestDF37RotateActiveSegmentPlacesHistory	4.54	1	20261204T211851Z-4e52db67daef		
+pass	TestDF37RotateConcurrentCommits	1.50	1	20261204T211851Z-4e52db67daef		
+pass	TestDF37RotateCrash	0.41	1	20261204T211851Z-4e52db67daef		
+pass	TestDF37RotateQuarterRule	0.37	1	20261204T211851Z-4e52db67daef		
+pass	TestDF37RotateSealFailure	0.04	1	20261204T211851Z-4e52db67daef		
+pass	TestDF37RotateThreshold	0.74	1	20261204T211851Z-4e52db67daef		
+pass	TestDF37RotateWaitsForQuiet	2.46	1	20261204T211851Z-4e52db67daef		
+pass	TestDF37RunnerContinuesBacklog	1.83	1	20261204T211851Z-4e52db67daef		
+pass	TestDF37SealedPackKeyFNV	0.00	1	20261204T211851Z-4e52db67daef		
+pass	TestF14RemoteCollectLostStub	3.33	1	20261204T211851Z-4e52db67daef		
+pass	TestF8RemoteCollectFailsClosed	4.61	1	20261204T211851Z-4e52db67daef		
+pass	TestP1C_BatchFailureLeavesAcknowledgedDataAndNoPartialState	0.16	1	20261204T211851Z-4e52db67daef		
+pass	TestP1C_BundleExportRefusesCorruptChunk	0.17	1	20261204T211851Z-4e52db67daef		
+pass	TestP1C_CLIReadersAgainstALiveServer	0.35	1	20261204T211851Z-4e52db67daef		
+pass	TestP1C_CrashMatrix_Segments	19.02	1	20261204T211851Z-4e52db67daef		
+pass	TestP1C_CrashStateModel	10.00	1	20261204T211851Z-4e52db67daef		
+pass	TestP1C_DuplicateContentWrittenOnce	0.06	1	20261204T211851Z-4e52db67daef		
+pass	TestP1C_FailedBatchFailsEveryMemberAndOnlyThem	0.03	1	20261204T211851Z-4e52db67daef		
+pass	TestP1C_FormatRaiseIsRaceFreeAgainstReaders	0.24	1	20261204T211851Z-4e52db67daef		
+pass	TestP1C_Format_FirstSmallWriteRaisesLevelPolicyOffDoesNot	0.03	1	20261204T211851Z-4e52db67daef		
+pass	TestP1C_GCAndRepackReclaimDeadRecordsAndKeepLiveOnes	0.23	1	20261204T211851Z-4e52db67daef		
+pass	TestP1C_GroupCommitSharesOneWriteAndFsync	0.09	1	20261204T211851Z-4e52db67daef		
+pass	TestP1C_HardCapRollsBeforeWriting	0.08	1	20261204T211851Z-4e52db67daef		
+pass	TestP1C_LargeManifestStaysAFile	0.06	1	20261204T211851Z-4e52db67daef		
+pass	TestP1C_MaintenanceRefusesCorruptLiveRecord	0.22	1	20261204T211851Z-4e52db67daef		
+pass	TestP1C_MultipartCopyAndBundleRoundTripThroughSegments	0.04	1	20261204T211851Z-4e52db67daef		
+pass	TestP1C_OldStoreAndPolicyChangesCoexist	0.15	1	20261204T211851Z-4e52db67daef		
+pass	TestP1C_ReadersNeverSeeMissingOffsetsAcrossSeal	2.00	1	20261204T211851Z-4e52db67daef		
+pass	TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords	0.38	1	20261204T211851Z-4e52db67daef		
+pass	TestP1C_RecoveryDropsUnusedAndBadSegments	0.02	1	20261204T211851Z-4e52db67daef		
+skip	TestP1C_RecoveryLatency	0.00	1	20261204T211851Z-4e52db67daef		set ZEROS3_P1C_BENCH=1
+pass	TestP1C_RolloverSealsIntoVerifiablePacks	0.26	1	20261204T211851Z-4e52db67daef		
+pass	TestP1C_SharedOpenerNeverDisturbsALiveWriter	0.47	1	20261204T211851Z-4e52db67daef		
+pass	TestP1C_SharedReaderSurvivesSealByOwner	0.08	1	20261204T211851Z-4e52db67daef		
+pass	TestP1C_SmallPutUsesSegmentAndSurvivesRestart	0.06	1	20261204T211851Z-4e52db67daef		
+skip	TestP1C_StoreLayerPutThroughput	0.00	1	20261204T211851Z-4e52db67daef		set ZEROS3_P1C_BENCH=1
+pass	TestP1C_TierMoveAllSealsAndSkipsOpenSegments	0.10	1	20261204T211851Z-4e52db67daef		
+pass	TestP1C_TierMoveCarriesInlineManifests	0.30	1	20261204T211851Z-4e52db67daef		
