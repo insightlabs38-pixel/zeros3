@@ -1,0 +1,43 @@
+FuzzXDeltaEnvelope seed comparison (L-03, L-08). 45 s per leg, -fuzzminimizetime 1x, 4 workers, 4 vCPU. Every leg
+used its own empty fuzz cache and read no on-disk corpus; crashers stayed in scratch. Engines: prefix = zeros3.go
+before the L-03 fix (sha256 ee47a34d...), fixed = fba99663..., fixedmutant = fixed with the residual-copy (tag 3) base
+bound removed (scratch only). Seeds: old = authority test file at c8645c2^ (one 60 KB seed), new = HEAD (P5 classic +
+DF25 residual + Q1 DF29 LZRC seeds).
+
+A. Unguided (binaries from go test -c, no coverage instrumentation; ~200k execs/s). Script: fuzz/unguided_legs.sh
+  prefix-oldseeds	rep1	rc=0	46.3s	execs: 9155761	none	crashers=0
+  prefix-newseeds	rep1	rc=1	15.3s	execs: 2707093	zeros3_authority_test.go:2169: accepted op outside its base	crashers=1
+  prefix-oldseeds	rep2	rc=0	45.1s	execs: 9356897	none	crashers=0
+  prefix-newseeds	rep2	rc=1	6.9s	execs: 1420752	zeros3_authority_test.go:2169: accepted op outside its base	crashers=1
+  prefix-oldseeds	rep3	rc=0	45.1s	execs: 9561306	none	crashers=0
+  prefix-newseeds	rep3	rc=1	3.2s	execs: 699674	zeros3_authority_test.go:2169: accepted op outside its base	crashers=1
+  mutant-oldseeds	rep1	rc=0	46.8s	execs: 9573815	none	crashers=0
+  mutant-newseeds	rep1	rc=1	2.6s	execs: n/a	zeros3_authority_test.go:2169: accepted op outside its base	crashers=1
+  mutant-oldseeds	rep2	rc=0	45.1s	execs: 9493405	none	crashers=0
+  mutant-newseeds	rep2	rc=1	4.5s	execs: 706689	zeros3_authority_test.go:2169: accepted op outside its base	crashers=1
+  fixed-oldseeds	rep1	rc=0	45.1s	execs: 9577056	none	crashers=0
+  fixed-newseeds	rep1	rc=0	45.1s	execs: 10745502	none	crashers=0
+  mutant-* legs ran on the pre-fix engine, so their failures cannot be told apart from L-03.
+  fixed-engine mutant (fmut-* binaries, fuzz/unguided_mutant_legs.sh):
+  fixedmutant-oldseeds	rep1	rc=0	45.1s	execs: 9282967	none	crashers=0
+  fixedmutant-newseeds	rep1	rc=0	45.1s	execs: 9857490	none	crashers=0
+  fixedmutant-oldseeds	rep2	rc=0	45.1s	execs: 8740128	none	crashers=0
+  fixedmutant-newseeds	rep2	rc=0	45.1s	execs: 9774804	none	crashers=0
+
+B. Coverage-guided (go test -fuzz, as qualification lanes run it; ~8k execs/s). Script: fuzz/guided_legs.sh
+  prefix-old	rc=0	124.5s (incl. instrumented build)	execs: 406661	new interesting: 137	none	crashers=0	cachefiles=137
+  prefix-new	rc=0	104.8s (incl. instrumented build)	execs: 369173	new interesting: 360	none	crashers=0	cachefiles=360
+  fixed-old	rc=0	103.4s (incl. instrumented build)	execs: 402946	new interesting: 130	none	crashers=0	cachefiles=130
+  fixed-new	rc=0	103.5s (incl. instrumented build)	execs: 379118	new interesting: 341	none	crashers=0	cachefiles=341
+  fixedmutant-old	rc=0	103.6s (incl. instrumented build)	execs: 400767	new interesting: 168	none	crashers=0	cachefiles=168
+  fixedmutant-new	rc=0	102.4s (incl. instrumented build)	execs: 349056	new interesting: 329	none	crashers=0	cachefiles=329
+
+Reading:
+- The L-03 defect was found only through the new seeds (prefix-newseeds failed in all 3 unguided reps at 3-15 s;
+  old seeds: 0 of 5 legs, ~9.4 M execs each). Guided 45 s windows did not find it with either seed set: they run ~25x
+  fewer execs. The regression test zeros3_q1_xdheader_test.go and the committed seed cover it deterministically.
+- New seeds raise coverage-guided discovery 2.0-2.6x (new interesting inputs: 360/341/329 vs 137/130/168) at a
+  6-13 % lower exec rate, consistent with mutating the residual and LZRC frames the seeds add (F11-006 intent).
+- Not met: the residual-copy bound mutant survives every 45 s leg and the 56 XDelta/LZRC/DF22/23/29 deterministic
+  tests. The bound is defended only by FuzzXDeltaEnvelope's oracle; a targeted unit test with an out-of-range
+  residual copy is handed off (IDEAS.md). It is a test gap, not an engine defect: the fixed engine keeps the bound.
