@@ -1,0 +1,3 @@
+bench	baseline	variant	pairs	base_ns	candidate_ns	paired_pct	faster_pairs	base_B	candidate_B	base_allocs	candidate_allocs
+BenchmarkMA31Containers/engine.zst	stock	zsunit	5	405838510.0	403604396.0	4.48	2	105815312.0	105220816.0	325239.0	325209.0
+BenchmarkMA31Containers/source.zst	stock	zsunit	5	1071986467.0	783024322.0	-4.99	3	169946184.0	169110256.0	432793.0	432753.0

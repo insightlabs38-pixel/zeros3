@@ -1,0 +1,130 @@
+
+# pair-elf-elf-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31ELF/git.elfMem-4         	   74284	      1016 ns/op	    3456 B/op	       3 allocs/op
+BenchmarkMA31ELF/git.elfFile-4        	   53907	      1427 ns/op	    3456 B/op	       3 allocs/op
+BenchmarkMA31ELF/zstd.elfMem-4        	   78798	       886.0 ns/op	    2624 B/op	       3 allocs/op
+BenchmarkMA31ELF/zstd.elfFile-4       	   51786	      1419 ns/op	    2624 B/op	       3 allocs/op
+BenchmarkMA31ELF/wideMem-4            	    1060	     71331 ns/op	  143424 B/op	       3 allocs/op
+BenchmarkMA31ELF/wideFile-4           	     802	    104809 ns/op	  143424 B/op	       3 allocs/op
+PASS
+
+# pair-elf-elf-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31ELF/git.elfMem-4         	   74587	      1002 ns/op	    3456 B/op	       3 allocs/op
+BenchmarkMA31ELF/git.elfFile-4        	   59066	      1358 ns/op	    3456 B/op	       3 allocs/op
+BenchmarkMA31ELF/zstd.elfMem-4        	   78946	       897.5 ns/op	    2624 B/op	       3 allocs/op
+BenchmarkMA31ELF/zstd.elfFile-4       	   55617	      1312 ns/op	    2624 B/op	       3 allocs/op
+BenchmarkMA31ELF/wideMem-4            	    1106	     66535 ns/op	  143424 B/op	       3 allocs/op
+BenchmarkMA31ELF/wideFile-4           	     766	    109368 ns/op	  143424 B/op	       3 allocs/op
+PASS
+
+# pair-elf-elf-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31ELF/git.elfMem-4         	   86382	       875.2 ns/op	    3456 B/op	       3 allocs/op
+BenchmarkMA31ELF/git.elfFile-4        	   63004	      1304 ns/op	    3456 B/op	       3 allocs/op
+BenchmarkMA31ELF/zstd.elfMem-4        	   86353	       989.8 ns/op	    2624 B/op	       3 allocs/op
+BenchmarkMA31ELF/zstd.elfFile-4       	   50342	      1420 ns/op	    2624 B/op	       3 allocs/op
+BenchmarkMA31ELF/wideMem-4            	     993	     78656 ns/op	  143424 B/op	       3 allocs/op
+BenchmarkMA31ELF/wideFile-4           	     730	    141084 ns/op	  143424 B/op	       3 allocs/op
+PASS
+
+# pair-elf-elf-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31ELF/git.elfMem-4         	   85812	       821.4 ns/op	    3456 B/op	       3 allocs/op
+BenchmarkMA31ELF/git.elfFile-4        	   61840	      1338 ns/op	    3456 B/op	       3 allocs/op
+BenchmarkMA31ELF/zstd.elfMem-4        	   84076	       902.8 ns/op	    2624 B/op	       3 allocs/op
+BenchmarkMA31ELF/zstd.elfFile-4       	   51159	      1505 ns/op	    2624 B/op	       3 allocs/op
+BenchmarkMA31ELF/wideMem-4            	    1207	     70682 ns/op	  143424 B/op	       3 allocs/op
+BenchmarkMA31ELF/wideFile-4           	     741	     96510 ns/op	  143424 B/op	       3 allocs/op
+PASS
+
+# pair-elf-elf-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31ELF/git.elfMem-4         	   71630	      1022 ns/op	    3456 B/op	       3 allocs/op
+BenchmarkMA31ELF/git.elfFile-4        	   59133	      1452 ns/op	    3456 B/op	       3 allocs/op
+BenchmarkMA31ELF/zstd.elfMem-4        	   80150	       989.0 ns/op	    2624 B/op	       3 allocs/op
+BenchmarkMA31ELF/zstd.elfFile-4       	   65150	      1363 ns/op	    2624 B/op	       3 allocs/op
+BenchmarkMA31ELF/wideMem-4            	     966	     74076 ns/op	  143424 B/op	       3 allocs/op
+BenchmarkMA31ELF/wideFile-4           	     612	    108057 ns/op	  143424 B/op	       3 allocs/op
+PASS
+
+# pair-elf-stock-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31ELF/git.elfMem-4         	   39936	      1714 ns/op	    3328 B/op	      42 allocs/op
+BenchmarkMA31ELF/git.elfFile-4        	    8637	     10340 ns/op	    3328 B/op	      42 allocs/op
+BenchmarkMA31ELF/zstd.elfMem-4        	   40039	      1797 ns/op	    2560 B/op	      33 allocs/op
+BenchmarkMA31ELF/zstd.elfFile-4       	   10000	      7915 ns/op	    2560 B/op	      33 allocs/op
+BenchmarkMA31ELF/wideMem-4            	     242	    333156 ns/op	  663682 B/op	    8195 allocs/op
+BenchmarkMA31ELF/wideFile-4           	      44	   1752208 ns/op	  663680 B/op	    8195 allocs/op
+PASS
+
+# pair-elf-stock-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31ELF/git.elfMem-4         	   58236	      1342 ns/op	    3328 B/op	      42 allocs/op
+BenchmarkMA31ELF/git.elfFile-4        	    9884	      8050 ns/op	    3328 B/op	      42 allocs/op
+BenchmarkMA31ELF/zstd.elfMem-4        	   62272	      1241 ns/op	    2560 B/op	      33 allocs/op
+BenchmarkMA31ELF/zstd.elfFile-4       	   10000	     11636 ns/op	    2560 B/op	      33 allocs/op
+BenchmarkMA31ELF/wideMem-4            	      22	   5726368 ns/op	  663680 B/op	    8195 allocs/op
+BenchmarkMA31ELF/wideFile-4           	      42	   2075086 ns/op	  663682 B/op	    8195 allocs/op
+PASS
+
+# pair-elf-stock-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31ELF/git.elfMem-4         	   44098	      1655 ns/op	    3328 B/op	      42 allocs/op
+BenchmarkMA31ELF/git.elfFile-4        	    9074	      8528 ns/op	    3328 B/op	      42 allocs/op
+BenchmarkMA31ELF/zstd.elfMem-4        	   34989	      2126 ns/op	    2560 B/op	      33 allocs/op
+BenchmarkMA31ELF/zstd.elfFile-4       	   10000	      7673 ns/op	    2560 B/op	      33 allocs/op
+BenchmarkMA31ELF/wideMem-4            	     234	    331156 ns/op	  663687 B/op	    8195 allocs/op
+BenchmarkMA31ELF/wideFile-4           	      40	   1690629 ns/op	  663688 B/op	    8195 allocs/op
+PASS
+
+# pair-elf-stock-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31ELF/git.elfMem-4         	   60801	      1249 ns/op	    3328 B/op	      42 allocs/op
+BenchmarkMA31ELF/git.elfFile-4        	    9988	      8927 ns/op	    3328 B/op	      42 allocs/op
+BenchmarkMA31ELF/zstd.elfMem-4        	   53018	      1465 ns/op	    2560 B/op	      33 allocs/op
+BenchmarkMA31ELF/zstd.elfFile-4       	   10000	      8299 ns/op	    2560 B/op	      33 allocs/op
+BenchmarkMA31ELF/wideMem-4            	      48	   1803453 ns/op	  663680 B/op	    8195 allocs/op
+BenchmarkMA31ELF/wideFile-4           	      16	   6808808 ns/op	  663680 B/op	    8195 allocs/op
+PASS
+
+# pair-elf-stock-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31ELF/git.elfMem-4         	   39374	      1714 ns/op	    3328 B/op	      42 allocs/op
+BenchmarkMA31ELF/git.elfFile-4        	    7741	      9179 ns/op	    3328 B/op	      42 allocs/op
+BenchmarkMA31ELF/zstd.elfMem-4        	   39669	      1732 ns/op	    2560 B/op	      33 allocs/op
+BenchmarkMA31ELF/zstd.elfFile-4       	   10000	      6938 ns/op	    2560 B/op	      33 allocs/op
+BenchmarkMA31ELF/wideMem-4            	     210	    411071 ns/op	  663682 B/op	    8195 allocs/op
+BenchmarkMA31ELF/wideFile-4           	      48	   1973048 ns/op	  663684 B/op	    8195 allocs/op
+PASS

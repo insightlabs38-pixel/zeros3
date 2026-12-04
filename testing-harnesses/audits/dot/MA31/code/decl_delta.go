@@ -70,7 +70,30 @@ func read(path string) map[string]item {
 	}
 	return result
 }
+func inventory(path string) {
+	m := read(path)
+	keys := make([]string, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
+	}
+	sort.Slice(keys, func(i, j int) bool {
+		a, b := m[keys[i]].line, m[keys[j]].line
+		if a != b {
+			return a < b
+		}
+		return keys[i] < keys[j]
+	})
+	fmt.Println("start\tend\tsymbol\tsha256")
+	for _, k := range keys {
+		x := m[k]
+		fmt.Printf("%d\t%d\t%s\t%x\n", x.line, x.end, k, x.sum)
+	}
+}
 func main() {
+	if len(os.Args) == 2 {
+		inventory(os.Args[1])
+		return
+	}
 	if len(os.Args) != 3 {
 		panic("old.go new.go")
 	}

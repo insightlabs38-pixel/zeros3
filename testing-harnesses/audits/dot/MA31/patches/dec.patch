@@ -1,0 +1,65 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -60953,7 +60953,6 @@
+ 	root    string
+ 	rootSHA [32]byte
+ 	nodes   map[string][32]byte // every section record of the representation
+-	sha     map[string][32]byte
+ }
+ 
+ func newMerkleDec(c *repCall) (*merkleDec, error) {
+@@ -60969,7 +60968,7 @@
+ 	if n <= 0 || l > 64 || uint64(len(r)-1-n) != l || len(c.Rep.Members) < 1 || c.Rep.Members[0].Role != repStored {
+ 		return nil, repCorrupt("Merkle recipe")
+ 	}
+-	s := &merkleDec{c: c, h: h, root: string(r[1+n:]), rootSHA: c.Rep.Members[0].SHA, sha: map[string][32]byte{}, nodes: map[string][32]byte{}}
++	s := &merkleDec{c: c, h: h, root: string(r[1+n:]), rootSHA: c.Rep.Members[0].SHA, nodes: map[string][32]byte{}}
+ 	// the representation's own sections are the whole native map: no global state
+ 	for _, x := range c.Rep.Indexes {
+ 		if x.KeyWidth != int(l) {
+@@ -60990,7 +60989,7 @@
+ 	return s, nil
+ }
+ 
+-func (s *merkleDec) get(id string) ([]byte, []string, error) {
++func (s *merkleDec) component(id string) ([32]byte, bool) {
+ 	var sum [32]byte
+ 	if t, ok := s.nodes[id]; ok {
+ 		sum = t
+@@ -60999,6 +60998,14 @@
+ 	} else if s.h.name == "sha256" && len(id) == 32 { // the native identity is the component identity
+ 		copy(sum[:], id)
+ 	} else {
++		return sum, false
++	}
++	return sum, true
++}
++
++func (s *merkleDec) get(id string) ([]byte, []string, error) {
++	sum, ok := s.component(id)
++	if !ok {
+ 		return nil, nil, fmt.Errorf("%w: native node %x", errRepMissing, id[:min(len(id), 6)])
+ 	}
+ 	p, err := s.c.getAny(sum)
+@@ -61012,7 +61019,6 @@
+ 	if err != nil {
+ 		return nil, nil, err
+ 	}
+-	s.sha[id] = sum
+ 	return p, kids, nil
+ }
+ 
+@@ -61036,7 +61042,12 @@
+ 	if err != nil {
+ 		return err
+ 	}
+-	return merkleWalk(s, s.root, func(id string, _ []byte) error { emit(s.sha[id]); return nil })
++	return merkleWalk(s, s.root, func(id string, _ []byte) error {
++		// get has validated this same identity against the immutable request map.
++		sum, _ := s.component(id)
++		emit(sum)
++		return nil
++	})
+ }
+ 
+ // ---- analysis

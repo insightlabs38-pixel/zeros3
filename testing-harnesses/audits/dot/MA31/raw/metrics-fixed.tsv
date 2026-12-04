@@ -1,0 +1,10 @@
+bench	baseline	variant	pairs	base_ns	candidate_ns	paired_pct	faster_pairs	base_B	candidate_B	base_allocs	candidate_allocs
+BenchmarkMA31Merkle/smallSHA3/BuildProof	stock	fixed	5	10275363.0	10133613.0	0.26	2	7264152.0	7264104.0	57229.0	57227.0
+BenchmarkMA31Merkle/smallSHA3/Reach	stock	fixed	5	2759310.0	2673674.0	2.09	2	2224159.0	2224128.0	17123.0	17122.0
+BenchmarkMA31Merkle/smallSHA3/Reconstruct	stock	fixed	5	2870583.0	2567278.0	-4.97	3	1545280.0	1545243.0	17082.0	17081.0
+BenchmarkMA31Merkle/treeSHA1/BuildProof	stock	fixed	5	18624838.0	17821891.0	2.64	2	9801242.0	9855044.0	57383.0	54082.0
+BenchmarkMA31Merkle/treeSHA1/Reach	stock	fixed	5	596704.0	562407.0	-5.75	3	747029.0	747078.0	71.0	71.0
+BenchmarkMA31Merkle/treeSHA1/Reconstruct	stock	fixed	5	6373127.0	6799551.0	7.51	0	2774470.0	2807593.0	23518.0	20216.0
+BenchmarkMA31Merkle/treeSHA3/BuildProof	stock	fixed	5	13233504.0	14573905.0	8.98	1	9836666.0	9850026.0	67541.0	67539.0
+BenchmarkMA31Merkle/treeSHA3/Reach	stock	fixed	5	3264062.0	3548176.0	17.87	2	2718621.0	2718594.0	20213.0	20212.0
+BenchmarkMA31Merkle/treeSHA3/Reconstruct	stock	fixed	5	3095810.0	3851451.0	8.05	2	2040790.0	2040982.0	20173.0	20172.0

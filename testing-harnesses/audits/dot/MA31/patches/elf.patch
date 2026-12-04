@@ -1,0 +1,51 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -62539,22 +62539,33 @@
+ 	}
+ 	edges := make([]int64, 0, 2+2*int(count))
+ 	edges = append(edges, 0, size)
+-	for i := range int64(count) {
+-		var entry [headerSize]byte
+-		if err := repReadFullAt(src, entry[:], int64(table)+i*headerSize); err != nil {
+-			return nil, err
+-		}
+-		kind := order.Uint32(entry[4:8])
+-		if kind == 0 || kind == 8 { // SHT_NULL and SHT_NOBITS occupy no file bytes.
+-			continue
+-		}
+-		start, length := order.Uint64(entry[24:32]), order.Uint64(entry[32:40])
+-		if start > uint64(size) || length > uint64(size)-start {
+-			return nil, errRepUnsupported
+-		}
+-		if length > 0 {
+-			edges = append(edges, int64(start), int64(start+length))
++	const batch = 64
++	stripe := make([]byte, min(batch, int(count))*headerSize)
++	for i := int64(0); i < int64(count); {
++		n := min(int64(batch), int64(count)-i)
++		raw := stripe[:n*headerSize]
++		offset := int64(table) + i*headerSize
++		whole := repReadFullAt(src, raw, offset) == nil
++		for j := int64(0); j < n; j++ {
++			entry := raw[j*headerSize : (j+1)*headerSize]
++			if !whole { // retain the reference path and its first error in this stripe
++				if err := repReadFullAt(src, entry, offset+j*headerSize); err != nil {
++					return nil, err
++				}
++			}
++			kind := order.Uint32(entry[4:8])
++			if kind == 0 || kind == 8 { // SHT_NULL and SHT_NOBITS occupy no file bytes.
++				continue
++			}
++			start, length := order.Uint64(entry[24:32]), order.Uint64(entry[32:40])
++			if start > uint64(size) || length > uint64(size)-start {
++				return nil, errRepUnsupported
++			}
++			if length > 0 {
++				edges = append(edges, int64(start), int64(start+length))
++			}
+ 		}
++		i += n
+ 	}
+ 	slices.Sort(edges)
+ 	return slices.Compact(edges), nil

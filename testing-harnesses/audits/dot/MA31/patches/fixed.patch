@@ -1,0 +1,97 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -60952,7 +60952,9 @@
+ 	h       merkleHash
+ 	root    string
+ 	rootSHA [32]byte
+-	nodes   map[string][32]byte // every section record of the representation
++	nodes   map[string][32]byte // fallback for previously accepted uncommon widths
++	fixed   map[[32]byte][32]byte
++	width   int
+ 	sha     map[string][32]byte
+ }
+ 
+@@ -60969,18 +60971,35 @@
+ 	if n <= 0 || l > 64 || uint64(len(r)-1-n) != l || len(c.Rep.Members) < 1 || c.Rep.Members[0].Role != repStored {
+ 		return nil, repCorrupt("Merkle recipe")
+ 	}
+-	s := &merkleDec{c: c, h: h, root: string(r[1+n:]), rootSHA: c.Rep.Members[0].SHA, sha: map[string][32]byte{}, nodes: map[string][32]byte{}}
++	s := &merkleDec{c: c, h: h, root: string(r[1+n:]), rootSHA: c.Rep.Members[0].SHA, sha: map[string][32]byte{}, width: int(l)}
++	if len(c.Rep.Indexes) != 0 {
++		switch s.width {
++		case 16, 32:
++			s.fixed = make(map[[32]byte][32]byte)
++		default:
++			s.nodes = make(map[string][32]byte)
++		}
++	}
+ 	// the representation's own sections are the whole native map: no global state
+ 	for _, x := range c.Rep.Indexes {
+ 		if x.KeyWidth != int(l) {
+ 			return nil, repCorrupt("Merkle section key width %d, root identity %d", x.KeyWidth, l)
+ 		}
+ 		err := repScanIndex(c.env.Src, x, func(k []byte, t [32]byte) error {
+-			id := string(k)
+-			if prev, dup := s.nodes[id]; dup && prev != t {
+-				return fmt.Errorf("%w: node %x", errRepAmbiguous, k[:min(len(k), 6)])
++			if s.fixed != nil {
++				var id [32]byte
++				copy(id[:], k)
++				if prev, dup := s.fixed[id]; dup && prev != t {
++					return fmt.Errorf("%w: node %x", errRepAmbiguous, k[:min(len(k), 6)])
++				}
++				s.fixed[id] = t
++			} else {
++				id := string(k)
++				if prev, dup := s.nodes[id]; dup && prev != t {
++					return fmt.Errorf("%w: node %x", errRepAmbiguous, k[:min(len(k), 6)])
++				}
++				s.nodes[id] = t
+ 			}
+-			s.nodes[id] = t
+ 			return nil
+ 		})
+ 		if err != nil {
+@@ -60990,9 +61009,23 @@
+ 	return s, nil
+ }
+ 
++func (s *merkleDec) indexedNode(id string) ([32]byte, bool) {
++	if s.fixed != nil {
++		if len(id) != s.width {
++			return [32]byte{}, false
++		}
++		var key [32]byte
++		copy(key[:], id)
++		v, ok := s.fixed[key]
++		return v, ok
++	}
++	v, ok := s.nodes[id]
++	return v, ok
++}
++
+ func (s *merkleDec) get(id string) ([]byte, []string, error) {
+ 	var sum [32]byte
+-	if t, ok := s.nodes[id]; ok {
++	if t, ok := s.indexedNode(id); ok {
+ 		sum = t
+ 	} else if id == s.root {
+ 		sum = s.rootSHA
+@@ -61021,11 +61054,15 @@
+ 	if err != nil {
+ 		return err
+ 	}
+-	if len(s.nodes) > 1 { // the sections name every node: read them in physical order
+-		ids := make([][32]byte, 0, len(s.nodes))
++	n := len(s.nodes) + len(s.fixed)
++	if n > 1 { // the sections name every node: read them in physical order
++		ids := make([][32]byte, 0, n)
+ 		for _, sum := range s.nodes {
+ 			ids = append(ids, sum)
+ 		}
++		for _, sum := range s.fixed {
++			ids = append(ids, sum)
++		}
+ 		c.prefetchSet(ids)
+ 	}
+ 	return merkleSnapshot(s, s.root, c.W)

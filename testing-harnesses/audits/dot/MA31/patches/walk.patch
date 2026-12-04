@@ -1,0 +1,24 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -60923,7 +60923,9 @@
+ 			return err
+ 		}
+ 		for i := len(kids) - 1; i >= 0; i-- {
+-			stack = append(stack, kids[i])
++			if kids[i] != "" {
++				stack = append(stack, kids[i])
++			}
+ 		}
+ 	}
+ 	return nil
+@@ -61193,7 +61195,9 @@
+ 			seen[id] = true
+ 			fresh = append(fresh, m.byID[id])
+ 			for i := len(kids) - 1; i >= 0; i-- {
+-				stack = append(stack, kids[i])
++				if kids[i] != "" {
++					stack = append(stack, kids[i])
++				}
+ 			}
+ 		}
+ 	}

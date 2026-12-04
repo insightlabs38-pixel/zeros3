@@ -1,0 +1,90 @@
+
+# pair-zsunit-stock-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31Containers/source.zst-4         	       1	1307304323 ns/op	   0.99 MB/s	169947048 B/op	  432801 allocs/op
+BenchmarkMA31Containers/engine.zst-4         	       1	 420326061 ns/op	   3.49 MB/s	105815312 B/op	  325237 allocs/op
+PASS
+
+# pair-zsunit-stock-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31Containers/source.zst-4         	       1	1178219958 ns/op	   1.10 MB/s	169946184 B/op	  432793 allocs/op
+BenchmarkMA31Containers/engine.zst-4         	       1	 359333402 ns/op	   4.08 MB/s	105815776 B/op	  325241 allocs/op
+PASS
+
+# pair-zsunit-stock-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31Containers/source.zst-4         	       1	 751920003 ns/op	   1.72 MB/s	169945352 B/op	  432786 allocs/op
+BenchmarkMA31Containers/engine.zst-4         	       1	 719361271 ns/op	   2.04 MB/s	105815296 B/op	  325239 allocs/op
+PASS
+
+# pair-zsunit-stock-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31Containers/source.zst-4         	       1	 755389449 ns/op	   1.71 MB/s	169947472 B/op	  432803 allocs/op
+BenchmarkMA31Containers/engine.zst-4         	       1	 386302885 ns/op	   3.79 MB/s	105814832 B/op	  325236 allocs/op
+PASS
+
+# pair-zsunit-stock-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31Containers/source.zst-4         	       1	1071986467 ns/op	   1.21 MB/s	169945472 B/op	  432785 allocs/op
+BenchmarkMA31Containers/engine.zst-4         	       1	 405838510 ns/op	   3.61 MB/s	105815728 B/op	  325243 allocs/op
+PASS
+
+# pair-zsunit-zsunit-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31Containers/source.zst-4         	       1	1242016033 ns/op	   1.04 MB/s	169111544 B/op	  432766 allocs/op
+BenchmarkMA31Containers/engine.zst-4         	       1	 416695941 ns/op	   3.52 MB/s	105219920 B/op	  325199 allocs/op
+PASS
+
+# pair-zsunit-zsunit-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31Containers/source.zst-4         	       1	 783024322 ns/op	   1.65 MB/s	169110112 B/op	  432751 allocs/op
+BenchmarkMA31Containers/engine.zst-4         	       1	 399747892 ns/op	   3.67 MB/s	105219568 B/op	  325200 allocs/op
+PASS
+
+# pair-zsunit-zsunit-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31Containers/source.zst-4         	       1	 781153039 ns/op	   1.66 MB/s	169110072 B/op	  432752 allocs/op
+BenchmarkMA31Containers/engine.zst-4         	       1	 391071321 ns/op	   3.75 MB/s	105225672 B/op	  325209 allocs/op
+PASS
+
+# pair-zsunit-zsunit-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31Containers/source.zst-4         	       1	1080438839 ns/op	   1.20 MB/s	169110256 B/op	  432753 allocs/op
+BenchmarkMA31Containers/engine.zst-4         	       1	 403604396 ns/op	   3.63 MB/s	105226088 B/op	  325210 allocs/op
+PASS
+
+# pair-zsunit-zsunit-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31Containers/source.zst-4         	       1	 765768716 ns/op	   1.69 MB/s	169116488 B/op	  432766 allocs/op
+BenchmarkMA31Containers/engine.zst-4         	       1	 728136853 ns/op	   2.01 MB/s	105220816 B/op	  325210 allocs/op
+PASS

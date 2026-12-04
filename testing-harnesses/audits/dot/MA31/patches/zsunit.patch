@@ -1,0 +1,21 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -62299,11 +62299,17 @@
+ 		return nil, err
+ 	}
+ 	var packedUnits int64
++	var unit []byte
+ 	for i, n := range result.UnitSizes {
+ 		if n > 1<<20 {
+ 			return nil, fmt.Errorf("%w: zstd unit length", errRepLimit)
+ 		}
+-		data := make([]byte, n)
++		if cap(unit) < int(n) {
++			unit = make([]byte, n)
++		}
++		// Unit copies inline bytes into metadata and stages any other bytes
++		// synchronously, like the production CDC view passed to putChunk.
++		data := unit[:n]
+ 		if _, err := io.ReadFull(units, data); err != nil {
+ 			return nil, err
+ 		}

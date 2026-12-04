@@ -12,7 +12,9 @@ if [[ $mode == compile ]]; then
   src="$root/zeros3.go"
   if [[ $v != stock ]]; then
    src="$root/variants/$v.go"
-   python3 code/variants.py zeros3.go "$v" > "$src"
+   features=$v
+   if [[ $v = selected ]]; then features=${MA31_SELECTION:?exact selected feature list}; fi
+   python3 code/variants.py zeros3.go "$features" > "$src"
    gofmt -w "$src"
    diff -u --label a/zeros3.go --label b/zeros3.go zeros3.go "$src" > "patches/$v.patch" || [[ $? == 1 ]]
    clean=$(mktemp -d "$root/variants/recheck.XXXXXX")
@@ -40,7 +42,8 @@ elif [[ $mode == stock ]]; then
 elif [[ $mode == screen ]]; then
  for v in "$@"; do
   case $v in
-   scan|preorder|ahead|scratch) regex='^BenchmarkMA31Merkle$/^(treeSHA1|treeSHA3|smallSHA3|wideSHA3)$/^(ScanMem|ScanFile|BuildProof)$';;
+   scan|scandirect|preorder|ahead) regex='^BenchmarkMA31Merkle$/^(treeSHA1|treeSHA3|smallSHA3|wideSHA3)$/^(ScanMem|ScanFile|BuildProof)$';;
+   scratch) regex='^BenchmarkMA31Merkle$/^(treeSHA1|treeSHA3|smallSHA3)$/^BuildProof$';;
    dec|walk|fixed) regex='^BenchmarkMA31Merkle$/^(treeSHA1|treeSHA3|smallSHA3)$/^(Reconstruct|Reach|BuildProof)$';;
    elf) regex='^BenchmarkMA31ELF$';;
    tarhash) regex='^BenchmarkMA31Containers$/^Tar$';;

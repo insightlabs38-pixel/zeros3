@@ -1,0 +1,10 @@
+bench	baseline	variant	pairs	base_ns	candidate_ns	paired_pct	faster_pairs	base_B	candidate_B	base_allocs	candidate_allocs
+BenchmarkMA31Merkle/smallSHA3/BuildProof	stock	walk	5	10395869.0	9292665.0	-1.99	3	7264158.0	7264136.0	57229.0	57229.0
+BenchmarkMA31Merkle/smallSHA3/Reach	stock	walk	5	2544254.0	2980957.0	19.52	2	2224159.0	2224159.0	17123.0	17123.0
+BenchmarkMA31Merkle/smallSHA3/Reconstruct	stock	walk	5	2272562.0	2736624.0	7.9	1	1545277.0	1545286.0	17082.0	17082.0
+BenchmarkMA31Merkle/treeSHA1/BuildProof	stock	walk	5	16337010.0	18174626.0	2.97	1	9802388.0	9801379.0	57385.0	57384.0
+BenchmarkMA31Merkle/treeSHA1/Reach	stock	walk	5	555991.0	530335.0	-2.22	3	746958.0	747492.0	71.0	71.0
+BenchmarkMA31Merkle/treeSHA1/Reconstruct	stock	walk	5	5802356.0	6259608.0	11.42	1	2774465.0	2774465.0	23518.0	23518.0
+BenchmarkMA31Merkle/treeSHA3/BuildProof	stock	walk	5	12096380.0	12013922.0	-0.6	3	9836561.0	9847505.0	67540.0	67541.0
+BenchmarkMA31Merkle/treeSHA3/Reach	stock	walk	5	3476089.0	2872419.0	-0.73	3	2722820.0	2723217.0	20213.0	20213.0
+BenchmarkMA31Merkle/treeSHA3/Reconstruct	stock	walk	5	2940992.0	3128339.0	2.71	2	2040762.0	2040768.0	20173.0	20173.0

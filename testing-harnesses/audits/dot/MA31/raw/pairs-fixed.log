@@ -1,0 +1,160 @@
+
+# pair-fixed-fixed-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31Merkle/treeSHA1/Reconstruct-4         	       6	  11190875 ns/op	  65.74 MB/s	 2807584 B/op	   20216 allocs/op
+BenchmarkMA31Merkle/treeSHA1/Reach-4               	     128	    600591 ns/op	1224.99 MB/s	  748912 B/op	      71 allocs/op
+BenchmarkMA31Merkle/treeSHA1/BuildProof-4          	       4	  19325171 ns/op	  38.07 MB/s	 9834350 B/op	   54081 allocs/op
+BenchmarkMA31Merkle/treeSHA3/Reconstruct-4         	      10	   7492217 ns/op	  98.20 MB/s	 2040756 B/op	   20172 allocs/op
+BenchmarkMA31Merkle/treeSHA3/Reach-4               	       9	  20219813 ns/op	  36.39 MB/s	 2718584 B/op	   20212 allocs/op
+BenchmarkMA31Merkle/treeSHA3/BuildProof-4          	       4	  16944020 ns/op	  43.42 MB/s	 9850026 B/op	   67539 allocs/op
+BenchmarkMA31Merkle/smallSHA3/Reconstruct-4        	      32	   4108000 ns/op	  81.35 MB/s	 1545426 B/op	   17081 allocs/op
+BenchmarkMA31Merkle/smallSHA3/Reach-4              	      32	   3211527 ns/op	 104.06 MB/s	 2224141 B/op	   17122 allocs/op
+BenchmarkMA31Merkle/smallSHA3/BuildProof-4         	       7	  11201698 ns/op	  29.84 MB/s	 7264152 B/op	   57228 allocs/op
+PASS
+
+# pair-fixed-fixed-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31Merkle/treeSHA1/Reconstruct-4         	      12	   6067524 ns/op	 121.26 MB/s	 2821724 B/op	   20217 allocs/op
+BenchmarkMA31Merkle/treeSHA1/Reach-4               	     142	    558948 ns/op	1316.26 MB/s	  746925 B/op	      71 allocs/op
+BenchmarkMA31Merkle/treeSHA1/BuildProof-4          	       4	  16764489 ns/op	  43.89 MB/s	 9895952 B/op	   54084 allocs/op
+BenchmarkMA31Merkle/treeSHA3/Reconstruct-4         	      22	   3186054 ns/op	 230.92 MB/s	 2040733 B/op	   20172 allocs/op
+BenchmarkMA31Merkle/treeSHA3/Reach-4               	      20	   3486910 ns/op	 210.99 MB/s	 2718600 B/op	   20212 allocs/op
+BenchmarkMA31Merkle/treeSHA3/BuildProof-4          	       5	  14573905 ns/op	  50.48 MB/s	 9837536 B/op	   67539 allocs/op
+BenchmarkMA31Merkle/smallSHA3/Reconstruct-4        	      34	   2517723 ns/op	 132.74 MB/s	 1545238 B/op	   17081 allocs/op
+BenchmarkMA31Merkle/smallSHA3/Reach-4              	      30	   2673674 ns/op	 125.00 MB/s	 2224123 B/op	   17122 allocs/op
+BenchmarkMA31Merkle/smallSHA3/BuildProof-4         	       8	   9995197 ns/op	  33.44 MB/s	 7264125 B/op	   57227 allocs/op
+PASS
+
+# pair-fixed-fixed-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31Merkle/treeSHA1/Reconstruct-4         	      12	   6435485 ns/op	 114.32 MB/s	 2807593 B/op	   20216 allocs/op
+BenchmarkMA31Merkle/treeSHA1/Reach-4               	     120	    636187 ns/op	1156.45 MB/s	  747078 B/op	      71 allocs/op
+BenchmarkMA31Merkle/treeSHA1/BuildProof-4          	       4	  17821891 ns/op	  41.28 MB/s	 9855044 B/op	   54084 allocs/op
+BenchmarkMA31Merkle/treeSHA3/Reconstruct-4         	      21	   4350049 ns/op	 169.13 MB/s	 2046207 B/op	   20172 allocs/op
+BenchmarkMA31Merkle/treeSHA3/Reach-4               	      19	   3776142 ns/op	 194.83 MB/s	 2718589 B/op	   20212 allocs/op
+BenchmarkMA31Merkle/treeSHA3/BuildProof-4          	       6	  13568787 ns/op	  54.22 MB/s	 9874818 B/op	   67540 allocs/op
+BenchmarkMA31Merkle/smallSHA3/Reconstruct-4        	      26	   2567278 ns/op	 130.18 MB/s	 1545238 B/op	   17081 allocs/op
+BenchmarkMA31Merkle/smallSHA3/Reach-4              	      28	   2637264 ns/op	 126.72 MB/s	 2224124 B/op	   17122 allocs/op
+BenchmarkMA31Merkle/smallSHA3/BuildProof-4         	       8	  10122200 ns/op	  33.02 MB/s	 7264097 B/op	   57227 allocs/op
+PASS
+
+# pair-fixed-fixed-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31Merkle/treeSHA1/Reconstruct-4         	       8	   9123579 ns/op	  80.64 MB/s	 2807584 B/op	   20216 allocs/op
+BenchmarkMA31Merkle/treeSHA1/Reach-4               	     140	    554779 ns/op	1326.15 MB/s	  746931 B/op	      71 allocs/op
+BenchmarkMA31Merkle/treeSHA1/BuildProof-4          	       4	  19309826 ns/op	  38.10 MB/s	 9834504 B/op	   54082 allocs/op
+BenchmarkMA31Merkle/treeSHA3/Reconstruct-4         	      22	   3851451 ns/op	 191.02 MB/s	 2040982 B/op	   20172 allocs/op
+BenchmarkMA31Merkle/treeSHA3/Reach-4               	      22	   3548176 ns/op	 207.35 MB/s	 2718594 B/op	   20212 allocs/op
+BenchmarkMA31Merkle/treeSHA3/BuildProof-4          	       4	  16354326 ns/op	  44.99 MB/s	 9865248 B/op	   67540 allocs/op
+BenchmarkMA31Merkle/smallSHA3/Reconstruct-4        	      44	   2709241 ns/op	 123.36 MB/s	 1545243 B/op	   17081 allocs/op
+BenchmarkMA31Merkle/smallSHA3/Reach-4              	      24	   3376130 ns/op	  98.99 MB/s	 2224157 B/op	   17122 allocs/op
+BenchmarkMA31Merkle/smallSHA3/BuildProof-4         	       7	  11369575 ns/op	  29.39 MB/s	 7264104 B/op	   57227 allocs/op
+PASS
+
+# pair-fixed-fixed-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31Merkle/treeSHA1/Reconstruct-4         	      10	   6799551 ns/op	 108.20 MB/s	 2808167 B/op	   20217 allocs/op
+BenchmarkMA31Merkle/treeSHA1/Reach-4               	     147	    562407 ns/op	1308.16 MB/s	  747466 B/op	      71 allocs/op
+BenchmarkMA31Merkle/treeSHA1/BuildProof-4          	       5	  16163925 ns/op	  45.52 MB/s	 9857310 B/op	   54082 allocs/op
+BenchmarkMA31Merkle/treeSHA3/Reconstruct-4         	      24	   2932080 ns/op	 250.92 MB/s	 2043011 B/op	   20172 allocs/op
+BenchmarkMA31Merkle/treeSHA3/Reach-4               	      25	   3118146 ns/op	 235.95 MB/s	 2721865 B/op	   20212 allocs/op
+BenchmarkMA31Merkle/treeSHA3/BuildProof-4          	       6	  14011888 ns/op	  52.51 MB/s	 9836600 B/op	   67539 allocs/op
+BenchmarkMA31Merkle/smallSHA3/Reconstruct-4        	      40	   2225748 ns/op	 150.15 MB/s	 1545244 B/op	   17081 allocs/op
+BenchmarkMA31Merkle/smallSHA3/Reach-4              	      28	   2431463 ns/op	 137.45 MB/s	 2224128 B/op	   17122 allocs/op
+BenchmarkMA31Merkle/smallSHA3/BuildProof-4         	       8	  10133613 ns/op	  32.98 MB/s	 7264097 B/op	   57227 allocs/op
+PASS
+
+# pair-fixed-stock-1.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31Merkle/treeSHA1/Reconstruct-4         	      12	   6511795 ns/op	 112.98 MB/s	 2774485 B/op	   23518 allocs/op
+BenchmarkMA31Merkle/treeSHA1/Reach-4               	     139	    544728 ns/op	1350.62 MB/s	  748118 B/op	      71 allocs/op
+BenchmarkMA31Merkle/treeSHA1/BuildProof-4          	       4	  16830101 ns/op	  43.71 MB/s	 9801158 B/op	   57383 allocs/op
+BenchmarkMA31Merkle/treeSHA3/Reconstruct-4         	      30	   3327186 ns/op	 221.12 MB/s	 2042581 B/op	   20173 allocs/op
+BenchmarkMA31Merkle/treeSHA3/Reach-4               	      21	   3503597 ns/op	 209.99 MB/s	 2718616 B/op	   20213 allocs/op
+BenchmarkMA31Merkle/treeSHA3/BuildProof-4          	       5	  15782336 ns/op	  46.62 MB/s	 9873633 B/op	   67542 allocs/op
+BenchmarkMA31Merkle/smallSHA3/Reconstruct-4        	      25	   2890301 ns/op	 115.63 MB/s	 1545279 B/op	   17082 allocs/op
+BenchmarkMA31Merkle/smallSHA3/Reach-4              	      24	   3145877 ns/op	 106.24 MB/s	 2224156 B/op	   17123 allocs/op
+BenchmarkMA31Merkle/smallSHA3/BuildProof-4         	       6	  12246141 ns/op	  27.29 MB/s	 7264121 B/op	   57229 allocs/op
+PASS
+
+# pair-fixed-stock-2.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31Merkle/treeSHA1/Reconstruct-4         	      12	   5966123 ns/op	 123.32 MB/s	 2774920 B/op	   23518 allocs/op
+BenchmarkMA31Merkle/treeSHA1/Reach-4               	     148	    509604 ns/op	1443.71 MB/s	  746347 B/op	      71 allocs/op
+BenchmarkMA31Merkle/treeSHA1/BuildProof-4          	       5	  16333687 ns/op	  45.04 MB/s	 9801166 B/op	   57383 allocs/op
+BenchmarkMA31Merkle/treeSHA3/Reconstruct-4         	      26	   2948770 ns/op	 249.50 MB/s	 2040769 B/op	   20173 allocs/op
+BenchmarkMA31Merkle/treeSHA3/Reach-4               	      24	   2958299 ns/op	 248.70 MB/s	 2718620 B/op	   20213 allocs/op
+BenchmarkMA31Merkle/treeSHA3/BuildProof-4          	       6	  12824727 ns/op	  57.37 MB/s	 9855622 B/op	   67541 allocs/op
+BenchmarkMA31Merkle/smallSHA3/Reconstruct-4        	      20	   3384956 ns/op	  98.73 MB/s	 1545280 B/op	   17082 allocs/op
+BenchmarkMA31Merkle/smallSHA3/Reach-4              	      25	   2759310 ns/op	 121.12 MB/s	 2224160 B/op	   17123 allocs/op
+BenchmarkMA31Merkle/smallSHA3/BuildProof-4         	       6	  12165312 ns/op	  27.47 MB/s	 7264140 B/op	   57229 allocs/op
+PASS
+
+# pair-fixed-stock-3.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31Merkle/treeSHA1/Reconstruct-4         	      12	   6373127 ns/op	 115.44 MB/s	 2774458 B/op	   23518 allocs/op
+BenchmarkMA31Merkle/treeSHA1/Reach-4               	     100	    798390 ns/op	 921.50 MB/s	  746349 B/op	      71 allocs/op
+BenchmarkMA31Merkle/treeSHA1/BuildProof-4          	       4	  18624838 ns/op	  39.50 MB/s	 9801368 B/op	   57384 allocs/op
+BenchmarkMA31Merkle/treeSHA3/Reconstruct-4         	      28	   3095810 ns/op	 237.65 MB/s	 2040790 B/op	   20173 allocs/op
+BenchmarkMA31Merkle/treeSHA3/Reach-4               	      25	   2944504 ns/op	 249.86 MB/s	 2718621 B/op	   20213 allocs/op
+BenchmarkMA31Merkle/treeSHA3/BuildProof-4          	       6	  12451014 ns/op	  59.09 MB/s	 9836505 B/op	   67540 allocs/op
+BenchmarkMA31Merkle/smallSHA3/Reconstruct-4        	      33	   2359859 ns/op	 141.62 MB/s	 1545285 B/op	   17082 allocs/op
+BenchmarkMA31Merkle/smallSHA3/Reach-4              	      30	   2535835 ns/op	 131.79 MB/s	 2224159 B/op	   17123 allocs/op
+BenchmarkMA31Merkle/smallSHA3/BuildProof-4         	       7	   9550974 ns/op	  34.99 MB/s	 7264152 B/op	   57229 allocs/op
+PASS
+
+# pair-fixed-stock-4.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31Merkle/treeSHA1/Reconstruct-4         	      10	   7206583 ns/op	 102.09 MB/s	 2774470 B/op	   23518 allocs/op
+BenchmarkMA31Merkle/treeSHA1/Reach-4               	     100	    699164 ns/op	1052.28 MB/s	  747986 B/op	      71 allocs/op
+BenchmarkMA31Merkle/treeSHA1/BuildProof-4          	       4	  18714851 ns/op	  39.31 MB/s	 9801288 B/op	   57383 allocs/op
+BenchmarkMA31Merkle/treeSHA3/Reconstruct-4         	      19	   3897415 ns/op	 188.77 MB/s	 2043640 B/op	   20173 allocs/op
+BenchmarkMA31Merkle/treeSHA3/Reach-4               	      19	   4115869 ns/op	 178.75 MB/s	 2718621 B/op	   20213 allocs/op
+BenchmarkMA31Merkle/treeSHA3/BuildProof-4          	       6	  13233504 ns/op	  55.60 MB/s	 9836645 B/op	   67541 allocs/op
+BenchmarkMA31Merkle/smallSHA3/Reconstruct-4        	      25	   2870583 ns/op	 116.42 MB/s	 1545279 B/op	   17082 allocs/op
+BenchmarkMA31Merkle/smallSHA3/Reach-4              	      22	   3132706 ns/op	 106.68 MB/s	 2224152 B/op	   17123 allocs/op
+BenchmarkMA31Merkle/smallSHA3/BuildProof-4         	       7	  10275363 ns/op	  32.52 MB/s	 7264152 B/op	   57229 allocs/op
+PASS
+
+# pair-fixed-stock-5.log
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA31Merkle/treeSHA1/Reconstruct-4         	      12	   6324431 ns/op	 116.33 MB/s	 2774466 B/op	   23518 allocs/op
+BenchmarkMA31Merkle/treeSHA1/Reach-4               	     120	    596704 ns/op	1232.97 MB/s	  747029 B/op	      71 allocs/op
+BenchmarkMA31Merkle/treeSHA1/BuildProof-4          	       4	  18650097 ns/op	  39.45 MB/s	 9801242 B/op	   57383 allocs/op
+BenchmarkMA31Merkle/treeSHA3/Reconstruct-4         	      30	   3063424 ns/op	 240.16 MB/s	 2040760 B/op	   20173 allocs/op
+BenchmarkMA31Merkle/treeSHA3/Reach-4               	      26	   3264062 ns/op	 225.40 MB/s	 2718624 B/op	   20213 allocs/op
+BenchmarkMA31Merkle/treeSHA3/BuildProof-4          	       6	  16573389 ns/op	  44.39 MB/s	 9836666 B/op	   67541 allocs/op
+BenchmarkMA31Merkle/smallSHA3/Reconstruct-4        	      44	   2342185 ns/op	 142.69 MB/s	 1545281 B/op	   17082 allocs/op
+BenchmarkMA31Merkle/smallSHA3/Reach-4              	      27	   2615478 ns/op	 127.78 MB/s	 2224172 B/op	   17123 allocs/op
+BenchmarkMA31Merkle/smallSHA3/BuildProof-4         	       8	  10107157 ns/op	  33.07 MB/s	 7264161 B/op	   57229 allocs/op
+PASS

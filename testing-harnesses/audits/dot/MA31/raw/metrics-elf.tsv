@@ -1,0 +1,7 @@
+bench	baseline	variant	pairs	base_ns	candidate_ns	paired_pct	faster_pairs	base_B	candidate_B	base_allocs	candidate_allocs
+BenchmarkMA31ELF/git.elfFile	stock	elf	5	8927.0	1358.0	-84.71	5	3328.0	3456.0	42.0	3.0
+BenchmarkMA31ELF/git.elfMem	stock	elf	5	1655.0	1002.0	-40.37	5	3328.0	3456.0	42.0	3.0
+BenchmarkMA31ELF/wideFile	stock	elf	5	1973048.0	108057.0	-94.52	5	663682.0	143424.0	8195.0	3.0
+BenchmarkMA31ELF/wideMem	stock	elf	5	411071.0	71331.0	-81.98	5	663682.0	143424.0	8195.0	3.0
+BenchmarkMA31ELF/zstd.elfFile	stock	elf	5	7915.0	1419.0	-81.87	5	2560.0	2624.0	33.0	3.0
+BenchmarkMA31ELF/zstd.elfMem	stock	elf	5	1732.0	902.8	-42.9	5	2560.0	2624.0	33.0	3.0

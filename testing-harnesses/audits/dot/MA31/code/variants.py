@@ -68,7 +68,7 @@ if 'walk' in q.features.split(','):
 		}
 	}
 	root := m.nodes[0]''')
-if 'scan' in q.features.split(','):
+if {'scan','scandirect'}.intersection(q.features.split(',')):
  once('func merkleKids(p []byte) ([]string, error) {','''func merkleKids(p []byte) ([]string, error) {
 	return merkleParseKids(p, true)
 }
@@ -103,6 +103,36 @@ func merkleParseKids(p []byte, keep bool) ([]string, error) {''')
 				if h := merkleHashes[tag]; native(tag, h) == m.root {''')
  once('id := string(m.h.sum(pl))', 'id := native(m.tag, m.h)')
  once('merkleNode{id: id, sha: sha256.Sum256(pl), off:', 'merkleNode{id: id, sha: sum, off:')
+if 'scandirect' in q.features.split(','):
+ once('merkleParseKids(pl, false)', 'merkleParseKids(pl, m.tag != 3 && m.tag != 4)')
+ once('''		sum := sha256.Sum256(pl)
+		native := func(tag byte, h merkleHash) string {
+			switch tag {
+			case 3:
+				return string(sum[:])
+			case 4:
+				return string(sum[:16])
+			default:
+				return string(h.sum(pl))
+			}
+		}
+''','')
+ once('''if h := merkleHashes[tag]; native(tag, h) == m.root {''','''if h := merkleHashes[tag]; string(h.sum(pl)) == m.root {''')
+ once('''		id := native(m.tag, m.h)
+		if _, dup := m.byID[id]; dup {''','''		var id string
+		var sum [32]byte
+		switch m.tag {
+		case 3:
+			sum = sha256.Sum256(pl)
+			id = string(sum[:])
+		case 4:
+			sum = sha256.Sum256(pl)
+			id = string(sum[:16])
+		default:
+			id = string(m.h.sum(pl))
+			sum = sha256.Sum256(pl)
+		}
+		if _, dup := m.byID[id]; dup {''')
 if 'tarhash' in q.features.split(','):
  once('''	cn, _, err := b.env.reconstruct(id, ch)
 	if err != nil || cn != esz {''','''	childRep, err := b.env.load(id, 1, nil)
@@ -189,6 +219,10 @@ if 'preorder' in q.features.split(','):
  if 'scan' in q.features.split(','):
   old='''		if _, err := merkleParseKids(pl, false); err != nil {'''
   new='''		kids, err := merkleParseKids(pl, canonical && (len(m.nodes) == 0 || m.tag == 3))
+		if err != nil {'''
+ elif 'scandirect' in q.features.split(','):
+  old='''		if _, err := merkleParseKids(pl, m.tag != 3 && m.tag != 4); err != nil {'''
+  new='''		kids, err := merkleParseKids(pl, canonical || m.tag != 3 && m.tag != 4)
 		if err != nil {'''
  else:
   old='''		if _, err := merkleKids(pl); err != nil {'''
