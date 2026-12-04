@@ -78,3 +78,10 @@ Every lane must pass `verify -deep` and read every object back exactly. Evaluati
 - **R2-5 (net):** both's final summed over families <= default's.
 A failed R2-2 or R2-3 leaves that mechanism at one split (exploratory evidence only); a failed R2-1 or R2-4 rejects it
 as a default as built.
+
+## Results (appended after evaluation; the rules above are unchanged)
+Holdout 1 (`python3 -I code/holdout_eval.py raw`): H-1 PASS (5.78x), H-2 PASS (adaptive 1.06x no-limit CPU, identical
+bytes), H-3 FAIL for locality 32 (+0.53%) / PASS for the estimate-chosen locality (+0.49%), H-4 PASS (keeps 81-82% < 90%: H-A refuted),
+H-5 PASS (0.901), H-6 FAIL (+5.0%, +8.6%), H-7 FAIL (0 of 4), H-8 PASS (-1.58%). Every lane exact.
+H2 (`python3 -I code/holdout2_eval.py raw`): R2-1 PASS, R2-2 FAIL (rollup-node -0.21% only), R2-3 PASS (three-js
+-3.81%), R2-4 PASS (1.039x), R2-5 PASS (0.9950). Every lane exact.

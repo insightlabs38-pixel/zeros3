@@ -1,9 +1,9 @@
 # F18 state
 
 - Batch: F18 Unexplored frontier discovery and experimental validation
-- State: **active** (claimed 2026-12-04T02:35Z)
+- State: **closed COMPLETE** (claimed 2026-12-04T02:35Z, closed 2026-12-04T04:40Z; the close commit releases the lease)
 - Run token: d9d13c0dbb516f65bd0705e147b37552
-- Lease-until: 2026-12-04T04:51:17Z (45 min, renewed at checkpoints; the commit body is authoritative)
+- Lease: released at close (last checkpoint lease 2026-12-04T05:21:13Z, commit 2e61b38)
 - Audit branch tip at claim: 16e46e8 (F17 close: LIMITED)
 - Predecessor: F17 closed LIMITED at 16e46e8 (terminal close verified on remote)
 - Primary source pin: 48f26a3 (DF31 close, DF31_EFFECTIVE); tested engine ce93ff3 (no .go/go.mod change between them)
@@ -13,7 +13,8 @@
   no successor; owner away.
 
 ## Next step
-Close: final consistency pass over the ledgers, MANIFEST, push with `F18 close: COMPLETE`, verify the remote and main.
+None in F18 (closed). The ranked next experiments are in FRONTIER_INDEX.md and FRONTIER_QUEUE.tsv; no successor is
+claimed.
 
 ## Progress
 - 2026-12-04T02:35Z: claim.
@@ -188,6 +189,10 @@ Close: final consistency pass over the ledgers, MANIFEST, push with `F18 close: 
   reason is appended to impact); FRONTIER_QUEUE.tsv (37 rows) by code/make_frontier.py with a numeric rank; IDEAS,
   DECISIONS, FRONTIER_INDEX, README, METHOD, REPRODUCE and RECONCILIATION updated for the exploration, H2 and the
   root split.
+- 04:40Z: close. Main 2ac9caba60cc050a595cefef7b791aa718803c0e unchanged; research/next is 07639e8 (advanced
+  since the claim by others; F18 never wrote to it); every F18 commit touches only testing-harnesses/audits/F18 and
+  carries the required identity. All three patches pass `git apply --check` on 48f26a3. Scratch engine stores
+  deleted; corpus, binaries and worktrees stay unpublished.
 
 ## Decisions made while the owner was away
 - Primary baseline 48f26a3 (DF31 close), newest closed development batch; Q1 (research/next ca15d64) changes only
