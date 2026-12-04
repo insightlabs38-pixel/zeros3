@@ -1,9 +1,9 @@
 # ZeroS3 Dot research state
 
-- Status: ACTIVE. MA12 object/history reads, pruning/listing and request preparation.
+- Status: READY. MA12 closed; LR7 next (retention-aware reclaim or writer geometry, based on contemporary primary literature).
 - Branch creation base: 48f26a382e7d17e25d8c103a8df2f68284f38b4a.
 - Current source pin: 133703d6d8a8d7c6c6eccf4218b88877ae15ab36 (Q1 tested); close: 07639e8372ec7cbd9c1e8bdba3cad7ae7bfc97a8.
-- Owner token: 3a669a74dcae5630c4d57adae8ec5c58. Lease expires 2026-12-04T06:56:26Z.
-- Last completed: MA11 d069ec87d0406d18001fcf5500893027aef791ec.
-- Next: finish MA12 checkpointed model/A-B and real affected signed and history interaction checks; preserve exact candidate source and negative results, then LR7 or MA13.
+- No current lease. DF32 active at fe00b47 qualification evidence; Duet F18 latest closed 0639bd8 when last reconciled.
+- Last completed: MA12 EFFECTIVE. Measured five independent native optimizations; control and interaction stack pass 26 affected checks apiece, signed-path wall inconclusive.
+- Next: recent primary research tied to retention/physical reclaim, reconcile with DF17/DF31 and F18 first; continue MA13 range 23921–25880 afterward.
 - Publish only to audit/dot by connector; verify exact author and committer and expected-parent non-force fast-forward.

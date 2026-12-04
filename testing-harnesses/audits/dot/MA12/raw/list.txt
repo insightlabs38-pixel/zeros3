@@ -1,0 +1,90 @@
+lane=list pair=1 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA12List/fold-false/limit-32-4         	   37506	      3187 ns/op	    3096 B/op	      47 allocs/op
+BenchmarkMA12List/fold-false/limit-256-4        	    5640	     20869 ns/op	   24345 B/op	     274 allocs/op
+BenchmarkMA12List/fold-true/limit-32-4          	    4845	     23952 ns/op	    8360 B/op	     144 allocs/op
+BenchmarkMA12List/fold-true/limit-256-4         	    1110	    135531 ns/op	   17160 B/op	     264 allocs/op
+PASS
+lane=list pair=1 version=list
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA12List/fold-false/limit-32-4         	   40045	      3015 ns/op	    3032 B/op	      45 allocs/op
+BenchmarkMA12List/fold-false/limit-256-4        	    6776	     20605 ns/op	   24280 B/op	     272 allocs/op
+BenchmarkMA12List/fold-true/limit-32-4          	    5048	     25858 ns/op	    8288 B/op	     141 allocs/op
+BenchmarkMA12List/fold-true/limit-256-4         	    2804	     43619 ns/op	   17096 B/op	     261 allocs/op
+PASS
+lane=list pair=2 version=list
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA12List/fold-false/limit-32-4         	   33847	      3421 ns/op	    3032 B/op	      45 allocs/op
+BenchmarkMA12List/fold-false/limit-256-4        	    5136	     22120 ns/op	   24280 B/op	     272 allocs/op
+BenchmarkMA12List/fold-true/limit-32-4          	    5856	     25508 ns/op	    8288 B/op	     141 allocs/op
+BenchmarkMA12List/fold-true/limit-256-4         	    2899	     42130 ns/op	   17096 B/op	     261 allocs/op
+PASS
+lane=list pair=2 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA12List/fold-false/limit-32-4         	   37592	      3126 ns/op	    3096 B/op	      47 allocs/op
+BenchmarkMA12List/fold-false/limit-256-4        	    5038	     20722 ns/op	   24344 B/op	     274 allocs/op
+BenchmarkMA12List/fold-true/limit-32-4          	    4927	     23362 ns/op	    8360 B/op	     144 allocs/op
+BenchmarkMA12List/fold-true/limit-256-4         	    2521	     41696 ns/op	   17160 B/op	     264 allocs/op
+PASS
+lane=list pair=3 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA12List/fold-false/limit-32-4         	   36367	      6836 ns/op	    3096 B/op	      47 allocs/op
+BenchmarkMA12List/fold-false/limit-256-4        	    4039	     27307 ns/op	   24345 B/op	     274 allocs/op
+BenchmarkMA12List/fold-true/limit-32-4          	    5078	     24807 ns/op	    8360 B/op	     144 allocs/op
+BenchmarkMA12List/fold-true/limit-256-4         	    3188	     37826 ns/op	   17160 B/op	     264 allocs/op
+PASS
+lane=list pair=3 version=list
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA12List/fold-false/limit-32-4         	   31532	      3270 ns/op	    3032 B/op	      45 allocs/op
+BenchmarkMA12List/fold-false/limit-256-4        	    5712	     18428 ns/op	   24280 B/op	     272 allocs/op
+BenchmarkMA12List/fold-true/limit-32-4          	    4744	     22197 ns/op	    8288 B/op	     141 allocs/op
+BenchmarkMA12List/fold-true/limit-256-4         	    2973	     36808 ns/op	   17096 B/op	     261 allocs/op
+PASS
+lane=list pair=4 version=list
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA12List/fold-false/limit-32-4         	   37986	      2890 ns/op	    3032 B/op	      45 allocs/op
+BenchmarkMA12List/fold-false/limit-256-4        	    6046	     18022 ns/op	   24280 B/op	     272 allocs/op
+BenchmarkMA12List/fold-true/limit-32-4          	    5449	     21136 ns/op	    8288 B/op	     141 allocs/op
+BenchmarkMA12List/fold-true/limit-256-4         	    2904	     37126 ns/op	   17096 B/op	     261 allocs/op
+PASS
+lane=list pair=4 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA12List/fold-false/limit-32-4         	   35366	      3074 ns/op	    3096 B/op	      47 allocs/op
+BenchmarkMA12List/fold-false/limit-256-4        	    6909	     20169 ns/op	   24344 B/op	     274 allocs/op
+BenchmarkMA12List/fold-true/limit-32-4          	    4647	     22940 ns/op	    8360 B/op	     144 allocs/op
+BenchmarkMA12List/fold-true/limit-256-4         	    2841	     86637 ns/op	   17160 B/op	     264 allocs/op
+PASS
+lane=list pair=5 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA12List/fold-false/limit-32-4         	   37701	      2877 ns/op	    3096 B/op	      47 allocs/op
+BenchmarkMA12List/fold-false/limit-256-4        	    5827	     20367 ns/op	   24344 B/op	     274 allocs/op
+BenchmarkMA12List/fold-true/limit-32-4          	    5098	     22898 ns/op	    8360 B/op	     144 allocs/op
+BenchmarkMA12List/fold-true/limit-256-4         	    3076	     37746 ns/op	   17160 B/op	     264 allocs/op
+PASS
+lane=list pair=5 version=list
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA12List/fold-false/limit-32-4         	   39950	      2709 ns/op	    3032 B/op	      45 allocs/op
+BenchmarkMA12List/fold-false/limit-256-4        	    6290	     19078 ns/op	   24281 B/op	     272 allocs/op
+BenchmarkMA12List/fold-true/limit-32-4          	    4762	     23517 ns/op	    8288 B/op	     141 allocs/op
+BenchmarkMA12List/fold-true/limit-256-4         	    2684	     38328 ns/op	   17096 B/op	     261 allocs/op
+PASS

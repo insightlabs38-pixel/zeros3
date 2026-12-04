@@ -1,0 +1,3 @@
+# MA12 signed-path diagnostic, after isolated results
+
+Separate from the isolated performance panel, apply all five disjoint diffs as an interaction build and compare it to a freshly built control. Measure only the ordinary pre-signed-by-fixture server handler: each valid request is prepared with the independent test signer before timing. Use a temporary local store with real manifests; no external endpoint, authentication change, or network transfer. Clone each request before dispatch, check every status, and check the stable listing contents and delimiter marker for the setup request. Run five alternating cross-build pairs, with an unmeasured warm-up and 768 requests per operation. Do not attribute the signed-path change to any one patch in the combined build.

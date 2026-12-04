@@ -1,0 +1,80 @@
+lane=escape pair=1 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA12Encode/plain-4         	  421052	       242.3 ns/op	      88 B/op	       4 allocs/op
+BenchmarkMA12Encode/reserved-4      	   87534	      1363 ns/op	     280 B/op	       6 allocs/op
+BenchmarkMA12Encode/long-4          	    5940	     17415 ns/op	    3353 B/op	      10 allocs/op
+PASS
+lane=escape pair=1 version=escape
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA12Encode/plain-4         	 1000000	       101.7 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA12Encode/reserved-4      	  583640	       211.0 ns/op	      96 B/op	       1 allocs/op
+BenchmarkMA12Encode/long-4          	   10000	     17588 ns/op	    1152 B/op	       1 allocs/op
+PASS
+lane=escape pair=2 version=escape
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA12Encode/plain-4         	 1048473	       102.0 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA12Encode/reserved-4      	  609268	       199.5 ns/op	      96 B/op	       1 allocs/op
+BenchmarkMA12Encode/long-4          	   43164	      2457 ns/op	    1152 B/op	       1 allocs/op
+PASS
+lane=escape pair=2 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA12Encode/plain-4         	  450072	       244.5 ns/op	      88 B/op	       4 allocs/op
+BenchmarkMA12Encode/reserved-4      	   77127	      1435 ns/op	     280 B/op	       6 allocs/op
+BenchmarkMA12Encode/long-4          	    6750	     17605 ns/op	    3352 B/op	      10 allocs/op
+PASS
+lane=escape pair=3 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA12Encode/plain-4         	  459406	       274.8 ns/op	      88 B/op	       4 allocs/op
+BenchmarkMA12Encode/reserved-4      	   93127	      1357 ns/op	     280 B/op	       6 allocs/op
+BenchmarkMA12Encode/long-4          	    6138	     17734 ns/op	    3352 B/op	      10 allocs/op
+PASS
+lane=escape pair=3 version=escape
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA12Encode/plain-4         	 1108158	        99.21 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA12Encode/reserved-4      	  529293	       193.2 ns/op	      96 B/op	       1 allocs/op
+BenchmarkMA12Encode/long-4          	   44492	      2277 ns/op	    1152 B/op	       1 allocs/op
+PASS
+lane=escape pair=4 version=escape
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA12Encode/plain-4         	 1206340	       101.9 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA12Encode/reserved-4      	  376070	       441.0 ns/op	      96 B/op	       1 allocs/op
+BenchmarkMA12Encode/long-4          	   42104	      2479 ns/op	    1152 B/op	       1 allocs/op
+PASS
+lane=escape pair=4 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA12Encode/plain-4         	  375934	       293.6 ns/op	      88 B/op	       4 allocs/op
+BenchmarkMA12Encode/reserved-4      	   72092	      1398 ns/op	     280 B/op	       6 allocs/op
+BenchmarkMA12Encode/long-4          	    5661	     19385 ns/op	    3352 B/op	      10 allocs/op
+PASS
+lane=escape pair=5 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA12Encode/plain-4         	  487839	       256.8 ns/op	      88 B/op	       4 allocs/op
+BenchmarkMA12Encode/reserved-4      	   77014	      1349 ns/op	     280 B/op	       6 allocs/op
+BenchmarkMA12Encode/long-4          	    6864	     17756 ns/op	    3352 B/op	      10 allocs/op
+PASS
+lane=escape pair=5 version=escape
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA12Encode/plain-4         	 1215099	        95.10 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA12Encode/reserved-4      	  552846	       198.5 ns/op	      96 B/op	       1 allocs/op
+BenchmarkMA12Encode/long-4          	   44586	      2472 ns/op	    1152 B/op	       1 allocs/op
+PASS

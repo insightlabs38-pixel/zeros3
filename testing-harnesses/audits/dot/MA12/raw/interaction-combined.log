@@ -1,0 +1,110 @@
+stack= pruneorder list escape query whitespace
+14243687147246824232f53d585feaf627d483c7c8b185d50c3b198a9ffa77b0  zeros3.go
+215304a7cc750eb19afb6fe0192d5c9af415911f0687673ebe1c91185c126c7f
+=== RUN   TestMA12HistoryOrdering
+--- PASS: TestMA12HistoryOrdering (0.03s)
+=== RUN   TestMA12ListOwnership
+--- PASS: TestMA12ListOwnership (0.00s)
+=== RUN   TestMA12SerializationParity
+--- PASS: TestMA12SerializationParity (0.00s)
+=== RUN   TestSigV4_CanonicalURI
+--- PASS: TestSigV4_CanonicalURI (0.00s)
+=== RUN   TestSigV4_CanonicalQuery
+--- PASS: TestSigV4_CanonicalQuery (0.00s)
+=== RUN   TestPayloadMode_PresignedBehaviorUnchanged
+--- PASS: TestPayloadMode_PresignedBehaviorUnchanged (0.01s)
+=== RUN   TestListObjectsV2_Empty
+--- PASS: TestListObjectsV2_Empty (0.00s)
+=== RUN   TestListObjectsV2_LexicalOrderingAndUnicode
+--- PASS: TestListObjectsV2_LexicalOrderingAndUnicode (0.01s)
+=== RUN   TestListObjectsV2_XMLEscaping
+--- PASS: TestListObjectsV2_XMLEscaping (0.00s)
+=== RUN   TestListObjectsV2_EncodingTypeURL
+--- PASS: TestListObjectsV2_EncodingTypeURL (0.01s)
+=== RUN   TestListObjectsV2_PrefixDelimiterCommonPrefixes
+--- PASS: TestListObjectsV2_PrefixDelimiterCommonPrefixes (0.00s)
+=== RUN   TestListObjectsV2_MaxKeysZero
+--- PASS: TestListObjectsV2_MaxKeysZero (0.00s)
+=== RUN   TestListObjectsV2_MaxKeysOnePagination
+--- PASS: TestListObjectsV2_MaxKeysOnePagination (0.01s)
+=== RUN   TestListObjectsV2_DefaultAndLargeMaxKeysClamped
+--- PASS: TestListObjectsV2_DefaultAndLargeMaxKeysClamped (0.00s)
+=== RUN   TestListObjectsV2_InvalidContinuationToken
+--- PASS: TestListObjectsV2_InvalidContinuationToken (0.00s)
+=== RUN   TestListObjectsV2_PaginationNoDuplicateOrSkipWithDelimiter
+--- PASS: TestListObjectsV2_PaginationNoDuplicateOrSkipWithDelimiter (0.00s)
+=== RUN   TestSigV4_CanonicalQueryExcludingSignature
+--- PASS: TestSigV4_CanonicalQueryExcludingSignature (0.00s)
+=== RUN   TestPresignAuth_ValidAccepted
+--- PASS: TestPresignAuth_ValidAccepted (0.00s)
+=== RUN   TestPresignAuth_ValidPUTAccepted
+--- PASS: TestPresignAuth_ValidPUTAccepted (0.00s)
+=== RUN   TestPresignAuth_TrickyPathsAccepted
+=== RUN   TestPresignAuth_TrickyPathsAccepted//mybucket/space%20key
+=== RUN   TestPresignAuth_TrickyPathsAccepted//mybucket/a+b
+=== RUN   TestPresignAuth_TrickyPathsAccepted//mybucket/enc%2Fslash
+=== RUN   TestPresignAuth_TrickyPathsAccepted//mybucket//double//slash
+=== RUN   TestPresignAuth_TrickyPathsAccepted//mybucket/trailing/
+=== RUN   TestPresignAuth_TrickyPathsAccepted//mybucket/unicode-%C3%A9%C3%A8
+--- PASS: TestPresignAuth_TrickyPathsAccepted (0.00s)
+    --- PASS: TestPresignAuth_TrickyPathsAccepted//mybucket/space%20key (0.00s)
+    --- PASS: TestPresignAuth_TrickyPathsAccepted//mybucket/a+b (0.00s)
+    --- PASS: TestPresignAuth_TrickyPathsAccepted//mybucket/enc%2Fslash (0.00s)
+    --- PASS: TestPresignAuth_TrickyPathsAccepted//mybucket//double//slash (0.00s)
+    --- PASS: TestPresignAuth_TrickyPathsAccepted//mybucket/trailing/ (0.00s)
+    --- PASS: TestPresignAuth_TrickyPathsAccepted//mybucket/unicode-%C3%A9%C3%A8 (0.00s)
+=== RUN   TestPresignAuth_ExactExpiryBoundaryAccepted
+--- PASS: TestPresignAuth_ExactExpiryBoundaryAccepted (0.00s)
+=== RUN   TestPresign_GeneratedURLPassesServerVerifier
+=== RUN   TestPresign_GeneratedURLPassesServerVerifier/GET
+=== RUN   TestPresign_GeneratedURLPassesServerVerifier/PUT
+--- PASS: TestPresign_GeneratedURLPassesServerVerifier (0.00s)
+    --- PASS: TestPresign_GeneratedURLPassesServerVerifier/GET (0.00s)
+    --- PASS: TestPresign_GeneratedURLPassesServerVerifier/PUT (0.00s)
+=== RUN   TestPresign_TrickyKeysRoundTripThroughServerVerifier
+=== RUN   TestPresign_TrickyKeysRoundTripThroughServerVerifier/space_key.txt
+=== RUN   TestPresign_TrickyKeysRoundTripThroughServerVerifier/plus+key.txt
+=== RUN   TestPresign_TrickyKeysRoundTripThroughServerVerifier/percent%25key.txt
+=== RUN   TestPresign_TrickyKeysRoundTripThroughServerVerifier/slash/in/key.txt
+=== RUN   TestPresign_TrickyKeysRoundTripThroughServerVerifier/unicode-éè.txt
+--- PASS: TestPresign_TrickyKeysRoundTripThroughServerVerifier (0.01s)
+    --- PASS: TestPresign_TrickyKeysRoundTripThroughServerVerifier/space_key.txt (0.00s)
+    --- PASS: TestPresign_TrickyKeysRoundTripThroughServerVerifier/plus+key.txt (0.00s)
+    --- PASS: TestPresign_TrickyKeysRoundTripThroughServerVerifier/percent%25key.txt (0.00s)
+    --- PASS: TestPresign_TrickyKeysRoundTripThroughServerVerifier/slash/in/key.txt (0.00s)
+    --- PASS: TestPresign_TrickyKeysRoundTripThroughServerVerifier/unicode-éè.txt (0.00s)
+=== RUN   TestPrune_SelectTable
+=== RUN   TestPrune_SelectTable/empty
+=== RUN   TestPrune_SelectTable/one,_keep_0
+=== RUN   TestPrune_SelectTable/one,_keep_1
+=== RUN   TestPrune_SelectTable/several,_keep_0
+=== RUN   TestPrune_SelectTable/several,_keep_1
+=== RUN   TestPrune_SelectTable/keep_==_len
+=== RUN   TestPrune_SelectTable/keep_>_len
+=== RUN   TestPrune_SelectTable/age_none_eligible
+=== RUN   TestPrune_SelectTable/age_all_eligible
+=== RUN   TestPrune_SelectTable/age_exact_boundary_is_protected
+=== RUN   TestPrune_SelectTable/age_one_ns_past_boundary
+=== RUN   TestPrune_SelectTable/combined:_keep_protects_newer
+=== RUN   TestPrune_SelectTable/combined:_age_protects_newer
+=== RUN   TestPrune_SelectTable/combined:_both_protect
+--- PASS: TestPrune_SelectTable (0.00s)
+    --- PASS: TestPrune_SelectTable/empty (0.00s)
+    --- PASS: TestPrune_SelectTable/one,_keep_0 (0.00s)
+    --- PASS: TestPrune_SelectTable/one,_keep_1 (0.00s)
+    --- PASS: TestPrune_SelectTable/several,_keep_0 (0.00s)
+    --- PASS: TestPrune_SelectTable/several,_keep_1 (0.00s)
+    --- PASS: TestPrune_SelectTable/keep_==_len (0.00s)
+    --- PASS: TestPrune_SelectTable/keep_>_len (0.00s)
+    --- PASS: TestPrune_SelectTable/age_none_eligible (0.00s)
+    --- PASS: TestPrune_SelectTable/age_all_eligible (0.00s)
+    --- PASS: TestPrune_SelectTable/age_exact_boundary_is_protected (0.00s)
+    --- PASS: TestPrune_SelectTable/age_one_ns_past_boundary (0.00s)
+    --- PASS: TestPrune_SelectTable/combined:_keep_protects_newer (0.00s)
+    --- PASS: TestPrune_SelectTable/combined:_age_protects_newer (0.00s)
+    --- PASS: TestPrune_SelectTable/combined:_both_protect (0.00s)
+=== RUN   TestPrune_DryRunMakesNoChange
+--- PASS: TestPrune_DryRunMakesNoChange (0.00s)
+=== RUN   TestPrune_ApplyBatchedFramesMatchReplay
+--- PASS: TestPrune_ApplyBatchedFramesMatchReplay (0.01s)
+PASS

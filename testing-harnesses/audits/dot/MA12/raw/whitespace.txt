@@ -1,0 +1,80 @@
+lane=whitespace pair=1 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA12White/mime-4         	  700068	       156.1 ns/op	      56 B/op	       3 allocs/op
+BenchmarkMA12White/spaces-4       	  837966	       138.0 ns/op	      56 B/op	       3 allocs/op
+BenchmarkMA12White/utf8-4         	 1410079	        82.09 ns/op	      24 B/op	       2 allocs/op
+PASS
+lane=whitespace pair=1 version=whitespace
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA12White/mime-4         	 5973074	        21.92 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA12White/spaces-4       	  878720	       124.6 ns/op	      56 B/op	       3 allocs/op
+BenchmarkMA12White/utf8-4         	 4659196	        27.50 ns/op	       0 B/op	       0 allocs/op
+PASS
+lane=whitespace pair=2 version=whitespace
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA12White/mime-4         	 5744169	        21.51 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA12White/spaces-4       	  788536	       131.4 ns/op	      56 B/op	       3 allocs/op
+BenchmarkMA12White/utf8-4         	 4519152	        28.80 ns/op	       0 B/op	       0 allocs/op
+PASS
+lane=whitespace pair=2 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA12White/mime-4         	  725392	       157.2 ns/op	      56 B/op	       3 allocs/op
+BenchmarkMA12White/spaces-4       	  825802	       123.4 ns/op	      56 B/op	       3 allocs/op
+BenchmarkMA12White/utf8-4         	 1545402	        76.56 ns/op	      24 B/op	       2 allocs/op
+PASS
+lane=whitespace pair=3 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA12White/mime-4         	  611698	       311.4 ns/op	      56 B/op	       3 allocs/op
+BenchmarkMA12White/spaces-4       	  878767	       149.2 ns/op	      56 B/op	       3 allocs/op
+BenchmarkMA12White/utf8-4         	 1593064	        77.23 ns/op	      24 B/op	       2 allocs/op
+PASS
+lane=whitespace pair=3 version=whitespace
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA12White/mime-4         	 5476155	        23.63 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA12White/spaces-4       	  929542	       136.0 ns/op	      56 B/op	       3 allocs/op
+BenchmarkMA12White/utf8-4         	 4548445	        26.43 ns/op	       0 B/op	       0 allocs/op
+PASS
+lane=whitespace pair=4 version=whitespace
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA12White/mime-4         	 5558005	        19.92 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA12White/spaces-4       	  817742	       131.6 ns/op	      56 B/op	       3 allocs/op
+BenchmarkMA12White/utf8-4         	 4363965	        30.25 ns/op	       0 B/op	       0 allocs/op
+PASS
+lane=whitespace pair=4 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA12White/mime-4         	  737596	       159.9 ns/op	      56 B/op	       3 allocs/op
+BenchmarkMA12White/spaces-4       	  854116	       133.5 ns/op	      56 B/op	       3 allocs/op
+BenchmarkMA12White/utf8-4         	 1499646	        76.41 ns/op	      24 B/op	       2 allocs/op
+PASS
+lane=whitespace pair=5 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA12White/mime-4         	  697213	       161.5 ns/op	      56 B/op	       3 allocs/op
+BenchmarkMA12White/spaces-4       	  734607	       155.1 ns/op	      56 B/op	       3 allocs/op
+BenchmarkMA12White/utf8-4         	  789930	       208.4 ns/op	      24 B/op	       2 allocs/op
+PASS
+lane=whitespace pair=5 version=whitespace
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA12White/mime-4         	 4399678	        23.67 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA12White/spaces-4       	  739404	       140.9 ns/op	      56 B/op	       3 allocs/op
+BenchmarkMA12White/utf8-4         	 4559677	        27.62 ns/op	       0 B/op	       0 allocs/op
+PASS

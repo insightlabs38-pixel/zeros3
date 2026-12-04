@@ -1,0 +1,130 @@
+pair=1 version=base
+=== RUN   TestMA12SignedTiming
+=== RUN   TestMA12SignedTiming/head-bucket
+    ma12_signed_test.go:55: SIGNED head-bucket n=768 ns=10295.1
+=== RUN   TestMA12SignedTiming/head-escaped
+    ma12_signed_test.go:55: SIGNED head-escaped n=768 ns=11914.6
+=== RUN   TestMA12SignedTiming/folded-list
+    ma12_signed_test.go:55: SIGNED folded-list n=768 ns=43418.8
+--- PASS: TestMA12SignedTiming (0.06s)
+    --- PASS: TestMA12SignedTiming/head-bucket (0.01s)
+    --- PASS: TestMA12SignedTiming/head-escaped (0.01s)
+    --- PASS: TestMA12SignedTiming/folded-list (0.03s)
+PASS
+pair=1 version=combined
+=== RUN   TestMA12SignedTiming
+=== RUN   TestMA12SignedTiming/head-bucket
+    ma12_signed_test.go:55: SIGNED head-bucket n=768 ns=8398.7
+=== RUN   TestMA12SignedTiming/head-escaped
+    ma12_signed_test.go:55: SIGNED head-escaped n=768 ns=8694.5
+=== RUN   TestMA12SignedTiming/folded-list
+    ma12_signed_test.go:55: SIGNED folded-list n=768 ns=32331.4
+--- PASS: TestMA12SignedTiming (0.05s)
+    --- PASS: TestMA12SignedTiming/head-bucket (0.01s)
+    --- PASS: TestMA12SignedTiming/head-escaped (0.01s)
+    --- PASS: TestMA12SignedTiming/folded-list (0.03s)
+PASS
+pair=2 version=combined
+=== RUN   TestMA12SignedTiming
+=== RUN   TestMA12SignedTiming/head-bucket
+    ma12_signed_test.go:55: SIGNED head-bucket n=768 ns=7188.8
+=== RUN   TestMA12SignedTiming/head-escaped
+    ma12_signed_test.go:55: SIGNED head-escaped n=768 ns=7744.9
+=== RUN   TestMA12SignedTiming/folded-list
+    ma12_signed_test.go:55: SIGNED folded-list n=768 ns=40733.9
+--- PASS: TestMA12SignedTiming (0.05s)
+    --- PASS: TestMA12SignedTiming/head-bucket (0.01s)
+    --- PASS: TestMA12SignedTiming/head-escaped (0.01s)
+    --- PASS: TestMA12SignedTiming/folded-list (0.03s)
+PASS
+pair=2 version=base
+=== RUN   TestMA12SignedTiming
+=== RUN   TestMA12SignedTiming/head-bucket
+    ma12_signed_test.go:55: SIGNED head-bucket n=768 ns=9325.1
+=== RUN   TestMA12SignedTiming/head-escaped
+    ma12_signed_test.go:55: SIGNED head-escaped n=768 ns=8965.4
+=== RUN   TestMA12SignedTiming/folded-list
+    ma12_signed_test.go:55: SIGNED folded-list n=768 ns=40774.8
+--- PASS: TestMA12SignedTiming (0.05s)
+    --- PASS: TestMA12SignedTiming/head-bucket (0.01s)
+    --- PASS: TestMA12SignedTiming/head-escaped (0.01s)
+    --- PASS: TestMA12SignedTiming/folded-list (0.03s)
+PASS
+pair=3 version=base
+=== RUN   TestMA12SignedTiming
+=== RUN   TestMA12SignedTiming/head-bucket
+    ma12_signed_test.go:55: SIGNED head-bucket n=768 ns=7577.2
+=== RUN   TestMA12SignedTiming/head-escaped
+    ma12_signed_test.go:55: SIGNED head-escaped n=768 ns=9552.5
+=== RUN   TestMA12SignedTiming/folded-list
+    ma12_signed_test.go:55: SIGNED folded-list n=768 ns=49106.5
+--- PASS: TestMA12SignedTiming (0.06s)
+    --- PASS: TestMA12SignedTiming/head-bucket (0.01s)
+    --- PASS: TestMA12SignedTiming/head-escaped (0.01s)
+    --- PASS: TestMA12SignedTiming/folded-list (0.04s)
+PASS
+pair=3 version=combined
+=== RUN   TestMA12SignedTiming
+=== RUN   TestMA12SignedTiming/head-bucket
+    ma12_signed_test.go:55: SIGNED head-bucket n=768 ns=18571.2
+=== RUN   TestMA12SignedTiming/head-escaped
+    ma12_signed_test.go:55: SIGNED head-escaped n=768 ns=17291.5
+=== RUN   TestMA12SignedTiming/folded-list
+    ma12_signed_test.go:55: SIGNED folded-list n=768 ns=66960.4
+--- PASS: TestMA12SignedTiming (0.11s)
+    --- PASS: TestMA12SignedTiming/head-bucket (0.02s)
+    --- PASS: TestMA12SignedTiming/head-escaped (0.01s)
+    --- PASS: TestMA12SignedTiming/folded-list (0.05s)
+PASS
+pair=4 version=combined
+=== RUN   TestMA12SignedTiming
+=== RUN   TestMA12SignedTiming/head-bucket
+    ma12_signed_test.go:55: SIGNED head-bucket n=768 ns=18887.7
+=== RUN   TestMA12SignedTiming/head-escaped
+    ma12_signed_test.go:55: SIGNED head-escaped n=768 ns=20545.4
+=== RUN   TestMA12SignedTiming/folded-list
+    ma12_signed_test.go:55: SIGNED folded-list n=768 ns=37230.1
+--- PASS: TestMA12SignedTiming (0.08s)
+    --- PASS: TestMA12SignedTiming/head-bucket (0.02s)
+    --- PASS: TestMA12SignedTiming/head-escaped (0.02s)
+    --- PASS: TestMA12SignedTiming/folded-list (0.03s)
+PASS
+pair=4 version=base
+=== RUN   TestMA12SignedTiming
+=== RUN   TestMA12SignedTiming/head-bucket
+    ma12_signed_test.go:55: SIGNED head-bucket n=768 ns=10584.7
+=== RUN   TestMA12SignedTiming/head-escaped
+    ma12_signed_test.go:55: SIGNED head-escaped n=768 ns=11431.0
+=== RUN   TestMA12SignedTiming/folded-list
+    ma12_signed_test.go:55: SIGNED folded-list n=768 ns=36359.4
+--- PASS: TestMA12SignedTiming (0.06s)
+    --- PASS: TestMA12SignedTiming/head-bucket (0.01s)
+    --- PASS: TestMA12SignedTiming/head-escaped (0.01s)
+    --- PASS: TestMA12SignedTiming/folded-list (0.03s)
+PASS
+pair=5 version=base
+=== RUN   TestMA12SignedTiming
+=== RUN   TestMA12SignedTiming/head-bucket
+    ma12_signed_test.go:55: SIGNED head-bucket n=768 ns=9149.6
+=== RUN   TestMA12SignedTiming/head-escaped
+    ma12_signed_test.go:55: SIGNED head-escaped n=768 ns=10586.1
+=== RUN   TestMA12SignedTiming/folded-list
+    ma12_signed_test.go:55: SIGNED folded-list n=768 ns=33201.6
+--- PASS: TestMA12SignedTiming (0.05s)
+    --- PASS: TestMA12SignedTiming/head-bucket (0.01s)
+    --- PASS: TestMA12SignedTiming/head-escaped (0.01s)
+    --- PASS: TestMA12SignedTiming/folded-list (0.03s)
+PASS
+pair=5 version=combined
+=== RUN   TestMA12SignedTiming
+=== RUN   TestMA12SignedTiming/head-bucket
+    ma12_signed_test.go:55: SIGNED head-bucket n=768 ns=7740.1
+=== RUN   TestMA12SignedTiming/head-escaped
+    ma12_signed_test.go:55: SIGNED head-escaped n=768 ns=9639.6
+=== RUN   TestMA12SignedTiming/folded-list
+    ma12_signed_test.go:55: SIGNED folded-list n=768 ns=33358.5
+--- PASS: TestMA12SignedTiming (0.05s)
+    --- PASS: TestMA12SignedTiming/head-bucket (0.01s)
+    --- PASS: TestMA12SignedTiming/head-escaped (0.01s)
+    --- PASS: TestMA12SignedTiming/folded-list (0.03s)
+PASS

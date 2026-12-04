@@ -1,0 +1,130 @@
+lane=pruneorder pair=1 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA12Prune/24/reverse-false/cut-false-4         	  360342	       307.6 ns/op	     440 B/op	       5 allocs/op
+BenchmarkMA12Prune/24/reverse-false/cut-true-4          	  326128	       367.1 ns/op	     440 B/op	       5 allocs/op
+BenchmarkMA12Prune/24/reverse-true/cut-false-4          	  236432	       527.0 ns/op	     440 B/op	       5 allocs/op
+BenchmarkMA12Prune/24/reverse-true/cut-true-4           	  229794	       552.4 ns/op	     440 B/op	       5 allocs/op
+BenchmarkMA12Prune/8192/reverse-false/cut-false-4       	     897	    129977 ns/op	  220280 B/op	      16 allocs/op
+BenchmarkMA12Prune/8192/reverse-false/cut-true-4        	     886	    134956 ns/op	  171128 B/op	      15 allocs/op
+BenchmarkMA12Prune/8192/reverse-true/cut-false-4        	     636	    160528 ns/op	  220282 B/op	      16 allocs/op
+BenchmarkMA12Prune/8192/reverse-true/cut-true-4         	     357	    593776 ns/op	  171130 B/op	      15 allocs/op
+PASS
+lane=pruneorder pair=1 version=pruneorder
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA12Prune/24/reverse-false/cut-false-4         	 1557538	        66.12 ns/op	     128 B/op	       1 allocs/op
+BenchmarkMA12Prune/24/reverse-false/cut-true-4          	  819534	       151.4 ns/op	     192 B/op	       2 allocs/op
+BenchmarkMA12Prune/24/reverse-true/cut-false-4          	  237822	       466.5 ns/op	     376 B/op	       4 allocs/op
+BenchmarkMA12Prune/24/reverse-true/cut-true-4           	  224792	       592.5 ns/op	     440 B/op	       5 allocs/op
+BenchmarkMA12Prune/8192/reverse-false/cut-false-4       	    4387	     28132 ns/op	   49152 B/op	       1 allocs/op
+BenchmarkMA12Prune/8192/reverse-false/cut-true-4        	    1498	     82006 ns/op	  105536 B/op	      12 allocs/op
+BenchmarkMA12Prune/8192/reverse-true/cut-false-4        	    1627	    103407 ns/op	  114744 B/op	       4 allocs/op
+BenchmarkMA12Prune/8192/reverse-true/cut-true-4         	     936	    118098 ns/op	  171128 B/op	      15 allocs/op
+PASS
+lane=pruneorder pair=2 version=pruneorder
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA12Prune/24/reverse-false/cut-false-4         	 2044491	        64.01 ns/op	     128 B/op	       1 allocs/op
+BenchmarkMA12Prune/24/reverse-false/cut-true-4          	  826909	       142.0 ns/op	     192 B/op	       2 allocs/op
+BenchmarkMA12Prune/24/reverse-true/cut-false-4          	  281240	       761.6 ns/op	     376 B/op	       4 allocs/op
+BenchmarkMA12Prune/24/reverse-true/cut-true-4           	  207889	       490.2 ns/op	     440 B/op	       5 allocs/op
+BenchmarkMA12Prune/8192/reverse-false/cut-false-4       	    4386	     30870 ns/op	   49152 B/op	       1 allocs/op
+BenchmarkMA12Prune/8192/reverse-false/cut-true-4        	    1369	     74709 ns/op	  105536 B/op	      12 allocs/op
+BenchmarkMA12Prune/8192/reverse-true/cut-false-4        	    1765	     70005 ns/op	  114744 B/op	       4 allocs/op
+BenchmarkMA12Prune/8192/reverse-true/cut-true-4         	     956	    114502 ns/op	  171128 B/op	      15 allocs/op
+PASS
+lane=pruneorder pair=2 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA12Prune/24/reverse-false/cut-false-4         	  438511	       279.4 ns/op	     440 B/op	       5 allocs/op
+BenchmarkMA12Prune/24/reverse-false/cut-true-4          	  370150	       310.3 ns/op	     440 B/op	       5 allocs/op
+BenchmarkMA12Prune/24/reverse-true/cut-false-4          	  244893	       466.5 ns/op	     440 B/op	       5 allocs/op
+BenchmarkMA12Prune/24/reverse-true/cut-true-4           	  212516	       495.0 ns/op	     440 B/op	       5 allocs/op
+BenchmarkMA12Prune/8192/reverse-false/cut-false-4       	     976	    151955 ns/op	  220281 B/op	      16 allocs/op
+BenchmarkMA12Prune/8192/reverse-false/cut-true-4        	    1059	    156280 ns/op	  171129 B/op	      15 allocs/op
+BenchmarkMA12Prune/8192/reverse-true/cut-false-4        	     896	    136012 ns/op	  220281 B/op	      16 allocs/op
+BenchmarkMA12Prune/8192/reverse-true/cut-true-4         	     644	    199913 ns/op	  171129 B/op	      15 allocs/op
+PASS
+lane=pruneorder pair=3 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA12Prune/24/reverse-false/cut-false-4         	  332943	       315.9 ns/op	     440 B/op	       5 allocs/op
+BenchmarkMA12Prune/24/reverse-false/cut-true-4          	  274911	       401.6 ns/op	     440 B/op	       5 allocs/op
+BenchmarkMA12Prune/24/reverse-true/cut-false-4          	  225250	       477.6 ns/op	     440 B/op	       5 allocs/op
+BenchmarkMA12Prune/24/reverse-true/cut-true-4           	  237519	       555.3 ns/op	     440 B/op	       5 allocs/op
+BenchmarkMA12Prune/8192/reverse-false/cut-false-4       	     722	    144484 ns/op	  220280 B/op	      16 allocs/op
+BenchmarkMA12Prune/8192/reverse-false/cut-true-4        	     914	    143506 ns/op	  171129 B/op	      15 allocs/op
+BenchmarkMA12Prune/8192/reverse-true/cut-false-4        	     950	    137303 ns/op	  220280 B/op	      16 allocs/op
+BenchmarkMA12Prune/8192/reverse-true/cut-true-4         	    1102	    146051 ns/op	  171129 B/op	      15 allocs/op
+PASS
+lane=pruneorder pair=3 version=pruneorder
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA12Prune/24/reverse-false/cut-false-4         	 1521368	        75.01 ns/op	     128 B/op	       1 allocs/op
+BenchmarkMA12Prune/24/reverse-false/cut-true-4          	  637534	       176.6 ns/op	     192 B/op	       2 allocs/op
+BenchmarkMA12Prune/24/reverse-true/cut-false-4          	  263166	       490.0 ns/op	     376 B/op	       4 allocs/op
+BenchmarkMA12Prune/24/reverse-true/cut-true-4           	  194624	       567.2 ns/op	     440 B/op	       5 allocs/op
+BenchmarkMA12Prune/8192/reverse-false/cut-false-4       	    3345	     53694 ns/op	   49152 B/op	       1 allocs/op
+BenchmarkMA12Prune/8192/reverse-false/cut-true-4        	     100	   1844230 ns/op	  105538 B/op	      12 allocs/op
+BenchmarkMA12Prune/8192/reverse-true/cut-false-4        	    1626	     84568 ns/op	  114744 B/op	       4 allocs/op
+BenchmarkMA12Prune/8192/reverse-true/cut-true-4         	     822	    147903 ns/op	  171128 B/op	      15 allocs/op
+PASS
+lane=pruneorder pair=4 version=pruneorder
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA12Prune/24/reverse-false/cut-false-4         	 1724132	        68.83 ns/op	     128 B/op	       1 allocs/op
+BenchmarkMA12Prune/24/reverse-false/cut-true-4          	  738704	       155.0 ns/op	     192 B/op	       2 allocs/op
+BenchmarkMA12Prune/24/reverse-true/cut-false-4          	  171922	       688.2 ns/op	     376 B/op	       4 allocs/op
+BenchmarkMA12Prune/24/reverse-true/cut-true-4           	  223297	       588.8 ns/op	     440 B/op	       5 allocs/op
+BenchmarkMA12Prune/8192/reverse-false/cut-false-4       	    4292	     26829 ns/op	   49152 B/op	       1 allocs/op
+BenchmarkMA12Prune/8192/reverse-false/cut-true-4        	    1376	     76572 ns/op	  105536 B/op	      12 allocs/op
+BenchmarkMA12Prune/8192/reverse-true/cut-false-4        	    1615	     89202 ns/op	  114744 B/op	       4 allocs/op
+BenchmarkMA12Prune/8192/reverse-true/cut-true-4         	     787	    133716 ns/op	  171129 B/op	      15 allocs/op
+PASS
+lane=pruneorder pair=4 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA12Prune/24/reverse-false/cut-false-4         	  401858	       695.6 ns/op	     440 B/op	       5 allocs/op
+BenchmarkMA12Prune/24/reverse-false/cut-true-4          	  279592	       368.5 ns/op	     440 B/op	       5 allocs/op
+BenchmarkMA12Prune/24/reverse-true/cut-false-4          	  246860	       487.8 ns/op	     440 B/op	       5 allocs/op
+BenchmarkMA12Prune/24/reverse-true/cut-true-4           	  197836	       520.2 ns/op	     440 B/op	       5 allocs/op
+BenchmarkMA12Prune/8192/reverse-false/cut-false-4       	     895	    134184 ns/op	  220281 B/op	      16 allocs/op
+BenchmarkMA12Prune/8192/reverse-false/cut-true-4        	     830	    124936 ns/op	  171128 B/op	      15 allocs/op
+BenchmarkMA12Prune/8192/reverse-true/cut-false-4        	     868	    159202 ns/op	  220280 B/op	      16 allocs/op
+BenchmarkMA12Prune/8192/reverse-true/cut-true-4         	     958	    124724 ns/op	  171128 B/op	      15 allocs/op
+PASS
+lane=pruneorder pair=5 version=base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA12Prune/24/reverse-false/cut-false-4         	  393175	       301.2 ns/op	     440 B/op	       5 allocs/op
+BenchmarkMA12Prune/24/reverse-false/cut-true-4          	  356857	       351.0 ns/op	     440 B/op	       5 allocs/op
+BenchmarkMA12Prune/24/reverse-true/cut-false-4          	  254811	       489.7 ns/op	     440 B/op	       5 allocs/op
+BenchmarkMA12Prune/24/reverse-true/cut-true-4           	  219036	       509.4 ns/op	     440 B/op	       5 allocs/op
+BenchmarkMA12Prune/8192/reverse-false/cut-false-4       	     784	    149991 ns/op	  220280 B/op	      16 allocs/op
+BenchmarkMA12Prune/8192/reverse-false/cut-true-4        	     867	    130885 ns/op	  171129 B/op	      15 allocs/op
+BenchmarkMA12Prune/8192/reverse-true/cut-false-4        	    1273	    224421 ns/op	  220280 B/op	      16 allocs/op
+BenchmarkMA12Prune/8192/reverse-true/cut-true-4         	     895	    156429 ns/op	  171129 B/op	      15 allocs/op
+PASS
+lane=pruneorder pair=5 version=pruneorder
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA12Prune/24/reverse-false/cut-false-4         	 1555794	        70.78 ns/op	     128 B/op	       1 allocs/op
+BenchmarkMA12Prune/24/reverse-false/cut-true-4          	 1000000	       150.8 ns/op	     192 B/op	       2 allocs/op
+BenchmarkMA12Prune/24/reverse-true/cut-false-4          	  277864	       423.6 ns/op	     376 B/op	       4 allocs/op
+BenchmarkMA12Prune/24/reverse-true/cut-true-4           	  193504	       548.7 ns/op	     440 B/op	       5 allocs/op
+BenchmarkMA12Prune/8192/reverse-false/cut-false-4       	    4668	     28841 ns/op	   49152 B/op	       1 allocs/op
+BenchmarkMA12Prune/8192/reverse-false/cut-true-4        	    1467	     74650 ns/op	  105536 B/op	      12 allocs/op
+BenchmarkMA12Prune/8192/reverse-true/cut-false-4        	    1435	     83184 ns/op	  114744 B/op	       4 allocs/op
+BenchmarkMA12Prune/8192/reverse-true/cut-true-4         	     900	    135003 ns/op	  171129 B/op	      15 allocs/op
+PASS
