@@ -40,5 +40,9 @@ Scripts expect `bin/`, `stores/`, `corpus/`, `raw/`, `ext/restic` next to `code/
 (F8-001), and `code/run_holdout.sh` (fetch, ingest, every lane frozen in HOLDOUT.md, pricing, chain model,
 controls). Evaluate: `python3 -I code/holdout_eval.py raw` (H-1..H-8), `python3 -I code/fam_summary.py
 raw/holdout-fam.jsonl`, `python3 -I code/price_analyze.py raw/price-holdout.jsonl`. Gate binary: `ZEROS3_F18_GATE=est<K>|loc`
-and `ZEROS3_F18_ADDNEXT=N` (unset = the engine's behaviour). The oracle lane (`-algorithm oracle`) is not part of any
+`ZEROS3_F18_ADDNEXT=N`, `ZEROS3_F18_ADDROOT=1` and `ZEROS3_F18_LEVELSTART=1` (unset = the engine's behaviour).
+Post-holdout exploration: `code/run_explore.sh` then `python3 -I code/explore_eval.py raw`; root decomposition:
+`code/run_rootsplit.sh SCRATCH` (receipts raw/rootsplit.jsonl). `code/recheck_f8001.sh` needs a scratch directory
+that uid 65534 can traverse (the eacces variant runs collect as that user). `code/publish.sh` and
+`code/make_manifest.py` are the publication helpers. The oracle lane (`-algorithm oracle`) is not part of any
 script: on ts-js it ran past a 10.5 min time box.

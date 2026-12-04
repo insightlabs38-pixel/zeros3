@@ -1,5 +1,5 @@
 diff --git a/zeros3.go b/zeros3.go
-index 20a5b25..18de8ee 100644
+index 20a5b25..87a0f5b 100644
 --- a/zeros3.go
 +++ b/zeros3.go
 @@ -85545,6 +85545,7 @@ func runAuthority(args []string) {
@@ -19,15 +19,16 @@ index 20a5b25..18de8ee 100644
  	s           *Store
  	pol         OptimizePolicy
  	nodes       []*rgNode
-@@ -87977,6 +87980,7 @@ func (g *rgGraph) generate(ctx context.Context) error {
+@@ -87977,6 +87980,8 @@ func (g *rgGraph) generate(ctx context.Context) error {
  							}
  						}
  					}
 +					cs = g.f18AddSameKeyNewer(v, cs)
++					cs = g.f18AddKeyRoot(v, cs)
  				default:
  					t0 := time.Now()
  					cs.singles = g.rgCandidates(v, inv, byKey)
-@@ -88335,6 +88339,9 @@ func (g *rgGraph) memOpts(ctx context.Context, m *authMigrator, v int32, cs rgCa
+@@ -88335,6 +88340,9 @@ func (g *rgGraph) memOpts(ctx context.Context, m *authMigrator, v int32, cs rgCa
  		}
  		return terr == nil
  	}
@@ -37,7 +38,7 @@ index 20a5b25..18de8ee 100644
  	prm := dwDcoreDefaultParams()
  	type single struct {
  		u   int32
-@@ -88390,6 +88397,8 @@ func (g *rgGraph) memOpts(ctx context.Context, m *authMigrator, v int32, cs rgCa
+@@ -88390,6 +88398,8 @@ func (g *rgGraph) memOpts(ctx context.Context, m *authMigrator, v int32, cs rgCa
  				return nil
  			}
  			var best []dwDcoreOp
@@ -46,7 +47,7 @@ index 20a5b25..18de8ee 100644
  			for _, loc := range g.pol.Locality {
  				if err := ctx.Err(); err != nil {
  					return err
-@@ -88401,10 +88410,22 @@ func (g *rgGraph) memOpts(ctx context.Context, m *authMigrator, v int32, cs rgCa
+@@ -88401,10 +88411,22 @@ func (g *rgGraph) memOpts(ctx context.Context, m *authMigrator, v int32, cs rgCa
  				if loc == 0 {
  					best = ops
  				}
@@ -69,17 +70,37 @@ index 20a5b25..18de8ee 100644
  			if refine {
  				if best == nil {
  					best = x.MatchLocal(target, g.pol.Locality[0])
-@@ -90020,6 +90041,9 @@ func (s *Store) AuthorityOptimize(ctx context.Context, pol OptimizePolicy) (Opti
+@@ -89952,6 +89974,9 @@ func (g *rgGraph) searchGroups(e *rgEval, part []int32) {
+ 	if e.oracle(part, limit) && (!(e.objective() <= j0) || !e.feasibleAll(part)) {
+ 		restoreSel(e, part, sel0)
+ 	}
++	if f18LevelStartOn {
++		g.f18LevelStart(e, part)
++	}
+ }
+ 
+ // legacyRepIn detects structural options present even in the canonical-free search.
+@@ -90020,6 +90045,9 @@ func (s *Store) AuthorityOptimize(ctx context.Context, pol OptimizePolicy) (Opti
  	rep.Discovery = g.disc
  	rep.CandidateSeconds = time.Since(t0).Seconds()
  	rep.Encodes, rep.EncodeSeconds = g.encs, float64(g.encNS)/1e9
-+	if f18Gate.estK > 0 || f18Gate.loc || f18AddNext > 0 {
-+		fmt.Fprintf(os.Stderr, "F18_GATE est=%d loc=%v skipped=%d addnext=%d added=%d encodes=%d\n", f18Gate.estK, f18Gate.loc, g.f18Gated, f18AddNext, g.f18Added, g.encs)
++	if f18Gate.estK > 0 || f18Gate.loc || f18AddNext > 0 || f18AddRoot {
++		fmt.Fprintf(os.Stderr, "F18_GATE est=%d loc=%v skipped=%d addnext=%d addroot=%v added=%d encodes=%d\n", f18Gate.estK, f18Gate.loc, g.f18Gated, f18AddNext, f18AddRoot, g.f18Added, g.encs)
 +	}
  	rep.SkippedTargets = g.skipped
  	rep.WorkBytes, rep.Deferred = g.work, g.deferred
  	g.markSurvivors()
-@@ -115668,6 +115692,7 @@ func runPackParity(args []string) {
+@@ -90070,6 +90098,9 @@ func (s *Store) AuthorityOptimize(ctx context.Context, pol OptimizePolicy) (Opti
+ 	}
+ 	_ = oracled
+ 	rep.SearchSeconds = time.Since(t1).Seconds()
++	if f18LevelStartOn {
++		fmt.Fprintf(os.Stderr, "F18_LEVEL parts=%d evals=%d improved=%d gain=%.0f search_s=%.3f\n", f18Level.Parts, f18Level.Evals, f18Level.Improved, f18Level.Gain, rep.SearchSeconds)
++	}
+ 	for _, w := range pol.Pareto {
+ 		fe, _ := g.solve(pol.Algorithm, w)
+ 		saved := g.pol.ReadWeight
+@@ -115668,6 +115699,7 @@ func runPackParity(args []string) {
  }
  
  func main() {
@@ -89,10 +110,10 @@ index 20a5b25..18de8ee 100644
  	if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
 diff --git a/zeros3_f18gate.go b/zeros3_f18gate.go
 new file mode 100644
-index 0000000..93b077d
+index 0000000..84e5ca5
 --- /dev/null
 +++ b/zeros3_f18gate.go
-@@ -0,0 +1,107 @@
+@@ -0,0 +1,267 @@
 +package main
 +
 +// F18 research gates on the optimizer's trial encodes (research only; default off).
@@ -109,6 +130,8 @@ index 0000000..93b077d
 +
 +import (
 +	"cmp"
++	"fmt"
++	"math"
 +	"os"
 +	"slices"
 +	"strconv"
@@ -199,6 +222,164 @@ index 0000000..93b077d
 +		}
 +	}
 +	return cs
++}
++
++// ZEROS3_F18_ADDROOT=1 offers every version of a key with history the key's newest version as one more candidate
++// (research, default off). Under -order newest that version is a forced CDC root, so it is the one base that never
++// costs a level of depth; discovery ranks bases by pairwise cost alone and can leave it out for a version whose nearest
++// neighbours are best encoded against that version itself (a hub).
++var f18AddRoot = os.Getenv("ZEROS3_F18_ADDROOT") != ""
++
++func (g *rgGraph) f18AddKeyRoot(v int32, cs rgCandSet) rgCandSet {
++	if !f18AddRoot || g.nodes[v].obj == nil {
++		return cs
++	}
++	_, newer := f18SameKey(g, v)
++	for _, u := range newer {
++		if g.nodes[u].newest && !slices.Contains(cs.singles, u) {
++			cs.singles = append(cs.singles, u)
++			g.f18Added++
++		}
++	}
++	return cs
++}
++
++// ZEROS3_F18_LEVELSTART=1 adds one more start to searchGroups for partitions of 2..8 nodes (research, default off):
++// every assignment of depth levels 0..MaxDepth to the partition's nodes gives each node its cheapest allowed option
++// whose bases all sit on lower levels of the same partition (level 0: an option without bases), priced statically
++// (record allocation plus own component bytes); each distinct selection is evaluated with the engine's objective
++// and feasibility, local search runs from the best, and the result replaces the selection only when it is better
++// (by more than 1) and feasible, as the other starts in searchGroups.
++var f18LevelStartOn = os.Getenv("ZEROS3_F18_LEVELSTART") != ""
++
++type f18LevelStats struct {
++	Parts, Evals, Improved int
++	Gain                   float64
++}
++
++var f18Level f18LevelStats
++
++func (g *rgGraph) f18LevelStart(e *rgEval, part []int32) {
++	n := len(part)
++	if n < 2 || n > 8 {
++		return
++	}
++	L := g.pol.MaxDepth + 1
++	if L < 2 {
++		return
++	}
++	idx := make(map[int32]int, n)
++	for k, v := range part {
++		idx[v] = k
++	}
++	// static price and in-partition base positions of each allowed option
++	type cand struct {
++		o     int32
++		price float64
++		bases []int
++	}
++	cands := make([][]cand, n)
++	for k, v := range part {
++		for o, opt := range g.nodes[v].opts {
++			if !e.allowed(v, int32(o)) {
++				continue
++			}
++			c := cand{o: int32(o), price: float64(opt.meta)}
++			for _, ci := range opt.comps {
++				c.price += float64(g.clen[ci])
++			}
++			ok := true
++			for _, b := range opt.bases {
++				p, in := idx[b]
++				if !in {
++					ok = false
++					break
++				}
++				c.bases = append(c.bases, p)
++			}
++			if ok {
++				cands[k] = append(cands[k], c)
++			}
++		}
++		if len(cands[k]) == 0 {
++			return
++		}
++	}
++	f18Level.Parts++
++	j0, sel0 := e.objective(), snapshotSel(e, part)
++	bestJ, best := math.Inf(1), []int32(nil)
++	seen := map[string]bool{}
++	lv, choice := make([]int, n), make([]int32, n)
++	total := 1
++	for range n {
++		total *= L
++	}
++	const maxEvals = 4096
++	for code := 0; code < total && f18Level.Evals < 1<<30; code++ {
++		c := code
++		for k := range n {
++			lv[k] = c % L
++			c /= L
++		}
++		feasible := true
++		for k := range n {
++			bi, bp := -1, math.Inf(1)
++			for i, cd := range cands[k] {
++				if (lv[k] == 0) != (len(cd.bases) == 0) {
++					continue
++				}
++				fits := true
++				for _, b := range cd.bases {
++					if lv[b] >= lv[k] {
++						fits = false
++						break
++					}
++				}
++				if fits && cd.price < bp {
++					bi, bp = i, cd.price
++				}
++			}
++			if bi < 0 {
++				feasible = false
++				break
++			}
++			choice[k] = cands[k][bi].o
++		}
++		if !feasible {
++			continue
++		}
++		key := fmt.Sprint(choice)
++		if seen[key] {
++			continue
++		}
++		seen[key] = true
++		if len(seen) > maxEvals {
++			break
++		}
++		f18Level.Evals++
++		for k, v := range part {
++			e.set(v, choice[k])
++		}
++		if e.feasibleAll(part) {
++			if j := e.objective(); j < bestJ {
++				bestJ, best = j, slices.Clone(choice)
++			}
++		}
++	}
++	if best == nil {
++		restoreSel(e, part, sel0)
++		return
++	}
++	for k, v := range part {
++		e.set(v, best[k])
++	}
++	e.localSearch(part, g.pol.MaxEvals/8)
++	if j := e.objective(); j < j0-1 && e.feasibleAll(part) {
++		f18Level.Improved++
++		f18Level.Gain += j0 - j
++		return
++	}
++	restoreSel(e, part, sel0)
 +}
 diff --git a/zeros3_f18hook.go b/zeros3_f18hook.go
 new file mode 100644

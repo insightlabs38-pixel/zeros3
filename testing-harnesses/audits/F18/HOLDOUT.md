@@ -57,3 +57,24 @@ Every lane must pass `verify -deep` and read every object back exactly, or it fa
 - **H-8 (union does not hurt):** union final <= 1.005x default final on the whole store.
 - **Reported, not rules:** restic and zstd/xdelta3 chain controls beside the engine lanes (dev: engine default
   final 0.65x restic; per-family engine store 1.2-1.6x a zstd `--patch-from` chain).
+
+## Second holdout (H2), frozen 2026-12-04T04:20Z before it was fetched (commit before the fetch)
+Why: the forced-root candidate (`ZEROS3_F18_ADDROOT`) and the level-start search (`ZEROS3_F18_LEVELSTART`) were built
+after the first holdout's results were seen, so that holdout cannot confirm them. H2 is new, untouched input.
+Selection (before any byte was read; registry version lists checked only for existence): five version families of
+public npm packages that F18 has not used, no version or file shared with dev or holdout, chosen for kind coverage
+(JavaScript bundles, TypeScript declarations, a native binary), not for expected effect: three-js
+(`three` build/three.module.js 0.160.0, 0.161.0, 0.162.0, 0.163.0, 0.164.1, 0.165.0), lodash-js (`lodash` lodash.js
+4.17.4, .10, .11, .15, .20, .21), rollup-node (`@rollup/rollup-linux-x64-gnu` rollup.linux-x64-gnu.node 4.20.0,
+4.21.0, 4.22.0, 4.24.0, 4.27.0, 4.28.0), chart-js (`chart.js` dist/chart.umd.js 4.4.0-4.4.4, 4.4.7), tsdom-dts
+(`typescript` lib/lib.dom.d.ts 5.0.4, 5.1.6, 5.2.2, 5.3.3, 5.4.2, 5.5.2). Fetch: `code/fetch_f18.py corpus holdout2`.
+Lanes (`code/run_holdout2.sh`), one per-family store each, binary `zeros3-gate` (sha256 437dd0e5...), `GOMEMLIMIT=off`,
+read-back with 3 repeats: cdc, default, addroot (`ZEROS3_F18_ADDROOT=1`), lstart (`ZEROS3_F18_LEVELSTART=1`), both.
+Every lane must pass `verify -deep` and read every object back exactly. Evaluation: `code/holdout2_eval.py raw`.
+- **R2-1 (no harm):** in every family, addroot, lstart and both final <= 1.005x that family's default final.
+- **R2-2 (level start):** lstart final <= 0.995x default final in at least 1 of 5 families (prevalence reported).
+- **R2-3 (forced root):** addroot final <= 0.995x default final in at least 1 of 5 families (prevalence reported).
+- **R2-4 (cost):** both's optimize CPU summed over families <= 1.10x default's.
+- **R2-5 (net):** both's final summed over families <= default's.
+A failed R2-2 or R2-3 leaves that mechanism at one split (exploratory evidence only); a failed R2-1 or R2-4 rejects it
+as a default as built.

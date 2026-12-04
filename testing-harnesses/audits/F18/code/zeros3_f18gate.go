@@ -14,6 +14,8 @@ package main
 
 import (
 	"cmp"
+	"fmt"
+	"math"
 	"os"
 	"slices"
 	"strconv"
@@ -104,4 +106,162 @@ func (g *rgGraph) f18AddSameKeyNewer(v int32, cs rgCandSet) rgCandSet {
 		}
 	}
 	return cs
+}
+
+// ZEROS3_F18_ADDROOT=1 offers every version of a key with history the key's newest version as one more candidate
+// (research, default off). Under -order newest that version is a forced CDC root, so it is the one base that never
+// costs a level of depth; discovery ranks bases by pairwise cost alone and can leave it out for a version whose nearest
+// neighbours are best encoded against that version itself (a hub).
+var f18AddRoot = os.Getenv("ZEROS3_F18_ADDROOT") != ""
+
+func (g *rgGraph) f18AddKeyRoot(v int32, cs rgCandSet) rgCandSet {
+	if !f18AddRoot || g.nodes[v].obj == nil {
+		return cs
+	}
+	_, newer := f18SameKey(g, v)
+	for _, u := range newer {
+		if g.nodes[u].newest && !slices.Contains(cs.singles, u) {
+			cs.singles = append(cs.singles, u)
+			g.f18Added++
+		}
+	}
+	return cs
+}
+
+// ZEROS3_F18_LEVELSTART=1 adds one more start to searchGroups for partitions of 2..8 nodes (research, default off):
+// every assignment of depth levels 0..MaxDepth to the partition's nodes gives each node its cheapest allowed option
+// whose bases all sit on lower levels of the same partition (level 0: an option without bases), priced statically
+// (record allocation plus own component bytes); each distinct selection is evaluated with the engine's objective
+// and feasibility, local search runs from the best, and the result replaces the selection only when it is better
+// (by more than 1) and feasible, as the other starts in searchGroups.
+var f18LevelStartOn = os.Getenv("ZEROS3_F18_LEVELSTART") != ""
+
+type f18LevelStats struct {
+	Parts, Evals, Improved int
+	Gain                   float64
+}
+
+var f18Level f18LevelStats
+
+func (g *rgGraph) f18LevelStart(e *rgEval, part []int32) {
+	n := len(part)
+	if n < 2 || n > 8 {
+		return
+	}
+	L := g.pol.MaxDepth + 1
+	if L < 2 {
+		return
+	}
+	idx := make(map[int32]int, n)
+	for k, v := range part {
+		idx[v] = k
+	}
+	// static price and in-partition base positions of each allowed option
+	type cand struct {
+		o     int32
+		price float64
+		bases []int
+	}
+	cands := make([][]cand, n)
+	for k, v := range part {
+		for o, opt := range g.nodes[v].opts {
+			if !e.allowed(v, int32(o)) {
+				continue
+			}
+			c := cand{o: int32(o), price: float64(opt.meta)}
+			for _, ci := range opt.comps {
+				c.price += float64(g.clen[ci])
+			}
+			ok := true
+			for _, b := range opt.bases {
+				p, in := idx[b]
+				if !in {
+					ok = false
+					break
+				}
+				c.bases = append(c.bases, p)
+			}
+			if ok {
+				cands[k] = append(cands[k], c)
+			}
+		}
+		if len(cands[k]) == 0 {
+			return
+		}
+	}
+	f18Level.Parts++
+	j0, sel0 := e.objective(), snapshotSel(e, part)
+	bestJ, best := math.Inf(1), []int32(nil)
+	seen := map[string]bool{}
+	lv, choice := make([]int, n), make([]int32, n)
+	total := 1
+	for range n {
+		total *= L
+	}
+	const maxEvals = 4096
+	for code := 0; code < total && f18Level.Evals < 1<<30; code++ {
+		c := code
+		for k := range n {
+			lv[k] = c % L
+			c /= L
+		}
+		feasible := true
+		for k := range n {
+			bi, bp := -1, math.Inf(1)
+			for i, cd := range cands[k] {
+				if (lv[k] == 0) != (len(cd.bases) == 0) {
+					continue
+				}
+				fits := true
+				for _, b := range cd.bases {
+					if lv[b] >= lv[k] {
+						fits = false
+						break
+					}
+				}
+				if fits && cd.price < bp {
+					bi, bp = i, cd.price
+				}
+			}
+			if bi < 0 {
+				feasible = false
+				break
+			}
+			choice[k] = cands[k][bi].o
+		}
+		if !feasible {
+			continue
+		}
+		key := fmt.Sprint(choice)
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+		if len(seen) > maxEvals {
+			break
+		}
+		f18Level.Evals++
+		for k, v := range part {
+			e.set(v, choice[k])
+		}
+		if e.feasibleAll(part) {
+			if j := e.objective(); j < bestJ {
+				bestJ, best = j, slices.Clone(choice)
+			}
+		}
+	}
+	if best == nil {
+		restoreSel(e, part, sel0)
+		return
+	}
+	for k, v := range part {
+		e.set(v, best[k])
+	}
+	e.localSearch(part, g.pol.MaxEvals/8)
+	if j := e.objective(); j < j0-1 && e.feasibleAll(part) {
+		f18Level.Improved++
+		f18Level.Gain += j0 - j
+		return
+	}
+	restoreSel(e, part, sel0)
 }

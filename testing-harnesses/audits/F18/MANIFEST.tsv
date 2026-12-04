@@ -1,0 +1,287 @@
+path	bytes	sha256	purpose
+DECISIONS.md	6180	fc31d13a2a4c34a6001c831bee8782f950f66b1ce1cf0b8f19d536ec6d273cc4	decision table, alternatives, gap to production
+FINDINGS.jsonl	11411	dcb1b4d0cbfe45ad168499d95a1c6655e7e6e130c9bbfd04d59cf4ae6a1e7785	findings ledger (JSON lines)
+FINDINGS.tsv	9882	e1c623a7b4310040e31cb847a101d607304ee029af629cb08a4f197168fbb3b5	findings ledger
+FRONTIER_INDEX.md	8907	8c1e5977c1afdef87087db2f5024a2496928ea40bafdbc41cea838b0ea828ba4	frontier index (F15-F18, F14 queue, DF handoffs)
+FRONTIER_QUEUE.tsv	11223	54634c61f49e08f5c4b16725fe5e41763bb3100acc95c7783952e38c59d90b1b	frontier queue
+HOLDOUT.md	6931	3824211384e6c6753cb22f82c0c20564218f94558c506a5a243ac33af317fd55	holdout selection and acceptance rules frozen before the fetch
+IDEAS.md	10019	981967833bd5794fd0a341a178d12e54b322b23f2af0f27731598b03e1393c3e	ideas ledger
+METHOD.md	7699	692c34c587448f0b318dbdbaf0a62e915501894e513249d6d3e5d0b8b468c817	method
+RECONCILIATION.md	7786	ce250249a641efe0941dfea4cb12e6c52859baddb8c622250275dc397315cd0f	reconciliation with F14-F17 and DF28-DF31
+REPRODUCE.md	3606	74b8e292a4d8fa459ebdd175a8cb47851d2b35d58c5878815bb2a35208ffba69	reproduction steps
+STATE.md	15910	4c82eb76fe9400f706931dd0d288e35eb14075b10d63fccac7d09b4492f97ebf	state, progress log and decisions made while the owner was away
+code/__pycache__/holdout2_eval.cpython-313.pyc	8545	af663095a376d94264ec17f1f45de0026eff294ec826f07bd4d6929a0e798ad6	harness or analysis script
+code/chain_model.py	5563	ef20bf1046d56ee6ec70fc201c22acc27d04313a368b79b5c6d78aa72e55ee73	harness or analysis script
+code/controls.py	3547	23921f2c6aa0c96e20c2b4ca9896159b23a6b9e47e09a50702cdd00dd33e1123	harness or analysis script
+code/engine_lane.py	3862	4ca4765c33b7a064f3da054c7ad3950c9c514964e343bc35d8ab4ae3ae6d1903	harness or analysis script
+code/explore_eval.py	2944	91ae6f74f7bc1f3232e1763a077d198573d3f6b4d0ce70000aa9046abff5446f	harness or analysis script
+code/fam_summary.py	1573	04ab30c27da8f9432b5cf9d8e8075f5e4746f04b6e5abe69376518da6e071111	harness or analysis script
+code/fetch_f18.py	5740	6d9a89a7479721cb36744b2213e0a6015abbbba38af5cb1651c666629466cbcf	harness or analysis script
+code/frontier_extract.py	1314	a10bfe62a9af8be4d44a48f24b281ee9078b6c22c37153701d8bd7c725496574	harness or analysis script
+code/holdout2_eval.py	3452	d3767d81435e334086f6fb9d51d931d3ba2b9fc13dcb2b92846cb00915691f06	harness or analysis script
+code/holdout_eval.py	6220	29d36ddc961dfa2acfb95af450cd4777cad14f072b4161b44a1fcc3edbf9a809	harness or analysis script
+code/make_manifest.py	2090	2143e2d760d13b59678a30e4845287d6a765c6a002c76c204447e4d02aa8918f	harness or analysis script
+code/price_analyze.py	3335	5a5d923d86ed72bb795bc50defc62605b4ffc9f2b74e41b86ec65ef0a08f8088	harness or analysis script
+code/publish.sh	1883	e363d6120859ef507b754e96102775561537077d43cfd6b2026e8a0123571ea7	harness or analysis script
+code/recheck_f8001.sh	877	685632bd117e59ef47b6788a40955e98819c76f00e611d637f25984b7558085d	harness or analysis script
+code/recheck_severe.sh	783	ca5fae5ae731f2eea714e004ca805f9975d2ad1792ada18e3f035f3e8f116184	harness or analysis script
+code/restic_lane.sh	1257	31b5269bf1da212cee1638f9a9fd0cf26637c629aaae3920fc8c2cc1a22e40ac	harness or analysis script
+code/run_controls_dev.sh	548	fdf583d1d5bda3845150d8732c5df888420643ca7a3638c2ba91b326cad8c14f	harness or analysis script
+code/run_dev_batch2.sh	1595	6927b7ed6c6389f49d3595a95979465524feaa81be39b69a735595cd647331a3	harness or analysis script
+code/run_dev_batch3.sh	1617	4bf082074aa4d46533a34160bb33d9e32f3e9bb41c9f821c9c8bb9baf9db33fc	harness or analysis script
+code/run_dev_batch4.sh	1299	42afb09248f188c6175ecb64b9ee502dd96d92a1d0a0469f0084cc9af90441a9	harness or analysis script
+code/run_dev_batch5.sh	1469	50fd22a42ce59d006d13206a3286c2881e83bef71e55ac97b77aae72fbfde59c	harness or analysis script
+code/run_dev_batch5b.sh	1401	4dee4b6797586bd02784c1333c3cda8dfd139d9ffd2be003d9696d31d94ea934	harness or analysis script
+code/run_dev_gate.sh	627	cb49c81520f7c78a5540b52376ddd19daf0b03dbb0e6817743057c5c03c01d6c	harness or analysis script
+code/run_explore.sh	1830	c0456a9e82190f6b078d35a6bf2a5eff20047bd838e97670689bb16c4dbbbe5a	harness or analysis script
+code/run_holdout.sh	3159	de20dadaf1f3e022e083a320772f9391c5f235ee212771d46bfd9581c3ffa290	harness or analysis script
+code/run_holdout2.sh	1233	029989cfe18852a61235506425232ad022c11fb5419ef48e1a521531ea8df792	harness or analysis script
+code/run_matrix.sh	694	5612e8f37f673de84c1412bea89b2fcd78b3865ac6cb0f1c7efdb21531a56c1c	harness or analysis script
+code/run_rootsplit.sh	2018	d5f4bba52991b10b30739ff1e786d294bece20aec5249dc62434913ed916a6a2	harness or analysis script
+code/summarize.py	1643	091a946bf9a9d0058f091c8f51b2f6d0c3ccff017df20e08a4dc7c1db01c2829	harness or analysis script
+code/zeros3_f18_ingest_test.go	3353	4b8c3a72ca5365310456984cd869dd2413901b05578bc80ee019cf5fdd4d722b	engine-side research file (copied into a disposable worktree)
+code/zeros3_f18_price_test.go	5281	5aac8ed25d60b633cdea997052ae1de3448f679d3f234791ee6868c837e14263	engine-side research file (copied into a disposable worktree)
+code/zeros3_f18_read_test.go	5295	b58c74b80602b9d90f8c253c01d79bee4ab7f5903d775a65941915cb094fc4ca	engine-side research file (copied into a disposable worktree)
+code/zeros3_f18gate.go	6992	def3dec41ea6be419f9c22d39404be5bbdf00f23dd2f99b6aa033974ec5235d6	engine-side research file (copied into a disposable worktree)
+code/zeros3_f18hook.go	3192	53e1499d8f9b0318ae287bcdb30619876d0040b33840e279fa6e3ff0fb6e8f28	engine-side research file (copied into a disposable worktree)
+code/zeros3_f18prof.go	1075	d25c243501ebb900fd478ada8f4c1cd39cc4b59d4c3a0107cd3ccf8e8d3bb3ce	engine-side research file (copied into a disposable worktree)
+patches/F18-001_adaptive_soft_limit.patch	1890	3a27f0f359cea859e6e62eef8bbede8410c3a60dec297e4a5b33b2bbe4b87ba3	patch against 48f26a3
+patches/F18-research-gate.patch	16707	6a161d9f165c1d03e8a5823ebddedd339d1e12bad487bf2e2e876141542175b7	patch against 48f26a3
+patches/F18-research-hooks.patch	5556	76ac44cdd3415ad67cafbae985141dc5fba7442f4d003e2fdf188de003ef961a	patch against 48f26a3
+raw/batch2.log	123930	a6d48a534f2bd9be0dcec0e15bec369431db2476bef9389b542e24500846bda3	dev lane receipts, profiles and logs
+raw/batch3.log	97314	26b7f8b6598733f5899187616d124039013a7016d94329593e5cd2900e8e7950	dev lane receipts, profiles and logs
+raw/batch4.log	58001	7b71512fc352c576828ba295895d95719799d79a8cea18edfd3ec88e50e6a77d	dev lane receipts, profiles and logs
+raw/batch5.log	1459	a360e4b088522a2e81b0628deeb1a7318e5dd494d6c7778d11fcd73bda5c9b92	dev lane receipts, profiles and logs
+raw/batch5b.log	40215	60ce66dd3ccd8d733dab4f595b30f3d41a86421a0da11cc272d39aae40f6b1de	dev lane receipts, profiles and logs
+raw/chain-model-dev.jsonl	2219	f9a246c17e3cf25edb76588c90f99a6476be0c99f2f11b99fa77f994c3513d89	chain model
+raw/chain-model-holdout.jsonl	2726	94f4ed582bf5a9819684c24a3e941b5c0128f1c32e92c29ab26d435dda8df675	chain model
+raw/chain-model-holdout.log	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	chain model
+raw/controls-dev.jsonl	3481	35475d801c9bc012157b32373bdfcc5a389e17c86ccafea1032024daf4dfad44	external control receipts
+raw/controls-dev.log	3683	f58006dbb0967bbe6c6060c7b70936af1b784b8200bba17f7f7ee280170f3174	external control receipts
+raw/controls-holdout.jsonl	4882	8b59f4a456d713d32592eeaa352997cc8df7b5a2a310fcb46824441adb930705	external control receipts
+raw/dbg-read.jsonl	2162	c924f509571682e3d6eee469695c39b7b1515f2a60f6c03d20be97e30011adc5	dev lane receipts, profiles and logs
+raw/dbg-serve.log	219	1fd22d75bb01a922ae7b9985e60e41cb1a68546db9ecf7952fb7a39b40a3c173	dev lane receipts, profiles and logs
+raw/dbg.jsonl	9933	49456aa2bac198ff4b02eb7991de4575500aafe1ecf8ed554503d88e5e3424c3	dev lane receipts, profiles and logs
+raw/dbg.jsonl.dbg.optimize.json	15805	0f97cbac9e2c8bdbde1c1699b38b16f5a9ed289933fc5a29950f6cb35d3c0c37	dev lane receipts, profiles and logs
+raw/engine-dev-limoff-prof.jsonl	9980	84be8b8349a3cd5971a1cf271c717b36508c289c8144fddba32789c26c373388	dev lane receipts, profiles and logs
+raw/engine-dev-limoff-prof.jsonl.limoff-prof.optimize.json	15809	01d9d77d60e2d3a761871fca3c7eaa47b93b4ae33c98fe4cd621be7aa149a2f3	dev lane receipts, profiles and logs
+raw/engine-dev-prof.jsonl	1412	5325f6c0df87a492c9076ccbfec91bf9cc30e0d34657d21bd9d6f3038c6464f5	dev lane receipts, profiles and logs
+raw/engine-dev-prof.log	1412	5325f6c0df87a492c9076ccbfec91bf9cc30e0d34657d21bd9d6f3038c6464f5	dev lane receipts, profiles and logs
+raw/engine-dev.jsonl	9994	4e8405dfa1ccc96839856e2b1164e9a44a7875bcb7d7d5a0248ad75dd7ae9c89	dev lane receipts, profiles and logs
+raw/engine-dev.jsonl.dev-default.optimize.json	15804	983e6e980f2311a6b70951102554f80ab9d53a423ae2352a7f2d557bb69ce67f	dev lane receipts, profiles and logs
+raw/engine-dev.log	9994	4e8405dfa1ccc96839856e2b1164e9a44a7875bcb7d7d5a0248ad75dd7ae9c89	dev lane receipts, profiles and logs
+raw/explore-fam.jsonl	91910	5087031c734a56af37571ce96f5df12478a52bee27b431d452e212bc334488f1	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.esb-elf:addnext4+lstart.optimize.json	5918	33ee27b16328738a415bb605686bef9923b09495327f64d8e457dfbe6b256166	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.esb-elf:addnext4+lstart.optimize.stderr	144	1e5c5563409bbd9774fad53b008af76c360d4e1059f80c9476bca2bef4e8b79a	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.esb-elf:addnext4.optimize.json	5903	2e2f8ecafebb879289b9229db0c70196faded8c33bb476cb781607db779eb6a8	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.esb-elf:addnext4.optimize.stderr	78	4e52cba7fc2c28c8003ccda8b6d8014036e934cfee0815f4c303d1b8bac230f4	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.esb-elf:addroot+lstart.optimize.json	5925	2b0266fe24d7501f1f835301c52249125f7b8ed3d4b803a591561973d4b70d30	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.esb-elf:addroot+lstart.optimize.stderr	143	e6c6cd4e210e0c0a2cb0881ab97e7c25f164ed14bac456131c34887980fbf8fc	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.esb-elf:addroot.optimize.json	5909	cd74ba34ad5379f150ccdb3e61cc77c68666e4a1a39ce55b5cc98f12538586ae	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.esb-elf:addroot.optimize.stderr	77	541025625b1b93774cc477859cb31113654c69b51ee239a2c4c2c964cc08fa7c	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.esb-elf:default.optimize.json	5918	667e2da08d679d75c1648a9f06ed70f09234d606eb4c3fe256e5ff9cbea68701	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.esb-elf:default.optimize.stderr	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.esb-elf:lstart.optimize.json	5910	e9b92cedd3c09c97f500acf6d653680e54028a5c280b13d4292b9e35269d7663	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.esb-elf:lstart.optimize.stderr	66	d59a4a05dbd2b79604290dc53cb37e68b1f82a98b02c6ea49cd83347991a5364	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.mime-json:addnext4+lstart.optimize.json	5991	8f965748e7a01bce497ecf1d50e4845af6d57f2b1fe98bd1dc5d5c1117830011	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.mime-json:addnext4+lstart.optimize.stderr	139	88cd68e00ac49ed0d02db7fa33a4fb62e7ceaf4d39848671008a55f71fc3c174	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.mime-json:addnext4.optimize.json	6011	f8b84a074fc258b482effe039a67a4358f4fe86e09555fc8180d01bf705840d9	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.mime-json:addnext4.optimize.stderr	78	05abcd438e37dcb31dd0ba7bcab0397a993cbba1fe6f5dbe3cedb8739cf845f8	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.mime-json:addroot+lstart.optimize.json	5982	0935d31b5f1c8b019bfbd9440fed16c551be8dd4c907cd7187e18e07cedf4688	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.mime-json:addroot+lstart.optimize.stderr	139	d752b331e38fb464f0df1b4c68d1faa4779fd4abe26f088b59763756a7087977	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.mime-json:addroot.optimize.json	5982	b76bb431b08e12efa1a6bf49819348cf75aae0c10ad2f56f9c96f17370fec7a5	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.mime-json:addroot.optimize.stderr	78	e755c56c4f9050a7a9a0e98c63ffcc7372199b6bea1c063802b1a4110087afd4	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.mime-json:default.optimize.json	5993	1b0063c35d0a0269e22fb6d421c93f468057eb4c89217fa014aade398fe803e6	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.mime-json:default.optimize.stderr	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.mime-json:lstart.optimize.json	5982	d195540ac6579aba5b661d2f1732e22d98bb26330a5f46916b357075d5b9753f	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.mime-json:lstart.optimize.stderr	61	d74cb784eaaee5928837ce5c966c0e49b1964837d305812e3be07efc08f39028	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.rdom-js:addroot.optimize.json	6222	9e414a376f778e55cdd05a96934b5ed50eed75d7acdd91742f5482cd9eabc4c8	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.rdom-js:addroot.optimize.stderr	77	47c0249b6dd2de28fb07fdb8182d1e22543f894b9320d8dc63022fecd7c78984	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.rdom-js:default.optimize.json	6223	0ca72d2c9600a7eb75b6cf6a0626e7aa6d61686cce8971a8cc5e36fd5f4428c3	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.rdom-js:default.optimize.stderr	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.rdom-js:lstart.optimize.json	6233	e81ec29dbd3c17bd3bad69f1e80568e9b223bdbfb23fe65b797ff31e44cb34d8	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.rdom-js:lstart.optimize.stderr	61	6f42c299fb805c2600377bbb1433611df5a150bf3d141b8a2cefda091af75a92	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.ts-js:addnext4+lstart.optimize.json	5855	ce229780ac3a5b0114114ec88d09d573102912b5afc77fc79df689b5b36e6294	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.ts-js:addnext4+lstart.optimize.stderr	139	8c75963acad7b861d3372368feab91b1c86cac1179a90b65d590d702d9acbd45	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.ts-js:addnext4.optimize.json	5856	628629fc5142cf88ee93ab909a4e6484a3a79e8ebe731bcc57547ba34a13ba19	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.ts-js:addnext4.optimize.stderr	78	b7ece35a71ea6e7e2e5a2609c9a1c923e5dcf401fef2bc0ed0919e2bf2b58895	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.ts-js:addroot+lstart.optimize.json	5891	4fd8c8baa7236719d89866a209f7f92d8939d3504143b9e433a8bbda97683ca2	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.ts-js:addroot+lstart.optimize.stderr	138	bc988cf0d479acbc36c046cc75d353fadaafa1e73cc0d5e69defe9a0ac523c20	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.ts-js:addroot.optimize.json	5880	e5c28d48a58e3faf7166f24871959ed29c8d93a6f414a40c1c5ab2af73ff03bd	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.ts-js:addroot.optimize.stderr	77	30c6ffb0fa8f10c7391f7df524ae2e847ce29d48e4355851cca2929903e19838	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.ts-js:default.optimize.json	5886	8b3ebfe08c31d2cd0b0a76c8bc741604f12af78cea3ea12dde3e15020faac48b	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.ts-js:default.optimize.stderr	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.ts-js:lstart.optimize.json	5896	b964ee71d238ebee0c079318f1d3cedf1d28c57612d0e5a258c4b98cbf0cc1a1	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.ts-js:lstart.optimize.stderr	61	a2583ca9ff3c7994b22dd147fc221b6a3fcf7d4c22e9d286c2df90cab08352b2	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.vue-js:addnext4+lstart.optimize.json	5862	a8af8ea745dd0e9576573dda19e5bae2e830b1f922a40bad62b993bd0780cb75	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.vue-js:addnext4+lstart.optimize.stderr	139	989629d0a4baf91779c2128791aedee6009d502d58dcad9edc2f7960202f3397	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.vue-js:addnext4.optimize.json	5860	089eb8d25b1a4408464732b76302976ac9ab9e47bdfffc27bf71677c98411aa3	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.vue-js:addnext4.optimize.stderr	78	32e2e466c01f695661cce94a7dc0891326cbeec454a6ed1a50cec9a7d89cf2f5	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.vue-js:addroot+lstart.optimize.json	5842	30b110bc1dc78e8e10a27a82706634cb0073008e6bc4433a0912d8b0f6a3849d	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.vue-js:addroot+lstart.optimize.stderr	138	584ed2ad51273d6c4d4372efb71af9873d6c9e1f095e31a30d2f98ee8c88bda5	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.vue-js:addroot.optimize.json	5838	901e1191ed759765cf78e1ed0245c9cc516b7e3eb41298a50808204e237e5ab6	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.vue-js:addroot.optimize.stderr	77	b7f4b1e684a230fb2a705973eca78cbe86019b642779cbb62c4635c67d2723d5	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.vue-js:default.optimize.json	5830	c9c3d576d91112775da610319d4a3722778a29b13c63c721ee92b8521fd6ec71	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.vue-js:default.optimize.stderr	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.vue-js:lstart.optimize.json	5848	c27f77ee869841883d3e3fd2489b4f9f229178b1afa3992f411f391a9893bf41	post-holdout exploratory lane receipts
+raw/explore-fam.jsonl.vue-js:lstart.optimize.stderr	61	0e789966e4412fd7e397e0f458db26d7c75e8931734906c2da77bebf4de8ecfa	post-holdout exploratory lane receipts
+raw/explore-run.log	76057	44573a09b7e1f602874852841cf876d187f2f7d038ddc2fc1e7622f4141d0ffb	post-holdout exploratory lane receipts
+raw/gate.log	62413	79194c250d683619c7ff286fbdb5e8adcc889388902a6b0e95b763af078c070a	dev lane receipts, profiles and logs
+raw/heap-dev-optimize.json	15807	cdb850ca06eeaf07a70b671c5759b624c8e0270e9ed4d7e37d884c304131a958	dev lane receipts, profiles and logs
+raw/heap-dev-optimize.pprof	47552	e819670fc63a375f5f318e6ee1328f315c887e788312328ae8a86c4540ee0078	dev lane receipts, profiles and logs
+raw/holdout-fam.jsonl	60773	92add90ac3bad315528e2d39af5d8c6fa4d6831d63e9d18b3ff2eccadd8ffa35	frozen holdout lane receipts
+raw/holdout-fam.jsonl.bcd-json:addnext4.optimize.json	5849	16cc8ebdb38291c8e6375e503a22bc331c3c1aefc9910a9aebe6571fd4696481	frozen holdout lane receipts
+raw/holdout-fam.jsonl.bcd-json:addnext4.optimize.stderr	64	61e00f4e7a14e518cc6755f7f7ce6cc22152bf5e7ab6282e0a20257743112132	frozen holdout lane receipts
+raw/holdout-fam.jsonl.bcd-json:default.optimize.json	5587	208f4e4ed035afe07ccc8883e4a5754204683d31b7bef3e36429c7d71a3b6059	frozen holdout lane receipts
+raw/holdout-fam.jsonl.bcd-json:loc32.optimize.json	5577	32ceab8c4dfc20f9d6314d70ca7cd27eecc1852b789d32d6550f7adaee0f67bf	frozen holdout lane receipts
+raw/holdout-fam.jsonl.bcd-json:nextN.optimize.json	5402	c3f9df730a31006a463501756ffff5b6c58bfe99c23e363d9c9b88e61df79cc8	frozen holdout lane receipts
+raw/holdout-fam.jsonl.lcss-node:addnext4.optimize.json	6043	dc763d3cd2d6be55cec7131743f16bda3fcbba36cfbfb9b5c945c9a4216aac68	frozen holdout lane receipts
+raw/holdout-fam.jsonl.lcss-node:addnext4.optimize.stderr	64	f5665127636661456ae6aab8356929bda2adeca4db841f99a1c9a3e4673b87ae	frozen holdout lane receipts
+raw/holdout-fam.jsonl.lcss-node:default.optimize.json	6043	40a9b2d7b8d27bb72ba049b8891ecc5631b2e7befa56f03c8bb51cab0109cbd8	frozen holdout lane receipts
+raw/holdout-fam.jsonl.lcss-node:loc32.optimize.json	6056	0fd3e2bbf9762d913629dd83b69eaff5e67ce775bd38cecf446d6faf692e96ba	frozen holdout lane receipts
+raw/holdout-fam.jsonl.lcss-node:nextN.optimize.json	5573	316b7607ea0366cb01d8645659838078ea46ad9008eaad4b6124e141e0be1b17	frozen holdout lane receipts
+raw/holdout-fam.jsonl.rdom-js:addnext4.optimize.json	6234	03687cb03023e13c6d0e5040b5d6a7ae9986bb3f4b2d2d3c22a25c06038b738e	frozen holdout lane receipts
+raw/holdout-fam.jsonl.rdom-js:addnext4.optimize.stderr	64	787bf40b9cce8cf55c90af43678815975efad12dec03a53cc3ff8108d249f8b2	frozen holdout lane receipts
+raw/holdout-fam.jsonl.rdom-js:default.optimize.json	6222	513999a7fa3aeaa053681814bf538667017783305b1c8522615efac81472156d	frozen holdout lane receipts
+raw/holdout-fam.jsonl.rdom-js:loc32.optimize.json	5946	03f78b6da42929287d238b188ff775969c85dc80053f013a7f6e54adb2e3c8e8	frozen holdout lane receipts
+raw/holdout-fam.jsonl.rdom-js:nextN.optimize.json	5461	b411175e478cc4f6f1318ee9c7083860ef79f875e8e8ae09583c3a92a8f5a08e	frozen holdout lane receipts
+raw/holdout-fam.jsonl.vue-js:addnext4.optimize.json	5856	45be763f5e60a1e9e51408a7ad43825d7567be2b25596d7ac5bdcfedb9c383ac	frozen holdout lane receipts
+raw/holdout-fam.jsonl.vue-js:addnext4.optimize.stderr	64	c5a1a40d3cf6f81833b80e8a771d4538809defb626859f863da0aabbb138bc2f	frozen holdout lane receipts
+raw/holdout-fam.jsonl.vue-js:default.optimize.json	5822	822645c7a268e3e7f5f2447f25381a4a36e2cc7ed23a53031629fd1fd57d7010	frozen holdout lane receipts
+raw/holdout-fam.jsonl.vue-js:loc32.optimize.json	5544	64614764a4fe7745bbe54c0b19eb877db1edca6a9ec67259161237b0a6f73e04	frozen holdout lane receipts
+raw/holdout-fam.jsonl.vue-js:nextN.optimize.json	5352	182545d6ffe0e81895219664c179624c1e3ac81495217bd8528fafd5f37b00fc	frozen holdout lane receipts
+raw/holdout-run.log	122777	2e55c5619d3f42326c91f039ac874ea262659b253c8118e5e555c7ab19b31c99	frozen holdout lane receipts
+raw/holdout.jsonl	107004	ada8b121786a6ce51706776e9423ccaf1ba5c9e206f37620f84fb911c9cdbdb3	frozen holdout lane receipts
+raw/holdout.jsonl.adapt.optimize.json	12658	d7e89c40d407911694b6ad735cab04e9e8a3279e2b926fc5e85b4959a2c55f4d	frozen holdout lane receipts
+raw/holdout.jsonl.cand1.optimize.json	10068	801354139e14417d81fe986eb8f2cb9af93943f8816827fd14e131c6d813191c	frozen holdout lane receipts
+raw/holdout.jsonl.default.optimize.json	12664	04f1368d60c963ad101bcfeac2daebb8e2030ee32c4318e09be9a75e23859048	frozen holdout lane receipts
+raw/holdout.jsonl.est1.optimize.json	10063	09ec770a10ab2d43ca42b58d33814f653a43247865228800c248612b39f5f7ea	frozen holdout lane receipts
+raw/holdout.jsonl.est1.optimize.stderr	67	bf56f944a78337f79de6ab3c55b73e6b48b47d21b8a866b33014e7d30cc959b5	frozen holdout lane receipts
+raw/holdout.jsonl.gloc.optimize.json	11246	508d33fcaab17e4ab5f44da559276111465f0c57be57ae65d62933faa92e20a3	frozen holdout lane receipts
+raw/holdout.jsonl.gloc.optimize.stderr	67	2c2cb74598bc6278f1b5e68615a49015332400dc2303614827098ea2bc546f3f	frozen holdout lane receipts
+raw/holdout.jsonl.limoff.optimize.json	12652	ad685967ecc9b2aac8c1a881163221c91b6031468ae29a7f818be9a59a667d72	frozen holdout lane receipts
+raw/holdout.jsonl.loc32.optimize.json	11815	acfea5278afb90c3e05dc46eb50b322896177df09dcad23da2945f2cfdc2b5aa	frozen holdout lane receipts
+raw/holdout.jsonl.nextN.optimize.json	9839	845d234fa6b334d47bd43b8b84acf2b0a99a9ffcf5a9d20f10ec7aab62a20058	frozen holdout lane receipts
+raw/holdout.jsonl.prevN.optimize.json	8963	2063c7e3fbb4588ccccc863b55c98dc32fa88a8dcfcc4a8253768eec5f99e985	frozen holdout lane receipts
+raw/holdout.jsonl.union.optimize.json	12959	043d0ba63ba3e3f09889ddb9f08ed91d2c8357746761afeb90dea0b45a125f3b	frozen holdout lane receipts
+raw/holdout.jsonl.union.optimize.stderr	67	452341714c722fc5844874eadb8b058be424b54e7e1177f30f891272909db743	frozen holdout lane receipts
+raw/ingest-explore-fam.jsonl	738	5169f0742c073c8b435b01666e16e3ce94c6de87edca581e2a245fc4c74b690d	dev lane receipts, profiles and logs
+raw/ingest-fam.jsonl	1015	928e9f1cf0abd732154489451cd3a22934e8fceb0a95eca11dd75c5306378c2f	dev lane receipts, profiles and logs
+raw/ingest-holdout-fam.jsonl	595	ef853c60e79a04e2dc8fe4d61470dbe6c70bcfd6d4e6b21a3dc2e0d3ee6b93b4	dev lane receipts, profiles and logs
+raw/ingest-holdout.jsonl	144	cf9fa563d9810929116e94700186abc93a15bd59816eee58beb31d5e1870421a	dev lane receipts, profiles and logs
+raw/ingest.jsonl	140	a5f5de8b71fb17db8bdb3140901cdfba5e94c6b65b65df7ce7695de470041c80	dev lane receipts, profiles and logs
+raw/manifest-dev.tsv	282216	8dc4669331d283af5a3df39bf9fe5f69a7720c9a9693a7b4b73f88c9886a6ff5	corpus manifest (public package names, sizes, sha256)
+raw/manifest-holdout.tsv	400567	7bdc96891a4c50b32a73cd4f5f72f3f2bad480c3d721b5cb93a2b2bf6055d15e	corpus manifest (public package names, sizes, sha256)
+raw/matrix-adapt.jsonl	19979	807804206bd5b4b208f36f50a8ef1ee5ce59bc8b951e591b922e984defb100cc	dev lane receipts, profiles and logs
+raw/matrix-adapt.jsonl.adapt-default.optimize.json	15802	fc6f40ca228331e8ee031d455766ac592770728ec7082e18e0d432490ae6f2bd	dev lane receipts, profiles and logs
+raw/matrix-adapt.jsonl.heap-limoff.optimize.json	15808	5dff18760ef9a6531c614988e8e8de6a924a289ae715fc49b641c39ac5087bcc	dev lane receipts, profiles and logs
+raw/matrix-fam.jsonl	71783	8d6aef14fdd36455f9c2740bfaa99811060feb3baee95dc49de7c94d53b68952	dev lane receipts, profiles and logs
+raw/matrix-fam.jsonl.esb-elf:default.optimize.json	5917	c4c689f1f5b13d7134cb260d1450813ced0432ec7255cfb70e9144c53acea78c	dev lane receipts, profiles and logs
+raw/matrix-fam.jsonl.esb-elf:loc32.optimize.json	5902	b64695c364c8711e9fc42f877dc3c6622a48a670a40b80572a956b9e74802158	dev lane receipts, profiles and logs
+raw/matrix-fam.jsonl.esb-elf:model.optimize.json	5147	2bfb5cd294542c1152e2a423cc61a7537d360e8721ec50b0b180b51c9d66b8fe	dev lane receipts, profiles and logs
+raw/matrix-fam.jsonl.esb-elf:next1.optimize.json	5156	91cce6eb3a30f87be533191e56685704a4ff88fb1f4d9685c5b461b4282ee0d6	dev lane receipts, profiles and logs
+raw/matrix-fam.jsonl.esb-elf:nextN.optimize.json	5435	5e740b4fc2f3636b9eef1345e95a39937f7627d4c5ab7a69214a4d7a7c62ce49	dev lane receipts, profiles and logs
+raw/matrix-fam.jsonl.esb-elf:prev1.optimize.json	4904	cd49eb89869a6375719d794ded8af95047f0c03e80055d25592d556faa738036	dev lane receipts, profiles and logs
+raw/matrix-fam.jsonl.esb-elf:prevN.optimize.json	5160	92af52f9f6f88e65afad551ec0ca3cea7fc8350af0dca741ba98154490de4636	dev lane receipts, profiles and logs
+raw/matrix-fam.jsonl.mime-json:default.optimize.json	6002	3240f952bd0f5c9332e638eb0763d08f322a53c794da338b9440067a2f7146a4	dev lane receipts, profiles and logs
+raw/matrix-fam.jsonl.mime-json:loc32.optimize.json	5992	11a1dc82a72ea230e9adb547ab5cd161a3b3a48e78783979994167128edb59b7	dev lane receipts, profiles and logs
+raw/matrix-fam.jsonl.mime-json:model.optimize.json	5540	a16da28080aeab4f8e91107a81be523eef403716dcfa3087ae64047b2e62922d	dev lane receipts, profiles and logs
+raw/matrix-fam.jsonl.mime-json:next1.optimize.json	5008	36aade3311d6c430f382292c8db131ffebd72791f25e6f9f5f9e2cbd92da355a	dev lane receipts, profiles and logs
+raw/matrix-fam.jsonl.mime-json:nextN.optimize.json	5537	79737fe2eeb5833d34cbca81a6edde55420d01070a732a9f7817eaf31b8c42e6	dev lane receipts, profiles and logs
+raw/matrix-fam.jsonl.mime-json:prev1.optimize.json	4701	826e852842ad24b25cfb682b0550586ff2c3b7566cebdca4d737388567b0f84b	dev lane receipts, profiles and logs
+raw/matrix-fam.jsonl.mime-json:prevN.optimize.json	5225	b7ba3b7c13eba0d170fbb47f2e1c1d3fb476eb464d5021ede819f4c509aa6ad8	dev lane receipts, profiles and logs
+raw/matrix-fam.jsonl.ts-js:default.optimize.json	5893	cad7c12e860e071b67315133270d84f1a4891ebec3ec2fa11fde212b9d10c0ac	dev lane receipts, profiles and logs
+raw/matrix-fam.jsonl.ts-js:loc32.optimize.json	5885	f4cafc79fcfe725a861d6d4c8d79e547b180282876fec166680bd03dae0352a8	dev lane receipts, profiles and logs
+raw/matrix-fam.jsonl.ts-js:model.optimize.json	4899	eff6ea0af62b4a339ff0558fd9da8164bc259664c9d5aae9391ace95b465104c	dev lane receipts, profiles and logs
+raw/matrix-fam.jsonl.ts-js:next1.optimize.json	5117	ff66eb92e4705b8c339059d6bf6983716d0ee08f98f608daf14ab5599ba67e14	dev lane receipts, profiles and logs
+raw/matrix-fam.jsonl.ts-js:nextN.optimize.json	5406	5caaf396e1aaccf0901a1e0f78779be02bb9a3e2d11e257255e6a1fe9c80c400	dev lane receipts, profiles and logs
+raw/matrix-fam.jsonl.ts-js:prev1.optimize.json	4876	c6cbb1b3c09f96956c74c3c0ffbaa702e0add592d352c5710fb9e73da3d73177	dev lane receipts, profiles and logs
+raw/matrix-fam.jsonl.ts-js:prevN.optimize.json	4872	0cac43cb2cd479855f928371fed094b9b800e6b680279c47e172f4bd91e8cd73	dev lane receipts, profiles and logs
+raw/matrix-fam5.jsonl	27300	8be5a68a8925f5e9c6524d70aa5c97249a7e5d60a498cee08b224faa66d64a66	dev lane receipts, profiles and logs
+raw/matrix-fam5.jsonl.esb-elf:addnext4.optimize.json	5903	c77fca96eeae8749265a89a7e400016c7d5db20ce21dc6cc4f86093fd383afd6	dev lane receipts, profiles and logs
+raw/matrix-fam5.jsonl.esb-elf:addnext4.optimize.stderr	64	d162bf01d1130a3948b382c9c94675b47d9cfa0b5e2544400976ac4e5db061ee	dev lane receipts, profiles and logs
+raw/matrix-fam5.jsonl.esb-elf:cand8.optimize.json	5912	53e71ccaf5718049caf99f560f50900a042fa7e5c7fab66bb84fd36dc1cb498f	dev lane receipts, profiles and logs
+raw/matrix-fam5.jsonl.esb-elf:cand8.optimize.stderr	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	dev lane receipts, profiles and logs
+raw/matrix-fam5.jsonl.mime-json:addnext4.optimize.json	5989	5b39a6810ed369fc27befd4f8adeb603260f4dc4075fe21dd3a79d5c05afa043	dev lane receipts, profiles and logs
+raw/matrix-fam5.jsonl.mime-json:addnext4.optimize.stderr	64	0d7eb97bb3892e0e280fb968257399ca62118d5428efb751413923be1d08f50c	dev lane receipts, profiles and logs
+raw/matrix-fam5.jsonl.mime-json:cand8.optimize.json	5967	a1ed41e609100ae8dc3bb644a24da7e7b305fb5ecac329e986a813291f851607	dev lane receipts, profiles and logs
+raw/matrix-fam5.jsonl.mime-json:cand8.optimize.stderr	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	dev lane receipts, profiles and logs
+raw/matrix-fam5.jsonl.ts-js:addnext4.optimize.json	5867	2aa352291f4c5774c31d14770b51d358ca140a7ffbad2584ba2df077b61471ff	dev lane receipts, profiles and logs
+raw/matrix-fam5.jsonl.ts-js:addnext4.optimize.stderr	64	f5665127636661456ae6aab8356929bda2adeca4db841f99a1c9a3e4673b87ae	dev lane receipts, profiles and logs
+raw/matrix-fam5.jsonl.ts-js:cand8.optimize.json	5855	94a53b3a5c1d2262d6b7fd072d79fa1c1d9fd6e3550e5e23ac86871065ca8441	dev lane receipts, profiles and logs
+raw/matrix-fam5.jsonl.ts-js:cand8.optimize.stderr	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	dev lane receipts, profiles and logs
+raw/matrix-gate.jsonl	108525	c14a4cb539cec8070e0edf4d444faf428c48eb3e690b95d3445b2dcb6f2a2c35	dev lane receipts, profiles and logs
+raw/matrix-gate.jsonl.g-addnext4-loc32.optimize.json	15311	6eb6ea9f87bff85a19ef1a07e64a2d44c9e909ae1d8848c72e981ffeb23659b7	dev lane receipts, profiles and logs
+raw/matrix-gate.jsonl.g-addnext4-loc32.optimize.stderr	66	27c878dd08140c348ce87d5ef246b04efb87b78b7c49def4a901e943223f73a2	dev lane receipts, profiles and logs
+raw/matrix-gate.jsonl.g-addnext4.optimize.json	15809	af6c3e609c27cca0b21ae1a36fa9e0650445131930e2a550c50ccc199139df3d	dev lane receipts, profiles and logs
+raw/matrix-gate.jsonl.g-addnext4.optimize.stderr	67	49fc058079406ab363a56088b82a786bf9382aa4bb61b868801d2d24c55f7371	dev lane receipts, profiles and logs
+raw/matrix-gate.jsonl.g-default.optimize.json	15808	7e2923f04d5f223d2217977ea6940e3665ee788dbe503fb1ef200816e990c4d8	dev lane receipts, profiles and logs
+raw/matrix-gate.jsonl.g-default.optimize.stderr	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	dev lane receipts, profiles and logs
+raw/matrix-gate.jsonl.g-est1-loc32.optimize.json	11856	aba542299d19c5d12187c0a40c75be20303ae5eddc35a57524faefc0f4830c1e	dev lane receipts, profiles and logs
+raw/matrix-gate.jsonl.g-est1-loc32.optimize.stderr	49	2f4689a5150c8de9e2542b1f7ec58be0fc8904f0106a97cf34bab21f3d622a2c	dev lane receipts, profiles and logs
+raw/matrix-gate.jsonl.g-est1.optimize.json	12138	ee0438b4ea2026aac0a631a70324ff1faf50a5f6128c42e656d3415946f5072e	dev lane receipts, profiles and logs
+raw/matrix-gate.jsonl.g-est1.optimize.stderr	49	69af49ab9ffbed0796e94aff9dba52da39d41f267909cad9d8da48b5186fc232	dev lane receipts, profiles and logs
+raw/matrix-gate.jsonl.g-est2-loc32.optimize.json	14495	2f4db34708251b95c0d8108fed9c3ef64fbf028368a62f10f615ac4dca05f5b1	dev lane receipts, profiles and logs
+raw/matrix-gate.jsonl.g-est2-loc32.optimize.stderr	49	ff05be23d2b961b0c89387a4a1763dffab2eb2d06f7e49f99e9d805fff861c1a	dev lane receipts, profiles and logs
+raw/matrix-gate.jsonl.g-est2.optimize.json	14975	57860fa69f0cd08a1cc606c5052200e4a334e072651e6c2b9b3fc1f0ed7d8320	dev lane receipts, profiles and logs
+raw/matrix-gate.jsonl.g-est2.optimize.stderr	50	5af572dddd2964fc651a9edf0f20f097b1f4b64eb034872eb37ba3db3e08c963	dev lane receipts, profiles and logs
+raw/matrix-gate.jsonl.g-loc.optimize.json	15232	504b8d3500a0a6e063e71fb3c2416d39947ac52284c4353e3445fbd8a0fbdf6f	dev lane receipts, profiles and logs
+raw/matrix-gate.jsonl.g-loc.optimize.stderr	49	1f0b273cfaaee9a8f1828fbd7bfacf4abb89d2d20743d6833af0731e60081bb3	dev lane receipts, profiles and logs
+raw/matrix-gate.jsonl.g-loc32.optimize.json	15308	6153df77970dfec23cd3f16aed81c4d2bdf34a9e16a95e310a59bd6777491c1e	dev lane receipts, profiles and logs
+raw/matrix-gate.jsonl.g-loc32.optimize.stderr	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	dev lane receipts, profiles and logs
+raw/matrix-gc.jsonl	91145	d5014f030da7aa35be8b0c3dfbffd561726415b3ee7e996424acdb2c1a4ae1dc	dev lane receipts, profiles and logs
+raw/matrix-gc.jsonl.default-gctrace.optimize.json	15810	6f7ae3939a794cc926a2cf4b2c96af82ba4951167fcb8ad3f970ab0c193b7597	dev lane receipts, profiles and logs
+raw/matrix-gc.jsonl.default-gctrace.optimize.stderr.gz	362350	a5349aaf56b52d7b560ce62d5ad598676b108c7f12047a8cb775519dfc7772e2	dev lane receipts, profiles and logs
+raw/matrix-gc.jsonl.gc100-lim192-r.optimize.json	15802	28c876aea4771270ca29ec271eae6a5b21af46a6a08f6aa928a5131a3a9f6347	dev lane receipts, profiles and logs
+raw/matrix-gc.jsonl.gc100-lim192.optimize.json	15811	deb5117d49b369253a7b11b26ac66892e45c500a4f118aaa4a900cf41eac9d91	dev lane receipts, profiles and logs
+raw/matrix-gc.jsonl.gc100-limoff.optimize.json	15800	cdabe8700beaae19c0c6307e02feafe13f4a079f0aa4aba9e1a5ed1af17b35d1	dev lane receipts, profiles and logs
+raw/matrix-gc.jsonl.gc25-lim384.optimize.json	15810	02f8b00abb9b41e0da0bcf993fbdc308a74ae16a694433e6b2c9afd65d44e7fc	dev lane receipts, profiles and logs
+raw/matrix-gc.jsonl.gc25-lim512.optimize.json	15801	ba8ea90f21dac758b11e1296da86ab51edd0f2dbc8033a17a8ef1cd82fd5f980	dev lane receipts, profiles and logs
+raw/matrix-gc.jsonl.gc25-lim640.optimize.json	15809	74e23fbebe86eaec23b2a929abd3954398b9e7b553b3c9189646e83f7f2f2c95	dev lane receipts, profiles and logs
+raw/matrix-gc.jsonl.gc25-limoff.optimize.json	15800	68e84a10cb62c104e7f627c30ba7c0f267919c3b6ea9fdaf4b32d6b960d18be2	dev lane receipts, profiles and logs
+raw/matrix-gc.jsonl.gcoff-lim2g.optimize.json	15808	2e4c5c5b75fbddb20427eb13bb8164361270069ff7084650f55e4b10446d86d6	dev lane receipts, profiles and logs
+raw/matrix-gc.log	51174	9b10c3cae372ad3b25abd8e494a6d26614f5a3669ace5422c8dc9c19ca4dad0a	dev lane receipts, profiles and logs
+raw/matrix-hooks.jsonl	38018	678db32e3c4991be482b6daf9d0c2056964e86935715e4dfb36566772c162613	dev lane receipts, profiles and logs
+raw/matrix-hooks.jsonl.h-next1.optimize.json	7449	41d6f3fb9bd7cf8fda40319db503efb60b44ffd9a44f604fa87cf77a124ba350	dev lane receipts, profiles and logs
+raw/matrix-hooks.jsonl.h-nextN.optimize.json	8527	c68c59c01292b6f73f7ffe4e27757dc966440e538f04a48a8d8da62fe42a3ee4	dev lane receipts, profiles and logs
+raw/matrix-hooks.jsonl.h-plan.optimize.json	15305	124d2fda68e74e66ad6e8bec144be7d6644f886c18070a2cbd17e78f790e2d43	dev lane receipts, profiles and logs
+raw/matrix-hooks.jsonl.h-prev1.optimize.json	6587	d7dd04c40e074bc8e056a21f7b9d789151558bac2683a0dd55b770a18a202ef7	dev lane receipts, profiles and logs
+raw/matrix-hooks.jsonl.h-prevN.optimize.json	7393	7d65047aed22db6716b9038e852390a1ac057521f8e6afe3c4c24ef6db102860	dev lane receipts, profiles and logs
+raw/matrix-hooks2.jsonl	37499	c4f05e1ee78765a0e5aeb97bb8c57af5c170508654d2b112ff54356302e30396	dev lane receipts, profiles and logs
+raw/matrix-hooks2.jsonl.h-next1.optimize.json	7442	44e70fa6ac1816882a2afe33b9d81eac446d78eb63ac74c2b3c7c66a38428fb6	dev lane receipts, profiles and logs
+raw/matrix-hooks2.jsonl.h-nextN.optimize.json	8527	fefcf487999571e0c0f3498e2ce1cbc23e84238a1f9de9bc23f2dd9fb2df011b	dev lane receipts, profiles and logs
+raw/matrix-hooks2.jsonl.h-plan.optimize.json	15306	d1b4e63e28f666968760d3b039504f9b628bb386cf37a46199ba35e070b9fbae	dev lane receipts, profiles and logs
+raw/matrix-hooks2.jsonl.h-prev1.optimize.json	6588	4874e5f4ea12f0380f3b906c3dc68e0e5b8d601da4d76a3f0a4408316c6580f1	dev lane receipts, profiles and logs
+raw/matrix-hooks2.jsonl.h-prevN.optimize.json	7392	f9d86c1df608587a44fb1b03c2f9ca6e53e530e066e9364309800888a25213dd	dev lane receipts, profiles and logs
+raw/matrix-knobs.jsonl	96732	c8736d2f6d4deaad9ea53f0e9f0f0ac5e204ffbbd5d65b26c31f64d44bfb8780	dev lane receipts, profiles and logs
+raw/matrix-knobs.jsonl.k-cand1-loc32.optimize.json	11866	7f80b6781b6b4b8ba17e785e5557ef5328e9388b8fbf6544430d5895f13d6e30	dev lane receipts, profiles and logs
+raw/matrix-knobs.jsonl.k-cand1.optimize.json	12141	ed21eda60bda2761e2f0432f42adc416a5ce68f446685e6c19bc158b9debc97b	dev lane receipts, profiles and logs
+raw/matrix-knobs.jsonl.k-default.optimize.json	15807	a2a126cffa8d74c6730d0893448281e0030f1f7be9c83a4f0c191b845f9dbe18	dev lane receipts, profiles and logs
+raw/matrix-knobs.jsonl.k-fast.optimize.json	11975	3c0ecd5b396fe533c6a5a1f075269dbb919400cf3f32e8378d2ccab40b3d4871	dev lane receipts, profiles and logs
+raw/matrix-knobs.jsonl.k-loc32.optimize.json	15315	7ac271ca32c5a5297b6be47d49c7c931f4e4aba850cc85b0e07d0309fe4fb671	dev lane receipts, profiles and logs
+raw/matrix-knobs.jsonl.k-nocache.optimize.json	15372	b94ff78ced64b5cfd0ec4552e3bb41a80f38ec364fdc59cdd970600a6e80e82e	dev lane receipts, profiles and logs
+raw/matrix-knobs.jsonl.k-retain.optimize.json	15926	e09c41dcd732b6465d21da3b0f9b15440fc2fbb9b10e739eae18cddb4855f6af	dev lane receipts, profiles and logs
+raw/matrix-knobs.jsonl.k-sketch.optimize.json	14860	7f9b699d1dc0be2afcb723af498a531781568970d2f34e3203b6e5033e711974	dev lane receipts, profiles and logs
+raw/matrix-knobs2.jsonl	76257	4440f0a7b3296ad90ea86dcccff512436dd2a624c56166d167a692c3d5e4ddc1	dev lane receipts, profiles and logs
+raw/matrix-knobs2.jsonl.k-cand1-loc32.optimize.json	11885	96f987b3282dba2b0b8f98faf089d20f883c61e269936880ff93ff0dda46f871	dev lane receipts, profiles and logs
+raw/matrix-knobs2.jsonl.k-cand1.optimize.json	12147	5eb71b7c8aa2224e4e09a5e847a343dded4750d435daa0fcd9b2ad214b1d83ae	dev lane receipts, profiles and logs
+raw/matrix-knobs2.jsonl.k-default.optimize.json	15802	0b9ded864c760894418dae787a6af39ccc881dbc09e25a8a37dd0dc2265674da	dev lane receipts, profiles and logs
+raw/matrix-knobs2.jsonl.k-fast.optimize.json	11968	3fa64093baa83c8c42898e68234a3b1a0fc26e8d5ac54bf8c3a26adb409d9a62	dev lane receipts, profiles and logs
+raw/matrix-knobs2.jsonl.k-loc32.optimize.json	15311	09d2915a90b5e290f78d77b27fcd4e2d4050738c3aa30ceaa88fe8fd081353c1	dev lane receipts, profiles and logs
+raw/matrix-knobs2.jsonl.k-retain.optimize.json	15942	65869898a04077fce16212a2aa1ebe6e785f816a6594ee856875b489f699d54b	dev lane receipts, profiles and logs
+raw/matrix-knobs2.jsonl.k-sketch.optimize.json	14851	d8c5e599c6482aad6627cb55bdb3a10038aa17c529660148714f4ac067054b04	dev lane receipts, profiles and logs
+raw/matrix-lim.log	39971	6c45e905c346270679ebf4ac49350ae7469382261b004a3aeac1f4e0416a008f	dev lane receipts, profiles and logs
+raw/plan-dev.tsv	3068	e0a51f3e0d178dc0168d643c7a08e89d1b4005873b6c8c50afd6109cf1288ca0	dev lane receipts, profiles and logs
+raw/plan-model-dev.tsv	1248	58a5da1e879eea165ebfbfa946811d06d2e87efa7c894b39204fa2a22127dff9	dev lane receipts, profiles and logs
+raw/price-dev.jsonl	134577	112c9ea91f4ae0d4454714755f64e6b291f10928c9e1fc954dcae89c0f9e4ffd	pricing experiment
+raw/price-dev.log	5	c26de83abdc9496cd1301470918ec39ecca1cf389ef0ae1c6504da1800d1c431	pricing experiment
+raw/price-holdout-analysis.txt	1537	e77a9e1e15b478e6d79fe7e79f0cbebfce8cdfc98dcca504255ca97319549ee6	pricing experiment
+raw/price-holdout.jsonl	168705	ff42cd0209c512e3ec5de9b562c2d9b48366eb537c6954c457e16b7f97345879	pricing experiment
+raw/price-holdout.log	5	c26de83abdc9496cd1301470918ec39ecca1cf389ef0ae1c6504da1800d1c431	pricing experiment
+raw/prof-dev-default.pprof	158477	7aa57a6bd525f2a562a951cfe7704d12a363a32194705d507979f75a22e7ce86	dev lane receipts, profiles and logs
+raw/prof-dev-limoff.pprof	81845	a1368c59a4e6756622b2a576ceb53ec6b771879393b515fa5afb8eeb814e1603	dev lane receipts, profiles and logs
+raw/recheck-f8-001-48f26a3-run1-scratch-not-traversable.log	3285	744b646580342c2fc13791cf64c294d7a493a12e98ef52ce95152a897360444a	severe-finding recheck log
+raw/recheck-f8-001-48f26a3.log	3702	be90c89baab4fb328b674cdcb00ea249278f29e89b022fbb0a41f14be0cafbfb	severe-finding recheck log
+raw/recheck-severe-48f26a3.log	3323	c16d75e1c480bcc30edbbedf60b107ac6ec30ea8906ebc351191d667f8e5ac51	severe-finding recheck log
+raw/restic-dev.jsonl	188	b88d8fabee6640f5e8abefe6a6ce937f6550734c5b733f9c40f7cfd10a8b84dc	restic control receipt
+raw/restic-holdout.jsonl	193	5810f06c2cd2f15119c6d9cae061fee98607bcced8e276fc794d61764d766c90	restic control receipt

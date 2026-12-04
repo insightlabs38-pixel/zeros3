@@ -69,8 +69,21 @@ gctrace are in MiB as those tools print them ("MB"); store sizes are bytes (MB =
    keep the newest version of a key as plain CDC chunks and older versions as deltas against a newer one. Predicts:
    latest-version reads never replay a delta; oldest-first retention never strands a base (F17-003); costs one
    re-encode per new version. Tested with the track A prototype; compared with forward chains and the engine.
+   Correction (04:10Z): the first prediction is not a difference. The engine's default `-order newest` already keeps
+   each key's newest version in CDC (`nd.newest`), so latest reads replay no delta after offline optimize either;
+   what Track B changes is when the work is done and which version each older version is encoded against.
 3. Recheck of the open HIGH (F8-002) at 48f26a3 if the F8 harness runs unchanged.
 
 ## Rejected as redundant here
 Another codec or dictionary study (F15/F17 own it); OT-1 metadata layout (F16); parallelizing the existing
 optimizer (DF28 handoff, engineering, Claude's queue); plan-cache economics (F10, DF28).
+
+## Outcome against the prior record (after the frozen holdout)
+- DF28's "optimize ~100x restic's backup CPU": on F18's holdout (192 MB) the CLI default is 343.6 CPU-s vs restic's
+  2.6 CPU-s backup (~134x), and 5.8x of it is the soft limit: with F18-001 it is 63.1 CPU-s (~25x) for the identical
+  store, 0.73x restic's bytes (H-1/H-2 PASS). The remaining planning work is still ~25x a CDC backup.
+- H-A (one cheap base per object keeps >= 90% of the reduction) is refuted on both splits (63-82%).
+- F17-005 (oracle beats the default on jquery/vue by 1-3%) and F18-004 (search keeps a worse plan on esb-elf) are not
+  generalized by the holdout's H-7 (0 of 4 families). The holdout's own gap is in discovery (F18-010): the newest
+  version of a key, a forced root under `-order newest`, is never offered to a hub version.
+- F8-001 and F14-001 are fixed at 48f26a3; F8-002 still reproduces (F18-006).

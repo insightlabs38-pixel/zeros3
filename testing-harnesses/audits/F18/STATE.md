@@ -146,6 +146,11 @@ RECONCILIATION, METHOD, MANIFEST, close.
   version its key's newest version, the forced root) and ZEROS3_F18_LEVELSTART (one more search start per partition
   of 2..8 nodes: enumerate depth levels, cheapest allowed option per node, engine objective, local search, keep if
   better). Both off by default; the holdout lanes used the earlier gate build, identical with both unset.
+- 04:16Z: level start on the dev instance of F18-004 (esb-elf, default candidates): objective 11,300,157 ->
+  10,846,903 (-4.0%, below nextN's 10,883,753), final 9,244,672 -> 8,880,128 B (-3.9%), 112 selections evaluated,
+  search 2.0 -> 2.4 s, optimize CPU unchanged (42.4 vs 43.3 CPU-s). ADDROOT adds nothing on esb-elf (the newest was
+  already discovered). The gate patch apply-and-build check (04:16-04:17Z) overlapped the esb-elf addroot+lstart lane;
+  its wall time may be perturbed.
 
 ## Decisions made while the owner was away
 - Primary baseline 48f26a3 (DF31 close), newest closed development batch; Q1 (research/next ca15d64) changes only

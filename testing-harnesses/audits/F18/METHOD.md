@@ -9,7 +9,7 @@ with Go 1.27.0 in detached worktrees. Binaries:
 | `zeros3-prof` | 48f26a3 + `code/zeros3_f18prof.go` + one `defer` in `main` | CPU profile of a CLI run (tooling) |
 | `zeros3-hook` | `zeros3-prof` + `code/zeros3_f18hook.go` + one line in the optimize case | research discovery hooks, peak heap profile (`patches/F18-research-hooks.patch`) |
 | `zeros3-adapt` | 48f26a3 + `patches/F18-001_adaptive_soft_limit.patch` | candidate patch (adaptive soft limit) |
-| `zeros3-gate` | 48f26a3 + `patches/F18-research-gate.patch` (the hooks patch, `code/zeros3_f18gate.go`, two edits in `memOpts`, one report line) | research estimate gates on trial encodes (`ZEROS3_F18_GATE`, default off) |
+| `zeros3-gate` | 48f26a3 + `patches/F18-research-gate.patch` (the hooks patch, `code/zeros3_f18gate.go`, two edits in `memOpts`, two lines in discovery, one in `searchGroups`, two report lines) | research flags, all off by default: estimate gates (`ZEROS3_F18_GATE`), same-key candidates added to discovery (`ZEROS3_F18_ADDNEXT=N`), the key's forced root added (`ZEROS3_F18_ADDROOT`), one more search start (`ZEROS3_F18_LEVELSTART`) |
 | `f18.test` | the `zeros3-gate` source + `code/zeros3_f18_*_test.go` (tag `f18`); hooks and gates off unless set | ingest, read-back, pricing harnesses |
 
 ## Workloads
@@ -71,3 +71,21 @@ engine by offering it through the plan hook on per-family stores (`code/run_dev_
 `code/controls.py`: zstd 1.5.5 `--patch-from` (level 19, `--long=27`) and xdelta3 3.0.11 (`-9`) chains in both
 orientations per version key, anchors zstd-compressed, every member decoded and SHA-256 checked.
 `code/restic_lane.sh`: restic 0.17.3 (DF28's pinned release, sha256 `5097faed...`) backs up the same split.
+
+## Holdout
+Selection and acceptance rules H-1..H-8 were frozen in `HOLDOUT.md` and pushed (3fad3c6) before any holdout byte was
+fetched; `code/run_holdout.sh` runs exactly those lanes and `code/holdout_eval.py` applies the rules to the receipts
+(final bytes from the verify step, plans from the optimize reports). A failed rule is reported as failed; no rule was
+changed after the fetch.
+
+## Post-holdout exploration (not ruled on)
+Two mechanisms suggested by the holdout were built afterwards and are labelled exploratory (`code/run_explore.sh`,
+`raw/explore*.jsonl`), on per-family stores of both splits and on both whole stores, one binary (`zeros3-gate`) for
+every lane:
+- **Forced-root candidate** (`ZEROS3_F18_ADDROOT`): after region discovery, offer each version of a key with history
+  that key's newest version, which `-order newest` keeps in CDC (so it never adds depth).
+- **Level start** (`ZEROS3_F18_LEVELSTART`): for each partition of 2..8 nodes, enumerate the assignments of depth
+  levels 0..MaxDepth; give each node its cheapest allowed option (static price: record allocation plus own component
+  bytes) whose bases all sit on lower levels; evaluate each distinct selection (at most 4,096) with the engine's own
+  objective and feasibility; run the engine's local search from the best with an eighth of `MaxEvals`; keep the result
+  only if feasible and better by more than 1. Stats per run on stderr (`F18_LEVEL`).

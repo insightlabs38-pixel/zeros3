@@ -2,7 +2,7 @@
 """F18 workload: bounded, version-pinned public inputs (npm registry, PyPI) plus seeded random and small controls.
 Every wire file is checked against the registry's published digest (npm sha512 integrity, PyPI sha256); every
 extracted object is recorded with its SHA-256 in OUT/manifest-<split>.tsv.
-usage: python3 -I fetch_f18.py OUT dev|holdout
+usage: python3 -I fetch_f18.py OUT dev|holdout|holdout2
 Kinds: V = one key, several versions (ingest order = version order); C = one object per file; S = single.
 The dev split is used for screening and tuning; the holdout split was frozen in HOLDOUT.md before it was fetched."""
 import base64, hashlib, io, json, random, subprocess, sys, tarfile, zipfile
@@ -72,8 +72,14 @@ elif SPLIT == "holdout":
     for pkg, v in [("vue", "3.5.13"), ("react-dom", "18.3.1"), ("rxjs", "7.8.1"), ("katex", "0.16.18")]:
         put("tgz", "C", f"{pkg}-{v}.tgz", npm_tgz(pkg, v))
     controls(1802)
+elif SPLIT == "holdout2":  # frozen in HOLDOUT.md (second holdout) before it was fetched
+    versioned("three-js", "three", "package/build/three.module.js", ["0.160.0", "0.161.0", "0.162.0", "0.163.0", "0.164.1", "0.165.0"])
+    versioned("lodash-js", "lodash", "package/lodash.js", ["4.17.4", "4.17.10", "4.17.11", "4.17.15", "4.17.20", "4.17.21"])
+    versioned("rollup-node", "@rollup/rollup-linux-x64-gnu", "package/rollup.linux-x64-gnu.node", ["4.20.0", "4.21.0", "4.22.0", "4.24.0", "4.27.0", "4.28.0"])
+    versioned("chart-js", "chart.js", "package/dist/chart.umd.js", ["4.4.0", "4.4.1", "4.4.2", "4.4.3", "4.4.4", "4.4.7"])
+    versioned("tsdom-dts", "typescript", "package/lib/lib.dom.d.ts", ["5.0.4", "5.1.6", "5.2.2", "5.3.3", "5.4.2", "5.5.2"])
 else:
-    sys.exit("split must be dev or holdout")
+    sys.exit("split must be dev, holdout or holdout2")
 
 with open(OUT / f"manifest-{SPLIT}.tsv", "w") as f:
     f.write("family\tsplit\tkind\tname\tsize\tsha256\n")
