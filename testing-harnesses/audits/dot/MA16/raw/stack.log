@@ -1,0 +1,128 @@
+go version go1.27.0 linux/amd64
+bc9c579128bf5a2e642268c64919d54eecb06768cb0cdeed25e208406e6c0e7a  zeros3.go
+=== RUN   TestMA16RetainedWindow
+    ma16_retained_test.go:49: RETAINED before=1269120 paused=7715152 delta=6446032 sourceWindow=4194304
+--- PASS: TestMA16RetainedWindow (0.05s)
+=== RUN   TestMA16Batches
+--- PASS: TestMA16Batches (0.05s)
+=== RUN   TestMA16Rank
+--- PASS: TestMA16Rank (0.02s)
+=== RUN   TestMA16Index
+--- PASS: TestMA16Index (0.01s)
+=== RUN   TestMA16Parallel
+    ma16_test.go:373: physical pack zipped=false SHA=3efca662d83f4782e7b559bb07d32690164154e9f9ee9e81045b7573321a9594 bytes=1077424
+    ma16_test.go:373: physical pack zipped=true SHA=59d5d7ad854f9338f1af2f9835dd54eb55159ae1ad9714a1c984b5ec9551f437 bytes=384228
+--- PASS: TestMA16Parallel (0.02s)
+=== RUN   TestC13PresetPackAdmissionAndReopen
+--- PASS: TestC13PresetPackAdmissionAndReopen (0.00s)
+=== RUN   TestC13PresetPackPublication
+=== RUN   TestC13PresetPackPublication/pack-before-publish
+=== RUN   TestC13PresetPackPublication/pack-after-rename
+--- PASS: TestC13PresetPackPublication (0.13s)
+    --- PASS: TestC13PresetPackPublication/pack-before-publish (0.06s)
+    --- PASS: TestC13PresetPackPublication/pack-after-rename (0.07s)
+=== RUN   TestC13PresetPackRejectsUnpaidContext
+--- PASS: TestC13PresetPackRejectsUnpaidContext (0.00s)
+=== RUN   TestDF20RepackMinBenefit
+--- PASS: TestDF20RepackMinBenefit (0.14s)
+=== RUN   TestDF23NativeColdRoundTrip
+--- PASS: TestDF23NativeColdRoundTrip (1.91s)
+=== RUN   TestDF23NativeFeatureGate
+--- PASS: TestDF23NativeFeatureGate (0.34s)
+=== RUN   TestDF23ColdManifestsSeparate
+--- PASS: TestDF23ColdManifestsSeparate (3.01s)
+=== RUN   TestFB05StageCheckpointCancelsLargePack
+--- PASS: TestFB05StageCheckpointCancelsLargePack (0.02s)
+=== RUN   TestP1B_MediumPack_SameManifestAsLoose
+--- PASS: TestP1B_MediumPack_SameManifestAsLoose (0.67s)
+=== RUN   TestP1B_MediumPack_DedupAndRevisions
+--- PASS: TestP1B_MediumPack_DedupAndRevisions (0.06s)
+=== RUN   TestP1B_MediumPack_MultipartPartsAndCompletion
+--- PASS: TestP1B_MediumPack_MultipartPartsAndCompletion (0.44s)
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks/compression=off
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks/compression=auto
+--- PASS: TestP3_RepackPipelineWritesIdenticalPacks (0.40s)
+    --- PASS: TestP3_RepackPipelineWritesIdenticalPacks/compression=off (0.18s)
+    --- PASS: TestP3_RepackPipelineWritesIdenticalPacks/compression=auto (0.22s)
+=== RUN   TestPack_PhysicalMatrix
+=== RUN   TestPack_PhysicalMatrix/loose
+=== RUN   TestPack_PhysicalMatrix/packed
+=== RUN   TestPack_PhysicalMatrix/mixed
+--- PASS: TestPack_PhysicalMatrix (0.22s)
+    --- PASS: TestPack_PhysicalMatrix/loose (0.06s)
+    --- PASS: TestPack_PhysicalMatrix/packed (0.08s)
+    --- PASS: TestPack_PhysicalMatrix/mixed (0.07s)
+=== RUN   TestPack_MixedManifestSpansLooseAndPacked
+--- PASS: TestPack_MixedManifestSpansLooseAndPacked (0.04s)
+=== RUN   TestPack_CompactPreservesLogicalState
+--- PASS: TestPack_CompactPreservesLogicalState (0.06s)
+=== RUN   TestPack_PlanBatchesBoundaries
+=== RUN   TestPack_PlanBatchesBoundaries/zero_candidates
+=== RUN   TestPack_PlanBatchesBoundaries/one_chunk_below_min_is_deferred
+=== RUN   TestPack_PlanBatchesBoundaries/one_chunk_at_min_makes_a_small_pack
+=== RUN   TestPack_PlanBatchesBoundaries/exactly_at_target_closes_the_pack
+=== RUN   TestPack_PlanBatchesBoundaries/one_chunk_short_of_target
+=== RUN   TestPack_PlanBatchesBoundaries/one_chunk_past_target_starts_a_second_pack
+=== RUN   TestPack_PlanBatchesBoundaries/undersized_tail_folds_into_previous_pack
+=== RUN   TestPack_PlanBatchesBoundaries/multiple_packs_plus_tail
+=== RUN   TestPack_PlanBatchesBoundaries/multiple_packs,_folded_tail
+--- PASS: TestPack_PlanBatchesBoundaries (0.00s)
+    --- PASS: TestPack_PlanBatchesBoundaries/zero_candidates (0.00s)
+    --- PASS: TestPack_PlanBatchesBoundaries/one_chunk_below_min_is_deferred (0.00s)
+    --- PASS: TestPack_PlanBatchesBoundaries/one_chunk_at_min_makes_a_small_pack (0.00s)
+    --- PASS: TestPack_PlanBatchesBoundaries/exactly_at_target_closes_the_pack (0.00s)
+    --- PASS: TestPack_PlanBatchesBoundaries/one_chunk_short_of_target (0.00s)
+    --- PASS: TestPack_PlanBatchesBoundaries/one_chunk_past_target_starts_a_second_pack (0.00s)
+    --- PASS: TestPack_PlanBatchesBoundaries/undersized_tail_folds_into_previous_pack (0.00s)
+    --- PASS: TestPack_PlanBatchesBoundaries/multiple_packs_plus_tail (0.00s)
+    --- PASS: TestPack_PlanBatchesBoundaries/multiple_packs,_folded_tail (0.00s)
+=== RUN   TestPack_CompactIsDeterministicAndRepeatedHashesPackOnce
+--- PASS: TestPack_CompactIsDeterministicAndRepeatedHashesPackOnce (0.07s)
+=== RUN   TestPack_DryRunAndZeroCandidatesWriteNothing
+--- PASS: TestPack_DryRunAndZeroCandidatesWriteNothing (0.01s)
+=== RUN   TestPack_StoreFormatVersionGate
+--- PASS: TestPack_StoreFormatVersionGate (0.02s)
+=== RUN   TestPack_CompactRefusesWhileStoreInUse
+--- PASS: TestPack_CompactRefusesWhileStoreInUse (0.01s)
+=== RUN   TestPack_UnpublishedArtifactsIgnored
+--- PASS: TestPack_UnpublishedArtifactsIgnored (0.01s)
+=== RUN   TestPack_StatsAndVerifyReportPhysicalLayout
+--- PASS: TestPack_StatsAndVerifyReportPhysicalLayout (0.05s)
+=== RUN   TestPack_CompactCrashPoints
+=== RUN   TestPack_CompactCrashPoints/during_pack_creation
+=== RUN   TestPack_CompactCrashPoints/after_data_write,_before_fsync
+=== RUN   TestPack_CompactCrashPoints/after_fsync
+=== RUN   TestPack_CompactCrashPoints/before_publication_rename
+=== RUN   TestPack_CompactCrashPoints/after_rename,_before_dir_fsync
+=== RUN   TestPack_CompactCrashPoints/published,_before_loose_deletion
+=== RUN   TestPack_CompactCrashPoints/partway_through_loose_deletion
+=== RUN   TestPack_CompactCrashPoints/second_pack_mid-creation
+=== RUN   TestPack_CompactCrashPoints/immediately_after_completion
+--- PASS: TestPack_CompactCrashPoints (0.98s)
+    --- PASS: TestPack_CompactCrashPoints/during_pack_creation (0.07s)
+    --- PASS: TestPack_CompactCrashPoints/after_data_write,_before_fsync (0.07s)
+    --- PASS: TestPack_CompactCrashPoints/after_fsync (0.08s)
+    --- PASS: TestPack_CompactCrashPoints/before_publication_rename (0.08s)
+    --- PASS: TestPack_CompactCrashPoints/after_rename,_before_dir_fsync (0.38s)
+    --- PASS: TestPack_CompactCrashPoints/published,_before_loose_deletion (0.08s)
+    --- PASS: TestPack_CompactCrashPoints/partway_through_loose_deletion (0.07s)
+    --- PASS: TestPack_CompactCrashPoints/second_pack_mid-creation (0.08s)
+    --- PASS: TestPack_CompactCrashPoints/immediately_after_completion (0.07s)
+=== RUN   TestPack_LogicalFeaturesOverPackedStore
+--- PASS: TestPack_LogicalFeaturesOverPackedStore (0.05s)
+=== RUN   TestDirectPack_BuilderEmitsSpecPackBytes
+--- PASS: TestDirectPack_BuilderEmitsSpecPackBytes (0.00s)
+=== RUN   TestDirectPack_BuilderAbortRemovesStaging
+--- PASS: TestDirectPack_BuilderAbortRemovesStaging (0.00s)
+=== RUN   TestDirectPack_RecordOrderFollowsObjectAndRepeatsWriteOnce
+--- PASS: TestDirectPack_RecordOrderFollowsObjectAndRepeatsWriteOnce (0.03s)
+=== RUN   TestDirectPack_TailBelowMinimumStaysLoose
+--- PASS: TestDirectPack_TailBelowMinimumStaysLoose (0.07s)
+=== RUN   TestDirectPack_MultiplePacksAndPackSizes
+--- PASS: TestDirectPack_MultiplePacksAndPackSizes (0.07s)
+=== RUN   TestDirectPack_MultipartPartsAndCompleteAreCanonical
+--- PASS: TestDirectPack_MultipartPartsAndCompleteAreCanonical (0.20s)
+=== RUN   TestDirectPack_AdaptiveCompressionOptionStillValidPackV1
+--- PASS: TestDirectPack_AdaptiveCompressionOptionStillValidPackV1 (0.02s)
+PASS

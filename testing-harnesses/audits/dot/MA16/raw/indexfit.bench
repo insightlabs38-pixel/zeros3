@@ -1,0 +1,80 @@
+TRIAL 1 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA16Index/32-4         	    4738	     38664 ns/op	    1897 B/op	       3 allocs/op
+BenchmarkMA16Index/2048-4       	     296	    361066 ns/op	  106640 B/op	       3 allocs/op
+BenchmarkMA16Index/20000-4      	      78	   1448077 ns/op	 1040802 B/op	       5 allocs/op
+PASS
+TRIAL 1 indexfit
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA16Index/32-4         	    4744	     21302 ns/op	    1898 B/op	       3 allocs/op
+BenchmarkMA16Index/2048-4       	     100	   1386591 ns/op	   13715 B/op	       3 allocs/op
+BenchmarkMA16Index/20000-4      	      66	   1551065 ns/op	   13844 B/op	       4 allocs/op
+PASS
+TRIAL 2 indexfit
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA16Index/32-4         	    5355	     22272 ns/op	    1896 B/op	       3 allocs/op
+BenchmarkMA16Index/2048-4       	     458	    290528 ns/op	   13714 B/op	       3 allocs/op
+BenchmarkMA16Index/20000-4      	     100	   1297289 ns/op	   13842 B/op	       4 allocs/op
+PASS
+TRIAL 2 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA16Index/32-4         	    5424	     29430 ns/op	    1896 B/op	       3 allocs/op
+BenchmarkMA16Index/2048-4       	     316	    364460 ns/op	  106662 B/op	       3 allocs/op
+BenchmarkMA16Index/20000-4      	      68	   1558635 ns/op	 1040794 B/op	       5 allocs/op
+PASS
+TRIAL 3 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA16Index/32-4         	    4682	     21504 ns/op	    1895 B/op	       3 allocs/op
+BenchmarkMA16Index/2048-4       	     397	    307031 ns/op	  106648 B/op	       3 allocs/op
+BenchmarkMA16Index/20000-4      	      84	   4304905 ns/op	 1040792 B/op	       5 allocs/op
+PASS
+TRIAL 3 indexfit
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA16Index/32-4         	    5182	     21904 ns/op	    1896 B/op	       3 allocs/op
+BenchmarkMA16Index/2048-4       	     472	    263039 ns/op	   13698 B/op	       3 allocs/op
+BenchmarkMA16Index/20000-4      	     100	   1326378 ns/op	   13837 B/op	       4 allocs/op
+PASS
+TRIAL 4 indexfit
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA16Index/32-4         	    4699	     28240 ns/op	    1896 B/op	       3 allocs/op
+BenchmarkMA16Index/2048-4       	     265	    382054 ns/op	   13704 B/op	       3 allocs/op
+BenchmarkMA16Index/20000-4      	     100	   1373549 ns/op	   13857 B/op	       4 allocs/op
+PASS
+TRIAL 4 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA16Index/32-4         	    5892	     19702 ns/op	    1896 B/op	       3 allocs/op
+BenchmarkMA16Index/2048-4       	     433	    268149 ns/op	  106641 B/op	       3 allocs/op
+BenchmarkMA16Index/20000-4      	      97	   1328619 ns/op	 1040815 B/op	       5 allocs/op
+PASS
+TRIAL 5 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA16Index/32-4         	    4561	     22914 ns/op	    1897 B/op	       3 allocs/op
+BenchmarkMA16Index/2048-4       	     360	    294258 ns/op	  106635 B/op	       3 allocs/op
+BenchmarkMA16Index/20000-4      	      97	   1223465 ns/op	 1040801 B/op	       5 allocs/op
+PASS
+TRIAL 5 indexfit
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA16Index/32-4         	    6982	     17608 ns/op	    1896 B/op	       3 allocs/op
+BenchmarkMA16Index/2048-4       	     442	    266810 ns/op	   13701 B/op	       3 allocs/op
+BenchmarkMA16Index/20000-4      	     100	   2083512 ns/op	   13848 B/op	       4 allocs/op
+PASS

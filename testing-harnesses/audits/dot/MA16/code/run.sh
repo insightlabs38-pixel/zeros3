@@ -8,6 +8,8 @@ mkdir -p "$scratch"/{raw,variants,patches}
 git -C "$repo" show "$pin:zeros3.go" > "$scratch/base.go"
 python3 "$here/candidates.py" "$scratch/base.go" "$scratch/patches"
 for tag in base batchcopies indexstream localitymaps rankpermutation windowlogical windowreuse stack; do
+  if [[ ${MA16_RESUME_PRIMARY:-0} == 1 && "$tag" != base && "$tag" != localitymaps && -x "$scratch/$tag.test" ]] &&
+     grep -q '^PASS$' "$scratch/raw/$tag.check"; then continue; fi
   w="$scratch/variants/$tag"
   mkdir -p "$w"; cp "$scratch/base.go" "$w/zeros3.go"; cp "$here/ma16_test.go" "$w/"
   (
@@ -22,7 +24,9 @@ for tag in base batchcopies indexstream localitymaps rankpermutation windowlogic
   ) > "$scratch/raw/$tag.check" 2>&1
 done
 for m in batchcopies:Batches indexstream:Index localitymaps:Compact rankpermutation:Rank windowlogical:Windows windowreuse:Windows; do
-  tag=${m%:*}; group=${m#*:}; dst="$scratch/raw/$tag.bench"; : > "$dst"
+  tag=${m%:*}; group=${m#*:}; dst="$scratch/raw/$tag.bench"
+  if [[ ${MA16_RESUME_PRIMARY:-0} == 1 && -f "$dst" ]] && [[ $(grep -c '^PASS$' "$dst") == 10 ]]; then continue; fi
+  : > "$dst"
   for i in {1..5}; do
     order=(base "$tag"); if (( i % 2 == 0 )); then order=("$tag" base); fi
     for side in "${order[@]}"; do

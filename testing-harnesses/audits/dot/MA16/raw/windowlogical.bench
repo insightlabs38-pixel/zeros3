@@ -1,0 +1,90 @@
+TRIAL 1 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA16Windows/512-raw-4         	     330	    282337 ns/op	  176243 B/op	     636 allocs/op
+BenchmarkMA16Windows/4096-raw-4        	      43	   2360623 ns/op	 1375672 B/op	    4894 allocs/op
+BenchmarkMA16Windows/512-mixed-flate-4 	      21	   4149741 ns/op	 4732309 B/op	     987 allocs/op
+BenchmarkMA16Windows/256-text-flate-4  	      28	   3935342 ns/op	 4771072 B/op	     598 allocs/op
+PASS
+TRIAL 1 windowlogical
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA16Windows/512-raw-4         	     262	    364222 ns/op	  169492 B/op	     636 allocs/op
+BenchmarkMA16Windows/4096-raw-4        	      46	   2044277 ns/op	 1271810 B/op	    4894 allocs/op
+BenchmarkMA16Windows/512-mixed-flate-4 	      25	   3978489 ns/op	 4746375 B/op	     987 allocs/op
+BenchmarkMA16Windows/256-text-flate-4  	      27	   3829371 ns/op	 4507473 B/op	     594 allocs/op
+PASS
+TRIAL 2 windowlogical
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA16Windows/512-raw-4         	     349	    281618 ns/op	  168942 B/op	     636 allocs/op
+BenchmarkMA16Windows/4096-raw-4        	      68	   1453492 ns/op	 1306069 B/op	    4893 allocs/op
+BenchmarkMA16Windows/512-mixed-flate-4 	      25	   3756269 ns/op	 4703313 B/op	     986 allocs/op
+BenchmarkMA16Windows/256-text-flate-4  	      25	   3762194 ns/op	 4741655 B/op	     597 allocs/op
+PASS
+TRIAL 2 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA16Windows/512-raw-4         	     222	    413005 ns/op	  178182 B/op	     636 allocs/op
+BenchmarkMA16Windows/4096-raw-4        	      34	   3150077 ns/op	 1383002 B/op	    4895 allocs/op
+BenchmarkMA16Windows/512-mixed-flate-4 	       9	   9931401 ns/op	 5238741 B/op	     994 allocs/op
+BenchmarkMA16Windows/256-text-flate-4  	      15	   6034417 ns/op	 4789409 B/op	     597 allocs/op
+PASS
+TRIAL 3 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA16Windows/512-raw-4         	     342	    290641 ns/op	  175198 B/op	     636 allocs/op
+BenchmarkMA16Windows/4096-raw-4        	      60	   1859388 ns/op	 1355715 B/op	    4894 allocs/op
+BenchmarkMA16Windows/512-mixed-flate-4 	      21	   4410732 ns/op	 4782854 B/op	     987 allocs/op
+BenchmarkMA16Windows/256-text-flate-4  	      31	   3283742 ns/op	 4584137 B/op	     595 allocs/op
+PASS
+TRIAL 3 windowlogical
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA16Windows/512-raw-4         	     241	    394992 ns/op	  171182 B/op	     636 allocs/op
+BenchmarkMA16Windows/4096-raw-4        	      54	   1778283 ns/op	 1276696 B/op	    4894 allocs/op
+BenchmarkMA16Windows/512-mixed-flate-4 	      18	   4860424 ns/op	 4853416 B/op	     989 allocs/op
+BenchmarkMA16Windows/256-text-flate-4  	      31	   3353071 ns/op	 4685273 B/op	     597 allocs/op
+PASS
+TRIAL 4 windowlogical
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA16Windows/512-raw-4         	     272	    369984 ns/op	  171037 B/op	     636 allocs/op
+BenchmarkMA16Windows/4096-raw-4        	      64	   1534565 ns/op	 1312717 B/op	    4894 allocs/op
+BenchmarkMA16Windows/512-mixed-flate-4 	      22	   4465417 ns/op	 4756108 B/op	     987 allocs/op
+BenchmarkMA16Windows/256-text-flate-4  	      25	   3830883 ns/op	 4784736 B/op	     598 allocs/op
+PASS
+TRIAL 4 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA16Windows/512-raw-4         	     276	    352976 ns/op	  175140 B/op	     636 allocs/op
+BenchmarkMA16Windows/4096-raw-4        	      56	   1649622 ns/op	 1358489 B/op	    4894 allocs/op
+BenchmarkMA16Windows/512-mixed-flate-4 	      19	   4713158 ns/op	 5001136 B/op	     990 allocs/op
+BenchmarkMA16Windows/256-text-flate-4  	      31	   3171141 ns/op	 4463835 B/op	     593 allocs/op
+PASS
+TRIAL 5 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA16Windows/512-raw-4         	     253	    367807 ns/op	  175814 B/op	     636 allocs/op
+BenchmarkMA16Windows/4096-raw-4        	      64	   1578527 ns/op	 1353707 B/op	    4894 allocs/op
+BenchmarkMA16Windows/512-mixed-flate-4 	      19	   5161401 ns/op	 4972141 B/op	     990 allocs/op
+BenchmarkMA16Windows/256-text-flate-4  	      15	  11063200 ns/op	 4987307 B/op	     601 allocs/op
+PASS
+TRIAL 5 windowlogical
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA16Windows/512-raw-4         	     163	    578193 ns/op	  176067 B/op	     637 allocs/op
+BenchmarkMA16Windows/4096-raw-4        	      50	   1926154 ns/op	 1287274 B/op	    4894 allocs/op
+BenchmarkMA16Windows/512-mixed-flate-4 	      18	   4834879 ns/op	 4775243 B/op	     987 allocs/op
+BenchmarkMA16Windows/256-text-flate-4  	      27	   3814222 ns/op	 4796266 B/op	     598 allocs/op
+PASS

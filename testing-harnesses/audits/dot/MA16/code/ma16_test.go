@@ -187,7 +187,7 @@ func ma16Native(t testing.TB, n int) (*Store, *liveSet) {
 	}
 	for i := range n {
 		body := ma16Data(i, 144)
-		ing, e := s.ingestStream(bytes.NewReader(body), true, ingestOptions{size: int64(len(body)), overlapFlush: true})
+		ing, e := s.ingestStream(bytes.NewReader(body), true, ingestOptions{overlapFlush: true})
 		if e != nil {
 			t.Fatal(e)
 		}

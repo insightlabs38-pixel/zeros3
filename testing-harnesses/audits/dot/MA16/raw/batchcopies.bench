@@ -1,0 +1,90 @@
+TRIAL 1 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA16Batches/12-4         	  203156	       449.2 ns/op	    1512 B/op	       6 allocs/op
+BenchmarkMA16Batches/1024-4       	    3910	     36431 ns/op	  147936 B/op	     103 allocs/op
+BenchmarkMA16Batches/24000-4      	     140	    685401 ns/op	 3468108 B/op	    2268 allocs/op
+BenchmarkMA16Batches/100000-4     	      24	   3772857 ns/op	14482313 B/op	    9411 allocs/op
+PASS
+TRIAL 1 batchcopies
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA16Batches/12-4         	  646179	       171.5 ns/op	     600 B/op	       2 allocs/op
+BenchmarkMA16Batches/1024-4       	    7892	     13289 ns/op	   53736 B/op	      17 allocs/op
+BenchmarkMA16Batches/24000-4      	     232	    370094 ns/op	 1271407 B/op	     291 allocs/op
+BenchmarkMA16Batches/100000-4     	      78	   1159152 ns/op	 5339498 B/op	    1187 allocs/op
+PASS
+TRIAL 2 batchcopies
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA16Batches/12-4         	  430490	       210.8 ns/op	     600 B/op	       2 allocs/op
+BenchmarkMA16Batches/1024-4       	   10000	     11685 ns/op	   53736 B/op	      17 allocs/op
+BenchmarkMA16Batches/24000-4      	     382	    291102 ns/op	 1271403 B/op	     291 allocs/op
+BenchmarkMA16Batches/100000-4     	       7	  30505941 ns/op	 5339496 B/op	    1187 allocs/op
+PASS
+TRIAL 2 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA16Batches/12-4         	  191190	       533.3 ns/op	    1512 B/op	       6 allocs/op
+BenchmarkMA16Batches/1024-4       	    2108	     43328 ns/op	  147936 B/op	     103 allocs/op
+BenchmarkMA16Batches/24000-4      	     100	    860059 ns/op	 3468107 B/op	    2268 allocs/op
+BenchmarkMA16Batches/100000-4     	      26	   3692893 ns/op	14482316 B/op	    9411 allocs/op
+PASS
+TRIAL 3 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA16Batches/12-4         	  182367	       489.0 ns/op	    1512 B/op	       6 allocs/op
+BenchmarkMA16Batches/1024-4       	    3567	     30096 ns/op	  147938 B/op	     103 allocs/op
+BenchmarkMA16Batches/24000-4      	     170	    607636 ns/op	 3468099 B/op	    2268 allocs/op
+BenchmarkMA16Batches/100000-4     	      31	   3137298 ns/op	14482307 B/op	    9411 allocs/op
+PASS
+TRIAL 3 batchcopies
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA16Batches/12-4         	  448317	       219.4 ns/op	     600 B/op	       2 allocs/op
+BenchmarkMA16Batches/1024-4       	   10000	     11834 ns/op	   53736 B/op	      17 allocs/op
+BenchmarkMA16Batches/24000-4      	     410	    251659 ns/op	 1271403 B/op	     291 allocs/op
+BenchmarkMA16Batches/100000-4     	      88	   1080364 ns/op	 5339501 B/op	    1187 allocs/op
+PASS
+TRIAL 4 batchcopies
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA16Batches/12-4         	  560796	       179.1 ns/op	     600 B/op	       2 allocs/op
+BenchmarkMA16Batches/1024-4       	    7735	     11098 ns/op	   53737 B/op	      17 allocs/op
+BenchmarkMA16Batches/24000-4      	     403	    222620 ns/op	 1271403 B/op	     291 allocs/op
+BenchmarkMA16Batches/100000-4     	      99	    958518 ns/op	 5339500 B/op	    1187 allocs/op
+PASS
+TRIAL 4 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA16Batches/12-4         	  197247	       439.6 ns/op	    1512 B/op	       6 allocs/op
+BenchmarkMA16Batches/1024-4       	    3898	     33233 ns/op	  147936 B/op	     103 allocs/op
+BenchmarkMA16Batches/24000-4      	     156	    607898 ns/op	 3468101 B/op	    2268 allocs/op
+BenchmarkMA16Batches/100000-4     	      12	  22894083 ns/op	14482304 B/op	    9411 allocs/op
+PASS
+TRIAL 5 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA16Batches/12-4         	  210943	       426.2 ns/op	    1512 B/op	       6 allocs/op
+BenchmarkMA16Batches/1024-4       	    2622	     33693 ns/op	  147937 B/op	     103 allocs/op
+BenchmarkMA16Batches/24000-4      	     126	    829677 ns/op	 3468102 B/op	    2268 allocs/op
+BenchmarkMA16Batches/100000-4     	      25	   3821280 ns/op	14482304 B/op	    9411 allocs/op
+PASS
+TRIAL 5 batchcopies
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA16Batches/12-4         	  443210	       211.5 ns/op	     600 B/op	       2 allocs/op
+BenchmarkMA16Batches/1024-4       	   10000	     10364 ns/op	   53736 B/op	      17 allocs/op
+BenchmarkMA16Batches/24000-4      	     420	    266522 ns/op	 1271406 B/op	     291 allocs/op
+BenchmarkMA16Batches/100000-4     	      99	   1016389 ns/op	 5339500 B/op	    1187 allocs/op
+PASS

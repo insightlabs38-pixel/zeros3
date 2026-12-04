@@ -1,0 +1,30 @@
+=== RUN   TestMA16Index
+--- PASS: TestMA16Index (0.05s)
+=== RUN   TestMA16Parallel
+    ma16_test.go:373: physical pack zipped=false SHA=3efca662d83f4782e7b559bb07d32690164154e9f9ee9e81045b7573321a9594 bytes=1077424
+    ma16_test.go:373: physical pack zipped=true SHA=59d5d7ad854f9338f1af2f9835dd54eb55159ae1ad9714a1c984b5ec9551f437 bytes=384228
+--- PASS: TestMA16Parallel (0.20s)
+=== RUN   TestFB05StageCheckpointCancelsLargePack
+--- PASS: TestFB05StageCheckpointCancelsLargePack (0.02s)
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks/compression=off
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks/compression=auto
+--- PASS: TestP3_RepackPipelineWritesIdenticalPacks (3.37s)
+    --- PASS: TestP3_RepackPipelineWritesIdenticalPacks/compression=off (1.08s)
+    --- PASS: TestP3_RepackPipelineWritesIdenticalPacks/compression=auto (2.29s)
+=== RUN   TestMA16Index
+--- PASS: TestMA16Index (0.04s)
+=== RUN   TestMA16Parallel
+    ma16_test.go:373: physical pack zipped=false SHA=3efca662d83f4782e7b559bb07d32690164154e9f9ee9e81045b7573321a9594 bytes=1077424
+    ma16_test.go:373: physical pack zipped=true SHA=59d5d7ad854f9338f1af2f9835dd54eb55159ae1ad9714a1c984b5ec9551f437 bytes=384228
+--- PASS: TestMA16Parallel (0.22s)
+=== RUN   TestFB05StageCheckpointCancelsLargePack
+--- PASS: TestFB05StageCheckpointCancelsLargePack (0.03s)
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks/compression=off
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks/compression=auto
+--- PASS: TestP3_RepackPipelineWritesIdenticalPacks (3.76s)
+    --- PASS: TestP3_RepackPipelineWritesIdenticalPacks/compression=off (1.43s)
+    --- PASS: TestP3_RepackPipelineWritesIdenticalPacks/compression=auto (2.33s)
+PASS
+ok  	zeros3	8.732s

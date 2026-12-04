@@ -1,0 +1,70 @@
+TRIAL 1 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA16Compact/64-4         	      79	   1245299 ns/op	 1400037 B/op	    2978 allocs/op
+BenchmarkMA16Compact/768-4        	      10	   8660098 ns/op	 4973496 B/op	   31185 allocs/op
+PASS
+TRIAL 1 localitymaps
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA16Compact/64-4         	      81	   1218377 ns/op	 1388243 B/op	    2912 allocs/op
+BenchmarkMA16Compact/768-4        	       7	  12369629 ns/op	 4931236 B/op	   30397 allocs/op
+PASS
+TRIAL 2 localitymaps
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA16Compact/64-4         	      70	   1441081 ns/op	 1389732 B/op	    2911 allocs/op
+BenchmarkMA16Compact/768-4        	      10	   8507017 ns/op	 4871588 B/op	   30403 allocs/op
+PASS
+TRIAL 2 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA16Compact/64-4         	      81	   1242082 ns/op	 1399169 B/op	    2976 allocs/op
+BenchmarkMA16Compact/768-4        	      10	   8891822 ns/op	 4977162 B/op	   31188 allocs/op
+PASS
+TRIAL 3 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA16Compact/64-4         	      74	   1269619 ns/op	 1400770 B/op	    2984 allocs/op
+BenchmarkMA16Compact/768-4        	       9	  10359921 ns/op	 4989824 B/op	   31183 allocs/op
+PASS
+TRIAL 3 localitymaps
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA16Compact/64-4         	      80	   1255393 ns/op	 1389888 B/op	    2914 allocs/op
+BenchmarkMA16Compact/768-4        	      10	   8562401 ns/op	 4867143 B/op	   30386 allocs/op
+PASS
+TRIAL 4 localitymaps
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA16Compact/64-4         	      87	   1149414 ns/op	 1385659 B/op	    2910 allocs/op
+BenchmarkMA16Compact/768-4        	       9	   9600775 ns/op	 4888890 B/op	   30417 allocs/op
+PASS
+TRIAL 4 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA16Compact/64-4         	      81	   1213666 ns/op	 1399135 B/op	    2978 allocs/op
+BenchmarkMA16Compact/768-4        	      10	   9244660 ns/op	 4974046 B/op	   31191 allocs/op
+PASS
+TRIAL 5 base
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA16Compact/64-4         	      86	   1180258 ns/op	 1397996 B/op	    2969 allocs/op
+BenchmarkMA16Compact/768-4        	       3	  34930706 ns/op	 5357704 B/op	   31193 allocs/op
+PASS
+TRIAL 5 localitymaps
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA16Compact/64-4         	      50	   1811589 ns/op	 1395452 B/op	    2915 allocs/op
+BenchmarkMA16Compact/768-4        	      10	   8971786 ns/op	 4875821 B/op	   30416 allocs/op
+PASS
