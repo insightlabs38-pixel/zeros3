@@ -17,7 +17,7 @@ import (
 )
 
 // runnerVersion is part of every identity: a change of the result semantics invalidates older caches.
-const runnerVersion = "t1run-v3"
+const runnerVersion = "t1run-v4"
 
 func isRuntimeOnlyEnv(e string) bool {
 	return strings.HasPrefix(e, "ZEROS3_TEST_BIN=") || strings.HasPrefix(e, "ZEROS3_BINCACHE=") || strings.HasPrefix(e, "ZEROS3_FIXTURE_CACHE=")

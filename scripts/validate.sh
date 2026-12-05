@@ -137,9 +137,20 @@ stage_fast()    {
 # Authority qualification: every root test outside the authority suite runs with all committed
 # manifests retired onto delta bodies (ZEROS3_G1_RETIRE_ALL; tests of the CDC layout itself run with
 # CDC authoritative and are covered by TestAuthorityEquiv_*); the authority suite runs natively.
+# Both lanes always run, under the strict gate (exact skip policy, flake history), and keep their own evidence and
+# per-test summary in $Q_OUT (default $VALIDATE_LOG_DIR/<stage>): <stage>.json/.tsv for the retired-everything lane,
+# <stage>-native.json/.tsv for the authority suite. The stage fails if either lane fails.
 authskip='^(TestAuthority|FuzzAuth|FuzzXDelta|TestXDelta)'
-stage_authority() { t1 authority -v -skip "$authskip" && t1 normal -v -run "$authskip"; }
-stage_authority-race() { t1 authority-race -v -skip "$authskip" && t1 race -v -run "$authskip"; }
+auth_lanes() {
+	out=$(realpath -m "${Q_OUT:-$logs/$1}")
+	mkdir -p "$out" || return 1
+	rc=0
+	T1_EVIDENCE="$out/$1.json" t1 "$1" -v -strict -skip "$authskip" -summary "$out/$1.tsv" ${Q_ACK:+-ack $Q_ACK} || rc=1
+	T1_EVIDENCE="$out/$1-native.json" t1 "$2" -v -strict -run "$authskip" -summary "$out/$1-native.tsv" ${Q_ACK:+-ack $Q_ACK} || rc=1
+	return $rc
+}
+stage_authority() { auth_lanes authority normal; }
+stage_authority-race() { auth_lanes authority-race race; }
 stage_static() {
 	build_bin && cd "$root/testing-harnesses" && go run ./runner -group static -bin "$bin"
 }

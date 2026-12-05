@@ -90,6 +90,9 @@ func parse(out string) parsed {
 		}
 		name := m[3]
 		sec, _ := strconv.ParseFloat(m[4], 64)
+		if m[1] != "" && !strings.Contains(name, "/") {
+			continue // indented and not a subtest: output a test printed (a child process quoted in a failure)
+		}
 		if strings.Contains(name, "/") {
 			if m[2] == "FAIL" && p.failedSub[top(name)] == "" {
 				p.failedSub[top(name)] = name
