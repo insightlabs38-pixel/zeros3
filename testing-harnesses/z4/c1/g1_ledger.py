@@ -54,7 +54,7 @@ RULES = [
  # DF39: the residual of the repaired hook, by family
  (r"^(AuthGroupEconomics|B4AuthorityClosures|B5(CrashCuts|OnlineRelayout|ReconRelayout|RepeatedSpanAdmitsAuthority|RevertAll)|B6|B7LazyRep|B8Incumbent|B9(CrashMatrix|CrossProcess|GroupFaults|GroupedLifecycle|MixedLegacy)|FB13LocalizedRebase)",
   ["admission-from-cdc-exact", "optimizer-exact-on-retired-content"]),
- (r"^(B10GroupStaleViews|DF12NativeTree|DF2(CompactAuthority|LargeLegal)|GF3NativePhrase|GF6.*Negotiation|DF30Windowed|DF5(Discovery|ScopedMultiBase)|DF7Compacted|C16)",
+ (r"^(B10GroupStaleViews|DF12NativeTree|DF2(CompactAuthority|LargeLegal)|GF3NativePhrase|GF6.*Negotiation|DF30Windowed|DF5(Discovery|ScopedMultiBase)|DF7Compacted|C16|DF27OnlineOptimizeChurn)",
   ["admission-from-cdc-exact", "optimizer-exact-on-retired-content", "rep-lifecycle-exact"]),
  (r"^(GF2NativeCrashBoundaries|GF7PublicationCuts)$", ["rep-crash-publication"]),
  (r"^(B9ActiveGroupReclaimed|DF0(Diagnostics|GenericRepair|LiveReadCost)|DF4RangeReuse|DF5(Incumbent|MetadataLast|ScopedCompiled|ScopedRepair|ScopedStream)|DFSatSigned|GF2NativeAuthority|GF7TranslatedAuthority|GF8CompiledSnapshot|RepELFSections)",
