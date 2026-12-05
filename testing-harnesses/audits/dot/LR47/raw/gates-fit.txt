@@ -1,0 +1,8 @@
+lr47-gate cohort=pre-adjacent family=olmicro role=attention rows=409 cols=640 nativeLow=false nativeAffine=false
+lr47-gate cohort=pre-adjacent family=olmicro role=delta rows=409 cols=640 nativeLow=false nativeAffine=false
+lr47-gate cohort=pre-adjacent family=olmicro role=embedding rows=409 cols=640 nativeLow=false nativeAffine=false
+lr47-gate cohort=pre-adjacent family=olmicro role=mlp rows=51 cols=5120 nativeLow=false nativeAffine=false
+lr47-gate cohort=rl-adjacent-1 family=olmo2 role=attention0 rows=128 cols=2048 nativeLow=true nativeAffine=false
+lr47-gate cohort=rl-adjacent-1 family=olmo2 role=attention8 rows=128 cols=2048 nativeLow=false nativeAffine=false
+lr47-gate cohort=rl-adjacent-1 family=olmo2 role=embedding rows=128 cols=2048 nativeLow=true nativeAffine=false
+lr47-gate cohort=rl-adjacent-1 family=olmo2 role=mlp rows=128 cols=2048 nativeLow=false nativeAffine=false
