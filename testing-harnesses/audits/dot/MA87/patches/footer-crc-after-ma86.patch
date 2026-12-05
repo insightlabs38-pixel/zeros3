@@ -1,0 +1,64 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -124770,17 +124770,30 @@
+ 	if size < repSSlegacyFooterLen {
+ 		return repSSFooter{}, repSScorrupt("file of %d bytes has no footer", size)
+ 	}
+-	var m [8]byte
+-	if err := repSSreadFull(r, m[:], size-8); err != nil {
+-		return repSSFooter{}, err
++	// Known formats all fit in one short suffix. If a ReaderAt cannot
++	// supply the larger suffix, retain the old magic-first retry semantics.
++	var scratch [repSSversionedFooterLen]byte
++	suffix := scratch[:min(size, repSSversionedFooterLen)]
++	cached := repSSreadFull(r, suffix, size-int64(len(suffix))) == nil
++	var magic uint64
++	if cached {
++		magic = binary.LittleEndian.Uint64(suffix[len(suffix)-8:])
++	} else {
++		var m [8]byte
++		if err := repSSreadFull(r, m[:], size-8); err != nil {
++			return repSSFooter{}, err
++		}
++		magic = binary.LittleEndian.Uint64(m[:])
+ 	}
+-	magic := binary.LittleEndian.Uint64(m[:])
+ 	var f repSSFooter
+ 	switch magic {
+ 	case repSSlegacyMagic:
+-		var b [repSSlegacyFooterLen]byte
+-		if err := repSSreadFull(r, b[:], size-repSSlegacyFooterLen); err != nil {
+-			return f, err
++		b := suffix[len(suffix)-repSSlegacyFooterLen:]
++		if !cached {
++			b = scratch[:repSSlegacyFooterLen]
++			if err := repSSreadFull(r, b, size-repSSlegacyFooterLen); err != nil {
++				return f, err
++			}
+ 		}
+ 		f.Family, f.Len = repSSFamilyLegacy, repSSlegacyFooterLen
+ 		f.Checksum = repSSCksumCRC32
+@@ -124797,9 +124810,11 @@
+ 		if size < repSSversionedFooterLen {
+ 			return f, repSScorrupt("file of %d bytes has no versioned footer", size)
+ 		}
+-		var b [repSSversionedFooterLen]byte
+-		if err := repSSreadFull(r, b[:], size-repSSversionedFooterLen); err != nil {
+-			return f, err
++		b := scratch[:]
++		if !cached {
++			if err := repSSreadFull(r, b, size-repSSversionedFooterLen); err != nil {
++				return f, err
++			}
+ 		}
+ 		f.Family, f.Len = repSSFamilyRocksDB, repSSversionedFooterLen
+ 		if magic == repSSpebbleMagic {
+@@ -124882,7 +124897,7 @@
+ 	b := &repSSRawBlock{Payload: buf[:h.Size]}
+ 	copy(b.Trailer[:], buf[h.Size:])
+ 	if verify && cksum == repSSCksumCRC32 {
+-		c := crc32.Update(crc32.Checksum(b.Payload, repSScastagnoli), repSScastagnoli, b.Trailer[:1])
++		c := crc32.Checksum(buf[:h.Size+1], repSScastagnoli)
+ 		c = (c>>15 | c<<17) + 0xa282ead8
+ 		if c != binary.LittleEndian.Uint32(b.Trailer[1:]) {
+ 			return nil, repSScorrupt("block at %d: checksum mismatch", h.Off)

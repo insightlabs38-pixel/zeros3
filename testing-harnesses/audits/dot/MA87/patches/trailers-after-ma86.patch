@@ -1,0 +1,70 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -125304,29 +125304,42 @@
+ 		r.fail("trailer runs")
+ 		return nil
+ 	}
+-	kinds := make([]byte, 0, n)
+-	var tot uint64
++	runStart := r.pos
++	var total uint64
+ 	for i := uint64(0); i < nr && r.err == nil; i++ {
+-		k := r.take(1)
++		r.take(1)
+ 		run := r.uv(uint64(n))
+ 		if r.err != nil {
+ 			return nil
+ 		}
+-		tot += run
+-		if tot > uint64(n) || run == 0 {
++		total += run
++		if total > uint64(n) || run == 0 {
+ 			r.fail("trailer run")
+ 			return nil
+ 		}
+-		for j := uint64(0); j < run; j++ {
+-			kinds = append(kinds, k[0])
+-		}
+ 	}
+-	if r.err == nil && tot != uint64(n) {
+-		r.fail("trailer runs cover %d of %d records", tot, n)
++	if r.err != nil {
++		return nil
+ 	}
++	if total != uint64(n) {
++		r.fail("trailer runs cover %d of %d records", total, n)
++		return nil
++	}
++	// The kind runs are already verified. Rewalk their compact bytes
++	// while assigning sequence numbers, instead of allocating n kinds.
++	runs := r.b[runStart:r.pos]
+ 	out := make([]uint64, 0, n)
+ 	prev := int64(0)
++	var left uint64
++	var kind byte
+ 	for i := 0; i < n && r.err == nil; i++ {
++		if left == 0 {
++			kind = runs[0]
++			v, k := binary.Uvarint(runs[1:])
++			left = v
++			runs = runs[1+k:]
++		}
++		left--
+ 		z := r.uv(math.MaxUint64)
+ 		d := int64(z>>1) ^ -int64(z&1)
+ 		prev += d
+@@ -125334,13 +125347,11 @@
+ 			r.fail("sequence number")
+ 			return nil
+ 		}
+-		out = append(out, uint64(prev)<<8|uint64(kinds[i]))
++		out = append(out, uint64(prev)<<8|uint64(kind))
+ 	}
+ 	return out
+ }
+ 
+-// Port source: zeros3-z3/sstz3/recipe.go
+-// members is the number of digests the recipe lists.
+ func (r *repSSRecipe) members() int {
+ 	if r.Form == repSSFormBlocks {
+ 		return len(r.Blocks) + 1

@@ -1,0 +1,106 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -123660,6 +123660,17 @@
+ // restarts that are not strictly increasing entry boundaries (the first at 0), and a
+ // truncated restart array. fn may be nil.
+ func repSSWalkBlock(b []byte, lim repSSLimits, fn func(i int, key, val []byte) error) (*repSSLayout, error) {
++	return repSSWalkBlockMode(b, lim, fn, nil, true)
++}
++
++type repSSMetaPiece struct {
++	shared, start, keyEnd, valueEnd int
++	restart                         bool
++}
++
++// Validates the same block grammar with optional layout, keys or metadata
++// cursor. Metadata observers only receive offsets, never publish state.
++func repSSWalkBlockMode(b []byte, lim repSSLimits, fn func(i int, key, val []byte) error, piece func(repSSMetaPiece), keepLayout bool) (*repSSLayout, error) {
+ 	lim = lim.norm()
+ 	if len(b) < 4 {
+ 		return nil, repSScorrupt("block of %d bytes", len(b))
+@@ -123687,6 +123698,7 @@
+ 		prevRestart = offset
+ 	}
+ 	var key []byte
++	prevLen := 0
+ 	pos, ri, nextRestart := 0, 0, 0
+ 	for pos < payload {
+ 		isRestart := ri < restartCount && nextRestart == pos
+@@ -123706,8 +123718,8 @@
+ 			return nil, repSScorrupt("value length varint at %d", pos)
+ 		}
+ 		hdr := pos + n1 + n2 + n3
+-		if shared > uint64(len(key)) || (isRestart && shared != 0) {
+-			return nil, repSScorrupt("shared length %d with previous key of %d at %d", shared, len(key), pos)
++		if shared > uint64(prevLen) || (isRestart && shared != 0) {
++			return nil, repSScorrupt("shared length %d with previous key of %d at %d", shared, prevLen, pos)
+ 		}
+ 		if nonShared > uint64(lim.MaxRecordBytes) || vlen > uint64(lim.MaxRecordBytes) ||
+ 			nonShared > uint64(payload-hdr) || vlen > uint64(payload-hdr)-nonShared {
+@@ -123717,22 +123729,31 @@
+ 			return nil, repSSErrLimit
+ 		}
+ 		if isRestart {
+-			l.RestartIdx = append(l.RestartIdx, l.Entries)
++			if keepLayout {
++				l.RestartIdx = append(l.RestartIdx, l.Entries)
++			}
+ 			ri++
+ 			if ri < restartCount {
+ 				nextRestart = int(binary.LittleEndian.Uint32(b[payload+4*ri:]))
+ 			}
+ 		}
+-		key = append(key[:shared], b[hdr:hdr+int(nonShared)]...)
+-		val := b[hdr+int(nonShared) : hdr+int(nonShared)+int(vlen)]
+-		l.Shared = append(l.Shared, int(shared))
++		keyEnd := hdr + int(nonShared)
++		valueEnd := keyEnd + int(vlen)
++		prevLen = int(shared) + int(nonShared)
++		if keepLayout {
++			l.Shared = append(l.Shared, int(shared))
++		}
+ 		if fn != nil {
+-			if err := fn(l.Entries, key, val); err != nil {
++			key = append(key[:shared], b[hdr:keyEnd]...)
++			if err := fn(l.Entries, key, b[keyEnd:valueEnd]); err != nil {
+ 				return nil, err
+ 			}
+ 		}
++		if piece != nil {
++			piece(repSSMetaPiece{int(shared), hdr, keyEnd, valueEnd, isRestart})
++		}
+ 		l.Entries++
+-		pos = hdr + int(nonShared) + int(vlen)
++		pos = valueEnd
+ 	}
+ 	if pos != payload {
+ 		return nil, repSScorrupt("entries end at %d, payload ends at %d", pos, payload)
+@@ -125576,17 +125597,20 @@
+ 	if err != nil {
+ 		return err
+ 	}
+-	var lay *repSSLayout
+-	lay, err = repSSWalkBlock(dec, lim, nil)
+-	if err != nil {
++	// Retain validated offsets only; callbacks get no prefix observation
++	// unless the entire metadata block passed structural validation.
++	var pieces []repSSMetaPiece
++	if _, err = repSSWalkBlockMode(dec, lim, nil, func(p repSSMetaPiece) { pieces = append(pieces, p) }, false); err != nil {
+ 		return err
+ 	}
+-	isRestart := map[int]bool{}
+-	for _, i := range lay.RestartIdx {
+-		isRestart[i] = true
++	var key []byte
++	for _, p := range pieces {
++		key = append(key[:p.shared], dec[p.start:p.keyEnd]...)
++		if err := fn(key, dec[p.keyEnd:p.valueEnd], p.restart); err != nil {
++			return err
++		}
+ 	}
+-	_, err = repSSWalkBlock(dec, lim, func(i int, key, val []byte) error { return fn(key, val, isRestart[i]) })
+-	return err
++	return nil
+ }
+ 
+ // Port source: zeros3-z3/sstz3/table.go

@@ -1,0 +1,7 @@
+# MA87 phase A: Independent measurements
+
+Closed DF40 patch stack through MA86; not an engine update. Go 1.27, AMD EPYC, pinned core8, one P, five alternating rounds. All eight actual table/footer structural hashes matched, including unsupported Pebble v7. Footer reads fell from 61 bytes across two calls to 53 bytes across one call for the known versioned fixtures; the legacy narrow-fragment fallback and short footer test both pass.
+
+Three additional local changes passed exact-output checks. The split recipe-head parser removes the duplicate assembled wire buffer with no change to digest count/body budget. Bounded list sizing lowers allocation count; its Go-source timing is inconclusive. The validated offset-descriptor metadata variant reduces Go-source open time to 0.51×, but costs an extra 3,008 transient bytes on a small RocksDB LZ4 table. It does not publish callbacks for a partially validated block. Both the descriptor variant and a two-pass/no-layout control will be compared alongside the combined patch on two new 24,000-record producer table fragments.
+
+The alternative trailer decoder (compact run rewalk) and the exact contiguous CRC32C variation are kept independently. The borrowed digest path's original phase-A patch preserves byte output; final qualification additionally checks reported digest byte accounting. See the closure for the final diff and validation rather than using the isolated patches as a stack.

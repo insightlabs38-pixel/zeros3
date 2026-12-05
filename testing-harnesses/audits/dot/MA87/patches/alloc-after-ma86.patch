@@ -1,0 +1,32 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -125221,6 +125221,9 @@
+ 				if r.err == nil && nr > uint64(len(b)-r.pos) {
+ 					r.fail("restart list")
+ 				}
++				if r.err == nil && nr > 0 {
++					ex.Restarts = make([]uint32, 0, min(nr, 64))
++				}
+ 				prev := uint64(0)
+ 				for k := uint64(0); k < nr && r.err == nil; k++ {
+ 					prev += r.uv(uint64(bl.Entries))
+@@ -125229,6 +125232,9 @@
+ 				if r.err == nil && uint64(bl.Entries) > uint64(len(b)-r.pos) {
+ 					r.fail("shared list")
+ 				}
++				if r.err == nil && bl.Entries > 0 {
++					ex.Shared = make([]uint32, 0, min(bl.Entries, 128))
++				}
+ 				for k := uint32(0); k < bl.Entries && r.err == nil; k++ {
+ 					ex.Shared = append(ex.Shared, uint32(r.uv(uint64(lim.MaxRecordBytes))))
+ 				}
+@@ -125263,6 +125269,9 @@
+ 		if r.err == nil && ng > uint64(len(b)-r.pos) {
+ 			r.fail("%d groups cannot fit in the recipe", ng)
+ 		}
++		if r.err == nil && ng > 0 {
++			rec.Groups = make([]uint32, 0, min(ng, 256))
++		}
+ 		var sum uint64
+ 		for i := uint64(0); i < ng && r.err == nil; i++ {
+ 			g := r.uv(totalEntries)

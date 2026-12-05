@@ -1,0 +1,120 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -123884,7 +123884,7 @@
+ 		return repSSrecipeErr("records beyond the last group")
+ 	}
+ 	for s := 0; s < c.S; s++ {
+-		b, err := c.get(c.rec.Digests[g*c.S+s])
++		b, err := c.get(c.rec.digest(g*c.S + s))
+ 		if err != nil {
+ 			return err
+ 		}
+@@ -124064,7 +124064,7 @@
+ 		bl := &rec.Blocks[bi]
+ 		var raw []byte
+ 		if rec.Form == repSSFormBlocks {
+-			b, err := get(rec.Digests[bi])
++			b, err := get(rec.digest(bi))
+ 			if err != nil {
+ 				return st, err
+ 			}
+@@ -124185,7 +124185,7 @@
+ 		}
+ 	}
+ 	if end > dataEnd && n > 0 {
+-		t, err := get(rec.Digests[len(rec.Digests)-1])
++		t, err := get(rec.digest(rec.digestCount() - 1))
+ 		if err != nil {
+ 			return st, err
+ 		}
+@@ -124989,7 +124989,8 @@
+ 	Groups          []uint32 // records per group
+ 	Trailers        []uint64 // one per record when trailersInRecipe
+ 	TailLen         int64
+-	Digests         []repSSID // groups x streams..., then the tail
++	Digests         []repSSID   // groups x streams..., then the tail
++	borrowedMembers []repMember // only for the native split parser
+ }
+ 
+ // Port source: zeros3-z3/sstz3/recipe.go
+@@ -125088,8 +125089,9 @@
+ 	n0 := len(b)
+ 	b = repSSappendUv(b, uint64(r.TailLen))
+ 	s.Framing += int64(len(b) - n0)
+-	for _, d := range r.Digests {
+-		b = append(b, d[:]...)
++	for i := 0; i < r.digestCount(); i++ {
++		id := r.digest(i)
++		b = append(b, id[:]...)
+ 	}
+ 	s.Digests = int64(len(r.Digests) * 32)
+ 	return b, s
+@@ -125179,8 +125181,15 @@
+ // ParseRecipe parses and bounds-checks a serialized recipe (head and digests). It
+ // allocates nothing from a declared count beyond what the remaining bytes could hold.
+ func repSSParseRecipe(b []byte, lim repSSLimits) (*repSSRecipe, error) {
++	return repSSParseRecipeParts(b, nil, false, lim)
++}
++
++// The native bridge already owns the digest identities. A split parse validates
++// the exact wire-equivalent total and digest count, without stitching a
++// temporary copy of the immutable recipe and members together.
++func repSSParseRecipeParts(b []byte, members []repMember, split bool, lim repSSLimits) (*repSSRecipe, error) {
+ 	lim = lim.norm()
+-	if int64(len(b)) > lim.MaxRecipe {
++	if int64(len(b)) > lim.MaxRecipe || split && int64(len(members)) > (lim.MaxRecipe-int64(len(b)))/sha256.Size {
+ 		return nil, repSSErrLimit
+ 	}
+ 	if len(b) < 2 || b[0] != repSSrecipeVersion && b[0] != repSSrecipeVersionHard {
+@@ -125287,6 +125296,13 @@
+ 		return nil, repSSrecipeErr("blocks (%d) and tail (%d) do not add up to the size %d", totalSize, rec.TailLen, rec.Size)
+ 	}
+ 	n := rec.members()
++	if split {
++		if r.pos != len(b) || len(members) != n {
++			return nil, repSSrecipeErr("split recipe has %d trailing bytes or %d member identities; expected 0 and %d", len(b)-r.pos, len(members), n)
++		}
++		rec.borrowedMembers = members
++		return rec, nil
++	}
+ 	if uint64(len(b)-r.pos) != 32*uint64(n) {
+ 		return nil, repSSrecipeErr("%d digest bytes, expected %d", len(b)-r.pos, 32*n)
+ 	}
+@@ -125341,6 +125357,20 @@
+ 
+ // Port source: zeros3-z3/sstz3/recipe.go
+ // members is the number of digests the recipe lists.
++func (r *repSSRecipe) digest(i int) repSSID {
++	if r.borrowedMembers != nil {
++		return r.borrowedMembers[i].SHA
++	}
++	return r.Digests[i]
++}
++
++func (r *repSSRecipe) digestCount() int {
++	if r.borrowedMembers != nil {
++		return len(r.borrowedMembers)
++	}
++	return len(r.Digests)
++}
++
+ func (r *repSSRecipe) members() int {
+ 	if r.Form == repSSFormBlocks {
+ 		return len(r.Blocks) + 1
+@@ -131575,15 +131605,12 @@
+ 	if len(c.Rep.Members) > 1<<18 || len(c.Rep.Recipe) > 16<<20 {
+ 		return nil, errRepLimit
+ 	}
+-	rec := make([]byte, 0, len(c.Rep.Recipe)+32*len(c.Rep.Members))
+-	rec = append(rec, c.Rep.Recipe...)
+ 	for i := range c.Rep.Members {
+ 		if c.Rep.Members[i].Role != repStored {
+ 			return nil, fmt.Errorf("%w: SST member %d is not a stored component", errRepCorrupt, i)
+ 		}
+-		rec = append(rec, c.Rep.Members[i].SHA[:]...)
+ 	}
+-	parsed, err := repSSParseRecipe(rec, repStructuredSSTLimits())
++	parsed, err := repSSParseRecipeParts(c.Rep.Recipe, c.Rep.Members, true, repStructuredSSTLimits())
+ 	if err != nil {
+ 		return nil, err
+ 	}
