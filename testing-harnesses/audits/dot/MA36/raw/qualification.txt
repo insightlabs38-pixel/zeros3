@@ -1,0 +1,17 @@
+=== affected
+--- PASS: TestMA36VerifiedStreamAllocations (3.18s)
+--- PASS: TestMA36PartialIOIdentity (0.23s)
+--- PASS: TestDF21LocatorRunsLifecycle (12.85s)
+--- PASS: TestDF37RotateConcurrentCommits (0.79s)
+--- PASS: TestFB03_LocBackgroundMerge (3.42s)
+--- PASS: TestFB05RewriteBudgetRetiresDeadSeparately (3.05s)
+=== owned-race
+--- PASS: TestMA36VerifiedStreamAllocations (11.62s)
+--- PASS: TestMA36PartialIOIdentity (0.12s)
+--- PASS: TestDF21LocatorRunsLifecycle (35.46s)
+--- PASS: TestFB05RewriteBudgetRetiresDeadSeparately (0.17s)
+=== combined
+--- PASS: TestLR25NativeRunIntersection (1.31s)
+--- PASS: TestMA36PartialIOIdentity (0.06s)
+--- PASS: TestFB05RewriteBudgetRetiresDeadSeparately (0.12s)
+Standalone stdlib-only build passed. Production zeros3.go SHA-256: 2578f969a3aaeb9e662738ba96f7194dbfc0eee6ab155dcefdbb611ddf309531

@@ -1,0 +1,12 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -5911,7 +5911,8 @@
+ }
+ 
+ func newRunCursor(lv *locRunLevel) *runCursor {
+-	c := &runCursor{lv: lv, br: bufio.NewReaderSize(io.NewSectionReader(lv.run.f, locRunHeader, int64(lv.run.count)*locRunRow), 256<<10)}
++	n := int64(lv.run.count) * locRunRow
++	c := &runCursor{lv: lv, br: bufio.NewReaderSize(io.NewSectionReader(lv.run.f, locRunHeader, n), int(min(n, 256<<10)))}
+ 	c.advance()
+ 	return c
+ }

@@ -1,0 +1,30 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -5917,15 +5917,24 @@
+ }
+ 
+ func (c *runCursor) read() bool {
+-	var row [locRunRow]byte
+ 	for c.next < uint32(c.lv.run.count) {
+ 		i := c.next
+ 		c.next++
+-		if _, err := io.ReadFull(c.br, row[:]); err != nil {
++		row, err := c.br.Peek(locRunRow)
++		if err != nil {
++			// ReadFull consumes a partial row and converts partial EOF.
++			if len(row) != 0 {
++				c.br.Discard(len(row))
++				if err == io.EOF {
++					err = io.ErrUnexpectedEOF
++				}
++			}
+ 			c.err = err
+ 			return false
+ 		}
+-		if err := getLocRunRow(row[:], &c.pend); err != nil {
++		err = getLocRunRow(row, &c.pend)
++		c.br.Discard(locRunRow) // Peek proved this row is already buffered.
++		if err != nil {
+ 			c.err = err
+ 			return false
+ 		}

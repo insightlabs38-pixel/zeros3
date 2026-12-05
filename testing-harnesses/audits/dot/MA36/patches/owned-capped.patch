@@ -1,0 +1,36 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -5900,6 +5900,7 @@
+ type runCursor struct {
+ 	lv   *locRunLevel
+ 	br   *bufio.Reader
++	row  [locRunRow]byte
+ 	next uint32 // rows consumed from the file
+ 	head []locRec
+ 	pend locRec // the first row of the next digest, read ahead
+@@ -5911,21 +5912,21 @@
+ }
+ 
+ func newRunCursor(lv *locRunLevel) *runCursor {
+-	c := &runCursor{lv: lv, br: bufio.NewReaderSize(io.NewSectionReader(lv.run.f, locRunHeader, int64(lv.run.count)*locRunRow), 256<<10)}
++	n := int64(lv.run.count) * locRunRow
++	c := &runCursor{lv: lv, br: bufio.NewReaderSize(io.NewSectionReader(lv.run.f, locRunHeader, n), int(min(n, 256<<10)))}
+ 	c.advance()
+ 	return c
+ }
+ 
+ func (c *runCursor) read() bool {
+-	var row [locRunRow]byte
+ 	for c.next < uint32(c.lv.run.count) {
+ 		i := c.next
+ 		c.next++
+-		if _, err := io.ReadFull(c.br, row[:]); err != nil {
++		if _, err := io.ReadFull(c.br, c.row[:]); err != nil {
+ 			c.err = err
+ 			return false
+ 		}
+-		if err := getLocRunRow(row[:], &c.pend); err != nil {
++		if err := getLocRunRow(c.row[:], &c.pend); err != nil {
+ 			c.err = err
+ 			return false
+ 		}

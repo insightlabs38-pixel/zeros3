@@ -1,0 +1,48 @@
+MA36EXACT case=zstd-1.5.7.tar.gz fragments=1188 levels=4 runs=4 physical=2376 rebound=2376 groups=2376
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=stock rep=0 iters=5 cpuUS=6580 wallUS=6579 bytes=6012168 allocs=12003
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=owned rep=0 iters=5 cpuUS=7798 wallUS=7798 bytes=5251200 allocs=100
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=peek rep=0 iters=5 cpuUS=1488 wallUS=1488 bytes=5250240 allocs=100
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=capped rep=0 iters=5 cpuUS=1429 wallUS=1439 bytes=1511360 allocs=12000
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=owned-capped rep=0 iters=5 cpuUS=687 wallUS=686 bytes=750720 allocs=100
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=peek-capped rep=0 iters=5 cpuUS=765 wallUS=788 bytes=749760 allocs=100
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=production rep=0 iters=5 cpuUS=1205 wallUS=1204 bytes=750720 allocs=100
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=owned rep=1 iters=5 cpuUS=5605 wallUS=5605 bytes=5251200 allocs=100
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=peek rep=1 iters=5 cpuUS=1390 wallUS=1390 bytes=5250240 allocs=100
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=capped rep=1 iters=5 cpuUS=1679 wallUS=1679 bytes=1511360 allocs=12000
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=owned-capped rep=1 iters=5 cpuUS=1235 wallUS=1235 bytes=750720 allocs=100
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=peek-capped rep=1 iters=5 cpuUS=905 wallUS=905 bytes=749760 allocs=100
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=production rep=1 iters=5 cpuUS=901 wallUS=901 bytes=750720 allocs=100
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=stock rep=1 iters=5 cpuUS=1928 wallUS=1927 bytes=6011840 allocs=12000
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=peek rep=2 iters=5 cpuUS=5099 wallUS=5100 bytes=5250240 allocs=100
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=capped rep=2 iters=5 cpuUS=1470 wallUS=1470 bytes=1511360 allocs=12000
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=owned-capped rep=2 iters=5 cpuUS=829 wallUS=829 bytes=750720 allocs=100
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=peek-capped rep=2 iters=5 cpuUS=1226 wallUS=1226 bytes=749760 allocs=100
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=production rep=2 iters=5 cpuUS=694 wallUS=693 bytes=750720 allocs=100
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=stock rep=2 iters=5 cpuUS=1743 wallUS=1743 bytes=6011840 allocs=12000
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=owned rep=2 iters=5 cpuUS=2810 wallUS=2809 bytes=5251200 allocs=100
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=capped rep=3 iters=5 cpuUS=1199 wallUS=1199 bytes=1511360 allocs=12000
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=owned-capped rep=3 iters=5 cpuUS=1107 wallUS=1106 bytes=750720 allocs=100
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=peek-capped rep=3 iters=5 cpuUS=611 wallUS=611 bytes=749760 allocs=100
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=production rep=3 iters=5 cpuUS=756 wallUS=756 bytes=750720 allocs=100
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=stock rep=3 iters=5 cpuUS=1830 wallUS=1829 bytes=6011840 allocs=12000
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=owned rep=3 iters=5 cpuUS=2042 wallUS=2042 bytes=5251200 allocs=100
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=peek rep=3 iters=5 cpuUS=3651 wallUS=3651 bytes=5250240 allocs=100
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=owned-capped rep=4 iters=5 cpuUS=1283 wallUS=1283 bytes=750720 allocs=100
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=peek-capped rep=4 iters=5 cpuUS=1327 wallUS=1341 bytes=749760 allocs=100
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=production rep=4 iters=5 cpuUS=1684 wallUS=1683 bytes=750720 allocs=100
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=stock rep=4 iters=5 cpuUS=3121 wallUS=3129 bytes=6011840 allocs=12000
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=owned rep=4 iters=5 cpuUS=2775 wallUS=2775 bytes=5251200 allocs=100
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=peek rep=4 iters=5 cpuUS=833 wallUS=833 bytes=5250240 allocs=100
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=capped rep=4 iters=5 cpuUS=1313 wallUS=1314 bytes=1511360 allocs=12000
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=peek-capped rep=5 iters=5 cpuUS=819 wallUS=819 bytes=749760 allocs=100
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=production rep=5 iters=5 cpuUS=1860 wallUS=1861 bytes=750720 allocs=100
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=stock rep=5 iters=5 cpuUS=2107 wallUS=2107 bytes=6011840 allocs=12000
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=owned rep=5 iters=5 cpuUS=1454 wallUS=1454 bytes=5251200 allocs=100
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=peek rep=5 iters=5 cpuUS=1487 wallUS=1487 bytes=5250240 allocs=100
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=capped rep=5 iters=5 cpuUS=1208 wallUS=1209 bytes=1511360 allocs=12000
+MA36PERF case=zstd-1.5.7.tar.gz fragments=1188 levels=4 lane=owned-capped rep=5 iters=5 cpuUS=667 wallUS=666 bytes=750720 allocs=100
+MA36QUAL pass=0 selected=4 retired=4 sourceB=3271838 deferredB=0
+MA36QUAL pass=1 selected=0 retired=0 sourceB=0 deferredB=0
+LR24IDENTITY signed=60 snapshotAndExpired=ok
+--- PASS: TestMA36ArchiveStream (10.82s)
+PASS

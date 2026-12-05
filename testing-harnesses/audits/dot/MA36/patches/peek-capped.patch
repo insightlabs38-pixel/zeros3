@@ -1,0 +1,38 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -5911,21 +5911,31 @@
+ }
+ 
+ func newRunCursor(lv *locRunLevel) *runCursor {
+-	c := &runCursor{lv: lv, br: bufio.NewReaderSize(io.NewSectionReader(lv.run.f, locRunHeader, int64(lv.run.count)*locRunRow), 256<<10)}
++	n := int64(lv.run.count) * locRunRow
++	c := &runCursor{lv: lv, br: bufio.NewReaderSize(io.NewSectionReader(lv.run.f, locRunHeader, n), int(min(n, 256<<10)))}
+ 	c.advance()
+ 	return c
+ }
+ 
+ func (c *runCursor) read() bool {
+-	var row [locRunRow]byte
+ 	for c.next < uint32(c.lv.run.count) {
+ 		i := c.next
+ 		c.next++
+-		if _, err := io.ReadFull(c.br, row[:]); err != nil {
++		row, err := c.br.Peek(locRunRow)
++		if err != nil {
++			// ReadFull consumes a partial row and converts partial EOF.
++			if len(row) != 0 {
++				c.br.Discard(len(row))
++				if err == io.EOF {
++					err = io.ErrUnexpectedEOF
++				}
++			}
+ 			c.err = err
+ 			return false
+ 		}
+-		if err := getLocRunRow(row[:], &c.pend); err != nil {
++		err = getLocRunRow(row, &c.pend)
++		c.br.Discard(locRunRow) // Peek proved this row is already buffered.
++		if err != nil {
+ 			c.err = err
+ 			return false
+ 		}
