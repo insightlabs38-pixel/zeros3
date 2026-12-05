@@ -1,0 +1,60 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -72853,8 +72853,22 @@
+ 	}
+ 	t.byBase = append([]uint16(nil), t.symList...)
+ 	for s := 0; s < n; s++ {
+-		seg := t.byBase[t.symOff[s]:t.symOff[s+1]]
+-		sort.Slice(seg, func(i, j int) bool { return t.dec[seg[i]].base < t.dec[seg[j]].base })
++		lo, hi := t.symOff[s], t.symOff[s+1]
++		seg := t.byBase[lo:hi]
++		if len(seg) < 2 {
++			continue
++		}
++		slices.SortFunc(seg, func(a, b uint16) int {
++			return int(t.dec[a].base) - int(t.dec[b].base)
++		})
++		for i := 1; i < len(seg); i++ {
++			if t.dec[seg[i-1]].base == t.dec[seg[i]].base {
++				// Keep the old tie behavior even for equal baselines.
++				copy(seg, t.symList[lo:hi])
++				sort.Slice(seg, func(i, j int) bool { return t.dec[seg[i]].base < t.dec[seg[j]].base })
++				break
++			}
++		}
+ 	}
+ }
+ 
+@@ -73264,7 +73278,16 @@
+ 		if src >= last || q-src > m.window || src < v.base {
+ 			return
+ 		}
+-		if repZSlce(v.buf[src-v.base:], cur) >= repZSminMatch && fn(src) {
++		prev := v.buf[src-v.base:]
++		var eligible bool
++		if repZSminMatch == 4 {
++			// walk needs only a four-byte predicate; the callback still
++			// computes full match length when the selected rank requires it.
++			eligible = binary.LittleEndian.Uint32(prev) == binary.LittleEndian.Uint32(cur)
++		} else {
++			eligible = repZSlce(prev, cur) >= repZSminMatch
++		}
++		if eligible && fn(src) {
+ 			return
+ 		}
+ 		last = src
+@@ -73292,9 +73315,13 @@
+ func (m *repZSmatchModel) encode(v *repZSblockView, trip []repZSseqRec) (out []byte, ok bool) {
+ 	pos := v.start
+ 	var rec []byte
++	var verify bytes.Reader
+ 	for _, t := range trip {
+ 		rec = m.encodeOne(rec[:0], v, pos, t)
+-		back, _, err := m.decodeOne(bytes.NewReader(rec), v, pos)
++		// The just-written record remains owned and unchanged until its
++		// verification returns. The checker itself can be reused per block.
++		verify.Reset(rec)
++		back, _, err := m.decodeOne(&verify, v, pos)
+ 		if err != nil || back != t {
+ 			return nil, false
+ 		}

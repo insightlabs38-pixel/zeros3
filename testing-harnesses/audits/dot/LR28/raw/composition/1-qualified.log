@@ -1,0 +1,7 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR28Native/nginx/explicit-false-3         	       3	 194238042 ns/op	   5.29 MB/s	    344952 seq/op	48423450 B/op	   13649 allocs/op
+BenchmarkLR28Native/nginx/explicit-true-3          	       3	  63528807 ns/op	  16.18 MB/s	    344952 seq/op	23084333 B/op	   12107 allocs/op
+PASS

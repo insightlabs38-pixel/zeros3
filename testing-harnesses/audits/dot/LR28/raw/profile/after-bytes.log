@@ -1,0 +1,23 @@
+File: qualified.test
+Build ID: 41c4599884e07f310ac337d5e30d4983dfea90b5
+Type: alloc_space
+Time: 2026-12-04 21:00:02 EST
+Showing nodes accounting for 139.04MB, 99.51% of 139.73MB total
+Dropped 130 nodes (cum <= 0.70MB)
+Showing top 15 nodes out of 35
+      flat  flat%   sum%        cum   cum%
+      72MB 51.53% 51.53%       72MB 51.53%  zeros3.repZSnewMatchModel (inline)
+   12.61MB  9.03% 60.55%    13.54MB  9.69%  zeros3.repZSdecodeSeqs
+   12.21MB  8.74% 69.29%    12.21MB  8.74%  zeros3.(*repZSrevWriter).write (inline)
+   11.09MB  7.94% 77.23%    11.09MB  7.94%  zeros3.(*repZSfseTable).initInv
+    9.69MB  6.94% 84.16%     9.69MB  6.94%  zeros3.(*repZSmatchModel).encode
+    7.88MB  5.64% 89.80%     7.88MB  5.64%  zeros3.(*repZShistory).reserve
+    4.28MB  3.06% 92.86%    30.25MB 21.65%  zeros3.repZSbuildCompressed
+       3MB  2.15% 95.01%        3MB  2.15%  bufio.NewReaderSize
+    2.10MB  1.50% 96.51%     2.10MB  1.50%  zeros3.repZSbuildFSE
+    1.83MB  1.31% 97.82%     1.83MB  1.31%  zeros3.(*repZSfseTable).initEnc
+    1.08MB  0.77% 98.59%     1.08MB  0.77%  zeros3.repZSbuildHuff
+    0.98MB   0.7% 99.30%     0.98MB   0.7%  os.readFileContents
+    0.15MB  0.11% 99.40%     2.25MB  1.61%  zeros3.repZSreadFSEDesc
+    0.09MB 0.067% 99.47%   135.47MB 96.95%  zeros3.(*repZSparser).frame
+    0.06MB  0.04% 99.51%     1.81MB  1.30%  zeros3.repZSscanBlock
