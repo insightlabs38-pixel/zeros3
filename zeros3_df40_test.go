@@ -7,19 +7,25 @@ package main
 
 import (
 	"bytes"
+	"compress/flate"
+	"context"
 	"crypto/sha256"
 	"encoding/binary"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"hash/crc32"
 	"io"
 	"maps"
 	"math/rand/v2"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
+	"syscall"
 	"testing"
+	"time"
 )
 
 // df40Oracle replays raw journal bytes independently of the store and
@@ -408,6 +414,56 @@ func TestDF40SealDamageRefuses(t *testing.T) {
 			d.Segs[0].SHA = sha256.Sum256(b)
 			os.WriteFile(dp, d.encode(), 0o644)
 		},
+		"block-crc-stale": func(t *testing.T, dir string) {
+			// A seal-codec fault model: block 0 re-encoded with one frame
+			// changed and that frame's own CRC recomputed (frame checks
+			// pass), segment and descriptor digests recomputed, the index
+			// CRC left as sealed. Only the block CRC (and checkpoint block
+			// hashes) can refuse it.
+			p := df40SegPaths(t, dir)[0]
+			b, _ := os.ReadFile(p)
+			n := int(binary.BigEndian.Uint32(b[56:60]))
+			ix := len(b) - 32 - n*sealIndexEntrySize
+			var blocks [][]byte
+			for i := 0; i < n; i++ {
+				e := b[ix+i*sealIndexEntrySize:]
+				off, clen := binary.BigEndian.Uint64(e[12:20]), binary.BigEndian.Uint32(e[20:24])
+				blocks = append(blocks, b[off:off+uint64(clen)])
+			}
+			plain, err := io.ReadAll(flate.NewReader(bytes.NewReader(blocks[0])))
+			mustOK(t, err)
+			for off := 0; off+journalHeaderSize < len(plain); {
+				plen := int(binary.BigEndian.Uint32(plain[off+16:]))
+				if plain[off+6] == recordTypePutObjectRootV2 {
+					plain[off+journalHeaderSize+plen-1] ^= 0x01 // last payload byte
+					crc := crc32.Checksum(plain[off:off+journalHeaderSize+plen], castagnoliTable)
+					binary.BigEndian.PutUint32(plain[off+journalHeaderSize+plen:], crc)
+					break
+				}
+				off += journalHeaderSize + plen + 4
+			}
+			var c bytes.Buffer
+			fw, _ := flate.NewWriter(&c, 6)
+			fw.Write(plain)
+			fw.Close()
+			blocks[0] = c.Bytes()
+			out := append([]byte(nil), b[:sealSegHeaderSize]...)
+			index := append([]byte(nil), b[ix:len(b)-32]...)
+			for i, blk := range blocks {
+				binary.BigEndian.PutUint64(index[i*sealIndexEntrySize+12:], uint64(len(out)))
+				binary.BigEndian.PutUint32(index[i*sealIndexEntrySize+20:], uint32(len(blk)))
+				out = append(out, blk...)
+			}
+			out = append(out, index...)
+			sum := sha256.Sum256(out)
+			out = append(out, sum[:]...)
+			os.WriteFile(p, out, 0o644)
+			dp := filepath.Join(dir, "journal", journalSealDesc)
+			db, _ := os.ReadFile(dp)
+			d, _ := decodeSealDesc(db)
+			d.Segs[0].SHA, d.Segs[0].Size = sha256.Sum256(out), int64(len(out))
+			os.WriteFile(dp, d.encode(), 0o644)
+		},
 		"block-resealed": func(t *testing.T, dir string) {
 			// Valid DEFLATE of different bytes, every digest recomputed: the
 			// block CRC and the checkpoint block hashes still refuse it.
@@ -428,7 +484,7 @@ func TestDF40SealDamageRefuses(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			dir, _ := df40SealedStore(t)
 			mutate[name](t, dir)
-			if name == "block-resealed" {
+			if name == "block-resealed" || name == "block-crc-stale" {
 				// Structure and digests verify; the block itself is caught when
 				// read: a full replay or deep verify refuses, never a silent
 				// skip. The checkpoint open does not read it.
@@ -644,4 +700,188 @@ func TestDF40Compat(t *testing.T) {
 	if out, errOut, code := runZeros3CLI(t, df39, "verify", "-store", dir); code != 0 {
 		t.Fatalf("DF39 refused a marker-free store DF40 wrote: %q %q", out, errOut)
 	}
+}
+
+// df40Snapshot is everything a cut must preserve: the namespace, history
+// counts, object contents and the exact logical journal bytes.
+type df40Snapshot struct {
+	ns      map[string]string
+	hist    map[string]int
+	content map[string][32]byte
+	journal [32]byte
+}
+
+func df40Take(t *testing.T, s *Store) df40Snapshot {
+	t.Helper()
+	return df40Snapshot{df40Namespace(t, s), df40History(t, s), df40Contents(t, s), sha256.Sum256(df40Raw(t, s))}
+}
+
+func df40Same(t *testing.T, what string, a, b df40Snapshot) {
+	t.Helper()
+	if !maps.Equal(a.ns, b.ns) || !maps.Equal(a.hist, b.hist) || !maps.Equal(a.content, b.content) || a.journal != b.journal {
+		t.Fatalf("%s: namespace %v history %v contents %v journal %v", what,
+			maps.Equal(a.ns, b.ns), maps.Equal(a.hist, b.hist), maps.Equal(a.content, b.content), a.journal == b.journal)
+	}
+}
+
+// df40CheckStore opens dir (with and without the checkpoint), compares it with
+// want, deep-verifies and inspects it.
+func df40CheckStore(t *testing.T, what, dir string, want df40Snapshot) {
+	t.Helper()
+	for _, ckpt := range []string{"", "off"} {
+		t.Setenv("ZEROS3_NAMESPACE_CHECKPOINT", ckpt)
+		s, err := OpenStore(dir)
+		if err != nil {
+			t.Fatalf("%s: open (checkpoint %q): %v", what, ckpt, err)
+		}
+		df40Same(t, what, df40Take(t, s), want)
+		v, err := s.Verify(true)
+		mustOK(t, err)
+		if !v.OK() {
+			t.Fatalf("%s: deep verify: %+v", what, v)
+		}
+		mustOK(t, s.Close())
+	}
+	t.Setenv("ZEROS3_NAMESPACE_CHECKPOINT", "")
+	rep, err := inspectJournal(dir)
+	mustOK(t, err)
+	if rep.SealedStatus == "refused" {
+		t.Fatalf("%s: inspect refused: %s", what, rep.SealedProblem)
+	}
+}
+
+// TestDF40SealKill: a process SIGKILLed at every seal and unseal boundary (a
+// first seal, an incremental seal, a rollback) leaves a store that opens to
+// the same namespace, history, contents and logical journal bytes, deep
+// verifies, and converges when the interrupted command is run again.
+func TestDF40SealKill(t *testing.T) {
+	if cut := os.Getenv("ZEROS3_DF40_KILL"); cut != "" {
+		testHook = func(point string) {
+			if point == cut {
+				os.WriteFile(os.Getenv("ZEROS3_DF40_STORE")+".reached", []byte(cut), 0o644)
+				syscall.Kill(os.Getpid(), syscall.SIGKILL)
+			}
+		}
+		var err error
+		if os.Getenv("ZEROS3_DF40_OP") == "unseal" {
+			_, err = unsealJournalStore(os.Getenv("ZEROS3_DF40_STORE"))
+		} else {
+			_, err = sealJournalStore(os.Getenv("ZEROS3_DF40_STORE"), false, 1)
+		}
+		t.Fatalf("missed the requested cut: %v", err)
+	}
+	type cutCase struct{ op, stage, hook string }
+	var cases []cutCase
+	for _, stage := range []string{"first", "incremental"} {
+		for _, h := range []string{hookSealSegmentStaged, hookSealBeforeDescriptor, hookSealDescriptorPublished, hookSealBeforePunch} {
+			cases = append(cases, cutCase{"seal", stage, h})
+		}
+	}
+	cases = append(cases, cutCase{"unseal", "sealed", hookUnsealDenseInstalled}, cutCase{"unseal", "sealed", hookUnsealDescriptorMoved})
+	for _, c := range cases {
+		t.Run(c.op+"-"+c.stage+"-"+c.hook, func(t *testing.T) {
+			dir := t.TempDir()
+			s, err := OpenStore(dir)
+			mustOK(t, err)
+			mustOK(t, s.CreateBucket("b"))
+			r := rand.New(rand.NewPCG(7, uint64(len(c.hook))))
+			df40Churn(t, s, r, 400)
+			if c.stage != "first" {
+				df40Seal(t, s)
+				df40Churn(t, s, r, 200)
+				mustOK(t, s.nsConsolidate(true))
+				df40Churn(t, s, r, 30)
+			}
+			want := df40Take(t, s)
+			mustOK(t, s.Close())
+			ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+			defer cancel()
+			child := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestDF40SealKill$")
+			child.Env = append(os.Environ(), "ZEROS3_DF40_KILL="+c.hook, "ZEROS3_DF40_STORE="+dir, "ZEROS3_DF40_OP="+c.op)
+			out, err := child.CombinedOutput()
+			var exit *exec.ExitError
+			if ctx.Err() != nil || !errors.As(err, &exit) || exit.Sys().(syscall.WaitStatus).Signal() != syscall.SIGKILL {
+				t.Fatalf("expected a SIGKILL at %s: %v\n%s", c.hook, err, out)
+			}
+			if b, _ := os.ReadFile(dir + ".reached"); string(b) != c.hook {
+				t.Fatalf("readiness marker %q", b)
+			}
+			df40CheckStore(t, "after the cut", dir, want)
+			if c.op == "unseal" {
+				rep, err := unsealJournalStore(dir)
+				mustOK(t, err)
+				df40CheckStore(t, "unseal rerun", dir, want)
+				f, err := readStoreFormat(dir)
+				mustOK(t, err)
+				if f.sealEligible() {
+					t.Fatalf("still seal-eligible after the rerun: %+v %+v", f, rep)
+				}
+				if _, err := os.Stat(filepath.Join(dir, "journal", journalSealDesc)); !os.IsNotExist(err) {
+					t.Fatal("descriptor left after the rollback")
+				}
+				return
+			}
+			rep, err := sealJournalStore(dir, false, 1)
+			mustOK(t, err)
+			if rep.Seal.Punched == false || rep.Seal.SealedEnd == 0 {
+				t.Fatalf("rerun did not converge: %+v", rep.Seal)
+			}
+			df40CheckStore(t, "seal rerun", dir, want)
+			// No staging debris survives the converged seal.
+			ents, _ := os.ReadDir(filepath.Join(dir, "journal", journalHistoryDir))
+			for _, e := range ents {
+				if !strings.HasSuffix(e.Name(), ".zjh") {
+					t.Fatalf("debris %s", e.Name())
+				}
+			}
+		})
+	}
+}
+
+// TestDF40ReopenReadsLittle (B3): with the checkpoint at the sealed end, an
+// open reads one sealed block (the descriptor's last-frame binding) instead of
+// re-hashing the sealed prefix; every segment file is still digested. A full
+// replay reads every block.
+func TestDF40ReopenReadsLittle(t *testing.T) {
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	r := rand.New(rand.NewPCG(3, 3))
+	for i := 0; i < 5000; i++ {
+		_, err := s.PutObject("b", fmt.Sprintf("k%05d", r.IntN(4000)), []byte(fmt.Sprint(i)), "text/plain", nil)
+		mustOK(t, err)
+	}
+	mustOK(t, s.nsConsolidate(true))
+	rep := df40Seal(t, s)
+	if rep.SealedEnd != s.ns.gen.meta.Offset || !rep.Punched {
+		t.Fatalf("seal did not stop at the checkpoint: %+v (checkpoint %d)", rep, s.ns.gen.meta.Offset)
+	}
+	want := df40Take(t, s)
+	blocks := 0
+	for _, seg := range s.journal.log.st.Load().segs {
+		idx, err := seg.index(s.journal.log.st.Load().desc.Store)
+		mustOK(t, err)
+		blocks += len(idx)
+	}
+	if blocks < 3 {
+		t.Fatalf("fixture too small: %d blocks", blocks)
+	}
+	mustOK(t, s.Close())
+	before := sealBlocksInflated.Load()
+	s, err = OpenStore(dir)
+	mustOK(t, err)
+	if n := sealBlocksInflated.Load() - before; n > 1 {
+		t.Fatalf("checkpoint open inflated %d of %d sealed blocks", n, blocks)
+	}
+	df40Same(t, "checkpoint open", df40Take(t, s), want)
+	mustOK(t, s.Close())
+	t.Setenv("ZEROS3_NAMESPACE_CHECKPOINT", "off")
+	before = sealBlocksInflated.Load()
+	s, err = OpenStore(dir)
+	mustOK(t, err)
+	if n := sealBlocksInflated.Load() - before; n < int64(blocks) {
+		t.Fatalf("full replay inflated only %d of %d blocks", n, blocks)
+	}
+	mustOK(t, s.Close())
 }

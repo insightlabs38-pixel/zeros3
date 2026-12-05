@@ -90,60 +90,60 @@ import (
 //   Lines    Subsystem
 //   -----    ---------
 //        1    Package overview, imports, constants, and shared utilities
-//      599    Content-defined chunking (CDC)
-//      786    Content-addressed chunk storage (CAS)
-//     2668    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    10352    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    12564    Small-object segments (inline manifests, store level 11)
-//    13939    Manifests (immutable, JSON)
-//    14962    Visibility journal (append-only, checksummed)
-//    17139    Store: format, namespace, and object CRUD
-//    17883    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    20539    Sealed journal history: segments, descriptor, logical reader, seal and unseal (DF40)
-//    23762    Version history/restore, history pruning, ListObjectsV2
-//    24372    SigV4 authentication (header and presigned-URL)
-//    25443    Request payload checksums and S3-shaped XML error/response types
-//    25906    HTTP routing and S3 operation handlers
-//    26610    Conditional operations (PUT/GET/HEAD preconditions)
-//    27777    CopyObject
-//    28079    Multipart upload
-//    29535    Stats and reachability scanning
-//    31203    Verify
-//    31419    Store locking and safe offline GC
-//    31747    Offline compaction (`zeros3 compact`)
-//    33283    Pack reclamation and repacking (`zeros3 repack`)
-//    34279    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    34739    Online maintenance: epochs, pins, live GC and repack (B4)
-//    37372    Optimization scheduling: dirty families, bounded slices (DF27)
-//    37799    Physical tiers: status and pack movement (`zeros3 tier`)
-//    38312    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    39487    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    42678    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    45054    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    45965    Delta sync client, credentials, and parallel transfer
-//    49217    Bulk logical-chunk transport (v2)
-//    50129    Recursive directory sync
-//    50434    Remote replication (`zeros3 replicate`)
-//    51545    Peer-assisted corruption repair (`zeros3 repair`)
-//    52247    Namespace (prefix/bucket) replication
-//    54277    Copy-on-write namespace fork (`zeros3 fork`)
-//    54485    Snapshots and restore
-//    55977    Structural diff and inspect (introspection)
-//    58452    Portable snapshot bundles (`zeros3 bundle`)
-//    59693    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    60565    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    79815    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    90567    Global representation-graph optimization: closure cost, search, transitions (B6)
-//    96915    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//    97690    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//    98822    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//    99998    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   100942    Verified decoded-window cache (B9)
-//   103228    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   104518    Windowed and estimated similarity deltas (extracted dcore)
-//   106579    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   114687    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   120959    CLI dispatch, HTTP server/startup, and main
+//      601    Content-defined chunking (CDC)
+//      788    Content-addressed chunk storage (CAS)
+//     2670    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    10354    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    12566    Small-object segments (inline manifests, store level 11)
+//    13941    Manifests (immutable, JSON)
+//    14964    Visibility journal (append-only, checksummed)
+//    17141    Store: format, namespace, and object CRUD
+//    17885    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    20541    Sealed journal history: segments, descriptor, logical reader, seal and unseal (DF40)
+//    23784    Version history/restore, history pruning, ListObjectsV2
+//    24394    SigV4 authentication (header and presigned-URL)
+//    25465    Request payload checksums and S3-shaped XML error/response types
+//    25928    HTTP routing and S3 operation handlers
+//    26632    Conditional operations (PUT/GET/HEAD preconditions)
+//    27799    CopyObject
+//    28101    Multipart upload
+//    29557    Stats and reachability scanning
+//    31225    Verify
+//    31441    Store locking and safe offline GC
+//    31769    Offline compaction (`zeros3 compact`)
+//    33305    Pack reclamation and repacking (`zeros3 repack`)
+//    34301    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    34761    Online maintenance: epochs, pins, live GC and repack (B4)
+//    37394    Optimization scheduling: dirty families, bounded slices (DF27)
+//    37821    Physical tiers: status and pack movement (`zeros3 tier`)
+//    38334    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    39509    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    42700    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    45076    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    45987    Delta sync client, credentials, and parallel transfer
+//    49239    Bulk logical-chunk transport (v2)
+//    50151    Recursive directory sync
+//    50456    Remote replication (`zeros3 replicate`)
+//    51567    Peer-assisted corruption repair (`zeros3 repair`)
+//    52269    Namespace (prefix/bucket) replication
+//    54299    Copy-on-write namespace fork (`zeros3 fork`)
+//    54507    Snapshots and restore
+//    55999    Structural diff and inspect (introspection)
+//    58474    Portable snapshot bundles (`zeros3 bundle`)
+//    59715    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    60587    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    79837    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    90589    Global representation-graph optimization: closure cost, search, transitions (B6)
+//    96937    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//    97712    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//    98844    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   100020    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   100964    Verified decoded-window cache (B9)
+//   103250    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   104540    Windowed and estimated similarity deltas (extracted dcore)
+//   106601    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   114709    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   120981    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -523,6 +523,8 @@ const (
 	hookSealBeforeDescriptor        = "seal-before-descriptor"    // DF40: segments published, descriptor not yet
 	hookSealDescriptorPublished     = "seal-descriptor-published" // DF40: commit point passed, raw prefix intact
 	hookSealBeforePunch             = "seal-before-punch"         // DF40: reader lease held, before the hole punch
+	hookUnsealDenseInstalled        = "unseal-dense-installed"    // DF40: dense log renamed in, descriptor still present
+	hookUnsealDescriptorMoved       = "unseal-descriptor-moved"   // DF40: descriptor quarantined, segments not yet
 	hookJournalBinActivated         = "journalbin-activated"
 	hookMultipartSourcePayload      = "multipart-source-payload"
 	hookAfterApplyBeforeResponse    = "after-apply-before-response"
@@ -21005,7 +21007,11 @@ func decodeSealBlock(path string, e sealIndexEntry) ([]byte, error) {
 	return inflateSealBlock(comp, e, filepath.Base(path))
 }
 
+// sealBlocksInflated counts block decodes (tests assert what an open reads).
+var sealBlocksInflated atomic.Int64
+
 func inflateSealBlock(comp []byte, e sealIndexEntry, name string) ([]byte, error) {
+	sealBlocksInflated.Add(1)
 	zr := flate.NewReader(bytes.NewReader(comp))
 	defer zr.Close()
 	out := make([]byte, e.logLen)
@@ -21094,20 +21100,23 @@ func (s *sealSegRef) verify(buf []byte) error {
 	if fi.Size() != s.meta.Size {
 		return sealDamage("segment %s: %d bytes, the descriptor names %d", filepath.Base(s.path), fi.Size(), s.meta.Size)
 	}
+	// One pass: the trailer is the SHA-256 of the bytes before it, and the
+	// descriptor names the SHA-256 of the whole file, trailer included.
 	h := sha256.New()
-	if n, err := io.CopyBuffer(h, io.NewSectionReader(f, 0, s.meta.Size), buf); err != nil || n != s.meta.Size {
+	body := s.meta.Size - 32
+	if n, err := io.CopyBuffer(h, io.NewSectionReader(f, 0, body), buf); err != nil || n != body {
 		return sealDamage("segment %s: read: %v", filepath.Base(s.path), cmp.Or(err, io.ErrUnexpectedEOF))
 	}
+	inner := h.Sum(nil)
+	var trailer [32]byte
+	if _, err := f.ReadAt(trailer[:], body); err != nil {
+		return sealDamage("segment %s: read: %v", filepath.Base(s.path), err)
+	}
+	h.Write(trailer[:])
 	if !bytes.Equal(h.Sum(nil), s.meta.SHA[:]) {
 		return sealDamage("segment %s: SHA-256 differs from the descriptor", filepath.Base(s.path))
 	}
-	// The trailer is the SHA-256 of the bytes before it.
-	h.Reset()
-	if _, err := io.CopyBuffer(h, io.NewSectionReader(f, 0, s.meta.Size-32), buf); err != nil {
-		return sealDamage("segment %s: read: %v", filepath.Base(s.path), err)
-	}
-	var trailer [32]byte
-	if _, err := f.ReadAt(trailer[:], s.meta.Size-32); err != nil || !bytes.Equal(h.Sum(nil), trailer[:]) {
+	if !bytes.Equal(inner, trailer[:]) {
 		return sealDamage("segment %s: trailer digest mismatch", filepath.Base(s.path))
 	}
 	return nil
@@ -21144,6 +21153,12 @@ func newJournalLog(f *os.File, dir, storeID string) (*journalLog, error) {
 			return nil, sealDamage("the journal ends at %d, below the sealed end %d", fi.Size(), st.desc.End)
 		}
 		l.st.Store(st)
+		// The descriptor's binding of its last frame (one block read): a
+		// descriptor that names the wrong prefix end is refused here, not
+		// at the first scan that happens to cross it.
+		if crc, err := journalLastCRC(l, st.desc.End); err != nil || crc != st.desc.LastCRC {
+			return nil, sealDamage("the sealed history does not end in the frame the descriptor binds (offset %d): %v", st.desc.End, err)
+		}
 	} else if data, err := f.Seek(0, seekData); err == nil && data > 0 {
 		// No descriptor, yet the journal starts with a hole: retired history
 		// whose descriptor is missing. Name it rather than report bad frames.
@@ -21634,9 +21649,14 @@ func sealJournalStore(root string, upgrade bool, min int64) (SealCommandReport, 
 	}
 	if !s.formatSnapshot().sealEligible() {
 		if !upgrade {
-			return out, errors.New("the store predates sealed journal history: rerun with -upgrade (builds before DF40 then refuse the store; `zeros3 journal unseal` reverts)")
+			return out, errors.New("the store predates sealed journal history: rerun with -upgrade (builds before DF40 then refuse the store)")
 		}
 		if err := s.ensureFeature(journalSealFeature); err != nil {
+			return out, err
+		}
+		// The upgrade adopts the whole DF40 journal profile: later PUTs are
+		// compact too (unseal leaves this fence; older builds refuse either).
+		if err := s.ensureFeature(journalCompactFeature); err != nil {
 			return out, err
 		}
 		out.Upgraded = true
@@ -21710,6 +21730,7 @@ func unsealJournalStore(root string) (UnsealReport, error) {
 		if err := syncDir(jdir); err != nil {
 			return rep, err
 		}
+		fireTestHook(hookUnsealDenseInstalled)
 		q := filepath.Join(jdir, "quarantine", "unseal-"+time.Now().UTC().Format("20060102T150405.000000000Z"))
 		if err := os.MkdirAll(q, 0o755); err != nil {
 			return rep, err
@@ -21720,6 +21741,7 @@ func unsealJournalStore(root string) (UnsealReport, error) {
 		if err := syncDir(jdir); err != nil {
 			return rep, err
 		}
+		fireTestHook(hookUnsealDescriptorMoved)
 		if err := os.Rename(filepath.Join(jdir, journalHistoryDir), filepath.Join(q, journalHistoryDir)); err != nil && !errors.Is(err, os.ErrNotExist) {
 			return rep, err
 		}
@@ -56976,7 +56998,7 @@ func runJournal(args []string) {
 	case "seal":
 		fs := flag.NewFlagSet("journal seal", flag.ExitOnError)
 		root := fs.String("store", "./zeros3-data", "path to an offline store")
-		upgrade := fs.Bool("upgrade", false, "add the journalseal feature to a store that predates it (builds before DF40 then refuse the store; `journal unseal` reverts)")
+		upgrade := fs.Bool("upgrade", false, "adopt the DF40 journal profile (journalseal and journalcompact) on a store that predates it; builds before DF40 then refuse the store")
 		minBytes := fs.Int64("min", 1, "smallest unsealed range, in bytes, worth a new segment")
 		fs.Parse(args[1:])
 		rep, err := sealJournalStore(*root, *upgrade, *minBytes)
