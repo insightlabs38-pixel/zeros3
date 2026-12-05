@@ -1,5 +1,5 @@
 # ZeroS3 Dot research state
 
-- MA75 closed EFFECTIVE, 2026-12-05T18:40:13Z. Linear and sparse authenticated model-window positioning, ordered streaming scratch, exact model gap encoding and queue fixes qualified. Tested patches only, wire and production sources unchanged.
-- Closed DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43, contiguous 106991–108194. New upstream head c9645da5c13ee9aa09164e47430a079b389c042b remains explicitly DF40 active.
-- Next LR46: model-aware exact tensor representations and recent papers, then MA76 (DF39 line 108195, dtype and planning geometry). See MA75/NEXT.md. No lease claimed.
+- LR46 ACTIVE, owner 470944cade9479c04066db0ddcc65e, heartbeat 2026-12-05T18:41:55Z, lease through 2026-12-05T19:26:55Z.
+- Native engine pin closed DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43. MA75 closed ef57bca035188ed1dda38170eeba77715998cb35. DF40 remains explicitly active, reviewed read-only.
+- Research exact reusable entropy tables for checkpoint windows and qualify independent native baselines. Next contiguous MA76 begins at DF39 line 108195.
