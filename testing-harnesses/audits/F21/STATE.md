@@ -1,7 +1,7 @@
 # F21 state
 
-Status: ACTIVE (claim 2026-12-05T10:26Z). Run token 37949924b5d7ded18b47c1dbdeb029c1.
-Lease-until 2026-12-05T11:11:29Z. Source pin a87a40f (DF39 close); audit branch audit/df-f7-f14, this directory only.
+Status: ACTIVE (claim 2026-12-05T10:26Z; step-1 rules frozen in STEP1_RULES.md before any fetch). Run token 37949924b5d7ded18b47c1dbdeb029c1.
+Lease-until 2026-12-05T11:24:00Z. Source pin a87a40f (DF39 close); audit branch audit/df-f7-f14, this directory only.
 Parent: F20 close 3430fd26 (F21_GATE.md: GO, narrow, falsification first).
 
 Scope authorised by the gate: step 1 only. For the five multi-line npm packages (react, express, typescript,
