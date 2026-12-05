@@ -1,0 +1,96 @@
+variant=stock run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA75Gap/4096-2         	      48	   1801040 ns/op	   2.27 MB/s	10328543 B/op	      98 allocs/op
+BenchmarkMA75Gap/65536-2        	      18	   5863473 ns/op	  11.18 MB/s	17477174 B/op	     129 allocs/op
+BenchmarkMA75Gap/1048576-2      	       3	  31168899 ns/op	  33.64 MB/s	41168504 B/op	     177 allocs/op
+PASS
+variant=gapscratch run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA75Gap/4096-2         	      31	   9089040 ns/op	   0.45 MB/s	 6441098 B/op	     100 allocs/op
+BenchmarkMA75Gap/65536-2        	      13	   6490180 ns/op	  10.10 MB/s	13504804 B/op	     132 allocs/op
+BenchmarkMA75Gap/1048576-2      	       3	  28114097 ns/op	  37.30 MB/s	38022864 B/op	     177 allocs/op
+PASS
+variant=gapfused run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA75Gap/4096-2         	     123	    655412 ns/op	   6.25 MB/s	 4442091 B/op	      49 allocs/op
+BenchmarkMA75Gap/65536-2        	      61	   1783049 ns/op	  36.76 MB/s	 6518106 B/op	      57 allocs/op
+BenchmarkMA75Gap/1048576-2      	       4	  19404994 ns/op	  54.04 MB/s	15835944 B/op	     105 allocs/op
+PASS
+variant=gapscratch-gapfused run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA75Gap/4096-2         	     447	    168702 ns/op	  24.28 MB/s	  249085 B/op	      49 allocs/op
+BenchmarkMA75Gap/65536-2        	      34	   1937108 ns/op	  33.83 MB/s	 2364464 B/op	      57 allocs/op
+BenchmarkMA75Gap/1048576-2      	       3	  27081896 ns/op	  38.72 MB/s	12331602 B/op	     100 allocs/op
+PASS
+variant=stock run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA75Gap/4096-2         	      40	   1753106 ns/op	   2.34 MB/s	10305915 B/op	      96 allocs/op
+BenchmarkMA75Gap/65536-2        	      15	   5608531 ns/op	  11.69 MB/s	17572957 B/op	     131 allocs/op
+BenchmarkMA75Gap/1048576-2      	       3	  24679178 ns/op	  42.49 MB/s	41168592 B/op	     177 allocs/op
+PASS
+variant=gapscratch run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA75Gap/4096-2         	      69	   1509214 ns/op	   2.71 MB/s	 6289242 B/op	      98 allocs/op
+BenchmarkMA75Gap/65536-2        	      28	   4192809 ns/op	  15.63 MB/s	13587353 B/op	     131 allocs/op
+BenchmarkMA75Gap/1048576-2      	       2	  35006160 ns/op	  29.95 MB/s	38022908 B/op	     178 allocs/op
+PASS
+variant=gapfused run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA75Gap/4096-2         	     123	    543385 ns/op	   7.54 MB/s	 4415859 B/op	      49 allocs/op
+BenchmarkMA75Gap/65536-2        	      43	   2105550 ns/op	  31.13 MB/s	 6605097 B/op	      58 allocs/op
+BenchmarkMA75Gap/1048576-2      	       3	  25449356 ns/op	  41.20 MB/s	15118717 B/op	      96 allocs/op
+PASS
+variant=gapscratch-gapfused run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA75Gap/4096-2         	     627	    119191 ns/op	  34.37 MB/s	  233876 B/op	      49 allocs/op
+BenchmarkMA75Gap/65536-2        	      55	   1324141 ns/op	  49.49 MB/s	 2457669 B/op	      58 allocs/op
+BenchmarkMA75Gap/1048576-2      	       2	  43080022 ns/op	  24.34 MB/s	12690216 B/op	     105 allocs/op
+PASS
+variant=stock run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA75Gap/4096-2         	       3	  32051604 ns/op	   0.13 MB/s	10620701 B/op	     103 allocs/op
+BenchmarkMA75Gap/65536-2        	       5	  13451369 ns/op	   4.87 MB/s	17285948 B/op	     128 allocs/op
+BenchmarkMA75Gap/1048576-2      	       2	  33497426 ns/op	  31.30 MB/s	41168504 B/op	     177 allocs/op
+PASS
+variant=gapscratch run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA75Gap/4096-2         	      56	   1611116 ns/op	   2.54 MB/s	 6326986 B/op	      98 allocs/op
+BenchmarkMA75Gap/65536-2        	      22	   3862798 ns/op	  16.97 MB/s	13440858 B/op	     131 allocs/op
+BenchmarkMA75Gap/1048576-2      	       3	  25100096 ns/op	  41.78 MB/s	38022776 B/op	     177 allocs/op
+PASS
+variant=gapfused run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA75Gap/4096-2         	     100	    828760 ns/op	   4.94 MB/s	 4506029 B/op	      50 allocs/op
+BenchmarkMA75Gap/65536-2        	      30	   2619314 ns/op	  25.02 MB/s	 6752777 B/op	      61 allocs/op
+BenchmarkMA75Gap/1048576-2      	       5	  15508939 ns/op	  67.61 MB/s	15190691 B/op	      97 allocs/op
+PASS
+variant=gapscratch-gapfused run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA75Gap/4096-2         	     396	    209557 ns/op	  19.55 MB/s	  246195 B/op	      49 allocs/op
+BenchmarkMA75Gap/65536-2        	      40	   1897318 ns/op	  34.54 MB/s	 2516432 B/op	      60 allocs/op
+BenchmarkMA75Gap/1048576-2      	       4	  18586526 ns/op	  56.42 MB/s	12152368 B/op	      99 allocs/op
+PASS

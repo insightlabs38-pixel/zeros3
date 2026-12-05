@@ -1,0 +1,198 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -108058,6 +108058,9 @@
+ 	if off < 0 || n < 0 || n > o.FileLen-off {
+ 		return nil, s.stats(o), ncNumcoreErrRange7
+ 	}
++	if n == 0 {
++		return []byte{}, s.stats(o), nil
++	}
+ 	out := make([]byte, n)
+ 	end := off + n
+ 	var gaps []byte
+@@ -108095,7 +108098,22 @@
+ 			return gaps[base+a : base+b], nil
+ 		}
+ 	}
+-	for ti := 0; ti <= len(o.T); ti++ {
++	start := 0
++	if len(o.gapCuts) > 0 {
++		start = sort.Search(len(o.T), func(i int) bool { return o.T[i].Off+o.T[i].Len > off })
++		g := min(start/32, len(o.gapCuts)-1)
++		gp = o.gapCuts[g]
++		if g > 0 {
++			t0 := &o.T[g*32-1]
++			prev = t0.Off + t0.Len
++		}
++		for i := g * 32; i < start; i++ {
++			ti := &o.T[i]
++			gp += ti.Off - prev
++			prev = ti.Off + ti.Len
++		}
++	}
++	for ti := start; ti <= len(o.T); ti++ {
+ 		tOff := o.FileLen
+ 		if ti < len(o.T) {
+ 			tOff = o.T[ti].Off
+@@ -108115,7 +108133,15 @@
+ 			continue
+ 		}
+ 		wb := t.Win * int64(t.unit())
+-		for k := range t.W {
++		if len(t.W) == 0 {
++			continue
++		}
++		k0 := int(max(0, (off-t.Off)/wb))
++		k1 := int(min(int64(len(t.W)), 1+(end-1-t.Off)/wb))
++		p := o.payloadAt(ti, int64(k0))
++		for k := k0; k < k1; k++ {
++			pos := p
++			p += t.W[k].PLen
+ 			lo := t.Off + int64(k)*wb
+ 			hi := lo + wb
+ 			if hi > prev {
+@@ -108127,7 +108153,7 @@
+ 			ti, k := ti, k
+ 			jobs = append(jobs, func() error {
+ 				return fill(lo, hi, func(a, b int64) ([]byte, error) {
+-					win, err := s.window(ctx, o, 0, ti, int64(k))
++					win, err := s.windowAt(ctx, o, 0, ti, int64(k), pos)
+ 					if err != nil {
+ 						return nil, err
+ 					}
+@@ -111390,6 +111416,9 @@
+ 
+ // window returns the verified decoded bytes of one window of o (cached).
+ func (s *ncNumcore_session) window(ctx context.Context, o *ncNumcoreObject, depth, ti int, k int64) ([]byte, error) {
++	return s.windowAt(ctx, o, depth, ti, k, -1)
++}
++func (s *ncNumcore_session) windowAt(ctx context.Context, o *ncNumcoreObject, depth, ti int, k, pos int64) ([]byte, error) {
+ 	key := ncNumcore_winKey{o.FileSHA, ti, k}
+ 	if b := s.cache.get(key); b != nil {
+ 		return b, nil
+@@ -111397,7 +111426,13 @@
+ 	t := &o.T[ti]
+ 	_, n := t.winBytes(k)
+ 	out := make([]byte, n)
+-	if err := s.decodeWindow(ctx, o, depth, ti, k, out); err != nil {
++	var err error
++	if pos >= 0 {
++		err = s.decodeWindowAt(ctx, o, depth, ti, k, out, pos)
++	} else {
++		err = s.decodeWindow(ctx, o, depth, ti, k, out)
++	}
++	if err != nil {
+ 		return nil, err
+ 	}
+ 	s.cache.put(key, out)
+@@ -111409,12 +111444,17 @@
+ 	if err := ctx.Err(); err != nil {
+ 		return err
+ 	}
++	pos := o.payloadAt(ti, k)
++	return s.decodeWindowAt(ctx, o, depth, ti, k, dst, pos)
++}
++
++// decodeWindowAt uses the checked position from the ordered directory walk.
++func (s *ncNumcore_session) decodeWindowAt(ctx context.Context, o *ncNumcoreObject, depth, ti int, k int64, dst []byte, pos int64) error {
++	if err := ctx.Err(); err != nil {
++		return err
++	}
+ 	t := &o.T[ti]
+ 	wd := &t.W[k]
+-	pos := t.pOff
+-	for i := int64(0); i < k; i++ {
+-		pos += t.W[i].PLen
+-	}
+ 	payload := make([]byte, wd.PLen)
+ 	if err := ncNumcore_readFull(o.r, payload, pos); err != nil {
+ 		return err
+@@ -111750,19 +111790,45 @@
+ 
+ // Object is a parsed ZN7 directory over a ReaderAt.
+ type ncNumcoreObject struct {
+-	r       io.ReaderAt
+-	size    int64
+-	FileLen int64
+-	FileSHA ncNumcoreID
+-	Bases   []ncNumcoreBaseInfo
+-	Aux     []ncNumcoreID
+-	T       []ncNumcoreTDir
+-	GapMode uint8 // 0 DEFLATE, 1 dcore delta against Bases[GapSlot] gaps
+-	GapSlot uint8
+-	GapLen  int64
+-	GapPLen int64
+-	GapSum  [16]byte
+-	DirLen  int64
++	r             io.ReaderAt
++	size          int64
++	FileLen       int64
++	FileSHA       ncNumcoreID
++	Bases         []ncNumcoreBaseInfo
++	Aux           []ncNumcoreID
++	T             []ncNumcoreTDir
++	GapMode       uint8 // 0 DEFLATE, 1 dcore delta against Bases[GapSlot] gaps
++	GapSlot       uint8
++	GapLen        int64
++	GapPLen       int64
++	GapSum        [16]byte
++	DirLen        int64
++	gapCuts       []int64 // prefix gap bytes before groups of tensors
++	payloadGroups []ncNumcorePayloadGroup
++}
++type ncNumcorePayloadGroup struct {
++	ti    int
++	spans []int64
++}
++
++const ncNumcorePayloadStride = 64
++
++func (o *ncNumcoreObject) payloadAt(ti int, k int64) int64 {
++	t := &o.T[ti]
++	p := t.pOff
++	var start int64
++	if k >= ncNumcorePayloadStride && len(o.payloadGroups) > 0 {
++		i := sort.Search(len(o.payloadGroups), func(i int) bool { return o.payloadGroups[i].ti >= ti })
++		if i < len(o.payloadGroups) && o.payloadGroups[i].ti == ti {
++			h := k / ncNumcorePayloadStride
++			p = o.payloadGroups[i].spans[h]
++			start = h * ncNumcorePayloadStride
++		}
++	}
++	for w := start; w < k; w++ {
++		p += t.W[w].PLen
++	}
++	return p
+ }
+ 
+ // compactBaseSlots retains the inputs referenced by the finalized gap and
+@@ -111983,7 +112049,13 @@
+ 	pos := int64(4) + o.GapPLen
+ 	prev, tensorBytes := int64(0), int64(0)
+ 	o.T = make([]ncNumcoreTDir, nt)
++	if nt >= 64 {
++		o.gapCuts = make([]int64, 1+(nt-1)/32)
++	}
+ 	for i := range o.T {
++		if o.gapCuts != nil && i%32 == 0 {
++			o.gapCuts[i/32] = prev - tensorBytes
++		}
+ 		t := &o.T[i]
+ 		t.DT = ncNumcoreDType(d.i(255))
+ 		t.Off = d.i(o.FileLen)
+@@ -112038,7 +112110,15 @@
+ 		}
+ 		t.pOff = pos
+ 		t.W = make([]ncNumcoreWDir, nw)
++		var spans []int64
++		if nw >= 2*ncNumcorePayloadStride {
++			spans = make([]int64, 1+(nw-1)/ncNumcorePayloadStride)
++			o.payloadGroups = append(o.payloadGroups, ncNumcorePayloadGroup{ti: i, spans: spans})
++		}
+ 		for k := range t.W {
++			if spans != nil && k%ncNumcorePayloadStride == 0 {
++				spans[k/ncNumcorePayloadStride] = pos
++			}
+ 			wd := &t.W[k]
+ 			hb := d.raw(2)
+ 			if d.bad {

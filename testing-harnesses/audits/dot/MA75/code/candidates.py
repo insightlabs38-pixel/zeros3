@@ -244,4 +244,114 @@ func(t *ncNumcoreTDir) payloadAt(k int64) int64 {
 		for _,entry:=range t.W[:k0] {p+=entry.PLen}""","""		p:=t.payloadAt(int64(k0))""")
   run_scope('func (o *ncNumcoreObject) ReadRange','// ncNumcoreDecodeTokens bounds',start)
 
+if 'objectpos' in mods:
+ assert 'sparsepos' not in mods
+ def geomObj():
+  r("""	DirLen  int64
+}""","""	DirLen  int64
+	payloadGroups []ncNumcorePayloadGroup
+}
+type ncNumcorePayloadGroup struct{ti int;spans []int64}
+const ncNumcorePayloadStride=64
+func(o *ncNumcoreObject) payloadAt(ti int,k int64)int64{
+ t:=&o.T[ti]
+ p:=t.pOff
+ var start int64
+ if k>=ncNumcorePayloadStride && len(o.payloadGroups)>0{
+  i:=sort.Search(len(o.payloadGroups),func(i int)bool{return o.payloadGroups[i].ti>=ti})
+  if i<len(o.payloadGroups) && o.payloadGroups[i].ti==ti {
+   h:=k/ncNumcorePayloadStride;p=o.payloadGroups[i].spans[h];start=h*ncNumcorePayloadStride
+  }
+ }
+ for w:=start;w<k;w++{p+=t.W[w].PLen}
+ return p
+}""")
+ run_scope('type ncNumcoreObject struct','// compactBaseSlots',geomObj)
+ def readObj():
+  r("""		t.W = make([]ncNumcoreWDir, nw)
+		for k := range t.W {
+			wd := &t.W[k]""","""		t.W = make([]ncNumcoreWDir, nw)
+		var spans []int64
+		if nw>=2*ncNumcorePayloadStride {
+			spans=make([]int64,1+(nw-1)/ncNumcorePayloadStride)
+			o.payloadGroups=append(o.payloadGroups,ncNumcorePayloadGroup{ti:i,spans:spans})
+		}
+		for k := range t.W {
+			if spans!=nil && k%ncNumcorePayloadStride==0 {spans[k/ncNumcorePayloadStride]=pos}
+			wd := &t.W[k]""")
+ run_scope('func ncNumcoreOpenObject','func (wd *ncNumcoreWDir) valid',readObj)
+ def useObj():
+  r("""	pos := t.pOff
+	for i := int64(0); i < k; i++ {
+		pos += t.W[i].PLen
+	}""","""	pos:=o.payloadAt(ti,k)""")
+  if {'rangepos','wholepos'} & mods:
+   r("""	t := &o.T[ti]
+	pos:=o.payloadAt(ti,k)""","""	pos:=o.payloadAt(ti,k)""")
+ run_scope('func (s *ncNumcore_session) decodeWindow','// readRef reads',useObj)
+ if 'rangepos' in mods:
+  def initial():
+   r("""		p:=t.pOff
+		for _,entry:=range t.W[:k0] {p+=entry.PLen}""","""		p:=o.payloadAt(ti,int64(k0))""")
+  run_scope('func (o *ncNumcoreObject) ReadRange','// ncNumcoreDecodeTokens bounds',initial)
+
+if 'tensorseek' in mods:
+ def gapsGeom():
+  r("""	DirLen  int64
+""","""	DirLen  int64
+	gapCuts []int64 // prefix gap bytes before groups of tensors
+""")
+ run_scope('type ncNumcoreObject struct','// compactBaseSlots',gapsGeom)
+ def parseCuts():
+  r("""	o.T = make([]ncNumcoreTDir, nt)
+	for i := range o.T {
+		t := &o.T[i]""","""	o.T = make([]ncNumcoreTDir, nt)
+	if nt>=64{o.gapCuts=make([]int64,1+(nt-1)/32)}
+	for i := range o.T {
+		if o.gapCuts!=nil && i%32==0{o.gapCuts[i/32]=prev-tensorBytes}
+		t := &o.T[i]""")
+ run_scope('func ncNumcoreOpenObject','func (wd *ncNumcoreWDir) valid',parseCuts)
+ def seekTensors():
+  r("""	for ti := 0; ti <= len(o.T); ti++ {""","""	start:=0
+	if len(o.gapCuts)>0 {
+		start=sort.Search(len(o.T),func(i int)bool{return o.T[i].Off+o.T[i].Len>off})
+		g:=min(start/32,len(o.gapCuts)-1)
+		gp=o.gapCuts[g]
+		if g>0 {t0:=&o.T[g*32-1];prev=t0.Off+t0.Len}
+		for i:=g*32;i<start;i++ {ti:=&o.T[i];gp+=ti.Off-prev;prev=ti.Off+ti.Len}
+	}
+	for ti := start; ti <= len(o.T); ti++ {""")
+ run_scope('func (o *ncNumcoreObject) ReadRange','// ncNumcoreDecodeTokens bounds',seekTensors)
+if 'jobpool' in mods:
+ assert 'pool' not in mods and 'wholepos' in mods
+ def reuseJob():
+  r("""	var wg sync.WaitGroup
+	for i := 0; i < workers; i++ {""","""	var wg sync.WaitGroup
+	free:=make(chan *job,3*workers+1)
+	for i := 0; i < workers; i++ {""")
+  r("""				j.out = make([]byte, n)""","""				if int64(cap(j.out))<n{j.out=make([]byte,n)}else{j.out=j.out[:n]}""")
+  r("""				j := &job{ti: ti, k: int64(k),pos:pos}
+				pos+=t.W[k].PLen""","""				var j *job
+				select {case j=<-free:default:j=new(job)}
+				// A job is recycled only after its prior ordered Wait and Write.
+				*j=job{ti:ti,k:int64(k),pos:pos,out:j.out[:0]}
+				pos+=t.W[k].PLen""")
+  r("""				first = emit(it.j.out)
+			}
+		}""","""				first = emit(it.j.out)
+			}
+			select {case free<-it.j:default:}
+		}""")
+ run_scope('func (o *ncNumcoreObject) DecodeTo','// ReadRange returns',reuseJob)
+
+if 'gapcheck' in mods:
+ def checkframe():
+  r("""	if count > ncDcoreWMaxFrames || toff < uint64(len(ncDcore_wMagic)) || toff > uint64(size) || tlen > uint64(size)-toff-ncDcore_wTrailerLen || toff+tlen+ncDcore_wTrailerLen != uint64(size) {""","""	body:=uint64(size-ncDcore_wTrailerLen)
+	if count>ncDcoreWMaxFrames || toff<uint64(len(ncDcore_wMagic)) || toff>body || tlen!=body-toff ||
+		tlen<67+35*count || tlen>94+53*count {
+		// Fixed digests plus 1..10 bytes per varint. Check the actual
+		// body end and announced frame geometry before materializing.
+""".rstrip())
+ run_scope('func ncDcoreOpenWRecord','// Frames returns the frame count',checkframe)
+
 Path(sys.argv[2]).write_text(s)

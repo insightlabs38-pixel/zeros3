@@ -1,0 +1,52 @@
+=== RUN   TestAuthorityZN7ModelHistory
+    zeros3_authority_test.go:6355: containers=3 cdc=8422489 final=3127388 (0.371x)
+--- PASS: TestAuthorityZN7ModelHistory (1.24s)
+=== RUN   TestAuthorityZN7BaseRetentionRevertAndFeature
+    zeros3_g1_test.go:32: G1 covered: rep-model-base-survives-retirement
+--- PASS: TestAuthorityZN7BaseRetentionRevertAndFeature (1.29s)
+=== RUN   TestAuthorityZN7LlamaCrossFormatAliases
+=== RUN   TestAuthorityZN7LlamaCrossFormatAliases/llama
+=== RUN   TestAuthorityZN7LlamaCrossFormatAliases/gptneox
+--- PASS: TestAuthorityZN7LlamaCrossFormatAliases (0.10s)
+    --- PASS: TestAuthorityZN7LlamaCrossFormatAliases/llama (0.06s)
+    --- PASS: TestAuthorityZN7LlamaCrossFormatAliases/gptneox (0.03s)
+=== RUN   TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive
+=== RUN   TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive/Q4_K
+=== RUN   TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive/IQ3_S
+=== RUN   TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive/IQ3_S-strict
+=== RUN   TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive/IQ4_XS
+--- PASS: TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive (23.40s)
+    --- PASS: TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive/Q4_K (2.50s)
+    --- PASS: TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive/IQ3_S (11.88s)
+    --- PASS: TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive/IQ3_S-strict (5.90s)
+    --- PASS: TestAuthorityZN7QuantizedDerivationKeepsSourceAndImatrixAlive/IQ4_XS (3.12s)
+=== RUN   TestRepZ4ModelLabWireFidelity
+=== RUN   TestRepZ4ModelLabWireFidelity/model-hop1
+=== RUN   TestRepZ4ModelLabWireFidelity/model-hop2
+=== RUN   TestRepZ4ModelLabWireFidelity/model-hop3
+--- PASS: TestRepZ4ModelLabWireFidelity (0.01s)
+    --- PASS: TestRepZ4ModelLabWireFidelity/model-hop1 (0.00s)
+    --- PASS: TestRepZ4ModelLabWireFidelity/model-hop2 (0.00s)
+    --- PASS: TestRepZ4ModelLabWireFidelity/model-hop3 (0.00s)
+=== RUN   TestRepZ4ModelStreamingModelLifecycle
+    zeros3_model_port_test.go:131: revision0 tensor hops1
+    zeros3_model_port_test.go:131: revision1 tensor hops2
+    zeros3_model_port_test.go:131: revision2 tensor hops3
+    zeros3_model_port_test.go:131: revision3 tensor hops3
+    zeros3_model_port_test.go:131: revision4 tensor hops3
+--- PASS: TestRepZ4ModelStreamingModelLifecycle (0.48s)
+=== RUN   TestRepZ4ModelGGUFAndUnsupportedModel
+--- PASS: TestRepZ4ModelGGUFAndUnsupportedModel (0.01s)
+=== RUN   TestModelRangeWorkChargesWindowNotWholeTensor
+--- PASS: TestModelRangeWorkChargesWindowNotWholeTensor (0.23s)
+=== RUN   TestZN7EncoderStoresNonportableWindowsAsBytes
+=== RUN   TestZN7EncoderStoresNonportableWindowsAsBytes/ordinary
+=== RUN   TestZN7EncoderStoresNonportableWindowsAsBytes/nonfinite_values
+=== RUN   TestZN7EncoderStoresNonportableWindowsAsBytes/nonfinite_imatrix
+=== RUN   TestZN7EncoderStoresNonportableWindowsAsBytes/nonfinite_derived_scale
+--- PASS: TestZN7EncoderStoresNonportableWindowsAsBytes (0.00s)
+    --- PASS: TestZN7EncoderStoresNonportableWindowsAsBytes/ordinary (0.00s)
+    --- PASS: TestZN7EncoderStoresNonportableWindowsAsBytes/nonfinite_values (0.00s)
+    --- PASS: TestZN7EncoderStoresNonportableWindowsAsBytes/nonfinite_imatrix (0.00s)
+    --- PASS: TestZN7EncoderStoresNonportableWindowsAsBytes/nonfinite_derived_scale (0.00s)
+PASS

@@ -1,0 +1,10 @@
+=== RUN   TestMA75GapFollowedPayloadAccounting
+    ma75_test.go:39: {"gap":101,"physical_payload_expected":2149,"range":2149,"whole":2048}
+--- PASS: TestMA75GapFollowedPayloadAccounting (0.00s)
+=== RUN   TestMA75ActualFloatModelWindows
+    ma75_test.go:39: {"file_sha":"28870691342db1822aedc177a8e0249cd8fac4cbe2a099af872dcf67fb0c4a2c","record_B":2097534,"record_sha":"52e1aef31afe26289bb2b68de67a8863fe89708662e7217954963b125aa1334a","window_count":8}
+--- PASS: TestMA75ActualFloatModelWindows (0.03s)
+=== RUN   TestMA75QueuedCancellation
+    ma75_queue_test.go:42: returned before opening occupied gate: false
+--- PASS: TestMA75QueuedCancellation (0.40s)
+PASS

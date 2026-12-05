@@ -451,3 +451,6 @@ Cross-chunk identity cut the native repeated base from about 160 MB to 37 MB of 
 
 ### MA74-IDEA-01: Profile exact producer-arithmetic costs by real quantizer use
 Cold neighbor setup and IQ4 lookup had clear wins; binary16 subnormal normalization and K-row product retention did not on the tested mixes. Measure strict vs contracted model reconstruction, duplicated edge tensors and same-model expected bytes before specializing numeric routines further.
+
+### MA75-IDEA-01: Persistent read position at wider synthetic limits
+Object-level sparse anchors eliminate repeated window/tensor scans without adding fields to every small tensor. Test plain real model-dir distributions, and compare physical packs/caches before moving to a denser or on-disk directory. Gap reads still verify the whole gap representation.

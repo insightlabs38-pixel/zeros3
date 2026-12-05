@@ -1,0 +1,78 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -107965,7 +107965,9 @@
+ 	type job struct {
+ 		ti  int
+ 		k   int64
++		pos int64
+ 		out []byte
++		buf *[]byte
+ 		err error
+ 		wg  sync.WaitGroup
+ 	}
+@@ -107974,6 +107976,7 @@
+ 	ctx, cancel := context.WithCancel(ctx)
+ 	defer cancel()
+ 	var wg sync.WaitGroup
++	pool := sync.Pool{New: func() any { return new([]byte) }}
+ 	for i := 0; i < workers; i++ {
+ 		wg.Add(1)
+ 		go func() {
+@@ -107981,8 +107984,12 @@
+ 			for j := range jobs {
+ 				t := &o.T[j.ti]
+ 				_, n := t.winBytes(j.k)
+-				j.out = make([]byte, n)
+-				j.err = s.decodeWindow(ctx, o, 0, j.ti, j.k, j.out)
++				j.buf = pool.Get().(*[]byte)
++				if int64(cap(*j.buf)) < n {
++					*j.buf = make([]byte, n)
++				}
++				j.out = (*j.buf)[:n]
++				j.err = s.decodeWindowAt(ctx, o, 0, j.ti, j.k, j.out, j.pos)
+ 				j.wg.Done()
+ 			}
+ 		}()
+@@ -108004,8 +108011,10 @@
+ 				gp += g
+ 			}
+ 			prev = t.Off + t.Len
++			pos := t.pOff
+ 			for k := range t.W {
+-				j := &job{ti: ti, k: int64(k)}
++				j := &job{ti: ti, k: int64(k), pos: pos}
++				pos += t.W[k].PLen
+ 				j.wg.Add(1)
+ 				select {
+ 				case jobs <- j:
+@@ -108031,6 +108040,8 @@
+ 			if first = it.j.err; first == nil {
+ 				first = emit(it.j.out)
+ 			}
++			// Writer.Write no longer uses this worker buffer.
++			pool.Put(it.j.buf)
+ 		}
+ 		if first != nil {
+ 			cancel()
+@@ -111410,11 +111421,20 @@
+ 		return err
+ 	}
+ 	t := &o.T[ti]
+-	wd := &t.W[k]
+ 	pos := t.pOff
+ 	for i := int64(0); i < k; i++ {
+ 		pos += t.W[i].PLen
+ 	}
++	return s.decodeWindowAt(ctx, o, depth, ti, k, dst, pos)
++}
++
++// decodeWindowAt uses the checked position from the ordered directory walk.
++func (s *ncNumcore_session) decodeWindowAt(ctx context.Context, o *ncNumcoreObject, depth, ti int, k int64, dst []byte, pos int64) error {
++	if err := ctx.Err(); err != nil {
++		return err
++	}
++	t := &o.T[ti]
++	wd := &t.W[k]
+ 	payload := make([]byte, wd.PLen)
+ 	if err := ncNumcore_readFull(o.r, payload, pos); err != nil {
+ 		return err

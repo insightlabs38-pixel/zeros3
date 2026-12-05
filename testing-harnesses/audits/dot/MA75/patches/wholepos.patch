@@ -1,0 +1,53 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -107965,6 +107965,7 @@
+ 	type job struct {
+ 		ti  int
+ 		k   int64
++		pos int64
+ 		out []byte
+ 		err error
+ 		wg  sync.WaitGroup
+@@ -107982,7 +107983,7 @@
+ 				t := &o.T[j.ti]
+ 				_, n := t.winBytes(j.k)
+ 				j.out = make([]byte, n)
+-				j.err = s.decodeWindow(ctx, o, 0, j.ti, j.k, j.out)
++				j.err = s.decodeWindowAt(ctx, o, 0, j.ti, j.k, j.out, j.pos)
+ 				j.wg.Done()
+ 			}
+ 		}()
+@@ -108004,8 +108005,10 @@
+ 				gp += g
+ 			}
+ 			prev = t.Off + t.Len
++			pos := t.pOff
+ 			for k := range t.W {
+-				j := &job{ti: ti, k: int64(k)}
++				j := &job{ti: ti, k: int64(k), pos: pos}
++				pos += t.W[k].PLen
+ 				j.wg.Add(1)
+ 				select {
+ 				case jobs <- j:
+@@ -111410,11 +111413,20 @@
+ 		return err
+ 	}
+ 	t := &o.T[ti]
+-	wd := &t.W[k]
+ 	pos := t.pOff
+ 	for i := int64(0); i < k; i++ {
+ 		pos += t.W[i].PLen
+ 	}
++	return s.decodeWindowAt(ctx, o, depth, ti, k, dst, pos)
++}
++
++// decodeWindowAt uses the checked position from the ordered directory walk.
++func (s *ncNumcore_session) decodeWindowAt(ctx context.Context, o *ncNumcoreObject, depth, ti int, k int64, dst []byte, pos int64) error {
++	if err := ctx.Err(); err != nil {
++		return err
++	}
++	t := &o.T[ti]
++	wd := &t.W[k]
+ 	payload := make([]byte, wd.PLen)
+ 	if err := ncNumcore_readFull(o.r, payload, pos); err != nil {
+ 		return err

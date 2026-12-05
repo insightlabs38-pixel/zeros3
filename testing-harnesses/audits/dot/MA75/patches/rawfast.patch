@@ -1,0 +1,32 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -111415,7 +111415,15 @@
+ 	for i := int64(0); i < k; i++ {
+ 		pos += t.W[i].PLen
+ 	}
+-	payload := make([]byte, wd.PLen)
++	var payload []byte
++	stored := wd.Mode == ncNumcoreMRaw && wd.Coder == ncNumcoreCStore && wd.PLen == int64(len(dst))
++	if stored {
++		// A raw, stored window is already in decoded order. The window
++		// digest below still authenticates the read before exposing bytes.
++		payload = dst
++	} else {
++		payload = make([]byte, wd.PLen)
++	}
+ 	if err := ncNumcore_readFull(o.r, payload, pos); err != nil {
+ 		return err
+ 	}
+@@ -111433,8 +111441,10 @@
+ 	aux := func(ctx context.Context, idx int, name string, cols int) ([]float32, error) {
+ 		return s.imatrix(ctx, o, idx, name, cols)
+ 	}
+-	if err := ncNumcore_rebuild(ctx, t, wd, k, payload, dst, base, aux); err != nil {
+-		return err
++	if !stored {
++		if err := ncNumcore_rebuild(ctx, t, wd, k, payload, dst, base, aux); err != nil {
++			return err
++		}
+ 	}
+ 	if ncNumcore_sum16(dst) != wd.Sum {
+ 		return ncNumcoreErrAuth7

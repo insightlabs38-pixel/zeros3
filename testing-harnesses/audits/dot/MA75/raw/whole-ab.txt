@@ -1,0 +1,108 @@
+variant=stock run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA75Whole/1024/w1-2         	      37	   2076214 ns/op	  31.59 MB/s	  255459 B/op	    3100 allocs/op
+BenchmarkMA75Whole/1024/w4-2         	      72	   1233436 ns/op	  53.18 MB/s	  255648 B/op	    3102 allocs/op
+BenchmarkMA75Whole/32768/w1-2        	       1	 488045736 ns/op	   4.30 MB/s	 6868808 B/op	   98428 allocs/op
+BenchmarkMA75Whole/32768/w4-2        	       1	 422452226 ns/op	   4.96 MB/s	 6858640 B/op	   98337 allocs/op
+PASS
+variant=wholepos run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA75Whole/1024/w1-2         	      85	    834559 ns/op	  78.60 MB/s	  255279 B/op	    3099 allocs/op
+BenchmarkMA75Whole/1024/w4-2         	     110	    742253 ns/op	  88.37 MB/s	  255610 B/op	    3102 allocs/op
+BenchmarkMA75Whole/32768/w1-2        	       3	  30055949 ns/op	  69.78 MB/s	 6857944 B/op	   98331 allocs/op
+BenchmarkMA75Whole/32768/w4-2        	       3	  26502091 ns/op	  79.13 MB/s	 6858304 B/op	   98334 allocs/op
+PASS
+variant=wholepos-pool run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA75Whole/1024/w1-2         	      69	   1057349 ns/op	  62.04 MB/s	  207144 B/op	    2089 allocs/op
+BenchmarkMA75Whole/1024/w4-2         	     100	    764700 ns/op	  85.78 MB/s	  208402 B/op	    2106 allocs/op
+BenchmarkMA75Whole/32768/w1-2        	       3	  24965169 ns/op	  84.01 MB/s	 5286850 B/op	   65586 allocs/op
+BenchmarkMA75Whole/32768/w4-2        	       3	  24208454 ns/op	  86.63 MB/s	 5289221 B/op	   65610 allocs/op
+PASS
+variant=rawfast run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA75Whole/1024/w1-2         	      79	   1082278 ns/op	  60.61 MB/s	  189769 B/op	    2075 allocs/op
+BenchmarkMA75Whole/1024/w4-2         	      66	   1064411 ns/op	  61.63 MB/s	  190144 B/op	    2078 allocs/op
+BenchmarkMA75Whole/32768/w1-2        	       1	 514802279 ns/op	   4.07 MB/s	 4770760 B/op	   65652 allocs/op
+BenchmarkMA75Whole/32768/w4-2        	       1	 429706014 ns/op	   4.88 MB/s	 4761488 B/op	   65569 allocs/op
+PASS
+variant=stock run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA75Whole/1024/w1-2         	      46	   1925250 ns/op	  34.07 MB/s	  255234 B/op	    3099 allocs/op
+BenchmarkMA75Whole/1024/w4-2         	      68	   1243632 ns/op	  52.75 MB/s	  255633 B/op	    3102 allocs/op
+BenchmarkMA75Whole/32768/w1-2        	       1	 458326992 ns/op	   4.58 MB/s	 6870040 B/op	   98439 allocs/op
+BenchmarkMA75Whole/32768/w4-2        	       1	 446969129 ns/op	   4.69 MB/s	 6858640 B/op	   98337 allocs/op
+PASS
+variant=wholepos run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA75Whole/1024/w1-2         	      94	    954319 ns/op	  68.74 MB/s	  255261 B/op	    3099 allocs/op
+BenchmarkMA75Whole/1024/w4-2         	      84	    978088 ns/op	  67.07 MB/s	  255693 B/op	    3102 allocs/op
+BenchmarkMA75Whole/32768/w1-2        	       3	  30086291 ns/op	  69.71 MB/s	 6858909 B/op	   98339 allocs/op
+BenchmarkMA75Whole/32768/w4-2        	       3	  25289243 ns/op	  82.93 MB/s	 6859450 B/op	   98341 allocs/op
+PASS
+variant=wholepos-pool run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA75Whole/1024/w1-2         	     100	    858300 ns/op	  76.43 MB/s	  207068 B/op	    2088 allocs/op
+BenchmarkMA75Whole/1024/w4-2         	     100	    845814 ns/op	  77.55 MB/s	  208388 B/op	    2106 allocs/op
+BenchmarkMA75Whole/32768/w1-2        	       3	  26669410 ns/op	  78.64 MB/s	 5286733 B/op	   65585 allocs/op
+BenchmarkMA75Whole/32768/w4-2        	       4	  22139676 ns/op	  94.73 MB/s	 5289020 B/op	   65609 allocs/op
+PASS
+variant=rawfast run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA75Whole/1024/w1-2         	      49	   1848453 ns/op	  35.49 MB/s	  189739 B/op	    2075 allocs/op
+BenchmarkMA75Whole/1024/w4-2         	      46	   4603987 ns/op	  14.25 MB/s	  190174 B/op	    2078 allocs/op
+BenchmarkMA75Whole/32768/w1-2        	       1	 593420865 ns/op	   3.53 MB/s	 4771656 B/op	   65660 allocs/op
+BenchmarkMA75Whole/32768/w4-2        	       1	 360833423 ns/op	   5.81 MB/s	 4761488 B/op	   65569 allocs/op
+PASS
+variant=stock run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA75Whole/1024/w1-2         	      70	   1205227 ns/op	  54.43 MB/s	  255313 B/op	    3099 allocs/op
+BenchmarkMA75Whole/1024/w4-2         	      54	   1419093 ns/op	  46.22 MB/s	  255701 B/op	    3102 allocs/op
+BenchmarkMA75Whole/32768/w1-2        	       1	 537780254 ns/op	   3.90 MB/s	 6868920 B/op	   98429 allocs/op
+BenchmarkMA75Whole/32768/w4-2        	       1	 466163968 ns/op	   4.50 MB/s	 6859600 B/op	   98339 allocs/op
+PASS
+variant=wholepos run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA75Whole/1024/w1-2         	      64	   1206779 ns/op	  54.36 MB/s	  255298 B/op	    3099 allocs/op
+BenchmarkMA75Whole/1024/w4-2         	      97	    963879 ns/op	  68.05 MB/s	  255671 B/op	    3102 allocs/op
+BenchmarkMA75Whole/32768/w1-2        	       3	  26418136 ns/op	  79.39 MB/s	 6858050 B/op	   98332 allocs/op
+BenchmarkMA75Whole/32768/w4-2        	       3	  23361446 ns/op	  89.77 MB/s	 6858677 B/op	   98337 allocs/op
+PASS
+variant=wholepos-pool run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA75Whole/1024/w1-2         	      80	   1004386 ns/op	  65.31 MB/s	  207107 B/op	    2089 allocs/op
+BenchmarkMA75Whole/1024/w4-2         	     100	    884996 ns/op	  74.12 MB/s	  208420 B/op	    2106 allocs/op
+BenchmarkMA75Whole/32768/w1-2        	       3	  25446085 ns/op	  82.42 MB/s	 5286792 B/op	   65585 allocs/op
+BenchmarkMA75Whole/32768/w4-2        	       3	  31166258 ns/op	  67.29 MB/s	 5288653 B/op	   65606 allocs/op
+PASS
+variant=rawfast run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA75Whole/1024/w1-2         	      69	   1175695 ns/op	  55.79 MB/s	  189763 B/op	    2075 allocs/op
+BenchmarkMA75Whole/1024/w4-2         	      68	   1238598 ns/op	  52.96 MB/s	  190102 B/op	    2078 allocs/op
+BenchmarkMA75Whole/32768/w1-2        	       1	 453453772 ns/op	   4.62 MB/s	 4771352 B/op	   65654 allocs/op
+BenchmarkMA75Whole/32768/w4-2        	       1	 421247748 ns/op	   4.98 MB/s	 4763408 B/op	   65573 allocs/op
+PASS

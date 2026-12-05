@@ -1,0 +1,216 @@
+variant=stock run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA75ManyTensors/64/front-2         	   36940	      1718 ns/op	    1448 B/op	      23 allocs/op
+BenchmarkMA75ManyTensors/64/tail-2          	   58462	      1257 ns/op	    1448 B/op	      23 allocs/op
+BenchmarkMA75ManyTensors/4096/front-2       	   56257	      1336 ns/op	    1448 B/op	      23 allocs/op
+BenchmarkMA75ManyTensors/4096/tail-2        	    7058	     10680 ns/op	    1448 B/op	      23 allocs/op
+BenchmarkMA75ManyTensors/32768/front-2      	   48470	      2147 ns/op	    1448 B/op	      23 allocs/op
+BenchmarkMA75ManyTensors/32768/tail-2       	     510	    129356 ns/op	    1448 B/op	      23 allocs/op
+BenchmarkMA75OrdinaryWindows/32768/w1-2     	       5	  13938609 ns/op	 150.46 MB/s	 4241828 B/op	     220 allocs/op
+BenchmarkMA75OrdinaryWindows/32768/w4-2     	      18	   3549841 ns/op	 590.79 MB/s	 4242519 B/op	     223 allocs/op
+BenchmarkMA75OrdinaryWindows/262144/w1-2    	       3	  21342433 ns/op	 786.10 MB/s	33601789 B/op	     219 allocs/op
+BenchmarkMA75OrdinaryWindows/262144/w4-2    	       5	  14273815 ns/op	1175.39 MB/s	33603724 B/op	     227 allocs/op
+BenchmarkMA75WideRange/1024/early-2         	   35424	      1789 ns/op	  35.77 MB/s	    1336 B/op	      17 allocs/op
+BenchmarkMA75WideRange/1024/late-2          	   31830	      2294 ns/op	  10.02 MB/s	    1296 B/op	      17 allocs/op
+BenchmarkMA75WideRange/1024/cross-2         	   10000	      7364 ns/op	  40.74 MB/s	    3384 B/op	      45 allocs/op
+BenchmarkMA75WideRange/1024/wide-2          	     670	    111356 ns/op	  73.57 MB/s	   86544 B/op	     675 allocs/op
+BenchmarkMA75WideRange/8192/early-2         	    9488	      7438 ns/op	   8.60 MB/s	    1336 B/op	      17 allocs/op
+BenchmarkMA75WideRange/8192/late-2          	    5598	     14928 ns/op	   1.54 MB/s	    1296 B/op	      17 allocs/op
+BenchmarkMA75WideRange/8192/cross-2         	    1168	     61400 ns/op	   4.89 MB/s	    3384 B/op	      45 allocs/op
+BenchmarkMA75WideRange/8192/wide-2          	      18	   4389048 ns/op	  14.93 MB/s	  702122 B/op	    5168 allocs/op
+BenchmarkMA75WideRange/32768/early-2        	    2956	     24260 ns/op	   2.64 MB/s	    1336 B/op	      17 allocs/op
+BenchmarkMA75WideRange/32768/late-2         	    1472	     47444 ns/op	   0.48 MB/s	    1296 B/op	      17 allocs/op
+BenchmarkMA75WideRange/32768/cross-2        	     454	    168927 ns/op	   1.78 MB/s	    3384 B/op	      45 allocs/op
+BenchmarkMA75WideRange/32768/wide-2         	       1	  62824829 ns/op	   4.17 MB/s	 2842944 B/op	   20560 allocs/op
+BenchmarkMA75Whole/1024/w1-2                	      63	   1226881 ns/op	  53.47 MB/s	  255180 B/op	    3099 allocs/op
+BenchmarkMA75Whole/1024/w4-2                	      74	   1086199 ns/op	  60.39 MB/s	  255553 B/op	    3102 allocs/op
+BenchmarkMA75Whole/8192/w1-2                	       2	  33750790 ns/op	  15.54 MB/s	 1747872 B/op	   24618 allocs/op
+BenchmarkMA75Whole/8192/w4-2                	       3	  27970453 ns/op	  18.75 MB/s	 1747205 B/op	   24612 allocs/op
+BenchmarkMA75Whole/32768/w1-2               	       1	 475575413 ns/op	   4.41 MB/s	 6862536 B/op	   98372 allocs/op
+BenchmarkMA75Whole/32768/w4-2               	       1	 456525214 ns/op	   4.59 MB/s	 6858640 B/op	   98337 allocs/op
+BenchmarkMA75Gap/4096-2                     	      43	   1753090 ns/op	   2.34 MB/s	10428029 B/op	      99 allocs/op
+BenchmarkMA75Gap/65536-2                    	      10	   6433672 ns/op	  10.19 MB/s	17501052 B/op	     129 allocs/op
+BenchmarkMA75Gap/1048576-2                  	       3	  26722465 ns/op	  39.24 MB/s	41168680 B/op	     178 allocs/op
+PASS
+variant=final run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA75ManyTensors/64/front-2         	   33823	      1951 ns/op	    1512 B/op	      21 allocs/op
+BenchmarkMA75ManyTensors/64/tail-2          	   40478	      1495 ns/op	    1512 B/op	      21 allocs/op
+BenchmarkMA75ManyTensors/4096/front-2       	   40995	      1594 ns/op	    1512 B/op	      21 allocs/op
+BenchmarkMA75ManyTensors/4096/tail-2        	   46971	      1793 ns/op	    1512 B/op	      21 allocs/op
+BenchmarkMA75ManyTensors/32768/front-2      	   32482	      2088 ns/op	    1512 B/op	      21 allocs/op
+BenchmarkMA75ManyTensors/32768/tail-2       	   53109	      1569 ns/op	    1512 B/op	      21 allocs/op
+BenchmarkMA75OrdinaryWindows/32768/w1-2     	      25	   2511972 ns/op	 834.89 MB/s	  173988 B/op	      38 allocs/op
+BenchmarkMA75OrdinaryWindows/32768/w4-2     	      36	   2207376 ns/op	 950.09 MB/s	  371955 B/op	      53 allocs/op
+BenchmarkMA75OrdinaryWindows/262144/w1-2    	       5	  13125987 ns/op	1278.17 MB/s	 1092068 B/op	      39 allocs/op
+BenchmarkMA75OrdinaryWindows/262144/w4-2    	       3	  21297268 ns/op	 787.77 MB/s	 2665834 B/op	      53 allocs/op
+BenchmarkMA75WideRange/1024/early-2         	   49569	      1404 ns/op	  45.57 MB/s	     648 B/op	      12 allocs/op
+BenchmarkMA75WideRange/1024/late-2          	   58243	      1320 ns/op	  17.43 MB/s	    1280 B/op	      16 allocs/op
+BenchmarkMA75WideRange/1024/cross-2         	   10000	      7435 ns/op	  40.35 MB/s	    2520 B/op	      27 allocs/op
+BenchmarkMA75WideRange/1024/wide-2          	    2120	     34850 ns/op	 235.06 MB/s	   28184 B/op	     154 allocs/op
+BenchmarkMA75WideRange/8192/early-2         	   74889	      1424 ns/op	  44.93 MB/s	     648 B/op	      12 allocs/op
+BenchmarkMA75WideRange/8192/late-2          	   28058	      4169 ns/op	   5.52 MB/s	    1280 B/op	      16 allocs/op
+BenchmarkMA75WideRange/8192/cross-2         	   22501	      5582 ns/op	  53.75 MB/s	    2520 B/op	      27 allocs/op
+BenchmarkMA75WideRange/8192/wide-2          	     158	    400179 ns/op	 163.77 MB/s	  227865 B/op	    1054 allocs/op
+BenchmarkMA75WideRange/32768/early-2        	   95307	       862.1 ns/op	  74.23 MB/s	     648 B/op	      12 allocs/op
+BenchmarkMA75WideRange/32768/late-2         	   76952	      1459 ns/op	  15.77 MB/s	    1280 B/op	      16 allocs/op
+BenchmarkMA75WideRange/32768/cross-2        	   26756	      2462 ns/op	 121.85 MB/s	    2520 B/op	      27 allocs/op
+BenchmarkMA75WideRange/32768/wide-2         	      75	   1055238 ns/op	 248.42 MB/s	  942618 B/op	    4130 allocs/op
+BenchmarkMA75Whole/1024/w1-2                	      98	    886776 ns/op	  73.97 MB/s	   42921 B/op	      37 allocs/op
+BenchmarkMA75Whole/1024/w4-2                	      78	    847778 ns/op	  77.37 MB/s	   44243 B/op	      52 allocs/op
+BenchmarkMA75Whole/8192/w1-2                	      15	   4748483 ns/op	 110.42 MB/s	   42924 B/op	      37 allocs/op
+BenchmarkMA75Whole/8192/w4-2                	      15	   4613599 ns/op	 113.65 MB/s	   44465 B/op	      54 allocs/op
+BenchmarkMA75Whole/32768/w1-2               	       4	  18984806 ns/op	 110.47 MB/s	   43124 B/op	      38 allocs/op
+BenchmarkMA75Whole/32768/w4-2               	       4	  17175951 ns/op	 122.10 MB/s	   44260 B/op	      52 allocs/op
+BenchmarkMA75Gap/4096-2                     	     639	    138788 ns/op	  29.51 MB/s	  211453 B/op	      48 allocs/op
+BenchmarkMA75Gap/65536-2                    	      39	   1701550 ns/op	  38.52 MB/s	 2466702 B/op	      59 allocs/op
+BenchmarkMA75Gap/1048576-2                  	       3	  26936598 ns/op	  38.93 MB/s	12331602 B/op	     100 allocs/op
+PASS
+variant=stock run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA75ManyTensors/64/front-2         	   24806	      2490 ns/op	    1448 B/op	      23 allocs/op
+BenchmarkMA75ManyTensors/64/tail-2          	   33724	      2039 ns/op	    1448 B/op	      23 allocs/op
+BenchmarkMA75ManyTensors/4096/front-2       	   40081	      1864 ns/op	    1448 B/op	      23 allocs/op
+BenchmarkMA75ManyTensors/4096/tail-2        	    4629	     15539 ns/op	    1448 B/op	      23 allocs/op
+BenchmarkMA75ManyTensors/32768/front-2      	   32671	      1989 ns/op	    1448 B/op	      23 allocs/op
+BenchmarkMA75ManyTensors/32768/tail-2       	     788	    108552 ns/op	    1448 B/op	      23 allocs/op
+BenchmarkMA75OrdinaryWindows/32768/w1-2     	      15	   4078202 ns/op	 514.25 MB/s	 4242079 B/op	     221 allocs/op
+BenchmarkMA75OrdinaryWindows/32768/w4-2     	      27	   2924882 ns/op	 717.02 MB/s	 4242624 B/op	     224 allocs/op
+BenchmarkMA75OrdinaryWindows/262144/w1-2    	       3	  22203147 ns/op	 755.63 MB/s	33601752 B/op	     219 allocs/op
+BenchmarkMA75OrdinaryWindows/262144/w4-2    	       2	  30927705 ns/op	 542.47 MB/s	33603776 B/op	     227 allocs/op
+BenchmarkMA75WideRange/1024/early-2         	   17360	      3888 ns/op	  16.46 MB/s	    1336 B/op	      17 allocs/op
+BenchmarkMA75WideRange/1024/late-2          	   26749	      2638 ns/op	   8.72 MB/s	    1296 B/op	      17 allocs/op
+BenchmarkMA75WideRange/1024/cross-2         	    9961	      7672 ns/op	  39.11 MB/s	    3384 B/op	      45 allocs/op
+BenchmarkMA75WideRange/1024/wide-2          	     667	    120638 ns/op	  67.91 MB/s	   86544 B/op	     675 allocs/op
+BenchmarkMA75WideRange/8192/early-2         	    5643	     11516 ns/op	   5.56 MB/s	    1336 B/op	      17 allocs/op
+BenchmarkMA75WideRange/8192/late-2          	    5523	     12525 ns/op	   1.84 MB/s	    1296 B/op	      17 allocs/op
+BenchmarkMA75WideRange/8192/cross-2         	    1822	     37474 ns/op	   8.01 MB/s	    3384 B/op	      45 allocs/op
+BenchmarkMA75WideRange/8192/wide-2          	      14	   4704188 ns/op	  13.93 MB/s	  702125 B/op	    5168 allocs/op
+BenchmarkMA75WideRange/32768/early-2        	    2817	     25430 ns/op	   2.52 MB/s	    1336 B/op	      17 allocs/op
+BenchmarkMA75WideRange/32768/late-2         	    1750	     57963 ns/op	   0.40 MB/s	    1296 B/op	      17 allocs/op
+BenchmarkMA75WideRange/32768/cross-2        	     505	    144411 ns/op	   2.08 MB/s	    3384 B/op	      45 allocs/op
+BenchmarkMA75WideRange/32768/wide-2         	       2	  55484869 ns/op	   4.72 MB/s	 2842848 B/op	   20559 allocs/op
+BenchmarkMA75Whole/1024/w1-2                	      55	   1377183 ns/op	  47.63 MB/s	  255226 B/op	    3099 allocs/op
+BenchmarkMA75Whole/1024/w4-2                	      49	   1418179 ns/op	  46.25 MB/s	  255702 B/op	    3102 allocs/op
+BenchmarkMA75Whole/8192/w1-2                	       2	  32524648 ns/op	  16.12 MB/s	 1746248 B/op	   24604 allocs/op
+BenchmarkMA75Whole/8192/w4-2                	       3	  24588478 ns/op	  21.32 MB/s	 1747360 B/op	   24607 allocs/op
+BenchmarkMA75Whole/32768/w1-2               	       1	 508214028 ns/op	   4.13 MB/s	 6857944 B/op	   98331 allocs/op
+BenchmarkMA75Whole/32768/w4-2               	       1	 310120297 ns/op	   6.76 MB/s	 6861040 B/op	   98342 allocs/op
+BenchmarkMA75Gap/4096-2                     	      32	   2480140 ns/op	   1.65 MB/s	10373140 B/op	      97 allocs/op
+BenchmarkMA75Gap/65536-2                    	      10	   6808343 ns/op	   9.63 MB/s	17501051 B/op	     129 allocs/op
+BenchmarkMA75Gap/1048576-2                  	       3	  25681865 ns/op	  40.83 MB/s	41168912 B/op	     178 allocs/op
+PASS
+variant=final run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA75ManyTensors/64/front-2         	   47098	      1991 ns/op	    1512 B/op	      21 allocs/op
+BenchmarkMA75ManyTensors/64/tail-2          	   37909	      1818 ns/op	    1512 B/op	      21 allocs/op
+BenchmarkMA75ManyTensors/4096/front-2       	   33482	      2059 ns/op	    1512 B/op	      21 allocs/op
+BenchmarkMA75ManyTensors/4096/tail-2        	   37316	      2530 ns/op	    1512 B/op	      21 allocs/op
+BenchmarkMA75ManyTensors/32768/front-2      	   52603	      1281 ns/op	    1512 B/op	      21 allocs/op
+BenchmarkMA75ManyTensors/32768/tail-2       	   51650	      1393 ns/op	    1512 B/op	      21 allocs/op
+BenchmarkMA75OrdinaryWindows/32768/w1-2     	      30	   2468483 ns/op	 849.60 MB/s	  174413 B/op	      40 allocs/op
+BenchmarkMA75OrdinaryWindows/32768/w4-2     	      32	   2121418 ns/op	 988.59 MB/s	  372252 B/op	      54 allocs/op
+BenchmarkMA75OrdinaryWindows/262144/w1-2    	       6	  12220423 ns/op	1372.89 MB/s	 1091301 B/op	      37 allocs/op
+BenchmarkMA75OrdinaryWindows/262144/w4-2    	       5	  14213522 ns/op	1180.37 MB/s	 2665052 B/op	      52 allocs/op
+BenchmarkMA75WideRange/1024/early-2         	   75824	       913.4 ns/op	  70.07 MB/s	     648 B/op	      12 allocs/op
+BenchmarkMA75WideRange/1024/late-2          	   40754	      1681 ns/op	  13.68 MB/s	    1280 B/op	      16 allocs/op
+BenchmarkMA75WideRange/1024/cross-2         	   23456	      2915 ns/op	 102.90 MB/s	    2520 B/op	      27 allocs/op
+BenchmarkMA75WideRange/1024/wide-2          	    2952	     43650 ns/op	 187.67 MB/s	   28184 B/op	     154 allocs/op
+BenchmarkMA75WideRange/8192/early-2         	   33531	      1914 ns/op	  33.43 MB/s	     648 B/op	      12 allocs/op
+BenchmarkMA75WideRange/8192/late-2          	   64264	      1142 ns/op	  20.14 MB/s	    1280 B/op	      16 allocs/op
+BenchmarkMA75WideRange/8192/cross-2         	   29419	      2477 ns/op	 121.11 MB/s	    2520 B/op	      27 allocs/op
+BenchmarkMA75WideRange/8192/wide-2          	     308	    229438 ns/op	 285.64 MB/s	  227864 B/op	    1054 allocs/op
+BenchmarkMA75WideRange/32768/early-2        	   93798	       647.7 ns/op	  98.80 MB/s	     648 B/op	      12 allocs/op
+BenchmarkMA75WideRange/32768/late-2         	   74690	      1092 ns/op	  21.06 MB/s	    1280 B/op	      16 allocs/op
+BenchmarkMA75WideRange/32768/cross-2        	   34630	      2343 ns/op	 128.04 MB/s	    2520 B/op	      27 allocs/op
+BenchmarkMA75WideRange/32768/wide-2         	      75	   1062333 ns/op	 246.76 MB/s	  942618 B/op	    4130 allocs/op
+BenchmarkMA75Whole/1024/w1-2                	      90	    710968 ns/op	  92.26 MB/s	   42921 B/op	      37 allocs/op
+BenchmarkMA75Whole/1024/w4-2                	      97	    630414 ns/op	 104.05 MB/s	   44233 B/op	      52 allocs/op
+BenchmarkMA75Whole/8192/w1-2                	      12	   5598199 ns/op	  93.66 MB/s	   42944 B/op	      37 allocs/op
+BenchmarkMA75Whole/8192/w4-2                	      14	   6680476 ns/op	  78.49 MB/s	   44228 B/op	      52 allocs/op
+BenchmarkMA75Whole/32768/w1-2               	       4	  19807991 ns/op	 105.88 MB/s	   42928 B/op	      37 allocs/op
+BenchmarkMA75Whole/32768/w4-2               	       4	  20322312 ns/op	 103.20 MB/s	   44232 B/op	      52 allocs/op
+BenchmarkMA75Gap/4096-2                     	     247	    290808 ns/op	  14.08 MB/s	  225511 B/op	      48 allocs/op
+BenchmarkMA75Gap/65536-2                    	      50	   1341595 ns/op	  48.85 MB/s	 2408809 B/op	      58 allocs/op
+BenchmarkMA75Gap/1048576-2                  	       4	  17314193 ns/op	  60.56 MB/s	11883412 B/op	      95 allocs/op
+PASS
+variant=stock run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA75ManyTensors/64/front-2         	   51169	      1517 ns/op	    1448 B/op	      23 allocs/op
+BenchmarkMA75ManyTensors/64/tail-2          	   53896	      2190 ns/op	    1448 B/op	      23 allocs/op
+BenchmarkMA75ManyTensors/4096/front-2       	   47799	      2112 ns/op	    1448 B/op	      23 allocs/op
+BenchmarkMA75ManyTensors/4096/tail-2        	    6871	     12788 ns/op	    1448 B/op	      23 allocs/op
+BenchmarkMA75ManyTensors/32768/front-2      	   45972	      2349 ns/op	    1448 B/op	      23 allocs/op
+BenchmarkMA75ManyTensors/32768/tail-2       	     633	    102638 ns/op	    1448 B/op	      23 allocs/op
+BenchmarkMA75OrdinaryWindows/32768/w1-2     	      28	   5025297 ns/op	 417.33 MB/s	 4241747 B/op	     219 allocs/op
+BenchmarkMA75OrdinaryWindows/32768/w4-2     	      18	   3920798 ns/op	 534.89 MB/s	 4242105 B/op	     222 allocs/op
+BenchmarkMA75OrdinaryWindows/262144/w1-2    	       2	  42543905 ns/op	 394.35 MB/s	33602104 B/op	     220 allocs/op
+BenchmarkMA75OrdinaryWindows/262144/w4-2    	       2	  34086980 ns/op	 492.19 MB/s	33603296 B/op	     226 allocs/op
+BenchmarkMA75WideRange/1024/early-2         	   29224	      2828 ns/op	  22.63 MB/s	    1336 B/op	      17 allocs/op
+BenchmarkMA75WideRange/1024/late-2          	   20913	      3865 ns/op	   5.95 MB/s	    1296 B/op	      17 allocs/op
+BenchmarkMA75WideRange/1024/cross-2         	    7891	      9935 ns/op	  30.19 MB/s	    3384 B/op	      45 allocs/op
+BenchmarkMA75WideRange/1024/wide-2          	     565	    123372 ns/op	  66.40 MB/s	   86544 B/op	     675 allocs/op
+BenchmarkMA75WideRange/8192/early-2         	   10021	      7122 ns/op	   8.99 MB/s	    1336 B/op	      17 allocs/op
+BenchmarkMA75WideRange/8192/late-2          	    6747	     13961 ns/op	   1.65 MB/s	    1296 B/op	      17 allocs/op
+BenchmarkMA75WideRange/8192/cross-2         	    1766	     40065 ns/op	   7.49 MB/s	    3384 B/op	      45 allocs/op
+BenchmarkMA75WideRange/8192/wide-2          	      20	   4129605 ns/op	  15.87 MB/s	  702121 B/op	    5168 allocs/op
+BenchmarkMA75WideRange/32768/early-2        	    2882	     24791 ns/op	   2.58 MB/s	    1336 B/op	      17 allocs/op
+BenchmarkMA75WideRange/32768/late-2         	    1549	     40641 ns/op	   0.57 MB/s	    1296 B/op	      17 allocs/op
+BenchmarkMA75WideRange/32768/cross-2        	     441	    162118 ns/op	   1.85 MB/s	    3384 B/op	      45 allocs/op
+BenchmarkMA75WideRange/32768/wide-2         	       1	  61807683 ns/op	   4.24 MB/s	 2842944 B/op	   20560 allocs/op
+BenchmarkMA75Whole/1024/w1-2                	      45	   1371529 ns/op	  47.83 MB/s	  255180 B/op	    3099 allocs/op
+BenchmarkMA75Whole/1024/w4-2                	      55	   1093832 ns/op	  59.97 MB/s	  255568 B/op	    3102 allocs/op
+BenchmarkMA75Whole/8192/w1-2                	       2	  40860758 ns/op	  12.83 MB/s	 1748992 B/op	   24628 allocs/op
+BenchmarkMA75Whole/8192/w4-2                	       2	  31400766 ns/op	  16.70 MB/s	 1746976 B/op	   24607 allocs/op
+BenchmarkMA75Whole/32768/w1-2               	       1	 454897030 ns/op	   4.61 MB/s	 6864280 B/op	   98381 allocs/op
+BenchmarkMA75Whole/32768/w4-2               	       1	 382488525 ns/op	   5.48 MB/s	 6858640 B/op	   98337 allocs/op
+BenchmarkMA75Gap/4096-2                     	      16	   3782921 ns/op	   1.08 MB/s	10507638 B/op	      98 allocs/op
+BenchmarkMA75Gap/65536-2                    	       6	  11853060 ns/op	   5.53 MB/s	17536902 B/op	     130 allocs/op
+BenchmarkMA75Gap/1048576-2                  	       3	  28354484 ns/op	  36.98 MB/s	41168912 B/op	     178 allocs/op
+PASS
+variant=final run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA75ManyTensors/64/front-2         	   43798	      1553 ns/op	    1512 B/op	      21 allocs/op
+BenchmarkMA75ManyTensors/64/tail-2          	   47198	      1609 ns/op	    1512 B/op	      21 allocs/op
+BenchmarkMA75ManyTensors/4096/front-2       	   41160	      1525 ns/op	    1512 B/op	      21 allocs/op
+BenchmarkMA75ManyTensors/4096/tail-2        	   46896	      2229 ns/op	    1512 B/op	      21 allocs/op
+BenchmarkMA75ManyTensors/32768/front-2      	   37867	      1838 ns/op	    1512 B/op	      21 allocs/op
+BenchmarkMA75ManyTensors/32768/tail-2       	   28592	      2492 ns/op	    1512 B/op	      21 allocs/op
+BenchmarkMA75OrdinaryWindows/32768/w1-2     	      25	   2800878 ns/op	 748.77 MB/s	  174372 B/op	      41 allocs/op
+BenchmarkMA75OrdinaryWindows/32768/w4-2     	      37	   1984286 ns/op	1056.91 MB/s	  371700 B/op	      53 allocs/op
+BenchmarkMA75OrdinaryWindows/262144/w1-2    	       3	  22307737 ns/op	 752.08 MB/s	 1091250 B/op	      37 allocs/op
+BenchmarkMA75OrdinaryWindows/262144/w4-2    	       4	  15750910 ns/op	1065.16 MB/s	 2665032 B/op	      52 allocs/op
+BenchmarkMA75WideRange/1024/early-2         	   61867	      1144 ns/op	  55.97 MB/s	     648 B/op	      12 allocs/op
+BenchmarkMA75WideRange/1024/late-2          	   50582	      1807 ns/op	  12.73 MB/s	    1280 B/op	      16 allocs/op
+BenchmarkMA75WideRange/1024/cross-2         	   22573	      3897 ns/op	  76.98 MB/s	    2520 B/op	      27 allocs/op
+BenchmarkMA75WideRange/1024/wide-2          	    2464	     32293 ns/op	 253.68 MB/s	   28184 B/op	     154 allocs/op
+BenchmarkMA75WideRange/8192/early-2         	   57949	      1267 ns/op	  50.51 MB/s	     648 B/op	      12 allocs/op
+BenchmarkMA75WideRange/8192/late-2          	   55575	      1840 ns/op	  12.50 MB/s	    1280 B/op	      16 allocs/op
+BenchmarkMA75WideRange/8192/cross-2         	   20630	      3524 ns/op	  85.14 MB/s	    2520 B/op	      27 allocs/op
+BenchmarkMA75WideRange/8192/wide-2          	     165	    368639 ns/op	 177.78 MB/s	  227865 B/op	    1054 allocs/op
+BenchmarkMA75WideRange/32768/early-2        	   89600	      1002 ns/op	  63.90 MB/s	     648 B/op	      12 allocs/op
+BenchmarkMA75WideRange/32768/late-2         	   71122	      1172 ns/op	  19.62 MB/s	    1280 B/op	      16 allocs/op
+BenchmarkMA75WideRange/32768/cross-2        	   26062	      2825 ns/op	 106.18 MB/s	    2520 B/op	      27 allocs/op
+BenchmarkMA75WideRange/32768/wide-2         	      90	   1257278 ns/op	 208.50 MB/s	  942618 B/op	    4130 allocs/op
+BenchmarkMA75Whole/1024/w1-2                	     100	    637027 ns/op	 102.97 MB/s	   42926 B/op	      37 allocs/op
+BenchmarkMA75Whole/1024/w4-2                	      92	    710291 ns/op	  92.35 MB/s	   44384 B/op	      52 allocs/op
+BenchmarkMA75Whole/8192/w1-2                	      15	   5131066 ns/op	 102.19 MB/s	   42930 B/op	      37 allocs/op
+BenchmarkMA75Whole/8192/w4-2                	      15	   4968215 ns/op	 105.54 MB/s	   44249 B/op	      52 allocs/op
+BenchmarkMA75Whole/32768/w1-2               	       4	  18779168 ns/op	 111.68 MB/s	   42928 B/op	      37 allocs/op
+BenchmarkMA75Whole/32768/w4-2               	       4	  16793592 ns/op	 124.88 MB/s	   44232 B/op	      52 allocs/op
+BenchmarkMA75Gap/4096-2                     	     669	    118332 ns/op	  34.61 MB/s	  240253 B/op	      48 allocs/op
+BenchmarkMA75Gap/65536-2                    	      32	   2143890 ns/op	  30.57 MB/s	 2402039 B/op	      58 allocs/op
+BenchmarkMA75Gap/1048576-2                  	       2	  31967771 ns/op	  32.80 MB/s	12152296 B/op	      98 allocs/op
+PASS

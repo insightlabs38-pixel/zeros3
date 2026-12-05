@@ -1,0 +1,22 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -108088,9 +108088,6 @@
+ 				if gaps, err = s.gapsOf(ctx, o, 0); err != nil {
+ 					return nil, err
+ 				}
+-				s.mu.Lock()
+-				s.payloadRead += o.GapPLen
+-				s.mu.Unlock()
+ 			}
+ 			return gaps[base+a : base+b], nil
+ 		}
+@@ -111496,6 +111493,9 @@
+ 	if err := ncNumcore_readFull(o.r, payload, 4); err != nil {
+ 		return nil, err
+ 	}
++	s.mu.Lock()
++	s.payloadRead += o.GapPLen
++	s.mu.Unlock()
+ 	var out []byte
+ 	var err error
+ 	if o.GapMode == 0 {
