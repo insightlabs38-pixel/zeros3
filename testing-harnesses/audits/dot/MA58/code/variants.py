@@ -127,6 +127,13 @@ if 'blob' in m:
     z=s[a:b].replace('return out, nil','if len(out)==0 {return nil,nil};return out,nil')
     s=s[:a]+z+s[b:]
 
+if 'blobwrite' in m:
+    a=s.index('func (w *rgBlob) Write(');b=s.index('func (w *rgBlob) align(',a)
+    z=s[a:b]
+    assert z.count('return len(p), nil')==1
+    z=z.replace('(int, error) {', '(int, error) {\n\ttotal := len(p)',1).replace('return len(p), nil','return total, nil')
+    s=s[:a]+z+s[b:]
+
 if 'rank' in m:
     rep('''		return cmp.Or(cmp.Compare(b.n, a.n), bytes.Compare(g.nodes[a.u].sha[:], g.nodes[b.u].sha[:]))''','''		if a.n != b.n {
 			return cmp.Compare(b.n,a.n)

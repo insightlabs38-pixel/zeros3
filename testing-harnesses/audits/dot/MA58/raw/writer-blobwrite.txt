@@ -1,0 +1,25 @@
+=== RUN   TestMA58WriterContract
+=== RUN   TestMA58WriterContract/0
+    writer_test.go:31: MA58WRITER size=0 returned=0 pieces=[] sha=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 err=<nil>
+=== RUN   TestMA58WriterContract/1
+    writer_test.go:31: MA58WRITER size=1 returned=1 pieces=[1] sha=4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a err=<nil>
+=== RUN   TestMA58WriterContract/32767
+    writer_test.go:31: MA58WRITER size=32767 returned=32767 pieces=[32767] sha=4ca23e3b4c9bc058d278bf88f2aad0aefb5fdac7bc13f1d6219feed623c72d8f err=<nil>
+=== RUN   TestMA58WriterContract/32768
+    writer_test.go:31: MA58WRITER size=32768 returned=32768 pieces=[32768] sha=448dc533acd2cec291d730be79b57cc9557394c0968f408cfe84b30f85a4c803 err=<nil>
+=== RUN   TestMA58WriterContract/32779
+    writer_test.go:31: MA58WRITER size=32779 returned=32779 pieces=[32768 32779] sha=b28fc9a2b4f69c26b91ee2d43098fa63090d82928e2d40d843af5331fecc5c3c err=<nil>
+=== RUN   TestMA58WriterContract/98304
+    writer_test.go:31: MA58WRITER size=98304 returned=98304 pieces=[32768 65536 98304] sha=ec225c3d5d3af3f98d3d64b644c2450b9baf575b91594815207ce600f8fac6df err=<nil>
+--- PASS: TestMA58WriterContract (0.00s)
+    --- PASS: TestMA58WriterContract/0 (0.00s)
+    --- PASS: TestMA58WriterContract/1 (0.00s)
+    --- PASS: TestMA58WriterContract/32767 (0.00s)
+    --- PASS: TestMA58WriterContract/32768 (0.00s)
+    --- PASS: TestMA58WriterContract/32779 (0.00s)
+    --- PASS: TestMA58WriterContract/98304 (0.00s)
+=== RUN   TestMA58WriterAlignedContract
+    writer_test.go:51: MA58ALIGN actual=39976 declared=7001/32975 exact=cc8326585940ebe6c757562fa2c4bcefe978f252231998ac87d5c1fd2f62e2bf
+--- PASS: TestMA58WriterAlignedContract (0.00s)
+PASS
+ok  	command-line-arguments	0.003s

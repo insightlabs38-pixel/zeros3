@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -93,12 +94,15 @@ func TestMA58HistoryTieModel(t *testing.T) {
 
 func TestMA58NativeOptimizerPlan(t *testing.T) {
 	l := ma58BuildFixture(t)
-	for _, scope := range []string{"all", "inside"} {
+	for _, scope := range []string{"all", "inside", "all-sketch", "inside-sketch"} {
 		t.Run(scope, func(t *testing.T) {
 			p := df24Policy(OptimizePolicy{Profile: "mixed"})
 			p.Order = "newest"
 			p.Candidates = 4
-			if scope == "inside" {
+			if strings.HasSuffix(scope, "-sketch") {
+				p.Discovery = "sketch"
+			}
+			if strings.HasPrefix(scope, "inside") {
 				p.Bucket, p.Prefix = "b", "in-"
 			}
 			a, err := l.s.AuthorityOptimize(t.Context(), p)

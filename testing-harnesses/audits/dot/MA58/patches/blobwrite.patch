@@ -1,0 +1,19 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -90937,6 +90937,7 @@
+ }
+ 
+ func (w *rgBlob) Write(p []byte) (int, error) {
++	total := len(p)
+ 	for len(p) > 0 {
+ 		k := min(len(p), w.start+xdPieceSize-len(w.b))
+ 		w.b = append(w.b, p[:k]...)
+@@ -90946,7 +90947,7 @@
+ 			w.start = len(w.b)
+ 		}
+ 	}
+-	return len(p), nil
++	return total, nil
+ }
+ 
+ func (w *rgBlob) align(n int64) {
