@@ -1,0 +1,79 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -92362,37 +92362,58 @@
+ 			parent[max(ra, rb)] = min(ra, rb)
+ 		}
+ 	}
+-	owner := make([]int32, len(g.cphys))
+-	for i := range owner {
+-		owner[i] = -1
+-	}
++	// Node ordinals are non-negative int32; use an unsigned one-based
++	// label so freshly allocated zeros already mean no owner.
++	owner := make([]uint32, len(g.cphys))
+ 	for i, nd := range g.nodes {
+ 		for _, o := range nd.opts {
+ 			for _, b := range o.bases {
+ 				union(int32(i), b)
+ 			}
+ 			for _, c := range o.comps {
+-				if owner[c] < 0 {
+-					owner[c] = int32(i)
+-				} else {
+-					union(int32(i), owner[c])
++				seen := owner[c]
++				if seen == 0 {
++					owner[c] = uint32(i) + 1
++				} else if seen != uint32(i)+1 {
++					union(int32(i), int32(seen-1))
+ 				}
+ 			}
+ 		}
+ 	}
+-	byRoot := map[int32][]int32{}
+-	g.partOf = make([]int32, n)
+-	for i := range g.nodes {
+-		r := find(int32(i))
+-		byRoot[r] = append(byRoot[r], int32(i))
++	// Union chooses the smallest node ordinal as root. Scanning roots in
++	// ordinal order therefore yields the old sorted partition order directly.
++	count := make([]int, n)
++	nparts := 0
++	for i := range parent {
++		root := find(int32(i))
++		parent[i] = root
++		count[root]++
++		if count[root] == 1 {
++			nparts++
++		}
+ 	}
+-	roots := slices.Sorted(maps.Keys(byRoot))
++	g.partOf = make([]int32, n)
+ 	g.parts = nil
+-	for k, r := range roots {
+-		for _, v := range byRoot[r] {
+-			g.partOf[v] = int32(k)
++	if nparts == 0 {
++		return
++	}
++	g.parts = make([][]int32, 0, nparts)
++	members := make([]int32, n)
++	pos := 0
++	for root, size := range count {
++		if size == 0 {
++			continue
+ 		}
+-		g.parts = append(g.parts, byRoot[r])
++		g.partOf[root] = int32(len(g.parts))
++		end := pos + size
++		g.parts = append(g.parts, members[pos:end:end])
++		count[root] = pos // per-part write cursor
++		pos = end
++	}
++	for i, root := range parent {
++		members[count[root]] = int32(i)
++		count[root]++
++		g.partOf[i] = g.partOf[root]
+ 	}
+ }
+ 

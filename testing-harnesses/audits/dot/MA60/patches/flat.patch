@@ -1,0 +1,53 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -92380,19 +92380,40 @@
+ 			}
+ 		}
+ 	}
+-	byRoot := map[int32][]int32{}
+-	g.partOf = make([]int32, n)
+-	for i := range g.nodes {
+-		r := find(int32(i))
+-		byRoot[r] = append(byRoot[r], int32(i))
++	// Union chooses the smallest node ordinal as root. Scanning roots in
++	// ordinal order therefore yields the old sorted partition order directly.
++	count := make([]int, n)
++	nparts := 0
++	for i := range parent {
++		root := find(int32(i))
++		parent[i] = root
++		count[root]++
++		if count[root] == 1 {
++			nparts++
++		}
+ 	}
+-	roots := slices.Sorted(maps.Keys(byRoot))
++	g.partOf = make([]int32, n)
+ 	g.parts = nil
+-	for k, r := range roots {
+-		for _, v := range byRoot[r] {
+-			g.partOf[v] = int32(k)
++	if nparts == 0 {
++		return
++	}
++	g.parts = make([][]int32, 0, nparts)
++	members := make([]int32, n)
++	pos := 0
++	for root, size := range count {
++		if size == 0 {
++			continue
+ 		}
+-		g.parts = append(g.parts, byRoot[r])
++		g.partOf[root] = int32(len(g.parts))
++		end := pos + size
++		g.parts = append(g.parts, members[pos:end:end])
++		count[root] = pos // per-part write cursor
++		pos = end
++	}
++	for i, root := range parent {
++		members[count[root]] = int32(i)
++		count[root]++
++		g.partOf[i] = g.partOf[root]
+ 	}
+ }
+ 

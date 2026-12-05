@@ -1,0 +1,31 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -92362,20 +92362,20 @@
+ 			parent[max(ra, rb)] = min(ra, rb)
+ 		}
+ 	}
+-	owner := make([]int32, len(g.cphys))
+-	for i := range owner {
+-		owner[i] = -1
+-	}
++	// Node ordinals are non-negative int32; use an unsigned one-based
++	// label so freshly allocated zeros already mean no owner.
++	owner := make([]uint32, len(g.cphys))
+ 	for i, nd := range g.nodes {
+ 		for _, o := range nd.opts {
+ 			for _, b := range o.bases {
+ 				union(int32(i), b)
+ 			}
+ 			for _, c := range o.comps {
+-				if owner[c] < 0 {
+-					owner[c] = int32(i)
+-				} else {
+-					union(int32(i), owner[c])
++				seen := owner[c]
++				if seen == 0 {
++					owner[c] = uint32(i) + 1
++				} else if seen != uint32(i)+1 {
++					union(int32(i), int32(seen-1))
+ 				}
+ 			}
+ 		}
