@@ -322,6 +322,96 @@ func (e *ncNumcore_encoder) quantCounts(t *ncNumcoreTensor, vs []ncNumcore_qvari
 		best=max(best,ex[k])""")
     replace("ex, nb, err := e.quantEval(t, vs, srows)", "ex, nb, err := e.quantCounts(t, vs, srows, true)")
 
+def leadersguard():
+    replace("""	step:=srows
+	if prune {step=4}
+	perRow:=cols/int64(el)""", """	perRow:=cols/int64(el)""")
+    replace("got := make([]byte,step*perRow*int64(by))", "got := make([]byte,len(want))")
+    replace("""		var invalid bool
+		for lo:=int64(0);lo<srows;lo+=step {""", """		step := srows
+		// Until an incumbent is strong, the bound cannot save many rows.
+		// Keep the native single producer call on rejected or ambiguous inputs.
+		if prune && best >= (sb+1)/2 { step=4 }
+		var invalid bool
+		for lo:=int64(0);lo<srows;lo+=step {""")
+    replace("if prune && ex[k]+sb-hi*perRow < best {", "if step<srows && ex[k]+sb-hi*perRow < best {")
+
+def writerpool():
+    replace("""	jobs := make(chan *job, o.Workers)
+	done := make(chan *job, 2*o.Workers)
+	ctx2, cancel := context.WithCancel(ctx)""", """	jobs := make(chan *job, o.Workers)
+	done := make(chan *job, 2*o.Workers)
+	// Returned only after the ordered writer consumes the payload, which
+	// can alias the input window in the native raw and direct lanes.
+	free := make(chan *job, 2*o.Workers+2)
+	ctx2, cancel := context.WithCancel(ctx)""")
+    replace("""				j.buf = nil
+				j.wg.Done()""", """				j.wg.Done()""")
+    replace("""				buf := make([]byte, n)
+				if err := ncNumcore_readFull(target, buf, t.Off+off); err != nil {
+					dispErr = err
+					cancel()
+					return
+				}
+				h.Write(buf)
+				j := &job{td: td, pl: pl, k: k, buf: buf}
+				j.wg.Add(1)""", """				var j *job
+				select {
+				case j = <-free:
+				default:
+					j = &job{}
+				}
+				if cap(j.buf)<int(n) || cap(j.buf)>2*int(n) {
+					j.buf = make([]byte,n)
+				} else {
+					j.buf = j.buf[:n]
+				}
+				if err := ncNumcore_readFull(target, j.buf, t.Off+off); err != nil {
+					dispErr = err
+					cancel()
+					return
+				}
+				h.Write(j.buf)
+				j.td,j.pl,j.k=td,pl,k
+				j.wg.Add(1)""")
+    replace("""		j.wg.Wait()
+		if first != nil {
+			continue
+		}
+		if first = j.err; first == nil {
+			j.td.W[j.k] = j.wd
+			_, first = cw.Write(j.pay)
+			st.Windows++
+			st.ModeBytes[j.wd.Mode] += j.wd.PLen
+			st.ModeCount[j.wd.Mode]++
+			if j.wd.Narrow != 0 {
+				st.Narrowed++
+			}
+		}
+		if first != nil {
+			cancel()
+		}""", """		j.wg.Wait()
+		if first == nil {
+			if first = j.err; first == nil {
+				j.td.W[j.k] = j.wd
+				_, first = cw.Write(j.pay)
+				st.Windows++
+				st.ModeBytes[j.wd.Mode] += j.wd.PLen
+				st.ModeCount[j.wd.Mode]++
+				if j.wd.Narrow != 0 {
+					st.Narrowed++
+				}
+			}
+			if first != nil {
+				cancel()
+			}
+		}
+		j.td,j.pl,j.pay,j.err=nil,nil,nil,nil
+		select {
+		case free <- j:
+		default:
+		}""")
+
 for name in sys.argv[3].split(","):
     globals()[name]()
 Path(sys.argv[2]).write_text(s)

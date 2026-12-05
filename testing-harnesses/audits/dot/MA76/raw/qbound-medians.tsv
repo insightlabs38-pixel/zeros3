@@ -1,0 +1,13 @@
+receipt	variant	benchmark	n	median_ns	min_ns	max_ns	median_B	median_allocs
+qbound-ab.txt	guarded	BenchmarkMA76QuantLeaders/near-many/false-2	3	200131579.0	172311340.0	235542359.0	618880.0	9.0
+qbound-ab.txt	guarded	BenchmarkMA76QuantLeaders/near-many/true-2	3	19243277.0	18277889.0	44696845.0	618881.0	9.0
+qbound-ab.txt	guarded	BenchmarkMA76QuantLeaders/near-one/false-2	3	387024.0	382517.0	551141.0	323616.0	6.0
+qbound-ab.txt	guarded	BenchmarkMA76QuantLeaders/near-one/true-2	3	498947.0	414307.0	567256.0	323616.0	6.0
+qbound-ab.txt	guarded	BenchmarkMA76QuantLeaders/negative-many/false-2	3	156809648.0	123135395.0	181679523.0	618880.0	9.0
+qbound-ab.txt	guarded	BenchmarkMA76QuantLeaders/negative-many/true-2	3	163251945.0	122645146.0	170652342.0	618880.0	9.0
+qbound-ab.txt	lastleaders	BenchmarkMA76QuantLeaders/near-many/false-2	3	161595824.0	122937480.0	269572854.0	618880.0	9.0
+qbound-ab.txt	lastleaders	BenchmarkMA76QuantLeaders/near-many/true-2	3	23836384.0	19215030.0	37899902.0	605122.0	9.0
+qbound-ab.txt	lastleaders	BenchmarkMA76QuantLeaders/near-one/false-2	3	384206.0	354903.0	3005718.0	323619.0	6.0
+qbound-ab.txt	lastleaders	BenchmarkMA76QuantLeaders/near-one/true-2	3	366111.0	364324.0	392396.0	323616.0	6.0
+qbound-ab.txt	lastleaders	BenchmarkMA76QuantLeaders/negative-many/false-2	3	186719461.0	144077907.0	195730092.0	618880.0	9.0
+qbound-ab.txt	lastleaders	BenchmarkMA76QuantLeaders/negative-many/true-2	3	154725443.0	153491187.0	202341617.0	605120.0	9.0

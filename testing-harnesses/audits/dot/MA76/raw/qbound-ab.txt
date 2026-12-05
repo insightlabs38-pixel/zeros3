@@ -1,0 +1,66 @@
+variant=lastleaders run=1 order=forward
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA76QuantLeaders/near-many/false-2         	       2	 122937480 ns/op	  618880 B/op	       9 allocs/op
+BenchmarkMA76QuantLeaders/near-many/true-2          	       8	  19215030 ns/op	  605120 B/op	       9 allocs/op
+BenchmarkMA76QuantLeaders/near-one/false-2          	     506	    384206 ns/op	  323627 B/op	       6 allocs/op
+BenchmarkMA76QuantLeaders/near-one/true-2           	     481	    364324 ns/op	  323616 B/op	       6 allocs/op
+BenchmarkMA76QuantLeaders/negative-many/false-2     	       1	 186719461 ns/op	  618880 B/op	       9 allocs/op
+BenchmarkMA76QuantLeaders/negative-many/true-2      	       1	 202341617 ns/op	  605120 B/op	       9 allocs/op
+PASS
+variant=guarded run=1 order=forward
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA76QuantLeaders/near-many/false-2         	       1	 200131579 ns/op	  618880 B/op	       9 allocs/op
+BenchmarkMA76QuantLeaders/near-many/true-2          	       9	  19243277 ns/op	  618881 B/op	       9 allocs/op
+BenchmarkMA76QuantLeaders/near-one/false-2          	     528	    387024 ns/op	  323616 B/op	       6 allocs/op
+BenchmarkMA76QuantLeaders/near-one/true-2           	     476	    414307 ns/op	  323616 B/op	       6 allocs/op
+BenchmarkMA76QuantLeaders/negative-many/false-2     	       2	 156809648 ns/op	  618880 B/op	       9 allocs/op
+BenchmarkMA76QuantLeaders/negative-many/true-2      	       1	 170652342 ns/op	  618880 B/op	       9 allocs/op
+PASS
+variant=guarded run=2 order=reverse
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA76QuantLeaders/near-many/true-2         	       4	  44696845 ns/op	  618880 B/op	       9 allocs/op
+BenchmarkMA76QuantLeaders/near-many/false-2        	       1	 235542359 ns/op	  618880 B/op	       9 allocs/op
+BenchmarkMA76QuantLeaders/near-one/true-2          	     277	    567256 ns/op	  323616 B/op	       6 allocs/op
+BenchmarkMA76QuantLeaders/near-one/false-2         	     459	    382517 ns/op	  323616 B/op	       6 allocs/op
+BenchmarkMA76QuantLeaders/negative-many/true-2     	       2	 163251945 ns/op	  618880 B/op	       9 allocs/op
+BenchmarkMA76QuantLeaders/negative-many/false-2    	       1	 181679523 ns/op	  618880 B/op	       9 allocs/op
+PASS
+variant=lastleaders run=2 order=reverse
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA76QuantLeaders/near-many/true-2         	       7	  23836384 ns/op	  605122 B/op	       9 allocs/op
+BenchmarkMA76QuantLeaders/near-many/false-2        	       1	 161595824 ns/op	  618880 B/op	       9 allocs/op
+BenchmarkMA76QuantLeaders/near-one/true-2          	     444	    366111 ns/op	  323616 B/op	       6 allocs/op
+BenchmarkMA76QuantLeaders/near-one/false-2         	     519	    354903 ns/op	  323616 B/op	       6 allocs/op
+BenchmarkMA76QuantLeaders/negative-many/true-2     	       1	 153491187 ns/op	  605120 B/op	       9 allocs/op
+BenchmarkMA76QuantLeaders/negative-many/false-2    	       2	 195730092 ns/op	  618880 B/op	       9 allocs/op
+PASS
+variant=lastleaders run=3 order=forward
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA76QuantLeaders/near-many/false-2         	       1	 269572854 ns/op	  618880 B/op	       9 allocs/op
+BenchmarkMA76QuantLeaders/near-many/true-2          	       4	  37899902 ns/op	  605124 B/op	       9 allocs/op
+BenchmarkMA76QuantLeaders/near-one/false-2          	      58	   3005718 ns/op	  323619 B/op	       6 allocs/op
+BenchmarkMA76QuantLeaders/near-one/true-2           	     466	    392396 ns/op	  323616 B/op	       6 allocs/op
+BenchmarkMA76QuantLeaders/negative-many/false-2     	       2	 144077907 ns/op	  618880 B/op	       9 allocs/op
+BenchmarkMA76QuantLeaders/negative-many/true-2      	       1	 154725443 ns/op	  605120 B/op	       9 allocs/op
+PASS
+variant=guarded run=3 order=forward
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA76QuantLeaders/near-many/false-2         	       1	 172311340 ns/op	  618880 B/op	       9 allocs/op
+BenchmarkMA76QuantLeaders/near-many/true-2          	       9	  18277889 ns/op	  618881 B/op	       9 allocs/op
+BenchmarkMA76QuantLeaders/near-one/false-2          	     326	    551141 ns/op	  323617 B/op	       6 allocs/op
+BenchmarkMA76QuantLeaders/near-one/true-2           	     325	    498947 ns/op	  323618 B/op	       6 allocs/op
+BenchmarkMA76QuantLeaders/negative-many/false-2     	       2	 123135395 ns/op	  618880 B/op	       9 allocs/op
+BenchmarkMA76QuantLeaders/negative-many/true-2      	       2	 122645146 ns/op	  618880 B/op	       9 allocs/op
+PASS

@@ -461,3 +461,11 @@ with about 66 KiB resident; the wide sweep never hit. Integrate only if
 normal signed sparse-range traces find reusable table headers missed by the
 decoded-window cache, using a shared byte budget. The direct-flatten patch
 avoids an unconditional 8,480 B/op in scoped cold replay without that risk.
+
+### MA76-IDEA-01: Gate optional numeric fitting using an exact bounded probe
+The present structured planner reads the whole target and base before
+deciding if their difference has useful low-rank or scale structure.
+Try exact small spectral/scale witnesses and a measured read budget on
+authenticated windows, not a simplistic count of uncoalesced offsets.
+Sampling a raw base and a compressed authenticated base can have opposite
+I/O outcomes; validate no missed structured admissions and bounded RSS.

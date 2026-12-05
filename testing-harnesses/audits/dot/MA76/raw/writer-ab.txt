@@ -1,0 +1,42 @@
+variant=stock run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA76WriterPool/1-2 	       6	  25995521 ns/op	 161.35 MB/s	24040654 B/op	    6274 allocs/op
+BenchmarkMA76WriterPool/4-2 	       9	  17061307 ns/op	 245.84 MB/s	24039902 B/op	    6275 allocs/op
+PASS
+variant=final run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA76WriterPool/1-2 	       8	  20087804 ns/op	 208.80 MB/s	19959207 B/op	    6026 allocs/op
+BenchmarkMA76WriterPool/4-2 	      15	  12300754 ns/op	 340.98 MB/s	20156468 B/op	    6040 allocs/op
+PASS
+variant=final run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA76WriterPool/1-2 	       9	  22202550 ns/op	 188.91 MB/s	19958594 B/op	    6026 allocs/op
+BenchmarkMA76WriterPool/4-2 	      12	  13648217 ns/op	 307.32 MB/s	20156553 B/op	    6041 allocs/op
+PASS
+variant=stock run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA76WriterPool/1-2 	       7	  24656046 ns/op	 170.11 MB/s	24039566 B/op	    6272 allocs/op
+BenchmarkMA76WriterPool/4-2 	      10	  16592888 ns/op	 252.78 MB/s	24039760 B/op	    6274 allocs/op
+PASS
+variant=stock run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA76WriterPool/1-2 	       6	  27664934 ns/op	 151.61 MB/s	24039525 B/op	    6272 allocs/op
+BenchmarkMA76WriterPool/4-2 	       9	  18126385 ns/op	 231.39 MB/s	24039656 B/op	    6273 allocs/op
+PASS
+variant=final run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA76WriterPool/1-2 	       7	  23911056 ns/op	 175.41 MB/s	19958558 B/op	    6026 allocs/op
+BenchmarkMA76WriterPool/4-2 	      13	  17573881 ns/op	 238.67 MB/s	20156513 B/op	    6041 allocs/op
+PASS

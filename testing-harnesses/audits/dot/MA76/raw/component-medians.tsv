@@ -1,0 +1,13 @@
+receipt	variant	benchmark	n	median_ns	min_ns	max_ns	median_B	median_allocs
+component-ab.txt	proxy	BenchmarkMA76FloatPlan/smol/mixed-2	3	398466.0	383492.0	468232.0	436714.0	1142.0
+component-ab.txt	proxy	BenchmarkMA76FloatPlan/smol/one-2	3	149316.0	146765.0	160585.0	177774.0	419.0
+component-ab.txt	proxy	BenchmarkMA76FloatPlan/smol/permuted-2	3	476806.0	436713.0	1393125.0	454635.0	197.0
+component-ab.txt	qconvert	BenchmarkMA76QuantEval/Q4_0/F32/w0_b1-2	3	354470.0	329808.0	403037.0	323664.0	8.0
+component-ab.txt	qconvert	BenchmarkMA76QuantEval/Q4_0/F32/w5_b2-2	3	123451307.0	120730130.0	123788812.0	618928.0	11.0
+component-ab.txt	qconvert	BenchmarkMA76QuantEval/Q8_0/F32/w0_b1-2	3	676271.0	628837.0	734663.0	475217.0	8.0
+component-ab.txt	samples	BenchmarkMA76FloatPlan/smol/mixed-2	3	346516.0	310295.0	371563.0	125288.0	41.0
+component-ab.txt	samples	BenchmarkMA76FloatPlan/smol/one-2	3	129699.0	87782.0	257502.0	60264.0	13.0
+component-ab.txt	samples	BenchmarkMA76FloatPlan/smol/permuted-2	3	338064.0	335087.0	908278.0	147560.0	43.0
+component-ab.txt	stock	BenchmarkMA76QuantEval/Q4_0/F32/w0_b1-2	3	624547.0	560707.0	948879.0	520272.0	10.0
+component-ab.txt	stock	BenchmarkMA76QuantEval/Q4_0/F32/w5_b2-2	3	126942904.0	123727184.0	138988341.0	4944304.0	55.0
+component-ab.txt	stock	BenchmarkMA76QuantEval/Q8_0/F32/w0_b1-2	3	1025703.0	943709.0	1854719.0	737361.0	10.0

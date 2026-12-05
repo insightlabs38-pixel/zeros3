@@ -1,0 +1,11 @@
+=== RUN   TestMA76ParallelWriterLifetimes
+ma76-out writer workers=1 run=0 bytes=2098619 sha=951ae9e11fa7bd77f34986ab610607409c2b91906266dee7341a46ea2a67de9a modes=[0 65 0 0 0]
+ma76-out writer workers=1 run=1 bytes=2098619 sha=951ae9e11fa7bd77f34986ab610607409c2b91906266dee7341a46ea2a67de9a modes=[0 65 0 0 0]
+ma76-out writer workers=2 run=0 bytes=2098619 sha=951ae9e11fa7bd77f34986ab610607409c2b91906266dee7341a46ea2a67de9a modes=[0 65 0 0 0]
+ma76-out writer workers=2 run=1 bytes=2098619 sha=951ae9e11fa7bd77f34986ab610607409c2b91906266dee7341a46ea2a67de9a modes=[0 65 0 0 0]
+ma76-out writer workers=4 run=0 bytes=2098619 sha=951ae9e11fa7bd77f34986ab610607409c2b91906266dee7341a46ea2a67de9a modes=[0 65 0 0 0]
+ma76-out writer workers=4 run=1 bytes=2098619 sha=951ae9e11fa7bd77f34986ab610607409c2b91906266dee7341a46ea2a67de9a modes=[0 65 0 0 0]
+ma76-out writer workers=8 run=0 bytes=2098619 sha=951ae9e11fa7bd77f34986ab610607409c2b91906266dee7341a46ea2a67de9a modes=[0 65 0 0 0]
+ma76-out writer workers=8 run=1 bytes=2098619 sha=951ae9e11fa7bd77f34986ab610607409c2b91906266dee7341a46ea2a67de9a modes=[0 65 0 0 0]
+--- PASS: TestMA76ParallelWriterLifetimes (0.66s)
+PASS

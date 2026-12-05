@@ -1,0 +1,88 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -109233,6 +109233,9 @@
+ 	}
+ 	jobs := make(chan *job, o.Workers)
+ 	done := make(chan *job, 2*o.Workers)
++	// Returned only after the ordered writer consumes the payload, which
++	// can alias the input window in the native raw and direct lanes.
++	free := make(chan *job, 2*o.Workers+2)
+ 	ctx2, cancel := context.WithCancel(ctx)
+ 	defer cancel()
+ 	e.ctx = ctx2
+@@ -109247,7 +109250,6 @@
+ 				} else {
+ 					j.wd, j.pay, j.err = e.codeWindow(j.td, j.pl, j.k, j.buf, false)
+ 				}
+-				j.buf = nil
+ 				j.wg.Done()
+ 			}
+ 		}()
+@@ -109299,14 +109301,24 @@
+ 			td.W = make([]ncNumcoreWDir, nw)
+ 			for k := int64(0); k < nw; k++ {
+ 				off, n := td.winBytes(k)
+-				buf := make([]byte, n)
+-				if err := ncNumcore_readFull(target, buf, t.Off+off); err != nil {
++				var j *job
++				select {
++				case j = <-free:
++				default:
++					j = &job{}
++				}
++				if cap(j.buf) < int(n) || cap(j.buf) > 2*int(n) {
++					j.buf = make([]byte, n)
++				} else {
++					j.buf = j.buf[:n]
++				}
++				if err := ncNumcore_readFull(target, j.buf, t.Off+off); err != nil {
+ 					dispErr = err
+ 					cancel()
+ 					return
+ 				}
+-				h.Write(buf)
+-				j := &job{td: td, pl: pl, k: k, buf: buf}
++				h.Write(j.buf)
++				j.td, j.pl, j.k = td, pl, k
+ 				j.wg.Add(1)
+ 				select {
+ 				case jobs <- j:
+@@ -109321,21 +109333,25 @@
+ 	var first error
+ 	for j := range done {
+ 		j.wg.Wait()
+-		if first != nil {
+-			continue
+-		}
+-		if first = j.err; first == nil {
+-			j.td.W[j.k] = j.wd
+-			_, first = cw.Write(j.pay)
+-			st.Windows++
+-			st.ModeBytes[j.wd.Mode] += j.wd.PLen
+-			st.ModeCount[j.wd.Mode]++
+-			if j.wd.Narrow != 0 {
+-				st.Narrowed++
++		if first == nil {
++			if first = j.err; first == nil {
++				j.td.W[j.k] = j.wd
++				_, first = cw.Write(j.pay)
++				st.Windows++
++				st.ModeBytes[j.wd.Mode] += j.wd.PLen
++				st.ModeCount[j.wd.Mode]++
++				if j.wd.Narrow != 0 {
++					st.Narrowed++
++				}
++			}
++			if first != nil {
++				cancel()
+ 			}
+ 		}
+-		if first != nil {
+-			cancel()
++		j.td, j.pl, j.pay, j.err = nil, nil, nil, nil
++		select {
++		case free <- j:
++		default:
+ 		}
+ 	}
+ 	wg.Wait()

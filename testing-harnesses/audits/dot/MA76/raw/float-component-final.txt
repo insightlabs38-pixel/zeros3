@@ -1,0 +1,96 @@
+variant=stock run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA76FloatPlan/smol/one-2         	     786	    258464 ns/op	     16384 bbytes/op	       128.0 bread/op	     16384 tbytes/op	       128.0 tread/op	  202353 B/op	     421 allocs/op
+BenchmarkMA76FloatPlan/smol/mixed-2       	     375	    516142 ns/op	     77824 bbytes/op	       448.0 bread/op	     17408 tbytes/op	       136.0 tread/op	  522732 B/op	    1164 allocs/op
+BenchmarkMA76FloatPlan/smol/permuted-2    	     349	    628823 ns/op	     92160 bbytes/op	        58.00 bread/op	     18432 tbytes/op	        16.00 tread/op	  556010 B/op	     219 allocs/op
+PASS
+variant=proxy run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA76FloatPlan/smol/one-2         	     783	    224610 ns/op	     16384 bbytes/op	       128.0 bread/op	     16384 tbytes/op	       128.0 tread/op	  177770 B/op	     419 allocs/op
+BenchmarkMA76FloatPlan/smol/mixed-2       	     304	    564072 ns/op	     77824 bbytes/op	       448.0 bread/op	     17408 tbytes/op	       136.0 tread/op	  436714 B/op	    1142 allocs/op
+BenchmarkMA76FloatPlan/smol/permuted-2    	     300	    549263 ns/op	     92160 bbytes/op	        58.00 bread/op	     18432 tbytes/op	        16.00 tread/op	  454635 B/op	     197 allocs/op
+PASS
+variant=samples run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA76FloatPlan/smol/one-2         	    1388	    121773 ns/op	     16384 bbytes/op	       128.0 bread/op	     16384 tbytes/op	       128.0 tread/op	   60264 B/op	      13 allocs/op
+BenchmarkMA76FloatPlan/smol/mixed-2       	     516	    350685 ns/op	     77824 bbytes/op	       448.0 bread/op	     17408 tbytes/op	       136.0 tread/op	  125288 B/op	      41 allocs/op
+BenchmarkMA76FloatPlan/smol/permuted-2    	     396	    427484 ns/op	     92160 bbytes/op	        58.00 bread/op	     18432 tbytes/op	        16.00 tread/op	  147574 B/op	      43 allocs/op
+PASS
+variant=combined run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA76FloatPlan/smol/one-2         	    1687	    150634 ns/op	     16384 bbytes/op	       128.0 bread/op	     16384 tbytes/op	       128.0 tread/op	   35691 B/op	      11 allocs/op
+BenchmarkMA76FloatPlan/smol/mixed-2       	     636	    253686 ns/op	     77824 bbytes/op	       448.0 bread/op	     17408 tbytes/op	       136.0 tread/op	   39272 B/op	      19 allocs/op
+BenchmarkMA76FloatPlan/smol/permuted-2    	     566	    301478 ns/op	     92160 bbytes/op	        58.00 bread/op	     18432 tbytes/op	        16.00 tread/op	   46184 B/op	      21 allocs/op
+PASS
+variant=combined run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA76FloatPlan/smol/one-2         	    2030	     82315 ns/op	     16384 bbytes/op	       128.0 bread/op	     16384 tbytes/op	       128.0 tread/op	   35688 B/op	      11 allocs/op
+BenchmarkMA76FloatPlan/smol/mixed-2       	     604	    283265 ns/op	     77824 bbytes/op	       448.0 bread/op	     17408 tbytes/op	       136.0 tread/op	   39272 B/op	      19 allocs/op
+BenchmarkMA76FloatPlan/smol/permuted-2    	     580	    270978 ns/op	     92160 bbytes/op	        58.00 bread/op	     18432 tbytes/op	        16.00 tread/op	   46184 B/op	      21 allocs/op
+PASS
+variant=samples run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA76FloatPlan/smol/one-2         	    1946	     93679 ns/op	     16384 bbytes/op	       128.0 bread/op	     16384 tbytes/op	       128.0 tread/op	   60265 B/op	      13 allocs/op
+BenchmarkMA76FloatPlan/smol/mixed-2       	     549	    336816 ns/op	     77824 bbytes/op	       448.0 bread/op	     17408 tbytes/op	       136.0 tread/op	  125288 B/op	      41 allocs/op
+BenchmarkMA76FloatPlan/smol/permuted-2    	     481	    373355 ns/op	     92160 bbytes/op	        58.00 bread/op	     18432 tbytes/op	        16.00 tread/op	  147560 B/op	      43 allocs/op
+PASS
+variant=proxy run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA76FloatPlan/smol/one-2         	     663	    266318 ns/op	     16384 bbytes/op	       128.0 bread/op	     16384 tbytes/op	       128.0 tread/op	  177770 B/op	     419 allocs/op
+BenchmarkMA76FloatPlan/smol/mixed-2       	     384	    460713 ns/op	     77824 bbytes/op	       448.0 bread/op	     17408 tbytes/op	       136.0 tread/op	  436714 B/op	    1142 allocs/op
+BenchmarkMA76FloatPlan/smol/permuted-2    	     100	   1641291 ns/op	     92160 bbytes/op	        58.00 bread/op	     18432 tbytes/op	        16.00 tread/op	  454633 B/op	     197 allocs/op
+PASS
+variant=stock run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA76FloatPlan/smol/one-2         	     171	   1039356 ns/op	     16384 bbytes/op	       128.0 bread/op	     16384 tbytes/op	       128.0 tread/op	  202347 B/op	     421 allocs/op
+BenchmarkMA76FloatPlan/smol/mixed-2       	     100	   1598770 ns/op	     77824 bbytes/op	       448.0 bread/op	     17408 tbytes/op	       136.0 tread/op	  522732 B/op	    1164 allocs/op
+BenchmarkMA76FloatPlan/smol/permuted-2    	     304	    575659 ns/op	     92160 bbytes/op	        58.00 bread/op	     18432 tbytes/op	        16.00 tread/op	  556013 B/op	     219 allocs/op
+PASS
+variant=stock run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA76FloatPlan/smol/one-2         	     902	    200633 ns/op	     16384 bbytes/op	       128.0 bread/op	     16384 tbytes/op	       128.0 tread/op	  202353 B/op	     421 allocs/op
+BenchmarkMA76FloatPlan/smol/mixed-2       	     369	    495923 ns/op	     77824 bbytes/op	       448.0 bread/op	     17408 tbytes/op	       136.0 tread/op	  522731 B/op	    1164 allocs/op
+BenchmarkMA76FloatPlan/smol/permuted-2    	     393	    453334 ns/op	     92160 bbytes/op	        58.00 bread/op	     18432 tbytes/op	        16.00 tread/op	  556015 B/op	     219 allocs/op
+PASS
+variant=proxy run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA76FloatPlan/smol/one-2         	    1202	    142436 ns/op	     16384 bbytes/op	       128.0 bread/op	     16384 tbytes/op	       128.0 tread/op	  177774 B/op	     419 allocs/op
+BenchmarkMA76FloatPlan/smol/mixed-2       	     529	    374580 ns/op	     77824 bbytes/op	       448.0 bread/op	     17408 tbytes/op	       136.0 tread/op	  436713 B/op	    1142 allocs/op
+BenchmarkMA76FloatPlan/smol/permuted-2    	     482	    366084 ns/op	     92160 bbytes/op	        58.00 bread/op	     18432 tbytes/op	        16.00 tread/op	  454634 B/op	     197 allocs/op
+PASS
+variant=samples run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA76FloatPlan/smol/one-2         	    1964	     87017 ns/op	     16384 bbytes/op	       128.0 bread/op	     16384 tbytes/op	       128.0 tread/op	   60267 B/op	      13 allocs/op
+BenchmarkMA76FloatPlan/smol/mixed-2       	     682	    266509 ns/op	     77824 bbytes/op	       448.0 bread/op	     17408 tbytes/op	       136.0 tread/op	  125288 B/op	      41 allocs/op
+BenchmarkMA76FloatPlan/smol/permuted-2    	     621	    805290 ns/op	     92160 bbytes/op	        58.00 bread/op	     18432 tbytes/op	        16.00 tread/op	  147560 B/op	      43 allocs/op
+PASS
+variant=combined run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA76FloatPlan/smol/one-2         	    2643	     70843 ns/op	     16384 bbytes/op	       128.0 bread/op	     16384 tbytes/op	       128.0 tread/op	   35690 B/op	      11 allocs/op
+BenchmarkMA76FloatPlan/smol/mixed-2       	     676	    233485 ns/op	     77824 bbytes/op	       448.0 bread/op	     17408 tbytes/op	       136.0 tread/op	   39272 B/op	      19 allocs/op
+BenchmarkMA76FloatPlan/smol/permuted-2    	     795	    233254 ns/op	     92160 bbytes/op	        58.00 bread/op	     18432 tbytes/op	        16.00 tread/op	   46184 B/op	      21 allocs/op
+PASS
