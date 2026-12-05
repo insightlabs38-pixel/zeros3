@@ -1,0 +1,34 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR48Brotli/jquery32768.q11.br/trial=false-2         	       3	 187833997 ns/op	        90.00 candidates/op	156819213 B/op	    2115 allocs/op
+BenchmarkLR48Brotli/jquery32768.q11.br/trial=false-2         	       2	 303965163 ns/op	        90.00 candidates/op	156819220 B/op	    2115 allocs/op
+BenchmarkLR48Brotli/jquery32768.q11.br/trial=false-2         	       3	 160015603 ns/op	        90.00 candidates/op	156819176 B/op	    2114 allocs/op
+BenchmarkLR48Brotli/jquery32768.q11.br/trial=false-2         	       3	 246363143 ns/op	        90.00 candidates/op	156819176 B/op	    2114 allocs/op
+BenchmarkLR48Brotli/jquery32768.q11.br/trial=false-2         	       3	 180098858 ns/op	        90.00 candidates/op	156819176 B/op	    2114 allocs/op
+BenchmarkLR48Brotli/jquery32768.q11.br/trial=true-2          	      14	  44140660 ns/op	        10.00 candidates/op	70742154 B/op	     248 allocs/op
+BenchmarkLR48Brotli/jquery32768.q11.br/trial=true-2          	      16	  28559782 ns/op	        10.00 candidates/op	70742144 B/op	     248 allocs/op
+BenchmarkLR48Brotli/jquery32768.q11.br/trial=true-2          	      13	  33413730 ns/op	        10.00 candidates/op	70742148 B/op	     248 allocs/op
+BenchmarkLR48Brotli/jquery32768.q11.br/trial=true-2          	      20	  33421712 ns/op	        10.00 candidates/op	70742158 B/op	     248 allocs/op
+BenchmarkLR48Brotli/jquery32768.q11.br/trial=true-2          	      21	  36777021 ns/op	        10.00 candidates/op	70742145 B/op	     248 allocs/op
+BenchmarkLR48Brotli/jquery32768.q7.br/trial=false-2          	      13	  38535599 ns/op	         9.000 candidates/op	70654060 B/op	     277 allocs/op
+BenchmarkLR48Brotli/jquery32768.q7.br/trial=false-2          	      25	  28213979 ns/op	         9.000 candidates/op	70654050 B/op	     277 allocs/op
+BenchmarkLR48Brotli/jquery32768.q7.br/trial=false-2          	      14	  33016810 ns/op	         9.000 candidates/op	70654058 B/op	     277 allocs/op
+BenchmarkLR48Brotli/jquery32768.q7.br/trial=false-2          	      16	  31027174 ns/op	         9.000 candidates/op	70654056 B/op	     277 allocs/op
+BenchmarkLR48Brotli/jquery32768.q7.br/trial=false-2          	      15	  28584471 ns/op	         9.000 candidates/op	70654057 B/op	     277 allocs/op
+BenchmarkLR48Brotli/jquery32768.q7.br/trial=true-2           	      20	  25387882 ns/op	         9.000 candidates/op	70654053 B/op	     277 allocs/op
+BenchmarkLR48Brotli/jquery32768.q7.br/trial=true-2           	      14	  35021665 ns/op	         9.000 candidates/op	70654058 B/op	     277 allocs/op
+BenchmarkLR48Brotli/jquery32768.q7.br/trial=true-2           	      12	  34232900 ns/op	         9.000 candidates/op	70654062 B/op	     277 allocs/op
+BenchmarkLR48Brotli/jquery32768.q7.br/trial=true-2           	      19	  34199491 ns/op	         9.000 candidates/op	70654059 B/op	     277 allocs/op
+BenchmarkLR48Brotli/jquery32768.q7.br/trial=true-2           	      19	  35735971 ns/op	         9.000 candidates/op	70654053 B/op	     277 allocs/op
+BenchmarkLR48Brotli/markdown65536.q11.br/trial=false-2       	       2	 359680506 ns/op	       100.0 candidates/op	177115048 B/op	    2494 allocs/op
+BenchmarkLR48Brotli/markdown65536.q11.br/trial=false-2       	       2	 293288159 ns/op	       100.0 candidates/op	177115180 B/op	    2495 allocs/op
+BenchmarkLR48Brotli/markdown65536.q11.br/trial=false-2       	       2	 341510738 ns/op	       100.0 candidates/op	177115180 B/op	    2495 allocs/op
+BenchmarkLR48Brotli/markdown65536.q11.br/trial=false-2       	       2	 283055072 ns/op	       100.0 candidates/op	177115180 B/op	    2495 allocs/op
+BenchmarkLR48Brotli/markdown65536.q11.br/trial=false-2       	       2	 384206377 ns/op	       100.0 candidates/op	177114840 B/op	    2492 allocs/op
+BenchmarkLR48Brotli/markdown65536.q11.br/trial=true-2        	       2	 309262115 ns/op	       100.0 candidates/op	177115048 B/op	    2494 allocs/op
+BenchmarkLR48Brotli/markdown65536.q11.br/trial=true-2        	       2	 475527370 ns/op	       100.0 candidates/op	177115048 B/op	    2494 allocs/op
+BenchmarkLR48Brotli/markdown65536.q11.br/trial=true-2        	       2	 390592812 ns/op	       100.0 candidates/op	177115180 B/op	    2495 allocs/op
+BenchmarkLR48Brotli/markdown65536.q11.br/trial=true-2        	       2	 445375506 ns/op	       100.0 candidates/op	177115180 B/op	    2495 allocs/op
+BenchmarkLR48Brotli/markdown65536.q11.br/trial=true-2        	       2	 332091528 ns/op	       100.0 candidates/op	177115180 B/op	    2495 allocs/op
+PASS

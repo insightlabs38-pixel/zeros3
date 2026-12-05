@@ -1,0 +1,24 @@
+br 132 5396 2996
+hits 76 short 78 positive_changes 0
+lz4 225 31642 31640
+lz4_recipe_price markdown8192.l256.lzb 8226 8192 4 3 0/2
+lz4_recipe_price markdown8192.l4096.lzb 8226 8192 4 3 0/2
+frame 10 28 402
+BenchmarkLR48Brotli/jquery32768.q11.br/trial=false-2 187833997.0 156819176 2114
+BenchmarkLR48Brotli/jquery32768.q11.br/trial=true-2 33421712.0 70742148 248
+BenchmarkLR48Brotli/jquery32768.q7.br/trial=false-2 31027174.0 70654057 277
+BenchmarkLR48Brotli/jquery32768.q7.br/trial=true-2 34232900.0 70654058 277
+BenchmarkLR48Brotli/markdown65536.q11.br/trial=false-2 341510738.0 177115180 2495
+BenchmarkLR48Brotli/markdown65536.q11.br/trial=true-2 390592812.0 177115180 2495
+BenchmarkLR48LZ4/markdown8192.l256.lzb/trial=false-2 15923.0 1673 72
+BenchmarkLR48LZ4/markdown8192.l256.lzb/trial=true-2 35054.0 3331 138
+BenchmarkLR48LZ4/typescript65535.l1.lzb/trial=false-2 564001.0 689176 39
+BenchmarkLR48LZ4/typescript65535.l1.lzb/trial=true-2 461121.0 602498 17
+BenchmarkLR48LZ4/jquery32768.l10012.lzb/trial=false-2 2483621.0 839035 326
+BenchmarkLR48LZ4/jquery32768.l10012.lzb/trial=true-2 2388114.0 717020 304
+range machine.link.b4.frame.lz4 original 30816 baseline_recipe 34 trial_recipe_and_flat_index_lower_bound 18891 select_over_stream 1.104 ranges 30 max_back 55034
+range machine.ind.b4.frame.lz4 original 30540 baseline_recipe 34 trial_recipe_and_flat_index_lower_bound 46 select_over_stream 0.9308 ranges 30 max_back 0
+range checker.link.b4.frame.lz4 original 985226 baseline_recipe 350 trial_recipe_and_flat_index_lower_bound 902407 select_over_stream 0.1401 ranges 120 max_back 64173
+range checker.link.b5.frame.lz4 original 984713 baseline_recipe 105 trial_recipe_and_flat_index_lower_bound 901613 select_over_stream 0.2611 ranges 50 max_back 62151
+range checker.ind.b4.frame.lz4 original 1062802 baseline_recipe 350 trial_recipe_and_flat_index_lower_bound 1081 select_over_stream 0.0746 ranges 120 max_back 0
+range checker.ind.b5.frame.lz4 original 997153 baseline_recipe 105 trial_recipe_and_flat_index_lower_bound 276 select_over_stream 0.2205 ranges 50 max_back 0

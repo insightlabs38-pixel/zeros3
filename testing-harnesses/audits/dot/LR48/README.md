@@ -1,0 +1,16 @@
+# LR48 PARTIAL: Exact Brotli/LZ4 replay and compressed-byte access
+
+Baseline: closed DF40 71441eebdf2d614abc7c912fd19a150460d65c1b. DF41 was still active. Nine primary papers were parsed in full, nine browser PDF exports succeeded, and two recent codec standards were inspected. Sources are mapped to the measured hypotheses in SOURCES.md.
+
+| Trial | Result | Judgment |
+|---|---|---|
+| Brotli duplicate search | 132 external streams: 76 exact matches, 56 misses, same first recipe for every hit. 5,396 → 2,996 encoder attempts across all streams. For 78 under 64 KiB, 2,916 → 516. In the C-produced q11 jQuery 32 KiB miss, 90 → 10 attempts, median 187.8 → 33.4 ms and 156.8 → 70.7 MB allocated per call. | Keep the 17-line patch. The q7 hit and exact 64 KiB control had unchanged attempts and allocation; timing was noisy, so claim no gain there. |
+| LZ4 minimum wire price | 225 stock/reference block comparisons preserved original bytes. Two producer settings generated the same single witness, saving 1 byte in each row, across 31,642 baseline recipe bytes. The spec.txt fast-256 example went from 4 to 3 bytes but took 15.9 → 35.1 µs. The common fast-1 TypeScript control removed 22 allocations; that is separable from extra search. | Preserve trial, reject broader price search as a default. Consider allocation-only simplification separately. |
+| LZ4 exact archive ranges | 724 exact ranges checked on 16 reference frames (64 and 256 KiB, linked and independent). In 3.07 MB TypeScript, independent 64 KiB used 14.18 MB decoded bytes vs 190.06 MB actual prefix-stopped replay for 120 reads. Trial metadata lower bound was 1,081 vs 350 B; independent codec stream itself was 7.9% larger than linked64. | Promising for already independent inputs if actual pack reads also improve; not a new wire layout here. |
+| Linked LZ4 access | Same TypeScript compressed object: 26.60 MB vs 189.93 MB decoded bytes, but replacing the compact predictor with explicit decisions plus flat index cost at least 902,407 vs 350 B. A short linked Linux source used **more** logical bytes than actual streaming prefix replay (2.11 vs 1.91 MB). | Reject explicit restart as default. Explore lazy exact materialization or dependency-aware checkpoints only with end-to-end pack-byte accounting. |
+
+### Why the Brotli filter preserves the search
+
+Below 65,536 decoded bytes, no explicit or automatic candidate input block can fill, ring selection cannot change addresses, forced flushes retain their observed offsets, and the stock empty-finish eligibility check is always false. In this region the encoder block size cannot affect the final stream at fixed quality and hint. Keep the default attempt in its original order, and omit only its equivalent explicit alternatives. The exact byte comparator is untouched. In addition to the reference fixtures, 2,700 replay comparisons varied explicit block size, modeled hint, window, quality, empty input and explicit flush boundaries. The 65,536-byte case retained the full search. The q7 panel still allocated about 70.7 MB per successful multi-candidate call; it warrants table-shape profiling rather than a speculative global cache.
+
+Code and raw receipts are staged here, not merged into the engine. No repository defaults, formats, or protected branches changed.

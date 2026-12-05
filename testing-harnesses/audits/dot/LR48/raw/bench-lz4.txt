@@ -1,0 +1,34 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR48LZ4/markdown8192.l256.lzb/trial=false-2         	    8607	     25894 ns/op	    1672 B/op	      72 allocs/op
+BenchmarkLR48LZ4/markdown8192.l256.lzb/trial=false-2         	   15924	     14190 ns/op	    1678 B/op	      72 allocs/op
+BenchmarkLR48LZ4/markdown8192.l256.lzb/trial=false-2         	   16146	     15923 ns/op	    1673 B/op	      72 allocs/op
+BenchmarkLR48LZ4/markdown8192.l256.lzb/trial=false-2         	   16677	     16110 ns/op	    1681 B/op	      72 allocs/op
+BenchmarkLR48LZ4/markdown8192.l256.lzb/trial=false-2         	   17028	     14231 ns/op	    1664 B/op	      72 allocs/op
+BenchmarkLR48LZ4/markdown8192.l256.lzb/trial=true-2          	    6877	     34615 ns/op	    3312 B/op	     138 allocs/op
+BenchmarkLR48LZ4/markdown8192.l256.lzb/trial=true-2          	    7725	     38950 ns/op	    3331 B/op	     138 allocs/op
+BenchmarkLR48LZ4/markdown8192.l256.lzb/trial=true-2          	    7364	     34526 ns/op	    3332 B/op	     138 allocs/op
+BenchmarkLR48LZ4/markdown8192.l256.lzb/trial=true-2          	    7647	     35054 ns/op	    3331 B/op	     138 allocs/op
+BenchmarkLR48LZ4/markdown8192.l256.lzb/trial=true-2          	    6570	     38917 ns/op	    3323 B/op	     138 allocs/op
+BenchmarkLR48LZ4/typescript65535.l1.lzb/trial=false-2        	     512	    422697 ns/op	  689176 B/op	      39 allocs/op
+BenchmarkLR48LZ4/typescript65535.l1.lzb/trial=false-2        	     405	    516905 ns/op	  689201 B/op	      39 allocs/op
+BenchmarkLR48LZ4/typescript65535.l1.lzb/trial=false-2        	     543	    564001 ns/op	  688907 B/op	      39 allocs/op
+BenchmarkLR48LZ4/typescript65535.l1.lzb/trial=false-2        	     424	    636686 ns/op	  688234 B/op	      39 allocs/op
+BenchmarkLR48LZ4/typescript65535.l1.lzb/trial=false-2        	     447	    564802 ns/op	  689983 B/op	      39 allocs/op
+BenchmarkLR48LZ4/typescript65535.l1.lzb/trial=true-2         	     546	    436479 ns/op	  602485 B/op	      17 allocs/op
+BenchmarkLR48LZ4/typescript65535.l1.lzb/trial=true-2         	     530	    494119 ns/op	  602498 B/op	      18 allocs/op
+BenchmarkLR48LZ4/typescript65535.l1.lzb/trial=true-2         	     601	    452783 ns/op	  602219 B/op	      17 allocs/op
+BenchmarkLR48LZ4/typescript65535.l1.lzb/trial=true-2         	     462	    488070 ns/op	  602698 B/op	      18 allocs/op
+BenchmarkLR48LZ4/typescript65535.l1.lzb/trial=true-2         	     522	    461121 ns/op	  602499 B/op	      17 allocs/op
+BenchmarkLR48LZ4/jquery32768.l10012.lzb/trial=false-2        	     100	   2638292 ns/op	  839185 B/op	     326 allocs/op
+BenchmarkLR48LZ4/jquery32768.l10012.lzb/trial=false-2        	      90	   2588009 ns/op	  854540 B/op	     326 allocs/op
+BenchmarkLR48LZ4/jquery32768.l10012.lzb/trial=false-2        	      84	   2483621 ns/op	  832870 B/op	     325 allocs/op
+BenchmarkLR48LZ4/jquery32768.l10012.lzb/trial=false-2        	     100	   2469634 ns/op	  831787 B/op	     326 allocs/op
+BenchmarkLR48LZ4/jquery32768.l10012.lzb/trial=false-2        	      91	   2462960 ns/op	  839035 B/op	     326 allocs/op
+BenchmarkLR48LZ4/jquery32768.l10012.lzb/trial=true-2         	      91	   2436989 ns/op	  717020 B/op	     304 allocs/op
+BenchmarkLR48LZ4/jquery32768.l10012.lzb/trial=true-2         	     100	   2550527 ns/op	  734359 B/op	     305 allocs/op
+BenchmarkLR48LZ4/jquery32768.l10012.lzb/trial=true-2         	     100	   2388114 ns/op	  727940 B/op	     304 allocs/op
+BenchmarkLR48LZ4/jquery32768.l10012.lzb/trial=true-2         	     100	   2167570 ns/op	  702865 B/op	     304 allocs/op
+BenchmarkLR48LZ4/jquery32768.l10012.lzb/trial=true-2         	     105	   2014090 ns/op	  712619 B/op	     304 allocs/op
+PASS

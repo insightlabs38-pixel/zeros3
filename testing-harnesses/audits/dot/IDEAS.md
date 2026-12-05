@@ -499,3 +499,15 @@ objects without retaining a disk artifact. Larger sources are deliberately
 left alone. If large admission dominates, preserve a measured plan/witness
 identified by the true ordered base and aux set, rather than retaining a
 large archive or reusing target-only byte counts.
+
+### LR48-IDEA-01: Bound Brotli workspace by actual table geometry
+A 32 KiB positive reference page still trips 70.7 MB per admission after
+filtering duplicates. Measure mixed pool shapes, retention and in-flight
+writers. Retain first-hit recipe order; changing selection to make GCs
+look good would perturb the archive.
+
+### LR48-IDEA-02: Optional original-compressed range indexes
+Independent LZ4 blocks are promising without changing compressor decisions.
+Linked streams should retain their compact replay unless real workload
+economics can pay for selective materialization or producer-state
+checkpoints. Count actual pack fetch bytes before admission.

@@ -1,0 +1,14 @@
+=== RUN   TestHardBrotliStreamingProducers
+    selected_native_test.go:240: py_chunk10k_q8.br           70970 bytes -> id 14, member 0 bytes
+    selected_native_test.go:240: py_flush_q9.br              69950 bytes -> id 7, member 28 bytes
+    selected_native_test.go:240: py_exact2blocks_q8.br       30893 bytes -> id 14, member 0 bytes
+    selected_native_test.go:240: py_chunk32k_q9_big.br      375698 bytes -> id 7, member 4 bytes
+    selected_native_test.go:240: py_oneshot_q8_w18_wrap.br   165210 bytes -> id 7, member 4 bytes
+    selected_native_test.go:240: py_lgblock18_q7.br          67133 bytes -> id 7, member 4 bytes
+    selected_native_test.go:240: arrow_stream_16k.br         94623 bytes -> id 14, member 0 bytes
+    selected_native_test.go:240: arrow_stream_flush.br       61405 bytes -> id 7, member 13 bytes
+--- PASS: TestHardBrotliStreamingProducers (56.39s)
+=== RUN   TestHardBrotliConcurrentEncodersAreIndependent
+--- PASS: TestHardBrotliConcurrentEncodersAreIndependent (11.50s)
+PASS
+ok  	command-line-arguments	68.962s
