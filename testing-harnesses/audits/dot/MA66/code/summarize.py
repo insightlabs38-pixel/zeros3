@@ -11,6 +11,7 @@ kinds={
 "bounded":("Captured",("scatter-groups","scatter-bounded","scatter-groups-bounded")),
 "follow":(("ShareDensity","UniformMarginal"),("share-fast","coverage-share","rank-core")),
 "copyroll":("Features",("inline-copy-roll",)),
+"rankcapture":("CapturedRank",("feature-rank",)),
 }
 def med(z):return s.median(z)
 def rt(t):

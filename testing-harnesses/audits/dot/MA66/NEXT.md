@@ -1,0 +1,5 @@
+# Continue to MA67
+
+Start at DF39 96,225, the cross-format canonical representation section, or the matching declaration on the newest explicitly closed source. Reconcile actual upstream and Duet heads before claiming. Trace canonical construction, retention versus recomputation, reader backing and proof/accounting in ordinary and heterogeneous native families. Audit allocation and storage, preserving exact native bodies. Leave optimizer index representation changes independent, and do not assume report-only or isolated-kernel wins apply to canonical staging.
+
+Unresolved detector lead: uniform share references are common on the measured wide lanes, but the raw values still bind the shortlist cache key. A scalar-backed share representation would need exact virtual serialization and careful mixed zero/one and boundary cases; this unit retained the original lists. Packed residual hashes save retained bytes on mostly unique wide buckets but show nontrivial lookup cost, so do not merge them into the adaptive grouped layout by default.

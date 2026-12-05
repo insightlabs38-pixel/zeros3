@@ -1,0 +1,31 @@
+kind	case	variant	pairs	stock_live_B_per	variant_live_B_per	paired_ratio	min	max	count	accounted_B_per
+feature	1048576/false	inline	3	139268.6	139261.5	0.9999	0.9999	1.0	256	
+feature	1048576/false	inline-copy-roll	3	139268.6	139262.5	0.9999	0.9999	1.0	256	
+feature	1048576/false	scatter-groups-bounded	3	139268.6	139267.5	1.0	1.0	1.0	256	
+feature	1048576/true	inline	3	147456.3	180222.3	1.2222	1.2222	1.2224	256	
+feature	1048576/true	inline-copy-roll	3	147456.3	147453.5	1.0	1.0	1.0	256	
+feature	1048576/true	scatter-groups-bounded	3	147456.3	147461.1	1.0	1.0	1.0	256	
+feature	8192/false	inline	3	1044.2	1020.4	0.9773	0.9772	0.9981	256	
+feature	8192/false	inline-copy-roll	3	1044.2	1020.4	0.9773	0.9772	0.9985	256	
+feature	8192/false	scatter-groups-bounded	3	1044.2	1022.9	1.0004	0.9791	1.0005	256	
+feature	8192/true	inline	3	1023.5	1021.5	0.998	0.9755	0.9981	256	
+feature	8192/true	inline-copy-roll	3	1023.5	1043.2	0.998	0.9958	1.0193	256	
+feature	8192/true	scatter-groups-bounded	3	1023.5	1021.6	0.9981	0.9752	0.9999	256	
+feature	96000/false	inline	3	12285.6	13565.8	1.1042	1.104	1.1042	256	
+feature	96000/false	inline-copy-roll	3	12285.6	12285.5	1.0	0.9997	1.0	256	
+feature	96000/false	scatter-groups-bounded	3	12285.6	12287.8	1.0002	0.9999	1.0004	256	
+feature	96000/true	inline	3	12287.4	13565.5	1.1042	1.1039	1.1058	256	
+feature	96000/true	inline-copy-roll	3	12287.4	12285.5	0.9998	0.9998	1.0	256	
+feature	96000/true	scatter-groups-bounded	3	12287.4	12288.7	1.0003	0.9998	1.0018	256	
+index	df32	inline	3	424989.0	424989.0	1.0	1.0	1.0	8	412504
+index	df32	inline-copy-roll	3	424989.0	424989.0	1.0	1.0	1.0	8	412504
+index	df32	scatter-groups-bounded	3	424989.0	271405.0	0.6386	0.6386	0.6386	8	265536
+index	group-true	inline	3	711755.0	711753.0	1.0	1.0	1.0	8	716805
+index	group-true	inline-copy-roll	3	711755.0	711755.0	1.0	1.0	1.0	8	716805
+index	group-true	scatter-groups-bounded	3	711755.0	712910.0	1.0016	1.0016	1.0016	8	716805
+index	ladder-wide	inline	3	4849856.0	4849854.0	1.0	1.0	1.0	8	4848832
+index	ladder-wide	inline-copy-roll	3	4849856.0	4849854.0	1.0	1.0	1.0	8	4848832
+index	ladder-wide	scatter-groups-bounded	3	4849856.0	2687182.0	0.5541	0.5541	0.5541	8	2678956
+index	text-wide	inline	3	3719358.0	3719358.0	1.0	1.0	1.0	8	3708408
+index	text-wide	inline-copy-roll	3	3719358.0	3719358.0	1.0	1.0	1.0	8	3708408
+index	text-wide	scatter-groups-bounded	3	3719358.0	1917136.0	0.5154	0.5154	0.5155	8	1901392

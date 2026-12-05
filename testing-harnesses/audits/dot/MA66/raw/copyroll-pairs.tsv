@@ -1,0 +1,9 @@
+mode	lane	variant	pairs	stock_ns	variant_ns	ratio	min	max	stock_alloc_B	variant_alloc_B	stock_allocs	variant_allocs	stock_resident_B	variant_resident_B	queries
+copyroll	1048576/false	inline-copy-roll	5	3538862.0	3035335.0	0.78086	0.69718	4.19908	636492.0	636144.0	24.0	19.0			
+copyroll	1048576/true	inline-copy-roll	5	2808657.0	2642353.0	0.90697	0.58291	1.07401	636493.0	636144.0	24.0	19.0			
+copyroll	4195404/false	inline-copy-roll	5	8231265.0	6641302.0	0.82089	0.48817	1.02144	645012.0	645044.0	28.0	28.0			
+copyroll	4195404/true	inline-copy-roll	5	8613961.0	6076250.0	0.76714	0.68101	0.88227	645012.0	645011.0	28.0	28.0			
+copyroll	8192/false	inline-copy-roll	5	18898.0	18641.0	0.9241	0.64614	2.04424	5705.0	5360.0	14.0	9.0			
+copyroll	8192/true	inline-copy-roll	5	16409.0	13793.0	0.84058	0.5327	1.06418	3017.0	2672.0	13.0	8.0			
+copyroll	96000/false	inline-copy-roll	5	209019.0	180988.0	0.85485	0.76559	1.16326	43849.0	43504.0	17.0	12.0			
+copyroll	96000/true	inline-copy-roll	5	222929.0	258157.0	0.84574	0.61867	1.83226	65097.0	64752.0	18.0	13.0			

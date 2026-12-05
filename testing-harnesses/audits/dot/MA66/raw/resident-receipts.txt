@@ -1,0 +1,232 @@
+
+--- raw/resident-inline-1.txt ---
+=== RUN   TestMA66FeatureResident
+    resident_test.go:33: MA66LIVEFEATURE len=8192 related=false lists=256 features=15872 live_B=261232
+    resident_test.go:33: MA66LIVEFEATURE len=8192 related=true lists=256 features=1536 live_B=261512
+    resident_test.go:33: MA66LIVEFEATURE len=96000 related=false lists=256 features=185600 live_B=3473112
+    resident_test.go:33: MA66LIVEFEATURE len=96000 related=true lists=256 features=17152 live_B=3472760
+    resident_test.go:33: MA66LIVEFEATURE len=1048576 related=false lists=256 features=2097920 live_B=35650936
+    resident_test.go:33: MA66LIVEFEATURE len=1048576 related=true lists=256 features=184064 live_B=46136696
+--- PASS: TestMA66FeatureResident (2.66s)
+=== RUN   TestMA66IndexResident
+    resident_test.go:50: MA66LIVEINDEX family=df32 indexes=8 accounted_B=412504 live_B=3399912
+    resident_test.go:50: MA66LIVEINDEX family=text-wide indexes=8 accounted_B=3708408 live_B=29754864
+    resident_test.go:50: MA66LIVEINDEX family=ladder-wide indexes=8 accounted_B=4848832 live_B=38798832
+    resident_test.go:50: MA66LIVEINDEX family=group-true indexes=8 accounted_B=716805 live_B=5694024
+--- PASS: TestMA66IndexResident (0.45s)
+PASS
+
+--- raw/resident-inline-2.txt ---
+=== RUN   TestMA66FeatureResident
+    resident_test.go:33: MA66LIVEFEATURE len=8192 related=false lists=256 features=15872 live_B=261232
+    resident_test.go:33: MA66LIVEFEATURE len=8192 related=true lists=256 features=1536 live_B=261512
+    resident_test.go:33: MA66LIVEFEATURE len=96000 related=false lists=256 features=185600 live_B=3472760
+    resident_test.go:33: MA66LIVEFEATURE len=96000 related=true lists=256 features=17152 live_B=3472776
+    resident_test.go:33: MA66LIVEFEATURE len=1048576 related=false lists=256 features=2097920 live_B=35650936
+    resident_test.go:33: MA66LIVEFEATURE len=1048576 related=true lists=256 features=184064 live_B=46142496
+--- PASS: TestMA66FeatureResident (3.23s)
+=== RUN   TestMA66IndexResident
+    resident_test.go:50: MA66LIVEINDEX family=df32 indexes=8 accounted_B=412504 live_B=3399912
+    resident_test.go:50: MA66LIVEINDEX family=text-wide indexes=8 accounted_B=3708408 live_B=29754864
+    resident_test.go:50: MA66LIVEINDEX family=ladder-wide indexes=8 accounted_B=4848832 live_B=38799168
+    resident_test.go:50: MA66LIVEINDEX family=group-true indexes=8 accounted_B=716805 live_B=5694040
+--- PASS: TestMA66IndexResident (0.43s)
+PASS
+
+--- raw/resident-inline-3.txt ---
+=== RUN   TestMA66FeatureResident
+    resident_test.go:33: MA66LIVEFEATURE len=8192 related=false lists=256 features=15872 live_B=261232
+    resident_test.go:33: MA66LIVEFEATURE len=8192 related=true lists=256 features=1536 live_B=261608
+    resident_test.go:33: MA66LIVEFEATURE len=96000 related=false lists=256 features=185600 live_B=3472856
+    resident_test.go:33: MA66LIVEFEATURE len=96000 related=true lists=256 features=17152 live_B=3478336
+    resident_test.go:33: MA66LIVEFEATURE len=1048576 related=false lists=256 features=2097920 live_B=35650936
+    resident_test.go:33: MA66LIVEFEATURE len=1048576 related=true lists=256 features=184064 live_B=46136920
+--- PASS: TestMA66FeatureResident (3.92s)
+=== RUN   TestMA66IndexResident
+    resident_test.go:50: MA66LIVEINDEX family=df32 indexes=8 accounted_B=412504 live_B=3399896
+    resident_test.go:50: MA66LIVEINDEX family=text-wide indexes=8 accounted_B=3708408 live_B=29754864
+    resident_test.go:50: MA66LIVEINDEX family=ladder-wide indexes=8 accounted_B=4848832 live_B=38798832
+    resident_test.go:50: MA66LIVEINDEX family=group-true indexes=8 accounted_B=716805 live_B=5694024
+--- PASS: TestMA66IndexResident (2.74s)
+PASS
+
+--- raw/resident-inline-copy-roll-1.txt ---
+=== RUN   TestMA66FeatureResident
+    resident_test.go:33: MA66LIVEFEATURE len=8192 related=false lists=256 features=15872 live_B=261232
+    resident_test.go:33: MA66LIVEFEATURE len=8192 related=true lists=256 features=1536 live_B=267072
+    resident_test.go:33: MA66LIVEFEATURE len=96000 related=false lists=256 features=185600 live_B=3145080
+    resident_test.go:33: MA66LIVEFEATURE len=96000 related=true lists=256 features=17152 live_B=3145080
+    resident_test.go:33: MA66LIVEFEATURE len=1048576 related=false lists=256 features=2097920 live_B=35651192
+    resident_test.go:33: MA66LIVEFEATURE len=1048576 related=true lists=256 features=184064 live_B=37748536
+--- PASS: TestMA66FeatureResident (1.69s)
+=== RUN   TestMA66IndexResident
+    resident_test.go:50: MA66LIVEINDEX family=df32 indexes=8 accounted_B=412504 live_B=3399912
+    resident_test.go:50: MA66LIVEINDEX family=text-wide indexes=8 accounted_B=3708408 live_B=29754864
+    resident_test.go:50: MA66LIVEINDEX family=ladder-wide indexes=8 accounted_B=4848832 live_B=38798832
+    resident_test.go:50: MA66LIVEINDEX family=group-true indexes=8 accounted_B=716805 live_B=5694024
+--- PASS: TestMA66IndexResident (0.38s)
+PASS
+
+--- raw/resident-inline-copy-roll-2.txt ---
+=== RUN   TestMA66FeatureResident
+    resident_test.go:33: MA66LIVEFEATURE len=8192 related=false lists=256 features=15872 live_B=261232
+    resident_test.go:33: MA66LIVEFEATURE len=8192 related=true lists=256 features=1536 live_B=261496
+    resident_test.go:33: MA66LIVEFEATURE len=96000 related=false lists=256 features=185600 live_B=3145080
+    resident_test.go:33: MA66LIVEFEATURE len=96000 related=true lists=256 features=17152 live_B=3145080
+    resident_test.go:33: MA66LIVEFEATURE len=1048576 related=false lists=256 features=2097920 live_B=35650936
+    resident_test.go:33: MA66LIVEFEATURE len=1048576 related=true lists=256 features=184064 live_B=37748088
+--- PASS: TestMA66FeatureResident (4.05s)
+=== RUN   TestMA66IndexResident
+    resident_test.go:50: MA66LIVEINDEX family=df32 indexes=8 accounted_B=412504 live_B=3399928
+    resident_test.go:50: MA66LIVEINDEX family=text-wide indexes=8 accounted_B=3708408 live_B=29754864
+    resident_test.go:50: MA66LIVEINDEX family=ladder-wide indexes=8 accounted_B=4848832 live_B=38798832
+    resident_test.go:50: MA66LIVEINDEX family=group-true indexes=8 accounted_B=716805 live_B=5694152
+--- PASS: TestMA66IndexResident (1.16s)
+PASS
+
+--- raw/resident-inline-copy-roll-3.txt ---
+=== RUN   TestMA66FeatureResident
+    resident_test.go:33: MA66LIVEFEATURE len=8192 related=false lists=256 features=15872 live_B=261344
+    resident_test.go:33: MA66LIVEFEATURE len=8192 related=true lists=256 features=1536 live_B=267056
+    resident_test.go:33: MA66LIVEFEATURE len=96000 related=false lists=256 features=185600 live_B=3145192
+    resident_test.go:33: MA66LIVEFEATURE len=96000 related=true lists=256 features=17152 live_B=3145080
+    resident_test.go:33: MA66LIVEFEATURE len=1048576 related=false lists=256 features=2097920 live_B=35651288
+    resident_test.go:33: MA66LIVEFEATURE len=1048576 related=true lists=256 features=184064 live_B=37748088
+--- PASS: TestMA66FeatureResident (3.68s)
+=== RUN   TestMA66IndexResident
+    resident_test.go:50: MA66LIVEINDEX family=df32 indexes=8 accounted_B=412504 live_B=3399912
+    resident_test.go:50: MA66LIVEINDEX family=text-wide indexes=8 accounted_B=3708408 live_B=29754880
+    resident_test.go:50: MA66LIVEINDEX family=ladder-wide indexes=8 accounted_B=4848832 live_B=38798832
+    resident_test.go:50: MA66LIVEINDEX family=group-true indexes=8 accounted_B=716805 live_B=5694040
+--- PASS: TestMA66IndexResident (1.15s)
+PASS
+
+--- raw/resident-scatter-groups-bounded-1.txt ---
+=== RUN   TestMA66FeatureResident
+    resident_test.go:33: MA66LIVEFEATURE len=8192 related=false lists=256 features=15872 live_B=261728
+    resident_test.go:33: MA66LIVEFEATURE len=8192 related=true lists=256 features=1536 live_B=261512
+    resident_test.go:33: MA66LIVEFEATURE len=96000 related=false lists=256 features=185600 live_B=3145688
+    resident_test.go:33: MA66LIVEFEATURE len=96000 related=true lists=256 features=17152 live_B=3145912
+    resident_test.go:33: MA66LIVEFEATURE len=1048576 related=false lists=256 features=2097920 live_B=35652488
+    resident_test.go:33: MA66LIVEFEATURE len=1048576 related=true lists=256 features=184064 live_B=37750760
+--- PASS: TestMA66FeatureResident (2.11s)
+=== RUN   TestMA66IndexResident
+    resident_test.go:50: MA66LIVEINDEX family=df32 indexes=8 accounted_B=265536 live_B=2171240
+    resident_test.go:50: MA66LIVEINDEX family=text-wide indexes=8 accounted_B=1901392 live_B=15337088
+    resident_test.go:50: MA66LIVEINDEX family=ladder-wide indexes=8 accounted_B=2678956 live_B=21497456
+    resident_test.go:50: MA66LIVEINDEX family=group-true indexes=8 accounted_B=716805 live_B=5703280
+--- PASS: TestMA66IndexResident (0.74s)
+PASS
+
+--- raw/resident-scatter-groups-bounded-2.txt ---
+=== RUN   TestMA66FeatureResident
+    resident_test.go:33: MA66LIVEFEATURE len=8192 related=false lists=256 features=15872 live_B=267416
+    resident_test.go:33: MA66LIVEFEATURE len=8192 related=true lists=256 features=1536 live_B=262008
+    resident_test.go:33: MA66LIVEFEATURE len=96000 related=false lists=256 features=185600 live_B=3145592
+    resident_test.go:33: MA66LIVEFEATURE len=96000 related=true lists=256 features=17152 live_B=3145112
+    resident_test.go:33: MA66LIVEFEATURE len=1048576 related=false lists=256 features=2097920 live_B=35654392
+    resident_test.go:33: MA66LIVEFEATURE len=1048576 related=true lists=256 features=184064 live_B=37750040
+--- PASS: TestMA66FeatureResident (4.03s)
+=== RUN   TestMA66IndexResident
+    resident_test.go:50: MA66LIVEINDEX family=df32 indexes=8 accounted_B=265536 live_B=2171240
+    resident_test.go:50: MA66LIVEINDEX family=text-wide indexes=8 accounted_B=1901392 live_B=15337072
+    resident_test.go:50: MA66LIVEINDEX family=ladder-wide indexes=8 accounted_B=2678956 live_B=21497456
+    resident_test.go:50: MA66LIVEINDEX family=group-true indexes=8 accounted_B=716805 live_B=5703280
+--- PASS: TestMA66IndexResident (0.92s)
+PASS
+
+--- raw/resident-scatter-groups-bounded-3.txt ---
+=== RUN   TestMA66FeatureResident
+    resident_test.go:33: MA66LIVEFEATURE len=8192 related=false lists=256 features=15872 live_B=261856
+    resident_test.go:33: MA66LIVEFEATURE len=8192 related=true lists=256 features=1536 live_B=261528
+    resident_test.go:33: MA66LIVEFEATURE len=96000 related=false lists=256 features=185600 live_B=3146360
+    resident_test.go:33: MA66LIVEFEATURE len=96000 related=true lists=256 features=17152 live_B=3151136
+    resident_test.go:33: MA66LIVEFEATURE len=1048576 related=false lists=256 features=2097920 live_B=35651672
+    resident_test.go:33: MA66LIVEFEATURE len=1048576 related=true lists=256 features=184064 live_B=37749800
+--- PASS: TestMA66FeatureResident (2.94s)
+=== RUN   TestMA66IndexResident
+    resident_test.go:50: MA66LIVEINDEX family=df32 indexes=8 accounted_B=265536 live_B=2171240
+    resident_test.go:50: MA66LIVEINDEX family=text-wide indexes=8 accounted_B=1901392 live_B=15337200
+    resident_test.go:50: MA66LIVEINDEX family=ladder-wide indexes=8 accounted_B=2678956 live_B=21497472
+    resident_test.go:50: MA66LIVEINDEX family=group-true indexes=8 accounted_B=716805 live_B=5703296
+--- PASS: TestMA66IndexResident (0.69s)
+PASS
+
+--- raw/resident-stock-1.txt ---
+=== RUN   TestMA66FeatureResident
+    resident_test.go:33: MA66LIVEFEATURE len=8192 related=false lists=256 features=15872 live_B=267304
+    resident_test.go:33: MA66LIVEFEATURE len=8192 related=true lists=256 features=1536 live_B=262008
+    resident_test.go:33: MA66LIVEFEATURE len=96000 related=false lists=256 features=185600 live_B=3145896
+    resident_test.go:33: MA66LIVEFEATURE len=96000 related=true lists=256 features=17152 live_B=3145080
+    resident_test.go:33: MA66LIVEFEATURE len=1048576 related=false lists=256 features=2097920 live_B=35654120
+    resident_test.go:33: MA66LIVEFEATURE len=1048576 related=true lists=256 features=184064 live_B=37749640
+--- PASS: TestMA66FeatureResident (2.66s)
+=== RUN   TestMA66IndexResident
+    resident_test.go:50: MA66LIVEINDEX family=df32 indexes=8 accounted_B=412504 live_B=3399912
+    resident_test.go:50: MA66LIVEINDEX family=text-wide indexes=8 accounted_B=3708408 live_B=29754864
+    resident_test.go:50: MA66LIVEINDEX family=ladder-wide indexes=8 accounted_B=4848832 live_B=38798848
+    resident_test.go:50: MA66LIVEINDEX family=group-true indexes=8 accounted_B=716805 live_B=5694024
+--- PASS: TestMA66IndexResident (0.91s)
+PASS
+
+--- raw/resident-stock-2.txt ---
+=== RUN   TestMA66FeatureResident
+    resident_test.go:33: MA66LIVEFEATURE len=8192 related=false lists=256 features=15872 live_B=267320
+    resident_test.go:33: MA66LIVEFEATURE len=8192 related=true lists=256 features=1536 live_B=262024
+    resident_test.go:33: MA66LIVEFEATURE len=96000 related=false lists=256 features=185600 live_B=3145112
+    resident_test.go:33: MA66LIVEFEATURE len=96000 related=true lists=256 features=17152 live_B=3145784
+    resident_test.go:33: MA66LIVEFEATURE len=1048576 related=false lists=256 features=2097920 live_B=35652760
+    resident_test.go:33: MA66LIVEFEATURE len=1048576 related=true lists=256 features=184064 live_B=37748824
+--- PASS: TestMA66FeatureResident (3.81s)
+=== RUN   TestMA66IndexResident
+    resident_test.go:50: MA66LIVEINDEX family=df32 indexes=8 accounted_B=412504 live_B=3399912
+    resident_test.go:50: MA66LIVEINDEX family=text-wide indexes=8 accounted_B=3708408 live_B=29754864
+    resident_test.go:50: MA66LIVEINDEX family=ladder-wide indexes=8 accounted_B=4848832 live_B=38798848
+    resident_test.go:50: MA66LIVEINDEX family=group-true indexes=8 accounted_B=716805 live_B=5694040
+--- PASS: TestMA66IndexResident (0.86s)
+PASS
+
+--- raw/resident-stock-3.txt ---
+=== RUN   TestMA66FeatureResident
+    resident_test.go:33: MA66LIVEFEATURE len=8192 related=false lists=256 features=15872 live_B=261728
+    resident_test.go:33: MA66LIVEFEATURE len=8192 related=true lists=256 features=1536 live_B=268176
+    resident_test.go:33: MA66LIVEFEATURE len=96000 related=false lists=256 features=185600 live_B=3145096
+    resident_test.go:33: MA66LIVEFEATURE len=96000 related=true lists=256 features=17152 live_B=3145576
+    resident_test.go:33: MA66LIVEFEATURE len=1048576 related=false lists=256 features=2097920 live_B=35652504
+    resident_test.go:33: MA66LIVEFEATURE len=1048576 related=true lists=256 features=184064 live_B=37748120
+--- PASS: TestMA66FeatureResident (3.58s)
+=== RUN   TestMA66IndexResident
+    resident_test.go:50: MA66LIVEINDEX family=df32 indexes=8 accounted_B=412504 live_B=3399912
+    resident_test.go:50: MA66LIVEINDEX family=text-wide indexes=8 accounted_B=3708408 live_B=29754864
+    resident_test.go:50: MA66LIVEINDEX family=ladder-wide indexes=8 accounted_B=4848832 live_B=38798832
+    resident_test.go:50: MA66LIVEINDEX family=group-true indexes=8 accounted_B=716805 live_B=5694040
+--- PASS: TestMA66IndexResident (0.96s)
+PASS
+
+--- raw/rank-shape-binary-wide.txt ---
+=== RUN   TestMA66RankShape
+    ma66_native_test.go:65: MA66NATIVE family=binary-wide phase=cold n=560 features=302221 index_B=4164944 index_alloc_B=9535680 index_allocs=6 index_ns=30637849 extract_ns=702142555 rank_ns=126048908 verify_ns=2137628122 whole_ns=10285087330 alloc_B=4398473280 allocs=1329662 verified=642 singles=2240 multi=276 multigain=77928 encodes=7548 evals=1042256 changes=448 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=0 plan=5448684b2c5a15909cad20d58f5d17c248cf2a649232d97b04f52c1edebe3d5f
+    ma66_rank_shape_test.go:55: MA66SHAPE family=binary-wide calls=560 uniform=540 nil=0 features_p50=534 features_p90=733 features_max=818 rare_p50=4 rare_p90=4 rare_max=4 common_p50=0 common_p90=0 common_max=0 chunks_p50=1 chunks_p90=2 chunks_max=2 small_chunks=560 heavy_rare=0 heavy_common=0
+--- PASS: TestMA66RankShape (10.40s)
+PASS
+
+--- raw/rank-shape-df32.txt ---
+=== RUN   TestMA66RankShape
+    ma66_native_test.go:65: MA66NATIVE family=df32 phase=cold n=28 features=31586 index_B=412504 index_alloc_B=966848 index_allocs=6 index_ns=4190334 extract_ns=54605000 rank_ns=7584594 verify_ns=230533503 whole_ns=932911694 alloc_B=366360976 allocs=40180 verified=106 singles=88 multi=14 multigain=26731 encodes=306 evals=13905 changes=20 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=0 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma66_rank_shape_test.go:55: MA66SHAPE family=df32 calls=28 uniform=9 nil=0 features_p50=776 features_p90=2438 features_max=2460 rare_p50=5 rare_p90=5 rare_max=5 common_p50=0 common_p90=0 common_max=0 chunks_p50=3 chunks_p90=4 chunks_max=4 small_chunks=28 heavy_rare=0 heavy_common=0
+--- PASS: TestMA66RankShape (1.16s)
+PASS
+
+--- raw/rank-shape-ladder-wide.txt ---
+=== RUN   TestMA66RankShape
+    ma66_native_test.go:65: MA66NATIVE family=ladder-wide phase=cold n=640 features=359045 index_B=4848832 index_alloc_B=11124928 index_allocs=6 index_ns=34477834 extract_ns=899558498 rank_ns=172169464 verify_ns=2988244454 whole_ns=55043394910 alloc_B=5227205568 allocs=1085130 verified=713 singles=2554 multi=352 multigain=605847 encodes=8718 evals=471728 changes=490 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=0 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+    ma66_rank_shape_test.go:55: MA66SHAPE family=ladder-wide calls=640 uniform=534 nil=0 features_p50=455 features_p90=1259 features_max=1477 rare_p50=4 rare_p90=4 rare_max=4 common_p50=0 common_p90=0 common_max=0 chunks_p50=1 chunks_p90=3 chunks_max=5 small_chunks=640 heavy_rare=0 heavy_common=0
+--- PASS: TestMA66RankShape (55.33s)
+PASS
+
+--- raw/rank-shape-text-wide.txt ---
+=== RUN   TestMA66RankShape
+    ma66_native_test.go:65: MA66NATIVE family=text-wide phase=cold n=480 features=264343 index_B=3708408 index_alloc_B=8478912 index_allocs=6 index_ns=8691807 extract_ns=357249910 rank_ns=43442462 verify_ns=900336145 whole_ns=7881545597 alloc_B=3954811336 allocs=782812 verified=553 singles=1920 multi=277 multigain=489168 encodes=6591 evals=312479 changes=384 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=0 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+    ma66_rank_shape_test.go:55: MA66SHAPE family=text-wide calls=480 uniform=419 nil=0 features_p50=544 features_p90=753 features_max=921 rare_p50=4 rare_p90=4 rare_max=4 common_p50=0 common_p90=0 common_max=0 chunks_p50=2 chunks_p90=2 chunks_max=4 small_chunks=480 heavy_rare=0 heavy_common=0
+--- PASS: TestMA66RankShape (7.94s)
+PASS

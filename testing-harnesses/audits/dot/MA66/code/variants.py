@@ -13,6 +13,7 @@ modes={
  "inline-copy-roll":("inline-copy","rolling"),
  "scatter-bounded":("scatter","scatter-bounded"), "scatter-groups-bounded":("scatter","scatter-bounded","compact-split"),
  "region-core":("inline-copy","rolling","scatter","scatter-bounded","compact-split","rank-heap","share-fast","coverage","coverage-share"),
+ "feature-rank":("feature-rank",),
  
 }
 def ed(a,b):
@@ -279,6 +280,43 @@ type rsPost struct {''')
   between("func (x *rsIndex) rank(","func (c *rsCand) weight(","for i, f := range tf {\n\t\t\tif f.lvl", "if uniform{c.uniformWeight=c.w/int64(divisor)}\n for i, f := range tf {\n\t\t\tif f.lvl")
   between("func (c *rsCand) marginal(","func (c *rsCand) overlap(","if c.share==nil{","if c.share==nil||c.uniform{")
   between("func (c *rsCand) marginal(","func (c *rsCand) overlap(","return int64(n)*c.w","if c.share==nil{return int64(n)*c.w}\n return int64(n)*c.uniformWeight")
+ elif v=="feature-rank":
+  a=s.index('\tvar out []rsCand\n\tfor _, u := range short {',s.index("func (x *rsIndex) rank("))
+  b=s.index('\tslices.SortFunc(out,',a)
+  s=s[:a]+""" if len(short)==0{return nil}
+ cs:=make([]rsCand,len(short))
+ for i,u:=range short{
+  lvl:=max(lt,x.lvl[u])
+  cs[i]=rsCand{u:u,bits:make([]uint64,(len(tf)+63)/64),w:int64(1)<<lvl,lvl:lvl,share:share}
+ }
+ for i,f:=range tf {
+  ps:=pl[i]
+  if len(ps)<=2*len(short){
+   // Both orders are canonical. A repeated posting can update only one slot.
+   for a,b:=0,0;a<len(short)&&b<len(ps);{
+    u,v:=short[a],ps[b]
+    if u<v{a++;continue}
+    if v<u{b++;continue}
+    c:=&cs[a]
+    if f.lvl>=c.lvl {c.bits[i/64]|=1<<(i%64);c.cov+=c.weight(i)}
+    a++;b++
+   }
+  }else{
+   for j:=range cs{
+    c:=&cs[j]
+    if f.lvl>=c.lvl&&rsHolds(ps,c.u){c.bits[i/64]|=1<<(i%64);c.cov+=c.weight(i)}
+   }
+  }
+ }
+ keep:=0
+ for _,c:=range cs{
+  c.cov=min(c.cov,size)
+  if c.cov>0{cs[keep]=c;keep++}
+ }
+ if keep==0{return nil}
+ clear(cs[keep:])
+ out:=cs[:keep]
+"""+s[b:]
  elif v=="rank-heap":
   a=s.index('	top := func(m map[int32]int64, k int) []int32 {',s.index("func (x *rsIndex) rank"))
   b=s.index('	short := top',a)
