@@ -1,5 +1,5 @@
 # ZeroS3 Dot research state
 
-- LR51 EFFECTIVE: eight full-text sources and reproducible exact model layouts. Held-out absolute BF16 packs qualified meaningful storage alternatives; record geometry and XOR negatives are explicit. Same-wire shuffle patch preserved independently.
-- MA85 EFFECTIVE 09e3777e21ee5d76f9880f86bc2ce95dc22b0621. Next MA86 starts at closed DF40 123106 (aggregate replay budgets), recheck newer explicitly closed development pin first.
-- Publish only on audit/dot.
+- MA86 ACTIVE: closed DF40 71441eebdf2d614abc7c912fd19a150460d65c1b lines 123106–124265. Aggregate replay limits, read-only capability classification, and exact SST reconstruction/encoding.
+- LR51 EFFECTIVE: separate BF16 exponent format prototypes plus an exact same-wire native shuffle patch, with negative geometry/XOR controls. MA85 EFFECTIVE 09e3777e21ee5d76f9880f86bc2ce95dc22b0621.
+- MA87 starts at DF40 124266 SST family/footer. Publish only on audit/dot.
