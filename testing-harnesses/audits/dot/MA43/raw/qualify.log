@@ -1,0 +1,61 @@
+=== RUN   TestMA43Exact
+    frame_test.go:143: MA43 diagonal off ops=512 frames=4 dict=0 residual=4 bytes=625 wire=eac3c9022e52422b80e94e8299285a65eba4a27459fc03893bc82622181b9d0a
+    frame_test.go:143: MA43 diagonal residual ops=512 frames=4 dict=0 residual=4 bytes=625 wire=eac3c9022e52422b80e94e8299285a65eba4a27459fc03893bc82622181b9d0a
+    frame_test.go:143: MA43 diagonal dict ops=512 frames=4 dict=0 residual=4 bytes=625 wire=eac3c9022e52422b80e94e8299285a65eba4a27459fc03893bc82622181b9d0a
+    frame_test.go:143: MA43 diagonal window ops=512 frames=4 dict=0 residual=4 bytes=625 wire=eac3c9022e52422b80e94e8299285a65eba4a27459fc03893bc82622181b9d0a
+    frame_test.go:143: MA43 diagonal alternate ops=512 frames=2 dict=0 residual=2 bytes=460 wire=61ca6f9b57b33cd30f3f15c613e111f2426e6269e63709e15287bed45daba755
+    frame_test.go:143: MA43 detours off ops=512 frames=4 dict=0 residual=4 bytes=962 wire=b07811087acec483c5b38fd10fa0d504815e542c5f493102bca3f211a38a14b5
+    frame_test.go:143: MA43 detours residual ops=512 frames=4 dict=0 residual=4 bytes=962 wire=b07811087acec483c5b38fd10fa0d504815e542c5f493102bca3f211a38a14b5
+    frame_test.go:143: MA43 detours dict ops=512 frames=4 dict=0 residual=4 bytes=962 wire=b07811087acec483c5b38fd10fa0d504815e542c5f493102bca3f211a38a14b5
+    frame_test.go:143: MA43 detours window ops=512 frames=4 dict=0 residual=4 bytes=962 wire=b07811087acec483c5b38fd10fa0d504815e542c5f493102bca3f211a38a14b5
+    frame_test.go:143: MA43 detours alternate ops=512 frames=2 dict=0 residual=2 bytes=769 wire=6d7ded9f096222f190e0f5afb177930ffdee97cb437628818bc9478564fc0b01
+    frame_test.go:143: MA43 lua off ops=1235 frames=10 dict=0 residual=2 bytes=20929 wire=167d3eba3a000ae58c34bbe46781de07ea4d295df07e942b47fcadf98c82c6e7
+    frame_test.go:143: MA43 lua residual ops=1235 frames=10 dict=0 residual=2 bytes=20843 wire=d70ce6025c6f78b90ce01c1e66697b3926b853617d2426d66d6c5dd78dfd78c4
+    frame_test.go:143: MA43 lua dict ops=1235 frames=10 dict=10 residual=0 bytes=19802 wire=7999fffc65718fea87f73102e154cc98a574f4e7eb2996658c057ee286853299
+    frame_test.go:143: MA43 lua window ops=1235 frames=10 dict=9 residual=1 bytes=19917 wire=5e59cca6b7652e9172b363dfec5ebb1329d5646e61e1c5a28700716889b5446e
+    frame_test.go:143: MA43 lua alternate ops=1235 frames=5 dict=5 residual=0 bytes=19682 wire=149cdd1cce9318e01c4de69b3e52d64e71acd0815dc498e2a748de487faa9a34
+    frame_test.go:143: MA43 engine off ops=304 frames=8 dict=0 residual=0 bytes=4263 wire=3dc38c9fe2198792e593e22d70fa482f6c5c96790d777a99814b80cab641174c
+    frame_test.go:143: MA43 engine residual ops=304 frames=8 dict=0 residual=0 bytes=4263 wire=3dc38c9fe2198792e593e22d70fa482f6c5c96790d777a99814b80cab641174c
+    frame_test.go:143: MA43 engine dict ops=304 frames=8 dict=7 residual=0 bytes=3529 wire=1bb8d76561489604292b472a330a204eb44fcd82ff2b7f3ccaf2cf0d8466fec8
+    frame_test.go:143: MA43 engine window ops=304 frames=8 dict=7 residual=0 bytes=3587 wire=ee7eaa0109474d0c48982a5cacf09f96ea66bc1b089f01790a5b8ab8f890735f
+    frame_test.go:143: MA43 engine alternate ops=304 frames=7 dict=6 residual=0 bytes=3501 wire=c6f0d442b84bf0a29793fe52ae7ace1aac3d5f88912b3fdfb1e170601267f64b
+--- PASS: TestMA43Exact (1.12s)
+=== RUN   TestMA43MultiBaseHoldout
+    holdout_test.go:41: MA43HOLD off bytes=12592 frames=11 wire=bc7b3c14208b73cb46824d18c0d68543b101092f944b9e8d4d76498af65a3da9
+    holdout_test.go:41: MA43HOLD residual bytes=12592 frames=11 wire=bc7b3c14208b73cb46824d18c0d68543b101092f944b9e8d4d76498af65a3da9
+    holdout_test.go:41: MA43HOLD dict bytes=12592 frames=11 wire=bc7b3c14208b73cb46824d18c0d68543b101092f944b9e8d4d76498af65a3da9
+    holdout_test.go:41: MA43HOLD window bytes=12592 frames=11 wire=bc7b3c14208b73cb46824d18c0d68543b101092f944b9e8d4d76498af65a3da9
+    holdout_test.go:41: MA43HOLD alternate bytes=10322 frames=9 wire=b11fd4e6872cd85cbea4dfb79216a63c861daa96011ca644bc87b95aceccd2ef
+--- PASS: TestMA43MultiBaseHoldout (1.60s)
+=== RUN   TestMA43SignedArchive
+MA43SIGNED {"allocated_during_requests":202631640,"allocations":12130,"clients":2,"cpu_ns":95636000,"envelope":"xd3","latency_ns":{"head":[1646794,133632],"put":[1927778,1948894],"range4":[1101396,1508495,1583478,888300,846636,1406546,561192,618684],"range64":[1807231,896272,927153,2533380,1204687,1001000],"whole":[7641790,8060997,9820657,10547426,14175048,8268115]},"p50_p95_p99_ns":{"head":[133632,1646794,1646794],"put":[1927778,1948894,1948894],"range4":[888300,1583478,1583478],"range64":[1001000,2533380,2533380],"whole":[8268115,14175048,14175048]},"sha256":"d774fffa83da2a96a3bd198369c1df12a0886033955ef4b8b82096ac5068f101","wall_ns":45738360}
+--- PASS: TestMA43SignedArchive (1.12s)
+=== RUN   TestMA43WindowOracle
+--- PASS: TestMA43WindowOracle (0.12s)
+=== RUN   TestXDeltaRoundTripAndRejection
+--- PASS: TestXDeltaRoundTripAndRejection (0.04s)
+=== RUN   TestDF25ResidualRoundTrip
+    zeros3_df25_test.go:260: 307200: exact 72680 -> residual 35033 bytes
+    zeros3_df25_test.go:260: 2097152: exact 568103 -> residual 227953 bytes
+--- PASS: TestDF25ResidualRoundTrip (0.82s)
+=== RUN   TestDF25ResidualNeverLarger
+    zeros3_df25_test.go:308: json: exact 33218, default 27221 bytes, version 3
+    zeros3_df25_test.go:308: random: exact 5105, default 5105 bytes, version 1
+    zeros3_df25_test.go:308: unrelated: exact 307253, default 307253 bytes, version 1
+--- PASS: TestDF25ResidualNeverLarger (0.91s)
+=== RUN   TestDF25FeatureFence
+--- PASS: TestDF25FeatureFence (0.00s)
+=== RUN   TestDF25NativeLifecycle
+--- PASS: TestDF25NativeLifecycle (1.09s)
+=== RUN   TestDF29LZRCFrameRoundTrip
+    zeros3_df29_test.go:69: json: 26793 -> 23165 bytes (9 LZRC frames)
+    zeros3_df29_test.go:69: reloc: 60607 -> 51366 bytes (5 LZRC frames)
+    zeros3_df29_test.go:69: random: 5105 -> 5105 bytes (0 LZRC frames)
+    zeros3_df29_test.go:69: unrelated: 307253 -> 307253 bytes (0 LZRC frames)
+    zeros3_df29_test.go:117: primed: 31440 -> 30058 bytes (9 primed LZRC frames)
+    zeros3_df29_test.go:117: primed: 31440 -> 31440 bytes (0 primed LZRC frames)
+--- PASS: TestDF29LZRCFrameRoundTrip (1.43s)
+PASS
+ok  	zeros3	8.249s
+ok  	zeros3	15.615s
+02f111b1f3a534a2aeca8f14e2e92a2955e111816d6d93ae03f8821c20a2a48d  zeros3.go

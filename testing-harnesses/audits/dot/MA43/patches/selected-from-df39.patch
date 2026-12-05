@@ -1,0 +1,199 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -79081,7 +79081,21 @@
+ // elsewhere in the base inside a region that changed in place; as literals, residual extension can carry the
+ // surrounding diagonal across them (xdResidProgram). The caller keeps whichever coded program is smaller.
+ func xdDemote(ops []xdOp, tgt []byte, tpos int64) []xdOp {
+-	var out []xdOp
++	base, diag := -1, int64(0)
++	for _, o := range ops {
++		if o.base >= 0 {
++			d := o.off - o.tpos
++			if o.n < xdDemoteBelow && base >= 0 && (o.base != base || d != diag) {
++				return xdDemoteCandidate(ops, tgt, tpos)
++			}
++			base, diag = o.base, d
++		}
++	}
++	return nil
++}
++
++func xdDemoteCandidate(ops []xdOp, tgt []byte, tpos int64) []xdOp {
++	out := make([]xdOp, 0, len(ops))
+ 	pb, pd := -1, int64(0)
+ 	any := false
+ 	for _, o := range ops {
+@@ -79162,10 +79176,12 @@
+ 				mode, best = xdModeResid|xdModeSplit|xdModeShift|xdModeDeflate, z
+ 			}
+ 		}
+-		if ops := xdDemote(f.ops, tgt, f.tpos); demote && ops != nil {
+-			if p := xdResidProgram(ops, at, size); p != nil {
+-				if z := xdDeflate(p, 6); len(z) < len(best) {
+-					mode, best = xdModeResid|xdModeSplit|xdModeShift|xdModeDeflate, z
++		if demote {
++			if ops := xdDemote(f.ops, tgt, f.tpos); ops != nil {
++				if p := xdResidProgram(ops, at, size); p != nil {
++					if z := xdDeflate(p, 6); len(z) < len(best) {
++						mode, best = xdModeResid|xdModeSplit|xdModeShift|xdModeDeflate, z
++					}
+ 				}
+ 			}
+ 		}
+@@ -79179,12 +79195,24 @@
+ 	}
+ 	for _, segs := range idx.candidates(f) {
+ 		desc := xdDictDesc(segs)
+-		var dict []byte
++		nDict := int64(0)
++		for _, s := range segs {
++			nDict += s.n
++		}
++		dict := make([]byte, 0, nDict)
+ 		for _, s := range segs {
+ 			dict = append(dict, srcs[s.base][s.off:s.off+s.n]...)
+ 		}
+-		for _, k := range try {
+-			z := xdDeflateDict(progs[k].prog, dict)
++		var out bytes.Buffer
++		w, _ := flate.NewWriterDict(&out, 6, dict)
++		for j, k := range try {
++			if j != 0 {
++				out.Reset()
++				w.Reset(&out) // same immutable dictionary for this candidate
++			}
++			_, _ = w.Write(progs[k].prog)
++			_ = w.Close()
++			z := out.Bytes()
+ 			if len(desc)+len(z) < len(best) {
+ 				mode, best = progs[k].flags|xdModeDeflate|xdModeDict, append(slices.Clone(desc), z...)
+ 			}
+@@ -79322,7 +79350,6 @@
+ 	windowOnly bool
+ 	srcs       [][]byte
+ 	pos        map[uint64][]uint32 // base<<28 | offset; nil when common
+-	common     map[uint64]bool
+ }
+ 
+ func xdGram(b []byte) uint64 {
+@@ -79332,7 +79359,7 @@
+ // xdBuildDictIndex records, for every gram of some frame's literals, where it occurs in the sources.
+ // A 2 MiB bit filter keeps the base scan to one probe per position for absent grams.
+ func xdBuildDictIndex(frames []xdEncFrame, srcs [][]byte) *xdDictIndex {
+-	x := &xdDictIndex{srcs: srcs, pos: map[uint64][]uint32{}, common: map[uint64]bool{}}
++	x := &xdDictIndex{srcs: srcs, pos: map[uint64][]uint32{}}
+ 	filter := make([]uint64, 1<<18)
+ 	slot := func(g uint64) uint64 { return (g * 0x9e3779b97f4a7c15) >> 40 }
+ 	for _, f := range frames {
+@@ -79355,11 +79382,11 @@
+ 				continue
+ 			}
+ 			l, ok := x.pos[g]
+-			if !ok || x.common[g] {
++			if !ok {
+ 				continue
+ 			}
+ 			if len(l) >= xdDictGramCap {
+-				x.common[g], x.pos[g] = true, nil
++				delete(x.pos, g)
+ 				continue
+ 			}
+ 			x.pos[g] = append(l, uint32(bi)<<28|uint32(p))
+@@ -79412,7 +79439,7 @@
+ 			g := xdGram(f.prog[p:])
+ 			q, ok := seen[g]
+ 			seen[g] = p
+-			if ok && p-q <= xdDictMax || x.common[g] || len(x.pos[g]) == 0 {
++			if ok && p-q <= xdDictMax || len(x.pos[g]) == 0 {
+ 				continue
+ 			}
+ 			if !ok {
+@@ -79507,27 +79534,73 @@
+ // (summed per block).
+ func (x *xdDictIndex) window(need []uint64) []xdDictSeg {
+ 	const block = 1 << 10
+-	by := x.blocks(need, block)
+-	score := make(map[xdBlockKey]int, len(by))
+-	for k, l := range by {
+-		score[k] = len(l)
++	score := make(map[xdBlockKey]int)
++	for _, g := range need {
++		last := xdBlockKey{-1, -1}
++		for _, v := range x.pos[g] {
++			k := xdBlockKey{int(v >> 28), int64(v&(1<<28-1)) / block}
++			if k != last {
++				score[k]++
++				last = k
++			}
++		}
+ 	}
+ 	nb := int64(xdDictMax / block)
+ 	best, bk := 0, xdBlockKey{}
++	keys := make([]xdBlockKey, 0, len(score))
+ 	for k := range score {
+-		for _, s := range []int64{k.blk, k.blk - nb + 1} {
+-			if s < 0 {
+-				continue
+-			}
+-			sum := 0
+-			for j := s; j < s+nb; j++ {
+-				sum += score[xdBlockKey{k.base, j}]
+-			}
+-			c := xdBlockKey{k.base, s}
+-			if sum > best || sum == best && sum > 0 && (c.base < bk.base || c.base == bk.base && c.blk < bk.blk) {
+-				best, bk = sum, c
++		keys = append(keys, k)
++	}
++	slices.SortFunc(keys, func(a, b xdBlockKey) int {
++		if a.base != b.base {
++			return a.base - b.base
++		}
++		return int(a.blk - b.blk)
++	})
++	const infinity = int64(math.MaxInt64)
++	for b := 0; b < len(keys); {
++		e := b + 1
++		for e < len(keys) && keys[e].base == keys[b].base {
++			e++
++		}
++		l, r, sum := b, b, 0
++		i, j := b, b
++		for j < e && keys[j].blk-nb+1 < 0 {
++			j++
++		}
++		for i < e || j < e {
++			left, right := infinity, infinity
++			if i < e {
++				left = keys[i].blk
++			}
++			if j < e {
++				right = keys[j].blk - nb + 1
++			}
++			st := min(left, right)
++			if st == left {
++				i++
++			}
++			if st == right {
++				j++
++			}
++			for l < r && keys[l].blk < st {
++				sum -= score[keys[l]]
++				l++
++			}
++			for r < e && keys[r].blk < st {
++				r++
++				l++
++			}
++			for r < e && keys[r].blk < st+nb {
++				sum += score[keys[r]]
++				r++
++			}
++			// Bases and starts are already ascending, retaining the old stable tie.
++			if sum > best {
++				best, bk = sum, xdBlockKey{keys[b].base, st}
+ 			}
+ 		}
++		b = e
+ 	}
+ 	if best == 0 {
+ 		return nil

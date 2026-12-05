@@ -1,0 +1,5 @@
+# Next: MA44 body-record microarchitecture
+
+Return to physical systematic coverage after line 80003 (body records and authority cache/open/lookup on DF39, re-anchor after verifying the latest closed branch). DF39 and Duet F15–F19 already audited lifecycle correctness broadly, so do not repeat their retire/revive/maintenance findings. Inspect precisely which successful operations reread or materialize the same committed record bytes and which cache ownership/locking guarantees matter. Prefer a few measured, independent hypotheses around validated small records, bounded lookup/caching, and exact range-open proof. If a prospective reuse creates crash-consistency or staleness hazards, preserve the negative and pursue independent work.
+
+For future xdelta research, first identify high-cost dictionary scoring on real workload traces, rather than retuning the already-studied DF16 selector or compression formats. A proper next control counts compressor constructions and used bytes separately while preserving the exact tie ordering and emitted wire.

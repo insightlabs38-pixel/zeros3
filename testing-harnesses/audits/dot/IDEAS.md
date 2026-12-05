@@ -174,3 +174,7 @@ The current exact proof causes the ordinary match model to advance before replac
 ### LR30-IDEA-02: Price post-retirement cost and chronological request drift
 
 The initial mixed ext4 construction proof is feasible. Actual storage-based ranking sometimes beats and sometimes loses to reach; mixed selection must not become default from these data. The smallest next useful experiment is trace-weighted comparison under an exact matched build/retire footprint: include original-wire retirement, separate cold and warm request/remote shapes, phase shift, and architecture. Price calibration builds, not only the number of sampled range reads. Confidence: sample results measured, steady-state economics unproved.
+
+### MA43-IDEA-01: Meter candidate compressor construction counters before broad planning changes
+
+Exact same-dictionary writer reuse reduces encoded-work allocation without changing any test envelope. Most remaining dictionary objective cost is input-dependent selection/scanning; isolate actual compressor construction and overlap-before-hashing counts under a few real-heavy archive profiles before retuning selectors or charging an end-to-end speed claim. Confidence: scoped stage improvements verified; broader mix unknown.
