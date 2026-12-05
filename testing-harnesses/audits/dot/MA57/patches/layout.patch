@@ -1,0 +1,106 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -89343,6 +89343,7 @@
+ 	cprice      []int64
+ 	cpacked     []bool
+ 	layoutOrder []int32
++	layoutRank  []int32
+ 	csha        [][32]byte
+ 	clen        []int64
+ 	craw        []bool // stored (or priced) without compression
+@@ -89646,6 +89647,9 @@
+ 	noSplice                 bool // B10 incumbent: deep-stream options excluded (the B9 plan)
+ 	layoutValid              bool
+ 	layoutBytes, layoutWrite int64
++	layoutBits               []uint64
++	layoutActive             int
++	layoutScratch            []int32
+ 	live                     []bool  // permanently required contents (the survivor shadow: those a prune keeps)
+ 	surv                     *rgEval // DF17: the same selection's closure after a prune, while SurvivorWeight prices it
+ }
+@@ -89677,7 +89681,13 @@
+ 	n := len(g.nodes)
+ 	e := &rgEval{g: g, sel: make([]int32, n), req: make([]int32, n), ref: slices.Clone(g.ext), users: make([][]int32, n), live: live,
+ 		metaOf: make([]int64, n), wrOf: make([]int64, n), rc: make([]float64, n), rcOK: make([]bool, n), wh: make([]float64, n), queued: make([]bool, n), dep: make([]int8, n), depOK: make([]bool, n), tmp: newRGTouch()}
++	if g.pol.JointPlacement && len(g.layoutRank) != 0 && len(g.layoutRank) == len(e.ref) {
++		e.layoutBits = make([]uint64, (len(g.layoutOrder)+63)/64)
++	}
+ 	for c, r := range e.ref {
++		if r != 0 && e.layoutBits != nil {
++			e.setLayoutBit(int32(c), true)
++		}
+ 		if r > 0 {
+ 			e.bytes += g.cphys[c]
+ 		}
+@@ -89704,6 +89714,7 @@
+ func (e *rgEval) addComps(o *rgOpt, d int32) {
+ 	e.layoutValid = false
+ 	for _, c := range o.comps {
++		was := e.ref[c] != 0
+ 		if d > 0 {
+ 			if e.ref[c] == 0 {
+ 				e.bytes += e.g.cphys[c]
+@@ -89715,6 +89726,34 @@
+ 				e.bytes -= e.g.cphys[c]
+ 			}
+ 		}
++		if e.layoutBits != nil && was != (e.ref[c] != 0) {
++			e.setLayoutBit(c, !was)
++		}
++	}
++}
++
++// buildLayoutRank is shared across all projections for a frozen graph. Small
++// graphs keep the simple complete scan.
++func (g *rgGraph) buildLayoutRank() {
++	g.layoutRank = nil
++	if len(g.layoutOrder) < 8192 {
++		return
++	}
++	g.layoutRank = make([]int32, len(g.layoutOrder))
++	for i, c := range g.layoutOrder {
++		g.layoutRank[c] = int32(i)
++	}
++}
++
++func (e *rgEval) setLayoutBit(c int32, set bool) {
++	idx := e.g.layoutRank[c]
++	b := uint64(1) << uint(idx%64)
++	if set {
++		e.layoutBits[idx/64] |= b
++		e.layoutActive++
++	} else {
++		e.layoutBits[idx/64] &^= b
++		e.layoutActive--
+ 	}
+ }
+ 
+@@ -90075,7 +90114,19 @@
+ 	var deferredLoose int64
+ 	var batchAlready, batchLoose int
+ 	round := func(n int64) int64 { return ((n + g.block - 1) / g.block) * g.block }
+-	for _, c := range g.layoutOrder {
++	order := g.layoutOrder
++	if e.layoutBits != nil && e.layoutActive < len(order)/4 {
++		active := e.layoutScratch[:0]
++		for i, word := range e.layoutBits {
++			for word != 0 {
++				ord := i*64 + bits.TrailingZeros64(word)
++				active = append(active, g.layoutOrder[ord])
++				word &= word - 1
++			}
++		}
++		e.layoutScratch, order = active, active
++	}
++	for _, c := range order {
+ 		if e.ref[c] == 0 {
+ 			continue
+ 		}
+@@ -92336,6 +92387,7 @@
+ 			g.layoutOrder[i] = int32(i)
+ 		}
+ 		slices.SortFunc(g.layoutOrder, func(a, b int32) int { return bytes.Compare(g.csha[a][:], g.csha[b][:]) })
++		g.buildLayoutRank()
+ 		part := make([]int32, n)
+ 		for i := range part {
+ 			part[i] = int32(i)

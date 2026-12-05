@@ -28,3 +28,48 @@ func TestMA57TouchLifetime(t *testing.T) {
 	}
 	t.Logf("MA57TOUCH mixed call order and bounded retention six cohorts receipt=%x", h.Sum(nil))
 }
+
+func TestMA57NativePlacementOccupancy(t *testing.T) {
+	l := df24Lab(t)
+	p := df24Policy(OptimizePolicy{Profile: "mixed", JointPlacement: true})
+	g := df24Graph(t, l.s, p)
+	g.partition() // normal optimizer preparation creates digest-order placement slots
+	defer g.close()
+	if len(g.layoutOrder) == 0 {
+		t.Fatal("fixture did not engage native pack projection")
+	}
+	e := newRGEval(g, g.currentSel())
+	count := func() int {
+		n := 0
+		for _, r := range e.ref {
+			if r != 0 {
+				n++
+			}
+		}
+		return n
+	}
+	a := count()
+	minimum, maximum, trials := a, a, 0
+	physical, rewrite := e.projectedPackBytes()
+	for i, nd := range g.nodes {
+		original := e.sel[i]
+		for j := range nd.opts {
+			if int32(j) == original {
+				continue
+			}
+			e.set(int32(i), int32(j))
+			if e.feasible(int32(i)) {
+				n := count()
+				minimum, maximum = min(minimum, n), max(maximum, n)
+				e.projectedPackBytes()
+				trials++
+			}
+			e.set(int32(i), original)
+		}
+	}
+	n1, n2 := e.projectedPackBytes()
+	if trials == 0 || n1 != physical || n2 != rewrite || count() != a {
+		t.Fatal("native pack projection did not recover after trials")
+	}
+	t.Logf("MA57OCCUPANCY components=%d, current=%d, trial-min=%d, trial-max=%d, trials=%d, projected=%d/%d", len(e.ref), a, minimum, maximum, trials, physical, rewrite)
+}

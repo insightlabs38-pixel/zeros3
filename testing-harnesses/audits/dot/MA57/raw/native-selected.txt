@@ -1,0 +1,30 @@
+=== RUN   TestMA57EpochWrap
+    ma57_epoch_test.go:33: MA57EPOCH wrap revisited all 257 shared/cyclic dependency nodes
+--- PASS: TestMA57EpochWrap (0.01s)
+=== RUN   TestMA57TouchLifetime
+    ma57_extra_test.go:29: MA57TOUCH mixed call order and bounded retention six cohorts receipt=74836e4e18e3bd9838446fc0f23c6d0776a16ebc1ef9289064be776d04f2d4ff
+--- PASS: TestMA57TouchLifetime (0.04s)
+=== RUN   TestMA57NativePlacementOccupancy
+    ma57_extra_test.go:74: MA57OCCUPANCY components=56, current=29, trial-min=26, trial-max=29, trials=25, projected=937984/937984
+--- PASS: TestMA57NativePlacementOccupancy (0.60s)
+=== RUN   TestMA57InvalidateExact
+    ma57_native_test.go:141: MA57INVALID graphs=60 receipt=f521f1028c10a8abb1c937f973ece40a1c7a15fcc155f2b563a4abf09b57c3d5
+--- PASS: TestMA57InvalidateExact (0.00s)
+=== RUN   TestMA57StateExact
+    ma57_native_test.go:175: MA57STATE moves=1080 receipt=be733010da2b03c75bbb6f611d3c9b3e474df805ae25cfd7a62a3ca532e9383d
+--- PASS: TestMA57StateExact (0.01s)
+=== RUN   TestMA57ProbeExact
+    ma57_native_test.go:201: MA57PROBE sizes=13 receipt=01bb0cd6a9a5dc64c845d7864d03b68374165523c8f0a6cfef5ffd81eec37107
+--- PASS: TestMA57ProbeExact (0.00s)
+=== RUN   TestMA57NativePlan
+=== RUN   TestMA57NativePlan/plain
+    ma57_native_test.go:231: MA57PLAN shape=plain changes=5 warm=56 plan=ac61afd426aa0ef7c4b3e6fc3d99ad2d65bc2609bff8cc1e28e814e0ef0c5a7d
+=== RUN   TestMA57NativePlan/survivor
+    ma57_native_test.go:231: MA57PLAN shape=survivor changes=5 warm=56 plan=41c54975cf952e13b3f6240831d5754a213add4c7fecdb3f3dd7c498208a5a89
+=== RUN   TestMA57NativePlan/placement
+    ma57_native_test.go:231: MA57PLAN shape=placement changes=5 warm=50 plan=e90a373633d40b38042b1a00f1b2ba658a04424e86f0f51e44c88fc67d7a8cec
+--- PASS: TestMA57NativePlan (0.91s)
+    --- PASS: TestMA57NativePlan/plain (0.28s)
+    --- PASS: TestMA57NativePlan/survivor (0.32s)
+    --- PASS: TestMA57NativePlan/placement (0.31s)
+PASS

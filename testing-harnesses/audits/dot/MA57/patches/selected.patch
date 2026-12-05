@@ -1,0 +1,240 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -89623,6 +89623,9 @@
+ 	req                      []int32
+ 	ref                      []int32
+ 	users                    [][]int32
++	invalidationStack        []int32
++	invalidationTags         []uint32
++	invalidationEpoch        uint32
+ 	metaOf                   []int64
+ 	wrOf                     []int64 // writes charged for v: its selection's, while v is required (B8: unrequired streams write nothing)
+ 	bytes                    int64   // components + record files
+@@ -89657,7 +89660,7 @@
+ 	}
+ 	e := newRGEvalLive(g, sel, live)
+ 	if g.pol.SurvivorWeight > 0 && g.survives != nil {
+-		e.surv = newRGEvalLive(g, sel, g.survivorMask())
++		e.surv = newRGEvalState(g, sel, g.survivorMask(), true)
+ 	}
+ 	return e
+ }
+@@ -89674,9 +89677,21 @@
+ // newRGEvalLive is an evaluation whose permanent requirements are the given contents. The survivor
+ // shadow uses it for byte accounting only: it never prices reads.
+ func newRGEvalLive(g *rgGraph, sel []int32, live []bool) *rgEval {
++	return newRGEvalState(g, sel, live, false)
++}
++
++// Byte-only states are updated via setRaw and only their storage accounting is
++// observed. They never walk reads, depths, or the invalidation queue.
++func newRGEvalState(g *rgGraph, sel []int32, live []bool, accountingOnly bool) *rgEval {
+ 	n := len(g.nodes)
+-	e := &rgEval{g: g, sel: make([]int32, n), req: make([]int32, n), ref: slices.Clone(g.ext), users: make([][]int32, n), live: live,
+-		metaOf: make([]int64, n), wrOf: make([]int64, n), rc: make([]float64, n), rcOK: make([]bool, n), wh: make([]float64, n), queued: make([]bool, n), dep: make([]int8, n), depOK: make([]bool, n), tmp: newRGTouch()}
++	e := &rgEval{g: g, sel: make([]int32, n), req: make([]int32, n), ref: slices.Clone(g.ext), live: live,
++		metaOf: make([]int64, n), wrOf: make([]int64, n)}
++	if !accountingOnly {
++		e.users = make([][]int32, n)
++		e.rc, e.wh = make([]float64, n), make([]float64, n)
++		e.rcOK, e.queued, e.depOK = make([]bool, n), make([]bool, n), make([]bool, n)
++		e.dep, e.tmp = make([]int8, n), newRGTouch()
++	}
+ 	for c, r := range e.ref {
+ 		if r > 0 {
+ 			e.bytes += g.cphys[c]
+@@ -89693,8 +89708,11 @@
+ 	for i := range g.nodes {
+ 		e.setRaw(int32(i), sel[i])
+ 	}
+-	for i := range g.nodes {
+-		e.dirty, e.queued[i] = append(e.dirty, int32(i)), true
++	if !accountingOnly {
++		e.dirty = make([]int32, n)
++		for i := range e.dirty {
++			e.dirty[i], e.queued[i] = int32(i), true
++		}
+ 	}
+ 	return e
+ }
+@@ -89782,7 +89800,9 @@
+ 			e.addComps(po, -1)
+ 		}
+ 		for _, b := range po.bases {
+-			e.users[b] = slices.DeleteFunc(e.users[b], func(u int32) bool { return u == v })
++			if e.users != nil {
++				e.users[b] = slices.DeleteFunc(e.users[b], func(u int32) bool { return u == v })
++			}
+ 			if was {
+ 				e.require(b, -1)
+ 			}
+@@ -89795,7 +89815,9 @@
+ 			e.addComps(no, 1)
+ 		}
+ 		for _, b := range no.bases {
+-			e.users[b] = append(e.users[b], v)
++			if e.users != nil {
++				e.users[b] = append(e.users[b], v)
++			}
+ 			if e.req[v] > 0 {
+ 				e.require(b, 1)
+ 			}
+@@ -89819,15 +89841,42 @@
+ }
+ 
+ func (e *rgEval) invalidate(v int32) {
+-	stack := []int32{v}
+-	seen := map[int32]bool{}
++	stack := append(e.invalidationStack[:0], v)
++	var first [16]int32
++	n := 0
++	var epoch uint32
++	if e.invalidationTags != nil {
++		e.invalidationEpoch++
++		if e.invalidationEpoch == 0 {
++			clear(e.invalidationTags)
++			e.invalidationEpoch = 1
++		}
++		epoch = e.invalidationEpoch
++	}
+ 	for len(stack) > 0 {
+ 		x := stack[len(stack)-1]
+ 		stack = stack[:len(stack)-1]
+-		if seen[x] {
+-			continue
++		if epoch == 0 {
++			if slices.Contains(first[:n], x) {
++				continue
++			}
++			if n < len(first) {
++				first[n] = x
++				n++
++			} else {
++				e.invalidationTags = make([]uint32, len(e.sel))
++				e.invalidationEpoch, epoch = 1, 1
++				for _, y := range first {
++					e.invalidationTags[y] = epoch
++				}
++				e.invalidationTags[x] = epoch
++			}
++		} else {
++			if e.invalidationTags[x] == epoch {
++				continue
++			}
++			e.invalidationTags[x] = epoch
+ 		}
+-		seen[x] = true
+ 		if e.rcOK[x] {
+ 			e.rcOK[x] = false
+ 			e.rsum -= e.weight(x) * e.rc[x]
+@@ -89839,6 +89888,11 @@
+ 		e.depOK[x] = false
+ 		stack = append(stack, e.users[x]...)
+ 	}
++	if cap(stack) <= 16384 {
++		e.invalidationStack = stack[:0]
++	} else {
++		e.invalidationStack = nil
++	}
+ }
+ 
+ func (e *rgEval) weight(v int32) float64 {
+@@ -90009,8 +90063,12 @@
+ 				e.wh[v] = c.whole
+ 			}
+ 		} else if c, pk, ok := e.g.readTab(e, v, whole); ok {
+-			// DF24: the same closure was priced by an earlier pass
+-			e.rc[v], e.wh[v] = c.sparse, c.whole
++			// DF24: the same closure was priced by an earlier pass. As on an
++			// in-pass hit, an inactive whole model contributes no whole cost.
++			e.rc[v], e.wh[v] = c.sparse, 0
++			if whole {
++				e.wh[v] = c.whole
++			}
+ 			if key != nil {
+ 				if mm.m == nil || len(mm.m) >= rgReadMemoMax {
+ 					mm.m = make(map[string]rgReadCosts)
+@@ -90313,7 +90371,13 @@
+ 
+ // rgProbes are the read offsets of the sparse model: 8 of 4 KiB, 4 of 64 KiB, spread over the content.
+ func rgProbes(size int64) [][2]int64 {
+-	var out [][2]int64
++	x := rgProbeArray(size)
++	return x[:]
++}
++
++func rgProbeArray(size int64) [12][2]int64 {
++	var out [12][2]int64
++	i := 0
+ 	for _, s := range []struct {
+ 		n   int
+ 		len int64
+@@ -90321,7 +90385,8 @@
+ 		l := min(s.len, size)
+ 		for k := range s.n {
+ 			off := (int64(2*k+1) * (size - l)) / int64(2*s.n)
+-			out = append(out, [2]int64{off, off + l})
++			out[i] = [2]int64{off, off + l}
++			i++
+ 		}
+ 	}
+ 	return out
+@@ -90334,7 +90399,7 @@
+ 		return 0
+ 	}
+ 	var c4, c64 float64
+-	for k, p := range rgProbes(nd.size) {
++	for k, p := range rgProbeArray(nd.size) {
+ 		e.tmp.reset()
+ 		g.touch(e, v, p[0], p[1], e.tmp, 0)
+ 		us, _, _ := g.cost(e.tmp)
+@@ -90355,8 +90420,16 @@
+ 	if !nd.live || nd.size == 0 {
+ 		return 0
+ 	}
+-	t := newRGTouch()
+-	t.whole = true
++	// Small whole reads can reuse the evaluation's sparse scratch. Larger
++	// objects keep the original transient-map lifetime on this path.
++	t := e.tmp
++	reuse := nd.size <= 2<<20 && t.m != nil && t.own != nil && t.replay != nil && t.dicts != nil
++	if reuse {
++		t.reset()
++	} else {
++		t = newRGTouch()
++	}
++	t.whole, t.structuredRange = true, false
+ 	g.touch(e, v, 0, nd.size, t, 0)
+ 	var recs, dec int64
+ 	for c := range t.m {
+@@ -90367,7 +90440,11 @@
+ 			}
+ 		}
+ 	}
+-	return g.model.Fixed + float64(recs)*g.model.WRec + float64(dec)*g.model.WByte + float64(nd.size)*g.model.WCopy*float64(max(e.depth(v), 0)) + *t.replay
++	replay := *t.replay
++	if reuse && (len(t.m) > 256 || len(t.dicts) > 128) {
++		e.tmp = newRGTouch()
++	}
++	return g.model.Fixed + float64(recs)*g.model.WRec + float64(dec)*g.model.WByte + float64(nd.size)*g.model.WCopy*float64(max(e.depth(v), 0)) + replay
+ }
+ 
+ // rgReadStats is the modeled physical work of a read.
+@@ -93065,7 +93142,7 @@
+ 	if g.survives != nil {
+ 		mask, sv := g.survivorMask(), e.surv
+ 		if sv == nil {
+-			sv = newRGEvalLive(g, e.sel, mask)
++			sv = newRGEvalState(g, e.sel, mask, true)
+ 		}
+ 		st.SurvivorBytes = sv.bytes
+ 		for v, r := range sv.req {
+@@ -93108,7 +93185,7 @@
+ 		}
+ 		live++
+ 		st.MeanDepth += float64(d)
+-		ps := rgProbes(nd.size)
++		ps := rgProbeArray(nd.size)
+ 		var c4, c64, r4, d4 float64
+ 		for k, p := range ps {
+ 			rs := g.readStats(e, v, p[0], p[1])
