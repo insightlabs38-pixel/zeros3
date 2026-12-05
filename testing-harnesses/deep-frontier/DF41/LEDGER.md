@@ -39,3 +39,13 @@
   1655 objects, 367 MB, no version skipped; trace 1686 ops (20 prunes). `scripts/validate.sh fast` then failed on
   the source map (43 line numbers shifted by the insertions) and gofmt of two research copies. The fix touches
   comments only: candidate engine `7b75af0f...`, identical code. The A/B runs this final identity; no rule changed.
+
+## Qualification
+- root-qualify run 1 (`raw/qual-run1/`, engine 7b75af0f): 2233 selected, 1984 pass, 248 policy skip, **1 fail**:
+  `TestFB01SharedOpenDuringWrites` ("compact PUT lacks its required format markers"). Pre-existing DF40 defect:
+  DF40's engine fails it 15/200 under load, 0/40 alone; the candidate 1/40 alone. A read-only open loads FORMAT.json,
+  the live owner raises the compact feature durably and writes its first compact frame, and the reader then meets
+  that frame. Fixed here (directly affects this batch's mandatory gate; no Dot overlap found):
+  `refreshSharedFormat` re-reads FORMAT.json once for a read-only open (same store ID, supported by this build, never
+  for an owner); `hookOpenAfterFormat` makes `TestDF41SharedOpenAfterFormatRaise` deterministic (fails without the fix
+  with DF40's exact error). Fixed engine: 0/200 alone.

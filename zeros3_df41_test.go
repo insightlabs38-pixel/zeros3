@@ -246,3 +246,44 @@ func TestDF41PruneNotes(t *testing.T) {
 	r.pass(t.Context())
 	df41ReadAll(t, s, "p/obj", vs[2])
 }
+
+// TestDF41SharedOpenAfterFormatRaise: a read-only open loads FORMAT.json, then the live owner raises the
+// compact-journal feature and writes its first compact frame before the reader replays the journal. The
+// reader must adopt the raised format (same store, supported) and serve the acknowledged object; before
+// DF41 it failed with "compact PUT lacks its required format markers" (TestFB01SharedOpenDuringWrites,
+// 15 of 200 runs under load on the DF40 engine).
+func TestDF41SharedOpenAfterFormatRaise(t *testing.T) {
+	dir := t.TempDir()
+	w, err := OpenStore(dir)
+	mustOK(t, err)
+	defer w.Close()
+	mustOK(t, w.CreateBucket("b"))
+	if f, err := readStoreFormat(dir); err != nil || f.compactPutAllowed() {
+		t.Fatalf("precondition: a fresh store must not allow compact frames yet (%v)", err)
+	}
+	fired := false
+	testHook = func(p string) {
+		if p == hookOpenAfterFormat && !fired {
+			fired = true
+			if _, err := w.PutObject("b", "k", []byte("acknowledged"), "text/plain", nil); err != nil {
+				t.Error(err)
+			}
+		}
+	}
+	defer func() { testHook = nil }()
+	r, err := OpenStoreShared(dir)
+	testHook = nil
+	if !fired {
+		t.Fatal("hook did not fire")
+	}
+	if f, ferr := readStoreFormat(dir); ferr != nil || !f.compactPutAllowed() {
+		t.Fatalf("the owner's PUT did not raise the compact feature (%v)", ferr)
+	}
+	mustOK(t, err)
+	defer r.Close()
+	_, got, err := r.GetObject("b", "k")
+	mustOK(t, err)
+	if string(got) != "acknowledged" {
+		t.Fatalf("got %q", got)
+	}
+}

@@ -90,60 +90,60 @@ import (
 //   Lines    Subsystem
 //   -----    ---------
 //        1    Package overview, imports, constants, and shared utilities
-//      601    Content-defined chunking (CDC)
-//      788    Content-addressed chunk storage (CAS)
-//     2670    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    10354    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    12566    Small-object segments (inline manifests, store level 11)
-//    13941    Manifests (immutable, JSON)
-//    14964    Visibility journal (append-only, checksummed)
-//    17141    Store: format, namespace, and object CRUD
-//    17891    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    20547    Sealed journal history: segments, descriptor, logical reader, seal and unseal (DF40)
-//    23850    Version history/restore, history pruning, ListObjectsV2
-//    24466    SigV4 authentication (header and presigned-URL)
-//    25537    Request payload checksums and S3-shaped XML error/response types
-//    26000    HTTP routing and S3 operation handlers
-//    26704    Conditional operations (PUT/GET/HEAD preconditions)
-//    27871    CopyObject
-//    28173    Multipart upload
-//    29629    Stats and reachability scanning
-//    31297    Verify
-//    31513    Store locking and safe offline GC
-//    31841    Offline compaction (`zeros3 compact`)
-//    33377    Pack reclamation and repacking (`zeros3 repack`)
-//    34373    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    34833    Online maintenance: epochs, pins, live GC and repack (B4)
-//    37472    Optimization scheduling: dirty families, bounded slices (DF27)
-//    37968    Physical tiers: status and pack movement (`zeros3 tier`)
-//    38481    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    39656    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    42847    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    45223    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    46134    Delta sync client, credentials, and parallel transfer
-//    49386    Bulk logical-chunk transport (v2)
-//    50298    Recursive directory sync
-//    50603    Remote replication (`zeros3 replicate`)
-//    51714    Peer-assisted corruption repair (`zeros3 repair`)
-//    52416    Namespace (prefix/bucket) replication
-//    54446    Copy-on-write namespace fork (`zeros3 fork`)
-//    54654    Snapshots and restore
-//    56146    Structural diff and inspect (introspection)
-//    58623    Portable snapshot bundles (`zeros3 bundle`)
-//    59864    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    60736    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    79986    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    90738    Global representation-graph optimization: closure cost, search, transitions (B6)
-//    97184    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//    97959    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//    99091    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   100267    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   101211    Verified decoded-window cache (B9)
-//   103497    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   104787    Windowed and estimated similarity deltas (extracted dcore)
-//   106848    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   114958    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   121230    CLI dispatch, HTTP server/startup, and main
+//      603    Content-defined chunking (CDC)
+//      790    Content-addressed chunk storage (CAS)
+//     2672    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    10356    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    12568    Small-object segments (inline manifests, store level 11)
+//    13943    Manifests (immutable, JSON)
+//    14966    Visibility journal (append-only, checksummed)
+//    17143    Store: format, namespace, and object CRUD
+//    17896    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    20552    Sealed journal history: segments, descriptor, logical reader, seal and unseal (DF40)
+//    23855    Version history/restore, history pruning, ListObjectsV2
+//    24471    SigV4 authentication (header and presigned-URL)
+//    25542    Request payload checksums and S3-shaped XML error/response types
+//    26005    HTTP routing and S3 operation handlers
+//    26709    Conditional operations (PUT/GET/HEAD preconditions)
+//    27876    CopyObject
+//    28178    Multipart upload
+//    29634    Stats and reachability scanning
+//    31302    Verify
+//    31518    Store locking and safe offline GC
+//    31846    Offline compaction (`zeros3 compact`)
+//    33407    Pack reclamation and repacking (`zeros3 repack`)
+//    34403    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    34863    Online maintenance: epochs, pins, live GC and repack (B4)
+//    37502    Optimization scheduling: dirty families, bounded slices (DF27)
+//    37998    Physical tiers: status and pack movement (`zeros3 tier`)
+//    38511    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    39686    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    42877    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    45253    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    46164    Delta sync client, credentials, and parallel transfer
+//    49416    Bulk logical-chunk transport (v2)
+//    50328    Recursive directory sync
+//    50633    Remote replication (`zeros3 replicate`)
+//    51744    Peer-assisted corruption repair (`zeros3 repair`)
+//    52446    Namespace (prefix/bucket) replication
+//    54476    Copy-on-write namespace fork (`zeros3 fork`)
+//    54684    Snapshots and restore
+//    56176    Structural diff and inspect (introspection)
+//    58653    Portable snapshot bundles (`zeros3 bundle`)
+//    59894    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    60766    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    80016    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    90768    Global representation-graph optimization: closure cost, search, transitions (B6)
+//    97214    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//    97989    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//    99121    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   100297    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   101241    Verified decoded-window cache (B9)
+//   103527    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   104817    Windowed and estimated similarity deltas (extracted dcore)
+//   106878    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   114988    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   121260    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -498,6 +498,8 @@ func fireTestHook(point string) {
 		testHook(point)
 	}
 }
+
+const hookOpenAfterFormat = "open-after-format" // DF41: between an open's FORMAT.json read and its journal replay
 
 const (
 	hookBeforeChunkWrite     = "before-chunk-write"
@@ -17374,6 +17376,7 @@ type Store struct {
 	openedAt   time.Time // a maintainer is the only writer: older staging files are orphans
 	retire     retireSet
 	writerLock *storeLock
+	sharedOpen bool // a read-only open beside a possibly live owner (set before replay)
 	readerLock *storeLock
 	maintRun   *maintRunner
 	optQ       atomic.Pointer[optSched] // DF27: commits mark optimizer families dirty (section 13d4)
@@ -17581,6 +17584,7 @@ func openStoreLocked(root string, ownSegments, useCheckpoint, locatorCache, loca
 	if err != nil {
 		return nil, err
 	}
+	fireTestHook(hookOpenAfterFormat)
 
 	journalPath := filepath.Join(root, "journal", "visibility.log")
 	s := &Store{
@@ -17594,6 +17598,7 @@ func openStoreLocked(root string, ownSegments, useCheckpoint, locatorCache, loca
 	s.space.floor = -1
 	s.ns.init()
 	s.ns.auto, s.ns.publish = ownSegments, useCheckpoint
+	s.sharedOpen = !ownSegments
 	s.ns.startBulk()
 	// Replay builds the namespace: nearly everything it allocates stays live, so
 	// collecting often only rescans a growing heap. Collect less often while the
@@ -22841,7 +22846,7 @@ func (s *Store) applyRecord(rec journalRecord) error {
 		var sum [32]byte
 		var err error
 		if bytes.HasPrefix(rec.payload, []byte(journalBinPut)) {
-			if !s.formatSnapshot().compactPutAllowed() {
+			if !s.formatSnapshot().compactPutAllowed() && !s.refreshSharedFormat() {
 				return fmt.Errorf("seq %d: compact PUT lacks its required format markers", rec.seq)
 			}
 			sum, err = decodeJournalBinPut(rec.payload, &p)
@@ -32249,6 +32254,31 @@ func (s *Store) smallPackPays(opt compactOptions, entries []compactCandidate) bo
 // formatSnapshot returns a copy of the store format record. The level is raised
 // while the store is serving (first pack, first segment, first representation),
 // so concurrent readers must not read s.format directly.
+// refreshSharedFormat rereads FORMAT.json for a read-only open. A live owner raises a feature durably before
+// the first frame that needs it, so a reader that loaded the format before the raise can meet that frame in
+// the journal it reads after (DF41, TestFB01SharedOpenDuringWrites). The newer format is adopted only for the
+// same store and only when this build supports all of it; an owner open never rereads.
+func (s *Store) refreshSharedFormat() bool {
+	if !s.sharedOpen {
+		return false
+	}
+	path := filepath.Join(s.root, "FORMAT.json")
+	if _, err := os.Stat(path); err != nil {
+		return false
+	}
+	f, err := loadOrInitFormat(s.root, path)
+	if err != nil {
+		return false
+	}
+	s.formatMu.Lock()
+	defer s.formatMu.Unlock()
+	if f.StoreID != s.format.StoreID || f.StoreFormatVersion < s.format.StoreFormatVersion {
+		return false
+	}
+	s.format = f
+	return true
+}
+
 func (s *Store) formatSnapshot() storeFormat {
 	s.formatMu.Lock()
 	defer s.formatMu.Unlock()
