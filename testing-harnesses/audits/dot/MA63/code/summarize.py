@@ -3,11 +3,12 @@ from pathlib import Path
 lane = sys.argv[1]
 variants={
  "scan":["scan"],
+ "reader":["reader"],
  "scan-deep":["scan","scan-bulk","scan-batch"],
  "cache":["writer","buffer","encode-both","reserve"],
  "memo":["memo-exe","memo-meta","memo-both"],
 }[lane]
-rx=re.compile(r"BenchmarkMA63(?:Scan|CacheWrite|Memo)/(\S+)\s+\d+\s+([\d.]+) ns/op(?:\s+([\d.]+) binary_B)?\s+(\d+) B/op\s+(\d+) allocs/op")
+rx=re.compile(r"BenchmarkMA63(?:Scan|CacheWrite|CacheRead|Memo)/(\S+)\s+\d+\s+([\d.]+) ns/op(?:\s+([\d.]+) binary_B)?\s+(\d+) B/op\s+(\d+) allocs/op")
 all={}
 for i in range(1,5):
     for v in ["stock",*variants]:

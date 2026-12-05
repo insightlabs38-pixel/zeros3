@@ -1,0 +1,13 @@
+=== RUN   TestMA63NativeCacheReceipt
+    ma63_native_test.go:54: MA63NATIVE applied=20 plan=61c74703c40f44ddc1d53a94525c51b1c7cdc4198ea49d874a4a832cae689b06 records=38743496f045d213606975f29b797ee28a3372acaabd552c4120950934c6a337 writes=177 skips=0 cache_bytes=1073152 files=177
+--- PASS: TestMA63NativeCacheReceipt (11.60s)
+=== RUN   TestDF24IncrementalLifecycle
+    zeros3_df24_test.go:535: initial: 5 changes, encodes 54 vs 54, reuse {FeatureHits:0 FeatureMisses:10 ShortlistHits:0 ShortlistMisses:8 EstimateHits:0 EstimateMisses:4 OptionHits:0 OptionMisses:18 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:0 ReadMisses:18 Corrupt:0 Written:39 WrittenBytes:233867 Evicted:0 Skipped:0 Bytes:360448 Files:39}
+    zeros3_df24_test.go:536: unchanged: 0 changes, encodes 54 vs 0, reuse {FeatureHits:2 FeatureMisses:8 ShortlistHits:8 ShortlistMisses:0 EstimateHits:0 EstimateMisses:0 OptionHits:18 OptionMisses:0 LayoutHits:0 LayoutMisses:5 SettledHits:0 ReadHits:10 ReadMisses:8 Corrupt:0 Written:17 WrittenBytes:208086 Evicted:0 Skipped:0 Bytes:393216 Files:47}
+    zeros3_df24_test.go:537: new version: 1 changes, encodes 81 vs 27, reuse {FeatureHits:10 FeatureMisses:1 ShortlistHits:4 ShortlistMisses:5 EstimateHits:4 EstimateMisses:2 OptionHits:18 OptionMisses:9 LayoutHits:5 LayoutMisses:0 SettledHits:2 ReadHits:18 ReadMisses:2 Corrupt:0 Written:17 WrittenBytes:37992 Evicted:5 Skipped:0 Bytes:466944 Files:58}
+    zeros3_df24_test.go:538: new family: 1 changes, encodes 87 vs 6, reuse {FeatureHits:10 FeatureMisses:3 ShortlistHits:9 ShortlistMisses:2 EstimateHits:0 EstimateMisses:0 OptionHits:27 OptionMisses:2 LayoutHits:5 LayoutMisses:1 SettledHits:2 ReadHits:19 ReadMisses:4 Corrupt:0 Written:10 WrittenBytes:58774 Evicted:0 Skipped:0 Bytes:524288 Files:66}
+    zeros3_df24_test.go:542: delete: 0 changes, encodes 87 vs 0, reuse {FeatureHits:11 FeatureMisses:2 ShortlistHits:11 ShortlistMisses:0 EstimateHits:0 EstimateMisses:0 OptionHits:29 OptionMisses:0 LayoutHits:6 LayoutMisses:1 SettledHits:3 ReadHits:22 ReadMisses:2 Corrupt:0 Written:5 WrittenBytes:26290 Evicted:0 Skipped:0 Bytes:532480 Files:68}
+    zeros3_df24_test.go:543: overwrite: 1 changes, encodes 102 vs 15, reuse {FeatureHits:13 FeatureMisses:1 ShortlistHits:9 ShortlistMisses:3 EstimateHits:0 EstimateMisses:2 OptionHits:29 OptionMisses:5 LayoutHits:7 LayoutMisses:0 SettledHits:3 ReadHits:24 ReadMisses:2 Corrupt:0 Written:11 WrittenBytes:26026 Evicted:3 Skipped:0 Bytes:581632 Files:75}
+--- PASS: TestDF24IncrementalLifecycle (41.36s)
+PASS
+ok  	zeros3	54.013s

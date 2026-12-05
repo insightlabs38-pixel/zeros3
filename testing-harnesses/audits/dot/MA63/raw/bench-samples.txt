@@ -1,0 +1,588 @@
+
+--- bench-cache-buffer-1.txt ---
+BenchmarkMA63CacheWrite/64         	    1122	     96881 ns/op	  815658 B/op	      35 allocs/op
+BenchmarkMA63CacheWrite/4096       	    1012	    110820 ns/op	  815759 B/op	      35 allocs/op
+BenchmarkMA63CacheWrite/65536      	     826	    125435 ns/op	  816395 B/op	      36 allocs/op
+BenchmarkMA63CacheWrite/1048576    	     318	    336409 ns/op	  824752 B/op	      39 allocs/op
+PASS
+
+--- bench-cache-buffer-2.txt ---
+BenchmarkMA63CacheWrite/64         	    1118	     89643 ns/op	  815658 B/op	      35 allocs/op
+BenchmarkMA63CacheWrite/4096       	    1003	    110663 ns/op	  815759 B/op	      35 allocs/op
+BenchmarkMA63CacheWrite/65536      	     836	    144294 ns/op	  816395 B/op	      36 allocs/op
+BenchmarkMA63CacheWrite/1048576    	     266	    378116 ns/op	  824754 B/op	      39 allocs/op
+PASS
+
+--- bench-cache-buffer-3.txt ---
+BenchmarkMA63CacheWrite/64         	    1208	     88004 ns/op	  815658 B/op	      35 allocs/op
+BenchmarkMA63CacheWrite/4096       	    1084	     95842 ns/op	  815758 B/op	      35 allocs/op
+BenchmarkMA63CacheWrite/65536      	     772	    122456 ns/op	  816395 B/op	      36 allocs/op
+BenchmarkMA63CacheWrite/1048576    	     318	    336153 ns/op	  824752 B/op	      39 allocs/op
+PASS
+
+--- bench-cache-buffer-4.txt ---
+BenchmarkMA63CacheWrite/64         	    1107	     98607 ns/op	  815658 B/op	      35 allocs/op
+BenchmarkMA63CacheWrite/4096       	     864	    109499 ns/op	  815760 B/op	      35 allocs/op
+BenchmarkMA63CacheWrite/65536      	     254	   1727189 ns/op	  816425 B/op	      36 allocs/op
+BenchmarkMA63CacheWrite/1048576    	     260	    371813 ns/op	  824754 B/op	      39 allocs/op
+PASS
+
+--- bench-cache-encode-both-1.txt ---
+BenchmarkMA63CacheWrite/64         	    6571	     16248 ns/op	    2084 B/op	      22 allocs/op
+BenchmarkMA63CacheWrite/4096       	    4662	     23081 ns/op	    2057 B/op	      22 allocs/op
+BenchmarkMA63CacheWrite/65536      	    2353	     43726 ns/op	    2699 B/op	      23 allocs/op
+BenchmarkMA63CacheWrite/1048576    	     385	    243481 ns/op	   11039 B/op	      26 allocs/op
+PASS
+
+--- bench-cache-encode-both-2.txt ---
+BenchmarkMA63CacheWrite/64         	    7344	     14736 ns/op	    2070 B/op	      22 allocs/op
+BenchmarkMA63CacheWrite/4096       	    4862	     22934 ns/op	    2058 B/op	      22 allocs/op
+BenchmarkMA63CacheWrite/65536      	    2677	     43698 ns/op	    2696 B/op	      23 allocs/op
+BenchmarkMA63CacheWrite/1048576    	     453	    241133 ns/op	   11054 B/op	      26 allocs/op
+PASS
+
+--- bench-cache-encode-both-3.txt ---
+BenchmarkMA63CacheWrite/64         	    7573	     14240 ns/op	    2067 B/op	      22 allocs/op
+BenchmarkMA63CacheWrite/4096       	    4432	     23031 ns/op	    2057 B/op	      22 allocs/op
+BenchmarkMA63CacheWrite/65536      	    2588	    119396 ns/op	    2696 B/op	      23 allocs/op
+BenchmarkMA63CacheWrite/1048576    	     283	    370383 ns/op	   11057 B/op	      26 allocs/op
+PASS
+
+--- bench-cache-encode-both-4.txt ---
+BenchmarkMA63CacheWrite/64         	    7804	     14653 ns/op	    2064 B/op	      22 allocs/op
+BenchmarkMA63CacheWrite/4096       	    4972	     23185 ns/op	    2057 B/op	      22 allocs/op
+BenchmarkMA63CacheWrite/65536      	    2720	     41435 ns/op	    2698 B/op	      23 allocs/op
+BenchmarkMA63CacheWrite/1048576    	     454	    230841 ns/op	   11054 B/op	      26 allocs/op
+PASS
+
+--- bench-cache-reserve-1.txt ---
+BenchmarkMA63CacheWrite/64         	     950	     97879 ns/op	  815532 B/op	      33 allocs/op
+BenchmarkMA63CacheWrite/4096       	    1101	    106532 ns/op	  815616 B/op	      32 allocs/op
+BenchmarkMA63CacheWrite/65536      	     886	    121908 ns/op	  816461 B/op	      33 allocs/op
+BenchmarkMA63CacheWrite/1048576    	     202	    452446 ns/op	  836238 B/op	      37 allocs/op
+PASS
+
+--- bench-cache-reserve-2.txt ---
+BenchmarkMA63CacheWrite/64         	    1070	     97585 ns/op	  815532 B/op	      33 allocs/op
+BenchmarkMA63CacheWrite/4096       	    1165	    358310 ns/op	  815620 B/op	      32 allocs/op
+BenchmarkMA63CacheWrite/65536      	     956	    117449 ns/op	  816460 B/op	      33 allocs/op
+BenchmarkMA63CacheWrite/1048576    	     278	    370926 ns/op	  836248 B/op	      37 allocs/op
+PASS
+
+--- bench-cache-reserve-3.txt ---
+BenchmarkMA63CacheWrite/64         	    1136	     89616 ns/op	  815531 B/op	      33 allocs/op
+BenchmarkMA63CacheWrite/4096       	     992	     92115 ns/op	  815617 B/op	      32 allocs/op
+BenchmarkMA63CacheWrite/65536      	     997	    116243 ns/op	  816460 B/op	      33 allocs/op
+BenchmarkMA63CacheWrite/1048576    	     314	    330342 ns/op	  836246 B/op	      37 allocs/op
+PASS
+
+--- bench-cache-reserve-4.txt ---
+BenchmarkMA63CacheWrite/64         	    1023	    101484 ns/op	  815532 B/op	      33 allocs/op
+BenchmarkMA63CacheWrite/4096       	     982	    104092 ns/op	  815617 B/op	      32 allocs/op
+BenchmarkMA63CacheWrite/65536      	     939	    121925 ns/op	  816460 B/op	      33 allocs/op
+BenchmarkMA63CacheWrite/1048576    	     331	    321617 ns/op	  836229 B/op	      37 allocs/op
+PASS
+
+--- bench-cache-stock-1.txt ---
+BenchmarkMA63CacheWrite/64         	    1131	     94989 ns/op	  815786 B/op	      36 allocs/op
+BenchmarkMA63CacheWrite/4096       	    1141	     95718 ns/op	  815870 B/op	      35 allocs/op
+BenchmarkMA63CacheWrite/65536      	     847	    126198 ns/op	  816715 B/op	      36 allocs/op
+BenchmarkMA63CacheWrite/1048576    	     302	    370485 ns/op	  836497 B/op	      40 allocs/op
+PASS
+
+--- bench-cache-stock-2.txt ---
+BenchmarkMA63CacheWrite/64         	    1174	     95754 ns/op	  815786 B/op	      36 allocs/op
+BenchmarkMA63CacheWrite/4096       	    1050	    101709 ns/op	  815871 B/op	      35 allocs/op
+BenchmarkMA63CacheWrite/65536      	     901	    128038 ns/op	  816715 B/op	      36 allocs/op
+BenchmarkMA63CacheWrite/1048576    	     100	   1273219 ns/op	  836516 B/op	      40 allocs/op
+PASS
+
+--- bench-cache-stock-3.txt ---
+BenchmarkMA63CacheWrite/64         	     942	    102272 ns/op	  815787 B/op	      36 allocs/op
+BenchmarkMA63CacheWrite/4096       	     895	    131232 ns/op	  815872 B/op	      35 allocs/op
+BenchmarkMA63CacheWrite/65536      	     855	    115528 ns/op	  816715 B/op	      36 allocs/op
+BenchmarkMA63CacheWrite/1048576    	     294	    346352 ns/op	  836516 B/op	      40 allocs/op
+PASS
+
+--- bench-cache-stock-4.txt ---
+BenchmarkMA63CacheWrite/64         	    1206	     88596 ns/op	  815786 B/op	      36 allocs/op
+BenchmarkMA63CacheWrite/4096       	    1034	     95660 ns/op	  815871 B/op	      35 allocs/op
+BenchmarkMA63CacheWrite/65536      	     942	    110472 ns/op	  816714 B/op	      36 allocs/op
+BenchmarkMA63CacheWrite/1048576    	     338	    316798 ns/op	  836496 B/op	      40 allocs/op
+PASS
+
+--- bench-cache-writer-1.txt ---
+BenchmarkMA63CacheWrite/64         	    6819	     15978 ns/op	    2207 B/op	      23 allocs/op
+BenchmarkMA63CacheWrite/4096       	    4896	     22508 ns/op	    2169 B/op	      22 allocs/op
+BenchmarkMA63CacheWrite/65536      	    2610	     42652 ns/op	    3019 B/op	      23 allocs/op
+BenchmarkMA63CacheWrite/1048576    	     422	    791472 ns/op	   22798 B/op	      27 allocs/op
+PASS
+
+--- bench-cache-writer-2.txt ---
+BenchmarkMA63CacheWrite/64         	    5340	     18161 ns/op	    2240 B/op	      23 allocs/op
+BenchmarkMA63CacheWrite/4096       	    5067	     23942 ns/op	    2169 B/op	      22 allocs/op
+BenchmarkMA63CacheWrite/65536      	    2406	     41885 ns/op	    3017 B/op	      23 allocs/op
+BenchmarkMA63CacheWrite/1048576    	     429	    246949 ns/op	   22798 B/op	      27 allocs/op
+PASS
+
+--- bench-cache-writer-3.txt ---
+BenchmarkMA63CacheWrite/64         	    6742	     15199 ns/op	    2208 B/op	      23 allocs/op
+BenchmarkMA63CacheWrite/4096       	    5053	     23604 ns/op	    2170 B/op	      22 allocs/op
+BenchmarkMA63CacheWrite/65536      	    2397	     41821 ns/op	    3016 B/op	      23 allocs/op
+BenchmarkMA63CacheWrite/1048576    	     418	    241709 ns/op	   22782 B/op	      27 allocs/op
+PASS
+
+--- bench-cache-writer-4.txt ---
+BenchmarkMA63CacheWrite/64         	    5899	     16605 ns/op	    2226 B/op	      23 allocs/op
+BenchmarkMA63CacheWrite/4096       	    5044	     21719 ns/op	    2169 B/op	      22 allocs/op
+BenchmarkMA63CacheWrite/65536      	    2668	     41961 ns/op	    3016 B/op	      23 allocs/op
+BenchmarkMA63CacheWrite/1048576    	     433	    244259 ns/op	   22766 B/op	      27 allocs/op
+PASS
+
+--- bench-memo-memo-both-1.txt ---
+BenchmarkMA63Memo/0         	   18658	      5896 ns/op	    2025 B/op	      12 allocs/op
+BenchmarkMA63Memo/128       	     478	    213657 ns/op	   73407 B/op	    1052 allocs/op
+BenchmarkMA63Memo/4096      	      12	   8201715 ns/op	 2373021 B/op	   32807 allocs/op
+PASS
+
+--- bench-memo-memo-both-2.txt ---
+BenchmarkMA63Memo/0         	    1840	     58794 ns/op	    2025 B/op	      12 allocs/op
+BenchmarkMA63Memo/128       	     420	    229784 ns/op	   73406 B/op	    1052 allocs/op
+BenchmarkMA63Memo/4096      	      12	   8075269 ns/op	 2372556 B/op	   32806 allocs/op
+PASS
+
+--- bench-memo-memo-both-3.txt ---
+BenchmarkMA63Memo/0         	   19508	      5652 ns/op	    2025 B/op	      12 allocs/op
+BenchmarkMA63Memo/128       	     516	    212731 ns/op	   73417 B/op	    1052 allocs/op
+BenchmarkMA63Memo/4096      	       1	 156261112 ns/op	 2372432 B/op	   32805 allocs/op
+PASS
+
+--- bench-memo-memo-both-4.txt ---
+BenchmarkMA63Memo/0         	   19501	      5540 ns/op	    2025 B/op	      12 allocs/op
+BenchmarkMA63Memo/128       	     538	    203746 ns/op	   73407 B/op	    1052 allocs/op
+BenchmarkMA63Memo/4096      	      12	   8260772 ns/op	 2372540 B/op	   32806 allocs/op
+PASS
+
+--- bench-memo-memo-exe-1.txt ---
+BenchmarkMA63Memo/0         	   17514	      6061 ns/op	    2025 B/op	      12 allocs/op
+BenchmarkMA63Memo/128       	     222	    859657 ns/op	  123596 B/op	    3996 allocs/op
+BenchmarkMA63Memo/4096      	       6	  17355648 ns/op	 3978342 B/op	  127017 allocs/op
+PASS
+
+--- bench-memo-memo-exe-2.txt ---
+BenchmarkMA63Memo/0         	   18426	      5871 ns/op	    2025 B/op	      12 allocs/op
+BenchmarkMA63Memo/128       	     230	    469179 ns/op	  123596 B/op	    3996 allocs/op
+BenchmarkMA63Memo/4096      	       6	  17892970 ns/op	 3979666 B/op	  127016 allocs/op
+PASS
+
+--- bench-memo-memo-exe-3.txt ---
+BenchmarkMA63Memo/0         	   19364	      5647 ns/op	    2025 B/op	      12 allocs/op
+BenchmarkMA63Memo/128       	     198	    503750 ns/op	  123595 B/op	    3996 allocs/op
+BenchmarkMA63Memo/4096      	       6	  17455231 ns/op	 3980620 B/op	  127018 allocs/op
+PASS
+
+--- bench-memo-memo-exe-4.txt ---
+BenchmarkMA63Memo/0         	   18711	      5761 ns/op	    2025 B/op	      12 allocs/op
+BenchmarkMA63Memo/128       	     241	   1092859 ns/op	  123595 B/op	    3996 allocs/op
+BenchmarkMA63Memo/4096      	       6	  17388434 ns/op	 3982381 B/op	  127017 allocs/op
+PASS
+
+--- bench-memo-memo-meta-1.txt ---
+BenchmarkMA63Memo/0         	      10	   9553927 ns/op	   35200 B/op	      19 allocs/op
+BenchmarkMA63Memo/128       	       9	  11310175 ns/op	  106576 B/op	    1059 allocs/op
+BenchmarkMA63Memo/4096      	       5	  19314986 ns/op	 2405744 B/op	   32814 allocs/op
+PASS
+
+--- bench-memo-memo-meta-2.txt ---
+BenchmarkMA63Memo/0         	      10	   9037879 ns/op	   35200 B/op	      19 allocs/op
+BenchmarkMA63Memo/128       	      12	   9238652 ns/op	  106580 B/op	    1059 allocs/op
+BenchmarkMA63Memo/4096      	       5	  20628488 ns/op	 2405747 B/op	   32814 allocs/op
+PASS
+
+--- bench-memo-memo-meta-3.txt ---
+BenchmarkMA63Memo/0         	      12	   8418004 ns/op	   35201 B/op	      19 allocs/op
+BenchmarkMA63Memo/128       	      12	   8996056 ns/op	  107044 B/op	    1059 allocs/op
+BenchmarkMA63Memo/4096      	       5	  20923626 ns/op	 2405728 B/op	   32814 allocs/op
+PASS
+
+--- bench-memo-memo-meta-4.txt ---
+BenchmarkMA63Memo/0         	      12	   8802459 ns/op	   35200 B/op	      19 allocs/op
+BenchmarkMA63Memo/128       	      10	   9693972 ns/op	  106576 B/op	    1059 allocs/op
+BenchmarkMA63Memo/4096      	       5	  19092114 ns/op	 2405744 B/op	   32814 allocs/op
+PASS
+
+--- bench-memo-stock-1.txt ---
+BenchmarkMA63Memo/0         	       9	  10028156 ns/op	   35200 B/op	      19 allocs/op
+BenchmarkMA63Memo/128       	      10	   9635791 ns/op	  156760 B/op	    4003 allocs/op
+BenchmarkMA63Memo/4096      	       4	  28183322 ns/op	 4015518 B/op	  127023 allocs/op
+PASS
+
+--- bench-memo-stock-2.txt ---
+BenchmarkMA63Memo/0         	      10	   9569971 ns/op	   35200 B/op	      19 allocs/op
+BenchmarkMA63Memo/128       	      10	   9261046 ns/op	  156760 B/op	    4003 allocs/op
+BenchmarkMA63Memo/4096      	       4	  27073480 ns/op	 4015530 B/op	  127023 allocs/op
+PASS
+
+--- bench-memo-stock-3.txt ---
+BenchmarkMA63Memo/0         	      12	   8610323 ns/op	   35200 B/op	      19 allocs/op
+BenchmarkMA63Memo/128       	      12	   8809336 ns/op	  156760 B/op	    4003 allocs/op
+BenchmarkMA63Memo/4096      	       4	  26939140 ns/op	 4014928 B/op	  127025 allocs/op
+PASS
+
+--- bench-memo-stock-4.txt ---
+BenchmarkMA63Memo/0         	      12	   8779790 ns/op	   35200 B/op	      19 allocs/op
+BenchmarkMA63Memo/128       	      10	   9636768 ns/op	  156744 B/op	    4003 allocs/op
+BenchmarkMA63Memo/4096      	       4	  28216815 ns/op	 4014894 B/op	  127025 allocs/op
+PASS
+
+--- bench-reader-reader-1.txt ---
+BenchmarkMA63CacheRead/compressible/64         	   14496	      6933 ns/op	    1976 B/op	      13 allocs/op
+BenchmarkMA63CacheRead/mixed/64                	   18746	      5813 ns/op	    1928 B/op	      13 allocs/op
+BenchmarkMA63CacheRead/compressible/4096       	   10000	     11089 ns/op	   11832 B/op	      21 allocs/op
+BenchmarkMA63CacheRead/mixed/4096              	    4590	     26773 ns/op	   16456 B/op	      31 allocs/op
+BenchmarkMA63CacheRead/compressible/65536      	    2854	     35835 ns/op	  139576 B/op	      28 allocs/op
+BenchmarkMA63CacheRead/mixed/65536             	     380	    274363 ns/op	  228064 B/op	      44 allocs/op
+BenchmarkMA63CacheRead/compressible/1048576    	     231	    478073 ns/op	 2234232 B/op	      41 allocs/op
+BenchmarkMA63CacheRead/mixed/1048576           	     193	    529805 ns/op	 3301817 B/op	      57 allocs/op
+PASS
+
+--- bench-reader-reader-2.txt ---
+BenchmarkMA63CacheRead/compressible/64         	   12670	      8393 ns/op	    1976 B/op	      13 allocs/op
+BenchmarkMA63CacheRead/mixed/64                	   15439	      6756 ns/op	    1928 B/op	      13 allocs/op
+BenchmarkMA63CacheRead/compressible/4096       	   10000	     15140 ns/op	   11832 B/op	      21 allocs/op
+BenchmarkMA63CacheRead/mixed/4096              	    3982	     35064 ns/op	   16424 B/op	      32 allocs/op
+BenchmarkMA63CacheRead/compressible/65536      	    2598	     38895 ns/op	  139576 B/op	      28 allocs/op
+BenchmarkMA63CacheRead/mixed/65536             	     465	    235900 ns/op	  228064 B/op	      44 allocs/op
+BenchmarkMA63CacheRead/compressible/1048576    	     256	    424538 ns/op	 2234232 B/op	      41 allocs/op
+BenchmarkMA63CacheRead/mixed/1048576           	     100	   1635182 ns/op	 3301818 B/op	      57 allocs/op
+PASS
+
+--- bench-reader-reader-3.txt ---
+BenchmarkMA63CacheRead/compressible/64         	   14762	      7062 ns/op	    1976 B/op	      13 allocs/op
+BenchmarkMA63CacheRead/mixed/64                	   16905	      7095 ns/op	    1928 B/op	      13 allocs/op
+BenchmarkMA63CacheRead/compressible/4096       	    9433	     44815 ns/op	   11832 B/op	      21 allocs/op
+BenchmarkMA63CacheRead/mixed/4096              	    4014	     28582 ns/op	   16424 B/op	      31 allocs/op
+BenchmarkMA63CacheRead/compressible/65536      	    2629	     37122 ns/op	  139576 B/op	      28 allocs/op
+BenchmarkMA63CacheRead/mixed/65536             	     433	    255036 ns/op	  228064 B/op	      44 allocs/op
+BenchmarkMA63CacheRead/compressible/1048576    	     230	    451312 ns/op	 2234232 B/op	      41 allocs/op
+BenchmarkMA63CacheRead/mixed/1048576           	     207	    518071 ns/op	 3301817 B/op	      57 allocs/op
+PASS
+
+--- bench-reader-reader-4.txt ---
+BenchmarkMA63CacheRead/compressible/64         	   17875	      5935 ns/op	    1976 B/op	      13 allocs/op
+BenchmarkMA63CacheRead/mixed/64                	   17936	      6209 ns/op	    1928 B/op	      13 allocs/op
+BenchmarkMA63CacheRead/compressible/4096       	    9907	     14151 ns/op	   11832 B/op	      21 allocs/op
+BenchmarkMA63CacheRead/mixed/4096              	    4584	     29825 ns/op	   16456 B/op	      32 allocs/op
+BenchmarkMA63CacheRead/compressible/65536      	    2610	     37725 ns/op	  139576 B/op	      28 allocs/op
+BenchmarkMA63CacheRead/mixed/65536             	     381	    252600 ns/op	  228064 B/op	      44 allocs/op
+BenchmarkMA63CacheRead/compressible/1048576    	     135	    772638 ns/op	 2234233 B/op	      41 allocs/op
+BenchmarkMA63CacheRead/mixed/1048576           	     236	    491258 ns/op	 3301816 B/op	      57 allocs/op
+PASS
+
+--- bench-reader-stock-1.txt ---
+BenchmarkMA63CacheRead/compressible/64         	   10782	     10018 ns/op	   42408 B/op	      16 allocs/op
+BenchmarkMA63CacheRead/mixed/64                	   10761	      9999 ns/op	   42360 B/op	      16 allocs/op
+BenchmarkMA63CacheRead/compressible/4096       	    6219	     14889 ns/op	   52264 B/op	      24 allocs/op
+BenchmarkMA63CacheRead/mixed/4096              	    3543	     30007 ns/op	   56856 B/op	      35 allocs/op
+BenchmarkMA63CacheRead/compressible/65536      	    2541	     37095 ns/op	  180008 B/op	      31 allocs/op
+BenchmarkMA63CacheRead/mixed/65536             	     408	    254246 ns/op	  268496 B/op	      47 allocs/op
+BenchmarkMA63CacheRead/compressible/1048576    	     244	    460693 ns/op	 2274664 B/op	      44 allocs/op
+BenchmarkMA63CacheRead/mixed/1048576           	     152	    601652 ns/op	 3342249 B/op	      60 allocs/op
+PASS
+
+--- bench-reader-stock-2.txt ---
+BenchmarkMA63CacheRead/compressible/64         	    3024	     91644 ns/op	   42408 B/op	      16 allocs/op
+BenchmarkMA63CacheRead/mixed/64                	   10248	     11537 ns/op	   42360 B/op	      16 allocs/op
+BenchmarkMA63CacheRead/compressible/4096       	    7856	     13773 ns/op	   52264 B/op	      24 allocs/op
+BenchmarkMA63CacheRead/mixed/4096              	    3418	     29680 ns/op	   56888 B/op	      34 allocs/op
+BenchmarkMA63CacheRead/compressible/65536      	    2449	     37661 ns/op	  180008 B/op	      31 allocs/op
+BenchmarkMA63CacheRead/mixed/65536             	     447	    253609 ns/op	  268496 B/op	      47 allocs/op
+BenchmarkMA63CacheRead/compressible/1048576    	     256	    461449 ns/op	 2274664 B/op	      44 allocs/op
+BenchmarkMA63CacheRead/mixed/1048576           	     196	    531907 ns/op	 3342249 B/op	      60 allocs/op
+PASS
+
+--- bench-reader-stock-3.txt ---
+BenchmarkMA63CacheRead/compressible/64         	   10006	     10239 ns/op	   42408 B/op	      16 allocs/op
+BenchmarkMA63CacheRead/mixed/64                	   10000	     10662 ns/op	   42360 B/op	      16 allocs/op
+BenchmarkMA63CacheRead/compressible/4096       	    5187	     22338 ns/op	   52264 B/op	      24 allocs/op
+BenchmarkMA63CacheRead/mixed/4096              	    3595	     37608 ns/op	   56888 B/op	      34 allocs/op
+BenchmarkMA63CacheRead/compressible/65536      	    2364	     44027 ns/op	  180008 B/op	      31 allocs/op
+BenchmarkMA63CacheRead/mixed/65536             	     427	    274833 ns/op	  268496 B/op	      47 allocs/op
+BenchmarkMA63CacheRead/compressible/1048576    	     238	    457803 ns/op	 2274664 B/op	      44 allocs/op
+BenchmarkMA63CacheRead/mixed/1048576           	     100	    955373 ns/op	 3342305 B/op	      60 allocs/op
+PASS
+
+--- bench-reader-stock-4.txt ---
+BenchmarkMA63CacheRead/compressible/64         	   10345	     10393 ns/op	   42408 B/op	      16 allocs/op
+BenchmarkMA63CacheRead/mixed/64                	   10000	      9601 ns/op	   42360 B/op	      16 allocs/op
+BenchmarkMA63CacheRead/compressible/4096       	    6777	     16116 ns/op	   52264 B/op	      24 allocs/op
+BenchmarkMA63CacheRead/mixed/4096              	    3482	    113819 ns/op	   56888 B/op	      34 allocs/op
+BenchmarkMA63CacheRead/compressible/65536      	    2445	     43172 ns/op	  180008 B/op	      31 allocs/op
+BenchmarkMA63CacheRead/mixed/65536             	     408	    267378 ns/op	  268480 B/op	      47 allocs/op
+BenchmarkMA63CacheRead/compressible/1048576    	     170	    671779 ns/op	 2274665 B/op	      44 allocs/op
+BenchmarkMA63CacheRead/mixed/1048576           	     124	    856041 ns/op	 3342249 B/op	      60 allocs/op
+PASS
+
+--- bench-scan-deep-scan-1.txt ---
+BenchmarkMA63Scan/128         	     646	    201582 ns/op	   84936 B/op	     660 allocs/op
+BenchmarkMA63Scan/1024        	      69	   1836865 ns/op	  698412 B/op	    5147 allocs/op
+BenchmarkMA63Scan/8192        	       6	  20826779 ns/op	 6372800 B/op	   41002 allocs/op
+PASS
+
+--- bench-scan-deep-scan-2.txt ---
+BenchmarkMA63Scan/128         	     632	    191687 ns/op	   84937 B/op	     660 allocs/op
+BenchmarkMA63Scan/1024        	      82	   1729066 ns/op	  698398 B/op	    5147 allocs/op
+BenchmarkMA63Scan/8192        	       6	  18941488 ns/op	 6372825 B/op	   41003 allocs/op
+PASS
+
+--- bench-scan-deep-scan-3.txt ---
+BenchmarkMA63Scan/128         	     600	    206115 ns/op	   84937 B/op	     660 allocs/op
+BenchmarkMA63Scan/1024        	      64	   1739971 ns/op	  698332 B/op	    5147 allocs/op
+BenchmarkMA63Scan/8192        	       5	  25792311 ns/op	 6373985 B/op	   41004 allocs/op
+PASS
+
+--- bench-scan-deep-scan-4.txt ---
+BenchmarkMA63Scan/128         	     588	    194247 ns/op	   84938 B/op	     660 allocs/op
+BenchmarkMA63Scan/1024        	      69	   1850101 ns/op	  698331 B/op	    5147 allocs/op
+BenchmarkMA63Scan/8192        	       1	 170079959 ns/op	 6375520 B/op	   41003 allocs/op
+PASS
+
+--- bench-scan-deep-scan-batch-1.txt ---
+BenchmarkMA63Scan/128         	    1032	    124010 ns/op	   49090 B/op	     404 allocs/op
+BenchmarkMA63Scan/1024        	     110	   1194864 ns/op	  387599 B/op	    3151 allocs/op
+BenchmarkMA63Scan/8192        	       7	  16427463 ns/op	 3874686 B/op	   25112 allocs/op
+PASS
+
+--- bench-scan-deep-scan-batch-2.txt ---
+BenchmarkMA63Scan/128         	     968	    125927 ns/op	   49096 B/op	     404 allocs/op
+BenchmarkMA63Scan/1024        	      82	   2065011 ns/op	  387548 B/op	    3151 allocs/op
+BenchmarkMA63Scan/8192        	       8	  14142881 ns/op	 3874539 B/op	   25112 allocs/op
+PASS
+
+--- bench-scan-deep-scan-batch-3.txt ---
+BenchmarkMA63Scan/128         	     738	    303700 ns/op	   49093 B/op	     404 allocs/op
+BenchmarkMA63Scan/1024        	      68	   1703159 ns/op	  387548 B/op	    3151 allocs/op
+BenchmarkMA63Scan/8192        	       6	  20228096 ns/op	 3874886 B/op	   25112 allocs/op
+PASS
+
+--- bench-scan-deep-scan-batch-4.txt ---
+BenchmarkMA63Scan/128         	    1099	    119798 ns/op	   49089 B/op	     404 allocs/op
+BenchmarkMA63Scan/1024        	     103	   1238053 ns/op	  387602 B/op	    3151 allocs/op
+BenchmarkMA63Scan/8192        	       7	  16101996 ns/op	 3874684 B/op	   25112 allocs/op
+PASS
+
+--- bench-scan-deep-scan-bulk-1.txt ---
+BenchmarkMA63Scan/128         	     924	    120656 ns/op	   49097 B/op	     404 allocs/op
+BenchmarkMA63Scan/1024        	     114	   1133340 ns/op	  411598 B/op	    3099 allocs/op
+BenchmarkMA63Scan/8192        	       8	  15197056 ns/op	 4074602 B/op	   24617 allocs/op
+PASS
+
+--- bench-scan-deep-scan-bulk-2.txt ---
+BenchmarkMA63Scan/128         	     987	    116371 ns/op	   49090 B/op	     404 allocs/op
+BenchmarkMA63Scan/1024        	     100	   1169390 ns/op	  411654 B/op	    3099 allocs/op
+BenchmarkMA63Scan/8192        	       7	  16649946 ns/op	 4074696 B/op	   24617 allocs/op
+PASS
+
+--- bench-scan-deep-scan-bulk-3.txt ---
+BenchmarkMA63Scan/128         	     955	    118881 ns/op	   49091 B/op	     404 allocs/op
+BenchmarkMA63Scan/1024        	     110	   1171750 ns/op	  411648 B/op	    3099 allocs/op
+BenchmarkMA63Scan/8192        	       7	  18105605 ns/op	 4074734 B/op	   24617 allocs/op
+PASS
+
+--- bench-scan-deep-scan-bulk-4.txt ---
+BenchmarkMA63Scan/128         	     937	    122041 ns/op	   49091 B/op	     404 allocs/op
+BenchmarkMA63Scan/1024        	     111	   1159505 ns/op	  411648 B/op	    3099 allocs/op
+BenchmarkMA63Scan/8192        	       7	  17649702 ns/op	 4074734 B/op	   24617 allocs/op
+PASS
+
+--- bench-scan-deep-stock-1.txt ---
+BenchmarkMA63Scan/128         	     628	    200862 ns/op	   84946 B/op	     660 allocs/op
+BenchmarkMA63Scan/1024        	      62	   1976557 ns/op	  698331 B/op	    5147 allocs/op
+BenchmarkMA63Scan/8192        	       1	 118574294 ns/op	 6375520 B/op	   41003 allocs/op
+PASS
+
+--- bench-scan-deep-stock-2.txt ---
+BenchmarkMA63Scan/128         	     602	    211576 ns/op	   84947 B/op	     660 allocs/op
+BenchmarkMA63Scan/1024        	      80	   1614920 ns/op	  698332 B/op	    5147 allocs/op
+BenchmarkMA63Scan/8192        	       6	  26003610 ns/op	 6372870 B/op	   41003 allocs/op
+PASS
+
+--- bench-scan-deep-stock-3.txt ---
+BenchmarkMA63Scan/128         	     592	    211954 ns/op	   84938 B/op	     660 allocs/op
+BenchmarkMA63Scan/1024        	      75	   1646319 ns/op	  698332 B/op	    5147 allocs/op
+BenchmarkMA63Scan/8192        	       6	  23427636 ns/op	 6372850 B/op	   41003 allocs/op
+PASS
+
+--- bench-scan-deep-stock-4.txt ---
+BenchmarkMA63Scan/128         	     674	    189825 ns/op	   84944 B/op	     660 allocs/op
+BenchmarkMA63Scan/1024        	      84	   1542925 ns/op	  698331 B/op	    5147 allocs/op
+BenchmarkMA63Scan/8192        	       7	  17336883 ns/op	 6373248 B/op	   41003 allocs/op
+PASS
+
+--- bench-scan-scan-1.txt ---
+BenchmarkMA63Scan/128         	     852	    126527 ns/op	   72603 B/op	     660 allocs/op
+BenchmarkMA63Scan/1024        	      87	   1065387 ns/op	  599973 B/op	    5147 allocs/op
+BenchmarkMA63Scan/8192        	       8	  12188307 ns/op	 5586007 B/op	   41003 allocs/op
+PASS
+
+--- bench-scan-scan-2.txt ---
+BenchmarkMA63Scan/128         	     766	    139144 ns/op	   72598 B/op	     660 allocs/op
+BenchmarkMA63Scan/1024        	      98	   1093312 ns/op	  600031 B/op	    5147 allocs/op
+BenchmarkMA63Scan/8192        	       8	  12553529 ns/op	 5584004 B/op	   41003 allocs/op
+PASS
+
+--- bench-scan-scan-3.txt ---
+BenchmarkMA63Scan/128         	     822	    128048 ns/op	   72604 B/op	     660 allocs/op
+BenchmarkMA63Scan/1024        	      92	   1127521 ns/op	  599975 B/op	    5147 allocs/op
+BenchmarkMA63Scan/8192        	       8	  11325227 ns/op	 5585012 B/op	   41003 allocs/op
+PASS
+
+--- bench-scan-scan-4.txt ---
+BenchmarkMA63Scan/128         	     891	    120522 ns/op	   72596 B/op	     660 allocs/op
+BenchmarkMA63Scan/1024        	      98	   1023094 ns/op	  600031 B/op	    5147 allocs/op
+BenchmarkMA63Scan/8192        	       8	  11668098 ns/op	 5582992 B/op	   41003 allocs/op
+PASS
+
+--- bench-scan-stock-1.txt ---
+BenchmarkMA63Scan/128         	     729	    131171 ns/op	   72606 B/op	     660 allocs/op
+BenchmarkMA63Scan/1024        	      88	   1092806 ns/op	  599975 B/op	    5147 allocs/op
+BenchmarkMA63Scan/8192        	       7	  13333376 ns/op	 5585594 B/op	   41003 allocs/op
+PASS
+
+--- bench-scan-stock-2.txt ---
+BenchmarkMA63Scan/128         	     740	    613437 ns/op	   72606 B/op	     660 allocs/op
+BenchmarkMA63Scan/1024        	      79	   1203990 ns/op	  599975 B/op	    5147 allocs/op
+BenchmarkMA63Scan/8192        	       8	  11987963 ns/op	 5585016 B/op	   41003 allocs/op
+PASS
+
+--- bench-scan-stock-3.txt ---
+BenchmarkMA63Scan/128         	     477	    197072 ns/op	   72604 B/op	     660 allocs/op
+BenchmarkMA63Scan/1024        	      88	   1122925 ns/op	  600038 B/op	    5147 allocs/op
+BenchmarkMA63Scan/8192        	       7	  14201190 ns/op	 5585596 B/op	   41003 allocs/op
+PASS
+
+--- bench-scan-stock-4.txt ---
+BenchmarkMA63Scan/128         	     859	    124837 ns/op	   72597 B/op	     660 allocs/op
+BenchmarkMA63Scan/1024        	      88	   1048001 ns/op	  600038 B/op	    5147 allocs/op
+BenchmarkMA63Scan/8192        	       9	  10308927 ns/op	 5586361 B/op	   41003 allocs/op
+PASS
+
+--- timing-df32-cache-core-1.txt ---
+    ma63_native_test.go:85: MA63TIMING family=df32 elapsed_ns=661309169 alloc_bytes=367413416 mallocs=51074 plan=b79f5f0bc8bfc237b7ca444b0aa2c40ca8a65db216c1719de859250da9e155c6 work=59997820 encodes=306 writes=177 skips=0 cache_bytes=1073152 files=177
+PASS
+
+--- timing-df32-cache-core-2.txt ---
+    ma63_native_test.go:85: MA63TIMING family=df32 elapsed_ns=981896081 alloc_bytes=367413064 mallocs=51070 plan=b79f5f0bc8bfc237b7ca444b0aa2c40ca8a65db216c1719de859250da9e155c6 work=59997820 encodes=306 writes=177 skips=0 cache_bytes=1073152 files=177
+PASS
+
+--- timing-df32-cache-core-3.txt ---
+    ma63_native_test.go:85: MA63TIMING family=df32 elapsed_ns=711577841 alloc_bytes=367417648 mallocs=51075 plan=b79f5f0bc8bfc237b7ca444b0aa2c40ca8a65db216c1719de859250da9e155c6 work=59997820 encodes=306 writes=177 skips=0 cache_bytes=1073152 files=177
+PASS
+
+--- timing-df32-stock-1.txt ---
+    ma63_native_test.go:85: MA63TIMING family=df32 elapsed_ns=714859955 alloc_bytes=510657232 mallocs=53902 plan=b79f5f0bc8bfc237b7ca444b0aa2c40ca8a65db216c1719de859250da9e155c6 work=59997820 encodes=306 writes=177 skips=0 cache_bytes=1073152 files=177
+PASS
+
+--- timing-df32-stock-2.txt ---
+    ma63_native_test.go:85: MA63TIMING family=df32 elapsed_ns=665856413 alloc_bytes=510657136 mallocs=53905 plan=b79f5f0bc8bfc237b7ca444b0aa2c40ca8a65db216c1719de859250da9e155c6 work=59997820 encodes=306 writes=177 skips=0 cache_bytes=1073152 files=177
+PASS
+
+--- timing-df32-stock-3.txt ---
+    ma63_native_test.go:85: MA63TIMING family=df32 elapsed_ns=753443703 alloc_bytes=510657920 mallocs=53916 plan=b79f5f0bc8bfc237b7ca444b0aa2c40ca8a65db216c1719de859250da9e155c6 work=59997820 encodes=306 writes=177 skips=0 cache_bytes=1073152 files=177
+PASS
+
+--- timing-ladder-wide-cache-core-1.txt ---
+    ma63_native_test.go:85: MA63TIMING family=ladder-wide elapsed_ns=10924202757 alloc_bytes=5277458464 mallocs=1319048 plan=9a5c4cca9b49b3ed6e212a8c646860ab6e215f47ceeabb426198eaeb6c618e4c work=614574081 encodes=8718 writes=4546 skips=0 cache_bytes=21975040 files=4546
+PASS
+
+--- timing-ladder-wide-cache-core-2.txt ---
+    ma63_native_test.go:85: MA63TIMING family=ladder-wide elapsed_ns=12099650230 alloc_bytes=5277458816 mallocs=1319051 plan=9a5c4cca9b49b3ed6e212a8c646860ab6e215f47ceeabb426198eaeb6c618e4c work=614574081 encodes=8718 writes=4546 skips=0 cache_bytes=21975040 files=4546
+PASS
+
+--- timing-ladder-wide-cache-core-3.txt ---
+    ma63_native_test.go:85: MA63TIMING family=ladder-wide elapsed_ns=13186622885 alloc_bytes=5277459352 mallocs=1319057 plan=9a5c4cca9b49b3ed6e212a8c646860ab6e215f47ceeabb426198eaeb6c618e4c work=614574081 encodes=8718 writes=4546 skips=0 cache_bytes=21975040 files=4546
+PASS
+
+--- timing-ladder-wide-stock-1.txt ---
+    ma63_native_test.go:85: MA63TIMING family=ladder-wide elapsed_ns=11539762787 alloc_bytes=8976380472 mallocs=1391969 plan=9a5c4cca9b49b3ed6e212a8c646860ab6e215f47ceeabb426198eaeb6c618e4c work=614574081 encodes=8718 writes=4546 skips=0 cache_bytes=21979136 files=4546
+PASS
+
+--- timing-ladder-wide-stock-2.txt ---
+    ma63_native_test.go:85: MA63TIMING family=ladder-wide elapsed_ns=11657090468 alloc_bytes=8976380680 mallocs=1391974 plan=9a5c4cca9b49b3ed6e212a8c646860ab6e215f47ceeabb426198eaeb6c618e4c work=614574081 encodes=8718 writes=4546 skips=0 cache_bytes=21979136 files=4546
+PASS
+
+--- timing-ladder-wide-stock-3.txt ---
+    ma63_native_test.go:85: MA63TIMING family=ladder-wide elapsed_ns=11654769590 alloc_bytes=8976381768 mallocs=1391987 plan=9a5c4cca9b49b3ed6e212a8c646860ab6e215f47ceeabb426198eaeb6c618e4c work=614574081 encodes=8718 writes=4546 skips=0 cache_bytes=21979136 files=4546
+PASS
+
+--- timing-text-wide-cache-core-1.txt ---
+    ma63_native_test.go:85: MA63TIMING family=text-wide elapsed_ns=7154237961 alloc_bytes=3984973304 mallocs=960907 plan=b4f5dd4081b075ed4bc0820be9eb7d34ae50cd2bdd699f8ecda0e6c5e755f0b8 work=463510220 encodes=6591 writes=3434 skips=0 cache_bytes=16625664 files=3434
+PASS
+
+--- timing-text-wide-cache-core-2.txt ---
+    ma63_native_test.go:85: MA63TIMING family=text-wide elapsed_ns=7193718238 alloc_bytes=3985032696 mallocs=960913 plan=b4f5dd4081b075ed4bc0820be9eb7d34ae50cd2bdd699f8ecda0e6c5e755f0b8 work=463510220 encodes=6591 writes=3434 skips=0 cache_bytes=16625664 files=3434
+PASS
+
+--- timing-text-wide-cache-core-3.txt ---
+    ma63_native_test.go:85: MA63TIMING family=text-wide elapsed_ns=6786257552 alloc_bytes=3985082112 mallocs=960913 plan=b4f5dd4081b075ed4bc0820be9eb7d34ae50cd2bdd699f8ecda0e6c5e755f0b8 work=463510220 encodes=6591 writes=3434 skips=0 cache_bytes=16625664 files=3434
+PASS
+
+--- timing-text-wide-stock-1.txt ---
+    ma63_native_test.go:85: MA63TIMING family=text-wide elapsed_ns=8049431204 alloc_bytes=6779069352 mallocs=1016026 plan=b4f5dd4081b075ed4bc0820be9eb7d34ae50cd2bdd699f8ecda0e6c5e755f0b8 work=463510220 encodes=6591 writes=3434 skips=0 cache_bytes=16625664 files=3434
+PASS
+
+--- timing-text-wide-stock-2.txt ---
+    ma63_native_test.go:85: MA63TIMING family=text-wide elapsed_ns=7537636570 alloc_bytes=6779131176 mallocs=1016055 plan=b4f5dd4081b075ed4bc0820be9eb7d34ae50cd2bdd699f8ecda0e6c5e755f0b8 work=463510220 encodes=6591 writes=3434 skips=0 cache_bytes=16625664 files=3434
+PASS
+
+--- timing-text-wide-stock-3.txt ---
+    ma63_native_test.go:85: MA63TIMING family=text-wide elapsed_ns=7934927615 alloc_bytes=6779075936 mallocs=1016042 plan=b4f5dd4081b075ed4bc0820be9eb7d34ae50cd2bdd699f8ecda0e6c5e755f0b8 work=463510220 encodes=6591 writes=3434 skips=0 cache_bytes=16625664 files=3434
+PASS
+
+--- warm-df32-reader-1.txt ---
+    ma63_native_warm_test.go:47: MA63WARM family=df32 ns=16780286 bytes=8365504 allocs=23459 hits=222 writes=0 plan=b79f5f0bc8bfc237b7ca444b0aa2c40ca8a65db216c1719de859250da9e155c6
+PASS
+
+--- warm-df32-reader-2.txt ---
+    ma63_native_warm_test.go:47: MA63WARM family=df32 ns=16248494 bytes=8365408 allocs=23457 hits=222 writes=0 plan=b79f5f0bc8bfc237b7ca444b0aa2c40ca8a65db216c1719de859250da9e155c6
+PASS
+
+--- warm-df32-reader-3.txt ---
+    ma63_native_warm_test.go:47: MA63WARM family=df32 ns=257197702 bytes=8365408 allocs=23457 hits=222 writes=0 plan=b79f5f0bc8bfc237b7ca444b0aa2c40ca8a65db216c1719de859250da9e155c6
+PASS
+
+--- warm-df32-stock-1.txt ---
+    ma63_native_warm_test.go:47: MA63WARM family=df32 ns=24171293 bytes=14674088 allocs=23934 hits=222 writes=0 plan=b79f5f0bc8bfc237b7ca444b0aa2c40ca8a65db216c1719de859250da9e155c6
+PASS
+
+--- warm-df32-stock-2.txt ---
+    ma63_native_warm_test.go:47: MA63WARM family=df32 ns=17484078 bytes=14674200 allocs=23936 hits=222 writes=0 plan=b79f5f0bc8bfc237b7ca444b0aa2c40ca8a65db216c1719de859250da9e155c6
+PASS
+
+--- warm-df32-stock-3.txt ---
+    ma63_native_warm_test.go:47: MA63WARM family=df32 ns=17137235 bytes=14674056 allocs=23933 hits=222 writes=0 plan=b79f5f0bc8bfc237b7ca444b0aa2c40ca8a65db216c1719de859250da9e155c6
+PASS
+
+--- warm-text-wide-reader-1.txt ---
+    ma63_native_warm_test.go:47: MA63WARM family=text-wide ns=280526764 bytes=92089320 allocs=469564 hits=4379 writes=0 plan=b4f5dd4081b075ed4bc0820be9eb7d34ae50cd2bdd699f8ecda0e6c5e755f0b8
+PASS
+
+--- warm-text-wide-reader-2.txt ---
+    ma63_native_warm_test.go:47: MA63WARM family=text-wide ns=270318939 bytes=92089176 allocs=469563 hits=4379 writes=0 plan=b4f5dd4081b075ed4bc0820be9eb7d34ae50cd2bdd699f8ecda0e6c5e755f0b8
+PASS
+
+--- warm-text-wide-reader-3.txt ---
+    ma63_native_warm_test.go:47: MA63WARM family=text-wide ns=628126492 bytes=92089440 allocs=469567 hits=4379 writes=0 plan=b4f5dd4081b075ed4bc0820be9eb7d34ae50cd2bdd699f8ecda0e6c5e755f0b8
+PASS
+
+--- warm-text-wide-stock-1.txt ---
+    ma63_native_warm_test.go:47: MA63WARM family=text-wide ns=364286243 bytes=219732968 allocs=479032 hits=4379 writes=0 plan=b4f5dd4081b075ed4bc0820be9eb7d34ae50cd2bdd699f8ecda0e6c5e755f0b8
+PASS
+
+--- warm-text-wide-stock-2.txt ---
+    ma63_native_warm_test.go:47: MA63WARM family=text-wide ns=912189334 bytes=219733184 allocs=479035 hits=4379 writes=0 plan=b4f5dd4081b075ed4bc0820be9eb7d34ae50cd2bdd699f8ecda0e6c5e755f0b8
+PASS
+
+--- warm-text-wide-stock-3.txt ---
+    ma63_native_warm_test.go:47: MA63WARM family=text-wide ns=275199962 bytes=219732840 allocs=479030 hits=4379 writes=0 plan=b4f5dd4081b075ed4bc0820be9eb7d34ae50cd2bdd699f8ecda0e6c5e755f0b8
+PASS

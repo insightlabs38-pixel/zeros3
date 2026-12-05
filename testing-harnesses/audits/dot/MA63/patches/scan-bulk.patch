@@ -1,0 +1,65 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -94194,28 +94194,53 @@
+ 		return
+ 	}
+ 	c.scanned, c.old, c.total = true, nil, 0
+-	ents, err := os.ReadDir(c.dir)
++	dir, err := os.Open(c.dir)
+ 	if err != nil {
+ 		return
+ 	}
+-	for _, e := range ents {
+-		info, err := e.Info()
+-		if err != nil || !info.Mode().IsRegular() {
+-			continue
++	var stale []string
++	collect := func(info fs.FileInfo) {
++		if !info.Mode().IsRegular() {
++			return
+ 		}
+-		if strings.HasPrefix(e.Name(), "tmp-") {
++		name := info.Name()
++		if strings.HasPrefix(name, "tmp-") {
+ 			if time.Since(info.ModTime()) > time.Hour {
+-				os.Remove(filepath.Join(c.dir, e.Name()))
++				stale = append(stale, name)
+ 			}
+-			continue
++			return
+ 		}
+ 		n := info.Size()
+ 		if st, ok := info.Sys().(*syscall.Stat_t); ok {
+ 			n = max(n, st.Blocks*512)
+ 		}
+-		c.old = append(c.old, rgPlanEnt{e.Name(), n, info.ModTime()})
++		c.old = append(c.old, rgPlanEnt{name, n, info.ModTime()})
+ 		c.total += n
+ 	}
++	infos, err := dir.Readdir(-1)
++	if err == nil {
++		for _, info := range infos {
++			collect(info)
++		}
++	}
++	dir.Close()
++	if err != nil {
++		// ReadDir can skip a metadata error on a single entry. Preserve
++		// the original successful-entry behavior on unusual I/O errors.
++		c.total, c.old, stale = 0, nil, nil
++		ents, err := os.ReadDir(c.dir)
++		if err != nil {
++			return
++		}
++		for _, e := range ents {
++			if info, err := e.Info(); err == nil {
++				collect(info)
++			}
++		}
++	}
++	for _, name := range stale {
++		os.Remove(filepath.Join(c.dir, name))
++	}
+ 	slices.SortFunc(c.old, func(a, b rgPlanEnt) int { return cmp.Or(a.t.Compare(b.t), strings.Compare(a.name, b.name)) })
+ }
+ 

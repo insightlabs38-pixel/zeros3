@@ -358,3 +358,12 @@ A CDC-selected payload can require a pin at req=1. The modeled accounting of req
 
 ### MA62-IDEA-03: Reuse small cache signature buffers, not unbounded history
 At 512 nodes per part, bounded scratch materially reduces temporary encoding allocations. Variability on very wide parts argues for preserving their old path while measuring actual warm optimizer gains. Analyze top-level planner memo I/O separately in MA63.
+
+### MA63-IDEA-01: Put block/inode tax beside cache compression work
+Wide cold plans wrote 3,434 and 4,546 derived files with unchanged selected plans. The flate writer fix reduces work, not small-file footprint. Evaluate indexed cached segments with exact lookup, true admission, ordered usage and bounded interruption recovery versus the current disposable layout.
+
+### MA63-IDEA-02: Fresh processes differ from warmed hash kernels
+Opt-in no-change memo hits still pay the first executable hash. The new-process evidence does not support generalizing a warm in-process microbenchmark. Keep actual CLI miss/hit receipts and account for immutable executable identity when changing memo serialization.
+
+### MA63-IDEA-03: Audit duplicate explicit report solves separately
+Current and local modes each build a diagnostic evaluator and later request the same selected solver again. Pareto repeated weights may duplicate more work. This is a static lead, not a verified change. Check exact graph reads, evaluator transitions and visible reuse/report counters before retaining any evaluator or postponing the extra stats.

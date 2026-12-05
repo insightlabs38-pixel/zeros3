@@ -1,0 +1,33 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -94130,20 +94130,22 @@
+ 	if len(raw) > rgPlanCacheEntry {
+ 		return
+ 	}
++	const header = 41
+ 	var z bytes.Buffer
++	var prefix [header]byte
++	copy(prefix[:4], rgPlanCacheMagic)
++	prefix[4] = kind
++	copy(prefix[5:37], k[:])
++	z.Write(prefix[:])
+ 	zw, _ := flate.NewWriter(&z, flate.BestSpeed)
+ 	zw.Write(raw)
+ 	zw.Close()
+-	payload := z.Bytes()
+-	if len(payload) > rgPlanCacheEntry-64 || !c.room(int64(len(payload)+45)) {
++	b := z.Bytes()
++	n := len(b) - header
++	if n > rgPlanCacheEntry-64 || !c.room(int64(len(b)+4)) {
+ 		return
+ 	}
+-	b := make([]byte, 0, len(payload)+45)
+-	b = append(b, rgPlanCacheMagic...)
+-	b = append(b, kind)
+-	b = append(b, k[:]...)
+-	b = binary.LittleEndian.AppendUint32(b, uint32(len(payload)))
+-	b = append(b, payload...)
++	binary.LittleEndian.PutUint32(b[37:41], uint32(n))
+ 	b = binary.LittleEndian.AppendUint32(b, crc32.Checksum(b, castagnoliTable))
+ 	if err := os.MkdirAll(c.dir, 0o755); err != nil {
+ 		return

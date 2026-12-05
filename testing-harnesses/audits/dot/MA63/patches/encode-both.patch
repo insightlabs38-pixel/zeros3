@@ -1,0 +1,60 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -94125,25 +94125,46 @@
+ 	return b[hdr : len(b)-4], true
+ }
+ 
++// Keep at most two idle encoders. Each writer is checked out exclusively
++// and detached from the per-entry buffer before returning to the cache.
++var rgPlanCacheWriters = make(chan *flate.Writer, 2)
++
++func rgPlanCacheDeflate(dst io.Writer, raw []byte) {
++	var zw *flate.Writer
++	select {
++	case zw = <-rgPlanCacheWriters:
++		zw.Reset(dst)
++	default:
++		zw, _ = flate.NewWriter(dst, flate.BestSpeed)
++	}
++	zw.Write(raw)
++	zw.Close()
++	zw.Reset(io.Discard)
++	select {
++	case rgPlanCacheWriters <- zw:
++	default:
++	}
++}
++
+ // put writes an entry without fsync: a lost or torn entry is a miss.
+ func (c *rgPlanCache) put(kind byte, k [32]byte, raw []byte) {
+ 	if len(raw) > rgPlanCacheEntry {
+ 		return
+ 	}
++	const header = 41
+ 	var z bytes.Buffer
+-	zw, _ := flate.NewWriter(&z, flate.BestSpeed)
+-	zw.Write(raw)
+-	zw.Close()
+-	payload := z.Bytes()
+-	if len(payload) > rgPlanCacheEntry-64 || !c.room(int64(len(payload)+45)) {
++	var prefix [header]byte
++	copy(prefix[:4], rgPlanCacheMagic)
++	prefix[4] = kind
++	copy(prefix[5:37], k[:])
++	z.Write(prefix[:])
++	rgPlanCacheDeflate(&z, raw)
++	b := z.Bytes()
++	n := len(b) - header
++	if n > rgPlanCacheEntry-64 || !c.room(int64(len(b)+4)) {
+ 		return
+ 	}
+-	b := make([]byte, 0, len(payload)+45)
+-	b = append(b, rgPlanCacheMagic...)
+-	b = append(b, kind)
+-	b = append(b, k[:]...)
+-	b = binary.LittleEndian.AppendUint32(b, uint32(len(payload)))
+-	b = append(b, payload...)
++	binary.LittleEndian.PutUint32(b[37:41], uint32(n))
+ 	b = binary.LittleEndian.AppendUint32(b, crc32.Checksum(b, castagnoliTable))
+ 	if err := os.MkdirAll(c.dir, 0o755); err != nil {
+ 		return
