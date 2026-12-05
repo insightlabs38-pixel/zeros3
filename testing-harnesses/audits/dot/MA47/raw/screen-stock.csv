@@ -1,0 +1,14 @@
+benchmark,samples,median_ns,median_B,median_allocs,min_ns,max_ns
+BenchmarkMA47Sketch/slice/small,3,19321.0,1008,15,18291.0,19777.0
+BenchmarkMA47Sketch/reader/small,3,20595.0,772,6,19612.0,22219.0
+BenchmarkMA47Sketch/slice/repeat,3,149293.0,752,14,144359.0,157515.0
+BenchmarkMA47Sketch/reader/repeat,3,175079.0,2578,5,170570.0,182461.0
+BenchmarkMA47Sketch/slice/lua.tar,3,5086220.0,1008,15,5040586.0,5951120.0
+BenchmarkMA47Sketch/reader/lua.tar,3,6811858.0,87898,6,6633787.0,6812738.0
+BenchmarkMA47Sketch/slice/nginx.tar,3,29144241.0,1898,23,28550189.0,31035735.0
+BenchmarkMA47Sketch/reader/nginx.tar,3,37038402.0,524872,8,35169010.0,39712118.0
+BenchmarkMA47Sketch/slice/zstd-src-fragment.tar,3,15451573.0,1008,15,15092022.0,19207554.0
+BenchmarkMA47Sketch/reader/zstd-src-fragment.tar,3,18685192.0,262688,7,18436123.0,47122642.0
+BenchmarkMA47PieceEnds/legacy,3,490.0,912,8,409.7,1632.0
+BenchmarkMA47PieceEnds/coded,3,3540.0,13072,17,3144.0,26885.0
+BenchmarkMA47PieceEnds/raw-1MiB,3,223.2,512,7,221.0,227.0

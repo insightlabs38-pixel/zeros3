@@ -1,0 +1,9 @@
+package main
+import ("sort";"cmp";"bytes")
+func ma47Sort(order []*authObj,newest bool){
+ sort.Slice(order,func(i,j int)bool{
+  a,b:=order[i],order[j]
+  c:=cmp.Or(a.t.Compare(b.t),bytes.Compare(a.sha[:],b.sha[:]))
+  if newest{return c>0};return c<0
+ })
+}
