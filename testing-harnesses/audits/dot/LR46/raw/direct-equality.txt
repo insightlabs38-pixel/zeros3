@@ -1,0 +1,20 @@
+=== RUN   TestLR46NativePrefixCache
+l46-cache capacity=1 trace=hot4 hits=261 misses=763 live_table_and_header_bytes=16422
+l46-cache capacity=1 trace=shifted4 hits=258 misses=766 live_table_and_header_bytes=16426
+l46-cache capacity=1 trace=hot16 hits=67 misses=957 live_table_and_header_bytes=16423
+l46-cache capacity=1 trace=sweep64 hits=0 misses=1024 live_table_and_header_bytes=16426
+l46-cache capacity=1 trace=mixed hits=172 misses=852 live_table_and_header_bytes=16424
+l46-cache capacity=4 trace=hot4 hits=1020 misses=4 live_table_and_header_bytes=65699
+l46-cache capacity=4 trace=shifted4 hits=960 misses=64 live_table_and_header_bytes=65702
+l46-cache capacity=4 trace=hot16 hits=251 misses=773 live_table_and_header_bytes=65698
+l46-cache capacity=4 trace=sweep64 hits=0 misses=1024 live_table_and_header_bytes=65702
+l46-cache capacity=4 trace=mixed hits=603 misses=421 live_table_and_header_bytes=65694
+l46-cache capacity=16 trace=hot4 hits=1020 misses=4 live_table_and_header_bytes=65699
+l46-cache capacity=16 trace=shifted4 hits=960 misses=64 live_table_and_header_bytes=311956
+l46-cache capacity=16 trace=hot16 hits=1008 misses=16 live_table_and_header_bytes=262803
+l46-cache capacity=16 trace=sweep64 hits=0 misses=1024 live_table_and_header_bytes=311956
+l46-cache capacity=16 trace=mixed hits=840 misses=184 live_table_and_header_bytes=262810
+--- PASS: TestLR46NativePrefixCache (0.66s)
+=== RUN   TestLR46DirectFlat
+--- PASS: TestLR46DirectFlat (0.13s)
+PASS

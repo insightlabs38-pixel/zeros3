@@ -1,0 +1,12 @@
+=== RUN   TestLR46CombinedPortfolio
+l46-combined width=4096 cohort=pythia-near raw=753664 base=639477 local_refine=639494 global=636874 group=636216 glob_bank=266 group_bank=733 refine_bank=142 windows=184 global_modes=[97 4 0 83] group_modes=[81 20 0 83]
+l46-combined width=4096 cohort=pythia-far raw=753664 base=646527 local_refine=646711 global=646681 group=646467 glob_bank=266 group_bank=733 refine_bank=142 windows=184 global_modes=[178 6 0 0] group_modes=[168 16 0 0]
+l46-combined width=4096 cohort=smol-tuned raw=1568640 base=759978 local_refine=755604 global=746772 group=744207 glob_bank=286 group_bank=778 refine_bank=142 windows=384 global_modes=[0 0 44 340] group_modes=[0 0 32 352]
+l46-combined width=16384 cohort=pythia-near raw=753664 base=630338 local_refine=629770 global=629248 group=629115 glob_bank=266 group_bank=733 refine_bank=142 windows=46 global_modes=[27 0 0 19] group_modes=[26 1 0 19]
+l46-combined width=16384 cohort=pythia-far raw=753664 base=638033 local_refine=638032 global=638032 group=638032 glob_bank=266 group_bank=733 refine_bank=142 windows=46 global_modes=[42 0 4 0] group_modes=[42 0 4 0]
+l46-combined width=16384 cohort=smol-tuned raw=1568640 base=739041 local_refine=731046 global=730525 group=730213 glob_bank=284 group_bank=787 refine_bank=142 windows=96 global_modes=[0 0 73 23] group_modes=[0 0 64 32]
+l46-combined width=65536 cohort=smol-tuned raw=1568640 base=733690 local_refine=724747 global=724747 group=724635 glob_bank=292 group_bank=794 refine_bank=142 windows=24 global_modes=[0 0 24 0] group_modes=[0 0 20 4]
+l46-combined width=65536 cohort=pythia-near raw=753664 base=628062 local_refine=627368 global=627368 group=627284 glob_bank=266 group_bank=733 refine_bank=142 windows=12 global_modes=[7 0 5 0] group_modes=[7 0 1 4]
+l46-combined width=65536 cohort=pythia-far raw=753664 base=635835 local_refine=635767 global=635767 group=635767 glob_bank=266 group_bank=733 refine_bank=142 windows=12 global_modes=[11 0 1 0] group_modes=[11 0 1 0]
+--- PASS: TestLR46CombinedPortfolio (4.97s)
+PASS

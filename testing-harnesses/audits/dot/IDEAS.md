@@ -454,3 +454,10 @@ Cold neighbor setup and IQ4 lookup had clear wins; binary16 subnormal normalizat
 
 ### MA75-IDEA-01: Persistent read position at wider synthetic limits
 Object-level sparse anchors eliminate repeated window/tensor scans without adding fields to every small tensor. Test plain real model-dir distributions, and compare physical packs/caches before moving to a denser or on-disk directory. Gap reads still verify the whole gap representation.
+
+### LR46-IDEA-01: Bound prepared decode setup by reuse and bytes
+At four hot short windows the exact format-preserving cache hit 1020/1024
+with about 66 KiB resident; the wide sweep never hit. Integrate only if
+normal signed sparse-range traces find reusable table headers missed by the
+decoded-window cache, using a shared byte budget. The direct-flatten patch
+avoids an unconditional 8,480 B/op in scoped cold replay without that risk.

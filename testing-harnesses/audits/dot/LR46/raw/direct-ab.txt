@@ -1,0 +1,104 @@
+variant=native run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR46Replay/pythia-near/4096/local-full-2         	    5299	     50754 ns/op	  80.70 MB/s	   29232 B/op	       7 allocs/op
+BenchmarkLR46Replay/pythia-near/4096/local-prepared-2     	    8637	     23631 ns/op	 173.33 MB/s	    4176 B/op	       2 allocs/op
+BenchmarkLR46Replay/smol-tuned/4096/local-full-2          	    5131	     29107 ns/op	 140.72 MB/s	   29233 B/op	       7 allocs/op
+BenchmarkLR46Replay/smol-tuned/4096/local-prepared-2      	    4863	     27821 ns/op	 147.23 MB/s	    4176 B/op	       2 allocs/op
+BenchmarkLR46Replay/pythia-near/16384/local-full-2        	    1051	    126680 ns/op	 129.33 MB/s	   41520 B/op	       7 allocs/op
+BenchmarkLR46Replay/pythia-near/16384/local-prepared-2    	    1238	    256248 ns/op	  63.94 MB/s	   16464 B/op	       2 allocs/op
+BenchmarkLR46Replay/smol-tuned/16384/local-full-2         	     662	    259929 ns/op	  63.03 MB/s	   41520 B/op	       7 allocs/op
+BenchmarkLR46Replay/smol-tuned/16384/local-prepared-2     	    1348	     93796 ns/op	 174.68 MB/s	   16464 B/op	       2 allocs/op
+PASS
+variant=direct run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR46Replay/pythia-near/4096/local-full-2         	    6374	     33854 ns/op	 120.99 MB/s	   20752 B/op	       4 allocs/op
+BenchmarkLR46Replay/pythia-near/4096/local-prepared-2     	    8739	     24468 ns/op	 167.40 MB/s	    4176 B/op	       2 allocs/op
+BenchmarkLR46Replay/smol-tuned/4096/local-full-2          	    3961	     31193 ns/op	 131.31 MB/s	   20752 B/op	       4 allocs/op
+BenchmarkLR46Replay/smol-tuned/4096/local-prepared-2      	    6075	     20576 ns/op	 199.07 MB/s	    4176 B/op	       2 allocs/op
+BenchmarkLR46Replay/pythia-near/16384/local-full-2        	    1797	     76038 ns/op	 215.47 MB/s	   33040 B/op	       4 allocs/op
+BenchmarkLR46Replay/pythia-near/16384/local-prepared-2    	    1752	     89042 ns/op	 184.00 MB/s	   16464 B/op	       2 allocs/op
+BenchmarkLR46Replay/smol-tuned/16384/local-full-2         	    1834	     82758 ns/op	 197.97 MB/s	   33040 B/op	       4 allocs/op
+BenchmarkLR46Replay/smol-tuned/16384/local-prepared-2     	    1152	    122620 ns/op	 133.62 MB/s	   16464 B/op	       2 allocs/op
+PASS
+variant=direct run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR46Replay/pythia-near/4096/local-full-2         	    6093	     24984 ns/op	 163.94 MB/s	   20752 B/op	       4 allocs/op
+BenchmarkLR46Replay/pythia-near/4096/local-prepared-2     	    7064	     20556 ns/op	 199.26 MB/s	    4176 B/op	       2 allocs/op
+BenchmarkLR46Replay/smol-tuned/4096/local-full-2          	    3668	     68213 ns/op	  60.05 MB/s	   20752 B/op	       4 allocs/op
+BenchmarkLR46Replay/smol-tuned/4096/local-prepared-2      	    4732	     27294 ns/op	 150.07 MB/s	    4176 B/op	       2 allocs/op
+BenchmarkLR46Replay/pythia-near/16384/local-full-2        	    1602	     80090 ns/op	 204.57 MB/s	   33040 B/op	       4 allocs/op
+BenchmarkLR46Replay/pythia-near/16384/local-prepared-2    	    1867	     84275 ns/op	 194.41 MB/s	   16464 B/op	       2 allocs/op
+BenchmarkLR46Replay/smol-tuned/16384/local-full-2         	    1886	     80575 ns/op	 203.34 MB/s	   33040 B/op	       4 allocs/op
+BenchmarkLR46Replay/smol-tuned/16384/local-prepared-2     	     876	    152276 ns/op	 107.59 MB/s	   16464 B/op	       2 allocs/op
+PASS
+variant=native run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR46Replay/pythia-near/4096/local-full-2         	    2973	     46517 ns/op	  88.05 MB/s	   29232 B/op	       7 allocs/op
+BenchmarkLR46Replay/pythia-near/4096/local-prepared-2     	    4410	     26584 ns/op	 154.08 MB/s	    4176 B/op	       2 allocs/op
+BenchmarkLR46Replay/smol-tuned/4096/local-full-2          	    2594	     48631 ns/op	  84.23 MB/s	   29232 B/op	       7 allocs/op
+BenchmarkLR46Replay/smol-tuned/4096/local-prepared-2      	    7350	     19356 ns/op	 211.61 MB/s	    4176 B/op	       2 allocs/op
+BenchmarkLR46Replay/pythia-near/16384/local-full-2        	    1225	    108813 ns/op	 150.57 MB/s	   41520 B/op	       7 allocs/op
+BenchmarkLR46Replay/pythia-near/16384/local-prepared-2    	    1490	     88300 ns/op	 185.55 MB/s	   16464 B/op	       2 allocs/op
+BenchmarkLR46Replay/smol-tuned/16384/local-full-2         	    1320	    103689 ns/op	 158.01 MB/s	   41520 B/op	       7 allocs/op
+BenchmarkLR46Replay/smol-tuned/16384/local-prepared-2     	    1864	     76650 ns/op	 213.75 MB/s	   16464 B/op	       2 allocs/op
+PASS
+variant=native run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR46Replay/pythia-near/4096/local-full-2         	    3218	     38253 ns/op	 107.08 MB/s	   29232 B/op	       7 allocs/op
+BenchmarkLR46Replay/pythia-near/4096/local-prepared-2     	    7591	     20036 ns/op	 204.44 MB/s	    4176 B/op	       2 allocs/op
+BenchmarkLR46Replay/smol-tuned/4096/local-full-2          	    4310	     35933 ns/op	 113.99 MB/s	   29232 B/op	       7 allocs/op
+BenchmarkLR46Replay/smol-tuned/4096/local-prepared-2      	    8713	     16564 ns/op	 247.28 MB/s	    4176 B/op	       2 allocs/op
+BenchmarkLR46Replay/pythia-near/16384/local-full-2        	    1605	     88119 ns/op	 185.93 MB/s	   41520 B/op	       7 allocs/op
+BenchmarkLR46Replay/pythia-near/16384/local-prepared-2    	    1443	     92895 ns/op	 176.37 MB/s	   16464 B/op	       2 allocs/op
+BenchmarkLR46Replay/smol-tuned/16384/local-full-2         	    1428	    121696 ns/op	 134.63 MB/s	   41520 B/op	       7 allocs/op
+BenchmarkLR46Replay/smol-tuned/16384/local-prepared-2     	    1801	     83412 ns/op	 196.42 MB/s	   16464 B/op	       2 allocs/op
+PASS
+variant=direct run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR46Replay/pythia-near/4096/local-full-2         	    5911	     26134 ns/op	 156.73 MB/s	   20752 B/op	       4 allocs/op
+BenchmarkLR46Replay/pythia-near/4096/local-prepared-2     	    8626	     30627 ns/op	 133.74 MB/s	    4176 B/op	       2 allocs/op
+BenchmarkLR46Replay/smol-tuned/4096/local-full-2          	    3921	     48275 ns/op	  84.85 MB/s	   20752 B/op	       4 allocs/op
+BenchmarkLR46Replay/smol-tuned/4096/local-prepared-2      	    4390	     28402 ns/op	 144.22 MB/s	    4177 B/op	       2 allocs/op
+BenchmarkLR46Replay/pythia-near/16384/local-full-2        	    1389	     93773 ns/op	 174.72 MB/s	   33040 B/op	       4 allocs/op
+BenchmarkLR46Replay/pythia-near/16384/local-prepared-2    	    1840	     73878 ns/op	 221.77 MB/s	   16464 B/op	       2 allocs/op
+BenchmarkLR46Replay/smol-tuned/16384/local-full-2         	    1808	    105078 ns/op	 155.92 MB/s	   33040 B/op	       4 allocs/op
+BenchmarkLR46Replay/smol-tuned/16384/local-prepared-2     	    1921	     88246 ns/op	 185.66 MB/s	   16464 B/op	       2 allocs/op
+PASS
+variant=direct run=4
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR46Replay/pythia-near/4096/local-full-2         	    6679	     21607 ns/op	 189.57 MB/s	   20752 B/op	       4 allocs/op
+BenchmarkLR46Replay/pythia-near/4096/local-prepared-2     	    5546	     28196 ns/op	 145.27 MB/s	    4176 B/op	       2 allocs/op
+BenchmarkLR46Replay/smol-tuned/4096/local-full-2          	    3984	     34097 ns/op	 120.13 MB/s	   20752 B/op	       4 allocs/op
+BenchmarkLR46Replay/smol-tuned/4096/local-prepared-2      	    8250	     20226 ns/op	 202.51 MB/s	    4176 B/op	       2 allocs/op
+BenchmarkLR46Replay/pythia-near/16384/local-full-2        	    1624	     79928 ns/op	 204.99 MB/s	   33040 B/op	       4 allocs/op
+BenchmarkLR46Replay/pythia-near/16384/local-prepared-2    	    1519	     98189 ns/op	 166.86 MB/s	   16464 B/op	       2 allocs/op
+BenchmarkLR46Replay/smol-tuned/16384/local-full-2         	    1526	    113221 ns/op	 144.71 MB/s	   33040 B/op	       4 allocs/op
+BenchmarkLR46Replay/smol-tuned/16384/local-prepared-2     	    1695	     93166 ns/op	 175.86 MB/s	   16464 B/op	       2 allocs/op
+PASS
+variant=native run=4
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR46Replay/pythia-near/4096/local-full-2         	    4587	     34251 ns/op	 119.59 MB/s	   29232 B/op	       7 allocs/op
+BenchmarkLR46Replay/pythia-near/4096/local-prepared-2     	    7924	     19697 ns/op	 207.95 MB/s	    4176 B/op	       2 allocs/op
+BenchmarkLR46Replay/smol-tuned/4096/local-full-2          	    3038	     38361 ns/op	 106.78 MB/s	   29232 B/op	       7 allocs/op
+BenchmarkLR46Replay/smol-tuned/4096/local-prepared-2      	    7344	     18949 ns/op	 216.16 MB/s	    4176 B/op	       2 allocs/op
+BenchmarkLR46Replay/pythia-near/16384/local-full-2        	    1394	    107428 ns/op	 152.51 MB/s	   41520 B/op	       7 allocs/op
+BenchmarkLR46Replay/pythia-near/16384/local-prepared-2    	    1546	     84495 ns/op	 193.91 MB/s	   16464 B/op	       2 allocs/op
+BenchmarkLR46Replay/smol-tuned/16384/local-full-2         	    1435	     98439 ns/op	 166.44 MB/s	   41520 B/op	       7 allocs/op
+BenchmarkLR46Replay/smol-tuned/16384/local-prepared-2     	    1002	    123884 ns/op	 132.25 MB/s	   16464 B/op	       2 allocs/op
+PASS

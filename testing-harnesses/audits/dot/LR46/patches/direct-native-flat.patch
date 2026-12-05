@@ -1,0 +1,51 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -110038,6 +110038,32 @@
+ }
+ 
+ // NRCDecode inverts NRCEncode given the same prediction; n elements of width w.
++// Expand a checked normalized frequency list straight into the decoder's
++// packed lookup words, avoiding the temporary symbol and start tables.
++func ncNumcore_nrcFlatten(f []uint16, dst *[ncNumcore_ransM]uint32) error {
++	pos := 0
++	for sym, freq := range f {
++		end := pos + int(freq)
++		if end > ncNumcore_ransM {
++			return ncNumcoreErrCorrupt
++		}
++		word := uint32(freq)<<19 | uint32(sym)
++		for slot := pos; slot < end; slot++ {
++			dst[slot] = word | uint32(slot-pos)<<7
++		}
++		pos = end
++	}
++	if pos == 0 {
++		// Native accepts empty contexts, which can be unused in a frame.
++		for slot := range dst {
++			dst[slot] = uint32(slot) << 7
++		}
++	} else if pos != ncNumcore_ransM {
++		return ncNumcoreErrCorrupt
++	}
++	return nil
++}
++
+ func ncNumcoreNRCDecode(d ncNumcoreDType, payload, pred []byte, n int) ([]byte, error) {
+ 	w := d.Width()
+ 	if len(payload) < 2 || len(pred) != n*w {
+@@ -110057,14 +110083,9 @@
+ 			return nil, err
+ 		}
+ 		pos += k
+-		t, err := ncNumcore_newTab(f)
+-		if err != nil {
++		if err := ncNumcore_nrcFlatten(f, &flat[i]); err != nil {
+ 			return nil, err
+ 		}
+-		for slot := 0; slot < ncNumcore_ransM; slot++ {
+-			sy := uint32(t.dec[slot])
+-			flat[i][slot] = uint32(t.freq[sy])<<19 | (uint32(slot)-uint32(t.start[sy]))<<7 | sy
+-		}
+ 	}
+ 	rl, k := binary.Uvarint(payload[pos:])
+ 	if k <= 0 || rl > uint64(n)*uint64(8*w) {

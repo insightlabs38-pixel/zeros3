@@ -1,0 +1,111 @@
+variant=final run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR46Replay/pythia-near/4096/local-full-2         	    3526	     29049 ns/op	 141.00 MB/s	   29232 B/op	       7 allocs/op
+BenchmarkLR46Replay/pythia-near/4096/local-prepared-2     	    6013	     23813 ns/op	 172.01 MB/s	    4176 B/op	       2 allocs/op
+BenchmarkLR46Replay/pythia-near/4096/bank-full-2          	    3322	     37308 ns/op	 109.79 MB/s	   29232 B/op	       7 allocs/op
+BenchmarkLR46Replay/pythia-near/4096/bank-prepared-2      	    3187	     29829 ns/op	 137.32 MB/s	    4176 B/op	       2 allocs/op
+BenchmarkLR46Replay/smol-tuned/4096/local-full-2          	    3954	     25497 ns/op	 160.65 MB/s	   29232 B/op	       7 allocs/op
+BenchmarkLR46Replay/smol-tuned/4096/local-prepared-2      	    6390	     16640 ns/op	 246.15 MB/s	    4176 B/op	       2 allocs/op
+BenchmarkLR46Replay/smol-tuned/4096/bank-full-2           	    3021	     48265 ns/op	  84.86 MB/s	   38612 B/op	       8 allocs/op
+BenchmarkLR46Replay/smol-tuned/4096/bank-prepared-2       	    6429	     15051 ns/op	 272.14 MB/s	    4176 B/op	       2 allocs/op
+BenchmarkLR46Replay/pythia-near/16384/local-full-2        	    1123	     86676 ns/op	 189.03 MB/s	   41520 B/op	       7 allocs/op
+BenchmarkLR46Replay/pythia-near/16384/local-prepared-2    	    1394	     73241 ns/op	 223.70 MB/s	   16464 B/op	       2 allocs/op
+BenchmarkLR46Replay/pythia-near/16384/bank-full-2         	    1218	     82595 ns/op	 198.36 MB/s	   41520 B/op	       7 allocs/op
+BenchmarkLR46Replay/pythia-near/16384/bank-prepared-2     	    1396	     70765 ns/op	 231.53 MB/s	   16464 B/op	       2 allocs/op
+BenchmarkLR46Replay/smol-tuned/16384/local-full-2         	    1196	     83007 ns/op	 197.38 MB/s	   41520 B/op	       7 allocs/op
+BenchmarkLR46Replay/smol-tuned/16384/local-prepared-2     	    1209	     71958 ns/op	 227.69 MB/s	   16464 B/op	       2 allocs/op
+BenchmarkLR46Replay/smol-tuned/16384/bank-full-2          	    1063	     95706 ns/op	 171.19 MB/s	   60329 B/op	      10 allocs/op
+BenchmarkLR46Replay/smol-tuned/16384/bank-prepared-2      	    1242	     76497 ns/op	 214.18 MB/s	   16464 B/op	       2 allocs/op
+BenchmarkLR46Replay/pythia-near/65536/local-full-2        	     322	    292159 ns/op	 224.32 MB/s	   90672 B/op	       7 allocs/op
+BenchmarkLR46Replay/pythia-near/65536/local-prepared-2    	     339	    283269 ns/op	 231.36 MB/s	   65616 B/op	       2 allocs/op
+BenchmarkLR46Replay/pythia-near/65536/bank-full-2         	     326	    295917 ns/op	 221.47 MB/s	   90672 B/op	       7 allocs/op
+BenchmarkLR46Replay/pythia-near/65536/bank-prepared-2     	     339	    282156 ns/op	 232.27 MB/s	   65616 B/op	       2 allocs/op
+BenchmarkLR46Replay/smol-tuned/65536/local-full-2         	     320	    296335 ns/op	 221.16 MB/s	   90672 B/op	       7 allocs/op
+BenchmarkLR46Replay/smol-tuned/65536/local-prepared-2     	     334	    290724 ns/op	 225.42 MB/s	   65616 B/op	       2 allocs/op
+BenchmarkLR46Replay/smol-tuned/65536/bank-full-2          	     280	    339403 ns/op	 193.09 MB/s	  137652 B/op	      14 allocs/op
+BenchmarkLR46Replay/smol-tuned/65536/bank-prepared-2      	     312	    305771 ns/op	 214.33 MB/s	   65616 B/op	       2 allocs/op
+BenchmarkLR46RefinementDecode/pythia-near/4096/local-2    	    3874	     28000 ns/op	 146.29 MB/s	   29233 B/op	       7 allocs/op
+BenchmarkLR46RefinementDecode/pythia-near/4096/refinement-2         	    1372	     61981 ns/op	  66.08 MB/s	    6304 B/op	       4 allocs/op
+BenchmarkLR46RefinementDecode/smol-tuned/4096/local-2               	    3777	     25171 ns/op	 162.72 MB/s	   29232 B/op	       7 allocs/op
+BenchmarkLR46RefinementDecode/smol-tuned/4096/refinement-2          	    1951	     49426 ns/op	  82.87 MB/s	    6304 B/op	       4 allocs/op
+BenchmarkLR46RefinementDecode/pythia-near/16384/local-2             	     759	    114729 ns/op	 142.81 MB/s	   41520 B/op	       7 allocs/op
+BenchmarkLR46RefinementDecode/pythia-near/16384/refinement-2        	     362	    266775 ns/op	  61.41 MB/s	   24736 B/op	       4 allocs/op
+BenchmarkLR46RefinementDecode/smol-tuned/16384/local-2              	    1506	     65591 ns/op	 249.79 MB/s	   41520 B/op	       7 allocs/op
+BenchmarkLR46RefinementDecode/smol-tuned/16384/refinement-2         	     571	    173603 ns/op	  94.38 MB/s	   24736 B/op	       4 allocs/op
+PASS
+variant=final run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR46Replay/pythia-near/4096/local-full-2         	    2061	     49821 ns/op	  82.21 MB/s	   29232 B/op	       7 allocs/op
+BenchmarkLR46Replay/pythia-near/4096/local-prepared-2     	    4950	     17510 ns/op	 233.92 MB/s	    4176 B/op	       2 allocs/op
+BenchmarkLR46Replay/pythia-near/4096/bank-full-2          	    3595	     30037 ns/op	 136.36 MB/s	   29232 B/op	       7 allocs/op
+BenchmarkLR46Replay/pythia-near/4096/bank-prepared-2      	    6315	     15144 ns/op	 270.48 MB/s	    4176 B/op	       2 allocs/op
+BenchmarkLR46Replay/smol-tuned/4096/local-full-2          	    3828	     28325 ns/op	 144.61 MB/s	   29232 B/op	       7 allocs/op
+BenchmarkLR46Replay/smol-tuned/4096/local-prepared-2      	    6768	     14706 ns/op	 278.52 MB/s	    4176 B/op	       2 allocs/op
+BenchmarkLR46Replay/smol-tuned/4096/bank-full-2           	    2780	     33098 ns/op	 123.75 MB/s	   38614 B/op	       8 allocs/op
+BenchmarkLR46Replay/smol-tuned/4096/bank-prepared-2       	    5401	     16945 ns/op	 241.72 MB/s	    4176 B/op	       2 allocs/op
+BenchmarkLR46Replay/pythia-near/16384/local-full-2        	     822	    120084 ns/op	 136.44 MB/s	   41520 B/op	       7 allocs/op
+BenchmarkLR46Replay/pythia-near/16384/local-prepared-2    	    1198	     72755 ns/op	 225.20 MB/s	   16464 B/op	       2 allocs/op
+BenchmarkLR46Replay/pythia-near/16384/bank-full-2         	    1138	    104158 ns/op	 157.30 MB/s	   41520 B/op	       7 allocs/op
+BenchmarkLR46Replay/pythia-near/16384/bank-prepared-2     	     780	    122259 ns/op	 134.01 MB/s	   16464 B/op	       2 allocs/op
+BenchmarkLR46Replay/smol-tuned/16384/local-full-2         	    1078	    121044 ns/op	 135.36 MB/s	   41520 B/op	       7 allocs/op
+BenchmarkLR46Replay/smol-tuned/16384/local-prepared-2     	     612	    138116 ns/op	 118.62 MB/s	   16464 B/op	       2 allocs/op
+BenchmarkLR46Replay/smol-tuned/16384/bank-full-2          	    1028	     98217 ns/op	 166.81 MB/s	   60312 B/op	      10 allocs/op
+BenchmarkLR46Replay/smol-tuned/16384/bank-prepared-2      	    1336	     76999 ns/op	 212.78 MB/s	   16464 B/op	       2 allocs/op
+BenchmarkLR46Replay/pythia-near/65536/local-full-2        	     315	    311052 ns/op	 210.69 MB/s	   90672 B/op	       7 allocs/op
+BenchmarkLR46Replay/pythia-near/65536/local-prepared-2    	     309	    297576 ns/op	 220.23 MB/s	   65616 B/op	       2 allocs/op
+BenchmarkLR46Replay/pythia-near/65536/bank-full-2         	     256	    402596 ns/op	 162.78 MB/s	   90672 B/op	       7 allocs/op
+BenchmarkLR46Replay/pythia-near/65536/bank-prepared-2     	     222	    390814 ns/op	 167.69 MB/s	   65616 B/op	       2 allocs/op
+BenchmarkLR46Replay/smol-tuned/65536/local-full-2         	     302	    314587 ns/op	 208.32 MB/s	   90672 B/op	       7 allocs/op
+BenchmarkLR46Replay/smol-tuned/65536/local-prepared-2     	     326	    301240 ns/op	 217.55 MB/s	   65616 B/op	       2 allocs/op
+BenchmarkLR46Replay/smol-tuned/65536/bank-full-2          	     273	    348422 ns/op	 188.09 MB/s	  137755 B/op	      14 allocs/op
+BenchmarkLR46Replay/smol-tuned/65536/bank-prepared-2      	     279	    325320 ns/op	 201.45 MB/s	   65616 B/op	       2 allocs/op
+BenchmarkLR46RefinementDecode/pythia-near/4096/local-2    	    3673	     31068 ns/op	 131.84 MB/s	   29232 B/op	       7 allocs/op
+BenchmarkLR46RefinementDecode/pythia-near/4096/refinement-2         	    1860	     51659 ns/op	  79.29 MB/s	    6304 B/op	       4 allocs/op
+BenchmarkLR46RefinementDecode/smol-tuned/4096/local-2               	    3771	     31498 ns/op	 130.04 MB/s	   29232 B/op	       7 allocs/op
+BenchmarkLR46RefinementDecode/smol-tuned/4096/refinement-2          	    1333	     70536 ns/op	  58.07 MB/s	    6304 B/op	       4 allocs/op
+BenchmarkLR46RefinementDecode/pythia-near/16384/local-2             	     709	    124132 ns/op	 131.99 MB/s	   41520 B/op	       7 allocs/op
+BenchmarkLR46RefinementDecode/pythia-near/16384/refinement-2        	     219	    438185 ns/op	  37.39 MB/s	   24736 B/op	       4 allocs/op
+BenchmarkLR46RefinementDecode/smol-tuned/16384/local-2              	    1444	     80653 ns/op	 203.14 MB/s	   41520 B/op	       7 allocs/op
+BenchmarkLR46RefinementDecode/smol-tuned/16384/refinement-2         	     358	    340406 ns/op	  48.13 MB/s	   24736 B/op	       4 allocs/op
+PASS
+variant=final run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR46Replay/pythia-near/4096/local-full-2         	    1714	     51324 ns/op	  79.81 MB/s	   29232 B/op	       7 allocs/op
+BenchmarkLR46Replay/pythia-near/4096/local-prepared-2     	    5890	     19966 ns/op	 205.15 MB/s	    4176 B/op	       2 allocs/op
+BenchmarkLR46Replay/pythia-near/4096/bank-full-2          	    3510	     26457 ns/op	 154.82 MB/s	   29232 B/op	       7 allocs/op
+BenchmarkLR46Replay/pythia-near/4096/bank-prepared-2      	    6102	     15155 ns/op	 270.28 MB/s	    4176 B/op	       2 allocs/op
+BenchmarkLR46Replay/smol-tuned/4096/local-full-2          	    3397	     27717 ns/op	 147.78 MB/s	   29232 B/op	       7 allocs/op
+BenchmarkLR46Replay/smol-tuned/4096/local-prepared-2      	    6360	     14272 ns/op	 286.99 MB/s	    4176 B/op	       2 allocs/op
+BenchmarkLR46Replay/smol-tuned/4096/bank-full-2           	    3201	     29049 ns/op	 141.00 MB/s	   38625 B/op	       8 allocs/op
+BenchmarkLR46Replay/smol-tuned/4096/bank-prepared-2       	    6363	     14716 ns/op	 278.34 MB/s	    4176 B/op	       2 allocs/op
+BenchmarkLR46Replay/pythia-near/16384/local-full-2        	    1164	     83755 ns/op	 195.62 MB/s	   41520 B/op	       7 allocs/op
+BenchmarkLR46Replay/pythia-near/16384/local-prepared-2    	    1311	     75161 ns/op	 217.98 MB/s	   16464 B/op	       2 allocs/op
+BenchmarkLR46Replay/pythia-near/16384/bank-full-2         	    1171	     93783 ns/op	 174.70 MB/s	   41520 B/op	       7 allocs/op
+BenchmarkLR46Replay/pythia-near/16384/bank-prepared-2     	     795	    126823 ns/op	 129.19 MB/s	   16464 B/op	       2 allocs/op
+BenchmarkLR46Replay/smol-tuned/16384/local-full-2         	     663	    135685 ns/op	 120.75 MB/s	   41520 B/op	       7 allocs/op
+BenchmarkLR46Replay/smol-tuned/16384/local-prepared-2     	    1218	     97141 ns/op	 168.66 MB/s	   16464 B/op	       2 allocs/op
+BenchmarkLR46Replay/smol-tuned/16384/bank-full-2          	     618	    130159 ns/op	 125.88 MB/s	   60372 B/op	      10 allocs/op
+BenchmarkLR46Replay/smol-tuned/16384/bank-prepared-2      	     730	    128964 ns/op	 127.04 MB/s	   16464 B/op	       2 allocs/op
+BenchmarkLR46Replay/pythia-near/65536/local-full-2        	     266	    384034 ns/op	 170.65 MB/s	   90672 B/op	       7 allocs/op
+BenchmarkLR46Replay/pythia-near/65536/local-prepared-2    	     332	    297640 ns/op	 220.19 MB/s	   65616 B/op	       2 allocs/op
+BenchmarkLR46Replay/pythia-near/65536/bank-full-2         	     256	    352978 ns/op	 185.67 MB/s	   90672 B/op	       7 allocs/op
+BenchmarkLR46Replay/pythia-near/65536/bank-prepared-2     	     318	    297468 ns/op	 220.31 MB/s	   65616 B/op	       2 allocs/op
+BenchmarkLR46Replay/smol-tuned/65536/local-full-2         	     308	    322147 ns/op	 203.44 MB/s	   90672 B/op	       7 allocs/op
+BenchmarkLR46Replay/smol-tuned/65536/local-prepared-2     	     316	    301642 ns/op	 217.26 MB/s	   65616 B/op	       2 allocs/op
+BenchmarkLR46Replay/smol-tuned/65536/bank-full-2          	     272	    378379 ns/op	 173.20 MB/s	  137652 B/op	      14 allocs/op
+BenchmarkLR46Replay/smol-tuned/65536/bank-prepared-2      	     306	    313731 ns/op	 208.89 MB/s	   65616 B/op	       2 allocs/op
+BenchmarkLR46RefinementDecode/pythia-near/4096/local-2    	    3846	     27098 ns/op	 151.16 MB/s	   29232 B/op	       7 allocs/op
+BenchmarkLR46RefinementDecode/pythia-near/4096/refinement-2         	    1738	     47934 ns/op	  85.45 MB/s	    6304 B/op	       4 allocs/op
+BenchmarkLR46RefinementDecode/smol-tuned/4096/local-2               	    3952	     24596 ns/op	 166.53 MB/s	   29232 B/op	       7 allocs/op
+BenchmarkLR46RefinementDecode/smol-tuned/4096/refinement-2          	    2229	     41133 ns/op	  99.58 MB/s	    6304 B/op	       4 allocs/op
+BenchmarkLR46RefinementDecode/pythia-near/16384/local-2             	    1281	     74214 ns/op	 220.77 MB/s	   41520 B/op	       7 allocs/op
+BenchmarkLR46RefinementDecode/pythia-near/16384/refinement-2        	     346	    266519 ns/op	  61.47 MB/s	   24736 B/op	       4 allocs/op
+BenchmarkLR46RefinementDecode/smol-tuned/16384/local-2              	    1482	     67587 ns/op	 242.41 MB/s	   41520 B/op	       7 allocs/op
+BenchmarkLR46RefinementDecode/smol-tuned/16384/refinement-2         	     531	    175054 ns/op	  93.59 MB/s	   24736 B/op	       4 allocs/op
+PASS

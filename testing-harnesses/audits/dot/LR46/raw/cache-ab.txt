@@ -1,0 +1,64 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR46PrefixCache/hot4/0-2         	    2001	     62606 ns/op	  65.43 MB/s	   29232 B/op	       7 allocs/op
+BenchmarkLR46PrefixCache/hot4/0-2         	    3530	     48856 ns/op	  83.84 MB/s	   29232 B/op	       7 allocs/op
+BenchmarkLR46PrefixCache/hot4/0-2         	    3746	     41960 ns/op	  97.62 MB/s	   29232 B/op	       7 allocs/op
+BenchmarkLR46PrefixCache/hot4/1-2         	    4219	     35143 ns/op	 116.55 MB/s	        25.48 hit%	   22883 B/op	       6 allocs/op
+BenchmarkLR46PrefixCache/hot4/1-2         	    3655	     31819 ns/op	 128.73 MB/s	        25.58 hit%	   22858 B/op	       6 allocs/op
+BenchmarkLR46PrefixCache/hot4/1-2         	    3321	     30246 ns/op	 135.42 MB/s	        25.44 hit%	   22892 B/op	       6 allocs/op
+BenchmarkLR46PrefixCache/hot4/4-2         	    7843	     19993 ns/op	 204.87 MB/s	        99.95 hit%	    4188 B/op	       2 allocs/op
+BenchmarkLR46PrefixCache/hot4/4-2         	    5900	     16998 ns/op	 240.97 MB/s	        99.93 hit%	    4193 B/op	       2 allocs/op
+BenchmarkLR46PrefixCache/hot4/4-2         	    6177	     18320 ns/op	 223.58 MB/s	        99.94 hit%	    4192 B/op	       2 allocs/op
+BenchmarkLR46PrefixCache/hot4/16-2        	    7622	     17416 ns/op	 235.18 MB/s	        99.95 hit%	    4189 B/op	       2 allocs/op
+BenchmarkLR46PrefixCache/hot4/16-2        	    5060	     33782 ns/op	 121.25 MB/s	        99.92 hit%	    4195 B/op	       2 allocs/op
+BenchmarkLR46PrefixCache/hot4/16-2        	    4514	     24437 ns/op	 167.61 MB/s	        99.91 hit%	    4198 B/op	       2 allocs/op
+BenchmarkLR46PrefixCache/shifted4/0-2     	    2901	     43501 ns/op	  94.16 MB/s	   30527 B/op	       7 allocs/op
+BenchmarkLR46PrefixCache/shifted4/0-2     	    1815	     60702 ns/op	  67.48 MB/s	   30267 B/op	       7 allocs/op
+BenchmarkLR46PrefixCache/shifted4/0-2     	    2955	     45067 ns/op	  90.89 MB/s	   30529 B/op	       7 allocs/op
+BenchmarkLR46PrefixCache/shifted4/1-2     	    3452	     35595 ns/op	 115.07 MB/s	        25.17 hit%	   23874 B/op	       6 allocs/op
+BenchmarkLR46PrefixCache/shifted4/1-2     	    4290	     33324 ns/op	 122.92 MB/s	        25.20 hit%	   23935 B/op	       6 allocs/op
+BenchmarkLR46PrefixCache/shifted4/1-2     	    3818	     31755 ns/op	 128.99 MB/s	        25.38 hit%	   23735 B/op	       6 allocs/op
+BenchmarkLR46PrefixCache/shifted4/4-2     	    6775	     19426 ns/op	 210.85 MB/s	        93.74 hit%	    5813 B/op	       2 allocs/op
+BenchmarkLR46PrefixCache/shifted4/4-2     	    7305	     18365 ns/op	 223.03 MB/s	        93.70 hit%	    5828 B/op	       2 allocs/op
+BenchmarkLR46PrefixCache/shifted4/4-2     	    6103	     19463 ns/op	 210.45 MB/s	        93.71 hit%	    5829 B/op	       2 allocs/op
+BenchmarkLR46PrefixCache/shifted4/16-2    	    4246	     26524 ns/op	 154.43 MB/s	        93.69 hit%	    5831 B/op	       2 allocs/op
+BenchmarkLR46PrefixCache/shifted4/16-2    	    6986	     18635 ns/op	 219.80 MB/s	        93.70 hit%	    5821 B/op	       2 allocs/op
+BenchmarkLR46PrefixCache/shifted4/16-2    	    7172	     18004 ns/op	 227.50 MB/s	        93.73 hit%	    5824 B/op	       2 allocs/op
+BenchmarkLR46PrefixCache/hot16/0-2        	    3243	     39199 ns/op	 104.49 MB/s	   29232 B/op	       7 allocs/op
+BenchmarkLR46PrefixCache/hot16/0-2        	    3205	     46824 ns/op	  87.48 MB/s	   29232 B/op	       7 allocs/op
+BenchmarkLR46PrefixCache/hot16/0-2        	    3501	     98030 ns/op	  41.78 MB/s	   29232 B/op	       7 allocs/op
+BenchmarkLR46PrefixCache/hot16/1-2        	    2334	     53329 ns/op	  76.81 MB/s	         6.598 hit%	   27623 B/op	       7 allocs/op
+BenchmarkLR46PrefixCache/hot16/1-2        	    1824	     63162 ns/op	  64.85 MB/s	         6.579 hit%	   27628 B/op	       7 allocs/op
+BenchmarkLR46PrefixCache/hot16/1-2        	    3057	     41044 ns/op	  99.80 MB/s	         6.542 hit%	   27637 B/op	       7 allocs/op
+BenchmarkLR46PrefixCache/hot16/4-2        	    3009	     39783 ns/op	 102.96 MB/s	        24.53 hit%	   23122 B/op	       6 allocs/op
+BenchmarkLR46PrefixCache/hot16/4-2        	    3558	     31349 ns/op	 130.66 MB/s	        24.59 hit%	   23106 B/op	       6 allocs/op
+BenchmarkLR46PrefixCache/hot16/4-2        	    2872	     41898 ns/op	  97.76 MB/s	        24.37 hit%	   23161 B/op	       6 allocs/op
+BenchmarkLR46PrefixCache/hot16/16-2       	    6468	     19949 ns/op	 205.33 MB/s	        99.75 hit%	    4238 B/op	       2 allocs/op
+BenchmarkLR46PrefixCache/hot16/16-2       	    4620	     21971 ns/op	 186.43 MB/s	        99.65 hit%	    4262 B/op	       2 allocs/op
+BenchmarkLR46PrefixCache/hot16/16-2       	    5992	     23102 ns/op	 177.30 MB/s	        99.73 hit%	    4243 B/op	       2 allocs/op
+BenchmarkLR46PrefixCache/sweep64/0-2      	    1168	     93641 ns/op	  43.74 MB/s	   30390 B/op	       7 allocs/op
+BenchmarkLR46PrefixCache/sweep64/0-2      	     891	    126277 ns/op	  32.44 MB/s	   30413 B/op	       7 allocs/op
+BenchmarkLR46PrefixCache/sweep64/0-2      	    1075	     94730 ns/op	  43.24 MB/s	   30350 B/op	       7 allocs/op
+BenchmarkLR46PrefixCache/sweep64/1-2      	    1395	     90686 ns/op	  45.17 MB/s	         0 hit%	   30411 B/op	       8 allocs/op
+BenchmarkLR46PrefixCache/sweep64/1-2      	    1250	     85487 ns/op	  47.91 MB/s	         0 hit%	   30422 B/op	       8 allocs/op
+BenchmarkLR46PrefixCache/sweep64/1-2      	    3183	     51107 ns/op	  80.15 MB/s	         0 hit%	   30437 B/op	       8 allocs/op
+BenchmarkLR46PrefixCache/sweep64/4-2      	    3081	     36500 ns/op	 112.22 MB/s	         0 hit%	   30451 B/op	       8 allocs/op
+BenchmarkLR46PrefixCache/sweep64/4-2      	    3309	     36764 ns/op	 111.41 MB/s	         0 hit%	   30438 B/op	       8 allocs/op
+BenchmarkLR46PrefixCache/sweep64/4-2      	    2584	     46636 ns/op	  87.83 MB/s	         0 hit%	   30443 B/op	       8 allocs/op
+BenchmarkLR46PrefixCache/sweep64/16-2     	    3366	     40004 ns/op	 102.39 MB/s	         0 hit%	   30441 B/op	       8 allocs/op
+BenchmarkLR46PrefixCache/sweep64/16-2     	    3084	     38426 ns/op	 106.59 MB/s	         0 hit%	   30449 B/op	       8 allocs/op
+BenchmarkLR46PrefixCache/sweep64/16-2     	    3211	     40903 ns/op	 100.14 MB/s	         0 hit%	   30450 B/op	       8 allocs/op
+BenchmarkLR46PrefixCache/mixed/0-2        	    3172	     37226 ns/op	 110.03 MB/s	   29303 B/op	       7 allocs/op
+BenchmarkLR46PrefixCache/mixed/0-2        	    3602	     41691 ns/op	  98.25 MB/s	   29315 B/op	       7 allocs/op
+BenchmarkLR46PrefixCache/mixed/0-2        	    3170	     36627 ns/op	 111.83 MB/s	   29303 B/op	       7 allocs/op
+BenchmarkLR46PrefixCache/mixed/1-2        	    3291	     34197 ns/op	 119.78 MB/s	        17.02 hit%	   25099 B/op	       6 allocs/op
+BenchmarkLR46PrefixCache/mixed/1-2        	    3267	     41179 ns/op	  99.47 MB/s	        17.05 hit%	   25091 B/op	       6 allocs/op
+BenchmarkLR46PrefixCache/mixed/1-2        	    2430	     45391 ns/op	  90.24 MB/s	        17.08 hit%	   25085 B/op	       6 allocs/op
+BenchmarkLR46PrefixCache/mixed/4-2        	    4539	     29263 ns/op	 139.97 MB/s	        59.02 hit%	   14545 B/op	       4 allocs/op
+BenchmarkLR46PrefixCache/mixed/4-2        	    4862	     25157 ns/op	 162.82 MB/s	        59.11 hit%	   14517 B/op	       4 allocs/op
+BenchmarkLR46PrefixCache/mixed/4-2        	    4285	     25788 ns/op	 158.83 MB/s	        59.35 hit%	   14469 B/op	       4 allocs/op
+BenchmarkLR46PrefixCache/mixed/16-2       	    5599	     45103 ns/op	  90.81 MB/s	        82.14 hit%	    8740 B/op	       3 allocs/op
+BenchmarkLR46PrefixCache/mixed/16-2       	    6172	     20764 ns/op	 197.26 MB/s	        82.34 hit%	    8682 B/op	       3 allocs/op
+BenchmarkLR46PrefixCache/mixed/16-2       	    6285	     20007 ns/op	 204.73 MB/s	        82.29 hit%	    8705 B/op	       3 allocs/op
+PASS

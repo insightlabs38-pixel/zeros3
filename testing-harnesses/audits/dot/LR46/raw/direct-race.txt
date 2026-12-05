@@ -1,0 +1,16 @@
+=== RUN   TestLR46SharedPrepareConcurrent
+--- PASS: TestLR46SharedPrepareConcurrent (0.45s)
+=== RUN   TestLR46DirectFlat
+--- PASS: TestLR46DirectFlat (1.04s)
+=== RUN   TestLR46Refinement
+    lr46_test.go:214: {"BF16bank":142,"F16bank":142,"cohort":"pythia-near","result":{"NativeRKey":644854,"RefinedRKey":642100,"HybridBest":635814,"Best":635797,"Blocks":184,"Win":163,"Useful":34,"Raw":753664},"type":"refinement","width":4096}
+    lr46_test.go:214: {"BF16bank":142,"F16bank":142,"cohort":"pythia-far","result":{"NativeRKey":680412,"RefinedRKey":676294,"HybridBest":643031,"Best":642847,"Blocks":184,"Win":168,"Useful":0,"Raw":753664},"type":"refinement","width":4096}
+    lr46_test.go:214: {"BF16bank":142,"F16bank":142,"cohort":"smol-tuned","result":{"NativeRKey":752652,"RefinedRKey":747562,"HybridBest":747946,"Best":752298,"Blocks":384,"Win":384,"Useful":383,"Raw":1568640},"type":"refinement","width":4096}
+    lr46_test.go:214: {"BF16bank":142,"F16bank":142,"cohort":"pythia-near","result":{"NativeRKey":637608,"RefinedRKey":633340,"HybridBest":628850,"Best":629418,"Blocks":46,"Win":42,"Useful":19,"Raw":753664},"type":"refinement","width":16384}
+    lr46_test.go:214: {"BF16bank":142,"F16bank":142,"cohort":"pythia-far","result":{"NativeRKey":673452,"RefinedRKey":667813,"HybridBest":637112,"Best":637113,"Blocks":46,"Win":46,"Useful":4,"Raw":753664},"type":"refinement","width":16384}
+    lr46_test.go:214: {"BF16bank":142,"F16bank":142,"cohort":"smol-tuned","result":{"NativeRKey":737296,"RefinedRKey":729037,"HybridBest":729133,"Best":737121,"Blocks":96,"Win":96,"Useful":96,"Raw":1568640},"type":"refinement","width":16384}
+    lr46_test.go:214: {"BF16bank":142,"F16bank":142,"cohort":"pythia-near","result":{"NativeRKey":635757,"RefinedRKey":631111,"HybridBest":627128,"Best":627822,"Blocks":12,"Win":11,"Useful":5,"Raw":753664},"type":"refinement","width":65536}
+    lr46_test.go:214: {"BF16bank":142,"F16bank":142,"cohort":"pythia-far","result":{"NativeRKey":671617,"RefinedRKey":665604,"HybridBest":635527,"Best":635595,"Blocks":12,"Win":12,"Useful":1,"Raw":753664},"type":"refinement","width":65536}
+    lr46_test.go:214: {"BF16bank":142,"F16bank":142,"cohort":"smol-tuned","result":{"NativeRKey":733316,"RefinedRKey":724243,"HybridBest":724267,"Best":733210,"Blocks":24,"Win":24,"Useful":24,"Raw":1568640},"type":"refinement","width":65536}
+--- PASS: TestLR46Refinement (26.36s)
+PASS
