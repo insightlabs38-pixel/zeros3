@@ -1,0 +1,113 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -119615,6 +119615,63 @@
+ 	}
+ }
+ 
++// digest32 streams the existing XXH32 frame-content checksum without retaining the frame.
++type hcLz4z3_digest32 struct {
++	seed uint32
++	lane [4]uint32
++	n    uint64
++	used int
++	tail [16]byte
++}
++
++func hcLz4z3_newDigest32(seed uint32) hcLz4z3_digest32 {
++	return hcLz4z3_digest32{seed: seed, lane: [4]uint32{seed + hcLz4z3_p32a + hcLz4z3_p32b, seed + hcLz4z3_p32b, seed, seed - hcLz4z3_p32a}}
++}
++func (d *hcLz4z3_digest32) step(p []byte) {
++	for j := range d.lane {
++		d.lane[j] = bits.RotateLeft32(d.lane[j]+binary.LittleEndian.Uint32(p[j*4:])*hcLz4z3_p32b, 13) * hcLz4z3_p32a
++	}
++}
++func (d *hcLz4z3_digest32) write(p []byte) {
++	d.n += uint64(len(p))
++	if d.used != 0 {
++		n := copy(d.tail[d.used:], p)
++		d.used += n
++		p = p[n:]
++		if d.used < 16 {
++			return
++		}
++		d.step(d.tail[:])
++		d.used = 0
++	}
++	for len(p) >= 16 {
++		d.step(p[:16])
++		p = p[16:]
++	}
++	d.used = copy(d.tail[:], p)
++}
++func (d *hcLz4z3_digest32) sum() uint32 {
++	h := d.seed + hcLz4z3_p32e
++	if d.n >= 16 {
++		h = bits.RotateLeft32(d.lane[0], 1) + bits.RotateLeft32(d.lane[1], 7) + bits.RotateLeft32(d.lane[2], 12) + bits.RotateLeft32(d.lane[3], 18)
++	}
++	h += uint32(d.n)
++	p := d.tail[:d.used]
++	for len(p) >= 4 {
++		h = bits.RotateLeft32(h+binary.LittleEndian.Uint32(p)*hcLz4z3_p32c, 17) * hcLz4z3_p32d
++		p = p[4:]
++	}
++	for _, b := range p {
++		h = bits.RotateLeft32(h+uint32(b)*hcLz4z3_p32e, 11) * hcLz4z3_p32a
++	}
++	h ^= h >> 15
++	h *= hcLz4z3_p32b
++	h ^= h >> 13
++	h *= hcLz4z3_p32c
++	h ^= h >> 16
++	return h
++}
++
+ func hcLz4z3_replayFrame(w io.Writer, r *hcLz4z3_rd, plain io.Reader, lim hcLz4z3Limits, total *int64) error {
+ 	hl, err := r.uv(64)
+ 	if err != nil {
+@@ -119637,6 +119694,8 @@
+ 	}
+ 	var content []byte
+ 	var lr hcLz4z3_linkRun
++	var frameN int64
++	frameHash := hcLz4z3_newDigest32(0)
+ 	for i := uint64(0); i < nb; i++ {
+ 		tag, err := r.take(1)
+ 		if err != nil {
+@@ -119657,7 +119716,7 @@
+ 			}
+ 			r.i += k
+ 		}
+-		if int64(len(content))+int64(n) > int64(lim.MaxDecoded) {
++		if frameN+int64(n) > int64(lim.MaxDecoded) {
+ 			return hcLz4z3ErrLimit
+ 		}
+ 		p := make([]byte, n)
+@@ -119667,8 +119726,13 @@
+ 		var blk []byte
+ 		sz := uint32(n)
+ 		start := len(content)
+-		content = append(content, p...)
+-		lr.ends = append(lr.ends, len(content))
++		frameN += int64(n)
++		if !d.indep {
++			content = append(content, p...)
++			lr.ends = append(lr.ends, len(content))
++		} else if d.ccks {
++			frameHash.write(p)
++		}
+ 		if tag[0]&1 != 0 {
+ 			blk, sz = p, uint32(n)|0x80000000
+ 		} else {
+@@ -119733,7 +119797,11 @@
+ 	var c uint32
+ 	switch ck[0] {
+ 	case 1:
+-		c = hcLz4z3XXH32(content, 0)
++		if d.indep {
++			c = frameHash.sum()
++		} else {
++			c = hcLz4z3XXH32(content, 0)
++		}
+ 	case 2:
+ 		e, err := r.take(4)
+ 		if err != nil {

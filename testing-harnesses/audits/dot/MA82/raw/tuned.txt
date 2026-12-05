@@ -1,0 +1,49 @@
+=== RUN   TestMA82FragmentedXXH32
+xxh32 all seed/split profiles=390
+--- PASS: TestMA82FragmentedXXH32 (0.15s)
+=== RUN   TestMA82AdditionalFrameFlags
+receipt	map.000.frame.lz4	5	0	d756b4e2d9367b631b8489eddf17bb9a260bfd0ab5a85a20e60c82c0047882cc
+receipt	map.010.frame.lz4	5	0	ace85d0405e3a78e9a3e3cc10aeabb87ee3a53f77954f354abf59954ce4b318e
+receipt	map.100.frame.lz4	5	0	81c0b63b3ca1bef9a071f63861cc788cea88fd1da288cf60ea8643633b9f7294
+receipt	map.110.frame.lz4	5	0	ec57eb972d789bee0bae57530be3379520cf2a8b99dfe7080a9847e113f78549
+receipt	map.011.frame.lz4	5	0	042c733001222316a851bf30408b8035c905f4615d01f957631a9e8b31c92d05
+receipt	map.111.frame.lz4	5	0	9292d98f766cd0ff9f52e9154022c069397e0f06e809057102ad74c1c5c11402
+receipt	stored.000.frame.lz4	8	8	549edde90851e8c9d600485477cd3933dd5d5c6ece46789373af4da25d1654b0
+receipt	stored.010.frame.lz4	8	8	717bb5ea2dcd4555dffb6dff7b009ee512ab5961eb7726e7529d76d92e4a0b16
+receipt	stored.100.frame.lz4	8	8	d8729b3cc0cb55f274d0fc01c6088ed22ef61e064bdd1718f569b34d351dd9e2
+receipt	stored.110.frame.lz4	8	8	884b9d04bd75cd0755654c0b455ea6ca11682b58f9f2d12569936a284d4a6995
+receipt	stored.011.frame.lz4	8	8	1a71cf9e090df14eb3c8158c06e28b658410fa026d3d9ae13326353403a8a666
+receipt	stored.111.frame.lz4	8	8	09bd58ff4eba5862d6b7589d4d4a9f1299e4cf1ca36a7a36dbdc50a5fdfedf39
+receipt	empty.000.frame.lz4	0	0	39015660c745f3de4679b06ae6a4d9714430eab7ee3103d192a40fa457e718cd
+receipt	empty.010.frame.lz4	0	0	e306acd6d947af8b337fc71ff3fc76c98498696f9ccc73d75bf77c63bc51f6dd
+receipt	empty.100.frame.lz4	0	0	39015660c745f3de4679b06ae6a4d9714430eab7ee3103d192a40fa457e718cd
+receipt	empty.110.frame.lz4	0	0	e306acd6d947af8b337fc71ff3fc76c98498696f9ccc73d75bf77c63bc51f6dd
+receipt	empty.011.frame.lz4	0	0	30eeaf8f9f78621a8dfb311fa88f1b3cbbb502bc2eadb013ab1dd2e4ef5cd04a
+receipt	empty.111.frame.lz4	0	0	30eeaf8f9f78621a8dfb311fa88f1b3cbbb502bc2eadb013ab1dd2e4ef5cd04a
+additional frames 18
+--- PASS: TestMA82AdditionalFrameFlags (0.27s)
+=== RUN   TestMA82Frames
+receipt	shakespeare.link.b4.frame.lz4	1	2	1	4e71c0bcff83d9698fbad6249b2a87e22fe880b4e80cdb9e59e3a7da2bf6fe97
+receipt	shakespeare.ind.b4.frame.lz4	1	2	0	1ae4b2245d0c51d93d579e3d72fd8528c60374965007ab6cfaba544283a1531e
+receipt	typescript.link.b4.frame.lz4	1	4	1	ef71b10a4b2b689ad5b86203affe67d8f1a2cda0a75f02bec874b746996cd27e
+receipt	typescript.ind.b4.frame.lz4	1	4	0	dd3248e0498846e3c3b9f7f34435d3eb50cd22bc32eacc9727263d98ce771371
+receipt	jquery.link.b4.frame.lz4	1	2	1	6a80e132672620b933d9b1236e222bdef19cbef4c94afe52082122b418c2ad9e
+receipt	jquery.ind.b4.frame.lz4	1	2	0	b3d436f7fc645b819d5bec0ee102b2c3b9d631d88899957cb6e5b886b3e18273
+receipt	markdown.link.b4.frame.lz4	1	4	1	5e4be4ac98b984a9668f36205e52c334be589330b6e952e9e70a229c728c8825
+receipt	markdown.ind.b4.frame.lz4	1	4	0	9d8f6bc22870b291a4bd9fb7c6c02c806acc4ff64db1f39f4d54c45b29996bb5
+receipt	machine.link.b4.frame.lz4	1	2	1	59c21405e7947f5e400e69e444b2e8f5481269c01d2c43b88fe9d784cb887b0f
+receipt	machine.ind.b4.frame.lz4	1	2	0	a661564711510a85b4c97fdedc59a73d7010e5521afbcc9971c0f3873f577440
+receipt	checker.link.b4.frame.lz4	1	47	1	42834a3270801f8d85ae4e5ee4aac40a99ca3c0d0f6f692310658d4beabc1ac9
+receipt	checker.link.b5.frame.lz4	1	12	1	0878d23bb797fada94bf24c2268d242eef506eb7a3cf7e7f9f35033a87ef7bed
+receipt	checker.ind.b4.frame.lz4	1	47	0	6826bcae46ff7f8efc20b6a83aa59609dcd35543b9bf6524702c6341b5dd2096
+receipt	checker.ind.b5.frame.lz4	1	12	0	bf6eaae467264f2eb02817750f31252a9bf9a8969d96af89378290646417c702
+receipt	amalgam.link.b4.frame.lz4	1	4	1	78cceb0e768fbe4aeeadae25fa44266ad2cd8187f1c457c4289acdb57ff5cc84
+receipt	amalgam.ind.b4.frame.lz4	1	4	0	0b228a7ebe9c88ce9579a89c41548343c096e008a1769d9d11a9d73f75caabcb
+receipt	concatenated	4	12	2	83168783231ef708a8a9e079b110d1d9a3d86758a92375e6461b78b0b6cbfe49
+--- PASS: TestMA82Frames (0.48s)
+=== RUN   TestMA82FrameBlocksAndHistory
+matched frame blocks=154 linked=77 wrong-match controls=154
+--- PASS: TestMA82FrameBlocksAndHistory (0.11s)
+=== RUN   TestMA82StoredBlockCheckSum
+--- PASS: TestMA82StoredBlockCheckSum (0.41s)
+PASS

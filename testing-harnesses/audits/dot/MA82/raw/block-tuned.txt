@@ -1,0 +1,63 @@
+=== RUN   TestMA82PairedHistoryEdges
+exact count/output-limit controls=12
+--- PASS: TestMA82PairedHistoryEdges (0.03s)
+=== RUN   TestMA82PairedHistoryEdges
+exact count/output-limit controls=12
+--- PASS: TestMA82PairedHistoryEdges (0.02s)
+=== RUN   TestMA82PairedHistoryEdges
+exact count/output-limit controls=12
+--- PASS: TestMA82PairedHistoryEdges (0.03s)
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA82DirectBlocks
+BenchmarkMA82DirectBlocks/period/decode=false
+BenchmarkMA82DirectBlocks/period/decode=false-2         	     100	   1900964 ns/op	 5546063 B/op	      15 allocs/op
+BenchmarkMA82DirectBlocks/period/decode=false-2         	      82	   2392417 ns/op	 5546056 B/op	      15 allocs/op
+BenchmarkMA82DirectBlocks/period/decode=false-2         	      78	   2269156 ns/op	 5546060 B/op	      15 allocs/op
+BenchmarkMA82DirectBlocks/period/build=false
+BenchmarkMA82DirectBlocks/period/build=false-2          	     142	   1564617 ns/op	  532481 B/op	       1 allocs/op
+BenchmarkMA82DirectBlocks/period/build=false-2          	     118	   1979363 ns/op	  532480 B/op	       1 allocs/op
+BenchmarkMA82DirectBlocks/period/build=false-2          	     100	   1501609 ns/op	  532480 B/op	       1 allocs/op
+BenchmarkMA82DirectBlocks/period/decode=true
+BenchmarkMA82DirectBlocks/period/decode=true-2          	     666	    213776 ns/op	 1114184 B/op	       4 allocs/op
+BenchmarkMA82DirectBlocks/period/decode=true-2          	     561	    238994 ns/op	 1114184 B/op	       4 allocs/op
+BenchmarkMA82DirectBlocks/period/decode=true-2          	     769	    254099 ns/op	 1114184 B/op	       4 allocs/op
+BenchmarkMA82DirectBlocks/period/build=true
+BenchmarkMA82DirectBlocks/period/build=true-2           	    1842	     75467 ns/op	  532480 B/op	       1 allocs/op
+BenchmarkMA82DirectBlocks/period/build=true-2           	    2169	     64185 ns/op	  532480 B/op	       1 allocs/op
+BenchmarkMA82DirectBlocks/period/build=true-2           	    3331	     66452 ns/op	  532480 B/op	       1 allocs/op
+BenchmarkMA82DirectBlocks/linked/decode=false
+BenchmarkMA82DirectBlocks/linked/decode=false-2         	     794	    168362 ns/op	  847848 B/op	      20 allocs/op
+BenchmarkMA82DirectBlocks/linked/decode=false-2         	     812	    213727 ns/op	  847848 B/op	      20 allocs/op
+BenchmarkMA82DirectBlocks/linked/decode=false-2         	     871	    168537 ns/op	  847848 B/op	      20 allocs/op
+BenchmarkMA82DirectBlocks/linked/build=false
+BenchmarkMA82DirectBlocks/linked/build=false-2          	    2259	    123614 ns/op	   40960 B/op	       1 allocs/op
+BenchmarkMA82DirectBlocks/linked/build=false-2          	    2077	     69776 ns/op	   40960 B/op	       1 allocs/op
+BenchmarkMA82DirectBlocks/linked/build=false-2          	    2031	     72047 ns/op	   40960 B/op	       1 allocs/op
+BenchmarkMA82DirectBlocks/linked/decode=true
+BenchmarkMA82DirectBlocks/linked/decode=true-2          	     955	    171448 ns/op	  585704 B/op	      18 allocs/op
+BenchmarkMA82DirectBlocks/linked/decode=true-2          	    1021	    134692 ns/op	  585704 B/op	      18 allocs/op
+BenchmarkMA82DirectBlocks/linked/decode=true-2          	    1044	    139732 ns/op	  585704 B/op	      18 allocs/op
+BenchmarkMA82DirectBlocks/linked/build=true
+BenchmarkMA82DirectBlocks/linked/build=true-2           	    2516	     59039 ns/op	   40960 B/op	       1 allocs/op
+BenchmarkMA82DirectBlocks/linked/build=true-2           	    2396	     59277 ns/op	   40960 B/op	       1 allocs/op
+BenchmarkMA82DirectBlocks/linked/build=true-2           	    2460	     65041 ns/op	   40960 B/op	       1 allocs/op
+BenchmarkMA82DirectBlocks/independent/decode=false
+BenchmarkMA82DirectBlocks/independent/decode=false-2    	     840	    253532 ns/op	  887464 B/op	      36 allocs/op
+BenchmarkMA82DirectBlocks/independent/decode=false-2    	     840	    219870 ns/op	  887464 B/op	      36 allocs/op
+BenchmarkMA82DirectBlocks/independent/decode=false-2    	     543	    246605 ns/op	  887464 B/op	      36 allocs/op
+BenchmarkMA82DirectBlocks/independent/build=false
+BenchmarkMA82DirectBlocks/independent/build=false-2     	    1332	    323486 ns/op	   40960 B/op	       1 allocs/op
+BenchmarkMA82DirectBlocks/independent/build=false-2     	    2162	     77307 ns/op	   40960 B/op	       1 allocs/op
+BenchmarkMA82DirectBlocks/independent/build=false-2     	    2078	     76859 ns/op	   40960 B/op	       1 allocs/op
+BenchmarkMA82DirectBlocks/independent/decode=true
+BenchmarkMA82DirectBlocks/independent/decode=true-2     	     768	    248156 ns/op	  887464 B/op	      36 allocs/op
+BenchmarkMA82DirectBlocks/independent/decode=true-2     	     766	    303268 ns/op	  887464 B/op	      36 allocs/op
+BenchmarkMA82DirectBlocks/independent/decode=true-2     	     607	    226194 ns/op	  887464 B/op	      36 allocs/op
+BenchmarkMA82DirectBlocks/independent/build=true
+BenchmarkMA82DirectBlocks/independent/build=true-2      	    2115	     65330 ns/op	   40960 B/op	       1 allocs/op
+BenchmarkMA82DirectBlocks/independent/build=true-2      	    2058	     71487 ns/op	   40960 B/op	       1 allocs/op
+BenchmarkMA82DirectBlocks/independent/build=true-2      	    2166	     69223 ns/op	   40960 B/op	       1 allocs/op
+PASS
+ok  	command-line-arguments	8.229s

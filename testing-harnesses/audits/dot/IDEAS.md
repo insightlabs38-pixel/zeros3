@@ -539,3 +539,13 @@ High-compression search has its own backward widening and optimal-parse
 state. Do not assume the fast producer's seed proof bounds it. Profile actual
 expiry/mismatch and before-length checks first, and use the unchanged original
 replay bytes as the final admission gate.
+
+### MA82-IDEA-01: Price linked provider state independently from retained bytes
+Independent frame replay no longer needs a complete decoded prefix. Linked
+replay still carries producer state; a bounded physical ring may be possible
+but requires exact offset translation and measurements of real linked inputs.
+
+### MA82-IDEA-02: Make small exact block construction capacity match the wire
+Large overlapping runs can still reserve approximately half of the decoded
+block even when the reconstructed wire is tiny. Trial bounded prepricing only
+when sequence counts are low; retain the full match-data proof.

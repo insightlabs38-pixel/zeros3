@@ -1,0 +1,277 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -118863,8 +118863,12 @@
+ 	if want > lim.MaxDecoded {
+ 		return nil, nil, hcLz4z3ErrLimit
+ 	}
+-	out := make([]byte, nh, nh+max(want, 0))
+-	copy(out, hist)
++	initial := max(want, 0)
++	if want < 0 && nh > 0 {
++		// The previous block is a bounded allocation hint, not copied history.
++		initial = min(nh, lim.MaxDecoded)
++	}
++	out := make([]byte, 0, initial)
+ 	var seqs []hcLz4z3Seq
+ 	ip := 0
+ 	for {
+@@ -118885,7 +118889,7 @@
+ 		if lit < 0 || lit > len(block)-ip {
+ 			return nil, nil, hcLz4z3_corrupt("literal run %d exceeds block", lit)
+ 		}
+-		if len(out)-nh+lit > lim.MaxDecoded {
++		if len(out)+lit > lim.MaxDecoded {
+ 			return nil, nil, hcLz4z3ErrLimit
+ 		}
+ 		out = append(out, block[ip:ip+lit]...)
+@@ -118905,8 +118909,8 @@
+ 		}
+ 		off := int(block[ip]) | int(block[ip+1])<<8
+ 		ip += 2
+-		if off == 0 || off > len(out) {
+-			return nil, nil, hcLz4z3_corrupt("offset %d with %d bytes of history", off, len(out))
++		if off == 0 || off > nh+len(out) {
++			return nil, nil, hcLz4z3_corrupt("offset %d with %d bytes of history", off, nh+len(out))
+ 		}
+ 		ml := int(tok & 15)
+ 		if ml == 15 {
+@@ -118918,22 +118922,38 @@
+ 			ml += n
+ 		}
+ 		ml += hcLz4z3_minMatch
+-		if ml < 0 || len(out)-nh+ml > lim.MaxDecoded {
++		if ml < 0 || len(out)+ml > lim.MaxDecoded {
+ 			return nil, nil, hcLz4z3ErrLimit
+ 		}
+-		if off >= ml {
+-			out = append(out, out[len(out)-off:len(out)-off+ml]...)
+-		} else {
+-			for i := 0; i < ml; i++ { // overlapping copy repeats the last 'off' bytes
+-				out = append(out, out[len(out)-off])
++		remaining := ml
++		if from := len(out) - off; from < 0 {
++			// Only fetch the old history bytes actually named by the match.
++			part := min(remaining, -from)
++			out = append(out, hist[nh+from:nh+from+part]...)
++			remaining -= part
++		}
++		if remaining > 0 {
++			if off >= remaining {
++				out = append(out, out[len(out)-off:len(out)-off+remaining]...)
++			} else if remaining <= 32 {
++				for i := 0; i < remaining; i++ {
++					out = append(out, out[len(out)-off])
++				}
++			} else {
++				at := len(out)
++				out = slices.Grow(out, remaining)[:at+remaining]
++				wrote := copy(out[at:], out[at-off:at])
++				for wrote < remaining {
++					wrote += copy(out[at+wrote:], out[at:at+wrote])
++				}
+ 			}
+ 		}
+ 		seqs = append(seqs, hcLz4z3Seq{Lit: lit, Match: ml, Off: off})
+ 	}
+-	if want >= 0 && len(out)-nh != want {
+-		return nil, nil, hcLz4z3_corrupt("decoded %d bytes, expected %d", len(out)-nh, want)
++	if want >= 0 && len(out) != want {
++		return nil, nil, hcLz4z3_corrupt("decoded %d bytes, expected %d", len(out), want)
+ 	}
+-	return out[nh:], seqs, nil
++	return out, seqs, nil
+ }
+ 
+ // extLen reads a 255-extension length. It rejects values that overflow an int32.
+@@ -119012,23 +119032,21 @@
+ 			if s.Match > len(plain)-pos {
+ 				return nil, hcLz4z3_recipeErr("sequence %d: match runs past the payload", i)
+ 			}
+-			if pos >= s.Off && s.Off >= s.Match {
+-				if !bytes.Equal(plain[pos:pos+s.Match], plain[pos-s.Off:pos-s.Off+s.Match]) {
++			from := pos - s.Off
++			n := s.Match
++			dst := plain[pos : pos+n]
++			if from < 0 {
++				part := min(n, -from)
++				if !bytes.Equal(dst[:part], hist[nh+from:nh+from+part]) {
+ 					return nil, hcLz4z3_recipeErr("sequence %d: payload differs from the match source", i)
+ 				}
+-			} else {
+-				for j := 0; j < s.Match; j++ { // the payload must contain the copy the block implies
+-					k := pos + j - s.Off
+-					src := byte(0)
+-					if k >= 0 {
+-						src = plain[k]
+-					} else {
+-						src = hist[nh+k]
+-					}
+-					if plain[pos+j] != src {
+-						return nil, hcLz4z3_recipeErr("sequence %d: payload differs from the match source", i)
+-					}
+-				}
++				dst = dst[part:]
++				from += part
++			}
++			// The complete decoded block is already present. Comparing overlapping
++			// slices checks exactly the same source bytes as the scalar forward walk.
++			if len(dst) > 0 && !bytes.Equal(dst, plain[from:from+len(dst)]) {
++				return nil, hcLz4z3_recipeErr("sequence %d: payload differs from the match source", i)
+ 			}
+ 			out = append(out, byte(s.Off), byte(s.Off>>8))
+ 			if ml >= 15 {
+@@ -119417,7 +119435,7 @@
+ 	if !d.indep {
+ 		st.Linked++
+ 	}
+-	var content []byte // this frame's payload so far
++	frameStart := pb.Len()
+ 	var blocks []byte
+ 	var la hcLz4z3_linkAnalysis
+ 	nblocks := 0
+@@ -119458,6 +119476,7 @@
+ 		if ext != nil {
+ 			tag |= 2
+ 		}
++		content := pb.Bytes()[frameStart:]
+ 		var payload []byte
+ 		var lseqs []hcLz4z3Seq
+ 		blocks = append(blocks, tag)
+@@ -119500,15 +119519,15 @@
+ 		if len(content)+len(payload) > lim.MaxDecoded {
+ 			return nil, 0, hcLz4z3ErrLimit
+ 		}
+-		content = append(content, payload...)
++		pb.Write(payload)
+ 		if d.indep {
+ 			blocks = append(blocks, ext...)
+ 		} else { // linked frames are emitted once the profile is chosen
+ 			blocks = blocks[:0]
+-			la.block(content, len(payload), lseqs, tag, ext)
++			la.block(pb.Bytes()[frameStart:], len(payload), lseqs, tag, ext)
+ 		}
+-		pb.Write(payload)
+ 	}
++	content := pb.Bytes()[frameStart:]
+ 	if !d.indep {
+ 		blocks = la.emit(st)
+ 	}
+@@ -119615,6 +119634,63 @@
+ 	}
+ }
+ 
++// digest32 streams the existing XXH32 frame-content checksum without retaining the frame.
++type hcLz4z3_digest32 struct {
++	seed uint32
++	lane [4]uint32
++	n    uint64
++	used int
++	tail [16]byte
++}
++
++func hcLz4z3_newDigest32(seed uint32) hcLz4z3_digest32 {
++	return hcLz4z3_digest32{seed: seed, lane: [4]uint32{seed + hcLz4z3_p32a + hcLz4z3_p32b, seed + hcLz4z3_p32b, seed, seed - hcLz4z3_p32a}}
++}
++func (d *hcLz4z3_digest32) step(p []byte) {
++	for j := range d.lane {
++		d.lane[j] = bits.RotateLeft32(d.lane[j]+binary.LittleEndian.Uint32(p[j*4:])*hcLz4z3_p32b, 13) * hcLz4z3_p32a
++	}
++}
++func (d *hcLz4z3_digest32) write(p []byte) {
++	d.n += uint64(len(p))
++	if d.used != 0 {
++		n := copy(d.tail[d.used:], p)
++		d.used += n
++		p = p[n:]
++		if d.used < 16 {
++			return
++		}
++		d.step(d.tail[:])
++		d.used = 0
++	}
++	for len(p) >= 16 {
++		d.step(p[:16])
++		p = p[16:]
++	}
++	d.used = copy(d.tail[:], p)
++}
++func (d *hcLz4z3_digest32) sum() uint32 {
++	h := d.seed + hcLz4z3_p32e
++	if d.n >= 16 {
++		h = bits.RotateLeft32(d.lane[0], 1) + bits.RotateLeft32(d.lane[1], 7) + bits.RotateLeft32(d.lane[2], 12) + bits.RotateLeft32(d.lane[3], 18)
++	}
++	h += uint32(d.n)
++	p := d.tail[:d.used]
++	for len(p) >= 4 {
++		h = bits.RotateLeft32(h+binary.LittleEndian.Uint32(p)*hcLz4z3_p32c, 17) * hcLz4z3_p32d
++		p = p[4:]
++	}
++	for _, b := range p {
++		h = bits.RotateLeft32(h+uint32(b)*hcLz4z3_p32e, 11) * hcLz4z3_p32a
++	}
++	h ^= h >> 15
++	h *= hcLz4z3_p32b
++	h ^= h >> 13
++	h *= hcLz4z3_p32c
++	h ^= h >> 16
++	return h
++}
++
+ func hcLz4z3_replayFrame(w io.Writer, r *hcLz4z3_rd, plain io.Reader, lim hcLz4z3Limits, total *int64) error {
+ 	hl, err := r.uv(64)
+ 	if err != nil {
+@@ -119636,7 +119712,10 @@
+ 		return err
+ 	}
+ 	var content []byte
++	var blockBuf []byte
+ 	var lr hcLz4z3_linkRun
++	var frameN int64
++	frameHash := hcLz4z3_newDigest32(0)
+ 	for i := uint64(0); i < nb; i++ {
+ 		tag, err := r.take(1)
+ 		if err != nil {
+@@ -119657,18 +119736,26 @@
+ 			}
+ 			r.i += k
+ 		}
+-		if int64(len(content))+int64(n) > int64(lim.MaxDecoded) {
++		if frameN+int64(n) > int64(lim.MaxDecoded) {
+ 			return hcLz4z3ErrLimit
+ 		}
+-		p := make([]byte, n)
++		if uint64(cap(blockBuf)) < n {
++			blockBuf = make([]byte, n)
++		}
++		p := blockBuf[:n]
+ 		if _, err := io.ReadFull(plain, p); err != nil {
+ 			return hcLz4z3_recipeErr("payload ended inside a block: %v", err)
+ 		}
+ 		var blk []byte
+ 		sz := uint32(n)
+ 		start := len(content)
+-		content = append(content, p...)
+-		lr.ends = append(lr.ends, len(content))
++		frameN += int64(n)
++		if !d.indep {
++			content = append(content, p...)
++			lr.ends = append(lr.ends, len(content))
++		} else if d.ccks {
++			frameHash.write(p)
++		}
+ 		if tag[0]&1 != 0 {
+ 			blk, sz = p, uint32(n)|0x80000000
+ 		} else {
+@@ -119733,7 +119820,11 @@
+ 	var c uint32
+ 	switch ck[0] {
+ 	case 1:
+-		c = hcLz4z3XXH32(content, 0)
++		if d.indep {
++			c = frameHash.sum()
++		} else {
++			c = hcLz4z3XXH32(content, 0)
++		}
+ 	case 2:
+ 		e, err := r.take(4)
+ 		if err != nil {

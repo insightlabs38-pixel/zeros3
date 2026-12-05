@@ -1,0 +1,38 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -119417,7 +119417,7 @@
+ 	if !d.indep {
+ 		st.Linked++
+ 	}
+-	var content []byte // this frame's payload so far
++	frameStart := pb.Len()
+ 	var blocks []byte
+ 	var la hcLz4z3_linkAnalysis
+ 	nblocks := 0
+@@ -119458,6 +119458,7 @@
+ 		if ext != nil {
+ 			tag |= 2
+ 		}
++		content := pb.Bytes()[frameStart:]
+ 		var payload []byte
+ 		var lseqs []hcLz4z3Seq
+ 		blocks = append(blocks, tag)
+@@ -119500,15 +119501,15 @@
+ 		if len(content)+len(payload) > lim.MaxDecoded {
+ 			return nil, 0, hcLz4z3ErrLimit
+ 		}
+-		content = append(content, payload...)
++		pb.Write(payload)
+ 		if d.indep {
+ 			blocks = append(blocks, ext...)
+ 		} else { // linked frames are emitted once the profile is chosen
+ 			blocks = blocks[:0]
+-			la.block(content, len(payload), lseqs, tag, ext)
++			la.block(pb.Bytes()[frameStart:], len(payload), lseqs, tag, ext)
+ 		}
+-		pb.Write(payload)
+ 	}
++	content := pb.Bytes()[frameStart:]
+ 	if !d.indep {
+ 		blocks = la.emit(st)
+ 	}

@@ -1,0 +1,24 @@
+lane=stock
+=== RUN   TestMA82IsolatedReplay
+independent replays=12 logical bytes each=3065627 allocated=581591880
+--- PASS: TestMA82IsolatedReplay (0.58s)
+PASS
+seconds=0.589 peak_kib=47828
+lane=tuned
+=== RUN   TestMA82IsolatedReplay
+independent replays=12 logical bytes each=3065627 allocated=351476200
+--- PASS: TestMA82IsolatedReplay (0.41s)
+PASS
+seconds=0.411 peak_kib=37516
+lane=tuned
+=== RUN   TestMA82IsolatedReplay
+independent replays=12 logical bytes each=3065627 allocated=352432616
+--- PASS: TestMA82IsolatedReplay (0.38s)
+PASS
+seconds=0.386 peak_kib=34380
+lane=stock
+=== RUN   TestMA82IsolatedReplay
+independent replays=12 logical bytes each=3065627 allocated=581515040
+--- PASS: TestMA82IsolatedReplay (0.44s)
+PASS
+seconds=0.447 peak_kib=44428

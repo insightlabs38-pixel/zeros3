@@ -1,0 +1,90 @@
+lane=stock
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA82Frames/checker.ind.b4.frame.lz4/analyze-2         	       1	 145902640 ns/op	  21.01 MB/s	126787256 B/op	    4570 allocs/op
+BenchmarkMA82Frames/checker.ind.b4.frame.lz4/replay-2          	       2	  48410716 ns/op	  63.33 MB/s	48292068 B/op	     971 allocs/op
+BenchmarkMA82Frames/checker.link.b4.frame.lz4/analyze-2        	       2	 106784305 ns/op	  28.71 MB/s	106114008 B/op	    2659 allocs/op
+BenchmarkMA82Frames/checker.link.b4.frame.lz4/replay-2         	       3	  34827260 ns/op	  88.02 MB/s	40919885 B/op	     917 allocs/op
+BenchmarkMA82Frames/checker.ind.b5.frame.lz4/analyze-2         	       1	 129273137 ns/op	  23.71 MB/s	118897176 B/op	    1471 allocs/op
+BenchmarkMA82Frames/checker.ind.b5.frame.lz4/replay-2          	       2	  62105102 ns/op	  49.36 MB/s	43084116 B/op	     327 allocs/op
+BenchmarkMA82Frames/checker.link.b5.frame.lz4/analyze-2        	       1	 124187078 ns/op	  24.69 MB/s	123929952 B/op	     982 allocs/op
+BenchmarkMA82Frames/checker.link.b5.frame.lz4/replay-2         	       1	  98434028 ns/op	  31.14 MB/s	44132544 B/op	     311 allocs/op
+BenchmarkMA82Frames/machine.ind.b4.frame.lz4/analyze-2         	       2	  53336978 ns/op	   1.25 MB/s	 2723580 B/op	     150 allocs/op
+BenchmarkMA82Frames/machine.ind.b4.frame.lz4/replay-2          	     100	   1539161 ns/op	  43.16 MB/s	  883840 B/op	      39 allocs/op
+PASS
+lane=analyze
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA82Frames/checker.ind.b4.frame.lz4/analyze-2         	       2	  90257421 ns/op	  33.97 MB/s	110636628 B/op	    4552 allocs/op
+BenchmarkMA82Frames/checker.ind.b4.frame.lz4/replay-2          	       3	  39421989 ns/op	  77.76 MB/s	48342234 B/op	     979 allocs/op
+BenchmarkMA82Frames/checker.link.b4.frame.lz4/analyze-2        	       2	  56082510 ns/op	  54.66 MB/s	90147744 B/op	    2644 allocs/op
+BenchmarkMA82Frames/checker.link.b4.frame.lz4/replay-2         	       3	  32198982 ns/op	  95.21 MB/s	40919933 B/op	     917 allocs/op
+BenchmarkMA82Frames/checker.ind.b5.frame.lz4/analyze-2         	       2	  92521760 ns/op	  33.13 MB/s	106642596 B/op	    1467 allocs/op
+BenchmarkMA82Frames/checker.ind.b5.frame.lz4/replay-2          	       3	  32333929 ns/op	  94.81 MB/s	43108290 B/op	     324 allocs/op
+BenchmarkMA82Frames/checker.link.b5.frame.lz4/analyze-2        	       1	  94176101 ns/op	  32.55 MB/s	111748336 B/op	     973 allocs/op
+BenchmarkMA82Frames/checker.link.b5.frame.lz4/replay-2         	       3	  34003627 ns/op	  90.16 MB/s	44132538 B/op	     311 allocs/op
+BenchmarkMA82Frames/machine.ind.b4.frame.lz4/analyze-2         	      28	   3902347 ns/op	  17.02 MB/s	 2499142 B/op	     145 allocs/op
+BenchmarkMA82Frames/machine.ind.b4.frame.lz4/replay-2          	     100	   2005583 ns/op	  33.12 MB/s	  887532 B/op	      39 allocs/op
+PASS
+lane=final
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA82Frames/checker.ind.b4.frame.lz4/analyze-2         	       1	  96304831 ns/op	  31.83 MB/s	111189840 B/op	    4561 allocs/op
+BenchmarkMA82Frames/checker.ind.b4.frame.lz4/replay-2          	       4	  24264148 ns/op	 126.34 MB/s	29281644 B/op	     903 allocs/op
+BenchmarkMA82Frames/checker.link.b4.frame.lz4/analyze-2        	       2	  70157636 ns/op	  43.70 MB/s	83963896 B/op	    3433 allocs/op
+BenchmarkMA82Frames/checker.link.b4.frame.lz4/replay-2         	       3	  32307789 ns/op	  94.89 MB/s	37913442 B/op	     871 allocs/op
+BenchmarkMA82Frames/checker.ind.b5.frame.lz4/analyze-2         	       2	  66760283 ns/op	  45.92 MB/s	106641796 B/op	    1461 allocs/op
+BenchmarkMA82Frames/checker.ind.b5.frame.lz4/replay-2          	       4	  43113381 ns/op	  71.11 MB/s	27981400 B/op	     297 allocs/op
+BenchmarkMA82Frames/checker.link.b5.frame.lz4/analyze-2        	       2	  63057544 ns/op	  48.62 MB/s	108050396 B/op	    1171 allocs/op
+BenchmarkMA82Frames/checker.link.b5.frame.lz4/replay-2         	       3	  32015170 ns/op	  95.76 MB/s	41322634 B/op	     300 allocs/op
+BenchmarkMA82Frames/machine.ind.b4.frame.lz4/analyze-2         	      19	   5409506 ns/op	  12.28 MB/s	 2523165 B/op	     146 allocs/op
+BenchmarkMA82Frames/machine.ind.b4.frame.lz4/replay-2          	     100	   1059107 ns/op	  62.72 MB/s	  715384 B/op	      33 allocs/op
+PASS
+lane=final
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA82Frames/checker.ind.b4.frame.lz4/analyze-2         	       2	  62312706 ns/op	  49.20 MB/s	110821148 B/op	    4556 allocs/op
+BenchmarkMA82Frames/checker.ind.b4.frame.lz4/replay-2          	       4	  25713067 ns/op	 119.22 MB/s	29301212 B/op	     911 allocs/op
+BenchmarkMA82Frames/checker.link.b4.frame.lz4/analyze-2        	       2	  73031870 ns/op	  41.98 MB/s	83963680 B/op	    3432 allocs/op
+BenchmarkMA82Frames/checker.link.b4.frame.lz4/replay-2         	       4	  27969478 ns/op	 109.61 MB/s	37913416 B/op	     871 allocs/op
+BenchmarkMA82Frames/checker.ind.b5.frame.lz4/analyze-2         	       2	  72238684 ns/op	  42.44 MB/s	106532532 B/op	    1469 allocs/op
+BenchmarkMA82Frames/checker.ind.b5.frame.lz4/replay-2          	       4	  23105465 ns/op	 132.68 MB/s	27963590 B/op	     301 allocs/op
+BenchmarkMA82Frames/checker.link.b5.frame.lz4/analyze-2        	       2	  73675861 ns/op	  41.61 MB/s	108050528 B/op	    1172 allocs/op
+BenchmarkMA82Frames/checker.link.b5.frame.lz4/replay-2         	       3	  32991350 ns/op	  92.92 MB/s	41322640 B/op	     300 allocs/op
+BenchmarkMA82Frames/machine.ind.b4.frame.lz4/analyze-2         	      38	   3590809 ns/op	  18.50 MB/s	 2515396 B/op	     146 allocs/op
+BenchmarkMA82Frames/machine.ind.b4.frame.lz4/replay-2          	     100	    935186 ns/op	  71.03 MB/s	  713933 B/op	      33 allocs/op
+PASS
+lane=analyze
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA82Frames/checker.ind.b4.frame.lz4/analyze-2         	       2	  68776677 ns/op	  44.57 MB/s	111152424 B/op	    4556 allocs/op
+BenchmarkMA82Frames/checker.ind.b4.frame.lz4/replay-2          	       3	  34339290 ns/op	  89.27 MB/s	48563693 B/op	     983 allocs/op
+BenchmarkMA82Frames/checker.link.b4.frame.lz4/analyze-2        	       2	  62760168 ns/op	  48.85 MB/s	90147800 B/op	    2644 allocs/op
+BenchmarkMA82Frames/checker.link.b4.frame.lz4/replay-2         	       2	  91224796 ns/op	  33.61 MB/s	40919864 B/op	     917 allocs/op
+BenchmarkMA82Frames/checker.ind.b5.frame.lz4/analyze-2         	       2	 145604612 ns/op	  21.05 MB/s	106531796 B/op	    1464 allocs/op
+BenchmarkMA82Frames/checker.ind.b5.frame.lz4/replay-2          	       3	  39070781 ns/op	  78.46 MB/s	43133002 B/op	     325 allocs/op
+BenchmarkMA82Frames/checker.link.b5.frame.lz4/analyze-2        	       2	  62601278 ns/op	  48.97 MB/s	111748204 B/op	     972 allocs/op
+BenchmarkMA82Frames/checker.link.b5.frame.lz4/replay-2         	       4	  29896569 ns/op	 102.54 MB/s	44132548 B/op	     311 allocs/op
+BenchmarkMA82Frames/machine.ind.b4.frame.lz4/analyze-2         	      34	   3980086 ns/op	  16.69 MB/s	 2530990 B/op	     147 allocs/op
+BenchmarkMA82Frames/machine.ind.b4.frame.lz4/replay-2          	     100	    964661 ns/op	  68.86 MB/s	  889756 B/op	      39 allocs/op
+PASS
+lane=stock
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA82Frames/checker.ind.b4.frame.lz4/analyze-2         	       2	  69132294 ns/op	  44.34 MB/s	127081756 B/op	    4571 allocs/op
+BenchmarkMA82Frames/checker.ind.b4.frame.lz4/replay-2          	       3	  40553962 ns/op	  75.59 MB/s	48367074 B/op	     981 allocs/op
+BenchmarkMA82Frames/checker.link.b4.frame.lz4/analyze-2        	       2	 173694114 ns/op	  17.65 MB/s	106113960 B/op	    2659 allocs/op
+BenchmarkMA82Frames/checker.link.b4.frame.lz4/replay-2         	       1	 459019314 ns/op	   6.68 MB/s	40919912 B/op	     917 allocs/op
+BenchmarkMA82Frames/checker.ind.b5.frame.lz4/analyze-2         	       2	  74498360 ns/op	  41.15 MB/s	118860568 B/op	    1472 allocs/op
+BenchmarkMA82Frames/checker.ind.b5.frame.lz4/replay-2          	       4	  34533194 ns/op	  88.77 MB/s	43084070 B/op	     326 allocs/op
+BenchmarkMA82Frames/checker.link.b5.frame.lz4/analyze-2        	       2	  58709244 ns/op	  52.22 MB/s	123929840 B/op	     981 allocs/op
+BenchmarkMA82Frames/checker.link.b5.frame.lz4/replay-2         	       3	  31636297 ns/op	  96.90 MB/s	44132512 B/op	     311 allocs/op
+BenchmarkMA82Frames/machine.ind.b4.frame.lz4/analyze-2         	      50	   2644012 ns/op	  25.12 MB/s	 2759083 B/op	     151 allocs/op
+BenchmarkMA82Frames/machine.ind.b4.frame.lz4/replay-2          	     100	   1054960 ns/op	  62.97 MB/s	  885337 B/op	      39 allocs/op
+PASS

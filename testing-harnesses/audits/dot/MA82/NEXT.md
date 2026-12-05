@@ -1,0 +1,3 @@
+# Continuation: MA83
+
+Resume contiguous DF40 source at 120289 (linked LZ4 producer/predictor and sequence recipe pricing), then the checksum/pack CLI boundary if the same base remains current. Source may move if DF41 closes: map anchors before claiming. Start by quantifying the lifetime of linked predictor arrays and how much of the already-decoded frame they really reread. A last-64-KiB byte window is not a substitute for the carried producer state. Also separate LZ4-only eager Brotli dictionary setup from required validation. Do not repeat LR49's independent fast search or MA82's independent replay allocation trial.

@@ -1,0 +1,80 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -118863,8 +118863,7 @@
+ 	if want > lim.MaxDecoded {
+ 		return nil, nil, hcLz4z3ErrLimit
+ 	}
+-	out := make([]byte, nh, nh+max(want, 0))
+-	copy(out, hist)
++	out := make([]byte, 0, max(want, 0))
+ 	var seqs []hcLz4z3Seq
+ 	ip := 0
+ 	for {
+@@ -118885,7 +118884,7 @@
+ 		if lit < 0 || lit > len(block)-ip {
+ 			return nil, nil, hcLz4z3_corrupt("literal run %d exceeds block", lit)
+ 		}
+-		if len(out)-nh+lit > lim.MaxDecoded {
++		if len(out)+lit > lim.MaxDecoded {
+ 			return nil, nil, hcLz4z3ErrLimit
+ 		}
+ 		out = append(out, block[ip:ip+lit]...)
+@@ -118905,8 +118904,8 @@
+ 		}
+ 		off := int(block[ip]) | int(block[ip+1])<<8
+ 		ip += 2
+-		if off == 0 || off > len(out) {
+-			return nil, nil, hcLz4z3_corrupt("offset %d with %d bytes of history", off, len(out))
++		if off == 0 || off > nh+len(out) {
++			return nil, nil, hcLz4z3_corrupt("offset %d with %d bytes of history", off, nh+len(out))
+ 		}
+ 		ml := int(tok & 15)
+ 		if ml == 15 {
+@@ -118918,22 +118917,38 @@
+ 			ml += n
+ 		}
+ 		ml += hcLz4z3_minMatch
+-		if ml < 0 || len(out)-nh+ml > lim.MaxDecoded {
++		if ml < 0 || len(out)+ml > lim.MaxDecoded {
+ 			return nil, nil, hcLz4z3ErrLimit
+ 		}
+-		if off >= ml {
+-			out = append(out, out[len(out)-off:len(out)-off+ml]...)
+-		} else {
+-			for i := 0; i < ml; i++ { // overlapping copy repeats the last 'off' bytes
+-				out = append(out, out[len(out)-off])
++		remaining := ml
++		if from := len(out) - off; from < 0 {
++			// Only fetch the old history bytes actually named by the match.
++			part := min(remaining, -from)
++			out = append(out, hist[nh+from:nh+from+part]...)
++			remaining -= part
++		}
++		if remaining > 0 {
++			if off >= remaining {
++				out = append(out, out[len(out)-off:len(out)-off+remaining]...)
++			} else if remaining <= 32 {
++				for i := 0; i < remaining; i++ {
++					out = append(out, out[len(out)-off])
++				}
++			} else {
++				at := len(out)
++				out = slices.Grow(out, remaining)[:at+remaining]
++				wrote := copy(out[at:], out[at-off:at])
++				for wrote < remaining {
++					wrote += copy(out[at+wrote:], out[at:at+wrote])
++				}
+ 			}
+ 		}
+ 		seqs = append(seqs, hcLz4z3Seq{Lit: lit, Match: ml, Off: off})
+ 	}
+-	if want >= 0 && len(out)-nh != want {
+-		return nil, nil, hcLz4z3_corrupt("decoded %d bytes, expected %d", len(out)-nh, want)
++	if want >= 0 && len(out) != want {
++		return nil, nil, hcLz4z3_corrupt("decoded %d bytes, expected %d", len(out), want)
+ 	}
+-	return out[nh:], seqs, nil
++	return out, seqs, nil
+ }
+ 
+ // extLen reads a 255-extension length. It rejects values that overflow an int32.

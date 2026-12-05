@@ -1,0 +1,39 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -119012,23 +119012,21 @@
+ 			if s.Match > len(plain)-pos {
+ 				return nil, hcLz4z3_recipeErr("sequence %d: match runs past the payload", i)
+ 			}
+-			if pos >= s.Off && s.Off >= s.Match {
+-				if !bytes.Equal(plain[pos:pos+s.Match], plain[pos-s.Off:pos-s.Off+s.Match]) {
++			from := pos - s.Off
++			n := s.Match
++			dst := plain[pos : pos+n]
++			if from < 0 {
++				part := min(n, -from)
++				if !bytes.Equal(dst[:part], hist[nh+from:nh+from+part]) {
+ 					return nil, hcLz4z3_recipeErr("sequence %d: payload differs from the match source", i)
+ 				}
+-			} else {
+-				for j := 0; j < s.Match; j++ { // the payload must contain the copy the block implies
+-					k := pos + j - s.Off
+-					src := byte(0)
+-					if k >= 0 {
+-						src = plain[k]
+-					} else {
+-						src = hist[nh+k]
+-					}
+-					if plain[pos+j] != src {
+-						return nil, hcLz4z3_recipeErr("sequence %d: payload differs from the match source", i)
+-					}
+-				}
++				dst = dst[part:]
++				from += part
++			}
++			// The complete decoded block is already present. Comparing overlapping
++			// slices checks exactly the same source bytes as the scalar forward walk.
++			if len(dst) > 0 && !bytes.Equal(dst, plain[from:from+len(dst)]) {
++				return nil, hcLz4z3_recipeErr("sequence %d: payload differs from the match source", i)
+ 			}
+ 			out = append(out, byte(s.Off), byte(s.Off>>8))
+ 			if ml >= 15 {

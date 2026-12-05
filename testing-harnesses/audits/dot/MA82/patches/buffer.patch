@@ -1,0 +1,22 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -119636,6 +119636,7 @@
+ 		return err
+ 	}
+ 	var content []byte
++	var blockBuf []byte
+ 	var lr hcLz4z3_linkRun
+ 	for i := uint64(0); i < nb; i++ {
+ 		tag, err := r.take(1)
+@@ -119660,7 +119661,10 @@
+ 		if int64(len(content))+int64(n) > int64(lim.MaxDecoded) {
+ 			return hcLz4z3ErrLimit
+ 		}
+-		p := make([]byte, n)
++		if uint64(cap(blockBuf)) < n {
++			blockBuf = make([]byte, n)
++		}
++		p := blockBuf[:n]
+ 		if _, err := io.ReadFull(plain, p); err != nil {
+ 			return hcLz4z3_recipeErr("payload ended inside a block: %v", err)
+ 		}
