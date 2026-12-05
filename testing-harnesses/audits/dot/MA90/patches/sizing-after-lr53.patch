@@ -1,0 +1,20 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -127717,7 +127717,8 @@
+ 	e := &repPQencoder{f: f, r: r, opt: &opt, st: &st, user: emit, members: map[repPQID]int{}, seen: map[repPQID]bool{}}
+ 	e.an = repPQNewAnalyzer(r, f, opt.Limits)
+ 	e.an.NoPredict = opt.NoPredict
+-	e.rec = &repPQRecipe{Size: size, Cols: make([]repPQColRec, len(f.Columns))}
++	e.rec = &repPQRecipe{Size: size, Cols: make([]repPQColRec, len(f.Columns)),
++		Segs: make([]repPQSeg, 0, min(len(spans), 4096))}
+ 	e.vs = make([]*repPQstreamWriter, len(f.Columns))
+ 	e.ls = make([]*repPQstreamWriter, len(f.Columns))
+ 	for i, c := range f.Columns {
+@@ -127751,6 +127752,7 @@
+ 			if err := sw.w.finish(); err != nil {
+ 				return nil, repPQSizes{}, st, err
+ 			}
++			*sw.to = slices.Grow(*sw.to, len(sw.w.nodes))
+ 			for _, n := range sw.w.nodes {
+ 				*sw.to = append(*sw.to, repPQnodeMember{e.member(n.id), n.items})
+ 			}

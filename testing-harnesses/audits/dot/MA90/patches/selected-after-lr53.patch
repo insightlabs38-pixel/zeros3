@@ -1,0 +1,149 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -126072,9 +126072,10 @@
+ // Port source: zeros3-z3/parquetz3/analyze.go
+ // sink receives the logical content of a chunk in pass 2.
+ type repPQsink struct {
+-	value func(rec []byte) error
+-	level func(rec []byte, items int) error
+-	page  func(i int, pi *repPQPageInfo, body []byte, comp repPQCompRec, hdr []byte) error
++	value  func(rec []byte) error
++	values func(*repPQrecs) error
++	level  func(rec []byte, items int) error
++	page   func(i int, pi *repPQPageInfo, body []byte, comp repPQCompRec, hdr []byte) error
+ }
+ 
+ // Port source: zeros3-z3/parquetz3/analyze.go
+@@ -126443,6 +126444,9 @@
+ 			}
+ 		}
+ 	}
++	if sk.values != nil {
++		return sk.values(&pc.vals)
++	}
+ 	if sk.value != nil {
+ 		for i := 0; i < pc.vals.n; i++ {
+ 			if err := sk.value(pc.vals.at(i)); err != nil {
+@@ -127714,10 +127718,11 @@
+ 	if err != nil {
+ 		return nil, repPQSizes{}, st, err
+ 	}
+-	e := &repPQencoder{f: f, r: r, opt: &opt, st: &st, user: emit, members: map[repPQID]int{}, seen: map[repPQID]bool{}}
++	e := &repPQencoder{f: f, r: r, opt: &opt, st: &st, user: emit, index: map[repPQID]uint64{}}
+ 	e.an = repPQNewAnalyzer(r, f, opt.Limits)
+ 	e.an.NoPredict = opt.NoPredict
+-	e.rec = &repPQRecipe{Size: size, Cols: make([]repPQColRec, len(f.Columns))}
++	e.rec = &repPQRecipe{Size: size, Cols: make([]repPQColRec, len(f.Columns)),
++		Segs: make([]repPQSeg, 0, min(len(spans), 4096))}
+ 	e.vs = make([]*repPQstreamWriter, len(f.Columns))
+ 	e.ls = make([]*repPQstreamWriter, len(f.Columns))
+ 	for i, c := range f.Columns {
+@@ -127751,6 +127756,7 @@
+ 			if err := sw.w.finish(); err != nil {
+ 				return nil, repPQSizes{}, st, err
+ 			}
++			*sw.to = slices.Grow(*sw.to, len(sw.w.nodes))
+ 			for _, n := range sw.w.nodes {
+ 				*sw.to = append(*sw.to, repPQnodeMember{e.member(n.id), n.items})
+ 			}
+@@ -127781,9 +127787,8 @@
+ 	user    repPQEmit
+ 	rec     *repPQRecipe
+ 	vs, ls  []*repPQstreamWriter
+-	members map[repPQID]int
++	index   map[repPQID]uint64
+ 	digests []repPQID
+-	seen    map[repPQID]bool
+ }
+ 
+ // Port source: zeros3-z3/parquetz3/encode.go
+@@ -127792,8 +127797,9 @@
+ // Port source: zeros3-z3/parquetz3/encode.go
+ // out forwards a component to the caller and accounts its class once per unique digest.
+ func (e *repPQencoder) out(class string, id repPQID, data []byte) error {
+-	if !e.seen[id] {
+-		e.seen[id] = true
++	state := e.index[id]
++	if state&1 == 0 {
++		e.index[id] = state | 1
+ 		e.st.ClassBytes[class] += int64(len(data))
+ 		e.st.ClassCount[class]++
+ 	}
+@@ -127802,12 +127808,14 @@
+ 
+ // Port source: zeros3-z3/parquetz3/encode.go
+ func (e *repPQencoder) member(id repPQID) int {
+-	if i, ok := e.members[id]; ok {
+-		return i
++	state := e.index[id]
++	if x := state >> 1; x != 0 {
++		return int(x) - 1
+ 	}
+-	e.members[id] = len(e.digests)
++	i := len(e.digests)
++	e.index[id] = uint64(i+1)<<1 | state&1
+ 	e.digests = append(e.digests, id)
+-	return len(e.digests) - 1
++	return i
+ }
+ 
+ // Port source: zeros3-z3/parquetz3/encode.go
+@@ -127895,7 +127903,7 @@
+ 	}
+ 	col := &e.rec.Cols[ci]
+ 	sk := &repPQsink{
+-		value: func(rec []byte) error { return e.vs[ci].add(rec, 1) },
++		values: e.vs[ci].addValues,
+ 		page: func(i int, pi *repPQPageInfo, values []byte, comp repPQCompRec, hdr []byte) error {
+ 			s := repPQSeg{Col: ci, Hdr: append([]byte(nil), hdr...), Comp: comp.ID, Lay: pi.Lay.retained(), Present: pi.Present}
+ 			s.Stream = comp.ID == repPQCompLZ4Rec && len(comp.LZ4) > 0 && comp.LZ4[0] == repPQbrStreamTag
+@@ -130453,6 +130461,49 @@
+ }
+ 
+ // Port source: zeros3-z3/parquetz3/stream.go
++// addValues preserves a call to the same cutter at every record
++// boundary. Positional modes can copy their known contiguous groups.
++func (s *repPQstreamWriter) addValues(r *repPQrecs) error {
++	if s.cut.mode == repPQCutPage {
++		s.buf = append(s.buf, r.buf...)
++		s.items += uint64(r.n)
++		s.Records += int64(r.n)
++		return nil
++	}
++	if s.cut.mode == repPQCutFixed {
++		for i := 0; i < r.n; {
++			count := min(r.n-i, s.cut.fixed-s.cut.n)
++			a, b := 0, 0
++			if r.fixed != 0 {
++				a, b = i*r.fixed, (i+count)*r.fixed
++			} else {
++				if i != 0 {
++					a = r.ends[i-1]
++				}
++				b = r.ends[i+count-1]
++			}
++			s.buf = append(s.buf, r.buf[a:b]...)
++			s.items += uint64(count)
++			s.Records += int64(count)
++			s.cut.n += count
++			i += count
++			if s.cut.n == s.cut.fixed {
++				s.cut.n = 0
++				if err := s.closeGroup(); err != nil {
++					return err
++				}
++			}
++		}
++		return nil
++	}
++	for i := 0; i < r.n; i++ {
++		if err := s.add(r.at(i), 1); err != nil {
++			return err
++		}
++	}
++	return nil
++}
++
+ func (s *repPQstreamWriter) add(rec []byte, items int) error {
+ 	s.buf = append(s.buf, rec...)
+ 	s.items += uint64(items)
