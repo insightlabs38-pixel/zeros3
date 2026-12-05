@@ -3,7 +3,7 @@
 - Batch: F20 Long-Lived Analytical Reuse and Semantic Cache Economics
 - State: **active** (claimed 2026-12-05T07:52Z)
 - Run token: 1c8d3b291a10ec1c11d029c5e9de54b4
-- Lease-until: 2026-12-05T10:48:30Z
+- Lease-until: 2026-12-05T10:51:43Z
 - Audit branch tip at claim: 4e8644d (F19 close: NEGATIVE_WITH_EVIDENCE; terminal close verified on remote)
 - Primary source pin: a87a40f (DF39 close, DF39_PARTIAL); engine zeros3.go sha256 4c796ba7, go.mod 9ecf9246
 - Development state at claim: research/next 2caeb6b (DF40 active, token cb42186f..., not a stable baseline)
@@ -13,8 +13,8 @@
 - Host: 4 vCPU, 15 GiB RAM, about 30 GB free disk
 
 ## Next step
-X1 retrospective over the DF24-DF39 releases and the poisoned-entry variants (code/chain3.sh), then the patch 4
-lanes (code/chain4.sh); findings, handoff and F21_GATE.md.
+Patch 4 lanes (code/chain4.sh, running: value-ranked eviction at 8 and 16 MiB with same-binary controls), judged
+against DECISIONS D12; then findings, handoff, README and F21_GATE.md, and the close.
 
 ## Progress
 - 2026-12-05T07:52Z: claim.
@@ -45,3 +45,7 @@ lanes (code/chain4.sh); findings, handoff and F21_GATE.md.
 - 10:03Z: X1 retrospective done: across the 15 release upgrades DF24 to DF39, 20,726 same-key cached entries were
   compared and none differed; every key changed at DF25 and DF30 (a new internal policy switch appended to the keyed
   list) and DF34 added 136 entries. Executable identity discarded the whole cache at all 15. Poison variants next.
+- 10:06Z: poison done (F20-013): all 13 damaged-cache variants read back exact and verify -deep passed. Truncated,
+  undecodable and garbage entries are misses; a same-kind payload re-framed under another key passes the CRC and
+  is served (F and D reject it by their own identity); swapped P entries changed the plan, and apply refused 25 of
+  its 28 changes, so nothing wrong was written. Patch 4 lanes running.
