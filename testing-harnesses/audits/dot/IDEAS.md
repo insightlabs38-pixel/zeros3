@@ -427,3 +427,6 @@ Clipping helped 4 KiB reads close to the restart, not late ones which still reco
 
 ### MA69-IDEA-02: Cost-sensitive use of conditioned executable deltas
 A real linked variant may save meaningful delta bytes after normalization, while stripped builds retained little envelope benefit in this corpus. Admission needs native data/recipe cost and actual range work, not a universal transform preference.
+
+### LR43-IDEA-01: A short transient exact slice is a different cache from a retained window
+Measure identical versus overlapping signed GETs and their output backpressure. An exact transient share cannot replace the broader overlap reuse of a 16 KiB fill; compare CPU, memory, calls, queueing and reader compatibility before routing policy changes.

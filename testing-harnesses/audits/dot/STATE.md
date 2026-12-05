@@ -1,5 +1,5 @@
 # ZeroS3 Dot research state
 
-- LR43 CLOSED: PROMISING_NEEDS_VALIDATION; fit-only default rejected on concurrent legacy ranges; exact transient sharing and geometry prototypes retained.
-- DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43; research/next DF40 remains active, main and Duet untouched.
-- Latest contiguous scope MA69 through DF39 line 99,475. Next claim MA70: decoded-window cache and adjacent implementation, using LR43 native prototypes and negative controls. Then continue in sequence.
+- MA70 ACTIVE, owner 19196efed9819456ec5b3c0c8cf9c1, heartbeat 2026-12-05T17:05:36Z, lease through 2026-12-05T17:50:36Z.
+- DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43, lines 99,476–100,148; protected refs reconciled.
+- Last: LR43 closed 3aa5b4748a55d1ddf5bfbeb043709faf132bb341. Next: exact cache microarchitecture baseline, CRC/reentrancy and bit-patch member replay.
