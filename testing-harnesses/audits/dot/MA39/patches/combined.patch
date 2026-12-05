@@ -1,0 +1,136 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -70623,11 +70623,14 @@
+ 	}
+ 	e.unitTok++
+ 	e.pos += int64(n)
+-	e.blkPlain += n
+-	if len(e.toks) < repIRmaxPredictTokens {
+-		e.toks = append(e.toks, t)
+-	} else {
+-		e.over = true
++	// Fixed and explicit dynamic headers never use the prediction tape.
++	if e.cur.Kind == repDFDynamic && !e.cfg.NoHeaderPred && !e.cfg.ExplicitDynamic && !e.over {
++		e.blkPlain += n
++		if len(e.toks) < repIRmaxPredictTokens {
++			e.toks = append(e.toks, t)
++		} else {
++			e.over = true
++		}
+ 	}
+ 	if err := e.w.Token(t); err != nil {
+ 		return err
+@@ -70696,7 +70699,7 @@
+ 	rel := int(e.unitPos - wbase)
+ 	k := e.nunits
+ 	probe := e.cfg.Profile == repIRAutoProfile && (e.cfg.WorkPrice > 0 || k < e.cfg.ProbeFirst || k%e.cfg.ProbeEvery == 0)
+-	job := &repIRunitJob{k: k, plain: plain, rel: rel, plainLen: plainLen, runs: e.runs, done: make(chan struct{})}
++	job := &repIRunitJob{k: k, plain: plain, rel: rel, plainLen: plainLen, runs: e.runs}
+ 	if e.workers > 1 { // the ring is overwritten as the parse continues
+ 		job.plain, job.runs = repIRcloneBuf(plain), slices.Clone(e.runs)
+ 	}
+@@ -70755,8 +70758,8 @@
+ 		if job.data == nil {
+ 			return fmt.Errorf("ir: no profile could encode unit %d", k)
+ 		}
+-		close(job.done)
+ 	case e.workers > 1:
++		job.done = make(chan struct{})
+ 		prof := e.curProf
+ 		go func() {
+ 			e.sem <- struct{}{}
+@@ -70775,7 +70778,6 @@
+ 		if job.err != nil {
+ 			return fmt.Errorf("ir: predictive unit %d: %w", k, job.err)
+ 		}
+-		close(job.done)
+ 	}
+ 	e.pending = append(e.pending, job)
+ 	e.unitB = repIRuvarint(e.unitB, uint64(plainLen))
+@@ -70790,7 +70792,9 @@
+ func (e *repIRstreamEnc) drain(keep int) error {
+ 	for len(e.pending) > keep {
+ 		j := e.pending[0]
+-		<-j.done
++		if j.done != nil {
++			<-j.done
++		}
+ 		e.pending = e.pending[1:]
+ 		if j.err != nil {
+ 			return j.err
+@@ -70932,7 +70936,10 @@
+ 	// window, and the ring holds at most decodeAhead bytes beyond the unit being written.
+ 	var ahead []*repIRunitDecode
+ 	nextIssue := 0
+-	sem := make(chan struct{}, workers)
++	var sem chan struct{}
++	if workers > 1 {
++		sem = make(chan struct{}, workers)
++	}
+ 	issue := func() error {
+ 		for nextIssue < len(sk.Units) && len(ahead) < 2*workers {
+ 			if opt.ForegroundBusy != nil && len(ahead) >= max(1, workers/2) && opt.ForegroundBusy() {
+@@ -70957,15 +70964,18 @@
+ 			}
+ 			wbase := max(0, startPos[nextIssue]-repIRwarmMax)
+ 			pl := win.Read(wbase, end)
+-			d := &repIRunitDecode{done: make(chan struct{})}
++			d := &repIRunitDecode{}
+ 			k, rel, plainLen := nextIssue, int(startPos[nextIssue]-wbase), u.PlainLen
+ 			job := func() {
+-				defer close(d.done)
++				if d.done != nil {
++					defer close(d.done)
++				}
+ 				if d.runs, d.err = repIRnewPredictor(pl, 0).decodeUnitMode(data, rel, plainLen, opt.buckets); d.err != nil {
+ 					d.err = fmt.Errorf("unit %d: %w", k, d.err)
+ 				}
+ 			}
+ 			if workers > 1 {
++				d.done = make(chan struct{})
+ 				pl, data = repIRcloneBuf(pl), slices.Clone(data)
+ 				go func() {
+ 					sem <- struct{}{}
+@@ -70994,7 +71004,9 @@
+ 		}
+ 		d := ahead[0]
+ 		ahead = ahead[1:]
+-		<-d.done
++		if d.done != nil {
++			<-d.done
++		}
+ 		if d.err != nil {
+ 			return d.err
+ 		}
+@@ -71535,7 +71547,9 @@
+ 
+ // Port source: zeros3-z3/ir/ztrees.go
+ func repIRnewZTree(n int) *repIRztree {
+-	return &repIRztree{freq: make([]int, 2*n+2), ln: make([]int, 2*n+2), dad: make([]int, 2*n+2)}
++	span := 2*n + 2
++	s := make([]int, 3*span)
++	return &repIRztree{freq: s[:span:span], ln: s[span : 2*span : 2*span], dad: s[2*span:]}
+ }
+ 
+ // Port source: zeros3-z3/ir/ztrees.go
+@@ -72389,10 +72403,16 @@
+ 		if int64(off) > h.window || int(off) > len(out) || off == 0 {
+ 			return repZScorrupt("offset %d beyond the %d bytes of history", off, min(int64(len(out)), h.window))
+ 		}
+-		for rem := ml; rem > 0; {
+-			n := min(rem, int(off))
+-			out = append(out, out[len(out)-int(off):len(out)-int(off)+n]...)
+-			rem -= n
++		start := len(out)
++		d := int(off)
++		n := min(ml, d)
++		out = append(out, out[start-d:start-d+n]...)
++		// Each copied output prefix is periodic with this distance. Doubling
++		// grows the prefix without changing the overlap result.
++		for n < ml {
++			k := min(n, ml-n)
++			out = append(out, out[start:start+k]...)
++			n += k
+ 		}
+ 	}
+ 	out = append(out, lits[lp:]...)
