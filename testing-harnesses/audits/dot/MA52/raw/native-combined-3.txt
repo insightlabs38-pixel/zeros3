@@ -1,0 +1,15 @@
+=== RUN   TestMA52NativePeerRecovery
+=== RUN   TestMA52NativePeerRecovery/false
+    ma52_native_test.go:57: MA52DISCOVERY grouped=false kind=canonical roots=1 records=1 candidates=1 components=42
+    ma52_native_test.go:57: MA52DISCOVERY grouped=false kind=noncanonical roots=1 records=1 candidates=0 components=42
+    ma52_native_test.go:84: MA52STREAM grouped=false candidates=1 streamed=1 peerbytes=5900000 chunks=42 gen=2 sha=930c9a21b42d26eb653de5df2a7840016dbaa624c157356cbdfd32f40bfdc4af
+    ma52_native_test.go:85: MA52ALLOC grouped=false bytes=15585688 allocs=2046
+=== RUN   TestMA52NativePeerRecovery/true
+    ma52_native_test.go:57: MA52DISCOVERY grouped=true kind=canonical roots=1 records=1 candidates=1 components=42
+    ma52_native_test.go:57: MA52DISCOVERY grouped=true kind=noncanonical roots=1 records=1 candidates=0 components=42
+    ma52_native_test.go:84: MA52STREAM grouped=true candidates=1 streamed=1 peerbytes=5900000 chunks=42 gen=2 sha=930c9a21b42d26eb653de5df2a7840016dbaa624c157356cbdfd32f40bfdc4af
+    ma52_native_test.go:85: MA52ALLOC grouped=true bytes=15542968 allocs=1757
+--- PASS: TestMA52NativePeerRecovery (0.41s)
+    --- PASS: TestMA52NativePeerRecovery/false (0.21s)
+    --- PASS: TestMA52NativePeerRecovery/true (0.19s)
+PASS

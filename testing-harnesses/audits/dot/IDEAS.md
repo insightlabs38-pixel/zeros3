@@ -250,3 +250,9 @@ Verified component buffers can be reused after synchronous staging. That proof d
 
 ### MA51-IDEA-02: Preserve conservative negotiated fallback before changing frame geometry
 Already-held bases give much thinner transfers independent of the scratch edits. Scope any native transfer optimization to supported peers and exact held identities; compare legacy fallback, physical writes and resumed transfers before proposing a format change.
+
+### MA52-IDEA-01: Keep borrowed scratch out of lazy representation byte paths
+A linear scoped repair callback drains one exact response into synchronous CAS staging. Lazy representation recovery sources can retain payload slices beyond the call, so that ownership proof does not transfer. Quantify independent memory lifetimes before considering reusable storage there.
+
+### MA52-IDEA-02: Match discovery optimization to distinct body count, not alias count
+The 8,192-alias trial visits only four committed body records after memoization; its heap is driven by manifest enumeration. Measure a naturally wider verified authority graph before attributing cache benefits to per-record membership speed.

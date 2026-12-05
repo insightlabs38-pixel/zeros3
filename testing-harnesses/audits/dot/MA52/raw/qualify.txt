@@ -1,0 +1,107 @@
+=== RUN   TestMA52NativePeerRecovery
+=== RUN   TestMA52NativePeerRecovery/false
+    ma52_native_test.go:57: MA52DISCOVERY grouped=false kind=canonical roots=1 records=1 candidates=1 components=42
+    ma52_native_test.go:57: MA52DISCOVERY grouped=false kind=noncanonical roots=1 records=1 candidates=0 components=42
+    ma52_native_test.go:84: MA52STREAM grouped=false candidates=1 streamed=1 peerbytes=5900000 chunks=42 gen=2 sha=930c9a21b42d26eb653de5df2a7840016dbaa624c157356cbdfd32f40bfdc4af
+    ma52_native_test.go:85: MA52ALLOC grouped=false bytes=19556520 allocs=2213
+=== RUN   TestMA52NativePeerRecovery/true
+    ma52_native_test.go:57: MA52DISCOVERY grouped=true kind=canonical roots=1 records=1 candidates=1 components=42
+    ma52_native_test.go:57: MA52DISCOVERY grouped=true kind=noncanonical roots=1 records=1 candidates=0 components=42
+    ma52_native_test.go:84: MA52STREAM grouped=true candidates=1 streamed=1 peerbytes=5900000 chunks=42 gen=2 sha=930c9a21b42d26eb653de5df2a7840016dbaa624c157356cbdfd32f40bfdc4af
+    ma52_native_test.go:85: MA52ALLOC grouped=true bytes=19499464 allocs=1885
+--- PASS: TestMA52NativePeerRecovery (0.39s)
+    --- PASS: TestMA52NativePeerRecovery/false (0.21s)
+    --- PASS: TestMA52NativePeerRecovery/true (0.17s)
+=== RUN   TestAuthorityRepairPaths
+--- PASS: TestAuthorityRepairPaths (0.39s)
+=== RUN   TestAuthorityObjectRepairPreservesRecordUntilExactReplacement
+--- PASS: TestAuthorityObjectRepairPreservesRecordUntilExactReplacement (0.04s)
+=== RUN   TestAuthorityRecoverPeerWithExactCDCFallback
+=== RUN   TestAuthorityRecoverPeerWithExactCDCFallback/legacy=false
+=== RUN   TestAuthorityRecoverPeerWithExactCDCFallback/legacy=true
+--- PASS: TestAuthorityRecoverPeerWithExactCDCFallback (0.69s)
+    --- PASS: TestAuthorityRecoverPeerWithExactCDCFallback/legacy=false (0.32s)
+    --- PASS: TestAuthorityRecoverPeerWithExactCDCFallback/legacy=true (0.37s)
+=== RUN   TestDF5ScopedCompiledRepair
+=== RUN   TestDF5ScopedCompiledRepair/bit-patch
+=== RUN   TestDF5ScopedCompiledRepair/bit-patch/identical-closure/component-0
+DF5SCOPED {"bad":0,"component":0,"cpu_ns":11855000,"failures":null,"form":"rep","kind":"bit-patch","objects_replaced":1,"peer":"identical-closure","post_issues":null,"post_verify_ok":true,"regenerated_component":true,"scope":{"initial_bad_chunks":4,"candidates":1,"roots":1,"authority_records":1,"edges":0,"components":0,"metadata_faults":1,"preserved":1,"recovered_digests":1,"digest_requests":1,"requests":2,"locally_proven":0,"streamed":0,"peer_bytes":16},"wire_payload_bytes":0}
+=== RUN   TestDF5ScopedCompiledRepair/bit-patch/identical-closure/component-1
+DF5SCOPED {"bad":1,"component":1,"cpu_ns":8290000,"failures":null,"form":"rep","kind":"bit-patch","objects_replaced":0,"peer":"identical-closure","post_issues":null,"post_verify_ok":true,"regenerated_component":true,"scope":null,"wire_payload_bytes":84554}
+=== RUN   TestDF5ScopedCompiledRepair/bit-patch/exact-cdc/component-0
+DF5SCOPED {"bad":0,"component":0,"cpu_ns":10768000,"failures":null,"form":"pin","kind":"bit-patch","objects_replaced":1,"peer":"exact-cdc","post_issues":null,"post_verify_ok":true,"regenerated_component":false,"scope":{"initial_bad_chunks":4,"candidates":1,"roots":1,"authority_records":1,"edges":0,"components":0,"metadata_faults":1,"preserved":0,"recovered_digests":0,"digest_requests":0,"requests":2,"locally_proven":0,"streamed":1,"peer_bytes":491520},"wire_payload_bytes":0}
+=== RUN   TestDF5ScopedCompiledRepair/bit-patch/exact-cdc/component-1
+DF5SCOPED {"bad":1,"component":1,"cpu_ns":9657000,"failures":[],"form":"pin","kind":"bit-patch","objects_replaced":1,"peer":"exact-cdc","post_issues":null,"post_verify_ok":true,"regenerated_component":false,"scope":{"candidates":1,"roots":1,"authority_records":1,"edges":0,"components":22,"metadata_faults":0,"preserved":0,"recovered_digests":0,"digest_requests":0,"requests":2,"locally_proven":0,"streamed":1,"peer_bytes":491520},"wire_payload_bytes":0}
+=== RUN   TestDF5ScopedCompiledRepair/translate
+=== RUN   TestDF5ScopedCompiledRepair/translate/identical-closure/component-0
+DF5SCOPED {"bad":0,"component":0,"cpu_ns":9463000,"failures":null,"form":"rep","kind":"translate","objects_replaced":1,"peer":"identical-closure","post_issues":null,"post_verify_ok":true,"regenerated_component":true,"scope":{"initial_bad_chunks":1,"candidates":1,"roots":1,"authority_records":1,"edges":0,"components":0,"metadata_faults":1,"preserved":1,"recovered_digests":1,"digest_requests":1,"requests":2,"locally_proven":0,"streamed":0,"peer_bytes":310},"wire_payload_bytes":0}
+=== RUN   TestDF5ScopedCompiledRepair/translate/identical-closure/component-1
+DF5SCOPED {"bad":1,"component":1,"cpu_ns":6312000,"failures":null,"form":"rep","kind":"translate","objects_replaced":0,"peer":"identical-closure","post_issues":null,"post_verify_ok":true,"regenerated_component":true,"scope":null,"wire_payload_bytes":4452}
+=== RUN   TestDF5ScopedCompiledRepair/translate/exact-cdc/component-0
+DF5SCOPED {"bad":0,"component":0,"cpu_ns":7623000,"failures":null,"form":"pin","kind":"translate","objects_replaced":1,"peer":"exact-cdc","post_issues":null,"post_verify_ok":true,"regenerated_component":false,"scope":{"initial_bad_chunks":1,"candidates":1,"roots":1,"authority_records":1,"edges":0,"components":0,"metadata_faults":1,"preserved":0,"recovered_digests":0,"digest_requests":0,"requests":2,"locally_proven":0,"streamed":1,"peer_bytes":2830},"wire_payload_bytes":0}
+=== RUN   TestDF5ScopedCompiledRepair/translate/exact-cdc/component-1
+DF5SCOPED {"bad":1,"component":1,"cpu_ns":6826000,"failures":[],"form":"pin","kind":"translate","objects_replaced":1,"peer":"exact-cdc","post_issues":null,"post_verify_ok":true,"regenerated_component":false,"scope":{"candidates":1,"roots":1,"authority_records":1,"edges":0,"components":15,"metadata_faults":0,"preserved":0,"recovered_digests":0,"digest_requests":0,"requests":2,"locally_proven":0,"streamed":1,"peer_bytes":2830},"wire_payload_bytes":0}
+--- PASS: TestDF5ScopedCompiledRepair (0.55s)
+    --- PASS: TestDF5ScopedCompiledRepair/bit-patch (0.34s)
+        --- PASS: TestDF5ScopedCompiledRepair/bit-patch/identical-closure/component-0 (0.02s)
+        --- PASS: TestDF5ScopedCompiledRepair/bit-patch/identical-closure/component-1 (0.02s)
+        --- PASS: TestDF5ScopedCompiledRepair/bit-patch/exact-cdc/component-0 (0.03s)
+        --- PASS: TestDF5ScopedCompiledRepair/bit-patch/exact-cdc/component-1 (0.03s)
+    --- PASS: TestDF5ScopedCompiledRepair/translate (0.21s)
+        --- PASS: TestDF5ScopedCompiledRepair/translate/identical-closure/component-0 (0.02s)
+        --- PASS: TestDF5ScopedCompiledRepair/translate/identical-closure/component-1 (0.02s)
+        --- PASS: TestDF5ScopedCompiledRepair/translate/exact-cdc/component-0 (0.02s)
+        --- PASS: TestDF5ScopedCompiledRepair/translate/exact-cdc/component-1 (0.03s)
+=== RUN   TestDF5MetadataLastControl
+=== RUN   TestDF5MetadataLastControl/bit-patch
+=== RUN   TestDF5MetadataLastControl/bit-patch/identical-closure/component-0
+DF5SCOPED {"bad":4,"component":0,"cpu_ns":22859000,"failures":null,"form":"rep","kind":"bit-patch","objects_replaced":1,"peer":"identical-closure","post_issues":null,"post_verify_ok":true,"regenerated_component":true,"scope":{"candidates":1,"roots":1,"authority_records":1,"edges":0,"components":0,"metadata_faults":1,"preserved":1,"recovered_digests":1,"digest_requests":1,"requests":2,"locally_proven":0,"streamed":0,"peer_bytes":16},"wire_payload_bytes":374181}
+=== RUN   TestDF5MetadataLastControl/bit-patch/identical-closure/component-1
+DF5SCOPED {"bad":1,"component":1,"cpu_ns":7363000,"failures":null,"form":"rep","kind":"bit-patch","objects_replaced":0,"peer":"identical-closure","post_issues":null,"post_verify_ok":true,"regenerated_component":true,"scope":null,"wire_payload_bytes":84554}
+=== RUN   TestDF5MetadataLastControl/bit-patch/exact-cdc/component-0
+DF5SCOPED {"bad":4,"component":0,"cpu_ns":9345000,"failures":null,"form":"pin","kind":"bit-patch","objects_replaced":1,"peer":"exact-cdc","post_issues":null,"post_verify_ok":true,"regenerated_component":false,"scope":{"candidates":1,"roots":1,"authority_records":1,"edges":0,"components":0,"metadata_faults":1,"preserved":0,"recovered_digests":0,"digest_requests":0,"requests":1,"locally_proven":1,"streamed":0,"peer_bytes":0},"wire_payload_bytes":374181}
+=== RUN   TestDF5MetadataLastControl/bit-patch/exact-cdc/component-1
+DF5SCOPED {"bad":1,"component":1,"cpu_ns":10312000,"failures":[],"form":"pin","kind":"bit-patch","objects_replaced":1,"peer":"exact-cdc","post_issues":null,"post_verify_ok":true,"regenerated_component":false,"scope":{"candidates":1,"roots":1,"authority_records":1,"edges":0,"components":22,"metadata_faults":0,"preserved":0,"recovered_digests":0,"digest_requests":0,"requests":2,"locally_proven":0,"streamed":1,"peer_bytes":491520},"wire_payload_bytes":0}
+=== RUN   TestDF5MetadataLastControl/translate
+=== RUN   TestDF5MetadataLastControl/translate/identical-closure/component-0
+DF5SCOPED {"bad":1,"component":0,"cpu_ns":10235000,"failures":null,"form":"rep","kind":"translate","objects_replaced":1,"peer":"identical-closure","post_issues":null,"post_verify_ok":true,"regenerated_component":true,"scope":{"candidates":1,"roots":1,"authority_records":1,"edges":0,"components":0,"metadata_faults":1,"preserved":1,"recovered_digests":1,"digest_requests":1,"requests":2,"locally_proven":0,"streamed":0,"peer_bytes":310},"wire_payload_bytes":2830}
+=== RUN   TestDF5MetadataLastControl/translate/identical-closure/component-1
+DF5SCOPED {"bad":1,"component":1,"cpu_ns":3392000,"failures":null,"form":"rep","kind":"translate","objects_replaced":0,"peer":"identical-closure","post_issues":null,"post_verify_ok":true,"regenerated_component":true,"scope":null,"wire_payload_bytes":4452}
+=== RUN   TestDF5MetadataLastControl/translate/exact-cdc/component-0
+DF5SCOPED {"bad":1,"component":0,"cpu_ns":6572000,"failures":null,"form":"pin","kind":"translate","objects_replaced":1,"peer":"exact-cdc","post_issues":null,"post_verify_ok":true,"regenerated_component":false,"scope":{"candidates":1,"roots":1,"authority_records":1,"edges":0,"components":0,"metadata_faults":1,"preserved":0,"recovered_digests":0,"digest_requests":0,"requests":1,"locally_proven":1,"streamed":0,"peer_bytes":0},"wire_payload_bytes":2830}
+=== RUN   TestDF5MetadataLastControl/translate/exact-cdc/component-1
+DF5SCOPED {"bad":1,"component":1,"cpu_ns":5430000,"failures":[],"form":"pin","kind":"translate","objects_replaced":1,"peer":"exact-cdc","post_issues":null,"post_verify_ok":true,"regenerated_component":false,"scope":{"candidates":1,"roots":1,"authority_records":1,"edges":0,"components":15,"metadata_faults":0,"preserved":0,"recovered_digests":0,"digest_requests":0,"requests":2,"locally_proven":0,"streamed":1,"peer_bytes":2830},"wire_payload_bytes":0}
+--- PASS: TestDF5MetadataLastControl (0.61s)
+    --- PASS: TestDF5MetadataLastControl/bit-patch (0.44s)
+        --- PASS: TestDF5MetadataLastControl/bit-patch/identical-closure/component-0 (0.04s)
+        --- PASS: TestDF5MetadataLastControl/bit-patch/identical-closure/component-1 (0.02s)
+        --- PASS: TestDF5MetadataLastControl/bit-patch/exact-cdc/component-0 (0.03s)
+        --- PASS: TestDF5MetadataLastControl/bit-patch/exact-cdc/component-1 (0.02s)
+    --- PASS: TestDF5MetadataLastControl/translate (0.17s)
+        --- PASS: TestDF5MetadataLastControl/translate/identical-closure/component-0 (0.02s)
+        --- PASS: TestDF5MetadataLastControl/translate/identical-closure/component-1 (0.01s)
+        --- PASS: TestDF5MetadataLastControl/translate/exact-cdc/component-0 (0.02s)
+        --- PASS: TestDF5MetadataLastControl/translate/exact-cdc/component-1 (0.01s)
+=== RUN   TestDF5DiscoveryMatchesBruteClosure
+DF5DISCOVERY {"candidates":3,"components":19,"edges":3,"records":4,"roots":4}
+--- PASS: TestDF5DiscoveryMatchesBruteClosure (0.20s)
+=== RUN   TestDF5ScopedStreamRefusesInvalidBody
+=== RUN   TestDF5ScopedStreamRefusesInvalidBody/short
+=== RUN   TestDF5ScopedStreamRefusesInvalidBody/trailing
+=== RUN   TestDF5ScopedStreamRefusesInvalidBody/wrong-body
+=== RUN   TestDF5ScopedStreamRefusesInvalidBody/redirect
+--- PASS: TestDF5ScopedStreamRefusesInvalidBody (0.11s)
+    --- PASS: TestDF5ScopedStreamRefusesInvalidBody/short (0.00s)
+    --- PASS: TestDF5ScopedStreamRefusesInvalidBody/trailing (0.00s)
+    --- PASS: TestDF5ScopedStreamRefusesInvalidBody/wrong-body (0.00s)
+    --- PASS: TestDF5ScopedStreamRefusesInvalidBody/redirect (0.00s)
+=== RUN   TestDF5ScopedMultiBaseSnapshot
+DF5MULTIBASE {"case":0,"form":"delta","scope":{"candidates":2,"roots":2,"authority_records":3,"edges":2,"components":17,"metadata_faults":0,"preserved":0,"recovered_digests":0,"digest_requests":0,"requests":2,"locally_proven":0,"streamed":1,"peer_bytes":524288},"target_generation":1}
+DF5MULTIBASE {"case":1,"form":"pin","scope":{"candidates":1,"roots":2,"authority_records":3,"edges":2,"components":17,"metadata_faults":0,"preserved":0,"recovered_digests":0,"digest_requests":0,"requests":2,"locally_proven":0,"streamed":1,"peer_bytes":524288},"target_generation":2}
+--- PASS: TestDF5ScopedMultiBaseSnapshot (0.28s)
+PASS
+DF5DISCOVERY {"candidates":3,"components":19,"edges":3,"records":4,"roots":4}
+PASS
+ok  	zeros3	5.021s
+47270d9dc82308caef32cad67900cd1902e878e675b781698a63c2d48e03ae84  zeros3.go
+770b874f28e7d8da9e0875bcd04a650ab2b654b5d2e8356723e1d710bb0b7d1c  ../tmp/ma52-engine

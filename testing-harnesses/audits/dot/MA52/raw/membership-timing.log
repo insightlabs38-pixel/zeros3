@@ -1,0 +1,96 @@
+
+=== member-discover-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA52Membership/N16/W4/none         	  148252	       864.5 ns/op	     196 B/op	       6 allocs/op
+BenchmarkMA52Membership/N16/W4/late         	   50642	      2411 ns/op	     532 B/op	       8 allocs/op
+BenchmarkMA52Membership/N16/W4/over         	   16327	      7277 ns/op	    9744 B/op	     145 allocs/op
+BenchmarkMA52Membership/N512/W32/none       	    1867	     91052 ns/op	     692 B/op	       6 allocs/op
+BenchmarkMA52Membership/N512/W32/late       	     331	    366143 ns/op	   19567 B/op	      19 allocs/op
+BenchmarkMA52Membership/N512/W32/over       	      63	   1827304 ns/op	 2556416 B/op	   33281 allocs/op
+BenchmarkMA52Membership/N512/W257/none      	     242	    490237 ns/op	     696 B/op	       6 allocs/op
+BenchmarkMA52Membership/N512/W257/late      	      43	   3027432 ns/op	   19589 B/op	      19 allocs/op
+BenchmarkMA52Membership/N512/W257/over      	       3	  41731921 ns/op	20185600 B/op	  263681 allocs/op
+PASS
+
+=== member-discover-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA52Membership/N16/W4/none         	  122380	       940.7 ns/op	     196 B/op	       6 allocs/op
+BenchmarkMA52Membership/N16/W4/late         	   48435	      2424 ns/op	     532 B/op	       8 allocs/op
+BenchmarkMA52Membership/N16/W4/over         	   14932	      8624 ns/op	    9744 B/op	     145 allocs/op
+BenchmarkMA52Membership/N512/W32/none       	    1852	     62470 ns/op	     692 B/op	       6 allocs/op
+BenchmarkMA52Membership/N512/W32/late       	     310	    407160 ns/op	   19567 B/op	      19 allocs/op
+BenchmarkMA52Membership/N512/W32/over       	      61	   1885317 ns/op	 2556416 B/op	   33281 allocs/op
+BenchmarkMA52Membership/N512/W257/none      	     252	    460149 ns/op	     696 B/op	       6 allocs/op
+BenchmarkMA52Membership/N512/W257/late      	      46	   2647306 ns/op	   19587 B/op	      19 allocs/op
+BenchmarkMA52Membership/N512/W257/over      	       5	  21183833 ns/op	20185600 B/op	  263681 allocs/op
+PASS
+
+=== member-discover-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA52Membership/N16/W4/none         	  141315	       868.2 ns/op	     196 B/op	       6 allocs/op
+BenchmarkMA52Membership/N16/W4/late         	   44739	      2604 ns/op	     532 B/op	       8 allocs/op
+BenchmarkMA52Membership/N16/W4/over         	   17810	      6983 ns/op	    9744 B/op	     145 allocs/op
+BenchmarkMA52Membership/N512/W32/none       	    1978	     59965 ns/op	     692 B/op	       6 allocs/op
+BenchmarkMA52Membership/N512/W32/late       	     312	    377313 ns/op	   19568 B/op	      19 allocs/op
+BenchmarkMA52Membership/N512/W32/over       	      68	   1724341 ns/op	 2556416 B/op	   33281 allocs/op
+BenchmarkMA52Membership/N512/W257/none      	     255	    470522 ns/op	     696 B/op	       6 allocs/op
+BenchmarkMA52Membership/N512/W257/late      	      48	   2675619 ns/op	   19587 B/op	      19 allocs/op
+BenchmarkMA52Membership/N512/W257/over      	       8	  13494963 ns/op	20185600 B/op	  263681 allocs/op
+PASS
+
+=== member-stock-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA52Membership/N16/W4/none         	   10878	     10329 ns/op	    9744 B/op	     145 allocs/op
+BenchmarkMA52Membership/N16/W4/late         	   15045	      7561 ns/op	    9744 B/op	     145 allocs/op
+BenchmarkMA52Membership/N16/W4/over         	   10000	     14451 ns/op	    9744 B/op	     145 allocs/op
+BenchmarkMA52Membership/N512/W32/none       	      74	   1703155 ns/op	 2556416 B/op	   33281 allocs/op
+BenchmarkMA52Membership/N512/W32/late       	      74	   2198016 ns/op	 2556416 B/op	   33281 allocs/op
+BenchmarkMA52Membership/N512/W32/over       	      58	   2057030 ns/op	 2556416 B/op	   33281 allocs/op
+BenchmarkMA52Membership/N512/W257/none      	       5	  22142470 ns/op	20185600 B/op	  263681 allocs/op
+BenchmarkMA52Membership/N512/W257/late      	       7	  17007182 ns/op	20185600 B/op	  263681 allocs/op
+BenchmarkMA52Membership/N512/W257/over      	       8	  12782008 ns/op	20185600 B/op	  263681 allocs/op
+PASS
+
+=== member-stock-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA52Membership/N16/W4/none         	   16869	      6804 ns/op	    9744 B/op	     145 allocs/op
+BenchmarkMA52Membership/N16/W4/late         	   19482	      6362 ns/op	    9744 B/op	     145 allocs/op
+BenchmarkMA52Membership/N16/W4/over         	   16915	      7085 ns/op	    9744 B/op	     145 allocs/op
+BenchmarkMA52Membership/N512/W32/none       	      88	   1753395 ns/op	 2556416 B/op	   33281 allocs/op
+BenchmarkMA52Membership/N512/W32/late       	      82	   2164008 ns/op	 2556416 B/op	   33281 allocs/op
+BenchmarkMA52Membership/N512/W32/over       	      46	   2310839 ns/op	 2556416 B/op	   33281 allocs/op
+BenchmarkMA52Membership/N512/W257/none      	       9	  11849821 ns/op	20185600 B/op	  263681 allocs/op
+BenchmarkMA52Membership/N512/W257/late      	       7	  14854147 ns/op	20185600 B/op	  263681 allocs/op
+BenchmarkMA52Membership/N512/W257/over      	       7	  15246104 ns/op	20185600 B/op	  263681 allocs/op
+PASS
+
+=== member-stock-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA52Membership/N16/W4/none         	   18774	      6394 ns/op	    9744 B/op	     145 allocs/op
+BenchmarkMA52Membership/N16/W4/late         	   19792	      6057 ns/op	    9744 B/op	     145 allocs/op
+BenchmarkMA52Membership/N16/W4/over         	   17532	      6790 ns/op	    9744 B/op	     145 allocs/op
+BenchmarkMA52Membership/N512/W32/none       	      80	   1844693 ns/op	 2556416 B/op	   33281 allocs/op
+BenchmarkMA52Membership/N512/W32/late       	      70	   1593922 ns/op	 2556416 B/op	   33281 allocs/op
+BenchmarkMA52Membership/N512/W32/over       	      64	   2111675 ns/op	 2556416 B/op	   33281 allocs/op
+BenchmarkMA52Membership/N512/W257/none      	       8	  13194121 ns/op	20185600 B/op	  263681 allocs/op
+BenchmarkMA52Membership/N512/W257/late      	       9	  12195449 ns/op	20185600 B/op	  263681 allocs/op
+BenchmarkMA52Membership/N512/W257/over      	       7	  15248393 ns/op	20185600 B/op	  263681 allocs/op
+PASS
