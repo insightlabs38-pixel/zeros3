@@ -1,0 +1,14 @@
+=== RUN   TestDF24PlanCacheExact
+--- PASS: TestDF24PlanCacheExact (2.07s)
+=== RUN   TestDF24PlanCacheIncremental
+    zeros3_df24_test.go:222: new version: {FeatureHits:10 FeatureMisses:1 ShortlistHits:4 ShortlistMisses:5 EstimateHits:4 EstimateMisses:2 OptionHits:18 OptionMisses:9 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:0 ReadMisses:0 Corrupt:0 Written:16 WrittenBytes:37183 Evicted:0 Skipped:0 Bytes:0 Files:0} encs 27 of 54
+    zeros3_df24_test.go:224: overwrite: {FeatureHits:11 FeatureMisses:1 ShortlistHits:7 ShortlistMisses:3 EstimateHits:0 EstimateMisses:0 OptionHits:27 OptionMisses:4 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:0 ReadMisses:0 Corrupt:0 Written:8 WrittenBytes:20305 Evicted:0 Skipped:0 Bytes:0 Files:0} encs 12 of 54
+    zeros3_df24_test.go:227: delete: {FeatureHits:12 FeatureMisses:0 ShortlistHits:9 ShortlistMisses:1 EstimateHits:0 EstimateMisses:0 OptionHits:31 OptionMisses:0 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:0 ReadMisses:0 Corrupt:0 Written:1 WrittenBytes:118 Evicted:0 Skipped:0 Bytes:0 Files:0} encs 0 of 54
+--- PASS: TestDF24PlanCacheIncremental (1.52s)
+=== RUN   TestDF24PlanCacheRestart
+--- PASS: TestDF24PlanCacheRestart (0.55s)
+=== RUN   TestDF28PlanCacheScopedKeeps
+--- PASS: TestDF28PlanCacheScopedKeeps (0.96s)
+=== RUN   TestAuthoritySimilarityIndexedCandidatesScopeAndFallback
+--- PASS: TestAuthoritySimilarityIndexedCandidatesScopeAndFallback (0.01s)
+PASS

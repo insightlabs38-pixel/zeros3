@@ -1,0 +1,4 @@
+# Current checkpoint
+DF39 remains frozen. The combined variant is exact on 784 rank lists, four native graph scopes, verified-index same-bucket scope and fallback, and existing plan-cache exact/incremental/restart/scoped-keep controls. History-only also matches the baseline receipts. The first 3 paired ranking tests showed a large reduction; that is not yet an ablation or a native optimized-plan claim.
+
+Continue the existing independent runner if it is active. Otherwise reuse already-built binaries with matching normalized stock receipts; compile or rerun only missing variants. Remaining scope: compare history/ordinal/outside/external/blob/rank/top independently; add exact equal-time/alias and capacity-hint controls; retain native index verification, end-to-end plan and scoped-builder evidence. Test standalone and focused race on the chosen composition. No placement outside audit/dot.

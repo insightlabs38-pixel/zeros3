@@ -1,0 +1,55 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -90417,9 +90417,12 @@
+ 		return (pol.Bucket == "" || bucket == pol.Bucket) && strings.HasPrefix(key, pol.Prefix)
+ 	}
+ 	var outside []manifestV1
+-	newestT := map[string]time.Time{}
+-	latest := map[string]int32{}
+-	versions := map[string]map[int32]bool{}
++	type historyState struct {
++		stamp    time.Time
++		latest   int32
++		multiple bool
++	}
++	history := map[string]historyState{}
+ 	err := s.eachLiveManifest(nil, func(lm liveMan) error {
+ 		if err := ctx.Err(); err != nil {
+ 			return err
+@@ -90444,12 +90447,15 @@
+ 				obj: &authObj{sha: sha, man: lm.man, bucket: lm.bucket, key: lm.key, t: lm.man.CreatedAt}})
+ 		}
+ 		k := lm.bucket + "\x00" + lm.key
+-		if versions[k] == nil {
+-			versions[k] = map[int32]bool{}
+-		}
+-		versions[k][i] = true
+-		if t, ok := newestT[k]; !ok || lm.man.CreatedAt.After(t) {
+-			newestT[k], latest[k] = lm.man.CreatedAt, i
++		h, seen := history[k]
++		if !seen {
++			history[k] = historyState{stamp: lm.man.CreatedAt, latest: i}
++		} else {
++			h.multiple = h.multiple || i != h.latest
++			if lm.man.CreatedAt.After(h.stamp) {
++				h.stamp, h.latest = lm.man.CreatedAt, i
++			}
++			history[k] = h
+ 		}
+ 		return nil
+ 	})
+@@ -90459,10 +90465,10 @@
+ 	// The newest version of each history (a key with several contents) keeps CDC under the default order.
+ 	// Every key's newest version survives a prune (DF17's horizon refines this per family later).
+ 	g.survives = make([]bool, len(g.nodes))
+-	for k, i := range latest {
+-		g.survives[i] = true
+-		if pol.Order == "newest" && len(versions[k]) > 1 {
+-			g.nodes[i].newest = true
++	for _, h := range history {
++		g.survives[h.latest] = true
++		if pol.Order == "newest" && h.multiple {
++			g.nodes[h.latest].newest = true
+ 		}
+ 	}
+ 	// Records: current forms, and the records only other records name (pure intermediates).
