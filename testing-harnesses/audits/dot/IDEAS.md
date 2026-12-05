@@ -385,3 +385,12 @@ Q intentionally does not interpret F payloads. A patch deploy changes executable
 
 ### MA64-IDEA-03: Size-only delta-shell marshaling
 Option estimator may allocate a complete placeholder authority record to price metadata. Inspect actual record piece counts and exact encoded length gates in later publication audit. This is a lead, not a tested patch.
+
+### MA65-IDEA-01: Cost-aware index admission from the final plan
+The inherited 48 MiB access-ordered cache rebuilds 267 and 343 single-base indexes during text and ladder apply. See measured futures, seed residency and union bypass traces. Study variable-size and cost-aware admission before widening the budget; a sequential clairvoyant tape is not the execution order of parallel workers.
+
+### MA65-IDEA-02: Prepared batch locality versus order
+Greedy replay in windows of 64 found 5.5 MB and 7.25 MB extra repeat-source bytes for text and ladder, at thousands of probe comparisons and a larger selected position span. It does not account for extra residency or changed boundary behavior. Do not reorder authoritative publication, and compare against fixed batches and isolated source sharing.
+
+### MA65-IDEA-03: Union anchor construction is separate
+87 and 113 actual union builds bypass the single-base index cache. Look into exact sharing of fingerprint/anchor work without changing combined-table tie resolution or program output. A successful single-base admission policy cannot remove these builds by itself.

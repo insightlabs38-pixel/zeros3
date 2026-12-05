@@ -91,7 +91,7 @@ func (g *rgGraph) apply(ctx context.Context, e *rgEval, rep *OptimizeReport) err
  if err!=nil {return err}
  o.meta=g.roundMeta(n)
 """+s[b:]
-  ed('func (g *rgGraph) deltaShell(', """// deltaMetadataLen prices the exact Delta authority record emitted by deltaShell
+  ed('// deltaShell sets', """// deltaMetadataLen prices the exact Delta authority record emitted by deltaShell
 // (generation one and the 16-word sketch), without materializing its digest,
 // hashes, zero sketch or CRC. The actual publication still marshals the record.
 func (g *rgGraph) deltaMetadataLen(size int64,bases []int32,pieces []authPiece) (int64,error) {
@@ -103,7 +103,7 @@ func (g *rgGraph) deltaMetadataLen(size int64,bases []int32,pieces []authPiece) 
  return int64(n),nil
 }
 
-func (g *rgGraph) deltaShell(""")
+// deltaShell sets""")
  elif mode=='hybrid':
   ed('if _, ok := g.prep[e.opt(v)]; ok || g.pol.FastReencode || g.pol.RetainDeltaPlans || g.planWorkers() <= 1 {',
      'if o := e.opt(v); g.plans[o.sum] != nil || g.pol.FastReencode || g.planWorkers() <= 1 {\n  return\n }\n if _, ok := g.prep[e.opt(v)];ok {')

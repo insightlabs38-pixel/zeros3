@@ -8,8 +8,10 @@ import (
 	"testing"
 )
 
+var ma65MetaSHA = sha256.Sum256([]byte("generated material"))
+
 func ma65OldMetadataLen(g *rgGraph, size int64, bases []int32, ps []authPiece) (int64, error) {
-	r := authRecord{SHA: sha256.Sum256([]byte("generated material")), Size: size, Gen: 1, Form: authFormDelta, Depth: 1, Sketch: make([]uint64, 16), Pieces: ps}
+	r := authRecord{SHA: ma65MetaSHA, Size: size, Gen: 1, Form: authFormDelta, Depth: 1, Sketch: make([]uint64, 16), Pieces: ps}
 	for _, b := range bases {
 		r.Bases = append(r.Bases, xdBaseRef{g.nodes[b].sha, g.nodes[b].size})
 	}

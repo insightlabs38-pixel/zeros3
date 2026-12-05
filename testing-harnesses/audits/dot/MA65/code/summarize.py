@@ -11,8 +11,8 @@ def line(path,tag):
  return b[0]
 def medianrange(z):
  return tuple(round(a,4) for a in (s.median(z),min(z),max(z)))
-if m in ("status","metakernel"):
- kernel="status" if m=="status" else "meta"
+if m in ("status","metakernel","metakernel-clean"):
+ kernel="status" if m=="status" else ("meta-clean" if m.endswith("-clean") else "meta")
  modes=("scan","index") if m=="status" else ("marshal","size")
  name="Statuses" if m=="status" else "DeltaMetadata"
  p={}

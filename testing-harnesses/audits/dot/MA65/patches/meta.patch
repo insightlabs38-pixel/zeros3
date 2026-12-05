@@ -1,9 +1,9 @@
 --- a/zeros3.go
 +++ b/zeros3.go
-@@ -90998,6 +90998,24 @@
+@@ -90996,6 +90996,24 @@
+ 	return o, nil
+ }
  
- // deltaShell sets a delta option's components, write cost and record metadata from its pieces; price
- // gives a piece's physical price when the graph does not hold the component yet.
 +// deltaMetadataLen prices the exact Delta authority record emitted by deltaShell
 +// (generation one and the 16-word sketch), without materializing its digest,
 +// hashes, zero sketch or CRC. The actual publication still marshals the record.
@@ -22,9 +22,9 @@
 +	return int64(n), nil
 +}
 +
+ // deltaShell sets a delta option's components, write cost and record metadata from its pieces; price
+ // gives a piece's physical price when the graph does not hold the component yet.
  func (g *rgGraph) deltaShell(nd *rgNode, o *rgOpt, ps []authPiece, price func(k int) int64) error {
- 	seen := map[int32]bool{}
- 	for k, p := range ps {
 @@ -91014,15 +91032,11 @@
  		}
  		o.pieces = append(o.pieces, id)

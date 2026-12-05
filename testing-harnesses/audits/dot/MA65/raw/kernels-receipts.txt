@@ -138,3 +138,237 @@ BenchmarkMA65Statuses/512/scan       	     139	    938504 ns/op	   65536 B/op	  
 BenchmarkMA65Statuses/2048/scan      	       8	  14536823 ns/op	  262144 B/op	    4096 allocs/op
 BenchmarkMA65Statuses/8192/scan      	       1	 264119544 ns/op	 1048576 B/op	   16384 allocs/op
 PASS
+
+--- raw/bench-meta-clean-marshal-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA65DeltaMetadata/1/marshal         	  271780	       444.7 ns/op	    1024 B/op	       9 allocs/op
+BenchmarkMA65DeltaMetadata/3/marshal         	  252811	       591.0 ns/op	    1728 B/op	      10 allocs/op
+BenchmarkMA65DeltaMetadata/8/marshal         	  228139	       750.0 ns/op	    1728 B/op	      10 allocs/op
+BenchmarkMA65DeltaMetadata/32/marshal        	  103831	      1382 ns/op	    4672 B/op	      12 allocs/op
+BenchmarkMA65DeltaMetadata/128/marshal       	   31624	      4406 ns/op	   16832 B/op	      15 allocs/op
+PASS
+
+--- raw/bench-meta-clean-marshal-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA65DeltaMetadata/1/marshal         	  343810	       409.4 ns/op	    1024 B/op	       9 allocs/op
+BenchmarkMA65DeltaMetadata/3/marshal         	  276175	       560.2 ns/op	    1728 B/op	      10 allocs/op
+BenchmarkMA65DeltaMetadata/8/marshal         	  261763	       626.1 ns/op	    1728 B/op	      10 allocs/op
+BenchmarkMA65DeltaMetadata/32/marshal        	  106548	      1400 ns/op	    4672 B/op	      12 allocs/op
+BenchmarkMA65DeltaMetadata/128/marshal       	   34299	      4172 ns/op	   16832 B/op	      15 allocs/op
+PASS
+
+--- raw/bench-meta-clean-marshal-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA65DeltaMetadata/1/marshal         	  307986	       438.9 ns/op	    1024 B/op	       9 allocs/op
+BenchmarkMA65DeltaMetadata/3/marshal         	  242121	       713.1 ns/op	    1728 B/op	      10 allocs/op
+BenchmarkMA65DeltaMetadata/8/marshal         	  183070	       655.5 ns/op	    1728 B/op	      10 allocs/op
+BenchmarkMA65DeltaMetadata/32/marshal        	  100166	      1378 ns/op	    4672 B/op	      12 allocs/op
+BenchmarkMA65DeltaMetadata/128/marshal       	   33306	      4692 ns/op	   16832 B/op	      15 allocs/op
+PASS
+
+--- raw/bench-meta-clean-marshal-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA65DeltaMetadata/1/marshal         	  360394	       393.7 ns/op	    1024 B/op	       9 allocs/op
+BenchmarkMA65DeltaMetadata/3/marshal         	  259092	       526.5 ns/op	    1728 B/op	      10 allocs/op
+BenchmarkMA65DeltaMetadata/8/marshal         	  256671	       700.2 ns/op	    1728 B/op	      10 allocs/op
+BenchmarkMA65DeltaMetadata/32/marshal        	  107673	      1318 ns/op	    4672 B/op	      12 allocs/op
+BenchmarkMA65DeltaMetadata/128/marshal       	   34196	      4231 ns/op	   16832 B/op	      15 allocs/op
+PASS
+
+--- raw/bench-meta-clean-marshal-5.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA65DeltaMetadata/1/marshal         	  353334	       405.0 ns/op	    1024 B/op	       9 allocs/op
+BenchmarkMA65DeltaMetadata/3/marshal         	  259058	       540.9 ns/op	    1728 B/op	      10 allocs/op
+BenchmarkMA65DeltaMetadata/8/marshal         	  256221	       598.9 ns/op	    1728 B/op	      10 allocs/op
+BenchmarkMA65DeltaMetadata/32/marshal        	  105456	      1378 ns/op	    4672 B/op	      12 allocs/op
+BenchmarkMA65DeltaMetadata/128/marshal       	   33834	      4256 ns/op	   16832 B/op	      15 allocs/op
+PASS
+
+--- raw/bench-meta-clean-size-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA65DeltaMetadata/1/size         	12565881	        12.36 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA65DeltaMetadata/3/size         	10984683	        12.69 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA65DeltaMetadata/8/size         	 8164946	        18.82 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA65DeltaMetadata/32/size        	 2832510	        49.48 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA65DeltaMetadata/128/size       	  862333	       166.5 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-meta-clean-size-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA65DeltaMetadata/1/size         	13169773	        11.67 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA65DeltaMetadata/3/size         	11115753	        13.05 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA65DeltaMetadata/8/size         	 7170384	        25.18 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA65DeltaMetadata/32/size        	 2809994	        54.40 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA65DeltaMetadata/128/size       	  864421	       174.4 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-meta-clean-size-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA65DeltaMetadata/1/size         	11062291	        12.39 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA65DeltaMetadata/3/size         	11573166	        12.24 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA65DeltaMetadata/8/size         	 8432174	        17.24 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA65DeltaMetadata/32/size        	 2553226	        59.03 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA65DeltaMetadata/128/size       	  807976	       179.4 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-meta-clean-size-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA65DeltaMetadata/1/size         	11832944	        11.74 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA65DeltaMetadata/3/size         	11066040	        13.61 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA65DeltaMetadata/8/size         	 7428368	        17.71 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA65DeltaMetadata/32/size        	 3193051	        46.10 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA65DeltaMetadata/128/size       	  924843	       161.1 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-meta-clean-size-5.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA65DeltaMetadata/1/size         	12646953	        12.31 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA65DeltaMetadata/3/size         	10556679	        13.19 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA65DeltaMetadata/8/size         	 7705411	        20.35 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA65DeltaMetadata/32/size        	 2917212	        67.03 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA65DeltaMetadata/128/size       	  722954	       168.5 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-meta-marshal-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA65DeltaMetadata/1/marshal         	   77929	      1775 ns/op	    1024 B/op	       9 allocs/op
+BenchmarkMA65DeltaMetadata/3/marshal         	  103708	      1869 ns/op	    1728 B/op	      10 allocs/op
+BenchmarkMA65DeltaMetadata/8/marshal         	   66102	      2649 ns/op	    1728 B/op	      10 allocs/op
+BenchmarkMA65DeltaMetadata/32/marshal        	   25752	      5181 ns/op	    4672 B/op	      12 allocs/op
+BenchmarkMA65DeltaMetadata/128/marshal       	    8391	     16411 ns/op	   16832 B/op	      15 allocs/op
+PASS
+
+--- raw/bench-meta-marshal-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA65DeltaMetadata/1/marshal         	   70801	      1863 ns/op	    1024 B/op	       9 allocs/op
+BenchmarkMA65DeltaMetadata/3/marshal         	  118575	      1960 ns/op	    1728 B/op	      10 allocs/op
+BenchmarkMA65DeltaMetadata/8/marshal         	   55432	      2319 ns/op	    1728 B/op	      10 allocs/op
+BenchmarkMA65DeltaMetadata/32/marshal        	   24542	      5476 ns/op	    4672 B/op	      12 allocs/op
+BenchmarkMA65DeltaMetadata/128/marshal       	   10000	     17983 ns/op	   16832 B/op	      15 allocs/op
+PASS
+
+--- raw/bench-meta-marshal-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA65DeltaMetadata/1/marshal         	   70582	      1916 ns/op	    1024 B/op	       9 allocs/op
+BenchmarkMA65DeltaMetadata/3/marshal         	   69916	      2753 ns/op	    1728 B/op	      10 allocs/op
+BenchmarkMA65DeltaMetadata/8/marshal         	   90536	      2292 ns/op	    1728 B/op	      10 allocs/op
+BenchmarkMA65DeltaMetadata/32/marshal        	   28969	      5516 ns/op	    4672 B/op	      12 allocs/op
+BenchmarkMA65DeltaMetadata/128/marshal       	    8337	     18050 ns/op	   16832 B/op	      15 allocs/op
+PASS
+
+--- raw/bench-meta-marshal-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA65DeltaMetadata/1/marshal         	   47970	      2536 ns/op	    1024 B/op	       9 allocs/op
+BenchmarkMA65DeltaMetadata/3/marshal         	   54368	      2661 ns/op	    1728 B/op	      10 allocs/op
+BenchmarkMA65DeltaMetadata/8/marshal         	   64716	      2277 ns/op	    1728 B/op	      10 allocs/op
+BenchmarkMA65DeltaMetadata/32/marshal        	   63838	      2688 ns/op	    4672 B/op	      12 allocs/op
+BenchmarkMA65DeltaMetadata/128/marshal       	   13206	     10859 ns/op	   16832 B/op	      15 allocs/op
+PASS
+
+--- raw/bench-meta-marshal-5.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA65DeltaMetadata/1/marshal         	   72516	      2020 ns/op	    1024 B/op	       9 allocs/op
+BenchmarkMA65DeltaMetadata/3/marshal         	   63020	      2231 ns/op	    1728 B/op	      10 allocs/op
+BenchmarkMA65DeltaMetadata/8/marshal         	   48822	      2836 ns/op	    1728 B/op	      10 allocs/op
+BenchmarkMA65DeltaMetadata/32/marshal        	   30276	      7174 ns/op	    4672 B/op	      12 allocs/op
+BenchmarkMA65DeltaMetadata/128/marshal       	   10000	     17184 ns/op	   16832 B/op	      15 allocs/op
+PASS
+
+--- raw/bench-meta-size-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA65DeltaMetadata/1/size         	 8913777	        14.72 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA65DeltaMetadata/3/size         	11913230	        12.56 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA65DeltaMetadata/8/size         	 8570443	        20.77 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA65DeltaMetadata/32/size        	 2901627	        52.63 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA65DeltaMetadata/128/size       	  903770	       191.6 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-meta-size-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA65DeltaMetadata/1/size         	 4382449	        28.03 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA65DeltaMetadata/3/size         	 5548562	        27.43 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA65DeltaMetadata/8/size         	 3916074	        40.77 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA65DeltaMetadata/32/size        	 1000000	       140.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA65DeltaMetadata/128/size       	  657469	       407.2 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-meta-size-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA65DeltaMetadata/1/size         	 3678145	        33.14 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA65DeltaMetadata/3/size         	 3722448	        39.26 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA65DeltaMetadata/8/size         	 2885300	        49.49 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA65DeltaMetadata/32/size        	 1000000	       122.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA65DeltaMetadata/128/size       	  476269	       426.4 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-meta-size-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA65DeltaMetadata/1/size         	 4255640	        32.83 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA65DeltaMetadata/3/size         	 3999223	        37.37 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA65DeltaMetadata/8/size         	 2767470	        53.16 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA65DeltaMetadata/32/size        	 1000000	       139.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA65DeltaMetadata/128/size       	  311803	       536.1 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-meta-size-5.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA65DeltaMetadata/1/size         	 4239778	        31.24 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA65DeltaMetadata/3/size         	 4755579	        29.12 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA65DeltaMetadata/8/size         	 2896857	        52.48 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA65DeltaMetadata/32/size        	 1000000	       141.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA65DeltaMetadata/128/size       	  329128	       437.5 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/kernels-proof.txt ---
+=== RUN   TestMA65StatusExact
+--- PASS: TestMA65StatusExact (0.00s)
+=== RUN   TestMA65SourceRetry
+--- PASS: TestMA65SourceRetry (0.00s)
+=== RUN   TestMA65SourceAdmission
+--- PASS: TestMA65SourceAdmission (0.00s)
+PASS
+
+--- raw/metadata-proof.txt ---
+=== RUN   TestMA65DeltaMetadataLen
+--- PASS: TestMA65DeltaMetadataLen (0.45s)
+PASS
