@@ -1,0 +1,48 @@
+=== RUN   TestMA63ExactCacheBytes
+    probe_test.go:52: MA63CACHE exact=904017e50d14331fca89c2dba7add486215660840fdf07872edbea4546b67cf3 raw=0 file=47
+    probe_test.go:52: MA63CACHE exact=febd88b332d4c9f870b2a97473c7037a97c93725c0d42b645dfa2712a785729f raw=1 file=53
+    probe_test.go:52: MA63CACHE exact=d6bc247d9628328c896810734e9b266cb57fab617c8aca35060aeabe6ecf5921 raw=67 file=119
+    probe_test.go:52: MA63CACHE exact=5eb7e956e6b4ce3b43dfca73ac19254be0248105b812c93b3745fbae56138b9b raw=1024 file=69
+    probe_test.go:52: MA63CACHE exact=0f4358a7c3b3daf918c2045a3096247b3c97974e2a66e6c61f5e042353cc1286 raw=32768 file=32820
+    probe_test.go:52: MA63CACHE exact=b50600d321be8c7a09a085e40679ee55965b8e957ba410c28a9a9014d092b0fc raw=65536 file=207
+    probe_test.go:52: MA63CACHE exact=8ab351274eb24c9ae2d1a1bb0b125c0bd73623886e39f223434945b1a51534e3 raw=1048576 file=1048708
+    probe_test.go:52: MA63CACHE exact=60dd04ffad715519c844d2b885aeefa997655f00503c42156469888e725fc8e7 raw=257 file=63
+    probe_test.go:52: MA63CACHE exact=1d41dbff399cfe27e4e7a65d1436b8cf0d428b7d85d7aed848ab92c57397c6d5 raw=97 file=149
+    probe_test.go:52: MA63CACHE exact=b5c77b13d3988729c0818995895ff901578ec2ca63e07154710dc4446f097c20 raw=4096 file=82
+--- PASS: TestMA63ExactCacheBytes (0.02s)
+=== RUN   TestMA63Reservation
+    probe_test.go:62: MA63RESERVE observed=3 skipped=0 allocated_estimate=8192 replacement=true new=true
+--- PASS: TestMA63Reservation (0.00s)
+=== RUN   TestMA63FailedWrite
+    probe_test.go:71: MA63FAILEDWRITE written=0 phantom=0
+--- PASS: TestMA63FailedWrite (0.00s)
+=== RUN   TestMA63Scan
+    probe_test.go:129: MA63SCAN files=258 bytes=1056768 order=c2fc915bfca76d5367b74a51c0099fa15942885105a25952351b81f4763978d2
+--- PASS: TestMA63Scan (0.01s)
+=== RUN   TestMA63MemoScope
+--- PASS: TestMA63MemoScope (0.07s)
+=== RUN   TestMA63ExistingReservation
+    probe_test.go:269: MA63EXISTING writes=2 skips=0 final_first_pass=8192 new=true
+--- PASS: TestMA63ExistingReservation (0.00s)
+=== RUN   TestMA63ShrinkReservation
+    probe_test.go:287: MA63SHRINK writes=3 skips=0 allocation=8192 shrunk=true new=true
+--- PASS: TestMA63ShrinkReservation (0.00s)
+=== RUN   TestMA63IndependentCacheWriters
+=== RUN   TestMA63IndependentCacheWriters/0
+=== PAUSE TestMA63IndependentCacheWriters/0
+=== RUN   TestMA63IndependentCacheWriters/1
+=== PAUSE TestMA63IndependentCacheWriters/1
+=== RUN   TestMA63IndependentCacheWriters/2
+=== PAUSE TestMA63IndependentCacheWriters/2
+=== RUN   TestMA63IndependentCacheWriters/3
+=== PAUSE TestMA63IndependentCacheWriters/3
+=== CONT  TestMA63IndependentCacheWriters/0
+=== CONT  TestMA63IndependentCacheWriters/2
+=== CONT  TestMA63IndependentCacheWriters/1
+=== CONT  TestMA63IndependentCacheWriters/3
+--- PASS: TestMA63IndependentCacheWriters (0.00s)
+    --- PASS: TestMA63IndependentCacheWriters/2 (0.01s)
+    --- PASS: TestMA63IndependentCacheWriters/1 (0.01s)
+    --- PASS: TestMA63IndependentCacheWriters/0 (0.01s)
+    --- PASS: TestMA63IndependentCacheWriters/3 (0.00s)
+PASS

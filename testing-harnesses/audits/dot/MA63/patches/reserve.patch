@@ -1,0 +1,89 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -94007,8 +94007,9 @@
+ 	start   time.Time // entries used by this pass carry a later modification time
+ 	scanned bool
+ 	old     []rgPlanEnt
+-	total   int64 // allocated bytes (st_blocks) of the entries
+-	skipped int64 // bytes room refused this pass
++	total   int64            // allocated bytes (st_blocks) of the entries
++	skipped int64            // bytes room refused this pass
++	charged map[string]int64 // accounted bytes by entry; only allocated on the first write
+ 	mu      sync.Mutex
+ 	used    map[string]bool // entries this pass read or wrote (timestamps may be coarse)
+ 	params  [32]byte        // version, executable and generation policy
+@@ -94135,7 +94136,14 @@
+ 	zw.Write(raw)
+ 	zw.Close()
+ 	payload := z.Bytes()
+-	if len(payload) > rgPlanCacheEntry-64 || !c.room(int64(len(payload)+45)) {
++	if len(payload) > rgPlanCacheEntry-64 {
++		return
++	}
++	path := c.path(k)
++	name := filepath.Base(path)
++	n := (int64(len(payload)+45) + 4095) &^ 4095
++	delta, ok := c.room(name, n)
++	if !ok {
+ 		return
+ 	}
+ 	b := make([]byte, 0, len(payload)+45)
+@@ -94157,13 +94165,15 @@
+ 		err = cerr
+ 	}
+ 	if err == nil {
+-		err = os.Rename(f.Name(), c.path(k))
++		err = os.Rename(f.Name(), path)
+ 	}
+ 	if err != nil {
+ 		os.Remove(f.Name())
+ 		return
+ 	}
+-	c.use(c.path(k))
++	c.total += delta
++	c.charged[name] = n
++	c.use(path)
+ 	c.st.Written++
+ 	c.st.WrittenBytes += int64(len(b))
+ }
+@@ -94193,7 +94203,7 @@
+ 	if c.scanned {
+ 		return
+ 	}
+-	c.scanned, c.old, c.total = true, nil, 0
++	c.scanned, c.old, c.total, c.charged = true, nil, 0, nil
+ 	ents, err := os.ReadDir(c.dir)
+ 	if err != nil {
+ 		return
+@@ -94219,18 +94229,23 @@
+ 	slices.SortFunc(c.old, func(a, b rgPlanEnt) int { return cmp.Or(a.t.Compare(b.t), strings.Compare(a.name, b.name)) })
+ }
+ 
+-// room charges a new entry against the budget. False: the entry is not written. A pass never evicts
+-// during its run, when it cannot know which entries it still needs; finish does.
+-func (c *rgPlanCache) room(n int64) bool {
++// room checks the final retained charge, and reserves enough filesystem
++// spare bytes for the entire temporary file. Only successful writes charge.
++func (c *rgPlanCache) room(name string, n int64) (delta int64, ok bool) {
+ 	c.scan()
+-	n = (n + 4095) &^ 4095 // allocation, not length: small entries hold whole blocks
+-	if c.total+n > c.budget || !cacheSpare(filepath.Dir(c.dir), n) {
++	if c.charged == nil {
++		c.charged = make(map[string]int64, len(c.old))
++		for _, e := range c.old {
++			c.charged[e.name] = e.size
++		}
++	}
++	remaining := c.total - c.charged[name]
++	if c.budget < remaining || n > c.budget-remaining || !cacheSpare(filepath.Dir(c.dir), n) {
+ 		c.st.Skipped++
+ 		c.skipped += n
+-		return false
++		return 0, false
+ 	}
+-	c.total += n
+-	return true
++	return n - c.charged[name], true
+ }
+ 
+ // finish evicts entries this pass did not use, least recently used first. Entries it used are kept even
