@@ -65,3 +65,46 @@ func TestMA91LateProbeContract(t *testing.T) {
 	}
 	t.Logf("late ReadAt offset=%d firstWindowStart=%d callbacks=%d err=%v", retry, c.Start, count, e)
 }
+
+type ma91ShapeReader struct {
+	*bytes.Reader
+	edge        int64
+	short, long int
+}
+
+func (r *ma91ShapeReader) ReadAt(p []byte, o int64) (int, error) {
+	n := int64(len(p))
+	if n == r.edge-o || n == 512 || n == 2048 || n == 8192 || n == 32768 || n == 131072 || n == 524288 || n == 1<<20 {
+		return r.Reader.ReadAt(p, o)
+	}
+	if n < 512 {
+		r.short++
+	} else {
+		r.long++
+	}
+	return 0, io.EOF
+}
+func TestMA91OriginalReadShapes(t *testing.T) {
+	data := ma91Bytes(t, "go-long-header-snappy.parquet")
+	reader := bytes.NewReader(data)
+	f, e := repPQOpen(reader, reader.Size(), repPQLimits{})
+	if e != nil {
+		t.Fatal(e)
+	}
+	var short, long int
+	for i := range f.RowGroups {
+		c := &f.RowGroups[i].Chunks[0]
+		a := &ma91ShapeReader{Reader: reader, edge: c.End}
+		has := 0
+		e = f.Pages(a, c, func(p *repPQPage, h []byte) error { has++; return nil })
+		if e != nil || has == 0 {
+			t.Fatal("retry of original 512-byte shape did not preserve a valid reader", e)
+		}
+		short += a.short
+		long += a.long
+	}
+	if os.Getenv("MA91_ADAPT_CANDIDATE") == "yes" && (short == 0 || long == 0) {
+		t.Fatal("did not exercise both smaller and larger probe fallback", short, long)
+	}
+	t.Logf("original read shape fallback exercised short=%d long=%d", short, long)
+}

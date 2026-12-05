@@ -151,3 +151,29 @@ put('reuse-page',pageReuse(core))
 p=probe(pageReuse(core),True)
 assert p.count('min(2048,p.HdrLen+32)')==1
 put('selected',p.replace('min(2048,p.HdrLen+32)','min(8192,p.HdrLen+32)',1))
+def retryBase(s):
+    def fn(f):
+        f=f.replace('want := hint','want := hint\n canRetry := true',1)
+        a='''if want<base && w<c.End-off {want=base;continue}
+                return err
+			}'''
+        if a not in f:
+            a='''if want<base && w<c.End-off {want=base;continue}
+                return err
+		}'''
+        # The generated source still has its original tab indentation.
+        marker='if want<base && w<c.End-off {want=base;continue}'
+        assert marker in f
+        f=f.replace(marker,'''if canRetry && w!=min(int64(base),c.End-off) {
+                    want=base
+                    canRetry=false
+                    continue
+                }''',1)
+        k=f.index('var err error',f.index('if err := repPQreadFull'))
+        f=f[:k]+'canRetry=false\n'+f[k:]
+        return f
+    return scope(s,'func (f *repPQFile) Pages(', 'func repPQReadPayload(',fn)
+put('qualified',retryBase(p.replace('min(2048,p.HdrLen+32)','min(8192,p.HdrLen+32)',1)))
+old=retryBase(p.replace('min(2048,p.HdrLen+32)','min(8192,p.HdrLen+32)',1))
+assert old.count('var reusable repPQPage')==1 and old.count('p=&reusable')==1
+put('final',old.replace('var reusable repPQPage','var reusable *repPQPage\n if !keepPage {reusable=new(repPQPage)}',1).replace('p=&reusable','p=reusable',1))

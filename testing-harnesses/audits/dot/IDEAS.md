@@ -611,3 +611,7 @@ An ordinary 1,024-column footer is roughly 1 MB. Reusing the original parse byte
 ### MA90-I2: Skip duplicate transport only behind the actual emitter contract
 
 A controlled wide table yielded 4,482 ordered component emissions but 68 distinct bytes-by-ID values. Generic callers can observe every occurrence, including the first one that fails; suppressing duplicate callbacks is not a default. Profile production callback work by first-seen/seen cases, and consider a narrower internal identity-only fast path if the production sink already verifies it and does not depend on callback occurrence.
+
+### MA91-I1: A source provenance contract for read coalescing
+
+Bounded fresh header probes are useful now without caching past reads. Reusing bytes already in a broad page window can save calls, but in the test it concealed a later source fault that the existing path surfaced. If a proof-bearing source later explicitly guarantees its byte view and failure behavior, qualify scoped read reuse on that type only. Measure actual paid network RTT, overflow/long tails, and read amplification for narrow and mixed header layouts. No default generic shortcut.

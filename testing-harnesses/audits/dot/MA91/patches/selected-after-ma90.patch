@@ -1,0 +1,207 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -126261,7 +126261,7 @@
+ 	if !pass1 {
+ 		d = plan.dict
+ 	}
+-	err := a.F.Pages(a.R, c, func(p *repPQPage, hdr []byte) error {
++	err := a.F.pagesBounded(a.R, c, func(p *repPQPage, hdr []byte) error {
+ 		defer func() { pi++ }()
+ 		if pass1 && pi >= a.Lim.MaxPages {
+ 			return repPQlimitErr("pages")
+@@ -126404,7 +126404,7 @@
+ 			plan.Pages = append(plan.Pages, info)
+ 		}
+ 		return nil
+-	})
++	}, false)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -127983,7 +127983,7 @@
+ 		why = why[:60]
+ 	}
+ 	e.st.OpaqueWhy[why] += c.TotalComp
+-	return e.f.Pages(e.r, c, func(p *repPQPage, hdr []byte) error {
++	return e.f.pagesBounded(e.r, c, func(p *repPQPage, hdr []byte) error {
+ 		b, err := repPQReadPayload(e.r, p)
+ 		if err != nil {
+ 			return err
+@@ -127995,7 +127995,7 @@
+ 		e.st.Pages++
+ 		e.rec.Segs = append(e.rec.Segs, repPQSeg{Kind: repPQSegOpaque, Hdr: append([]byte(nil), hdr...), Member: m})
+ 		return nil
+-	})
++	}, false)
+ }
+ 
+ // Port source: zeros3-z3/parquetz3/meta.go
+@@ -128321,11 +128321,13 @@
+ 				return repPQlimitErr("%d row groups", n)
+ 			}
+ 			f.RowGroups = make([]repPQRowGroup, 0, min(n, 1024))
++			remaining := f.lim.MaxChunks
+ 			for i := 0; i < n; i++ {
+-				rg, err := f.parseRowGroup(r, i, &encodingLists)
++				rg, err := f.parseRowGroup(r, i, remaining, &encodingLists)
+ 				if err != nil {
+ 					return err
+ 				}
++				remaining -= len(rg.Chunks)
+ 				f.RowGroups = append(f.RowGroups, rg)
+ 			}
+ 			return nil
+@@ -128476,7 +128478,7 @@
+ }
+ 
+ // Port source: zeros3-z3/parquetz3/meta.go
+-func (f *repPQFile) parseRowGroup(r *repTCReader, idx int, lists *repPQEncodingLists) (repPQRowGroup, error) {
++func (f *repPQFile) parseRowGroup(r *repTCReader, idx, remaining int, lists *repPQEncodingLists) (repPQRowGroup, error) {
+ 	rg := repPQRowGroup{}
+ 	err := r.Struct(func(id int16, t repTCType) error {
+ 		switch {
+@@ -128491,6 +128493,10 @@
+ 			if n > f.lim.MaxColumns {
+ 				return repPQlimitErr("%d chunks in a row group", n)
+ 			}
++			if n > remaining {
++				return repPQlimitErr("more than %d column chunks", f.lim.MaxChunks)
++			}
++
+ 			capacity := min(n, 256)
+ 			// Only reserve a wider group if the remaining wire can fund at
+ 			// least sixteen bytes per declared chunk. Keep a hard small cap.
+@@ -128768,8 +128774,24 @@
+ // the page and the header length. ErrShort-wrapping errors mean b ended inside it.
+ func repPQParsePageHeader(b []byte, lim repPQLimits) (*repPQPage, error) {
+ 	lim = lim.norm()
++	if len(b) > lim.MaxHeader {
++		b = b[:lim.MaxHeader]
++	}
++	capped := len(b) == lim.MaxHeader
+ 	r := repTCNewReader(b, lim.Thrift)
+-	p := &repPQPage{IsComp: true}
++	return repPQparsePageCore(r, lim, capped)
++}
++
++func repPQparsePageCore(r *repTCReader, lim repPQLimits, capped bool) (*repPQPage, error) {
++	p := new(repPQPage)
++	if err := repPQparsePageInto(r, lim, capped, p); err != nil {
++		return nil, err
++	}
++	return p, nil
++}
++
++func repPQparsePageInto(r *repTCReader, lim repPQLimits, capped bool, p *repPQPage) error {
++	*p = repPQPage{IsComp: true}
+ 	var have [4]bool // type, uncompressed, compressed, one of the page-type structs
+ 	err := r.Struct(func(id int16, t repTCType) error {
+ 		var err error
+@@ -128857,27 +128879,30 @@
+ 		return err
+ 	})
+ 	if err != nil {
+-		return nil, repPQwrapTC(err)
++		if capped && errors.Is(err, repTCErrShort) {
++			return repPQlimitErr("page header exceeds %d bytes", lim.MaxHeader)
++		}
++		return repPQwrapTC(err)
+ 	}
+ 	if !have[0] || !have[1] || !have[2] || !have[3] {
+-		return nil, repPQcorrupt("PageHeader lacks type, sizes or its page-type struct")
++		return repPQcorrupt("PageHeader lacks type, sizes or its page-type struct")
+ 	}
+ 	p.HdrLen = r.Pos()
+ 	if p.Type < repPQPageData || p.Type > repPQPageDataV2 {
+-		return nil, repPQcorrupt("page type %d", p.Type)
++		return repPQcorrupt("page type %d", p.Type)
+ 	}
+ 	if p.Uncomp < 0 || p.Comp < 0 || int64(p.Uncomp) > lim.MaxPage || int64(p.Comp) > lim.MaxPage {
+-		return nil, repPQlimitErr("page of %d/%d bytes", p.Comp, p.Uncomp)
++		return repPQlimitErr("page of %d/%d bytes", p.Comp, p.Uncomp)
+ 	}
+ 	if p.NumValues < 0 {
+-		return nil, repPQcorrupt("page of %d values", p.NumValues)
++		return repPQcorrupt("page of %d values", p.NumValues)
+ 	}
+ 	if p.Type == repPQPageDataV2 {
+ 		if p.DefLen < 0 || p.RepLen < 0 || int64(p.DefLen)+int64(p.RepLen) > int64(p.Uncomp) || int64(p.DefLen)+int64(p.RepLen) > int64(p.Comp) {
+-			return nil, repPQcorrupt("v2 level lengths %d+%d in a page of %d/%d", p.DefLen, p.RepLen, p.Comp, p.Uncomp)
++			return repPQcorrupt("v2 level lengths %d+%d in a page of %d/%d", p.DefLen, p.RepLen, p.Comp, p.Uncomp)
+ 		}
+ 	}
+-	return p, nil
++	return nil
+ }
+ 
+ // Port source: zeros3-z3/parquetz3/meta.go
+@@ -128885,14 +128910,26 @@
+ // exactly; a header or payload that crosses End is an error. fn gets the page with
+ // Off/HdrLen set; the raw header is hdr (valid only during the call).
+ func (f *repPQFile) Pages(r io.ReaderAt, c *repPQChunk, fn func(p *repPQPage, hdr []byte) error) error {
++	return f.pagesBounded(r, c, fn, true)
++}
++
++// Encoder-only callers copy fields before returning. Public Pages preserves
++// its independently held header structs; the transient path never shares
++// its scratch pointer with externally retained page objects.
++func (f *repPQFile) pagesBounded(r io.ReaderAt, c *repPQChunk, fn func(*repPQPage, []byte) error, keepPage bool) error {
++	var reusable repPQPage
+ 	off := c.Start
+-	win := make([]byte, 0, 512)
++	base := min(512, f.lim.MaxHeader)
++	hint := min(128, f.lim.MaxHeader)
++	var cursor repTCReader
++	thrift := f.lim.Thrift.norm()
++	win := make([]byte, 0, hint)
+ 	n := 0
+ 	for off < c.End {
+ 		if n++; n > f.lim.MaxPages {
+ 			return repPQlimitErr("more than %d pages", f.lim.MaxPages)
+ 		}
+-		want := 512
++		want := hint
+ 		var p *repPQPage
+ 		for {
+ 			w := int64(want)
+@@ -128904,15 +128941,29 @@
+ 			}
+ 			win = win[:w]
+ 			if err := repPQreadFull(r, win, off); err != nil {
++				if want < base && w < c.End-off {
++					want = base
++					continue
++				}
+ 				return err
+ 			}
+ 			var err error
+-			p, err = repPQParsePageHeader(win, f.lim)
++			cursor = repTCReader{b: win, lim: thrift}
++			if keepPage {
++				p = new(repPQPage)
++			} else {
++				p = &reusable
++			}
++			err = repPQparsePageInto(&cursor, f.lim, len(win) == f.lim.MaxHeader, p)
+ 			if err == nil {
+ 				break
+ 			}
+ 			if errors.Is(err, repTCErrShort) && w < c.End-off && want < f.lim.MaxHeader {
+-				want = min(want*4, f.lim.MaxHeader)
++				if want > f.lim.MaxHeader/4 {
++					want = f.lim.MaxHeader
++				} else {
++					want *= 4
++				}
+ 				continue
+ 			}
+ 			if errors.Is(err, repTCErrShort) {
+@@ -128927,6 +128978,8 @@
+ 		if err := fn(p, win[:p.HdrLen]); err != nil {
+ 			return err
+ 		}
++		// The previous verified header gives a bounded hint, not a cap.
++		hint = min(f.lim.MaxHeader, max(96, min(8192, p.HdrLen+32)))
+ 		off = p.End()
+ 	}
+ 	if off != c.End {

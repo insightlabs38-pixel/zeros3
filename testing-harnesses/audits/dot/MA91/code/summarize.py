@@ -4,7 +4,7 @@ from collections import defaultdict
 import re
 panels=defaultdict(lambda:defaultdict(dict))
 for p in sorted(Path('raw').glob('*.txt')):
-    m=re.fullmatch(r'(bench|probes|native|isolate)-(\d+)(?:-(.*))?\.txt',p.name)
+    m=re.fullmatch(r'(bench|probes|native|isolate|selected|finalbench|finalnative)-(\d+)(?:-(.*))?\.txt',p.name)
     if not m:continue
     panel,trial,variant=m.groups()
     for row in p.read_text().splitlines():
