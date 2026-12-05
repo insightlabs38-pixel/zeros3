@@ -492,3 +492,10 @@ windows even when underlying pieces are already cache-hot. The tested
 cap is 4 MiB per body, with request-local resolver and gap state. Before
 raising it, compare wide churn, many parallel models and both direct
 authority and ordinary fallback sources at the same total RSS.
+
+### MA79-IDEA-01: Exact sizing work beyond small numeric programs
+Verified bounded pages remove the duplicate native pass for small eligible
+objects without retaining a disk artifact. Larger sources are deliberately
+left alone. If large admission dominates, preserve a measured plan/witness
+identified by the true ordered base and aux set, rather than retaining a
+large archive or reusing target-only byte counts.

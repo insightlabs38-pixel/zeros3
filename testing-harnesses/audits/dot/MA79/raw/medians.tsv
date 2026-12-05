@@ -1,0 +1,13 @@
+receipt	variant	benchmark	n	median_ns	min_ns	max_ns	median_B	median_allocs
+selected-ab.txt	selected	BenchmarkMA79AppliedSizing/clean-2	4	43927959.0	41614191.0	51660131.0	38761183.0	4370.0
+selected-ab.txt	selected	BenchmarkMA79AppliedSizing/wide-program-2	4	177474379.0	148873912.0	199499836.0	134779528.0	23359.0
+selected-ab.txt	stock	BenchmarkMA79AppliedSizing/clean-2	4	62356503.0	59541162.0	64189109.0	56298054.5	6243.0
+selected-ab.txt	stock	BenchmarkMA79AppliedSizing/wide-program-2	4	166869547.5	156404552.0	177015564.0	134641242.0	23353.0
+exact-rank-ab.txt	default	BenchmarkMA79PreparedAlias/prepared-2	3	4821.0	4676.0	4837.0	0.0	0.0
+exact-rank-ab.txt	default	BenchmarkMA79PreparedAlias/recompute-2	3	28572.0	27144.0	29623.0	11968.0	380.0
+exact-rank-ab.txt	default	BenchmarkMA79Ranking/1024/bounded-2	3	3624.0	2939.0	4138.0	0.0	0.0
+exact-rank-ab.txt	default	BenchmarkMA79Ranking/1024/full-sort-2	3	130666.0	122452.0	135812.0	16472.0	4.0
+exact-rank-ab.txt	default	BenchmarkMA79Ranking/16384/bounded-2	3	55180.0	45985.0	58367.0	0.0	0.0
+exact-rank-ab.txt	default	BenchmarkMA79Ranking/16384/full-sort-2	3	3915796.0	3614152.0	4092681.0	262232.0	4.0
+exact-rank-ab.txt	default	BenchmarkMA79Ranking/24/bounded-2	3	134.7	94.77	190.8	0.0	0.0
+exact-rank-ab.txt	default	BenchmarkMA79Ranking/24/full-sort-2	3	1689.0	1622.0	1903.0	472.0	4.0

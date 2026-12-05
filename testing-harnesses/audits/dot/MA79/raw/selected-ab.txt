@@ -1,0 +1,56 @@
+variant=stock run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA79AppliedSizing/clean-2         	       3	  62227024 ns/op	         2.000 encodes/op	56823594 B/op	    6245 allocs/op
+BenchmarkMA79AppliedSizing/wide-program-2  	       2	 174242548 ns/op	         2.000 encodes/op	136170016 B/op	   23369 allocs/op
+PASS
+variant=selected run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA79AppliedSizing/clean-2         	       4	  45374672 ns/op	         1.000 encodes/op	39055514 B/op	    4375 allocs/op
+BenchmarkMA79AppliedSizing/wide-program-2  	       2	 148873912 ns/op	         2.000 encodes/op	136566028 B/op	   23364 allocs/op
+PASS
+variant=selected run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA79AppliedSizing/clean-2         	       5	  42481246 ns/op	         1.000 encodes/op	37727222 B/op	    4359 allocs/op
+BenchmarkMA79AppliedSizing/wide-program-2  	       2	 161304652 ns/op	         2.000 encodes/op	130775752 B/op	   23353 allocs/op
+PASS
+variant=stock run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA79AppliedSizing/clean-2         	       3	  62485982 ns/op	         2.000 encodes/op	56655792 B/op	    6247 allocs/op
+BenchmarkMA79AppliedSizing/wide-program-2  	       2	 159496547 ns/op	         2.000 encodes/op	136294388 B/op	   23355 allocs/op
+PASS
+variant=stock run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA79AppliedSizing/clean-2         	       4	  59541162 ns/op	         2.000 encodes/op	55411074 B/op	    6235 allocs/op
+BenchmarkMA79AppliedSizing/wide-program-2  	       2	 177015564 ns/op	         2.000 encodes/op	131564216 B/op	   23351 allocs/op
+PASS
+variant=selected run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA79AppliedSizing/clean-2         	       4	  51660131 ns/op	         1.000 encodes/op	40190374 B/op	    4382 allocs/op
+BenchmarkMA79AppliedSizing/wide-program-2  	       2	 199499836 ns/op	         2.000 encodes/op	133665284 B/op	   23354 allocs/op
+PASS
+variant=selected run=4
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA79AppliedSizing/clean-2         	       5	  41614191 ns/op	         1.000 encodes/op	38466852 B/op	    4365 allocs/op
+BenchmarkMA79AppliedSizing/wide-program-2  	       2	 193644106 ns/op	         2.000 encodes/op	135893772 B/op	   23365 allocs/op
+PASS
+variant=stock run=4
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA79AppliedSizing/clean-2         	       3	  64189109 ns/op	         2.000 encodes/op	55940317 B/op	    6241 allocs/op
+BenchmarkMA79AppliedSizing/wide-program-2  	       2	 156404552 ns/op	         2.000 encodes/op	133112468 B/op	   23337 allocs/op
+PASS

@@ -292,5 +292,10 @@ func (c *authZN7Capture) Write(p []byte) (int,error) {
 	return total,nil
 }""")
 
+def capturesmall():
+ # Keep the measured one-pass benefit without copying a large program's
+ # first MiB merely to throw it away after the count.
+ rep("cw:=authZN7Capture{keep:pol.Apply}","cw:=authZN7Capture{keep:pol.Apply&&o.man.TotalLength<=authZN7CaptureCap}")
+
 for name in sys.argv[3].split(","):globals()[name]()
 Path(sys.argv[2]).write_text(s)

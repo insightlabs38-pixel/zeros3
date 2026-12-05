@@ -1,0 +1,42 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -114299,6 +114299,7 @@
+ 	lay     *ncNumcoreLayout
+ 	name    map[string]int
+ 	hfNames map[string]int
++	aliases map[string]string // immutable validated target aliases; absent key is no match
+ }
+ 
+ var zn7LlamaLayerNames = map[string]string{
+@@ -114346,7 +114347,10 @@
+ 		return k, true
+ 	}
+ 	if target.lay.llamaNames {
+-		alias := zn7LlamaHFName(t.Name)
++		alias := target.aliases[t.Name]
++		if target.aliases == nil {
++			alias = zn7LlamaHFName(t.Name)
++		}
+ 		if alias == "" {
+ 			return 0, false
+ 		}
+@@ -114368,15 +114372,17 @@
+ 	if mt := m.order[j].man.TotalLength; mt >= 4096 {
+ 		ra := m.s.newAuthObjAt(m.order[j].man)
+ 		if lay, err := authZN7Layout(ra, mt); err == nil && len(lay.T) > 0 {
+-			info = &authZN7Info{lay: lay, name: map[string]int{}}
++			info = &authZN7Info{lay: lay, name: make(map[string]int, len(lay.T))}
+ 			if lay.llamaNames {
+-				info.hfNames = map[string]int{}
++				info.hfNames = make(map[string]int, len(lay.T))
++				info.aliases = make(map[string]string, len(lay.T))
+ 			}
+ 			for k, tensor := range lay.T {
+ 				info.name[tensor.Name] = k
+ 				if lay.llamaNames {
+ 					if alias := zn7LlamaHFName(tensor.Name); alias != "" {
+ 						info.hfNames[alias] = k
++						info.aliases[tensor.Name] = alias
+ 					}
+ 				}
+ 			}
