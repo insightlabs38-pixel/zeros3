@@ -1,5 +1,5 @@
 # ZeroS3 Dot research state
 
-- LR39 closed PROTOTYPE_ONLY_NEGATIVE_NATIVE, 2026-12-05T13:32:15Z: MA60 modeled cap rescue retained, but four stock-global incumbents did not improve; no engine/default changes.
-- Closed source DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43; latest observed upstream fa57fbe5ea07013ee4e0b216cb113196bd9cc0ed.
-- Next: MA62 at DF39 line 93,018 or equivalent newer explicitly closed source. No active lease claimed.
+- MA62 ACTIVE, owner 4e9eaaa1268347ff94673f619f5331a5, lease through 2026-12-05T14:28:32Z.
+- LR39 closed 43307c77288c2df6e4c707d2e2c435776e30502b. DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43 remains the latest explicitly closed source. DF40 phase E and Duet F21 read-only.
+- MA62 lines 93,018–93,686: evaluate partition snapshot scope, report read-probe work and pin accounting separately.
