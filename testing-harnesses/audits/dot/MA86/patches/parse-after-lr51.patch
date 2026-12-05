@@ -1,0 +1,65 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -123908,12 +123908,16 @@
+ // the data blocks overlapping the range are rebuilt, and only the groups holding their
+ // records are fetched; the tail component is fetched only if the range reaches it.
+ func repSSDecodeRange(w io.Writer, recipe []byte, get repSSGetter, off, n int64, lim repSSLimits) (repSSRangeStats, error) {
+-	var st repSSRangeStats
+-	lim = lim.norm()
+ 	rec, err := repSSParseRecipe(recipe, lim)
+ 	if err != nil {
+-		return st, err
++		return repSSRangeStats{}, err
+ 	}
++	return repSSDecodeParsed(w, rec, get, off, n, lim)
++}
++
++func repSSDecodeParsed(w io.Writer, rec *repSSRecipe, get repSSGetter, off, n int64, lim repSSLimits) (repSSRangeStats, error) {
++	var st repSSRangeStats
++	lim = lim.norm()
+ 	if off < 0 || off > rec.Size {
+ 		return st, repSSErrLimit
+ 	}
+@@ -131444,11 +131448,12 @@
+ type repSCsstDecoder struct{}
+ 
+ // Port source: zeros3-z3/repz3/kinds/sst.go
+-func repSCsstRecipe(c *repCall) ([]byte, error) {
++func repSCsstRecipe(c *repCall) (*repSSRecipe, error) {
+ 	if len(c.Rep.Members) > 1<<18 || len(c.Rep.Recipe) > 16<<20 {
+ 		return nil, errRepLimit
+ 	}
+-	rec := append([]byte(nil), c.Rep.Recipe...)
++	rec := make([]byte, 0, len(c.Rep.Recipe)+32*len(c.Rep.Members))
++	rec = append(rec, c.Rep.Recipe...)
+ 	for i := range c.Rep.Members {
+ 		if c.Rep.Members[i].Role != repStored {
+ 			return nil, fmt.Errorf("%w: SST member %d is not a stored component", errRepCorrupt, i)
+@@ -131462,7 +131467,7 @@
+ 	if parsed.Size != c.Rep.Size {
+ 		return nil, errRepCorrupt
+ 	}
+-	return rec, nil
++	return parsed, nil
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/sst.go
+@@ -131471,7 +131476,8 @@
+ 	if err != nil {
+ 		return err
+ 	}
+-	return repSSDecode(c.W, rec, func(id repSSID) ([]byte, error) { return c.structuredGet(id) }, repStructuredSSTLimits())
++	_, err = repSSDecodeParsed(c.W, rec, func(id repSSID) ([]byte, error) { return c.structuredGet(id) }, 0, -1, repStructuredSSTLimits())
++	return err
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/sst.go
+@@ -131496,7 +131502,7 @@
+ 		return nil, repSSRangeStats{}, err
+ 	}
+ 	var out bytes.Buffer
+-	st, err := repSSDecodeRange(&out, rec, func(id repSSID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredSSTLimits())
++	st, err := repSSDecodeParsed(&out, rec, func(id repSSID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredSSTLimits())
+ 	return out.Bytes(), st, err
+ }
+ 

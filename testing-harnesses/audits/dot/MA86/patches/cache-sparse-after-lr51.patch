@@ -1,0 +1,563 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -74208,6 +74208,7 @@
+ 	buf    []byte
+ 	window int64
+ 	total  int64 // bytes of the frame decoded before the current block
++	hint   int64
+ }
+ 
+ // Port source: zeros3-z3/zstdz3/block.go
+@@ -74224,7 +74225,15 @@
+ 		h.buf = h.buf[:keep]
+ 		return
+ 	}
+-	nb := make([]byte, keep, need+min(h.window, 16<<20)+4*repZSmaxBlock)
++	capacity := need + min(h.window, 16<<20) + 4*repZSmaxBlock
++	if h.hint > 0 {
++		if need <= h.hint+repZSmaxBlock {
++			capacity = max(need, h.hint)
++		} else {
++			h.hint = 0 // a wrong hint restores the ordinary growth policy
++		}
++	}
++	nb := make([]byte, keep, capacity)
+ 	copy(nb, h.buf[int64(len(h.buf))-keep:])
+ 	h.buf = nb
+ }
+@@ -74315,6 +74324,7 @@
+ 	MaxSkippable    int64 // bytes of one skippable frame payload (kept verbatim)
+ 	MaxIRBytes      int64 // skeleton + unit bytes
+ 	MaxRatio        int64 // decoded bytes per compressed byte (plus a fixed allowance)
++	shortFrameHint  int64 // allocation hint only; not a syntax, byte or window limit
+ }
+ 
+ // Port source: zeros3-z3/zstdz3/doc.go
+@@ -75048,12 +75058,13 @@
+ 
+ // Port source: zeros3-z3/zstdz3/model.go
+ type repZSmatchModel struct {
+-	window int64
+-	hbits  uint
+-	head   []uint32 // hash -> position+1 (frame-relative, wraps at 2^32)
+-	prev   []uint32 // ring: position & mask -> previous position+1 with the same hash
+-	mask   uint32
+-	ins    int64 // positions < ins have been indexed
++	window     int64
++	hbits      uint
++	head       []uint32 // hash -> position+1 (frame-relative, wraps at 2^32)
++	smallHeads map[uint32]uint32
++	prev       []uint32 // ring: position & mask -> previous position+1 with the same hash
++	mask       uint32
++	ins        int64 // positions < ins have been indexed
+ 	// lo is the oldest source position a rank decode has walked to since it was
+ 	// last reset (B3: the plaintext reach of a block). Instrumentation only.
+ 	lo int64
+@@ -75063,6 +75074,17 @@
+ // newMatchModel returns nil when the window is too large for the model; such frames
+ // keep the explicit coding.
+ func repZSnewMatchModel(window int64) *repZSmatchModel {
++	return repZSnewMatchModelHint(window, 0)
++}
++
++func repZSshortFrameHint(window, hint int64) int64 {
++	if hint > 0 && hint <= 64<<10 && window >= 256<<10 && window >= 4*hint {
++		return hint
++	}
++	return 0
++}
++
++func repZSnewMatchModelHint(window, hint int64) *repZSmatchModel {
+ 	if window <= 0 || window > repZSmodelMaxWindow {
+ 		return nil
+ 	}
+@@ -75074,7 +75096,28 @@
+ 	for int64(size) < window+2*repZSmaxBlock {
+ 		size <<= 1
+ 	}
+-	return &repZSmatchModel{window: window, hbits: hb, head: make([]uint32, 1<<hb), prev: make([]uint32, size), mask: size - 1, lo: math.MaxInt64}
++	m := &repZSmatchModel{window: window, hbits: hb, mask: size - 1, lo: math.MaxInt64}
++	if hint := repZSshortFrameHint(window, hint); hint > 0 {
++		m.smallHeads = make(map[uint32]uint32, min(hint, 8192))
++		m.prev = make([]uint32, hint)
++	} else {
++		m.head = make([]uint32, 1<<hb)
++		m.prev = make([]uint32, size)
++	}
++	return m
++}
++
++// materialize keeps the old bucket numbers and predecessor ring slots
++// exactly. A short hint never limits a valid sequence of positions.
++func (m *repZSmatchModel) materialize() {
++	m.head = make([]uint32, 1<<m.hbits)
++	for k, v := range m.smallHeads {
++		m.head[k] = v
++	}
++	m.smallHeads = nil
++	prev := make([]uint32, int(m.mask)+1)
++	copy(prev, m.prev)
++	m.prev = prev
+ }
+ 
+ // Port source: zeros3-z3/zstdz3/model.go
+@@ -75104,6 +75147,17 @@
+ 	if limit > last {
+ 		limit = last
+ 	}
++	for m.smallHeads != nil && m.ins < limit {
++		slot := uint32(m.ins) & m.mask
++		if slot >= uint32(len(m.prev)) {
++			m.materialize()
++			break
++		}
++		h := m.hash(v.buf[m.ins-v.base:])
++		m.prev[slot] = m.smallHeads[h]
++		m.smallHeads[h] = uint32(m.ins) + 1
++		m.ins++
++	}
+ 	for ; m.ins < limit; m.ins++ {
+ 		i := m.ins - v.base
+ 		h := m.hash(v.buf[i:])
+@@ -75121,7 +75175,13 @@
+ 		return
+ 	}
+ 	cur := v.buf[q-v.base : v.end-v.base]
+-	p := m.head[m.hash(cur)]
++	h := m.hash(cur)
++	var p uint32
++	if m.smallHeads != nil {
++		p = m.smallHeads[h]
++	} else {
++		p = m.head[h]
++	}
+ 	last := q
+ 	for steps := 0; p != 0 && steps < repZSchainSteps; steps++ {
+ 		src := q - int64(uint32(q)-(p-1))
+@@ -75499,6 +75559,7 @@
+ 	p.st.Frames++
+ 	bmax := fh.blockMax()
+ 	p.hist.window = fh.window
++	p.hist.hint = repZSshortFrameHint(fh.window, p.lim.shortFrameHint)
+ 	p.hist.buf = p.hist.buf[:0]
+ 	p.hist.total = 0
+ 	p.model, p.window = nil, fh.window
+@@ -75615,7 +75676,7 @@
+ // available and proves it decodes back; otherwise as explicit varints.
+ func (p *repZSparser) encodeUnit(rec *repZSBlockRec, trip []repZSseqRec, start int, total int64) []byte {
+ 	if p.model == nil && !p.noModel {
+-		p.model = repZSnewMatchModel(p.window)
++		p.model = repZSnewMatchModelHint(p.window, p.lim.shortFrameHint)
+ 	}
+ 	if p.model != nil {
+ 		end := total + int64(len(p.hist.buf)-start)
+@@ -76330,7 +76391,7 @@
+ 	if err != nil {
+ 		return 0, err
+ 	}
+-	return repZSReplaySkeleton(w, s, units, plain)
++	return repZSReplayObservedHint(w, s, units, plain, nil, lim.shortFrameHint)
+ }
+ 
+ // Port source: zeros3-z3/zstdz3/replay.go
+@@ -76342,6 +76403,10 @@
+ // repZSReplayObserved is the replay with a hook after every block: the frame and
+ // block index, and the frame offset the block starts at (B3: measuring reach).
+ func repZSReplayObserved(w io.Writer, s *repZSSkeleton, unitStream io.Reader, plain io.Reader, after func(rf *repZSreplayFrame, fi, bi int, start int64) error) (int64, error) {
++	return repZSReplayObservedHint(w, s, unitStream, plain, after, 0)
++}
++
++func repZSReplayObservedHint(w io.Writer, s *repZSSkeleton, unitStream io.Reader, plain io.Reader, after func(rf *repZSreplayFrame, fi, bi int, start int64) error, hint int64) (int64, error) {
+ 	units := bufio.NewReaderSize(unitStream, 1<<16)
+ 	var n int64
+ 	put := func(b ...[]byte) error {
+@@ -76375,10 +76440,10 @@
+ 		if err := put(m[:], f.Header); err != nil {
+ 			return n, err
+ 		}
+-		rf := &repZSreplayFrame{bmax: min(fh.blockMax(), repZSmaxBlock), hist: repZShistory{window: fh.window}}
++		rf := &repZSreplayFrame{bmax: min(fh.blockMax(), repZSmaxBlock), hist: repZShistory{window: fh.window, hint: repZSshortFrameHint(fh.window, hint)}}
+ 		for bi := range f.Blocks {
+ 			if f.Blocks[bi].Model {
+-				rf.model = repZSnewMatchModel(fh.window)
++				rf.model = repZSnewMatchModelHint(fh.window, hint)
+ 				break
+ 			}
+ 		}
+@@ -123603,18 +123668,20 @@
+ 	if payload < 0 {
+ 		return nil, repSScorrupt("restart array exceeds the block")
+ 	}
+-	restarts := make([]uint32, nr)
+-	for i := range restarts {
+-		restarts[i] = binary.LittleEndian.Uint32(b[payload+4*i:])
+-		if int64(restarts[i]) > int64(payload) || (i > 0 && restarts[i] <= restarts[i-1]) || (i == 0 && restarts[i] != 0) {
+-			return nil, repSScorrupt("restart %d offset %d (payload %d)", i, restarts[i], payload)
++	restartCount := int(nr)
++	var prevRestart uint32
++	for i := 0; i < restartCount; i++ {
++		offset := binary.LittleEndian.Uint32(b[payload+4*i:])
++		if int64(offset) > int64(payload) || (i > 0 && offset <= prevRestart) || (i == 0 && offset != 0) {
++			return nil, repSScorrupt("restart %d offset %d (payload %d)", i, offset, payload)
+ 		}
++		prevRestart = offset
+ 	}
+ 	var key []byte
+-	pos, ri := 0, 0
++	pos, ri, nextRestart := 0, 0, 0
+ 	for pos < payload {
+-		isRestart := ri < len(restarts) && int(restarts[ri]) == pos
+-		if ri < len(restarts) && int(restarts[ri]) < pos {
++		isRestart := ri < restartCount && nextRestart == pos
++		if ri < restartCount && nextRestart < pos {
+ 			return nil, repSScorrupt("restart %d is inside an entry", ri)
+ 		}
+ 		shared, n1 := binary.Uvarint(b[pos:payload])
+@@ -123643,6 +123710,9 @@
+ 		if isRestart {
+ 			l.RestartIdx = append(l.RestartIdx, l.Entries)
+ 			ri++
++			if ri < restartCount {
++				nextRestart = int(binary.LittleEndian.Uint32(b[payload+4*ri:]))
++			}
+ 		}
+ 		key = append(key[:shared], b[hdr:hdr+int(nonShared)]...)
+ 		val := b[hdr+int(nonShared) : hdr+int(nonShared)+int(vlen)]
+@@ -123658,8 +123728,8 @@
+ 	if pos != payload {
+ 		return nil, repSScorrupt("entries end at %d, payload ends at %d", pos, payload)
+ 	}
+-	if ri != len(restarts) && !(payload == 0 && nr == 1) {
+-		return nil, repSScorrupt("%d restarts do not sit on entry boundaries", len(restarts)-ri)
++	if ri != restartCount && !(payload == 0 && nr == 1) {
++		return nil, repSScorrupt("%d restarts do not sit on entry boundaries", restartCount-ri)
+ 	}
+ 	if l.Entries == 0 && (nr != 1 || payload != 0) {
+ 		return nil, repSScorrupt("empty block with %d restarts", nr)
+@@ -123702,6 +123772,12 @@
+ func repSScommonPrefix(a, b []byte) int {
+ 	n := min(len(a), len(b))
+ 	i := 0
++	for ; i+8 <= n; i += 8 {
++		diff := binary.LittleEndian.Uint64(a[i:]) ^ binary.LittleEndian.Uint64(b[i:])
++		if diff != 0 {
++			return i + bits.TrailingZeros64(diff)/8
++		}
++	}
+ 	for i < n && a[i] == b[i] {
+ 		i++
+ 	}
+@@ -123908,12 +123984,16 @@
+ // the data blocks overlapping the range are rebuilt, and only the groups holding their
+ // records are fetched; the tail component is fetched only if the range reaches it.
+ func repSSDecodeRange(w io.Writer, recipe []byte, get repSSGetter, off, n int64, lim repSSLimits) (repSSRangeStats, error) {
+-	var st repSSRangeStats
+-	lim = lim.norm()
+ 	rec, err := repSSParseRecipe(recipe, lim)
+ 	if err != nil {
+-		return st, err
++		return repSSRangeStats{}, err
+ 	}
++	return repSSDecodeParsed(w, rec, get, off, n, lim)
++}
++
++func repSSDecodeParsed(w io.Writer, rec *repSSRecipe, get repSSGetter, off, n int64, lim repSSLimits) (repSSRangeStats, error) {
++	var st repSSRangeStats
++	lim = lim.norm()
+ 	if off < 0 || off > rec.Size {
+ 		return st, repSSErrLimit
+ 	}
+@@ -123925,21 +124005,31 @@
+ 	}
+ 	end := off + n
+ 	dataEnd := rec.Size - rec.TailLen
+-	// physical offsets of the blocks
+-	starts := make([]int64, len(rec.Blocks)+1)
+-	for i := range rec.Blocks {
+-		starts[i+1] = starts[i] + int64(rec.Blocks[i].CSize) + repSStrailerLen
++	// Keep only the current physical offset and logical record prefix. A
++	// tail-only request never visits the block descriptors again.
++	first := 0
++	var pos, r0 int64
++	if off >= dataEnd {
++		first, pos = len(rec.Blocks), dataEnd
++	} else {
++		for first < len(rec.Blocks) {
++			b := &rec.Blocks[first]
++			next := pos + int64(b.CSize) + repSStrailerLen
++			if next > off {
++				break
++			}
++			pos = next
++			if rec.Form != repSSFormBlocks {
++				r0 += int64(b.Entries)
++			}
++			first++
++		}
+ 	}
+-	first := sort.Search(len(rec.Blocks), func(i int) bool { return starts[i+1] > off })
+ 	cur := &repSScursor{rec: rec, get: get, lim: lim, S: rec.Form.streams(), st: &st}
+ 	var bw repSSBlockWriter
+ 	var key []byte
+ 	var payload bytes.Buffer
+ 	if rec.Form != repSSFormBlocks && first < len(rec.Blocks) && off < dataEnd && n > 0 {
+-		var r0 int64
+-		for i := 0; i < first; i++ {
+-			r0 += int64(rec.Blocks[i].Entries)
+-		}
+ 		// locate the group of record r0 and skip to it
+ 		var acc int64
+ 		g := 0
+@@ -123960,7 +124050,6 @@
+ 		}
+ 	}
+ 	var written int64
+-	pos := starts[first]
+ 	lastBlock := -1
+ 	for bi := first; bi < len(rec.Blocks) && pos < end && pos < dataEnd; bi++ {
+ 		bl := &rec.Blocks[bi]
+@@ -124018,7 +124107,26 @@
+ 				return st, err
+ 			}
+ 		case repSSCompNone:
+-			payload.Write(raw)
++			rawEnd := int64(len(raw))
++			if uint64(rawEnd) != bl.CSize {
++				return st, repSScorrupt("block %d rebuilt to %d bytes, recipe says %d", bi, rawEnd, bl.CSize)
++			}
++			span := rawEnd + repSStrailerLen
++			lo, hi := max(off, pos)-pos, min(end, pos+span)-pos
++			if a, b := lo, min(hi, rawEnd); a < b {
++				if err := repSSWriteExact(w, raw[a:b]); err != nil {
++					return st, err
++				}
++			}
++			if a, b := max(lo, rawEnd)-rawEnd, hi-rawEnd; a < b {
++				if err := repSSWriteExact(w, bl.Trailer[a:b]); err != nil {
++					return st, err
++				}
++			}
++			written += max(0, hi-lo)
++			pos += span
++			lastBlock = bi
++			continue
+ 		case repSSCompSnappy:
+ 			switch {
+ 			case bl.Pred == repSSPredGo && len(raw) <= repSNMaxPredict:
+@@ -124048,7 +124156,7 @@
+ 		b := payload.Bytes()
+ 		lo, hi := max(off, pos)-pos, min(end, pos+int64(len(b)))-pos
+ 		if hi > lo {
+-			if _, err := w.Write(b[lo:hi]); err != nil {
++			if err := repSSWriteExact(w, b[lo:hi]); err != nil {
+ 				return st, err
+ 			}
+ 			written += hi - lo
+@@ -124078,7 +124186,7 @@
+ 			return st, repSScorrupt("tail component has %d bytes, recipe says %d", len(t), rec.TailLen)
+ 		}
+ 		lo := max(off, dataEnd) - dataEnd
+-		if _, err := w.Write(t[lo : end-dataEnd]); err != nil {
++		if err := repSSWriteExact(w, t[lo:end-dataEnd]); err != nil {
+ 			return st, err
+ 		}
+ 		written += end - dataEnd - lo
+@@ -124089,6 +124197,14 @@
+ 	return st, nil
+ }
+ 
++func repSSWriteExact(w io.Writer, p []byte) error {
++	n, err := w.Write(p)
++	if err == nil && n != len(p) {
++		return io.ErrShortWrite
++	}
++	return err
++}
++
+ // Port source: zeros3-z3/sstz3/doc.go
+ var (
+ 	// ErrCorrupt reports bytes that violate the table or block format.
+@@ -124342,8 +124458,10 @@
+ 		return nil, repSSSizes{}, st, repSSErrLimit
+ 	}
+ 	logical := opt.Form != repSSFormBlocks
++	var pre []repSSRestartCached
+ 	if logical {
+-		ri, err := repSSrestartInterval(r, size, t, lim)
++		var ri int
++		ri, pre, err = repSSprepareRestart(r, size, t, lim)
+ 		if err != nil {
+ 			return nil, repSSSizes{}, st, err
+ 		}
+@@ -124359,19 +124477,31 @@
+ 		bw    repSSBlockWriter
+ 		check bytes.Buffer
+ 	)
+-	for _, h := range t.Blocks {
+-		rb, err := repSSReadBlock(r, size, h, t.Footer.Checksum, true, lim)
+-		if err != nil {
+-			return nil, repSSSizes{}, st, err
++	for i, h := range t.Blocks {
++		var old repSSRestartCached
++		if i < len(pre) {
++			old, pre[i] = pre[i], repSSRestartCached{}
++		}
++		rb := old.block
++		if rb == nil {
++			rb, err = repSSReadBlock(r, size, h, t.Footer.Checksum, true, lim)
++			if err != nil {
++				return nil, repSSSizes{}, st, err
++			}
+ 		}
+ 		var dec []byte
+ 		var cmds []repSNCmd
+ 		bl := repSSBlockRec{CSize: h.Size, Trailer: rb.Trailer}
+-		if rb.Comp() == repSSCompLZ4 || rb.Comp() == repSSCompLZ4HC { // decode and recipe in one pass
++		if rb.Comp() == repSSCompLZ4 || rb.Comp() == repSSCompLZ4HC {
++			// Producer profiling still runs in table order on every LZ4 block.
+ 			dec, bl.LZ4, err = repSSanalyzeLZ4Block(rb.Payload, lim, lz4an)
+ 			if err == nil {
+ 				st.LZ4Kinds[repSSlz4Kind(bl.LZ4)]++
+ 			}
++		} else if old.block != nil {
++			dec, cmds, bl.Zstd = old.plain, old.cmds, old.zstd
++		} else if rb.Comp() == repSSCompZstd {
++			dec, bl.Zstd, err = repSSanalyzeZstdBlock(rb.Payload, lim)
+ 		} else {
+ 			dec, cmds, err = repSSDecodeBlock(rb, lim)
+ 		}
+@@ -124382,12 +124512,6 @@
+ 		st.CompBlocks[rb.Comp()&7]++
+ 		st.DataBytes += int64(h.Size) + repSStrailerLen
+ 		st.DecodedBytes += int64(len(dec))
+-		if rb.Comp() == repSSCompZstd {
+-			_, bl.Zstd, err = repSSanalyzeZstdBlock(rb.Payload, lim)
+-			if err != nil {
+-				return nil, repSSSizes{}, st, err
+-			}
+-		}
+ 		if rb.Comp() == repSSCompSnappy {
+ 			st.SnappyCmds += int64(len(cmds))
+ 			if !opt.NoPredict && len(dec) <= repSNMaxPredict {
+@@ -124534,6 +124658,56 @@
+ // first two restarts of the first block that has two. Tables whose blocks all have one
+ // restart use the LevelDB default of 16 (such blocks conform trivially or are stored
+ // explicitly).
++// A short-lived, explicitly bounded prefix reuses the exact, already checked
++// bytes within this encoder invocation. No cache crosses a source, proof or
++// publication boundary.
++type repSSRestartCached struct {
++	block       *repSSRawBlock
++	plain, zstd []byte
++	cmds        []repSNCmd
++}
++
++func repSSprepareRestart(r io.ReaderAt, size int64, t *repSSTable, lim repSSLimits) (int, []repSSRestartCached, error) {
++	const limit = 4 << 20
++	var out []repSSRestartCached
++	var bytes int64
++	save := true
++	for _, h := range t.Blocks {
++		// This replaces the format probe plus its immediate reread when
++		// cached. CRC verification is performed on the retained bytes.
++		rb, err := repSSReadBlock(r, size, h, t.Footer.Checksum, save, lim)
++		if err != nil {
++			return 0, nil, err
++		}
++		item := repSSRestartCached{block: rb}
++		if rb.Comp() == repSSCompZstd && save {
++			item.plain, item.zstd, err = repSSanalyzeZstdBlock(rb.Payload, lim)
++		} else {
++			item.plain, item.cmds, err = repSSDecodeBlock(rb, lim)
++		}
++		if err != nil {
++			return 0, nil, err
++		}
++		lay, err := repSSWalkBlock(item.plain, lim, nil)
++		if err != nil {
++			return 0, nil, err
++		}
++		// Zstd/DEFLATE command state does not escape; Snappy command
++		// records are conservatively charged at 64 bytes each.
++		cost := int64(cap(rb.Payload)) + int64(cap(item.plain)) +
++			int64(cap(item.zstd)) + int64(cap(item.cmds))*64 + 256
++		save = save && cost <= limit-bytes
++		if save {
++			out = append(out, item)
++			bytes += cost
++		}
++		if len(lay.RestartIdx) >= 2 {
++			return lay.RestartIdx[1] - lay.RestartIdx[0], out, nil
++		}
++	}
++	return 16, out, nil
++}
++
+ func repSSrestartInterval(r io.ReaderAt, size int64, t *repSSTable, lim repSSLimits) (int, error) {
+ 	for _, h := range t.Blocks {
+ 		rb, err := repSSReadBlock(r, size, h, t.Footer.Checksum, false, lim)
+@@ -125753,7 +125927,9 @@
+ // Port source: zeros3-z3/sstz3/zstd.go
+ func repSSanalyzeZstdFrame(payload []byte, want int64, lim repSSLimits) ([]byte, []byte, error) {
+ 	var plain, units bytes.Buffer
+-	res, err := repZSParse(bytes.NewReader(payload), &plain, &units, repZSOptions{repZSLimits: repSSzstdLimits(lim)})
++	bounds := repSSzstdLimits(lim)
++	bounds.shortFrameHint = want
++	res, err := repZSParse(bytes.NewReader(payload), &plain, &units, repZSOptions{repZSLimits: bounds})
+ 	if err != nil {
+ 		return nil, nil, repSScorrupt("zstd block: %v", err)
+ 	}
+@@ -125778,7 +125954,9 @@
+ 	}
+ 	skel := recipe[k : k+int(n)]
+ 	units := recipe[k+int(n):]
+-	_, err := repZSReplay(w, skel, bytes.NewReader(units), bytes.NewReader(body), repSSzstdLimits(lim))
++	bounds := repSSzstdLimits(lim)
++	bounds.shortFrameHint = int64(len(body))
++	_, err := repZSReplay(w, skel, bytes.NewReader(units), bytes.NewReader(body), bounds)
+ 	return err
+ }
+ 
+@@ -131444,11 +131622,12 @@
+ type repSCsstDecoder struct{}
+ 
+ // Port source: zeros3-z3/repz3/kinds/sst.go
+-func repSCsstRecipe(c *repCall) ([]byte, error) {
++func repSCsstRecipe(c *repCall) (*repSSRecipe, error) {
+ 	if len(c.Rep.Members) > 1<<18 || len(c.Rep.Recipe) > 16<<20 {
+ 		return nil, errRepLimit
+ 	}
+-	rec := append([]byte(nil), c.Rep.Recipe...)
++	rec := make([]byte, 0, len(c.Rep.Recipe)+32*len(c.Rep.Members))
++	rec = append(rec, c.Rep.Recipe...)
+ 	for i := range c.Rep.Members {
+ 		if c.Rep.Members[i].Role != repStored {
+ 			return nil, fmt.Errorf("%w: SST member %d is not a stored component", errRepCorrupt, i)
+@@ -131462,7 +131641,7 @@
+ 	if parsed.Size != c.Rep.Size {
+ 		return nil, errRepCorrupt
+ 	}
+-	return rec, nil
++	return parsed, nil
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/sst.go
+@@ -131471,7 +131650,8 @@
+ 	if err != nil {
+ 		return err
+ 	}
+-	return repSSDecode(c.W, rec, func(id repSSID) ([]byte, error) { return c.structuredGet(id) }, repStructuredSSTLimits())
++	_, err = repSSDecodeParsed(c.W, rec, func(id repSSID) ([]byte, error) { return c.structuredGet(id) }, 0, -1, repStructuredSSTLimits())
++	return err
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/sst.go
+@@ -131496,7 +131676,7 @@
+ 		return nil, repSSRangeStats{}, err
+ 	}
+ 	var out bytes.Buffer
+-	st, err := repSSDecodeRange(&out, rec, func(id repSSID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredSSTLimits())
++	st, err := repSSDecodeParsed(&out, rec, func(id repSSID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredSSTLimits())
+ 	return out.Bytes(), st, err
+ }
+ 

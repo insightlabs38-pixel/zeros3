@@ -1,0 +1,154 @@
+=== RUN   TestMA86SST
+=== RUN   TestMA86SST/go-plain-1.sst/form0
+    sst_test.go:125: wire go-plain-1.sst/form0 size=1813535 recipe=62d5ea4cb15639eaadb227a5d4a141efb06a6047909bf7f71169fa684e0caf8d groups=0 blocks=455 components=456 n=1811260 reads=499 bytes=2186267 query=dbb63cfd0a9cb239e14417bf15a1bf904db7c511ae97cb227777f6a5d0879293
+    sst_test.go:126: encode go-plain-1.sst/form0 calls=471 bytes=1851796 zstd=0 plain=455
+=== RUN   TestMA86SST/go-plain-1.sst/form1
+    sst_test.go:125: wire go-plain-1.sst/form1 size=1813535 recipe=9b9a74d1cccf40562c964a73c5255d6085fd900a73694eb6c5bfa50352889683 groups=455 blocks=455 components=456 n=2104820 reads=499 bytes=2503096 query=b884209cfb70834a59c073d7f553f42e190aed128d8190dc176ff21b02a6aaf0
+    sst_test.go:126: encode go-plain-1.sst/form1 calls=926 bytes=3619068 zstd=0 plain=455
+=== RUN   TestMA86SST/go-plain-1.sst/form2
+    sst_test.go:125: wire go-plain-1.sst/form2 size=1813535 recipe=17a9e568a3eb614ebf255fb808667d95049bc76ffdc93aeffcbdf89e0817e0fd groups=455 blocks=455 components=456 n=2156020 reads=499 bytes=2558512 query=8972d56b3977576b962b834067f9ab9b9ff9b58609b17c1389222138e9864d1f
+    sst_test.go:126: encode go-plain-1.sst/form2 calls=926 bytes=3619068 zstd=0 plain=455
+=== RUN   TestMA86SST/go-snappy-1.sst/form0
+    sst_test.go:125: wire go-snappy-1.sst/form0 size=678465 recipe=7bb1e4b7d72cfd955c531d948621cfab8042891cfa46a5471323565613743f3f groups=0 blocks=455 components=456 n=1783346 reads=501 bytes=2026528 query=01ed3ce25561396f3343a79ec379afba27305e439d23c94afb9f0787637e88c0
+    sst_test.go:126: encode go-snappy-1.sst/form0 calls=471 bytes=688812 zstd=0 plain=0
+=== RUN   TestMA86SST/go-snappy-1.sst/form1
+    sst_test.go:125: wire go-snappy-1.sst/form1 size=678465 recipe=ff56ee158c57b00ab3c36c2cf7edcc81d945b174cc870b92d81ae9a38bd3f866 groups=455 blocks=455 components=456 n=2076906 reads=501 bytes=2344432 query=895fec8e07441fc4dfb9b202ae3af970947f31b3009a147112687b13a4ce55ec
+    sst_test.go:126: encode go-snappy-1.sst/form1 calls=926 bytes=1348928 zstd=0 plain=0
+=== RUN   TestMA86SST/go-snappy-1.sst/form2
+    sst_test.go:125: wire go-snappy-1.sst/form2 size=678465 recipe=bfc06ec31b1351c13284724fdb324551d26ee86107204cd16661a84ebcedcdb2 groups=455 blocks=455 components=456 n=2128106 reads=501 bytes=2400072 query=bd0fca9516fa0f117cbc166cb57ba64861e6e3fcf552b573b17158905f415291
+    sst_test.go:126: encode go-snappy-1.sst/form2 calls=926 bytes=1348928 zstd=0 plain=0
+=== RUN   TestMA86SST/pebble-v7.sst/form0
+    sst_test.go:95: unsupported pebble-v7.sst/form0 sstz3: unsupported table: footer: pebble table format 7; footer layout unknown
+=== RUN   TestMA86SST/pebble-v7.sst/form1
+    sst_test.go:95: unsupported pebble-v7.sst/form1 sstz3: unsupported table: footer: pebble table format 7; footer layout unknown
+=== RUN   TestMA86SST/pebble-v7.sst/form2
+    sst_test.go:95: unsupported pebble-v7.sst/form2 sstz3: unsupported table: footer: pebble table format 7; footer layout unknown
+=== RUN   TestMA86SST/pebble-zstd.sst/form0
+    sst_test.go:125: wire pebble-zstd.sst/form0 size=5821 recipe=6a3d63ae00b4f709a92c17a1912873da52a5d3bbb40b09a7d3686bacfd16a92a groups=0 blocks=3 components=4 n=12517 reads=27 bytes=82374 query=91a4046a6585e0c7269c7203e8290a25d79e8cc8e583db5a3eb9b9db1a253301
+    sst_test.go:126: encode pebble-zstd.sst/form0 calls=9 bytes=6600 zstd=3 plain=0
+=== RUN   TestMA86SST/pebble-zstd.sst/form1
+    sst_test.go:125: wire pebble-zstd.sst/form1 size=5821 recipe=89bc5cc0c7b4a6d5ffc6163ab499367bcedf98adc7bc5b5ffbefa511b2a819b0 groups=3 blocks=3 components=4 n=12418 reads=27 bytes=81698 query=ba50ffba5a800f6eb64e0bd2e188966ae85e318bf1627fe1c720608f89d93556
+    sst_test.go:126: encode pebble-zstd.sst/form1 calls=11 bytes=10703 zstd=3 plain=0
+=== RUN   TestMA86SST/pebble-zstd.sst/form2
+    sst_test.go:125: wire pebble-zstd.sst/form2 size=5821 recipe=e06551cabf71e32301df7bbab18e4f2047ed6e9e50121ef262171c70a30c3aba groups=3 blocks=3 components=4 n=12666 reads=27 bytes=83418 query=cbff9f6771c4f0813f632150a8e2812578bc7f0463d30c94c51ceb5b82319f21
+    sst_test.go:126: encode pebble-zstd.sst/form2 calls=11 bytes=10703 zstd=3 plain=0
+=== RUN   TestMA86SST/rocksdb-zstd.sst/form0
+    sst_test.go:125: wire rocksdb-zstd.sst/form0 size=6059 recipe=952c0fade081c3fc94e58cc6e76dd3ccc36d36ff2f20dd2070f71f5939349916 groups=0 blocks=3 components=4 n=12731 reads=27 bytes=83874 query=a5767d83aa04cd94d4bb133b6015a454426b8ece3f3f8e157382ce5cbb9e5100
+    sst_test.go:126: encode rocksdb-zstd.sst/form0 calls=9 bytes=7157 zstd=3 plain=0
+=== RUN   TestMA86SST/rocksdb-zstd.sst/form1
+    sst_test.go:125: wire rocksdb-zstd.sst/form1 size=6059 recipe=e07e23270e83f2a8445cc9c6c4008531f74bd98c82975b707387107e62fd59db groups=3 blocks=3 components=4 n=12632 reads=27 bytes=83198 query=a7574b5a6d929b991caf5c3cac525c46b0d098005ae79fcb01e6a89edcfb6b80
+    sst_test.go:126: encode rocksdb-zstd.sst/form1 calls=11 bytes=11259 zstd=3 plain=0
+=== RUN   TestMA86SST/rocksdb-zstd.sst/form2
+    sst_test.go:125: wire rocksdb-zstd.sst/form2 size=6059 recipe=ad01ff702de414a3f6ed55ca28f2934e7e1b46863d47186e45950342bfb66a8b groups=3 blocks=3 components=4 n=12880 reads=27 bytes=84918 query=cbf71952df7e3bf7648ee46559394ecaba8a6d2f953084b7a74674141a4c0558
+    sst_test.go:126: encode rocksdb-zstd.sst/form2 calls=11 bytes=11259 zstd=3 plain=0
+=== RUN   TestMA86SST/rocksdb_lz4_small.sst/form0
+    sst_test.go:125: wire rocksdb_lz4_small.sst/form0 size=51702 recipe=6055e886f266336aabc23e11b1a66be567841ea3493f61c93b350ba751312f56 groups=0 blocks=74 components=75 n=76209 reads=115 bytes=123017 query=8ea21426a57d11ddb0bb32b729763b12c074279e4c5b8020ecab2ade689cd9da
+    sst_test.go:126: encode rocksdb_lz4_small.sst/form0 calls=80 bytes=53765 zstd=0 plain=0
+=== RUN   TestMA86SST/rocksdb_lz4_small.sst/form1
+    sst_test.go:125: wire rocksdb_lz4_small.sst/form1 size=51702 recipe=3b1dc0696e57ccf99c665a084e090fd9f04e6fc0c958fea1906c0bdfa5fc1e6f groups=74 blocks=74 components=75 n=74366 reads=115 bytes=120323 query=6d0e94372292fa4aa78efd5d09d75af60ace3593cc9c99fcfe09dce24cf2f84c
+    sst_test.go:126: encode rocksdb_lz4_small.sst/form1 calls=154 bytes=102634 zstd=0 plain=0
+=== RUN   TestMA86SST/rocksdb_lz4_small.sst/form2
+    sst_test.go:125: wire rocksdb_lz4_small.sst/form2 size=51702 recipe=3ffbe0c1c5c19acc33bc20a5eda10aa106b9b9d8ba90d0681769c2c2852d1d42 groups=74 blocks=74 components=75 n=79166 reads=115 bytes=127267 query=20d9939392800523d11c672e7f714270de4919af45254bad1c8dd10437da7608
+    sst_test.go:126: encode rocksdb_lz4_small.sst/form2 calls=154 bytes=102634 zstd=0 plain=0
+=== RUN   TestMA86SST/rocksdb_lz4hc_small.sst/form0
+    sst_test.go:125: wire rocksdb_lz4hc_small.sst/form0 size=49592 recipe=1ad640b750f90157277e1c328cde80040b21dff5e371fa35d059e217411026c3 groups=0 blocks=75 components=76 n=77794 reads=115 bytes=125761 query=df11a75b6d62a43cc95abc809409fc7f26f12591295d34122cbe309105787998
+    sst_test.go:126: encode rocksdb_lz4hc_small.sst/form0 calls=81 bytes=51668 zstd=0 plain=0
+=== RUN   TestMA86SST/rocksdb_lz4hc_small.sst/form1
+    sst_test.go:125: wire rocksdb_lz4hc_small.sst/form1 size=49592 recipe=7e0328b8c15d673fa047cf6dfe4a6bf35636ad23ff433eeaccf29b1e9403da59 groups=75 blocks=75 components=76 n=75937 reads=115 bytes=123072 query=46edc1a51327b6fe34f582eac73a4df7ef8e11b05288a54c1e4e04688a4d1183
+    sst_test.go:126: encode rocksdb_lz4hc_small.sst/form1 calls=156 bytes=98414 zstd=0 plain=0
+=== RUN   TestMA86SST/rocksdb_lz4hc_small.sst/form2
+    sst_test.go:125: wire rocksdb_lz4hc_small.sst/form2 size=49592 recipe=66143d716463c5c037fff022353a34da57b70ff757e4c6600caa71a8a47bc513 groups=75 blocks=75 components=76 n=80737 reads=115 bytes=130016 query=434a7ec6c7d31895cf62f47e66a8d80c86f736dad1dc66206356bf37f376cf0e
+    sst_test.go:126: encode rocksdb_lz4hc_small.sst/form2 calls=156 bytes=98414 zstd=0 plain=0
+=== RUN   TestMA86SST/sqlite-zstd-1.sst/form0
+    sst_test.go:125: wire sqlite-zstd-1.sst/form0 size=743792 recipe=fc4eb42c745ae128f0b57147d113c74823fe14c4f156c51a353bf9c0909092e0 groups=0 blocks=456 components=457 n=1791904 reads=502 bytes=2027687 query=9985aec79c80e079cb0445a3afd4f92b34f44498c1ca1b90f6c4962a1682d9b1
+    sst_test.go:126: encode sqlite-zstd-1.sst/form0 calls=474 bytes=753119 zstd=456 plain=0
+=== RUN   TestMA86SST/sqlite-zstd-1.sst/form1
+    sst_test.go:125: wire sqlite-zstd-1.sst/form1 size=743792 recipe=3d4d2218b7834203188a2ad06cdca1a86be878c8ac4c546d364983f80bb68fa7 groups=456 blocks=456 components=457 n=2194511 reads=502 bytes=2460446 query=dc32495d30b93b9ad4674bf06a51b9ff93583dbfa731f764aa0a7e53c3b409dd
+    sst_test.go:126: encode sqlite-zstd-1.sst/form1 calls=930 bytes=1479582 zstd=456 plain=0
+=== RUN   TestMA86SST/sqlite-zstd-1.sst/form2
+    sst_test.go:125: wire sqlite-zstd-1.sst/form2 size=743792 recipe=b5f3c1a38531005683a4ea6ca1283a3bda689ffe59bd1d1902e3ddace04eebb8 groups=456 blocks=456 components=457 n=2245711 reads=502 bytes=2515974 query=d01fa7fc397cca518b15614d7ade64b914f55cee70915d43c56d980486ac81cf
+    sst_test.go:126: encode sqlite-zstd-1.sst/form2 calls=930 bytes=1479582 zstd=456 plain=0
+=== NAME  TestMA86SST
+    sst_test.go:133: accepted=21 plain-blocks=1365 zstd-blocks=1386
+--- PASS: TestMA86SST (22.51s)
+    --- PASS: TestMA86SST/go-plain-1.sst/form0 (0.04s)
+    --- PASS: TestMA86SST/go-plain-1.sst/form1 (0.26s)
+    --- PASS: TestMA86SST/go-plain-1.sst/form2 (0.28s)
+    --- PASS: TestMA86SST/go-snappy-1.sst/form0 (0.65s)
+    --- PASS: TestMA86SST/go-snappy-1.sst/form1 (0.38s)
+    --- PASS: TestMA86SST/go-snappy-1.sst/form2 (0.37s)
+    --- PASS: TestMA86SST/pebble-v7.sst/form0 (0.00s)
+    --- PASS: TestMA86SST/pebble-v7.sst/form1 (0.00s)
+    --- PASS: TestMA86SST/pebble-v7.sst/form2 (0.00s)
+    --- PASS: TestMA86SST/pebble-zstd.sst/form0 (0.05s)
+    --- PASS: TestMA86SST/pebble-zstd.sst/form1 (0.06s)
+    --- PASS: TestMA86SST/pebble-zstd.sst/form2 (0.07s)
+    --- PASS: TestMA86SST/rocksdb-zstd.sst/form0 (0.10s)
+    --- PASS: TestMA86SST/rocksdb-zstd.sst/form1 (0.10s)
+    --- PASS: TestMA86SST/rocksdb-zstd.sst/form2 (0.10s)
+    --- PASS: TestMA86SST/rocksdb_lz4_small.sst/form0 (0.06s)
+    --- PASS: TestMA86SST/rocksdb_lz4_small.sst/form1 (0.07s)
+    --- PASS: TestMA86SST/rocksdb_lz4_small.sst/form2 (0.05s)
+    --- PASS: TestMA86SST/rocksdb_lz4hc_small.sst/form0 (0.16s)
+    --- PASS: TestMA86SST/rocksdb_lz4hc_small.sst/form1 (0.16s)
+    --- PASS: TestMA86SST/rocksdb_lz4hc_small.sst/form2 (0.38s)
+    --- PASS: TestMA86SST/sqlite-zstd-1.sst/form0 (4.24s)
+    --- PASS: TestMA86SST/sqlite-zstd-1.sst/form1 (7.26s)
+    --- PASS: TestMA86SST/sqlite-zstd-1.sst/form2 (7.63s)
+=== RUN   TestMA86Prefix
+--- PASS: TestMA86Prefix (0.31s)
+=== RUN   TestMA86Short
+--- PASS: TestMA86Short (2.85s)
+=== RUN   TestMA86Bridge
+    bridge_test.go:90: bridge go-plain-1.sst query=84943c5ea2c5d2443e5c2a63c2081351a57f4c348d1cf2158df8d36e7548414a cells=27
+    bridge_test.go:90: bridge sqlite-zstd-1.sst query=28c5292d2d5a557359df6e1970334d657828c15ca8542a5775dbb58e1d8114b9 cells=27
+    bridge_test.go:90: bridge rocksdb_lz4_small.sst query=7a994e81cd660f684fa683596bb270413b2e0a3d65096e72e19e9cca266c58fd cells=21
+--- PASS: TestMA86Bridge (7.41s)
+=== RUN   TestMA86Budget
+--- PASS: TestMA86Budget (0.00s)
+=== RUN   TestMA86NativeSigned
+    bridge_test.go:216: root go-plain-1.sst id=efd3b00b7668ab8bf8053e67a3a2e44e668f951a486e2b275942d4d514c86da7 recipe=8827596532dd0b25c519c1481ea88b076f54c6b2f97997b13344ea274830c32c members=464
+    bridge_test.go:216: root sqlite-zstd-1.sst id=3d0d63586578e284088d5ee75ae836ca363c6adbee3630f1b4a0a3fa8f8ebaf3 recipe=d9cbabf2354f4dc4f326c06721735aa729ec4587dc373fc0d4efd444e932cdec members=531
+    bridge_test.go:216: root rocksdb_lz4_small.sst id=2a0291f4c5978fdb61aefe3326de19fe1e4d194fca2db83ea91996aef240801a recipe=67d7dc0563da631649b79dfaedd659b3f7fed0f6465dbb3d2b4c581cccf2a7f8 members=17
+    bridge_test.go:251: signed go-plain-1.sst 0-1813535 hash=12d86e7bca3c8e84b3ad6b1d7ffc89c1477162187c0b9c0159eaa9034d66b616
+    bridge_test.go:251: signed go-plain-1.sst 0-4096 hash=3891aad738ae392ec80551c9fb0bc68abb58bff6a383ffb258322d42ed0b931e
+    bridge_test.go:251: signed go-plain-1.sst 906767-910863 hash=edc82a9910d2e4b6c24d76bdf8fe71d7b2460853360999dcbd969e0de44ec5f9
+    bridge_test.go:251: signed go-plain-1.sst 1813503-1813535 hash=03d346071d4c7fa47a02e9e2d97bab326fbfda02a4da77c79823a0c265ac079e
+    bridge_test.go:251: signed sqlite-zstd-1.sst 0-743792 hash=6e86ea97478398b74a18f439282bea46aeb7a351ab0734587e8ee000ee3d00f3
+    bridge_test.go:251: signed sqlite-zstd-1.sst 0-4096 hash=105713a3c7575fbd2f06471ca7f487f92783419dadf86a53a8b7579aecde4082
+    bridge_test.go:251: signed sqlite-zstd-1.sst 371896-375992 hash=141534707f9107b8184c7508414ad53d5c172b2700d9c70d4fc70e849388233a
+    bridge_test.go:251: signed sqlite-zstd-1.sst 743760-743792 hash=03d346071d4c7fa47a02e9e2d97bab326fbfda02a4da77c79823a0c265ac079e
+    bridge_test.go:251: signed rocksdb_lz4_small.sst 0-51702 hash=7634de48d98ad142e309556ef298794911f68269c6de1e8ef251c19c4b472edc
+    bridge_test.go:251: signed rocksdb_lz4_small.sst 0-4096 hash=fed0a94f5cec48cf6c516a9340f278c0f3afbfaeb0a8ebede5fc9916915f945b
+    bridge_test.go:251: signed rocksdb_lz4_small.sst 25851-29947 hash=b897cfbe16316e5e42f6ef7078812c1ce3c723d4bfdfec3b3c20b7842cbcd93d
+    bridge_test.go:251: signed rocksdb_lz4_small.sst 51670-51702 hash=f26cacead1be88158ccb257724ec661a896cf3840a22e42f9c73c3a7a57f580f
+--- PASS: TestMA86NativeSigned (8.36s)
+=== RUN   TestMA86FrameInfo
+    profile_test.go:46: native frame payload=1716 decoded=3886 window=2097152
+--- PASS: TestMA86FrameInfo (0.06s)
+=== RUN   TestMA86HintProof
+=== RUN   TestMA86HintProof/0
+    hint_test.go:33: hint=0 decoded=3886 compressed=48a1d977821fdf0bc9b762e1b7af9baee746b937989c8e279c14f0c9511b27d9 recipe=65a8322a9ae68937ad4673e8a09a43119a55e9f38e0de35f4c191e36c7f6f1fd units=dbba28e8cadd06425f5834531ad21750e0b43fe79fe95f5a3ccc9a03e3167a2b
+=== RUN   TestMA86HintProof/1
+    hint_test.go:33: hint=1 decoded=3886 compressed=48a1d977821fdf0bc9b762e1b7af9baee746b937989c8e279c14f0c9511b27d9 recipe=65a8322a9ae68937ad4673e8a09a43119a55e9f38e0de35f4c191e36c7f6f1fd units=dbba28e8cadd06425f5834531ad21750e0b43fe79fe95f5a3ccc9a03e3167a2b
+=== RUN   TestMA86HintProof/97
+    hint_test.go:33: hint=97 decoded=3886 compressed=48a1d977821fdf0bc9b762e1b7af9baee746b937989c8e279c14f0c9511b27d9 recipe=65a8322a9ae68937ad4673e8a09a43119a55e9f38e0de35f4c191e36c7f6f1fd units=dbba28e8cadd06425f5834531ad21750e0b43fe79fe95f5a3ccc9a03e3167a2b
+=== RUN   TestMA86HintProof/1943
+    hint_test.go:33: hint=1943 decoded=3886 compressed=48a1d977821fdf0bc9b762e1b7af9baee746b937989c8e279c14f0c9511b27d9 recipe=65a8322a9ae68937ad4673e8a09a43119a55e9f38e0de35f4c191e36c7f6f1fd units=dbba28e8cadd06425f5834531ad21750e0b43fe79fe95f5a3ccc9a03e3167a2b
+=== RUN   TestMA86HintProof/3886
+    hint_test.go:33: hint=3886 decoded=3886 compressed=48a1d977821fdf0bc9b762e1b7af9baee746b937989c8e279c14f0c9511b27d9 recipe=65a8322a9ae68937ad4673e8a09a43119a55e9f38e0de35f4c191e36c7f6f1fd units=dbba28e8cadd06425f5834531ad21750e0b43fe79fe95f5a3ccc9a03e3167a2b
+=== RUN   TestMA86HintProof/65536
+    hint_test.go:33: hint=65536 decoded=3886 compressed=48a1d977821fdf0bc9b762e1b7af9baee746b937989c8e279c14f0c9511b27d9 recipe=65a8322a9ae68937ad4673e8a09a43119a55e9f38e0de35f4c191e36c7f6f1fd units=dbba28e8cadd06425f5834531ad21750e0b43fe79fe95f5a3ccc9a03e3167a2b
+=== RUN   TestMA86HintProof/65537
+    hint_test.go:33: hint=65537 decoded=3886 compressed=48a1d977821fdf0bc9b762e1b7af9baee746b937989c8e279c14f0c9511b27d9 recipe=65a8322a9ae68937ad4673e8a09a43119a55e9f38e0de35f4c191e36c7f6f1fd units=dbba28e8cadd06425f5834531ad21750e0b43fe79fe95f5a3ccc9a03e3167a2b
+--- PASS: TestMA86HintProof (0.18s)
+    --- PASS: TestMA86HintProof/0 (0.02s)
+    --- PASS: TestMA86HintProof/1 (0.03s)
+    --- PASS: TestMA86HintProof/97 (0.02s)
+    --- PASS: TestMA86HintProof/1943 (0.02s)
+    --- PASS: TestMA86HintProof/3886 (0.01s)
+    --- PASS: TestMA86HintProof/65536 (0.01s)
+    --- PASS: TestMA86HintProof/65537 (0.02s)
+=== RUN   TestMA86MatchHintFallback
+--- PASS: TestMA86MatchHintFallback (18.97s)
+PASS

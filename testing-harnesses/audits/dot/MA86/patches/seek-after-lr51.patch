@@ -1,0 +1,51 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -123925,21 +123925,31 @@
+ 	}
+ 	end := off + n
+ 	dataEnd := rec.Size - rec.TailLen
+-	// physical offsets of the blocks
+-	starts := make([]int64, len(rec.Blocks)+1)
+-	for i := range rec.Blocks {
+-		starts[i+1] = starts[i] + int64(rec.Blocks[i].CSize) + repSStrailerLen
++	// Keep only the current physical offset and logical record prefix. A
++	// tail-only request never visits the block descriptors again.
++	first := 0
++	var pos, r0 int64
++	if off >= dataEnd {
++		first, pos = len(rec.Blocks), dataEnd
++	} else {
++		for first < len(rec.Blocks) {
++			b := &rec.Blocks[first]
++			next := pos + int64(b.CSize) + repSStrailerLen
++			if next > off {
++				break
++			}
++			pos = next
++			if rec.Form != repSSFormBlocks {
++				r0 += int64(b.Entries)
++			}
++			first++
++		}
+ 	}
+-	first := sort.Search(len(rec.Blocks), func(i int) bool { return starts[i+1] > off })
+ 	cur := &repSScursor{rec: rec, get: get, lim: lim, S: rec.Form.streams(), st: &st}
+ 	var bw repSSBlockWriter
+ 	var key []byte
+ 	var payload bytes.Buffer
+ 	if rec.Form != repSSFormBlocks && first < len(rec.Blocks) && off < dataEnd && n > 0 {
+-		var r0 int64
+-		for i := 0; i < first; i++ {
+-			r0 += int64(rec.Blocks[i].Entries)
+-		}
+ 		// locate the group of record r0 and skip to it
+ 		var acc int64
+ 		g := 0
+@@ -123960,7 +123970,6 @@
+ 		}
+ 	}
+ 	var written int64
+-	pos := starts[first]
+ 	lastBlock := -1
+ 	for bi := first; bi < len(rec.Blocks) && pos < end && pos < dataEnd; bi++ {
+ 		bl := &rec.Blocks[bi]

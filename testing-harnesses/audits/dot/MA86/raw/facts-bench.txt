@@ -1,0 +1,14 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA86Facts/two-pass         	     226	   1895193 ns/op	    152762 rep-B/op	      1286 rep-reads/op	 1309145 B/op	    8451 allocs/op
+BenchmarkMA86Facts/two-pass         	     229	   1255312 ns/op	    152762 rep-B/op	      1286 rep-reads/op	 1309145 B/op	    8451 allocs/op
+BenchmarkMA86Facts/two-pass         	     255	   1209911 ns/op	    152762 rep-B/op	      1286 rep-reads/op	 1309145 B/op	    8451 allocs/op
+BenchmarkMA86Facts/two-pass         	     254	   2046031 ns/op	    152762 rep-B/op	      1286 rep-reads/op	 1309145 B/op	    8451 allocs/op
+BenchmarkMA86Facts/two-pass         	     284	   1237391 ns/op	    152762 rep-B/op	      1286 rep-reads/op	 1309145 B/op	    8451 allocs/op
+BenchmarkMA86Facts/bounded-facts    	     318	   1052048 ns/op	     76381 rep-B/op	       643.0 rep-reads/op	 1105960 B/op	    5244 allocs/op
+BenchmarkMA86Facts/bounded-facts    	     354	   1090486 ns/op	     76381 rep-B/op	       643.0 rep-reads/op	 1105960 B/op	    5244 allocs/op
+BenchmarkMA86Facts/bounded-facts    	     226	   1483876 ns/op	     76381 rep-B/op	       643.0 rep-reads/op	 1105960 B/op	    5244 allocs/op
+BenchmarkMA86Facts/bounded-facts    	     331	    920701 ns/op	     76381 rep-B/op	       643.0 rep-reads/op	 1105960 B/op	    5244 allocs/op
+BenchmarkMA86Facts/bounded-facts    	     288	   1151163 ns/op	     76381 rep-B/op	       643.0 rep-reads/op	 1105960 B/op	    5244 allocs/op
+PASS

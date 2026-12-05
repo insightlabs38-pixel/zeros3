@@ -1,0 +1,152 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -62092,7 +62092,8 @@
+ 	Height map[[32]byte]int
+ 	// scoped holds representations walked only below a splice (B10): their body references were slices of
+ 	// the parent's body, so a later walk from elsewhere walks them again.
+-	scoped map[[32]byte]bool
++	scoped          map[[32]byte]bool
++	observeVerified func([32]byte, *repObject)
+ }
+ 
+ func (r *repReach) add(id [32]byte, role repDepRole, max int) error {
+@@ -62231,6 +62232,9 @@
+ 		}
+ 	}
+ 	r.Height[id] = height
++	if r.observeVerified != nil {
++		r.observeVerified(id, rep)
++	}
+ 	return nil
+ }
+ 
+@@ -103951,7 +103955,7 @@
+ // it joins neither the parent's body references nor, for later walks, the set of fully walked objects.
+ func (e *repEnv) walkSplice(r *repReach, id [32]byte, depth int, path [][32]byte) error {
+ 	lim := e.Limits.norm()
+-	sub := &repReach{Role: map[[32]byte]repDepRole{}, Height: map[[32]byte]int{}}
++	sub := &repReach{Role: map[[32]byte]repDepRole{}, Height: map[[32]byte]int{}, observeVerified: r.observeVerified}
+ 	if err := e.walk(sub, id, depth, path); err != nil {
+ 		return err
+ 	}
+@@ -123486,8 +123490,26 @@
+ 	src := s.newRepSource(r.Descs, nil)
+ 	defer src.close()
+ 	env := &repEnv{Src: src, Limits: repProdLimits}
+-	reach, err := env.reachable(r.Rep)
+-	if err != nil {
++	return env.replayNeeds(r.Rep)
++}
++
++func (env *repEnv) replayNeeds(root [32]byte) (need repReplayNeeds, err error) {
++	type replayFact struct {
++		need repReplayNeeds
++		err  error
++	}
++	facts := make(map[[32]byte]replayFact)
++	reach := &repReach{Role: map[[32]byte]repDepRole{}, Height: map[[32]byte]int{}}
++	reach.observeVerified = func(id [32]byte, obj *repObject) {
++		if len(facts) >= 16384 {
++			return
++		}
++		if _, exists := facts[id]; !exists {
++			n, err := env.replayFactsFor(root, id, obj)
++			facts[id] = replayFact{n, err}
++		}
++	}
++	if err := env.reachInto(reach, [][32]byte{root}); err != nil {
+ 		return need, err
+ 	}
+ 	need.canon = len(reach.Bodies) > 0
+@@ -123495,39 +123517,62 @@
+ 		if role != repDepRep {
+ 			continue
+ 		}
+-		obj, err := env.loadRep(id)
+-		if err != nil {
+-			return need, err
+-		}
+-		if len(obj.Recipe) > 0 && (obj.Kind == repKindParquet && obj.Recipe[0] >= repPQrecipeVersionHard || obj.Kind == repKindSST && obj.Recipe[0] == repSSrecipeVersionHard) {
+-			need.hard = true
+-			need.stream = need.stream || obj.Kind == repKindParquet && obj.Recipe[0] == repPQrecipeVersionStream
+-		}
+-		if id == r.Rep {
+-			need.codec = obj.Kind == repKindGzip || obj.Kind == repKindZstd || obj.Kind == repKindZip
+-		}
+-		need.canon = need.canon || obj.Kind == repKindZip
+-		need.exe = need.exe || obj.Kind == repKindExe
+-		need.splice = need.splice || obj.Kind == repKindSplice
+-		need.bitPatch = need.bitPatch || obj.Kind == repKindBitPatch
+-		need.translate = need.translate || obj.Kind == repKindDeflateTranslate
+-		need.translateRelative = need.translateRelative || obj.Kind == repKindDeflateTranslate && len(obj.Recipe) >= 5 && obj.Recipe[4] == translateRelativeMode
+-		need.hard = need.hard || obj.Kind == repKindSplice && splNeedsHard(env, id, obj)
+-		switch obj.Kind {
+-		case repKindGzip:
+-			g, err := gzipRecipe(obj)
+-			if err != nil {
+-				return need, err
+-			}
+-			need.seek = need.seek || g.seek != nil
+-		case repKindZstd:
+-			_, sizes, rt, err := zstdRecipeReach(obj)
++		f, hit := facts[id]
++		if !hit {
++			obj, err := env.loadRep(id)
+ 			if err != nil {
+ 				return need, err
+ 			}
+-			need.seek = need.seek || sizes != nil
+-			need.reach = need.reach || rt != nil
++			f.need, f.err = env.replayFactsFor(root, id, obj)
++		}
++		if f.err != nil {
++			return need, f.err
++		}
++		n := f.need
++		need.hard = need.hard || n.hard
++		need.stream = need.stream || n.stream
++		need.codec = need.codec || n.codec
++		need.seek = need.seek || n.seek
++		need.reach = need.reach || n.reach
++		need.canon = need.canon || n.canon
++		need.exe = need.exe || n.exe
++		need.splice = need.splice || n.splice
++		need.bitPatch = need.bitPatch || n.bitPatch
++		need.translate = need.translate || n.translate
++		need.translateRelative = need.translateRelative || n.translateRelative
++	}
++	return need, nil
++}
++
++func (env *repEnv) replayFactsFor(root, id [32]byte, obj *repObject) (need repReplayNeeds, err error) {
++	if len(obj.Recipe) > 0 && (obj.Kind == repKindParquet && obj.Recipe[0] >= repPQrecipeVersionHard || obj.Kind == repKindSST && obj.Recipe[0] == repSSrecipeVersionHard) {
++		need.hard = true
++		need.stream = need.stream || obj.Kind == repKindParquet && obj.Recipe[0] == repPQrecipeVersionStream
++	}
++	if id == root {
++		need.codec = obj.Kind == repKindGzip || obj.Kind == repKindZstd || obj.Kind == repKindZip
++	}
++	need.canon = need.canon || obj.Kind == repKindZip
++	need.exe = need.exe || obj.Kind == repKindExe
++	need.splice = need.splice || obj.Kind == repKindSplice
++	need.bitPatch = need.bitPatch || obj.Kind == repKindBitPatch
++	need.translate = need.translate || obj.Kind == repKindDeflateTranslate
++	need.translateRelative = need.translateRelative || obj.Kind == repKindDeflateTranslate && len(obj.Recipe) >= 5 && obj.Recipe[4] == translateRelativeMode
++	need.hard = need.hard || obj.Kind == repKindSplice && splNeedsHard(env, id, obj)
++	switch obj.Kind {
++	case repKindGzip:
++		g, err := gzipRecipe(obj)
++		if err != nil {
++			return need, err
++		}
++		need.seek = need.seek || g.seek != nil
++	case repKindZstd:
++		_, sizes, rt, err := zstdRecipeReach(obj)
++		if err != nil {
++			return need, err
+ 		}
++		need.seek = need.seek || sizes != nil
++		need.reach = need.reach || rt != nil
+ 	}
+ 	return need, nil
+ }

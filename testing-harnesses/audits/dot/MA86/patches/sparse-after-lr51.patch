@@ -1,0 +1,208 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -74208,6 +74208,7 @@
+ 	buf    []byte
+ 	window int64
+ 	total  int64 // bytes of the frame decoded before the current block
++	hint   int64
+ }
+ 
+ // Port source: zeros3-z3/zstdz3/block.go
+@@ -74224,7 +74225,15 @@
+ 		h.buf = h.buf[:keep]
+ 		return
+ 	}
+-	nb := make([]byte, keep, need+min(h.window, 16<<20)+4*repZSmaxBlock)
++	capacity := need + min(h.window, 16<<20) + 4*repZSmaxBlock
++	if h.hint > 0 {
++		if need <= h.hint+repZSmaxBlock {
++			capacity = max(need, h.hint)
++		} else {
++			h.hint = 0 // a wrong hint restores the ordinary growth policy
++		}
++	}
++	nb := make([]byte, keep, capacity)
+ 	copy(nb, h.buf[int64(len(h.buf))-keep:])
+ 	h.buf = nb
+ }
+@@ -74315,6 +74324,7 @@
+ 	MaxSkippable    int64 // bytes of one skippable frame payload (kept verbatim)
+ 	MaxIRBytes      int64 // skeleton + unit bytes
+ 	MaxRatio        int64 // decoded bytes per compressed byte (plus a fixed allowance)
++	shortFrameHint  int64 // allocation hint only; not a syntax, byte or window limit
+ }
+ 
+ // Port source: zeros3-z3/zstdz3/doc.go
+@@ -75048,12 +75058,13 @@
+ 
+ // Port source: zeros3-z3/zstdz3/model.go
+ type repZSmatchModel struct {
+-	window int64
+-	hbits  uint
+-	head   []uint32 // hash -> position+1 (frame-relative, wraps at 2^32)
+-	prev   []uint32 // ring: position & mask -> previous position+1 with the same hash
+-	mask   uint32
+-	ins    int64 // positions < ins have been indexed
++	window     int64
++	hbits      uint
++	head       []uint32 // hash -> position+1 (frame-relative, wraps at 2^32)
++	smallHeads map[uint32]uint32
++	prev       []uint32 // ring: position & mask -> previous position+1 with the same hash
++	mask       uint32
++	ins        int64 // positions < ins have been indexed
+ 	// lo is the oldest source position a rank decode has walked to since it was
+ 	// last reset (B3: the plaintext reach of a block). Instrumentation only.
+ 	lo int64
+@@ -75063,6 +75074,17 @@
+ // newMatchModel returns nil when the window is too large for the model; such frames
+ // keep the explicit coding.
+ func repZSnewMatchModel(window int64) *repZSmatchModel {
++	return repZSnewMatchModelHint(window, 0)
++}
++
++func repZSshortFrameHint(window, hint int64) int64 {
++	if hint > 0 && hint <= 64<<10 && window >= 256<<10 && window >= 4*hint {
++		return hint
++	}
++	return 0
++}
++
++func repZSnewMatchModelHint(window, hint int64) *repZSmatchModel {
+ 	if window <= 0 || window > repZSmodelMaxWindow {
+ 		return nil
+ 	}
+@@ -75074,7 +75096,28 @@
+ 	for int64(size) < window+2*repZSmaxBlock {
+ 		size <<= 1
+ 	}
+-	return &repZSmatchModel{window: window, hbits: hb, head: make([]uint32, 1<<hb), prev: make([]uint32, size), mask: size - 1, lo: math.MaxInt64}
++	m := &repZSmatchModel{window: window, hbits: hb, mask: size - 1, lo: math.MaxInt64}
++	if hint := repZSshortFrameHint(window, hint); hint > 0 {
++		m.smallHeads = make(map[uint32]uint32, min(hint, 8192))
++		m.prev = make([]uint32, hint)
++	} else {
++		m.head = make([]uint32, 1<<hb)
++		m.prev = make([]uint32, size)
++	}
++	return m
++}
++
++// materialize keeps the old bucket numbers and predecessor ring slots
++// exactly. A short hint never limits a valid sequence of positions.
++func (m *repZSmatchModel) materialize() {
++	m.head = make([]uint32, 1<<m.hbits)
++	for k, v := range m.smallHeads {
++		m.head[k] = v
++	}
++	m.smallHeads = nil
++	prev := make([]uint32, int(m.mask)+1)
++	copy(prev, m.prev)
++	m.prev = prev
+ }
+ 
+ // Port source: zeros3-z3/zstdz3/model.go
+@@ -75104,6 +75147,17 @@
+ 	if limit > last {
+ 		limit = last
+ 	}
++	for m.smallHeads != nil && m.ins < limit {
++		slot := uint32(m.ins) & m.mask
++		if slot >= uint32(len(m.prev)) {
++			m.materialize()
++			break
++		}
++		h := m.hash(v.buf[m.ins-v.base:])
++		m.prev[slot] = m.smallHeads[h]
++		m.smallHeads[h] = uint32(m.ins) + 1
++		m.ins++
++	}
+ 	for ; m.ins < limit; m.ins++ {
+ 		i := m.ins - v.base
+ 		h := m.hash(v.buf[i:])
+@@ -75121,7 +75175,13 @@
+ 		return
+ 	}
+ 	cur := v.buf[q-v.base : v.end-v.base]
+-	p := m.head[m.hash(cur)]
++	h := m.hash(cur)
++	var p uint32
++	if m.smallHeads != nil {
++		p = m.smallHeads[h]
++	} else {
++		p = m.head[h]
++	}
+ 	last := q
+ 	for steps := 0; p != 0 && steps < repZSchainSteps; steps++ {
+ 		src := q - int64(uint32(q)-(p-1))
+@@ -75499,6 +75559,7 @@
+ 	p.st.Frames++
+ 	bmax := fh.blockMax()
+ 	p.hist.window = fh.window
++	p.hist.hint = repZSshortFrameHint(fh.window, p.lim.shortFrameHint)
+ 	p.hist.buf = p.hist.buf[:0]
+ 	p.hist.total = 0
+ 	p.model, p.window = nil, fh.window
+@@ -75615,7 +75676,7 @@
+ // available and proves it decodes back; otherwise as explicit varints.
+ func (p *repZSparser) encodeUnit(rec *repZSBlockRec, trip []repZSseqRec, start int, total int64) []byte {
+ 	if p.model == nil && !p.noModel {
+-		p.model = repZSnewMatchModel(p.window)
++		p.model = repZSnewMatchModelHint(p.window, p.lim.shortFrameHint)
+ 	}
+ 	if p.model != nil {
+ 		end := total + int64(len(p.hist.buf)-start)
+@@ -76330,7 +76391,7 @@
+ 	if err != nil {
+ 		return 0, err
+ 	}
+-	return repZSReplaySkeleton(w, s, units, plain)
++	return repZSReplayObservedHint(w, s, units, plain, nil, lim.shortFrameHint)
+ }
+ 
+ // Port source: zeros3-z3/zstdz3/replay.go
+@@ -76342,6 +76403,10 @@
+ // repZSReplayObserved is the replay with a hook after every block: the frame and
+ // block index, and the frame offset the block starts at (B3: measuring reach).
+ func repZSReplayObserved(w io.Writer, s *repZSSkeleton, unitStream io.Reader, plain io.Reader, after func(rf *repZSreplayFrame, fi, bi int, start int64) error) (int64, error) {
++	return repZSReplayObservedHint(w, s, unitStream, plain, after, 0)
++}
++
++func repZSReplayObservedHint(w io.Writer, s *repZSSkeleton, unitStream io.Reader, plain io.Reader, after func(rf *repZSreplayFrame, fi, bi int, start int64) error, hint int64) (int64, error) {
+ 	units := bufio.NewReaderSize(unitStream, 1<<16)
+ 	var n int64
+ 	put := func(b ...[]byte) error {
+@@ -76375,10 +76440,10 @@
+ 		if err := put(m[:], f.Header); err != nil {
+ 			return n, err
+ 		}
+-		rf := &repZSreplayFrame{bmax: min(fh.blockMax(), repZSmaxBlock), hist: repZShistory{window: fh.window}}
++		rf := &repZSreplayFrame{bmax: min(fh.blockMax(), repZSmaxBlock), hist: repZShistory{window: fh.window, hint: repZSshortFrameHint(fh.window, hint)}}
+ 		for bi := range f.Blocks {
+ 			if f.Blocks[bi].Model {
+-				rf.model = repZSnewMatchModel(fh.window)
++				rf.model = repZSnewMatchModelHint(fh.window, hint)
+ 				break
+ 			}
+ 		}
+@@ -125753,7 +125818,9 @@
+ // Port source: zeros3-z3/sstz3/zstd.go
+ func repSSanalyzeZstdFrame(payload []byte, want int64, lim repSSLimits) ([]byte, []byte, error) {
+ 	var plain, units bytes.Buffer
+-	res, err := repZSParse(bytes.NewReader(payload), &plain, &units, repZSOptions{repZSLimits: repSSzstdLimits(lim)})
++	bounds := repSSzstdLimits(lim)
++	bounds.shortFrameHint = want
++	res, err := repZSParse(bytes.NewReader(payload), &plain, &units, repZSOptions{repZSLimits: bounds})
+ 	if err != nil {
+ 		return nil, nil, repSScorrupt("zstd block: %v", err)
+ 	}
+@@ -125778,7 +125845,9 @@
+ 	}
+ 	skel := recipe[k : k+int(n)]
+ 	units := recipe[k+int(n):]
+-	_, err := repZSReplay(w, skel, bytes.NewReader(units), bytes.NewReader(body), repSSzstdLimits(lim))
++	bounds := repSSzstdLimits(lim)
++	bounds.shortFrameHint = int64(len(body))
++	_, err := repZSReplay(w, skel, bytes.NewReader(units), bytes.NewReader(body), bounds)
+ 	return err
+ }
+ 

@@ -1,0 +1,34 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -75410,12 +75410,21 @@
+ // Compressed blocks are replayed against the original as they are parsed, so a
+ // returned BlockCompressed record is known to rebuild byte for byte; anything else
+ // becomes a BlockFallback and is counted in Stats.
++// Size finite short-frame readers to their known remaining encoded bytes.
++// Stream readers and non-SST callers keep the usual read-ahead defaults.
++func repZSbufio(r io.Reader, usual int, hint int64) *bufio.Reader {
++	if b, ok := r.(*bytes.Reader); ok && hint > 0 && hint <= 64<<10 {
++		return bufio.NewReaderSize(r, max(16, min(usual, b.Len())))
++	}
++	return bufio.NewReaderSize(r, usual)
++}
++
+ func repZSParse(r io.Reader, plain io.Writer, units io.Writer, opt repZSOptions) (*repZSResult, error) {
+ 	lim := opt.repZSLimits.fill()
+ 	if plain == nil {
+ 		plain = io.Discard
+ 	}
+-	p := &repZSparser{br: bufio.NewReaderSize(r, 1<<20), plain: plain, units: units, lim: lim, noModel: opt.NoSeqModel, ckEvery: opt.CheckpointEvery}
++	p := &repZSparser{br: repZSbufio(r, 1<<20, lim.shortFrameHint), plain: plain, units: units, lim: lim, noModel: opt.NoSeqModel, ckEvery: opt.CheckpointEvery}
+ 	if err := p.run(); err != nil {
+ 		return nil, err
+ 	}
+@@ -76407,7 +76416,7 @@
+ }
+ 
+ func repZSReplayObservedHint(w io.Writer, s *repZSSkeleton, unitStream io.Reader, plain io.Reader, after func(rf *repZSreplayFrame, fi, bi int, start int64) error, hint int64) (int64, error) {
+-	units := bufio.NewReaderSize(unitStream, 1<<16)
++	units := repZSbufio(unitStream, 1<<16, hint)
+ 	var n int64
+ 	put := func(b ...[]byte) error {
+ 		for _, p := range b {

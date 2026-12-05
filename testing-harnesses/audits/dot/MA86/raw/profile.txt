@@ -1,0 +1,12 @@
+=== RUN   TestMA86FrameInfo
+    profile_test.go:46: native frame payload=1716 decoded=3886 window=2097152
+--- PASS: TestMA86FrameInfo (0.10s)
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA86Profile
+BenchmarkMA86Profile/analyze
+BenchmarkMA86Profile/analyze-2         	       8	   4824188 ns/op	   0.81 MB/s	56958600 B/op	     934 allocs/op
+BenchmarkMA86Profile/replay
+BenchmarkMA86Profile/replay-2          	       8	   2462214 ns/op	   1.58 MB/s	27915030 B/op	     281 allocs/op
+PASS

@@ -1,0 +1,36 @@
+File: profile.test
+Build ID: 1af66058d0b9862d053f3d692e6c846c47dc7441
+Type: alloc_space
+Time: 2026-12-05 16:48:16 EST
+Showing nodes accounting for 2186.46MB, 99.80% of 2190.90MB total
+Dropped 20 nodes (cum <= 10.95MB)
+      flat  flat%   sum%        cum   cum%
+    1944MB 88.73% 88.73%     1944MB 88.73%  command-line-arguments.repZSnewMatchModel (inline)
+  206.08MB  9.41% 98.14%   206.08MB  9.41%  command-line-arguments.(*repZShistory).reserve
+   36.38MB  1.66% 99.80%    36.38MB  1.66%  bufio.NewReaderSize (inline)
+         0     0% 99.80%      864MB 39.44%  command-line-arguments.(*repZSparser).encodeUnit
+         0     0% 99.80%   960.50MB 43.84%  command-line-arguments.(*repZSparser).frame
+         0     0% 99.80%   960.50MB 43.84%  command-line-arguments.(*repZSparser).run
+         0     0% 99.80%   111.58MB  5.09%  command-line-arguments.(*repZSreplayFrame).rebuildBlock
+         0     0% 99.80%   756.42MB 34.53%  command-line-arguments.BenchmarkMA86Profile
+         0     0% 99.80%   726.44MB 33.16%  command-line-arguments.BenchmarkMA86Profile.func1
+         0     0% 99.80%   707.54MB 32.29%  command-line-arguments.TestMA86FrameInfo
+         0     0% 99.80%  1410.79MB 64.39%  command-line-arguments.ma86ZstdBlock
+         0     0% 99.80%  1408.86MB 64.30%  command-line-arguments.repSSDecodeBlock
+         0     0% 99.80%  1409.86MB 64.35%  command-line-arguments.repSSOpen (inline)
+         0     0% 99.80%  1949.74MB 88.99%  command-line-arguments.repSSanalyzeZstdBlock
+         0     0% 99.80%  1949.74MB 88.99%  command-line-arguments.repSSanalyzeZstdFrame
+         0     0% 99.80%  1409.86MB 64.35%  command-line-arguments.repSSopen
+         0     0% 99.80%  1303.24MB 59.48%  command-line-arguments.repSSopen.func4 (inline)
+         0     0% 99.80%   238.72MB 10.90%  command-line-arguments.repSSreplayZstdBlock
+         0     0% 99.80%  1192.11MB 54.41%  command-line-arguments.repSSreplayZstdFrame
+         0     0% 99.80%  1409.86MB 64.35%  command-line-arguments.repSSwalkIndex
+         0     0% 99.80%  1409.86MB 64.35%  command-line-arguments.repSSwalkMeta
+         0     0% 99.80%   996.35MB 45.48%  command-line-arguments.repZSParse
+         0     0% 99.80%  1192.11MB 54.41%  command-line-arguments.repZSReplay
+         0     0% 99.80%  1192.11MB 54.41%  command-line-arguments.repZSReplayObserved
+         0     0% 99.80%  1192.11MB 54.41%  command-line-arguments.repZSReplaySkeleton (inline)
+         0     0% 99.80%   645.60MB 29.47%  testing.(*B).launch
+         0     0% 99.80%   837.27MB 38.22%  testing.(*B).run1.func1
+         0     0% 99.80%  1482.87MB 67.68%  testing.(*B).runN
+         0     0% 99.80%   707.54MB 32.29%  testing.tRunner
