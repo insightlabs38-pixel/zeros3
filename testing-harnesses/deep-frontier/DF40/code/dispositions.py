@@ -23,11 +23,11 @@ for r in body:
     if sev == "CRITICAL":
         disp, why = "REPRODUCE_FIRST", "a CRITICAL finding is adopted only after independent reproduction"
     elif r[0] == "MA17-001":
-        disp, why = "HELD_BY_OWNER_DIRECTION", "HIGH; Dot audit still active (MA48); not a CRITICAL, so no routine adoption in DF40"
+        disp, why = "HELD_BY_OWNER_DIRECTION", "HIGH; Dot audit still active (MA53); not a CRITICAL, so no routine adoption in DF40"
     elif r[0] in OVERLAP:
-        disp, why = "HELD_BY_OWNER_DIRECTION", "Dot audit still active (MA48); overlaps DF40: " + OVERLAP[r[0]]
+        disp, why = "HELD_BY_OWNER_DIRECTION", "Dot audit still active (MA53); overlaps DF40: " + OVERLAP[r[0]]
     else:
-        disp, why = "HELD_BY_OWNER_DIRECTION", "Dot audit still active (MA48); routine findings wait for its completion"
+        disp, why = "HELD_BY_OWNER_DIRECTION", "Dot audit still active (MA53); routine findings wait for its completion"
     out.writerow([f"dot@{pin}", r[0], sev, st, disp, why])
 # Duet gates DF40 must keep (F8/F14), re-checked by the DF40 qualification runs.
 out.writerow(["duet/F8", "F8-001", "CRITICAL", "ALREADY_FIXED", "GATE_HOLDS", "TestF8RemoteCollectFailsClosed passes (normal and retire-everything lanes)"])

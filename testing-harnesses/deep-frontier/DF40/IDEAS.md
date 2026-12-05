@@ -27,3 +27,8 @@
 6. **Dense J2 compaction.** J2 (grouped) journals are not sealable in DF40; they refuse a descriptor.
 7. **Seal compression level.** DEFLATE level 6 → 9 gains 2–3% (`raw/dev-baseline.jsonl` screen) at ~2× seal CPU.
    Not taken.
+8. **Hook-lane intermittent failure (pre-existing).** `TestFB03_ConcurrentSinksLinearizable` under
+   `ZEROS3_G1_RETIRE_ALL=1` fails about 1 run in 5 when run alone repeatedly, on DF39 and DF40 alike (`raw/fb03/`).
+   The test-only G1 hook retires chunk files without maintenance-epoch pins, so a concurrent maintenance pass finds
+   a needed chunk gone and fails closed. A fix belongs to the G1 harness (pin through the epoch) or to the
+   maintenance need-check (accept a servable authority body). Not done in DF40.

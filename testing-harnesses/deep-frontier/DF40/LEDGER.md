@@ -4,8 +4,8 @@
   heartbeats are empty fast-forward commits (45 min, renewed every ≤ 15 min, verified on the remote).
 - **Starting point.** DF39 closed at `a87a40f` (DF39_PARTIAL); engine sha256 `4c796ba7…`.
 - **Untouched refs.** `main` 2ac9caba (frozen, unchanged). Audit refs were read only:
-  - `audit/dot` advanced during the run (MA48 active); dispositions pinned at `e9fc5869`.
-  - `audit/df-f7-f14` `4e8644d3` was read for the F8/F14 gates.
+  - `audit/dot` advanced during the run (MA48 → MA53 active); dispositions re-pinned at `bee13eab` (430 findings, no CRITICAL).
+  - `audit/df-f7-f14` `4e8644d3` was read for the F8/F14 gates. It later carried another agent's active F20 audit (`2119f2b2`, artifacts only, no CRITICAL).
 - **Identity.** Every DF40 commit is authored and committed by `insightlabs38-pixel <insightlabs38@gmail.com>`,
   with no trailers.
 
@@ -65,3 +65,32 @@
   - All 8 rules pass. Metadata geomean 0.434 (worst 0.489), store 0.803, reopen 0.922 (worst 1.229 on H40-json,
     a 15 ms open), replay 0.899, write 0.947, peak RSS 1.022 (worst 1.047), gc incl. seal 1.153 (worst 1.552).
   - Per mutation: journal 527→122 B (H40-json), 527→231 B (H40-npm); manifests ≈585→313 B everywhere.
+- **Engine identity after the holdout.** `zeros3.go` stayed `c33bf091…`, the holdout candidate. Later commits
+  change tests, harness policy and documents only (the profile test changed one skip message).
+
+## Phase E: qualification
+- **fast:** PASS (81 s).
+- **root-qualify run 1** (`raw/qual-run1`): 10 failures. Each test's store now defaulted to DF40 forms:
+  - old-build reads: bundle export, closure sync, revert-all, pre-P4 verify;
+  - refusals that should name another fence: hard codecs, stream/IQ3;
+  - an independent JSON reference reader: P3 reachability, healthy and damage;
+  - a `tmp/` fault fixture that the lazy fence hit first: two Rep tests.
+  These now create JSON-form stores through `df40LegacyForms(t, reason)`. `TestDF40IntegratedProfile` joined the
+  skip policy.
+- **root-qualify run 2** (`raw/qual`): PASS. 2230 tests: 1982 pass, 248 policy skip, 0 failing. Costs and baseline
+  were refreshed from it.
+- **authority run 1** (`raw/authority-run1`): native lane PASS (120: 109 pass, 11 skip). The hook lane had 1
+  failure: `TestDF40PrefeatureBinaryManifests`. Under retire-all, the format level refuses the old build before
+  the manifest fence can, so the test is now classed `storelevel`, with a G1 ledger rule.
+- **authority run 2** (`raw/authority-run2`): native PASS. The hook lane had 1 failure:
+  `TestFB03_ConcurrentSinksLinearizable`, with "maintenance: chunk … is not readable outside the retired packs".
+  - It is pre-existing and not DF40's. Under `ZEROS3_G1_RETIRE_ALL=1` with `-count=60`, DF39 `a87a40f` fails 13/60
+    and DF40 fails 12/60, with the same message. Normal mode: 0/40 (`raw/fb03/`).
+  - Likely mechanism: the test-only G1 hook deletes chunk files in the commit path, without the maintenance
+    epoch's pins, while an online pass holds its need list.
+  - Maintenance fails closed. The failing runs report nothing else: reads and linearizability hold.
+  - Not fixed in DF40 (handoff, IDEAS 8).
+- **Session suspension.** The container was suspended from about 09:57Z to 18:25Z, and the lease lapsed at
+  10:41Z. On resume, the remote tip was still this run's own heartbeat, with no foreign claim. The lease was renewed
+  (`f7a8b3e4`) before any further work.
+- **authority run 3**, at the owner's direction ("try again") after run 2: see below.
