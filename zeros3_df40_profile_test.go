@@ -44,8 +44,9 @@ func df40ProfileInputs(t *testing.T, spec string) []df40Obj {
 		r := rand.New(rand.NewPCG(seed, 40))
 		for i := range n {
 			b := make([]byte, size/2+r.IntN(size))
+			const alphabet = "abcdefghijklmnopqrstuvwxyz {}:,\"\n0123456789"
 			for j := range b {
-				b[j] = "abcdefghijklmnopqrstuvwxyz {}:,\"\n0123456789"[r.IntN(44)]
+				b[j] = alphabet[r.IntN(len(alphabet))]
 			}
 			out = append(out, df40Obj{fmt.Sprintf("s%02d/%06d.json", i%37, i), b})
 		}
@@ -119,11 +120,11 @@ func df40VmHWM() int64 {
 
 func df40Median(f func() time.Duration) float64 {
 	var d []time.Duration
-	for range 3 {
+	for range 7 {
 		d = append(d, f())
 	}
 	slices.Sort(d)
-	return d[1].Seconds()
+	return d[3].Seconds()
 }
 
 func TestDF40IntegratedProfile(t *testing.T) {
@@ -142,11 +143,12 @@ func TestDF40IntegratedProfile(t *testing.T) {
 	objs := df40ProfileInputs(t, spec)
 	r := rand.New(rand.NewPCG(seed, 4040))
 	rec := map[string]any{"input": spec, "seed": seed, "objects": len(objs), "go": runtime.Version()}
-	walls := map[string]float64{}
+	walls, hwm := map[string]float64{}, map[string]int64{}
 	phase := func(name string, f func()) {
 		t0 := time.Now()
 		f()
 		walls[name] += time.Since(t0).Seconds()
+		hwm[name] = df40VmHWM()
 	}
 	s, err := OpenStore(dir)
 	mustOK(t, err)
@@ -261,7 +263,7 @@ func TestDF40IntegratedProfile(t *testing.T) {
 	mustOK(t, err)
 	rec["manifest_bytes"], rec["versions"] = st.ManifestFileBytes, st.VersionCount
 	mustOK(t, s.Close())
-	rec["walls"], rec["vmhwm"], rec["exact"] = walls, df40VmHWM(), true
+	rec["walls"], rec["vmhwm"], rec["vmhwm_after"], rec["exact"] = walls, df40VmHWM(), hwm, true
 	j, _ := json.Marshal(rec)
 	t.Log(string(j))
 	if o := os.Getenv("DF40_PROFILE_OUT"); o != "" {

@@ -100,50 +100,50 @@ import (
 //    17141    Store: format, namespace, and object CRUD
 //    17891    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
 //    20547    Sealed journal history: segments, descriptor, logical reader, seal and unseal (DF40)
-//    23793    Version history/restore, history pruning, ListObjectsV2
-//    24403    SigV4 authentication (header and presigned-URL)
-//    25474    Request payload checksums and S3-shaped XML error/response types
-//    25937    HTTP routing and S3 operation handlers
-//    26641    Conditional operations (PUT/GET/HEAD preconditions)
-//    27808    CopyObject
-//    28110    Multipart upload
-//    29566    Stats and reachability scanning
-//    31234    Verify
-//    31450    Store locking and safe offline GC
-//    31778    Offline compaction (`zeros3 compact`)
-//    33314    Pack reclamation and repacking (`zeros3 repack`)
-//    34310    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    34770    Online maintenance: epochs, pins, live GC and repack (B4)
-//    37403    Optimization scheduling: dirty families, bounded slices (DF27)
-//    37830    Physical tiers: status and pack movement (`zeros3 tier`)
-//    38343    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    39518    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    42709    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    45085    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    45996    Delta sync client, credentials, and parallel transfer
-//    49248    Bulk logical-chunk transport (v2)
-//    50160    Recursive directory sync
-//    50465    Remote replication (`zeros3 replicate`)
-//    51576    Peer-assisted corruption repair (`zeros3 repair`)
-//    52278    Namespace (prefix/bucket) replication
-//    54308    Copy-on-write namespace fork (`zeros3 fork`)
-//    54516    Snapshots and restore
-//    56008    Structural diff and inspect (introspection)
-//    58485    Portable snapshot bundles (`zeros3 bundle`)
-//    59726    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    60598    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    79848    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    90600    Global representation-graph optimization: closure cost, search, transitions (B6)
-//    96948    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//    97723    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//    98855    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   100031    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   100975    Verified decoded-window cache (B9)
-//   103261    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   104551    Windowed and estimated similarity deltas (extracted dcore)
-//   106612    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   114722    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   120994    CLI dispatch, HTTP server/startup, and main
+//    23828    Version history/restore, history pruning, ListObjectsV2
+//    24438    SigV4 authentication (header and presigned-URL)
+//    25509    Request payload checksums and S3-shaped XML error/response types
+//    25972    HTTP routing and S3 operation handlers
+//    26676    Conditional operations (PUT/GET/HEAD preconditions)
+//    27843    CopyObject
+//    28145    Multipart upload
+//    29601    Stats and reachability scanning
+//    31269    Verify
+//    31485    Store locking and safe offline GC
+//    31813    Offline compaction (`zeros3 compact`)
+//    33349    Pack reclamation and repacking (`zeros3 repack`)
+//    34345    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    34805    Online maintenance: epochs, pins, live GC and repack (B4)
+//    37438    Optimization scheduling: dirty families, bounded slices (DF27)
+//    37865    Physical tiers: status and pack movement (`zeros3 tier`)
+//    38378    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    39553    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    42744    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    45120    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    46031    Delta sync client, credentials, and parallel transfer
+//    49283    Bulk logical-chunk transport (v2)
+//    50195    Recursive directory sync
+//    50500    Remote replication (`zeros3 replicate`)
+//    51611    Peer-assisted corruption repair (`zeros3 repair`)
+//    52313    Namespace (prefix/bucket) replication
+//    54343    Copy-on-write namespace fork (`zeros3 fork`)
+//    54551    Snapshots and restore
+//    56043    Structural diff and inspect (introspection)
+//    58520    Portable snapshot bundles (`zeros3 bundle`)
+//    59761    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    60633    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    79883    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    90635    Global representation-graph optimization: closure cost, search, transitions (B6)
+//    96983    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//    97758    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//    98890    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   100066    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   101010    Verified decoded-window cache (B9)
+//   103296    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   104586    Windowed and estimated similarity deltas (extracted dcore)
+//   106647    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   114757    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   121029    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -20605,9 +20605,11 @@ const (
 	sealSegmentTarget = 256 << 20
 	sealMaxDescBytes  = 256 << 20
 	sealMaxTailState  = 256
-	// sealCacheBlocks decoded blocks are kept per journalLog: enough for a
-	// sequential scan whose reads straddle block boundaries.
-	sealCacheBlocks = 4
+	// sealCacheBlocks decoded (or decoding) blocks are kept per journalLog:
+	// a sequential scan's current block, the one its reads straddle into, and
+	// sealReadahead blocks decoded ahead of it on other cores.
+	sealCacheBlocks = 8
+	sealReadahead   = 3
 	// fallocPunch is FALLOC_FL_PUNCH_HOLE|FALLOC_FL_KEEP_SIZE.
 	fallocPunch = 0x02 | 0x01
 )
@@ -20853,13 +20855,18 @@ type journalLog struct {
 	punchMu sync.RWMutex // held shared by raw reads, exclusively by the punch
 
 	cacheMu sync.Mutex
-	cache   []sealCached
+	cache   []*sealCached
+	nextSeg *sealSegRef // the block a sequential reader asks for next
+	nextI   int
 }
 
+// sealCached is a decoded block, or one being decoded (done not yet closed).
 type sealCached struct {
 	seg  *sealSegRef
 	i    int
+	done chan struct{}
 	data []byte
+	err  error
 }
 
 func (l *journalLog) Stat() (os.FileInfo, error) { return l.f.Stat() }
@@ -20972,31 +20979,58 @@ func (s *sealSegRef) index(store [16]byte) ([]sealIndexEntry, error) {
 }
 
 // block returns the decoded block i of seg, from the small cache or decoded.
+// A sequential reader (a replay or a scan) also starts decoding the next
+// sealReadahead blocks of the segment in the background, so inflation runs on
+// other cores while the reader applies records. Every block is still checked
+// by inflateSealBlock; a prefetched error is returned to the reader that asks.
 func (l *journalLog) block(seg *sealSegRef, idx []sealIndexEntry, i int) ([]byte, error) {
 	l.cacheMu.Lock()
-	for k, c := range l.cache {
-		if c.seg == seg && c.i == i {
-			if k > 0 { // move to front
-				copy(l.cache[1:k+1], l.cache[:k])
-				l.cache[0] = c
+	c := l.lookupLocked(seg, i)
+	if c == nil {
+		c = l.insertLocked(seg, i)
+		l.cacheMu.Unlock()
+		c.data, c.err = decodeSealBlock(seg.path, idx[i])
+		close(c.done)
+		l.cacheMu.Lock()
+	}
+	if seg == l.nextSeg && i == l.nextI {
+		for k := i + 1; k <= i+sealReadahead && k < len(idx); k++ {
+			if l.lookupLocked(seg, k) == nil {
+				p, e := l.insertLocked(seg, k), idx[k]
+				go func() {
+					p.data, p.err = decodeSealBlock(seg.path, e)
+					close(p.done)
+				}()
 			}
-			l.cacheMu.Unlock()
-			return c.data, nil
 		}
 	}
+	l.nextSeg, l.nextI = seg, i+1
 	l.cacheMu.Unlock()
-	data, err := decodeSealBlock(seg.path, idx[i])
-	if err != nil {
-		return nil, err
+	<-c.done
+	return c.data, c.err
+}
+
+// lookupLocked finds a cached or pending block and moves it to the front.
+func (l *journalLog) lookupLocked(seg *sealSegRef, i int) *sealCached {
+	for k, c := range l.cache {
+		if c.seg == seg && c.i == i {
+			copy(l.cache[1:k+1], l.cache[:k])
+			l.cache[0] = c
+			return c
+		}
 	}
-	l.cacheMu.Lock()
+	return nil
+}
+
+// insertLocked adds a pending entry at the front, evicting the oldest.
+func (l *journalLog) insertLocked(seg *sealSegRef, i int) *sealCached {
+	c := &sealCached{seg: seg, i: i, done: make(chan struct{})}
 	if len(l.cache) < sealCacheBlocks {
-		l.cache = append(l.cache, sealCached{})
+		l.cache = append(l.cache, nil)
 	}
 	copy(l.cache[1:], l.cache[:len(l.cache)-1])
-	l.cache[0] = sealCached{seg: seg, i: i, data: data}
-	l.cacheMu.Unlock()
-	return data, nil
+	l.cache[0] = c
+	return c
 }
 
 // decodeSealBlock reads and inflates one block, refusing anything but exactly
