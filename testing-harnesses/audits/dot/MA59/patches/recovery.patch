@@ -1,0 +1,58 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -91675,7 +91675,7 @@
+ 				target, terr = m.source(nd.obj.man)
+ 			}
+ 			if terr != nil {
+-				return nil
++				return errRGIncompletePair
+ 			}
+ 			un := g.nodes[base]
+ 			data, err := m.source(un.obj.man)
+@@ -91708,6 +91708,9 @@
+ 	return nil
+ }
+ 
++// errRGIncompletePair says a pair has no conclusion, not proof of no options.
++var errRGIncompletePair = errors.New("optimizer: incomplete pair read")
++
+ // pairOpts adds the options one encoder produces for target v over one base list. They are a function
+ // of the two contents and the generation parameters, so the plan cache keeps them per list (DF24): a
+ // shortlist that gains or loses a base re-encodes only that base. gen emits each option it builds;
+@@ -91762,6 +91765,9 @@
+ 		raw = append(raw, o)
+ 		add(o)
+ 	}); err != nil {
++		if err == errRGIncompletePair {
++			return nil
++		}
+ 		return err
+ 	}
+ 	if cache && m.gaps == errs {
+@@ -91889,14 +91895,16 @@
+ 		}
+ 	}
+ 	// The target is read once, before the first encoder, which a failed read is charged to (as serially).
+-	// A failed target read leaves every job without trials (their empty option lists are cached, as serially).
++	// A failed target read leaves all uncached jobs without evidence; do not cache those empty results.
+ 	var target []byte
++	targetFailed := false
+ 	if len(run) > 0 {
+ 		b, gap, err := m.load(nd.obj.man)
+ 		if gap {
+ 			run[0].gaps++
+ 		}
+ 		if err != nil {
++			targetFailed = true
+ 			run = nil
+ 		}
+ 		target = b
+@@ -92000,7 +92008,7 @@
+ 			raw = append(raw, o)
+ 			add(o)
+ 		}
+-		if j.cache && j.gaps == 0 {
++		if j.cache && j.gaps == 0 && !targetFailed {
+ 			if b, ok := g.encodeOptions(raw); ok {
+ 				g.pc.put('P', j.key, b)
+ 			}

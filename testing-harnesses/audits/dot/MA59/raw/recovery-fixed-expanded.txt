@@ -1,0 +1,22 @@
+=== RUN   TestMA59TargetReadRecovery
+=== RUN   TestMA59TargetReadRecovery/delta/workers-1
+    ma59_recovery_test.go:103: MA59RECOVERY shape=delta workers=1 gaps=1 recovered-encodes=4 positive-hits=1 graph=09b4c14849306ade9e594b37d0c51a6a004cd0a176431c66c0f14afe3e05d0a1
+=== RUN   TestMA59TargetReadRecovery/delta/workers-4
+    ma59_recovery_test.go:103: MA59RECOVERY shape=delta workers=4 gaps=1 recovered-encodes=4 positive-hits=1 graph=09b4c14849306ade9e594b37d0c51a6a004cd0a176431c66c0f14afe3e05d0a1
+=== RUN   TestMA59TargetReadRecovery/sparse/workers-1
+    ma59_recovery_test.go:103: MA59RECOVERY shape=sparse workers=1 gaps=1 recovered-encodes=2 positive-hits=1 graph=dbad89bd2c2d02dd742c3dad21de63c65e9e43f6cde4722a58575b5014886f69
+=== RUN   TestMA59TargetReadRecovery/sparse/workers-4
+    ma59_recovery_test.go:103: MA59RECOVERY shape=sparse workers=4 gaps=1 recovered-encodes=2 positive-hits=1 graph=dbad89bd2c2d02dd742c3dad21de63c65e9e43f6cde4722a58575b5014886f69
+--- PASS: TestMA59TargetReadRecovery (0.47s)
+    --- PASS: TestMA59TargetReadRecovery/delta/workers-1 (0.11s)
+    --- PASS: TestMA59TargetReadRecovery/delta/workers-4 (0.09s)
+    --- PASS: TestMA59TargetReadRecovery/sparse/workers-1 (0.14s)
+    --- PASS: TestMA59TargetReadRecovery/sparse/workers-4 (0.14s)
+=== RUN   TestDF24PlanCacheExact
+--- PASS: TestDF24PlanCacheExact (1.91s)
+=== RUN   TestDF32ParallelGenerateExact
+--- PASS: TestDF32ParallelGenerateExact (17.00s)
+=== RUN   TestDF3CompiledOptimizer
+--- PASS: TestDF3CompiledOptimizer (0.16s)
+PASS
+ok  	zeros3	19.618s

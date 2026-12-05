@@ -1,0 +1,17 @@
+=== RUN   TestMA59TargetReadRecovery
+=== RUN   TestMA59TargetReadRecovery/delta/workers-1
+    ma59_recovery_test.go:101: recovery divergence: gaps=0 trials=2 hits=2 options=5/7 graph=5863722118a04b58b2439be40994bc56ef859998a2eac8252178c8457438d00b/09b4c14849306ade9e594b37d0c51a6a004cd0a176431c66c0f14afe3e05d0a1
+=== RUN   TestMA59TargetReadRecovery/delta/workers-4
+    ma59_recovery_test.go:101: recovery divergence: gaps=0 trials=2 hits=2 options=5/7 graph=5863722118a04b58b2439be40994bc56ef859998a2eac8252178c8457438d00b/09b4c14849306ade9e594b37d0c51a6a004cd0a176431c66c0f14afe3e05d0a1
+=== RUN   TestMA59TargetReadRecovery/sparse/workers-1
+    ma59_recovery_test.go:101: recovery divergence: gaps=0 trials=1 hits=2 options=3/4 graph=c6423a6b2098f4834cca016f213b00b70b9bc48503086ccc73fa7f3a9dae6bf1/dbad89bd2c2d02dd742c3dad21de63c65e9e43f6cde4722a58575b5014886f69
+=== RUN   TestMA59TargetReadRecovery/sparse/workers-4
+    ma59_recovery_test.go:101: recovery divergence: gaps=0 trials=1 hits=2 options=3/4 graph=c6423a6b2098f4834cca016f213b00b70b9bc48503086ccc73fa7f3a9dae6bf1/dbad89bd2c2d02dd742c3dad21de63c65e9e43f6cde4722a58575b5014886f69
+--- FAIL: TestMA59TargetReadRecovery (0.44s)
+    --- FAIL: TestMA59TargetReadRecovery/delta/workers-1 (0.10s)
+    --- FAIL: TestMA59TargetReadRecovery/delta/workers-4 (0.08s)
+    --- FAIL: TestMA59TargetReadRecovery/sparse/workers-1 (0.13s)
+    --- FAIL: TestMA59TargetReadRecovery/sparse/workers-4 (0.12s)
+FAIL
+exit status 1
+FAIL	zeros3	0.446s

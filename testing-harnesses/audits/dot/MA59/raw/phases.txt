@@ -1,0 +1,68 @@
+=== RUN   TestMA59Phases
+=== RUN   TestMA59Phases/text-wide/region
+    ma59_phase_test.go:114: MA59PHASE family=text-wide discovery=region mode=uncached generation_ns=4629221348 alloc=3911970152 encodes=6591 work=463510220 sig=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b stats=&{Method:region Contents:480 Features:264343 IndexBytes:3708408 ExtractSeconds:0.354313584 RankSeconds:0.03615175299999998 VerifySeconds:1.0240851830000004 Verified:553 Singles:1920 IndexOpenSeconds:0 IndexedCandidates:0 SparseCandidates:0 IndexFallback:false RootCandidates:0 Multi:277 MultiGain:489168 WindowedCover:0}
+    ma59_phase_test.go:122: MA59INDEX kind=s n=864 repeated=384 data=60863460 repeated_data=26956876 table=1430257664 repeated_table=634388480 ns=1885992725 repeated_ns=516787052
+    ma59_phase_test.go:122: MA59INDEX kind=m n=277 repeated=0 data=39537214 repeated_data=0 table=924844032 repeated_table=0 ns=745107989 repeated_ns=0
+    ma59_phase_test.go:122: MA59INDEX kind=w n=0 repeated=0 data=0 repeated_data=0 table=0 repeated_table=0 ns=0 repeated_ns=0
+    ma59_phase_test.go:114: MA59PHASE family=text-wide discovery=region mode=cold generation_ns=5121842229 alloc=6787629128 encodes=6591 work=463510220 sig=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b stats=&{Method:region Contents:480 Features:264343 IndexBytes:3708408 ExtractSeconds:0.367534104 RankSeconds:0.031325746 VerifySeconds:0.990062406 Verified:553 Singles:1920 IndexOpenSeconds:0 IndexedCandidates:0 SparseCandidates:0 IndexFallback:false RootCandidates:0 Multi:277 MultiGain:489168 WindowedCover:0}
+    ma59_phase_test.go:116: MA59REUSE mode=cold opts=0/2197 features=0/480
+    ma59_phase_test.go:122: MA59INDEX kind=s n=864 repeated=384 data=60863460 repeated_data=26956876 table=1430257664 repeated_table=634388480 ns=1722923563 repeated_ns=657037497
+    ma59_phase_test.go:122: MA59INDEX kind=m n=277 repeated=0 data=39537214 repeated_data=0 table=924844032 repeated_table=0 ns=885055415 repeated_ns=0
+    ma59_phase_test.go:122: MA59INDEX kind=w n=0 repeated=0 data=0 repeated_data=0 table=0 repeated_table=0 ns=0 repeated_ns=0
+    ma59_phase_test.go:114: MA59PHASE family=text-wide discovery=region mode=warm generation_ns=183691767 alloc=208300264 encodes=0 work=0 sig=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b stats=&{Method:region Contents:480 Features:264343 IndexBytes:3708408 ExtractSeconds:0.037827558 RankSeconds:0.041349932 VerifySeconds:0.041465124 Verified:0 Singles:1920 IndexOpenSeconds:0 IndexedCandidates:0 SparseCandidates:0 IndexFallback:false RootCandidates:0 Multi:0 MultiGain:0 WindowedCover:0}
+    ma59_phase_test.go:116: MA59REUSE mode=warm opts=2197/0 features=480/0
+    ma59_phase_test.go:122: MA59INDEX kind=s n=0 repeated=0 data=0 repeated_data=0 table=0 repeated_table=0 ns=0 repeated_ns=0
+    ma59_phase_test.go:122: MA59INDEX kind=m n=0 repeated=0 data=0 repeated_data=0 table=0 repeated_table=0 ns=0 repeated_ns=0
+    ma59_phase_test.go:122: MA59INDEX kind=w n=0 repeated=0 data=0 repeated_data=0 table=0 repeated_table=0 ns=0 repeated_ns=0
+=== RUN   TestMA59Phases/binary-wide/region
+    ma59_phase_test.go:114: MA59PHASE family=binary-wide discovery=region mode=uncached generation_ns=4703387069 alloc=4346652744 encodes=7548 work=515177472 sig=c65501c9aafc9ccf4dec95b34e358b2f2412f25c613b675a5c34a6e66f1ef4f4 stats=&{Method:region Contents:560 Features:302221 IndexBytes:4164944 ExtractSeconds:0.926306043 RankSeconds:0.07379897099999999 VerifySeconds:1.2144996270000006 Verified:642 Singles:2240 IndexOpenSeconds:0 IndexedCandidates:0 SparseCandidates:0 IndexFallback:false RootCandidates:0 Multi:276 MultiGain:77928 WindowedCover:0}
+    ma59_phase_test.go:122: MA59INDEX kind=s n=1008 repeated=448 data=69543936 repeated_data=30908416 table=1623195648 repeated_table=721420288 ns=2176340935 repeated_ns=640779616
+    ma59_phase_test.go:122: MA59INDEX kind=m n=276 repeated=26 data=38135808 repeated_data=3549184 table=889192448 repeated_table=83886080 ns=908796031 repeated_ns=73862372
+    ma59_phase_test.go:122: MA59INDEX kind=w n=0 repeated=0 data=0 repeated_data=0 table=0 repeated_table=0 ns=0 repeated_ns=0
+    ma59_phase_test.go:114: MA59PHASE family=binary-wide discovery=region mode=cold generation_ns=4593312911 alloc=7661564088 encodes=7548 work=515177472 sig=c65501c9aafc9ccf4dec95b34e358b2f2412f25c613b675a5c34a6e66f1ef4f4 stats=&{Method:region Contents:560 Features:302221 IndexBytes:4164944 ExtractSeconds:0.82872242 RankSeconds:0.036748398999999994 VerifySeconds:1.0318148530000004 Verified:642 Singles:2240 IndexOpenSeconds:0 IndexedCandidates:0 SparseCandidates:0 IndexFallback:false RootCandidates:0 Multi:276 MultiGain:77928 WindowedCover:0}
+    ma59_phase_test.go:116: MA59REUSE mode=cold opts=0/2516 features=0/560
+    ma59_phase_test.go:122: MA59INDEX kind=s n=1008 repeated=448 data=69543936 repeated_data=30908416 table=1623195648 repeated_table=721420288 ns=1826042467 repeated_ns=531456276
+    ma59_phase_test.go:122: MA59INDEX kind=m n=276 repeated=26 data=38135808 repeated_data=3549184 table=889192448 repeated_table=83886080 ns=720976634 repeated_ns=55193397
+    ma59_phase_test.go:122: MA59INDEX kind=w n=0 repeated=0 data=0 repeated_data=0 table=0 repeated_table=0 ns=0 repeated_ns=0
+    ma59_phase_test.go:114: MA59PHASE family=binary-wide discovery=region mode=warm generation_ns=216032089 alloc=257289248 encodes=0 work=0 sig=c65501c9aafc9ccf4dec95b34e358b2f2412f25c613b675a5c34a6e66f1ef4f4 stats=&{Method:region Contents:560 Features:302221 IndexBytes:4164944 ExtractSeconds:0.057766673 RankSeconds:0.036110614000000006 VerifySeconds:0.036237155 Verified:0 Singles:2240 IndexOpenSeconds:0 IndexedCandidates:0 SparseCandidates:0 IndexFallback:false RootCandidates:0 Multi:0 MultiGain:0 WindowedCover:0}
+    ma59_phase_test.go:116: MA59REUSE mode=warm opts=2516/0 features=560/0
+    ma59_phase_test.go:122: MA59INDEX kind=s n=0 repeated=0 data=0 repeated_data=0 table=0 repeated_table=0 ns=0 repeated_ns=0
+    ma59_phase_test.go:122: MA59INDEX kind=m n=0 repeated=0 data=0 repeated_data=0 table=0 repeated_table=0 ns=0 repeated_ns=0
+    ma59_phase_test.go:122: MA59INDEX kind=w n=0 repeated=0 data=0 repeated_data=0 table=0 repeated_table=0 ns=0 repeated_ns=0
+=== RUN   TestMA59Phases/ladder-wide/region
+    ma59_phase_test.go:114: MA59PHASE family=ladder-wide discovery=region mode=uncached generation_ns=6514486903 alloc=5173141816 encodes=8718 work=614574081 sig=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7 stats=&{Method:region Contents:640 Features:359045 IndexBytes:4848832 ExtractSeconds:0.385576346 RankSeconds:0.05020535399999992 VerifySeconds:1.1435896600000004 Verified:713 Singles:2554 IndexOpenSeconds:0 IndexedCandidates:0 SparseCandidates:0 IndexFallback:false RootCandidates:0 Multi:352 MultiGain:605847 WindowedCover:0}
+    ma59_phase_test.go:122: MA59INDEX kind=s n=1150 repeated=510 data=81748476 repeated_data=35784730 table=1883766784 repeated_table=819068928 ns=3176079166 repeated_ns=1154897055
+    ma59_phase_test.go:122: MA59INDEX kind=m n=352 repeated=3 data=49973772 repeated_data=551940 table=1180172288 repeated_table=14680064 ns=922473989 repeated_ns=8962426
+    ma59_phase_test.go:122: MA59INDEX kind=w n=0 repeated=0 data=0 repeated_data=0 table=0 repeated_table=0 ns=0 repeated_ns=0
+    ma59_phase_test.go:114: MA59PHASE family=ladder-wide discovery=region mode=cold generation_ns=6856921668 alloc=8956445864 encodes=8718 work=614574081 sig=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7 stats=&{Method:region Contents:640 Features:359045 IndexBytes:4848832 ExtractSeconds:0.468982348 RankSeconds:0.04686791200000004 VerifySeconds:1.2130861340000005 Verified:713 Singles:2554 IndexOpenSeconds:0 IndexedCandidates:0 SparseCandidates:0 IndexFallback:false RootCandidates:0 Multi:352 MultiGain:605847 WindowedCover:0}
+    ma59_phase_test.go:116: MA59REUSE mode=cold opts=0/2906 features=0/640
+    ma59_phase_test.go:122: MA59INDEX kind=s n=1150 repeated=510 data=81748476 repeated_data=35784730 table=1883766784 repeated_table=819068928 ns=2168596568 repeated_ns=814334318
+    ma59_phase_test.go:122: MA59INDEX kind=m n=352 repeated=3 data=49973772 repeated_data=551940 table=1180172288 repeated_table=14680064 ns=1002150301 repeated_ns=17295493
+    ma59_phase_test.go:122: MA59INDEX kind=w n=0 repeated=0 data=0 repeated_data=0 table=0 repeated_table=0 ns=0 repeated_ns=0
+    ma59_phase_test.go:114: MA59PHASE family=ladder-wide discovery=region mode=warm generation_ns=228376301 alloc=274708304 encodes=0 work=0 sig=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7 stats=&{Method:region Contents:640 Features:359045 IndexBytes:4848832 ExtractSeconds:0.057893799 RankSeconds:0.044100063000000016 VerifySeconds:0.044241941 Verified:0 Singles:2554 IndexOpenSeconds:0 IndexedCandidates:0 SparseCandidates:0 IndexFallback:false RootCandidates:0 Multi:0 MultiGain:0 WindowedCover:0}
+    ma59_phase_test.go:116: MA59REUSE mode=warm opts=2906/0 features=640/0
+    ma59_phase_test.go:122: MA59INDEX kind=s n=0 repeated=0 data=0 repeated_data=0 table=0 repeated_table=0 ns=0 repeated_ns=0
+    ma59_phase_test.go:122: MA59INDEX kind=m n=0 repeated=0 data=0 repeated_data=0 table=0 repeated_table=0 ns=0 repeated_ns=0
+    ma59_phase_test.go:122: MA59INDEX kind=w n=0 repeated=0 data=0 repeated_data=0 table=0 repeated_table=0 ns=0 repeated_ns=0
+=== RUN   TestMA59Phases/text-wide/sketch
+    ma59_phase_test.go:114: MA59PHASE family=text-wide discovery=sketch mode=uncached generation_ns=4001714557 alloc=2056206200 encodes=6062 work=305159256 sig=cbcb02f8927aa0897c23dd2b7122512806e7f03097c0741e5509af6969f9aba3 stats=&{Method:sketch Contents:480 Features:0 IndexBytes:0 ExtractSeconds:0.203879253 RankSeconds:0.004295673 VerifySeconds:0 Verified:0 Singles:1920 IndexOpenSeconds:0 IndexedCandidates:0 SparseCandidates:0 IndexFallback:false RootCandidates:0 Multi:0 MultiGain:0 WindowedCover:0}
+    ma59_phase_test.go:122: MA59INDEX kind=s n=864 repeated=384 data=60863460 repeated_data=26956876 table=1430257664 repeated_table=634388480 ns=854479408 repeated_ns=351945299
+    ma59_phase_test.go:122: MA59INDEX kind=m n=0 repeated=0 data=0 repeated_data=0 table=0 repeated_table=0 ns=0 repeated_ns=0
+    ma59_phase_test.go:122: MA59INDEX kind=w n=0 repeated=0 data=0 repeated_data=0 table=0 repeated_table=0 ns=0 repeated_ns=0
+    ma59_phase_test.go:114: MA59PHASE family=text-wide discovery=sketch mode=cold generation_ns=4236593564 alloc=2465740096 encodes=6062 work=305159256 sig=cbcb02f8927aa0897c23dd2b7122512806e7f03097c0741e5509af6969f9aba3 stats=&{Method:sketch Contents:480 Features:0 IndexBytes:0 ExtractSeconds:0.26541218 RankSeconds:0.004400459999999998 VerifySeconds:0 Verified:0 Singles:1920 IndexOpenSeconds:0 IndexedCandidates:0 SparseCandidates:0 IndexFallback:false RootCandidates:0 Multi:0 MultiGain:0 WindowedCover:0}
+    ma59_phase_test.go:116: MA59REUSE mode=cold opts=0/0 features=0/480
+    ma59_phase_test.go:122: MA59INDEX kind=s n=864 repeated=384 data=60863460 repeated_data=26956876 table=1430257664 repeated_table=634388480 ns=986135251 repeated_ns=344949371
+    ma59_phase_test.go:122: MA59INDEX kind=m n=0 repeated=0 data=0 repeated_data=0 table=0 repeated_table=0 ns=0 repeated_ns=0
+    ma59_phase_test.go:122: MA59INDEX kind=w n=0 repeated=0 data=0 repeated_data=0 table=0 repeated_table=0 ns=0 repeated_ns=0
+    ma59_phase_test.go:114: MA59PHASE family=text-wide discovery=sketch mode=warm generation_ns=4351790696 alloc=2092486312 encodes=6062 work=271252672 sig=cbcb02f8927aa0897c23dd2b7122512806e7f03097c0741e5509af6969f9aba3 stats=&{Method:sketch Contents:480 Features:0 IndexBytes:0 ExtractSeconds:0.010851086 RankSeconds:0.005713531999999996 VerifySeconds:0 Verified:0 Singles:1920 IndexOpenSeconds:0 IndexedCandidates:0 SparseCandidates:0 IndexFallback:false RootCandidates:0 Multi:0 MultiGain:0 WindowedCover:0}
+    ma59_phase_test.go:116: MA59REUSE mode=warm opts=0/0 features=480/0
+    ma59_phase_test.go:122: MA59INDEX kind=s n=864 repeated=384 data=60863460 repeated_data=26956876 table=1430257664 repeated_table=634388480 ns=907677363 repeated_ns=426512886
+    ma59_phase_test.go:122: MA59INDEX kind=m n=0 repeated=0 data=0 repeated_data=0 table=0 repeated_table=0 ns=0 repeated_ns=0
+    ma59_phase_test.go:122: MA59INDEX kind=w n=0 repeated=0 data=0 repeated_data=0 table=0 repeated_table=0 ns=0 repeated_ns=0
+--- PASS: TestMA59Phases (50.85s)
+    --- PASS: TestMA59Phases/text-wide/region (11.37s)
+    --- PASS: TestMA59Phases/binary-wide/region (10.56s)
+    --- PASS: TestMA59Phases/ladder-wide/region (15.17s)
+    --- PASS: TestMA59Phases/text-wide/sketch (13.75s)
+PASS
+ok  	zeros3	50.879s
