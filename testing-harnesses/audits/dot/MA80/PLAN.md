@@ -1,0 +1,3 @@
+# MA80: exact Brotli dictionary and decoder
+
+Closed DF40 physical lines 114778–116244, completing full encoder initialization boundary before the streaming/encoder pass. Verify upstream closed pin before claiming. Validate the static RFC dictionary mechanically; test separate trace suppression, aligned input spans, overlap expansion, Huffman scratch and smaller output growth without sacrificing validation. Characterize independently under upstream-compressed, separately generated, dictionary-heavy, stored, flush and crossing-block streams, then combine only consistent wins. Keep scalar baselines, candidate patches, outputs, raw work/memory data and exact native signed tests. No source or format changes directly on the audit branch.

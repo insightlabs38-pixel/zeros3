@@ -1,5 +1,4 @@
 # ZeroS3 Dot research state
 
-- LR48 closed PARTIAL: proof-bounded Brotli short replay filter retained (132 external stream comparisons and 2,700 explicit-block equivalence checks). LZ4 minimum-price trial retained but not recommended by default. Exact selective reads used fewer logical bytes for large independent frames; linked explicit storage cost generally disqualified it. See LR48/README.md, tests, receipts and two isolated patches.
-- Latest explicitly closed upstream DF40: 71441eebdf2d614abc7c912fd19a150460d65c1b. DF41 active at dee108a69e13e404c82bfc2152afb2beba921a37; not used.
-- Next MA80 starts at DF40 line 114778, exact Brotli dictionary and decoder. Previous contiguous close MA79 at 877fd3e1dfa5403e3f120c6444b774cd8cdc87c3. Publish only via connector on audit/dot.
+- MA80 active at 2026-12-05T20:07:53Z, owner 461f19ccb7ef9d4f27c1d459d3e28c2e. Pin closed DF40 71441eebdf2d614abc7c912fd19a150460d65c1b; lines 114778–116244. Initial source and plan pinned; next profile dictionary, trace, raw spans, longest copies and table scratch. See MA80/PLAN.md.
+- LR48 PARTIAL 06e2bd1ab2fcdafdd1c1e81b16211d6af75c84f8, MA79 EFFECTIVE 877fd3e1dfa5403e3f120c6444b774cd8cdc87c3. Publish only on audit/dot.
