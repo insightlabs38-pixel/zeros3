@@ -1,0 +1,64 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -104037,14 +104037,22 @@
+ 
+ // pageView is a per-worker bounded cache of base pages.
+ type dwDcore_pageView struct {
+-	r     io.ReaderAt
+-	size  int64
+-	psz   int64
+-	pages map[int64][]byte
+-	order []int64
+-	cap   int
+-	Reads int64 // bytes read from the base
+-	err   error
++	r       io.ReaderAt
++	size    int64
++	psz     int64
++	pages   map[int64][]byte
++	order   []int64
++	cap     int
++	Reads   int64 // bytes read from the base
++	err     error
++	aliases []dwDcoreWAlias
++}
++
++// dwDcoreWAlias aliases whole equal-size pages in a verified immutable base.
++// The optional lab provider must certify equality of complete source pages.
++type dwDcoreWAlias struct{ start, end, canonical int64 }
++type dwDcoreWAliasProvider interface {
++	windowPageAliases(pageSize int64) []dwDcoreWAlias
+ }
+ 
+ func dwDcore_newPageView(r io.ReaderAt, size int64, psz, cap int) *dwDcore_pageView {
+@@ -104052,6 +104060,12 @@
+ }
+ 
+ func (v *dwDcore_pageView) page(n int64) []byte {
++	if len(v.aliases) != 0 {
++		i := sort.Search(len(v.aliases), func(i int) bool { return v.aliases[i].end > n })
++		if i < len(v.aliases) && n >= v.aliases[i].start {
++			n = v.aliases[i].canonical + n - v.aliases[i].start
++		}
++	}
+ 	if p, ok := v.pages[n]; ok {
+ 		return p
+ 	}
+@@ -104286,12 +104300,17 @@
+ 	jobs := make(chan *job, inflight)
+ 	order := make(chan *job, inflight)
+ 	pool := sync.Pool{New: func() any { return make([]byte, wp.Window) }}
++	var aliases []dwDcoreWAlias
++	if certified, ok := base.(dwDcoreWAliasProvider); ok {
++		aliases = certified.windowPageAliases(int64(wp.PageSize))
++	}
+ 	var wg sync.WaitGroup
+ 	for w := 0; w < wp.Workers; w++ {
+ 		wg.Add(1)
+ 		go func() {
+ 			defer wg.Done()
+ 			v := dwDcore_newPageView(base, bsize, wp.PageSize, wp.CachePages)
++			v.aliases = aliases
+ 			for j := range jobs {
+ 				before := v.Reads
+ 				ops, err := idx.matchWindow(v, j.buf[:j.n], wp.Locality)

@@ -1,0 +1,132 @@
+variant=stock run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR45Native/amplified-2         	       3	  43505666 ns/op	 819.57 MB/s	  53411840 baseB/op	       815.0 calls/op	 8879138 B/op	    9897 allocs/op
+BenchmarkLR45Native/perfect-2           	       1	 300682713 ns/op	 118.58 MB/s	 142868480 baseB/op	      2180 calls/op	 8703352 B/op	    4740 allocs/op
+BenchmarkLR45Native/gofmt-2             	      22	   6990809 ns/op	 449.84 MB/s	   3144728 baseB/op	        48.00 calls/op	 5445801 B/op	     881 allocs/op
+BenchmarkLR45Native/source-2            	      14	  19547866 ns/op	 231.78 MB/s	   4792905 baseB/op	        74.00 calls/op	 6823444 B/op	    1262 allocs/op
+BenchmarkLR45Native/tar-2               	       6	  65163851 ns/op	 121.18 MB/s	  11107840 baseB/op	       170.0 calls/op	 6990709 B/op	    2399 allocs/op
+BenchmarkLR45Native/unrelated-2         	       2	  71693042 ns/op	  58.63 MB/s	         0 baseB/op	         0 calls/op	61758588 B/op	    1005 allocs/op
+PASS
+variant=bound run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR45Native/amplified-2         	       2	  74110848 ns/op	 481.11 MB/s	  53411840 baseB/op	       815.0 calls/op	 9587340 B/op	    9902 allocs/op
+BenchmarkLR45Native/perfect-2           	       3	  49912334 ns/op	 714.37 MB/s	  35717120 baseB/op	       545.0 calls/op	 7942069 B/op	    4673 allocs/op
+BenchmarkLR45Native/gofmt-2             	      20	   5857440 ns/op	 536.88 MB/s	   3144728 baseB/op	        48.00 calls/op	 5403146 B/op	     881 allocs/op
+BenchmarkLR45Native/source-2            	      18	   8395167 ns/op	 539.69 MB/s	   4792905 baseB/op	        74.00 calls/op	 6331107 B/op	    1261 allocs/op
+BenchmarkLR45Native/tar-2               	       7	  15773459 ns/op	 500.62 MB/s	  11107840 baseB/op	       170.0 calls/op	 7392484 B/op	    2402 allocs/op
+BenchmarkLR45Native/unrelated-2         	       2	  62277476 ns/op	  67.50 MB/s	         0 baseB/op	         0 calls/op	62296728 B/op	    1013 allocs/op
+PASS
+variant=bound-left-neartie run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR45Native/amplified-2         	       3	  43984836 ns/op	 810.64 MB/s	  53411840 baseB/op	       815.0 calls/op	 8529706 B/op	    9897 allocs/op
+BenchmarkLR45Native/perfect-2           	       2	  56213024 ns/op	 634.30 MB/s	  35717120 baseB/op	       545.0 calls/op	 7601756 B/op	    4677 allocs/op
+BenchmarkLR45Native/gofmt-2             	      20	   6313946 ns/op	 498.06 MB/s	   3144728 baseB/op	        48.00 calls/op	 5403155 B/op	     882 allocs/op
+BenchmarkLR45Native/source-2            	      16	   6424109 ns/op	 705.27 MB/s	   4792905 baseB/op	        74.00 calls/op	 6644710 B/op	    1261 allocs/op
+BenchmarkLR45Native/tar-2               	       8	  15478184 ns/op	 510.17 MB/s	  11107840 baseB/op	       170.0 calls/op	 7162572 B/op	    2399 allocs/op
+BenchmarkLR45Native/unrelated-2         	       3	  42329045 ns/op	  99.30 MB/s	         0 baseB/op	         0 calls/op	60673474 B/op	     987 allocs/op
+PASS
+variant=lru run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR45Native/amplified-2         	       2	  89274191 ns/op	 399.40 MB/s	  53411840 baseB/op	       815.0 calls/op	 9063040 B/op	    9901 allocs/op
+BenchmarkLR45Native/perfect-2           	       1	 308025477 ns/op	 115.76 MB/s	 142868480 baseB/op	      2180 calls/op	 7627496 B/op	    4727 allocs/op
+BenchmarkLR45Native/gofmt-2             	      20	   5361634 ns/op	 586.52 MB/s	   3210264 baseB/op	        49.00 calls/op	 5298310 B/op	     881 allocs/op
+BenchmarkLR45Native/source-2            	      15	   7079971 ns/op	 639.94 MB/s	   4792905 baseB/op	        74.00 calls/op	 6656321 B/op	    1260 allocs/op
+BenchmarkLR45Native/tar-2               	      10	  10577347 ns/op	 746.56 MB/s	  10976768 baseB/op	       168.0 calls/op	 6950963 B/op	    2397 allocs/op
+BenchmarkLR45Native/unrelated-2         	       2	  67135060 ns/op	  62.61 MB/s	         0 baseB/op	         0 calls/op	60682656 B/op	     992 allocs/op
+PASS
+variant=stock run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR45Native/amplified-2         	       2	  67714344 ns/op	 526.56 MB/s	  53411840 baseB/op	       815.0 calls/op	 9063096 B/op	    9902 allocs/op
+BenchmarkLR45Native/perfect-2           	       2	  72753304 ns/op	 490.09 MB/s	 142868480 baseB/op	      2180 calls/op	 8151256 B/op	    4726 allocs/op
+BenchmarkLR45Native/gofmt-2             	      18	   6344303 ns/op	 495.68 MB/s	   3144728 baseB/op	        48.00 calls/op	 5527433 B/op	     884 allocs/op
+BenchmarkLR45Native/source-2            	      12	  31629421 ns/op	 143.25 MB/s	   4792905 baseB/op	        74.00 calls/op	 6272859 B/op	    1260 allocs/op
+BenchmarkLR45Native/tar-2               	       3	  35993175 ns/op	 219.39 MB/s	  11107840 baseB/op	       170.0 calls/op	 8053232 B/op	    2411 allocs/op
+BenchmarkLR45Native/unrelated-2         	       2	  51363584 ns/op	  81.84 MB/s	         0 baseB/op	         0 calls/op	62296652 B/op	    1012 allocs/op
+PASS
+variant=bound run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR45Native/amplified-2         	       2	  60240680 ns/op	 591.89 MB/s	  53411840 baseB/op	       815.0 calls/op	 9587692 B/op	    9904 allocs/op
+BenchmarkLR45Native/perfect-2           	       2	  55837510 ns/op	 638.56 MB/s	  35717120 baseB/op	       545.0 calls/op	 8650668 B/op	    4680 allocs/op
+BenchmarkLR45Native/gofmt-2             	      20	   5755988 ns/op	 546.34 MB/s	   3144728 baseB/op	        48.00 calls/op	 5403111 B/op	     881 allocs/op
+BenchmarkLR45Native/source-2            	      18	   6271546 ns/op	 722.43 MB/s	   4792905 baseB/op	        74.00 calls/op	 6679048 B/op	    1260 allocs/op
+BenchmarkLR45Native/tar-2               	      10	  10481829 ns/op	 753.36 MB/s	  11107840 baseB/op	       170.0 calls/op	 6846113 B/op	    2396 allocs/op
+BenchmarkLR45Native/unrelated-2         	       3	  44743143 ns/op	  93.95 MB/s	         0 baseB/op	         0 calls/op	61758416 B/op	    1003 allocs/op
+PASS
+variant=bound-left-neartie run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR45Native/amplified-2         	       1	 160876031 ns/op	 221.63 MB/s	  53411840 baseB/op	       815.0 calls/op	 8538928 B/op	    9900 allocs/op
+BenchmarkLR45Native/perfect-2           	       3	  34945469 ns/op	1020.32 MB/s	  35717120 baseB/op	       545.0 calls/op	 7242986 B/op	    4671 allocs/op
+BenchmarkLR45Native/gofmt-2             	      27	   4414580 ns/op	 712.35 MB/s	   3144728 baseB/op	        48.00 calls/op	 5427665 B/op	     881 allocs/op
+BenchmarkLR45Native/source-2            	      21	   5481636 ns/op	 826.53 MB/s	   4792905 baseB/op	        74.00 calls/op	 6696531 B/op	    1260 allocs/op
+BenchmarkLR45Native/tar-2               	      12	   9730663 ns/op	 811.51 MB/s	  11107840 baseB/op	       170.0 calls/op	 6810000 B/op	    2396 allocs/op
+BenchmarkLR45Native/unrelated-2         	       3	  46299475 ns/op	  90.79 MB/s	         0 baseB/op	         0 calls/op	62117392 B/op	    1010 allocs/op
+PASS
+variant=lru run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR45Native/amplified-2         	       3	  37255470 ns/op	 957.06 MB/s	  53411840 baseB/op	       815.0 calls/op	 8180056 B/op	    9895 allocs/op
+BenchmarkLR45Native/perfect-2           	       2	  60025664 ns/op	 594.01 MB/s	 142868480 baseB/op	      2180 calls/op	 7627052 B/op	    4724 allocs/op
+BenchmarkLR45Native/gofmt-2             	      30	   3911151 ns/op	 804.04 MB/s	   3210264 baseB/op	        49.00 calls/op	 5419681 B/op	     881 allocs/op
+BenchmarkLR45Native/source-2            	      15	   7756820 ns/op	 584.10 MB/s	   4792905 baseB/op	        74.00 calls/op	 6586485 B/op	    1260 allocs/op
+BenchmarkLR45Native/tar-2               	       3	  53323916 ns/op	 148.09 MB/s	  10976768 baseB/op	       168.0 calls/op	 7702010 B/op	    2409 allocs/op
+BenchmarkLR45Native/unrelated-2         	       1	 372592407 ns/op	  11.28 MB/s	         0 baseB/op	         0 calls/op	60682552 B/op	     991 allocs/op
+PASS
+variant=stock run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR45Native/amplified-2         	       3	  41467109 ns/op	 859.86 MB/s	  53411840 baseB/op	       815.0 calls/op	 8879160 B/op	    9897 allocs/op
+BenchmarkLR45Native/perfect-2           	       2	  75349134 ns/op	 473.21 MB/s	 142868480 baseB/op	      2180 calls/op	 7627020 B/op	    4724 allocs/op
+BenchmarkLR45Native/gofmt-2             	      22	   5038196 ns/op	 624.18 MB/s	   3144728 baseB/op	        48.00 calls/op	 5445760 B/op	     881 allocs/op
+BenchmarkLR45Native/source-2            	      18	   5679139 ns/op	 797.79 MB/s	   4792905 baseB/op	        74.00 calls/op	 6680528 B/op	    1261 allocs/op
+BenchmarkLR45Native/tar-2               	      12	   9953716 ns/op	 793.33 MB/s	  11107840 baseB/op	       170.0 calls/op	 6897442 B/op	    2396 allocs/op
+BenchmarkLR45Native/unrelated-2         	       3	  41847534 ns/op	 100.45 MB/s	         0 baseB/op	         0 calls/op	62117373 B/op	    1011 allocs/op
+PASS
+variant=bound run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR45Native/amplified-2         	       1	 158573113 ns/op	 224.85 MB/s	  53411840 baseB/op	       815.0 calls/op	 9614768 B/op	    9913 allocs/op
+BenchmarkLR45Native/perfect-2           	       4	  32769161 ns/op	1088.09 MB/s	  35717120 baseB/op	       545.0 calls/op	 7325730 B/op	    4669 allocs/op
+BenchmarkLR45Native/gofmt-2             	      22	   4890712 ns/op	 643.00 MB/s	   3144728 baseB/op	        48.00 calls/op	 5398115 B/op	     881 allocs/op
+BenchmarkLR45Native/source-2            	      18	   5891612 ns/op	 769.02 MB/s	   4792905 baseB/op	        74.00 calls/op	 6679055 B/op	    1260 allocs/op
+BenchmarkLR45Native/tar-2               	      12	   9754890 ns/op	 809.50 MB/s	  11107840 baseB/op	       170.0 calls/op	 6899614 B/op	    2396 allocs/op
+BenchmarkLR45Native/unrelated-2         	       3	  38457138 ns/op	 109.30 MB/s	         0 baseB/op	         0 calls/op	61399965 B/op	    1001 allocs/op
+PASS
+variant=bound-left-neartie run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR45Native/amplified-2         	       3	  36035633 ns/op	 989.46 MB/s	  53411840 baseB/op	       815.0 calls/op	 8529632 B/op	    9896 allocs/op
+BenchmarkLR45Native/perfect-2           	       3	  36727483 ns/op	 970.82 MB/s	  35717120 baseB/op	       545.0 calls/op	 7242912 B/op	    4671 allocs/op
+BenchmarkLR45Native/gofmt-2             	      24	   4979382 ns/op	 631.55 MB/s	   3144728 baseB/op	        48.00 calls/op	 5437628 B/op	     881 allocs/op
+BenchmarkLR45Native/source-2            	      14	   7489297 ns/op	 604.96 MB/s	   4792905 baseB/op	        74.00 calls/op	 6596728 B/op	    1261 allocs/op
+BenchmarkLR45Native/tar-2               	      10	  10022525 ns/op	 787.88 MB/s	  11107840 baseB/op	       170.0 calls/op	 6846140 B/op	    2396 allocs/op
+BenchmarkLR45Native/unrelated-2         	       1	 270292080 ns/op	  15.55 MB/s	         0 baseB/op	         0 calls/op	61758640 B/op	    1006 allocs/op
+PASS
+variant=lru run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR45Native/amplified-2         	       2	  50162231 ns/op	 710.81 MB/s	  53411840 baseB/op	       815.0 calls/op	 8538980 B/op	    9901 allocs/op
+BenchmarkLR45Native/perfect-2           	       2	  62931150 ns/op	 566.58 MB/s	 142868480 baseB/op	      2180 calls/op	 7627044 B/op	    4724 allocs/op
+BenchmarkLR45Native/gofmt-2             	      20	   5052828 ns/op	 622.37 MB/s	   3210264 baseB/op	        49.00 calls/op	 5455597 B/op	     882 allocs/op
+BenchmarkLR45Native/source-2            	      16	   6272996 ns/op	 722.26 MB/s	   4792905 baseB/op	        74.00 calls/op	 6643356 B/op	    1261 allocs/op
+BenchmarkLR45Native/tar-2               	      10	  10619214 ns/op	 743.61 MB/s	  10976768 baseB/op	       168.0 calls/op	 6846103 B/op	    2396 allocs/op
+BenchmarkLR45Native/unrelated-2         	       2	  61313114 ns/op	  68.56 MB/s	         0 baseB/op	         0 calls/op	61758588 B/op	    1005 allocs/op
+PASS

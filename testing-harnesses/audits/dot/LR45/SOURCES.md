@@ -1,10 +1,11 @@
 # LR45 full-text research notes
 
-Two query rounds covered base-read amplification and fragmented restore in
+Four query rounds covered base-read amplification and fragmented restore in
 deduplication, exact LCE on repetitive data, disk/page locality, and recent
 suffixient-index construction. Read the linked full bodies, not only abstracts.
-PDFs were opened in the cloud browser; text treatment used the same public
-primary URLs and the page counts and hashes in [the receipts](raw/pdf-receipts.txt).
+The five main PDFs were opened in the cloud browser; three follow-on texts
+were read from official public PDFs after web discovery. Extraction paths used
+the primary URLs; [the receipts](raw/pdf-receipts.txt) keep page counts and hashes.
 We do not redistribute the papers. Exact geometric score bounds and small
 cache experiments below are ZeroS3 adaptations, not reproductions of reported
 paper speedups.
@@ -21,6 +22,9 @@ paper speedups.
 | [Cross-Backup First (Oct 2026)](https://www.mdpi.com/2079-9292/15/20/4712) | Distinguishes intra- and cross-backup candidate quality. Section 4 measures compression and backup throughput over versioned histories; it does not establish serving gains. Supports maintaining authentic revision holdouts and reporting candidate reordering separately from exact same-wire optimization. |
 | [LoopDelta extended study (Nov 2025)](https://ranger.uta.edu/~jiang/publication/Journals/2025/ACM-ToS%28LoopDelta%29.pdf) | Sections 4.3 and 6.2.3 distinguish anticipated restore-cache hits from adding base dependencies. Table 3 shows no broad boost without rewriting except the WEB case. Separate a cache-policy result from pruning proven-losing candidate reads, and measure without cache wins too. |
 | [ParaSync (FAST 2026)](https://www.usenix.org/system/files/fast26-zhang-zhihao-parasync.pdf) | Sections 3 and 5 separate pipeline parallelism, checksums and resource overhead. Borrow worker/operation partition ablations, not distributed speedup numbers. This unit's verification and same-output constraints are stronger than checking equivalent network bytes. |
+| [SkySync (FAST 2026)](https://www.usenix.org/system/files/fast26-zhang-zhihao.pdf) | Sections 3.2–3.4 reuse existing storage checksums and explicitly negotiate boundary compatibility. We reuse exact signed-off chunk descriptors, not combined CRCs, and test page-spanning structural equality separately from same-chunk reuse. The paper optimizes sync CPU; our outcome is logical encoder I/O. |
+| [Kucherov and Nekrich, Real-Time String Indexing (Nov 10, 2026)](https://arxiv.org/pdf/2611.13950) | Theorem 1 gives high-probability constant update time with linear words, and output-sensitive exact matches in a word-RAM model. Its dynamic dictionaries do not supply the bounded-space/random-page cost needed here; do not replace the windowed branch from this result. |
+| [Shibata and Bannai, Smallest SESs and BMSs (Nov 12, 2026)](https://arxiv.org/pdf/2611.16164) | The exact and approximation algorithms price minimal combinatorial representations, not cold authenticated reads. The exponential regimes are useful for tiny lower-bound oracles only. Our local run merges preserve existing record bytes rather than claiming better global compression. |
 
 **First test:** a candidate's best possible forward and backward spans are
 limited by file/object bounds, target/frame bounds and the known penalty. With

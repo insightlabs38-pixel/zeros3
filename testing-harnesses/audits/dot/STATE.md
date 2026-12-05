@@ -1,5 +1,5 @@
 # ZeroS3 Dot research state
 
-- LR45 ACTIVE, owner 99390288f88f4cf7f90e7122ea3c5e, heartbeat 2026-12-05T18:14:08Z, lease through 2026-12-05T18:59:08Z.
-- Closed DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43 is the pin. DF40 remains active.
-- Ten full texts and exact 28-case native tier published. Strict score bounds reduce full-window duplicate I/O but not sparse-edit base amplification. Next qualify exact content-identity/page reuse with separate preprocessing and proof costs.
+- LR45 closed EFFECTIVE on the repeated-base target, 2026-12-05T18:19:13Z, with negative authentic holdouts. Thirteen full primary texts, same-record bound, and manifest-certified cross-chunk page reuse validated; prototypes only, no wire or production caller changes.
+- Engine remains closed DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43; DF40 remains active. Only audit/dot is modified.
+- Next MA74 contiguous source line 105114, ZN7 and successor container internals. Reconcile from current latest closed revision; see LR45/NEXT.md. No lease claimed.

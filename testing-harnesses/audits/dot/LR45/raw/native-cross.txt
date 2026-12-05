@@ -1,0 +1,11 @@
+=== RUN   TestLR45ActualStoreCASAliases
+=== RUN   TestLR45ActualStoreCASAliases/page16384
+    ma73_test.go:22: {"alias_pages":0,"alias_rows":0,"enabled":false,"input_B":148783104,"input_calls":9081,"kind":"store-cas","man_chunks":552,"page_size":16384,"record_B":8819,"record_sha":"40eeedc78e024b6c885004474d97e170f636f16cecd2ebeaa44ca762835a7f8b"}
+    ma73_test.go:22: {"alias_pages":1850,"alias_rows":6,"enabled":true,"input_B":40140800,"input_calls":2450,"kind":"store-cas","man_chunks":552,"page_size":16384,"record_B":8819,"record_sha":"40eeedc78e024b6c885004474d97e170f636f16cecd2ebeaa44ca762835a7f8b"}
+=== RUN   TestLR45ActualStoreCASAliases/page65536
+    ma73_test.go:22: {"alias_pages":0,"alias_rows":0,"enabled":false,"input_B":160235520,"input_calls":2445,"kind":"store-cas","man_chunks":552,"page_size":65536,"record_B":8819,"record_sha":"40eeedc78e024b6c885004474d97e170f636f16cecd2ebeaa44ca762835a7f8b"}
+    ma73_test.go:22: {"alias_pages":461,"alias_rows":6,"enabled":true,"input_B":36634624,"input_calls":559,"kind":"store-cas","man_chunks":552,"page_size":65536,"record_B":8819,"record_sha":"40eeedc78e024b6c885004474d97e170f636f16cecd2ebeaa44ca762835a7f8b"}
+--- PASS: TestLR45ActualStoreCASAliases (2.93s)
+    --- PASS: TestLR45ActualStoreCASAliases/page16384 (2.02s)
+    --- PASS: TestLR45ActualStoreCASAliases/page65536 (0.56s)
+PASS

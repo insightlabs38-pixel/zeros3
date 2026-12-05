@@ -445,3 +445,6 @@ The planner models child source geometry proportional to output plus restart hal
 
 ### MA73-IDEA-01: Bound redundant COPY matching without weakening byte verification
 A 35.66 MB repetitive real-file input consumed 160.24 MB beyond the index to encode exactly the same ZW3 record under both variants. Compare page-level prefix reuse and exact winning-score bounds against edited and relocated holdouts. Preserve match ordering and final frame proof; do not extrapolate from repeated synthetic offsets.
+
+### LR45-IDEA-01: Admit manifest-certified base-page aliasing only where the duplicate map justifies it
+Cross-chunk identity cut the native repeated base from about 160 MB to 37 MB of logical reads without changing the record; authentic release and code inputs got none. Establish proven CDC provenance, coverage and bounded preparation before integration, and measure physical pack work separately.

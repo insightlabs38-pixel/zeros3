@@ -1,0 +1,171 @@
+=== RUN   TestLR45AuthAliases
+=== RUN   TestLR45AuthAliases/amplified/fixed=1048576/w=1/page=64/loc=0
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"amplified/fixed=1048576/w=1/page=64/loc=0","encode_ns":65386167,"input_B":160235520,"input_calls":2445,"prep_ns":0,"record_B":8819,"record_sha":"40eeedc78e024b6c885004474d97e170f636f16cecd2ebeaa44ca762835a7f8b","refs":35}
+    ma73_test.go:22: {"alias":true,"alias_pages":464,"alias_rows":29,"cell":"amplified/fixed=1048576/w=1/page=64/loc=0","encode_ns":67779227,"input_B":35717120,"input_calls":545,"prep_ns":10025,"record_B":8819,"record_sha":"40eeedc78e024b6c885004474d97e170f636f16cecd2ebeaa44ca762835a7f8b","refs":35}
+=== RUN   TestLR45AuthAliases/amplified/fixed=1048576/w=1/page=64/loc=16
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"amplified/fixed=1048576/w=1/page=64/loc=16","encode_ns":38111911,"input_B":53411840,"input_calls":815,"prep_ns":0,"record_B":8819,"record_sha":"40eeedc78e024b6c885004474d97e170f636f16cecd2ebeaa44ca762835a7f8b","refs":35}
+    ma73_test.go:22: {"alias":true,"alias_pages":464,"alias_rows":29,"cell":"amplified/fixed=1048576/w=1/page=64/loc=16","encode_ns":42152466,"input_B":35717120,"input_calls":545,"prep_ns":9044,"record_B":8819,"record_sha":"40eeedc78e024b6c885004474d97e170f636f16cecd2ebeaa44ca762835a7f8b","refs":35}
+=== RUN   TestLR45AuthAliases/amplified/fixed=1048576/w=2/page=16/loc=16
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"amplified/fixed=1048576/w=2/page=16/loc=16","encode_ns":32890247,"input_B":52609024,"input_calls":3211,"prep_ns":0,"record_B":8819,"record_sha":"40eeedc78e024b6c885004474d97e170f636f16cecd2ebeaa44ca762835a7f8b","refs":35}
+    ma73_test.go:22: {"alias":true,"alias_pages":1856,"alias_rows":29,"cell":"amplified/fixed=1048576/w=2/page=16/loc=16","encode_ns":42215671,"input_B":39337984,"input_calls":2401,"prep_ns":9855,"record_B":8819,"record_sha":"40eeedc78e024b6c885004474d97e170f636f16cecd2ebeaa44ca762835a7f8b","refs":35}
+=== RUN   TestLR45AuthAliases/amplified/fixed=0/w=1/page=64/loc=0
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"amplified/fixed=0/w=1/page=64/loc=0","encode_ns":70817513,"input_B":160235520,"input_calls":2445,"prep_ns":0,"record_B":8819,"record_sha":"40eeedc78e024b6c885004474d97e170f636f16cecd2ebeaa44ca762835a7f8b","refs":552}
+    ma73_test.go:22: {"alias":true,"alias_pages":96,"alias_rows":84,"cell":"amplified/fixed=0/w=1/page=64/loc=0","encode_ns":71405985,"input_B":136380416,"input_calls":2081,"prep_ns":309637,"record_B":8819,"record_sha":"40eeedc78e024b6c885004474d97e170f636f16cecd2ebeaa44ca762835a7f8b","refs":552}
+=== RUN   TestLR45AuthAliases/amplified/fixed=0/w=1/page=64/loc=16
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"amplified/fixed=0/w=1/page=64/loc=16","encode_ns":38342950,"input_B":53411840,"input_calls":815,"prep_ns":0,"record_B":8819,"record_sha":"40eeedc78e024b6c885004474d97e170f636f16cecd2ebeaa44ca762835a7f8b","refs":552}
+    ma73_test.go:22: {"alias":true,"alias_pages":96,"alias_rows":84,"cell":"amplified/fixed=0/w=1/page=64/loc=16","encode_ns":39701901,"input_B":49741824,"input_calls":759,"prep_ns":32128,"record_B":8819,"record_sha":"40eeedc78e024b6c885004474d97e170f636f16cecd2ebeaa44ca762835a7f8b","refs":552}
+=== RUN   TestLR45AuthAliases/amplified/fixed=0/w=2/page=16/loc=16
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"amplified/fixed=0/w=2/page=16/loc=16","encode_ns":40707567,"input_B":52592640,"input_calls":3210,"prep_ns":0,"record_B":8819,"record_sha":"40eeedc78e024b6c885004474d97e170f636f16cecd2ebeaa44ca762835a7f8b","refs":552}
+    ma73_test.go:22: {"alias":true,"alias_pages":1382,"alias_rows":410,"cell":"amplified/fixed=0/w=2/page=16/loc=16","encode_ns":37007247,"input_B":42516480,"input_calls":2595,"prep_ns":80702,"record_B":8819,"record_sha":"40eeedc78e024b6c885004474d97e170f636f16cecd2ebeaa44ca762835a7f8b","refs":552}
+=== RUN   TestLR45AuthAliases/perfect/fixed=1048576/w=1/page=64/loc=0
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"perfect/fixed=1048576/w=1/page=64/loc=0","encode_ns":36840050,"input_B":35717120,"input_calls":545,"prep_ns":0,"record_B":5065,"record_sha":"9a480175b0796d4388b06637d299f449fb2caea3b2849d108bc4af3a42aa2e09","refs":35}
+    ma73_test.go:22: {"alias":true,"alias_pages":464,"alias_rows":29,"cell":"perfect/fixed=1048576/w=1/page=64/loc=0","encode_ns":33323982,"input_B":35717120,"input_calls":545,"prep_ns":10165,"record_B":5065,"record_sha":"9a480175b0796d4388b06637d299f449fb2caea3b2849d108bc4af3a42aa2e09","refs":35}
+=== RUN   TestLR45AuthAliases/perfect/fixed=1048576/w=1/page=64/loc=16
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"perfect/fixed=1048576/w=1/page=64/loc=16","encode_ns":38516813,"input_B":35717120,"input_calls":545,"prep_ns":0,"record_B":5065,"record_sha":"9a480175b0796d4388b06637d299f449fb2caea3b2849d108bc4af3a42aa2e09","refs":35}
+    ma73_test.go:22: {"alias":true,"alias_pages":464,"alias_rows":29,"cell":"perfect/fixed=1048576/w=1/page=64/loc=16","encode_ns":35489567,"input_B":35717120,"input_calls":545,"prep_ns":10776,"record_B":5065,"record_sha":"9a480175b0796d4388b06637d299f449fb2caea3b2849d108bc4af3a42aa2e09","refs":35}
+=== RUN   TestLR45AuthAliases/perfect/fixed=1048576/w=2/page=16/loc=16
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"perfect/fixed=1048576/w=2/page=16/loc=16","encode_ns":184100864,"input_B":36208640,"input_calls":2210,"prep_ns":0,"record_B":5065,"record_sha":"9a480175b0796d4388b06637d299f449fb2caea3b2849d108bc4af3a42aa2e09","refs":35}
+    ma73_test.go:22: {"alias":true,"alias_pages":1856,"alias_rows":29,"cell":"perfect/fixed=1048576/w=2/page=16/loc=16","encode_ns":86121040,"input_B":36208640,"input_calls":2210,"prep_ns":12679,"record_B":5065,"record_sha":"9a480175b0796d4388b06637d299f449fb2caea3b2849d108bc4af3a42aa2e09","refs":35}
+=== RUN   TestLR45AuthAliases/perfect/fixed=0/w=1/page=64/loc=0
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"perfect/fixed=0/w=1/page=64/loc=0","encode_ns":43027476,"input_B":35717120,"input_calls":545,"prep_ns":0,"record_B":5065,"record_sha":"9a480175b0796d4388b06637d299f449fb2caea3b2849d108bc4af3a42aa2e09","refs":552}
+    ma73_test.go:22: {"alias":true,"alias_pages":96,"alias_rows":84,"cell":"perfect/fixed=0/w=1/page=64/loc=0","encode_ns":34793374,"input_B":35717120,"input_calls":545,"prep_ns":26039,"record_B":5065,"record_sha":"9a480175b0796d4388b06637d299f449fb2caea3b2849d108bc4af3a42aa2e09","refs":552}
+=== RUN   TestLR45AuthAliases/perfect/fixed=0/w=1/page=64/loc=16
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"perfect/fixed=0/w=1/page=64/loc=16","encode_ns":33428428,"input_B":35717120,"input_calls":545,"prep_ns":0,"record_B":5065,"record_sha":"9a480175b0796d4388b06637d299f449fb2caea3b2849d108bc4af3a42aa2e09","refs":552}
+    ma73_test.go:22: {"alias":true,"alias_pages":96,"alias_rows":84,"cell":"perfect/fixed=0/w=1/page=64/loc=16","encode_ns":35155690,"input_B":35717120,"input_calls":545,"prep_ns":34352,"record_B":5065,"record_sha":"9a480175b0796d4388b06637d299f449fb2caea3b2849d108bc4af3a42aa2e09","refs":552}
+=== RUN   TestLR45AuthAliases/perfect/fixed=0/w=2/page=16/loc=16
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"perfect/fixed=0/w=2/page=16/loc=16","encode_ns":33114090,"input_B":36225024,"input_calls":2211,"prep_ns":0,"record_B":5065,"record_sha":"9a480175b0796d4388b06637d299f449fb2caea3b2849d108bc4af3a42aa2e09","refs":552}
+    ma73_test.go:22: {"alias":true,"alias_pages":1382,"alias_rows":410,"cell":"perfect/fixed=0/w=2/page=16/loc=16","encode_ns":30812450,"input_B":36225024,"input_calls":2211,"prep_ns":56676,"record_B":5065,"record_sha":"9a480175b0796d4388b06637d299f449fb2caea3b2849d108bc4af3a42aa2e09","refs":552}
+=== RUN   TestLR45AuthAliases/random-sparse/fixed=1048576/w=1/page=64/loc=0
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"random-sparse/fixed=1048576/w=1/page=64/loc=0","encode_ns":5315847,"input_B":4203455,"input_calls":65,"prep_ns":0,"record_B":1181,"record_sha":"616ce5f3533d7fddd739c87e4879c099b0fc9cd04f2bff48e6d9a083eacd875c","refs":5}
+    ma73_test.go:22: {"alias":true,"alias_pages":0,"alias_rows":0,"cell":"random-sparse/fixed=1048576/w=1/page=64/loc=0","encode_ns":5290098,"input_B":4203455,"input_calls":65,"prep_ns":3675,"record_B":1181,"record_sha":"616ce5f3533d7fddd739c87e4879c099b0fc9cd04f2bff48e6d9a083eacd875c","refs":5}
+=== RUN   TestLR45AuthAliases/random-sparse/fixed=1048576/w=1/page=64/loc=16
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"random-sparse/fixed=1048576/w=1/page=64/loc=16","encode_ns":5600697,"input_B":4203455,"input_calls":65,"prep_ns":0,"record_B":1181,"record_sha":"616ce5f3533d7fddd739c87e4879c099b0fc9cd04f2bff48e6d9a083eacd875c","refs":5}
+    ma73_test.go:22: {"alias":true,"alias_pages":0,"alias_rows":0,"cell":"random-sparse/fixed=1048576/w=1/page=64/loc=16","encode_ns":6688627,"input_B":4203455,"input_calls":65,"prep_ns":4126,"record_B":1181,"record_sha":"616ce5f3533d7fddd739c87e4879c099b0fc9cd04f2bff48e6d9a083eacd875c","refs":5}
+=== RUN   TestLR45AuthAliases/random-sparse/fixed=1048576/w=2/page=16/loc=16
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"random-sparse/fixed=1048576/w=2/page=16/loc=16","encode_ns":4500197,"input_B":4826047,"input_calls":295,"prep_ns":0,"record_B":1181,"record_sha":"616ce5f3533d7fddd739c87e4879c099b0fc9cd04f2bff48e6d9a083eacd875c","refs":5}
+    ma73_test.go:22: {"alias":true,"alias_pages":0,"alias_rows":0,"cell":"random-sparse/fixed=1048576/w=2/page=16/loc=16","encode_ns":4353155,"input_B":4826047,"input_calls":295,"prep_ns":3075,"record_B":1181,"record_sha":"616ce5f3533d7fddd739c87e4879c099b0fc9cd04f2bff48e6d9a083eacd875c","refs":5}
+=== RUN   TestLR45AuthAliases/random-sparse/fixed=0/w=1/page=64/loc=0
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"random-sparse/fixed=0/w=1/page=64/loc=0","encode_ns":5750573,"input_B":4203455,"input_calls":65,"prep_ns":0,"record_B":1181,"record_sha":"616ce5f3533d7fddd739c87e4879c099b0fc9cd04f2bff48e6d9a083eacd875c","refs":61}
+    ma73_test.go:22: {"alias":true,"alias_pages":0,"alias_rows":0,"cell":"random-sparse/fixed=0/w=1/page=64/loc=0","encode_ns":5554597,"input_B":4203455,"input_calls":65,"prep_ns":5008,"record_B":1181,"record_sha":"616ce5f3533d7fddd739c87e4879c099b0fc9cd04f2bff48e6d9a083eacd875c","refs":61}
+=== RUN   TestLR45AuthAliases/random-sparse/fixed=0/w=1/page=64/loc=16
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"random-sparse/fixed=0/w=1/page=64/loc=16","encode_ns":5583480,"input_B":4203455,"input_calls":65,"prep_ns":0,"record_B":1181,"record_sha":"616ce5f3533d7fddd739c87e4879c099b0fc9cd04f2bff48e6d9a083eacd875c","refs":61}
+    ma73_test.go:22: {"alias":true,"alias_pages":0,"alias_rows":0,"cell":"random-sparse/fixed=0/w=1/page=64/loc=16","encode_ns":7054109,"input_B":4203455,"input_calls":65,"prep_ns":5378,"record_B":1181,"record_sha":"616ce5f3533d7fddd739c87e4879c099b0fc9cd04f2bff48e6d9a083eacd875c","refs":61}
+=== RUN   TestLR45AuthAliases/random-sparse/fixed=0/w=2/page=16/loc=16
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"random-sparse/fixed=0/w=2/page=16/loc=16","encode_ns":4438773,"input_B":4826047,"input_calls":295,"prep_ns":0,"record_B":1181,"record_sha":"616ce5f3533d7fddd739c87e4879c099b0fc9cd04f2bff48e6d9a083eacd875c","refs":61}
+    ma73_test.go:22: {"alias":true,"alias_pages":0,"alias_rows":0,"cell":"random-sparse/fixed=0/w=2/page=16/loc=16","encode_ns":5429208,"input_B":4826047,"input_calls":295,"prep_ns":12859,"record_B":1181,"record_sha":"616ce5f3533d7fddd739c87e4879c099b0fc9cd04f2bff48e6d9a083eacd875c","refs":61}
+=== RUN   TestLR45AuthAliases/gofmt/fixed=1048576/w=1/page=64/loc=0
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"gofmt/fixed=1048576/w=1/page=64/loc=0","encode_ns":5015984,"input_B":3144728,"input_calls":48,"prep_ns":0,"record_B":823,"record_sha":"75a9b4821c042a88fbb2ff278ce4ed0bea2f63920c15ebb0531fd3547b6918e5","refs":3}
+    ma73_test.go:22: {"alias":true,"alias_pages":0,"alias_rows":0,"cell":"gofmt/fixed=1048576/w=1/page=64/loc=0","encode_ns":4176889,"input_B":3144728,"input_calls":48,"prep_ns":3826,"record_B":823,"record_sha":"75a9b4821c042a88fbb2ff278ce4ed0bea2f63920c15ebb0531fd3547b6918e5","refs":3}
+=== RUN   TestLR45AuthAliases/gofmt/fixed=1048576/w=1/page=64/loc=16
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"gofmt/fixed=1048576/w=1/page=64/loc=16","encode_ns":4274938,"input_B":3144728,"input_calls":48,"prep_ns":0,"record_B":823,"record_sha":"75a9b4821c042a88fbb2ff278ce4ed0bea2f63920c15ebb0531fd3547b6918e5","refs":3}
+    ma73_test.go:22: {"alias":true,"alias_pages":0,"alias_rows":0,"cell":"gofmt/fixed=1048576/w=1/page=64/loc=16","encode_ns":4444543,"input_B":3144728,"input_calls":48,"prep_ns":2324,"record_B":823,"record_sha":"75a9b4821c042a88fbb2ff278ce4ed0bea2f63920c15ebb0531fd3547b6918e5","refs":3}
+=== RUN   TestLR45AuthAliases/gofmt/fixed=1048576/w=2/page=16/loc=16
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"gofmt/fixed=1048576/w=2/page=16/loc=16","encode_ns":5216077,"input_B":3554328,"input_calls":217,"prep_ns":0,"record_B":823,"record_sha":"75a9b4821c042a88fbb2ff278ce4ed0bea2f63920c15ebb0531fd3547b6918e5","refs":3}
+    ma73_test.go:22: {"alias":true,"alias_pages":0,"alias_rows":0,"cell":"gofmt/fixed=1048576/w=2/page=16/loc=16","encode_ns":3281238,"input_B":3554328,"input_calls":217,"prep_ns":2093,"record_B":823,"record_sha":"75a9b4821c042a88fbb2ff278ce4ed0bea2f63920c15ebb0531fd3547b6918e5","refs":3}
+=== RUN   TestLR45AuthAliases/gofmt/fixed=0/w=1/page=64/loc=0
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"gofmt/fixed=0/w=1/page=64/loc=0","encode_ns":5646175,"input_B":3144728,"input_calls":48,"prep_ns":0,"record_B":823,"record_sha":"75a9b4821c042a88fbb2ff278ce4ed0bea2f63920c15ebb0531fd3547b6918e5","refs":37}
+    ma73_test.go:22: {"alias":true,"alias_pages":0,"alias_rows":0,"cell":"gofmt/fixed=0/w=1/page=64/loc=0","encode_ns":5211900,"input_B":3144728,"input_calls":48,"prep_ns":3816,"record_B":823,"record_sha":"75a9b4821c042a88fbb2ff278ce4ed0bea2f63920c15ebb0531fd3547b6918e5","refs":37}
+=== RUN   TestLR45AuthAliases/gofmt/fixed=0/w=1/page=64/loc=16
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"gofmt/fixed=0/w=1/page=64/loc=16","encode_ns":4044990,"input_B":3144728,"input_calls":48,"prep_ns":0,"record_B":823,"record_sha":"75a9b4821c042a88fbb2ff278ce4ed0bea2f63920c15ebb0531fd3547b6918e5","refs":37}
+    ma73_test.go:22: {"alias":true,"alias_pages":0,"alias_rows":0,"cell":"gofmt/fixed=0/w=1/page=64/loc=16","encode_ns":5042414,"input_B":3144728,"input_calls":48,"prep_ns":4316,"record_B":823,"record_sha":"75a9b4821c042a88fbb2ff278ce4ed0bea2f63920c15ebb0531fd3547b6918e5","refs":37}
+=== RUN   TestLR45AuthAliases/gofmt/fixed=0/w=2/page=16/loc=16
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"gofmt/fixed=0/w=2/page=16/loc=16","encode_ns":3459217,"input_B":3554328,"input_calls":217,"prep_ns":0,"record_B":823,"record_sha":"75a9b4821c042a88fbb2ff278ce4ed0bea2f63920c15ebb0531fd3547b6918e5","refs":37}
+    ma73_test.go:22: {"alias":true,"alias_pages":0,"alias_rows":0,"cell":"gofmt/fixed=0/w=2/page=16/loc=16","encode_ns":3336382,"input_B":3554328,"input_calls":217,"prep_ns":7691,"record_B":823,"record_sha":"75a9b4821c042a88fbb2ff278ce4ed0bea2f63920c15ebb0531fd3547b6918e5","refs":37}
+=== RUN   TestLR45AuthAliases/source/fixed=1048576/w=1/page=64/loc=0
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"source/fixed=1048576/w=1/page=64/loc=0","encode_ns":5508889,"input_B":5186121,"input_calls":80,"prep_ns":0,"record_B":1170,"record_sha":"e0b8b5770d6c8b611d1f929049365af5088e889b979a3d8e303a242692acadaf","refs":5}
+    ma73_test.go:22: {"alias":true,"alias_pages":0,"alias_rows":0,"cell":"source/fixed=1048576/w=1/page=64/loc=0","encode_ns":5682560,"input_B":5186121,"input_calls":80,"prep_ns":2594,"record_B":1170,"record_sha":"e0b8b5770d6c8b611d1f929049365af5088e889b979a3d8e303a242692acadaf","refs":5}
+=== RUN   TestLR45AuthAliases/source/fixed=1048576/w=1/page=64/loc=16
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"source/fixed=1048576/w=1/page=64/loc=16","encode_ns":5727667,"input_B":4792905,"input_calls":74,"prep_ns":0,"record_B":1160,"record_sha":"26c7dd910eb4b0fdf33aaa0a28c4e96c0fa0529d20c8ac8f3c854e88721772a5","refs":5}
+    ma73_test.go:22: {"alias":true,"alias_pages":0,"alias_rows":0,"cell":"source/fixed=1048576/w=1/page=64/loc=16","encode_ns":6044947,"input_B":4792905,"input_calls":74,"prep_ns":3745,"record_B":1160,"record_sha":"26c7dd910eb4b0fdf33aaa0a28c4e96c0fa0529d20c8ac8f3c854e88721772a5","refs":5}
+=== RUN   TestLR45AuthAliases/source/fixed=1048576/w=2/page=16/loc=16
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"source/fixed=1048576/w=2/page=16/loc=16","encode_ns":4772958,"input_B":5055049,"input_calls":309,"prep_ns":0,"record_B":1160,"record_sha":"26c7dd910eb4b0fdf33aaa0a28c4e96c0fa0529d20c8ac8f3c854e88721772a5","refs":5}
+    ma73_test.go:22: {"alias":true,"alias_pages":0,"alias_rows":0,"cell":"source/fixed=1048576/w=2/page=16/loc=16","encode_ns":4737474,"input_B":5055049,"input_calls":309,"prep_ns":2304,"record_B":1160,"record_sha":"26c7dd910eb4b0fdf33aaa0a28c4e96c0fa0529d20c8ac8f3c854e88721772a5","refs":5}
+=== RUN   TestLR45AuthAliases/source/fixed=0/w=1/page=64/loc=0
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"source/fixed=0/w=1/page=64/loc=0","encode_ns":5439734,"input_B":5186121,"input_calls":80,"prep_ns":0,"record_B":1170,"record_sha":"e0b8b5770d6c8b611d1f929049365af5088e889b979a3d8e303a242692acadaf","refs":50}
+    ma73_test.go:22: {"alias":true,"alias_pages":0,"alias_rows":0,"cell":"source/fixed=0/w=1/page=64/loc=0","encode_ns":5521167,"input_B":5186121,"input_calls":80,"prep_ns":7561,"record_B":1170,"record_sha":"e0b8b5770d6c8b611d1f929049365af5088e889b979a3d8e303a242692acadaf","refs":50}
+=== RUN   TestLR45AuthAliases/source/fixed=0/w=1/page=64/loc=16
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"source/fixed=0/w=1/page=64/loc=16","encode_ns":5586595,"input_B":4792905,"input_calls":74,"prep_ns":0,"record_B":1160,"record_sha":"26c7dd910eb4b0fdf33aaa0a28c4e96c0fa0529d20c8ac8f3c854e88721772a5","refs":50}
+    ma73_test.go:22: {"alias":true,"alias_pages":0,"alias_rows":0,"cell":"source/fixed=0/w=1/page=64/loc=16","encode_ns":5564032,"input_B":4792905,"input_calls":74,"prep_ns":5889,"record_B":1160,"record_sha":"26c7dd910eb4b0fdf33aaa0a28c4e96c0fa0529d20c8ac8f3c854e88721772a5","refs":50}
+=== RUN   TestLR45AuthAliases/source/fixed=0/w=2/page=16/loc=16
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"source/fixed=0/w=2/page=16/loc=16","encode_ns":4744415,"input_B":5055049,"input_calls":309,"prep_ns":0,"record_B":1160,"record_sha":"26c7dd910eb4b0fdf33aaa0a28c4e96c0fa0529d20c8ac8f3c854e88721772a5","refs":50}
+    ma73_test.go:22: {"alias":true,"alias_pages":0,"alias_rows":0,"cell":"source/fixed=0/w=2/page=16/loc=16","encode_ns":5409738,"input_B":5055049,"input_calls":309,"prep_ns":10185,"record_B":1160,"record_sha":"26c7dd910eb4b0fdf33aaa0a28c4e96c0fa0529d20c8ac8f3c854e88721772a5","refs":50}
+=== RUN   TestLR45AuthAliases/tar/fixed=1048576/w=1/page=64/loc=0
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"tar/fixed=1048576/w=1/page=64/loc=0","encode_ns":11656670,"input_B":13794816,"input_calls":211,"prep_ns":0,"record_B":3066,"record_sha":"9919a9a0d4570eeabb47ee4dcaf7090978a9a901a5684b4a28371636bde83222","refs":8}
+    ma73_test.go:22: {"alias":true,"alias_pages":0,"alias_rows":0,"cell":"tar/fixed=1048576/w=1/page=64/loc=0","encode_ns":13024463,"input_B":13794816,"input_calls":211,"prep_ns":3536,"record_B":3066,"record_sha":"9919a9a0d4570eeabb47ee4dcaf7090978a9a901a5684b4a28371636bde83222","refs":8}
+=== RUN   TestLR45AuthAliases/tar/fixed=1048576/w=1/page=64/loc=16
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"tar/fixed=1048576/w=1/page=64/loc=16","encode_ns":32820243,"input_B":11107840,"input_calls":170,"prep_ns":0,"record_B":2544,"record_sha":"f2fee446d9b54401581181fbf027bfaf97804243d2346d70222f988dfa179e7e","refs":8}
+    ma73_test.go:22: {"alias":true,"alias_pages":0,"alias_rows":0,"cell":"tar/fixed=1048576/w=1/page=64/loc=16","encode_ns":19774657,"input_B":11107840,"input_calls":170,"prep_ns":4367,"record_B":2544,"record_sha":"f2fee446d9b54401581181fbf027bfaf97804243d2346d70222f988dfa179e7e","refs":8}
+=== RUN   TestLR45AuthAliases/tar/fixed=1048576/w=2/page=16/loc=16
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"tar/fixed=1048576/w=2/page=16/loc=16","encode_ns":40522853,"input_B":10124800,"input_calls":618,"prep_ns":0,"record_B":2544,"record_sha":"f2fee446d9b54401581181fbf027bfaf97804243d2346d70222f988dfa179e7e","refs":8}
+    ma73_test.go:22: {"alias":true,"alias_pages":0,"alias_rows":0,"cell":"tar/fixed=1048576/w=2/page=16/loc=16","encode_ns":16971104,"input_B":10108416,"input_calls":617,"prep_ns":5859,"record_B":2544,"record_sha":"f2fee446d9b54401581181fbf027bfaf97804243d2346d70222f988dfa179e7e","refs":8}
+=== RUN   TestLR45AuthAliases/tar/fixed=0/w=1/page=64/loc=0
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"tar/fixed=0/w=1/page=64/loc=0","encode_ns":33027986,"input_B":13794816,"input_calls":211,"prep_ns":0,"record_B":3066,"record_sha":"9919a9a0d4570eeabb47ee4dcaf7090978a9a901a5684b4a28371636bde83222","refs":58}
+    ma73_test.go:22: {"alias":true,"alias_pages":0,"alias_rows":0,"cell":"tar/fixed=0/w=1/page=64/loc=0","encode_ns":12955843,"input_B":13794816,"input_calls":211,"prep_ns":11137,"record_B":3066,"record_sha":"9919a9a0d4570eeabb47ee4dcaf7090978a9a901a5684b4a28371636bde83222","refs":58}
+=== RUN   TestLR45AuthAliases/tar/fixed=0/w=1/page=64/loc=16
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"tar/fixed=0/w=1/page=64/loc=16","encode_ns":9694517,"input_B":11107840,"input_calls":170,"prep_ns":0,"record_B":2544,"record_sha":"f2fee446d9b54401581181fbf027bfaf97804243d2346d70222f988dfa179e7e","refs":58}
+    ma73_test.go:22: {"alias":true,"alias_pages":0,"alias_rows":0,"cell":"tar/fixed=0/w=1/page=64/loc=16","encode_ns":11955475,"input_B":11107840,"input_calls":170,"prep_ns":11116,"record_B":2544,"record_sha":"f2fee446d9b54401581181fbf027bfaf97804243d2346d70222f988dfa179e7e","refs":58}
+=== RUN   TestLR45AuthAliases/tar/fixed=0/w=2/page=16/loc=16
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"tar/fixed=0/w=2/page=16/loc=16","encode_ns":7139116,"input_B":10124800,"input_calls":618,"prep_ns":0,"record_B":2544,"record_sha":"f2fee446d9b54401581181fbf027bfaf97804243d2346d70222f988dfa179e7e","refs":58}
+    ma73_test.go:22: {"alias":true,"alias_pages":0,"alias_rows":0,"cell":"tar/fixed=0/w=2/page=16/loc=16","encode_ns":7259287,"input_B":10108416,"input_calls":617,"prep_ns":12609,"record_B":2544,"record_sha":"f2fee446d9b54401581181fbf027bfaf97804243d2346d70222f988dfa179e7e","refs":58}
+=== RUN   TestLR45AuthAliases/lua-versions/fixed=1048576/w=1/page=64/loc=0
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"lua-versions/fixed=1048576/w=1/page=64/loc=0","encode_ns":6607044,"input_B":1372160,"input_calls":21,"prep_ns":0,"record_B":21513,"record_sha":"0ef81d8ec390bd1d8659aa19c268f6177c2498d0fa578572ef9d30493b2e1bb5","refs":2}
+    ma73_test.go:22: {"alias":true,"alias_pages":0,"alias_rows":0,"cell":"lua-versions/fixed=1048576/w=1/page=64/loc=0","encode_ns":7346845,"input_B":1372160,"input_calls":21,"prep_ns":2745,"record_B":21513,"record_sha":"0ef81d8ec390bd1d8659aa19c268f6177c2498d0fa578572ef9d30493b2e1bb5","refs":2}
+=== RUN   TestLR45AuthAliases/lua-versions/fixed=1048576/w=1/page=64/loc=16
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"lua-versions/fixed=1048576/w=1/page=64/loc=16","encode_ns":6840761,"input_B":1372160,"input_calls":21,"prep_ns":0,"record_B":21167,"record_sha":"30a256503b35af5ba6308d4d87678d3634ac41103738c31d0a9f5eea13de61c4","refs":2}
+    ma73_test.go:22: {"alias":true,"alias_pages":0,"alias_rows":0,"cell":"lua-versions/fixed=1048576/w=1/page=64/loc=16","encode_ns":7525785,"input_B":1372160,"input_calls":21,"prep_ns":3004,"record_B":21167,"record_sha":"30a256503b35af5ba6308d4d87678d3634ac41103738c31d0a9f5eea13de61c4","refs":2}
+=== RUN   TestLR45AuthAliases/lua-versions/fixed=1048576/w=2/page=16/loc=16
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"lua-versions/fixed=1048576/w=2/page=16/loc=16","encode_ns":8231970,"input_B":5214208,"input_calls":319,"prep_ns":0,"record_B":21167,"record_sha":"30a256503b35af5ba6308d4d87678d3634ac41103738c31d0a9f5eea13de61c4","refs":2}
+    ma73_test.go:22: {"alias":true,"alias_pages":0,"alias_rows":0,"cell":"lua-versions/fixed=1048576/w=2/page=16/loc=16","encode_ns":7154395,"input_B":5214208,"input_calls":319,"prep_ns":3145,"record_B":21167,"record_sha":"30a256503b35af5ba6308d4d87678d3634ac41103738c31d0a9f5eea13de61c4","refs":2}
+=== RUN   TestLR45AuthAliases/lua-versions/fixed=0/w=1/page=64/loc=0
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"lua-versions/fixed=0/w=1/page=64/loc=0","encode_ns":8160242,"input_B":1372160,"input_calls":21,"prep_ns":0,"record_B":21513,"record_sha":"0ef81d8ec390bd1d8659aa19c268f6177c2498d0fa578572ef9d30493b2e1bb5","refs":22}
+    ma73_test.go:22: {"alias":true,"alias_pages":0,"alias_rows":0,"cell":"lua-versions/fixed=0/w=1/page=64/loc=0","encode_ns":7781134,"input_B":1372160,"input_calls":21,"prep_ns":3074,"record_B":21513,"record_sha":"0ef81d8ec390bd1d8659aa19c268f6177c2498d0fa578572ef9d30493b2e1bb5","refs":22}
+=== RUN   TestLR45AuthAliases/lua-versions/fixed=0/w=1/page=64/loc=16
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"lua-versions/fixed=0/w=1/page=64/loc=16","encode_ns":8412947,"input_B":1372160,"input_calls":21,"prep_ns":0,"record_B":21167,"record_sha":"30a256503b35af5ba6308d4d87678d3634ac41103738c31d0a9f5eea13de61c4","refs":22}
+    ma73_test.go:22: {"alias":true,"alias_pages":0,"alias_rows":0,"cell":"lua-versions/fixed=0/w=1/page=64/loc=16","encode_ns":9018231,"input_B":1372160,"input_calls":21,"prep_ns":3595,"record_B":21167,"record_sha":"30a256503b35af5ba6308d4d87678d3634ac41103738c31d0a9f5eea13de61c4","refs":22}
+=== RUN   TestLR45AuthAliases/lua-versions/fixed=0/w=2/page=16/loc=16
+    ma73_test.go:22: {"alias":false,"alias_pages":0,"alias_rows":0,"cell":"lua-versions/fixed=0/w=2/page=16/loc=16","encode_ns":5858736,"input_B":5214208,"input_calls":319,"prep_ns":0,"record_B":21167,"record_sha":"30a256503b35af5ba6308d4d87678d3634ac41103738c31d0a9f5eea13de61c4","refs":22}
+    ma73_test.go:22: {"alias":true,"alias_pages":0,"alias_rows":0,"cell":"lua-versions/fixed=0/w=2/page=16/loc=16","encode_ns":6612072,"input_B":5214208,"input_calls":319,"prep_ns":6489,"record_B":21167,"record_sha":"30a256503b35af5ba6308d4d87678d3634ac41103738c31d0a9f5eea13de61c4","refs":22}
+--- PASS: TestLR45AuthAliases (8.36s)
+    --- PASS: TestLR45AuthAliases/amplified/fixed=1048576/w=1/page=64/loc=0 (0.42s)
+    --- PASS: TestLR45AuthAliases/amplified/fixed=1048576/w=1/page=64/loc=16 (0.34s)
+    --- PASS: TestLR45AuthAliases/amplified/fixed=1048576/w=2/page=16/loc=16 (0.31s)
+    --- PASS: TestLR45AuthAliases/amplified/fixed=0/w=1/page=64/loc=0 (0.95s)
+    --- PASS: TestLR45AuthAliases/amplified/fixed=0/w=1/page=64/loc=16 (0.34s)
+    --- PASS: TestLR45AuthAliases/amplified/fixed=0/w=2/page=16/loc=16 (0.31s)
+    --- PASS: TestLR45AuthAliases/perfect/fixed=1048576/w=1/page=64/loc=0 (0.37s)
+    --- PASS: TestLR45AuthAliases/perfect/fixed=1048576/w=1/page=64/loc=16 (0.36s)
+    --- PASS: TestLR45AuthAliases/perfect/fixed=1048576/w=2/page=16/loc=16 (0.68s)
+    --- PASS: TestLR45AuthAliases/perfect/fixed=0/w=1/page=64/loc=0 (0.36s)
+    --- PASS: TestLR45AuthAliases/perfect/fixed=0/w=1/page=64/loc=16 (0.31s)
+    --- PASS: TestLR45AuthAliases/perfect/fixed=0/w=2/page=16/loc=16 (0.28s)
+    --- PASS: TestLR45AuthAliases/random-sparse/fixed=1048576/w=1/page=64/loc=0 (0.04s)
+    --- PASS: TestLR45AuthAliases/random-sparse/fixed=1048576/w=1/page=64/loc=16 (0.05s)
+    --- PASS: TestLR45AuthAliases/random-sparse/fixed=1048576/w=2/page=16/loc=16 (0.04s)
+    --- PASS: TestLR45AuthAliases/random-sparse/fixed=0/w=1/page=64/loc=0 (0.05s)
+    --- PASS: TestLR45AuthAliases/random-sparse/fixed=0/w=1/page=64/loc=16 (0.05s)
+    --- PASS: TestLR45AuthAliases/random-sparse/fixed=0/w=2/page=16/loc=16 (0.05s)
+    --- PASS: TestLR45AuthAliases/gofmt/fixed=1048576/w=1/page=64/loc=0 (0.05s)
+    --- PASS: TestLR45AuthAliases/gofmt/fixed=1048576/w=1/page=64/loc=16 (0.04s)
+    --- PASS: TestLR45AuthAliases/gofmt/fixed=1048576/w=2/page=16/loc=16 (0.04s)
+    --- PASS: TestLR45AuthAliases/gofmt/fixed=0/w=1/page=64/loc=0 (0.04s)
+    --- PASS: TestLR45AuthAliases/gofmt/fixed=0/w=1/page=64/loc=16 (0.04s)
+    --- PASS: TestLR45AuthAliases/gofmt/fixed=0/w=2/page=16/loc=16 (0.04s)
+    --- PASS: TestLR45AuthAliases/source/fixed=1048576/w=1/page=64/loc=0 (0.05s)
+    --- PASS: TestLR45AuthAliases/source/fixed=1048576/w=1/page=64/loc=16 (0.05s)
+    --- PASS: TestLR45AuthAliases/source/fixed=1048576/w=2/page=16/loc=16 (0.05s)
+    --- PASS: TestLR45AuthAliases/source/fixed=0/w=1/page=64/loc=0 (0.05s)
+    --- PASS: TestLR45AuthAliases/source/fixed=0/w=1/page=64/loc=16 (0.05s)
+    --- PASS: TestLR45AuthAliases/source/fixed=0/w=2/page=16/loc=16 (0.04s)
+    --- PASS: TestLR45AuthAliases/tar/fixed=1048576/w=1/page=64/loc=0 (0.17s)
+    --- PASS: TestLR45AuthAliases/tar/fixed=1048576/w=1/page=64/loc=16 (0.35s)
+    --- PASS: TestLR45AuthAliases/tar/fixed=1048576/w=2/page=16/loc=16 (0.24s)
+    --- PASS: TestLR45AuthAliases/tar/fixed=0/w=1/page=64/loc=0 (0.53s)
+    --- PASS: TestLR45AuthAliases/tar/fixed=0/w=1/page=64/loc=16 (0.09s)
+    --- PASS: TestLR45AuthAliases/tar/fixed=0/w=2/page=16/loc=16 (0.08s)
+    --- PASS: TestLR45AuthAliases/lua-versions/fixed=1048576/w=1/page=64/loc=0 (0.03s)
+    --- PASS: TestLR45AuthAliases/lua-versions/fixed=1048576/w=1/page=64/loc=16 (0.04s)
+    --- PASS: TestLR45AuthAliases/lua-versions/fixed=1048576/w=2/page=16/loc=16 (0.04s)
+    --- PASS: TestLR45AuthAliases/lua-versions/fixed=0/w=1/page=64/loc=0 (0.04s)
+    --- PASS: TestLR45AuthAliases/lua-versions/fixed=0/w=1/page=64/loc=16 (0.04s)
+    --- PASS: TestLR45AuthAliases/lua-versions/fixed=0/w=2/page=16/loc=16 (0.03s)
+PASS

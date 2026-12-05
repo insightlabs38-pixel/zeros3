@@ -1,0 +1,156 @@
+cell	stock_input_B	bound_input_B	combined_input_B	lru_input_B	record_B	all_same_record
+amplified/w1/page16/loc0/cap8	173064192	173064192	173064192	173064192	8819	1
+amplified/w1/page64/loc16/cap32	53411840	53411840	53411840	53411840	8819	1
+amplified/w2/page16/loc16/cap32	52625408	52625408	52592640	52002816	8819	1
+amplified/w2/page64/loc0/cap8	222691328	222691328	222691328	224002048	8819	1
+perfect/w1/page16/loc0/cap8	144900096	36225024	36225024	144900096	5065	1
+perfect/w1/page64/loc16/cap32	142868480	35717120	35717120	142868480	5065	1
+perfect/w2/page16/loc16/cap32	144900096	36192256	36159488	144900096	5065	1
+perfect/w2/page64/loc0/cap8	151781376	37748736	37617664	151781376	5065	1
+random-sparse/w1/page16/loc0/cap8	5170111	5170111	5170111	5170111	1181	1
+random-sparse/w1/page64/loc16/cap32	4203455	4203455	4203455	4203455	1181	1
+random-sparse/w2/page16/loc16/cap32	4826047	4826047	4826047	4760511	1181	1
+random-sparse/w2/page64/loc0/cap8	8070079	8070079	8070079	8070079	1181	1
+unrelated/w1/page16/loc0/cap8	0	0	0	0	4204127	1
+unrelated/w1/page64/loc16/cap32	0	0	0	0	4204127	1
+unrelated/w2/page16/loc16/cap32	0	0	0	0	4204127	1
+unrelated/w2/page64/loc0/cap8	0	0	0	0	4204127	1
+gofmt/w1/page16/loc0/cap8	3767320	3767320	3767320	3783704	823	1
+gofmt/w1/page64/loc16/cap32	3144728	3144728	3144728	3210264	823	1
+gofmt/w2/page16/loc16/cap32	3554328	3554328	3554328	3505176	823	1
+gofmt/w2/page64/loc0/cap8	5635096	5635096	5635096	5635096	823	1
+source/w1/page16/loc0/cap8	5595721	5595721	5595721	5546569	1170	1
+source/w1/page64/loc16/cap32	4792905	4792905	4792905	4792905	1160	1
+source/w2/page16/loc16/cap32	5055049	5038665	5055049	4973129	1160	1
+source/w2/page64/loc0/cap8	8397385	8397385	8397385	8397385	1170	1
+tar/w1/page16/loc0/cap8	15171072	15171072	15171072	14712320	3066	1
+tar/w1/page64/loc16/cap32	11107840	11107840	11107840	10976768	2544	1
+tar/w2/page16/loc16/cap32	10124800	10124800	10124800	10026496	2544	1
+tar/w2/page64/loc0/cap8	26836480	26967552	26836480	26508800	3066	1
+variant	cell	no_alias_B	alias_B	record_B	same_SHA	runtime_alias_prep_ns	alias_intervals	alias_pages
+alias	amplified/fixed=1048576/w=1/page=64/loc=0	160235520	35717120	8819	1	9104	29	464
+alias	amplified/fixed=1048576/w=1/page=64/loc=16	53411840	35717120	8819	1	15814	29	464
+alias	amplified/fixed=1048576/w=2/page=16/loc=16	52592640	39452672	8819	1	10185	29	1856
+alias	amplified/fixed=0/w=1/page=64/loc=0	160235520	136380416	8819	1	28683	84	96
+alias	amplified/fixed=0/w=1/page=64/loc=16	53411840	49741824	8819	1	68213	84	96
+alias	amplified/fixed=0/w=2/page=16/loc=16	52592640	42844160	8819	1	82344	410	1382
+alias	perfect/fixed=1048576/w=1/page=64/loc=0	142868480	35717120	5065	1	8723	29	464
+alias	perfect/fixed=1048576/w=1/page=64/loc=16	142868480	35717120	5065	1	119651	29	464
+alias	perfect/fixed=1048576/w=2/page=16/loc=16	144900096	143179776	5065	1	197578	29	1856
+alias	perfect/fixed=0/w=1/page=64/loc=0	142868480	128188416	5065	1	79189	84	96
+alias	perfect/fixed=0/w=1/page=64/loc=16	142868480	128188416	5065	1	39730	84	96
+alias	perfect/fixed=0/w=2/page=16/loc=16	144900096	143638528	5065	1	100412	410	1382
+alias	random-sparse/fixed=1048576/w=1/page=64/loc=0	4203455	4203455	1181	1	4527	0	0
+alias	random-sparse/fixed=1048576/w=1/page=64/loc=16	4203455	4203455	1181	1	4097	0	0
+alias	random-sparse/fixed=1048576/w=2/page=16/loc=16	4826047	4826047	1181	1	4397	0	0
+alias	random-sparse/fixed=0/w=1/page=64/loc=0	4203455	4203455	1181	1	6349	0	0
+alias	random-sparse/fixed=0/w=1/page=64/loc=16	4203455	4203455	1181	1	6540	0	0
+alias	random-sparse/fixed=0/w=2/page=16/loc=16	4826047	4826047	1181	1	15483	0	0
+alias	gofmt/fixed=1048576/w=1/page=64/loc=0	3144728	3144728	823	1	4637	0	0
+alias	gofmt/fixed=1048576/w=1/page=64/loc=16	3144728	3144728	823	1	4397	0	0
+alias	gofmt/fixed=1048576/w=2/page=16/loc=16	3554328	3554328	823	1	4206	0	0
+alias	gofmt/fixed=0/w=1/page=64/loc=0	3144728	3144728	823	1	6219	0	0
+alias	gofmt/fixed=0/w=1/page=64/loc=16	3144728	3144728	823	1	7772	0	0
+alias	gofmt/fixed=0/w=2/page=16/loc=16	3554328	3554328	823	1	14092	0	0
+alias	source/fixed=1048576/w=1/page=64/loc=0	5186121	5186121	1170	1	3606	0	0
+alias	source/fixed=1048576/w=1/page=64/loc=16	4792905	4792905	1160	1	4637	0	0
+alias	source/fixed=1048576/w=2/page=16/loc=16	5038665	5055049	1160	1	4076	0	0
+alias	source/fixed=0/w=1/page=64/loc=0	5186121	5186121	1170	1	10926	0	0
+alias	source/fixed=0/w=1/page=64/loc=16	4792905	4792905	1160	1	15643	0	0
+alias	source/fixed=0/w=2/page=16/loc=16	5055049	5038665	1160	1	180172	0	0
+alias	tar/fixed=1048576/w=1/page=64/loc=0	13794816	13794816	3066	1	91518	0	0
+alias	tar/fixed=1048576/w=1/page=64/loc=16	11107840	11107840	2544	1	4838	0	0
+alias	tar/fixed=1048576/w=2/page=16/loc=16	10108416	10141184	2544	1	5078	0	0
+alias	tar/fixed=0/w=1/page=64/loc=0	13794816	13794816	3066	1	13491	0	0
+alias	tar/fixed=0/w=1/page=64/loc=16	11107840	11107840	2544	1	12108	0	0
+alias	tar/fixed=0/w=2/page=16/loc=16	10124800	10108416	2544	1	17156	0	0
+alias	lua-versions/fixed=1048576/w=1/page=64/loc=0	1372160	1372160	21513	1	3125	0	0
+alias	lua-versions/fixed=1048576/w=1/page=64/loc=16	1372160	1372160	21167	1	4677	0	0
+alias	lua-versions/fixed=1048576/w=2/page=16/loc=16	5214208	5214208	21167	1	3816	0	0
+alias	lua-versions/fixed=0/w=1/page=64/loc=0	1372160	1372160	21513	1	3505	0	0
+alias	lua-versions/fixed=0/w=1/page=64/loc=16	1372160	1372160	21167	1	3896	0	0
+alias	lua-versions/fixed=0/w=2/page=16/loc=16	5214208	5214208	21167	1	7531	0	0
+bound-left-neartie-alias	amplified/fixed=1048576/w=1/page=64/loc=0	160235520	35717120	8819	1	10025	29	464
+bound-left-neartie-alias	amplified/fixed=1048576/w=1/page=64/loc=16	53411840	35717120	8819	1	9044	29	464
+bound-left-neartie-alias	amplified/fixed=1048576/w=2/page=16/loc=16	52609024	39337984	8819	1	9855	29	1856
+bound-left-neartie-alias	amplified/fixed=0/w=1/page=64/loc=0	160235520	136380416	8819	1	309637	84	96
+bound-left-neartie-alias	amplified/fixed=0/w=1/page=64/loc=16	53411840	49741824	8819	1	32128	84	96
+bound-left-neartie-alias	amplified/fixed=0/w=2/page=16/loc=16	52592640	42516480	8819	1	80702	410	1382
+bound-left-neartie-alias	perfect/fixed=1048576/w=1/page=64/loc=0	35717120	35717120	5065	1	10165	29	464
+bound-left-neartie-alias	perfect/fixed=1048576/w=1/page=64/loc=16	35717120	35717120	5065	1	10776	29	464
+bound-left-neartie-alias	perfect/fixed=1048576/w=2/page=16/loc=16	36208640	36208640	5065	1	12679	29	1856
+bound-left-neartie-alias	perfect/fixed=0/w=1/page=64/loc=0	35717120	35717120	5065	1	26039	84	96
+bound-left-neartie-alias	perfect/fixed=0/w=1/page=64/loc=16	35717120	35717120	5065	1	34352	84	96
+bound-left-neartie-alias	perfect/fixed=0/w=2/page=16/loc=16	36225024	36225024	5065	1	56676	410	1382
+bound-left-neartie-alias	random-sparse/fixed=1048576/w=1/page=64/loc=0	4203455	4203455	1181	1	3675	0	0
+bound-left-neartie-alias	random-sparse/fixed=1048576/w=1/page=64/loc=16	4203455	4203455	1181	1	4126	0	0
+bound-left-neartie-alias	random-sparse/fixed=1048576/w=2/page=16/loc=16	4826047	4826047	1181	1	3075	0	0
+bound-left-neartie-alias	random-sparse/fixed=0/w=1/page=64/loc=0	4203455	4203455	1181	1	5008	0	0
+bound-left-neartie-alias	random-sparse/fixed=0/w=1/page=64/loc=16	4203455	4203455	1181	1	5378	0	0
+bound-left-neartie-alias	random-sparse/fixed=0/w=2/page=16/loc=16	4826047	4826047	1181	1	12859	0	0
+bound-left-neartie-alias	gofmt/fixed=1048576/w=1/page=64/loc=0	3144728	3144728	823	1	3826	0	0
+bound-left-neartie-alias	gofmt/fixed=1048576/w=1/page=64/loc=16	3144728	3144728	823	1	2324	0	0
+bound-left-neartie-alias	gofmt/fixed=1048576/w=2/page=16/loc=16	3554328	3554328	823	1	2093	0	0
+bound-left-neartie-alias	gofmt/fixed=0/w=1/page=64/loc=0	3144728	3144728	823	1	3816	0	0
+bound-left-neartie-alias	gofmt/fixed=0/w=1/page=64/loc=16	3144728	3144728	823	1	4316	0	0
+bound-left-neartie-alias	gofmt/fixed=0/w=2/page=16/loc=16	3554328	3554328	823	1	7691	0	0
+bound-left-neartie-alias	source/fixed=1048576/w=1/page=64/loc=0	5186121	5186121	1170	1	2594	0	0
+bound-left-neartie-alias	source/fixed=1048576/w=1/page=64/loc=16	4792905	4792905	1160	1	3745	0	0
+bound-left-neartie-alias	source/fixed=1048576/w=2/page=16/loc=16	5055049	5055049	1160	1	2304	0	0
+bound-left-neartie-alias	source/fixed=0/w=1/page=64/loc=0	5186121	5186121	1170	1	7561	0	0
+bound-left-neartie-alias	source/fixed=0/w=1/page=64/loc=16	4792905	4792905	1160	1	5889	0	0
+bound-left-neartie-alias	source/fixed=0/w=2/page=16/loc=16	5055049	5055049	1160	1	10185	0	0
+bound-left-neartie-alias	tar/fixed=1048576/w=1/page=64/loc=0	13794816	13794816	3066	1	3536	0	0
+bound-left-neartie-alias	tar/fixed=1048576/w=1/page=64/loc=16	11107840	11107840	2544	1	4367	0	0
+bound-left-neartie-alias	tar/fixed=1048576/w=2/page=16/loc=16	10124800	10108416	2544	1	5859	0	0
+bound-left-neartie-alias	tar/fixed=0/w=1/page=64/loc=0	13794816	13794816	3066	1	11137	0	0
+bound-left-neartie-alias	tar/fixed=0/w=1/page=64/loc=16	11107840	11107840	2544	1	11116	0	0
+bound-left-neartie-alias	tar/fixed=0/w=2/page=16/loc=16	10124800	10108416	2544	1	12609	0	0
+bound-left-neartie-alias	lua-versions/fixed=1048576/w=1/page=64/loc=0	1372160	1372160	21513	1	2745	0	0
+bound-left-neartie-alias	lua-versions/fixed=1048576/w=1/page=64/loc=16	1372160	1372160	21167	1	3004	0	0
+bound-left-neartie-alias	lua-versions/fixed=1048576/w=2/page=16/loc=16	5214208	5214208	21167	1	3145	0	0
+bound-left-neartie-alias	lua-versions/fixed=0/w=1/page=64/loc=0	1372160	1372160	21513	1	3074	0	0
+bound-left-neartie-alias	lua-versions/fixed=0/w=1/page=64/loc=16	1372160	1372160	21167	1	3595	0	0
+bound-left-neartie-alias	lua-versions/fixed=0/w=2/page=16/loc=16	5214208	5214208	21167	1	6489	0	0
+alias-cross	amplified/fixed=1048576/w=1/page=64/loc=0	160235520	35717120	8819	1	56636	6	464
+alias-cross	amplified/fixed=1048576/w=1/page=64/loc=16	53411840	35717120	8819	1	80772	6	464
+alias-cross	amplified/fixed=1048576/w=2/page=16/loc=16	52625408	39337984	8819	1	141824	6	1856
+alias-cross	amplified/fixed=0/w=1/page=64/loc=0	160235520	36634624	8819	1	75504	6	461
+alias-cross	amplified/fixed=0/w=1/page=64/loc=16	53411840	36634624	8819	1	61272	6	461
+alias-cross	amplified/fixed=0/w=2/page=16/loc=16	52625408	39829504	8819	1	230397	6	1850
+alias-cross	perfect/fixed=1048576/w=1/page=64/loc=0	142868480	35717120	5065	1	52940	6	464
+alias-cross	perfect/fixed=1048576/w=1/page=64/loc=16	142868480	35717120	5065	1	39950	6	464
+alias-cross	perfect/fixed=1048576/w=2/page=16/loc=16	144900096	143179776	5065	1	167272	6	1856
+alias-cross	perfect/fixed=0/w=1/page=64/loc=0	142868480	36634624	5065	1	59630	6	461
+alias-cross	perfect/fixed=0/w=1/page=64/loc=16	142868480	36634624	5065	1	59279	6	461
+alias-cross	perfect/fixed=0/w=2/page=16/loc=16	144900096	143294464	5065	1	172380	6	1850
+alias-cross	random-sparse/fixed=1048576/w=1/page=64/loc=0	4203455	4203455	1181	1	17877	0	0
+alias-cross	random-sparse/fixed=1048576/w=1/page=64/loc=16	4203455	4203455	1181	1	16996	0	0
+alias-cross	random-sparse/fixed=1048576/w=2/page=16/loc=16	4826047	4826047	1181	1	49935	0	0
+alias-cross	random-sparse/fixed=0/w=1/page=64/loc=0	4203455	4203455	1181	1	19710	0	0
+alias-cross	random-sparse/fixed=0/w=1/page=64/loc=16	4203455	4203455	1181	1	29515	0	0
+alias-cross	random-sparse/fixed=0/w=2/page=16/loc=16	4826047	4826047	1181	1	63125	0	0
+alias-cross	gofmt/fixed=1048576/w=1/page=64/loc=0	3144728	3144728	823	1	9935	0	0
+alias-cross	gofmt/fixed=1048576/w=1/page=64/loc=16	3144728	3144728	823	1	20471	0	0
+alias-cross	gofmt/fixed=1048576/w=2/page=16/loc=16	3554328	3554328	823	1	26289	0	0
+alias-cross	gofmt/fixed=0/w=1/page=64/loc=0	3144728	3144728	823	1	14241	0	0
+alias-cross	gofmt/fixed=0/w=1/page=64/loc=16	3144728	3144728	823	1	12328	0	0
+alias-cross	gofmt/fixed=0/w=2/page=16/loc=16	3554328	3554328	823	1	26701	0	0
+alias-cross	source/fixed=1048576/w=1/page=64/loc=0	5186121	5186121	1170	1	25038	0	0
+alias-cross	source/fixed=1048576/w=1/page=64/loc=16	4792905	4792905	1160	1	21302	0	0
+alias-cross	source/fixed=1048576/w=2/page=16/loc=16	5055049	5055049	1160	1	62084	0	0
+alias-cross	source/fixed=0/w=1/page=64/loc=0	5186121	5186121	1170	1	26109	0	0
+alias-cross	source/fixed=0/w=1/page=64/loc=16	4792905	4792905	1160	1	30806	0	0
+alias-cross	source/fixed=0/w=2/page=16/loc=16	5055049	5055049	1160	1	293362	0	0
+alias-cross	tar/fixed=1048576/w=1/page=64/loc=0	13794816	13794816	3066	1	35203	0	0
+alias-cross	tar/fixed=1048576/w=1/page=64/loc=16	11107840	11107840	2544	1	48202	0	0
+alias-cross	tar/fixed=1048576/w=2/page=16/loc=16	10141184	10141184	2544	1	416829	0	0
+alias-cross	tar/fixed=0/w=1/page=64/loc=0	13794816	13794816	3066	1	712504	0	0
+alias-cross	tar/fixed=0/w=1/page=64/loc=16	11107840	11107840	2544	1	29114	0	0
+alias-cross	tar/fixed=0/w=2/page=16/loc=16	10108416	10124800	2544	1	74432	0	0
+alias-cross	lua-versions/fixed=1048576/w=1/page=64/loc=0	1372160	1372160	21513	1	5909	0	0
+alias-cross	lua-versions/fixed=1048576/w=1/page=64/loc=16	1372160	1372160	21167	1	11878	0	0
+alias-cross	lua-versions/fixed=1048576/w=2/page=16/loc=16	5214208	5214208	21167	1	14241	0	0
+alias-cross	lua-versions/fixed=0/w=1/page=64/loc=0	1372160	1372160	21513	1	8102	0	0
+alias-cross	lua-versions/fixed=0/w=1/page=64/loc=16	1372160	1372160	21167	1	8623	0	0
+alias-cross	lua-versions/fixed=0/w=2/page=16/loc=16	5214208	5214208	21167	1	20020	0	0

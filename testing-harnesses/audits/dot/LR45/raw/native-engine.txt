@@ -1,0 +1,24 @@
+=== RUN   TestLR45ActualStoreCASAliases
+=== RUN   TestLR45ActualStoreCASAliases/page16384
+    ma73_test.go:22: {"alias_pages":0,"alias_rows":0,"enabled":false,"input_B":148783104,"input_calls":9081,"kind":"store-cas","man_chunks":552,"page_size":16384,"record_B":8819,"record_sha":"40eeedc78e024b6c885004474d97e170f636f16cecd2ebeaa44ca762835a7f8b"}
+    ma73_test.go:22: {"alias_pages":1382,"alias_rows":410,"enabled":true,"input_B":68665344,"input_calls":4191,"kind":"store-cas","man_chunks":552,"page_size":16384,"record_B":8819,"record_sha":"40eeedc78e024b6c885004474d97e170f636f16cecd2ebeaa44ca762835a7f8b"}
+=== RUN   TestLR45ActualStoreCASAliases/page65536
+    ma73_test.go:22: {"alias_pages":0,"alias_rows":0,"enabled":false,"input_B":160235520,"input_calls":2445,"kind":"store-cas","man_chunks":552,"page_size":65536,"record_B":8819,"record_sha":"40eeedc78e024b6c885004474d97e170f636f16cecd2ebeaa44ca762835a7f8b"}
+    ma73_test.go:22: {"alias_pages":96,"alias_rows":84,"enabled":true,"input_B":136380416,"input_calls":2081,"kind":"store-cas","man_chunks":552,"page_size":65536,"record_B":8819,"record_sha":"40eeedc78e024b6c885004474d97e170f636f16cecd2ebeaa44ca762835a7f8b"}
+--- PASS: TestLR45ActualStoreCASAliases (3.14s)
+    --- PASS: TestLR45ActualStoreCASAliases/page16384 (1.37s)
+    --- PASS: TestLR45ActualStoreCASAliases/page65536 (1.36s)
+=== RUN   TestAuthorityWindowedMigrationReportsStagingENOSPC
+--- PASS: TestAuthorityWindowedMigrationReportsStagingENOSPC (0.16s)
+=== RUN   TestAuthorityWindowedDelta
+    zeros3_authority_test.go:3414: windowed=3 cdc=9456219 final=3462514 (0.366x)
+--- PASS: TestAuthorityWindowedDelta (0.57s)
+=== RUN   TestDF30ZW3RoundTrip
+--- PASS: TestDF30ZW3RoundTrip (0.63s)
+=== RUN   TestDF30ZW3Malformed
+--- PASS: TestDF30ZW3Malformed (1.82s)
+=== RUN   TestDF30WindowedLifecycle
+--- PASS: TestDF30WindowedLifecycle (5.86s)
+=== RUN   TestDF30WindowedAblation
+--- PASS: TestDF30WindowedAblation (0.63s)
+PASS
