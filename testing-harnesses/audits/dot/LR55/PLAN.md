@@ -1,0 +1,3 @@
+# LR55: exact, independently readable Parquet header metadata
+
+Measure real PageHeader bytes from different physical writers and field distributions. Evaluate byte symbols (native FSST if available), complete-header repeat tables, front-coded byte recipes, narrow external dictionaries, strong block Zstd, and adaptive fences. Verify original header bytes and exact offsets, charge catalog, training/shared tables, checksum, calls and I/O for one cold/warm original header. Separate connected-page locality from arbitrary header access. No engine format proposal until an actual read/store outcome is justified.
