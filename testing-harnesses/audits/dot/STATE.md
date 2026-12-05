@@ -1,5 +1,5 @@
 # ZeroS3 Dot research state
 
-- MA61 ACTIVE, owner 794ef8e8553711c4e93a2e4695b559a9, lease through 2026-12-05T13:56:41Z.
-- Native contractions occur on all 96/128 text/ladder parts but at depth at most four; the release-derived grouped fixture contracts on only one part. Do not generalize dense stress speedup to full native work.
-- Exact scope guards caught a rejected full-vector/part-index mistake; corrected local snapshots and one-choice removal equal stock receipts. Fixed-tail oracle 7.72 to 0.49 ms, wide small-part scratch 131 kB to 296 B in matched tests. Continue with final native/assembly qualification.
+- MA61 closed EFFECTIVE, 2026-12-05T13:18:44Z. Exact contraction/expansion scratch reuse plus local oracle choices. Native components on this panel were shallow, and typed assembly/duplicate options remain independent controls unless selected in the proof.
+- Reviewed DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43 lines 92,695–93,017. Latest observed upstream fa57fbe5ea07013ee4e0b216cb113196bd9cc0ed.
+- Next: LR39 guarded shared-component moves under a real work budget. Next contiguous implementation coverage is MA62 at DF39 line 93,018 or equivalent in the newest explicitly closed source. No active lease claimed.

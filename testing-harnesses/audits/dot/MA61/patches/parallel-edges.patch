@@ -1,0 +1,90 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -92717,14 +92717,18 @@
+ 		}
+ 		return b + float64(o.meta) + g.pol.MigrationWeight*float64(o.write)*b2f(!o.cur)
+ 	}
+-	type edge struct {
+-		from, to int // from = n: root
+-		w        float64
+-		v        int32
+-		o        int32
++	var edges []rgEdge
++	var edgeOpt []int32
++	add := func(from, to int, w float64, opt int32) {
++		edges, edgeOpt = append(edges, rgEdge{from, to, w}), append(edgeOpt, opt)
++	}
++	type edgeKey struct {
++		from   int
++		weight uint64
+ 	}
+-	var edges []edge
++	seen := make(map[edgeKey]struct{})
+ 	for i, v := range part {
++		start := len(edges)
+ 		nd := g.nodes[v]
+ 		for o, opt := range nd.opts {
+ 			if !e.allowed(v, int32(o)) {
+@@ -92732,34 +92736,48 @@
+ 			}
+ 			switch {
+ 			case opt.kind == rgCDC || len(opt.bases) == 0:
+-				edges = append(edges, edge{n, i, price(v, opt), v, int32(o)})
++				add(n, i, price(v, opt), int32(o))
+ 			case len(opt.bases) >= 1:
+ 				if j, ok := local[opt.bases[0]]; ok {
+-					edges = append(edges, edge{j, i, price(v, opt), v, int32(o)})
++					add(j, i, price(v, opt), int32(o))
+ 				} else if opt.cur {
+-					edges = append(edges, edge{n, i, price(v, opt), v, int32(o)})
++					add(n, i, price(v, opt), int32(o))
+ 				}
+ 			}
+ 		}
++		// Equal endpoint and bitwise weight guarantee identical later
++		// arithmetic. Do not discard heavier parallels: rounding during
++		// contraction can make their adjusted weights tie by input order.
++		end, pos := len(edges), start
++		clear(seen)
++		for k := start; k < end; k++ {
++			ed := edges[k]
++			key := edgeKey{ed.from, math.Float64bits(ed.w)}
++			if _, ok := seen[key]; ok {
++				continue
++			}
++			seen[key] = struct{}{}
++			edges[pos], edgeOpt[pos] = ed, edgeOpt[k]
++			pos++
++		}
++		edges, edgeOpt = edges[:pos], edgeOpt[:pos]
+ 	}
+-	es := make([]rgEdge, len(edges))
+-	for k, ed := range edges {
+-		es[k] = rgEdge{ed.from, ed.to, ed.w}
+-	}
+-	chosen := rgEdmonds(n+1, n, es)
++	chosen := rgEdmonds(n+1, n, edges)
+ 	if chosen == nil {
+ 		return
+ 	}
+ 	// Apply in root-outward order, keeping the current option where the arborescence's is infeasible.
+-	sel := map[int32]int32{}
++	sel := make([]int32, n)
++	for i := range sel {
++		sel[i] = -1
++	}
+ 	for _, k := range chosen {
+-		sel[edges[k].v] = edges[k].o
++		sel[edges[k].to] = edgeOpt[k]
+ 	}
+-	order := slices.Clone(part)
+ 	for round := 0; round < authHardDepth+2; round++ {
+-		for _, v := range order {
+-			o, ok := sel[v]
+-			if !ok || e.sel[v] == o {
++		for i, v := range part {
++			o := sel[i]
++			if o < 0 || e.sel[v] == o {
+ 				continue
+ 			}
+ 			old := e.sel[v]

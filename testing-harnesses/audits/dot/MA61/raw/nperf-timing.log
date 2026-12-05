@@ -1,0 +1,108 @@
+
+=== nperf-group-true-perf-selected-1.txt ===
+=== RUN   TestMA61NativeSolverTiming
+    ma61_native_timing_test.go:44: MA61NATPERF family=group-true partitions=513 loops=32 ns=422889 alloc=1366528 allocs=4693 bytes=4944205 sel=87244c633561480d1a4b070d5abfc3744fed3627dc95ac97bdc16ac9387914e1
+--- PASS: TestMA61NativeSolverTiming (0.53s)
+PASS
+
+=== nperf-group-true-perf-selected-2.txt ===
+=== RUN   TestMA61NativeSolverTiming
+    ma61_native_timing_test.go:44: MA61NATPERF family=group-true partitions=513 loops=32 ns=457082 alloc=1366529 allocs=4693 bytes=4944205 sel=87244c633561480d1a4b070d5abfc3744fed3627dc95ac97bdc16ac9387914e1
+--- PASS: TestMA61NativeSolverTiming (0.55s)
+PASS
+
+=== nperf-group-true-perf-selected-3.txt ===
+=== RUN   TestMA61NativeSolverTiming
+    ma61_native_timing_test.go:44: MA61NATPERF family=group-true partitions=513 loops=32 ns=407138 alloc=1366528 allocs=4693 bytes=4944205 sel=87244c633561480d1a4b070d5abfc3744fed3627dc95ac97bdc16ac9387914e1
+--- PASS: TestMA61NativeSolverTiming (0.53s)
+PASS
+
+=== nperf-group-true-perf-stock-1.txt ===
+=== RUN   TestMA61NativeSolverTiming
+    ma61_native_timing_test.go:44: MA61NATPERF family=group-true partitions=513 loops=32 ns=475598 alloc=1372880 allocs=4700 bytes=4944205 sel=87244c633561480d1a4b070d5abfc3744fed3627dc95ac97bdc16ac9387914e1
+--- PASS: TestMA61NativeSolverTiming (0.53s)
+PASS
+
+=== nperf-group-true-perf-stock-2.txt ===
+=== RUN   TestMA61NativeSolverTiming
+    ma61_native_timing_test.go:44: MA61NATPERF family=group-true partitions=513 loops=32 ns=479879 alloc=1372881 allocs=4700 bytes=4944205 sel=87244c633561480d1a4b070d5abfc3744fed3627dc95ac97bdc16ac9387914e1
+--- PASS: TestMA61NativeSolverTiming (0.51s)
+PASS
+
+=== nperf-group-true-perf-stock-3.txt ===
+=== RUN   TestMA61NativeSolverTiming
+    ma61_native_timing_test.go:44: MA61NATPERF family=group-true partitions=513 loops=32 ns=442070 alloc=1372880 allocs=4700 bytes=4944205 sel=87244c633561480d1a4b070d5abfc3744fed3627dc95ac97bdc16ac9387914e1
+--- PASS: TestMA61NativeSolverTiming (0.53s)
+PASS
+
+=== nperf-ladder-wide-perf-selected-1.txt ===
+=== RUN   TestMA61NativeSolverTiming
+    ma61_native_timing_test.go:44: MA61NATPERF family=ladder-wide partitions=128 loops=32 ns=1440039 alloc=1711992 allocs=5917 bytes=12522891 sel=fc3e2e6fb2698b572d8d23f26e12406e4ae2ed1b79962a41cbbbd3c20dc780b2
+--- PASS: TestMA61NativeSolverTiming (9.91s)
+PASS
+
+=== nperf-ladder-wide-perf-selected-2.txt ===
+=== RUN   TestMA61NativeSolverTiming
+    ma61_native_timing_test.go:44: MA61NATPERF family=ladder-wide partitions=128 loops=32 ns=1499977 alloc=1711992 allocs=5917 bytes=12522891 sel=fc3e2e6fb2698b572d8d23f26e12406e4ae2ed1b79962a41cbbbd3c20dc780b2
+--- PASS: TestMA61NativeSolverTiming (10.27s)
+PASS
+
+=== nperf-ladder-wide-perf-selected-3.txt ===
+=== RUN   TestMA61NativeSolverTiming
+    ma61_native_timing_test.go:44: MA61NATPERF family=ladder-wide partitions=128 loops=32 ns=1543561 alloc=1711992 allocs=5917 bytes=12522891 sel=fc3e2e6fb2698b572d8d23f26e12406e4ae2ed1b79962a41cbbbd3c20dc780b2
+--- PASS: TestMA61NativeSolverTiming (10.09s)
+PASS
+
+=== nperf-ladder-wide-perf-stock-1.txt ===
+=== RUN   TestMA61NativeSolverTiming
+    ma61_native_timing_test.go:44: MA61NATPERF family=ladder-wide partitions=128 loops=32 ns=1593929 alloc=1985512 allocs=6779 bytes=12522891 sel=fc3e2e6fb2698b572d8d23f26e12406e4ae2ed1b79962a41cbbbd3c20dc780b2
+--- PASS: TestMA61NativeSolverTiming (10.44s)
+PASS
+
+=== nperf-ladder-wide-perf-stock-2.txt ===
+=== RUN   TestMA61NativeSolverTiming
+    ma61_native_timing_test.go:44: MA61NATPERF family=ladder-wide partitions=128 loops=32 ns=1617435 alloc=1985512 allocs=6779 bytes=12522891 sel=fc3e2e6fb2698b572d8d23f26e12406e4ae2ed1b79962a41cbbbd3c20dc780b2
+--- PASS: TestMA61NativeSolverTiming (10.30s)
+PASS
+
+=== nperf-ladder-wide-perf-stock-3.txt ===
+=== RUN   TestMA61NativeSolverTiming
+    ma61_native_timing_test.go:44: MA61NATPERF family=ladder-wide partitions=128 loops=32 ns=1646640 alloc=1985512 allocs=6779 bytes=12522891 sel=fc3e2e6fb2698b572d8d23f26e12406e4ae2ed1b79962a41cbbbd3c20dc780b2
+--- PASS: TestMA61NativeSolverTiming (9.96s)
+PASS
+
+=== nperf-text-wide-perf-selected-1.txt ===
+=== RUN   TestMA61NativeSolverTiming
+    ma61_native_timing_test.go:44: MA61NATPERF family=text-wide partitions=96 loops=32 ns=999917 alloc=1211488 allocs=4521 bytes=9291608 sel=d772987467b74a959b890ba5d7b4956a9a27cdad0117e98dd9687641580b3dd3
+--- PASS: TestMA61NativeSolverTiming (7.64s)
+PASS
+
+=== nperf-text-wide-perf-selected-2.txt ===
+=== RUN   TestMA61NativeSolverTiming
+    ma61_native_timing_test.go:44: MA61NATPERF family=text-wide partitions=96 loops=32 ns=1082711 alloc=1211488 allocs=4521 bytes=9291608 sel=d772987467b74a959b890ba5d7b4956a9a27cdad0117e98dd9687641580b3dd3
+--- PASS: TestMA61NativeSolverTiming (6.78s)
+PASS
+
+=== nperf-text-wide-perf-selected-3.txt ===
+=== RUN   TestMA61NativeSolverTiming
+    ma61_native_timing_test.go:44: MA61NATPERF family=text-wide partitions=96 loops=32 ns=1041266 alloc=1211488 allocs=4521 bytes=9291608 sel=d772987467b74a959b890ba5d7b4956a9a27cdad0117e98dd9687641580b3dd3
+--- PASS: TestMA61NativeSolverTiming (6.88s)
+PASS
+
+=== nperf-text-wide-perf-stock-1.txt ===
+=== RUN   TestMA61NativeSolverTiming
+    ma61_native_timing_test.go:44: MA61NATPERF family=text-wide partitions=96 loops=32 ns=1523277 alloc=1409624 allocs=5164 bytes=9291608 sel=d772987467b74a959b890ba5d7b4956a9a27cdad0117e98dd9687641580b3dd3
+--- PASS: TestMA61NativeSolverTiming (7.50s)
+PASS
+
+=== nperf-text-wide-perf-stock-2.txt ===
+=== RUN   TestMA61NativeSolverTiming
+    ma61_native_timing_test.go:44: MA61NATPERF family=text-wide partitions=96 loops=32 ns=1333905 alloc=1409624 allocs=5164 bytes=9291608 sel=d772987467b74a959b890ba5d7b4956a9a27cdad0117e98dd9687641580b3dd3
+--- PASS: TestMA61NativeSolverTiming (7.40s)
+PASS
+
+=== nperf-text-wide-perf-stock-3.txt ===
+=== RUN   TestMA61NativeSolverTiming
+    ma61_native_timing_test.go:44: MA61NATPERF family=text-wide partitions=96 loops=32 ns=1170543 alloc=1409624 allocs=5164 bytes=9291608 sel=d772987467b74a959b890ba5d7b4956a9a27cdad0117e98dd9687641580b3dd3
+--- PASS: TestMA61NativeSolverTiming (6.96s)
+PASS

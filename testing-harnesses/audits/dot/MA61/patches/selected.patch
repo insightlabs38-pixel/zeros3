@@ -1,0 +1,175 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -92796,9 +92796,10 @@
+ 		cur[i] = ce{e.from, e.to, e.w, i}
+ 	}
+ 	// Each level contracts every cycle of its cheapest in-edges and is remembered for the expansion.
++	type link struct{ to, id int }
+ 	type level struct {
+-		in    []int // chosen in-edge (index into edges) per vertex
+-		edges []ce
++		in    []int // chosen in-edge (index into links) per vertex
++		links []link
+ 		comp  []int // vertex -> contracted vertex
+ 		cyc   []bool
+ 	}
+@@ -92841,7 +92842,7 @@
+ 			}
+ 		}
+ 		if nc == 0 {
+-			ids := make([]int, 0, N)
++			ids := make([]int, 0, max(0, n-1))
+ 			for v := range N {
+ 				if v != r {
+ 					ids = append(ids, cur[in[v]].id)
+@@ -92850,9 +92851,11 @@
+ 			for li := len(levels) - 1; li >= 0; li-- {
+ 				lv := levels[li]
+ 				entered := map[int]int{} // contracted cycle -> the vertex its chosen in-edge enters
+-				out := slices.Clone(ids)
++				// Read the lower level's complete selected-ID list first.
++				// The buffer can then be extended and rewritten in place.
++				out := ids
+ 				for _, k := range ids {
+-					if t := lv.edges[k].to; lv.cyc[t] {
++					if t := lv.links[k].to; lv.cyc[t] {
+ 						entered[lv.comp[t]] = t
+ 					}
+ 				}
+@@ -92862,7 +92865,7 @@
+ 					}
+ 				}
+ 				for i, k := range out {
+-					out[i] = lv.edges[k].id
++					out[i] = lv.links[k].id
+ 				}
+ 				ids = out
+ 			}
+@@ -92874,20 +92877,27 @@
+ 				nc++
+ 			}
+ 		}
+-		levels = append(levels, level{in: in, edges: cur, comp: comp, cyc: cyc})
+-		next := make([]ce, 0, len(cur))
++		// Expansion needs only the old destination and parent index.
++		// Copy those before rewriting the active edge prefix in input order.
++		// The selected incoming weights already live in inW, so even an
++		// incoming edge overwritten by an earlier write is priced exactly.
++		links := make([]link, len(cur))
++		next := 0
+ 		for k, e := range cur {
++			links[k] = link{e.to, e.id}
+ 			u, v := comp[e.from], comp[e.to]
+ 			if u == v {
+ 				continue
+ 			}
+ 			w := e.w
+ 			if cyc[e.to] {
+-				w -= cur[in[e.to]].w
++				w -= inW[e.to]
+ 			}
+-			next = append(next, ce{u, v, w, k})
++			cur[next] = ce{u, v, w, k}
++			next++
+ 		}
+-		cur, N, r = next, nc, comp[r]
++		levels = append(levels, level{in: in, links: links, comp: comp, cyc: cyc})
++		cur, N, r = cur[:next], nc, comp[r]
+ 	}
+ }
+ 
+@@ -92960,47 +92970,79 @@
+ // oracle enumerates every allowed combination of a partition (product of option counts <= limit) and
+ // leaves the best feasible one selected; false when the partition is too large.
+ func (e *rgEval) oracle(part []int32, limit int64) bool {
++	type choices struct {
++		v    int32
++		opts []int32
++	}
++	var active []choices
+ 	prod := int64(1)
+ 	for _, v := range part {
+-		k := int64(0)
++		var first int32
++		var opts []int32
++		count := 0
+ 		for o := range int32(len(e.g.nodes[v].opts)) {
+-			if e.allowed(v, o) {
+-				k++
++			if !e.allowed(v, o) {
++				continue
++			}
++			count++
++			if count == 1 {
++				first = o
++				continue
++			}
++			if count == 2 {
++				opts = append(opts, first)
++			}
++			opts = append(opts, o)
++		}
++		// A zero-choice row had no leaves in the old search either.
++		// Returning before it cannot change the retained plan or mutation count
++		// only when all earlier rows were no-ops; preserve its exact search shape.
++		if count == 0 {
++			active = append(active, choices{v: v})
++		} else if count == 1 {
++			if e.sel[v] != first {
++				active = append(active, choices{v: v, opts: []int32{first}})
+ 			}
++		} else {
++			active = append(active, choices{v: v, opts: opts})
+ 		}
+-		prod *= max(k, 1)
+-		if prod > limit {
++		k := max(int64(count), 1)
++		if limit/prod < k {
+ 			return false
+ 		}
++		prod *= k
++	}
++	best := make([]int32, len(part))
++	for i, v := range part {
++		best[i] = e.sel[v]
+ 	}
+-	best := slices.Clone(e.sel)
+ 	bestJ := math.Inf(1)
+ 	if e.feasibleAll(part) {
+ 		bestJ = e.objective()
+ 	}
+ 	var rec func(k int)
+ 	rec = func(k int) {
+-		if k == len(part) {
++		if k == len(active) {
+ 			if j := e.objective(); j < bestJ-1e-6 && e.feasibleAll(part) {
+ 				bestJ = j
+-				copy(best, e.sel)
++				for i, v := range part {
++					best[i] = e.sel[v]
++				}
+ 			}
+ 			return
+ 		}
+-		v := part[k]
++		p := active[k]
++		v := p.v
+ 		old := e.sel[v]
+-		for o := range int32(len(e.g.nodes[v].opts)) {
+-			if !e.allowed(v, o) {
+-				continue
+-			}
++		for _, o := range p.opts {
+ 			e.set(v, o)
+ 			rec(k + 1)
+ 		}
+ 		e.set(v, old)
+ 	}
+ 	rec(0)
+-	for _, v := range part {
+-		e.set(v, best[v])
++	for i, v := range part {
++		e.set(v, best[i])
+ 	}
+ 	return true
+ }

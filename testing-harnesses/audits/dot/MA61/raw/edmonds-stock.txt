@@ -1,0 +1,20 @@
+=== RUN   TestMA61EdmondsOracle
+    ma61_edmonds_test.go:182: MA61EDMONDS case=nested n=3 edges=4 weight=24 ordered=45e1c0b7597006d357bb6b74965c9d19ee076dc5bf7ff45406f375e146f187df
+    ma61_edmonds_test.go:182: MA61EDMONDS case=dense n=3 edges=6 weight=24 ordered=45e1c0b7597006d357bb6b74965c9d19ee076dc5bf7ff45406f375e146f187df
+    ma61_edmonds_test.go:182: MA61EDMONDS case=acyclic n=3 edges=5 weight=25 ordered=41957fe516dfbfe04583dbab24f8b4ebad4e6c306dccb5a65a96eae86956b25c
+    ma61_edmonds_test.go:182: MA61EDMONDS case=nested n=17 edges=46 weight=136 ordered=b2150b1724eb4f61f1d1aa1a64c9198b46308210bc35b0e367f6717ebfad6cb8
+    ma61_edmonds_test.go:182: MA61EDMONDS case=dense n=17 edges=286 weight=136 ordered=b2150b1724eb4f61f1d1aa1a64c9198b46308210bc35b0e367f6717ebfad6cb8
+    ma61_edmonds_test.go:182: MA61EDMONDS case=acyclic n=17 edges=61 weight=151 ordered=85a3e95101d78dc5bc4f775c9bebe956903bdf007d87801c2ca178eaa2123dc7
+    ma61_edmonds_test.go:182: MA61EDMONDS case=nested n=49 edges=142 weight=392 ordered=7fd63a9ef60ffee7c18e38aa7a36ada4e3810dd02a8955939f18cffa8eff507c
+    ma61_edmonds_test.go:182: MA61EDMONDS case=dense n=49 edges=2398 weight=392 ordered=7fd63a9ef60ffee7c18e38aa7a36ada4e3810dd02a8955939f18cffa8eff507c
+    ma61_edmonds_test.go:182: MA61EDMONDS case=acyclic n=49 edges=189 weight=439 ordered=139efeef0383584717397999eedf027aa12f22dbcac5ef2d9d4494e101a0ae88
+    ma61_edmonds_test.go:182: MA61EDMONDS case=nested n=111 edges=328 weight=888 ordered=4939ccaccc8358271f9c4a8eff8937da85f7261aee4d04d8342d30d3632270bc
+    ma61_edmonds_test.go:182: MA61EDMONDS case=dense n=111 edges=12318 weight=888 ordered=4939ccaccc8358271f9c4a8eff8937da85f7261aee4d04d8342d30d3632270bc
+    ma61_edmonds_test.go:182: MA61EDMONDS case=acyclic n=111 edges=437 weight=997 ordered=3f781c135acf5a2b034c72aba34889e2599a11f718683e5d41db7da348921e7d
+    ma61_edmonds_test.go:182: MA61EDMONDS case=nested n=257 edges=766 weight=2056 ordered=31fb19303127607c069140509b1939667d4a6e2d3f49f70c195bfbacb5edffdd
+    ma61_edmonds_test.go:182: MA61EDMONDS case=acyclic n=257 edges=1021 weight=2311 ordered=ac665616077985157fe9fb4fdd2b75bf2bc060104a2d168386c20035ce776f73
+    ma61_edmonds_test.go:185: MA61EDMONDS oracle_cases=264 ordered=4fdc7775dd8cd293f505427cfe64dbcf13d81e40a1b7e75e644a12dd78337df9
+--- PASS: TestMA61EdmondsOracle (0.02s)
+=== RUN   TestB6EdmondsBruteForce
+--- PASS: TestB6EdmondsBruteForce (0.01s)
+PASS

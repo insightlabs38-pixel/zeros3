@@ -1,0 +1,160 @@
+
+=== obench-oracle-both-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Oracle/wide-sparse-graph         	   53786	      3280 ns/op	     296 B/op	       9 allocs/op
+BenchmarkMA61Oracle/fixed-tail                	     393	    477408 ns/op	   12608 B/op	      12 allocs/op
+BenchmarkMA61Oracle/narrow                    	    8491	     24373 ns/op	     664 B/op	      15 allocs/op
+PASS
+
+=== obench-oracle-both-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Oracle/wide-sparse-graph         	   14032	     11990 ns/op	     296 B/op	       9 allocs/op
+BenchmarkMA61Oracle/fixed-tail                	     350	    512862 ns/op	   12608 B/op	      12 allocs/op
+BenchmarkMA61Oracle/narrow                    	    8341	     25894 ns/op	     664 B/op	      15 allocs/op
+PASS
+
+=== obench-oracle-both-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Oracle/wide-sparse-graph         	   46957	      3623 ns/op	     296 B/op	       9 allocs/op
+BenchmarkMA61Oracle/fixed-tail                	     400	    438004 ns/op	   12608 B/op	      12 allocs/op
+BenchmarkMA61Oracle/narrow                    	    8282	     22922 ns/op	     664 B/op	      15 allocs/op
+PASS
+
+=== obench-oracle-both-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Oracle/wide-sparse-graph         	   49948	      3523 ns/op	     296 B/op	       9 allocs/op
+BenchmarkMA61Oracle/fixed-tail                	     363	    495460 ns/op	   12608 B/op	      12 allocs/op
+BenchmarkMA61Oracle/narrow                    	    7435	     24993 ns/op	     664 B/op	      15 allocs/op
+PASS
+
+=== obench-oracle-choices-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Oracle/wide-sparse-graph         	    2654	     58513 ns/op	  131368 B/op	      10 allocs/op
+BenchmarkMA61Oracle/fixed-tail                	     385	    457403 ns/op	   12608 B/op	      12 allocs/op
+BenchmarkMA61Oracle/narrow                    	    8134	     23830 ns/op	     664 B/op	      15 allocs/op
+PASS
+
+=== obench-oracle-choices-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Oracle/wide-sparse-graph         	    2378	     69791 ns/op	  131368 B/op	      10 allocs/op
+BenchmarkMA61Oracle/fixed-tail                	     387	    469663 ns/op	   12608 B/op	      12 allocs/op
+BenchmarkMA61Oracle/narrow                    	    7429	     26277 ns/op	     664 B/op	      15 allocs/op
+PASS
+
+=== obench-oracle-choices-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Oracle/wide-sparse-graph         	    3826	     45737 ns/op	  131368 B/op	      10 allocs/op
+BenchmarkMA61Oracle/fixed-tail                	     310	    630650 ns/op	   12608 B/op	      12 allocs/op
+BenchmarkMA61Oracle/narrow                    	    6510	     75734 ns/op	     664 B/op	      15 allocs/op
+PASS
+
+=== obench-oracle-choices-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Oracle/wide-sparse-graph         	    3475	     50261 ns/op	  131368 B/op	      10 allocs/op
+BenchmarkMA61Oracle/fixed-tail                	     336	    510921 ns/op	   12608 B/op	      12 allocs/op
+BenchmarkMA61Oracle/narrow                    	    7974	     25090 ns/op	     664 B/op	      15 allocs/op
+PASS
+
+=== obench-oracle-compact-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Oracle/wide-sparse-graph         	   58670	      3172 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA61Oracle/fixed-tail                	      37	   4752394 ns/op	   12288 B/op	       1 allocs/op
+BenchmarkMA61Oracle/narrow                    	    3454	     49854 ns/op	      64 B/op	       1 allocs/op
+PASS
+
+=== obench-oracle-compact-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Oracle/wide-sparse-graph         	   53737	      3332 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA61Oracle/fixed-tail                	      34	   4786296 ns/op	   12288 B/op	       1 allocs/op
+BenchmarkMA61Oracle/narrow                    	    3878	     50868 ns/op	      64 B/op	       1 allocs/op
+PASS
+
+=== obench-oracle-compact-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Oracle/wide-sparse-graph         	   60471	      3094 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA61Oracle/fixed-tail                	      34	   4574958 ns/op	   12288 B/op	       1 allocs/op
+BenchmarkMA61Oracle/narrow                    	    3631	     57620 ns/op	      64 B/op	       1 allocs/op
+PASS
+
+=== obench-oracle-compact-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Oracle/wide-sparse-graph         	   49297	      4265 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA61Oracle/fixed-tail                	      26	   6242913 ns/op	   12288 B/op	       1 allocs/op
+BenchmarkMA61Oracle/narrow                    	    3661	     51676 ns/op	      64 B/op	       1 allocs/op
+PASS
+
+=== obench-oracle-stock-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Oracle/wide-sparse-graph         	    3218	     47149 ns/op	  131072 B/op	       1 allocs/op
+BenchmarkMA61Oracle/fixed-tail                	      37	  10870871 ns/op	   12288 B/op	       1 allocs/op
+BenchmarkMA61Oracle/narrow                    	    3103	     52674 ns/op	      64 B/op	       1 allocs/op
+PASS
+
+=== obench-oracle-stock-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Oracle/wide-sparse-graph         	    3898	     44320 ns/op	  131072 B/op	       1 allocs/op
+BenchmarkMA61Oracle/fixed-tail                	      37	  12549671 ns/op	   12288 B/op	       1 allocs/op
+BenchmarkMA61Oracle/narrow                    	    3174	     53842 ns/op	      64 B/op	       1 allocs/op
+PASS
+
+=== obench-oracle-stock-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Oracle/wide-sparse-graph         	    3368	     51302 ns/op	  131072 B/op	       1 allocs/op
+BenchmarkMA61Oracle/fixed-tail                	      39	   4569513 ns/op	   12288 B/op	       1 allocs/op
+BenchmarkMA61Oracle/narrow                    	    3578	     50642 ns/op	      64 B/op	       1 allocs/op
+PASS
+
+=== obench-oracle-stock-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Oracle/wide-sparse-graph         	    2738	     59398 ns/op	  131072 B/op	       1 allocs/op
+BenchmarkMA61Oracle/fixed-tail                	      37	   4372672 ns/op	   12288 B/op	       1 allocs/op
+BenchmarkMA61Oracle/narrow                    	    3715	     49546 ns/op	      64 B/op	       1 allocs/op
+PASS

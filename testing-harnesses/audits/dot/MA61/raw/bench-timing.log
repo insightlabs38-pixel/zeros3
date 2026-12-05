@@ -1,0 +1,240 @@
+
+=== bench-combined-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Edmonds/nested/48         	    3685	     54982 ns/op	  134672 B/op	     284 allocs/op
+BenchmarkMA61Edmonds/nested/112        	     735	    899307 ns/op	  680852 B/op	     669 allocs/op
+BenchmarkMA61Edmonds/nested/224        	     157	   1166456 ns/op	 2642332 B/op	    1342 allocs/op
+BenchmarkMA61Edmonds/dense/48          	     418	    483913 ns/op	 1388953 B/op	     284 allocs/op
+BenchmarkMA61Edmonds/dense/112         	      31	   5977642 ns/op	15876256 B/op	     669 allocs/op
+BenchmarkMA61Edmonds/acyclic/48        	  110542	      1800 ns/op	    8112 B/op	       7 allocs/op
+BenchmarkMA61Edmonds/acyclic/112       	   49426	      4099 ns/op	   18928 B/op	       7 allocs/op
+BenchmarkMA61Edmonds/acyclic/224       	   24631	      8247 ns/op	   37856 B/op	       7 allocs/op
+PASS
+
+=== bench-combined-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Edmonds/nested/48         	    3520	     57630 ns/op	  134672 B/op	     284 allocs/op
+BenchmarkMA61Edmonds/nested/112        	     674	    290728 ns/op	  680852 B/op	     669 allocs/op
+BenchmarkMA61Edmonds/nested/224        	     210	    966784 ns/op	 2642332 B/op	    1342 allocs/op
+BenchmarkMA61Edmonds/dense/48          	     427	   1678260 ns/op	 1388953 B/op	     284 allocs/op
+BenchmarkMA61Edmonds/dense/112         	      15	  11520599 ns/op	15876256 B/op	     669 allocs/op
+BenchmarkMA61Edmonds/acyclic/48        	  107276	      1852 ns/op	    8112 B/op	       7 allocs/op
+BenchmarkMA61Edmonds/acyclic/112       	   49047	      4122 ns/op	   18928 B/op	       7 allocs/op
+BenchmarkMA61Edmonds/acyclic/224       	   24334	      8311 ns/op	   37856 B/op	       7 allocs/op
+PASS
+
+=== bench-combined-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Edmonds/nested/48         	    3482	     58714 ns/op	  134672 B/op	     284 allocs/op
+BenchmarkMA61Edmonds/nested/112        	     757	    283059 ns/op	  680852 B/op	     669 allocs/op
+BenchmarkMA61Edmonds/nested/224        	     169	   1153680 ns/op	 2642332 B/op	    1342 allocs/op
+BenchmarkMA61Edmonds/dense/48          	     414	    467414 ns/op	 1388953 B/op	     284 allocs/op
+BenchmarkMA61Edmonds/dense/112         	      37	   4809896 ns/op	15876255 B/op	     669 allocs/op
+BenchmarkMA61Edmonds/acyclic/48        	   92361	      2043 ns/op	    8112 B/op	       7 allocs/op
+BenchmarkMA61Edmonds/acyclic/112       	   45882	     15923 ns/op	   18928 B/op	       7 allocs/op
+BenchmarkMA61Edmonds/acyclic/224       	   21386	      9642 ns/op	   37856 B/op	       7 allocs/op
+PASS
+
+=== bench-combined-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Edmonds/nested/48         	    2530	     71280 ns/op	  134672 B/op	     284 allocs/op
+BenchmarkMA61Edmonds/nested/112        	     746	    295419 ns/op	  680852 B/op	     669 allocs/op
+BenchmarkMA61Edmonds/nested/224        	     174	   1081961 ns/op	 2642332 B/op	    1342 allocs/op
+BenchmarkMA61Edmonds/dense/48          	     424	    497809 ns/op	 1388953 B/op	     284 allocs/op
+BenchmarkMA61Edmonds/dense/112         	      32	   5856459 ns/op	15876256 B/op	     669 allocs/op
+BenchmarkMA61Edmonds/acyclic/48        	   99496	      2161 ns/op	    8112 B/op	       7 allocs/op
+BenchmarkMA61Edmonds/acyclic/112       	   51314	      4212 ns/op	   18928 B/op	       7 allocs/op
+BenchmarkMA61Edmonds/acyclic/224       	   22966	      8627 ns/op	   37856 B/op	       7 allocs/op
+PASS
+
+=== bench-contract-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Edmonds/nested/48         	    3271	     62383 ns/op	  149592 B/op	     351 allocs/op
+BenchmarkMA61Edmonds/nested/112        	     650	    318734 ns/op	  747480 B/op	     809 allocs/op
+BenchmarkMA61Edmonds/nested/224        	     172	   1121804 ns/op	 2880984 B/op	    1600 allocs/op
+BenchmarkMA61Edmonds/dense/48          	     408	    539874 ns/op	 1403864 B/op	     351 allocs/op
+BenchmarkMA61Edmonds/dense/112         	      43	   4417061 ns/op	15942872 B/op	     809 allocs/op
+BenchmarkMA61Edmonds/acyclic/48        	  104212	      1724 ns/op	    8112 B/op	       7 allocs/op
+BenchmarkMA61Edmonds/acyclic/112       	   10000	     39836 ns/op	   18928 B/op	       7 allocs/op
+BenchmarkMA61Edmonds/acyclic/224       	    3691	     65926 ns/op	   37856 B/op	       7 allocs/op
+PASS
+
+=== bench-contract-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Edmonds/nested/48         	    3379	     59780 ns/op	  149592 B/op	     351 allocs/op
+BenchmarkMA61Edmonds/nested/112        	     658	    312371 ns/op	  747480 B/op	     809 allocs/op
+BenchmarkMA61Edmonds/nested/224        	     169	   1173026 ns/op	 2880984 B/op	    1600 allocs/op
+BenchmarkMA61Edmonds/dense/48          	     416	    486394 ns/op	 1403864 B/op	     351 allocs/op
+BenchmarkMA61Edmonds/dense/112         	      27	   6315722 ns/op	15942872 B/op	     809 allocs/op
+BenchmarkMA61Edmonds/acyclic/48        	  107188	      1869 ns/op	    8112 B/op	       7 allocs/op
+BenchmarkMA61Edmonds/acyclic/112       	   47244	      4165 ns/op	   18928 B/op	       7 allocs/op
+BenchmarkMA61Edmonds/acyclic/224       	   10000	     72765 ns/op	   37856 B/op	       7 allocs/op
+PASS
+
+=== bench-contract-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Edmonds/nested/48         	    3182	     63802 ns/op	  149592 B/op	     351 allocs/op
+BenchmarkMA61Edmonds/nested/112        	     708	    302783 ns/op	  747480 B/op	     809 allocs/op
+BenchmarkMA61Edmonds/nested/224        	     183	   1106845 ns/op	 2880984 B/op	    1600 allocs/op
+BenchmarkMA61Edmonds/dense/48          	     370	   1148100 ns/op	 1403864 B/op	     351 allocs/op
+BenchmarkMA61Edmonds/dense/112         	      19	   9363118 ns/op	15942872 B/op	     809 allocs/op
+BenchmarkMA61Edmonds/acyclic/48        	  100570	      2074 ns/op	    8112 B/op	       7 allocs/op
+BenchmarkMA61Edmonds/acyclic/112       	   44548	      4517 ns/op	   18928 B/op	       7 allocs/op
+BenchmarkMA61Edmonds/acyclic/224       	   18028	     10895 ns/op	   37856 B/op	       7 allocs/op
+PASS
+
+=== bench-contract-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Edmonds/nested/48         	    3057	     66723 ns/op	  149592 B/op	     351 allocs/op
+BenchmarkMA61Edmonds/nested/112        	     663	    355989 ns/op	  747480 B/op	     809 allocs/op
+BenchmarkMA61Edmonds/nested/224        	      98	   5198268 ns/op	 2880984 B/op	    1600 allocs/op
+BenchmarkMA61Edmonds/dense/48          	     417	    495780 ns/op	 1403864 B/op	     351 allocs/op
+BenchmarkMA61Edmonds/dense/112         	      32	   5656589 ns/op	15942872 B/op	     809 allocs/op
+BenchmarkMA61Edmonds/acyclic/48        	  107337	      1898 ns/op	    8112 B/op	       7 allocs/op
+BenchmarkMA61Edmonds/acyclic/112       	   46380	      4375 ns/op	   18928 B/op	       7 allocs/op
+BenchmarkMA61Edmonds/acyclic/224       	   22452	      9890 ns/op	   37856 B/op	       7 allocs/op
+PASS
+
+=== bench-expand-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Edmonds/nested/48         	    2528	     74088 ns/op	  210449 B/op	     284 allocs/op
+BenchmarkMA61Edmonds/nested/112        	     594	    373517 ns/op	 1089943 B/op	     669 allocs/op
+BenchmarkMA61Edmonds/nested/224        	     140	   1363924 ns/op	 4289693 B/op	    1342 allocs/op
+BenchmarkMA61Edmonds/dense/48          	     318	    603487 ns/op	 2553759 B/op	     284 allocs/op
+BenchmarkMA61Edmonds/dense/112         	      19	   9097636 ns/op	30651424 B/op	     669 allocs/op
+BenchmarkMA61Edmonds/acyclic/48        	  112527	      1858 ns/op	    8112 B/op	       7 allocs/op
+BenchmarkMA61Edmonds/acyclic/112       	   47582	      4241 ns/op	   18928 B/op	       7 allocs/op
+BenchmarkMA61Edmonds/acyclic/224       	   23702	      8637 ns/op	   37856 B/op	       7 allocs/op
+PASS
+
+=== bench-expand-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Edmonds/nested/48         	    2763	     74179 ns/op	  210448 B/op	     284 allocs/op
+BenchmarkMA61Edmonds/nested/112        	     535	    380428 ns/op	 1089943 B/op	     669 allocs/op
+BenchmarkMA61Edmonds/nested/224        	     171	   1200931 ns/op	 4289693 B/op	    1342 allocs/op
+BenchmarkMA61Edmonds/dense/48          	     328	    604037 ns/op	 2553759 B/op	     284 allocs/op
+BenchmarkMA61Edmonds/dense/112         	      25	   7219078 ns/op	30651423 B/op	     669 allocs/op
+BenchmarkMA61Edmonds/acyclic/48        	   93524	      8576 ns/op	    8112 B/op	       7 allocs/op
+BenchmarkMA61Edmonds/acyclic/112       	   49862	      4147 ns/op	   18928 B/op	       7 allocs/op
+BenchmarkMA61Edmonds/acyclic/224       	   22190	      8781 ns/op	   37856 B/op	       7 allocs/op
+PASS
+
+=== bench-expand-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Edmonds/nested/48         	    2134	     89167 ns/op	  210449 B/op	     284 allocs/op
+BenchmarkMA61Edmonds/nested/112        	     428	    420385 ns/op	 1089943 B/op	     669 allocs/op
+BenchmarkMA61Edmonds/nested/224        	     151	   1331856 ns/op	 4289693 B/op	    1342 allocs/op
+BenchmarkMA61Edmonds/dense/48          	     321	    696272 ns/op	 2553759 B/op	     284 allocs/op
+BenchmarkMA61Edmonds/dense/112         	      24	   8139822 ns/op	30651424 B/op	     669 allocs/op
+BenchmarkMA61Edmonds/acyclic/48        	   99872	      7850 ns/op	    8112 B/op	       7 allocs/op
+BenchmarkMA61Edmonds/acyclic/112       	   47874	      4812 ns/op	   18928 B/op	       7 allocs/op
+BenchmarkMA61Edmonds/acyclic/224       	   22536	      8976 ns/op	   37856 B/op	       7 allocs/op
+PASS
+
+=== bench-expand-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Edmonds/nested/48         	    2436	    334438 ns/op	  210449 B/op	     284 allocs/op
+BenchmarkMA61Edmonds/nested/112        	     445	    441517 ns/op	 1089943 B/op	     669 allocs/op
+BenchmarkMA61Edmonds/nested/224        	     134	   1456824 ns/op	 4289693 B/op	    1342 allocs/op
+BenchmarkMA61Edmonds/dense/48          	     297	    663212 ns/op	 2553759 B/op	     284 allocs/op
+BenchmarkMA61Edmonds/dense/112         	      28	   6984213 ns/op	30651424 B/op	     669 allocs/op
+BenchmarkMA61Edmonds/acyclic/48        	  102271	      1974 ns/op	    8112 B/op	       7 allocs/op
+BenchmarkMA61Edmonds/acyclic/112       	   44922	      4429 ns/op	   18928 B/op	       7 allocs/op
+BenchmarkMA61Edmonds/acyclic/224       	   24340	      8299 ns/op	   37856 B/op	       7 allocs/op
+PASS
+
+=== bench-stock-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Edmonds/nested/48         	    2308	     80827 ns/op	  225368 B/op	     351 allocs/op
+BenchmarkMA61Edmonds/nested/112        	     506	    386812 ns/op	 1156568 B/op	     809 allocs/op
+BenchmarkMA61Edmonds/nested/224        	     147	   1248544 ns/op	 4528344 B/op	    1600 allocs/op
+BenchmarkMA61Edmonds/dense/48          	     331	    620101 ns/op	 2568664 B/op	     351 allocs/op
+BenchmarkMA61Edmonds/dense/112         	      28	  30583573 ns/op	30718040 B/op	     809 allocs/op
+BenchmarkMA61Edmonds/acyclic/48        	   98678	      1929 ns/op	    8112 B/op	       7 allocs/op
+BenchmarkMA61Edmonds/acyclic/112       	   46107	      4536 ns/op	   18928 B/op	       7 allocs/op
+BenchmarkMA61Edmonds/acyclic/224       	   22489	      8929 ns/op	   37856 B/op	       7 allocs/op
+PASS
+
+=== bench-stock-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Edmonds/nested/48         	    2691	     74687 ns/op	  225368 B/op	     351 allocs/op
+BenchmarkMA61Edmonds/nested/112        	     511	    376599 ns/op	 1156568 B/op	     809 allocs/op
+BenchmarkMA61Edmonds/nested/224        	     129	   1518459 ns/op	 4528344 B/op	    1600 allocs/op
+BenchmarkMA61Edmonds/dense/48          	     296	    669480 ns/op	 2568664 B/op	     351 allocs/op
+BenchmarkMA61Edmonds/dense/112         	      16	  10677480 ns/op	30718040 B/op	     809 allocs/op
+BenchmarkMA61Edmonds/acyclic/48        	  105498	      2038 ns/op	    8112 B/op	       7 allocs/op
+BenchmarkMA61Edmonds/acyclic/112       	   48344	      4454 ns/op	   18928 B/op	       7 allocs/op
+BenchmarkMA61Edmonds/acyclic/224       	   24327	      8363 ns/op	   37856 B/op	       7 allocs/op
+PASS
+
+=== bench-stock-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Edmonds/nested/48         	    2455	     85620 ns/op	  225368 B/op	     351 allocs/op
+BenchmarkMA61Edmonds/nested/112        	     438	   1940734 ns/op	 1156568 B/op	     809 allocs/op
+BenchmarkMA61Edmonds/nested/224        	     115	   1657709 ns/op	 4528344 B/op	    1600 allocs/op
+BenchmarkMA61Edmonds/dense/48          	     295	    637369 ns/op	 2568664 B/op	     351 allocs/op
+BenchmarkMA61Edmonds/dense/112         	      15	  11566834 ns/op	30718040 B/op	     809 allocs/op
+BenchmarkMA61Edmonds/acyclic/48        	  112935	      1842 ns/op	    8112 B/op	       7 allocs/op
+BenchmarkMA61Edmonds/acyclic/112       	   47182	      4345 ns/op	   18928 B/op	       7 allocs/op
+BenchmarkMA61Edmonds/acyclic/224       	   23199	      8754 ns/op	   37856 B/op	       7 allocs/op
+PASS
+
+=== bench-stock-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Edmonds/nested/48         	    2398	     80211 ns/op	  225368 B/op	     351 allocs/op
+BenchmarkMA61Edmonds/nested/112        	     512	    400126 ns/op	 1156568 B/op	     809 allocs/op
+BenchmarkMA61Edmonds/nested/224        	     141	   1401782 ns/op	 4528344 B/op	    1600 allocs/op
+BenchmarkMA61Edmonds/dense/48          	     258	    694018 ns/op	 2568664 B/op	     351 allocs/op
+BenchmarkMA61Edmonds/dense/112         	      15	  11787441 ns/op	30718040 B/op	     809 allocs/op
+BenchmarkMA61Edmonds/acyclic/48        	   10000	     46964 ns/op	    8112 B/op	       7 allocs/op
+BenchmarkMA61Edmonds/acyclic/112       	   43066	      4794 ns/op	   18928 B/op	       7 allocs/op
+BenchmarkMA61Edmonds/acyclic/224       	   23728	      9687 ns/op	   37856 B/op	       7 allocs/op
+PASS

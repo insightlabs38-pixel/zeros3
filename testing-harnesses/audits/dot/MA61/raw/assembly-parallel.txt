@@ -1,0 +1,29 @@
+=== RUN   TestMA61AssemblyExact
+    ma61_assembly_test.go:39: MA61ASSEMBLE n=1 bytes=658 changes=1 selection=080a9ed428559ef602668b4c00f114f1a11c3f6b02a435f0bdc154578e4d7f22
+    ma61_assembly_test.go:39: MA61ASSEMBLE n=3 bytes=1974 changes=3 selection=9e07ab64261fb6803c6572f7b5c3098ea68fb45873128af820d42a2262eb900b
+    ma61_assembly_test.go:39: MA61ASSEMBLE n=32 bytes=21056 changes=32 selection=49f6be3b003d7c754bc87ae96c4403b4d5600e8ad0a15b16ff93629a45fd15ee
+    ma61_assembly_test.go:39: MA61ASSEMBLE n=127 bytes=83566 changes=127 selection=52eb5a60cfa4b2ca4de28c44f2b05f4ec0774d993ad69774ff49315d0a418387
+    ma61_assembly_test.go:39: MA61ASSEMBLE n=512 bytes=336896 changes=512 selection=6b9ab243599d9bee993881e56ab09d3a71c072a5fa7f549a66724db96866df74
+--- PASS: TestMA61AssemblyExact (0.01s)
+=== RUN   TestMA61RoundedParallelTie
+    ma61_edge_tie_test.go:22: MA61TIE rounded=[0 3] plain=[1 3]
+--- PASS: TestMA61RoundedParallelTie (0.00s)
+=== RUN   TestMA61NativeSelection
+=== RUN   TestMA61NativeSelection/edmonds-
+    ma61_native_test.go:49: MA61NATIVE lane=edmonds scope="" nodes=28 oracled=0 bytes=998460 option_table=3ce8a29c759a4dca258f222345c806c133c6148bde6a8f01f2fc9a8bf92a7ed9 selection=320f0abf23cdd613b61a8abb1700df321a4bb134836e8cbcb310642ff2d92309
+=== RUN   TestMA61NativeSelection/oracle-fam0/
+    ma61_native_test.go:49: MA61NATIVE lane=oracle scope="fam0/" nodes=6 oracled=1 bytes=1605591 option_table=ee89f03e4b23687f85b7e43c281fe425e3096e7498784f94f979ae5d51bf7f97 selection=b8a02317f713c1d87e5d8fcc905ee987072ac67caca5acb407e19c0a9f384119
+=== RUN   TestMA61NativeSelection/local-fam1/
+    ma61_native_test.go:49: MA61NATIVE lane=local scope="fam1/" nodes=6 oracled=0 bytes=1497049 option_table=fd47ac390945b10b09458bdf1e86f671ed7632f6b1c365683ebf4c9533fcc415 selection=d1d2691cf63e0f705873c4ab8508735c08b6b7f13c16b641aa68adc5e8856b53
+=== RUN   TestMA61NativeSelection/edmonds-fam2/
+    ma61_native_test.go:49: MA61NATIVE lane=edmonds scope="fam2/" nodes=6 oracled=0 bytes=1518851 option_table=49c0ba043ff243b339c21adc303a1d22515bd8bbfba8198e81c7aafedf3fdba4 selection=0bdb542efb8a4a39a2770bb222237b114254ee32e6558206c37158f59bd82e77
+=== NAME  TestMA61NativeSelection
+    ma61_native_test.go:76: MA61NATIVE applied=15 published=8afb52c594a1853276c0322a85d0ac04238abef8121f84fd781656788c887fb3
+--- PASS: TestMA61NativeSelection (1.44s)
+    --- PASS: TestMA61NativeSelection/edmonds- (0.57s)
+    --- PASS: TestMA61NativeSelection/oracle-fam0/ (0.01s)
+    --- PASS: TestMA61NativeSelection/local-fam1/ (0.06s)
+    --- PASS: TestMA61NativeSelection/edmonds-fam2/ (0.05s)
+=== RUN   TestMA61ScatteredOracleReceipts
+--- PASS: TestMA61ScatteredOracleReceipts (0.00s)
+PASS

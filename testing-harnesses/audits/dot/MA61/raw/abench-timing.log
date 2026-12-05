@@ -1,0 +1,117 @@
+
+=== abench-asm-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Assembly/64-alt2         	    5360	     35612 ns/op	   50928 B/op	      41 allocs/op
+BenchmarkMA61Assembly/64-alt13        	    2733	     70310 ns/op	  135536 B/op	      45 allocs/op
+BenchmarkMA61Assembly/512-alt2        	     592	    324558 ns/op	  417504 B/op	      61 allocs/op
+BenchmarkMA61Assembly/512-alt13       	     176	    956599 ns/op	 1328096 B/op	      69 allocs/op
+BenchmarkMA61Assembly/2048-alt2       	     100	   1916682 ns/op	 1977728 B/op	      98 allocs/op
+BenchmarkMA61Assembly/2048-alt13      	      40	   4546721 ns/op	 6172032 B/op	     107 allocs/op
+PASS
+
+=== abench-asm-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Assembly/64-alt2         	    5198	     35901 ns/op	   50928 B/op	      41 allocs/op
+BenchmarkMA61Assembly/64-alt13        	    2697	     68986 ns/op	  135536 B/op	      45 allocs/op
+BenchmarkMA61Assembly/512-alt2        	     622	    284524 ns/op	  417504 B/op	      61 allocs/op
+BenchmarkMA61Assembly/512-alt13       	     285	    588687 ns/op	 1328096 B/op	      69 allocs/op
+BenchmarkMA61Assembly/2048-alt2       	     147	   1195890 ns/op	 1977728 B/op	      98 allocs/op
+BenchmarkMA61Assembly/2048-alt13      	      48	   3937418 ns/op	 6172032 B/op	     107 allocs/op
+PASS
+
+=== abench-asm-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Assembly/64-alt2         	    5232	     35322 ns/op	   50928 B/op	      41 allocs/op
+BenchmarkMA61Assembly/64-alt13        	    2580	    209569 ns/op	  135536 B/op	      45 allocs/op
+BenchmarkMA61Assembly/512-alt2        	     506	    340231 ns/op	  417504 B/op	      61 allocs/op
+BenchmarkMA61Assembly/512-alt13       	     214	    790152 ns/op	 1328096 B/op	      69 allocs/op
+BenchmarkMA61Assembly/2048-alt2       	     100	   1531855 ns/op	 1977728 B/op	      98 allocs/op
+BenchmarkMA61Assembly/2048-alt13      	      26	   5901752 ns/op	 6172032 B/op	     107 allocs/op
+PASS
+
+=== abench-astock-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Assembly/64-alt2         	    3998	     44481 ns/op	   65560 B/op	      45 allocs/op
+BenchmarkMA61Assembly/64-alt13        	    2070	    189162 ns/op	  172696 B/op	      47 allocs/op
+BenchmarkMA61Assembly/512-alt2        	     390	    393097 ns/op	  508264 B/op	      67 allocs/op
+BenchmarkMA61Assembly/512-alt13       	     202	    826036 ns/op	 1556840 B/op	      71 allocs/op
+BenchmarkMA61Assembly/2048-alt2       	     100	   1953980 ns/op	 2361848 B/op	     114 allocs/op
+BenchmarkMA61Assembly/2048-alt13      	      31	   5266413 ns/op	 7244280 B/op	     119 allocs/op
+PASS
+
+=== abench-astock-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Assembly/64-alt2         	    4050	     44305 ns/op	   65560 B/op	      45 allocs/op
+BenchmarkMA61Assembly/64-alt13        	    2032	     89017 ns/op	  172696 B/op	      47 allocs/op
+BenchmarkMA61Assembly/512-alt2        	     501	    392581 ns/op	  508264 B/op	      67 allocs/op
+BenchmarkMA61Assembly/512-alt13       	     248	   2530751 ns/op	 1556840 B/op	      71 allocs/op
+BenchmarkMA61Assembly/2048-alt2       	     100	   1772781 ns/op	 2361848 B/op	     114 allocs/op
+BenchmarkMA61Assembly/2048-alt13      	      28	   5571523 ns/op	 7244280 B/op	     119 allocs/op
+PASS
+
+=== abench-astock-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Assembly/64-alt2         	    3914	     44691 ns/op	   65560 B/op	      45 allocs/op
+BenchmarkMA61Assembly/64-alt13        	    2185	     90268 ns/op	  172696 B/op	      47 allocs/op
+BenchmarkMA61Assembly/512-alt2        	     447	    472070 ns/op	  508264 B/op	      67 allocs/op
+BenchmarkMA61Assembly/512-alt13       	     272	    676105 ns/op	 1556840 B/op	      71 allocs/op
+BenchmarkMA61Assembly/2048-alt2       	     100	   1629976 ns/op	 2361848 B/op	     114 allocs/op
+BenchmarkMA61Assembly/2048-alt13      	      46	   4547238 ns/op	 7244280 B/op	     119 allocs/op
+PASS
+
+=== abench-parallel-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Assembly/64-alt2         	    3139	    188919 ns/op	   50928 B/op	      41 allocs/op
+BenchmarkMA61Assembly/64-alt13        	    1585	    135049 ns/op	   92344 B/op	      46 allocs/op
+BenchmarkMA61Assembly/512-alt2        	     360	    473572 ns/op	  417504 B/op	      61 allocs/op
+BenchmarkMA61Assembly/512-alt13       	     142	   1161514 ns/op	 1017256 B/op	      70 allocs/op
+BenchmarkMA61Assembly/2048-alt2       	     100	   1976785 ns/op	 1977728 B/op	      98 allocs/op
+BenchmarkMA61Assembly/2048-alt13      	      26	   6488084 ns/op	 5033800 B/op	     109 allocs/op
+PASS
+
+=== abench-parallel-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Assembly/64-alt2         	    3565	     49753 ns/op	   50928 B/op	      41 allocs/op
+BenchmarkMA61Assembly/64-alt13        	    1785	    106520 ns/op	   92344 B/op	      46 allocs/op
+BenchmarkMA61Assembly/512-alt2        	     433	    395867 ns/op	  417504 B/op	      61 allocs/op
+BenchmarkMA61Assembly/512-alt13       	     189	    946790 ns/op	 1017256 B/op	      70 allocs/op
+BenchmarkMA61Assembly/2048-alt2       	     100	   1737437 ns/op	 1977728 B/op	      98 allocs/op
+BenchmarkMA61Assembly/2048-alt13      	      30	  23640698 ns/op	 5033800 B/op	     109 allocs/op
+PASS
+
+=== abench-parallel-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA61Assembly/64-alt2         	    3693	     49680 ns/op	   50928 B/op	      41 allocs/op
+BenchmarkMA61Assembly/64-alt13        	    1670	    113199 ns/op	   92344 B/op	      46 allocs/op
+BenchmarkMA61Assembly/512-alt2        	     484	    370285 ns/op	  417504 B/op	      61 allocs/op
+BenchmarkMA61Assembly/512-alt13       	     212	    850815 ns/op	 1017256 B/op	      70 allocs/op
+BenchmarkMA61Assembly/2048-alt2       	     100	   1539459 ns/op	 1977728 B/op	      98 allocs/op
+BenchmarkMA61Assembly/2048-alt13      	      39	   4665069 ns/op	 5033800 B/op	     109 allocs/op
+PASS

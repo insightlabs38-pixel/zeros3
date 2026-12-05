@@ -1,0 +1,7 @@
+# Next: LR39 shared-component moves under a real work budget
+
+Reconcile closed development, Duet and audit refs before claiming. Review overlap against MA57/MA60 and recent research. MA62's next contiguous implementation scope starts with OptimizeState reporting at DF39 line 93,018, or its equivalent on the newest explicitly closed source.
+
+- The measured native Edmonds components in MA61 were small even when all eligible parts contracted, so do not begin by replacing the entire graph algorithm for hypothetical very deep native contractions. Preserve the exact solver baseline and several independent scratch improvements.
+- MA60's strict trial missed a complete modeled shared-component saving on a 32-holder cohort. Seek recent primary literature on graph closure, fixed-charge/cohort selection and bounded large-neighborhood search. Start by separating a provably exact binary single-alternative closure lane from general multi-option, delta-dependent, read-budgeted optimization. The latter is not claimed reducible to an ordinary cut.
+- Benchmark against stock's coarse local/joint moves, its best-known exact small oracle, and an independent validated bound. Include cases where sharing is strong but candidate interactions defeat an additive score, and preserve measured negative controls. Price storage, reader/physical proof, search work and candidate prep independently. Prototypes remain branch-only.

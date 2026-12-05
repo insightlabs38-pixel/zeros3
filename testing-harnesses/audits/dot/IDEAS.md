@@ -331,3 +331,12 @@ The optimizer's negative float sentinel lost valid structural options once group
 
 ### MA60-IDEA-03: Count unique shared groups before formatting
 Exact decimal formatting avoids boxing/allocation on each key. If identical holder sequences are still common enough to dominate future traces, add a verified collision-resolving sequence dedup stage before formatting unique keys. Do not reorder first-improving groups.
+
+### MA61-IDEA-01: Do not replace Edmonds on a synthetic worst case alone
+Exact in-place contraction cut dense nested allocation roughly in half, but native contracted parts on this panel had at most four levels and small size. Measure native edge and depth distributions before considering a more complex asymptotic implementation. Retain exact ordered choices, not only equal total weight.
+
+### MA61-IDEA-02: Scope snapshots by their own indexing convention
+Reusing a global restore helper with a local selection snapshot changed native results even while contiguous synthetic tests passed. Keep local ordinal and global node identity explicit; scope tests must include sparse IDs and unchanged outside nodes. Generalize cautiously to other callers that may require full arrays.
+
+### MA61-IDEA-03: Preserve finite-weight tie behavior through contractions
+Two same-endpoint arcs with different initial weights tied on a measured floating reweight. Initial numeric dominance alone is not an exact-edge-order optimization. A safe duplicate ablation can require equality of the original bitwise cost and preserve the first occurrence; measure its extra bookkeeping before admission.
