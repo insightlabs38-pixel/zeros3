@@ -340,3 +340,12 @@ Reusing a global restore helper with a local selection snapshot changed native r
 
 ### MA61-IDEA-03: Preserve finite-weight tie behavior through contractions
 Two same-endpoint arcs with different initial weights tied on a measured floating reweight. Initial numeric dominance alone is not an exact-edge-order optimization. A safe duplicate ablation can require equality of the original bitwise cost and preserve the first occurrence; measure its extra bookkeeping before admission.
+
+### LR39-IDEA-01: Search for actual capped shared-component misses
+Exact restricted closure rescued a shaped MA60 cap miss. On four native graphs its solutions were worse than full stock global and none improved the stock-global incumbent. Acquisition must locate truly cap-limited shared cohorts before we attempt richer solver integration. One alternate per holder is not equivalent to all program choices.
+
+### LR39-IDEA-02: Keep cost, depth and transition budgets separate
+Frozen anchors can depend on mutable targets. The exact byte model is not a dependency-feasibility model. Freezing the new ancestry cut rejections, but some remain due to native constraints. A no-answer after checking an unconstrained optimum against a transition cap is not proof that no feasible budgeted improvement exists.
+
+### LR39-IDEA-03: Pre-size sparse residual arrays
+A checked compatibility range and accurate arc counting can save substantially more than changing the cut algorithm. The independent packed/capacity ablations are preserved; require native residency/timing evidence before porting.

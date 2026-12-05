@@ -1,0 +1,240 @@
+
+-- run=1 variant=stock --
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR39Closure/hub/32         	   27858	      3970 ns/op	        64.00 arcs/op	       546.0 scans/op	    9400 B/op	      23 allocs/op
+BenchmarkLR39Closure/hub/256        	    3908	     25724 ns/op	       505.0 arcs/op	      4319 scans/op	  104424 B/op	      31 allocs/op
+BenchmarkLR39Closure/hub/2048       	     416	    290017 ns/op	      4035 arcs/op	     34453 scans/op	 1030986 B/op	      41 allocs/op
+BenchmarkLR39Closure/sparse/32      	    6034	     18077 ns/op	       287.0 arcs/op	      2195 scans/op	   54248 B/op	      27 allocs/op
+BenchmarkLR39Closure/sparse/256     	     801	    160413 ns/op	      2296 arcs/op	     18303 scans/op	  500936 B/op	      36 allocs/op
+BenchmarkLR39Closure/sparse/2048    	      63	   1947959 ns/op	     18370 arcs/op	    148651 scans/op	 4871376 B/op	      50 allocs/op
+BenchmarkLR39Closure/dense/32       	     907	    125539 ns/op	      2143 arcs/op	     18983 scans/op	  468968 B/op	      32 allocs/op
+BenchmarkLR39Closure/dense/256      	      97	   1173101 ns/op	     17144 arcs/op	    152711 scans/op	 4531408 B/op	      44 allocs/op
+BenchmarkLR39Closure/dense/2048     	       2	  52390694 ns/op	    137154 arcs/op	   1219885 scans/op	37991632 B/op	      59 allocs/op
+PASS
+
+-- run=1 variant=capacity --
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR39Closure/hub/32         	   24936	      4542 ns/op	        64.00 arcs/op	       546.0 scans/op	    6376 B/op	      17 allocs/op
+BenchmarkLR39Closure/hub/256        	    4230	     28409 ns/op	       505.0 arcs/op	      4319 scans/op	   51224 B/op	      21 allocs/op
+BenchmarkLR39Closure/hub/2048       	     601	    196984 ns/op	      4035 arcs/op	     34453 scans/op	  404344 B/op	      25 allocs/op
+BenchmarkLR39Closure/sparse/32      	   13416	      9012 ns/op	       287.0 arcs/op	      2195 scans/op	   23576 B/op	      18 allocs/op
+BenchmarkLR39Closure/sparse/256     	    1458	     80698 ns/op	      2296 arcs/op	     18303 scans/op	  185592 B/op	      22 allocs/op
+BenchmarkLR39Closure/sparse/2048    	      68	   1921712 ns/op	     18370 arcs/op	    148651 scans/op	 1533176 B/op	      28 allocs/op
+BenchmarkLR39Closure/dense/32       	    1776	     61931 ns/op	      2143 arcs/op	     18983 scans/op	  145432 B/op	      18 allocs/op
+BenchmarkLR39Closure/dense/256      	     140	    850839 ns/op	     17144 arcs/op	    152711 scans/op	 1135865 B/op	      22 allocs/op
+BenchmarkLR39Closure/dense/2048     	       3	  34746783 ns/op	    137154 arcs/op	   1219885 scans/op	 9135354 B/op	      28 allocs/op
+PASS
+
+-- run=1 variant=packed --
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR39Closure/hub/32         	   32793	      3338 ns/op	        64.00 arcs/op	       546.0 scans/op	    7368 B/op	      23 allocs/op
+BenchmarkLR39Closure/hub/256        	    4800	     23303 ns/op	       505.0 arcs/op	      4319 scans/op	   77048 B/op	      31 allocs/op
+BenchmarkLR39Closure/hub/2048       	     678	    228485 ns/op	      4035 arcs/op	     34453 scans/op	  712792 B/op	      41 allocs/op
+BenchmarkLR39Closure/sparse/32      	    9206	     14569 ns/op	       287.0 arcs/op	      2195 scans/op	   39160 B/op	      27 allocs/op
+BenchmarkLR39Closure/sparse/256     	    1161	    100455 ns/op	      2296 arcs/op	     18303 scans/op	  330200 B/op	      36 allocs/op
+BenchmarkLR39Closure/sparse/2048    	      82	   1434580 ns/op	     18370 arcs/op	    148651 scans/op	 3308000 B/op	      50 allocs/op
+BenchmarkLR39Closure/dense/32       	    1447	     77792 ns/op	      2143 arcs/op	     18983 scans/op	  298232 B/op	      32 allocs/op
+BenchmarkLR39Closure/dense/256      	     132	    901358 ns/op	     17144 arcs/op	    152711 scans/op	 2968032 B/op	      44 allocs/op
+BenchmarkLR39Closure/dense/2048     	       6	  17326080 ns/op	    137154 arcs/op	   1219885 scans/op	25147872 B/op	      59 allocs/op
+PASS
+
+-- run=1 variant=packed-capacity --
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR39Closure/hub/32         	   38169	      2885 ns/op	        64.00 arcs/op	       546.0 scans/op	    5352 B/op	      17 allocs/op
+BenchmarkLR39Closure/hub/256        	    6212	     19692 ns/op	       505.0 arcs/op	      4319 scans/op	   43032 B/op	      21 allocs/op
+BenchmarkLR39Closure/hub/2048       	     828	    152269 ns/op	      4035 arcs/op	     34453 scans/op	  338808 B/op	      25 allocs/op
+BenchmarkLR39Closure/sparse/32      	   10000	     10130 ns/op	       287.0 arcs/op	      2195 scans/op	   18712 B/op	      18 allocs/op
+BenchmarkLR39Closure/sparse/256     	    1416	     92679 ns/op	      2296 arcs/op	     18303 scans/op	  144632 B/op	      22 allocs/op
+BenchmarkLR39Closure/sparse/2048    	      48	   2326178 ns/op	     18370 arcs/op	    148651 scans/op	 1238264 B/op	      28 allocs/op
+BenchmarkLR39Closure/dense/32       	    1788	     61496 ns/op	      2143 arcs/op	     18983 scans/op	  112664 B/op	      18 allocs/op
+BenchmarkLR39Closure/dense/256      	     151	    796900 ns/op	     17144 arcs/op	    152711 scans/op	  857337 B/op	      22 allocs/op
+BenchmarkLR39Closure/dense/2048     	      10	  19302935 ns/op	    137154 arcs/op	   1219885 scans/op	 6939902 B/op	      28 allocs/op
+PASS
+
+-- run=2 variant=stock --
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR39Closure/hub/32         	   26391	      4023 ns/op	        64.00 arcs/op	       546.0 scans/op	    9400 B/op	      23 allocs/op
+BenchmarkLR39Closure/hub/256        	    4638	     24039 ns/op	       505.0 arcs/op	      4319 scans/op	  104424 B/op	      31 allocs/op
+BenchmarkLR39Closure/hub/2048       	     624	    199791 ns/op	      4035 arcs/op	     34453 scans/op	 1030986 B/op	      41 allocs/op
+BenchmarkLR39Closure/sparse/32      	   10000	     13064 ns/op	       287.0 arcs/op	      2195 scans/op	   54248 B/op	      27 allocs/op
+BenchmarkLR39Closure/sparse/256     	    1125	    140986 ns/op	      2296 arcs/op	     18303 scans/op	  500936 B/op	      36 allocs/op
+BenchmarkLR39Closure/sparse/2048    	      51	   2022427 ns/op	     18370 arcs/op	    148651 scans/op	 4871376 B/op	      50 allocs/op
+BenchmarkLR39Closure/dense/32       	    1052	    110066 ns/op	      2143 arcs/op	     18983 scans/op	  468968 B/op	      32 allocs/op
+BenchmarkLR39Closure/dense/256      	      86	   1381530 ns/op	     17144 arcs/op	    152711 scans/op	 4531408 B/op	      44 allocs/op
+BenchmarkLR39Closure/dense/2048     	       3	  35812694 ns/op	    137154 arcs/op	   1219885 scans/op	37991632 B/op	      59 allocs/op
+PASS
+
+-- run=2 variant=capacity --
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR39Closure/hub/32         	   36580	      3438 ns/op	        64.00 arcs/op	       546.0 scans/op	    6376 B/op	      17 allocs/op
+BenchmarkLR39Closure/hub/256        	    4104	     28579 ns/op	       505.0 arcs/op	      4319 scans/op	   51224 B/op	      21 allocs/op
+BenchmarkLR39Closure/hub/2048       	     556	    209141 ns/op	      4035 arcs/op	     34453 scans/op	  404344 B/op	      25 allocs/op
+BenchmarkLR39Closure/sparse/32      	   13172	      9129 ns/op	       287.0 arcs/op	      2195 scans/op	   23576 B/op	      18 allocs/op
+BenchmarkLR39Closure/sparse/256     	    1416	     82518 ns/op	      2296 arcs/op	     18303 scans/op	  185592 B/op	      22 allocs/op
+BenchmarkLR39Closure/sparse/2048    	      90	   1517778 ns/op	     18370 arcs/op	    148651 scans/op	 1533176 B/op	      28 allocs/op
+BenchmarkLR39Closure/dense/32       	    1927	     63060 ns/op	      2143 arcs/op	     18983 scans/op	  145432 B/op	      18 allocs/op
+BenchmarkLR39Closure/dense/256      	     150	    815615 ns/op	     17144 arcs/op	    152711 scans/op	 1135866 B/op	      22 allocs/op
+BenchmarkLR39Closure/dense/2048     	       9	  13790463 ns/op	    137154 arcs/op	   1219885 scans/op	 9135358 B/op	      28 allocs/op
+PASS
+
+-- run=2 variant=packed --
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR39Closure/hub/32         	   30756	      3598 ns/op	        64.00 arcs/op	       546.0 scans/op	    7368 B/op	      23 allocs/op
+BenchmarkLR39Closure/hub/256        	    4512	     28532 ns/op	       505.0 arcs/op	      4319 scans/op	   77048 B/op	      31 allocs/op
+BenchmarkLR39Closure/hub/2048       	     696	    198146 ns/op	      4035 arcs/op	     34453 scans/op	  712792 B/op	      41 allocs/op
+BenchmarkLR39Closure/sparse/32      	    6355	     19314 ns/op	       287.0 arcs/op	      2195 scans/op	   39160 B/op	      27 allocs/op
+BenchmarkLR39Closure/sparse/256     	     831	    145286 ns/op	      2296 arcs/op	     18303 scans/op	  330200 B/op	      36 allocs/op
+BenchmarkLR39Closure/sparse/2048    	      69	   1616234 ns/op	     18370 arcs/op	    148651 scans/op	 3308000 B/op	      50 allocs/op
+BenchmarkLR39Closure/dense/32       	    1320	     82301 ns/op	      2143 arcs/op	     18983 scans/op	  298232 B/op	      32 allocs/op
+BenchmarkLR39Closure/dense/256      	     124	    958892 ns/op	     17144 arcs/op	    152711 scans/op	 2968032 B/op	      44 allocs/op
+BenchmarkLR39Closure/dense/2048     	       5	  28096283 ns/op	    137154 arcs/op	   1219885 scans/op	25147872 B/op	      59 allocs/op
+PASS
+
+-- run=2 variant=packed-capacity --
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR39Closure/hub/32         	   35697	      3235 ns/op	        64.00 arcs/op	       546.0 scans/op	    5352 B/op	      17 allocs/op
+BenchmarkLR39Closure/hub/256        	    5098	     21487 ns/op	       505.0 arcs/op	      4319 scans/op	   43032 B/op	      21 allocs/op
+BenchmarkLR39Closure/hub/2048       	     726	    163432 ns/op	      4035 arcs/op	     34453 scans/op	  338808 B/op	      25 allocs/op
+BenchmarkLR39Closure/sparse/32      	   10000	     19681 ns/op	       287.0 arcs/op	      2195 scans/op	   18712 B/op	      18 allocs/op
+BenchmarkLR39Closure/sparse/256     	     920	    129474 ns/op	      2296 arcs/op	     18303 scans/op	  144632 B/op	      22 allocs/op
+BenchmarkLR39Closure/sparse/2048    	      74	   1714172 ns/op	     18370 arcs/op	    148651 scans/op	 1238264 B/op	      28 allocs/op
+BenchmarkLR39Closure/dense/32       	    1292	     85494 ns/op	      2143 arcs/op	     18983 scans/op	  112664 B/op	      18 allocs/op
+BenchmarkLR39Closure/dense/256      	     100	   1871696 ns/op	     17144 arcs/op	    152711 scans/op	  857337 B/op	      22 allocs/op
+BenchmarkLR39Closure/dense/2048     	       6	  18255889 ns/op	    137154 arcs/op	   1219885 scans/op	 6939901 B/op	      28 allocs/op
+PASS
+
+-- run=3 variant=stock --
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR39Closure/hub/32         	   29493	      4248 ns/op	        64.00 arcs/op	       546.0 scans/op	    9400 B/op	      23 allocs/op
+BenchmarkLR39Closure/hub/256        	    3608	     28136 ns/op	       505.0 arcs/op	      4319 scans/op	  104424 B/op	      31 allocs/op
+BenchmarkLR39Closure/hub/2048       	     576	    227529 ns/op	      4035 arcs/op	     34453 scans/op	 1030986 B/op	      41 allocs/op
+BenchmarkLR39Closure/sparse/32      	    8788	     13309 ns/op	       287.0 arcs/op	      2195 scans/op	   54248 B/op	      27 allocs/op
+BenchmarkLR39Closure/sparse/256     	    1110	    118505 ns/op	      2296 arcs/op	     18303 scans/op	  500936 B/op	      36 allocs/op
+BenchmarkLR39Closure/sparse/2048    	      68	   1840554 ns/op	     18370 arcs/op	    148651 scans/op	 4871376 B/op	      50 allocs/op
+BenchmarkLR39Closure/dense/32       	    1500	     84977 ns/op	      2143 arcs/op	     18983 scans/op	  468968 B/op	      32 allocs/op
+BenchmarkLR39Closure/dense/256      	     108	   1102557 ns/op	     17144 arcs/op	    152711 scans/op	 4531408 B/op	      44 allocs/op
+BenchmarkLR39Closure/dense/2048     	       5	  22961902 ns/op	    137154 arcs/op	   1219885 scans/op	37991632 B/op	      59 allocs/op
+PASS
+
+-- run=3 variant=capacity --
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR39Closure/hub/32         	   38086	      2901 ns/op	        64.00 arcs/op	       546.0 scans/op	    6376 B/op	      17 allocs/op
+BenchmarkLR39Closure/hub/256        	    6270	     19097 ns/op	       505.0 arcs/op	      4319 scans/op	   51224 B/op	      21 allocs/op
+BenchmarkLR39Closure/hub/2048       	     824	    145245 ns/op	      4035 arcs/op	     34453 scans/op	  404344 B/op	      25 allocs/op
+BenchmarkLR39Closure/sparse/32      	   12166	      9760 ns/op	       287.0 arcs/op	      2195 scans/op	   23576 B/op	      18 allocs/op
+BenchmarkLR39Closure/sparse/256     	    1438	     84322 ns/op	      2296 arcs/op	     18303 scans/op	  185592 B/op	      22 allocs/op
+BenchmarkLR39Closure/sparse/2048    	      70	   1592404 ns/op	     18370 arcs/op	    148651 scans/op	 1533176 B/op	      28 allocs/op
+BenchmarkLR39Closure/dense/32       	    1357	    266483 ns/op	      2143 arcs/op	     18983 scans/op	  145432 B/op	      18 allocs/op
+BenchmarkLR39Closure/dense/256      	      20	   5178949 ns/op	     17144 arcs/op	    152711 scans/op	 1135867 B/op	      22 allocs/op
+BenchmarkLR39Closure/dense/2048     	       9	  11606274 ns/op	    137154 arcs/op	   1219885 scans/op	 9135360 B/op	      28 allocs/op
+PASS
+
+-- run=3 variant=packed --
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR39Closure/hub/32         	   30889	      3429 ns/op	        64.00 arcs/op	       546.0 scans/op	    7368 B/op	      23 allocs/op
+BenchmarkLR39Closure/hub/256        	    5178	     22356 ns/op	       505.0 arcs/op	      4319 scans/op	   77048 B/op	      31 allocs/op
+BenchmarkLR39Closure/hub/2048       	     656	    177540 ns/op	      4035 arcs/op	     34453 scans/op	  712792 B/op	      41 allocs/op
+BenchmarkLR39Closure/sparse/32      	    9751	     13247 ns/op	       287.0 arcs/op	      2195 scans/op	   39160 B/op	      27 allocs/op
+BenchmarkLR39Closure/sparse/256     	    1185	    123872 ns/op	      2296 arcs/op	     18303 scans/op	  330200 B/op	      36 allocs/op
+BenchmarkLR39Closure/sparse/2048    	      70	   1713926 ns/op	     18370 arcs/op	    148651 scans/op	 3308000 B/op	      50 allocs/op
+BenchmarkLR39Closure/dense/32       	    1070	    103007 ns/op	      2143 arcs/op	     18983 scans/op	  298232 B/op	      32 allocs/op
+BenchmarkLR39Closure/dense/256      	      96	   1048776 ns/op	     17144 arcs/op	    152711 scans/op	 2968031 B/op	      44 allocs/op
+BenchmarkLR39Closure/dense/2048     	       7	  16347497 ns/op	    137154 arcs/op	   1219885 scans/op	25147872 B/op	      59 allocs/op
+PASS
+
+-- run=3 variant=packed-capacity --
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR39Closure/hub/32         	   10624	     10685 ns/op	        64.00 arcs/op	       546.0 scans/op	    5352 B/op	      17 allocs/op
+BenchmarkLR39Closure/hub/256        	    3307	     33272 ns/op	       505.0 arcs/op	      4319 scans/op	   43032 B/op	      21 allocs/op
+BenchmarkLR39Closure/hub/2048       	     800	    145126 ns/op	      4035 arcs/op	     34453 scans/op	  338808 B/op	      25 allocs/op
+BenchmarkLR39Closure/sparse/32      	   12400	      9581 ns/op	       287.0 arcs/op	      2195 scans/op	   18712 B/op	      18 allocs/op
+BenchmarkLR39Closure/sparse/256     	    1468	     82439 ns/op	      2296 arcs/op	     18303 scans/op	  144632 B/op	      22 allocs/op
+BenchmarkLR39Closure/sparse/2048    	      60	   2440996 ns/op	     18370 arcs/op	    148651 scans/op	 1238264 B/op	      28 allocs/op
+BenchmarkLR39Closure/dense/32       	    1750	     60884 ns/op	      2143 arcs/op	     18983 scans/op	  112664 B/op	      18 allocs/op
+BenchmarkLR39Closure/dense/256      	     152	    768926 ns/op	     17144 arcs/op	    152711 scans/op	  857337 B/op	      22 allocs/op
+BenchmarkLR39Closure/dense/2048     	       9	  11237380 ns/op	    137154 arcs/op	   1219885 scans/op	 6939904 B/op	      28 allocs/op
+PASS
+
+-- run=4 variant=stock --
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR39Closure/hub/32         	   33502	      3505 ns/op	        64.00 arcs/op	       546.0 scans/op	    9400 B/op	      23 allocs/op
+BenchmarkLR39Closure/hub/256        	    4732	     26867 ns/op	       505.0 arcs/op	      4319 scans/op	  104424 B/op	      31 allocs/op
+BenchmarkLR39Closure/hub/2048       	     100	   1290120 ns/op	      4035 arcs/op	     34453 scans/op	 1030986 B/op	      41 allocs/op
+BenchmarkLR39Closure/sparse/32      	    2469	    106582 ns/op	       287.0 arcs/op	      2195 scans/op	   54248 B/op	      27 allocs/op
+BenchmarkLR39Closure/sparse/256     	     916	    117912 ns/op	      2296 arcs/op	     18303 scans/op	  500936 B/op	      36 allocs/op
+BenchmarkLR39Closure/sparse/2048    	      58	   1753577 ns/op	     18370 arcs/op	    148651 scans/op	 4871376 B/op	      50 allocs/op
+BenchmarkLR39Closure/dense/32       	    1136	     91227 ns/op	      2143 arcs/op	     18983 scans/op	  468968 B/op	      32 allocs/op
+BenchmarkLR39Closure/dense/256      	      80	   1272712 ns/op	     17144 arcs/op	    152711 scans/op	 4531408 B/op	      44 allocs/op
+BenchmarkLR39Closure/dense/2048     	       4	  37371512 ns/op	    137154 arcs/op	   1219885 scans/op	37991632 B/op	      59 allocs/op
+PASS
+
+-- run=4 variant=capacity --
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR39Closure/hub/32         	   29536	      3902 ns/op	        64.00 arcs/op	       546.0 scans/op	    6376 B/op	      17 allocs/op
+BenchmarkLR39Closure/hub/256        	    4545	     23174 ns/op	       505.0 arcs/op	      4319 scans/op	   51224 B/op	      21 allocs/op
+BenchmarkLR39Closure/hub/2048       	     640	    188185 ns/op	      4035 arcs/op	     34453 scans/op	  404344 B/op	      25 allocs/op
+BenchmarkLR39Closure/sparse/32      	   12895	      9340 ns/op	       287.0 arcs/op	      2195 scans/op	   23576 B/op	      18 allocs/op
+BenchmarkLR39Closure/sparse/256     	    1459	     82079 ns/op	      2296 arcs/op	     18303 scans/op	  185592 B/op	      22 allocs/op
+BenchmarkLR39Closure/sparse/2048    	      91	   1228906 ns/op	     18370 arcs/op	    148651 scans/op	 1533176 B/op	      28 allocs/op
+BenchmarkLR39Closure/dense/32       	    1900	     57510 ns/op	      2143 arcs/op	     18983 scans/op	  145432 B/op	      18 allocs/op
+BenchmarkLR39Closure/dense/256      	     152	    823384 ns/op	     17144 arcs/op	    152711 scans/op	 1135866 B/op	      22 allocs/op
+BenchmarkLR39Closure/dense/2048     	      10	  10430602 ns/op	    137154 arcs/op	   1219885 scans/op	 9135360 B/op	      28 allocs/op
+PASS
+
+-- run=4 variant=packed --
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR39Closure/hub/32         	   28242	      5159 ns/op	        64.00 arcs/op	       546.0 scans/op	    7368 B/op	      23 allocs/op
+BenchmarkLR39Closure/hub/256        	    4665	     23210 ns/op	       505.0 arcs/op	      4319 scans/op	   77048 B/op	      31 allocs/op
+BenchmarkLR39Closure/hub/2048       	     700	    219665 ns/op	      4035 arcs/op	     34453 scans/op	  712792 B/op	      41 allocs/op
+BenchmarkLR39Closure/sparse/32      	    4615	     58506 ns/op	       287.0 arcs/op	      2195 scans/op	   39160 B/op	      27 allocs/op
+BenchmarkLR39Closure/sparse/256     	     217	    477612 ns/op	      2296 arcs/op	     18303 scans/op	  330200 B/op	      36 allocs/op
+BenchmarkLR39Closure/sparse/2048    	      74	   1540240 ns/op	     18370 arcs/op	    148651 scans/op	 3308000 B/op	      50 allocs/op
+BenchmarkLR39Closure/dense/32       	    1516	     74779 ns/op	      2143 arcs/op	     18983 scans/op	  298232 B/op	      32 allocs/op
+BenchmarkLR39Closure/dense/256      	     105	   1154215 ns/op	     17144 arcs/op	    152711 scans/op	 2968031 B/op	      44 allocs/op
+BenchmarkLR39Closure/dense/2048     	       5	  21494681 ns/op	    137154 arcs/op	   1219885 scans/op	25147872 B/op	      59 allocs/op
+PASS
+
+-- run=4 variant=packed-capacity --
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR39Closure/hub/32         	   23685	      4916 ns/op	        64.00 arcs/op	       546.0 scans/op	    5352 B/op	      17 allocs/op
+BenchmarkLR39Closure/hub/256        	    5443	     21060 ns/op	       505.0 arcs/op	      4319 scans/op	   43032 B/op	      21 allocs/op
+BenchmarkLR39Closure/hub/2048       	     858	    156821 ns/op	      4035 arcs/op	     34453 scans/op	  338808 B/op	      25 allocs/op
+BenchmarkLR39Closure/sparse/32      	   11726	     10255 ns/op	       287.0 arcs/op	      2195 scans/op	   18712 B/op	      18 allocs/op
+BenchmarkLR39Closure/sparse/256     	    1210	     86498 ns/op	      2296 arcs/op	     18303 scans/op	  144632 B/op	      22 allocs/op
+BenchmarkLR39Closure/sparse/2048    	     100	   1239867 ns/op	     18370 arcs/op	    148651 scans/op	 1238264 B/op	      28 allocs/op
+BenchmarkLR39Closure/dense/32       	    1953	     61021 ns/op	      2143 arcs/op	     18983 scans/op	  112664 B/op	      18 allocs/op
+BenchmarkLR39Closure/dense/256      	     153	    850685 ns/op	     17144 arcs/op	    152711 scans/op	  857337 B/op	      22 allocs/op
+BenchmarkLR39Closure/dense/2048     	       9	  11620949 ns/op	    137154 arcs/op	   1219885 scans/op	 6939904 B/op	      28 allocs/op
+PASS

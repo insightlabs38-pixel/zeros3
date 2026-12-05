@@ -1,0 +1,39 @@
+=== RUN   TestLR39Native
+=== RUN   TestLR39Native/df32-joint-alts
+    lr39_native_test.go:123: LR39NATIVE family=df32 deck=joint-alts nodes=28 parts=8 allowed=149 stable=0 variables=0 multi=0 old_shared=0 anchored=0 pin_terms=0 opt_visits=177 component_visits=0 qualified=0 mono=0 signed_only=0 conflict=0 cap_hit=0 positive=0 kept=0 rollback=0 exhaustive_parts=0 scans=0 transitions=0 bytes_before=1636273 bytes_after=1636273 modeled_saved=0 joint_bytes=1188100 joint_transitions=234 changed=0
+=== RUN   TestLR39Native/df32-all-alts
+    lr39_native_test.go:123: LR39NATIVE family=df32 deck=all-alts nodes=28 parts=8 allowed=149 stable=0 variables=0 multi=0 old_shared=0 anchored=0 pin_terms=0 opt_visits=177 component_visits=0 qualified=0 mono=0 signed_only=0 conflict=0 cap_hit=0 positive=0 kept=0 rollback=0 exhaustive_parts=0 scans=0 transitions=0 bytes_before=1636273 bytes_after=1636273 modeled_saved=0 joint_bytes=1188100 joint_transitions=234 changed=0
+=== RUN   TestLR39Native/df32-anchor-a
+    lr39_native_test.go:123: LR39NATIVE family=df32 deck=anchor-a nodes=28 parts=8 allowed=73 stable=43 variables=12 multi=11 old_shared=1 anchored=12 pin_terms=10 opt_visits=89 component_visits=109 qualified=5 mono=5 signed_only=0 conflict=0 cap_hit=0 positive=5 kept=5 rollback=0 exhaustive_parts=5 scans=1302 transitions=12 bytes_before=1636273 bytes_after=1101324 modeled_saved=534949 joint_bytes=1188100 joint_transitions=234 changed=12
+    lr39_native_test.go:137: LR39PUBLISHED family=df32 deck=anchor-a applied=12
+=== RUN   TestLR39Native/df32-anchor-b
+    lr39_native_test.go:123: LR39NATIVE family=df32 deck=anchor-b nodes=28 parts=8 allowed=76 stable=46 variables=12 multi=11 old_shared=1 anchored=12 pin_terms=10 opt_visits=88 component_visits=106 qualified=5 mono=5 signed_only=0 conflict=0 cap_hit=0 positive=5 kept=5 rollback=0 exhaustive_parts=5 scans=1212 transitions=12 bytes_before=1636273 bytes_after=1123147 modeled_saved=513126 joint_bytes=1188100 joint_transitions=234 changed=12
+    lr39_native_test.go:137: LR39PUBLISHED family=df32 deck=anchor-b applied=12
+--- PASS: TestLR39Native (33.03s)
+    --- PASS: TestLR39Native/df32-joint-alts (7.17s)
+    --- PASS: TestLR39Native/df32-all-alts (7.39s)
+    --- PASS: TestLR39Native/df32-anchor-a (8.77s)
+    --- PASS: TestLR39Native/df32-anchor-b (9.70s)
+=== RUN   TestLR39RescuesMA60
+    lr39_native_test.go:193: LR39BUDGET members=1 alts=1 option_visits=2 closure_scans=23 bytes_before=1048576 bytes_after=12 closure_transitions=1 guarded_rollback=2 stock_transitions=0 stock_bytes=1048576
+    lr39_native_test.go:193: LR39BUDGET members=1 alts=8 option_visits=9 closure_scans=23 bytes_before=1048576 bytes_after=12 closure_transitions=1 guarded_rollback=2 stock_transitions=0 stock_bytes=1048576
+    lr39_native_test.go:193: LR39BUDGET members=1 alts=64 option_visits=65 closure_scans=23 bytes_before=1048576 bytes_after=12 closure_transitions=1 guarded_rollback=2 stock_transitions=0 stock_bytes=1048576
+    lr39_native_test.go:193: LR39BUDGET members=1 alts=256 option_visits=257 closure_scans=23 bytes_before=1048576 bytes_after=12 closure_transitions=1 guarded_rollback=2 stock_transitions=0 stock_bytes=1048576
+    lr39_native_test.go:193: LR39BUDGET members=4 alts=1 option_visits=8 closure_scans=71 bytes_before=1048576 bytes_after=48 closure_transitions=4 guarded_rollback=8 stock_transitions=24 stock_bytes=48
+    lr39_native_test.go:193: LR39BUDGET members=4 alts=8 option_visits=36 closure_scans=71 bytes_before=1048576 bytes_after=48 closure_transitions=4 guarded_rollback=8 stock_transitions=164 stock_bytes=48
+    lr39_native_test.go:193: LR39BUDGET members=4 alts=64 option_visits=260 closure_scans=71 bytes_before=1048576 bytes_after=48 closure_transitions=4 guarded_rollback=8 stock_transitions=1284 stock_bytes=48
+    lr39_native_test.go:193: LR39BUDGET members=4 alts=256 option_visits=1028 closure_scans=71 bytes_before=1048576 bytes_after=48 closure_transitions=4 guarded_rollback=8 stock_transitions=5124 stock_bytes=48
+    lr39_native_test.go:193: LR39BUDGET members=16 alts=1 option_visits=32 closure_scans=263 bytes_before=1048576 bytes_after=192 closure_transitions=16 guarded_rollback=32 stock_transitions=288 stock_bytes=192
+    lr39_native_test.go:193: LR39BUDGET members=16 alts=8 option_visits=144 closure_scans=263 bytes_before=1048576 bytes_after=192 closure_transitions=16 guarded_rollback=32 stock_transitions=2192 stock_bytes=192
+    lr39_native_test.go:193: LR39BUDGET members=16 alts=64 option_visits=1040 closure_scans=263 bytes_before=1048576 bytes_after=192 closure_transitions=16 guarded_rollback=32 stock_transitions=17424 stock_bytes=192
+    lr39_native_test.go:193: LR39BUDGET members=16 alts=256 option_visits=4112 closure_scans=263 bytes_before=1048576 bytes_after=192 closure_transitions=16 guarded_rollback=32 stock_transitions=69648 stock_bytes=192
+    lr39_native_test.go:193: LR39BUDGET members=32 alts=1 option_visits=64 closure_scans=519 bytes_before=1048576 bytes_after=384 closure_transitions=32 guarded_rollback=64 stock_transitions=1088 stock_bytes=384
+    lr39_native_test.go:193: LR39BUDGET members=32 alts=8 option_visits=288 closure_scans=519 bytes_before=1048576 bytes_after=384 closure_transitions=32 guarded_rollback=64 stock_transitions=8480 stock_bytes=384
+    lr39_native_test.go:193: LR39BUDGET members=32 alts=64 option_visits=2080 closure_scans=519 bytes_before=1048576 bytes_after=384 closure_transitions=32 guarded_rollback=64 stock_transitions=67616 stock_bytes=384
+    lr39_native_test.go:193: LR39BUDGET members=32 alts=256 option_visits=8224 closure_scans=519 bytes_before=1048576 bytes_after=384 closure_transitions=32 guarded_rollback=64 stock_transitions=270368 stock_bytes=384
+    lr39_native_test.go:193: LR39BUDGET members=64 alts=1 option_visits=128 closure_scans=1031 bytes_before=1048576 bytes_after=768 closure_transitions=64 guarded_rollback=128 stock_transitions=4224 stock_bytes=768
+    lr39_native_test.go:193: LR39BUDGET members=64 alts=8 option_visits=576 closure_scans=1031 bytes_before=1048576 bytes_after=768 closure_transitions=64 guarded_rollback=128 stock_transitions=33344 stock_bytes=768
+    lr39_native_test.go:193: LR39BUDGET members=64 alts=64 option_visits=4160 closure_scans=1031 bytes_before=1048576 bytes_after=768 closure_transitions=64 guarded_rollback=128 stock_transitions=266304 stock_bytes=768
+--- PASS: TestLR39RescuesMA60 (0.69s)
+PASS
+ok  	zeros3	34.937s

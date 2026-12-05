@@ -1,0 +1,75 @@
+--- a/code/closure.go
++++ b/code/closure.go
+@@ -52,7 +52,7 @@
+ }
+ 
+ type lr39Link struct {
+-	v, next  int
++	v, next  int32
+ 	residual int64
+ }
+ type lr39Flow struct {
+@@ -71,7 +71,7 @@
+ 	return true
+ }
+ func (f *lr39Flow) add(u, v int, c int64) {
+-	f.links = append(f.links, lr39Link{v, f.head[u], c}, lr39Link{u, f.head[v], 0})
++	f.links = append(f.links, lr39Link{int32(v), int32(f.head[u]), c}, lr39Link{int32(u), int32(f.head[v]), 0})
+ 	f.head[u], f.head[v] = len(f.links)-2, len(f.links)-1
+ }
+ func (f *lr39Flow) levelGraph(s, t int) bool {
+@@ -82,7 +82,7 @@
+ 	f.q = append(f.q[:0], s)
+ 	for i := 0; i < len(f.q); i++ {
+ 		u := f.q[i]
+-		for j := f.head[u]; j >= 0; j = f.links[j].next {
++		for j := f.head[u]; j >= 0; j = int(f.links[j].next) {
+ 			if !f.charge() {
+ 				return false
+ 			}
+@@ -91,7 +91,7 @@
+ 				continue
+ 			}
+ 			f.level[a.v] = f.level[u] + 1
+-			f.q = append(f.q, a.v)
++			f.q = append(f.q, int(a.v))
+ 		}
+ 		// Last no-path BFS always traverses the entire residual source side.
+ 		if f.level[t] >= 0 {
+@@ -104,7 +104,7 @@
+ 	if u == t {
+ 		return w
+ 	}
+-	for ; f.work[u] >= 0; f.work[u] = f.links[f.work[u]].next {
++	for ; f.work[u] >= 0; f.work[u] = int(f.links[f.work[u]].next) {
+ 		if !f.charge() {
+ 			return 0
+ 		}
+@@ -113,7 +113,7 @@
+ 		if a.residual == 0 || f.level[a.v] != f.level[u]+1 {
+ 			continue
+ 		}
+-		x := f.augment(a.v, t, min(w, a.residual))
++		x := f.augment(int(a.v), t, min(w, a.residual))
+ 		if f.abort {
+ 			return 0
+ 		}
+@@ -266,6 +266,18 @@
+ 	for i := range f.head {
+ 		f.head[i] = -1
+ 	}
++	upper := prefix[n]
++	for _, c := range p.switchCost {
++		if c != 0 {
++			upper++
++		}
++	}
++	for _, c := range sign[n:] {
++		if c != 0 {
++			upper++
++		}
++	}
++	f.links = make([]lr39Link, 0, 2*upper)
+ 	for i, c := range p.switchCost {
+ 		if sign[i] == 2 {
+ 			c = -c
