@@ -1,0 +1,12 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -89819,7 +89819,8 @@
+ }
+ 
+ func (e *rgEval) invalidate(v int32) {
+-	stack := []int32{v}
++	var small [32]int32
++	stack := append(small[:0], v)
+ 	seen := map[int32]bool{}
+ 	for len(stack) > 0 {
+ 		x := stack[len(stack)-1]

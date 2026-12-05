@@ -298,3 +298,6 @@ The in-pass memo encodes the ordered selected nodes before a lookup. A fingerpri
 
 ### LR37-IDEA-01: Exact numeric encoding only after a cheap all-file eligibility signal
 For unusually diverse modeled costs, a fixed-frame exact decimal probe is promising, but SHA order loses telemetry adjacency and two compressions cost CPU on no-gain files. Price large real R maps and physical disk pages before another format experiment. Keep the legacy reader allocation improvement independent.
+
+### MA57-IDEA-01: Profile actual pack-projection occupancy before using a retained rank bitmap
+A rank-indexed active projection preserves physical and rewrite arithmetic and wins dramatically on sparse synthetic native evaluator graphs. Above the sparse cutoff it falls back to the stock scan but still charges transition maintenance and rank/bitmap residency. Capture authenticated large real optimizer cohorts, the active fraction across trials and tail batches, and the end-to-end opportunity before adopting it.

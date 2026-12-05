@@ -1,0 +1,230 @@
+
+=== recheck-selected-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA57Build/1024/false         	    7809	     41417 ns/op	   86360 B/op	      19 allocs/op
+BenchmarkMA57Build/1024/true          	    4814	    137342 ns/op	  119704 B/op	      25 allocs/op
+BenchmarkMA57Build/65536/false        	      48	   8167252 ns/op	 5309144 B/op	      19 allocs/op
+BenchmarkMA57Build/65536/true         	      28	  11407118 ns/op	 7406872 B/op	      25 allocs/op
+BenchmarkMA57Invalidate/leaf          	37212840	         8.848 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/few           	 5138300	        61.65 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/wide          	   61629	      5724 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/very-wide     	    5548	     65299 ns/op	      20 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/chain         	   36146	      9265 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Read/12/sparse           	   71925	      4562 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Read/12/whole            	  571072	       570.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Read/96/sparse           	   55118	      6093 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Read/96/whole            	   78788	      4915 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Read/1024/sparse         	   48285	      6886 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Read/1024/whole          	    1878	    183738 ns/op	  112320 B/op	      40 allocs/op
+BenchmarkMA57Native                   	       2	 258696158 ns/op	223721828 B/op	  414092 allocs/op
+PASS
+
+=== recheck-selected-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA57Build/1024/false         	    7747	     43320 ns/op	   86360 B/op	      19 allocs/op
+BenchmarkMA57Build/1024/true          	    5014	     64992 ns/op	  119704 B/op	      25 allocs/op
+BenchmarkMA57Build/65536/false        	      45	   7259696 ns/op	 5309144 B/op	      19 allocs/op
+BenchmarkMA57Build/65536/true         	      28	  11677571 ns/op	 7406872 B/op	      25 allocs/op
+BenchmarkMA57Invalidate/leaf          	28241097	        10.10 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/few           	 5286554	        66.96 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/wide          	   56952	      5989 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/very-wide     	    5072	     67102 ns/op	      22 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/chain         	   35670	      9197 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Read/12/sparse           	   73159	      5517 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Read/12/whole            	  593701	       591.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Read/96/sparse           	   53900	      6539 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Read/96/whole            	   78868	      4279 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Read/1024/sparse         	   54565	      6334 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Read/1024/whole          	    2175	    284853 ns/op	  112320 B/op	      40 allocs/op
+BenchmarkMA57Native                   	       2	 291835992 ns/op	223694468 B/op	  414089 allocs/op
+PASS
+
+=== recheck-selected-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA57Build/1024/false         	    6186	     58395 ns/op	   86360 B/op	      19 allocs/op
+BenchmarkMA57Build/1024/true          	    4128	     79276 ns/op	  119704 B/op	      25 allocs/op
+BenchmarkMA57Build/65536/false        	      20	  27833349 ns/op	 5309144 B/op	      19 allocs/op
+BenchmarkMA57Build/65536/true         	      21	  14891310 ns/op	 7406873 B/op	      25 allocs/op
+BenchmarkMA57Invalidate/leaf          	35502001	         9.559 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/few           	 4584846	        68.27 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/wide          	   61513	      5574 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/very-wide     	    4897	     74440 ns/op	      23 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/chain         	   33950	      9879 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Read/12/sparse           	   64014	      4894 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Read/12/whole            	  602503	       572.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Read/96/sparse           	   54210	      6172 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Read/96/whole            	   77392	      4206 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Read/1024/sparse         	   52551	      7598 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Read/1024/whole          	    2434	    168262 ns/op	  112320 B/op	      40 allocs/op
+BenchmarkMA57Native                   	       1	 285259785 ns/op	223689936 B/op	  414083 allocs/op
+PASS
+
+=== recheck-selected-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA57Build/1024/false         	    7360	     57950 ns/op	   86360 B/op	      19 allocs/op
+BenchmarkMA57Build/1024/true          	    1522	    186963 ns/op	  119704 B/op	      25 allocs/op
+BenchmarkMA57Build/65536/false        	      43	   8901758 ns/op	 5309144 B/op	      19 allocs/op
+BenchmarkMA57Build/65536/true         	      21	  13483498 ns/op	 7406872 B/op	      25 allocs/op
+BenchmarkMA57Invalidate/leaf          	33741549	         8.992 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/few           	 5528860	        62.84 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/wide          	   56162	      5876 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/very-wide     	    4305	     66483 ns/op	      26 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/chain         	   34180	     12044 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Read/12/sparse           	   67790	      5740 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Read/12/whole            	  616074	       659.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Read/96/sparse           	   48271	      7409 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Read/96/whole            	   76052	      4637 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Read/1024/sparse         	   50090	      6565 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Read/1024/whole          	    2011	    194088 ns/op	  112320 B/op	      40 allocs/op
+BenchmarkMA57Native                   	       2	 282653501 ns/op	223694476 B/op	  414089 allocs/op
+PASS
+
+=== recheck-selected-5.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA57Build/1024/false         	    6867	     46845 ns/op	   86360 B/op	      19 allocs/op
+BenchmarkMA57Build/1024/true          	    4598	     68047 ns/op	  119704 B/op	      25 allocs/op
+BenchmarkMA57Build/65536/false        	      44	   7070609 ns/op	 5309144 B/op	      19 allocs/op
+BenchmarkMA57Build/65536/true         	      25	  13572158 ns/op	 7406872 B/op	      25 allocs/op
+BenchmarkMA57Invalidate/leaf          	29784610	        10.85 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/few           	 4662854	        65.79 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/wide          	   59460	      5577 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/very-wide     	    4543	     70390 ns/op	      25 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/chain         	   31474	      9936 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Read/12/sparse           	   67240	      5967 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Read/12/whole            	  582034	       573.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Read/96/sparse           	   52069	      6338 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Read/96/whole            	   74227	      4182 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Read/1024/sparse         	   54279	      6185 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Read/1024/whole          	    1922	    179934 ns/op	  112320 B/op	      40 allocs/op
+BenchmarkMA57Native                   	       2	 278526848 ns/op	223751912 B/op	  414098 allocs/op
+PASS
+
+=== recheck-stock-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA57Build/1024/false         	    6307	     51965 ns/op	   95088 B/op	      29 allocs/op
+BenchmarkMA57Build/1024/true          	    3468	     98128 ns/op	  189152 B/op	      57 allocs/op
+BenchmarkMA57Build/65536/false        	      43	   7292095 ns/op	 6220272 B/op	      42 allocs/op
+BenchmarkMA57Build/65536/true         	      18	  17221870 ns/op	12375008 B/op	      83 allocs/op
+BenchmarkMA57Invalidate/leaf          	15368804	        19.99 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/few           	 2253351	       159.3 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA57Invalidate/wide          	    4864	     77110 ns/op	   42152 B/op	      21 allocs/op
+BenchmarkMA57Invalidate/very-wide     	     132	   2264024 ns/op	  353544 B/op	      80 allocs/op
+BenchmarkMA57Invalidate/chain         	    2510	    155228 ns/op	   76104 B/op	      29 allocs/op
+BenchmarkMA57Read/12/sparse           	   69576	      4861 ns/op	     448 B/op	       3 allocs/op
+BenchmarkMA57Read/12/whole            	  382844	      1156 ns/op	     512 B/op	       6 allocs/op
+BenchmarkMA57Read/96/sparse           	   50065	      6493 ns/op	     448 B/op	       3 allocs/op
+BenchmarkMA57Read/96/whole            	   28880	     20362 ns/op	    6752 B/op	      18 allocs/op
+BenchmarkMA57Read/1024/sparse         	   51800	      6325 ns/op	     448 B/op	       3 allocs/op
+BenchmarkMA57Read/1024/whole          	    2512	    162994 ns/op	  112320 B/op	      40 allocs/op
+BenchmarkMA57Native                   	       2	 277646984 ns/op	225271140 B/op	  455470 allocs/op
+PASS
+
+=== recheck-stock-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA57Build/1024/false         	    6169	     54277 ns/op	   95088 B/op	      29 allocs/op
+BenchmarkMA57Build/1024/true          	    3550	     94997 ns/op	  189152 B/op	      57 allocs/op
+BenchmarkMA57Build/65536/false        	      46	   7132622 ns/op	 6220272 B/op	      42 allocs/op
+BenchmarkMA57Build/65536/true         	      24	  13238840 ns/op	12375008 B/op	      83 allocs/op
+BenchmarkMA57Invalidate/leaf          	14153194	        20.22 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/few           	 2254897	       157.8 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA57Invalidate/wide          	    5347	     75552 ns/op	   42152 B/op	      21 allocs/op
+BenchmarkMA57Invalidate/very-wide     	     510	    756972 ns/op	  353544 B/op	      80 allocs/op
+BenchmarkMA57Invalidate/chain         	    2619	    151103 ns/op	   76104 B/op	      29 allocs/op
+BenchmarkMA57Read/12/sparse           	   67150	      7662 ns/op	     448 B/op	       3 allocs/op
+BenchmarkMA57Read/12/whole            	  374092	      1161 ns/op	     512 B/op	       6 allocs/op
+BenchmarkMA57Read/96/sparse           	   37440	      7549 ns/op	     448 B/op	       3 allocs/op
+BenchmarkMA57Read/96/whole            	   27478	     13164 ns/op	    6752 B/op	      18 allocs/op
+BenchmarkMA57Read/1024/sparse         	   52447	      6401 ns/op	     448 B/op	       3 allocs/op
+BenchmarkMA57Read/1024/whole          	    2301	    234027 ns/op	  112320 B/op	      40 allocs/op
+BenchmarkMA57Native                   	       2	 278253016 ns/op	225273928 B/op	  455474 allocs/op
+PASS
+
+=== recheck-stock-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA57Build/1024/false         	    5968	     54358 ns/op	   95088 B/op	      29 allocs/op
+BenchmarkMA57Build/1024/true          	    3630	     91268 ns/op	  189152 B/op	      57 allocs/op
+BenchmarkMA57Build/65536/false        	      40	   7234751 ns/op	 6220272 B/op	      42 allocs/op
+BenchmarkMA57Build/65536/true         	      26	  12663186 ns/op	12375008 B/op	      83 allocs/op
+BenchmarkMA57Invalidate/leaf          	14779248	        20.05 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/few           	 2225053	       157.2 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA57Invalidate/wide          	    5254	     75592 ns/op	   42152 B/op	      21 allocs/op
+BenchmarkMA57Invalidate/very-wide     	     444	    814515 ns/op	  353544 B/op	      80 allocs/op
+BenchmarkMA57Invalidate/chain         	    2240	    157013 ns/op	   76104 B/op	      29 allocs/op
+BenchmarkMA57Read/12/sparse           	   62563	      7227 ns/op	     448 B/op	       3 allocs/op
+BenchmarkMA57Read/12/whole            	  361664	      1201 ns/op	     512 B/op	       6 allocs/op
+BenchmarkMA57Read/96/sparse           	   48982	      6739 ns/op	     448 B/op	       3 allocs/op
+BenchmarkMA57Read/96/whole            	   26896	     14150 ns/op	    6752 B/op	      18 allocs/op
+BenchmarkMA57Read/1024/sparse         	   44167	      7416 ns/op	     448 B/op	       3 allocs/op
+BenchmarkMA57Read/1024/whole          	    2487	    320556 ns/op	  112320 B/op	      40 allocs/op
+BenchmarkMA57Native                   	       1	 307104644 ns/op	225239400 B/op	  455464 allocs/op
+PASS
+
+=== recheck-stock-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA57Build/1024/false         	    5281	     59280 ns/op	   95088 B/op	      29 allocs/op
+BenchmarkMA57Build/1024/true          	    3634	     92242 ns/op	  189152 B/op	      57 allocs/op
+BenchmarkMA57Build/65536/false        	      36	   8862972 ns/op	 6220272 B/op	      42 allocs/op
+BenchmarkMA57Build/65536/true         	      20	  15226373 ns/op	12375008 B/op	      83 allocs/op
+BenchmarkMA57Invalidate/leaf          	16331386	        20.58 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/few           	 1736016	       204.6 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA57Invalidate/wide          	    5065	     73385 ns/op	   42152 B/op	      21 allocs/op
+BenchmarkMA57Invalidate/very-wide     	     436	    801669 ns/op	  353544 B/op	      80 allocs/op
+BenchmarkMA57Invalidate/chain         	    2446	    154140 ns/op	   76104 B/op	      29 allocs/op
+BenchmarkMA57Read/12/sparse           	   69165	      4683 ns/op	     448 B/op	       3 allocs/op
+BenchmarkMA57Read/12/whole            	  367796	      1942 ns/op	     512 B/op	       6 allocs/op
+BenchmarkMA57Read/96/sparse           	   53502	      6432 ns/op	     448 B/op	       3 allocs/op
+BenchmarkMA57Read/96/whole            	   32037	     12194 ns/op	    6752 B/op	      18 allocs/op
+BenchmarkMA57Read/1024/sparse         	   47574	      6482 ns/op	     448 B/op	       3 allocs/op
+BenchmarkMA57Read/1024/whole          	    2443	    181352 ns/op	  112320 B/op	      40 allocs/op
+BenchmarkMA57Native                   	       1	 283331037 ns/op	225244864 B/op	  455469 allocs/op
+PASS
+
+=== recheck-stock-5.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA57Build/1024/false         	    6441	     51492 ns/op	   95088 B/op	      29 allocs/op
+BenchmarkMA57Build/1024/true          	    3698	     89641 ns/op	  189152 B/op	      57 allocs/op
+BenchmarkMA57Build/65536/false        	      43	   7391379 ns/op	 6220272 B/op	      42 allocs/op
+BenchmarkMA57Build/65536/true         	      22	  14781285 ns/op	12375008 B/op	      83 allocs/op
+BenchmarkMA57Invalidate/leaf          	16313424	        23.64 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/few           	 2051607	       177.5 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA57Invalidate/wide          	    4333	     81975 ns/op	   42152 B/op	      21 allocs/op
+BenchmarkMA57Invalidate/very-wide     	     499	    767419 ns/op	  353544 B/op	      80 allocs/op
+BenchmarkMA57Invalidate/chain         	    2080	    156638 ns/op	   76104 B/op	      29 allocs/op
+BenchmarkMA57Read/12/sparse           	   68456	      7524 ns/op	     448 B/op	       3 allocs/op
+BenchmarkMA57Read/12/whole            	  333528	      1169 ns/op	     512 B/op	       6 allocs/op
+BenchmarkMA57Read/96/sparse           	   51790	      6332 ns/op	     448 B/op	       3 allocs/op
+BenchmarkMA57Read/96/whole            	   31330	     12616 ns/op	    6752 B/op	      18 allocs/op
+BenchmarkMA57Read/1024/sparse         	   53157	      6292 ns/op	     448 B/op	       3 allocs/op
+BenchmarkMA57Read/1024/whole          	    1716	    336566 ns/op	  112320 B/op	      40 allocs/op
+BenchmarkMA57Native                   	       1	 285943856 ns/op	225244928 B/op	  455470 allocs/op
+PASS

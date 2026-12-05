@@ -8,6 +8,7 @@ if [ ! -f full/zeros3_test.go ];then
 fi
 cp code/native_test.go full/ma57_native_test.go
 for m in "$@";do
+ if [ "$m" = selected ];then cp code/extra_test.go full/ma57_extra_test.go;else rm -f full/ma57_extra_test.go;fi
  case "$m" in
  stock) choices=();;
  edges) choices=(shadow edges);;
@@ -28,7 +29,7 @@ for m in "$@";do
   (cd tmp;git apply --check "../patches/$m.patch";git apply "../patches/$m.patch";cmp zeros3.go ../full/zeros3.go;sha256sum zeros3.go) >"raw/patch-$m.sha256"
  fi
  (cd full;go test -c -o "../tmp/$m.test")
- "tmp/$m.test" -test.v -test.count=1 -test.run '^TestMA57(InvalidateExact|StateExact|ProbeExact|NativePlan|EpochWrap|NativeLayoutBits)$' -test.timeout 9m >"raw/native-$m.txt" 2>&1
+ "tmp/$m.test" -test.v -test.count=1 -test.run '^TestMA57(InvalidateExact|StateExact|ProbeExact|NativePlan|EpochWrap|NativeLayoutBits|TouchLifetime|NativePlacementOccupancy)$' -test.timeout 9m >"raw/native-$m.txt" 2>&1
  grep -oE 'MA57(INVALID|STATE|PROBE|PLAN) .*' "raw/native-$m.txt" >"raw/native-$m.receipt"
  if [ "$m" != stock ];then cmp raw/native-stock.receipt "raw/native-$m.receipt";fi
 done

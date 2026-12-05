@@ -1,0 +1,34 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -89623,6 +89623,7 @@
+ 	req                      []int32
+ 	ref                      []int32
+ 	users                    [][]int32
++	invalidateSeen           map[int32]bool
+ 	metaOf                   []int64
+ 	wrOf                     []int64 // writes charged for v: its selection's, while v is required (B8: unrequired streams write nothing)
+ 	bytes                    int64   // components + record files
+@@ -89820,7 +89821,10 @@
+ 
+ func (e *rgEval) invalidate(v int32) {
+ 	stack := []int32{v}
+-	seen := map[int32]bool{}
++	if e.invalidateSeen == nil {
++		e.invalidateSeen = make(map[int32]bool)
++	}
++	seen := e.invalidateSeen
+ 	for len(stack) > 0 {
+ 		x := stack[len(stack)-1]
+ 		stack = stack[:len(stack)-1]
+@@ -89839,6 +89843,11 @@
+ 		e.depOK[x] = false
+ 		stack = append(stack, e.users[x]...)
+ 	}
++	if len(seen) > 4096 {
++		e.invalidateSeen = nil
++	} else {
++		clear(seen)
++	}
+ }
+ 
+ func (e *rgEval) weight(v int32) float64 {

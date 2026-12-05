@@ -1,0 +1,240 @@
+
+=== stamps-epoch-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA57Invalidate/leaf         	37184421	         6.189 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/few          	 3536548	        67.65 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA57Invalidate/wide         	   36286	      6578 ns/op	    4096 B/op	       1 allocs/op
+BenchmarkMA57Invalidate/very-wide    	    3536	     72092 ns/op	   49170 B/op	       1 allocs/op
+BenchmarkMA57Invalidate/chain        	   25878	      8702 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+=== stamps-epoch-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA57Invalidate/leaf         	32354870	         6.661 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/few          	 3462870	        69.87 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA57Invalidate/wide         	   35061	      6603 ns/op	    4096 B/op	       1 allocs/op
+BenchmarkMA57Invalidate/very-wide    	    2941	     81115 ns/op	   49174 B/op	       1 allocs/op
+BenchmarkMA57Invalidate/chain        	   23894	      9614 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+=== stamps-epoch-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA57Invalidate/leaf         	32771361	         6.492 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/few          	 3524301	        65.91 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA57Invalidate/wide         	   33375	      6997 ns/op	    4096 B/op	       1 allocs/op
+BenchmarkMA57Invalidate/very-wide    	    3642	     72008 ns/op	   49169 B/op	       1 allocs/op
+BenchmarkMA57Invalidate/chain        	   24956	     11252 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+=== stamps-epoch-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA57Invalidate/leaf         	35065411	         6.319 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/few          	 3626568	        65.36 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA57Invalidate/wide         	   36499	      6403 ns/op	    4096 B/op	       1 allocs/op
+BenchmarkMA57Invalidate/very-wide    	    3216	    168538 ns/op	   49172 B/op	       1 allocs/op
+BenchmarkMA57Invalidate/chain        	   25383	      9069 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+=== stamps-lazy-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA57Invalidate/leaf         	28106252	         8.267 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/few          	 3369270	        65.83 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/wide         	   29976	      7375 ns/op	    4097 B/op	       1 allocs/op
+BenchmarkMA57Invalidate/very-wide    	    3009	     79362 ns/op	   49173 B/op	       1 allocs/op
+BenchmarkMA57Invalidate/chain        	   24312	      9228 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+=== stamps-lazy-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA57Invalidate/leaf         	26958757	         8.937 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/few          	 3509104	        65.38 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/wide         	   10000	     29695 ns/op	    4099 B/op	       1 allocs/op
+BenchmarkMA57Invalidate/very-wide    	    2467	     88634 ns/op	   49178 B/op	       1 allocs/op
+BenchmarkMA57Invalidate/chain        	   23022	      9817 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+=== stamps-lazy-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA57Invalidate/leaf         	27961540	         8.376 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/few          	 3765759	        60.23 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/wide         	   37351	      6353 ns/op	    4096 B/op	       1 allocs/op
+BenchmarkMA57Invalidate/very-wide    	    3327	     73791 ns/op	   49171 B/op	       1 allocs/op
+BenchmarkMA57Invalidate/chain        	   25840	      8937 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+=== stamps-lazy-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA57Invalidate/leaf         	22132906	         9.295 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/few          	 3863088	        58.28 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/wide         	   35888	      6823 ns/op	    4096 B/op	       1 allocs/op
+BenchmarkMA57Invalidate/very-wide    	    2751	     79060 ns/op	   49175 B/op	       1 allocs/op
+BenchmarkMA57Invalidate/chain        	   24930	      9309 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+=== stamps-reuse-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA57Invalidate/leaf         	31756692	         7.443 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/few          	 4776891	        48.83 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/wide         	   47848	      5452 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/very-wide    	    3646	     63890 ns/op	      31 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/chain        	   13280	     17902 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+=== stamps-reuse-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA57Invalidate/leaf         	30532212	         7.757 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/few          	 5127535	        42.98 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/wide         	   42280	      5449 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/very-wide    	    4053	     59812 ns/op	      28 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/chain        	   25875	      8995 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+=== stamps-reuse-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA57Invalidate/leaf         	31650466	         7.250 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/few          	 5274531	        41.36 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/wide         	   48175	      5766 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/very-wide    	    3531	     58422 ns/op	      32 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/chain        	   25730	      8801 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+=== stamps-reuse-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA57Invalidate/leaf         	31019749	         7.657 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/few          	 5096408	        43.36 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/wide         	   43162	      5040 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/very-wide    	    3751	     60908 ns/op	      30 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/chain        	   26250	      8681 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+=== stamps-seenmap-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA57Invalidate/leaf         	 7765827	        28.42 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/few          	 1387328	       165.0 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA57Invalidate/wide         	    8397	     27867 ns/op	    4100 B/op	       1 allocs/op
+BenchmarkMA57Invalidate/very-wide    	     290	   1928681 ns/op	  353672 B/op	      82 allocs/op
+BenchmarkMA57Invalidate/chain        	    4294	     51131 ns/op	      17 B/op	       0 allocs/op
+PASS
+
+=== stamps-seenmap-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA57Invalidate/leaf         	 7611025	        40.98 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/few          	 1308078	       173.8 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA57Invalidate/wide         	    8575	     26802 ns/op	    4100 B/op	       1 allocs/op
+BenchmarkMA57Invalidate/very-wide    	     249	    818081 ns/op	  353672 B/op	      82 allocs/op
+BenchmarkMA57Invalidate/chain        	    4005	     55111 ns/op	      19 B/op	       0 allocs/op
+PASS
+
+=== stamps-seenmap-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA57Invalidate/leaf         	 7912074	        29.19 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/few          	 1000000	       381.7 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA57Invalidate/wide         	    8509	     26813 ns/op	    4100 B/op	       1 allocs/op
+BenchmarkMA57Invalidate/very-wide    	     235	    860998 ns/op	  353672 B/op	      82 allocs/op
+BenchmarkMA57Invalidate/chain        	    4036	     54823 ns/op	      18 B/op	       0 allocs/op
+PASS
+
+=== stamps-seenmap-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA57Invalidate/leaf         	 7747478	        35.57 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/few          	 1327120	       170.5 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA57Invalidate/wide         	    8755	     26125 ns/op	    4100 B/op	       1 allocs/op
+BenchmarkMA57Invalidate/very-wide    	     288	    767701 ns/op	  353672 B/op	      82 allocs/op
+BenchmarkMA57Invalidate/chain        	    4486	     50986 ns/op	      16 B/op	       0 allocs/op
+PASS
+
+=== stamps-stock-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA57Invalidate/leaf         	 9090058	        32.45 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/few          	 1434991	       159.1 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA57Invalidate/wide         	    3409	     74192 ns/op	   42152 B/op	      21 allocs/op
+BenchmarkMA57Invalidate/very-wide    	     289	    743393 ns/op	  353544 B/op	      80 allocs/op
+BenchmarkMA57Invalidate/chain        	    1561	    148442 ns/op	   76104 B/op	      29 allocs/op
+PASS
+
+=== stamps-stock-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA57Invalidate/leaf         	11573193	        20.10 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/few          	 1427272	       160.8 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA57Invalidate/wide         	    3453	     71395 ns/op	   42152 B/op	      21 allocs/op
+BenchmarkMA57Invalidate/very-wide    	     300	   1252167 ns/op	  353544 B/op	      80 allocs/op
+BenchmarkMA57Invalidate/chain        	    1575	    148508 ns/op	   76104 B/op	      29 allocs/op
+PASS
+
+=== stamps-stock-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA57Invalidate/leaf         	10651344	        21.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/few          	 1403937	       161.7 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA57Invalidate/wide         	    3510	     72785 ns/op	   42152 B/op	      21 allocs/op
+BenchmarkMA57Invalidate/very-wide    	     286	    755063 ns/op	  353544 B/op	      80 allocs/op
+BenchmarkMA57Invalidate/chain        	    1657	    150797 ns/op	   76104 B/op	      29 allocs/op
+PASS
+
+=== stamps-stock-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA57Invalidate/leaf         	11559613	        25.81 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57Invalidate/few          	 1414836	       160.6 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA57Invalidate/wide         	    3531	     73069 ns/op	   42152 B/op	      21 allocs/op
+BenchmarkMA57Invalidate/very-wide    	     297	    754483 ns/op	  353544 B/op	      80 allocs/op
+BenchmarkMA57Invalidate/chain        	    1435	    160583 ns/op	   76104 B/op	      29 allocs/op
+PASS

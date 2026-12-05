@@ -1,0 +1,81 @@
+=== RUN   TestMA57EpochWrap
+    ma57_epoch_test.go:33: MA57EPOCH wrap revisited all 257 shared/cyclic dependency nodes
+--- PASS: TestMA57EpochWrap (0.00s)
+=== RUN   TestMA57TouchLifetime
+    ma57_extra_test.go:29: MA57TOUCH mixed call order and bounded retention six cohorts receipt=74836e4e18e3bd9838446fc0f23c6d0776a16ebc1ef9289064be776d04f2d4ff
+--- PASS: TestMA57TouchLifetime (0.00s)
+=== RUN   TestMA57NativePlacementOccupancy
+    ma57_extra_test.go:74: MA57OCCUPANCY components=56, current=29, trial-min=26, trial-max=29, trials=25, projected=937984/937984
+--- PASS: TestMA57NativePlacementOccupancy (0.36s)
+=== RUN   TestMA57InvalidateExact
+    ma57_native_test.go:141: MA57INVALID graphs=60 receipt=f521f1028c10a8abb1c937f973ece40a1c7a15fcc155f2b563a4abf09b57c3d5
+--- PASS: TestMA57InvalidateExact (0.00s)
+=== RUN   TestMA57StateExact
+    ma57_native_test.go:175: MA57STATE moves=1080 receipt=be733010da2b03c75bbb6f611d3c9b3e474df805ae25cfd7a62a3ca532e9383d
+--- PASS: TestMA57StateExact (0.01s)
+=== RUN   TestMA57ProbeExact
+    ma57_native_test.go:201: MA57PROBE sizes=13 receipt=01bb0cd6a9a5dc64c845d7864d03b68374165523c8f0a6cfef5ffd81eec37107
+--- PASS: TestMA57ProbeExact (0.00s)
+=== RUN   TestMA57NativePlan
+=== RUN   TestMA57NativePlan/plain
+    ma57_native_test.go:231: MA57PLAN shape=plain changes=5 warm=56 plan=ac61afd426aa0ef7c4b3e6fc3d99ad2d65bc2609bff8cc1e28e814e0ef0c5a7d
+=== RUN   TestMA57NativePlan/survivor
+    ma57_native_test.go:231: MA57PLAN shape=survivor changes=5 warm=56 plan=41c54975cf952e13b3f6240831d5754a213add4c7fecdb3f3dd7c498208a5a89
+=== RUN   TestMA57NativePlan/placement
+    ma57_native_test.go:231: MA57PLAN shape=placement changes=5 warm=50 plan=e90a373633d40b38042b1a00f1b2ba658a04424e86f0f51e44c88fc67d7a8cec
+--- PASS: TestMA57NativePlan (1.23s)
+    --- PASS: TestMA57NativePlan/plain (0.38s)
+    --- PASS: TestMA57NativePlan/survivor (0.33s)
+    --- PASS: TestMA57NativePlan/placement (0.51s)
+=== RUN   TestMA57WholePriceCachePolicy
+=== RUN   TestMA57WholePriceCachePolicy/whole-0
+    ma57_policy_test.go:47: MA57POLICY whole=0 priming=3 cold-objective=767368.938 warm-objective=767368.938 hits=56 changes=5/5 same=true cold=01c1e0589cb13d42fcdeab9bfe4ab94c6e6ea9183fdb433b47097bb4f106fad2 warm=01c1e0589cb13d42fcdeab9bfe4ab94c6e6ea9183fdb433b47097bb4f106fad2
+=== RUN   TestMA57WholePriceCachePolicy/whole-2
+    ma57_policy_test.go:47: MA57POLICY whole=2 priming=3 cold-objective=818811.966 warm-objective=818811.966 hits=56 changes=5/5 same=true cold=8554c5e309907e30aa7bd890f73c079cd95c7d19e48c115a59bcb75c3b03e38a warm=8554c5e309907e30aa7bd890f73c079cd95c7d19e48c115a59bcb75c3b03e38a
+=== RUN   TestMA57WholePriceCachePolicy/whole--1
+    ma57_policy_test.go:47: MA57POLICY whole=-1 priming=3 cold-objective=767368.938 warm-objective=767368.938 hits=56 changes=5/5 same=true cold=01c1e0589cb13d42fcdeab9bfe4ab94c6e6ea9183fdb433b47097bb4f106fad2 warm=01c1e0589cb13d42fcdeab9bfe4ab94c6e6ea9183fdb433b47097bb4f106fad2
+--- PASS: TestMA57WholePriceCachePolicy (2.17s)
+    --- PASS: TestMA57WholePriceCachePolicy/whole-0 (0.76s)
+    --- PASS: TestMA57WholePriceCachePolicy/whole-2 (0.61s)
+    --- PASS: TestMA57WholePriceCachePolicy/whole--1 (0.80s)
+=== RUN   TestDF16PrimedRoundTrip
+    zeros3_df16_test.go:350: multi=false/{span:131072 program:0 dict:true coding:false dictWindow:false resid:false demote:false altSpan:0 altProgram:0}: 107907 -> 104588 bytes, 25 frames, 25 primed, 0 version-1 modes
+    zeros3_df16_test.go:350: multi=false/{span:131072 program:0 dict:false coding:true dictWindow:false resid:false demote:false altSpan:0 altProgram:0}: 107907 -> 106067 bytes, 25 frames, 0 primed, 0 version-1 modes
+    zeros3_df16_test.go:350: multi=false/{span:131072 program:0 dict:true coding:true dictWindow:false resid:false demote:false altSpan:0 altProgram:0}: 107907 -> 102788 bytes, 25 frames, 25 primed, 0 version-1 modes
+    zeros3_df16_test.go:350: multi=false/{span:524288 program:32768 dict:true coding:true dictWindow:false resid:false demote:false altSpan:0 altProgram:0}: 107907 -> 97657 bytes, 7 frames, 7 primed, 0 version-1 modes
+    zeros3_df16_test.go:350: multi=false/{span:131072 program:16384 dict:true coding:false dictWindow:false resid:false demote:false altSpan:0 altProgram:0}: 107907 -> 104588 bytes, 25 frames, 25 primed, 0 version-1 modes
+    zeros3_df16_test.go:350: multi=false/{span:131072 program:0 dict:true coding:true dictWindow:false resid:false demote:false altSpan:524288 altProgram:32768}: 107907 -> 97657 bytes, 7 frames, 7 primed, 0 version-1 modes
+    zeros3_df16_test.go:350: multi=true/{span:131072 program:0 dict:true coding:false dictWindow:false resid:false demote:false altSpan:0 altProgram:0}: 107924 -> 104661 bytes, 25 frames, 25 primed, 0 version-1 modes
+    zeros3_df16_test.go:350: multi=true/{span:131072 program:0 dict:false coding:true dictWindow:false resid:false demote:false altSpan:0 altProgram:0}: 107924 -> 106086 bytes, 25 frames, 0 primed, 0 version-1 modes
+    zeros3_df16_test.go:350: multi=true/{span:131072 program:0 dict:true coding:true dictWindow:false resid:false demote:false altSpan:0 altProgram:0}: 107924 -> 102824 bytes, 25 frames, 25 primed, 0 version-1 modes
+    zeros3_df16_test.go:350: multi=true/{span:524288 program:32768 dict:true coding:true dictWindow:false resid:false demote:false altSpan:0 altProgram:0}: 107924 -> 97713 bytes, 7 frames, 7 primed, 0 version-1 modes
+    zeros3_df16_test.go:350: multi=true/{span:131072 program:16384 dict:true coding:false dictWindow:false resid:false demote:false altSpan:0 altProgram:0}: 107924 -> 104661 bytes, 25 frames, 25 primed, 0 version-1 modes
+    zeros3_df16_test.go:350: multi=true/{span:131072 program:0 dict:true coding:true dictWindow:false resid:false demote:false altSpan:524288 altProgram:32768}: 107924 -> 97713 bytes, 7 frames, 7 primed, 0 version-1 modes
+--- PASS: TestDF16PrimedRoundTrip (8.12s)
+=== RUN   TestDF16NativePrimedLifecycle
+--- PASS: TestDF16NativePrimedLifecycle (3.81s)
+=== RUN   TestDF17SurvivorShadow
+    zeros3_df17_linux_test.go:523: survivor closure 312238 -> 303020, visible 318044 -> 320594
+--- PASS: TestDF17SurvivorShadow (0.16s)
+=== RUN   TestDF17ReadMemoExact
+    zeros3_df17_linux_test.go:553: memo hits 174 misses 15
+--- PASS: TestDF17ReadMemoExact (0.08s)
+=== RUN   TestDF17SurvivorMaskCoversClosure
+--- PASS: TestDF17SurvivorMaskCoversClosure (0.12s)
+=== RUN   TestDF17DefaultPlanUnchanged
+--- PASS: TestDF17DefaultPlanUnchanged (0.43s)
+=== RUN   TestDF24PlanCacheExact
+--- PASS: TestDF24PlanCacheExact (1.75s)
+=== RUN   TestDF24PlanCacheApplyEquivalent
+--- PASS: TestDF24PlanCacheApplyEquivalent (0.68s)
+=== RUN   TestDF24PlanCacheIncremental
+    zeros3_df24_test.go:222: new version: {FeatureHits:10 FeatureMisses:1 ShortlistHits:4 ShortlistMisses:5 EstimateHits:4 EstimateMisses:2 OptionHits:18 OptionMisses:9 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:0 ReadMisses:0 Corrupt:0 Written:16 WrittenBytes:37183 Evicted:0 Skipped:0 Bytes:0 Files:0} encs 27 of 54
+    zeros3_df24_test.go:224: overwrite: {FeatureHits:11 FeatureMisses:1 ShortlistHits:7 ShortlistMisses:3 EstimateHits:0 EstimateMisses:0 OptionHits:27 OptionMisses:4 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:0 ReadMisses:0 Corrupt:0 Written:8 WrittenBytes:20305 Evicted:0 Skipped:0 Bytes:0 Files:0} encs 12 of 54
+    zeros3_df24_test.go:227: delete: {FeatureHits:12 FeatureMisses:0 ShortlistHits:9 ShortlistMisses:1 EstimateHits:0 EstimateMisses:0 OptionHits:31 OptionMisses:0 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:0 ReadMisses:0 Corrupt:0 Written:1 WrittenBytes:118 Evicted:0 Skipped:0 Bytes:0 Files:0} encs 0 of 54
+--- PASS: TestDF24PlanCacheIncremental (1.34s)
+=== RUN   TestDF24PlanCacheRestart
+--- PASS: TestDF24PlanCacheRestart (0.26s)
+PASS
+ok  	zeros3	20.679s
+297a66646b84892c955a8714313a3bdae694733e877a3cfc08cbc504cce64748  zeros3.go
+973f185fa145fce2264405ed4eb36f2db230e6befc9861f216699bec0a8b89b2  ../tmp/zeros3-ma57-selected

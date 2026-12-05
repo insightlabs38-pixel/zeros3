@@ -1,0 +1,5 @@
+# MA57 handoff
+- Continue with closed-source rgBuild (DF39 line 90393), initial representation closure enumeration, external references, stable candidate identity, option layout and pruning. Watch for a closed DF40 before the next claim.
+- Exact active-subset placement projection must preserve digest order and tail pack rotation. Price occupancy, reference transitions, index-build/resident bytes and full planner selection before promoting any bitmap design. A perfect active list is not a free baseline.
+- Recheck temporary map thresholds on real large whole reads with dictionary fanout. Small reusable touch maps must not become permanent object-sized state. Preserve sparse/whole modeling contracts and direct zero/positive parameter controls.
+- Whole-process profiles include the out-of-timer cache-priming pass and do not attribute warm allocations. They highlighted the existing candidate index builder and codec allocations; isolate profiling phases before chasing either. Do not read the full-process fractions as percentages of the warm planner.

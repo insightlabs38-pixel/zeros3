@@ -1,0 +1,100 @@
+
+=== nativeLayout-bitset-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA57NativeLayout/1         	   29224	     11771 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57NativeLayout/10        	    3505	     53675 ns/op	      56 B/op	       0 allocs/op
+BenchmarkMA57NativeLayout/75        	     571	    330080 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+=== nativeLayout-bitset-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA57NativeLayout/1         	   29857	      6453 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57NativeLayout/10        	    3322	     51720 ns/op	      59 B/op	       0 allocs/op
+BenchmarkMA57NativeLayout/75        	     578	    328229 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+=== nativeLayout-bitset-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA57NativeLayout/1         	   29684	      6449 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57NativeLayout/10        	    3404	     51751 ns/op	      58 B/op	       0 allocs/op
+BenchmarkMA57NativeLayout/75        	     540	    348753 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+=== nativeLayout-bitset-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA57NativeLayout/1         	   29474	      6550 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57NativeLayout/10        	    3405	     54656 ns/op	      58 B/op	       0 allocs/op
+BenchmarkMA57NativeLayout/75        	     555	    344998 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+=== nativeLayout-bitset-5.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA57NativeLayout/1         	   27955	      6697 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57NativeLayout/10        	    3297	     53572 ns/op	      60 B/op	       0 allocs/op
+BenchmarkMA57NativeLayout/75        	     613	    507839 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+=== nativeLayout-reference-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA57NativeLayout/1         	     884	    223771 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57NativeLayout/10        	     640	    269231 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57NativeLayout/75        	     601	    317685 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+=== nativeLayout-reference-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA57NativeLayout/1         	     891	    212454 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57NativeLayout/10        	     818	    230643 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57NativeLayout/75        	     608	    311043 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+=== nativeLayout-reference-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA57NativeLayout/1         	     100	   1648480 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57NativeLayout/10        	     736	    234867 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57NativeLayout/75        	     583	    327839 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+=== nativeLayout-reference-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA57NativeLayout/1         	     766	    232268 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57NativeLayout/10        	     673	    246251 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57NativeLayout/75        	     585	    323313 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+=== nativeLayout-reference-5.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA57NativeLayout/1         	     765	    239637 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57NativeLayout/10        	     787	    240780 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA57NativeLayout/75        	     523	    326002 ns/op	       0 B/op	       0 allocs/op
+PASS

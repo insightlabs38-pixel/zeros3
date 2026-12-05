@@ -1,0 +1,44 @@
+File: stock.test
+Build ID: 8e33291e0d231bd72740ab37af72b830254840e4
+Type: cpu
+Time: 2026-12-05 06:44:38 EST
+Duration: 8.63s, Total samples = 8.41s (97.45%)
+Showing nodes accounting for 6.61s, 78.60% of 8.41s total
+Dropped 351 nodes (cum <= 0.04s)
+Showing top 35 nodes out of 223
+      flat  flat%   sum%        cum   cum%
+     1.11s 13.20% 13.20%      1.21s 14.39%  zeros3.(*dwDcoreIndex).bestNear
+     0.93s 11.06% 24.26%      0.93s 11.06%  zeros3.(*dwDcoreIndex).insertM
+     0.65s  7.73% 31.99%      0.65s  7.73%  runtime.memclrNoHeapPointers
+     0.58s  6.90% 38.88%      0.90s 10.70%  compress/flate.(*fastEncL6).encode
+     0.56s  6.66% 45.54%      1.49s 17.72%  zeros3.(*dwDcoreIndex).insertMixed
+     0.38s  4.52% 50.06%      0.38s  4.52%  internal/runtime/syscall/linux.Syscall6
+     0.22s  2.62% 52.68%      0.23s  2.73%  zeros3.dwDcore_mix64 (inline)
+     0.19s  2.26% 54.93%      1.69s 20.10%  zeros3.(*dwDcoreIndex).MatchLocal
+     0.19s  2.26% 57.19%      0.19s  2.26%  zeros3.dwDcore_commonPrefix (inline)
+     0.12s  1.43% 58.62%      0.12s  1.43%  crypto/internal/fips140/sha256.blockSHANI
+     0.12s  1.43% 60.05%      0.22s  2.62%  zeros3.(*dwDcoreIndex).near
+     0.10s  1.19% 61.24%      0.10s  1.19%  runtime.step
+     0.10s  1.19% 62.43%      0.15s  1.78%  runtime.tryDeferToSpanScan
+     0.10s  1.19% 63.61%      0.10s  1.19%  zeros3.inflateInto
+     0.09s  1.07% 64.68%      0.09s  1.07%  compress/flate.loadLE32[go.shape.int32] (inline)
+     0.09s  1.07% 65.76%      0.09s  1.07%  runtime.madvise
+     0.09s  1.07% 66.83%      0.09s  1.07%  zeros3.xdResidReach
+     0.08s  0.95% 67.78%      0.08s  0.95%  compress/flate.(*huffmanEncoder).bitCounts
+     0.08s  0.95% 68.73%      0.08s  0.95%  runtime.memmove
+     0.08s  0.95% 69.68%      0.08s  0.95%  zeros3.dwDcore_rollNext (inline)
+     0.07s  0.83% 70.51%      0.17s  2.02%  compress/flate.(*huffmanBitWriter).writeTokens
+     0.07s  0.83% 71.34%      0.07s  0.83%  internal/runtime/maps.ctrlGroup.matchH2 (inline)
+     0.07s  0.83% 72.18%      1.84s 21.88%  zeros3.(*dwDcoreIndex).indexBase
+     0.06s  0.71% 72.89%      0.06s  0.71%  compress/flate.loadLE64[go.shape.int32] (inline)
+     0.05s  0.59% 73.48%      0.05s  0.59%  compress/flate.emitLiterals (inline)
+     0.05s  0.59% 74.08%      0.05s  0.59%  compress/flate.matchLen
+     0.05s  0.59% 74.67%      0.06s  0.71%  runtime.findObject
+     0.05s  0.59% 75.27%      0.06s  0.71%  runtime.findfunc
+     0.05s  0.59% 75.86%      0.05s  0.59%  runtime.markrootSpans
+     0.05s  0.59% 76.46%      0.05s  0.59%  zeros3.(*authSketch).add
+     0.05s  0.59% 77.05%      0.18s  2.14%  zeros3.(*rsIndex).rank
+     0.04s  0.48% 77.53%      0.11s  1.31%  runtime.(*sweepLocked).sweep
+     0.03s  0.36% 77.88%      0.16s  1.90%  runtime.pcvalue
+     0.03s  0.36% 78.24%      0.12s  1.43%  zeros3.authFeatures.func1
+     0.03s  0.36% 78.60%      0.06s  0.71%  zeros3.newRSIndex
