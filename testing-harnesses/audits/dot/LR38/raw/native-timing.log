@@ -1,0 +1,324 @@
+
+=== native-binary-wide-interleaved-1.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=binary-wide kib=65536 ns=4497851145 alloc=3958955256 builds=-1 build_ns=0 peak_retained=0 encodes=7548 work=515177472 verified=642 sig=c65501c9aafc9ccf4dec95b34e358b2f2412f25c613b675a5c34a6e66f1ef4f4
+--- PASS: TestLR38WarmBlock (5.06s)
+PASS
+
+=== native-binary-wide-interleaved-2.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=binary-wide kib=65536 ns=3518862876 alloc=3945209456 builds=-1 build_ns=0 peak_retained=0 encodes=7548 work=515177472 verified=642 sig=c65501c9aafc9ccf4dec95b34e358b2f2412f25c613b675a5c34a6e66f1ef4f4
+--- PASS: TestLR38WarmBlock (3.99s)
+PASS
+
+=== native-binary-wide-interleaved-3.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=binary-wide kib=65536 ns=3785693778 alloc=3952908024 builds=-1 build_ns=0 peak_retained=0 encodes=7548 work=515177472 verified=642 sig=c65501c9aafc9ccf4dec95b34e358b2f2412f25c613b675a5c34a6e66f1ef4f4
+--- PASS: TestLR38WarmBlock (4.15s)
+PASS
+
+=== native-binary-wide-plain-1.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=binary-wide kib=65536 ns=3635132802 alloc=4355963144 builds=-1 build_ns=0 peak_retained=0 encodes=7548 work=515177472 verified=642 sig=c65501c9aafc9ccf4dec95b34e358b2f2412f25c613b675a5c34a6e66f1ef4f4
+--- PASS: TestLR38WarmBlock (4.17s)
+PASS
+
+=== native-binary-wide-plain-2.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=binary-wide kib=65536 ns=3364478955 alloc=4351923376 builds=-1 build_ns=0 peak_retained=0 encodes=7548 work=515177472 verified=642 sig=c65501c9aafc9ccf4dec95b34e358b2f2412f25c613b675a5c34a6e66f1ef4f4
+--- PASS: TestLR38WarmBlock (3.72s)
+PASS
+
+=== native-binary-wide-plain-3.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=binary-wide kib=65536 ns=3682263469 alloc=4353459280 builds=-1 build_ns=0 peak_retained=0 encodes=7548 work=515177472 verified=642 sig=c65501c9aafc9ccf4dec95b34e358b2f2412f25c613b675a5c34a6e66f1ef4f4
+--- PASS: TestLR38WarmBlock (4.15s)
+PASS
+
+=== native-binary-wide-split-1.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=binary-wide kib=65536 ns=4289835488 alloc=3936173184 builds=-1 build_ns=0 peak_retained=0 encodes=7548 work=515177472 verified=642 sig=c65501c9aafc9ccf4dec95b34e358b2f2412f25c613b675a5c34a6e66f1ef4f4
+--- PASS: TestLR38WarmBlock (4.68s)
+PASS
+
+=== native-binary-wide-split-2.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=binary-wide kib=65536 ns=3513957167 alloc=3939927544 builds=-1 build_ns=0 peak_retained=0 encodes=7548 work=515177472 verified=642 sig=c65501c9aafc9ccf4dec95b34e358b2f2412f25c613b675a5c34a6e66f1ef4f4
+--- PASS: TestLR38WarmBlock (4.06s)
+PASS
+
+=== native-binary-wide-split-3.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=binary-wide kib=65536 ns=3576752070 alloc=3937931976 builds=-1 build_ns=0 peak_retained=0 encodes=7548 work=515177472 verified=642 sig=c65501c9aafc9ccf4dec95b34e358b2f2412f25c613b675a5c34a6e66f1ef4f4
+--- PASS: TestLR38WarmBlock (3.96s)
+PASS
+
+=== native-group-true-interleaved-1.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=group-true kib=65536 ns=577645285 alloc=270424480 builds=-1 build_ns=0 peak_retained=0 encodes=69 work=40858647 verified=6 sig=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+--- PASS: TestLR38WarmBlock (0.63s)
+PASS
+
+=== native-group-true-interleaved-2.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=group-true kib=65536 ns=770446868 alloc=286042224 builds=-1 build_ns=0 peak_retained=0 encodes=69 work=40858647 verified=6 sig=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+--- PASS: TestLR38WarmBlock (0.81s)
+PASS
+
+=== native-group-true-interleaved-3.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=group-true kib=65536 ns=535787859 alloc=272380976 builds=-1 build_ns=0 peak_retained=0 encodes=69 work=40858647 verified=6 sig=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+--- PASS: TestLR38WarmBlock (0.58s)
+PASS
+
+=== native-group-true-plain-1.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=group-true kib=65536 ns=707416050 alloc=377171608 builds=-1 build_ns=0 peak_retained=0 encodes=69 work=40858647 verified=6 sig=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+--- PASS: TestLR38WarmBlock (0.77s)
+PASS
+
+=== native-group-true-plain-2.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=group-true kib=65536 ns=552651411 alloc=395883960 builds=-1 build_ns=0 peak_retained=0 encodes=69 work=40858647 verified=6 sig=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+--- PASS: TestLR38WarmBlock (0.59s)
+PASS
+
+=== native-group-true-plain-3.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=group-true kib=65536 ns=600054372 alloc=447437080 builds=-1 build_ns=0 peak_retained=0 encodes=69 work=40858647 verified=6 sig=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+--- PASS: TestLR38WarmBlock (0.64s)
+PASS
+
+=== native-group-true-split-1.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=group-true kib=65536 ns=830353677 alloc=283816920 builds=-1 build_ns=0 peak_retained=0 encodes=69 work=40858647 verified=6 sig=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+--- PASS: TestLR38WarmBlock (0.88s)
+PASS
+
+=== native-group-true-split-2.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=group-true kib=65536 ns=522206829 alloc=273366144 builds=-1 build_ns=0 peak_retained=0 encodes=69 work=40858647 verified=6 sig=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+--- PASS: TestLR38WarmBlock (0.56s)
+PASS
+
+=== native-group-true-split-3.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=group-true kib=65536 ns=796514319 alloc=272109272 builds=-1 build_ns=0 peak_retained=0 encodes=69 work=40858647 verified=6 sig=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+--- PASS: TestLR38WarmBlock (0.84s)
+PASS
+
+=== native-ladder-wide-interleaved-1.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=ladder-wide kib=65536 ns=7164417213 alloc=4710861872 builds=-1 build_ns=0 peak_retained=0 encodes=8718 work=614574081 verified=713 sig=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7
+--- PASS: TestLR38WarmBlock (7.98s)
+PASS
+
+=== native-ladder-wide-interleaved-2.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=ladder-wide kib=65536 ns=6556345636 alloc=4705599336 builds=-1 build_ns=0 peak_retained=0 encodes=8718 work=614574081 verified=713 sig=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7
+--- PASS: TestLR38WarmBlock (7.41s)
+PASS
+
+=== native-ladder-wide-interleaved-3.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=ladder-wide kib=65536 ns=6669108559 alloc=4699550264 builds=-1 build_ns=0 peak_retained=0 encodes=8718 work=614574081 verified=713 sig=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7
+--- PASS: TestLR38WarmBlock (7.36s)
+PASS
+
+=== native-ladder-wide-plain-1.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=ladder-wide kib=65536 ns=7211783780 alloc=5164540256 builds=-1 build_ns=0 peak_retained=0 encodes=8718 work=614574081 verified=713 sig=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7
+--- PASS: TestLR38WarmBlock (7.92s)
+PASS
+
+=== native-ladder-wide-plain-2.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=ladder-wide kib=65536 ns=6301437533 alloc=5162697928 builds=-1 build_ns=0 peak_retained=0 encodes=8718 work=614574081 verified=713 sig=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7
+--- PASS: TestLR38WarmBlock (7.11s)
+PASS
+
+=== native-ladder-wide-plain-3.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=ladder-wide kib=65536 ns=6448569565 alloc=5161758864 builds=-1 build_ns=0 peak_retained=0 encodes=8718 work=614574081 verified=713 sig=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7
+--- PASS: TestLR38WarmBlock (7.23s)
+PASS
+
+=== native-ladder-wide-split-1.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=ladder-wide kib=65536 ns=7198414469 alloc=4691763144 builds=-1 build_ns=0 peak_retained=0 encodes=8718 work=614574081 verified=713 sig=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7
+--- PASS: TestLR38WarmBlock (7.89s)
+PASS
+
+=== native-ladder-wide-split-2.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=ladder-wide kib=65536 ns=6573600640 alloc=4695887240 builds=-1 build_ns=0 peak_retained=0 encodes=8718 work=614574081 verified=713 sig=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7
+--- PASS: TestLR38WarmBlock (7.25s)
+PASS
+
+=== native-ladder-wide-split-3.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=ladder-wide kib=65536 ns=6847959188 alloc=4701237616 builds=-1 build_ns=0 peak_retained=0 encodes=8718 work=614574081 verified=713 sig=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7
+--- PASS: TestLR38WarmBlock (7.69s)
+PASS
+
+=== native-text-wide-interleaved-1.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=text-wide kib=65536 ns=5224791939 alloc=3547822632 builds=-1 build_ns=0 peak_retained=0 encodes=6591 work=463510220 verified=553 sig=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+--- PASS: TestLR38WarmBlock (6.01s)
+PASS
+
+=== native-text-wide-interleaved-2.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=text-wide kib=65536 ns=4760419065 alloc=3553027664 builds=-1 build_ns=0 peak_retained=0 encodes=6591 work=463510220 verified=553 sig=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+--- PASS: TestLR38WarmBlock (5.43s)
+PASS
+
+=== native-text-wide-interleaved-3.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=text-wide kib=65536 ns=5209579528 alloc=3556209208 builds=-1 build_ns=0 peak_retained=0 encodes=6591 work=463510220 verified=553 sig=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+--- PASS: TestLR38WarmBlock (5.78s)
+PASS
+
+=== native-text-wide-plain-1.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=text-wide kib=65536 ns=4667508961 alloc=3906723640 builds=-1 build_ns=0 peak_retained=0 encodes=6591 work=463510220 verified=553 sig=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+--- PASS: TestLR38WarmBlock (5.20s)
+PASS
+
+=== native-text-wide-plain-2.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=text-wide kib=65536 ns=4757501327 alloc=3912986448 builds=-1 build_ns=0 peak_retained=0 encodes=6591 work=463510220 verified=553 sig=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+--- PASS: TestLR38WarmBlock (5.34s)
+PASS
+
+=== native-text-wide-plain-3.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=text-wide kib=65536 ns=4294693925 alloc=3901647568 builds=-1 build_ns=0 peak_retained=0 encodes=6591 work=463510220 verified=553 sig=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+--- PASS: TestLR38WarmBlock (4.87s)
+PASS
+
+=== native-text-wide-split-1.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=text-wide kib=65536 ns=5308377414 alloc=3542258224 builds=-1 build_ns=0 peak_retained=0 encodes=6591 work=463510220 verified=553 sig=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+--- PASS: TestLR38WarmBlock (5.94s)
+PASS
+
+=== native-text-wide-split-2.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=text-wide kib=65536 ns=5531701976 alloc=3555735712 builds=-1 build_ns=0 peak_retained=0 encodes=6591 work=463510220 verified=553 sig=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+--- PASS: TestLR38WarmBlock (6.13s)
+PASS
+
+=== native-text-wide-split-3.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=text-wide kib=65536 ns=4510293057 alloc=3543798712 builds=-1 build_ns=0 peak_retained=0 encodes=6591 work=463510220 verified=553 sig=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+--- PASS: TestLR38WarmBlock (5.06s)
+PASS
+
+=== native-binary-wide-interleaved-1.rss ===
+LR38RSS peak_kib=294716
+
+=== native-binary-wide-interleaved-2.rss ===
+LR38RSS peak_kib=275832
+
+=== native-binary-wide-interleaved-3.rss ===
+LR38RSS peak_kib=284100
+
+=== native-binary-wide-plain-1.rss ===
+LR38RSS peak_kib=272152
+
+=== native-binary-wide-plain-2.rss ===
+LR38RSS peak_kib=274656
+
+=== native-binary-wide-plain-3.rss ===
+LR38RSS peak_kib=282380
+
+=== native-binary-wide-split-1.rss ===
+LR38RSS peak_kib=273064
+
+=== native-binary-wide-split-2.rss ===
+LR38RSS peak_kib=279108
+
+=== native-binary-wide-split-3.rss ===
+LR38RSS peak_kib=274052
+
+=== native-group-true-interleaved-1.rss ===
+LR38RSS peak_kib=187976
+
+=== native-group-true-interleaved-2.rss ===
+LR38RSS peak_kib=226504
+
+=== native-group-true-interleaved-3.rss ===
+LR38RSS peak_kib=183420
+
+=== native-group-true-plain-1.rss ===
+LR38RSS peak_kib=274172
+
+=== native-group-true-plain-2.rss ===
+LR38RSS peak_kib=240372
+
+=== native-group-true-plain-3.rss ===
+LR38RSS peak_kib=239956
+
+=== native-group-true-split-1.rss ===
+LR38RSS peak_kib=175400
+
+=== native-group-true-split-2.rss ===
+LR38RSS peak_kib=178888
+
+=== native-group-true-split-3.rss ===
+LR38RSS peak_kib=211240
+
+=== native-ladder-wide-interleaved-1.rss ===
+LR38RSS peak_kib=311088
+
+=== native-ladder-wide-interleaved-2.rss ===
+LR38RSS peak_kib=332360
+
+=== native-ladder-wide-interleaved-3.rss ===
+LR38RSS peak_kib=313924
+
+=== native-ladder-wide-plain-1.rss ===
+LR38RSS peak_kib=312416
+
+=== native-ladder-wide-plain-2.rss ===
+LR38RSS peak_kib=323972
+
+=== native-ladder-wide-plain-3.rss ===
+LR38RSS peak_kib=311972
+
+=== native-ladder-wide-split-1.rss ===
+LR38RSS peak_kib=314684
+
+=== native-ladder-wide-split-2.rss ===
+LR38RSS peak_kib=325968
+
+=== native-ladder-wide-split-3.rss ===
+LR38RSS peak_kib=313392
+
+=== native-text-wide-interleaved-1.rss ===
+LR38RSS peak_kib=261996
+
+=== native-text-wide-interleaved-2.rss ===
+LR38RSS peak_kib=259864
+
+=== native-text-wide-interleaved-3.rss ===
+LR38RSS peak_kib=264948
+
+=== native-text-wide-plain-1.rss ===
+LR38RSS peak_kib=245780
+
+=== native-text-wide-plain-2.rss ===
+LR38RSS peak_kib=253760
+
+=== native-text-wide-plain-3.rss ===
+LR38RSS peak_kib=256688
+
+=== native-text-wide-split-1.rss ===
+LR38RSS peak_kib=255996
+
+=== native-text-wide-split-2.rss ===
+LR38RSS peak_kib=258088
+
+=== native-text-wide-split-3.rss ===
+LR38RSS peak_kib=258308

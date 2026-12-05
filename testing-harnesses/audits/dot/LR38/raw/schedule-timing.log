@@ -1,0 +1,108 @@
+
+=== schedule-dense-9-1024-1.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=dense-9 kib=1024 ns=4298979687 alloc=2138757128 builds=216 build_ns=1292253006 peak_retained=48440197 encodes=3084 work=662487649 verified=1892 sig=38e839ee564d22f8237e384dd5f591fa860db029d8cf1ee7ff8b069d3d6e1e91
+--- PASS: TestLR38WarmBlock (4.66s)
+PASS
+
+=== schedule-dense-9-1024-2.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=dense-9 kib=1024 ns=3286543292 alloc=2138136768 builds=216 build_ns=871066899 peak_retained=48445553 encodes=3084 work=662487649 verified=1892 sig=38e839ee564d22f8237e384dd5f591fa860db029d8cf1ee7ff8b069d3d6e1e91
+--- PASS: TestLR38WarmBlock (3.60s)
+PASS
+
+=== schedule-dense-9-1024-3.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=dense-9 kib=1024 ns=2923444658 alloc=2136518680 builds=216 build_ns=668887677 peak_retained=48440197 encodes=3084 work=662487649 verified=1892 sig=38e839ee564d22f8237e384dd5f591fa860db029d8cf1ee7ff8b069d3d6e1e91
+--- PASS: TestLR38WarmBlock (3.39s)
+PASS
+
+=== schedule-dense-9-65536-1.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=dense-9 kib=65536 ns=3725263602 alloc=2595841568 builds=431 build_ns=1575830424 peak_retained=48445715 encodes=3084 work=662487649 verified=1892 sig=38e839ee564d22f8237e384dd5f591fa860db029d8cf1ee7ff8b069d3d6e1e91
+--- PASS: TestLR38WarmBlock (4.53s)
+PASS
+
+=== schedule-dense-9-65536-2.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=dense-9 kib=65536 ns=3133968255 alloc=2592187400 builds=431 build_ns=1645258323 peak_retained=48437419 encodes=3084 work=662487649 verified=1892 sig=38e839ee564d22f8237e384dd5f591fa860db029d8cf1ee7ff8b069d3d6e1e91
+--- PASS: TestLR38WarmBlock (3.45s)
+PASS
+
+=== schedule-dense-9-65536-3.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=dense-9 kib=65536 ns=3091541883 alloc=2588649640 builds=431 build_ns=1485888344 peak_retained=48445715 encodes=3084 work=662487649 verified=1892 sig=38e839ee564d22f8237e384dd5f591fa860db029d8cf1ee7ff8b069d3d6e1e91
+--- PASS: TestLR38WarmBlock (3.42s)
+PASS
+
+=== schedule-hetero-9-1024-1.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=hetero-9 kib=1024 ns=10094962148 alloc=9259624840 builds=593 build_ns=7159657802 peak_retained=50331364 encodes=2589 work=1404258506 verified=1583 sig=ff1f9075881b9372a077df1a68ce8b49ded5a20400ab64dfb333b90918e5b739
+--- PASS: TestLR38WarmBlock (11.13s)
+PASS
+
+=== schedule-hetero-9-1024-2.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=hetero-9 kib=1024 ns=9423657959 alloc=9352589528 builds=596 build_ns=7584839594 peak_retained=50331364 encodes=2589 work=1404258506 verified=1583 sig=ff1f9075881b9372a077df1a68ce8b49ded5a20400ab64dfb333b90918e5b739
+--- PASS: TestLR38WarmBlock (10.40s)
+PASS
+
+=== schedule-hetero-9-1024-3.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=hetero-9 kib=1024 ns=8705599337 alloc=9299817072 builds=595 build_ns=6345260194 peak_retained=50331364 encodes=2589 work=1404258506 verified=1583 sig=ff1f9075881b9372a077df1a68ce8b49ded5a20400ab64dfb333b90918e5b739
+--- PASS: TestLR38WarmBlock (9.54s)
+PASS
+
+=== schedule-hetero-9-65536-1.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=hetero-9 kib=65536 ns=9861355786 alloc=6961063736 builds=430 build_ns=5266617085 peak_retained=50331364 encodes=2589 work=1404258506 verified=1583 sig=ff1f9075881b9372a077df1a68ce8b49ded5a20400ab64dfb333b90918e5b739
+--- PASS: TestLR38WarmBlock (10.55s)
+PASS
+
+=== schedule-hetero-9-65536-2.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=hetero-9 kib=65536 ns=7976208512 alloc=6968730864 builds=431 build_ns=5239064908 peak_retained=50331364 encodes=2589 work=1404258506 verified=1583 sig=ff1f9075881b9372a077df1a68ce8b49ded5a20400ab64dfb333b90918e5b739
+--- PASS: TestLR38WarmBlock (8.84s)
+PASS
+
+=== schedule-hetero-9-65536-3.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=hetero-9 kib=65536 ns=8621136165 alloc=6967719016 builds=431 build_ns=4991474080 peak_retained=50331364 encodes=2589 work=1404258506 verified=1583 sig=ff1f9075881b9372a077df1a68ce8b49ded5a20400ab64dfb333b90918e5b739
+--- PASS: TestLR38WarmBlock (9.38s)
+PASS
+
+=== schedule-dense-9-1024-1.rss ===
+LR38RSS peak_kib=211564
+
+=== schedule-dense-9-1024-2.rss ===
+LR38RSS peak_kib=209668
+
+=== schedule-dense-9-1024-3.rss ===
+LR38RSS peak_kib=215404
+
+=== schedule-dense-9-65536-1.rss ===
+LR38RSS peak_kib=220160
+
+=== schedule-dense-9-65536-2.rss ===
+LR38RSS peak_kib=220268
+
+=== schedule-dense-9-65536-3.rss ===
+LR38RSS peak_kib=226664
+
+=== schedule-hetero-9-1024-1.rss ===
+LR38RSS peak_kib=415712
+
+=== schedule-hetero-9-1024-2.rss ===
+LR38RSS peak_kib=360124
+
+=== schedule-hetero-9-1024-3.rss ===
+LR38RSS peak_kib=366436
+
+=== schedule-hetero-9-65536-1.rss ===
+LR38RSS peak_kib=393504
+
+=== schedule-hetero-9-65536-2.rss ===
+LR38RSS peak_kib=432108
+
+=== schedule-hetero-9-65536-3.rss ===
+LR38RSS peak_kib=418696

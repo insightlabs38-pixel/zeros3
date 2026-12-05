@@ -1,0 +1,152 @@
+
+=== direct-interleaved-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR38CompactIndex/build/49152-false         	     289	    642466 ns/op	 1048819 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/49152-false         	     631	    282291 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/49152-true          	     238	    773074 ns/op	  794867 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/49152-true          	     711	    279178 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/101376-false        	     133	   1401020 ns/op	 2097396 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/101376-false        	     249	    756132 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/101376-true         	     100	   1839439 ns/op	 1581300 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/101376-true         	     247	    764555 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/2097152-false       	       4	  48743141 ns/op	33554724 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/2097152-false       	       7	  24251670 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/2097152-true        	       4	  52198982 ns/op	25174304 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/2097152-true        	     145	   1308426 ns/op	    8016 B/op	       7 allocs/op
+PASS
+
+=== direct-interleaved-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR38CompactIndex/build/49152-false         	     274	    680203 ns/op	 1048819 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/49152-false         	     576	    314308 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/49152-true          	     229	    866691 ns/op	  794867 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/49152-true          	     571	    458036 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/101376-false        	      85	   1919759 ns/op	 2097396 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/101376-false        	     210	    932098 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/101376-true         	     100	   1899174 ns/op	 1581300 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/101376-true         	     154	   1094720 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/2097152-false       	       3	  60944838 ns/op	33554738 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/2097152-false       	     115	   1671741 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/2097152-true        	       3	  55422445 ns/op	25174322 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/2097152-true        	      79	   2209355 ns/op	    8016 B/op	       7 allocs/op
+PASS
+
+=== direct-interleaved-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR38CompactIndex/build/49152-false         	     202	    948189 ns/op	 1048819 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/49152-false         	     403	    553830 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/49152-true          	     103	   1706008 ns/op	  794868 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/49152-true          	     487	    357403 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/101376-false        	      94	   1950130 ns/op	 2097396 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/101376-false        	     228	    805403 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/101376-true         	      99	   2020294 ns/op	 1581300 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/101376-true         	     218	    923643 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/2097152-false       	       3	  85102446 ns/op	33554738 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/2097152-false       	     141	   1348848 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/2097152-true        	       4	  52156061 ns/op	25174304 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/2097152-true        	     120	   3345716 ns/op	    8016 B/op	       7 allocs/op
+PASS
+
+=== direct-interleaved-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR38CompactIndex/build/49152-false         	     286	    661615 ns/op	 1048819 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/49152-false         	     591	    318533 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/49152-true          	     230	    811725 ns/op	  794867 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/49152-true          	     657	    309200 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/101376-false        	     122	   1478818 ns/op	 2097396 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/101376-false        	     255	    764150 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/101376-true         	     100	   2604708 ns/op	 1581300 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/101376-true         	     231	    805335 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/2097152-false       	       3	  54110578 ns/op	33554738 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/2097152-false       	     128	   1474488 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/2097152-true        	       4	  50157711 ns/op	25174304 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/2097152-true        	     129	   1448578 ns/op	    8016 B/op	       7 allocs/op
+PASS
+
+=== direct-split-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR38CompactIndex/build/49152-false         	     297	    619505 ns/op	 1048835 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/49152-false         	     626	    301945 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/49152-true          	     265	    750030 ns/op	  786691 B/op	       5 allocs/op
+BenchmarkLR38CompactIndex/match/49152-true          	     679	    311554 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/101376-false        	     130	   1421776 ns/op	 2097411 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/101376-false        	     243	    782791 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/101376-true         	     100	   1763653 ns/op	 1573121 B/op	       5 allocs/op
+BenchmarkLR38CompactIndex/match/101376-true         	     244	    830953 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/2097152-false       	       1	 275293333 ns/op	33554888 B/op	       6 allocs/op
+BenchmarkLR38CompactIndex/match/2097152-false       	     146	   1460496 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/2097152-true        	       4	  49816429 ns/op	25166128 B/op	       5 allocs/op
+BenchmarkLR38CompactIndex/match/2097152-true        	     110	   1482922 ns/op	    8016 B/op	       7 allocs/op
+PASS
+
+=== direct-split-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR38CompactIndex/build/49152-false         	     286	    675516 ns/op	 1048835 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/49152-false         	     646	    306927 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/49152-true          	     240	    805441 ns/op	  786691 B/op	       5 allocs/op
+BenchmarkLR38CompactIndex/match/49152-true          	     660	    286561 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/101376-false        	     144	   1307436 ns/op	 2097411 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/101376-false        	     252	    772155 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/101376-true         	      90	   3856898 ns/op	 1573123 B/op	       5 allocs/op
+BenchmarkLR38CompactIndex/match/101376-true         	     234	    816054 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/2097152-false       	       3	  59760995 ns/op	33554754 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/2097152-false       	     134	   1449799 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/2097152-true        	       4	  56562261 ns/op	25166128 B/op	       5 allocs/op
+BenchmarkLR38CompactIndex/match/2097152-true        	     135	   1440694 ns/op	    8016 B/op	       7 allocs/op
+PASS
+
+=== direct-split-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR38CompactIndex/build/49152-false         	     189	    857188 ns/op	 1048835 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/49152-false         	     559	    342801 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/49152-true          	     248	    774159 ns/op	  786691 B/op	       5 allocs/op
+BenchmarkLR38CompactIndex/match/49152-true          	     627	    305924 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/101376-false        	     106	   1729098 ns/op	 2097412 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/101376-false        	     236	    784735 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/101376-true         	     117	   1691107 ns/op	 1573123 B/op	       5 allocs/op
+BenchmarkLR38CompactIndex/match/101376-true         	     216	    833860 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/2097152-false       	       4	  46155870 ns/op	33554740 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/2097152-false       	      91	   2220987 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/2097152-true        	       4	  45910751 ns/op	25166128 B/op	       5 allocs/op
+BenchmarkLR38CompactIndex/match/2097152-true        	     139	   1383819 ns/op	    8016 B/op	       7 allocs/op
+PASS
+
+=== direct-split-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR38CompactIndex/build/49152-false         	     289	    641250 ns/op	 1048835 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/49152-false         	     639	    306210 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/49152-true          	     256	    799845 ns/op	  786691 B/op	       5 allocs/op
+BenchmarkLR38CompactIndex/match/49152-true          	     690	    276511 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/101376-false        	     124	   1501695 ns/op	 2097412 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/101376-false        	     250	    782600 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/101376-true         	      92	   1880224 ns/op	 1573123 B/op	       5 allocs/op
+BenchmarkLR38CompactIndex/match/101376-true         	     232	    805623 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/2097152-false       	       2	 100059130 ns/op	33554792 B/op	       5 allocs/op
+BenchmarkLR38CompactIndex/match/2097152-false       	     141	   1354356 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/2097152-true        	       4	  57194107 ns/op	25166128 B/op	       5 allocs/op
+BenchmarkLR38CompactIndex/match/2097152-true        	     132	   1438915 ns/op	    8016 B/op	       7 allocs/op
+PASS

@@ -1,0 +1,238 @@
+
+=== probe-binary-wide-interleaved-1.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=binary-wide kib=65536 ns=3662140590 alloc=3952465760 builds=-1 build_ns=0 peak_retained=0 encodes=7548 work=515177472 verified=642 sig=c65501c9aafc9ccf4dec95b34e358b2f2412f25c613b675a5c34a6e66f1ef4f4
+--- PASS: TestLR38WarmBlock (4.09s)
+PASS
+
+=== probe-binary-wide-interleaved-2.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=binary-wide kib=65536 ns=3909180921 alloc=3950440344 builds=-1 build_ns=0 peak_retained=0 encodes=7548 work=515177472 verified=642 sig=c65501c9aafc9ccf4dec95b34e358b2f2412f25c613b675a5c34a6e66f1ef4f4
+--- PASS: TestLR38WarmBlock (4.30s)
+PASS
+
+=== probe-binary-wide-plain-1.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=binary-wide kib=65536 ns=3106223402 alloc=4349070704 builds=-1 build_ns=0 peak_retained=0 encodes=7548 work=515177472 verified=642 sig=c65501c9aafc9ccf4dec95b34e358b2f2412f25c613b675a5c34a6e66f1ef4f4
+--- PASS: TestLR38WarmBlock (3.52s)
+PASS
+
+=== probe-binary-wide-plain-2.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=binary-wide kib=65536 ns=3555182112 alloc=4355420128 builds=-1 build_ns=0 peak_retained=0 encodes=7548 work=515177472 verified=642 sig=c65501c9aafc9ccf4dec95b34e358b2f2412f25c613b675a5c34a6e66f1ef4f4
+--- PASS: TestLR38WarmBlock (3.93s)
+PASS
+
+=== probe-binary-wide-probe-1.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=binary-wide kib=65536 ns=4146890223 alloc=3953736544 builds=-1 build_ns=0 peak_retained=0 encodes=7548 work=515177472 verified=642 sig=c65501c9aafc9ccf4dec95b34e358b2f2412f25c613b675a5c34a6e66f1ef4f4
+--- PASS: TestLR38WarmBlock (4.60s)
+PASS
+
+=== probe-binary-wide-probe-2.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=binary-wide kib=65536 ns=4180596490 alloc=3952659600 builds=-1 build_ns=0 peak_retained=0 encodes=7548 work=515177472 verified=642 sig=c65501c9aafc9ccf4dec95b34e358b2f2412f25c613b675a5c34a6e66f1ef4f4
+--- PASS: TestLR38WarmBlock (4.56s)
+PASS
+
+=== probe-direct-interleaved-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR38CompactIndex/build/49152-false         	     277	    645694 ns/op	 1048819 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/49152-false         	     591	    305142 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/49152-true          	     232	    759693 ns/op	  794867 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/49152-true          	     550	    324733 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/101376-false        	     115	   1526968 ns/op	 2097396 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/101376-false        	     237	    746947 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/101376-true         	      86	   1867223 ns/op	 1581300 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/101376-true         	     223	    822622 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/2097152-false       	       3	 155721644 ns/op	33554738 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/2097152-false       	     133	   1340583 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/2097152-true        	       4	  47291281 ns/op	25174304 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/2097152-true        	     135	   1327901 ns/op	    8016 B/op	       7 allocs/op
+PASS
+
+=== probe-direct-interleaved-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR38CompactIndex/build/49152-false         	     274	    647500 ns/op	 1048819 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/49152-false         	     580	    287251 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/49152-true          	     219	    791953 ns/op	  794867 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/49152-true          	     643	    276897 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/101376-false        	     135	   1308459 ns/op	 2097395 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/101376-false        	     238	    748198 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/101376-true         	     100	   1699417 ns/op	 1581300 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/101376-true         	     234	    761922 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/2097152-false       	       4	  46086743 ns/op	33554724 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/2097152-false       	     128	   1349497 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/2097152-true        	       4	  49832632 ns/op	25174304 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/2097152-true        	     138	   1330783 ns/op	    8016 B/op	       7 allocs/op
+PASS
+
+=== probe-direct-probe-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR38CompactIndex/build/49152-false         	     216	    815526 ns/op	 1048819 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/49152-false         	     462	    369154 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/49152-true          	     204	    880449 ns/op	  794867 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/49152-true          	     561	    319943 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/101376-false        	     112	   1590183 ns/op	 2097396 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/101376-false        	     212	    835642 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/101376-true         	      94	   1884814 ns/op	 1581300 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/101376-true         	     100	   2265651 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/2097152-false       	       3	  62591653 ns/op	33554738 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/2097152-false       	     132	   1347143 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/2097152-true        	       4	  48311672 ns/op	25174304 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/2097152-true        	     128	   1378681 ns/op	    8016 B/op	       7 allocs/op
+PASS
+
+=== probe-direct-probe-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR38CompactIndex/build/49152-false         	     205	    850920 ns/op	 1048819 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/49152-false         	     476	    415326 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/49152-true          	     158	   1056995 ns/op	  794867 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/49152-true          	     538	    327128 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/101376-false        	     100	   1701923 ns/op	 2097393 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/101376-false        	     207	    858645 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/101376-true         	      85	   1999945 ns/op	 1581298 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/101376-true         	     214	    856149 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/2097152-false       	       3	  57348764 ns/op	33554738 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/2097152-false       	     135	   1314609 ns/op	    8016 B/op	       7 allocs/op
+BenchmarkLR38CompactIndex/build/2097152-true        	       3	 130140331 ns/op	25174322 B/op	       4 allocs/op
+BenchmarkLR38CompactIndex/match/2097152-true        	     133	   1347334 ns/op	    8016 B/op	       7 allocs/op
+PASS
+
+=== probe-group-true-interleaved-1.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=group-true kib=65536 ns=637457838 alloc=285830792 builds=-1 build_ns=0 peak_retained=0 encodes=69 work=40858647 verified=6 sig=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+--- PASS: TestLR38WarmBlock (0.68s)
+PASS
+
+=== probe-group-true-interleaved-2.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=group-true kib=65536 ns=551944604 alloc=272372592 builds=-1 build_ns=0 peak_retained=0 encodes=69 work=40858647 verified=6 sig=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+--- PASS: TestLR38WarmBlock (0.60s)
+PASS
+
+=== probe-group-true-plain-1.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=group-true kib=65536 ns=631627555 alloc=430781552 builds=-1 build_ns=0 peak_retained=0 encodes=69 work=40858647 verified=6 sig=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+--- PASS: TestLR38WarmBlock (0.68s)
+PASS
+
+=== probe-group-true-plain-2.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=group-true kib=65536 ns=519303001 alloc=393942168 builds=-1 build_ns=0 peak_retained=0 encodes=69 work=40858647 verified=6 sig=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+--- PASS: TestLR38WarmBlock (0.64s)
+PASS
+
+=== probe-group-true-probe-1.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=group-true kib=65536 ns=921934791 alloc=286039184 builds=-1 build_ns=0 peak_retained=0 encodes=69 work=40858647 verified=6 sig=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+--- PASS: TestLR38WarmBlock (0.96s)
+PASS
+
+=== probe-group-true-probe-2.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=group-true kib=65536 ns=579589891 alloc=272574944 builds=-1 build_ns=0 peak_retained=0 encodes=69 work=40858647 verified=6 sig=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+--- PASS: TestLR38WarmBlock (0.67s)
+PASS
+
+=== probe-text-wide-interleaved-1.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=text-wide kib=65536 ns=4335367379 alloc=3555928496 builds=-1 build_ns=0 peak_retained=0 encodes=6591 work=463510220 verified=553 sig=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+--- PASS: TestLR38WarmBlock (4.83s)
+PASS
+
+=== probe-text-wide-interleaved-2.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=text-wide kib=65536 ns=4462210098 alloc=3556710704 builds=-1 build_ns=0 peak_retained=0 encodes=6591 work=463510220 verified=553 sig=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+--- PASS: TestLR38WarmBlock (5.02s)
+PASS
+
+=== probe-text-wide-plain-1.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=text-wide kib=65536 ns=4170620328 alloc=3912463056 builds=-1 build_ns=0 peak_retained=0 encodes=6591 work=463510220 verified=553 sig=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+--- PASS: TestLR38WarmBlock (4.70s)
+PASS
+
+=== probe-text-wide-plain-2.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=text-wide kib=65536 ns=3975700009 alloc=3905480552 builds=-1 build_ns=0 peak_retained=0 encodes=6591 work=463510220 verified=553 sig=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+--- PASS: TestLR38WarmBlock (4.48s)
+PASS
+
+=== probe-text-wide-probe-1.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=text-wide kib=65536 ns=5104146492 alloc=3558262768 builds=-1 build_ns=0 peak_retained=0 encodes=6591 work=463510220 verified=553 sig=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+--- PASS: TestLR38WarmBlock (5.59s)
+PASS
+
+=== probe-text-wide-probe-2.txt ===
+=== RUN   TestLR38WarmBlock
+    lr38_block_test.go:66: LR38BLOCK family=text-wide kib=65536 ns=4864387105 alloc=3548243584 builds=-1 build_ns=0 peak_retained=0 encodes=6591 work=463510220 verified=553 sig=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+--- PASS: TestLR38WarmBlock (5.42s)
+PASS
+
+=== probe-binary-wide-interleaved-1.rss ===
+LR38RSS peak_kib=283348
+
+=== probe-binary-wide-interleaved-2.rss ===
+LR38RSS peak_kib=282228
+
+=== probe-binary-wide-plain-1.rss ===
+LR38RSS peak_kib=265128
+
+=== probe-binary-wide-plain-2.rss ===
+LR38RSS peak_kib=277944
+
+=== probe-binary-wide-probe-1.rss ===
+LR38RSS peak_kib=282676
+
+=== probe-binary-wide-probe-2.rss ===
+LR38RSS peak_kib=290592
+
+=== probe-group-true-interleaved-1.rss ===
+LR38RSS peak_kib=224608
+
+=== probe-group-true-interleaved-2.rss ===
+LR38RSS peak_kib=213408
+
+=== probe-group-true-plain-1.rss ===
+LR38RSS peak_kib=240392
+
+=== probe-group-true-plain-2.rss ===
+LR38RSS peak_kib=238176
+
+=== probe-group-true-probe-1.rss ===
+LR38RSS peak_kib=189660
+
+=== probe-group-true-probe-2.rss ===
+LR38RSS peak_kib=192380
+
+=== probe-text-wide-interleaved-1.rss ===
+LR38RSS peak_kib=256144
+
+=== probe-text-wide-interleaved-2.rss ===
+LR38RSS peak_kib=260064
+
+=== probe-text-wide-plain-1.rss ===
+LR38RSS peak_kib=253336
+
+=== probe-text-wide-plain-2.rss ===
+LR38RSS peak_kib=255772
+
+=== probe-text-wide-probe-1.rss ===
+LR38RSS peak_kib=260200
+
+=== probe-text-wide-probe-2.rss ===
+LR38RSS peak_kib=264664

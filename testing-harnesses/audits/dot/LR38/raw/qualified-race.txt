@@ -1,0 +1,11 @@
+=== RUN   TestLR38CompactConcurrency
+    lr38_concurrency_test.go:107: LR38CONCURRENT workers=8 mixed_accesses=128 resident=3 used=10092550 cap=10485760
+--- PASS: TestLR38CompactConcurrency (3.30s)
+=== RUN   TestDF24PlanCacheExact
+--- PASS: TestDF24PlanCacheExact (28.51s)
+=== RUN   TestDF28WarmVerifyExact
+--- PASS: TestDF28WarmVerifyExact (52.47s)
+=== RUN   TestDF32ParallelCancel
+--- PASS: TestDF32ParallelCancel (2.27s)
+PASS
+ok  	zeros3	87.931s

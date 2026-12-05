@@ -1,5 +1,5 @@
 # ZeroS3 Dot research state
 
-- LR38 ACTIVE, owner eaa370677ffa48494ad8aaa68fec7171, lease through 2026-12-05T13:24:04Z.
-- Smaller verification windows did 431 to 216 builds on the dense control and 431 to 595 on the mixed-size holdout, with exact plans in both. Keep stock policy; preserve both receipts.
-- Packed six-byte index layouts preserve complete slot and program identity. Allocation drops on all native inputs including grouped release-derived records, but CPU tradeoffs prevent a default. Measure staged tag lookup separately and finish targeted qualification. See LR38/METHOD.md.
+- LR38 closed PROMISING for the exact memory-oriented slot prototype, 2026-12-05T12:43:45Z. No stock default replacement, table width or window size changes recommended. Default 48 MiB LRU held; the verification timing window reverses direction under mixed sizes. See LR38/README.md.
+- Pin DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43. Latest observed upstream fa57fbe5ea07013ee4e0b216cb113196bd9cc0ed.
+- Next: MA60 starting DF39 line 92,273 at repOpts; shift only if newer explicitly closed development source is available. See LR38/NEXT.md. No active lease claimed.

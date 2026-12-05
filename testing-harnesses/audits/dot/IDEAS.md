@@ -313,3 +313,12 @@ Opt-in compilation ignored a one-byte work budget and ran 30 prepared candidates
 
 ### MA59-IDEA-03: Profile immutable window anchor reuse independently of GC
 Windowed index reuse can retain a bounded table without keeping decoded data, but streamed reuse must not substitute for proof that source reads are sound. Try exact reuse only after complete verified materialization on repeat-heavy native histories. Reject any skip of required byte verification or a shift from short-lived allocation to unacceptable peak RSS.
+
+### LR38-IDEA-01: Keep information from phased access, not more eviction metadata
+At the native 48 MiB budget, no tested policy beat LRU across the measured 10 serial traces. The optimistic fixed-sequence cost bound left only 4.6--9.5% rebuild work to save. A schedule that changes only when independent verification is done can shift the request sequence instead. Keep exact graphs, verified counts, timing and varying cohorts coupled before proposing another cache policy.
+
+### LR38-IDEA-02: Try safe compact tables on genuinely memory-constrained stores
+The complete 24-bit tag and bounded offset fit six bytes. Preserve strict scope and physical end-to-end measurements: cumulative allocation fell on native lanes, but fewer table bytes did not reduce the modeled rebuild count, and some elapsed comparisons regressed. Test where the residency limit is operationally binding and calibrate allocator/RSS rather than assuming byte layout equals RSS. Never truncate a tag or bypass offset verification to improve benchmarks.
+
+### LR38-IDEA-03: Price snapshot lineage separately from cache equivalence
+The cross-backup first paper suggests prioritizing earlier exact history candidates before unrelated within-snapshot candidates in some ingestion systems. That mechanism changes candidate sets and can make anchor retention or survivor pricing worse. Test only on a clearly snapshotted native family and actual post-prune storage before assigning it a wider scope; a cache hit alone is insufficient.
