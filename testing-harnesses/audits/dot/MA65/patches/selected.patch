@@ -1,0 +1,251 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -94846,6 +94846,43 @@
+ // dependent that must move first goes first. When nothing is ready a blocking dependent is bridged to a pin.
+ // Every record is proven against the durable store first; a node that fails keeps its current record, and
+ // anything planned on it waits for a base record that satisfies (a) or fails too.
++// rgApplyStatus retains the incumbent scan for small reports; a linked row chain
++// per SHA makes the general case linear even if a caller repeats a row.
++type rgApplyStatus struct {
++	rows map[string]int
++	next []int
++}
++
++func rgApplyStatusIndex(changes []OptimizeChange) (x rgApplyStatus) {
++	if len(changes) < 16 {
++		return
++	}
++	x.rows = make(map[string]int, len(changes))
++	x.next = make([]int, len(changes))
++	for i := range changes {
++		sha := changes[i].SHA
++		x.next[i], x.rows[sha] = x.rows[sha], i+1
++	}
++	return
++}
++
++func (x rgApplyStatus) set(changes []OptimizeChange, sha [32]byte, status string) {
++	if x.rows == nil {
++		hx := hex.EncodeToString(sha[:])
++		for i := range changes {
++			if changes[i].SHA == hx {
++				changes[i].Status = status
++			}
++		}
++		return
++	}
++	var hexSHA [64]byte
++	hex.Encode(hexSHA[:], sha[:])
++	for v := x.rows[string(hexSHA[:])]; v != 0; v = x.next[v-1] {
++		changes[v-1].Status = status
++	}
++}
++
+ func (g *rgGraph) apply(ctx context.Context, e *rgEval, rep *OptimizeReport) error {
+ 	g.readMemo = rgReadMemo{} // publication can materialize options the cached closures read
+ 	s := g.s
+@@ -94854,7 +94891,7 @@
+ 		return err
+ 	}
+ 	deps := map[[32]byte]map[[32]byte]bool{}
+-	recs := map[[32]byte]*authRecord{}
++	recs := make(map[[32]byte]*authRecord, len(files))
+ 	link := func(r *authRecord, d bool) {
+ 		for _, b := range r.Bases {
+ 			if deps[b.SHA] == nil {
+@@ -94877,8 +94914,8 @@
+ 			link(r, true)
+ 		}
+ 	}
+-	var changed []int32
+-	isChanged := map[int32]bool{}
++	changed := make([]int32, 0, len(rep.Changes))
++	isChanged := make(map[int32]bool, len(rep.Changes))
+ 	for i, nd := range g.nodes {
+ 		if e.sel[i] != nd.curOpt && (e.req[i] > 0 || nd.live) {
+ 			changed = append(changed, int32(i))
+@@ -94888,15 +94925,11 @@
+ 	slices.SortFunc(changed, func(a, b int32) int {
+ 		return cmp.Or(cmp.Compare(e.depth(a), e.depth(b)), bytes.Compare(g.nodes[a].sha[:], g.nodes[b].sha[:]))
+ 	})
+-	state := map[int32]string{}
++	state := make(map[int32]string, len(changed))
++	status := rgApplyStatusIndex(rep.Changes)
+ 	setStatus := func(v int32, st string) {
+ 		state[v] = st
+-		hx := hex.EncodeToString(g.nodes[v].sha[:])
+-		for k := range rep.Changes {
+-			if rep.Changes[k].SHA == hx {
+-				rep.Changes[k].Status = st
+-			}
+-		}
++		status.set(rep.Changes, g.nodes[v].sha, st)
+ 	}
+ 	publish := func(r *authRecord) error {
+ 		if err := s.authPublish(r); err != nil {
+@@ -94959,7 +94992,7 @@
+ 		}
+ 		return -1, true
+ 	}
+-	run := func(v int32) error {
++	run := func(v int32, pos int) error {
+ 		nd, o := g.nodes[v], e.opt(v)
+ 		fail := func(why error) error {
+ 			setStatus(v, "failed: "+why.Error())
+@@ -95006,7 +95039,7 @@
+ 			}
+ 			rec = &authRecord{SHA: nd.sha, Size: nd.size, Gen: gen(nd.sha), Form: authFormPin, Pieces: ps}
+ 		case rgDelta:
+-			g.prepareDeltas(ctx, e, changed, v, state)
++			g.prepareDeltas(ctx, e, changed, v, pos, state)
+ 			ps, err := g.encodeFor(ctx, nd, o, rep)
+ 			if err != nil {
+ 				if cerr := ctx.Err(); cerr != nil {
+@@ -95115,7 +95148,7 @@
+ 	for pending := len(changed); pending > 0; {
+ 		progressed := false
+ 		var blocked [][2]int32
+-		for _, v := range changed {
++		for pos, v := range changed {
+ 			if state[v] != "" {
+ 				continue
+ 			}
+@@ -95137,7 +95170,7 @@
+ 				blocked = append(blocked, [2]int32{v, u})
+ 				continue
+ 			}
+-			if err := run(v); err != nil {
++			if err := run(v, pos); err != nil {
+ 				return err
+ 			}
+ 			pending--
+@@ -95219,7 +95252,7 @@
+ // An envelope is a function of verified logical bytes, checked against the plan's digest when it is built; each
+ // record is still proven against the store before it is published. Research paths (retained plans, fast
+ // re-encoding) and windowed options keep the serial encoder.
+-func (g *rgGraph) prepareDeltas(ctx context.Context, e *rgEval, changed []int32, v int32, state map[int32]string) {
++func (g *rgGraph) prepareDeltas(ctx context.Context, e *rgEval, changed []int32, v int32, start int, state map[int32]string) {
+ 	if _, ok := g.prep[e.opt(v)]; ok || g.pol.FastReencode || g.pol.RetainDeltaPlans || g.planWorkers() <= 1 {
+ 		return
+ 	}
+@@ -95228,8 +95261,7 @@
+ 	}
+ 	var batch []int32
+ 	var n int64
+-	start := slices.Index(changed, v)
+-	for _, u := range changed[max(start, 0):] {
++	for _, u := range changed[start:] {
+ 		o := e.opt(u)
+ 		if state[u] != "" || o.kind != rgDelta || o.win {
+ 			continue
+@@ -95249,11 +95281,12 @@
+ 	if len(batch) < 2 {
+ 		return // a single option is encoded where it is published
+ 	}
++	sources := g.preparedSources(e, batch)
+ 	out := make([]rgPrepared, len(batch))
+ 	rgParallel(len(batch), g.planWorkers(), func(i int) {
+ 		if ctx.Err() == nil {
+ 			u := batch[i]
+-			out[i].blob, out[i].err = g.encodeBlob(ctx, g.nodes[u], e.opt(u), nil)
++			out[i].blob, out[i].err = g.encodeBlobWith(ctx, g.nodes[u], e.opt(u), nil, sources)
+ 		}
+ 	})
+ 	if ctx.Err() != nil {
+@@ -95340,8 +95373,76 @@
+ // publish; a different envelope than the one priced is refused. It writes nothing (DF32: apply prepares
+ // selected options concurrently with it; rep is nil there, which FastReencode never is).
+ func (g *rgGraph) encodeBlob(ctx context.Context, nd *rgNode, o *rgOpt, rep *OptimizeReport) ([]byte, error) {
++	return g.encodeBlobWith(ctx, nd, o, rep, nil)
++}
++
++// rgPrepSource shares immutable logical source bytes only within one preparation
++// batch. A read error is not retained: other jobs still get their own attempt.
++type rgPrepSource struct {
++	mu     sync.Mutex
++	data   []byte
++	loaded bool
++}
++
++func (p *rgPrepSource) load(read func() ([]byte, error)) ([]byte, error) {
++	p.mu.Lock()
++	defer p.mu.Unlock()
++	if p.loaded {
++		return p.data, nil
++	}
++	b, err := read()
++	if err == nil {
++		p.data, p.loaded = b, true
++	}
++	return b, err
++}
++
++// Bind only repeated source nodes from this batch, in deterministic plan order.
++// Reserve at most one quarter of batch budget for held shared materialization.
++func (g *rgGraph) preparedSources(e *rgEval, batch []int32) map[*rgNode]*rgPrepSource {
++	remaining := min(rgPrepBytes/4, 64<<20)
++	if remaining < 8192 {
++		return nil
++	}
++	seen := make(map[*rgNode]bool, len(batch))
++	var shared map[*rgNode]*rgPrepSource
++	add := func(nd *rgNode) {
++		if nd.size < 8192 || nd.size > remaining || nd.obj == nil || shared[nd] != nil {
++			return
++		}
++		if seen[nd] {
++			if shared == nil {
++				shared = make(map[*rgNode]*rgPrepSource)
++			}
++			shared[nd] = new(rgPrepSource)
++			remaining -= nd.size
++		} else {
++			seen[nd] = true
++		}
++	}
++	for _, v := range batch {
++		add(g.nodes[v])
++		o := e.opt(v)
++		order := o.enc
++		if order == nil {
++			order = o.bases
++		}
++		for _, u := range order {
++			add(g.nodes[u])
++		}
++	}
++	return shared
++}
++
++func (g *rgGraph) encodeBlobWith(ctx context.Context, nd *rgNode, o *rgOpt, rep *OptimizeReport, shared map[*rgNode]*rgPrepSource) ([]byte, error) {
+ 	s := g.s
+-	target, err := s.manifestBytes(nd.obj.man)
++	read := func(n *rgNode) ([]byte, error) {
++		if p := shared[n]; p != nil {
++			return p.load(func() ([]byte, error) { return s.manifestBytes(n.obj.man) })
++		}
++		return s.manifestBytes(n.obj.man)
++	}
++	target, err := read(nd)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -95352,7 +95453,7 @@
+ 		order = o.bases
+ 	}
+ 	for _, b := range order {
+-		bb, err := s.manifestBytes(g.nodes[b].obj.man)
++		bb, err := read(g.nodes[b])
+ 		if err != nil {
+ 			return nil, err
+ 		}
+@@ -95431,6 +95532,9 @@
+ 	b := g.s.newCASBatch()
+ 	defer b.Abort()
+ 	var ps []authPiece
++	if len(ends) > 1 {
++		ps = make([]authPiece, 0, len(ends))
++	}
+ 	off := 0
+ 	for _, end := range ends {
+ 		if err := ctx.Err(); err != nil {

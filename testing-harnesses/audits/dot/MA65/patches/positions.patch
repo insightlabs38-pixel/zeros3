@@ -1,0 +1,57 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -94959,7 +94959,7 @@
+ 		}
+ 		return -1, true
+ 	}
+-	run := func(v int32) error {
++	run := func(v int32, pos int) error {
+ 		nd, o := g.nodes[v], e.opt(v)
+ 		fail := func(why error) error {
+ 			setStatus(v, "failed: "+why.Error())
+@@ -95006,7 +95006,7 @@
+ 			}
+ 			rec = &authRecord{SHA: nd.sha, Size: nd.size, Gen: gen(nd.sha), Form: authFormPin, Pieces: ps}
+ 		case rgDelta:
+-			g.prepareDeltas(ctx, e, changed, v, state)
++			g.prepareDeltas(ctx, e, changed, v, pos, state)
+ 			ps, err := g.encodeFor(ctx, nd, o, rep)
+ 			if err != nil {
+ 				if cerr := ctx.Err(); cerr != nil {
+@@ -95115,7 +95115,7 @@
+ 	for pending := len(changed); pending > 0; {
+ 		progressed := false
+ 		var blocked [][2]int32
+-		for _, v := range changed {
++		for pos, v := range changed {
+ 			if state[v] != "" {
+ 				continue
+ 			}
+@@ -95137,7 +95137,7 @@
+ 				blocked = append(blocked, [2]int32{v, u})
+ 				continue
+ 			}
+-			if err := run(v); err != nil {
++			if err := run(v, pos); err != nil {
+ 				return err
+ 			}
+ 			pending--
+@@ -95219,7 +95219,7 @@
+ // An envelope is a function of verified logical bytes, checked against the plan's digest when it is built; each
+ // record is still proven against the store before it is published. Research paths (retained plans, fast
+ // re-encoding) and windowed options keep the serial encoder.
+-func (g *rgGraph) prepareDeltas(ctx context.Context, e *rgEval, changed []int32, v int32, state map[int32]string) {
++func (g *rgGraph) prepareDeltas(ctx context.Context, e *rgEval, changed []int32, v int32, start int, state map[int32]string) {
+ 	if _, ok := g.prep[e.opt(v)]; ok || g.pol.FastReencode || g.pol.RetainDeltaPlans || g.planWorkers() <= 1 {
+ 		return
+ 	}
+@@ -95228,8 +95228,7 @@
+ 	}
+ 	var batch []int32
+ 	var n int64
+-	start := slices.Index(changed, v)
+-	for _, u := range changed[max(start, 0):] {
++	for _, u := range changed[start:] {
+ 		o := e.opt(u)
+ 		if state[u] != "" || o.kind != rgDelta || o.win {
+ 			continue

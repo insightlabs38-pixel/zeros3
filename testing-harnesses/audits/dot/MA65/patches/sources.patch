@@ -1,0 +1,103 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -95249,11 +95249,12 @@
+ 	if len(batch) < 2 {
+ 		return // a single option is encoded where it is published
+ 	}
++	sources := g.preparedSources(e, batch)
+ 	out := make([]rgPrepared, len(batch))
+ 	rgParallel(len(batch), g.planWorkers(), func(i int) {
+ 		if ctx.Err() == nil {
+ 			u := batch[i]
+-			out[i].blob, out[i].err = g.encodeBlob(ctx, g.nodes[u], e.opt(u), nil)
++			out[i].blob, out[i].err = g.encodeBlobWith(ctx, g.nodes[u], e.opt(u), nil, sources)
+ 		}
+ 	})
+ 	if ctx.Err() != nil {
+@@ -95340,8 +95341,76 @@
+ // publish; a different envelope than the one priced is refused. It writes nothing (DF32: apply prepares
+ // selected options concurrently with it; rep is nil there, which FastReencode never is).
+ func (g *rgGraph) encodeBlob(ctx context.Context, nd *rgNode, o *rgOpt, rep *OptimizeReport) ([]byte, error) {
++	return g.encodeBlobWith(ctx, nd, o, rep, nil)
++}
++
++// rgPrepSource shares immutable logical source bytes only within one preparation
++// batch. A read error is not retained: other jobs still get their own attempt.
++type rgPrepSource struct {
++	mu     sync.Mutex
++	data   []byte
++	loaded bool
++}
++
++func (p *rgPrepSource) load(read func() ([]byte, error)) ([]byte, error) {
++	p.mu.Lock()
++	defer p.mu.Unlock()
++	if p.loaded {
++		return p.data, nil
++	}
++	b, err := read()
++	if err == nil {
++		p.data, p.loaded = b, true
++	}
++	return b, err
++}
++
++// Bind only repeated source nodes from this batch, in deterministic plan order.
++// Reserve at most one quarter of batch budget for held shared materialization.
++func (g *rgGraph) preparedSources(e *rgEval, batch []int32) map[*rgNode]*rgPrepSource {
++	remaining := min(rgPrepBytes/4, 64<<20)
++	if remaining < 8192 {
++		return nil
++	}
++	seen := make(map[*rgNode]bool, len(batch))
++	var shared map[*rgNode]*rgPrepSource
++	add := func(nd *rgNode) {
++		if nd.size < 8192 || nd.size > remaining || nd.obj == nil || shared[nd] != nil {
++			return
++		}
++		if seen[nd] {
++			if shared == nil {
++				shared = make(map[*rgNode]*rgPrepSource)
++			}
++			shared[nd] = new(rgPrepSource)
++			remaining -= nd.size
++		} else {
++			seen[nd] = true
++		}
++	}
++	for _, v := range batch {
++		add(g.nodes[v])
++		o := e.opt(v)
++		order := o.enc
++		if order == nil {
++			order = o.bases
++		}
++		for _, u := range order {
++			add(g.nodes[u])
++		}
++	}
++	return shared
++}
++
++func (g *rgGraph) encodeBlobWith(ctx context.Context, nd *rgNode, o *rgOpt, rep *OptimizeReport, shared map[*rgNode]*rgPrepSource) ([]byte, error) {
+ 	s := g.s
+-	target, err := s.manifestBytes(nd.obj.man)
++	read := func(n *rgNode) ([]byte, error) {
++		if p := shared[n]; p != nil {
++			return p.load(func() ([]byte, error) { return s.manifestBytes(n.obj.man) })
++		}
++		return s.manifestBytes(n.obj.man)
++	}
++	target, err := read(nd)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -95352,7 +95421,7 @@
+ 		order = o.bases
+ 	}
+ 	for _, b := range order {
+-		bb, err := s.manifestBytes(g.nodes[b].obj.man)
++		bb, err := read(g.nodes[b])
+ 		if err != nil {
+ 			return nil, err
+ 		}

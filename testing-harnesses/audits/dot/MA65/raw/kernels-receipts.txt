@@ -1,0 +1,140 @@
+
+--- raw/bench-status-index-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA65Statuses/1/index         	  936406	       143.7 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA65Statuses/8/index         	   95935	      1417 ns/op	    1024 B/op	      16 allocs/op
+BenchmarkMA65Statuses/16/index        	   53384	      2445 ns/op	    1064 B/op	       4 allocs/op
+BenchmarkMA65Statuses/32/index        	   34279	      3255 ns/op	    2088 B/op	       4 allocs/op
+BenchmarkMA65Statuses/128/index       	   10000	     12303 ns/op	    7592 B/op	       4 allocs/op
+BenchmarkMA65Statuses/512/index       	    3160	     47916 ns/op	   31400 B/op	       4 allocs/op
+BenchmarkMA65Statuses/2048/index      	     648	    317870 ns/op	  125600 B/op	      10 allocs/op
+BenchmarkMA65Statuses/8192/index      	     100	   1703429 ns/op	  502400 B/op	      34 allocs/op
+PASS
+
+--- raw/bench-status-index-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA65Statuses/1/index         	  869330	       390.0 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA65Statuses/8/index         	   75033	      1992 ns/op	    1024 B/op	      16 allocs/op
+BenchmarkMA65Statuses/16/index        	   78436	      2221 ns/op	    1064 B/op	       4 allocs/op
+BenchmarkMA65Statuses/32/index        	   28464	      4631 ns/op	    2088 B/op	       4 allocs/op
+BenchmarkMA65Statuses/128/index       	   10000	     15268 ns/op	    7592 B/op	       4 allocs/op
+BenchmarkMA65Statuses/512/index       	    2647	     62795 ns/op	   31400 B/op	       4 allocs/op
+BenchmarkMA65Statuses/2048/index      	     661	    208014 ns/op	  125600 B/op	      10 allocs/op
+BenchmarkMA65Statuses/8192/index      	      98	   1301573 ns/op	  502400 B/op	      34 allocs/op
+PASS
+
+--- raw/bench-status-index-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA65Statuses/1/index         	 1461151	       107.0 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA65Statuses/8/index         	   87216	      1519 ns/op	    1024 B/op	      16 allocs/op
+BenchmarkMA65Statuses/16/index        	   53376	      2468 ns/op	    1064 B/op	       4 allocs/op
+BenchmarkMA65Statuses/32/index        	   37849	      3854 ns/op	    2088 B/op	       4 allocs/op
+BenchmarkMA65Statuses/128/index       	    8100	     17139 ns/op	    7592 B/op	       4 allocs/op
+BenchmarkMA65Statuses/512/index       	    3038	     72696 ns/op	   31400 B/op	       4 allocs/op
+BenchmarkMA65Statuses/2048/index      	     418	    566996 ns/op	  125600 B/op	      10 allocs/op
+BenchmarkMA65Statuses/8192/index      	     141	    931116 ns/op	  502400 B/op	      34 allocs/op
+PASS
+
+--- raw/bench-status-index-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA65Statuses/1/index         	  848800	       131.0 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA65Statuses/8/index         	  159498	       825.4 ns/op	    1024 B/op	      16 allocs/op
+BenchmarkMA65Statuses/16/index        	   84345	      1713 ns/op	    1064 B/op	       4 allocs/op
+BenchmarkMA65Statuses/32/index        	   41505	      3212 ns/op	    2088 B/op	       4 allocs/op
+BenchmarkMA65Statuses/128/index       	   10000	     14366 ns/op	    7592 B/op	       4 allocs/op
+BenchmarkMA65Statuses/512/index       	    2953	     57310 ns/op	   31400 B/op	       4 allocs/op
+BenchmarkMA65Statuses/2048/index      	     430	    280048 ns/op	  125600 B/op	      10 allocs/op
+BenchmarkMA65Statuses/8192/index      	     139	    936636 ns/op	  502400 B/op	      34 allocs/op
+PASS
+
+--- raw/bench-status-index-5.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA65Statuses/1/index         	 1428534	        86.22 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA65Statuses/8/index         	  168061	      1053 ns/op	    1024 B/op	      16 allocs/op
+BenchmarkMA65Statuses/16/index        	   62544	      2097 ns/op	    1064 B/op	       4 allocs/op
+BenchmarkMA65Statuses/32/index        	   29032	      3983 ns/op	    2088 B/op	       4 allocs/op
+BenchmarkMA65Statuses/128/index       	    7581	     15212 ns/op	    7592 B/op	       4 allocs/op
+BenchmarkMA65Statuses/512/index       	    2055	     56755 ns/op	   31400 B/op	       4 allocs/op
+BenchmarkMA65Statuses/2048/index      	     495	    260491 ns/op	  125600 B/op	      10 allocs/op
+BenchmarkMA65Statuses/8192/index      	     121	   1055348 ns/op	  502400 B/op	      34 allocs/op
+PASS
+
+--- raw/bench-status-scan-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA65Statuses/1/scan         	  418668	       454.8 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA65Statuses/8/scan         	   81714	      2127 ns/op	    1024 B/op	      16 allocs/op
+BenchmarkMA65Statuses/16/scan        	   23427	      7017 ns/op	    2048 B/op	      32 allocs/op
+BenchmarkMA65Statuses/32/scan        	    1665	    111382 ns/op	    4096 B/op	      64 allocs/op
+BenchmarkMA65Statuses/128/scan       	    1587	    253072 ns/op	   16384 B/op	     256 allocs/op
+BenchmarkMA65Statuses/512/scan       	     132	    984623 ns/op	   65536 B/op	    1024 allocs/op
+BenchmarkMA65Statuses/2048/scan      	       8	  21767385 ns/op	  262144 B/op	    4096 allocs/op
+BenchmarkMA65Statuses/8192/scan      	       1	 418319919 ns/op	 1048576 B/op	   16384 allocs/op
+PASS
+
+--- raw/bench-status-scan-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA65Statuses/1/scan         	  965991	       132.2 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA65Statuses/8/scan         	   82254	      1555 ns/op	    1024 B/op	      16 allocs/op
+BenchmarkMA65Statuses/16/scan        	   34150	      3797 ns/op	    2048 B/op	      32 allocs/op
+BenchmarkMA65Statuses/32/scan        	   12019	     10914 ns/op	    4096 B/op	      64 allocs/op
+BenchmarkMA65Statuses/128/scan       	    1105	    125513 ns/op	   16384 B/op	     256 allocs/op
+BenchmarkMA65Statuses/512/scan       	      80	   1551463 ns/op	   65536 B/op	    1024 allocs/op
+BenchmarkMA65Statuses/2048/scan      	       5	  24802161 ns/op	  262144 B/op	    4096 allocs/op
+BenchmarkMA65Statuses/8192/scan      	       1	 562465425 ns/op	 1048576 B/op	   16384 allocs/op
+PASS
+
+--- raw/bench-status-scan-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA65Statuses/1/scan         	 1013910	       120.2 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA65Statuses/8/scan         	  165288	      1177 ns/op	    1024 B/op	      16 allocs/op
+BenchmarkMA65Statuses/16/scan        	   38422	      3542 ns/op	    2048 B/op	      32 allocs/op
+BenchmarkMA65Statuses/32/scan        	   10000	     11804 ns/op	    4096 B/op	      64 allocs/op
+BenchmarkMA65Statuses/128/scan       	    1597	     73119 ns/op	   16384 B/op	     256 allocs/op
+BenchmarkMA65Statuses/512/scan       	     139	    946280 ns/op	   65536 B/op	    1024 allocs/op
+BenchmarkMA65Statuses/2048/scan      	       8	  17802569 ns/op	  262144 B/op	    4096 allocs/op
+BenchmarkMA65Statuses/8192/scan      	       1	 268846417 ns/op	 1048576 B/op	   16384 allocs/op
+PASS
+
+--- raw/bench-status-scan-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA65Statuses/1/scan         	 1000000	       112.4 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA65Statuses/8/scan         	  148496	      1336 ns/op	    1024 B/op	      16 allocs/op
+BenchmarkMA65Statuses/16/scan        	   55548	      2645 ns/op	    2048 B/op	      32 allocs/op
+BenchmarkMA65Statuses/32/scan        	   20576	      6365 ns/op	    4096 B/op	      64 allocs/op
+BenchmarkMA65Statuses/128/scan       	    1892	    117459 ns/op	   16384 B/op	     256 allocs/op
+BenchmarkMA65Statuses/512/scan       	     100	   1384472 ns/op	   65536 B/op	    1024 allocs/op
+BenchmarkMA65Statuses/2048/scan      	       7	  17779346 ns/op	  262144 B/op	    4096 allocs/op
+BenchmarkMA65Statuses/8192/scan      	       1	 346958564 ns/op	 1048576 B/op	   16384 allocs/op
+PASS
+
+--- raw/bench-status-scan-5.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA65Statuses/1/scan         	 1538907	        84.74 ns/op	     128 B/op	       2 allocs/op
+BenchmarkMA65Statuses/8/scan         	  162042	      1096 ns/op	    1024 B/op	      16 allocs/op
+BenchmarkMA65Statuses/16/scan        	   61159	      2097 ns/op	    2048 B/op	      32 allocs/op
+BenchmarkMA65Statuses/32/scan        	   23365	      5616 ns/op	    4096 B/op	      64 allocs/op
+BenchmarkMA65Statuses/128/scan       	    1962	     71801 ns/op	   16384 B/op	     256 allocs/op
+BenchmarkMA65Statuses/512/scan       	     139	    938504 ns/op	   65536 B/op	    1024 allocs/op
+BenchmarkMA65Statuses/2048/scan      	       8	  14536823 ns/op	  262144 B/op	    4096 allocs/op
+BenchmarkMA65Statuses/8192/scan      	       1	 264119544 ns/op	 1048576 B/op	   16384 allocs/op
+PASS

@@ -1,0 +1,63 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -94846,6 +94846,43 @@
+ // dependent that must move first goes first. When nothing is ready a blocking dependent is bridged to a pin.
+ // Every record is proven against the durable store first; a node that fails keeps its current record, and
+ // anything planned on it waits for a base record that satisfies (a) or fails too.
++// rgApplyStatus retains the incumbent scan for small reports; a linked row chain
++// per SHA makes the general case linear even if a caller repeats a row.
++type rgApplyStatus struct {
++	rows map[string]int
++	next []int
++}
++
++func rgApplyStatusIndex(changes []OptimizeChange) (x rgApplyStatus) {
++	if len(changes) < 16 {
++		return
++	}
++	x.rows = make(map[string]int, len(changes))
++	x.next = make([]int, len(changes))
++	for i := range changes {
++		sha := changes[i].SHA
++		x.next[i], x.rows[sha] = x.rows[sha], i+1
++	}
++	return
++}
++
++func (x rgApplyStatus) set(changes []OptimizeChange, sha [32]byte, status string) {
++	if x.rows == nil {
++		hx := hex.EncodeToString(sha[:])
++		for i := range changes {
++			if changes[i].SHA == hx {
++				changes[i].Status = status
++			}
++		}
++		return
++	}
++	var hexSHA [64]byte
++	hex.Encode(hexSHA[:], sha[:])
++	for v := x.rows[string(hexSHA[:])]; v != 0; v = x.next[v-1] {
++		changes[v-1].Status = status
++	}
++}
++
+ func (g *rgGraph) apply(ctx context.Context, e *rgEval, rep *OptimizeReport) error {
+ 	g.readMemo = rgReadMemo{} // publication can materialize options the cached closures read
+ 	s := g.s
+@@ -94889,14 +94926,10 @@
+ 		return cmp.Or(cmp.Compare(e.depth(a), e.depth(b)), bytes.Compare(g.nodes[a].sha[:], g.nodes[b].sha[:]))
+ 	})
+ 	state := map[int32]string{}
++	status := rgApplyStatusIndex(rep.Changes)
+ 	setStatus := func(v int32, st string) {
+ 		state[v] = st
+-		hx := hex.EncodeToString(g.nodes[v].sha[:])
+-		for k := range rep.Changes {
+-			if rep.Changes[k].SHA == hx {
+-				rep.Changes[k].Status = st
+-			}
+-		}
++		status.set(rep.Changes, g.nodes[v].sha, st)
+ 	}
+ 	publish := func(r *authRecord) error {
+ 		if err := s.authPublish(r); err != nil {

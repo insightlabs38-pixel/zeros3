@@ -1,0 +1,48 @@
+
+--- raw/baseline-binary-wide-1.txt ---
+=== RUN   TestMA65NativePublication
+    ma65_native_test.go:180: MA65NATIVE family=binary-wide procs=1 ns=15150793583 alloc_B=1182071072 allocs=361195 changes=448 applied=448 bridges=0 retired=0 written=155856 prepared=0 batches=0 scheduled=0 potential_reads=0 potential_B=0 duplicate=0 duplicate_B=0 read_calls=905 read_B=62364672 records=560 record_B=121596 samples=33 schedule=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 plan=88b357bdd4087ee6f4bb18f3f2ac7e10a06867385bce3c384d711069327049e8 rec=92ab8fc50bd97437f8e4ec3ed8ded3c67816596ad6bdc5aa4e26c8fa627eb620
+--- PASS: TestMA65NativePublication (20.47s)
+PASS
+
+--- raw/baseline-binary-wide-2.txt ---
+=== RUN   TestMA65NativePublication
+    ma65_native_test.go:180: MA65NATIVE family=binary-wide procs=2 ns=3733266711 alloc_B=1170340104 allocs=358574 changes=448 applied=448 bridges=0 retired=0 written=155856 prepared=448 batches=56 scheduled=448 potential_reads=905 potential_B=62364672 duplicate=2 duplicate_B=89088 read_calls=905 read_B=62364672 records=560 record_B=121596 samples=33 schedule=5c3bd954dd1775b07000b70d95e5d1a9d668e4a0093c033819eaa65e3a27f324 plan=bad2da89c6e77f85666b64b96f25beec6b71d3b0394da0e66f8cdab765637ce6 rec=92ab8fc50bd97437f8e4ec3ed8ded3c67816596ad6bdc5aa4e26c8fa627eb620
+--- PASS: TestMA65NativePublication (9.59s)
+PASS
+
+--- raw/baseline-df32-1.txt ---
+=== RUN   TestMA65NativePublication
+    ma65_native_test.go:180: MA65NATIVE family=df32 procs=1 ns=1065577657 alloc_B=88066312 allocs=17085 changes=20 applied=20 bridges=0 retired=0 written=50507 prepared=0 batches=0 scheduled=0 potential_reads=0 potential_B=0 duplicate=0 duplicate_B=0 read_calls=44 read_B=6337455 records=26 record_B=5973 samples=28 schedule=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 plan=12d37700bd5b3c5086465b4c3f76a2ccc61b58527e38d474ef5cc4d01dd5e9ba rec=11fdb564c64e2d320700f236fd84e70a8c8ef06b63f0a91479fef3ce5a3f9e46
+--- PASS: TestMA65NativePublication (2.52s)
+PASS
+
+--- raw/baseline-df32-2.txt ---
+=== RUN   TestMA65NativePublication
+    ma65_native_test.go:180: MA65NATIVE family=df32 procs=2 ns=237839856 alloc_B=88968680 allocs=16796 changes=20 applied=20 bridges=0 retired=0 written=50507 prepared=20 batches=3 scheduled=20 potential_reads=44 potential_B=6337455 duplicate=6 duplicate_B=830672 read_calls=44 read_B=6337455 records=26 record_B=5973 samples=28 schedule=3c7d8531c7ac73a2df3f42703ec06edc8a00a4380d1b1153096ad7e96f723503 plan=0d7fa3acd9a65b48330ae77b39eba29cc20ca65f92c85ab496fe2e55d144c57f rec=11fdb564c64e2d320700f236fd84e70a8c8ef06b63f0a91479fef3ce5a3f9e46
+--- PASS: TestMA65NativePublication (1.38s)
+PASS
+
+--- raw/baseline-ladder-wide-1.txt ---
+=== RUN   TestMA65NativePublication
+    ma65_native_test.go:180: MA65NATIVE family=ladder-wide procs=1 ns=14881489826 alloc_B=1597124584 allocs=404071 changes=490 applied=490 bridges=0 retired=0 written=1218446 prepared=0 batches=0 scheduled=0 potential_reads=0 potential_B=0 duplicate=0 duplicate_B=0 read_calls=1094 read_B=81832021 records=615 record_B=138562 samples=32 schedule=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 plan=41ecb5aff0eb8ed5968ca9ccbcfa00f36b4d3155b45d385e09af57e887536995 rec=e38438daeac152e067f2f4f8b86d8be65c7c1d3df2230313e59a70c7e157ba84
+--- PASS: TestMA65NativePublication (26.79s)
+PASS
+
+--- raw/baseline-ladder-wide-2.txt ---
+=== RUN   TestMA65NativePublication
+    ma65_native_test.go:180: MA65NATIVE family=ladder-wide procs=2 ns=4586162961 alloc_B=1586050320 allocs=400470 changes=490 applied=490 bridges=0 retired=0 written=1218446 prepared=490 batches=62 scheduled=490 potential_reads=1094 potential_B=81832021 duplicate=9 duplicate_B=480399 read_calls=1094 read_B=81832021 records=615 record_B=138562 samples=32 schedule=728a05ff84baafdb38a2032451c7322f2ef3f2bba969dae2b3945b1ceb794d9f plan=92e2aeb65befbb96cab1bed0e9fafc3b40957c8e1f05479d50e007a560a46781 rec=e38438daeac152e067f2f4f8b86d8be65c7c1d3df2230313e59a70c7e157ba84
+--- PASS: TestMA65NativePublication (15.52s)
+PASS
+
+--- raw/baseline-text-wide-1.txt ---
+=== RUN   TestMA65NativePublication
+    ma65_native_test.go:180: MA65NATIVE family=text-wide procs=1 ns=3349280744 alloc_B=1170523240 allocs=317551 changes=384 applied=384 bridges=0 retired=0 written=818736 prepared=0 batches=0 scheduled=0 potential_reads=0 potential_B=0 duplicate=0 duplicate_B=0 read_calls=856 read_B=60531904 records=480 record_B=108344 samples=32 schedule=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 plan=98120cf4bd659e4b27654443af79f7dd4da90a1b6894d5be18054983f379181d rec=4219347227e67f7393f44f02b854989535ab2988103eaaae79df46c5548da0fb
+--- PASS: TestMA65NativePublication (11.24s)
+PASS
+
+--- raw/baseline-text-wide-2.txt ---
+=== RUN   TestMA65NativePublication
+    ma65_native_test.go:180: MA65NATIVE family=text-wide procs=2 ns=3058540236 alloc_B=1161170160 allocs=314860 changes=384 applied=384 bridges=0 retired=0 written=818736 prepared=384 batches=48 scheduled=384 potential_reads=856 potential_B=60531904 duplicate=4 duplicate_B=294083 read_calls=856 read_B=60531904 records=480 record_B=108344 samples=32 schedule=6797a3dc3f01a1a860d3e573184f843f9de201fb5c8a006b748672799d202716 plan=e227515d406e1e7c56f98b7cdf5777566dfe68a457a96cadcc951d5516703b8b rec=4219347227e67f7393f44f02b854989535ab2988103eaaae79df46c5548da0fb
+--- PASS: TestMA65NativePublication (9.96s)
+PASS

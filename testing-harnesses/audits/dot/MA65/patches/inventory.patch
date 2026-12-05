@@ -1,0 +1,31 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -94854,7 +94854,7 @@
+ 		return err
+ 	}
+ 	deps := map[[32]byte]map[[32]byte]bool{}
+-	recs := map[[32]byte]*authRecord{}
++	recs := make(map[[32]byte]*authRecord, len(files))
+ 	link := func(r *authRecord, d bool) {
+ 		for _, b := range r.Bases {
+ 			if deps[b.SHA] == nil {
+@@ -94877,8 +94877,8 @@
+ 			link(r, true)
+ 		}
+ 	}
+-	var changed []int32
+-	isChanged := map[int32]bool{}
++	changed := make([]int32, 0, len(rep.Changes))
++	isChanged := make(map[int32]bool, len(rep.Changes))
+ 	for i, nd := range g.nodes {
+ 		if e.sel[i] != nd.curOpt && (e.req[i] > 0 || nd.live) {
+ 			changed = append(changed, int32(i))
+@@ -94888,7 +94888,7 @@
+ 	slices.SortFunc(changed, func(a, b int32) int {
+ 		return cmp.Or(cmp.Compare(e.depth(a), e.depth(b)), bytes.Compare(g.nodes[a].sha[:], g.nodes[b].sha[:]))
+ 	})
+-	state := map[int32]string{}
++	state := make(map[int32]string, len(changed))
+ 	setStatus := func(v int32, st string) {
+ 		state[v] = st
+ 		hx := hex.EncodeToString(g.nodes[v].sha[:])

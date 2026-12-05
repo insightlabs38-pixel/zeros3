@@ -1,0 +1,12 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -95431,6 +95431,9 @@
+ 	b := g.s.newCASBatch()
+ 	defer b.Abort()
+ 	var ps []authPiece
++	if len(ends) > 1 {
++		ps = make([]authPiece, 0, len(ends))
++	}
+ 	off := 0
+ 	for _, end := range ends {
+ 		if err := ctx.Err(); err != nil {
