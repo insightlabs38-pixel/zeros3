@@ -1,0 +1,49 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -119182,10 +119182,6 @@
+ 	n := len(src)
+ 	var seqs []hcLz4z3Seq
+ 	anchor := 0
+-	// diverged reports whether the newest sequence disagrees with target (early exit for sweeps).
+-	diverged := func() bool {
+-		return target != nil && (len(seqs) > len(target) || seqs[len(seqs)-1] != target[len(seqs)-1])
+-	}
+ 	if n >= hcLz4z3_mfLimit+1 {
+ 		mflimitPlusOne := n - hcLz4z3_mfLimit + 1
+ 		matchlimit := n - hcLz4z3_lastLiterals
+@@ -119255,9 +119251,15 @@
+ 			lit := ip - anchor
+ 			for {
+ 				ml := hcLz4z3_count(src, ip+hcLz4z3_minMatch, match+hcLz4z3_minMatch, matchlimit)
+-				seqs = append(seqs, hcLz4z3Seq{Lit: lit, Match: ml + hcLz4z3_minMatch, Off: ip - match})
+-				if diverged() {
+-					return seqs[:len(seqs)-1], true
++				next := hcLz4z3Seq{Lit: lit, Match: ml + hcLz4z3_minMatch, Off: ip - match}
++				if target == nil {
++					seqs = append(seqs, next)
++				} else {
++					k := len(seqs)
++					if k >= len(target) || target[k] != next {
++						return seqs, true
++					}
++					seqs = target[: k+1 : k+1]
+ 				}
+ 				ip += ml + hcLz4z3_minMatch
+ 				anchor = ip
+@@ -119279,7 +119281,15 @@
+ 			forwardH = hashAt(ip)
+ 		}
+ 	}
+-	return append(seqs, hcLz4z3Seq{Lit: n - anchor}), false
++	last := hcLz4z3Seq{Lit: n - anchor}
++	if target != nil {
++		k := len(seqs)
++		if k >= len(target) || target[k] != last {
++			return seqs, true
++		}
++		return target[: k+1 : k+1], false
++	}
++	return append(seqs, last), false
+ }
+ 
+ func hcLz4z3_count(src []byte, p, m, limit int) int {

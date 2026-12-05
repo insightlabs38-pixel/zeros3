@@ -1,0 +1,90 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -119178,14 +119178,20 @@
+ 
+ // fastSeqs mirrors the structure of LZ4_compress_generic for a single memory segment and a
+ // fresh table (noDict).
++type hcLz4z3_fastMode interface{ ~[0]byte | ~[1]byte }
++
+ func hcLz4z3_fastSeqs(src []byte, accel int, u16, h4 bool, target []hcLz4z3Seq) ([]hcLz4z3Seq, bool) {
++	if target == nil {
++		return hcLz4z3_fastSeqsMode[[0]byte](src, accel, u16, h4, nil)
++	}
++	return hcLz4z3_fastSeqsMode[[1]byte](src, accel, u16, h4, target)
++}
++func hcLz4z3_fastSeqsMode[M hcLz4z3_fastMode](src []byte, accel int, u16, h4 bool, target []hcLz4z3Seq) ([]hcLz4z3Seq, bool) {
++	var mode M
++	probe := len(mode) == 1
+ 	n := len(src)
+ 	var seqs []hcLz4z3Seq
+ 	anchor := 0
+-	// diverged reports whether the newest sequence disagrees with target (early exit for sweeps).
+-	diverged := func() bool {
+-		return target != nil && (len(seqs) > len(target) || seqs[len(seqs)-1] != target[len(seqs)-1])
+-	}
+ 	if n >= hcLz4z3_mfLimit+1 {
+ 		mflimitPlusOne := n - hcLz4z3_mfLimit + 1
+ 		matchlimit := n - hcLz4z3_lastLiterals
+@@ -119227,7 +119233,19 @@
+ 		for {
+ 			var match int
+ 			forwardIp, step, search := ip, 1, accel<<hcLz4z3_skipTrigger
++			// A four-byte seed strictly after the expected end cannot
++			// yield the desired sequence, even after backward extension.
++			lastSeed := mflimitPlusOne
++			if k := len(seqs); probe && k < len(target) {
++				q := target[k]
++				if q.Match >= hcLz4z3_minMatch && q.Lit >= 0 && q.Lit <= n-anchor && q.Match <= n-anchor-q.Lit {
++					lastSeed = min(lastSeed, anchor+q.Lit+q.Match-hcLz4z3_minMatch)
++				}
++			}
+ 			for {
++				if probe && forwardIp > lastSeed {
++					return seqs, true
++				}
+ 				h := forwardH
+ 				cur := forwardIp
+ 				mi := get(h)
+@@ -119254,10 +119272,22 @@
+ 			}
+ 			lit := ip - anchor
+ 			for {
++				if probe {
++					k := len(seqs)
++					if k >= len(target) || target[k].Match == 0 || target[k].Lit != lit || target[k].Off != ip-match {
++						return seqs, true
++					}
++				}
+ 				ml := hcLz4z3_count(src, ip+hcLz4z3_minMatch, match+hcLz4z3_minMatch, matchlimit)
+-				seqs = append(seqs, hcLz4z3Seq{Lit: lit, Match: ml + hcLz4z3_minMatch, Off: ip - match})
+-				if diverged() {
+-					return seqs[:len(seqs)-1], true
++				next := hcLz4z3Seq{Lit: lit, Match: ml + hcLz4z3_minMatch, Off: ip - match}
++				if !probe {
++					seqs = append(seqs, next)
++				} else {
++					k := len(seqs)
++					if k >= len(target) || target[k] != next {
++						return seqs, true
++					}
++					seqs = target[: k+1 : k+1]
+ 				}
+ 				ip += ml + hcLz4z3_minMatch
+ 				anchor = ip
+@@ -119279,7 +119309,15 @@
+ 			forwardH = hashAt(ip)
+ 		}
+ 	}
+-	return append(seqs, hcLz4z3Seq{Lit: n - anchor}), false
++	last := hcLz4z3Seq{Lit: n - anchor}
++	if probe {
++		k := len(seqs)
++		if k >= len(target) || target[k] != last {
++			return seqs, true
++		}
++		return target[: k+1 : k+1], false
++	}
++	return append(seqs, last), false
+ }
+ 
+ func hcLz4z3_count(src []byte, p, m, limit int) int {

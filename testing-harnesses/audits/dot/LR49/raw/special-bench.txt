@@ -1,0 +1,52 @@
+lane=stock
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR49Native/typescript8192.l1.lzb/analyze-2         	    2480	     64430 ns/op	   53742 B/op	      25 allocs/op
+BenchmarkLR49Native/typescript8192.l1.lzb/predict-no-target-2         	    4587	     51290 ns/op	   45039 B/op	      11 allocs/op
+BenchmarkLR49Native/markdown32768.l10012.lzb/analyze-2                	      69	   2901264 ns/op	  873384 B/op	     314 allocs/op
+BenchmarkLR49Native/markdown32768.l10012.lzb/predict-no-target-2      	     357	   1830491 ns/op	  299235 B/op	      15 allocs/op
+BenchmarkLR49Native/sqlite65547.l128.lzb/analyze-2                    	    7676	     21562 ns/op	    8740 B/op	      83 allocs/op
+BenchmarkLR49Native/sqlite65547.l128.lzb/predict-no-target-2          	     319	    739211 ns/op	  602181 B/op	      17 allocs/op
+BenchmarkLR49Native/mapdata285886.l10012.lzb/analyze-2                	      10	  14736304 ns/op	 2013154 B/op	     337 allocs/op
+BenchmarkLR49Native/mapdata285886.l10012.lzb/predict-no-target-2      	     156	   1326303 ns/op	  823459 B/op	      19 allocs/op
+PASS
+lane=special
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR49Native/typescript8192.l1.lzb/analyze-2         	    7402	     23202 ns/op	    8864 B/op	      14 allocs/op
+BenchmarkLR49Native/typescript8192.l1.lzb/predict-no-target-2         	    5149	     41743 ns/op	   45053 B/op	      11 allocs/op
+BenchmarkLR49Native/markdown32768.l10012.lzb/analyze-2                	      74	   6968436 ns/op	  795896 B/op	      87 allocs/op
+BenchmarkLR49Native/markdown32768.l10012.lzb/predict-no-target-2      	     277	    595911 ns/op	  299037 B/op	      15 allocs/op
+BenchmarkLR49Native/sqlite65547.l128.lzb/analyze-2                    	   13054	     12808 ns/op	    1051 B/op	      10 allocs/op
+BenchmarkLR49Native/sqlite65547.l128.lzb/predict-no-target-2          	     216	    946550 ns/op	  602204 B/op	      17 allocs/op
+BenchmarkLR49Native/mapdata285886.l10012.lzb/analyze-2                	      10	  16258603 ns/op	 1986194 B/op	     112 allocs/op
+BenchmarkLR49Native/mapdata285886.l10012.lzb/predict-no-target-2      	     120	   1441596 ns/op	  823467 B/op	      19 allocs/op
+PASS
+lane=special
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR49Native/typescript8192.l1.lzb/analyze-2         	    5650	     25306 ns/op	    8765 B/op	      14 allocs/op
+BenchmarkLR49Native/typescript8192.l1.lzb/predict-no-target-2         	    2350	     62463 ns/op	   45069 B/op	      11 allocs/op
+BenchmarkLR49Native/markdown32768.l10012.lzb/analyze-2                	      52	  11465221 ns/op	  795363 B/op	      87 allocs/op
+BenchmarkLR49Native/markdown32768.l10012.lzb/predict-no-target-2      	     309	    596358 ns/op	  299037 B/op	      15 allocs/op
+BenchmarkLR49Native/sqlite65547.l128.lzb/analyze-2                    	   12236	     15174 ns/op	    1052 B/op	      10 allocs/op
+BenchmarkLR49Native/sqlite65547.l128.lzb/predict-no-target-2          	     156	    950509 ns/op	  602662 B/op	      17 allocs/op
+BenchmarkLR49Native/mapdata285886.l10012.lzb/analyze-2                	      10	  15824330 ns/op	 2007466 B/op	     112 allocs/op
+BenchmarkLR49Native/mapdata285886.l10012.lzb/predict-no-target-2      	     127	   1811435 ns/op	  823457 B/op	      19 allocs/op
+PASS
+lane=stock
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR49Native/typescript8192.l1.lzb/analyze-2         	    2445	     62520 ns/op	   53867 B/op	      25 allocs/op
+BenchmarkLR49Native/typescript8192.l1.lzb/predict-no-target-2         	    4813	     77199 ns/op	   45039 B/op	      11 allocs/op
+BenchmarkLR49Native/markdown32768.l10012.lzb/analyze-2                	      50	   4323351 ns/op	  801203 B/op	     313 allocs/op
+BenchmarkLR49Native/markdown32768.l10012.lzb/predict-no-target-2      	     552	    359127 ns/op	  299022 B/op	      15 allocs/op
+BenchmarkLR49Native/sqlite65547.l128.lzb/analyze-2                    	   10000	     21711 ns/op	    8721 B/op	      83 allocs/op
+BenchmarkLR49Native/sqlite65547.l128.lzb/predict-no-target-2          	     292	    835754 ns/op	  602180 B/op	      17 allocs/op
+BenchmarkLR49Native/mapdata285886.l10012.lzb/analyze-2                	       9	  15785768 ns/op	 2017620 B/op	     337 allocs/op
+BenchmarkLR49Native/mapdata285886.l10012.lzb/predict-no-target-2      	     100	   1737152 ns/op	  824196 B/op	      19 allocs/op
+PASS

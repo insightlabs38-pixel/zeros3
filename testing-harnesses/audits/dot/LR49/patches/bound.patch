@@ -1,0 +1,22 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -119227,7 +119227,19 @@
+ 		for {
+ 			var match int
+ 			forwardIp, step, search := ip, 1, accel<<hcLz4z3_skipTrigger
++			// A four-byte seed strictly after the expected end cannot
++			// yield the desired sequence, even after backward extension.
++			lastSeed := mflimitPlusOne
++			if k := len(seqs); k < len(target) {
++				q := target[k]
++				if q.Match >= hcLz4z3_minMatch && q.Lit >= 0 && q.Lit <= n-anchor && q.Match <= n-anchor-q.Lit {
++					lastSeed = min(lastSeed, anchor+q.Lit+q.Match-hcLz4z3_minMatch)
++				}
++			}
+ 			for {
++				if forwardIp > lastSeed {
++					return seqs, true
++				}
+ 				h := forwardH
+ 				cur := forwardIp
+ 				mi := get(h)

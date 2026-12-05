@@ -533,3 +533,9 @@ without an explicit loss acceptance decision and exact byte gate.
 The local one-histogram stack trial does not establish an end-to-end gain.
 Look for actual repeated large allocation sites in multi-meta-block writing,
 and avoid growing writer idle state to the largest one-off object.
+
+### LR49-IDEA-01: Apply proved decision bounds to native HC separately
+High-compression search has its own backward widening and optimal-parse
+state. Do not assume the fast producer's seed proof bounds it. Profile actual
+expiry/mismatch and before-length checks first, and use the unchanged original
+replay bytes as the final admission gate.

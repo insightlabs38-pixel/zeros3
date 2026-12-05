@@ -1,0 +1,9 @@
+# Reproduce LR49
+
+Pin source at closed DF40 71441eebdf2d614abc7c912fd19a150460d65c1b and Go 1.27.0. Verify raw/source.sha256. Reproduce LR48's wide fixture folder for LR49_FIT. Run code/heldout.py to fetch different, tagged payload families and produce LR49_HELD with independent liblz4 1.10.0. Source and PDF checksums, not their large byte contents, are committed.
+
+- Generate code/variants.py SOURCE variants_test.go for paired testing. Copy exact_test.go and mutant_test.go alongside the stock source. Explicit go test file arguments avoid including conflicting source copies. Run TestLR49CorpusExactWork, TestLR49SeedWindowMutation and TestLR49ImmutableTail. The narrow mutation is test-only.
+- Apply one patch or generate SOURCE selected.go bound,shape,alias,special for the recommended prototype; generate bound,shape,alias to reproduce the unspecialized trial. Gofmt. Run full_test.go and replay_test.go against both stock and selected, comparing the emitted recipe and unconstrained producer hashes.
+- Run BenchmarkLR49Lanes on the paired executable. For actual entry points, run BenchmarkLR49Native in isolated stock and selected binaries. CPU affinity was pinned, GOGC=54, GOMAXPROCS=2. Timings are medians of small repeat panels and can be noisy. Counters capture search-loop visits, extension calls and bytes compared by successful extensions.
+- Run signed_test.go against selected and point LR49_PARQUET to testdata/p7 at the source pin. The test locally uses signed HTTP against both a native Parquet object and an SST after verified archive admission, reclamation, repacking, compaction and reopening. Run again under race, and build and vet the standalone source.
+- Use code/aggregate.py to summarize benchmark receipts. Read the source citations in SOURCES.md; the official PDF exports and digest/page-count receipts are separate from fixture outputs.

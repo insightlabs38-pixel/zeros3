@@ -1,0 +1,7 @@
+=== RUN   TestLR49SignedNative
+    signed_test.go:60: native=pa_lz4_raw.parquet components_bytes=102372
+    signed_test.go:60: native=rocksdb_lz4_small.sst components_bytes=29386
+signed whole/range receipts after GC, repack, compact and reopen: 8
+--- PASS: TestLR49SignedNative (1.47s)
+PASS
+ok  	command-line-arguments	2.513s

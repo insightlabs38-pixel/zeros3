@@ -1,0 +1,15 @@
+=== RUN   TestLR49SeedWindowMutation
+narrow counterexample shakespeare8192.l1.lzb accel=1 base=1036 mutant=31
+narrow counterexample shakespeare8192.l2.lzb accel=2 base=875 mutant=3
+narrow counterexample shakespeare8192.l128.lzb accel=32 base=1 mutant=0
+narrow counterexample shakespeare8192.l128.lzb accel=128 base=2 mutant=0
+narrow counterexample shakespeare32768.l1.lzb accel=1 base=4902 mutant=31
+narrow counterexample shakespeare32768.l2.lzb accel=2 base=4551 mutant=3
+constructed catchup actual start=41 seed=42 first={Lit:41 Match:16 Off:24} prefixes stock=2 narrow=0 selected=2
+derived catchup counterexample seed=21889 iteration=0 from=5185 to=18431 size=887 accel=2 first={Lit:18431 Match:887 Off:13246} base=2 mutant=0
+unsafe-start mutant disagreements=242 of 3397
+--- PASS: TestLR49SeedWindowMutation (0.53s)
+=== RUN   TestLR49ImmutableTail
+--- PASS: TestLR49ImmutableTail (0.01s)
+PASS
+ok  	command-line-arguments	0.542s
