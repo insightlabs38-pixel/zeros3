@@ -1,0 +1,17 @@
+# TestP1B_CrashMatrix_ConcurrentGroups failure in DF38 root-qualify run 2 (20261205T000809Z-8d5f7093c600, git d8b1132c, test binary 1c7662d8ead4)
+=== RUN   TestP1B_CrashMatrix_ConcurrentGroups/loose/g6/after-chunks-published/n3
+    zeros3_p1b_crash_test.go:319: publication claims leaked by a crashed request
+--- FAIL: TestP1B_CrashMatrix_ConcurrentGroups (47.20s)
+run 2 summary: 1962 pass, 246 skip, failed ['TestP1B_CrashMatrix_ConcurrentGroups']; run 1 (same engine, 20261204T235827Z): this test PASSED
+
+# attribution
+DF38's zeros3.go hunks (git diff --diff-algorithm=histogram c5cf669 34b92e7c): remoteCollect, remoteOffload, RemoteInit,
+maintRemote, remoteStatus, runRemote, runServe, NewServer/ServeHTTP, unknownFeature, Store/Server/report fields,
+section 13g2. None is on the PutObject/CAS publication path (casPublishClaimed, pubRegistry) this test checks.
+
+# reruns under 4 concurrent copies, 2026-12-05
+DF38 engine (zeros3.go 0baac9c6) subtest loose/g6/after-chunks-published, 4 x 150: leaked 0
+DF38 engine (zeros3.go 0baac9c6) whole test, 4 x 5: leaked 0, PASS
+DF37 baseline (c5cf669) whole test, 4 x 5: leaked 0, PASS
+Not reproduced on either engine. Same class as DF37's acknowledged P3 calibration flake: a timing-dependent check
+in pre-existing code, outside DF38's invariants (no Dot/DF38 patch). Handed on in IDEAS.md.

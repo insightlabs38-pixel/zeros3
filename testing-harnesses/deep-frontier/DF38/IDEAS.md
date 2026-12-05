@@ -14,3 +14,6 @@
   into the artifact first.
 - Old-binary refusal creates an empty `LOCK` file before its feature check (DF37 behavior; harmless). The
   current engine could check features before creating it.
+- TestP1B_CrashMatrix_ConcurrentGroups failed once in a loaded root run ("publication claims leaked", raw/p1b_flake.txt):
+  a rare timing-dependent check in pre-existing CAS publication code, not reproduced in 660 reruns on DF38 or DF37.
+  It deserves its own look (does a post-crash hook abort a cleanup defer before pubRegistry.release?).
