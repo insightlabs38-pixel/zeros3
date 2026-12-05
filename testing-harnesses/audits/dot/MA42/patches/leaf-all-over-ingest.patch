@@ -1,0 +1,117 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -76927,6 +76927,53 @@
+ 	return out, nil
+ }
+ 
++// repGTDeltaID checks every delta span and hashes it without materializing an unneeded leaf.
++func repGTDeltaID(a repGTAlgo, t repGTObjType, base, d []byte, maxOut int64) ([]byte, error) {
++	src, tgt, i, err := repGTParseDeltaHeader(d)
++	if err != nil {
++		return nil, err
++	}
++	if src != uint64(len(base)) {
++		return nil, repGTcorrupt("delta source size %d, base %d", src, len(base))
++	}
++	if maxOut > 0 && tgt > uint64(maxOut) {
++		return nil, repGTlimit("delta target %d > %d", tgt, maxOut)
++	}
++	if tgt > uint64(len(d))*0x10000 {
++		return nil, repGTcorrupt("delta target %d impossible from %d delta bytes", tgt, len(d))
++	}
++	h := a.New()
++	h.Write(repGTCanonHeader(t, int64(tgt)))
++	var out uint64
++	for i < len(d) {
++		off, size, ins, nx, err := repGTnextOp(d, i)
++		if err != nil {
++			return nil, err
++		}
++		i = nx
++		if ins != nil {
++			if out+uint64(len(ins)) > tgt {
++				return nil, repGTcorrupt("delta output exceeds declared target")
++			}
++			h.Write(ins)
++			out += uint64(len(ins))
++			continue
++		}
++		if off > src || size > src-off {
++			return nil, repGTcorrupt("delta copy %d+%d outside base %d", off, size, src)
++		}
++		if out+size > tgt {
++			return nil, repGTcorrupt("delta output exceeds declared target")
++		}
++		h.Write(base[off : off+size])
++		out += size
++	}
++	if out != tgt {
++		return nil, repGTcorrupt("delta produced %d bytes, declared %d", out, tgt)
++	}
++	return h.Sum(nil), nil
++}
++
+ // Port source: zeros3-z3/gitz3/gitz3.go
+ var (
+ 	repGTErrCorrupt     = errors.New("gitz3: corrupt")
+@@ -77910,10 +77957,9 @@
+ 		next    int
+ 	}
+ 	var stack []frame
+-	register := func(i int, t repGTObjType, payload []byte, depth int) error {
++	registerID := func(i int, t repGTObjType, size int64, id, payload []byte, depth int) error {
+ 		e := &p.Entries[i]
+-		e.Type, e.RSize, e.Depth = t, int64(len(payload)), depth
+-		e.ID = repGTObjectID(p.Algo, t, payload)
++		e.Type, e.RSize, e.Depth, e.ID = t, size, depth, id
+ 		if _, dup := ids[string(e.ID)]; dup {
+ 			return repGTErrUnsupported
+ 		}
+@@ -77933,8 +77979,27 @@
+ 		stack = append(stack, frame{idx: i, payload: payload, kids: kids})
+ 		return nil
+ 	}
++	register := func(i int, t repGTObjType, payload []byte, depth int) error {
++		return registerID(i, t, int64(len(payload)), repGTObjectID(p.Algo, t, payload), payload, depth)
++	}
+ 	for _, r := range roots {
+ 		e := &p.Entries[r]
++		// An unresolved earlier/later REF child can name a root by its
++		// computed identity, so do not discard bytes while any REF waits.
++		if len(refWait) == 0 && len(ofsKids[r]) == 0 {
++			t := repGTObjType(e.Kind)
++			h := p.Algo.New()
++			h.Write(repGTCanonHeader(t, e.Size))
++			if err := p.InflateTo(r, h); err != nil {
++				return st, err
++			}
++			st.Inflated += e.Size
++			st.Full++
++			if err := registerID(r, t, e.Size, h.Sum(nil), nil, 0); err != nil {
++				return st, err
++			}
++			continue
++		}
+ 		pl, err := p.Inflate(r)
+ 		if err != nil {
+ 			return st, err
+@@ -77974,6 +78039,19 @@
+ 			if st.DeltaOut += int64(tgt); st.DeltaOut > lim.MaxDeltaOut {
+ 				return st, repGTlimit("delta output > %d", lim.MaxDeltaOut)
+ 			}
++			t, depth := p.Entries[f.idx].Type, p.Entries[f.idx].Depth+1
++			if len(refWait) == 0 && len(ofsKids[k]) == 0 {
++				id, err := repGTDeltaID(p.Algo, t, f.payload, d, lim.MaxObjectSize)
++				if err != nil {
++					return st, err
++				}
++				ke.Base = f.idx
++				st.Delta++
++				if err := registerID(k, t, int64(tgt), id, nil, depth); err != nil {
++					return st, err
++				}
++				continue
++			}
+ 			out, err := repGTApplyDelta(f.payload, d, lim.MaxObjectSize)
+ 			if err != nil {
+ 				return st, err

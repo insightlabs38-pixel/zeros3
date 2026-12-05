@@ -2,7 +2,10 @@
 set -euo pipefail
 repo=${1:?repo}; pin=${2:-a87a40f288f58495b4ec8049522ff31cd2fb4d43}
 mkdir -p full variants/composed
-python3 code/variants.py variants/ingest/zeros3.go replay variants/composed/zeros3.go
+python3 code/variants.py variants/leaf-all/zeros3.go replay variants/composed/zeros3.go
+if grep -qx PASS raw/header/exact.log 2>/dev/null; then
+ python3 code/header_window.py variants/composed/zeros3.go variants/composed/zeros3.go
+fi
 gofmt -w variants/composed/zeros3.go
 git -C "$repo" archive "$pin" | tar -xf - -C full
 cp variants/composed/zeros3.go full/

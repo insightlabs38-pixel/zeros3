@@ -50,7 +50,11 @@ if mode in ('reserve-copy','ingest'):
 	n, err := io.CopyBuffer(io.MultiWriter(sink, w), io.LimitReader(fr, want+1), z.copyBuf)''')
 if mode in ('typed','replay'):
  repl('func repGitRebuildSeq(meta []byte, pieces []gitEntry, get func([32]byte) ([]byte, error), w io.Writer) error {',
-      'func repGitRebuildSeq(meta []byte, pieces []gitEntry, get func(gitEntry) ([]byte, error), w io.Writer) error {')
+      '''func repGitRebuildSeq(meta []byte, pieces []gitEntry, get func([32]byte) ([]byte, error), w io.Writer) error {
+	return repGitRebuildExactSeq(meta, pieces, func(pc gitEntry) ([]byte, error) { return get(pc.sha) }, w)
+}
+
+func repGitRebuildExactSeq(meta []byte, pieces []gitEntry, get func(gitEntry) ([]byte, error), w io.Writer) error {''')
  repl('b, err := get(pc.sha)','b, err := get(pc)')
  repl('''pieces := tab
 	size := map[[32]byte]int64{}
@@ -62,7 +66,7 @@ if mode in ('typed','replay'):
 		fetched++
 		return c.getExact([32]byte(id), size[id])''','''pieces := tab
 	fetched := 0
-	err = repGitRebuildSeq(meta, pieces, func(pc gitEntry) ([]byte, error) {
+	err = repGitRebuildExactSeq(meta, pieces, func(pc gitEntry) ([]byte, error) {
 		fetched++
 		return c.getExact(pc.sha, pc.size)''')
 if mode in ('nocopy','replay'):

@@ -69,11 +69,19 @@ func ma42Fixture(t testing.TB, name string) (pack, idx []byte, a repGTAlgo) {
 // Construct the existing exact ModeZ representation table. Independent Git
 // validates the fixture first; no test path relaxes engine content validation.
 func ma42Replay(raw []byte, p *repGTPack, w io.Writer) *repCall {
+	return ma42ReplayLayout(raw, p, w, false)
+}
+
+func ma42ReplayLayout(raw []byte, p *repGTPack, w io.Writer, split bool) *repCall {
 	m := make(ma42CAS)
 	meta := []byte{repGTmetaMagic, byte(p.Algo)}
 	meta = binary.AppendUvarint(meta, uint64(p.Version))
 	meta = binary.AppendUvarint(meta, uint64(len(p.Entries)))
-	pieces := binary.AppendUvarint(nil, uint64(len(p.Entries)))
+	parts := 1
+	if split {
+		parts = 2
+	}
+	pieces := binary.AppendUvarint(nil, uint64(len(p.Entries)*parts))
 	for i, e := range p.Entries {
 		z := raw[e.ZOff:e.ZEnd]
 		code, explicit := repGTzhdrCode(z[:2])
@@ -88,10 +96,16 @@ func ma42Replay(raw []byte, p *repGTPack, w io.Writer) *repCall {
 			meta = append(meta, e.BaseRef...)
 		}
 		meta = binary.AppendUvarint(meta, uint64(e.Size))
-		meta = binary.AppendUvarint(meta, 1)
-		id := m.store(z)
-		pieces = append(pieces, id[:]...)
-		pieces = binary.AppendUvarint(pieces, uint64(len(z)))
+		meta = binary.AppendUvarint(meta, uint64(parts))
+		chunks := [][]byte{z}
+		if split {
+			chunks = [][]byte{z[:2], z[2:]}
+		}
+		for _, chunk := range chunks {
+			id := m.store(chunk)
+			pieces = append(pieces, id[:]...)
+			pieces = binary.AppendUvarint(pieces, uint64(len(chunk)))
+		}
 	}
 	table := binary.AppendUvarint(nil, uint64(len(meta)))
 	table = append(table, meta...)

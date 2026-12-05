@@ -1,0 +1,54 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA42/tiny/pack-3    	       3	  14866048 ns/op	  25.03 MB/s	84043786 B/op	   22554 allocs/op
+BenchmarkMA42/tiny256/pack-3 	       3	   5843414 ns/op	  15.91 MB/s	21041197 B/op	    5650 allocs/op
+BenchmarkMA42/big/pack-3     	       3	   6759204 ns/op	1012.76 MB/s	  918448 B/op	     147 allocs/op
+BenchmarkMA42/authentic/pack-3         	       3	  22103278 ns/op	  60.37 MB/s	 1106845 B/op	    1059 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA42/tiny/pack-3    	       3	  15186563 ns/op	  24.50 MB/s	84043845 B/op	   22555 allocs/op
+BenchmarkMA42/tiny256/pack-3 	       3	   3849156 ns/op	  24.15 MB/s	21041096 B/op	    5649 allocs/op
+BenchmarkMA42/big/pack-3     	       3	   7048854 ns/op	 971.14 MB/s	  918448 B/op	     147 allocs/op
+BenchmarkMA42/authentic/pack-3         	       3	  24946375 ns/op	  53.49 MB/s	 1106970 B/op	    1060 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA42/tiny/pack-3    	       3	  14819973 ns/op	  25.11 MB/s	84042184 B/op	   22554 allocs/op
+BenchmarkMA42/tiny256/pack-3 	       3	   3530855 ns/op	  26.33 MB/s	21042690 B/op	    5649 allocs/op
+BenchmarkMA42/big/pack-3     	       3	   7247293 ns/op	 944.55 MB/s	  918448 B/op	     147 allocs/op
+BenchmarkMA42/authentic/pack-3         	       3	  23383082 ns/op	  57.07 MB/s	 1106845 B/op	    1059 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA42/tiny/pack-3    	       3	  16202559 ns/op	  22.96 MB/s	84042541 B/op	   22557 allocs/op
+BenchmarkMA42/tiny256/pack-3 	       3	   3798752 ns/op	  24.47 MB/s	21041261 B/op	    5650 allocs/op
+BenchmarkMA42/big/pack-3     	       3	   7329764 ns/op	 933.92 MB/s	  916826 B/op	     146 allocs/op
+BenchmarkMA42/authentic/pack-3         	       3	  23206563 ns/op	  57.50 MB/s	 1106840 B/op	    1059 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA42/tiny/pack-3    	       3	  15726033 ns/op	  23.66 MB/s	84041989 B/op	   22553 allocs/op
+BenchmarkMA42/tiny256/pack-3 	       3	   3163621 ns/op	  29.39 MB/s	21041165 B/op	    5649 allocs/op
+BenchmarkMA42/big/pack-3     	       3	   6851556 ns/op	 999.11 MB/s	  918448 B/op	     147 allocs/op
+BenchmarkMA42/authentic/pack-3         	       3	  23439776 ns/op	  56.93 MB/s	 1106970 B/op	    1060 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA42/tiny/pack-3    	       3	  14860992 ns/op	  25.04 MB/s	84041968 B/op	   22552 allocs/op
+BenchmarkMA42/tiny256/pack-3 	       3	   2857229 ns/op	  32.54 MB/s	21041218 B/op	    5650 allocs/op
+BenchmarkMA42/big/pack-3     	       3	   7027228 ns/op	 974.13 MB/s	  918448 B/op	     147 allocs/op
+BenchmarkMA42/authentic/pack-3         	       3	  22923407 ns/op	  58.21 MB/s	 1105224 B/op	    1059 allocs/op
+PASS

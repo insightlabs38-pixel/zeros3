@@ -1,0 +1,16 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -77588,7 +77588,12 @@
+ 	}
+ 	var window [repGTmaxEntryHdr]byte
+ 	d := window[:min(int64(repGTmaxEntryHdr), body-off)]
+-	if err := repGTreadFullAt(p.src, d, off); err != nil {
++	// A preceding inflater may already have fetched this header. Its
++	// CRC was charged only for the bytes that preceding stream consumed.
++	if zr.r == p.src && zr.end == body && off >= zr.pos() && off+int64(len(d)) <= zr.next {
++		k := zr.n - int(zr.next-off)
++		copy(d, zr.buf[k:k+len(d)])
++	} else if err := repGTreadFullAt(p.src, d, off); err != nil {
+ 		return e, err
+ 	}
+ 	i := int64(0)

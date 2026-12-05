@@ -1,0 +1,43 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -77910,10 +77910,9 @@
+ 		next    int
+ 	}
+ 	var stack []frame
+-	register := func(i int, t repGTObjType, payload []byte, depth int) error {
++	registerID := func(i int, t repGTObjType, size int64, id, payload []byte, depth int) error {
+ 		e := &p.Entries[i]
+-		e.Type, e.RSize, e.Depth = t, int64(len(payload)), depth
+-		e.ID = repGTObjectID(p.Algo, t, payload)
++		e.Type, e.RSize, e.Depth, e.ID = t, size, depth, id
+ 		if _, dup := ids[string(e.ID)]; dup {
+ 			return repGTErrUnsupported
+ 		}
+@@ -77933,8 +77932,27 @@
+ 		stack = append(stack, frame{idx: i, payload: payload, kids: kids})
+ 		return nil
+ 	}
++	register := func(i int, t repGTObjType, payload []byte, depth int) error {
++		return registerID(i, t, int64(len(payload)), repGTObjectID(p.Algo, t, payload), payload, depth)
++	}
+ 	for _, r := range roots {
+ 		e := &p.Entries[r]
++		// An unresolved earlier/later REF child can name a root by its
++		// computed identity, so do not discard bytes while any REF waits.
++		if len(refWait) == 0 && len(ofsKids[r]) == 0 {
++			t := repGTObjType(e.Kind)
++			h := p.Algo.New()
++			h.Write(repGTCanonHeader(t, e.Size))
++			if err := p.InflateTo(r, h); err != nil {
++				return st, err
++			}
++			st.Inflated += e.Size
++			st.Full++
++			if err := registerID(r, t, e.Size, h.Sum(nil), nil, 0); err != nil {
++				return st, err
++			}
++			continue
++		}
+ 		pl, err := p.Inflate(r)
+ 		if err != nil {
+ 			return st, err

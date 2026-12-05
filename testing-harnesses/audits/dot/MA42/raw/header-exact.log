@@ -1,0 +1,18 @@
+=== RUN   TestMA42Exact
+=== RUN   TestMA42Exact/tiny
+    audit_test.go:138: MA42 tiny entries=2048 full=2048 delta=0 depth=0 parseCalls=142 parseBytes=746522 resolveCalls=2048 resolveBytes=367961 indexCalls=6 indexBytes=108620 pack=372089 idx=58416 tape=41e4daa08a7e494263a3fd59197fa86ce565524d82d6edbc2c9f30661e607afc wire=5510f6737a1f39ab02cd1978e88fc0ef257e80eb7e535e1f619325b31d16fb1f
+=== RUN   TestMA42Exact/tiny256
+    audit_test.go:138: MA42 tiny256 entries=512 full=512 delta=0 depth=0 parseCalls=42 parseBytes=186802 resolveCalls=512 resolveBytes=91902 indexCalls=6 indexBytes=41072 pack=92970 idx=21576 tape=638cf0fa28e45f37d879128d7b6c738662553b15ade2b0f2df7d397c4aad3f14 wire=c4c9adccb5420965e9e6596018efc0d9cd93b0eaf782dbe686a308f1f54fe1e0
+=== RUN   TestMA42Exact/delta
+    audit_test.go:138: MA42 delta entries=192 full=1 delta=191 depth=2 parseCalls=50 parseBytes=316045 resolveCalls=208 resolveBytes=156917 indexCalls=6 indexBytes=12108 pack=157906 idx=6448 tape=adb5b1923fcf57560933d48ae50f91b197d8378b9e9d42e76ea435ac79c18abc wire=6f3debd4c36f765f8810dbb91072f5e2b87eb8d5723a908bbd03518cea683871
+=== RUN   TestMA42Exact/big
+    audit_test.go:138: MA42 big entries=12 full=12 delta=0 depth=0 parseCalls=1884 parseBytes=13690894 resolveCalls=1680 resolveBytes=6845347 indexCalls=6 indexBytes=2748 pack=6845427 idx=1408 tape=5c23aad19a990a8356ee54ac56cf239b6dd5435751bcdc7bdd39044a0f12ffe6 wire=c9f3053e2675bae0563f7e7c29e7754d519a47f4e7b83a850846828ec53a8961
+=== RUN   TestMA42Exact/authentic
+    audit_test.go:138: MA42 authentic entries=23 full=1 delta=22 depth=13 parseCalls=370 parseBytes=2668858 resolveCalls=345 resolveBytes=1334283 indexCalls=6 indexBytes=3320 pack=1334409 idx=1716 tape=f99094c4f4c1a05a8a25b8a46ab10e6522fda8ed08643654d54a6c778cc790fe wire=1f6306ec61353121e810ceb88cd0eb00343855c1fa59fb92b6682fbcbefe7b78
+--- PASS: TestMA42Exact (0.27s)
+    --- PASS: TestMA42Exact/tiny (0.05s)
+    --- PASS: TestMA42Exact/tiny256 (0.01s)
+    --- PASS: TestMA42Exact/delta (0.01s)
+    --- PASS: TestMA42Exact/big (0.07s)
+    --- PASS: TestMA42Exact/authentic (0.14s)
+PASS
