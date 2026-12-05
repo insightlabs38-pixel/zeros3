@@ -209,6 +209,9 @@ func TestLR52Directory(t *testing.T) {
 		}
 	}
 }
+
+var lr52DirectorySink uint64
+
 func BenchmarkLR52Directory(b *testing.B) {
 	for _, name := range []string{"dd_zstd.parquet", "nyc-yellow-2024-02.parquet", "arrow-1024w-256rg-1idx-snappy.parquet"} {
 		p := filepath.Join(os.Getenv("LR52_ASSETS"), name)
@@ -225,6 +228,8 @@ func BenchmarkLR52Directory(b *testing.B) {
 				if j >= len(sp) {
 					b.Fatal("coverage")
 				}
+				z := sp[j]
+				lr52DirectorySink ^= uint64(z.Off^(z.Off+z.Len)) + uint64(z.Kind)
 			}
 		})
 		for m := byte(0); m < 2; m++ {
@@ -247,9 +252,11 @@ func BenchmarkLR52Directory(b *testing.B) {
 			b.Run(name+"/"+label+"/find", func(b *testing.B) {
 				b.ReportAllocs()
 				for i := 0; i < b.N; i++ {
-					if _, z, _ := d.find(offs[i&1023]); z == 0 {
+					a, z, k := d.find(offs[i&1023])
+					if z == 0 {
 						b.Fatal("coverage")
 					}
+					lr52DirectorySink ^= (a ^ z) + uint64(k)
 				}
 			})
 		}

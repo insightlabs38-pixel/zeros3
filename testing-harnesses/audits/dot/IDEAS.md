@@ -575,3 +575,11 @@ before changing profile selection, and preserve the no-allocation append in isol
 ### MA87-I1: Price a packed verified block-offset directory
 
 Two tables of 1077/618 blocks still materialize per-block framing on every cold recipe parse after borrowing digest identities. A validated offset directory could let ranges binary-search blocks with less retained scratch. It must still validate every original descriptor before returning any bytes. Compare metadata-only time and serving profiles with tiny and 10k-block tables. Bound caching per request and keep signed digest and work-budget behavior. Confidence medium pending measured read amplification and LR52/MA88.
+
+### LR52-I1: Cold-only verified physical span directory
+
+Lance/F3 separate data positioning from decoder cost; a 17,225-byte packed directory covers a 1,029,036-byte native Arrow footer's physical spans. It is not a replacement for schema/codec metadata or proof of reproduction. Warm parsed spans have lower per-query CPU, so favor the alternative only if exact component selection dominates cold start, and quantify misses/invalidations on remote data. Prove same manifest/format identity, authority linkage, unchanged verification, and exactness before adding any persistent format.
+
+### LR52-I2: Price the footer request rather than unconditionally reading 64 KiB
+
+Published Parquet geometries vary enough to invalidate one default. On the held-out NYC Yellow file 64KiB saves a request at 59,171 extra bytes; it needs at least 0.592ms per request at 100MB/s before memory, filesystem and intersecting work. On the 1MB wide fixture it saves no call. Keep the exact narrow path; revisit backend-guided request coalescence with known cache residency and a useful byte cap.
