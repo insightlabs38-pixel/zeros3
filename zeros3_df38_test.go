@@ -65,6 +65,11 @@ func df38Store(t *testing.T, n int) (string, map[string][]byte) {
 	if err := s.Close(); err != nil {
 		t.Fatal(err)
 	}
+	if authCommitHook != nil { // the live body pieces are loose: pack them so they are offloaded (as df22Store)
+		if _, err := compactStore(dir, authCompactOpts()); err != nil {
+			t.Fatal(err)
+		}
+	}
 	if _, err := tierMove(dir, tierMoveOptions{From: tierHot, To: tierCold, All: true, Apply: true}); err != nil {
 		t.Fatal(err)
 	}
@@ -1158,7 +1163,7 @@ func TestDF38CollectLostUnprotectedStub(t *testing.T) {
 	if len(sides) < 2 {
 		t.Fatalf("sidecars: %v", sides)
 	}
-	id := strings.TrimSuffix(filepath.Base(sides[0]), remoteSidecarSuffix)
+	id := liveRemoteStub(t, dir, sides)
 	aside := t.TempDir()
 	for _, n := range []string{id + packFileSuffix, id + remoteSidecarSuffix} {
 		mustRename(t, filepath.Join(cold, n), filepath.Join(aside, n))

@@ -2786,16 +2786,48 @@ func TestAuthorityPlannerRepGroupsExact(t *testing.T) {
 // fail at any path that reads chunks around the authority.
 
 type g1Store struct {
-	mu    sync.Mutex
-	comps map[[32]byte]bool // chunks that are components of a body: never retired
-	keep  map[[32]byte]bool // chunks of objects the hook skipped or could not retire: live in CDC
+	mu sync.Mutex // one retirement at a time per store
 }
 
 var g1Stores sync.Map
 
 func g1For(s *Store) *g1Store {
-	v, _ := g1Stores.LoadOrStore(s, &g1Store{comps: map[[32]byte]bool{}, keep: map[[32]byte]bool{}})
+	v, _ := g1Stores.LoadOrStore(s, &g1Store{})
 	return v.(*g1Store)
+}
+
+// g1RetireUnreachable stands in for a gc that ran right after the commit: of the candidate chunks it retires
+// exactly those that production reachability (every live root: current, history, snapshot and multipart, with
+// authority-served manifests replaced by their body closures and representation chunks included) no longer
+// references. DF34 traced its authority-mode failures to the earlier rule, which retired every chunk of the
+// committed object except body components and chunks of objects the hook had skipped, so a chunk still named by
+// an older CDC-authoritative version became unreadable. g1NoReach restores that rule for the mutation check.
+var g1NoReach atomic.Bool
+
+func g1RetireUnreachable(s *Store, cand []chunkRef) (int, error) {
+	r := retiredChunks.Load()
+	if g1NoReach.Load() {
+		for _, c := range cand {
+			if sum, err := decodeHexSHA256(c.SHA256); err == nil {
+				r.Store(retiredKey{s.root, sum}, struct{}{})
+			}
+		}
+		return len(cand), nil
+	}
+	rr, err := s.computeReachability(false)
+	if err != nil {
+		return 0, err
+	}
+	n := 0
+	for _, c := range cand {
+		sum, err := decodeHexSHA256(c.SHA256)
+		if err != nil || rr.ReferencedChunks[c.SHA256] {
+			continue
+		}
+		r.Store(retiredKey{s.root, sum}, struct{}{})
+		n++
+	}
+	return n, nil
 }
 
 // g1Exempt is set by tests whose assertions are about the CDC chunk layout itself (the damage they
@@ -2882,45 +2914,14 @@ func g1DumpStacks() {
 	}
 }
 
-func g1Components(s *Store, st *g1Store, sha [32]byte) error {
-	recs, err := s.authClosureOrder(sha, func([32]byte) bool { return false })
-	if err != nil {
-		return err
-	}
-	for _, r := range recs {
-		cs, err := s.authRecordChunks(r)
-		if err != nil {
-			return err
-		}
-		for _, c := range cs {
-			sum, _ := decodeHexSHA256(c.SHA256)
-			st.comps[sum] = true
-		}
-	}
-	return nil
-}
-
 func g1Hook(s *Store, man manifestV1) {
 	st := g1For(s)
 	st.mu.Lock()
 	defer st.mu.Unlock()
-	keepCDC := func() {
-		for _, c := range man.Chunks {
-			if sum, err := decodeHexSHA256(c.SHA256); err == nil {
-				st.keep[sum] = true
-			}
-		}
+	if g1Exempt.Load() || man.TotalLength < 64 || man.TotalLength > 32<<20 {
+		return // stays in CDC: reachability keeps its chunks whatever later commits retire
 	}
-	if g1Exempt.Load() {
-		keepCDC()
-		return
-	}
-	if man.TotalLength < 64 || man.TotalLength > 32<<20 {
-		keepCDC()
-		return
-	}
-	if err := g1Retire(s, st, man); err != nil {
-		keepCDC()
+	if err := g1Retire(s, man); err != nil {
 		log.Printf("g1: manifest %s stays CDC: %v", man.ManifestUUID, err)
 	}
 }
@@ -2950,7 +2951,7 @@ func g1Pin(s *Store, data []byte) ([32]byte, error) {
 	return sha, s.authPublish(&authRecord{SHA: sha, Size: int64(len(data)), Gen: 1, Form: authFormPin, Pieces: ps})
 }
 
-func g1Retire(s *Store, st *g1Store, man manifestV1) error {
+func g1Retire(s *Store, man manifestV1) error {
 	sha, err := decodeHexSHA256(man.ObjectSHA256)
 	if err != nil {
 		return err
@@ -2986,19 +2987,14 @@ func g1Retire(s *Store, st *g1Store, man manifestV1) error {
 			return err
 		}
 	}
-	if err := g1Components(s, st, sha); err != nil {
-		return err
-	}
 	if s.fg.n.Load() > 1 {
 		return nil // another request is in flight: it may have skipped writing a shared chunk
 	}
-	r := retiredChunks.Load()
-	for _, c := range man.Chunks {
-		if sum, err := decodeHexSHA256(c.SHA256); err == nil && !st.comps[sum] && !st.keep[sum] {
-			r.Store(retiredKey{s.root, sum}, struct{}{})
-		}
+	if !s.authClosureHeld(sha, nil) {
+		return nil // as production reclaim: a body that cannot be served leaves the chunks as roots
 	}
-	return nil
+	_, err = g1RetireUnreachable(s, man.Chunks)
+	return err
 }
 
 // G7: revert everything, lower the floor, and let a pre-authority binary reopen and verify.

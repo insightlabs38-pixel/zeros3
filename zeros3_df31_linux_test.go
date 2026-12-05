@@ -61,7 +61,7 @@ func df31Read(s *Store, key string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	rd := s.newStreamReader(sm, byteRange{0, entry.size - 1})
+	rd := s.openServedReader(sm, byteRange{0, entry.size - 1})
 	defer rd.close()
 	var got []byte
 	for {

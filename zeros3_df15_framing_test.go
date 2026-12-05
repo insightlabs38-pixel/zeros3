@@ -1,6 +1,8 @@
 //go:build df15framing
 
-// Requires testing-harnesses/deep-frontier/DF15/framing.patch applied to zeros3.go.
+// Research record of DF15's rejected program-budget framing rule, not a maintained tag lane: it needs
+// testing-harnesses/deep-frontier/DF15/framing.patch, which applies only to the DF15 engine (1caddef), never to a
+// later zeros3.go (DF39 checked: "git apply --check" fails at the DF38 engine). Build it there to reproduce DF15.
 
 package main
 

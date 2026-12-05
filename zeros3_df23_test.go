@@ -365,7 +365,7 @@ func TestDF23RebalanceRecodeOffload(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		rd := s.newStreamReader(sm, byteRange{0, vers[0].size - 1})
+		rd := s.openServedReader(sm, byteRange{0, vers[0].size - 1})
 		var got []byte
 		for {
 			d, err := rd.next()
