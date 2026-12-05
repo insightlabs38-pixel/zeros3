@@ -1,0 +1,159 @@
+=== RUN   TestMA53DirFile
+    ma53_dir_file_test.go:56: MA53FILE n=64 bytes=804 digest=9423591f8458e98ccd306ddf033f2238b5659cea619c036fe4273c514fe3b5c2
+    ma53_dir_file_test.go:57: MA53IO n=64 ReadAt=3 bytes=804
+    ma53_dir_file_test.go:56: MA53FILE n=1041 bytes=12507 digest=17b8f0391cc342dc34c86abebf49fccc07e2775b17c44a3a39e296cbef31faa3
+    ma53_dir_file_test.go:57: MA53IO n=1041 ReadAt=3 bytes=12507
+    ma53_dir_file_test.go:56: MA53FILE n=65537 bytes=737323 digest=602cca56c03142940bdd64a5209e3f8957ab674d0ccae9a4cf2b6e746365d1a5
+    ma53_dir_file_test.go:57: MA53IO n=65537 ReadAt=14 bytes=737323
+    ma53_dir_file_test.go:56: MA53FILE n=260000 bytes=2862172 digest=9517073854b30a87bc2109e4d43ff778c123d1e5d16a21499fd67839c51e3234
+    ma53_dir_file_test.go:57: MA53IO n=260000 ReadAt=46 bytes=2862176
+--- PASS: TestMA53DirFile (0.06s)
+=== RUN   TestMA53PinCacheEvictionCost
+    ma53_long_test.go:46: MA53LRU exact=25 distinct=9404416 fetched=9437184 receipt=eef57c795f2cb2d2e032c50f906a45096a17b2609415ac833973d75eabba5c83
+--- PASS: TestMA53PinCacheEvictionCost (0.56s)
+=== RUN   TestMA53GroupedLooseRestore
+=== RUN   TestMA53GroupedLooseRestore/false
+    ma53_long_test.go:92: MA53RESTORE grouped=false bytes=799693 sha=8e4f5304de88d01c0bd90cb29eef5e5d44a708b95aa330a1dbcd83594239d762
+=== RUN   TestMA53GroupedLooseRestore/true
+    ma53_long_test.go:92: MA53RESTORE grouped=true bytes=799693 sha=8e4f5304de88d01c0bd90cb29eef5e5d44a708b95aa330a1dbcd83594239d762
+--- PASS: TestMA53GroupedLooseRestore (0.32s)
+    --- PASS: TestMA53GroupedLooseRestore/false (0.17s)
+    --- PASS: TestMA53GroupedLooseRestore/true (0.15s)
+=== RUN   TestMA53PostingShortSource
+    ma53_long_test.go:123: MA53SHORT boundaries=8
+--- PASS: TestMA53PostingShortSource (0.01s)
+=== RUN   TestMA53NativeCost
+=== RUN   TestMA53NativeCost/false
+    ma53_native_test.go:115: MA53COST mode=grouped=false/pin cases=28 receipt=50d82b3124abf68ae06bde2c13c37f83212ef1f577833feb56a3d363e5483632
+    ma53_native_test.go:118: MA53COST mode=grouped=false/cdc cases=28 receipt=753be812668889e9655ab3cffead4886f983a1148b59a5e9854ed0361d6b9620
+    ma53_native_test.go:130: MA53COST mode=grouped=false/repeat cases=28 receipt=3165457acb50cb3853d7ae0387b60c6fc00712b209632dfce71f8e194298ffcc
+=== RUN   TestMA53NativeCost/true
+    ma53_native_test.go:115: MA53COST mode=grouped=true/pin cases=28 receipt=50d82b3124abf68ae06bde2c13c37f83212ef1f577833feb56a3d363e5483632
+    ma53_native_test.go:118: MA53COST mode=grouped=true/cdc cases=28 receipt=753be812668889e9655ab3cffead4886f983a1148b59a5e9854ed0361d6b9620
+    ma53_native_test.go:130: MA53COST mode=grouped=true/repeat cases=28 receipt=3165457acb50cb3853d7ae0387b60c6fc00712b209632dfce71f8e194298ffcc
+--- PASS: TestMA53NativeCost (0.21s)
+    --- PASS: TestMA53NativeCost/false (0.10s)
+    --- PASS: TestMA53NativeCost/true (0.10s)
+=== RUN   TestMA53NativeNonPinCost
+=== RUN   TestMA53NativeNonPinCost/false
+    ma53_native_test.go:152: MA53COST mode=grouped=false/delta cases=28 receipt=65b1f425824e3089f8a262dd2e027d335c8f77695f0afbc075dcba754463916d
+=== RUN   TestMA53NativeNonPinCost/true
+    ma53_native_test.go:152: MA53COST mode=grouped=true/delta cases=28 receipt=65b1f425824e3089f8a262dd2e027d335c8f77695f0afbc075dcba754463916d
+--- PASS: TestMA53NativeNonPinCost (0.34s)
+    --- PASS: TestMA53NativeNonPinCost/false (0.17s)
+    --- PASS: TestMA53NativeNonPinCost/true (0.18s)
+=== RUN   TestMA53NativeReadCopy
+=== RUN   TestMA53NativeReadCopy/false
+    ma53_native_test.go:202: MA53NATIVE grouped=false chunks=22 virtual=22 locations=96d335168573d1e4cab3de3ecc9b0e9260727ac059e8ecb972465f90b8c1f9b4 content=616dd2266bc9bee3ba93d6c640e1b3fa4e5f7f44093dab6c72b8730f516a2ff0
+=== RUN   TestMA53NativeReadCopy/true
+    ma53_native_test.go:202: MA53NATIVE grouped=true chunks=22 virtual=22 locations=96d335168573d1e4cab3de3ecc9b0e9260727ac059e8ecb972465f90b8c1f9b4 content=616dd2266bc9bee3ba93d6c640e1b3fa4e5f7f44093dab6c72b8730f516a2ff0
+--- PASS: TestMA53NativeReadCopy (0.54s)
+    --- PASS: TestMA53NativeReadCopy/false (0.30s)
+    --- PASS: TestMA53NativeReadCopy/true (0.24s)
+=== RUN   TestMA53Posting
+=== RUN   TestMA53Posting/0
+    ma53_native_test.go:256: MA53POST n=0 prefix=0 bytes=36 sha=9e7214fad3799e7d48acaf91e5098bf080c0cdb36fd0c2d29f4bf542c36affc5 newest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+=== RUN   TestMA53Posting/42
+    ma53_native_test.go:256: MA53POST n=42 prefix=0 bytes=540 sha=4abcbc3ce68cbdc305b06d894ac2591b8469ce7c6e754742fa9f1d7255486bf0 newest=20d2ea2418edf44120dc8816c07594534e422ea330b4ae6b25da00ae2f6952da
+=== RUN   TestMA53Posting/128
+    ma53_native_test.go:256: MA53POST n=128 prefix=0 bytes=1572 sha=f461d64b59c72bfb6ac62437b4e876416577bc6f47b7c678e9164f983c436ca7 newest=fde0e232e4936796dff112469b54635513ae59c8afd2ca86e7d66347a641df24
+=== RUN   TestMA53Posting/129
+    ma53_native_test.go:256: MA53POST n=129 prefix=8 bytes=2475 sha=9b883452eee651ef56c2d974f458063470473975e5805430531556092efe6355 newest=fde0e232e4936796dff112469b54635513ae59c8afd2ca86e7d66347a641df24
+=== RUN   TestMA53Posting/1041
+    ma53_native_test.go:256: MA53POST n=1041 prefix=8 bytes=12507 sha=bccabce26de4da882797c016c23333a0d87a70d8679d4c9546e7a1acf62a3ae2 newest=a55cc395f3e23efee5ea25e8a848268c6f0b73479cbe8672a192ff6aadd2de77
+=== RUN   TestMA53Posting/5948
+    ma53_native_test.go:256: MA53POST n=5948 prefix=8 bytes=66484 sha=18c12a5e3d282ac285e1bfe5a0b696776c31d64d927dd0dca5b8ef4ef9d14071 newest=5f82d2e380ed2da24ddb536e5888f9be6d9263589cb03c87f8682133f6539135
+=== RUN   TestMA53Posting/5950
+    ma53_native_test.go:256: MA53POST n=5950 prefix=8 bytes=66506 sha=14e501a3e4debb74475ea139896a064a08d40aeb34f9b5931f4bf11179261fe3 newest=5f82d2e380ed2da24ddb536e5888f9be6d9263589cb03c87f8682133f6539135
+=== RUN   TestMA53Posting/65537
+    ma53_native_test.go:256: MA53POST n=65537 prefix=12 bytes=737323 sha=86797391d9d731a9fff6cc3d7121262f8c2af89dd60e549398187a875c4553f4 newest=2c25b12c9b670552fe53f58f057e3e03fd88b43dec1f777e2479bab5545ce7bc
+=== RUN   TestMA53Posting/245759
+    ma53_native_test.go:256: MA53POST n=245759 prefix=12 bytes=2719765 sha=f6af900665276ac0b0090cc183cb31b19f9109da85c285f4fb3b09202ae0ff11 newest=71cd7c839f5a105d0e7131bacc84ea2b136908eb0396839c42473ed99b1a9318
+=== RUN   TestMA53Posting/245760
+    ma53_native_test.go:256: MA53POST n=245760 prefix=16 bytes=2719772 sha=1a7495da9faf1560cfa585be6f7f50065eae5c7320995574561ebf2a4eaf7f72 newest=71cd7c839f5a105d0e7131bacc84ea2b136908eb0396839c42473ed99b1a9318
+=== RUN   TestMA53Posting/260000
+    ma53_native_test.go:256: MA53POST n=260000 prefix=16 bytes=2862172 sha=c9e2f2022211206542632e5333f4487258b536e49d56c3a68d7c03ada2576cf0 newest=68f9f93685526c665860fcfd6b109871917fc944ec42549936d7c3ef9d75562a
+--- PASS: TestMA53Posting (0.15s)
+    --- PASS: TestMA53Posting/0 (0.00s)
+    --- PASS: TestMA53Posting/42 (0.00s)
+    --- PASS: TestMA53Posting/128 (0.00s)
+    --- PASS: TestMA53Posting/129 (0.00s)
+    --- PASS: TestMA53Posting/1041 (0.00s)
+    --- PASS: TestMA53Posting/5948 (0.00s)
+    --- PASS: TestMA53Posting/5950 (0.00s)
+    --- PASS: TestMA53Posting/65537 (0.01s)
+    --- PASS: TestMA53Posting/245759 (0.04s)
+    --- PASS: TestMA53Posting/245760 (0.04s)
+    --- PASS: TestMA53Posting/260000 (0.05s)
+=== RUN   TestMA53VirtualFirstAndRefresh
+=== RUN   TestMA53VirtualFirstAndRefresh/false
+    ma53_virtual_test.go:85: MA53VIRTUAL grouped=false entries=26 shared=16 new=4 bytes=835b2370a519db06672c034679b3aec88c381c713d6747a2a601fa0119f641b1
+=== RUN   TestMA53VirtualFirstAndRefresh/true
+    ma53_virtual_test.go:85: MA53VIRTUAL grouped=true entries=26 shared=16 new=4 bytes=835b2370a519db06672c034679b3aec88c381c713d6747a2a601fa0119f641b1
+--- PASS: TestMA53VirtualFirstAndRefresh (0.12s)
+    --- PASS: TestMA53VirtualFirstAndRefresh/false (0.07s)
+    --- PASS: TestMA53VirtualFirstAndRefresh/true (0.06s)
+=== RUN   TestAuthorityCopyAndRestoreOfBodyOnlyContent
+--- PASS: TestAuthorityCopyAndRestoreOfBodyOnlyContent (0.28s)
+=== RUN   TestC15SimilarityRunGeometry
+=== RUN   TestC15SimilarityRunGeometry/0
+=== RUN   TestC15SimilarityRunGeometry/8
+=== RUN   TestC15SimilarityRunGeometry/12
+=== RUN   TestC15SimilarityRunGeometry/16
+--- PASS: TestC15SimilarityRunGeometry (0.06s)
+    --- PASS: TestC15SimilarityRunGeometry/0 (0.00s)
+    --- PASS: TestC15SimilarityRunGeometry/8 (0.00s)
+    --- PASS: TestC15SimilarityRunGeometry/12 (0.01s)
+    --- PASS: TestC15SimilarityRunGeometry/16 (0.05s)
+=== RUN   TestAuthoritySimilarityRunLookup
+--- PASS: TestAuthoritySimilarityRunLookup (0.00s)
+=== RUN   TestAuthoritySimilarityRunCorruption
+=== RUN   TestAuthoritySimilarityRunCorruption/magic
+=== RUN   TestAuthoritySimilarityRunCorruption/zero_generation
+=== RUN   TestAuthoritySimilarityRunCorruption/truncated
+=== RUN   TestAuthoritySimilarityRunCorruption/first_directory
+=== RUN   TestAuthoritySimilarityRunCorruption/duplicate_posting
+=== RUN   TestAuthoritySimilarityRunCorruption/zero_ID
+=== RUN   TestAuthoritySimilarityRunCorruption/checksum
+--- PASS: TestAuthoritySimilarityRunCorruption (0.00s)
+    --- PASS: TestAuthoritySimilarityRunCorruption/magic (0.00s)
+    --- PASS: TestAuthoritySimilarityRunCorruption/zero_generation (0.00s)
+    --- PASS: TestAuthoritySimilarityRunCorruption/truncated (0.00s)
+    --- PASS: TestAuthoritySimilarityRunCorruption/first_directory (0.00s)
+    --- PASS: TestAuthoritySimilarityRunCorruption/duplicate_posting (0.00s)
+    --- PASS: TestAuthoritySimilarityRunCorruption/zero_ID (0.00s)
+    --- PASS: TestAuthoritySimilarityRunCorruption/checksum (0.00s)
+=== RUN   TestAuthoritySimilarityStage
+=== RUN   TestAuthoritySimilarityStage/interrupted-publish
+--- PASS: TestAuthoritySimilarityStage (0.02s)
+    --- PASS: TestAuthoritySimilarityStage/interrupted-publish (0.00s)
+=== RUN   TestAuthoritySimilarityRefresh
+--- PASS: TestAuthoritySimilarityRefresh (0.05s)
+=== RUN   TestAuthoritySimilarityMultipartAndCopy
+--- PASS: TestAuthoritySimilarityMultipartAndCopy (0.03s)
+=== RUN   TestAuthoritySimilarityPublicationRecovery
+=== RUN   TestAuthoritySimilarityPublicationRecovery/similarity-before-generation-sync
+=== RUN   TestAuthoritySimilarityPublicationRecovery/similarity-before-generation-rename
+=== RUN   TestAuthoritySimilarityPublicationRecovery/similarity-after-generation-rename
+=== RUN   TestAuthoritySimilarityPublicationRecovery/similarity-after-generation-sync
+=== RUN   TestAuthoritySimilarityPublicationRecovery/similarity-before-current-publish
+=== RUN   TestAuthoritySimilarityPublicationRecovery/similarity-after-current-publish
+=== RUN   TestAuthoritySimilarityPublicationRecovery/similarity-after-current-sync
+--- PASS: TestAuthoritySimilarityPublicationRecovery (0.22s)
+    --- PASS: TestAuthoritySimilarityPublicationRecovery/similarity-before-generation-sync (0.03s)
+    --- PASS: TestAuthoritySimilarityPublicationRecovery/similarity-before-generation-rename (0.03s)
+    --- PASS: TestAuthoritySimilarityPublicationRecovery/similarity-after-generation-rename (0.04s)
+    --- PASS: TestAuthoritySimilarityPublicationRecovery/similarity-after-generation-sync (0.04s)
+    --- PASS: TestAuthoritySimilarityPublicationRecovery/similarity-before-current-publish (0.03s)
+    --- PASS: TestAuthoritySimilarityPublicationRecovery/similarity-after-current-publish (0.03s)
+    --- PASS: TestAuthoritySimilarityPublicationRecovery/similarity-after-current-sync (0.03s)
+=== RUN   TestAuthoritySimilarityCompaction
+--- PASS: TestAuthoritySimilarityCompaction (0.06s)
+=== RUN   TestAuthoritySimilarityQueryBoundsResidentDirectories
+--- PASS: TestAuthoritySimilarityQueryBoundsResidentDirectories (0.01s)
+PASS
+ok  	zeros3	3.178s
+PASS
+ok  	zeros3	13.862s
+018a286c75e727d8d97d1dbbab8f65c83421b17edc478d2350e1cacb0189a190  zeros3.go
+62fcb66f34fda490003a1ce44f5e823dd48f79def43a23e354282cb943509760  ../tmp/zeros3-ma53-selected

@@ -262,3 +262,12 @@ Keep only bounded windows with a verified full run witness; never skip crossing-
 
 ### LR35-IDEA-02: Specialize dense/sparse hot loops only if sparse coverage merits it
 The scoped physical layout pays table-access routing cost even on dense fallback. A future experiment can dispatch once outside the insert/read loops but must preserve same bounded tag/probe decisions and stored words, including collisions; compare compiled hot loops and instruction/cache miss profiles. No promoted patch.
+
+### MA53-IDEA-01: Keep a direct availability proof scoped to its one body
+Whole-store inventory still belongs to reachability and maintenance reports. Named-body copy/restore must still resolve and verify its entire closure locally. Do not reuse the old inventory result or reuse component stats across store mutations.
+
+### MA53-IDEA-02: Test virtual-location layouts against tiny and wide body fanout
+Locators keep exact first claims; changing the stored body-sha representation need not affect the public layout. Full rebuild still parses verified manifests, which can dominate the footprint. Sample real per-body fanout before deploying any two-shape private index.
+
+### MA53-IDEA-03: Keep logical read accounting independent of the output sink
+A pin has an exact piece access schedule and a private cold budget. Deltas and representation readers can repeat windows or fall back to materialization, so generic split reads can change the metric. Check a direct counted read path against repeated-piece eviction and actual seek behavior as separate experiments.

@@ -1,0 +1,120 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -82294,8 +82294,14 @@
+ }
+ 
+ func (s *Store) newAuthReachCtx(res *reachabilityResult) *authReachCtx {
++	return s.newAuthReachCtxMode(res, true)
++}
++
++// A per-root mark does not observe the global index inventory. It still reads
++// and validates all records and pieces of that root through the same paths.
++func (s *Store) newAuthReachCtxMode(res *reachabilityResult, inventory bool) *authReachCtx {
+ 	a := &authReachCtx{s: s, res: res, files: map[[32]byte]bool{}, recs: map[[32]byte]*authRecord{}, visited: map[[32]byte]bool{}, faulty: map[[32]byte]bool{}, live: map[[32]byte]bool{}, depth: map[[32]byte]int{}}
+-	if s.authMay() {
++	if inventory && s.authMay() {
+ 		res.authPresent = true
+ 		list, err := s.authFiles()
+ 		if err != nil {
+@@ -86925,7 +86931,7 @@
+ 		return false, nil
+ 	}
+ 	var res reachabilityResult
+-	a := s.newAuthReachCtx(&res)
++	a := s.newAuthReachCtxMode(&res, false)
+ 	var chunks []chunkRef
+ 	rec, lerr := s.authLoad(sha)
+ 	if lerr != nil {
+@@ -87128,45 +87134,67 @@
+ 	if gen == 0 || count > math.MaxUint32 || size != layout.base+int64(count)*int64(layout.entry)+4 {
+ 		return nil, fmt.Errorf("%w: generation, count, or file size", errAuthSimilarityRun)
+ 	}
+-	directory := make([]byte, int(layout.base)-layout.header)
+-	if _, err := src.ReadAt(directory, int64(layout.header)); err != nil {
+-		return nil, err
+-	}
+ 	r := &authSimilarityRun{authSimilarityLayout: layout, src: src, size: size,
+-		generation: gen, count: uint32(count), directory: make([]uint32, len(directory)/4)}
++		generation: gen, count: uint32(count), directory: make([]uint32, (int(layout.base)-layout.header)/4)}
++	crc, sha := crc32.New(castagnoliTable), sha256.New()
++	verified := io.MultiWriter(crc, sha)
++	verified.Write(header[:layout.header])
++
++	// Directory and postings share one verified stream and the same 64 KiB
++	// read buffer; retain only the decoded directory.
++	stream := io.NewSectionReader(src, int64(layout.header), size-int64(layout.header)-4)
++	reader := bufio.NewReaderSize(io.TeeReader(stream, verified), 64<<10)
+ 	var prev uint32
+-	for i := range r.directory {
+-		off := binary.LittleEndian.Uint32(directory[i*4:])
+-		if off < prev || off > r.count || i == 0 && off != 0 {
+-			return nil, fmt.Errorf("%w: bucket directory at %d", errAuthSimilarityRun, i)
++	for i := 0; i < len(r.directory); {
++		n := min(len(r.directory)-i, (64<<10)/4)
++		data, err := reader.Peek(n * 4)
++		if err != nil {
++			return nil, err
++		}
++		for j := 0; j < n; j++ {
++			off := binary.LittleEndian.Uint32(data[j*4:])
++			if off < prev || off > r.count || i == 0 && off != 0 {
++				return nil, fmt.Errorf("%w: bucket directory at %d", errAuthSimilarityRun, i)
++			}
++			r.directory[i], prev = off, off
++			i++
++		}
++		if _, err := reader.Discard(n * 4); err != nil {
++			return nil, err
+ 		}
+-		r.directory[i], prev = off, off
+ 	}
+ 	if prev != r.count {
+ 		return nil, fmt.Errorf("%w: bucket directory end", errAuthSimilarityRun)
+ 	}
+-
+-	crc, sha := crc32.New(castagnoliTable), sha256.New()
+-	verified := io.MultiWriter(crc, sha)
+-	verified.Write(header[:layout.header])
+-	verified.Write(directory)
+-	body := io.NewSectionReader(src, layout.base, size-layout.base-4)
+-	reader := bufio.NewReaderSize(io.TeeReader(body, verified), 64<<10)
+-	var raw [authSimilarityMaxEntry]byte
++	// Validate bounded contiguous postings in place in the existing reader
++	// rather than copying each entry to a private array. Still inspect all
++	// entries before accepting the CRC/SHA and published run.
+ 	for bucket := 0; bucket+1 < len(r.directory); bucket++ {
+ 		start, end := r.directory[bucket], r.directory[bucket+1]
+ 		var lastFeature uint64
+ 		var lastID uint32
+-		for i := start; i < end; i++ {
+-			if _, err := io.ReadFull(reader, raw[:r.entry]); err != nil {
++		for i := start; i < end; {
++			count := min(end-i, uint32((32<<10)/r.entry))
++			width := int(count) * r.entry
++			data, err := reader.Peek(width)
++			for j := 0; j+r.entry <= len(data); j += r.entry {
++				feature, id, valid := r.posting(data[j : j+r.entry])
++				if !valid || id == 0 || i > start && (feature < lastFeature || feature == lastFeature && id <= lastID) {
++					return nil, fmt.Errorf("%w: posting order, feature or ID at %d", errAuthSimilarityRun, i)
++				}
++				lastFeature, lastID = feature, id
++				r.highestID = max(r.highestID, id)
++				i++
++			}
++			if err != nil {
++				if err == io.EOF && len(data)%r.entry != 0 {
++					err = io.ErrUnexpectedEOF
++				}
+ 				return nil, err
+ 			}
+-			feature, id, valid := r.posting(raw[:r.entry])
+-			if !valid || id == 0 || i > start && (feature < lastFeature || feature == lastFeature && id <= lastID) {
+-				return nil, fmt.Errorf("%w: posting order, feature or ID at %d", errAuthSimilarityRun, i)
++			if _, err := reader.Discard(width); err != nil {
++				return nil, err
+ 			}
+-			lastFeature, lastID = feature, id
+-			r.highestID = max(r.highestID, id)
+ 		}
+ 	}
+ 	var trailer [4]byte

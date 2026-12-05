@@ -1,0 +1,135 @@
+
+=== dirbench-dir-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA53OpenPostingFile/64         	   14894	     11127 ns/op	   66112 B/op	      13 allocs/op
+BenchmarkMA53OpenPostingFile/1041       	    5624	     30022 ns/op	   67248 B/op	      13 allocs/op
+BenchmarkMA53OpenPostingFile/65537      	     135	   1228308 ns/op	   84528 B/op	      13 allocs/op
+BenchmarkMA53OpenPostingFile/260000     	      31	   5030268 ns/op	  336432 B/op	      13 allocs/op
+BenchmarkMA53OpenPosting/64             	   16638	     19394 ns/op	   66160 B/op	      14 allocs/op
+BenchmarkMA53OpenPosting/1041           	    5444	     30646 ns/op	   67296 B/op	      14 allocs/op
+BenchmarkMA53OpenPosting/65537          	     133	   1235220 ns/op	   84576 B/op	      14 allocs/op
+BenchmarkMA53OpenPosting/260000         	      33	   5170090 ns/op	  336480 B/op	      14 allocs/op
+PASS
+
+=== dirbench-dir-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA53OpenPostingFile/64         	   15872	     10536 ns/op	   66112 B/op	      13 allocs/op
+BenchmarkMA53OpenPostingFile/1041       	    5844	     30329 ns/op	   67248 B/op	      13 allocs/op
+BenchmarkMA53OpenPostingFile/65537      	     129	   1543120 ns/op	   84528 B/op	      13 allocs/op
+BenchmarkMA53OpenPostingFile/260000     	      33	   4911898 ns/op	  336432 B/op	      13 allocs/op
+BenchmarkMA53OpenPosting/64             	   17197	     10150 ns/op	   66160 B/op	      14 allocs/op
+BenchmarkMA53OpenPosting/1041           	    6676	     28670 ns/op	   67296 B/op	      14 allocs/op
+BenchmarkMA53OpenPosting/65537          	     141	   1173278 ns/op	   84576 B/op	      14 allocs/op
+BenchmarkMA53OpenPosting/260000         	      32	   4963120 ns/op	  336480 B/op	      14 allocs/op
+PASS
+
+=== dirbench-dir-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA53OpenPostingFile/64         	   15494	     10681 ns/op	   66112 B/op	      13 allocs/op
+BenchmarkMA53OpenPostingFile/1041       	    5116	     59737 ns/op	   67248 B/op	      13 allocs/op
+BenchmarkMA53OpenPostingFile/65537      	     126	   1332798 ns/op	   84528 B/op	      13 allocs/op
+BenchmarkMA53OpenPostingFile/260000     	      31	   5245719 ns/op	  336432 B/op	      13 allocs/op
+BenchmarkMA53OpenPosting/64             	   14486	     11359 ns/op	   66160 B/op	      14 allocs/op
+BenchmarkMA53OpenPosting/1041           	    4920	     31554 ns/op	   67296 B/op	      14 allocs/op
+BenchmarkMA53OpenPosting/65537          	     124	   1321749 ns/op	   84576 B/op	      14 allocs/op
+BenchmarkMA53OpenPosting/260000         	      30	   5220510 ns/op	  336480 B/op	      14 allocs/op
+PASS
+
+=== dirbench-dirread-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA53OpenPostingFile/64         	   15573	     10624 ns/op	   66000 B/op	      11 allocs/op
+BenchmarkMA53OpenPostingFile/1041       	    7069	     23737 ns/op	   67140 B/op	      11 allocs/op
+BenchmarkMA53OpenPostingFile/65537      	     223	    749113 ns/op	   84420 B/op	      11 allocs/op
+BenchmarkMA53OpenPostingFile/260000     	      46	   3552372 ns/op	  336325 B/op	      11 allocs/op
+BenchmarkMA53OpenPosting/64             	   18145	      9175 ns/op	   66048 B/op	      12 allocs/op
+BenchmarkMA53OpenPosting/1041           	    7255	     22875 ns/op	   67188 B/op	      12 allocs/op
+BenchmarkMA53OpenPosting/65537          	     224	    751518 ns/op	   84468 B/op	      12 allocs/op
+BenchmarkMA53OpenPosting/260000         	      48	   7153600 ns/op	  336372 B/op	      12 allocs/op
+PASS
+
+=== dirbench-dirread-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA53OpenPostingFile/64         	   12957	     11721 ns/op	   66000 B/op	      11 allocs/op
+BenchmarkMA53OpenPostingFile/1041       	    7224	     25300 ns/op	   67140 B/op	      11 allocs/op
+BenchmarkMA53OpenPostingFile/65537      	     182	    862063 ns/op	   84420 B/op	      11 allocs/op
+BenchmarkMA53OpenPostingFile/260000     	      45	   3621191 ns/op	  336324 B/op	      11 allocs/op
+BenchmarkMA53OpenPosting/64             	   16152	      9821 ns/op	   66048 B/op	      12 allocs/op
+BenchmarkMA53OpenPosting/1041           	    7497	     22482 ns/op	   67188 B/op	      12 allocs/op
+BenchmarkMA53OpenPosting/65537          	     225	    736420 ns/op	   84468 B/op	      12 allocs/op
+BenchmarkMA53OpenPosting/260000         	      49	   3485769 ns/op	  336372 B/op	      12 allocs/op
+PASS
+
+=== dirbench-dirread-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA53OpenPostingFile/64         	   15127	     10819 ns/op	   66000 B/op	      11 allocs/op
+BenchmarkMA53OpenPostingFile/1041       	    6801	     24262 ns/op	   67140 B/op	      11 allocs/op
+BenchmarkMA53OpenPostingFile/65537      	     208	    791958 ns/op	   84420 B/op	      11 allocs/op
+BenchmarkMA53OpenPostingFile/260000     	      40	   4517119 ns/op	  336324 B/op	      11 allocs/op
+BenchmarkMA53OpenPosting/64             	   10000	     23872 ns/op	   66048 B/op	      12 allocs/op
+BenchmarkMA53OpenPosting/1041           	    6475	     25637 ns/op	   67188 B/op	      12 allocs/op
+BenchmarkMA53OpenPosting/65537          	     199	    875986 ns/op	   84468 B/op	      12 allocs/op
+BenchmarkMA53OpenPosting/260000         	      48	   3730319 ns/op	  336372 B/op	      12 allocs/op
+PASS
+
+=== dirbench-stock-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA53OpenPostingFile/64         	    9250	     18490 ns/op	   66112 B/op	      14 allocs/op
+BenchmarkMA53OpenPostingFile/1041       	     687	    205060 ns/op	   68400 B/op	      14 allocs/op
+BenchmarkMA53OpenPostingFile/65537      	     122	   1359147 ns/op	  102960 B/op	      14 allocs/op
+BenchmarkMA53OpenPostingFile/260000     	      31	   5197404 ns/op	  606769 B/op	      14 allocs/op
+BenchmarkMA53OpenPosting/64             	   17367	      9930 ns/op	   66160 B/op	      15 allocs/op
+BenchmarkMA53OpenPosting/1041           	    6153	     28645 ns/op	   68448 B/op	      15 allocs/op
+BenchmarkMA53OpenPosting/65537          	     139	   1288571 ns/op	  103008 B/op	      15 allocs/op
+BenchmarkMA53OpenPosting/260000         	      34	   5154515 ns/op	  606816 B/op	      15 allocs/op
+PASS
+
+=== dirbench-stock-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA53OpenPostingFile/64         	   14271	     11512 ns/op	   66112 B/op	      14 allocs/op
+BenchmarkMA53OpenPostingFile/1041       	    5487	     31851 ns/op	   68400 B/op	      14 allocs/op
+BenchmarkMA53OpenPostingFile/65537      	     138	   1200314 ns/op	  102960 B/op	      14 allocs/op
+BenchmarkMA53OpenPostingFile/260000     	      32	   4823029 ns/op	  606768 B/op	      14 allocs/op
+BenchmarkMA53OpenPosting/64             	   17038	      9787 ns/op	   66160 B/op	      15 allocs/op
+BenchmarkMA53OpenPosting/1041           	    5817	     28993 ns/op	   68448 B/op	      15 allocs/op
+BenchmarkMA53OpenPosting/65537          	     100	   1802625 ns/op	  103008 B/op	      15 allocs/op
+BenchmarkMA53OpenPosting/260000         	      34	   5286134 ns/op	  606816 B/op	      15 allocs/op
+PASS
+
+=== dirbench-stock-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA53OpenPostingFile/64         	   14360	     11485 ns/op	   66112 B/op	      14 allocs/op
+BenchmarkMA53OpenPostingFile/1041       	    5278	     30732 ns/op	   68400 B/op	      14 allocs/op
+BenchmarkMA53OpenPostingFile/65537      	     138	   1208877 ns/op	  102960 B/op	      14 allocs/op
+BenchmarkMA53OpenPostingFile/260000     	      32	   5001952 ns/op	  606769 B/op	      14 allocs/op
+BenchmarkMA53OpenPosting/64             	   16455	     10104 ns/op	   66160 B/op	      15 allocs/op
+BenchmarkMA53OpenPosting/1041           	    5384	     32519 ns/op	   68448 B/op	      15 allocs/op
+BenchmarkMA53OpenPosting/65537          	     136	   1214358 ns/op	  103008 B/op	      15 allocs/op
+BenchmarkMA53OpenPosting/260000         	      34	   5233699 ns/op	  606816 B/op	      15 allocs/op
+PASS

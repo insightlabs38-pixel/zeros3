@@ -1,0 +1,59 @@
+=== RUN   TestMA53DirFile
+    ma53_dir_file_test.go:56: MA53FILE n=64 bytes=804 digest=9423591f8458e98ccd306ddf033f2238b5659cea619c036fe4273c514fe3b5c2
+    ma53_dir_file_test.go:57: MA53IO n=64 ReadAt=4 bytes=804
+    ma53_dir_file_test.go:56: MA53FILE n=1041 bytes=12507 digest=17b8f0391cc342dc34c86abebf49fccc07e2775b17c44a3a39e296cbef31faa3
+    ma53_dir_file_test.go:57: MA53IO n=1041 ReadAt=4 bytes=12507
+    ma53_dir_file_test.go:56: MA53FILE n=65537 bytes=737323 digest=602cca56c03142940bdd64a5209e3f8957ab674d0ccae9a4cf2b6e746365d1a5
+    ma53_dir_file_test.go:57: MA53IO n=65537 ReadAt=15 bytes=737323
+    ma53_dir_file_test.go:56: MA53FILE n=260000 bytes=2862172 digest=9517073854b30a87bc2109e4d43ff778c123d1e5d16a21499fd67839c51e3234
+    ma53_dir_file_test.go:57: MA53IO n=260000 ReadAt=43 bytes=2862176
+--- PASS: TestMA53DirFile (0.05s)
+=== RUN   TestMA53PostingShortSource
+    ma53_long_test.go:123: MA53SHORT boundaries=8
+--- PASS: TestMA53PostingShortSource (0.01s)
+=== RUN   TestMA53Posting
+=== RUN   TestMA53Posting/0
+    ma53_native_test.go:256: MA53POST n=0 prefix=0 bytes=36 sha=9e7214fad3799e7d48acaf91e5098bf080c0cdb36fd0c2d29f4bf542c36affc5 newest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+=== RUN   TestMA53Posting/42
+    ma53_native_test.go:256: MA53POST n=42 prefix=0 bytes=540 sha=4abcbc3ce68cbdc305b06d894ac2591b8469ce7c6e754742fa9f1d7255486bf0 newest=20d2ea2418edf44120dc8816c07594534e422ea330b4ae6b25da00ae2f6952da
+=== RUN   TestMA53Posting/128
+    ma53_native_test.go:256: MA53POST n=128 prefix=0 bytes=1572 sha=f461d64b59c72bfb6ac62437b4e876416577bc6f47b7c678e9164f983c436ca7 newest=fde0e232e4936796dff112469b54635513ae59c8afd2ca86e7d66347a641df24
+=== RUN   TestMA53Posting/129
+    ma53_native_test.go:256: MA53POST n=129 prefix=8 bytes=2475 sha=9b883452eee651ef56c2d974f458063470473975e5805430531556092efe6355 newest=fde0e232e4936796dff112469b54635513ae59c8afd2ca86e7d66347a641df24
+=== RUN   TestMA53Posting/1041
+    ma53_native_test.go:256: MA53POST n=1041 prefix=8 bytes=12507 sha=bccabce26de4da882797c016c23333a0d87a70d8679d4c9546e7a1acf62a3ae2 newest=a55cc395f3e23efee5ea25e8a848268c6f0b73479cbe8672a192ff6aadd2de77
+=== RUN   TestMA53Posting/5948
+    ma53_native_test.go:256: MA53POST n=5948 prefix=8 bytes=66484 sha=18c12a5e3d282ac285e1bfe5a0b696776c31d64d927dd0dca5b8ef4ef9d14071 newest=5f82d2e380ed2da24ddb536e5888f9be6d9263589cb03c87f8682133f6539135
+=== RUN   TestMA53Posting/5950
+    ma53_native_test.go:256: MA53POST n=5950 prefix=8 bytes=66506 sha=14e501a3e4debb74475ea139896a064a08d40aeb34f9b5931f4bf11179261fe3 newest=5f82d2e380ed2da24ddb536e5888f9be6d9263589cb03c87f8682133f6539135
+=== RUN   TestMA53Posting/65537
+    ma53_native_test.go:256: MA53POST n=65537 prefix=12 bytes=737323 sha=86797391d9d731a9fff6cc3d7121262f8c2af89dd60e549398187a875c4553f4 newest=2c25b12c9b670552fe53f58f057e3e03fd88b43dec1f777e2479bab5545ce7bc
+=== RUN   TestMA53Posting/245759
+    ma53_native_test.go:256: MA53POST n=245759 prefix=12 bytes=2719765 sha=f6af900665276ac0b0090cc183cb31b19f9109da85c285f4fb3b09202ae0ff11 newest=71cd7c839f5a105d0e7131bacc84ea2b136908eb0396839c42473ed99b1a9318
+=== RUN   TestMA53Posting/245760
+    ma53_native_test.go:256: MA53POST n=245760 prefix=16 bytes=2719772 sha=1a7495da9faf1560cfa585be6f7f50065eae5c7320995574561ebf2a4eaf7f72 newest=71cd7c839f5a105d0e7131bacc84ea2b136908eb0396839c42473ed99b1a9318
+=== RUN   TestMA53Posting/260000
+    ma53_native_test.go:256: MA53POST n=260000 prefix=16 bytes=2862172 sha=c9e2f2022211206542632e5333f4487258b536e49d56c3a68d7c03ada2576cf0 newest=68f9f93685526c665860fcfd6b109871917fc944ec42549936d7c3ef9d75562a
+--- PASS: TestMA53Posting (0.19s)
+    --- PASS: TestMA53Posting/0 (0.00s)
+    --- PASS: TestMA53Posting/42 (0.00s)
+    --- PASS: TestMA53Posting/128 (0.00s)
+    --- PASS: TestMA53Posting/129 (0.00s)
+    --- PASS: TestMA53Posting/1041 (0.00s)
+    --- PASS: TestMA53Posting/5948 (0.00s)
+    --- PASS: TestMA53Posting/5950 (0.00s)
+    --- PASS: TestMA53Posting/65537 (0.01s)
+    --- PASS: TestMA53Posting/245759 (0.05s)
+    --- PASS: TestMA53Posting/245760 (0.05s)
+    --- PASS: TestMA53Posting/260000 (0.07s)
+=== RUN   TestC15SimilarityRunGeometry
+=== RUN   TestC15SimilarityRunGeometry/0
+=== RUN   TestC15SimilarityRunGeometry/8
+=== RUN   TestC15SimilarityRunGeometry/12
+=== RUN   TestC15SimilarityRunGeometry/16
+--- PASS: TestC15SimilarityRunGeometry (0.20s)
+    --- PASS: TestC15SimilarityRunGeometry/0 (0.02s)
+    --- PASS: TestC15SimilarityRunGeometry/8 (0.00s)
+    --- PASS: TestC15SimilarityRunGeometry/12 (0.05s)
+    --- PASS: TestC15SimilarityRunGeometry/16 (0.11s)
+PASS
