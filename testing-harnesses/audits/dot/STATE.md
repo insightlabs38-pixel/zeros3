@@ -1,5 +1,5 @@
 # ZeroS3 Dot research state
 
-- MA49 ACTIVE, owner `fa328d829a85004e353381f6895171a0`, lease through 2026-12-05T09:06:41Z.
-- Selected exact patch, 12 crossed native plan/record receipts, focused lifecycle/race and standalone build preserved. Warm 12-target recompressed planner 111.39 to 97.39 MB/op, with noisy median wall time; recompressed allocation is not a latency claim.
-- Next complete repeated process-CPU confirmation versus stock and separate compressor-only control; close scoped verdict then start MA50. DF40 latest checked still active (811924600225abfcb2f1ae24fff066d13826d212).
+- MA49 closed PARTIAL, 2026-12-05T08:23:22Z. Scoped exact multi-base refinement, repeated metadata pricing and serial recompressed estimator workspace save allocations; native CPU recheck did not improve, so composition is not recommended by default. Four crossed native plan dry/apply pairs match both physical price models and grouped/loose layouts. Native reconstructed snapshots, availability/refusal and focused race/standalone checks passed.
+- Pinned DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43, current development observed 811924600225abfcb2f1ae24fff066d13826d212. Audit changes remain confined to audit/dot; LR33 closed 4bf0626f3b276c843a801cb8558a595c1a07b639.
+- Next MA50 starts at authPinFor after 84952, covering revert and authority physical accounting. See MA49/NEXT.md. No lease is claimed yet.

@@ -11,7 +11,7 @@
     planner_test.go:116: MA49REFINE kind=authentic n=7 ops=24 saves=3120 opsha=cab3d8bc99fcc6cd08f412b57f2fd48e73668eb657f911a812fc04fb3f773ea7 reconstructed=7c97edf659ad6fd4f3f18d9f0f09a8aab82e0e52655f68c73af17505ae3c73ef
     planner_test.go:116: MA49REFINE kind=authentic n=97 ops=342 saves=40561 opsha=3ebb14727ef0e5f8537ad573ad82d752b74144dfa0016a630da59958e91ad280 reconstructed=f0c44a2d6c6f7671d27d34f1ef9959c5d39808a6b9346ebfbbd0a1aa015e546b
     planner_test.go:116: MA49REFINE kind=authentic n=767 ops=2722 saves=319493 opsha=a2fbafe44401b103dd3e0e578da956d04739571b0e62df6366dfc93eb2cc4f2f reconstructed=f5b703fd73c319238e6416497bbf09e1d5a23d7c0f925312d54a25801571834e
---- PASS: TestMA49Refine (0.23s)
+--- PASS: TestMA49Refine (0.20s)
 === RUN   TestMA49Pricing
     planner_test.go:172: MA49COST raw=false i=0 price=270771
     planner_test.go:172: MA49COST raw=false i=1 price=270771
@@ -47,11 +47,15 @@
     planner_test.go:172: MA49COST raw=true i=14 price=270645
     planner_test.go:172: MA49COST raw=true i=15 price=135525
     planner_test.go:172: MA49COST raw=true i=16 price=405986
---- PASS: TestMA49Pricing (0.12s)
+--- PASS: TestMA49Pricing (0.13s)
 === RUN   TestMA49Best
     planner_test.go:275: MA49BEST kind=synthetic w=1 price=6904 bases=[1be71ef2e4c7 8cc0b9c5471c] blob=2eb55dca3c2d5578ab5773e333eb03322146db575a0701fb73ccaaa6e607d7ba record=ca0d2c9ca8d6ada17677f40289975e4729df645656cfb048cd2bc66a20203f2d
     planner_test.go:275: MA49BEST kind=synthetic w=2 price=6904 bases=[1be71ef2e4c7 8cc0b9c5471c] blob=2eb55dca3c2d5578ab5773e333eb03322146db575a0701fb73ccaaa6e607d7ba record=ca0d2c9ca8d6ada17677f40289975e4729df645656cfb048cd2bc66a20203f2d
     planner_test.go:275: MA49BEST kind=authentic w=1 price=7653 bases=[dfd616ac63ba e4f6a6472809] blob=57e0bb06825d5558c91305a6ffd833deb27467b833fef6181a3d7fea809b76a3 record=9fe0abd9f8878ee5f944124ed70920da1913aad92195914635c84dc5815145b1
     planner_test.go:275: MA49BEST kind=authentic w=2 price=7653 bases=[dfd616ac63ba e4f6a6472809] blob=57e0bb06825d5558c91305a6ffd833deb27467b833fef6181a3d7fea809b76a3 record=9fe0abd9f8878ee5f944124ed70920da1913aad92195914635c84dc5815145b1
---- PASS: TestMA49Best (0.22s)
+--- PASS: TestMA49Best (0.52s)
+=== RUN   TestMA49CompressorReset
+    planner_test.go:305: MA49RECOMPRESSED workers=1 sha=a2b8811027d6f04d9722463b65baf04bb0d17911de76686ed7b4abf307d3a54d
+    planner_test.go:305: MA49RECOMPRESSED workers=3 sha=a2b8811027d6f04d9722463b65baf04bb0d17911de76686ed7b4abf307d3a54d
+--- PASS: TestMA49CompressorReset (0.22s)
 PASS

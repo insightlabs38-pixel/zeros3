@@ -1,0 +1,33 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -84290,12 +84290,14 @@
+ func authRefine(ops []dwDcoreOp, x *dwDcoreIndex, newBase int) ([]dwDcoreOp, int64) {
+ 	out := make([]dwDcoreOp, 0, len(ops))
+ 	var saved int64
++	var scratch []dwDcoreOp
+ 	for _, op := range ops {
+ 		if op.Base >= 0 || op.N < int64(x.p.Window+x.p.MinCopy) {
+ 			out = append(out, op)
+ 			continue
+ 		}
+-		for _, r := range x.Match(op.Lit) {
++		scratch = x.matchLocalInto(op.Lit, 0, scratch[:0])
++		for _, r := range scratch {
+ 			if r.Base >= 0 {
+ 				out = append(out, dwDcoreOp{TPos: op.TPos + r.TPos, N: r.N, Base: newBase, Off: r.Off})
+ 				saved += r.N
+@@ -103613,8 +103615,13 @@
+ // offsets that continue the previous COPY (aligned and resumed), takes a near match unless a far one is
+ // loc bytes longer, and drops far matches shorter than loc. loc = 0 is Match exactly.
+ func (x *dwDcoreIndex) MatchLocal(t []byte, loc int) []dwDcoreOp {
++	return x.matchLocalInto(t, loc, nil)
++}
++
++// matchLocalInto takes an empty private operation destination. It does not
++// hold the destination or mutate input bytes.
++func (x *dwDcoreIndex) matchLocalInto(t []byte, loc int, ops []dwDcoreOp) []dwDcoreOp {
+ 	w := x.p.Window
+-	var ops []dwDcoreOp
+ 	start := 0
+ 	emitLit := func(end int) {
+ 		if end > start {

@@ -1,0 +1,53 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -84320,23 +84320,34 @@
+ 	}
+ 	tries := make([]try, len(srcs), len(srcs)+pol.MaxBases-1)
+ 	xs := make([]*dwDcoreIndex, len(srcs))
+-	sem := make(chan struct{}, max(1, pol.workers()))
+-	var wg sync.WaitGroup
+-	for k := range srcs {
+-		wg.Add(1)
+-		sem <- struct{}{}
+-		go func() {
+-			defer func() { <-sem; wg.Done() }()
+-			x, err := m.idx.get(srcs[k].sha, srcs[k].data, prm)
+-			if err != nil {
+-				return
+-			}
+-			xs[k] = x
+-			ops := x.Match(target)
+-			tries[k] = try{ops: ops, sel: []int{k}, est: dwDcoreEstimateProgram(ops, dwDcoreEstimateOpts{})}
+-		}()
++	match := func(k int) {
++		x, err := m.idx.get(srcs[k].sha, srcs[k].data, prm)
++		if err != nil {
++			return
++		}
++		xs[k] = x
++		ops := x.Match(target)
++		tries[k] = try{ops: ops, sel: []int{k}, est: dwDcoreEstimateProgram(ops, dwDcoreEstimateOpts{})}
++	}
++	workers := max(1, pol.workers())
++	if workers == 1 {
++		for k := range srcs {
++			match(k)
++		}
++	} else {
++		sem := make(chan struct{}, workers)
++		var wg sync.WaitGroup
++		for k := range srcs {
++			wg.Add(1)
++			sem <- struct{}{}
++			go func() {
++				defer func() { <-sem; wg.Done() }()
++				match(k)
++			}()
++		}
++		wg.Wait()
+ 	}
+-	wg.Wait()
++
+ 	order := make([]int, 0, len(srcs))
+ 	for k := range srcs {
+ 		if tries[k].ops != nil {

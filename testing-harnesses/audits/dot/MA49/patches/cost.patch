@@ -1,0 +1,66 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -84154,14 +84154,31 @@
+ // deltaAddedBytes prices the exact record and its distinct pieces using the
+ // compaction codec. A piece owned solely by the target remains charged when
+ // the new record retains it.
++type authDeltaPriceWork struct {
++	target map[[32]byte]bool // immutable for this one target
++}
++
+ func (m *authMigrator) deltaAddedBytes(o *authObj, rec *authRecord, blob []byte, pins []int, comp *packCompressor) (int64, error) {
+-	targetChunks := make(map[[32]byte]bool, len(o.man.Chunks))
+-	for _, c := range o.man.Chunks {
+-		sum, err := decodeHexSHA256(c.SHA256)
+-		if err != nil {
+-			return 0, err
++	return m.deltaAddedBytesWithWork(o, rec, blob, pins, comp, nil)
++}
++
++func (m *authMigrator) deltaAddedBytesWithWork(o *authObj, rec *authRecord, blob []byte, pins []int, comp *packCompressor, work *authDeltaPriceWork) (int64, error) {
++	var targetChunks map[[32]byte]bool
++	if work != nil {
++		targetChunks = work.target
++	}
++	if targetChunks == nil {
++		targetChunks = make(map[[32]byte]bool, len(o.man.Chunks))
++		for _, c := range o.man.Chunks {
++			sum, err := decodeHexSHA256(c.SHA256)
++			if err != nil {
++				return 0, err
++			}
++			targetChunks[sum] = true
++		}
++		if work != nil {
++			work.target = targetChunks
+ 		}
+-		targetChunks[sum] = true
+ 	}
+ 	var added int64
+ 	seen := make(map[[32]byte]bool)
+@@ -84361,6 +84378,7 @@
+ 		}
+ 	}
+ 	comp := newCompressor(!pol.PriceCurrentStorage)
++	var costWork authDeltaPriceWork
+ 	var best *authCand
+ 	var bestSrcs []xdSrc
+ 	for _, k := range order {
+@@ -84394,7 +84412,7 @@
+ 			rec.Pieces = append(rec.Pieces, authPiece{sha256.Sum256(blob[start:end]), int64(end - start)})
+ 			start = end
+ 		}
+-		added, err := m.deltaAddedBytes(o, rec, blob, bj, comp)
++		added, err := m.deltaAddedBytesWithWork(o, rec, blob, bj, comp, &costWork)
+ 		if err != nil {
+ 			continue
+ 		}
+@@ -84416,7 +84434,7 @@
+ 				rec.Pieces = append(rec.Pieces, authPiece{sha256.Sum256(blob[start:end]), int64(end - start)})
+ 				start = end
+ 			}
+-			if added, err := m.deltaAddedBytes(o, &rec, blob, best.pins, comp); err == nil {
++			if added, err := m.deltaAddedBytesWithWork(o, &rec, blob, best.pins, comp, &costWork); err == nil {
+ 				best.rec, best.blob, best.added = &rec, blob, added
+ 			}
+ 		}

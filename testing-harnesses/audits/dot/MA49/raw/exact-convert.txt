@@ -1,0 +1,57 @@
+=== RUN   TestMA49Refine
+    planner_test.go:116: MA49REFINE kind=unrelated n=1 ops=2 saves=0 opsha=18c56ebe2e9624c88495a2454fdcb34390b1076db47ea0d05177b4db0af8ecd4 reconstructed=1ba81b73becdefee4d63537bed4c65f0418b90e96602bb8d4d0b8ced41b20304
+    planner_test.go:116: MA49REFINE kind=unrelated n=7 ops=14 saves=0 opsha=81390f2e5f31db2a225056599deb79bdd050e40aac65d265ee344c092ca2a903 reconstructed=b93837a5d4193611cc785878f3f3941af8f1487e86c8d7ab3f93cdb7a2ede0b1
+    planner_test.go:116: MA49REFINE kind=unrelated n=97 ops=194 saves=0 opsha=cf90c794329a0b6b23dab659c8b5cc9b54c6ac6623ec53a03ce69b93ead92c45 reconstructed=26878e1a0aabc7b7e464852da13bd5a8915ad86489ea49b395e9cad664c7d77f
+    planner_test.go:116: MA49REFINE kind=unrelated n=767 ops=1534 saves=0 opsha=3126b4c0e4c15bc2094550e67451fb1509a696916d96c292b32e9aee9febc914 reconstructed=0d834dee0629e4dd01b8cd5d475493993758e2273fb4c40c352192ee3259a774
+    planner_test.go:116: MA49REFINE kind=mixed n=1 ops=4 saves=624 opsha=22bb7f84214d5f7642498400b8e94286761d2be1609c1eb95fe5f10a4ebbd4e6 reconstructed=be954628c6662bf011d3a25cca29a2bf738376b982523b2f89bf05f143812304
+    planner_test.go:116: MA49REFINE kind=mixed n=7 ops=24 saves=3120 opsha=cab3d8bc99fcc6cd08f412b57f2fd48e73668eb657f911a812fc04fb3f773ea7 reconstructed=ac71bfa5f4f8610d539fa8db149953035eb2746d4cdc85598401a39b64a5a40c
+    planner_test.go:116: MA49REFINE kind=mixed n=97 ops=324 saves=40561 opsha=f40af1306730eb7d173f500e88e52f53b40bc680bb357b1171aef7782e5d8720 reconstructed=8fe892ba7af65e0680814d32eb1c2ebab0c88eb14be51a6302361f496fb5f9e5
+    planner_test.go:116: MA49REFINE kind=mixed n=767 ops=2558 saves=319495 opsha=8687a54b2e7890aed6e012c24cf2176b90fe0a2174d9a8056bc689f4486a0d2d reconstructed=25c0f110701711d68c2743c7d012d21727e91212b3526a7fa3b2167374b97f30
+    planner_test.go:116: MA49REFINE kind=authentic n=1 ops=4 saves=624 opsha=22bb7f84214d5f7642498400b8e94286761d2be1609c1eb95fe5f10a4ebbd4e6 reconstructed=83ae088e6dd6ea374c6a59d7da8fe4fe21a944fb2b7bc9a8e6340ca97c4942ff
+    planner_test.go:116: MA49REFINE kind=authentic n=7 ops=24 saves=3120 opsha=cab3d8bc99fcc6cd08f412b57f2fd48e73668eb657f911a812fc04fb3f773ea7 reconstructed=7c97edf659ad6fd4f3f18d9f0f09a8aab82e0e52655f68c73af17505ae3c73ef
+    planner_test.go:116: MA49REFINE kind=authentic n=97 ops=342 saves=40561 opsha=3ebb14727ef0e5f8537ad573ad82d752b74144dfa0016a630da59958e91ad280 reconstructed=f0c44a2d6c6f7671d27d34f1ef9959c5d39808a6b9346ebfbbd0a1aa015e546b
+    planner_test.go:116: MA49REFINE kind=authentic n=767 ops=2722 saves=319493 opsha=a2fbafe44401b103dd3e0e578da956d04739571b0e62df6366dfc93eb2cc4f2f reconstructed=f5b703fd73c319238e6416497bbf09e1d5a23d7c0f925312d54a25801571834e
+--- PASS: TestMA49Refine (0.21s)
+=== RUN   TestMA49Pricing
+    planner_test.go:172: MA49COST raw=false i=0 price=270771
+    planner_test.go:172: MA49COST raw=false i=1 price=270771
+    planner_test.go:172: MA49COST raw=false i=2 price=270550
+    planner_test.go:172: MA49COST raw=false i=3 price=135430
+    planner_test.go:172: MA49COST raw=false i=4 price=405891
+    planner_test.go:172: MA49COST raw=false i=5 price=405891
+    planner_test.go:172: MA49COST raw=false i=6 price=405670
+    planner_test.go:172: MA49COST raw=false i=7 price=540790
+    planner_test.go:172: MA49COST raw=false i=8 price=541011
+    planner_test.go:172: MA49COST raw=false i=9 price=405891
+    planner_test.go:172: MA49COST raw=false i=10 price=405670
+    planner_test.go:172: MA49COST raw=false i=11 price=405670
+    planner_test.go:172: MA49COST raw=false i=12 price=135651
+    planner_test.go:172: MA49COST raw=false i=13 price=270771
+    planner_test.go:172: MA49COST raw=false i=14 price=270550
+    planner_test.go:172: MA49COST raw=false i=15 price=135430
+    planner_test.go:172: MA49COST raw=false i=16 price=405891
+    planner_test.go:172: MA49COST raw=true i=0 price=270866
+    planner_test.go:172: MA49COST raw=true i=1 price=270866
+    planner_test.go:172: MA49COST raw=true i=2 price=270645
+    planner_test.go:172: MA49COST raw=true i=3 price=135525
+    planner_test.go:172: MA49COST raw=true i=4 price=405986
+    planner_test.go:172: MA49COST raw=true i=5 price=405986
+    planner_test.go:172: MA49COST raw=true i=6 price=405765
+    planner_test.go:172: MA49COST raw=true i=7 price=540885
+    planner_test.go:172: MA49COST raw=true i=8 price=541106
+    planner_test.go:172: MA49COST raw=true i=9 price=405986
+    planner_test.go:172: MA49COST raw=true i=10 price=405765
+    planner_test.go:172: MA49COST raw=true i=11 price=405765
+    planner_test.go:172: MA49COST raw=true i=12 price=135746
+    planner_test.go:172: MA49COST raw=true i=13 price=270866
+    planner_test.go:172: MA49COST raw=true i=14 price=270645
+    planner_test.go:172: MA49COST raw=true i=15 price=135525
+    planner_test.go:172: MA49COST raw=true i=16 price=405986
+--- PASS: TestMA49Pricing (0.13s)
+=== RUN   TestMA49Best
+    planner_test.go:275: MA49BEST kind=synthetic w=1 price=6904 bases=[1be71ef2e4c7 8cc0b9c5471c] blob=2eb55dca3c2d5578ab5773e333eb03322146db575a0701fb73ccaaa6e607d7ba record=ca0d2c9ca8d6ada17677f40289975e4729df645656cfb048cd2bc66a20203f2d
+    planner_test.go:275: MA49BEST kind=synthetic w=2 price=6904 bases=[1be71ef2e4c7 8cc0b9c5471c] blob=2eb55dca3c2d5578ab5773e333eb03322146db575a0701fb73ccaaa6e607d7ba record=ca0d2c9ca8d6ada17677f40289975e4729df645656cfb048cd2bc66a20203f2d
+    planner_test.go:275: MA49BEST kind=authentic w=1 price=7653 bases=[dfd616ac63ba e4f6a6472809] blob=57e0bb06825d5558c91305a6ffd833deb27467b833fef6181a3d7fea809b76a3 record=9fe0abd9f8878ee5f944124ed70920da1913aad92195914635c84dc5815145b1
+    planner_test.go:275: MA49BEST kind=authentic w=2 price=7653 bases=[dfd616ac63ba e4f6a6472809] blob=57e0bb06825d5558c91305a6ffd833deb27467b833fef6181a3d7fea809b76a3 record=9fe0abd9f8878ee5f944124ed70920da1913aad92195914635c84dc5815145b1
+--- PASS: TestMA49Best (0.20s)
+PASS

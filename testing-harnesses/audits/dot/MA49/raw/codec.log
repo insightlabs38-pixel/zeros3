@@ -1,0 +1,66 @@
+
+=== codec-compressor-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49Best/synthetic/Currentfalse         	       9	  47620300 ns/op	 2771453 B/op	     538 allocs/op
+BenchmarkMA49Best/synthetic/Currenttrue          	       8	  20075886 ns/op	 2696697 B/op	     536 allocs/op
+BenchmarkMA49Best/authentic/Currentfalse         	      10	  17064786 ns/op	 4369177 B/op	    1242 allocs/op
+BenchmarkMA49Best/authentic/Currenttrue          	      10	  16888577 ns/op	 4261574 B/op	    1241 allocs/op
+PASS
+
+=== codec-compressor-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49Best/synthetic/Currentfalse         	      10	  17594013 ns/op	 2717288 B/op	     538 allocs/op
+BenchmarkMA49Best/synthetic/Currenttrue          	      13	  15340940 ns/op	 2516989 B/op	     535 allocs/op
+BenchmarkMA49Best/authentic/Currentfalse         	      10	  17914059 ns/op	 4369207 B/op	    1243 allocs/op
+BenchmarkMA49Best/authentic/Currenttrue          	      10	  16718936 ns/op	 4261618 B/op	    1242 allocs/op
+PASS
+
+=== codec-compressor-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49Best/synthetic/Currentfalse         	      12	  14943584 ns/op	 2635974 B/op	     537 allocs/op
+BenchmarkMA49Best/synthetic/Currenttrue          	      12	  14653906 ns/op	 2540960 B/op	     535 allocs/op
+BenchmarkMA49Best/authentic/Currentfalse         	      12	  16002780 ns/op	 4288735 B/op	    1242 allocs/op
+BenchmarkMA49Best/authentic/Currenttrue          	      12	  42073138 ns/op	 4199064 B/op	    1240 allocs/op
+PASS
+
+=== codec-stock-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49Best/synthetic/Currentfalse         	      10	  17658402 ns/op	 3685736 B/op	     551 allocs/op
+BenchmarkMA49Best/synthetic/Currenttrue          	      10	  16338624 ns/op	 2603283 B/op	     536 allocs/op
+BenchmarkMA49Best/authentic/Currentfalse         	      10	  17256348 ns/op	 5337642 B/op	    1256 allocs/op
+BenchmarkMA49Best/authentic/Currenttrue          	      10	  18372448 ns/op	 4261631 B/op	    1242 allocs/op
+PASS
+
+=== codec-stock-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49Best/synthetic/Currentfalse         	      10	  17326535 ns/op	 3685736 B/op	     551 allocs/op
+BenchmarkMA49Best/synthetic/Currenttrue          	      12	  15430577 ns/op	 2540960 B/op	     535 allocs/op
+BenchmarkMA49Best/authentic/Currentfalse         	      10	  33825762 ns/op	 5337642 B/op	    1256 allocs/op
+BenchmarkMA49Best/authentic/Currenttrue          	      10	  17074232 ns/op	 4261618 B/op	    1242 allocs/op
+PASS
+
+=== codec-stock-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49Best/synthetic/Currentfalse         	      10	  17066487 ns/op	 3685736 B/op	     551 allocs/op
+BenchmarkMA49Best/synthetic/Currenttrue          	      12	  16186798 ns/op	 2540960 B/op	     535 allocs/op
+BenchmarkMA49Best/authentic/Currentfalse         	      10	  16620031 ns/op	 5337642 B/op	    1256 allocs/op
+BenchmarkMA49Best/authentic/Currenttrue          	      10	  16687947 ns/op	 4261602 B/op	    1241 allocs/op
+PASS

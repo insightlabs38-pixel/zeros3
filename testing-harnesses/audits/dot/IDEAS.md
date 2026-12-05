@@ -226,3 +226,9 @@ A perfect score-one bound does not help if the native query must scan a long suf
 
 ### LR33-IDEA-02: Port append-validated monotonicity only if planning profiles pay
 Checking all entries costs time when history has tens of thousands of candidates and almost none score. The optional tracked patch witnesses each append and preserves deliberate corruption-shaped in-memory test fallback; benchmark whole planner construction and realistic multi-key retention before adopting the extra bit and hot append check.
+
+### MA49-IDEA-01: Verify lifetime and memory effect of windowed teardown
+The applying windowed path releases readers before exact proof, while several no-publication exits rely on defers. Forced scavenging, per-reader page cache lifetime and the shared window cache have different lifetimes. Measure peak RSS and elapsed time together on several sequential >32 MiB histories before changing cleanup order, pacing or guarantees.
+
+### MA49-IDEA-02: Only price-cache windows with a complete source/staging contract
+The guarded cached-size route does not make opening and indexing the chosen base redundant: a later read error has real visibility and fallback implications. It also does not authorize skipping exact encoding or CAS proof. Check precise lease/invalidation and path-independent early-out conditions if profiling warrants it. Preserve live-space rechecks.

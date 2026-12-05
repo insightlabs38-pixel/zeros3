@@ -1,0 +1,38 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -84276,7 +84276,16 @@
+ }
+ 
+ func xdFromDw(ops []dwDcoreOp) []xdOp {
+-	out := make([]xdOp, len(ops))
++	return xdFromDwInto(ops, make([]xdOp, len(ops)))
++}
++
++// The encoder consumes the converted descriptors before returning. Their
++// literals still point into immutable input, never the descriptor buffer.
++func xdFromDwInto(ops []dwDcoreOp, out []xdOp) []xdOp {
++	if cap(out) < len(ops) {
++		out = make([]xdOp, len(ops))
++	}
++	out = out[:len(ops)]
+ 	var pos int64
+ 	for i, o := range ops {
+ 		out[i] = xdOp{tpos: pos, n: o.N, base: o.Base, off: o.Off, lit: o.Lit}
+@@ -84363,6 +84372,7 @@
+ 	comp := newCompressor(!pol.PriceCurrentStorage)
+ 	var best *authCand
+ 	var bestSrcs []xdSrc
++	var xdScratch []xdOp
+ 	for _, k := range order {
+ 		if m.ctx.Err() != nil {
+ 			return nil
+@@ -84371,7 +84381,8 @@
+ 		for n, j := range tries[k].sel {
+ 			ss[n] = srcs[j]
+ 		}
+-		blob, refs, err := xdEncodeOpsPol(ss, xdFromDw(tries[k].ops), target, o.sha, pol.xdOpts())
++		xdScratch = xdFromDwInto(tries[k].ops, xdScratch)
++		blob, refs, err := xdEncodeOpsPol(ss, xdScratch, target, o.sha, pol.xdOpts())
+ 		if err != nil || len(refs) == 0 || len(refs) > pol.MaxBases {
+ 			continue
+ 		}

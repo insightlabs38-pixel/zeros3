@@ -1,0 +1,81 @@
+
+=== cpurecheck-compressor-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49NativePlans/Targets12/Currentfalse         	       4	 479661462 ns/op	 474716000 cpu-ns/op	93489028 B/op	   11025 allocs/op
+BenchmarkMA49NativePlans/Targets12/Currenttrue          	       4	 442509623 ns/op	 440395250 cpu-ns/op	92036264 B/op	   10961 allocs/op
+PASS
+
+=== cpurecheck-compressor-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49NativePlans/Targets12/Currentfalse         	       4	 400462678 ns/op	 400448000 cpu-ns/op	93489424 B/op	   11026 allocs/op
+BenchmarkMA49NativePlans/Targets12/Currenttrue          	       4	 450373290 ns/op	 443215250 cpu-ns/op	92036396 B/op	   10962 allocs/op
+PASS
+
+=== cpurecheck-compressor-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49NativePlans/Targets12/Currentfalse         	       4	 438939316 ns/op	 434122250 cpu-ns/op	94153946 B/op	   11034 allocs/op
+BenchmarkMA49NativePlans/Targets12/Currenttrue          	       4	 434036305 ns/op	 427513000 cpu-ns/op	92036392 B/op	   10962 allocs/op
+PASS
+
+=== cpurecheck-selected-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49NativePlans/Targets12/Currentfalse         	       4	 446598236 ns/op	 441995000 cpu-ns/op	93483856 B/op	   10933 allocs/op
+BenchmarkMA49NativePlans/Targets12/Currenttrue          	       4	 475060876 ns/op	 471656250 cpu-ns/op	92300078 B/op	   10875 allocs/op
+PASS
+
+=== cpurecheck-selected-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49NativePlans/Targets12/Currentfalse         	       4	 485835074 ns/op	 482515750 cpu-ns/op	93484198 B/op	   10944 allocs/op
+BenchmarkMA49NativePlans/Targets12/Currenttrue          	       4	 464918700 ns/op	 458258250 cpu-ns/op	93251902 B/op	   10885 allocs/op
+PASS
+
+=== cpurecheck-selected-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49NativePlans/Targets12/Currentfalse         	       4	 410143295 ns/op	 409925000 cpu-ns/op	93483768 B/op	   10932 allocs/op
+BenchmarkMA49NativePlans/Targets12/Currenttrue          	       4	 384294399 ns/op	 382041000 cpu-ns/op	92300008 B/op	   10875 allocs/op
+PASS
+
+=== cpurecheck-stock-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49NativePlans/Targets12/Currentfalse         	       4	 374552824 ns/op	 374530500 cpu-ns/op	107477812 B/op	   11222 allocs/op
+BenchmarkMA49NativePlans/Targets12/Currenttrue          	       4	 413899856 ns/op	 411168000 cpu-ns/op	92305130 B/op	   10963 allocs/op
+PASS
+
+=== cpurecheck-stock-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49NativePlans/Targets12/Currentfalse         	       4	 412674888 ns/op	 411434250 cpu-ns/op	107477776 B/op	   11219 allocs/op
+BenchmarkMA49NativePlans/Targets12/Currenttrue          	       4	 424245282 ns/op	 421453500 cpu-ns/op	93788480 B/op	   10980 allocs/op
+PASS
+
+=== cpurecheck-stock-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49NativePlans/Targets12/Currentfalse         	       4	 417710380 ns/op	 412898000 cpu-ns/op	107478142 B/op	   11224 allocs/op
+BenchmarkMA49NativePlans/Targets12/Currenttrue          	       4	 351239104 ns/op	 351151500 cpu-ns/op	92036070 B/op	   10959 allocs/op
+PASS

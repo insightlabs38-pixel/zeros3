@@ -1,0 +1,66 @@
+
+=== nativebench-selected-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49NativePlans/Targets4/Currentfalse         	       2	 234133140 ns/op	65740696 B/op	    4978 allocs/op
+BenchmarkMA49NativePlans/Targets4/Currenttrue          	       2	 401667118 ns/op	63777484 B/op	    4894 allocs/op
+BenchmarkMA49NativePlans/Targets12/Currentfalse        	       2	 380714774 ns/op	97390376 B/op	   11118 allocs/op
+BenchmarkMA49NativePlans/Targets12/Currenttrue         	       2	 559718497 ns/op	94808508 B/op	   11016 allocs/op
+PASS
+
+=== nativebench-selected-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49NativePlans/Targets4/Currentfalse         	       2	 256693770 ns/op	65740856 B/op	    4977 allocs/op
+BenchmarkMA49NativePlans/Targets4/Currenttrue          	       2	 219825886 ns/op	63777324 B/op	    4889 allocs/op
+BenchmarkMA49NativePlans/Targets12/Currentfalse        	       2	 576348409 ns/op	97390864 B/op	   11124 allocs/op
+BenchmarkMA49NativePlans/Targets12/Currenttrue         	       2	 409065309 ns/op	95346292 B/op	   11021 allocs/op
+PASS
+
+=== nativebench-selected-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49NativePlans/Targets4/Currentfalse         	       2	 246742536 ns/op	65740624 B/op	    4976 allocs/op
+BenchmarkMA49NativePlans/Targets4/Currenttrue          	       2	 235488996 ns/op	63777308 B/op	    4889 allocs/op
+BenchmarkMA49NativePlans/Targets12/Currentfalse        	       2	 487681089 ns/op	96599872 B/op	   11115 allocs/op
+BenchmarkMA49NativePlans/Targets12/Currenttrue         	       2	 368186852 ns/op	95346348 B/op	   11024 allocs/op
+PASS
+
+=== nativebench-stock-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49NativePlans/Targets4/Currentfalse         	       2	 239476566 ns/op	71129060 B/op	    5160 allocs/op
+BenchmarkMA49NativePlans/Targets4/Currenttrue          	       2	 229248112 ns/op	63785148 B/op	    4993 allocs/op
+BenchmarkMA49NativePlans/Targets12/Currentfalse        	       2	 485300459 ns/op	111385008 B/op	   11412 allocs/op
+BenchmarkMA49NativePlans/Targets12/Currenttrue         	       2	 347034272 ns/op	94813216 B/op	   11100 allocs/op
+PASS
+
+=== nativebench-stock-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49NativePlans/Targets4/Currentfalse         	       2	 276022108 ns/op	71129060 B/op	    5160 allocs/op
+BenchmarkMA49NativePlans/Targets4/Currenttrue          	       2	 397606818 ns/op	63785596 B/op	    4996 allocs/op
+BenchmarkMA49NativePlans/Targets12/Currentfalse        	       2	 385091382 ns/op	111384420 B/op	   11407 allocs/op
+BenchmarkMA49NativePlans/Targets12/Currenttrue         	       2	 352901764 ns/op	95351072 B/op	   11106 allocs/op
+PASS
+
+=== nativebench-stock-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49NativePlans/Targets4/Currentfalse         	       2	 368651668 ns/op	71129236 B/op	    5161 allocs/op
+BenchmarkMA49NativePlans/Targets4/Currenttrue          	       2	 226022392 ns/op	63785148 B/op	    4993 allocs/op
+BenchmarkMA49NativePlans/Targets12/Currentfalse        	       2	 387329982 ns/op	111922788 B/op	   11418 allocs/op
+BenchmarkMA49NativePlans/Targets12/Currenttrue         	       2	 524807616 ns/op	94813488 B/op	   11103 allocs/op
+PASS

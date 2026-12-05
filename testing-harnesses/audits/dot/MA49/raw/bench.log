@@ -1,0 +1,315 @@
+
+=== bench-combined-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49Refine/unrelated/24         	     512	    199395 ns/op	    3136 B/op	       2 allocs/op
+BenchmarkMA49Refine/unrelated/384        	      13	   7367010 ns/op	   49216 B/op	       2 allocs/op
+BenchmarkMA49Refine/mixed/24             	    1815	     62959 ns/op	    9616 B/op	       5 allocs/op
+BenchmarkMA49Refine/mixed/384            	      45	   2315853 ns/op	  213392 B/op	       6 allocs/op
+BenchmarkMA49Refine/authentic/24         	    1838	     53985 ns/op	    9616 B/op	       5 allocs/op
+BenchmarkMA49Refine/authentic/384        	      39	   2775961 ns/op	  213840 B/op	       7 allocs/op
+BenchmarkMA49Price/N9/Existingfalse      	   15811	      6683 ns/op	    7464 B/op	      70 allocs/op
+BenchmarkMA49Price/N9/Existingtrue       	   34245	      3209 ns/op	    3480 B/op	      44 allocs/op
+BenchmarkMA49Price/N1024/Existingfalse   	     315	    339485 ns/op	  667344 B/op	     111 allocs/op
+BenchmarkMA49Price/N1024/Existingtrue    	    1226	     87815 ns/op	   84864 B/op	      46 allocs/op
+BenchmarkMA49Price/N4093/Existingfalse   	      52	   1926402 ns/op	 2879424 B/op	     138 allocs/op
+BenchmarkMA49Price/N4093/Existingtrue    	     264	    379870 ns/op	  330864 B/op	      58 allocs/op
+BenchmarkMA49Best/synthetic              	       3	 187949732 ns/op	 3425336 B/op	     459 allocs/op
+BenchmarkMA49Best/authentic              	       6	  17645085 ns/op	 4373226 B/op	    1076 allocs/op
+PASS
+
+=== bench-combined-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49Refine/unrelated/24         	     478	    220249 ns/op	    3136 B/op	       2 allocs/op
+BenchmarkMA49Refine/unrelated/384        	      14	   7665757 ns/op	   49216 B/op	       2 allocs/op
+BenchmarkMA49Refine/mixed/24             	    1620	     66763 ns/op	    9616 B/op	       5 allocs/op
+BenchmarkMA49Refine/mixed/384            	      32	   2839470 ns/op	  213392 B/op	       6 allocs/op
+BenchmarkMA49Refine/authentic/24         	    1730	     57467 ns/op	    9616 B/op	       5 allocs/op
+BenchmarkMA49Refine/authentic/384        	      51	   1958533 ns/op	  213840 B/op	       7 allocs/op
+BenchmarkMA49Price/N9/Existingfalse      	   16893	      6285 ns/op	    7464 B/op	      70 allocs/op
+BenchmarkMA49Price/N9/Existingtrue       	   31827	      3316 ns/op	    3480 B/op	      44 allocs/op
+BenchmarkMA49Price/N1024/Existingfalse   	     309	    349979 ns/op	  667344 B/op	     111 allocs/op
+BenchmarkMA49Price/N1024/Existingtrue    	    1380	     76075 ns/op	   84864 B/op	      46 allocs/op
+BenchmarkMA49Price/N4093/Existingfalse   	      73	   1443331 ns/op	 2879424 B/op	     138 allocs/op
+BenchmarkMA49Price/N4093/Existingtrue    	     364	    296679 ns/op	  330864 B/op	      58 allocs/op
+BenchmarkMA49Best/synthetic              	       6	  15381862 ns/op	 2791416 B/op	     449 allocs/op
+BenchmarkMA49Best/authentic              	       6	  18465459 ns/op	 4373205 B/op	    1075 allocs/op
+PASS
+
+=== bench-combined-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49Refine/unrelated/24         	     514	    191536 ns/op	    3136 B/op	       2 allocs/op
+BenchmarkMA49Refine/unrelated/384        	      18	   6036905 ns/op	   49216 B/op	       2 allocs/op
+BenchmarkMA49Refine/mixed/24             	    1776	     62082 ns/op	    9616 B/op	       5 allocs/op
+BenchmarkMA49Refine/mixed/384            	      51	   2049771 ns/op	  213392 B/op	       6 allocs/op
+BenchmarkMA49Refine/authentic/24         	    1818	     56035 ns/op	    9616 B/op	       5 allocs/op
+BenchmarkMA49Refine/authentic/384        	      58	   1816936 ns/op	  213840 B/op	       7 allocs/op
+BenchmarkMA49Price/N9/Existingfalse      	   17563	      6886 ns/op	    7464 B/op	      70 allocs/op
+BenchmarkMA49Price/N9/Existingtrue       	   33366	      3216 ns/op	    3480 B/op	      44 allocs/op
+BenchmarkMA49Price/N1024/Existingfalse   	     324	    349629 ns/op	  667344 B/op	     111 allocs/op
+BenchmarkMA49Price/N1024/Existingtrue    	    1452	     75233 ns/op	   84864 B/op	      46 allocs/op
+BenchmarkMA49Price/N4093/Existingfalse   	      72	   1365214 ns/op	 2879424 B/op	     138 allocs/op
+BenchmarkMA49Price/N4093/Existingtrue    	     360	    829224 ns/op	  330864 B/op	      58 allocs/op
+BenchmarkMA49Best/synthetic              	       6	  16267138 ns/op	 2791416 B/op	     449 allocs/op
+BenchmarkMA49Best/authentic              	       6	  16894497 ns/op	 4373226 B/op	    1076 allocs/op
+PASS
+
+=== bench-convert-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49Best/synthetic         	       4	 128117992 ns/op	 3178210 B/op	     542 allocs/op
+BenchmarkMA49Best/authentic         	       4	  26292790 ns/op	 4764838 B/op	    1245 allocs/op
+PASS
+
+=== bench-convert-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49Best/synthetic         	       1	 115579533 ns/op	 6030424 B/op	     581 allocs/op
+BenchmarkMA49Best/authentic         	       5	  19601443 ns/op	 4577265 B/op	    1243 allocs/op
+PASS
+
+=== bench-convert-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49Best/synthetic         	       6	  18710572 ns/op	 2861297 B/op	     537 allocs/op
+BenchmarkMA49Best/authentic         	       6	  17302943 ns/op	 4452293 B/op	    1242 allocs/op
+PASS
+
+=== bench-cost-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49Price/N9/Existingfalse         	    3158	     35282 ns/op	   43928 B/op	     300 allocs/op
+BenchmarkMA49Price/N9/Existingtrue          	   25401	      4088 ns/op	    3480 B/op	      44 allocs/op
+BenchmarkMA49Price/N1024/Existingfalse      	      36	   2957733 ns/op	 6295936 B/op	     718 allocs/op
+BenchmarkMA49Price/N1024/Existingtrue       	    1416	     76247 ns/op	   84864 B/op	      46 allocs/op
+BenchmarkMA49Price/N4093/Existingfalse      	       6	  16610851 ns/op	27513456 B/op	     890 allocs/op
+BenchmarkMA49Price/N4093/Existingtrue       	     333	    309157 ns/op	  330864 B/op	      58 allocs/op
+BenchmarkMA49Best/synthetic                 	       5	  20269112 ns/op	 2982950 B/op	     533 allocs/op
+BenchmarkMA49Best/authentic                 	       5	  21409373 ns/op	 4627329 B/op	    1234 allocs/op
+PASS
+
+=== bench-cost-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49Price/N9/Existingfalse         	    3669	     29193 ns/op	   43928 B/op	     300 allocs/op
+BenchmarkMA49Price/N9/Existingtrue          	   34384	      3113 ns/op	    3480 B/op	      44 allocs/op
+BenchmarkMA49Price/N1024/Existingfalse      	      40	   2644244 ns/op	 6295936 B/op	     718 allocs/op
+BenchmarkMA49Price/N1024/Existingtrue       	    1400	     71082 ns/op	   84864 B/op	      46 allocs/op
+BenchmarkMA49Price/N4093/Existingfalse      	       8	  11541292 ns/op	27513456 B/op	     890 allocs/op
+BenchmarkMA49Price/N4093/Existingtrue       	     352	    299023 ns/op	  330864 B/op	      58 allocs/op
+BenchmarkMA49Best/synthetic                 	       7	  13634763 ns/op	 2765720 B/op	     531 allocs/op
+BenchmarkMA49Best/authentic                 	       6	  15996410 ns/op	 4502357 B/op	    1233 allocs/op
+PASS
+
+=== bench-cost-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49Price/N9/Existingfalse         	    3315	     32053 ns/op	   43928 B/op	     300 allocs/op
+BenchmarkMA49Price/N9/Existingtrue          	   31202	     13544 ns/op	    3480 B/op	      44 allocs/op
+BenchmarkMA49Price/N1024/Existingfalse      	      22	   4476950 ns/op	 6295936 B/op	     718 allocs/op
+BenchmarkMA49Price/N1024/Existingtrue       	    1194	     80685 ns/op	   84864 B/op	      46 allocs/op
+BenchmarkMA49Price/N4093/Existingfalse      	       6	  16105429 ns/op	27513456 B/op	     890 allocs/op
+BenchmarkMA49Price/N4093/Existingtrue       	     330	    329115 ns/op	  330864 B/op	      58 allocs/op
+BenchmarkMA49Best/synthetic                 	       5	  22993939 ns/op	 2983064 B/op	     534 allocs/op
+BenchmarkMA49Best/authentic                 	       5	  21964989 ns/op	 4627329 B/op	    1234 allocs/op
+PASS
+
+=== bench-pin-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49Price/N9/Existingfalse         	    9679	     11115 ns/op	   11728 B/op	      90 allocs/op
+BenchmarkMA49Price/N9/Existingtrue          	   13262	      8148 ns/op	    7744 B/op	      64 allocs/op
+BenchmarkMA49Price/N1024/Existingfalse      	     100	   1210160 ns/op	 1241296 B/op	     145 allocs/op
+BenchmarkMA49Price/N1024/Existingtrue       	      76	   1608362 ns/op	  658816 B/op	      80 allocs/op
+BenchmarkMA49Price/N4093/Existingfalse      	      20	   5039723 ns/op	 5175376 B/op	     256 allocs/op
+BenchmarkMA49Price/N4093/Existingtrue       	      44	   2667522 ns/op	 2626816 B/op	     176 allocs/op
+BenchmarkMA49Best/synthetic                 	       4	 109768898 ns/op	 3121344 B/op	     495 allocs/op
+BenchmarkMA49Best/authentic                 	       5	  21920343 ns/op	 4575217 B/op	    1195 allocs/op
+PASS
+
+=== bench-pin-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49Price/N9/Existingfalse         	   10436	     10332 ns/op	   11728 B/op	      90 allocs/op
+BenchmarkMA49Price/N9/Existingtrue          	   13155	      8012 ns/op	    7744 B/op	      64 allocs/op
+BenchmarkMA49Price/N1024/Existingfalse      	     134	    798123 ns/op	 1241296 B/op	     145 allocs/op
+BenchmarkMA49Price/N1024/Existingtrue       	     198	    548642 ns/op	  658816 B/op	      80 allocs/op
+BenchmarkMA49Price/N4093/Existingfalse      	      26	   3487340 ns/op	 5175376 B/op	     256 allocs/op
+BenchmarkMA49Price/N4093/Existingtrue       	      44	   2302839 ns/op	 2626816 B/op	     176 allocs/op
+BenchmarkMA49Best/synthetic                 	       7	  15283696 ns/op	 2713824 B/op	     489 allocs/op
+BenchmarkMA49Best/authentic                 	       6	  18581553 ns/op	 4450245 B/op	    1194 allocs/op
+PASS
+
+=== bench-pin-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49Price/N9/Existingfalse         	    8464	     11394 ns/op	   11728 B/op	      90 allocs/op
+BenchmarkMA49Price/N9/Existingtrue          	   13372	      7996 ns/op	    7744 B/op	      64 allocs/op
+BenchmarkMA49Price/N1024/Existingfalse      	     128	    825400 ns/op	 1241296 B/op	     145 allocs/op
+BenchmarkMA49Price/N1024/Existingtrue       	     181	    598561 ns/op	  658816 B/op	      80 allocs/op
+BenchmarkMA49Price/N4093/Existingfalse      	      27	   3526855 ns/op	 5175376 B/op	     256 allocs/op
+BenchmarkMA49Price/N4093/Existingtrue       	      45	   2493568 ns/op	 2626816 B/op	     176 allocs/op
+BenchmarkMA49Best/synthetic                 	       4	  23124938 ns/op	 3121344 B/op	     495 allocs/op
+BenchmarkMA49Best/authentic                 	       4	  26577123 ns/op	 4762932 B/op	    1199 allocs/op
+PASS
+
+=== bench-refine-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49Refine/unrelated/24         	     397	    251683 ns/op	    3136 B/op	       2 allocs/op
+BenchmarkMA49Refine/unrelated/384        	      14	   9900377 ns/op	   49216 B/op	       2 allocs/op
+BenchmarkMA49Refine/mixed/24             	    1560	     70289 ns/op	    9616 B/op	       5 allocs/op
+BenchmarkMA49Refine/mixed/384            	      34	   3007014 ns/op	  213392 B/op	       6 allocs/op
+BenchmarkMA49Refine/authentic/24         	    1639	     72670 ns/op	    9616 B/op	       5 allocs/op
+BenchmarkMA49Refine/authentic/384        	      48	   2567189 ns/op	  213840 B/op	       7 allocs/op
+BenchmarkMA49Best/synthetic              	       5	  21093490 ns/op	 2986334 B/op	     514 allocs/op
+BenchmarkMA49Best/authentic              	       5	  20369047 ns/op	 4628849 B/op	    1143 allocs/op
+PASS
+
+=== bench-refine-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49Refine/unrelated/24         	     434	    213973 ns/op	    3136 B/op	       2 allocs/op
+BenchmarkMA49Refine/unrelated/384        	      15	   7331434 ns/op	   49216 B/op	       2 allocs/op
+BenchmarkMA49Refine/mixed/24             	    1782	     59963 ns/op	    9616 B/op	       5 allocs/op
+BenchmarkMA49Refine/mixed/384            	      46	   2404208 ns/op	  213392 B/op	       6 allocs/op
+BenchmarkMA49Refine/authentic/24         	    1609	     59744 ns/op	    9616 B/op	       5 allocs/op
+BenchmarkMA49Refine/authentic/384        	      52	   1912545 ns/op	  213840 B/op	       7 allocs/op
+BenchmarkMA49Best/synthetic              	       6	  18374946 ns/op	 2859569 B/op	     512 allocs/op
+BenchmarkMA49Best/authentic              	       5	  18595412 ns/op	 4628849 B/op	    1143 allocs/op
+PASS
+
+=== bench-refine-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49Refine/unrelated/24         	     513	    215005 ns/op	    3136 B/op	       2 allocs/op
+BenchmarkMA49Refine/unrelated/384        	      16	   5898033 ns/op	   49216 B/op	       2 allocs/op
+BenchmarkMA49Refine/mixed/24             	    1857	     54047 ns/op	    9616 B/op	       5 allocs/op
+BenchmarkMA49Refine/mixed/384            	      51	   2069750 ns/op	  213392 B/op	       6 allocs/op
+BenchmarkMA49Refine/authentic/24         	    1855	     55026 ns/op	    9616 B/op	       5 allocs/op
+BenchmarkMA49Refine/authentic/384        	      60	   1778362 ns/op	  213840 B/op	       7 allocs/op
+BenchmarkMA49Best/synthetic              	       7	  15281216 ns/op	 2769022 B/op	     511 allocs/op
+BenchmarkMA49Best/authentic              	       6	  17743140 ns/op	 4503877 B/op	    1142 allocs/op
+PASS
+
+=== bench-serial-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49Best/synthetic         	       5	  18804041 ns/op	 2989422 B/op	     537 allocs/op
+BenchmarkMA49Best/authentic         	       6	  17991212 ns/op	 4511173 B/op	    1240 allocs/op
+PASS
+
+=== bench-serial-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49Best/synthetic         	       6	  49121012 ns/op	 2862657 B/op	     535 allocs/op
+BenchmarkMA49Best/authentic         	       6	  16343423 ns/op	 4511173 B/op	    1240 allocs/op
+PASS
+
+=== bench-serial-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49Best/synthetic         	       6	  15345409 ns/op	 2862657 B/op	     535 allocs/op
+BenchmarkMA49Best/authentic         	       6	  16868216 ns/op	 4511173 B/op	    1240 allocs/op
+PASS
+
+=== bench-stock-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49Refine/unrelated/24         	     468	    244889 ns/op	    4608 B/op	      25 allocs/op
+BenchmarkMA49Refine/unrelated/384        	       9	  10231306 ns/op	   73728 B/op	     385 allocs/op
+BenchmarkMA49Refine/mixed/24             	    1266	     79717 ns/op	   16128 B/op	      58 allocs/op
+BenchmarkMA49Refine/mixed/384            	      32	   3114648 ns/op	  323584 B/op	     899 allocs/op
+BenchmarkMA49Refine/authentic/24         	    1279	     74789 ns/op	   16128 B/op	      58 allocs/op
+BenchmarkMA49Refine/authentic/384        	      20	   7236528 ns/op	  329856 B/op	     913 allocs/op
+BenchmarkMA49Price/N9/Existingfalse      	     447	    436705 ns/op	   48192 B/op	     320 allocs/op
+BenchmarkMA49Price/N9/Existingtrue       	   12588	      8475 ns/op	    7744 B/op	      64 allocs/op
+BenchmarkMA49Price/N1024/Existingfalse   	      31	   3473111 ns/op	 6869888 B/op	     752 allocs/op
+BenchmarkMA49Price/N1024/Existingtrue    	     164	    620666 ns/op	  658816 B/op	      80 allocs/op
+BenchmarkMA49Price/N4093/Existingfalse   	       5	  18436703 ns/op	29809408 B/op	    1008 allocs/op
+BenchmarkMA49Price/N4093/Existingtrue    	      43	   2640107 ns/op	 2626816 B/op	     176 allocs/op
+BenchmarkMA49Best/synthetic              	       4	  23827146 ns/op	 3180224 B/op	     545 allocs/op
+BenchmarkMA49Best/authentic              	       4	  25256754 ns/op	 4824372 B/op	    1249 allocs/op
+PASS
+
+=== bench-stock-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49Refine/unrelated/24         	     500	    214407 ns/op	    4608 B/op	      25 allocs/op
+BenchmarkMA49Refine/unrelated/384        	      16	   6173356 ns/op	   73728 B/op	     385 allocs/op
+BenchmarkMA49Refine/mixed/24             	    1702	     62697 ns/op	   16128 B/op	      58 allocs/op
+BenchmarkMA49Refine/mixed/384            	      48	   2326918 ns/op	  323584 B/op	     899 allocs/op
+BenchmarkMA49Refine/authentic/24         	    1951	     60803 ns/op	   16128 B/op	      58 allocs/op
+BenchmarkMA49Refine/authentic/384        	      52	   1914548 ns/op	  329856 B/op	     913 allocs/op
+BenchmarkMA49Price/N9/Existingfalse      	    3174	    122619 ns/op	   48192 B/op	     320 allocs/op
+BenchmarkMA49Price/N9/Existingtrue       	   13524	      7828 ns/op	    7744 B/op	      64 allocs/op
+BenchmarkMA49Price/N1024/Existingfalse   	      18	   5209116 ns/op	 6869888 B/op	     752 allocs/op
+BenchmarkMA49Price/N1024/Existingtrue    	     165	    650671 ns/op	  658816 B/op	      80 allocs/op
+BenchmarkMA49Price/N4093/Existingfalse   	       5	  20157527 ns/op	29809408 B/op	    1008 allocs/op
+BenchmarkMA49Price/N4093/Existingtrue    	      37	   2895134 ns/op	 2626816 B/op	     176 allocs/op
+BenchmarkMA49Best/synthetic              	       6	  17628781 ns/op	 2863264 B/op	     540 allocs/op
+BenchmarkMA49Best/authentic              	       6	  17898456 ns/op	 4511706 B/op	    1245 allocs/op
+PASS
+
+=== bench-stock-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA49Refine/unrelated/24         	     476	    217378 ns/op	    4608 B/op	      25 allocs/op
+BenchmarkMA49Refine/unrelated/384        	      13	   8201320 ns/op	   73728 B/op	     385 allocs/op
+BenchmarkMA49Refine/mixed/24             	    1494	     64443 ns/op	   16128 B/op	      58 allocs/op
+BenchmarkMA49Refine/mixed/384            	      48	   2272681 ns/op	  323584 B/op	     899 allocs/op
+BenchmarkMA49Refine/authentic/24         	    1605	     61511 ns/op	   16128 B/op	      58 allocs/op
+BenchmarkMA49Refine/authentic/384        	      51	   1988508 ns/op	  329856 B/op	     913 allocs/op
+BenchmarkMA49Price/N9/Existingfalse      	    3205	     34556 ns/op	   48192 B/op	     320 allocs/op
+BenchmarkMA49Price/N9/Existingtrue       	   12990	      8341 ns/op	    7744 B/op	      64 allocs/op
+BenchmarkMA49Price/N1024/Existingfalse   	      31	   3463612 ns/op	 6869888 B/op	     752 allocs/op
+BenchmarkMA49Price/N1024/Existingtrue    	     182	    591978 ns/op	  658816 B/op	      80 allocs/op
+BenchmarkMA49Price/N4093/Existingfalse   	       2	  98816224 ns/op	29809408 B/op	    1008 allocs/op
+BenchmarkMA49Price/N4093/Existingtrue    	      38	   2657846 ns/op	 2626816 B/op	     176 allocs/op
+BenchmarkMA49Best/synthetic              	       5	  18658306 ns/op	 2990048 B/op	     542 allocs/op
+BenchmarkMA49Best/authentic              	       6	  18202578 ns/op	 4511706 B/op	    1245 allocs/op
+PASS
