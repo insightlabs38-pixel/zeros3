@@ -1,5 +1,5 @@
 # ZeroS3 Dot research state
 
-- MA87 EFFECTIVE: DF40 71441eebdf2d614abc7c912fd19a150460d65c1b, contiguous lines 124266–125530. Exact metadata validator avoids duplicate layout storage and a restart map; native recipe reader uses the existing immutable stored digest table; bounded suffix requests and CRC remain compatible.
-- Next LR52: study indexed columnar layout and exact range replay; price metadata before proposing a default. Then MA88 starts DF40 125531 unless a newer explicitly closed baseline requires anchor remapping.
-- Last upstream qualification check showed DF41 active, not closed. Publish exclusively on audit/dot.
+- LR52 ACTIVE: price metadata and exact byte-range replay with seven full primary papers. Corpus includes pinned existing recipes, public NYC files and new Arrow-controlled wide geometry.
+- MA87 EFFECTIVE d1ddc6d6f30a5c75f67833e7b7e80afdfc837a5f. MA88 starts DF40 125531 after this research checkpoint unless an explicitly closed development head shifts the source.
+- Publish exclusively on audit/dot.
