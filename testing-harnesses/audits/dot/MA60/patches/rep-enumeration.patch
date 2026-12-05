@@ -1,0 +1,72 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -83368,6 +83368,7 @@
+ 	idx          *authIdxCache        // anchor indexes of bases, built once however many targets use them
+ 	rep          AuthReport
+ 	dryRep       bool // planning: representation candidates are built in memory, not staged (B7)
++	enumerateRep bool // optimizer decides among valid candidates; do not apply the migration price gate
+ }
+ 
+ // authIdxCache keeps the single-base anchor indexes of the most recently used bases within a byte budget: a base
+@@ -83816,7 +83817,9 @@
+ 			}
+ 			continue
+ 		}
+-		bound = int64(float64(bound) * (1 - m.pol.MinSaving))
++		if !m.enumerateRep {
++			bound = int64(float64(bound) * (1 - m.pol.MinSaving))
++		}
+ 		seen := map[[32]byte]bool{}
+ 		var union int64
+ 		var built []int
+@@ -83891,7 +83894,7 @@
+ 			// Progressive abandonment only for large groups: in a history each later revision usually
+ 			// adds far less than the first ones (F-Droid classes2.dex: 5.7, 4.7, 0.3, 5.4, 4.4, 1.0 MB),
+ 			// so projecting the current marginal onto the rest rejected a group whose union wins.
+-			if len(members) > authRepAbandonMin && len(built) >= m.pol.MinRepGroup && k+1 < len(members) {
++			if !m.enumerateRep && len(members) > authRepAbandonMin && len(built) >= m.pol.MinRepGroup && k+1 < len(members) {
+ 				rest := int64(len(members) - k - 1)
+ 				proj := union + rest*rc.marginal/2 + 160*int64(len(members))
+ 				if proj > bound {
+@@ -83911,8 +83914,10 @@
+ 		}
+ 		if !abandoned {
+ 			builtCDCRefs := m.groupCDCRefs(built)
+-			builtBound := int64(float64(m.groupReclaimable(built, builtCDCRefs)) * (1 - m.pol.MinSaving))
+-			bound = min(bound, builtBound)
++			if !m.enumerateRep {
++				builtBound := int64(float64(m.groupReclaimable(built, builtCDCRefs)) * (1 - m.pol.MinSaving))
++				bound = min(bound, builtBound)
++			}
+ 			var err error
+ 			union, err = m.priceRepGroup(built, builtCDCRefs)
+ 			if err != nil {
+@@ -83920,7 +83925,7 @@
+ 			}
+ 		}
+ 		info := &AuthGroup{Kind: repKindName(kind), Members: len(members), AddedBytes: union, Against: against,
+-			Required: m.pol.MinSaving, Admitted: !abandoned && union <= bound, Abandoned: abandoned}
++			Required: m.pol.MinSaving, Admitted: !abandoned && (m.enumerateRep || union <= bound), Abandoned: abandoned}
+ 		if info.CDCBytes = cdc; !abandoned {
+ 			info.CDCBytes = m.groupReclaimable(built, m.groupCDCRefs(built))
+ 			info.Members = len(built)
+@@ -83933,7 +83938,7 @@
+ 		for _, i := range members {
+ 			m.groups[i] = info
+ 		}
+-		if abandoned || union > bound {
++		if !info.Admitted {
+ 			for _, i := range members {
+ 				delete(m.repC, i)
+ 			}
+@@ -92271,7 +92276,9 @@
+ // repOpts builds the structural representation candidates the migrator's group planner would build and
+ // offers each as an option; their shared components are what the closure accounting amortizes.
+ func (g *rgGraph) repOpts(ctx context.Context, m *authMigrator, eligible []int32) error {
+-	m.pol.MinSaving = -1e9 // build every candidate: the graph, not the group rule, prices them
++	wasEnumerating := m.enumerateRep
++	m.enumerateRep = true // the graph, not migration's standalone price gate, decides
++	defer func() { m.enumerateRep = wasEnumerating }()
+ 	m.dryRep = !g.pol.StageReps
+ 	for _, v := range eligible {
+ 		nd := g.nodes[v]
