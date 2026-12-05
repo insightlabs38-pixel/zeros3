@@ -1,0 +1,41 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -103223,8 +103223,8 @@
+ // Estimate is the cheap staged cost estimate of a program.
+ type dwDcoreEstimate struct {
+ 	Stats dwDcoreProgStats
+-	// Upper is a hard upper bound: the raw program inside an uncompressed
+-	// envelope. The exact size can never exceed it.
++	// Upper includes raw program bytes and a conservative framing allowance.
++	// It bounds the exact size for nonnegative, internally consistent ops.
+ 	Upper int64
+ 	// Est is the point estimate; Lower is a heuristic lower confidence value
+ 	// (NOT a proof): it assumes the sampled literal ratio is Conf times better.
+@@ -103310,7 +103310,15 @@
+ 	o.defaults()
+ 	s := dwDcoreStats(ops)
+ 	fixed := int64(dwDcoreEnvelopeFixed) + int64(s.Bases)*dwDcoreBaseRefBytes + 8
+-	e := dwDcoreEstimate{Stats: s, Upper: fixed + s.RawProgramBytes()}
++	// Each emitted operation can close at most one frame. The per-frame
++	// header uses at most the varint widths of the full record totals.
++	// Keep the old estimate clamp separate so comparator ordering is unchanged.
++	raw := s.RawProgramBytes()
++	maxFrames := int64(s.Copies) + int64(s.Lits)
++	header := int64(1 + dwDcore_uvLen(uint64(s.CopyBytes+s.LitBytes)) + dwDcore_uvLen(uint64(raw)))
++	baseBytes := fixed - 8
++	upper := max(fixed+raw, baseBytes+raw+maxFrames*header+int64(dwDcore_uvLen(uint64(maxFrames))))
++	e := dwDcoreEstimate{Stats: s, Upper: upper}
+ 	ratio := 1.0
+ 	if s.LitBytes > 64 {
+ 		smp := dwDcore_sampleLiterals(ops, s.LitBytes, o)
+@@ -103327,8 +103335,8 @@
+ 	if e.Lower > e.Est {
+ 		e.Lower = e.Est
+ 	}
+-	if e.Est > e.Upper {
+-		e.Est = e.Upper
++	if clamp := fixed + raw; e.Est > clamp {
++		e.Est = clamp
+ 	}
+ 	return e
+ }

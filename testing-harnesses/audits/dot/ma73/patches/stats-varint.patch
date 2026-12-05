@@ -1,0 +1,40 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -103086,8 +103086,7 @@
+ func (c *dwDcore_countWriter) Write(p []byte) (int, error) { c.n += len(p); return len(p), nil }
+ 
+ func dwDcore_uvLen(v uint64) int {
+-	var b [binary.MaxVarintLen64]byte
+-	return binary.PutUvarint(b[:], v)
++	return max(1, (bits.Len64(v)+6)/7)
+ }
+ 
+ // usedBases returns first-use renumbering of the bases referenced by ops.
+@@ -103137,9 +103136,8 @@
+ 
+ // Stats computes ProgStats without serializing.
+ func dwDcoreStats(ops []dwDcoreOp) dwDcoreProgStats {
+-	remap, order := dwDcore_usedBases(ops)
++	remap := map[int]int{}
+ 	var s dwDcoreProgStats
+-	s.Bases = len(order)
+ 	for _, o := range ops {
+ 		if o.Base < 0 {
+ 			for n := o.N; n > 0; {
+@@ -103151,9 +103149,15 @@
+ 			}
+ 			continue
+ 		}
++		id, ok := remap[o.Base]
++		if !ok {
++			id = s.Bases
++			remap[o.Base] = id
++			s.Bases++
++		}
+ 		s.Copies++
+ 		s.CopyBytes += o.N
+-		s.CopyProg += 1 + int64(dwDcore_uvLen(uint64(remap[o.Base]))+dwDcore_uvLen(uint64(o.Off))+dwDcore_uvLen(uint64(o.N)))
++		s.CopyProg += 1 + int64(dwDcore_uvLen(uint64(id))+dwDcore_uvLen(uint64(o.Off))+dwDcore_uvLen(uint64(o.N)))
+ 	}
+ 	return s
+ }

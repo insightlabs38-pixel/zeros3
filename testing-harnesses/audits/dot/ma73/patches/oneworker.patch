@@ -1,0 +1,48 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -103904,6 +103904,45 @@
+ 	x.tshift = 64 - tbits
+ 
+ 	const chunk = 1 << 20 // per-worker scan buffer: workers*(1 MiB+window) rather than workers*4 MiB
++	if workers == 1 {
++		// Sequential scan and insertion have the same ordered slots as
++		// the parallel plan. Hash each owned chunk once; exclude its halo.
++		buf := make([]byte, min(size, int64(chunk+p.Window-1)))
++		var hh hash.Hash
++		if known == nil {
++			hh = sha256.New()
++		} else {
++			x.SHA = *known
++		}
++		for start := int64(0); start < size; start += chunk {
++			end := min(start+chunk+int64(p.Window)-1, size)
++			b := buf[:end-start]
++			if _, err := dwDcore_readFull(base, b, start); err != nil {
++				return nil, err
++			}
++			x.BuildReads += int64(len(b))
++			if hh != nil {
++				_, _ = hh.Write(b[:min(chunk, len(b))])
++			}
++			if len(b) < p.Window {
++				continue
++			}
++			h := dwDcore_rollInit(b[:p.Window])
++			owned := min(int64(chunk), size-int64(p.Window)+1-start)
++			for i := int64(0); i < owned; i++ {
++				if x.sampled(h) && x.insertSeq(h, start+i) {
++					x.Anchors++
++				}
++				if i+1 < owned {
++					h = dwDcore_rollNext(h, b[i], b[i+int64(p.Window)], p.Window)
++				}
++			}
++		}
++		if hh != nil {
++			hh.Sum(x.SHA[:0])
++		}
++		return x, nil
++	}
+ 	var wg sync.WaitGroup
+ 	var firstErr atomic.Value
+ 	var reads atomic.Int64

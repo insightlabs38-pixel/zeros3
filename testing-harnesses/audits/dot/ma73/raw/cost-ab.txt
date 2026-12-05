@@ -1,0 +1,132 @@
+variant=stock run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73Cost/mix/estimate-2         	   11955	     11090 ns/op	    353155 estimatedB	   34952 B/op	       3 allocs/op
+BenchmarkMA73Cost/mix/exact-2            	     266	    475170 ns/op	    353335 envelopeB	 2319532 B/op	      36 allocs/op
+BenchmarkMA73Cost/copy/estimate-2        	   92673	      1453 ns/op	       787.0 estimatedB	       0 B/op	       0 allocs/op
+BenchmarkMA73Cost/copy/exact-2           	    5348	     24659 ns/op	       586.0 envelopeB	    2838 B/op	      22 allocs/op
+BenchmarkMA73Cost/literals/estimate-2    	   15738	     13666 ns/op	   1048634 estimatedB	   35002 B/op	       2 allocs/op
+BenchmarkMA73Cost/literals/exact-2       	      13	   8499899 ns/op	   1048634 envelopeB	 2527574 B/op	      11 allocs/op
+PASS
+variant=oracle run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73Cost/mix/estimate-2         	    5151	     22626 ns/op	    353155 estimatedB	   35844 B/op	       3 allocs/op
+BenchmarkMA73Cost/mix/exact-2            	     920	    131876 ns/op	    353335 envelopeB	  173214 B/op	      15 allocs/op
+BenchmarkMA73Cost/copy/estimate-2        	   87824	      1472 ns/op	       787.0 estimatedB	       0 B/op	       0 allocs/op
+BenchmarkMA73Cost/copy/exact-2           	    5505	     23773 ns/op	       586.0 envelopeB	     509 B/op	      13 allocs/op
+BenchmarkMA73Cost/literals/estimate-2    	   14359	      9366 ns/op	   1048634 estimatedB	   35555 B/op	       2 allocs/op
+BenchmarkMA73Cost/literals/exact-2       	     228	    622620 ns/op	   1048634 envelopeB	 1137077 B/op	       4 allocs/op
+PASS
+variant=stats-varint run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73Cost/mix/estimate-2         	   13371	      9735 ns/op	    353155 estimatedB	   35031 B/op	       2 allocs/op
+BenchmarkMA73Cost/mix/exact-2            	     230	    553902 ns/op	    353335 envelopeB	 2417674 B/op	      37 allocs/op
+BenchmarkMA73Cost/copy/estimate-2        	  157506	       821.5 ns/op	       787.0 estimatedB	       0 B/op	       0 allocs/op
+BenchmarkMA73Cost/copy/exact-2           	    4935	     25271 ns/op	       586.0 envelopeB	    2670 B/op	      22 allocs/op
+BenchmarkMA73Cost/literals/estimate-2    	   12102	     10184 ns/op	   1048634 estimatedB	   34997 B/op	       2 allocs/op
+BenchmarkMA73Cost/literals/exact-2       	     100	   1243244 ns/op	   1048634 envelopeB	 2425745 B/op	      10 allocs/op
+PASS
+variant=bounds run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73Cost/mix/estimate-2         	   10437	     12868 ns/op	    353155 estimatedB	   38222 B/op	       3 allocs/op
+BenchmarkMA73Cost/mix/exact-2            	     153	    867755 ns/op	    353335 envelopeB	 2404350 B/op	      37 allocs/op
+BenchmarkMA73Cost/copy/estimate-2        	   93650	      1480 ns/op	       787.0 estimatedB	       0 B/op	       0 allocs/op
+BenchmarkMA73Cost/copy/exact-2           	    1812	    114137 ns/op	       586.0 envelopeB	    3426 B/op	      22 allocs/op
+BenchmarkMA73Cost/literals/estimate-2    	    2595	     44472 ns/op	   1048634 estimatedB	   35601 B/op	       2 allocs/op
+BenchmarkMA73Cost/literals/exact-2       	      57	   2173244 ns/op	   1048634 envelopeB	 2491285 B/op	      11 allocs/op
+PASS
+variant=stock run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73Cost/mix/estimate-2         	   10194	     12445 ns/op	    353155 estimatedB	   38510 B/op	       3 allocs/op
+BenchmarkMA73Cost/mix/exact-2            	     199	    625612 ns/op	    353335 envelopeB	 2378227 B/op	      36 allocs/op
+BenchmarkMA73Cost/copy/estimate-2        	   90672	      1622 ns/op	       787.0 estimatedB	       0 B/op	       0 allocs/op
+BenchmarkMA73Cost/copy/exact-2           	    4690	     24809 ns/op	       586.0 envelopeB	    2923 B/op	      22 allocs/op
+BenchmarkMA73Cost/literals/estimate-2    	   11182	     11064 ns/op	   1048634 estimatedB	   35253 B/op	       2 allocs/op
+BenchmarkMA73Cost/literals/exact-2       	      61	   1816619 ns/op	   1048634 envelopeB	 2501807 B/op	      11 allocs/op
+PASS
+variant=oracle run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73Cost/mix/estimate-2         	   12472	     10945 ns/op	    353155 estimatedB	   35387 B/op	       3 allocs/op
+BenchmarkMA73Cost/mix/exact-2            	    1126	    108976 ns/op	    353335 envelopeB	  176693 B/op	      15 allocs/op
+BenchmarkMA73Cost/copy/estimate-2        	   87159	      1659 ns/op	       787.0 estimatedB	       0 B/op	       0 allocs/op
+BenchmarkMA73Cost/copy/exact-2           	    4854	     24728 ns/op	       586.0 envelopeB	     536 B/op	      13 allocs/op
+BenchmarkMA73Cost/literals/estimate-2    	   15171	      8923 ns/op	   1048634 estimatedB	   35246 B/op	       2 allocs/op
+BenchmarkMA73Cost/literals/exact-2       	     342	    408666 ns/op	   1048634 envelopeB	 1075728 B/op	       3 allocs/op
+PASS
+variant=stats-varint run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73Cost/mix/estimate-2         	   13136	     10045 ns/op	    353155 estimatedB	   35133 B/op	       2 allocs/op
+BenchmarkMA73Cost/mix/exact-2            	     180	   4062118 ns/op	    353335 envelopeB	 2391705 B/op	      37 allocs/op
+BenchmarkMA73Cost/copy/estimate-2        	  156795	       905.2 ns/op	       787.0 estimatedB	       0 B/op	       0 allocs/op
+BenchmarkMA73Cost/copy/exact-2           	    5227	     27052 ns/op	       586.0 envelopeB	    2646 B/op	      22 allocs/op
+BenchmarkMA73Cost/literals/estimate-2    	    9528	     13512 ns/op	   1048634 estimatedB	   34999 B/op	       2 allocs/op
+BenchmarkMA73Cost/literals/exact-2       	     100	   1653764 ns/op	   1048634 envelopeB	 2382771 B/op	      10 allocs/op
+PASS
+variant=bounds run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73Cost/mix/estimate-2         	    9980	     14267 ns/op	    353155 estimatedB	   35452 B/op	       3 allocs/op
+BenchmarkMA73Cost/mix/exact-2            	     241	    562470 ns/op	    353335 envelopeB	 2344267 B/op	      36 allocs/op
+BenchmarkMA73Cost/copy/estimate-2        	   89714	      1480 ns/op	       787.0 estimatedB	       0 B/op	       0 allocs/op
+BenchmarkMA73Cost/copy/exact-2           	    4868	     28557 ns/op	       586.0 envelopeB	    2897 B/op	      22 allocs/op
+BenchmarkMA73Cost/literals/estimate-2    	   14697	      8502 ns/op	   1048634 estimatedB	   35159 B/op	       2 allocs/op
+BenchmarkMA73Cost/literals/exact-2       	      98	   1177030 ns/op	   1048634 envelopeB	 2366296 B/op	       9 allocs/op
+PASS
+variant=stock run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73Cost/mix/estimate-2         	   12394	     12184 ns/op	    353155 estimatedB	   35140 B/op	       3 allocs/op
+BenchmarkMA73Cost/mix/exact-2            	     220	    623183 ns/op	    353335 envelopeB	 2359626 B/op	      36 allocs/op
+BenchmarkMA73Cost/copy/estimate-2        	   91352	      1550 ns/op	       787.0 estimatedB	       0 B/op	       0 allocs/op
+BenchmarkMA73Cost/copy/exact-2           	    4554	    111571 ns/op	       586.0 envelopeB	    2943 B/op	      22 allocs/op
+BenchmarkMA73Cost/literals/estimate-2    	    4436	     26551 ns/op	   1048634 estimatedB	   35348 B/op	       2 allocs/op
+BenchmarkMA73Cost/literals/exact-2       	     100	   2096419 ns/op	   1048634 envelopeB	 2447286 B/op	      10 allocs/op
+PASS
+variant=oracle run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73Cost/mix/estimate-2         	   10515	     12512 ns/op	    353155 estimatedB	   35396 B/op	       3 allocs/op
+BenchmarkMA73Cost/mix/exact-2            	     868	    131227 ns/op	    353335 envelopeB	  170547 B/op	      15 allocs/op
+BenchmarkMA73Cost/copy/estimate-2        	   89811	      1468 ns/op	       787.0 estimatedB	       0 B/op	       0 allocs/op
+BenchmarkMA73Cost/copy/exact-2           	    5689	     22897 ns/op	       586.0 envelopeB	     693 B/op	      13 allocs/op
+BenchmarkMA73Cost/literals/estimate-2    	   11707	     11528 ns/op	   1048634 estimatedB	   35281 B/op	       2 allocs/op
+BenchmarkMA73Cost/literals/exact-2       	     303	    473203 ns/op	   1048634 envelopeB	 1085263 B/op	       3 allocs/op
+PASS
+variant=stats-varint run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73Cost/mix/estimate-2         	   12535	     10415 ns/op	    353155 estimatedB	   35506 B/op	       2 allocs/op
+BenchmarkMA73Cost/mix/exact-2            	     192	    608740 ns/op	    353335 envelopeB	 2389078 B/op	      37 allocs/op
+BenchmarkMA73Cost/copy/estimate-2        	  150608	       904.2 ns/op	       787.0 estimatedB	       0 B/op	       0 allocs/op
+BenchmarkMA73Cost/copy/exact-2           	    4466	     29592 ns/op	       586.0 envelopeB	    2957 B/op	      22 allocs/op
+BenchmarkMA73Cost/literals/estimate-2    	   14760	      8653 ns/op	   1048634 estimatedB	   35149 B/op	       2 allocs/op
+BenchmarkMA73Cost/literals/exact-2       	      94	   1189536 ns/op	   1048634 envelopeB	 2445704 B/op	      10 allocs/op
+PASS
+variant=bounds run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73Cost/mix/estimate-2         	    7786	     31053 ns/op	    353155 estimatedB	   35143 B/op	       3 allocs/op
+BenchmarkMA73Cost/mix/exact-2            	      19	   8387454 ns/op	    353335 envelopeB	 2533955 B/op	      39 allocs/op
+BenchmarkMA73Cost/copy/estimate-2        	   85687	      1607 ns/op	       787.0 estimatedB	       0 B/op	       0 allocs/op
+BenchmarkMA73Cost/copy/exact-2           	    4077	     29086 ns/op	       586.0 envelopeB	    2499 B/op	      22 allocs/op
+BenchmarkMA73Cost/literals/estimate-2    	   12124	     11527 ns/op	   1048634 estimatedB	   35463 B/op	       2 allocs/op
+BenchmarkMA73Cost/literals/exact-2       	      79	   1534833 ns/op	   1048634 envelopeB	 2454248 B/op	      10 allocs/op
+PASS

@@ -1,0 +1,66 @@
+variant=stock run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73IndexSingle/random/known=false-2         	       9	  12427736 ns/op	 253.12 MB/s	   6291486 inputB/op	         6.000 inputCalls/op	 6431013 B/op	     134 allocs/op
+BenchmarkMA73IndexSingle/random/known=true-2          	      12	   9516373 ns/op	 330.56 MB/s	   3145758 inputB/op	         3.000 inputCalls/op	 5382112 B/op	     130 allocs/op
+BenchmarkMA73IndexSingle/periodic/known=false-2       	      14	   8216803 ns/op	 382.84 MB/s	   6291486 inputB/op	         6.000 inputCalls/op	 3924116 B/op	     107 allocs/op
+BenchmarkMA73IndexSingle/periodic/known=true-2        	      16	   7713692 ns/op	 407.81 MB/s	   3145758 inputB/op	         3.000 inputCalls/op	 2875356 B/op	     104 allocs/op
+BenchmarkMA73IndexSingle/gofmt/known=false-2          	      12	  10675885 ns/op	 294.56 MB/s	   6289486 inputB/op	         6.000 inputCalls/op	 6086744 B/op	     131 allocs/op
+BenchmarkMA73IndexSingle/gofmt/known=true-2           	      13	   9580707 ns/op	 328.24 MB/s	   3144758 inputB/op	         3.000 inputCalls/op	 5038032 B/op	     128 allocs/op
+PASS
+variant=oneworker run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73IndexSingle/random/known=false-2         	      12	  11008536 ns/op	 285.75 MB/s	   3145758 inputB/op	         3.000 inputCalls/op	 2105529 B/op	       3 allocs/op
+BenchmarkMA73IndexSingle/random/known=true-2          	      14	   8552804 ns/op	 367.80 MB/s	   3145758 inputB/op	         3.000 inputCalls/op	 2105517 B/op	       3 allocs/op
+BenchmarkMA73IndexSingle/periodic/known=false-2       	      13	   9071585 ns/op	 346.77 MB/s	   3145758 inputB/op	         3.000 inputCalls/op	 2105518 B/op	       3 allocs/op
+BenchmarkMA73IndexSingle/periodic/known=true-2        	      18	   7276211 ns/op	 432.33 MB/s	   3145758 inputB/op	         3.000 inputCalls/op	 2105514 B/op	       3 allocs/op
+BenchmarkMA73IndexSingle/gofmt/known=false-2          	      12	  10842466 ns/op	 290.04 MB/s	   3144758 inputB/op	         3.000 inputCalls/op	 2105504 B/op	       3 allocs/op
+BenchmarkMA73IndexSingle/gofmt/known=true-2           	      13	  14213344 ns/op	 221.25 MB/s	   3144758 inputB/op	         3.000 inputCalls/op	 2105504 B/op	       3 allocs/op
+PASS
+variant=stock run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73IndexSingle/random/known=false-2         	      10	  11281441 ns/op	 278.84 MB/s	   6291486 inputB/op	         6.000 inputCalls/op	 6431003 B/op	     133 allocs/op
+BenchmarkMA73IndexSingle/random/known=true-2          	      14	  10062314 ns/op	 312.62 MB/s	   3145758 inputB/op	         3.000 inputCalls/op	 5382117 B/op	     130 allocs/op
+BenchmarkMA73IndexSingle/periodic/known=false-2       	      14	   8226394 ns/op	 382.39 MB/s	   6291486 inputB/op	         6.000 inputCalls/op	 3924116 B/op	     107 allocs/op
+BenchmarkMA73IndexSingle/periodic/known=true-2        	      16	   7760772 ns/op	 405.34 MB/s	   3145758 inputB/op	         3.000 inputCalls/op	 2875356 B/op	     104 allocs/op
+BenchmarkMA73IndexSingle/gofmt/known=false-2          	      10	  11079893 ns/op	 283.82 MB/s	   6289486 inputB/op	         6.000 inputCalls/op	 6086822 B/op	     131 allocs/op
+BenchmarkMA73IndexSingle/gofmt/known=true-2           	      12	  11373490 ns/op	 276.50 MB/s	   3144758 inputB/op	         3.000 inputCalls/op	 5038050 B/op	     128 allocs/op
+PASS
+variant=oneworker run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73IndexSingle/random/known=false-2         	      12	   9990554 ns/op	 314.87 MB/s	   3145758 inputB/op	         3.000 inputCalls/op	 2105529 B/op	       3 allocs/op
+BenchmarkMA73IndexSingle/random/known=true-2          	      14	   8409014 ns/op	 374.09 MB/s	   3145758 inputB/op	         3.000 inputCalls/op	 2105517 B/op	       3 allocs/op
+BenchmarkMA73IndexSingle/periodic/known=false-2       	      13	   9223890 ns/op	 341.04 MB/s	   3145758 inputB/op	         3.000 inputCalls/op	 2105528 B/op	       3 allocs/op
+BenchmarkMA73IndexSingle/periodic/known=true-2        	      18	   7057235 ns/op	 445.75 MB/s	   3145758 inputB/op	         3.000 inputCalls/op	 2105514 B/op	       3 allocs/op
+BenchmarkMA73IndexSingle/gofmt/known=false-2          	      13	   9657484 ns/op	 325.63 MB/s	   3144758 inputB/op	         3.000 inputCalls/op	 2105504 B/op	       3 allocs/op
+BenchmarkMA73IndexSingle/gofmt/known=true-2           	      16	   8072496 ns/op	 389.56 MB/s	   3144758 inputB/op	         3.000 inputCalls/op	 2105504 B/op	       3 allocs/op
+PASS
+variant=stock run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73IndexSingle/random/known=false-2         	      12	  10023412 ns/op	 313.84 MB/s	   6291486 inputB/op	         6.000 inputCalls/op	 6430954 B/op	     133 allocs/op
+BenchmarkMA73IndexSingle/random/known=true-2          	      13	   9089806 ns/op	 346.07 MB/s	   3145758 inputB/op	         3.000 inputCalls/op	 5382556 B/op	     130 allocs/op
+BenchmarkMA73IndexSingle/periodic/known=false-2       	       6	  18620581 ns/op	 168.94 MB/s	   6291486 inputB/op	         6.000 inputCalls/op	 3924170 B/op	     107 allocs/op
+BenchmarkMA73IndexSingle/periodic/known=true-2        	      16	   7458462 ns/op	 421.77 MB/s	   3145758 inputB/op	         3.000 inputCalls/op	 2875356 B/op	     104 allocs/op
+BenchmarkMA73IndexSingle/gofmt/known=false-2          	      10	  11472268 ns/op	 274.12 MB/s	   6289486 inputB/op	         6.000 inputCalls/op	 6086800 B/op	     131 allocs/op
+BenchmarkMA73IndexSingle/gofmt/known=true-2           	      12	  10777524 ns/op	 291.79 MB/s	   3144758 inputB/op	         3.000 inputCalls/op	 5038032 B/op	     128 allocs/op
+PASS
+variant=oneworker run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73IndexSingle/random/known=false-2         	      12	   9842926 ns/op	 319.59 MB/s	   3145758 inputB/op	         3.000 inputCalls/op	 2105529 B/op	       3 allocs/op
+BenchmarkMA73IndexSingle/random/known=true-2          	      15	   8134110 ns/op	 386.73 MB/s	   3145758 inputB/op	         3.000 inputCalls/op	 2105517 B/op	       3 allocs/op
+BenchmarkMA73IndexSingle/periodic/known=false-2       	      14	   8674539 ns/op	 362.64 MB/s	   3145758 inputB/op	         3.000 inputCalls/op	 2105517 B/op	       3 allocs/op
+BenchmarkMA73IndexSingle/periodic/known=true-2        	      18	   6841112 ns/op	 459.83 MB/s	   3145758 inputB/op	         3.000 inputCalls/op	 2105824 B/op	       3 allocs/op
+BenchmarkMA73IndexSingle/gofmt/known=false-2          	      13	  10039239 ns/op	 313.24 MB/s	   3144758 inputB/op	         3.000 inputCalls/op	 2105504 B/op	       3 allocs/op
+BenchmarkMA73IndexSingle/gofmt/known=true-2           	      15	   8234420 ns/op	 381.90 MB/s	   3144758 inputB/op	         3.000 inputCalls/op	 2105504 B/op	       3 allocs/op
+PASS
