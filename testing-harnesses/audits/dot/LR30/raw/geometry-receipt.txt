@@ -1,0 +1,51 @@
+7f6d88eaead2f0b9ebf773b12ce3af6751ed528d190aa6ae42e0b1d16f6b91b9  raw/geometry-policy.log
+    geometry_policy_test.go:170: LR30STORE family=lua lane=model status=admitted alloc=1662976 logic=1659672 queries=39 exact=true
+    geometry_policy_test.go:174: LR30STORE family=lua lane=explicit status=admitted alloc=1875968 logic=1872703 queries=39 exact=true
+    geometry_policy_test.go:227: LR30STORE family=lua lane=reach-5 status=admitted alloc=1667072 logic=1664738 queries=39 exact=true
+    geometry_policy_test.go:231: LR30POLICY family=lua lane=reach-5 pct=5 selected=2 cells=13 pilotSamples=5 nominal=6471 budget=7153 allocatedDelta=4096
+    geometry_policy_test.go:227: LR30STORE family=lua lane=pack-5 status=admitted alloc=1667072 logic=1664738 queries=39 exact=true
+    geometry_policy_test.go:231: LR30POLICY family=lua lane=pack-5 pct=5 selected=2 cells=13 pilotSamples=5 nominal=6471 budget=7153 allocatedDelta=4096
+    geometry_policy_test.go:227: LR30STORE family=lua lane=pilot-5 status=admitted alloc=1667072 logic=1664738 queries=39 exact=true
+    geometry_policy_test.go:231: LR30POLICY family=lua lane=pilot-5 pct=5 selected=2 cells=13 pilotSamples=5 nominal=6471 budget=7153 allocatedDelta=4096
+    geometry_policy_test.go:227: LR30STORE family=lua lane=reach-12 status=admitted alloc=1671168 logic=1670324 queries=39 exact=true
+    geometry_policy_test.go:231: LR30POLICY family=lua lane=reach-12 pct=12 selected=2 cells=13 pilotSamples=5 nominal=16769 budget=17169 allocatedDelta=8192
+    geometry_policy_test.go:227: LR30STORE family=lua lane=pack-12 status=admitted alloc=1671168 logic=1670324 queries=39 exact=true
+    geometry_policy_test.go:231: LR30POLICY family=lua lane=pack-12 pct=12 selected=2 cells=13 pilotSamples=5 nominal=16769 budget=17169 allocatedDelta=8192
+    geometry_policy_test.go:227: LR30STORE family=lua lane=pilot-12 status=admitted alloc=1679360 logic=1675281 queries=39 exact=true
+    geometry_policy_test.go:231: LR30POLICY family=lua lane=pilot-12 pct=12 selected=1 cells=13 pilotSamples=5 nominal=16325 budget=17169 allocatedDelta=16384
+    geometry_policy_test.go:170: LR30STORE family=zstd-src-fragment lane=model status=admitted alloc=4665344 logic=4661655 queries=234 exact=true
+    geometry_policy_test.go:174: LR30STORE family=zstd-src-fragment lane=explicit status=admitted alloc=5107712 logic=5103632 queries=234 exact=true
+    geometry_policy_test.go:227: LR30STORE family=zstd-src-fragment lane=reach-5 status=admitted alloc=4673536 logic=4670470 queries=234 exact=true
+    geometry_policy_test.go:231: LR30POLICY family=zstd-src-fragment lane=reach-5 pct=5 selected=10 cells=78 pilotSamples=26 nominal=10743 budget=10849 allocatedDelta=8192
+    geometry_policy_test.go:227: LR30STORE family=zstd-src-fragment lane=pack-5 status=admitted alloc=4673536 logic=4670585 queries=234 exact=true
+    geometry_policy_test.go:231: LR30POLICY family=zstd-src-fragment lane=pack-5 pct=5 selected=12 cells=78 pilotSamples=26 nominal=10832 budget=10849 allocatedDelta=8192
+    geometry_policy_test.go:227: LR30STORE family=zstd-src-fragment lane=pilot-5 status=admitted alloc=4673536 logic=4670752 queries=234 exact=true
+    geometry_policy_test.go:231: LR30POLICY family=zstd-src-fragment lane=pilot-5 pct=5 selected=10 cells=78 pilotSamples=26 nominal=10748 budget=10849 allocatedDelta=8192
+    geometry_policy_test.go:227: LR30STORE family=zstd-src-fragment lane=reach-12 status=admitted alloc=4685824 logic=4682708 queries=234 exact=true
+    geometry_policy_test.go:231: LR30POLICY family=zstd-src-fragment lane=reach-12 pct=12 selected=18 cells=78 pilotSamples=26 nominal=26017 budget=26038 allocatedDelta=20480
+    geometry_policy_test.go:227: LR30STORE family=zstd-src-fragment lane=pack-12 status=admitted alloc=4685824 logic=4682844 queries=234 exact=true
+    geometry_policy_test.go:231: LR30POLICY family=zstd-src-fragment lane=pack-12 pct=12 selected=16 cells=78 pilotSamples=26 nominal=25978 budget=26038 allocatedDelta=20480
+    geometry_policy_test.go:227: LR30STORE family=zstd-src-fragment lane=pilot-12 status=admitted alloc=4685824 logic=4683085 queries=234 exact=true
+    geometry_policy_test.go:231: LR30POLICY family=zstd-src-fragment lane=pilot-12 pct=12 selected=17 cells=78 pilotSamples=26 nominal=26007 budget=26038 allocatedDelta=20480
+    geometry_policy_test.go:170: LR30STORE family=lua-next lane=model status=admitted alloc=1683456 logic=1682141 queries=48 exact=true
+    geometry_policy_test.go:174: LR30STORE family=lua-next lane=explicit status=admitted alloc=1896448 logic=1895956 queries=48 exact=true
+    geometry_policy_test.go:227: LR30STORE family=lua-next lane=reach-5 status=admitted alloc=1687552 logic=1684826 queries=48 exact=true
+    geometry_policy_test.go:231: LR30POLICY family=lua-next lane=reach-5 pct=5 selected=3 cells=16 pilotSamples=6 nominal=4052 budget=7217 allocatedDelta=4096
+    geometry_policy_test.go:227: LR30STORE family=lua-next lane=pack-5 status=admitted alloc=1687552 logic=1684826 queries=48 exact=true
+    geometry_policy_test.go:231: LR30POLICY family=lua-next lane=pack-5 pct=5 selected=3 cells=16 pilotSamples=6 nominal=4052 budget=7217 allocatedDelta=4096
+    geometry_policy_test.go:227: LR30STORE family=lua-next lane=pilot-5 status=admitted alloc=1687552 logic=1686784 queries=48 exact=true
+    geometry_policy_test.go:231: LR30POLICY family=lua-next lane=pilot-5 pct=5 selected=3 cells=16 pilotSamples=6 nominal=6057 budget=7217 allocatedDelta=4096
+    geometry_policy_test.go:227: LR30STORE family=lua-next lane=reach-12 status=admitted alloc=1699840 logic=1698143 queries=48 exact=true
+    geometry_policy_test.go:231: LR30POLICY family=lua-next lane=reach-12 pct=12 selected=3 cells=16 pilotSamples=6 nominal=17257 budget=17322 allocatedDelta=16384
+    geometry_policy_test.go:227: LR30STORE family=lua-next lane=pack-12 status=admitted alloc=1699840 logic=1697185 queries=48 exact=true
+    geometry_policy_test.go:231: LR30POLICY family=lua-next lane=pack-12 pct=12 selected=4 cells=16 pilotSamples=6 nominal=17067 budget=17322 allocatedDelta=16384
+    geometry_policy_test.go:227: LR30STORE family=lua-next lane=pilot-12 status=admitted alloc=1699840 logic=1698143 queries=48 exact=true
+    geometry_policy_test.go:231: LR30POLICY family=lua-next lane=pilot-12 pct=12 selected=3 cells=16 pilotSamples=6 nominal=17257 budget=17322 allocatedDelta=16384
+    geometry_policy_test.go:170: LR30STORE family=nginx lane=model status=admitted alloc=8863744 logic=8861623 queries=339 exact=true
+    geometry_policy_test.go:174: LR30STORE family=nginx lane=explicit status=refused alloc=0 logic=0 error=representation: unsupported version or kind: explicit zstd side data exceeds the projection budget
+    geometry_policy_test.go:227: LR30STORE family=nginx lane=reach-5 status=admitted alloc=8884224 logic=8880800 queries=339 exact=true
+    geometry_policy_test.go:231: LR30POLICY family=nginx lane=reach-5 pct=5 selected=8 cells=113 pilotSamples=0 nominal=21175 budget=21302 allocatedDelta=20480
+    geometry_policy_test.go:227: LR30STORE family=nginx lane=reach-12 status=admitted alloc=8908800 logic=8907081 queries=339 exact=true
+    geometry_policy_test.go:231: LR30POLICY family=nginx lane=reach-12 pct=12 selected=15 cells=113 pilotSamples=0 nominal=50938 budget=51126 allocatedDelta=45056
+PASS
+ok  	zeros3	66.098s
