@@ -38,7 +38,7 @@ def pack(name,p,seq,window,path=None):
  obj='\n'.join(oid+(' '+path if path is not None else '') for oid in seq)+'\n'
  f=out/(name+'.pack'); idx=out/(name+'.idx')
  with f.open('wb') as h:
-  git(p,'pack-objects','--stdout','--threads=1','--depth=32','--window='+str(window),'--compression=6','--delta-base-offset',stdin=obj.encode(),stdout=h)
+  git(p,'pack-objects','--stdout','--threads=1','--depth=32','--window='+str(window),'--compression=6','--no-reuse-delta','--no-reuse-object','--delta-base-offset',stdin=obj.encode(),stdout=h)
  git(p,'index-pack','--strict','-o',str(idx),str(f))
  v=git(p,'verify-pack','-v',str(idx)).decode()
  (out/(name+'.verify')).write_text(v)

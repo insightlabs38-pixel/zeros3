@@ -1,0 +1,29 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -77653,7 +77653,7 @@
+ 		return e, repGTcorrupt("entry type %d", e.Kind)
+ 	}
+ 	e.ZOff = off + i
+-	zr.reset(p.src, e.ZOff, body, crc32.ChecksumIEEE(d[:i]))
++	zr.resetPack(p.src, e.ZOff, body, crc32.ChecksumIEEE(d[:i]))
+ 	zl, err := repGTinflateZlibFrom(zr, e.Size, io.Discard)
+ 	if err != nil {
+ 		return e, err
+@@ -77695,6 +77695,17 @@
+ }
+ 
+ // Port source: zeros3-z3/gitz3/pack.go
++func (z *repGTzreader) resetPack(r *io.SectionReader, off, end int64, crc uint32) {
++	// Bytes already fetched from this pack body are valid on the same
++	// forward parse, but the next entry needs its own header CRC.
++	if z.r == r && z.end == end && off >= z.pos() && off <= z.next {
++		z.i = z.n - int(z.next-off)
++		z.h, z.crc = z.i, crc
++		return
++	}
++	z.reset(r, off, end, crc)
++}
++
+ func (z *repGTzreader) sync() {
+ 	z.crc = crc32.Update(z.crc, crc32.IEEETable, z.buf[z.h:z.i])
+ 	z.h = z.i
