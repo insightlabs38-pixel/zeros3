@@ -1,0 +1,71 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -100416,10 +100416,11 @@
+ var errDeflateTranslate = fmt.Errorf("%w: invalid DEFLATE translation", errRepCorrupt)
+ 
+ type deflateTranslatePlan struct {
+-	index      translateIndex
+-	baseOffset int
+-	corrected  bool
+-	mode       byte
++	declaredSizes map[[32]byte]int64 // validated for this immutable rep identity
++	index         translateIndex
++	baseOffset    int
++	corrected     bool
++	mode          byte
+ }
+ 
+ func translateHeader(m repIRBlockMeta) (repDFBlock, error) {
+@@ -101713,28 +101714,40 @@
+ 	if c.env.Cache != nil {
+ 		p, _ = c.env.Cache.getDerived(c.ID).(*deflateTranslatePlan)
+ 	}
+-	if p == nil {
++	fresh := p == nil
++	if fresh {
+ 		var err error
+ 		p, err = parseDeflateTranslate(c.Rep.Recipe)
+ 		if err != nil {
+ 			return err
+ 		}
+-		if c.env.Cache != nil {
+-			c.env.Cache.putDerived(c.ID, p, int64(1024*len(p.index.Frames)+512*len(p.index.SourceTables)+len(c.Rep.Recipe)))
+-		}
+ 	}
+ 	if int64(p.index.Size) != c.Rep.Size {
+ 		return errDeflateTranslate
+ 	}
+-	sizes := make(map[[32]byte]int64, len(c.Rep.Members))
+-	for _, m := range c.Rep.Members {
+-		if m.Role != repStored || m.Size < 1 || m.Size > repDirectMax {
+-			return errDeflateTranslate
+-		}
+-		if prior, ok := sizes[m.SHA]; ok && prior != m.Size {
+-			return errDeflateTranslate
++	sizes := p.declaredSizes
++	if sizes == nil {
++		sizes = make(map[[32]byte]int64, len(c.Rep.Members))
++		for _, m := range c.Rep.Members {
++			if m.Role != repStored || m.Size < 1 || m.Size > repDirectMax {
++				return errDeflateTranslate
++			}
++			if prior, ok := sizes[m.SHA]; ok && prior != m.Size {
++				return errDeflateTranslate
++			}
++			sizes[m.SHA] = m.Size
+ 		}
+-		sizes[m.SHA] = m.Size
++	}
++	if fresh && c.env.Cache != nil {
++		price := int64(1024*len(p.index.Frames) + 512*len(p.index.SourceTables) + len(c.Rep.Recipe))
++		withMap := price + int64(96*len(c.Rep.Members))
++		if withMap <= c.env.Cache.max/4 {
++			p.declaredSizes = sizes
++			price = withMap
++		}
++		// A larger verified binding must not block caching the smaller
++		// parsed plan under the previous admission limit.
++		c.env.Cache.putDerived(c.ID, p, price)
+ 	}
+ 	out, _, err := p.readContext(c.env.replayCtx, int(off), int(n), len(c.Rep.Recipe), func(id [32]byte) ([]byte, error) {
+ 		size, ok := sizes[id]

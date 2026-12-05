@@ -1,0 +1,16 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71Native/many/128-2     	    1088	    501456 ns/op	   0.26 MB/s	       281.0 bodyB/op	         0 planFrames	         3.000 srcCalls/op	  197408 B/op	      20 allocs/op
+BenchmarkMA71Native/many/4096-2    	    1022	    240151 ns/op	  17.06 MB/s	      4212 bodyB/op	         0 planFrames	        45.00 srcCalls/op	  208096 B/op	     146 allocs/op
+BenchmarkMA71Native/many/whole-2   	      87	   2416669 ns/op	 117.87 MB/s	    287513 bodyB/op	         0 planFrames	      3072 srcCalls/op	  975040 B/op	    9227 allocs/op
+BenchmarkMA71Native/exact/128-2    	    1398	    169655 ns/op	   0.75 MB/s	     32777 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   73152 B/op	      45 allocs/op
+BenchmarkMA71Native/exact/4096-2   	     813	    288326 ns/op	  14.21 MB/s	     32791 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	  106424 B/op	      85 allocs/op
+BenchmarkMA71Native/exact/whole-2  	      24	   8403327 ns/op	  34.13 MB/s	    287808 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2511432 B/op	    2609 allocs/op
+BenchmarkMA71Native/relative/128-2 	    1510	    153054 ns/op	   0.84 MB/s	     32791 bodyB/op	        64.00 planFrames	         2.000 srcCalls/op	   73160 B/op	      45 allocs/op
+BenchmarkMA71Native/relative/4096-2         	     952	    247713 ns/op	  16.54 MB/s	     32831 bodyB/op	        64.00 planFrames	         4.000 srcCalls/op	  106472 B/op	      85 allocs/op
+BenchmarkMA71Native/relative/whole-2        	      25	  11710159 ns/op	  24.50 MB/s	    289210 bodyB/op	        64.00 planFrames	       139.0 srcCalls/op	 2505368 B/op	    2609 allocs/op
+BenchmarkMA71Native/gofmt/128-2             	     418	    509238 ns/op	   0.25 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  186232 B/op	      93 allocs/op
+BenchmarkMA71Native/gofmt/4096-2            	     447	    497770 ns/op	   8.23 MB/s	     65560 bodyB/op	        64.00 planFrames	         5.000 srcCalls/op	  190200 B/op	      93 allocs/op
+BenchmarkMA71Native/gofmt/whole-2           	      15	  14251392 ns/op	  36.00 MB/s	    513988 bodyB/op	        64.00 planFrames	       144.0 srcCalls/op	 4331072 B/op	    2754 allocs/op
+PASS

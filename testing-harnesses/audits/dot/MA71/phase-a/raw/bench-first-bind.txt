@@ -1,0 +1,7 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA71Native/many/128-2     	   13230	     15844 ns/op	   8.08 MB/s	       281.0 bodyB/op	         0 planFrames	         3.000 srcCalls/op	     640 B/op	      11 allocs/op
+BenchmarkMA71Native/many/4096-2    	    4498	     48777 ns/op	  83.97 MB/s	      4212 bodyB/op	         0 planFrames	        45.00 srcCalls/op	   11328 B/op	     137 allocs/op
+BenchmarkMA71Native/many/whole-2   	      92	   2645797 ns/op	 107.67 MB/s	    287513 bodyB/op	         0 planFrames	      3072 srcCalls/op	  778273 B/op	    9218 allocs/op
+PASS
