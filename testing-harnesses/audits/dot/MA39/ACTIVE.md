@@ -1,5 +1,5 @@
-# MA39 active
+# MA39 closed
 
-- Primary DF38 source region 70357–72405 read and initial phenomena documented.
-- All four independent candidates match the stock receipts byte-for-byte on the confirmed native synthetic/real-corpus preflight: 2 archived families, 4 gzip configuration cases with one/three workers and verified seek offsets, exact Zstd replay, and 196 overlap oracle cases on each build. These are codec/replay checks, not a completed signed HTTP proof.
-- Scoring: five alternating benchmark pairs on each isolated change. Full signed/race/standalone qualification is defined in the integration scripts. The standalone composed diff is for qualification, not a selection verdict. Resume from the last missing benchmark pair or integration gate, not stock preflight.
+Closed implementation scope 70357–72405 on DF38. All four isolated candidates have paired, exact-byte notes; the composition passed new targeted race checks, focused existing reach/checkpoint tests, signed native gzip and Zstd, and standalone. The natural optimizer rejected the held-out Zstd pair on savings, so a labelled forced-economics scratch lane provided the signed Zstd native identity checks.
+
+Supplementary old wide-range race sweep and fixed-iteration CPU confirmation were still executing when this scoped work closed. They are not part of the qualified claims above. Do not repeat already verified baseline, probes or signed checks if recovering a session.

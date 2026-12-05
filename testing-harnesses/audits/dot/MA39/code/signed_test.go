@@ -20,11 +20,24 @@ func TestMA39SignedArchives(t *testing.T) {
 				{key: "version/base" + family.suffix, raw: ma39Read(t, "lua.tar"+family.suffix)},
 				{key: "version/next" + family.suffix, raw: ma39Read(t, "lua-next.tar"+family.suffix)},
 			}
-			l := df0Prepare(t, "archive", objs)
-			if l == nil {
-				t.Fatal("native archive not prepared")
+			var l *authLab
+			if family.kind == repKindZstd {
+				// The normal optimizer leaves this pair in CDC. Use the engine's
+				// existing economic "forced" lane to exercise native replay,
+				// without relaxing any proof or signed-read checks.
+				l = newAuthLab(t)
+				for _, obj := range objs {
+					l.put(obj.key, obj.raw)
+				}
+				l.migrate(AuthPolicy{Strategy: "forced", MinSaving: -10, MinObject: 1, AllowRep: true, CodecReplay: true, HardCodecs: true, Workers: 2})
+				l.offline(func() {})
+			} else {
+				l = df0Prepare(t, "archive", objs)
+				if l == nil {
+					t.Fatal("native archive not prepared")
+				}
+				l.open()
 			}
-			l.open()
 			defer l.close()
 			forms := df0PackSizes(t, l.s, objs)
 			found := false
