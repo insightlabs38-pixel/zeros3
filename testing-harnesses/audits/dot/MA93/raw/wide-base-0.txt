@@ -1,0 +1,9 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA93/arrow-256w-256rg-1idx-snappy.parquet/parse         	      45	   2227390 ns/op	 3294224 B/op	    9243 allocs/op
+BenchmarkMA93/arrow-256w-256rg-1idx-snappy.parquet/marshal       	     324	    275407 ns/op	 1186560 B/op	      28 allocs/op
+BenchmarkMA93/arrow-256w-256rg-1idx-snappy.parquet/range4k       	      19	   4737884 ns/op	 7111753 B/op	   20863 allocs/op
+BenchmarkMA93/arrow-256w-256rg-1idx-snappy.parquet/range-tail    	      25	   4476283 ns/op	 7348216 B/op	   18500 allocs/op
+BenchmarkMA93/arrow-256w-256rg-1idx-snappy.parquet/expand        	      26	   4650570 ns/op	 7051513 B/op	   20539 allocs/op
+PASS

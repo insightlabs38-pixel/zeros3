@@ -1,0 +1,24 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA93/dict-2.0-SNAPPY.parquet/parse         	     396	    165379 ns/op	  180216 B/op	     130 allocs/op
+BenchmarkMA93/dict-2.0-SNAPPY.parquet/marshal       	     746	     78625 ns/op	  113640 B/op	      45 allocs/op
+BenchmarkMA93/dict-2.0-SNAPPY.parquet/range4k       	      15	   3791391 ns/op	 4930580 B/op	     188 allocs/op
+BenchmarkMA93/dict-2.0-SNAPPY.parquet/range-tail    	      37	   1512003 ns/op	 2197675 B/op	    3220 allocs/op
+BenchmarkMA93/dict-2.0-SNAPPY.parquet/expand        	     224	    248101 ns/op	  299024 B/op	     243 allocs/op
+BenchmarkMA93/bss-2.0-LZ4.parquet/parse             	    1426	     50751 ns/op	   57600 B/op	     167 allocs/op
+BenchmarkMA93/bss-2.0-LZ4.parquet/marshal           	    5432	     14884 ns/op	   50688 B/op	      17 allocs/op
+BenchmarkMA93/bss-2.0-LZ4.parquet/range4k           	      80	    702169 ns/op	 1017076 B/op	     255 allocs/op
+BenchmarkMA93/bss-2.0-LZ4.parquet/range-tail        	     966	     91597 ns/op	   87912 B/op	     275 allocs/op
+BenchmarkMA93/bss-2.0-LZ4.parquet/expand            	     693	     96978 ns/op	   90216 B/op	     252 allocs/op
+BenchmarkMA93/arrow-32x4097-64page-snappy.parquet/parse         	     150	    411654 ns/op	  451984 B/op	    1266 allocs/op
+BenchmarkMA93/arrow-32x4097-64page-snappy.parquet/marshal       	    1262	     58277 ns/op	  211712 B/op	      22 allocs/op
+BenchmarkMA93/arrow-32x4097-64page-snappy.parquet/range4k       	     129	    473846 ns/op	  540760 B/op	    1421 allocs/op
+BenchmarkMA93/arrow-32x4097-64page-snappy.parquet/range-tail    	     170	    345406 ns/op	  504400 B/op	    1273 allocs/op
+BenchmarkMA93/arrow-32x4097-64page-snappy.parquet/expand        	     156	    382202 ns/op	  535192 B/op	    1527 allocs/op
+BenchmarkMA93/pa_brotli_q6.parquet/parse                        	    3886	     25106 ns/op	   22080 B/op	      89 allocs/op
+BenchmarkMA93/pa_brotli_q6.parquet/marshal                      	   15537	      3611 ns/op	   17664 B/op	      13 allocs/op
+BenchmarkMA93/pa_brotli_q6.parquet/range4k                      	      32	   1808773 ns/op	 1122215 B/op	    3019 allocs/op
+BenchmarkMA93/pa_brotli_q6.parquet/range-tail                   	     243	    249671 ns/op	  231746 B/op	    1272 allocs/op
+BenchmarkMA93/pa_brotli_q6.parquet/expand                       	    2252	     29594 ns/op	   33144 B/op	     158 allocs/op
+PASS

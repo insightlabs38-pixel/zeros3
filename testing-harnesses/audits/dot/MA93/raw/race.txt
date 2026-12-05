@@ -1,0 +1,30 @@
+=== RUN   TestMA93RoleSizeLimits
+--- PASS: TestMA93RoleSizeLimits (0.88s)
+=== RUN   TestMA93Ownership
+--- PASS: TestMA93Ownership (1.36s)
+=== RUN   TestMA93ParallelRead
+--- PASS: TestMA93ParallelRead (3.56s)
+=== RUN   TestMA93NativeSigned
+    signed_test.go:51: root bss-1.0-NONE.parquet id=94237797f2417e407cdef16065082388330800d12432bb1eee7a883b1cb5069e recipe=cc21e8fa31280c2fe643e0610f2db36e7b76deb1673e936a6dfe0574574c4f10 members=30
+    signed_test.go:51: root dict-2.0-SNAPPY.parquet id=b1f77859dd4d715189e8055c599a121d1ebe81856fa2b6196485499344dad4e2 recipe=ca09b50a98856ca450be48a76e17f0f33916d1860573cd9804393116a1800478 members=26
+    signed_test.go:51: root rle-2.0-SNAPPY.parquet id=6c972e2fabf7295aaa01f0d5ed36b362df591eaf76026fb618f4a7ee5eb66753 recipe=a63fc22affd93b938eaf673053bd0d48a9311d9d878f8a59a4f30fbdefdd5dea members=28
+    signed_test.go:51: root alp_extended.zstd.parquet id=0eb819605b2fab2e6820387772bfb56530e987397461277afa915771fda86db0 recipe=5fa37de5ea797fe7d50ed1b4f574cb2ac01668a82430ffe718a70d9ee9b1f717 members=43
+    signed_test.go:86: signed bss-1.0-NONE.parquet 0-6329463 hash=f61e6295dd197917b9bdadd39d42817f16a7b685db75c9e0864ac629f4f5f64a
+    signed_test.go:86: signed bss-1.0-NONE.parquet 0-4096 hash=773826f7c7989c15fe09c2ba728c1e43f5790599992dee6ca3d1f7b6fc99d44d
+    signed_test.go:86: signed bss-1.0-NONE.parquet 3164731-3168827 hash=cc58821b9dfe80d217acd4d593a707aa45602e580f14a5d384681a1c9f8026fe
+    signed_test.go:86: signed bss-1.0-NONE.parquet 6329431-6329463 hash=d4998bdc9188ba34dd63ba2084752925bdf17859ec0abb35a7f2af1c768d83f5
+    signed_test.go:86: signed dict-2.0-SNAPPY.parquet 0-873650 hash=9646d3a874fc659df9c8d46162b131e5c73560279d5358b7360862edc4024794
+    signed_test.go:86: signed dict-2.0-SNAPPY.parquet 0-4096 hash=6f4e69cbd5d5c5b26982e69a97942a0c88f6a69ab5600b8338a7cc852c6c360d
+    signed_test.go:86: signed dict-2.0-SNAPPY.parquet 436825-440921 hash=ac0656abd881907eff36b07ced612fd8dadd67dafa5477dacdee32d075c57a62
+    signed_test.go:86: signed dict-2.0-SNAPPY.parquet 873618-873650 hash=d27504b6defa8c1ead362587506f70d3c024935bc76f335a848e6571c99f8950
+    signed_test.go:86: signed rle-2.0-SNAPPY.parquet 0-1041775 hash=ca7463b46f38d82a63cd4f5d9d3957c4fd87dbd1b019015a4cebc0699b9b2336
+    signed_test.go:86: signed rle-2.0-SNAPPY.parquet 0-4096 hash=53dfba89d3b190c8942ee217d11ba132fa08ce8538dcd28b54129a347f73e142
+    signed_test.go:86: signed rle-2.0-SNAPPY.parquet 520887-524983 hash=3add7383558cd1b83de374d555e5c2d9d536e16e8af91061a6d49fb984919a76
+    signed_test.go:86: signed rle-2.0-SNAPPY.parquet 1041743-1041775 hash=e3adf5b673e07adb0f6d3ad2ace1f880add2eb051c8a2af7544a90f192f2e37f
+    signed_test.go:86: signed alp_extended.zstd.parquet 0-218992 hash=b14ebd02c6584a451a9d1ca2d09504156254a7fb7316d0abb0efce38590bedb0
+    signed_test.go:86: signed alp_extended.zstd.parquet 0-4096 hash=d1cfef06e3a228f9d5c4261dec48ea4c8e75c2245fcbe9de502396973781d63c
+    signed_test.go:86: signed alp_extended.zstd.parquet 109496-113592 hash=df6bb5627eece721b9cd9295d71591e5c7ac50ed305d40375d25fa861278ebf3
+    signed_test.go:86: signed alp_extended.zstd.parquet 218960-218992 hash=4303a7010af4ccc2162beb97eb68c53a7fecf2e6fead2c77d046f60271b8f03f
+--- PASS: TestMA93NativeSigned (7.14s)
+PASS
+ok  	command-line-arguments	13.975s

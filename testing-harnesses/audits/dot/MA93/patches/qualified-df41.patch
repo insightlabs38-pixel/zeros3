@@ -1,0 +1,326 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -127022,6 +127022,10 @@
+ 	if err != nil {
+ 		return err
+ 	}
++	return repPQcomponents(rec, get, emit)
++}
++
++func repPQcomponents(rec *repPQRecipe, get repPQGetter, emit func(repPQID)) error {
+ 	for ci := range rec.Cols {
+ 		for _, st := range []*repPQstreamRef{&rec.Cols[ci].V, &rec.Cols[ci].L} {
+ 			for _, nr := range st.nodes {
+@@ -128239,9 +128243,14 @@
+ // ParsePageHeader parses one PageHeader from b (which may extend past it) and returns
+ // the page and the header length. ErrShort-wrapping errors mean b ended inside it.
+ func repPQParsePageHeader(b []byte, lim repPQLimits) (*repPQPage, error) {
+-	lim = lim.norm()
++	return repPQparsePageHeaderInto(b, lim.norm(), new(repPQPage))
++}
++
++// repPQparsePageHeaderInto writes into fresh caller-owned storage. The scanner
++// retains the same independently owned public result as before.
++func repPQparsePageHeaderInto(b []byte, lim repPQLimits, p *repPQPage) (*repPQPage, error) {
+ 	r := repTCNewReader(b, lim.Thrift)
+-	p := &repPQPage{IsComp: true}
++	*p = repPQPage{IsComp: true}
+ 	var have [4]bool // type, uncompressed, compressed, one of the page-type structs
+ 	err := r.Struct(func(id int16, t repTCType) error {
+ 		var err error
+@@ -129020,12 +129029,12 @@
+ 		b = binary.AppendUvarint(b, h)
+ 	}
+ 	b = binary.AppendUvarint(b, uint64(len(pad)))
+-	var w repPQbitWriter
++	w := repPQbitWriter{out: slices.Grow(b, (len(pad)*bw+7)/8)}
+ 	for _, v := range pad {
+ 		w.put(v, bw)
+ 	}
+ 	w.flush()
+-	return append(b, w.out...)
++	return w.out
+ }
+ 
+ // Port source: zeros3-z3/parquetz3/recipe.go
+@@ -129064,7 +129073,15 @@
+ 			ver = repPQrecipeVersionStream
+ 		}
+ 	}
+-	b := []byte{ver}
++	// Inline frames and page headers dominate many heads. A lower bound from
++	// this familiar structure avoids repeated copies without a full dry-run.
++	capHint := 16 + 32*len(r.Digests) + 3*len(r.Cols) + 2*len(r.Segs)
++	for i := range r.Segs {
++		s := &r.Segs[i]
++		capHint += len(s.Frame) + len(s.Hdr) + len(s.Lay.Delta)
++	}
++	b := make([]byte, 1, capHint)
++	b[0] = ver
+ 	b = binary.AppendUvarint(b, uint64(r.Size))
+ 	b = binary.AppendUvarint(b, uint64(len(r.Digests)))
+ 	b = binary.AppendUvarint(b, uint64(len(r.Cols)))
+@@ -129235,8 +129252,11 @@
+ 		return
+ 	}
+ 	p := r.take((np*uint64(bw) + 7) / 8)
+-	for i := uint64(0); i < np && r.err == nil; i++ {
+-		pad = append(pad, repPQunpack(p, int(i), bw))
++	if np != 0 && r.err == nil {
++		pad = make([]uint32, int(np))
++		for i := range pad {
++			pad[i] = repPQunpack(p, i, bw)
++		}
+ 	}
+ 	return
+ }
+@@ -129246,6 +129266,12 @@
+ // count is bounded, every member index and page header is checked, and the segment
+ // lengths must add up to the declared size.
+ func repPQParseRecipe(b []byte, lim repPQLimits) (*repPQRecipe, error) {
++	return repPQparseRecipeParts(b, nil, false, lim)
++}
++
++// repPQparseRecipeParts also accepts the authenticated split-recipe form: the wrapper
++// checks every member role, and each digest is copied from its original member entry.
++func repPQparseRecipeParts(b []byte, members []repMember, split bool, lim repPQLimits) (*repPQRecipe, error) {
+ 	lim = lim.norm()
+ 	r := &repPQrrd{b: b}
+ 	ver := r.byte()
+@@ -129259,16 +129285,28 @@
+ 	if r.err != nil {
+ 		return nil, r.err
+ 	}
+-	if ndig*32 > uint64(len(b)) {
+-		return nil, repPQrecipeErr("%d members do not fit", ndig)
++	var packedDigests []byte
++	if split {
++		if ndig != uint64(len(members)) {
++			return nil, repPQrecipeErr("%d members declared, %d supplied", ndig, len(members))
++		}
++	} else {
++		if ndig*32 > uint64(len(b)-r.pos) {
++			return nil, repPQrecipeErr("%d members do not fit after the header", ndig)
++		}
++		headEnd := len(b) - int(ndig)*32
++		r.b, packedDigests = b[:headEnd], b[headEnd:]
++	}
++	if ncols > uint64(len(r.b)-r.pos)/3 {
++		return nil, repPQrecipeErr("%d columns do not fit", ncols)
+ 	}
+ 	node := func(has bool, total *uint64) []repPQnodeMember {
+ 		if !has {
+ 			return nil
+ 		}
+ 		n := r.uv(1 << 22)
+-		if n > uint64(len(b)-r.pos) {
+-			r.fail("%d stream nodes in %d bytes", n, len(b)-r.pos)
++		if n > uint64(len(r.b)-r.pos)/2 {
++			r.fail("%d stream nodes in %d bytes", n, len(r.b)-r.pos)
+ 			return nil
+ 		}
+ 		out := make([]repPQnodeMember, 0, n)
+@@ -129287,7 +129325,15 @@
+ 		}
+ 		return out
+ 	}
+-	var vtot, ltot []uint64
++	// Size once after checking the minimum bytes for each column in the head.
++	type colState struct {
++		vtot, ltot, vpos, lpos uint64
++		lastDict               int
++	}
++	states := make([]colState, ncols)
++	if ncols != 0 {
++		out.Cols = make([]repPQColRec, 0, ncols)
++	}
+ 	for i := uint64(0); i < ncols && r.err == nil; i++ {
+ 		var c repPQColRec
+ 		c.Phys = int(r.byte())
+@@ -129297,23 +129343,21 @@
+ 		if r.err == nil && (c.Phys > repPQTFixedLen || c.MaxDef > 8 || c.HasL && c.MaxDef == 0 || c.Phys == repPQTFixedLen && c.TypeLen == 0) {
+ 			r.fail("column %d: type %d, max definition level %d", i, c.Phys, c.MaxDef)
+ 		}
+-		var vt, lt uint64
+-		c.Vm = node(c.HasV, &vt)
+-		c.Lm = node(c.HasL, &lt)
+-		vtot, ltot = append(vtot, vt), append(ltot, lt)
++		st := &states[i]
++		st.lastDict = -1
++		c.Vm = node(c.HasV, &st.vtot)
++		c.Lm = node(c.HasL, &st.ltot)
+ 		out.Cols = append(out.Cols, c)
+ 	}
+ 	nsegs := r.uv(1 << 24)
+-	if nsegs > uint64(len(b)) {
+-		r.fail("%d segments in %d bytes", nsegs, len(b))
++	if nsegs > uint64(len(r.b)-r.pos)/2 {
++		r.fail("%d segments in %d bytes", nsegs, len(r.b)-r.pos)
+ 	}
+-	out.Segs = make([]repPQSeg, 0, min(nsegs, 1<<16))
+-	vpos := make([]uint64, len(out.Cols))
+-	lpos := make([]uint64, len(out.Cols))
+-	lastDict := make([]int, len(out.Cols))
+-	for i := range lastDict {
+-		lastDict[i] = -1
++	if r.err != nil {
++		return nil, r.err
+ 	}
++	out.Segs = make([]repPQSeg, 0, min(nsegs, 1<<16))
++	var pageSlab []repPQPage
+ 	var off int64
+ 	pages := 0
+ 	for i := uint64(0); i < nsegs && r.err == nil; i++ {
+@@ -129338,7 +129382,11 @@
+ 			if r.err != nil {
+ 				break
+ 			}
+-			pg, err := repPQParsePageHeader(s.Hdr, lim)
++			if len(pageSlab) == 0 {
++				pageSlab = make([]repPQPage, min(nsegs-i, 128))
++			}
++			pg, err := repPQparsePageHeaderInto(s.Hdr, lim, &pageSlab[0])
++			pageSlab = pageSlab[1:]
+ 			if err != nil || pg.HdrLen != len(s.Hdr) {
+ 				r.fail("segment %d: page header (%v)", i, err)
+ 				break
+@@ -129363,7 +129411,7 @@
+ 			if repPQcompNeedsMember(s.Comp) {
+ 				s.CompMember = int(r.uv(ndig))
+ 			}
+-			col := &out.Cols[s.Col]
++			col, st := &out.Cols[s.Col], &states[s.Col]
+ 			if s.Kind == repPQSegDict {
+ 				if pg.Type != repPQPageDict {
+ 					r.fail("segment %d: a dictionary segment with page type %d", i, pg.Type)
+@@ -129374,8 +129422,8 @@
+ 				if !col.HasV {
+ 					r.fail("segment %d: dictionary of a column without values", i)
+ 				}
+-				s.VPos = vpos[s.Col]
+-				lastDict[s.Col] = int(i)
++				s.VPos = st.vpos
++				st.lastDict = int(i)
+ 				break
+ 			}
+ 			if pg.Type != repPQPageData && pg.Type != repPQPageDataV2 || !col.HasV {
+@@ -129412,10 +129460,10 @@
+ 				}
+ 				s.Lay.ValHdrs, s.Lay.ValPad = r.explicit(s.Lay.ValBW, 1<<22)
+ 			}
+-			s.VPos, s.LPos, s.DictSeg = vpos[s.Col], lpos[s.Col], lastDict[s.Col]
+-			vpos[s.Col] += uint64(s.Present)
++			s.VPos, s.LPos, s.DictSeg = st.vpos, st.lpos, st.lastDict
++			st.vpos += uint64(s.Present)
+ 			if col.MaxDef > 0 {
+-				lpos[s.Col] += n
++				st.lpos += n
+ 			}
+ 		default:
+ 			r.fail("segment %d: kind %d", i, s.Kind)
+@@ -129437,21 +129485,25 @@
+ 		return nil, repPQrecipeErr("segments add up to %d bytes, the recipe declares %d", off, out.Size)
+ 	}
+ 	for i := range out.Cols {
+-		if out.Cols[i].HasV && vpos[i] != vtot[i] {
+-			return nil, repPQrecipeErr("column %d: pages consume %d values, the stream holds %d", i, vpos[i], vtot[i])
++		st := &states[i]
++		if out.Cols[i].HasV && st.vpos != st.vtot {
++			return nil, repPQrecipeErr("column %d: pages consume %d values, the stream holds %d", i, st.vpos, st.vtot)
+ 		}
+-		if out.Cols[i].HasL && lpos[i] != ltot[i] {
+-			return nil, repPQrecipeErr("column %d: pages consume %d levels, the stream holds %d", i, lpos[i], ltot[i])
++		if out.Cols[i].HasL && st.lpos != st.ltot {
++			return nil, repPQrecipeErr("column %d: pages consume %d levels, the stream holds %d", i, st.lpos, st.ltot)
+ 		}
+-		out.Cols[i].V.total, out.Cols[i].L.total = vtot[i], ltot[i]
++		out.Cols[i].V.total, out.Cols[i].L.total = st.vtot, st.ltot
+ 	}
+-	rest := b[r.pos:]
+-	if uint64(len(rest)) != 32*ndig {
+-		return nil, repPQrecipeErr("%d bytes after the head, %d members declared", len(rest), ndig)
++	if r.pos != len(r.b) {
++		return nil, repPQrecipeErr("%d bytes after the head, %d members declared", len(r.b)-r.pos, ndig)
+ 	}
+ 	out.Digests = make([]repPQID, ndig)
+ 	for i := range out.Digests {
+-		copy(out.Digests[i][:], rest[32*i:])
++		if split {
++			out.Digests[i] = members[i].SHA
++		} else {
++			copy(out.Digests[i][:], packedDigests[32*i:])
++		}
+ 	}
+ 	check := func(m int, what string) error {
+ 		if m < 0 || m >= len(out.Digests) {
+@@ -129485,8 +129537,11 @@
+ 			m  []repPQnodeMember
+ 			to *repPQstreamRef
+ 		}{{c.Vm, &c.V}, {c.Lm, &c.L}} {
+-			for _, n := range st.m {
+-				st.to.nodes = append(st.to.nodes, repPQnodeRef{out.Digests[n.member], n.items})
++			if len(st.m) != 0 {
++				st.to.nodes = make([]repPQnodeRef, len(st.m))
++				for i, n := range st.m {
++					st.to.nodes[i] = repPQnodeRef{out.Digests[n.member], n.items}
++				}
+ 			}
+ 		}
+ 	}
+@@ -131294,25 +131349,23 @@
+ type repSCparquetDecoder struct{}
+ 
+ // Port source: zeros3-z3/repz3/kinds/parquet.go
+-func repSCparquetRecipe(c *repCall) ([]byte, error) {
++func repSCparquetRecipe(c *repCall) (*repPQRecipe, error) {
+ 	if len(c.Rep.Members) > 1<<18 || len(c.Rep.Recipe) > 16<<20 {
+ 		return nil, errRepLimit
+ 	}
+-	rec := append([]byte(nil), c.Rep.Recipe...)
+ 	for i := range c.Rep.Members {
+ 		if c.Rep.Members[i].Role != repStored {
+ 			return nil, fmt.Errorf("%w: Parquet member %d is not a stored component", errRepCorrupt, i)
+ 		}
+-		rec = append(rec, c.Rep.Members[i].SHA[:]...)
+ 	}
+-	parsed, err := repPQParseRecipe(rec, repStructuredParquetLimits())
++	parsed, err := repPQparseRecipeParts(c.Rep.Recipe, c.Rep.Members, true, repStructuredParquetLimits())
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	if parsed.Size != c.Rep.Size {
+ 		return nil, errRepCorrupt
+ 	}
+-	return rec, nil
++	return parsed, nil
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/parquet.go
+@@ -131321,7 +131374,8 @@
+ 	if err != nil {
+ 		return err
+ 	}
+-	return repPQDecode(c.W, rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, repStructuredParquetLimits())
++	_, err = repPQdecodeRange(c.W, rec, c.structuredGet, 0, rec.Size, repStructuredParquetLimits())
++	return err
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/parquet.go
+@@ -131331,7 +131385,7 @@
+ 	if err != nil {
+ 		return err
+ 	}
+-	return repPQComponents(rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, repStructuredParquetLimits(), func(id repPQID) { emit(id) })
++	return repPQcomponents(rec, c.structuredGet, emit)
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/parquet.go
+@@ -131354,7 +131408,7 @@
+ 	if err != nil {
+ 		return repPQRangeStats{}, err
+ 	}
+-	return repPQDecodeRange(w, rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredParquetLimits())
++	return repPQdecodeRange(w, rec, c.structuredGet, off, n, repStructuredParquetLimits())
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/sst.go

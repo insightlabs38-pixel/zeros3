@@ -1,0 +1,6 @@
+case	base-*.txt	combined-*.txt
+BenchmarkMA93/arrow-256w-256rg-1idx-snappy.parquet/parse	1.000:2039021:3294224:9243:3	0.909:1854080:3189856:1093:3
+BenchmarkMA93/arrow-256w-256rg-1idx-snappy.parquet/marshal	1.000:266265:1186560:28:3	0.740:197041:491520:2:3
+BenchmarkMA93/arrow-256w-256rg-1idx-snappy.parquet/range4k	1.000:4737884:7111753:20863:3	0.644:3049469:3467397:3469:3
+BenchmarkMA93/arrow-256w-256rg-1idx-snappy.parquet/range-tail	1.000:4597792:7348216:18500:3	0.649:2982127:3703864:1106:3
+BenchmarkMA93/arrow-256w-256rg-1idx-snappy.parquet/expand	1.000:4650570:7051513:20539:3	0.537:2495738:3407160:3145:3

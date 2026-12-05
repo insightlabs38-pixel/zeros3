@@ -1,0 +1,65 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -127022,6 +127022,10 @@
+ 	if err != nil {
+ 		return err
+ 	}
++	return repPQcomponents(rec, get, emit)
++}
++
++func repPQcomponents(rec *repPQRecipe, get repPQGetter, emit func(repPQID)) error {
+ 	for ci := range rec.Cols {
+ 		for _, st := range []*repPQstreamRef{&rec.Cols[ci].V, &rec.Cols[ci].L} {
+ 			for _, nr := range st.nodes {
+@@ -131294,11 +131298,12 @@
+ type repSCparquetDecoder struct{}
+ 
+ // Port source: zeros3-z3/repz3/kinds/parquet.go
+-func repSCparquetRecipe(c *repCall) ([]byte, error) {
++func repSCparquetRecipe(c *repCall) (*repPQRecipe, error) {
+ 	if len(c.Rep.Members) > 1<<18 || len(c.Rep.Recipe) > 16<<20 {
+ 		return nil, errRepLimit
+ 	}
+-	rec := append([]byte(nil), c.Rep.Recipe...)
++	rec := make([]byte, len(c.Rep.Recipe), len(c.Rep.Recipe)+32*len(c.Rep.Members))
++	copy(rec, c.Rep.Recipe)
+ 	for i := range c.Rep.Members {
+ 		if c.Rep.Members[i].Role != repStored {
+ 			return nil, fmt.Errorf("%w: Parquet member %d is not a stored component", errRepCorrupt, i)
+@@ -131312,7 +131317,7 @@
+ 	if parsed.Size != c.Rep.Size {
+ 		return nil, errRepCorrupt
+ 	}
+-	return rec, nil
++	return parsed, nil
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/parquet.go
+@@ -131321,7 +131326,8 @@
+ 	if err != nil {
+ 		return err
+ 	}
+-	return repPQDecode(c.W, rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, repStructuredParquetLimits())
++	_, err = repPQdecodeRange(c.W, rec, c.structuredGet, 0, rec.Size, repStructuredParquetLimits())
++	return err
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/parquet.go
+@@ -131331,7 +131337,7 @@
+ 	if err != nil {
+ 		return err
+ 	}
+-	return repPQComponents(rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, repStructuredParquetLimits(), func(id repPQID) { emit(id) })
++	return repPQcomponents(rec, c.structuredGet, emit)
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/parquet.go
+@@ -131354,7 +131360,7 @@
+ 	if err != nil {
+ 		return repPQRangeStats{}, err
+ 	}
+-	return repPQDecodeRange(w, rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredParquetLimits())
++	return repPQdecodeRange(w, rec, c.structuredGet, off, n, repStructuredParquetLimits())
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/sst.go
