@@ -1,4 +1,5 @@
 # ZeroS3 Dot research state
 
-- LR41 CLOSED / PROMISING, exact resource benefit at fixed 48 MiB, no default CPU/latency change. Native guarded, bypass and lookahead patches are preserved independently. Ten full primary PDFs verified and cost/flow/native receipts archived.
-- MA66 next: region-aware feature extraction, posting lists and candidate ranking from DF39 line 95,448. Refresh the latest closed source and protected refs.
+- MA66 ACTIVE, owner e70e2833b26c9611772a2d037b1f88b9, lease through 2026-12-05T16:14:38Z.
+- Source DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43, lines 95,448–96,224. Audit exact region sampling, postings retained/peak memory, shortlisting and work gates. Check source/peer provenance and keep independent changes.
+- LR41 closed at bdc44e86097168b7a9318898e6f930454302e7d8. No protected branch writes.
