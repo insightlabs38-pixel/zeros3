@@ -1,0 +1,26 @@
+=== RUN   TestMA72SlideOnly
+=== RUN   TestMA72SlideOnly/[0_262144]
+    ma72_window_probe_test.go:39: read-end 0 window-limit 262144 logical_bytes 262144 calls 2
+=== RUN   TestMA72SlideOnly/[147456_262144]
+    ma72_window_probe_test.go:39: read-end 147456 window-limit 262144 logical_bytes 163840 calls 3
+=== RUN   TestMA72SlideOnly/[0_147456]
+    ma72_window_probe_test.go:39: read-end 0 window-limit 147456 logical_bytes 163840 calls 2
+--- PASS: TestMA72SlideOnly (0.00s)
+    --- PASS: TestMA72SlideOnly/[0_262144] (0.00s)
+    --- PASS: TestMA72SlideOnly/[147456_262144] (0.00s)
+    --- PASS: TestMA72SlideOnly/[0_147456] (0.00s)
+PASS
+ok  	command-line-arguments	0.005s
+=== RUN   TestMA72SlideOnly
+=== RUN   TestMA72SlideOnly/[0_262144]
+    ma72_window_probe_test.go:39: read-end 0 window-limit 262144 logical_bytes 262144 calls 2
+=== RUN   TestMA72SlideOnly/[147456_262144]
+    ma72_window_probe_test.go:39: read-end 147456 window-limit 262144 logical_bytes 163840 calls 3
+=== RUN   TestMA72SlideOnly/[0_147456]
+    ma72_window_probe_test.go:39: read-end 0 window-limit 147456 logical_bytes 147456 calls 2
+--- PASS: TestMA72SlideOnly (0.00s)
+    --- PASS: TestMA72SlideOnly/[0_262144] (0.00s)
+    --- PASS: TestMA72SlideOnly/[147456_262144] (0.00s)
+    --- PASS: TestMA72SlideOnly/[0_147456] (0.00s)
+PASS
+ok  	command-line-arguments	0.002s

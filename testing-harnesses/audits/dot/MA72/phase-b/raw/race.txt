@@ -1,0 +1,17 @@
+=== RUN   TestMA72SpeculativeEnd
+    ma72_extra_test.go:23: exact body verification at readable end: bytes=128 calls=1
+--- PASS: TestMA72SpeculativeEnd (0.01s)
+=== RUN   TestMA72ShortWriter
+=== RUN   TestMA72ShortWriter/copy
+=== RUN   TestMA72ShortWriter/snappy
+=== RUN   TestMA72ShortWriter/zstd
+--- PASS: TestMA72ShortWriter (0.66s)
+    --- PASS: TestMA72ShortWriter/copy (0.00s)
+    --- PASS: TestMA72ShortWriter/snappy (0.22s)
+    --- PASS: TestMA72ShortWriter/zstd (0.44s)
+=== RUN   TestMA72RangeBounds
+--- PASS: TestMA72RangeBounds (0.00s)
+=== RUN   TestMA72WindowRace
+--- PASS: TestMA72WindowRace (0.03s)
+PASS
+ok  	command-line-arguments	1.726s

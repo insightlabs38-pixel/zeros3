@@ -1,0 +1,112 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -101991,15 +101991,15 @@
+ }
+ 
+ // splPageReplay rebuilds a page's compressed bytes from its decoded bytes.
+-func splPageReplay(rec, plain []byte, outLen int64) ([]byte, error) {
++func splParsePageRec(rec []byte) (int, repPQCompRec, error) {
+ 	if len(rec) < 2 {
+-		return nil, fmt.Errorf("%w: page recipe", errSplice)
++		return 0, repPQCompRec{}, fmt.Errorf("%w: page recipe", errSplice)
+ 	}
+ 	r := repPQCompRec{ID: rec[1]}
+ 	if len(rec) > 2 {
+ 		n, k := binary.Uvarint(rec[2:])
+ 		if k <= 0 || uint64(len(rec)-2-k) != n {
+-			return nil, fmt.Errorf("%w: page recipe payload", errSplice)
++			return 0, repPQCompRec{}, fmt.Errorf("%w: page recipe payload", errSplice)
+ 		}
+ 		pl := rec[2+k:]
+ 		switch r.ID {
+@@ -102013,7 +102013,15 @@
+ 	}
+ 	codec := int(rec[0])
+ 	if codec != repPQCodecSnappy && codec != repPQCodecZstd && codec != repPQCodecLZ4Raw && codec != repPQCodecBrotli {
+-		return nil, fmt.Errorf("%w: page codec %d", errSplice, codec)
++		return 0, repPQCompRec{}, fmt.Errorf("%w: page codec %d", errSplice, codec)
++	}
++	return codec, r, nil
++}
++
++func splPageReplay(rec, plain []byte, outLen int64) ([]byte, error) {
++	codec, r, err := splParsePageRec(rec)
++	if err != nil {
++		return nil, err
+ 	}
+ 	out, err := repPQNewCompressor(codec, repStructuredParquetLimits()).Replay(r, plain)
+ 	if err != nil {
+@@ -102025,6 +102033,55 @@
+ 	return out, nil
+ }
+ 
++type splPageClip struct {
++	lo, hi, limit, at int64
++	picked            []byte
++}
++
++func (w *splPageClip) Write(p []byte) (int, error) {
++	n := int64(len(p))
++	if n > w.limit-w.at {
++		return 0, fmt.Errorf("%w: page grows beyond its verified length", errSplice)
++	}
++	lo, hi := max(w.lo, w.at), min(w.hi, w.at+n)
++	if lo < hi {
++		w.picked = append(w.picked, p[lo-w.at:hi-w.at]...)
++	}
++	w.at += n
++	return len(p), nil
++}
++
++func splPageReplaySlice(rec, plain []byte, size, lo, hi int64) ([]byte, error) {
++	kind, r, err := splParsePageRec(rec)
++	if err != nil {
++		return nil, err
++	}
++	if lo < 0 || hi < lo || hi > size {
++		return nil, errSplice
++	}
++	c := repPQNewCompressor(kind, repStructuredParquetLimits())
++	w := splPageClip{lo: lo, hi: hi, limit: size, picked: make([]byte, 0, hi-lo)}
++	switch r.ID {
++	case repPQCompZstd:
++		err = c.replayZstd(&w, r, plain)
++	case repPQCompSnapCmds:
++		var commands []repSNCmd
++		commands, err = repSNUnmarshal(r.Cmds, int64(len(plain)), repSNLimits{MaxDecoded: c.lim.MaxPage})
++		if err == nil {
++			err = repSNReplay(&w, plain, commands)
++		}
++	default:
++		return nil, errSplice
++	}
++	if err != nil {
++		return nil, fmt.Errorf("%w: page replay: %v", errSplice, err)
++	}
++	if w.at != size || int64(len(w.picked)) != hi-lo {
++		return nil, fmt.Errorf("%w: page replays to %d of %d bytes", errSplice, w.at, size)
++	}
++	return w.picked, nil
++}
++
+ func splMarshalPageRec(codec int, r repPQCompRec) []byte {
+ 	b := []byte{byte(codec), r.ID}
+ 	var pl []byte
+@@ -102088,6 +102145,17 @@
+ 		// B10: with the opt-in window cache, a page reused by a second range is kept whole (unit-aligned)
+ 		if wc := splWinCache(c); wc != nil && (a != s.out || b != s.out+s.outLen) && s.outLen <= winMaxRequest*4 && wc.want(winKey{c.ID, -1 - s.out}) {
+ 			out, err = wc.get(winKey{c.ID, -1 - s.out}, replay)
++		} else if b-a < s.outLen && len(s.rec) >= 2 && (s.rec[1] == repPQCompZstd || s.rec[1] == repPQCompSnapCmds) {
++			plain, err := splReadD(d, s.plain, s.plainLen)
++			if err != nil {
++				return err
++			}
++			selected, err := splPageReplaySlice(s.rec, plain, s.outLen, a-s.out, b-s.out)
++			if err != nil {
++				return err
++			}
++			_, err = w.Write(selected)
++			return err
+ 		} else {
+ 			out, err = replay()
+ 		}
