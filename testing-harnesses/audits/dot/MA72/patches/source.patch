@@ -1,0 +1,37 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102387,6 +102387,16 @@
+ 	if err := repReadFullAt(ra, payload, off); err != nil {
+ 		return false
+ 	}
++	return sb.pagePayload(comp, payload, off, want)
++}
++
++// pagePayload consumes the owned payload of an already-read SST block
++// or a Parquet positioned read. Exact replay verification is unchanged.
++func (sb *splBuilder) pagePayload(comp *repPQCompressor, payload []byte, off, want int64) bool {
++	n := int64(len(payload))
++	if n < 1 || n > splMaxPage || want < 0 || want > splMaxPage || sb.held+want > splMaxHeldPlain || sb.opt.noPage {
++		return false
++	}
+ 	body, rec, err := comp.Analyze(payload, want)
+ 	if err != nil {
+ 		return false
+@@ -102435,7 +102445,7 @@
+ 		default:
+ 			continue
+ 		}
+-		if sb.opt.shared != nil {
++		if len(sb.opt.shared) != 0 {
+ 			h := sha256.New()
+ 			if _, err := io.Copy(h, io.NewSectionReader(ra, body, esz)); err != nil {
+ 				return err
+@@ -102572,7 +102582,7 @@
+ 		if comps[codec] == nil {
+ 			comps[codec] = repPQNewCompressor(codec, plim)
+ 		}
+-		if !sb.page(comps[codec], ra, int64(h.Off)+int64(skip), int64(h.Size)-int64(skip), want) {
++		if !sb.pagePayload(comps[codec], rb.Payload[skip:], int64(h.Off)+int64(skip), want) {
+ 			sb.st.Refused++
+ 		}
+ 	}

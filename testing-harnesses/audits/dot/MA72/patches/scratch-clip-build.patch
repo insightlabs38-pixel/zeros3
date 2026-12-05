@@ -1,0 +1,96 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102060,10 +102060,11 @@
+ }
+ 
+ // splWrite produces object bytes [a, b) of segment s (relative to the object) to w.
+-func splWrite(c *repCall, s *splSeg, d io.ReaderAt, a, b int64, w io.Writer) error {
++func splWrite(c *repCall, s *splSeg, d io.ReaderAt, a, b int64, w io.Writer, scratch *[]byte) error {
+ 	switch s.kind {
+ 	case splCopy:
+-		buf := make([]byte, min(b-a, 1<<20))
++		buf := slices.Grow((*scratch)[:0], int(min(b-a, 1<<20)))[:min(b-a, 1<<20)]
++		*scratch = buf
+ 		for at := a; at < b; {
+ 			n := min(int64(len(buf)), b-at)
+ 			if k, err := d.ReadAt(buf[:n], s.plain+at-s.out); int64(k) != n {
+@@ -102176,6 +102177,7 @@
+ 		return err
+ 	}
+ 	window := splBodyWindow{src: d, size: t.plain}
++	var scratch []byte
+ 	for i := range t.segs {
+ 		s := &t.segs[i]
+ 		if err := c.decodeWork().step(1); err != nil {
+@@ -102185,7 +102187,7 @@
+ 		if s.kind != splRep && len(t.segs) > 1 {
+ 			body = &window
+ 		}
+-		if err := splWrite(c, s, body, s.out, s.out+s.outLen, c.W); err != nil {
++		if err := splWrite(c, s, body, s.out, s.out+s.outLen, c.W, &scratch); err != nil {
+ 			return fmt.Errorf("segment %d: %w", i, err)
+ 		}
+ 	}
+@@ -102214,14 +102216,30 @@
+ 	end := off + n
+ 	i, _ := slices.BinarySearchFunc(t.segs, off, func(s splSeg, x int64) int { return cmp.Compare(s.out+s.outLen, x+1) })
+ 	multiple := i+1 < len(t.segs) && t.segs[i+1].out < end
+-	window := splBodyWindow{src: d, size: t.plain}
++	limit := t.plain
++	if multiple {
++		last := sort.Search(len(t.segs), func(k int) bool { return t.segs[k].out >= end }) - 1
++		for ; last >= i; last-- {
++			s := &t.segs[last]
++			if s.kind == splCopy {
++				limit = s.plain + min(end-s.out, s.outLen)
++				break
++			}
++			if s.kind == splPage {
++				limit = s.plain + s.plainLen
++				break
++			}
++		}
++	}
++	window := splBodyWindow{src: d, size: limit}
++	var scratch []byte
+ 	for ; i < len(t.segs) && t.segs[i].out < end; i++ {
+ 		s := &t.segs[i]
+ 		body := d
+ 		if multiple && s.kind != splRep {
+ 			body = &window
+ 		}
+-		if err := splWrite(c, s, body, max(off, s.out), min(end, s.out+s.outLen), w); err != nil {
++		if err := splWrite(c, s, body, max(off, s.out), min(end, s.out+s.outLen), w, &scratch); err != nil {
+ 			return fmt.Errorf("segment %d: %w", i, err)
+ 		}
+ 	}
+@@ -102665,11 +102683,19 @@
+ 	table := append([]byte(nil), splMagic...)
+ 	var segs []splSeg
+ 	var members []repMember
++	var transfer []byte
++	copySpan := func(r io.ReaderAt, a, n int64) error {
++		if transfer == nil {
++			transfer = make([]byte, 32<<10)
++		}
++		_, err := io.CopyBuffer(dw, io.NewSectionReader(r, a, n), transfer)
++		return err
++	}
+ 	copyRaw := func(a, n int64) error {
+ 		if n == 0 {
+ 			return nil
+ 		}
+-		if _, err := io.Copy(dw, io.NewSectionReader(ra, a, n)); err != nil {
++		if err := copySpan(ra, a, n); err != nil {
+ 			return err
+ 		}
+ 		dn += n
+@@ -102686,7 +102712,7 @@
+ 		}
+ 		switch u.kind {
+ 		case splRep:
+-			if _, err := io.Copy(dw, io.NewSectionReader(u.plainF, 0, u.plainLen)); err != nil {
++			if err := copySpan(u.plainF, 0, u.plainLen); err != nil {
+ 				return nil, nil, err
+ 			}
+ 			segs = append(segs, splSeg{kind: splRep, plainLen: u.plainLen})

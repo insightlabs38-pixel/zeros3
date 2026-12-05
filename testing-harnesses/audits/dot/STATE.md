@@ -1,5 +1,5 @@
 # ZeroS3 Dot research state
 
-- MA72 ACTIVE, owner ab202700744a8c5bf4501780b84078, heartbeat 2026-12-05T17:54:51Z, lease through 2026-12-05T18:39:51Z.
-- DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43; 101,763–103,052.
-- Phase B: selected patch and native source, range, race/ordinary B10 verification preserved. Real process-kill matrix is in progress. Next: finish qualification, close, and resume MA73.
+- MA72 CLOSED: selected no-wire-change splice range and construction patches verified. Optional selected process-kill matrix pending; add honest receipt when it exits.
+- DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43, contiguous through 103,052.
+- Next MA73 starts at 103,053 (windowed and estimated similarity deltas). Reconcile protected refs and latest closed development before claim.

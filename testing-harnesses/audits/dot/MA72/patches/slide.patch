@@ -1,0 +1,32 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102152,16 +102152,25 @@
+ 	if off >= r.base && off+n-r.base <= int64(len(r.buf)) {
+ 		return copy(p, r.buf[off-r.base:]), nil
+ 	}
+-	length := min(int64(capacity), r.size-off)
++	// If the request straddles the cached right edge, keep the verified
++	// prefix before refilling. A speculative failure still retries the
++	// entire originally requested interval.
++	prefix := int64(0)
++	if end := r.base + int64(len(r.buf)); off >= r.base && off < end {
++		prefix = end - off
++		copy(p[:prefix], r.buf[off-r.base:])
++	}
++	at := off + prefix
++	length := min(int64(capacity), r.size-at)
+ 	r.buf = slices.Grow(r.buf[:0], int(length))[:length]
+-	if k, err := r.src.ReadAt(r.buf, off); int64(k) != length || err != nil && err != io.EOF {
++	if k, err := r.src.ReadAt(r.buf, at); int64(k) != length || err != nil && err != io.EOF {
+ 		// A failure in speculative bytes must not change the result of the
+ 		// exact read. Requested bytes still go through the original verifier.
+ 		r.buf = r.buf[:0]
+ 		return r.src.ReadAt(p, off)
+ 	}
+-	r.base = off
+-	return copy(p, r.buf), nil
++	r.base = at
++	return int(prefix) + copy(p[prefix:], r.buf), nil
+ }
+ 
+ type repSpliceDecoder struct{}

@@ -1,0 +1,55 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102059,6 +102059,14 @@
+ 	return nil
+ }
+ 
++func splWriteExactly(w io.Writer, p []byte) error {
++	n, err := w.Write(p)
++	if err == nil && n != len(p) {
++		return io.ErrShortWrite
++	}
++	return err
++}
++
+ // splWrite produces object bytes [a, b) of segment s (relative to the object) to w.
+ func splWrite(c *repCall, s *splSeg, d io.ReaderAt, a, b int64, w io.Writer) error {
+ 	switch s.kind {
+@@ -102069,7 +102077,7 @@
+ 			if k, err := d.ReadAt(buf[:n], s.plain+at-s.out); int64(k) != n {
+ 				return fmt.Errorf("%w: deep stream at %d: %v", errRepShort, s.plain+at-s.out, err)
+ 			}
+-			if _, err := w.Write(buf[:n]); err != nil {
++			if err := splWriteExactly(w, buf[:n]); err != nil {
+ 				return err
+ 			}
+ 			at += n
+@@ -102094,8 +102102,7 @@
+ 		if err != nil {
+ 			return err
+ 		}
+-		_, err = w.Write(out[a-s.out : b-s.out])
+-		return err
++		return splWriteExactly(w, out[a-s.out:b-s.out])
+ 	}
+ 	e, child, m, err := splChild(c, s, d)
+ 	if err != nil {
+@@ -102129,8 +102136,7 @@
+ 		if err := e.runWork(m.Child, child, c.depth+1, c.path, &repBound{w: &buf, max: m.Size}, c.decodeWork()); err != nil {
+ 			return err
+ 		}
+-		_, err = w.Write(buf.Bytes()[a-s.out : b-s.out])
+-		return err
++		return splWriteExactly(w, buf.Bytes()[a-s.out:b-s.out])
+ 	}
+ 	return produce(w)
+ }
+@@ -102204,7 +102210,7 @@
+ 	if err != nil {
+ 		return err
+ 	}
+-	if off < 0 || n < 0 || off+n > c.Rep.Size {
++	if off < 0 || n < 0 || off > c.Rep.Size || n > c.Rep.Size-off {
+ 		return fmt.Errorf("%w: range", errRepLimit)
+ 	}
+ 	d, err := splBody(c)

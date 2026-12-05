@@ -1,0 +1,13 @@
+=== RUN   TestMA72ShortWriter
+=== RUN   TestMA72ShortWriter/copy
+    ma72_extra_test.go:87: short write returned <nil>
+=== RUN   TestMA72ShortWriter/snappy
+    ma72_extra_test.go:87: short write returned <nil>
+=== RUN   TestMA72ShortWriter/zstd
+    ma72_extra_test.go:87: short write returned <nil>
+--- FAIL: TestMA72ShortWriter (0.08s)
+    --- FAIL: TestMA72ShortWriter/copy (0.00s)
+    --- FAIL: TestMA72ShortWriter/snappy (0.02s)
+    --- FAIL: TestMA72ShortWriter/zstd (0.06s)
+FAIL
+expected_negative_exit=1

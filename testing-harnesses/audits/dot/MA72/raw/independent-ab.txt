@@ -1,0 +1,405 @@
+variant=stock run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA72Table/512/32768-2         	    2720	     33636 ns/op	   94738 B/op	      15 allocs/op
+BenchmarkMA72Table/8192/32768-2        	     100	   1315751 ns/op	 2595090 B/op	      23 allocs/op
+BenchmarkMA72Table/32768/4096-2        	      26	   4812862 ns/op	12683044 B/op	      84 allocs/op
+BenchmarkMA72Table/32768/131072-2      	      19	   4841606 ns/op	12511504 B/op	      29 allocs/op
+BenchmarkMA72Ranges/synthetic/128-2    	    2374	     40309 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  131301 B/op	       5 allocs/op
+BenchmarkMA72Ranges/synthetic/4096-2   	    2780	     46234 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  135269 B/op	      36 allocs/op
+BenchmarkMA72Ranges/synthetic/65536-2  	    1195	     95661 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  196710 B/op	     516 allocs/op
+BenchmarkMA72Ranges/tar/128-2          	    2568	     38491 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  131944 B/op	      15 allocs/op
+BenchmarkMA72Ranges/tar/4096-2         	    3351	     41398 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  135912 B/op	      15 allocs/op
+BenchmarkMA72Ranges/tar/65536-2        	      64	   1676830 ns/op	    393216 bodyB/op	         2.000 bodyCalls/op	 1115850 B/op	      91 allocs/op
+BenchmarkMA72Ranges/snappy/128-2       	    3996	     24189 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	   70373 B/op	      10 allocs/op
+BenchmarkMA72Ranges/snappy/4096-2      	    3657	     36734 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	   94205 B/op	      24 allocs/op
+BenchmarkMA72Ranges/snappy/65536-2     	     561	    231657 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	  470112 B/op	     163 allocs/op
+BenchmarkMA72Ranges/zstd/128-2         	    2628	     37308 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	  129128 B/op	      24 allocs/op
+BenchmarkMA72Ranges/zstd/4096-2        	    1177	    156071 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	  359041 B/op	     143 allocs/op
+BenchmarkMA72Ranges/zstd/65536-2       	      25	   3941258 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	 9923871 B/op	    1078 allocs/op
+BenchmarkMA72Ranges/lz4/128-2          	    5689	     26283 ns/op	     55822 bodyB/op	         1.000 bodyCalls/op	   63936 B/op	       8 allocs/op
+BenchmarkMA72Ranges/lz4/4096-2         	    2416	     47987 ns/op	     55822 bodyB/op	         1.000 bodyCalls/op	   85445 B/op	      27 allocs/op
+BenchmarkMA72Ranges/lz4/65536-2        	     493	    216926 ns/op	     55822 bodyB/op	         1.000 bodyCalls/op	  289896 B/op	     159 allocs/op
+BenchmarkMA72Ranges/sst/128-2          	    3944	     37450 ns/op	     40492 bodyB/op	         1.000 bodyCalls/op	   65090 B/op	      27 allocs/op
+BenchmarkMA72Ranges/sst/4096-2         	    1195	    118426 ns/op	     40492 bodyB/op	         1.000 bodyCalls/op	  116895 B/op	      99 allocs/op
+BenchmarkMA72Ranges/sst/65536-2        	     194	    528039 ns/op	     40492 bodyB/op	         1.000 bodyCalls/op	  407626 B/op	     464 allocs/op
+PASS
+variant=clip run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA72Table/512/32768-2         	    2670	     57580 ns/op	   94736 B/op	      15 allocs/op
+BenchmarkMA72Table/8192/32768-2        	      81	   5161509 ns/op	 2595089 B/op	      23 allocs/op
+BenchmarkMA72Table/32768/4096-2        	      18	   5625762 ns/op	12683040 B/op	      84 allocs/op
+BenchmarkMA72Table/32768/131072-2      	      22	   4988249 ns/op	12511504 B/op	      29 allocs/op
+BenchmarkMA72Ranges/synthetic/128-2    	  125834	       827.0 ns/op	       128.0 bodyB/op	         1.000 bodyCalls/op	     357 B/op	       5 allocs/op
+BenchmarkMA72Ranges/synthetic/4096-2   	   22002	      4530 ns/op	      4096 bodyB/op	         1.000 bodyCalls/op	    8293 B/op	      36 allocs/op
+BenchmarkMA72Ranges/synthetic/65536-2  	    2227	     52115 ns/op	     65536 bodyB/op	         1.000 bodyCalls/op	  131176 B/op	     516 allocs/op
+BenchmarkMA72Ranges/tar/128-2          	   46714	      2149 ns/op	       123.0 bodyB/op	         1.000 bodyCalls/op	    1000 B/op	      15 allocs/op
+BenchmarkMA72Ranges/tar/4096-2         	   10000	     20227 ns/op	      4091 bodyB/op	         1.000 bodyCalls/op	    8936 B/op	      15 allocs/op
+BenchmarkMA72Ranges/tar/65536-2        	      56	   1812702 ns/op	    312591 bodyB/op	         2.000 bodyCalls/op	 1025166 B/op	      92 allocs/op
+BenchmarkMA72Ranges/snappy/128-2       	   15124	      6498 ns/op	      1743 bodyB/op	         1.000 bodyCalls/op	   14821 B/op	      10 allocs/op
+BenchmarkMA72Ranges/snappy/4096-2      	    7542	     20467 ns/op	      4648 bodyB/op	         1.000 bodyCalls/op	   41725 B/op	      24 allocs/op
+BenchmarkMA72Ranges/snappy/65536-2     	     386	    251362 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	  470112 B/op	     163 allocs/op
+BenchmarkMA72Ranges/zstd/128-2         	    4720	     22158 ns/op	      1743 bodyB/op	         1.000 bodyCalls/op	   73576 B/op	      24 allocs/op
+BenchmarkMA72Ranges/zstd/4096-2        	    1064	    101364 ns/op	      6297 bodyB/op	         1.000 bodyCalls/op	  308224 B/op	     143 allocs/op
+BenchmarkMA72Ranges/zstd/65536-2       	      24	   3961480 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	 9923873 B/op	    1078 allocs/op
+BenchmarkMA72Ranges/lz4/128-2          	   18831	      5145 ns/op	      1743 bodyB/op	         1.000 bodyCalls/op	    6716 B/op	       8 allocs/op
+BenchmarkMA72Ranges/lz4/4096-2         	    5450	     22513 ns/op	      4650 bodyB/op	         1.000 bodyCalls/op	   32003 B/op	      27 allocs/op
+BenchmarkMA72Ranges/lz4/65536-2        	     716	    171772 ns/op	     55822 bodyB/op	         1.000 bodyCalls/op	  287277 B/op	     159 allocs/op
+BenchmarkMA72Ranges/sst/128-2          	    4855	     19224 ns/op	      2008 bodyB/op	         1.000 bodyCalls/op	   25792 B/op	      27 allocs/op
+BenchmarkMA72Ranges/sst/4096-2         	    1818	     61520 ns/op	      7858 bodyB/op	         1.000 bodyCalls/op	   83705 B/op	      99 allocs/op
+BenchmarkMA72Ranges/sst/65536-2        	     366	    303150 ns/op	     40492 bodyB/op	         1.000 bodyCalls/op	  408212 B/op	     464 allocs/op
+PASS
+variant=table run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA72Table/512/32768-2         	    3002	     30444 ns/op	   93584 B/op	      14 allocs/op
+BenchmarkMA72Table/8192/32768-2        	      80	   1506253 ns/op	 2576656 B/op	      22 allocs/op
+BenchmarkMA72Table/32768/4096-2        	      25	   6198209 ns/op	12504352 B/op	      77 allocs/op
+BenchmarkMA72Table/32768/131072-2      	      12	   9487819 ns/op	12437776 B/op	      28 allocs/op
+BenchmarkMA72Ranges/synthetic/128-2    	    1204	    255553 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  131306 B/op	       5 allocs/op
+BenchmarkMA72Ranges/synthetic/4096-2   	    1783	     58177 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  135269 B/op	      36 allocs/op
+BenchmarkMA72Ranges/synthetic/65536-2  	    1153	     90435 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  196710 B/op	     516 allocs/op
+BenchmarkMA72Ranges/tar/128-2          	    2332	     39223 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  131944 B/op	      15 allocs/op
+BenchmarkMA72Ranges/tar/4096-2         	    3220	     36172 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  135913 B/op	      15 allocs/op
+BenchmarkMA72Ranges/tar/65536-2        	      49	   1885248 ns/op	    393216 bodyB/op	         2.000 bodyCalls/op	 1125638 B/op	      92 allocs/op
+BenchmarkMA72Ranges/snappy/128-2       	    4328	     36540 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	   70373 B/op	      10 allocs/op
+BenchmarkMA72Ranges/snappy/4096-2      	    2908	    140045 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	   94205 B/op	      24 allocs/op
+BenchmarkMA72Ranges/snappy/65536-2     	     282	    339539 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	  470112 B/op	     163 allocs/op
+BenchmarkMA72Ranges/zstd/128-2         	    2772	     49336 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	  129128 B/op	      24 allocs/op
+BenchmarkMA72Ranges/zstd/4096-2        	     964	    136734 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	  359041 B/op	     143 allocs/op
+BenchmarkMA72Ranges/zstd/65536-2       	      36	   2793366 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	 9923868 B/op	    1078 allocs/op
+BenchmarkMA72Ranges/lz4/128-2          	    4117	     23327 ns/op	     55822 bodyB/op	         1.000 bodyCalls/op	   64021 B/op	       8 allocs/op
+BenchmarkMA72Ranges/lz4/4096-2         	    1628	     63204 ns/op	     55822 bodyB/op	         1.000 bodyCalls/op	   85872 B/op	      27 allocs/op
+BenchmarkMA72Ranges/lz4/65536-2        	     470	    239782 ns/op	     55822 bodyB/op	         1.000 bodyCalls/op	  286448 B/op	     159 allocs/op
+BenchmarkMA72Ranges/sst/128-2          	    3805	     31314 ns/op	     40492 bodyB/op	         1.000 bodyCalls/op	   65441 B/op	      27 allocs/op
+BenchmarkMA72Ranges/sst/4096-2         	    1460	     83413 ns/op	     40492 bodyB/op	         1.000 bodyCalls/op	  116869 B/op	      99 allocs/op
+BenchmarkMA72Ranges/sst/65536-2        	     253	    403759 ns/op	     40492 bodyB/op	         1.000 bodyCalls/op	  407496 B/op	     464 allocs/op
+PASS
+variant=segments run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA72Table/512/32768-2         	    6316	     18326 ns/op	   43409 B/op	       6 allocs/op
+BenchmarkMA72Table/8192/32768-2        	     363	    269604 ns/op	  626832 B/op	       6 allocs/op
+BenchmarkMA72Table/32768/4096-2        	     138	    715461 ns/op	 2678424 B/op	      61 allocs/op
+BenchmarkMA72Table/32768/131072-2      	     151	    699837 ns/op	 2506896 B/op	       6 allocs/op
+BenchmarkMA72Ranges/synthetic/128-2    	    6205	     16476 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  131301 B/op	       5 allocs/op
+BenchmarkMA72Ranges/synthetic/4096-2   	    7162	     44320 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  135269 B/op	      36 allocs/op
+BenchmarkMA72Ranges/synthetic/65536-2  	     100	    914517 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  196712 B/op	     516 allocs/op
+BenchmarkMA72Ranges/tar/128-2          	    5473	     24147 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  131944 B/op	      15 allocs/op
+BenchmarkMA72Ranges/tar/4096-2         	    3616	     28899 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  135913 B/op	      15 allocs/op
+BenchmarkMA72Ranges/tar/65536-2        	      64	   2104080 ns/op	    393216 bodyB/op	         2.000 bodyCalls/op	 1103308 B/op	      91 allocs/op
+BenchmarkMA72Ranges/snappy/128-2       	    7129	     21532 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	   70373 B/op	      10 allocs/op
+BenchmarkMA72Ranges/snappy/4096-2      	    3042	     36414 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	   94205 B/op	      24 allocs/op
+BenchmarkMA72Ranges/snappy/65536-2     	     372	    259465 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	  470112 B/op	     163 allocs/op
+BenchmarkMA72Ranges/zstd/128-2         	    3757	     83126 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	  129128 B/op	      24 allocs/op
+BenchmarkMA72Ranges/zstd/4096-2        	    1243	    122646 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	  359041 B/op	     143 allocs/op
+BenchmarkMA72Ranges/zstd/65536-2       	      39	   2341519 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	 9923868 B/op	    1078 allocs/op
+BenchmarkMA72Ranges/lz4/128-2          	    4497	     24263 ns/op	     55822 bodyB/op	         1.000 bodyCalls/op	   64065 B/op	       8 allocs/op
+BenchmarkMA72Ranges/lz4/4096-2         	    1764	     54589 ns/op	     55822 bodyB/op	         1.000 bodyCalls/op	   85163 B/op	      27 allocs/op
+BenchmarkMA72Ranges/lz4/65536-2        	     411	    223000 ns/op	     55822 bodyB/op	         1.000 bodyCalls/op	  286878 B/op	     159 allocs/op
+BenchmarkMA72Ranges/sst/128-2          	    3652	     30801 ns/op	     40492 bodyB/op	         1.000 bodyCalls/op	   65420 B/op	      27 allocs/op
+BenchmarkMA72Ranges/sst/4096-2         	    1658	     70709 ns/op	     40492 bodyB/op	         1.000 bodyCalls/op	  117198 B/op	      99 allocs/op
+BenchmarkMA72Ranges/sst/65536-2        	     302	    330408 ns/op	     40492 bodyB/op	         1.000 bodyCalls/op	  407754 B/op	     464 allocs/op
+PASS
+variant=scratch run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA72Table/512/32768-2         	    5030	     22383 ns/op	   94737 B/op	      15 allocs/op
+BenchmarkMA72Table/8192/32768-2        	     100	    949621 ns/op	 2595088 B/op	      23 allocs/op
+BenchmarkMA72Table/32768/4096-2        	      31	   5003037 ns/op	12683039 B/op	      84 allocs/op
+BenchmarkMA72Table/32768/131072-2      	      28	   3469956 ns/op	12511504 B/op	      29 allocs/op
+BenchmarkMA72Ranges/synthetic/128-2    	    3325	     39904 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  131304 B/op	       5 allocs/op
+BenchmarkMA72Ranges/synthetic/4096-2   	    2199	     42344 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  131304 B/op	       5 allocs/op
+BenchmarkMA72Ranges/synthetic/65536-2  	    2260	     46005 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  131304 B/op	       5 allocs/op
+BenchmarkMA72Ranges/tar/128-2          	    3091	     31391 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  131944 B/op	      15 allocs/op
+BenchmarkMA72Ranges/tar/4096-2         	    3450	     31991 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  135912 B/op	      15 allocs/op
+BenchmarkMA72Ranges/tar/65536-2        	      61	   1832332 ns/op	    393216 bodyB/op	         2.000 bodyCalls/op	 1104253 B/op	      91 allocs/op
+BenchmarkMA72Ranges/snappy/128-2       	    4856	     28890 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	   70376 B/op	      10 allocs/op
+BenchmarkMA72Ranges/snappy/4096-2      	    3241	     38349 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	   94184 B/op	      23 allocs/op
+BenchmarkMA72Ranges/snappy/65536-2     	     286	    354051 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	  469353 B/op	     143 allocs/op
+BenchmarkMA72Ranges/zstd/128-2         	    2848	     38418 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	  129128 B/op	      24 allocs/op
+BenchmarkMA72Ranges/zstd/4096-2        	     878	    123832 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	  359049 B/op	     142 allocs/op
+BenchmarkMA72Ranges/zstd/65536-2       	      31	   4956809 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	 9923110 B/op	    1058 allocs/op
+BenchmarkMA72Ranges/lz4/128-2          	    6562	     34904 ns/op	     55822 bodyB/op	         1.000 bodyCalls/op	   63485 B/op	       8 allocs/op
+BenchmarkMA72Ranges/lz4/4096-2         	    1297	     73096 ns/op	     55822 bodyB/op	         1.000 bodyCalls/op	   84947 B/op	      26 allocs/op
+BenchmarkMA72Ranges/lz4/65536-2        	     412	    242183 ns/op	     55822 bodyB/op	         1.000 bodyCalls/op	  288747 B/op	     139 allocs/op
+BenchmarkMA72Ranges/sst/128-2          	    2796	     47051 ns/op	     40492 bodyB/op	         1.000 bodyCalls/op	   64958 B/op	      27 allocs/op
+BenchmarkMA72Ranges/sst/4096-2         	     942	     98782 ns/op	     40492 bodyB/op	         1.000 bodyCalls/op	  116643 B/op	      93 allocs/op
+BenchmarkMA72Ranges/sst/65536-2        	     224	    515265 ns/op	     40492 bodyB/op	         1.000 bodyCalls/op	  408247 B/op	     428 allocs/op
+PASS
+variant=stock run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA72Table/512/32768-2         	    2400	     41678 ns/op	   94736 B/op	      15 allocs/op
+BenchmarkMA72Table/8192/32768-2        	      86	   1165474 ns/op	 2595089 B/op	      23 allocs/op
+BenchmarkMA72Table/32768/4096-2        	      19	   6976583 ns/op	12683045 B/op	      84 allocs/op
+BenchmarkMA72Table/32768/131072-2      	      16	   5826522 ns/op	12511504 B/op	      29 allocs/op
+BenchmarkMA72Ranges/synthetic/128-2    	    2703	     52158 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  131303 B/op	       5 allocs/op
+BenchmarkMA72Ranges/synthetic/4096-2   	    1894	     62244 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  135270 B/op	      36 allocs/op
+BenchmarkMA72Ranges/synthetic/65536-2  	    1124	    100683 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  196710 B/op	     516 allocs/op
+BenchmarkMA72Ranges/tar/128-2          	    4417	     25091 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  131945 B/op	      15 allocs/op
+BenchmarkMA72Ranges/tar/4096-2         	    5858	     30755 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  135912 B/op	      15 allocs/op
+BenchmarkMA72Ranges/tar/65536-2        	      51	   2285455 ns/op	    393216 bodyB/op	         2.000 bodyCalls/op	 1123999 B/op	      92 allocs/op
+BenchmarkMA72Ranges/snappy/128-2       	    5854	     27157 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	   70373 B/op	      10 allocs/op
+BenchmarkMA72Ranges/snappy/4096-2      	    2120	     43534 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	   94205 B/op	      24 allocs/op
+BenchmarkMA72Ranges/snappy/65536-2     	     409	    233152 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	  470112 B/op	     163 allocs/op
+BenchmarkMA72Ranges/zstd/128-2         	    2582	     44625 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	  129128 B/op	      24 allocs/op
+BenchmarkMA72Ranges/zstd/4096-2        	     922	    137983 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	  359041 B/op	     143 allocs/op
+BenchmarkMA72Ranges/zstd/65536-2       	      42	   3001676 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	 9923868 B/op	    1078 allocs/op
+BenchmarkMA72Ranges/lz4/128-2          	    4868	     25219 ns/op	     55822 bodyB/op	         1.000 bodyCalls/op	   63363 B/op	       8 allocs/op
+BenchmarkMA72Ranges/lz4/4096-2         	    2598	     46804 ns/op	     55822 bodyB/op	         1.000 bodyCalls/op	   86245 B/op	      27 allocs/op
+BenchmarkMA72Ranges/lz4/65536-2        	     514	    215094 ns/op	     55822 bodyB/op	         1.000 bodyCalls/op	  285763 B/op	     159 allocs/op
+BenchmarkMA72Ranges/sst/128-2          	    3778	     34538 ns/op	     40492 bodyB/op	         1.000 bodyCalls/op	   65232 B/op	      27 allocs/op
+BenchmarkMA72Ranges/sst/4096-2         	    1545	     73742 ns/op	     40492 bodyB/op	         1.000 bodyCalls/op	  116959 B/op	      99 allocs/op
+BenchmarkMA72Ranges/sst/65536-2        	     248	    464262 ns/op	     40492 bodyB/op	         1.000 bodyCalls/op	  408151 B/op	     464 allocs/op
+PASS
+variant=clip run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA72Table/512/32768-2         	    3415	     26982 ns/op	   94736 B/op	      15 allocs/op
+BenchmarkMA72Table/8192/32768-2        	     100	   1028155 ns/op	 2595095 B/op	      23 allocs/op
+BenchmarkMA72Table/32768/4096-2        	      33	   4707115 ns/op	12683040 B/op	      84 allocs/op
+BenchmarkMA72Table/32768/131072-2      	      16	   5715731 ns/op	12511504 B/op	      29 allocs/op
+BenchmarkMA72Ranges/synthetic/128-2    	  154540	       783.6 ns/op	       128.0 bodyB/op	         1.000 bodyCalls/op	     357 B/op	       5 allocs/op
+BenchmarkMA72Ranges/synthetic/4096-2   	   23269	      4237 ns/op	      4096 bodyB/op	         1.000 bodyCalls/op	    8293 B/op	      36 allocs/op
+BenchmarkMA72Ranges/synthetic/65536-2  	    1572	     57895 ns/op	     65536 bodyB/op	         1.000 bodyCalls/op	  131173 B/op	     516 allocs/op
+BenchmarkMA72Ranges/tar/128-2          	   59680	      1649 ns/op	       123.0 bodyB/op	         1.000 bodyCalls/op	    1000 B/op	      15 allocs/op
+BenchmarkMA72Ranges/tar/4096-2         	   23407	      4030 ns/op	      4091 bodyB/op	         1.000 bodyCalls/op	    8936 B/op	      15 allocs/op
+BenchmarkMA72Ranges/tar/65536-2        	      60	   1745698 ns/op	    312591 bodyB/op	         2.000 bodyCalls/op	 1050941 B/op	      92 allocs/op
+BenchmarkMA72Ranges/snappy/128-2       	   15444	      6988 ns/op	      1743 bodyB/op	         1.000 bodyCalls/op	   14821 B/op	      10 allocs/op
+BenchmarkMA72Ranges/snappy/4096-2      	    5065	     18202 ns/op	      4648 bodyB/op	         1.000 bodyCalls/op	   41725 B/op	      24 allocs/op
+BenchmarkMA72Ranges/snappy/65536-2     	     502	    242376 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	  470111 B/op	     163 allocs/op
+BenchmarkMA72Ranges/zstd/128-2         	    3675	     27616 ns/op	      1743 bodyB/op	         1.000 bodyCalls/op	   73576 B/op	      24 allocs/op
+BenchmarkMA72Ranges/zstd/4096-2        	     760	    138646 ns/op	      6297 bodyB/op	         1.000 bodyCalls/op	  308225 B/op	     143 allocs/op
+BenchmarkMA72Ranges/zstd/65536-2       	      30	   3656321 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	 9923877 B/op	    1078 allocs/op
+BenchmarkMA72Ranges/lz4/128-2          	   24408	      4899 ns/op	      1743 bodyB/op	         1.000 bodyCalls/op	    6738 B/op	       8 allocs/op
+BenchmarkMA72Ranges/lz4/4096-2         	    4826	     24023 ns/op	      4650 bodyB/op	         1.000 bodyCalls/op	   32183 B/op	      27 allocs/op
+BenchmarkMA72Ranges/lz4/65536-2        	     602	    229251 ns/op	     55822 bodyB/op	         1.000 bodyCalls/op	  289220 B/op	     159 allocs/op
+BenchmarkMA72Ranges/sst/128-2          	    5864	     18270 ns/op	      2008 bodyB/op	         1.000 bodyCalls/op	   25733 B/op	      27 allocs/op
+BenchmarkMA72Ranges/sst/4096-2         	    1974	    151331 ns/op	      7858 bodyB/op	         1.000 bodyCalls/op	   83622 B/op	      99 allocs/op
+BenchmarkMA72Ranges/sst/65536-2        	     302	    358574 ns/op	     40492 bodyB/op	         1.000 bodyCalls/op	  407025 B/op	     464 allocs/op
+PASS
+variant=table run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA72Table/512/32768-2         	    2749	     44150 ns/op	   93586 B/op	      14 allocs/op
+BenchmarkMA72Table/8192/32768-2        	     100	   1265146 ns/op	 2576656 B/op	      22 allocs/op
+BenchmarkMA72Table/32768/4096-2        	      24	   4226009 ns/op	12504352 B/op	      77 allocs/op
+BenchmarkMA72Table/32768/131072-2      	      20	   4629656 ns/op	12437776 B/op	      28 allocs/op
+BenchmarkMA72Ranges/synthetic/128-2    	    2738	     46530 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  131302 B/op	       5 allocs/op
+BenchmarkMA72Ranges/synthetic/4096-2   	    1684	     62982 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  135270 B/op	      36 allocs/op
+BenchmarkMA72Ranges/synthetic/65536-2  	     910	    123882 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  196710 B/op	     516 allocs/op
+BenchmarkMA72Ranges/tar/128-2          	    2654	     34796 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  131944 B/op	      15 allocs/op
+BenchmarkMA72Ranges/tar/4096-2         	    3374	     26850 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  135912 B/op	      15 allocs/op
+BenchmarkMA72Ranges/tar/65536-2        	      57	   1751120 ns/op	    393216 bodyB/op	         2.000 bodyCalls/op	 1133864 B/op	      92 allocs/op
+BenchmarkMA72Ranges/snappy/128-2       	    3168	     37963 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	   70373 B/op	      10 allocs/op
+BenchmarkMA72Ranges/snappy/4096-2      	    2535	     46878 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	   94205 B/op	      24 allocs/op
+BenchmarkMA72Ranges/snappy/65536-2     	     426	    332561 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	  470112 B/op	     163 allocs/op
+BenchmarkMA72Ranges/zstd/128-2         	    2170	     46732 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	  129128 B/op	      24 allocs/op
+BenchmarkMA72Ranges/zstd/4096-2        	     826	    177353 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	  359041 B/op	     143 allocs/op
+BenchmarkMA72Ranges/zstd/65536-2       	      43	   2730920 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	 9923868 B/op	    1078 allocs/op
+BenchmarkMA72Ranges/lz4/128-2          	    4266	     32392 ns/op	     55822 bodyB/op	         1.000 bodyCalls/op	   63855 B/op	       8 allocs/op
+BenchmarkMA72Ranges/lz4/4096-2         	    2216	     54442 ns/op	     55822 bodyB/op	         1.000 bodyCalls/op	   85750 B/op	      27 allocs/op
+BenchmarkMA72Ranges/lz4/65536-2        	     645	    206963 ns/op	     55822 bodyB/op	         1.000 bodyCalls/op	  287009 B/op	     159 allocs/op
+BenchmarkMA72Ranges/sst/128-2          	    3818	     35546 ns/op	     40492 bodyB/op	         1.000 bodyCalls/op	   65206 B/op	      27 allocs/op
+BenchmarkMA72Ranges/sst/4096-2         	    1226	     93227 ns/op	     40492 bodyB/op	         1.000 bodyCalls/op	  116869 B/op	      99 allocs/op
+BenchmarkMA72Ranges/sst/65536-2        	     316	    423805 ns/op	     40492 bodyB/op	         1.000 bodyCalls/op	  407618 B/op	     464 allocs/op
+PASS
+variant=segments run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA72Table/512/32768-2         	     358	    286422 ns/op	   43408 B/op	       6 allocs/op
+BenchmarkMA72Table/8192/32768-2        	     393	    275925 ns/op	  626850 B/op	       6 allocs/op
+BenchmarkMA72Table/32768/4096-2        	     136	    760312 ns/op	 2678425 B/op	      61 allocs/op
+BenchmarkMA72Table/32768/131072-2      	     139	    769047 ns/op	 2506897 B/op	       6 allocs/op
+BenchmarkMA72Ranges/synthetic/128-2    	    5985	     16791 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  131301 B/op	       5 allocs/op
+BenchmarkMA72Ranges/synthetic/4096-2   	    4045	     34066 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  135269 B/op	      36 allocs/op
+BenchmarkMA72Ranges/synthetic/65536-2  	    1435	     73372 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  196710 B/op	     516 allocs/op
+BenchmarkMA72Ranges/tar/128-2          	    2866	     46574 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  131944 B/op	      15 allocs/op
+BenchmarkMA72Ranges/tar/4096-2         	    2077	     46475 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  135912 B/op	      15 allocs/op
+BenchmarkMA72Ranges/tar/65536-2        	      62	   2092982 ns/op	    393216 bodyB/op	         2.000 bodyCalls/op	 1110402 B/op	      91 allocs/op
+BenchmarkMA72Ranges/snappy/128-2       	    3567	     36641 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	   70373 B/op	      10 allocs/op
+BenchmarkMA72Ranges/snappy/4096-2      	    2710	     39886 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	   94205 B/op	      24 allocs/op
+BenchmarkMA72Ranges/snappy/65536-2     	     349	    324305 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	  470112 B/op	     163 allocs/op
+BenchmarkMA72Ranges/zstd/128-2         	    2701	     42494 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	  129128 B/op	      24 allocs/op
+BenchmarkMA72Ranges/zstd/4096-2        	     633	    166969 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	  359041 B/op	     143 allocs/op
+BenchmarkMA72Ranges/zstd/65536-2       	      51	   2060093 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	 9923867 B/op	    1078 allocs/op
+BenchmarkMA72Ranges/lz4/128-2          	    3822	     24789 ns/op	     55822 bodyB/op	         1.000 bodyCalls/op	   63697 B/op	       8 allocs/op
+BenchmarkMA72Ranges/lz4/4096-2         	    2804	     47781 ns/op	     55822 bodyB/op	         1.000 bodyCalls/op	   86074 B/op	      27 allocs/op
+BenchmarkMA72Ranges/lz4/65536-2        	     602	    190914 ns/op	     55822 bodyB/op	         1.000 bodyCalls/op	  287876 B/op	     159 allocs/op
+BenchmarkMA72Ranges/sst/128-2          	    2868	     33713 ns/op	     40492 bodyB/op	         1.000 bodyCalls/op	   65411 B/op	      27 allocs/op
+BenchmarkMA72Ranges/sst/4096-2         	    1290	     82372 ns/op	     40492 bodyB/op	         1.000 bodyCalls/op	  116594 B/op	      99 allocs/op
+BenchmarkMA72Ranges/sst/65536-2        	     387	    324190 ns/op	     40492 bodyB/op	         1.000 bodyCalls/op	  406871 B/op	     464 allocs/op
+PASS
+variant=scratch run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA72Table/512/32768-2         	    3249	     27941 ns/op	   94736 B/op	      15 allocs/op
+BenchmarkMA72Table/8192/32768-2        	     100	   1219729 ns/op	 2595088 B/op	      23 allocs/op
+BenchmarkMA72Table/32768/4096-2        	      21	   5281785 ns/op	12683040 B/op	      84 allocs/op
+BenchmarkMA72Table/32768/131072-2      	      25	   4837491 ns/op	12511504 B/op	      29 allocs/op
+BenchmarkMA72Ranges/synthetic/128-2    	    4022	     28674 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  131305 B/op	       5 allocs/op
+BenchmarkMA72Ranges/synthetic/4096-2   	    3655	     28447 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  131304 B/op	       5 allocs/op
+BenchmarkMA72Ranges/synthetic/65536-2  	    2815	     42330 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  131306 B/op	       5 allocs/op
+BenchmarkMA72Ranges/tar/128-2          	    3474	     27906 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  131944 B/op	      15 allocs/op
+BenchmarkMA72Ranges/tar/4096-2         	    3543	     32300 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  135913 B/op	      15 allocs/op
+BenchmarkMA72Ranges/tar/65536-2        	      57	   2232682 ns/op	    393216 bodyB/op	         2.000 bodyCalls/op	 1126818 B/op	      92 allocs/op
+BenchmarkMA72Ranges/snappy/128-2       	    4483	     25019 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	   70376 B/op	      10 allocs/op
+BenchmarkMA72Ranges/snappy/4096-2      	    3716	     29165 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	   94184 B/op	      23 allocs/op
+BenchmarkMA72Ranges/snappy/65536-2     	     508	    259820 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	  469354 B/op	     143 allocs/op
+BenchmarkMA72Ranges/zstd/128-2         	    2794	     39430 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	  129128 B/op	      24 allocs/op
+BenchmarkMA72Ranges/zstd/4096-2        	     718	    141371 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	  359049 B/op	     142 allocs/op
+BenchmarkMA72Ranges/zstd/65536-2       	      43	   2465750 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	 9923116 B/op	    1058 allocs/op
+BenchmarkMA72Ranges/lz4/128-2          	    5871	     21433 ns/op	     55822 bodyB/op	         1.000 bodyCalls/op	   63885 B/op	       8 allocs/op
+BenchmarkMA72Ranges/lz4/4096-2         	    2044	     53950 ns/op	     55822 bodyB/op	         1.000 bodyCalls/op	   85057 B/op	      26 allocs/op
+BenchmarkMA72Ranges/lz4/65536-2        	     554	    186084 ns/op	     55822 bodyB/op	         1.000 bodyCalls/op	  287586 B/op	     139 allocs/op
+BenchmarkMA72Ranges/sst/128-2          	    3975	     31404 ns/op	     40492 bodyB/op	         1.000 bodyCalls/op	   65271 B/op	      27 allocs/op
+BenchmarkMA72Ranges/sst/4096-2         	    1525	     74139 ns/op	     40492 bodyB/op	         1.000 bodyCalls/op	  117795 B/op	      93 allocs/op
+BenchmarkMA72Ranges/sst/65536-2        	     346	    339767 ns/op	     40492 bodyB/op	         1.000 bodyCalls/op	  407491 B/op	     428 allocs/op
+PASS
+variant=stock run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA72Table/512/32768-2         	    3466	     29211 ns/op	   94736 B/op	      15 allocs/op
+BenchmarkMA72Table/8192/32768-2        	     100	   1107599 ns/op	 2595143 B/op	      23 allocs/op
+BenchmarkMA72Table/32768/4096-2        	      26	   4473465 ns/op	12683040 B/op	      84 allocs/op
+BenchmarkMA72Table/32768/131072-2      	      19	   9382228 ns/op	12511504 B/op	      29 allocs/op
+BenchmarkMA72Ranges/synthetic/128-2    	    3632	     32990 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  131301 B/op	       5 allocs/op
+BenchmarkMA72Ranges/synthetic/4096-2   	    2248	     50062 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  135269 B/op	      36 allocs/op
+BenchmarkMA72Ranges/synthetic/65536-2  	    1132	     84884 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  196710 B/op	     516 allocs/op
+BenchmarkMA72Ranges/tar/128-2          	    3618	     43774 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  131944 B/op	      15 allocs/op
+BenchmarkMA72Ranges/tar/4096-2         	    3169	     29879 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  135912 B/op	      15 allocs/op
+BenchmarkMA72Ranges/tar/65536-2        	      68	   2105304 ns/op	    393216 bodyB/op	         2.000 bodyCalls/op	 1102155 B/op	      91 allocs/op
+BenchmarkMA72Ranges/snappy/128-2       	    4287	     32866 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	   70373 B/op	      10 allocs/op
+BenchmarkMA72Ranges/snappy/4096-2      	    2808	     36534 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	   94206 B/op	      24 allocs/op
+BenchmarkMA72Ranges/snappy/65536-2     	     512	    253783 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	  470112 B/op	     163 allocs/op
+BenchmarkMA72Ranges/zstd/128-2         	    2515	     45663 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	  129128 B/op	      24 allocs/op
+BenchmarkMA72Ranges/zstd/4096-2        	    1021	    137872 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	  359047 B/op	     143 allocs/op
+BenchmarkMA72Ranges/zstd/65536-2       	      37	   2736987 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	 9923874 B/op	    1078 allocs/op
+BenchmarkMA72Ranges/lz4/128-2          	    3590	     29955 ns/op	     55822 bodyB/op	         1.000 bodyCalls/op	   62972 B/op	       8 allocs/op
+BenchmarkMA72Ranges/lz4/4096-2         	    2576	     50356 ns/op	     55822 bodyB/op	         1.000 bodyCalls/op	   86003 B/op	      27 allocs/op
+BenchmarkMA72Ranges/lz4/65536-2        	     434	    236674 ns/op	     55822 bodyB/op	         1.000 bodyCalls/op	  286526 B/op	     159 allocs/op
+BenchmarkMA72Ranges/sst/128-2          	    2726	     54139 ns/op	     40492 bodyB/op	         1.000 bodyCalls/op	   65241 B/op	      27 allocs/op
+BenchmarkMA72Ranges/sst/4096-2         	    1448	     83405 ns/op	     40492 bodyB/op	         1.000 bodyCalls/op	  116622 B/op	      99 allocs/op
+BenchmarkMA72Ranges/sst/65536-2        	     294	    411789 ns/op	     40492 bodyB/op	         1.000 bodyCalls/op	  409099 B/op	     464 allocs/op
+PASS
+variant=clip run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA72Table/512/32768-2         	    2685	     33784 ns/op	   94736 B/op	      15 allocs/op
+BenchmarkMA72Table/8192/32768-2        	     102	   1164795 ns/op	 2595088 B/op	      23 allocs/op
+BenchmarkMA72Table/32768/4096-2        	      16	   7534810 ns/op	12683040 B/op	      84 allocs/op
+BenchmarkMA72Table/32768/131072-2      	      16	   8826200 ns/op	12511504 B/op	      29 allocs/op
+BenchmarkMA72Ranges/synthetic/128-2    	   26391	      7421 ns/op	       128.0 bodyB/op	         1.000 bodyCalls/op	     357 B/op	       5 allocs/op
+BenchmarkMA72Ranges/synthetic/4096-2   	   21421	      4471 ns/op	      4096 bodyB/op	         1.000 bodyCalls/op	    8293 B/op	      36 allocs/op
+BenchmarkMA72Ranges/synthetic/65536-2  	    2126	     52333 ns/op	     65536 bodyB/op	         1.000 bodyCalls/op	  131174 B/op	     516 allocs/op
+BenchmarkMA72Ranges/tar/128-2          	   58038	      1625 ns/op	       123.0 bodyB/op	         1.000 bodyCalls/op	    1000 B/op	      15 allocs/op
+BenchmarkMA72Ranges/tar/4096-2         	   25431	      4551 ns/op	      4091 bodyB/op	         1.000 bodyCalls/op	    8936 B/op	      15 allocs/op
+BenchmarkMA72Ranges/tar/65536-2        	      60	   2392304 ns/op	    312591 bodyB/op	         2.000 bodyCalls/op	 1037560 B/op	      91 allocs/op
+BenchmarkMA72Ranges/snappy/128-2       	   21703	      5961 ns/op	      1743 bodyB/op	         1.000 bodyCalls/op	   14821 B/op	      10 allocs/op
+BenchmarkMA72Ranges/snappy/4096-2      	    8685	     48307 ns/op	      4648 bodyB/op	         1.000 bodyCalls/op	   41725 B/op	      24 allocs/op
+BenchmarkMA72Ranges/snappy/65536-2     	     391	    260044 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	  470112 B/op	     163 allocs/op
+BenchmarkMA72Ranges/zstd/128-2         	    5583	     20936 ns/op	      1743 bodyB/op	         1.000 bodyCalls/op	   73576 B/op	      24 allocs/op
+BenchmarkMA72Ranges/zstd/4096-2        	    1206	     98294 ns/op	      6297 bodyB/op	         1.000 bodyCalls/op	  308224 B/op	     143 allocs/op
+BenchmarkMA72Ranges/zstd/65536-2       	      36	   3597671 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	 9923874 B/op	    1078 allocs/op
+BenchmarkMA72Ranges/lz4/128-2          	   20719	      5310 ns/op	      1743 bodyB/op	         1.000 bodyCalls/op	    6753 B/op	       8 allocs/op
+BenchmarkMA72Ranges/lz4/4096-2         	    5107	     38641 ns/op	      4650 bodyB/op	         1.000 bodyCalls/op	   32061 B/op	      27 allocs/op
+BenchmarkMA72Ranges/lz4/65536-2        	     327	    278887 ns/op	     55822 bodyB/op	         1.000 bodyCalls/op	  285942 B/op	     159 allocs/op
+BenchmarkMA72Ranges/sst/128-2          	    5322	     20210 ns/op	      2008 bodyB/op	         1.000 bodyCalls/op	   25775 B/op	      27 allocs/op
+BenchmarkMA72Ranges/sst/4096-2         	    1538	     76578 ns/op	      7858 bodyB/op	         1.000 bodyCalls/op	   83617 B/op	      99 allocs/op
+BenchmarkMA72Ranges/sst/65536-2        	     304	    328847 ns/op	     40492 bodyB/op	         1.000 bodyCalls/op	  408224 B/op	     464 allocs/op
+PASS
+variant=table run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA72Table/512/32768-2         	    2508	     39828 ns/op	   93586 B/op	      14 allocs/op
+BenchmarkMA72Table/8192/32768-2        	      82	   1452884 ns/op	 2576656 B/op	      22 allocs/op
+BenchmarkMA72Table/32768/4096-2        	      22	   4757029 ns/op	12504362 B/op	      77 allocs/op
+BenchmarkMA72Table/32768/131072-2      	      12	   7766043 ns/op	12437776 B/op	      28 allocs/op
+BenchmarkMA72Ranges/synthetic/128-2    	    3060	     33690 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  131302 B/op	       5 allocs/op
+BenchmarkMA72Ranges/synthetic/4096-2   	    3639	    140521 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  135269 B/op	      36 allocs/op
+BenchmarkMA72Ranges/synthetic/65536-2  	    1706	     74980 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  196710 B/op	     516 allocs/op
+BenchmarkMA72Ranges/tar/128-2          	    2695	     48404 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  131946 B/op	      15 allocs/op
+BenchmarkMA72Ranges/tar/4096-2         	    3241	     38019 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  135912 B/op	      15 allocs/op
+BenchmarkMA72Ranges/tar/65536-2        	      57	   2580357 ns/op	    393216 bodyB/op	         2.000 bodyCalls/op	 1119776 B/op	      92 allocs/op
+BenchmarkMA72Ranges/snappy/128-2       	     834	    279742 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	   70373 B/op	      10 allocs/op
+BenchmarkMA72Ranges/snappy/4096-2      	    2550	     49597 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	   94205 B/op	      24 allocs/op
+BenchmarkMA72Ranges/snappy/65536-2     	     328	    374679 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	  470112 B/op	     163 allocs/op
+BenchmarkMA72Ranges/zstd/128-2         	    1982	     54810 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	  129128 B/op	      24 allocs/op
+BenchmarkMA72Ranges/zstd/4096-2        	     717	    175136 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	  359041 B/op	     143 allocs/op
+BenchmarkMA72Ranges/zstd/65536-2       	      30	   3454888 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	 9923869 B/op	    1078 allocs/op
+BenchmarkMA72Ranges/lz4/128-2          	    3247	     33667 ns/op	     55822 bodyB/op	         1.000 bodyCalls/op	   63347 B/op	       8 allocs/op
+BenchmarkMA72Ranges/lz4/4096-2         	    1911	     62057 ns/op	     55822 bodyB/op	         1.000 bodyCalls/op	   86448 B/op	      27 allocs/op
+BenchmarkMA72Ranges/lz4/65536-2        	     480	    297898 ns/op	     55822 bodyB/op	         1.000 bodyCalls/op	  288691 B/op	     159 allocs/op
+BenchmarkMA72Ranges/sst/128-2          	    2782	     39446 ns/op	     40492 bodyB/op	         1.000 bodyCalls/op	   65677 B/op	      27 allocs/op
+BenchmarkMA72Ranges/sst/4096-2         	    1300	    103704 ns/op	     40492 bodyB/op	         1.000 bodyCalls/op	  117044 B/op	      99 allocs/op
+BenchmarkMA72Ranges/sst/65536-2        	     289	    367347 ns/op	     40492 bodyB/op	         1.000 bodyCalls/op	  407392 B/op	     464 allocs/op
+PASS
+variant=segments run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA72Table/512/32768-2         	    6520	     15757 ns/op	   43408 B/op	       6 allocs/op
+BenchmarkMA72Table/8192/32768-2        	     366	    273342 ns/op	  626834 B/op	       6 allocs/op
+BenchmarkMA72Table/32768/4096-2        	      96	    948248 ns/op	 2678424 B/op	      61 allocs/op
+BenchmarkMA72Table/32768/131072-2      	     121	    833778 ns/op	 2506896 B/op	       6 allocs/op
+BenchmarkMA72Ranges/synthetic/128-2    	    4210	     45842 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  131301 B/op	       5 allocs/op
+BenchmarkMA72Ranges/synthetic/4096-2   	    3254	     29274 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  135269 B/op	      36 allocs/op
+BenchmarkMA72Ranges/synthetic/65536-2  	    1344	     71361 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  196710 B/op	     516 allocs/op
+BenchmarkMA72Ranges/tar/128-2          	    3638	     35378 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  131944 B/op	      15 allocs/op
+BenchmarkMA72Ranges/tar/4096-2         	    2478	     39065 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  135912 B/op	      15 allocs/op
+BenchmarkMA72Ranges/tar/65536-2        	      51	   2121205 ns/op	    393216 bodyB/op	         2.000 bodyCalls/op	 1100387 B/op	      92 allocs/op
+BenchmarkMA72Ranges/snappy/128-2       	    2991	     32829 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	   70373 B/op	      10 allocs/op
+BenchmarkMA72Ranges/snappy/4096-2      	    3169	     43034 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	   94205 B/op	      24 allocs/op
+BenchmarkMA72Ranges/snappy/65536-2     	     432	    258746 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	  470111 B/op	     163 allocs/op
+BenchmarkMA72Ranges/zstd/128-2         	    1652	     56454 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	  129128 B/op	      24 allocs/op
+BenchmarkMA72Ranges/zstd/4096-2        	     726	    136782 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	  359041 B/op	     143 allocs/op
+BenchmarkMA72Ranges/zstd/65536-2       	      56	   2324007 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	 9923866 B/op	    1078 allocs/op
+BenchmarkMA72Ranges/lz4/128-2          	    4821	     23414 ns/op	     55822 bodyB/op	         1.000 bodyCalls/op	   63896 B/op	       8 allocs/op
+BenchmarkMA72Ranges/lz4/4096-2         	    3055	     44993 ns/op	     55822 bodyB/op	         1.000 bodyCalls/op	   86194 B/op	      27 allocs/op
+BenchmarkMA72Ranges/lz4/65536-2        	     568	    231738 ns/op	     55822 bodyB/op	         1.000 bodyCalls/op	  288914 B/op	     159 allocs/op
+BenchmarkMA72Ranges/sst/128-2          	    3130	     35475 ns/op	     40492 bodyB/op	         1.000 bodyCalls/op	   65264 B/op	      27 allocs/op
+BenchmarkMA72Ranges/sst/4096-2         	    1215	     86444 ns/op	     40492 bodyB/op	         1.000 bodyCalls/op	  117366 B/op	      99 allocs/op
+BenchmarkMA72Ranges/sst/65536-2        	     250	    419965 ns/op	     40492 bodyB/op	         1.000 bodyCalls/op	  408419 B/op	     464 allocs/op
+PASS
+variant=scratch run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA72Table/512/32768-2         	    3639	     26569 ns/op	   94737 B/op	      15 allocs/op
+BenchmarkMA72Table/8192/32768-2        	     100	   1065538 ns/op	 2595092 B/op	      23 allocs/op
+BenchmarkMA72Table/32768/4096-2        	      21	   4566902 ns/op	12683040 B/op	      84 allocs/op
+BenchmarkMA72Table/32768/131072-2      	      32	   3779708 ns/op	12511504 B/op	      29 allocs/op
+BenchmarkMA72Ranges/synthetic/128-2    	    2842	     57461 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  131304 B/op	       5 allocs/op
+BenchmarkMA72Ranges/synthetic/4096-2   	    2988	     38032 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  131304 B/op	       5 allocs/op
+BenchmarkMA72Ranges/synthetic/65536-2  	    1726	     53306 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  131304 B/op	       5 allocs/op
+BenchmarkMA72Ranges/tar/128-2          	    2656	     34126 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  131944 B/op	      15 allocs/op
+BenchmarkMA72Ranges/tar/4096-2         	    3127	     33830 ns/op	    131072 bodyB/op	         1.000 bodyCalls/op	  135912 B/op	      15 allocs/op
+BenchmarkMA72Ranges/tar/65536-2        	      44	   2256771 ns/op	    393216 bodyB/op	         2.000 bodyCalls/op	 1130381 B/op	      92 allocs/op
+BenchmarkMA72Ranges/snappy/128-2       	    2986	     33882 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	   70376 B/op	      10 allocs/op
+BenchmarkMA72Ranges/snappy/4096-2      	    2978	     39131 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	   94186 B/op	      23 allocs/op
+BenchmarkMA72Ranges/snappy/65536-2     	     397	    352115 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	  469353 B/op	     143 allocs/op
+BenchmarkMA72Ranges/zstd/128-2         	    2346	     47308 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	  129128 B/op	      24 allocs/op
+BenchmarkMA72Ranges/zstd/4096-2        	     742	    131586 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	  359048 B/op	     142 allocs/op
+BenchmarkMA72Ranges/zstd/65536-2       	      32	   3496036 ns/op	     55515 bodyB/op	         1.000 bodyCalls/op	 9923129 B/op	    1058 allocs/op
+BenchmarkMA72Ranges/lz4/128-2          	    4484	     27394 ns/op	     55822 bodyB/op	         1.000 bodyCalls/op	   63941 B/op	       8 allocs/op
+BenchmarkMA72Ranges/lz4/4096-2         	    2320	     48493 ns/op	     55822 bodyB/op	         1.000 bodyCalls/op	   85029 B/op	      26 allocs/op
+BenchmarkMA72Ranges/lz4/65536-2        	     423	    219618 ns/op	     55822 bodyB/op	         1.000 bodyCalls/op	  285802 B/op	     139 allocs/op
+BenchmarkMA72Ranges/sst/128-2          	    3310	     40185 ns/op	     40492 bodyB/op	         1.000 bodyCalls/op	   65112 B/op	      27 allocs/op
+BenchmarkMA72Ranges/sst/4096-2         	    1111	     89578 ns/op	     40492 bodyB/op	         1.000 bodyCalls/op	  116789 B/op	      93 allocs/op
+BenchmarkMA72Ranges/sst/65536-2        	     297	    386141 ns/op	     40492 bodyB/op	         1.000 bodyCalls/op	  406776 B/op	     428 allocs/op
+PASS

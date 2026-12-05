@@ -1,0 +1,81 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -101811,6 +101811,7 @@
+ 	raw      int64 // table bytes
+ 	pageOut  int64 // object bytes produced by PAGE segments, REP and COPY likewise (read model)
+ 	repOut   int64
++	hard     bool
+ }
+ 
+ func splAppendSeg(b []byte, s splSeg) []byte {
+@@ -101848,7 +101849,10 @@
+ 	if err != nil || n > splMaxSegs {
+ 		return nil, fmt.Errorf("%w: segment count", errSplice)
+ 	}
+-	t := &splTable{children: children, raw: int64(len(b))}
++	// Every segment consumes at least a kind and one length byte.
++	// Hint allocation without trusting count relative to the available data.
++	capacity := min(n, int64(len(p))/2, max(0, rep.Size))
++	t := &splTable{children: children, raw: int64(len(b)), segs: make([]splSeg, 0, capacity)}
+ 	var out, plain int64
+ 	child := 0
+ 	for i := int64(0); i < n; i++ {
+@@ -101886,6 +101890,7 @@
+ 			}
+ 			s.rec, p = p[:rl:rl], p[rl:]
+ 			t.pageOut += s.outLen
++			t.hard = t.hard || s.rec[0] == repPQCodecLZ4Raw || s.rec[0] == repPQCodecBrotli
+ 		default:
+ 			return nil, fmt.Errorf("%w: segment type %d", errSplice, s.kind)
+ 		}
+@@ -101920,6 +101925,22 @@
+ 		return nil, fmt.Errorf("%w: recipe counts", errSplice)
+ 	}
+ 	var table []byte
++	if nt > 1 {
++		// A capacity hint only. The original ordered verification below
++		// remains responsible for every member and every error.
++		total := int64(0)
++		valid := true
++		for _, m := range r.Members[nc : nc+nt] {
++			if m.Role != repStored || m.Size < 0 || m.Size > splMaxTable-total {
++				valid = false
++				break
++			}
++			total += m.Size
++		}
++		if valid {
++			table = make([]byte, 0, total)
++		}
++	}
+ 	for i, m := range r.Members {
+ 		switch {
+ 		case i < int(nc):
+@@ -101934,7 +101955,12 @@
+ 			if err != nil {
+ 				return nil, err
+ 			}
+-			table = append(table, b...)
++			if nt == 1 {
++				// getExact returns an owned, authenticated immutable slice.
++				table = b
++			} else {
++				table = append(table, b...)
++			}
+ 		default:
+ 			if m.Role != repBody {
+ 				return nil, fmt.Errorf("%w: last member is not the body", errSplice)
+@@ -102234,12 +102260,7 @@
+ 	if err != nil {
+ 		return false
+ 	}
+-	for _, sg := range t.segs {
+-		if sg.kind == splPage && (sg.rec[0] == repPQCodecLZ4Raw || sg.rec[0] == repPQCodecBrotli) {
+-			return true
+-		}
+-	}
+-	return false
++	return t.hard
+ }
+ 
+ // walkSplice walks a splice child into its own reach set: the child's body is a slice of the parent's, so

@@ -1,0 +1,14 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -101848,7 +101848,10 @@
+ 	if err != nil || n > splMaxSegs {
+ 		return nil, fmt.Errorf("%w: segment count", errSplice)
+ 	}
+-	t := &splTable{children: children, raw: int64(len(b))}
++	// Every segment consumes at least a kind and one length byte.
++	// Hint allocation without trusting count relative to the available data.
++	capacity := min(n, int64(len(p))/2, max(0, rep.Size))
++	t := &splTable{children: children, raw: int64(len(b)), segs: make([]splSeg, 0, capacity)}
+ 	var out, plain int64
+ 	child := 0
+ 	for i := int64(0); i < n; i++ {

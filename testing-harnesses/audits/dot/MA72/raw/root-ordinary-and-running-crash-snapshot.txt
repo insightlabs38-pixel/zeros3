@@ -1,0 +1,46 @@
+=== RUN   TestMA72SpeculativeEnd
+    ma72_extra_test.go:22: exact body verification at readable end: bytes=128 calls=1
+--- PASS: TestMA72SpeculativeEnd (0.00s)
+=== RUN   TestMA72ShortWriter
+=== RUN   TestMA72ShortWriter/copy
+=== RUN   TestMA72ShortWriter/snappy
+=== RUN   TestMA72ShortWriter/zstd
+--- PASS: TestMA72ShortWriter (0.17s)
+    --- PASS: TestMA72ShortWriter/copy (0.00s)
+    --- PASS: TestMA72ShortWriter/snappy (0.02s)
+    --- PASS: TestMA72ShortWriter/zstd (0.14s)
+=== RUN   TestMA72RangeBounds
+--- PASS: TestMA72RangeBounds (0.00s)
+=== RUN   TestMA72BodyWindowEdges
+    ma72_extra_test.go:117: crossing cap=0 body=262144 calls=2
+    ma72_extra_test.go:117: crossing cap=147456 body=163840 calls=3
+--- PASS: TestMA72BodyWindowEdges (0.00s)
+=== RUN   TestB10SpliceExact
+    zeros3_b10_test.go:473: pa_snappy_v1.parquet: 45 pages, 0 refused, deep 174448 of 140094 bytes
+    zeros3_b10_test.go:473: pa_snappy_v2.parquet: 45 pages, 0 refused, deep 174527 of 140181 bytes
+    zeros3_b10_test.go:473: pa_zstd_v1.parquet: 45 pages, 0 refused, deep 174446 of 112599 bytes
+    zeros3_b10_test.go:473: pa_lz4_raw.parquet: 45 pages, 0 refused, deep 174779 of 140103 bytes
+    zeros3_b10_test.go:473: pa_brotli.parquet: 45 pages, 0 refused, deep 174774 of 111014 bytes
+    zeros3_b10_test.go:473: rocksdb_lz4_small.sst: 74 pages, 0 refused, deep 76727 of 51702 bytes
+    zeros3_b10_test.go:473: rocksdb_lz4hc_small.sst: 75 pages, 0 refused, deep 78319 of 49592 bytes
+    zeros3_b10_test.go:473: rocksdb-zstd.sst: 3 pages, 0 refused, deep 12752 of 6059 bytes
+--- PASS: TestB10SpliceExact (6.51s)
+=== RUN   TestB10SpliceOptimize
+    zeros3_b10_test.go:541: gems/demo-1.0.gem: rep over aaa0416c (depth 1)
+    zeros3_b10_test.go:541: gems/demo-1.1.gem: rep over 012f58d1 (depth 2)
+    zeros3_b10_test.go:541: gems/demo-1.2.gem: rep over 4b70a115 (depth 3)
+    zeros3_b10_test.go:541: oci/layer0.tar.gz: rep over 3e14e4a6 (depth 3)
+    zeros3_b10_test.go:541: oci/layer1.tar.gz: rep over 3215767d (depth 2)
+    zeros3_b10_test.go:551: store: B8 canonical 4847523 bytes, B10 splice 2346152 bytes
+--- PASS: TestB10SpliceOptimize (57.54s)
+=== RUN   TestB10SpliceDamage
+2026/12/05 12:53:38 zeros3: authoritative body of manifest 01a24757-064a-7a93-9e0b-0fc8ec9240f2 unreadable, trying its CDC chunk list: representation: corrupt: kind 16: authority: body record missing: 224fd003acb8
+2026/12/05 12:53:39 zeros3: authoritative body of manifest 01a24757-064a-7a93-9e0b-0fc8ec9240f2 unreadable, trying its CDC chunk list: representation: corrupt: kind 16: body 224fd003acb8: authority: corrupt body record: checksum
+--- PASS: TestB10SpliceDamage (4.72s)
+=== RUN   TestB10SpliceRefusals
+--- PASS: TestB10SpliceRefusals (0.79s)
+=== RUN   TestB10SpliceSharedChild
+--- PASS: TestB10SpliceSharedChild (3.35s)
+=== RUN   TestB10SpliceConcurrentReads
+--- PASS: TestB10SpliceConcurrentReads (7.36s)
+=== RUN   TestB10SpliceCrashMatrix

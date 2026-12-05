@@ -1,0 +1,126 @@
+variant=stock run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA72Construct/tar-2         	       1	1188897966 ns/op	   9564052 inputB/op	       412.0 inputCalls/op	282662424 B/op	   26615 allocs/op
+--- BENCH: BenchmarkMA72Construct/tar-2
+    ma72_extra_test.go:61: rep=53b963e9257a8846bb434530d09063a4a7ad7c5fda9500176e1ab90d1be5c402
+BenchmarkMA72Construct/lz4-2         	      24	   5963376 ns/op	    165597 inputB/op	       140.0 inputCalls/op	 5681299 B/op	    1472 allocs/op
+--- BENCH: BenchmarkMA72Construct/lz4-2
+    ma72_extra_test.go:61: rep=78d12cb46cd43415fb7fbdf0f4efbb884a3e31ebdd7887cc86b89538f7fe6e39
+BenchmarkMA72Construct/sst-2         	      25	   6637257 ns/op	    103154 inputB/op	       230.0 inputCalls/op	 6845798 B/op	    4631 allocs/op
+--- BENCH: BenchmarkMA72Construct/sst-2
+    ma72_extra_test.go:61: rep=77f4b27f6d18eafb9b5d8231e689fd4acf6f3839cbe494c7e962a3088931e1ea
+PASS
+variant=source run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA72Construct/tar-2         	       1	1351178915 ns/op	   6657196 inputB/op	       313.0 inputCalls/op	275529072 B/op	   26561 allocs/op
+--- BENCH: BenchmarkMA72Construct/tar-2
+    ma72_extra_test.go:61: rep=53b963e9257a8846bb434530d09063a4a7ad7c5fda9500176e1ab90d1be5c402
+BenchmarkMA72Construct/lz4-2         	      31	   4681774 ns/op	    165597 inputB/op	       140.0 inputCalls/op	 5622349 B/op	    1470 allocs/op
+--- BENCH: BenchmarkMA72Construct/lz4-2
+    ma72_extra_test.go:61: rep=78d12cb46cd43415fb7fbdf0f4efbb884a3e31ebdd7887cc86b89538f7fe6e39
+BenchmarkMA72Construct/sst-2         	      33	   4682553 ns/op	     54803 inputB/op	       156.0 inputCalls/op	 6762508 B/op	    4553 allocs/op
+--- BENCH: BenchmarkMA72Construct/sst-2
+    ma72_extra_test.go:61: rep=77f4b27f6d18eafb9b5d8231e689fd4acf6f3839cbe494c7e962a3088931e1ea
+PASS
+variant=scratch-clip-build run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA72Construct/tar-2         	       1	 989317956 ns/op	   9564052 inputB/op	       412.0 inputCalls/op	276620472 B/op	   26554 allocs/op
+--- BENCH: BenchmarkMA72Construct/tar-2
+    ma72_extra_test.go:61: rep=53b963e9257a8846bb434530d09063a4a7ad7c5fda9500176e1ab90d1be5c402
+BenchmarkMA72Construct/lz4-2         	      43	   3502916 ns/op	    165597 inputB/op	       140.0 inputCalls/op	 4118747 B/op	    1379 allocs/op
+--- BENCH: BenchmarkMA72Construct/lz4-2
+    ma72_extra_test.go:61: rep=78d12cb46cd43415fb7fbdf0f4efbb884a3e31ebdd7887cc86b89538f7fe6e39
+BenchmarkMA72Construct/sst-2         	      39	   3584587 ns/op	    103154 inputB/op	       230.0 inputCalls/op	 4365383 B/op	    4482 allocs/op
+--- BENCH: BenchmarkMA72Construct/sst-2
+    ma72_extra_test.go:61: rep=77f4b27f6d18eafb9b5d8231e689fd4acf6f3839cbe494c7e962a3088931e1ea
+PASS
+variant=stock run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA72Construct/tar-2         	       1	1039084308 ns/op	   9564052 inputB/op	       412.0 inputCalls/op	277628032 B/op	   26588 allocs/op
+--- BENCH: BenchmarkMA72Construct/tar-2
+    ma72_extra_test.go:61: rep=53b963e9257a8846bb434530d09063a4a7ad7c5fda9500176e1ab90d1be5c402
+BenchmarkMA72Construct/lz4-2         	      28	   4796039 ns/op	    165597 inputB/op	       140.0 inputCalls/op	 5617161 B/op	    1470 allocs/op
+--- BENCH: BenchmarkMA72Construct/lz4-2
+    ma72_extra_test.go:61: rep=78d12cb46cd43415fb7fbdf0f4efbb884a3e31ebdd7887cc86b89538f7fe6e39
+BenchmarkMA72Construct/sst-2         	      24	  13983964 ns/op	    103154 inputB/op	       230.0 inputCalls/op	 6819985 B/op	    4631 allocs/op
+--- BENCH: BenchmarkMA72Construct/sst-2
+    ma72_extra_test.go:61: rep=77f4b27f6d18eafb9b5d8231e689fd4acf6f3839cbe494c7e962a3088931e1ea
+PASS
+variant=source run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA72Construct/tar-2         	       1	 930490859 ns/op	   6657196 inputB/op	       313.0 inputCalls/op	277121880 B/op	   26519 allocs/op
+--- BENCH: BenchmarkMA72Construct/tar-2
+    ma72_extra_test.go:61: rep=53b963e9257a8846bb434530d09063a4a7ad7c5fda9500176e1ab90d1be5c402
+BenchmarkMA72Construct/lz4-2         	      22	   6200275 ns/op	    165597 inputB/op	       140.0 inputCalls/op	 5652221 B/op	    1472 allocs/op
+--- BENCH: BenchmarkMA72Construct/lz4-2
+    ma72_extra_test.go:61: rep=78d12cb46cd43415fb7fbdf0f4efbb884a3e31ebdd7887cc86b89538f7fe6e39
+BenchmarkMA72Construct/sst-2         	      32	   4421463 ns/op	     54803 inputB/op	       156.0 inputCalls/op	 6806569 B/op	    4558 allocs/op
+--- BENCH: BenchmarkMA72Construct/sst-2
+    ma72_extra_test.go:61: rep=77f4b27f6d18eafb9b5d8231e689fd4acf6f3839cbe494c7e962a3088931e1ea
+PASS
+variant=scratch-clip-build run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA72Construct/tar-2         	       1	1246618504 ns/op	   9564052 inputB/op	       412.0 inputCalls/op	282273808 B/op	   26627 allocs/op
+--- BENCH: BenchmarkMA72Construct/tar-2
+    ma72_extra_test.go:61: rep=53b963e9257a8846bb434530d09063a4a7ad7c5fda9500176e1ab90d1be5c402
+BenchmarkMA72Construct/lz4-2         	      40	   3900580 ns/op	    165597 inputB/op	       140.0 inputCalls/op	 4131365 B/op	    1379 allocs/op
+--- BENCH: BenchmarkMA72Construct/lz4-2
+    ma72_extra_test.go:61: rep=78d12cb46cd43415fb7fbdf0f4efbb884a3e31ebdd7887cc86b89538f7fe6e39
+BenchmarkMA72Construct/sst-2         	      42	   4018293 ns/op	    103154 inputB/op	       230.0 inputCalls/op	 4375769 B/op	    4482 allocs/op
+--- BENCH: BenchmarkMA72Construct/sst-2
+    ma72_extra_test.go:61: rep=77f4b27f6d18eafb9b5d8231e689fd4acf6f3839cbe494c7e962a3088931e1ea
+PASS
+variant=stock run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA72Construct/tar-2         	       1	 906758900 ns/op	   9564052 inputB/op	       412.0 inputCalls/op	281575704 B/op	   26631 allocs/op
+--- BENCH: BenchmarkMA72Construct/tar-2
+    ma72_extra_test.go:61: rep=53b963e9257a8846bb434530d09063a4a7ad7c5fda9500176e1ab90d1be5c402
+BenchmarkMA72Construct/lz4-2         	      36	   4455944 ns/op	    165597 inputB/op	       140.0 inputCalls/op	 5635931 B/op	    1470 allocs/op
+--- BENCH: BenchmarkMA72Construct/lz4-2
+    ma72_extra_test.go:61: rep=78d12cb46cd43415fb7fbdf0f4efbb884a3e31ebdd7887cc86b89538f7fe6e39
+BenchmarkMA72Construct/sst-2         	      18	  16569765 ns/op	    103154 inputB/op	       230.0 inputCalls/op	 6834438 B/op	    4632 allocs/op
+--- BENCH: BenchmarkMA72Construct/sst-2
+    ma72_extra_test.go:61: rep=77f4b27f6d18eafb9b5d8231e689fd4acf6f3839cbe494c7e962a3088931e1ea
+PASS
+variant=source run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA72Construct/tar-2         	       1	 953825184 ns/op	   6657196 inputB/op	       313.0 inputCalls/op	278262312 B/op	   26564 allocs/op
+--- BENCH: BenchmarkMA72Construct/tar-2
+    ma72_extra_test.go:61: rep=53b963e9257a8846bb434530d09063a4a7ad7c5fda9500176e1ab90d1be5c402
+BenchmarkMA72Construct/lz4-2         	      33	   4653032 ns/op	    165597 inputB/op	       140.0 inputCalls/op	 5659191 B/op	    1470 allocs/op
+--- BENCH: BenchmarkMA72Construct/lz4-2
+    ma72_extra_test.go:61: rep=78d12cb46cd43415fb7fbdf0f4efbb884a3e31ebdd7887cc86b89538f7fe6e39
+BenchmarkMA72Construct/sst-2         	      27	   5099750 ns/op	     54803 inputB/op	       156.0 inputCalls/op	 6790210 B/op	    4556 allocs/op
+--- BENCH: BenchmarkMA72Construct/sst-2
+    ma72_extra_test.go:61: rep=77f4b27f6d18eafb9b5d8231e689fd4acf6f3839cbe494c7e962a3088931e1ea
+PASS
+variant=scratch-clip-build run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA72Construct/tar-2         	       1	1129892149 ns/op	   9564052 inputB/op	       412.0 inputCalls/op	271537016 B/op	   26527 allocs/op
+--- BENCH: BenchmarkMA72Construct/tar-2
+    ma72_extra_test.go:61: rep=53b963e9257a8846bb434530d09063a4a7ad7c5fda9500176e1ab90d1be5c402
+BenchmarkMA72Construct/lz4-2         	      36	   4601324 ns/op	    165597 inputB/op	       140.0 inputCalls/op	 4132332 B/op	    1380 allocs/op
+--- BENCH: BenchmarkMA72Construct/lz4-2
+    ma72_extra_test.go:61: rep=78d12cb46cd43415fb7fbdf0f4efbb884a3e31ebdd7887cc86b89538f7fe6e39
+BenchmarkMA72Construct/sst-2         	      31	   4830076 ns/op	    103154 inputB/op	       230.0 inputCalls/op	 4380754 B/op	    4483 allocs/op
+--- BENCH: BenchmarkMA72Construct/sst-2
+    ma72_extra_test.go:61: rep=77f4b27f6d18eafb9b5d8231e689fd4acf6f3839cbe494c7e962a3088931e1ea
+PASS

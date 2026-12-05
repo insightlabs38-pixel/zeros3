@@ -439,3 +439,6 @@ JSON recipes repeat fixed-length IDs and retain all geometry/tables; the 4 MiB e
 
 ### LR44-IDEA-01: Qualify opt-in compact translation recipes without silently increasing headroom
 An actual 2050-frame case crossed the old direct recipe cap but round-tripped through a real pack in a 217160 B compact full record. Above that the complete representation and source block limits still dominate. Before any use, plan version negotiation and migration, native descriptors where needed, independent signed reads and page-admission tradeoffs.
+
+### MA72-IDEA-01: Price actual nested codec warm-up without cross-body cache aliasing
+The planner models child source geometry proportional to output plus restart halos; untouched child state remains lazy. Profile exact nested archive and page histories before narrowing the read-cost model. A decoded PAGE requires its full input unless a genuinely positioned authenticated codec is demonstrated.

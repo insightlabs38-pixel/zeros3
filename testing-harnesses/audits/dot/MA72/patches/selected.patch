@@ -1,0 +1,255 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -101811,6 +101811,7 @@
+ 	raw      int64 // table bytes
+ 	pageOut  int64 // object bytes produced by PAGE segments, REP and COPY likewise (read model)
+ 	repOut   int64
++	hard     bool
+ }
+ 
+ func splAppendSeg(b []byte, s splSeg) []byte {
+@@ -101848,7 +101849,10 @@
+ 	if err != nil || n > splMaxSegs {
+ 		return nil, fmt.Errorf("%w: segment count", errSplice)
+ 	}
+-	t := &splTable{children: children, raw: int64(len(b))}
++	// Every segment consumes at least a kind and one length byte.
++	// Hint allocation without trusting count relative to the available data.
++	capacity := min(n, int64(len(p))/2, max(0, rep.Size), 1<<16)
++	t := &splTable{children: children, raw: int64(len(b)), segs: make([]splSeg, 0, capacity)}
+ 	var out, plain int64
+ 	child := 0
+ 	for i := int64(0); i < n; i++ {
+@@ -101886,6 +101890,7 @@
+ 			}
+ 			s.rec, p = p[:rl:rl], p[rl:]
+ 			t.pageOut += s.outLen
++			t.hard = t.hard || s.rec[0] == repPQCodecLZ4Raw || s.rec[0] == repPQCodecBrotli
+ 		default:
+ 			return nil, fmt.Errorf("%w: segment type %d", errSplice, s.kind)
+ 		}
+@@ -101920,6 +101925,22 @@
+ 		return nil, fmt.Errorf("%w: recipe counts", errSplice)
+ 	}
+ 	var table []byte
++	if nt > 1 {
++		// A capacity hint only. The original ordered verification below
++		// remains responsible for every member and every error.
++		total := int64(0)
++		valid := true
++		for _, m := range r.Members[nc : nc+nt] {
++			if m.Role != repStored || m.Size < 0 || m.Size > splMaxTable-total {
++				valid = false
++				break
++			}
++			total += m.Size
++		}
++		if valid && total <= 4<<20 {
++			table = make([]byte, 0, total)
++		}
++	}
+ 	for i, m := range r.Members {
+ 		switch {
+ 		case i < int(nc):
+@@ -101934,7 +101955,12 @@
+ 			if err != nil {
+ 				return nil, err
+ 			}
+-			table = append(table, b...)
++			if nt == 1 {
++				// getExact returns an owned, authenticated immutable slice.
++				table = b
++			} else {
++				table = append(table, b...)
++			}
+ 		default:
+ 			if m.Role != repBody {
+ 				return nil, fmt.Errorf("%w: last member is not the body", errSplice)
+@@ -102059,17 +102085,26 @@
+ 	return nil
+ }
+ 
++func splWriteExactly(w io.Writer, p []byte) error {
++	n, err := w.Write(p)
++	if err == nil && n != len(p) {
++		return io.ErrShortWrite
++	}
++	return err
++}
++
+ // splWrite produces object bytes [a, b) of segment s (relative to the object) to w.
+-func splWrite(c *repCall, s *splSeg, d io.ReaderAt, a, b int64, w io.Writer) error {
++func splWrite(c *repCall, s *splSeg, d io.ReaderAt, a, b int64, w io.Writer, scratch *[]byte) error {
+ 	switch s.kind {
+ 	case splCopy:
+-		buf := make([]byte, min(b-a, 1<<20))
++		buf := slices.Grow((*scratch)[:0], int(min(b-a, 1<<20)))[:min(b-a, 1<<20)]
++		*scratch = buf
+ 		for at := a; at < b; {
+ 			n := min(int64(len(buf)), b-at)
+ 			if k, err := d.ReadAt(buf[:n], s.plain+at-s.out); int64(k) != n {
+ 				return fmt.Errorf("%w: deep stream at %d: %v", errRepShort, s.plain+at-s.out, err)
+ 			}
+-			if _, err := w.Write(buf[:n]); err != nil {
++			if err := splWriteExactly(w, buf[:n]); err != nil {
+ 				return err
+ 			}
+ 			at += n
+@@ -102094,8 +102129,7 @@
+ 		if err != nil {
+ 			return err
+ 		}
+-		_, err = w.Write(out[a-s.out : b-s.out])
+-		return err
++		return splWriteExactly(w, out[a-s.out:b-s.out])
+ 	}
+ 	e, child, m, err := splChild(c, s, d)
+ 	if err != nil {
+@@ -102129,8 +102163,7 @@
+ 		if err := e.runWork(m.Child, child, c.depth+1, c.path, &repBound{w: &buf, max: m.Size}, c.decodeWork()); err != nil {
+ 			return err
+ 		}
+-		_, err = w.Write(buf.Bytes()[a-s.out : b-s.out])
+-		return err
++		return splWriteExactly(w, buf.Bytes()[a-s.out:b-s.out])
+ 	}
+ 	return produce(w)
+ }
+@@ -102176,6 +102209,7 @@
+ 		return err
+ 	}
+ 	window := splBodyWindow{src: d, size: t.plain}
++	var scratch []byte
+ 	for i := range t.segs {
+ 		s := &t.segs[i]
+ 		if err := c.decodeWork().step(1); err != nil {
+@@ -102185,7 +102219,7 @@
+ 		if s.kind != splRep && len(t.segs) > 1 {
+ 			body = &window
+ 		}
+-		if err := splWrite(c, s, body, s.out, s.out+s.outLen, c.W); err != nil {
++		if err := splWrite(c, s, body, s.out, s.out+s.outLen, c.W, &scratch); err != nil {
+ 			return fmt.Errorf("segment %d: %w", i, err)
+ 		}
+ 	}
+@@ -102204,7 +102238,7 @@
+ 	if err != nil {
+ 		return err
+ 	}
+-	if off < 0 || n < 0 || off+n > c.Rep.Size {
++	if off < 0 || n < 0 || off > c.Rep.Size || n > c.Rep.Size-off {
+ 		return fmt.Errorf("%w: range", errRepLimit)
+ 	}
+ 	d, err := splBody(c)
+@@ -102214,14 +102248,30 @@
+ 	end := off + n
+ 	i, _ := slices.BinarySearchFunc(t.segs, off, func(s splSeg, x int64) int { return cmp.Compare(s.out+s.outLen, x+1) })
+ 	multiple := i+1 < len(t.segs) && t.segs[i+1].out < end
+-	window := splBodyWindow{src: d, size: t.plain}
++	limit := t.plain
++	if multiple {
++		last := sort.Search(len(t.segs), func(k int) bool { return t.segs[k].out >= end }) - 1
++		for ; last >= i; last-- {
++			s := &t.segs[last]
++			if s.kind == splCopy {
++				limit = s.plain + min(end-s.out, s.outLen)
++				break
++			}
++			if s.kind == splPage {
++				limit = s.plain + s.plainLen
++				break
++			}
++		}
++	}
++	window := splBodyWindow{src: d, size: limit}
++	var scratch []byte
+ 	for ; i < len(t.segs) && t.segs[i].out < end; i++ {
+ 		s := &t.segs[i]
+ 		body := d
+ 		if multiple && s.kind != splRep {
+ 			body = &window
+ 		}
+-		if err := splWrite(c, s, body, max(off, s.out), min(end, s.out+s.outLen), w); err != nil {
++		if err := splWrite(c, s, body, max(off, s.out), min(end, s.out+s.outLen), w, &scratch); err != nil {
+ 			return fmt.Errorf("segment %d: %w", i, err)
+ 		}
+ 	}
+@@ -102234,12 +102284,7 @@
+ 	if err != nil {
+ 		return false
+ 	}
+-	for _, sg := range t.segs {
+-		if sg.kind == splPage && (sg.rec[0] == repPQCodecLZ4Raw || sg.rec[0] == repPQCodecBrotli) {
+-			return true
+-		}
+-	}
+-	return false
++	return t.hard
+ }
+ 
+ // walkSplice walks a splice child into its own reach set: the child's body is a slice of the parent's, so
+@@ -102387,6 +102432,16 @@
+ 	if err := repReadFullAt(ra, payload, off); err != nil {
+ 		return false
+ 	}
++	return sb.pagePayload(comp, payload, off, want)
++}
++
++// pagePayload consumes the owned payload of an already-read SST block
++// or a Parquet positioned read. Exact replay verification is unchanged.
++func (sb *splBuilder) pagePayload(comp *repPQCompressor, payload []byte, off, want int64) bool {
++	n := int64(len(payload))
++	if n < 1 || n > splMaxPage || want < 0 || want > splMaxPage || sb.held+want > splMaxHeldPlain || sb.opt.noPage {
++		return false
++	}
+ 	body, rec, err := comp.Analyze(payload, want)
+ 	if err != nil {
+ 		return false
+@@ -102435,7 +102490,7 @@
+ 		default:
+ 			continue
+ 		}
+-		if sb.opt.shared != nil {
++		if len(sb.opt.shared) != 0 {
+ 			h := sha256.New()
+ 			if _, err := io.Copy(h, io.NewSectionReader(ra, body, esz)); err != nil {
+ 				return err
+@@ -102572,7 +102627,7 @@
+ 		if comps[codec] == nil {
+ 			comps[codec] = repPQNewCompressor(codec, plim)
+ 		}
+-		if !sb.page(comps[codec], ra, int64(h.Off)+int64(skip), int64(h.Size)-int64(skip), want) {
++		if !sb.pagePayload(comps[codec], rb.Payload[skip:], int64(h.Off)+int64(skip), want) {
+ 			sb.st.Refused++
+ 		}
+ 	}
+@@ -102665,11 +102720,19 @@
+ 	table := append([]byte(nil), splMagic...)
+ 	var segs []splSeg
+ 	var members []repMember
++	var transfer []byte
++	copySpan := func(r io.ReaderAt, a, n int64) error {
++		if transfer == nil {
++			transfer = make([]byte, 32<<10)
++		}
++		_, err := io.CopyBuffer(dw, io.NewSectionReader(r, a, n), transfer)
++		return err
++	}
+ 	copyRaw := func(a, n int64) error {
+ 		if n == 0 {
+ 			return nil
+ 		}
+-		if _, err := io.Copy(dw, io.NewSectionReader(ra, a, n)); err != nil {
++		if err := copySpan(ra, a, n); err != nil {
+ 			return err
+ 		}
+ 		dn += n
+@@ -102686,7 +102749,7 @@
+ 		}
+ 		switch u.kind {
+ 		case splRep:
+-			if _, err := io.Copy(dw, io.NewSectionReader(u.plainF, 0, u.plainLen)); err != nil {
++			if err := copySpan(u.plainF, 0, u.plainLen); err != nil {
+ 				return nil, nil, err
+ 			}
+ 			segs = append(segs, splSeg{kind: splRep, plainLen: u.plainLen})
