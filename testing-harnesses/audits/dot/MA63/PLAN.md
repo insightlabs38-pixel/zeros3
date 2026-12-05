@@ -1,0 +1,8 @@
+# MA63: Top-level optimizer reuse and plan-cache I/O
+
+Provisional next contiguous scope DF39 zeros3.go 93687–94289, or equivalent after a new verified development close. Start only after MA62 closes; recheck DF40 and Duet. Scope includes the real AuthorityOptimize orchestration, no-change memo, on-disk derived planner cache and trim. MA62 separately tested settled part signatures; do not rerun that as the main issue.
+
+- Account cold and warm optimizer work phase by phase (graph generation, separate report/placement passes, rekeying without graph, cache name enumeration, serialization, lookup and disk use). Identify repeatedly traversed manifests or components with exact ownership invariants. Capture route selection, native complete option/record digests, all report fields not including wall time, signed/whole bytes, and no-change behavior across reopen and new writes.
+- Audit no-change memo key binding: every scope, selected/pinned options, outside dependencies, cache policy, mutable publication inputs and read/storage layout changes. Reject claims of missing invalidation without a benign local reproduction, and keep crash-safe persistence separate from performance changes.
+- Audit mirrored file writes, accounting for allocated vs logical count, eviction/trimming and bounded peak memory. Exercise meaningful full-cache and no-work lanes rather than charging native performance to isolated string formatting. Reuse safe cache fixtures only if executable-hash/key dependencies are controlled.
+- Give archive finalization and additional global/frontier work separate timing lanes if they affect production cost. Check active DF40 cache changes before preserving any patch. Publish tested diffs on audit/dot only, anchored to the tested closed source.
