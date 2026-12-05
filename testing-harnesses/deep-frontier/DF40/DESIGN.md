@@ -107,3 +107,7 @@ The detection boundary is no weaker than DF39's:
   stores that older builds keep reading. Legacy copies clear the markers.
 - Authority revert now keeps journal-shape features. Before, it dropped them, and a store with compact or J2
   frames then refused to replay.
+- **One-way once used.** After a store has written compact frames or binary manifests, no older build reads it
+  again: history is never rewritten, unseal keeps `journalcompact`, authority revert keeps both features, and a
+  legacy copy refuses such a store. This is the same contract as the J2 `journalbin` fence. Operators who need an
+  older build to keep reading a store create it with the off switches.
