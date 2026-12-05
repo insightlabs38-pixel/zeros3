@@ -1,0 +1,26 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -86107,6 +86107,7 @@
+ 	b := s.newCASBatch()
+ 	defer b.Abort()
+ 	var pending int
++	var chunkScratch []byte
+ 	for i := uint64(0); i < nch; i++ {
+ 		var sum [32]byte
+ 		if _, err := io.ReadFull(tr, sum[:]); err != nil {
+@@ -86116,7 +86117,14 @@
+ 		if err != nil || l < 1 || l > maxPackedChunkBytes {
+ 			return fmt.Errorf("import closure: chunk length")
+ 		}
+-		data := make([]byte, l)
++		if uint64(cap(chunkScratch)) < l {
++			chunkScratch = make([]byte, l)
++		} else {
++			chunkScratch = chunkScratch[:l]
++		}
++		// Both CAS paths consume the verified bytes into a staged file
++		// synchronously; only the file, not the input slice, survives.
++		data := chunkScratch
+ 		if _, err := io.ReadFull(tr, data); err != nil {
+ 			return err
+ 		}

@@ -1,0 +1,11 @@
+=== RUN   TestMA51ExactPlan
+    wire_test.go:76: MA51PLAN n=1 w=1 thin=false bytes=4253 chunks=1 refs=7ef0ca626bbb058dd443bb78e33b888bdec8295c96e51f5545f96370870c10b9
+    wire_test.go:76: MA51PLAN n=1 w=1 thin=true bytes=123 chunks=0 refs=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    wire_test.go:76: MA51PLAN n=27 w=29 thin=false bytes=374985 chunks=84 refs=4772d5978291501f591278556be16e72a4b4a14ed3bcb4aca7df96fd02a80357
+    wire_test.go:76: MA51PLAN n=27 w=29 thin=true bytes=354335 chunks=79 refs=d3600d983738ed646406e705c719ae3678c8c242bd027a47223ff99ee4c43742
+    wire_test.go:76: MA51PLAN n=255 w=263 thin=false bytes=5490386 chunks=774 refs=a862c992377a03943a8b2fd927fa7718e7f7a8058f58497b53c8fa3fb1929367
+    wire_test.go:76: MA51PLAN n=255 w=263 thin=true bytes=5321056 chunks=733 refs=cfcbc72ac4fe0622c6376bb83ab032ff24602f82fa48c876ba3b8af9f6745c0d
+    wire_test.go:76: MA51PLAN n=512 w=324 thin=false bytes=11238739 chunks=1349 refs=47f906a4c35788ea7d641ae1144bfde639dd899826aa069f29be9ce4e6de4dc7
+    wire_test.go:76: MA51PLAN n=512 w=324 thin=true bytes=10945509 chunks=1278 refs=25b5a2ba6766d522776dafbc059e7dc6a7c566950b97a2f96b42199d1b4da6d0
+--- PASS: TestMA51ExactPlan (0.15s)
+PASS

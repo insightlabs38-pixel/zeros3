@@ -1,0 +1,79 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -85879,7 +85879,7 @@
+ 
+ type authClosureWire struct {
+ 	records []*authRecord
+-	chunks  []chunkRef
++	chunks  []authPiece
+ 	size    int64
+ }
+ 
+@@ -85898,6 +85898,17 @@
+ 		return nil
+ 	}
+ 	seen := map[[32]byte]bool{}
++	note := func(sum [32]byte, n int64) error {
++		if n <= 0 || n > maxSyncChunkBytes {
++			return errAuthCorrupt
++		}
++		if seen[sum] || held[sum] {
++			return nil
++		}
++		seen[sum] = true
++		wire.chunks = append(wire.chunks, authPiece{sum, n})
++		return add(int64(sha256.Size) + prefix(n) + n)
++	}
+ 	for _, r := range recs {
+ 		rb, err := r.marshal()
+ 		if err != nil {
+@@ -85907,21 +85918,24 @@
+ 		if err := add(prefix(length) + length); err != nil {
+ 			return wire, err
+ 		}
++		if r.Form != authFormRep {
++			for _, p := range r.Pieces {
++				if err := note(p.SHA, p.Len); err != nil {
++					return wire, err
++				}
++			}
++			continue
++		}
+ 		refs, err := s.authRecordChunks(r)
+ 		if err != nil {
+ 			return wire, err
+ 		}
+ 		for _, c := range refs {
+ 			sum, err := decodeHexSHA256(c.SHA256)
+-			if err != nil || c.Length <= 0 || c.Length > maxSyncChunkBytes {
++			if err != nil {
+ 				return wire, errAuthCorrupt
+ 			}
+-			if seen[sum] || held[sum] {
+-				continue
+-			}
+-			seen[sum] = true
+-			wire.chunks = append(wire.chunks, c)
+-			if err := add(int64(sha256.Size) + prefix(c.Length) + c.Length); err != nil {
++			if err := note(sum, c.Length); err != nil {
+ 				return wire, err
+ 			}
+ 		}
+@@ -85968,13 +85982,13 @@
+ 		return err
+ 	}
+ 	for _, c := range wire.chunks {
+-		sum, _ := decodeHexSHA256(c.SHA256) // validated during planning
++		sum := c.SHA
+ 		data, err := s.casRead(sum)
+ 		if err != nil {
+-			return fmt.Errorf("export closure: component %s: %w", c.SHA256[:12], err)
++			return fmt.Errorf("export closure: component %x: %w", sum[:6], err)
+ 		}
+-		if int64(len(data)) != c.Length {
+-			return fmt.Errorf("export closure: component %s: %w", c.SHA256[:12], errAuthMismatch)
++		if int64(len(data)) != c.Len {
++			return fmt.Errorf("export closure: component %x: %w", sum[:6], errAuthMismatch)
+ 		}
+ 		if err := put(sum[:]); err != nil {
+ 			return err

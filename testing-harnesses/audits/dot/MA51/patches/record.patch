@@ -1,0 +1,51 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -80069,10 +80069,17 @@
+ }
+ 
+ func (r *authRecord) marshal() ([]byte, error) {
++	return r.marshalInto(nil)
++}
++
++// marshalInto applies the original validation and CRC with caller-private
++// destination memory. The result is valid until that destination is reused.
++func (r *authRecord) marshalInto(dst []byte) ([]byte, error) {
+ 	if r.Size < 1 || len(r.Sketch) > 16 || len(r.Bases) > xdMaxBases || len(r.Pieces) > authMaxPieces || r.Depth > authHardDepth {
+ 		return nil, errAuthLimit
+ 	}
+-	b := append([]byte(authMagic), authRecVersion, r.Form, r.Depth)
++	b := append(dst[:0], authMagic...)
++	b = append(b, authRecVersion, r.Form, r.Depth)
+ 	b = append(b, r.SHA[:]...)
+ 	b = binary.AppendUvarint(b, uint64(r.Size))
+ 	b = binary.AppendUvarint(b, r.Gen)
+@@ -85898,11 +85905,13 @@
+ 		return nil
+ 	}
+ 	seen := map[[32]byte]bool{}
++	var scratchRecord []byte
+ 	for _, r := range recs {
+-		rb, err := r.marshal()
++		rb, err := r.marshalInto(scratchRecord)
+ 		if err != nil {
+ 			return wire, err
+ 		}
++		scratchRecord = rb
+ 		length := int64(len(rb))
+ 		if err := add(prefix(length) + length); err != nil {
+ 			return wire, err
+@@ -85952,11 +85961,13 @@
+ 	if err := putLength(len(wire.records)); err != nil {
+ 		return err
+ 	}
++	var scratchRecord []byte
+ 	for _, r := range wire.records {
+-		rb, err := r.marshal()
++		rb, err := r.marshalInto(scratchRecord)
+ 		if err != nil {
+ 			return err
+ 		}
++		scratchRecord = rb
+ 		if err := putLength(len(rb)); err != nil {
+ 			return err
+ 		}

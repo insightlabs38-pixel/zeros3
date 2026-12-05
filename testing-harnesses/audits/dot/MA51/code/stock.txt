@@ -1,0 +1,5 @@
+package main
+func ma51Piece(w authClosureWire,i int)authPiece{
+ c:=w.chunks[i];s,_:=decodeHexSHA256(c.SHA256)
+ return authPiece{s,c.Length}
+}
