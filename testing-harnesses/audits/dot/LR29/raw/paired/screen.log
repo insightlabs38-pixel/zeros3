@@ -1,0 +1,144 @@
+
+=== requested.1.requested.log ===
+BenchmarkLR29Native/nginx/model/25/4096-3         	       2	  16674420 ns/op	   2340027 plain-B/op	     16648 rebuilt-B/op	     11885 unit-B/op	34439720 B/op	     181 allocs/op
+BenchmarkLR29Native/nginx/model/75/4096-3         	       2	  15355684 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	34227408 B/op	     203 allocs/op
+BenchmarkLR29Native/nginx/explicit/25/4096-3      	       2	   1067966 ns/op	    262144 plain-B/op	     16648 rebuilt-B/op	     22169 unit-B/op	  553392 B/op	     175 allocs/op
+BenchmarkLR29Native/nginx/explicit/75/4096-3      	       2	   1063915 ns/op	    262144 plain-B/op	     20966 rebuilt-B/op	     27384 unit-B/op	  586856 B/op	     198 allocs/op
+BenchmarkLR29Native/nginx/mixed/25/4096-3         	       2	    707472 ns/op	    262144 plain-B/op	     16648 rebuilt-B/op	     22169 unit-B/op	  553392 B/op	     175 allocs/op
+BenchmarkLR29Native/nginx/mixed/75/4096-3         	       2	  15616650 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	34227408 B/op	     203 allocs/op
+
+=== requested.1.stock.log ===
+BenchmarkLR29Native/nginx/model/25/4096-3         	       2	  15884644 ns/op	   2340027 plain-B/op	     16648 rebuilt-B/op	     11885 unit-B/op	34439768 B/op	     181 allocs/op
+BenchmarkLR29Native/nginx/model/75/4096-3         	       2	  15046413 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	34227416 B/op	     203 allocs/op
+BenchmarkLR29Native/nginx/explicit/25/4096-3      	       2	    940994 ns/op	    262144 plain-B/op	     16648 rebuilt-B/op	     22169 unit-B/op	  553392 B/op	     175 allocs/op
+BenchmarkLR29Native/nginx/explicit/75/4096-3      	       2	   1138502 ns/op	    262144 plain-B/op	     20966 rebuilt-B/op	     27384 unit-B/op	  586856 B/op	     198 allocs/op
+BenchmarkLR29Native/nginx/mixed/25/4096-3         	       2	   5652791 ns/op	    262144 plain-B/op	     16648 rebuilt-B/op	     22169 unit-B/op	28471824 B/op	     179 allocs/op
+BenchmarkLR29Native/nginx/mixed/75/4096-3         	       2	  14571240 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	34227408 B/op	     203 allocs/op
+
+=== requested.2.requested.log ===
+BenchmarkLR29Native/nginx/model/25/4096-3         	       2	  17430692 ns/op	   2340027 plain-B/op	     16648 rebuilt-B/op	     11885 unit-B/op	34439712 B/op	     180 allocs/op
+BenchmarkLR29Native/nginx/model/75/4096-3         	       2	  18332362 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	34227464 B/op	     203 allocs/op
+BenchmarkLR29Native/nginx/explicit/25/4096-3      	       2	   1002572 ns/op	    262144 plain-B/op	     16648 rebuilt-B/op	     22169 unit-B/op	  553392 B/op	     175 allocs/op
+BenchmarkLR29Native/nginx/explicit/75/4096-3      	       2	    996078 ns/op	    262144 plain-B/op	     20966 rebuilt-B/op	     27384 unit-B/op	  586856 B/op	     198 allocs/op
+BenchmarkLR29Native/nginx/mixed/25/4096-3         	       2	    718919 ns/op	    262144 plain-B/op	     16648 rebuilt-B/op	     22169 unit-B/op	  553392 B/op	     175 allocs/op
+BenchmarkLR29Native/nginx/mixed/75/4096-3         	       2	  16737376 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	34227464 B/op	     203 allocs/op
+
+=== requested.2.stock.log ===
+BenchmarkLR29Native/nginx/model/25/4096-3         	       2	  15919492 ns/op	   2340027 plain-B/op	     16648 rebuilt-B/op	     11885 unit-B/op	34439712 B/op	     180 allocs/op
+BenchmarkLR29Native/nginx/model/75/4096-3         	       2	  15517816 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	34227416 B/op	     203 allocs/op
+BenchmarkLR29Native/nginx/explicit/25/4096-3      	       2	    779621 ns/op	    262144 plain-B/op	     16648 rebuilt-B/op	     22169 unit-B/op	  553392 B/op	     175 allocs/op
+BenchmarkLR29Native/nginx/explicit/75/4096-3      	       2	   1218964 ns/op	    262144 plain-B/op	     20966 rebuilt-B/op	     27384 unit-B/op	  586856 B/op	     198 allocs/op
+BenchmarkLR29Native/nginx/mixed/25/4096-3         	       2	   7839662 ns/op	    262144 plain-B/op	     16648 rebuilt-B/op	     22169 unit-B/op	28471824 B/op	     179 allocs/op
+BenchmarkLR29Native/nginx/mixed/75/4096-3         	       2	  36156348 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	34227520 B/op	     204 allocs/op
+
+=== requested.3.requested.log ===
+BenchmarkLR29Native/nginx/model/25/4096-3         	       2	  19190626 ns/op	   2340027 plain-B/op	     16648 rebuilt-B/op	     11885 unit-B/op	34439768 B/op	     181 allocs/op
+BenchmarkLR29Native/nginx/model/75/4096-3         	       2	  15000045 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	34227416 B/op	     203 allocs/op
+BenchmarkLR29Native/nginx/explicit/25/4096-3      	       2	   1067756 ns/op	    262144 plain-B/op	     16648 rebuilt-B/op	     22169 unit-B/op	  553392 B/op	     175 allocs/op
+BenchmarkLR29Native/nginx/explicit/75/4096-3      	       2	   1084606 ns/op	    262144 plain-B/op	     20966 rebuilt-B/op	     27384 unit-B/op	  586856 B/op	     198 allocs/op
+BenchmarkLR29Native/nginx/mixed/25/4096-3         	       2	    693856 ns/op	    262144 plain-B/op	     16648 rebuilt-B/op	     22169 unit-B/op	  553392 B/op	     175 allocs/op
+BenchmarkLR29Native/nginx/mixed/75/4096-3         	       2	  14634251 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	34227408 B/op	     203 allocs/op
+
+=== requested.3.stock.log ===
+BenchmarkLR29Native/nginx/model/25/4096-3         	       2	  16922500 ns/op	   2340027 plain-B/op	     16648 rebuilt-B/op	     11885 unit-B/op	34439832 B/op	     182 allocs/op
+BenchmarkLR29Native/nginx/model/75/4096-3         	       2	  15756942 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	34227408 B/op	     203 allocs/op
+BenchmarkLR29Native/nginx/explicit/25/4096-3      	       2	    825320 ns/op	    262144 plain-B/op	     16648 rebuilt-B/op	     22169 unit-B/op	  553392 B/op	     175 allocs/op
+BenchmarkLR29Native/nginx/explicit/75/4096-3      	       2	    907134 ns/op	    262144 plain-B/op	     20966 rebuilt-B/op	     27384 unit-B/op	  586856 B/op	     198 allocs/op
+BenchmarkLR29Native/nginx/mixed/25/4096-3         	       2	   3220848 ns/op	    262144 plain-B/op	     16648 rebuilt-B/op	     22169 unit-B/op	28471824 B/op	     179 allocs/op
+BenchmarkLR29Native/nginx/mixed/75/4096-3         	       2	  14096122 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	34227408 B/op	     203 allocs/op
+
+=== ring.1.requested.log ===
+BenchmarkLR29Native/nginx/model/25/4096-3         	       2	  15723000 ns/op	   2340027 plain-B/op	     16648 rebuilt-B/op	     11885 unit-B/op	34439768 B/op	     181 allocs/op
+BenchmarkLR29Native/nginx/model/75/4096-3         	       2	  14227688 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	34227416 B/op	     203 allocs/op
+BenchmarkLR29Native/nginx/explicit/25/4096-3      	       2	    832776 ns/op	    262144 plain-B/op	     16648 rebuilt-B/op	     22169 unit-B/op	  553392 B/op	     175 allocs/op
+BenchmarkLR29Native/nginx/explicit/75/4096-3      	       2	   1223475 ns/op	    262144 plain-B/op	     20966 rebuilt-B/op	     27384 unit-B/op	  586856 B/op	     198 allocs/op
+BenchmarkLR29Native/nginx/mixed/25/4096-3         	       2	    673662 ns/op	    262144 plain-B/op	     16648 rebuilt-B/op	     22169 unit-B/op	  553392 B/op	     175 allocs/op
+BenchmarkLR29Native/nginx/mixed/75/4096-3         	       2	  15843318 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	34227408 B/op	     203 allocs/op
+
+=== ring.1.ring.log ===
+BenchmarkLR29Native/nginx/model/25/4096-3         	       2	  18062942 ns/op	   2340027 plain-B/op	     16648 rebuilt-B/op	     11885 unit-B/op	34439712 B/op	     180 allocs/op
+BenchmarkLR29Native/nginx/model/75/4096-3         	       2	  16629000 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	34227408 B/op	     203 allocs/op
+BenchmarkLR29Native/nginx/explicit/25/4096-3      	       2	    763727 ns/op	    262144 plain-B/op	     16648 rebuilt-B/op	     22169 unit-B/op	  553400 B/op	     175 allocs/op
+BenchmarkLR29Native/nginx/explicit/75/4096-3      	       2	   1020008 ns/op	    262144 plain-B/op	     20966 rebuilt-B/op	     27384 unit-B/op	  586856 B/op	     198 allocs/op
+BenchmarkLR29Native/nginx/mixed/25/4096-3         	       2	    691138 ns/op	    262144 plain-B/op	     16648 rebuilt-B/op	     22169 unit-B/op	  553392 B/op	     175 allocs/op
+BenchmarkLR29Native/nginx/mixed/75/4096-3         	       2	  15740996 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	34227408 B/op	     203 allocs/op
+
+=== ring.2.requested.log ===
+BenchmarkLR29Native/nginx/model/25/4096-3         	       2	  15084583 ns/op	   2340027 plain-B/op	     16648 rebuilt-B/op	     11885 unit-B/op	34439824 B/op	     181 allocs/op
+BenchmarkLR29Native/nginx/model/75/4096-3         	       2	  13900546 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	34227416 B/op	     203 allocs/op
+BenchmarkLR29Native/nginx/explicit/25/4096-3      	       2	    831054 ns/op	    262144 plain-B/op	     16648 rebuilt-B/op	     22169 unit-B/op	  553392 B/op	     175 allocs/op
+BenchmarkLR29Native/nginx/explicit/75/4096-3      	       2	    963574 ns/op	    262144 plain-B/op	     20966 rebuilt-B/op	     27384 unit-B/op	  586856 B/op	     198 allocs/op
+BenchmarkLR29Native/nginx/mixed/25/4096-3         	       2	    725294 ns/op	    262144 plain-B/op	     16648 rebuilt-B/op	     22169 unit-B/op	  553392 B/op	     175 allocs/op
+BenchmarkLR29Native/nginx/mixed/75/4096-3         	       2	  15238870 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	34227408 B/op	     203 allocs/op
+
+=== ring.2.ring.log ===
+BenchmarkLR29Native/nginx/model/25/4096-3         	       2	  19204151 ns/op	   2340027 plain-B/op	     16648 rebuilt-B/op	     11885 unit-B/op	34439712 B/op	     180 allocs/op
+BenchmarkLR29Native/nginx/model/75/4096-3         	       2	  14925220 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	34227528 B/op	     204 allocs/op
+BenchmarkLR29Native/nginx/explicit/25/4096-3      	       2	    922757 ns/op	    262144 plain-B/op	     16648 rebuilt-B/op	     22169 unit-B/op	  553392 B/op	     175 allocs/op
+BenchmarkLR29Native/nginx/explicit/75/4096-3      	       2	   1219024 ns/op	    262144 plain-B/op	     20966 rebuilt-B/op	     27384 unit-B/op	  586856 B/op	     198 allocs/op
+BenchmarkLR29Native/nginx/mixed/25/4096-3         	       2	    822110 ns/op	    262144 plain-B/op	     16648 rebuilt-B/op	     22169 unit-B/op	  553392 B/op	     175 allocs/op
+BenchmarkLR29Native/nginx/mixed/75/4096-3         	       2	  18880406 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	34227408 B/op	     203 allocs/op
+
+=== ring.3.requested.log ===
+BenchmarkLR29Native/nginx/model/25/4096-3         	       2	  17705836 ns/op	   2340027 plain-B/op	     16648 rebuilt-B/op	     11885 unit-B/op	34439712 B/op	     180 allocs/op
+BenchmarkLR29Native/nginx/model/75/4096-3         	       2	  15570906 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	34227416 B/op	     203 allocs/op
+BenchmarkLR29Native/nginx/explicit/25/4096-3      	       2	    801699 ns/op	    262144 plain-B/op	     16648 rebuilt-B/op	     22169 unit-B/op	  553392 B/op	     175 allocs/op
+BenchmarkLR29Native/nginx/explicit/75/4096-3      	       2	    932592 ns/op	    262144 plain-B/op	     20966 rebuilt-B/op	     27384 unit-B/op	  586856 B/op	     198 allocs/op
+BenchmarkLR29Native/nginx/mixed/25/4096-3         	       2	    743346 ns/op	    262144 plain-B/op	     16648 rebuilt-B/op	     22169 unit-B/op	  553392 B/op	     175 allocs/op
+BenchmarkLR29Native/nginx/mixed/75/4096-3         	       2	  15272468 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	34227408 B/op	     203 allocs/op
+
+=== ring.3.ring.log ===
+BenchmarkLR29Native/nginx/model/25/4096-3         	       2	  16580367 ns/op	   2340027 plain-B/op	     16648 rebuilt-B/op	     11885 unit-B/op	34439704 B/op	     180 allocs/op
+BenchmarkLR29Native/nginx/model/75/4096-3         	       2	  15496392 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	34227424 B/op	     204 allocs/op
+BenchmarkLR29Native/nginx/explicit/25/4096-3      	       2	    859462 ns/op	    262144 plain-B/op	     16648 rebuilt-B/op	     22169 unit-B/op	  553392 B/op	     175 allocs/op
+BenchmarkLR29Native/nginx/explicit/75/4096-3      	       2	    995026 ns/op	    262144 plain-B/op	     20966 rebuilt-B/op	     27384 unit-B/op	  586856 B/op	     198 allocs/op
+BenchmarkLR29Native/nginx/mixed/25/4096-3         	       2	    784398 ns/op	    262144 plain-B/op	     16648 rebuilt-B/op	     22169 unit-B/op	  553392 B/op	     175 allocs/op
+BenchmarkLR29Native/nginx/mixed/75/4096-3         	       2	  18674027 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	34227408 B/op	     203 allocs/op
+
+=== sparse.1.ring.log ===
+BenchmarkLR29Native/nginx/model/25/4096-3         	       2	  22073036 ns/op	   2340027 plain-B/op	     16648 rebuilt-B/op	     11885 unit-B/op	34439720 B/op	     181 allocs/op
+BenchmarkLR29Native/nginx/model/75/4096-3         	       2	  15884640 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	34227408 B/op	     203 allocs/op
+BenchmarkLR29Native/nginx/explicit/25/4096-3      	       2	    838790 ns/op	    262144 plain-B/op	     16648 rebuilt-B/op	     22169 unit-B/op	  553392 B/op	     175 allocs/op
+BenchmarkLR29Native/nginx/explicit/75/4096-3      	       2	   1041396 ns/op	    262144 plain-B/op	     20966 rebuilt-B/op	     27384 unit-B/op	  586856 B/op	     198 allocs/op
+BenchmarkLR29Native/nginx/mixed/25/4096-3         	       2	    963764 ns/op	    262144 plain-B/op	     16648 rebuilt-B/op	     22169 unit-B/op	  553392 B/op	     175 allocs/op
+BenchmarkLR29Native/nginx/mixed/75/4096-3         	       2	  15846872 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	34227408 B/op	     203 allocs/op
+
+=== sparse.1.sparse.log ===
+BenchmarkLR29Native/nginx/model/25/4096-3         	       2	  16258486 ns/op	   2340027 plain-B/op	     16648 rebuilt-B/op	     11885 unit-B/op	34439712 B/op	     180 allocs/op
+BenchmarkLR29Native/nginx/model/75/4096-3         	       2	  14169192 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	34227472 B/op	     204 allocs/op
+BenchmarkLR29Native/nginx/explicit/25/4096-3      	       2	    771744 ns/op	    262144 plain-B/op	     16648 rebuilt-B/op	     22169 unit-B/op	  553392 B/op	     175 allocs/op
+BenchmarkLR29Native/nginx/explicit/75/4096-3      	       2	    919672 ns/op	    262144 plain-B/op	     20966 rebuilt-B/op	     27384 unit-B/op	  586856 B/op	     198 allocs/op
+BenchmarkLR29Native/nginx/mixed/25/4096-3         	       2	    714563 ns/op	    262144 plain-B/op	     16648 rebuilt-B/op	     22169 unit-B/op	  553392 B/op	     175 allocs/op
+BenchmarkLR29Native/nginx/mixed/75/4096-3         	       2	  18266848 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	34227464 B/op	     203 allocs/op
+
+=== sparse.2.ring.log ===
+BenchmarkLR29Native/nginx/model/25/4096-3         	       2	  19734942 ns/op	   2340027 plain-B/op	     16648 rebuilt-B/op	     11885 unit-B/op	34439776 B/op	     181 allocs/op
+BenchmarkLR29Native/nginx/model/75/4096-3         	       2	  15628002 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	34227408 B/op	     203 allocs/op
+BenchmarkLR29Native/nginx/explicit/25/4096-3      	       2	    763156 ns/op	    262144 plain-B/op	     16648 rebuilt-B/op	     22169 unit-B/op	  553392 B/op	     175 allocs/op
+BenchmarkLR29Native/nginx/explicit/75/4096-3      	       2	    910438 ns/op	    262144 plain-B/op	     20966 rebuilt-B/op	     27384 unit-B/op	  586856 B/op	     198 allocs/op
+BenchmarkLR29Native/nginx/mixed/25/4096-3         	       2	    780492 ns/op	    262144 plain-B/op	     16648 rebuilt-B/op	     22169 unit-B/op	  553392 B/op	     175 allocs/op
+BenchmarkLR29Native/nginx/mixed/75/4096-3         	       2	  17282881 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	34227408 B/op	     203 allocs/op
+
+=== sparse.2.sparse.log ===
+BenchmarkLR29Native/nginx/model/25/4096-3         	       2	  15880623 ns/op	   2340027 plain-B/op	     16648 rebuilt-B/op	     11885 unit-B/op	34439712 B/op	     180 allocs/op
+BenchmarkLR29Native/nginx/model/75/4096-3         	       2	  14583702 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	34227472 B/op	     204 allocs/op
+BenchmarkLR29Native/nginx/explicit/25/4096-3      	       2	    803342 ns/op	    262144 plain-B/op	     16648 rebuilt-B/op	     22169 unit-B/op	  553392 B/op	     175 allocs/op
+BenchmarkLR29Native/nginx/explicit/75/4096-3      	       2	   1321453 ns/op	    262144 plain-B/op	     20966 rebuilt-B/op	     27384 unit-B/op	  586856 B/op	     198 allocs/op
+BenchmarkLR29Native/nginx/mixed/25/4096-3         	       2	    728249 ns/op	    262144 plain-B/op	     16648 rebuilt-B/op	     22169 unit-B/op	  553392 B/op	     175 allocs/op
+BenchmarkLR29Native/nginx/mixed/75/4096-3         	       2	  13602114 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	34227408 B/op	     203 allocs/op
+
+=== sparse.3.ring.log ===
+BenchmarkLR29Native/nginx/model/25/4096-3         	       2	  18096412 ns/op	   2340027 plain-B/op	     16648 rebuilt-B/op	     11885 unit-B/op	34439776 B/op	     181 allocs/op
+BenchmarkLR29Native/nginx/model/75/4096-3         	       2	  15121804 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	34227408 B/op	     203 allocs/op
+BenchmarkLR29Native/nginx/explicit/25/4096-3      	       2	    685644 ns/op	    262144 plain-B/op	     16648 rebuilt-B/op	     22169 unit-B/op	  553392 B/op	     175 allocs/op
+BenchmarkLR29Native/nginx/explicit/75/4096-3      	       2	    836612 ns/op	    262144 plain-B/op	     20966 rebuilt-B/op	     27384 unit-B/op	  586856 B/op	     198 allocs/op
+BenchmarkLR29Native/nginx/mixed/25/4096-3         	       2	    702525 ns/op	    262144 plain-B/op	     16648 rebuilt-B/op	     22169 unit-B/op	  553392 B/op	     175 allocs/op
+BenchmarkLR29Native/nginx/mixed/75/4096-3         	       2	  16025872 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	34227408 B/op	     203 allocs/op
+
+=== sparse.3.sparse.log ===
+BenchmarkLR29Native/nginx/model/25/4096-3         	       2	  15274616 ns/op	   2340027 plain-B/op	     16648 rebuilt-B/op	     11885 unit-B/op	34439704 B/op	     180 allocs/op
+BenchmarkLR29Native/nginx/model/75/4096-3         	       2	  14518628 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	34227416 B/op	     203 allocs/op
+BenchmarkLR29Native/nginx/explicit/25/4096-3      	       2	    850288 ns/op	    262144 plain-B/op	     16648 rebuilt-B/op	     22169 unit-B/op	  553392 B/op	     175 allocs/op
+BenchmarkLR29Native/nginx/explicit/75/4096-3      	       2	   1037986 ns/op	    262144 plain-B/op	     20966 rebuilt-B/op	     27384 unit-B/op	  586856 B/op	     198 allocs/op
+BenchmarkLR29Native/nginx/mixed/25/4096-3         	       2	   1258488 ns/op	    262144 plain-B/op	     16648 rebuilt-B/op	     22169 unit-B/op	  553392 B/op	     175 allocs/op
+BenchmarkLR29Native/nginx/mixed/75/4096-3         	       2	  14590374 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	34227408 B/op	     203 allocs/op

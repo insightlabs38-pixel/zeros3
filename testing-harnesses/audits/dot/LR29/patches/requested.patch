@@ -1,0 +1,14 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -76626,8 +76626,9 @@
+ 			return nil, err
+ 		}
+ 	}
+-	for j := sg.block; j < len(f.Blocks); j++ {
+-		if f.Blocks[j].Model {
++	for i := at; i < min(last, len(z.segs)) && z.segs[i].frame == sg.frame; i++ {
++		b := z.segs[i].block
++		if b >= 0 && f.Blocks[b].Model {
+ 			rf.model = repZSnewMatchModel(fh.window)
+ 			break
+ 		}

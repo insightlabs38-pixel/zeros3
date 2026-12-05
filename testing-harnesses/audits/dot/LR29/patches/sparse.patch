@@ -1,0 +1,120 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -73228,12 +73228,13 @@
+ 
+ // Port source: zeros3-z3/zstdz3/model.go
+ type repZSmatchModel struct {
+-	window int64
+-	hbits  uint
+-	head   []uint32 // hash -> position+1 (frame-relative, wraps at 2^32)
+-	prev   []uint32 // ring: position & mask -> previous position+1 with the same hash
+-	mask   uint32
+-	ins    int64 // positions < ins have been indexed
++	window      int64
++	hbits       uint
++	head        []uint32          // hash -> position+1 (frame-relative, wraps at 2^32)
++	headsSparse map[uint32]uint32 // exact hash IDs, alternative to head
++	prev        []uint32          // ring: position & mask -> previous position+1 with the same hash
++	mask        uint32
++	ins         int64 // positions < ins have been indexed
+ 	// lo is the oldest source position a rank decode has walked to since it was
+ 	// last reset (B3: the plaintext reach of a block). Instrumentation only.
+ 	lo int64
+@@ -73243,6 +73244,12 @@
+ // newMatchModel returns nil when the window is too large for the model; such frames
+ // keep the explicit coding.
+ func repZSnewMatchModel(window int64) *repZSmatchModel {
++	return repZSnewMatchModelSpan(window, 0)
++}
++
++// span covers every plaintext byte the caller can feed this specific model.
++// The exact hash domain and window checks are independent of the ring size.
++func repZSnewMatchModelSpan(window, span int64) *repZSmatchModel {
+ 	if window <= 0 || window > repZSmodelMaxWindow {
+ 		return nil
+ 	}
+@@ -73250,11 +73257,21 @@
+ 	for int64(1)<<hb < window && hb < 22 {
+ 		hb++
+ 	}
++	need := window + 2*repZSmaxBlock
++	if span > 0 {
++		need = min(need, span)
++	}
+ 	size := uint32(1)
+-	for int64(size) < window+2*repZSmaxBlock {
++	for int64(size) < need {
+ 		size <<= 1
+ 	}
+-	return &repZSmatchModel{window: window, hbits: hb, head: make([]uint32, 1<<hb), prev: make([]uint32, size), mask: size - 1, lo: math.MaxInt64}
++	m := &repZSmatchModel{window: window, hbits: hb, prev: make([]uint32, size), mask: size - 1, lo: math.MaxInt64}
++	if span > 0 && span < int64(1)<<hb/4 {
++		m.headsSparse = make(map[uint32]uint32, min(64<<10, span/4))
++	} else {
++		m.head = make([]uint32, 1<<hb)
++	}
++	return m
+ }
+ 
+ // Port source: zeros3-z3/zstdz3/model.go
+@@ -73287,8 +73304,13 @@
+ 	for ; m.ins < limit; m.ins++ {
+ 		i := m.ins - v.base
+ 		h := m.hash(v.buf[i:])
+-		m.prev[uint32(m.ins)&m.mask] = m.head[h]
+-		m.head[h] = uint32(m.ins) + 1
++		if m.headsSparse != nil {
++			m.prev[uint32(m.ins)&m.mask] = m.headsSparse[h]
++			m.headsSparse[h] = uint32(m.ins) + 1
++		} else {
++			m.prev[uint32(m.ins)&m.mask] = m.head[h]
++			m.head[h] = uint32(m.ins) + 1
++		}
+ 	}
+ }
+ 
+@@ -73301,7 +73323,13 @@
+ 		return
+ 	}
+ 	cur := v.buf[q-v.base : v.end-v.base]
+-	p := m.head[m.hash(cur)]
++	bucket := m.hash(cur)
++	var p uint32
++	if m.headsSparse != nil {
++		p = m.headsSparse[bucket]
++	} else {
++		p = m.head[bucket]
++	}
+ 	last := q
+ 	for steps := 0; p != 0 && steps < repZSchainSteps; steps++ {
+ 		src := q - int64(uint32(q)-(p-1))
+@@ -76626,15 +76654,24 @@
+ 			return nil, err
+ 		}
+ 	}
+-	for j := sg.block; j < len(f.Blocks); j++ {
+-		if f.Blocks[j].Model {
+-			rf.model = repZSnewMatchModel(fh.window)
+-			break
++	needModel := false
++	end := sg.plain
++	for i := at; i < min(last, len(z.segs)) && z.segs[i].frame == sg.frame; i++ {
++		g := z.segs[i]
++		if g.block >= 0 {
++			k := &f.Blocks[g.block]
++			end = g.plain + int64(k.DecLen)
++			needModel = needModel || k.Model
+ 		}
+ 	}
++	lo := sg.plain
++	if needModel {
++		lo = z.windowStart(f, fh, sg, at, last, fplain)
++		rf.model = repZSnewMatchModelSpan(fh.window, end-lo)
++	}
+ 	rf.hist.total = sg.plain - fplain
+ 	if rf.model != nil && sg.plain > fplain {
+-		wb, err := pw.at(z.windowStart(f, fh, sg, at, last, fplain), sg.plain)
++		wb, err := pw.at(lo, sg.plain)
+ 		if err != nil {
+ 			return nil, err
+ 		}

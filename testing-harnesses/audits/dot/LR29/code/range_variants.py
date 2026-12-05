@@ -82,9 +82,10 @@ def sparse(s):
 		p = m.head[bucket]
 	}''')
  return s
-s=pathlib.Path(sys.argv[1]).read_text()
-which=sys.argv[2]
-s=requested(s)
-if which in ('ring','sparse'):s=ring(s)
-if which=='sparse':s=sparse(s)
-pathlib.Path(sys.argv[3]).write_text(s)
+if __name__=='__main__':
+ s=pathlib.Path(sys.argv[1]).read_text()
+ which=sys.argv[2]
+ s=requested(s)
+ if which in ('ring','sparse'):s=ring(s)
+ if which=='sparse':s=sparse(s)
+ pathlib.Path(sys.argv[3]).write_text(s)

@@ -1,0 +1,99 @@
+
+=== 1.requested.log ===
+BenchmarkLR29FirstBlocks/lua/1-3         	       3	   5649942 ns/op	    262144 plain-B/op	     39217 rebuilt-B/op	     25681 unit-B/op	19513773 B/op	     138 allocs/op
+BenchmarkLR29FirstBlocks/lua/2-3         	       3	   5831798 ns/op	    262144 plain-B/op	     27546 rebuilt-B/op	     22196 unit-B/op	19710378 B/op	     222 allocs/op
+BenchmarkLR29FirstBlocks/lua/4-3         	       3	   5562755 ns/op	    629371 plain-B/op	      7047 rebuilt-B/op	      5269 unit-B/op	20730226 B/op	     218 allocs/op
+BenchmarkLR29FirstBlocks/nginx/1-3       	       3	   5422913 ns/op	    262144 plain-B/op	     28908 rebuilt-B/op	     16853 unit-B/op	28561400 B/op	     140 allocs/op
+BenchmarkLR29FirstBlocks/nginx/2-3       	       3	   7243867 ns/op	    262144 plain-B/op	     24857 rebuilt-B/op	     17221 unit-B/op	28799040 B/op	     208 allocs/op
+BenchmarkLR29FirstBlocks/nginx/4-3       	       3	   7478733 ns/op	    592364 plain-B/op	     20574 rebuilt-B/op	     15031 unit-B/op	29888528 B/op	     189 allocs/op
+BenchmarkLR29FirstBlocks/zstd-src-fragment/1-3         	       3	   5451120 ns/op	    262144 plain-B/op	     35041 rebuilt-B/op	     18301 unit-B/op	28641112 B/op	     141 allocs/op
+BenchmarkLR29FirstBlocks/zstd-src-fragment/2-3         	       3	   7261531 ns/op	    262144 plain-B/op	     14574 rebuilt-B/op	      9205 unit-B/op	28590904 B/op	     226 allocs/op
+BenchmarkLR29FirstBlocks/zstd-src-fragment/4-3         	       3	   5040466 ns/op	    262144 plain-B/op	      8921 rebuilt-B/op	      5387 unit-B/op	28616952 B/op	     216 allocs/op
+
+=== 1.ring.log ===
+BenchmarkLR29FirstBlocks/lua/1-3         	       3	   6281907 ns/op	    262144 plain-B/op	     39217 rebuilt-B/op	     25681 unit-B/op	11649453 B/op	     138 allocs/op
+BenchmarkLR29FirstBlocks/lua/2-3         	       3	   5305547 ns/op	    262144 plain-B/op	     27546 rebuilt-B/op	     22196 unit-B/op	12370245 B/op	     221 allocs/op
+BenchmarkLR29FirstBlocks/lua/4-3         	       3	   4914843 ns/op	    629371 plain-B/op	      7047 rebuilt-B/op	      5269 unit-B/op	14438813 B/op	     218 allocs/op
+BenchmarkLR29FirstBlocks/nginx/1-3       	       3	   2964054 ns/op	    262144 plain-B/op	     28908 rebuilt-B/op	     16853 unit-B/op	12308504 B/op	     140 allocs/op
+BenchmarkLR29FirstBlocks/nginx/2-3       	       3	   3546492 ns/op	    262144 plain-B/op	     24857 rebuilt-B/op	     17221 unit-B/op	13070432 B/op	     208 allocs/op
+BenchmarkLR29FirstBlocks/nginx/4-3       	       3	   5066238 ns/op	    592364 plain-B/op	     20574 rebuilt-B/op	     15031 unit-B/op	15208464 B/op	     189 allocs/op
+BenchmarkLR29FirstBlocks/zstd-src-fragment/1-3         	       3	   3506495 ns/op	    262144 plain-B/op	     35041 rebuilt-B/op	     18301 unit-B/op	12388184 B/op	     141 allocs/op
+BenchmarkLR29FirstBlocks/zstd-src-fragment/2-3         	       3	   2914599 ns/op	    262144 plain-B/op	     14574 rebuilt-B/op	      9205 unit-B/op	12862264 B/op	     226 allocs/op
+BenchmarkLR29FirstBlocks/zstd-src-fragment/4-3         	       3	   3140390 ns/op	    262144 plain-B/op	      8921 rebuilt-B/op	      5387 unit-B/op	12888312 B/op	     216 allocs/op
+
+=== 1.sparse.log ===
+BenchmarkLR29FirstBlocks/lua/1-3         	       3	   6218197 ns/op	    262144 plain-B/op	     39217 rebuilt-B/op	     25681 unit-B/op	 3869693 B/op	     267 allocs/op
+BenchmarkLR29FirstBlocks/lua/2-3         	       3	  10021248 ns/op	    262144 plain-B/op	     27546 rebuilt-B/op	     22196 unit-B/op	 5199392 B/op	     479 allocs/op
+BenchmarkLR29FirstBlocks/lua/4-3         	       3	  10883124 ns/op	    629371 plain-B/op	      7047 rebuilt-B/op	      5269 unit-B/op	 7267917 B/op	     475 allocs/op
+BenchmarkLR29FirstBlocks/nginx/1-3       	       3	   4705196 ns/op	    262144 plain-B/op	     28908 rebuilt-B/op	     16853 unit-B/op	 4528674 B/op	     269 allocs/op
+BenchmarkLR29FirstBlocks/nginx/2-3       	       3	   8232617 ns/op	    262144 plain-B/op	     24857 rebuilt-B/op	     17221 unit-B/op	 5899498 B/op	     465 allocs/op
+BenchmarkLR29FirstBlocks/nginx/4-3       	       3	  12901794 ns/op	    592364 plain-B/op	     20574 rebuilt-B/op	     15031 unit-B/op	 8037568 B/op	     446 allocs/op
+BenchmarkLR29FirstBlocks/zstd-src-fragment/1-3         	       3	   5801854 ns/op	    262144 plain-B/op	     35041 rebuilt-B/op	     18301 unit-B/op	 4608392 B/op	     270 allocs/op
+BenchmarkLR29FirstBlocks/zstd-src-fragment/2-3         	       3	   6639699 ns/op	    262144 plain-B/op	     14574 rebuilt-B/op	      9205 unit-B/op	 5082472 B/op	     355 allocs/op
+BenchmarkLR29FirstBlocks/zstd-src-fragment/4-3         	       3	   6756354 ns/op	    262144 plain-B/op	      8921 rebuilt-B/op	      5387 unit-B/op	 5108520 B/op	     345 allocs/op
+
+=== 2.requested.log ===
+BenchmarkLR29FirstBlocks/lua/1-3         	       3	   5690453 ns/op	    262144 plain-B/op	     39217 rebuilt-B/op	     25681 unit-B/op	19513842 B/op	     139 allocs/op
+BenchmarkLR29FirstBlocks/lua/2-3         	       3	   6052178 ns/op	    262144 plain-B/op	     27546 rebuilt-B/op	     22196 unit-B/op	19710309 B/op	     221 allocs/op
+BenchmarkLR29FirstBlocks/lua/4-3         	       3	   6934308 ns/op	    629371 plain-B/op	      7047 rebuilt-B/op	      5269 unit-B/op	20730226 B/op	     218 allocs/op
+BenchmarkLR29FirstBlocks/nginx/1-3       	       3	   6291758 ns/op	    262144 plain-B/op	     28908 rebuilt-B/op	     16853 unit-B/op	28561394 B/op	     140 allocs/op
+BenchmarkLR29FirstBlocks/nginx/2-3       	       3	   5239140 ns/op	    262144 plain-B/op	     24857 rebuilt-B/op	     17221 unit-B/op	28799034 B/op	     208 allocs/op
+BenchmarkLR29FirstBlocks/nginx/4-3       	       3	   6603199 ns/op	    592364 plain-B/op	     20574 rebuilt-B/op	     15031 unit-B/op	29888522 B/op	     189 allocs/op
+BenchmarkLR29FirstBlocks/zstd-src-fragment/1-3         	       3	   5803456 ns/op	    262144 plain-B/op	     35041 rebuilt-B/op	     18301 unit-B/op	28641106 B/op	     141 allocs/op
+BenchmarkLR29FirstBlocks/zstd-src-fragment/2-3         	       3	   4280107 ns/op	    262144 plain-B/op	     14574 rebuilt-B/op	      9205 unit-B/op	28590898 B/op	     226 allocs/op
+BenchmarkLR29FirstBlocks/zstd-src-fragment/4-3         	       3	   5077508 ns/op	    262144 plain-B/op	      8921 rebuilt-B/op	      5387 unit-B/op	28616946 B/op	     216 allocs/op
+
+=== 2.ring.log ===
+BenchmarkLR29FirstBlocks/lua/1-3         	       3	   5335193 ns/op	    262144 plain-B/op	     39217 rebuilt-B/op	     25681 unit-B/op	11649490 B/op	     138 allocs/op
+BenchmarkLR29FirstBlocks/lua/2-3         	       3	   5138083 ns/op	    262144 plain-B/op	     27546 rebuilt-B/op	     22196 unit-B/op	12370245 B/op	     221 allocs/op
+BenchmarkLR29FirstBlocks/lua/4-3         	       3	   4181624 ns/op	    629371 plain-B/op	      7047 rebuilt-B/op	      5269 unit-B/op	14438776 B/op	     218 allocs/op
+BenchmarkLR29FirstBlocks/nginx/1-3       	       3	   3818413 ns/op	    262144 plain-B/op	     28908 rebuilt-B/op	     16853 unit-B/op	12308504 B/op	     140 allocs/op
+BenchmarkLR29FirstBlocks/nginx/2-3       	       3	   3783572 ns/op	    262144 plain-B/op	     24857 rebuilt-B/op	     17221 unit-B/op	13070394 B/op	     208 allocs/op
+BenchmarkLR29FirstBlocks/nginx/4-3       	       3	   4721071 ns/op	    592364 plain-B/op	     20574 rebuilt-B/op	     15031 unit-B/op	15208458 B/op	     189 allocs/op
+BenchmarkLR29FirstBlocks/zstd-src-fragment/1-3         	       3	   3486088 ns/op	    262144 plain-B/op	     35041 rebuilt-B/op	     18301 unit-B/op	12388178 B/op	     141 allocs/op
+BenchmarkLR29FirstBlocks/zstd-src-fragment/2-3         	       3	   2955003 ns/op	    262144 plain-B/op	     14574 rebuilt-B/op	      9205 unit-B/op	12862264 B/op	     226 allocs/op
+BenchmarkLR29FirstBlocks/zstd-src-fragment/4-3         	       3	   3342433 ns/op	    262144 plain-B/op	      8921 rebuilt-B/op	      5387 unit-B/op	12888312 B/op	     216 allocs/op
+
+=== 2.sparse.log ===
+BenchmarkLR29FirstBlocks/lua/1-3         	       3	   5760008 ns/op	    262144 plain-B/op	     39217 rebuilt-B/op	     25681 unit-B/op	 3869698 B/op	     268 allocs/op
+BenchmarkLR29FirstBlocks/lua/2-3         	       3	   9305134 ns/op	    262144 plain-B/op	     27546 rebuilt-B/op	     22196 unit-B/op	 5199418 B/op	     478 allocs/op
+BenchmarkLR29FirstBlocks/lua/4-3         	       3	  11204796 ns/op	    629371 plain-B/op	      7047 rebuilt-B/op	      5269 unit-B/op	 7267874 B/op	     475 allocs/op
+BenchmarkLR29FirstBlocks/nginx/1-3       	       3	   4994421 ns/op	    262144 plain-B/op	     28908 rebuilt-B/op	     16853 unit-B/op	 4528674 B/op	     269 allocs/op
+BenchmarkLR29FirstBlocks/nginx/2-3       	       3	   8325552 ns/op	    262144 plain-B/op	     24857 rebuilt-B/op	     17221 unit-B/op	 5899498 B/op	     465 allocs/op
+BenchmarkLR29FirstBlocks/nginx/4-3       	       3	  12330951 ns/op	    592364 plain-B/op	     20574 rebuilt-B/op	     15031 unit-B/op	 8037562 B/op	     446 allocs/op
+BenchmarkLR29FirstBlocks/zstd-src-fragment/1-3         	       3	   5541141 ns/op	    262144 plain-B/op	     35041 rebuilt-B/op	     18301 unit-B/op	 4608386 B/op	     270 allocs/op
+BenchmarkLR29FirstBlocks/zstd-src-fragment/2-3         	       3	   6666188 ns/op	    262144 plain-B/op	     14574 rebuilt-B/op	      9205 unit-B/op	 5082472 B/op	     355 allocs/op
+BenchmarkLR29FirstBlocks/zstd-src-fragment/4-3         	       3	   8024509 ns/op	    262144 plain-B/op	      8921 rebuilt-B/op	      5387 unit-B/op	 5108557 B/op	     345 allocs/op
+
+=== 3.requested.log ===
+BenchmarkLR29FirstBlocks/lua/1-3         	       3	   6356536 ns/op	    262144 plain-B/op	     39217 rebuilt-B/op	     25681 unit-B/op	19513768 B/op	     138 allocs/op
+BenchmarkLR29FirstBlocks/lua/2-3         	       3	   6282175 ns/op	    262144 plain-B/op	     27546 rebuilt-B/op	     22196 unit-B/op	19710309 B/op	     221 allocs/op
+BenchmarkLR29FirstBlocks/lua/4-3         	       3	   5629090 ns/op	    629371 plain-B/op	      7047 rebuilt-B/op	      5269 unit-B/op	20730226 B/op	     218 allocs/op
+BenchmarkLR29FirstBlocks/nginx/1-3       	       3	   4609144 ns/op	    262144 plain-B/op	     28908 rebuilt-B/op	     16853 unit-B/op	28561432 B/op	     140 allocs/op
+BenchmarkLR29FirstBlocks/nginx/2-3       	       3	   5933496 ns/op	    262144 plain-B/op	     24857 rebuilt-B/op	     17221 unit-B/op	28799034 B/op	     208 allocs/op
+BenchmarkLR29FirstBlocks/nginx/4-3       	       3	   7671714 ns/op	    592364 plain-B/op	     20574 rebuilt-B/op	     15031 unit-B/op	29888522 B/op	     189 allocs/op
+BenchmarkLR29FirstBlocks/zstd-src-fragment/1-3         	       3	   5177559 ns/op	    262144 plain-B/op	     35041 rebuilt-B/op	     18301 unit-B/op	28641106 B/op	     141 allocs/op
+BenchmarkLR29FirstBlocks/zstd-src-fragment/2-3         	       3	   4446812 ns/op	    262144 plain-B/op	     14574 rebuilt-B/op	      9205 unit-B/op	28590898 B/op	     226 allocs/op
+BenchmarkLR29FirstBlocks/zstd-src-fragment/4-3         	       3	   5099618 ns/op	    262144 plain-B/op	      8921 rebuilt-B/op	      5387 unit-B/op	28616984 B/op	     216 allocs/op
+
+=== 3.ring.log ===
+BenchmarkLR29FirstBlocks/lua/1-3         	       3	   4382730 ns/op	    262144 plain-B/op	     39217 rebuilt-B/op	     25681 unit-B/op	11649496 B/op	     139 allocs/op
+BenchmarkLR29FirstBlocks/lua/2-3         	       3	   4299819 ns/op	    262144 plain-B/op	     27546 rebuilt-B/op	     22196 unit-B/op	12370240 B/op	     221 allocs/op
+BenchmarkLR29FirstBlocks/lua/4-3         	       3	   4082270 ns/op	    629371 plain-B/op	      7047 rebuilt-B/op	      5269 unit-B/op	14438776 B/op	     218 allocs/op
+BenchmarkLR29FirstBlocks/nginx/1-3       	       3	   3829003 ns/op	    262144 plain-B/op	     28908 rebuilt-B/op	     16853 unit-B/op	12308466 B/op	     140 allocs/op
+BenchmarkLR29FirstBlocks/nginx/2-3       	       3	   3666168 ns/op	    262144 plain-B/op	     24857 rebuilt-B/op	     17221 unit-B/op	13070394 B/op	     208 allocs/op
+BenchmarkLR29FirstBlocks/nginx/4-3       	       3	   4662622 ns/op	    592364 plain-B/op	     20574 rebuilt-B/op	     15031 unit-B/op	15208464 B/op	     189 allocs/op
+BenchmarkLR29FirstBlocks/zstd-src-fragment/1-3         	       3	   5095669 ns/op	    262144 plain-B/op	     35041 rebuilt-B/op	     18301 unit-B/op	12388184 B/op	     141 allocs/op
+BenchmarkLR29FirstBlocks/zstd-src-fragment/2-3         	       3	   3703254 ns/op	    262144 plain-B/op	     14574 rebuilt-B/op	      9205 unit-B/op	12862264 B/op	     226 allocs/op
+BenchmarkLR29FirstBlocks/zstd-src-fragment/4-3         	       3	   3710395 ns/op	    262144 plain-B/op	      8921 rebuilt-B/op	      5387 unit-B/op	12888312 B/op	     216 allocs/op
+
+=== 3.sparse.log ===
+BenchmarkLR29FirstBlocks/lua/1-3         	       3	   6185930 ns/op	    262144 plain-B/op	     39217 rebuilt-B/op	     25681 unit-B/op	 3869661 B/op	     267 allocs/op
+BenchmarkLR29FirstBlocks/lua/2-3         	       3	   9054092 ns/op	    262144 plain-B/op	     27546 rebuilt-B/op	     22196 unit-B/op	 5199349 B/op	     478 allocs/op
+BenchmarkLR29FirstBlocks/lua/4-3         	       3	  11569213 ns/op	    629371 plain-B/op	      7047 rebuilt-B/op	      5269 unit-B/op	 7267917 B/op	     475 allocs/op
+BenchmarkLR29FirstBlocks/nginx/1-3       	       3	   5435807 ns/op	    262144 plain-B/op	     28908 rebuilt-B/op	     16853 unit-B/op	 4528674 B/op	     269 allocs/op
+BenchmarkLR29FirstBlocks/nginx/2-3       	       3	   9116921 ns/op	    262144 plain-B/op	     24857 rebuilt-B/op	     17221 unit-B/op	 5899498 B/op	     465 allocs/op
+BenchmarkLR29FirstBlocks/nginx/4-3       	       3	  12749343 ns/op	    592364 plain-B/op	     20574 rebuilt-B/op	     15031 unit-B/op	 8037568 B/op	     446 allocs/op
+BenchmarkLR29FirstBlocks/zstd-src-fragment/1-3         	       3	   4966384 ns/op	    262144 plain-B/op	     35041 rebuilt-B/op	     18301 unit-B/op	 4608386 B/op	     270 allocs/op
+BenchmarkLR29FirstBlocks/zstd-src-fragment/2-3         	       3	   5649100 ns/op	    262144 plain-B/op	     14574 rebuilt-B/op	      9205 unit-B/op	 5082472 B/op	     355 allocs/op
+BenchmarkLR29FirstBlocks/zstd-src-fragment/4-3         	       3	   5940780 ns/op	    262144 plain-B/op	      8921 rebuilt-B/op	      5387 unit-B/op	 5108514 B/op	     345 allocs/op
