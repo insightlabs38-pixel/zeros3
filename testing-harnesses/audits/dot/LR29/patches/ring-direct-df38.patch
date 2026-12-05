@@ -1,0 +1,59 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -73199,6 +73199,12 @@
+ // newMatchModel returns nil when the window is too large for the model; such frames
+ // keep the explicit coding.
+ func repZSnewMatchModel(window int64) *repZSmatchModel {
++	return repZSnewMatchModelSpan(window, 0)
++}
++
++// span covers every plaintext byte the caller can feed this specific model.
++// The exact hash domain and window checks are independent of the ring size.
++func repZSnewMatchModelSpan(window, span int64) *repZSmatchModel {
+ 	if window <= 0 || window > repZSmodelMaxWindow {
+ 		return nil
+ 	}
+@@ -73206,8 +73212,12 @@
+ 	for int64(1)<<hb < window && hb < 22 {
+ 		hb++
+ 	}
++	need := window + 2*repZSmaxBlock
++	if span > 0 {
++		need = min(need, span)
++	}
+ 	size := uint32(1)
+-	for int64(size) < window+2*repZSmaxBlock {
++	for int64(size) < need {
+ 		size <<= 1
+ 	}
+ 	return &repZSmatchModel{window: window, hbits: hb, head: make([]uint32, 1<<hb), prev: make([]uint32, size), mask: size - 1, lo: math.MaxInt64}
+@@ -76548,15 +76558,24 @@
+ 			return nil, err
+ 		}
+ 	}
+-	for j := sg.block; j < len(f.Blocks); j++ {
+-		if f.Blocks[j].Model {
+-			rf.model = repZSnewMatchModel(fh.window)
+-			break
++	needModel := false
++	end := sg.plain
++	for i := at; i < min(last, len(z.segs)) && z.segs[i].frame == sg.frame; i++ {
++		g := z.segs[i]
++		if g.block >= 0 {
++			k := &f.Blocks[g.block]
++			end = g.plain + int64(k.DecLen)
++			needModel = needModel || k.Model
+ 		}
+ 	}
++	lo := sg.plain
++	if needModel {
++		lo = z.windowStart(f, fh, sg, at, last, fplain)
++		rf.model = repZSnewMatchModelSpan(fh.window, end-lo)
++	}
+ 	rf.hist.total = sg.plain - fplain
+ 	if rf.model != nil && sg.plain > fplain {
+-		wb, err := pw.at(z.windowStart(f, fh, sg, at, last, fplain), sg.plain)
++		wb, err := pw.at(lo, sg.plain)
+ 		if err != nil {
+ 			return nil, err
+ 		}

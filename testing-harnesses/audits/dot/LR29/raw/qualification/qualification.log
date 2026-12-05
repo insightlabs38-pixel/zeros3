@@ -1,0 +1,90 @@
+=== RUN   TestLR29Native
+    native_test.go:169: LR29PRICE lua model wire=361993 plaintext=1372160 units=263068 index=2106 stored=265174 segments=15
+    native_test.go:169: LR29PRICE lua explicit wire=361993 plaintext=1372160 units=476122 index=2083 stored=478205 segments=15
+    native_test.go:169: LR29PRICE lua mixed wire=361993 plaintext=1372160 units=361750 index=2096 stored=363846 segments=15
+    native_test.go:169: LR29PRICE nginx model wire=1028205 plaintext=7896576 units=802732 index=13526 stored=816258 segments=115
+    native_test.go:169: LR29PRICE nginx explicit wire=1028205 plaintext=7896576 units=1430688 index=13341 stored=1444029 segments=115
+    native_test.go:169: LR29PRICE nginx mixed wire=1028205 plaintext=7896576 units=1162465 index=13437 stored=1175902 segments=115
+    native_test.go:169: LR29PRICE zstd-src-fragment model wire=1274521 plaintext=4194304 units=487583 index=11233 stored=498816 segments=82
+    native_test.go:169: LR29PRICE zstd-src-fragment explicit wire=1274521 plaintext=4194304 units=929698 index=11095 stored=940793 segments=82
+    native_test.go:169: LR29PRICE zstd-src-fragment mixed wire=1274521 plaintext=4194304 units=601402 index=11162 stored=612564 segments=82
+--- PASS: TestLR29Native (96.86s)
+PASS
+ok  	zeros3	97.899s
+=== RUN   TestLR29StorePrices
+=== RUN   TestLR29StorePrices/lua/model
+    store_test.go:79: LR29STORE lua explicit=false status=admitted logicalDelta=1659672 allocatedDelta=1662976 components=6
+=== RUN   TestLR29StorePrices/lua/explicit
+    store_test.go:79: LR29STORE lua explicit=true status=admitted logicalDelta=1872703 allocatedDelta=1875968 components=6
+=== RUN   TestLR29StorePrices/nginx/model
+    store_test.go:79: LR29STORE nginx explicit=false status=admitted logicalDelta=8861623 allocatedDelta=8863744 components=6
+=== RUN   TestLR29StorePrices/nginx/explicit
+    store_test.go:56: LR29STORE nginx explicit=true status=unsupported logicalDelta=0 allocatedDelta=0 reason=representation: unsupported version or kind: explicit zstd side data exceeds the projection budget
+=== RUN   TestLR29StorePrices/zstd-src-fragment/model
+    store_test.go:79: LR29STORE zstd-src-fragment explicit=false status=admitted logicalDelta=4661655 allocatedDelta=4665344 components=6
+=== RUN   TestLR29StorePrices/zstd-src-fragment/explicit
+    store_test.go:79: LR29STORE zstd-src-fragment explicit=true status=admitted logicalDelta=5103632 allocatedDelta=5107712 components=6
+--- PASS: TestLR29StorePrices (2.21s)
+    --- PASS: TestLR29StorePrices/lua/model (0.26s)
+    --- PASS: TestLR29StorePrices/lua/explicit (0.22s)
+    --- PASS: TestLR29StorePrices/nginx/model (0.92s)
+    --- PASS: TestLR29StorePrices/nginx/explicit (0.10s)
+    --- PASS: TestLR29StorePrices/zstd-src-fragment/model (0.49s)
+    --- PASS: TestLR29StorePrices/zstd-src-fragment/explicit (0.21s)
+=== RUN   TestZstdReachIsAStoreFeature
+--- PASS: TestZstdReachIsAStoreFeature (0.89s)
+=== RUN   TestLR29StorePrices
+=== RUN   TestLR29StorePrices/lua/model
+    store_test.go:79: LR29STORE lua explicit=false status=admitted logicalDelta=1659672 allocatedDelta=1662976 components=6
+=== RUN   TestLR29StorePrices/lua/explicit
+    store_test.go:79: LR29STORE lua explicit=true status=admitted logicalDelta=1872703 allocatedDelta=1875968 components=6
+=== RUN   TestLR29StorePrices/nginx/model
+    store_test.go:79: LR29STORE nginx explicit=false status=admitted logicalDelta=8861623 allocatedDelta=8863744 components=6
+=== RUN   TestLR29StorePrices/nginx/explicit
+    store_test.go:56: LR29STORE nginx explicit=true status=unsupported logicalDelta=0 allocatedDelta=0 reason=representation: unsupported version or kind: explicit zstd side data exceeds the projection budget
+=== RUN   TestLR29StorePrices/zstd-src-fragment/model
+    store_test.go:79: LR29STORE zstd-src-fragment explicit=false status=admitted logicalDelta=4661655 allocatedDelta=4665344 components=6
+=== RUN   TestLR29StorePrices/zstd-src-fragment/explicit
+    store_test.go:79: LR29STORE zstd-src-fragment explicit=true status=admitted logicalDelta=5103632 allocatedDelta=5107712 components=6
+--- PASS: TestLR29StorePrices (2.08s)
+    --- PASS: TestLR29StorePrices/lua/model (0.24s)
+    --- PASS: TestLR29StorePrices/lua/explicit (0.10s)
+    --- PASS: TestLR29StorePrices/nginx/model (0.81s)
+    --- PASS: TestLR29StorePrices/nginx/explicit (0.09s)
+    --- PASS: TestLR29StorePrices/zstd-src-fragment/model (0.48s)
+    --- PASS: TestLR29StorePrices/zstd-src-fragment/explicit (0.35s)
+=== RUN   TestZstdReachIsAStoreFeature
+--- PASS: TestZstdReachIsAStoreFeature (0.54s)
+=== RUN   TestLR29StorePrices
+=== RUN   TestLR29StorePrices/lua/model
+    store_test.go:79: LR29STORE lua explicit=false status=admitted logicalDelta=1659672 allocatedDelta=1662976 components=6
+=== RUN   TestLR29StorePrices/lua/explicit
+    store_test.go:79: LR29STORE lua explicit=true status=admitted logicalDelta=1872703 allocatedDelta=1875968 components=6
+=== RUN   TestLR29StorePrices/nginx/model
+    store_test.go:79: LR29STORE nginx explicit=false status=admitted logicalDelta=8861623 allocatedDelta=8863744 components=6
+=== RUN   TestLR29StorePrices/nginx/explicit
+    store_test.go:56: LR29STORE nginx explicit=true status=unsupported logicalDelta=0 allocatedDelta=0 reason=representation: unsupported version or kind: explicit zstd side data exceeds the projection budget
+=== RUN   TestLR29StorePrices/zstd-src-fragment/model
+    store_test.go:79: LR29STORE zstd-src-fragment explicit=false status=admitted logicalDelta=4661655 allocatedDelta=4665344 components=6
+=== RUN   TestLR29StorePrices/zstd-src-fragment/explicit
+    store_test.go:79: LR29STORE zstd-src-fragment explicit=true status=admitted logicalDelta=5103632 allocatedDelta=5107712 components=6
+--- PASS: TestLR29StorePrices (2.03s)
+    --- PASS: TestLR29StorePrices/lua/model (0.21s)
+    --- PASS: TestLR29StorePrices/lua/explicit (0.10s)
+    --- PASS: TestLR29StorePrices/nginx/model (0.71s)
+    --- PASS: TestLR29StorePrices/nginx/explicit (0.10s)
+    --- PASS: TestLR29StorePrices/zstd-src-fragment/model (0.71s)
+    --- PASS: TestLR29StorePrices/zstd-src-fragment/explicit (0.21s)
+=== RUN   TestZstdReachIsAStoreFeature
+--- PASS: TestZstdReachIsAStoreFeature (0.53s)
+PASS
+ok  	zeros3	8.287s
+=== RUN   TestLR28SignedArchives
+=== RUN   TestLR28SignedArchives/.zst
+LR28_SIGNED {"allocated_during_requests":507463312,"allocations":39737,"archive_sha256":"86196335c8dfa1bde77026ac4e7ee6e463f938715d9f9ea9c6bacf8f07696ca9","clients":1,"cpu_ns":577006000,"latency_ns":{"head":[658342,206951],"put":[2016635,1477839],"range4":[13070222,10506153,24811083,10457055,9336176,15889140,21056191,12891287],"range64":[27687552,16876265,30152206,15785153,17665713,7519287],"whole":[50690252,41811570,48794519,39964014,42407137,39244747]},"p50_p95_p99_ns":{"head":[206951,658342,658342],"put":[1477839,2016635,2016635],"range4":[12891287,24811083,24811083],"range64":[16876265,30152206,30152206],"whole":[41811570,50690252,50690252]},"suffix":".zst","wall_ns":501318275}
+LR28_SIGNED {"allocated_during_requests":510459112,"allocations":42286,"archive_sha256":"81c3efa4f18ec5f323ace2a4ddb00e41ea7361697dc97d9adf0ce7a0f0cffde4","clients":1,"cpu_ns":582215000,"latency_ns":{"head":[391570,251288],"put":[2100636,1664881],"range4":[13788953,11491976,23277660,9562462,8174303,20210084,33334866,17273081],"range64":[20246592,15789409,21023747,11542206,18456430,8242956],"whole":[42446445,51601600,42901210,40825516,41499868,53018116]},"p50_p95_p99_ns":{"head":[251288,391570,391570],"put":[1664881,2100636,2100636],"range4":[13788953,33334866,33334866],"range64":[15789409,21023747,21023747],"whole":[42446445,53018116,53018116]},"suffix":".zst","wall_ns":509495899}
+--- PASS: TestLR28SignedArchives (1.91s)
+    --- PASS: TestLR28SignedArchives/.zst (1.91s)
+PASS
+ok  	zeros3	1.923s
+af2cac047805ac04cbbbbb80439d94980155b83c38c5b9360669694a9759654f  zeros3.go

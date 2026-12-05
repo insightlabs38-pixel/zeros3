@@ -142,3 +142,11 @@
 ### MA40-LR29: Range-sensitive explicit decisions and bounded predictor startup
 
 A modeled 4 KiB nginx direct checkpoint probe still allocates ~32 MB, while the explicit decision path uses ~0.22 MB. Compare native signed read modes before generalizing. Candidate approaches: choose explicit decisions for fine-grained access when their retained cost is favorable; restrict exact predictor state to observed per-checkpoint reach; share canonical entropy-table descriptions if actual retained records repeat enough. Preserve reach correctness and window/hash-order equivalence. Main cost is retained metadata and model-unit overhead, not yet measured. Start with frozen trace replay and an explicit matched upper bound.
+
+### LR29-IDEA-01: Price high-reach units with measured cache-aware reads
+
+LR29's equal-budget explicit-unit simulator produced 2–40% smaller weighted reach while two individual holds showed 2.4% and 10.8%. All-explicit construction consumed more physical bytes or was refused. An actual storage policy would need true packed and retention lifecycle costs, plus signed varying-locality traces and an exact end-to-end cost function. A minimal next step is Pareto pricing after measuring hot/cold request distributions, not turning the current greedy pilot into a default. See LR29/README.md.
+
+### LR29-IDEA-02: Checkpoint entropy predecessor summaries
+
+Request-bound matcher allocation is effective on short spans. The adjacent zsSeek.state reconstruction still scans prior block definitions, and can reconstruct the same predecessor coding table more than once. Before adding persistent metadata, measure the Pareto point for an in-memory last-definition summary with separate fallback boundaries. Verification can reuse the exact differential native traces. Existing source range for the service reader is about 76592–76651 on DF38.
