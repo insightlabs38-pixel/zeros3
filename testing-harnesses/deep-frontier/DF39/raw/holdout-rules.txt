@@ -1,0 +1,12 @@
+input     optimize inc/cand ms   ratio  total ratio  rss ratio  other ratio  outcome-equal  store-delta
+101,1         7615      6267   0.823   0.863       1.147      0.989       True  records=90 sha=c131f7ff742a1bfc  0.00003
+102,1         8775      7253   0.827   0.860       1.032      1.006       True  records=99 sha=402fb02d984e2825  0.00001
+103,1         7762      6639   0.855   0.881       1.098      0.969       True  records=104 sha=2dbf7962251b9100  0.00010
+104,2        17140     14109   0.823   0.858       1.048      1.006       True  records=207 sha=c89802564f820930  0.00004
+geomean: optimize 0.832 (max 0.855); total 0.866 (max 0.881); rss max 1.147; other 0.993
+R1 exactness PASS
+R2 same outcome PASS
+R3 optimizer time PASS
+R4 integrated time PASS
+R5 memory FAIL
+R6 other phases PASS
