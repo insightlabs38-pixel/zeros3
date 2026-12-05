@@ -1,6 +1,6 @@
 #!/bin/sh
 # F20 chain 4: research patch 4 (value-ranked eviction under budget) on the dev trace, after chain 3 has finished
-# (no timed lane overlaps another CPU-heavy step). Prediction frozen in DECISIONS.md D10 before these lanes ran.
+# (no timed lane overlaps another CPU-heavy step). Prediction frozen in DECISIONS.md D12 before these lanes ran.
 F=/home/user/f20; O=$F/raw/lanes4; mkdir -p $O
 while pgrep -f 'code/chain3.sh' > /dev/null; do sleep 15; done
 git -C /home/user/wt/eng4 checkout -q --detach a33a2c82 && (cd /home/user/wt/eng4 && go build -o $F/bin4/e0 .) || { echo build4 failed; exit 1; }

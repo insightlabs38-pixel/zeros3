@@ -29,6 +29,17 @@ or at an earlier DF close commit; research lines live only in those worktrees an
 | F19-H03 | Persisting per-key settled verdicts saves later passes | not re-run; cited as a reuse lead in IDEAS (it is long-lived derived state) |
 | F19-H01 / F8-002 | HIGH: restored store copy reads 2 of 6 acknowledged objects missing; still open | not re-run in F20; carried unchanged (F20 does not touch copy identity) |
 
+## Outcomes of those tests
+
+| Claim | Outcome |
+| --- | --- |
+| Any rebuild starts cold | Confirmed, and wider than stated: a rebuild of the same commit in another path and a doc-only commit are cold too (+11.5 CPU-s, +43%, at epoch 6 on dev); `-trimpath -buildvcs=false` removes both with no engine change (F20-001, F20-002) |
+| Cached analysis cannot change stored data | Confirmed: 13 damaged-cache variants, all exact and `verify -deep` clean; a valid frame proves integrity, not provenance, and apply refused 25 of 28 changes planned from swapped P entries (F20-013) |
+| 0.21x / 0.39x optimize CPU, identical plans | Reproduced on the F20 traces: 0.23x on dev (183.7 vs 793.6 CPU-s) and 0.19x on the holdout (81.5 vs 427.7), plans identical to cache-off at every epoch of every lane |
+| A complete pass evicts every unused entry | Confirmed; it also makes a rollback cold (F20-007), and entries of deleted content survive gc until the next complete pass (F20-010) |
+| Plan cache was 58% of the store | Same order: a third to a half of the allocation at the end of the F20 traces, two thirds at the peak (F20-011) |
+| Real releases need a cold cache (implied by executable binding) | Not supported on one snapshot: 0 of 20,726 same-key entries changed across 13 of 15 upgrades DF24 to DF39 (F20-004) |
+
 ## Prior evidence preserved
 
 F7 to F19 directories are read only. F20 cites F19's `fetch_f19.py` (copied to `code/` unchanged in function),

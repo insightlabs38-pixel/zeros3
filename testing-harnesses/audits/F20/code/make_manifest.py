@@ -9,7 +9,7 @@ P = [  # (prefix rule, purpose); first match wins
     ("REPRODUCE.md", "reproduction steps"), ("DECISIONS.md", "decisions, decision table, gap to production"),
     ("IDEAS.md", "ideas ledger"), ("FINDINGS.tsv", "findings ledger"), ("FINDINGS.jsonl", "findings ledger (JSON lines)"),
     ("HANDOFF.tsv", "handoff to development and owner"), ("ARTIFACTS.tsv", "inventory of derived state"),
-    ("LIFETIME.tsv", "artifact transition table (event -> outcome)"), ("LIFETIME.jsonl", "per lane x epoch reuse receipts"),
+    ("LIFETIME.tsv", "artifact transition table (event -> outcome)"), ("LIFETIME.jsonl", "LIFETIME.tsv events and per-lane survival summaries (JSON lines)"),
     ("F21_GATE.md", "F21 gate verdict"),
     ("patches/", "research patch series (format-patch) against a87a40f"),
     ("code/zeros3_", "engine-side research test file (copied into a disposable worktree)"),

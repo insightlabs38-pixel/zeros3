@@ -1,0 +1,10 @@
+check	values	excess_or_plans	ratio	ok
+8 MiB vs static	control 643.3 value 414.8 ref 183.7	excess 459.6 -> 231.1	0.503	ok
+8 MiB vs static3	control 643.3 value 414.8 ref 188.9	excess 454.4 -> 226.0	0.497	ok
+s4-b8 exact	read 2531 objects mismatch 0 verify_rc 0	plans 24/24 same as off		ok
+s4-b8-value exact	read 2531 objects mismatch 0 verify_rc 0	plans 24/24 same as off		ok
+16 MiB vs static	control 324.1 value 229.3 ref 183.7	excess 140.4 -> 45.6	0.325	ok
+16 MiB vs static3	control 324.1 value 229.3 ref 188.9	excess 135.2 -> 40.4	0.299	ok
+s4-b16 exact	read 2531 objects mismatch 0 verify_rc 0	plans 24/24 same as off		ok
+s4-b16-value exact	read 2531 objects mismatch 0 verify_rc 0	plans 24/24 same as off		ok
+VERDICT				PASS

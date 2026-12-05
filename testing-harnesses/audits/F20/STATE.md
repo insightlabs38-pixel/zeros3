@@ -3,7 +3,7 @@
 - Batch: F20 Long-Lived Analytical Reuse and Semantic Cache Economics
 - State: **active** (claimed 2026-12-05T07:52Z)
 - Run token: 1c8d3b291a10ec1c11d029c5e9de54b4
-- Lease-until: 2026-12-05T10:51:43Z
+- Lease-until: 2026-12-05T11:04:21Z
 - Audit branch tip at claim: 4e8644d (F19 close: NEGATIVE_WITH_EVIDENCE; terminal close verified on remote)
 - Primary source pin: a87a40f (DF39 close, DF39_PARTIAL); engine zeros3.go sha256 4c796ba7, go.mod 9ecf9246
 - Development state at claim: research/next 2caeb6b (DF40 active, token cb42186f..., not a stable baseline)
@@ -13,8 +13,7 @@
 - Host: 4 vCPU, 15 GiB RAM, about 30 GB free disk
 
 ## Next step
-Patch 4 lanes (code/chain4.sh, running: value-ranked eviction at 8 and 16 MiB with same-binary controls), judged
-against DECISIONS D12; then findings, handoff, README and F21_GATE.md, and the close.
+Engine plan-cache tests on the patched tree (switches off and on), README, F21_GATE.md, manifest and the close.
 
 ## Progress
 - 2026-12-05T07:52Z: claim.
@@ -49,3 +48,7 @@ against DECISIONS D12; then findings, handoff, README and F21_GATE.md, and the c
   undecodable and garbage entries are misses; a same-kind payload re-framed under another key passes the CRC and
   is served (F and D reject it by their own identity); swapped P entries changed the plan, and apply refused 25 of
   its 28 changes, so nothing wrong was written. Patch 4 lanes running.
+- 10:19Z: patch 4 PASS as frozen (D12, D12a; raw/lanes4/p4-verdict.tsv): value-ranked eviction cut the optimize CPU
+  excess over unbounded from 459.6 to 231.1 CPU-s at 8 MiB (0.50x) and from 140.4 to 45.6 at 16 MiB (0.32x), plans
+  identical to cache-off at every epoch, every version exact. Delta-option repeat misses 3,634 -> 286 at 8 MiB.
+  FINDINGS (F20-001..013), HANDOFF (H01..H08) and LIFETIME.jsonl generated.
