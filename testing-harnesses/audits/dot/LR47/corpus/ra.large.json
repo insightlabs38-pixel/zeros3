@@ -1,0 +1,24 @@
+{
+  "repo": "allenai/OLMo-2-0425-1B-Instruct",
+  "sha": "0f49bb9c8bb23d43b51b1732be137a99bfaaf9ec",
+  "stage": "step_200",
+  "file": "model.safetensors",
+  "family": "olmo2",
+  "slices": [
+    {
+      "role": "attention0",
+      "name": "model.layers.0.self_attn.q_proj.weight",
+      "dtype": "BF16",
+      "rows": 512,
+      "cols": 2048,
+      "start_row": 1536,
+      "cohort": "large",
+      "off": 945852688,
+      "n": 2097152,
+      "source_file_bytes": 2969854224,
+      "sha256": "432113919ffca22db895dcbafb60ef7cacd178c6acbf176c267fbce5c4e4a08a",
+      "file": "ra-attention0-large.bin",
+      "header_sha256": "603801f7a16e3c7f83fdb4662388fd93b0328b22e7045004af3eb67a7fb0adae"
+    }
+  ]
+}

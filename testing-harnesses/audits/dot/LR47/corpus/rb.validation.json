@@ -1,0 +1,69 @@
+{
+  "repo": "allenai/OLMo-2-0425-1B-Instruct",
+  "sha": "38aa3736af345bfbee49f9bcecdab51c9a499cf4",
+  "stage": "step_600",
+  "file": "model.safetensors",
+  "family": "olmo2",
+  "slices": [
+    {
+      "role": "embedding",
+      "name": "model.embed_tokens.weight",
+      "dtype": "BF16",
+      "rows": 128,
+      "cols": 2048,
+      "start_row": 50304,
+      "cohort": "validation",
+      "off": 617107728,
+      "n": 524288,
+      "source_file_bytes": 2969854224,
+      "sha256": "a7ee497c7dab84ecd5ccd9c56a77f677cdaeb4e95c233da9840089f0e70b8865",
+      "file": "rb-embedding-validation.bin",
+      "header_sha256": "603801f7a16e3c7f83fdb4662388fd93b0328b22e7045004af3eb67a7fb0adae"
+    },
+    {
+      "role": "attention0",
+      "name": "model.layers.0.self_attn.q_proj.weight",
+      "dtype": "BF16",
+      "rows": 128,
+      "cols": 2048,
+      "start_row": 1152,
+      "cohort": "validation",
+      "off": 944279824,
+      "n": 524288,
+      "source_file_bytes": 2969854224,
+      "sha256": "ac2b46a4778759d66ddf6edc77780a38ae2f4434a2eff4102796f5f595aea417",
+      "file": "rb-attention0-validation.bin",
+      "header_sha256": "603801f7a16e3c7f83fdb4662388fd93b0328b22e7045004af3eb67a7fb0adae"
+    },
+    {
+      "role": "attention8",
+      "name": "model.layers.8.self_attn.o_proj.weight",
+      "dtype": "BF16",
+      "rows": 128,
+      "cols": 2048,
+      "start_row": 1152,
+      "cohort": "validation",
+      "off": 2815164688,
+      "n": 524288,
+      "source_file_bytes": 2969854224,
+      "sha256": "53db5c9ff8cae17f0c711912a9611edfab5f93a2184532a57967e87a0ef40445",
+      "file": "rb-attention8-validation.bin",
+      "header_sha256": "603801f7a16e3c7f83fdb4662388fd93b0328b22e7045004af3eb67a7fb0adae"
+    },
+    {
+      "role": "mlp",
+      "name": "model.layers.8.mlp.gate_proj.weight",
+      "dtype": "BF16",
+      "rows": 128,
+      "cols": 2048,
+      "start_row": 4224,
+      "cohort": "validation",
+      "off": 2752237840,
+      "n": 524288,
+      "source_file_bytes": 2969854224,
+      "sha256": "af6cf6603ce3cf26aaf47fe23c0fd9c0041313c95c5d4c41e9775f3d51bc9bd4",
+      "file": "rb-mlp-validation.bin",
+      "header_sha256": "603801f7a16e3c7f83fdb4662388fd93b0328b22e7045004af3eb67a7fb0adae"
+    }
+  ]
+}

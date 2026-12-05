@@ -21,4 +21,14 @@ s=s[:at]+"""
 				}
 			}
 """+s[at:]
+# Also expose a test-only authority trial. This keeps the ordinary admission
+# policy, proof, published records and verification, and overrides only
+# the optional predictor on one known fixture tensor.
+c="opts := ncNumcoreEncOpts{Workers: pol.workers(), CompactBases: pol.CompactNumericBases}"
+if s.count(c)!=1:raise RuntimeError("unexpected authority encoder call")
+s=s.replace(c,c+"\n\topts.lr47Override = lr47AuthorityPlan",1)
+s += """
+// Not present in stock. Set only by LR47's isolated applied-store test.
+var lr47AuthorityPlan func(e *ncNumcore_encoder,ti int,t *ncNumcoreTensor,pl *ncNumcore_tplan)(*ncNumcore_tplan,error)
+"""
 Path(sys.argv[2]).write_text(s)

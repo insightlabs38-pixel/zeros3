@@ -1,0 +1,9 @@
+=== RUN   TestLR47AppliedArchiveTrial
+lr47-store cohort=rl-adjacent-1 mode=stock factor=0 zin7=422560 fileBytes=2534528 allocatedBytes=2564096 pieceBytes=2519832 pieceReads=46 actualRows=512 signedReads=6
+lr47-store cohort=rl-adjacent-1 mode=compact-factor factor=20489 zin7=301241 fileBytes=2411604 allocatedBytes=2441216 pieceBytes=2398513 pieceReads=43 actualRows=512 signedReads=6
+lr47-store cohort=rl-adjacent-2 mode=stock factor=0 zin7=436315 fileBytes=2547078 allocatedBytes=2576384 pieceBytes=2533587 pieceReads=39 actualRows=512 signedReads=6
+lr47-store cohort=rl-adjacent-2 mode=compact-factor factor=5129 zin7=325123 fileBytes=2435363 allocatedBytes=2465792 pieceBytes=2422395 pieceReads=35 actualRows=512 signedReads=6
+lr47-store cohort=rl-wide mode=stock factor=0 zin7=532562 fileBytes=2645054 allocatedBytes=2674688 pieceBytes=2629834 pieceReads=50 actualRows=512 signedReads=6
+lr47-store cohort=rl-wide mode=compact-factor factor=5129 zin7=422566 fileBytes=2534535 allocatedBytes=2564096 pieceBytes=2519838 pieceReads=46 actualRows=512 signedReads=6
+--- PASS: TestLR47AppliedArchiveTrial (2.61s)
+PASS

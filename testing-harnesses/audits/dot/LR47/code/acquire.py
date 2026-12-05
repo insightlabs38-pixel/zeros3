@@ -13,6 +13,8 @@ import urllib.request
 cfg=json.loads(Path(sys.argv[1]).read_text())
 out=Path(sys.argv[2]); out.mkdir(parents=True,exist_ok=True)
 heads_only="--headers-only" in sys.argv
+extra_only="--validation-only" in sys.argv
+large_only="--large-only" in sys.argv
 def sha(b): return hashlib.sha256(b).hexdigest()
 def do(pair):
     key, x=pair
@@ -53,6 +55,9 @@ def do(pair):
         print(key,x["stage"],x["sha"],total,len(fmt),flush=True)
         return
     spec=cfg["tensor_roles"][x["family"]]
+    if large_only:
+        k=cfg["large"]["role"]
+        spec={k:spec[k]}
     q=[]
     for role,name in spec.items():
         t=fmt[name]
@@ -63,14 +68,26 @@ def do(pair):
         if b-a!=stride*n0:raise ValueError("bad model geometry")
         take=min(n0//2,524288//stride)
         if take<48:raise ValueError("insufficient matrix rows")
-        for part,start in [("fit",0),("holdout",n0//2)]:
+        if large_only:
+            start=cfg["large"]["start"]
+            lrows=cfg["large"]["rows"]
+            if start<0 or start+lrows>n0: raise ValueError("large lane out of tensor")
+            partitions=[("large",start,lrows)]
+        elif extra_only:
+            start = n0//2 + take
+            vtake=min(take,n0-start)
+            if vtake<48: continue
+            partitions=[("validation",start,vtake)]
+        else:
+            partitions=[("fit",0,take),("holdout",n0//2,take)]
+        for part,start,numrows in partitions:
             off=8+hsz+a+start*stride
-            size=take*stride
-            dat=fetch(off,size)
+            size=numrows*stride
+            dat=b"".join(fetch(off+i,min(524288,size-i)) for i in range(0,size,524288))
             fn=f"{key}-{role}-{part}.bin"
             (out/fn).write_bytes(dat)
-            q.append(dict(role=role,name=name,dtype=t["dtype"],rows=take,cols=n1,start_row=start,cohort=part,off=off,n=size,source_file_bytes=total,sha256=sha(dat),file=fn,header_sha256=sha(hdr)))
-    (out/(key+".json")).write_text(json.dumps(dict(x, slices=q),indent=2)+"\n")
+            q.append(dict(role=role,name=name,dtype=t["dtype"],rows=numrows,cols=n1,start_row=start,cohort=part,off=off,n=size,source_file_bytes=total,sha256=sha(dat),file=fn,header_sha256=sha(hdr)))
+    (out/(key+(".large.json" if large_only else (".validation.json" if extra_only else ".json")))).write_text(json.dumps(dict(x, slices=q),indent=2)+"\n")
     print(key,x["stage"],x["sha"],total,len(q),budget,flush=True)
 with concurrent.futures.ThreadPoolExecutor(max_workers=4) as e:
-    list(e.map(do,cfg["models"].items()))
+    list(e.map(do,[(k,x) for k,x in cfg["models"].items() if not large_only or k in cfg["large"]["models"]]))

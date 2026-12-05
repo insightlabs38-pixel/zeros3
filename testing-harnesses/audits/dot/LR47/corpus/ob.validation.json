@@ -1,0 +1,69 @@
+{
+  "repo": "allenai/olmicro-275m-base",
+  "sha": "e85fb354bb1bc5ccaebcafd463bf7199071d06e5",
+  "stage": "stage1-step0082000",
+  "file": "model.safetensors",
+  "family": "olmicro",
+  "slices": [
+    {
+      "role": "embedding",
+      "name": "model.embed_tokens.weight",
+      "dtype": "BF16",
+      "rows": 409,
+      "cols": 640,
+      "start_row": 50585,
+      "cohort": "validation",
+      "off": 193222216,
+      "n": 523520,
+      "source_file_bytes": 551009096,
+      "sha256": "382b689a920f4626267915ae4a2850d4930fde3f88b62c24f6003bdd018cc441",
+      "file": "ob-embedding-validation.bin",
+      "header_sha256": "b0ad91e86afd82643ad674d50074a9aa61d00cef86b2db91ca824be1b4533176"
+    },
+    {
+      "role": "delta",
+      "name": "model.layers.0.linear_attn.q_proj.weight",
+      "dtype": "BF16",
+      "rows": 103,
+      "cols": 640,
+      "start_row": 921,
+      "cohort": "validation",
+      "off": 264696424,
+      "n": 131840,
+      "source_file_bytes": 551009096,
+      "sha256": "627f0f29b73be526fcbc12a162c4e78697ddd0522c5e0356dcd90bfd16e3f13e",
+      "file": "ob-delta-validation.bin",
+      "header_sha256": "b0ad91e86afd82643ad674d50074a9aa61d00cef86b2db91ca824be1b4533176"
+    },
+    {
+      "role": "attention",
+      "name": "model.layers.4.self_attn.q_proj.weight",
+      "dtype": "BF16",
+      "rows": 103,
+      "cols": 640,
+      "start_row": 921,
+      "cohort": "validation",
+      "off": 402523336,
+      "n": 131840,
+      "source_file_bytes": 551009096,
+      "sha256": "799f80f717227a5329c6ebf16a63bec66fb7351bcef4dc8858fa1b5dd731a94c",
+      "file": "ob-attention-validation.bin",
+      "header_sha256": "b0ad91e86afd82643ad674d50074a9aa61d00cef86b2db91ca824be1b4533176"
+    },
+    {
+      "role": "mlp",
+      "name": "model.layers.4.mlp.down_proj.weight",
+      "dtype": "BF16",
+      "rows": 51,
+      "cols": 5120,
+      "start_row": 371,
+      "cohort": "validation",
+      "off": 381547464,
+      "n": 522240,
+      "source_file_bytes": 551009096,
+      "sha256": "c19f88294f43c76d257b4559bf362422e3631b1373025dd2e90f750eaab164b1",
+      "file": "ob-mlp-validation.bin",
+      "header_sha256": "b0ad91e86afd82643ad674d50074a9aa61d00cef86b2db91ca824be1b4533176"
+    }
+  ]
+}

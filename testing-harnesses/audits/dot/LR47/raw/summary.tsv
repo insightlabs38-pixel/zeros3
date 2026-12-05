@@ -1,0 +1,229 @@
+type	part	family	cohort	role	win	stock	stock_struct	known_identity	oracle	oracle_mode	overall_saved	best_struct	struct_mode	struct_saved
+archive	fit	olmicro	pre-adjacent	attention	32768	334968	334968	334968	334968	identity	0	334985	affine	0
+archive	fit	olmicro	pre-adjacent	attention	8192	336434	336434	336434	336434	identity	0	336451	affine	0
+archive	fit	olmicro	pre-adjacent	delta	32768	346583	346583	339940	339940	identity	6643	339957	affine	0
+archive	fit	olmicro	pre-adjacent	delta	8192	348169	348169	341430	341430	identity	6739	341447	affine	0
+archive	fit	olmicro	pre-adjacent	embedding	32768	221929	221929	221929	221929	identity	0	221946	affine	0
+archive	fit	olmicro	pre-adjacent	embedding	8192	220823	220823	220823	220823	identity	0	220840	affine	0
+archive	fit	olmicro	pre-adjacent	mlp	32768	345921	345921	338463	338463	identity	7458	338480	affine	0
+archive	fit	olmicro	pre-adjacent	mlp	8192	347515	347515	340075	340075	identity	7440	340092	affine	0
+archive	fit	olmo2	rl-adjacent-1	attention0	32768	108672	108672	108672	89379	rank1	19293	89379	rank1	19293
+archive	fit	olmo2	rl-adjacent-1	attention0	8192	107053	107053	107053	90025	rank1	17028	90025	rank1	17028
+archive	fit	olmo2	rl-adjacent-1	attention8	32768	38737	38737	38737	38737	identity	0	38754	affine	0
+archive	fit	olmo2	rl-adjacent-1	attention8	8192	40196	40196	40196	40196	identity	0	40213	affine	0
+archive	fit	olmo2	rl-adjacent-1	embedding	32768	10712	10712	10712	10712	identity	0	10729	affine	0
+archive	fit	olmo2	rl-adjacent-1	embedding	8192	11860	11860	11860	11860	identity	0	11877	affine	0
+archive	fit	olmo2	rl-adjacent-1	mlp	32768	34872	34872	34872	34872	identity	0	34889	affine	0
+archive	fit	olmo2	rl-adjacent-1	mlp	8192	36294	36294	36294	36294	identity	0	36311	affine	0
+family-total	fit	olmicro	8	2502342	2502342	2474062	2474062	2474062
+family-total	fit	olmo2	8	388396	388396	352075	388396	352075
+archive	heldout	olmicro	control-identity	attention	32768	286	286	286	286	identity	0	303	affine	0
+archive	heldout	olmicro	control-identity	attention	8192	741	741	741	741	identity	0	758	affine	0
+archive	heldout	olmicro	control-noise	attention	32768	226911	226911	226911	226911	identity	0	226938	affine	0
+archive	heldout	olmicro	control-noise	attention	8192	228730	228730	228730	228730	identity	0	228769	affine	0
+archive	heldout	olmicro	control-rank1	attention	32768	142420	32473	142420	32473	rank1	109947	32473	rank1	109947
+archive	heldout	olmicro	control-rank1	attention	8192	142773	33826	142773	33826	rank1	108947	33826	rank1	108947
+archive	heldout	olmicro	control-scale	attention	32768	139184	6892	139184	6892	affine	132292	6892	affine	132292
+archive	heldout	olmicro	control-scale	attention	8192	140199	7836	140199	7836	affine	132363	7836	affine	132363
+archive	heldout	olmicro	control-thin-block	attention	32768	3921	3921	3921	3921	identity	0	3938	affine	0
+archive	heldout	olmicro	control-thin-block	attention	8192	4180	4180	4180	4180	identity	0	4197	affine	0
+archive	heldout	olmicro	mid-adjacent	attention	32768	288769	288769	288769	288078	affine	691	288078	affine	691
+archive	heldout	olmicro	mid-adjacent	attention	8192	290609	290609	290609	289898	affine	711	289898	affine	711
+archive	heldout	olmicro	mid-adjacent	delta	32768	311201	311201	311201	311201	identity	0	311222	affine	0
+archive	heldout	olmicro	mid-adjacent	delta	8192	312926	312926	312926	312926	identity	0	312938	affine	0
+archive	heldout	olmicro	mid-adjacent	embedding	32768	141433	141433	141433	141433	identity	0	141450	affine	0
+archive	heldout	olmicro	mid-adjacent	embedding	8192	142611	142611	142611	142611	identity	0	142628	affine	0
+archive	heldout	olmicro	mid-adjacent	mlp	32768	285516	285516	285516	285516	identity	0	285533	affine	0
+archive	heldout	olmicro	mid-adjacent	mlp	8192	287328	287328	287328	287328	identity	0	287345	affine	0
+archive	heldout	olmicro	mid-to-extension	attention	32768	347523	347523	343448	340733	affine	6790	340733	affine	2715
+archive	heldout	olmicro	mid-to-extension	attention	8192	349095	349095	344848	342149	affine	6946	342149	affine	2699
+archive	heldout	olmicro	mid-to-extension	delta	32768	347326	347326	347326	347326	direct	0	347326	affine	0
+archive	heldout	olmicro	mid-to-extension	delta	8192	348878	348878	348909	348878	direct	0	348878	rank1	31
+archive	heldout	olmicro	mid-to-extension	embedding	32768	239335	239335	239335	239335	identity	0	239352	affine	0
+archive	heldout	olmicro	mid-to-extension	embedding	8192	240793	240793	240793	240793	identity	0	240810	affine	0
+archive	heldout	olmicro	mid-to-extension	mlp	32768	346058	346058	346058	346058	direct	0	346058	affine	0
+archive	heldout	olmicro	mid-to-extension	mlp	8192	347639	347639	347594	347181	affine	458	347181	affine	413
+archive	heldout	olmicro	pre-adjacent	attention	32768	334765	334765	334765	334765	identity	0	334782	affine	0
+archive	heldout	olmicro	pre-adjacent	attention	8192	336430	336430	336430	336430	identity	0	336447	affine	0
+archive	heldout	olmicro	pre-adjacent	delta	32768	347613	347613	347613	347613	direct	0	347613	affine	0
+archive	heldout	olmicro	pre-adjacent	delta	8192	349073	349073	349073	349073	direct	0	349073	affine	0
+archive	heldout	olmicro	pre-adjacent	embedding	32768	223172	223172	223172	223172	identity	0	223189	affine	0
+archive	heldout	olmicro	pre-adjacent	embedding	8192	224735	224735	224735	224735	identity	0	224752	affine	0
+archive	heldout	olmicro	pre-adjacent	mlp	32768	346216	346216	339480	339480	identity	6736	339497	affine	0
+archive	heldout	olmicro	pre-adjacent	mlp	8192	347805	347805	340949	340949	identity	6856	340966	affine	0
+archive	heldout	olmicro	pre-to-mid	attention	32768	347795	347795	347795	347795	direct	0	347795	affine	0
+archive	heldout	olmicro	pre-to-mid	attention	8192	349420	349420	349386	349386	identity	34	349401	affine	0
+archive	heldout	olmicro	pre-to-mid	delta	32768	347152	347152	347152	347152	direct	0	347152	affine	0
+archive	heldout	olmicro	pre-to-mid	delta	8192	348719	348719	348719	348719	direct	0	348719	affine	0
+archive	heldout	olmicro	pre-to-mid	embedding	32768	269942	269942	269942	269942	identity	0	269977	affine	0
+archive	heldout	olmicro	pre-to-mid	embedding	8192	271529	271529	271529	271529	identity	0	271543	affine	0
+archive	heldout	olmicro	pre-to-mid	mlp	32768	346100	346100	346100	346100	direct	0	346100	affine	0
+archive	heldout	olmicro	pre-to-mid	mlp	8192	347711	347711	347711	347711	direct	0	347711	affine	0
+archive	heldout	olmicro	pre-wide	attention	32768	347866	347866	347866	347866	direct	0	347866	affine	0
+archive	heldout	olmicro	pre-wide	attention	8192	349452	349452	349452	349452	direct	0	349452	affine	0
+archive	heldout	olmicro	pre-wide	delta	32768	347297	347297	347297	347297	direct	0	347297	affine	0
+archive	heldout	olmicro	pre-wide	delta	8192	348797	348797	348797	348797	direct	0	348797	affine	0
+archive	heldout	olmicro	pre-wide	embedding	32768	329676	329676	329676	329676	identity	0	329693	affine	0
+archive	heldout	olmicro	pre-wide	embedding	8192	331250	331250	331250	331250	identity	0	331267	affine	0
+archive	heldout	olmicro	pre-wide	mlp	32768	346205	346205	346205	346205	direct	0	346205	affine	0
+archive	heldout	olmicro	pre-wide	mlp	8192	347778	347778	347778	347778	direct	0	347778	affine	0
+archive	heldout	olmo2	control-identity	attention0	32768	286	286	286	286	identity	0	303	affine	0
+archive	heldout	olmo2	control-identity	attention0	8192	741	741	741	741	identity	0	758	affine	0
+archive	heldout	olmo2	control-noise	attention0	32768	352686	352686	352686	352686	direct	0	352686	affine	0
+archive	heldout	olmo2	control-noise	attention0	8192	352882	352882	349744	349744	identity	3138	349748	affine	0
+archive	heldout	olmo2	control-rank1	attention0	32768	291658	45980	291658	45980	rank1	245678	45980	rank1	245678
+archive	heldout	olmo2	control-rank1	attention0	8192	275758	46198	275758	46198	rank1	229560	46198	rank1	229560
+archive	heldout	olmo2	control-scale	attention0	32768	139414	7056	139414	7056	affine	132358	7056	affine	132358
+archive	heldout	olmo2	control-scale	attention0	8192	140419	8003	140419	8003	affine	132416	8003	affine	132416
+archive	heldout	olmo2	control-thin-block	attention0	32768	6002	6002	6002	6002	identity	0	6019	affine	0
+archive	heldout	olmo2	control-thin-block	attention0	8192	6133	6133	6133	6133	identity	0	6150	affine	0
+archive	heldout	olmo2	rl-adjacent-1	attention0	32768	73526	73526	73526	73526	identity	0	73543	affine	0
+archive	heldout	olmo2	rl-adjacent-1	attention0	8192	72342	72342	72342	72342	identity	0	72359	affine	0
+archive	heldout	olmo2	rl-adjacent-1	attention8	32768	37408	37408	37408	37408	identity	0	37425	affine	0
+archive	heldout	olmo2	rl-adjacent-1	attention8	8192	38843	38843	38843	38843	identity	0	38860	affine	0
+archive	heldout	olmo2	rl-adjacent-1	embedding	32768	2013	2013	2013	2013	identity	0	2030	affine	0
+archive	heldout	olmo2	rl-adjacent-1	embedding	8192	2990	2990	2990	2990	identity	0	3007	affine	0
+archive	heldout	olmo2	rl-adjacent-1	mlp	32768	33655	33655	33655	33655	identity	0	33672	affine	0
+archive	heldout	olmo2	rl-adjacent-1	mlp	8192	35070	35070	35070	35070	identity	0	35087	affine	0
+archive	heldout	olmo2	rl-adjacent-2	attention0	32768	74747	74747	74747	69279	rank1	5468	69279	rank1	5468
+archive	heldout	olmo2	rl-adjacent-2	attention0	8192	73424	73424	73424	69030	rank1	4394	69030	rank1	4394
+archive	heldout	olmo2	rl-adjacent-2	attention8	32768	39347	39347	39347	39347	identity	0	39364	affine	0
+archive	heldout	olmo2	rl-adjacent-2	attention8	8192	40792	40792	40792	40792	identity	0	40809	affine	0
+archive	heldout	olmo2	rl-adjacent-2	embedding	32768	2302	2302	2302	2302	identity	0	2319	affine	0
+archive	heldout	olmo2	rl-adjacent-2	embedding	8192	3251	3251	3251	3251	identity	0	3268	affine	0
+archive	heldout	olmo2	rl-adjacent-2	mlp	32768	35230	35230	35230	35230	identity	0	35247	affine	0
+archive	heldout	olmo2	rl-adjacent-2	mlp	8192	36631	36631	36631	36631	identity	0	36648	affine	0
+archive	heldout	olmo2	rl-wide	attention0	32768	96425	96425	96425	96425	identity	0	96458	affine	0
+archive	heldout	olmo2	rl-wide	attention0	8192	94844	94844	94844	94844	identity	0	94867	affine	0
+archive	heldout	olmo2	rl-wide	attention8	32768	58294	58294	58294	58294	identity	0	58308	affine	0
+archive	heldout	olmo2	rl-wide	attention8	8192	59796	59796	59796	59796	identity	0	59810	affine	0
+archive	heldout	olmo2	rl-wide	embedding	32768	3897	3897	3897	3897	identity	0	3914	affine	0
+archive	heldout	olmo2	rl-wide	embedding	8192	4941	4941	4941	4941	identity	0	4958	affine	0
+archive	heldout	olmo2	rl-wide	mlp	32768	52672	52672	52672	52672	identity	0	52697	affine	0
+archive	heldout	olmo2	rl-wide	mlp	8192	54136	54136	54136	54136	identity	0	54158	affine	0
+family-total	heldout	olmicro	40	12513538	12513538	12484316	12491576	12484316
+family-total	heldout	olmo2	24	1026576	1026576	1016714	1026576	1016714
+archive	validation	olmicro	mid-adjacent	attention	32768	73896	73896	73896	73740	affine	156	73740	affine	156
+archive	validation	olmicro	mid-adjacent	attention	8192	74361	74361	74361	74198	affine	163	74198	affine	163
+archive	validation	olmicro	mid-adjacent	delta	32768	78341	78341	78341	78341	identity	0	78353	affine2	0
+archive	validation	olmicro	mid-adjacent	delta	8192	78805	78805	78805	78805	identity	0	78812	affine2	0
+archive	validation	olmicro	mid-adjacent	embedding	32768	140797	140797	140797	140797	identity	0	140810	affine2	0
+archive	validation	olmicro	mid-adjacent	embedding	8192	142318	142318	142318	142318	identity	0	142331	affine2	0
+archive	validation	olmicro	mid-adjacent	mlp	32768	285284	285284	285284	284642	affine	642	284642	affine	642
+archive	validation	olmicro	mid-adjacent	mlp	8192	287088	287088	287088	286448	affine	640	286448	affine	640
+archive	validation	olmicro	mid-to-extension	attention	32768	87822	87822	87843	87221	affine2	601	87221	affine2	622
+archive	validation	olmicro	mid-to-extension	attention	8192	88224	88224	88031	87488	affine2	736	87488	affine2	543
+archive	validation	olmicro	mid-to-extension	delta	32768	88002	88002	88028	88002	direct	0	88037	affine2	0
+archive	validation	olmicro	mid-to-extension	delta	8192	88396	88396	88405	88286	affine2	110	88286	affine2	119
+archive	validation	olmicro	mid-to-extension	embedding	32768	239485	239485	239485	239485	identity	0	239524	affine2	0
+archive	validation	olmicro	mid-to-extension	embedding	8192	241170	241170	241170	241170	identity	0	241207	affine2	0
+archive	validation	olmicro	mid-to-extension	mlp	32768	346144	346144	346144	346053	affine	91	346053	affine	91
+archive	validation	olmicro	mid-to-extension	mlp	8192	347743	347743	347582	347163	affine	580	347163	affine	419
+archive	validation	olmicro	pre-adjacent	attention	32768	87917	87917	85311	85311	identity	2606	85324	affine2	0
+archive	validation	olmicro	pre-adjacent	attention	8192	88328	88328	85726	85726	identity	2602	85739	affine2	0
+archive	validation	olmicro	pre-adjacent	delta	32768	87873	87873	87903	87873	direct	0	87916	affine2	0
+archive	validation	olmicro	pre-adjacent	delta	8192	88273	88273	88303	88273	direct	0	88316	affine2	0
+archive	validation	olmicro	pre-adjacent	embedding	32768	223069	223069	223069	223069	identity	0	223082	affine2	0
+archive	validation	olmicro	pre-adjacent	embedding	8192	224682	224682	224682	224682	identity	0	224695	affine2	0
+archive	validation	olmicro	pre-adjacent	mlp	32768	346101	346101	339007	339007	identity	7094	339017	affine2	0
+archive	validation	olmicro	pre-adjacent	mlp	8192	347690	347690	340405	340405	identity	7285	340412	affine2	0
+archive	validation	olmicro	pre-to-mid	attention	32768	87930	87930	87930	87930	direct	0	87930	affine	0
+archive	validation	olmicro	pre-to-mid	attention	8192	88332	88332	88332	88332	direct	0	88332	affine	0
+archive	validation	olmicro	pre-to-mid	delta	32768	88053	88053	88053	88053	direct	0	88053	affine	0
+archive	validation	olmicro	pre-to-mid	delta	8192	88447	88447	88447	88447	direct	0	88447	affine	0
+archive	validation	olmicro	pre-to-mid	embedding	32768	269982	269982	269982	269930	affine2	52	269930	affine2	52
+archive	validation	olmicro	pre-to-mid	embedding	8192	271659	271659	271659	271605	affine2	54	271605	affine2	54
+archive	validation	olmicro	pre-to-mid	mlp	32768	346184	346184	346184	346184	direct	0	346184	affine	0
+archive	validation	olmicro	pre-to-mid	mlp	8192	347800	347800	347800	347800	direct	0	347800	affine	0
+archive	validation	olmicro	pre-wide	attention	32768	87933	87933	87933	87933	direct	0	87933	affine	0
+archive	validation	olmicro	pre-wide	attention	8192	88343	88343	88343	88343	direct	0	88343	affine	0
+archive	validation	olmicro	pre-wide	delta	32768	88093	88093	88093	88093	direct	0	88093	affine	0
+archive	validation	olmicro	pre-wide	delta	8192	88482	88482	88482	88482	direct	0	88482	affine	0
+archive	validation	olmicro	pre-wide	embedding	32768	330578	330578	330578	330578	identity	0	330591	affine2	0
+archive	validation	olmicro	pre-wide	embedding	8192	332260	332260	332260	332260	identity	0	332275	affine2	0
+archive	validation	olmicro	pre-wide	mlp	32768	346387	346387	346387	346387	direct	0	346387	affine	0
+archive	validation	olmicro	pre-wide	mlp	8192	347959	347959	347959	347959	direct	0	347959	affine	0
+archive	validation	olmo2	rl-adjacent-1	attention0	32768	102399	102399	102399	87277	rank1-p2	15122	87277	rank1-p2	15122
+archive	validation	olmo2	rl-adjacent-1	attention0	8192	102185	102185	102185	88233	rank1-p2	13952	88233	rank1-p2	13952
+archive	validation	olmo2	rl-adjacent-1	attention8	32768	37546	37546	37546	37546	identity	0	37559	affine2	0
+archive	validation	olmo2	rl-adjacent-1	attention8	8192	38990	38990	38990	38990	identity	0	39003	affine2	0
+archive	validation	olmo2	rl-adjacent-1	embedding	32768	2167	2167	2167	2167	identity	0	2180	affine2	0
+archive	validation	olmo2	rl-adjacent-1	embedding	8192	3077	3077	3077	3077	identity	0	3090	affine2	0
+archive	validation	olmo2	rl-adjacent-1	mlp	32768	33583	33583	33583	33583	identity	0	33596	affine2	0
+archive	validation	olmo2	rl-adjacent-1	mlp	8192	34990	34990	34990	34990	identity	0	35003	affine2	0
+archive	validation	olmo2	rl-adjacent-2	attention0	32768	106275	106275	106275	85660	rank1-p2	20615	85660	rank1-p2	20615
+archive	validation	olmo2	rl-adjacent-2	attention0	8192	105999	105999	105999	86701	rank1-p2	19298	86701	rank1-p2	19298
+archive	validation	olmo2	rl-adjacent-2	attention8	32768	39179	39179	39179	39179	identity	0	39192	affine2	0
+archive	validation	olmo2	rl-adjacent-2	attention8	8192	40613	40613	40613	40613	identity	0	40626	affine2	0
+archive	validation	olmo2	rl-adjacent-2	embedding	32768	2368	2368	2368	2368	identity	0	2381	affine2	0
+archive	validation	olmo2	rl-adjacent-2	embedding	8192	3326	3326	3326	3326	identity	0	3339	affine2	0
+archive	validation	olmo2	rl-adjacent-2	mlp	32768	35062	35062	35062	35062	identity	0	35075	affine2	0
+archive	validation	olmo2	rl-adjacent-2	mlp	8192	36486	36486	36486	36486	identity	0	36499	affine2	0
+archive	validation	olmo2	rl-wide	attention0	32768	131912	131912	131912	112055	rank1-p2	19857	112055	rank1-p2	19857
+archive	validation	olmo2	rl-wide	attention0	8192	131201	131201	131201	112607	rank1-p2	18594	112607	rank1-p2	18594
+archive	validation	olmo2	rl-wide	attention8	32768	58382	58382	58382	58382	identity	0	58395	affine2	0
+archive	validation	olmo2	rl-wide	attention8	8192	59875	59875	59875	59875	identity	0	59888	affine2	0
+archive	validation	olmo2	rl-wide	embedding	32768	3850	3850	3850	3850	identity	0	3863	affine2	0
+archive	validation	olmo2	rl-wide	embedding	8192	4887	4887	4887	4887	identity	0	4900	affine2	0
+archive	validation	olmo2	rl-wide	mlp	32768	52310	52310	52310	52310	identity	0	52323	affine2	0
+archive	validation	olmo2	rl-wide	mlp	8192	53778	53778	53778	53778	identity	0	53791	affine2	0
+family-total	validation	olmicro	40	7480231	7480231	7456819	7460406	7456905
+family-total	validation	olmo2	24	1220440	1220440	1113002	1220440	1113002
+archive	large	olmo2	rl-adjacent-1	attention0	32768	420650	337131	420650	301713	rank4-p2	118937	301713	rank4-p2	118937
+archive	large	olmo2	rl-adjacent-1	attention0	8192	410452	339030	410452	305074	rank4-p2	105378	305074	rank4-p2	105378
+archive	large	olmo2	rl-adjacent-2	attention0	32768	434052	330552	434052	325428	rank1-p2	108624	325428	rank1-p2	108624
+archive	large	olmo2	rl-adjacent-2	attention0	8192	423346	333029	423346	327894	rank1-p2	95452	327894	rank1-p2	95452
+archive	large	olmo2	rl-wide	attention0	32768	528044	426487	528044	421405	rank1-p2	106639	421405	rank1-p2	106639
+archive	large	olmo2	rl-wide	attention0	8192	519908	424192	519908	419101	rank1-p2	100807	419101	rank1-p2	100807
+family-total	large	olmo2	6	2736452	2190421	2100615	2736452	2100615
+type	part	family	mode	cells	admitted	profitable	good_admitted	false_admitted	missed	positive_net	admitted_net
+admitted	screen-fit	olmicro	affine2	8	0	0	0	0	0	0
+admitted	screen-fit	olmicro	col-mean	8	0	0	0	0	0	0
+admitted	screen-fit	olmicro	rank1-p2	8	0	0	0	0	0	0
+admitted	screen-fit	olmicro	row-mean	8	0	0	0	0	0	0
+admitted	screen-fit	olmicro	scout-basis	8	0	0	0	0	0	0
+admitted	screen-fit	olmo2	affine2	8	0	0	0	0	0	0
+admitted	screen-fit	olmo2	col-mean	8	0	0	0	0	0	0
+admitted	screen-fit	olmo2	rank1-p2	8	2	2	2	0	0	45052
+admitted	screen-fit	olmo2	row-mean	8	0	0	0	0	0	0
+admitted	screen-fit	olmo2	scout-basis	8	0	0	0	0	0	0
+admitted	screen-validation	olmicro	affine2	40	0	0	0	0	0	0
+admitted	screen-validation	olmicro	col-mean	40	0	0	0	0	0	0
+admitted	screen-validation	olmicro	rank1-p2	40	0	0	0	0	0	0
+admitted	screen-validation	olmicro	row-mean	40	0	0	0	0	0	0
+admitted	screen-validation	olmicro	scout-basis	40	4	0	0	4	0	-21629
+admitted	screen-validation	olmo2	affine2	24	0	0	0	0	0	0
+admitted	screen-validation	olmo2	col-mean	24	0	0	0	0	0	0
+admitted	screen-validation	olmo2	rank1-p2	24	6	6	6	0	0	107438
+admitted	screen-validation	olmo2	row-mean	24	0	0	0	0	0	0
+admitted	screen-validation	olmo2	scout-basis	24	0	0	0	0	0	0
+admitted	robust-validation	olmicro	affine2	40	0	0	0	0	0	0
+admitted	robust-validation	olmicro	col-mean	40	0	0	0	0	0	0
+admitted	robust-validation	olmicro	rank1-p2	40	0	0	0	0	0	0
+admitted	robust-validation	olmicro	row-mean	40	0	0	0	0	0	0
+admitted	robust-validation	olmicro	scout-basis	40	4	0	0	4	0	-21629
+admitted	robust-validation	olmo2	affine2	24	0	0	0	0	0	0
+admitted	robust-validation	olmo2	col-mean	24	0	0	0	0	0	0
+admitted	robust-validation	olmo2	rank1-p2	24	6	6	6	0	0	107438
+admitted	robust-validation	olmo2	row-mean	24	0	0	0	0	0	0
+admitted	robust-validation	olmo2	scout-basis	24	0	0	0	0	0	0
+robust	robust-validation	olmicro	affine2	40	0	0	0	0	0	0
+robust	robust-validation	olmicro	col-mean	40	0	0	0	0	0	0
+robust	robust-validation	olmicro	rank1-p2	40	0	0	0	0	0	0
+robust	robust-validation	olmicro	row-mean	40	0	0	0	0	0	0
+robust	robust-validation	olmicro	scout-basis	40	0	0	0	0	0	0
+robust	robust-validation	olmo2	affine2	24	0	0	0	0	0	0
+robust	robust-validation	olmo2	col-mean	24	0	0	0	0	0	0
+robust	robust-validation	olmo2	rank1-p2	24	6	6	6	0	0	107438
+robust	robust-validation	olmo2	row-mean	24	0	0	0	0	0	0
+robust	robust-validation	olmo2	scout-basis	24	0	0	0	0	0	0
+admitted	robust-large	olmo2	affine2	6	0	0	0	0	0	0
+admitted	robust-large	olmo2	col-mean	6	0	0	0	0	0	0
+admitted	robust-large	olmo2	rank1-p2	6	6	6	6	0	0	576643
+admitted	robust-large	olmo2	row-mean	6	0	0	0	0	0	0
+admitted	robust-large	olmo2	scout-basis	6	3	0	0	3	0	-13880
+robust	robust-large	olmo2	affine2	6	0	0	0	0	0	0
+robust	robust-large	olmo2	col-mean	6	0	0	0	0	0	0
+robust	robust-large	olmo2	rank1-p2	6	6	6	6	0	0	576643
+robust	robust-large	olmo2	row-mean	6	0	0	0	0	0	0
+robust	robust-large	olmo2	scout-basis	6	0	0	0	0	0	0

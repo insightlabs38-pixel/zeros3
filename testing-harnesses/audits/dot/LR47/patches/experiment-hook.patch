@@ -1,0 +1,43 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -109825,6 +109825,9 @@
+ 
+ // EncOpts configures the bounded-memory encoder.
+ type ncNumcoreEncOpts struct {
++	// LR47 test-only native plan probe; not part of the selected engine.
++	lr47Override func(e *ncNumcore_encoder, ti int, t *ncNumcoreTensor, pl *ncNumcore_tplan) (*ncNumcore_tplan, error)
++
+ 	Window     int64 // float elements per window (default 1<<16)
+ 	Workers    int   // parallel window coders (default 1)
+ 	NoNarrow   bool  // disable exact F32 -> F16/BF16 coding
+@@ -110838,6 +110841,15 @@
+ 				cancel()
+ 				return
+ 			}
++
++			if o.lr47Override != nil {
++				pl, err = o.lr47Override(e, ti, t, pl)
++				if err != nil {
++					dispErr = err
++					cancel()
++					return
++				}
++			}
+ 			td := &obj.T[ti]
+ 			*td = ncNumcoreTDir{DT: t.DT, Off: t.Off, Len: t.Len, Cols: t.Cols, Win: pl.win, Ref: pl.ref, P: pl.p, Q: pl.q}
+ 			if td.Q != nil && td.Cols <= 0 {
+@@ -114478,6 +114490,7 @@
+ 		}
+ 	}
+ 	opts := ncNumcoreEncOpts{Workers: pol.workers(), CompactBases: pol.CompactNumericBases}
++	opts.lr47Override = lr47AuthorityPlan
+ 	var usedAux []int
+ 	var added int64
+ 	if c := pol.cache; c != nil && !pol.CompactNumericBases && c.znAdded[o.sha] != 0 {
+@@ -140158,3 +140171,6 @@
+ 	}
+ 	return c.get(id)
+ }
++
++// Not present in stock. Set only by LR47's isolated applied-store test.
++var lr47AuthorityPlan func(e *ncNumcore_encoder, ti int, t *ncNumcoreTensor, pl *ncNumcore_tplan) (*ncNumcore_tplan, error)

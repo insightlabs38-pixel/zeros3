@@ -477,3 +477,11 @@ thousands of reads; at larger geometry neither authentic slice saved.
 Before rollout, compare exact per-reader union of authenticated windows,
 reuse on a subsequent accepted full fit, and placement sensitivity on
 broader held-out model histories. Do not treat visual rank as exactness.
+
+### LR47-IDEA-01: Factor-aware trial priced on actual native archives
+An exact low-rank trial gained on specific OLMo attention updates despite
+the stock probe sometimes declining it. Two-byte existing-wire coefficients
+made the repeated larger archive and applied-reclaim wins possible. Use a
+small, independently validated chooser plus verified full-byte fallback;
+do not use low apparent rank, a single favorable window, or a sparse-read
+logical union as sufficient evidence. Olmicro remains a strong negative.

@@ -1,0 +1,39 @@
+=== RUN   TestLR47PhysicalReaders
+lr47-physical cohort=pre-adjacent role=delta phase=packed-cdc mode=full authform=none authReaders=0 calls=2 requested=1047040 packreads=2 chunks=18 packedBytes=1048072 windows=0 windowBytes=0 authPieces=0 authBytes=0
+lr47-physical cohort=pre-adjacent role=delta phase=packed-cdc mode=grid authform=none authReaders=0 calls=16 requested=1047040 packreads=4 chunks=20 packedBytes=1296289 windows=0 windowBytes=0 authPieces=0 authBytes=0
+lr47-physical cohort=pre-adjacent role=delta phase=packed-cdc mode=bands authform=none authReaders=0 calls=16 requested=1047040 packreads=4 chunks=20 packedBytes=1296289 windows=0 windowBytes=0 authPieces=0 authBytes=0
+lr47-physical cohort=pre-adjacent role=delta phase=packed-cdc mode=grid-low authform=none authReaders=0 calls=96 requested=489984 packreads=34 chunks=35 packedBytes=2092922 windows=0 windowBytes=0 authPieces=0 authBytes=0
+lr47-physical cohort=pre-adjacent role=delta phase=packed-cdc mode=bands-low authform=none authReaders=0 calls=8 requested=155648 packreads=8 chunks=10 packedBytes=815686 windows=0 windowBytes=0 authPieces=0 authBytes=0
+lr47-auth-plan cohort=pre-adjacent role=delta reason=no admissible exact representation
+lr47-auth-plan cohort=pre-adjacent role=delta reason=no admissible exact representation
+lr47-physical cohort=pre-adjacent role=delta phase=after-authority mode=full authform=none authReaders=0 calls=2 requested=1047040 packreads=2 chunks=18 packedBytes=1048072 windows=0 windowBytes=0 authPieces=0 authBytes=0
+lr47-physical cohort=pre-adjacent role=delta phase=after-authority mode=grid authform=none authReaders=0 calls=16 requested=1047040 packreads=4 chunks=20 packedBytes=1296289 windows=0 windowBytes=0 authPieces=0 authBytes=0
+lr47-physical cohort=pre-adjacent role=delta phase=after-authority mode=bands authform=none authReaders=0 calls=16 requested=1047040 packreads=4 chunks=20 packedBytes=1296289 windows=0 windowBytes=0 authPieces=0 authBytes=0
+lr47-physical cohort=pre-adjacent role=delta phase=after-authority mode=grid-low authform=none authReaders=0 calls=96 requested=489984 packreads=34 chunks=35 packedBytes=2092922 windows=0 windowBytes=0 authPieces=0 authBytes=0
+lr47-physical cohort=pre-adjacent role=delta phase=after-authority mode=bands-low authform=none authReaders=0 calls=8 requested=155648 packreads=8 chunks=10 packedBytes=815686 windows=0 windowBytes=0 authPieces=0 authBytes=0
+lr47-physical cohort=mid-to-extension role=attention phase=packed-cdc mode=full authform=none authReaders=0 calls=2 requested=1047040 packreads=2 chunks=14 packedBytes=1047880 windows=0 windowBytes=0 authPieces=0 authBytes=0
+lr47-physical cohort=mid-to-extension role=attention phase=packed-cdc mode=grid authform=none authReaders=0 calls=16 requested=1047040 packreads=4 chunks=16 packedBytes=1230290 windows=0 windowBytes=0 authPieces=0 authBytes=0
+lr47-physical cohort=mid-to-extension role=attention phase=packed-cdc mode=bands authform=none authReaders=0 calls=16 requested=1047040 packreads=4 chunks=16 packedBytes=1230290 windows=0 windowBytes=0 authPieces=0 authBytes=0
+lr47-physical cohort=mid-to-extension role=attention phase=packed-cdc mode=grid-low authform=none authReaders=0 calls=96 requested=489984 packreads=28 chunks=28 packedBytes=2095760 windows=0 windowBytes=0 authPieces=0 authBytes=0
+lr47-physical cohort=mid-to-extension role=attention phase=packed-cdc mode=bands-low authform=none authReaders=0 calls=8 requested=155648 packreads=8 chunks=9 packedBytes=812318 windows=0 windowBytes=0 authPieces=0 authBytes=0
+lr47-auth-plan cohort=mid-to-extension role=attention reason=no admissible exact representation
+lr47-auth-plan cohort=mid-to-extension role=attention reason=no admissible exact representation
+lr47-physical cohort=mid-to-extension role=attention phase=after-authority mode=full authform=none authReaders=0 calls=2 requested=1047040 packreads=2 chunks=14 packedBytes=1047880 windows=0 windowBytes=0 authPieces=0 authBytes=0
+lr47-physical cohort=mid-to-extension role=attention phase=after-authority mode=grid authform=none authReaders=0 calls=16 requested=1047040 packreads=4 chunks=16 packedBytes=1230290 windows=0 windowBytes=0 authPieces=0 authBytes=0
+lr47-physical cohort=mid-to-extension role=attention phase=after-authority mode=bands authform=none authReaders=0 calls=16 requested=1047040 packreads=4 chunks=16 packedBytes=1230290 windows=0 windowBytes=0 authPieces=0 authBytes=0
+lr47-physical cohort=mid-to-extension role=attention phase=after-authority mode=grid-low authform=none authReaders=0 calls=96 requested=489984 packreads=28 chunks=28 packedBytes=2095760 windows=0 windowBytes=0 authPieces=0 authBytes=0
+lr47-physical cohort=mid-to-extension role=attention phase=after-authority mode=bands-low authform=none authReaders=0 calls=8 requested=155648 packreads=8 chunks=9 packedBytes=812318 windows=0 windowBytes=0 authPieces=0 authBytes=0
+lr47-physical cohort=rl-adjacent-2 role=attention0 phase=packed-cdc mode=full authform=none authReaders=0 calls=2 requested=1048576 packreads=2 chunks=16 packedBytes=1049504 windows=0 windowBytes=0 authPieces=0 authBytes=0
+lr47-physical cohort=rl-adjacent-2 role=attention0 phase=packed-cdc mode=grid authform=none authReaders=0 calls=16 requested=1048576 packreads=4 chunks=18 packedBytes=1199373 windows=0 windowBytes=0 authPieces=0 authBytes=0
+lr47-physical cohort=rl-adjacent-2 role=attention0 phase=packed-cdc mode=bands authform=none authReaders=0 calls=16 requested=1048576 packreads=4 chunks=18 packedBytes=1199373 windows=0 windowBytes=0 authPieces=0 authBytes=0
+lr47-physical cohort=rl-adjacent-2 role=attention0 phase=packed-cdc mode=grid-low authform=none authReaders=0 calls=96 requested=393216 packreads=32 chunks=32 packedBytes=2099008 windows=0 windowBytes=0 authPieces=0 authBytes=0
+lr47-physical cohort=rl-adjacent-2 role=attention0 phase=packed-cdc mode=bands-low authform=none authReaders=0 calls=8 requested=393216 packreads=8 chunks=13 packedBytes=981616 windows=0 windowBytes=0 authPieces=0 authBytes=0
+lr47-auth-plan cohort=rl-adjacent-2 role=attention0 reason=no admissible exact representation
+lr47-auth-plan cohort=rl-adjacent-2 role=attention0 reason=zn7
+lr47-physical cohort=rl-adjacent-2 role=attention0 phase=after-authority mode=full authform=zn7 authReaders=2 calls=2 requested=1048576 packreads=0 chunks=0 packedBytes=0 windows=0 windowBytes=0 authPieces=19 authBytes=1123430
+lr47-physical cohort=rl-adjacent-2 role=attention0 phase=after-authority mode=grid authform=zn7 authReaders=2 calls=16 requested=1048576 packreads=0 chunks=0 packedBytes=0 windows=0 windowBytes=0 authPieces=19 authBytes=1123430
+lr47-physical cohort=rl-adjacent-2 role=attention0 phase=after-authority mode=bands authform=zn7 authReaders=2 calls=16 requested=1048576 packreads=0 chunks=0 packedBytes=0 windows=0 windowBytes=0 authPieces=19 authBytes=1123430
+lr47-physical cohort=rl-adjacent-2 role=attention0 phase=after-authority mode=grid-low authform=zn7 authReaders=2 calls=96 requested=393216 packreads=0 chunks=0 packedBytes=0 windows=0 windowBytes=0 authPieces=19 authBytes=1123430
+lr47-physical cohort=rl-adjacent-2 role=attention0 phase=after-authority mode=bands-low authform=zn7 authReaders=2 calls=8 requested=393216 packreads=0 chunks=0 packedBytes=0 windows=0 windowBytes=0 authPieces=17 authBytes=1077058
+--- PASS: TestLR47PhysicalReaders (0.26s)
+PASS

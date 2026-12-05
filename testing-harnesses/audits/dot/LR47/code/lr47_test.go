@@ -40,7 +40,13 @@ func lr47Read(t testing.TB, dir string, spec lr47Spec, a, b, cohort, part string
 	t.Helper()
 	var db [2]map[string]lr47Slice
 	for i, id := range []string{a, b} {
-		path := filepath.Join(dir, id+".json")
+		suffix := ".json"
+		if part == "validation" {
+			suffix = ".validation.json"
+		} else if part == "large" {
+			suffix = ".large.json"
+		}
+		path := filepath.Join(dir, id+suffix)
 		data, e := os.ReadFile(path)
 		if e != nil {
 			t.Fatal(e)
@@ -268,7 +274,7 @@ func TestLR47ExactPortfolio(t *testing.T) {
 	}
 	var panels []lr47Dual
 	for _, x := range spec.Comparisons {
-		if part == "fit" && !x.Fit {
+		if (part == "fit" && !x.Fit) || (part == "large" && spec.Models[x.A].Family != "olmo2") {
 			continue
 		}
 		p0 := lr47Read(t, dir, spec, x.A, x.B, x.Cohort, part)
@@ -303,6 +309,12 @@ func TestLR47ExactPortfolio(t *testing.T) {
 		opts = append(opts, c{"affine", ncNumcoreFitAffineRobust(p.d, shape, ncNumcoreGTensor, 0, 4, base, p.r), "forced"})
 		for _, r := range []int{1, 2, 4, 8, 16} {
 			opts = append(opts, c{fmt.Sprintf("rank%d", r), ncNumcoreLowRankFit(p.d, shape, r, 4, base, p.r, 2, 1), "forced"})
+		}
+		if os.Getenv("LR47_COEF2") == "1" {
+			opts = append(opts, c{"affine2", ncNumcoreFitAffineRobust(p.d, shape, ncNumcoreGTensor, 0, 2, base, p.r), "forced"})
+			for _, r := range []int{1, 2, 4} {
+				opts = append(opts, c{fmt.Sprintf("rank%d-p2", r), ncNumcoreLowRankFit(p.d, shape, r, 2, base, p.r, 2, 1), "forced"})
+			}
 		}
 		for _, win := range []int64{8192, 32768} {
 			for _, x := range opts {
