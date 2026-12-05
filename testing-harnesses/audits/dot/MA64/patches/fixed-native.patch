@@ -1,0 +1,155 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -91267,7 +91267,7 @@
+ 		cacheable := g.pc != nil && nd.canon == nil && !nd.deep
+ 		var fk [32]byte
+ 		if cacheable {
+-			fk = g.pc.key('F', rgSizeKey(nd.sha, nd.size))
++			fk = g.pc.key(rgFixedFeatureKind, rgSizeKey(nd.sha, nd.size))
+ 		}
+ 		if fe := g.cachedFeatures(nd, fk, cacheable, region, sparseIndex != nil); fe != nil {
+ 			nd.sk, prices = fe.sk, fe.prices
+@@ -91303,7 +91303,7 @@
+ 				if nd.cur != nil {
+ 					fe.prices = g.chunkPrices(nd, data)
+ 				}
+-				g.pc.put('F', fk, fe.encode())
++				g.pc.put(rgFixedFeatureKind, fk, fe.encodeFeatureWire(true))
+ 			}
+ 		} else {
+ 			r := s.newAuthObjAtC(nd.obj.man, g.wc)
+@@ -91324,7 +91324,7 @@
+ 				if region {
+ 					fe.region, fe.feats, fe.lvl = true, feats[v], lvls[v]
+ 				}
+-				g.pc.put('F', fk, fe.encode())
++				g.pc.put(rgFixedFeatureKind, fk, fe.encodeFeatureWire(true))
+ 			}
+ 		}
+ 		if sparseIndex != nil && nd.live {
+@@ -94384,18 +94384,49 @@
+ 	prices []int64 // per chunk: packPriceLen + record framing, -1 when not computed
+ }
+ 
+-func (e *rgFeatEntry) encode() []byte {
++// The feature cache stores high-entropy identities, so fixed-width words
++// avoid the continuation bits of unsigned varints. Keep this schema in a
++// different disposable entry namespace, not an authority format.
++const rgFixedFeatureKind = 'Q'
++
++func (w *rgPW) featureHash(x uint64, fixed bool) {
++	if fixed {
++		w.b = binary.LittleEndian.AppendUint64(w.b, x)
++	} else {
++		w.u(x)
++	}
++}
++
++func (r *rgPR) featureHash(fixed bool) uint64 {
++	if !fixed {
++		return r.u()
++	}
++	if len(r.b) < 8 {
++		r.bad, r.b = true, nil
++		return 0
++	}
++	x := binary.LittleEndian.Uint64(r.b[:8])
++	r.b = r.b[8:]
++	return x
++}
++
++func (e *rgFeatEntry) encode() []byte { return e.encodeFeatureWire(false) }
++
++func (e *rgFeatEntry) encodeFeatureWire(fixed bool) []byte {
+ 	var w rgPW
++	if fixed {
++		w.b = append(w.b, 1) // fixed-feature subversion
++	}
+ 	w.u(uint64(len(e.sk)))
+ 	for _, x := range e.sk {
+-		w.u(x)
++		w.featureHash(x, fixed)
+ 	}
+ 	w.bool(e.region)
+ 	w.u(uint64(e.lvl))
+ 	w.u(uint64(len(e.feats)))
+ 	var prev uint32
+ 	for _, f := range e.feats {
+-		w.u(f.h)
++		w.featureHash(f.h, fixed)
+ 		w.i(int64(f.pos) - int64(prev))
+ 		prev = f.pos
+ 		w.u(uint64(f.lvl))
+@@ -94403,7 +94434,7 @@
+ 	w.bool(e.hasSp)
+ 	w.u(uint64(len(e.sparse)))
+ 	for _, x := range e.sparse {
+-		w.u(x)
++		w.featureHash(x, fixed)
+ 	}
+ 	w.u(uint64(len(e.prices)))
+ 	for _, p := range e.prices {
+@@ -94412,20 +94443,30 @@
+ 	return w.b
+ }
+ 
+-func decodeRGFeatEntry(b []byte) (*rgFeatEntry, bool) {
++func decodeRGFeatEntry(b []byte) (*rgFeatEntry, bool) { return decodeRGFeatWire(b, false) }
++
++func decodeRGFeatWire(b []byte, fixed bool) (*rgFeatEntry, bool) {
++	hashBytes := 1
++	if fixed {
++		if len(b) == 0 || b[0] != 1 {
++			return nil, false
++		}
++		b = b[1:]
++		hashBytes = 8
++	}
+ 	r := rgPR{b: b}
+ 	e := &rgFeatEntry{}
+-	e.sk = make([]uint64, r.n(1))
++	e.sk = make([]uint64, r.n(hashBytes))
+ 	for k := range e.sk {
+-		e.sk[k] = r.u()
++		e.sk[k] = r.featureHash(fixed)
+ 	}
+ 	e.region = r.bool()
+ 	lvl := r.u()
+ 	e.lvl = uint8(lvl)
+-	e.feats = make([]rsFeat, r.n(3))
++	e.feats = make([]rsFeat, r.n(hashBytes+2))
+ 	var pos int64
+ 	for k := range e.feats {
+-		h := r.u()
++		h := r.featureHash(fixed)
+ 		pos += r.i()
+ 		l := r.u()
+ 		if pos < 0 || pos > math.MaxUint32 || l > 255 {
+@@ -94434,10 +94475,10 @@
+ 		e.feats[k] = rsFeat{h: h, pos: uint32(pos), lvl: uint8(l)}
+ 	}
+ 	e.hasSp = r.bool()
+-	if n := r.n(1); n > 0 || e.hasSp {
++	if n := r.n(hashBytes); n > 0 || e.hasSp {
+ 		e.sparse = make([]uint64, n)
+ 		for k := range e.sparse {
+-			e.sparse[k] = r.u()
++			e.sparse[k] = r.featureHash(fixed)
+ 		}
+ 	}
+ 	e.prices = make([]int64, r.n(1))
+@@ -94489,12 +94530,12 @@
+ 	if !cacheable {
+ 		return nil
+ 	}
+-	b := g.pc.get('F', k)
++	b := g.pc.get(rgFixedFeatureKind, k)
+ 	if b == nil {
+ 		g.pc.st.FeatureMisses++
+ 		return nil
+ 	}
+-	fe, ok := decodeRGFeatEntry(b)
++	fe, ok := decodeRGFeatWire(b, true)
+ 	inMem := nd.size <= authWindowMin
+ 	if !ok || fe.region != region || inMem && fe.hasSp != (sparse && nd.live) || len(fe.sk) == 0 {
+ 		if !ok {

@@ -1,0 +1,56 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -94724,8 +94724,13 @@
+ }
+ 
+ func (r *rgPR) layout(o *rgOpt) bool {
++	// Reserve common proven counts; unusually wide tables retain gradual growth.
+ 	np := uint64(len(o.pieces))
+-	for range r.n(1) {
++	nHdr := r.n(1)
++	if nHdr <= 2048 {
++		o.hdr = slices.Grow(o.hdr, nHdr)
++	}
++	for range nHdr {
+ 		p := r.u()
+ 		if p >= np {
+ 			return false
+@@ -94733,7 +94738,11 @@
+ 		o.hdr = append(o.hdr, o.pieces[p])
+ 	}
+ 	var end, p1 int64
+-	for range r.n(4) {
++	nUnits := r.n(4)
++	if nUnits <= 2048 {
++		o.units = slices.Grow(o.units, nUnits)
++	}
++	for range nUnits {
+ 		t := end + r.i()
+ 		n := r.i()
+ 		p0 := p1 + r.i()
+@@ -94746,7 +94755,11 @@
+ 	}
+ 	for _, dst := range []*[]rgCopy{&o.copies, &o.dicts} {
+ 		var end, off int64
+-		for range r.n(4) {
++		nCopy := r.n(4)
++		if nCopy <= 2048 {
++			*dst = slices.Grow(*dst, nCopy)
++		}
++		for range nCopy {
+ 			c := rgCopy{tpos: end + r.i(), n: r.i()}
+ 			c.off = off + r.i()
+ 			b := r.u()
+@@ -94758,7 +94771,11 @@
+ 			end, off = c.tpos+c.n, c.off+c.n
+ 		}
+ 	}
+-	for range r.n(1) {
++	nDict := r.n(1)
++	if nDict <= 2048 {
++		o.dictN = slices.Grow(o.dictN, nDict)
++	}
++	for range nDict {
+ 		o.dictN = append(o.dictN, r.i())
+ 	}
+ 	return !r.bad

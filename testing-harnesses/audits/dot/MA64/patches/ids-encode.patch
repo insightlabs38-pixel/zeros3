@@ -1,0 +1,38 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -94652,12 +94652,21 @@
+ 	return g.pc.key('D', w.b)
+ }
+ 
++// encodeCandSet writes shortlist node identities without allocating a
++// temporary digest vector. The wire order remains the graph's input order.
++func (g *rgGraph) cacheNodeIDs(w *rgPW, ids []int32) {
++	w.u(uint64(len(ids)))
++	for _, id := range ids {
++		w.sha(g.nodes[id].sha)
++	}
++}
++
+ func (g *rgGraph) encodeCandSet(cs rgCandSet) []byte {
+ 	var w rgPW
+-	w.shas(g.nodeSHAs(cs.singles))
++	g.cacheNodeIDs(&w, cs.singles)
+ 	w.u(uint64(len(cs.multi)))
+ 	for _, m := range cs.multi {
+-		w.shas(g.nodeSHAs(m))
++		g.cacheNodeIDs(&w, m)
+ 	}
+ 	return w.b
+ }
+@@ -94779,9 +94788,9 @@
+ 		w.bool(o.union)
+ 		w.bool(o.sparse)
+ 		w.sha(o.sum)
+-		w.shas(g.nodeSHAs(o.bases))
++		g.cacheNodeIDs(&w, o.bases)
+ 		w.bool(o.enc != nil)
+-		w.shas(g.nodeSHAs(o.enc))
++		g.cacheNodeIDs(&w, o.enc)
+ 		w.u(uint64(len(o.pieces)))
+ 		for _, id := range o.pieces {
+ 			w.sha(g.csha[id])

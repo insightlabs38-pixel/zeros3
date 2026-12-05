@@ -1,0 +1,154 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -94652,33 +94652,64 @@
+ 	return g.pc.key('D', w.b)
+ }
+ 
++// encodeCandSet writes shortlist node identities without allocating a
++// temporary digest vector. The wire order remains the graph's input order.
++func (g *rgGraph) cacheNodeIDs(w *rgPW, ids []int32) {
++	w.u(uint64(len(ids)))
++	for _, id := range ids {
++		w.sha(g.nodes[id].sha)
++	}
++}
++
+ func (g *rgGraph) encodeCandSet(cs rgCandSet) []byte {
+ 	var w rgPW
+-	w.shas(g.nodeSHAs(cs.singles))
++	g.cacheNodeIDs(&w, cs.singles)
+ 	w.u(uint64(len(cs.multi)))
+ 	for _, m := range cs.multi {
+-		w.shas(g.nodeSHAs(m))
++		g.cacheNodeIDs(&w, m)
+ 	}
+ 	return w.b
+ }
+ 
++// cacheNodeIDsView consumes the same checked digest-list wire fields but
++// avoids materializing an array of copies to resolve immediately by key.
++func (r *rgPR) cacheNodeIDsView() []byte {
++	n := r.n(32) * 32
++	b := r.b[:n]
++	r.b = r.b[n:]
++	return b
++}
++
++func (g *rgGraph) cacheNodeOrdinals(b []byte) ([]int32, bool) {
++	out := make([]int32, len(b)/32)
++	for i := range out {
++		s := [32]byte(b[i*32 : i*32+32])
++		id, ok := g.idx[s]
++		if !ok {
++			return nil, false
++		}
++		out[i] = id
++	}
++	return out, true
++}
++
+ func (g *rgGraph) decodeCandSet(b []byte) (rgCandSet, bool) {
+ 	r := rgPR{b: b}
+ 	var cs rgCandSet
+-	ss := r.shas()
+-	sets := make([][][32]byte, r.n(1))
++	ss := r.cacheNodeIDsView()
++	sets := make([][]byte, r.n(1))
+ 	for k := range sets {
+-		sets[k] = r.shas()
++		sets[k] = r.cacheNodeIDsView()
+ 	}
+ 	if !r.done() {
+ 		return cs, false
+ 	}
+ 	var ok bool
+-	if cs.singles, ok = g.nodeIdx(ss); !ok {
++	if cs.singles, ok = g.cacheNodeOrdinals(ss); !ok {
+ 		return cs, false
+ 	}
+ 	for _, s := range sets {
+-		m, ok := g.nodeIdx(s)
++		m, ok := g.cacheNodeOrdinals(s)
+ 		if !ok {
+ 			return cs, false
+ 		}
+@@ -94724,8 +94755,13 @@
+ }
+ 
+ func (r *rgPR) layout(o *rgOpt) bool {
++	// Reserve common proven counts; unusually wide tables retain gradual growth.
+ 	np := uint64(len(o.pieces))
+-	for range r.n(1) {
++	nHdr := r.n(1)
++	if nHdr <= 2048 {
++		o.hdr = slices.Grow(o.hdr, nHdr)
++	}
++	for range nHdr {
+ 		p := r.u()
+ 		if p >= np {
+ 			return false
+@@ -94733,7 +94769,11 @@
+ 		o.hdr = append(o.hdr, o.pieces[p])
+ 	}
+ 	var end, p1 int64
+-	for range r.n(4) {
++	nUnits := r.n(4)
++	if nUnits <= 2048 {
++		o.units = slices.Grow(o.units, nUnits)
++	}
++	for range nUnits {
+ 		t := end + r.i()
+ 		n := r.i()
+ 		p0 := p1 + r.i()
+@@ -94746,7 +94786,11 @@
+ 	}
+ 	for _, dst := range []*[]rgCopy{&o.copies, &o.dicts} {
+ 		var end, off int64
+-		for range r.n(4) {
++		nCopy := r.n(4)
++		if nCopy <= 2048 {
++			*dst = slices.Grow(*dst, nCopy)
++		}
++		for range nCopy {
+ 			c := rgCopy{tpos: end + r.i(), n: r.i()}
+ 			c.off = off + r.i()
+ 			b := r.u()
+@@ -94758,7 +94802,11 @@
+ 			end, off = c.tpos+c.n, c.off+c.n
+ 		}
+ 	}
+-	for range r.n(1) {
++	nDict := r.n(1)
++	if nDict <= 2048 {
++		o.dictN = slices.Grow(o.dictN, nDict)
++	}
++	for range nDict {
+ 		o.dictN = append(o.dictN, r.i())
+ 	}
+ 	return !r.bad
+@@ -94779,9 +94827,9 @@
+ 		w.bool(o.union)
+ 		w.bool(o.sparse)
+ 		w.sha(o.sum)
+-		w.shas(g.nodeSHAs(o.bases))
++		g.cacheNodeIDs(&w, o.bases)
+ 		w.bool(o.enc != nil)
+-		w.shas(g.nodeSHAs(o.enc))
++		g.cacheNodeIDs(&w, o.enc)
+ 		w.u(uint64(len(o.pieces)))
+ 		for _, id := range o.pieces {
+ 			w.sha(g.csha[id])
+@@ -94804,11 +94852,11 @@
+ 		o.win, o.union, o.sparse = r.bool(), r.bool(), r.bool()
+ 		o.sum = r.sha()
+ 		var ok bool
+-		if o.bases, ok = g.nodeIdx(r.shas()); !ok {
++		if o.bases, ok = g.cacheNodeOrdinals(r.cacheNodeIDsView()); !ok {
+ 			return nil, false
+ 		}
+ 		hasEnc := r.bool()
+-		if o.enc, ok = g.nodeIdx(r.shas()); !ok {
++		if o.enc, ok = g.cacheNodeOrdinals(r.cacheNodeIDsView()); !ok {
+ 			return nil, false
+ 		}
+ 		if !hasEnc {

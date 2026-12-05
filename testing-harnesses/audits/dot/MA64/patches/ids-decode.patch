@@ -1,0 +1,67 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -94662,23 +94662,45 @@
+ 	return w.b
+ }
+ 
++// cacheNodeIDsView consumes the same checked digest-list wire fields but
++// avoids materializing an array of copies to resolve immediately by key.
++func (r *rgPR) cacheNodeIDsView() []byte {
++	n := r.n(32) * 32
++	b := r.b[:n]
++	r.b = r.b[n:]
++	return b
++}
++
++func (g *rgGraph) cacheNodeOrdinals(b []byte) ([]int32, bool) {
++	out := make([]int32, len(b)/32)
++	for i := range out {
++		s := [32]byte(b[i*32 : i*32+32])
++		id, ok := g.idx[s]
++		if !ok {
++			return nil, false
++		}
++		out[i] = id
++	}
++	return out, true
++}
++
+ func (g *rgGraph) decodeCandSet(b []byte) (rgCandSet, bool) {
+ 	r := rgPR{b: b}
+ 	var cs rgCandSet
+-	ss := r.shas()
+-	sets := make([][][32]byte, r.n(1))
++	ss := r.cacheNodeIDsView()
++	sets := make([][]byte, r.n(1))
+ 	for k := range sets {
+-		sets[k] = r.shas()
++		sets[k] = r.cacheNodeIDsView()
+ 	}
+ 	if !r.done() {
+ 		return cs, false
+ 	}
+ 	var ok bool
+-	if cs.singles, ok = g.nodeIdx(ss); !ok {
++	if cs.singles, ok = g.cacheNodeOrdinals(ss); !ok {
+ 		return cs, false
+ 	}
+ 	for _, s := range sets {
+-		m, ok := g.nodeIdx(s)
++		m, ok := g.cacheNodeOrdinals(s)
+ 		if !ok {
+ 			return cs, false
+ 		}
+@@ -94804,11 +94826,11 @@
+ 		o.win, o.union, o.sparse = r.bool(), r.bool(), r.bool()
+ 		o.sum = r.sha()
+ 		var ok bool
+-		if o.bases, ok = g.nodeIdx(r.shas()); !ok {
++		if o.bases, ok = g.cacheNodeOrdinals(r.cacheNodeIDsView()); !ok {
+ 			return nil, false
+ 		}
+ 		hasEnc := r.bool()
+-		if o.enc, ok = g.nodeIdx(r.shas()); !ok {
++		if o.enc, ok = g.cacheNodeOrdinals(r.cacheNodeIDsView()); !ok {
+ 			return nil, false
+ 		}
+ 		if !hasEnc {
