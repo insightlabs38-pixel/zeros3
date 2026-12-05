@@ -1,0 +1,2 @@
+package main
+func ma53IndexFind(s *Store,sum [32]byte)(authVLoc,bool){return s.authVirtualIndex().find(sum)}
