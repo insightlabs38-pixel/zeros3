@@ -1,0 +1,90 @@
+
+### layoutbench-1-control.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA85Layout/gpt2.safetensors         	    1634	    880833 ns/op	      5996 reader-B/op	         3.000 reader-calls/op	   75536 B/op	    1310 allocs/op
+BenchmarkMA85Layout/story.gguf               	     475	  56496644 ns/op	   1048580 reader-B/op	         2.000 reader-calls/op	 1082025 B/op	     196 allocs/op
+BenchmarkMA85Layout/bert.onnx                	    4838	     26344 ns/op	    234406 reader-B/op	        97.00 reader-calls/op	   22937 B/op	     156 allocs/op
+PASS
+
+### layoutbench-1-layout.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA85Layout/gpt2.safetensors         	     224	   1052622 ns/op	      5996 reader-B/op	         3.000 reader-calls/op	   58880 B/op	    1277 allocs/op
+BenchmarkMA85Layout/story.gguf               	      24	   6005116 ns/op	   1048580 reader-B/op	         2.000 reader-calls/op	 1070560 B/op	     142 allocs/op
+BenchmarkMA85Layout/bert.onnx                	    3018	     64341 ns/op	    233726 reader-B/op	        61.00 reader-calls/op	   22201 B/op	     120 allocs/op
+PASS
+
+### layoutbench-2-control.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA85Layout/gpt2.safetensors         	    1382	    140886 ns/op	      5996 reader-B/op	         3.000 reader-calls/op	   75536 B/op	    1310 allocs/op
+BenchmarkMA85Layout/story.gguf               	     506	    265680 ns/op	   1048580 reader-B/op	         2.000 reader-calls/op	 1082024 B/op	     196 allocs/op
+BenchmarkMA85Layout/bert.onnx                	    4360	     35966 ns/op	    234406 reader-B/op	        97.00 reader-calls/op	   22937 B/op	     156 allocs/op
+PASS
+
+### layoutbench-2-layout.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA85Layout/gpt2.safetensors         	    1738	     82089 ns/op	      5996 reader-B/op	         3.000 reader-calls/op	   58880 B/op	    1277 allocs/op
+BenchmarkMA85Layout/story.gguf               	     681	    192338 ns/op	   1048580 reader-B/op	         2.000 reader-calls/op	 1070560 B/op	     142 allocs/op
+BenchmarkMA85Layout/bert.onnx                	    7146	     21937 ns/op	    233726 reader-B/op	        61.00 reader-calls/op	   22201 B/op	     120 allocs/op
+PASS
+
+### layoutbench-3-control.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA85Layout/gpt2.safetensors         	     984	    168388 ns/op	      5996 reader-B/op	         3.000 reader-calls/op	   75536 B/op	    1310 allocs/op
+BenchmarkMA85Layout/story.gguf               	     493	    271932 ns/op	   1048580 reader-B/op	         2.000 reader-calls/op	 1082024 B/op	     196 allocs/op
+BenchmarkMA85Layout/bert.onnx                	    4647	     36662 ns/op	    234406 reader-B/op	        97.00 reader-calls/op	   22937 B/op	     156 allocs/op
+PASS
+
+### layoutbench-3-layout.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA85Layout/gpt2.safetensors         	     928	    132670 ns/op	      5996 reader-B/op	         3.000 reader-calls/op	   58880 B/op	    1277 allocs/op
+BenchmarkMA85Layout/story.gguf               	     601	    757882 ns/op	   1048580 reader-B/op	         2.000 reader-calls/op	 1070560 B/op	     142 allocs/op
+BenchmarkMA85Layout/bert.onnx                	    4266	     45406 ns/op	    233726 reader-B/op	        61.00 reader-calls/op	   22201 B/op	     120 allocs/op
+PASS
+
+### layoutbench-4-control.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA85Layout/gpt2.safetensors         	     878	    155942 ns/op	      5996 reader-B/op	         3.000 reader-calls/op	   75536 B/op	    1310 allocs/op
+BenchmarkMA85Layout/story.gguf               	     502	    276760 ns/op	   1048580 reader-B/op	         2.000 reader-calls/op	 1082024 B/op	     196 allocs/op
+BenchmarkMA85Layout/bert.onnx                	    5242	     35488 ns/op	    234406 reader-B/op	        97.00 reader-calls/op	   22937 B/op	     156 allocs/op
+PASS
+
+### layoutbench-4-layout.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA85Layout/gpt2.safetensors         	     789	    161747 ns/op	      5996 reader-B/op	         3.000 reader-calls/op	   58880 B/op	    1277 allocs/op
+BenchmarkMA85Layout/story.gguf               	     448	   1119742 ns/op	   1048580 reader-B/op	         2.000 reader-calls/op	 1070560 B/op	     142 allocs/op
+BenchmarkMA85Layout/bert.onnx                	    4350	    120466 ns/op	    233726 reader-B/op	        61.00 reader-calls/op	   22201 B/op	     120 allocs/op
+PASS
+
+### layoutbench-5-control.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA85Layout/gpt2.safetensors         	     886	    147536 ns/op	      5996 reader-B/op	         3.000 reader-calls/op	   75536 B/op	    1310 allocs/op
+BenchmarkMA85Layout/story.gguf               	     481	    285972 ns/op	   1048580 reader-B/op	         2.000 reader-calls/op	 1082024 B/op	     196 allocs/op
+BenchmarkMA85Layout/bert.onnx                	    3987	     37471 ns/op	    234406 reader-B/op	        97.00 reader-calls/op	   22937 B/op	     156 allocs/op
+PASS
+
+### layoutbench-5-layout.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA85Layout/gpt2.safetensors         	    1574	     86440 ns/op	      5996 reader-B/op	         3.000 reader-calls/op	   58880 B/op	    1277 allocs/op
+BenchmarkMA85Layout/story.gguf               	     723	    206807 ns/op	   1048580 reader-B/op	         2.000 reader-calls/op	 1070560 B/op	     142 allocs/op
+BenchmarkMA85Layout/bert.onnx                	    4172	     35725 ns/op	    233726 reader-B/op	        61.00 reader-calls/op	   22201 B/op	     120 allocs/op
+PASS

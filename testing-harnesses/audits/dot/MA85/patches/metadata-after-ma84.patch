@@ -1,0 +1,92 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -122308,6 +122308,11 @@
+ 
+ // Port source: zeros3-z3/repz3/kinds/model.go
+ func repMDparseModelRecipe(rep *repObject) (*repMDmodelRecipe, error) {
++	return repMDreadModelRecipe(rep, true, true)
++}
++
++// Validate identical bytes even when no metadata needs to be retained.
++func repMDreadModelRecipe(rep *repObject, keepOps, keepNames bool) (*repMDmodelRecipe, error) {
+ 	b := rep.Recipe
+ 	bad := func(f string, a ...any) (*repMDmodelRecipe, error) {
+ 		return nil, fmt.Errorf("%w: model recipe: %s", errRepCorrupt, fmt.Sprintf(f, a...))
+@@ -122320,7 +122325,10 @@
+ 	if !ok || n > repMDmaxOps || n > uint64(len(b)) {
+ 		return bad("op count")
+ 	}
+-	r := &repMDmodelRecipe{Ops: make([]repMDmodelOp, 0, n)}
++	r := &repMDmodelRecipe{}
++	if keepOps {
++		r.Ops = make([]repMDmodelOp, 0, n)
++	}
+ 	nm := len(rep.Members)
+ 	var total int64
+ 	size := func(m int) int64 { return rep.Members[m].Size }
+@@ -122376,7 +122384,9 @@
+ 			return bad("size overflow")
+ 		}
+ 		total += op.Size
+-		r.Ops = append(r.Ops, op)
++		if keepOps {
++			r.Ops = append(r.Ops, op)
++		}
+ 	}
+ 	if total != rep.Size {
+ 		return bad("ops produce %d bytes, representation declares %d", total, rep.Size)
+@@ -122385,6 +122395,9 @@
+ 	if !ok || nn > n {
+ 		return bad("name count")
+ 	}
++	if keepNames && nn > 0 {
++		r.Names = make([]repMDmodelName, 0, nn)
++	}
+ 	for i := uint64(0); i < nn; i++ {
+ 		var o, l uint64
+ 		if o, b, ok = repMDuv(b); !ok || o >= n {
+@@ -122393,7 +122406,9 @@
+ 		if l, b, ok = repMDuv(b); !ok || l > 4096 || l > uint64(len(b)) {
+ 			return bad("name %d length", i)
+ 		}
+-		r.Names = append(r.Names, repMDmodelName{int(o), string(b[:l])})
++		if keepNames {
++			r.Names = append(r.Names, repMDmodelName{int(o), string(b[:l])})
++		}
+ 		b = b[l:]
+ 	}
+ 	if len(b) != 0 {
+@@ -122408,13 +122423,13 @@
+ // Port source: zeros3-z3/repz3/kinds/model.go
+ // Expand: every component is a listed member, so there is nothing named only inside another object.
+ func (repMDmodelDecoder) Expand(c *repCall, emit func([32]byte)) error {
+-	_, err := repMDparseModelRecipe(c.Rep)
++	_, err := repMDreadModelRecipe(c.Rep, false, false)
+ 	return err
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/model.go
+ func (repMDmodelDecoder) Decode(c *repCall) error {
+-	r, err := repMDparseModelRecipe(c.Rep)
++	r, err := repMDreadModelRecipe(c.Rep, true, false)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -122683,7 +122698,7 @@
+ 	if off < 0 || n < 0 || off > c.Rep.Size || n > c.Rep.Size-off {
+ 		return nil, repMDerrRange
+ 	}
+-	r, err := repMDparseModelRecipe(c.Rep)
++	r, err := repMDreadModelRecipe(c.Rep, true, false)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -123103,7 +123118,7 @@
+ 	return n, nil
+ }
+ func repModelHops(c *repCall) (int, error) {
+-	r, e := repMDparseModelRecipe(c.Rep)
++	r, e := repMDreadModelRecipe(c.Rep, true, false)
+ 	if e != nil {
+ 		return 0, e
+ 	}

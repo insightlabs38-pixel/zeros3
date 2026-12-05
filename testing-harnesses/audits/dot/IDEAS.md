@@ -565,3 +565,5 @@ before changing profile selection, and preserve the no-allocation append in isol
 
 - MA84: larger local healthy installs can avoid full staging, but ungated lazy strategy reread 25.17 MB for a late failure. Consider a filesystem clone lane only if existing pack platform abstractions can preserve portability and the failure/identity gates. Keep evidence on the one-stripe default-sized candidate; do not trade I/O for speculative latency.
 - MA84: adaptive metadata refill helps tiny GGUF but increased Qwen reads 6→8 and 6.29→6.62 MB. Future selection needs a small-artifact or backend-aware guard and shaped local/remote results. Current retained refill only reuses storage.
+
+- MA85 → LR51: distinguish format-neutral byte/bit transpose improvements from any new persisted lane, as hot memory savings do not imply packed-byte gains. Use actual checkpoint-derived tensors (including held-out wider quantized widths), price CPU plus pack bytes and range-call overhead, and reject a change if it only helps random synthetic data.

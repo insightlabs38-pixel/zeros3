@@ -1,0 +1,406 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -122308,6 +122308,11 @@
+ 
+ // Port source: zeros3-z3/repz3/kinds/model.go
+ func repMDparseModelRecipe(rep *repObject) (*repMDmodelRecipe, error) {
++	return repMDreadModelRecipe(rep, true, true)
++}
++
++// Validate identical bytes even when no metadata needs to be retained.
++func repMDreadModelRecipe(rep *repObject, keepOps, keepNames bool) (*repMDmodelRecipe, error) {
+ 	b := rep.Recipe
+ 	bad := func(f string, a ...any) (*repMDmodelRecipe, error) {
+ 		return nil, fmt.Errorf("%w: model recipe: %s", errRepCorrupt, fmt.Sprintf(f, a...))
+@@ -122320,7 +122325,10 @@
+ 	if !ok || n > repMDmaxOps || n > uint64(len(b)) {
+ 		return bad("op count")
+ 	}
+-	r := &repMDmodelRecipe{Ops: make([]repMDmodelOp, 0, n)}
++	r := &repMDmodelRecipe{}
++	if keepOps {
++		r.Ops = make([]repMDmodelOp, 0, n)
++	}
+ 	nm := len(rep.Members)
+ 	var total int64
+ 	size := func(m int) int64 { return rep.Members[m].Size }
+@@ -122376,7 +122384,9 @@
+ 			return bad("size overflow")
+ 		}
+ 		total += op.Size
+-		r.Ops = append(r.Ops, op)
++		if keepOps {
++			r.Ops = append(r.Ops, op)
++		}
+ 	}
+ 	if total != rep.Size {
+ 		return bad("ops produce %d bytes, representation declares %d", total, rep.Size)
+@@ -122385,6 +122395,9 @@
+ 	if !ok || nn > n {
+ 		return bad("name count")
+ 	}
++	if keepNames && nn > 0 {
++		r.Names = make([]repMDmodelName, 0, nn)
++	}
+ 	for i := uint64(0); i < nn; i++ {
+ 		var o, l uint64
+ 		if o, b, ok = repMDuv(b); !ok || o >= n {
+@@ -122393,7 +122406,9 @@
+ 		if l, b, ok = repMDuv(b); !ok || l > 4096 || l > uint64(len(b)) {
+ 			return bad("name %d length", i)
+ 		}
+-		r.Names = append(r.Names, repMDmodelName{int(o), string(b[:l])})
++		if keepNames {
++			r.Names = append(r.Names, repMDmodelName{int(o), string(b[:l])})
++		}
+ 		b = b[l:]
+ 	}
+ 	if len(b) != 0 {
+@@ -122408,13 +122423,13 @@
+ // Port source: zeros3-z3/repz3/kinds/model.go
+ // Expand: every component is a listed member, so there is nothing named only inside another object.
+ func (repMDmodelDecoder) Expand(c *repCall, emit func([32]byte)) error {
+-	_, err := repMDparseModelRecipe(c.Rep)
++	_, err := repMDreadModelRecipe(c.Rep, false, false)
+ 	return err
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/model.go
+ func (repMDmodelDecoder) Decode(c *repCall) error {
+-	r, err := repMDparseModelRecipe(c.Rep)
++	r, err := repMDreadModelRecipe(c.Rep, true, false)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -122510,25 +122525,32 @@
+ 	}
+ 	chunk := int64(op.E) * int64(op.W)
+ 	n0 := int(min(chunk, op.Size))
+-	for i := range bufs {
+-		if cap(bufs[i]) < n0 {
+-			bufs[i] = make([]byte, n0)
+-		}
++	if cap(bufs[0]) < n0 {
++		bufs[0] = make([]byte, n0)
++	}
++	if base != nil && cap(bufs[1]) < n0 {
++		bufs[1] = make([]byte, n0)
+ 	}
+-	rbuf, bbuf, out := bufs[0][:n0], bufs[1][:n0], bufs[2][:n0]
++	if op.W != 1 && cap(bufs[2]) < n0 {
++		bufs[2] = make([]byte, n0)
++	}
++	rbuf := bufs[0][:n0]
+ 	for done := int64(0); done < op.Size; {
+ 		n := min(chunk, op.Size-done)
+ 		if _, err := io.ReadFull(res, rbuf[:n]); err != nil {
+ 			return err
+ 		}
+-		repMDunplane(out[:n], rbuf[:n], op.W)
++		out := rbuf[:n]
++		if op.W != 1 {
++			out = bufs[2][:n]
++			repMDunplane(out, rbuf[:n], op.W)
++		}
+ 		if base != nil {
+-			if _, err := io.ReadFull(base, bbuf[:n]); err != nil {
++			bbuf := bufs[1][:n]
++			if _, err := io.ReadFull(base, bbuf); err != nil {
+ 				return err
+ 			}
+-			for i := int64(0); i < n; i++ {
+-				out[i] ^= bbuf[i]
+-			}
++			subtle.XORBytes(out, out, bbuf)
+ 		}
+ 		if got, err := w.Write(out[:n]); err != nil {
+ 			return err
+@@ -122573,6 +122595,17 @@
+ // Port source: zeros3-z3/repz3/kinds/model.go
+ // PlaneChunks is the encoder side of the residual layout: it separates b (a multiple of w long)
+ // chunk by chunk, e elements per chunk.
++// planeOne writes one already bounded chunk. Source and destination are distinct.
++func repMDplaneOne(dst, src []byte, w int) {
++	e := len(src) / w
++	for p := 0; p < w; p++ {
++		col := dst[p*e : (p+1)*e]
++		for i := range col {
++			col[i] = src[i*w+p]
++		}
++	}
++}
++
+ func repMDPlaneChunks(b []byte, w, e int) []byte {
+ 	out := make([]byte, len(b))
+ 	if w == 1 {
+@@ -122671,6 +122704,11 @@
+ // but not hash-verified on this path (a hash needs a sequential pass); the whole-file path
+ // verifies everything.
+ func repMDReadModelRange(c *repCall, off, n int64) ([]byte, error) {
++
++	return repMDreadModelRangeInto(c, off, n, nil)
++}
++
++func repMDreadModelRangeInto(c *repCall, off, n int64, out []byte) ([]byte, error) {
+ 	if c.decodeWork().metadata.Add(int64(len(c.Rep.Recipe))) > 64<<20 {
+ 		return nil, fmt.Errorf("%w: aggregate range metadata", errRepLimit)
+ 	}
+@@ -122683,7 +122721,7 @@
+ 	if off < 0 || n < 0 || off > c.Rep.Size || n > c.Rep.Size-off {
+ 		return nil, repMDerrRange
+ 	}
+-	r, err := repMDparseModelRecipe(c.Rep)
++	r, err := repMDreadModelRecipe(c.Rep, true, false)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -122694,83 +122732,99 @@
+ 	if err := c.decodeWork().reserveBytes(n); err != nil {
+ 		return nil, err
+ 	}
+-	out := make([]byte, 0, n)
++	if out == nil {
++		out = make([]byte, n)
++	} else if int64(len(out)) != n {
++		return nil, errRepMismatch
++	}
+ 	pos := int64(0)
++	var scratch [2][]byte
+ 	for i := range r.Ops {
+ 		op := &r.Ops[i]
+ 		lo, hi := max(off, pos), min(off+n, pos+op.Size)
+ 		if lo < hi {
+-			part, err := repMDreadOp(c, op, lo-pos, hi-lo)
+-			if err != nil {
++			if err := repMDreadOpInto(c, op, lo-pos, out[lo-off:hi-off], &scratch); err != nil {
+ 				return nil, err
+ 			}
+-			out = append(out, part...)
+ 		}
+ 		pos += op.Size
+ 	}
+ 	return out, nil
+ }
+ 
+-// Port source: zeros3-z3/repz3/kinds/model.go
+-func repMDreadMemberRange(c *repCall, m int, off, n int64) ([]byte, error) {
++func repMDreadMemberRangeInto(c *repCall, m int, off int64, dst []byte) error {
+ 	mem := &c.Rep.Members[m]
+ 	if mem.Role == repStored {
+-		buf := make([]byte, n)
+-		got, err := c.env.Src.ReadAt(mem.SHA, buf, off)
+-		if int64(got) != n {
++		got, err := c.env.Src.ReadAt(mem.SHA, dst, off)
++		if got != len(dst) {
+ 			if err == nil || err == io.EOF {
+ 				err = errRepShort
+ 			}
+-			return nil, err
++			return err
+ 		}
+-		return buf, nil
++		return nil
+ 	}
+ 	if len(mem.Frame.Prefix) != 0 || mem.Frame.Zeros != 0 {
+-		return nil, errRepUnsupported
++		return errRepUnsupported
+ 	}
+ 	ch, err := c.child(m)
+ 	if err != nil {
+-		return nil, err
++		return err
+ 	}
+-	return repMDReadModelRange(ch, off, n)
++	_, err = repMDreadModelRangeInto(ch, off, int64(len(dst)), dst)
++	return err
+ }
+ 
+-// Port source: zeros3-z3/repz3/kinds/model.go
+-func repMDreadOp(c *repCall, op *repMDmodelOp, off, n int64) ([]byte, error) {
++func repMDreadOpInto(c *repCall, op *repMDmodelOp, off int64, dst []byte, scratch *[2][]byte) error {
+ 	if op.Tag == repMDopCopy {
+-		return repMDreadMemberRange(c, op.M, off, n)
++		return repMDreadMemberRangeInto(c, op.M, off, dst)
+ 	}
++	n := int64(len(dst))
+ 	w, e := int64(op.W), int64(op.E)
+ 	chunk := w * e
+-	out := make([]byte, 0, n)
+ 	for cs := off - off%chunk; cs < off+n; cs += chunk {
+ 		cn := min(chunk, op.Size-cs)
+ 		ne := cn / w
+ 		lo, hi := max(off, cs), min(off+n, cs+cn)
+-		// elements [ea, eb) of this chunk cover the request; each plane is read for those only
+ 		ea, eb := (lo-cs)/w, (hi-cs+w-1)/w
+-		plain := make([]byte, (eb-ea)*w)
++		elements := eb - ea
++		start := cs + ea*w
++		trim := lo - start
++		out := dst[lo-off : hi-off]
++		if cap(scratch[0]) < int(elements) {
++			scratch[0] = make([]byte, elements)
++		}
++		pl := scratch[0][:elements]
++		aligned := trim == 0 && int64(len(out)) == elements*w
+ 		for p := int64(0); p < w; p++ {
+-			pl, err := repMDreadMemberRange(c, op.Res, cs+p*ne+ea, eb-ea)
+-			if err != nil {
+-				return nil, err
++			if err := repMDreadMemberRangeInto(c, op.Res, cs+p*ne+ea, pl); err != nil {
++				return err
++			}
++			if aligned {
++				for i, v := range pl {
++					out[int64(i)*w+p] = v
++				}
++				continue
+ 			}
+ 			for i, v := range pl {
+-				plain[int64(i)*w+p] = v
++				at := int64(i)*w + p - trim
++				if uint64(at) < uint64(len(out)) {
++					out[at] = v
++				}
+ 			}
+ 		}
+ 		if op.Tag == repMDopXORPlanes {
+-			bb, err := repMDreadMemberRange(c, op.Base, cs+ea*w, (eb-ea)*w)
+-			if err != nil {
+-				return nil, err
++			if cap(scratch[1]) < int(elements*w) {
++				scratch[1] = make([]byte, elements*w)
+ 			}
+-			for i := range plain {
+-				plain[i] ^= bb[i]
++			base := scratch[1][:elements*w]
++			if err := repMDreadMemberRangeInto(c, op.Base, start, base); err != nil {
++				return err
+ 			}
++			subtle.XORBytes(out, out, base[trim:trim+int64(len(out))])
+ 		}
+-		out = append(out, plain[lo-cs-ea*w:hi-cs-ea*w]...)
+ 	}
+-	return out, nil
++	return nil
+ }
+ 
+ // ---- Bounded streaming model analysis -------------------------
+@@ -122900,11 +122954,16 @@
+ 			if t.end-t.start > 4096 {
+ 				return errRepLimit
+ 			}
+-			name := make([]byte, t.end-t.start)
+-			if err := repReadFullAt(r.src, name, t.start); err != nil {
+-				return err
++			if t.start >= r.base && t.end <= r.base+r.size {
++				// The string owns its bytes before any refill of window.
++				span.name = string(r.window[t.start-r.base : t.end-r.base])
++			} else {
++				name := make([]byte, t.end-t.start)
++				if err := repReadFullAt(r.src, name, t.start); err != nil {
++					return err
++				}
++				span.name = string(name)
+ 			}
+-			span.name = string(name)
+ 		case t.num == 9 && t.wire == 2:
+ 			opaque = opaque || raw
+ 			raw = true
+@@ -122998,13 +123057,15 @@
+ 		if e != nil {
+ 			return nil, e
+ 		}
+-		for _, seg := range f.Segments() {
++		segments := f.Segments()
++		spans = make([]repModelSpan, 0, len(segments))
++		for _, seg := range segments {
+ 			s := repModelSpan{begin: seg.Begin, end: seg.End, width: 1}
+ 			if seg.Tensor >= 0 {
+ 				t := &f.Tensors[seg.Tensor]
+ 				g := repGGGeom[t.Type]
+ 				s.name, s.format, s.dtype, s.width = t.Name, "gguf", g.Name, int(g.Bytes)
+-				s.shape = append([]uint64(nil), t.Dims...)
++				s.shape = t.Dims
+ 			}
+ 			spans = append(spans, s)
+ 		}
+@@ -123019,16 +123080,18 @@
+ 		case e != nil:
+ 			return nil, e
+ 		default:
+-			for _, seg := range f.Segments() {
+-				s := repModelSpan{begin: seg.Off, end: seg.Off + seg.Len, width: 1}
+-				if seg.Kind == "tensor" {
+-					t, ok := f.Lookup(seg.Name)
+-					if !ok {
+-						return nil, errRepCorrupt
+-					}
+-					s.name, s.format, s.dtype, s.width = t.Name, "safetensors", t.DType, max(1, t.Bits/8)
+-					for _, v := range t.Shape {
+-						s.shape = append(s.shape, uint64(v))
++			// The parser already validated the name index and exact physical
++			// partition. Construct the same spans without visiting a second
++			// segments slice or looking each name up again.
++			spans = make([]repModelSpan, 0, len(f.Tensors)+2)
++			spans = append(spans, repModelSpan{begin: 0, end: 8, width: 1}, repModelSpan{begin: 8, end: f.DataStart, width: 1})
++			for i := range f.Tensors {
++				t := &f.Tensors[i]
++				s := repModelSpan{begin: f.DataStart + t.Begin, end: f.DataStart + t.End, name: t.Name, format: "safetensors", dtype: t.DType, width: max(1, t.Bits/8)}
++				if len(t.Shape) != 0 {
++					s.shape = make([]uint64, len(t.Shape))
++					for j, v := range t.Shape {
++						s.shape[j] = uint64(v)
+ 					}
+ 				}
+ 				spans = append(spans, s)
+@@ -123061,7 +123124,7 @@
+ 	size, off    int64
+ 	width, elems int
+ 	h            hash.Hash
+-	out          []byte
++	raw, out     []byte
+ 	pos          int
+ }
+ 
+@@ -123077,7 +123140,10 @@
+ 		if n <= 0 || n%int64(r.width) != 0 {
+ 			return 0, errRepUnsupported
+ 		}
+-		raw := make([]byte, int(n))
++		if cap(r.raw) < int(n) {
++			r.raw = make([]byte, n)
++		}
++		raw := r.raw[:n]
+ 		if err := repReadFullAt(r.src, raw, r.off); err != nil {
+ 			return 0, err
+ 		}
+@@ -123090,11 +123156,17 @@
+ 			if len(base) != len(raw) {
+ 				return 0, errRepMismatch
+ 			}
+-			for i := range raw {
+-				raw[i] ^= base[i]
++			subtle.XORBytes(raw, raw, base)
++		}
++		if r.width == 1 {
++			r.out = raw
++		} else {
++			if cap(r.out) < int(n) {
++				r.out = make([]byte, n)
+ 			}
++			r.out = r.out[:n]
++			repMDplaneOne(r.out, raw, r.width)
+ 		}
+-		r.out = repMDPlaneChunks(raw, r.width, r.elems)
+ 		r.pos = 0
+ 		r.off += n
+ 	}
+@@ -123103,7 +123175,7 @@
+ 	return n, nil
+ }
+ func repModelHops(c *repCall) (int, error) {
+-	r, e := repMDparseModelRecipe(c.Rep)
++	r, e := repMDreadModelRecipe(c.Rep, true, false)
+ 	if e != nil {
+ 		return 0, e
+ 	}

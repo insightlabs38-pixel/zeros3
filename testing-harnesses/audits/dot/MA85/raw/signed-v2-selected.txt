@@ -1,0 +1,25 @@
+=== RUN   TestMA85NativeSigned
+    native_test.go:84: native bert.onnx rev=0 recipe=555e0ffa8d17ad0be3ac5198a6805e9ff114ec08b1ee99735a5da22a96fb266f rep=40be11c44b189e3d190486f7e2b99c5c29954e2b87ef760875f368dce704a64a members=73 bytes=449599
+    native_test.go:84: native bert.onnx rev=1 recipe=555e0ffa8d17ad0be3ac5198a6805e9ff114ec08b1ee99735a5da22a96fb266f rep=95857cf128035aecbb6da8484e06090457f0bcf41fef7edfe4f2ce67b91bb9fd members=73 bytes=449599
+    native_test.go:84: native bert.onnx rev=2 recipe=555e0ffa8d17ad0be3ac5198a6805e9ff114ec08b1ee99735a5da22a96fb266f rep=03ad6426a52a93421b4e7954a512428b81fb10569ec186be56b4f2e4af9ad1e0 members=73 bytes=449599
+    native_test.go:84: native gpt2.safetensors rev=0 recipe=d4b8609e108e8817ac4b1c2542f48c399bcca1e5365817e150d698f779faf651 rep=130d225fedb850655187cc699921eb166705121a5dec446eb622d395800eefe1 members=66 bytes=453864
+    native_test.go:84: native gpt2.safetensors rev=1 recipe=d4b8609e108e8817ac4b1c2542f48c399bcca1e5365817e150d698f779faf651 rep=d024dfa4377725a3749e9c60fea5315313ad9f363d701fabb4f27312be51e9e9 members=66 bytes=453864
+    native_test.go:84: native gpt2.safetensors rev=2 recipe=d4b8609e108e8817ac4b1c2542f48c399bcca1e5365817e150d698f779faf651 rep=05302bb3739f7bf98cea6ebd5eb677a78ff52476e9f6ec9b2827174f6c470af5 members=66 bytes=453864
+    native_test.go:84: native story.gguf rev=0 recipe=1f60b2a672f24c27cc12413f4429eaa58e31530ce2b7ac5fa69292d1b98e494b rep=b28a004c7c3a185b1df8689bdfc3b88806239c85fcac748c09563a76cce66d11 members=49 bytes=1185376
+    native_test.go:84: native story.gguf rev=1 recipe=1f60b2a672f24c27cc12413f4429eaa58e31530ce2b7ac5fa69292d1b98e494b rep=9a7b768e5113f8bde701c7774eb66de63daa1d03c2717f0d55cf1b208cbe45df members=49 bytes=1185376
+    native_test.go:84: native story.gguf rev=2 recipe=1f60b2a672f24c27cc12413f4429eaa58e31530ce2b7ac5fa69292d1b98e494b rep=37f44490683b52ee5c4fff5bddb75f5cd0375a5c0eda621734cc17697c7a05a5 members=49 bytes=1185376
+    native_test.go:117: signed bert.onnx 0:449599 d0bdadd8b2d4c4dde626585fdf543d6db0fc44e42500f91b7d12c442c9f353bf
+    native_test.go:117: signed bert.onnx 1:107 ac0aa29445ceac2ee214a95beffd005197004e40514744a0d270b009090bb357
+    native_test.go:117: signed bert.onnx 149866:153962 054c0a2bd722d7b0b66405d313f65aa7a6f14261633618fec2878b2a7eddbbf1
+    native_test.go:117: signed bert.onnx 445503:449599 941fc4c154d2ae928ca6238f984540d87ad0883b3bd8bba7aecbc733cae1acd7
+    native_test.go:117: signed gpt2.safetensors 0:453864 f2b18c91c2bbc8889db49abd343ed8922123779d20c375dd7925a24a4fd2e8c1
+    native_test.go:117: signed gpt2.safetensors 1:107 8875f7e0715ace442dd64bd43f0d3edc4d26f178c1087ac632df5813d6c2a41f
+    native_test.go:117: signed gpt2.safetensors 151288:155384 49cd5a6eff4cd9b12ffb4602d8246659ff3c845d11d0877a4afd6d67f8022cee
+    native_test.go:117: signed gpt2.safetensors 449768:453864 a3b402ef7123ab0017776df2c70572aa3bf7117760c7f130c334c9607b269b48
+    native_test.go:117: signed story.gguf 0:1185376 c13dfebb0284732c2834c924632c15bca9802a493fea5fc850915bc125adef35
+    native_test.go:117: signed story.gguf 1:107 d064c46274037540a3f06cac85fa178f64e03bedbacbaaefbd054abd7258238c
+    native_test.go:117: signed story.gguf 395125:399221 a46bcc2f13874a456042b9254bf5069645284702c99a72b459e46b44cf13bd72
+    native_test.go:117: signed story.gguf 1181280:1185376 b76957b5934c72bac9f9f9029fdec0a38a46b37ad1ff53aa9775121ad5d954ca
+--- PASS: TestMA85NativeSigned (0.31s)
+PASS
+ok  	command-line-arguments	0.319s

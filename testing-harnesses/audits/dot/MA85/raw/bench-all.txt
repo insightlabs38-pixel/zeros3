@@ -1,0 +1,360 @@
+
+### bench-1-control.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA85/stream1         	     170	    994099 ns/op	1192.41 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range1          	    1260	    323646 ns/op	  419344 B/op	     217 allocs/op
+BenchmarkMA85/stream2         	      97	   1719958 ns/op	 689.19 MB/s	 2376102 B/op	      14 allocs/op
+BenchmarkMA85/range2          	    1369	    122984 ns/op	  418688 B/op	     135 allocs/op
+BenchmarkMA85/stream4         	      97	   1738103 ns/op	 681.99 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range4          	    1292	    118228 ns/op	  418232 B/op	      97 allocs/op
+BenchmarkMA85/stream18        	      91	   1772002 ns/op	 668.95 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range18         	    1165	    120909 ns/op	  445832 B/op	     109 allocs/op
+BenchmarkMA85/stream144       	      96	   1844158 ns/op	 642.71 MB/s	 2376102 B/op	      14 allocs/op
+BenchmarkMA85/range144        	    1094	    154280 ns/op	  443544 B/op	     613 allocs/op
+BenchmarkMA85/expand220       	    8686	     17220 ns/op	   39896 B/op	     231 allocs/op
+BenchmarkMA85/expand14000     	     100	   1621407 ns/op	 3197208 B/op	   14022 allocs/op
+PASS
+
+### bench-1-metadata.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA85/stream1         	     154	   1079715 ns/op	1097.86 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range1          	    1119	    180620 ns/op	  419256 B/op	     213 allocs/op
+BenchmarkMA85/stream2         	      64	   2709371 ns/op	 437.51 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range2          	    1071	    153740 ns/op	  418600 B/op	     131 allocs/op
+BenchmarkMA85/stream4         	      97	   2154403 ns/op	 550.21 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range4          	    1310	    122445 ns/op	  418144 B/op	      93 allocs/op
+BenchmarkMA85/stream18        	     100	   1707312 ns/op	 694.29 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range18         	    1276	    170037 ns/op	  445744 B/op	     105 allocs/op
+BenchmarkMA85/stream144       	      99	   1737742 ns/op	 682.07 MB/s	 2376103 B/op	      14 allocs/op
+BenchmarkMA85/range144        	    1135	    150380 ns/op	  443456 B/op	     609 allocs/op
+BenchmarkMA85/expand220       	   70164	      2406 ns/op	      48 B/op	       1 allocs/op
+BenchmarkMA85/expand14000     	    1022	    163694 ns/op	      48 B/op	       1 allocs/op
+PASS
+
+### bench-1-range.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA85/stream1         	     169	    956394 ns/op	1239.42 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range1          	    1843	    110791 ns/op	  129168 B/op	     155 allocs/op
+BenchmarkMA85/stream2         	      92	   1847773 ns/op	 641.52 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range2          	    2001	     83792 ns/op	  103680 B/op	      89 allocs/op
+BenchmarkMA85/stream4         	      84	   3143267 ns/op	 377.12 MB/s	 2376102 B/op	      14 allocs/op
+BenchmarkMA85/range4          	    2190	     90957 ns/op	  107448 B/op	      56 allocs/op
+BenchmarkMA85/stream18        	      84	   1800592 ns/op	 658.32 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range18         	    1962	     77676 ns/op	  113864 B/op	      32 allocs/op
+BenchmarkMA85/stream144       	      90	   1849420 ns/op	 640.88 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range144        	    1592	    101251 ns/op	  108872 B/op	      32 allocs/op
+BenchmarkMA85/expand220       	   11988	     15990 ns/op	   39896 B/op	     231 allocs/op
+BenchmarkMA85/expand14000     	      87	   1805674 ns/op	 3197208 B/op	   14022 allocs/op
+PASS
+
+### bench-1-stream.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA85/stream1         	     171	    891778 ns/op	1329.23 MB/s	  262463 B/op	       4 allocs/op
+BenchmarkMA85/range1          	    1101	    137815 ns/op	  419344 B/op	     217 allocs/op
+BenchmarkMA85/stream2         	     128	   1416009 ns/op	 837.12 MB/s	  524626 B/op	       5 allocs/op
+BenchmarkMA85/range2          	    1170	    121652 ns/op	  418688 B/op	     135 allocs/op
+BenchmarkMA85/stream4         	     100	   1644058 ns/op	 721.01 MB/s	  524626 B/op	       5 allocs/op
+BenchmarkMA85/range4          	    1249	    128810 ns/op	  418232 B/op	      97 allocs/op
+BenchmarkMA85/stream18        	     124	   1311882 ns/op	 903.57 MB/s	  524626 B/op	       5 allocs/op
+BenchmarkMA85/range18         	    1275	    118879 ns/op	  445832 B/op	     109 allocs/op
+BenchmarkMA85/stream144       	     100	   2081032 ns/op	 569.56 MB/s	  524626 B/op	       5 allocs/op
+BenchmarkMA85/range144        	    1047	    168709 ns/op	  443544 B/op	     613 allocs/op
+BenchmarkMA85/expand220       	   11346	     16862 ns/op	   39896 B/op	     231 allocs/op
+BenchmarkMA85/expand14000     	     138	   1233412 ns/op	 3197208 B/op	   14022 allocs/op
+PASS
+
+### bench-2-control.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA85/stream1         	     163	   1083168 ns/op	1094.36 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range1          	    1269	    155706 ns/op	  419344 B/op	     217 allocs/op
+BenchmarkMA85/stream2         	     100	   1732922 ns/op	 684.03 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range2          	    1257	    139020 ns/op	  418688 B/op	     135 allocs/op
+BenchmarkMA85/stream4         	      79	   1887341 ns/op	 628.07 MB/s	 2376102 B/op	      14 allocs/op
+BenchmarkMA85/range4          	    1332	    413737 ns/op	  418232 B/op	      97 allocs/op
+BenchmarkMA85/stream18        	      94	   1807466 ns/op	 655.82 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range18         	    1341	    123525 ns/op	  445832 B/op	     109 allocs/op
+BenchmarkMA85/stream144       	      99	   1707212 ns/op	 694.27 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range144        	    1047	    148950 ns/op	  443544 B/op	     613 allocs/op
+BenchmarkMA85/expand220       	   13042	     12802 ns/op	   39896 B/op	     231 allocs/op
+BenchmarkMA85/expand14000     	     147	   1319467 ns/op	 3197208 B/op	   14022 allocs/op
+PASS
+
+### bench-2-metadata.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA85/stream1         	     114	   2953637 ns/op	 401.33 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range1          	    1251	    156378 ns/op	  419256 B/op	     213 allocs/op
+BenchmarkMA85/stream2         	      94	   1767988 ns/op	 670.47 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range2          	    1252	    127380 ns/op	  418600 B/op	     131 allocs/op
+BenchmarkMA85/stream4         	     100	   1688078 ns/op	 702.20 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range4          	    1134	    125475 ns/op	  418144 B/op	      93 allocs/op
+BenchmarkMA85/stream18        	      90	   2049044 ns/op	 578.50 MB/s	 2376103 B/op	      14 allocs/op
+BenchmarkMA85/range18         	    1276	    127640 ns/op	  445744 B/op	     105 allocs/op
+BenchmarkMA85/stream144       	      84	   1797688 ns/op	 659.33 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range144        	    1111	    147034 ns/op	  443456 B/op	     609 allocs/op
+BenchmarkMA85/expand220       	   63930	      2469 ns/op	      48 B/op	       1 allocs/op
+BenchmarkMA85/expand14000     	     805	    254322 ns/op	      48 B/op	       1 allocs/op
+PASS
+
+### bench-2-range.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA85/stream1         	     165	   1027991 ns/op	1153.10 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range1          	    1774	    102310 ns/op	  129168 B/op	     155 allocs/op
+BenchmarkMA85/stream2         	     100	   5096484 ns/op	 232.59 MB/s	 2376102 B/op	      14 allocs/op
+BenchmarkMA85/range2          	    1615	     88124 ns/op	  103680 B/op	      89 allocs/op
+BenchmarkMA85/stream4         	     100	   1783693 ns/op	 664.56 MB/s	 2376103 B/op	      14 allocs/op
+BenchmarkMA85/range4          	    2210	     81018 ns/op	  107448 B/op	      56 allocs/op
+BenchmarkMA85/stream18        	      97	   1866970 ns/op	 634.92 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range18         	    2086	     79833 ns/op	  113864 B/op	      32 allocs/op
+BenchmarkMA85/stream144       	      99	   1784764 ns/op	 664.10 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range144        	    1791	     92097 ns/op	  108872 B/op	      32 allocs/op
+BenchmarkMA85/expand220       	   11260	     14866 ns/op	   39896 B/op	     231 allocs/op
+BenchmarkMA85/expand14000     	     100	   1467480 ns/op	 3197208 B/op	   14022 allocs/op
+PASS
+
+### bench-2-stream.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA85/stream1         	     222	    772453 ns/op	1534.56 MB/s	  262463 B/op	       4 allocs/op
+BenchmarkMA85/range1          	    1147	    126716 ns/op	  419344 B/op	     217 allocs/op
+BenchmarkMA85/stream2         	     123	   1466753 ns/op	 808.16 MB/s	  524626 B/op	       5 allocs/op
+BenchmarkMA85/range2          	    1350	    125141 ns/op	  418688 B/op	     135 allocs/op
+BenchmarkMA85/stream4         	     100	   1411111 ns/op	 840.03 MB/s	  524626 B/op	       5 allocs/op
+BenchmarkMA85/range4          	    1359	    125456 ns/op	  418232 B/op	      97 allocs/op
+BenchmarkMA85/stream18        	     123	   1334236 ns/op	 888.43 MB/s	  524624 B/op	       5 allocs/op
+BenchmarkMA85/range18         	    1335	    119878 ns/op	  445832 B/op	     109 allocs/op
+BenchmarkMA85/stream144       	     100	   2932792 ns/op	 404.14 MB/s	  524621 B/op	       5 allocs/op
+BenchmarkMA85/range144        	    1064	    163078 ns/op	  443544 B/op	     613 allocs/op
+BenchmarkMA85/expand220       	   12030	     13416 ns/op	   39896 B/op	     231 allocs/op
+BenchmarkMA85/expand14000     	     153	   1227460 ns/op	 3197208 B/op	   14022 allocs/op
+PASS
+
+### bench-3-control.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA85/stream1         	     134	   1053469 ns/op	1125.21 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range1          	    1002	    158797 ns/op	  419344 B/op	     217 allocs/op
+BenchmarkMA85/stream2         	      94	   7533591 ns/op	 157.35 MB/s	 2376103 B/op	      14 allocs/op
+BenchmarkMA85/range2          	    1326	    133448 ns/op	  418688 B/op	     135 allocs/op
+BenchmarkMA85/stream4         	      92	   1695369 ns/op	 699.18 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range4          	    1413	    138765 ns/op	  418232 B/op	      97 allocs/op
+BenchmarkMA85/stream18        	      97	   1682204 ns/op	 704.65 MB/s	 2376102 B/op	      14 allocs/op
+BenchmarkMA85/range18         	    1333	    121777 ns/op	  445832 B/op	     109 allocs/op
+BenchmarkMA85/stream144       	      86	   1831585 ns/op	 647.12 MB/s	 2376102 B/op	      14 allocs/op
+BenchmarkMA85/range144        	    1094	    147102 ns/op	  443544 B/op	     613 allocs/op
+BenchmarkMA85/expand220       	   13010	     14026 ns/op	   39896 B/op	     231 allocs/op
+BenchmarkMA85/expand14000     	      96	   4379654 ns/op	 3197208 B/op	   14022 allocs/op
+PASS
+
+### bench-3-metadata.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA85/stream1         	     162	   1015460 ns/op	1167.33 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range1          	    1159	    135273 ns/op	  419256 B/op	     213 allocs/op
+BenchmarkMA85/stream2         	     100	   1706270 ns/op	 694.72 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range2          	    1239	    142957 ns/op	  418600 B/op	     131 allocs/op
+BenchmarkMA85/stream4         	      94	   3616725 ns/op	 327.75 MB/s	 2376102 B/op	      14 allocs/op
+BenchmarkMA85/range4          	    1286	    142832 ns/op	  418144 B/op	      93 allocs/op
+BenchmarkMA85/stream18        	      85	   1805027 ns/op	 656.71 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range18         	    1147	    139209 ns/op	  445744 B/op	     105 allocs/op
+BenchmarkMA85/stream144       	      84	   1944176 ns/op	 609.65 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range144        	    1015	    169432 ns/op	  443456 B/op	     609 allocs/op
+BenchmarkMA85/expand220       	   62612	      2564 ns/op	      48 B/op	       1 allocs/op
+BenchmarkMA85/expand14000     	    1004	    163399 ns/op	      48 B/op	       1 allocs/op
+PASS
+
+### bench-3-range.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA85/stream1         	     166	   1005590 ns/op	1178.79 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range1          	    1790	    262212 ns/op	  129168 B/op	     155 allocs/op
+BenchmarkMA85/stream2         	      98	   1745690 ns/op	 679.03 MB/s	 2376102 B/op	      14 allocs/op
+BenchmarkMA85/range2          	    2038	     85623 ns/op	  103680 B/op	      89 allocs/op
+BenchmarkMA85/stream4         	     100	   1931164 ns/op	 613.81 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range4          	    1705	     98874 ns/op	  107448 B/op	      56 allocs/op
+BenchmarkMA85/stream18        	      81	   2097566 ns/op	 565.12 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range18         	    2074	     93851 ns/op	  113864 B/op	      32 allocs/op
+BenchmarkMA85/stream144       	      85	   1956745 ns/op	 605.73 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range144        	    1740	    101528 ns/op	  108872 B/op	      32 allocs/op
+BenchmarkMA85/expand220       	   11484	     27502 ns/op	   39896 B/op	     231 allocs/op
+BenchmarkMA85/expand14000     	      16	  19914488 ns/op	 3197208 B/op	   14022 allocs/op
+PASS
+
+### bench-3-stream.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA85/stream1         	     220	    754750 ns/op	1570.55 MB/s	  262463 B/op	       4 allocs/op
+BenchmarkMA85/range1          	    1135	    126673 ns/op	  419344 B/op	     217 allocs/op
+BenchmarkMA85/stream2         	     127	   1312694 ns/op	 903.01 MB/s	  524626 B/op	       5 allocs/op
+BenchmarkMA85/range2          	    1250	    121892 ns/op	  418688 B/op	     135 allocs/op
+BenchmarkMA85/stream4         	     127	   1295434 ns/op	 915.04 MB/s	  524626 B/op	       5 allocs/op
+BenchmarkMA85/range4          	    1296	    117055 ns/op	  418232 B/op	      97 allocs/op
+BenchmarkMA85/stream18        	     121	   1375878 ns/op	 861.54 MB/s	  524626 B/op	       5 allocs/op
+BenchmarkMA85/range18         	    1251	    497540 ns/op	  445832 B/op	     109 allocs/op
+BenchmarkMA85/stream144       	     109	   1502579 ns/op	 788.82 MB/s	  524623 B/op	       5 allocs/op
+BenchmarkMA85/range144        	    1116	    150569 ns/op	  443544 B/op	     613 allocs/op
+BenchmarkMA85/expand220       	   13136	     12800 ns/op	   39896 B/op	     231 allocs/op
+BenchmarkMA85/expand14000     	     139	   1211678 ns/op	 3197208 B/op	   14022 allocs/op
+PASS
+
+### bench-4-control.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA85/stream1         	     154	   1040302 ns/op	1139.45 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range1          	    1125	    221990 ns/op	  419344 B/op	     217 allocs/op
+BenchmarkMA85/stream2         	      74	   2276097 ns/op	 520.79 MB/s	 2376102 B/op	      14 allocs/op
+BenchmarkMA85/range2          	     759	    220282 ns/op	  418688 B/op	     135 allocs/op
+BenchmarkMA85/stream4         	      73	   2662013 ns/op	 445.29 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range4          	     765	    234884 ns/op	  418232 B/op	      97 allocs/op
+BenchmarkMA85/stream18        	      73	   2451626 ns/op	 483.50 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range18         	     750	    202635 ns/op	  445832 B/op	     109 allocs/op
+BenchmarkMA85/stream144       	      99	   1884869 ns/op	 628.83 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range144        	    1062	    163932 ns/op	  443544 B/op	     613 allocs/op
+BenchmarkMA85/expand220       	   12117	     12784 ns/op	   39896 B/op	     231 allocs/op
+BenchmarkMA85/expand14000     	     147	   1553656 ns/op	 3197208 B/op	   14022 allocs/op
+PASS
+
+### bench-4-metadata.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA85/stream1         	     168	    980233 ns/op	1209.28 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range1          	    1185	    159689 ns/op	  419256 B/op	     213 allocs/op
+BenchmarkMA85/stream2         	      97	   2048877 ns/op	 578.55 MB/s	 2376102 B/op	      14 allocs/op
+BenchmarkMA85/range2          	    1146	    129540 ns/op	  418600 B/op	     131 allocs/op
+BenchmarkMA85/stream4         	     100	   1700309 ns/op	 697.15 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range4          	    1300	    125823 ns/op	  418144 B/op	      93 allocs/op
+BenchmarkMA85/stream18        	      98	   1704113 ns/op	 695.59 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range18         	    1315	    125858 ns/op	  445744 B/op	     105 allocs/op
+BenchmarkMA85/stream144       	      92	   2104708 ns/op	 563.15 MB/s	 2376102 B/op	      14 allocs/op
+BenchmarkMA85/range144        	    1099	    156002 ns/op	  443456 B/op	     609 allocs/op
+BenchmarkMA85/expand220       	   68656	      2483 ns/op	      48 B/op	       1 allocs/op
+BenchmarkMA85/expand14000     	    1011	    166163 ns/op	      48 B/op	       1 allocs/op
+PASS
+
+### bench-4-range.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA85/stream1         	     160	   1036531 ns/op	1143.60 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range1          	    1867	     93027 ns/op	  129168 B/op	     155 allocs/op
+BenchmarkMA85/stream2         	     100	   1660823 ns/op	 713.73 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range2          	    2179	     77952 ns/op	  103680 B/op	      89 allocs/op
+BenchmarkMA85/stream4         	     100	   1683091 ns/op	 704.29 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range4          	    2152	     77594 ns/op	  107448 B/op	      56 allocs/op
+BenchmarkMA85/stream18        	     100	   1656410 ns/op	 715.63 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range18         	    2227	     74658 ns/op	  113864 B/op	      32 allocs/op
+BenchmarkMA85/stream144       	     100	   1701346 ns/op	 696.66 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range144        	    1885	    145359 ns/op	  108872 B/op	      32 allocs/op
+BenchmarkMA85/expand220       	    6084	     44693 ns/op	   39896 B/op	     231 allocs/op
+BenchmarkMA85/expand14000     	     153	   1158059 ns/op	 3197208 B/op	   14022 allocs/op
+PASS
+
+### bench-4-stream.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA85/stream1         	     214	    818647 ns/op	1447.97 MB/s	  262463 B/op	       4 allocs/op
+BenchmarkMA85/range1          	     801	    232696 ns/op	  419344 B/op	     217 allocs/op
+BenchmarkMA85/stream2         	      99	   1717674 ns/op	 690.11 MB/s	  524626 B/op	       5 allocs/op
+BenchmarkMA85/range2          	     757	    206759 ns/op	  418688 B/op	     135 allocs/op
+BenchmarkMA85/stream4         	     100	   1657763 ns/op	 715.05 MB/s	  524624 B/op	       5 allocs/op
+BenchmarkMA85/range4          	    1292	    134616 ns/op	  418232 B/op	      97 allocs/op
+BenchmarkMA85/stream18        	     100	   1485992 ns/op	 797.70 MB/s	  524626 B/op	       5 allocs/op
+BenchmarkMA85/range18         	    1411	    135070 ns/op	  445832 B/op	     109 allocs/op
+BenchmarkMA85/stream144       	      94	   1758745 ns/op	 673.93 MB/s	  524626 B/op	       5 allocs/op
+BenchmarkMA85/range144        	    1087	    250644 ns/op	  443544 B/op	     613 allocs/op
+BenchmarkMA85/expand220       	   12961	     22600 ns/op	   39896 B/op	     231 allocs/op
+BenchmarkMA85/expand14000     	      91	   1742427 ns/op	 3197208 B/op	   14022 allocs/op
+PASS
+
+### bench-5-control.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA85/stream1         	     169	    986336 ns/op	1201.80 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range1          	    1137	    193303 ns/op	  419344 B/op	     217 allocs/op
+BenchmarkMA85/stream2         	      88	   1819500 ns/op	 651.48 MB/s	 2376102 B/op	      14 allocs/op
+BenchmarkMA85/range2          	    1114	    129956 ns/op	  418688 B/op	     135 allocs/op
+BenchmarkMA85/stream4         	     100	   1822143 ns/op	 650.54 MB/s	 2376101 B/op	      14 allocs/op
+BenchmarkMA85/range4          	    1293	    138588 ns/op	  418232 B/op	      97 allocs/op
+BenchmarkMA85/stream18        	      86	   2102342 ns/op	 563.83 MB/s	 2376102 B/op	      14 allocs/op
+BenchmarkMA85/range18         	    1320	    127905 ns/op	  445832 B/op	     109 allocs/op
+BenchmarkMA85/stream144       	      97	   1742618 ns/op	 680.16 MB/s	 2376102 B/op	      14 allocs/op
+BenchmarkMA85/range144        	    1080	    145061 ns/op	  443544 B/op	     613 allocs/op
+BenchmarkMA85/expand220       	   10000	     14675 ns/op	   39896 B/op	     231 allocs/op
+BenchmarkMA85/expand14000     	     148	   1325791 ns/op	 3197208 B/op	   14022 allocs/op
+PASS
+
+### bench-5-metadata.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA85/stream1         	     171	   1017460 ns/op	1165.03 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range1          	    1160	    130750 ns/op	  419256 B/op	     213 allocs/op
+BenchmarkMA85/stream2         	     100	   1649484 ns/op	 718.63 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range2          	    1314	    121734 ns/op	  418600 B/op	     131 allocs/op
+BenchmarkMA85/stream4         	     100	   2444060 ns/op	 485.00 MB/s	 2376102 B/op	      14 allocs/op
+BenchmarkMA85/range4          	    1232	    202397 ns/op	  418144 B/op	      93 allocs/op
+BenchmarkMA85/stream18        	      96	   1785189 ns/op	 664.00 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range18         	    1210	    147097 ns/op	  445744 B/op	     105 allocs/op
+BenchmarkMA85/stream144       	      91	   2082646 ns/op	 569.11 MB/s	 2376101 B/op	      14 allocs/op
+BenchmarkMA85/range144        	    1035	    170728 ns/op	  443456 B/op	     609 allocs/op
+BenchmarkMA85/expand220       	   67732	      2605 ns/op	      48 B/op	       1 allocs/op
+BenchmarkMA85/expand14000     	    1065	    168096 ns/op	      48 B/op	       1 allocs/op
+PASS
+
+### bench-5-range.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA85/stream1         	     162	   1059699 ns/op	1118.60 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range1          	    1887	     88169 ns/op	  129168 B/op	     155 allocs/op
+BenchmarkMA85/stream2         	     100	   1800143 ns/op	 658.49 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range2          	    1820	    110260 ns/op	  103680 B/op	      89 allocs/op
+BenchmarkMA85/stream4         	      68	   2279916 ns/op	 519.92 MB/s	 2376102 B/op	      14 allocs/op
+BenchmarkMA85/range4          	    1186	    124479 ns/op	  107448 B/op	      56 allocs/op
+BenchmarkMA85/stream18        	      21	   8559248 ns/op	 138.49 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range18         	     316	   1077008 ns/op	  113864 B/op	      32 allocs/op
+BenchmarkMA85/stream144       	      64	   2473949 ns/op	 479.10 MB/s	 2376104 B/op	      15 allocs/op
+BenchmarkMA85/range144        	    1048	    144851 ns/op	  108872 B/op	      32 allocs/op
+BenchmarkMA85/expand220       	    7364	     25367 ns/op	   39896 B/op	     231 allocs/op
+BenchmarkMA85/expand14000     	      85	   1686487 ns/op	 3197208 B/op	   14022 allocs/op
+PASS
+
+### bench-5-stream.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA85/stream1         	     220	    747792 ns/op	1585.17 MB/s	  262465 B/op	       4 allocs/op
+BenchmarkMA85/range1          	    1354	    121990 ns/op	  419344 B/op	     217 allocs/op
+BenchmarkMA85/stream2         	     121	   1381262 ns/op	 858.18 MB/s	  524623 B/op	       5 allocs/op
+BenchmarkMA85/range2          	    1288	    151988 ns/op	  418688 B/op	     135 allocs/op
+BenchmarkMA85/stream4         	     100	   1576960 ns/op	 751.68 MB/s	  524623 B/op	       5 allocs/op
+BenchmarkMA85/range4          	    1275	    116026 ns/op	  418232 B/op	      97 allocs/op
+BenchmarkMA85/stream18        	     128	   1322437 ns/op	 896.35 MB/s	  524624 B/op	       5 allocs/op
+BenchmarkMA85/range18         	    1383	    126254 ns/op	  445832 B/op	     109 allocs/op
+BenchmarkMA85/stream144       	     100	   1500319 ns/op	 790.01 MB/s	  524623 B/op	       5 allocs/op
+BenchmarkMA85/range144        	    1126	    148442 ns/op	  443544 B/op	     613 allocs/op
+BenchmarkMA85/expand220       	   13292	     12858 ns/op	   39896 B/op	     231 allocs/op
+BenchmarkMA85/expand14000     	     146	   1141742 ns/op	 3197208 B/op	   14022 allocs/op
+PASS

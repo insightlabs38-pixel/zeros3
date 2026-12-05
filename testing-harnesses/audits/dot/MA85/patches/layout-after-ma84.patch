@@ -1,0 +1,70 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -122900,11 +122900,16 @@
+ 			if t.end-t.start > 4096 {
+ 				return errRepLimit
+ 			}
+-			name := make([]byte, t.end-t.start)
+-			if err := repReadFullAt(r.src, name, t.start); err != nil {
+-				return err
++			if t.start >= r.base && t.end <= r.base+r.size {
++				// The string owns its bytes before any refill of window.
++				span.name = string(r.window[t.start-r.base : t.end-r.base])
++			} else {
++				name := make([]byte, t.end-t.start)
++				if err := repReadFullAt(r.src, name, t.start); err != nil {
++					return err
++				}
++				span.name = string(name)
+ 			}
+-			span.name = string(name)
+ 		case t.num == 9 && t.wire == 2:
+ 			opaque = opaque || raw
+ 			raw = true
+@@ -122998,13 +123003,15 @@
+ 		if e != nil {
+ 			return nil, e
+ 		}
+-		for _, seg := range f.Segments() {
++		segments := f.Segments()
++		spans = make([]repModelSpan, 0, len(segments))
++		for _, seg := range segments {
+ 			s := repModelSpan{begin: seg.Begin, end: seg.End, width: 1}
+ 			if seg.Tensor >= 0 {
+ 				t := &f.Tensors[seg.Tensor]
+ 				g := repGGGeom[t.Type]
+ 				s.name, s.format, s.dtype, s.width = t.Name, "gguf", g.Name, int(g.Bytes)
+-				s.shape = append([]uint64(nil), t.Dims...)
++				s.shape = t.Dims
+ 			}
+ 			spans = append(spans, s)
+ 		}
+@@ -123019,16 +123026,18 @@
+ 		case e != nil:
+ 			return nil, e
+ 		default:
+-			for _, seg := range f.Segments() {
+-				s := repModelSpan{begin: seg.Off, end: seg.Off + seg.Len, width: 1}
+-				if seg.Kind == "tensor" {
+-					t, ok := f.Lookup(seg.Name)
+-					if !ok {
+-						return nil, errRepCorrupt
+-					}
+-					s.name, s.format, s.dtype, s.width = t.Name, "safetensors", t.DType, max(1, t.Bits/8)
+-					for _, v := range t.Shape {
+-						s.shape = append(s.shape, uint64(v))
++			// The parser already validated the name index and exact physical
++			// partition. Construct the same spans without visiting a second
++			// segments slice or looking each name up again.
++			spans = make([]repModelSpan, 0, len(f.Tensors)+2)
++			spans = append(spans, repModelSpan{begin: 0, end: 8, width: 1}, repModelSpan{begin: 8, end: f.DataStart, width: 1})
++			for i := range f.Tensors {
++				t := &f.Tensors[i]
++				s := repModelSpan{begin: f.DataStart + t.Begin, end: f.DataStart + t.End, name: t.Name, format: "safetensors", dtype: t.DType, width: max(1, t.Bits/8)}
++				if len(t.Shape) != 0 {
++					s.shape = make([]uint64, len(t.Shape))
++					for j, v := range t.Shape {
++						s.shape[j] = uint64(v)
+ 					}
+ 				}
+ 				spans = append(spans, s)

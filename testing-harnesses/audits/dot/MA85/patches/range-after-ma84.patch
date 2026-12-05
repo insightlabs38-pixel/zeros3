@@ -1,0 +1,145 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -122671,6 +122671,11 @@
+ // but not hash-verified on this path (a hash needs a sequential pass); the whole-file path
+ // verifies everything.
+ func repMDReadModelRange(c *repCall, off, n int64) ([]byte, error) {
++
++	return repMDreadModelRangeInto(c, off, n, nil)
++}
++
++func repMDreadModelRangeInto(c *repCall, off, n int64, out []byte) ([]byte, error) {
+ 	if c.decodeWork().metadata.Add(int64(len(c.Rep.Recipe))) > 64<<20 {
+ 		return nil, fmt.Errorf("%w: aggregate range metadata", errRepLimit)
+ 	}
+@@ -122694,83 +122699,99 @@
+ 	if err := c.decodeWork().reserveBytes(n); err != nil {
+ 		return nil, err
+ 	}
+-	out := make([]byte, 0, n)
++	if out == nil {
++		out = make([]byte, n)
++	} else if int64(len(out)) != n {
++		return nil, errRepMismatch
++	}
+ 	pos := int64(0)
++	var scratch [2][]byte
+ 	for i := range r.Ops {
+ 		op := &r.Ops[i]
+ 		lo, hi := max(off, pos), min(off+n, pos+op.Size)
+ 		if lo < hi {
+-			part, err := repMDreadOp(c, op, lo-pos, hi-lo)
+-			if err != nil {
++			if err := repMDreadOpInto(c, op, lo-pos, out[lo-off:hi-off], &scratch); err != nil {
+ 				return nil, err
+ 			}
+-			out = append(out, part...)
+ 		}
+ 		pos += op.Size
+ 	}
+ 	return out, nil
+ }
+ 
+-// Port source: zeros3-z3/repz3/kinds/model.go
+-func repMDreadMemberRange(c *repCall, m int, off, n int64) ([]byte, error) {
++func repMDreadMemberRangeInto(c *repCall, m int, off int64, dst []byte) error {
+ 	mem := &c.Rep.Members[m]
+ 	if mem.Role == repStored {
+-		buf := make([]byte, n)
+-		got, err := c.env.Src.ReadAt(mem.SHA, buf, off)
+-		if int64(got) != n {
++		got, err := c.env.Src.ReadAt(mem.SHA, dst, off)
++		if got != len(dst) {
+ 			if err == nil || err == io.EOF {
+ 				err = errRepShort
+ 			}
+-			return nil, err
++			return err
+ 		}
+-		return buf, nil
++		return nil
+ 	}
+ 	if len(mem.Frame.Prefix) != 0 || mem.Frame.Zeros != 0 {
+-		return nil, errRepUnsupported
++		return errRepUnsupported
+ 	}
+ 	ch, err := c.child(m)
+ 	if err != nil {
+-		return nil, err
++		return err
+ 	}
+-	return repMDReadModelRange(ch, off, n)
++	_, err = repMDreadModelRangeInto(ch, off, int64(len(dst)), dst)
++	return err
+ }
+ 
+-// Port source: zeros3-z3/repz3/kinds/model.go
+-func repMDreadOp(c *repCall, op *repMDmodelOp, off, n int64) ([]byte, error) {
++func repMDreadOpInto(c *repCall, op *repMDmodelOp, off int64, dst []byte, scratch *[2][]byte) error {
+ 	if op.Tag == repMDopCopy {
+-		return repMDreadMemberRange(c, op.M, off, n)
++		return repMDreadMemberRangeInto(c, op.M, off, dst)
+ 	}
++	n := int64(len(dst))
+ 	w, e := int64(op.W), int64(op.E)
+ 	chunk := w * e
+-	out := make([]byte, 0, n)
+ 	for cs := off - off%chunk; cs < off+n; cs += chunk {
+ 		cn := min(chunk, op.Size-cs)
+ 		ne := cn / w
+ 		lo, hi := max(off, cs), min(off+n, cs+cn)
+-		// elements [ea, eb) of this chunk cover the request; each plane is read for those only
+ 		ea, eb := (lo-cs)/w, (hi-cs+w-1)/w
+-		plain := make([]byte, (eb-ea)*w)
++		elements := eb - ea
++		start := cs + ea*w
++		trim := lo - start
++		out := dst[lo-off : hi-off]
++		if cap(scratch[0]) < int(elements) {
++			scratch[0] = make([]byte, elements)
++		}
++		pl := scratch[0][:elements]
++		aligned := trim == 0 && int64(len(out)) == elements*w
+ 		for p := int64(0); p < w; p++ {
+-			pl, err := repMDreadMemberRange(c, op.Res, cs+p*ne+ea, eb-ea)
+-			if err != nil {
+-				return nil, err
++			if err := repMDreadMemberRangeInto(c, op.Res, cs+p*ne+ea, pl); err != nil {
++				return err
++			}
++			if aligned {
++				for i, v := range pl {
++					out[int64(i)*w+p] = v
++				}
++				continue
+ 			}
+ 			for i, v := range pl {
+-				plain[int64(i)*w+p] = v
++				at := int64(i)*w + p - trim
++				if uint64(at) < uint64(len(out)) {
++					out[at] = v
++				}
+ 			}
+ 		}
+ 		if op.Tag == repMDopXORPlanes {
+-			bb, err := repMDreadMemberRange(c, op.Base, cs+ea*w, (eb-ea)*w)
+-			if err != nil {
+-				return nil, err
++			if cap(scratch[1]) < int(elements*w) {
++				scratch[1] = make([]byte, elements*w)
+ 			}
+-			for i := range plain {
+-				plain[i] ^= bb[i]
++			base := scratch[1][:elements*w]
++			if err := repMDreadMemberRangeInto(c, op.Base, start, base); err != nil {
++				return err
+ 			}
++			subtle.XORBytes(out, out, base[trim:trim+int64(len(out))])
+ 		}
+-		out = append(out, plain[lo-cs-ea*w:hi-cs-ea*w]...)
+ 	}
+-	return out, nil
++	return nil
+ }
+ 
+ // ---- Bounded streaming model analysis -------------------------

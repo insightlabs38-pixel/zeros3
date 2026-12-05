@@ -1,0 +1,252 @@
+
+### control.txt
+=== RUN   TestMA85Ranges
+=== RUN   TestMA85Ranges/1
+    model_audit_test.go:134: width=1 window=4093 whole=907777 sha=55bdcbbd5b2da86363b11129f03560b9aa9b5fcf16359ff2a60a0f4dc2926ec8 recipe=5a6880e0bd69046776eef0c1f3bae5324bac65adfe069d82373a57142794cd83 ranges=58 reads=580 bytes=1700228
+=== RUN   TestMA85Ranges/2
+    model_audit_test.go:134: width=2 window=4096 whole=907777 sha=55bdcbbd5b2da86363b11129f03560b9aa9b5fcf16359ff2a60a0f4dc2926ec8 recipe=531d8138a13df87cd8db5c7ff275c0a6cedcd20e56fa9e1ba2b8a4f206bdf1f9 ranges=58 reads=521 bytes=1737161
+=== RUN   TestMA85Ranges/4
+    model_audit_test.go:134: width=4 window=4096 whole=907777 sha=55bdcbbd5b2da86363b11129f03560b9aa9b5fcf16359ff2a60a0f4dc2926ec8 recipe=52cb3c88326e275711c78ea4b406ecddc79b95b6d2d63dbd8994a27fec49ce1c ranges=58 reads=662 bytes=1831763
+=== RUN   TestMA85Ranges/8
+    model_audit_test.go:134: width=8 window=4096 whole=2370801 sha=00401de37574c70603fa61ac5a6c439a8a2f2c06a97d29b7489b026ce7b52f70 recipe=6919857515daa390a0fb58485d27dfb200b1ad4d7c90d01a582f971b7b22cc8b ranges=58 reads=1043 bytes=4057561
+=== RUN   TestMA85Ranges/18
+    model_audit_test.go:134: width=18 window=113 whole=2370793 sha=85ef5239836149c3e92200bbf1fc79524875e15bef15f36ede5b7529f26e8156 recipe=51b3571471b81cdb4b00d3c1a65fb5209ca30efb37efba46159c4fb0aff83452 ranges=58 reads=6531 bytes=3913256
+=== RUN   TestMA85Ranges/144
+    model_audit_test.go:134: width=144 window=65 whole=2370577 sha=635a2cd12b45187bc0e37c0dcd31e9cf05cdab486a3f8ce7b9aa4617762301c3 recipe=121a162171b6a4d17eaca5ed39bfcec1b66723b41e1104188efe5632cd26693f ranges=58 reads=19610 bytes=3947417
+=== RUN   TestMA85Ranges/4096
+    model_audit_test.go:134: width=4096 window=2 whole=2367537 sha=e2bd9afaf2fa43fbfcbec936a4b8a6110742c64fce29894b00df7b27d80e70ef recipe=03159a091311a1bf343540a2ba821461d50ad5a069399b2e7cd02ea006ba31b0 ranges=58 reads=561665 bytes=4329985
+--- PASS: TestMA85Ranges (0.62s)
+    --- PASS: TestMA85Ranges/1 (0.04s)
+    --- PASS: TestMA85Ranges/2 (0.02s)
+    --- PASS: TestMA85Ranges/4 (0.01s)
+    --- PASS: TestMA85Ranges/8 (0.04s)
+    --- PASS: TestMA85Ranges/18 (0.41s)
+    --- PASS: TestMA85Ranges/144 (0.03s)
+    --- PASS: TestMA85Ranges/4096 (0.07s)
+=== RUN   TestMA85Stream
+--- PASS: TestMA85Stream (0.27s)
+=== RUN   TestMA85ShortStream
+--- PASS: TestMA85ShortStream (0.00s)
+PASS
+
+### stream.txt
+=== RUN   TestMA85Ranges
+=== RUN   TestMA85Ranges/1
+    model_audit_test.go:134: width=1 window=4093 whole=907777 sha=55bdcbbd5b2da86363b11129f03560b9aa9b5fcf16359ff2a60a0f4dc2926ec8 recipe=5a6880e0bd69046776eef0c1f3bae5324bac65adfe069d82373a57142794cd83 ranges=58 reads=580 bytes=1700228
+=== RUN   TestMA85Ranges/2
+    model_audit_test.go:134: width=2 window=4096 whole=907777 sha=55bdcbbd5b2da86363b11129f03560b9aa9b5fcf16359ff2a60a0f4dc2926ec8 recipe=531d8138a13df87cd8db5c7ff275c0a6cedcd20e56fa9e1ba2b8a4f206bdf1f9 ranges=58 reads=521 bytes=1737161
+=== RUN   TestMA85Ranges/4
+    model_audit_test.go:134: width=4 window=4096 whole=907777 sha=55bdcbbd5b2da86363b11129f03560b9aa9b5fcf16359ff2a60a0f4dc2926ec8 recipe=52cb3c88326e275711c78ea4b406ecddc79b95b6d2d63dbd8994a27fec49ce1c ranges=58 reads=662 bytes=1831763
+=== RUN   TestMA85Ranges/8
+    model_audit_test.go:134: width=8 window=4096 whole=2370801 sha=00401de37574c70603fa61ac5a6c439a8a2f2c06a97d29b7489b026ce7b52f70 recipe=6919857515daa390a0fb58485d27dfb200b1ad4d7c90d01a582f971b7b22cc8b ranges=58 reads=1043 bytes=4057561
+=== RUN   TestMA85Ranges/18
+    model_audit_test.go:134: width=18 window=113 whole=2370793 sha=85ef5239836149c3e92200bbf1fc79524875e15bef15f36ede5b7529f26e8156 recipe=51b3571471b81cdb4b00d3c1a65fb5209ca30efb37efba46159c4fb0aff83452 ranges=58 reads=6531 bytes=3913256
+=== RUN   TestMA85Ranges/144
+    model_audit_test.go:134: width=144 window=65 whole=2370577 sha=635a2cd12b45187bc0e37c0dcd31e9cf05cdab486a3f8ce7b9aa4617762301c3 recipe=121a162171b6a4d17eaca5ed39bfcec1b66723b41e1104188efe5632cd26693f ranges=58 reads=19610 bytes=3947417
+=== RUN   TestMA85Ranges/4096
+    model_audit_test.go:134: width=4096 window=2 whole=2367537 sha=e2bd9afaf2fa43fbfcbec936a4b8a6110742c64fce29894b00df7b27d80e70ef recipe=03159a091311a1bf343540a2ba821461d50ad5a069399b2e7cd02ea006ba31b0 ranges=58 reads=561665 bytes=4329985
+--- PASS: TestMA85Ranges (0.21s)
+    --- PASS: TestMA85Ranges/1 (0.01s)
+    --- PASS: TestMA85Ranges/2 (0.01s)
+    --- PASS: TestMA85Ranges/4 (0.02s)
+    --- PASS: TestMA85Ranges/8 (0.04s)
+    --- PASS: TestMA85Ranges/18 (0.04s)
+    --- PASS: TestMA85Ranges/144 (0.03s)
+    --- PASS: TestMA85Ranges/4096 (0.06s)
+=== RUN   TestMA85Stream
+--- PASS: TestMA85Stream (0.15s)
+=== RUN   TestMA85ShortStream
+--- PASS: TestMA85ShortStream (0.00s)
+PASS
+
+### metadata.txt
+=== RUN   TestMA85Ranges
+=== RUN   TestMA85Ranges/1
+    model_audit_test.go:134: width=1 window=4093 whole=907777 sha=55bdcbbd5b2da86363b11129f03560b9aa9b5fcf16359ff2a60a0f4dc2926ec8 recipe=5a6880e0bd69046776eef0c1f3bae5324bac65adfe069d82373a57142794cd83 ranges=58 reads=580 bytes=1700228
+=== RUN   TestMA85Ranges/2
+    model_audit_test.go:134: width=2 window=4096 whole=907777 sha=55bdcbbd5b2da86363b11129f03560b9aa9b5fcf16359ff2a60a0f4dc2926ec8 recipe=531d8138a13df87cd8db5c7ff275c0a6cedcd20e56fa9e1ba2b8a4f206bdf1f9 ranges=58 reads=521 bytes=1737161
+=== RUN   TestMA85Ranges/4
+    model_audit_test.go:134: width=4 window=4096 whole=907777 sha=55bdcbbd5b2da86363b11129f03560b9aa9b5fcf16359ff2a60a0f4dc2926ec8 recipe=52cb3c88326e275711c78ea4b406ecddc79b95b6d2d63dbd8994a27fec49ce1c ranges=58 reads=662 bytes=1831763
+=== RUN   TestMA85Ranges/8
+    model_audit_test.go:134: width=8 window=4096 whole=2370801 sha=00401de37574c70603fa61ac5a6c439a8a2f2c06a97d29b7489b026ce7b52f70 recipe=6919857515daa390a0fb58485d27dfb200b1ad4d7c90d01a582f971b7b22cc8b ranges=58 reads=1043 bytes=4057561
+=== RUN   TestMA85Ranges/18
+    model_audit_test.go:134: width=18 window=113 whole=2370793 sha=85ef5239836149c3e92200bbf1fc79524875e15bef15f36ede5b7529f26e8156 recipe=51b3571471b81cdb4b00d3c1a65fb5209ca30efb37efba46159c4fb0aff83452 ranges=58 reads=6531 bytes=3913256
+=== RUN   TestMA85Ranges/144
+    model_audit_test.go:134: width=144 window=65 whole=2370577 sha=635a2cd12b45187bc0e37c0dcd31e9cf05cdab486a3f8ce7b9aa4617762301c3 recipe=121a162171b6a4d17eaca5ed39bfcec1b66723b41e1104188efe5632cd26693f ranges=58 reads=19610 bytes=3947417
+=== RUN   TestMA85Ranges/4096
+    model_audit_test.go:134: width=4096 window=2 whole=2367537 sha=e2bd9afaf2fa43fbfcbec936a4b8a6110742c64fce29894b00df7b27d80e70ef recipe=03159a091311a1bf343540a2ba821461d50ad5a069399b2e7cd02ea006ba31b0 ranges=58 reads=561665 bytes=4329985
+--- PASS: TestMA85Ranges (0.19s)
+    --- PASS: TestMA85Ranges/1 (0.01s)
+    --- PASS: TestMA85Ranges/2 (0.01s)
+    --- PASS: TestMA85Ranges/4 (0.01s)
+    --- PASS: TestMA85Ranges/8 (0.04s)
+    --- PASS: TestMA85Ranges/18 (0.03s)
+    --- PASS: TestMA85Ranges/144 (0.03s)
+    --- PASS: TestMA85Ranges/4096 (0.06s)
+=== RUN   TestMA85Stream
+--- PASS: TestMA85Stream (0.25s)
+=== RUN   TestMA85ShortStream
+--- PASS: TestMA85ShortStream (0.00s)
+PASS
+
+### range.txt
+=== RUN   TestMA85Ranges
+=== RUN   TestMA85Ranges/1
+    model_audit_test.go:134: width=1 window=4093 whole=907777 sha=55bdcbbd5b2da86363b11129f03560b9aa9b5fcf16359ff2a60a0f4dc2926ec8 recipe=5a6880e0bd69046776eef0c1f3bae5324bac65adfe069d82373a57142794cd83 ranges=58 reads=580 bytes=1700228
+=== RUN   TestMA85Ranges/2
+    model_audit_test.go:134: width=2 window=4096 whole=907777 sha=55bdcbbd5b2da86363b11129f03560b9aa9b5fcf16359ff2a60a0f4dc2926ec8 recipe=531d8138a13df87cd8db5c7ff275c0a6cedcd20e56fa9e1ba2b8a4f206bdf1f9 ranges=58 reads=521 bytes=1737161
+=== RUN   TestMA85Ranges/4
+    model_audit_test.go:134: width=4 window=4096 whole=907777 sha=55bdcbbd5b2da86363b11129f03560b9aa9b5fcf16359ff2a60a0f4dc2926ec8 recipe=52cb3c88326e275711c78ea4b406ecddc79b95b6d2d63dbd8994a27fec49ce1c ranges=58 reads=662 bytes=1831763
+=== RUN   TestMA85Ranges/8
+    model_audit_test.go:134: width=8 window=4096 whole=2370801 sha=00401de37574c70603fa61ac5a6c439a8a2f2c06a97d29b7489b026ce7b52f70 recipe=6919857515daa390a0fb58485d27dfb200b1ad4d7c90d01a582f971b7b22cc8b ranges=58 reads=1043 bytes=4057561
+=== RUN   TestMA85Ranges/18
+    model_audit_test.go:134: width=18 window=113 whole=2370793 sha=85ef5239836149c3e92200bbf1fc79524875e15bef15f36ede5b7529f26e8156 recipe=51b3571471b81cdb4b00d3c1a65fb5209ca30efb37efba46159c4fb0aff83452 ranges=58 reads=6531 bytes=3913256
+=== RUN   TestMA85Ranges/144
+    model_audit_test.go:134: width=144 window=65 whole=2370577 sha=635a2cd12b45187bc0e37c0dcd31e9cf05cdab486a3f8ce7b9aa4617762301c3 recipe=121a162171b6a4d17eaca5ed39bfcec1b66723b41e1104188efe5632cd26693f ranges=58 reads=19610 bytes=3947417
+=== RUN   TestMA85Ranges/4096
+    model_audit_test.go:134: width=4096 window=2 whole=2367537 sha=e2bd9afaf2fa43fbfcbec936a4b8a6110742c64fce29894b00df7b27d80e70ef recipe=03159a091311a1bf343540a2ba821461d50ad5a069399b2e7cd02ea006ba31b0 ranges=58 reads=561665 bytes=4329985
+--- PASS: TestMA85Ranges (0.21s)
+    --- PASS: TestMA85Ranges/1 (0.01s)
+    --- PASS: TestMA85Ranges/2 (0.01s)
+    --- PASS: TestMA85Ranges/4 (0.01s)
+    --- PASS: TestMA85Ranges/8 (0.03s)
+    --- PASS: TestMA85Ranges/18 (0.04s)
+    --- PASS: TestMA85Ranges/144 (0.04s)
+    --- PASS: TestMA85Ranges/4096 (0.06s)
+=== RUN   TestMA85Stream
+--- PASS: TestMA85Stream (0.21s)
+=== RUN   TestMA85ShortStream
+--- PASS: TestMA85ShortStream (0.00s)
+PASS
+
+### layout-positive-control.txt
+=== RUN   TestMA85Layout
+=== RUN   TestMA85Layout/gpt2.safetensors
+    layout_test.go:63: layout gpt2.safetensors total=453864 named=64 spans=66 fingerprint=058c7789c1d18fc93c7804cda9edf4eee54d77f1cb9efb081147da1e33e5427a logical_calls=3 read_bytes=5996
+=== RUN   TestMA85Layout/story.gguf
+    layout_test.go:63: layout story.gguf total=1185376 named=48 spans=49 fingerprint=7768e00a7f2c1f6b89bf48f3f4ae499b448da34ccd9a06fc69b57397b64836c9 logical_calls=2 read_bytes=1048580
+=== RUN   TestMA85Layout/bert.onnx
+    layout_test.go:63: layout bert.onnx total=449599 named=36 spans=73 fingerprint=8799c59d314742a9fa30b9fcf1031f15ad83e20578aa2e0ac126efabf84e9c3d logical_calls=97 read_bytes=234406
+--- PASS: TestMA85Layout (0.01s)
+    --- PASS: TestMA85Layout/gpt2.safetensors (0.00s)
+    --- PASS: TestMA85Layout/story.gguf (0.00s)
+    --- PASS: TestMA85Layout/bert.onnx (0.00s)
+PASS
+
+### layout-positive-layout.txt
+=== RUN   TestMA85Layout
+=== RUN   TestMA85Layout/gpt2.safetensors
+    layout_test.go:63: layout gpt2.safetensors total=453864 named=64 spans=66 fingerprint=058c7789c1d18fc93c7804cda9edf4eee54d77f1cb9efb081147da1e33e5427a logical_calls=3 read_bytes=5996
+=== RUN   TestMA85Layout/story.gguf
+    layout_test.go:63: layout story.gguf total=1185376 named=48 spans=49 fingerprint=7768e00a7f2c1f6b89bf48f3f4ae499b448da34ccd9a06fc69b57397b64836c9 logical_calls=2 read_bytes=1048580
+=== RUN   TestMA85Layout/bert.onnx
+    layout_test.go:63: layout bert.onnx total=449599 named=36 spans=73 fingerprint=8799c59d314742a9fa30b9fcf1031f15ad83e20578aa2e0ac126efabf84e9c3d logical_calls=61 read_bytes=233726
+--- PASS: TestMA85Layout (0.00s)
+    --- PASS: TestMA85Layout/gpt2.safetensors (0.00s)
+    --- PASS: TestMA85Layout/story.gguf (0.00s)
+    --- PASS: TestMA85Layout/bert.onnx (0.00s)
+PASS
+
+### budget-control.txt
+=== RUN   TestMA85Ranges
+=== RUN   TestMA85Ranges/1
+    model_audit_test.go:137: budget width=1 step=336 meta=8046 bytes=446520
+    model_audit_test.go:139: width=1 window=4093 whole=907777 sha=55bdcbbd5b2da86363b11129f03560b9aa9b5fcf16359ff2a60a0f4dc2926ec8 recipe=5a6880e0bd69046776eef0c1f3bae5324bac65adfe069d82373a57142794cd83 ranges=58 reads=580 bytes=1700228
+=== RUN   TestMA85Ranges/2
+    model_audit_test.go:137: budget width=2 step=322 meta=7486 bytes=485699
+    model_audit_test.go:139: width=2 window=4096 whole=907777 sha=55bdcbbd5b2da86363b11129f03560b9aa9b5fcf16359ff2a60a0f4dc2926ec8 recipe=531d8138a13df87cd8db5c7ff275c0a6cedcd20e56fa9e1ba2b8a4f206bdf1f9 ranges=58 reads=521 bytes=1737161
+=== RUN   TestMA85Ranges/4
+    model_audit_test.go:137: budget width=4 step=320 meta=7406 bytes=565385
+    model_audit_test.go:139: width=4 window=4096 whole=907777 sha=55bdcbbd5b2da86363b11129f03560b9aa9b5fcf16359ff2a60a0f4dc2926ec8 recipe=52cb3c88326e275711c78ea4b406ecddc79b95b6d2d63dbd8994a27fec49ce1c ranges=58 reads=662 bytes=1831763
+=== RUN   TestMA85Ranges/8
+    model_audit_test.go:137: budget width=8 step=300 meta=6606 bytes=589225
+    model_audit_test.go:139: width=8 window=4096 whole=2370801 sha=00401de37574c70603fa61ac5a6c439a8a2f2c06a97d29b7489b026ce7b52f70 recipe=6919857515daa390a0fb58485d27dfb200b1ad4d7c90d01a582f971b7b22cc8b ranges=58 reads=1043 bytes=4057561
+=== RUN   TestMA85Ranges/18
+    model_audit_test.go:137: budget width=18 step=404 meta=10478 bytes=462632
+    model_audit_test.go:139: width=18 window=113 whole=2370793 sha=85ef5239836149c3e92200bbf1fc79524875e15bef15f36ede5b7529f26e8156 recipe=51b3571471b81cdb4b00d3c1a65fb5209ca30efb37efba46159c4fb0aff83452 ranges=58 reads=6531 bytes=3913256
+=== RUN   TestMA85Ranges/144
+    model_audit_test.go:137: budget width=144 step=318 meta=7326 bytes=509760
+    model_audit_test.go:139: width=144 window=65 whole=2370577 sha=635a2cd12b45187bc0e37c0dcd31e9cf05cdab486a3f8ce7b9aa4617762301c3 recipe=121a162171b6a4d17eaca5ed39bfcec1b66723b41e1104188efe5632cd26693f ranges=58 reads=19610 bytes=3947417
+=== RUN   TestMA85Ranges/4096
+    model_audit_test.go:137: budget width=4096 step=320 meta=7406 bytes=658550
+    model_audit_test.go:139: width=4096 window=2 whole=2367537 sha=e2bd9afaf2fa43fbfcbec936a4b8a6110742c64fce29894b00df7b27d80e70ef recipe=03159a091311a1bf343540a2ba821461d50ad5a069399b2e7cd02ea006ba31b0 ranges=58 reads=561665 bytes=4329985
+--- PASS: TestMA85Ranges (0.35s)
+    --- PASS: TestMA85Ranges/1 (0.04s)
+    --- PASS: TestMA85Ranges/2 (0.02s)
+    --- PASS: TestMA85Ranges/4 (0.02s)
+    --- PASS: TestMA85Ranges/8 (0.06s)
+    --- PASS: TestMA85Ranges/18 (0.07s)
+    --- PASS: TestMA85Ranges/144 (0.09s)
+    --- PASS: TestMA85Ranges/4096 (0.06s)
+=== RUN   TestMA85Stream
+--- PASS: TestMA85Stream (0.27s)
+=== RUN   TestMA85ShortStream
+--- PASS: TestMA85ShortStream (0.00s)
+=== RUN   TestMA85Layout
+=== RUN   TestMA85Layout/gpt2.safetensors
+    layout_test.go:71: layout gpt2.safetensors total=453864 named=64 spans=66 fingerprint=058c7789c1d18fc93c7804cda9edf4eee54d77f1cb9efb081147da1e33e5427a logical_calls=3 read_bytes=5996
+=== RUN   TestMA85Layout/story.gguf
+    layout_test.go:71: layout story.gguf total=1185376 named=48 spans=49 fingerprint=7768e00a7f2c1f6b89bf48f3f4ae499b448da34ccd9a06fc69b57397b64836c9 logical_calls=2 read_bytes=1048580
+=== RUN   TestMA85Layout/mnist.onnx
+    layout_test.go:47: legacy MNIST remains opaque: representation: unsupported version or kind
+=== RUN   TestMA85Layout/bert.onnx
+    layout_test.go:71: layout bert.onnx total=449599 named=36 spans=73 fingerprint=8799c59d314742a9fa30b9fcf1031f15ad83e20578aa2e0ac126efabf84e9c3d logical_calls=97 read_bytes=234406
+--- PASS: TestMA85Layout (0.01s)
+    --- PASS: TestMA85Layout/gpt2.safetensors (0.00s)
+    --- PASS: TestMA85Layout/story.gguf (0.00s)
+    --- PASS: TestMA85Layout/mnist.onnx (0.00s)
+    --- PASS: TestMA85Layout/bert.onnx (0.00s)
+PASS
+ok  	command-line-arguments	0.647s
+
+### budget-selected-race.txt
+=== RUN   TestMA85Ranges
+=== RUN   TestMA85Ranges/1
+    model_audit_test.go:137: budget width=1 step=336 meta=8046 bytes=446520
+    model_audit_test.go:139: width=1 window=4093 whole=907777 sha=55bdcbbd5b2da86363b11129f03560b9aa9b5fcf16359ff2a60a0f4dc2926ec8 recipe=5a6880e0bd69046776eef0c1f3bae5324bac65adfe069d82373a57142794cd83 ranges=58 reads=580 bytes=1700228
+=== RUN   TestMA85Ranges/2
+    model_audit_test.go:137: budget width=2 step=322 meta=7486 bytes=485699
+    model_audit_test.go:139: width=2 window=4096 whole=907777 sha=55bdcbbd5b2da86363b11129f03560b9aa9b5fcf16359ff2a60a0f4dc2926ec8 recipe=531d8138a13df87cd8db5c7ff275c0a6cedcd20e56fa9e1ba2b8a4f206bdf1f9 ranges=58 reads=521 bytes=1737161
+=== RUN   TestMA85Ranges/4
+    model_audit_test.go:137: budget width=4 step=320 meta=7406 bytes=565385
+    model_audit_test.go:139: width=4 window=4096 whole=907777 sha=55bdcbbd5b2da86363b11129f03560b9aa9b5fcf16359ff2a60a0f4dc2926ec8 recipe=52cb3c88326e275711c78ea4b406ecddc79b95b6d2d63dbd8994a27fec49ce1c ranges=58 reads=662 bytes=1831763
+=== RUN   TestMA85Ranges/8
+    model_audit_test.go:137: budget width=8 step=300 meta=6606 bytes=589225
+    model_audit_test.go:139: width=8 window=4096 whole=2370801 sha=00401de37574c70603fa61ac5a6c439a8a2f2c06a97d29b7489b026ce7b52f70 recipe=6919857515daa390a0fb58485d27dfb200b1ad4d7c90d01a582f971b7b22cc8b ranges=58 reads=1043 bytes=4057561
+=== RUN   TestMA85Ranges/18
+    model_audit_test.go:137: budget width=18 step=404 meta=10478 bytes=462632
+    model_audit_test.go:139: width=18 window=113 whole=2370793 sha=85ef5239836149c3e92200bbf1fc79524875e15bef15f36ede5b7529f26e8156 recipe=51b3571471b81cdb4b00d3c1a65fb5209ca30efb37efba46159c4fb0aff83452 ranges=58 reads=6531 bytes=3913256
+=== RUN   TestMA85Ranges/144
+    model_audit_test.go:137: budget width=144 step=318 meta=7326 bytes=509760
+    model_audit_test.go:139: width=144 window=65 whole=2370577 sha=635a2cd12b45187bc0e37c0dcd31e9cf05cdab486a3f8ce7b9aa4617762301c3 recipe=121a162171b6a4d17eaca5ed39bfcec1b66723b41e1104188efe5632cd26693f ranges=58 reads=19610 bytes=3947417
+=== RUN   TestMA85Ranges/4096
+    model_audit_test.go:137: budget width=4096 step=320 meta=7406 bytes=658550
+    model_audit_test.go:139: width=4096 window=2 whole=2367537 sha=e2bd9afaf2fa43fbfcbec936a4b8a6110742c64fce29894b00df7b27d80e70ef recipe=03159a091311a1bf343540a2ba821461d50ad5a069399b2e7cd02ea006ba31b0 ranges=58 reads=561665 bytes=4329985
+--- PASS: TestMA85Ranges (2.62s)
+    --- PASS: TestMA85Ranges/1 (0.35s)
+    --- PASS: TestMA85Ranges/2 (0.22s)
+    --- PASS: TestMA85Ranges/4 (0.41s)
+    --- PASS: TestMA85Ranges/8 (0.56s)
+    --- PASS: TestMA85Ranges/18 (0.35s)
+    --- PASS: TestMA85Ranges/144 (0.23s)
+    --- PASS: TestMA85Ranges/4096 (0.49s)
+=== RUN   TestMA85Stream
+--- PASS: TestMA85Stream (3.54s)
+=== RUN   TestMA85ShortStream
+--- PASS: TestMA85ShortStream (0.04s)
+=== RUN   TestMA85Layout
+=== RUN   TestMA85Layout/gpt2.safetensors
+    layout_test.go:71: layout gpt2.safetensors total=453864 named=64 spans=66 fingerprint=058c7789c1d18fc93c7804cda9edf4eee54d77f1cb9efb081147da1e33e5427a logical_calls=3 read_bytes=5996
+=== RUN   TestMA85Layout/story.gguf
+    layout_test.go:71: layout story.gguf total=1185376 named=48 spans=49 fingerprint=7768e00a7f2c1f6b89bf48f3f4ae499b448da34ccd9a06fc69b57397b64836c9 logical_calls=2 read_bytes=1048580
+=== RUN   TestMA85Layout/mnist.onnx
+    layout_test.go:47: legacy MNIST remains opaque: representation: unsupported version or kind
+=== RUN   TestMA85Layout/bert.onnx
+    layout_test.go:71: layout bert.onnx total=449599 named=36 spans=73 fingerprint=8799c59d314742a9fa30b9fcf1031f15ad83e20578aa2e0ac126efabf84e9c3d logical_calls=61 read_bytes=233726
+--- PASS: TestMA85Layout (0.02s)
+    --- PASS: TestMA85Layout/gpt2.safetensors (0.00s)
+    --- PASS: TestMA85Layout/story.gguf (0.01s)
+    --- PASS: TestMA85Layout/mnist.onnx (0.00s)
+    --- PASS: TestMA85Layout/bert.onnx (0.00s)
+PASS
+ok  	command-line-arguments	7.248s
