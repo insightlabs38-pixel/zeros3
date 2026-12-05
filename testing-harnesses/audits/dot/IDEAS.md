@@ -599,3 +599,7 @@ With current per-read parallelism a four-job lane of ordinary 1 MiB-class LZ4 pa
 ### MA89-I2: Price lazy opaque framing before cold range shortcuts
 
 The warm decoder saves about 74 KB for footer-only narrow reads on 1,024-column recipes. The recipe itself still must be verified and parsed at the outer API. An exact split recipe/working-set cache may reduce cold reads, but must retain all format and authenticated object checks. Include external offsets, old versions, and authority cache lifetime before considering any shortcut.
+
+### LR53-I1: Price retained exact level and string-prefix validation by physical width
+
+The 2026 Velox work transfers as bounded word extraction but not as a speed claim for Go. Independently compiled scalar options looked close once physical string copies and compression dominated. Revisit dedicated byte-width kernels only with wide real string-prefix/data corpora; separately profile variable-length buffers and original-wire predictor applicability. Future ALP-in-Parquet integration is not a side-effect of this patch; an exact floating-point transform requires separate raw-bit qualification and compatibility.

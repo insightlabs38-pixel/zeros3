@@ -141,3 +141,29 @@ for v in ('refill','lane','hybrid','window'):
     put(v,extract(s,v))
 put('small',smallLengths(s));put('reserve',reserve(s))
 put('batch',reserve(smallLengths(extract(s,'refill'))))
+
+def directWidths(s):
+    def fn(f):
+        a=f.index('            var acc uint64')
+        common="""last = int64(int32(uint32(last) + uint32(mind) + uint32(v)))
+        if last < 0 { return nil,0,repPQcorrupt("negative delta length") }
+        out = append(out,int(last))"""
+        expanded="""            // Dispatch outside the value loop for common natural byte widths.
+            switch width {
+            case 0:
+                for j:=0;j<records;j++ { v:=uint64(0); COMMON }
+                continue
+            case 8:
+                for _,x:=range packed[:records] {v:=uint64(x);COMMON}
+                continue
+            case 16:
+                for j:=0;j<records;j++ {v:=uint64(binary.LittleEndian.Uint16(packed[2*j:]));COMMON}
+                continue
+            case 32:
+                for j:=0;j<records;j++ {v:=uint64(binary.LittleEndian.Uint32(packed[4*j:]));COMMON}
+                continue
+            }
+""".replace('COMMON',common)
+        return f[:a]+expanded+f[a:]
+    return scope(s,'func repPQdeltaLengths(', 'func repPQdecodeDeltaLength(',fn)
+put('special',reserve(smallLengths(directWidths(extract(s,'refill')))))
