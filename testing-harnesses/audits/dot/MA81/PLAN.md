@@ -1,0 +1,3 @@
+# MA81: Brotli streaming encoder work and failure boundaries
+
+DF40 contiguous lines 116245 through the encoder’s final constants, just before the recipe type; any required Derive glue is separate and labeled. Frozen hypotheses: avoid wasted continuation after a writer failure, bound replay-local table reuse while preserving first-hit order, compare a compact small-input history to dense tables rather than just global pooling, and shrink entropy writes/scratch without changing bytes. Test true external producer streams, controls with explicit flushes and large rings, single- and multiple-writer retention, native signed reads on archive packs and build/race parity. Preserve independent alternatives and no protected branch writes.
