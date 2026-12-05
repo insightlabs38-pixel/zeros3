@@ -1,4 +1,4 @@
-"""Independent cold-layout ablations; validate headers before allocating the exact segment count."""
+"""Independent cold-layout ablations; keep the original header validation."""
 from pathlib import Path
 import sys
 src, mode, dst = sys.argv[1:]

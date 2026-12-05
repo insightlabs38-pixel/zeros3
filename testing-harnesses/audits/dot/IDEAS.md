@@ -150,3 +150,11 @@ LR29's equal-budget explicit-unit simulator produced 2–40% smaller weighted re
 ### LR29-IDEA-02: Checkpoint entropy predecessor summaries
 
 Request-bound matcher allocation is effective on short spans. The adjacent zsSeek.state reconstruction still scans prior block definitions, and can reconstruct the same predecessor coding table more than once. Before adding persistent metadata, measure the Pareto point for an in-memory last-definition summary with separate fallback boundaries. Verification can reuse the exact differential native traces. Existing source range for the service reader is about 76592–76651 on DF38.
+
+### MA41-IDEA-01: Locate the predecessor-index crossover before changing cache policy
+
+At 115 segments, the immutable origin index costs one cold heap allocation and roughly 2.1 KB, with no consistent warm state gain. Test long authentic single frames with many small compressed blocks and a late-start weighted query. Price cache residency and compare with already-selected one-parse-per-predecessor FSE before using any segment count threshold. A four-bitset predecessor microindex (one mask each for Huffman and three FSE lanes; highest set bit plus optional word summary) costs about 0.5 B per segment before directory overhead, rather than 16 B. Compare the fallback cutoff and cold memory against the current snapshot, not merely its lookup complexity. Confidence: current lane negative; longer-frame crossover unmeasured.
+
+### MA41-IDEA-02: Calibrate selective exact restart policy by stored pack touches
+
+Narrow explicit replay reduced stored CAS record bytes by 33.2% in a matched 92-read scratch lane, but there were no observed gains on many crossing geometries and current admission constrains explicit archive representation. A future combined experiment can compare priced selective explicit units from LR29 with a geometry-aware prediction of actual CDC chunk touches and a frozen storage budget. Evaluate mixed-mode real native constructors and local cold/hot controls, not only inferred plaintext spans. Confidence: anchored I/O effect on this lane; broader policy untested.

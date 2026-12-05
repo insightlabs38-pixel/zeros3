@@ -1,0 +1,21 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -76327,7 +76327,17 @@
+ 
+ // zsLayout places every segment of the stream described by s, the compressed blocks sized by the seek index.
+ func zsLayout(s *repZSSkeleton, sizes []uint64, total int64) ([]zsSeg, error) {
+-	var segs []zsSeg
++	count := len(s.Frames)
++	for i := range s.Frames {
++		f := &s.Frames[i]
++		if !f.Skippable {
++			count += len(f.Blocks)
++			if len(f.Header) != 0 && f.Header[0]&4 != 0 {
++				count++
++			}
++		}
++	}
++	segs := make([]zsSeg, 0, count)
+ 	var pos, plain int64
+ 	ci, ui := 0, 0
+ 	for fi := range s.Frames {

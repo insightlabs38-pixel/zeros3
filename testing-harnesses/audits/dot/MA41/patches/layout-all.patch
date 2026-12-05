@@ -1,0 +1,58 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -76327,7 +76327,21 @@
+ 
+ // zsLayout places every segment of the stream described by s, the compressed blocks sized by the seek index.
+ func zsLayout(s *repZSSkeleton, sizes []uint64, total int64) ([]zsSeg, error) {
+-	var segs []zsSeg
++	return zsLayoutHeaders(s, sizes, total, nil)
++}
++
++func zsLayoutHeaders(s *repZSSkeleton, sizes []uint64, total int64, hdrs []*repZSframeHdr) ([]zsSeg, error) {
++	count := len(s.Frames)
++	for i := range s.Frames {
++		f := &s.Frames[i]
++		if !f.Skippable {
++			count += len(f.Blocks)
++			if len(f.Header) != 0 && f.Header[0]&4 != 0 {
++				count++
++			}
++		}
++	}
++	segs := make([]zsSeg, 0, count)
+ 	var pos, plain int64
+ 	ci, ui := 0, 0
+ 	for fi := range s.Frames {
+@@ -76341,6 +76355,9 @@
+ 		if err != nil {
+ 			return nil, err
+ 		}
++		if hdrs != nil {
++			hdrs[fi] = fh
++		}
+ 		segs = append(segs, zsSeg{pos, 4 + int64(len(f.Header)), fi, -1, plain, ui})
+ 		pos += 4 + int64(len(f.Header))
+ 		bmax := int64(min(fh.blockMax(), repZSmaxBlock))
+@@ -76489,19 +76506,15 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	segs, err := zsLayout(s, sizes, c.Rep.Size)
++	hdrs := make([]*repZSframeHdr, len(s.Frames))
++	segs, err := zsLayoutHeaders(s, sizes, c.Rep.Size, hdrs)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	z := &zsSeek{nTable: nTable, s: s, units: units, segs: segs, first: make([]int, len(s.Frames)), hdrs: make([]*repZSframeHdr, len(s.Frames)), plain: c.Rep.Members[nTable].Size}
++	z := &zsSeek{nTable: nTable, s: s, units: units, segs: segs, first: make([]int, len(s.Frames)), hdrs: hdrs, plain: c.Rep.Members[nTable].Size}
+ 	for i := len(segs) - 1; i >= 0; i-- {
+ 		z.first[segs[i].frame] = i
+ 	}
+-	for fi := range s.Frames {
+-		if !s.Frames[fi].Skippable {
+-			z.hdrs[fi], _ = repZSparseFrameHeader(s.Frames[fi].Header, repZSLimits{MaxWindow: 1 << 62, MaxFrameDecoded: 1 << 62})
+-		}
+-	}
+ 	if last := segs[len(segs)-1]; last.unit+boolInt(last.block >= 0 && s.Frames[last.frame].Blocks[last.block].HasUnit()) != len(units) || segs[len(segs)-1].plain+repZSsegPlain(s, last) != z.plain {
+ 		return nil, repCorrupt("zstd units or plaintext disagree with the skeleton")
+ 	}
