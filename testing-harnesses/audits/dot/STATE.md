@@ -1,4 +1,5 @@
 # ZeroS3 Dot research state
 
-- MA67 CLOSED EFFECTIVE on DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43, lines 96,225–97,356; tested exact ZIP range clipping, small-extent DEFLATE memory and verified warm gzip reuse. Whole-read batching remains separate.
-- Next: LR42, exact compressed ZIP ranges, restart/index price and header dependence. Then resume MA68 at grouped authority records. No protected branch writes.
+- LR42 ACTIVE, owner c32cac4063a6da1384c1b79cf46062ea, lease through 2026-12-05T16:53:00Z.
+- Default engine source DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43. Compare native whole replay and range-index ablations without weakening proof.
+- Last: MA67 close efdeb1a0fd1cda653941a4958c63529c4252e0d0. Next: verify contemporary and prior literature, then run native bit/byte boundary and index amortization tests.
