@@ -1,0 +1,15 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -95952,8 +95952,10 @@
+ }
+ 
+ // rgWarmBlockBytes bounds the target bytes one warmVerify block verifies ahead: their programs (which
+-// reference the targets) are held until the main loop takes them.
+-var rgWarmBlockBytes int64 = 64 << 20
++// reference the targets) are held until the main loop takes them. Keep the batch shallow: a base's
++// anchor table is often much larger than its input and competes with the next block's encode phase
++// for the same finite index cache.
++var rgWarmBlockBytes int64 = 1 << 20
+ 
+ // warmVerify ranks the targets of one block and computes, base-major, the exact programs and estimates
+ // verifyShortlist will ask for: each base is indexed once per block instead of once per target that

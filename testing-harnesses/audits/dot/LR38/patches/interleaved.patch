@@ -1,0 +1,127 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -83401,7 +83401,7 @@
+ 	}
+ 	c.mu.Unlock()
+ 	e.once.Do(func() {
+-		x, err := dwDcoreBuildIndex([][]byte{b}, p)
++		x, err := dwDcoreBuildIndexLayout([][]byte{b}, p, true)
+ 		c.mu.Lock()
+ 		defer c.mu.Unlock()
+ 		e.x, e.err = x, err
+@@ -83409,7 +83409,7 @@
+ 			delete(c.m, sha)
+ 			return
+ 		}
+-		e.cost = int64(len(x.table))*8 + int64(cap(b))
++		e.cost = x.tableBytes() + int64(cap(b))
+ 		if e.cost > c.budget {
+ 			delete(c.m, sha)
+ 			return
+@@ -103389,6 +103389,7 @@
+ 	total  int64
+ 	nbits  uint     // sampling: an anchor is kept when the top nbits of h*sampleK are zero
+ 	table  []uint64 // tag<<posBits | (virtual offset + 1); 0 = empty
++	packed []byte   // exact 24-bit tag and 24-bit offset for bounded single bases
+ 	tmask  uint64
+ 	tshift uint
+ 	// Stats from the build (not used for correctness).
+@@ -103412,6 +103413,12 @@
+ // BuildIndex indexes the bases. Offsets are checked: an input set larger than
+ // the 40-bit virtual address space returns ErrTooLarge.
+ func dwDcoreBuildIndex(bases [][]byte, p dwDcoreParams) (*dwDcoreIndex, error) {
++	return dwDcoreBuildIndexLayout(bases, p, false)
++}
++
++const dwDcoreShortPosMask = (1 << 24) - 1
++
++func dwDcoreBuildIndexLayout(bases [][]byte, p dwDcoreParams, compact bool) (*dwDcoreIndex, error) {
+ 	if !p.valid() || len(bases) > dwDcore_maxBases {
+ 		return nil, dwDcoreErrParams
+ 	}
+@@ -103431,7 +103438,11 @@
+ 	for 1<<tbits < 2*est {
+ 		tbits++
+ 	}
+-	x.table = make([]uint64, 1<<tbits)
++	if compact && len(bases) == 1 && total <= dwDcoreShortPosMask {
++		x.packed = make([]byte, 6*(1<<tbits)+2) // pad the last six-byte little-endian load
++	} else {
++		x.table = make([]uint64, 1<<tbits)
++	}
+ 	x.tmask = 1<<tbits - 1
+ 	x.tshift = 64 - tbits
+ 	for bi, b := range bases {
+@@ -103440,6 +103451,30 @@
+ 	return x, nil
+ }
+ 
++func (x *dwDcoreIndex) tableBytes() int64 {
++	return int64(len(x.table))*8 + int64(len(x.packed))
++}
++
++func (x *dwDcoreIndex) slotAt(i uint64) uint64 {
++	if x.packed != nil {
++		at := i * 6
++		v := binary.LittleEndian.Uint64(x.packed[at:])
++		return (v & dwDcoreShortPosMask) | ((v>>24)&0xffffff)<<dwDcore_posBits
++	}
++	return x.table[i]
++}
++
++func (x *dwDcoreIndex) slotPut(i, tag, off uint64) {
++	if x.packed != nil {
++		v := tag<<24 | off
++		at := i * 6
++		binary.LittleEndian.PutUint32(x.packed[at:], uint32(v))
++		binary.LittleEndian.PutUint16(x.packed[at+4:], uint16(v>>32))
++		return
++	}
++	x.table[i] = tag<<dwDcore_posBits | off
++}
++
+ func (x *dwDcoreIndex) sampled(h uint64) bool {
+ 	return x.nbits == 0 || (h*dwDcore_sampleK)>>(64-x.nbits) == 0
+ }
+@@ -103520,7 +103555,7 @@
+ func (x *dwDcoreIndex) insertMixed(ms []uint64, offs []int64) {
+ 	var touch uint64
+ 	for _, m := range ms {
+-		touch += x.table[m>>x.tshift]
++		touch += x.slotAt(m >> x.tshift)
+ 	}
+ 	x.touch += touch
+ 	for j, m := range ms {
+@@ -103535,12 +103570,12 @@
+ 	tag := (m >> 8) & 0xffffff
+ 	n := 0
+ 	for probe := 0; probe < x.p.MaxProbe; probe++ {
+-		e := x.table[slot]
++		e := x.slotAt(slot)
+ 		if e == 0 {
+ 			if n >= x.p.Slots {
+ 				break
+ 			}
+-			x.table[slot] = tag<<dwDcore_posBits | uint64(voff+1)
++			x.slotPut(slot, tag, uint64(voff+1))
+ 			x.Anchors++
+ 			return
+ 		}
+@@ -103622,7 +103657,7 @@
+ 		}
+ 	}
+ 	hb, hoff, hend := -1, int64(0), 0 // previous COPY: base, base end, target end
+-	if len(t) >= w && len(x.table) > 0 {
++	if len(t) >= w && (len(x.table) > 0 || len(x.packed) > 0) {
+ 		h := x.hash0(t)
+ 		for i := 0; i+w <= len(t); {
+ 			n, back, bi, off := 0, 0, 0, int64(0)
+@@ -103700,7 +103735,7 @@
+ 	tag := (m >> 8) & 0xffffff
+ 	score := 0
+ 	for probe := 0; probe < x.p.MaxProbe; probe++ {
+-		e := x.table[slot]
++		e := x.slotAt(slot)
+ 		if e == 0 {
+ 			break
+ 		}
