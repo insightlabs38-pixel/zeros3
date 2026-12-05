@@ -1,0 +1,80 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -86438,6 +86438,38 @@
+ 
+ var errAuthorityRepairDiscoveryLimit = errors.New("authority repair discovery work limit reached")
+ 
++// repairTypedDamage is the projection of true keys that would match the
++// canonical lowercase digests emitted by the legacy authority chunk list.
++func repairTypedDamage(damage map[string]bool) (map[[32]byte]bool, bool) {
++	if len(damage) > 4096 {
++		return nil, false
++	}
++	var out map[[32]byte]bool
++	for k, present := range damage {
++		if !present || strings.ContainsAny(k, "ABCDEF") {
++			continue
++		}
++		sum, err := decodeHexSHA256(k)
++		if err != nil {
++			continue
++		}
++		if out == nil {
++			out = make(map[[32]byte]bool)
++		}
++		out[sum] = true
++	}
++	return out, true
++}
++
++func repairPieceDirect(pieces []authPiece, damage map[[32]byte]bool) bool {
++	for _, p := range pieces {
++		if damage[p.SHA] {
++			return true
++		}
++	}
++	return false
++}
++
+ // discoverAuthorityRepair joins the unresolved digest set to reachable
+ // records, with one expansion per authority digest and no persisted index.
+ // The caller holds an exclusive store lock for stable publication state.
+@@ -86450,6 +86482,7 @@
+ 	if limit <= 0 {
+ 		return out, errAuthorityRepairDiscoveryLimit
+ 	}
++	typedDamage, typedReady := repairTypedDamage(damage)
+ 	nodes := make(map[[32]byte]authorityRepairNode)
+ 	active := make(map[[32]byte]bool)
+ 	var scan func([32]byte, int) authorityRepairNode
+@@ -86492,15 +86525,22 @@
+ 			if node.err != nil {
+ 				node.metadata, node.err = true, nil
+ 			}
+-		} else {
++			out.components += len(chunks)
++			for _, chunk := range chunks {
++				node.direct = node.direct || damage[chunk.SHA256]
++			}
++		} else if !typedReady {
+ 			chunks, node.err = s.authRecordChunks(record)
+-		}
+-		if node.err != nil {
+-			return node
+-		}
+-		out.components += len(chunks)
+-		for _, chunk := range chunks {
+-			node.direct = node.direct || damage[chunk.SHA256]
++			if node.err != nil {
++				return node
++			}
++			out.components += len(chunks)
++			for _, chunk := range chunks {
++				node.direct = node.direct || damage[chunk.SHA256]
++			}
++		} else {
++			out.components += len(record.Pieces)
++			node.direct = repairPieceDirect(record.Pieces, typedDamage)
+ 		}
+ 		node.affected = node.direct || node.metadata
+ 		maxDepth := byte(0)

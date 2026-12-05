@@ -1,0 +1,10 @@
+package main
+func ma52Membership(rs []*authRecord,d map[string]bool)([]bool,error){
+ var s *Store
+ out:=make([]bool,len(rs))
+ for i,r:=range rs{
+  chunks,e:=s.authRecordChunks(r);if e!=nil{return nil,e}
+  for _,c:=range chunks{if d[c.SHA256]{out[i]=true;break}}
+ }
+ return out,nil
+}

@@ -1,0 +1,84 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -86438,6 +86438,29 @@
+ 
+ var errAuthorityRepairDiscoveryLimit = errors.New("authority repair discovery work limit reached")
+ 
++// repairTypedDamage is the projection of true keys that would match the
++// canonical lowercase digests emitted by the legacy authority chunk list.
++func repairTypedDamage(damage map[string]bool) (map[[32]byte]bool, bool) {
++	if len(damage) > 4096 {
++		return nil, false
++	}
++	var out map[[32]byte]bool
++	for k, present := range damage {
++		if !present || strings.ContainsAny(k, "ABCDEF") {
++			continue
++		}
++		sum, err := decodeHexSHA256(k)
++		if err != nil {
++			continue
++		}
++		if out == nil {
++			out = make(map[[32]byte]bool)
++		}
++		out[sum] = true
++	}
++	return out, true
++}
++
+ // discoverAuthorityRepair joins the unresolved digest set to reachable
+ // records, with one expansion per authority digest and no persisted index.
+ // The caller holds an exclusive store lock for stable publication state.
+@@ -86746,10 +86769,36 @@
+ 	if err != nil {
+ 		return err
+ 	}
++	var typedDamage map[[32]byte]bool
++	typedReady := true
++	if !structural {
++		typedDamage, typedReady = repairTypedDamage(bad)
++	}
++	check := func(sum [32]byte, length int64) error {
++		data, err := s.casRead(sum)
++		if err != nil {
++			return err
++		}
++		if int64(len(data)) != length {
++			return errAuthMismatch
++		}
++		return nil
++	}
+ 	for _, rec := range closure {
+ 		if err := ctx.Err(); err != nil {
+ 			return err
+ 		}
++		if typedReady && rec.Form != authFormRep {
++			for _, piece := range rec.Pieces {
++				if !structural && !typedDamage[piece.SHA] {
++					continue
++				}
++				if err := check(piece.SHA, piece.Len); err != nil {
++					return err
++				}
++			}
++			continue
++		}
+ 		chunks, err := s.authRecordChunks(rec)
+ 		if err != nil {
+ 			return err
+@@ -86762,13 +86811,9 @@
+ 			if err != nil {
+ 				return err
+ 			}
+-			data, err := s.casRead(sum)
+-			if err != nil {
++			if err := check(sum, c.Length); err != nil {
+ 				return err
+ 			}
+-			if int64(len(data)) != c.Length {
+-				return errAuthMismatch
+-			}
+ 		}
+ 	}
+ 	_, _, err = s.authProveContext(ctx, record, nil, 0)

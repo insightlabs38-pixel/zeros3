@@ -1,0 +1,22 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -86713,11 +86713,18 @@
+ 	if resp.StatusCode != http.StatusOK || resp.ContentLength >= 0 && resp.ContentLength != c.size {
+ 		return fmt.Errorf("exact repair stream: status %d, length %d", resp.StatusCode, resp.ContentLength)
+ 	}
++	var streamScratch []byte
+ 	fetch := func(_ [32]byte, n int64) ([]byte, error) {
+ 		if n <= 0 || n > cdcMaxChunkSize || n > scopedRepairMaxPeerBytes-out.PeerBytes {
+ 			return nil, errAuthLimit
+ 		}
+-		data := make([]byte, n)
++		if int64(cap(streamScratch)) < n {
++			streamScratch = make([]byte, n)
++		} else {
++			streamScratch = streamScratch[:n]
++		}
++		// installExactAuthorityRepair consumes these bytes synchronously.
++		data := streamScratch
+ 		read, err := io.ReadFull(resp.Body, data)
+ 		out.PeerBytes += int64(read)
+ 		return data, err
