@@ -1,0 +1,18 @@
+=== RUN   TestMA62SparseSnapshot
+--- PASS: TestMA62SparseSnapshot (0.00s)
+=== RUN   TestMA62ScaleExact
+    probe_test.go:91: MA62SCALE mode=current bytes=3280539 trans=0 exact=e72b86433863650e4ea0d55656618e533fd68257ae69444f9682ae192140a0f6
+    probe_test.go:91: MA62SCALE mode=local bytes=3280539 trans=0 exact=e72b86433863650e4ea0d55656618e533fd68257ae69444f9682ae192140a0f6
+    probe_test.go:91: MA62SCALE mode=single bytes=2653215 trans=1240 exact=80f3dd9c07007396c343ac4234d4730684832f944cec7f7e23299b2cc6bb00fc
+    probe_test.go:91: MA62SCALE mode=edmonds bytes=2653215 trans=248 exact=4a4aaa182f116534bb3dcb3b7850ccdff1d1646087be072f1d0700dc91810895
+    probe_test.go:91: MA62SCALE mode=global bytes=2653215 trans=2728 exact=10f90c6ee8d6236a256008ca878f518031733736be78749635b39922e15b18d3
+    probe_test.go:91: MA62SCALE mode=oracle bytes=2653215 trans=744 exact=ca3aa03c4b4d9db75acf6aaf882e16388e041ed6b5c80e887e873c3b72fb633c
+--- PASS: TestMA62ScaleExact (0.00s)
+=== RUN   TestMA62ReportExact
+    probe_test.go:152: MA62REPORT whole=false bytes=1024495 pins=1 cdc=48 state=11a002941cde7819ceb20b2ad929527c915d027a2b616cfa575e520e60b667a2
+    probe_test.go:152: MA62REPORT whole=true bytes=1024495 pins=1 cdc=48 state=ed02f368151f43a5c7fed3d29edf63e2e51ad74056268505b0c9018ec5fbc4f8
+--- PASS: TestMA62ReportExact (0.00s)
+=== RUN   TestMA62ExternalPinReport
+    probe_test.go:168: MA62PINS required=4 req=[1 1 1 0 1] cdc=1 pins=2 meta=222
+--- PASS: TestMA62ExternalPinReport (0.00s)
+PASS

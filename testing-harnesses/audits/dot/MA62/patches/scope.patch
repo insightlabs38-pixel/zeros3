@@ -1,0 +1,123 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -93343,9 +93343,9 @@
+ 				}
+ 			}
+ 		}
+ 		j0, bytes0 := e.objective(), e.retainedBytes()
+-		saved := slices.Clone(e.sel)
++		saved := snapshotSel(e, part)
+ 		valid := e.feasibleAll(part)
+ 		switch alg {
+ 		case "current":
+ 		case "local":
+@@ -93362,9 +93362,9 @@
+ 			} else {
+ 				e.localSearch(part, g.pol.MaxEvals)
+ 			}
+ 		default:
+-			var generic []int32
++			var generic rgSelectionSnapshot
+ 			var genericCost float64
+ 			if !g.pol.B7Search && g.legacyRepIn(part) {
+ 				e.noRep = true
+ 				g.searchB7(e, part, saved)
+@@ -93379,9 +93379,9 @@
+ 				g.searchB7(e, part, saved)
+ 				if !g.pol.B7Search {
+ 					g.searchGroups(e, part)
+ 				}
+-				if generic != nil && (genericCost < e.objective() || !e.feasibleAll(part)) {
++				if generic.choices != nil && (genericCost < e.objective() || !e.feasibleAll(part)) {
+ 					restoreSel(e, part, generic)
+ 				}
+ 				break
+ 			}
+@@ -93407,9 +93407,9 @@
+ 			g.searchGroups(e, part)
+ 			if ji < e.objective() || !e.feasibleAll(part) {
+ 				restoreSel(e, part, selI)
+ 			}
+-			if generic != nil && (genericCost < e.objective() || !e.feasibleAll(part)) {
++			if generic.choices != nil && (genericCost < e.objective() || !e.feasibleAll(part)) {
+ 				restoreSel(e, part, generic)
+ 			}
+ 		}
+ 		if alg == "global" && g.pol.JointPlacement && g.pol.CohortExchange {
+@@ -93428,11 +93428,9 @@
+ 				stored += g.cphys[c]
+ 			}
+ 		}
+ 		if alg != "local" && alg != "current" && j0-e.objective() < g.pol.MinGain*float64(stored) {
+-			for _, v := range part {
+-				e.set(v, saved[v])
+-			}
++			restoreSel(e, part, saved)
+ 		}
+ 		if memo && all(part, func(v int32) bool { return e.sel[v] == g.nodes[v].curOpt }) {
+ 			g.pc.put('S', settled, []byte{1})
+ 		}
+@@ -93541,18 +93539,16 @@
+ 		}
+ 	}
+ }
+ 
+-func (g *rgGraph) searchB7(e *rgEval, part []int32, saved []int32) {
++func (g *rgGraph) searchB7(e *rgEval, part []int32, saved rgSelectionSnapshot) {
+ 	e.arborescence(part)
+ 	e.localSearch(part, g.pol.MaxEvals/2)
+ 	ja, selA := e.objective(), make([]int32, len(part))
+ 	for k, v := range part {
+ 		selA[k] = e.sel[v]
+ 	}
+-	for _, v := range part {
+-		e.set(v, saved[v])
+-	}
++	restoreSel(e, part, saved)
+ 	e.localSearch(part, g.pol.MaxEvals/2)
+ 	if ja < e.objective() {
+ 		for k, v := range part {
+ 			e.set(v, selA[k])
+@@ -93563,9 +93559,9 @@
+ 	if g.multiIn(part) && !g.pol.noRestrictedStart {
+ 		jb, selB := e.objective(), make([]int32, len(part))
+ 		for k, v := range part {
+ 			selB[k] = e.sel[v]
+-			e.set(v, saved[v])
++			e.set(v, saved.choices[k])
+ 		}
+ 		e.maxBases = 1
+ 		e.arborescence(part)
+ 		e.localSearch(part, g.pol.MaxEvals/4)
+@@ -93590,17 +93586,22 @@
+ 	}
+ 	return false
+ }
+ 
+-func snapshotSel(e *rgEval, part []int32) []int32 {
+-	out := slices.Clone(e.sel)
+-	_ = part
+-	return out
+-}
+-
+-func restoreSel(e *rgEval, part []int32, sel []int32) {
+-	for _, v := range part {
+-		e.set(v, sel[v])
++// rgSelectionSnapshot holds choices in the exact supplied partition order.
++type rgSelectionSnapshot struct{ choices []int32 }
++
++func snapshotSel(e *rgEval, part []int32) rgSelectionSnapshot {
++	out := make([]int32, len(part))
++	for i, v := range part {
++		out[i] = e.sel[v]
++	}
++	return rgSelectionSnapshot{out}
++}
++
++func restoreSel(e *rgEval, part []int32, sel rgSelectionSnapshot) {
++	for i, v := range part {
++		e.set(v, sel.choices[i])
+ 	}
+ }
+ 
+ // searchGroups (B8) adds starts the single-node moves cannot reach: options that pay only together, every

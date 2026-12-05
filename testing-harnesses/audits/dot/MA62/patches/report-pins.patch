@@ -1,0 +1,13 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -93088,9 +93088,9 @@
+ 		d := e.depth(v)
+ 		st.MaxDepth = max(st.MaxDepth, d)
+ 		st.MaxFanout = max(st.MaxFanout, len(e.users[v]))
+ 		switch {
+-		case o.kind == rgCDC && e.req[v] > 1:
++		case o.kind == rgCDC && (e.req[v] > 1 || !e.live[v] || nd.extDep > 0):
+ 			st.Pins++
+ 		case o.kind == rgCDC:
+ 			st.CDC++
+ 		case o.kind == rgRep || o.kind == rgKeep && nd.cur.Form == authFormRep:
