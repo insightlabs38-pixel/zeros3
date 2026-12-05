@@ -59,3 +59,15 @@
     `PutObject` after the operation left the gate, so the test's `putDone` lags.
   - `TestFB03_ConcurrentSinksLinearizable`: DF40's known pre-existing hook flake (DF40 LEDGER, 12/60).
   The classification changes the test binary, so both lanes rerun on the new identity.
+- authority run 2 (`raw/authority/`, final identity): native PASS. Hook lane: one failure, DF40's known
+  `TestFB03_ConcurrentSinksLinearizable`. Reproduced on both engines under the hook (DF40 14/40, DF41 10/40) and
+  acknowledged once as `prior-failure`. The resumed stage then passed both lanes. G1 ledger PASS.
+- root-qualify run 3 (`raw/qual/`, final identity): PASS 2234 (1986 pass, 248 skip). Costs and baseline refreshed.
+- Race subset PASS (`raw/race/`). Static: build, reproducible build and identity check OK.
+
+## Disposition
+- Verdict DF41_PARTIAL. Adopted: D41-I1 (released start + collection-aware re-plan). Its escape is confirmed on the
+  fresh holdout (sass-js), but frozen R2 failed on esw-wasm bytes (D41-I9). Negatives: D41-I2 (multi-start),
+  D41-I3 (cold pricing), D41-I5 (sketch gate). Open: I4, I6-I10.
+- Extra fix: the DF40 shared-open format race (README).
+- Dot hold respected; no audit patch applied. No main, audit or routine change. Successor not launched.

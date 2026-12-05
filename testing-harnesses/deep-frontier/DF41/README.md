@@ -36,13 +36,32 @@ rsp-node (50 MB, windowed path) and mdi-json: no lock-in, identical under both a
 ## Engine (`zeros3.go`)
 `rgGraph.extBy`, `releasedSearch`, `releaseGaps`, `OptimizeReport.Blocked`; `optSched.block/release/noteScope`,
 release after each maintenance pass, a prune note in `commitPruneFrame`. No format or persistent change. Tests:
-`zeros3_df41_test.go` (released start, release rules and bound, prune notes); 9/9 mutants killed.
+`zeros3_df41_test.go` (released start, release rules and bound, prune notes, shared open); 9/9 planner and scheduler mutants killed, plus the shared-open fix mutant.
 
-## Qualification
-See LEDGER (fast, root-qualify, authority, race).
+## Also fixed: pre-existing DF40 race (blocked the strict gate)
+`TestFB01SharedOpenDuringWrites` failed root-qualify. The cause is DF40's lazy compact fence: a read-only open loads
+FORMAT.json, the live owner raises the feature, and the reader then meets the owner's first compact frame and refuses
+replay. DF40's engine fails it 15/200 under load. `refreshSharedFormat` re-reads the format once for read-only opens
+only (same store ID, fully supported). `TestDF41SharedOpenAfterFormatRaise` reproduces the race deterministically
+through a new open hook. Fixed engine: 0 failures in ~200 runs alone and under load. This fix is not part of the
+frozen A/B identity (7b75af0f). It touches only open/replay, not the planner or the scheduler.
+
+## Qualification (final engine `7b464621...`, test binary of `raw/qual`)
+- `scripts/validate.sh fast` PASS. Root-qualify (strict, full, `T1_TIMEOUT=40m`) PASS: 2234 = 1986 pass + 248 policy
+  skips, 0 failing. It adds 4 DF41 tests; none removed, none PASS->SKIP. Costs and `baseline-normal.tsv` refreshed.
+- Authority PASS in both lanes. Native: 109 pass, 11 skip. Retire-all hook: 1877 pass, 237 skip, after one
+  `prior-failure` acknowledgement (`raw/ack-authority.tsv`) of DF40's known hook-only flake
+  `TestFB03_ConcurrentSinksLinearizable`, reproduced here on both engines (DF40 14/40, DF41 10/40;
+  `raw/flakes/`). G1 ledger PASS (292 exempt tests, 36 invariants; `raw/authority/g1_ledger.txt`).
+  `TestDF41ReleaseAfterCollection` is classed `cdcbaseline`. `TestB4InFlightPutAcrossPass` failed once in authority
+  run 1: a pre-existing hook-only artifact (DF40 10/150, DF41 12/150 under the hook and load; 0/150 normal).
+- Targeted race (`TestDF41*`, `TestDF27*`, `TestFB01SharedOpenDuringWrites`) PASS. Mutants 10/10 killed.
+  `CGO_ENABLED=0 go build -trimpath zeros3.go` OK, reproducible build OK, identity check of 71441eeb..HEAD OK.
+- NOT RUN: full race, fuzz (no new parser or format), multi-hour lab, real cloud, process-kill cuts (no new durable
+  state; the scheduler table is in memory and rebuilt as whole-store due on open).
 
 ## Files
-LEDGER, METHOD, FROZEN, DESIGN, IDEAS (D41-I1..I8), REPRODUCE; `code/` (lane, diag, cold, work-map harnesses,
+LEDGER, METHOD, FROZEN, DESIGN, IDEAS (D41-I1..I10), REPRODUCE; `code/` (lane, diag, cold, work-map harnesses,
 fetch/trace/A-B/summary scripts, F19 reader copies); `raw/phaseA`, `raw/phaseC`, `raw/h41`, `raw/qual`.
 
 ## Next
