@@ -1,5 +1,5 @@
 # ZeroS3 Dot research state
 
-- LR36 closed EFFECTIVE, 2026-12-05T10:18:09Z. Preserved exact compaction bytes and validation. Selected bounded winner tree at 256,000 skew-even postings 5.84 to 0.83 MB and 23.30 to 15.40 ms; old full-directory stress 3.41 to 0.31 MB allocation. One input-body pass, one extra header backpatch, ordinary complete final output verification and one fsync retained.
-- Baseline MA54 composed on closed DF39; latest upstream observed fa57fbe5ea07013ee4e0b216cb113196bd9cc0ed. Seven primary PDFs (124 pages), exact native evidence and standalone candidate patches preserved on audit/dot only.
-- Next MA55: similarity catalog reuse, tombstones, and publication fences starting after DF39 line 88048. See LR36/NEXT.md. No lease claimed.
+- MA55 ACTIVE, owner `e9efc51668db6ae72d410b120940e050`, lease through 2026-12-05T11:04:53Z.
+- LR36 closed at c3c4c4f9976c3fc9d68783bc1e85d8db5291bf3e; DF40 unclosed, freeze closed DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43.
+- Scope: complete tombstone checks, catalog reuse/fences, newest verified posting window and adjacent helpers. See MA55/PLAN.md.
