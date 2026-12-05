@@ -1,7 +1,7 @@
 package main
 
 import (
-	"archive/zip"
+	"archive/tar"
 	"bytes"
 	"context"
 	"crypto/sha256"
@@ -24,31 +24,33 @@ func ma48PlanLab(t testing.TB) (*authLab, []string) {
 	const width = 65536
 	for rev := 0; rev < 6; rev++ {
 		var out bytes.Buffer
-		zw := zip.NewWriter(&out)
+		tw := tar.NewWriter(&out)
 		// Reorder authentic payload entries and edit one independently. The
-		// payload is public source material, but the ZIPs are deterministic fixtures.
+		// payload is public source material, but the tar files are deterministic fixtures.
 		for k := 0; k < 8; k++ {
 			j := (k + rev) % 8
-			w, e := zw.Create(fmt.Sprintf("native-%02d.txt", j))
-			if e != nil {
-				t.Fatal(e)
-			}
 			block := d[j*width : (j+1)*width]
 			if j == 7 {
 				block = append([]byte(nil), block...)
 				block[337+rev] ^= byte(10 + rev)
 			}
-			if _, e = w.Write(block); e != nil {
+			if e := tw.WriteHeader(&tar.Header{Name: fmt.Sprintf("native-%02d.txt", j), Mode: 0600, Size: int64(len(block)), Format: tar.FormatUSTAR}); e != nil {
+				t.Fatal(e)
+			}
+			if _, e = tw.Write(block); e != nil {
 				t.Fatal(e)
 			}
 		}
-		if e := zw.Close(); e != nil {
+		if e := tw.Close(); e != nil {
 			t.Fatal(e)
 		}
 		b := append([]byte(nil), out.Bytes()...)
+		if kind, ok := repCandidate(bytes.NewReader(b), int64(len(b))); !ok || kind != repKindConcat {
+			t.Fatalf("tar fixture is not natively eligible: %v %t", kind, ok)
+		}
 		h := sha256.Sum256(b)
 		hashes = append(hashes, hex.EncodeToString(h[:]))
-		l.put(fmt.Sprintf("rev/%02d.zip", rev), b)
+		l.put(fmt.Sprintf("rev/%02d.tar", rev), b)
 	}
 	return l, hashes
 }
@@ -90,7 +92,7 @@ func TestMA48NativePlannerCosts(t *testing.T) {
 					t.Fatalf("skip path not taken %+v", r)
 				}
 			} else if group == 0 {
-				t.Fatalf("native ZIP group did not finish %+v", r)
+				t.Fatalf("native tar group did not finish %+v", r)
 			}
 			raw, e := json.Marshal(r.Plans)
 			if e != nil {

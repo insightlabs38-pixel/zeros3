@@ -1,0 +1,10 @@
+benchmark,samples,median_ns,median_B,median_allocs,min_ns,max_ns
+BenchmarkMA48Candidates/sparse/128,3,22296.0,9416,12,21482.0,22391.0
+BenchmarkMA48Candidates/history/128,3,17034.0,4968,4,16391.0,17577.0
+BenchmarkMA48Candidates/ties/128,3,6675.0,4968,4,6493.0,6879.0
+BenchmarkMA48Candidates/sparse/4096,3,103367.0,74328,21,100414.0,107023.0
+BenchmarkMA48Candidates/history/4096,3,253348.0,147840,18,250844.0,266752.0
+BenchmarkMA48Candidates/ties/4096,3,230452.0,147840,18,221899.0,235474.0
+BenchmarkMA48Candidates/sparse/65536,3,116815.0,74328,21,113597.0,124161.0
+BenchmarkMA48Candidates/history/65536,3,7170893.0,2364608,258,6570044.0,37398033.0
+BenchmarkMA48Candidates/ties/65536,3,8159613.0,2364608,258,7720017.0,8960254.0
