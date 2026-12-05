@@ -1,5 +1,5 @@
 # ZeroS3 Dot research state
 
-- MA95 active: closed DF41, 0b19341d42fc7d41d35b5f1b88e9794040a7d427, source region 129801–130233. Fixed record seeks/copies, bounded node writer/validation, and fan-out storage/read trade-off.
-- MA94 EFFECTIVE 18affd451f605d1ab8d1f497dad0fc709e5f3391; LR55 EFFECTIVE afeda5a7a417a5be460f734935797526f70977c0.
-- Next exact experiment: paired random range and full stored-response proof on genuine base/edit histories with default and alternative schedules. Publication exclusively audit/dot.
+- MA95 EFFECTIVE on closed DF41 0b19341d42fc7d41d35b5f1b88e9794040a7d427. Format-preserving fixed-width batching and exact node allocation. Fan-out is workload-dependent; experimental only.
+- Next LR56: content-defined hierarchy, exact digest directories, reuse under edits and range amplification, with contemporary primary searches. After LR56 resume MA96 at 130236 (Snappy fragment and predictor family) on the latest explicitly closed source.
+- MA94 EFFECTIVE 18affd451f605d1ab8d1f497dad0fc709e5f3391. Publication exclusively audit/dot.

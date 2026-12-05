@@ -1,0 +1,186 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -126605,7 +126605,7 @@
+ 	cs := &d.cols[ci]
+ 	col := &d.rec.Cols[ci]
+ 	if cs.v == nil {
+-		cs.v = repPQnewCursor(d.get, &col.V, cs.spec.valueParser(), &d.stats)
++		cs.v = repPQnewValueCursor(d.get, &col.V, cs.spec, &d.stats)
+ 		cs.vnext = 0
+ 		if vpos != 0 {
+ 			cs.vnext = ^uint64(0)
+@@ -126638,6 +126638,34 @@
+ // Port source: zeros3-z3/parquetz3/decode.go
+ func (d *repPQdecoder) readValues(cs *repPQcolState, k int) (repPQrecs, error) {
+ 	r := repPQnewRecs(cs.spec)
++	if w := r.fixed; w > 0 && cs.spec.Phys != repPQTBoolean && k <= math.MaxInt/w && int64(k) <= d.lim.MaxPage/int64(w) {
++		for r.n < k {
++			c := cs.v
++			if take := min(k-r.n, (len(c.grp)-c.gp)/w); take > 0 {
++				if r.buf == nil {
++					r.buf = make([]byte, 0, min(k*w, 256<<10))
++				}
++				end := c.gp + take*w
++				r.buf = append(r.buf, c.grp[c.gp:end]...)
++				r.n += take
++				c.gp = end
++				continue
++			}
++			rec, _, err := c.next()
++			if errors.Is(err, io.EOF) {
++				return r, repPQrecipeErr("the value stream ends before the page does")
++			}
++			if err != nil {
++				return r, err
++			}
++			if r.buf == nil {
++				r.buf = make([]byte, 0, min(k*w, 256<<10))
++			}
++			r.add(rec)
++		}
++		cs.vnext += uint64(k)
++		return r, nil
++	}
+ 	for i := 0; i < k; i++ {
+ 		rec, _, err := cs.v.next()
+ 		if errors.Is(err, io.EOF) {
+@@ -126686,7 +126714,7 @@
+ 		vals = r
+ 	} else {
+ 		// the dictionary is the first N distinct values of the chunk's value stream
+-		cur := repPQnewCursor(d.get, &d.rec.Cols[s.Col].V, cs.spec.valueParser(), &d.stats)
++		cur := repPQnewValueCursor(d.get, &d.rec.Cols[s.Col].V, cs.spec, &d.stats)
+ 		if _, err := cur.seek(s.VPos); err != nil {
+ 			return nil, err
+ 		}
+@@ -129976,12 +130004,19 @@
+ 	if len(s.ents) == 0 {
+ 		return nil
+ 	}
+-	b := binary.AppendUvarint(nil, uint64(len(s.ents)))
++	n := uint64(len(s.ents))
++	capacity := repPQuvLen(n) + 32*len(s.ents)
+ 	var total uint64
+-	for _, e := range s.ents {
++	for i := range s.ents {
++		e := &s.ents[i]
++		capacity += repPQuvLen(e.items)
++		total += e.items
++	}
++	b := binary.AppendUvarint(make([]byte, 0, capacity), n)
++	for i := range s.ents {
++		e := &s.ents[i]
+ 		b = append(b, e.id[:]...)
+ 		b = binary.AppendUvarint(b, e.items)
+-		total += e.items
+ 	}
+ 	id := repPQID(sha256.Sum256(b))
+ 	if err := s.emit("node", id, b); err != nil {
+@@ -130003,31 +130038,44 @@
+ // Port source: zeros3-z3/parquetz3/stream.go
+ // parseNode decodes a node component into its entries.
+ func repPQparseNode(b []byte, maxEnt int) ([]repPQentry, error) {
++	ents, _, err := repPQparseNodeItems(b, maxEnt, false)
++	return ents, err
++}
++
++// repPQparseNodeItems sums authenticated entry counts once for cursor positioning.
++func repPQparseNodeItems(b []byte, maxEnt int, sumItems bool) ([]repPQentry, uint64, error) {
+ 	n, k := repPQreadUv(b)
+-	if k <= 0 || n > uint64(maxEnt) || n > uint64(len(b)) {
+-		return nil, repPQrecipeErr("node entry count")
++	if k <= 0 || n > uint64(maxEnt) || n > uint64(len(b)-k)/33 {
++		return nil, 0, repPQrecipeErr("node entry count")
+ 	}
+ 	pos := k
+-	out := make([]repPQentry, 0, n)
++	out := make([]repPQentry, n)
++	var total uint64
+ 	for i := uint64(0); i < n; i++ {
+ 		if len(b)-pos < 33 {
+-			return nil, repPQrecipeErr("node entry %d is cut short", i)
++			return nil, 0, repPQrecipeErr("node entry %d is cut short", i)
+ 		}
+ 		var e repPQentry
+ 		copy(e.id[:], b[pos:])
+ 		pos += 32
+ 		it, k := repPQreadUv(b[pos:])
+ 		if k <= 0 {
+-			return nil, repPQrecipeErr("node entry %d item count", i)
++			return nil, 0, repPQrecipeErr("node entry %d item count", i)
+ 		}
+ 		pos += k
+ 		e.items = it
+-		out = append(out, e)
++		if sumItems {
++			if it > math.MaxUint64-total {
++				return nil, 0, repPQrecipeErr("node item total")
++			}
++			total += it
++		}
++		out[i] = e
+ 	}
+ 	if pos != len(b) {
+-		return nil, repPQrecipeErr("%d bytes after the node entries", len(b)-pos)
++		return nil, 0, repPQrecipeErr("%d bytes after the node entries", len(b)-pos)
+ 	}
+-	return out, nil
++	return out, total, nil
+ }
+ 
+ // Port source: zeros3-z3/parquetz3/stream.go
+@@ -130084,6 +130132,7 @@
+ 	ref   *repPQstreamRef
+ 	parse repPQparseRec
+ 	stats *repPQRangeStats
++	fixed int // >0 only when the value parser accepts exactly fixed bytes
+ 	ni    int // current node
+ 	ents  []repPQentry
+ 	ei    int // current group of the node
+@@ -130098,6 +130147,12 @@
+ 	return &repPQcursor{get: get, ref: ref, parse: parse, stats: st}
+ }
+ 
++func repPQnewValueCursor(get repPQGetter, ref *repPQstreamRef, spec repPQcolSpec, st *repPQRangeStats) *repPQcursor {
++	c := repPQnewCursor(get, ref, spec.valueParser(), st)
++	c.fixed = spec.width()
++	return c
++}
++
+ // Port source: zeros3-z3/parquetz3/stream.go
+ func (c *repPQcursor) fetch(id repPQID) ([]byte, error) {
+ 	b, err := c.get(id)
+@@ -130120,14 +130175,10 @@
+ 	if c.stats != nil {
+ 		c.stats.Nodes++
+ 	}
+-	ents, err := repPQparseNode(b, repPQnodeMax*4)
++	ents, sum, err := repPQparseNodeItems(b, repPQnodeMax*4, true)
+ 	if err != nil {
+ 		return err
+ 	}
+-	var sum uint64
+-	for _, e := range ents {
+-		sum += e.items
+-	}
+ 	if sum != c.ref.nodes[n].items {
+ 		return repPQrecipeErr("node %d holds %d items, the recipe says %d", n, sum, c.ref.nodes[n].items)
+ 	}
+@@ -130210,6 +130261,17 @@
+ 			if err := c.loadGroup(i); err != nil {
+ 				return 0, err
+ 			}
++			// A fixed-width parser accepts a record after checking precisely
++			// its bounds. If the destination is physically present, none of
++			// the preceding fixed records can be short. Keep the ordered
++			// fallback for partial groups and stateful record parsers.
++			if w := c.fixed; w > 0 && item >= base {
++				skip := item - base
++				if skip < uint64(len(c.grp)/w) {
++					c.gp = int(skip) * w
++					return 0, nil
++				}
++			}
+ 			for c.gp < len(c.grp) {
+ 				n, it, ok := c.parse(c.grp[c.gp:])
+ 				if !ok || n <= 0 {

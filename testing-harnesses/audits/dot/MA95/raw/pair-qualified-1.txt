@@ -1,0 +1,71 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA95Cursor/w1/g64/read1         	    8854	      4315 ns/op	   0.23 MB/s	   10248 B/op	       2 allocs/op
+BenchmarkMA95Cursor/w1/g64/read128       	    9745	      5288 ns/op	  24.21 MB/s	   10537 B/op	       6 allocs/op
+BenchmarkMA95Cursor/w1/g64/read4096      	     996	     44367 ns/op	  92.32 MB/s	   25038 B/op	      13 allocs/op
+BenchmarkMA95Cursor/w1/g1024/read1       	   18860	      2683 ns/op	   0.37 MB/s	    5384 B/op	       2 allocs/op
+BenchmarkMA95Cursor/w1/g1024/read128     	    9146	      5508 ns/op	  23.24 MB/s	    5624 B/op	       6 allocs/op
+BenchmarkMA95Cursor/w1/g1024/read4096    	     862	     46533 ns/op	  88.02 MB/s	   17912 B/op	      13 allocs/op
+BenchmarkMA95Cursor/w1/g4096/read1       	   64408	      1127 ns/op	   0.89 MB/s	    1416 B/op	       2 allocs/op
+BenchmarkMA95Cursor/w1/g4096/read128     	   21672	      2722 ns/op	  47.03 MB/s	    1656 B/op	       6 allocs/op
+BenchmarkMA95Cursor/w1/g4096/read4096    	     646	     67085 ns/op	  61.06 MB/s	   13944 B/op	      13 allocs/op
+BenchmarkMA95Cursor/w4/g64/read1         	   21049	      1705 ns/op	   2.35 MB/s	    3075 B/op	       2 allocs/op
+BenchmarkMA95Cursor/w4/g64/read128       	   26944	      1566 ns/op	 326.97 MB/s	    3668 B/op	       2 allocs/op
+BenchmarkMA95Cursor/w4/g64/read4096      	    7327	      7867 ns/op	2082.63 MB/s	   22243 B/op	       3 allocs/op
+BenchmarkMA95Cursor/w4/g1024/read1       	  102440	       407.0 ns/op	   9.83 MB/s	     644 B/op	       2 allocs/op
+BenchmarkMA95Cursor/w4/g1024/read128     	   89223	       634.2 ns/op	 807.38 MB/s	    1155 B/op	       2 allocs/op
+BenchmarkMA95Cursor/w4/g1024/read4096    	   15192	      2784 ns/op	5884.59 MB/s	   17164 B/op	       2 allocs/op
+BenchmarkMA95Cursor/w4/g4096/read1       	   61340	       655.9 ns/op	   6.10 MB/s	    1412 B/op	       2 allocs/op
+BenchmarkMA95Cursor/w4/g4096/read128     	   57597	       761.8 ns/op	 672.05 MB/s	    1920 B/op	       2 allocs/op
+BenchmarkMA95Cursor/w4/g4096/read4096    	   14126	      2951 ns/op	5551.87 MB/s	   17792 B/op	       2 allocs/op
+BenchmarkMA95Cursor/w8/g64/read1         	   15837	      2495 ns/op	   3.21 MB/s	    5648 B/op	       2 allocs/op
+BenchmarkMA95Cursor/w8/g64/read128       	   15781	      2761 ns/op	 370.83 MB/s	    6883 B/op	       2 allocs/op
+BenchmarkMA95Cursor/w8/g64/read4096      	    3600	     11890 ns/op	2755.94 MB/s	   41255 B/op	       2 allocs/op
+BenchmarkMA95Cursor/w8/g1024/read1       	   38678	      1090 ns/op	   7.34 MB/s	    2207 B/op	       2 allocs/op
+BenchmarkMA95Cursor/w8/g1024/read128     	   31533	      1273 ns/op	 804.27 MB/s	    3223 B/op	       2 allocs/op
+BenchmarkMA95Cursor/w8/g1024/read4096    	    7233	      5061 ns/op	6474.69 MB/s	   35130 B/op	       2 allocs/op
+BenchmarkMA95Cursor/w8/g4096/read1       	   54900	       770.6 ns/op	  10.38 MB/s	    1416 B/op	       2 allocs/op
+BenchmarkMA95Cursor/w8/g4096/read128     	   34914	      1185 ns/op	 864.28 MB/s	    2432 B/op	       2 allocs/op
+BenchmarkMA95Cursor/w8/g4096/read4096    	    6034	      6396 ns/op	5123.43 MB/s	   34176 B/op	       2 allocs/op
+BenchmarkMA95Cursor/w13/g64/read1        	   15458	      2685 ns/op	   4.84 MB/s	    3999 B/op	       2 allocs/op
+BenchmarkMA95Cursor/w13/g64/read128      	   14733	      2617 ns/op	 635.85 MB/s	    5787 B/op	       2 allocs/op
+BenchmarkMA95Cursor/w13/g64/read4096     	    3385	     12838 ns/op	4147.68 MB/s	   64024 B/op	       3 allocs/op
+BenchmarkMA95Cursor/w13/g1024/read1      	   23768	      1764 ns/op	   7.37 MB/s	    4246 B/op	       2 allocs/op
+BenchmarkMA95Cursor/w13/g1024/read128    	   22188	      1883 ns/op	 883.85 MB/s	    6058 B/op	       2 allocs/op
+BenchmarkMA95Cursor/w13/g1024/read4096   	    5772	      7504 ns/op	7095.62 MB/s	   61775 B/op	       2 allocs/op
+BenchmarkMA95Cursor/w13/g4096/read1      	   79435	       478.2 ns/op	  27.18 MB/s	     884 B/op	       2 allocs/op
+BenchmarkMA95Cursor/w13/g4096/read128    	   21450	      1775 ns/op	 937.51 MB/s	    2640 B/op	       2 allocs/op
+BenchmarkMA95Cursor/w13/g4096/read4096   	    4269	      8713 ns/op	6111.40 MB/s	   58240 B/op	       2 allocs/op
+BenchmarkMA95Cursor/w31/g64/read1        	   14348	      2791 ns/op	  11.11 MB/s	    3937 B/op	       2 allocs/op
+BenchmarkMA95Cursor/w31/g64/read128      	   12405	      3211 ns/op	1235.80 MB/s	    8176 B/op	       2 allocs/op
+BenchmarkMA95Cursor/w31/g64/read4096     	    2223	     18892 ns/op	6721.18 MB/s	  137648 B/op	       3 allocs/op
+BenchmarkMA95Cursor/w31/g1024/read1      	   19338	      2247 ns/op	  13.79 MB/s	    5408 B/op	       2 allocs/op
+BenchmarkMA95Cursor/w31/g1024/read128    	   14636	      2869 ns/op	1382.89 MB/s	    9472 B/op	       2 allocs/op
+BenchmarkMA95Cursor/w31/g1024/read4096   	    2589	     13840 ns/op	9174.29 MB/s	  136448 B/op	       2 allocs/op
+BenchmarkMA95Cursor/w31/g4096/read1      	   79532	       540.3 ns/op	  57.38 MB/s	    1028 B/op	       2 allocs/op
+BenchmarkMA95Cursor/w31/g4096/read128    	   35463	      1058 ns/op	3748.97 MB/s	    5080 B/op	       2 allocs/op
+BenchmarkMA95Cursor/w31/g4096/read4096   	    3255	     11432 ns/op	11106.89 MB/s	  132100 B/op	       2 allocs/op
+BenchmarkMA95Native/base-NONE.parquet/later-double-4k         	     598	     82597 ns/op	  253624 B/op	      20 allocs/op
+BenchmarkMA95Native/base-NONE.parquet/whole                   	       3	  12326762 ns/op	 642.13 MB/s	47616544 B/op	    3668 allocs/op
+BenchmarkMA95Native/base-NONE.parquet/ingest                  	       1	  50275958 ns/op	 157.44 MB/s	40938392 B/op	   18462 allocs/op
+BenchmarkMA95Native/base-SNAPPY.parquet/later-double-4k       	     174	    248958 ns/op	  368312 B/op	      24 allocs/op
+BenchmarkMA95Native/base-SNAPPY.parquet/whole                 	       2	  31432107 ns/op	  72.42 MB/s	60577280 B/op	    4350 allocs/op
+BenchmarkMA95Native/base-SNAPPY.parquet/ingest                	       1	 144395692 ns/op	  15.76 MB/s	155675352 B/op	   23198 allocs/op
+BenchmarkMA95Node/n1/encode                                   	  331952	       127.0 ns/op	      48 B/op	       1 allocs/op
+BenchmarkMA95Node/n1/parse                                    	 1000000	        39.12 ns/op	      48 B/op	       1 allocs/op
+BenchmarkMA95Node/n8/encode                                   	  122762	       373.9 ns/op	     288 B/op	       1 allocs/op
+BenchmarkMA95Node/n8/parse                                    	  352941	       140.2 ns/op	     320 B/op	       1 allocs/op
+BenchmarkMA95Node/n32/encode                                  	   40315	      1108 ns/op	    1152 B/op	       1 allocs/op
+BenchmarkMA95Node/n32/parse                                   	   66322	       530.7 ns/op	    1280 B/op	       1 allocs/op
+BenchmarkMA95Node/n64/encode                                  	   21189	      2008 ns/op	    2304 B/op	       1 allocs/op
+BenchmarkMA95Node/n64/parse                                   	   40393	      1022 ns/op	    2688 B/op	       1 allocs/op
+BenchmarkMA95Node/n128/encode                                 	   10000	      3864 ns/op	    4864 B/op	       1 allocs/op
+BenchmarkMA95Node/n128/parse                                  	   21337	      1944 ns/op	    5376 B/op	       1 allocs/op
+BenchmarkMA95Node/n256/encode                                 	    5964	      9141 ns/op	    9472 B/op	       1 allocs/op
+BenchmarkMA95Node/n256/parse                                  	    9973	      4629 ns/op	   10240 B/op	       1 allocs/op
+BenchmarkMA95ProductionGeometry/base-NONE.parquet/range4k     	     692	     85866 ns/op	  250136 B/op	      17 allocs/op
+BenchmarkMA95ProductionGeometry/base-NONE.parquet/whole       	       4	   9310945 ns/op	46993980 B/op	    3479 allocs/op
+BenchmarkMA95ProductionGeometry/base-SNAPPY.parquet/range4k   	     199	    205167 ns/op	  364824 B/op	      21 allocs/op
+BenchmarkMA95ProductionGeometry/base-SNAPPY.parquet/whole     	       2	  25790694 ns/op	59954728 B/op	    4161 allocs/op
+PASS

@@ -1,0 +1,14 @@
+=== RUN   TestMA95SignedPairs
+    signed_pair_test.go:51: root base-SNAPPY.parquet id=139615a2c4ed9b7fc43ab77f9b6a7951fa67bffcfe9083170f940cb8248385e2 recipe=d8ef7ddd329006f5f7bbf16566bdf5a49581ce0be150310a3527a31d45b5f5b8 members=31
+    signed_pair_test.go:51: root edit-SNAPPY.parquet id=55f19451c2bc5c415d09fcae55d06d0c569f9643000d590656652754ceb3a5b8 recipe=b6d8060d56ac71400763d1c6fe883b6e231e877da145808aed88ce91b355a514 members=31
+    signed_pair_test.go:86: signed base-SNAPPY.parquet 0-2276360 hash=543b09fea9a00160e6c7ae53a09b5a08c7ac4544a7f4e17f5f0c7cdbcf73bc5a
+    signed_pair_test.go:86: signed base-SNAPPY.parquet 0-4096 hash=e2b563a95d26249428a158810e9f811b314d69a7f5c6a347cc532b1549cc6ff7
+    signed_pair_test.go:86: signed base-SNAPPY.parquet 1138180-1142276 hash=87173c406aea7cbdd467f57a4a55c937e1f91338eaaa1c94c289199f7b166df1
+    signed_pair_test.go:86: signed base-SNAPPY.parquet 2276328-2276360 hash=12ab78c836738bb66ff87e0e44fd00be155eb0a404a16d5b9ba4747ca028a093
+    signed_pair_test.go:86: signed edit-SNAPPY.parquet 0-2276364 hash=a5760e892e013f8dc580b6eb0d9fc776683a13b022926f99eecf89b633bd1bd0
+    signed_pair_test.go:86: signed edit-SNAPPY.parquet 0-4096 hash=e2b563a95d26249428a158810e9f811b314d69a7f5c6a347cc532b1549cc6ff7
+    signed_pair_test.go:86: signed edit-SNAPPY.parquet 1138182-1142278 hash=f06d3ed8ec40155005a8682a742031d2fd1a6d311843f7f4eba8ea583c3526fd
+    signed_pair_test.go:86: signed edit-SNAPPY.parquet 2276332-2276364 hash=12ab78c836738bb66ff87e0e44fd00be155eb0a404a16d5b9ba4747ca028a093
+--- PASS: TestMA95SignedPairs (0.67s)
+PASS
+ok  	command-line-arguments	0.677s

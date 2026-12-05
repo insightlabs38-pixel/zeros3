@@ -1,0 +1,23 @@
+=== RUN   TestMA95Policies
+    fanout_test.go:131: fanout NONE cut=0 policy=[4 16 64] leaves=8807 nodes=684 stored=5777465 node_B=422716 recipe_B=39228 edit_new_leaves=1 edit_new_nodes=1 edit_new_node_B=831 read_p50_B=73577 read_p95_B=76897 calls_p50=135
+    fanout_test.go:131: fanout NONE cut=0 policy=[4 32 128] leaves=8807 nodes=381 stored=5770417 node_B=426644 recipe_B=28252 edit_new_leaves=1 edit_new_nodes=1 edit_new_node_B=1628 read_p50_B=74472 read_p95_B=79010 calls_p50=132
+    fanout_test.go:131: fanout NONE cut=0 policy=[8 64 256] leaves=8807 nodes=205 stored=5776541 node_B=439162 recipe_B=21858 edit_new_leaves=1 edit_new_nodes=1 edit_new_node_B=2289 read_p50_B=77154 read_p95_B=83890 calls_p50=130
+    fanout_test.go:131: fanout NONE cut=0 policy=[16 128 512] leaves=8807 nodes=92 stored=5797731 node_B=464403 recipe_B=17807 edit_new_leaves=1 edit_new_nodes=1 edit_new_node_B=6400 read_p50_B=79639 read_p95_B=99643 calls_p50=129
+    fanout_test.go:131: fanout NONE cut=0 policy=[32 256 768] leaves=8807 nodes=49 stored=5821522 node_B=489701 recipe_B=16300 edit_new_leaves=1 edit_new_nodes=1 edit_new_node_B=7593 read_p50_B=82665 read_p95_B=99281 calls_p50=129
+    fanout_test.go:131: fanout NONE cut=1 policy=[4 16 64] leaves=8739 nodes=452 stored=7270604 node_B=296034 recipe_B=31166 edit_new_leaves=1 edit_new_nodes=1 edit_new_node_B=1519 read_p50_B=71727 read_p95_B=75642 calls_p50=41
+    fanout_test.go:131: fanout NONE cut=1 policy=[4 32 128] leaves=8739 nodes=261 stored=7264327 node_B=296837 recipe_B=24086 edit_new_leaves=1 edit_new_nodes=1 edit_new_node_B=3037 read_p50_B=73753 read_p95_B=76656 calls_p50=40
+    fanout_test.go:131: fanout NONE cut=1 policy=[8 64 256] leaves=8739 nodes=119 stored=7264663 node_B=302488 recipe_B=18771 edit_new_leaves=1 edit_new_nodes=1 edit_new_node_B=3037 read_p50_B=75734 read_p95_B=80447 calls_p50=40
+    fanout_test.go:131: fanout NONE cut=1 policy=[16 128 512] leaves=8739 nodes=68 stored=7318539 node_B=358179 recipe_B=16956 edit_new_leaves=1 edit_new_nodes=1 edit_new_node_B=11420 read_p50_B=81848 read_p95_B=87477 calls_p50=39
+    fanout_test.go:131: fanout NONE cut=1 policy=[32 256 768] leaves=8739 nodes=42 stored=7317601 node_B=358152 recipe_B=16045 edit_new_leaves=1 edit_new_nodes=1 edit_new_node_B=11420 read_p50_B=86930 read_p95_B=97207 calls_p50=39
+    fanout_test.go:131: fanout SNAPPY cut=0 policy=[4 16 64] leaves=8807 nodes=684 stored=5777435 node_B=422716 recipe_B=39198 edit_new_leaves=1 edit_new_nodes=1 edit_new_node_B=831 read_p50_B=73760 read_p95_B=145224 calls_p50=141
+    fanout_test.go:131: fanout SNAPPY cut=0 policy=[4 32 128] leaves=8807 nodes=381 stored=5770387 node_B=426644 recipe_B=28222 edit_new_leaves=1 edit_new_nodes=1 edit_new_node_B=1628 read_p50_B=74408 read_p95_B=147106 calls_p50=138
+    fanout_test.go:131: fanout SNAPPY cut=0 policy=[8 64 256] leaves=8807 nodes=205 stored=5776511 node_B=439162 recipe_B=21828 edit_new_leaves=1 edit_new_nodes=1 edit_new_node_B=2289 read_p50_B=77025 read_p95_B=150252 calls_p50=135
+    fanout_test.go:131: fanout SNAPPY cut=0 policy=[16 128 512] leaves=8807 nodes=92 stored=5797701 node_B=464403 recipe_B=17777 edit_new_leaves=1 edit_new_nodes=1 edit_new_node_B=6400 read_p50_B=80198 read_p95_B=159655 calls_p50=134
+    fanout_test.go:131: fanout SNAPPY cut=0 policy=[32 256 768] leaves=8807 nodes=49 stored=5821492 node_B=489701 recipe_B=16270 edit_new_leaves=1 edit_new_nodes=1 edit_new_node_B=7593 read_p50_B=86185 read_p95_B=163415 calls_p50=134
+    fanout_test.go:131: fanout SNAPPY cut=1 policy=[4 16 64] leaves=8739 nodes=452 stored=7270574 node_B=296034 recipe_B=31136 edit_new_leaves=1 edit_new_nodes=1 edit_new_node_B=1519 read_p50_B=75138 read_p95_B=141583 calls_p50=146
+    fanout_test.go:131: fanout SNAPPY cut=1 policy=[4 32 128] leaves=8739 nodes=261 stored=7264297 node_B=296837 recipe_B=24056 edit_new_leaves=1 edit_new_nodes=1 edit_new_node_B=3037 read_p50_B=76059 read_p95_B=142790 calls_p50=144
+    fanout_test.go:131: fanout SNAPPY cut=1 policy=[8 64 256] leaves=8739 nodes=119 stored=7264633 node_B=302488 recipe_B=18741 edit_new_leaves=1 edit_new_nodes=1 edit_new_node_B=3037 read_p50_B=79355 read_p95_B=146695 calls_p50=141
+    fanout_test.go:131: fanout SNAPPY cut=1 policy=[16 128 512] leaves=8739 nodes=68 stored=7318509 node_B=358179 recipe_B=16926 edit_new_leaves=1 edit_new_nodes=1 edit_new_node_B=11420 read_p50_B=85261 read_p95_B=151789 calls_p50=141
+    fanout_test.go:131: fanout SNAPPY cut=1 policy=[32 256 768] leaves=8739 nodes=42 stored=7317571 node_B=358152 recipe_B=16015 edit_new_leaves=1 edit_new_nodes=1 edit_new_node_B=11420 read_p50_B=91100 read_p95_B=163639 calls_p50=140
+--- PASS: TestMA95Policies (6.98s)
+PASS

@@ -1,0 +1,21 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -129911,6 +129911,9 @@
+ 	items uint64
+ }
+ 
++// ma95LabFanout is assigned only by the serial research harness, never deployed.
++var ma95LabFanout = [3]int{repPQnodeMin, repPQnodeAvg, repPQnodeMax}
++
+ // Port source: zeros3-z3/parquetz3/stream.go
+ // streamWriter builds one record stream: leaf groups, nodes over them, and the list of
+ // nodes the recipe references.
+@@ -129965,7 +129968,7 @@
+ 	s.GroupBytes += int64(len(s.buf))
+ 	s.ents = append(s.ents, repPQentry{id, s.items})
+ 	s.buf, s.items = s.buf[:0], 0
+-	if len(s.ents) >= repPQnodeMax || len(s.ents) >= repPQnodeMin && id[0]&(repPQnodeAvg-1) == 0 {
++	if len(s.ents) >= ma95LabFanout[2] || len(s.ents) >= ma95LabFanout[0] && id[0]&byte(ma95LabFanout[1]-1) == 0 {
+ 		return s.closeNode()
+ 	}
+ 	return nil

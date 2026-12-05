@@ -1,0 +1,10 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA95Native/base-NONE.parquet/later-double-4k         	     573	     97208 ns/op	  253624 B/op	      20 allocs/op
+BenchmarkMA95Native/base-NONE.parquet/whole                   	       3	  15411527 ns/op	 513.60 MB/s	47616544 B/op	    3668 allocs/op
+BenchmarkMA95Native/base-NONE.parquet/ingest                  	       1	  47758198 ns/op	 165.74 MB/s	42337160 B/op	   20131 allocs/op
+BenchmarkMA95Native/base-SNAPPY.parquet/later-double-4k       	     178	    267932 ns/op	  368312 B/op	      24 allocs/op
+BenchmarkMA95Native/base-SNAPPY.parquet/whole                 	       2	  44872968 ns/op	  50.73 MB/s	60577280 B/op	    4350 allocs/op
+BenchmarkMA95Native/base-SNAPPY.parquet/ingest                	       1	 131785738 ns/op	  17.27 MB/s	157074072 B/op	   24867 allocs/op
+PASS
