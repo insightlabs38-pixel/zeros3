@@ -1,0 +1,50 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -82294,13 +82294,14 @@
+ }
+ 
+ func (s *Store) newAuthReachCtx(res *reachabilityResult) *authReachCtx {
+-	a := &authReachCtx{s: s, res: res, files: map[[32]byte]bool{}, recs: map[[32]byte]*authRecord{}, visited: map[[32]byte]bool{}, faulty: map[[32]byte]bool{}, live: map[[32]byte]bool{}, depth: map[[32]byte]int{}}
++	a := &authReachCtx{s: s, res: res}
+ 	if s.authMay() {
+ 		res.authPresent = true
+ 		list, err := s.authFiles()
+ 		if err != nil {
+ 			res.addIssue("invalid", "bodies", err.Error())
+ 		}
++		a.files = make(map[[32]byte]bool, len(list))
+ 		for _, f := range list {
+ 			a.files[f] = true
+ 		}
+@@ -82320,6 +82321,9 @@
+ 	}
+ 	r, err := a.s.authLoad(sha)
+ 	if err == nil {
++		if a.recs == nil {
++			a.recs = make(map[[32]byte]*authRecord)
++		}
+ 		a.recs[sha] = r
+ 	}
+ 	return r, err
+@@ -82331,6 +82335,9 @@
+ 		kind = "missing"
+ 	}
+ 	a.res.addIssue(kind, fmt.Sprintf("authority %x", sha[:6]), err.Error())
++	if a.faulty == nil {
++		a.faulty = make(map[[32]byte]bool)
++	}
+ 	a.faulty[sha] = true
+ }
+ 
+@@ -82404,6 +82411,11 @@
+ 		a.fault(sha, err)
+ 		return 0, err
+ 	}
++	if a.visited == nil {
++		a.visited = make(map[[32]byte]bool)
++		a.live = make(map[[32]byte]bool)
++		a.depth = make(map[[32]byte]int)
++	}
+ 	a.visited[sha] = true
+ 	a.live[sha] = true
+ 	a.depth[sha] = int(rec.Depth)

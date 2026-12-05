@@ -1,0 +1,49 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -82285,7 +82285,7 @@
+ type authReachCtx struct {
+ 	s       *Store
+ 	res     *reachabilityResult
+-	files   map[[32]byte]bool // body records present, listed once per scan
++	files   [][32]byte // body records present, listed once per scan
+ 	recs    map[[32]byte]*authRecord
+ 	visited map[[32]byte]bool
+ 	faulty  map[[32]byte]bool
+@@ -82294,16 +82294,15 @@
+ }
+ 
+ func (s *Store) newAuthReachCtx(res *reachabilityResult) *authReachCtx {
+-	a := &authReachCtx{s: s, res: res, files: map[[32]byte]bool{}, recs: map[[32]byte]*authRecord{}, visited: map[[32]byte]bool{}, faulty: map[[32]byte]bool{}, live: map[[32]byte]bool{}, depth: map[[32]byte]int{}}
++	a := &authReachCtx{s: s, res: res, recs: map[[32]byte]*authRecord{}, visited: map[[32]byte]bool{}, faulty: map[[32]byte]bool{}, live: map[[32]byte]bool{}, depth: map[[32]byte]int{}}
+ 	if s.authMay() {
+ 		res.authPresent = true
+ 		list, err := s.authFiles()
+ 		if err != nil {
+ 			res.addIssue("invalid", "bodies", err.Error())
+ 		}
+-		for _, f := range list {
+-			a.files[f] = true
+-		}
++		// authFiles already returns sorted digests; preserve that order.
++		a.files = slices.Compact(list)
+ 		// A damaged region of an unsealed group hides whatever frames it held:
+ 		// a live record there is simply absent from the listing.
+ 		for _, d := range s.agDamagedRegions() {
+@@ -82433,7 +82432,7 @@
+ 	if err != nil {
+ 		return false
+ 	}
+-	if !a.files[sha] {
++	if _, ok := slices.BinarySearchFunc(a.files, sha, func(a, b [32]byte) int { return bytes.Compare(a[:], b[:]) }); !ok {
+ 		return false
+ 	}
+ 	rec, err := a.load(sha)
+@@ -82459,7 +82458,7 @@
+ 
+ // finish records body files no live manifest or dependent reaches.
+ func (a *authReachCtx) finish() {
+-	files := slices.SortedFunc(maps.Keys(a.files), func(x, y [32]byte) int { return bytes.Compare(x[:], y[:]) })
++	files := a.files
+ 	a.res.AuthFiles = len(files)
+ 	a.res.AuthFaults = len(a.faulty)
+ 	for _, f := range files {

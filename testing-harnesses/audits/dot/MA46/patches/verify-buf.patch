@@ -1,0 +1,22 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -82475,6 +82475,8 @@
+ // verifyBodiesDeep reconstructs every live body through the production
+ // resolver (no cache) and compares length and SHA-256.
+ func (s *Store) verifyBodiesDeep(rr reachabilityResult, res *VerifyResult) {
++	// The proof loop is sequential; readers never own its destination buffer.
++	var buf []byte
+ 	for _, hx := range rr.AuthLive {
+ 		sha, _ := decodeHexSHA256(hx)
+ 		ctx := s.newAuthScanCtx()
+@@ -82482,7 +82484,9 @@
+ 		if err == nil {
+ 			h := sha256.New()
+ 			var n int64
+-			buf := make([]byte, authReadPiece)
++			if buf == nil {
++				buf = make([]byte, authReadPiece)
++			}
+ 			for off := int64(0); off < body.Size() && err == nil; {
+ 				k := int(min(int64(len(buf)), body.Size()-off))
+ 				var rk int

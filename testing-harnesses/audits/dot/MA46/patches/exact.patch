@@ -1,0 +1,14 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -82366,8 +82366,9 @@
+ 	var own []chunkRef
+ 	switch rec.Form {
+ 	case authFormPin, authFormDelta:
+-		for _, p := range rec.Pieces {
+-			own = append(own, chunkRef{SHA256: hex.EncodeToString(p.SHA[:]), Length: p.Len})
++		own = make([]chunkRef, len(rec.Pieces))
++		for i, p := range rec.Pieces {
++			own[i] = chunkRef{SHA256: hex.EncodeToString(p.SHA[:]), Length: p.Len}
+ 		}
+ 	case authFormRep:
+ 		cl, cerr := a.s.repClosureOf(rec.Root)

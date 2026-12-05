@@ -1,0 +1,43 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -82289,12 +82289,10 @@
+ 	recs    map[[32]byte]*authRecord
+ 	visited map[[32]byte]bool
+ 	faulty  map[[32]byte]bool
+-	live    map[[32]byte]bool
+-	depth   map[[32]byte]int
+ }
+ 
+ func (s *Store) newAuthReachCtx(res *reachabilityResult) *authReachCtx {
+-	a := &authReachCtx{s: s, res: res, files: map[[32]byte]bool{}, recs: map[[32]byte]*authRecord{}, visited: map[[32]byte]bool{}, faulty: map[[32]byte]bool{}, live: map[[32]byte]bool{}, depth: map[[32]byte]int{}}
++	a := &authReachCtx{s: s, res: res, files: map[[32]byte]bool{}, recs: map[[32]byte]*authRecord{}, visited: map[[32]byte]bool{}, faulty: map[[32]byte]bool{}}
+ 	if s.authMay() {
+ 		res.authPresent = true
+ 		list, err := s.authFiles()
+@@ -82341,7 +82339,7 @@
+ 		return 0, fmt.Errorf("%w: %x", errAuthCorrupt, sha[:6])
+ 	}
+ 	if a.visited[sha] {
+-		return a.depth[sha], nil
++		return int(a.recs[sha].Depth), nil
+ 	}
+ 	if path[sha] {
+ 		err := fmt.Errorf("%w: dependency cycle at %x", errAuthCorrupt, sha[:6])
+@@ -82405,8 +82403,6 @@
+ 		return 0, err
+ 	}
+ 	a.visited[sha] = true
+-	a.live[sha] = true
+-	a.depth[sha] = int(rec.Depth)
+ 	a.recs[sha] = &authRecord{SHA: rec.SHA, Size: rec.Size, Depth: rec.Depth, Form: rec.Form} // later lookups need only the summary
+ 	if len(own) > 0 {
+ 		want(own)
+@@ -82464,7 +82460,7 @@
+ 	a.res.AuthFaults = len(a.faulty)
+ 	for _, f := range files {
+ 		switch {
+-		case a.live[f]:
++		case a.visited[f]:
+ 			a.res.AuthLive = append(a.res.AuthLive, hex.EncodeToString(f[:]))
+ 		case !a.faulty[f]:
+ 			a.res.AuthOrphans = append(a.res.AuthOrphans, hex.EncodeToString(f[:]))

@@ -1,0 +1,9 @@
+=== RUN   TestMA46NativeReachability
+=== RUN   TestMA46NativeReachability/grouped=false
+    native_reach_test.go:89: MA46NATIVE grouped=false manifests=41 pins=37 observer_calls=37 observed_refs=211 table=545048c502d713c369058b13f167f5aeaa5d8714f440dfd99abd19aa2f1dceba observer_sha=9356adc02b1a256c6df1b09efe4d905f09e6284756d8c7b8371cdf8cd31b2175
+=== RUN   TestMA46NativeReachability/grouped=true
+    native_reach_test.go:89: MA46NATIVE grouped=true manifests=41 pins=37 observer_calls=37 observed_refs=211 table=545048c502d713c369058b13f167f5aeaa5d8714f440dfd99abd19aa2f1dceba observer_sha=9356adc02b1a256c6df1b09efe4d905f09e6284756d8c7b8371cdf8cd31b2175
+--- PASS: TestMA46NativeReachability (0.52s)
+    --- PASS: TestMA46NativeReachability/grouped=false (0.29s)
+    --- PASS: TestMA46NativeReachability/grouped=true (0.22s)
+PASS

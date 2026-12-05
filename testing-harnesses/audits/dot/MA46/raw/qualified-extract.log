@@ -1,0 +1,29 @@
+    native_reach_test.go:89: MA46NATIVE grouped=false manifests=41 pins=37 observer_calls=37 observed_refs=211 table=545048c502d713c369058b13f167f5aeaa5d8714f440dfd99abd19aa2f1dceba observer_sha=9356adc02b1a256c6df1b09efe4d905f09e6284756d8c7b8371cdf8cd31b2175
+    native_reach_test.go:89: MA46NATIVE grouped=true manifests=41 pins=37 observer_calls=37 observed_refs=211 table=545048c502d713c369058b13f167f5aeaa5d8714f440dfd99abd19aa2f1dceba observer_sha=9356adc02b1a256c6df1b09efe4d905f09e6284756d8c7b8371cdf8cd31b2175
+--- PASS: TestMA46NativeReachability (0.70s)
+    reach_test.go:151: MA46REACH roots=2 n=1 refs=16 observed=false wire=019189fee9ca9b33fa13b580c451332f6f81b4663fe3e9714ad963a346a1ff4a
+    reach_test.go:151: MA46REACH roots=2 n=1 refs=16 observed=true wire=019189fee9ca9b33fa13b580c451332f6f81b4663fe3e9714ad963a346a1ff4a
+    reach_test.go:151: MA46REACH roots=6 n=5 refs=84 observed=false wire=31ea1bd7618c6fb0cfdba6bb4891625f71d52f97958f995217fbb24688e6774f
+    reach_test.go:151: MA46REACH roots=6 n=5 refs=84 observed=true wire=31ea1bd7618c6fb0cfdba6bb4891625f71d52f97958f995217fbb24688e6774f
+    reach_test.go:151: MA46REACH roots=34 n=29 refs=492 observed=false wire=7a4b98ec49cc859cb632a8826b1da1a9942543512d9116b27bb73576d343c92d
+    reach_test.go:151: MA46REACH roots=34 n=29 refs=492 observed=true wire=7a4b98ec49cc859cb632a8826b1da1a9942543512d9116b27bb73576d343c92d
+    reach_test.go:151: MA46REACH roots=391 n=342 refs=5814 observed=false wire=57b8a7c2b2fe8a2f187f517ad2bb5803919c1f8eaf436c42d53529ddf90311a5
+    reach_test.go:151: MA46REACH roots=391 n=342 refs=5814 observed=true wire=57b8a7c2b2fe8a2f187f517ad2bb5803919c1f8eaf436c42d53529ddf90311a5
+--- PASS: TestMA46ReachExact (0.00s)
+--- PASS: TestMA46ReachFallback (0.00s)
+--- PASS: TestMA46ReachLengths (0.00s)
+    verify_buf_test.go:20: MA46VERIFY objects=21 repeat=2 table=3d4f26eb6c199f24796fc68b75ae9b29e8e3c5d4328f369d4fd0b132168a64a2
+--- PASS: TestMA46VerifyBufferNative (0.22s)
+--- PASS: TestAuthorityDeltaLifecycleAndReclaim (1.18s)
+--- PASS: TestAuthorityGCFailsClosedOnMissingBase (0.23s)
+--- PASS: TestAuthorityObjectRepairPreservesRecordUntilExactReplacement (0.03s)
+--- PASS: TestAuthorityRepFormAcrossStructuralKinds (2.23s)
+--- PASS: TestB9GroupedLifecycle (1.37s)
+--- PASS: TestB9MixedLegacyAndGrouped (0.86s)
+--- PASS: TestP3_ReachabilityMatchesReference_Healthy (0.71s)
+--- PASS: TestReachability_CoversAllThreeRootCategories (0.05s)
+PASS
+ok  	zeros3	7.270s
+ebf2a9bf079900dc644af31e3fe994a4980726acdcfc718819b7d2a8bc8e8cbe  zeros3.go
+7f3c0f44986302d167b55ac1fba03d6f9247bba1e5d7191ca2a085fe998f9104  ../tmp/ma46-qualified.test
+fbb74e496d56b2317ab20cbcd2f589f14bd85ae388007a4f0688e584e91f0429  ../tmp/ma46-engine

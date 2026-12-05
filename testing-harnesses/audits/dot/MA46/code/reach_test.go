@@ -191,3 +191,27 @@ func BenchmarkMA46Reach(b *testing.B) {
 		}
 	}
 }
+
+// Scan tables retain their established latest-length rule. The fixture is an
+// in-memory accounting test, not a damaged serialized record or a deletion.
+func TestMA46ReachLengths(t *testing.T) {
+	for _, observer := range []bool{false, true} {
+		g := ma46Fixture(5, 8)
+		k := ma46Digest('Q', 41)
+		g.recs[4].Pieces[0] = authPiece{SHA: k, Len: 123}
+		g.recs[4].Pieces[1] = authPiece{SHA: k, Len: 456}
+		a, _ := ma46Lab(g)
+		tbl := newDigestTable(64)
+		var exact []int64
+		ma46Visit(a, g, observer, func(sum [32]byte, n int64) {
+			tbl.put(sum, n)
+			if sum == k {
+				exact = append(exact, n)
+			}
+		}, func([]chunkRef) {})
+		i := tbl.find(k)
+		if len(exact) != 2 || exact[0] != 123 || exact[1] != 456 || i < 0 || tbl.lens[i] != 456 {
+			t.Fatalf("observer=%t lengths=%v index=%d", observer, exact, i)
+		}
+	}
+}

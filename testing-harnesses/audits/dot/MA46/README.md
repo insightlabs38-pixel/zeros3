@@ -1,0 +1,16 @@
+# MA46: Authority reachability without duplicate metadata work
+
+**Verdict: EFFECTIVE for scan and deep-proof allocations.** Qualified DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43, contiguous zeros3.go 82285–82954 plus the exact Stage 3 callback downstream. No on-disk format, deletion rule, observer identity/order, or admission-policy change.
+
+| Isolated mechanism | Measured result |
+|---|---|
+| Native binary sink, no observer | Existing [32]byte hashes go directly into the same exact digest table. 8,192 synthetic records: 96.12 →48.08 MB/op and 640,703 →50,881 allocations. The text observer stays on the old contract. |
+| Exact observer slice and compact graph state | Exact sizing alone 96.12 →90.02 MB/op; removing the duplicate live map and depth map alone gives 93.24 MB/op. With the binary sink, both leave 45.20 MB/op and 50,719 allocations without observer; with observer, 87.15 MB/op. No RSS claim. |
+| Native grouped shallow scan, 64 pins | 1,563,772 →1,474,473 B/scan, 2,726 →1,711 allocations (medians, binary/state route). Observer mode 1,563,746 →1,531,871 B and 2,730 →2,531 allocations. The sorted binary alternative was faster in this fixture, but kept separate because synthetic search timing and across-layout behavior do not justify a general speed claim. |
+| Sequential full-body proof, 32 pins | 20.38 →12.25 MB/op (−8,126,464 bytes, exactly 31 fewer 256 KiB buffers), 2,566 →2,535 allocations. All 21 separately checked live objects still verified twice with the same table receipt. Individual timing noise prevents a general latency claim. |
+| Independent controls | Empty lazy context 864→576 B/op but no benefit projected for populated scan. Sorted-file membership is exact and separately qualified in the native fixture; do not replace the hash route without workload evidence. Stack ancestry buys no allocations and mixed elapsed, so not recommended. |
+
+**Exactness:** 12,812 ordered binary and text-receipt events per synthetic variant. Real grouped and loose scratch scans each reached 41 manifests/37 pin records, observed 211 refs, and produced identical binary table and observer receipts in every test mode. Ordinary missing or wrong-size manifest fallback is preserved. Live and orphan files stay exactly sorted. Wall time was noisy, particularly at synthetic scale, so the conclusions are allocation-based.
+**Qualification:** 13 named exact native/reference/maintenance cases passed, including the latest-length rule for duplicate keys, grouped/legacy authority, the original healthy reachability reference, represented and delta bodies, repair and the fail-closed GC check. The composed patch passed targeted race and the single-file build. All saved patches reconstruct exact source from the pinned base; the composition text applied at the last checked active DF40 tip without editing that branch. Full root suite and production-scale storage were not run.
+
+See the [reviewed scope](SCOPE.md), [method](METHOD.md), [full reproduction](REPRODUCE.md), and [next literature question](NEXT.md). Individual unified diffs and reference composition are alternatives from the exact DF39 base. The active development branch was not modified; retarget and validate before integrating.

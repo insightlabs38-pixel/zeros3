@@ -196,3 +196,9 @@ Native window and ZN7 writers can call synchronous casBatch.Add on full chunks; 
 
 ### MA45-IDEA-02: Coalescing-aware authority prefetch
 The range executor currently prefetches each COPY before reading merged extents. Compare the exact stock planned/fetched spans, handling shared piece/cache hits, translated gaps and downstream verification before combining requests. This is separate from the rejected generic sort check and the measured piece offset index. No throughput or storage claim.
+
+### MA46-IDEA-01: Coalesce verified chunk-price work by digest
+The current two-generation chunk-price memo in contentPrice consults the map once and decodes/prices outside the lock on a miss. Independent workers can duplicate that work for the same full SHA. Instrument real optimizer sessions first; separate cold duplicates and steady-state hits. Any experiment must preserve individual fallback on a failed/missing CAS read and never memoize a fallback as verified content. No benchmark or performance claim yet.
+
+### MA46-IDEA-02: Carry exact lifetime evidence into lookup proofs, not across scan epochs
+Authority reachability can avoid lossless representation round trips in a single exact scan. Reusing closure state across manifest enumeration passes would need fully proved authority/journal fences and handling of retired/replaced records, not just a static hash table. Related to LR32, not an implementation recommendation. Compare bounds in a scratch reproducible fixture without deleting user data.

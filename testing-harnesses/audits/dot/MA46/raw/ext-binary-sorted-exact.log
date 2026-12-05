@@ -1,0 +1,15 @@
+=== RUN   TestMA46EmptyContext
+--- PASS: TestMA46EmptyContext (0.00s)
+=== RUN   TestMA46ReachExact
+    reach_test.go:154: MA46REACH roots=2 n=1 refs=16 observed=false wire=019189fee9ca9b33fa13b580c451332f6f81b4663fe3e9714ad963a346a1ff4a
+    reach_test.go:154: MA46REACH roots=2 n=1 refs=16 observed=true wire=019189fee9ca9b33fa13b580c451332f6f81b4663fe3e9714ad963a346a1ff4a
+    reach_test.go:154: MA46REACH roots=6 n=5 refs=84 observed=false wire=31ea1bd7618c6fb0cfdba6bb4891625f71d52f97958f995217fbb24688e6774f
+    reach_test.go:154: MA46REACH roots=6 n=5 refs=84 observed=true wire=31ea1bd7618c6fb0cfdba6bb4891625f71d52f97958f995217fbb24688e6774f
+    reach_test.go:154: MA46REACH roots=34 n=29 refs=492 observed=false wire=7a4b98ec49cc859cb632a8826b1da1a9942543512d9116b27bb73576d343c92d
+    reach_test.go:154: MA46REACH roots=34 n=29 refs=492 observed=true wire=7a4b98ec49cc859cb632a8826b1da1a9942543512d9116b27bb73576d343c92d
+    reach_test.go:154: MA46REACH roots=391 n=342 refs=5814 observed=false wire=57b8a7c2b2fe8a2f187f517ad2bb5803919c1f8eaf436c42d53529ddf90311a5
+    reach_test.go:154: MA46REACH roots=391 n=342 refs=5814 observed=true wire=57b8a7c2b2fe8a2f187f517ad2bb5803919c1f8eaf436c42d53529ddf90311a5
+--- PASS: TestMA46ReachExact (0.01s)
+=== RUN   TestMA46ReachFallback
+--- PASS: TestMA46ReachFallback (0.00s)
+PASS

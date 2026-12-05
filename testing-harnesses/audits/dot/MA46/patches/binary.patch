@@ -1,0 +1,100 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -29064,6 +29064,16 @@
+ 			obs(scope, bucket, key, refs)
+ 		}
+ 	}
++	// Without a root observer the digest table accepts authority's existing
++	// binary SHA directly. An observer still receives the exact ordered refs.
++	var wantAuthPieces func([]authPiece)
++	if obs == nil {
++		wantAuthPieces = func(pieces []authPiece) {
++			for _, p := range pieces {
++				tbl.put(p.SHA, p.Len)
++			}
++		}
++	}
+ 	mergeSteps := func(lo, hi int) {
+ 		for si := lo; si < hi; si++ {
+ 			st := &steps[si]
+@@ -29142,9 +29152,9 @@
+ 				res.ManifestSHA[st.uuid] = st.sha
+ 				// A manifest whose content has a valid authoritative body is rooted through
+ 				// that body; its CDC chunk list is then only a virtual index. Any doubt keeps the list.
+-				if !actx.observe(manifestV1{ObjectSHA256: v.objSHA, TotalLength: v.total}, func(chunks []chunkRef) {
++				if !actx.observePieces(manifestV1{ObjectSHA256: v.objSHA, TotalLength: v.total}, func(chunks []chunkRef) {
+ 					want(st.scope, st.bucket, st.key, nil, chunks, false)
+-				}) {
++				}, wantAuthPieces) {
+ 					want(st.scope, st.bucket, st.key, v, nil, true)
+ 				}
+ 				// The optional representation of a live manifest is part of the same root:
+@@ -82337,6 +82347,10 @@
+ // mark adds a body's own chunks to want and walks its bases. It returns the
+ // recorded depth; a fault anywhere in the closure marks the root faulty.
+ func (a *authReachCtx) mark(sha [32]byte, want func([]chunkRef), path map[[32]byte]bool, depth int) (int, error) {
++	return a.markPieces(sha, want, nil, path, depth)
++}
++
++func (a *authReachCtx) markPieces(sha [32]byte, want func([]chunkRef), wantPieces func([]authPiece), path map[[32]byte]bool, depth int) (int, error) {
+ 	if a.faulty[sha] {
+ 		return 0, fmt.Errorf("%w: %x", errAuthCorrupt, sha[:6])
+ 	}
+@@ -82364,10 +82378,15 @@
+ 	path[sha] = true
+ 	defer delete(path, sha)
+ 	var own []chunkRef
++	var ownPieces []authPiece
+ 	switch rec.Form {
+ 	case authFormPin, authFormDelta:
+-		for _, p := range rec.Pieces {
+-			own = append(own, chunkRef{SHA256: hex.EncodeToString(p.SHA[:]), Length: p.Len})
++		if wantPieces != nil {
++			ownPieces = rec.Pieces
++		} else {
++			for _, p := range rec.Pieces {
++				own = append(own, chunkRef{SHA256: hex.EncodeToString(p.SHA[:]), Length: p.Len})
++			}
+ 		}
+ 	case authFormRep:
+ 		cl, cerr := a.s.repClosureOf(rec.Root)
+@@ -82387,7 +82406,7 @@
+ 		return 0, err
+ 	}
+ 	for _, b := range rec.Bases {
+-		d, err := a.mark(b.SHA, want, path, depth+1)
++		d, err := a.markPieces(b.SHA, want, wantPieces, path, depth+1)
+ 		if err != nil {
+ 			a.fault(sha, fmt.Errorf("dependency %x: %w", b.SHA[:6], err))
+ 			return 0, err
+@@ -82408,7 +82427,9 @@
+ 	a.live[sha] = true
+ 	a.depth[sha] = int(rec.Depth)
+ 	a.recs[sha] = &authRecord{SHA: rec.SHA, Size: rec.Size, Depth: rec.Depth, Form: rec.Form} // later lookups need only the summary
+-	if len(own) > 0 {
++	if len(ownPieces) > 0 {
++		wantPieces(ownPieces)
++	} else if len(own) > 0 {
+ 		want(own)
+ 	}
+ 	switch rec.Form {
+@@ -82426,6 +82447,10 @@
+ // observe reports whether the manifest's content is served by an authoritative
+ // body; only a fully validated closure replaces the manifest's CDC chunk list.
+ func (a *authReachCtx) observe(man manifestV1, want func([]chunkRef)) (handled bool) {
++	return a.observePieces(man, want, nil)
++}
++
++func (a *authReachCtx) observePieces(man manifestV1, want func([]chunkRef), wantPieces func([]authPiece)) (handled bool) {
+ 	if !a.s.authMay() {
+ 		return false
+ 	}
+@@ -82448,7 +82473,7 @@
+ 		return false
+ 	}
+ 	a.res.AuthManifests++
+-	if _, err := a.mark(sha, want, map[[32]byte]bool{}, 1); err != nil {
++	if _, err := a.markPieces(sha, want, wantPieces, map[[32]byte]bool{}, 1); err != nil {
+ 		return false
+ 	}
+ 	if a.res.authRoots != nil {

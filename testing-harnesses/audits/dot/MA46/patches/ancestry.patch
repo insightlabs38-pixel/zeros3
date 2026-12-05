@@ -1,0 +1,64 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -82337,13 +82337,26 @@
+ // mark adds a body's own chunks to want and walks its bases. It returns the
+ // recorded depth; a fault anywhere in the closure marks the root faulty.
+ func (a *authReachCtx) mark(sha [32]byte, want func([]chunkRef), path map[[32]byte]bool, depth int) (int, error) {
++	return a.markPath(sha, want, path, nil, depth)
++}
++
++func (a *authReachCtx) markPath(sha [32]byte, want func([]chunkRef), path map[[32]byte]bool, stack *[authHardDepth + 1][32]byte, depth int) (int, error) {
+ 	if a.faulty[sha] {
+ 		return 0, fmt.Errorf("%w: %x", errAuthCorrupt, sha[:6])
+ 	}
+ 	if a.visited[sha] {
+ 		return a.depth[sha], nil
+ 	}
+-	if path[sha] {
++	cycle := path[sha]
++	if stack != nil {
++		for i := 0; i < min(len(stack), depth-1); i++ {
++			if stack[i] == sha {
++				cycle = true
++				break
++			}
++		}
++	}
++	if cycle {
+ 		err := fmt.Errorf("%w: dependency cycle at %x", errAuthCorrupt, sha[:6])
+ 		a.fault(sha, err)
+ 		return 0, err
+@@ -82361,8 +82374,12 @@
+ 		a.fault(sha, err)
+ 		return 0, err
+ 	}
+-	path[sha] = true
+-	defer delete(path, sha)
++	if stack != nil {
++		stack[depth-1] = sha
++	} else {
++		path[sha] = true
++		defer delete(path, sha)
++	}
+ 	var own []chunkRef
+ 	switch rec.Form {
+ 	case authFormPin, authFormDelta:
+@@ -82387,7 +82404,7 @@
+ 		return 0, err
+ 	}
+ 	for _, b := range rec.Bases {
+-		d, err := a.mark(b.SHA, want, path, depth+1)
++		d, err := a.markPath(b.SHA, want, path, stack, depth+1)
+ 		if err != nil {
+ 			a.fault(sha, fmt.Errorf("dependency %x: %w", b.SHA[:6], err))
+ 			return 0, err
+@@ -82448,7 +82465,8 @@
+ 		return false
+ 	}
+ 	a.res.AuthManifests++
+-	if _, err := a.mark(sha, want, map[[32]byte]bool{}, 1); err != nil {
++	var stack [authHardDepth + 1][32]byte
++	if _, err := a.markPath(sha, want, nil, &stack, 1); err != nil {
+ 		return false
+ 	}
+ 	if a.res.authRoots != nil {
