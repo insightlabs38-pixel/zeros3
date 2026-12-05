@@ -1,0 +1,18 @@
+=== RUN   TestLR30MixedConstruction
+=== RUN   TestLR30MixedConstruction/lua
+    mixed_proof_test.go:59: LR30MIX lua modeled=11 explicit=2 ranges=13 components=6
+=== RUN   TestLR30MixedConstruction/nginx
+    mixed_proof_test.go:59: LR30MIX nginx modeled=96 explicit=17 ranges=113 components=6
+=== RUN   TestLR30MixedConstruction/zstd-src-fragment
+    mixed_proof_test.go:59: LR30MIX zstd-src-fragment modeled=66 explicit=12 ranges=80 components=6
+--- PASS: TestLR30MixedConstruction (69.34s)
+    --- PASS: TestLR30MixedConstruction/lua (5.20s)
+    --- PASS: TestLR30MixedConstruction/nginx (42.63s)
+    --- PASS: TestLR30MixedConstruction/zstd-src-fragment (21.52s)
+PASS
+ok  	zeros3	70.385s
+=== RUN   TestZstdReachIsAStoreFeature
+--- PASS: TestZstdReachIsAStoreFeature (0.68s)
+PASS
+ok  	zeros3	0.698s
+ad971821765ac5ef703cb2f0b7ff62cdd852df841720ce8448afe6a04c7a8f27  zeros3.go

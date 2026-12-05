@@ -1,0 +1,10 @@
+# After LR30
+
+Return to systematic microarchitecture coverage at the exact boundary after MA42: xdelta authority-section entry and first helpers after DF39 line 78349 (then re-anchor by symbol and latest closed source). Inspect prior DF16 dictionary experiments, DF17 survivor policy, and earlier delta-frame findings before proposing anything already measured. The likely distinction is independent stage cost and actual allocation of encoder candidate generation, not changing format or breadth without proof.
+
+For a future LR follow-up, the promising result is an exact mixed form inside a modest actual footprint; the physical scoring policy was not a universal improvement. Before any real integration test chronological held-out request traces, sample accounting separate from candidate selection, expanded architecture/corpus families, cutover budget and post-retirement retained bytes. Compare simple reach and cheap sparse calibration at an equal true physical cost before investing in richer trace-aware ranking.
+
+First concrete MA43 checks from source inventory, not yet benchmarked:
+1. `xdFramePayload`: in the residual branch its `if` initializer invokes `xdDemote` before checking the `demote` flag. Measure whether disabled-demotion archive paths actually allocate or scan there; prove mode, wire and fallback identity.
+2. `xdDeflateDict`: it constructs one level-6 writer for each candidate program even when both programs use the exact same dictionary. Investigate ownership-scoped writer Reset for that dictionary, detaching dependency storage before reuse and measuring losers versus selected payloads. Never pool a writer across different dictionary bytes without explicit reinitialization.
+3. `xdDictIndex.window`: the 1 KiB-block candidate scan recomputes overlapping 32-block sums and probes maps. Compare direct sums with a sorted rolling-window implementation that preserves the exact restricted candidate starts and lower-base/lower-offset tie ordering. Retain simple logic if real active-window density makes the alternative slower.

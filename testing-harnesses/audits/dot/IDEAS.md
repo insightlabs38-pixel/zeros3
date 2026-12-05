@@ -166,3 +166,11 @@ Leaf hashing removed about 31 MB/op from the authentic pack's resolve allocation
 ### MA42-IDEA-02: Price Git idx validation by real source cost
 
 Small Git index validation read 1.86× file size in six ReadAt calls. Compression and replay dominate this sample. Only if cache traces show the repeated pass is material, test fixed-window sequential hash plus sorted ID/fanout/offset proof, and compare old error priority and budget semantics exactly. Confidence: measured extra reads; broader benefit unproved.
+
+### LR30-IDEA-01: Bypass full model candidate search on selected explicit blocks, without changing state
+
+The current exact proof causes the ordinary match model to advance before replacing a chosen unit. For confirmed explicit choices, test advancing exactly the same known triplet query positions without carrying out unused rank searches or emitting then discarding modeled units. Do not assume advancing to the end is equivalent: pruning skips old positions and proof can fall back early. Verify the subsequent modeled units, fallback boundaries, original wire, CPU and allocations independently. Confidence: exact present approach; optimization untested.
+
+### LR30-IDEA-02: Price post-retirement cost and chronological request drift
+
+The initial mixed ext4 construction proof is feasible. Actual storage-based ranking sometimes beats and sometimes loses to reach; mixed selection must not become default from these data. The smallest next useful experiment is trace-weighted comparison under an exact matched build/retire footprint: include original-wire retirement, separate cold and warm request/remote shapes, phase shift, and architecture. Price calibration builds, not only the number of sampled range reads. Confidence: sample results measured, steady-state economics unproved.
