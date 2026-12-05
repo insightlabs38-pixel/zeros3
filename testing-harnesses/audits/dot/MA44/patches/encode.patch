@@ -1,0 +1,49 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -80072,7 +80072,31 @@
+ 	if r.Size < 1 || len(r.Sketch) > 16 || len(r.Bases) > xdMaxBases || len(r.Pieces) > authMaxPieces || r.Depth > authHardDepth {
+ 		return nil, errAuthLimit
+ 	}
+-	b := append([]byte(authMagic), authRecVersion, r.Form, r.Depth)
++	var rb []byte
++	if r.Form == authFormRep {
++		if r.Root == nil {
++			return nil, errAuthCorrupt
++		}
++		var err error
++		rb, err = r.Root.marshal()
++		if err != nil {
++			return nil, err
++		}
++	}
++	width := func(u uint64) int { return max(1, (bits.Len64(u)+6)/7) }
++	size := len(authMagic) + 3 + 32 + width(uint64(r.Size)) + width(r.Gen) + 1 + len(r.Sketch)*8 + 1 + width(uint64(len(r.Pieces))) + 4
++	for _, v := range r.Bases {
++		size += 32 + width(uint64(v.Size))
++	}
++	for _, v := range r.Pieces {
++		size += 32 + width(uint64(v.Len))
++	}
++	if r.Form == authFormRep {
++		size += width(uint64(len(rb))) + len(rb)
++	}
++	b := make([]byte, 0, size)
++	b = append(b, authMagic...)
++	b = append(b, authRecVersion, r.Form, r.Depth)
+ 	b = append(b, r.SHA[:]...)
+ 	b = binary.AppendUvarint(b, uint64(r.Size))
+ 	b = binary.AppendUvarint(b, r.Gen)
+@@ -80091,13 +80115,6 @@
+ 		b = binary.AppendUvarint(b, uint64(p.Len))
+ 	}
+ 	if r.Form == authFormRep {
+-		if r.Root == nil {
+-			return nil, errAuthCorrupt
+-		}
+-		rb, err := r.Root.marshal()
+-		if err != nil {
+-			return nil, err
+-		}
+ 		b = binary.AppendUvarint(b, uint64(len(rb)))
+ 		b = append(b, rb...)
+ 	}

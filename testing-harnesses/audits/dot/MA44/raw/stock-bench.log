@@ -1,0 +1,24 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA44/pin-1/marshal-3         	      50	       366.2 ns/op	     352 B/op	       5 allocs/op
+BenchmarkMA44/pin-1/parse-3           	      50	       514.4 ns/op	     248 B/op	       5 allocs/op
+BenchmarkMA44/pin-16/marshal-3        	      50	       763.7 ns/op	    1440 B/op	       7 allocs/op
+BenchmarkMA44/pin-16/parse-3          	      50	       771.6 ns/op	    1448 B/op	       9 allocs/op
+BenchmarkMA44/pin-128/marshal-3       	      50	      6675 ns/op	   16544 B/op	      12 allocs/op
+BenchmarkMA44/pin-128/parse-3         	      50	      3043 ns/op	   10792 B/op	      12 allocs/op
+BenchmarkMA44/pin-512/marshal-3       	      50	     30458 ns/op	   83360 B/op	      17 allocs/op
+BenchmarkMA44/pin-512/parse-3         	      50	     22422 ns/op	   43432 B/op	      14 allocs/op
+BenchmarkMA44/pin-8192/marshal-3      	      50	    490540 ns/op	 1537456 B/op	      27 allocs/op
+BenchmarkMA44/pin-8192/parse-3        	      50	    479026 ns/op	 1378732 B/op	      22 allocs/op
+BenchmarkMA44/delta-64/marshal-3      	      50	      4440 ns/op	    7072 B/op	      10 allocs/op
+BenchmarkMA44/delta-64/parse-3        	      50	      5177 ns/op	    5544 B/op	      13 allocs/op
+BenchmarkMA44/rep/marshal-3           	      50	       837.1 ns/op	     608 B/op	      11 allocs/op
+BenchmarkMA44/rep/parse-3             	      50	       919.8 ns/op	     384 B/op	       9 allocs/op
+BenchmarkMA44/path-3                  	      50	      1518 ns/op	     402 B/op	       7 allocs/op
+BenchmarkMA44/different-generation-3  	      50	   1145269 ns/op	 3074891 B/op	      54 allocs/op
+BenchmarkMA44/dictionary-3            	      50	     15966 ns/op	   54528 B/op	       7 allocs/op
+BenchmarkMA44/list-128-3              	      50	    395027 ns/op	   88891 B/op	    1243 allocs/op
+BenchmarkMA44/list-4096-3             	      50	   3079527 ns/op	 1435601 B/op	   11678 allocs/op
+PASS

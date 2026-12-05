@@ -1,0 +1,48 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -80147,6 +80147,9 @@
+ 	if ns > 16 || len(body)-pos < ns*8 {
+ 		return nil, errAuthCorrupt
+ 	}
++	if ns != 0 {
++		r.Sketch = make([]uint64, 0, ns)
++	}
+ 	for i := 0; i < ns; i++ {
+ 		r.Sketch = append(r.Sketch, binary.LittleEndian.Uint64(body[pos:]))
+ 		pos += 8
+@@ -80159,6 +80162,9 @@
+ 	if nb > xdMaxBases {
+ 		return nil, errAuthLimit
+ 	}
++	if nb != 0 {
++		r.Bases = make([]xdBaseRef, 0, nb)
++	}
+ 	for i := 0; i < nb; i++ {
+ 		if len(body)-pos < 32 {
+ 			return nil, errAuthCorrupt
+@@ -80177,6 +80183,25 @@
+ 	if !ok || np > authMaxPieces || np > uint64(len(body)-pos)/33 {
+ 		return nil, errAuthCorrupt
+ 	}
++	if np > 128 {
++		// Large reservations require seeing each valid piece length first.
++		// Do not turn a short or malformed record into eager large allocation.
++		q := pos
++		for range np {
++			if len(body)-q < 33 {
++				return nil, errAuthCorrupt
++			}
++			q += 32
++			l, w := binary.Uvarint(body[q:])
++			if w <= 0 || l < 1 || l > maxPackedChunkBytes {
++				return nil, errAuthCorrupt
++			}
++			q += w
++		}
++	}
++	if np != 0 {
++		r.Pieces = make([]authPiece, 0, np)
++	}
+ 	var psum int64
+ 	for i := uint64(0); i < np; i++ {
+ 		var p authPiece

@@ -1,0 +1,14 @@
+=== RUN   TestMA44Exact
+    body_test.go:88: MA44 pin-1 bytes=107 wire=8dc8629dcaa9e68a59ea052051af3acce8d7390ed675c7ba7655684155bde285
+    body_test.go:88: MA44 pin-16 bytes=632 wire=bdba989ca0d28ce0aa5c96503e47d7d0e1ed6616cf6dbf6eac3f9f1ca4a7a906
+    body_test.go:88: MA44 pin-128 bytes=4541 wire=15102e28839a8b4d636304261bfbc6396ff0b5551e92cd3be83f12cf074d5282
+    body_test.go:88: MA44 pin-512 bytes=17931 wire=ec8ec7c646917a4d4a30faeb459be1ed11146d6b25dec538d1aa9dab256e7ca9
+    body_test.go:88: MA44 pin-8192 bytes=285766 wire=2d33b04fba668380c8b6c306179141f002e235094c51827f190f3978dae29ae4
+    body_test.go:88: MA44 delta-64 bytes=2376 wire=b7e72ce5a4d640cb249d6184e3f90e0572f5b8f14a61a82c620c9e4602289eab
+    body_test.go:88: MA44 rep bytes=173 wire=572f6b8bde015e3c083ca15d193ac1ff3c98b5f256d46dfb10d2e3dd0c6c8c1a
+    body_test.go:103: MA44 dictionary 16384 wire=461695fa527d08f2cc760804c8454374b109f5cb987a3451582e1d59bc4df727
+--- PASS: TestMA44Exact (0.03s)
+=== RUN   TestMA44Enumerate
+    body_test.go:140: MA44 inventory 1024 wire=29d3689157c7d7a9b1489d726490b3f59c5e894b4172c223f0c424f6cc1df700
+--- PASS: TestMA44Enumerate (0.05s)
+PASS
