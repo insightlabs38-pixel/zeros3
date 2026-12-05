@@ -1,0 +1,7 @@
+=== RUN   TestLR32SpoolExact
+    spool_test.go:269: LR32SPOOL unique events=29013 unique=29013 read=1276572 wrote=2437092 allocPeak=2076672 scratchArrays=1048576 orderBytes=116052
+    spool_test.go:269: LR32SPOOL repeat events=29013 unique=1813 read=1276572 wrote=1349092 allocPeak=1773568 scratchArrays=1048576 orderBytes=7252
+    spool_test.go:269: LR32SPOOL skew16 events=29013 unique=29013 read=1276572 wrote=2437092 allocPeak=2441216 scratchArrays=2818017 orderBytes=116052
+    spool_test.go:269: LR32SPOOL quarter events=29013 unique=7253 read=1276572 wrote=1566692 allocPeak=1912832 scratchArrays=1048576 orderBytes=29012
+--- PASS: TestLR32SpoolExact (0.17s)
+PASS

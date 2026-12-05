@@ -1,0 +1,40 @@
+=== RUN   TestLR32Exact
+    live_index_test.go:325: LR32WIRE shape=empty mode=hash-hint inputs=0 unique=0 payload=104 sha=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    live_index_test.go:325: LR32WIRE shape=empty mode=hash-events inputs=0 unique=0 payload=64 sha=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    live_index_test.go:325: LR32WIRE shape=empty mode=prefix8 inputs=0 unique=0 payload=1028 sha=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 orderWidth=24 lenWidth=4
+    live_index_test.go:325: LR32WIRE shape=empty mode=prefix16 inputs=0 unique=0 payload=262148 sha=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 orderWidth=16 lenWidth=4
+    live_index_test.go:325: LR32WIRE shape=cdc-authentic mode=hash-hint inputs=124 unique=124 payload=6144 sha=dc79839715542fecd120891bfd22fd2071917fa68a433e4059b57f7b07d8ca7c
+    live_index_test.go:325: LR32WIRE shape=cdc-authentic mode=hash-events inputs=124 unique=124 payload=5984 sha=dc79839715542fecd120891bfd22fd2071917fa68a433e4059b57f7b07d8ca7c
+    live_index_test.go:325: LR32WIRE shape=cdc-authentic mode=prefix8 inputs=124 unique=124 payload=5864 sha=dc79839715542fecd120891bfd22fd2071917fa68a433e4059b57f7b07d8ca7c orderWidth=24 lenWidth=4
+    live_index_test.go:325: LR32WIRE shape=cdc-authentic mode=prefix16 inputs=124 unique=124 payload=266860 sha=dc79839715542fecd120891bfd22fd2071917fa68a433e4059b57f7b07d8ca7c orderWidth=16 lenWidth=4
+    live_index_test.go:325: LR32WIRE shape=unique mode=hash-hint inputs=131072 unique=131072 payload=7331840 sha=940bba482feebb0e5b47a19f1a2f238c7b867c176c2bfc51353b740f22e07d48
+    live_index_test.go:325: LR32WIRE shape=unique mode=hash-events inputs=131072 unique=131072 payload=6291456 sha=940bba482feebb0e5b47a19f1a2f238c7b867c176c2bfc51353b740f22e07d48
+    live_index_test.go:325: LR32WIRE shape=unique mode=prefix8 inputs=131072 unique=131072 payload=5112836 sha=940bba482feebb0e5b47a19f1a2f238c7b867c176c2bfc51353b740f22e07d48 orderWidth=24 lenWidth=4
+    live_index_test.go:325: LR32WIRE shape=unique mode=prefix16 inputs=131072 unique=131072 payload=5242884 sha=940bba482feebb0e5b47a19f1a2f238c7b867c176c2bfc51353b740f22e07d48 orderWidth=16 lenWidth=4
+    live_index_test.go:325: LR32WIRE shape=repeat mode=hash-hint inputs=262144 unique=16384 payload=1572864 sha=c47e99e4d5055b0fc61f45539500052e687ea351ffb3265f71b4e65164d59358
+    live_index_test.go:325: LR32WIRE shape=repeat mode=hash-events inputs=262144 unique=16384 payload=12582912 sha=c47e99e4d5055b0fc61f45539500052e687ea351ffb3265f71b4e65164d59358
+    live_index_test.go:325: LR32WIRE shape=repeat mode=prefix8 inputs=262144 unique=16384 payload=640004 sha=c47e99e4d5055b0fc61f45539500052e687ea351ffb3265f71b4e65164d59358 orderWidth=24 lenWidth=4
+    live_index_test.go:325: LR32WIRE shape=repeat mode=prefix16 inputs=262144 unique=16384 payload=884740 sha=c47e99e4d5055b0fc61f45539500052e687ea351ffb3265f71b4e65164d59358 orderWidth=16 lenWidth=4
+    live_index_test.go:325: LR32WIRE shape=quarter mode=hash-hint inputs=131072 unique=32768 payload=1859584 sha=9ce09645ac34bd68e67bff55514633fa84355afac69ec27d9e4f40e0e6f8f913
+    live_index_test.go:325: LR32WIRE shape=quarter mode=hash-events inputs=131072 unique=32768 payload=6291456 sha=9ce09645ac34bd68e67bff55514633fa84355afac69ec27d9e4f40e0e6f8f913
+    live_index_test.go:325: LR32WIRE shape=quarter mode=prefix8 inputs=131072 unique=32768 payload=1278980 sha=9ce09645ac34bd68e67bff55514633fa84355afac69ec27d9e4f40e0e6f8f913 orderWidth=24 lenWidth=4
+    live_index_test.go:325: LR32WIRE shape=quarter mode=prefix16 inputs=131072 unique=32768 payload=1507332 sha=9ce09645ac34bd68e67bff55514633fa84355afac69ec27d9e4f40e0e6f8f913 orderWidth=16 lenWidth=4
+    live_index_test.go:325: LR32WIRE shape=skew16 mode=hash-hint inputs=70001 unique=70001 payload=3989504 sha=2dc32e805b3dadbfdb37aa131f45e66bf2d46b86c05cf49451b00dd5e3641557
+    live_index_test.go:325: LR32WIRE shape=skew16 mode=hash-events inputs=70001 unique=70001 payload=3848616 sha=2dc32e805b3dadbfdb37aa131f45e66bf2d46b86c05cf49451b00dd5e3641557
+    live_index_test.go:325: LR32WIRE shape=skew16 mode=prefix8 inputs=70001 unique=70001 payload=2731067 sha=2dc32e805b3dadbfdb37aa131f45e66bf2d46b86c05cf49451b00dd5e3641557 orderWidth=24 lenWidth=4
+    live_index_test.go:325: LR32WIRE shape=skew16 mode=prefix16 inputs=70001 unique=70001 payload=3202190 sha=2dc32e805b3dadbfdb37aa131f45e66bf2d46b86c05cf49451b00dd5e3641557 orderWidth=32 lenWidth=4
+    live_index_test.go:325: LR32WIRE shape=wide-length mode=hash-hint inputs=76 unique=74 payload=7040 sha=a6161c155fbaeccd0022a4d92f7fb2081e6711af50f1d84dc99b1c8e9e18e217
+    live_index_test.go:325: LR32WIRE shape=wide-length mode=hash-events inputs=76 unique=74 payload=4064 sha=a6161c155fbaeccd0022a4d92f7fb2081e6711af50f1d84dc99b1c8e9e18e217
+    live_index_test.go:325: LR32WIRE shape=wide-length mode=prefix8 inputs=76 unique=74 payload=4210 sha=a6161c155fbaeccd0022a4d92f7fb2081e6711af50f1d84dc99b1c8e9e18e217 orderWidth=24 lenWidth=8
+    live_index_test.go:325: LR32WIRE shape=wide-length mode=prefix16 inputs=76 unique=74 payload=265256 sha=a6161c155fbaeccd0022a4d92f7fb2081e6711af50f1d84dc99b1c8e9e18e217 orderWidth=16 lenWidth=8
+--- PASS: TestLR32Exact (0.74s)
+=== RUN   TestLR32NativeTableGrowth
+    native_growth_test.go:42: LR32GROW n=8 before=16 afterDuplicateAdd=32 afterDuplicatePut=32 afterNew=32 denseCap=16
+    native_growth_test.go:42: LR32GROW n=16 before=32 afterDuplicateAdd=64 afterDuplicatePut=64 afterNew=64 denseCap=32
+    native_growth_test.go:42: LR32GROW n=128 before=256 afterDuplicateAdd=512 afterDuplicatePut=512 afterNew=512 denseCap=256
+    native_growth_test.go:42: LR32GROW n=4096 before=8192 afterDuplicateAdd=16384 afterDuplicatePut=16384 afterNew=16384 denseCap=5376
+--- PASS: TestLR32NativeTableGrowth (0.00s)
+=== RUN   TestLR32NativeTableThresholdPut
+    native_growth_test.go:66: LR32THRESHOLD oldSlots=16384 currentSlots=32768 lengthSum=302075904
+--- PASS: TestLR32NativeTableThresholdPut (0.00s)
+PASS
