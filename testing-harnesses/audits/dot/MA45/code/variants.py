@@ -40,15 +40,20 @@ def exec_edit(src,mode):
     return span(src,"func (x *authExecState) exec(","\nfunc authReadFull(",patch)
 
 def residual_hint(src):
-    src=span(src,"func (d *authDeltaBody) ReadAt(","// ---- windowed delta bodies",lambda s:one(s,"f.tpos+f.span-off))], off)","f.tpos+f.span-off))], off, f.mode&xdModeResid != 0)"))
-    src=span(src,"func (b *authWinBody) exec(","// unit returns",lambda s:one(one(s,"ops, err := b.unit(","ops, mayResidual, err := b.unit("),"b.x.exec(ops, b.bases, p[n:], off+int64(n))","b.x.exec(ops, b.bases, p[n:], off+int64(n), mayResidual)"))
+    src=span(src,"func (d *authDeltaBody) ReadAt(","// ---- windowed delta bodies",lambda s:one(one(s,"d.x.exec(","d.x.execMode("),"f.tpos+f.span-off))], off)","f.tpos+f.span-off))], off, f.mode&xdModeResid != 0)"))
+    src=span(src,"func (b *authWinBody) exec(","// unit returns",lambda s:one(one(s,"ops, err := b.unit(","ops, mayResidual, err := b.unit("),"b.x.exec(ops, b.bases, p[n:], off+int64(n))","b.x.execMode(ops, b.bases, p[n:], off+int64(n), mayResidual)"))
     def unit(s):
         s=one(s,"([]xdOp, error) {","([]xdOp, bool, error) {")
         s=one(s,"return nil, err","return nil, false, err")
         return one(s,"return pr.ops, err","return pr.ops, b.wr.coded && sg.mode&xdModeResid != 0, err")
     src=span(src,"func (b *authWinBody) unit(","// cached returns",unit)
     def executor(s):
-        s=one(s,"p []byte, off int64) (int, error) {","p []byte, off int64, mayResidual bool) (int, error) {")
+        s=one(s,"func (x *authExecState) exec(ops []xdOp, bases []authBody, p []byte, off int64) (int, error) {","""func (x *authExecState) exec(ops []xdOp, bases []authBody, p []byte, off int64) (int, error) {
+	return x.execMode(ops, bases, p, off, true)
+}
+
+// execMode can skip the residual pass only for a program validated without the residual mode.
+func (x *authExecState) execMode(ops []xdOp, bases []authBody, p []byte, off int64, mayResidual bool) (int, error) {""")
         return one(s,"\t// residual copies:","\tif !mayResidual {\n\t\treturn n, nil\n\t}\n\t// residual copies:")
     return span(src,"func (x *authExecState) exec(","\nfunc authReadFull(",executor)
 

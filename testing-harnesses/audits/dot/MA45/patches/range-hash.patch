@@ -1,0 +1,14 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -82261,7 +82261,10 @@
+ 	if wb, ok := body.(*authWinBody); ok {
+ 		wb.reqEnd = rng.end + 1 // frames the request covers whole are reconstructed and digest-checked
+ 	}
+-	rd := &authObjReader{ctx: ctx, body: body, off: rng.start, end: rng.end, whole: whole, h: sha256.New(), want: sha}
++	rd := &authObjReader{ctx: ctx, body: body, off: rng.start, end: rng.end, whole: whole, want: sha}
++	if whole {
++		rd.h = sha256.New()
++	}
+ 	first, err := rd.next()
+ 	if err != nil && err != io.EOF {
+ 		rd.close()

@@ -1,0 +1,43 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -81748,22 +81748,26 @@
+ func (b *authWinBody) ReadAt(p []byte, off int64) (int, error) {
+ 	n := 0
+ 	for n < len(p) && off < b.rec.Size {
+-		fi := b.wr.frameAt(off)
+-		fs, fl := b.wr.tstart[fi], b.wr.frames[fi].tlen
+-		if b.off != fs {
+-			key := authWinKey{b.rec.SHA, b.rec.Gen, fs}
+-			if data, ok := b.wc.get(key); ok {
+-				b.win, b.off = data, fs
+-			} else if (b.c.ranged || b.sub) && (off > fs || max(off+int64(len(p)-n), b.reqEnd) < fs+fl) {
+-				k, err := b.exec(fi, p[n:n+int(min(int64(len(p)-n), fs+fl-off))], off, true)
+-				n += k
+-				off += int64(k)
+-				if err != nil {
++		fs := b.off
++		if fs < 0 || off < fs || off-fs >= int64(len(b.win)) {
++			fi := b.wr.frameAt(off)
++			var fl int64
++			fs, fl = b.wr.tstart[fi], b.wr.frames[fi].tlen
++			if b.off != fs {
++				key := authWinKey{b.rec.SHA, b.rec.Gen, fs}
++				if data, ok := b.wc.get(key); ok {
++					b.win, b.off = data, fs
++				} else if (b.c.ranged || b.sub) && (off > fs || max(off+int64(len(p)-n), b.reqEnd) < fs+fl) {
++					k, err := b.exec(fi, p[n:n+int(min(int64(len(p)-n), fs+fl-off))], off, true)
++					n += k
++					off += int64(k)
++					if err != nil {
++						return n, err
++					}
++					continue
++				} else if err := b.window(fi, key); err != nil {
+ 					return n, err
+ 				}
+-				continue
+-			} else if err := b.window(fi, key); err != nil {
+-				return n, err
+ 			}
+ 		}
+ 		k := copy(p[n:], b.win[off-fs:])

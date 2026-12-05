@@ -1,0 +1,16 @@
+# MA45: Native windowed replay and range overhead
+
+**Verdict: EFFECTIVE for scoped bookkeeping; not an end-to-end speed claim.** Qualified DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43, zeros3.go 81497–82284. See [scope](SCOPE.md) for untouched paths and remaining questions.
+
+| Candidate | Result |
+|---|---|
+| Whole-only digest allocation | Exact signed ZW2 and ZW3, no hash allocation on a part read; whole-object hash remains active. Fresh native 4 KiB read 1,010,339 → 1,010,211 B/op and 172 →171 allocations. Timing and whole allocation noise are larger than the effect. |
+| Second-entry program-cache hit | Alternating directory/program lookups at 128 entries 83.25 →37.60 ns; at 768, 310 →43.01 ns; flat fanout at 768 110.7 →111.9 ns. Native sliding ZW3 drove 736 second-entry and 180 deeper hits (max 108 live entries); uniform 92 second-entry and 951 deeper. Near-only access was almost all second-entry but cache had just two entries. No blanket cache speedup. |
+| Already-decoded frame cursor | With a 2,048-frame map, cached 4 KiB stayed byte-exact at 69.41 →52.56 ns; 64 KiB crossing 1.420→1.406 µs. Small frame maps and real disk reads are not proven to benefit. No decompression or cache-miss verification bypass. |
+| Residual mode hint | Skip no-residual second pass using the validated mode, not a per-op branch. Six-run controls: literal 64 KiB 3.79 → 3.99 µs; residual 64 KiB 37.75 → 36.34 µs; clustered 4 KiB ratio 0.98×. Modest/shape-specific CPU effect; exact tested in real legacy and ZW3 records. |
+| Rejected as default | Scanning copies for monotonic order sped ordered reads but mixed results, including a whole literal lane regression; risky as a general optimization. First-op bypass and global MRU had no broad confirmed merit. A per-op residual test helped simple copies but slowed residual-heavy ranges; it is not in the retained composition. |
+
+Native exact replay: 1,316 ranges per variant, identical base-read and prefetch fingerprints; native cursor 2,610 exact ranges per lane. The program-cache replay traced 3,072 actual ranges in committed authority data, separating hit ranks from isolated lookup timing.
+**Qualification:** 740 held-out ranges plus whole outputs across native ZW2 and ZW3 and two fixtures. Authentic Lua release deltas exercised 12 residual and 73 non-residual segments; the independent relocation fixture exercised 50 residual segments. The composition passed 48 signed loopback operations, existing legacy residual/ZW3/read/repair/group lifecycle tests, a targeted race run, and standalone compile. Initial signature incompatibility was fixed by preserving the old executor entry point; original tests were not edited. No full root suite or production backend run. The final patch also passed a text-only apply check at active DF40 06bc045b.
+
+Four independent diffs and a reference composition are under patches/. Their application started from clean DF39 and reproduced byte-identical source. Do not stack the composition over its components. Disabled speculative controls remain reproducible via code/variants.py. See [reproduction](REPRODUCE.md), [follow-up ideas](NOTES.md) and [next audit](NEXT.md). The live development branch was not modified; retarget and validate there before integrating.

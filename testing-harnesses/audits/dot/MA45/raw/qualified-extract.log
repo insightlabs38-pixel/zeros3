@@ -1,0 +1,60 @@
+    cursor_test.go:61: MA45CURSOR frames=3 checks=870 produced=9728847 sha=37602d4e49345c4398c286083be02f58df4cef8fa5bf1cf7330eb94298d23e89
+    cursor_test.go:61: MA45CURSOR frames=33 checks=870 produced=9728847 sha=37602d4e49345c4398c286083be02f58df4cef8fa5bf1cf7330eb94298d23e89
+    cursor_test.go:61: MA45CURSOR frames=2048 checks=870 produced=9728847 sha=37602d4e49345c4398c286083be02f58df4cef8fa5bf1cf7330eb94298d23e89
+--- PASS: TestMA45WindowCursor (0.03s)
+    heldout_window_test.go:83: MA45HELDOUT name=lua-releases coded=false checks=185 residual=0 plain=85 wire=90d69fd619509877132d9ec8dcdcad464ecf96532c8fcd517f77dc5566040ec1 ranges=1d0126268df0bb0172724968d3847339cf5d2d5fb9e60a85a337b94cf198a0eb
+    heldout_window_test.go:83: MA45HELDOUT name=lua-releases coded=true checks=185 residual=12 plain=73 wire=00fd53b25b5670fc5cd61c02240cc4143dd1a296120ca8e1b707cc30d275bb96 ranges=1d0126268df0bb0172724968d3847339cf5d2d5fb9e60a85a337b94cf198a0eb
+    heldout_window_test.go:83: MA45HELDOUT name=reloc-residual coded=false checks=185 residual=0 plain=50 wire=2345cacd94908655b4c94314ea58b918180b0c09bb81d8118c263892cfa7c907 ranges=242f1533b1374d90f09fa6dd7fc1be738c3904f57c9ca3b591e4c4791a9ce9af
+    heldout_window_test.go:83: MA45HELDOUT name=reloc-residual coded=true checks=185 residual=50 plain=0 wire=366577add634361b1bd5621660ab9d832a0f8ff1c85ebccc19af57d83ef4eedf ranges=242f1533b1374d90f09fa6dd7fc1be738c3904f57c9ca3b591e4c4791a9ce9af
+--- PASS: TestMA45HeldoutWindow (0.39s)
+    replay_test.go:127: MA45REPLAY ascending n=188 wire=90c7620177d6f33582daddad8593d1f4ee4f3404ef07289340224ab2d9869c36 trace=2799afeb02840d85768f3a02150b1dee4d52be3032febd0d7425e78acda47be7
+    replay_test.go:127: MA45REPLAY descending n=188 wire=997efa3406dd2eea14a55bf0a2ecd8f8b282b9aa92a4bce9baac07a2b130e5b2 trace=ee28ca05ee9034f83340cbc3692ab9eddd6134a5e32d343f30195ce146c20a18
+    replay_test.go:127: MA45REPLAY shuffled n=188 wire=69d3582e2644db78f3bf840e83fecfdcf2463da52b23e54c1d17144a4f57d7e6 trace=68ce3c0985baa36edd68c7d8de4f418add8b02d9d893e3ab33c1afe25028a72c
+    replay_test.go:127: MA45REPLAY clustered n=188 wire=307a375ea99373b3a32fa5c53ec4920bfe2ceb45a19544fa511cf6688fc51a75 trace=d11964ee9db2dae7ef5cccb68aade2ad3bf19ace0510332f1de712b2c1a79ea7
+    replay_test.go:127: MA45REPLAY mixed n=188 wire=b0caa0aae9014f6b103974906dc1ffe98e58b7b8710fc64a27f1625ca2df97fc trace=496693a867d9cdaa7969a35ddafbd3459b1d378dcda85a89691a2df69ad6c00e
+    replay_test.go:127: MA45REPLAY residual n=188 wire=00e7677a72acedd5a5934bd27425973592c4fe54979efbdecc38db756da97803 trace=5ca16b812619af80cd51bbd12873bf002c2888dffc10d510df3093865e4604a9
+    replay_test.go:127: MA45REPLAY literals n=188 wire=75bee0f88730c65e2230d1fdd3cfe2c945ba24849973f14df46d257146731e26 trace=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- PASS: TestMA45ExecExact (0.14s)
+    replay_test.go:209: MA45LRU access=1 order=[{1 1}] bytes=2796202
+    replay_test.go:209: MA45LRU access=2 order=[{1 1} {2 1}] bytes=5592404
+    replay_test.go:209: MA45LRU access=2 order=[{1 1} {2 1}] bytes=5592404
+    replay_test.go:209: MA45LRU access=3 order=[{1 1} {2 1} {3 1}] bytes=8388606
+    replay_test.go:209: MA45LRU access=1 order=[{2 1} {3 1} {1 1}] bytes=8388606
+    replay_test.go:209: MA45LRU access=3 order=[{2 1} {1 1} {3 1}] bytes=8388606
+    replay_test.go:209: MA45LRU access=3 order=[{2 1} {1 1} {3 1}] bytes=8388606
+    replay_test.go:209: MA45LRU access=5 order=[{1 1} {3 1} {5 1}] bytes=8388606
+    replay_test.go:209: MA45LRU access=4 order=[{3 1} {5 1} {4 1}] bytes=8388606
+    replay_test.go:209: MA45LRU access=6 order=[{5 1} {4 1} {6 1}] bytes=8388606
+    replay_test.go:209: MA45LRU access=1 order=[{4 1} {6 1} {1 1}] bytes=8388606
+--- PASS: TestMA45CacheOrder (0.00s)
+    window_test.go:63: MA45WINDOW zw2=true key=base frames=13 size=3145731
+    window_test.go:108: MA45HASH start=0 end=0 whole=false allocated_hash=false
+    window_test.go:108: MA45HASH start=32753 end=32785 whole=false allocated_hash=false
+    window_test.go:108: MA45HASH start=261886 end=265978 whole=false allocated_hash=false
+    window_test.go:108: MA45HASH start=3141635 end=3145730 whole=false allocated_hash=false
+    window_test.go:108: MA45HASH start=0 end=3145730 whole=true allocated_hash=true
+MA45SIGNED {"allocated_during_requests":391184952,"allocations":54254,"clients":2,"cpu_ns":314867000,"latency_ns":{"head":[216867,209851],"put":[3424916,2650498],"range4":[938771,1005912,1783369,659054,822776,628984,596560,605713],"range64":[8755165,1004510,1463517,1218703,2091625,961771],"whole":[41410660,43165181,38926638,49260068,36699219,33138032]},"p50_p95_p99_ns":{"head":[209851,216867,216867],"put":[2650498,3424916,3424916],"range4":[659054,1783369,1783369],"range64":[1218703,8755165,8755165],"whole":[38926638,49260068,49260068]},"uncoded_window":true,"wall_ns":174097886,"wire_receipt":"a915f4b4aad0eaab87ca331f52c39cdbd7ad9cc8e0342098b2adc7d087bf5913"}
+    window_test.go:63: MA45WINDOW zw2=false key=base frames=13 size=3145731
+    window_test.go:108: MA45HASH start=0 end=0 whole=false allocated_hash=false
+    window_test.go:108: MA45HASH start=32753 end=32785 whole=false allocated_hash=false
+    window_test.go:108: MA45HASH start=261886 end=265978 whole=false allocated_hash=false
+    window_test.go:108: MA45HASH start=3141635 end=3145730 whole=false allocated_hash=false
+    window_test.go:108: MA45HASH start=0 end=3145730 whole=true allocated_hash=true
+MA45SIGNED {"allocated_during_requests":475958648,"allocations":29257,"clients":2,"cpu_ns":275735000,"latency_ns":{"head":[169511,157372],"put":[5053533,1892480],"range4":[1234371,1966406,945977,519619,592959,302096,540530,550791],"range64":[883823,724242,693090,916953,908735,1002532],"whole":[39196400,40892433,31633632,40296950,34842878,30621847]},"p50_p95_p99_ns":{"head":[157372,169511,169511],"put":[1892480,5053533,5053533],"range4":[550791,1966406,1966406],"range64":[883823,1002532,1002532],"whole":[34842878,40892433,40892433]},"uncoded_window":false,"wall_ns":156214854,"wire_receipt":"a915f4b4aad0eaab87ca331f52c39cdbd7ad9cc8e0342098b2adc7d087bf5913"}
+--- PASS: TestMA45NativeWindowSigned (3.73s)
+--- PASS: TestAuthorityDeltaLifecycleAndReclaim (0.77s)
+--- PASS: TestAuthorityObjectRepairPreservesRecordUntilExactReplacement (0.02s)
+--- PASS: TestAuthRangeExecutor (0.00s)
+--- PASS: TestAuthWindowedProgramValidation (0.03s)
+--- PASS: TestB9GroupedLifecycle (0.67s)
+--- PASS: TestB9MixedLegacyAndGrouped (0.88s)
+--- PASS: TestDF25ResidualRoundTrip (0.82s)
+--- PASS: TestDF25NativeLifecycle (1.69s)
+--- PASS: TestDF30ZW3RoundTrip (0.64s)
+--- PASS: TestDF30ZW3Malformed (1.33s)
+--- PASS: TestDF30WindowedLifecycle (5.08s)
+PASS
+ok  	zeros3	9.917s
+a047cb1773e5bc05a4eabe702f52f78382cb4cef60c8d9c5f5bb2e0ed47f7a0b  zeros3.go
+cf3945483261232921f75646d5e349119e475be93628ce8be0d27f94477e2a3d  ../tmp/ma45-qualified.test
+566e92b610c54efe2aa4c271c38535d45bc411c1b02bfd710a784db77e98424e  ../tmp/ma45-engine

@@ -1,0 +1,20 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -81900,8 +81900,15 @@
+ // and it fits authWinProgBytes (least recently used out).
+ func (b *authWinBody) cached(k authProgKey, keep bool, fn func() (authWinProg, error)) (authWinProg, error) {
+ 	if pr, ok := b.progs[k]; ok {
+-		if i := slices.Index(b.porder, k); i < len(b.porder)-1 {
+-			b.porder = append(slices.Delete(b.porder, i, i+1), k)
++		if last := len(b.porder) - 1; last > 0 && b.porder[last] != k {
++			if b.porder[last-1] == k {
++				// A segment hit often alternates with its directory.
++				b.porder[last-1], b.porder[last] = b.porder[last], k
++			} else {
++				i := slices.Index(b.porder, k)
++				copy(b.porder[i:last], b.porder[i+1:])
++				b.porder[last] = k
++			}
+ 		}
+ 		return pr, nil
+ 	}

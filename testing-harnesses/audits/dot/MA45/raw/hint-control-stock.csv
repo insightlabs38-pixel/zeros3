@@ -1,0 +1,9 @@
+benchmark,samples,median_ns,median_B,median_allocs,min_ns,max_ns
+BenchmarkMA45Exec/ascending/4096,6,731.05,0.0,0.0,703.4,776.3
+BenchmarkMA45Exec/ascending/65536,6,11819.5,15.0,0.0,9670.0,17835.0
+BenchmarkMA45Exec/clustered/4096,6,788.7,0.0,0.0,756.4,907.9
+BenchmarkMA45Exec/clustered/65536,6,8540.5,3.0,0.0,8251.0,8874.0
+BenchmarkMA45Exec/residual/4096,6,1953.0,0.0,0.0,1909.0,2234.0
+BenchmarkMA45Exec/residual/65536,6,37754.0,6.0,0.0,36473.0,39034.0
+BenchmarkMA45Exec/literals/4096,6,349.6,0.0,0.0,329.9,454.8
+BenchmarkMA45Exec/literals/65536,6,3789.5,0.0,0.0,3707.0,3960.0

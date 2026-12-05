@@ -190,3 +190,9 @@ In the legacy xdelta prefetch helper, fewer than two eligible compressed frame j
 ### LR31-IDEA-01: Separate routing from data cache footprint on very large pin lists
 
 Checkpoint walks index the already retained 40-byte authPiece records, reducing side bytes by nearly 7 bytes/piece but touching larger primary cache lines. Test a narrow isolated routing index only if real requests show cold random lookups at high counts or many objects per worker; follow the recorded CPU-pressure lane. Distinguish a per-request lookup table from a globally cached authenticated record, and never spend an unbounded amount of time fitting a predictor. Confidence: measured index bytes and isolated timing; actual deployment shape remains unknown.
+
+### MA45-IDEA-01: Price zero-copy staging for a full authority writer piece
+Native window and ZN7 writers can call synchronous casBatch.Add on full chunks; the following asynchronous flush owns staged files, not the caller slice. Count emitted write widths and buffer occupancy first. A candidate may avoid one memory copy or unnecessary eager buffer, but must prove exact piece/hash and ordering, partial-write counts, sticky error and align/finalize behavior. No native write-speed result yet.
+
+### MA45-IDEA-02: Coalescing-aware authority prefetch
+The range executor currently prefetches each COPY before reading merged extents. Compare the exact stock planned/fetched spans, handling shared piece/cache hits, translated gaps and downstream verification before combining requests. This is separate from the rejected generic sort check and the measured piece offset index. No throughput or storage claim.

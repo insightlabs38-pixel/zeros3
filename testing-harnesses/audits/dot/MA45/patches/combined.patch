@@ -1,0 +1,147 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -81482,7 +81482,7 @@
+ 			return n, err
+ 		}
+ 		f := d.hdr.frames[fi]
+-		k, err := d.x.exec(ops, d.bases, p[n:n+int(min(int64(len(p)-n), f.tpos+f.span-off))], off)
++		k, err := d.x.execMode(ops, d.bases, p[n:n+int(min(int64(len(p)-n), f.tpos+f.span-off))], off, f.mode&xdModeResid != 0)
+ 		n += k
+ 		off += int64(k)
+ 		if err != nil {
+@@ -81748,22 +81748,26 @@
+ func (b *authWinBody) ReadAt(p []byte, off int64) (int, error) {
+ 	n := 0
+ 	for n < len(p) && off < b.rec.Size {
+-		fi := b.wr.frameAt(off)
+-		fs, fl := b.wr.tstart[fi], b.wr.frames[fi].tlen
+-		if b.off != fs {
+-			key := authWinKey{b.rec.SHA, b.rec.Gen, fs}
+-			if data, ok := b.wc.get(key); ok {
+-				b.win, b.off = data, fs
+-			} else if (b.c.ranged || b.sub) && (off > fs || max(off+int64(len(p)-n), b.reqEnd) < fs+fl) {
+-				k, err := b.exec(fi, p[n:n+int(min(int64(len(p)-n), fs+fl-off))], off, true)
+-				n += k
+-				off += int64(k)
+-				if err != nil {
++		fs := b.off
++		if fs < 0 || off < fs || off-fs >= int64(len(b.win)) {
++			fi := b.wr.frameAt(off)
++			var fl int64
++			fs, fl = b.wr.tstart[fi], b.wr.frames[fi].tlen
++			if b.off != fs {
++				key := authWinKey{b.rec.SHA, b.rec.Gen, fs}
++				if data, ok := b.wc.get(key); ok {
++					b.win, b.off = data, fs
++				} else if (b.c.ranged || b.sub) && (off > fs || max(off+int64(len(p)-n), b.reqEnd) < fs+fl) {
++					k, err := b.exec(fi, p[n:n+int(min(int64(len(p)-n), fs+fl-off))], off, true)
++					n += k
++					off += int64(k)
++					if err != nil {
++						return n, err
++					}
++					continue
++				} else if err := b.window(fi, key); err != nil {
+ 					return n, err
+ 				}
+-				continue
+-			} else if err := b.window(fi, key); err != nil {
+-				return n, err
+ 			}
+ 		}
+ 		k := copy(p[n:], b.win[off-fs:])
+@@ -81835,14 +81839,14 @@
+ func (b *authWinBody) exec(fi int, p []byte, off int64, keep bool) (int, error) {
+ 	n := 0
+ 	for n < len(p) {
+-		ops, err := b.unit(fi, off+int64(n), keep)
++		ops, mayResidual, err := b.unit(fi, off+int64(n), keep)
+ 		if err != nil {
+ 			if errors.Is(err, dwDcoreErrWindowFormat) {
+ 				err = fmt.Errorf("%w: frame %d: %v", errAuthCorrupt, fi, err)
+ 			}
+ 			return n, err
+ 		}
+-		k, err := b.x.exec(ops, b.bases, p[n:], off+int64(n))
++		k, err := b.x.execMode(ops, b.bases, p[n:], off+int64(n), mayResidual)
+ 		n += k
+ 		if err != nil {
+ 			return n, err
+@@ -81855,7 +81859,7 @@
+ }
+ 
+ // unit returns the validated operations that cover target offset off of frame fi.
+-func (b *authWinBody) unit(fi int, off int64, keep bool) ([]xdOp, error) {
++func (b *authWinBody) unit(fi int, off int64, keep bool) ([]xdOp, bool, error) {
+ 	key := authProgKey{int32(fi), 0}
+ 	at, plen := b.wr.tstart[fi], b.wr.frames[fi].plen
+ 	var sg dwDcore_seg
+@@ -81865,7 +81869,7 @@
+ 			return authWinProg{dir: dir, size: int64(len(dir)) * 40}, err
+ 		})
+ 		if err != nil {
+-			return nil, err
++			return nil, false, err
+ 		}
+ 		j := sort.Search(len(d.dir), func(j int) bool { return d.dir[j].tpos+d.dir[j].tlen > off })
+ 		sg, key.seg = d.dir[j], int32(j+1)
+@@ -81893,15 +81897,22 @@
+ 		}
+ 		return authWinProg{ops: ops, size: size}, nil
+ 	})
+-	return pr.ops, err
++	return pr.ops, b.wr.coded && sg.mode&xdModeResid != 0, err
+ }
+ 
+ // cached returns the program or directory k, building it with fn on a miss and keeping it when keep is set
+ // and it fits authWinProgBytes (least recently used out).
+ func (b *authWinBody) cached(k authProgKey, keep bool, fn func() (authWinProg, error)) (authWinProg, error) {
+ 	if pr, ok := b.progs[k]; ok {
+-		if i := slices.Index(b.porder, k); i < len(b.porder)-1 {
+-			b.porder = append(slices.Delete(b.porder, i, i+1), k)
++		if last := len(b.porder) - 1; last > 0 && b.porder[last] != k {
++			if b.porder[last-1] == k {
++				// A segment hit often alternates with its directory.
++				b.porder[last-1], b.porder[last] = b.porder[last], k
++			} else {
++				i := slices.Index(b.porder, k)
++				copy(b.porder[i:last], b.porder[i+1:])
++				b.porder[last] = k
++			}
+ 		}
+ 		return pr, nil
+ 	}
+@@ -81940,6 +81951,11 @@
+ // sources are sorted per base and merged when they overlap or nearly touch, so every needed base interval
+ // is requested once, in order, and only the needed intervals are reconstructed below.
+ func (x *authExecState) exec(ops []xdOp, bases []authBody, p []byte, off int64) (int, error) {
++	return x.execMode(ops, bases, p, off, true)
++}
++
++// execMode can skip the residual pass only for a program validated without the residual mode.
++func (x *authExecState) execMode(ops []xdOp, bases []authBody, p []byte, off int64, mayResidual bool) (int, error) {
+ 	i := sort.Search(len(ops), func(i int) bool { return ops[i].tpos+ops[i].n > off })
+ 	i0 := i
+ 	cs := x.cps[:0]
+@@ -81991,6 +82007,9 @@
+ 		}
+ 		j = k
+ 	}
++	if !mayResidual {
++		return n, nil
++	}
+ 	// residual copies: the base bytes are in place, add their residuals
+ 	for at := 0; i0 < i; i0++ {
+ 		o := ops[i0]
+@@ -82261,7 +82280,10 @@
+ 	if wb, ok := body.(*authWinBody); ok {
+ 		wb.reqEnd = rng.end + 1 // frames the request covers whole are reconstructed and digest-checked
+ 	}
+-	rd := &authObjReader{ctx: ctx, body: body, off: rng.start, end: rng.end, whole: whole, h: sha256.New(), want: sha}
++	rd := &authObjReader{ctx: ctx, body: body, off: rng.start, end: rng.end, whole: whole, want: sha}
++	if whole {
++		rd.h = sha256.New()
++	}
+ 	first, err := rd.next()
+ 	if err != nil && err != io.EOF {
+ 		rd.close()

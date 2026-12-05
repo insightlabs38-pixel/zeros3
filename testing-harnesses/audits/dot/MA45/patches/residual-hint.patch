@@ -1,0 +1,77 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -81482,7 +81482,7 @@
+ 			return n, err
+ 		}
+ 		f := d.hdr.frames[fi]
+-		k, err := d.x.exec(ops, d.bases, p[n:n+int(min(int64(len(p)-n), f.tpos+f.span-off))], off)
++		k, err := d.x.execMode(ops, d.bases, p[n:n+int(min(int64(len(p)-n), f.tpos+f.span-off))], off, f.mode&xdModeResid != 0)
+ 		n += k
+ 		off += int64(k)
+ 		if err != nil {
+@@ -81835,14 +81835,14 @@
+ func (b *authWinBody) exec(fi int, p []byte, off int64, keep bool) (int, error) {
+ 	n := 0
+ 	for n < len(p) {
+-		ops, err := b.unit(fi, off+int64(n), keep)
++		ops, mayResidual, err := b.unit(fi, off+int64(n), keep)
+ 		if err != nil {
+ 			if errors.Is(err, dwDcoreErrWindowFormat) {
+ 				err = fmt.Errorf("%w: frame %d: %v", errAuthCorrupt, fi, err)
+ 			}
+ 			return n, err
+ 		}
+-		k, err := b.x.exec(ops, b.bases, p[n:], off+int64(n))
++		k, err := b.x.execMode(ops, b.bases, p[n:], off+int64(n), mayResidual)
+ 		n += k
+ 		if err != nil {
+ 			return n, err
+@@ -81855,7 +81855,7 @@
+ }
+ 
+ // unit returns the validated operations that cover target offset off of frame fi.
+-func (b *authWinBody) unit(fi int, off int64, keep bool) ([]xdOp, error) {
++func (b *authWinBody) unit(fi int, off int64, keep bool) ([]xdOp, bool, error) {
+ 	key := authProgKey{int32(fi), 0}
+ 	at, plen := b.wr.tstart[fi], b.wr.frames[fi].plen
+ 	var sg dwDcore_seg
+@@ -81865,7 +81865,7 @@
+ 			return authWinProg{dir: dir, size: int64(len(dir)) * 40}, err
+ 		})
+ 		if err != nil {
+-			return nil, err
++			return nil, false, err
+ 		}
+ 		j := sort.Search(len(d.dir), func(j int) bool { return d.dir[j].tpos+d.dir[j].tlen > off })
+ 		sg, key.seg = d.dir[j], int32(j+1)
+@@ -81893,7 +81893,7 @@
+ 		}
+ 		return authWinProg{ops: ops, size: size}, nil
+ 	})
+-	return pr.ops, err
++	return pr.ops, b.wr.coded && sg.mode&xdModeResid != 0, err
+ }
+ 
+ // cached returns the program or directory k, building it with fn on a miss and keeping it when keep is set
+@@ -81940,6 +81940,11 @@
+ // sources are sorted per base and merged when they overlap or nearly touch, so every needed base interval
+ // is requested once, in order, and only the needed intervals are reconstructed below.
+ func (x *authExecState) exec(ops []xdOp, bases []authBody, p []byte, off int64) (int, error) {
++	return x.execMode(ops, bases, p, off, true)
++}
++
++// execMode can skip the residual pass only for a program validated without the residual mode.
++func (x *authExecState) execMode(ops []xdOp, bases []authBody, p []byte, off int64, mayResidual bool) (int, error) {
+ 	i := sort.Search(len(ops), func(i int) bool { return ops[i].tpos+ops[i].n > off })
+ 	i0 := i
+ 	cs := x.cps[:0]
+@@ -81991,6 +81996,9 @@
+ 		}
+ 		j = k
+ 	}
++	if !mayResidual {
++		return n, nil
++	}
+ 	// residual copies: the base bytes are in place, add their residuals
+ 	for at := 0; i0 < i; i0++ {
+ 		o := ops[i0]

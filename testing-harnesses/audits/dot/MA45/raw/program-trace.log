@@ -1,0 +1,16 @@
+=== RUN   TestMA45WindowProgramTrace
+=== RUN   TestMA45WindowProgramTrace/uncoded=true
+    profile_test.go:17: MA45WINDOW zw2=true key=base frames=13 size=3145731
+    profile_test.go:69: MA45PROGRAMTRACE near uncoded=true maxlive=2 directory=512 miss=2 mru=0 second=1022 deep=0 exact=e45cad208ae97b751e902c43f604466778b392842906fe02be87599fdfcc27e9
+    profile_test.go:69: MA45PROGRAMTRACE uniform uncoded=true maxlive=74 directory=575 miss=256 mru=0 second=92 deep=802 exact=e9369598117f5140dc2053a54e6dfb337331437838579000ddbf75390baebd0c
+    profile_test.go:69: MA45PROGRAMTRACE sliding uncoded=true maxlive=71 directory=512 miss=288 mru=0 second=736 deep=0 exact=f106c3662c4f15d3be502a262af83469be805556ddf7135bbc69b731636bf68a
+=== RUN   TestMA45WindowProgramTrace/uncoded=false
+    profile_test.go:17: MA45WINDOW zw2=false key=base frames=13 size=3145731
+    profile_test.go:69: MA45PROGRAMTRACE near uncoded=false maxlive=2 directory=512 miss=2 mru=0 second=1022 deep=0 exact=e45cad208ae97b751e902c43f604466778b392842906fe02be87599fdfcc27e9
+    profile_test.go:69: MA45PROGRAMTRACE uniform uncoded=false maxlive=107 directory=575 miss=107 mru=0 second=92 deep=951 exact=e9369598117f5140dc2053a54e6dfb337331437838579000ddbf75390baebd0c
+    profile_test.go:69: MA45PROGRAMTRACE sliding uncoded=false maxlive=108 directory=512 miss=108 mru=0 second=736 deep=180 exact=f106c3662c4f15d3be502a262af83469be805556ddf7135bbc69b731636bf68a
+--- PASS: TestMA45WindowProgramTrace (4.58s)
+    --- PASS: TestMA45WindowProgramTrace/uncoded=true (1.82s)
+    --- PASS: TestMA45WindowProgramTrace/uncoded=false (2.76s)
+PASS
+ok  	zeros3	4.587s
