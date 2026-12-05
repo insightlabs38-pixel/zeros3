@@ -1,0 +1,12 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -126620,9 +126620,6 @@
+ 		}
+ 		return plain.Bytes(), rec, nil
+ 	case repPQCodecLZ4Raw:
+-		if err := hcBrotliEnsureDict(); err != nil {
+-			return nil, rec, err
+-		}
+ 		body, seqs, err := hcLz4z3Decode(payload, int(want), hcLz4z3Limits{MaxDecoded: int(c.lim.MaxPage)})
+ 		if err != nil {
+ 			return nil, rec, repPQcorrupt("lz4_raw page: %v", err)

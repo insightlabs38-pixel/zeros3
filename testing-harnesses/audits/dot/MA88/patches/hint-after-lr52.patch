@@ -1,0 +1,24 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -126604,7 +126604,9 @@
+ 		return body, repPQCompRec{ID: repPQCompSnapCmds, Cmds: repSNMarshal(cmds)}, nil
+ 	case repPQCodecZstd:
+ 		var plain, units bytes.Buffer
+-		res, err := repZSParse(bytes.NewReader(payload), &plain, &units, repZSOptions{repZSLimits: c.zstdLimits()})
++		bounds := c.zstdLimits()
++        bounds.shortFrameHint = want
++        res, err := repZSParse(bytes.NewReader(payload), &plain, &units, repZSOptions{repZSLimits: bounds})
+ 		if err != nil {
+ 			return nil, rec, repPQcorrupt("zstd page: %v", err)
+ 		}
+@@ -126721,7 +126723,9 @@
+ 	}
+ 	skel := rec.Zstd[k : k+int(n)]
+ 	units := rec.Zstd[k+int(n):]
+-	_, err := repZSReplay(w, skel, bytes.NewReader(units), bytes.NewReader(body), c.zstdLimits())
++	bounds := c.zstdLimits()
++    bounds.shortFrameHint = int64(len(body))
++    _, err := repZSReplay(w, skel, bytes.NewReader(units), bytes.NewReader(body), bounds)
+ 	return err
+ }
+ 

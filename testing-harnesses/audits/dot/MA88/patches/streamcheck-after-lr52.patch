@@ -1,0 +1,35 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -126571,6 +126571,21 @@
+ // Port source: zeros3-z3/parquetz3/codec.go
+ // Analyze decompresses payload (which must hold exactly want bytes) and describes how to
+ // rebuild it. The returned recipe is verified: Replay(rec, body) equals payload.
++// repPQMatchWriter streams a verified replay against its exact original
++// payload without retaining another compressed page or changing error order.
++type repPQMatchWriter struct { want []byte; n int; mismatch bool }
++
++func (w *repPQMatchWriter) Write(p []byte)(int,error) {
++    if len(p) > len(w.want)-w.n {
++        w.mismatch = true
++    } else {
++        end:=w.n+len(p)
++        w.mismatch = w.mismatch || !bytes.Equal(w.want[w.n:end],p)
++        w.n=end
++    }
++    return len(p),nil
++}
++
+ func (c *repPQCompressor) Analyze(payload []byte, want int64) (body []byte, rec repPQCompRec, err error) {
+ 	switch c.Codec {
+ 	case repPQCodecNone:
+@@ -126614,8 +126629,8 @@
+ 		z := repPQappendUv(nil, uint64(len(res.Raw)))
+ 		z = append(append(z, res.Raw...), units.Bytes()...)
+ 		rec = repPQCompRec{ID: repPQCompZstd, Zstd: z}
+-		var out bytes.Buffer
+-		if err := c.replayZstd(&out, rec, plain.Bytes()); err != nil || !bytes.Equal(out.Bytes(), payload) {
++        out := repPQMatchWriter{want: payload}
++        if err := c.replayZstd(&out, rec, plain.Bytes()); err != nil || out.mismatch || out.n != len(payload) {
+ 			return nil, rec, fmt.Errorf("%w: zstd replay differs from the page (%v)", repPQErrUnsupported, err)
+ 		}
+ 		return plain.Bytes(), rec, nil

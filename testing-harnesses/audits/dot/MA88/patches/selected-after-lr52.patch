@@ -1,0 +1,83 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -126195,17 +126195,7 @@
+ }
+ 
+ // Port source: zeros3-z3/parquetz3/analyze.go
+-func repPQsameBytes(a, b []byte) bool {
+-	if len(a) != len(b) {
+-		return false
+-	}
+-	for i := range a {
+-		if a[i] != b[i] {
+-			return false
+-		}
+-	}
+-	return true
+-}
++func repPQsameBytes(a, b []byte) bool { return bytes.Equal(a,b) }
+ 
+ // Port source: zeros3-z3/parquetz3/analyze.go
+ // Chunk analyses one column chunk: it decides logical or opaque, verifies every page's
+@@ -126571,6 +126561,21 @@
+ // Port source: zeros3-z3/parquetz3/codec.go
+ // Analyze decompresses payload (which must hold exactly want bytes) and describes how to
+ // rebuild it. The returned recipe is verified: Replay(rec, body) equals payload.
++// repPQMatchWriter streams a verified replay against its exact original
++// payload without retaining another compressed page or changing error order.
++type repPQMatchWriter struct { want []byte; n int; mismatch bool }
++
++func (w *repPQMatchWriter) Write(p []byte)(int,error) {
++    if len(p) > len(w.want)-w.n {
++        w.mismatch = true
++    } else {
++        end:=w.n+len(p)
++        w.mismatch = w.mismatch || !bytes.Equal(w.want[w.n:end],p)
++        w.n=end
++    }
++    return len(p),nil
++}
++
+ func (c *repPQCompressor) Analyze(payload []byte, want int64) (body []byte, rec repPQCompRec, err error) {
+ 	switch c.Codec {
+ 	case repPQCodecNone:
+@@ -126604,7 +126609,9 @@
+ 		return body, repPQCompRec{ID: repPQCompSnapCmds, Cmds: repSNMarshal(cmds)}, nil
+ 	case repPQCodecZstd:
+ 		var plain, units bytes.Buffer
+-		res, err := repZSParse(bytes.NewReader(payload), &plain, &units, repZSOptions{repZSLimits: c.zstdLimits()})
++		bounds := c.zstdLimits()
++        bounds.shortFrameHint = want
++        res, err := repZSParse(bytes.NewReader(payload), &plain, &units, repZSOptions{repZSLimits: bounds})
+ 		if err != nil {
+ 			return nil, rec, repPQcorrupt("zstd page: %v", err)
+ 		}
+@@ -126614,15 +126621,12 @@
+ 		z := repPQappendUv(nil, uint64(len(res.Raw)))
+ 		z = append(append(z, res.Raw...), units.Bytes()...)
+ 		rec = repPQCompRec{ID: repPQCompZstd, Zstd: z}
+-		var out bytes.Buffer
+-		if err := c.replayZstd(&out, rec, plain.Bytes()); err != nil || !bytes.Equal(out.Bytes(), payload) {
++        out := repPQMatchWriter{want: payload}
++        if err := c.replayZstd(&out, rec, plain.Bytes()); err != nil || out.mismatch || out.n != len(payload) {
+ 			return nil, rec, fmt.Errorf("%w: zstd replay differs from the page (%v)", repPQErrUnsupported, err)
+ 		}
+ 		return plain.Bytes(), rec, nil
+ 	case repPQCodecLZ4Raw:
+-		if err := hcBrotliEnsureDict(); err != nil {
+-			return nil, rec, err
+-		}
+ 		body, seqs, err := hcLz4z3Decode(payload, int(want), hcLz4z3Limits{MaxDecoded: int(c.lim.MaxPage)})
+ 		if err != nil {
+ 			return nil, rec, repPQcorrupt("lz4_raw page: %v", err)
+@@ -126721,7 +126725,9 @@
+ 	}
+ 	skel := rec.Zstd[k : k+int(n)]
+ 	units := rec.Zstd[k+int(n):]
+-	_, err := repZSReplay(w, skel, bytes.NewReader(units), bytes.NewReader(body), c.zstdLimits())
++	bounds := c.zstdLimits()
++    bounds.shortFrameHint = int64(len(body))
++    _, err := repZSReplay(w, skel, bytes.NewReader(units), bytes.NewReader(body), bounds)
+ 	return err
+ }
+ 

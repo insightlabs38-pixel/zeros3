@@ -1,0 +1,5 @@
+# MA88 phase A: Exact source analysis and cold codec isolation
+
+On a fresh process a real 5,003-byte Parquet LZ4 payload loaded an unrelated Brotli static dictionary under baseline. The isolated replay and compressed hash remained identical without initialization; first-use measured ~967→328 KB allocated. Eleven actual native Parquet files retained identical recipe, stats, source read traces, full replay and four exact ranges, including opaque/nested and multiple compression families.
+
+The composition propagates known Zstd decoded length as an allocation hint only, compares replay bytes against the original without building another compressed output, and uses vectorizable byte equality in layout verification. Whole unmodified DuckDB/PyArrow fixture encoding allocated 195.61→155.56 MB and 246.07→145.84 MB respectively under this first version. Continued trials isolate the minimum predecessor-ring cost, measure a bounded one-chunk proven-page cache against parsing and content mutation, and price reusing the already-read header/payload overlap. No tested patch here changes declared Zstd limits, admits new codecs, or changes the exact replay requirement.

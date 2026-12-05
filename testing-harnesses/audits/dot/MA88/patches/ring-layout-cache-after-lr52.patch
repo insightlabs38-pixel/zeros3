@@ -1,0 +1,250 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -75102,7 +75102,11 @@
+ 		m.prev = make([]uint32, hint)
+ 	} else {
+ 		m.head = make([]uint32, 1<<hb)
+-		m.prev = make([]uint32, size)
++        if hint>0 && hint<=64<<10 && int64(size)>=4*hint {
++            // Keep dense hash buckets for small windows; only defer untouched
++            // predecessor storage. The on-wire hash and ring masks stay put.
++            m.prev=make([]uint32,hint)
++        } else { m.prev = make([]uint32, size) }
+ 	}
+ 	return m
+ }
+@@ -75110,11 +75114,11 @@
+ // materialize keeps the old bucket numbers and predecessor ring slots
+ // exactly. A short hint never limits a valid sequence of positions.
+ func (m *repZSmatchModel) materialize() {
+-	m.head = make([]uint32, 1<<m.hbits)
+-	for k, v := range m.smallHeads {
+-		m.head[k] = v
+-	}
+-	m.smallHeads = nil
++    if m.smallHeads != nil {
++        m.head = make([]uint32, 1<<m.hbits)
++        for k,v:=range m.smallHeads { m.head[k]=v }
++        m.smallHeads=nil
++    }
+ 	prev := make([]uint32, int(m.mask)+1)
+ 	copy(prev, m.prev)
+ 	m.prev = prev
+@@ -75147,12 +75151,11 @@
+ 	if limit > last {
+ 		limit = last
+ 	}
++    if int64(len(m.prev))<int64(m.mask)+1 && limit>int64(len(m.prev)) {
++        m.materialize()
++    }
+ 	for m.smallHeads != nil && m.ins < limit {
+ 		slot := uint32(m.ins) & m.mask
+-		if slot >= uint32(len(m.prev)) {
+-			m.materialize()
+-			break
+-		}
+ 		h := m.hash(v.buf[m.ins-v.base:])
+ 		m.prev[slot] = m.smallHeads[h]
+ 		m.smallHeads[h] = uint32(m.ins) + 1
+@@ -126043,6 +126046,17 @@
+ 
+ // Port source: zeros3-z3/parquetz3/analyze.go
+ // ChunkPlan is the verified plan of one column chunk.
++// A one-chunk cache for deterministic Zstd pages. The planned source
++// must still be read again and match both verified receipts before use.
++type repPQPageCache struct{
++    header, payload [32]byte
++    levels, values []byte
++    compression repPQCompRec
++}
++
++const repPQTrialPageBytes = 2<<20
++const repPQTrialPageCount = 256
++
+ type repPQChunkPlan struct {
+ 	Chunk       *repPQChunk
+ 	Opaque      bool
+@@ -126051,6 +126065,9 @@
+ 	DictMode    uint8
+ 	DictEntries int
+ 	dict        *repPQdict
++    retainedPage []repPQPageCache
++    cachedBytes int
++
+ }
+ 
+ // Port source: zeros3-z3/parquetz3/analyze.go
+@@ -126162,11 +126179,7 @@
+ // Port source: zeros3-z3/parquetz3/analyze.go
+ // readPage fetches a page's payload and decompresses it with exact-replay analysis. For
+ // v2 pages the level bytes are returned apart and only the value section is compressed.
+-func (a *repPQAnalyzer) readPage(c *repPQChunk, p *repPQPage, spec repPQcolSpec) (levels, values []byte, rec repPQCompRec, err error) {
+-	payload, err := repPQReadPayload(a.R, p)
+-	if err != nil {
+-		return nil, nil, rec, err
+-	}
++func (a *repPQAnalyzer) readPage(c *repPQChunk, p *repPQPage, spec repPQcolSpec, payload []byte) (levels, values []byte, rec repPQCompRec, err error) {
+ 	cp := a.comp(c.Codec)
+ 	if p.Type == repPQPageDataV2 {
+ 		if p.RepLen != 0 {
+@@ -126195,17 +126208,7 @@
+ }
+ 
+ // Port source: zeros3-z3/parquetz3/analyze.go
+-func repPQsameBytes(a, b []byte) bool {
+-	if len(a) != len(b) {
+-		return false
+-	}
+-	for i := range a {
+-		if a[i] != b[i] {
+-			return false
+-		}
+-	}
+-	return true
+-}
++func repPQsameBytes(a, b []byte) bool { return bytes.Equal(a,b) }
+ 
+ // Port source: zeros3-z3/parquetz3/analyze.go
+ // Chunk analyses one column chunk: it decides logical or opaque, verifies every page's
+@@ -126247,7 +126250,10 @@
+ func (a *repPQAnalyzer) chunkPass(c *repPQChunk, plan *repPQChunkPlan, sk *repPQsink) error {
+ 	spec := a.spec(c.Col)
+ 	pass1 := plan.Pages == nil
+-	var d *repPQdict
++	if !pass1 {
++        defer func() { plan.retainedPage=nil; plan.cachedBytes=0 }()
++    }
++    var d *repPQdict
+ 	rs := a.Runs(c.Col)
+ 	nextIdx, firstPlain, predicted := 0, false, true
+ 	pi := 0
+@@ -126259,7 +126265,20 @@
+ 		if pass1 && pi >= a.Lim.MaxPages {
+ 			return repPQlimitErr("pages")
+ 		}
+-		levels, values, rec, err := a.readPage(c, p, spec)
++        payload,err:=repPQReadPayload(a.R,p)
++        var levels,values []byte
++        var rec repPQCompRec
++        var cached *repPQPageCache
++        if err==nil && !pass1 && pi<len(plan.retainedPage) {
++            r:=&plan.retainedPage[pi]
++            if sha256.Sum256(hdr)==r.header && sha256.Sum256(payload)==r.payload {
++                cached=r
++                levels,values,rec=r.levels,r.values,r.compression
++            }
++        }
++        if err==nil && cached==nil {
++            levels,values,rec,err=a.readPage(c,p,spec,payload)
++        }
+ 		if err != nil {
+ 			if errors.Is(err, repPQErrUnsupported) || errors.Is(err, repPQErrCorrupt) {
+ 				return repPQopq("page %d: %v", pi, err)
+@@ -126318,6 +126337,14 @@
+ 			if p.Type == repPQPageDataV2 && int(p.NumNulls) != pc.n-pc.present {
+ 				return repPQopq("v2 num_nulls %d, levels say %d", p.NumNulls, pc.n-pc.present)
+ 			}
++            var levelSize int
++            if cached!=nil && pi<len(plan.Pages) {
++                // The page and payload are byte-identical and its parse has
++                // used the same already proved dictionary. Reuse layout only.
++                prior:=&plan.Pages[pi]
++                info.Lay,info.Present,info.Mode,info.Body=prior.Lay,pc.present,repPQModeData,prior.Body
++                levelSize=len(levels)
++            } else {
+ 			std := repPQlayout{}
+ 			if a.NoPredict {
+ 				std = lay
+@@ -126353,7 +126380,9 @@
+ 			}
+ 			info.Lay, info.Present, info.Mode = std, pc.present, repPQModeData
+ 			info.Body = int64(len(lb) + len(vb))
+-			if p.Type == repPQPageDataV2 && (int64(p.Uncomp) != info.Body || int(p.DefLen) != len(lb)) {
++            levelSize=len(lb)
++            }
++			if p.Type == repPQPageDataV2 && (int64(p.Uncomp) != info.Body || int(p.DefLen) != levelSize) {
+ 				return repPQopq("v2 page sizes disagree with its header")
+ 			}
+ 			if p.Type == repPQPageData && int64(p.Uncomp) != info.Body {
+@@ -126389,6 +126418,19 @@
+ 				return err
+ 			}
+ 		}
++        if pass1 && c.Codec==repPQCodecZstd && pi==len(plan.retainedPage) &&
++            pi<repPQTrialPageCount && rec.ID==repPQCompZstd {
++            want:=len(levels)+len(values)+len(rec.Zstd)+192
++            if want<=repPQTrialPageBytes-plan.cachedBytes {
++                item:=repPQPageCache{
++                    header:sha256.Sum256(hdr),payload:sha256.Sum256(payload),
++                    levels:bytes.Clone(levels),values:bytes.Clone(values),
++                    compression:repPQCompRec{ID:rec.ID,Zstd:bytes.Clone(rec.Zstd)},
++                }
++                plan.retainedPage=append(plan.retainedPage,item)
++                plan.cachedBytes+=want
++            }
++        }
+ 		if pass1 {
+ 			info.Comp.Cmds, info.Comp.Zstd = nil, nil
+ 			if err := a.retainLayout(&info); err != nil {
+@@ -126571,6 +126613,21 @@
+ // Port source: zeros3-z3/parquetz3/codec.go
+ // Analyze decompresses payload (which must hold exactly want bytes) and describes how to
+ // rebuild it. The returned recipe is verified: Replay(rec, body) equals payload.
++// repPQMatchWriter streams a verified replay against its exact original
++// payload without retaining another compressed page or changing error order.
++type repPQMatchWriter struct { want []byte; n int; mismatch bool }
++
++func (w *repPQMatchWriter) Write(p []byte)(int,error) {
++    if len(p) > len(w.want)-w.n {
++        w.mismatch = true
++    } else {
++        end:=w.n+len(p)
++        w.mismatch = w.mismatch || !bytes.Equal(w.want[w.n:end],p)
++        w.n=end
++    }
++    return len(p),nil
++}
++
+ func (c *repPQCompressor) Analyze(payload []byte, want int64) (body []byte, rec repPQCompRec, err error) {
+ 	switch c.Codec {
+ 	case repPQCodecNone:
+@@ -126604,7 +126661,9 @@
+ 		return body, repPQCompRec{ID: repPQCompSnapCmds, Cmds: repSNMarshal(cmds)}, nil
+ 	case repPQCodecZstd:
+ 		var plain, units bytes.Buffer
+-		res, err := repZSParse(bytes.NewReader(payload), &plain, &units, repZSOptions{repZSLimits: c.zstdLimits()})
++		bounds := c.zstdLimits()
++        bounds.shortFrameHint = want
++        res, err := repZSParse(bytes.NewReader(payload), &plain, &units, repZSOptions{repZSLimits: bounds})
+ 		if err != nil {
+ 			return nil, rec, repPQcorrupt("zstd page: %v", err)
+ 		}
+@@ -126614,15 +126673,12 @@
+ 		z := repPQappendUv(nil, uint64(len(res.Raw)))
+ 		z = append(append(z, res.Raw...), units.Bytes()...)
+ 		rec = repPQCompRec{ID: repPQCompZstd, Zstd: z}
+-		var out bytes.Buffer
+-		if err := c.replayZstd(&out, rec, plain.Bytes()); err != nil || !bytes.Equal(out.Bytes(), payload) {
++        out := repPQMatchWriter{want: payload}
++        if err := c.replayZstd(&out, rec, plain.Bytes()); err != nil || out.mismatch || out.n != len(payload) {
+ 			return nil, rec, fmt.Errorf("%w: zstd replay differs from the page (%v)", repPQErrUnsupported, err)
+ 		}
+ 		return plain.Bytes(), rec, nil
+ 	case repPQCodecLZ4Raw:
+-		if err := hcBrotliEnsureDict(); err != nil {
+-			return nil, rec, err
+-		}
+ 		body, seqs, err := hcLz4z3Decode(payload, int(want), hcLz4z3Limits{MaxDecoded: int(c.lim.MaxPage)})
+ 		if err != nil {
+ 			return nil, rec, repPQcorrupt("lz4_raw page: %v", err)
+@@ -126721,7 +126777,9 @@
+ 	}
+ 	skel := rec.Zstd[k : k+int(n)]
+ 	units := rec.Zstd[k+int(n):]
+-	_, err := repZSReplay(w, skel, bytes.NewReader(units), bytes.NewReader(body), c.zstdLimits())
++	bounds := c.zstdLimits()
++    bounds.shortFrameHint = int64(len(body))
++    _, err := repZSReplay(w, skel, bytes.NewReader(units), bytes.NewReader(body), bounds)
+ 	return err
+ }
+ 
