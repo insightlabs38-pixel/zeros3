@@ -20,8 +20,8 @@ def cpu(p):
     return sum(map(float,p.read_text().split(',')[:2]))
 def rows(group):
     for v in group:
-        if v=='range':
-            path=raw/'range'
+        if v in ('range','replay-scratch'):
+            path=raw/v
             pair=lambda i,k:path/f'{i}.{k}.log'
             base='stock'
         else:
@@ -39,11 +39,11 @@ def rows(group):
                 av,bv=[x[k] for x in a],[x[k] for x in b]
                 ratios=[100*(y/x-1) for x,y in zip(av,bv) if x]
                 yield v,base,case,metric,med(av),med(bv),round(med(ratios),4),round(min(ratios),4),round(max(ratios),4),sum(r<0 for r in ratios)
-        if v!='range':
+        if v not in ('range','replay-scratch'):
             a,b=([cpu(pair(i,base).with_suffix('.time')) for i in range(1,6)],[cpu(pair(i,v).with_suffix('.time')) for i in range(1,6)])
             q=[100*(y/x-1) for x,y in zip(a,b)]
             yield v,base,'fixed native parse and replay','CPU seconds',med(a),med(b),round(med(q),4),round(min(q),4),round(max(q),4),sum(r<0 for r in q)
 with (out/'summary.csv').open('w') as f:
-    w=csv.writer(f)
+    w=csv.writer(f, lineterminator="\n")
     w.writerow(['variant','baseline','case','metric','stock_median','candidate_median','paired_change_pct','min_pct','max_pct','pairs_improved'])
     w.writerows(rows(sys.argv[3:] or ['eager','compact','seq','writer','known','combined','range']))
