@@ -158,3 +158,11 @@ At 115 segments, the immutable origin index costs one cold heap allocation and r
 ### MA41-IDEA-02: Calibrate selective exact restart policy by stored pack touches
 
 Narrow explicit replay reduced stored CAS record bytes by 33.2% in a matched 92-read scratch lane, but there were no observed gains on many crossing geometries and current admission constrains explicit archive representation. A future combined experiment can compare priced selective explicit units from LR29 with a geometry-aware prediction of actual CDC chunk touches and a frozen storage budget. Evaluate mixed-mode real native constructors and local cold/hot controls, not only inferred plaintext spans. Confidence: anchored I/O effect on this lane; broader policy untested.
+
+### MA42-IDEA-01: Bound authentic intermediate delta materialization
+
+Leaf hashing removed about 31 MB/op from the authentic pack's resolve allocation above early inflater improvements. Remaining intermediate chains genuinely need parent payloads, and the DFS stack still holds stale pointers in popped capacity until root resolution completes. Test clearing pointers and a shared checked delta walker separately before any storage-aware cache. Measure peak retained memory on a branching authentic chain, not just bytes allocated. Confidence: observed leaf benefit; intermediate alternatives untested.
+
+### MA42-IDEA-02: Price Git idx validation by real source cost
+
+Small Git index validation read 1.86× file size in six ReadAt calls. Compression and replay dominate this sample. Only if cache traces show the repeated pass is material, test fixed-window sequential hash plus sorted ID/fanout/offset proof, and compare old error priority and budget semantics exactly. Confidence: measured extra reads; broader benefit unproved.

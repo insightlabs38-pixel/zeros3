@@ -8,7 +8,7 @@ def proof(p):
  return {m.group(1):m.group(2,3) for m in re.finditer(r'MA42 (\S+) .*?tape=(\w+) wire=(\w+)',shot)}
 expected=proof(base)
 assert len(expected)==5
-for f in (raw/('exact' if kind=='screen' else 'leaf-exact')).glob('*.log'):
+for f in ([raw/'final-proof.log'] if kind=='final' else (raw/('exact' if kind=='screen' else 'leaf-exact')).glob('*.log')):
  assert proof(f)==expected,f
 cases=collections.defaultdict(dict)
 for f in (raw/kind).glob('*.log'):

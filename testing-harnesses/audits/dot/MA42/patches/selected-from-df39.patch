@@ -1,0 +1,251 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -76927,6 +76927,53 @@
+ 	return out, nil
+ }
+ 
++// repGTDeltaID checks every delta span and hashes it without materializing an unneeded leaf.
++func repGTDeltaID(a repGTAlgo, t repGTObjType, base, d []byte, maxOut int64) ([]byte, error) {
++	src, tgt, i, err := repGTParseDeltaHeader(d)
++	if err != nil {
++		return nil, err
++	}
++	if src != uint64(len(base)) {
++		return nil, repGTcorrupt("delta source size %d, base %d", src, len(base))
++	}
++	if maxOut > 0 && tgt > uint64(maxOut) {
++		return nil, repGTlimit("delta target %d > %d", tgt, maxOut)
++	}
++	if tgt > uint64(len(d))*0x10000 {
++		return nil, repGTcorrupt("delta target %d impossible from %d delta bytes", tgt, len(d))
++	}
++	h := a.New()
++	h.Write(repGTCanonHeader(t, int64(tgt)))
++	var out uint64
++	for i < len(d) {
++		off, size, ins, nx, err := repGTnextOp(d, i)
++		if err != nil {
++			return nil, err
++		}
++		i = nx
++		if ins != nil {
++			if out+uint64(len(ins)) > tgt {
++				return nil, repGTcorrupt("delta output exceeds declared target")
++			}
++			h.Write(ins)
++			out += uint64(len(ins))
++			continue
++		}
++		if off > src || size > src-off {
++			return nil, repGTcorrupt("delta copy %d+%d outside base %d", off, size, src)
++		}
++		if out+size > tgt {
++			return nil, repGTcorrupt("delta output exceeds declared target")
++		}
++		h.Write(base[off : off+size])
++		out += size
++	}
++	if out != tgt {
++		return nil, repGTcorrupt("delta produced %d bytes, declared %d", out, tgt)
++	}
++	return h.Sum(nil), nil
++}
++
+ // Port source: zeros3-z3/gitz3/gitz3.go
+ var (
+ 	repGTErrCorrupt     = errors.New("gitz3: corrupt")
+@@ -77588,7 +77635,12 @@
+ 	}
+ 	var window [repGTmaxEntryHdr]byte
+ 	d := window[:min(int64(repGTmaxEntryHdr), body-off)]
+-	if err := repGTreadFullAt(p.src, d, off); err != nil {
++	// A preceding inflater may already have fetched this header. Its
++	// CRC was charged only for the bytes that preceding stream consumed.
++	if zr.r == p.src && zr.end == body && off >= zr.pos() && off+int64(len(d)) <= zr.next {
++		k := zr.n - int(zr.next-off)
++		copy(d, zr.buf[k:k+len(d)])
++	} else if err := repGTreadFullAt(p.src, d, off); err != nil {
+ 		return e, err
+ 	}
+ 	i := int64(0)
+@@ -77653,7 +77705,7 @@
+ 		return e, repGTcorrupt("entry type %d", e.Kind)
+ 	}
+ 	e.ZOff = off + i
+-	zr.reset(p.src, e.ZOff, body, crc32.ChecksumIEEE(d[:i]))
++	zr.resetPack(p.src, e.ZOff, body, crc32.ChecksumIEEE(d[:i]))
+ 	zl, err := repGTinflateZlibFrom(zr, e.Size, io.Discard)
+ 	if err != nil {
+ 		return e, err
+@@ -77670,13 +77722,15 @@
+ // consumed (and their CRC-32) is exact; compress/flate uses it directly because it
+ // implements io.ByteReader.
+ type repGTzreader struct {
+-	r    io.ReaderAt
+-	next int64 // source offset of the next byte to buffer
+-	end  int64
+-	buf  [4 << 10]byte
+-	i, n int
+-	h    int    // buf[h:i] is consumed but not yet folded into crc
+-	crc  uint32 // CRC-32 over the header bytes given to reset plus every consumed byte
++	copyBuf []byte        // scratch used only while this reader owns an inflate stream
++	flate   io.ReadCloser // owned by this byte reader, never shared between active streams
++	r       io.ReaderAt
++	next    int64 // source offset of the next byte to buffer
++	end     int64
++	buf     [4 << 10]byte
++	i, n    int
++	h       int    // buf[h:i] is consumed but not yet folded into crc
++	crc     uint32 // CRC-32 over the header bytes given to reset plus every consumed byte
+ }
+ 
+ // Port source: zeros3-z3/gitz3/pack.go
+@@ -77695,6 +77749,17 @@
+ }
+ 
+ // Port source: zeros3-z3/gitz3/pack.go
++func (z *repGTzreader) resetPack(r *io.SectionReader, off, end int64, crc uint32) {
++	// Bytes already fetched from this pack body are valid on the same
++	// forward parse, but the next entry needs its own header CRC.
++	if z.r == r && z.end == end && off >= z.pos() && off <= z.next {
++		z.i = z.n - int(z.next-off)
++		z.h, z.crc = z.i, crc
++		return
++	}
++	z.reset(r, off, end, crc)
++}
++
+ func (z *repGTzreader) sync() {
+ 	z.crc = crc32.Update(z.crc, crc32.IEEETable, z.buf[z.h:z.i])
+ 	z.h = z.i
+@@ -77784,10 +77849,18 @@
+ 	if cmf&15 != 8 || cmf>>4 > 7 || (uint(cmf)<<8|uint(flg))%31 != 0 || flg&0x20 != 0 {
+ 		return 0, repGTcorrupt("zlib header %02x%02x", cmf, flg)
+ 	}
+-	fr := flate.NewReader(z)
++	if z.flate == nil {
++		z.flate = flate.NewReader(z)
++	} else if err := z.flate.(flate.Resetter).Reset(z, nil); err != nil {
++		return 0, repGTcorrupt("inflate reset: %v", err)
++	}
++	fr := z.flate
+ 	defer fr.Close()
+ 	sink := &repGTadlerSink{h: adler32.New()}
+-	n, err := io.Copy(io.MultiWriter(sink, w), io.LimitReader(fr, want+1))
++	if z.copyBuf == nil {
++		z.copyBuf = make([]byte, 32<<10)
++	}
++	n, err := io.CopyBuffer(io.MultiWriter(sink, w), io.LimitReader(fr, want+1), z.copyBuf)
+ 	if err != nil {
+ 		return 0, repGTcorrupt("inflate: %v", err)
+ 	}
+@@ -77889,10 +77962,9 @@
+ 		next    int
+ 	}
+ 	var stack []frame
+-	register := func(i int, t repGTObjType, payload []byte, depth int) error {
++	registerID := func(i int, t repGTObjType, size int64, id, payload []byte, depth int) error {
+ 		e := &p.Entries[i]
+-		e.Type, e.RSize, e.Depth = t, int64(len(payload)), depth
+-		e.ID = repGTObjectID(p.Algo, t, payload)
++		e.Type, e.RSize, e.Depth, e.ID = t, size, depth, id
+ 		if _, dup := ids[string(e.ID)]; dup {
+ 			return repGTErrUnsupported
+ 		}
+@@ -77912,8 +77984,27 @@
+ 		stack = append(stack, frame{idx: i, payload: payload, kids: kids})
+ 		return nil
+ 	}
++	register := func(i int, t repGTObjType, payload []byte, depth int) error {
++		return registerID(i, t, int64(len(payload)), repGTObjectID(p.Algo, t, payload), payload, depth)
++	}
+ 	for _, r := range roots {
+ 		e := &p.Entries[r]
++		// An unresolved earlier/later REF child can name a root by its
++		// computed identity, so do not discard bytes while any REF waits.
++		if len(refWait) == 0 && len(ofsKids[r]) == 0 {
++			t := repGTObjType(e.Kind)
++			h := p.Algo.New()
++			h.Write(repGTCanonHeader(t, e.Size))
++			if err := p.InflateTo(r, h); err != nil {
++				return st, err
++			}
++			st.Inflated += e.Size
++			st.Full++
++			if err := registerID(r, t, e.Size, h.Sum(nil), nil, 0); err != nil {
++				return st, err
++			}
++			continue
++		}
+ 		pl, err := p.Inflate(r)
+ 		if err != nil {
+ 			return st, err
+@@ -77953,6 +78044,19 @@
+ 			if st.DeltaOut += int64(tgt); st.DeltaOut > lim.MaxDeltaOut {
+ 				return st, repGTlimit("delta output > %d", lim.MaxDeltaOut)
+ 			}
++			t, depth := p.Entries[f.idx].Type, p.Entries[f.idx].Depth+1
++			if len(refWait) == 0 && len(ofsKids[k]) == 0 {
++				id, err := repGTDeltaID(p.Algo, t, f.payload, d, lim.MaxObjectSize)
++				if err != nil {
++					return st, err
++				}
++				ke.Base = f.idx
++				st.Delta++
++				if err := registerID(k, t, int64(tgt), id, nil, depth); err != nil {
++					return st, err
++				}
++				continue
++			}
+ 			out, err := repGTApplyDelta(f.payload, d, lim.MaxObjectSize)
+ 			if err != nil {
+ 				return st, err
+@@ -78149,6 +78253,10 @@
+ 	return b
+ }
+ func repGitRebuildSeq(meta []byte, pieces []gitEntry, get func([32]byte) ([]byte, error), w io.Writer) error {
++	return repGitRebuildExactSeq(meta, pieces, func(pc gitEntry) ([]byte, error) { return get(pc.sha) }, w)
++}
++
++func repGitRebuildExactSeq(meta []byte, pieces []gitEntry, get func(gitEntry) ([]byte, error), w io.Writer) error {
+ 	m := &repGTmreader{b: meta}
+ 	if m.byte() != repGTmetaMagic {
+ 		return repGTcorrupt("recipe magic")
+@@ -78230,14 +78338,18 @@
+ 				return err
+ 			}
+ 			for _, pc := range ps {
+-				b, err := get(pc.sha)
++				b, err := get(pc)
+ 				if err != nil {
+ 					return err
+ 				}
+ 				if len(b) > 64<<20-len(z) {
+ 					return repGTlimit("compressed entry exceeds 64 MiB")
+ 				}
+-				z = append(z, b...)
++				if nz == 1 {
++					z = b
++				} else {
++					z = append(z, b...)
++				}
+ 			}
+ 		} else {
+ 			return repGTErrUnsupported // plaintext/set forms remain research-only
+@@ -78321,14 +78433,10 @@
+ 		return err
+ 	}
+ 	pieces := tab
+-	size := map[[32]byte]int64{}
+-	for _, e := range tab {
+-		size[e.sha] = e.size
+-	}
+ 	fetched := 0
+-	err = repGitRebuildSeq(meta, pieces, func(id [32]byte) ([]byte, error) {
++	err = repGitRebuildExactSeq(meta, pieces, func(pc gitEntry) ([]byte, error) {
+ 		fetched++
+-		return c.getExact([32]byte(id), size[id])
++		return c.getExact(pc.sha, pc.size)
+ 	}, c.W)
+ 	if err == nil && fetched != len(pieces) {
+ 		return fmt.Errorf("%w: Git recipe consumed %d of %d streams", errRepCorrupt, fetched, len(pieces))
