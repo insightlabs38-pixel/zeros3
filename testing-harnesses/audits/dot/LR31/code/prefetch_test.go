@@ -57,6 +57,11 @@ func TestLR31PrefetchWindows(t *testing.T) {
 				budget += min(end, off+width) - max(at, off)
 			}
 		}
+		if off == int64(len(all)) && lr31StockZeroWidthEOF {
+			// Baseline schedules the final chunk even though no byte overlaps.
+			// Preserve this as its own measured ablation, not an in-range change.
+			want = append(want, ps[len(ps)-1].SHA)
+		}
 		less := func(a [][32]byte) { sort.Slice(a, func(i, j int) bool { return bytes.Compare(a[i][:], a[j][:]) < 0 }) }
 		less(hits)
 		less(want)

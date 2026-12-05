@@ -1,0 +1,57 @@
+=== RUN   TestMA44Exact
+    body_test.go:88: MA44 pin-1 bytes=107 wire=8dc8629dcaa9e68a59ea052051af3acce8d7390ed675c7ba7655684155bde285
+    body_test.go:88: MA44 pin-16 bytes=632 wire=bdba989ca0d28ce0aa5c96503e47d7d0e1ed6616cf6dbf6eac3f9f1ca4a7a906
+    body_test.go:88: MA44 pin-128 bytes=4541 wire=15102e28839a8b4d636304261bfbc6396ff0b5551e92cd3be83f12cf074d5282
+    body_test.go:88: MA44 pin-512 bytes=17931 wire=ec8ec7c646917a4d4a30faeb459be1ed11146d6b25dec538d1aa9dab256e7ca9
+    body_test.go:88: MA44 pin-8192 bytes=285766 wire=2d33b04fba668380c8b6c306179141f002e235094c51827f190f3978dae29ae4
+    body_test.go:88: MA44 delta-64 bytes=2376 wire=b7e72ce5a4d640cb249d6184e3f90e0572f5b8f14a61a82c620c9e4602289eab
+    body_test.go:88: MA44 rep bytes=173 wire=572f6b8bde015e3c083ca15d193ac1ff3c98b5f256d46dfb10d2e3dd0c6c8c1a
+    body_test.go:103: MA44 dictionary 16384 wire=461695fa527d08f2cc760804c8454374b109f5cb987a3451582e1d59bc4df727
+--- PASS: TestMA44Exact (0.01s)
+=== RUN   TestLR31NativeRead
+    native_test.go:65: LR31NATIVE n=0 ranges=683 receipt=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 whole=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    native_test.go:65: LR31NATIVE n=1 ranges=683 receipt=92da7baf2b33a7dae4b71165b551d3e1ef7e2a09e9597a4c561945a9f40e5824 whole=3a9e997d27c80f6f10c32ab9148a5a08888720c4c949f465e82074278eee97e0
+    native_test.go:65: LR31NATIVE n=7 ranges=683 receipt=02227eb53d6af33c6f343d85fe8e51a3275331360750429a1d7873dba1b79788 whole=5da100d64c6d0dbfa27edce6cf5c6c2b16250d438d06e97d3b157829508567cd
+    native_test.go:65: LR31NATIVE n=8 ranges=683 receipt=cf9554defbbb15a6a9bc498056e62a6d33563c295b374ef14124e9b6ddcd719d whole=9a2e699059113376360a8905d13759026eede81e9b42e75f2f892776c1ac4fd9
+    native_test.go:65: LR31NATIVE n=9 ranges=683 receipt=bb00822940a95bbc7eef1f37e479d8caaa3d2874e616f10d9278c1daea9d6749 whole=d64962883a7f2ea1d70c69d2f39aec737138f1625cceea5296a0f5f97b43b5e0
+    native_test.go:65: LR31NATIVE n=31 ranges=683 receipt=8d6ef05dd16432c1704f227fa0571e7ddbe9ff8116e56c02f3b9c66a1e93e5a3 whole=eca32405f7df9cac2b0672cbe52fa2e67b4cb6151800164b989d815509aca9d6
+    native_test.go:65: LR31NATIVE n=32 ranges=683 receipt=02d646398b104144edc290782f09009a69db41ce274c75fc3d5b4cfd0623bca8 whole=b444c4ede3d8fd9204ddf77811b0784a5de6e3f8cb4f0b4da718b3452e036f08
+    native_test.go:65: LR31NATIVE n=33 ranges=683 receipt=3806b364e8194908ffe05fa1ffe80268850d1baf97a42b84903f207f3bc887c6 whole=d0999b76a7a8e814c59af24765e713f05f42a4062f7b8fb2819131f78271f732
+    native_test.go:65: LR31NATIVE n=257 ranges=683 receipt=4331c45908dcce45c0b136d2b5547bd06b9fccb7dc14a9cbb250d8fe6e456158 whole=62ca413f77b3d245c82087720d041dad3f964720b66d67e5dd85bb093beb5998
+    native_test.go:65: LR31NATIVE n=8192 ranges=683 receipt=fa2c931002c0272279d7be8eadd60c8250d6ed6a390cadc4066db2d3ee9e119a whole=24824df56c7c933ac980ed763bd1e41c7b7a429e064fae5b1b10d026e6e8c045
+--- PASS: TestLR31NativeRead (0.16s)
+=== RUN   TestLR31NativeLocate
+--- PASS: TestLR31NativeLocate (0.00s)
+=== RUN   TestLR31PrefetchWindows
+    prefetch_test.go:80: LR31PREFETCH off=0 width=1 scheduled=1 budget=1
+    prefetch_test.go:80: LR31PREFETCH off=484067 width=2 scheduled=2 budget=2
+    prefetch_test.go:80: LR31PREFETCH off=484068 width=4096 scheduled=1 budget=4096
+    prefetch_test.go:80: LR31PREFETCH off=2046135 width=168276 scheduled=4 budget=168276
+    prefetch_test.go:80: LR31PREFETCH off=2144976 width=262144 scheduled=5 budget=262144
+    prefetch_test.go:80: LR31PREFETCH off=4310400 width=8192 scheduled=2 budget=8192
+    prefetch_test.go:80: LR31PREFETCH off=6568862 width=90 scheduled=1 budget=19
+    prefetch_test.go:80: LR31PREFETCH off=6568881 width=100 scheduled=0 budget=0
+    prefetch_test.go:80: LR31PREFETCH off=0 width=6568881 scheduled=63 budget=4212243
+--- PASS: TestLR31PrefetchWindows (0.29s)
+=== RUN   TestMA44SignedBodyRecords
+=== RUN   TestMA44SignedBodyRecords/grouped=false
+MA44SIGNED {"allocated_during_requests":213833408,"allocations":11807,"clients":2,"cpu_ns":107075000,"grouped":false,"latency_ns":{"head":[103927,452197],"put":[2259939,2069572],"range4":[842681,1795424,1654330,1638327,5632411,977280,1842473,726261],"range64":[1531299,1817808,1906756,2348247,1108973,828966],"whole":[9501252,10309221,12418723,10718032,13999013,9854944]},"object":"d774fffa83da2a96a3bd198369c1df12a0886033955ef4b8b82096ac5068f101","p50_p95_p99_ns":{"head":[103927,452197,452197],"put":[2069572,2259939,2259939],"range4":[1638327,5632411,5632411],"range64":[1531299,2348247,2348247],"whole":[10309221,13999013,13999013]},"wall_ns":50429734}
+=== RUN   TestMA44SignedBodyRecords/grouped=true
+MA44SIGNED {"allocated_during_requests":213371160,"allocations":11024,"clients":2,"cpu_ns":114122000,"grouped":true,"latency_ns":{"head":[111378,210157],"put":[1922420,1849415],"range4":[938726,977098,2524634,751163,2142477,1065261,855340,766877],"range64":[1909875,2091335,3606606,2149207,2814181,1362635],"whole":[10792344,9729737,11019016,8979245,12573445,12538128]},"object":"d774fffa83da2a96a3bd198369c1df12a0886033955ef4b8b82096ac5068f101","p50_p95_p99_ns":{"head":[111378,210157,210157],"put":[1849415,1922420,1922420],"range4":[938726,2524634,2524634],"range64":[2091335,3606606,3606606],"whole":[10792344,12573445,12573445]},"wall_ns":48169470}
+--- PASS: TestMA44SignedBodyRecords (2.18s)
+    --- PASS: TestMA44SignedBodyRecords/grouped=false (0.95s)
+    --- PASS: TestMA44SignedBodyRecords/grouped=true (1.23s)
+=== RUN   TestAuthorityDeltaLifecycleAndReclaim
+    zeros3_authority_test.go:310: physical 11273089 -> 3895177 (0.346x), admitted 4/6
+    zeros3_g1_test.go:32: G1 covered: admission-from-cdc-exact
+--- PASS: TestAuthorityDeltaLifecycleAndReclaim (0.80s)
+=== RUN   TestAuthorityObjectRepairPreservesRecordUntilExactReplacement
+--- PASS: TestAuthorityObjectRepairPreservesRecordUntilExactReplacement (0.04s)
+=== RUN   TestB9GroupedLifecycle
+--- PASS: TestB9GroupedLifecycle (3.49s)
+=== RUN   TestB9MixedLegacyAndGrouped
+--- PASS: TestB9MixedLegacyAndGrouped (0.84s)
+PASS
+ok  	zeros3	7.817s
+ok  	zeros3	3.849s
+5bac26a90f73de822aa11355bb680a8d17feaa36265bbdb500bd11bfceb35daf  zeros3.go

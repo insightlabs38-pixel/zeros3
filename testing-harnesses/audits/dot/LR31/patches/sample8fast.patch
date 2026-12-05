@@ -1,0 +1,126 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -80787,17 +80787,19 @@
+ // prefetchPieces starts reads of the pieces of q covering [off, off+n), as ReadAt
+ // will request them, on the context's bounded workers. Errors are left to ReadAt.
+ func (c *authCtx) prefetchPieces(q *pieceSeq, off, n int64) {
+-	if !c.prefetch || n <= 0 {
++	if !c.prefetch || n <= 0 || off < 0 || off >= q.size {
+ 		return
+ 	}
+ 	if c.pf == nil {
+ 		c.pf = make(chan struct{}, authPrefetchWorkers)
+ 	}
+ 	var budget int64
+-	for i := sort.Search(len(q.offs), func(i int) bool { return q.offs[i] > off }) - 1; i >= 0 && i < len(q.pieces) && q.offs[i] < off+n && budget < authPrefetchBytes; i++ {
++	i, at := q.locate(off)
++	for ; i < len(q.pieces) && at < off+n && budget < authPrefetchBytes; i++ {
+ 		p := q.pieces[i]
+-		lo := max(0, off-q.offs[i])
+-		hi := min(p.Len, off+n-q.offs[i])
++		lo := max(0, off-at)
++		hi := min(p.Len, off+n-at)
++		at += p.Len
+ 		c.pmu.Lock()
+ 		_, have := c.pieces[p.SHA]
+ 		busy := c.fly[p.SHA] != nil
+@@ -81100,36 +81102,66 @@
+ // pieceSeq reads a byte range of a sequence of verified chunks, holding the
+ // last one decoded (in a ranged context, possibly only some of its blocks).
+ type pieceSeq struct {
+-	c      *authCtx
+-	pieces []authPiece
+-	offs   []int64
+-	size   int64
+-	lastI  int
+-	last   []byte
+-	lastAt int64 // piece offset of last[0]
++	c         *authCtx
++	pieces    []authPiece
++	offs      []int64
++	size      int64
++	lastI     int
++	last      []byte
++	lastAt    int64 // piece offset of last[0]
++	lastStart int64 // object offset of the last piece
+ }
+ 
++const authPieceStride = 8
++
+ func newPieceSeq(c *authCtx, pieces []authPiece) *pieceSeq {
+-	q := &pieceSeq{c: c, pieces: pieces, offs: make([]int64, len(pieces)), lastI: -1}
+-	for i, p := range pieces {
++	q := &pieceSeq{c: c, pieces: pieces, lastI: -1}
++	if len(pieces) > authPieceStride {
++		// Offset zero is implicit. Only cache offsets of subsequent blocks.
++		q.offs = make([]int64, (len(pieces)-1)/authPieceStride)
++	}
++	for i := range q.offs {
++		block := pieces[:authPieceStride]
++		q.size += block[0].Len + block[1].Len + block[2].Len + block[3].Len +
++			block[4].Len + block[5].Len + block[6].Len + block[7].Len
+ 		q.offs[i] = q.size
+-		q.size += p.Len
++		pieces = pieces[authPieceStride:]
++	}
++	for i := range pieces {
++		q.size += pieces[i].Len
+ 	}
+ 	return q
+ }
+ 
++// locate finds the piece containing a checked offset in [0, q.size).
++func (q *pieceSeq) locate(off int64) (i int, start int64) {
++	block := sort.Search(len(q.offs), func(j int) bool { return q.offs[j] > off })
++	i = block * authPieceStride
++	if block != 0 {
++		start = q.offs[block-1]
++	}
++	for {
++		next := start + q.pieces[i].Len
++		if next > off {
++			return
++		}
++		i, start = i+1, next
++	}
++}
++
+ func (q *pieceSeq) ReadAt(p []byte, off int64) (int, error) {
+ 	n, i := 0, -1
+-	if len(p) != 0 && off < q.size {
++	var start int64
++	if len(p) != 0 && off >= 0 && off < q.size {
+ 		last := q.lastI
+-		if last >= 0 && q.offs[last] <= off && off < q.offs[last]+q.pieces[last].Len {
+-			i = last
++		if last >= 0 && q.lastStart <= off && off < q.lastStart+q.pieces[last].Len {
++			i, start = last, q.lastStart
+ 		} else {
+-			i = sort.Search(len(q.offs), func(i int) bool { return q.offs[i] > off }) - 1
++			i, start = q.locate(off)
+ 		}
+ 	}
+-	for n < len(p) && off < q.size {
+-		lo := off - q.offs[i]
++	for i >= 0 && n < len(p) && off < q.size {
++		lo := off - start
+ 		hi := min(q.pieces[i].Len, lo+int64(len(p)-n))
+ 		if i != q.lastI || lo < q.lastAt || hi > q.lastAt+int64(len(q.last)) {
+ 			var data []byte
+@@ -81142,13 +81174,14 @@
+ 			if err != nil {
+ 				return n, err
+ 			}
+-			q.lastI, q.last, q.lastAt = i, data, at
++			q.lastI, q.last, q.lastAt, q.lastStart = i, data, at, start
+ 		}
+ 		c := copy(p[n:], q.last[lo-q.lastAt:])
+ 		n += c
+ 		off += int64(c)
+-		if i+1 < len(q.offs) && off >= q.offs[i+1] {
++		if next := start + q.pieces[i].Len; off >= next {
+ 			i++
++			start = next
+ 		}
+ 	}
+ 	if n < len(p) {

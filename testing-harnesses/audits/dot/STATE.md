@@ -5,3 +5,5 @@
 - Next: four complete primary texts; compare flat64, flat32, sampled exact scan, and block-relative+verified model; freeze workload before measurement.
 
 - Screen: four complete publisher/author PDFs, 3,931,216 exact oracle comparisons; raw/probe-summary.csv. Sampling and relative candidates advance to native range, actual CAS prefetch and signed S3 qualification. Prototype build regression isolated; optimize constructor next.
+
+- Optimized stride-8 test patch now verified: unchanged exact reads, native CAS prefetch with a measured zero-width stock EOF ablation, 48 signed operations, lifecycle, race and standalone. The second relative-block control, CPU-cache pressure and pinned cursor repetition still gate close.

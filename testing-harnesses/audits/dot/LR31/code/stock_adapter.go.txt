@@ -1,5 +1,7 @@
 package main
+
 import "sort"
+const lr31StockZeroWidthEOF = true
 func lr31LocateAdapter(q *pieceSeq,x int64)(int,int64){
  i:=sort.Search(len(q.offs),func(i int)bool{return q.offs[i]>x})-1
  return i,q.offs[i]
