@@ -1,0 +1,163 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -128055,9 +128055,31 @@
+ var repPQlogicalNames = map[int16]string{1: "STRING", 2: "MAP", 3: "LIST", 4: "ENUM", 5: "DECIMAL", 6: "DATE", 7: "TIME", 8: "TIMESTAMP", 10: "INTEGER", 11: "UNKNOWN", 12: "JSON", 13: "BSON", 14: "UUID", 15: "FLOAT16"}
+ 
+ // Port source: zeros3-z3/parquetz3/meta.go
++// Common ordered encoding lists are immutable and shared only within an
++// open footer. Limit the interning table independently of input table width.
++type repPQEncodingLists map[[5]int32][]int32
++
++func (lists *repPQEncodingLists) get(values []int32) []int32 {
++	key := [5]int32{int32(len(values))}
++	copy(key[1:], values)
++	if v, ok := (*lists)[key]; ok {
++		return v
++	}
++	v := slices.Clone(values)
++	v = v[:len(v):len(v)]
++	if len(*lists) < 128 {
++		if *lists == nil {
++			*lists = make(repPQEncodingLists)
++		}
++		(*lists)[key] = v
++	}
++	return v
++}
++
+ func (f *repPQFile) parseMeta(raw []byte) error {
+ 	r := repTCNewReader(raw, f.lim.Thrift)
+ 	var elems []repPQschemaElem
++	var encodingLists repPQEncodingLists
+ 	err := r.Struct(func(id int16, t repTCType) error {
+ 		switch {
+ 		case id == 1 && t == repTCI32:
+@@ -128101,7 +128123,7 @@
+ 			}
+ 			f.RowGroups = make([]repPQRowGroup, 0, min(n, 1024))
+ 			for i := 0; i < n; i++ {
+-				rg, err := f.parseRowGroup(r, i)
++				rg, err := f.parseRowGroup(r, i, &encodingLists)
+ 				if err != nil {
+ 					return err
+ 				}
+@@ -128187,6 +128209,9 @@
+ 		left     int32
+ 		def, rep int
+ 	}
++	// Each schema entry was already parsed; cap the speculative leaf
++	// reserve because internal nodes consume entries too.
++	f.Columns = make([]repPQColumn, 0, min(len(el)-1, f.lim.MaxColumns, 1024))
+ 	stack := []frame{{left: root.nch}}
+ 	var path []string // names of the open groups: len(path) == len(stack)-1
+ 	for i := 1; i < len(el); i++ {
+@@ -128252,7 +128277,7 @@
+ }
+ 
+ // Port source: zeros3-z3/parquetz3/meta.go
+-func (f *repPQFile) parseRowGroup(r *repTCReader, idx int) (repPQRowGroup, error) {
++func (f *repPQFile) parseRowGroup(r *repTCReader, idx int, lists *repPQEncodingLists) (repPQRowGroup, error) {
+ 	rg := repPQRowGroup{}
+ 	err := r.Struct(func(id int16, t repTCType) error {
+ 		switch {
+@@ -128267,9 +128292,15 @@
+ 			if n > f.lim.MaxColumns {
+ 				return repPQlimitErr("%d chunks in a row group", n)
+ 			}
+-			rg.Chunks = make([]repPQChunk, 0, min(n, 256))
++			capacity := min(n, 256)
++			// Only reserve a wider group if the remaining wire can fund at
++			// least sixteen bytes per declared chunk. Keep a hard small cap.
++			if n <= r.Remaining()/16 {
++				capacity = min(n, 1024)
++			}
++			rg.Chunks = make([]repPQChunk, 0, capacity)
+ 			for i := 0; i < n; i++ {
+-				c, err := repPQparseChunk(r)
++				c, err := repPQparseChunk(r, lists)
+ 				if err != nil {
+ 					return err
+ 				}
+@@ -128288,7 +128319,7 @@
+ }
+ 
+ // Port source: zeros3-z3/parquetz3/meta.go
+-func repPQparseChunk(r *repTCReader) (repPQChunk, error) {
++func repPQparseChunk(r *repTCReader, lists *repPQEncodingLists) (repPQChunk, error) {
+ 	c := repPQChunk{DictOff: -1, DataOff: -1, ColIdx: [2]int64{-1, -1}, OffIdx: [2]int64{-1, -1}, Bloom: [2]int64{-1, -1}}
+ 	err := r.Struct(func(id int16, t repTCType) error {
+ 		var err error
+@@ -128298,7 +128329,7 @@
+ 			b, err = r.Binary()
+ 			c.FilePath = string(b)
+ 		case id == 3 && t == repTCStruct:
+-			err = repPQparseColumnMeta(r, &c)
++			err = repPQparseColumnMeta(r, &c, lists)
+ 		case id == 4 && t == repTCI64:
+ 			c.OffIdx[0], err = r.I64()
+ 		case id == 5 && t == repTCI32:
+@@ -128322,7 +128353,7 @@
+ }
+ 
+ // Port source: zeros3-z3/parquetz3/meta.go
+-func repPQparseColumnMeta(r *repTCReader, c *repPQChunk) error {
++func repPQparseColumnMeta(r *repTCReader, c *repPQChunk, lists *repPQEncodingLists) error {
+ 	return r.Struct(func(id int16, t repTCType) error {
+ 		var err error
+ 		switch {
+@@ -128334,12 +128365,20 @@
+ 			if et != repTCI32 || n > 64 {
+ 				return repPQcorrupt("encodings list")
+ 			}
+-			for i := 0; i < n; i++ {
++			var temporary [64]int32
++			for i := range temporary[:n] {
+ 				v, err := r.I32()
+ 				if err != nil {
+ 					return err
+ 				}
+-				c.Encodings = append(c.Encodings, v)
++				temporary[i] = v
++			}
++			if len(c.Encodings) == 0 && n != 0 && n <= 4 {
++				c.Encodings = lists.get(temporary[:n])
++			} else if n > 0 {
++				// Repeated list fields preserve their original concatenation.
++				// Confine writes to a new slice even when the first list was shared.
++				c.Encodings = append(c.Encodings[:len(c.Encodings):len(c.Encodings)], temporary[:n]...)
+ 			}
+ 			return nil
+ 		case id == 4 && t == repTCI32:
+@@ -128449,14 +128488,28 @@
+ // Spans decomposes the file into exact spans in file order: head, column chunks (sorted
+ // by offset), the gaps between them and the footer. Chunks that overlap are an error.
+ func (f *repPQFile) Spans() ([]repPQSpan, error) {
+-	var cs []*repPQChunk
++	total := 0
++	for i := range f.RowGroups {
++		total += len(f.RowGroups[i].Chunks)
++	}
++	cs := make([]*repPQChunk, 0, total)
++	ordered := true
++	var prev int64
+ 	for gi := range f.RowGroups {
+ 		for ci := range f.RowGroups[gi].Chunks {
+-			cs = append(cs, &f.RowGroups[gi].Chunks[ci])
++			c := &f.RowGroups[gi].Chunks[ci]
++			if c.Start < prev {
++				ordered = false
++			}
++			prev = c.Start
++			cs = append(cs, c)
+ 		}
+ 	}
+-	sort.SliceStable(cs, func(i, j int) bool { return cs[i].Start < cs[j].Start })
+-	out := []repPQSpan{{0, 4, repPQSpanMagic, nil}}
++	if !ordered {
++		sort.SliceStable(cs, func(i, j int) bool { return cs[i].Start < cs[j].Start })
++	}
++	out := make([]repPQSpan, 1, total+3)
++	out[0] = repPQSpan{0, 4, repPQSpanMagic, nil}
+ 	pos := int64(4)
+ 	for _, c := range cs {
+ 		if c.TotalComp == 0 {

@@ -1,0 +1,35 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -128449,14 +128449,28 @@
+ // Spans decomposes the file into exact spans in file order: head, column chunks (sorted
+ // by offset), the gaps between them and the footer. Chunks that overlap are an error.
+ func (f *repPQFile) Spans() ([]repPQSpan, error) {
+-	var cs []*repPQChunk
++	total := 0
++	for i := range f.RowGroups {
++		total += len(f.RowGroups[i].Chunks)
++	}
++	cs := make([]*repPQChunk, 0, total)
++	ordered := true
++	var prev int64
+ 	for gi := range f.RowGroups {
+ 		for ci := range f.RowGroups[gi].Chunks {
+-			cs = append(cs, &f.RowGroups[gi].Chunks[ci])
++			c := &f.RowGroups[gi].Chunks[ci]
++			if c.Start < prev {
++				ordered = false
++			}
++			prev = c.Start
++			cs = append(cs, c)
+ 		}
+ 	}
+-	sort.SliceStable(cs, func(i, j int) bool { return cs[i].Start < cs[j].Start })
+-	out := []repPQSpan{{0, 4, repPQSpanMagic, nil}}
++	if !ordered {
++		sort.SliceStable(cs, func(i, j int) bool { return cs[i].Start < cs[j].Start })
++	}
++	out := make([]repPQSpan, 1, total+3)
++	out[0] = repPQSpan{0, 4, repPQSpanMagic, nil}
+ 	pos := int64(4)
+ 	for _, c := range cs {
+ 		if c.TotalComp == 0 {

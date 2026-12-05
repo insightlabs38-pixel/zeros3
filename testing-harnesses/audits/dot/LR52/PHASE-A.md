@@ -1,0 +1,5 @@
+# LR52 phase A: Full-text and real-footprint evidence
+
+Seven primary documents/101 pages verified, including the 2026 FlatBuffers page-pruning study and the November 2026 cold-cache preprint. Actual files include both untouched NYC taxi publications, tagged fixtures, and five Arrow controlled shapes. 23 metadata/footer/span fingerprints matched the selected patch, including a 1024-column layout with 8192 chunks and page indexes left as exact opaque framing.
+
+Same-wire proxy measurements at fixed CPU: 5.73→2.77 MB cumulative allocation when opening the wide, indexed table; exact span enumeration 1.32→0.34 MB with median paired time 0.27×. SQL pruning is not implemented. The side-directory and suffix experiments are optional. Raw request/byte traces show a fixed 64 KiB probe reads 59,171 excess bytes to save one request on the public NYC yellow taxi file; only worth the overfetch above a modeled latency/bandwidth break-even. Exact native signed/race and the isolated votes are final-qualification work.

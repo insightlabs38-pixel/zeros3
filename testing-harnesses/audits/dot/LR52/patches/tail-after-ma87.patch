@@ -1,0 +1,55 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -128001,6 +128001,10 @@
+ // Open parses the footer of the Parquet file in r (size bytes). It reads the first four
+ // bytes, the last eight and the FileMetaData; no page is touched.
+ func repPQOpen(r io.ReaderAt, size int64, lim repPQLimits) (*repPQFile, error) {
++	return repPQOpenTail(r, size, lim, 0)
++}
++
++func repPQOpenTail(r io.ReaderAt, size int64, lim repPQLimits, window int64) (*repPQFile, error) {
+ 	lim = lim.norm()
+ 	if size < 12 {
+ 		return nil, repPQcorrupt("%d bytes is too short for a Parquet file", size)
+@@ -128010,8 +128014,19 @@
+ 		return nil, err
+ 	}
+ 	var tail [8]byte
+-	if err := repPQreadFull(r, tail[:], size-8); err != nil {
+-		return nil, err
++	var suffix []byte
++	if window >= 8 && size > 12 {
++		suffix = make([]byte, min(window, size-4))
++		if err := repPQreadFull(r, suffix, size-int64(len(suffix))); err == nil {
++			copy(tail[:], suffix[len(suffix)-8:])
++		} else {
++			suffix = nil
++		}
++	}
++	if suffix == nil {
++		if err := repPQreadFull(r, tail[:], size-8); err != nil {
++			return nil, err
++		}
+ 	}
+ 	if string(tail[4:]) == "PARE" || string(head[:]) == "PARE" {
+ 		return nil, repPQunsupported("encrypted footer (PARE)")
+@@ -128027,7 +128042,18 @@
+ 		return nil, repPQlimitErr("footer of %d bytes", fl)
+ 	}
+ 	raw := make([]byte, fl)
+-	if err := repPQreadFull(r, raw, size-8-fl); err != nil {
++	if fl <= int64(len(suffix))-8 {
++		copy(raw, suffix[int64(len(suffix))-8-fl:len(suffix)-8])
++	} else if len(suffix) > 8 {
++		// Use the overlap instead of refetching it; fall back to the canonical
++		// exact metadata read if the shorter prefix is unavailable.
++		overlap := len(suffix) - 8
++		if err := repPQreadFull(r, raw[:int(fl)-overlap], size-8-fl); err == nil {
++			copy(raw[int(fl)-overlap:], suffix[:overlap])
++		} else if err := repPQreadFull(r, raw, size-8-fl); err != nil {
++			return nil, err
++		}
++	} else if err := repPQreadFull(r, raw, size-8-fl); err != nil {
+ 		return nil, err
+ 	}
+ 	f := &repPQFile{Size: size, FooterOff: size - 8 - fl, FooterLen: int(fl), Raw: raw, lim: lim}

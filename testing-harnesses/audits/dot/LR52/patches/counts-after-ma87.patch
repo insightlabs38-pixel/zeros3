@@ -1,0 +1,27 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -128187,6 +128187,9 @@
+ 		left     int32
+ 		def, rep int
+ 	}
++	// Each schema entry was already parsed; cap the speculative leaf
++	// reserve because internal nodes consume entries too.
++	f.Columns = make([]repPQColumn, 0, min(len(el)-1, f.lim.MaxColumns, 1024))
+ 	stack := []frame{{left: root.nch}}
+ 	var path []string // names of the open groups: len(path) == len(stack)-1
+ 	for i := 1; i < len(el); i++ {
+@@ -128267,7 +128270,13 @@
+ 			if n > f.lim.MaxColumns {
+ 				return repPQlimitErr("%d chunks in a row group", n)
+ 			}
+-			rg.Chunks = make([]repPQChunk, 0, min(n, 256))
++			capacity := min(n, 256)
++			// Only reserve a wider group if the remaining wire can fund at
++			// least sixteen bytes per declared chunk. Keep a hard small cap.
++			if n <= r.Remaining()/16 {
++				capacity = min(n, 1024)
++			}
++			rg.Chunks = make([]repPQChunk, 0, capacity)
+ 			for i := 0; i < n; i++ {
+ 				c, err := repPQparseChunk(r)
+ 				if err != nil {
