@@ -1,0 +1,66 @@
+variant=stock-range run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA70BitRange/member=256/read=128-2         	    1150	    177609 ns/op	   0.72 MB/s	     34305 bodyB/op	       130.0 srcCalls/op	  233894 B/op	     650 allocs/op
+BenchmarkMA70BitRange/member=256/read=65536-2       	     418	    461014 ns/op	 142.16 MB/s	    102403 bodyB/op	       388.0 srcCalls/op	  482592 B/op	    1938 allocs/op
+BenchmarkMA70BitRange/member=256/read=786432-2      	      55	   3475770 ns/op	 226.26 MB/s	    821256 bodyB/op	      3097 srcCalls/op	 3099758 B/op	   15462 allocs/op
+BenchmarkMA70BitRange/member=4096/read=128-2        	    1584	    114798 ns/op	   1.12 MB/s	     38145 bodyB/op	        10.00 srcCalls/op	   81440 B/op	      50 allocs/op
+BenchmarkMA70BitRange/member=4096/read=65536-2      	     738	    309752 ns/op	 211.58 MB/s	    106243 bodyB/op	        28.00 srcCalls/op	  222624 B/op	     138 allocs/op
+BenchmarkMA70BitRange/member=4096/read=786432-2     	      94	   2972954 ns/op	 264.53 MB/s	    821256 bodyB/op	       217.0 srcCalls/op	 1706984 B/op	    1062 allocs/op
+PASS
+variant=shift+range run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA70BitRange/member=256/read=128-2         	    1524	    142285 ns/op	   0.90 MB/s	     34305 bodyB/op	       130.0 srcCalls/op	  121739 B/op	     406 allocs/op
+BenchmarkMA70BitRange/member=256/read=65536-2       	     298	   1094189 ns/op	  59.89 MB/s	    102403 bodyB/op	       388.0 srcCalls/op	  306985 B/op	    1183 allocs/op
+BenchmarkMA70BitRange/member=256/read=786432-2      	      15	  13901325 ns/op	  56.57 MB/s	    821256 bodyB/op	      3097 srcCalls/op	 1166821 B/op	    9297 allocs/op
+BenchmarkMA70BitRange/member=4096/read=128-2        	    2385	     83491 ns/op	   1.53 MB/s	     38145 bodyB/op	        10.00 srcCalls/op	   74504 B/op	      38 allocs/op
+BenchmarkMA70BitRange/member=4096/read=65536-2      	     756	    280256 ns/op	 233.84 MB/s	    106243 bodyB/op	        28.00 srcCalls/op	  150056 B/op	      95 allocs/op
+BenchmarkMA70BitRange/member=4096/read=786432-2     	     127	   1710068 ns/op	 459.88 MB/s	    821256 bodyB/op	       217.0 srcCalls/op	  879973 B/op	     657 allocs/op
+PASS
+variant=stock-range run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA70BitRange/member=256/read=128-2         	    1236	    172494 ns/op	   0.74 MB/s	     34305 bodyB/op	       130.0 srcCalls/op	  233892 B/op	     650 allocs/op
+BenchmarkMA70BitRange/member=256/read=65536-2       	     439	    844734 ns/op	  77.58 MB/s	    102403 bodyB/op	       388.0 srcCalls/op	  482592 B/op	    1938 allocs/op
+BenchmarkMA70BitRange/member=256/read=786432-2      	      52	   4093895 ns/op	 192.10 MB/s	    821256 bodyB/op	      3097 srcCalls/op	 3099759 B/op	   15462 allocs/op
+BenchmarkMA70BitRange/member=4096/read=128-2        	    1860	    116813 ns/op	   1.10 MB/s	     38145 bodyB/op	        10.00 srcCalls/op	   81440 B/op	      50 allocs/op
+BenchmarkMA70BitRange/member=4096/read=65536-2      	     736	    296894 ns/op	 220.74 MB/s	    106243 bodyB/op	        28.00 srcCalls/op	  222624 B/op	     138 allocs/op
+BenchmarkMA70BitRange/member=4096/read=786432-2     	      80	   6991550 ns/op	 112.48 MB/s	    821256 bodyB/op	       217.0 srcCalls/op	 1706984 B/op	    1062 allocs/op
+PASS
+variant=shift+range run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA70BitRange/member=256/read=128-2         	    1548	    138204 ns/op	   0.93 MB/s	     34305 bodyB/op	       130.0 srcCalls/op	  121736 B/op	     406 allocs/op
+BenchmarkMA70BitRange/member=256/read=65536-2       	     556	    358885 ns/op	 182.61 MB/s	    102403 bodyB/op	       388.0 srcCalls/op	  306994 B/op	    1183 allocs/op
+BenchmarkMA70BitRange/member=256/read=786432-2      	      90	   2871437 ns/op	 273.88 MB/s	    821256 bodyB/op	      3097 srcCalls/op	 1166822 B/op	    9297 allocs/op
+BenchmarkMA70BitRange/member=4096/read=128-2        	    2204	     86221 ns/op	   1.48 MB/s	     38145 bodyB/op	        10.00 srcCalls/op	   74504 B/op	      38 allocs/op
+BenchmarkMA70BitRange/member=4096/read=65536-2      	     789	    337627 ns/op	 194.11 MB/s	    106243 bodyB/op	        28.00 srcCalls/op	  150056 B/op	      95 allocs/op
+BenchmarkMA70BitRange/member=4096/read=786432-2     	     122	   1746025 ns/op	 450.41 MB/s	    821256 bodyB/op	       217.0 srcCalls/op	  879972 B/op	     657 allocs/op
+PASS
+variant=stock-range run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA70BitRange/member=256/read=128-2         	    1083	    199854 ns/op	   0.64 MB/s	     34305 bodyB/op	       130.0 srcCalls/op	  233893 B/op	     650 allocs/op
+BenchmarkMA70BitRange/member=256/read=65536-2       	     412	    537300 ns/op	 121.97 MB/s	    102403 bodyB/op	       388.0 srcCalls/op	  482594 B/op	    1938 allocs/op
+BenchmarkMA70BitRange/member=256/read=786432-2      	      58	   8520031 ns/op	  92.30 MB/s	    821256 bodyB/op	      3097 srcCalls/op	 3099756 B/op	   15462 allocs/op
+BenchmarkMA70BitRange/member=4096/read=128-2        	    1836	    104371 ns/op	   1.23 MB/s	     38145 bodyB/op	        10.00 srcCalls/op	   81440 B/op	      50 allocs/op
+BenchmarkMA70BitRange/member=4096/read=65536-2      	     726	    311355 ns/op	 210.49 MB/s	    106243 bodyB/op	        28.00 srcCalls/op	  222624 B/op	     138 allocs/op
+BenchmarkMA70BitRange/member=4096/read=786432-2     	      86	   2416066 ns/op	 325.50 MB/s	    821256 bodyB/op	       217.0 srcCalls/op	 1706984 B/op	    1062 allocs/op
+PASS
+variant=shift+range run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA70BitRange/member=256/read=128-2         	    1497	    125730 ns/op	   1.02 MB/s	     34305 bodyB/op	       130.0 srcCalls/op	  121736 B/op	     406 allocs/op
+BenchmarkMA70BitRange/member=256/read=65536-2       	     603	    356923 ns/op	 183.61 MB/s	    102403 bodyB/op	       388.0 srcCalls/op	  306984 B/op	    1183 allocs/op
+BenchmarkMA70BitRange/member=256/read=786432-2      	      94	   2312571 ns/op	 340.07 MB/s	    821256 bodyB/op	      3097 srcCalls/op	 1166822 B/op	    9297 allocs/op
+BenchmarkMA70BitRange/member=4096/read=128-2        	    2611	     79782 ns/op	   1.60 MB/s	     38145 bodyB/op	        10.00 srcCalls/op	   74506 B/op	      38 allocs/op
+BenchmarkMA70BitRange/member=4096/read=65536-2      	     967	    225588 ns/op	 290.51 MB/s	    106243 bodyB/op	        28.00 srcCalls/op	  150057 B/op	      95 allocs/op
+BenchmarkMA70BitRange/member=4096/read=786432-2     	     123	   4917282 ns/op	 159.93 MB/s	    821256 bodyB/op	       217.0 srcCalls/op	  879972 B/op	     657 allocs/op
+PASS

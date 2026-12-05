@@ -1,0 +1,42 @@
+variant=stock run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA70GhostScan/same=true-2         	 1385955	       188.0 ns/op	    194480 queueB	     175 B/op	       0 allocs/op
+BenchmarkMA70GhostScan/same=false-2        	 1000000	       363.9 ns/op	   2997760 queueB	     201 B/op	       0 allocs/op
+PASS
+variant=ring run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA70GhostScan/same=true-2         	 2094409	       126.3 ns/op	    163840 queueB	       2 B/op	       0 allocs/op
+BenchmarkMA70GhostScan/same=false-2        	  800373	       352.6 ns/op	   2621440 queueB	      47 B/op	       0 allocs/op
+PASS
+variant=stock run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA70GhostScan/same=true-2         	 1475684	       195.6 ns/op	    194000 queueB	     175 B/op	       0 allocs/op
+BenchmarkMA70GhostScan/same=false-2        	 1000000	       650.6 ns/op	   2997760 queueB	     201 B/op	       0 allocs/op
+PASS
+variant=ring run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA70GhostScan/same=true-2         	 1864488	       141.4 ns/op	    163840 queueB	       2 B/op	       0 allocs/op
+BenchmarkMA70GhostScan/same=false-2        	 1000000	       310.3 ns/op	   2621440 queueB	      37 B/op	       0 allocs/op
+PASS
+variant=stock run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA70GhostScan/same=true-2         	 1312922	       211.7 ns/op	    166200 queueB	     175 B/op	       0 allocs/op
+BenchmarkMA70GhostScan/same=false-2        	 1000000	       333.2 ns/op	   2997760 queueB	     201 B/op	       0 allocs/op
+PASS
+variant=ring run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA70GhostScan/same=true-2         	 1916773	       134.4 ns/op	    163840 queueB	       2 B/op	       0 allocs/op
+BenchmarkMA70GhostScan/same=false-2        	 1000000	       262.5 ns/op	   2621440 queueB	      37 B/op	       0 allocs/op
+PASS
