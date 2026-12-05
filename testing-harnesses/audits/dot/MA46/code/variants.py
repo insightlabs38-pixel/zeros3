@@ -163,8 +163,19 @@ func (a *authReachCtx) markPath(sha [32]byte,want func([]chunkRef), path map[[32
         return one(z,"if _, err := a.mark(sha, want, map[[32]byte]bool{}, 1); err != nil {","var stack [authHardDepth+1][32]byte\n\tif _, err := a.markPath(sha,want,nil,&stack,1); err != nil {")
     return scope(s,"func (a *authReachCtx) mark(","// finish records body files",edit)
 
+def verify_buffer(s):
+    def edit(z):
+        z=one(z,"\tfor _, hx := range rr.AuthLive {","""	// The proof loop is sequential; readers never own its destination buffer.
+	var buf []byte
+	for _, hx := range rr.AuthLive {""")
+        return one(z,"\t\t\tbuf := make([]byte, authReadPiece)","""			if buf == nil {
+				buf = make([]byte, authReadPiece)
+			}""")
+    return scope(s,"func (s *Store) verifyBodiesDeep(","// ---- admission, migration and reversion",edit)
+
 modes={"stock":p,"exact":sized(p),"binary":binary_refs(p),"combined":binary_refs(p,True),"lazy":presize(p),"sorted":sorted_files(p),"binary-sorted":sorted_files(binary_refs(p,True)),
- "small-state":small_state(p),"ancestry":ancestry(p),"binary-state":small_state(binary_refs(p,True))}
+ "small-state":small_state(p),"ancestry":ancestry(p),"binary-state":small_state(binary_refs(p,True)),
+ "verify-buf":verify_buffer(p),"reference":verify_buffer(small_state(binary_refs(p,True)))}
 for m in (sys.argv[3:] or modes):
     o=d/m;o.mkdir(exist_ok=True)
     (o/'zeros3.go').write_text(modes[m])

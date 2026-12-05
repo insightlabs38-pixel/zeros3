@@ -9,7 +9,7 @@ for m in stock exact binary combined lazy; do
  gofmt -w "variants/$m/"*.go
  (cd "variants/$m" && GOMAXPROCS=3 go test -c -o "../../$m.test")
  ./"$m.test" -test.run '^TestMA46Reach' -test.v >"raw/$m-exact.log"
- if [[ "$m" != stock ]]; then diff <(grep MA46REACH raw/stock-exact.log) <(grep MA46REACH "raw/$m-exact.log"); fi
+ if [[ "$m" != stock ]]; then diff <(grep -o 'MA46REACH .*' raw/stock-exact.log) <(grep -o 'MA46REACH .*' "raw/$m-exact.log"); fi
 done
 export GOMAXPROCS=1
 for i in 1 2 3; do

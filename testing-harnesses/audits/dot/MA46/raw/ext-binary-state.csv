@@ -1,0 +1,8 @@
+benchmark,samples,median_ns,median_B,median_allocs,min_ns,max_ns
+BenchmarkMA46EmptyContext,3,387.2,752,9,333.6,388.8
+BenchmarkMA46Reach/128/8/observer=false,3,186767.0,244784,871,180145.0,200794.0
+BenchmarkMA46Reach/128/8/observer=true,3,337875.0,420080,3301,332286.0,350411.0
+BenchmarkMA46Reach/2048/16/observer=false,3,4743284.0,5899704,12758,4272368.0,4892154.0
+BenchmarkMA46Reach/2048/16/observer=true,3,11023113.0,11207960,84436,8768502.0,35096404.0
+BenchmarkMA46Reach/8192/32/observer=false,3,40903160.0,45204088,50719,37742739.0,41361245.0
+BenchmarkMA46Reach/8192/32/observer=true,3,76790540.0,87147000,599581,68933948.0,90069289.0
