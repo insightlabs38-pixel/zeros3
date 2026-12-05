@@ -1,0 +1,108 @@
+
+=== FILE held-encode-slot-1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34HeldEncode/diffutils/1024         	       1	1736026104 ns/op	  10.29 MB/s	1717997000 cpu-ns/op	73277184 B/op	  217593 allocs/op
+BenchmarkMA34HeldEncode/diffutils/16384        	       1	 988054715 ns/op	  18.07 MB/s	 986823000 cpu-ns/op	69292456 B/op	  144637 allocs/op
+BenchmarkMA34HeldEncode/libarchive/16384       	       1	1270675248 ns/op	  23.51 MB/s	1254924000 cpu-ns/op	15184408 B/op	   27306 allocs/op
+PASS
+
+=== FILE held-encode-slot-2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34HeldEncode/diffutils/1024         	       1	1583861059 ns/op	  11.28 MB/s	1583743000 cpu-ns/op	73277200 B/op	  217593 allocs/op
+BenchmarkMA34HeldEncode/diffutils/16384        	       1	 951382966 ns/op	  18.77 MB/s	 944634000 cpu-ns/op	69292456 B/op	  144637 allocs/op
+BenchmarkMA34HeldEncode/libarchive/16384       	       1	1176509465 ns/op	  25.39 MB/s	1176408000 cpu-ns/op	15184424 B/op	   27306 allocs/op
+PASS
+
+=== FILE held-encode-slot-3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34HeldEncode/diffutils/1024         	       1	1789346309 ns/op	   9.98 MB/s	1791788000 cpu-ns/op	73277200 B/op	  217593 allocs/op
+BenchmarkMA34HeldEncode/diffutils/16384        	       1	1000581441 ns/op	  17.85 MB/s	1000363000 cpu-ns/op	69292592 B/op	  144639 allocs/op
+BenchmarkMA34HeldEncode/libarchive/16384       	       1	1214880856 ns/op	  24.59 MB/s	1215085000 cpu-ns/op	15184408 B/op	   27306 allocs/op
+PASS
+
+=== FILE held-encode-slot-4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34HeldEncode/diffutils/1024         	       1	1686809807 ns/op	  10.59 MB/s	1686588000 cpu-ns/op	73277216 B/op	  217593 allocs/op
+BenchmarkMA34HeldEncode/diffutils/16384        	       1	 941050590 ns/op	  18.98 MB/s	 941114000 cpu-ns/op	69292456 B/op	  144637 allocs/op
+BenchmarkMA34HeldEncode/libarchive/16384       	       1	1190639250 ns/op	  25.09 MB/s	1190600000 cpu-ns/op	15184408 B/op	   27306 allocs/op
+PASS
+
+=== FILE held-encode-slot-unitwire-1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34HeldEncode/diffutils/1024         	       1	1630453721 ns/op	  10.95 MB/s	1630103000 cpu-ns/op	72578128 B/op	  190653 allocs/op
+BenchmarkMA34HeldEncode/diffutils/16384        	       1	1146705730 ns/op	  15.57 MB/s	1106241000 cpu-ns/op	68787504 B/op	  137648 allocs/op
+BenchmarkMA34HeldEncode/libarchive/16384       	       1	1285962177 ns/op	  23.23 MB/s	1283285000 cpu-ns/op	14664480 B/op	   25371 allocs/op
+PASS
+
+=== FILE held-encode-slot-unitwire-2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34HeldEncode/diffutils/1024         	       1	1601387235 ns/op	  11.15 MB/s	1601178000 cpu-ns/op	72578112 B/op	  190653 allocs/op
+BenchmarkMA34HeldEncode/diffutils/16384        	       1	1018188843 ns/op	  17.54 MB/s	1006767000 cpu-ns/op	68787368 B/op	  137646 allocs/op
+BenchmarkMA34HeldEncode/libarchive/16384       	       1	1232587229 ns/op	  24.23 MB/s	1232444000 cpu-ns/op	14664480 B/op	   25371 allocs/op
+PASS
+
+=== FILE held-encode-slot-unitwire-3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34HeldEncode/diffutils/1024         	       1	1703720255 ns/op	  10.48 MB/s	1703507000 cpu-ns/op	72578112 B/op	  190653 allocs/op
+BenchmarkMA34HeldEncode/diffutils/16384        	       1	 994741029 ns/op	  17.95 MB/s	 994647000 cpu-ns/op	68787368 B/op	  137646 allocs/op
+BenchmarkMA34HeldEncode/libarchive/16384       	       1	1198251252 ns/op	  24.93 MB/s	1198102000 cpu-ns/op	14664496 B/op	   25371 allocs/op
+PASS
+
+=== FILE held-encode-slot-unitwire-4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34HeldEncode/diffutils/1024         	       1	1687837341 ns/op	  10.58 MB/s	1687320000 cpu-ns/op	72578128 B/op	  190653 allocs/op
+BenchmarkMA34HeldEncode/diffutils/16384        	       1	1076291656 ns/op	  16.59 MB/s	1075244000 cpu-ns/op	68787352 B/op	  137646 allocs/op
+BenchmarkMA34HeldEncode/libarchive/16384       	       1	1277430276 ns/op	  23.38 MB/s	1277327000 cpu-ns/op	14664480 B/op	   25371 allocs/op
+PASS
+
+=== FILE held-encode-stock-1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34HeldEncode/diffutils/1024         	       1	1783495341 ns/op	  10.01 MB/s	1756059000 cpu-ns/op	145714136 B/op	  244551 allocs/op
+BenchmarkMA34HeldEncode/diffutils/16384        	       1	 989042722 ns/op	  18.06 MB/s	 988425000 cpu-ns/op	88103336 B/op	  151639 allocs/op
+BenchmarkMA34HeldEncode/libarchive/16384       	       1	1380641591 ns/op	  21.63 MB/s	1341491000 cpu-ns/op	20388392 B/op	   29242 allocs/op
+PASS
+
+=== FILE held-encode-stock-2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34HeldEncode/diffutils/1024         	       1	1671958091 ns/op	  10.68 MB/s	1656513000 cpu-ns/op	145714104 B/op	  244551 allocs/op
+BenchmarkMA34HeldEncode/diffutils/16384        	       1	 955932669 ns/op	  18.68 MB/s	 948728000 cpu-ns/op	88103352 B/op	  151639 allocs/op
+BenchmarkMA34HeldEncode/libarchive/16384       	       1	1245902952 ns/op	  23.97 MB/s	1245852000 cpu-ns/op	20388392 B/op	   29242 allocs/op
+PASS
+
+=== FILE held-encode-stock-3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34HeldEncode/diffutils/1024         	       1	1701521623 ns/op	  10.50 MB/s	1696906000 cpu-ns/op	145714136 B/op	  244551 allocs/op
+BenchmarkMA34HeldEncode/diffutils/16384        	       1	1012417011 ns/op	  17.64 MB/s	1006856000 cpu-ns/op	88103352 B/op	  151639 allocs/op
+BenchmarkMA34HeldEncode/libarchive/16384       	       1	1287597270 ns/op	  23.20 MB/s	1287440000 cpu-ns/op	20388376 B/op	   29242 allocs/op
+PASS
+
+=== FILE held-encode-stock-4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34HeldEncode/diffutils/1024         	       1	1660137045 ns/op	  10.76 MB/s	1659952000 cpu-ns/op	145714120 B/op	  244551 allocs/op
+BenchmarkMA34HeldEncode/diffutils/16384        	       1	1002079232 ns/op	  17.82 MB/s	1001848000 cpu-ns/op	88103336 B/op	  151639 allocs/op
+BenchmarkMA34HeldEncode/libarchive/16384       	       1	1299078838 ns/op	  22.99 MB/s	1286904000 cpu-ns/op	20388376 B/op	   29242 allocs/op
+PASS

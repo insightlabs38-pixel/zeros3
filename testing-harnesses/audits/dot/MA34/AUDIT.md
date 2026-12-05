@@ -1,0 +1,12 @@
+# MA34 source disposition
+
+| Bounded source region (DF37) | Disposition |
+|---|---|
+| 65828–66041: IR error, runs/skeleton data, profile policies, work statistics | Profiles, work budgets and ordinary predictor coding remain sealed to historical ID behavior. No cheaper default mode or rank truncation treated as an equivalent implementation. |
+| 66042–66372: windows, hash positions, dense/rolling chains and exact match length | Reuse LR23's candidate-shape and locality evidence. New scheduling-only control moves the already-bounded link load earlier; it never changes which link is followed or charge. Alternative packed-link experiments are deferred until we measure dependence and working-set cost rather than adding retained bytes speculatively. |
+| 66373–66738: canonical length lookup, probabilities, rank model and unit codec | Compare all valid length values, both original length-258 spellings, prebuilt priors vs actual slot ownership, and no-copy range payload framing. Test two active units with deliberately different model state and many reuse cycles, then exact multi-worker encode/decode. |
+| 66739–67047: seek-index encoding, legacy range reconstruction | Confirmed old sparse checkpoint and range materialization entry points have no ordinary root-source callers in this pin. Do not optimize these in preference to the live native stage or claim range latency from a dead helper microbenchmark. |
+| 67048–67332: range arithmetic, adaptive bit states, plain/raw reader contracts | Maintain initial probability constants and update order. Range finalization strips a leading byte and trims paired implicit zero suffixes; use this owned prefix only after finish. The initial prepending idea failed normal predictive-unit reconstruction and was discarded. |
+| 67333–67872: skeleton bit metadata, canonical explicit header, admission and expanded length tables | Direct append and local fixed code table keep the exact same header bits and padding. Existing format/token/extent acceptance and range checks remain untouched. Check normally predicted and explicitly recorded metadata separately; do not promote an artificial header scratch escape to a whole-codec performance conclusion. |
+
+Known limitations: test controls do not introduce a file format or prove storage-device write performance. An extra Go type field is not the same as an observable increase in allocated heap span or RSS. Use actual measured footprint and exact stored byte identities before inferring storage impact.

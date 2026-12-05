@@ -1,0 +1,42 @@
+
+=== FILE owned-header-header-1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34HeaderOwned 	   14194	     12671 ns/op	     12527 cpu-ns/op	       0 B/op	       0 allocs/op
+PASS
+
+=== FILE owned-header-header-2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34HeaderOwned 	   14127	     12661 ns/op	     12598 cpu-ns/op	       0 B/op	       0 allocs/op
+PASS
+
+=== FILE owned-header-header-3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34HeaderOwned 	   14241	     12579 ns/op	     12562 cpu-ns/op	       0 B/op	       0 allocs/op
+PASS
+
+=== FILE owned-header-stock-1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34HeaderOwned 	    8193	     22806 ns/op	     22268 cpu-ns/op	    4912 B/op	     136 allocs/op
+PASS
+
+=== FILE owned-header-stock-2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34HeaderOwned 	    9428	     20215 ns/op	     20177 cpu-ns/op	    4912 B/op	     136 allocs/op
+PASS
+
+=== FILE owned-header-stock-3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34HeaderOwned 	    8296	     20161 ns/op	     20126 cpu-ns/op	    4912 B/op	     136 allocs/op
+PASS

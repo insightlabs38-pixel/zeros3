@@ -1,0 +1,18 @@
+=== RUN   TestC11GzipProofCheckpoint
+--- PASS: TestC11GzipProofCheckpoint (0.06s)
+=== RUN   TestC2ArchiveFinishReopensAndRepeats
+--- PASS: TestC2ArchiveFinishReopensAndRepeats (0.32s)
+=== RUN   TestGF7TranslatedControl
+=== RUN   TestGF7TranslatedControl/direct
+GF7 {"allocated":24576,"build_cpu_ns":10514000,"build_wall_ns":11090803,"family":"compressor-settings","lane":"direct","logical":7285,"pack":8192,"range_decoded_record_p95":4251,"range_ns":[187854,328555,399082],"stats":{"Tokens":0,"Matched":0,"CoveredBits":0,"Corrections":0,"PlannedBlocks":0},"whole_ns":[384350,533244,533244]}
+=== RUN   TestGF7TranslatedControl/token-copy
+GF7 {"allocated":24576,"build_cpu_ns":11274000,"build_wall_ns":9857284,"family":"compressor-settings","lane":"token-copy","logical":7285,"pack":8192,"range_decoded_record_p95":9310,"range_ns":[268235,519233,690882],"stats":{"Tokens":3614,"Matched":3302,"CoveredBits":16712,"Corrections":0,"PlannedBlocks":1},"whole_ns":[286592,708798,708798]}
+=== RUN   TestGF7TranslatedControl/distance-corrected
+GF7 {"allocated":24576,"build_cpu_ns":9105000,"build_wall_ns":9715930,"family":"compressor-settings","lane":"distance-corrected","logical":7285,"pack":8192,"range_decoded_record_p95":9471,"range_ns":[253272,633615,634100],"stats":{"Tokens":3614,"Matched":3395,"CoveredBits":17330,"Corrections":14,"PlannedBlocks":1},"whole_ns":[548407,658418,658418]}
+--- PASS: TestGF7TranslatedControl (0.08s)
+    --- PASS: TestGF7TranslatedControl/direct (0.02s)
+    --- PASS: TestGF7TranslatedControl/token-copy (0.02s)
+    --- PASS: TestGF7TranslatedControl/distance-corrected (0.02s)
+=== RUN   TestGF7TranslatedAuthority
+--- PASS: TestGF7TranslatedAuthority (0.12s)
+PASS

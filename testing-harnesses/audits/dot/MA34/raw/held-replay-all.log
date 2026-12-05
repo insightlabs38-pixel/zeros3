@@ -1,0 +1,63 @@
+
+=== FILE held-replay-slot-1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34HeldReplay/diffutils         	       1	 991605392 ns/op	   3.45 MB/s	 962057000 cpu-ns/op	94070376 B/op	  109083 allocs/op
+PASS
+
+=== FILE held-replay-slot-2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34HeldReplay/diffutils         	       1	 868390444 ns/op	   3.94 MB/s	 868438000 cpu-ns/op	94070376 B/op	  109083 allocs/op
+PASS
+
+=== FILE held-replay-slot-3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34HeldReplay/diffutils         	       1	 874263435 ns/op	   3.91 MB/s	 874281000 cpu-ns/op	94070376 B/op	  109083 allocs/op
+PASS
+
+=== FILE held-replay-slot-unitwire-1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34HeldReplay/diffutils         	       1	 870589045 ns/op	   3.93 MB/s	 862009000 cpu-ns/op	94070376 B/op	  109083 allocs/op
+PASS
+
+=== FILE held-replay-slot-unitwire-2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34HeldReplay/diffutils         	       1	 886895335 ns/op	   3.86 MB/s	 879621000 cpu-ns/op	94070392 B/op	  109083 allocs/op
+PASS
+
+=== FILE held-replay-slot-unitwire-3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34HeldReplay/diffutils         	       1	 868321190 ns/op	   3.94 MB/s	 868308000 cpu-ns/op	94070392 B/op	  109083 allocs/op
+PASS
+
+=== FILE held-replay-stock-1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34HeldReplay/diffutils         	       1	 971926077 ns/op	   3.52 MB/s	 959039000 cpu-ns/op	112880864 B/op	  116079 allocs/op
+PASS
+
+=== FILE held-replay-stock-2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34HeldReplay/diffutils         	       1	 949502889 ns/op	   3.60 MB/s	 949536000 cpu-ns/op	112881000 B/op	  116081 allocs/op
+PASS
+
+=== FILE held-replay-stock-3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34HeldReplay/diffutils         	       1	1000072173 ns/op	   3.42 MB/s	1000032000 cpu-ns/op	112880864 B/op	  116079 allocs/op
+PASS

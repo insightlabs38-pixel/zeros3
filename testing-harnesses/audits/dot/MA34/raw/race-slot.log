@@ -1,0 +1,51 @@
+=== RUN   TestMA34CanonicalLUT
+    ma34_test.go:33: MA34LENGTHS symbols=256 sum=30a0542631e7db855c49c8a41023eae1ceca93b19613a9e0e4461d8409c4bb38
+--- PASS: TestMA34CanonicalLUT (0.00s)
+=== RUN   TestMA34Reset
+--- PASS: TestMA34Reset (0.09s)
+=== RUN   TestMA34NativeRestart
+=== RUN   TestMA34NativeRestart/stored/512/false
+    ma34_test.go:120: MA34NATIVE stored target=512 explicit=false units=0 unitsB=0 plain=1494d93ea639bdea109bf986dd43995cb83e53a6e24c52c87366eaf86365861a unitHash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 skeleton=153897a69a711696088c8b28a98880f492af0696965026bda3266856076816a5 seek=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 full=fe766ccd570c3901699e52ed963322d11aa07cc44961ae8ef37e4e7e7ec95198
+=== RUN   TestMA34NativeRestart/stored/512/true
+    ma34_test.go:120: MA34NATIVE stored target=512 explicit=true units=0 unitsB=0 plain=1494d93ea639bdea109bf986dd43995cb83e53a6e24c52c87366eaf86365861a unitHash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 skeleton=153897a69a711696088c8b28a98880f492af0696965026bda3266856076816a5 seek=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 full=fe766ccd570c3901699e52ed963322d11aa07cc44961ae8ef37e4e7e7ec95198
+=== RUN   TestMA34NativeRestart/stored/16384/false
+    ma34_test.go:120: MA34NATIVE stored target=16384 explicit=false units=0 unitsB=0 plain=1494d93ea639bdea109bf986dd43995cb83e53a6e24c52c87366eaf86365861a unitHash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 skeleton=153897a69a711696088c8b28a98880f492af0696965026bda3266856076816a5 seek=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 full=fe766ccd570c3901699e52ed963322d11aa07cc44961ae8ef37e4e7e7ec95198
+=== RUN   TestMA34NativeRestart/stored/16384/true
+    ma34_test.go:120: MA34NATIVE stored target=16384 explicit=true units=0 unitsB=0 plain=1494d93ea639bdea109bf986dd43995cb83e53a6e24c52c87366eaf86365861a unitHash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 skeleton=153897a69a711696088c8b28a98880f492af0696965026bda3266856076816a5 seek=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 full=fe766ccd570c3901699e52ed963322d11aa07cc44961ae8ef37e4e7e7ec95198
+=== RUN   TestMA34NativeRestart/text/512/false
+    ma34_test.go:120: MA34NATIVE text target=512 explicit=false units=40 unitsB=80 plain=097cd2061b235ae5017865779b9c206a2226ac35dd98d0b079f51d2c3ac13182 unitHash=2becc441210d599ff397b61e76488f3ca1e9d60c28f0da01654289984f1925e2 skeleton=43993ce10612854c2f2e6cef00c53b1a293642ad34bfca5a7e042e361dbe83e8 seek=3c9a3cfcf902c23e40c58abc48085d1ec643726ce8230888231001cb0b547603 full=b04269b466dc9973e62f7edc3dd4e23865e1f7eb8305995616510ff5bb1716dd
+=== RUN   TestMA34NativeRestart/text/512/true
+    ma34_test.go:120: MA34NATIVE text target=512 explicit=true units=40 unitsB=80 plain=097cd2061b235ae5017865779b9c206a2226ac35dd98d0b079f51d2c3ac13182 unitHash=2becc441210d599ff397b61e76488f3ca1e9d60c28f0da01654289984f1925e2 skeleton=43993ce10612854c2f2e6cef00c53b1a293642ad34bfca5a7e042e361dbe83e8 seek=3c9a3cfcf902c23e40c58abc48085d1ec643726ce8230888231001cb0b547603 full=b04269b466dc9973e62f7edc3dd4e23865e1f7eb8305995616510ff5bb1716dd
+=== RUN   TestMA34NativeRestart/text/16384/false
+    ma34_test.go:120: MA34NATIVE text target=16384 explicit=false units=2 unitsB=11 plain=097cd2061b235ae5017865779b9c206a2226ac35dd98d0b079f51d2c3ac13182 unitHash=f1b4b845f713c1d4a24ce2b8b1b15714acc6909fee942fb00ba02bfca40f7cfe skeleton=80319376ce0404b9de3d30162de7172cda13c7af1ea255fb9615100448cbb8d3 seek=be4501afd56b60eecec5716776ed62b8ab5d7655cc97b0c368932083b94e82e8 full=b04269b466dc9973e62f7edc3dd4e23865e1f7eb8305995616510ff5bb1716dd
+=== RUN   TestMA34NativeRestart/text/16384/true
+    ma34_test.go:120: MA34NATIVE text target=16384 explicit=true units=2 unitsB=11 plain=097cd2061b235ae5017865779b9c206a2226ac35dd98d0b079f51d2c3ac13182 unitHash=f1b4b845f713c1d4a24ce2b8b1b15714acc6909fee942fb00ba02bfca40f7cfe skeleton=80319376ce0404b9de3d30162de7172cda13c7af1ea255fb9615100448cbb8d3 seek=be4501afd56b60eecec5716776ed62b8ab5d7655cc97b0c368932083b94e82e8 full=b04269b466dc9973e62f7edc3dd4e23865e1f7eb8305995616510ff5bb1716dd
+=== RUN   TestMA34NativeRestart/multi/512/false
+    ma34_test.go:120: MA34NATIVE multi target=512 explicit=false units=147 unitsB=2730 plain=b656df8b8e213224032518f272e8790e98a2d8f3ebf3b29fea83d6eb97322743 unitHash=96dd74d3a017713e3a6c8a0ec34274256936048a0ffb44b8bb60cde24b511aaa skeleton=728e2cae03e52b6026055b3266af6afea5f81608b6d2dc0ffbbe6d16df016190 seek=85a2900baf57710333cecdb45112827fa5d3ece3c19e8aed10bf23b462f96ed9 full=e2712c1c6a631b1ea0ca3768a3cebcb45f159dad7733dc10e798508cb8b35198
+=== RUN   TestMA34NativeRestart/multi/512/true
+    ma34_test.go:120: MA34NATIVE multi target=512 explicit=true units=147 unitsB=2730 plain=b656df8b8e213224032518f272e8790e98a2d8f3ebf3b29fea83d6eb97322743 unitHash=96dd74d3a017713e3a6c8a0ec34274256936048a0ffb44b8bb60cde24b511aaa skeleton=73eb0fcb4692bcaeeb410293c599b30aa03aceb0711c95aee28c2438d2b94a11 seek=85a2900baf57710333cecdb45112827fa5d3ece3c19e8aed10bf23b462f96ed9 full=e2712c1c6a631b1ea0ca3768a3cebcb45f159dad7733dc10e798508cb8b35198
+=== RUN   TestMA34NativeRestart/multi/16384/false
+    ma34_test.go:120: MA34NATIVE multi target=16384 explicit=false units=20 unitsB=1494 plain=b656df8b8e213224032518f272e8790e98a2d8f3ebf3b29fea83d6eb97322743 unitHash=ea789922aa3f2c3a0990e4795ff48480d56f790aaeebb84956cfec31822dd1c5 skeleton=2604579d1daa6379970cc5424168614972b966b39f9cd87ac926af5d73d9377a seek=8d071a622d56d4e87d88ca30a29f43d859d025f0e0826b24afbe47f726ca16e0 full=e2712c1c6a631b1ea0ca3768a3cebcb45f159dad7733dc10e798508cb8b35198
+=== RUN   TestMA34NativeRestart/multi/16384/true
+    ma34_test.go:120: MA34NATIVE multi target=16384 explicit=true units=20 unitsB=1494 plain=b656df8b8e213224032518f272e8790e98a2d8f3ebf3b29fea83d6eb97322743 unitHash=ea789922aa3f2c3a0990e4795ff48480d56f790aaeebb84956cfec31822dd1c5 skeleton=830576ad0ea9f248cb16976bfdeea858cf12af3c532ad58068b413a34b7b9825 seek=8d071a622d56d4e87d88ca30a29f43d859d025f0e0826b24afbe47f726ca16e0 full=e2712c1c6a631b1ea0ca3768a3cebcb45f159dad7733dc10e798508cb8b35198
+=== RUN   TestMA34NativeRestart/lua/16384/false
+    ma34_test.go:120: MA34NATIVE lua target=16384 explicit=false units=44 unitsB=39505 plain=1a8b517ca175395e17808babc8cdd00c303f0eeb4ac888f642489cba6a7e2371 unitHash=f7f98ba08702c98fa91648d22a7ebc32e00c5bb97fc2708b230105f5bfe5f526 skeleton=75a1197c28b2c4cba3b3423faefc17c727d8620f7902d851b0cc83ba00f65eeb seek=b7fc12fdd5ae162dc915402cfe7879987b85dcbc0c1c511209705859076a34e0 full=9fbf5e28ef86c69858f6d3d34eccc32e911c1a28b4120ff3e84aaa70cfbf1e30
+=== RUN   TestMA34NativeRestart/lua/16384/true
+    ma34_test.go:120: MA34NATIVE lua target=16384 explicit=true units=44 unitsB=39505 plain=1a8b517ca175395e17808babc8cdd00c303f0eeb4ac888f642489cba6a7e2371 unitHash=f7f98ba08702c98fa91648d22a7ebc32e00c5bb97fc2708b230105f5bfe5f526 skeleton=bedf5dbcf031ecf93cb641454f2e93ac03369fdbd2d366e643f497dba4b2c724 seek=b7fc12fdd5ae162dc915402cfe7879987b85dcbc0c1c511209705859076a34e0 full=9fbf5e28ef86c69858f6d3d34eccc32e911c1a28b4120ff3e84aaa70cfbf1e30
+--- PASS: TestMA34NativeRestart (7.43s)
+    --- PASS: TestMA34NativeRestart/stored/512/false (0.01s)
+    --- PASS: TestMA34NativeRestart/stored/512/true (0.01s)
+    --- PASS: TestMA34NativeRestart/stored/16384/false (0.01s)
+    --- PASS: TestMA34NativeRestart/stored/16384/true (0.01s)
+    --- PASS: TestMA34NativeRestart/text/512/false (0.27s)
+    --- PASS: TestMA34NativeRestart/text/512/true (0.23s)
+    --- PASS: TestMA34NativeRestart/text/16384/false (0.04s)
+    --- PASS: TestMA34NativeRestart/text/16384/true (0.04s)
+    --- PASS: TestMA34NativeRestart/multi/512/false (1.01s)
+    --- PASS: TestMA34NativeRestart/multi/512/true (1.05s)
+    --- PASS: TestMA34NativeRestart/multi/16384/false (0.32s)
+    --- PASS: TestMA34NativeRestart/multi/16384/true (0.30s)
+    --- PASS: TestMA34NativeRestart/lua/16384/false (2.07s)
+    --- PASS: TestMA34NativeRestart/lua/16384/true (1.99s)
+PASS
+ok  	command-line-arguments	8.550s

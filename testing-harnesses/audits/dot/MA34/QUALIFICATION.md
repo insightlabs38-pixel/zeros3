@@ -1,0 +1,8 @@
+# MA34 qualification
+
+- 256 valid canonical length choices and original alternate length-258 spelling checked. All 13 predictor profiles reset both states after mutation and release while a second window remained independent. Native archives compared worker counts 1 and 3 and replayed with exact unit bit starts. Six held-out exact rows per arm verified digest, compressed body, plaintext, unit frames, skeleton and seek index.
+- Race detector passed all three slot test families, including concurrent native encoding and reconstruction. The experimental prior-pool slot is local to one acquired window and never persists. Other exact alternatives are not automatically qualified for adoption.
+- Corrected metadata benchmark owns reusable output in both arms before timing. The original isolated figure included asymmetric escape of a 32 KiB fixture buffer and was not used. Fresh allocation sample is 64 repeated allocations per arm.
+- No malformed-input or remote-service performance claim. The native CPU and heap measurements are process-local, and no full root-suite rerun or production workload is implied.
+
+Four native signed cells, 96 requests total, passed against stock and slot after reopening. The normal archive lane used actual gzip authority on nginx; the translated control lane used GF7 on Lua, both explicitly verified. Signed whole, 4 KiB, 64 KiB, HEAD and acknowledged PUT checks passed. The verifier ran after the reads. The exact selected source compiled as a standalone standard-library program and passed `TestC11GzipProofCheckpoint`, `TestC2ArchiveFinishReopensAndRepeats`, `TestGF7TranslatedControl`, and `TestGF7TranslatedAuthority`.

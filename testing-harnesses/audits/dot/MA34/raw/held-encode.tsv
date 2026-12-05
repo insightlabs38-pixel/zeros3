@@ -1,0 +1,7 @@
+candidate	benchmark	pairs	stock_ns	new_ns	ns_paired_pct	faster_pairs	stock_B	new_B	stock_allocs	new_allocs	cpu_paired_pct	cpu_faster_pairs
+slot	BenchmarkMA34HeldEncode/diffutils/1024	4	1686739857.000	1711417955.500	-0.53	2	145714128	73277200	244551	217593	-0.28	2
+slot	BenchmarkMA34HeldEncode/diffutils/16384	4	995560977.000	969718840.500	-0.82	4	88103344	69292456	151639	144637	-0.54	4
+slot	BenchmarkMA34HeldEncode/libarchive/16384	4	1293338054.000	1202760053.000	-6.81	4	20388384	15184408	29242	27306	-6.04	4
+slot-unitwire	BenchmarkMA34HeldEncode/diffutils/1024	4	1686739857.000	1659145531.000	-2.05	2	145714128	72578120	244551	190653	-1.48	2
+slot-unitwire	BenchmarkMA34HeldEncode/diffutils/16384	4	995560977.000	1047240249.500	6.96	1	88103344	68787368	151639	137646	6.72	1
+slot-unitwire	BenchmarkMA34HeldEncode/libarchive/16384	4	1293338054.000	1255008752.500	-4.26	4	20388384	14664480	29242	25371	-2.71	4
