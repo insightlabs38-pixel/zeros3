@@ -21,6 +21,8 @@
 - Severity census: 1 HIGH (MA17-001, integrated in DF34), 4 MEDIUM (MA30-001/002 integrated DF36; MA29-001 deferred
   DF37, opt-in representations; MA30-007 unvalidated), 1 UNRATED hypothesis, 241 LOW performance. No CRITICAL and
   no finding against remote collection or backup invariants. Disposition: no Dot patch in DF38; handed to DF39.
+- Recheck before close: audit/dot moved to e64128b0, then be053339 (MA31-MA35, LR21-LR24, its own agent): 39 new LOW rows and
+  MA30-001 MEDIUM (already fixed), all on representation paths; still no CRITICAL and nothing on remote/backup.
 
 ## Decisions
 - D1 Single serialized owner per repository; no distributed lock or lease (DESIGN §5-6).
@@ -58,3 +60,10 @@
 - `parseBackupRecord` split from the file read (fuzzable); `remoteProtectedSet.merge` split out (measured as is).
 - `manageInit` fires the registry-put test hook; the redundant pending branch in `remoteRoleCheck` was removed.
 - CLI error labels name `remote backup <cmd>`.
+
+## Phase E
+- Q1 strict root-qualify PASS, final run 20261205T002533Z: 2209 tests, 1963 pass, 246 policy skip, 0 failing; +23 vs
+  DF37, 0 removed. Run 1 refused 2 unregistered opt-in skips (fixed with exact policy entries); run 2 failed once on
+  pre-existing TestP1B_CrashMatrix_ConcurrentGroups (acknowledged, raw/p1b_flake.txt). Race subset 0 failing.
+- C1/C2/C10 binary lanes rerun on the frozen engine: identical results.
+

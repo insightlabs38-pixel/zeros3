@@ -1,21 +1,22 @@
-# DF38 C1 managed F8 E2, grace 0s, binary c2b47cab+wt, 2026-12-04T23:31:56Z
-{"dry_run":false,"action":"init","role":"owner","repository_id":"9bdecb6688a82a14f9425c32262f35c3","owner_epoch":1,"generation":1,"live_objects":0,"payload_objects":0,"unreferenced_objects":0}
+# DF38 C1 managed F8 E2, grace 0s, frozen engine (zeros3.go 0baac9c6, CGO_ENABLED=0 binary 7564d8aa0e66), 2026-12-05T00:29:53Z
+# (first run on the pre-freeze binary, 2026-12-04T23:31Z: same results; artifact bytes differed by 1 in a timestamp field)
+{"dry_run":false,"action":"init","role":"owner","repository_id":"841d646795ccc24ddeb249caf54696a6","owner_epoch":1,"generation":1,"live_objects":0,"payload_objects":0,"unreferenced_objects":0}
 offload exit 0
 create exit 0
-"backup_id":"20261204-233145-1fd33fe11713a791","registry_generation":2,"objects":6,"verified_bytes":7207104,
+"backup_id":"20261205-002928-a243e8a7630ef779","registry_generation":2,"objects":6,"verified_bytes":7207104,
 backup taken: 6 live sidecars, remote payload objects 6
 prune exit 0
 "packs_deleted":2,
 {"dry_run":false,"live_objects":4,"deleted":null,"kept_in_grace":0,"pending_sidecars_cleared":0,"aborted_uploads":0,"retired_sidecars_removed":2,"protected_roots":1,"protected_objects":6,"kept_protected":2,"unregistered_manifests_deleted":0}
 
 remote payload objects after collect: 6
-{"backup_id":"20261204-233145-1fd33fe11713a791","registered":true,"registry_generation":2,"files":21,"bytes":7227139,"objects":6,"verified_bytes":7207104,"remote_checked":true}
-{"backup_id":"20261204-233145-1fd33fe11713a791","mode":"reader","files":21,"bytes":7227139,"objects":6,"verified_bytes":7207104,"recalled_packs":0,"recalled_bytes":0}
+{"backup_id":"20261205-002928-a243e8a7630ef779","registered":true,"registry_generation":2,"files":21,"bytes":7227140,"objects":6,"verified_bytes":7207104,"remote_checked":true}
+{"backup_id":"20261205-002928-a243e8a7630ef779","mode":"reader","files":21,"bytes":7227140,"objects":6,"verified_bytes":7207104,"recalled_packs":0,"recalled_bytes":0}
 --- restored (reader), remote cache dir: 0
 oracle ok=6 bad=0
 write to restored (reader): HTTP 403
 result           OK
-{"backup_id":"20261204-233145-1fd33fe11713a791","mode":"local","files":21,"bytes":7227139,"objects":6,"verified_bytes":0,"recalled_packs":6,"recalled_bytes":7207104}
+{"backup_id":"20261205-002928-a243e8a7630ef779","mode":"local","files":21,"bytes":7227140,"objects":6,"verified_bytes":0,"recalled_packs":6,"recalled_bytes":7207104}
 --- restored (local), remote cache dir: 0
 oracle ok=6 bad=0
 write to restored (local): HTTP 200

@@ -1,0 +1,43 @@
+# DF38 qualification receipts (host: 4 vCPU, 15 GiB, Go 1.27.0 linux/amd64; every command with AWS_* unset)
+frozen sources (no source change after 34b92e7c except the test-only env rename and skip policy in d8b1132c):
+zeros3.go sha256 0baac9c6d1665ca1a690fb91d1b38388056b1d02fa3b53912c107e1f93a2b3e9
+zeros3_df38_test.go 8cb894e1...  zeros3_df38_fuzz_test.go 8d4ed86b...  zeros3_df38_econ_test.go 51a95acc...
+
+## Root suite (Q1 canonical runner)
+command: Q_OUT=testing-harnesses/deep-frontier/DF38/raw/qual T1_TIMEOUT=40m Q_UPDATE_COSTS=1 scripts/validate.sh root-qualify
+  run 1 20261204T235827Z (git 34b92e7c): 1963 pass, 0 test failures; strict refused 2 unregistered env-gated skips
+    (TestDF38Economics, TestDF38MetadataScale) -> env vars renamed ZEROS3_DF38_*, two exact skip-policy.tsv entries (d8b1132c).
+    Its raw outputs were committed at d8b1132c with the printed skip text rewritten by a docs sed (cosmetic; the run
+    printed "set DF38_ECON=1" / "set DF38_SCALE=1"); superseded by the final run below.
+  run 2 20261205T000809Z (git d8b1132c): 1962 pass, 246 skip, 1 FAIL TestP1B_CrashMatrix_ConcurrentGroups (subtest
+    loose/g6/after-chunks-published/n3, "publication claims leaked"): pre-existing CAS publication code outside DF38;
+    0 of 640 reruns on DF38, 0 of 20 on DF37 (raw/p1b_flake.txt).
+  run 3 = same command + Q_ACK=testing-harnesses/deep-frontier/DF38/raw/qual-ack.tsv (one exact prior-failure line).
+final: run 20261205T002533Z-c1654d55488c, strict full, exit 0 (2209 selected; 247 fresh incl. the acknowledged test,
+  1962 reused from run 2, same identity a5dafba8)
+test_binary_sha256 1c7662d8ead410184f6e8c1c00fd39382986f75b1ca7752d2e6f1332baf18b46
+production_binary_sha256 f0bbfd6060bc36e1906f11c39432ba14d1376864f7b70b0a0b76c7c6d5cab766
+counts: 2209 tests: 1963 pass, 246 policy skip, 0 fail/timeout/canceled/not run
+vs DF37 baseline (2186: 1942 pass, 244 skip): +23 added (TestDF38* x17 pass, FuzzDF38* x4 seeds pass, 2 opt-in
+  economics lanes skip by policy), 0 removed, 0 PASS->SKIP
+costs: testing-harnesses/z4/t1/costs-normal.json + .meta.json refreshed (2209 entries); baseline-normal.tsv = raw/qual/summary.tsv
+fast check (scripts/validate.sh fast) PASS on the frozen tree (95 s), after regenerating the source map (srcmap.py).
+
+## Targeted race (T1 runner)
+command: cd testing-harnesses && go run ./harness/t1run -mode race -run '^(TestDF38|TestDF31|TestDF22|TestDF27|TestF8|TestF14|TestB4|TestP1C|TestVectors)' -test-timeout 30m -evidence ../testing-harnesses/deep-frontier/DF38/raw/t1-race.json -summary ../testing-harnesses/deep-frontier/DF38/raw/race.tsv
+t1run race (subset, non-strict): 89 selected, 89 fresh: 77 pass, 12 skip (env-gated bench lanes), 0 failing, run 20261205T002617Z
+
+## Fuzz (raw/c11_fuzz.txt): FuzzDF38RootManifest 468,963, Registry 236,384, Inventory 174,545, BackupRecord 367,436 execs in 60 s each.
+## Mutants (raw/mutants.txt): 5 of 5 killed by DF38 tests on the frozen tree.
+
+## Build
+CGO_ENABLED=0 go build -trimpath zeros3.go: twice, identical sha256 7564d8aa0e663632d8c43c8c3bdaae3bf84eb95a43b1be1c0606329090bbe409
+non-standard dependencies (go list -deps): none. go vet: clean. gofmt -l: none.
+
+## Real binaries (frozen engine): C1 grace 0s/1s, C2 controls, C10 old binary (DF37 b4bb983f) refusals 16/16, reruns identical.
+## Branches: main 2ac9caba unchanged; audit/df-f7-f14 4e8644d3 unchanged; audit/dot moved 45d33f9 -> be053339 (other agent;
+  39 new LOW rows + MA30-001 MEDIUM already fixed, all representation paths; no CRITICAL, nothing on remote/backup: no patch).
+
+## Not run
+Full race; subprocess SIGKILL and ENOSPC lanes for create/release (in-process crash hooks only); real cloud endpoints
+(out of scope: no credentials used); multi-host or power-loss tests.

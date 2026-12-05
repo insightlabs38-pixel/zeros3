@@ -1,11 +1,12 @@
 # DF38 · Managed remote repositories, backup protection and collection correctness
 
-**Verdict: DF38_EFFECTIVE (pending Q1).** A store with offloaded packs can now be backed up natively, and its
+**Verdict: DF38_EFFECTIVE.** A store with offloaded packs can now be backed up natively, and its
 remote collection keeps every object a registered backup names. F8-002 = F18-006 = F19-011 is closed. On the F8 E2
 case, the DF37 binary's `cp -a` backup reads 4/6 and fails `verify -deep`. A `remote backup create` backup survives
 the same delete, prune, gc and collect (grace 0 s or 1 s, CLI or online maintenance) and reads 6/6 exactly as a
 protected reader or as an independent local restore, with `verify -deep` OK. All 12 frozen correctness rules pass.
 Unmanaged filesystem copies remain unprotected, and the CLI, OPERATIONS.md and STATUS.md say so.
+Engine `zeros3.go` sha256 `0baac9c6…`, frozen at `34b92e7c`; strict root suite PASS (2209: 1963 pass, 246 policy skip).
 [Design](DESIGN.md) · [Method](METHOD.md) · [Frozen rules](FROZEN.md) · [Ledger](LEDGER.md) · [Ideas](IDEAS.md) ·
 [Reproduce](REPRODUCE.md)
 
@@ -48,3 +49,10 @@ Economics (wire-counted; raw/e1_e4_economics.txt, raw/e5_metadata_scale.txt):
 Backup create needs a stopped store (it is serialized with `serve` by the store lock). The endpoint must enforce
 conditional writes. An adversary with bucket write access, and objects deleted outside ZeroS3, are out of scope.
 Crash tests use in-process hooks. Subprocess-kill and ENOSPC lanes were not run (IDEAS).
+
+## Qualification (raw/qualification.txt)
+Strict Q1 root-qualify PASS (run 20261205T002533Z). It took one acknowledged rerun of a pre-existing P1B crash-matrix
+check that failed once under load and did not reproduce in 660 reruns on DF38 or DF37 (raw/p1b_flake.txt). The
+earlier run was refused only for two unregistered opt-in lanes, now in skip-policy.tsv. Costs and baseline were
+refreshed. Targeted race on 89 tests: 0 failing. 1.25M fuzz executions with no failure. Reproducible
+CGO_ENABLED=0 build; standard library only. main is unchanged.

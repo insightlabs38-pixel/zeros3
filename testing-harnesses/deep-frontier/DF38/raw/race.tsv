@@ -1,0 +1,91 @@
+# t1run t1run-v3 mode=race scope=subset strict=false run=20261205T002617Z-143a2f166801 identity=5dd31689b92aa7f33ca28849 test_binary=ef860535f45d0bef390516bdfc241b0967d593c0d760e4461ade93aaf18e1f2f production_binary=f0bbfd6060bc36e1906f11c39432ba14d1376864f7b70b0a0b76c7c6d5cab766 git=704bca1a2e9560b998ee629c4ed0142cf1b6f5bd selection=5691b6b7a1bfe6b9 exit=0
+# status	test	seconds	attempts	run	skip_rule	skip_reason
+pass	TestB4AuthorityClosuresSurvivePasses	3.32	1	20261205T002617Z-143a2f166801		
+pass	TestB4BadReplacementRemovesNothing	0.63	1	20261205T002617Z-143a2f166801		
+pass	TestB4CancelledPass	1.14	1	20261205T002617Z-143a2f166801		
+pass	TestB4ConcurrentWorkloadDuringPasses	5.23	1	20261205T002617Z-143a2f166801		
+pass	TestB4CrashCutsRecover	10.26	1	20261205T002617Z-143a2f166801		
+pass	TestB4DeadDigestReusedDuringPass	1.49	1	20261205T002617Z-143a2f166801		
+pass	TestB4HelperProcess	0.00	1	20261205T002617Z-143a2f166801		
+pass	TestB4InFlightPutAcrossPass	0.86	1	20261205T002617Z-143a2f166801		
+skip	TestB4LatencyUnderMaintenance	0.00	1	20261205T002617Z-143a2f166801		set ZEROS3_B4_BENCH to the output file
+pass	TestB4OldReadersSurviveRetirement	0.59	1	20261205T002617Z-143a2f166801		
+pass	TestB4OnlineReclaimsDeadData	0.78	1	20261205T002617Z-143a2f166801		
+pass	TestB4OpGateWaitsForEarlierOperations	0.03	1	20261205T002617Z-143a2f166801		
+pass	TestB4PinTableCondemnReviveHold	0.02	1	20261205T002617Z-143a2f166801		
+pass	TestB4ServeMaintenanceWorkflow	0.40	1	20261205T002617Z-143a2f166801		
+pass	TestB4SharedReaderProcessDefersUnlink	1.41	1	20261205T002617Z-143a2f166801		
+pass	TestB4WriterExclusion	1.04	1	20261205T002617Z-143a2f166801		
+skip	TestDF22BenchOpen	0.00	1	20261205T002617Z-143a2f166801		set ZEROS3_DF22_BENCH=1
+skip	TestDF22BenchRemoteReads	0.00	1	20261205T002617Z-143a2f166801		set ZEROS3_DF22_BENCH=1
+skip	TestDF22BenchReplication	0.00	1	20261205T002617Z-143a2f166801		set ZEROS3_DF22_BENCH=1
+skip	TestDF22BenchSizing	0.00	1	20261205T002617Z-143a2f166801		set ZEROS3_DF22_BENCH=1 and ZEROS3_DF22_CORPUS
+pass	TestDF22NativeWindowFallsBackPerObject	0.63	1	20261205T002617Z-143a2f166801		
+pass	TestDF22RemoteMultipartAndCredentials	3.36	1	20261205T002617Z-143a2f166801		
+pass	TestDF22RemoteOffloadCrashes	8.31	1	20261205T002617Z-143a2f166801		
+pass	TestDF22RemoteOffloadReadRecallCollect	4.62	1	20261205T002617Z-143a2f166801		
+pass	TestDF22RemoteRangeFaults	2.62	1	20261205T002617Z-143a2f166801		
+pass	TestDF22RemoteRetireThroughGC	1.46	1	20261205T002617Z-143a2f166801		
+skip	TestDF27Foreground	0.00	1	20261205T002617Z-143a2f166801		set ZEROS3_DF27_ROOT
+pass	TestDF27KeptRecordDepth	48.91	1	20261205T002617Z-143a2f166801		
+skip	TestDF27Lifecycle	0.00	1	20261205T002617Z-143a2f166801		set ZEROS3_DF27_ROOT
+pass	TestDF27OnlineOptimizeChurn	57.98	1	20261205T002617Z-143a2f166801		
+pass	TestDF27SchedulerRules	0.00	1	20261205T002617Z-143a2f166801		
+pass	TestDF27ShutdownDuringSlice	7.42	1	20261205T002617Z-143a2f166801		
+pass	TestDF27SweepRemoteStaging	0.03	1	20261205T002617Z-143a2f166801		
+skip	TestDF31BenchServiceContinuity	0.00	1	20261205T002617Z-143a2f166801		set ZEROS3_DF31_BENCH=1 (DF31 lanes)
+pass	TestDF31OffloadCuts	7.48	1	20261205T002617Z-143a2f166801		
+pass	TestDF31OnlinePlacementLifecycle	5.43	1	20261205T002617Z-143a2f166801		
+pass	TestDF31RemoteCompaction	4.33	1	20261205T002617Z-143a2f166801		
+pass	TestDF31SharedOpenerDefersStubs	0.86	1	20261205T002617Z-143a2f166801		
+pass	TestDF38ArtifactTamper	1.26	1	20261205T002617Z-143a2f166801		
+pass	TestDF38BundleRetainedWhole	3.58	1	20261205T002617Z-143a2f166801		
+pass	TestDF38CollectFailsClosed	21.11	1	20261205T002617Z-143a2f166801		
+pass	TestDF38CollectLostUnprotectedStub	1.70	1	20261205T002617Z-143a2f166801		
+pass	TestDF38CollectRemoteFaults	8.79	1	20261205T002617Z-143a2f166801		
+pass	TestDF38CreateCrashTable	14.34	1	20261205T002617Z-143a2f166801		
+skip	TestDF38Economics	0.00	1	20261205T002617Z-143a2f166801		set ZEROS3_DF38_ECON=1 (DF38 economics lane)
+pass	TestDF38LegacyAdoption	2.09	1	20261205T002617Z-143a2f166801		
+pass	TestDF38ManagedBackupSurvivesCollect	2.73	1	20261205T002617Z-143a2f166801		
+skip	TestDF38MetadataScale	0.00	1	20261205T002617Z-143a2f166801		set ZEROS3_DF38_SCALE=1 (DF38 metadata scale lane)
+pass	TestDF38OnlineMaintenanceCollect	2.09	1	20261205T002617Z-143a2f166801		
+pass	TestDF38OverlappingRootsRelease	3.99	1	20261205T002617Z-143a2f166801		
+pass	TestDF38OwnerRestore	2.94	1	20261205T002617Z-143a2f166801		
+pass	TestDF38ProbeRefusesUnconditionalEndpoint	0.54	1	20261205T002617Z-143a2f166801		
+pass	TestDF38RegistryValidation	1.48	1	20261205T002617Z-143a2f166801		
+pass	TestDF38ReleaseAndInitCrashes	7.08	1	20261205T002617Z-143a2f166801		
+pass	TestDF38RolesAndCopies	1.87	1	20261205T002617Z-143a2f166801		
+pass	TestDF38TakeoverCrashes	4.64	1	20261205T002617Z-143a2f166801		
+pass	TestDF38UnmanagedRefusesCollect	1.13	1	20261205T002617Z-143a2f166801		
+pass	TestF14RemoteCollectLostStub	2.90	1	20261205T002617Z-143a2f166801		
+pass	TestF8RemoteCollectFailsClosed	4.12	1	20261205T002617Z-143a2f166801		
+pass	TestP1C_BatchFailureLeavesAcknowledgedDataAndNoPartialState	0.12	1	20261205T002617Z-143a2f166801		
+pass	TestP1C_BundleExportRefusesCorruptChunk	0.09	1	20261205T002617Z-143a2f166801		
+pass	TestP1C_CLIReadersAgainstALiveServer	0.15	1	20261205T002617Z-143a2f166801		
+pass	TestP1C_CrashMatrix_Segments	19.31	1	20261205T002617Z-143a2f166801		
+pass	TestP1C_CrashStateModel	10.78	1	20261205T002617Z-143a2f166801		
+pass	TestP1C_DuplicateContentWrittenOnce	0.02	1	20261205T002617Z-143a2f166801		
+pass	TestP1C_FailedBatchFailsEveryMemberAndOnlyThem	0.03	1	20261205T002617Z-143a2f166801		
+pass	TestP1C_FormatRaiseIsRaceFreeAgainstReaders	0.08	1	20261205T002617Z-143a2f166801		
+pass	TestP1C_Format_FirstSmallWriteRaisesLevelPolicyOffDoesNot	0.02	1	20261205T002617Z-143a2f166801		
+pass	TestP1C_GCAndRepackReclaimDeadRecordsAndKeepLiveOnes	0.14	1	20261205T002617Z-143a2f166801		
+pass	TestP1C_GroupCommitSharesOneWriteAndFsync	0.03	1	20261205T002617Z-143a2f166801		
+pass	TestP1C_HardCapRollsBeforeWriting	0.07	1	20261205T002617Z-143a2f166801		
+pass	TestP1C_LargeManifestStaysAFile	0.03	1	20261205T002617Z-143a2f166801		
+pass	TestP1C_MaintenanceRefusesCorruptLiveRecord	0.11	1	20261205T002617Z-143a2f166801		
+pass	TestP1C_MultipartCopyAndBundleRoundTripThroughSegments	0.03	1	20261205T002617Z-143a2f166801		
+pass	TestP1C_OldStoreAndPolicyChangesCoexist	0.11	1	20261205T002617Z-143a2f166801		
+pass	TestP1C_ReadersNeverSeeMissingOffsetsAcrossSeal	0.85	1	20261205T002617Z-143a2f166801		
+pass	TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords	0.46	1	20261205T002617Z-143a2f166801		
+pass	TestP1C_RecoveryDropsUnusedAndBadSegments	0.05	1	20261205T002617Z-143a2f166801		
+skip	TestP1C_RecoveryLatency	0.00	1	20261205T002617Z-143a2f166801		set ZEROS3_P1C_BENCH=1
+pass	TestP1C_RolloverSealsIntoVerifiablePacks	0.29	1	20261205T002617Z-143a2f166801		
+pass	TestP1C_SharedOpenerNeverDisturbsALiveWriter	0.53	1	20261205T002617Z-143a2f166801		
+pass	TestP1C_SharedReaderSurvivesSealByOwner	0.03	1	20261205T002617Z-143a2f166801		
+pass	TestP1C_SmallPutUsesSegmentAndSurvivesRestart	0.02	1	20261205T002617Z-143a2f166801		
+skip	TestP1C_StoreLayerPutThroughput	0.00	1	20261205T002617Z-143a2f166801		set ZEROS3_P1C_BENCH=1
+pass	TestP1C_TierMoveAllSealsAndSkipsOpenSegments	0.04	1	20261205T002617Z-143a2f166801		
+pass	TestP1C_TierMoveCarriesInlineManifests	0.14	1	20261205T002617Z-143a2f166801		
+pass	TestVectors_Presign	0.00	1	20261205T002617Z-143a2f166801		
+pass	TestVectors_SigV4	0.01	1	20261205T002617Z-143a2f166801		
+pass	TestVectors_WireShapes	0.03	1	20261205T002617Z-143a2f166801		
