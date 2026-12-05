@@ -1,0 +1,6 @@
+# MA51 reproduction
+Pinned closed DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43, Go 1.27.0/linux amd64/ext4. Independently apply any one saved patch to base/zeros3.go; combined already includes each ingredient. Source, scope, and patch-check receipts are in raw/. Set MA51_FIXTURES to the prior Lua/nginx fixture directory (raw/fixtures.sha256).
+
+The plan benchmark allocates real engine metadata from deterministic authority pins. Prepare each variant using code/variants.py, code/wire_test.go and stock.txt (or typed.txt for typed/combined, copied with a _test.go extension). Run TestMA51ExactPlan and BenchmarkMA51Plan after compiling; compare all eight exact receipts. Native compile from the full pin's test files plus code/native_test.go. TestMA51NativeFrames reports exact hashes for grouped/loose and thin/full, and verifies actual imported body bytes after reopen. Source and destination are scratch stores. Run with ZEROS3_CAS_BATCH_MIB=1 to exercise smaller batches, never as a tuning recommendation.
+
+BenchmarkMA51NativeImport with two runs per process and three alternated single-P repetitions measures only the live import of the already generated native frame. code/qualify.sh takes a local repository from which the historical old executable test can retrieve its Git object; a plain source archive is insufficient for that existing test.

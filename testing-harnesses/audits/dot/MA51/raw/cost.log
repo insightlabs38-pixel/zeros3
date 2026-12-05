@@ -1,0 +1,120 @@
+
+=== cost-combined-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA51Plan/N1/W1         	  470552	       188.8 ns/op	     152 B/op	       3 allocs/op
+BenchmarkMA51Plan/N32/W24       	    2412	     42997 ns/op	   22208 B/op	      24 allocs/op
+BenchmarkMA51Plan/N512/W324     	      12	   8318562 ns/op	  354928 B/op	      46 allocs/op
+PASS
+
+=== cost-combined-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA51Plan/N1/W1         	  620320	       211.5 ns/op	     152 B/op	       3 allocs/op
+BenchmarkMA51Plan/N32/W24       	    2282	     45392 ns/op	   22208 B/op	      24 allocs/op
+BenchmarkMA51Plan/N512/W324     	      12	   8927552 ns/op	  354929 B/op	      46 allocs/op
+PASS
+
+=== cost-combined-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA51Plan/N1/W1         	  598507	       195.9 ns/op	     152 B/op	       3 allocs/op
+BenchmarkMA51Plan/N32/W24       	    1860	     46134 ns/op	   22208 B/op	      24 allocs/op
+BenchmarkMA51Plan/N512/W324     	      10	   8104443 ns/op	  354928 B/op	      46 allocs/op
+PASS
+
+=== cost-record-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA51Plan/N1/W1         	  316704	       292.2 ns/op	     304 B/op	       6 allocs/op
+BenchmarkMA51Plan/N32/W24       	     741	    129321 ns/op	  137928 B/op	    1592 allocs/op
+BenchmarkMA51Plan/N512/W324     	       3	  29425726 ns/op	25733504 B/op	  332334 allocs/op
+PASS
+
+=== cost-record-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA51Plan/N1/W1         	  322522	       294.8 ns/op	     304 B/op	       6 allocs/op
+BenchmarkMA51Plan/N32/W24       	     764	    127462 ns/op	  137928 B/op	    1592 allocs/op
+BenchmarkMA51Plan/N512/W324     	       3	  26785979 ns/op	25733504 B/op	  332334 allocs/op
+PASS
+
+=== cost-record-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA51Plan/N1/W1         	  283327	       487.9 ns/op	     304 B/op	       6 allocs/op
+BenchmarkMA51Plan/N32/W24       	     465	    199161 ns/op	  137928 B/op	    1592 allocs/op
+BenchmarkMA51Plan/N512/W324     	       3	  27403644 ns/op	25733504 B/op	  332334 allocs/op
+PASS
+
+=== cost-stock-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA51Plan/N1/W1         	  177361	       847.7 ns/op	     312 B/op	       7 allocs/op
+BenchmarkMA51Plan/N32/W24       	     574	    179718 ns/op	  218288 B/op	    1841 allocs/op
+BenchmarkMA51Plan/N512/W324     	       3	  32924869 ns/op	48838880 B/op	  340000 allocs/op
+PASS
+
+=== cost-stock-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA51Plan/N1/W1         	  280168	       330.3 ns/op	     312 B/op	       7 allocs/op
+BenchmarkMA51Plan/N32/W24       	     667	    142274 ns/op	  218288 B/op	    1841 allocs/op
+BenchmarkMA51Plan/N512/W324     	       3	  30223161 ns/op	48838880 B/op	  340000 allocs/op
+PASS
+
+=== cost-stock-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA51Plan/N1/W1         	  292702	       294.3 ns/op	     312 B/op	       7 allocs/op
+BenchmarkMA51Plan/N32/W24       	     670	    144355 ns/op	  218288 B/op	    1841 allocs/op
+BenchmarkMA51Plan/N512/W324     	       3	  30125975 ns/op	48838880 B/op	  340000 allocs/op
+PASS
+
+=== cost-typed-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA51Plan/N1/W1         	  552421	       169.7 ns/op	     160 B/op	       4 allocs/op
+BenchmarkMA51Plan/N32/W24       	    1462	     58727 ns/op	  102568 B/op	     273 allocs/op
+BenchmarkMA51Plan/N512/W324     	       7	  11859398 ns/op	23460312 B/op	    7712 allocs/op
+PASS
+
+=== cost-typed-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA51Plan/N1/W1         	  577266	       168.9 ns/op	     160 B/op	       4 allocs/op
+BenchmarkMA51Plan/N32/W24       	    1476	     64956 ns/op	  102568 B/op	     273 allocs/op
+BenchmarkMA51Plan/N512/W324     	       7	  13222678 ns/op	23460312 B/op	    7712 allocs/op
+PASS
+
+=== cost-typed-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA51Plan/N1/W1         	  562501	       159.6 ns/op	     160 B/op	       4 allocs/op
+BenchmarkMA51Plan/N32/W24       	    1371	     59706 ns/op	  102568 B/op	     273 allocs/op
+BenchmarkMA51Plan/N512/W324     	       7	  12122836 ns/op	23460312 B/op	    7712 allocs/op
+PASS

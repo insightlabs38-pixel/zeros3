@@ -244,3 +244,9 @@ Stock and projected native-wide profiles both attributed about 35-36% of sampled
 
 ### LR34-IDEA-02: Consider a verified request-local census during the primary walk
 A future measured experiment might consume the authoritative reachability walker once instead of repeating metadata reads. This requires retaining complete verified closure, exact per-body ownership, ordered diagnostics and no state across mutation. The optional small projection preserves all checks now; do not turn saturated counts into decrementable GC state.
+
+### MA51-IDEA-01: Bound imported record count metadata without assuming parser ownership
+Verified component buffers can be reused after synchronous staging. That proof does not cover imported record parse buffers or representation descriptors. Measure any retained-byte opportunity separately and prove parser results own all dependent slices and ordering before attempting reuse. Keep the trailer and object-level proof gates intact.
+
+### MA51-IDEA-02: Preserve conservative negotiated fallback before changing frame geometry
+Already-held bases give much thinner transfers independent of the scratch edits. Scope any native transfer optimization to supported peers and exact held identities; compare legacy fallback, physical writes and resumed transfers before proposing a format change.

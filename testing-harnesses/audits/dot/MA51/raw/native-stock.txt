@@ -1,0 +1,27 @@
+=== RUN   TestMA51NativeFrames
+=== RUN   TestMA51NativeFrames/false
+    ma51_native_test.go:136: MA51NATIVE grouped=false thin=false records=3 frame=3826480 head=66f6fd8ef1d9163e5059c73296ec5b14290c19a466eea3c0b581f2a94020fb9c content=8b088d0a5adf3b6cfec2b1c9d683ba37c81a3456b84cae71a492ad4c716be800
+    ma51_native_test.go:136: MA51NATIVE grouped=false thin=true records=3 frame=14420 head=e682b8f71941d3a31f1b7d56e08ff85e3bcc43cfe1201be9b786943b55933451 content=8b088d0a5adf3b6cfec2b1c9d683ba37c81a3456b84cae71a492ad4c716be800
+=== RUN   TestMA51NativeFrames/true
+    ma51_native_test.go:136: MA51NATIVE grouped=true thin=false records=2 frame=5407852 head=a6ebe27f5e0e8734c491452498fb46f54f71f447416adac27e7fda6b9a5ea5b3 content=21fe961e1e3ae53eec3bdceaefaa3cf5b6de6f78ecede10c46f89ee0553eae68
+    ma51_native_test.go:136: MA51NATIVE grouped=true thin=true records=2 frame=3165 head=ea0fe544f73b61ab2620aaf89ee1d5b7d3d1ac58f066c8c647699e6e210019b7 content=21fe961e1e3ae53eec3bdceaefaa3cf5b6de6f78ecede10c46f89ee0553eae68
+--- PASS: TestMA51NativeFrames (1.63s)
+    --- PASS: TestMA51NativeFrames/false (0.56s)
+    --- PASS: TestMA51NativeFrames/true (1.06s)
+=== RUN   TestAuthorityClosureNegotiatesVersionFeaturesAndDepth
+=== RUN   TestAuthorityClosureNegotiatesVersionFeaturesAndDepth/missing_version
+=== RUN   TestAuthorityClosureNegotiatesVersionFeaturesAndDepth/future_version
+=== RUN   TestAuthorityClosureNegotiatesVersionFeaturesAndDepth/old_store_format
+=== RUN   TestAuthorityClosureNegotiatesVersionFeaturesAndDepth/shorter_closure
+=== RUN   TestAuthorityClosureNegotiatesVersionFeaturesAndDepth/missing_delta
+=== RUN   TestAuthorityClosureNegotiatesVersionFeaturesAndDepth/missing_IQ3_replay
+--- PASS: TestAuthorityClosureNegotiatesVersionFeaturesAndDepth (0.00s)
+    --- PASS: TestAuthorityClosureNegotiatesVersionFeaturesAndDepth/missing_version (0.00s)
+    --- PASS: TestAuthorityClosureNegotiatesVersionFeaturesAndDepth/future_version (0.00s)
+    --- PASS: TestAuthorityClosureNegotiatesVersionFeaturesAndDepth/old_store_format (0.00s)
+    --- PASS: TestAuthorityClosureNegotiatesVersionFeaturesAndDepth/shorter_closure (0.00s)
+    --- PASS: TestAuthorityClosureNegotiatesVersionFeaturesAndDepth/missing_delta (0.00s)
+    --- PASS: TestAuthorityClosureNegotiatesVersionFeaturesAndDepth/missing_IQ3_replay (0.00s)
+=== RUN   TestAuthorityThinClosureUsesDestinationBasesAndFallsBack
+--- PASS: TestAuthorityThinClosureUsesDestinationBasesAndFallsBack (0.27s)
+PASS

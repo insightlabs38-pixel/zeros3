@@ -1,0 +1,48 @@
+
+=== import-combined-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA51NativeImport 	       2	  85191290 ns/op	15247748 B/op	    6433 allocs/op
+PASS
+
+=== import-combined-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA51NativeImport 	       2	 119511496 ns/op	15250528 B/op	    6437 allocs/op
+PASS
+
+=== import-combined-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA51NativeImport 	       2	  70025123 ns/op	15247764 B/op	    6434 allocs/op
+PASS
+
+=== import-stock-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA51NativeImport 	       2	  72308041 ns/op	20318852 B/op	    6481 allocs/op
+PASS
+
+=== import-stock-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA51NativeImport 	       2	  78448866 ns/op	20321688 B/op	    6484 allocs/op
+PASS
+
+=== import-stock-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA51NativeImport 	       2	 111817702 ns/op	20301924 B/op	    6459 allocs/op
+PASS
