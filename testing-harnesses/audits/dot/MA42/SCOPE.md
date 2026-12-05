@@ -1,0 +1,5 @@
+# MA42: Git pack and index microarchitecture
+
+Read-only source pin: DF39 close a87a40f288f58495b4ec8049522ff31cd2fb4d43 (explicit PARTIAL, root + authority qualification pass, unmatched peak optimization gate). Physical audit scope starts 76813 (repGTdeltaVarint) and ends on the closing brace of gitDecoder.Expand. Also read the actual production callers repBuilder.encodeGit and encodeGitIdx plus focused Git fixtures; do not benchmark historical gitz3 alone. Fetch current qualified close before claiming, not on each run.
+
+Start with read counters and baseline allocations for parse/resolve/index/replay separately. Freeze workloads and compare bounded windows, per-reader inflate state, and typed no-copy replay independently. Only consider checksum-pass fusion once exact indexed geometry and error precedence are pinned. A read-budget effect is not a storage-ratio or latency result. Do not change magic/version recognition, checksum or integrity validation, archive bytes, pack/index ABI, or existing clock/read budget policy.

@@ -1,5 +1,5 @@
 # ZeroS3 Dot research state
 
-- MA41 closed EFFECTIVE, 2026-12-05T06:04:33Z. Four exact codec metadata/read improvements qualified on the frozen DF38 + MA40 + LR29 composition; modular retarget exact-tested on DF39. Pack trace: 33.69 to 22.50 MB across 92 exact requests, 66 improved. See MA41/README.md and MA41/raw.
-- Next: MA42 systematic Git codec scope, DF39 lines 76813–78349, or explicit closed successor after reconciling. See MA41/NEXT.md. Read-only DF40 579380d17e92de916d75e6998edd6642b9a35733 still initially active; fetch before pinning. No overlap with live engine development branch.
-- Last LR: LR29 018c3284459e63c63e0cf6347f79d62ce87066a8. Follow two bounded MA scopes with actual primary full-text LR30 after reevaluating branch and MA evidence.
+- MA42 active. Owner f1ee3176473ba9fa5cb780085d48c411, heartbeat 2026-12-05T06:05:36Z, lease until 2026-12-05T06:50:36Z. Tested source pin DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43; scope 76813–78349. DF40 579380d17e92de916d75e6998edd6642b9a35733 active and read-only.
+- Last completed: MA41 668b638cee9a142b160c46807d42a963026cf690, exact Zstd native-range and allocation findings.
+- MA42 generated five authentic-format Git pack/index corpora and checked them with native Git. See MA42/raw/corpus.txt and MA42/code/fixtures.py. Next: instrument pack and index reads, allocation baselines, and test separate read-ahead, inflate-state and replay choices. No MA42 production claim yet.
