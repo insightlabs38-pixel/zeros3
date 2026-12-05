@@ -1,0 +1,7 @@
+package main
+func ma46Observe(a *authReachCtx,m manifestV1,displayOn bool,sink func([32]byte,int64),display func([]chunkRef))bool{
+ return a.observe(m,func(rows []chunkRef){
+  for _,r:= range rows {sum,e:=decodeHexSHA256(r.SHA256);if e!=nil{panic(e)};sink(sum,r.Length)}
+  if displayOn{display(rows)}
+ })
+}
