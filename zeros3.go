@@ -90,59 +90,60 @@ import (
 //   Lines    Subsystem
 //   -----    ---------
 //        1    Package overview, imports, constants, and shared utilities
-//      594    Content-defined chunking (CDC)
-//      781    Content-addressed chunk storage (CAS)
-//     2663    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    10347    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    12559    Small-object segments (inline manifests, store level 11)
-//    13934    Manifests (immutable, JSON)
-//    14957    Visibility journal (append-only, checksummed)
-//    17077    Store: format, namespace, and object CRUD
-//    17806    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    22438    Version history/restore, history pruning, ListObjectsV2
-//    23048    SigV4 authentication (header and presigned-URL)
-//    24119    Request payload checksums and S3-shaped XML error/response types
-//    24582    HTTP routing and S3 operation handlers
-//    25286    Conditional operations (PUT/GET/HEAD preconditions)
-//    26453    CopyObject
-//    26755    Multipart upload
-//    28211    Stats and reachability scanning
-//    29867    Verify
-//    30083    Store locking and safe offline GC
-//    30397    Offline compaction (`zeros3 compact`)
-//    31933    Pack reclamation and repacking (`zeros3 repack`)
-//    32929    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    33389    Online maintenance: epochs, pins, live GC and repack (B4)
-//    36016    Optimization scheduling: dirty families, bounded slices (DF27)
-//    36443    Physical tiers: status and pack movement (`zeros3 tier`)
-//    36956    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    38131    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    41313    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    43689    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    44600    Delta sync client, credentials, and parallel transfer
-//    47852    Bulk logical-chunk transport (v2)
-//    48764    Recursive directory sync
-//    49069    Remote replication (`zeros3 replicate`)
-//    50180    Peer-assisted corruption repair (`zeros3 repair`)
-//    50882    Namespace (prefix/bucket) replication
-//    52912    Copy-on-write namespace fork (`zeros3 fork`)
-//    53120    Snapshots and restore
-//    54612    Structural diff and inspect (introspection)
-//    56989    Portable snapshot bundles (`zeros3 bundle`)
-//    58230    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    59102    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    78352    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    89101    Global representation-graph optimization: closure cost, search, transitions (B6)
-//    95450    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//    96225    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//    97357    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//    98533    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//    99477    Verified decoded-window cache (B9)
-//   101763    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   103053    Windowed and estimated similarity deltas (extracted dcore)
-//   105114    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   113194    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   119466    CLI dispatch, HTTP server/startup, and main
+//      599    Content-defined chunking (CDC)
+//      786    Content-addressed chunk storage (CAS)
+//     2668    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    10352    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    12564    Small-object segments (inline manifests, store level 11)
+//    13939    Manifests (immutable, JSON)
+//    14962    Visibility journal (append-only, checksummed)
+//    17115    Store: format, namespace, and object CRUD
+//    17851    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    20507    Sealed journal history: segments, descriptor, logical reader, seal and unseal (DF40)
+//    23752    Version history/restore, history pruning, ListObjectsV2
+//    24362    SigV4 authentication (header and presigned-URL)
+//    25433    Request payload checksums and S3-shaped XML error/response types
+//    25896    HTTP routing and S3 operation handlers
+//    26600    Conditional operations (PUT/GET/HEAD preconditions)
+//    27767    CopyObject
+//    28069    Multipart upload
+//    29525    Stats and reachability scanning
+//    31193    Verify
+//    31409    Store locking and safe offline GC
+//    31737    Offline compaction (`zeros3 compact`)
+//    33273    Pack reclamation and repacking (`zeros3 repack`)
+//    34269    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    34729    Online maintenance: epochs, pins, live GC and repack (B4)
+//    37362    Optimization scheduling: dirty families, bounded slices (DF27)
+//    37789    Physical tiers: status and pack movement (`zeros3 tier`)
+//    38302    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    39477    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    42668    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    45044    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    45955    Delta sync client, credentials, and parallel transfer
+//    49207    Bulk logical-chunk transport (v2)
+//    50119    Recursive directory sync
+//    50424    Remote replication (`zeros3 replicate`)
+//    51535    Peer-assisted corruption repair (`zeros3 repair`)
+//    52237    Namespace (prefix/bucket) replication
+//    54267    Copy-on-write namespace fork (`zeros3 fork`)
+//    54475    Snapshots and restore
+//    55967    Structural diff and inspect (introspection)
+//    58438    Portable snapshot bundles (`zeros3 bundle`)
+//    59679    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    60551    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    79801    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    90550    Global representation-graph optimization: closure cost, search, transitions (B6)
+//    96898    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//    97673    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//    98805    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//    99981    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   100925    Verified decoded-window cache (B9)
+//   103211    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   104501    Windowed and estimated similarity deltas (extracted dcore)
+//   106562    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   114642    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   120914    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -518,6 +519,10 @@ const (
 	hookSnapshotDecoded             = "snapshot-decoded" // FB-02 M-A6: each full snapshot read and validation
 	hookAfterJournalWriteBeforeSync = "after-journal-write-before-sync"
 	hookAfterJournalSync            = "after-journal-sync"
+	hookSealSegmentStaged           = "seal-segment-staged"       // DF40: a segment staged and synced, not yet renamed
+	hookSealBeforeDescriptor        = "seal-before-descriptor"    // DF40: segments published, descriptor not yet
+	hookSealDescriptorPublished     = "seal-descriptor-published" // DF40: commit point passed, raw prefix intact
+	hookSealBeforePunch             = "seal-before-punch"         // DF40: reader lease held, before the hole punch
 	hookJournalBinActivated         = "journalbin-activated"
 	hookMultipartSourcePayload      = "multipart-source-payload"
 	hookAfterApplyBeforeResponse    = "after-apply-before-response"
@@ -15336,10 +15341,18 @@ type journalDeleteObjectPayloadV2 struct {
 	Archived journalArchivedVersionPayload `json:"archived"`
 }
 
+// journalReader is the logical journal as its readers see it: *os.File for
+// an unsealed journal in tests and tools, *journalLog (section 7e) in a store.
+type journalReader interface {
+	io.ReaderAt
+	Stat() (os.FileInfo, error)
+}
+
 // Journal owns the on-disk visibility.log file and the strictly
 // sequential append cursor into it.
 type Journal struct {
 	f           *os.File
+	log         *journalLog // the logical journal: sealed history, then f (DF40)
 	mu          sync.Mutex
 	writeOffset int64
 	nextSeq     uint64
@@ -15662,6 +15675,9 @@ func openGroupedJournal(f *os.File, path string, o journalOpenOpts) (*Journal, e
 	if err != nil {
 		return fail(err)
 	}
+	if _, err := os.Stat(filepath.Join(filepath.Dir(path), journalSealDesc)); !errors.Is(err, os.ErrNotExist) {
+		return fail(sealDamage("a grouped journal cannot have sealed history (%v)", err))
+	}
 	if id != o.storeID {
 		return fail(errors.New("journal: grouped log belongs to another store"))
 	}
@@ -15700,7 +15716,7 @@ func openGroupedJournal(f *os.File, path string, o journalOpenOpts) (*Journal, e
 			return fail(err)
 		}
 	}
-	j := &Journal{f: f, writeOffset: sc.ValidEnd, nextSeq: sc.LastSeq + 1, group: &pos,
+	j := &Journal{f: f, log: &journalLog{f: f, dir: filepath.Dir(path)}, writeOffset: sc.ValidEnd, nextSeq: sc.LastSeq + 1, group: &pos,
 		checkpointFallback: damagedCheckpoint, lastFrameOff: -1}
 	if d := sc.Damage; d != nil {
 		if !d.ambiguousTail() {
@@ -16199,7 +16215,7 @@ func (ww *watermarkWriter) drop() error {
 
 // journalFrameEndsAt checks that a valid frame with seq and crc starts at
 // frameOff and ends exactly at end, its own length field included.
-func journalFrameEndsAt(f *os.File, frameOff, end int64, seq uint64, crc uint32) (bool, error) {
+func journalFrameEndsAt(f io.ReaderAt, frameOff, end int64, seq uint64, crc uint32) (bool, error) {
 	if end == 0 {
 		return frameOff == 0 && seq == 0, nil
 	}
@@ -16230,7 +16246,7 @@ func journalFrameEndsAt(f *os.File, frameOff, end int64, seq uint64, crc uint32)
 // written by an open that replayed no frame does not know where that frame
 // starts; then the frame must be the one a verified checkpoint ends at, or one
 // a scan from the checkpoint (or from 0) reaches exactly.
-func watermarkFrameHolds(f *os.File, w *journalWatermark, start int64, startSeq uint64) (bool, error) {
+func watermarkFrameHolds(f io.ReaderAt, w *journalWatermark, start int64, startSeq uint64) (bool, error) {
 	if w.FrameOff >= 0 {
 		return journalFrameEndsAt(f, w.FrameOff, w.Offset, w.Seq, w.LastCRC)
 	}
@@ -16275,7 +16291,7 @@ type tailVerdict struct {
 // judgeTail applies the watermark w (nil when there is none) to sc, a scan
 // from start, where a verified checkpoint left sequence startSeq (start 0 when
 // none was adopted); the checkpoint's binding proves the journal below start.
-func judgeTail(f *os.File, w *journalWatermark, sc journalScan, start int64, startSeq uint64) (tailVerdict, error) {
+func judgeTail(f io.ReaderAt, w *journalWatermark, sc journalScan, start int64, startSeq uint64) (tailVerdict, error) {
 	v := tailVerdict{Watermark: w}
 	if w == nil {
 		v.Proof = "no ack watermark"
@@ -16393,7 +16409,7 @@ func discardJournalTail(f *os.File, journalPath string, d *journalDamage, v tail
 // skip straight past it. Any frame with a full byte count present but
 // bad magic, an unknown version/type, a sequence gap/duplicate, or a CRC
 // mismatch is store corruption and replay fails loudly.
-func replayJournal(f *os.File) (validEnd int64, lastSeq uint64, records []journalRecord, err error) {
+func replayJournal(f journalReader) (validEnd int64, lastSeq uint64, records []journalRecord, err error) {
 	validEnd, lastSeq, _, _, err = replayJournalFn(f, true, func(rec journalRecord) error {
 		records = append(records, rec)
 		return nil
@@ -16417,11 +16433,11 @@ const journalReadBuffer = 1 << 20
 // the scan: the remaining frames are still validated, and a journal error takes
 // precedence over the first apply error, so the error a caller sees is the one
 // the collecting replay would have produced. n is the number of valid frames.
-func replayJournalFn(f *os.File, keep bool, apply func(journalRecord) error) (validEnd int64, lastSeq uint64, n int, applyErr, err error) {
+func replayJournalFn(f journalReader, keep bool, apply func(journalRecord) error) (validEnd int64, lastSeq uint64, n int, applyErr, err error) {
 	return replayJournalTail(f, 0, 0, keep, apply)
 }
 
-func replayJournalTail(f *os.File, offset int64, lastSeq uint64, keep bool, apply func(journalRecord) error) (validEnd int64, seqEnd uint64, n int, applyErr, err error) {
+func replayJournalTail(f journalReader, offset int64, lastSeq uint64, keep bool, apply func(journalRecord) error) (validEnd int64, seqEnd uint64, n int, applyErr, err error) {
 	st, serr := f.Stat()
 	if serr != nil {
 		return 0, 0, 0, nil, fmt.Errorf("journal: stat failed: %w", serr)
@@ -16745,7 +16761,7 @@ func openJournal(path string, readOnly bool, apply func(journalRecord) error) (*
 	return openJournalWithCheckpoint(path, readOnly, apply, nil)
 }
 
-func openJournalWithCheckpoint(path string, readOnly bool, apply func(journalRecord) error, checkpoint func(*os.File) (int64, uint64, error)) (j *Journal, applyErr, err error) {
+func openJournalWithCheckpoint(path string, readOnly bool, apply func(journalRecord) error, checkpoint func(journalReader) (int64, uint64, error)) (j *Journal, applyErr, err error) {
 	return openJournalOpts(path, journalOpenOpts{readOnly: readOnly, apply: apply, checkpoint: checkpoint})
 }
 
@@ -16758,8 +16774,8 @@ type journalOpenOpts struct {
 	readOnly   bool
 	storeID    string // binds the ack watermark; "" opens without one (FB-01 behaviour)
 	apply      func(journalRecord) error
-	checkpoint func(*os.File) (int64, uint64, error)
-	witness    func(f *os.File, validEnd int64) error
+	checkpoint func(journalReader) (int64, uint64, error)
+	witness    func(f journalReader, validEnd int64) error
 }
 
 // journalPolicy is how an open treats a journal that does not end cleanly.
@@ -16801,6 +16817,7 @@ type journalRefusal struct {
 	Checkpoint *checkpointProblem
 	Watermark  *watermarkProblem // acknowledged history cut or damaged below the ack watermark
 	Proof      string            // why the ack watermark could not account for Damage
+	Sealed     error             // sealed history (DF40) missing, foreign, damaged or contradicting the journal
 }
 
 func (e *journalRefusal) Unwrap() []error {
@@ -16813,6 +16830,9 @@ func (e *journalRefusal) Unwrap() []error {
 	}
 	if e.Watermark != nil {
 		errs = append(errs, e.Watermark)
+	}
+	if e.Sealed != nil {
+		errs = append(errs, e.Sealed)
 	}
 	return errs
 }
@@ -16842,6 +16862,12 @@ func (e *journalRefusal) Error() string {
 		b.WriteString(w.Error())
 	} else if e.Proof != "" && e.Damage != nil {
 		fmt.Fprintf(&b, "; not recovered automatically: %s", e.Proof)
+	}
+	if e.Sealed != nil {
+		if b.Len() > 0 {
+			b.WriteString("; ")
+		}
+		b.WriteString(e.Sealed.Error())
 	}
 	b.WriteString("; nothing was changed: run `zeros3 journal inspect -store DIR`; only `zeros3 journal salvage` repairs, and it keeps the original")
 	return b.String()
@@ -16879,6 +16905,15 @@ func openJournalOpts(path string, o journalOpenOpts) (j *Journal, applyErr, err 
 	if journalIsGrouped(f) {
 		return fail(errors.New("journal: grouped log requires the grouped store feature"))
 	}
+	// Every read below goes through the logical journal: sealed history, verified
+	// in full here (descriptor and every segment file), then the file (DF40).
+	jl, err := newJournalLog(f, filepath.Dir(path), o.storeID)
+	if err != nil {
+		return fail(&journalRefusal{Sealed: err})
+	}
+	if jl.sealedEnd() > 0 && o.storeID == "" {
+		return fail(sealDamage("sealed history needs its store binding"))
+	}
 	policy := currentJournalPolicy()
 	// The ack watermark is read before the journal: a live writer's later
 	// slots only cover more than the scan below can find.
@@ -16902,7 +16937,7 @@ func openJournalOpts(path string, o journalOpenOpts) (j *Journal, applyErr, err 
 	adopted := false
 	if o.checkpoint != nil {
 		var checkpointErr error
-		offset, sequence, checkpointErr = o.checkpoint(f)
+		offset, sequence, checkpointErr = o.checkpoint(jl)
 		switch {
 		case checkpointErr == nil:
 			adopted = true
@@ -16927,7 +16962,7 @@ func openJournalOpts(path string, o journalOpenOpts) (j *Journal, applyErr, err 
 			// longer matches is often the first sign of it.
 			r := &journalRefusal{Checkpoint: cp}
 			if st, serr := f.Stat(); serr == nil {
-				if sc, _, serr := scanJournalRange(f, 0, st.Size(), 0, false, nil); serr == nil {
+				if sc, _, serr := scanJournalRange(jl, 0, st.Size(), 0, false, nil); serr == nil {
 					r.Damage = sc.Damage
 				}
 			}
@@ -16941,7 +16976,7 @@ func openJournalOpts(path string, o journalOpenOpts) (j *Journal, applyErr, err 
 	if offset < 0 || offset > st.Size() {
 		return fail(errors.New("journal was truncated after checkpoint validation"))
 	}
-	sc, applyErr, err := scanJournalRange(f, offset, st.Size(), sequence, false, o.apply)
+	sc, applyErr, err := scanJournalRange(jl, offset, st.Size(), sequence, false, o.apply)
 	for try := 0; err == nil && o.readOnly && sc.Damage != nil && sc.Damage.ambiguousTail() && try < journalTailRetries; try++ {
 		// A live writer may be copying this frame into the file: look again.
 		time.Sleep(journalTailRetryWait)
@@ -16954,7 +16989,7 @@ func openJournalOpts(path string, o journalOpenOpts) (j *Journal, applyErr, err 
 		}
 		var more journalScan
 		var moreApply error
-		more, moreApply, err = scanJournalRange(f, sc.ValidEnd, st2.Size(), sc.LastSeq, false, o.apply)
+		more, moreApply, err = scanJournalRange(jl, sc.ValidEnd, st2.Size(), sc.LastSeq, false, o.apply)
 		more.Frames += sc.Frames
 		if more.LastStart < 0 {
 			more.LastStart = sc.LastStart
@@ -16969,7 +17004,7 @@ func openJournalOpts(path string, o journalOpenOpts) (j *Journal, applyErr, err 
 		return nil, applyErr, nil
 	}
 	if !adopted && o.witness != nil && !policy.ignoreCheckpoint {
-		if err := o.witness(f, sc.ValidEnd); err != nil {
+		if err := o.witness(jl, sc.ValidEnd); err != nil {
 			var cp *checkpointProblem
 			if !errors.As(err, &cp) {
 				return fail(err)
@@ -16979,7 +17014,7 @@ func openJournalOpts(path string, o journalOpenOpts) (j *Journal, applyErr, err 
 	}
 	verdict := tailVerdict{Proof: wmNote}
 	if o.storeID != "" && wmMode != "off" && policy.name == journalPolicyStrict.name {
-		if verdict, err = judgeTail(f, wm, sc, offset, sequence); err != nil {
+		if verdict, err = judgeTail(jl, wm, sc, offset, sequence); err != nil {
 			return fail(err)
 		}
 		if wm == nil {
@@ -16991,6 +17026,9 @@ func openJournalOpts(path string, o journalOpenOpts) (j *Journal, applyErr, err 
 	}
 	var tail *journalDamage
 	var recovered *tailRecovery
+	if d := sc.Damage; d != nil && d.Offset < jl.sealedEnd() {
+		return fail(&journalRefusal{Damage: d, Sealed: sealDamage("damage at offset %d lies in sealed history (sealed end %d)", d.Offset, jl.sealedEnd())})
+	}
 	if d := sc.Damage; d != nil {
 		switch {
 		case policy.tolerates(d):
@@ -17017,7 +17055,7 @@ func openJournalOpts(path string, o journalOpenOpts) (j *Journal, applyErr, err 
 		}
 	}
 	fireTestHook(hookJournalReplayed)
-	j = &Journal{f: f, writeOffset: sc.ValidEnd, nextSeq: sc.LastSeq + 1, tail: tail, checkpointFallback: bodyDamaged,
+	j = &Journal{f: f, log: jl, writeOffset: sc.ValidEnd, nextSeq: sc.LastSeq + 1, tail: tail, checkpointFallback: bodyDamaged,
 		verdict: verdict, recovered: recovered}
 	if o.readOnly {
 		j.tailProven = tail != nil && verdict.Discard
@@ -17056,7 +17094,7 @@ func openJournalOpts(path string, o journalOpenOpts) (j *Journal, applyErr, err 
 	case frameOff < 0 && wm != nil && wm.Offset == sc.ValidEnd:
 		frameOff = wm.FrameOff // verified above
 	}
-	crc, err := journalLastCRC(f, sc.ValidEnd)
+	crc, err := journalLastCRC(jl, sc.ValidEnd)
 	if err != nil {
 		return fail(err)
 	}
@@ -17094,6 +17132,10 @@ type storeFormat struct {
 	// Features names record forms newer than the level numbers can express ("zn7"); a build that
 	// does not know one refuses the store instead of misreading its records.
 	Features []string `json:"features,omitempty"`
+	// JournalSeal "auto" lets maintenance seal journal history (DF40). It is not a
+	// fence: older builds ignore it, and the journalseal feature is recorded only
+	// immediately before the first seal publishes anything.
+	JournalSeal string `json:"journal_seal,omitempty"`
 }
 
 type objectEntry struct {
@@ -17250,6 +17292,9 @@ type Store struct {
 	// (HeadBucket, GET, LIST) are never blocked behind a disk flush; no other
 	// mutator can start while it waits, because it holds commitMu.
 	commitMu sync.Mutex
+
+	// sealMu serializes journal seals (section 7e): one writer of journal/history.
+	sealMu sync.Mutex
 
 	// rep is the optional structured-representation state (section 16d):
 	// runtime mode, derived catalog and counters. Nothing in it is authoritative.
@@ -20220,7 +20265,7 @@ func (s *Store) nsFreeze(publish bool) (*nsSnapshot, error) {
 		j.mu.Lock()
 		off, seq := j.writeOffset, j.nextSeq-1
 		j.mu.Unlock()
-		crc, err := journalLastCRC(j.f, off)
+		crc, err := journalLastCRC(j.log, off)
 		if err != nil {
 			return nil, err
 		}
@@ -20318,7 +20363,7 @@ func (s *Store) nsBuild(snap *nsSnapshot) (*nsGen, error) {
 		if g := snap.gen; g != nil && g.meta.Published {
 			prior, priorTo = g.meta.Blocks, g.meta.Offset
 		}
-		blocks, err := journalBlockHashes(s.journal.f, snap.bind.Offset, prior, priorTo)
+		blocks, err := journalBlockHashes(s.journal.log, snap.bind.Offset, prior, priorTo)
 		if err != nil {
 			return nil, err
 		}
@@ -20372,7 +20417,13 @@ var nsPublishFloor = 1 << 14
 // reuses the blocks an earlier generation already covers in full.
 var nsHashBlock int64 = 16 << 20
 
-func journalBlockHashes(f *os.File, to int64, prior [][32]byte, priorTo int64) ([][32]byte, error) {
+// journalBlockHashes hashes the journal prefix [0, to) in nsHashBlock blocks.
+// Over sealed history (DF40) the whole blocks below the sealed end are the
+// ones the descriptor recorded when the segments were verified against their
+// source, and the block at the sealed end continues from the recorded SHA-256
+// state: the segment files themselves were hashed in full when the descriptor
+// was installed, so every stored byte is still checked, compressed.
+func journalBlockHashes(f io.ReaderAt, to int64, prior [][32]byte, priorTo int64) ([][32]byte, error) {
 	if to < 0 || (to > 0 && to < journalHeaderSize+4) {
 		return nil, errors.New("checkpoint: invalid journal offset")
 	}
@@ -20380,6 +20431,17 @@ func journalBlockHashes(f *os.File, to int64, prior [][32]byte, priorTo int64) (
 	out := make([][32]byte, (to+block-1)/block)
 	reuse := min(int(priorTo/block), len(prior), len(out))
 	copy(out, prior[:reuse])
+	var tail []byte
+	tailAt := int64(-1)
+	if l, ok := f.(*journalLog); ok {
+		if sb, t, at, ok := l.st.Load().blockHashes(block, to); ok && len(sb) >= reuse {
+			copy(out[reuse:], sb[reuse:])
+			reuse = len(sb)
+			if t != nil && at/block == int64(reuse) {
+				tail, tailAt = t, at
+			}
+		}
+	}
 	todo := make(chan int, len(out))
 	for i := reuse; i < len(out); i++ {
 		todo <- i
@@ -20394,6 +20456,14 @@ func journalBlockHashes(f *os.File, to int64, prior [][32]byte, priorTo int64) (
 				off := int64(i) * block
 				size := min(block, to-off)
 				h := sha256.New()
+				if tail != nil && off <= tailAt && tailAt <= off+size {
+					if err := h.(encoding.BinaryUnmarshaler).UnmarshalBinary(tail); err != nil {
+						errs[w] = err
+						return
+					}
+					size -= tailAt - off
+					off = tailAt
+				}
 				if n, err := io.CopyBuffer(h, io.NewSectionReader(f, off, size), buf); err != nil || n != size {
 					errs[w] = cmp.Or(err, io.ErrUnexpectedEOF)
 					return
@@ -20407,7 +20477,7 @@ func journalBlockHashes(f *os.File, to int64, prior [][32]byte, priorTo int64) (
 }
 
 // journalLastCRC is the CRC trailer of the last frame ending at off.
-func journalLastCRC(f *os.File, off int64) (uint32, error) {
+func journalLastCRC(f io.ReaderAt, off int64) (uint32, error) {
 	if off == 0 {
 		return 0, nil
 	}
@@ -20417,7 +20487,7 @@ func journalLastCRC(f *os.File, off int64) (uint32, error) {
 }
 
 // journalCheckpointDigest is the legacy V2/V3 binding: one SHA-256 of the prefix.
-func journalCheckpointDigest(f *os.File, end int64) (sum [32]byte, crc uint32, err error) {
+func journalCheckpointDigest(f io.ReaderAt, end int64) (sum [32]byte, crc uint32, err error) {
 	if end < 0 || (end > 0 && end < journalHeaderSize+4) {
 		return sum, 0, errors.New("checkpoint: invalid journal offset")
 	}
@@ -20431,6 +20501,1244 @@ func journalCheckpointDigest(f *os.File, end int64) (sum [32]byte, crc uint32, e
 	}
 	h.Sum(sum[:0])
 	return sum, crc, err
+}
+
+// =============================================================================
+// 7e. Sealed journal history (DF40)
+//
+// The journal's logical byte stream never changes: offsets, sequences, frames
+// and checksums stay exactly as written. Sealing copies a stable,
+// checkpoint-covered prefix [0, S) of that stream byte for byte into immutable,
+// independently compressed blocks of segment files under journal/history/,
+// publishes a descriptor (journal/history.zjm) that names the exact segment
+// chain and binds it to the prefix, and only then frees the prefix's blocks of
+// visibility.log with a hole punch. The file keeps its length, so every offset
+// a consumer stores (checkpoints, ack watermark, cursors, similarity fences)
+// still names the same logical byte. Every reader goes through journalLog,
+// which serves [0, S) from the segments and the rest from the file.
+//
+// Publication order (each step durable before the next):
+//  1. FORMAT.json carries "journalseal", so an older build refuses the store.
+//  2. A segment is staged, fsynced, re-read, decoded and compared byte for byte
+//     with the source range, then renamed into history/ (directory synced).
+//     It is not yet authoritative.
+//  3. The descriptor naming the previous chain plus the new segments is staged,
+//     fsynced and renamed over history.zjm (journal directory synced): the
+//     commit point. The raw prefix is still intact.
+//  4. With no shared opener in another process (the reader lease, the rule
+//     that also guards pack unlinks), the whole file blocks below S are
+//     punched. In process, raw reads hold punchMu and recheck the state, so a
+//     reader never reads a block after it was punched. Retiring is repeatable
+//     and is retried by every later seal and maintenance pass.
+// A crash at any point leaves the old descriptor with the raw prefix intact, or
+// the new one; staged or orphan segment files are never authoritative and the
+// next seal removes them. Sealing never truncates or rewrites the active log.
+//
+// Detection boundary (unchanged): every open verifies the descriptor's SHA-256
+// and the SHA-256 of every segment file it names, so every stored byte of
+// covered history is checked at every open, as hashing the raw prefix did. The
+// checkpoint's block hashes are then compared with the ones the descriptor
+// recorded when the segment was verified against its source, instead of being
+// recomputed from decoded bytes. A missing, foreign or damaged descriptor or
+// segment refuses the open; nothing falls back to an older state.
+// =============================================================================
+
+const (
+	journalSealFeature = "journalseal"
+	journalHistoryDir  = "history"
+	journalSealDesc    = "history.zjm"
+	sealSegMagic       = "ZJH1"
+	sealDescMagic      = "ZJM1"
+	sealVersion        = 1
+	sealSegHeaderSize  = 64
+	sealIndexEntrySize = 32
+	sealDescHeaderSize = 4 + 2 + 2 + 16 + 8 + 8 + 8 + 4 + 8 + 4 + 2 + 4 // 70
+	sealDescSegSize    = 5*8 + sha256.Size
+	sealCodecFlate     = 1
+	sealFlateLevel     = 6
+	// A block holds whole frames up to sealBlockTarget logical bytes (a larger
+	// single frame gets a block of its own). A damaged block loses at most its
+	// own frames from a readable copy, so the target also bounds damage.
+	sealBlockTarget = 256 << 10
+	sealMaxBlock    = sealBlockTarget + journalHeaderSize + maxJournalPayload + 4
+	// One seal writes segments of at most sealSegmentTarget logical bytes.
+	sealSegmentTarget = 256 << 20
+	sealMaxDescBytes  = 256 << 20
+	sealMaxTailState  = 256
+	// sealCacheBlocks decoded blocks are kept per journalLog: enough for a
+	// sequential scan whose reads straddle block boundaries.
+	sealCacheBlocks = 4
+	// fallocPunch is FALLOC_FL_PUNCH_HOLE|FALLOC_FL_KEEP_SIZE.
+	fallocPunch = 0x02 | 0x01
+)
+
+// sealMinBytes is the smallest checkpoint-covered, unsealed range an automatic
+// seal (maintenance) writes as a new segment. An explicit seal may go lower.
+var sealMinBytes int64 = 4 << 20
+
+var errSealedHistory = errors.New("sealed journal history")
+
+// sealDamage wraps a problem with sealed history: the descriptor or a segment
+// is missing, foreign, damaged or contradicts the journal. It refuses an open.
+func sealDamage(format string, a ...any) error {
+	return fmt.Errorf("%w: %s", errSealedHistory, fmt.Sprintf(format, a...))
+}
+
+// sealSegMeta is one segment as the descriptor names it.
+type sealSegMeta struct {
+	Start, End        int64 // logical byte range [Start, End)
+	FirstSeq, LastSeq uint64
+	Size              int64 // segment file size
+	SHA               [32]byte
+}
+
+func (m sealSegMeta) name() string { return fmt.Sprintf("seg-%016x-%016x.zjh", m.Start, m.End) }
+
+// sealDesc is the decoded descriptor: the exact segment chain, which tiles
+// [0, End) with consecutive sequences, and the checkpoint block hashes of the
+// logical stream below End (whole hashBlock-sized blocks, then the SHA-256
+// state of the partial block at End).
+type sealDesc struct {
+	Store      [16]byte
+	Generation uint64
+	End        int64
+	LastSeq    uint64
+	LastCRC    uint32
+	HashBlock  int64
+	Blocks     [][32]byte
+	Tail       []byte // marshalled SHA-256 state of [End/HashBlock*HashBlock, End)
+	Segs       []sealSegMeta
+}
+
+func (d *sealDesc) encode() []byte {
+	b := make([]byte, 0, sealDescHeaderSize+len(d.Blocks)*32+len(d.Tail)+len(d.Segs)*sealDescSegSize+32)
+	b = append(b, sealDescMagic...)
+	b = binary.BigEndian.AppendUint16(b, sealVersion)
+	b = binary.BigEndian.AppendUint16(b, 0)
+	b = append(b, d.Store[:]...)
+	b = binary.BigEndian.AppendUint64(b, d.Generation)
+	b = binary.BigEndian.AppendUint64(b, uint64(d.End))
+	b = binary.BigEndian.AppendUint64(b, d.LastSeq)
+	b = binary.BigEndian.AppendUint32(b, d.LastCRC)
+	b = binary.BigEndian.AppendUint64(b, uint64(d.HashBlock))
+	b = binary.BigEndian.AppendUint32(b, uint32(len(d.Blocks)))
+	b = binary.BigEndian.AppendUint16(b, uint16(len(d.Tail)))
+	b = binary.BigEndian.AppendUint32(b, uint32(len(d.Segs)))
+	for _, h := range d.Blocks {
+		b = append(b, h[:]...)
+	}
+	b = append(b, d.Tail...)
+	for _, s := range d.Segs {
+		b = binary.BigEndian.AppendUint64(b, uint64(s.Start))
+		b = binary.BigEndian.AppendUint64(b, uint64(s.End))
+		b = binary.BigEndian.AppendUint64(b, s.FirstSeq)
+		b = binary.BigEndian.AppendUint64(b, s.LastSeq)
+		b = binary.BigEndian.AppendUint64(b, uint64(s.Size))
+		b = append(b, s.SHA[:]...)
+	}
+	sum := sha256.Sum256(b)
+	return append(b, sum[:]...)
+}
+
+// decodeSealDesc parses and checks a descriptor: its own SHA-256, every bound
+// and count against the bytes present, the segment tiling and the sequence
+// chain. It allocates nothing a valid descriptor of this length could not hold.
+func decodeSealDesc(b []byte) (*sealDesc, error) {
+	if len(b) < sealDescHeaderSize+32 || len(b) > sealMaxDescBytes {
+		return nil, errors.New("descriptor size out of range")
+	}
+	body := b[:len(b)-32]
+	if sum := sha256.Sum256(body); !bytes.Equal(sum[:], b[len(body):]) {
+		return nil, errors.New("descriptor checksum mismatch")
+	}
+	if string(body[:4]) != sealDescMagic || binary.BigEndian.Uint16(body[4:6]) != sealVersion || binary.BigEndian.Uint16(body[6:8]) != 0 {
+		return nil, errors.New("unrecognized descriptor format")
+	}
+	d := &sealDesc{}
+	copy(d.Store[:], body[8:24])
+	d.Generation = binary.BigEndian.Uint64(body[24:32])
+	end := binary.BigEndian.Uint64(body[32:40])
+	d.LastSeq = binary.BigEndian.Uint64(body[40:48])
+	d.LastCRC = binary.BigEndian.Uint32(body[48:52])
+	hb := binary.BigEndian.Uint64(body[52:60])
+	nBlocks := uint64(binary.BigEndian.Uint32(body[60:64]))
+	nTail := uint64(binary.BigEndian.Uint16(body[64:66]))
+	nSegs := uint64(binary.BigEndian.Uint32(body[66:70]))
+	rest := uint64(len(body) - sealDescHeaderSize)
+	if end == 0 || end > math.MaxInt64/2 || hb == 0 || hb > 1<<40 || nTail > sealMaxTailState || nSegs == 0 ||
+		nBlocks != end/hb || nBlocks > rest/32 || nSegs > rest/sealDescSegSize ||
+		nBlocks*32+nTail+nSegs*sealDescSegSize != rest || d.Generation == 0 || d.LastSeq == 0 {
+		return nil, errors.New("descriptor header out of range")
+	}
+	d.End, d.HashBlock = int64(end), int64(hb)
+	p := body[sealDescHeaderSize:]
+	d.Blocks = make([][32]byte, nBlocks)
+	for i := range d.Blocks {
+		copy(d.Blocks[i][:], p[:32])
+		p = p[32:]
+	}
+	if nTail > 0 {
+		d.Tail = bytes.Clone(p[:nTail])
+		p = p[nTail:]
+	}
+	d.Segs = make([]sealSegMeta, nSegs)
+	var at int64
+	var seq uint64
+	for i := range d.Segs {
+		s := &d.Segs[i]
+		s.Start = int64(binary.BigEndian.Uint64(p[0:8]))
+		s.End = int64(binary.BigEndian.Uint64(p[8:16]))
+		s.FirstSeq = binary.BigEndian.Uint64(p[16:24])
+		s.LastSeq = binary.BigEndian.Uint64(p[24:32])
+		s.Size = int64(binary.BigEndian.Uint64(p[32:40]))
+		copy(s.SHA[:], p[40:72])
+		p = p[sealDescSegSize:]
+		if s.Start != at || s.End <= s.Start || s.End > d.End || s.FirstSeq != seq+1 || s.LastSeq < s.FirstSeq ||
+			s.Size < sealSegHeaderSize+sealIndexEntrySize+32 || s.Size > 1<<40 {
+			return nil, fmt.Errorf("segment %d breaks the chain", i)
+		}
+		at, seq = s.End, s.LastSeq
+	}
+	if at != d.End || seq != d.LastSeq {
+		return nil, errors.New("segments do not end at the sealed end")
+	}
+	return d, nil
+}
+
+// sealIndexEntry locates one block of a segment.
+type sealIndexEntry struct {
+	logOff  int64 // absolute logical offset
+	logLen  int64
+	compOff int64
+	compLen int64
+	codec   byte
+	crc     uint32 // CRC-32C of the logical bytes
+}
+
+func sealSegHeader(store [16]byte, m sealSegMeta, blocks int) []byte {
+	h := make([]byte, sealSegHeaderSize)
+	copy(h[0:4], sealSegMagic)
+	binary.BigEndian.PutUint16(h[4:6], sealVersion)
+	copy(h[8:24], store[:])
+	binary.BigEndian.PutUint64(h[24:32], uint64(m.Start))
+	binary.BigEndian.PutUint64(h[32:40], uint64(m.End))
+	binary.BigEndian.PutUint64(h[40:48], m.FirstSeq)
+	binary.BigEndian.PutUint64(h[48:56], m.LastSeq)
+	binary.BigEndian.PutUint32(h[56:60], uint32(blocks))
+	return h
+}
+
+func (e sealIndexEntry) encode() []byte {
+	b := make([]byte, sealIndexEntrySize)
+	binary.BigEndian.PutUint64(b[0:8], uint64(e.logOff))
+	binary.BigEndian.PutUint32(b[8:12], uint32(e.logLen))
+	binary.BigEndian.PutUint64(b[12:20], uint64(e.compOff))
+	binary.BigEndian.PutUint32(b[20:24], uint32(e.compLen))
+	b[24] = e.codec
+	binary.BigEndian.PutUint32(b[25:29], e.crc)
+	return b
+}
+
+// parseSealSegment checks a segment's header against the descriptor's entry m
+// and parses its index: blocks tile [m.Start, m.End) and the compressed bytes
+// tile the body exactly. hdr is the first sealSegHeaderSize bytes, idx the
+// index bytes. The trailer digest is the caller's (it hashes the whole file).
+func parseSealSegment(store [16]byte, m sealSegMeta, hdr, idx []byte) ([]sealIndexEntry, error) {
+	if len(hdr) != sealSegHeaderSize || string(hdr[0:4]) != sealSegMagic || binary.BigEndian.Uint16(hdr[4:6]) != sealVersion ||
+		binary.BigEndian.Uint16(hdr[6:8]) != 0 || binary.BigEndian.Uint32(hdr[60:64]) != 0 {
+		return nil, errors.New("unrecognized segment header")
+	}
+	if !bytes.Equal(hdr[8:24], store[:]) {
+		return nil, errors.New("segment written for another store")
+	}
+	if int64(binary.BigEndian.Uint64(hdr[24:32])) != m.Start || int64(binary.BigEndian.Uint64(hdr[32:40])) != m.End ||
+		binary.BigEndian.Uint64(hdr[40:48]) != m.FirstSeq || binary.BigEndian.Uint64(hdr[48:56]) != m.LastSeq {
+		return nil, errors.New("segment header contradicts the descriptor")
+	}
+	n := int64(binary.BigEndian.Uint32(hdr[56:60]))
+	indexAt := m.Size - 32 - n*sealIndexEntrySize
+	if n < 1 || int64(len(idx)) != n*sealIndexEntrySize || indexAt < sealSegHeaderSize+n {
+		return nil, errors.New("segment index out of range")
+	}
+	out := make([]sealIndexEntry, n)
+	logAt, compAt := m.Start, int64(sealSegHeaderSize)
+	for i := range out {
+		b := idx[i*sealIndexEntrySize : (i+1)*sealIndexEntrySize]
+		e := sealIndexEntry{
+			logOff: int64(binary.BigEndian.Uint64(b[0:8])), logLen: int64(binary.BigEndian.Uint32(b[8:12])),
+			compOff: int64(binary.BigEndian.Uint64(b[12:20])), compLen: int64(binary.BigEndian.Uint32(b[20:24])),
+			codec: b[24], crc: binary.BigEndian.Uint32(b[25:29]),
+		}
+		if e.logOff != logAt || e.logLen < journalHeaderSize+4 || e.logLen > sealMaxBlock || e.compOff != compAt ||
+			e.compLen < 1 || e.compLen > indexAt-compAt || e.codec != sealCodecFlate || b[29] != 0 || b[30] != 0 || b[31] != 0 {
+			return nil, fmt.Errorf("segment block %d out of range", i)
+		}
+		logAt += e.logLen
+		compAt += e.compLen
+		out[i] = e
+	}
+	if logAt != m.End || compAt != indexAt {
+		return nil, errors.New("segment blocks do not tile the segment")
+	}
+	return out, nil
+}
+
+// sealState is one installed descriptor with its segments.
+type sealState struct {
+	desc *sealDesc
+	segs []*sealSegRef
+}
+
+type sealSegRef struct {
+	meta sealSegMeta
+	path string
+	mu   sync.Mutex
+	idx  []sealIndexEntry // loaded on first use
+}
+
+func (st *sealState) end() int64 {
+	if st == nil {
+		return 0
+	}
+	return st.desc.End
+}
+
+// journalLog is the logical journal: sealed segments below the sealed end and
+// visibility.log above it. It is safe for concurrent use.
+type journalLog struct {
+	f       *os.File
+	dir     string // the journal directory
+	st      atomic.Pointer[sealState]
+	punchMu sync.RWMutex // held shared by raw reads, exclusively by the punch
+
+	cacheMu sync.Mutex
+	cache   []sealCached
+}
+
+type sealCached struct {
+	seg  *sealSegRef
+	i    int
+	data []byte
+}
+
+func (l *journalLog) Stat() (os.FileInfo, error) { return l.f.Stat() }
+
+// sealedEnd is the logical offset below which the segments serve reads.
+func (l *journalLog) sealedEnd() int64 { return l.st.Load().end() }
+
+func (l *journalLog) ReadAt(p []byte, off int64) (int, error) {
+	if off < 0 {
+		return 0, errors.New("journal: negative offset")
+	}
+	n := 0
+	for n < len(p) {
+		cur := off + int64(n)
+		st := l.st.Load()
+		if end := st.end(); cur < end {
+			k, err := l.readSealed(st, p[n:n+int(min(int64(len(p)-n), end-cur))], cur)
+			n += k
+			if err != nil {
+				return n, err
+			}
+			continue
+		}
+		l.punchMu.RLock()
+		if l.st.Load() != st {
+			l.punchMu.RUnlock()
+			continue // sealed further meanwhile: serve from the segments
+		}
+		k, err := l.f.ReadAt(p[n:], cur)
+		l.punchMu.RUnlock()
+		return n + k, err
+	}
+	return n, nil
+}
+
+func (l *journalLog) readSealed(st *sealState, p []byte, off int64) (int, error) {
+	n := 0
+	for n < len(p) {
+		cur := off + int64(n)
+		i, found := slices.BinarySearchFunc(st.segs, cur, func(s *sealSegRef, at int64) int {
+			switch {
+			case s.meta.End <= at:
+				return -1
+			case s.meta.Start > at:
+				return 1
+			}
+			return 0
+		})
+		if !found {
+			return n, sealDamage("offset %d is past the sealed end", cur)
+		}
+		seg := st.segs[i]
+		idx, err := seg.index(st.desc.Store)
+		if err != nil {
+			return n, err
+		}
+		b, found := slices.BinarySearchFunc(idx, cur, func(e sealIndexEntry, at int64) int {
+			switch {
+			case e.logOff+e.logLen <= at:
+				return -1
+			case e.logOff > at:
+				return 1
+			}
+			return 0
+		})
+		if !found {
+			return n, sealDamage("segment %s has no block at %d", filepath.Base(seg.path), cur)
+		}
+		data, err := l.block(seg, idx, b)
+		if err != nil {
+			return n, err
+		}
+		n += copy(p[n:], data[cur-idx[b].logOff:])
+	}
+	return n, nil
+}
+
+// index loads the segment's block index once. The file's digest was verified
+// when the descriptor was installed; the index is checked structurally here and
+// every block by its CRC-32C when decoded.
+func (s *sealSegRef) index(store [16]byte) ([]sealIndexEntry, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.idx != nil {
+		return s.idx, nil
+	}
+	f, err := os.Open(s.path)
+	if err != nil {
+		return nil, sealDamage("segment %s: %v", filepath.Base(s.path), err)
+	}
+	defer f.Close()
+	hdr := make([]byte, sealSegHeaderSize)
+	if _, err := f.ReadAt(hdr, 0); err != nil {
+		return nil, sealDamage("segment %s: %v", filepath.Base(s.path), err)
+	}
+	n := int64(binary.BigEndian.Uint32(hdr[56:60]))
+	if n < 1 || n > (s.meta.Size-sealSegHeaderSize-32)/sealIndexEntrySize {
+		return nil, sealDamage("segment %s: index out of range", filepath.Base(s.path))
+	}
+	idx := make([]byte, n*sealIndexEntrySize)
+	if _, err := f.ReadAt(idx, s.meta.Size-32-int64(len(idx))); err != nil {
+		return nil, sealDamage("segment %s: %v", filepath.Base(s.path), err)
+	}
+	out, err := parseSealSegment(store, s.meta, hdr, idx)
+	if err != nil {
+		return nil, sealDamage("segment %s: %v", filepath.Base(s.path), err)
+	}
+	s.idx = out
+	return out, nil
+}
+
+// block returns the decoded block i of seg, from the small cache or decoded.
+func (l *journalLog) block(seg *sealSegRef, idx []sealIndexEntry, i int) ([]byte, error) {
+	l.cacheMu.Lock()
+	for k, c := range l.cache {
+		if c.seg == seg && c.i == i {
+			if k > 0 { // move to front
+				copy(l.cache[1:k+1], l.cache[:k])
+				l.cache[0] = c
+			}
+			l.cacheMu.Unlock()
+			return c.data, nil
+		}
+	}
+	l.cacheMu.Unlock()
+	data, err := decodeSealBlock(seg.path, idx[i])
+	if err != nil {
+		return nil, err
+	}
+	l.cacheMu.Lock()
+	if len(l.cache) < sealCacheBlocks {
+		l.cache = append(l.cache, sealCached{})
+	}
+	copy(l.cache[1:], l.cache[:len(l.cache)-1])
+	l.cache[0] = sealCached{seg: seg, i: i, data: data}
+	l.cacheMu.Unlock()
+	return data, nil
+}
+
+// decodeSealBlock reads and inflates one block, refusing anything but exactly
+// logLen bytes followed by the end of the DEFLATE stream with the recorded CRC.
+func decodeSealBlock(path string, e sealIndexEntry) ([]byte, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, sealDamage("segment %s: %v", filepath.Base(path), err)
+	}
+	defer f.Close()
+	comp := make([]byte, e.compLen)
+	if _, err := f.ReadAt(comp, e.compOff); err != nil {
+		return nil, sealDamage("segment %s block at %d: %v", filepath.Base(path), e.logOff, err)
+	}
+	return inflateSealBlock(comp, e, filepath.Base(path))
+}
+
+func inflateSealBlock(comp []byte, e sealIndexEntry, name string) ([]byte, error) {
+	zr := flate.NewReader(bytes.NewReader(comp))
+	defer zr.Close()
+	out := make([]byte, e.logLen)
+	if _, err := io.ReadFull(zr, out); err != nil {
+		return nil, sealDamage("segment %s block at %d: %v", name, e.logOff, err)
+	}
+	var one [1]byte
+	if k, err := zr.Read(one[:]); k != 0 || err != io.EOF {
+		return nil, sealDamage("segment %s block at %d: trailing data", name, e.logOff)
+	}
+	if crc32.Checksum(out, castagnoliTable) != e.crc {
+		return nil, sealDamage("segment %s block at %d: CRC mismatch", name, e.logOff)
+	}
+	return out, nil
+}
+
+// loadSealState reads and verifies journal/history.zjm and every segment it
+// names (each file's size and SHA-256; header and index structure) and returns
+// the state, or nil when no descriptor exists. storeID "" skips the store
+// binding (journal-only tests). Any problem is an errSealedHistory refusal.
+func loadSealState(dir, storeID string) (*sealState, error) {
+	b, err := os.ReadFile(filepath.Join(dir, journalSealDesc))
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, sealDamage("reading the descriptor: %v", err)
+	}
+	d, err := decodeSealDesc(b)
+	if err != nil {
+		return nil, sealDamage("descriptor %s: %v", journalSealDesc, err)
+	}
+	if storeID != "" && d.Store != storeTag(storeID) {
+		return nil, sealDamage("descriptor %s was written for another store", journalSealDesc)
+	}
+	st := &sealState{desc: d, segs: make([]*sealSegRef, len(d.Segs))}
+	for i, m := range d.Segs {
+		st.segs[i] = &sealSegRef{meta: m, path: filepath.Join(dir, journalHistoryDir, m.name())}
+	}
+	if err := st.verifySegments(); err != nil {
+		return nil, err
+	}
+	return st, nil
+}
+
+// verifySegments hashes every segment file in full (on up to 8 cores) and
+// checks it against the descriptor, then parses each header and index.
+func (st *sealState) verifySegments() error {
+	todo := make(chan *sealSegRef, len(st.segs))
+	for _, s := range st.segs {
+		todo <- s
+	}
+	close(todo)
+	var wg sync.WaitGroup
+	errs := make([]error, 8)
+	for w := range min(runtime.GOMAXPROCS(0), 8, len(st.segs)) {
+		wg.Go(func() {
+			buf := make([]byte, 1<<20)
+			for s := range todo {
+				if errs[w] = s.verify(buf); errs[w] != nil {
+					return
+				}
+				s.mu.Lock()
+				s.idx = nil // parsed lazily, from the verified file
+				s.mu.Unlock()
+				if _, errs[w] = s.index(st.desc.Store); errs[w] != nil {
+					return
+				}
+			}
+		})
+	}
+	wg.Wait()
+	return errors.Join(errs...)
+}
+
+func (s *sealSegRef) verify(buf []byte) error {
+	f, err := os.Open(s.path)
+	if err != nil {
+		return sealDamage("segment %s: %v", filepath.Base(s.path), err)
+	}
+	defer f.Close()
+	fi, err := f.Stat()
+	if err != nil {
+		return sealDamage("segment %s: %v", filepath.Base(s.path), err)
+	}
+	if fi.Size() != s.meta.Size {
+		return sealDamage("segment %s: %d bytes, the descriptor names %d", filepath.Base(s.path), fi.Size(), s.meta.Size)
+	}
+	h := sha256.New()
+	if n, err := io.CopyBuffer(h, io.NewSectionReader(f, 0, s.meta.Size), buf); err != nil || n != s.meta.Size {
+		return sealDamage("segment %s: read: %v", filepath.Base(s.path), cmp.Or(err, io.ErrUnexpectedEOF))
+	}
+	if !bytes.Equal(h.Sum(nil), s.meta.SHA[:]) {
+		return sealDamage("segment %s: SHA-256 differs from the descriptor", filepath.Base(s.path))
+	}
+	// The trailer is the SHA-256 of the bytes before it.
+	h.Reset()
+	if _, err := io.CopyBuffer(h, io.NewSectionReader(f, 0, s.meta.Size-32), buf); err != nil {
+		return sealDamage("segment %s: read: %v", filepath.Base(s.path), err)
+	}
+	var trailer [32]byte
+	if _, err := f.ReadAt(trailer[:], s.meta.Size-32); err != nil || !bytes.Equal(h.Sum(nil), trailer[:]) {
+		return sealDamage("segment %s: trailer digest mismatch", filepath.Base(s.path))
+	}
+	return nil
+}
+
+// openJournalLog opens the journal of the store at root read-only for a
+// diagnostic or offline reader, with its sealed history verified.
+func openJournalLog(root, storeID string) (*journalLog, error) {
+	dir := filepath.Join(root, "journal")
+	f, err := os.Open(filepath.Join(dir, "visibility.log"))
+	if err != nil {
+		return nil, err
+	}
+	l, err := newJournalLog(f, dir, storeID)
+	if err != nil {
+		f.Close()
+		return nil, err
+	}
+	return l, nil
+}
+
+func newJournalLog(f *os.File, dir, storeID string) (*journalLog, error) {
+	l := &journalLog{f: f, dir: dir}
+	st, err := loadSealState(dir, storeID)
+	if err != nil {
+		return nil, err
+	}
+	if st != nil {
+		fi, err := f.Stat()
+		if err != nil {
+			return nil, err
+		}
+		if fi.Size() < st.desc.End {
+			return nil, sealDamage("the journal ends at %d, below the sealed end %d", fi.Size(), st.desc.End)
+		}
+		l.st.Store(st)
+	} else if data, err := f.Seek(0, seekData); err == nil && data > 0 {
+		// No descriptor, yet the journal starts with a hole: retired history
+		// whose descriptor is missing. Name it rather than report bad frames.
+		return nil, sealDamage("descriptor %s is missing but the journal's first %d bytes were retired", journalSealDesc, data)
+	} else if err != nil && errors.Is(err, syscall.ENXIO) {
+		if fi, serr := f.Stat(); serr == nil && fi.Size() > 0 {
+			return nil, sealDamage("descriptor %s is missing but the journal holds no data", journalSealDesc)
+		}
+	}
+	return l, nil
+}
+
+func (l *journalLog) Close() error { return l.f.Close() }
+
+// sealBlockHashes returns the checkpoint block hashes the descriptor binds for
+// blocks of size block that end at or below to, and the SHA-256 state of the
+// partial block at the sealed end when it is the block to continues into.
+// ok is false when the descriptor uses another block size.
+func (st *sealState) blockHashes(block, to int64) (blocks [][32]byte, tail []byte, tailAt int64, ok bool) {
+	if st == nil || st.desc.HashBlock != block {
+		return nil, nil, 0, false
+	}
+	d := st.desc
+	whole := min(int64(len(d.Blocks)), to/block)
+	blocks = d.Blocks[:whole]
+	if whole == int64(len(d.Blocks)) && d.End%block != 0 && to >= d.End && len(d.Tail) > 0 {
+		return blocks, d.Tail, d.End, true
+	}
+	return blocks, nil, 0, true
+}
+
+// ---- sealing ----
+
+// SealReport describes one seal.
+type SealReport struct {
+	SealedBefore   int64  `json:"sealed_before"`
+	SealedEnd      int64  `json:"sealed_end"`
+	Segments       int    `json:"segments"`
+	NewSegments    int    `json:"new_segments"`
+	NewLogical     int64  `json:"new_logical_bytes"`
+	NewStored      int64  `json:"new_segment_bytes"`
+	HistoryStored  int64  `json:"history_segment_bytes"`
+	Punched        bool   `json:"punched"`
+	PunchDeferred  string `json:"punch_deferred,omitempty"`
+	LogAllocBefore int64  `json:"log_alloc_before"`
+	LogAllocAfter  int64  `json:"log_alloc_after"`
+	Reason         string `json:"reason,omitempty"`
+}
+
+// sealOptions bounds one seal. limit 0 seals up to the published namespace
+// checkpoint; min is the smallest range worth a new segment.
+type sealOptions struct {
+	limit, limitSeq int64
+	min             int64
+}
+
+// sealJournal seals the unsealed, checkpoint-covered journal prefix (see the
+// section comment) and retires the raw copy of everything sealed when no other
+// process holds the reader lease. The store needs the journalseal feature;
+// only its owner (the writing process) seals.
+func (s *Store) sealJournal(opt sealOptions) (rep SealReport, err error) {
+	j := s.journal
+	if j == nil || j.log == nil || j.group != nil {
+		return rep, errors.New("journal seal: only a v1 journal opened by its owner can be sealed")
+	}
+	if !s.formatSnapshot().sealEligible() {
+		return rep, errors.New("journal seal: the store predates sealed journal history (run `zeros3 journal seal -upgrade`)")
+	}
+	s.sealMu.Lock()
+	defer s.sealMu.Unlock()
+	cur := j.log.st.Load()
+	rep.SealedBefore = cur.end()
+	rep.SealedEnd = rep.SealedBefore
+	rep.LogAllocBefore = allocatedBytes(j.log.f.Name())
+	defer func() { rep.LogAllocAfter = allocatedBytes(j.log.f.Name()) }()
+	limit, limitSeq := opt.limit, uint64(opt.limitSeq)
+	if limit == 0 {
+		s.mu.Lock()
+		if g := s.ns.gen; g != nil && g.meta.Published {
+			limit, limitSeq = g.meta.Offset, g.meta.Sequence
+		}
+		s.mu.Unlock()
+	}
+	j.mu.Lock()
+	durable, poisoned := j.writeOffset, j.poisoned
+	j.mu.Unlock()
+	if poisoned != nil {
+		return rep, fmt.Errorf("journal seal: %w", poisoned)
+	}
+	switch {
+	case limit > durable:
+		return rep, errors.New("journal seal: the limit is past the durable journal")
+	case limit-rep.SealedBefore < max(opt.min, 1):
+		rep.Reason = "nothing checkpoint-covered worth sealing"
+		rep.Segments = len(cur.segsOrNil())
+		s.retireSealedPrefix(&rep)
+		return rep, nil
+	}
+	// The fence: from here on a build that cannot read sealed history refuses
+	// the store, before any segment exists.
+	if err := s.ensureFeature(journalSealFeature); err != nil {
+		return rep, fmt.Errorf("journal seal: recording the journalseal feature: %w", err)
+	}
+	dir := filepath.Join(j.log.dir, journalHistoryDir)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return rep, err
+	}
+	removeSealDebris(dir, cur)
+	d := &sealDesc{Store: storeTag(s.format.StoreID), HashBlock: nsHashBlock, Generation: 1}
+	if cur != nil {
+		prev := *cur.desc
+		d = &prev
+		d.Generation++
+		d.Segs = slices.Clone(cur.desc.Segs)
+		d.Blocks = slices.Clone(cur.desc.Blocks)
+		if d.HashBlock != nsHashBlock {
+			return rep, errors.New("journal seal: the checkpoint block size changed since the last seal")
+		}
+	}
+	hs, err := newSealHasher(d)
+	if err != nil {
+		return rep, err
+	}
+	at, seq := rep.SealedBefore, d.LastSeq
+	var added []sealSegMeta
+	for at < limit {
+		m, err := s.writeSealSegment(dir, d.Store, at, seq, min(limit, at+sealSegmentTarget), limit, hs)
+		if err != nil {
+			for _, a := range added {
+				os.Remove(filepath.Join(dir, a.name()))
+			}
+			return rep, err
+		}
+		added = append(added, m)
+		at, seq = m.End, m.LastSeq
+		rep.NewStored += m.Size
+	}
+	if at != limit || (limitSeq != 0 && seq != limitSeq) {
+		return rep, fmt.Errorf("journal seal: sealed to offset %d seq %d, expected %d seq %d", at, seq, limit, limitSeq)
+	}
+	crc, err := journalLastCRC(j.log, limit)
+	if err != nil {
+		return rep, err
+	}
+	d.Segs = append(d.Segs, added...)
+	d.End, d.LastSeq, d.LastCRC = limit, seq, crc
+	d.Blocks, d.Tail, err = hs.finish()
+	if err != nil {
+		return rep, err
+	}
+	fireTestHook(hookSealBeforeDescriptor)
+	if err := writeFileDurable(filepath.Join(s.root, "tmp"), filepath.Join(j.log.dir, journalSealDesc), d.encode()); err != nil {
+		return rep, fmt.Errorf("journal seal: publishing the descriptor: %w", err)
+	}
+	if err := syncDir(j.log.dir); err != nil {
+		return rep, fmt.Errorf("journal seal: publishing the descriptor: %w", err)
+	}
+	fireTestHook(hookSealDescriptorPublished)
+	st := &sealState{desc: d, segs: make([]*sealSegRef, len(d.Segs))}
+	for i, m := range d.Segs {
+		if cur != nil && i < len(cur.segs) {
+			st.segs[i] = cur.segs[i]
+		} else {
+			st.segs[i] = &sealSegRef{meta: m, path: filepath.Join(dir, m.name())}
+		}
+	}
+	j.log.st.Store(st)
+	rep.SealedEnd, rep.Segments, rep.NewSegments, rep.NewLogical = d.End, len(d.Segs), len(added), d.End-rep.SealedBefore
+	for _, m := range d.Segs {
+		rep.HistoryStored += m.Size
+	}
+	s.retireSealedPrefix(&rep)
+	return rep, nil
+}
+
+func (st *sealState) segsOrNil() []*sealSegRef {
+	if st == nil {
+		return nil
+	}
+	return st.segs
+}
+
+// removeSealDebris removes staged files and segment files the descriptor does
+// not name (a seal that stopped before its commit point). Only the owner seals,
+// under sealMu, so nothing else writes this directory.
+func removeSealDebris(dir string, cur *sealState) {
+	named := map[string]bool{}
+	for _, s := range cur.segsOrNil() {
+		named[s.meta.name()] = true
+	}
+	ents, _ := os.ReadDir(dir)
+	for _, e := range ents {
+		if n := e.Name(); !named[n] && (strings.HasSuffix(n, ".tmp") || strings.HasPrefix(n, "seg-")) {
+			os.Remove(filepath.Join(dir, n))
+		}
+	}
+}
+
+// sealHasher extends the descriptor's checkpoint block hashes over the newly
+// sealed logical bytes.
+type sealHasher struct {
+	block  int64
+	at     int64
+	blocks [][32]byte
+	h      hash.Hash
+}
+
+func newSealHasher(d *sealDesc) (*sealHasher, error) {
+	hs := &sealHasher{block: d.HashBlock, at: d.End, blocks: d.Blocks, h: sha256.New()}
+	if len(d.Tail) > 0 {
+		if err := hs.h.(encoding.BinaryUnmarshaler).UnmarshalBinary(d.Tail); err != nil {
+			return nil, fmt.Errorf("journal seal: the descriptor's hash state: %w", err)
+		}
+	} else if d.End%d.HashBlock != 0 {
+		return nil, errors.New("journal seal: the descriptor lacks its partial block state")
+	}
+	return hs, nil
+}
+
+func (hs *sealHasher) write(b []byte) {
+	for len(b) > 0 {
+		n := min(int64(len(b)), hs.block-hs.at%hs.block)
+		hs.h.Write(b[:n])
+		hs.at += n
+		b = b[n:]
+		if hs.at%hs.block == 0 {
+			var sum [32]byte
+			hs.h.Sum(sum[:0])
+			hs.blocks = append(hs.blocks, sum)
+			hs.h.Reset()
+		}
+	}
+}
+
+func (hs *sealHasher) finish() ([][32]byte, []byte, error) {
+	if hs.at%hs.block == 0 {
+		return hs.blocks, nil, nil
+	}
+	tail, err := hs.h.(encoding.BinaryMarshaler).MarshalBinary()
+	if err == nil && len(tail) > sealMaxTailState {
+		err = errors.New("hash state too large")
+	}
+	return hs.blocks, tail, err
+}
+
+// writeSealSegment encodes the frames of [start, end) (end may stop at the
+// first frame boundary past segEnd within limit), verifies the staged file
+// against the source and publishes it under its final name. Nothing is
+// authoritative until the descriptor names it.
+func (s *Store) writeSealSegment(dir string, store [16]byte, start int64, prevSeq uint64, segEnd, limit int64, hs *sealHasher) (m sealSegMeta, err error) {
+	src := s.journal.log
+	tmp, err := os.CreateTemp(dir, "seal-*.tmp")
+	if err != nil {
+		return m, err
+	}
+	defer func() {
+		if tmp != nil {
+			tmp.Close()
+			os.Remove(tmp.Name())
+		}
+	}()
+	if _, err := tmp.Write(make([]byte, sealSegHeaderSize)); err != nil {
+		return m, err
+	}
+	r := bufio.NewReaderSize(io.NewSectionReader(src, start, limit-start), journalReadBuffer)
+	m = sealSegMeta{Start: start, FirstSeq: prevSeq + 1}
+	var idx []sealIndexEntry
+	var block bytes.Buffer
+	comp := &bytes.Buffer{}
+	zw, _ := flate.NewWriter(comp, sealFlateLevel)
+	at, seq, compAt := start, prevSeq, int64(sealSegHeaderSize)
+	flush := func() error {
+		if block.Len() == 0 {
+			return nil
+		}
+		comp.Reset()
+		zw.Reset(comp)
+		zw.Write(block.Bytes())
+		if err := zw.Close(); err != nil {
+			return err
+		}
+		if _, err := tmp.Write(comp.Bytes()); err != nil {
+			return err
+		}
+		e := sealIndexEntry{logOff: at - int64(block.Len()), logLen: int64(block.Len()), compOff: compAt,
+			compLen: int64(comp.Len()), codec: sealCodecFlate, crc: crc32.Checksum(block.Bytes(), castagnoliTable)}
+		idx = append(idx, e)
+		hs.write(block.Bytes())
+		compAt += e.compLen
+		block.Reset()
+		return nil
+	}
+	var hdr [journalHeaderSize]byte
+	for at < limit && at < segEnd {
+		if _, err := io.ReadFull(r, hdr[:]); err != nil {
+			return m, fmt.Errorf("journal seal: read at %d: %w", at, err)
+		}
+		plen := int64(binary.BigEndian.Uint32(hdr[16:20]))
+		if string(hdr[0:4]) != journalMagic || binary.BigEndian.Uint16(hdr[4:6]) != journalFrameVersion ||
+			!journalKnownType(hdr[6]) || plen > maxJournalPayload || at+journalHeaderSize+plen+4 > limit ||
+			binary.BigEndian.Uint64(hdr[8:16]) != seq+1 {
+			return m, fmt.Errorf("journal seal: no valid frame with sequence %d at offset %d", seq+1, at)
+		}
+		if int64(block.Len()) > 0 && int64(block.Len())+journalHeaderSize+plen+4 > sealBlockTarget {
+			if err := flush(); err != nil {
+				return m, err
+			}
+		}
+		frameAt := block.Len()
+		block.Write(hdr[:])
+		if _, err := io.CopyN(&block, r, plen+4); err != nil {
+			return m, fmt.Errorf("journal seal: read at %d: %w", at, err)
+		}
+		fb := block.Bytes()[frameAt:]
+		if crc32.Checksum(fb[:journalHeaderSize+plen], castagnoliTable) != binary.BigEndian.Uint32(fb[journalHeaderSize+plen:]) {
+			return m, fmt.Errorf("journal seal: frame %d at offset %d fails its CRC", seq+1, at)
+		}
+		at += journalHeaderSize + plen + 4
+		seq++
+	}
+	if err := flush(); err != nil {
+		return m, err
+	}
+	m.End, m.LastSeq = at, seq
+	for _, e := range idx {
+		if _, err := tmp.Write(e.encode()); err != nil {
+			return m, err
+		}
+	}
+	if _, err := tmp.WriteAt(sealSegHeader(store, m, len(idx)), 0); err != nil {
+		return m, err
+	}
+	h := sha256.New()
+	size := compAt + int64(len(idx))*sealIndexEntrySize
+	if n, err := io.Copy(h, io.NewSectionReader(tmp, 0, size)); err != nil || n != size {
+		return m, cmp.Or(err, io.ErrUnexpectedEOF)
+	}
+	if _, err := tmp.Write(h.Sum(nil)); err != nil {
+		return m, err
+	}
+	if err := tmp.Sync(); err != nil {
+		return m, err
+	}
+	m.Size = size + 32
+	fireTestHook(hookSealSegmentStaged)
+	// Verify the staged file as a reader will see it: digest, structure, and
+	// every block decoded and compared with the source bytes.
+	hf := sha256.New()
+	if n, err := io.Copy(hf, io.NewSectionReader(tmp, 0, m.Size)); err != nil || n != m.Size {
+		return m, cmp.Or(err, io.ErrUnexpectedEOF)
+	}
+	copy(m.SHA[:], hf.Sum(nil))
+	ref := &sealSegRef{meta: m, path: tmp.Name()}
+	if err := ref.verify(make([]byte, 1<<20)); err != nil {
+		return m, err
+	}
+	got, err := ref.index(store)
+	if err != nil {
+		return m, err
+	}
+	var want []byte
+	for _, e := range got {
+		data, err := decodeSealBlock(tmp.Name(), e)
+		if err != nil {
+			return m, err
+		}
+		if int64(cap(want)) < e.logLen {
+			want = make([]byte, e.logLen)
+		}
+		want = want[:e.logLen]
+		if _, err := src.ReadAt(want, e.logOff); err != nil {
+			return m, err
+		}
+		if !bytes.Equal(data, want) {
+			return m, fmt.Errorf("journal seal: block at %d does not decode to its source", e.logOff)
+		}
+	}
+	if err := tmp.Close(); err != nil {
+		return m, err
+	}
+	name := tmp.Name()
+	tmp = nil
+	if err := os.Rename(name, filepath.Join(dir, m.name())); err != nil {
+		os.Remove(name)
+		return m, err
+	}
+	if err := syncDir(dir); err != nil {
+		return m, err
+	}
+	return m, nil
+}
+
+// retireSealedPrefix frees the file blocks of visibility.log below the sealed
+// end when no shared opener in another process may still read them raw (the
+// reader lease, as for pack unlinks); in process, the punch waits for raw
+// reads in flight, and every later read of that range is served by the
+// segments. It is idempotent; a deferred punch is retried by the next seal.
+func (s *Store) retireSealedPrefix(rep *SealReport) {
+	l := s.journal.log
+	end := l.sealedEnd() &^ 4095
+	if end == 0 {
+		return
+	}
+	lease := s.tryReaderLease()
+	if lease == nil {
+		rep.PunchDeferred = "a shared opener holds the reader lease"
+		return
+	}
+	defer lease.release()
+	fireTestHook(hookSealBeforePunch)
+	l.punchMu.Lock()
+	err := punchHole(l.f, 0, end)
+	l.punchMu.Unlock()
+	if err != nil {
+		rep.PunchDeferred = err.Error()
+		return
+	}
+	rep.Punched = true
+}
+
+func punchHole(f *os.File, off, n int64) error {
+	for {
+		err := syscall.Fallocate(int(f.Fd()), fallocPunch, off, n)
+		if err != syscall.EINTR {
+			return err
+		}
+	}
+}
+
+// newStoreJournalSeal reports whether a new v1 store is created with the
+// journalseal feature (default; ZEROS3_JOURNAL_SEAL=off creates a store an
+// older build can still open, which an explicit upgrade can seal later).
+func newStoreJournalSeal() bool { return os.Getenv("ZEROS3_JOURNAL_SEAL") != "off" }
+
+const journalSealAuto = "auto"
+
+// sealEligible: the store has sealed (the feature) or may seal (auto).
+func (f storeFormat) sealEligible() bool {
+	return slices.Contains(f.Features, journalSealFeature) || f.JournalSeal == journalSealAuto
+}
+
+// maintainJournalSeal is the maintenance step: when at least min unsealed
+// journal bytes exist it publishes a namespace checkpoint covering them (if
+// the store publishes checkpoints and the published one does not cover them)
+// and seals up to it; it always retries a deferred retirement. Stores without
+// the journalseal feature and grouped journals are left alone.
+func (s *Store) maintainJournalSeal(min int64) (SealReport, error) {
+	j := s.journal
+	if j == nil || j.log == nil || j.group != nil || !s.formatSnapshot().sealEligible() {
+		return SealReport{Reason: "not sealable"}, nil
+	}
+	sealed := j.log.sealedEnd()
+	end, _ := s.journalEnd()
+	if end-sealed >= min {
+		s.mu.Lock()
+		covered := int64(0)
+		if g := s.ns.gen; g != nil && g.meta.Published {
+			covered = g.meta.Offset
+		}
+		publish := s.ns.publish && !s.ns.busy && !s.ns.closing && covered-sealed < min
+		if publish {
+			s.ns.busy = true
+		}
+		s.mu.Unlock()
+		if publish {
+			err := s.nsConsolidate(true)
+			s.mu.Lock()
+			s.ns.busy = false
+			s.mu.Unlock()
+			if err != nil {
+				return SealReport{}, fmt.Errorf("publishing the checkpoint to seal up to: %w", err)
+			}
+		}
+	}
+	return s.sealJournal(sealOptions{min: min})
+}
+
+// SealCommandReport is what `zeros3 journal seal` prints.
+type SealCommandReport struct {
+	Upgraded bool       `json:"upgraded"`
+	Seal     SealReport `json:"seal"`
+}
+
+// sealJournalStore seals an offline store's journal up to its durable end:
+// it publishes a namespace checkpoint first, then seals everything it covers.
+// A store without the journalseal feature is upgraded only with upgrade.
+func sealJournalStore(root string, upgrade bool, min int64) (SealCommandReport, error) {
+	var out SealCommandReport
+	lock, err := acquireStoreLock(root, true)
+	if err != nil {
+		return out, fmt.Errorf("needs the store offline (no server): %w", err)
+	}
+	defer lock.release()
+	s, err := openStoreWith(root, true, true, true)
+	if err != nil {
+		return out, err
+	}
+	defer s.Close()
+	if s.journal.group != nil {
+		return out, errors.New("a grouped (J2) journal cannot be sealed")
+	}
+	if !s.formatSnapshot().sealEligible() {
+		if !upgrade {
+			return out, errors.New("the store predates sealed journal history: rerun with -upgrade (builds before DF40 then refuse the store; `zeros3 journal unseal` reverts)")
+		}
+		if err := s.ensureFeature(journalSealFeature); err != nil {
+			return out, err
+		}
+		out.Upgraded = true
+	}
+	end, _ := s.journalEnd()
+	s.mu.Lock()
+	covered := int64(-1)
+	if g := s.ns.gen; g != nil && g.meta.Published {
+		covered = g.meta.Offset
+	}
+	s.mu.Unlock()
+	if covered != end && end > 0 {
+		if err := s.nsConsolidate(true); err != nil {
+			return out, fmt.Errorf("publishing the namespace checkpoint: %w", err)
+		}
+	}
+	out.Seal, err = s.sealJournal(sealOptions{min: min})
+	return out, err
+}
+
+// UnsealReport is what `zeros3 journal unseal` prints.
+type UnsealReport struct {
+	SealedEnd  int64  `json:"sealed_end"`
+	Bytes      int64  `json:"journal_bytes"`
+	SHA256     string `json:"sha256"`
+	Quarantine string `json:"quarantine,omitempty"`
+}
+
+// unsealJournalStore turns an offline sealed store back into a plain journal
+// that builds before DF40 open (the rollback path). Every intermediate state
+// opens: (1) the full logical journal is written densely, verified and renamed
+// over visibility.log, which with the descriptor still present is a sealed
+// journal whose raw prefix was never retired; (2) the descriptor and segments
+// move to journal/quarantine/unseal-*/; (3) the feature leaves FORMAT.json.
+func unsealJournalStore(root string) (UnsealReport, error) {
+	var rep UnsealReport
+	lock, err := acquireStoreLock(root, true)
+	if err != nil {
+		return rep, fmt.Errorf("needs the store offline (no server): %w", err)
+	}
+	defer lock.release()
+	writer, err := flockStore(root, writerLockDir, syscall.LOCK_EX, false)
+	if err != nil {
+		return rep, fmt.Errorf("needs the store offline (another process owns it): %w", err)
+	}
+	defer writer.release()
+	format, err := readStoreFormat(root)
+	if err != nil {
+		return rep, err
+	}
+	jdir := filepath.Join(root, "journal")
+	path := filepath.Join(jdir, "visibility.log")
+	l, err := openJournalLog(root, format.StoreID)
+	if err != nil {
+		return rep, err
+	}
+	defer l.Close()
+	fi, err := l.Stat()
+	if err != nil {
+		return rep, err
+	}
+	rep.Bytes, rep.SealedEnd = fi.Size(), l.sealedEnd()
+	if rep.SealedEnd > 0 {
+		sum := sha256.New()
+		if n, err := io.Copy(sum, io.NewSectionReader(l, 0, rep.Bytes)); err != nil || n != rep.Bytes {
+			return rep, cmp.Or(err, io.ErrUnexpectedEOF)
+		}
+		rep.SHA256 = hex.EncodeToString(sum.Sum(nil))
+		tmp := path + ".unseal-tmp"
+		os.Remove(tmp)
+		if err := copyReaderDurable(l, tmp, rep.Bytes, false); err != nil {
+			os.Remove(tmp)
+			return rep, err
+		}
+		if got := fileSHA256Hex(tmp); got != rep.SHA256 {
+			os.Remove(tmp)
+			return rep, fmt.Errorf("the dense copy does not match the logical journal (%s, want %s); nothing was changed", got, rep.SHA256)
+		}
+		if err := os.Rename(tmp, path); err != nil {
+			return rep, err
+		}
+		if err := syncDir(jdir); err != nil {
+			return rep, err
+		}
+		q := filepath.Join(jdir, "quarantine", "unseal-"+time.Now().UTC().Format("20060102T150405.000000000Z"))
+		if err := os.MkdirAll(q, 0o755); err != nil {
+			return rep, err
+		}
+		if err := os.Rename(filepath.Join(jdir, journalSealDesc), filepath.Join(q, journalSealDesc)); err != nil {
+			return rep, err
+		}
+		if err := syncDir(jdir); err != nil {
+			return rep, err
+		}
+		if err := os.Rename(filepath.Join(jdir, journalHistoryDir), filepath.Join(q, journalHistoryDir)); err != nil && !errors.Is(err, os.ErrNotExist) {
+			return rep, err
+		}
+		if err := syncDir(jdir); err != nil {
+			return rep, err
+		}
+		rep.Quarantine = q
+	}
+	if format.sealEligible() {
+		// Rolled back: no fence, and no automatic seal on the next maintenance.
+		format.JournalSeal = ""
+		format.Features = slices.DeleteFunc(slices.Clone(format.Features), func(f string) bool { return f == journalSealFeature })
+		if len(format.Features) == 0 {
+			format.Features = nil
+		}
+		data, err := json.MarshalIndent(format, "", "  ")
+		if err != nil {
+			return rep, err
+		}
+		if err := writeFileDurable(filepath.Join(root, "tmp"), filepath.Join(root, "FORMAT.json"), data); err != nil {
+			return rep, err
+		}
+		if err := syncDir(root); err != nil {
+			return rep, err
+		}
+	}
+	return rep, nil
 }
 
 // checkpointProblem is a namespace checkpoint file that is present but cannot
@@ -20493,7 +21801,7 @@ func newCheckpointProblem(file string, offset int64, seq uint64, err error) erro
 
 // loadNamespaceGeneration installs the published generation if it still matches
 // the journal prefix. Nothing is changed unless every check passes.
-func (s *Store) loadNamespaceGeneration(journal *os.File) (int64, uint64, error) {
+func (s *Store) loadNamespaceGeneration(journal journalReader) (int64, uint64, error) {
 	f, err := os.Open(filepath.Join(s.root, "journal", nsGenName))
 	if err != nil {
 		return 0, 0, err
@@ -20516,7 +21824,7 @@ func (s *Store) loadNamespaceGeneration(journal *os.File) (int64, uint64, error)
 // another store is foreign; one whose binding the journal does not match
 // contradicts it; otherwise the trailer proves the journal prefix and only the
 // body is unusable (errCheckpointBody).
-func (s *Store) nsGenBinding(f *os.File, journal *os.File, cause error) (*nsMeta, int64, uint64, error) {
+func (s *Store) nsGenBinding(f *os.File, journal journalReader, cause error) (*nsMeta, int64, uint64, error) {
 	info, err := f.Stat()
 	if err != nil {
 		return nil, -1, 0, cause
@@ -20539,7 +21847,7 @@ func (s *Store) nsGenBinding(f *os.File, journal *os.File, cause error) (*nsMeta
 	return m, m.Offset, m.Sequence, fmt.Errorf("%w: %v", errCheckpointBody, cause)
 }
 
-func (s *Store) nsAdopt(g *nsGen, journal *os.File, verify func() error) error {
+func (s *Store) nsAdopt(g *nsGen, journal journalReader, verify func() error) error {
 	m := &g.meta
 	if m.StoreID != s.format.StoreID {
 		return errCheckpointForeign
@@ -20615,7 +21923,7 @@ func (s *Store) nsAdopt(g *nsGen, journal *os.File, verify func() error) error {
 // rebuild to an operator (FB-01, ADR-JNL-01). The one exception is a V4 whose
 // trailer still binds the journal (checkpointBodyDamaged): the open replays the
 // whole journal and the trailer goes on witnessing it (FB-01R).
-func (s *Store) loadNamespaceCheckpoint(journal *os.File) (int64, uint64, error) {
+func (s *Store) loadNamespaceCheckpoint(journal journalReader) (int64, uint64, error) {
 	offset, seq, err := s.loadNamespaceGeneration(journal)
 	if !errors.Is(err, os.ErrNotExist) {
 		return offset, seq, err
@@ -20635,7 +21943,7 @@ func (s *Store) loadNamespaceCheckpoint(journal *os.File) (int64, uint64, error)
 // cut. Only the checkpoint's self-checked binding (offset and the CRC of the
 // frame ending there) is compared; a checkpoint that cannot be read, or that
 // belongs to another store, witnesses nothing here.
-func (s *Store) checkpointWitness(journal *os.File, validEnd int64) error {
+func (s *Store) checkpointWitness(journal journalReader, validEnd int64) error {
 	check := func(file string, offset int64, seq uint64, lastCRC uint32) error {
 		if offset > validEnd {
 			return &checkpointProblem{File: file, Kind: checkpointContradicts, Offset: offset, Seq: seq,
@@ -20712,7 +22020,7 @@ func (s *Store) legacyCheckpointHeader(compactHistory bool) (namespaceCheckpoint
 	err = gob.NewDecoder(input).Decode(&hdr)
 	return hdr, err
 }
-func (s *Store) loadNamespaceCheckpointLayout(journal *os.File, compactHistory bool) (int64, uint64, error) {
+func (s *Store) loadNamespaceCheckpointLayout(journal journalReader, compactHistory bool) (int64, uint64, error) {
 	name := namespaceCheckpointName
 	if compactHistory {
 		name = namespaceCompactCheckpointName
@@ -20722,7 +22030,7 @@ func (s *Store) loadNamespaceCheckpointLayout(journal *os.File, compactHistory b
 	return o, sq, newCheckpointProblem(name, offset, seq, err)
 }
 
-func (s *Store) loadNamespaceCheckpointLayoutAt(journal *os.File, compactHistory bool, covered *int64, coveredSeq *uint64) (int64, uint64, error) {
+func (s *Store) loadNamespaceCheckpointLayoutAt(journal journalReader, compactHistory bool, covered *int64, coveredSeq *uint64) (int64, uint64, error) {
 	name, wantMagic := namespaceCheckpointName, namespaceCheckpointMagic
 	if compactHistory {
 		name, wantMagic = namespaceCompactCheckpointName, namespaceCompactCheckpointMagic
@@ -20977,6 +22285,12 @@ func loadOrInitFormat(root, formatPath string) (storeFormat, error) {
 		if isGrouped {
 			return storeFormat{}, errors.New("journal: unfinished grouped initialization requires ZEROS3_JOURNAL_FORMAT=j2")
 		}
+	}
+	if newStoreJournalSeal() && !slices.Contains(format.Features, journalGroupFeature) {
+		// DF40: new v1 stores may seal their journal history in maintenance.
+		// The fence (the journalseal feature) waits for the first seal, so an
+		// older build opens the store until then.
+		format.JournalSeal = journalSealAuto
 	}
 	data, err = json.MarshalIndent(format, "", "  ")
 	if err != nil {
@@ -28855,18 +30169,17 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 		ManifestSHA:         map[string][32]byte{},
 	}
 
-	jf, err := os.Open(filepath.Join(s.root, "journal", "visibility.log"))
-	if err != nil {
-		return res, fmt.Errorf("reachability: opening journal: %w", err)
-	}
+	// The store's logical journal: sealed history is decoded and every frame of
+	// it validated here too, not only the active file (DF40). It is shared with
+	// the store, so a concurrent seal's punch cannot pull bytes from under it.
+	jf := s.journal.log
 	var nFrames int
-	var jerr error
+	var jerr, err error
 	if o.mark != nil {
 		_, _, nFrames, _, jerr = replayJournalRange(jf, 0, o.mark.jEnd, 0, false, nil)
 	} else {
 		_, _, nFrames, _, jerr = replayJournalFn(jf, false, nil) // validation only: nothing is retained
 	}
-	jf.Close()
 	res.JournalFramesChecked = nFrames
 	if jerr != nil {
 		res.addIssue("corrupt", "journal/visibility.log", jerr.Error())
@@ -29638,8 +30951,13 @@ type StatsResult struct {
 	LooseChunkCount     int   `json:"loose_chunk_count"`
 	LooseChunkFileBytes int64 `json:"loose_chunk_file_bytes"`
 	PackSummary
-	ManifestFileBytes    int64 `json:"manifest_file_bytes"`
-	JournalFileBytes     int64 `json:"journal_file_bytes"`
+	ManifestFileBytes int64 `json:"manifest_file_bytes"`
+	JournalFileBytes  int64 `json:"journal_file_bytes"`
+	// Sealed history (DF40): JournalFileBytes is then the allocated bytes of
+	// visibility.log plus JournalSealedBytes (segments and descriptor), and
+	// JournalLogicalBytes the logical journal length.
+	JournalSealedBytes   int64 `json:"journal_sealed_bytes,omitempty"`
+	JournalLogicalBytes  int64 `json:"journal_logical_bytes,omitempty"`
 	TemporaryFileBytes   int64 `json:"temporary_file_bytes"`
 	ActualStoreFileBytes int64 `json:"actual_store_file_bytes"`
 	ReclaimableBytes     int64 `json:"reclaimable_bytes"`
@@ -29825,6 +31143,14 @@ func (s *Store) computeStats(sel statsScope) (StatsResult, error) {
 	res.LooseChunkFileBytes = chunkScan.totalBytes
 	res.ChunkStoreFileBytes = chunkScan.totalBytes + res.PackFileBytes + res.OpenSegmentBytes - inlineManifestBytes
 	res.ManifestFileBytes = manifestScan.totalBytes + inlineManifestBytes
+	if st := s.journal.log.st.Load(); st != nil {
+		res.JournalLogicalBytes = journalBytes
+		res.JournalSealedBytes = allocatedSize(filepath.Join(s.root, "journal", journalSealDesc))
+		for _, m := range st.desc.Segs {
+			res.JournalSealedBytes += m.Size
+		}
+		journalBytes = allocatedBytes(filepath.Join(s.root, "journal", "visibility.log")) + res.JournalSealedBytes
+	}
 	res.JournalFileBytes = journalBytes
 	res.TemporaryFileBytes = tmpBytes
 	res.ActualStoreFileBytes = res.ChunkStoreFileBytes + res.ManifestFileBytes + journalBytes + tmpBytes + formatBytes
@@ -30153,6 +31479,9 @@ func (l *storeLock) release() {
 // GCResult reports one GC dry-run or apply pass: what was found (always),
 // and -- only when Applied is true -- what was actually deleted.
 type GCResult struct {
+	// JournalSeal is the journal seal that followed an applied collection (DF40).
+	JournalSeal *SealReport `json:"journal_seal,omitempty"`
+
 	Applied      bool      `json:"applied"`
 	RecordGroups *AGReport `json:"record_groups,omitempty"`
 
@@ -30211,7 +31540,18 @@ func gcCollect(storeDir string, apply bool) (GCResult, error) {
 		return GCResult{}, err
 	}
 	defer store.Close()
-	return store.gcOffline(apply)
+	res, err := store.gcOffline(apply)
+	if err == nil && apply {
+		// Offline maintenance seals journal history too (DF40).
+		sr, serr := store.maintainJournalSeal(sealMinBytes)
+		if serr != nil {
+			return res, fmt.Errorf("gc: journal seal: %w", serr)
+		}
+		if sr.NewSegments > 0 || sr.Punched {
+			res.JournalSeal = &sr
+		}
+	}
+	return res, err
 }
 
 // gcOffline requires exclusive ownership, also held across archive finalization.
@@ -33859,11 +35199,7 @@ func (s *Store) journalRoots(start, end int64, prev uint64) (mans []journalRoot,
 	if end <= start {
 		return nil, nil, nil
 	}
-	f, err := os.Open(filepath.Join(s.root, "journal", "visibility.log"))
-	if err != nil {
-		return nil, nil, err
-	}
-	defer f.Close()
+	f := s.journal.log
 	_, last, _, applyErr, err := replayJournalRange(f, start, end, prev, false, func(rec journalRecord) error {
 		switch rec.recType {
 		case recordTypePutObjectRoot, recordTypePutObjectRootV2, recordTypeCompleteMultipartUpload, recordTypeCompleteMultipartUploadV2, recordTypeUploadPart:
@@ -34365,6 +35701,9 @@ func defaultMaintOptions() MaintOptions {
 // MaintReport is the machine-readable outcome of one online pass. Byte figures
 // are physical file bytes.
 type MaintReport struct {
+	// JournalSeal is the journal seal that followed the pass (DF40), if any.
+	JournalSeal *SealReport `json:"journal_seal,omitempty"`
+
 	// tg is the pass's tier target map, kept only until maintainOnline's
 	// segment rotation has used it.
 	tg             *tierTargets
@@ -35688,6 +37027,13 @@ func (r *maintRunner) pass(ctx context.Context) {
 		r.s.maintPruneHistory(r.keepLast)
 	}
 	rep, err := r.s.maintainOnline(ctx, r.opt)
+	if err == nil && !rep.Canceled && ctx.Err() == nil {
+		if sr, serr := r.s.maintainJournalSeal(sealMinBytes); serr != nil {
+			log.Printf("zeros3: maintenance: journal seal: %v", serr)
+		} else if sr.NewSegments > 0 || sr.Punched {
+			rep.JournalSeal = &sr
+		}
+	}
 	r.mu.Lock()
 	r.running = false
 	r.passes++
@@ -40709,6 +42055,15 @@ func checkRemoteStub(path string, body *remoteBody, want packIndexIdentity) erro
 }
 
 // allocatedBytes is the disk space a file holds (its blocks), 0 if unknown.
+// allocatedSize is a file's length, or 0 when it does not exist.
+func allocatedSize(path string) int64 {
+	fi, err := os.Stat(path)
+	if err != nil {
+		return 0
+	}
+	return fi.Size()
+}
+
 func allocatedBytes(path string) int64 {
 	fi, err := os.Stat(path)
 	if err != nil {
@@ -51485,13 +52840,13 @@ func (p *projectionCache) current(s *Store, scope projectionScope) (*projectionC
 	now := s.projectionCursor()
 	e := p.entries[scope]
 	if e != nil {
-		anchor, err := projectionCursorAnchor(s.journal.f, e.cursor)
+		anchor, err := projectionCursorAnchor(s.journal.log, e.cursor)
 		if err == nil && anchor == e.anchor {
 			if e.cursor == now {
 				e.used = time.Now()
 				return e, nil
 			}
-			keys, err := projectionChangedKeys(s.journal.f, scope, e.cursor, now)
+			keys, err := projectionChangedKeys(s.journal.log, scope, e.cursor, now)
 			if err == nil {
 				edits := make([]projectionEdit, 0, len(keys))
 				for _, key := range keys {
@@ -51523,7 +52878,7 @@ func (p *projectionCache) current(s *Store, scope projectionScope) (*projectionC
 				if s.projectionCursor() != now {
 					return nil, errProjectionStale
 				}
-				next, err := projectionCursorAnchor(s.journal.f, now)
+				next, err := projectionCursorAnchor(s.journal.log, now)
 				if err != nil {
 					return nil, err
 				}
@@ -51550,7 +52905,7 @@ func (p *projectionCache) current(s *Store, scope projectionScope) (*projectionC
 	if s.projectionCursor() != now {
 		return nil, errProjectionStale
 	}
-	anchor, err := projectionCursorAnchor(s.journal.f, now)
+	anchor, err := projectionCursorAnchor(s.journal.log, now)
 	if err != nil {
 		return nil, err
 	}
@@ -55314,8 +56669,16 @@ type journalReport struct {
 	SameBoot        bool              `json:"watermark_same_boot"`
 	TailProof       string            `json:"tail_proof,omitempty"`
 	Recoverable     bool              `json:"recoverable"` // an owner open discards Damage automatically
-	Verdict         string            `json:"verdict"`
-	Salvage         string            `json:"salvage,omitempty"`
+	// Sealed history (DF40): the logical bytes below SealedEnd are served by
+	// SealedSegments segment files (SealedBytes stored); SealedStatus is ok,
+	// absent or refused (SealedProblem says why).
+	SealedEnd      int64  `json:"sealed_end"`
+	SealedSegments int    `json:"sealed_segments"`
+	SealedBytes    int64  `json:"sealed_segment_bytes"`
+	SealedStatus   string `json:"sealed_status"`
+	SealedProblem  string `json:"sealed_problem,omitempty"`
+	Verdict        string `json:"verdict"`
+	Salvage        string `json:"salvage,omitempty"`
 }
 
 type journalCheckpointStatus struct {
@@ -55346,16 +56709,33 @@ func inspectJournal(root string) (*journalReport, error) {
 		return nil, err
 	}
 	path := filepath.Join(root, "journal", "visibility.log")
-	f, err := os.Open(path)
+	// The reader lease keeps an owner from retiring raw history under this scan.
+	if lease, err := flockStore(root, readerLeaseDir, syscall.LOCK_SH, true); err == nil {
+		defer lease.release()
+	}
+	raw, err := os.Open(path)
 	if err != nil {
 		return nil, err
 	}
-	defer f.Close()
-	st, err := f.Stat()
+	defer raw.Close()
+	st, err := raw.Stat()
 	if err != nil {
 		return nil, err
 	}
-	rep := &journalReport{Store: root, Journal: path, Bytes: st.Size()}
+	rep := &journalReport{Store: root, Journal: path, Bytes: st.Size(), SealedStatus: "absent"}
+	f, serr := newJournalLog(raw, filepath.Join(root, "journal"), format.StoreID)
+	if serr != nil {
+		rep.SealedStatus, rep.SealedProblem = "refused", serr.Error()
+		rep.Verdict = "refused: " + serr.Error() + "; restore the descriptor and segment files from a managed backup (no salvage cut can recover acknowledged history that is only sealed)"
+		return rep, nil
+	}
+	if st := f.st.Load(); st != nil {
+		rep.SealedStatus, rep.SealedEnd, rep.SealedSegments = "ok", st.desc.End, len(st.desc.Segs)
+		for _, m := range st.desc.Segs {
+			rep.SealedBytes += m.Size
+		}
+	}
+	// SHA256 is the digest of the logical journal, sealed history included.
 	h := sha256.New()
 	if _, err := io.Copy(h, io.NewSectionReader(f, 0, st.Size())); err != nil {
 		return nil, err
@@ -55559,7 +56939,7 @@ func runJournalCursor(args []string) {
 
 func runJournal(args []string) {
 	if len(args) == 0 {
-		fmt.Fprintln(os.Stderr, "zeros3: journal: want inspect, cursor or salvage")
+		fmt.Fprintln(os.Stderr, "zeros3: journal: want inspect, cursor, seal, unseal or salvage")
 		os.Exit(2)
 	}
 	switch args[0] {
@@ -55583,6 +56963,28 @@ func runJournal(args []string) {
 		if (rep.Damage != nil && !rep.Recoverable) || rep.Salvage != "" {
 			os.Exit(1)
 		}
+	case "seal":
+		fs := flag.NewFlagSet("journal seal", flag.ExitOnError)
+		root := fs.String("store", "./zeros3-data", "path to an offline store")
+		upgrade := fs.Bool("upgrade", false, "add the journalseal feature to a store that predates it (builds before DF40 then refuse the store; `journal unseal` reverts)")
+		minBytes := fs.Int64("min", 1, "smallest unsealed range, in bytes, worth a new segment")
+		fs.Parse(args[1:])
+		rep, err := sealJournalStore(*root, *upgrade, *minBytes)
+		if err != nil {
+			log.Fatalf("zeros3: journal seal: %v", err)
+		}
+		b, _ := json.MarshalIndent(rep, "", "  ")
+		fmt.Println(string(b))
+	case "unseal":
+		fs := flag.NewFlagSet("journal unseal", flag.ExitOnError)
+		root := fs.String("store", "./zeros3-data", "path to an offline store")
+		fs.Parse(args[1:])
+		rep, err := unsealJournalStore(*root)
+		if err != nil {
+			log.Fatalf("zeros3: journal unseal: %v", err)
+		}
+		b, _ := json.MarshalIndent(rep, "", "  ")
+		fmt.Println(string(b))
 	case "salvage":
 		fs := flag.NewFlagSet("journal salvage", flag.ExitOnError)
 		root := fs.String("store", "./zeros3-data", "path to an offline store")
@@ -55596,7 +56998,7 @@ func runJournal(args []string) {
 		fmt.Printf("salvaged %s: kept %d bytes (%d frames, last seq %d), dropped %d bytes; original and record kept in %s\n",
 			*root, rec.KeptBytes, rec.KeptFrames, rec.KeptLastSeq, rec.DroppedBytes, rec.Quarantine)
 	default:
-		fmt.Fprintf(os.Stderr, "zeros3: journal: unknown subcommand %q (want inspect, cursor or salvage)\n", args[0])
+		fmt.Fprintf(os.Stderr, "zeros3: journal: unknown subcommand %q (want inspect, cursor, seal, unseal or salvage)\n", args[0])
 		os.Exit(2)
 	}
 }
@@ -55696,16 +57098,26 @@ func salvageJournal(root string, cut int64, ack bool) (*salvageRecord, error) {
 	if err != nil {
 		return nil, err
 	}
+	if rep.SealedStatus == "refused" {
+		return nil, fmt.Errorf("sealed history cannot be verified (%s): restore journal/%s and journal/%s/ from a managed backup; a cut cannot recover it", rep.SealedProblem, journalSealDesc, journalHistoryDir)
+	}
 	if cut > rep.ValidEnd {
 		return nil, fmt.Errorf("-cut %d is past the valid prefix, which ends at %d", cut, rep.ValidEnd)
 	}
 	jdir := filepath.Join(root, "journal")
 	path := filepath.Join(jdir, "visibility.log")
-	src, err := os.Open(path)
+	format, err := readStoreFormat(root)
+	if err != nil {
+		return nil, err
+	}
+	// The logical journal (sealed history then the file): what is preserved
+	// and what is kept are logical bytes (DF40).
+	src, err := openJournalLog(root, format.StoreID)
 	if err != nil {
 		return nil, err
 	}
 	defer src.Close()
+	sealedEnd := src.sealedEnd()
 	var kept journalScan
 	if journalIsGrouped(src) {
 		kept, _, _, err = scanJournalGroups(src, 0, cut, 0, false, nil)
@@ -55729,20 +57141,36 @@ func salvageJournal(root string, cut int64, ack bool) (*salvageRecord, error) {
 		return nil, err
 	}
 	rec.Quarantine = q
-	// 1. The original, byte for byte, verified by hash.
-	if err := copyFileDurable(path, filepath.Join(q, "visibility.log"), rep.Bytes); err != nil {
+	// 1. The original logical journal, byte for byte (dense), verified by hash.
+	if err := copyReaderDurable(src, filepath.Join(q, "visibility.log"), rep.Bytes, false); err != nil {
 		return nil, err
 	}
 	if got := fileSHA256Hex(filepath.Join(q, "visibility.log")); got != rep.SHA256 {
 		return nil, fmt.Errorf("the preserved copy does not match the original (%s, want %s); nothing was changed", got, rep.SHA256)
 	}
-	// 2. The kept prefix, staged beside the journal.
+	// 2. The kept prefix, staged beside the journal. A cut at or above the
+	// sealed end keeps the segments: the file keeps its holes below it. A cut
+	// below it un-seals: the kept prefix is written in full and the descriptor
+	// and segments move aside with the original.
 	tmp := path + ".salvage-tmp"
-	if err := copyFileDurable(path, tmp, cut); err != nil {
+	unseal := sealedEnd > 0 && cut < sealedEnd
+	var copyFrom io.ReaderAt = src
+	if sealedEnd > 0 && !unseal {
+		copyFrom = src.f // the raw file: holes stay holes, the segments stay live
+	}
+	if err := copyReaderDurable(copyFrom, tmp, cut, !unseal); err != nil {
 		os.Remove(tmp)
 		return nil, err
 	}
-	rec.KeptSHA256 = fileSHA256Hex(tmp)
+	kh := sha256.New()
+	if n, err := io.Copy(kh, io.NewSectionReader(src, 0, cut)); err != nil || n != cut {
+		os.Remove(tmp)
+		return nil, cmp.Or(err, io.ErrUnexpectedEOF)
+	}
+	rec.KeptSHA256 = hex.EncodeToString(kh.Sum(nil))
+	if unseal {
+		rec.MovedAside = append(rec.MovedAside, journalSealDesc, journalHistoryDir)
+	}
 	for _, c := range rep.Checkpoints {
 		if c.Status != "ok" || c.Offset > cut {
 			rec.MovedAside = append(rec.MovedAside, c.File)
@@ -55780,6 +57208,27 @@ func salvageJournal(root string, cut int64, ack bool) (*salvageRecord, error) {
 		return nil, err
 	}
 	return rec, nil
+}
+
+// copyReaderDurable writes the first n bytes of r to a new file at to and
+// syncs it. sparse keeps r's holes (r must then be an *os.File).
+func copyReaderDurable(r io.ReaderAt, to string, n int64, sparse bool) error {
+	out, err := os.OpenFile(to, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+	if err != nil {
+		return err
+	}
+	if f, ok := r.(*os.File); ok && sparse {
+		err = copySparse(out, f, n, sha256.New())
+	} else if _, err = io.Copy(out, io.NewSectionReader(r, 0, n)); err == nil {
+		err = out.Truncate(n)
+	}
+	if err == nil {
+		err = out.Sync()
+	}
+	if cerr := out.Close(); err == nil {
+		err = cerr
+	}
+	return err
 }
 
 func copyFileDurable(from, to string, n int64) error {
@@ -87521,7 +88970,7 @@ func (s *Store) authSimilarityFenceAt(prefixEnd int64, prefixDigest *[32]byte) (
 	report.JournalEnd, report.JournalSeq = s.journal.writeOffset, s.journal.nextSeq-1
 	journalHash := sha256.New()
 	hashRange := func(off, length int64) error {
-		n, err := io.Copy(journalHash, io.NewSectionReader(s.journal.f, off, length))
+		n, err := io.Copy(journalHash, io.NewSectionReader(s.journal.log, off, length))
 		if err == nil && n != length {
 			return io.ErrUnexpectedEOF
 		}
@@ -87960,7 +89409,7 @@ func (s *Store) refreshAuthSimilarityStage() (authSimilarityStageReport, error) 
 	if prior.SnapshotSHA != report.SnapshotSHA || hex.EncodeToString(prefixDigest[:]) != prior.JournalSHA {
 		return s.buildAuthSimilarityStage()
 	}
-	roots, pruned, ok := similarityJournalAdditions(s.journal.f, prior, report)
+	roots, pruned, ok := similarityJournalAdditions(s.journal.log, prior, report)
 	if !ok {
 		return s.buildAuthSimilarityStage()
 	}
@@ -88549,7 +89998,7 @@ func (s *Store) openAuthSimilarityHint() (*authSimilarityQuery, error) {
 		return nil, errAuthSimilarityStale
 	}
 	hash := sha256.New()
-	n, err := io.Copy(hash, io.NewSectionReader(s.journal.f, 0, report.JournalEnd))
+	n, err := io.Copy(hash, io.NewSectionReader(s.journal.log, 0, report.JournalEnd))
 	if err != nil {
 		return nil, err
 	}
@@ -93892,12 +95341,11 @@ func (s *Store) authorityMemoKey(ctx context.Context, pol OptimizePolicy) ([32]b
 			if err := enc.Encode([]any{rel, st.Size}); err != nil {
 				return err
 			}
-			f, err := os.Open(path)
-			if err != nil {
-				return err
+			// The logical journal: a seal punching the raw prefix changes no byte of it.
+			n, err := io.Copy(h, io.NewSectionReader(s.journal.log, 0, st.Size))
+			if err == nil && n != st.Size {
+				err = io.ErrUnexpectedEOF
 			}
-			defer f.Close()
-			_, err = io.CopyN(h, f, st.Size)
 			return err
 		}
 		return enc.Encode([]any{rel, st.Dev, st.Ino, st.Mode, st.Size, st.Blocks, st.Mtim, st.Ctim})
@@ -113050,7 +114498,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != manifestBinFeature && x != journalBinFeature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != manifestBinFeature && x != journalBinFeature && x != journalSealFeature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature {
 			return x
 		}
 	}
