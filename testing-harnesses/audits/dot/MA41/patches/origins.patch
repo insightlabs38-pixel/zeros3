@@ -1,0 +1,102 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -76465,17 +76465,23 @@
+ var zsIgnoreReach bool
+ 
+ // zsSeek is the parsed restart structure of a zstd representation with a seek index.
++type zsStateOrigins struct {
++	tree int32
++	tab  [3]int32
++}
++
+ type zsSeek struct {
+-	nTable int
+-	s      *repZSSkeleton
+-	hdrs   []*repZSframeHdr
+-	units  []zsUnit
+-	segs   []zsSeg
+-	first  []int // per frame: index of its first segment
+-	plain  int64
+-	cost   int64
+-	rs     []int64 // block offsets
+-	reach  []int64 // per segment: bytes a model-coded block reads before it; nil without a reach table
++	origins []zsStateOrigins // first fallback and everything after it use checked baseline scan
++	nTable  int
++	s       *repZSSkeleton
++	hdrs    []*repZSframeHdr
++	units   []zsUnit
++	segs    []zsSeg
++	first   []int // per frame: index of its first segment
++	plain   int64
++	cost    int64
++	rs      []int64 // block offsets
++	reach   []int64 // per segment: bytes a model-coded block reads before it; nil without a reach table
+ }
+ 
+ func (z *zsSeek) restarts() ([]int64, int64) { return z.rs, 512 << 10 }
+@@ -76522,9 +76528,47 @@
+ 		}
+ 	}
+ 	z.cost = int64(len(skel))*3 + 56*int64(len(segs)) + 48*int64(len(units)) + 8*int64(len(reach)) + 4096
++	if len(segs) >= 64 {
++		z.prepareOrigins()
++		z.cost += int64(len(z.origins)) * 16
++	}
+ 	return z, nil
+ }
+ 
++// prepareOrigins records only indices; it does not publish mutable decoder tables.
++func (z *zsSeek) prepareOrigins() {
++	z.origins = make([]zsStateOrigins, len(z.segs))
++	prev := zsStateOrigins{tree: -2}
++	for i, g := range z.segs {
++		if g.block == -1 {
++			prev = zsStateOrigins{tree: -1, tab: [3]int32{-1, -1, -1}}
++			continue
++		}
++		if g.block < 0 {
++			continue
++		}
++		z.origins[i] = prev
++		k := &z.s.Frames[g.frame].Blocks[g.block]
++		if k.Type == repZSBlockFallback {
++			prev.tree = -2 // its actual compressed bytes own the state
++			continue
++		}
++		if prev.tree == -2 || k.Type != repZSBlockCompressed {
++			continue
++		}
++		if k.LitMode == repZSlitComp {
++			prev.tree = int32(g.block)
++		}
++		if k.NSeq > 0 {
++			for t := range prev.tab {
++				if k.Modes>>uint(6-2*t)&3 != 3 {
++					prev.tab[t] = int32(g.block)
++				}
++			}
++		}
++	}
++}
++
+ func boolInt(b bool) int {
+ 	if b {
+ 		return 1
+@@ -76710,6 +76754,17 @@
+ 		}
+ 		return nil
+ 	}
++	if z.origins != nil {
++		o := z.origins[base+sg.block]
++		if o.tree != -2 {
++			tree = int(o.tree)
++			for i, x := range o.tab {
++				def[i] = int(x)
++			}
++			err := apply()
++			return st, err
++		}
++	}
+ 	for j := 0; j < sg.block; j++ {
+ 		k := &f.Blocks[j]
+ 		switch k.Type {

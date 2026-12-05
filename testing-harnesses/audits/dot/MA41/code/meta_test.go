@@ -4,6 +4,7 @@ import (
 	"encoding/binary"
 	"fmt"
 	"math"
+	"strings"
 	"testing"
 )
 
@@ -21,6 +22,21 @@ func TestMA41CanonicalWidths(t *testing.T) {
 			t.Fatalf("canonical v=%d got=%d n=%d err=%v", want, got, r.p, err)
 		}
 	}
+	for _, tc := range []struct {
+		wire  []byte
+		issue string
+	}{
+		{[]byte{0x81, 0x00}, "non-minimal varint"},
+		{[]byte{0x80}, "bad varint"},
+		{[]byte{0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x02}, "bad varint"},
+	} {
+		r := repZSskelReader{b: append([]byte{0xA5}, tc.wire...), p: 1}
+		v, err := r.uv()
+		if err == nil || !strings.Contains(err.Error(), tc.issue) || v != 0 || r.p != 1 {
+			t.Fatalf("rejected encoding %x: got value=%d offset=%d err=%v", tc.wire, v, r.p, err)
+		}
+	}
+
 }
 
 func BenchmarkMA41Metadata(b *testing.B) {

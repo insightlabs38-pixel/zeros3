@@ -1,6 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 mkdir -p raw/origins
+cp code/meta_test.go variants/origins/
 (cd variants/origins; go test -c -o origins.test)
 variants/origins/origins.test -test.run '^TestLR29Native$' -test.v -test.timeout=6m >raw/origins/exact.log
 for i in 1 2 3; do
