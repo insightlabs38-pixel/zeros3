@@ -1,0 +1,54 @@
+variant=stock run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA74IMatrix/model-2         	      12	   8703878 ns/op	 362.95 MB/s	 3176801 B/op	     773 allocs/op
+BenchmarkMA74IMatrix/unity-2         	      69	   6358497 ns/op	 496.83 MB/s	 3176804 B/op	     773 allocs/op
+BenchmarkMA74IMatrix/duplicate-2     	       2	  54876825 ns/op	  53.74 MB/s	 8918200 B/op	  131331 allocs/op
+BenchmarkMA74IMatrix/distinct-2      	     100	   5026639 ns/op	  78.01 MB/s	 1114808 B/op	   16419 allocs/op
+PASS
+variant=matrixadaptive-matrixloop run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA74IMatrix/model-2         	      20	   7095513 ns/op	 445.22 MB/s	 3177078 B/op	     773 allocs/op
+BenchmarkMA74IMatrix/unity-2         	      12	   8429682 ns/op	 374.75 MB/s	 3176828 B/op	     773 allocs/op
+BenchmarkMA74IMatrix/duplicate-2     	      10	  10734370 ns/op	 274.74 MB/s	 2626912 B/op	  131077 allocs/op
+BenchmarkMA74IMatrix/distinct-2      	      97	   4220894 ns/op	  92.90 MB/s	 1120274 B/op	   16423 allocs/op
+PASS
+variant=stock run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA74IMatrix/model-2         	      12	   7836332 ns/op	 403.13 MB/s	 3176800 B/op	     773 allocs/op
+BenchmarkMA74IMatrix/unity-2         	      15	   6096807 ns/op	 518.15 MB/s	 3176814 B/op	     773 allocs/op
+BenchmarkMA74IMatrix/duplicate-2     	       8	  23659478 ns/op	 124.65 MB/s	 8918200 B/op	  131331 allocs/op
+BenchmarkMA74IMatrix/distinct-2      	      85	   4417781 ns/op	  88.76 MB/s	 1114811 B/op	   16419 allocs/op
+PASS
+variant=matrixadaptive-matrixloop run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA74IMatrix/model-2         	      68	   6021131 ns/op	 524.66 MB/s	 3176804 B/op	     773 allocs/op
+BenchmarkMA74IMatrix/unity-2         	      24	   4887600 ns/op	 646.34 MB/s	 3176804 B/op	     773 allocs/op
+BenchmarkMA74IMatrix/duplicate-2     	      10	  10646571 ns/op	 277.00 MB/s	 2626912 B/op	  131077 allocs/op
+BenchmarkMA74IMatrix/distinct-2      	      39	   5440906 ns/op	  72.07 MB/s	 1120280 B/op	   16423 allocs/op
+PASS
+variant=stock run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA74IMatrix/model-2         	      36	   7672864 ns/op	 411.72 MB/s	 3176803 B/op	     773 allocs/op
+BenchmarkMA74IMatrix/unity-2         	      12	  12609898 ns/op	 250.52 MB/s	 3176800 B/op	     773 allocs/op
+BenchmarkMA74IMatrix/duplicate-2     	       4	  25806683 ns/op	 114.28 MB/s	 8918200 B/op	  131331 allocs/op
+BenchmarkMA74IMatrix/distinct-2      	      22	   5026048 ns/op	  78.02 MB/s	 1114813 B/op	   16419 allocs/op
+PASS
+variant=matrixadaptive-matrixloop run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA74IMatrix/model-2         	      64	   8189060 ns/op	 385.77 MB/s	 3176800 B/op	     773 allocs/op
+BenchmarkMA74IMatrix/unity-2         	      54	   6876499 ns/op	 459.40 MB/s	 3176800 B/op	     773 allocs/op
+BenchmarkMA74IMatrix/duplicate-2     	      10	  15135191 ns/op	 194.85 MB/s	 2626912 B/op	  131077 allocs/op
+BenchmarkMA74IMatrix/distinct-2      	     100	   4540117 ns/op	  86.37 MB/s	 1120277 B/op	   16423 allocs/op
+PASS

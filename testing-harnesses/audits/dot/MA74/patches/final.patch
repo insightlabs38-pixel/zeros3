@@ -1,0 +1,221 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -105142,11 +105142,25 @@
+ 		return int(v), true
+ 	}
+ 	n, ok := i32()
+-	if !ok || n < 1 || n > ncQcore_maxIMEntries {
++	if !ok || n < 1 || n > ncQcore_maxIMEntries || n > (len(b)-p)/16 {
+ 		return nil, ncQcoreErrIMatrix
+ 	}
+-	im := &ncQcoreIMatrix{W: make(map[string][]float32, n)}
++	hint := n
++	if n > 4096 {
++		hint = 64
++	}
++	im := &ncQcoreIMatrix{W: make(map[string][]float32, hint)}
+ 	for i := 0; i < n; i++ {
++		// Reserve large maps only once the observed names are mostly
++		// distinct. Do not re-parse weights or reorder duplicate names.
++		if hint < n && i >= 64 && i&(i-1) == 0 && 4*len(im.W) >= 3*i {
++			hint = n
++			l2 := make(map[string][]float32, n)
++			for k, v := range im.W {
++				l2[k] = v
++			}
++			im.W = l2
++		}
+ 		l, ok := i32()
+ 		if !ok || l < 0 || l > ncQcore_maxIMName || len(b)-p < l {
+ 			return nil, ncQcoreErrIMatrix
+@@ -105159,15 +105173,24 @@
+ 			return nil, ncQcoreErrIMatrix
+ 		}
+ 		w := make([]float32, nval)
+-		for j := range w {
+-			v := math.Float32frombits(binary.LittleEndian.Uint32(b[p+4*j:]))
+-			if ncall > 0 {
+-				v /= float32(ncall)
++		src := b[p : p+4*nval]
++		if ncall > 1 {
++			calls := float32(ncall)
++			for j := range w {
++				u := binary.LittleEndian.Uint32(src[4*j:])
++				if u&0x7f800000 == 0x7f800000 {
++					return nil, ncQcoreErrIMatrix
++				}
++				w[j] = math.Float32frombits(u) / calls
+ 			}
+-			if v != v || v > math.MaxFloat32 || v < -math.MaxFloat32 {
+-				return nil, ncQcoreErrIMatrix
++		} else {
++			for j := range w {
++				u := binary.LittleEndian.Uint32(src[4*j:])
++				if u&0x7f800000 == 0x7f800000 {
++					return nil, ncQcoreErrIMatrix
++				}
++				w[j] = math.Float32frombits(u)
+ 			}
+-			w[j] = v
+ 		}
+ 		p += 4 * nval
+ 		im.W[name] = w
+@@ -105213,6 +105236,37 @@
+ 
+ // quantize_iq4_nl (sbs 32; block: d qs[16]) and quantize_iq4_xs (sbs 256; block: d scales_h
+ // scales_l[4] qs[128]); ntry = 7 as in ggml_quantize_chunk. L persists across blocks as in C.
++// IQ4 midpoints are exact half-integers. Store the last bin reached
++// at each floor(2*x), with ties assigned to the higher bin.
++var ncQcore_iq4LUT = func() (bins [481]uint8) {
++	j := 0
++	for i := range bins {
++		if j < 15 && i-254 >= int(ncQcore_kvaluesIQ4NL[j])+int(ncQcore_kvaluesIQ4NL[j+1]) {
++			j++
++		}
++		bins[i] = uint8(j)
++	}
++	return
++}()
++
++func ncQcore_iq4Index(x float32) int {
++	if x <= -127 {
++		return 0
++	}
++	if !(x < 113) {
++		return 15
++	} // includes NaN as the arithmetic lookup does
++	// Every acceptance midpoint is on an integer or half-integer.
++	// Scale before conversion, and floor negatives without a biased add
++	// in float32 that could round a just-below-midpoint value across it.
++	y := x * 2
++	n := int(y)
++	if y < float32(n) {
++		n--
++	}
++	return int(ncQcore_iq4LUT[n+254])
++}
++
+ func ncQcore_rowIQ4(fm bool, x []float32, y []byte, qw []float32, sbs int) {
+ 	bs := 18
+ 	if sbs == 256 {
+@@ -105265,7 +105319,7 @@
+ 			id := 1 / d
+ 			var sumqx, sumq2 float32
+ 			for j := 0; j < 32; j++ {
+-				l := ncQcore_bestIndexInt8(v, ncQcore_mul(id, xb[j]))
++				l := ncQcore_iq4Index(ncQcore_mul(id, xb[j]))
+ 				Lb[j] = uint8(l)
+ 				q, w := float32(v[l]), weight[j]
+ 				sumqx = ncQcore_madd(fm, ncQcore_mul(w, q), xb[j], sumqx)
+@@ -105277,7 +105331,7 @@
+ 				id = float32(itry+int(v[0])) / max
+ 				sumqx, sumq2 = 0, 0
+ 				for j := 0; j < 32; j++ {
+-					q, w := float32(v[ncQcore_bestIndexInt8(v, ncQcore_mul(id, xb[j]))]), weight[j]
++					q, w := float32(v[ncQcore_iq4Index(ncQcore_mul(id, xb[j]))]), weight[j]
+ 					sumqx = ncQcore_madd(fm, ncQcore_mul(w, q), xb[j], sumqx)
+ 					sumq2 = ncQcore_madd(fm, ncQcore_mul(w, q), q, sumq2)
+ 				}
+@@ -105309,7 +105363,7 @@
+ 				}
+ 				xb, Lb := xs[ib*32:ib*32+32], L[ib*32:ib*32+32]
+ 				for j := 0; j < 32; j++ {
+-					Lb[j] = uint8(ncQcore_bestIndexInt8(v, ncQcore_mul(idl, xb[j])))
++					Lb[j] = uint8(ncQcore_iq4Index(ncQcore_mul(idl, xb[j])))
+ 				}
+ 				l += 32
+ 				ll, lh := uint8(l&0xf), uint16(l>>4)
+@@ -105328,7 +105382,7 @@
+ 				id = 1 / scales[0]
+ 			}
+ 			for j := 0; j < sbs; j++ {
+-				L[j] = uint8(ncQcore_bestIndexInt8(v, ncQcore_mul(id, xs[j])))
++				L[j] = uint8(ncQcore_iq4Index(ncQcore_mul(id, xs[j])))
+ 			}
+ 		}
+ 		ncQcore_put16(yb, dh)
+@@ -106387,46 +106441,54 @@
+ 		for i := 0; i < 512; i++ {
+ 			t.kmap[ncQcore_kgrid512[i]] = int32(i)
+ 		}
+-		type dj struct{ d, j int32 }
+-		order := func(pos *[4]int32) []dj {
+-			ds := make([]dj, 512)
+-			for j := 0; j < 512; j++ {
+-				var d2 int32
+-				for k := 0; k < 4; k++ {
+-					pg := int32(int8(t.grid[j] >> (8 * uint(k))))
+-					d2 += (pg - pos[k]) * (pg - pos[k])
+-				}
+-				ds[j] = dj{d2, int32(j)}
+-			}
+-			sort.Slice(ds, func(a, b int) bool { return ds[a].d < ds[b].d || ds[a].d == ds[b].d && ds[a].j < ds[b].j })
+-			return ds
+-		}
+-		const nwant = 3
++		// The decoded grid coordinates are 2*lattice+1. Divide every
++		// squared distance by four to get exact integer buckets 0..196.
++		// Keep the first three distinct distances and original grid order
++		// within each bucket; first-wins tie behavior is observable.
++		t.neigh = make([]uint16, 0, 32<<10)
++		const maxD = 4 * 7 * 7
+ 		for i := 0; i < 4096; i++ {
+ 			if t.kmap[i] >= 0 {
+ 				continue
+ 			}
+-			var pos [4]int32
+-			for k := 0; k < 4; k++ {
+-				pos[k] = 2*int32(i>>(3*uint(k))&7) + 1
++			p0, p1, p2, p3 := i&7, (i>>3)&7, (i>>6)&7, (i>>9)&7
++			var dist [512]uint8
++			var count [maxD + 1]uint16
++			for j, g := range ncQcore_kgrid512 {
++				d0, d1, d2, d3 := int(g&7)-p0, int((g>>3)&7)-p1, int((g>>6)&7)-p2, int((g>>9)&7)-p3
++				d := d0*d0 + d1*d1 + d2*d2 + d3*d3
++				dist[j] = uint8(d)
++				count[d]++
++			}
++			var selected [3]uint8
++			var at [3]int
++			ntotal, levels := 0, 0
++			for d, n := range count {
++				if n == 0 {
++					continue
++				}
++				selected[levels] = uint8(d)
++				at[levels] = ntotal
++				ntotal += int(n)
++				levels++
++				if levels == 3 {
++					break
++				}
+ 			}
+-			ds := order(&pos)
+-			t.kmap[i] = -int32(len(t.neigh) + 1)
+ 			start := len(t.neigh)
+-			t.neigh = append(t.neigh, 0)
+-			d2, nhave, n := ds[0].d, 1, 0
+-			for j := 0; j < 512; j++ {
+-				if ds[j].d > d2 {
+-					if nhave == nwant {
++			t.kmap[i] = -int32(start + 1)
++			t.neigh = slices.Grow(t.neigh, 1+ntotal)[:start+1+ntotal]
++			t.neigh[start] = uint16(ntotal)
++			bucket := t.neigh[start+1:]
++			for j, d := range dist {
++				for k := 0; k < levels; k++ {
++					if d == selected[k] {
++						bucket[at[k]] = uint16(j)
++						at[k]++
+ 						break
+ 					}
+-					d2 = ds[j].d
+-					nhave++
+ 				}
+-				t.neigh = append(t.neigh, uint16(ds[j].j))
+-				n++
+ 			}
+-			t.neigh[start] = uint16(n)
+ 		}
+ 	})
+ 	return &ncQcore_iq3Tab

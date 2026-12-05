@@ -1,0 +1,69 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -105383,12 +105383,18 @@
+ 		}
+ 		return ncQcore_sqrt(ncQcore_fabs(x[i]))
+ 	}
++	var weights, products [32]float32
++	wc, xc := weights[:], products[:]
++	if n > len(wc) {
++		wc, xc = make([]float32, n), make([]float32, n)
++	}
+ 	var sumlx, suml2 float32
+ 	for i := 0; i < n; i++ {
+ 		l := ncQcore_clamp(ncQcore_ni(fm, iscale, x[i]), -nm, nm-1)
+ 		L[i] = int8(l + nm)
+ 		w := wt(i)
+-		sumlx = ncQcore_madd(fm, ncQcore_mul(w, x[i]), ncQcore_b2f(l), sumlx)
++		wc[i], xc[i] = w, ncQcore_mul(w, x[i])
++		sumlx = ncQcore_madd(fm, xc[i], ncQcore_b2f(l), sumlx)
+ 		suml2 = ncQcore_madd(fm, ncQcore_mul(w, ncQcore_b2f(l)), ncQcore_b2f(l), suml2)
+ 	}
+ 	var scale float32
+@@ -105410,8 +105416,8 @@
+ 		sumlx, suml2 = 0, 0
+ 		for i := 0; i < n; i++ { // vectorized in-order reduction: never fused
+ 			l := ncQcore_clamp(ncQcore_ni(fm, iscale, x[i]), -nm, nm-1)
+-			w := wt(i)
+-			sumlx += ncQcore_mul(ncQcore_mul(w, x[i]), ncQcore_b2f(l))
++			w := wc[i]
++			sumlx += ncQcore_mul(xc[i], ncQcore_b2f(l))
+ 			suml2 += ncQcore_mul(ncQcore_mul(w, ncQcore_b2f(l)), ncQcore_b2f(l))
+ 		}
+ 		if suml2 > 0 && ncQcore_mul(sumlx, sumlx) > ncQcore_mul(best, suml2) {
+@@ -105441,25 +105447,31 @@
+ 	}
+ 	nm := int32(nmax)
+ 	iscale := float32(-nmax) / max
++	var weights, products [16]float32
++	wc, xc := weights[:], products[:]
++	if n > len(wc) {
++		wc, xc = make([]float32, n), make([]float32, n)
++	}
+ 	var sumlx, suml2 float32
+ 	for i := 0; i < n; i++ {
+ 		l := ncQcore_clamp(ncQcore_nearestInt(ncQcore_mul(iscale, x[i])), -nm, nm-1)
+ 		L[i] = int8(l)
+ 		w := ncQcore_mul(x[i], x[i])
+-		sumlx += ncQcore_mul(ncQcore_mul(w, x[i]), ncQcore_b2f(l))
++		wc[i], xc[i] = w, ncQcore_mul(w, x[i])
++		sumlx += ncQcore_mul(xc[i], ncQcore_b2f(l))
+ 		suml2 += ncQcore_mul(ncQcore_mul(w, ncQcore_b2f(l)), ncQcore_b2f(l))
+ 	}
+ 	for itry := 0; itry < 5; itry++ {
+ 		changed := 0
+ 		for i := 0; i < n; i++ {
+-			w := ncQcore_mul(x[i], x[i])
++			w := wc[i]
+ 			li := float32(L[i])
+-			slx := sumlx - ncQcore_mul(ncQcore_mul(w, x[i]), li)
++			slx := sumlx - ncQcore_mul(xc[i], li)
+ 			if slx > 0 {
+ 				sl2 := suml2 - ncQcore_mul(ncQcore_mul(w, li), li)
+ 				nl := ncQcore_clamp(ncQcore_nearestInt(ncQcore_mul(x[i], sl2)/slx), -nm, nm-1)
+ 				if nl != int32(L[i]) {
+-					slx += ncQcore_mul(ncQcore_mul(w, x[i]), ncQcore_b2f(nl))
++					slx += ncQcore_mul(xc[i], ncQcore_b2f(nl))
+ 					sl2 += ncQcore_mul(ncQcore_mul(w, ncQcore_b2f(nl)), ncQcore_b2f(nl))
+ 					if sl2 > 0 && ncQcore_mul(ncQcore_mul(slx, slx), suml2) > ncQcore_mul(ncQcore_mul(sumlx, sumlx), sl2) {
+ 						L[i], sumlx, suml2 = int8(nl), slx, sl2

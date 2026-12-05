@@ -1,0 +1,96 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -105213,6 +105213,57 @@
+ 
+ // quantize_iq4_nl (sbs 32; block: d qs[16]) and quantize_iq4_xs (sbs 256; block: d scales_h
+ // scales_l[4] qs[128]); ntry = 7 as in ggml_quantize_chunk. L persists across blocks as in C.
++// IQ4 has fixed, exactly representable midpoints. The right neighbor wins
++// midpoint ties, and all failed comparisons (NaN) reach the final index.
++func ncQcore_iq4Index(x float32) int {
++	if x < -4.5 {
++		if x < -57.0 {
++			if x < -93.5 {
++				if x < -115.5 {
++					return 0
++				}
++				return 1
++			}
++			if x < -74.0 {
++				return 2
++			}
++			return 3
++		}
++		if x < -28.5 {
++			if x < -42.0 {
++				return 4
++			}
++			return 5
++		}
++		if x < -16.0 {
++			return 6
++		}
++		return 7
++	}
++	if x < 45.5 {
++		if x < 19.0 {
++			if x < 7.0 {
++				return 8
++			}
++			return 9
++		}
++		if x < 31.5 {
++			return 10
++		}
++		return 11
++	}
++	if x < 79.0 {
++		if x < 61.0 {
++			return 12
++		}
++		return 13
++	}
++	if x < 101.0 {
++		return 14
++	}
++	return 15
++}
++
+ func ncQcore_rowIQ4(fm bool, x []float32, y []byte, qw []float32, sbs int) {
+ 	bs := 18
+ 	if sbs == 256 {
+@@ -105265,7 +105316,7 @@
+ 			id := 1 / d
+ 			var sumqx, sumq2 float32
+ 			for j := 0; j < 32; j++ {
+-				l := ncQcore_bestIndexInt8(v, ncQcore_mul(id, xb[j]))
++				l := ncQcore_iq4Index(ncQcore_mul(id, xb[j]))
+ 				Lb[j] = uint8(l)
+ 				q, w := float32(v[l]), weight[j]
+ 				sumqx = ncQcore_madd(fm, ncQcore_mul(w, q), xb[j], sumqx)
+@@ -105277,7 +105328,7 @@
+ 				id = float32(itry+int(v[0])) / max
+ 				sumqx, sumq2 = 0, 0
+ 				for j := 0; j < 32; j++ {
+-					q, w := float32(v[ncQcore_bestIndexInt8(v, ncQcore_mul(id, xb[j]))]), weight[j]
++					q, w := float32(v[ncQcore_iq4Index(ncQcore_mul(id, xb[j]))]), weight[j]
+ 					sumqx = ncQcore_madd(fm, ncQcore_mul(w, q), xb[j], sumqx)
+ 					sumq2 = ncQcore_madd(fm, ncQcore_mul(w, q), q, sumq2)
+ 				}
+@@ -105309,7 +105360,7 @@
+ 				}
+ 				xb, Lb := xs[ib*32:ib*32+32], L[ib*32:ib*32+32]
+ 				for j := 0; j < 32; j++ {
+-					Lb[j] = uint8(ncQcore_bestIndexInt8(v, ncQcore_mul(idl, xb[j])))
++					Lb[j] = uint8(ncQcore_iq4Index(ncQcore_mul(idl, xb[j])))
+ 				}
+ 				l += 32
+ 				ll, lh := uint8(l&0xf), uint16(l>>4)
+@@ -105328,7 +105379,7 @@
+ 				id = 1 / scales[0]
+ 			}
+ 			for j := 0; j < sbs; j++ {
+-				L[j] = uint8(ncQcore_bestIndexInt8(v, ncQcore_mul(id, xs[j])))
++				L[j] = uint8(ncQcore_iq4Index(ncQcore_mul(id, xs[j])))
+ 			}
+ 		}
+ 		ncQcore_put16(yb, dh)

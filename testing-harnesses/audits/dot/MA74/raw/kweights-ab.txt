@@ -1,0 +1,78 @@
+variant=stock run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA74KWeightedAffected/Q3_K/0-2         	     385	    222049 ns/op	 295.14 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q3_K/1-2         	      43	   2087732 ns/op	  31.39 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q6_K/0-2         	      45	   1805322 ns/op	  36.30 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q6_K/1-2         	      34	   2089837 ns/op	  31.36 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q4_0/0-2         	    2792	     49122 ns/op	1334.14 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q4_0/1-2         	      39	   1995663 ns/op	  32.84 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q5_0/0-2         	    1981	     43011 ns/op	1523.70 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q5_0/1-2         	      52	   2014688 ns/op	  32.53 MB/s	       0 B/op	       0 allocs/op
+PASS
+variant=kweights run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA74KWeightedAffected/Q3_K/0-2         	     474	    173483 ns/op	 377.77 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q3_K/1-2         	      36	   2949537 ns/op	  22.22 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q6_K/0-2         	      38	   2000705 ns/op	  32.76 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q6_K/1-2         	      54	   1832907 ns/op	  35.76 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q4_0/0-2         	    2161	     36370 ns/op	1801.91 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q4_0/1-2         	      50	   1733673 ns/op	  37.80 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q5_0/0-2         	    1964	     57888 ns/op	1132.12 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q5_0/1-2         	      33	   2654649 ns/op	  24.69 MB/s	       0 B/op	       0 allocs/op
+PASS
+variant=stock run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA74KWeightedAffected/Q3_K/0-2         	     100	    731731 ns/op	  89.56 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q3_K/1-2         	      28	   6443217 ns/op	  10.17 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q6_K/0-2         	      12	   6234168 ns/op	  10.51 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q6_K/1-2         	      33	   5301434 ns/op	  12.36 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q4_0/0-2         	    1008	     70538 ns/op	 929.09 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q4_0/1-2         	      54	   2324827 ns/op	  28.19 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q5_0/0-2         	    1850	     61140 ns/op	1071.90 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q5_0/1-2         	      36	   1997585 ns/op	  32.81 MB/s	       0 B/op	       0 allocs/op
+PASS
+variant=kweights run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA74KWeightedAffected/Q3_K/0-2         	     404	    189531 ns/op	 345.78 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q3_K/1-2         	      25	   3158697 ns/op	  20.75 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q6_K/0-2         	      32	   2698611 ns/op	  24.29 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q6_K/1-2         	      38	   2008799 ns/op	  32.62 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q4_0/0-2         	    2642	     34876 ns/op	1879.11 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q4_0/1-2         	      26	   3129062 ns/op	  20.94 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q5_0/0-2         	    1969	     42879 ns/op	1528.40 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q5_0/1-2         	      52	   1521411 ns/op	  43.08 MB/s	       0 B/op	       0 allocs/op
+PASS
+variant=stock run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA74KWeightedAffected/Q3_K/0-2         	     440	    182014 ns/op	 360.06 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q3_K/1-2         	      46	   1772055 ns/op	  36.98 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q6_K/0-2         	      55	   1451678 ns/op	  45.14 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q6_K/1-2         	      45	   1751055 ns/op	  37.43 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q4_0/0-2         	    2364	     32355 ns/op	2025.55 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q4_0/1-2         	      55	   1585054 ns/op	  41.35 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q5_0/0-2         	    1398	     67054 ns/op	 977.36 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q5_0/1-2         	      52	   2029301 ns/op	  32.29 MB/s	       0 B/op	       0 allocs/op
+PASS
+variant=kweights run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA74KWeightedAffected/Q3_K/0-2         	     276	    342181 ns/op	 191.52 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q3_K/1-2         	      39	   3972343 ns/op	  16.50 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q6_K/0-2         	      27	   3015991 ns/op	  21.73 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q6_K/1-2         	      28	   2764317 ns/op	  23.71 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q4_0/0-2         	    2538	     75571 ns/op	 867.21 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q4_0/1-2         	      28	   2712183 ns/op	  24.16 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q5_0/0-2         	    2029	     40823 ns/op	1605.35 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74KWeightedAffected/Q5_0/1-2         	      55	   1498606 ns/op	  43.73 MB/s	       0 B/op	       0 allocs/op
+PASS

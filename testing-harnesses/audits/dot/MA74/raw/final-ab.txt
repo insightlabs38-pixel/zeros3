@@ -1,0 +1,123 @@
+variant=stock run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA74NativeQuant/IQ4_NL/0-2         	      14	   6052699 ns/op	  10.83 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/IQ4_NL/1-2         	      12	   7822299 ns/op	   8.38 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/IQ4_XS/0-2         	      14	   6485119 ns/op	  10.11 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/IQ4_XS/1-2         	      10	   8199208 ns/op	   7.99 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/IQ3_S/0-2          	      10	   8112194 ns/op	   8.08 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/IQ3_S/1-2          	       3	  31131729 ns/op	   2.11 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/Q4_K/0-2           	      19	   4954060 ns/op	  13.23 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/Q4_K/1-2           	       6	  14355840 ns/op	   4.57 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/Q8_0/0-2           	    1898	     51557 ns/op	1271.13 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74ColdIQ3-2                      	       1	 141114789 ns/op	15121520 B/op	   10773 allocs/op
+BenchmarkMA74IMatrix/model-2                	      51	   2127020 ns/op	1485.21 MB/s	 3176911 B/op	     773 allocs/op
+BenchmarkMA74IMatrix/unity-2                	      51	   1868415 ns/op	1690.77 MB/s	 3176806 B/op	     773 allocs/op
+BenchmarkMA74IMatrix/duplicate-2            	      21	   4260595 ns/op	 692.19 MB/s	 8918200 B/op	  131331 allocs/op
+BenchmarkMA74IMatrix/distinct-2             	     148	    685434 ns/op	 572.06 MB/s	 1114810 B/op	   16419 allocs/op
+BenchmarkMA74IQ4Index-2                     	      28	   3321102 ns/op	       0 B/op	       0 allocs/op
+PASS
+variant=final run=1
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA74NativeQuant/IQ4_NL/0-2         	      60	   3077836 ns/op	  21.29 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/IQ4_NL/1-2         	      13	   6313098 ns/op	  10.38 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/IQ4_XS/0-2         	      57	   1646543 ns/op	  39.80 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/IQ4_XS/1-2         	      25	   3921526 ns/op	  16.71 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/IQ3_S/0-2          	      12	   8022559 ns/op	   8.17 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/IQ3_S/1-2          	       3	  31601334 ns/op	   2.07 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/Q4_K/0-2           	      18	   5825274 ns/op	  11.25 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/Q4_K/1-2           	       4	  23252221 ns/op	   2.82 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/Q8_0/0-2           	    1116	     82783 ns/op	 791.66 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74ColdIQ3-2                      	       9	   9654900 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA74IMatrix/model-2                	      36	   2511324 ns/op	1257.93 MB/s	 3176800 B/op	     773 allocs/op
+BenchmarkMA74IMatrix/unity-2                	      60	   1588281 ns/op	1988.98 MB/s	 3176800 B/op	     773 allocs/op
+BenchmarkMA74IMatrix/duplicate-2            	      20	   4721119 ns/op	 624.67 MB/s	 2626956 B/op	  131077 allocs/op
+BenchmarkMA74IMatrix/distinct-2             	     120	    785536 ns/op	 499.16 MB/s	 1120285 B/op	   16423 allocs/op
+BenchmarkMA74IQ4Index-2                     	     175	    537354 ns/op	       0 B/op	       0 allocs/op
+PASS
+variant=stock run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA74NativeQuant/IQ4_NL/0-2         	      18	   5043833 ns/op	  12.99 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/IQ4_NL/1-2         	      14	   6500880 ns/op	  10.08 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/IQ4_XS/0-2         	      16	   5380981 ns/op	  12.18 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/IQ4_XS/1-2         	      13	   6576880 ns/op	   9.96 MB/s	       1 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/IQ3_S/0-2          	       9	   9816573 ns/op	   6.68 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/IQ3_S/1-2          	       3	  30651338 ns/op	   2.14 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/Q4_K/0-2           	      18	   5574246 ns/op	  11.76 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/Q4_K/1-2           	       6	  14269571 ns/op	   4.59 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/Q8_0/0-2           	    1826	     52881 ns/op	1239.32 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74ColdIQ3-2                      	       1	 148950487 ns/op	15121408 B/op	   10772 allocs/op
+BenchmarkMA74IMatrix/model-2                	      34	   2678719 ns/op	1179.32 MB/s	 3176800 B/op	     773 allocs/op
+BenchmarkMA74IMatrix/unity-2                	      44	   2281531 ns/op	1384.62 MB/s	 3176810 B/op	     773 allocs/op
+BenchmarkMA74IMatrix/duplicate-2            	      16	   5530844 ns/op	 533.21 MB/s	 8918200 B/op	  131331 allocs/op
+BenchmarkMA74IMatrix/distinct-2             	     129	    733232 ns/op	 534.77 MB/s	 1114808 B/op	   16419 allocs/op
+BenchmarkMA74IQ4Index-2                     	      40	   2328724 ns/op	       0 B/op	       0 allocs/op
+PASS
+variant=final run=2
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA74NativeQuant/IQ4_NL/0-2         	      43	   1936553 ns/op	  33.84 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/IQ4_NL/1-2         	      24	   3845420 ns/op	  17.04 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/IQ4_XS/0-2         	      63	   1552526 ns/op	  42.21 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/IQ4_XS/1-2         	      25	   3797513 ns/op	  17.26 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/IQ3_S/0-2          	      10	   8285247 ns/op	   7.91 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/IQ3_S/1-2          	       3	  31570201 ns/op	   2.08 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/Q4_K/0-2           	      18	   5063927 ns/op	  12.94 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/Q4_K/1-2           	       6	  15217286 ns/op	   4.31 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/Q8_0/0-2           	    1783	     53175 ns/op	1232.47 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74ColdIQ3-2                      	       8	  11182679 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA74IMatrix/model-2                	      51	   2428954 ns/op	1300.59 MB/s	 3176808 B/op	     773 allocs/op
+BenchmarkMA74IMatrix/unity-2                	      57	   1627938 ns/op	1940.53 MB/s	 3176803 B/op	     773 allocs/op
+BenchmarkMA74IMatrix/duplicate-2            	      25	   3562418 ns/op	 827.84 MB/s	 2626912 B/op	  131077 allocs/op
+BenchmarkMA74IMatrix/distinct-2             	     121	    796307 ns/op	 492.41 MB/s	 1120272 B/op	   16423 allocs/op
+BenchmarkMA74IQ4Index-2                     	     160	    555458 ns/op	       0 B/op	       0 allocs/op
+PASS
+variant=stock run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA74NativeQuant/IQ4_NL/0-2         	      15	   6617306 ns/op	   9.90 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/IQ4_NL/1-2         	      13	   6698037 ns/op	   9.78 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/IQ4_XS/0-2         	      18	   6461808 ns/op	  10.14 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/IQ4_XS/1-2         	      13	   6806287 ns/op	   9.63 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/IQ3_S/0-2          	       7	  12128778 ns/op	   5.40 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/IQ3_S/1-2          	       3	  30699738 ns/op	   2.13 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/Q4_K/0-2           	      19	   4792596 ns/op	  13.67 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/Q4_K/1-2           	       6	  14280159 ns/op	   4.59 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/Q8_0/0-2           	    1712	     52611 ns/op	1245.66 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74ColdIQ3-2                      	       1	 150168654 ns/op	15121408 B/op	   10772 allocs/op
+BenchmarkMA74IMatrix/model-2                	      33	   2648792 ns/op	1192.64 MB/s	 3176800 B/op	     773 allocs/op
+BenchmarkMA74IMatrix/unity-2                	      24	   3502400 ns/op	 901.97 MB/s	 3176814 B/op	     773 allocs/op
+BenchmarkMA74IMatrix/duplicate-2            	      21	   4232556 ns/op	 696.77 MB/s	 8918205 B/op	  131331 allocs/op
+BenchmarkMA74IMatrix/distinct-2             	     138	    707143 ns/op	 554.50 MB/s	 1114808 B/op	   16419 allocs/op
+BenchmarkMA74IQ4Index-2                     	      38	   2410141 ns/op	       0 B/op	       0 allocs/op
+PASS
+variant=final run=3
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA74NativeQuant/IQ4_NL/0-2         	      62	   1518160 ns/op	  43.17 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/IQ4_NL/1-2         	      25	   3732279 ns/op	  17.56 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/IQ4_XS/0-2         	      60	   1544511 ns/op	  42.43 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/IQ4_XS/1-2         	      25	   3836037 ns/op	  17.08 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/IQ3_S/0-2          	      10	   8053177 ns/op	   8.14 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/IQ3_S/1-2          	       3	  31138573 ns/op	   2.10 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/Q4_K/0-2           	      19	   4897430 ns/op	  13.38 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/Q4_K/1-2           	       6	  14284746 ns/op	   4.59 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/Q8_0/0-2           	    1732	     52466 ns/op	1249.12 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74ColdIQ3-2                      	       9	   9170851 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA74IMatrix/model-2                	      42	   2962216 ns/op	1066.45 MB/s	 3176802 B/op	     773 allocs/op
+BenchmarkMA74IMatrix/unity-2                	      69	   1211056 ns/op	2608.52 MB/s	 3176809 B/op	     773 allocs/op
+BenchmarkMA74IMatrix/duplicate-2            	      30	   3999179 ns/op	 737.43 MB/s	 2626934 B/op	  131077 allocs/op
+BenchmarkMA74IMatrix/distinct-2             	     104	    865700 ns/op	 452.94 MB/s	 1120276 B/op	   16423 allocs/op
+BenchmarkMA74IQ4Index-2                     	     127	    724621 ns/op	       0 B/op	       0 allocs/op
+PASS

@@ -1,0 +1,17 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -106976,11 +106976,9 @@
+ 		if m == 0 {
+ 			return math.Float32frombits(s)
+ 		}
+-		e = 1
+-		for m&1024 == 0 {
+-			m <<= 1
+-			e--
+-		}
++		shift := uint32(bits.LeadingZeros32(m) - 21)
++		e = 1 - shift
++		m <<= shift
+ 		return math.Float32frombits(s | (e+112)<<23 | (m&1023)<<13)
+ 	case e == 31:
+ 		return math.Float32frombits(s | 0x7f800000 | m<<13)

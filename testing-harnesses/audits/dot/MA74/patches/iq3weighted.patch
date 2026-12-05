@@ -1,0 +1,39 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -106503,7 +106503,7 @@
+ 	t := ncQcore_iq3Init()
+ 	L := &st.L
+ 	var scales [8]float32
+-	var weight, xval, waux [32]float32
++	var weight, xval, waux, wx [32]float32
+ 	var Laux [32]int8
+ 	var onGrid, onGridAux [8]bool
+ 	var blockSigns [4]uint8
+@@ -106554,6 +106554,9 @@
+ 				scales[ib] = 0
+ 				continue // the C code skips the qs/signs advance here as well
+ 			}
++			for i := 0; i < bsz; i++ {
++				wx[i] = ncQcore_mul(weight[i], xval[i])
++			}
+ 			var best float32
+ 			scale := max / (2*kMaxQ - 1)
+ 			for k := 0; k < bs4; k++ {
+@@ -106580,7 +106583,7 @@
+ 				for i := 0; i < bsz; i++ {
+ 					w := weight[i]
+ 					q := float32(2*int32(Laux[i]) + 1)
+-					sumqx = ncQcore_madd(fx&ncQcore_fx3Qx != 0, ncQcore_mul(w, xval[i]), q, sumqx)
++					sumqx = ncQcore_madd(fx&ncQcore_fx3Qx != 0, wx[i], q, sumqx)
+ 					sumq2 = ncQcore_madd(fx&ncQcore_fx3Q2 != 0, ncQcore_mul(w, q), q, sumq2)
+ 				}
+ 				if sumq2 > 0 && ncQcore_mul(sumqx, sumqx) > ncQcore_mul(best, sumq2) {
+@@ -106619,7 +106622,7 @@
+ 				for i := 0; i < bsz; i++ {
+ 					w := weight[i]
+ 					q := float32(2*int32(L[i]) + 1)
+-					sumqx = ncQcore_madd(fx&ncQcore_fx3Qx != 0, ncQcore_mul(w, xval[i]), q, sumqx)
++					sumqx = ncQcore_madd(fx&ncQcore_fx3Qx != 0, wx[i], q, sumqx)
+ 					sumq2 = ncQcore_madd(fx&ncQcore_fx3Q2 != 0, ncQcore_mul(w, q), q, sumq2)
+ 				}
+ 				if sumq2 > 0 {

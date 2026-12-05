@@ -1,0 +1,49 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -105142,10 +105142,12 @@
+ 		return int(v), true
+ 	}
+ 	n, ok := i32()
+-	if !ok || n < 1 || n > ncQcore_maxIMEntries {
++	if !ok || n < 1 || n > ncQcore_maxIMEntries || n > (len(b)-p)/16 {
+ 		return nil, ncQcoreErrIMatrix
+ 	}
+-	im := &ncQcoreIMatrix{W: make(map[string][]float32, n)}
++	// Each entry needs at least its three fields and one weight.
++	// A conservative initial map also avoids reserving for duplicate names.
++	im := &ncQcoreIMatrix{W: make(map[string][]float32, min(n, 4096))}
+ 	for i := 0; i < n; i++ {
+ 		l, ok := i32()
+ 		if !ok || l < 0 || l > ncQcore_maxIMName || len(b)-p < l {
+@@ -105159,15 +105161,24 @@
+ 			return nil, ncQcoreErrIMatrix
+ 		}
+ 		w := make([]float32, nval)
+-		for j := range w {
+-			v := math.Float32frombits(binary.LittleEndian.Uint32(b[p+4*j:]))
+-			if ncall > 0 {
+-				v /= float32(ncall)
++		src := b[p : p+4*nval]
++		if ncall > 1 {
++			calls := float32(ncall)
++			for j := range w {
++				u := binary.LittleEndian.Uint32(src[4*j:])
++				if u&0x7f800000 == 0x7f800000 {
++					return nil, ncQcoreErrIMatrix
++				}
++				w[j] = math.Float32frombits(u) / calls
+ 			}
+-			if v != v || v > math.MaxFloat32 || v < -math.MaxFloat32 {
+-				return nil, ncQcoreErrIMatrix
++		} else {
++			for j := range w {
++				u := binary.LittleEndian.Uint32(src[4*j:])
++				if u&0x7f800000 == 0x7f800000 {
++					return nil, ncQcoreErrIMatrix
++				}
++				w[j] = math.Float32frombits(u)
+ 			}
+-			w[j] = v
+ 		}
+ 		p += 4 * nval
+ 		im.W[name] = w

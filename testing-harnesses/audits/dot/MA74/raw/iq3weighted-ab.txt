@@ -1,0 +1,42 @@
+variant=stock run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA74NativeQuant/IQ3_S/0-2         	      10	  12949056 ns/op	   5.06 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/IQ3_S/1-2         	       2	  49376936 ns/op	   1.33 MB/s	       0 B/op	       0 allocs/op
+PASS
+variant=iq3weighted run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA74NativeQuant/IQ3_S/0-2         	       7	  13209875 ns/op	   4.96 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/IQ3_S/1-2         	       3	  44099115 ns/op	   1.49 MB/s	       0 B/op	       0 allocs/op
+PASS
+variant=stock run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA74NativeQuant/IQ3_S/0-2         	      10	  12558080 ns/op	   5.22 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/IQ3_S/1-2         	       3	  42578896 ns/op	   1.54 MB/s	    1858 B/op	       2 allocs/op
+PASS
+variant=iq3weighted run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA74NativeQuant/IQ3_S/0-2         	       7	  13573958 ns/op	   4.83 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/IQ3_S/1-2         	       3	  34478734 ns/op	   1.90 MB/s	       0 B/op	       0 allocs/op
+PASS
+variant=stock run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA74NativeQuant/IQ3_S/0-2         	       8	  12701918 ns/op	   5.16 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA74NativeQuant/IQ3_S/1-2         	       3	  44809058 ns/op	   1.46 MB/s	       0 B/op	       0 allocs/op
+PASS
+variant=iq3weighted run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA74NativeQuant/IQ3_S/0-2         	       7	  13649372 ns/op	   4.80 MB/s	     796 B/op	       1 allocs/op
+BenchmarkMA74NativeQuant/IQ3_S/1-2         	       2	  50175851 ns/op	   1.31 MB/s	       0 B/op	       0 allocs/op
+PASS

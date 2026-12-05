@@ -1,0 +1,17 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -105142,10 +105142,12 @@
+ 		return int(v), true
+ 	}
+ 	n, ok := i32()
+-	if !ok || n < 1 || n > ncQcore_maxIMEntries {
++	if !ok || n < 1 || n > ncQcore_maxIMEntries || n > (len(b)-p)/16 {
+ 		return nil, ncQcoreErrIMatrix
+ 	}
+-	im := &ncQcoreIMatrix{W: make(map[string][]float32, n)}
++	// Each entry needs at least its three fields and one weight.
++	// A conservative initial map also avoids reserving for duplicate names.
++	im := &ncQcoreIMatrix{W: make(map[string][]float32, min(n, 4096))}
+ 	for i := 0; i < n; i++ {
+ 		l, ok := i32()
+ 		if !ok || l < 0 || l > ncQcore_maxIMName || len(b)-p < l {

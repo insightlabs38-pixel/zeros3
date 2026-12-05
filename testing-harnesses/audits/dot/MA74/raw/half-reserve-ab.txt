@@ -1,0 +1,81 @@
+variant=stock run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA74ColdIQ3-2   	       1	 143859459 ns/op	15127336 B/op	   10783 allocs/op
+BenchmarkMA74Half/8-2    	     374	    219861 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA74Half/64-2   	     382	    219874 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA74Half/8192-2 	     379	    223654 ns/op	       0 B/op	       0 allocs/op
+PASS
+variant=half run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA74ColdIQ3-2   	       1	 139481837 ns/op	15121424 B/op	   10773 allocs/op
+BenchmarkMA74Half/8-2    	     382	    218851 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA74Half/64-2   	     374	    219159 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA74Half/8192-2 	     385	    230833 ns/op	       0 B/op	       0 allocs/op
+PASS
+variant=table-presize run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA74ColdIQ3-2   	       7	  11316732 ns/op	   65538 B/op	       1 allocs/op
+BenchmarkMA74Half/8-2    	     338	    247617 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA74Half/64-2   	     322	    260403 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA74Half/8192-2 	     288	    258009 ns/op	       0 B/op	       0 allocs/op
+PASS
+variant=stock run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA74ColdIQ3-2   	       1	 430615720 ns/op	15127224 B/op	   10782 allocs/op
+BenchmarkMA74Half/8-2    	     372	    220748 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA74Half/64-2   	     369	    229293 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA74Half/8192-2 	     358	    240245 ns/op	       0 B/op	       0 allocs/op
+PASS
+variant=half run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA74ColdIQ3-2   	       1	 145900998 ns/op	15121664 B/op	   10776 allocs/op
+BenchmarkMA74Half/8-2    	     352	    244012 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA74Half/64-2   	     351	    243458 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA74Half/8192-2 	     322	    254619 ns/op	       0 B/op	       0 allocs/op
+PASS
+variant=table-presize run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA74ColdIQ3-2   	       7	  11668666 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA74Half/8-2    	     379	    223157 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA74Half/64-2   	     374	    225212 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA74Half/8192-2 	     368	    224181 ns/op	       0 B/op	       0 allocs/op
+PASS
+variant=stock run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA74ColdIQ3-2   	       1	 143099052 ns/op	15121424 B/op	   10773 allocs/op
+BenchmarkMA74Half/8-2    	     370	    232467 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA74Half/64-2   	     368	    225274 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA74Half/8192-2 	     379	    219795 ns/op	       0 B/op	       0 allocs/op
+PASS
+variant=half run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA74ColdIQ3-2   	       1	 144956464 ns/op	15121536 B/op	   10774 allocs/op
+BenchmarkMA74Half/8-2    	     363	    229556 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA74Half/64-2   	     373	    226662 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA74Half/8192-2 	     366	    225572 ns/op	       0 B/op	       0 allocs/op
+PASS
+variant=table-presize run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA74ColdIQ3-2   	       8	   9596447 ns/op	   65538 B/op	       1 allocs/op
+BenchmarkMA74Half/8-2    	     350	    258119 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA74Half/64-2   	     320	    268645 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA74Half/8192-2 	     333	    345476 ns/op	       0 B/op	       0 allocs/op
+PASS

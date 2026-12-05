@@ -1,0 +1,62 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -105142,11 +105142,25 @@
+ 		return int(v), true
+ 	}
+ 	n, ok := i32()
+-	if !ok || n < 1 || n > ncQcore_maxIMEntries {
++	if !ok || n < 1 || n > ncQcore_maxIMEntries || n > (len(b)-p)/16 {
+ 		return nil, ncQcoreErrIMatrix
+ 	}
+-	im := &ncQcoreIMatrix{W: make(map[string][]float32, n)}
++	hint := n
++	if n > 4096 {
++		hint = 64
++	}
++	im := &ncQcoreIMatrix{W: make(map[string][]float32, hint)}
+ 	for i := 0; i < n; i++ {
++		// Reserve large maps only once the observed names are mostly
++		// distinct. Do not re-parse weights or reorder duplicate names.
++		if hint < n && i >= 64 && i&(i-1) == 0 && 4*len(im.W) >= 3*i {
++			hint = n
++			l2 := make(map[string][]float32, n)
++			for k, v := range im.W {
++				l2[k] = v
++			}
++			im.W = l2
++		}
+ 		l, ok := i32()
+ 		if !ok || l < 0 || l > ncQcore_maxIMName || len(b)-p < l {
+ 			return nil, ncQcoreErrIMatrix
+@@ -105159,15 +105173,24 @@
+ 			return nil, ncQcoreErrIMatrix
+ 		}
+ 		w := make([]float32, nval)
+-		for j := range w {
+-			v := math.Float32frombits(binary.LittleEndian.Uint32(b[p+4*j:]))
+-			if ncall > 0 {
+-				v /= float32(ncall)
++		src := b[p : p+4*nval]
++		if ncall > 1 {
++			calls := float32(ncall)
++			for j := range w {
++				u := binary.LittleEndian.Uint32(src[4*j:])
++				if u&0x7f800000 == 0x7f800000 {
++					return nil, ncQcoreErrIMatrix
++				}
++				w[j] = math.Float32frombits(u) / calls
+ 			}
+-			if v != v || v > math.MaxFloat32 || v < -math.MaxFloat32 {
+-				return nil, ncQcoreErrIMatrix
++		} else {
++			for j := range w {
++				u := binary.LittleEndian.Uint32(src[4*j:])
++				if u&0x7f800000 == 0x7f800000 {
++					return nil, ncQcoreErrIMatrix
++				}
++				w[j] = math.Float32frombits(u)
+ 			}
+-			w[j] = v
+ 		}
+ 		p += 4 * nval
+ 		im.W[name] = w

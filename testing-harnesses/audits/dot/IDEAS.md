@@ -448,3 +448,6 @@ A 35.66 MB repetitive real-file input consumed 160.24 MB beyond the index to enc
 
 ### LR45-IDEA-01: Admit manifest-certified base-page aliasing only where the duplicate map justifies it
 Cross-chunk identity cut the native repeated base from about 160 MB to 37 MB of logical reads without changing the record; authentic release and code inputs got none. Establish proven CDC provenance, coverage and bounded preparation before integration, and measure physical pack work separately.
+
+### MA74-IDEA-01: Profile exact producer-arithmetic costs by real quantizer use
+Cold neighbor setup and IQ4 lookup had clear wins; binary16 subnormal normalization and K-row product retention did not on the tested mixes. Measure strict vs contracted model reconstruction, duplicated edge tensors and same-model expected bytes before specializing numeric routines further.

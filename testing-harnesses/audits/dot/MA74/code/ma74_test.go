@@ -288,3 +288,36 @@ func BenchmarkMA74Half(b *testing.B) {
 		})
 	}
 }
+
+func TestMA74IQ3FreshConcurrency(t *testing.T) {
+	x := make([]float32, 3*256)
+	q := make([]float32, 256)
+	for i := range x {
+		x[i] = float32(math.Sin(float64(i))) * .051
+	}
+	for i := range q {
+		q[i] = 1 + float32(i%5)*.125
+	}
+	const N = 16
+	start := make(chan struct{})
+	var wg sync.WaitGroup
+	var out [N][32]byte
+	var errors [N]error
+	for k := range N {
+		wg.Add(1)
+		go func(k int) {
+			defer wg.Done()
+			y := make([]byte, 3*110)
+			<-start
+			errors[k] = ncQcoreQuantize(y, ncQcoreIQ3_S, x, 256, q, ncQcoreGCCFMA)
+			out[k] = sha256.Sum256(y)
+		}(k)
+	}
+	close(start)
+	wg.Wait()
+	for i := range out {
+		if errors[i] != nil || out[i] != out[0] {
+			t.Fatalf("cold share differs in caller %d: %v", i, errors[i])
+		}
+	}
+}
