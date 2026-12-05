@@ -1,0 +1,6 @@
+=== RUN   TestLR40Capture
+    lr40_native_test.go:70: LR40PHASE family=df32 phase=cold entries=177 bytes=1073152 written=177 written_bytes=447877 skipped=0 plan=1be78e5c2c88e929e79fea9c4e7efb0a2935b903df8f5a0a1a667298a305b1c8
+    lr40_native_test.go:70: LR40PHASE family=df32 phase=warm entries=177 bytes=1073152 written=0 written_bytes=0 skipped=0 plan=1be78e5c2c88e929e79fea9c4e7efb0a2935b903df8f5a0a1a667298a305b1c8
+    lr40_native_test.go:70: LR40PHASE family=df32 phase=bounded entries=182 bytes=1093632 written=6 written_bytes=3040 skipped=0 plan=b584e0036765d2eae14bd0683b98a884dfc6e95647882cec52ba46251e4ae5a4
+--- PASS: TestLR40Capture (0.80s)
+PASS
