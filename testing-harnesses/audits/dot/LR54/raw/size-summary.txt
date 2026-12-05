@@ -1,0 +1,46 @@
+P-part-0.f32 bss-zstd=692056 decimal-for=876300 decimal-routes=792832 adaptive-sampled=710774 best= xor-bss-zstd
+P-part-1.f32 bss-zstd=704997 decimal-for=877550 decimal-routes=803178 adaptive-sampled=721875 best= xor-bss-zstd
+TC-part-0.f32 bss-zstd=651028 decimal-for=795296 decimal-routes=760089 adaptive-sampled=696661 best= xor-bss-zstd
+TC-part-1.f32 bss-zstd=679987 decimal-for=785982 decimal-routes=776246 adaptive-sampled=725615 best= xor-bss-zstd
+U-part-0.f32 bss-zstd=806238 decimal-for=1004150 decimal-routes=923216 adaptive-sampled=810344 best= xor-bss-zstd
+U-part-1.f32 bss-zstd=809081 decimal-for=996776 decimal-routes=928636 adaptive-sampled=814514 best= xor-bss-zstd
+cloud-part-0.f32 bss-zstd=2072 decimal-for=1624 decimal-routes=2648 adaptive-sampled=1496 best= rle-xor-deflate
+cloud-part-1.f32 bss-zstd=5249 decimal-for=3952 decimal-routes=5687 adaptive-sampled=4289 best= adaptive-oracle
+green25-fare_amount.f64 bss-zstd=106057 decimal-for=71961 decimal-routes=67148 adaptive-sampled=71660 best= adaptive-oracle
+green25-tip_amount.f64 bss-zstd=197203 decimal-for=77209 decimal-routes=66547 adaptive-sampled=72323 best= adaptive-oracle
+green25-tolls_amount.f64 bss-zstd=21584 decimal-for=21248 decimal-routes=4607 adaptive-sampled=4607 best= decimal-routes
+green25-total_amount.f64 bss-zstd=227382 decimal-for=91083 decimal-routes=95015 adaptive-sampled=91083 best= adaptive-oracle
+green25-trip_distance.f64 bss-zstd=252550 decimal-for=79402 decimal-routes=80925 adaptive-sampled=79402 best= adaptive-oracle
+noaa-PRCP.f64 bss-zstd=61885 decimal-for=61584 decimal-routes=41706 adaptive-sampled=41706 best= decimal-routes
+noaa-TMAX.f64 bss-zstd=97602 decimal-for=52730 decimal-routes=47889 adaptive-sampled=52532 best= decimal-routes
+noaa-TMIN.f64 bss-zstd=90672 decimal-for=52474 decimal-routes=43387 adaptive-sampled=45385 best= decimal-routes
+yellow24-fare_amount.f64 bss-zstd=278104 decimal-for=200502 decimal-routes=181242 adaptive-sampled=200502 best= adaptive-oracle
+yellow24-tip_amount.f64 bss-zstd=566753 decimal-for=208984 decimal-routes=195638 adaptive-sampled=208581 best= adaptive-oracle
+yellow24-tolls_amount.f64 bss-zstd=113216 decimal-for=115632 decimal-routes=22277 adaptive-sampled=22341 best= decimal-routes
+yellow24-total_amount.f64 bss-zstd=626821 decimal-for=256088 decimal-routes=261246 adaptive-sampled=256088 best= adaptive-oracle
+yellow24-trip_distance.f64 bss-zstd=678678 decimal-for=206168 decimal-routes=220457 adaptive-sampled=206168 best= adaptive-oracle
+family	block	files	raw	zstdBest	decimalFOR	routes	sampled	oracleGo	allBest
+P	4096	2	2103856	1421268	1760804	1638275	1467299	1458907	1421268
+P	16384	2	2098864	1365278	1753850	1596010	1432649	1422993	1365278
+P	65536	2	2097616	1350624	1767630	1589013	1448237	1412932	1350624
+TC	4096	2	2103856	1363904	1583326	1576917	1444481	1399137	1363904
+TC	16384	2	2098864	1308002	1581278	1536335	1422276	1363795	1308002
+TC	65536	2	2097616	1295265	1599358	1528123	1437411	1354984	1295265
+U	4096	2	2103856	1629927	2004996	1895838	1645310	1642580	1629927
+U	16384	2	2098864	1577107	2000926	1851852	1624858	1622618	1577107
+U	65536	2	2097616	1565390	2011184	1848616	1626515	1621127	1565390
+cloud	4096	2	2103856	18561	15176	19746	14716	14226	14226
+cloud	16384	2	2098864	6302	5576	8335	5785	5350	5350
+cloud	65536	2	2097616	3223	3176	5064	3527	3138	3079
+green25	4096	5	1939335	506369	325087	340009	311216	309249	309249
+green25	16384	5	1934720	431725	340903	314242	319075	304047	304047
+green25	65536	5	1933550	391449	377714	307165	336715	303129	303129
+noaa	4096	3	1099326	236395	167695	147543	149321	147247	147247
+noaa	16384	3	1096713	207456	166788	132982	139623	132982	132982
+noaa	65536	3	1096050	195242	173193	128409	142195	128409	128409
+weights	4096	12	358808	322864	430056	386681	358808	357337	322864
+weights	16384	12	357950	317525	435350	378712	357950	355709	317525
+weights	65536	12	357833	316719	435637	378598	357833	357833	316719
+yellow24	4096	5	5259640	1393422	955618	954998	882436	878615	878615
+yellow24	16384	5	5247160	1178020	987374	880860	893680	859851	859851
+yellow24	65536	5	5244040	1075158	1055028	861394	923257	857212	857212

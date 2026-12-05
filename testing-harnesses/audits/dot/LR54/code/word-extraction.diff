@@ -1,0 +1,37 @@
+--- prior-byte-loop
++++ final-bounded-word
+@@ -208,18 +208,26 @@
+ 		}
+ 	}
+ }
++
++// Fields up to 54 bits span no more than eight bytes, even off byte boundaries.
+ func unpack(p []byte, k, i int) uint64 {
+-	var d uint64
++	if k == 0 {
++		return 0
++	}
+ 	at := k * i
+-	for j := 0; j < k; {
+-		q := at % 8
+-		h := min(k-j, 8-q)
+-		d |= uint64((p[at/8]>>q)&byte((1<<h)-1)) << j
+-		at += h
+-		j += h
++	off, shift := at/8, at%8
++	tail := p[off:]
++	var d uint64
++	if len(tail) >= 8 {
++		d = le.Uint64(tail)
++	} else {
++		for j, v := range tail {
++			d |= uint64(v) << uint(8*j)
++		}
+ 	}
+-	return d
++	return (d >> shift) & (uint64(1)<<k - 1)
+ }
++
+ func measure(t table, n, w int) int { return (t.k*n+7)/8 + (w+2)*len(t.ex) }
+ func pick(xs []uint64, w int) table {
+ 	var best table

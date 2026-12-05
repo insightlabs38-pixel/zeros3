@@ -1,0 +1,7 @@
+test	result	note
+vet	PASS	Go named files; exact format research only
+standalone build	PASS	sha256 abdbafcb7ebaba63e683b69eb7b222df2c9800eb0eb703e39a69c77f1eb80a5f
+race	PASS	32.995s; exactness and initial native corpus reopen
+fuzz	PASS	15204 executions in 20 s requested, plateaued after 3 s; no crashes
+real ReaderAt reopen	PASS	9 data slices, 135 files, 26595 byte-exact ranges
+root engine suite	NOT RUN	no engine edits
