@@ -1,0 +1,27 @@
+=== RUN   TestLR34Ownership
+    ownership_test.go:118: LR34OWN cases=178 projectedCells=1225846 digest=f6452068a7664245702398389b34abc972fb9343e04fa52f8b0400a55ca36369
+--- PASS: TestLR34Ownership (2.04s)
+=== RUN   TestLR34ProjectionGuard
+=== RUN   TestLR34ProjectionGuard/empty
+    project_test.go:80: LR34GUARD name=empty allowed=true size=0 loads=0
+=== RUN   TestLR34ProjectionGuard/healthy
+    project_test.go:80: LR34GUARD name=healthy allowed=true size=37 loads=2
+=== RUN   TestLR34ProjectionGuard/load-limit
+    project_test.go:80: LR34GUARD name=load-limit allowed=false size=0 loads=64
+=== RUN   TestLR34ProjectionGuard/size-limit
+    project_test.go:80: LR34GUARD name=size-limit allowed=false size=0 loads=1
+=== RUN   TestLR34ProjectionGuard/missing
+    project_test.go:80: LR34GUARD name=missing allowed=false size=0 loads=1
+=== RUN   TestLR34ProjectionGuard/read-failed
+    project_test.go:80: LR34GUARD name=read-failed allowed=false size=0 loads=1
+=== RUN   TestLR34ProjectionGuard/canceled
+    project_test.go:80: LR34GUARD name=canceled allowed=false size=0 loads=0
+--- PASS: TestLR34ProjectionGuard (0.01s)
+    --- PASS: TestLR34ProjectionGuard/empty (0.00s)
+    --- PASS: TestLR34ProjectionGuard/healthy (0.00s)
+    --- PASS: TestLR34ProjectionGuard/load-limit (0.00s)
+    --- PASS: TestLR34ProjectionGuard/size-limit (0.01s)
+    --- PASS: TestLR34ProjectionGuard/missing (0.00s)
+    --- PASS: TestLR34ProjectionGuard/read-failed (0.00s)
+    --- PASS: TestLR34ProjectionGuard/canceled (0.00s)
+PASS
