@@ -1,0 +1,58 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -83978,7 +83978,8 @@
+ }
+ 
+ func (m *authMigrator) candidates(i int, sk []uint64, windowed bool) []int {
+-	score := map[int]int{}
++	history := m.byKey[m.order[i].bucket+"\x00"+m.order[i].key]
++	score := make(map[int]int, len(history))
+ 	for _, f := range sk {
+ 		for _, j := range m.index[f] {
+ 			score[j]++
+@@ -83999,10 +84000,44 @@
+ 		}
+ 	}
+ 	// Same-key neighbours are always worth a trial: version histories are the common case.
+-	for _, j := range m.byKey[m.order[i].bucket+"\x00"+m.order[i].key] {
++	for _, j := range history {
+ 		score[j] += 1
+ 	}
+ 	type cs struct{ j, n int }
++	if k := m.pol.Candidates; k > 0 && k <= 8 {
++		var best [8]cs
++		nBest := 0
++		for j, n := range score {
++			if !m.canUseDeltaBase(j, windowed) {
++				continue
++			}
++			if nBest == k {
++				z := best[nBest-1]
++				if n < z.n || n == z.n && j <= z.j {
++					continue
++				}
++			}
++			pos := min(nBest, k-1)
++			for pos > 0 {
++				z := best[pos-1]
++				if n < z.n || n == z.n && j <= z.j {
++					break
++				}
++				pos--
++			}
++			nBest = min(nBest+1, k)
++			copy(best[pos+1:nBest], best[pos:nBest-1])
++			best[pos] = cs{j, n}
++		}
++		if nBest == 0 {
++			return nil
++		}
++		out := make([]int, nBest)
++		for i := range out {
++			out[i] = best[i].j
++		}
++		return out
++	}
+ 	var all []cs
+ 	for j, n := range score {
+ 		if !m.canUseDeltaBase(j, windowed) {

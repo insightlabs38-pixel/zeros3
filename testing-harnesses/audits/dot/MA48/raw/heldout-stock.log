@@ -1,0 +1,10 @@
+=== RUN   TestMA48ThresholdOverBudget
+--- PASS: TestMA48ThresholdOverBudget (0.46s)
+=== RUN   TestMA48NativeDeltaPlans
+    threshold_test.go:85: MA48DELTAPLAN order=oldest k=2 plans=7 deltas=6 wire=3555eca0cb495133fbf08a718bf6f6802597df39e512f7513bddb81747c56deb
+    threshold_test.go:85: MA48DELTAPLAN order=oldest k=8 plans=7 deltas=6 wire=3555eca0cb495133fbf08a718bf6f6802597df39e512f7513bddb81747c56deb
+    threshold_test.go:85: MA48DELTAPLAN order=newest k=2 plans=7 deltas=6 wire=c54dabbbaf6b54d37562cfb22ae7919d06aa38356b59178cbe9780b90c7f1412
+    threshold_test.go:85: MA48DELTAPLAN order=newest k=8 plans=7 deltas=6 wire=30a8ee5ab35099a3b81a0c2949a0c9c032efad74ea6e2a73f213e74569a724d1
+--- PASS: TestMA48NativeDeltaPlans (0.28s)
+PASS
+ok  	zeros3	0.756s

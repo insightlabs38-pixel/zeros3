@@ -1,0 +1,45 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -83809,12 +83809,15 @@
+ 			}
+ 			deltaRatio = deltaCost
+ 		}
+-		if all := m.groupChunkBytes(members); m.pol.RepSkipIfDeltaAtMost > 0 && deltaRatio >= 0 && all > 0 && float64(deltaRatio) <= m.pol.RepSkipIfDeltaAtMost*float64(all) {
+-			if cache != nil {
+-				cache.repAbort[kind] = true
+-				cache.rejected += len(members)
++		if m.pol.RepSkipIfDeltaAtMost > 0 && deltaRatio >= 0 {
++			all := m.groupChunkBytes(members)
++			if all > 0 && float64(deltaRatio) <= m.pol.RepSkipIfDeltaAtMost*float64(all) {
++				if cache != nil {
++					cache.repAbort[kind] = true
++					cache.rejected += len(members)
++				}
++				continue
+ 			}
+-			continue
+ 		}
+ 		bound = int64(float64(bound) * (1 - m.pol.MinSaving))
+ 		seen := map[[32]byte]bool{}
+@@ -83909,9 +83912,11 @@
+ 		if deltaRatio >= 0 && deltaCost < cdc {
+ 			against = "delta plan"
+ 		}
++		builtCDCBytes := cdc
+ 		if !abandoned {
+ 			builtCDCRefs := m.groupCDCRefs(built)
+-			builtBound := int64(float64(m.groupReclaimable(built, builtCDCRefs)) * (1 - m.pol.MinSaving))
++			builtCDCBytes = m.groupReclaimable(built, builtCDCRefs)
++			builtBound := int64(float64(builtCDCBytes) * (1 - m.pol.MinSaving))
+ 			bound = min(bound, builtBound)
+ 			var err error
+ 			union, err = m.priceRepGroup(built, builtCDCRefs)
+@@ -83922,7 +83927,7 @@
+ 		info := &AuthGroup{Kind: repKindName(kind), Members: len(members), AddedBytes: union, Against: against,
+ 			Required: m.pol.MinSaving, Admitted: !abandoned && union <= bound, Abandoned: abandoned}
+ 		if info.CDCBytes = cdc; !abandoned {
+-			info.CDCBytes = m.groupReclaimable(built, m.groupCDCRefs(built))
++			info.CDCBytes = builtCDCBytes
+ 			info.Members = len(built)
+ 		}
+ 		if ref := float64(info.CDCBytes); against == "delta plan" {

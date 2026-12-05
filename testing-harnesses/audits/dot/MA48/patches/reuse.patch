@@ -1,0 +1,24 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -83909,9 +83909,11 @@
+ 		if deltaRatio >= 0 && deltaCost < cdc {
+ 			against = "delta plan"
+ 		}
++		builtCDCBytes := cdc
+ 		if !abandoned {
+ 			builtCDCRefs := m.groupCDCRefs(built)
+-			builtBound := int64(float64(m.groupReclaimable(built, builtCDCRefs)) * (1 - m.pol.MinSaving))
++			builtCDCBytes = m.groupReclaimable(built, builtCDCRefs)
++			builtBound := int64(float64(builtCDCBytes) * (1 - m.pol.MinSaving))
+ 			bound = min(bound, builtBound)
+ 			var err error
+ 			union, err = m.priceRepGroup(built, builtCDCRefs)
+@@ -83922,7 +83924,7 @@
+ 		info := &AuthGroup{Kind: repKindName(kind), Members: len(members), AddedBytes: union, Against: against,
+ 			Required: m.pol.MinSaving, Admitted: !abandoned && union <= bound, Abandoned: abandoned}
+ 		if info.CDCBytes = cdc; !abandoned {
+-			info.CDCBytes = m.groupReclaimable(built, m.groupCDCRefs(built))
++			info.CDCBytes = builtCDCBytes
+ 			info.Members = len(built)
+ 		}
+ 		if ref := float64(info.CDCBytes); against == "delta plan" {

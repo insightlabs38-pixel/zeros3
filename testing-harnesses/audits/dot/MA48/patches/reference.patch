@@ -1,0 +1,112 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -83697,8 +83697,9 @@
+ 
+ func (m *authMigrator) groupCDCRefs(idxs []int) map[[32]byte]int {
+ 	inG := map[[32]byte]int{}
++	seen := map[[32]byte]bool{}
+ 	for _, i := range idxs {
+-		seen := map[[32]byte]bool{}
++		clear(seen)
+ 		for _, c := range m.order[i].man.Chunks {
+ 			if sum, err := decodeHexSHA256(c.SHA256); err == nil && !seen[sum] {
+ 				seen[sum] = true
+@@ -83809,12 +83810,15 @@
+ 			}
+ 			deltaRatio = deltaCost
+ 		}
+-		if all := m.groupChunkBytes(members); m.pol.RepSkipIfDeltaAtMost > 0 && deltaRatio >= 0 && all > 0 && float64(deltaRatio) <= m.pol.RepSkipIfDeltaAtMost*float64(all) {
+-			if cache != nil {
+-				cache.repAbort[kind] = true
+-				cache.rejected += len(members)
++		if m.pol.RepSkipIfDeltaAtMost > 0 && deltaRatio >= 0 {
++			all := m.groupChunkBytes(members)
++			if all > 0 && float64(deltaRatio) <= m.pol.RepSkipIfDeltaAtMost*float64(all) {
++				if cache != nil {
++					cache.repAbort[kind] = true
++					cache.rejected += len(members)
++				}
++				continue
+ 			}
+-			continue
+ 		}
+ 		bound = int64(float64(bound) * (1 - m.pol.MinSaving))
+ 		seen := map[[32]byte]bool{}
+@@ -83909,9 +83913,11 @@
+ 		if deltaRatio >= 0 && deltaCost < cdc {
+ 			against = "delta plan"
+ 		}
++		builtCDCBytes := cdc
+ 		if !abandoned {
+ 			builtCDCRefs := m.groupCDCRefs(built)
+-			builtBound := int64(float64(m.groupReclaimable(built, builtCDCRefs)) * (1 - m.pol.MinSaving))
++			builtCDCBytes = m.groupReclaimable(built, builtCDCRefs)
++			builtBound := int64(float64(builtCDCBytes) * (1 - m.pol.MinSaving))
+ 			bound = min(bound, builtBound)
+ 			var err error
+ 			union, err = m.priceRepGroup(built, builtCDCRefs)
+@@ -83922,7 +83928,7 @@
+ 		info := &AuthGroup{Kind: repKindName(kind), Members: len(members), AddedBytes: union, Against: against,
+ 			Required: m.pol.MinSaving, Admitted: !abandoned && union <= bound, Abandoned: abandoned}
+ 		if info.CDCBytes = cdc; !abandoned {
+-			info.CDCBytes = m.groupReclaimable(built, m.groupCDCRefs(built))
++			info.CDCBytes = builtCDCBytes
+ 			info.Members = len(built)
+ 		}
+ 		if ref := float64(info.CDCBytes); against == "delta plan" {
+@@ -83978,7 +83984,8 @@
+ }
+ 
+ func (m *authMigrator) candidates(i int, sk []uint64, windowed bool) []int {
+-	score := map[int]int{}
++	history := m.byKey[m.order[i].bucket+"\x00"+m.order[i].key]
++	score := make(map[int]int, len(history))
+ 	for _, f := range sk {
+ 		for _, j := range m.index[f] {
+ 			score[j]++
+@@ -83999,10 +84006,44 @@
+ 		}
+ 	}
+ 	// Same-key neighbours are always worth a trial: version histories are the common case.
+-	for _, j := range m.byKey[m.order[i].bucket+"\x00"+m.order[i].key] {
++	for _, j := range history {
+ 		score[j] += 1
+ 	}
+ 	type cs struct{ j, n int }
++	if k := m.pol.Candidates; k > 0 && k <= 8 {
++		var best [8]cs
++		nBest := 0
++		for j, n := range score {
++			if !m.canUseDeltaBase(j, windowed) {
++				continue
++			}
++			if nBest == k {
++				z := best[nBest-1]
++				if n < z.n || n == z.n && j <= z.j {
++					continue
++				}
++			}
++			pos := min(nBest, k-1)
++			for pos > 0 {
++				z := best[pos-1]
++				if n < z.n || n == z.n && j <= z.j {
++					break
++				}
++				pos--
++			}
++			nBest = min(nBest+1, k)
++			copy(best[pos+1:nBest], best[pos:nBest-1])
++			best[pos] = cs{j, n}
++		}
++		if nBest == 0 {
++			return nil
++		}
++		out := make([]int, nBest)
++		for i := range out {
++			out[i] = best[i].j
++		}
++		return out
++	}
+ 	var all []cs
+ 	for j, n := range score {
+ 		if !m.canUseDeltaBase(j, windowed) {

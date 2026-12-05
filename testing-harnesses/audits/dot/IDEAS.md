@@ -214,3 +214,9 @@ Main proof and cold probe contexts remain deliberately independent. Today a sepa
 
 ### MA47-IDEA-02: Price actual oldest-index cache hit shapes before changing indexing
 authIdxCache already deduplicates concurrent index builds by exact immutable content identity and admits only complete builds. Measure depth/reuse profiles before replacing its simple order slice; do not reuse a build under differing index-policy parameters. No cache issue proven here, distinct from MA45's native program second-entry MRU.
+
+### MA48-IDEA-01: Avoid materializing history-only candidates under a proven score bound
+Bounded ranking still builds a score entry for each same-key history revision. If a history is strictly sorted with unique indices and bonus is exactly one, validate membership for already-scored candidates and only visit the largest eligible history-only indices needed at score one. Preserve complete indexed candidates, ties, depth/window filtering, and fallback for disordered/duplicate/unnormalized histories. LR33 tests the premise; no change yet.
+
+### MA48-IDEA-02: Separate speculative group union staging from authoritative validation
+The first-occurrence accounting lane removes decoding work but adds memory to an already exact planning scan. A more compact ref representation may avoid this tradeoff only if concrete per-file quantities and first-price order survive all opt models and real deferred/error paths. Keep validated marshal and read checks. The tested reference uses only lower-risk dedup reuse and nonredundant price calls.

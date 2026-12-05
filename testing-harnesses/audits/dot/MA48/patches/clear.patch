@@ -1,0 +1,13 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -83697,8 +83697,9 @@
+ 
+ func (m *authMigrator) groupCDCRefs(idxs []int) map[[32]byte]int {
+ 	inG := map[[32]byte]int{}
++	seen := map[[32]byte]bool{}
+ 	for _, i := range idxs {
+-		seen := map[[32]byte]bool{}
++		clear(seen)
+ 		for _, c := range m.order[i].man.Chunks {
+ 			if sum, err := decodeHexSHA256(c.SHA256); err == nil && !seen[sum] {
+ 				seen[sum] = true

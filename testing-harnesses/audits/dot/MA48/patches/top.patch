@@ -1,0 +1,43 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -84003,6 +84003,40 @@
+ 		score[j] += 1
+ 	}
+ 	type cs struct{ j, n int }
++	if k := m.pol.Candidates; k > 0 && k <= 8 {
++		var best [8]cs
++		nBest := 0
++		for j, n := range score {
++			if !m.canUseDeltaBase(j, windowed) {
++				continue
++			}
++			if nBest == k {
++				z := best[nBest-1]
++				if n < z.n || n == z.n && j <= z.j {
++					continue
++				}
++			}
++			pos := min(nBest, k-1)
++			for pos > 0 {
++				z := best[pos-1]
++				if n < z.n || n == z.n && j <= z.j {
++					break
++				}
++				pos--
++			}
++			nBest = min(nBest+1, k)
++			copy(best[pos+1:nBest], best[pos:nBest-1])
++			best[pos] = cs{j, n}
++		}
++		if nBest == 0 {
++			return nil
++		}
++		out := make([]int, nBest)
++		for i := range out {
++			out[i] = best[i].j
++		}
++		return out
++	}
+ 	var all []cs
+ 	for j, n := range score {
+ 		if !m.canUseDeltaBase(j, windowed) {

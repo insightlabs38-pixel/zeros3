@@ -1,0 +1,23 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -83809,12 +83809,15 @@
+ 			}
+ 			deltaRatio = deltaCost
+ 		}
+-		if all := m.groupChunkBytes(members); m.pol.RepSkipIfDeltaAtMost > 0 && deltaRatio >= 0 && all > 0 && float64(deltaRatio) <= m.pol.RepSkipIfDeltaAtMost*float64(all) {
+-			if cache != nil {
+-				cache.repAbort[kind] = true
+-				cache.rejected += len(members)
++		if m.pol.RepSkipIfDeltaAtMost > 0 && deltaRatio >= 0 {
++			all := m.groupChunkBytes(members)
++			if all > 0 && float64(deltaRatio) <= m.pol.RepSkipIfDeltaAtMost*float64(all) {
++				if cache != nil {
++					cache.repAbort[kind] = true
++					cache.rejected += len(members)
++				}
++				continue
+ 			}
+-			continue
+ 		}
+ 		bound = int64(float64(bound) * (1 - m.pol.MinSaving))
+ 		seen := map[[32]byte]bool{}

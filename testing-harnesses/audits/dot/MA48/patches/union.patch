@@ -1,0 +1,51 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -83696,17 +83696,36 @@
+ }
+ 
+ func (m *authMigrator) groupCDCRefs(idxs []int) map[[32]byte]int {
++	inG, _ := m.groupCDCPlan(idxs, false)
++	return inG
++}
++
++func (m *authMigrator) groupCDCPlan(idxs []int, keepFirst bool) (map[[32]byte]int, []authPiece) {
+ 	inG := map[[32]byte]int{}
++	var first []authPiece
+ 	for _, i := range idxs {
+ 		seen := map[[32]byte]bool{}
+ 		for _, c := range m.order[i].man.Chunks {
+ 			if sum, err := decodeHexSHA256(c.SHA256); err == nil && !seen[sum] {
+ 				seen[sum] = true
++				if keepFirst && inG[sum] == 0 {
++					first = append(first, authPiece{sum, c.Length})
++				}
+ 				inG[sum]++
+ 			}
+ 		}
+ 	}
+-	return inG
++	return inG, first
++}
++
++func (m *authMigrator) groupReclaimableParts(inG map[[32]byte]int, first []authPiece) int64 {
++	var bytes int64
++	for _, c := range first {
++		if m.refs[c.SHA] == inG[c.SHA] {
++			bytes += m.s.physChunk(c.SHA, c.Len, m.phys, m.pol.PriceCurrentStorage)
++		}
++	}
++	return bytes
+ }
+ 
+ // groupReclaimable counts only chunks that have no owner outside the group.
+@@ -83786,8 +83805,8 @@
+ 		if cache != nil && cache.repAbort[kind] {
+ 			continue
+ 		}
+-		allCDCRefs := m.groupCDCRefs(members)
+-		cdc := m.groupReclaimable(members, allCDCRefs)
++		allCDCRefs, allFirst := m.groupCDCPlan(members, true)
++		cdc := m.groupReclaimableParts(allCDCRefs, allFirst)
+ 		// reference to beat: CDC reclaimable, or the delta plan's cost when known
+ 		bound := cdc
+ 		// The delta plan's cost for this group: each member with a delta pays its
