@@ -1,0 +1,31 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -95858,8 +95858,26 @@
+ 	if g.chunkRefs == nil || nd.obj == nil || len(tf) == 0 {
+ 		return nil
+ 	}
+-	ends := make([]int64, 0, len(nd.obj.man.Chunks))
+-	refs := make([]int32, 0, len(nd.obj.man.Chunks))
++	chunks := nd.obj.man.Chunks
++	if len(chunks) == 1 {
++		sum, _ := decodeHexSHA256(chunks[0].SHA256)
++		ref := g.chunkRefs[sum]
++		size := chunks[0].Length
++		out := make([]int32, len(tf))
++		for i, f := range tf {
++			if int64(f.pos)<<rsPosShift < size {
++				out[i] = ref
++			}
++		}
++		return out
++	}
++	var endsBuf [8]int64
++	var refsBuf [8]int32
++	ends, refs := endsBuf[:0], refsBuf[:0]
++	if len(chunks) > len(endsBuf) {
++		ends = make([]int64, 0, len(chunks))
++		refs = make([]int32, 0, len(chunks))
++	}
+ 	var off int64
+ 	for _, c := range nd.obj.man.Chunks {
+ 		off += c.Length

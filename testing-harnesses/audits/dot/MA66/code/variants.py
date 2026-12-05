@@ -11,6 +11,8 @@ modes={
  "share-fast":("share-fast",),"coverage-share":("coverage","coverage-share"),
  "rank-core":("rank-heap","share-fast","coverage","coverage-share"),
  "inline-copy-roll":("inline-copy","rolling"),
+ "scatter-bounded":("scatter","scatter-bounded"), "scatter-groups-bounded":("scatter","scatter-bounded","compact-split"),
+ "region-core":("inline-copy","rolling","scatter","scatter-bounded","compact-split","rank-heap","share-fast","coverage","coverage-share"),
  
 }
 def ed(a,b):
@@ -124,6 +126,19 @@ func (p rsSplitSort)Less(i,j int)bool{return p.h[i]<p.h[j]||p.h[i]==p.h[j]&&p.id
 func (p rsSplitSort)Swap(i,j int){p.h[i],p.h[j]=p.h[j],p.h[i];p.id[i],p.id[j]=p.id[j],p.id[i]}
 
 type rsPost struct {''')
+ elif v=="scatter-bounded":
+  between("func newRSIndex(","func (x *rsIndex) Bytes(","for k := range len(x.dir) - 1 {\n  l,r:=", "var scratch [512]rsPost\n for k := range len(x.dir) - 1 {\n  l,r:=")
+  between("func newRSIndex(","func (x *rsIndex) Bytes(","sort.Sort(rsSplitSort{h,id})","""disordered:=false
+   for i:=1;i<len(h);i++{
+    if h[i]<h[i-1] {disordered=true;break}
+   }
+   if !disordered{continue}
+   if len(h)<=len(scratch) {
+    q:=scratch[:len(h)]
+    for k,v:=range h {q[k]=rsPost{v,id[k]}}
+    slices.SortFunc(q,func(a,b rsPost)int{return cmp.Or(cmp.Compare(a.h,b.h),cmp.Compare(a.node,b.node))})
+    for k,v:=range q{h[k],id[k]=v.h,v.node}
+   }else{sort.Sort(rsSplitSort{h,id})}""")
  elif v=="pack48":
   between("type rsIndex struct {","func newRSIndex(", "\ths    []uint64\n","\ths    []uint64\n packed []byte\n")
   between("func newRSIndex(","func (x *rsIndex) Bytes(",'''	for k, q := range post {

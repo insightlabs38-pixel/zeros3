@@ -1,0 +1,92 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -95685,12 +95685,14 @@
+ // rsCand is a base, the target fingerprints it holds (a bitset over the target's fingerprints) and the
+ // target bytes they stand for.
+ type rsCand struct {
+-	u     int32
+-	cov   int64
+-	bits  []uint64
+-	w     int64 // bytes one held fingerprint stands for: 2^max(target level, base level)
+-	lvl   uint8
+-	share []int32 // per target fingerprint: contents holding its CDC chunk (nil = 1)
++	u             int32
++	cov           int64
++	bits          []uint64
++	w             int64 // bytes one held fingerprint stands for: 2^max(target level, base level)
++	lvl           uint8
++	uniformWeight int64
++	uniform       bool
++	share         []int32 // per target fingerprint: contents holding its CDC chunk (nil = 1)
+ }
+ 
+ // rank shortlists bases for target v: rare fingerprints score every holder, a common one only its first
+@@ -95752,9 +95754,23 @@
+ 	slices.Sort(short)
+ 	short = slices.Compact(short)
+ 	var out []rsCand
++	divisor := int32(1)
++	uniform := true
++	if len(share) > 0 {
++		divisor = max(1, share[0])
++		for _, d := range share[1:] {
++			if max(1, d) != divisor {
++				uniform = false
++				break
++			}
++		}
++	}
+ 	for _, u := range short {
+ 		l := max(lt, x.lvl[u])
+-		c := rsCand{u: u, bits: make([]uint64, (len(tf)+63)/64), w: int64(1) << l, lvl: l, share: share}
++		c := rsCand{u: u, bits: make([]uint64, (len(tf)+63)/64), w: int64(1) << l, lvl: l, share: share, uniform: uniform}
++		if uniform {
++			c.uniformWeight = c.w / int64(divisor)
++		}
+ 		for i, f := range tf {
+ 			if f.lvl >= l && rsHolds(pl[i], u) {
+ 				c.bits[i/64] |= 1 << (i % 64)
+@@ -95779,6 +95795,16 @@
+ 
+ // marginal is the (share-discounted) target bytes c holds that no fingerprint of covered holds.
+ func (c *rsCand) marginal(covered []uint64) int64 {
++	if c.share == nil || c.uniform {
++		n := 0
++		for i, b := range c.bits {
++			n += bits.OnesCount64(b &^ covered[i])
++		}
++		if c.share == nil {
++			return int64(n) * c.w
++		}
++		return int64(n) * c.uniformWeight
++	}
+ 	var n int64
+ 	for i, b := range c.bits {
+ 		for m := b &^ covered[i]; m != 0; m &= m - 1 {
+@@ -95803,6 +95829,17 @@
+ 
+ // greedy grows a complementary base set from first: each step adds the base holding the most target
+ // bytes not yet held, while that adds at least minGain bytes.
++func rsNear(a, b *rsCand) bool {
++	both, ac, bc := 0, 0, 0
++	for i, v := range a.bits {
++		w := b.bits[i]
++		both += bits.OnesCount64(v & w)
++		ac += bits.OnesCount64(v)
++		bc += bits.OnesCount64(w)
++	}
++	return (ac == 0 || float64(both)/float64(ac) >= 0.98) && (bc == 0 || float64(both)/float64(bc) >= 0.98)
++}
++
+ func rsGreedy(cands []rsCand, first int, maxBases int, minGain int64) []int {
+ 	if first < 0 || first >= len(cands) {
+ 		return nil
+@@ -96160,7 +96197,7 @@
+ 		}
+ 		dup := false
+ 		for _, j := range lead {
+-			if cands[k].overlap(&cands[j]) >= 0.98 && cands[j].overlap(&cands[k]) >= 0.98 {
++			if rsNear(&cands[k], &cands[j]) {
+ 				dup = true
+ 				break
+ 			}

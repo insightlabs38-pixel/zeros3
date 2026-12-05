@@ -1,0 +1,150 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -91361,7 +91361,7 @@
+ 			}
+ 		}
+ 		g.rs = newRSIndex(pol.Region, feats, lvls)
+-		g.disc.Features, g.disc.IndexBytes = int64(len(g.rs.hs)), g.rs.Bytes()
++		g.disc.Features, g.disc.IndexBytes = int64(len(g.rs.nodes)), g.rs.Bytes()
+ 	}
+ 	g.disc.ExtractSeconds = time.Since(tx).Seconds()
+ 	comp := newCompressor(!pol.PriceCurrentStorage)
+@@ -95594,6 +95594,20 @@
+ }
+ 
+ // rsPost is one posting: a fingerprint and a content holding it.
++type rsSplitSort struct {
++	h  []uint64
++	id []int32
++}
++
++func (p rsSplitSort) Len() int { return len(p.h) }
++func (p rsSplitSort) Less(i, j int) bool {
++	return p.h[i] < p.h[j] || p.h[i] == p.h[j] && p.id[i] < p.id[j]
++}
++func (p rsSplitSort) Swap(i, j int) {
++	p.h[i], p.h[j] = p.h[j], p.h[i]
++	p.id[i], p.id[j] = p.id[j], p.id[i]
++}
++
+ type rsPost struct {
+ 	h    uint64
+ 	node int32
+@@ -95606,6 +95620,7 @@
+ type rsIndex struct {
+ 	p     rsParams
+ 	hs    []uint64
++	cuts  []uint32
+ 	nodes []int32
+ 	dir   []uint32
+ 	shift uint8
+@@ -95630,29 +95645,88 @@
+ 	for k := 1; k < len(x.dir); k++ {
+ 		x.dir[k] += x.dir[k-1]
+ 	}
+-	post := make([]rsPost, n)
+ 	next := slices.Clone(x.dir[:len(x.dir)-1])
+ 	for v, fs := range feats {
+ 		for _, f := range fs {
+ 			k := f.h >> x.shift
+-			post[next[k]] = rsPost{f.h, int32(v)}
++			j := next[k]
++			x.hs[j], x.nodes[j] = f.h, int32(v)
+ 			next[k]++
+ 		}
+ 	}
++	var scratch [512]rsPost
+ 	for k := range len(x.dir) - 1 {
+-		if bucket := post[x.dir[k]:x.dir[k+1]]; len(bucket) > 1 {
+-			slices.SortFunc(bucket, func(a, b rsPost) int { return cmp.Or(cmp.Compare(a.h, b.h), cmp.Compare(a.node, b.node)) })
++		l, r := x.dir[k], x.dir[k+1]
++		h, id := x.hs[l:r], x.nodes[l:r]
++		if len(h) <= 24 {
++			// Stable insertion on the hash keeps equal hashes in their scatter order.
++			for i := 1; i < len(h); i++ {
++				q, u := h[i], id[i]
++				j := i
++				for j > 0 && h[j-1] > q {
++					h[j], id[j] = h[j-1], id[j-1]
++					j--
++				}
++				h[j], id[j] = q, u
++			}
++		} else {
++			disordered := false
++			for i := 1; i < len(h); i++ {
++				if h[i] < h[i-1] {
++					disordered = true
++					break
++				}
++			}
++			if !disordered {
++				continue
++			}
++			if len(h) <= len(scratch) {
++				q := scratch[:len(h)]
++				for k, v := range h {
++					q[k] = rsPost{v, id[k]}
++				}
++				slices.SortFunc(q, func(a, b rsPost) int { return cmp.Or(cmp.Compare(a.h, b.h), cmp.Compare(a.node, b.node)) })
++				for k, v := range q {
++					h[k], id[k] = v.h, v.node
++				}
++			} else {
++				sort.Sort(rsSplitSort{h, id})
++			}
+ 		}
+ 	}
+-	for k, q := range post {
+-		x.hs[k], x.nodes[k] = q.h, q.node
++	if n >= 1024 {
++		uniq := 0
++		for k, q := range x.hs {
++			if k == 0 || q != x.hs[k-1] {
++				uniq++
++			}
++		}
++		if 12*int64(uniq)+4 <= 7*int64(n) {
++			b := min(max(bits.Len(uint(uniq/4)), 8), 22)
++			x.shift = uint8(64 - b)
++			x.dir = make([]uint32, 1<<b+1)
++			old := x.hs
++			x.hs = make([]uint64, 0, uniq)
++			x.cuts = make([]uint32, 0, uniq+1)
++			for k, q := range old {
++				if k == 0 || q != old[k-1] {
++					x.hs = append(x.hs, q)
++					x.cuts = append(x.cuts, uint32(k))
++					x.dir[q>>x.shift+1]++
++				}
++			}
++			x.cuts = append(x.cuts, uint32(n))
++			for k := 1; k < len(x.dir); k++ {
++				x.dir[k] += x.dir[k-1]
++			}
++		}
+ 	}
+ 	return x
+ }
+ 
+ // Bytes is the index's retained size.
+ func (x *rsIndex) Bytes() int64 {
+-	return int64(cap(x.hs))*8 + int64(cap(x.nodes))*4 + int64(len(x.dir))*4 + int64(len(x.feats))*25
++	return int64(cap(x.cuts))*4 + int64(cap(x.hs))*8 + int64(cap(x.nodes))*4 + int64(len(x.dir))*4 + int64(len(x.feats))*25
+ }
+ 
+ // postings returns the contents holding fingerprint h, ascending.
+@@ -95666,6 +95740,13 @@
+ 			j = m
+ 		}
+ 	}
++	if x.cuts != nil {
++		k := x.cuts[i]
++		if i < hi && x.hs[i] == h {
++			return x.nodes[k:x.cuts[i+1]]
++		}
++		return x.nodes[k:k]
++	}
+ 	k := hi // first posting > h: O(log n) for common fingerprints
+ 	for j := i; j < k; {
+ 		if m := int(uint(j+k) >> 1); x.hs[m] <= h {
