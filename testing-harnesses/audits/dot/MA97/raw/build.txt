@@ -1,0 +1,20 @@
+Files and source identities (SHA256)
+7b464621801bde48a875cbedd8e56d2fe360dfdb2b0c08487fbe05968cc70187  base/zeros3.go
+4cd86b62367e5aa7ce148e0d3e8383623ceb09eda578ad928dce3db72e56c000  lean/zeros3.go
+4c94b16f88ccddb400cf09ce2aada26b505cabb7a16ee4ed0fe9e059cab35aa4  ma96/zeros3.go
+2d43a509fa455a6dd3d850a1d4f140cf98d3bdec62aeaf941a232d7607045981  stack-lean/zeros3.go
+622c26f9bc68150601ec5f184d6141e175e9f12eb9cf33bac99c462e4ba39ce5  stream/zeros3.go
+b98a6e74f00e75a693e57fc798ca857d74644cbebcb819787aa3fd5d01f80b77  patches/experimental-two-pass-stream.patch
+171e5be51ce32488c0cf7286ff0404f95fdbf3cbe069a395c0a8a6bdc1caceb3  patches/qualified-after-ma96.patch
+a604bb44aa285cb39295ff20131e90e2a5304bc19de2aa6fd1dbb22eb72368c3  patches/qualified-df41.patch
+Apply and compare PASS for all three patches.
+go version go1.27.0 linux/amd64
+model name	: AMD EPYC 9V74 80-Core Processor
+Native baseline/selected/stack profile, structure, recipe, command, and range trace rows matched.
+Focused race, Go vet and native Go standalone build PASS.
+All 24 signed native response-body digests and reopened root witnesses agree.
+407fd5059ffd2fb68e269190db3bef6861dcd4009923e9a0a9cef448128a6220  zeros3-qualified
+31fae6c0b7422616f717dda25f561219888f811d46004a7c72c82de2ed795191  lean.s2.test
+5379ffa82dcdd2aeaac13245013677ca754ebd57ab94b2b5f4eabd657fa92e6e  stack-lean.s2.test
+39c4fc7a61f2f11234fa474fadb918da659bf56f58768ab42aa1da9501eac662  stream.s2.test
+Differential fuzz PASS; executions 158304

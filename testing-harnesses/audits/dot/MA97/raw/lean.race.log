@@ -1,0 +1,20 @@
+=== RUN   TestMA97Control
+    commands97_test.go:147: controls=2208 forms and failure ordering exact=d830c19c8df135db9f4b3f59389f73ed19b18559d1b6b2d1e0e58f66d585b931
+--- PASS: TestMA97Control (0.66s)
+=== RUN   TestMA97NativeS2
+    s297_test.go:53: s2 s2-fare id=1 block=435772 commands=178140 recipe=446802
+    s297_test.go:53: s2 s2better-fare id=1 block=371499 commands=133983 recipe=413279
+    s297_test.go:53: s2 s2best-fare id=1 block=353885 commands=122434 recipe=376736
+    s297_test.go:53: s2 s2-mixed id=1 block=275002 commands=29355 recipe=73290
+    s297_test.go:53: s2 s2better-mixed id=1 block=261587 commands=23549 recipe=69340
+    s297_test.go:53: s2 s2best-mixed id=1 block=257652 commands=21391 recipe=63313
+    s297_test.go:53: s2 s2-pressure id=1 block=524283 commands=1 recipe=4
+    s297_test.go:53: s2 s2better-pressure id=1 block=524283 commands=1 recipe=4
+    s297_test.go:53: s2 s2best-pressure id=1 block=523361 commands=217 recipe=544
+    s297_test.go:57: s2 native files=9 explicit=9 commands=509071 exact=724aec9b18cbe91b6f5797c4cdb0160dcbedae2e48d15381b30cc565b83bdf1a
+--- PASS: TestMA97NativeS2 (4.51s)
+=== RUN   TestMA97ActualSSTRecipes
+    sst97_test.go:51: sst data blocks=455 profiles=map[2:438 3:12 4:1 6:4] fallback hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- PASS: TestMA97ActualSSTRecipes (1.52s)
+PASS
+ok  	command-line-arguments	7.709s

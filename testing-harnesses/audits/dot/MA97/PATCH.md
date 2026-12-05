@@ -1,0 +1,7 @@
+# MA97 patch manifest
+
+- Base: exact DF41 0b19341d42fc7d41d35b5f1b88e9794040a7d427, zeros3.go SHA256 7b464621801bde48a875cbedd8e56d2fe360dfdb2b0c08487fbe05968cc70187.
+- Selected standalone: qualified-df41.patch. Stacked: first apply MA96 qualified-df41.patch, then MA97 qualified-after-ma96.patch. Do not blindly apply both independent same-base patches. Exact source and patch hashes plus test/build results in raw/build.txt.
+- Main scope: repSNParse, repSNParseCapture, repSNMarshal/repSNUnmarshal, repSNReplay and repPQCompressor.Analyze/Replay. Original strict/explicit command boundaries, recipe bit spelling, digest/size checks and writer call order remain. The only header change is moving the existing size limit ahead of writing that same header.
+- Dependency and compatibility: no new engine deps, no migration, no new ids, no storage/wire or flag change. S2 dependency belongs only to a producer in the research harness. Review against actual live development head before integrating.
+- experimental-two-pass-stream.patch is a conflicting same-base alternative, not part of the selected stack. It avoids materialized command structs for private Parquet replay and keeps full prior validation; it needs additional command-dense throughput / high-memory-pressure testing before any integration. Case-level receipts are in raw/finalbench.tsv; ordinarily preserve the default implementation for these extra passes.

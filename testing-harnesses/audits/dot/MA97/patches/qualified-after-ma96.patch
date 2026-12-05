@@ -1,0 +1,277 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -126354,7 +126354,12 @@
+ 		}
+ 		return payload, repPQCompRec{ID: repPQCompNone}, nil
+ 	case repPQCodecSnappy:
+-		body, cmds, err := repSNParse(payload, repSNLimits{MaxDecoded: c.lim.MaxPage})
++		lim := repSNLimits{MaxDecoded: c.lim.MaxPage}
++		var capture uint8
++		if c.NoPredict {
++			capture = 2
++		}
++		body, _, wire, err := repSNParseCapture(payload, lim, capture)
+ 		if err != nil {
+ 			return nil, rec, repPQcorrupt("snappy page: %v", err)
+ 		}
+@@ -126384,7 +126389,18 @@
+ 				return body, repPQCompRec{ID: id}, nil
+ 			}
+ 		}
+-		return body, repPQCompRec{ID: repPQCompSnapCmds, Cmds: repSNMarshal(cmds)}, nil
++		if !c.NoPredict {
++			// On a miss, reconstruct the exact side recipe. Keep this
++			// non-default path explicit; successful predictions keep no commands.
++			_, _, wire, err = repSNParseCapture(payload, lim, 3)
++			if err != nil {
++				return nil, rec, repPQcorrupt("snappy page: %v", err)
++			}
++		}
++		if wire == nil {
++			wire = []byte{} // old Marshal's empty result was non-nil
++		}
++		return body, repPQCompRec{ID: repPQCompSnapCmds, Cmds: wire}, nil
+ 	case repPQCodecZstd:
+ 		var plain, units bytes.Buffer
+ 		res, err := repZSParse(bytes.NewReader(payload), &plain, &units, repZSOptions{repZSLimits: c.zstdLimits()})
+@@ -126522,6 +126538,27 @@
+ 			return nil, repPQrecipeErr("snappy commands: %v", err)
+ 		}
+ 		var out bytes.Buffer
++		// The checked command list determines the exact compressed length.
++		// Cap the eager reserve independently of caller-configured limits.
++		n := repSNuvLen(uint64(len(body)))
++		for _, cmd := range cmds {
++			switch cmd.Kind {
++			case repSNLiteral:
++				n += 1 + int(cmd.Form) + int(cmd.Len)
++			case repSNCopy1:
++				n += 2
++			case repSNCopy2:
++				n += 3
++			case repSNCopy4:
++				n += 5
++			}
++			if n > 4<<20 {
++				break
++			}
++		}
++		if n <= 4<<20 {
++			out.Grow(n)
++		}
+ 		if err := repSNReplay(&out, body, cmds); err != nil {
+ 			return nil, repPQrecipeErr("snappy replay: %v", err)
+ 		}
+@@ -130716,27 +130753,39 @@
+ // MaxDecoded; a declared length larger than what the input can possibly expand to
+ // is rejected up front).
+ func repSNParse(src []byte, lim repSNLimits) (decoded []byte, cmds []repSNCmd, err error) {
++	out, cmds, _, err := repSNParseCapture(src, lim, 1)
++	return out, cmds, err
++}
++
++// Capture mode 0 validates and returns only decoded bytes; 1 also records
++// command structs; 2 records identical marshal bytes directly.
++func repSNParseCapture(src []byte, lim repSNLimits, capture uint8) (decoded []byte, cmds []repSNCmd, wire []byte, err error) {
+ 	lim = lim.norm()
+ 	ulen, n := binary.Uvarint(src)
+ 	if n <= 0 || n > 5 || ulen > 1<<32-1 {
+-		return nil, nil, repSNcorrupt("length prefix")
++		return nil, nil, nil, repSNcorrupt("length prefix")
+ 	}
+ 	if n != repSNuvLen(ulen) {
+-		return nil, nil, fmt.Errorf("%w: length prefix is not minimal", repSNErrNoncanon)
++		return nil, nil, nil, fmt.Errorf("%w: length prefix is not minimal", repSNErrNoncanon)
+ 	}
+ 	if int64(ulen) > lim.MaxDecoded {
+-		return nil, nil, fmt.Errorf("%w: declared length %d", repSNErrLimit, ulen)
++		return nil, nil, nil, fmt.Errorf("%w: declared length %d", repSNErrLimit, ulen)
+ 	}
+ 	// every input byte can produce at most 64 output bytes (a 2-byte copy1 yields 11, a
+ 	// 3-byte copy2 yields 64): this rejects absurd declared lengths before allocating.
+ 	if ulen > uint64(len(src)-n)*64 {
+-		return nil, nil, repSNcorrupt("declared length %d cannot come from %d input bytes", ulen, len(src)-n)
++		return nil, nil, nil, repSNcorrupt("declared length %d cannot come from %d input bytes", ulen, len(src)-n)
++	}
++	var out []byte
++	if capture != 3 {
++		out = make([]byte, 0, ulen)
+ 	}
+-	out := make([]byte, 0, ulen)
++	pos := 0
+ 	s := n
++	var count int
+ 	for s < len(src) {
+-		if len(cmds) >= lim.MaxCommands {
+-			return nil, nil, fmt.Errorf("%w: commands", repSNErrLimit)
++		if count >= lim.MaxCommands {
++			return nil, nil, nil, fmt.Errorf("%w: commands", repSNErrLimit)
+ 		}
+ 		tag := src[s]
+ 		s++
+@@ -130748,7 +130797,7 @@
+ 			if ln >= 60 {
+ 				form = uint8(ln - 59)
+ 				if s+int(form) > len(src) {
+-					return nil, nil, repSNcorrupt("truncated literal length")
++					return nil, nil, nil, repSNcorrupt("truncated literal length")
+ 				}
+ 				ln = 0
+ 				for i := 0; i < int(form); i++ {
+@@ -130757,54 +130806,72 @@
+ 				s += int(form)
+ 			}
+ 			if ln == 1<<32-1 {
+-				return nil, nil, repSNcorrupt("literal length overflow")
++				return nil, nil, nil, repSNcorrupt("literal length overflow")
+ 			}
+ 			ln++
+ 			if uint64(ln) > uint64(len(src)-s) {
+-				return nil, nil, repSNcorrupt("literal of %d bytes with %d input left", ln, len(src)-s)
++				return nil, nil, nil, repSNcorrupt("literal of %d bytes with %d input left", ln, len(src)-s)
+ 			}
+-			if uint64(len(out))+uint64(ln) > ulen {
+-				return nil, nil, repSNcorrupt("literal overruns the declared length")
++			if uint64(pos)+uint64(ln) > ulen {
++				return nil, nil, nil, repSNcorrupt("literal overruns the declared length")
++			}
++			if capture != 3 {
++				out = append(out, src[s:s+int(ln)]...)
+ 			}
+-			out = append(out, src[s:s+int(ln)]...)
+ 			s += int(ln)
+ 			c = repSNCmd{Kind: repSNLiteral, Form: form, Len: ln}
+ 		case 1:
+ 			if s >= len(src) {
+-				return nil, nil, repSNcorrupt("truncated copy1")
++				return nil, nil, nil, repSNcorrupt("truncated copy1")
+ 			}
+ 			c = repSNCmd{Kind: repSNCopy1, Len: 4 + uint32(tag>>2)&7, Off: uint32(tag>>5)<<8 | uint32(src[s])}
+ 			s++
+ 		case 2:
+ 			if s+2 > len(src) {
+-				return nil, nil, repSNcorrupt("truncated copy2")
++				return nil, nil, nil, repSNcorrupt("truncated copy2")
+ 			}
+ 			c = repSNCmd{Kind: repSNCopy2, Len: 1 + uint32(tag>>2), Off: uint32(binary.LittleEndian.Uint16(src[s:]))}
+ 			s += 2
+ 		default:
+ 			if s+4 > len(src) {
+-				return nil, nil, repSNcorrupt("truncated copy4")
++				return nil, nil, nil, repSNcorrupt("truncated copy4")
+ 			}
+ 			c = repSNCmd{Kind: repSNCopy4, Len: 1 + uint32(tag>>2), Off: binary.LittleEndian.Uint32(src[s:])}
+ 			s += 4
+ 		}
+ 		if c.Kind != repSNLiteral {
+-			if c.Off == 0 || uint64(c.Off) > uint64(len(out)) {
+-				return nil, nil, repSNcorrupt("copy offset %d with %d bytes produced", c.Off, len(out))
++			if c.Off == 0 || uint64(c.Off) > uint64(pos) {
++				return nil, nil, nil, repSNcorrupt("copy offset %d with %d bytes produced", c.Off, pos)
+ 			}
+-			if uint64(len(out))+uint64(c.Len) > ulen {
+-				return nil, nil, repSNcorrupt("copy overruns the declared length")
++			if uint64(pos)+uint64(c.Len) > ulen {
++				return nil, nil, nil, repSNcorrupt("copy overruns the declared length")
+ 			}
+-			for i := uint32(0); i < c.Len; i++ { // byte by byte: copies may overlap
+-				out = append(out, out[len(out)-int(c.Off)])
++			if capture != 3 {
++				pos := len(out)
++				end := pos + int(c.Len)
++				out = out[:end]
++				off := int(c.Off)
++				// Nonoverlapping matches need one copy. An overlapping match
++				// starts with its exact available period, then doubles.
++				n := copy(out[pos:end], out[pos-off:pos])
++				for n < end-pos {
++					n += copy(out[pos+n:end], out[pos:pos+n])
++				}
+ 			}
+ 		}
+-		cmds = append(cmds, c)
++		switch capture {
++		case 1:
++			cmds = append(cmds, c)
++		case 2, 3:
++			wire = repSNAppendCommand(wire, c)
++		}
++		count++
++		pos += int(c.Len)
+ 	}
+-	if uint64(len(out)) != ulen {
+-		return nil, nil, repSNcorrupt("decoded %d bytes, declared %d", len(out), ulen)
++	if uint64(pos) != ulen {
++		return nil, nil, nil, repSNcorrupt("decoded %d bytes, declared %d", pos, ulen)
+ 	}
+-	return out, cmds, nil
++	return out, cmds, wire, nil
+ }
+ 
+ // Port source: zeros3-z3/snappyz3/snappy.go
+@@ -130822,14 +130889,19 @@
+ func repSNMarshal(cmds []repSNCmd) []byte {
+ 	b := make([]byte, 0, len(cmds)*3)
+ 	for _, c := range cmds {
+-		code := uint64(c.Kind)
+-		if c.Kind == repSNLiteral && c.Form != repSNminForm(c.Len) {
+-			code = 3 + uint64(c.Form)
+-		}
+-		b = binary.AppendUvarint(b, uint64(c.Len)<<3|code)
+-		if c.Kind != repSNLiteral {
+-			b = binary.AppendUvarint(b, uint64(c.Off))
+-		}
++		b = repSNAppendCommand(b, c)
++	}
++	return b
++}
++
++func repSNAppendCommand(b []byte, c repSNCmd) []byte {
++	code := uint64(c.Kind)
++	if c.Kind == repSNLiteral && c.Form != repSNminForm(c.Len) {
++		code = 3 + uint64(c.Form)
++	}
++	b = binary.AppendUvarint(b, uint64(c.Len)<<3|code)
++	if c.Kind != repSNLiteral {
++		b = binary.AppendUvarint(b, uint64(c.Off))
+ 	}
+ 	return b
+ }
+@@ -130844,6 +130916,7 @@
+ 	}
+ 	var cmds []repSNCmd
+ 	var total int64
++	encoded := len(b)
+ 	for total < decodedLen {
+ 		if len(cmds) >= lim.MaxCommands {
+ 			return nil, fmt.Errorf("%w: commands", repSNErrLimit)
+@@ -130885,6 +130958,17 @@
+ 		}
+ 		total += int64(c.Len)
+ 		cmds = append(cmds, c)
++		if len(cmds) == 4096 && len(b) != 0 && total < decodedLen {
++			// Reserve only after the validated prefix supplies a sample.
++			// Cap the estimate by remaining input, output, command limit,
++			// and an independent allocation bound.
++			consumed := encoded - len(b)
++			projected := int(min(min(int64(len(b)), int64(consumed)*32)*4096/int64(consumed), int64(128<<10)))
++			extra := min(projected, lim.MaxCommands-len(cmds), int(min(decodedLen-total, int64(len(b)))))
++			if extra > 2*len(cmds) {
++				cmds = slices.Grow(cmds, extra)
++			}
++		}
+ 	}
+ 	if len(b) != 0 {
+ 		return nil, fmt.Errorf("%w: %d trailing bytes", repSNErrRecipe, len(b))
+@@ -130918,10 +131002,10 @@
+ // exactly. Output is written progressively; on error the caller discards it.
+ func repSNReplay(w io.Writer, child []byte, cmds []repSNCmd) error {
+ 	var hdr [binary.MaxVarintLen32]byte
+-	n := binary.PutUvarint(hdr[:], uint64(len(child)))
+ 	if uint64(len(child)) > 1<<32-1 {
+ 		return fmt.Errorf("%w: child of %d bytes", repSNErrLimit, len(child))
+ 	}
++	n := binary.PutUvarint(hdr[:], uint64(len(child)))
+ 	if _, err := w.Write(hdr[:n]); err != nil {
+ 		return err
+ 	}

@@ -1,0 +1,25 @@
+=== RUN   TestMA97Control
+    commands97_test.go:147: controls=2208 forms and failure ordering exact=d830c19c8df135db9f4b3f59389f73ed19b18559d1b6b2d1e0e58f66d585b931
+--- PASS: TestMA97Control (0.09s)
+=== RUN   TestMA97Physical
+    commands97_test.go:176: fare cmds=[42332 54486 75876 0] overlaps=704 wire=442217
+    commands97_test.go:176: mixed cmds=[9499 11998 15558 0] overlaps=150 wire=93687
+    commands97_test.go:176: pressure cmds=[49 48 13 0] overlaps=21 wire=256
+    commands97_test.go:198: native recipes=cbc58d96361387b364154304bef4b0043d938741ffc255beed33175d86fba717
+--- PASS: TestMA97Physical (1.26s)
+=== RUN   TestMA97NativeS2
+    s297_test.go:53: s2 s2-fare id=1 block=435772 commands=178140 recipe=446802
+    s297_test.go:53: s2 s2better-fare id=1 block=371499 commands=133983 recipe=413279
+    s297_test.go:53: s2 s2best-fare id=1 block=353885 commands=122434 recipe=376736
+    s297_test.go:53: s2 s2-mixed id=1 block=275002 commands=29355 recipe=73290
+    s297_test.go:53: s2 s2better-mixed id=1 block=261587 commands=23549 recipe=69340
+    s297_test.go:53: s2 s2best-mixed id=1 block=257652 commands=21391 recipe=63313
+    s297_test.go:53: s2 s2-pressure id=1 block=524283 commands=1 recipe=4
+    s297_test.go:53: s2 s2better-pressure id=1 block=524283 commands=1 recipe=4
+    s297_test.go:53: s2 s2best-pressure id=1 block=523361 commands=217 recipe=544
+    s297_test.go:57: s2 native files=9 explicit=9 commands=509071 exact=724aec9b18cbe91b6f5797c4cdb0160dcbedae2e48d15381b30cc565b83bdf1a
+--- PASS: TestMA97NativeS2 (0.37s)
+=== RUN   TestMA97ActualSSTRecipes
+    sst97_test.go:51: sst data blocks=455 profiles=map[2:438 3:12 4:1 6:4] fallback hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- PASS: TestMA97ActualSSTRecipes (0.12s)
+PASS

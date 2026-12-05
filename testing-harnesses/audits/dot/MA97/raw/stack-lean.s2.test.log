@@ -1,0 +1,92 @@
+=== RUN   TestMA97Control
+    commands97_test.go:147: controls=2208 forms and failure ordering exact=d830c19c8df135db9f4b3f59389f73ed19b18559d1b6b2d1e0e58f66d585b931
+--- PASS: TestMA97Control (0.10s)
+=== RUN   TestMA97Physical
+    commands97_test.go:176: fare cmds=[42332 54486 75876 0] overlaps=704 wire=442217
+    commands97_test.go:176: mixed cmds=[9499 11998 15558 0] overlaps=150 wire=93687
+    commands97_test.go:176: pressure cmds=[49 48 13 0] overlaps=21 wire=256
+    commands97_test.go:198: native recipes=cbc58d96361387b364154304bef4b0043d938741ffc255beed33175d86fba717
+--- PASS: TestMA97Physical (1.73s)
+=== RUN   TestMA97NativeS2
+    s297_test.go:53: s2 s2-fare id=1 block=435772 commands=178140 recipe=446802
+    s297_test.go:53: s2 s2better-fare id=1 block=371499 commands=133983 recipe=413279
+    s297_test.go:53: s2 s2best-fare id=1 block=353885 commands=122434 recipe=376736
+    s297_test.go:53: s2 s2-mixed id=1 block=275002 commands=29355 recipe=73290
+    s297_test.go:53: s2 s2better-mixed id=1 block=261587 commands=23549 recipe=69340
+    s297_test.go:53: s2 s2best-mixed id=1 block=257652 commands=21391 recipe=63313
+    s297_test.go:53: s2 s2-pressure id=1 block=524283 commands=1 recipe=4
+    s297_test.go:53: s2 s2better-pressure id=1 block=524283 commands=1 recipe=4
+    s297_test.go:53: s2 s2best-pressure id=1 block=523361 commands=217 recipe=544
+    s297_test.go:57: s2 native files=9 explicit=9 commands=509071 exact=724aec9b18cbe91b6f5797c4cdb0160dcbedae2e48d15381b30cc565b83bdf1a
+--- PASS: TestMA97NativeS2 (0.32s)
+=== RUN   TestMA96SignedLarge
+    signed_large_test.go:51: root snap-1.0-524288.parquet id=21ae0152a9e65fca9514ca776e76036daff05573efae03ea5333d453de83ca8e recipe=91fed348e05f7d4fca62fea5a1f683558d69a1f69b702951876eb8af835fc23c members=18
+    signed_large_test.go:51: root snap-2.0-524288.parquet id=577bc84fd9483f5ec5157ae955652fd4c6775164f52bd484d644649ca188330a recipe=20a3700c7c90278d6a84c38d5786d0c43b5af1b4a9fdc0bdda657e878ec15d68 members=18
+    signed_large_test.go:86: signed snap-1.0-524288.parquet 0-2393861 hash=96a6a30f50090aa36d6ecfe9d5937f2a1abc7155263f08d6356037c9e4de93c7
+    signed_large_test.go:86: signed snap-1.0-524288.parquet 0-4096 hash=5386940b74e251c4c454af40217a17d2174b2f3a5a156a1c41e3a522f9473b38
+    signed_large_test.go:86: signed snap-1.0-524288.parquet 1196930-1201026 hash=ba3f9424c6e8fb3e2c8bd0965ffd21ff9db89de201b301485f7e356beea57a33
+    signed_large_test.go:86: signed snap-1.0-524288.parquet 2393829-2393861 hash=f28cb3dcee1db5b2a78c261f87b89c78cad7259d9387aebfed45d0ef9028d9d5
+    signed_large_test.go:86: signed snap-2.0-524288.parquet 0-2411363 hash=120036acd5164abb0c23e5d7b94be1be9cb2f5955a09daf2bfee2b007cb7d1ac
+    signed_large_test.go:86: signed snap-2.0-524288.parquet 0-4096 hash=b9612dd3bb61192e347b22c9d66dfc04e2099f4ffd59d23d8e63d59416d6e9ac
+    signed_large_test.go:86: signed snap-2.0-524288.parquet 1205681-1209777 hash=6d3dffb14e1dae4b399b891b4e21d6730cd1a5acc355a337c6b07ea8ade71b02
+    signed_large_test.go:86: signed snap-2.0-524288.parquet 2411331-2411363 hash=f28cb3dcee1db5b2a78c261f87b89c78cad7259d9387aebfed45d0ef9028d9d5
+--- PASS: TestMA96SignedLarge (0.41s)
+=== RUN   TestMA96NativeSigned
+    signed_test.go:51: root bss-1.0-NONE.parquet id=94237797f2417e407cdef16065082388330800d12432bb1eee7a883b1cb5069e recipe=cc21e8fa31280c2fe643e0610f2db36e7b76deb1673e936a6dfe0574574c4f10 members=30
+    signed_test.go:51: root dict-2.0-SNAPPY.parquet id=b1f77859dd4d715189e8055c599a121d1ebe81856fa2b6196485499344dad4e2 recipe=ca09b50a98856ca450be48a76e17f0f33916d1860573cd9804393116a1800478 members=26
+    signed_test.go:51: root rle-2.0-SNAPPY.parquet id=6c972e2fabf7295aaa01f0d5ed36b362df591eaf76026fb618f4a7ee5eb66753 recipe=a63fc22affd93b938eaf673053bd0d48a9311d9d878f8a59a4f30fbdefdd5dea members=28
+    signed_test.go:51: root alp_extended.zstd.parquet id=0eb819605b2fab2e6820387772bfb56530e987397461277afa915771fda86db0 recipe=5fa37de5ea797fe7d50ed1b4f574cb2ac01668a82430ffe718a70d9ee9b1f717 members=43
+    signed_test.go:86: signed bss-1.0-NONE.parquet 0-6329463 hash=f61e6295dd197917b9bdadd39d42817f16a7b685db75c9e0864ac629f4f5f64a
+    signed_test.go:86: signed bss-1.0-NONE.parquet 0-4096 hash=773826f7c7989c15fe09c2ba728c1e43f5790599992dee6ca3d1f7b6fc99d44d
+    signed_test.go:86: signed bss-1.0-NONE.parquet 3164731-3168827 hash=cc58821b9dfe80d217acd4d593a707aa45602e580f14a5d384681a1c9f8026fe
+    signed_test.go:86: signed bss-1.0-NONE.parquet 6329431-6329463 hash=d4998bdc9188ba34dd63ba2084752925bdf17859ec0abb35a7f2af1c768d83f5
+    signed_test.go:86: signed dict-2.0-SNAPPY.parquet 0-873650 hash=9646d3a874fc659df9c8d46162b131e5c73560279d5358b7360862edc4024794
+    signed_test.go:86: signed dict-2.0-SNAPPY.parquet 0-4096 hash=6f4e69cbd5d5c5b26982e69a97942a0c88f6a69ab5600b8338a7cc852c6c360d
+    signed_test.go:86: signed dict-2.0-SNAPPY.parquet 436825-440921 hash=ac0656abd881907eff36b07ced612fd8dadd67dafa5477dacdee32d075c57a62
+    signed_test.go:86: signed dict-2.0-SNAPPY.parquet 873618-873650 hash=d27504b6defa8c1ead362587506f70d3c024935bc76f335a848e6571c99f8950
+    signed_test.go:86: signed rle-2.0-SNAPPY.parquet 0-1041775 hash=ca7463b46f38d82a63cd4f5d9d3957c4fd87dbd1b019015a4cebc0699b9b2336
+    signed_test.go:86: signed rle-2.0-SNAPPY.parquet 0-4096 hash=53dfba89d3b190c8942ee217d11ba132fa08ce8538dcd28b54129a347f73e142
+    signed_test.go:86: signed rle-2.0-SNAPPY.parquet 520887-524983 hash=3add7383558cd1b83de374d555e5c2d9d536e16e8af91061a6d49fb984919a76
+    signed_test.go:86: signed rle-2.0-SNAPPY.parquet 1041743-1041775 hash=e3adf5b673e07adb0f6d3ad2ace1f880add2eb051c8a2af7544a90f192f2e37f
+    signed_test.go:86: signed alp_extended.zstd.parquet 0-218992 hash=b14ebd02c6584a451a9d1ca2d09504156254a7fb7316d0abb0efce38590bedb0
+    signed_test.go:86: signed alp_extended.zstd.parquet 0-4096 hash=d1cfef06e3a228f9d5c4261dec48ea4c8e75c2245fcbe9de502396973781d63c
+    signed_test.go:86: signed alp_extended.zstd.parquet 109496-113592 hash=df6bb5627eece721b9cd9295d71591e5c7ac50ed305d40375d25fa861278ebf3
+    signed_test.go:86: signed alp_extended.zstd.parquet 218960-218992 hash=4303a7010af4ccc2162beb97eb68c53a7fecf2e6fead2c77d046f60271b8f03f
+--- PASS: TestMA96NativeSigned (0.64s)
+=== RUN   TestMA96ExactPredictors
+    snappy_test.go:79: predictors cells=4528 fingerprint=0588405d4a1b168f062010a391249f88c3bb1a82fb3cea599ce5178adb730fa7
+--- PASS: TestMA96ExactPredictors (0.20s)
+=== RUN   TestMA96IndependentCRC
+--- PASS: TestMA96IndependentCRC (0.01s)
+=== RUN   TestMA96PhysicalProducers
+    snappy_test.go:179: physical snap-1.0-131072.parquet profiles=map[3:43] multiframe=42 exact=fa26ff8a5aeb04ddba3075eec17ae1798bcd1749f4805f2224b7a3c71781c6ed
+    snappy_test.go:179: physical snap-1.0-524288.parquet profiles=map[3:11] multiframe=11 exact=724b743554a73b57892f250350ef40cab40830126070d22883979c6f4afacd16
+    snappy_test.go:179: physical snap-2.0-131072.parquet profiles=map[3:39] multiframe=39 exact=7f9e60a689582e07dd71f91259bbd38de8f18f616ea5827f1c51b81a89a8e56a
+    snappy_test.go:179: physical snap-2.0-524288.parquet profiles=map[3:11] multiframe=11 exact=4e0d21666b03ffd7e7e0d0058717c99066bc99741964d16cfec4e7d24cc2ad82
+    snappy_test.go:193: libsnappy fare original=1048552 stored=428693 profile=4 bytes=02c5d53874f1c06ea6efbc82c9c26eb8c15b3bd0774806f72e21ae61892cf47d
+    snappy_test.go:193: libsnappy mixed original=420904 stored=290741 profile=4 bytes=6c577847b64ba1e25f0b0ee6c350097d8a1098755a8767bb1477caea10b1ed87
+    snappy_test.go:193: libsnappy pressure original=524276 stored=523973 profile=3 bytes=87bc05100f62dbe0e962112e3fba0fc516a81fee86c42d40e5d492401ab85dc7
+--- PASS: TestMA96PhysicalProducers (0.60s)
+=== RUN   TestMA96NativeObject
+    snappy_test.go:220: native snap-1.0-131072.parquet mode=0 wire=17276c3c66006546af16b88165e266ae32da2d4ecd2b0950b28f3f019a089cf0 member_order=1c85587ffc2a8ef20c13fc704f8bf874570c7206fe3087998ca87f67e9e92ffb bytes=4928 logical=8
+    snappy_test.go:220: native snap-1.0-131072.parquet mode=2 wire=2a480e338702ee1b542b94717af4be4f731ca2f4e817f98c7566c43cb1ff3f7d member_order=c84918a16f5db785f3ee4f482b6f55d9aab18e9622cb8d37c476ee332bf773f4 bytes=4662 logical=8
+    snappy_test.go:220: native snap-1.0-131072.parquet mode=1 wire=f7c8517a26c1c2138ec08aec420da8ed6133be8211de84a23a234bdaab8b880c member_order=aeceef5057ed2a1eb01975e4446a1c7c7fcd90761caff5ee533bcbad8c6c91b1 bytes=5194 logical=8
+    snappy_test.go:220: native snap-1.0-524288.parquet mode=0 wire=0fae7296ddadd2de0ff5b4e59d0180b6032c2fac0045793c5b64ca45d0aa699c member_order=31a462ace77674bb2867e92863e04db7ce404f4744ef8ac9bfb9d45251e9ba5b bytes=2276 logical=4
+    snappy_test.go:220: native snap-1.0-524288.parquet mode=2 wire=0ce034cc4a6adf65a08226471d96a795108ba779e745d1ba039a23cf768284b1 member_order=d6599ade3deec91e3d57acaa4aeaad8957c8104384e868773397c35185a6b2f0 bytes=2010 logical=4
+    snappy_test.go:220: native snap-1.0-524288.parquet mode=1 wire=d6f4bff8f9bf7a6a563823a599a303066ff4d6fd48fd7d42ca8972f7290d55ab member_order=2bdd65ede27ec9b33943d41b7f34092bdf25e048bfeddea1f11bfe1c37d788da bytes=2542 logical=4
+    snappy_test.go:220: native snap-2.0-131072.parquet mode=0 wire=ad77842cf26727891523d56cc65c3611ca22fa1829a0ea3343c253684d84a9f1 member_order=1c85587ffc2a8ef20c13fc704f8bf874570c7206fe3087998ca87f67e9e92ffb bytes=5229 logical=8
+    snappy_test.go:220: native snap-2.0-131072.parquet mode=2 wire=096cc3a821f1395bcd7df164895625daeec4c47a8470f50e7fdb1ec4b07f869b member_order=c84918a16f5db785f3ee4f482b6f55d9aab18e9622cb8d37c476ee332bf773f4 bytes=4963 logical=8
+    snappy_test.go:220: native snap-2.0-131072.parquet mode=1 wire=241f83791cb1b9d29dc0c10bd9461e7ffb1e786207ab2d36e41752fff98c0a6c member_order=aeceef5057ed2a1eb01975e4446a1c7c7fcd90761caff5ee533bcbad8c6c91b1 bytes=5495 logical=8
+    snappy_test.go:220: native snap-2.0-524288.parquet mode=0 wire=7c62fcb7b0449004f8a58ed3f10854dfceb0d4905e3f95c174b5fd3b1365a204 member_order=31a462ace77674bb2867e92863e04db7ce404f4744ef8ac9bfb9d45251e9ba5b bytes=2359 logical=4
+    snappy_test.go:220: native snap-2.0-524288.parquet mode=2 wire=bc7effce7a22fb278925ba92f75a4518898fe15b90c2c509e6d98c80107fe5eb member_order=d6599ade3deec91e3d57acaa4aeaad8957c8104384e868773397c35185a6b2f0 bytes=2093 logical=4
+    snappy_test.go:220: native snap-2.0-524288.parquet mode=1 wire=2fe84e08c68cbe7a83b96774721c3c1730c076886609f5075da578c2c7c5ca38 member_order=2bdd65ede27ec9b33943d41b7f34092bdf25e048bfeddea1f11bfe1c37d788da bytes=2625 logical=4
+--- PASS: TestMA96NativeObject (1.70s)
+=== RUN   TestMA96SSTCrossPath
+    sst96_test.go:54: sst form=0 snappy_blocks=455 wire=7bb1e4b7d72cfd955c531d948621cfab8042891cfa46a5471323565613743f3f exact_ranges=c9bf741a2a51a23511b9e844ea85fde30ecfd43500050ec22894b10896d0639e
+    sst96_test.go:54: sst form=1 snappy_blocks=455 wire=ff56ee158c57b00ab3c36c2cf7edcc81d945b174cc870b92d81ae9a38bd3f866 exact_ranges=7204a915ca966ea9e5b411d98a762059dd32b49db876d1f555a91c65a223baaa
+    sst96_test.go:54: sst form=2 snappy_blocks=455 wire=bfc06ec31b1351c13284724fdb324551d26ee86107204cd16661a84ebcedcdb2 exact_ranges=ff27cceebeb25d4c86dcff080a1ce6f76b67816ec96773a5bbf8bd100170c729
+--- PASS: TestMA96SSTCrossPath (0.10s)
+=== RUN   TestMA97ActualSSTRecipes
+    sst97_test.go:51: sst data blocks=455 profiles=map[2:438 3:12 4:1 6:4] fallback hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- PASS: TestMA97ActualSSTRecipes (0.14s)
+PASS
