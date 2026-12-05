@@ -442,3 +442,6 @@ An actual 2050-frame case crossed the old direct recipe cap but round-tripped th
 
 ### MA72-IDEA-01: Price actual nested codec warm-up without cross-body cache aliasing
 The planner models child source geometry proportional to output plus restart halos; untouched child state remains lazy. Profile exact nested archive and page histories before narrowing the read-cost model. A decoded PAGE requires its full input unless a genuinely positioned authenticated codec is demonstrated.
+
+### MA73-IDEA-01: Bound redundant COPY matching without weakening byte verification
+A 35.66 MB repetitive real-file input consumed 160.24 MB beyond the index to encode exactly the same ZW3 record under both variants. Compare page-level prefix reuse and exact winning-score bounds against edited and relocated holdouts. Preserve match ordering and final frame proof; do not extrapolate from repeated synthetic offsets.

@@ -1,0 +1,40 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -105043,6 +105043,9 @@
+ 	if !wp.valid() || off < 0 || n < 0 || off > w.Size || n > w.Size-off {
+ 		return nil, st, dwDcoreErrParams
+ 	}
++	if n == 0 {
++		return []byte{}, st, nil
++	}
+ 	v := dwDcore_newPageView(base, w.BaseSize, wp.PageSize, wp.CachePages)
+ 	out := make([]byte, 0, n)
+ 	// first frame containing off
+@@ -105055,7 +105058,11 @@
+ 			hi = m
+ 		}
+ 	}
+-	buf := make([]byte, w.maxWindow)
++	need := w.maxWindow
++	if lo < len(w.frames) && off+n <= w.tstart[lo]+w.frames[lo].tlen {
++		need = w.frames[lo].tlen
++	}
++	buf := make([]byte, need)
+ 	for i := lo; i < len(w.frames) && int64(len(out)) < n; i++ {
+ 		fb := buf[:w.frames[i].tlen]
+ 		if err := w.decodeFrame(i, v, fb); err != nil {
+@@ -105095,8 +105102,12 @@
+ 		}
+ 		return out, nil
+ 	}
+-	if n > 0 && int64(cap(*scratch)) < w.maxWindow {
+-		*scratch = make([]byte, w.maxWindow)
++	need := w.maxWindow
++	if lo < len(w.frames) && off+n <= w.tstart[lo]+w.frames[lo].tlen {
++		need = w.frames[lo].tlen
++	}
++	if n > 0 && int64(cap(*scratch)) < need {
++		*scratch = make([]byte, need)
+ 	}
+ 	for i := lo; i < len(w.frames) && int64(len(out)) < n; i++ {
+ 		fb := (*scratch)[:w.frames[i].tlen]

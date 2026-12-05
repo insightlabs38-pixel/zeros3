@@ -1,0 +1,120 @@
+variant=stock run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73WindowRead/1/head-2         	     781	    176391 ns/op	    139264 baseB/op	      1995 programB/op	  199464 B/op	      19 allocs/op
+BenchmarkMA73WindowRead/1/cross-2        	     463	    214560 ns/op	    270336 baseB/op	      3827 programB/op	  201737 B/op	      22 allocs/op
+BenchmarkMA73WindowRead/1/tail-2         	    6376	     37049 ns/op	      8192 baseB/op	       172.0 programB/op	  139912 B/op	       7 allocs/op
+BenchmarkMA73WindowRead/1/zero-2         	    8295	     11313 ns/op	         0 baseB/op	         0 programB/op	  131120 B/op	       2 allocs/op
+BenchmarkMA73WindowRead/1/whole-2        	     100	    891727 ns/op	    671744 baseB/op	      9665 programB/op	  208746 B/op	      33 allocs/op
+BenchmarkMA73WindowRead/2/head-2         	     781	    142532 ns/op	    139264 baseB/op	      2087 programB/op	  199928 B/op	      29 allocs/op
+BenchmarkMA73WindowRead/2/cross-2        	     460	    210445 ns/op	    270336 baseB/op	      4010 programB/op	  202488 B/op	      42 allocs/op
+BenchmarkMA73WindowRead/2/tail-2         	    3801	     26993 ns/op	      8192 baseB/op	       179.0 programB/op	  139984 B/op	      10 allocs/op
+BenchmarkMA73WindowRead/2/zero-2         	    6903	     17100 ns/op	         0 baseB/op	         0 programB/op	  131120 B/op	       2 allocs/op
+BenchmarkMA73WindowRead/2/whole-2        	     120	    899625 ns/op	    671744 baseB/op	     10126 programB/op	  210593 B/op	      86 allocs/op
+BenchmarkMA73WindowRead/3/head-2         	     758	    133392 ns/op	    139264 baseB/op	      2085 programB/op	  207224 B/op	      57 allocs/op
+BenchmarkMA73WindowRead/3/cross-2        	     475	    220104 ns/op	    270336 baseB/op	      4005 programB/op	  216376 B/op	      97 allocs/op
+BenchmarkMA73WindowRead/3/tail-2         	    4480	     21110 ns/op	      8192 baseB/op	       179.0 programB/op	  140544 B/op	      13 allocs/op
+BenchmarkMA73WindowRead/3/zero-2         	    5967	     15281 ns/op	         0 baseB/op	         0 programB/op	  131120 B/op	       2 allocs/op
+BenchmarkMA73WindowRead/3/whole-2        	     114	    878346 ns/op	    671744 baseB/op	     10115 programB/op	  244817 B/op	     225 allocs/op
+PASS
+variant=tail run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73WindowRead/1/head-2         	     880	    118325 ns/op	    139264 baseB/op	      1995 programB/op	  199464 B/op	      19 allocs/op
+BenchmarkMA73WindowRead/1/cross-2        	     472	    215028 ns/op	    270336 baseB/op	      3827 programB/op	  201736 B/op	      22 allocs/op
+BenchmarkMA73WindowRead/1/tail-2         	   13022	      8910 ns/op	      8192 baseB/op	       172.0 programB/op	   17032 B/op	       7 allocs/op
+BenchmarkMA73WindowRead/1/zero-2         	  665208	       135.2 ns/op	         0 baseB/op	         0 programB/op	       0 B/op	       0 allocs/op
+BenchmarkMA73WindowRead/1/whole-2        	     100	    865377 ns/op	    671744 baseB/op	      9665 programB/op	  208746 B/op	      33 allocs/op
+BenchmarkMA73WindowRead/2/head-2         	     865	    111968 ns/op	    139264 baseB/op	      2087 programB/op	  199928 B/op	      29 allocs/op
+BenchmarkMA73WindowRead/2/cross-2        	     496	    203278 ns/op	    270336 baseB/op	      4010 programB/op	  202488 B/op	      42 allocs/op
+BenchmarkMA73WindowRead/2/tail-2         	   12541	      8383 ns/op	      8192 baseB/op	       179.0 programB/op	   17104 B/op	      10 allocs/op
+BenchmarkMA73WindowRead/2/zero-2         	  704836	       151.6 ns/op	         0 baseB/op	         0 programB/op	       0 B/op	       0 allocs/op
+BenchmarkMA73WindowRead/2/whole-2        	     100	    900512 ns/op	    671744 baseB/op	     10126 programB/op	  210593 B/op	      86 allocs/op
+BenchmarkMA73WindowRead/3/head-2         	     772	    138786 ns/op	    139264 baseB/op	      2085 programB/op	  207224 B/op	      57 allocs/op
+BenchmarkMA73WindowRead/3/cross-2        	     469	    237716 ns/op	    270336 baseB/op	      4005 programB/op	  216376 B/op	      97 allocs/op
+BenchmarkMA73WindowRead/3/tail-2         	   10000	     25856 ns/op	      8192 baseB/op	       179.0 programB/op	   17664 B/op	      13 allocs/op
+BenchmarkMA73WindowRead/3/zero-2         	  561018	       175.5 ns/op	         0 baseB/op	         0 programB/op	       0 B/op	       0 allocs/op
+BenchmarkMA73WindowRead/3/whole-2        	      31	   3098705 ns/op	    671744 baseB/op	     10115 programB/op	  244822 B/op	     225 allocs/op
+PASS
+variant=stock run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73WindowRead/1/head-2         	     843	    117638 ns/op	    139264 baseB/op	      1995 programB/op	  199464 B/op	      19 allocs/op
+BenchmarkMA73WindowRead/1/cross-2        	     535	    197613 ns/op	    270336 baseB/op	      3827 programB/op	  201736 B/op	      22 allocs/op
+BenchmarkMA73WindowRead/1/tail-2         	    6399	     24512 ns/op	      8192 baseB/op	       172.0 programB/op	  139912 B/op	       7 allocs/op
+BenchmarkMA73WindowRead/1/zero-2         	    8264	     11990 ns/op	         0 baseB/op	         0 programB/op	  131120 B/op	       2 allocs/op
+BenchmarkMA73WindowRead/1/whole-2        	     114	    886903 ns/op	    671744 baseB/op	      9665 programB/op	  208745 B/op	      33 allocs/op
+BenchmarkMA73WindowRead/2/head-2         	     756	    119798 ns/op	    139264 baseB/op	      2087 programB/op	  199928 B/op	      29 allocs/op
+BenchmarkMA73WindowRead/2/cross-2        	     525	    197150 ns/op	    270336 baseB/op	      4010 programB/op	  202488 B/op	      42 allocs/op
+BenchmarkMA73WindowRead/2/tail-2         	    5091	     19575 ns/op	      8192 baseB/op	       179.0 programB/op	  139984 B/op	      10 allocs/op
+BenchmarkMA73WindowRead/2/zero-2         	   10000	     12362 ns/op	         0 baseB/op	         0 programB/op	  131120 B/op	       2 allocs/op
+BenchmarkMA73WindowRead/2/whole-2        	     117	    841874 ns/op	    671744 baseB/op	     10126 programB/op	  210593 B/op	      86 allocs/op
+BenchmarkMA73WindowRead/3/head-2         	     806	    118196 ns/op	    139264 baseB/op	      2085 programB/op	  207224 B/op	      57 allocs/op
+BenchmarkMA73WindowRead/3/cross-2        	     502	    204857 ns/op	    270336 baseB/op	      4005 programB/op	  216376 B/op	      97 allocs/op
+BenchmarkMA73WindowRead/3/tail-2         	    3997	     24562 ns/op	      8192 baseB/op	       179.0 programB/op	  140544 B/op	      13 allocs/op
+BenchmarkMA73WindowRead/3/zero-2         	    8863	     14115 ns/op	         0 baseB/op	         0 programB/op	  131120 B/op	       2 allocs/op
+BenchmarkMA73WindowRead/3/whole-2        	     109	    946812 ns/op	    671744 baseB/op	     10115 programB/op	  244817 B/op	     225 allocs/op
+PASS
+variant=tail run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73WindowRead/1/head-2         	     690	    125542 ns/op	    139264 baseB/op	      1995 programB/op	  199464 B/op	      19 allocs/op
+BenchmarkMA73WindowRead/1/cross-2        	     230	   1008630 ns/op	    270336 baseB/op	      3827 programB/op	  201737 B/op	      22 allocs/op
+BenchmarkMA73WindowRead/1/tail-2         	   12282	      8372 ns/op	      8192 baseB/op	       172.0 programB/op	   17032 B/op	       7 allocs/op
+BenchmarkMA73WindowRead/1/zero-2         	  754020	       135.7 ns/op	         0 baseB/op	         0 programB/op	       0 B/op	       0 allocs/op
+BenchmarkMA73WindowRead/1/whole-2        	     100	    979166 ns/op	    671744 baseB/op	      9665 programB/op	  208745 B/op	      33 allocs/op
+BenchmarkMA73WindowRead/2/head-2         	     813	    120766 ns/op	    139264 baseB/op	      2087 programB/op	  199928 B/op	      29 allocs/op
+BenchmarkMA73WindowRead/2/cross-2        	     524	    193441 ns/op	    270336 baseB/op	      4010 programB/op	  202488 B/op	      42 allocs/op
+BenchmarkMA73WindowRead/2/tail-2         	   15405	      6633 ns/op	      8192 baseB/op	       179.0 programB/op	   17104 B/op	      10 allocs/op
+BenchmarkMA73WindowRead/2/zero-2         	  770641	       132.6 ns/op	         0 baseB/op	         0 programB/op	       0 B/op	       0 allocs/op
+BenchmarkMA73WindowRead/2/whole-2        	     100	    895417 ns/op	    671744 baseB/op	     10126 programB/op	  210593 B/op	      86 allocs/op
+BenchmarkMA73WindowRead/3/head-2         	     691	    134909 ns/op	    139264 baseB/op	      2085 programB/op	  207224 B/op	      57 allocs/op
+BenchmarkMA73WindowRead/3/cross-2        	     499	    197286 ns/op	    270336 baseB/op	      4005 programB/op	  216376 B/op	      97 allocs/op
+BenchmarkMA73WindowRead/3/tail-2         	   12300	      8188 ns/op	      8192 baseB/op	       179.0 programB/op	   17664 B/op	      13 allocs/op
+BenchmarkMA73WindowRead/3/zero-2         	  799281	       132.4 ns/op	         0 baseB/op	         0 programB/op	       0 B/op	       0 allocs/op
+BenchmarkMA73WindowRead/3/whole-2        	     100	    850113 ns/op	    671744 baseB/op	     10115 programB/op	  244817 B/op	     225 allocs/op
+PASS
+variant=stock run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73WindowRead/1/head-2         	     849	    116317 ns/op	    139264 baseB/op	      1995 programB/op	  199464 B/op	      19 allocs/op
+BenchmarkMA73WindowRead/1/cross-2        	     542	    188347 ns/op	    270336 baseB/op	      3827 programB/op	  201736 B/op	      22 allocs/op
+BenchmarkMA73WindowRead/1/tail-2         	    4890	     20875 ns/op	      8192 baseB/op	       172.0 programB/op	  139912 B/op	       7 allocs/op
+BenchmarkMA73WindowRead/1/zero-2         	   14181	      7715 ns/op	         0 baseB/op	         0 programB/op	  131120 B/op	       2 allocs/op
+BenchmarkMA73WindowRead/1/whole-2        	     118	    863887 ns/op	    671744 baseB/op	      9665 programB/op	  208745 B/op	      33 allocs/op
+BenchmarkMA73WindowRead/2/head-2         	     831	    139772 ns/op	    139264 baseB/op	      2087 programB/op	  199928 B/op	      29 allocs/op
+BenchmarkMA73WindowRead/2/cross-2        	     483	    207849 ns/op	    270336 baseB/op	      4010 programB/op	  202488 B/op	      42 allocs/op
+BenchmarkMA73WindowRead/2/tail-2         	    4503	     25282 ns/op	      8192 baseB/op	       179.0 programB/op	  139984 B/op	      10 allocs/op
+BenchmarkMA73WindowRead/2/zero-2         	    9669	     12745 ns/op	         0 baseB/op	         0 programB/op	  131120 B/op	       2 allocs/op
+BenchmarkMA73WindowRead/2/whole-2        	     116	    865255 ns/op	    671744 baseB/op	     10126 programB/op	  210593 B/op	      86 allocs/op
+BenchmarkMA73WindowRead/3/head-2         	     798	    121088 ns/op	    139264 baseB/op	      2085 programB/op	  207224 B/op	      57 allocs/op
+BenchmarkMA73WindowRead/3/cross-2        	     493	    201381 ns/op	    270336 baseB/op	      4005 programB/op	  216376 B/op	      97 allocs/op
+BenchmarkMA73WindowRead/3/tail-2         	    4912	     21886 ns/op	      8192 baseB/op	       179.0 programB/op	  140544 B/op	      13 allocs/op
+BenchmarkMA73WindowRead/3/zero-2         	    8925	     13311 ns/op	         0 baseB/op	         0 programB/op	  131120 B/op	       2 allocs/op
+BenchmarkMA73WindowRead/3/whole-2        	     115	    880887 ns/op	    671744 baseB/op	     10115 programB/op	  244817 B/op	     225 allocs/op
+PASS
+variant=tail run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73WindowRead/1/head-2         	     878	    114192 ns/op	    139264 baseB/op	      1995 programB/op	  199464 B/op	      19 allocs/op
+BenchmarkMA73WindowRead/1/cross-2        	     547	    191091 ns/op	    270336 baseB/op	      3827 programB/op	  201737 B/op	      22 allocs/op
+BenchmarkMA73WindowRead/1/tail-2         	   14491	      7098 ns/op	      8192 baseB/op	       172.0 programB/op	   17032 B/op	       7 allocs/op
+BenchmarkMA73WindowRead/1/zero-2         	  710882	       136.8 ns/op	         0 baseB/op	         0 programB/op	       0 B/op	       0 allocs/op
+BenchmarkMA73WindowRead/1/whole-2        	     120	    838807 ns/op	    671744 baseB/op	      9665 programB/op	  208745 B/op	      33 allocs/op
+BenchmarkMA73WindowRead/2/head-2         	     816	    106856 ns/op	    139264 baseB/op	      2087 programB/op	  199928 B/op	      29 allocs/op
+BenchmarkMA73WindowRead/2/cross-2        	     549	    196516 ns/op	    270336 baseB/op	      4010 programB/op	  202488 B/op	      42 allocs/op
+BenchmarkMA73WindowRead/2/tail-2         	   12537	      8006 ns/op	      8192 baseB/op	       179.0 programB/op	   17104 B/op	      10 allocs/op
+BenchmarkMA73WindowRead/2/zero-2         	  733956	       132.4 ns/op	         0 baseB/op	         0 programB/op	       0 B/op	       0 allocs/op
+BenchmarkMA73WindowRead/2/whole-2        	     100	    897855 ns/op	    671744 baseB/op	     10126 programB/op	  210593 B/op	      86 allocs/op
+BenchmarkMA73WindowRead/3/head-2         	     739	    125188 ns/op	    139264 baseB/op	      2085 programB/op	  207224 B/op	      57 allocs/op
+BenchmarkMA73WindowRead/3/cross-2        	     360	    276298 ns/op	    270336 baseB/op	      4005 programB/op	  216376 B/op	      97 allocs/op
+BenchmarkMA73WindowRead/3/tail-2         	    5371	     24891 ns/op	      8192 baseB/op	       179.0 programB/op	   17664 B/op	      13 allocs/op
+BenchmarkMA73WindowRead/3/zero-2         	  757918	       152.3 ns/op	         0 baseB/op	         0 programB/op	       0 B/op	       0 allocs/op
+BenchmarkMA73WindowRead/3/whole-2        	     111	    905392 ns/op	    671744 baseB/op	     10115 programB/op	  244817 B/op	     225 allocs/op
+PASS

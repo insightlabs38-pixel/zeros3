@@ -1,0 +1,40 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -104042,6 +104042,7 @@
+ 	psz   int64
+ 	pages map[int64][]byte
+ 	order []int64
++	next  int
+ 	cap   int
+ 	Reads int64 // bytes read from the base
+ 	err   error
+@@ -104060,9 +104061,9 @@
+ 		return nil
+ 	}
+ 	var p []byte
+-	if len(v.order) >= v.cap { // evict oldest, reuse its buffer
+-		old := v.order[0]
+-		v.order = v.order[1:]
++	full := len(v.order) >= v.cap
++	if full { // evict oldest, reuse its buffer and queue slot
++		old := v.order[v.next]
+ 		p = v.pages[old]
+ 		delete(v.pages, old)
+ 	} else {
+@@ -104075,7 +104076,15 @@
+ 	}
+ 	v.Reads += int64(len(p))
+ 	v.pages[n] = p
+-	v.order = append(v.order, n)
++	if full {
++		v.order[v.next] = n
++		v.next++
++		if v.next == len(v.order) {
++			v.next = 0
++		}
++	} else {
++		v.order = append(v.order, n)
++	}
+ 	return p
+ }
+ 

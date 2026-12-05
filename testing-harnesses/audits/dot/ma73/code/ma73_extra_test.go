@@ -168,3 +168,65 @@ func BenchmarkMA73Encode(b *testing.B) {
 		}
 	}
 }
+
+func TestMA73PageFIFO(t *testing.T) {
+	p := m73Data(25*(8<<10)+37, 9901, true)
+	seq := []int64{0, 1, 0, 2, 0, 1, 3, 7, 7, 4, 25, 5, 25, 3, 0}
+	for _, cap := range []int{2, 3, 4, 9} {
+		r := &m73Meter{ReaderAt: bytes.NewReader(p)}
+		v := dwDcore_newPageView(r, int64(len(p)), 8<<10, cap)
+		var fifo []int64
+		reads, calls := int64(0), int64(0)
+		for _, n := range seq {
+			if !slices.Contains(fifo, n) {
+				if len(fifo) == cap {
+					fifo = fifo[1:]
+				}
+				fifo = append(fifo, n)
+				calls++
+				reads += min(8<<10, int64(len(p))-n*(8<<10))
+			}
+			if !bytes.Equal(v.page(n), p[n*(8<<10):min(int64(len(p)), (n+1)*(8<<10))]) || calls != r.c.Load() || reads != r.n.Load() || reads != v.Reads {
+				t.Fatalf("FIFO or page-byte mismatch cap=%d page=%d", cap, n)
+			}
+		}
+	}
+}
+
+func BenchmarkMA73PageFIFO(b *testing.B) {
+	p := m73Data(257*(8<<10), 9901, true)
+	for _, cap := range []int{8, 64, 256} {
+		b.Run(fmt.Sprint(cap), func(b *testing.B) {
+			r := &m73Meter{ReaderAt: bytes.NewReader(p)}
+			b.ReportAllocs()
+			for b.Loop() {
+				v := dwDcore_newPageView(r, int64(len(p)), 8<<10, cap)
+				for n := int64(0); n < 4096; n++ {
+					page := (n * 33) % 257
+					if v.page(page)[0] != p[page*(8<<10)] {
+						b.Fatal("wrong page")
+					}
+				}
+			}
+			b.ReportMetric(float64(r.c.Load())/float64(b.N), "reads/op")
+		})
+	}
+}
+
+func TestMA73WriterAdmission(t *testing.T) {
+	if os.Getenv("MA73_REQUIRE_ADMISSION") != "1" {
+		t.Skip("selected admission mutant")
+	}
+	w := dwDcoreDefaultWParams()
+	w.Window = 8192
+	r := &m73Meter{ReaderAt: bytes.NewReader(nil)}
+	idx, e := dwDcoreBuildWIndex(r, 0, w.Anchor, 1, nil)
+	m73OK(t, e)
+	for _, cell := range []struct{ size, seg int64 }{{1<<63 - 1, 0}, {(dwDcoreWMaxFrames + 1) * 8192, 0}, {4097, 1}, {8192, 1}} {
+		w.Segment = cell.seg
+		var out bytes.Buffer
+		if _, e = dwDcoreWEncode(&out, r, cell.size, r, 0, idx, w); e != dwDcoreErrTooLarge || out.Len() != 0 || r.c.Load() != 0 {
+			t.Fatalf("wanted preflight refusal at %#v, got %v with %d output bytes and %d reads", cell, e, out.Len(), r.c.Load())
+		}
+	}
+}

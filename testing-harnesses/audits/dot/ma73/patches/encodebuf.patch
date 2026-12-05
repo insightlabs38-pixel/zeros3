@@ -1,0 +1,22 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -104278,14 +104278,17 @@
+ 		rd   int64
+ 		err  error
+ 	}
+-	nwin := (tsize + wp.Window - 1) / wp.Window
++	nwin := tsize / wp.Window
++	if tsize%wp.Window != 0 {
++		nwin++
++	}
+ 	if nwin > dwDcoreWMaxFrames {
+ 		return st, dwDcoreErrTooLarge
+ 	}
+ 	inflight := wp.Workers * 2
+ 	jobs := make(chan *job, inflight)
+ 	order := make(chan *job, inflight)
+-	pool := sync.Pool{New: func() any { return make([]byte, wp.Window) }}
++	pool := sync.Pool{New: func() any { return make([]byte, min(wp.Window, tsize)) }}
+ 	var wg sync.WaitGroup
+ 	for w := 0; w < wp.Workers; w++ {
+ 		wg.Add(1)

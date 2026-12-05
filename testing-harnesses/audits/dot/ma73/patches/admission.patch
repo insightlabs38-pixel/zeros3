@@ -1,0 +1,31 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -104248,7 +104248,17 @@
+ 	if !wp.valid() || idx == nil || idx.size != bsize || tsize < 0 {
+ 		return st, dwDcoreErrParams
+ 	}
++	nwin := tsize / wp.Window
++	if tsize%wp.Window != 0 {
++		nwin++
++	}
++	if nwin > dwDcoreWMaxFrames {
++		return st, dwDcoreErrTooLarge
++	}
+ 	segmented := wp.Segment > 0 && wp.Segment < wp.Window
++	if fmax := min(tsize, wp.Window); segmented && fmax > 0 && (fmax-1)/wp.Segment >= dwDcoreWMaxSegments {
++		return st, dwDcoreErrTooLarge
++	}
+ 	coded := segmented && wp.Coded
+ 	magic, trailer := dwDcore_wMagic, dwDcore_wTrailerMagic
+ 	switch {
+@@ -104278,10 +104288,6 @@
+ 		rd   int64
+ 		err  error
+ 	}
+-	nwin := (tsize + wp.Window - 1) / wp.Window
+-	if nwin > dwDcoreWMaxFrames {
+-		return st, dwDcoreErrTooLarge
+-	}
+ 	inflight := wp.Workers * 2
+ 	jobs := make(chan *job, inflight)
+ 	order := make(chan *job, inflight)

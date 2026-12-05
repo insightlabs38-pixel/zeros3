@@ -1,0 +1,48 @@
+variant=stock run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73PageFIFO/8-2 	      87	   1042554 ns/op	      4096 reads/op	  131400 B/op	     598 allocs/op
+BenchmarkMA73PageFIFO/64-2         	      98	   1480508 ns/op	      4096 reads/op	  599186 B/op	     145 allocs/op
+BenchmarkMA73PageFIFO/256-2        	      49	   1893685 ns/op	      4096 reads/op	 2200026 B/op	     295 allocs/op
+PASS
+variant=final run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73PageFIFO/8-2 	     108	    995045 ns/op	      4096 reads/op	   65992 B/op	      14 allocs/op
+BenchmarkMA73PageFIFO/64-2         	      85	   1166737 ns/op	      4096 reads/op	  534676 B/op	      82 allocs/op
+BenchmarkMA73PageFIFO/256-2        	      74	   1436538 ns/op	      4096 reads/op	 2138653 B/op	     280 allocs/op
+PASS
+variant=stock run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73PageFIFO/8-2 	      91	   1029045 ns/op	      4096 reads/op	  131401 B/op	     598 allocs/op
+BenchmarkMA73PageFIFO/64-2         	      96	   1174143 ns/op	      4096 reads/op	  599242 B/op	     145 allocs/op
+BenchmarkMA73PageFIFO/256-2        	      69	   1537362 ns/op	      4096 reads/op	 2200022 B/op	     295 allocs/op
+PASS
+variant=final run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73PageFIFO/8-2 	     105	   1188922 ns/op	      4096 reads/op	   65992 B/op	      14 allocs/op
+BenchmarkMA73PageFIFO/64-2         	      74	   1302542 ns/op	      4096 reads/op	  534677 B/op	      82 allocs/op
+BenchmarkMA73PageFIFO/256-2        	      55	   1816088 ns/op	      4096 reads/op	 2138589 B/op	     280 allocs/op
+PASS
+variant=stock run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73PageFIFO/8-2 	      81	   2037379 ns/op	      4096 reads/op	  131469 B/op	     598 allocs/op
+BenchmarkMA73PageFIFO/64-2         	      93	   1268433 ns/op	      4096 reads/op	  599184 B/op	     145 allocs/op
+BenchmarkMA73PageFIFO/256-2        	      57	   5396890 ns/op	      4096 reads/op	 2200022 B/op	     295 allocs/op
+PASS
+variant=final run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73PageFIFO/8-2 	      19	   5479197 ns/op	      4096 reads/op	   65992 B/op	      14 allocs/op
+BenchmarkMA73PageFIFO/64-2         	      27	  10054411 ns/op	      4096 reads/op	  534672 B/op	      82 allocs/op
+BenchmarkMA73PageFIFO/256-2        	      52	   2091861 ns/op	      4096 reads/op	 2138581 B/op	     280 allocs/op
+PASS

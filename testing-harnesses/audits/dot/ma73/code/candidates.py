@@ -184,4 +184,48 @@ if 'encodebuf' in m:
 
  s=full[:a]+s+full[b:]
 
+if 'admission' in m:
+ a=s.index('func dwDcoreWEncode(')
+ b=s.index('func dwDcore_writeTable(',a)
+ full=s
+ s=full[a:b]
+ i=s.index('\n\tnwin :=')
+ j=s.index('\n\tinflight :=',i)
+ s=s[:i]+s[j:]
+ r("""	segmented := wp.Segment > 0 && wp.Segment < wp.Window
+	coded := segmented && wp.Coded""","""	nwin := tsize/wp.Window
+	if tsize%wp.Window!=0 { nwin++ }
+	if nwin>dwDcoreWMaxFrames {
+		return st,dwDcoreErrTooLarge
+	}
+	segmented := wp.Segment > 0 && wp.Segment < wp.Window
+	if fmax:=min(tsize,wp.Window); segmented && fmax>0 && (fmax-1)/wp.Segment>=dwDcoreWMaxSegments {
+		return st,dwDcoreErrTooLarge
+	}
+	coded := segmented && wp.Coded""")
+ s=full[:a]+s+full[b:]
+
+if 'pagering' in m:
+ a=s.index('type dwDcore_pageView struct')
+ b=s.index('func (v *dwDcore_pageView) forward',a)
+ full=s
+ s=full[a:b]
+ r("""	order []int64
+	cap   int""","""	order []int64
+	next int
+	cap   int""")
+ r("""	if len(v.order) >= v.cap { // evict oldest, reuse its buffer
+		old := v.order[0]
+		v.order = v.order[1:]""","""	full := len(v.order)>=v.cap
+	if full { // evict oldest, reuse its buffer and queue slot
+		old := v.order[v.next]""")
+ r("	v.order = append(v.order, n)","""	if full {
+		v.order[v.next]=n
+		v.next++
+		if v.next==len(v.order) { v.next=0 }
+	} else {
+		v.order = append(v.order,n)
+	}""")
+ s=full[:a]+s+full[b:]
+
 Path(sys.argv[2]).write_text(s)

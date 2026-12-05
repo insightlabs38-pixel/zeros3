@@ -1,0 +1,132 @@
+variant=stock run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73Encode/65536/1-2         	     120	    857392 ns/op	  76.44 MB/s	      8122 wireB	 4414308 B/op	      64 allocs/op
+BenchmarkMA73Encode/65536/2-2         	     164	    649033 ns/op	 100.97 MB/s	      8162 wireB	 4403551 B/op	      97 allocs/op
+BenchmarkMA73Encode/65536/3-2         	     187	    582116 ns/op	 112.58 MB/s	      8160 wireB	 4447279 B/op	     240 allocs/op
+BenchmarkMA73Encode/720896/1-2        	     100	   1276831 ns/op	 564.60 MB/s	     81008 wireB	 1360517 B/op	     222 allocs/op
+BenchmarkMA73Encode/720896/2-2        	      70	   1506589 ns/op	 478.50 MB/s	     81502 wireB	 1471008 B/op	     568 allocs/op
+BenchmarkMA73Encode/720896/3-2        	      40	   9996477 ns/op	  72.12 MB/s	     81462 wireB	 2432518 B/op	    2098 allocs/op
+PASS
+variant=segment run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73Encode/65536/1-2         	     100	   1406049 ns/op	  46.61 MB/s	      8122 wireB	 4371310 B/op	      64 allocs/op
+BenchmarkMA73Encode/65536/2-2         	     159	    656252 ns/op	  99.86 MB/s	      8162 wireB	 4344085 B/op	      88 allocs/op
+BenchmarkMA73Encode/65536/3-2         	     152	    703844 ns/op	  93.11 MB/s	      8160 wireB	 4453252 B/op	     233 allocs/op
+BenchmarkMA73Encode/720896/1-2        	      68	   1339805 ns/op	 538.06 MB/s	     81008 wireB	 1362534 B/op	     222 allocs/op
+BenchmarkMA73Encode/720896/2-2        	     100	   1277164 ns/op	 564.45 MB/s	     81502 wireB	 1273030 B/op	     505 allocs/op
+BenchmarkMA73Encode/720896/3-2        	      73	   1674183 ns/op	 430.60 MB/s	     81462 wireB	 2251543 B/op	    2035 allocs/op
+PASS
+variant=encodebuf run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73Encode/65536/1-2         	     385	    253482 ns/op	 258.54 MB/s	      8122 wireB	  205883 B/op	      63 allocs/op
+BenchmarkMA73Encode/65536/2-2         	     391	    257801 ns/op	 254.21 MB/s	      8162 wireB	  200477 B/op	      95 allocs/op
+BenchmarkMA73Encode/65536/3-2         	     247	    426834 ns/op	 153.54 MB/s	      8160 wireB	  333379 B/op	     241 allocs/op
+BenchmarkMA73Encode/720896/1-2        	      78	   1331148 ns/op	 541.56 MB/s	     81008 wireB	 1322947 B/op	     221 allocs/op
+BenchmarkMA73Encode/720896/2-2        	      81	   1220833 ns/op	 590.50 MB/s	     81502 wireB	 1489507 B/op	     569 allocs/op
+BenchmarkMA73Encode/720896/3-2        	      49	   2071130 ns/op	 348.07 MB/s	     81462 wireB	 2467089 B/op	    2097 allocs/op
+PASS
+variant=segment-encodebuf run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73Encode/65536/1-2         	     476	    250523 ns/op	 261.60 MB/s	      8122 wireB	  225403 B/op	      63 allocs/op
+BenchmarkMA73Encode/65536/2-2         	     354	    257191 ns/op	 254.81 MB/s	      8162 wireB	  205066 B/op	      87 allocs/op
+BenchmarkMA73Encode/65536/3-2         	     262	    410140 ns/op	 159.79 MB/s	      8160 wireB	  332450 B/op	     233 allocs/op
+BenchmarkMA73Encode/720896/1-2        	      70	   1301111 ns/op	 554.06 MB/s	     81008 wireB	 1383701 B/op	     222 allocs/op
+BenchmarkMA73Encode/720896/2-2        	      99	   1419513 ns/op	 507.85 MB/s	     81502 wireB	 1276594 B/op	     505 allocs/op
+BenchmarkMA73Encode/720896/3-2        	      13	  10666124 ns/op	  67.59 MB/s	     81462 wireB	 2387752 B/op	    2038 allocs/op
+PASS
+variant=stock run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73Encode/65536/1-2         	      14	   7291262 ns/op	   8.99 MB/s	      8122 wireB	 4537593 B/op	      68 allocs/op
+BenchmarkMA73Encode/65536/2-2         	     100	   1280651 ns/op	  51.17 MB/s	      8162 wireB	 4415165 B/op	      97 allocs/op
+BenchmarkMA73Encode/65536/3-2         	     153	    704136 ns/op	  93.07 MB/s	      8160 wireB	 4439639 B/op	     240 allocs/op
+BenchmarkMA73Encode/720896/1-2        	      82	   1263219 ns/op	 570.68 MB/s	     81008 wireB	 1375055 B/op	     222 allocs/op
+BenchmarkMA73Encode/720896/2-2        	      98	   1075095 ns/op	 670.54 MB/s	     81502 wireB	 1466914 B/op	     568 allocs/op
+BenchmarkMA73Encode/720896/3-2        	      80	   1490672 ns/op	 483.60 MB/s	     81462 wireB	 2440624 B/op	    2098 allocs/op
+PASS
+variant=segment run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73Encode/65536/1-2         	     141	    733067 ns/op	  89.40 MB/s	      8122 wireB	 4398269 B/op	      64 allocs/op
+BenchmarkMA73Encode/65536/2-2         	     164	    644004 ns/op	 101.76 MB/s	      8162 wireB	 4329718 B/op	      88 allocs/op
+BenchmarkMA73Encode/65536/3-2         	     150	    734737 ns/op	  89.20 MB/s	      8160 wireB	 4439567 B/op	     233 allocs/op
+BenchmarkMA73Encode/720896/1-2        	      67	   1351980 ns/op	 533.22 MB/s	     81008 wireB	 1366309 B/op	     221 allocs/op
+BenchmarkMA73Encode/720896/2-2        	      75	   1392557 ns/op	 517.68 MB/s	     81502 wireB	 1268059 B/op	     505 allocs/op
+BenchmarkMA73Encode/720896/3-2        	      64	   1611167 ns/op	 447.44 MB/s	     81462 wireB	 2253652 B/op	    2035 allocs/op
+PASS
+variant=encodebuf run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73Encode/65536/1-2         	     462	    235111 ns/op	 278.75 MB/s	      8122 wireB	  208211 B/op	      63 allocs/op
+BenchmarkMA73Encode/65536/2-2         	     422	    256010 ns/op	 255.99 MB/s	      8162 wireB	  253225 B/op	      96 allocs/op
+BenchmarkMA73Encode/65536/3-2         	     288	    401423 ns/op	 163.26 MB/s	      8160 wireB	  364520 B/op	     241 allocs/op
+BenchmarkMA73Encode/720896/1-2        	      82	   1208396 ns/op	 596.57 MB/s	     81008 wireB	 1379863 B/op	     222 allocs/op
+BenchmarkMA73Encode/720896/2-2        	     100	   1125632 ns/op	 640.44 MB/s	     81502 wireB	 1465744 B/op	     568 allocs/op
+BenchmarkMA73Encode/720896/3-2        	      62	   2182195 ns/op	 330.35 MB/s	     81462 wireB	 2476347 B/op	    2098 allocs/op
+PASS
+variant=segment-encodebuf run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73Encode/65536/1-2         	     100	   3750319 ns/op	  17.47 MB/s	      8122 wireB	  199646 B/op	      64 allocs/op
+BenchmarkMA73Encode/65536/2-2         	     388	    343277 ns/op	 190.91 MB/s	      8162 wireB	  213465 B/op	      88 allocs/op
+BenchmarkMA73Encode/65536/3-2         	     211	    492040 ns/op	 133.19 MB/s	      8160 wireB	  305561 B/op	     233 allocs/op
+BenchmarkMA73Encode/720896/1-2        	      80	   1551318 ns/op	 464.70 MB/s	     81008 wireB	 1339297 B/op	     221 allocs/op
+BenchmarkMA73Encode/720896/2-2        	      84	   1224457 ns/op	 588.75 MB/s	     81502 wireB	 1314594 B/op	     506 allocs/op
+BenchmarkMA73Encode/720896/3-2        	      42	   2582131 ns/op	 279.19 MB/s	     81462 wireB	 2251462 B/op	    2034 allocs/op
+PASS
+variant=stock run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73Encode/65536/1-2         	     116	    892498 ns/op	  73.43 MB/s	      8122 wireB	 4371708 B/op	      64 allocs/op
+BenchmarkMA73Encode/65536/2-2         	     177	    626190 ns/op	 104.66 MB/s	      8162 wireB	 4342526 B/op	      95 allocs/op
+BenchmarkMA73Encode/65536/3-2         	     162	    645341 ns/op	 101.55 MB/s	      8160 wireB	 4445083 B/op	     240 allocs/op
+BenchmarkMA73Encode/720896/1-2        	      81	   1374563 ns/op	 524.45 MB/s	     81008 wireB	 1347253 B/op	     221 allocs/op
+BenchmarkMA73Encode/720896/2-2        	      79	   1299115 ns/op	 554.91 MB/s	     81502 wireB	 1453334 B/op	     567 allocs/op
+BenchmarkMA73Encode/720896/3-2        	      68	   1747569 ns/op	 412.51 MB/s	     81462 wireB	 2464304 B/op	    2098 allocs/op
+PASS
+variant=segment run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73Encode/65536/1-2         	     151	    683303 ns/op	  95.91 MB/s	      8122 wireB	 4378033 B/op	      64 allocs/op
+BenchmarkMA73Encode/65536/2-2         	     147	    678779 ns/op	  96.55 MB/s	      8162 wireB	 4383996 B/op	      89 allocs/op
+BenchmarkMA73Encode/65536/3-2         	     165	    660192 ns/op	  99.27 MB/s	      8160 wireB	 4423257 B/op	     232 allocs/op
+BenchmarkMA73Encode/720896/1-2        	     100	   1061211 ns/op	 679.31 MB/s	     81008 wireB	 1368494 B/op	     223 allocs/op
+BenchmarkMA73Encode/720896/2-2        	      75	   1272448 ns/op	 566.54 MB/s	     81502 wireB	 1270651 B/op	     505 allocs/op
+BenchmarkMA73Encode/720896/3-2        	      72	   3160204 ns/op	 228.12 MB/s	     81462 wireB	 2257935 B/op	    2036 allocs/op
+PASS
+variant=encodebuf run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73Encode/65536/1-2         	      62	   1514925 ns/op	  43.26 MB/s	      8122 wireB	  247444 B/op	      64 allocs/op
+BenchmarkMA73Encode/65536/2-2         	     261	    390272 ns/op	 167.92 MB/s	      8162 wireB	  230758 B/op	      96 allocs/op
+BenchmarkMA73Encode/65536/3-2         	     244	    445316 ns/op	 147.17 MB/s	      8160 wireB	  351543 B/op	     241 allocs/op
+BenchmarkMA73Encode/720896/1-2        	      54	   1722563 ns/op	 418.50 MB/s	     81008 wireB	 1291827 B/op	     220 allocs/op
+BenchmarkMA73Encode/720896/2-2        	      82	   1301707 ns/op	 553.81 MB/s	     81502 wireB	 1472957 B/op	     568 allocs/op
+BenchmarkMA73Encode/720896/3-2        	      68	   1581905 ns/op	 455.71 MB/s	     81462 wireB	 2474845 B/op	    2098 allocs/op
+PASS
+variant=segment-encodebuf run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA73Encode/65536/1-2         	     463	    228492 ns/op	 286.82 MB/s	      8122 wireB	  222081 B/op	      63 allocs/op
+BenchmarkMA73Encode/65536/2-2         	     464	    234730 ns/op	 279.20 MB/s	      8162 wireB	  202485 B/op	      87 allocs/op
+BenchmarkMA73Encode/65536/3-2         	     280	    364931 ns/op	 179.58 MB/s	      8160 wireB	  324928 B/op	     233 allocs/op
+BenchmarkMA73Encode/720896/1-2        	      93	   1019555 ns/op	 707.07 MB/s	     81008 wireB	 1368559 B/op	     223 allocs/op
+BenchmarkMA73Encode/720896/2-2        	      97	   1076258 ns/op	 669.82 MB/s	     81502 wireB	 1284704 B/op	     505 allocs/op
+BenchmarkMA73Encode/720896/3-2        	      75	   1524598 ns/op	 472.84 MB/s	     81462 wireB	 2222057 B/op	    2034 allocs/op
+PASS

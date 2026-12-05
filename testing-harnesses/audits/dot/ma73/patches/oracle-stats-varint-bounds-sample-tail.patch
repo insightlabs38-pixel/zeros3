@@ -1,0 +1,158 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -103086,8 +103086,7 @@
+ func (c *dwDcore_countWriter) Write(p []byte) (int, error) { c.n += len(p); return len(p), nil }
+ 
+ func dwDcore_uvLen(v uint64) int {
+-	var b [binary.MaxVarintLen64]byte
+-	return binary.PutUvarint(b[:], v)
++	return max(1, (bits.Len64(v)+6)/7)
+ }
+ 
+ // usedBases returns first-use renumbering of the bases referenced by ops.
+@@ -103137,9 +103136,8 @@
+ 
+ // Stats computes ProgStats without serializing.
+ func dwDcoreStats(ops []dwDcoreOp) dwDcoreProgStats {
+-	remap, order := dwDcore_usedBases(ops)
++	remap := map[int]int{}
+ 	var s dwDcoreProgStats
+-	s.Bases = len(order)
+ 	for _, o := range ops {
+ 		if o.Base < 0 {
+ 			for n := o.N; n > 0; {
+@@ -103151,9 +103149,15 @@
+ 			}
+ 			continue
+ 		}
++		id, ok := remap[o.Base]
++		if !ok {
++			id = s.Bases
++			remap[o.Base] = id
++			s.Bases++
++		}
+ 		s.Copies++
+ 		s.CopyBytes += o.N
+-		s.CopyProg += 1 + int64(dwDcore_uvLen(uint64(remap[o.Base]))+dwDcore_uvLen(uint64(o.Off))+dwDcore_uvLen(uint64(o.N)))
++		s.CopyProg += 1 + int64(dwDcore_uvLen(uint64(id))+dwDcore_uvLen(uint64(o.Off))+dwDcore_uvLen(uint64(o.N)))
+ 	}
+ 	return s
+ }
+@@ -103170,12 +103174,7 @@
+ 	if frameSpan <= 0 {
+ 		frameSpan = 128 << 10
+ 	}
+-	prog, order := dwDcoreProgram(ops)
+-	_ = prog
+-	remap := map[int]int{}
+-	for i, b := range order {
+-		remap[b] = i
+-	}
++	remap, order := dwDcore_usedBases(ops)
+ 	total := int64(dwDcoreEnvelopeFixed) + int64(len(order))*dwDcoreBaseRefBytes
+ 	var frame []byte
+ 	var span int64
+@@ -103223,8 +103222,8 @@
+ // Estimate is the cheap staged cost estimate of a program.
+ type dwDcoreEstimate struct {
+ 	Stats dwDcoreProgStats
+-	// Upper is a hard upper bound: the raw program inside an uncompressed
+-	// envelope. The exact size can never exceed it.
++	// Upper includes raw program bytes and a conservative framing allowance.
++	// It bounds the exact size for nonnegative, internally consistent ops.
+ 	Upper int64
+ 	// Est is the point estimate; Lower is a heuristic lower confidence value
+ 	// (NOT a proof): it assumes the sampled literal ratio is Conf times better.
+@@ -103268,6 +103267,9 @@
+ 	}
+ 	per := o.SampleBytes / o.Slices
+ 	step := total / int64(o.Slices)
++	if per <= 0 || step <= 0 {
++		return nil
++	}
+ 	out := make([]byte, 0, o.SampleBytes)
+ 	var pos, next int64
+ 	for _, op := range ops {
+@@ -103310,10 +103312,31 @@
+ 	o.defaults()
+ 	s := dwDcoreStats(ops)
+ 	fixed := int64(dwDcoreEnvelopeFixed) + int64(s.Bases)*dwDcoreBaseRefBytes + 8
+-	e := dwDcoreEstimate{Stats: s, Upper: fixed + s.RawProgramBytes()}
++	// Each emitted operation can close at most one frame. The per-frame
++	// header uses at most the varint widths of the full record totals.
++	// Keep the old estimate clamp separate so comparator ordering is unchanged.
++	raw := s.RawProgramBytes()
++	maxFrames := int64(s.Copies) + int64(s.Lits)
++	header := int64(1 + dwDcore_uvLen(uint64(s.CopyBytes+s.LitBytes)) + dwDcore_uvLen(uint64(raw)))
++	baseBytes := fixed - 8
++	upper := max(fixed+raw, baseBytes+raw+maxFrames*header+int64(dwDcore_uvLen(uint64(maxFrames))))
++	e := dwDcoreEstimate{Stats: s, Upper: upper}
+ 	ratio := 1.0
+ 	if s.LitBytes > 64 {
+-		smp := dwDcore_sampleLiterals(ops, s.LitBytes, o)
++		var smp []byte
++		// A sole literal that fits the sample can be borrowed here:
++		// both size estimators consume it synchronously and do not retain it.
++		if s.Lits == 1 && s.LitBytes <= int64(o.SampleBytes) {
++			for _, op := range ops {
++				if op.Base < 0 && len(op.Lit) > 0 {
++					smp = op.Lit
++					break
++				}
++			}
++		}
++		if smp == nil {
++			smp = dwDcore_sampleLiterals(ops, s.LitBytes, o)
++		}
+ 		if o.Entropy {
+ 			ratio = dwDcore_entropyRatio(smp)
+ 		} else if len(smp) > 0 {
+@@ -103327,8 +103350,8 @@
+ 	if e.Lower > e.Est {
+ 		e.Lower = e.Est
+ 	}
+-	if e.Est > e.Upper {
+-		e.Est = e.Upper
++	if clamp := fixed + raw; e.Est > clamp {
++		e.Est = clamp
+ 	}
+ 	return e
+ }
+@@ -105043,6 +105066,9 @@
+ 	if !wp.valid() || off < 0 || n < 0 || off > w.Size || n > w.Size-off {
+ 		return nil, st, dwDcoreErrParams
+ 	}
++	if n == 0 {
++		return []byte{}, st, nil
++	}
+ 	v := dwDcore_newPageView(base, w.BaseSize, wp.PageSize, wp.CachePages)
+ 	out := make([]byte, 0, n)
+ 	// first frame containing off
+@@ -105055,7 +105081,11 @@
+ 			hi = m
+ 		}
+ 	}
+-	buf := make([]byte, w.maxWindow)
++	need := w.maxWindow
++	if lo < len(w.frames) && off+n <= w.tstart[lo]+w.frames[lo].tlen {
++		need = w.frames[lo].tlen
++	}
++	buf := make([]byte, need)
+ 	for i := lo; i < len(w.frames) && int64(len(out)) < n; i++ {
+ 		fb := buf[:w.frames[i].tlen]
+ 		if err := w.decodeFrame(i, v, fb); err != nil {
+@@ -105095,8 +105125,12 @@
+ 		}
+ 		return out, nil
+ 	}
+-	if n > 0 && int64(cap(*scratch)) < w.maxWindow {
+-		*scratch = make([]byte, w.maxWindow)
++	need := w.maxWindow
++	if lo < len(w.frames) && off+n <= w.tstart[lo]+w.frames[lo].tlen {
++		need = w.frames[lo].tlen
++	}
++	if n > 0 && int64(cap(*scratch)) < need {
++		*scratch = make([]byte, need)
+ 	}
+ 	for i := lo; i < len(w.frames) && int64(len(out)) < n; i++ {
+ 		fb := (*scratch)[:w.frames[i].tlen]

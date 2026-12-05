@@ -1,0 +1,25 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -104587,10 +104587,18 @@
+ 		}
+ 	}
+ 	cut(tlen)
+-	hdr := binary.AppendUvarint(nil, uint64(len(segs)))
+-	dir = append(hdr, dir...)
+-	out = append(binary.AppendUvarint(nil, uint64(len(dir))), dir...)
+-	units = []int64{int64(len(out))}
++	var hdr [binary.MaxVarintLen64]byte
++	h := binary.AppendUvarint(hdr[:0], uint64(len(segs)))
++	dlen := len(h) + len(dir)
++	n := dwDcore_uvLen(uint64(dlen)) + dlen
++	for _, p := range segs {
++		n += len(p)
++	}
++	out = binary.AppendUvarint(make([]byte, 0, n), uint64(dlen))
++	out = append(out, h...)
++	out = append(out, dir...)
++	units = make([]int64, 1, len(segs)+1)
++	units[0] = int64(len(out))
+ 	for _, p := range segs {
+ 		out = append(out, p...)
+ 		units = append(units, int64(len(p)))
