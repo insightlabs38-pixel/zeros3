@@ -1,0 +1,19 @@
+# LR31: Exact piece offsets without a full prefix table
+
+**Verdict: PROMISING for request-local index memory and fresh reads, not a default recommendation.** Four complete primary papers and their source-to-engine transfers: [SOURCES.md](SOURCES.md). Code is a request-local auxiliary index; there is no persisted format change. Pin: qualified DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43 with the published MA44 reference composition.
+
+| Controlled result | Measurement |
+|---|---|
+| Bounded eight-piece walk | 8,192 pieces: 65,536 → 8,184 retained index bytes (-87.5%); total piece+index payload 393,216 → 335,864 (-14.6%). The simple prototype's first query including build was slower, so the native patch builds a checkpoint with eight direct length additions. |
+| Optimized native fresh cached 4 KiB | 8,192 pieces: 65,885 → 8,541 B/op and 23.3 → 6.74 µs interleaved process medians; allocations remained six. 127 pieces: 1,380 → 484 B/op; seven pieces use no side table. No I/O claim. |
+| Warm random first point, table already built | Stock vs stride-8 prototype at 8,192: nginx 69.26 → 65.30 ns; zstd 70.09 → 64.80 ns. At 65,536 pieces/8.88 GB logical, nginx 98.84 → 102.40 ns. Native 8,192 cached 1-byte read median 153.2 → 142.0 ns; 127-piece read 80.96 → 87.97 ns. |
+| Relative and learned alternatives | 64-bit checkpoints + 32-bit relative starts are exact above 4 GiB, use 278,528 vs 524,288 index bytes at 65,536 pieces, and improve its warm query (84.83 vs 98.84 ns) at substantially higher build+first time. Verified model hit rates 49.34%/28.45% for 8,192 nginx/zstd, 0.53% for phased input; better warm lookup is not a sufficient reason to build it per request. |
+| CPU-cache pressure | Interleave queries over 160 independent 16,384-piece objects: flat64 205.4 ns, flat32 149.9, sample8 214.8, relative 128.4, model 111.9. This counts no build or payload read and had individual timing outliers; the compact relative layout is worth retaining for high-reuse readers. |
+| Existing native cursor | First five runs were noisy (including a false-looking large slowdown); six longer single-CPU repetitions gave 535.45 vs 536.1 ns at 8,192 and 319.85 vs 333.95 ns at 127, with equal B/op. Large compact lane still has a 6.8 µs outlier; no tail or cursor speedup claim. |
+
+The benchmarked large host-resident payload has realistic CDC length samples but not an authentic multi-gigabyte object. Native cached fixtures and signed scratch fixtures are separate. Space gain is in the auxiliary request index only; these are not server RSS, disk or signed S3 throughput claims.
+
+**Exactness:** 3,931,216 search comparisons across authenticated CDC-derived distributions and edge cases; 6,830 native ranged checks plus full payloads per implementation, with identical receipts, and 4 GiB/16 TiB arithmetic controls. Random byte offsets, every piece cut point, large relative overflow and nil/small structures were exercised. On actual scratch CAS, eight in-range windows prefetched exactly the same piece sets. At EOF the incumbent scheduled one final read with a zero byte intersection; both compact variants avoid it. No stored data or seek semantics changed for valid reads.
+**Qualification:** sample8fast and relative independently passed grouped/loose lifecycle and repair, targeted race, 48 signed loopback operations each, and single-file builds. All three published unified diffs reapply cleanly and give the exact tested sources. No full root suite, network storage, or production install was attempted.
+
+Start with [sample8fast.patch](patches/sample8fast.patch) only after retargeting to current development; a relative-table alternative and simple construction control are preserved separately, not stacked. See [reproduction and limits](REPRODUCE.md), [method](METHOD.md), [remaining audit queue](NEXT.md) and raw measurements. Active DF40 text accepted both prerequisite and compact patch in disposable scratch; no development run or edit.

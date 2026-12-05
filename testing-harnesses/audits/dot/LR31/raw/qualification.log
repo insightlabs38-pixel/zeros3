@@ -1,0 +1,37 @@
+== stock
+--- PASS: TestLR31PrefetchWindows (0.90s)
+PASS
+ok  	zeros3	0.909s
+3a9ec53851deffdda68ac88ebd3bc03f3724858c8b2cfb7db5b3b456e241b60a  zeros3.go
+== sample8fast
+--- PASS: TestMA44Exact (0.01s)
+--- PASS: TestLR31NativeRead (0.16s)
+--- PASS: TestLR31NativeLocate (0.00s)
+--- PASS: TestLR31PrefetchWindows (0.29s)
+MA44SIGNED {"allocated_during_requests":213833408,"allocations":11807,"clients":2,"cpu_ns":107075000,"grouped":false,"latency_ns":{"head":[103927,452197],"put":[2259939,2069572],"range4":[842681,1795424,1654330,1638327,5632411,977280,1842473,726261],"range64":[1531299,1817808,1906756,2348247,1108973,828966],"whole":[9501252,10309221,12418723,10718032,13999013,9854944]},"object":"d774fffa83da2a96a3bd198369c1df12a0886033955ef4b8b82096ac5068f101","p50_p95_p99_ns":{"head":[103927,452197,452197],"put":[2069572,2259939,2259939],"range4":[1638327,5632411,5632411],"range64":[1531299,2348247,2348247],"whole":[10309221,13999013,13999013]},"wall_ns":50429734}
+MA44SIGNED {"allocated_during_requests":213371160,"allocations":11024,"clients":2,"cpu_ns":114122000,"grouped":true,"latency_ns":{"head":[111378,210157],"put":[1922420,1849415],"range4":[938726,977098,2524634,751163,2142477,1065261,855340,766877],"range64":[1909875,2091335,3606606,2149207,2814181,1362635],"whole":[10792344,9729737,11019016,8979245,12573445,12538128]},"object":"d774fffa83da2a96a3bd198369c1df12a0886033955ef4b8b82096ac5068f101","p50_p95_p99_ns":{"head":[111378,210157,210157],"put":[1849415,1922420,1922420],"range4":[938726,2524634,2524634],"range64":[2091335,3606606,3606606],"whole":[10792344,12573445,12573445]},"wall_ns":48169470}
+--- PASS: TestMA44SignedBodyRecords (2.18s)
+--- PASS: TestAuthorityDeltaLifecycleAndReclaim (0.80s)
+--- PASS: TestAuthorityObjectRepairPreservesRecordUntilExactReplacement (0.04s)
+--- PASS: TestB9GroupedLifecycle (3.49s)
+--- PASS: TestB9MixedLegacyAndGrouped (0.84s)
+PASS
+ok  	zeros3	7.817s
+ok  	zeros3	3.849s
+5bac26a90f73de822aa11355bb680a8d17feaa36265bbdb500bd11bfceb35daf  zeros3.go
+== relative
+--- PASS: TestMA44Exact (0.01s)
+--- PASS: TestLR31NativeRead (0.15s)
+--- PASS: TestLR31NativeLocate (0.00s)
+--- PASS: TestLR31PrefetchWindows (0.27s)
+MA44SIGNED {"allocated_during_requests":213147096,"allocations":11857,"clients":2,"cpu_ns":121515000,"grouped":false,"latency_ns":{"head":[425922,189325],"put":[4805241,4474368],"range4":[928891,1379881,2058826,1189935,2035475,493054,719188,2330023],"range64":[1488826,1454749,1542507,2950079,2777078,1442956],"whole":[9068235,13053240,13688734,13156641,10319508,10090211]},"object":"d774fffa83da2a96a3bd198369c1df12a0886033955ef4b8b82096ac5068f101","p50_p95_p99_ns":{"head":[189325,425922,425922],"put":[4474368,4805241,4805241],"range4":[1189935,2330023,2330023],"range64":[1488826,2950079,2950079],"whole":[10319508,13688734,13688734]},"wall_ns":56978892}
+MA44SIGNED {"allocated_during_requests":213396864,"allocations":10995,"clients":2,"cpu_ns":142617000,"grouped":true,"latency_ns":{"head":[159551,913857],"put":[2198736,1715958],"range4":[962221,1345424,1640675,2009190,2864780,1831792,2008318,2150013],"range64":[1796480,1908058,1286005,2641283,3653099,1398328],"whole":[7518188,10987470,15744983,14216690,15146612,16962781]},"object":"d774fffa83da2a96a3bd198369c1df12a0886033955ef4b8b82096ac5068f101","p50_p95_p99_ns":{"head":[159551,913857,913857],"put":[1715958,2198736,2198736],"range4":[1831792,2864780,2864780],"range64":[1796480,3653099,3653099],"whole":[14216690,16962781,16962781]},"wall_ns":61796433}
+--- PASS: TestMA44SignedBodyRecords (2.15s)
+--- PASS: TestAuthorityDeltaLifecycleAndReclaim (0.79s)
+--- PASS: TestAuthorityObjectRepairPreservesRecordUntilExactReplacement (0.03s)
+--- PASS: TestB9GroupedLifecycle (1.09s)
+--- PASS: TestB9MixedLegacyAndGrouped (0.51s)
+PASS
+ok  	zeros3	5.015s
+ok  	zeros3	4.230s
+35ed19ba11a5d25aefc773ff992d1189de67f3d9301bd178db203a2bfcb01299  zeros3.go

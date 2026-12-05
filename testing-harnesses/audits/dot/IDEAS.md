@@ -186,3 +186,7 @@ The request-local cursor improves adjacent cached reads without changing allocat
 ### MA44-IDEA-02: Count prefetch work that becomes an immediate ordinary read
 
 In the legacy xdelta prefetch helper, fewer than two eligible compressed frame jobs can trigger a buffer read before returning without installing a prefetch result. Audit its actual CAS/cache consequences separately; a cheap eligibility pass could avoid a discarded allocation without relaxing verification. Compare one eligible frame, mixed dictionary/no-dictionary spans, and concurrently supplied decoders. Confidence: source observation only; no speed or correctness claim.
+
+### LR31-IDEA-01: Separate routing from data cache footprint on very large pin lists
+
+Checkpoint walks index the already retained 40-byte authPiece records, reducing side bytes by nearly 7 bytes/piece but touching larger primary cache lines. Test a narrow isolated routing index only if real requests show cold random lookups at high counts or many objects per worker; follow the recorded CPU-pressure lane. Distinguish a per-request lookup table from a globally cached authenticated record, and never spend an unbounded amount of time fitting a predictor. Confidence: measured index bytes and isolated timing; actual deployment shape remains unknown.

@@ -1,0 +1,44 @@
+== stock
+    prefetch_test.go:80: LR31PREFETCH off=0 width=1 scheduled=1 budget=1
+    prefetch_test.go:80: LR31PREFETCH off=484067 width=2 scheduled=2 budget=2
+    prefetch_test.go:80: LR31PREFETCH off=484068 width=4096 scheduled=1 budget=4096
+    prefetch_test.go:80: LR31PREFETCH off=2046135 width=168276 scheduled=4 budget=168276
+    prefetch_test.go:80: LR31PREFETCH off=2144976 width=262144 scheduled=5 budget=262144
+    prefetch_test.go:80: LR31PREFETCH off=4310400 width=8192 scheduled=2 budget=8192
+    prefetch_test.go:80: LR31PREFETCH off=6568862 width=90 scheduled=1 budget=19
+    prefetch_test.go:80: LR31PREFETCH off=6568881 width=100 scheduled=1 budget=0
+    prefetch_test.go:80: LR31PREFETCH off=0 width=6568881 scheduled=63 budget=4212243
+== sample8fast
+    prefetch_test.go:80: LR31PREFETCH off=0 width=1 scheduled=1 budget=1
+    prefetch_test.go:80: LR31PREFETCH off=484067 width=2 scheduled=2 budget=2
+    prefetch_test.go:80: LR31PREFETCH off=484068 width=4096 scheduled=1 budget=4096
+    prefetch_test.go:80: LR31PREFETCH off=2046135 width=168276 scheduled=4 budget=168276
+    prefetch_test.go:80: LR31PREFETCH off=2144976 width=262144 scheduled=5 budget=262144
+    prefetch_test.go:80: LR31PREFETCH off=4310400 width=8192 scheduled=2 budget=8192
+    prefetch_test.go:80: LR31PREFETCH off=6568862 width=90 scheduled=1 budget=19
+    prefetch_test.go:80: LR31PREFETCH off=6568881 width=100 scheduled=0 budget=0
+    prefetch_test.go:80: LR31PREFETCH off=0 width=6568881 scheduled=63 budget=4212243
+== relative
+    prefetch_test.go:80: LR31PREFETCH off=0 width=1 scheduled=1 budget=1
+    prefetch_test.go:80: LR31PREFETCH off=484067 width=2 scheduled=2 budget=2
+    prefetch_test.go:80: LR31PREFETCH off=484068 width=4096 scheduled=1 budget=4096
+    prefetch_test.go:80: LR31PREFETCH off=2046135 width=168276 scheduled=4 budget=168276
+    prefetch_test.go:80: LR31PREFETCH off=2144976 width=262144 scheduled=5 budget=262144
+    prefetch_test.go:80: LR31PREFETCH off=4310400 width=8192 scheduled=2 budget=8192
+    prefetch_test.go:80: LR31PREFETCH off=6568862 width=90 scheduled=1 budget=19
+    prefetch_test.go:80: LR31PREFETCH off=6568881 width=100 scheduled=0 budget=0
+    prefetch_test.go:80: LR31PREFETCH off=0 width=6568881 scheduled=63 budget=4212243
+== stock explicitly asking it to skip the zero-overlap window (measured baseline failed this stronger property)
+=== RUN   TestLR31PrefetchWindows
+    prefetch_test.go:75: LR31PREFETCH off=0 width=1 scheduled=1 budget=1
+    prefetch_test.go:75: LR31PREFETCH off=484067 width=2 scheduled=2 budget=2
+    prefetch_test.go:75: LR31PREFETCH off=484068 width=4096 scheduled=1 budget=4096
+    prefetch_test.go:75: LR31PREFETCH off=2046135 width=168276 scheduled=4 budget=168276
+    prefetch_test.go:75: LR31PREFETCH off=2144976 width=262144 scheduled=5 budget=262144
+    prefetch_test.go:75: LR31PREFETCH off=4310400 width=8192 scheduled=2 budget=8192
+    prefetch_test.go:75: LR31PREFETCH off=6568862 width=90 scheduled=1 budget=19
+    prefetch_test.go:64: prefetch off=6568881 len=100 want 0 got 1
+--- FAIL: TestLR31PrefetchWindows (0.31s)
+FAIL
+FAIL	zeros3	0.322s
+FAIL

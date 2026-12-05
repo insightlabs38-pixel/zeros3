@@ -1,0 +1,10 @@
+benchmark,samples,median_ns,median_B,median_allocs,min_ns,max_ns
+BenchmarkLR31Native/tiny/random1B,5,55.93,37,0,54.0,60.96
+BenchmarkLR31Native/tiny/fresh4KiB,5,249.8,241,3,242.4,266.9
+BenchmarkLR31Native/tiny/cursor4KiB,5,249.4,168,3,238.6,940.5
+BenchmarkLR31Native/small/random1B,5,81.38,47,0,80.78,86.44
+BenchmarkLR31Native/small/fresh4KiB,5,648.8,484,7,617.5,722.8
+BenchmarkLR31Native/small/cursor4KiB,5,342.8,196,4,320.1,367.3
+BenchmarkLR31Native/large/random1B,5,137.3,47,0,126.6,156.9
+BenchmarkLR31Native/large/fresh4KiB,5,11038.0,8542,6,10780.0,13019.0
+BenchmarkLR31Native/large/cursor4KiB,5,539.6,190,3,527.0,1004.0
