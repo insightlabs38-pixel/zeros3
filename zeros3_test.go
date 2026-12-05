@@ -96,17 +96,17 @@ import (
 //    29419    Streaming reads and aws-chunked SigV4
 //    30278    Packed CAS: pack format, mixed reads, compaction, crash points
 //    31400    Pack-aware gc and immutable repacking (`zeros3 repack`)
-//    32610    Adaptive pack compression (codec 1, DEFLATE)
-//    33672    Scalable packed-chunk locator (sorted immutable levels)
-//    34158    Z2-07: bulk logical-chunk transport (v2)
-//    35609    Hot/warm/cold physical pack tiers
-//    36395    Z2-09: consumer contract (GetBucketLocation, DeleteObjects, tier init, probe, golden vectors)
-//    37150    Z2-10: content-aware tier policy and rebalance
-//    38196    Z2-11: grouped loose-CAS publication (casBatch, publication barrier)
-//    38883    Z2-12: portable snapshot bundles (format, export/import, crash, lifecycle, scale)
-//    40336    Z2-13: pack locality (layout planner, maintenance order) and coalesced packed reads
-//    41690    Z2-14: delta (thin) snapshot bundles (format, planner, identity, chains, crash, lifecycle, scale)
-//    43113    Z2-15: stream-native direct pack ingest (pack writer, sink selection, tail, dedup, crash, multipart, tiers)
+//    32612    Adaptive pack compression (codec 1, DEFLATE)
+//    33674    Scalable packed-chunk locator (sorted immutable levels)
+//    34160    Z2-07: bulk logical-chunk transport (v2)
+//    35611    Hot/warm/cold physical pack tiers
+//    36397    Z2-09: consumer contract (GetBucketLocation, DeleteObjects, tier init, probe, golden vectors)
+//    37152    Z2-10: content-aware tier policy and rebalance
+//    38199    Z2-11: grouped loose-CAS publication (casBatch, publication barrier)
+//    38886    Z2-12: portable snapshot bundles (format, export/import, crash, lifecycle, scale)
+//    40339    Z2-13: pack locality (layout planner, maintenance order) and coalesced packed reads
+//    41693    Z2-14: delta (thin) snapshot bundles (format, planner, identity, chains, crash, lifecycle, scale)
+//    43116    Z2-15: stream-native direct pack ingest (pack writer, sink selection, tail, dedup, crash, multipart, tiers)
 // =============================================================================
 
 // TestMain makes the whole suite hermetic against the
