@@ -1,0 +1,48 @@
+lane=stock
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA83Streams/checker.25093.ext0.lz4/analyze-2         	       1	 179640286 ns/op	93502920 B/op	    4157 allocs/op
+BenchmarkMA83Streams/checker.25093.mixHC.lz4/analyze-2        	       1	 170428782 ns/op	97887864 B/op	    5508 allocs/op
+BenchmarkMA83Streams/sqlite.25093.ext0.lz4/analyze-2          	       3	  51772947 ns/op	12797405 B/op	     641 allocs/op
+PASS
+lane=price
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA83Streams/checker.25093.ext0.lz4/analyze-2         	       1	 920826492 ns/op	93500056 B/op	    3905 allocs/op
+BenchmarkMA83Streams/checker.25093.mixHC.lz4/analyze-2        	       1	 131825707 ns/op	93927224 B/op	    3886 allocs/op
+BenchmarkMA83Streams/sqlite.25093.ext0.lz4/analyze-2          	       2	  71005438 ns/op	12797052 B/op	     611 allocs/op
+PASS
+lane=emit
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA83Streams/checker.25093.ext0.lz4/analyze-2         	       1	 136733060 ns/op	93501080 B/op	    3913 allocs/op
+BenchmarkMA83Streams/checker.25093.mixHC.lz4/analyze-2        	       1	 160505493 ns/op	95466360 B/op	    3917 allocs/op
+BenchmarkMA83Streams/sqlite.25093.ext0.lz4/analyze-2          	       3	  50357938 ns/op	12797160 B/op	     614 allocs/op
+PASS
+lane=emit
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA83Streams/checker.25093.ext0.lz4/analyze-2         	       1	 159995738 ns/op	93501064 B/op	    3912 allocs/op
+BenchmarkMA83Streams/checker.25093.mixHC.lz4/analyze-2        	       1	 120674748 ns/op	95466024 B/op	    3914 allocs/op
+BenchmarkMA83Streams/sqlite.25093.ext0.lz4/analyze-2          	       3	  38985647 ns/op	12797197 B/op	     615 allocs/op
+PASS
+lane=price
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA83Streams/checker.25093.ext0.lz4/analyze-2         	       1	 133148750 ns/op	93500168 B/op	    3906 allocs/op
+BenchmarkMA83Streams/checker.25093.mixHC.lz4/analyze-2        	       2	  58653284 ns/op	93927216 B/op	    3886 allocs/op
+BenchmarkMA83Streams/sqlite.25093.ext0.lz4/analyze-2          	      10	  74604413 ns/op	12782220 B/op	     610 allocs/op
+PASS
+lane=stock
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA83Streams/checker.25093.ext0.lz4/analyze-2         	       2	  50578480 ns/op	93502808 B/op	    4156 allocs/op
+BenchmarkMA83Streams/checker.25093.mixHC.lz4/analyze-2        	       2	  51184038 ns/op	97887752 B/op	    5507 allocs/op
+BenchmarkMA83Streams/sqlite.25093.ext0.lz4/analyze-2          	       7	  27716681 ns/op	12797333 B/op	     640 allocs/op
+PASS
