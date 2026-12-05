@@ -1,0 +1,17 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -66691,7 +66691,13 @@
+ 		}
+ 	}
+ 	p.Stats.Work += w.work
+-	return append([]byte{byte(repIRPred) | p.prof.ID<<4}, e.finish()...), nil
++	// finish excludes one leading range-coder byte and trims only the
++	// tail. Reuse that already-owned leading byte for the unit prefix:
++	// no extra allocation or copy of the finished predictive unit.
++	payload := e.finish()
++	out := e.out[:len(payload)+1]
++	out[0] = byte(repIRPred) | p.prof.ID<<4
++	return out, nil
+ }
+ 
+ // Port source: zeros3-z3/ir/predict.go

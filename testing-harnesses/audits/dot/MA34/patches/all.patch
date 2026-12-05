@@ -1,0 +1,171 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -66056,6 +66056,8 @@
+ 	ent       [2]repIRcentry // two-entry candidate cache (pos and its lookahead)
+ 	nextEvict int
+ 	dense     *repIRdenseChain
++	pred      repIRpredModel
++	esc       repIRe2model
+ }
+ 
+ // Port source: zeros3-z3/ir/predict.go
+@@ -66068,7 +66070,7 @@
+ // Port source: zeros3-z3/ir/predict.go
+ // release returns the window to the pool; it must not be used afterwards.
+ func (w *repIRwindow) release() {
+-	w.plain, w.prof = nil, nil
++	w.plain, w.prof, w.pred.esc = nil, nil, nil
+ 	if w.dense != nil {
+ 		w.dense.release()
+ 		w.dense = nil
+@@ -66372,7 +66374,26 @@
+ }
+ 
+ // Port source: zeros3-z3/ir/predict.go
++// The table is derived from the stock canonical calculation at startup.
++// In particular, length 258 keeps symbol 285 rather than normalizing the
++// alternate original token spelling at the parser boundary.
++var repIRcanonicalLengths = func() (out [259]uint16) {
++	for l := 3; l < len(out); l++ {
++		sym, extra := repIRlengthCodeSlow(l)
++		out[l] = uint16((sym-257)<<5) | uint16(extra)
++	}
++	return
++}()
++
+ func repIRlengthCode(l int) (sym int, extra uint32) {
++	if l >= 3 && l < len(repIRcanonicalLengths) {
++		e := repIRcanonicalLengths[l]
++		return 257 + int(e>>5), uint32(e & 31)
++	}
++	return repIRlengthCodeSlow(l)
++}
++
++func repIRlengthCodeSlow(l int) (sym int, extra uint32) {
+ 	lo, hi := 0, 28
+ 	for lo < hi {
+ 		mid := (lo + hi + 1) / 2
+@@ -66444,8 +66465,17 @@
+ }
+ 
+ // Port source: zeros3-z3/ir/predict.go
+-func repIRnewPredModel(p *repIRProfile) *repIRpredModel {
+-	m := &repIRpredModel{esc: repIRnewE2()}
++var repIRpredictorPrior = repIRbuildPredictorPrior()
++var repIRescapePrior = *repIRnewE2()
++
++func repIRnewPredModel(_ *repIRProfile) *repIRpredModel {
++	m, esc := repIRpredictorPrior, repIRescapePrior
++	m.esc = &esc
++	return &m
++}
++
++func repIRbuildPredictorPrior() repIRpredModel {
++	var m repIRpredModel
+ 	for a := range m.kind {
+ 		for b := range m.kind[a] {
+ 			for c := range m.kind[a][b] {
+@@ -66646,8 +66676,18 @@
+ }
+ 
+ // Port source: zeros3-z3/ir/predict.go
++// The mutable models are owned by the acquired unit window for exactly
++// the same lifetime as its hash state. Restore both complete priors before
++// any token decision; no other unit can observe this slot.
++func (w *repIRwindow) resetPred() *repIRpredModel {
++	w.pred, w.esc = repIRpredictorPrior, repIRescapePrior
++	w.pred.esc = &w.esc
++	return &w.pred
++}
++
+ func (p *repIRpredictor) newState(start, plainLen int) (*repIRwindow, *repIRpredModel) {
+-	return repIRnewWindow(p.plain, start, plainLen, p.prof), repIRnewPredModel(p.prof)
++	w := repIRnewWindow(p.plain, start, plainLen, p.prof)
++	return w, w.resetPred()
+ }
+ 
+ // Port source: zeros3-z3/ir/predict.go
+@@ -66710,8 +66750,9 @@
+ 	if start < 0 || start+plainLen > len(p.plain) {
+ 		return nil, repIRcorrupt("unit outside plaintext")
+ 	}
+-	w, m := repIRnewWindowMode(p.plain, start, plainLen, p.prof, buckets), repIRnewPredModel(p.prof)
++	w := repIRnewWindowMode(p.plain, start, plainLen, p.prof, buckets)
+ 	defer w.release()
++	m := w.resetPred()
+ 	io := &repIRrcio{dec: repIRnewDecoder(data[1:])}
+ 	var runs []repIRRun
+ 	pos, lits := start, 0
+@@ -67355,6 +67396,12 @@
+ // Port source: zeros3-z3/ir/skeleton.go
+ // putCode writes a canonical Huffman code MSB first.
+ func (w *repIRbitw) putCode(code uint16, n uint8) {
++	if n <= 16 {
++		// put consumes low bits first; reverse the selected canonical
++		// code so the unchanged MSB-first code is emitted in one call.
++		w.put(uint32(bits.Reverse16(code)>>(16-n)), uint(n))
++		return
++	}
+ 	for i := int(n) - 1; i >= 0; i-- {
+ 		w.put(uint32(code>>uint(i))&1, 1)
+ 	}
+@@ -67396,7 +67443,13 @@
+ 
+ // Port source: zeros3-z3/ir/skeleton.go
+ // canonCodes assigns canonical codes to lens (RFC1951 3.2.2).
+-func repIRcanonCodes(lens []uint8) (codes []uint16) {
++func repIRcanonCodes(lens []uint8) []uint16 {
++	codes := make([]uint16, len(lens))
++	repIRcanonCodesTo(lens, codes)
++	return codes
++}
++
++func repIRcanonCodesTo(lens []uint8, codes []uint16) {
+ 	var count [16]int
+ 	for _, l := range lens {
+ 		count[l]++
+@@ -67408,14 +67461,12 @@
+ 		code = (code + count[l-1]) << 1
+ 		next[l] = code
+ 	}
+-	codes = make([]uint16, len(lens))
+ 	for s, l := range lens {
+ 		if l != 0 {
+ 			codes[s] = uint16(next[l])
+ 			next[l]++
+ 		}
+ 	}
+-	return
+ }
+ 
+ // Port source: zeros3-z3/ir/skeleton.go
+@@ -67548,7 +67599,7 @@
+ 			dst = repIRuvarint(dst, uint64(m.NTokens))
+ 		}
+ 		if !m.Pred {
+-			dst = append(dst, repIRdynHeaderBits(m)...)
++			dst = repIRappendDynHeaderBits(dst, m)
+ 		}
+ 	}
+ 	return dst
+@@ -67562,13 +67613,18 @@
+ // (after BTYPE): HLIT HDIST HCLEN, code-length code lengths, then the
+ // Huffman-coded code-length symbol sequence.
+ func repIRdynHeaderBits(m *repIRBlockMeta) []byte {
+-	var w repIRbitw
++	return repIRappendDynHeaderBits(nil, m)
++}
++
++func repIRappendDynHeaderBits(dst []byte, m *repIRBlockMeta) []byte {
++	w := repIRbitw{out: dst}
+ 	w.put(uint32(m.HLIT)|uint32(m.HDIST)<<5|uint32(m.HCLEN)<<10, 14)
+ 	n := int(m.HCLEN) + 4
+ 	for i := 0; i < n; i++ {
+ 		w.put(uint32(m.CLLens[repIRclOrder[i]]), 3)
+ 	}
+-	codes := repIRcanonCodes(m.CLLens[:])
++	var codes [19]uint16
++	repIRcanonCodesTo(m.CLLens[:], codes[:])
+ 	for _, cs := range m.CLSyms {
+ 		w.putCode(codes[cs.Sym], m.CLLens[cs.Sym])
+ 		switch {

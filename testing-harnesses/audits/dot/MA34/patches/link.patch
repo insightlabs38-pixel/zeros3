@@ -1,0 +1,21 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -66225,6 +66225,10 @@
+ 			if d <= 0 || d > 32768 {
+ 				break
+ 			}
++			// Begin the independent previous-link load before looking at
++			// the source byte. The old rank/termination decisions below
++			// still own the cursor, including an early nice-match exit.
++			nq := int(prev[qa&32767])
+ 			if frontier && lmax >= n && lmax < capLen && plain[qa+lmax] != plain[pos+lmax] {
+ 				work++ // cannot beat the best so far (zlib's quick reject)
+ 			} else {
+@@ -66244,7 +66248,6 @@
+ 					}
+ 				}
+ 			}
+-			nq := int(prev[qa&32767])
+ 			if nq >= q { // stale link
+ 				break
+ 			}

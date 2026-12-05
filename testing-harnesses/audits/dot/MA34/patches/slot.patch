@@ -1,0 +1,71 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -66056,6 +66056,8 @@
+ 	ent       [2]repIRcentry // two-entry candidate cache (pos and its lookahead)
+ 	nextEvict int
+ 	dense     *repIRdenseChain
++	pred      repIRpredModel
++	esc       repIRe2model
+ }
+ 
+ // Port source: zeros3-z3/ir/predict.go
+@@ -66068,7 +66070,7 @@
+ // Port source: zeros3-z3/ir/predict.go
+ // release returns the window to the pool; it must not be used afterwards.
+ func (w *repIRwindow) release() {
+-	w.plain, w.prof = nil, nil
++	w.plain, w.prof, w.pred.esc = nil, nil, nil
+ 	if w.dense != nil {
+ 		w.dense.release()
+ 		w.dense = nil
+@@ -66444,8 +66446,17 @@
+ }
+ 
+ // Port source: zeros3-z3/ir/predict.go
+-func repIRnewPredModel(p *repIRProfile) *repIRpredModel {
+-	m := &repIRpredModel{esc: repIRnewE2()}
++var repIRpredictorPrior = repIRbuildPredictorPrior()
++var repIRescapePrior = *repIRnewE2()
++
++func repIRnewPredModel(_ *repIRProfile) *repIRpredModel {
++	m, esc := repIRpredictorPrior, repIRescapePrior
++	m.esc = &esc
++	return &m
++}
++
++func repIRbuildPredictorPrior() repIRpredModel {
++	var m repIRpredModel
+ 	for a := range m.kind {
+ 		for b := range m.kind[a] {
+ 			for c := range m.kind[a][b] {
+@@ -66646,8 +66657,18 @@
+ }
+ 
+ // Port source: zeros3-z3/ir/predict.go
++// The mutable models are owned by the acquired unit window for exactly
++// the same lifetime as its hash state. Restore both complete priors before
++// any token decision; no other unit can observe this slot.
++func (w *repIRwindow) resetPred() *repIRpredModel {
++	w.pred, w.esc = repIRpredictorPrior, repIRescapePrior
++	w.pred.esc = &w.esc
++	return &w.pred
++}
++
+ func (p *repIRpredictor) newState(start, plainLen int) (*repIRwindow, *repIRpredModel) {
+-	return repIRnewWindow(p.plain, start, plainLen, p.prof), repIRnewPredModel(p.prof)
++	w := repIRnewWindow(p.plain, start, plainLen, p.prof)
++	return w, w.resetPred()
+ }
+ 
+ // Port source: zeros3-z3/ir/predict.go
+@@ -66710,8 +66731,9 @@
+ 	if start < 0 || start+plainLen > len(p.plain) {
+ 		return nil, repIRcorrupt("unit outside plaintext")
+ 	}
+-	w, m := repIRnewWindowMode(p.plain, start, plainLen, p.prof, buckets), repIRnewPredModel(p.prof)
++	w := repIRnewWindowMode(p.plain, start, plainLen, p.prof, buckets)
+ 	defer w.release()
++	m := w.resetPred()
+ 	io := &repIRrcio{dec: repIRnewDecoder(data[1:])}
+ 	var runs []repIRRun
+ 	pos, lits := start, 0

@@ -1,0 +1,22 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -66444,8 +66444,17 @@
+ }
+ 
+ // Port source: zeros3-z3/ir/predict.go
+-func repIRnewPredModel(p *repIRProfile) *repIRpredModel {
+-	m := &repIRpredModel{esc: repIRnewE2()}
++var repIRpredictorPrior = repIRbuildPredictorPrior()
++var repIRescapePrior = *repIRnewE2()
++
++func repIRnewPredModel(_ *repIRProfile) *repIRpredModel {
++	m, esc := repIRpredictorPrior, repIRescapePrior
++	m.esc = &esc
++	return &m
++}
++
++func repIRbuildPredictorPrior() repIRpredModel {
++	var m repIRpredModel
+ 	for a := range m.kind {
+ 		for b := range m.kind[a] {
+ 			for c := range m.kind[a][b] {

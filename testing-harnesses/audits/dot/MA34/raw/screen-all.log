@@ -1,0 +1,416 @@
+
+=== FILE screen-all-1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34WindowState 	   41188	      3221 ns/op	      3221 cpu-ns/op	       9 B/op	       0 allocs/op
+BenchmarkMA34HeaderMeta  	    8730	     16968 ns/op	     16963 cpu-ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA34Native/multi/1024         	      12	  11260033 ns/op	  11257750 cpu-ns/op	  836218 B/op	    1113 allocs/op
+BenchmarkMA34Native/multi/16384        	      16	   7887215 ns/op	   7887938 cpu-ns/op	  781138 B/op	     695 allocs/op
+BenchmarkMA34Native/lua/1024           	       1	 151619431 ns/op	 151650000 cpu-ns/op	 2876056 B/op	    9580 allocs/op
+BenchmarkMA34Native/lua/16384          	       2	  72315181 ns/op	  72333000 cpu-ns/op	 2314492 B/op	     881 allocs/op
+BenchmarkMA34Native/nginx/16384        	       1	 287731595 ns/op	 287815000 cpu-ns/op	 3282728 B/op	    6181 allocs/op
+PASS
+
+=== FILE screen-all-2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34WindowState 	   47198	      2608 ns/op	      2607 cpu-ns/op	       8 B/op	       0 allocs/op
+BenchmarkMA34HeaderMeta  	    8853	     17255 ns/op	     17256 cpu-ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA34Native/multi/1024         	      12	  11032994 ns/op	  11034667 cpu-ns/op	  836218 B/op	    1113 allocs/op
+BenchmarkMA34Native/multi/16384        	      16	   7810277 ns/op	   7810812 cpu-ns/op	  781138 B/op	     695 allocs/op
+BenchmarkMA34Native/lua/1024           	       1	 223083533 ns/op	 209302000 cpu-ns/op	 2876056 B/op	    9580 allocs/op
+BenchmarkMA34Native/lua/16384          	       1	 112648099 ns/op	 108787000 cpu-ns/op	 2314568 B/op	     882 allocs/op
+BenchmarkMA34Native/nginx/16384        	       1	 311272989 ns/op	 311560000 cpu-ns/op	 3282728 B/op	    6181 allocs/op
+PASS
+
+=== FILE screen-all-3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34WindowState 	   42160	      2955 ns/op	      2954 cpu-ns/op	       9 B/op	       0 allocs/op
+BenchmarkMA34HeaderMeta  	    7395	     17241 ns/op	     17243 cpu-ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA34Native/multi/1024         	      12	  10939841 ns/op	  10942250 cpu-ns/op	  836217 B/op	    1113 allocs/op
+BenchmarkMA34Native/multi/16384        	      16	   7788812 ns/op	   7789438 cpu-ns/op	  781138 B/op	     695 allocs/op
+BenchmarkMA34Native/lua/1024           	       1	 240653993 ns/op	 212330000 cpu-ns/op	 2876056 B/op	    9580 allocs/op
+BenchmarkMA34Native/lua/16384          	       2	  75407968 ns/op	  75488500 cpu-ns/op	 2314492 B/op	     881 allocs/op
+BenchmarkMA34Native/nginx/16384        	       1	 301488128 ns/op	 301693000 cpu-ns/op	 3282728 B/op	    6181 allocs/op
+PASS
+
+=== FILE screen-all-4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34WindowState 	   44376	      2828 ns/op	      2825 cpu-ns/op	       9 B/op	       0 allocs/op
+BenchmarkMA34HeaderMeta  	    8338	     17653 ns/op	     17639 cpu-ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA34Native/multi/1024         	      12	  11289840 ns/op	  11291250 cpu-ns/op	  836228 B/op	    1113 allocs/op
+BenchmarkMA34Native/multi/16384        	      14	   8635521 ns/op	   8636429 cpu-ns/op	  781131 B/op	     695 allocs/op
+BenchmarkMA34Native/lua/1024           	       1	 146504410 ns/op	 146526000 cpu-ns/op	 2876056 B/op	    9580 allocs/op
+BenchmarkMA34Native/lua/16384          	       2	  77102108 ns/op	  77131000 cpu-ns/op	 2314492 B/op	     881 allocs/op
+BenchmarkMA34Native/nginx/16384        	       1	 302620504 ns/op	 302711000 cpu-ns/op	 3282728 B/op	    6181 allocs/op
+PASS
+
+=== FILE screen-header-1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34WindowState 	   30097	      4032 ns/op	      4030 cpu-ns/op	    5389 B/op	       2 allocs/op
+BenchmarkMA34HeaderMeta  	    7890	     15782 ns/op	     15781 cpu-ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA34Native/multi/1024         	      10	  11585258 ns/op	  11586900 cpu-ns/op	 1262253 B/op	    1269 allocs/op
+BenchmarkMA34Native/multi/16384        	      16	   7450304 ns/op	   7449938 cpu-ns/op	  888658 B/op	     735 allocs/op
+BenchmarkMA34Native/lua/1024           	       1	 136891646 ns/op	 136912000 cpu-ns/op	 8854304 B/op	   11806 allocs/op
+BenchmarkMA34Native/lua/16384          	       2	  73623534 ns/op	  73648000 cpu-ns/op	 2551104 B/op	     970 allocs/op
+BenchmarkMA34Native/nginx/16384        	       1	 415734996 ns/op	 403316000 cpu-ns/op	 5728944 B/op	    7093 allocs/op
+PASS
+
+=== FILE screen-header-2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34WindowState 	   28987	      4077 ns/op	      4075 cpu-ns/op	    5390 B/op	       2 allocs/op
+BenchmarkMA34HeaderMeta  	    8451	     16257 ns/op	     16258 cpu-ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA34Native/multi/1024         	       9	  11844819 ns/op	  11843556 cpu-ns/op	 1266718 B/op	    1269 allocs/op
+BenchmarkMA34Native/multi/16384        	      15	   7783997 ns/op	   7784533 cpu-ns/op	  888650 B/op	     735 allocs/op
+BenchmarkMA34Native/lua/1024           	       1	 151546942 ns/op	 151552000 cpu-ns/op	 8854304 B/op	   11806 allocs/op
+BenchmarkMA34Native/lua/16384          	       2	  76256619 ns/op	  76282000 cpu-ns/op	 2551036 B/op	     969 allocs/op
+BenchmarkMA34Native/nginx/16384        	       1	 306435420 ns/op	 306427000 cpu-ns/op	 5728944 B/op	    7093 allocs/op
+PASS
+
+=== FILE screen-header-3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34WindowState 	   27285	      4527 ns/op	      4527 cpu-ns/op	    5390 B/op	       2 allocs/op
+BenchmarkMA34HeaderMeta  	    8601	     16322 ns/op	     16322 cpu-ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA34Native/multi/1024         	      10	  11247954 ns/op	  11247300 cpu-ns/op	 1262255 B/op	    1269 allocs/op
+BenchmarkMA34Native/multi/16384        	      15	   7496438 ns/op	   7494333 cpu-ns/op	  888650 B/op	     735 allocs/op
+BenchmarkMA34Native/lua/1024           	       1	 142849595 ns/op	 142850000 cpu-ns/op	 8854304 B/op	   11806 allocs/op
+BenchmarkMA34Native/lua/16384          	       2	  73958678 ns/op	  73971000 cpu-ns/op	 2551104 B/op	     970 allocs/op
+BenchmarkMA34Native/nginx/16384        	       1	 304103830 ns/op	 304138000 cpu-ns/op	 5728944 B/op	    7093 allocs/op
+PASS
+
+=== FILE screen-header-4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34WindowState 	   28078	      4251 ns/op	      4249 cpu-ns/op	    5390 B/op	       2 allocs/op
+BenchmarkMA34HeaderMeta  	    4574	     24758 ns/op	     21594 cpu-ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA34Native/multi/1024         	      10	  11138315 ns/op	  11134400 cpu-ns/op	 1262253 B/op	    1269 allocs/op
+BenchmarkMA34Native/multi/16384        	      15	   7696710 ns/op	   7698000 cpu-ns/op	  888650 B/op	     735 allocs/op
+BenchmarkMA34Native/lua/1024           	       1	 148521653 ns/op	 148540000 cpu-ns/op	 8854304 B/op	   11806 allocs/op
+BenchmarkMA34Native/lua/16384          	       2	  74278383 ns/op	  74289500 cpu-ns/op	 2551104 B/op	     970 allocs/op
+BenchmarkMA34Native/nginx/16384        	       1	 312589721 ns/op	 312601000 cpu-ns/op	 5728944 B/op	    7093 allocs/op
+PASS
+
+=== FILE screen-link-1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34WindowState 	   25839	      4640 ns/op	      4644 cpu-ns/op	    5391 B/op	       2 allocs/op
+BenchmarkMA34HeaderMeta  	    6160	     22786 ns/op	     22788 cpu-ns/op	    4912 B/op	     136 allocs/op
+BenchmarkMA34Native/multi/1024         	      12	  11771397 ns/op	  11773250 cpu-ns/op	 1257052 B/op	    1344 allocs/op
+BenchmarkMA34Native/multi/16384        	      14	   8562745 ns/op	   8565143 cpu-ns/op	  890148 B/op	     810 allocs/op
+BenchmarkMA34Native/lua/1024           	       1	 154450373 ns/op	 154436000 cpu-ns/op	 8857600 B/op	   11864 allocs/op
+BenchmarkMA34Native/lua/16384          	       2	  73505756 ns/op	  72977500 cpu-ns/op	 2554316 B/op	    1027 allocs/op
+BenchmarkMA34Native/nginx/16384        	       1	 293076058 ns/op	 293098000 cpu-ns/op	 5740256 B/op	    7348 allocs/op
+PASS
+
+=== FILE screen-link-2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34WindowState 	   27865	      4198 ns/op	      4197 cpu-ns/op	    5390 B/op	       2 allocs/op
+BenchmarkMA34HeaderMeta  	    6289	     21045 ns/op	     21039 cpu-ns/op	    4912 B/op	     136 allocs/op
+BenchmarkMA34Native/multi/1024         	      10	  11803651 ns/op	  11803200 cpu-ns/op	 1263751 B/op	    1344 allocs/op
+BenchmarkMA34Native/multi/16384        	      15	  14211421 ns/op	  13411400 cpu-ns/op	  890155 B/op	     810 allocs/op
+BenchmarkMA34Native/lua/1024           	       1	 244406104 ns/op	 225979000 cpu-ns/op	 8857600 B/op	   11864 allocs/op
+BenchmarkMA34Native/lua/16384          	       2	  74013542 ns/op	  73474500 cpu-ns/op	 2554384 B/op	    1028 allocs/op
+BenchmarkMA34Native/nginx/16384        	       1	 282859733 ns/op	 282863000 cpu-ns/op	 5740240 B/op	    7348 allocs/op
+PASS
+
+=== FILE screen-link-3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34WindowState 	   30324	      4134 ns/op	      4133 cpu-ns/op	    5389 B/op	       2 allocs/op
+BenchmarkMA34HeaderMeta  	    4974	     21421 ns/op	     21422 cpu-ns/op	    4912 B/op	     136 allocs/op
+BenchmarkMA34Native/multi/1024         	      12	  10376859 ns/op	  10375833 cpu-ns/op	 1257052 B/op	    1344 allocs/op
+BenchmarkMA34Native/multi/16384        	      16	   7618830 ns/op	   7619188 cpu-ns/op	  890154 B/op	     810 allocs/op
+BenchmarkMA34Native/lua/1024           	       1	 144494415 ns/op	 144534000 cpu-ns/op	 8857584 B/op	   11864 allocs/op
+BenchmarkMA34Native/lua/16384          	       2	 142080832 ns/op	 127208500 cpu-ns/op	 2554392 B/op	    1028 allocs/op
+BenchmarkMA34Native/nginx/16384        	       1	 322022047 ns/op	 322033000 cpu-ns/op	 5740240 B/op	    7348 allocs/op
+PASS
+
+=== FILE screen-link-4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34WindowState 	   28346	      4161 ns/op	      4154 cpu-ns/op	    5390 B/op	       2 allocs/op
+BenchmarkMA34HeaderMeta  	    6362	     23780 ns/op	     23776 cpu-ns/op	    4912 B/op	     136 allocs/op
+BenchmarkMA34Native/multi/1024         	      10	  11062875 ns/op	  11063000 cpu-ns/op	 1263751 B/op	    1344 allocs/op
+BenchmarkMA34Native/multi/16384        	      15	   8102508 ns/op	   8102067 cpu-ns/op	  890146 B/op	     810 allocs/op
+BenchmarkMA34Native/lua/1024           	       1	 143837572 ns/op	 143835000 cpu-ns/op	 8857600 B/op	   11864 allocs/op
+BenchmarkMA34Native/lua/16384          	       2	  75851312 ns/op	  75879000 cpu-ns/op	 2554316 B/op	    1027 allocs/op
+BenchmarkMA34Native/nginx/16384        	       1	 306449628 ns/op	 306529000 cpu-ns/op	 5740256 B/op	    7348 allocs/op
+PASS
+
+=== FILE screen-lut-1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34WindowState 	   28179	      4121 ns/op	      4119 cpu-ns/op	    5390 B/op	       2 allocs/op
+BenchmarkMA34HeaderMeta  	    6050	     72612 ns/op	     64522 cpu-ns/op	    4912 B/op	     136 allocs/op
+BenchmarkMA34Native/multi/1024         	      12	  10741711 ns/op	  10686750 cpu-ns/op	 1257052 B/op	    1344 allocs/op
+BenchmarkMA34Native/multi/16384        	      16	   7437820 ns/op	   7368500 cpu-ns/op	  890154 B/op	     810 allocs/op
+BenchmarkMA34Native/lua/1024           	       1	 143568237 ns/op	 143590000 cpu-ns/op	 8857600 B/op	   11864 allocs/op
+BenchmarkMA34Native/lua/16384          	       2	  76328327 ns/op	  76187500 cpu-ns/op	 2554384 B/op	    1028 allocs/op
+BenchmarkMA34Native/nginx/16384        	       1	 303929809 ns/op	 303844000 cpu-ns/op	 5740240 B/op	    7348 allocs/op
+PASS
+
+=== FILE screen-lut-2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34WindowState 	   26188	      4567 ns/op	      4564 cpu-ns/op	    5391 B/op	       2 allocs/op
+BenchmarkMA34HeaderMeta  	    6278	     55771 ns/op	     50965 cpu-ns/op	    4912 B/op	     136 allocs/op
+BenchmarkMA34Native/multi/1024         	      12	  11128576 ns/op	  11128917 cpu-ns/op	 1257054 B/op	    1344 allocs/op
+BenchmarkMA34Native/multi/16384        	      14	   8528231 ns/op	   8528071 cpu-ns/op	  890158 B/op	     810 allocs/op
+BenchmarkMA34Native/lua/1024           	       1	 165901801 ns/op	 165898000 cpu-ns/op	 8857584 B/op	   11864 allocs/op
+BenchmarkMA34Native/lua/16384          	       2	  74551947 ns/op	  74597000 cpu-ns/op	 2554316 B/op	    1027 allocs/op
+BenchmarkMA34Native/nginx/16384        	       1	 297166007 ns/op	 297208000 cpu-ns/op	 5740240 B/op	    7348 allocs/op
+PASS
+
+=== FILE screen-lut-3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34WindowState 	   27116	      4426 ns/op	      4419 cpu-ns/op	    5391 B/op	       2 allocs/op
+BenchmarkMA34HeaderMeta  	    5812	     21666 ns/op	     21664 cpu-ns/op	    4912 B/op	     136 allocs/op
+BenchmarkMA34Native/multi/1024         	      10	  11452685 ns/op	  11453000 cpu-ns/op	 1263751 B/op	    1344 allocs/op
+BenchmarkMA34Native/multi/16384        	      15	   8039180 ns/op	   8039933 cpu-ns/op	  890155 B/op	     810 allocs/op
+BenchmarkMA34Native/lua/1024           	       1	 146650806 ns/op	 146673000 cpu-ns/op	 8857584 B/op	   11864 allocs/op
+BenchmarkMA34Native/lua/16384          	       2	  72428568 ns/op	  72461500 cpu-ns/op	 2554316 B/op	    1027 allocs/op
+BenchmarkMA34Native/nginx/16384        	       1	 438893239 ns/op	 417213000 cpu-ns/op	 5740256 B/op	    7348 allocs/op
+PASS
+
+=== FILE screen-lut-4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34WindowState 	   27078	      4405 ns/op	      4404 cpu-ns/op	    5391 B/op	       2 allocs/op
+BenchmarkMA34HeaderMeta  	    6404	     21357 ns/op	     21359 cpu-ns/op	    4912 B/op	     136 allocs/op
+BenchmarkMA34Native/multi/1024         	      10	  10968217 ns/op	  10969800 cpu-ns/op	 1263751 B/op	    1344 allocs/op
+BenchmarkMA34Native/multi/16384        	      16	   7882764 ns/op	   7883812 cpu-ns/op	  890154 B/op	     810 allocs/op
+BenchmarkMA34Native/lua/1024           	       1	 151149926 ns/op	 151154000 cpu-ns/op	 8857600 B/op	   11864 allocs/op
+BenchmarkMA34Native/lua/16384          	       2	  72907486 ns/op	  72896500 cpu-ns/op	 2554392 B/op	    1028 allocs/op
+BenchmarkMA34Native/nginx/16384        	       1	 350922606 ns/op	 331443000 cpu-ns/op	 5740240 B/op	    7348 allocs/op
+PASS
+
+=== FILE screen-seed-1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34WindowState 	   31754	      3779 ns/op	      3778 cpu-ns/op	    5388 B/op	       2 allocs/op
+BenchmarkMA34HeaderMeta  	    6163	     23027 ns/op	     23028 cpu-ns/op	    4912 B/op	     136 allocs/op
+BenchmarkMA34Native/multi/1024         	       9	  12058192 ns/op	  12002667 cpu-ns/op	 1268200 B/op	    1344 allocs/op
+BenchmarkMA34Native/multi/16384        	      16	   7875101 ns/op	   7870000 cpu-ns/op	  890154 B/op	     810 allocs/op
+BenchmarkMA34Native/lua/1024           	       1	 146399601 ns/op	 146431000 cpu-ns/op	 8857584 B/op	   11864 allocs/op
+BenchmarkMA34Native/lua/16384          	       2	  75911008 ns/op	  75922000 cpu-ns/op	 2554384 B/op	    1028 allocs/op
+BenchmarkMA34Native/nginx/16384        	       1	 364841092 ns/op	 357430000 cpu-ns/op	 5740256 B/op	    7348 allocs/op
+PASS
+
+=== FILE screen-seed-2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34WindowState 	   29742	      3813 ns/op	      3806 cpu-ns/op	    5389 B/op	       2 allocs/op
+BenchmarkMA34HeaderMeta  	    5918	     25213 ns/op	     25215 cpu-ns/op	    4912 B/op	     136 allocs/op
+BenchmarkMA34Native/multi/1024         	      10	  11656686 ns/op	  11658400 cpu-ns/op	 1263749 B/op	    1344 allocs/op
+BenchmarkMA34Native/multi/16384        	      15	   9827586 ns/op	   9829800 cpu-ns/op	  890155 B/op	     810 allocs/op
+BenchmarkMA34Native/lua/1024           	       1	 155665672 ns/op	 155691000 cpu-ns/op	 8857600 B/op	   11864 allocs/op
+BenchmarkMA34Native/lua/16384          	       2	  81039902 ns/op	  81059500 cpu-ns/op	 2554316 B/op	    1027 allocs/op
+BenchmarkMA34Native/nginx/16384        	       1	 301716578 ns/op	 301703000 cpu-ns/op	 5740240 B/op	    7348 allocs/op
+PASS
+
+=== FILE screen-seed-3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34WindowState 	   31322	      3915 ns/op	      3912 cpu-ns/op	    5389 B/op	       2 allocs/op
+BenchmarkMA34HeaderMeta  	    6244	     23263 ns/op	     23262 cpu-ns/op	    4912 B/op	     136 allocs/op
+BenchmarkMA34Native/multi/1024         	      10	  10952427 ns/op	  10954200 cpu-ns/op	 1263751 B/op	    1344 allocs/op
+BenchmarkMA34Native/multi/16384        	      15	   7695336 ns/op	   7696267 cpu-ns/op	  890155 B/op	     810 allocs/op
+BenchmarkMA34Native/lua/1024           	       1	 153290542 ns/op	 153294000 cpu-ns/op	 8857584 B/op	   11864 allocs/op
+BenchmarkMA34Native/lua/16384          	       2	  72464946 ns/op	  72469000 cpu-ns/op	 2554384 B/op	    1028 allocs/op
+BenchmarkMA34Native/nginx/16384        	       1	 298214701 ns/op	 298099000 cpu-ns/op	 5740240 B/op	    7348 allocs/op
+PASS
+
+=== FILE screen-seed-4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34WindowState 	   32768	      3480 ns/op	      3479 cpu-ns/op	    5388 B/op	       2 allocs/op
+BenchmarkMA34HeaderMeta  	    6315	     21295 ns/op	     21297 cpu-ns/op	    4912 B/op	     136 allocs/op
+BenchmarkMA34Native/multi/1024         	      12	  10540338 ns/op	  10544750 cpu-ns/op	 1257054 B/op	    1344 allocs/op
+BenchmarkMA34Native/multi/16384        	      16	   8633314 ns/op	   8634625 cpu-ns/op	  890153 B/op	     810 allocs/op
+BenchmarkMA34Native/lua/1024           	       1	 155205010 ns/op	 155194000 cpu-ns/op	 8857600 B/op	   11864 allocs/op
+BenchmarkMA34Native/lua/16384          	       2	  81519546 ns/op	  81531500 cpu-ns/op	 2554316 B/op	    1027 allocs/op
+BenchmarkMA34Native/nginx/16384        	       1	 307065166 ns/op	 307010000 cpu-ns/op	 5740256 B/op	    7348 allocs/op
+PASS
+
+=== FILE screen-slot-1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34WindowState 	   28204	      4326 ns/op	      3679 cpu-ns/op	      14 B/op	       0 allocs/op
+BenchmarkMA34HeaderMeta  	    6218	     21428 ns/op	     21429 cpu-ns/op	    4912 B/op	     136 allocs/op
+BenchmarkMA34Native/multi/1024         	      12	  10543224 ns/op	  10515750 cpu-ns/op	  837713 B/op	    1188 allocs/op
+BenchmarkMA34Native/multi/16384        	      16	   7454588 ns/op	   7454500 cpu-ns/op	  782634 B/op	     770 allocs/op
+BenchmarkMA34Native/lua/1024           	       1	 139676044 ns/op	 139698000 cpu-ns/op	 2879336 B/op	    9638 allocs/op
+BenchmarkMA34Native/lua/16384          	       2	  71439762 ns/op	  71479000 cpu-ns/op	 2317772 B/op	     939 allocs/op
+BenchmarkMA34Native/nginx/16384        	       1	 283338308 ns/op	 283434000 cpu-ns/op	 3294024 B/op	    6436 allocs/op
+PASS
+
+=== FILE screen-slot-2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34WindowState 	   45888	      2620 ns/op	      2619 cpu-ns/op	       8 B/op	       0 allocs/op
+BenchmarkMA34HeaderMeta  	    6171	     23123 ns/op	     23121 cpu-ns/op	    4912 B/op	     136 allocs/op
+BenchmarkMA34Native/multi/1024         	       5	  22571256 ns/op	  20628000 cpu-ns/op	  884576 B/op	    1189 allocs/op
+BenchmarkMA34Native/multi/16384        	       6	  18912185 ns/op	  16674333 cpu-ns/op	  782630 B/op	     770 allocs/op
+BenchmarkMA34Native/lua/1024           	       1	 168046003 ns/op	 168283000 cpu-ns/op	 2879336 B/op	    9638 allocs/op
+BenchmarkMA34Native/lua/16384          	       2	  77801092 ns/op	  77810000 cpu-ns/op	 2317840 B/op	     940 allocs/op
+BenchmarkMA34Native/nginx/16384        	       1	 314761177 ns/op	 314872000 cpu-ns/op	 3294024 B/op	    6436 allocs/op
+PASS
+
+=== FILE screen-slot-3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34WindowState 	   46520	      2628 ns/op	      2627 cpu-ns/op	       8 B/op	       0 allocs/op
+BenchmarkMA34HeaderMeta  	    6729	     21838 ns/op	     21397 cpu-ns/op	    4912 B/op	     136 allocs/op
+BenchmarkMA34Native/multi/1024         	      10	  10712690 ns/op	  10714600 cpu-ns/op	  844409 B/op	    1188 allocs/op
+BenchmarkMA34Native/multi/16384        	      16	   7907063 ns/op	   7907812 cpu-ns/op	  782634 B/op	     770 allocs/op
+BenchmarkMA34Native/lua/1024           	       1	 148858104 ns/op	 148879000 cpu-ns/op	 2879336 B/op	    9638 allocs/op
+BenchmarkMA34Native/lua/16384          	       2	  74618964 ns/op	  74658000 cpu-ns/op	 2317772 B/op	     939 allocs/op
+BenchmarkMA34Native/nginx/16384        	       1	 465920724 ns/op	 428331000 cpu-ns/op	 3294024 B/op	    6436 allocs/op
+PASS
+
+=== FILE screen-slot-4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34WindowState 	   44826	      2615 ns/op	      2614 cpu-ns/op	       8 B/op	       0 allocs/op
+BenchmarkMA34HeaderMeta  	    6056	     21428 ns/op	     21425 cpu-ns/op	    4912 B/op	     136 allocs/op
+BenchmarkMA34Native/multi/1024         	      10	  11232844 ns/op	  11235600 cpu-ns/op	  844409 B/op	    1188 allocs/op
+BenchmarkMA34Native/multi/16384        	      15	   8002675 ns/op	   8003067 cpu-ns/op	  782635 B/op	     770 allocs/op
+BenchmarkMA34Native/lua/1024           	       1	 139297103 ns/op	 139336000 cpu-ns/op	 2879336 B/op	    9638 allocs/op
+BenchmarkMA34Native/lua/16384          	       2	  72689036 ns/op	  72731500 cpu-ns/op	 2317772 B/op	     939 allocs/op
+BenchmarkMA34Native/nginx/16384        	       1	 383011965 ns/op	 365286000 cpu-ns/op	 3294024 B/op	    6436 allocs/op
+PASS
+
+=== FILE screen-stock-1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34WindowState 	   27976	      4308 ns/op	      4265 cpu-ns/op	    5390 B/op	       2 allocs/op
+BenchmarkMA34HeaderMeta  	    6499	     21233 ns/op	     21038 cpu-ns/op	    4912 B/op	     136 allocs/op
+BenchmarkMA34Native/multi/1024         	      10	  10999947 ns/op	  10872600 cpu-ns/op	 1263751 B/op	    1344 allocs/op
+BenchmarkMA34Native/multi/16384        	      16	   8199362 ns/op	   8127812 cpu-ns/op	  890154 B/op	     810 allocs/op
+BenchmarkMA34Native/lua/1024           	       1	 150907819 ns/op	 149198000 cpu-ns/op	 8857600 B/op	   11864 allocs/op
+BenchmarkMA34Native/lua/16384          	       2	  77879446 ns/op	  77613000 cpu-ns/op	 2554384 B/op	    1028 allocs/op
+BenchmarkMA34Native/nginx/16384        	       1	 312949153 ns/op	 312464000 cpu-ns/op	 5740240 B/op	    7348 allocs/op
+PASS
+
+=== FILE screen-stock-2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34WindowState 	   27702	      4392 ns/op	      4386 cpu-ns/op	    5390 B/op	       2 allocs/op
+BenchmarkMA34HeaderMeta  	    6400	     21620 ns/op	     21620 cpu-ns/op	    4912 B/op	     136 allocs/op
+BenchmarkMA34Native/multi/1024         	      10	  10942081 ns/op	  10943800 cpu-ns/op	 1263749 B/op	    1344 allocs/op
+BenchmarkMA34Native/multi/16384        	      15	   7447100 ns/op	   7446867 cpu-ns/op	  890146 B/op	     810 allocs/op
+BenchmarkMA34Native/lua/1024           	       1	 150132475 ns/op	 150224000 cpu-ns/op	 8857584 B/op	   11864 allocs/op
+BenchmarkMA34Native/lua/16384          	       2	  73777084 ns/op	  73787000 cpu-ns/op	 2554392 B/op	    1028 allocs/op
+BenchmarkMA34Native/nginx/16384        	       1	 377606908 ns/op	 367837000 cpu-ns/op	 5740256 B/op	    7348 allocs/op
+PASS
+
+=== FILE screen-stock-3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34WindowState 	    5097	     21158 ns/op	     19411 cpu-ns/op	    5455 B/op	       2 allocs/op
+BenchmarkMA34HeaderMeta  	    5502	     21956 ns/op	     21948 cpu-ns/op	    4912 B/op	     136 allocs/op
+BenchmarkMA34Native/multi/1024         	      10	  11397450 ns/op	  11399000 cpu-ns/op	 1263751 B/op	    1344 allocs/op
+BenchmarkMA34Native/multi/16384        	      15	   7812466 ns/op	   7811267 cpu-ns/op	  890155 B/op	     810 allocs/op
+BenchmarkMA34Native/lua/1024           	       1	 149544017 ns/op	 149570000 cpu-ns/op	 8857584 B/op	   11864 allocs/op
+BenchmarkMA34Native/lua/16384          	       2	  72238609 ns/op	  72263500 cpu-ns/op	 2554316 B/op	    1027 allocs/op
+BenchmarkMA34Native/nginx/16384        	       1	 299869174 ns/op	 299862000 cpu-ns/op	 5740256 B/op	    7348 allocs/op
+PASS
+
+=== FILE screen-stock-4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34WindowState 	   25176	      4518 ns/op	      4516 cpu-ns/op	    5392 B/op	       2 allocs/op
+BenchmarkMA34HeaderMeta  	    6382	     27884 ns/op	     27884 cpu-ns/op	    4912 B/op	     136 allocs/op
+BenchmarkMA34Native/multi/1024         	      10	  12776765 ns/op	  12778800 cpu-ns/op	 1263736 B/op	    1344 allocs/op
+BenchmarkMA34Native/multi/16384        	      15	   8339393 ns/op	   8339333 cpu-ns/op	  890146 B/op	     810 allocs/op
+BenchmarkMA34Native/lua/1024           	       1	 193632821 ns/op	 193599000 cpu-ns/op	 8857600 B/op	   11864 allocs/op
+BenchmarkMA34Native/lua/16384          	       2	  83896728 ns/op	  83956500 cpu-ns/op	 2554392 B/op	    1028 allocs/op
+BenchmarkMA34Native/nginx/16384        	       1	 327997574 ns/op	 328018000 cpu-ns/op	 5740256 B/op	    7348 allocs/op
+PASS
+
+=== FILE screen-unitwire-1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34WindowState 	   29044	      4266 ns/op	      4264 cpu-ns/op	    5390 B/op	       2 allocs/op
+BenchmarkMA34HeaderMeta  	    6571	     21441 ns/op	     21443 cpu-ns/op	    4912 B/op	     136 allocs/op
+BenchmarkMA34Native/multi/1024         	      12	  10794278 ns/op	  10796000 cpu-ns/op	 1253814 B/op	    1206 allocs/op
+BenchmarkMA34Native/multi/16384        	      15	   7874290 ns/op	   7875733 cpu-ns/op	  888394 B/op	     774 allocs/op
+BenchmarkMA34Native/lua/1024           	       1	 145285811 ns/op	 145280000 cpu-ns/op	 8785728 B/op	    9644 allocs/op
+BenchmarkMA34Native/lua/16384          	       2	  79949156 ns/op	  78411500 cpu-ns/op	 2512200 B/op	     940 allocs/op
+BenchmarkMA34Native/nginx/16384        	       1	 447807366 ns/op	 429347000 cpu-ns/op	 5530880 B/op	    6438 allocs/op
+PASS
+
+=== FILE screen-unitwire-2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34WindowState 	   25525	      4515 ns/op	      4515 cpu-ns/op	    5392 B/op	       2 allocs/op
+BenchmarkMA34HeaderMeta  	    5685	     22675 ns/op	     22678 cpu-ns/op	    4912 B/op	     136 allocs/op
+BenchmarkMA34Native/multi/1024         	      12	  11278350 ns/op	  11279167 cpu-ns/op	 1253814 B/op	    1206 allocs/op
+BenchmarkMA34Native/multi/16384        	      16	   7686897 ns/op	   7689125 cpu-ns/op	  888401 B/op	     774 allocs/op
+BenchmarkMA34Native/lua/1024           	       1	 157914882 ns/op	 157936000 cpu-ns/op	 8785744 B/op	    9644 allocs/op
+BenchmarkMA34Native/lua/16384          	       2	  75531846 ns/op	  75539000 cpu-ns/op	 2512132 B/op	     939 allocs/op
+BenchmarkMA34Native/nginx/16384        	       1	 308358560 ns/op	 308260000 cpu-ns/op	 5530896 B/op	    6438 allocs/op
+PASS
+
+=== FILE screen-unitwire-3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34WindowState 	   26539	      4383 ns/op	      4374 cpu-ns/op	    5391 B/op	       2 allocs/op
+BenchmarkMA34HeaderMeta  	    6171	     22052 ns/op	     22050 cpu-ns/op	    4912 B/op	     136 allocs/op
+BenchmarkMA34Native/multi/1024         	      10	  11926982 ns/op	  11927200 cpu-ns/op	 1260496 B/op	    1206 allocs/op
+BenchmarkMA34Native/multi/16384        	      15	   8118195 ns/op	   8119267 cpu-ns/op	  888404 B/op	     774 allocs/op
+BenchmarkMA34Native/lua/1024           	       1	 151263621 ns/op	 151283000 cpu-ns/op	 8785744 B/op	    9644 allocs/op
+BenchmarkMA34Native/lua/16384          	       2	  72888655 ns/op	  72894000 cpu-ns/op	 2512200 B/op	     940 allocs/op
+BenchmarkMA34Native/nginx/16384        	       1	 286268950 ns/op	 286231000 cpu-ns/op	 5530896 B/op	    6438 allocs/op
+PASS
+
+=== FILE screen-unitwire-4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA34WindowState 	   25868	      6085 ns/op	      6084 cpu-ns/op	    5391 B/op	       2 allocs/op
+BenchmarkMA34HeaderMeta  	    5846	     28284 ns/op	     27852 cpu-ns/op	    4912 B/op	     136 allocs/op
+BenchmarkMA34Native/multi/1024         	       4	  34683368 ns/op	  25788000 cpu-ns/op	 1320752 B/op	    1207 allocs/op
+BenchmarkMA34Native/multi/16384        	      14	   8685168 ns/op	   8684429 cpu-ns/op	  888406 B/op	     774 allocs/op
+BenchmarkMA34Native/lua/1024           	       1	 149336368 ns/op	 149305000 cpu-ns/op	 8785744 B/op	    9644 allocs/op
+BenchmarkMA34Native/lua/16384          	       2	  70302200 ns/op	  70307000 cpu-ns/op	 2512200 B/op	     940 allocs/op
+BenchmarkMA34Native/nginx/16384        	       1	 293055359 ns/op	 293062000 cpu-ns/op	 5530880 B/op	    6438 allocs/op
+PASS

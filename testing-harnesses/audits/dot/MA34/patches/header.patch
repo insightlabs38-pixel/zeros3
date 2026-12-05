@@ -1,0 +1,75 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -67355,6 +67355,12 @@
+ // Port source: zeros3-z3/ir/skeleton.go
+ // putCode writes a canonical Huffman code MSB first.
+ func (w *repIRbitw) putCode(code uint16, n uint8) {
++	if n <= 16 {
++		// put consumes low bits first; reverse the selected canonical
++		// code so the unchanged MSB-first code is emitted in one call.
++		w.put(uint32(bits.Reverse16(code)>>(16-n)), uint(n))
++		return
++	}
+ 	for i := int(n) - 1; i >= 0; i-- {
+ 		w.put(uint32(code>>uint(i))&1, 1)
+ 	}
+@@ -67396,7 +67402,13 @@
+ 
+ // Port source: zeros3-z3/ir/skeleton.go
+ // canonCodes assigns canonical codes to lens (RFC1951 3.2.2).
+-func repIRcanonCodes(lens []uint8) (codes []uint16) {
++func repIRcanonCodes(lens []uint8) []uint16 {
++	codes := make([]uint16, len(lens))
++	repIRcanonCodesTo(lens, codes)
++	return codes
++}
++
++func repIRcanonCodesTo(lens []uint8, codes []uint16) {
+ 	var count [16]int
+ 	for _, l := range lens {
+ 		count[l]++
+@@ -67408,14 +67420,12 @@
+ 		code = (code + count[l-1]) << 1
+ 		next[l] = code
+ 	}
+-	codes = make([]uint16, len(lens))
+ 	for s, l := range lens {
+ 		if l != 0 {
+ 			codes[s] = uint16(next[l])
+ 			next[l]++
+ 		}
+ 	}
+-	return
+ }
+ 
+ // Port source: zeros3-z3/ir/skeleton.go
+@@ -67548,7 +67558,7 @@
+ 			dst = repIRuvarint(dst, uint64(m.NTokens))
+ 		}
+ 		if !m.Pred {
+-			dst = append(dst, repIRdynHeaderBits(m)...)
++			dst = repIRappendDynHeaderBits(dst, m)
+ 		}
+ 	}
+ 	return dst
+@@ -67562,13 +67572,18 @@
+ // (after BTYPE): HLIT HDIST HCLEN, code-length code lengths, then the
+ // Huffman-coded code-length symbol sequence.
+ func repIRdynHeaderBits(m *repIRBlockMeta) []byte {
+-	var w repIRbitw
++	return repIRappendDynHeaderBits(nil, m)
++}
++
++func repIRappendDynHeaderBits(dst []byte, m *repIRBlockMeta) []byte {
++	w := repIRbitw{out: dst}
+ 	w.put(uint32(m.HLIT)|uint32(m.HDIST)<<5|uint32(m.HCLEN)<<10, 14)
+ 	n := int(m.HCLEN) + 4
+ 	for i := 0; i < n; i++ {
+ 		w.put(uint32(m.CLLens[repIRclOrder[i]]), 3)
+ 	}
+-	codes := repIRcanonCodes(m.CLLens[:])
++	var codes [19]uint16
++	repIRcanonCodesTo(m.CLLens[:], codes[:])
+ 	for _, cs := range m.CLSyms {
+ 		w.putCode(codes[cs.Sym], m.CLLens[cs.Sym])
+ 		switch {

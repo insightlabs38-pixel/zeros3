@@ -1,0 +1,29 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -66372,7 +66372,26 @@
+ }
+ 
+ // Port source: zeros3-z3/ir/predict.go
++// The table is derived from the stock canonical calculation at startup.
++// In particular, length 258 keeps symbol 285 rather than normalizing the
++// alternate original token spelling at the parser boundary.
++var repIRcanonicalLengths = func() (out [259]uint16) {
++	for l := 3; l < len(out); l++ {
++		sym, extra := repIRlengthCodeSlow(l)
++		out[l] = uint16((sym-257)<<5) | uint16(extra)
++	}
++	return
++}()
++
+ func repIRlengthCode(l int) (sym int, extra uint32) {
++	if l >= 3 && l < len(repIRcanonicalLengths) {
++		e := repIRcanonicalLengths[l]
++		return 257 + int(e>>5), uint32(e & 31)
++	}
++	return repIRlengthCodeSlow(l)
++}
++
++func repIRlengthCodeSlow(l int) (sym int, extra uint32) {
+ 	lo, hi := 0, 28
+ 	for lo < hi {
+ 		mid := (lo + hi + 1) / 2
