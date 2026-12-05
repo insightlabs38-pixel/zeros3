@@ -1,0 +1,32 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -92618,6 +92618,20 @@
+ 	return false
+ }
+ 
++// rgHolderKey renders the same decimal list as fmt.Sprint, including its
++// ordering. The first improving group wins, so a binary key is not equivalent.
++func rgHolderKey(vs []int32) string {
++	var tmp [768]byte
++	out := append(tmp[:0], '[')
++	for i, v := range vs {
++		if i != 0 {
++			out = append(out, ' ')
++		}
++		out = strconv.AppendInt(out, int64(v), 10)
++	}
++	return string(append(out, ']'))
++}
++
+ // jointMoves switches the members of a shared-component group to non-CDC forms together, keeping the
+ // best prefix: a shared chunk is freed only when every holder leaves it.
+ func (e *rgEval) jointMoves(part []int32, budget int64) bool {
+@@ -92635,7 +92649,7 @@
+ 		if len(hs) < 2 || len(hs) > 64 {
+ 			continue
+ 		}
+-		k := fmt.Sprint(hs)
++		k := rgHolderKey(hs)
+ 		groups[k] = hs
+ 	}
+ 	keys := slices.Sorted(maps.Keys(groups))

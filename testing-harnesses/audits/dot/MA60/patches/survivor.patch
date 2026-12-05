@@ -1,0 +1,103 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -92425,12 +92425,22 @@
+ 		}
+ 		return x
+ 	}
+-	prefix := func(v int32) (string, bool) {
+-		nd := g.nodes[v]
+-		if !g.survives[v] || nd.obj == nil {
+-			return "", false
++	type prefixKey struct{ bucket, dir string }
++	// Assign exact bucket and directory identities once for all candidate edges.
++	// Bucket names cannot contain the separator used by the prior concatenation.
++	ids := make(map[prefixKey]int32)
++	prefix := make([]int32, n)
++	for i, nd := range g.nodes {
++		if !g.survives[i] || nd.obj == nil {
++			continue
+ 		}
+-		return nd.obj.bucket + "\x00" + nd.obj.key[:strings.LastIndexByte(nd.obj.key, '/')+1], true
++		p := prefixKey{nd.obj.bucket, nd.obj.key[:strings.LastIndexByte(nd.obj.key, '/')+1]}
++		label := ids[p]
++		if label == 0 {
++			label = int32(len(ids)) + 1
++			ids[p] = label
++		}
++		prefix[i] = label
+ 	}
+ 	union := func(a, b int32) {
+ 		if ra, rb := find(a), find(b); ra != rb {
+@@ -92439,22 +92449,22 @@
+ 	}
+ 	linked := make([]bool, n)
+ 	for i, nd := range g.nodes {
+-		pi, ok := prefix(int32(i))
+-		if !ok {
++		pi := prefix[i]
++		if pi == 0 {
+ 			continue
+ 		}
+ 		for _, o := range nd.opts {
+ 			for _, b := range o.bases {
+-				if pb, ok := prefix(b); ok && pb == pi {
++				if prefix[b] == pi {
+ 					union(int32(i), b)
+ 					linked[i], linked[b] = true, true
+ 				}
+ 			}
+ 		}
+ 	}
+-	unlinked := map[string]int32{}
+-	for i := range g.nodes {
+-		if p, ok := prefix(int32(i)); ok && !linked[i] {
++	unlinked := map[int32]int32{}
++	for i, p := range prefix {
++		if p != 0 && !linked[i] {
+ 			if first, seen := unlinked[p]; seen {
+ 				union(first, int32(i))
+ 			} else {
+@@ -92469,11 +92479,39 @@
+ 			fam[r] = append(fam[r], int32(i))
+ 		}
+ 	}
++	order := func(a, b int32) int {
++		return cmp.Or(g.nodes[b].obj.t.Compare(g.nodes[a].obj.t), bytes.Compare(g.nodes[a].sha[:], g.nodes[b].sha[:]))
++	}
+ 	for _, vs := range fam {
+-		slices.SortFunc(vs, func(a, b int32) int {
+-			return cmp.Or(g.nodes[b].obj.t.Compare(g.nodes[a].obj.t), bytes.Compare(g.nodes[a].sha[:], g.nodes[b].sha[:]))
+-		})
+-		for _, v := range vs[min(k, len(vs)):] {
++		if len(vs) <= k {
++			continue
++		}
++		// Most retention horizons are small. Keep exactly the same ordered
++		// K winners without sorting or moving the entire history.
++		if k <= 16 && k <= len(vs)/8 {
++			var tmp [16]int32
++			best := tmp[:0]
++			for _, v := range vs {
++				at, _ := slices.BinarySearchFunc(best, v, order)
++				if at >= k {
++					continue
++				}
++				if len(best) < k {
++					best = append(best, 0)
++				}
++				copy(best[at+1:], best[at:len(best)-1])
++				best[at] = v
++			}
++			for _, v := range vs {
++				g.survives[v] = false
++			}
++			for _, v := range best {
++				g.survives[v] = true
++			}
++			continue
++		}
++		slices.SortFunc(vs, order)
++		for _, v := range vs[k:] {
+ 			g.survives[v] = false
+ 		}
+ 	}

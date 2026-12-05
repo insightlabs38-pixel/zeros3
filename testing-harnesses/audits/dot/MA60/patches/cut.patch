@@ -1,0 +1,46 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -92469,11 +92469,39 @@
+ 			fam[r] = append(fam[r], int32(i))
+ 		}
+ 	}
++	order := func(a, b int32) int {
++		return cmp.Or(g.nodes[b].obj.t.Compare(g.nodes[a].obj.t), bytes.Compare(g.nodes[a].sha[:], g.nodes[b].sha[:]))
++	}
+ 	for _, vs := range fam {
+-		slices.SortFunc(vs, func(a, b int32) int {
+-			return cmp.Or(g.nodes[b].obj.t.Compare(g.nodes[a].obj.t), bytes.Compare(g.nodes[a].sha[:], g.nodes[b].sha[:]))
+-		})
+-		for _, v := range vs[min(k, len(vs)):] {
++		if len(vs) <= k {
++			continue
++		}
++		// Most retention horizons are small. Keep exactly the same ordered
++		// K winners without sorting or moving the entire history.
++		if k <= 16 && k <= len(vs)/8 {
++			var tmp [16]int32
++			best := tmp[:0]
++			for _, v := range vs {
++				at, _ := slices.BinarySearchFunc(best, v, order)
++				if at >= k {
++					continue
++				}
++				if len(best) < k {
++					best = append(best, 0)
++				}
++				copy(best[at+1:], best[at:len(best)-1])
++				best[at] = v
++			}
++			for _, v := range vs {
++				g.survives[v] = false
++			}
++			for _, v := range best {
++				g.survives[v] = true
++			}
++			continue
++		}
++		slices.SortFunc(vs, order)
++		for _, v := range vs[k:] {
+ 			g.survives[v] = false
+ 		}
+ 	}
