@@ -1,0 +1,70 @@
+==== stock ====
+--- PASS: TestLR27TinyObjects (10.47s)
+    ma38_manifest_test.go:172: MA38WIRE rows=0 zone=0 bytes=7251 sha=adec22762f0f0ea2371137b1ed955d4bf831a8c7f8af768baa7a26154aa6859a
+    ma38_manifest_test.go:172: MA38WIRE rows=0 zone=19800 bytes=7256 sha=5cb7382e6be42d8a6e90802cb6812da7bea074d4f732b7b43f17dce62da0dd08
+    ma38_manifest_test.go:172: MA38WIRE rows=0 zone=-34200 bytes=7256 sha=5a2c5f7e0fbcc77e17f898aed0880fc3c5a5b2faa281082fe2d83cd95bb83b50
+    ma38_manifest_test.go:172: MA38WIRE rows=1 zone=0 bytes=7287 sha=d4d328d70b60508d973602c873564891ec51d8cac5f0d2d35408f64d14afde7b
+    ma38_manifest_test.go:172: MA38WIRE rows=1 zone=19800 bytes=7292 sha=3e6893fcd04c67f1847579aba30c3b7eda39274c11de519e11a4f79cf737e6dd
+    ma38_manifest_test.go:172: MA38WIRE rows=1 zone=-34200 bytes=7292 sha=83d73c95fba51f500444bb80f39fbc0c9766a0b1fccae88e2d18a07dafc1f083
+    ma38_manifest_test.go:172: MA38WIRE rows=2 zone=0 bytes=7323 sha=c7ba8422e0d2325742e1f004ead9d62a4ceaf02803574df3dc98e4b75945d51e
+    ma38_manifest_test.go:172: MA38WIRE rows=2 zone=19800 bytes=7328 sha=64b5cbeda7867f8a0d5c1a8044c2587fd5f11d4b8b5f536815425aa0c06ac07e
+    ma38_manifest_test.go:172: MA38WIRE rows=2 zone=-34200 bytes=7328 sha=0a3d63d6abc1bcb16f435590349ebc938aaae014a03201c4e6399cf7da49f0c5
+    ma38_manifest_test.go:172: MA38WIRE rows=16 zone=0 bytes=7827 sha=b41a8f1731771eb27f0875f05d90d70120446076d207a161d4d3f57f69435375
+    ma38_manifest_test.go:172: MA38WIRE rows=16 zone=19800 bytes=7832 sha=3de22a5001a65dfa360295e9ed9af20a43bf328e411125ebe57e85fdcacfec07
+    ma38_manifest_test.go:172: MA38WIRE rows=16 zone=-34200 bytes=7832 sha=6464b10dc7785d50eeb67e122d8181031d611048088fb066f93bc566fcfec5f2
+    ma38_manifest_test.go:172: MA38WIRE rows=1024 zone=0 bytes=44116 sha=76be40920e70552929184537993b8f193915a7a6521a4c882c950742f2c4b5a4
+    ma38_manifest_test.go:172: MA38WIRE rows=1024 zone=19800 bytes=44121 sha=0cbb2c7de3d56a3c07bd073a0e0cd1e2b2587923cd531992c98853afb7eb2b76
+    ma38_manifest_test.go:172: MA38WIRE rows=1024 zone=-34200 bytes=44121 sha=8fa24a89130c355c01763e646522dd29c0371f44c035a464bab7b5a1af3c9605
+    ma38_manifest_test.go:172: MA38WIRE rows=16384 zone=0 bytes=597077 sha=cf7aa06606cc4bbaace138e4d26b43d36d9e1a0b607bc2141db453feaa6e8ae8
+    ma38_manifest_test.go:172: MA38WIRE rows=16384 zone=19800 bytes=597082 sha=74580d04091166b089e02c4f65a5b5878ab88966b0b106b506a7ae27f0a4b75c
+    ma38_manifest_test.go:172: MA38WIRE rows=16384 zone=-34200 bytes=597082 sha=61852be93a8b4b763295f3a23e7c039b6b2cee08cac6750cebbd6a8368b7e3fe
+--- PASS: TestMA38ExactWire (0.09s)
+    ma38_manifest_test.go:235: MA38SIGNED binary=false authenticated=6 deep=ok
+    ma38_manifest_test.go:235: MA38SIGNED binary=true authenticated=6 deep=ok
+--- PASS: TestMA38NativeSigned (0.09s)
+--- PASS: TestMA8ServedAgainstCanonical (0.07s)
+--- PASS: TestFB09MetadataPagesMatchCheckpoint (0.12s)
+--- PASS: TestFB09MetadataPageCanonicalOrderAndLimit (0.01s)
+--- PASS: TestFB09MetadataBranchGolden (0.00s)
+--- PASS: TestFB09MetadataLeafGolden (0.00s)
+--- PASS: TestFB09LegacyCopy (0.27s)
+--- PASS: TestFB09LegacyCopyRefusesHistory (0.02s)
+--- PASS: TestFB09BinaryManifestGolden (0.00s)
+--- PASS: TestFB09MixedManifestsAndBundle (0.11s)
+PASS
+retention_signed_checks=1368
+==== direct ====
+--- PASS: TestLR27TinyObjects (11.74s)
+    ma38_manifest_test.go:172: MA38WIRE rows=0 zone=0 bytes=7251 sha=adec22762f0f0ea2371137b1ed955d4bf831a8c7f8af768baa7a26154aa6859a
+    ma38_manifest_test.go:172: MA38WIRE rows=0 zone=19800 bytes=7256 sha=5cb7382e6be42d8a6e90802cb6812da7bea074d4f732b7b43f17dce62da0dd08
+    ma38_manifest_test.go:172: MA38WIRE rows=0 zone=-34200 bytes=7256 sha=5a2c5f7e0fbcc77e17f898aed0880fc3c5a5b2faa281082fe2d83cd95bb83b50
+    ma38_manifest_test.go:172: MA38WIRE rows=1 zone=0 bytes=7287 sha=d4d328d70b60508d973602c873564891ec51d8cac5f0d2d35408f64d14afde7b
+    ma38_manifest_test.go:172: MA38WIRE rows=1 zone=19800 bytes=7292 sha=3e6893fcd04c67f1847579aba30c3b7eda39274c11de519e11a4f79cf737e6dd
+    ma38_manifest_test.go:172: MA38WIRE rows=1 zone=-34200 bytes=7292 sha=83d73c95fba51f500444bb80f39fbc0c9766a0b1fccae88e2d18a07dafc1f083
+    ma38_manifest_test.go:172: MA38WIRE rows=2 zone=0 bytes=7323 sha=c7ba8422e0d2325742e1f004ead9d62a4ceaf02803574df3dc98e4b75945d51e
+    ma38_manifest_test.go:172: MA38WIRE rows=2 zone=19800 bytes=7328 sha=64b5cbeda7867f8a0d5c1a8044c2587fd5f11d4b8b5f536815425aa0c06ac07e
+    ma38_manifest_test.go:172: MA38WIRE rows=2 zone=-34200 bytes=7328 sha=0a3d63d6abc1bcb16f435590349ebc938aaae014a03201c4e6399cf7da49f0c5
+    ma38_manifest_test.go:172: MA38WIRE rows=16 zone=0 bytes=7827 sha=b41a8f1731771eb27f0875f05d90d70120446076d207a161d4d3f57f69435375
+    ma38_manifest_test.go:172: MA38WIRE rows=16 zone=19800 bytes=7832 sha=3de22a5001a65dfa360295e9ed9af20a43bf328e411125ebe57e85fdcacfec07
+    ma38_manifest_test.go:172: MA38WIRE rows=16 zone=-34200 bytes=7832 sha=6464b10dc7785d50eeb67e122d8181031d611048088fb066f93bc566fcfec5f2
+    ma38_manifest_test.go:172: MA38WIRE rows=1024 zone=0 bytes=44116 sha=76be40920e70552929184537993b8f193915a7a6521a4c882c950742f2c4b5a4
+    ma38_manifest_test.go:172: MA38WIRE rows=1024 zone=19800 bytes=44121 sha=0cbb2c7de3d56a3c07bd073a0e0cd1e2b2587923cd531992c98853afb7eb2b76
+    ma38_manifest_test.go:172: MA38WIRE rows=1024 zone=-34200 bytes=44121 sha=8fa24a89130c355c01763e646522dd29c0371f44c035a464bab7b5a1af3c9605
+    ma38_manifest_test.go:172: MA38WIRE rows=16384 zone=0 bytes=597077 sha=cf7aa06606cc4bbaace138e4d26b43d36d9e1a0b607bc2141db453feaa6e8ae8
+    ma38_manifest_test.go:172: MA38WIRE rows=16384 zone=19800 bytes=597082 sha=74580d04091166b089e02c4f65a5b5878ab88966b0b106b506a7ae27f0a4b75c
+    ma38_manifest_test.go:172: MA38WIRE rows=16384 zone=-34200 bytes=597082 sha=61852be93a8b4b763295f3a23e7c039b6b2cee08cac6750cebbd6a8368b7e3fe
+--- PASS: TestMA38ExactWire (0.09s)
+    ma38_manifest_test.go:235: MA38SIGNED binary=false authenticated=6 deep=ok
+    ma38_manifest_test.go:235: MA38SIGNED binary=true authenticated=6 deep=ok
+--- PASS: TestMA38NativeSigned (0.09s)
+--- PASS: TestMA8ServedAgainstCanonical (0.06s)
+--- PASS: TestFB09MetadataPagesMatchCheckpoint (0.08s)
+--- PASS: TestFB09MetadataPageCanonicalOrderAndLimit (0.02s)
+--- PASS: TestFB09MetadataBranchGolden (0.00s)
+--- PASS: TestFB09MetadataLeafGolden (0.00s)
+--- PASS: TestFB09LegacyCopy (0.26s)
+--- PASS: TestFB09LegacyCopyRefusesHistory (0.01s)
+--- PASS: TestFB09BinaryManifestGolden (0.00s)
+--- PASS: TestFB09MixedManifestsAndBundle (0.09s)
+PASS
+retention_signed_checks=1368

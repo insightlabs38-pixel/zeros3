@@ -1,0 +1,96 @@
+diff --git a/zeros3.go b/zeros3.go
+index d709e6d..6c6312a 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -13707,11 +13707,11 @@ func (r *binaryManifestReader) text() string {
+ 	return string(data)
+ }
+ 
+-func decodeBinaryManifest(data []byte) (manifestV1, error) {
++func scanBinaryManifest(data []byte) (manifestV1, []byte, bool, error) {
+ 	m := manifestV1{ManifestFormatVersion: manifestFormatVersion, CDCFormatVersion: cdcFormatVersion, HashAlgorithm: "sha256"}
+ 	if len(data) < manifestBinHeader || len(data) > maxManifestBin || string(data[:4]) != manifestBinMagic ||
+ 		data[4]&^15 != 0 || !allZero(data[5:8]) || binary.LittleEndian.Uint64(data[8:]) > math.MaxInt64 {
+-		return m, errors.New("manifest binary: invalid header")
++		return m, nil, false, errors.New("manifest binary: invalid header")
+ 	}
+ 	flags := data[4]
+ 	m.VerifiedIngest = flags&8 != 0
+@@ -13720,10 +13720,10 @@ func decodeBinaryManifest(data []byte) (manifestV1, error) {
+ 	m.ManifestUUID, m.VersionID, m.ContentType, m.ETag = r.text(), r.text(), r.text(), r.text()
+ 	stamp := r.text()
+ 	if err := m.CreatedAt.UnmarshalText([]byte(stamp)); err != nil || m.ManifestUUID == "" {
+-		return m, errors.New("manifest binary: invalid identity or creation time")
++		return m, nil, false, errors.New("manifest binary: invalid identity or creation time")
+ 	}
+ 	if canonical, _ := m.CreatedAt.MarshalText(); string(canonical) != stamp {
+-		return m, errors.New("manifest binary: noncanonical creation time")
++		return m, nil, false, errors.New("manifest binary: noncanonical creation time")
+ 	}
+ 	if flags&4 != 0 {
+ 		m.ObjectSHA256 = hex.EncodeToString(r.take(sha256.Size))
+@@ -13735,20 +13735,29 @@ func decodeBinaryManifest(data []byte) (manifestV1, error) {
+ 	for i := range m.Metadata {
+ 		m.Metadata[i] = metadataKV{Key: r.text(), Value: r.text()}
+ 		if i > 0 && m.Metadata[i-1].Key >= m.Metadata[i].Key {
+-			return m, errors.New("manifest binary: unordered metadata")
++			return m, nil, false, errors.New("manifest binary: unordered metadata")
+ 		}
+ 	}
+ 	n := r.count(len(r.rest) / manifestBinChunk)
+ 	rows := r.take(n * manifestBinChunk)
+ 	claimed := r.take(sha256.Size)
+ 	if r.err != nil {
+-		return m, r.err
++		return m, nil, false, r.err
+ 	}
+ 	clid := manifestChunkListID(rows)
+ 	if len(r.rest) != 0 || !bytes.Equal(clid[:], claimed) || flags&1 != 0 && n != 0 || flags&2 != 0 && nm != 0 {
+-		return m, errors.New("manifest binary: chunk-list identity, flags, or length mismatch")
++		return m, nil, false, errors.New("manifest binary: chunk-list identity, flags, or length mismatch")
++	}
++	return m, rows, flags&1 == 0, nil
++}
++
++func decodeBinaryManifest(data []byte) (manifestV1, error) {
++	m, rows, chunks, err := scanBinaryManifest(data)
++	if err != nil {
++		return m, err
+ 	}
+-	if flags&1 == 0 {
++	n := len(rows) / manifestBinChunk
++	if chunks {
+ 		m.Chunks = make([]chunkRef, n)
+ 	}
+ 	var total int64
+@@ -14192,6 +14201,30 @@ func scanCanonicalChunks(data []byte) (pre, post, sums []byte, ends []int64, ok
+ // caller) into their served form, with a streaming fast path for the chunk
+ // list and encoding/json for everything else.
+ func parseServedManifest(data []byte, id string, sha [32]byte) (*servedManifest, error) {
++	if bytes.HasPrefix(data, []byte(manifestBinMagic)) {
++		man, rows, _, err := scanBinaryManifest(data)
++		if err != nil {
++			return nil, fmt.Errorf("manifest %s is corrupt: %w", id, err)
++		}
++		n := len(rows) / manifestBinChunk
++		sm := &servedManifest{man: man, sha: sha, sums: make([]byte, 32*n), ends: make([]int64, n)}
++		var total int64
++		for i := range sm.ends {
++			row := rows[i*manifestBinChunk:]
++			length := int64(binary.LittleEndian.Uint32(row[32:]))
++			if length == 0 || length > cdcMaxChunkSize {
++				return nil, fmt.Errorf("manifest %s is corrupt: %w", id, errors.New("manifest binary: invalid chunk length"))
++			}
++			total += length // globally bounded by maxManifestBin and cdcMaxChunkSize
++			copy(sm.sums[32*i:32*i+32], row[:32])
++			sm.ends[i] = total
++		}
++		if total != man.TotalLength {
++			return nil, fmt.Errorf("manifest %s is corrupt: %w", id, errors.New("manifest binary: chunk lengths disagree with total"))
++		}
++		sm.charge()
++		return sm, nil
++	}
+ 	if pre, post, sums, ends, ok := scanCanonicalChunks(data); ok {
+ 		spliced := make([]byte, 0, len(pre)+2+len(post))
+ 		spliced = append(append(append(spliced, pre...), '[', ']'), post...)

@@ -1,0 +1,25 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -14211,6 +14211,12 @@
+ 		return "", sum, err
+ 	}
+ 	sum = sha256.Sum256(data)
++	return s.publishPreparedManifest(m, data, sum)
++}
++
++// publishPreparedManifest publishes already serialized, immutable manifest
++// bytes and their matching digest. The caller owns the maintain heartbeat.
++func (s *Store) publishPreparedManifest(m manifestV1, data []byte, sum [32]byte) (string, [32]byte, error) {
+ 	s.mpinManifest(m.ManifestUUID, sum, m.ObjectSHA256)
+ 	if s.segmentsEnabled() && len(data) <= segInlineManifestMax {
+ 		if err := s.segs.commit([]segRecord{{sum: sum, data: data}}); err != nil {
+@@ -14246,7 +14252,8 @@
+ 			if cerr := ss.Flush(); cerr != nil {
+ 				return "", sum, cerr
+ 			}
+-			id, sum, err = s.publishManifest(man)
++			defer s.maintTouch()
++			id, sum, err = s.publishPreparedManifest(man, data, sum)
+ 			if err != nil {
+ 				err = fmt.Errorf("manifest publish failed: %w", err)
+ 			}

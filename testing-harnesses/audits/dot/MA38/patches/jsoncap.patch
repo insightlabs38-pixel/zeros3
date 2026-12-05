@@ -1,0 +1,34 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -14521,10 +14521,9 @@
+ 	}
+ 	// Records are at least ~100 bytes; pre-size from the remaining length.
+ 	est := (len(data) - p) / 100
+-	sums, ends = make([]byte, 0, 32*est), make([]int64, 0, est)
+ 	var total int64
+ 	if data[p] == ']' {
+-		return pre, data[p+1:], sums, ends, true
++		return pre, data[p+1:], []byte{}, []int64{}, true
+ 	}
+ 	for {
+ 		if !bytes.HasPrefix(data[p:], servedRecHead) {
+@@ -14564,10 +14563,18 @@
+ 			return
+ 		}
+ 		total += n
+-		sums, ends = append(sums, d[:]...), append(ends, total)
+ 		if p >= len(data) {
+ 			return
+ 		}
++		if sums == nil {
++			// Size the common single-row case exactly. Preserve the existing
++			// reservation and growth for the multi-row path.
++			if data[p] == ']' {
++				est = 1
++			}
++			sums, ends = make([]byte, 0, 32*est), make([]int64, 0, est)
++		}
++		sums, ends = append(sums, d[:]...), append(ends, total)
+ 		switch data[p] {
+ 		case ',':
+ 			p++

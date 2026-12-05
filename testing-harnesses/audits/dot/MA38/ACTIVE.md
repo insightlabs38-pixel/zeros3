@@ -1,7 +1,6 @@
-# MA38 active
+# MA38 active checkpoint
 
-- Claim: bounded manifest requalification and microarchitecture on closed DF38.
-- Previous: verified LR27 .
-- Tracking: MA8 earlier direct decoder is the lineage; no duplicated discovery.
-- Next: compare native auth loads, raw widths, JSON empty/single capacity and binary timestamp staging; exact wire proofs and signed retention.
-- Checkpoint time: 2026-12-05T01:19:44Z.
+- Exact closed DF38 source retained as the base; MA8 direct projection reapplied.
+- Current proof: 18 same-wire cases per stock/direct build, large/tiny S3-signed read proof, native golden and mixed-format tests, and 1,368 additional LR27 signed retention reads on each. Source artifacts and this verification receipt are durable.
+- Isolated branches pending scored comparison and race/standalone proof: direct projection, canonical JSON initial capacity (empty representation corrected), timestamp buffer, and prepared bytes for the over-64 KiB segment publication fallback.
+- Do not treat the four patches as recommended or composable yet. Continue the frozen five-pair comparison, then qualify selected engine patches before closure.

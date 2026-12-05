@@ -1,0 +1,34 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -13994,8 +13994,11 @@
+ 		len(m.Metadata) > 1<<20 || len(m.Chunks) > maxManifestBin/manifestBinChunk {
+ 		return nil, errors.New("manifest binary: unsupported manifest schema or size")
+ 	}
+-	at, err := m.CreatedAt.MarshalText()
++	var timeText [40]byte // the longest admitted RFC3339Nano timestamp is 35 bytes
++	at, err := m.CreatedAt.AppendText(timeText[:0])
+ 	if err != nil {
++		// Keep the existing MarshalText error contract for inadmissible times.
++		_, err = m.CreatedAt.MarshalText()
+ 		return nil, err
+ 	}
+ 	out := make([]byte, manifestBinHeader, manifestBinHeader+len(m.Chunks)*manifestBinChunk+256)
+@@ -14013,12 +14016,17 @@
+ 		out[4] |= 8
+ 	}
+ 	binary.LittleEndian.PutUint64(out[8:], uint64(m.TotalLength))
+-	for _, text := range []string{m.ManifestUUID, m.VersionID, m.ContentType, m.ETag, string(at)} {
++	for _, text := range []string{m.ManifestUUID, m.VersionID, m.ContentType, m.ETag} {
+ 		if !utf8.ValidString(text) {
+ 			return nil, errors.New("manifest binary: invalid UTF-8")
+ 		}
+ 		out = appendManifestString(out, text)
+ 	}
++	if !utf8.Valid(at) {
++		return nil, errors.New("manifest binary: invalid UTF-8")
++	}
++	out = binary.AppendUvarint(out, uint64(len(at)))
++	out = append(out, at...)
+ 	if m.ObjectSHA256 != "" {
+ 		sum, err := decodeHexSHA256(m.ObjectSHA256)
+ 		if err != nil {
