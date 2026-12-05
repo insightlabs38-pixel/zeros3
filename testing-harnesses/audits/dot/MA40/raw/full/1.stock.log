@@ -1,0 +1,17 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR28Native/nginx/explicit-false-3         	       3	 318598893 ns/op	   3.23 MB/s	    344952 seq/op	48421522 B/op	   13646 allocs/op
+BenchmarkLR28Native/nginx/explicit-true-3          	       3	  61425353 ns/op	  16.74 MB/s	    344952 seq/op	23084456 B/op	   12108 allocs/op
+BenchmarkMA40Replay/nginx/explicit-false-3         	       3	 141863548 ns/op	   7.25 MB/s	44427365 B/op	   13317 allocs/op
+BenchmarkMA40Replay/nginx/explicit-true-3          	       3	  43641055 ns/op	  23.56 MB/s	16508970 B/op	   13313 allocs/op
+BenchmarkMA40Range/false/4096-3                    	       3	  13295256 ns/op	32262072 B/op	     122 allocs/op
+BenchmarkMA40Range/false/65536-3                   	       3	  22769787 ns/op	34063736 B/op	     755 allocs/op
+BenchmarkMA40Range/false/262144-3                  	       3	  54272228 ns/op	38866650 B/op	    2665 allocs/op
+BenchmarkMA40Range/false/448913-3                  	       3	 157848800 ns/op	42875397 B/op	    5317 allocs/op
+BenchmarkMA40Range/true/4096-3                     	       3	    417122 ns/op	  223058 B/op	     117 allocs/op
+BenchmarkMA40Range/true/65536-3                    	       3	   3281350 ns/op	 2024722 B/op	     750 allocs/op
+BenchmarkMA40Range/true/262144-3                   	       3	  13092941 ns/op	 6827632 B/op	    2660 allocs/op
+BenchmarkMA40Range/true/448913-3                   	       3	  19338504 ns/op	10836389 B/op	    5312 allocs/op
+PASS

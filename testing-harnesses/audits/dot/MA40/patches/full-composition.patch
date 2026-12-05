@@ -1,0 +1,272 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -72292,7 +72292,7 @@
+ // decodeSeqs decodes the sequence bitstream. rank holds, per table, the position of
+ // the final state among the states that carry its symbol: the one free choice a
+ // producer makes that the symbols themselves do not determine.
+-func repZSdecodeSeqs(s *repZSseqHdr) (trip []repZSseqRec, rank [3]uint32, err error) {
++func repZSdecodeSeqs(s *repZSseqHdr, scratch []repZSseqRec) (trip []repZSseqRec, rank [3]uint32, err error) {
+ 	r, err := repZSnewRevReader(s.stream)
+ 	if err != nil {
+ 		return nil, rank, err
+@@ -72305,7 +72305,11 @@
+ 		}
+ 		st[k] = int(v)
+ 	}
+-	trip = make([]repZSseqRec, s.n)
++	if cap(scratch) >= s.n {
++		trip = scratch[:s.n]
++	} else {
++		trip = make([]repZSseqRec, s.n, max(s.n, 2*cap(scratch)))
++	}
+ 	for i := 0; i < s.n; i++ {
+ 		el, eo, em := s.tabs[repZSiLL].dec[st[repZSiLL]], s.tabs[repZSiOF].dec[st[repZSiOF]], s.tabs[repZSiML].dec[st[repZSiML]]
+ 		ob, ok1 := r.read(int(eo.sym))
+@@ -72631,10 +72635,11 @@
+ 	symOff  []int32
+ 	symList []uint16
+ 	byBase  []uint16
+-	// Dense inverse of prev, built once the table has served enough lookups to repay
+-	// it: inv[sym*len(dec)+next] is the state prev would find, plus one (0: none).
+-	inv   []uint16
+-	calls int32
++	// Compact dense inverse of multi-state symbols, constructed on first hot use.
++	// invRow maps the symbol to a row; zeros in a row denote absent transitions.
++	invRow []uint8
++	inv    []uint16
++	calls  int32
+ }
+ 
+ // Port source: zeros3-z3/zstdz3/fse.go
+@@ -72671,6 +72676,7 @@
+ 		// Predefined tables are shared across concurrent parser/replay calls.
+ 		// Publish their encoding indexes fully initialized.
+ 		t.initEnc()
++		t.initInv()
+ 		repZSpredTables[i] = t
+ 	}
+ }
+@@ -72899,10 +72905,22 @@
+ // the state whose baseline is the greatest not above next, if its range contains next.
+ func (t *repZSfseTable) initInv() {
+ 	size := len(t.dec)
+-	t.inv = make([]uint16, len(t.counts)*size)
++	rows := 0
++	t.invRow = make([]uint8, len(t.counts))
++	for s := range t.counts {
++		if t.symOff[s+1]-t.symOff[s] > 1 {
++			t.invRow[s] = uint8(rows)
++			rows++
++		}
++	}
++	t.inv = make([]uint16, rows*size)
+ 	for s := range t.counts {
+ 		seg := t.byBase[t.symOff[s]:t.symOff[s+1]]
+-		row := t.inv[s*size : (s+1)*size]
++		if len(seg) < 2 {
++			continue
++		}
++		base := int(t.invRow[s]) * size
++		row := t.inv[base : base+size]
+ 		for i, u := range seg {
+ 			d := t.dec[u]
+ 			lo, hi := int(d.base), size
+@@ -72926,6 +72944,19 @@
+ 	if sym >= len(t.counts) {
+ 		return 0, 0, 0, false
+ 	}
++	seg := t.byBase[t.symOff[sym]:t.symOff[sym+1]]
++	if len(seg) == 0 {
++		return 0, 0, 0, false
++	}
++	if len(seg) == 1 {
++		u := seg[0]
++		d := t.dec[u]
++		delta := next - int(d.base)
++		if uint(delta) >= 1<<d.nb {
++			return 0, 0, 0, false
++		}
++		return int(u), uint32(delta), int(d.nb), true
++	}
+ 	if t.inv == nil && t.calls < 128 {
+ 		t.calls++
+ 		if t.calls == 128 {
+@@ -72933,14 +72964,13 @@
+ 		}
+ 	}
+ 	if t.inv != nil && uint(next) < uint(len(t.dec)) {
+-		u := t.inv[sym*len(t.dec)+next]
++		u := t.inv[int(t.invRow[sym])*len(t.dec)+next]
+ 		if u == 0 {
+ 			return 0, 0, 0, false
+ 		}
+ 		d := t.dec[u-1]
+ 		return int(u - 1), uint32(next - int(d.base)), int(d.nb), true
+ 	}
+-	seg := t.byBase[t.symOff[sym]:t.symOff[sym+1]]
+ 	// first index whose baseline exceeds next (an open-coded sort.Search: this is
+ 	// called once per sequence field and the closure dominated its cost)
+ 	lo, hi := 0, len(seg)
+@@ -73364,8 +73394,7 @@
+ 
+ // Port source: zeros3-z3/zstdz3/model.go
+ // decode reads n sequences of a model-coded unit.
+-func (m *repZSmatchModel) decode(r io.ByteReader, v *repZSblockView, n int) ([]repZSseqRec, error) {
+-	trip := make([]repZSseqRec, n)
++func (m *repZSmatchModel) decode(r io.ByteReader, v *repZSblockView, trip []repZSseqRec) ([]repZSseqRec, error) {
+ 	pos := v.start
+ 	for i := range trip {
+ 		t, _, err := m.decodeOne(r, v, pos)
+@@ -73563,6 +73592,7 @@
+ 	consumed  int64
+ 	cbuf      []byte
+ 	lbuf      []byte
++	trip      []repZSseqRec // reused after synchronous unit encoding
+ 	hist      repZShistory
+ 	irUnitSum int64
+ }
+@@ -73770,6 +73800,7 @@
+ 		}
+ 	}
+ 	p.skel.Frames = append(p.skel.Frames, f)
++	p.trip = nil // do not carry triplet capacity into the next frame
+ 	return nil
+ }
+ 
+@@ -73835,9 +73866,10 @@
+ 	var trip []repZSseqRec
+ 	var rank [3]uint32
+ 	if h.seq.n > 0 {
+-		if trip, rank, err = repZSdecodeSeqs(&h.seq); err != nil {
++		if trip, rank, err = repZSdecodeSeqs(&h.seq, p.trip); err != nil {
+ 			return repZSBlockRec{}, nil, nil, err
+ 		}
++		p.trip = trip
+ 	}
+ 	start := len(p.hist.buf)
+ 	if err := p.hist.exec(trip, lits, rep, bmax); err != nil {
+@@ -73878,7 +73910,7 @@
+ 	rec := repZSBlockRec{Last: last, Type: repZSBlockCompressed, LitMode: h.lit.mode, LitForm: h.lit.form,
+ 		Regen: uint32(h.lit.regen), TreeDesc: h.lit.treeDesc, NSeq: uint32(h.seq.n),
+ 		Modes: h.seq.modes, TabBytes: h.seq.tabBytes, Rank: rank}
+-	re, err := repZSbuildCompressed(&pre, &rec, out, trip)
++	re, err := repZSbuildCompressedUsing(&pre, &rec, out, trip, &h.seq.tabs)
+ 	if err == nil && bytes.Equal(re, content) {
+ 		p.st.TreeBytes += len(rec.TreeDesc)
+ 		if rec.NSeq > 0 {
+@@ -74081,9 +74113,11 @@
+ 		}
+ 		for j := bi; j < len(f.Blocks) && pos < stop; j++ {
+ 			k := &f.Blocks[j]
+-			buf, err = readPlain(poff, int(k.DecLen))
+-			if err != nil {
+-				return rs, err
++			// The warm-up window is separately owned by rf.hist.
++			// Each decoded block and the synchronous writer finish using buf here.
++			buf = repZSfitBuf(buf, int(k.DecLen))
++			if _, err := plain.ReadAt(buf, poff); err != nil {
++				return rs, fmt.Errorf("%w: semantic plaintext at %d: %v", repZSErrMismatch, poff, err)
+ 			}
+ 			rs.PlainBytes += int64(k.DecLen)
+ 			rs.SkelBytes += len(k.appendTo(nil))
+@@ -74170,7 +74204,10 @@
+ // Port source: zeros3-z3/zstdz3/replay.go
+ // readTriples reads n sequences of the unit stream; varints must be minimal.
+ func repZSreadTriples(r io.ByteReader, n int) ([]repZSseqRec, error) {
+-	trip := make([]repZSseqRec, n)
++	return repZSreadTriplesInto(r, make([]repZSseqRec, n))
++}
++
++func repZSreadTriplesInto(r io.ByteReader, trip []repZSseqRec) ([]repZSseqRec, error) {
+ 	for i := range trip {
+ 		var v [3]uint64
+ 		for k := range v {
+@@ -74257,7 +74294,7 @@
+ }
+ 
+ // Port source: zeros3-z3/zstdz3/replay.go
+-func repZSencodeSeqs(tabs [3]*repZSfseTable, trip []repZSseqRec, rank [3]uint32) ([]byte, error) {
++func repZSencodeSeqs(dst []byte, tabs [3]*repZSfseTable, trip []repZSseqRec, rank [3]uint32) ([]byte, error) {
+ 	n := len(trip)
+ 	codes := func(i int) (c [3]int, ok bool) {
+ 		t := trip[i]
+@@ -74265,7 +74302,7 @@
+ 		ok = t.ml >= 3 && t.of >= 1 && c[repZSiLL] >= 0 && c[repZSiML] >= 0 && t.ll-repZSllBase[c[repZSiLL]] < 1<<repZSllBits[c[repZSiLL]] && t.ml-repZSmlBase[c[repZSiML]] < 1<<repZSmlBits[c[repZSiML]]
+ 		return
+ 	}
+-	var w repZSrevWriter
++	w := repZSrevWriter{buf: dst}
+ 	extras := func(i int, c [3]int) {
+ 		t := trip[i]
+ 		w.write(t.ll-repZSllBase[c[repZSiLL]], int(repZSllBits[c[repZSiLL]]))
+@@ -74307,6 +74344,10 @@
+ // buildCompressed re-emits a compressed block's bytes from its record, its plaintext,
+ // its sequences and the state it inherits (read-only).
+ func repZSbuildCompressed(st *repZScodingState, k *repZSBlockRec, plain []byte, trip []repZSseqRec) ([]byte, error) {
++	return repZSbuildCompressedUsing(st, k, plain, trip, nil)
++}
++
++func repZSbuildCompressedUsing(st *repZScodingState, k *repZSBlockRec, plain []byte, trip []repZSseqRec, parsed *[3]*repZSfseTable) ([]byte, error) {
+ 	lits := plain
+ 	if k.NSeq > 0 {
+ 		lits = make([]byte, 0, k.Regen)
+@@ -74396,17 +74437,20 @@
+ 	if k.NSeq == 0 {
+ 		return out, nil
+ 	}
+-	tabs, used, err := repZSparseSeqTables(k.Modes, k.TabBytes, st.fse)
+-	if err != nil || used != len(k.TabBytes) {
+-		return nil, repZSErrMismatch
+-	}
+-	stream, err := repZSencodeSeqs(tabs, trip, k.Rank)
+-	if err != nil {
+-		return nil, err
++	var tabs [3]*repZSfseTable
++	if parsed != nil {
++		// Input scan already checked these exact modes and description bytes.
++		tabs = *parsed
++	} else {
++		t, used, err := repZSparseSeqTables(k.Modes, k.TabBytes, st.fse)
++		if err != nil || used != len(k.TabBytes) {
++			return nil, repZSErrMismatch
++		}
++		tabs = t
+ 	}
+ 	out = append(out, k.Modes)
+ 	out = append(out, k.TabBytes...)
+-	return append(out, stream...), nil
++	return repZSencodeSeqs(out, tabs, trip, k.Rank)
+ }
+ 
+ // Port source: zeros3-z3/zstdz3/replay.go
+@@ -74426,6 +74470,7 @@
+ 	hist  repZShistory
+ 	model *repZSmatchModel
+ 	bmax  int
++	trip  []repZSseqRec
+ }
+ 
+ // Port source: zeros3-z3/zstdz3/replay.go
+@@ -74458,14 +74503,20 @@
+ 	default:
+ 		var trip []repZSseqRec
+ 		if k.NSeq > 0 {
++			n := int(k.NSeq)
++			if cap(rf.trip) < n {
++				rf.trip = make([]repZSseqRec, n, max(n, 2*cap(rf.trip)))
++			} else {
++				rf.trip = rf.trip[:n]
++			}
+ 			if k.Model {
+ 				if rf.model == nil {
+ 					return nil, 0, repZSbadIR("model-coded sequences in a frame the model does not cover")
+ 				}
+ 				v := &repZSblockView{buf: rf.hist.buf, base: total - int64(start), start: total, end: rf.hist.total}
+-				trip, err = rf.model.decode(units, v, int(k.NSeq))
++				trip, err = rf.model.decode(units, v, rf.trip)
+ 			} else {
+-				trip, err = repZSreadTriples(units, int(k.NSeq))
++				trip, err = repZSreadTriplesInto(units, rf.trip)
+ 			}
+ 			if err != nil {
+ 				return nil, 0, err

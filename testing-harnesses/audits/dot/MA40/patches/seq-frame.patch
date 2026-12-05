@@ -1,0 +1,52 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -72292,7 +72292,7 @@
+ // decodeSeqs decodes the sequence bitstream. rank holds, per table, the position of
+ // the final state among the states that carry its symbol: the one free choice a
+ // producer makes that the symbols themselves do not determine.
+-func repZSdecodeSeqs(s *repZSseqHdr) (trip []repZSseqRec, rank [3]uint32, err error) {
++func repZSdecodeSeqs(s *repZSseqHdr, scratch []repZSseqRec) (trip []repZSseqRec, rank [3]uint32, err error) {
+ 	r, err := repZSnewRevReader(s.stream)
+ 	if err != nil {
+ 		return nil, rank, err
+@@ -72305,7 +72305,11 @@
+ 		}
+ 		st[k] = int(v)
+ 	}
+-	trip = make([]repZSseqRec, s.n)
++	if cap(scratch) >= s.n {
++		trip = scratch[:s.n]
++	} else {
++		trip = make([]repZSseqRec, s.n, max(s.n, 2*cap(scratch)))
++	}
+ 	for i := 0; i < s.n; i++ {
+ 		el, eo, em := s.tabs[repZSiLL].dec[st[repZSiLL]], s.tabs[repZSiOF].dec[st[repZSiOF]], s.tabs[repZSiML].dec[st[repZSiML]]
+ 		ob, ok1 := r.read(int(eo.sym))
+@@ -73563,6 +73567,7 @@
+ 	consumed  int64
+ 	cbuf      []byte
+ 	lbuf      []byte
++	trip      []repZSseqRec // reused after synchronous unit encoding
+ 	hist      repZShistory
+ 	irUnitSum int64
+ }
+@@ -73770,6 +73775,7 @@
+ 		}
+ 	}
+ 	p.skel.Frames = append(p.skel.Frames, f)
++	p.trip = nil // do not carry triplet capacity into the next frame
+ 	return nil
+ }
+ 
+@@ -73835,9 +73841,10 @@
+ 	var trip []repZSseqRec
+ 	var rank [3]uint32
+ 	if h.seq.n > 0 {
+-		if trip, rank, err = repZSdecodeSeqs(&h.seq); err != nil {
++		if trip, rank, err = repZSdecodeSeqs(&h.seq, p.trip); err != nil {
+ 			return repZSBlockRec{}, nil, nil, err
+ 		}
++		p.trip = trip
+ 	}
+ 	start := len(p.hist.buf)
+ 	if err := p.hist.exec(trip, lits, rep, bmax); err != nil {

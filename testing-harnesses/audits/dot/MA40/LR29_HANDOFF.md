@@ -1,0 +1,5 @@
+# How to interpret the 4 KiB control
+
+The 32.26 MB measured allocation is a direct, checkpoint-anchored repZSReplayFrom call on an exact nginx stream. It is not a measured signed GET, and service entry points may use a different reach-aware path or cache. Begin LR29 by locating the actual signed handler, measuring the useful compressed bytes, warm plaintext, checkpoint bytes, allocator budget and read amplification separately. Validate default admission before interpreting the optional forced native path. No source-level assumption substitutes for those observations.
+
+A signed replay smoke on the fully composed source exercised 16 4 KiB and 12 64 KiB authenticated GETs on two Lua releases, as well as whole objects, HEAD and PUT operations, under the existing forced economic admission. Median 4 KiB was about 15–20 ms across these small, unpaired request sequences; do not equate it with the nginx internal benchmark. Qualification establishes correctness, not a paired production latency conclusion.

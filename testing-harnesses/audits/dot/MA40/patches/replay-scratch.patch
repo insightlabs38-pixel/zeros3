@@ -1,0 +1,55 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -73364,8 +73364,7 @@
+ 
+ // Port source: zeros3-z3/zstdz3/model.go
+ // decode reads n sequences of a model-coded unit.
+-func (m *repZSmatchModel) decode(r io.ByteReader, v *repZSblockView, n int) ([]repZSseqRec, error) {
+-	trip := make([]repZSseqRec, n)
++func (m *repZSmatchModel) decode(r io.ByteReader, v *repZSblockView, trip []repZSseqRec) ([]repZSseqRec, error) {
+ 	pos := v.start
+ 	for i := range trip {
+ 		t, _, err := m.decodeOne(r, v, pos)
+@@ -74170,7 +74169,10 @@
+ // Port source: zeros3-z3/zstdz3/replay.go
+ // readTriples reads n sequences of the unit stream; varints must be minimal.
+ func repZSreadTriples(r io.ByteReader, n int) ([]repZSseqRec, error) {
+-	trip := make([]repZSseqRec, n)
++	return repZSreadTriplesInto(r, make([]repZSseqRec, n))
++}
++
++func repZSreadTriplesInto(r io.ByteReader, trip []repZSseqRec) ([]repZSseqRec, error) {
+ 	for i := range trip {
+ 		var v [3]uint64
+ 		for k := range v {
+@@ -74426,6 +74428,7 @@
+ 	hist  repZShistory
+ 	model *repZSmatchModel
+ 	bmax  int
++	trip  []repZSseqRec
+ }
+ 
+ // Port source: zeros3-z3/zstdz3/replay.go
+@@ -74458,14 +74461,20 @@
+ 	default:
+ 		var trip []repZSseqRec
+ 		if k.NSeq > 0 {
++			n := int(k.NSeq)
++			if cap(rf.trip) < n {
++				rf.trip = make([]repZSseqRec, n, max(n, 2*cap(rf.trip)))
++			} else {
++				rf.trip = rf.trip[:n]
++			}
+ 			if k.Model {
+ 				if rf.model == nil {
+ 					return nil, 0, repZSbadIR("model-coded sequences in a frame the model does not cover")
+ 				}
+ 				v := &repZSblockView{buf: rf.hist.buf, base: total - int64(start), start: total, end: rf.hist.total}
+-				trip, err = rf.model.decode(units, v, int(k.NSeq))
++				trip, err = rf.model.decode(units, v, rf.trip)
+ 			} else {
+-				trip, err = repZSreadTriples(units, int(k.NSeq))
++				trip, err = repZSreadTriplesInto(units, rf.trip)
+ 			}
+ 			if err != nil {
+ 				return nil, 0, err

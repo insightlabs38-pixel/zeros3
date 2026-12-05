@@ -6,7 +6,7 @@ repo=$(realpath "${1:?repo}")
 out=$(realpath -m "${2:?empty scratch}")
 fixtures=$(realpath "${3:?verified LR28 fixtures}")
 test ! -e "$out"
-mkdir -p "$out"/{variants/stock,variants/range,fixtures,raw,tmp,code}
+mkdir -p "$out"/{variants/stock,variants/range,variants/replay-scratch,fixtures,raw,tmp,code}
 cp "$unit"/code/* "$out/code/"
 cd "$out"
 export GOMAXPROCS=3 TMPDIR="$out/tmp" LR28_FIXTURES="$out/fixtures"
@@ -34,12 +34,15 @@ for v in eager compact seq writer known combined; do
  cp variants/stock/{go.mod,lr28_parse_test.go} "variants/$v/"
 done
 python3 code/range_variant.py variants/stock/zeros3.go variants/range/zeros3.go
-gofmt -w variants/range/zeros3.go
+python3 code/replay_variant.py variants/stock/zeros3.go variants/replay-scratch/zeros3.go
+gofmt -w variants/{range,replay-scratch}/zeros3.go
 sha256sum variants/*/zeros3.go >raw/variant-source.sha256
 bash code/build.sh
 bash code/score.sh
 bash code/range_score.sh
-python3 code/summarize.py raw raw
+bash code/replay_scratch_score.sh
+python3 code/summarize.py raw raw eager compact seq writer known combined range replay-scratch
+python3 code/collect.py raw raw
 for i in 1 2 3; do
  for v in stock seq; do
   "variants/$v/$v.test" -test.run '^TestMA40RawTailHeap$' -test.v >"raw/tail-$i-$v.log"

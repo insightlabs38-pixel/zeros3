@@ -1,0 +1,17 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -74081,9 +74081,11 @@
+ 		}
+ 		for j := bi; j < len(f.Blocks) && pos < stop; j++ {
+ 			k := &f.Blocks[j]
+-			buf, err = readPlain(poff, int(k.DecLen))
+-			if err != nil {
+-				return rs, err
++			// The warm-up window is separately owned by rf.hist.
++			// Each decoded block and the synchronous writer finish using buf here.
++			buf = repZSfitBuf(buf, int(k.DecLen))
++			if _, err := plain.ReadAt(buf, poff); err != nil {
++				return rs, fmt.Errorf("%w: semantic plaintext at %d: %v", repZSErrMismatch, poff, err)
+ 			}
+ 			rs.PlainBytes += int64(k.DecLen)
+ 			rs.SkelBytes += len(k.appendTo(nil))
