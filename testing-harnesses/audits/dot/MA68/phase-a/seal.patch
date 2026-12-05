@@ -1,0 +1,61 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -97512,8 +97512,21 @@
+ 	return binary.LittleEndian.AppendUint64(b, seq)
+ }
+ 
++func agSealPayloadSize(ents []agEnt) int {
++	width := func(v uint64) int { return max(1, (bits.Len64(v)+6)/7) }
++	n := width(uint64(len(ents)))
++	for _, e := range ents {
++		n += 33 + width(uint64(e.loc.off)) + width(uint64(e.loc.n))
++	}
++	return n
++}
++
+ func agSealPayload(ents []agEnt) []byte {
+-	b := binary.AppendUvarint(nil, uint64(len(ents)))
++	return agSealAppend(make([]byte, 0, agSealPayloadSize(ents)), ents)
++}
++
++func agSealAppend(b []byte, ents []agEnt) []byte {
++	b = binary.AppendUvarint(b, uint64(len(ents)))
+ 	for _, e := range ents {
+ 		b = append(b, e.loc.kind)
+ 		b = append(b, e.sha[:]...)
+@@ -97549,6 +97562,12 @@
+ 		return nil, 0, false
+ 	}
+ 	p = p[k:]
++	if cnt > uint64(len(p))/35 {
++		return nil, 0, false
++	}
++	if cnt != 0 {
++		ents = make([]agEnt, 0, cnt)
++	}
+ 	prev := int64(agHeaderLen)
+ 	for i := uint64(0); i < cnt; i++ {
+ 		if len(p) < 33 {
+@@ -98041,13 +98060,19 @@
+ func (s *Store) agSeal(g *agGroup) error {
+ 	x := &s.auth.ag
+ 	x.mu.RLock()
+-	fr := agFrame(agSealFrame, agSealPayload(g.ents))
+-	x.mu.RUnlock()
+ 	at := g.end
+ 	if g.size > g.end && len(g.damaged) > 0 {
+ 		at = g.size // never overwrite bytes after a damaged region: they may hold valid frames
+ 	}
+-	b := binary.LittleEndian.AppendUint64(fr, uint64(at))
++	n := agSealPayloadSize(g.ents)
++	b := make([]byte, 0, agFrameOver+n+agTrailerLen)
++	b = append(b, agFrameMagic...)
++	b = append(b, agSealFrame)
++	b = binary.LittleEndian.AppendUint32(b, uint32(n))
++	b = agSealAppend(b, g.ents)
++	b = binary.LittleEndian.AppendUint32(b, crc32.Checksum(b[4:], castagnoliTable))
++	x.mu.RUnlock()
++	b = binary.LittleEndian.AppendUint64(b, uint64(at))
+ 	b = append(b, agTrailMagic...)
+ 	if err := s.agWrite(g, b, at, false); err != nil {
+ 		return err

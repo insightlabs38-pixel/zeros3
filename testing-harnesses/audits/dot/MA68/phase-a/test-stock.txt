@@ -1,0 +1,25 @@
+=== RUN   TestMA68ExternalTail
+    ma68_native_test.go:110: tail prefix_B=751982 edited=32 appended_B=3616 read_B=24122816 reads=32
+    ma68_native_test.go:122: record_fingerprint=41928be7f216afa73f9a040e1f0c96e2ff7381f98d4c5ddb0fe1d6d07723e849
+--- PASS: TestMA68ExternalTail (0.13s)
+=== RUN   TestMA68CompactionRetention
+=== RUN   TestMA68CompactionRetention/2
+    ma68_native_test.go:157: snapshot retention_heap_delta=903344 held_frames=915 selected_record_B=397410 heap_before=1549368
+    ma68_native_test.go:163: compact_ns=8111456 reclaimed=858828 copied=397410 groups=12
+    ma68_native_test.go:174: record_fingerprint=a199cb7a4ad95925311036d1a47a85066047bc64cf686c5d303368b922634fa8
+=== RUN   TestMA68CompactionRetention/17
+    ma68_native_test.go:157: snapshot retention_heap_delta=888864 held_frames=121 selected_record_B=51192 heap_before=1472568
+    ma68_native_test.go:163: compact_ns=11396523 reclaimed=858828 copied=51192 groups=12
+    ma68_native_test.go:174: record_fingerprint=706db1f3c8afcf3b6ed4171d9484884a0fcc49b8d407cd62830390222436542a
+=== RUN   TestMA68CompactionRetention/64
+    ma68_native_test.go:157: snapshot retention_heap_delta=886560 held_frames=44 selected_record_B=17620 heap_before=1471656
+    ma68_native_test.go:163: compact_ns=6130537 reclaimed=858828 copied=17620 groups=12
+    ma68_native_test.go:174: record_fingerprint=02971c36100037279c1bded9a800ab47ba15c92e1c5971b75738d516a7dd6253
+--- PASS: TestMA68CompactionRetention (0.17s)
+    --- PASS: TestMA68CompactionRetention/2 (0.03s)
+    --- PASS: TestMA68CompactionRetention/17 (0.09s)
+    --- PASS: TestMA68CompactionRetention/64 (0.05s)
+=== RUN   TestMA68HotHistory
+    ma68_native_test.go:196: historical entries=2996 unique group memberships=44
+--- PASS: TestMA68HotHistory (0.02s)
+PASS
