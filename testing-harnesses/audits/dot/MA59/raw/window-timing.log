@@ -1,0 +1,162 @@
+
+=== window-none-34-1.txt ===
+=== RUN   TestMA59Window
+    ma59_window_test.go:136: MA59WINDOW mode=none mib=34 bases=2 encodes=4 ns=1076117156 alloc=875224664 forced=0 gc=7 end_heap=249077968 start_rss=20992000 end_rss=417337344 samples=238531320/257368064,248993616/361672704,231640456/423383040,249075512/417337344 options=1a9642594348a782f779b04d437342b4df7ae5ff7fde34da0d84bb93fd4fae1b
+--- PASS: TestMA59Window (1.68s)
+PASS
+
+=== window-none-34-2.txt ===
+=== RUN   TestMA59Window
+    ma59_window_test.go:136: MA59WINDOW mode=none mib=34 bases=2 encodes=4 ns=1387091795 alloc=875223992 forced=0 gc=7 end_heap=249078640 start_rss=20549632 end_rss=420478976 samples=238974120/257335296,248994864/361525248,231552776/423731200,249076184/420474880 options=1a9642594348a782f779b04d437342b4df7ae5ff7fde34da0d84bb93fd4fae1b
+--- PASS: TestMA59Window (2.55s)
+PASS
+
+=== window-none-34-3.txt ===
+=== RUN   TestMA59Window
+    ma59_window_test.go:136: MA59WINDOW mode=none mib=34 bases=2 encodes=4 ns=1210107113 alloc=883612504 forced=0 gc=7 end_heap=249077344 start_rss=21168128 end_rss=421789696 samples=238530536/257060864,248993696/365109248,231994840/426696704,249074888/421785600 options=1a9642594348a782f779b04d437342b4df7ae5ff7fde34da0d84bb93fd4fae1b
+--- PASS: TestMA59Window (2.06s)
+PASS
+
+=== window-none-6-1.txt ===
+=== RUN   TestMA59Window
+    ma59_window_test.go:136: MA59WINDOW mode=none mib=6 bases=2 encodes=4 ns=396711379 alloc=223652656 forced=0 gc=7 end_heap=69564448 start_rss=20488192 end_rss=108896256 samples=64298528/81371136,69549696/106573824,62012808/111071232,69561976/108892160 options=6a336a776a707b796270dfbcc75345fce9b8d7cb6a3aa0373527f94349a9a537
+--- PASS: TestMA59Window (0.51s)
+PASS
+
+=== window-none-6-2.txt ===
+=== RUN   TestMA59Window
+    ma59_window_test.go:136: MA59WINDOW mode=none mib=6 bases=2 encodes=4 ns=186738105 alloc=228895128 forced=0 gc=7 end_heap=70613944 start_rss=20946944 end_rss=128958464 samples=63250408/80699392,60035456/89276416,70604752/115818496,70611712/128954368 options=6a336a776a707b796270dfbcc75345fce9b8d7cb6a3aa0373527f94349a9a537
+--- PASS: TestMA59Window (0.32s)
+PASS
+
+=== window-none-6-3.txt ===
+=== RUN   TestMA59Window
+    ma59_window_test.go:136: MA59WINDOW mode=none mib=6 bases=2 encodes=4 ns=189813343 alloc=225750192 forced=0 gc=7 end_heap=70614168 start_rss=19357696 end_rss=113876992 samples=64298240/81448960,70598648/106369024,59354232/106876928,70611696/113872896 options=6a336a776a707b796270dfbcc75345fce9b8d7cb6a3aa0373527f94349a9a537
+--- PASS: TestMA59Window (0.30s)
+PASS
+
+=== window-stock-34-1.txt ===
+=== RUN   TestMA59Window
+    ma59_window_test.go:136: MA59WINDOW mode=stock mib=34 bases=2 encodes=4 ns=1235252412 alloc=892116368 forced=4 gc=11 end_heap=47249624 start_rss=21659648 end_rss=67788800 samples=47123648/65687552,47165376/67149824,47206560/68591616,47247176/67788800 options=1a9642594348a782f779b04d437342b4df7ae5ff7fde34da0d84bb93fd4fae1b
+--- PASS: TestMA59Window (2.10s)
+PASS
+
+=== window-stock-34-2.txt ===
+=== RUN   TestMA59Window
+    ma59_window_test.go:136: MA59WINDOW mode=stock mib=34 bases=2 encodes=4 ns=1128151931 alloc=887915632 forced=4 gc=10 end_heap=47247608 start_rss=20672512 end_rss=67645440 samples=47122976/65818624,47163616/68059136,47204800/67620864,47245160/67637248 options=1a9642594348a782f779b04d437342b4df7ae5ff7fde34da0d84bb93fd4fae1b
+--- PASS: TestMA59Window (2.08s)
+PASS
+
+=== window-stock-34-3.txt ===
+=== RUN   TestMA59Window
+    ma59_window_test.go:136: MA59WINDOW mode=stock mib=34 bases=2 encodes=4 ns=1285857811 alloc=887914072 forced=4 gc=11 end_heap=47247064 start_rss=21770240 end_rss=67350528 samples=47123376/65753088,47163680/66281472,47203904/67391488,47244616/67342336 options=1a9642594348a782f779b04d437342b4df7ae5ff7fde34da0d84bb93fd4fae1b
+--- PASS: TestMA59Window (2.40s)
+PASS
+
+=== window-stock-6-1.txt ===
+=== RUN   TestMA59Window
+    ma59_window_test.go:136: MA59WINDOW mode=stock mib=6 bases=2 encodes=4 ns=203188310 alloc=234244904 forced=4 gc=11 end_heap=15360928 start_rss=20750336 end_rss=34373632 samples=15337984/32776192,15345336/34979840,16400464/36110336,15358496/34361344 options=6a336a776a707b796270dfbcc75345fce9b8d7cb6a3aa0373527f94349a9a537
+--- PASS: TestMA59Window (0.32s)
+PASS
+
+=== window-stock-6-2.txt ===
+=== RUN   TestMA59Window
+    ma59_window_test.go:136: MA59WINDOW mode=stock mib=6 bases=2 encodes=4 ns=213735198 alloc=234243560 forced=4 gc=11 end_heap=15361664 start_rss=21114880 end_rss=35586048 samples=15339696/33099776,16394880/35282944,15353016/35094528,15359232/35586048 options=6a336a776a707b796270dfbcc75345fce9b8d7cb6a3aa0373527f94349a9a537
+--- PASS: TestMA59Window (0.32s)
+PASS
+
+=== window-stock-6-3.txt ===
+=== RUN   TestMA59Window
+    ma59_window_test.go:136: MA59WINDOW mode=stock mib=6 bases=2 encodes=4 ns=214813855 alloc=234243136 forced=4 gc=11 end_heap=16409608 start_rss=20553728 end_rss=36401152 samples=15338064/32911360,15345400/34570240,16400368/35213312,16407176/36397056 options=6a336a776a707b796270dfbcc75345fce9b8d7cb6a3aa0373527f94349a9a537
+--- PASS: TestMA59Window (0.33s)
+PASS
+
+=== window-target-34-1.txt ===
+=== RUN   TestMA59Window
+    ma59_window_test.go:136: MA59WINDOW mode=target mib=34 bases=2 encodes=4 ns=1478844372 alloc=887805848 forced=2 gc=9 end_heap=11593584 start_rss=21946368 end_rss=31739904 samples=236657864/255148032,248992912/363266048,241691000/260714496,249074312/369287168 options=1a9642594348a782f779b04d437342b4df7ae5ff7fde34da0d84bb93fd4fae1b
+--- PASS: TestMA59Window (2.16s)
+PASS
+
+=== window-target-34-2.txt ===
+=== RUN   TestMA59Window
+    ma59_window_test.go:136: MA59WINDOW mode=target mib=34 bases=2 encodes=4 ns=1048668935 alloc=879417296 forced=2 gc=10 end_heap=11593160 start_rss=20885504 end_rss=34529280 samples=241614912/260485120,248992936/368111616,240605616/261079040,249074272/363728896 options=1a9642594348a782f779b04d437342b4df7ae5ff7fde34da0d84bb93fd4fae1b
+--- PASS: TestMA59Window (1.68s)
+PASS
+
+=== window-target-34-3.txt ===
+=== RUN   TestMA59Window
+    ma59_window_test.go:136: MA59WINDOW mode=target mib=34 bases=2 encodes=4 ns=1218973832 alloc=885762640 forced=2 gc=10 end_heap=11594448 start_rss=21880832 end_rss=33746944 samples=241616472/260141056,248993616/368230400,241693080/262438912,241733960/298070016 options=1a9642594348a782f779b04d437342b4df7ae5ff7fde34da0d84bb93fd4fae1b
+--- PASS: TestMA59Window (1.83s)
+PASS
+
+=== window-target-6-1.txt ===
+=== RUN   TestMA59Window
+    ma59_window_test.go:136: MA59WINDOW mode=target mib=6 bases=2 encodes=4 ns=165708019 alloc=235291864 forced=2 gc=11 end_heap=10117936 start_rss=20062208 end_rss=30949376 samples=63250952/80797696,58986808/89378816,63264192/81424384,64320328/89436160 options=6a336a776a707b796270dfbcc75345fce9b8d7cb6a3aa0373527f94349a9a537
+--- PASS: TestMA59Window (0.28s)
+PASS
+
+=== window-target-6-2.txt ===
+=== RUN   TestMA59Window
+    ma59_window_test.go:136: MA59WINDOW mode=target mib=6 bases=2 encodes=4 ns=222544123 alloc=229937520 forced=2 gc=10 end_heap=10117024 start_rss=21217280 end_rss=28815360 samples=61163288/78737408,50320496/113152000,42980760/85774336,92632984/114589696 options=6a336a776a707b796270dfbcc75345fce9b8d7cb6a3aa0373527f94349a9a537
+--- PASS: TestMA59Window (0.34s)
+PASS
+
+=== window-target-6-3.txt ===
+=== RUN   TestMA59Window
+    ma59_window_test.go:136: MA59WINDOW mode=target mib=6 bases=2 encodes=4 ns=214557384 alloc=225751216 forced=2 gc=10 end_heap=8019504 start_rss=19738624 end_rss=27242496 samples=47161448/79642624,65727808/97312768,42946384/82014208,89357856/108806144 options=6a336a776a707b796270dfbcc75345fce9b8d7cb6a3aa0373527f94349a9a537
+--- PASS: TestMA59Window (0.32s)
+PASS
+
+=== window-none-34-1.rss ===
+MA59RSS peak_kib=419532
+
+=== window-none-34-2.rss ===
+MA59RSS peak_kib=419860
+
+=== window-none-34-3.rss ===
+MA59RSS peak_kib=422528
+
+=== window-none-6-1.rss ===
+MA59RSS peak_kib=116380
+
+=== window-none-6-2.rss ===
+MA59RSS peak_kib=126248
+
+=== window-none-6-3.rss ===
+MA59RSS peak_kib=111636
+
+=== window-stock-34-1.rss ===
+MA59RSS peak_kib=256568
+
+=== window-stock-34-2.rss ===
+MA59RSS peak_kib=255972
+
+=== window-stock-34-3.rss ===
+MA59RSS peak_kib=255040
+
+=== window-stock-6-1.rss ===
+MA59RSS peak_kib=80696
+
+=== window-stock-6-2.rss ===
+MA59RSS peak_kib=80692
+
+=== window-stock-6-3.rss ===
+MA59RSS peak_kib=79736
+
+=== window-target-34-1.rss ===
+MA59RSS peak_kib=360412
+
+=== window-target-34-2.rss ===
+MA59RSS peak_kib=359460
+
+=== window-target-34-3.rss ===
+MA59RSS peak_kib=359412
+
+=== window-target-6-1.rss ===
+MA59RSS peak_kib=87324
+
+=== window-target-6-2.rss ===
+MA59RSS peak_kib=111852
+
+=== window-target-6-3.rss ===
+MA59RSS peak_kib=106044

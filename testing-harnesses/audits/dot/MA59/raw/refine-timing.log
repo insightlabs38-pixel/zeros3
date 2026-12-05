@@ -1,0 +1,144 @@
+
+=== refine-refine-binary-wide-1.txt ===
+=== RUN   TestMA59RefineNative
+    ma59_refine_test.go:69: MA59REFINE fixture=binary-wide mode=cold ns=2477796767 alloc=3305557080 encodes=6720 hits=0 misses=560 work=347719680 deferred=0 sig=dde0b2dddcc94ef775806afe043c449c24a2300240652f21559bddc59e6f6deb
+    ma59_refine_test.go:69: MA59REFINE fixture=binary-wide mode=warm ns=120242267 alloc=68424560 encodes=0 hits=560 misses=0 work=0 deferred=0 sig=dde0b2dddcc94ef775806afe043c449c24a2300240652f21559bddc59e6f6deb
+    ma59_refine_test.go:69: MA59REFINE fixture=binary-wide mode=budget ns=170270510 alloc=148050800 encodes=171 hits=0 misses=0 work=7307264 deferred=2183 sig=dcf2c4544727ef949cc151670fdefdb733b657c47cb226b1a335155a7a339d6b
+--- PASS: TestMA59RefineNative (3.83s)
+PASS
+
+=== refine-refine-binary-wide-2.txt ===
+=== RUN   TestMA59RefineNative
+    ma59_refine_test.go:69: MA59REFINE fixture=binary-wide mode=cold ns=2699340410 alloc=3310490304 encodes=6720 hits=0 misses=560 work=347719680 deferred=0 sig=dde0b2dddcc94ef775806afe043c449c24a2300240652f21559bddc59e6f6deb
+    ma59_refine_test.go:69: MA59REFINE fixture=binary-wide mode=warm ns=61516863 alloc=68424336 encodes=0 hits=560 misses=0 work=0 deferred=0 sig=dde0b2dddcc94ef775806afe043c449c24a2300240652f21559bddc59e6f6deb
+    ma59_refine_test.go:69: MA59REFINE fixture=binary-wide mode=budget ns=131027421 alloc=148050232 encodes=171 hits=0 misses=0 work=7307264 deferred=2183 sig=dcf2c4544727ef949cc151670fdefdb733b657c47cb226b1a335155a7a339d6b
+--- PASS: TestMA59RefineNative (4.26s)
+PASS
+
+=== refine-refine-binary-wide-3.txt ===
+=== RUN   TestMA59RefineNative
+    ma59_refine_test.go:69: MA59REFINE fixture=binary-wide mode=cold ns=2385582691 alloc=3309275272 encodes=6720 hits=0 misses=560 work=347719680 deferred=0 sig=dde0b2dddcc94ef775806afe043c449c24a2300240652f21559bddc59e6f6deb
+    ma59_refine_test.go:69: MA59REFINE fixture=binary-wide mode=warm ns=64880370 alloc=68424560 encodes=0 hits=560 misses=0 work=0 deferred=0 sig=dde0b2dddcc94ef775806afe043c449c24a2300240652f21559bddc59e6f6deb
+    ma59_refine_test.go:69: MA59REFINE fixture=binary-wide mode=budget ns=135312805 alloc=146835392 encodes=171 hits=0 misses=0 work=7307264 deferred=2183 sig=dcf2c4544727ef949cc151670fdefdb733b657c47cb226b1a335155a7a339d6b
+--- PASS: TestMA59RefineNative (3.69s)
+PASS
+
+=== refine-refine-ladder-wide-1.txt ===
+=== RUN   TestMA59RefineNative
+    ma59_refine_test.go:69: MA59REFINE fixture=ladder-wide mode=cold ns=6729744063 alloc=3848701136 encodes=8062 hits=0 misses=640 work=413320126 deferred=0 sig=4ea337b8713fb590cdf1222be9b264082e16f55c1b2b0ca5bce093df4178fd68
+    ma59_refine_test.go:69: MA59REFINE fixture=ladder-wide mode=warm ns=77820379 alloc=79488376 encodes=0 hits=640 misses=0 work=0 deferred=0 sig=4ea337b8713fb590cdf1222be9b264082e16f55c1b2b0ca5bce093df4178fd68
+    ma59_refine_test.go:69: MA59REFINE fixture=ladder-wide mode=budget ns=252956047 alloc=154697072 encodes=180 hits=0 misses=0 work=7333025 deferred=2492 sig=68af18b2b3bb83c4404fa009f73da2861b8194636ddb76bef3c968eba9eb8d60
+--- PASS: TestMA59RefineNative (9.14s)
+PASS
+
+=== refine-refine-ladder-wide-2.txt ===
+=== RUN   TestMA59RefineNative
+    ma59_refine_test.go:69: MA59REFINE fixture=ladder-wide mode=cold ns=6748637740 alloc=3850893456 encodes=8062 hits=0 misses=640 work=413320126 deferred=0 sig=4ea337b8713fb590cdf1222be9b264082e16f55c1b2b0ca5bce093df4178fd68
+    ma59_refine_test.go:69: MA59REFINE fixture=ladder-wide mode=warm ns=74397843 alloc=79488424 encodes=0 hits=640 misses=0 work=0 deferred=0 sig=4ea337b8713fb590cdf1222be9b264082e16f55c1b2b0ca5bce093df4178fd68
+    ma59_refine_test.go:69: MA59REFINE fixture=ladder-wide mode=budget ns=256039888 alloc=145453256 encodes=180 hits=0 misses=0 work=7333025 deferred=2492 sig=68af18b2b3bb83c4404fa009f73da2861b8194636ddb76bef3c968eba9eb8d60
+--- PASS: TestMA59RefineNative (9.07s)
+PASS
+
+=== refine-refine-ladder-wide-3.txt ===
+=== RUN   TestMA59RefineNative
+    ma59_refine_test.go:69: MA59REFINE fixture=ladder-wide mode=cold ns=6846976390 alloc=3846260856 encodes=8062 hits=0 misses=640 work=413320126 deferred=0 sig=4ea337b8713fb590cdf1222be9b264082e16f55c1b2b0ca5bce093df4178fd68
+    ma59_refine_test.go:69: MA59REFINE fixture=ladder-wide mode=warm ns=77541743 alloc=79488360 encodes=0 hits=640 misses=0 work=0 deferred=0 sig=4ea337b8713fb590cdf1222be9b264082e16f55c1b2b0ca5bce093df4178fd68
+    ma59_refine_test.go:69: MA59REFINE fixture=ladder-wide mode=budget ns=226009689 alloc=147962304 encodes=180 hits=0 misses=0 work=7333025 deferred=2492 sig=68af18b2b3bb83c4404fa009f73da2861b8194636ddb76bef3c968eba9eb8d60
+--- PASS: TestMA59RefineNative (9.19s)
+PASS
+
+=== refine-refine-text-wide-1.txt ===
+=== RUN   TestMA59RefineNative
+    ma59_refine_test.go:69: MA59REFINE fixture=text-wide mode=cold ns=5307584231 alloc=2838514208 encodes=6062 hits=0 misses=480 work=305159256 deferred=0 sig=cbcb02f8927aa0897c23dd2b7122512806e7f03097c0741e5509af6969f9aba3
+    ma59_refine_test.go:69: MA59REFINE fixture=text-wide mode=warm ns=76951424 alloc=60883728 encodes=0 hits=480 misses=0 work=0 deferred=0 sig=cbcb02f8927aa0897c23dd2b7122512806e7f03097c0741e5509af6969f9aba3
+    ma59_refine_test.go:69: MA59REFINE fixture=text-wide mode=budget ns=228458079 alloc=146233112 encodes=169 hits=0 misses=0 work=7334739 deferred=1864 sig=65cba1092343535650f21d50024a90dbd137f704eea883083983d468d0554787
+--- PASS: TestMA59RefineNative (7.20s)
+PASS
+
+=== refine-refine-text-wide-2.txt ===
+=== RUN   TestMA59RefineNative
+    ma59_refine_test.go:69: MA59REFINE fixture=text-wide mode=cold ns=4852944772 alloc=2832098208 encodes=6062 hits=0 misses=480 work=305159256 deferred=0 sig=cbcb02f8927aa0897c23dd2b7122512806e7f03097c0741e5509af6969f9aba3
+    ma59_refine_test.go:69: MA59REFINE fixture=text-wide mode=warm ns=58183246 alloc=60883712 encodes=0 hits=480 misses=0 work=0 deferred=0 sig=cbcb02f8927aa0897c23dd2b7122512806e7f03097c0741e5509af6969f9aba3
+    ma59_refine_test.go:69: MA59REFINE fixture=text-wide mode=budget ns=500136860 alloc=141321784 encodes=169 hits=0 misses=0 work=7334739 deferred=1864 sig=65cba1092343535650f21d50024a90dbd137f704eea883083983d468d0554787
+--- PASS: TestMA59RefineNative (7.34s)
+PASS
+
+=== refine-refine-text-wide-3.txt ===
+=== RUN   TestMA59RefineNative
+    ma59_refine_test.go:69: MA59REFINE fixture=text-wide mode=cold ns=4476330064 alloc=2839039920 encodes=6062 hits=0 misses=480 work=305159256 deferred=0 sig=cbcb02f8927aa0897c23dd2b7122512806e7f03097c0741e5509af6969f9aba3
+    ma59_refine_test.go:69: MA59REFINE fixture=text-wide mode=warm ns=55374834 alloc=60883552 encodes=0 hits=480 misses=0 work=0 deferred=0 sig=cbcb02f8927aa0897c23dd2b7122512806e7f03097c0741e5509af6969f9aba3
+    ma59_refine_test.go:69: MA59REFINE fixture=text-wide mode=budget ns=208670932 alloc=148205520 encodes=169 hits=0 misses=0 work=7334739 deferred=1864 sig=65cba1092343535650f21d50024a90dbd137f704eea883083983d468d0554787
+--- PASS: TestMA59RefineNative (6.36s)
+PASS
+
+=== refine-stock-binary-wide-1.txt ===
+=== RUN   TestMA59RefineNative
+    ma59_refine_test.go:69: MA59REFINE fixture=binary-wide mode=cold ns=2374221090 alloc=2841031840 encodes=6720 hits=0 misses=0 work=347719680 deferred=0 sig=dde0b2dddcc94ef775806afe043c449c24a2300240652f21559bddc59e6f6deb
+    ma59_refine_test.go:69: MA59REFINE fixture=binary-wide mode=warm ns=1872932920 alloc=2406363576 encodes=6720 hits=0 misses=0 work=309084160 deferred=0 sig=dde0b2dddcc94ef775806afe043c449c24a2300240652f21559bddc59e6f6deb
+    ma59_refine_test.go:69: MA59REFINE fixture=binary-wide mode=budget ns=117911564 alloc=143263400 encodes=171 hits=0 misses=0 work=7307264 deferred=2183 sig=dcf2c4544727ef949cc151670fdefdb733b657c47cb226b1a335155a7a339d6b
+--- PASS: TestMA59RefineNative (5.60s)
+PASS
+
+=== refine-stock-binary-wide-2.txt ===
+=== RUN   TestMA59RefineNative
+    ma59_refine_test.go:69: MA59REFINE fixture=binary-wide mode=cold ns=2272959370 alloc=2834755856 encodes=6720 hits=0 misses=0 work=347719680 deferred=0 sig=dde0b2dddcc94ef775806afe043c449c24a2300240652f21559bddc59e6f6deb
+    ma59_refine_test.go:69: MA59REFINE fixture=binary-wide mode=warm ns=1887401210 alloc=2404805088 encodes=6720 hits=0 misses=0 work=309084160 deferred=0 sig=dde0b2dddcc94ef775806afe043c449c24a2300240652f21559bddc59e6f6deb
+    ma59_refine_test.go:69: MA59REFINE fixture=binary-wide mode=budget ns=100209315 alloc=142448600 encodes=171 hits=0 misses=0 work=7307264 deferred=2183 sig=dcf2c4544727ef949cc151670fdefdb733b657c47cb226b1a335155a7a339d6b
+--- PASS: TestMA59RefineNative (5.38s)
+PASS
+
+=== refine-stock-binary-wide-3.txt ===
+=== RUN   TestMA59RefineNative
+    ma59_refine_test.go:69: MA59REFINE fixture=binary-wide mode=cold ns=2238275743 alloc=2842569992 encodes=6720 hits=0 misses=0 work=347719680 deferred=0 sig=dde0b2dddcc94ef775806afe043c449c24a2300240652f21559bddc59e6f6deb
+    ma59_refine_test.go:69: MA59REFINE fixture=binary-wide mode=warm ns=1917816061 alloc=2411894928 encodes=6720 hits=0 misses=0 work=309084160 deferred=0 sig=dde0b2dddcc94ef775806afe043c449c24a2300240652f21559bddc59e6f6deb
+    ma59_refine_test.go:69: MA59REFINE fixture=binary-wide mode=budget ns=133831288 alloc=141102176 encodes=171 hits=0 misses=0 work=7307264 deferred=2183 sig=dcf2c4544727ef949cc151670fdefdb733b657c47cb226b1a335155a7a339d6b
+--- PASS: TestMA59RefineNative (5.46s)
+PASS
+
+=== refine-stock-ladder-wide-1.txt ===
+=== RUN   TestMA59RefineNative
+    ma59_refine_test.go:69: MA59REFINE fixture=ladder-wide mode=cold ns=6309738105 alloc=3317504144 encodes=8062 hits=0 misses=0 work=413320126 deferred=0 sig=4ea337b8713fb590cdf1222be9b264082e16f55c1b2b0ca5bce093df4178fd68
+    ma59_refine_test.go:69: MA59REFINE fixture=ladder-wide mode=warm ns=6046795297 alloc=2815146024 encodes=8062 hits=0 misses=0 work=367356380 deferred=0 sig=4ea337b8713fb590cdf1222be9b264082e16f55c1b2b0ca5bce093df4178fd68
+    ma59_refine_test.go:69: MA59REFINE fixture=ladder-wide mode=budget ns=215763798 alloc=146941816 encodes=180 hits=0 misses=0 work=7333025 deferred=2492 sig=68af18b2b3bb83c4404fa009f73da2861b8194636ddb76bef3c968eba9eb8d60
+--- PASS: TestMA59RefineNative (14.63s)
+PASS
+
+=== refine-stock-ladder-wide-2.txt ===
+=== RUN   TestMA59RefineNative
+    ma59_refine_test.go:69: MA59REFINE fixture=ladder-wide mode=cold ns=6699750629 alloc=3311071936 encodes=8062 hits=0 misses=0 work=413320126 deferred=0 sig=4ea337b8713fb590cdf1222be9b264082e16f55c1b2b0ca5bce093df4178fd68
+    ma59_refine_test.go:69: MA59REFINE fixture=ladder-wide mode=warm ns=6347184502 alloc=2822040832 encodes=8062 hits=0 misses=0 work=367356380 deferred=0 sig=4ea337b8713fb590cdf1222be9b264082e16f55c1b2b0ca5bce093df4178fd68
+    ma59_refine_test.go:69: MA59REFINE fixture=ladder-wide mode=budget ns=213688422 alloc=152805968 encodes=180 hits=0 misses=0 work=7333025 deferred=2492 sig=68af18b2b3bb83c4404fa009f73da2861b8194636ddb76bef3c968eba9eb8d60
+--- PASS: TestMA59RefineNative (15.48s)
+PASS
+
+=== refine-stock-ladder-wide-3.txt ===
+=== RUN   TestMA59RefineNative
+    ma59_refine_test.go:69: MA59REFINE fixture=ladder-wide mode=cold ns=6500366486 alloc=3306100072 encodes=8062 hits=0 misses=0 work=413320126 deferred=0 sig=4ea337b8713fb590cdf1222be9b264082e16f55c1b2b0ca5bce093df4178fd68
+    ma59_refine_test.go:69: MA59REFINE fixture=ladder-wide mode=warm ns=6029504822 alloc=2821751976 encodes=8062 hits=0 misses=0 work=367356380 deferred=0 sig=4ea337b8713fb590cdf1222be9b264082e16f55c1b2b0ca5bce093df4178fd68
+    ma59_refine_test.go:69: MA59REFINE fixture=ladder-wide mode=budget ns=262018763 alloc=150186120 encodes=180 hits=0 misses=0 work=7333025 deferred=2492 sig=68af18b2b3bb83c4404fa009f73da2861b8194636ddb76bef3c968eba9eb8d60
+--- PASS: TestMA59RefineNative (15.07s)
+PASS
+
+=== refine-stock-text-wide-1.txt ===
+=== RUN   TestMA59RefineNative
+    ma59_refine_test.go:69: MA59REFINE fixture=text-wide mode=cold ns=4557676263 alloc=2444177584 encodes=6062 hits=0 misses=0 work=305159256 deferred=0 sig=cbcb02f8927aa0897c23dd2b7122512806e7f03097c0741e5509af6969f9aba3
+    ma59_refine_test.go:69: MA59REFINE fixture=text-wide mode=warm ns=4358242894 alloc=2069909888 encodes=6062 hits=0 misses=0 work=271252672 deferred=0 sig=cbcb02f8927aa0897c23dd2b7122512806e7f03097c0741e5509af6969f9aba3
+    ma59_refine_test.go:69: MA59REFINE fixture=text-wide mode=budget ns=159558229 alloc=142732872 encodes=169 hits=0 misses=0 work=7334739 deferred=1864 sig=65cba1092343535650f21d50024a90dbd137f704eea883083983d468d0554787
+--- PASS: TestMA59RefineNative (10.63s)
+PASS
+
+=== refine-stock-text-wide-2.txt ===
+=== RUN   TestMA59RefineNative
+    ma59_refine_test.go:69: MA59REFINE fixture=text-wide mode=cold ns=4663745903 alloc=2430563992 encodes=6062 hits=0 misses=0 work=305159256 deferred=0 sig=cbcb02f8927aa0897c23dd2b7122512806e7f03097c0741e5509af6969f9aba3
+    ma59_refine_test.go:69: MA59REFINE fixture=text-wide mode=warm ns=4256071583 alloc=2070275376 encodes=6062 hits=0 misses=0 work=271252672 deferred=0 sig=cbcb02f8927aa0897c23dd2b7122512806e7f03097c0741e5509af6969f9aba3
+    ma59_refine_test.go:69: MA59REFINE fixture=text-wide mode=budget ns=190024067 alloc=141583320 encodes=169 hits=0 misses=0 work=7334739 deferred=1864 sig=65cba1092343535650f21d50024a90dbd137f704eea883083983d468d0554787
+--- PASS: TestMA59RefineNative (10.65s)
+PASS
+
+=== refine-stock-text-wide-3.txt ===
+=== RUN   TestMA59RefineNative
+    ma59_refine_test.go:69: MA59REFINE fixture=text-wide mode=cold ns=4572489215 alloc=2439859560 encodes=6062 hits=0 misses=0 work=305159256 deferred=0 sig=cbcb02f8927aa0897c23dd2b7122512806e7f03097c0741e5509af6969f9aba3
+    ma59_refine_test.go:69: MA59REFINE fixture=text-wide mode=warm ns=3921820435 alloc=2080835496 encodes=6062 hits=0 misses=0 work=271252672 deferred=0 sig=cbcb02f8927aa0897c23dd2b7122512806e7f03097c0741e5509af6969f9aba3
+    ma59_refine_test.go:69: MA59REFINE fixture=text-wide mode=budget ns=195292295 alloc=138553880 encodes=169 hits=0 misses=0 work=7334739 deferred=1864 sig=65cba1092343535650f21d50024a90dbd137f704eea883083983d468d0554787
+--- PASS: TestMA59RefineNative (10.46s)
+PASS

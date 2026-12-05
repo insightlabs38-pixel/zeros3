@@ -1,0 +1,7 @@
+=== RUN   TestMA59RefineNative
+    ma59_refine_test.go:69: MA59REFINE fixture=text-wide mode=cold ns=4921045219 alloc=2089536736 encodes=6062 hits=0 misses=480 work=305159256 deferred=0 sig=cbcb02f8927aa0897c23dd2b7122512806e7f03097c0741e5509af6969f9aba3
+    ma59_refine_test.go:69: MA59REFINE fixture=text-wide mode=warm ns=83077538 alloc=60883664 encodes=0 hits=480 misses=0 work=0 deferred=0 sig=cbcb02f8927aa0897c23dd2b7122512806e7f03097c0741e5509af6969f9aba3
+    ma59_refine_test.go:69: MA59REFINE fixture=text-wide mode=budget ns=246962030 alloc=149614144 encodes=169 hits=0 misses=0 work=7334739 deferred=1864 sig=65cba1092343535650f21d50024a90dbd137f704eea883083983d468d0554787
+--- PASS: TestMA59RefineNative (7.05s)
+PASS
+ok  	zeros3	7.062s

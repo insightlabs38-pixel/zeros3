@@ -1,0 +1,24 @@
+File: zeros3.test
+Build ID: ffee8285163d2d11736f1119ad1f10f4bdd63294
+Type: cpu
+Time: 2026-12-05 07:10:14 EST
+Duration: 183.69ms, Total samples = 260ms (141.54%)
+Showing nodes accounting for 200ms, 76.92% of 260ms total
+Showing top 16 nodes out of 96
+      flat  flat%   sum%        cum   cum%
+      20ms  7.69%  7.69%       20ms  7.69%  internal/runtime/maps.(*Map).putSlotSmallFast32
+      20ms  7.69% 15.38%       20ms  7.69%  internal/runtime/maps.ctrlGroup.matchH2
+      20ms  7.69% 23.08%       20ms  7.69%  runtime.madvise
+      20ms  7.69% 30.77%       30ms 11.54%  runtime.scanblock
+      10ms  3.85% 34.62%       10ms  3.85%  bytes.(*Reader).ReadByte
+      10ms  3.85% 38.46%       10ms  3.85%  compress/flate.(*decompressor).readHuffman
+      10ms  3.85% 42.31%       10ms  3.85%  internal/runtime/maps.memHash32AES
+      10ms  3.85% 46.15%       10ms  3.85%  internal/runtime/syscall/linux.Syscall6
+      10ms  3.85% 50.00%       20ms  7.69%  os.(*File).Read
+      10ms  3.85% 53.85%       10ms  3.85%  runtime.(*mcache).nextFree
+      10ms  3.85% 57.69%       10ms  3.85%  runtime.getMCache
+      10ms  3.85% 61.54%       10ms  3.85%  runtime.mallocgcTinySC2
+      10ms  3.85% 65.38%       10ms  3.85%  runtime.memclrNoHeapPointers
+      10ms  3.85% 69.23%       10ms  3.85%  runtime.procyieldAsm
+      10ms  3.85% 73.08%       10ms  3.85%  runtime.spanClass.sizeclass (inline)
+      10ms  3.85% 76.92%       20ms  7.69%  runtime.tryDeferToSpanScan

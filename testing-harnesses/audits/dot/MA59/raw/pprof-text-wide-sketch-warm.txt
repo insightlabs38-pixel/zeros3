@@ -1,0 +1,25 @@
+File: zeros3.test
+Build ID: ffee8285163d2d11736f1119ad1f10f4bdd63294
+Type: cpu
+Time: 2026-12-05 07:10:49 EST
+Duration: 4.35s, Total samples = 4450ms (102.26%)
+Showing nodes accounting for 3660ms, 82.25% of 4450ms total
+Dropped 113 nodes (cum <= 22.25ms)
+Showing top 16 nodes out of 99
+      flat  flat%   sum%        cum   cum%
+    1070ms 24.04% 24.04%     1210ms 27.19%  zeros3.(*dwDcoreIndex).bestNear
+     460ms 10.34% 34.38%      660ms 14.83%  compress/flate.(*fastEncL6).encode
+     300ms  6.74% 41.12%      330ms  7.42%  zeros3.dwDcore_commonPrefix (inline)
+     250ms  5.62% 46.74%      250ms  5.62%  zeros3.(*dwDcoreIndex).insertM
+     240ms  5.39% 52.13%     1920ms 43.15%  zeros3.(*dwDcoreIndex).MatchLocal
+     200ms  4.49% 56.63%      200ms  4.49%  runtime.memclrNoHeapPointers
+     200ms  4.49% 61.12%      200ms  4.49%  zeros3.dwDcore_mix64 (inline)
+     160ms  3.60% 64.72%      160ms  3.60%  compress/flate.(*huffmanEncoder).bitCounts
+     140ms  3.15% 67.87%      390ms  8.76%  zeros3.(*dwDcoreIndex).insertMixed
+     140ms  3.15% 71.01%      380ms  8.54%  zeros3.(*dwDcoreIndex).near
+     120ms  2.70% 73.71%      120ms  2.70%  zeros3.xdResidReach
+     110ms  2.47% 76.18%      110ms  2.47%  zeros3.dwDcore_rollNext (inline)
+     100ms  2.25% 78.43%      140ms  3.15%  zeros3.inflateInto
+      60ms  1.35% 79.78%      110ms  2.47%  compress/flate.(*huffmanBitWriter).writeTokens
+      60ms  1.35% 81.12%       60ms  1.35%  compress/flate.loadLE32[go.shape.int32] (inline)
+      50ms  1.12% 82.25%       50ms  1.12%  crypto/internal/fips140/sha256.blockSHANI

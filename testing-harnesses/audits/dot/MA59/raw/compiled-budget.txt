@@ -1,0 +1,8 @@
+=== RUN   TestMA59CompiledBudgetProbe
+    ma59_compiled_budget_test.go:34: MA59COMPILED compiled=false budget=0 work=1229065 deferred=0 yield_calls=5 encode_trials=0 compiled_options=0
+    ma59_compiled_budget_test.go:34: MA59COMPILED compiled=false budget=1 work=245813 deferred=4 yield_calls=1 encode_trials=0 compiled_options=0
+    ma59_compiled_budget_test.go:34: MA59COMPILED compiled=true budget=0 work=1229065 deferred=0 yield_calls=5 encode_trials=30 compiled_options=30
+    ma59_compiled_budget_test.go:34: MA59COMPILED compiled=true budget=1 work=245813 deferred=4 yield_calls=1 encode_trials=30 compiled_options=30
+--- PASS: TestMA59CompiledBudgetProbe (2.13s)
+PASS
+ok  	zeros3	2.142s

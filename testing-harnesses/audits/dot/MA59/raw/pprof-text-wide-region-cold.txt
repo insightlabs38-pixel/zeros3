@@ -1,0 +1,25 @@
+File: zeros3.test
+Build ID: ffee8285163d2d11736f1119ad1f10f4bdd63294
+Type: cpu
+Time: 2026-12-05 07:10:08 EST
+Duration: 5.12s, Total samples = 8570ms (167.32%)
+Showing nodes accounting for 6700ms, 78.18% of 8570ms total
+Dropped 254 nodes (cum <= 42.85ms)
+Showing top 16 nodes out of 126
+      flat  flat%   sum%        cum   cum%
+    1570ms 18.32% 18.32%     1570ms 18.32%  zeros3.(*dwDcoreIndex).insertM
+    1180ms 13.77% 32.09%     1300ms 15.17%  zeros3.(*dwDcoreIndex).bestNear
+     800ms  9.33% 41.42%      800ms  9.33%  runtime.memclrNoHeapPointers
+     730ms  8.52% 49.94%     2310ms 26.95%  zeros3.(*dwDcoreIndex).insertMixed
+     640ms  7.47% 57.41%      880ms 10.27%  compress/flate.(*fastEncL6).encode
+     260ms  3.03% 60.44%      260ms  3.03%  zeros3.dwDcore_mix64 (inline)
+     250ms  2.92% 63.36%     1880ms 21.94%  zeros3.(*dwDcoreIndex).MatchLocal
+     220ms  2.57% 65.93%      220ms  2.57%  internal/runtime/syscall/linux.Syscall6
+     180ms  2.10% 68.03%      180ms  2.10%  zeros3.xdResidReach
+     170ms  1.98% 70.01%      190ms  2.22%  zeros3.dwDcore_commonPrefix (inline)
+     140ms  1.63% 71.65%      260ms  3.03%  zeros3.(*dwDcoreIndex).near
+     120ms  1.40% 73.05%      120ms  1.40%  compress/flate.(*huffmanEncoder).bitCounts
+     120ms  1.40% 74.45%     2760ms 32.21%  zeros3.(*dwDcoreIndex).indexBase
+     110ms  1.28% 75.73%      170ms  1.98%  compress/flate.(*huffmanBitWriter).writeTokens
+     110ms  1.28% 77.01%      120ms  1.40%  zeros3.dwDcore_rollNext (inline)
+     100ms  1.17% 78.18%      100ms  1.17%  zeros3.xdMix

@@ -1,5 +1,5 @@
 # ZeroS3 Dot research state
 
-- MA59 ACTIVE, owner 399af230379ff54117d3921860eab6cf, lease through 2026-12-05T12:57:46Z.
-- Four local read-recovery cases match the healthy graph after the fix; both parallel delta and sparse reuse had cached a false empty option. Focused DF24/DF32 and compiled native test passed.
-- Native phases: no repeated ordered multi-base tuples in 277 text builds; 26/276 binary, 3/352 ladder. Warm region emits no new trials; warm sketch still emits 6,062 on text-wide. Verify a whole-refinement reuse prototype and separately examine window trim and cache writer lifetime.
+- MA59 closed EFFECTIVE, 2026-12-05T12:21:43Z. Verified transient target recovery on parallel and sparse paths; complete warm sketch refinement reuse and exact cold metadata writer reuse. Retained existing window trimming, recorded opt-in compiled-budget behavior.
+- Reviewed DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43 lines 91,193–92,272. Latest upstream observed fa57fbe5ea07013ee4e0b216cb113196bd9cc0ed.
+- Next: LR38 recent evidence on exact immutable single-index cache economics within the original byte budget. See MA59/NEXT.md. Next contiguous MA starts at DF39 line 92,273 or equivalent in newest explicitly closed source. No lease claimed.

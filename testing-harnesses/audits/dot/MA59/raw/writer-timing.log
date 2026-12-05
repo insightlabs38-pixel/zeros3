@@ -1,0 +1,144 @@
+
+=== writer-native-writer-1.txt ===
+=== RUN   TestMA59WriterGenerateNative
+    ma59_writer_native_test.go:69: MA59WRITERNATIVE fixture=text-wide mode=cold ns=4982013148 alloc=3946843136 encodes=6591 hits=0 misses=2197 work=463510220 deferred=0 sig=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+    ma59_writer_native_test.go:69: MA59WRITERNATIVE fixture=text-wide mode=warm ns=195402378 alloc=206114256 encodes=0 hits=2197 misses=0 work=0 deferred=0 sig=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+    ma59_writer_native_test.go:69: MA59WRITERNATIVE fixture=text-wide mode=budget ns=195437107 alloc=206031400 encodes=0 hits=2197 misses=0 work=0 deferred=0 sig=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+--- PASS: TestMA59WriterGenerateNative (7.09s)
+PASS
+
+=== writer-native-writer-2.txt ===
+=== RUN   TestMA59WriterGenerateNative
+    ma59_writer_native_test.go:69: MA59WRITERNATIVE fixture=text-wide mode=cold ns=4946478370 alloc=3946431024 encodes=6591 hits=0 misses=2197 work=463510220 deferred=0 sig=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+    ma59_writer_native_test.go:69: MA59WRITERNATIVE fixture=text-wide mode=warm ns=176124340 alloc=206168800 encodes=0 hits=2197 misses=0 work=0 deferred=0 sig=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+    ma59_writer_native_test.go:69: MA59WRITERNATIVE fixture=text-wide mode=budget ns=209969370 alloc=206086040 encodes=0 hits=2197 misses=0 work=0 deferred=0 sig=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+--- PASS: TestMA59WriterGenerateNative (7.09s)
+PASS
+
+=== writer-native-writer-3.txt ===
+=== RUN   TestMA59WriterGenerateNative
+    ma59_writer_native_test.go:69: MA59WRITERNATIVE fixture=text-wide mode=cold ns=5476059909 alloc=3946291856 encodes=6591 hits=0 misses=2197 work=463510220 deferred=0 sig=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+    ma59_writer_native_test.go:69: MA59WRITERNATIVE fixture=text-wide mode=warm ns=202755796 alloc=206114144 encodes=0 hits=2197 misses=0 work=0 deferred=0 sig=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+    ma59_writer_native_test.go:69: MA59WRITERNATIVE fixture=text-wide mode=budget ns=178293440 alloc=206086040 encodes=0 hits=2197 misses=0 work=0 deferred=0 sig=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+--- PASS: TestMA59WriterGenerateNative (7.52s)
+PASS
+
+=== writer-native-writerbase-1.txt ===
+=== RUN   TestMA59WriterGenerateNative
+    ma59_writer_native_test.go:69: MA59WRITERNATIVE fixture=text-wide mode=cold ns=5328156898 alloc=6742949720 encodes=6591 hits=0 misses=2197 work=463510220 deferred=0 sig=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+    ma59_writer_native_test.go:69: MA59WRITERNATIVE fixture=text-wide mode=warm ns=189315225 alloc=206114080 encodes=0 hits=2197 misses=0 work=0 deferred=0 sig=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+    ma59_writer_native_test.go:69: MA59WRITERNATIVE fixture=text-wide mode=budget ns=187547575 alloc=206031992 encodes=0 hits=2197 misses=0 work=0 deferred=0 sig=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+--- PASS: TestMA59WriterGenerateNative (7.42s)
+PASS
+
+=== writer-native-writerbase-2.txt ===
+=== RUN   TestMA59WriterGenerateNative
+    ma59_writer_native_test.go:69: MA59WRITERNATIVE fixture=text-wide mode=cold ns=5069614985 alloc=6740463496 encodes=6591 hits=0 misses=2197 work=463510220 deferred=0 sig=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+    ma59_writer_native_test.go:69: MA59WRITERNATIVE fixture=text-wide mode=warm ns=199476184 alloc=206114048 encodes=0 hits=2197 misses=0 work=0 deferred=0 sig=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+    ma59_writer_native_test.go:69: MA59WRITERNATIVE fixture=text-wide mode=budget ns=187724757 alloc=206031432 encodes=0 hits=2197 misses=0 work=0 deferred=0 sig=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+--- PASS: TestMA59WriterGenerateNative (7.10s)
+PASS
+
+=== writer-native-writerbase-3.txt ===
+=== RUN   TestMA59WriterGenerateNative
+    ma59_writer_native_test.go:69: MA59WRITERNATIVE fixture=text-wide mode=cold ns=5302291564 alloc=6742487952 encodes=6591 hits=0 misses=2197 work=463510220 deferred=0 sig=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+    ma59_writer_native_test.go:69: MA59WRITERNATIVE fixture=text-wide mode=warm ns=205772240 alloc=206114128 encodes=0 hits=2197 misses=0 work=0 deferred=0 sig=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+    ma59_writer_native_test.go:69: MA59WRITERNATIVE fixture=text-wide mode=budget ns=529544635 alloc=206031416 encodes=0 hits=2197 misses=0 work=0 deferred=0 sig=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+--- PASS: TestMA59WriterGenerateNative (7.99s)
+PASS
+
+=== writer-writer-1.txt ===
+=== RUN   TestMA59PlanWriterExact
+--- PASS: TestMA59PlanWriterExact (0.04s)
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA59PlanWriter
+BenchmarkMA59PlanWriter/800
+BenchmarkMA59PlanWriter/800-2         	    1702	    152484 ns/op	    3257 B/op	      22 allocs/op
+BenchmarkMA59PlanWriter/8000
+BenchmarkMA59PlanWriter/8000-2        	    1197	    284119 ns/op	    2384 B/op	      22 allocs/op
+BenchmarkMA59PlanWriter/80000
+BenchmarkMA59PlanWriter/80000-2       	    1798	    169369 ns/op	    3258 B/op	      22 allocs/op
+PASS
+
+=== writer-writer-2.txt ===
+=== RUN   TestMA59PlanWriterExact
+--- PASS: TestMA59PlanWriterExact (0.03s)
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA59PlanWriter
+BenchmarkMA59PlanWriter/800
+BenchmarkMA59PlanWriter/800-2         	    1542	    167068 ns/op	    3885 B/op	      22 allocs/op
+BenchmarkMA59PlanWriter/8000
+BenchmarkMA59PlanWriter/8000-2        	    1747	    156063 ns/op	    3313 B/op	      22 allocs/op
+BenchmarkMA59PlanWriter/80000
+BenchmarkMA59PlanWriter/80000-2       	    2013	    180739 ns/op	    3609 B/op	      22 allocs/op
+PASS
+
+=== writer-writer-3.txt ===
+=== RUN   TestMA59PlanWriterExact
+--- PASS: TestMA59PlanWriterExact (0.05s)
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA59PlanWriter
+BenchmarkMA59PlanWriter/800
+BenchmarkMA59PlanWriter/800-2         	    2029	    167855 ns/op	    3102 B/op	      22 allocs/op
+BenchmarkMA59PlanWriter/8000
+BenchmarkMA59PlanWriter/8000-2        	    1590	    189274 ns/op	    2377 B/op	      22 allocs/op
+BenchmarkMA59PlanWriter/80000
+BenchmarkMA59PlanWriter/80000-2       	    1767	    187137 ns/op	    3237 B/op	      22 allocs/op
+PASS
+
+=== writer-writerbase-1.txt ===
+=== RUN   TestMA59PlanWriterExact
+--- PASS: TestMA59PlanWriterExact (0.04s)
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA59PlanWriter
+BenchmarkMA59PlanWriter/800
+BenchmarkMA59PlanWriter/800-2         	     505	    516142 ns/op	  816011 B/op	      35 allocs/op
+BenchmarkMA59PlanWriter/8000
+BenchmarkMA59PlanWriter/8000-2        	     548	    431019 ns/op	  816088 B/op	      35 allocs/op
+BenchmarkMA59PlanWriter/80000
+BenchmarkMA59PlanWriter/80000-2       	     908	    833328 ns/op	  816512 B/op	      35 allocs/op
+PASS
+
+=== writer-writerbase-2.txt ===
+=== RUN   TestMA59PlanWriterExact
+--- PASS: TestMA59PlanWriterExact (0.05s)
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA59PlanWriter
+BenchmarkMA59PlanWriter/800
+BenchmarkMA59PlanWriter/800-2         	    1047	    410859 ns/op	  816006 B/op	      35 allocs/op
+BenchmarkMA59PlanWriter/8000
+BenchmarkMA59PlanWriter/8000-2        	     451	    521825 ns/op	  816092 B/op	      35 allocs/op
+BenchmarkMA59PlanWriter/80000
+BenchmarkMA59PlanWriter/80000-2       	     633	    352302 ns/op	  816514 B/op	      35 allocs/op
+PASS
+
+=== writer-writerbase-3.txt ===
+=== RUN   TestMA59PlanWriterExact
+--- PASS: TestMA59PlanWriterExact (0.05s)
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA59PlanWriter
+BenchmarkMA59PlanWriter/800
+BenchmarkMA59PlanWriter/800-2         	     808	    399200 ns/op	  816011 B/op	      35 allocs/op
+BenchmarkMA59PlanWriter/8000
+BenchmarkMA59PlanWriter/8000-2        	     510	    527647 ns/op	  816075 B/op	      35 allocs/op
+BenchmarkMA59PlanWriter/80000
+BenchmarkMA59PlanWriter/80000-2       	     242	   1397789 ns/op	  816500 B/op	      35 allocs/op
+PASS

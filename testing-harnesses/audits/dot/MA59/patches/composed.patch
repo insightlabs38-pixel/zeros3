@@ -1,0 +1,138 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -91675,7 +91675,7 @@
+ 				target, terr = m.source(nd.obj.man)
+ 			}
+ 			if terr != nil {
+-				return nil
++				return errRGIncompletePair
+ 			}
+ 			un := g.nodes[base]
+ 			data, err := m.source(un.obj.man)
+@@ -91708,6 +91708,9 @@
+ 	return nil
+ }
+ 
++// errRGIncompletePair says a pair has no conclusion, not proof of no options.
++var errRGIncompletePair = errors.New("optimizer: incomplete pair read")
++
+ // pairOpts adds the options one encoder produces for target v over one base list. They are a function
+ // of the two contents and the generation parameters, so the plan cache keeps them per list (DF24): a
+ // shortlist that gains or loses a base re-encodes only that base. gen emits each option it builds;
+@@ -91762,6 +91765,9 @@
+ 		raw = append(raw, o)
+ 		add(o)
+ 	}); err != nil {
++		if err == errRGIncompletePair {
++			return nil
++		}
+ 		return err
+ 	}
+ 	if cache && m.gaps == errs {
+@@ -91889,14 +91895,16 @@
+ 		}
+ 	}
+ 	// The target is read once, before the first encoder, which a failed read is charged to (as serially).
+-	// A failed target read leaves every job without trials (their empty option lists are cached, as serially).
++	// A failed target read leaves all uncached jobs without evidence; do not cache those empty results.
+ 	var target []byte
++	targetFailed := false
+ 	if len(run) > 0 {
+ 		b, gap, err := m.load(nd.obj.man)
+ 		if gap {
+ 			run[0].gaps++
+ 		}
+ 		if err != nil {
++			targetFailed = true
+ 			run = nil
+ 		}
+ 		target = b
+@@ -92000,7 +92008,7 @@
+ 			raw = append(raw, o)
+ 			add(o)
+ 		}
+-		if j.cache && j.gaps == 0 {
++		if j.cache && j.gaps == 0 && !targetFailed {
+ 			if b, ok := g.encodeOptions(raw); ok {
+ 				g.pc.put('P', j.key, b)
+ 			}
+@@ -92018,6 +92026,41 @@
+ 	if !(cs.multi == nil && len(cands) > 1 && g.pol.MaxBases >= 2 && g.pol.Discovery != "region") {
+ 		return g.memOptsPar(ctx, m, v, cs, comp)
+ 	}
++	// Refinement depends on every single-base estimate and on their stable order.
++	// Cache the complete result, never an isolated single. The budgeted path
++	// keeps spending and deferral in the original pair order.
++	cache := g.pc != nil && g.pol.WorkBudget == 0 && g.pol.yield == nil &&
++		nd.canon == nil && !nd.deep && len(g.vops[v]) == 0
++	var key [32]byte
++	first, gaps := len(nd.opts), m.gaps
++	if cache {
++		var w rgPW
++		w.u(uint64(len(cands)))
++		for _, u := range cands {
++			n := g.nodes[u]
++			w.sha(n.sha)
++			w.i(n.size)
++		}
++		// Existing deltas can suppress an equal envelope; bind exactly that
++		// membership before caching only the options this pass added.
++		var prior rgPW
++		for _, o := range nd.opts {
++			if o.kind == rgDelta {
++				prior.sha(o.sum)
++			}
++		}
++		key = g.pc.key('P', []byte{'r'}, rgSizeKey(nd.sha, nd.size), w.b, prior.b)
++		if b := g.pc.get('P', key); b != nil {
++			if opts, ok := g.decodeOptions(nd, b); ok {
++				g.pc.st.OptionHits++
++				nd.opts = append(nd.opts, opts...)
++				delete(g.vops, v)
++				return nil
++			}
++			g.pc.st.Corrupt++
++		}
++		g.pc.st.OptionMisses++
++	}
+ 	// The target is read only when an encoder runs: cached options need none of its bytes.
+ 	var target []byte
+ 	var terr error
+@@ -92172,6 +92215,11 @@
+ 			}
+ 		}
+ 	}
++	if cache && terr == nil && m.gaps == gaps {
++		if b, ok := g.encodeOptions(nd.opts[first:]); ok {
++			g.pc.put('P', key, b)
++		}
++	}
+ 	return nil
+ }
+ 
+@@ -94125,15 +94173,24 @@
+ 	return b[hdr : len(b)-4], true
+ }
+ 
++// Reset to io.Discard before returning a writer so no plan buffer remains live.
++var rgPlanDeflate = sync.Pool{New: func() any {
++	w, _ := flate.NewWriter(io.Discard, flate.BestSpeed)
++	return w
++}}
++
+ // put writes an entry without fsync: a lost or torn entry is a miss.
+ func (c *rgPlanCache) put(kind byte, k [32]byte, raw []byte) {
+ 	if len(raw) > rgPlanCacheEntry {
+ 		return
+ 	}
+ 	var z bytes.Buffer
+-	zw, _ := flate.NewWriter(&z, flate.BestSpeed)
++	zw := rgPlanDeflate.Get().(*flate.Writer)
++	zw.Reset(&z)
+ 	zw.Write(raw)
+ 	zw.Close()
++	zw.Reset(io.Discard)
++	rgPlanDeflate.Put(zw)
+ 	payload := z.Bytes()
+ 	if len(payload) > rgPlanCacheEntry-64 || !c.room(int64(len(payload)+45)) {
+ 		return

@@ -1,0 +1,35 @@
+=== RUN   TestMA59RefineWarmApply
+    ma59_apply_test.go:64: MA59APPLY applied=20 records=2117aa44f35830e2a0f68de92495ce9276030d602455b949182da3d3bc10f316 changes=9952852749ec1642f09cf5726253376b5886cc7eb2e59606603645fe9f1480f8
+--- PASS: TestMA59RefineWarmApply (17.13s)
+=== RUN   TestMA59TargetReadRecovery
+=== RUN   TestMA59TargetReadRecovery/delta/workers-1
+    ma59_recovery_test.go:103: MA59RECOVERY shape=delta workers=1 gaps=1 recovered-encodes=4 positive-hits=1 graph=09b4c14849306ade9e594b37d0c51a6a004cd0a176431c66c0f14afe3e05d0a1
+=== RUN   TestMA59TargetReadRecovery/delta/workers-4
+    ma59_recovery_test.go:103: MA59RECOVERY shape=delta workers=4 gaps=1 recovered-encodes=4 positive-hits=1 graph=09b4c14849306ade9e594b37d0c51a6a004cd0a176431c66c0f14afe3e05d0a1
+=== RUN   TestMA59TargetReadRecovery/sparse/workers-1
+    ma59_recovery_test.go:103: MA59RECOVERY shape=sparse workers=1 gaps=1 recovered-encodes=2 positive-hits=1 graph=dbad89bd2c2d02dd742c3dad21de63c65e9e43f6cde4722a58575b5014886f69
+=== RUN   TestMA59TargetReadRecovery/sparse/workers-4
+    ma59_recovery_test.go:103: MA59RECOVERY shape=sparse workers=4 gaps=1 recovered-encodes=2 positive-hits=1 graph=dbad89bd2c2d02dd742c3dad21de63c65e9e43f6cde4722a58575b5014886f69
+--- PASS: TestMA59TargetReadRecovery (3.93s)
+    --- PASS: TestMA59TargetReadRecovery/delta/workers-1 (0.74s)
+    --- PASS: TestMA59TargetReadRecovery/delta/workers-4 (0.65s)
+    --- PASS: TestMA59TargetReadRecovery/sparse/workers-1 (1.50s)
+    --- PASS: TestMA59TargetReadRecovery/sparse/workers-4 (1.04s)
+=== RUN   TestMA59RefineSmall
+=== RUN   TestMA59RefineSmall/all
+    ma59_refine_test.go:79: MA59REFINE fixture=all mode=cold ns=1760194484 alloc=119772384 encodes=50 hits=0 misses=8 work=11268594 deferred=0 sig=f3b3c2964715d9cab8c7cb849241b8208553ffa7dcb4eb293fc4bf6b8f37b00a
+    ma59_refine_test.go:79: MA59REFINE fixture=all mode=warm ns=5390430 alloc=1716920 encodes=0 hits=8 misses=0 work=0 deferred=0 sig=f3b3c2964715d9cab8c7cb849241b8208553ffa7dcb4eb293fc4bf6b8f37b00a
+    ma59_refine_test.go:79: MA59REFINE fixture=all mode=budget ns=1216901232 alloc=89903576 encodes=34 hits=4 misses=0 work=6778585 deferred=1 sig=98249e7f2ee08a260afab161c1ef1027469ff6e11005af036ee14e841603966f
+=== RUN   TestMA59RefineSmall/doc
+    ma59_refine_test.go:79: MA59REFINE fixture=doc mode=cold ns=996808546 alloc=91720872 encodes=38 hits=0 misses=4 work=8626674 deferred=0 sig=f26ae6df2f95d107b36646567f5531813e039d389ed7183f4d30ad18959f1fe8
+    ma59_refine_test.go:79: MA59REFINE fixture=doc mode=warm ns=4669402 alloc=1243264 encodes=0 hits=4 misses=0 work=0 deferred=0 sig=f26ae6df2f95d107b36646567f5531813e039d389ed7183f4d30ad18959f1fe8
+    ma59_refine_test.go:79: MA59REFINE fixture=doc mode=budget ns=901615223 alloc=85967840 encodes=34 hits=0 misses=0 work=6778585 deferred=1 sig=78614742e5fe7fcd5787bf5520d833ff40f8321b10cb3e44f4d0b2703913b042
+--- PASS: TestMA59RefineSmall (9.23s)
+    --- PASS: TestMA59RefineSmall/all (5.29s)
+    --- PASS: TestMA59RefineSmall/doc (3.93s)
+=== RUN   TestMA59PlanWriterExact
+--- PASS: TestMA59PlanWriterExact (0.64s)
+=== RUN   TestDF24PlanCacheExact
+--- PASS: TestDF24PlanCacheExact (20.04s)
+PASS
+ok  	zeros3	52.371s

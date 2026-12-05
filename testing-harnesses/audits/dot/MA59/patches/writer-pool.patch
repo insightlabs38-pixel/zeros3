@@ -1,0 +1,28 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -94125,15 +94125,24 @@
+ 	return b[hdr : len(b)-4], true
+ }
+ 
++// Reset to io.Discard before returning a writer so no plan buffer remains live.
++var rgPlanDeflate = sync.Pool{New: func() any {
++	w, _ := flate.NewWriter(io.Discard, flate.BestSpeed)
++	return w
++}}
++
+ // put writes an entry without fsync: a lost or torn entry is a miss.
+ func (c *rgPlanCache) put(kind byte, k [32]byte, raw []byte) {
+ 	if len(raw) > rgPlanCacheEntry {
+ 		return
+ 	}
+ 	var z bytes.Buffer
+-	zw, _ := flate.NewWriter(&z, flate.BestSpeed)
++	zw := rgPlanDeflate.Get().(*flate.Writer)
++	zw.Reset(&z)
+ 	zw.Write(raw)
+ 	zw.Close()
++	zw.Reset(io.Discard)
++	rgPlanDeflate.Put(zw)
+ 	payload := z.Bytes()
+ 	if len(payload) > rgPlanCacheEntry-64 || !c.room(int64(len(payload)+45)) {
+ 		return

@@ -1,0 +1,48 @@
+=== RUN   TestMA59Window
+    ma59_window_test.go:136: MA59WINDOW mode=stock mib=6 bases=1 encodes=2 ns=115196404 alloc=124642568 forced=2 gc=7 end_heap=16396632 start_rss=20848640 end_rss=35459072 samples=15338488/33001472,16394168/35446784 options=5ac7f3b37530bb417eccbd80daa1e15a9b56481eb10b887d55b9da75b809acfc
+--- PASS: TestMA59Window (0.27s)
+PASS
+=== RUN   TestMA59Window
+    ma59_window_test.go:136: MA59WINDOW mode=target mib=6 bases=1 encodes=2 ns=129319705 alloc=123597328 forced=2 gc=9 end_heap=1659160 start_rss=20721664 end_rss=21884928 samples=47121200/79667200,55528136/82305024 options=5ac7f3b37530bb417eccbd80daa1e15a9b56481eb10b887d55b9da75b809acfc
+--- PASS: TestMA59Window (0.26s)
+PASS
+=== RUN   TestMA59Window
+    ma59_window_test.go:136: MA59WINDOW mode=none mib=6 bases=1 encodes=2 ns=154187520 alloc=122522536 forced=0 gc=4 end_heap=85739096 start_rss=20557824 end_rss=113340416 samples=63287272/79437824,85736592/113340416 options=5ac7f3b37530bb417eccbd80daa1e15a9b56481eb10b887d55b9da75b809acfc
+--- PASS: TestMA59Window (0.29s)
+PASS
+=== RUN   TestMA59Window
+    ma59_window_test.go:136: MA59WINDOW mode=stock mib=6 bases=2 encodes=4 ns=787366686 alloc=232173864 forced=4 gc=12 end_heap=14313968 start_rss=20008960 end_rss=34070528 samples=13241656/30728192,14297144/32514048,15353024/34365440,14311536/34066432 options=6a336a776a707b796270dfbcc75345fce9b8d7cb6a3aa0373527f94349a9a537
+--- PASS: TestMA59Window (0.94s)
+PASS
+=== RUN   TestMA59Window
+    ma59_window_test.go:136: MA59WINDOW mode=target mib=6 bases=2 encodes=4 ns=198442874 alloc=236346408 forced=2 gc=11 end_heap=10117192 start_rss=20807680 end_rss=30642176 samples=64299464/81780736,58233024/90386432,63264552/81014784,64319584/88797184 options=6a336a776a707b796270dfbcc75345fce9b8d7cb6a3aa0373527f94349a9a537
+--- PASS: TestMA59Window (0.33s)
+PASS
+=== RUN   TestMA59Window
+    ma59_window_test.go:136: MA59WINDOW mode=none mib=6 bases=2 encodes=4 ns=210333028 alloc=228896168 forced=0 gc=7 end_heap=70615536 start_rss=19849216 end_rss=125571072 samples=63251344/80826368,64306984/89530368,70607544/116117504,70613304/125571072 options=6a336a776a707b796270dfbcc75345fce9b8d7cb6a3aa0373527f94349a9a537
+--- PASS: TestMA59Window (0.36s)
+PASS
+=== RUN   TestMA59Window
+    ma59_window_test.go:136: MA59WINDOW mode=stock mib=34 bases=1 encodes=2 ns=760642227 alloc=484000944 forced=2 gc=7 end_heap=47167576 start_rss=22192128 end_rss=67522560 samples=47123800/65822720,47165096/67522560 options=13b4e4fc3619b73ad4bb0582dcca6e0f6e19f493c39afcb117b99b7204e7c269
+--- PASS: TestMA59Window (1.63s)
+PASS
+=== RUN   TestMA59Window
+    ma59_window_test.go:136: MA59WINDOW mode=target mib=34 bases=1 encodes=2 ns=682860999 alloc=479807128 forced=2 gc=6 end_heap=11514080 start_rss=20779008 end_rss=32636928 samples=241616880/260190208,241653568/262672384 options=13b4e4fc3619b73ad4bb0582dcca6e0f6e19f493c39afcb117b99b7204e7c269
+--- PASS: TestMA59Window (1.38s)
+PASS
+=== RUN   TestMA59Window
+    ma59_window_test.go:136: MA59WINDOW mode=none mib=34 bases=1 encodes=2 ns=1105712119 alloc=484000928 forced=0 gc=5 end_heap=233101688 start_rss=20275200 end_rss=337457152 samples=238623136/256921600,233099200/337453056 options=13b4e4fc3619b73ad4bb0582dcca6e0f6e19f493c39afcb117b99b7204e7c269
+--- PASS: TestMA59Window (1.91s)
+PASS
+=== RUN   TestMA59Window
+    ma59_window_test.go:136: MA59WINDOW mode=stock mib=34 bases=2 encodes=4 ns=1703626384 alloc=887915856 forced=4 gc=10 end_heap=47248320 start_rss=21131264 end_rss=66568192 samples=47123272/65462272,47164056/66994176,47205256/68165632,47245872/66555904 options=1a9642594348a782f779b04d437342b4df7ae5ff7fde34da0d84bb93fd4fae1b
+--- PASS: TestMA59Window (2.35s)
+PASS
+=== RUN   TestMA59Window
+    ma59_window_test.go:136: MA59WINDOW mode=target mib=34 bases=2 encodes=4 ns=1916482439 alloc=883611488 forced=2 gc=10 end_heap=11593816 start_rss=23908352 end_rss=32112640 samples=238502976/257101824,248993592/367140864,241693184/261324800,249074416/370364416 options=1a9642594348a782f779b04d437342b4df7ae5ff7fde34da0d84bb93fd4fae1b
+--- PASS: TestMA59Window (2.55s)
+PASS
+=== RUN   TestMA59Window
+    ma59_window_test.go:136: MA59WINDOW mode=none mib=34 bases=2 encodes=4 ns=1273442489 alloc=875224664 forced=0 gc=7 end_heap=249078392 start_rss=21422080 end_rss=428601344 samples=238451008/257691648,248992856/366637056,231552864/428085248,249075936/428601344 options=1a9642594348a782f779b04d437342b4df7ae5ff7fde34da0d84bb93fd4fae1b
+--- PASS: TestMA59Window (1.97s)
+PASS

@@ -304,3 +304,12 @@ A rank-indexed active projection preserves physical and rewrite arithmetic and w
 
 ### MA58-IDEA-01: Scoped metadata compaction needs latency qualification
 Carrying only a decoded digest and needed external chunks reduces allocation on large alias-heavy states, but wall time was inconclusive. Price files, live residency, metadata scan time and actual scoped optimizer activity on several native stores before adopting it.
+
+### MA59-IDEA-01: Keep repeated single-anchor builds within the existing budget
+Phase attribution found 384/864, 448/1008, and 510/1150 repeated single-index builds, but 0/277, 26/276, and 3/352 repeated ordered multi-base builds. Track the exact single-base trace through lookup, admission, eviction, and live reference release. Compare observed LRU with an offline byte-constrained upper bound and deterministic bounded admission before implementing. Origin MA59; confidence high on counts, unproven gain. Continue in LR38.
+
+### MA59-IDEA-02: Make compiled candidate analysis obey paced budgets
+Opt-in compilation ignored a one-byte work budget and ran 30 prepared candidates. Treat repetition and persistence as part of any real fix: simply spending at the inner loop would starve candidates in bounded runs when compiled results cannot be resumed. First model exact restartable grouped entries or explicitly restrict the budget contract and test steady progress. No change to existing CLI semantics proposed in this unit.
+
+### MA59-IDEA-03: Profile immutable window anchor reuse independently of GC
+Windowed index reuse can retain a bounded table without keeping decoded data, but streamed reuse must not substitute for proof that source reads are sound. Try exact reuse only after complete verified materialization on repeat-heavy native histories. Reject any skip of required byte verification or a shift from short-lived allocation to unacceptable peak RSS.
