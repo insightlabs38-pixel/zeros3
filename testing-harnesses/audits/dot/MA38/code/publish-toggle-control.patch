@@ -1,0 +1,27 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -14235,6 +14235,9 @@
+ 	return m.ManifestUUID, sum, nil
+ }
+ 
++// Benchmark-only toggle, read once and never included in the candidate patch.
++var ma38ForceFallbackReencode = os.Getenv("MA38_REENCODE") == "1"
++
+ // publishManifestJoined publishes man and completes ing's deferred chunk
+ // publication, in parallel when there is one. It returns only when both are
+ // done (the chunk publication is always joined, even if the manifest fails).
+@@ -14252,8 +14255,12 @@
+ 			if cerr := ss.Flush(); cerr != nil {
+ 				return "", sum, cerr
+ 			}
+-			defer s.maintTouch()
+-			id, sum, err = s.publishPreparedManifest(man, data, sum)
++			if ma38ForceFallbackReencode {
++				id, sum, err = s.publishManifest(man)
++			} else {
++				defer s.maintTouch()
++				id, sum, err = s.publishPreparedManifest(man, data, sum)
++			}
+ 			if err != nil {
+ 				err = fmt.Errorf("manifest publish failed: %w", err)
+ 			}

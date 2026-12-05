@@ -1,0 +1,26 @@
+File: stock.test
+Build ID: 5e60cee8856a7e930d9d6ee76928108371700c7c
+Type: cpu
+Time: 2026-12-04 20:26:03 EST
+Duration: 1.31s, Total samples = 1.49s (113.32%)
+Showing nodes accounting for 1.21s, 81.21% of 1.49s total
+Showing top 18 nodes out of 221
+      flat  flat%   sum%        cum   cum%
+     0.46s 30.87% 30.87%      0.46s 30.87%  crypto/internal/fips140/sha256.blockSHANI
+     0.16s 10.74% 41.61%      0.16s 10.74%  internal/runtime/syscall/linux.Syscall6
+     0.13s  8.72% 50.34%      0.13s  8.72%  encoding/hex.Decode
+     0.10s  6.71% 57.05%      0.10s  6.71%  encoding/hex.Encode
+     0.07s  4.70% 61.74%      0.12s  8.05%  runtime.mallocgcSmallNoScanSC6
+     0.05s  3.36% 65.10%      0.05s  3.36%  runtime.memmove
+     0.04s  2.68% 67.79%      0.05s  3.36%  runtime.tryDeferToSpanScan
+     0.03s  2.01% 69.80%      0.03s  2.01%  runtime.futex
+     0.02s  1.34% 71.14%      0.02s  1.34%  runtime.(*mheap).alloc
+     0.02s  1.34% 72.48%      0.02s  1.34%  runtime.(*mspan).moveInlineMarks
+     0.02s  1.34% 73.83%      0.02s  1.34%  runtime.exitsyscall
+     0.02s  1.34% 75.17%      0.02s  1.34%  runtime.memclrNoHeapPointers
+     0.02s  1.34% 76.51%      0.03s  2.01%  runtime.typePointers.next
+     0.02s  1.34% 77.85%      0.02s  1.34%  unicode/utf8.Valid
+     0.02s  1.34% 79.19%      0.20s 13.42%  zeros3.newServedManifest
+     0.01s  0.67% 79.87%      0.36s 24.16%  crypto/sha256.Sum256
+     0.01s  0.67% 80.54%      0.01s  0.67%  internal/runtime/atomic.(*Uint32).Add
+     0.01s  0.67% 81.21%      0.01s  0.67%  internal/runtime/atomic.(*UnsafePointer).StoreNoWB

@@ -1,0 +1,80 @@
+Initial preflight fixture issue; resolved with exact DF38 source files
+    zeros3_fb09_pages_test.go:125: open testdata/fb09/metadata-branch.hex: no such file or directory
+    zeros3_fb09_pages_test.go:142: open testdata/fb09/metadata-leaf.hex: no such file or directory
+    zeros3_fb09_test.go:109: open testdata/fb09/manifest-v2.hex: no such file or directory
+=== RUN   TestMA8ServedAgainstCanonical
+    ma8_probe_test.go:49: served representation mismatch: 0 refs, <nil>
+Final standalone lane qualification
+=== jsoncap ===
+--- PASS: TestMA38ExactWire (0.10s)
+--- PASS: TestMA38NativeSigned (0.10s)
+--- PASS: TestMA8ServedAgainstCanonical (0.08s)
+--- PASS: TestFB09MetadataPagesMatchCheckpoint (0.09s)
+--- PASS: TestFB09MetadataPageCanonicalOrderAndLimit (0.01s)
+--- PASS: TestFB09MetadataBranchGolden (0.00s)
+--- PASS: TestFB09MetadataLeafGolden (0.00s)
+--- SKIP: TestFB09MetadataPageScale (0.00s)
+--- PASS: TestFB09LegacyCopy (0.32s)
+--- PASS: TestFB09LegacyCopyRefusesHistory (0.02s)
+--- PASS: TestFB09BinaryManifestGolden (0.00s)
+--- PASS: TestFB09MixedManifestsAndBundle (0.11s)
+PASS
+=== timebuf ===
+--- PASS: TestMA38ExactWire (0.09s)
+--- PASS: TestMA38NativeSigned (0.09s)
+--- PASS: TestMA8ServedAgainstCanonical (0.07s)
+--- PASS: TestFB09MetadataPagesMatchCheckpoint (0.10s)
+--- PASS: TestFB09MetadataPageCanonicalOrderAndLimit (0.02s)
+--- PASS: TestFB09MetadataBranchGolden (0.00s)
+--- PASS: TestFB09MetadataLeafGolden (0.00s)
+--- SKIP: TestFB09MetadataPageScale (0.00s)
+--- PASS: TestFB09LegacyCopy (0.25s)
+--- PASS: TestFB09LegacyCopyRefusesHistory (0.01s)
+--- PASS: TestFB09BinaryManifestGolden (0.00s)
+--- PASS: TestFB09MixedManifestsAndBundle (0.10s)
+PASS
+=== publish-control ===
+--- PASS: TestMA38PublishIdentity (0.09s)
+--- PASS: TestFB09MetadataPagesMatchCheckpoint (0.09s)
+--- PASS: TestFB09MetadataPageCanonicalOrderAndLimit (0.01s)
+--- PASS: TestFB09MetadataBranchGolden (0.00s)
+--- PASS: TestFB09MetadataLeafGolden (0.00s)
+--- SKIP: TestFB09MetadataPageScale (0.00s)
+--- PASS: TestFB09LegacyCopy (0.24s)
+--- PASS: TestFB09LegacyCopyRefusesHistory (0.01s)
+--- PASS: TestFB09BinaryManifestGolden (0.00s)
+--- PASS: TestFB09MixedManifestsAndBundle (0.10s)
+PASS
+=== publish ===
+--- PASS: TestMA38PublishIdentity (0.09s)
+--- PASS: TestFB09MetadataPagesMatchCheckpoint (0.10s)
+--- PASS: TestFB09MetadataPageCanonicalOrderAndLimit (0.01s)
+--- PASS: TestFB09MetadataBranchGolden (0.00s)
+--- PASS: TestFB09MetadataLeafGolden (0.00s)
+--- SKIP: TestFB09MetadataPageScale (0.00s)
+--- PASS: TestFB09LegacyCopy (0.23s)
+--- PASS: TestFB09LegacyCopyRefusesHistory (0.01s)
+--- PASS: TestFB09BinaryManifestGolden (0.00s)
+--- PASS: TestFB09MixedManifestsAndBundle (0.09s)
+PASS
+Combined direct + publish: race matrix, checks and standalone source digest
+--- PASS: TestLR27TinyObjects (29.94s)
+--- PASS: TestMA38ExactWire (0.76s)
+    ma38_manifest_test.go:235: MA38SIGNED binary=false authenticated=6 deep=ok
+    ma38_manifest_test.go:235: MA38SIGNED binary=true authenticated=6 deep=ok
+--- PASS: TestMA38NativeSigned (0.59s)
+--- PASS: TestMA38PublishIdentity (0.24s)
+--- PASS: TestMA8ServedAgainstCanonical (0.71s)
+--- PASS: TestFB09MetadataPagesMatchCheckpoint (0.15s)
+--- PASS: TestFB09MetadataPageCanonicalOrderAndLimit (0.11s)
+--- PASS: TestFB09MetadataBranchGolden (0.00s)
+--- PASS: TestFB09MetadataLeafGolden (0.00s)
+--- SKIP: TestFB09MetadataPageScale (0.00s)
+--- PASS: TestFB09LegacyCopy (0.88s)
+--- PASS: TestFB09LegacyCopyRefusesHistory (0.02s)
+--- PASS: TestFB09BinaryManifestGolden (0.00s)
+--- PASS: TestFB09MixedManifestsAndBundle (0.37s)
+PASS
+ok  	zeros3	34.816s
+9cbfc5ef4853efc7f7145c25d41c1d7d1be2fc99cca634e199bd0e953afcd76c  zeros3.go
+combined_race_signed_retention=1368

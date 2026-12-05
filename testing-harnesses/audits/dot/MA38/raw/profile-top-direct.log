@@ -1,0 +1,26 @@
+File: direct.test
+Build ID: 449a89ac36fdc8b39f81d2fc62083b4bd6b82cbc
+Type: cpu
+Time: 2026-12-04 20:26:08 EST
+Duration: 908.72ms, Total samples = 1000ms (110.05%)
+Showing nodes accounting for 800ms, 80.00% of 1000ms total
+Showing top 18 nodes out of 173
+      flat  flat%   sum%        cum   cum%
+     370ms 37.00% 37.00%      370ms 37.00%  crypto/internal/fips140/sha256.blockSHANI
+     160ms 16.00% 53.00%      160ms 16.00%  internal/runtime/syscall/linux.Syscall6
+      60ms  6.00% 59.00%       60ms  6.00%  runtime.memclrNoHeapPointers
+      20ms  2.00% 61.00%       20ms  2.00%  crypto/internal/fips140/sha256.(*Digest).Reset
+      20ms  2.00% 63.00%      310ms 31.00%  crypto/sha256.Sum256
+      20ms  2.00% 65.00%       20ms  2.00%  internal/abi.(*Type).Kind
+      20ms  2.00% 67.00%       20ms  2.00%  internal/runtime/atomic.(*Uint32).CompareAndSwap
+      20ms  2.00% 69.00%       20ms  2.00%  runtime.osyield
+      20ms  2.00% 71.00%       20ms  2.00%  time.appendInt
+      10ms  1.00% 72.00%       10ms  1.00%  cmpbody
+      10ms  1.00% 73.00%      390ms 39.00%  crypto/internal/fips140/sha256.(*Digest).Write
+      10ms  1.00% 74.00%       10ms  1.00%  crypto/internal/fips140deps/byteorder.BEPutUint32 (inline)
+      10ms  1.00% 75.00%       10ms  1.00%  crypto/md5.block
+      10ms  1.00% 76.00%       90ms  9.00%  os.open
+      10ms  1.00% 77.00%       10ms  1.00%  regexp/syntax.(*compiler).compile
+      10ms  1.00% 78.00%       10ms  1.00%  runtime.(*gcControllerState).heapGoalInternal
+      10ms  1.00% 79.00%       10ms  1.00%  runtime.(*mspan).base
+      10ms  1.00% 80.00%       10ms  1.00%  runtime.(*spanInlineMarkBits).init

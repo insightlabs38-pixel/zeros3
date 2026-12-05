@@ -1,0 +1,5 @@
+benchmark,variant,reps,base_median_ns,variant_median_ns,paired_median_pct,paired_min_pct,paired_max_pct,base_B,variant_B,base_allocs,variant_allocs
+BenchmarkMA38Publish/binary-false/meta-40960-3,publish,5,1664434.0,1955682.0,52.19,-13.11,506.4,68606,74672,68,68
+BenchmarkMA38Publish/binary-false/meta-81920-3,publish,5,2664377.0,2034058.0,-7.36,-59.42,743.5,227579,124288,66,63
+BenchmarkMA38Publish/binary-true/meta-40960-3,publish,5,2224165.0,1602617.0,-33.06,-82.17,43.04,63678,65635,69,69
+BenchmarkMA38Publish/binary-true/meta-81920-3,publish,5,3063524.0,5765123.0,93.41,-57.44,458.72,229152,122703,68,63

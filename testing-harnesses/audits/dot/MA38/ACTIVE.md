@@ -1,6 +1,5 @@
-# MA38 active checkpoint
+# MA38 closed
 
-- Exact closed DF38 source retained as the base; MA8 direct projection reapplied.
-- Current proof: 18 same-wire cases per stock/direct build, large/tiny S3-signed read proof, native golden and mixed-format tests, and 1,368 additional LR27 signed retention reads on each. Source artifacts and this verification receipt are durable.
-- Isolated branches pending scored comparison and race/standalone proof: direct projection, canonical JSON initial capacity (empty representation corrected), timestamp buffer, and prepared bytes for the over-64 KiB segment publication fallback.
-- Do not treat the four patches as recommended or composable yet. Continue the frozen five-pair comparison, then qualify selected engine patches before closure.
+- Published after signed, golden, deterministic-wire, same-binary diagnostic, race and standalone qualification.
+- Direct patch requalifies MA8 on DF38 native reads. Prepared-byte patch is a narrow independent allocation saving. JSON and timestamp alternatives retained, not recommended.
+- Resume the systematic source range after MA34, using MA38/NEXT.md.
