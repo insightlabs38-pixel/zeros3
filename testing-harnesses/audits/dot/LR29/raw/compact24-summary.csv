@@ -1,0 +1,13 @@
+baseline,variant,case,metric,base_median,candidate_median,paired_delta_pct,min_pct,max_pct,pairs_improved
+ring,compact24,BenchmarkLR29Native/nginx/model/25/4096,ns/op,16333246.0,17669974.0,13.27682,5.14989,13.9241,0
+ring,compact24,BenchmarkLR29Native/nginx/model/25/4096,plain-B/op,2340027.0,2340027.0,0.0,0.0,0.0,0
+ring,compact24,BenchmarkLR29Native/nginx/model/25/4096,rebuilt-B/op,16648.0,16648.0,0.0,0.0,0.0,0
+ring,compact24,BenchmarkLR29Native/nginx/model/25/4096,unit-B/op,11885.0,11885.0,0.0,0.0,0.0,0
+ring,compact24,BenchmarkLR29Native/nginx/model/25/4096,B/op,34439746.0,28148338.0,-18.26787,-18.26796,-18.26787,3
+ring,compact24,BenchmarkLR29Native/nginx/model/25/4096,allocs/op,180.0,180.0,0.0,0.0,0.0,0
+ring,compact24,BenchmarkLR29Native/nginx/model/75/4096,ns/op,16433596.0,16323562.0,-4.18781,-11.60405,19.19471,2
+ring,compact24,BenchmarkLR29Native/nginx/model/75/4096,plain-B/op,2253262.0,2253262.0,0.0,0.0,0.0,0
+ring,compact24,BenchmarkLR29Native/nginx/model/75/4096,rebuilt-B/op,20966.0,20966.0,0.0,0.0,0.0,0
+ring,compact24,BenchmarkLR29Native/nginx/model/75/4096,unit-B/op,15663.0,15663.0,0.0,0.0,0.0,0
+ring,compact24,BenchmarkLR29Native/nginx/model/75/4096,B/op,34227405.0,27935997.0,-18.3812,-18.38121,-18.3812,3
+ring,compact24,BenchmarkLR29Native/nginx/model/75/4096,allocs/op,203.0,203.0,0.0,0.0,0.0,0

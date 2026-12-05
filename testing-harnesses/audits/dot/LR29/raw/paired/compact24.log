@@ -1,0 +1,24 @@
+
+=== 1.compact24.log ===
+BenchmarkLR29Native/nginx/model/25/4096-3         	       3	  17174390 ns/op	   2340027 plain-B/op	     16648 rebuilt-B/op	     11885 unit-B/op	28148338 B/op	     180 allocs/op
+BenchmarkLR29Native/nginx/model/75/4096-3         	       3	  17271133 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	27935997 B/op	     203 allocs/op
+
+=== 1.ring.log ===
+BenchmarkLR29Native/nginx/model/25/4096-3         	       3	  16333246 ns/op	   2340027 plain-B/op	     16648 rebuilt-B/op	     11885 unit-B/op	34439746 B/op	     180 allocs/op
+BenchmarkLR29Native/nginx/model/75/4096-3         	       3	  14489848 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	34227405 B/op	     203 allocs/op
+
+=== 2.compact24.log ===
+BenchmarkLR29Native/nginx/model/25/4096-3         	       3	  17669974 ns/op	   2340027 plain-B/op	     16648 rebuilt-B/op	     11885 unit-B/op	28148306 B/op	     180 allocs/op
+BenchmarkLR29Native/nginx/model/75/4096-3         	       3	  16323562 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	27935997 B/op	     203 allocs/op
+
+=== 2.ring.log ===
+BenchmarkLR29Native/nginx/model/25/4096-3         	       3	  15598932 ns/op	   2340027 plain-B/op	     16648 rebuilt-B/op	     11885 unit-B/op	34439746 B/op	     180 allocs/op
+BenchmarkLR29Native/nginx/model/75/4096-3         	       3	  18466414 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	34227410 B/op	     203 allocs/op
+
+=== 3.compact24.log ===
+BenchmarkLR29Native/nginx/model/25/4096-3         	       3	  18735044 ns/op	   2340027 plain-B/op	     16648 rebuilt-B/op	     11885 unit-B/op	28148344 B/op	     181 allocs/op
+BenchmarkLR29Native/nginx/model/75/4096-3         	       3	  15745388 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	27935997 B/op	     203 allocs/op
+
+=== 3.ring.log ===
+BenchmarkLR29Native/nginx/model/25/4096-3         	       3	  16445198 ns/op	   2340027 plain-B/op	     16648 rebuilt-B/op	     11885 unit-B/op	34439752 B/op	     181 allocs/op
+BenchmarkLR29Native/nginx/model/75/4096-3         	       3	  16433596 ns/op	   2253262 plain-B/op	     20966 rebuilt-B/op	     15663 unit-B/op	34227405 B/op	     203 allocs/op

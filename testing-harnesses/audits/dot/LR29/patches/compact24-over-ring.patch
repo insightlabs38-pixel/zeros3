@@ -1,0 +1,109 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -73227,13 +73227,25 @@
+ )
+ 
+ // Port source: zeros3-z3/zstdz3/model.go
++type repZSpos24 [3]byte
++
++func (p repZSpos24) load() uint32 {
++	return uint32(p[0]) | uint32(p[1])<<8 | uint32(p[2])<<16
++}
++
++func repZSput24(v uint32) repZSpos24 {
++	return repZSpos24{byte(v), byte(v >> 8), byte(v >> 16)}
++}
++
+ type repZSmatchModel struct {
+-	window int64
+-	hbits  uint
+-	head   []uint32 // hash -> position+1 (frame-relative, wraps at 2^32)
+-	prev   []uint32 // ring: position & mask -> previous position+1 with the same hash
+-	mask   uint32
+-	ins    int64 // positions < ins have been indexed
++	head24, prev24 []repZSpos24 // range-only request-relative links
++	origin         int64
++	window         int64
++	hbits          uint
++	head           []uint32 // hash -> position+1 (frame-relative, wraps at 2^32)
++	prev           []uint32 // ring: position & mask -> previous position+1 with the same hash
++	mask           uint32
++	ins            int64 // positions < ins have been indexed
+ 	// lo is the oldest source position a rank decode has walked to since it was
+ 	// last reset (B3: the plaintext reach of a block). Instrumentation only.
+ 	lo int64
+@@ -73243,12 +73255,12 @@
+ // newMatchModel returns nil when the window is too large for the model; such frames
+ // keep the explicit coding.
+ func repZSnewMatchModel(window int64) *repZSmatchModel {
+-	return repZSnewMatchModelSpan(window, 0)
++	return repZSnewMatchModelSpan(window, 0, 0)
+ }
+ 
+ // span covers every plaintext byte the caller can feed this specific model.
+ // The exact hash domain and window checks are independent of the ring size.
+-func repZSnewMatchModelSpan(window, span int64) *repZSmatchModel {
++func repZSnewMatchModelSpan(window, span, origin int64) *repZSmatchModel {
+ 	if window <= 0 || window > repZSmodelMaxWindow {
+ 		return nil
+ 	}
+@@ -73264,6 +73276,9 @@
+ 	for int64(size) < need {
+ 		size <<= 1
+ 	}
++	if span > 0 && span < 1<<24 && origin >= 0 && origin+span < 1<<32 {
++		return &repZSmatchModel{window: window, hbits: hb, head24: make([]repZSpos24, 1<<hb), prev24: make([]repZSpos24, size), origin: origin, mask: size - 1, lo: math.MaxInt64}
++	}
+ 	return &repZSmatchModel{window: window, hbits: hb, head: make([]uint32, 1<<hb), prev: make([]uint32, size), mask: size - 1, lo: math.MaxInt64}
+ }
+ 
+@@ -73294,6 +73309,15 @@
+ 	if limit > last {
+ 		limit = last
+ 	}
++	if m.head24 != nil {
++		for ; m.ins < limit; m.ins++ {
++			i := m.ins - v.base
++			h := m.hash(v.buf[i:])
++			m.prev24[uint32(m.ins)&m.mask] = m.head24[h]
++			m.head24[h] = repZSput24(uint32(m.ins-m.origin) + 1)
++		}
++		return
++	}
+ 	for ; m.ins < limit; m.ins++ {
+ 		i := m.ins - v.base
+ 		h := m.hash(v.buf[i:])
+@@ -73311,7 +73335,23 @@
+ 		return
+ 	}
+ 	cur := v.buf[q-v.base : v.end-v.base]
+-	p := m.head[m.hash(cur)]
++	h := m.hash(cur)
++	if m.head24 != nil {
++		last := q
++		for p, steps := m.head24[h].load(), 0; p != 0 && steps < repZSchainSteps; steps++ {
++			src := m.origin + int64(p-1)
++			if src >= last || q-src > m.window || src < v.base {
++				return
++			}
++			if binary.LittleEndian.Uint32(v.buf[src-v.base:]) == binary.LittleEndian.Uint32(cur) && fn(src) {
++				return
++			}
++			last = src
++			p = m.prev24[uint32(src)&m.mask].load()
++		}
++		return
++	}
++	p := m.head[h]
+ 	last := q
+ 	for steps := 0; p != 0 && steps < repZSchainSteps; steps++ {
+ 		src := q - int64(uint32(q)-(p-1))
+@@ -76649,7 +76689,7 @@
+ 	lo := sg.plain
+ 	if needModel {
+ 		lo = z.windowStart(f, fh, sg, at, last, fplain)
+-		rf.model = repZSnewMatchModelSpan(fh.window, end-lo)
++		rf.model = repZSnewMatchModelSpan(fh.window, end-lo, lo-fplain)
+ 	}
+ 	rf.hist.total = sg.plain - fplain
+ 	if rf.model != nil && sg.plain > fplain {
