@@ -409,6 +409,7 @@ func compareReachability(t *testing.T, s *Store, deep bool, what string) {
 }
 
 func TestP3_ReachabilityMatchesReference_Healthy(t *testing.T) {
+	df40LegacyForms(t, "the independent reference reader parses JSON manifests")
 	g1CDCSpecific(t, "accounting")
 	forEachLayout(t, func(t *testing.T) {
 		s := p3Fixture(t)
@@ -431,6 +432,7 @@ func TestP3_ReachabilityMatchesReference_Healthy(t *testing.T) {
 // Every damage the scan can report, injected into a different copy of the same
 // fixture, must be reported identically by the reference and the parallel scan.
 func TestP3_ReachabilityMatchesReference_Damage(t *testing.T) {
+	df40LegacyForms(t, "the independent reference reader parses JSON manifests")
 	g1CDCSpecific(t, "corruption")
 	type damage struct {
 		name string

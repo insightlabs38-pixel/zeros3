@@ -1109,6 +1109,7 @@ func readFormatVersion(t *testing.T, dir string) (storeFormat, int) {
 // A snapshot of body-backed objects exports an ordinary, self-contained bundle
 // that an old binary imports and serves with exact bytes.
 func TestAuthorityBundleExportToOldBinary(t *testing.T) {
+	df40LegacyForms(t, "an older build opens or reads this store; the DF40 forms fail closed in it")
 	old := buildOldBinary(t)
 	l := authMigratedLab(t)
 	entries, _ := l.s.captureSnapshotEntries("b", "")
@@ -1322,6 +1323,7 @@ func TestAuthorityClosureSyncExport(t *testing.T) {
 }
 
 func TestAuthorityClosureSyncReplication(t *testing.T) {
+	df40LegacyForms(t, "an older build opens or reads this store; the DF40 forms fail closed in it")
 	src, dst := authMigratedLab(t), newAuthLab(t)
 	src.reclaim()
 	want := src.want["k3"]
@@ -3004,6 +3006,7 @@ func g1Retire(s *Store, man manifestV1) error {
 
 // G7: revert everything, lower the floor, and let a pre-authority binary reopen and verify.
 func TestAuthorityRevertAllLowersFloorAndOldBinaryReopens(t *testing.T) {
+	df40LegacyForms(t, "an older build opens or reads this store; the DF40 forms fail closed in it")
 	old := buildOldBinary(t)
 	l := authHistoryLab(t, 131, 5, 1_000_000)
 	l.put("plain", genRandomBytes(9, 200_000))
@@ -7116,6 +7119,7 @@ func TestAuthorityHardCodecsAdmissionAndExactness(t *testing.T) {
 // The hardcodec feature lifecycle: builds that predate the replay refuse the store, an imported closure
 // brings the feature along, and revert -all clears it so every older build opens the store again.
 func TestAuthorityHardCodecsFeatureLifecycle(t *testing.T) {
+	df40LegacyForms(t, "the older build must refuse by this test's feature, not by a DF40 one")
 	c1 := buildBinaryAt(t, "b1d5e555c03ade67671bc16e3e89c906cf25f1af") // Z4-C1: authority and zn7, no hardcodec
 	pre := buildOldBinary(t)                                           // before authority
 	l := hardLab(t)
@@ -7194,6 +7198,7 @@ func TestAuthorityHardCodecsFeatureLifecycle(t *testing.T) {
 // (Parquet recipes with streaming-Brotli pages). A build that predates either refuses the store and names the
 // feature, nothing changes on disk, and revert -all clears the feature.
 func TestAuthorityStreamAndIQ3FeaturesRefuseOlderBuilds(t *testing.T) {
+	df40LegacyForms(t, "the older build must refuse by this test's feature, not by a DF40 one")
 	// The feature under test must be the only one the older build lacks, so no "recgroup".
 	authLegacyLayout(t)
 	cases := []struct {

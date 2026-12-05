@@ -130,7 +130,7 @@ func df40Median(f func() time.Duration) float64 {
 func TestDF40IntegratedProfile(t *testing.T) {
 	spec := os.Getenv("DF40_PROFILE")
 	if spec == "" {
-		t.Skip("set DF40_PROFILE")
+		t.Skip("set DF40_PROFILE to an input for the integrated A/B profile")
 	}
 	seed, _ := strconv.ParseUint(os.Getenv("DF40_PROFILE_SEED"), 10, 64)
 	dir := os.Getenv("DF40_PROFILE_DIR")

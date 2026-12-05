@@ -1145,3 +1145,15 @@ func TestDF40PrefeatureBinaryManifests(t *testing.T) {
 		t.Fatalf("deep verify after the old build: %+v", v)
 	}
 }
+
+// df40LegacyForms makes the stores a test creates use JSON journal payloads and JSON manifests, the forms before
+// DF40. It is for tests whose claim concerns another fence or reads those records with an independent JSON
+// reader; why states which. Stores created with the DF40 defaults are covered by the TestDF40 tests.
+func df40LegacyForms(t *testing.T, why string) {
+	t.Helper()
+	if why == "" {
+		t.Fatal("df40LegacyForms needs a reason")
+	}
+	t.Setenv("ZEROS3_JOURNAL_COMPACT", "off")
+	t.Setenv("ZEROS3_MANIFEST_BINARY", "off")
+}

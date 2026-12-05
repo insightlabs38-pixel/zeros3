@@ -1585,6 +1585,7 @@ func repNewestManifest(t testing.TB, dir string) manifestV1 {
 
 // C6: building or publishing the optional root fails; the namespace commit still succeeds.
 func TestRepOptionalFailureNeverFailsPut(t *testing.T) {
+	df40LegacyForms(t, "the fixture removes tmp/ mid-PUT, which would fail the lazy DF40 fence first, and reads JSON manifests")
 	g1CDCSpecific(t, "storelevel")
 	useLooseLayout(t, "derived-representation fixture inspects and removes loose chunk files")
 	db := repTestSQLite(300, 4096, 91)
