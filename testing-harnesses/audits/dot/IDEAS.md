@@ -400,3 +400,6 @@ Final apply selection supplied good native advice at 48 MiB; LR38's generation m
 
 ### LR41-IDEA-02: Separate rolling-anchor reuse from exact union table reuse
 The measured sum of ordered combinations almost never repeated, and compatible single-prefix seed tables were absent. A future exact experiment may reuse pure rolling-window fingerprints while still rebuilding the combined probes in the original order. Do not transfer union wins from single-base admission.
+
+### MA66-IDEA-01: Virtual exact share runs in a shortlist key
+Wide fixtures frequently have uniform share reference counts per target, while the physical lists and every member currently bind the shortlist cache key. An alternative representation would need to replay the unnormalized integer sequence exactly, including differences between zero and one. Compare both retained feature/rank memory and CPU before changing the representation.

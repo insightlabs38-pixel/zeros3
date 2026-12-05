@@ -1,0 +1,626 @@
+
+--- raw/proof-coverage.txt ---
+=== RUN   TestMA66WindowFeatures
+    kernels_test.go:93: MA66SCAN 90ffee9dbd53bdb63813432c1626b2f8075973e19c3a19cb762fae2eaad6e68b
+--- PASS: TestMA66WindowFeatures (0.18s)
+=== RUN   TestMA66PlannerFeatures
+    kernels_test.go:123: MA66FEATURE 6f224b3085e2a36dba95d6a85bebd388be182c28fe6bc8728c5794a1d2761379
+--- PASS: TestMA66PlannerFeatures (0.30s)
+=== RUN   TestMA66Postings
+    kernels_test.go:196: MA66MEM synthetic=[0 1 0] entries=0 unique=0 index_B=1053
+    kernels_test.go:196: MA66MEM synthetic=[7 17 0] entries=119 unique=119 index_B=2881
+    kernels_test.go:196: MA66MEM synthetic=[48 64 2] entries=3072 unique=237 index_B=42564
+    kernels_test.go:196: MA66MEM synthetic=[384 512 1] entries=196608 unique=73968 index_B=2634244
+    kernels_test.go:196: MA66MEM synthetic=[512 700 2] entries=358400 unique=18686 index_B=4842592
+    kernels_test.go:196: MA66MEM synthetic=[384 512 0] entries=196608 unique=196608 index_B=2634244
+    kernels_test.go:196: MA66MEM synthetic=[192 768 3] entries=147456 unique=192 index_B=2050820
+    kernels_test.go:198: MA66POST a4333f4b2f75829e4a63a6a666392295f32b5ba3e747896562a62f1774d8264d
+--- PASS: TestMA66Postings (0.72s)
+=== RUN   TestMA66Ranking
+    kernels_test.go:260: MA66RANK 59e94116341660bb8698cef2e384cf30ba98d3e826ce24aa00b95e672af830ad
+--- PASS: TestMA66Ranking (0.04s)
+=== RUN   TestMA66CapturedIndexes
+    kernels_test.go:337: MA66CAPTURE family=df32 rows=28 postings=31586 distinct=10175 index_B=412504
+    kernels_test.go:337: MA66CAPTURE family=text-wide rows=480 postings=264343 distinct=63873 index_B=3708408
+    kernels_test.go:337: MA66CAPTURE family=ladder-wide rows=640 postings=359045 distinct=91308 index_B=4848832
+    kernels_test.go:337: MA66CAPTURE family=group-true rows=517 postings=53195 distinct=36674 index_B=716805
+    kernels_test.go:339: MA66CAPTUREX d8a90011838386cb363c8931c585128a519191517a2018db0889b48caf4950c4
+--- PASS: TestMA66CapturedIndexes (1.05s)
+PASS
+
+--- raw/proof-feature-rank-exact.txt ---
+=== RUN   TestMA66WindowFeatures
+    kernels_test.go:93: MA66SCAN 90ffee9dbd53bdb63813432c1626b2f8075973e19c3a19cb762fae2eaad6e68b
+--- PASS: TestMA66WindowFeatures (0.31s)
+=== RUN   TestMA66PlannerFeatures
+    kernels_test.go:123: MA66FEATURE 6f224b3085e2a36dba95d6a85bebd388be182c28fe6bc8728c5794a1d2761379
+--- PASS: TestMA66PlannerFeatures (0.29s)
+=== RUN   TestMA66Postings
+    kernels_test.go:196: MA66MEM synthetic=[0 1 0] entries=0 unique=0 index_B=1053
+    kernels_test.go:196: MA66MEM synthetic=[7 17 0] entries=119 unique=119 index_B=2881
+    kernels_test.go:196: MA66MEM synthetic=[48 64 2] entries=3072 unique=237 index_B=42564
+    kernels_test.go:196: MA66MEM synthetic=[384 512 1] entries=196608 unique=73968 index_B=2634244
+    kernels_test.go:196: MA66MEM synthetic=[512 700 2] entries=358400 unique=18686 index_B=4842592
+    kernels_test.go:196: MA66MEM synthetic=[384 512 0] entries=196608 unique=196608 index_B=2634244
+    kernels_test.go:196: MA66MEM synthetic=[192 768 3] entries=147456 unique=192 index_B=2050820
+    kernels_test.go:198: MA66POST a4333f4b2f75829e4a63a6a666392295f32b5ba3e747896562a62f1774d8264d
+--- PASS: TestMA66Postings (0.33s)
+=== RUN   TestMA66Ranking
+    kernels_test.go:260: MA66RANK 59e94116341660bb8698cef2e384cf30ba98d3e826ce24aa00b95e672af830ad
+--- PASS: TestMA66Ranking (0.02s)
+=== RUN   TestMA66CapturedIndexes
+    kernels_test.go:337: MA66CAPTURE family=df32 rows=28 postings=31586 distinct=10175 index_B=412504
+    kernels_test.go:337: MA66CAPTURE family=text-wide rows=480 postings=264343 distinct=63873 index_B=3708408
+    kernels_test.go:337: MA66CAPTURE family=ladder-wide rows=640 postings=359045 distinct=91308 index_B=4848832
+    kernels_test.go:337: MA66CAPTURE family=group-true rows=517 postings=53195 distinct=36674 index_B=716805
+    kernels_test.go:339: MA66CAPTUREX d8a90011838386cb363c8931c585128a519191517a2018db0889b48caf4950c4
+--- PASS: TestMA66CapturedIndexes (1.10s)
+PASS
+
+--- raw/proof-groups-dir.txt ---
+=== RUN   TestMA66WindowFeatures
+    kernels_test.go:93: MA66SCAN 90ffee9dbd53bdb63813432c1626b2f8075973e19c3a19cb762fae2eaad6e68b
+--- PASS: TestMA66WindowFeatures (0.10s)
+=== RUN   TestMA66PlannerFeatures
+    kernels_test.go:123: MA66FEATURE 6f224b3085e2a36dba95d6a85bebd388be182c28fe6bc8728c5794a1d2761379
+--- PASS: TestMA66PlannerFeatures (0.23s)
+=== RUN   TestMA66Postings
+    kernels_test.go:196: MA66MEM synthetic=[0 1 0] entries=0 unique=0 index_B=1053
+    kernels_test.go:196: MA66MEM synthetic=[7 17 0] entries=119 unique=119 index_B=2881
+    kernels_test.go:196: MA66MEM synthetic=[48 64 2] entries=3072 unique=237 index_B=17764
+    kernels_test.go:196: MA66MEM synthetic=[384 512 1] entries=196608 unique=73968 index_B=1817928
+    kernels_test.go:196: MA66MEM synthetic=[512 700 2] entries=358400 unique=18686 index_B=1708108
+    kernels_test.go:196: MA66MEM synthetic=[384 512 0] entries=196608 unique=196608 index_B=2634244
+    kernels_test.go:196: MA66MEM synthetic=[192 768 3] entries=147456 unique=192 index_B=612360
+    kernels_test.go:198: MA66POST a4333f4b2f75829e4a63a6a666392295f32b5ba3e747896562a62f1774d8264d
+--- PASS: TestMA66Postings (0.77s)
+=== RUN   TestMA66Ranking
+    kernels_test.go:260: MA66RANK 59e94116341660bb8698cef2e384cf30ba98d3e826ce24aa00b95e672af830ad
+--- PASS: TestMA66Ranking (0.02s)
+=== RUN   TestMA66CapturedIndexes
+    kernels_test.go:337: MA66CAPTURE family=df32 rows=28 postings=31586 distinct=10175 index_B=265536
+    kernels_test.go:337: MA66CAPTURE family=text-wide rows=480 postings=264343 distinct=63873 index_B=1901392
+    kernels_test.go:337: MA66CAPTURE family=ladder-wide rows=640 postings=359045 distinct=91308 index_B=2678956
+    kernels_test.go:337: MA66CAPTURE family=group-true rows=517 postings=53195 distinct=36674 index_B=716805
+    kernels_test.go:339: MA66CAPTUREX d8a90011838386cb363c8931c585128a519191517a2018db0889b48caf4950c4
+--- PASS: TestMA66CapturedIndexes (0.35s)
+PASS
+
+--- raw/proof-groups.txt ---
+=== RUN   TestMA66WindowFeatures
+    kernels_test.go:93: MA66SCAN 90ffee9dbd53bdb63813432c1626b2f8075973e19c3a19cb762fae2eaad6e68b
+--- PASS: TestMA66WindowFeatures (0.12s)
+=== RUN   TestMA66PlannerFeatures
+    kernels_test.go:123: MA66FEATURE 6f224b3085e2a36dba95d6a85bebd388be182c28fe6bc8728c5794a1d2761379
+--- PASS: TestMA66PlannerFeatures (0.26s)
+=== RUN   TestMA66Postings
+    kernels_test.go:196: MA66MEM synthetic=[0 1 0] entries=0 unique=0 index_B=1053
+    kernels_test.go:196: MA66MEM synthetic=[7 17 0] entries=119 unique=119 index_B=2881
+    kernels_test.go:196: MA66MEM synthetic=[48 64 2] entries=3072 unique=237 index_B=20836
+    kernels_test.go:196: MA66MEM synthetic=[384 512 1] entries=196608 unique=73968 index_B=1949000
+    kernels_test.go:196: MA66MEM synthetic=[512 700 2] entries=358400 unique=18686 index_B=2199628
+    kernels_test.go:196: MA66MEM synthetic=[384 512 0] entries=196608 unique=196608 index_B=2634244
+    kernels_test.go:196: MA66MEM synthetic=[192 768 3] entries=147456 unique=192 index_B=873480
+    kernels_test.go:198: MA66POST a4333f4b2f75829e4a63a6a666392295f32b5ba3e747896562a62f1774d8264d
+--- PASS: TestMA66Postings (0.38s)
+=== RUN   TestMA66Ranking
+    kernels_test.go:260: MA66RANK 59e94116341660bb8698cef2e384cf30ba98d3e826ce24aa00b95e672af830ad
+--- PASS: TestMA66Ranking (0.03s)
+=== RUN   TestMA66CapturedIndexes
+    kernels_test.go:337: MA66CAPTURE family=df32 rows=28 postings=31586 distinct=10175 index_B=281920
+    kernels_test.go:337: MA66CAPTURE family=text-wide rows=480 postings=264343 distinct=63873 index_B=2360144
+    kernels_test.go:337: MA66CAPTURE family=ladder-wide rows=640 postings=359045 distinct=91308 index_B=3072172
+    kernels_test.go:337: MA66CAPTURE family=group-true rows=517 postings=53195 distinct=36674 index_B=716805
+    kernels_test.go:339: MA66CAPTUREX d8a90011838386cb363c8931c585128a519191517a2018db0889b48caf4950c4
+--- PASS: TestMA66CapturedIndexes (0.87s)
+PASS
+
+--- raw/proof-inline-copy.txt ---
+=== RUN   TestMA66WindowFeatures
+    kernels_test.go:93: MA66SCAN 90ffee9dbd53bdb63813432c1626b2f8075973e19c3a19cb762fae2eaad6e68b
+--- PASS: TestMA66WindowFeatures (0.24s)
+=== RUN   TestMA66PlannerFeatures
+    kernels_test.go:123: MA66FEATURE 6f224b3085e2a36dba95d6a85bebd388be182c28fe6bc8728c5794a1d2761379
+--- PASS: TestMA66PlannerFeatures (0.68s)
+=== RUN   TestMA66Postings
+    kernels_test.go:196: MA66MEM synthetic=[0 1 0] entries=0 unique=0 index_B=1053
+    kernels_test.go:196: MA66MEM synthetic=[7 17 0] entries=119 unique=119 index_B=2881
+    kernels_test.go:196: MA66MEM synthetic=[48 64 2] entries=3072 unique=237 index_B=42564
+    kernels_test.go:196: MA66MEM synthetic=[384 512 1] entries=196608 unique=73968 index_B=2634244
+    kernels_test.go:196: MA66MEM synthetic=[512 700 2] entries=358400 unique=18686 index_B=4842592
+    kernels_test.go:196: MA66MEM synthetic=[384 512 0] entries=196608 unique=196608 index_B=2634244
+    kernels_test.go:196: MA66MEM synthetic=[192 768 3] entries=147456 unique=192 index_B=2050820
+    kernels_test.go:198: MA66POST a4333f4b2f75829e4a63a6a666392295f32b5ba3e747896562a62f1774d8264d
+--- PASS: TestMA66Postings (0.29s)
+=== RUN   TestMA66Ranking
+    kernels_test.go:260: MA66RANK 59e94116341660bb8698cef2e384cf30ba98d3e826ce24aa00b95e672af830ad
+--- PASS: TestMA66Ranking (0.03s)
+=== RUN   TestMA66CapturedIndexes
+    kernels_test.go:337: MA66CAPTURE family=df32 rows=28 postings=31586 distinct=10175 index_B=412504
+    kernels_test.go:337: MA66CAPTURE family=text-wide rows=480 postings=264343 distinct=63873 index_B=3708408
+    kernels_test.go:337: MA66CAPTURE family=ladder-wide rows=640 postings=359045 distinct=91308 index_B=4848832
+    kernels_test.go:337: MA66CAPTURE family=group-true rows=517 postings=53195 distinct=36674 index_B=716805
+    kernels_test.go:339: MA66CAPTUREX d8a90011838386cb363c8931c585128a519191517a2018db0889b48caf4950c4
+--- PASS: TestMA66CapturedIndexes (0.45s)
+PASS
+
+--- raw/proof-inline-roll.txt ---
+=== RUN   TestMA66WindowFeatures
+    kernels_test.go:93: MA66SCAN 90ffee9dbd53bdb63813432c1626b2f8075973e19c3a19cb762fae2eaad6e68b
+--- PASS: TestMA66WindowFeatures (0.12s)
+=== RUN   TestMA66PlannerFeatures
+    kernels_test.go:123: MA66FEATURE 6f224b3085e2a36dba95d6a85bebd388be182c28fe6bc8728c5794a1d2761379
+--- PASS: TestMA66PlannerFeatures (0.24s)
+=== RUN   TestMA66Postings
+    kernels_test.go:196: MA66MEM synthetic=[0 1 0] entries=0 unique=0 index_B=1053
+    kernels_test.go:196: MA66MEM synthetic=[7 17 0] entries=119 unique=119 index_B=2881
+    kernels_test.go:196: MA66MEM synthetic=[48 64 2] entries=3072 unique=237 index_B=42564
+    kernels_test.go:196: MA66MEM synthetic=[384 512 1] entries=196608 unique=73968 index_B=2634244
+    kernels_test.go:196: MA66MEM synthetic=[512 700 2] entries=358400 unique=18686 index_B=4842592
+    kernels_test.go:196: MA66MEM synthetic=[384 512 0] entries=196608 unique=196608 index_B=2634244
+    kernels_test.go:196: MA66MEM synthetic=[192 768 3] entries=147456 unique=192 index_B=2050820
+    kernels_test.go:198: MA66POST a4333f4b2f75829e4a63a6a666392295f32b5ba3e747896562a62f1774d8264d
+--- PASS: TestMA66Postings (0.27s)
+=== RUN   TestMA66Ranking
+    kernels_test.go:260: MA66RANK 59e94116341660bb8698cef2e384cf30ba98d3e826ce24aa00b95e672af830ad
+--- PASS: TestMA66Ranking (0.03s)
+=== RUN   TestMA66CapturedIndexes
+    kernels_test.go:337: MA66CAPTURE family=df32 rows=28 postings=31586 distinct=10175 index_B=412504
+    kernels_test.go:337: MA66CAPTURE family=text-wide rows=480 postings=264343 distinct=63873 index_B=3708408
+    kernels_test.go:337: MA66CAPTURE family=ladder-wide rows=640 postings=359045 distinct=91308 index_B=4848832
+    kernels_test.go:337: MA66CAPTURE family=group-true rows=517 postings=53195 distinct=36674 index_B=716805
+    kernels_test.go:339: MA66CAPTUREX d8a90011838386cb363c8931c585128a519191517a2018db0889b48caf4950c4
+--- PASS: TestMA66CapturedIndexes (0.34s)
+PASS
+
+--- raw/proof-inline.txt ---
+=== RUN   TestMA66WindowFeatures
+    kernels_test.go:93: MA66SCAN 90ffee9dbd53bdb63813432c1626b2f8075973e19c3a19cb762fae2eaad6e68b
+--- PASS: TestMA66WindowFeatures (0.13s)
+=== RUN   TestMA66PlannerFeatures
+    kernels_test.go:123: MA66FEATURE 6f224b3085e2a36dba95d6a85bebd388be182c28fe6bc8728c5794a1d2761379
+--- PASS: TestMA66PlannerFeatures (0.23s)
+=== RUN   TestMA66Postings
+    kernels_test.go:196: MA66MEM synthetic=[0 1 0] entries=0 unique=0 index_B=1053
+    kernels_test.go:196: MA66MEM synthetic=[7 17 0] entries=119 unique=119 index_B=2881
+    kernels_test.go:196: MA66MEM synthetic=[48 64 2] entries=3072 unique=237 index_B=42564
+    kernels_test.go:196: MA66MEM synthetic=[384 512 1] entries=196608 unique=73968 index_B=2634244
+    kernels_test.go:196: MA66MEM synthetic=[512 700 2] entries=358400 unique=18686 index_B=4842592
+    kernels_test.go:196: MA66MEM synthetic=[384 512 0] entries=196608 unique=196608 index_B=2634244
+    kernels_test.go:196: MA66MEM synthetic=[192 768 3] entries=147456 unique=192 index_B=2050820
+    kernels_test.go:198: MA66POST a4333f4b2f75829e4a63a6a666392295f32b5ba3e747896562a62f1774d8264d
+--- PASS: TestMA66Postings (0.25s)
+=== RUN   TestMA66Ranking
+    kernels_test.go:260: MA66RANK 59e94116341660bb8698cef2e384cf30ba98d3e826ce24aa00b95e672af830ad
+--- PASS: TestMA66Ranking (0.03s)
+=== RUN   TestMA66CapturedIndexes
+    kernels_test.go:337: MA66CAPTURE family=df32 rows=28 postings=31586 distinct=10175 index_B=412504
+    kernels_test.go:337: MA66CAPTURE family=text-wide rows=480 postings=264343 distinct=63873 index_B=3708408
+    kernels_test.go:337: MA66CAPTURE family=ladder-wide rows=640 postings=359045 distinct=91308 index_B=4848832
+    kernels_test.go:337: MA66CAPTURE family=group-true rows=517 postings=53195 distinct=36674 index_B=716805
+    kernels_test.go:339: MA66CAPTUREX d8a90011838386cb363c8931c585128a519191517a2018db0889b48caf4950c4
+--- PASS: TestMA66CapturedIndexes (0.41s)
+PASS
+
+--- raw/proof-pack48.txt ---
+=== RUN   TestMA66WindowFeatures
+    kernels_test.go:93: MA66SCAN 90ffee9dbd53bdb63813432c1626b2f8075973e19c3a19cb762fae2eaad6e68b
+--- PASS: TestMA66WindowFeatures (0.12s)
+=== RUN   TestMA66PlannerFeatures
+    kernels_test.go:123: MA66FEATURE 6f224b3085e2a36dba95d6a85bebd388be182c28fe6bc8728c5794a1d2761379
+--- PASS: TestMA66PlannerFeatures (0.44s)
+=== RUN   TestMA66Postings
+    kernels_test.go:196: MA66MEM synthetic=[0 1 0] entries=0 unique=0 index_B=1053
+    kernels_test.go:196: MA66MEM synthetic=[7 17 0] entries=119 unique=119 index_B=2881
+    kernels_test.go:196: MA66MEM synthetic=[48 64 2] entries=3072 unique=237 index_B=42564
+    kernels_test.go:196: MA66MEM synthetic=[384 512 1] entries=196608 unique=73968 index_B=2241028
+    kernels_test.go:196: MA66MEM synthetic=[512 700 2] entries=358400 unique=18686 index_B=4125792
+    kernels_test.go:196: MA66MEM synthetic=[384 512 0] entries=196608 unique=196608 index_B=2241028
+    kernels_test.go:196: MA66MEM synthetic=[192 768 3] entries=147456 unique=192 index_B=1755908
+    kernels_test.go:198: MA66POST a4333f4b2f75829e4a63a6a666392295f32b5ba3e747896562a62f1774d8264d
+--- PASS: TestMA66Postings (0.37s)
+=== RUN   TestMA66Ranking
+    kernels_test.go:260: MA66RANK 59e94116341660bb8698cef2e384cf30ba98d3e826ce24aa00b95e672af830ad
+--- PASS: TestMA66Ranking (0.03s)
+=== RUN   TestMA66CapturedIndexes
+    kernels_test.go:337: MA66CAPTURE family=df32 rows=28 postings=31586 distinct=10175 index_B=412504
+    kernels_test.go:337: MA66CAPTURE family=text-wide rows=480 postings=264343 distinct=63873 index_B=3179722
+    kernels_test.go:337: MA66CAPTURE family=ladder-wide rows=640 postings=359045 distinct=91308 index_B=4130742
+    kernels_test.go:337: MA66CAPTURE family=group-true rows=517 postings=53195 distinct=36674 index_B=716805
+    kernels_test.go:339: MA66CAPTUREX d8a90011838386cb363c8931c585128a519191517a2018db0889b48caf4950c4
+--- PASS: TestMA66CapturedIndexes (0.44s)
+PASS
+
+--- raw/proof-range.txt ---
+=== RUN   TestMA66WindowFeatures
+    kernels_test.go:93: MA66SCAN 90ffee9dbd53bdb63813432c1626b2f8075973e19c3a19cb762fae2eaad6e68b
+--- PASS: TestMA66WindowFeatures (0.12s)
+=== RUN   TestMA66PlannerFeatures
+    kernels_test.go:123: MA66FEATURE 6f224b3085e2a36dba95d6a85bebd388be182c28fe6bc8728c5794a1d2761379
+--- PASS: TestMA66PlannerFeatures (0.40s)
+=== RUN   TestMA66Postings
+    kernels_test.go:196: MA66MEM synthetic=[0 1 0] entries=0 unique=0 index_B=1053
+    kernels_test.go:196: MA66MEM synthetic=[7 17 0] entries=119 unique=119 index_B=2881
+    kernels_test.go:196: MA66MEM synthetic=[48 64 2] entries=3072 unique=237 index_B=42564
+    kernels_test.go:196: MA66MEM synthetic=[384 512 1] entries=196608 unique=73968 index_B=2634244
+    kernels_test.go:196: MA66MEM synthetic=[512 700 2] entries=358400 unique=18686 index_B=4842592
+    kernels_test.go:196: MA66MEM synthetic=[384 512 0] entries=196608 unique=196608 index_B=2634244
+    kernels_test.go:196: MA66MEM synthetic=[192 768 3] entries=147456 unique=192 index_B=2050820
+    kernels_test.go:198: MA66POST a4333f4b2f75829e4a63a6a666392295f32b5ba3e747896562a62f1774d8264d
+--- PASS: TestMA66Postings (0.20s)
+=== RUN   TestMA66Ranking
+    kernels_test.go:260: MA66RANK 59e94116341660bb8698cef2e384cf30ba98d3e826ce24aa00b95e672af830ad
+--- PASS: TestMA66Ranking (0.02s)
+=== RUN   TestMA66CapturedIndexes
+    kernels_test.go:337: MA66CAPTURE family=df32 rows=28 postings=31586 distinct=10175 index_B=412504
+    kernels_test.go:337: MA66CAPTURE family=text-wide rows=480 postings=264343 distinct=63873 index_B=3708408
+    kernels_test.go:337: MA66CAPTURE family=ladder-wide rows=640 postings=359045 distinct=91308 index_B=4848832
+    kernels_test.go:337: MA66CAPTURE family=group-true rows=517 postings=53195 distinct=36674 index_B=716805
+    kernels_test.go:339: MA66CAPTUREX d8a90011838386cb363c8931c585128a519191517a2018db0889b48caf4950c4
+--- PASS: TestMA66CapturedIndexes (1.39s)
+PASS
+
+--- raw/proof-rank-heap.txt ---
+=== RUN   TestMA66WindowFeatures
+    kernels_test.go:93: MA66SCAN 90ffee9dbd53bdb63813432c1626b2f8075973e19c3a19cb762fae2eaad6e68b
+--- PASS: TestMA66WindowFeatures (0.12s)
+=== RUN   TestMA66PlannerFeatures
+    kernels_test.go:123: MA66FEATURE 6f224b3085e2a36dba95d6a85bebd388be182c28fe6bc8728c5794a1d2761379
+--- PASS: TestMA66PlannerFeatures (0.46s)
+=== RUN   TestMA66Postings
+    kernels_test.go:196: MA66MEM synthetic=[0 1 0] entries=0 unique=0 index_B=1053
+    kernels_test.go:196: MA66MEM synthetic=[7 17 0] entries=119 unique=119 index_B=2881
+    kernels_test.go:196: MA66MEM synthetic=[48 64 2] entries=3072 unique=237 index_B=42564
+    kernels_test.go:196: MA66MEM synthetic=[384 512 1] entries=196608 unique=73968 index_B=2634244
+    kernels_test.go:196: MA66MEM synthetic=[512 700 2] entries=358400 unique=18686 index_B=4842592
+    kernels_test.go:196: MA66MEM synthetic=[384 512 0] entries=196608 unique=196608 index_B=2634244
+    kernels_test.go:196: MA66MEM synthetic=[192 768 3] entries=147456 unique=192 index_B=2050820
+    kernels_test.go:198: MA66POST a4333f4b2f75829e4a63a6a666392295f32b5ba3e747896562a62f1774d8264d
+--- PASS: TestMA66Postings (0.23s)
+=== RUN   TestMA66Ranking
+    kernels_test.go:260: MA66RANK 59e94116341660bb8698cef2e384cf30ba98d3e826ce24aa00b95e672af830ad
+--- PASS: TestMA66Ranking (0.02s)
+=== RUN   TestMA66CapturedIndexes
+    kernels_test.go:337: MA66CAPTURE family=df32 rows=28 postings=31586 distinct=10175 index_B=412504
+    kernels_test.go:337: MA66CAPTURE family=text-wide rows=480 postings=264343 distinct=63873 index_B=3708408
+    kernels_test.go:337: MA66CAPTURE family=ladder-wide rows=640 postings=359045 distinct=91308 index_B=4848832
+    kernels_test.go:337: MA66CAPTURE family=group-true rows=517 postings=53195 distinct=36674 index_B=716805
+    kernels_test.go:339: MA66CAPTUREX d8a90011838386cb363c8931c585128a519191517a2018db0889b48caf4950c4
+--- PASS: TestMA66CapturedIndexes (0.36s)
+PASS
+
+--- raw/proof-rankcapture-feature-rank.txt ---
+=== RUN   TestMA66WindowFeatures
+    kernels_test.go:93: MA66SCAN 90ffee9dbd53bdb63813432c1626b2f8075973e19c3a19cb762fae2eaad6e68b
+--- PASS: TestMA66WindowFeatures (0.22s)
+=== RUN   TestMA66PlannerFeatures
+    kernels_test.go:123: MA66FEATURE 6f224b3085e2a36dba95d6a85bebd388be182c28fe6bc8728c5794a1d2761379
+--- PASS: TestMA66PlannerFeatures (0.36s)
+=== RUN   TestMA66Postings
+    kernels_test.go:196: MA66MEM synthetic=[0 1 0] entries=0 unique=0 index_B=1053
+    kernels_test.go:196: MA66MEM synthetic=[7 17 0] entries=119 unique=119 index_B=2881
+    kernels_test.go:196: MA66MEM synthetic=[48 64 2] entries=3072 unique=237 index_B=42564
+    kernels_test.go:196: MA66MEM synthetic=[384 512 1] entries=196608 unique=73968 index_B=2634244
+    kernels_test.go:196: MA66MEM synthetic=[512 700 2] entries=358400 unique=18686 index_B=4842592
+    kernels_test.go:196: MA66MEM synthetic=[384 512 0] entries=196608 unique=196608 index_B=2634244
+    kernels_test.go:196: MA66MEM synthetic=[192 768 3] entries=147456 unique=192 index_B=2050820
+    kernels_test.go:198: MA66POST a4333f4b2f75829e4a63a6a666392295f32b5ba3e747896562a62f1774d8264d
+--- PASS: TestMA66Postings (0.36s)
+=== RUN   TestMA66Ranking
+    kernels_test.go:260: MA66RANK 59e94116341660bb8698cef2e384cf30ba98d3e826ce24aa00b95e672af830ad
+--- PASS: TestMA66Ranking (0.02s)
+=== RUN   TestMA66CapturedIndexes
+    kernels_test.go:337: MA66CAPTURE family=df32 rows=28 postings=31586 distinct=10175 index_B=412504
+    kernels_test.go:337: MA66CAPTURE family=text-wide rows=480 postings=264343 distinct=63873 index_B=3708408
+    kernels_test.go:337: MA66CAPTURE family=ladder-wide rows=640 postings=359045 distinct=91308 index_B=4848832
+    kernels_test.go:337: MA66CAPTURE family=group-true rows=517 postings=53195 distinct=36674 index_B=716805
+    kernels_test.go:339: MA66CAPTUREX d8a90011838386cb363c8931c585128a519191517a2018db0889b48caf4950c4
+--- PASS: TestMA66CapturedIndexes (0.98s)
+PASS
+
+--- raw/proof-rankcapture-stock.txt ---
+=== RUN   TestMA66WindowFeatures
+    kernels_test.go:93: MA66SCAN 90ffee9dbd53bdb63813432c1626b2f8075973e19c3a19cb762fae2eaad6e68b
+--- PASS: TestMA66WindowFeatures (0.21s)
+=== RUN   TestMA66PlannerFeatures
+    kernels_test.go:123: MA66FEATURE 6f224b3085e2a36dba95d6a85bebd388be182c28fe6bc8728c5794a1d2761379
+--- PASS: TestMA66PlannerFeatures (0.37s)
+=== RUN   TestMA66Postings
+    kernels_test.go:196: MA66MEM synthetic=[0 1 0] entries=0 unique=0 index_B=1053
+    kernels_test.go:196: MA66MEM synthetic=[7 17 0] entries=119 unique=119 index_B=2881
+    kernels_test.go:196: MA66MEM synthetic=[48 64 2] entries=3072 unique=237 index_B=42564
+    kernels_test.go:196: MA66MEM synthetic=[384 512 1] entries=196608 unique=73968 index_B=2634244
+    kernels_test.go:196: MA66MEM synthetic=[512 700 2] entries=358400 unique=18686 index_B=4842592
+    kernels_test.go:196: MA66MEM synthetic=[384 512 0] entries=196608 unique=196608 index_B=2634244
+    kernels_test.go:196: MA66MEM synthetic=[192 768 3] entries=147456 unique=192 index_B=2050820
+    kernels_test.go:198: MA66POST a4333f4b2f75829e4a63a6a666392295f32b5ba3e747896562a62f1774d8264d
+--- PASS: TestMA66Postings (0.42s)
+=== RUN   TestMA66Ranking
+    kernels_test.go:260: MA66RANK 59e94116341660bb8698cef2e384cf30ba98d3e826ce24aa00b95e672af830ad
+--- PASS: TestMA66Ranking (0.04s)
+=== RUN   TestMA66CapturedIndexes
+    kernels_test.go:337: MA66CAPTURE family=df32 rows=28 postings=31586 distinct=10175 index_B=412504
+    kernels_test.go:337: MA66CAPTURE family=text-wide rows=480 postings=264343 distinct=63873 index_B=3708408
+    kernels_test.go:337: MA66CAPTURE family=ladder-wide rows=640 postings=359045 distinct=91308 index_B=4848832
+    kernels_test.go:337: MA66CAPTURE family=group-true rows=517 postings=53195 distinct=36674 index_B=716805
+    kernels_test.go:339: MA66CAPTUREX d8a90011838386cb363c8931c585128a519191517a2018db0889b48caf4950c4
+--- PASS: TestMA66CapturedIndexes (0.69s)
+PASS
+
+--- raw/proof-rolling.txt ---
+=== RUN   TestMA66WindowFeatures
+    kernels_test.go:93: MA66SCAN 90ffee9dbd53bdb63813432c1626b2f8075973e19c3a19cb762fae2eaad6e68b
+--- PASS: TestMA66WindowFeatures (0.10s)
+=== RUN   TestMA66PlannerFeatures
+    kernels_test.go:123: MA66FEATURE 6f224b3085e2a36dba95d6a85bebd388be182c28fe6bc8728c5794a1d2761379
+--- PASS: TestMA66PlannerFeatures (0.22s)
+=== RUN   TestMA66Postings
+    kernels_test.go:196: MA66MEM synthetic=[0 1 0] entries=0 unique=0 index_B=1053
+    kernels_test.go:196: MA66MEM synthetic=[7 17 0] entries=119 unique=119 index_B=2881
+    kernels_test.go:196: MA66MEM synthetic=[48 64 2] entries=3072 unique=237 index_B=42564
+    kernels_test.go:196: MA66MEM synthetic=[384 512 1] entries=196608 unique=73968 index_B=2634244
+    kernels_test.go:196: MA66MEM synthetic=[512 700 2] entries=358400 unique=18686 index_B=4842592
+    kernels_test.go:196: MA66MEM synthetic=[384 512 0] entries=196608 unique=196608 index_B=2634244
+    kernels_test.go:196: MA66MEM synthetic=[192 768 3] entries=147456 unique=192 index_B=2050820
+    kernels_test.go:198: MA66POST a4333f4b2f75829e4a63a6a666392295f32b5ba3e747896562a62f1774d8264d
+--- PASS: TestMA66Postings (0.24s)
+=== RUN   TestMA66Ranking
+    kernels_test.go:260: MA66RANK 59e94116341660bb8698cef2e384cf30ba98d3e826ce24aa00b95e672af830ad
+--- PASS: TestMA66Ranking (0.02s)
+=== RUN   TestMA66CapturedIndexes
+    kernels_test.go:337: MA66CAPTURE family=df32 rows=28 postings=31586 distinct=10175 index_B=412504
+    kernels_test.go:337: MA66CAPTURE family=text-wide rows=480 postings=264343 distinct=63873 index_B=3708408
+    kernels_test.go:337: MA66CAPTURE family=ladder-wide rows=640 postings=359045 distinct=91308 index_B=4848832
+    kernels_test.go:337: MA66CAPTURE family=group-true rows=517 postings=53195 distinct=36674 index_B=716805
+    kernels_test.go:339: MA66CAPTUREX d8a90011838386cb363c8931c585128a519191517a2018db0889b48caf4950c4
+--- PASS: TestMA66CapturedIndexes (0.40s)
+PASS
+
+--- raw/proof-scatter-bounded.txt ---
+=== RUN   TestMA66WindowFeatures
+    kernels_test.go:93: MA66SCAN 90ffee9dbd53bdb63813432c1626b2f8075973e19c3a19cb762fae2eaad6e68b
+--- PASS: TestMA66WindowFeatures (0.10s)
+=== RUN   TestMA66PlannerFeatures
+    kernels_test.go:123: MA66FEATURE 6f224b3085e2a36dba95d6a85bebd388be182c28fe6bc8728c5794a1d2761379
+--- PASS: TestMA66PlannerFeatures (0.20s)
+=== RUN   TestMA66Postings
+    kernels_test.go:196: MA66MEM synthetic=[0 1 0] entries=0 unique=0 index_B=1053
+    kernels_test.go:196: MA66MEM synthetic=[7 17 0] entries=119 unique=119 index_B=2881
+    kernels_test.go:196: MA66MEM synthetic=[48 64 2] entries=3072 unique=237 index_B=42564
+    kernels_test.go:196: MA66MEM synthetic=[384 512 1] entries=196608 unique=73968 index_B=2634244
+    kernels_test.go:196: MA66MEM synthetic=[512 700 2] entries=358400 unique=18686 index_B=4842592
+    kernels_test.go:196: MA66MEM synthetic=[384 512 0] entries=196608 unique=196608 index_B=2634244
+    kernels_test.go:196: MA66MEM synthetic=[192 768 3] entries=147456 unique=192 index_B=2050820
+    kernels_test.go:198: MA66POST a4333f4b2f75829e4a63a6a666392295f32b5ba3e747896562a62f1774d8264d
+--- PASS: TestMA66Postings (0.24s)
+=== RUN   TestMA66Ranking
+    kernels_test.go:260: MA66RANK 59e94116341660bb8698cef2e384cf30ba98d3e826ce24aa00b95e672af830ad
+--- PASS: TestMA66Ranking (0.02s)
+=== RUN   TestMA66CapturedIndexes
+    kernels_test.go:337: MA66CAPTURE family=df32 rows=28 postings=31586 distinct=10175 index_B=412504
+    kernels_test.go:337: MA66CAPTURE family=text-wide rows=480 postings=264343 distinct=63873 index_B=3708408
+    kernels_test.go:337: MA66CAPTURE family=ladder-wide rows=640 postings=359045 distinct=91308 index_B=4848832
+    kernels_test.go:337: MA66CAPTURE family=group-true rows=517 postings=53195 distinct=36674 index_B=716805
+    kernels_test.go:339: MA66CAPTUREX d8a90011838386cb363c8931c585128a519191517a2018db0889b48caf4950c4
+--- PASS: TestMA66CapturedIndexes (1.63s)
+PASS
+
+--- raw/proof-scatter-groups-bounded.txt ---
+=== RUN   TestMA66WindowFeatures
+    kernels_test.go:93: MA66SCAN 90ffee9dbd53bdb63813432c1626b2f8075973e19c3a19cb762fae2eaad6e68b
+--- PASS: TestMA66WindowFeatures (0.20s)
+=== RUN   TestMA66PlannerFeatures
+    kernels_test.go:123: MA66FEATURE 6f224b3085e2a36dba95d6a85bebd388be182c28fe6bc8728c5794a1d2761379
+--- PASS: TestMA66PlannerFeatures (0.28s)
+=== RUN   TestMA66Postings
+    kernels_test.go:196: MA66MEM synthetic=[0 1 0] entries=0 unique=0 index_B=1053
+    kernels_test.go:196: MA66MEM synthetic=[7 17 0] entries=119 unique=119 index_B=2881
+    kernels_test.go:196: MA66MEM synthetic=[48 64 2] entries=3072 unique=237 index_B=17764
+    kernels_test.go:196: MA66MEM synthetic=[384 512 1] entries=196608 unique=73968 index_B=1817928
+    kernels_test.go:196: MA66MEM synthetic=[512 700 2] entries=358400 unique=18686 index_B=1708108
+    kernels_test.go:196: MA66MEM synthetic=[384 512 0] entries=196608 unique=196608 index_B=2634244
+    kernels_test.go:196: MA66MEM synthetic=[192 768 3] entries=147456 unique=192 index_B=612360
+    kernels_test.go:198: MA66POST a4333f4b2f75829e4a63a6a666392295f32b5ba3e747896562a62f1774d8264d
+--- PASS: TestMA66Postings (0.31s)
+=== RUN   TestMA66Ranking
+    kernels_test.go:260: MA66RANK 59e94116341660bb8698cef2e384cf30ba98d3e826ce24aa00b95e672af830ad
+--- PASS: TestMA66Ranking (0.03s)
+=== RUN   TestMA66CapturedIndexes
+    kernels_test.go:337: MA66CAPTURE family=df32 rows=28 postings=31586 distinct=10175 index_B=265536
+    kernels_test.go:337: MA66CAPTURE family=text-wide rows=480 postings=264343 distinct=63873 index_B=1901392
+    kernels_test.go:337: MA66CAPTURE family=ladder-wide rows=640 postings=359045 distinct=91308 index_B=2678956
+    kernels_test.go:337: MA66CAPTURE family=group-true rows=517 postings=53195 distinct=36674 index_B=716805
+    kernels_test.go:339: MA66CAPTUREX d8a90011838386cb363c8931c585128a519191517a2018db0889b48caf4950c4
+--- PASS: TestMA66CapturedIndexes (0.43s)
+PASS
+
+--- raw/proof-scatter-groups.txt ---
+=== RUN   TestMA66WindowFeatures
+    kernels_test.go:93: MA66SCAN 90ffee9dbd53bdb63813432c1626b2f8075973e19c3a19cb762fae2eaad6e68b
+--- PASS: TestMA66WindowFeatures (0.13s)
+=== RUN   TestMA66PlannerFeatures
+    kernels_test.go:123: MA66FEATURE 6f224b3085e2a36dba95d6a85bebd388be182c28fe6bc8728c5794a1d2761379
+--- PASS: TestMA66PlannerFeatures (0.27s)
+=== RUN   TestMA66Postings
+    kernels_test.go:196: MA66MEM synthetic=[0 1 0] entries=0 unique=0 index_B=1053
+    kernels_test.go:196: MA66MEM synthetic=[7 17 0] entries=119 unique=119 index_B=2881
+    kernels_test.go:196: MA66MEM synthetic=[48 64 2] entries=3072 unique=237 index_B=17764
+    kernels_test.go:196: MA66MEM synthetic=[384 512 1] entries=196608 unique=73968 index_B=1817928
+    kernels_test.go:196: MA66MEM synthetic=[512 700 2] entries=358400 unique=18686 index_B=1708108
+    kernels_test.go:196: MA66MEM synthetic=[384 512 0] entries=196608 unique=196608 index_B=2634244
+    kernels_test.go:196: MA66MEM synthetic=[192 768 3] entries=147456 unique=192 index_B=612360
+    kernels_test.go:198: MA66POST a4333f4b2f75829e4a63a6a666392295f32b5ba3e747896562a62f1774d8264d
+--- PASS: TestMA66Postings (0.26s)
+=== RUN   TestMA66Ranking
+    kernels_test.go:260: MA66RANK 59e94116341660bb8698cef2e384cf30ba98d3e826ce24aa00b95e672af830ad
+--- PASS: TestMA66Ranking (0.03s)
+=== RUN   TestMA66CapturedIndexes
+    kernels_test.go:337: MA66CAPTURE family=df32 rows=28 postings=31586 distinct=10175 index_B=265536
+    kernels_test.go:337: MA66CAPTURE family=text-wide rows=480 postings=264343 distinct=63873 index_B=1901392
+    kernels_test.go:337: MA66CAPTURE family=ladder-wide rows=640 postings=359045 distinct=91308 index_B=2678956
+    kernels_test.go:337: MA66CAPTURE family=group-true rows=517 postings=53195 distinct=36674 index_B=716805
+    kernels_test.go:339: MA66CAPTUREX d8a90011838386cb363c8931c585128a519191517a2018db0889b48caf4950c4
+--- PASS: TestMA66CapturedIndexes (0.38s)
+PASS
+
+--- raw/proof-scatter.txt ---
+=== RUN   TestMA66WindowFeatures
+    kernels_test.go:93: MA66SCAN 90ffee9dbd53bdb63813432c1626b2f8075973e19c3a19cb762fae2eaad6e68b
+--- PASS: TestMA66WindowFeatures (0.14s)
+=== RUN   TestMA66PlannerFeatures
+    kernels_test.go:123: MA66FEATURE 6f224b3085e2a36dba95d6a85bebd388be182c28fe6bc8728c5794a1d2761379
+--- PASS: TestMA66PlannerFeatures (0.23s)
+=== RUN   TestMA66Postings
+    kernels_test.go:196: MA66MEM synthetic=[0 1 0] entries=0 unique=0 index_B=1053
+    kernels_test.go:196: MA66MEM synthetic=[7 17 0] entries=119 unique=119 index_B=2881
+    kernels_test.go:196: MA66MEM synthetic=[48 64 2] entries=3072 unique=237 index_B=42564
+    kernels_test.go:196: MA66MEM synthetic=[384 512 1] entries=196608 unique=73968 index_B=2634244
+    kernels_test.go:196: MA66MEM synthetic=[512 700 2] entries=358400 unique=18686 index_B=4842592
+    kernels_test.go:196: MA66MEM synthetic=[384 512 0] entries=196608 unique=196608 index_B=2634244
+    kernels_test.go:196: MA66MEM synthetic=[192 768 3] entries=147456 unique=192 index_B=2050820
+    kernels_test.go:198: MA66POST a4333f4b2f75829e4a63a6a666392295f32b5ba3e747896562a62f1774d8264d
+--- PASS: TestMA66Postings (0.21s)
+=== RUN   TestMA66Ranking
+    kernels_test.go:260: MA66RANK 59e94116341660bb8698cef2e384cf30ba98d3e826ce24aa00b95e672af830ad
+--- PASS: TestMA66Ranking (0.02s)
+=== RUN   TestMA66CapturedIndexes
+    kernels_test.go:337: MA66CAPTURE family=df32 rows=28 postings=31586 distinct=10175 index_B=412504
+    kernels_test.go:337: MA66CAPTURE family=text-wide rows=480 postings=264343 distinct=63873 index_B=3708408
+    kernels_test.go:337: MA66CAPTURE family=ladder-wide rows=640 postings=359045 distinct=91308 index_B=4848832
+    kernels_test.go:337: MA66CAPTURE family=group-true rows=517 postings=53195 distinct=36674 index_B=716805
+    kernels_test.go:339: MA66CAPTUREX d8a90011838386cb363c8931c585128a519191517a2018db0889b48caf4950c4
+--- PASS: TestMA66CapturedIndexes (0.89s)
+PASS
+
+--- raw/proof-stock.txt ---
+=== RUN   TestMA66WindowFeatures
+    kernels_test.go:93: MA66SCAN 90ffee9dbd53bdb63813432c1626b2f8075973e19c3a19cb762fae2eaad6e68b
+--- PASS: TestMA66WindowFeatures (0.17s)
+=== RUN   TestMA66PlannerFeatures
+    kernels_test.go:123: MA66FEATURE 6f224b3085e2a36dba95d6a85bebd388be182c28fe6bc8728c5794a1d2761379
+--- PASS: TestMA66PlannerFeatures (0.37s)
+=== RUN   TestMA66Postings
+    kernels_test.go:196: MA66MEM synthetic=[0 1 0] entries=0 unique=0 index_B=1053
+    kernels_test.go:196: MA66MEM synthetic=[7 17 0] entries=119 unique=119 index_B=2881
+    kernels_test.go:196: MA66MEM synthetic=[48 64 2] entries=3072 unique=237 index_B=42564
+    kernels_test.go:196: MA66MEM synthetic=[384 512 1] entries=196608 unique=73968 index_B=2634244
+    kernels_test.go:196: MA66MEM synthetic=[512 700 2] entries=358400 unique=18686 index_B=4842592
+    kernels_test.go:196: MA66MEM synthetic=[384 512 0] entries=196608 unique=196608 index_B=2634244
+    kernels_test.go:196: MA66MEM synthetic=[192 768 3] entries=147456 unique=192 index_B=2050820
+    kernels_test.go:198: MA66POST a4333f4b2f75829e4a63a6a666392295f32b5ba3e747896562a62f1774d8264d
+--- PASS: TestMA66Postings (0.24s)
+=== RUN   TestMA66Ranking
+    kernels_test.go:260: MA66RANK 59e94116341660bb8698cef2e384cf30ba98d3e826ce24aa00b95e672af830ad
+--- PASS: TestMA66Ranking (0.03s)
+=== RUN   TestMA66CapturedIndexes
+    kernels_test.go:337: MA66CAPTURE family=df32 rows=28 postings=31586 distinct=10175 index_B=412504
+    kernels_test.go:337: MA66CAPTURE family=text-wide rows=480 postings=264343 distinct=63873 index_B=3708408
+    kernels_test.go:337: MA66CAPTURE family=ladder-wide rows=640 postings=359045 distinct=91308 index_B=4848832
+    kernels_test.go:337: MA66CAPTURE family=group-true rows=517 postings=53195 distinct=36674 index_B=716805
+    kernels_test.go:339: MA66CAPTUREX d8a90011838386cb363c8931c585128a519191517a2018db0889b48caf4950c4
+--- PASS: TestMA66CapturedIndexes (1.31s)
+PASS
+
+--- raw/follow-proof-coverage-share.txt ---
+=== RUN   TestMA66WindowFeatures
+    kernels_test.go:93: MA66SCAN 90ffee9dbd53bdb63813432c1626b2f8075973e19c3a19cb762fae2eaad6e68b
+--- PASS: TestMA66WindowFeatures (0.13s)
+=== RUN   TestMA66PlannerFeatures
+    kernels_test.go:123: MA66FEATURE 6f224b3085e2a36dba95d6a85bebd388be182c28fe6bc8728c5794a1d2761379
+--- PASS: TestMA66PlannerFeatures (0.22s)
+=== RUN   TestMA66Ranking
+    kernels_test.go:260: MA66RANK 59e94116341660bb8698cef2e384cf30ba98d3e826ce24aa00b95e672af830ad
+--- PASS: TestMA66Ranking (0.14s)
+=== RUN   TestMA66ExactShare
+--- PASS: TestMA66ExactShare (0.01s)
+=== RUN   TestMA66UniformCoverage
+--- PASS: TestMA66UniformCoverage (0.01s)
+PASS
+
+--- raw/follow-proof-inline-copy-roll.txt ---
+=== RUN   TestMA66WindowFeatures
+    kernels_test.go:93: MA66SCAN 90ffee9dbd53bdb63813432c1626b2f8075973e19c3a19cb762fae2eaad6e68b
+--- PASS: TestMA66WindowFeatures (0.10s)
+=== RUN   TestMA66PlannerFeatures
+    kernels_test.go:123: MA66FEATURE 6f224b3085e2a36dba95d6a85bebd388be182c28fe6bc8728c5794a1d2761379
+--- PASS: TestMA66PlannerFeatures (0.22s)
+=== RUN   TestMA66Ranking
+    kernels_test.go:260: MA66RANK 59e94116341660bb8698cef2e384cf30ba98d3e826ce24aa00b95e672af830ad
+--- PASS: TestMA66Ranking (0.03s)
+=== RUN   TestMA66ExactShare
+--- PASS: TestMA66ExactShare (0.00s)
+=== RUN   TestMA66UniformCoverage
+--- PASS: TestMA66UniformCoverage (0.01s)
+PASS
+
+--- raw/follow-proof-rank-core.txt ---
+=== RUN   TestMA66WindowFeatures
+    kernels_test.go:93: MA66SCAN 90ffee9dbd53bdb63813432c1626b2f8075973e19c3a19cb762fae2eaad6e68b
+--- PASS: TestMA66WindowFeatures (0.13s)
+=== RUN   TestMA66PlannerFeatures
+    kernels_test.go:123: MA66FEATURE 6f224b3085e2a36dba95d6a85bebd388be182c28fe6bc8728c5794a1d2761379
+--- PASS: TestMA66PlannerFeatures (0.24s)
+=== RUN   TestMA66Ranking
+    kernels_test.go:260: MA66RANK 59e94116341660bb8698cef2e384cf30ba98d3e826ce24aa00b95e672af830ad
+--- PASS: TestMA66Ranking (0.03s)
+=== RUN   TestMA66ExactShare
+--- PASS: TestMA66ExactShare (0.00s)
+=== RUN   TestMA66UniformCoverage
+--- PASS: TestMA66UniformCoverage (0.00s)
+PASS
+
+--- raw/follow-proof-share-fast.txt ---
+=== RUN   TestMA66WindowFeatures
+    kernels_test.go:93: MA66SCAN 90ffee9dbd53bdb63813432c1626b2f8075973e19c3a19cb762fae2eaad6e68b
+--- PASS: TestMA66WindowFeatures (0.12s)
+=== RUN   TestMA66PlannerFeatures
+    kernels_test.go:123: MA66FEATURE 6f224b3085e2a36dba95d6a85bebd388be182c28fe6bc8728c5794a1d2761379
+--- PASS: TestMA66PlannerFeatures (0.21s)
+=== RUN   TestMA66Ranking
+    kernels_test.go:260: MA66RANK 59e94116341660bb8698cef2e384cf30ba98d3e826ce24aa00b95e672af830ad
+--- PASS: TestMA66Ranking (0.02s)
+=== RUN   TestMA66ExactShare
+--- PASS: TestMA66ExactShare (0.00s)
+=== RUN   TestMA66UniformCoverage
+--- PASS: TestMA66UniformCoverage (0.00s)
+PASS
+
+--- raw/follow-proof-stock.txt ---
+=== RUN   TestMA66WindowFeatures
+    kernels_test.go:93: MA66SCAN 90ffee9dbd53bdb63813432c1626b2f8075973e19c3a19cb762fae2eaad6e68b
+--- PASS: TestMA66WindowFeatures (0.20s)
+=== RUN   TestMA66PlannerFeatures
+    kernels_test.go:123: MA66FEATURE 6f224b3085e2a36dba95d6a85bebd388be182c28fe6bc8728c5794a1d2761379
+--- PASS: TestMA66PlannerFeatures (0.22s)
+=== RUN   TestMA66Ranking
+    kernels_test.go:260: MA66RANK 59e94116341660bb8698cef2e384cf30ba98d3e826ce24aa00b95e672af830ad
+--- PASS: TestMA66Ranking (0.02s)
+=== RUN   TestMA66ExactShare
+--- PASS: TestMA66ExactShare (0.00s)
+=== RUN   TestMA66UniformCoverage
+--- PASS: TestMA66UniformCoverage (0.00s)
+PASS
+
+--- raw/fallback-proof-region-core.txt ---
+=== RUN   TestMA66DisorderedLargeBucket
+--- PASS: TestMA66DisorderedLargeBucket (0.00s)
+PASS
+ok  	command-line-arguments	0.006s
+
+--- raw/fallback-proof-scatter-bounded.txt ---
+=== RUN   TestMA66DisorderedLargeBucket
+--- PASS: TestMA66DisorderedLargeBucket (0.00s)
+PASS
+ok  	command-line-arguments	0.010s
+
+--- raw/fallback-proof-scatter-groups-bounded.txt ---
+=== RUN   TestMA66DisorderedLargeBucket
+--- PASS: TestMA66DisorderedLargeBucket (0.00s)
+PASS
+ok  	command-line-arguments	0.003s
+
+--- raw/fallback-proof-stock.txt ---
+=== RUN   TestMA66DisorderedLargeBucket
+--- PASS: TestMA66DisorderedLargeBucket (0.00s)
+PASS
+ok  	command-line-arguments	0.014s

@@ -35,7 +35,7 @@ if m in kinds:
    p=[(rs[k,"stock",i],rs[k,v,i]) for i in range(1,6)]
    val=lambda j,k:med(r[j][k] for r in p)
    K=p[0][0]
-   assert all(a.get("queries/op")==b.get("queries/op") and a.get("postings/op")==b.get("postings/op") for a,b in p)
+   assert all(a.get("queries/op")==b.get("queries/op") and a.get("postings/op")==b.get("postings/op") and a.get("targets/op")==b.get("targets/op") for a,b in p)
    o.writerow((m,k,v,len(p),val(0,"ns/op"),val(1,"ns/op"),*rt([b["ns/op"]/a["ns/op"] for a,b in p]),val(0,"B/op"),val(1,"B/op"),val(0,"allocs/op"),val(1,"allocs/op"),val(0,"resident_B") if "resident_B" in K else "",val(1,"resident_B") if "resident_B" in K else "",K.get("queries/op","")))
 elif m=="native":
  def row(file,tag):
@@ -47,7 +47,7 @@ elif m=="native":
   return out
  prefix=os.getenv("MA66_NATIVE_PREFIX","native")
  n=int(sys.argv[2]);variants=sys.argv[3].split(",");families=sys.argv[4:]
- o.writerow(("family","variant","phase","pairs","stock_index_B","variant_index_B","stock_index_alloc_B","variant_index_alloc_B","index_time_ratio","index_min","index_max","rank_time_ratio","rank_min","rank_max","whole_time_ratio","whole_min","whole_max","stock_alloc_B","variant_alloc_B","features","changes","verified","plan"))
+ o.writerow(("family","variant","phase","pairs","stock_index_B","variant_index_B","stock_index_alloc_B","variant_index_alloc_B","index_time_ratio","index_min","index_max","extract_ratio","extract_min","extract_max","rank_time_ratio","rank_min","rank_max","whole_time_ratio","whole_min","whole_max","stock_alloc_B","variant_alloc_B","features","changes","verified","plan"))
  for fam in families:
   for v in variants:
    states={"cold":[],"warm":[]}
@@ -65,5 +65,5 @@ elif m=="native":
     val=lambda j,k:med(int(z[j][k]) for z in p)
     ratios=lambda k:rt([int(b[k])/int(a[k]) for a,b in p])
     a=p[0][0]
-    o.writerow((fam,v,ph,len(p),val(0,"index_B"),val(1,"index_B"),val(0,"index_alloc_B"),val(1,"index_alloc_B"),*ratios("index_ns"),*ratios("rank_ns"),*ratios("whole_ns"),val(0,"alloc_B"),val(1,"alloc_B"),a["features"],a["changes"],a["verified"],a["plan"]))
+    o.writerow((fam,v,ph,len(p),val(0,"index_B"),val(1,"index_B"),val(0,"index_alloc_B"),val(1,"index_alloc_B"),*ratios("index_ns"),*ratios("extract_ns"),*ratios("rank_ns"),*ratios("whole_ns"),val(0,"alloc_B"),val(1,"alloc_B"),a["features"],a["changes"],a["verified"],a["plan"]))
 else:raise ValueError(m)

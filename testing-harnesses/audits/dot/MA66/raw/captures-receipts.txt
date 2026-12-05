@@ -1,0 +1,580 @@
+
+--- raw/bench-captured-groups-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Captured/build/df32         	     100	   1799630 ns/op	     31586 postings/op	    281920 resident_B	  835792 B/op	       7 allocs/op
+BenchmarkMA66Captured/lookup/df32        	   34108	      4048 ns/op	       416.0 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/text-wide    	       8	  15968920 ns/op	    264343 postings/op	   2360144 resident_B	 7135440 B/op	       7 allocs/op
+BenchmarkMA66Captured/lookup/text-wide   	    8481	     35488 ns/op	      2886 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/ladder-wide  	       4	  28030120 ns/op	    359045 postings/op	   3072172 resident_B	 9355472 B/op	       7 allocs/op
+BenchmarkMA66Captured/lookup/ladder-wide 	    6739	     38468 ns/op	      3430 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/group-true   	     108	   1196212 ns/op	     53195 postings/op	    716805 resident_B	 1630416 B/op	       6 allocs/op
+BenchmarkMA66Captured/lookup/group-true  	   29240	      4973 ns/op	       676.0 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-captured-groups-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Captured/build/df32         	     100	   2095170 ns/op	     31586 postings/op	    281920 resident_B	  835792 B/op	       7 allocs/op
+BenchmarkMA66Captured/lookup/df32        	   35683	      3855 ns/op	       416.0 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/text-wide    	       8	  28788598 ns/op	    264343 postings/op	   2360144 resident_B	 7135440 B/op	       7 allocs/op
+BenchmarkMA66Captured/lookup/text-wide   	    4958	     35643 ns/op	      2886 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/ladder-wide  	       5	  26487356 ns/op	    359045 postings/op	   3072172 resident_B	 9355472 B/op	       7 allocs/op
+BenchmarkMA66Captured/lookup/ladder-wide 	    6962	     39451 ns/op	      3430 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/group-true   	      43	   2915174 ns/op	     53195 postings/op	    716805 resident_B	 1630416 B/op	       6 allocs/op
+BenchmarkMA66Captured/lookup/group-true  	   14733	      9093 ns/op	       676.0 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-captured-groups-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Captured/build/df32         	     100	   2140637 ns/op	     31586 postings/op	    281920 resident_B	  835792 B/op	       7 allocs/op
+BenchmarkMA66Captured/lookup/df32        	   25316	      4438 ns/op	       416.0 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/text-wide    	       8	  14714336 ns/op	    264343 postings/op	   2360144 resident_B	 7135440 B/op	       7 allocs/op
+BenchmarkMA66Captured/lookup/text-wide   	    7988	     19878 ns/op	      2886 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/ladder-wide  	      12	  10549795 ns/op	    359045 postings/op	   3072172 resident_B	 9355472 B/op	       7 allocs/op
+BenchmarkMA66Captured/lookup/ladder-wide 	    5638	     20143 ns/op	      3430 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/group-true   	      97	   1211820 ns/op	     53195 postings/op	    716805 resident_B	 1630416 B/op	       6 allocs/op
+BenchmarkMA66Captured/lookup/group-true  	   28785	      4747 ns/op	       676.0 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-captured-groups-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Captured/build/df32         	     144	    907280 ns/op	     31586 postings/op	    281920 resident_B	  835792 B/op	       7 allocs/op
+BenchmarkMA66Captured/lookup/df32        	   60638	      2157 ns/op	       416.0 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/text-wide    	       8	  13910210 ns/op	    264343 postings/op	   2360144 resident_B	 7135440 B/op	       7 allocs/op
+BenchmarkMA66Captured/lookup/text-wide   	    6855	     22242 ns/op	      2886 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/ladder-wide  	       8	  15495596 ns/op	    359045 postings/op	   3072172 resident_B	 9355472 B/op	       7 allocs/op
+BenchmarkMA66Captured/lookup/ladder-wide 	    5737	     23823 ns/op	      3430 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/group-true   	      79	   1597713 ns/op	     53195 postings/op	    716805 resident_B	 1630416 B/op	       6 allocs/op
+BenchmarkMA66Captured/lookup/group-true  	   27488	      4705 ns/op	       676.0 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-captured-groups-5.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Captured/build/df32         	     130	    979030 ns/op	     31586 postings/op	    281920 resident_B	  835792 B/op	       7 allocs/op
+BenchmarkMA66Captured/lookup/df32        	   38200	      3550 ns/op	       416.0 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/text-wide    	       8	  14542810 ns/op	    264343 postings/op	   2360144 resident_B	 7135440 B/op	       7 allocs/op
+BenchmarkMA66Captured/lookup/text-wide   	    5376	     32750 ns/op	      2886 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/ladder-wide  	      10	  11034185 ns/op	    359045 postings/op	   3072172 resident_B	 9355472 B/op	       7 allocs/op
+BenchmarkMA66Captured/lookup/ladder-wide 	    6597	     38913 ns/op	      3430 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/group-true   	     100	   2307567 ns/op	     53195 postings/op	    716805 resident_B	 1630416 B/op	       6 allocs/op
+BenchmarkMA66Captured/lookup/group-true  	   17156	      9352 ns/op	       676.0 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-captured-groups-dir-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Captured/build/df32         	     154	    836093 ns/op	     31586 postings/op	    265536 resident_B	  854224 B/op	       8 allocs/op
+BenchmarkMA66Captured/lookup/df32        	   65956	      2015 ns/op	       416.0 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/text-wide    	      19	   6525318 ns/op	    264343 postings/op	   1901392 resident_B	 7209168 B/op	       8 allocs/op
+BenchmarkMA66Captured/lookup/text-wide   	    7522	     16824 ns/op	      2886 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/ladder-wide  	      12	   9928342 ns/op	    359045 postings/op	   2678956 resident_B	 9494736 B/op	       8 allocs/op
+BenchmarkMA66Captured/lookup/ladder-wide 	    6244	     20626 ns/op	      3430 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/group-true   	      94	   1265736 ns/op	     53195 postings/op	    716805 resident_B	 1630416 B/op	       6 allocs/op
+BenchmarkMA66Captured/lookup/group-true  	   28398	      4631 ns/op	       676.0 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-captured-groups-dir-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Captured/build/df32         	      68	   1992391 ns/op	     31586 postings/op	    265536 resident_B	  854224 B/op	       8 allocs/op
+BenchmarkMA66Captured/lookup/df32        	   29462	      4178 ns/op	       416.0 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/text-wide    	       5	  24448304 ns/op	    264343 postings/op	   1901392 resident_B	 7209168 B/op	       8 allocs/op
+BenchmarkMA66Captured/lookup/text-wide   	    3542	     37065 ns/op	      2886 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/ladder-wide  	       5	  24921345 ns/op	    359045 postings/op	   2678956 resident_B	 9494736 B/op	       8 allocs/op
+BenchmarkMA66Captured/lookup/ladder-wide 	    6283	     47351 ns/op	      3430 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/group-true   	      55	   2879203 ns/op	     53195 postings/op	    716805 resident_B	 1630416 B/op	       6 allocs/op
+BenchmarkMA66Captured/lookup/group-true  	   10000	     13290 ns/op	       676.0 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-captured-groups-dir-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Captured/build/df32         	     100	   2148294 ns/op	     31586 postings/op	    265536 resident_B	  854224 B/op	       8 allocs/op
+BenchmarkMA66Captured/lookup/df32        	   30084	      4267 ns/op	       416.0 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/text-wide    	       8	  18160274 ns/op	    264343 postings/op	   1901392 resident_B	 7209168 B/op	       8 allocs/op
+BenchmarkMA66Captured/lookup/text-wide   	    2236	     51425 ns/op	      2886 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/ladder-wide  	       5	  24259130 ns/op	    359045 postings/op	   2678956 resident_B	 9494736 B/op	       8 allocs/op
+BenchmarkMA66Captured/lookup/ladder-wide 	    2882	     44472 ns/op	      3430 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/group-true   	      81	   3012615 ns/op	     53195 postings/op	    716805 resident_B	 1630416 B/op	       6 allocs/op
+BenchmarkMA66Captured/lookup/group-true  	   13998	      9595 ns/op	       676.0 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-captured-groups-dir-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Captured/build/df32         	     100	   1841151 ns/op	     31586 postings/op	    265536 resident_B	  854224 B/op	       8 allocs/op
+BenchmarkMA66Captured/lookup/df32        	   36267	      3994 ns/op	       416.0 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/text-wide    	      10	  11249802 ns/op	    264343 postings/op	   1901392 resident_B	 7209168 B/op	       8 allocs/op
+BenchmarkMA66Captured/lookup/text-wide   	    7338	     20773 ns/op	      2886 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/ladder-wide  	       8	  16043067 ns/op	    359045 postings/op	   2678956 resident_B	 9494736 B/op	       8 allocs/op
+BenchmarkMA66Captured/lookup/ladder-wide 	    3553	     33075 ns/op	      3430 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/group-true   	      98	   1350926 ns/op	     53195 postings/op	    716805 resident_B	 1630416 B/op	       6 allocs/op
+BenchmarkMA66Captured/lookup/group-true  	   21820	      5428 ns/op	       676.0 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-captured-groups-dir-5.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Captured/build/df32         	      57	   2154006 ns/op	     31586 postings/op	    265536 resident_B	  854224 B/op	       8 allocs/op
+BenchmarkMA66Captured/lookup/df32        	   27634	      6018 ns/op	       416.0 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/text-wide    	       8	  16141459 ns/op	    264343 postings/op	   1901392 resident_B	 7209168 B/op	       8 allocs/op
+BenchmarkMA66Captured/lookup/text-wide   	    3238	     34192 ns/op	      2886 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/ladder-wide  	      10	  11556971 ns/op	    359045 postings/op	   2678956 resident_B	 9494736 B/op	       8 allocs/op
+BenchmarkMA66Captured/lookup/ladder-wide 	    4886	     25574 ns/op	      3430 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/group-true   	      87	   1353356 ns/op	     53195 postings/op	    716805 resident_B	 1630416 B/op	       6 allocs/op
+BenchmarkMA66Captured/lookup/group-true  	   22207	      6848 ns/op	       676.0 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-captured-scatter-groups-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Captured/build/df32         	     246	    521305 ns/op	     31586 postings/op	    265536 resident_B	  600368 B/op	      10 allocs/op
+BenchmarkMA66Captured/lookup/df32        	   65794	      2043 ns/op	       416.0 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/text-wide    	      28	   4439978 ns/op	    264343 postings/op	   1901392 resident_B	 5095728 B/op	      10 allocs/op
+BenchmarkMA66Captured/lookup/text-wide   	    7726	     17639 ns/op	      2886 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/ladder-wide  	      16	   7878262 ns/op	    359045 postings/op	   2678956 resident_B	 6620304 B/op	      28 allocs/op
+BenchmarkMA66Captured/lookup/ladder-wide 	    4778	     24211 ns/op	      3430 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/group-true   	     157	    831112 ns/op	     53195 postings/op	    716805 resident_B	  778448 B/op	       5 allocs/op
+BenchmarkMA66Captured/lookup/group-true  	   22467	      5194 ns/op	       676.0 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-captured-scatter-groups-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Captured/build/df32         	     100	   1255477 ns/op	     31586 postings/op	    265536 resident_B	  600368 B/op	      10 allocs/op
+BenchmarkMA66Captured/lookup/df32        	   29730	      4294 ns/op	       416.0 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/text-wide    	       7	  16317955 ns/op	    264343 postings/op	   1901392 resident_B	 5095728 B/op	      10 allocs/op
+BenchmarkMA66Captured/lookup/text-wide   	    7324	     42918 ns/op	      2886 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/ladder-wide  	       7	  17456779 ns/op	    359045 postings/op	   2678956 resident_B	 6620304 B/op	      28 allocs/op
+BenchmarkMA66Captured/lookup/ladder-wide 	    2850	     49164 ns/op	      3430 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/group-true   	     100	   1872857 ns/op	     53195 postings/op	    716805 resident_B	  778448 B/op	       5 allocs/op
+BenchmarkMA66Captured/lookup/group-true  	   13153	      9959 ns/op	       676.0 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-captured-scatter-groups-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Captured/build/df32         	     100	   1447478 ns/op	     31586 postings/op	    265536 resident_B	  600368 B/op	      10 allocs/op
+BenchmarkMA66Captured/lookup/df32        	   28507	      4673 ns/op	       416.0 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/text-wide    	      19	   6663685 ns/op	    264343 postings/op	   1901392 resident_B	 5095728 B/op	      10 allocs/op
+BenchmarkMA66Captured/lookup/text-wide   	    7822	     22778 ns/op	      2886 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/ladder-wide  	      13	   8935676 ns/op	    359045 postings/op	   2678956 resident_B	 6620304 B/op	      28 allocs/op
+BenchmarkMA66Captured/lookup/ladder-wide 	    6326	     20395 ns/op	      3430 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/group-true   	     159	    818589 ns/op	     53195 postings/op	    716805 resident_B	  778448 B/op	       5 allocs/op
+BenchmarkMA66Captured/lookup/group-true  	   26858	      4896 ns/op	       676.0 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-captured-scatter-groups-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Captured/build/df32         	     100	   1428011 ns/op	     31586 postings/op	    265536 resident_B	  600368 B/op	      10 allocs/op
+BenchmarkMA66Captured/lookup/df32        	   24940	      4563 ns/op	       416.0 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/text-wide    	      12	  10277501 ns/op	    264343 postings/op	   1901392 resident_B	 5095728 B/op	      10 allocs/op
+BenchmarkMA66Captured/lookup/text-wide   	    7658	     41157 ns/op	      2886 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/ladder-wide  	       7	  17728650 ns/op	    359045 postings/op	   2678956 resident_B	 6620304 B/op	      28 allocs/op
+BenchmarkMA66Captured/lookup/ladder-wide 	    2019	     68507 ns/op	      3430 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/group-true   	     100	   1830608 ns/op	     53195 postings/op	    716805 resident_B	  778448 B/op	       5 allocs/op
+BenchmarkMA66Captured/lookup/group-true  	   14444	      9180 ns/op	       676.0 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-captured-scatter-groups-5.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Captured/build/df32         	     100	   2585077 ns/op	     31586 postings/op	    265536 resident_B	  600368 B/op	      10 allocs/op
+BenchmarkMA66Captured/lookup/df32        	   23577	      4971 ns/op	       416.0 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/text-wide    	      24	   4854616 ns/op	    264343 postings/op	   1901392 resident_B	 5095728 B/op	      10 allocs/op
+BenchmarkMA66Captured/lookup/text-wide   	    7572	     17345 ns/op	      2886 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/ladder-wide  	      18	   6999260 ns/op	    359045 postings/op	   2678956 resident_B	 6620304 B/op	      28 allocs/op
+BenchmarkMA66Captured/lookup/ladder-wide 	    6037	     28800 ns/op	      3430 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/group-true   	     158	    811603 ns/op	     53195 postings/op	    716805 resident_B	  778448 B/op	       5 allocs/op
+BenchmarkMA66Captured/lookup/group-true  	   28579	      7356 ns/op	       676.0 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-captured-stock-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Captured/build/df32         	     100	   1407393 ns/op	     31586 postings/op	    412504 resident_B	  966848 B/op	       6 allocs/op
+BenchmarkMA66Captured/lookup/df32        	   21247	      5984 ns/op	       416.0 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/text-wide    	       8	  15946414 ns/op	    264343 postings/op	   3708408 resident_B	 8478912 B/op	       6 allocs/op
+BenchmarkMA66Captured/lookup/text-wide   	    2426	     50556 ns/op	      2886 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/ladder-wide  	       6	  21459123 ns/op	    359045 postings/op	   4848832 resident_B	11124928 B/op	       6 allocs/op
+BenchmarkMA66Captured/lookup/ladder-wide 	    4504	     67666 ns/op	      3430 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/group-true   	      73	   4823724 ns/op	     53195 postings/op	    716805 resident_B	 1630400 B/op	       6 allocs/op
+BenchmarkMA66Captured/lookup/group-true  	   15184	      8955 ns/op	       676.0 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-captured-stock-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Captured/build/df32         	     100	   2109527 ns/op	     31586 postings/op	    412504 resident_B	  966848 B/op	       6 allocs/op
+BenchmarkMA66Captured/lookup/df32        	   16543	      8949 ns/op	       416.0 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/text-wide    	       5	  22709328 ns/op	    264343 postings/op	   3708408 resident_B	 8478912 B/op	       6 allocs/op
+BenchmarkMA66Captured/lookup/text-wide   	    5240	     53046 ns/op	      2886 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/ladder-wide  	       3	  40057078 ns/op	    359045 postings/op	   4848832 resident_B	11124928 B/op	       6 allocs/op
+BenchmarkMA66Captured/lookup/ladder-wide 	    2295	     56429 ns/op	      3430 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/group-true   	      45	   2712690 ns/op	     53195 postings/op	    716805 resident_B	 1630400 B/op	       6 allocs/op
+BenchmarkMA66Captured/lookup/group-true  	   13531	      9333 ns/op	       676.0 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-captured-stock-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Captured/build/df32         	      63	   2047459 ns/op	     31586 postings/op	    412504 resident_B	  966848 B/op	       6 allocs/op
+BenchmarkMA66Captured/lookup/df32        	   13472	      8758 ns/op	       416.0 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/text-wide    	       3	  50446961 ns/op	    264343 postings/op	   3708408 resident_B	 8478912 B/op	       6 allocs/op
+BenchmarkMA66Captured/lookup/text-wide   	    5192	     50165 ns/op	      2886 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/ladder-wide  	       4	  34793940 ns/op	    359045 postings/op	   4848832 resident_B	11124928 B/op	       6 allocs/op
+BenchmarkMA66Captured/lookup/ladder-wide 	    2115	     65821 ns/op	      3430 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/group-true   	     100	   2648710 ns/op	     53195 postings/op	    716805 resident_B	 1630400 B/op	       6 allocs/op
+BenchmarkMA66Captured/lookup/group-true  	   11509	     10370 ns/op	       676.0 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-captured-stock-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Captured/build/df32         	     186	    695127 ns/op	     31586 postings/op	    412504 resident_B	  966848 B/op	       6 allocs/op
+BenchmarkMA66Captured/lookup/df32        	   44274	      2994 ns/op	       416.0 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/text-wide    	      19	   6479043 ns/op	    264343 postings/op	   3708408 resident_B	 8478912 B/op	       6 allocs/op
+BenchmarkMA66Captured/lookup/text-wide   	    5884	     22595 ns/op	      2886 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/ladder-wide  	      12	  10005276 ns/op	    359045 postings/op	   4848832 resident_B	11124928 B/op	       6 allocs/op
+BenchmarkMA66Captured/lookup/ladder-wide 	    4408	     29378 ns/op	      3430 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/group-true   	     100	   2339006 ns/op	     53195 postings/op	    716805 resident_B	 1630400 B/op	       6 allocs/op
+BenchmarkMA66Captured/lookup/group-true  	   30571	      4322 ns/op	       676.0 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-captured-stock-5.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Captured/build/df32         	      88	   1503862 ns/op	     31586 postings/op	    412504 resident_B	  966848 B/op	       6 allocs/op
+BenchmarkMA66Captured/lookup/df32        	   43891	      3225 ns/op	       416.0 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/text-wide    	      20	   6167823 ns/op	    264343 postings/op	   3708408 resident_B	 8478912 B/op	       6 allocs/op
+BenchmarkMA66Captured/lookup/text-wide   	    5691	     23410 ns/op	      2886 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/ladder-wide  	       9	  12622995 ns/op	    359045 postings/op	   4848832 resident_B	11124928 B/op	       6 allocs/op
+BenchmarkMA66Captured/lookup/ladder-wide 	    4249	     30415 ns/op	      3430 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Captured/build/group-true   	      85	   1355732 ns/op	     53195 postings/op	    716805 resident_B	 1630400 B/op	       6 allocs/op
+BenchmarkMA66Captured/lookup/group-true  	   23522	      5303 ns/op	       676.0 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-bounded-scatter-bounded-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Captured/build/df32         	     402	    353942 ns/op	     31586 postings/op	    412504 resident_B	  458944 B/op	       5 allocs/op
+BenchmarkMA66Captured/build/text-wide    	      28	   5205201 ns/op	    264343 postings/op	   3708408 resident_B	 4243648 B/op	       5 allocs/op
+BenchmarkMA66Captured/build/ladder-wide  	      20	   7393724 ns/op	    359045 postings/op	   4848832 resident_B	 5374144 B/op	       5 allocs/op
+BenchmarkMA66Captured/build/group-true   	     210	    702362 ns/op	     53195 postings/op	    716805 resident_B	  778432 B/op	       5 allocs/op
+PASS
+
+--- raw/bench-bounded-scatter-bounded-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Captured/build/df32         	     522	    316837 ns/op	     31586 postings/op	    412504 resident_B	  458944 B/op	       5 allocs/op
+BenchmarkMA66Captured/build/text-wide    	      37	   3921379 ns/op	    264343 postings/op	   3708408 resident_B	 4243648 B/op	       5 allocs/op
+BenchmarkMA66Captured/build/ladder-wide  	      24	   5858401 ns/op	    359045 postings/op	   4848832 resident_B	 5374144 B/op	       5 allocs/op
+BenchmarkMA66Captured/build/group-true   	     225	    704073 ns/op	     53195 postings/op	    716805 resident_B	  778432 B/op	       5 allocs/op
+PASS
+
+--- raw/bench-bounded-scatter-bounded-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Captured/build/df32         	     321	    425406 ns/op	     31586 postings/op	    412504 resident_B	  458944 B/op	       5 allocs/op
+BenchmarkMA66Captured/build/text-wide    	      34	   4568154 ns/op	    264343 postings/op	   3708408 resident_B	 4243648 B/op	       5 allocs/op
+BenchmarkMA66Captured/build/ladder-wide  	      22	   6171702 ns/op	    359045 postings/op	   4848832 resident_B	 5374144 B/op	       5 allocs/op
+BenchmarkMA66Captured/build/group-true   	     181	    832724 ns/op	     53195 postings/op	    716805 resident_B	  778432 B/op	       5 allocs/op
+PASS
+
+--- raw/bench-bounded-scatter-bounded-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Captured/build/df32         	     354	    410076 ns/op	     31586 postings/op	    412504 resident_B	  458944 B/op	       5 allocs/op
+BenchmarkMA66Captured/build/text-wide    	      30	   4444623 ns/op	    264343 postings/op	   3708408 resident_B	 4243648 B/op	       5 allocs/op
+BenchmarkMA66Captured/build/ladder-wide  	      21	   6608151 ns/op	    359045 postings/op	   4848832 resident_B	 5374144 B/op	       5 allocs/op
+BenchmarkMA66Captured/build/group-true   	     205	    731950 ns/op	     53195 postings/op	    716805 resident_B	  778432 B/op	       5 allocs/op
+PASS
+
+--- raw/bench-bounded-scatter-bounded-5.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Captured/build/df32         	     315	    844046 ns/op	     31586 postings/op	    412504 resident_B	  458944 B/op	       5 allocs/op
+BenchmarkMA66Captured/build/text-wide    	      13	  14115486 ns/op	    264343 postings/op	   3708408 resident_B	 4243648 B/op	       5 allocs/op
+BenchmarkMA66Captured/build/ladder-wide  	      24	   6680795 ns/op	    359045 postings/op	   4848832 resident_B	 5374144 B/op	       5 allocs/op
+BenchmarkMA66Captured/build/group-true   	     219	    746529 ns/op	     53195 postings/op	    716805 resident_B	  778432 B/op	       5 allocs/op
+PASS
+
+--- raw/bench-bounded-scatter-groups-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Captured/build/df32         	     213	    928887 ns/op	     31586 postings/op	    265536 resident_B	  600368 B/op	      10 allocs/op
+BenchmarkMA66Captured/build/text-wide    	      30	   5052539 ns/op	    264343 postings/op	   1901392 resident_B	 5095728 B/op	      10 allocs/op
+BenchmarkMA66Captured/build/ladder-wide  	      19	   7545288 ns/op	    359045 postings/op	   2678956 resident_B	 6620304 B/op	      28 allocs/op
+BenchmarkMA66Captured/build/group-true   	     171	    888166 ns/op	     53195 postings/op	    716805 resident_B	  778448 B/op	       5 allocs/op
+PASS
+
+--- raw/bench-bounded-scatter-groups-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Captured/build/df32         	     283	    540254 ns/op	     31586 postings/op	    265536 resident_B	  600368 B/op	      10 allocs/op
+BenchmarkMA66Captured/build/text-wide    	      25	   6351534 ns/op	    264343 postings/op	   1901392 resident_B	 5095728 B/op	      10 allocs/op
+BenchmarkMA66Captured/build/ladder-wide  	      19	   8702765 ns/op	    359045 postings/op	   2678956 resident_B	 6620304 B/op	      28 allocs/op
+BenchmarkMA66Captured/build/group-true   	     194	    848062 ns/op	     53195 postings/op	    716805 resident_B	  778448 B/op	       5 allocs/op
+PASS
+
+--- raw/bench-bounded-scatter-groups-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Captured/build/df32         	     172	   1162341 ns/op	     31586 postings/op	    265536 resident_B	  600368 B/op	      10 allocs/op
+BenchmarkMA66Captured/build/text-wide    	      22	   6537121 ns/op	    264343 postings/op	   1901392 resident_B	 5095728 B/op	      10 allocs/op
+BenchmarkMA66Captured/build/ladder-wide  	      15	   9731418 ns/op	    359045 postings/op	   2678956 resident_B	 6620304 B/op	      28 allocs/op
+BenchmarkMA66Captured/build/group-true   	     148	   1051922 ns/op	     53195 postings/op	    716805 resident_B	  778448 B/op	       5 allocs/op
+PASS
+
+--- raw/bench-bounded-scatter-groups-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Captured/build/df32         	     277	    539349 ns/op	     31586 postings/op	    265536 resident_B	  600368 B/op	      10 allocs/op
+BenchmarkMA66Captured/build/text-wide    	      31	   4935267 ns/op	    264343 postings/op	   1901392 resident_B	 5095728 B/op	      10 allocs/op
+BenchmarkMA66Captured/build/ladder-wide  	      16	   8704222 ns/op	    359045 postings/op	   2678956 resident_B	 6620304 B/op	      28 allocs/op
+BenchmarkMA66Captured/build/group-true   	     147	   1019911 ns/op	     53195 postings/op	    716805 resident_B	  778448 B/op	       5 allocs/op
+PASS
+
+--- raw/bench-bounded-scatter-groups-5.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Captured/build/df32         	     246	    601859 ns/op	     31586 postings/op	    265536 resident_B	  600368 B/op	      10 allocs/op
+BenchmarkMA66Captured/build/text-wide    	      28	   5505487 ns/op	    264343 postings/op	   1901392 resident_B	 5095728 B/op	      10 allocs/op
+BenchmarkMA66Captured/build/ladder-wide  	      18	   7539771 ns/op	    359045 postings/op	   2678956 resident_B	 6620304 B/op	      28 allocs/op
+BenchmarkMA66Captured/build/group-true   	     176	    932061 ns/op	     53195 postings/op	    716805 resident_B	  778448 B/op	       5 allocs/op
+PASS
+
+--- raw/bench-bounded-scatter-groups-bounded-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Captured/build/df32         	     283	    614771 ns/op	     31586 postings/op	    265536 resident_B	  600272 B/op	       8 allocs/op
+BenchmarkMA66Captured/build/text-wide    	      26	   5523434 ns/op	    264343 postings/op	   1901392 resident_B	 5095632 B/op	       8 allocs/op
+BenchmarkMA66Captured/build/ladder-wide  	      14	   9287850 ns/op	    359045 postings/op	   2678956 resident_B	 6619344 B/op	       8 allocs/op
+BenchmarkMA66Captured/build/group-true   	     138	   1060325 ns/op	     53195 postings/op	    716805 resident_B	  778448 B/op	       5 allocs/op
+PASS
+
+--- raw/bench-bounded-scatter-groups-bounded-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Captured/build/df32         	     243	    663269 ns/op	     31586 postings/op	    265536 resident_B	  600272 B/op	       8 allocs/op
+BenchmarkMA66Captured/build/text-wide    	      16	   8492660 ns/op	    264343 postings/op	   1901392 resident_B	 5095632 B/op	       8 allocs/op
+BenchmarkMA66Captured/build/ladder-wide  	      13	  11745705 ns/op	    359045 postings/op	   2678956 resident_B	 6619344 B/op	       8 allocs/op
+BenchmarkMA66Captured/build/group-true   	     190	    784916 ns/op	     53195 postings/op	    716805 resident_B	  778448 B/op	       5 allocs/op
+PASS
+
+--- raw/bench-bounded-scatter-groups-bounded-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Captured/build/df32         	     220	    643359 ns/op	     31586 postings/op	    265536 resident_B	  600272 B/op	       8 allocs/op
+BenchmarkMA66Captured/build/text-wide    	      31	   4848836 ns/op	    264343 postings/op	   1901392 resident_B	 5095632 B/op	       8 allocs/op
+BenchmarkMA66Captured/build/ladder-wide  	      18	   8577208 ns/op	    359045 postings/op	   2678956 resident_B	 6619344 B/op	       8 allocs/op
+BenchmarkMA66Captured/build/group-true   	     190	   1061417 ns/op	     53195 postings/op	    716805 resident_B	  778448 B/op	       5 allocs/op
+PASS
+
+--- raw/bench-bounded-scatter-groups-bounded-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Captured/build/df32         	     142	    917184 ns/op	     31586 postings/op	    265536 resident_B	  600272 B/op	       8 allocs/op
+BenchmarkMA66Captured/build/text-wide    	      22	   6419908 ns/op	    264343 postings/op	   1901392 resident_B	 5095632 B/op	       8 allocs/op
+BenchmarkMA66Captured/build/ladder-wide  	      15	   9443948 ns/op	    359045 postings/op	   2678956 resident_B	 6619344 B/op	       8 allocs/op
+BenchmarkMA66Captured/build/group-true   	     162	    962781 ns/op	     53195 postings/op	    716805 resident_B	  778448 B/op	       5 allocs/op
+PASS
+
+--- raw/bench-bounded-scatter-groups-bounded-5.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Captured/build/df32         	     272	    560529 ns/op	     31586 postings/op	    265536 resident_B	  600272 B/op	       8 allocs/op
+BenchmarkMA66Captured/build/text-wide    	      22	   8093762 ns/op	    264343 postings/op	   1901392 resident_B	 5095632 B/op	       8 allocs/op
+BenchmarkMA66Captured/build/ladder-wide  	      18	   7240399 ns/op	    359045 postings/op	   2678956 resident_B	 6619344 B/op	       8 allocs/op
+BenchmarkMA66Captured/build/group-true   	     204	    751821 ns/op	     53195 postings/op	    716805 resident_B	  778448 B/op	       5 allocs/op
+PASS
+
+--- raw/bench-bounded-stock-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Captured/build/df32         	     141	   1093864 ns/op	     31586 postings/op	    412504 resident_B	  966848 B/op	       6 allocs/op
+BenchmarkMA66Captured/build/text-wide    	      14	  10450641 ns/op	    264343 postings/op	   3708408 resident_B	 8478912 B/op	       6 allocs/op
+BenchmarkMA66Captured/build/ladder-wide  	       9	  15427698 ns/op	    359045 postings/op	   4848832 resident_B	11124928 B/op	       6 allocs/op
+BenchmarkMA66Captured/build/group-true   	      88	   1773566 ns/op	     53195 postings/op	    716805 resident_B	 1630400 B/op	       6 allocs/op
+PASS
+
+--- raw/bench-bounded-stock-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Captured/build/df32         	     136	   1069329 ns/op	     31586 postings/op	    412504 resident_B	  966848 B/op	       6 allocs/op
+BenchmarkMA66Captured/build/text-wide    	      19	   7750591 ns/op	    264343 postings/op	   3708408 resident_B	 8478912 B/op	       6 allocs/op
+BenchmarkMA66Captured/build/ladder-wide  	       9	  15607152 ns/op	    359045 postings/op	   4848832 resident_B	11124928 B/op	       6 allocs/op
+BenchmarkMA66Captured/build/group-true   	      94	   1722238 ns/op	     53195 postings/op	    716805 resident_B	 1630400 B/op	       6 allocs/op
+PASS
+
+--- raw/bench-bounded-stock-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Captured/build/df32         	     206	    746871 ns/op	     31586 postings/op	    412504 resident_B	  966848 B/op	       6 allocs/op
+BenchmarkMA66Captured/build/text-wide    	      22	   6726251 ns/op	    264343 postings/op	   3708408 resident_B	 8478912 B/op	       6 allocs/op
+BenchmarkMA66Captured/build/ladder-wide  	      10	  14387971 ns/op	    359045 postings/op	   4848832 resident_B	11124928 B/op	       6 allocs/op
+BenchmarkMA66Captured/build/group-true   	      93	   1785671 ns/op	     53195 postings/op	    716805 resident_B	 1630400 B/op	       6 allocs/op
+PASS
+
+--- raw/bench-bounded-stock-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Captured/build/df32         	     147	    973699 ns/op	     31586 postings/op	    412504 resident_B	  966848 B/op	       6 allocs/op
+BenchmarkMA66Captured/build/text-wide    	      16	  25531275 ns/op	    264343 postings/op	   3708408 resident_B	 8478912 B/op	       6 allocs/op
+BenchmarkMA66Captured/build/ladder-wide  	      14	  10071875 ns/op	    359045 postings/op	   4848832 resident_B	11124928 B/op	       6 allocs/op
+BenchmarkMA66Captured/build/group-true   	     134	   1168200 ns/op	     53195 postings/op	    716805 resident_B	 1630400 B/op	       6 allocs/op
+PASS
+
+--- raw/bench-bounded-stock-5.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Captured/build/df32         	     213	    815805 ns/op	     31586 postings/op	    412504 resident_B	  966848 B/op	       6 allocs/op
+BenchmarkMA66Captured/build/text-wide    	      20	   7005583 ns/op	    264343 postings/op	   3708408 resident_B	 8478912 B/op	       6 allocs/op
+BenchmarkMA66Captured/build/ladder-wide  	      12	  13580260 ns/op	    359045 postings/op	   4848832 resident_B	11124928 B/op	       6 allocs/op
+BenchmarkMA66Captured/build/group-true   	     100	   1394812 ns/op	     53195 postings/op	    716805 resident_B	 1630400 B/op	       6 allocs/op
+PASS
+
+--- raw/bench-rankcapture-feature-rank-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66CapturedRank/df32         	      66	   2340928 ns/op	        28.00 targets/op	  844482 B/op	     226 allocs/op
+BenchmarkMA66CapturedRank/text-wide    	      52	   2888131 ns/op	        40.00 targets/op	  614208 B/op	     320 allocs/op
+BenchmarkMA66CapturedRank/ladder-wide  	      33	  11082789 ns/op	        38.00 targets/op	  567776 B/op	     304 allocs/op
+BenchmarkMA66CapturedRank/group-true   	     295	    544348 ns/op	        40.00 targets/op	  172176 B/op	      47 allocs/op
+PASS
+
+--- raw/bench-rankcapture-feature-rank-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66CapturedRank/df32         	      40	   3560531 ns/op	        28.00 targets/op	  844481 B/op	     226 allocs/op
+BenchmarkMA66CapturedRank/text-wide    	      30	   9439088 ns/op	        40.00 targets/op	  614208 B/op	     320 allocs/op
+BenchmarkMA66CapturedRank/ladder-wide  	      70	   2183433 ns/op	        38.00 targets/op	  567776 B/op	     304 allocs/op
+BenchmarkMA66CapturedRank/group-true   	     192	    824053 ns/op	        40.00 targets/op	  172176 B/op	      47 allocs/op
+PASS
+
+--- raw/bench-rankcapture-feature-rank-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66CapturedRank/df32         	      62	   5461269 ns/op	        28.00 targets/op	  844481 B/op	     226 allocs/op
+BenchmarkMA66CapturedRank/text-wide    	      45	   3486296 ns/op	        40.00 targets/op	  614208 B/op	     320 allocs/op
+BenchmarkMA66CapturedRank/ladder-wide  	      51	   2660774 ns/op	        38.00 targets/op	  567776 B/op	     304 allocs/op
+BenchmarkMA66CapturedRank/group-true   	     258	    594875 ns/op	        40.00 targets/op	  172176 B/op	      47 allocs/op
+PASS
+
+--- raw/bench-rankcapture-feature-rank-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66CapturedRank/df32         	      56	   2932425 ns/op	        28.00 targets/op	  844481 B/op	     226 allocs/op
+BenchmarkMA66CapturedRank/text-wide    	      56	   3143559 ns/op	        40.00 targets/op	  614208 B/op	     320 allocs/op
+BenchmarkMA66CapturedRank/ladder-wide  	      49	   3045239 ns/op	        38.00 targets/op	  567776 B/op	     304 allocs/op
+BenchmarkMA66CapturedRank/group-true   	     270	    560583 ns/op	        40.00 targets/op	  172176 B/op	      47 allocs/op
+PASS
+
+--- raw/bench-rankcapture-feature-rank-5.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66CapturedRank/df32         	      67	   2306163 ns/op	        28.00 targets/op	  844480 B/op	     226 allocs/op
+BenchmarkMA66CapturedRank/text-wide    	      61	   2433203 ns/op	        40.00 targets/op	  614208 B/op	     320 allocs/op
+BenchmarkMA66CapturedRank/ladder-wide  	      51	   2896631 ns/op	        38.00 targets/op	  567776 B/op	     304 allocs/op
+BenchmarkMA66CapturedRank/group-true   	     330	    412675 ns/op	        40.00 targets/op	  172176 B/op	      47 allocs/op
+PASS
+
+--- raw/bench-rankcapture-stock-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66CapturedRank/df32         	      57	   3007477 ns/op	        28.00 targets/op	  861024 B/op	     288 allocs/op
+BenchmarkMA66CapturedRank/text-wide    	      50	   3644774 ns/op	        40.00 targets/op	  623808 B/op	     400 allocs/op
+BenchmarkMA66CapturedRank/ladder-wide  	      37	   3971910 ns/op	        38.00 targets/op	  576896 B/op	     380 allocs/op
+BenchmarkMA66CapturedRank/group-true   	     246	    626244 ns/op	        40.00 targets/op	  172416 B/op	      49 allocs/op
+PASS
+
+--- raw/bench-rankcapture-stock-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66CapturedRank/df32         	      62	   2609990 ns/op	        28.00 targets/op	  861024 B/op	     288 allocs/op
+BenchmarkMA66CapturedRank/text-wide    	      43	   3562489 ns/op	        40.00 targets/op	  623808 B/op	     400 allocs/op
+BenchmarkMA66CapturedRank/ladder-wide  	      26	   6084887 ns/op	        38.00 targets/op	  576896 B/op	     380 allocs/op
+BenchmarkMA66CapturedRank/group-true   	     205	    753581 ns/op	        40.00 targets/op	  172416 B/op	      49 allocs/op
+PASS
+
+--- raw/bench-rankcapture-stock-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66CapturedRank/df32         	      38	   3468757 ns/op	        28.00 targets/op	  861024 B/op	     288 allocs/op
+BenchmarkMA66CapturedRank/text-wide    	      49	   3339298 ns/op	        40.00 targets/op	  623808 B/op	     400 allocs/op
+BenchmarkMA66CapturedRank/ladder-wide  	      30	   4897606 ns/op	        38.00 targets/op	  576896 B/op	     380 allocs/op
+BenchmarkMA66CapturedRank/group-true   	     260	    722256 ns/op	        40.00 targets/op	  172416 B/op	      49 allocs/op
+PASS
+
+--- raw/bench-rankcapture-stock-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66CapturedRank/df32         	      48	   3194343 ns/op	        28.00 targets/op	  861025 B/op	     288 allocs/op
+BenchmarkMA66CapturedRank/text-wide    	      55	   2855975 ns/op	        40.00 targets/op	  623808 B/op	     400 allocs/op
+BenchmarkMA66CapturedRank/ladder-wide  	      26	  15124359 ns/op	        38.00 targets/op	  576896 B/op	     380 allocs/op
+BenchmarkMA66CapturedRank/group-true   	     324	    480568 ns/op	        40.00 targets/op	  172416 B/op	      49 allocs/op
+PASS
+
+--- raw/bench-rankcapture-stock-5.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66CapturedRank/df32         	      58	   2833612 ns/op	        28.00 targets/op	  861024 B/op	     288 allocs/op
+BenchmarkMA66CapturedRank/text-wide    	      34	   4006004 ns/op	        40.00 targets/op	  623808 B/op	     400 allocs/op
+BenchmarkMA66CapturedRank/ladder-wide  	      28	   5871390 ns/op	        38.00 targets/op	  576896 B/op	     380 allocs/op
+BenchmarkMA66CapturedRank/group-true   	     279	    532309 ns/op	        40.00 targets/op	  172416 B/op	      49 allocs/op
+PASS

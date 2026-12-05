@@ -10,6 +10,7 @@ bash code/reproduce.sh resident "$REPO"
 bash code/reproduce.sh native "$REPO"
 bash code/reproduce.sh warm "$REPO"
 bash code/reproduce.sh shape "$REPO"
+bash code/reproduce.sh rank-replay "$REPO"
 bash code/reproduce.sh qualify "$REPO"
 ```
 

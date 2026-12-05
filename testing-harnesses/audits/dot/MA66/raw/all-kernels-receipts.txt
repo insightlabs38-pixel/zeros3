@@ -1,0 +1,1730 @@
+
+--- raw/bench-feature-inline-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Features/8192/false         	    7202	     17811 ns/op	 459.94 MB/s	    4080 B/op	       8 allocs/op
+BenchmarkMA66Features/8192/true          	    9496	     15431 ns/op	 530.87 MB/s	    2032 B/op	       7 allocs/op
+BenchmarkMA66Features/96000/false        	     613	    221271 ns/op	 433.86 MB/s	   29936 B/op	      11 allocs/op
+BenchmarkMA66Features/96000/true         	     426	    289233 ns/op	 331.91 MB/s	   50416 B/op	      12 allocs/op
+BenchmarkMA66Features/1048576/false      	      38	   3163494 ns/op	 331.46 MB/s	  505072 B/op	      18 allocs/op
+BenchmarkMA66Features/1048576/true       	      30	   3757376 ns/op	 279.07 MB/s	  505072 B/op	      18 allocs/op
+BenchmarkMA66Features/4195404/false      	      16	   7957429 ns/op	 527.23 MB/s	  645048 B/op	      28 allocs/op
+BenchmarkMA66Features/4195404/true       	      16	   9286188 ns/op	 451.79 MB/s	  645012 B/op	      28 allocs/op
+PASS
+
+--- raw/bench-feature-inline-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Features/8192/false         	    7989	     16975 ns/op	 482.59 MB/s	    4080 B/op	       8 allocs/op
+BenchmarkMA66Features/8192/true          	    9352	     18308 ns/op	 447.45 MB/s	    2032 B/op	       7 allocs/op
+BenchmarkMA66Features/96000/false        	     642	    199819 ns/op	 480.44 MB/s	   29936 B/op	      11 allocs/op
+BenchmarkMA66Features/96000/true         	     540	    342045 ns/op	 280.66 MB/s	   50416 B/op	      12 allocs/op
+BenchmarkMA66Features/1048576/false      	      31	   4313160 ns/op	 243.11 MB/s	  505072 B/op	      18 allocs/op
+BenchmarkMA66Features/1048576/true       	      50	   3173167 ns/op	 330.45 MB/s	  505072 B/op	      18 allocs/op
+BenchmarkMA66Features/4195404/false      	      13	   9023958 ns/op	 464.92 MB/s	  645056 B/op	      28 allocs/op
+BenchmarkMA66Features/4195404/true       	      15	   8610256 ns/op	 487.26 MB/s	  645012 B/op	      28 allocs/op
+PASS
+
+--- raw/bench-feature-inline-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Features/8192/false         	    6442	     19436 ns/op	 421.48 MB/s	    4080 B/op	       8 allocs/op
+BenchmarkMA66Features/8192/true          	    8612	     16359 ns/op	 500.77 MB/s	    2032 B/op	       7 allocs/op
+BenchmarkMA66Features/96000/false        	     572	    221605 ns/op	 433.20 MB/s	   29936 B/op	      11 allocs/op
+BenchmarkMA66Features/96000/true         	     482	    301785 ns/op	 318.11 MB/s	   50416 B/op	      12 allocs/op
+BenchmarkMA66Features/1048576/false      	      30	   5339663 ns/op	 196.37 MB/s	  505072 B/op	      18 allocs/op
+BenchmarkMA66Features/1048576/true       	      40	   2968488 ns/op	 353.24 MB/s	  505072 B/op	      18 allocs/op
+BenchmarkMA66Features/4195404/false      	       8	  13949284 ns/op	 300.76 MB/s	  645086 B/op	      28 allocs/op
+BenchmarkMA66Features/4195404/true       	      15	   7935964 ns/op	 528.66 MB/s	  645012 B/op	      28 allocs/op
+PASS
+
+--- raw/bench-feature-inline-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Features/8192/false         	    4209	     29830 ns/op	 274.62 MB/s	    4080 B/op	       8 allocs/op
+BenchmarkMA66Features/8192/true          	    9376	     14816 ns/op	 552.91 MB/s	    2032 B/op	       7 allocs/op
+BenchmarkMA66Features/96000/false        	     621	    206134 ns/op	 465.72 MB/s	   29936 B/op	      11 allocs/op
+BenchmarkMA66Features/96000/true         	     600	    329132 ns/op	 291.68 MB/s	   50416 B/op	      12 allocs/op
+BenchmarkMA66Features/1048576/false      	      43	   3729191 ns/op	 281.18 MB/s	  505072 B/op	      18 allocs/op
+BenchmarkMA66Features/1048576/true       	      40	   3018607 ns/op	 347.37 MB/s	  505072 B/op	      18 allocs/op
+BenchmarkMA66Features/4195404/false      	      14	   8547478 ns/op	 490.84 MB/s	  645053 B/op	      28 allocs/op
+BenchmarkMA66Features/4195404/true       	      12	  14744433 ns/op	 284.54 MB/s	  645012 B/op	      28 allocs/op
+PASS
+
+--- raw/bench-feature-inline-5.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Features/8192/false         	    7029	     17681 ns/op	 463.33 MB/s	    4080 B/op	       8 allocs/op
+BenchmarkMA66Features/8192/true          	    8756	     19159 ns/op	 427.58 MB/s	    2032 B/op	       7 allocs/op
+BenchmarkMA66Features/96000/false        	     644	    202654 ns/op	 473.71 MB/s	   29936 B/op	      11 allocs/op
+BenchmarkMA66Features/96000/true         	     297	    425864 ns/op	 225.42 MB/s	   50416 B/op	      12 allocs/op
+BenchmarkMA66Features/1048576/false      	      27	   4120741 ns/op	 254.46 MB/s	  505072 B/op	      18 allocs/op
+BenchmarkMA66Features/1048576/true       	      46	   2801426 ns/op	 374.30 MB/s	  505072 B/op	      18 allocs/op
+BenchmarkMA66Features/4195404/false      	      14	   8650067 ns/op	 485.01 MB/s	  645054 B/op	      28 allocs/op
+BenchmarkMA66Features/4195404/true       	      15	   7923862 ns/op	 529.46 MB/s	  645011 B/op	      28 allocs/op
+PASS
+
+--- raw/bench-feature-inline-copy-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Features/8192/false         	    6427	     17375 ns/op	 471.48 MB/s	    5360 B/op	       9 allocs/op
+BenchmarkMA66Features/8192/true          	    9409	     16341 ns/op	 501.31 MB/s	    2672 B/op	       8 allocs/op
+BenchmarkMA66Features/96000/false        	     500	    282924 ns/op	 339.31 MB/s	   43504 B/op	      12 allocs/op
+BenchmarkMA66Features/96000/true         	     598	    344598 ns/op	 278.59 MB/s	   64752 B/op	      13 allocs/op
+BenchmarkMA66Features/1048576/false      	      32	   8718494 ns/op	 120.27 MB/s	  636144 B/op	      19 allocs/op
+BenchmarkMA66Features/1048576/true       	      33	   3913555 ns/op	 267.93 MB/s	  636144 B/op	      19 allocs/op
+BenchmarkMA66Features/4195404/false      	      16	   8772734 ns/op	 478.23 MB/s	  645049 B/op	      28 allocs/op
+BenchmarkMA66Features/4195404/true       	      15	   8032641 ns/op	 522.29 MB/s	  645011 B/op	      28 allocs/op
+PASS
+
+--- raw/bench-feature-inline-copy-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Features/8192/false         	    4814	     26911 ns/op	 304.41 MB/s	    5360 B/op	       9 allocs/op
+BenchmarkMA66Features/8192/true          	    8996	     14768 ns/op	 554.70 MB/s	    2672 B/op	       8 allocs/op
+BenchmarkMA66Features/96000/false        	     662	    225331 ns/op	 426.04 MB/s	   43504 B/op	      12 allocs/op
+BenchmarkMA66Features/96000/true         	     565	    221087 ns/op	 434.22 MB/s	   64752 B/op	      13 allocs/op
+BenchmarkMA66Features/1048576/false      	      48	   3832523 ns/op	 273.60 MB/s	  636144 B/op	      19 allocs/op
+BenchmarkMA66Features/1048576/true       	      50	   2783049 ns/op	 376.77 MB/s	  636144 B/op	      19 allocs/op
+BenchmarkMA66Features/4195404/false      	      15	  10585523 ns/op	 396.33 MB/s	  645051 B/op	      28 allocs/op
+BenchmarkMA66Features/4195404/true       	      10	  11414306 ns/op	 367.56 MB/s	  645012 B/op	      28 allocs/op
+PASS
+
+--- raw/bench-feature-inline-copy-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Features/8192/false         	    7638	     17099 ns/op	 479.09 MB/s	    5360 B/op	       9 allocs/op
+BenchmarkMA66Features/8192/true          	    8971	     16250 ns/op	 504.12 MB/s	    2672 B/op	       8 allocs/op
+BenchmarkMA66Features/96000/false        	     565	    215696 ns/op	 445.07 MB/s	   43504 B/op	      12 allocs/op
+BenchmarkMA66Features/96000/true         	     598	    218984 ns/op	 438.39 MB/s	   64752 B/op	      13 allocs/op
+BenchmarkMA66Features/1048576/false      	      45	   3333559 ns/op	 314.55 MB/s	  636144 B/op	      19 allocs/op
+BenchmarkMA66Features/1048576/true       	      44	   2994236 ns/op	 350.20 MB/s	  636144 B/op	      19 allocs/op
+BenchmarkMA66Features/4195404/false      	      15	   8362436 ns/op	 501.70 MB/s	  645051 B/op	      28 allocs/op
+BenchmarkMA66Features/4195404/true       	      16	   7913164 ns/op	 530.18 MB/s	  645012 B/op	      28 allocs/op
+PASS
+
+--- raw/bench-feature-inline-copy-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Features/8192/false         	    7204	     17529 ns/op	 467.33 MB/s	    5360 B/op	       9 allocs/op
+BenchmarkMA66Features/8192/true          	    8156	     21240 ns/op	 385.69 MB/s	    2672 B/op	       8 allocs/op
+BenchmarkMA66Features/96000/false        	     651	    208630 ns/op	 460.14 MB/s	   43504 B/op	      12 allocs/op
+BenchmarkMA66Features/96000/true         	     595	    228834 ns/op	 419.52 MB/s	   64752 B/op	      13 allocs/op
+BenchmarkMA66Features/1048576/false      	      45	   3090579 ns/op	 339.28 MB/s	  636144 B/op	      19 allocs/op
+BenchmarkMA66Features/1048576/true       	      49	   2815582 ns/op	 372.42 MB/s	  636144 B/op	      19 allocs/op
+BenchmarkMA66Features/4195404/false      	      15	  12107979 ns/op	 346.50 MB/s	  645051 B/op	      28 allocs/op
+BenchmarkMA66Features/4195404/true       	      10	  11531607 ns/op	 363.82 MB/s	  645012 B/op	      28 allocs/op
+PASS
+
+--- raw/bench-feature-inline-copy-5.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Features/8192/false         	    7815	     17663 ns/op	 463.81 MB/s	    5360 B/op	       9 allocs/op
+BenchmarkMA66Features/8192/true          	    9522	     15073 ns/op	 543.50 MB/s	    2672 B/op	       8 allocs/op
+BenchmarkMA66Features/96000/false        	     658	    206553 ns/op	 464.77 MB/s	   43504 B/op	      12 allocs/op
+BenchmarkMA66Features/96000/true         	     619	    285996 ns/op	 335.67 MB/s	   64752 B/op	      13 allocs/op
+BenchmarkMA66Features/1048576/false      	      44	   2998893 ns/op	 349.65 MB/s	  636144 B/op	      19 allocs/op
+BenchmarkMA66Features/1048576/true       	      42	   3105556 ns/op	 337.65 MB/s	  636144 B/op	      19 allocs/op
+BenchmarkMA66Features/4195404/false      	       8	  13923116 ns/op	 301.33 MB/s	  645086 B/op	      28 allocs/op
+BenchmarkMA66Features/4195404/true       	      12	  10948021 ns/op	 383.21 MB/s	  645012 B/op	      28 allocs/op
+PASS
+
+--- raw/bench-feature-inline-roll-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Features/8192/false         	    8379	     13506 ns/op	 606.54 MB/s	    4080 B/op	       8 allocs/op
+BenchmarkMA66Features/8192/true          	   10000	     11529 ns/op	 710.55 MB/s	    2032 B/op	       7 allocs/op
+BenchmarkMA66Features/96000/false        	     792	    275983 ns/op	 347.85 MB/s	   29936 B/op	      11 allocs/op
+BenchmarkMA66Features/96000/true         	     410	    939410 ns/op	 102.19 MB/s	   50416 B/op	      12 allocs/op
+BenchmarkMA66Features/1048576/false      	      52	   3144966 ns/op	 333.41 MB/s	  505072 B/op	      18 allocs/op
+BenchmarkMA66Features/1048576/true       	      58	   2321763 ns/op	 451.63 MB/s	  505072 B/op	      18 allocs/op
+BenchmarkMA66Features/4195404/false      	      20	   6093358 ns/op	 688.52 MB/s	  645040 B/op	      28 allocs/op
+BenchmarkMA66Features/4195404/true       	      21	   5985525 ns/op	 700.92 MB/s	  645011 B/op	      28 allocs/op
+PASS
+
+--- raw/bench-feature-inline-roll-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Features/8192/false         	    8822	     14789 ns/op	 553.94 MB/s	    4080 B/op	       8 allocs/op
+BenchmarkMA66Features/8192/true          	   10000	     12271 ns/op	 667.60 MB/s	    2032 B/op	       7 allocs/op
+BenchmarkMA66Features/96000/false        	     799	    170362 ns/op	 563.50 MB/s	   29936 B/op	      11 allocs/op
+BenchmarkMA66Features/96000/true         	     712	    425060 ns/op	 225.85 MB/s	   50416 B/op	      12 allocs/op
+BenchmarkMA66Features/1048576/false      	      48	   2525640 ns/op	 415.17 MB/s	  505072 B/op	      18 allocs/op
+BenchmarkMA66Features/1048576/true       	      56	   2442508 ns/op	 429.30 MB/s	  505072 B/op	      18 allocs/op
+BenchmarkMA66Features/4195404/false      	      19	   6590639 ns/op	 636.57 MB/s	  645042 B/op	      28 allocs/op
+BenchmarkMA66Features/4195404/true       	      20	   6731217 ns/op	 623.28 MB/s	  645011 B/op	      28 allocs/op
+PASS
+
+--- raw/bench-feature-inline-roll-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Features/8192/false         	    9546	     13570 ns/op	 603.68 MB/s	    4080 B/op	       8 allocs/op
+BenchmarkMA66Features/8192/true          	   10000	     11531 ns/op	 710.46 MB/s	    2032 B/op	       7 allocs/op
+BenchmarkMA66Features/96000/false        	     781	    200567 ns/op	 478.64 MB/s	   29936 B/op	      11 allocs/op
+BenchmarkMA66Features/96000/true         	     757	    180418 ns/op	 532.10 MB/s	   50416 B/op	      12 allocs/op
+BenchmarkMA66Features/1048576/false      	      56	   2499790 ns/op	 419.47 MB/s	  505072 B/op	      18 allocs/op
+BenchmarkMA66Features/1048576/true       	      58	   2419732 ns/op	 433.34 MB/s	  505072 B/op	      18 allocs/op
+BenchmarkMA66Features/4195404/false      	      20	   6048495 ns/op	 693.63 MB/s	  645040 B/op	      28 allocs/op
+BenchmarkMA66Features/4195404/true       	      19	   5956965 ns/op	 704.29 MB/s	  645011 B/op	      28 allocs/op
+PASS
+
+--- raw/bench-feature-inline-roll-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Features/8192/false         	    7528	     16838 ns/op	 486.51 MB/s	    4080 B/op	       8 allocs/op
+BenchmarkMA66Features/8192/true          	    5913	     22019 ns/op	 372.04 MB/s	    2032 B/op	       7 allocs/op
+BenchmarkMA66Features/96000/false        	     424	    303924 ns/op	 315.87 MB/s	   29936 B/op	      11 allocs/op
+BenchmarkMA66Features/96000/true         	     393	    331142 ns/op	 289.91 MB/s	   50416 B/op	      12 allocs/op
+BenchmarkMA66Features/1048576/false      	      33	   4055619 ns/op	 258.55 MB/s	  505072 B/op	      18 allocs/op
+BenchmarkMA66Features/1048576/true       	      33	   3836113 ns/op	 273.34 MB/s	  505072 B/op	      18 allocs/op
+BenchmarkMA66Features/4195404/false      	      19	   7787091 ns/op	 538.76 MB/s	  645042 B/op	      28 allocs/op
+BenchmarkMA66Features/4195404/true       	      21	   9214513 ns/op	 455.30 MB/s	  645011 B/op	      28 allocs/op
+PASS
+
+--- raw/bench-feature-inline-roll-5.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Features/8192/false         	    8478	     15838 ns/op	 517.22 MB/s	    4080 B/op	       8 allocs/op
+BenchmarkMA66Features/8192/true          	   10000	     11417 ns/op	 717.55 MB/s	    2032 B/op	       7 allocs/op
+BenchmarkMA66Features/96000/false        	     777	    163495 ns/op	 587.18 MB/s	   29936 B/op	      11 allocs/op
+BenchmarkMA66Features/96000/true         	     740	    176094 ns/op	 545.16 MB/s	   50416 B/op	      12 allocs/op
+BenchmarkMA66Features/1048576/false      	      55	   2415179 ns/op	 434.16 MB/s	  505072 B/op	      18 allocs/op
+BenchmarkMA66Features/1048576/true       	      55	   2288025 ns/op	 458.29 MB/s	  505072 B/op	      18 allocs/op
+BenchmarkMA66Features/4195404/false      	      20	   5991005 ns/op	 700.28 MB/s	  645040 B/op	      28 allocs/op
+BenchmarkMA66Features/4195404/true       	      21	   5904537 ns/op	 710.54 MB/s	  645011 B/op	      28 allocs/op
+PASS
+
+--- raw/bench-feature-rolling-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Features/8192/false         	    8493	     15617 ns/op	 524.56 MB/s	    5705 B/op	      14 allocs/op
+BenchmarkMA66Features/8192/true          	   10000	     15258 ns/op	 536.90 MB/s	    3017 B/op	      13 allocs/op
+BenchmarkMA66Features/96000/false        	     717	    191449 ns/op	 501.44 MB/s	   43849 B/op	      17 allocs/op
+BenchmarkMA66Features/96000/true         	     708	    237309 ns/op	 404.54 MB/s	   65097 B/op	      18 allocs/op
+BenchmarkMA66Features/1048576/false      	      43	   2971722 ns/op	 352.85 MB/s	  636492 B/op	      24 allocs/op
+BenchmarkMA66Features/1048576/true       	      51	   2568348 ns/op	 408.27 MB/s	  636493 B/op	      24 allocs/op
+BenchmarkMA66Features/4195404/false      	      20	   8733154 ns/op	 480.40 MB/s	  645011 B/op	      28 allocs/op
+BenchmarkMA66Features/4195404/true       	      21	   8749913 ns/op	 479.48 MB/s	  645011 B/op	      28 allocs/op
+PASS
+
+--- raw/bench-feature-rolling-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Features/8192/false         	    5031	     23357 ns/op	 350.73 MB/s	    5705 B/op	      14 allocs/op
+BenchmarkMA66Features/8192/true          	   10000	     12384 ns/op	 661.48 MB/s	    3017 B/op	      13 allocs/op
+BenchmarkMA66Features/96000/false        	     814	    165298 ns/op	 580.77 MB/s	   43849 B/op	      17 allocs/op
+BenchmarkMA66Features/96000/true         	     760	    179854 ns/op	 533.77 MB/s	   65097 B/op	      18 allocs/op
+BenchmarkMA66Features/1048576/false      	      51	   2424905 ns/op	 432.42 MB/s	  636493 B/op	      24 allocs/op
+BenchmarkMA66Features/1048576/true       	      58	   2281557 ns/op	 459.59 MB/s	  636492 B/op	      24 allocs/op
+BenchmarkMA66Features/4195404/false      	      20	   6029744 ns/op	 695.78 MB/s	  645011 B/op	      28 allocs/op
+BenchmarkMA66Features/4195404/true       	      21	   5823950 ns/op	 720.37 MB/s	  645011 B/op	      28 allocs/op
+PASS
+
+--- raw/bench-feature-rolling-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Features/8192/false         	    8688	     16148 ns/op	 507.32 MB/s	    5705 B/op	      14 allocs/op
+BenchmarkMA66Features/8192/true          	    9270	     18990 ns/op	 431.38 MB/s	    3017 B/op	      13 allocs/op
+BenchmarkMA66Features/96000/false        	     804	    170801 ns/op	 562.06 MB/s	   43849 B/op	      17 allocs/op
+BenchmarkMA66Features/96000/true         	     720	    263128 ns/op	 364.84 MB/s	   65097 B/op	      18 allocs/op
+BenchmarkMA66Features/1048576/false      	      46	   3101561 ns/op	 338.08 MB/s	  636492 B/op	      24 allocs/op
+BenchmarkMA66Features/1048576/true       	      33	   3401962 ns/op	 308.23 MB/s	  636492 B/op	      24 allocs/op
+BenchmarkMA66Features/4195404/false      	      20	   7973733 ns/op	 526.15 MB/s	  645011 B/op	      28 allocs/op
+BenchmarkMA66Features/4195404/true       	      10	  11282023 ns/op	 371.87 MB/s	  645012 B/op	      28 allocs/op
+PASS
+
+--- raw/bench-feature-rolling-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Features/8192/false         	    8091	     21939 ns/op	 373.40 MB/s	    5705 B/op	      14 allocs/op
+BenchmarkMA66Features/8192/true          	   10000	     13573 ns/op	 603.53 MB/s	    3017 B/op	      13 allocs/op
+BenchmarkMA66Features/96000/false        	     710	    176544 ns/op	 543.77 MB/s	   43849 B/op	      17 allocs/op
+BenchmarkMA66Features/96000/true         	     723	    195276 ns/op	 491.61 MB/s	   65097 B/op	      18 allocs/op
+BenchmarkMA66Features/1048576/false      	      44	   5631646 ns/op	 186.19 MB/s	  636492 B/op	      24 allocs/op
+BenchmarkMA66Features/1048576/true       	      55	   2629237 ns/op	 398.81 MB/s	  636493 B/op	      24 allocs/op
+BenchmarkMA66Features/4195404/false      	      20	   6154045 ns/op	 681.73 MB/s	  645011 B/op	      28 allocs/op
+BenchmarkMA66Features/4195404/true       	      21	   5991839 ns/op	 700.19 MB/s	  645011 B/op	      28 allocs/op
+PASS
+
+--- raw/bench-feature-rolling-5.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Features/8192/false         	    8883	     15604 ns/op	 525.00 MB/s	    5705 B/op	      14 allocs/op
+BenchmarkMA66Features/8192/true          	   10000	     12867 ns/op	 636.67 MB/s	    3017 B/op	      13 allocs/op
+BenchmarkMA66Features/96000/false        	     766	    197593 ns/op	 485.85 MB/s	   43849 B/op	      17 allocs/op
+BenchmarkMA66Features/96000/true         	     529	    296284 ns/op	 324.01 MB/s	   65097 B/op	      18 allocs/op
+BenchmarkMA66Features/1048576/false      	      32	   3986776 ns/op	 263.01 MB/s	  636492 B/op	      24 allocs/op
+BenchmarkMA66Features/1048576/true       	      44	   2922309 ns/op	 358.82 MB/s	  636493 B/op	      24 allocs/op
+BenchmarkMA66Features/4195404/false      	      19	   6640320 ns/op	 631.81 MB/s	  645011 B/op	      28 allocs/op
+BenchmarkMA66Features/4195404/true       	      15	   7688736 ns/op	 545.66 MB/s	  645012 B/op	      28 allocs/op
+PASS
+
+--- raw/bench-feature-stock-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Features/8192/false         	    7234	     18053 ns/op	 453.78 MB/s	    5705 B/op	      14 allocs/op
+BenchmarkMA66Features/8192/true          	    8913	     15924 ns/op	 514.43 MB/s	    3017 B/op	      13 allocs/op
+BenchmarkMA66Features/96000/false        	     642	    318017 ns/op	 301.87 MB/s	   43849 B/op	      17 allocs/op
+BenchmarkMA66Features/96000/true         	     372	    710759 ns/op	 135.07 MB/s	   65097 B/op	      18 allocs/op
+BenchmarkMA66Features/1048576/false      	      28	   6207514 ns/op	 168.92 MB/s	  636493 B/op	      24 allocs/op
+BenchmarkMA66Features/1048576/true       	      49	   3230955 ns/op	 324.54 MB/s	  636492 B/op	      24 allocs/op
+BenchmarkMA66Features/4195404/false      	      12	  10217798 ns/op	 410.60 MB/s	  645010 B/op	      28 allocs/op
+BenchmarkMA66Features/4195404/true       	      15	   9425653 ns/op	 445.10 MB/s	  645011 B/op	      28 allocs/op
+PASS
+
+--- raw/bench-feature-stock-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Features/8192/false         	    6469	     23807 ns/op	 344.10 MB/s	    5705 B/op	      14 allocs/op
+BenchmarkMA66Features/8192/true          	    7626	     29112 ns/op	 281.40 MB/s	    3017 B/op	      13 allocs/op
+BenchmarkMA66Features/96000/false        	     292	    782721 ns/op	 122.65 MB/s	   43849 B/op	      17 allocs/op
+BenchmarkMA66Features/96000/true         	     324	    358397 ns/op	 267.86 MB/s	   65097 B/op	      18 allocs/op
+BenchmarkMA66Features/1048576/false      	      42	   3184037 ns/op	 329.32 MB/s	  636492 B/op	      24 allocs/op
+BenchmarkMA66Features/1048576/true       	      44	   2810389 ns/op	 373.11 MB/s	  636493 B/op	      24 allocs/op
+BenchmarkMA66Features/4195404/false      	      13	  11189637 ns/op	 374.94 MB/s	  645011 B/op	      28 allocs/op
+BenchmarkMA66Features/4195404/true       	      16	   7749490 ns/op	 541.38 MB/s	  645012 B/op	      28 allocs/op
+PASS
+
+--- raw/bench-feature-stock-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Features/8192/false         	    4896	     24359 ns/op	 336.30 MB/s	    5705 B/op	      14 allocs/op
+BenchmarkMA66Features/8192/true          	    5898	     25296 ns/op	 323.85 MB/s	    3017 B/op	      13 allocs/op
+BenchmarkMA66Features/96000/false        	     590	    367388 ns/op	 261.30 MB/s	   43849 B/op	      17 allocs/op
+BenchmarkMA66Features/96000/true         	     301	    433072 ns/op	 221.67 MB/s	   65097 B/op	      18 allocs/op
+BenchmarkMA66Features/1048576/false      	      38	   3334703 ns/op	 314.44 MB/s	  636492 B/op	      24 allocs/op
+BenchmarkMA66Features/1048576/true       	      48	   4303394 ns/op	 243.66 MB/s	  636493 B/op	      24 allocs/op
+BenchmarkMA66Features/4195404/false      	      13	   8986258 ns/op	 466.87 MB/s	  645010 B/op	      28 allocs/op
+BenchmarkMA66Features/4195404/true       	      16	   8687490 ns/op	 482.92 MB/s	  645012 B/op	      28 allocs/op
+PASS
+
+--- raw/bench-feature-stock-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Features/8192/false         	    3836	     34178 ns/op	 239.69 MB/s	    5705 B/op	      14 allocs/op
+BenchmarkMA66Features/8192/true          	    4538	     24768 ns/op	 330.75 MB/s	    3017 B/op	      13 allocs/op
+BenchmarkMA66Features/96000/false        	     601	    321545 ns/op	 298.56 MB/s	   43849 B/op	      17 allocs/op
+BenchmarkMA66Features/96000/true         	     304	    435229 ns/op	 220.57 MB/s	   65097 B/op	      18 allocs/op
+BenchmarkMA66Features/1048576/false      	      33	   3624599 ns/op	 289.29 MB/s	  636492 B/op	      24 allocs/op
+BenchmarkMA66Features/1048576/true       	      50	   2913943 ns/op	 359.85 MB/s	  636493 B/op	      24 allocs/op
+BenchmarkMA66Features/4195404/false      	      14	   8674463 ns/op	 483.65 MB/s	  645011 B/op	      28 allocs/op
+BenchmarkMA66Features/4195404/true       	      15	   8137037 ns/op	 515.59 MB/s	  645011 B/op	      28 allocs/op
+PASS
+
+--- raw/bench-feature-stock-5.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Features/8192/false         	    6771	     28423 ns/op	 288.22 MB/s	    5705 B/op	      14 allocs/op
+BenchmarkMA66Features/8192/true          	    6213	     20840 ns/op	 393.10 MB/s	    3017 B/op	      13 allocs/op
+BenchmarkMA66Features/96000/false        	     376	    372976 ns/op	 257.39 MB/s	   43849 B/op	      17 allocs/op
+BenchmarkMA66Features/96000/true         	     336	    420386 ns/op	 228.36 MB/s	   65097 B/op	      18 allocs/op
+BenchmarkMA66Features/1048576/false      	      27	   4856408 ns/op	 215.92 MB/s	  636492 B/op	      24 allocs/op
+BenchmarkMA66Features/1048576/true       	      27	   4817544 ns/op	 217.66 MB/s	  636492 B/op	      24 allocs/op
+BenchmarkMA66Features/4195404/false      	       8	  15691705 ns/op	 267.36 MB/s	  645012 B/op	      28 allocs/op
+BenchmarkMA66Features/4195404/true       	      13	   8762108 ns/op	 478.81 MB/s	  645011 B/op	      28 allocs/op
+PASS
+
+--- raw/bench-index-groups-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Index/build/unique         	      14	   8167640 ns/op	   3682820 resident_B	 8397009 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/unique        	    2521	     46747 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/mixed          	      12	  20143561 ns/op	   2769160 resident_B	 7495888 B/op	       7 allocs/op
+BenchmarkMA66Index/lookup/mixed         	    5100	     25138 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/related        	      34	   4177030 ns/op	   1751248 resident_B	 6471888 B/op	       7 allocs/op
+BenchmarkMA66Index/lookup/related       	    7380	     18174 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/skew-prefix    	      33	   3831221 ns/op	   1591816 resident_B	 6306256 B/op	       7 allocs/op
+BenchmarkMA66Index/lookup/skew-prefix   	    7909	     17366 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-index-groups-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Index/build/unique         	      18	   6911216 ns/op	   3682820 resident_B	 8397008 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/unique        	    3313	     35941 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/mixed          	      24	   5382484 ns/op	   2769160 resident_B	 7495888 B/op	       7 allocs/op
+BenchmarkMA66Index/lookup/mixed         	    4570	     30042 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/related        	      22	   5086736 ns/op	   1751248 resident_B	 6471888 B/op	       7 allocs/op
+BenchmarkMA66Index/lookup/related       	    6928	     19282 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/skew-prefix    	      30	   4345191 ns/op	   1591816 resident_B	 6306256 B/op	       7 allocs/op
+BenchmarkMA66Index/lookup/skew-prefix   	    7831	     16913 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-index-groups-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Index/build/unique         	      13	   8842809 ns/op	   3682820 resident_B	 8397009 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/unique        	    2452	     52533 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/mixed          	      15	   7703375 ns/op	   2769160 resident_B	 7495888 B/op	       7 allocs/op
+BenchmarkMA66Index/lookup/mixed         	    3450	     40305 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/related        	      19	   6616444 ns/op	   1751248 resident_B	 6471888 B/op	       7 allocs/op
+BenchmarkMA66Index/lookup/related       	    4454	     29315 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/skew-prefix    	      20	   5942462 ns/op	   1591816 resident_B	 6306256 B/op	       7 allocs/op
+BenchmarkMA66Index/lookup/skew-prefix   	    5458	     28239 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-index-groups-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Index/build/unique         	      14	   9049744 ns/op	   3682820 resident_B	 8397009 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/unique        	    3595	     50446 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/mixed          	      18	   6291817 ns/op	   2769160 resident_B	 7495888 B/op	       7 allocs/op
+BenchmarkMA66Index/lookup/mixed         	    4563	     28824 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/related        	      18	   7698185 ns/op	   1751248 resident_B	 6471888 B/op	       7 allocs/op
+BenchmarkMA66Index/lookup/related       	    3813	     34023 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/skew-prefix    	      26	   5692516 ns/op	   1591816 resident_B	 6306256 B/op	       7 allocs/op
+BenchmarkMA66Index/lookup/skew-prefix   	    6141	     20867 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-index-groups-5.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Index/build/unique         	      20	   6038944 ns/op	   3682820 resident_B	 8397008 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/unique        	    4197	     32911 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/mixed          	      15	   8075751 ns/op	   2769160 resident_B	 7495888 B/op	       7 allocs/op
+BenchmarkMA66Index/lookup/mixed         	    3206	     41147 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/related        	      19	   6623611 ns/op	   1751248 resident_B	 6471888 B/op	       7 allocs/op
+BenchmarkMA66Index/lookup/related       	    3942	     32283 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/skew-prefix    	      26	   5183444 ns/op	   1591816 resident_B	 6306256 B/op	       7 allocs/op
+BenchmarkMA66Index/lookup/skew-prefix   	    6726	     18929 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-index-pack48-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Index/build/unique         	      21	   5968299 ns/op	   3158532 resident_B	 7872720 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/unique        	    3085	     41866 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/mixed          	      24	   5049333 ns/op	   3158532 resident_B	 7872720 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/mixed         	    1336	     97777 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/related        	      24	   5050429 ns/op	   3158532 resident_B	 7872720 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/related       	     984	    132594 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/skew-prefix    	      25	   4960069 ns/op	   3158532 resident_B	 7872720 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/skew-prefix   	    1230	    112608 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-index-pack48-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Index/build/unique         	      18	   6612434 ns/op	   3158532 resident_B	 7872720 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/unique        	    2871	     51647 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/mixed          	       4	  44225533 ns/op	   3158532 resident_B	 7872720 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/mixed         	     864	    180940 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/related        	      15	   7604274 ns/op	   3158532 resident_B	 7872720 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/related       	    1012	    121172 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/skew-prefix    	      31	   4094971 ns/op	   3158532 resident_B	 7872720 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/skew-prefix   	    1176	    112676 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-index-pack48-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Index/build/unique         	      21	   6255922 ns/op	   3158532 resident_B	 7872720 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/unique        	    2695	     42202 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/mixed          	      25	   5879319 ns/op	   3158532 resident_B	 7872720 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/mixed         	    1389	     99211 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/related        	      28	   4504651 ns/op	   3158532 resident_B	 7872720 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/related       	    1070	    146405 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/skew-prefix    	      22	   5746551 ns/op	   3158532 resident_B	 7872720 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/skew-prefix   	     924	    145108 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-index-pack48-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Index/build/unique         	      15	   8136252 ns/op	   3158532 resident_B	 7872720 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/unique        	    2662	     54208 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/mixed          	       7	  15869860 ns/op	   3158532 resident_B	 7872720 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/mixed         	     998	    110681 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/related        	      26	   4606181 ns/op	   3158532 resident_B	 7872720 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/related       	    1033	    123553 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/skew-prefix    	      26	   4870734 ns/op	   3158532 resident_B	 7872720 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/skew-prefix   	    1016	    116160 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-index-pack48-5.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Index/build/unique         	      14	   8064077 ns/op	   3158532 resident_B	 7872720 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/unique        	    2754	     43488 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/mixed          	      22	   5157299 ns/op	   3158532 resident_B	 7872720 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/mixed         	    1288	     93014 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/related        	      22	   5380085 ns/op	   3158532 resident_B	 7872720 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/related       	     974	    119760 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/skew-prefix    	      33	   3820328 ns/op	   3158532 resident_B	 7872720 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/skew-prefix   	    1194	    110850 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-index-scatter-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Index/build/unique         	      28	   4388157 ns/op	   3682820 resident_B	 4202688 B/op	       5 allocs/op
+BenchmarkMA66Index/lookup/unique        	    3913	     32498 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/mixed          	      28	   8751011 ns/op	   3682820 resident_B	 4218048 B/op	     325 allocs/op
+BenchmarkMA66Index/lookup/mixed         	    2052	     59551 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/related        	      42	   3328455 ns/op	   3682820 resident_B	 4226016 B/op	     491 allocs/op
+BenchmarkMA66Index/lookup/related       	    1694	     79446 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/skew-prefix    	      39	   3223994 ns/op	   3682820 resident_B	 4227264 B/op	     517 allocs/op
+BenchmarkMA66Index/lookup/skew-prefix   	    2274	     57558 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-index-scatter-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Index/build/unique         	      27	   5039718 ns/op	   3682820 resident_B	 4202688 B/op	       5 allocs/op
+BenchmarkMA66Index/lookup/unique        	    2612	     45115 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/mixed          	      25	   5324586 ns/op	   3682820 resident_B	 4218048 B/op	     325 allocs/op
+BenchmarkMA66Index/lookup/mixed         	    1167	    116592 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/related        	      27	   4428994 ns/op	   3682820 resident_B	 4226016 B/op	     491 allocs/op
+BenchmarkMA66Index/lookup/related       	    1209	    115205 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/skew-prefix    	      28	   4029468 ns/op	   3682820 resident_B	 4227264 B/op	     517 allocs/op
+BenchmarkMA66Index/lookup/skew-prefix   	    2331	     75834 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-index-scatter-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Index/build/unique         	      25	   5151197 ns/op	   3682820 resident_B	 4202688 B/op	       5 allocs/op
+BenchmarkMA66Index/lookup/unique        	    3794	     41410 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/mixed          	      21	   5944329 ns/op	   3682820 resident_B	 4218048 B/op	     325 allocs/op
+BenchmarkMA66Index/lookup/mixed         	    1647	     78603 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/related        	      19	   6142886 ns/op	   3682820 resident_B	 4226016 B/op	     491 allocs/op
+BenchmarkMA66Index/lookup/related       	    1291	    105413 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/skew-prefix    	      30	   4010084 ns/op	   3682820 resident_B	 4227264 B/op	     517 allocs/op
+BenchmarkMA66Index/lookup/skew-prefix   	    1430	     94146 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-index-scatter-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Index/build/unique         	      20	   8374969 ns/op	   3682820 resident_B	 4202688 B/op	       5 allocs/op
+BenchmarkMA66Index/lookup/unique        	    3660	     32976 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/mixed          	      30	   4114179 ns/op	   3682820 resident_B	 4218048 B/op	     325 allocs/op
+BenchmarkMA66Index/lookup/mixed         	    2067	     60971 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/related        	      40	   3171006 ns/op	   3682820 resident_B	 4226016 B/op	     491 allocs/op
+BenchmarkMA66Index/lookup/related       	    1702	     77783 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/skew-prefix    	      39	   4196215 ns/op	   3682820 resident_B	 4227264 B/op	     517 allocs/op
+BenchmarkMA66Index/lookup/skew-prefix   	    2362	     65107 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-index-scatter-5.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Index/build/unique         	      28	   5085659 ns/op	   3682820 resident_B	 4202688 B/op	       5 allocs/op
+BenchmarkMA66Index/lookup/unique        	    3895	     33722 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/mixed          	      32	   3936811 ns/op	   3682820 resident_B	 4218048 B/op	     325 allocs/op
+BenchmarkMA66Index/lookup/mixed         	    1870	     65721 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/related        	      34	   3442277 ns/op	   3682820 resident_B	 4226016 B/op	     491 allocs/op
+BenchmarkMA66Index/lookup/related       	    1402	     95210 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/skew-prefix    	      25	   4696419 ns/op	   3682820 resident_B	 4227264 B/op	     517 allocs/op
+BenchmarkMA66Index/lookup/skew-prefix   	    1203	    108166 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-index-stock-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Index/build/unique         	      19	   6591581 ns/op	   3682820 resident_B	 8396992 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/unique        	    4226	     30365 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/mixed          	      19	   5949043 ns/op	   3682820 resident_B	 8396992 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/mixed         	    2313	     63432 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/related        	      27	   4742497 ns/op	   3682820 resident_B	 8396992 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/related       	    1704	     78267 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/skew-prefix    	      27	   4125437 ns/op	   3682820 resident_B	 8396992 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/skew-prefix   	    2228	     57911 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-index-stock-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Index/build/unique         	      15	   7568520 ns/op	   3682820 resident_B	 8396992 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/unique        	    3104	    122015 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/mixed          	       1	 126205187 ns/op	   3682820 resident_B	 8396992 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/mixed         	    2116	     62111 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/related        	      18	   6629077 ns/op	   3682820 resident_B	 8396992 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/related       	    1756	     85405 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/skew-prefix    	      28	   4193652 ns/op	   3682820 resident_B	 8396992 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/skew-prefix   	    2299	     58440 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-index-stock-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Index/build/unique         	      14	  12032170 ns/op	   3682820 resident_B	 8396992 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/unique        	    2358	     48075 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/mixed          	      32	   4703068 ns/op	   3682820 resident_B	 8396992 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/mixed         	    1797	     84930 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/related        	      34	   3664697 ns/op	   3682820 resident_B	 8396992 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/related       	    1572	    100242 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/skew-prefix    	      33	   3806004 ns/op	   3682820 resident_B	 8396992 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/skew-prefix   	    2400	     56513 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-index-stock-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Index/build/unique         	      19	   6203504 ns/op	   3682820 resident_B	 8396992 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/unique        	    3884	     30799 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/mixed          	      24	   5199744 ns/op	   3682820 resident_B	 8396992 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/mixed         	    2307	     56839 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/related        	      27	   4702956 ns/op	   3682820 resident_B	 8396992 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/related       	    1543	     78603 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/skew-prefix    	      30	   3832195 ns/op	   3682820 resident_B	 8396992 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/skew-prefix   	    2234	     58345 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-index-stock-5.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Index/build/unique         	       9	  12643674 ns/op	   3682820 resident_B	 8396993 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/unique        	    4275	     30515 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/mixed          	      27	   4387489 ns/op	   3682820 resident_B	 8396992 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/mixed         	    2346	     57872 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/related        	      31	   3641901 ns/op	   3682820 resident_B	 8396992 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/related       	    1771	     77465 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/skew-prefix    	      33	   4131626 ns/op	   3682820 resident_B	 8396992 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/skew-prefix   	    2292	     65240 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-rank-coverage-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Ranking/rank/128/false         	    1514	     73201 ns/op	   34520 B/op	      31 allocs/op
+BenchmarkMA66Ranking/rank/128/true          	     688	    193845 ns/op	   34520 B/op	      31 allocs/op
+BenchmarkMA66Ranking/rank/1024/false        	     702	    168842 ns/op	   88344 B/op	      38 allocs/op
+BenchmarkMA66Ranking/rank/1024/true         	     328	    412127 ns/op	  145768 B/op	      44 allocs/op
+BenchmarkMA66Ranking/rank/4096/false        	     782	    166269 ns/op	   88344 B/op	      38 allocs/op
+BenchmarkMA66Ranking/rank/4096/true         	     309	    423568 ns/op	  145768 B/op	      44 allocs/op
+BenchmarkMA66Ranking/greedy/128             	  702458	       210.2 ns/op	      72 B/op	       4 allocs/op
+BenchmarkMA66Ranking/greedy/1024            	  275516	       459.5 ns/op	     184 B/op	       4 allocs/op
+BenchmarkMA66Ranking/greedy/8192            	   51600	      2596 ns/op	    1080 B/op	       4 allocs/op
+PASS
+
+--- raw/bench-rank-coverage-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Ranking/rank/128/false         	    1573	     79809 ns/op	   34520 B/op	      31 allocs/op
+BenchmarkMA66Ranking/rank/128/true          	     600	    215063 ns/op	   34520 B/op	      31 allocs/op
+BenchmarkMA66Ranking/rank/1024/false        	     776	    163557 ns/op	   88344 B/op	      38 allocs/op
+BenchmarkMA66Ranking/rank/1024/true         	     336	    394449 ns/op	  145768 B/op	      44 allocs/op
+BenchmarkMA66Ranking/rank/4096/false        	     816	    176376 ns/op	   88344 B/op	      38 allocs/op
+BenchmarkMA66Ranking/rank/4096/true         	     303	    429999 ns/op	  145768 B/op	      44 allocs/op
+BenchmarkMA66Ranking/greedy/128             	  716118	       223.4 ns/op	      72 B/op	       4 allocs/op
+BenchmarkMA66Ranking/greedy/1024            	  327170	       467.2 ns/op	     184 B/op	       4 allocs/op
+BenchmarkMA66Ranking/greedy/8192            	   45520	      4532 ns/op	    1080 B/op	       4 allocs/op
+PASS
+
+--- raw/bench-rank-coverage-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Ranking/rank/128/false         	    1760	     65967 ns/op	   34520 B/op	      31 allocs/op
+BenchmarkMA66Ranking/rank/128/true          	     753	    177549 ns/op	   34520 B/op	      31 allocs/op
+BenchmarkMA66Ranking/rank/1024/false        	     824	    155196 ns/op	   88344 B/op	      38 allocs/op
+BenchmarkMA66Ranking/rank/1024/true         	     361	    366034 ns/op	  145768 B/op	      44 allocs/op
+BenchmarkMA66Ranking/rank/4096/false        	     814	    157386 ns/op	   88344 B/op	      38 allocs/op
+BenchmarkMA66Ranking/rank/4096/true         	     320	    406291 ns/op	  145768 B/op	      44 allocs/op
+BenchmarkMA66Ranking/greedy/128             	  739873	       603.2 ns/op	      72 B/op	       4 allocs/op
+BenchmarkMA66Ranking/greedy/1024            	  304813	       435.2 ns/op	     184 B/op	       4 allocs/op
+BenchmarkMA66Ranking/greedy/8192            	   50979	      2756 ns/op	    1080 B/op	       4 allocs/op
+PASS
+
+--- raw/bench-rank-coverage-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Ranking/rank/128/false         	    1566	     71167 ns/op	   34520 B/op	      31 allocs/op
+BenchmarkMA66Ranking/rank/128/true          	     723	    270284 ns/op	   34520 B/op	      31 allocs/op
+BenchmarkMA66Ranking/rank/1024/false        	     814	    168081 ns/op	   88344 B/op	      38 allocs/op
+BenchmarkMA66Ranking/rank/1024/true         	     126	    902935 ns/op	  145768 B/op	      44 allocs/op
+BenchmarkMA66Ranking/rank/4096/false        	     769	    188641 ns/op	   88344 B/op	      38 allocs/op
+BenchmarkMA66Ranking/rank/4096/true         	     249	    565732 ns/op	  145768 B/op	      44 allocs/op
+BenchmarkMA66Ranking/greedy/128             	  369457	       359.3 ns/op	      72 B/op	       4 allocs/op
+BenchmarkMA66Ranking/greedy/1024            	  292694	       450.1 ns/op	     184 B/op	       4 allocs/op
+BenchmarkMA66Ranking/greedy/8192            	   50664	      2607 ns/op	    1080 B/op	       4 allocs/op
+PASS
+
+--- raw/bench-rank-coverage-5.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Ranking/rank/128/false         	    1833	     70986 ns/op	   34520 B/op	      31 allocs/op
+BenchmarkMA66Ranking/rank/128/true          	     723	    185477 ns/op	   34520 B/op	      31 allocs/op
+BenchmarkMA66Ranking/rank/1024/false        	     808	    172300 ns/op	   88344 B/op	      38 allocs/op
+BenchmarkMA66Ranking/rank/1024/true         	     255	    787001 ns/op	  145768 B/op	      44 allocs/op
+BenchmarkMA66Ranking/rank/4096/false        	     628	    588254 ns/op	   88344 B/op	      38 allocs/op
+BenchmarkMA66Ranking/rank/4096/true         	     260	    456033 ns/op	  145768 B/op	      44 allocs/op
+BenchmarkMA66Ranking/greedy/128             	  687720	       227.1 ns/op	      72 B/op	       4 allocs/op
+BenchmarkMA66Ranking/greedy/1024            	  311995	       459.5 ns/op	     184 B/op	       4 allocs/op
+BenchmarkMA66Ranking/greedy/8192            	   45550	      2815 ns/op	    1080 B/op	       4 allocs/op
+PASS
+
+--- raw/bench-rank-range-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Ranking/rank/128/false         	    1430	    247311 ns/op	   21592 B/op	      31 allocs/op
+BenchmarkMA66Ranking/rank/128/true          	     624	    205425 ns/op	   21592 B/op	      31 allocs/op
+BenchmarkMA66Ranking/rank/1024/false        	     802	    173054 ns/op	   75416 B/op	      38 allocs/op
+BenchmarkMA66Ranking/rank/1024/true         	     231	    567758 ns/op	  132840 B/op	      44 allocs/op
+BenchmarkMA66Ranking/rank/4096/false        	     523	    258433 ns/op	   75416 B/op	      38 allocs/op
+BenchmarkMA66Ranking/rank/4096/true         	     214	    605661 ns/op	  132840 B/op	      44 allocs/op
+BenchmarkMA66Ranking/greedy/128             	  139322	       983.8 ns/op	      72 B/op	       4 allocs/op
+BenchmarkMA66Ranking/greedy/1024            	   39066	      3019 ns/op	     184 B/op	       4 allocs/op
+BenchmarkMA66Ranking/greedy/8192            	    5584	     37106 ns/op	    1080 B/op	       4 allocs/op
+PASS
+
+--- raw/bench-rank-range-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Ranking/rank/128/false         	    1382	     90877 ns/op	   21592 B/op	      31 allocs/op
+BenchmarkMA66Ranking/rank/128/true          	     541	    205918 ns/op	   21592 B/op	      31 allocs/op
+BenchmarkMA66Ranking/rank/1024/false        	     607	    215819 ns/op	   75416 B/op	      38 allocs/op
+BenchmarkMA66Ranking/rank/1024/true         	     351	    395958 ns/op	  132840 B/op	      44 allocs/op
+BenchmarkMA66Ranking/rank/4096/false        	     790	    234144 ns/op	   75416 B/op	      38 allocs/op
+BenchmarkMA66Ranking/rank/4096/true         	     165	    899975 ns/op	  132840 B/op	      44 allocs/op
+BenchmarkMA66Ranking/greedy/128             	  163622	       748.7 ns/op	      72 B/op	       4 allocs/op
+BenchmarkMA66Ranking/greedy/1024            	   44437	      3528 ns/op	     184 B/op	       4 allocs/op
+BenchmarkMA66Ranking/greedy/8192            	    3237	     35395 ns/op	    1080 B/op	       4 allocs/op
+PASS
+
+--- raw/bench-rank-range-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Ranking/rank/128/false         	    1606	     91017 ns/op	   21592 B/op	      31 allocs/op
+BenchmarkMA66Ranking/rank/128/true          	     468	    288009 ns/op	   21592 B/op	      31 allocs/op
+BenchmarkMA66Ranking/rank/1024/false        	     565	    234761 ns/op	   75416 B/op	      38 allocs/op
+BenchmarkMA66Ranking/rank/1024/true         	     243	    540781 ns/op	  132840 B/op	      44 allocs/op
+BenchmarkMA66Ranking/rank/4096/false        	     559	    240773 ns/op	   75416 B/op	      38 allocs/op
+BenchmarkMA66Ranking/rank/4096/true         	     229	    560534 ns/op	  132840 B/op	      44 allocs/op
+BenchmarkMA66Ranking/greedy/128             	  161184	       914.5 ns/op	      72 B/op	       4 allocs/op
+BenchmarkMA66Ranking/greedy/1024            	   22242	      6075 ns/op	     184 B/op	       4 allocs/op
+BenchmarkMA66Ranking/greedy/8192            	    4372	     30248 ns/op	    1080 B/op	       4 allocs/op
+PASS
+
+--- raw/bench-rank-range-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Ranking/rank/128/false         	    1388	     86469 ns/op	   21592 B/op	      31 allocs/op
+BenchmarkMA66Ranking/rank/128/true          	     758	    187026 ns/op	   21592 B/op	      31 allocs/op
+BenchmarkMA66Ranking/rank/1024/false        	     817	    201359 ns/op	   75416 B/op	      38 allocs/op
+BenchmarkMA66Ranking/rank/1024/true         	     351	    420935 ns/op	  132840 B/op	      44 allocs/op
+BenchmarkMA66Ranking/rank/4096/false        	     682	    185376 ns/op	   75416 B/op	      38 allocs/op
+BenchmarkMA66Ranking/rank/4096/true         	     320	    410704 ns/op	  132840 B/op	      44 allocs/op
+BenchmarkMA66Ranking/greedy/128             	  272360	       509.8 ns/op	      72 B/op	       4 allocs/op
+BenchmarkMA66Ranking/greedy/1024            	   43977	      3060 ns/op	     184 B/op	       4 allocs/op
+BenchmarkMA66Ranking/greedy/8192            	    5359	     33490 ns/op	    1080 B/op	       4 allocs/op
+PASS
+
+--- raw/bench-rank-range-5.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Ranking/rank/128/false         	    1651	     66717 ns/op	   21592 B/op	      31 allocs/op
+BenchmarkMA66Ranking/rank/128/true          	     729	    186513 ns/op	   21592 B/op	      31 allocs/op
+BenchmarkMA66Ranking/rank/1024/false        	     816	    160251 ns/op	   75416 B/op	      38 allocs/op
+BenchmarkMA66Ranking/rank/1024/true         	     354	    379871 ns/op	  132840 B/op	      44 allocs/op
+BenchmarkMA66Ranking/rank/4096/false        	     832	    158865 ns/op	   75416 B/op	      38 allocs/op
+BenchmarkMA66Ranking/rank/4096/true         	     321	    472013 ns/op	  132840 B/op	      44 allocs/op
+BenchmarkMA66Ranking/greedy/128             	  251404	       535.2 ns/op	      72 B/op	       4 allocs/op
+BenchmarkMA66Ranking/greedy/1024            	   30220	      3668 ns/op	     184 B/op	       4 allocs/op
+BenchmarkMA66Ranking/greedy/8192            	    5098	     25422 ns/op	    1080 B/op	       4 allocs/op
+PASS
+
+--- raw/bench-rank-rank-heap-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Ranking/rank/128/false         	    1059	    106771 ns/op	   30616 B/op	      26 allocs/op
+BenchmarkMA66Ranking/rank/128/true          	     470	    287440 ns/op	   30616 B/op	      26 allocs/op
+BenchmarkMA66Ranking/rank/1024/false        	     825	    167361 ns/op	   58584 B/op	      30 allocs/op
+BenchmarkMA66Ranking/rank/1024/true         	     326	    354786 ns/op	   95528 B/op	      35 allocs/op
+BenchmarkMA66Ranking/rank/4096/false        	    1294	    102776 ns/op	   58584 B/op	      30 allocs/op
+BenchmarkMA66Ranking/rank/4096/true         	     441	    295226 ns/op	   95528 B/op	      35 allocs/op
+BenchmarkMA66Ranking/greedy/128             	  261906	      1388 ns/op	      72 B/op	       4 allocs/op
+BenchmarkMA66Ranking/greedy/1024            	   40520	      3121 ns/op	     184 B/op	       4 allocs/op
+BenchmarkMA66Ranking/greedy/8192            	    5414	     24575 ns/op	    1080 B/op	       4 allocs/op
+PASS
+
+--- raw/bench-rank-rank-heap-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Ranking/rank/128/false         	    1274	    229343 ns/op	   30616 B/op	      26 allocs/op
+BenchmarkMA66Ranking/rank/128/true          	     466	    255421 ns/op	   30616 B/op	      26 allocs/op
+BenchmarkMA66Ranking/rank/1024/false        	    1353	    136332 ns/op	   58584 B/op	      30 allocs/op
+BenchmarkMA66Ranking/rank/1024/true         	     397	    321481 ns/op	   95528 B/op	      35 allocs/op
+BenchmarkMA66Ranking/rank/4096/false        	    1255	    107129 ns/op	   58584 B/op	      30 allocs/op
+BenchmarkMA66Ranking/rank/4096/true         	     439	    308814 ns/op	   95528 B/op	      35 allocs/op
+BenchmarkMA66Ranking/greedy/128             	  252128	       605.7 ns/op	      72 B/op	       4 allocs/op
+BenchmarkMA66Ranking/greedy/1024            	   43309	      3345 ns/op	     184 B/op	       4 allocs/op
+BenchmarkMA66Ranking/greedy/8192            	    5034	     38934 ns/op	    1080 B/op	       4 allocs/op
+PASS
+
+--- raw/bench-rank-rank-heap-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Ranking/rank/128/false         	    1430	     90850 ns/op	   30616 B/op	      26 allocs/op
+BenchmarkMA66Ranking/rank/128/true          	     669	    209812 ns/op	   30616 B/op	      26 allocs/op
+BenchmarkMA66Ranking/rank/1024/false        	    1284	    106514 ns/op	   58584 B/op	      30 allocs/op
+BenchmarkMA66Ranking/rank/1024/true         	     476	    282494 ns/op	   95528 B/op	      35 allocs/op
+BenchmarkMA66Ranking/rank/4096/false        	     818	    153528 ns/op	   58584 B/op	      30 allocs/op
+BenchmarkMA66Ranking/rank/4096/true         	     458	    280474 ns/op	   95528 B/op	      35 allocs/op
+BenchmarkMA66Ranking/greedy/128             	  271422	       498.4 ns/op	      72 B/op	       4 allocs/op
+BenchmarkMA66Ranking/greedy/1024            	   46711	      2845 ns/op	     184 B/op	       4 allocs/op
+BenchmarkMA66Ranking/greedy/8192            	    5745	     22536 ns/op	    1080 B/op	       4 allocs/op
+PASS
+
+--- raw/bench-rank-rank-heap-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Ranking/rank/128/false         	    1834	     74347 ns/op	   30616 B/op	      26 allocs/op
+BenchmarkMA66Ranking/rank/128/true          	     774	    191294 ns/op	   30616 B/op	      26 allocs/op
+BenchmarkMA66Ranking/rank/1024/false        	     823	    149889 ns/op	   58584 B/op	      30 allocs/op
+BenchmarkMA66Ranking/rank/1024/true         	     495	    317158 ns/op	   95528 B/op	      35 allocs/op
+BenchmarkMA66Ranking/rank/4096/false        	     967	    129410 ns/op	   58584 B/op	      30 allocs/op
+BenchmarkMA66Ranking/rank/4096/true         	     477	    416877 ns/op	   95528 B/op	      35 allocs/op
+BenchmarkMA66Ranking/greedy/128             	  271336	       501.1 ns/op	      72 B/op	       4 allocs/op
+BenchmarkMA66Ranking/greedy/1024            	   46072	      3710 ns/op	     184 B/op	       4 allocs/op
+BenchmarkMA66Ranking/greedy/8192            	    5788	     35293 ns/op	    1080 B/op	       4 allocs/op
+PASS
+
+--- raw/bench-rank-rank-heap-5.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Ranking/rank/128/false         	    1642	     84283 ns/op	   30616 B/op	      26 allocs/op
+BenchmarkMA66Ranking/rank/128/true          	     770	    174733 ns/op	   30616 B/op	      26 allocs/op
+BenchmarkMA66Ranking/rank/1024/false        	    1299	    103564 ns/op	   58584 B/op	      30 allocs/op
+BenchmarkMA66Ranking/rank/1024/true         	     478	    278276 ns/op	   95528 B/op	      35 allocs/op
+BenchmarkMA66Ranking/rank/4096/false        	    1339	    105988 ns/op	   58584 B/op	      30 allocs/op
+BenchmarkMA66Ranking/rank/4096/true         	     442	    300466 ns/op	   95528 B/op	      35 allocs/op
+BenchmarkMA66Ranking/greedy/128             	  272731	       542.0 ns/op	      72 B/op	       4 allocs/op
+BenchmarkMA66Ranking/greedy/1024            	   41422	      3228 ns/op	     184 B/op	       4 allocs/op
+BenchmarkMA66Ranking/greedy/8192            	    5335	     24843 ns/op	    1080 B/op	       4 allocs/op
+PASS
+
+--- raw/bench-rank-stock-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Ranking/rank/128/false         	    1754	    102302 ns/op	   34520 B/op	      31 allocs/op
+BenchmarkMA66Ranking/rank/128/true          	     727	    219494 ns/op	   34520 B/op	      31 allocs/op
+BenchmarkMA66Ranking/rank/1024/false        	     783	    171437 ns/op	   88344 B/op	      38 allocs/op
+BenchmarkMA66Ranking/rank/1024/true         	     291	    435077 ns/op	  145768 B/op	      44 allocs/op
+BenchmarkMA66Ranking/rank/4096/false        	     793	    172572 ns/op	   88344 B/op	      38 allocs/op
+BenchmarkMA66Ranking/rank/4096/true         	     309	    420337 ns/op	  145768 B/op	      44 allocs/op
+BenchmarkMA66Ranking/greedy/128             	  271794	       524.4 ns/op	      72 B/op	       4 allocs/op
+BenchmarkMA66Ranking/greedy/1024            	   43807	      3000 ns/op	     184 B/op	       4 allocs/op
+BenchmarkMA66Ranking/greedy/8192            	    5145	     23865 ns/op	    1080 B/op	       4 allocs/op
+PASS
+
+--- raw/bench-rank-stock-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Ranking/rank/128/false         	    1922	     68096 ns/op	   34520 B/op	      31 allocs/op
+BenchmarkMA66Ranking/rank/128/true          	     728	    186297 ns/op	   34520 B/op	      31 allocs/op
+BenchmarkMA66Ranking/rank/1024/false        	     752	    201633 ns/op	   88344 B/op	      38 allocs/op
+BenchmarkMA66Ranking/rank/1024/true         	     238	    507026 ns/op	  145768 B/op	      44 allocs/op
+BenchmarkMA66Ranking/rank/4096/false        	     624	    207714 ns/op	   88344 B/op	      38 allocs/op
+BenchmarkMA66Ranking/rank/4096/true         	     310	    442862 ns/op	  145768 B/op	      44 allocs/op
+BenchmarkMA66Ranking/greedy/128             	  257062	       542.1 ns/op	      72 B/op	       4 allocs/op
+BenchmarkMA66Ranking/greedy/1024            	   43827	      3352 ns/op	     184 B/op	       4 allocs/op
+BenchmarkMA66Ranking/greedy/8192            	    4401	     30484 ns/op	    1080 B/op	       4 allocs/op
+PASS
+
+--- raw/bench-rank-stock-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Ranking/rank/128/false         	    1129	    192472 ns/op	   34520 B/op	      31 allocs/op
+BenchmarkMA66Ranking/rank/128/true          	     536	    232581 ns/op	   34520 B/op	      31 allocs/op
+BenchmarkMA66Ranking/rank/1024/false        	     786	    165762 ns/op	   88344 B/op	      38 allocs/op
+BenchmarkMA66Ranking/rank/1024/true         	     354	    372559 ns/op	  145768 B/op	      44 allocs/op
+BenchmarkMA66Ranking/rank/4096/false        	     848	    161460 ns/op	   88344 B/op	      38 allocs/op
+BenchmarkMA66Ranking/rank/4096/true         	     319	    470734 ns/op	  145768 B/op	      44 allocs/op
+BenchmarkMA66Ranking/greedy/128             	  182468	       775.1 ns/op	      72 B/op	       4 allocs/op
+BenchmarkMA66Ranking/greedy/1024            	   29176	      4401 ns/op	     184 B/op	       4 allocs/op
+BenchmarkMA66Ranking/greedy/8192            	    4482	     30810 ns/op	    1080 B/op	       4 allocs/op
+PASS
+
+--- raw/bench-rank-stock-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Ranking/rank/128/false         	     928	    125106 ns/op	   34520 B/op	      31 allocs/op
+BenchmarkMA66Ranking/rank/128/true          	     405	    323837 ns/op	   34520 B/op	      31 allocs/op
+BenchmarkMA66Ranking/rank/1024/false        	     453	    270203 ns/op	   88344 B/op	      38 allocs/op
+BenchmarkMA66Ranking/rank/1024/true         	     213	    593572 ns/op	  145768 B/op	      44 allocs/op
+BenchmarkMA66Ranking/rank/4096/false        	     482	    297830 ns/op	   88344 B/op	      38 allocs/op
+BenchmarkMA66Ranking/rank/4096/true         	     217	    597959 ns/op	  145768 B/op	      44 allocs/op
+BenchmarkMA66Ranking/greedy/128             	  139131	       946.3 ns/op	      72 B/op	       4 allocs/op
+BenchmarkMA66Ranking/greedy/1024            	   23707	      5577 ns/op	     184 B/op	       4 allocs/op
+BenchmarkMA66Ranking/greedy/8192            	    3295	     37939 ns/op	    1080 B/op	       4 allocs/op
+PASS
+
+--- raw/bench-rank-stock-5.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Ranking/rank/128/false         	    1776	     73217 ns/op	   34520 B/op	      31 allocs/op
+BenchmarkMA66Ranking/rank/128/true          	     656	    202473 ns/op	   34520 B/op	      31 allocs/op
+BenchmarkMA66Ranking/rank/1024/false        	     802	    165782 ns/op	   88344 B/op	      38 allocs/op
+BenchmarkMA66Ranking/rank/1024/true         	     345	    387847 ns/op	  145768 B/op	      44 allocs/op
+BenchmarkMA66Ranking/rank/4096/false        	     780	    181817 ns/op	   88344 B/op	      38 allocs/op
+BenchmarkMA66Ranking/rank/4096/true         	     277	    429788 ns/op	  145768 B/op	      44 allocs/op
+BenchmarkMA66Ranking/greedy/128             	  254719	       533.1 ns/op	      72 B/op	       4 allocs/op
+BenchmarkMA66Ranking/greedy/1024            	   42939	      3020 ns/op	     184 B/op	       4 allocs/op
+BenchmarkMA66Ranking/greedy/8192            	    5457	     23501 ns/op	    1080 B/op	       4 allocs/op
+PASS
+
+--- raw/bench-group-groups-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Index/build/unique         	      21	   5986144 ns/op	   3682820 resident_B	 8397008 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/unique        	    4245	     30933 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/mixed          	      27	   4721401 ns/op	   2769160 resident_B	 7495888 B/op	       7 allocs/op
+BenchmarkMA66Index/lookup/mixed         	    4684	     25382 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/related        	      34	   3979749 ns/op	   1751248 resident_B	 6471888 B/op	       7 allocs/op
+BenchmarkMA66Index/lookup/related       	    5598	     22361 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/skew-prefix    	      32	   4008498 ns/op	   1591816 resident_B	 6306256 B/op	       7 allocs/op
+BenchmarkMA66Index/lookup/skew-prefix   	    7494	     18676 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-group-groups-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Index/build/unique         	      19	   6519553 ns/op	   3682820 resident_B	 8397008 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/unique        	    2184	     50787 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/mixed          	      24	   5179990 ns/op	   2769160 resident_B	 7495888 B/op	       7 allocs/op
+BenchmarkMA66Index/lookup/mixed         	    4408	     35560 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/related        	       4	  27655253 ns/op	   1751248 resident_B	 6471888 B/op	       7 allocs/op
+BenchmarkMA66Index/lookup/related       	    6717	     27737 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/skew-prefix    	      32	   4071477 ns/op	   1591816 resident_B	 6306256 B/op	       7 allocs/op
+BenchmarkMA66Index/lookup/skew-prefix   	    7977	     22460 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-group-groups-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Index/build/unique         	      14	   8115457 ns/op	   3682820 resident_B	 8397009 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/unique        	    4134	     53730 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/mixed          	      27	   6121061 ns/op	   2769160 resident_B	 7495888 B/op	       7 allocs/op
+BenchmarkMA66Index/lookup/mixed         	    5127	     28559 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/related        	      15	   7796276 ns/op	   1751248 resident_B	 6471888 B/op	       7 allocs/op
+BenchmarkMA66Index/lookup/related       	    7372	     22324 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/skew-prefix    	      24	   4911148 ns/op	   1591816 resident_B	 6306256 B/op	       7 allocs/op
+BenchmarkMA66Index/lookup/skew-prefix   	    6301	     21631 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-group-groups-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Index/build/unique         	      15	   8069678 ns/op	   3682820 resident_B	 8397009 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/unique        	    4180	     30611 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/mixed          	      25	   4698764 ns/op	   2769160 resident_B	 7495888 B/op	       7 allocs/op
+BenchmarkMA66Index/lookup/mixed         	    5175	     25787 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/related        	      33	   3761549 ns/op	   1751248 resident_B	 6471888 B/op	       7 allocs/op
+BenchmarkMA66Index/lookup/related       	    6831	     20169 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/skew-prefix    	      28	   4404922 ns/op	   1591816 resident_B	 6306256 B/op	       7 allocs/op
+BenchmarkMA66Index/lookup/skew-prefix   	    7555	     18154 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-group-groups-5.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Index/build/unique         	      14	   8498592 ns/op	   3682820 resident_B	 8397009 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/unique        	    2234	     55702 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/mixed          	      18	   8685883 ns/op	   2769160 resident_B	 7495888 B/op	       7 allocs/op
+BenchmarkMA66Index/lookup/mixed         	    3716	     33571 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/related        	      33	   3847830 ns/op	   1751248 resident_B	 6471888 B/op	       7 allocs/op
+BenchmarkMA66Index/lookup/related       	    7209	     18996 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/skew-prefix    	      28	   4127348 ns/op	   1591816 resident_B	 6306256 B/op	       7 allocs/op
+BenchmarkMA66Index/lookup/skew-prefix   	    8102	     18038 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-group-groups-dir-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Index/build/unique         	      21	   5946212 ns/op	   3682820 resident_B	 8397008 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/unique        	    4132	     31572 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/mixed          	      27	   5618685 ns/op	   2375944 resident_B	 7635152 B/op	       8 allocs/op
+BenchmarkMA66Index/lookup/mixed         	    4071	     32601 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/related        	      26	   4619972 ns/op	   1243344 resident_B	 6490320 B/op	       8 allocs/op
+BenchmarkMA66Index/lookup/related       	    5128	     29693 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/skew-prefix    	       1	 187087037 ns/op	   1068552 resident_B	 6307408 B/op	       8 allocs/op
+BenchmarkMA66Index/lookup/skew-prefix   	    3741	     33350 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-group-groups-dir-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Index/build/unique         	      12	  10278824 ns/op	   3682820 resident_B	 8397009 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/unique        	    3350	     36777 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/mixed          	      22	   7171694 ns/op	   2375944 resident_B	 7635152 B/op	       8 allocs/op
+BenchmarkMA66Index/lookup/mixed         	    4549	     29576 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/related        	      24	   5986957 ns/op	   1243344 resident_B	 6490320 B/op	       8 allocs/op
+BenchmarkMA66Index/lookup/related       	    2895	     45066 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/skew-prefix    	      31	   4001346 ns/op	   1068552 resident_B	 6307408 B/op	       8 allocs/op
+BenchmarkMA66Index/lookup/skew-prefix   	    4672	     39653 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-group-groups-dir-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Index/build/unique         	      16	   7364339 ns/op	   3682820 resident_B	 8397009 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/unique        	    3270	     36242 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/mixed          	      21	   6142407 ns/op	   2375944 resident_B	 7635152 B/op	       8 allocs/op
+BenchmarkMA66Index/lookup/mixed         	    4064	     29352 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/related        	      27	   4292048 ns/op	   1243344 resident_B	 6490320 B/op	       8 allocs/op
+BenchmarkMA66Index/lookup/related       	    5322	     24499 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/skew-prefix    	      32	   3956462 ns/op	   1068552 resident_B	 6307408 B/op	       8 allocs/op
+BenchmarkMA66Index/lookup/skew-prefix   	    4598	     28598 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-group-groups-dir-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Index/build/unique         	      20	   5931790 ns/op	   3682820 resident_B	 8397008 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/unique        	    4158	     30876 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/mixed          	      26	   5321383 ns/op	   2375944 resident_B	 7635152 B/op	       8 allocs/op
+BenchmarkMA66Index/lookup/mixed         	    4844	     26597 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/related        	      36	   5012257 ns/op	   1243344 resident_B	 6490320 B/op	       8 allocs/op
+BenchmarkMA66Index/lookup/related       	    4627	     27269 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/skew-prefix    	      32	   3978279 ns/op	   1068552 resident_B	 6307408 B/op	       8 allocs/op
+BenchmarkMA66Index/lookup/skew-prefix   	    4347	     29893 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-group-groups-dir-5.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Index/build/unique         	      20	   6025527 ns/op	   3682820 resident_B	 8397008 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/unique        	    3973	     32543 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/mixed          	      32	   4328490 ns/op	   2375944 resident_B	 7635152 B/op	       8 allocs/op
+BenchmarkMA66Index/lookup/mixed         	    4814	     27259 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/related        	      31	   4204455 ns/op	   1243344 resident_B	 6490320 B/op	       8 allocs/op
+BenchmarkMA66Index/lookup/related       	    4990	     26087 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/skew-prefix    	      30	   4283341 ns/op	   1068552 resident_B	 6307408 B/op	       8 allocs/op
+BenchmarkMA66Index/lookup/skew-prefix   	    4086	     30500 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-group-scatter-groups-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Index/build/unique         	      27	   4618249 ns/op	   3682820 resident_B	 4202704 B/op	       5 allocs/op
+BenchmarkMA66Index/lookup/unique        	    4081	     38570 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/mixed          	      19	   6671980 ns/op	   2375944 resident_B	 5553360 B/op	     328 allocs/op
+BenchmarkMA66Index/lookup/mixed         	    2739	     48179 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/related        	      20	   6301424 ns/op	   1243344 resident_B	 4416496 B/op	     494 allocs/op
+BenchmarkMA66Index/lookup/related       	    2842	     43505 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/skew-prefix    	      30	   4140996 ns/op	   1068552 resident_B	 4234832 B/op	     520 allocs/op
+BenchmarkMA66Index/lookup/skew-prefix   	    4242	     30785 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-group-scatter-groups-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Index/build/unique         	      20	   5816056 ns/op	   3682820 resident_B	 4202704 B/op	       5 allocs/op
+BenchmarkMA66Index/lookup/unique        	    4108	     32668 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/mixed          	      19	   6463914 ns/op	   2375944 resident_B	 5553360 B/op	     328 allocs/op
+BenchmarkMA66Index/lookup/mixed         	    2776	     46466 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/related        	      21	   5890340 ns/op	   1243344 resident_B	 4416496 B/op	     494 allocs/op
+BenchmarkMA66Index/lookup/related       	    2904	     53198 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/skew-prefix    	      22	   5479078 ns/op	   1068552 resident_B	 4234832 B/op	     520 allocs/op
+BenchmarkMA66Index/lookup/skew-prefix   	    4558	     45643 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-group-scatter-groups-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Index/build/unique         	      24	   4649329 ns/op	   3682820 resident_B	 4202704 B/op	       5 allocs/op
+BenchmarkMA66Index/lookup/unique        	    4242	     30225 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/mixed          	      31	   4629170 ns/op	   2375944 resident_B	 5553360 B/op	     328 allocs/op
+BenchmarkMA66Index/lookup/mixed         	    4869	     27035 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/related        	      32	   3822658 ns/op	   1243344 resident_B	 4416496 B/op	     494 allocs/op
+BenchmarkMA66Index/lookup/related       	    5872	     24336 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/skew-prefix    	      37	   3336636 ns/op	   1068552 resident_B	 4234832 B/op	     520 allocs/op
+BenchmarkMA66Index/lookup/skew-prefix   	    4449	     29845 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-group-scatter-groups-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Index/build/unique         	      26	   4819618 ns/op	   3682820 resident_B	 4202704 B/op	       5 allocs/op
+BenchmarkMA66Index/lookup/unique        	    4048	     33087 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/mixed          	      26	   4851415 ns/op	   2375944 resident_B	 5553360 B/op	     328 allocs/op
+BenchmarkMA66Index/lookup/mixed         	    2773	     47435 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/related        	      18	   6228935 ns/op	   1243344 resident_B	 4416496 B/op	     494 allocs/op
+BenchmarkMA66Index/lookup/related       	    2986	     44275 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/skew-prefix    	      24	   5308293 ns/op	   1068552 resident_B	 4234832 B/op	     520 allocs/op
+BenchmarkMA66Index/lookup/skew-prefix   	    2340	     56038 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-group-scatter-groups-5.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Index/build/unique         	      27	   4560598 ns/op	   3682820 resident_B	 4202704 B/op	       5 allocs/op
+BenchmarkMA66Index/lookup/unique        	    4209	     32080 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/mixed          	      30	   4714566 ns/op	   2375944 resident_B	 5553360 B/op	     328 allocs/op
+BenchmarkMA66Index/lookup/mixed         	    4704	     31831 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/related        	      31	   4330801 ns/op	   1243344 resident_B	 4416496 B/op	     494 allocs/op
+BenchmarkMA66Index/lookup/related       	    4155	     29788 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/skew-prefix    	      33	   3768295 ns/op	   1068552 resident_B	 4234832 B/op	     520 allocs/op
+BenchmarkMA66Index/lookup/skew-prefix   	    4533	     29882 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-group-stock-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Index/build/unique         	      21	   5620092 ns/op	   3682820 resident_B	 8396992 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/unique        	    4248	     30616 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/mixed          	      31	   4080562 ns/op	   3682820 resident_B	 8396992 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/mixed         	    2150	     57144 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/related        	      37	   5815390 ns/op	   3682820 resident_B	 8396992 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/related       	    1321	    101814 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/skew-prefix    	      12	   9449958 ns/op	   3682820 resident_B	 8396992 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/skew-prefix   	    2256	     57901 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-group-stock-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Index/build/unique         	      18	   6778153 ns/op	   3682820 resident_B	 8396992 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/unique        	    3997	     33479 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/mixed          	      24	   5750615 ns/op	   3682820 resident_B	 8396992 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/mixed         	    1272	    100588 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/related        	      19	   5851915 ns/op	   3682820 resident_B	 8396992 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/related       	    1576	     85170 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/skew-prefix    	      25	   4825171 ns/op	   3682820 resident_B	 8396992 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/skew-prefix   	    1315	     88635 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-group-stock-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Index/build/unique         	      18	   6944989 ns/op	   3682820 resident_B	 8396992 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/unique        	    4171	     31775 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/mixed          	      25	   9461039 ns/op	   3682820 resident_B	 8396992 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/mixed         	    2198	     65872 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/related        	      24	   4847156 ns/op	   3682820 resident_B	 8396992 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/related       	    1540	     86062 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/skew-prefix    	      22	   6106186 ns/op	   3682820 resident_B	 8396992 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/skew-prefix   	    1352	     99799 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-group-stock-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Index/build/unique         	      15	   7905317 ns/op	   3682820 resident_B	 8396992 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/unique        	    3579	     31444 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/mixed          	      24	   4982487 ns/op	   3682820 resident_B	 8396992 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/mixed         	    2097	     59594 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/related        	      34	   3529899 ns/op	   3682820 resident_B	 8396992 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/related       	    1746	    107167 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/skew-prefix    	      25	   5504803 ns/op	   3682820 resident_B	 8396992 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/skew-prefix   	    2090	     63186 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-group-stock-5.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Index/build/unique         	      16	  10445421 ns/op	   3682820 resident_B	 8396993 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/unique        	    2481	     53376 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/mixed          	      18	   7025383 ns/op	   3682820 resident_B	 8396992 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/mixed         	    1293	     98599 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/related        	      18	   6844491 ns/op	   3682820 resident_B	 8396992 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/related       	     938	    129027 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+BenchmarkMA66Index/build/skew-prefix    	      20	   6401528 ns/op	   3682820 resident_B	 8396992 B/op	       6 allocs/op
+BenchmarkMA66Index/lookup/skew-prefix   	    1334	     98325 ns/op	      4788 queries/op	       0 B/op	       0 allocs/op
+PASS
+
+--- raw/bench-follow-coverage-share-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66ShareDensity/0  	   47542	      2377 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/1  	   25958	      4908 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/2  	   45190	      2850 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/8  	   26236	      5256 ns/op	    3136 B/op	       2 allocs/op
+BenchmarkMA66ShareDensity/9  	   28974	      4721 ns/op	    3200 B/op	       3 allocs/op
+BenchmarkMA66ShareDensity/128         	    8257	     15710 ns/op	    4608 B/op	       3 allocs/op
+BenchmarkMA66ShareDensity/4096        	     433	    357656 ns/op	   52224 B/op	       3 allocs/op
+BenchmarkMA66UniformMarginal/512/1    	  270086	       481.0 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/512/3    	  272976	       498.9 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/512/64   	  275510	       418.9 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/1   	   54520	      3207 ns/op	    1080 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/3   	   36427	      3347 ns/op	    1080 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/64  	   35294	      3773 ns/op	    1080 B/op	       4 allocs/op
+PASS
+
+--- raw/bench-follow-coverage-share-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66ShareDensity/0  	   58921	      2233 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/1  	   40513	      2864 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/2  	   43550	      2921 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/8  	   13932	      9239 ns/op	    3136 B/op	       2 allocs/op
+BenchmarkMA66ShareDensity/9  	   10000	     14191 ns/op	    3200 B/op	       3 allocs/op
+BenchmarkMA66ShareDensity/128         	    7388	     29388 ns/op	    4608 B/op	       3 allocs/op
+BenchmarkMA66ShareDensity/4096        	     100	   1544248 ns/op	   52224 B/op	       3 allocs/op
+BenchmarkMA66UniformMarginal/512/1    	  127089	       894.4 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/512/3    	  319636	       400.8 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/512/64   	  498169	       316.7 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/1   	   56228	      2323 ns/op	    1080 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/3   	   61670	      2194 ns/op	    1080 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/64  	   56863	      2441 ns/op	    1080 B/op	       4 allocs/op
+PASS
+
+--- raw/bench-follow-coverage-share-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66ShareDensity/0  	   59467	      2382 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/1  	   52803	      2575 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/2  	   48805	      2674 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/8  	   30744	      4043 ns/op	    3136 B/op	       2 allocs/op
+BenchmarkMA66ShareDensity/9  	   31934	      4220 ns/op	    3200 B/op	       3 allocs/op
+BenchmarkMA66ShareDensity/128         	    9930	     31830 ns/op	    4608 B/op	       3 allocs/op
+BenchmarkMA66ShareDensity/4096        	     464	    274572 ns/op	   52224 B/op	       3 allocs/op
+BenchmarkMA66UniformMarginal/512/1    	  454284	       396.9 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/512/3    	  512869	       350.1 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/512/64   	  500012	       407.2 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/1   	   46658	      2760 ns/op	    1080 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/3   	   54549	      2559 ns/op	    1080 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/64  	   59323	      2220 ns/op	    1080 B/op	       4 allocs/op
+PASS
+
+--- raw/bench-follow-coverage-share-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66ShareDensity/0  	   32864	      3857 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/1  	   39732	      2863 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/2  	   25552	      5014 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/8  	   18476	      7143 ns/op	    3136 B/op	       2 allocs/op
+BenchmarkMA66ShareDensity/9  	   17227	      8964 ns/op	    3200 B/op	       3 allocs/op
+BenchmarkMA66ShareDensity/128         	    6601	     20708 ns/op	    4608 B/op	       3 allocs/op
+BenchmarkMA66ShareDensity/4096        	     447	    272968 ns/op	   52224 B/op	       3 allocs/op
+BenchmarkMA66UniformMarginal/512/1    	  509420	       300.4 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/512/3    	  500088	       420.2 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/512/64   	  279465	       439.7 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/1   	   40892	      3085 ns/op	    1080 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/3   	   52102	      7353 ns/op	    1080 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/64  	   27955	      4039 ns/op	    1080 B/op	       4 allocs/op
+PASS
+
+--- raw/bench-follow-coverage-share-5.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66ShareDensity/0  	   32155	      3905 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/1  	   26034	      5120 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/2  	   24368	      5301 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/8  	   17841	      6490 ns/op	    3136 B/op	       2 allocs/op
+BenchmarkMA66ShareDensity/9  	   26185	      6822 ns/op	    3200 B/op	       3 allocs/op
+BenchmarkMA66ShareDensity/128         	    6063	     20752 ns/op	    4608 B/op	       3 allocs/op
+BenchmarkMA66ShareDensity/4096        	     392	    444718 ns/op	   52224 B/op	       3 allocs/op
+BenchmarkMA66UniformMarginal/512/1    	  495831	       374.4 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/512/3    	  483079	       508.6 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/512/64   	  308816	       478.2 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/1   	   43350	      3135 ns/op	    1080 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/3   	   34591	      4492 ns/op	    1080 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/64  	   31774	      4364 ns/op	    1080 B/op	       4 allocs/op
+PASS
+
+--- raw/bench-follow-rank-core-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66ShareDensity/0  	   47980	      3802 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/1  	   10000	     24772 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/2  	   47995	      2786 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/8  	   28077	      4511 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/9  	   21096	      5546 ns/op	    3200 B/op	       3 allocs/op
+BenchmarkMA66ShareDensity/128         	    9547	     17021 ns/op	    4608 B/op	       3 allocs/op
+BenchmarkMA66ShareDensity/4096        	     475	    291674 ns/op	   52224 B/op	       3 allocs/op
+BenchmarkMA66UniformMarginal/512/1    	  371751	       358.0 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/512/3    	  350326	       322.5 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/512/64   	  492164	       308.0 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/1   	   59682	      2315 ns/op	    1080 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/3   	   58653	      2850 ns/op	    1080 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/64  	   34221	      3460 ns/op	    1080 B/op	       4 allocs/op
+PASS
+
+--- raw/bench-follow-rank-core-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66ShareDensity/0  	   34543	      3318 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/1  	  137455	      1917 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/2  	   40545	      3150 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/8  	   31857	      4024 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/9  	   22164	      6292 ns/op	    3200 B/op	       3 allocs/op
+BenchmarkMA66ShareDensity/128         	    6645	     19001 ns/op	    4608 B/op	       3 allocs/op
+BenchmarkMA66ShareDensity/4096        	     482	    296973 ns/op	   52224 B/op	       3 allocs/op
+BenchmarkMA66UniformMarginal/512/1    	  377409	       344.9 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/512/3    	  486823	       297.5 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/512/64   	  423832	       306.4 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/1   	   57292	      3141 ns/op	    1080 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/3   	   36902	      3168 ns/op	    1080 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/64  	   52119	      2594 ns/op	    1080 B/op	       4 allocs/op
+PASS
+
+--- raw/bench-follow-rank-core-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66ShareDensity/0  	   60660	      2113 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/1  	  154832	       795.9 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/2  	   50982	      2901 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/8  	   30884	      4188 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/9  	   30104	      5370 ns/op	    3200 B/op	       3 allocs/op
+BenchmarkMA66ShareDensity/128         	    9945	     14015 ns/op	    4608 B/op	       3 allocs/op
+BenchmarkMA66ShareDensity/4096        	     146	    764024 ns/op	   52224 B/op	       3 allocs/op
+BenchmarkMA66UniformMarginal/512/1    	  251536	       503.7 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/512/3    	  504330	       297.1 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/512/64   	  491401	       417.6 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/1   	   55173	      2328 ns/op	    1080 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/3   	   56265	      2325 ns/op	    1080 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/64  	   58346	      2400 ns/op	    1080 B/op	       4 allocs/op
+PASS
+
+--- raw/bench-follow-rank-core-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66ShareDensity/0  	   58728	      2633 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/1  	   92864	      1312 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/2  	   27429	      4843 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/8  	   19173	      6833 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/9  	   18460	      7095 ns/op	    3200 B/op	       3 allocs/op
+BenchmarkMA66ShareDensity/128         	    6373	     21791 ns/op	    4608 B/op	       3 allocs/op
+BenchmarkMA66ShareDensity/4096        	     334	    398685 ns/op	   52224 B/op	       3 allocs/op
+BenchmarkMA66UniformMarginal/512/1    	  459739	       584.0 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/512/3    	  227874	       681.3 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/512/64   	  128733	      1428 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/1   	   21962	      7198 ns/op	    1080 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/3   	   60525	      2764 ns/op	    1080 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/64  	   47306	      2902 ns/op	    1080 B/op	       4 allocs/op
+PASS
+
+--- raw/bench-follow-rank-core-5.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66ShareDensity/0  	   36182	      3331 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/1  	  100879	      1314 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/2  	   23895	      5504 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/8  	   16898	      7848 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/9  	   16059	      8193 ns/op	    3200 B/op	       3 allocs/op
+BenchmarkMA66ShareDensity/128         	    5836	     22523 ns/op	    4608 B/op	       3 allocs/op
+BenchmarkMA66ShareDensity/4096        	     315	    670682 ns/op	   52224 B/op	       3 allocs/op
+BenchmarkMA66UniformMarginal/512/1    	  258058	       574.0 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/512/3    	  254694	       557.5 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/512/64   	  254738	       518.1 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/1   	   33547	      4092 ns/op	    1080 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/3   	   31264	      4241 ns/op	    1080 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/64  	   28140	      4612 ns/op	    1080 B/op	       4 allocs/op
+PASS
+
+--- raw/bench-follow-share-fast-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66ShareDensity/0  	   54018	      2324 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/1  	  199221	       700.0 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/2  	   42751	      4252 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/8  	   28338	      4959 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/9  	   22483	      5223 ns/op	    3200 B/op	       3 allocs/op
+BenchmarkMA66ShareDensity/128         	    9298	     18712 ns/op	    4608 B/op	       3 allocs/op
+BenchmarkMA66ShareDensity/4096        	     412	    340211 ns/op	   52224 B/op	       3 allocs/op
+BenchmarkMA66UniformMarginal/512/1    	   82274	      1657 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/512/3    	   41502	      3186 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/512/64   	   43440	      3155 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/1   	    4476	     28435 ns/op	    1080 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/3   	    1155	     95773 ns/op	    1080 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/64  	    2356	     51797 ns/op	    1080 B/op	       4 allocs/op
+PASS
+
+--- raw/bench-follow-share-fast-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66ShareDensity/0  	   34399	      3937 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/1  	  142936	       865.2 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/2  	   35282	      3569 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/8  	   24036	      6497 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/9  	   25627	      4966 ns/op	    3200 B/op	       3 allocs/op
+BenchmarkMA66ShareDensity/128         	    9264	     17854 ns/op	    4608 B/op	       3 allocs/op
+BenchmarkMA66ShareDensity/4096        	     337	    329490 ns/op	   52224 B/op	       3 allocs/op
+BenchmarkMA66UniformMarginal/512/1    	   74174	      1947 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/512/3    	   32820	      3983 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/512/64   	   39350	      7651 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/1   	    1848	     62817 ns/op	    1080 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/3   	    2456	     47817 ns/op	    1080 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/64  	    1975	     62655 ns/op	    1080 B/op	       4 allocs/op
+PASS
+
+--- raw/bench-follow-share-fast-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66ShareDensity/0  	   50649	      2432 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/1  	  176443	       784.7 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/2  	   40429	      5681 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/8  	   10000	     28752 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/9  	   28915	      5741 ns/op	    3200 B/op	       3 allocs/op
+BenchmarkMA66ShareDensity/128         	    6554	     19994 ns/op	    4608 B/op	       3 allocs/op
+BenchmarkMA66ShareDensity/4096        	     459	    281162 ns/op	   52224 B/op	       3 allocs/op
+BenchmarkMA66UniformMarginal/512/1    	   81043	      1613 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/512/3    	   41742	      3176 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/512/64   	   42199	      3407 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/1   	    5632	     23852 ns/op	    1080 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/3   	    2708	     48546 ns/op	    1080 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/64  	    2668	     48937 ns/op	    1080 B/op	       4 allocs/op
+PASS
+
+--- raw/bench-follow-share-fast-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66ShareDensity/0  	   55456	      2214 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/1  	  160465	       863.1 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/2  	   33669	      3795 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/8  	   27451	      4552 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/9  	   24597	      6282 ns/op	    3200 B/op	       3 allocs/op
+BenchmarkMA66ShareDensity/128         	    9223	     15192 ns/op	    4608 B/op	       3 allocs/op
+BenchmarkMA66ShareDensity/4096        	     506	    259000 ns/op	   52224 B/op	       3 allocs/op
+BenchmarkMA66UniformMarginal/512/1    	   86592	      2328 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/512/3    	   44481	      3079 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/512/64   	   40635	      3241 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/1   	    2870	     47393 ns/op	    1080 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/3   	    2714	     52805 ns/op	    1080 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/64  	    2430	     52482 ns/op	    1080 B/op	       4 allocs/op
+PASS
+
+--- raw/bench-follow-share-fast-5.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66ShareDensity/0  	   54180	      2827 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/1  	  129752	      1000 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/2  	   44370	      3150 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/8  	   30583	      4559 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/9  	   19468	     14827 ns/op	    3200 B/op	       3 allocs/op
+BenchmarkMA66ShareDensity/128         	    5853	     22737 ns/op	    4608 B/op	       3 allocs/op
+BenchmarkMA66ShareDensity/4096        	     308	    425410 ns/op	   52224 B/op	       3 allocs/op
+BenchmarkMA66UniformMarginal/512/1    	   44372	      2738 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/512/3    	   39998	      3370 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/512/64   	   40014	      3218 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/1   	    4430	     32995 ns/op	    1080 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/3   	    2634	     49242 ns/op	    1080 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/64  	    2648	     49765 ns/op	    1080 B/op	       4 allocs/op
+PASS
+
+--- raw/bench-follow-stock-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66ShareDensity/0  	   45381	      2704 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/1  	   43149	      3152 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/2  	   36271	      3974 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/8  	   29511	      4589 ns/op	    3136 B/op	       2 allocs/op
+BenchmarkMA66ShareDensity/9  	   27271	      4890 ns/op	    3200 B/op	       3 allocs/op
+BenchmarkMA66ShareDensity/128         	    8252	     14858 ns/op	    4608 B/op	       3 allocs/op
+BenchmarkMA66ShareDensity/4096        	     460	    370484 ns/op	   52224 B/op	       3 allocs/op
+BenchmarkMA66UniformMarginal/512/1    	   42579	      3426 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/512/3    	   37189	      3980 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/512/64   	   37816	      4187 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/1   	    5924	     23034 ns/op	    1080 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/3   	    2736	     48590 ns/op	    1080 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/64  	    2871	     48616 ns/op	    1080 B/op	       4 allocs/op
+PASS
+
+--- raw/bench-follow-stock-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66ShareDensity/0  	   50731	      2444 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/1  	   33092	      4786 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/2  	   27169	      4718 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/8  	   30790	      5053 ns/op	    3136 B/op	       2 allocs/op
+BenchmarkMA66ShareDensity/9  	   30214	      4387 ns/op	    3200 B/op	       3 allocs/op
+BenchmarkMA66ShareDensity/128         	    9886	     14035 ns/op	    4608 B/op	       3 allocs/op
+BenchmarkMA66ShareDensity/4096        	     506	    300453 ns/op	   52224 B/op	       3 allocs/op
+BenchmarkMA66UniformMarginal/512/1    	   68586	      1793 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/512/3    	   36412	      3501 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/512/64   	   40198	      3484 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/1   	    5757	     23888 ns/op	    1080 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/3   	    2761	     49745 ns/op	    1080 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/64  	    2859	     70514 ns/op	    1080 B/op	       4 allocs/op
+PASS
+
+--- raw/bench-follow-stock-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66ShareDensity/0  	   32606	      8061 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/1  	   37359	      3799 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/2  	   39394	      3435 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/8  	   28366	      5335 ns/op	    3136 B/op	       2 allocs/op
+BenchmarkMA66ShareDensity/9  	   20313	      6219 ns/op	    3200 B/op	       3 allocs/op
+BenchmarkMA66ShareDensity/128         	    8646	     17170 ns/op	    4608 B/op	       3 allocs/op
+BenchmarkMA66ShareDensity/4096        	     324	    396360 ns/op	   52224 B/op	       3 allocs/op
+BenchmarkMA66UniformMarginal/512/1    	   55314	      2365 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/512/3    	   31364	      3630 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/512/64   	   39842	      3349 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/1   	    5937	     22784 ns/op	    1080 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/3   	    2800	     51837 ns/op	    1080 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/64  	    2503	     50380 ns/op	    1080 B/op	       4 allocs/op
+PASS
+
+--- raw/bench-follow-stock-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66ShareDensity/0  	   50184	      2760 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/1  	   10000	     24754 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/2  	   13123	      8550 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/8  	   29048	      4593 ns/op	    3136 B/op	       2 allocs/op
+BenchmarkMA66ShareDensity/9  	   27946	      6185 ns/op	    3200 B/op	       3 allocs/op
+BenchmarkMA66ShareDensity/128         	    9006	     15811 ns/op	    4608 B/op	       3 allocs/op
+BenchmarkMA66ShareDensity/4096        	     406	    310303 ns/op	   52224 B/op	       3 allocs/op
+BenchmarkMA66UniformMarginal/512/1    	   66051	      2608 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/512/3    	   41132	      3204 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/512/64   	   41020	      3188 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/1   	    3108	     39368 ns/op	    1080 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/3   	    2884	     48822 ns/op	    1080 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/64  	    2463	     50407 ns/op	    1080 B/op	       4 allocs/op
+PASS
+
+--- raw/bench-follow-stock-5.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66ShareDensity/0  	   35907	      3429 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/1  	   44199	      3009 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/2  	   42618	      3125 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA66ShareDensity/8  	   10000	     30520 ns/op	    3136 B/op	       2 allocs/op
+BenchmarkMA66ShareDensity/9  	   29516	      4600 ns/op	    3200 B/op	       3 allocs/op
+BenchmarkMA66ShareDensity/128         	    8816	     14412 ns/op	    4608 B/op	       3 allocs/op
+BenchmarkMA66ShareDensity/4096        	     488	    369037 ns/op	   52224 B/op	       3 allocs/op
+BenchmarkMA66UniformMarginal/512/1    	   43886	      2971 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/512/3    	   39888	      3149 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/512/64   	   45276	      2997 ns/op	     120 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/1   	    5835	     30278 ns/op	    1080 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/3   	    2862	     48296 ns/op	    1080 B/op	       4 allocs/op
+BenchmarkMA66UniformMarginal/8192/64  	    2862	     47438 ns/op	    1080 B/op	       4 allocs/op
+PASS
+
+--- raw/bench-copyroll-inline-copy-roll-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Features/8192/false         	    9104	     17630 ns/op	 464.66 MB/s	    5360 B/op	       9 allocs/op
+BenchmarkMA66Features/8192/true          	    8184	     17937 ns/op	 456.71 MB/s	    2672 B/op	       8 allocs/op
+BenchmarkMA66Features/96000/false        	     748	    209058 ns/op	 459.20 MB/s	   43504 B/op	      12 allocs/op
+BenchmarkMA66Features/96000/true         	     574	    258157 ns/op	 371.87 MB/s	   64752 B/op	      13 allocs/op
+BenchmarkMA66Features/1048576/false      	      44	   3035335 ns/op	 345.46 MB/s	  636144 B/op	      19 allocs/op
+BenchmarkMA66Features/1048576/true       	      57	   3152230 ns/op	 332.65 MB/s	  636144 B/op	      19 allocs/op
+BenchmarkMA66Features/4195404/false      	      15	   8407722 ns/op	 498.99 MB/s	  645050 B/op	      28 allocs/op
+BenchmarkMA66Features/4195404/true       	      19	   7822191 ns/op	 536.35 MB/s	  645011 B/op	      28 allocs/op
+PASS
+
+--- raw/bench-copyroll-inline-copy-roll-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Features/8192/false         	    5136	     38632 ns/op	 212.05 MB/s	    5360 B/op	       9 allocs/op
+BenchmarkMA66Features/8192/true          	    8952	     17227 ns/op	 475.54 MB/s	    2672 B/op	       8 allocs/op
+BenchmarkMA66Features/96000/false        	     800	    172813 ns/op	 555.51 MB/s	   43504 B/op	      12 allocs/op
+BenchmarkMA66Features/96000/true         	     696	    265152 ns/op	 362.06 MB/s	   64752 B/op	      13 allocs/op
+BenchmarkMA66Features/1048576/false      	      45	   3251662 ns/op	 322.47 MB/s	  636144 B/op	      19 allocs/op
+BenchmarkMA66Features/1048576/true       	      48	   2642353 ns/op	 396.83 MB/s	  636144 B/op	      19 allocs/op
+BenchmarkMA66Features/4195404/false      	      18	   6220577 ns/op	 674.44 MB/s	  645044 B/op	      28 allocs/op
+BenchmarkMA66Features/4195404/true       	      21	   6016746 ns/op	 697.29 MB/s	  645011 B/op	      28 allocs/op
+PASS
+
+--- raw/bench-copyroll-inline-copy-roll-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Features/8192/false         	    9501	     18641 ns/op	 439.46 MB/s	    5360 B/op	       9 allocs/op
+BenchmarkMA66Features/8192/true          	   10000	     11903 ns/op	 688.23 MB/s	    2672 B/op	       8 allocs/op
+BenchmarkMA66Features/96000/false        	     758	    180988 ns/op	 530.42 MB/s	   43504 B/op	      12 allocs/op
+BenchmarkMA66Features/96000/true         	     679	    188540 ns/op	 509.18 MB/s	   64752 B/op	      13 allocs/op
+BenchmarkMA66Features/1048576/false      	      54	   2518428 ns/op	 416.36 MB/s	  636144 B/op	      19 allocs/op
+BenchmarkMA66Features/1048576/true       	      60	   2326475 ns/op	 450.71 MB/s	  636144 B/op	      19 allocs/op
+BenchmarkMA66Features/4195404/false      	      20	   6260989 ns/op	 670.09 MB/s	  645040 B/op	      28 allocs/op
+BenchmarkMA66Features/4195404/true       	      21	   6076250 ns/op	 690.46 MB/s	  645011 B/op	      28 allocs/op
+PASS
+
+--- raw/bench-copyroll-inline-copy-roll-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Features/8192/false         	    7033	     17107 ns/op	 478.88 MB/s	    5360 B/op	       9 allocs/op
+BenchmarkMA66Features/8192/true          	    9490	     13793 ns/op	 593.92 MB/s	    2672 B/op	       8 allocs/op
+BenchmarkMA66Features/96000/false        	     734	    242330 ns/op	 396.15 MB/s	   43504 B/op	      12 allocs/op
+BenchmarkMA66Features/96000/true         	     596	    390652 ns/op	 245.74 MB/s	   64752 B/op	      13 allocs/op
+BenchmarkMA66Features/1048576/false      	      25	  12122525 ns/op	  86.50 MB/s	  636144 B/op	      19 allocs/op
+BenchmarkMA66Features/1048576/true       	      49	   3016513 ns/op	 347.61 MB/s	  636144 B/op	      19 allocs/op
+BenchmarkMA66Features/4195404/false      	      18	   7183440 ns/op	 584.04 MB/s	  645043 B/op	      28 allocs/op
+BenchmarkMA66Features/4195404/true       	      19	   8224650 ns/op	 510.10 MB/s	  645011 B/op	      28 allocs/op
+PASS
+
+--- raw/bench-copyroll-inline-copy-roll-5.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Features/8192/false         	    9139	     21326 ns/op	 384.14 MB/s	    5360 B/op	       9 allocs/op
+BenchmarkMA66Features/8192/true          	   10000	     11819 ns/op	 693.10 MB/s	    2672 B/op	       8 allocs/op
+BenchmarkMA66Features/96000/false        	     800	    168484 ns/op	 569.79 MB/s	   43504 B/op	      12 allocs/op
+BenchmarkMA66Features/96000/true         	     720	    193957 ns/op	 494.95 MB/s	   64752 B/op	      13 allocs/op
+BenchmarkMA66Features/1048576/false      	      46	   2657374 ns/op	 394.59 MB/s	  636144 B/op	      19 allocs/op
+BenchmarkMA66Features/1048576/true       	      55	   2481963 ns/op	 422.48 MB/s	  636144 B/op	      19 allocs/op
+BenchmarkMA66Features/4195404/false      	      18	   6641302 ns/op	 631.71 MB/s	  645044 B/op	      28 allocs/op
+BenchmarkMA66Features/4195404/true       	      21	   5901637 ns/op	 710.89 MB/s	  645011 B/op	      28 allocs/op
+PASS
+
+--- raw/bench-copyroll-stock-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Features/8192/false         	    7124	     22544 ns/op	 363.37 MB/s	    5705 B/op	      14 allocs/op
+BenchmarkMA66Features/8192/true          	    8569	     18196 ns/op	 450.21 MB/s	    3017 B/op	      13 allocs/op
+BenchmarkMA66Features/96000/false        	     535	    244554 ns/op	 392.55 MB/s	   43849 B/op	      17 allocs/op
+BenchmarkMA66Features/96000/true         	     367	    417277 ns/op	 230.06 MB/s	   65097 B/op	      18 allocs/op
+BenchmarkMA66Features/1048576/false      	      46	   3887175 ns/op	 269.75 MB/s	  636492 B/op	      24 allocs/op
+BenchmarkMA66Features/1048576/true       	      37	   3346673 ns/op	 313.32 MB/s	  636492 B/op	      24 allocs/op
+BenchmarkMA66Features/4195404/false      	      15	   8231265 ns/op	 509.69 MB/s	  645012 B/op	      28 allocs/op
+BenchmarkMA66Features/4195404/true       	      14	  11486209 ns/op	 365.26 MB/s	  645011 B/op	      28 allocs/op
+PASS
+
+--- raw/bench-copyroll-stock-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Features/8192/false         	    7054	     18898 ns/op	 433.48 MB/s	    5705 B/op	      14 allocs/op
+BenchmarkMA66Features/8192/true          	    9049	     16188 ns/op	 506.07 MB/s	    3017 B/op	      13 allocs/op
+BenchmarkMA66Features/96000/false        	     630	    225725 ns/op	 425.30 MB/s	   43849 B/op	      17 allocs/op
+BenchmarkMA66Features/96000/true         	     391	    360955 ns/op	 265.96 MB/s	   65097 B/op	      18 allocs/op
+BenchmarkMA66Features/1048576/false      	      28	   4664028 ns/op	 224.82 MB/s	  636492 B/op	      24 allocs/op
+BenchmarkMA66Features/1048576/true       	      28	   4533073 ns/op	 231.32 MB/s	  636493 B/op	      24 allocs/op
+BenchmarkMA66Features/4195404/false      	       9	  12742655 ns/op	 329.24 MB/s	  645011 B/op	      28 allocs/op
+BenchmarkMA66Features/4195404/true       	      15	   8613961 ns/op	 487.05 MB/s	  645012 B/op	      28 allocs/op
+PASS
+
+--- raw/bench-copyroll-stock-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Features/8192/false         	    6727	     18737 ns/op	 437.21 MB/s	    5705 B/op	      14 allocs/op
+BenchmarkMA66Features/8192/true          	    8780	     16129 ns/op	 507.92 MB/s	    3017 B/op	      13 allocs/op
+BenchmarkMA66Features/96000/false        	     627	    209019 ns/op	 459.29 MB/s	   43849 B/op	      17 allocs/op
+BenchmarkMA66Features/96000/true         	     573	    222929 ns/op	 430.63 MB/s	   65097 B/op	      18 allocs/op
+BenchmarkMA66Features/1048576/false      	      44	   3538862 ns/op	 296.30 MB/s	  636492 B/op	      24 allocs/op
+BenchmarkMA66Features/1048576/true       	      49	   2671922 ns/op	 392.44 MB/s	  636492 B/op	      24 allocs/op
+BenchmarkMA66Features/4195404/false      	      16	   7627037 ns/op	 550.07 MB/s	  645012 B/op	      28 allocs/op
+BenchmarkMA66Features/4195404/true       	      16	   7500147 ns/op	 559.38 MB/s	  645012 B/op	      28 allocs/op
+PASS
+
+--- raw/bench-copyroll-stock-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Features/8192/false         	    7093	     18512 ns/op	 442.52 MB/s	    5705 B/op	      14 allocs/op
+BenchmarkMA66Features/8192/true          	    8133	     16409 ns/op	 499.23 MB/s	    3017 B/op	      13 allocs/op
+BenchmarkMA66Features/96000/false        	     627	    208319 ns/op	 460.83 MB/s	   43849 B/op	      17 allocs/op
+BenchmarkMA66Features/96000/true         	     628	    213208 ns/op	 450.26 MB/s	   65097 B/op	      18 allocs/op
+BenchmarkMA66Features/1048576/false      	      46	   2886947 ns/op	 363.21 MB/s	  636492 B/op	      24 allocs/op
+BenchmarkMA66Features/1048576/true       	      49	   2808657 ns/op	 373.34 MB/s	  636493 B/op	      24 allocs/op
+BenchmarkMA66Features/4195404/false      	      15	   7730682 ns/op	 542.70 MB/s	  645012 B/op	      28 allocs/op
+BenchmarkMA66Features/4195404/true       	      16	   9322194 ns/op	 450.04 MB/s	  645012 B/op	      28 allocs/op
+PASS
+
+--- raw/bench-copyroll-stock-5.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA66Features/8192/false         	    3558	     33005 ns/op	 248.20 MB/s	    5705 B/op	      14 allocs/op
+BenchmarkMA66Features/8192/true          	    5602	     22187 ns/op	 369.23 MB/s	    3017 B/op	      13 allocs/op
+BenchmarkMA66Features/96000/false        	     660	    201587 ns/op	 476.22 MB/s	   43849 B/op	      17 allocs/op
+BenchmarkMA66Features/96000/true         	     620	    213615 ns/op	 449.41 MB/s	   65097 B/op	      18 allocs/op
+BenchmarkMA66Features/1048576/false      	      46	   2879558 ns/op	 364.14 MB/s	  636492 B/op	      24 allocs/op
+BenchmarkMA66Features/1048576/true       	      50	   2736552 ns/op	 383.17 MB/s	  636493 B/op	      24 allocs/op
+BenchmarkMA66Features/4195404/false      	      16	   8328410 ns/op	 503.75 MB/s	  645012 B/op	      28 allocs/op
+BenchmarkMA66Features/4195404/true       	      16	   7693016 ns/op	 545.35 MB/s	  645012 B/op	      28 allocs/op
+PASS

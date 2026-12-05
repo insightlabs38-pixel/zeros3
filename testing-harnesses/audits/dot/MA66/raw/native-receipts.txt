@@ -1,0 +1,464 @@
+
+--- raw/baseline-binary-wide.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=binary-wide phase=cold n=560 features=302221 index_B=4164944 index_alloc_B=9535680 index_allocs=6 index_ns=12279971 extract_ns=358682001 rank_ns=48780015 verify_ns=1019977585 whole_ns=4282585100 alloc_B=4391911784 allocs=1329567 verified=642 singles=2240 multi=276 multigain=77928 encodes=7548 evals=1042256 changes=448 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=0 plan=5448684b2c5a15909cad20d58f5d17c248cf2a649232d97b04f52c1edebe3d5f
+--- PASS: TestMA66NativeRegion (4.32s)
+PASS
+
+--- raw/baseline-df32.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=df32 phase=cold n=28 features=31586 index_B=412504 index_alloc_B=966848 index_allocs=6 index_ns=1236725 extract_ns=31019475 rank_ns=2914136 verify_ns=226639748 whole_ns=744498481 alloc_B=363945632 allocs=40136 verified=106 singles=88 multi=14 multigain=26731 encodes=306 evals=13905 changes=20 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=0 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma66_native_test.go:134: MA66APPLY published=20 records=26 bytes=50507 exact=11fdb564c64e2d320700f236fd84e70a8c8ef06b63f0a91479fef3ce5a3f9e46
+--- PASS: TestMA66NativeRegion (1.90s)
+PASS
+
+--- raw/baseline-ladder-wide.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=ladder-wide phase=cold n=640 features=359045 index_B=4848832 index_alloc_B=11124928 index_allocs=6 index_ns=13196994 extract_ns=936520570 rank_ns=60391718 verify_ns=1923252283 whole_ns=9416737218 alloc_B=5219090728 allocs=1084987 verified=713 singles=2554 multi=352 multigain=605847 encodes=8718 evals=471728 changes=490 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=0 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+--- PASS: TestMA66NativeRegion (9.46s)
+PASS
+
+--- raw/baseline-text-wide.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=text-wide phase=cold n=480 features=264343 index_B=3708408 index_alloc_B=8478912 index_allocs=6 index_ns=11341055 extract_ns=318869652 rank_ns=32366689 verify_ns=971148092 whole_ns=5628581092 alloc_B=3939433072 allocs=782564 verified=553 singles=1920 multi=277 multigain=489168 encodes=6591 evals=312479 changes=384 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=0 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+--- PASS: TestMA66NativeRegion (5.66s)
+PASS
+
+--- raw/native-binary-wide-groups-dir-1.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=binary-wide phase=cold n=560 features=302221 index_B=2047908 index_alloc_B=7946448 index_allocs=8 index_ns=24684934 extract_ns=616705403 rank_ns=58545319 verify_ns=1332926886 whole_ns=6266187035 alloc_B=7684894480 allocs=1604770 verified=642 singles=2240 multi=276 multigain=77928 encodes=7548 evals=1042256 changes=448 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=3958 plan=5448684b2c5a15909cad20d58f5d17c248cf2a649232d97b04f52c1edebe3d5f
+    ma66_native_test.go:65: MA66NATIVE family=binary-wide phase=warm n=560 features=302221 index_B=2047908 index_alloc_B=7946448 index_allocs=8 index_ns=11410819 extract_ns=45125311 rank_ns=39492177 verify_ns=39700580 whole_ns=826706693 alloc_B=314472976 allocs=936834 verified=0 singles=2240 multi=0 multigain=0 encodes=0 evals=1042256 changes=448 featurehits=560 optionhits=2516 shortlisthits=560 cachewrites=0 plan=5448684b2c5a15909cad20d58f5d17c248cf2a649232d97b04f52c1edebe3d5f
+--- PASS: TestMA66NativeRegion (7.18s)
+PASS
+
+--- raw/native-binary-wide-scatter-groups-1.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=binary-wide phase=cold n=560 features=302221 index_B=2047908 index_alloc_B=5530144 index_allocs=15 index_ns=6457639 extract_ns=500931708 rank_ns=38472188 verify_ns=1219889356 whole_ns=5800284192 alloc_B=7689932944 allocs=1604913 verified=642 singles=2240 multi=276 multigain=77928 encodes=7548 evals=1042256 changes=448 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=3958 plan=5448684b2c5a15909cad20d58f5d17c248cf2a649232d97b04f52c1edebe3d5f
+    ma66_native_test.go:65: MA66NATIVE family=binary-wide phase=warm n=560 features=302221 index_B=2047908 index_alloc_B=5530144 index_allocs=15 index_ns=8302048 extract_ns=31996570 rank_ns=40690899 verify_ns=40829349 whole_ns=893926731 alloc_B=312059504 allocs=936858 verified=0 singles=2240 multi=0 multigain=0 encodes=0 evals=1042256 changes=448 featurehits=560 optionhits=2516 shortlisthits=560 cachewrites=0 plan=5448684b2c5a15909cad20d58f5d17c248cf2a649232d97b04f52c1edebe3d5f
+--- PASS: TestMA66NativeRegion (6.81s)
+PASS
+
+--- raw/native-binary-wide-stock-1.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=binary-wide phase=cold n=560 features=302221 index_B=4164944 index_alloc_B=9535680 index_allocs=6 index_ns=11676096 extract_ns=524580613 rank_ns=41835280 verify_ns=1290852754 whole_ns=5969880225 alloc_B=7688902272 allocs=1604809 verified=642 singles=2240 multi=276 multigain=77928 encodes=7548 evals=1042256 changes=448 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=3958 plan=5448684b2c5a15909cad20d58f5d17c248cf2a649232d97b04f52c1edebe3d5f
+    ma66_native_test.go:65: MA66NATIVE family=binary-wide phase=warm n=560 features=302221 index_B=4164944 index_alloc_B=9535680 index_allocs=6 index_ns=9052466 extract_ns=33204975 rank_ns=45781861 verify_ns=45925128 whole_ns=1085399598 alloc_B=314986528 allocs=936825 verified=0 singles=2240 multi=0 multigain=0 encodes=0 evals=1042256 changes=448 featurehits=560 optionhits=2516 shortlisthits=560 cachewrites=0 plan=5448684b2c5a15909cad20d58f5d17c248cf2a649232d97b04f52c1edebe3d5f
+--- PASS: TestMA66NativeRegion (7.25s)
+PASS
+
+--- raw/native-df32-groups-dir-1.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=df32 phase=cold n=28 features=31586 index_B=265536 index_alloc_B=854224 index_allocs=8 index_ns=815261 extract_ns=46916428 rank_ns=2951604 verify_ns=254092454 whole_ns=866372470 alloc_B=517037360 allocs=54242 verified=106 singles=88 multi=14 multigain=26731 encodes=306 evals=13905 changes=20 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=177 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma66_native_test.go:65: MA66NATIVE family=df32 phase=warm n=28 features=31586 index_B=265536 index_alloc_B=854224 index_allocs=8 index_ns=1558243 extract_ns=11665861 rank_ns=3929940 verify_ns=5025216 whole_ns=247611439 alloc_B=18566232 allocs=24396 verified=0 singles=88 multi=0 multigain=0 encodes=0 evals=13905 changes=20 featurehits=28 optionhits=102 shortlisthits=26 cachewrites=0 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma66_native_test.go:134: MA66APPLY published=20 records=26 bytes=50507 exact=11fdb564c64e2d320700f236fd84e70a8c8ef06b63f0a91479fef3ce5a3f9e46
+--- PASS: TestMA66NativeRegion (1.69s)
+PASS
+
+--- raw/native-df32-inline-copy-1.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=df32 phase=cold n=28 features=31586 index_B=412504 index_alloc_B=966848 index_allocs=6 index_ns=1091168 extract_ns=48798028 rank_ns=4118247 verify_ns=383087607 whole_ns=1245808199 alloc_B=514899024 allocs=54005 verified=106 singles=88 multi=14 multigain=26731 encodes=306 evals=13905 changes=20 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=177 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma66_native_test.go:65: MA66NATIVE family=df32 phase=warm n=28 features=31586 index_B=412504 index_alloc_B=966848 index_allocs=6 index_ns=667047 extract_ns=2528307 rank_ns=3152470 verify_ns=3618132 whole_ns=64328116 alloc_B=18669552 allocs=24387 verified=0 singles=88 multi=0 multigain=0 encodes=0 evals=13905 changes=20 featurehits=28 optionhits=102 shortlisthits=26 cachewrites=0 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma66_native_test.go:134: MA66APPLY published=20 records=26 bytes=50507 exact=11fdb564c64e2d320700f236fd84e70a8c8ef06b63f0a91479fef3ce5a3f9e46
+--- PASS: TestMA66NativeRegion (1.83s)
+PASS
+
+--- raw/native-df32-range-1.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=df32 phase=cold n=28 features=31586 index_B=412504 index_alloc_B=966848 index_allocs=6 index_ns=1291205 extract_ns=52844890 rank_ns=4990012 verify_ns=247687878 whole_ns=840034650 alloc_B=517736832 allocs=54213 verified=106 singles=88 multi=14 multigain=26731 encodes=306 evals=13905 changes=20 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=177 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma66_native_test.go:65: MA66NATIVE family=df32 phase=warm n=28 features=31586 index_B=412504 index_alloc_B=966848 index_allocs=6 index_ns=667868 extract_ns=2345350 rank_ns=2979348 verify_ns=3316026 whole_ns=58569706 alloc_B=18114352 allocs=24397 verified=0 singles=88 multi=0 multigain=0 encodes=0 evals=13905 changes=20 featurehits=28 optionhits=102 shortlisthits=26 cachewrites=0 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma66_native_test.go:134: MA66APPLY published=20 records=26 bytes=50507 exact=11fdb564c64e2d320700f236fd84e70a8c8ef06b63f0a91479fef3ce5a3f9e46
+--- PASS: TestMA66NativeRegion (1.85s)
+PASS
+
+--- raw/native-df32-scatter-groups-1.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=df32 phase=cold n=28 features=31586 index_B=265536 index_alloc_B=600368 index_allocs=10 index_ns=705636 extract_ns=54261838 rank_ns=4312997 verify_ns=240573814 whole_ns=818675263 alloc_B=514243872 allocs=54168 verified=106 singles=88 multi=14 multigain=26731 encodes=306 evals=13905 changes=20 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=177 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma66_native_test.go:65: MA66NATIVE family=df32 phase=warm n=28 features=31586 index_B=265536 index_alloc_B=600368 index_allocs=10 index_ns=495588 extract_ns=2274464 rank_ns=3125196 verify_ns=3452903 whole_ns=63025037 alloc_B=18303184 allocs=24387 verified=0 singles=88 multi=0 multigain=0 encodes=0 evals=13905 changes=20 featurehits=28 optionhits=102 shortlisthits=26 cachewrites=0 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma66_native_test.go:134: MA66APPLY published=20 records=26 bytes=50507 exact=11fdb564c64e2d320700f236fd84e70a8c8ef06b63f0a91479fef3ce5a3f9e46
+--- PASS: TestMA66NativeRegion (1.37s)
+PASS
+
+--- raw/native-df32-stock-1.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=df32 phase=cold n=28 features=31586 index_B=412504 index_alloc_B=966848 index_allocs=6 index_ns=954661 extract_ns=56928739 rank_ns=4379600 verify_ns=584532927 whole_ns=1508839127 alloc_B=517635592 allocs=54164 verified=106 singles=88 multi=14 multigain=26731 encodes=306 evals=13905 changes=20 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=177 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma66_native_test.go:65: MA66NATIVE family=df32 phase=warm n=28 features=31586 index_B=412504 index_alloc_B=966848 index_allocs=6 index_ns=698945 extract_ns=2449418 rank_ns=2987693 verify_ns=3319462 whole_ns=75280233 alloc_B=18670240 allocs=24398 verified=0 singles=88 multi=0 multigain=0 encodes=0 evals=13905 changes=20 featurehits=28 optionhits=102 shortlisthits=26 cachewrites=0 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma66_native_test.go:134: MA66APPLY published=20 records=26 bytes=50507 exact=11fdb564c64e2d320700f236fd84e70a8c8ef06b63f0a91479fef3ce5a3f9e46
+--- PASS: TestMA66NativeRegion (2.12s)
+PASS
+
+--- raw/native-ladder-wide-groups-dir-1.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=ladder-wide phase=cold n=640 features=359045 index_B=2678956 index_alloc_B=9494736 index_allocs=8 index_ns=11624304 extract_ns=527650003 rank_ns=45973797 verify_ns=1817184825 whole_ns=10872153297 alloc_B=8994158032 allocs=1397447 verified=713 singles=2554 multi=352 multigain=605847 encodes=8718 evals=471728 changes=490 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=4546 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+    ma66_native_test.go:65: MA66NATIVE family=ladder-wide phase=warm n=640 features=359045 index_B=2678956 index_alloc_B=9494736 index_allocs=8 index_ns=18944151 extract_ns=51759210 rank_ns=310246668 verify_ns=317605498 whole_ns=1329252200 alloc_B=336996480 allocs=654984 verified=0 singles=2554 multi=0 multigain=0 encodes=0 evals=468341 changes=490 featurehits=640 optionhits=2906 shortlisthits=640 cachewrites=0 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+--- PASS: TestMA66NativeRegion (12.27s)
+PASS
+
+--- raw/native-ladder-wide-inline-copy-1.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=ladder-wide phase=cold n=640 features=359045 index_B=4848832 index_alloc_B=11124928 index_allocs=6 index_ns=11337976 extract_ns=629321669 rank_ns=56213425 verify_ns=1412690094 whole_ns=9817260330 alloc_B=8997855976 allocs=1394228 verified=713 singles=2554 multi=352 multigain=605847 encodes=8718 evals=471728 changes=490 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=4546 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+    ma66_native_test.go:65: MA66NATIVE family=ladder-wide phase=warm n=640 features=359045 index_B=4848832 index_alloc_B=11124928 index_allocs=6 index_ns=16220425 extract_ns=41771979 rank_ns=76649417 verify_ns=76848062 whole_ns=1001690486 alloc_B=338626848 allocs=654984 verified=0 singles=2554 multi=0 multigain=0 encodes=0 evals=468341 changes=490 featurehits=640 optionhits=2906 shortlisthits=640 cachewrites=0 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+--- PASS: TestMA66NativeRegion (10.91s)
+PASS
+
+--- raw/native-ladder-wide-range-1.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=ladder-wide phase=cold n=640 features=359045 index_B=4848832 index_alloc_B=11124928 index_allocs=6 index_ns=15044200 extract_ns=673844115 rank_ns=71950609 verify_ns=1349395919 whole_ns=9075970423 alloc_B=8991529920 allocs=1397423 verified=713 singles=2554 multi=352 multigain=605847 encodes=8718 evals=471728 changes=490 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=4546 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+    ma66_native_test.go:65: MA66NATIVE family=ladder-wide phase=warm n=640 features=359045 index_B=4848832 index_alloc_B=11124928 index_allocs=6 index_ns=11605518 extract_ns=245215757 rank_ns=68665456 verify_ns=68861085 whole_ns=2376626021 alloc_B=332483800 allocs=654992 verified=0 singles=2554 multi=0 multigain=0 encodes=0 evals=468341 changes=490 featurehits=640 optionhits=2906 shortlisthits=640 cachewrites=0 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+--- PASS: TestMA66NativeRegion (11.54s)
+PASS
+
+--- raw/native-ladder-wide-scatter-groups-1.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=ladder-wide phase=cold n=640 features=359045 index_B=2678956 index_alloc_B=6620304 index_allocs=28 index_ns=8182701 extract_ns=621244314 rank_ns=48558530 verify_ns=1712187411 whole_ns=10710658811 alloc_B=8996265336 allocs=1397537 verified=713 singles=2554 multi=352 multigain=605847 encodes=8718 evals=471728 changes=490 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=4546 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+    ma66_native_test.go:65: MA66NATIVE family=ladder-wide phase=warm n=640 features=359045 index_B=2678956 index_alloc_B=6620304 index_allocs=28 index_ns=8997547 extract_ns=50851554 rank_ns=56946536 verify_ns=57116073 whole_ns=1284612655 alloc_B=334132096 allocs=655010 verified=0 singles=2554 multi=0 multigain=0 encodes=0 evals=468341 changes=490 featurehits=640 optionhits=2906 shortlisthits=640 cachewrites=0 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+--- PASS: TestMA66NativeRegion (12.07s)
+PASS
+
+--- raw/native-ladder-wide-stock-1.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=ladder-wide phase=cold n=640 features=359045 index_B=4848832 index_alloc_B=11124928 index_allocs=6 index_ns=9824955 extract_ns=544724905 rank_ns=52548940 verify_ns=1355313007 whole_ns=9860640133 alloc_B=8996640832 allocs=1397409 verified=713 singles=2554 multi=352 multigain=605847 encodes=8718 evals=471728 changes=490 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=4546 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+    ma66_native_test.go:65: MA66NATIVE family=ladder-wide phase=warm n=640 features=359045 index_B=4848832 index_alloc_B=11124928 index_allocs=6 index_ns=22375229 extract_ns=112482349 rank_ns=405431309 verify_ns=408183608 whole_ns=1606145259 alloc_B=339713640 allocs=655010 verified=0 singles=2554 multi=0 multigain=0 encodes=0 evals=468341 changes=490 featurehits=640 optionhits=2906 shortlisthits=640 cachewrites=0 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+--- PASS: TestMA66NativeRegion (11.58s)
+PASS
+
+--- raw/native-text-wide-groups-dir-1.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=text-wide phase=cold n=480 features=264343 index_B=1901392 index_alloc_B=7209168 index_allocs=8 index_ns=7011129 extract_ns=472613762 rank_ns=31744965 verify_ns=983787070 whole_ns=6960057342 alloc_B=6791856144 allocs=1020095 verified=553 singles=1920 multi=277 multigain=489168 encodes=6591 evals=312479 changes=384 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=3434 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+    ma66_native_test.go:65: MA66NATIVE family=text-wide phase=warm n=480 features=264343 index_B=1901392 index_alloc_B=7209168 index_allocs=8 index_ns=13297228 extract_ns=44962101 rank_ns=37715462 verify_ns=37850270 whole_ns=1070956704 alloc_B=254921472 allocs=484533 verified=0 singles=1920 multi=0 multigain=0 encodes=0 evals=312479 changes=384 featurehits=480 optionhits=2197 shortlisthits=480 cachewrites=0 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+--- PASS: TestMA66NativeRegion (8.10s)
+PASS
+
+--- raw/native-text-wide-inline-copy-1.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=text-wide phase=cold n=480 features=264343 index_B=3708408 index_alloc_B=8478912 index_allocs=6 index_ns=8114138 extract_ns=398548480 rank_ns=48379517 verify_ns=856199645 whole_ns=6554051922 alloc_B=6796111160 allocs=1017747 verified=553 singles=1920 multi=277 multigain=489168 encodes=6591 evals=312479 changes=384 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=3434 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+    ma66_native_test.go:65: MA66NATIVE family=text-wide phase=warm n=480 features=264343 index_B=3708408 index_alloc_B=8478912 index_allocs=6 index_ns=6541746 extract_ns=26198891 rank_ns=51127538 verify_ns=51310210 whole_ns=820285294 alloc_B=256202632 allocs=484556 verified=0 singles=1920 multi=0 multigain=0 encodes=0 evals=312479 changes=384 featurehits=480 optionhits=2197 shortlisthits=480 cachewrites=0 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+--- PASS: TestMA66NativeRegion (7.43s)
+PASS
+
+--- raw/native-text-wide-range-1.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=text-wide phase=cold n=480 features=264343 index_B=3708408 index_alloc_B=8478912 index_allocs=6 index_ns=9921338 extract_ns=445134002 rank_ns=44896043 verify_ns=868305015 whole_ns=6182950335 alloc_B=6787566696 allocs=1020118 verified=553 singles=1920 multi=277 multigain=489168 encodes=6591 evals=312479 changes=384 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=3434 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+    ma66_native_test.go:65: MA66NATIVE family=text-wide phase=warm n=480 features=264343 index_B=3708408 index_alloc_B=8478912 index_allocs=6 index_ns=8326630 extract_ns=25263860 rank_ns=32753694 verify_ns=32869100 whole_ns=739131469 alloc_B=251815184 allocs=484552 verified=0 singles=1920 multi=0 multigain=0 encodes=0 evals=312479 changes=384 featurehits=480 optionhits=2197 shortlisthits=480 cachewrites=0 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+--- PASS: TestMA66NativeRegion (6.97s)
+PASS
+
+--- raw/native-text-wide-scatter-groups-1.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=text-wide phase=cold n=480 features=264343 index_B=1901392 index_alloc_B=5095728 index_allocs=10 index_ns=8162345 extract_ns=482661946 rank_ns=49379699 verify_ns=980631421 whole_ns=6831601976 alloc_B=6802858240 allocs=1020289 verified=553 singles=1920 multi=277 multigain=489168 encodes=6591 evals=312479 changes=384 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=3434 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+    ma66_native_test.go:65: MA66NATIVE family=text-wide phase=warm n=480 features=264343 index_B=1901392 index_alloc_B=5095728 index_allocs=10 index_ns=5929623 extract_ns=24538972 rank_ns=31804482 verify_ns=31959296 whole_ns=1002176248 alloc_B=252816168 allocs=484532 verified=0 singles=1920 multi=0 multigain=0 encodes=0 evals=312479 changes=384 featurehits=480 optionhits=2197 shortlisthits=480 cachewrites=0 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+--- PASS: TestMA66NativeRegion (7.89s)
+PASS
+
+--- raw/native-text-wide-stock-1.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=text-wide phase=cold n=480 features=264343 index_B=3708408 index_alloc_B=8478912 index_allocs=6 index_ns=11608335 extract_ns=465955650 rank_ns=48186449 verify_ns=1106804184 whole_ns=7464478300 alloc_B=6796942024 allocs=1020178 verified=553 singles=1920 multi=277 multigain=489168 encodes=6591 evals=312479 changes=384 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=3434 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+    ma66_native_test.go:65: MA66NATIVE family=text-wide phase=warm n=480 features=264343 index_B=3708408 index_alloc_B=8478912 index_allocs=6 index_ns=9250125 extract_ns=35935850 rank_ns=42808223 verify_ns=42953535 whole_ns=995284273 alloc_B=256191336 allocs=484533 verified=0 singles=1920 multi=0 multigain=0 encodes=0 evals=312479 changes=384 featurehits=480 optionhits=2197 shortlisthits=480 cachewrites=0 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+--- PASS: TestMA66NativeRegion (8.56s)
+PASS
+
+--- raw/native2-df32-inline-copy-roll-1.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=df32 phase=cold n=28 features=31586 index_B=412504 index_alloc_B=966848 index_allocs=6 index_ns=1513242 extract_ns=54985887 rank_ns=4273654 verify_ns=260017179 whole_ns=858983839 alloc_B=514442784 allocs=54078 verified=106 singles=88 multi=14 multigain=26731 encodes=306 evals=13905 changes=20 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=177 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma66_native_test.go:65: MA66NATIVE family=df32 phase=warm n=28 features=31586 index_B=412504 index_alloc_B=966848 index_allocs=6 index_ns=782490 extract_ns=2874427 rank_ns=3116395 verify_ns=3447411 whole_ns=73889272 alloc_B=18680184 allocs=24416 verified=0 singles=88 multi=0 multigain=0 encodes=0 evals=13905 changes=20 featurehits=28 optionhits=102 shortlisthits=26 cachewrites=0 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma66_native_test.go:134: MA66APPLY published=20 records=26 bytes=50507 exact=11fdb564c64e2d320700f236fd84e70a8c8ef06b63f0a91479fef3ce5a3f9e46
+--- PASS: TestMA66NativeRegion (1.50s)
+PASS
+
+--- raw/native2-df32-inline-copy-roll-2.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=df32 phase=cold n=28 features=31586 index_B=412504 index_alloc_B=966848 index_allocs=6 index_ns=753957 extract_ns=51399607 rank_ns=5512538 verify_ns=195952371 whole_ns=720489506 alloc_B=517751880 allocs=54065 verified=106 singles=88 multi=14 multigain=26731 encodes=306 evals=13905 changes=20 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=177 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma66_native_test.go:65: MA66NATIVE family=df32 phase=warm n=28 features=31586 index_B=412504 index_alloc_B=966848 index_allocs=6 index_ns=692585 extract_ns=2793434 rank_ns=3254928 verify_ns=3606871 whole_ns=72422601 alloc_B=18670016 allocs=24399 verified=0 singles=88 multi=0 multigain=0 encodes=0 evals=13905 changes=20 featurehits=28 optionhits=102 shortlisthits=26 cachewrites=0 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma66_native_test.go:134: MA66APPLY published=20 records=26 bytes=50507 exact=11fdb564c64e2d320700f236fd84e70a8c8ef06b63f0a91479fef3ce5a3f9e46
+--- PASS: TestMA66NativeRegion (1.29s)
+PASS
+
+--- raw/native2-df32-inline-copy-roll-3.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=df32 phase=cold n=28 features=31586 index_B=412504 index_alloc_B=966848 index_allocs=6 index_ns=727096 extract_ns=44180791 rank_ns=2910891 verify_ns=209047561 whole_ns=812159865 alloc_B=515575608 allocs=54014 verified=106 singles=88 multi=14 multigain=26731 encodes=306 evals=13905 changes=20 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=177 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma66_native_test.go:65: MA66NATIVE family=df32 phase=warm n=28 features=31586 index_B=412504 index_alloc_B=966848 index_allocs=6 index_ns=757312 extract_ns=2574944 rank_ns=2827333 verify_ns=3142149 whole_ns=61544370 alloc_B=18669840 allocs=24398 verified=0 singles=88 multi=0 multigain=0 encodes=0 evals=13905 changes=20 featurehits=28 optionhits=102 shortlisthits=26 cachewrites=0 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma66_native_test.go:134: MA66APPLY published=20 records=26 bytes=50507 exact=11fdb564c64e2d320700f236fd84e70a8c8ef06b63f0a91479fef3ce5a3f9e46
+--- PASS: TestMA66NativeRegion (1.35s)
+PASS
+
+--- raw/native2-df32-rank-core-1.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=df32 phase=cold n=28 features=31586 index_B=412504 index_alloc_B=966848 index_allocs=6 index_ns=1964073 extract_ns=193463106 rank_ns=6113658 verify_ns=342887222 whole_ns=1102941278 alloc_B=516815072 allocs=54214 verified=106 singles=88 multi=14 multigain=26731 encodes=306 evals=13905 changes=20 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=177 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma66_native_test.go:65: MA66NATIVE family=df32 phase=warm n=28 features=31586 index_B=412504 index_alloc_B=966848 index_allocs=6 index_ns=952306 extract_ns=3595665 rank_ns=4181390 verify_ns=4661452 whole_ns=75030544 alloc_B=18676496 allocs=24431 verified=0 singles=88 multi=0 multigain=0 encodes=0 evals=13905 changes=20 featurehits=28 optionhits=102 shortlisthits=26 cachewrites=0 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma66_native_test.go:134: MA66APPLY published=20 records=26 bytes=50507 exact=11fdb564c64e2d320700f236fd84e70a8c8ef06b63f0a91479fef3ce5a3f9e46
+--- PASS: TestMA66NativeRegion (1.72s)
+PASS
+
+--- raw/native2-df32-rank-core-2.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=df32 phase=cold n=28 features=31586 index_B=412504 index_alloc_B=966848 index_allocs=6 index_ns=893588 extract_ns=42203876 rank_ns=3246262 verify_ns=193625588 whole_ns=776772009 alloc_B=516541048 allocs=54205 verified=106 singles=88 multi=14 multigain=26731 encodes=306 evals=13905 changes=20 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=177 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma66_native_test.go:65: MA66NATIVE family=df32 phase=warm n=28 features=31586 index_B=412504 index_alloc_B=966848 index_allocs=6 index_ns=724243 extract_ns=2667684 rank_ns=2949650 verify_ns=3336283 whole_ns=66580128 alloc_B=18676768 allocs=24431 verified=0 singles=88 multi=0 multigain=0 encodes=0 evals=13905 changes=20 featurehits=28 optionhits=102 shortlisthits=26 cachewrites=0 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma66_native_test.go:134: MA66APPLY published=20 records=26 bytes=50507 exact=11fdb564c64e2d320700f236fd84e70a8c8ef06b63f0a91479fef3ce5a3f9e46
+--- PASS: TestMA66NativeRegion (1.70s)
+PASS
+
+--- raw/native2-df32-rank-core-3.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=df32 phase=cold n=28 features=31586 index_B=412504 index_alloc_B=966848 index_allocs=6 index_ns=978776 extract_ns=39337009 rank_ns=2999764 verify_ns=220586391 whole_ns=756069682 alloc_B=512792824 allocs=54168 verified=106 singles=88 multi=14 multigain=26731 encodes=306 evals=13905 changes=20 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=177 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma66_native_test.go:65: MA66NATIVE family=df32 phase=warm n=28 features=31586 index_B=412504 index_alloc_B=966848 index_allocs=6 index_ns=641397 extract_ns=2398938 rank_ns=2879144 verify_ns=3194228 whole_ns=61872095 alloc_B=18686344 allocs=24447 verified=0 singles=88 multi=0 multigain=0 encodes=0 evals=13905 changes=20 featurehits=28 optionhits=102 shortlisthits=26 cachewrites=0 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma66_native_test.go:134: MA66APPLY published=20 records=26 bytes=50507 exact=11fdb564c64e2d320700f236fd84e70a8c8ef06b63f0a91479fef3ce5a3f9e46
+--- PASS: TestMA66NativeRegion (1.25s)
+PASS
+
+--- raw/native2-df32-region-core-1.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=df32 phase=cold n=28 features=31586 index_B=265536 index_alloc_B=600272 index_allocs=8 index_ns=613526 extract_ns=39973705 rank_ns=4354429 verify_ns=417939856 whole_ns=1191376145 alloc_B=515088560 allocs=54068 verified=106 singles=88 multi=14 multigain=26731 encodes=306 evals=13905 changes=20 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=177 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma66_native_test.go:65: MA66NATIVE family=df32 phase=warm n=28 features=31586 index_B=265536 index_alloc_B=600272 index_allocs=8 index_ns=659475 extract_ns=5405364 rank_ns=4072804 verify_ns=4658098 whole_ns=84824939 alloc_B=18310384 allocs=24445 verified=0 singles=88 multi=0 multigain=0 encodes=0 evals=13905 changes=20 featurehits=28 optionhits=102 shortlisthits=26 cachewrites=0 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma66_native_test.go:134: MA66APPLY published=20 records=26 bytes=50507 exact=11fdb564c64e2d320700f236fd84e70a8c8ef06b63f0a91479fef3ce5a3f9e46
+--- PASS: TestMA66NativeRegion (1.87s)
+PASS
+
+--- raw/native2-df32-region-core-2.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=df32 phase=cold n=28 features=31586 index_B=265536 index_alloc_B=600272 index_allocs=8 index_ns=541637 extract_ns=40529990 rank_ns=3384074 verify_ns=240950757 whole_ns=1233278264 alloc_B=514897632 allocs=54139 verified=106 singles=88 multi=14 multigain=26731 encodes=306 evals=13905 changes=20 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=177 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma66_native_test.go:65: MA66NATIVE family=df32 phase=warm n=28 features=31586 index_B=265536 index_alloc_B=600272 index_allocs=8 index_ns=646525 extract_ns=3134589 rank_ns=3879353 verify_ns=4381710 whole_ns=79217321 alloc_B=18320024 allocs=24458 verified=0 singles=88 multi=0 multigain=0 encodes=0 evals=13905 changes=20 featurehits=28 optionhits=102 shortlisthits=26 cachewrites=0 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma66_native_test.go:134: MA66APPLY published=20 records=26 bytes=50507 exact=11fdb564c64e2d320700f236fd84e70a8c8ef06b63f0a91479fef3ce5a3f9e46
+--- PASS: TestMA66NativeRegion (1.82s)
+PASS
+
+--- raw/native2-df32-region-core-3.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=df32 phase=cold n=28 features=31586 index_B=265536 index_alloc_B=600272 index_allocs=8 index_ns=819876 extract_ns=43723967 rank_ns=4473668 verify_ns=497844869 whole_ns=1037862046 alloc_B=515165016 allocs=54130 verified=106 singles=88 multi=14 multigain=26731 encodes=306 evals=13905 changes=20 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=177 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma66_native_test.go:65: MA66NATIVE family=df32 phase=warm n=28 features=31586 index_B=265536 index_alloc_B=600272 index_allocs=8 index_ns=640315 extract_ns=3144022 rank_ns=4289257 verify_ns=4780451 whole_ns=81726443 alloc_B=18310528 allocs=24445 verified=0 singles=88 multi=0 multigain=0 encodes=0 evals=13905 changes=20 featurehits=28 optionhits=102 shortlisthits=26 cachewrites=0 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma66_native_test.go:134: MA66APPLY published=20 records=26 bytes=50507 exact=11fdb564c64e2d320700f236fd84e70a8c8ef06b63f0a91479fef3ce5a3f9e46
+--- PASS: TestMA66NativeRegion (1.57s)
+PASS
+
+--- raw/native2-df32-stock-1.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=df32 phase=cold n=28 features=31586 index_B=412504 index_alloc_B=966848 index_allocs=6 index_ns=1076864 extract_ns=51792550 rank_ns=4340869 verify_ns=260223494 whole_ns=861953110 alloc_B=517896160 allocs=54202 verified=106 singles=88 multi=14 multigain=26731 encodes=306 evals=13905 changes=20 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=177 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma66_native_test.go:65: MA66NATIVE family=df32 phase=warm n=28 features=31586 index_B=412504 index_alloc_B=966848 index_allocs=6 index_ns=621567 extract_ns=2316193 rank_ns=3225975 verify_ns=3567191 whole_ns=62654856 alloc_B=18670080 allocs=24400 verified=0 singles=88 multi=0 multigain=0 encodes=0 evals=13905 changes=20 featurehits=28 optionhits=102 shortlisthits=26 cachewrites=0 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma66_native_test.go:134: MA66APPLY published=20 records=26 bytes=50507 exact=11fdb564c64e2d320700f236fd84e70a8c8ef06b63f0a91479fef3ce5a3f9e46
+--- PASS: TestMA66NativeRegion (2.15s)
+PASS
+
+--- raw/native2-df32-stock-2.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=df32 phase=cold n=28 features=31586 index_B=412504 index_alloc_B=966848 index_allocs=6 index_ns=809160 extract_ns=36117227 rank_ns=3109339 verify_ns=349105047 whole_ns=1051777216 alloc_B=517350760 allocs=54174 verified=106 singles=88 multi=14 multigain=26731 encodes=306 evals=13905 changes=20 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=177 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma66_native_test.go:65: MA66NATIVE family=df32 phase=warm n=28 features=31586 index_B=412504 index_alloc_B=966848 index_allocs=6 index_ns=621538 extract_ns=2467823 rank_ns=2833924 verify_ns=3156952 whole_ns=60054311 alloc_B=18678360 allocs=24404 verified=0 singles=88 multi=0 multigain=0 encodes=0 evals=13905 changes=20 featurehits=28 optionhits=102 shortlisthits=26 cachewrites=0 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma66_native_test.go:134: MA66APPLY published=20 records=26 bytes=50507 exact=11fdb564c64e2d320700f236fd84e70a8c8ef06b63f0a91479fef3ce5a3f9e46
+--- PASS: TestMA66NativeRegion (1.58s)
+PASS
+
+--- raw/native2-df32-stock-3.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=df32 phase=cold n=28 features=31586 index_B=412504 index_alloc_B=966848 index_allocs=6 index_ns=801519 extract_ns=48495568 rank_ns=4200765 verify_ns=249353687 whole_ns=848399342 alloc_B=518520720 allocs=54182 verified=106 singles=88 multi=14 multigain=26731 encodes=306 evals=13905 changes=20 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=177 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma66_native_test.go:65: MA66NATIVE family=df32 phase=warm n=28 features=31586 index_B=412504 index_alloc_B=966848 index_allocs=6 index_ns=954239 extract_ns=3701483 rank_ns=4324563 verify_ns=4869445 whole_ns=84968974 alloc_B=18669952 allocs=24400 verified=0 singles=88 multi=0 multigain=0 encodes=0 evals=13905 changes=20 featurehits=28 optionhits=102 shortlisthits=26 cachewrites=0 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma66_native_test.go:134: MA66APPLY published=20 records=26 bytes=50507 exact=11fdb564c64e2d320700f236fd84e70a8c8ef06b63f0a91479fef3ce5a3f9e46
+--- PASS: TestMA66NativeRegion (1.73s)
+PASS
+
+--- raw/native2-ladder-wide-inline-copy-roll-1.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=ladder-wide phase=cold n=640 features=359045 index_B=4848832 index_alloc_B=11124928 index_allocs=6 index_ns=30216621 extract_ns=645346236 rank_ns=175778299 verify_ns=1325046887 whole_ns=9352775715 alloc_B=8997005768 allocs=1394217 verified=713 singles=2554 multi=352 multigain=605847 encodes=8718 evals=471728 changes=490 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=4546 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+    ma66_native_test.go:65: MA66NATIVE family=ladder-wide phase=warm n=640 features=359045 index_B=4848832 index_alloc_B=11124928 index_allocs=6 index_ns=15019767 extract_ns=42154634 rank_ns=82735870 verify_ns=82954161 whole_ns=1004669591 alloc_B=338626208 allocs=654977 verified=0 singles=2554 multi=0 multigain=0 encodes=0 evals=468341 changes=490 featurehits=640 optionhits=2906 shortlisthits=640 cachewrites=0 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+--- PASS: TestMA66NativeRegion (10.43s)
+PASS
+
+--- raw/native2-ladder-wide-inline-copy-roll-2.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=ladder-wide phase=cold n=640 features=359045 index_B=4848832 index_alloc_B=11124928 index_allocs=6 index_ns=15968678 extract_ns=631196799 rank_ns=81242531 verify_ns=1522801036 whole_ns=10626737090 alloc_B=8994868072 allocs=1394208 verified=713 singles=2554 multi=352 multigain=605847 encodes=8718 evals=471728 changes=490 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=4546 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+    ma66_native_test.go:65: MA66NATIVE family=ladder-wide phase=warm n=640 features=359045 index_B=4848832 index_alloc_B=11124928 index_allocs=6 index_ns=14048440 extract_ns=150174726 rank_ns=87272632 verify_ns=87610694 whole_ns=2079286124 alloc_B=338628912 allocs=654993 verified=0 singles=2554 multi=0 multigain=0 encodes=0 evals=468341 changes=490 featurehits=640 optionhits=2906 shortlisthits=640 cachewrites=0 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+--- PASS: TestMA66NativeRegion (12.79s)
+PASS
+
+--- raw/native2-ladder-wide-inline-copy-roll-3.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=ladder-wide phase=cold n=640 features=359045 index_B=4848832 index_alloc_B=11124928 index_allocs=6 index_ns=21305312 extract_ns=576983742 rank_ns=50669910 verify_ns=1553460399 whole_ns=10273718046 alloc_B=8998695080 allocs=1394244 verified=713 singles=2554 multi=352 multigain=605847 encodes=8718 evals=471728 changes=490 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=4546 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+    ma66_native_test.go:65: MA66NATIVE family=ladder-wide phase=warm n=640 features=359045 index_B=4848832 index_alloc_B=11124928 index_allocs=6 index_ns=20553453 extract_ns=123634235 rank_ns=84495629 verify_ns=84711141 whole_ns=1753932019 alloc_B=338627040 allocs=654986 verified=0 singles=2554 multi=0 multigain=0 encodes=0 evals=468341 changes=490 featurehits=640 optionhits=2906 shortlisthits=640 cachewrites=0 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+--- PASS: TestMA66NativeRegion (12.11s)
+PASS
+
+--- raw/native2-ladder-wide-rank-core-1.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=ladder-wide phase=cold n=640 features=359045 index_B=4848832 index_alloc_B=11124928 index_allocs=6 index_ns=17492727 extract_ns=571513315 rank_ns=75310035 verify_ns=1296104362 whole_ns=9907945485 alloc_B=8997459144 allocs=1398657 verified=713 singles=2554 multi=352 multigain=605847 encodes=8718 evals=471728 changes=490 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=4546 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+    ma66_native_test.go:65: MA66NATIVE family=ladder-wide phase=warm n=640 features=359045 index_B=4848832 index_alloc_B=11124928 index_allocs=6 index_ns=11630435 extract_ns=40945338 rank_ns=56786350 verify_ns=56943252 whole_ns=996268750 alloc_B=338728184 allocs=656252 verified=0 singles=2554 multi=0 multigain=0 encodes=0 evals=468341 changes=490 featurehits=640 optionhits=2906 shortlisthits=640 cachewrites=0 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+--- PASS: TestMA66NativeRegion (10.97s)
+PASS
+
+--- raw/native2-ladder-wide-rank-core-2.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=ladder-wide phase=cold n=640 features=359045 index_B=4848832 index_alloc_B=11124928 index_allocs=6 index_ns=40484509 extract_ns=782200818 rank_ns=64969481 verify_ns=1460158782 whole_ns=10791610640 alloc_B=8997365656 allocs=1398716 verified=713 singles=2554 multi=352 multigain=605847 encodes=8718 evals=471728 changes=490 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=4546 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+    ma66_native_test.go:65: MA66NATIVE family=ladder-wide phase=warm n=640 features=359045 index_B=4848832 index_alloc_B=11124928 index_allocs=6 index_ns=11685712 extract_ns=49373863 rank_ns=53471158 verify_ns=53616147 whole_ns=1196395366 alloc_B=338738992 allocs=656267 verified=0 singles=2554 multi=0 multigain=0 encodes=0 evals=468341 changes=490 featurehits=640 optionhits=2906 shortlisthits=640 cachewrites=0 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+--- PASS: TestMA66NativeRegion (12.06s)
+PASS
+
+--- raw/native2-ladder-wide-rank-core-3.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=ladder-wide phase=cold n=640 features=359045 index_B=4848832 index_alloc_B=11124928 index_allocs=6 index_ns=17074674 extract_ns=1385745837 rank_ns=56468698 verify_ns=1728327858 whole_ns=11729657923 alloc_B=8996014560 allocs=1398712 verified=713 singles=2554 multi=352 multigain=605847 encodes=8718 evals=471728 changes=490 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=4546 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+    ma66_native_test.go:65: MA66NATIVE family=ladder-wide phase=warm n=640 features=359045 index_B=4848832 index_alloc_B=11124928 index_allocs=6 index_ns=19078203 extract_ns=48671500 rank_ns=73735721 verify_ns=73917096 whole_ns=1419079774 alloc_B=338730832 allocs=656267 verified=0 singles=2554 multi=0 multigain=0 encodes=0 evals=468341 changes=490 featurehits=640 optionhits=2906 shortlisthits=640 cachewrites=0 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+--- PASS: TestMA66NativeRegion (13.22s)
+PASS
+
+--- raw/native2-ladder-wide-region-core-1.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=ladder-wide phase=cold n=640 features=359045 index_B=2678956 index_alloc_B=6619344 index_allocs=8 index_ns=7233603 extract_ns=551607387 rank_ns=45483132 verify_ns=1471878963 whole_ns=9385326051 alloc_B=8990876072 allocs=1395522 verified=713 singles=2554 multi=352 multigain=605847 encodes=8718 evals=471728 changes=490 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=4546 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+    ma66_native_test.go:65: MA66NATIVE family=ladder-wide phase=warm n=640 features=359045 index_B=2678956 index_alloc_B=6619344 index_allocs=8 index_ns=8755387 extract_ns=33492863 rank_ns=46634780 verify_ns=46781982 whole_ns=961304084 alloc_B=334230768 allocs=656254 verified=0 singles=2554 multi=0 multigain=0 encodes=0 evals=468341 changes=490 featurehits=640 optionhits=2906 shortlisthits=640 cachewrites=0 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+--- PASS: TestMA66NativeRegion (10.41s)
+PASS
+
+--- raw/native2-ladder-wide-region-core-2.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=ladder-wide phase=cold n=640 features=359045 index_B=2678956 index_alloc_B=6619344 index_allocs=8 index_ns=10831028 extract_ns=571434425 rank_ns=63660672 verify_ns=1558281715 whole_ns=11539204281 alloc_B=8992196536 allocs=1395466 verified=713 singles=2554 multi=352 multigain=605847 encodes=8718 evals=471728 changes=490 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=4546 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+    ma66_native_test.go:65: MA66NATIVE family=ladder-wide phase=warm n=640 features=359045 index_B=2678956 index_alloc_B=6619344 index_allocs=8 index_ns=13536851 extract_ns=43738403 rank_ns=67671244 verify_ns=67954805 whole_ns=1165140551 alloc_B=334225840 allocs=656272 verified=0 singles=2554 multi=0 multigain=0 encodes=0 evals=468341 changes=490 featurehits=640 optionhits=2906 shortlisthits=640 cachewrites=0 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+--- PASS: TestMA66NativeRegion (12.80s)
+PASS
+
+--- raw/native2-ladder-wide-region-core-3.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=ladder-wide phase=cold n=640 features=359045 index_B=2678956 index_alloc_B=6619344 index_allocs=8 index_ns=7818632 extract_ns=738170964 rank_ns=50751415 verify_ns=1510398260 whole_ns=10357446318 alloc_B=8991643840 allocs=1395491 verified=713 singles=2554 multi=352 multigain=605847 encodes=8718 evals=471728 changes=490 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=4546 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+    ma66_native_test.go:65: MA66NATIVE family=ladder-wide phase=warm n=640 features=359045 index_B=2678956 index_alloc_B=6619344 index_allocs=8 index_ns=10957195 extract_ns=46952621 rank_ns=128995930 verify_ns=130003698 whole_ns=1261159613 alloc_B=334225904 allocs=656273 verified=0 singles=2554 multi=0 multigain=0 encodes=0 evals=468341 changes=490 featurehits=640 optionhits=2906 shortlisthits=640 cachewrites=0 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+--- PASS: TestMA66NativeRegion (11.94s)
+PASS
+
+--- raw/native2-ladder-wide-stock-1.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=ladder-wide phase=cold n=640 features=359045 index_B=4848832 index_alloc_B=11124928 index_allocs=6 index_ns=19220384 extract_ns=572466992 rank_ns=50497425 verify_ns=1321926918 whole_ns=10271388445 alloc_B=8991520960 allocs=1397319 verified=713 singles=2554 multi=352 multigain=605847 encodes=8718 evals=471728 changes=490 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=4546 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+    ma66_native_test.go:65: MA66NATIVE family=ladder-wide phase=warm n=640 features=359045 index_B=4848832 index_alloc_B=11124928 index_allocs=6 index_ns=12878429 extract_ns=40395467 rank_ns=53389834 verify_ns=53547674 whole_ns=1292358227 alloc_B=338636896 allocs=654989 verified=0 singles=2554 multi=0 multigain=0 encodes=0 evals=468341 changes=490 featurehits=640 optionhits=2906 shortlisthits=640 cachewrites=0 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+--- PASS: TestMA66NativeRegion (11.67s)
+PASS
+
+--- raw/native2-ladder-wide-stock-2.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=ladder-wide phase=cold n=640 features=359045 index_B=4848832 index_alloc_B=11124928 index_allocs=6 index_ns=10374599 extract_ns=646545343 rank_ns=55573241 verify_ns=1575178084 whole_ns=11419113136 alloc_B=8995823576 allocs=1397353 verified=713 singles=2554 multi=352 multigain=605847 encodes=8718 evals=471728 changes=490 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=4546 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+    ma66_native_test.go:65: MA66NATIVE family=ladder-wide phase=warm n=640 features=359045 index_B=4848832 index_alloc_B=11124928 index_allocs=6 index_ns=14008560 extract_ns=55224920 rank_ns=58718383 verify_ns=58890183 whole_ns=1202265446 alloc_B=338636752 allocs=654989 verified=0 singles=2554 multi=0 multigain=0 encodes=0 evals=468341 changes=490 featurehits=640 optionhits=2906 shortlisthits=640 cachewrites=0 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+--- PASS: TestMA66NativeRegion (12.75s)
+PASS
+
+--- raw/native2-ladder-wide-stock-3.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=ladder-wide phase=cold n=640 features=359045 index_B=4848832 index_alloc_B=11124928 index_allocs=6 index_ns=19537626 extract_ns=686994950 rank_ns=74893533 verify_ns=1533060292 whole_ns=10047703352 alloc_B=9000209368 allocs=1397436 verified=713 singles=2554 multi=352 multigain=605847 encodes=8718 evals=471728 changes=490 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=4546 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+    ma66_native_test.go:65: MA66NATIVE family=ladder-wide phase=warm n=640 features=359045 index_B=4848832 index_alloc_B=11124928 index_allocs=6 index_ns=12032255 extract_ns=44889890 rank_ns=68423422 verify_ns=68613447 whole_ns=1189791715 alloc_B=340789848 allocs=655026 verified=0 singles=2554 multi=0 multigain=0 encodes=0 evals=468341 changes=490 featurehits=640 optionhits=2906 shortlisthits=640 cachewrites=0 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+--- PASS: TestMA66NativeRegion (11.34s)
+PASS
+
+--- raw/native2-text-wide-inline-copy-roll-1.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=text-wide phase=cold n=480 features=264343 index_B=3708408 index_alloc_B=8478912 index_allocs=6 index_ns=8843460 extract_ns=391621218 rank_ns=34609900 verify_ns=985961431 whole_ns=6809918577 alloc_B=6796645824 allocs=1017771 verified=553 singles=1920 multi=277 multigain=489168 encodes=6591 evals=312479 changes=384 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=3434 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+    ma66_native_test.go:65: MA66NATIVE family=text-wide phase=warm n=480 features=264343 index_B=3708408 index_alloc_B=8478912 index_allocs=6 index_ns=24865154 extract_ns=333469864 rank_ns=62030017 verify_ns=62309795 whole_ns=1213172936 alloc_B=257267648 allocs=484546 verified=0 singles=1920 multi=0 multigain=0 encodes=0 evals=312479 changes=384 featurehits=480 optionhits=2197 shortlisthits=480 cachewrites=0 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+--- PASS: TestMA66NativeRegion (8.08s)
+PASS
+
+--- raw/native2-text-wide-inline-copy-roll-2.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=text-wide phase=cold n=480 features=264343 index_B=3708408 index_alloc_B=8478912 index_allocs=6 index_ns=7682046 extract_ns=436947868 rank_ns=36516830 verify_ns=1232593761 whole_ns=7837820385 alloc_B=6796441744 allocs=1017789 verified=553 singles=1920 multi=277 multigain=489168 encodes=6591 evals=312479 changes=384 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=3434 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+    ma66_native_test.go:65: MA66NATIVE family=text-wide phase=warm n=480 features=264343 index_B=3708408 index_alloc_B=8478912 index_allocs=6 index_ns=12375714 extract_ns=189368481 rank_ns=57092013 verify_ns=57414832 whole_ns=994336602 alloc_B=257266936 allocs=484543 verified=0 singles=1920 multi=0 multigain=0 encodes=0 evals=312479 changes=384 featurehits=480 optionhits=2197 shortlisthits=480 cachewrites=0 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+--- PASS: TestMA66NativeRegion (8.88s)
+PASS
+
+--- raw/native2-text-wide-inline-copy-roll-3.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=text-wide phase=cold n=480 features=264343 index_B=3708408 index_alloc_B=8478912 index_allocs=6 index_ns=7851052 extract_ns=1487417409 rank_ns=33335646 verify_ns=1354176136 whole_ns=9350170528 alloc_B=6791527320 allocs=1017735 verified=553 singles=1920 multi=277 multigain=489168 encodes=6591 evals=312479 changes=384 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=3434 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+    ma66_native_test.go:65: MA66NATIVE family=text-wide phase=warm n=480 features=264343 index_B=3708408 index_alloc_B=8478912 index_allocs=6 index_ns=9886722 extract_ns=37281694 rank_ns=52838910 verify_ns=53009055 whole_ns=1367013512 alloc_B=257324280 allocs=484564 verified=0 singles=1920 multi=0 multigain=0 encodes=0 evals=312479 changes=384 featurehits=480 optionhits=2197 shortlisthits=480 cachewrites=0 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+--- PASS: TestMA66NativeRegion (10.77s)
+PASS
+
+--- raw/native2-text-wide-rank-core-1.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=text-wide phase=cold n=480 features=264343 index_B=3708408 index_alloc_B=8478912 index_allocs=6 index_ns=7353231 extract_ns=382852166 rank_ns=33509828 verify_ns=906003966 whole_ns=6230130858 alloc_B=6800114488 allocs=1021143 verified=553 singles=1920 multi=277 multigain=489168 encodes=6591 evals=312479 changes=384 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=3434 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+    ma66_native_test.go:65: MA66NATIVE family=text-wide phase=warm n=480 features=264343 index_B=3708408 index_alloc_B=8478912 index_allocs=6 index_ns=11983086 extract_ns=64088777 rank_ns=38579227 verify_ns=38701061 whole_ns=900868925 alloc_B=256268304 allocs=485493 verified=0 singles=1920 multi=0 multigain=0 encodes=0 evals=312479 changes=384 featurehits=480 optionhits=2197 shortlisthits=480 cachewrites=0 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+--- PASS: TestMA66NativeRegion (7.18s)
+PASS
+
+--- raw/native2-text-wide-rank-core-2.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=text-wide phase=cold n=480 features=264343 index_B=3708408 index_alloc_B=8478912 index_allocs=6 index_ns=6790979 extract_ns=420610612 rank_ns=30474544 verify_ns=923839061 whole_ns=6325376491 alloc_B=6797965536 allocs=1021153 verified=553 singles=1920 multi=277 multigain=489168 encodes=6591 evals=312479 changes=384 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=3434 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+    ma66_native_test.go:65: MA66NATIVE family=text-wide phase=warm n=480 features=264343 index_B=3708408 index_alloc_B=8478912 index_allocs=6 index_ns=9899333 extract_ns=39326443 rank_ns=54981953 verify_ns=55181565 whole_ns=812373510 alloc_B=256270488 allocs=485505 verified=0 singles=1920 multi=0 multigain=0 encodes=0 evals=312479 changes=384 featurehits=480 optionhits=2197 shortlisthits=480 cachewrites=0 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+--- PASS: TestMA66NativeRegion (7.19s)
+PASS
+
+--- raw/native2-text-wide-rank-core-3.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=text-wide phase=cold n=480 features=264343 index_B=3708408 index_alloc_B=8478912 index_allocs=6 index_ns=10652337 extract_ns=477056725 rank_ns=42101117 verify_ns=1326053911 whole_ns=7953210156 alloc_B=6802772000 allocs=1021225 verified=553 singles=1920 multi=277 multigain=489168 encodes=6591 evals=312479 changes=384 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=3434 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+    ma66_native_test.go:65: MA66NATIVE family=text-wide phase=warm n=480 features=264343 index_B=3708408 index_alloc_B=8478912 index_allocs=6 index_ns=7930682 extract_ns=29475945 rank_ns=38016573 verify_ns=38137670 whole_ns=755544129 alloc_B=256268784 allocs=485499 verified=0 singles=1920 multi=0 multigain=0 encodes=0 evals=312479 changes=384 featurehits=480 optionhits=2197 shortlisthits=480 cachewrites=0 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+--- PASS: TestMA66NativeRegion (8.80s)
+PASS
+
+--- raw/native2-text-wide-region-core-1.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=text-wide phase=cold n=480 features=264343 index_B=1901392 index_alloc_B=5095632 index_allocs=8 index_ns=6938985 extract_ns=496238021 rank_ns=46585119 verify_ns=1059959381 whole_ns=7318843151 alloc_B=6804476976 allocs=1018906 verified=553 singles=1920 multi=277 multigain=489168 encodes=6591 evals=312479 changes=384 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=3434 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+    ma66_native_test.go:65: MA66NATIVE family=text-wide phase=warm n=480 features=264343 index_B=1901392 index_alloc_B=5095632 index_allocs=8 index_ns=4777826 extract_ns=21789864 rank_ns=35443567 verify_ns=35560002 whole_ns=800600454 alloc_B=252892672 allocs=485489 verified=0 singles=1920 multi=0 multigain=0 encodes=0 evals=312479 changes=384 featurehits=480 optionhits=2197 shortlisthits=480 cachewrites=0 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+--- PASS: TestMA66NativeRegion (8.18s)
+PASS
+
+--- raw/native2-text-wide-region-core-2.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=text-wide phase=cold n=480 features=264343 index_B=1901392 index_alloc_B=5095632 index_allocs=8 index_ns=8672788 extract_ns=384033020 rank_ns=35768175 verify_ns=881254693 whole_ns=6460734499 alloc_B=6788525344 allocs=1018678 verified=553 singles=1920 multi=277 multigain=489168 encodes=6591 evals=312479 changes=384 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=3434 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+    ma66_native_test.go:65: MA66NATIVE family=text-wide phase=warm n=480 features=264343 index_B=1901392 index_alloc_B=5095632 index_allocs=8 index_ns=5424950 extract_ns=21730515 rank_ns=36079208 verify_ns=36210215 whole_ns=756159802 alloc_B=252893040 allocs=485495 verified=0 singles=1920 multi=0 multigain=0 encodes=0 evals=312479 changes=384 featurehits=480 optionhits=2197 shortlisthits=480 cachewrites=0 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+--- PASS: TestMA66NativeRegion (7.31s)
+PASS
+
+--- raw/native2-text-wide-region-core-3.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=text-wide phase=cold n=480 features=264343 index_B=1901392 index_alloc_B=5095632 index_allocs=8 index_ns=5479705 extract_ns=402855639 rank_ns=29721743 verify_ns=1652415274 whole_ns=9475553874 alloc_B=6791848160 allocs=1018714 verified=553 singles=1920 multi=277 multigain=489168 encodes=6591 evals=312479 changes=384 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=3434 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+    ma66_native_test.go:65: MA66NATIVE family=text-wide phase=warm n=480 features=264343 index_B=1901392 index_alloc_B=5095632 index_allocs=8 index_ns=7914888 extract_ns=26113657 rank_ns=44895904 verify_ns=45097876 whole_ns=806031046 alloc_B=252895248 allocs=485503 verified=0 singles=1920 multi=0 multigain=0 encodes=0 evals=312479 changes=384 featurehits=480 optionhits=2197 shortlisthits=480 cachewrites=0 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+--- PASS: TestMA66NativeRegion (10.34s)
+PASS
+
+--- raw/native2-text-wide-stock-1.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=text-wide phase=cold n=480 features=264343 index_B=3708408 index_alloc_B=8478912 index_allocs=6 index_ns=7531322 extract_ns=481720178 rank_ns=38451876 verify_ns=1079658220 whole_ns=7521949505 alloc_B=6798901392 allocs=1020196 verified=553 singles=1920 multi=277 multigain=489168 encodes=6591 evals=312479 changes=384 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=3434 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+    ma66_native_test.go:65: MA66NATIVE family=text-wide phase=warm n=480 features=264343 index_B=3708408 index_alloc_B=8478912 index_allocs=6 index_ns=7241967 extract_ns=24368032 rank_ns=37585555 verify_ns=37703493 whole_ns=697269839 alloc_B=256248896 allocs=484555 verified=0 singles=1920 multi=0 multigain=0 encodes=0 evals=312479 changes=384 featurehits=480 optionhits=2197 shortlisthits=480 cachewrites=0 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+--- PASS: TestMA66NativeRegion (8.37s)
+PASS
+
+--- raw/native2-text-wide-stock-2.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=text-wide phase=cold n=480 features=264343 index_B=3708408 index_alloc_B=8478912 index_allocs=6 index_ns=6839135 extract_ns=402671895 rank_ns=30888470 verify_ns=983556882 whole_ns=6598126832 alloc_B=6796822272 allocs=1020172 verified=553 singles=1920 multi=277 multigain=489168 encodes=6591 evals=312479 changes=384 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=3434 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+    ma66_native_test.go:65: MA66NATIVE family=text-wide phase=warm n=480 features=264343 index_B=3708408 index_alloc_B=8478912 index_allocs=6 index_ns=6392623 extract_ns=32182734 rank_ns=53223305 verify_ns=53417365 whole_ns=816778659 alloc_B=256246112 allocs=484537 verified=0 singles=1920 multi=0 multigain=0 encodes=0 evals=312479 changes=384 featurehits=480 optionhits=2197 shortlisthits=480 cachewrites=0 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+--- PASS: TestMA66NativeRegion (7.46s)
+PASS
+
+--- raw/native2-text-wide-stock-3.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=text-wide phase=cold n=480 features=264343 index_B=3708408 index_alloc_B=8478912 index_allocs=6 index_ns=7751152 extract_ns=428404957 rank_ns=44083514 verify_ns=926823746 whole_ns=6064444070 alloc_B=6799305480 allocs=1020186 verified=553 singles=1920 multi=277 multigain=489168 encodes=6591 evals=312479 changes=384 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=3434 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+    ma66_native_test.go:65: MA66NATIVE family=text-wide phase=warm n=480 features=264343 index_B=3708408 index_alloc_B=8478912 index_allocs=6 index_ns=9244789 extract_ns=45301423 rank_ns=38507660 verify_ns=38647291 whole_ns=754660751 alloc_B=256194064 allocs=484547 verified=0 singles=1920 multi=0 multigain=0 encodes=0 evals=312479 changes=384 featurehits=480 optionhits=2197 shortlisthits=480 cachewrites=0 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+--- PASS: TestMA66NativeRegion (6.87s)
+PASS
+
+--- raw/featurelane-df32-feature-rank-1.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=df32 phase=cold n=28 features=31586 index_B=412504 index_alloc_B=966848 index_allocs=6 index_ns=1219710 extract_ns=47096390 rank_ns=2999911 verify_ns=224106577 whole_ns=733889050 alloc_B=516430840 allocs=54121 verified=106 singles=88 multi=14 multigain=26731 encodes=306 evals=13905 changes=20 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=177 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma66_native_test.go:65: MA66NATIVE family=df32 phase=warm n=28 features=31586 index_B=412504 index_alloc_B=966848 index_allocs=6 index_ns=736822 extract_ns=2599721 rank_ns=2770750 verify_ns=3122980 whole_ns=64703671 alloc_B=18583640 allocs=24339 verified=0 singles=88 multi=0 multigain=0 encodes=0 evals=13905 changes=20 featurehits=28 optionhits=102 shortlisthits=26 cachewrites=0 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma66_native_test.go:134: MA66APPLY published=20 records=26 bytes=50507 exact=11fdb564c64e2d320700f236fd84e70a8c8ef06b63f0a91479fef3ce5a3f9e46
+--- PASS: TestMA66NativeRegion (1.07s)
+PASS
+
+--- raw/featurelane-df32-stock-1.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=df32 phase=cold n=28 features=31586 index_B=412504 index_alloc_B=966848 index_allocs=6 index_ns=672204 extract_ns=41685119 rank_ns=3018690 verify_ns=252242603 whole_ns=1121622823 alloc_B=516118864 allocs=54250 verified=106 singles=88 multi=14 multigain=26731 encodes=306 evals=13905 changes=20 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=177 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma66_native_test.go:65: MA66NATIVE family=df32 phase=warm n=28 features=31586 index_B=412504 index_alloc_B=966848 index_allocs=6 index_ns=5673847 extract_ns=36406928 rank_ns=8267275 verify_ns=10812797 whole_ns=267582060 alloc_B=18598408 allocs=24403 verified=0 singles=88 multi=0 multigain=0 encodes=0 evals=13905 changes=20 featurehits=28 optionhits=102 shortlisthits=26 cachewrites=0 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma66_native_test.go:134: MA66APPLY published=20 records=26 bytes=50507 exact=11fdb564c64e2d320700f236fd84e70a8c8ef06b63f0a91479fef3ce5a3f9e46
+--- PASS: TestMA66NativeRegion (1.70s)
+PASS
+
+--- raw/featurelane-ladder-wide-feature-rank-1.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=ladder-wide phase=cold n=640 features=359045 index_B=4848832 index_alloc_B=11124928 index_allocs=6 index_ns=18582430 extract_ns=574995298 rank_ns=38392374 verify_ns=1446445589 whole_ns=9634425962 alloc_B=8992497768 allocs=1396118 verified=713 singles=2554 multi=352 multigain=605847 encodes=8718 evals=471728 changes=490 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=4546 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+    ma66_native_test.go:65: MA66NATIVE family=ladder-wide phase=warm n=640 features=359045 index_B=4848832 index_alloc_B=11124928 index_allocs=6 index_ns=15147225 extract_ns=44945416 rank_ns=55893921 verify_ns=56086740 whole_ns=1109437662 alloc_B=336436696 allocs=653695 verified=0 singles=2554 multi=0 multigain=0 encodes=0 evals=468341 changes=490 featurehits=640 optionhits=2906 shortlisthits=640 cachewrites=0 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+--- PASS: TestMA66NativeRegion (10.79s)
+PASS
+
+--- raw/featurelane-ladder-wide-stock-1.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=ladder-wide phase=cold n=640 features=359045 index_B=4848832 index_alloc_B=11124928 index_allocs=6 index_ns=14884709 extract_ns=694806299 rank_ns=76775118 verify_ns=1605752183 whole_ns=11076370120 alloc_B=8990327048 allocs=1397377 verified=713 singles=2554 multi=352 multigain=605847 encodes=8718 evals=471728 changes=490 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=4546 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+    ma66_native_test.go:65: MA66NATIVE family=ladder-wide phase=warm n=640 features=359045 index_B=4848832 index_alloc_B=11124928 index_allocs=6 index_ns=13794439 extract_ns=41593893 rank_ns=58987140 verify_ns=59171546 whole_ns=994276493 alloc_B=337674624 allocs=654987 verified=0 singles=2554 multi=0 multigain=0 encodes=0 evals=468341 changes=490 featurehits=640 optionhits=2906 shortlisthits=640 cachewrites=0 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+--- PASS: TestMA66NativeRegion (12.12s)
+PASS
+
+--- raw/featurelane-text-wide-feature-rank-1.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=text-wide phase=cold n=480 features=264343 index_B=3708408 index_alloc_B=8478912 index_allocs=6 index_ns=8965391 extract_ns=937640289 rank_ns=28253824 verify_ns=1029527045 whole_ns=6843331069 alloc_B=6793493592 allocs=1019217 verified=553 singles=1920 multi=277 multigain=489168 encodes=6591 evals=312479 changes=384 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=3434 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+    ma66_native_test.go:65: MA66NATIVE family=text-wide phase=warm n=480 features=264343 index_B=3708408 index_alloc_B=8478912 index_allocs=6 index_ns=7048651 extract_ns=23353471 rank_ns=27801286 verify_ns=27901431 whole_ns=1036053780 alloc_B=254605136 allocs=483573 verified=0 singles=1920 multi=0 multigain=0 encodes=0 evals=312479 changes=384 featurehits=480 optionhits=2197 shortlisthits=480 cachewrites=0 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+--- PASS: TestMA66NativeRegion (7.91s)
+PASS
+
+--- raw/featurelane-text-wide-stock-1.txt ---
+=== RUN   TestMA66NativeRegion
+    ma66_native_test.go:65: MA66NATIVE family=text-wide phase=cold n=480 features=264343 index_B=3708408 index_alloc_B=8478912 index_allocs=6 index_ns=11216556 extract_ns=1023319958 rank_ns=33771646 verify_ns=901157444 whole_ns=6963265701 alloc_B=6795602128 allocs=1020215 verified=553 singles=1920 multi=277 multigain=489168 encodes=6591 evals=312479 changes=384 featurehits=0 optionhits=0 shortlisthits=0 cachewrites=3434 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+    ma66_native_test.go:65: MA66NATIVE family=text-wide phase=warm n=480 features=264343 index_B=3708408 index_alloc_B=8478912 index_allocs=6 index_ns=6810887 extract_ns=23673404 rank_ns=32913172 verify_ns=33027506 whole_ns=665632730 alloc_B=254712688 allocs=484539 verified=0 singles=1920 multi=0 multigain=0 encodes=0 evals=312479 changes=384 featurehits=480 optionhits=2197 shortlisthits=480 cachewrites=0 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+--- PASS: TestMA66NativeRegion (7.66s)
+PASS
