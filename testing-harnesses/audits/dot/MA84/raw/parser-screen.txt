@@ -1,0 +1,20 @@
+### control
+    model_test.go:121: model story.gguf size=1185376 available=1185376 output=8a85e8a56f9574a276ac71866e9e99c1b6ec1d149716b01e23ae2794f9874a9b read=1048576 calls=1
+    model_test.go:121: model qwen.header size=491400032 available=16777216 output=14e96c9a7d22116bb1729982145a8a13ceca6edea327cbf4341977b77ca1edec read=6291456 calls=6
+PASS
+### st
+    model_test.go:121: model story.gguf size=1185376 available=1185376 output=8a85e8a56f9574a276ac71866e9e99c1b6ec1d149716b01e23ae2794f9874a9b read=1048576 calls=1
+    model_test.go:121: model qwen.header size=491400032 available=16777216 output=14e96c9a7d22116bb1729982145a8a13ceca6edea327cbf4341977b77ca1edec read=6291456 calls=6
+PASS
+### parser
+    model_test.go:121: model story.gguf size=1185376 available=1185376 output=8a85e8a56f9574a276ac71866e9e99c1b6ec1d149716b01e23ae2794f9874a9b read=1048576 calls=1
+    model_test.go:121: model qwen.header size=491400032 available=16777216 output=14e96c9a7d22116bb1729982145a8a13ceca6edea327cbf4341977b77ca1edec read=6291456 calls=6
+PASS
+### pool
+    model_test.go:121: model story.gguf size=1185376 available=1185376 output=8a85e8a56f9574a276ac71866e9e99c1b6ec1d149716b01e23ae2794f9874a9b read=1048576 calls=1
+    model_test.go:121: model qwen.header size=491400032 available=16777216 output=14e96c9a7d22116bb1729982145a8a13ceca6edea327cbf4341977b77ca1edec read=6291456 calls=6
+PASS
+### ramp
+    model_test.go:121: model story.gguf size=1185376 available=1185376 output=8a85e8a56f9574a276ac71866e9e99c1b6ec1d149716b01e23ae2794f9874a9b read=65536 calls=1
+    model_test.go:121: model qwen.header size=491400032 available=16777216 output=14e96c9a7d22116bb1729982145a8a13ceca6edea327cbf4341977b77ca1edec read=6619136 calls=8
+PASS

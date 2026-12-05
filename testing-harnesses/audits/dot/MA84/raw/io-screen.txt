@@ -1,0 +1,27 @@
+    parity_test.go:120: install healthy input=32280379 operation_rchar=68782072 operation_write_bytes=32280576 restored=0 backup=false err=<nil>
+    parity_test.go:120: install early input=32280379 operation_rchar=68782084 operation_write_bytes=32280576 restored=1 backup=true err=<nil>
+    parity_test.go:120: install middle input=32280379 operation_rchar=68782093 operation_write_bytes=32280576 restored=1 backup=true err=<nil>
+    parity_test.go:120: install late input=32280379 operation_rchar=68782085 operation_write_bytes=32280576 restored=1 backup=true err=<nil>
+    parity_test.go:120: install active-lock input=32280379 operation_rchar=125 operation_write_bytes=0 restored=0 backup=false err=store is currently in use by another process
+    parity_test.go:183: create auth0.pack ok input=32280379 operation_rchar=64586483 operation_write_bytes=4198400 err=<nil>
+    parity_test.go:183: create auth1.pack ok input=5924928 operation_rchar=11854730 operation_write_bytes=1052672 err=<nil>
+    parity_test.go:183: create auth2.pack ok input=13012417 operation_rchar=26035324 operation_write_bytes=2101248 err=<nil>
+PASS
+    parity_test.go:120: install healthy input=32280379 operation_rchar=68782072 operation_write_bytes=0 restored=0 backup=false err=<nil>
+    parity_test.go:120: install early input=32280379 operation_rchar=68782084 operation_write_bytes=32280576 restored=1 backup=true err=<nil>
+    parity_test.go:120: install middle input=32280379 operation_rchar=77170693 operation_write_bytes=32280576 restored=1 backup=true err=<nil>
+    parity_test.go:120: install late input=32280379 operation_rchar=93947910 operation_write_bytes=32280576 restored=1 backup=true err=<nil>
+    parity_test.go:120: install active-lock input=32280379 operation_rchar=128 operation_write_bytes=0 restored=0 backup=false err=store is currently in use by another process
+    parity_test.go:183: create auth0.pack ok input=32280379 operation_rchar=64586486 operation_write_bytes=4198400 err=<nil>
+    parity_test.go:183: create auth1.pack ok input=5924928 operation_rchar=11854732 operation_write_bytes=1052672 err=<nil>
+    parity_test.go:183: create auth2.pack ok input=13012417 operation_rchar=26035326 operation_write_bytes=2101248 err=<nil>
+PASS
+    parity_test.go:120: install healthy input=32280379 operation_rchar=68782072 operation_write_bytes=32280576 restored=0 backup=false err=<nil>
+    parity_test.go:120: install early input=32280379 operation_rchar=68782084 operation_write_bytes=32280576 restored=1 backup=true err=<nil>
+    parity_test.go:120: install middle input=32280379 operation_rchar=68782085 operation_write_bytes=32280576 restored=1 backup=true err=<nil>
+    parity_test.go:120: install late input=32280379 operation_rchar=68782085 operation_write_bytes=32280576 restored=1 backup=true err=<nil>
+    parity_test.go:120: install active-lock input=32280379 operation_rchar=125 operation_write_bytes=0 restored=0 backup=false err=store is currently in use by another process
+    parity_test.go:183: create auth0.pack ok input=32280379 operation_rchar=32306104 operation_write_bytes=4198400 err=<nil>
+    parity_test.go:183: create auth1.pack ok input=5924928 operation_rchar=5929802 operation_write_bytes=1052672 err=<nil>
+    parity_test.go:183: create auth2.pack ok input=13012417 operation_rchar=13022907 operation_write_bytes=2101248 err=<nil>
+PASS
