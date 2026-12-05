@@ -1,0 +1,5 @@
+# MA41 systematic audit: wire descriptions and native-range reconstruction
+
+Read closed DF38 lines 74643–76651, starting around repZSappendUv and ending at the full zsSeek.state boundary before Git delta code. LR29 examined specific hot loops but did not audit this region systematically; do not rerun its predictor variants absent a changed source. Start with the qualified LR29/MA40 composition for incremental read-side comparisons, retain clean DF38 for modular patch proof.
+
+Trace adjacent candidates: deduplicate FSE reconstruction within the same defining block; bound last-definition scanning via ephemeral predecessor metadata while preserving fallback dependencies; avoid duplicate header work in native layout construction and measure warm/cold trade-offs; and profile range plaintext/metadata scratch ownership. Prioritize evidence. Preserve exact original ranges, whole/deep verification, current error behavior, authentication, and production branch boundaries. Select at least two independent experiments; keep negative controls.
