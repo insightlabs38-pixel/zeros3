@@ -20,9 +20,12 @@ import (
 	"math/rand/v2"
 	"os"
 	"os/exec"
+	"os/signal"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
+	"sync"
 	"syscall"
 	"testing"
 	"time"
@@ -884,4 +887,213 @@ func TestDF40ReopenReadsLittle(t *testing.T) {
 		t.Fatalf("full replay inflated only %d of %d blocks", n, blocks)
 	}
 	mustOK(t, s.Close())
+}
+
+// TestDF40SealConcurrent: seals run while writers append, readers read current
+// objects, version lists and the logical journal, and a shared opener holds
+// the reader lease (the punch is deferred, then completed once it closes).
+// Every acknowledged write survives and the logical journal never changes
+// under a reader.
+func TestDF40SealConcurrent(t *testing.T) {
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	for i := 0; i < 300; i++ {
+		_, err := s.PutObject("b", fmt.Sprintf("w0/%03d", i), []byte(fmt.Sprint(i)), "text/plain", nil)
+		mustOK(t, err)
+	}
+	shared, err := OpenStoreShared(dir)
+	mustOK(t, err)
+	prefix := df40Raw(t, s)
+	var wg sync.WaitGroup
+	stop := make(chan struct{})
+	acked := make([]map[string]string, 3)
+	for w := range 3 {
+		acked[w] = map[string]string{}
+		wg.Go(func() {
+			for i := 0; i < 250; i++ {
+				k, body := fmt.Sprintf("w%d/%03d", w+1, i%60), fmt.Sprintf("%d-%d", w, i)
+				if _, err := s.PutObject("b", k, []byte(body), "text/plain", nil); err != nil {
+					t.Error(err)
+					return
+				}
+				acked[w][k] = body
+			}
+		})
+	}
+	readErr := make(chan error, 4)
+	var readers sync.WaitGroup
+	readers.Go(func() {
+		buf := make([]byte, len(prefix))
+		for {
+			select {
+			case <-stop:
+				return
+			default:
+			}
+			if _, err := s.journal.log.ReadAt(buf, 0); err != nil || !bytes.Equal(buf, prefix) {
+				readErr <- fmt.Errorf("logical prefix changed under a reader: %v", err)
+				return
+			}
+			if _, _, err := s.ListVersions("b", "w0/007"); err != nil {
+				readErr <- err
+				return
+			}
+			if _, body, err := s.GetObject("b", "w0/123"); err != nil || string(body) != "123" {
+				readErr <- fmt.Errorf("get: %q %v", body, err)
+				return
+			}
+		}
+	})
+	deferred := 0
+	var seals []SealReport
+	for range 8 {
+		rep, err := s.maintainJournalSeal(1)
+		mustOK(t, err)
+		if rep.PunchDeferred != "" {
+			deferred++
+		}
+		seals = append(seals, rep)
+	}
+	wg.Wait()
+	close(stop)
+	readers.Wait()
+	select {
+	case err := <-readErr:
+		t.Fatal(err)
+	default:
+	}
+	if deferred == 0 {
+		t.Fatalf("the shared opener's lease never deferred a punch: %+v", seals)
+	}
+	// The shared opener still reads its view through the raw file.
+	if _, body, err := shared.GetObject("b", "w0/123"); err != nil || string(body) != "123" {
+		t.Fatalf("shared opener: %q %v", body, err)
+	}
+	mustOK(t, shared.Close())
+	rep, err := s.maintainJournalSeal(1)
+	mustOK(t, err)
+	if !rep.Punched {
+		t.Fatalf("punch not completed after the shared opener closed: %+v", rep)
+	}
+	want := df40Take(t, s)
+	for w, a := range acked {
+		for k, body := range a {
+			if _, got, err := s.GetObject("b", k); err != nil || string(got) != body {
+				t.Fatalf("writer %d %s = %q %v want %q", w, k, got, err, body)
+			}
+		}
+	}
+	mustOK(t, s.Close())
+	df40CheckStore(t, "after concurrent seals", dir, want)
+}
+
+// TestDF40ManagedBackupSealed: a DF38 managed backup of a sealed store captures
+// the descriptor and segments; reader and local restores open to the same
+// logical journal, namespace and contents and deep-verify; sealing the source
+// again after the capture does not disturb the backup.
+func TestDF40ManagedBackupSealed(t *testing.T) {
+	r := newDF22Remote(t)
+	dir, bodies := df38Setup(t, r, "df40", 4, 0)
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	for i := 0; i < 400; i++ {
+		_, err := s.PutObject("b", fmt.Sprintf("small/%03d", i%150), []byte(fmt.Sprint(i)), "text/plain", nil)
+		mustOK(t, err)
+	}
+	if rep := df40Seal(t, s); !rep.Punched || rep.SealedEnd == 0 {
+		t.Fatalf("seal: %+v", rep)
+	}
+	want := df40Take(t, s)
+	mustOK(t, s.Close())
+	art := filepath.Join(t.TempDir(), "backup")
+	df38Backup(t, dir, art)
+	if _, err := RemoteBackupVerify(art, true); err != nil {
+		t.Fatal(err)
+	}
+	s, err = OpenStore(dir)
+	mustOK(t, err)
+	for i := 0; i < 100; i++ {
+		_, err := s.PutObject("b", fmt.Sprintf("later/%03d", i), []byte("x"), "text/plain", nil)
+		mustOK(t, err)
+	}
+	df40Seal(t, s)
+	mustOK(t, s.Close())
+	for _, mode := range []string{remoteRoleReader, "local"} {
+		dest := filepath.Join(t.TempDir(), mode)
+		df38Restore(t, art, dest, mode)
+		if _, err := os.Stat(filepath.Join(dest, "journal", journalSealDesc)); err != nil {
+			t.Fatalf("%s restore lacks the descriptor: %v", mode, err)
+		}
+		df38Read(t, dest, bodies)
+		var rs *Store
+		if mode == remoteRoleReader {
+			rs, err = OpenStoreShared(dest)
+		} else {
+			rs, err = OpenStore(dest)
+		}
+		mustOK(t, err)
+		df40Same(t, mode+" restore", df40Take(t, rs), want)
+		v, err := rs.Verify(true)
+		mustOK(t, err)
+		if !v.OK() {
+			t.Fatalf("%s restore deep verify: %+v", mode, v)
+		}
+		mustOK(t, rs.Close())
+	}
+}
+
+// TestDF40SealWriteFault: a seal whose writes fail for real (RLIMIT_FSIZE in a
+// child process: EFBIG on the segment, then on the descriptor) returns an error
+// and leaves the store as it was; the next seal converges.
+func TestDF40SealWriteFault(t *testing.T) {
+	if limit := os.Getenv("ZEROS3_DF40_FSIZE"); limit != "" {
+		signal.Ignore(syscall.SIGXFSZ)
+		n, _ := strconv.ParseUint(limit, 10, 64)
+		mustOK(t, syscall.Setrlimit(syscall.RLIMIT_FSIZE, &syscall.Rlimit{Cur: n, Max: n}))
+		_, err := sealJournalStore(os.Getenv("ZEROS3_DF40_STORE"), false, 1)
+		if err == nil {
+			t.Fatal("seal succeeded under the file-size limit")
+		}
+		t.Logf("FAULT %v", err)
+		return
+	}
+	build := func(t *testing.T) (string, df40Snapshot) {
+		dir := t.TempDir()
+		s, err := OpenStore(dir)
+		mustOK(t, err)
+		mustOK(t, s.CreateBucket("b"))
+		df40Churn(t, s, rand.New(rand.NewPCG(5, 5)), 1500)
+		want := df40Take(t, s)
+		mustOK(t, s.Close())
+		return dir, want
+	}
+	// A dry run sizes the segment so the second limit fails its last write.
+	dry, _ := build(t)
+	dr, err := sealJournalStore(dry, false, 1)
+	mustOK(t, err)
+	seg := dr.Seal.NewStored
+	for _, limit := range []int64{8 << 10, seg - 16} {
+		t.Run(fmt.Sprint(limit), func(t *testing.T) {
+			dir, want := build(t)
+			child := exec.Command(os.Args[0], "-test.run=^TestDF40SealWriteFault$", "-test.v")
+			child.Env = append(os.Environ(), fmt.Sprintf("ZEROS3_DF40_FSIZE=%d", limit), "ZEROS3_DF40_STORE="+dir)
+			out, err := child.CombinedOutput()
+			if err != nil || !bytes.Contains(out, []byte("FAULT")) {
+				t.Fatalf("child: %v\n%s", err, out)
+			}
+			t.Logf("%s", bytes.TrimSpace(out[bytes.Index(out, []byte("FAULT")):][:min(200, len(out)-bytes.Index(out, []byte("FAULT")))]))
+			df40CheckStore(t, "after the fault", dir, want)
+			if _, err := os.Stat(filepath.Join(dir, "journal", journalSealDesc)); !os.IsNotExist(err) {
+				t.Fatal("a failed first seal published a descriptor")
+			}
+			rep, err := sealJournalStore(dir, false, 1)
+			mustOK(t, err)
+			if !rep.Seal.Punched {
+				t.Fatalf("no convergence: %+v", rep.Seal)
+			}
+			df40CheckStore(t, "after the retry", dir, want)
+		})
+	}
 }
