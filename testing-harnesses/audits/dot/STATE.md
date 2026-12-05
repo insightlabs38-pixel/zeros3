@@ -1,5 +1,4 @@
 # ZeroS3 Dot research state
 
-- LR49 closed PARTIAL against explicitly closed DF40 71441eebdf2d614abc7c912fd19a150460d65c1b. Eight full papers, 17,319 exact-prefix comparisons, 485 identical archive recipes, 675 equal ordinary outputs, selected compiler-shape proof and eight signed native post-reclaim reads under ordinary/race tests. Keep reproducible selective fast-predictor patch; do not extrapolate to HC or all reads.
-- Next MA82 begins at DF40 118534 (Brotli recipe glue and LZ4 block/frame parsing). Reconcile any new explicitly closed revision before selecting the code pin.
-- MA81 EFFECTIVE 69c5ef7d838be6ad88e7f15a3e5b9b8b26bf6e22, MA80 EFFECTIVE 3b6631bb049685934ea68f9f8276a42eb1ec4189. Publish only on audit/dot.
+- MA82 active at 2026-12-05T20:35:52Z, owner b9616d8d8e8d4a45d05188a0d7d826cc. Closed DF40 71441eebdf2d614abc7c912fd19a150460d65c1b, 118534–120288. Next price independent frame duplicate storage, linked history copying, and validated match work. See MA82/PLAN.md.
+- LR49 PARTIAL fc281ae5e9ac8311878f0ef5388e8aa3a4d0d9eb and MA81 EFFECTIVE 69c5ef7d838be6ad88e7f15a3e5b9b8b26bf6e22. Only audit/dot.

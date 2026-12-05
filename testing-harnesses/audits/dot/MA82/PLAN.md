@@ -1,0 +1,3 @@
+# MA82: LZ4 frame and block memory, exact replay
+
+Closed DF40 source 118534–120288. Review the Brotli recipe handoff, LZ4 block decode/rebuild, independent and linked frame readers, and HC independent search without repeating LR49. Separately measure eliminating the history copy from each decode, validated bulk overlap and builder comparison, streaming independent-frame content hash instead of a duplicate decoded body, and one bounded block buffer for replay. Preserve existing original checksum bytes, decoder/error semantics, history boundaries, and signed object reads, including nonselected linked controls. Main, research/next and existing Duet branch remain read-only.
