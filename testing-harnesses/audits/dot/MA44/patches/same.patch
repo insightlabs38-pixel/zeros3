@@ -1,0 +1,12 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -80854,6 +80854,9 @@
+ }
+ 
+ func authSameRecord(a, b *authRecord) bool {
++	if a.SHA != b.SHA || a.Size != b.Size || a.Gen != b.Gen || a.Form != b.Form || a.Depth != b.Depth {
++		return false
++	}
+ 	x, err1 := a.marshal()
+ 	y, err2 := b.marshal()
+ 	return err1 == nil && err2 == nil && bytes.Equal(x, y)

@@ -1,0 +1,14 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -80177,6 +80177,11 @@
+ 	if !ok || np > authMaxPieces || np > uint64(len(body)-pos)/33 {
+ 		return nil, errAuthCorrupt
+ 	}
++	// The body has already proved a lower bound of 33 bytes per piece.
++	// Cap speculative reserve to the smaller of the actual count and 1024.
++	if np != 0 {
++		r.Pieces = make([]authPiece, 0, min(np, 1024))
++	}
+ 	var psum int64
+ 	for i := uint64(0); i < np; i++ {
+ 		var p authPiece

@@ -1,0 +1,14 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -80276,7 +80276,10 @@
+ }
+ 
+ func (s *Store) authPath(sha [32]byte) string {
+-	return filepath.Join(s.authShardDir(sha), hex.EncodeToString(sha[:])+".body")
++	var h [69]byte
++	hex.Encode(h[:64], sha[:])
++	copy(h[64:], ".body")
++	return filepath.Join(s.authDir(), string(h[:2]), string(h[:]))
+ }
+ 
+ // SetAuthorityCache bounds the disposable decoded-object cache (0 disables it).

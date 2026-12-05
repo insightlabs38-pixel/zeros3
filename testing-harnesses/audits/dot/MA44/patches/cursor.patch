@@ -1,0 +1,31 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -81064,9 +81064,16 @@
+ }
+ 
+ func (q *pieceSeq) ReadAt(p []byte, off int64) (int, error) {
+-	n := 0
++	n, i := 0, -1
++	if len(p) != 0 && off < q.size {
++		last := q.lastI
++		if last >= 0 && q.offs[last] <= off && off < q.offs[last]+q.pieces[last].Len {
++			i = last
++		} else {
++			i = sort.Search(len(q.offs), func(i int) bool { return q.offs[i] > off }) - 1
++		}
++	}
+ 	for n < len(p) && off < q.size {
+-		i := sort.Search(len(q.offs), func(i int) bool { return q.offs[i] > off }) - 1
+ 		lo := off - q.offs[i]
+ 		hi := min(q.pieces[i].Len, lo+int64(len(p)-n))
+ 		if i != q.lastI || lo < q.lastAt || hi > q.lastAt+int64(len(q.last)) {
+@@ -81085,6 +81092,9 @@
+ 		c := copy(p[n:], q.last[lo-q.lastAt:])
+ 		n += c
+ 		off += int64(c)
++		if i+1 < len(q.offs) && off >= q.offs[i+1] {
++			i++
++		}
+ 	}
+ 	if n < len(p) {
+ 		return n, io.EOF

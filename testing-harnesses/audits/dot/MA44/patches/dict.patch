@@ -1,0 +1,27 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -81449,16 +81449,20 @@
+ 
+ // dict rebuilds a primed frame's dictionary from the envelope's bases (already verified dependencies).
+ func (d *authDeltaBody) dict(segs []xdDictSeg) ([]byte, error) {
+-	var out []byte
++	var total int64
+ 	for _, s := range segs {
+-		at := len(out)
+-		out = append(out, make([]byte, s.n)...)
+-		if n, err := d.bases[s.base].ReadAt(out[at:], s.off); int64(n) != s.n {
++		total += s.n
++	}
++	out := make([]byte, total)
++	var at int64
++	for _, s := range segs {
++		if n, err := d.bases[s.base].ReadAt(out[at:at+s.n], s.off); int64(n) != s.n {
+ 			if err == nil || err == io.EOF {
+ 				err = errDelta
+ 			}
+ 			return nil, err
+ 		}
++		at += s.n
+ 	}
+ 	d.c.st.dicts.Add(1)
+ 	d.c.st.dictBytes.Add(int64(len(out)))

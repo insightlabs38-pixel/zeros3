@@ -1,0 +1,34 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -80359,7 +80359,7 @@
+ 
+ // authFiles lists every content with a committed record: grouped records and legacy files the log does not decide.
+ func (s *Store) authFiles() ([][32]byte, error) {
+-	files, err := s.authLegacyFiles()
++	files, err := s.authLegacyFilesUnsorted()
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -80377,6 +80377,14 @@
+ 
+ // authLegacyFiles lists the record files (one file per record, the pre-B9 layout).
+ func (s *Store) authLegacyFiles() ([][32]byte, error) {
++	out, err := s.authLegacyFilesUnsorted()
++	if err == nil {
++		slices.SortFunc(out, func(a, b [32]byte) int { return bytes.Compare(a[:], b[:]) })
++	}
++	return out, err
++}
++
++func (s *Store) authLegacyFilesUnsorted() ([][32]byte, error) {
+ 	shards, err := os.ReadDir(s.authDir())
+ 	if err != nil {
+ 		if os.IsNotExist(err) {
+@@ -80403,7 +80411,6 @@
+ 			}
+ 		}
+ 	}
+-	slices.SortFunc(out, func(a, b [32]byte) int { return bytes.Compare(a[:], b[:]) })
+ 	return out, nil
+ }
+ 

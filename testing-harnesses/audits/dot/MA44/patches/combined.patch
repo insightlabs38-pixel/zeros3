@@ -1,0 +1,174 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -80072,7 +80072,31 @@
+ 	if r.Size < 1 || len(r.Sketch) > 16 || len(r.Bases) > xdMaxBases || len(r.Pieces) > authMaxPieces || r.Depth > authHardDepth {
+ 		return nil, errAuthLimit
+ 	}
+-	b := append([]byte(authMagic), authRecVersion, r.Form, r.Depth)
++	var rb []byte
++	if r.Form == authFormRep {
++		if r.Root == nil {
++			return nil, errAuthCorrupt
++		}
++		var err error
++		rb, err = r.Root.marshal()
++		if err != nil {
++			return nil, err
++		}
++	}
++	width := func(u uint64) int { return max(1, (bits.Len64(u)+6)/7) }
++	size := len(authMagic) + 3 + 32 + width(uint64(r.Size)) + width(r.Gen) + 1 + len(r.Sketch)*8 + 1 + width(uint64(len(r.Pieces))) + 4
++	for _, v := range r.Bases {
++		size += 32 + width(uint64(v.Size))
++	}
++	for _, v := range r.Pieces {
++		size += 32 + width(uint64(v.Len))
++	}
++	if r.Form == authFormRep {
++		size += width(uint64(len(rb))) + len(rb)
++	}
++	b := make([]byte, 0, size)
++	b = append(b, authMagic...)
++	b = append(b, authRecVersion, r.Form, r.Depth)
+ 	b = append(b, r.SHA[:]...)
+ 	b = binary.AppendUvarint(b, uint64(r.Size))
+ 	b = binary.AppendUvarint(b, r.Gen)
+@@ -80091,13 +80115,6 @@
+ 		b = binary.AppendUvarint(b, uint64(p.Len))
+ 	}
+ 	if r.Form == authFormRep {
+-		if r.Root == nil {
+-			return nil, errAuthCorrupt
+-		}
+-		rb, err := r.Root.marshal()
+-		if err != nil {
+-			return nil, err
+-		}
+ 		b = binary.AppendUvarint(b, uint64(len(rb)))
+ 		b = append(b, rb...)
+ 	}
+@@ -80147,6 +80164,9 @@
+ 	if ns > 16 || len(body)-pos < ns*8 {
+ 		return nil, errAuthCorrupt
+ 	}
++	if ns != 0 {
++		r.Sketch = make([]uint64, 0, ns)
++	}
+ 	for i := 0; i < ns; i++ {
+ 		r.Sketch = append(r.Sketch, binary.LittleEndian.Uint64(body[pos:]))
+ 		pos += 8
+@@ -80159,6 +80179,9 @@
+ 	if nb > xdMaxBases {
+ 		return nil, errAuthLimit
+ 	}
++	if nb != 0 {
++		r.Bases = make([]xdBaseRef, 0, nb)
++	}
+ 	for i := 0; i < nb; i++ {
+ 		if len(body)-pos < 32 {
+ 			return nil, errAuthCorrupt
+@@ -80177,6 +80200,25 @@
+ 	if !ok || np > authMaxPieces || np > uint64(len(body)-pos)/33 {
+ 		return nil, errAuthCorrupt
+ 	}
++	if np > 128 {
++		// Large reservations require seeing each valid piece length first.
++		// Do not turn a short or malformed record into eager large allocation.
++		q := pos
++		for range np {
++			if len(body)-q < 33 {
++				return nil, errAuthCorrupt
++			}
++			q += 32
++			l, w := binary.Uvarint(body[q:])
++			if w <= 0 || l < 1 || l > maxPackedChunkBytes {
++				return nil, errAuthCorrupt
++			}
++			q += w
++		}
++	}
++	if np != 0 {
++		r.Pieces = make([]authPiece, 0, np)
++	}
+ 	var psum int64
+ 	for i := uint64(0); i < np; i++ {
+ 		var p authPiece
+@@ -80276,7 +80318,10 @@
+ }
+ 
+ func (s *Store) authPath(sha [32]byte) string {
+-	return filepath.Join(s.authShardDir(sha), hex.EncodeToString(sha[:])+".body")
++	var h [69]byte
++	hex.Encode(h[:64], sha[:])
++	copy(h[64:], ".body")
++	return filepath.Join(s.authDir(), string(h[:2]), string(h[:]))
+ }
+ 
+ // SetAuthorityCache bounds the disposable decoded-object cache (0 disables it).
+@@ -80359,7 +80404,7 @@
+ 
+ // authFiles lists every content with a committed record: grouped records and legacy files the log does not decide.
+ func (s *Store) authFiles() ([][32]byte, error) {
+-	files, err := s.authLegacyFiles()
++	files, err := s.authLegacyFilesUnsorted()
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -80377,6 +80422,14 @@
+ 
+ // authLegacyFiles lists the record files (one file per record, the pre-B9 layout).
+ func (s *Store) authLegacyFiles() ([][32]byte, error) {
++	out, err := s.authLegacyFilesUnsorted()
++	if err == nil {
++		slices.SortFunc(out, func(a, b [32]byte) int { return bytes.Compare(a[:], b[:]) })
++	}
++	return out, err
++}
++
++func (s *Store) authLegacyFilesUnsorted() ([][32]byte, error) {
+ 	shards, err := os.ReadDir(s.authDir())
+ 	if err != nil {
+ 		if os.IsNotExist(err) {
+@@ -80403,7 +80456,6 @@
+ 			}
+ 		}
+ 	}
+-	slices.SortFunc(out, func(a, b [32]byte) int { return bytes.Compare(a[:], b[:]) })
+ 	return out, nil
+ }
+ 
+@@ -80854,6 +80906,9 @@
+ }
+ 
+ func authSameRecord(a, b *authRecord) bool {
++	if a.SHA != b.SHA || a.Size != b.Size || a.Gen != b.Gen || a.Form != b.Form || a.Depth != b.Depth {
++		return false
++	}
+ 	x, err1 := a.marshal()
+ 	y, err2 := b.marshal()
+ 	return err1 == nil && err2 == nil && bytes.Equal(x, y)
+@@ -81449,16 +81504,20 @@
+ 
+ // dict rebuilds a primed frame's dictionary from the envelope's bases (already verified dependencies).
+ func (d *authDeltaBody) dict(segs []xdDictSeg) ([]byte, error) {
+-	var out []byte
++	var total int64
++	for _, s := range segs {
++		total += s.n
++	}
++	out := make([]byte, total)
++	var at int64
+ 	for _, s := range segs {
+-		at := len(out)
+-		out = append(out, make([]byte, s.n)...)
+-		if n, err := d.bases[s.base].ReadAt(out[at:], s.off); int64(n) != s.n {
++		if n, err := d.bases[s.base].ReadAt(out[at:at+s.n], s.off); int64(n) != s.n {
+ 			if err == nil || err == io.EOF {
+ 				err = errDelta
+ 			}
+ 			return nil, err
+ 		}
++		at += s.n
+ 	}
+ 	d.c.st.dicts.Add(1)
+ 	d.c.st.dictBytes.Add(int64(len(out)))
