@@ -1,0 +1,33 @@
+a152a8237b949fffa7024c0704e21ff515a482723c1b9e3906fcc11cd1ffd24f  raw/joint-policy.log
+    joint_policy_test.go:107: LR30STORE family=lua lane=joint-stock status=admitted alloc=1662976 logic=1659672 queries=51 exact=true
+    joint_policy_test.go:108: LR30STORE family=lua lane=joint-explicit status=admitted alloc=1875968 logic=1872703 queries=51 exact=true
+    joint_policy_test.go:139: LR30STORE family=lua lane=joint-linear-5 status=admitted alloc=1667072 logic=1664738 queries=51 exact=true
+    joint_policy_test.go:141: LR30POLICY family=lua lane=joint-linear-5 pct=5 selected=2 nominal=6471 budget=7153 allocatedDelta=4096 edges=12
+    joint_policy_test.go:139: LR30STORE family=lua lane=joint-both-5 status=admitted alloc=1667072 logic=1664738 queries=51 exact=true
+    joint_policy_test.go:141: LR30POLICY family=lua lane=joint-both-5 pct=5 selected=2 nominal=6471 budget=7153 allocatedDelta=4096 edges=12
+    joint_policy_test.go:139: LR30STORE family=lua lane=joint-linear-12 status=admitted alloc=1671168 logic=1670324 queries=51 exact=true
+    joint_policy_test.go:141: LR30POLICY family=lua lane=joint-linear-12 pct=12 selected=2 nominal=16769 budget=17169 allocatedDelta=8192 edges=12
+    joint_policy_test.go:139: LR30STORE family=lua lane=joint-both-12 status=admitted alloc=1671168 logic=1670324 queries=51 exact=true
+    joint_policy_test.go:141: LR30POLICY family=lua lane=joint-both-12 pct=12 selected=2 nominal=16769 budget=17169 allocatedDelta=8192 edges=12
+    joint_policy_test.go:107: LR30STORE family=zstd-src-fragment lane=joint-stock status=admitted alloc=4665344 logic=4661655 queries=309 exact=true
+    joint_policy_test.go:108: LR30STORE family=zstd-src-fragment lane=joint-explicit status=admitted alloc=5107712 logic=5103632 queries=309 exact=true
+    joint_policy_test.go:139: LR30STORE family=zstd-src-fragment lane=joint-linear-5 status=admitted alloc=4673536 logic=4670585 queries=309 exact=true
+    joint_policy_test.go:141: LR30POLICY family=zstd-src-fragment lane=joint-linear-5 pct=5 selected=12 nominal=10832 budget=10849 allocatedDelta=8192 edges=75
+    joint_policy_test.go:139: LR30STORE family=zstd-src-fragment lane=joint-both-5 status=admitted alloc=4673536 logic=4670585 queries=309 exact=true
+    joint_policy_test.go:141: LR30POLICY family=zstd-src-fragment lane=joint-both-5 pct=5 selected=12 nominal=10832 budget=10849 allocatedDelta=8192 edges=75
+    joint_policy_test.go:139: LR30STORE family=zstd-src-fragment lane=joint-linear-12 status=admitted alloc=4685824 logic=4682844 queries=309 exact=true
+    joint_policy_test.go:141: LR30POLICY family=zstd-src-fragment lane=joint-linear-12 pct=12 selected=16 nominal=25978 budget=26038 allocatedDelta=20480 edges=75
+    joint_policy_test.go:139: LR30STORE family=zstd-src-fragment lane=joint-both-12 status=admitted alloc=4685824 logic=4682448 queries=309 exact=true
+    joint_policy_test.go:141: LR30POLICY family=zstd-src-fragment lane=joint-both-12 pct=12 selected=22 nominal=26004 budget=26038 allocatedDelta=20480 edges=75
+    joint_policy_test.go:107: LR30STORE family=lua-next lane=joint-stock status=admitted alloc=1683456 logic=1682141 queries=62 exact=true
+    joint_policy_test.go:108: LR30STORE family=lua-next lane=joint-explicit status=admitted alloc=1896448 logic=1895956 queries=62 exact=true
+    joint_policy_test.go:139: LR30STORE family=lua-next lane=joint-linear-5 status=admitted alloc=1687552 logic=1684826 queries=62 exact=true
+    joint_policy_test.go:141: LR30POLICY family=lua-next lane=joint-linear-5 pct=5 selected=3 nominal=4052 budget=7217 allocatedDelta=4096 edges=14
+    joint_policy_test.go:139: LR30STORE family=lua-next lane=joint-both-5 status=admitted alloc=1687552 logic=1684826 queries=62 exact=true
+    joint_policy_test.go:141: LR30POLICY family=lua-next lane=joint-both-5 pct=5 selected=3 nominal=4052 budget=7217 allocatedDelta=4096 edges=14
+    joint_policy_test.go:139: LR30STORE family=lua-next lane=joint-linear-12 status=admitted alloc=1699840 logic=1697185 queries=62 exact=true
+    joint_policy_test.go:141: LR30POLICY family=lua-next lane=joint-linear-12 pct=12 selected=4 nominal=17067 budget=17322 allocatedDelta=16384 edges=14
+    joint_policy_test.go:139: LR30STORE family=lua-next lane=joint-both-12 status=admitted alloc=1699840 logic=1697185 queries=62 exact=true
+    joint_policy_test.go:141: LR30POLICY family=lua-next lane=joint-both-12 pct=12 selected=4 nominal=17067 budget=17322 allocatedDelta=16384 edges=14
+PASS
+ok  	zeros3	40.720s
