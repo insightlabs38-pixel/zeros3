@@ -1,0 +1,63 @@
+=== RUN   TestMA72Boundary
+=== RUN   TestMA72Boundary/synthetic
+    ma72_test.go:212: {"calls":1,"index":1,"left":1,"logical_B":131072,"right":1,"shape":"synthetic","type":"boundary","want":128}
+    ma72_test.go:212: {"calls":1,"index":2,"left":1,"logical_B":131072,"right":1,"shape":"synthetic","type":"boundary","want":128}
+    ma72_test.go:212: {"calls":1,"index":3,"left":1,"logical_B":131072,"right":1,"shape":"synthetic","type":"boundary","want":128}
+    ma72_test.go:212: {"calls":1,"index":4,"left":1,"logical_B":131072,"right":1,"shape":"synthetic","type":"boundary","want":128}
+    ma72_test.go:212: {"calls":1,"index":5,"left":1,"logical_B":131072,"right":1,"shape":"synthetic","type":"boundary","want":128}
+    ma72_test.go:212: {"calls":1,"index":6,"left":1,"logical_B":131072,"right":1,"shape":"synthetic","type":"boundary","want":128}
+    ma72_test.go:212: {"calls":1,"index":7,"left":1,"logical_B":131072,"right":1,"shape":"synthetic","type":"boundary","want":128}
+    ma72_test.go:212: {"boundary_count":80,"deep_B":262144,"kinds":{"1":2048},"rep":"4953b1c24d66b03a5f6ac938f2da027cdf0c46a3000628009a725f3771a67845","segs":2048,"shape":"synthetic","table_B":6150,"target":"32a08d54889db51f8e82c3de37ccf5f620b34476168c486c5f4c793e0c9e5e13","type":"scope"}
+=== RUN   TestMA72Boundary/tar
+    ma72_test.go:212: {"calls":2,"index":1,"left":1,"logical_B":196608,"right":2,"shape":"tar","type":"boundary","want":128}
+    ma72_test.go:212: {"calls":1,"index":2,"left":2,"logical_B":131072,"right":1,"shape":"tar","type":"boundary","want":128}
+    ma72_test.go:212: {"calls":2,"index":3,"left":1,"logical_B":393216,"right":2,"shape":"tar","type":"boundary","want":128}
+    ma72_test.go:212: {"calls":1,"index":4,"left":2,"logical_B":131072,"right":1,"shape":"tar","type":"boundary","want":128}
+    ma72_test.go:212: {"calls":2,"index":5,"left":1,"logical_B":196608,"right":2,"shape":"tar","type":"boundary","want":128}
+    ma72_test.go:212: {"calls":1,"index":6,"left":2,"logical_B":131072,"right":1,"shape":"tar","type":"boundary","want":128}
+    ma72_test.go:212: {"calls":2,"index":7,"left":1,"logical_B":393216,"right":2,"shape":"tar","type":"boundary","want":128}
+    ma72_test.go:212: {"boundary_count":28,"deep_B":4746520,"kinds":{"1":15,"2":14},"rep":"53b963e9257a8846bb434530d09063a4a7ad7c5fda9500176e1ab90d1be5c402","segs":29,"shape":"tar","table_B":113,"target":"7bd6d4e59e7ec7fca20a6a1082b03f7f4b1eff2f9c053a917fb703537ea467ca","type":"scope"}
+=== RUN   TestMA72Boundary/snappy
+    ma72_test.go:212: {"calls":1,"index":1,"left":1,"logical_B":131072,"right":3,"shape":"snappy","type":"boundary","want":128}
+    ma72_test.go:212: {"calls":1,"index":2,"left":3,"logical_B":131072,"right":1,"shape":"snappy","type":"boundary","want":128}
+    ma72_test.go:212: {"calls":1,"index":3,"left":1,"logical_B":131072,"right":3,"shape":"snappy","type":"boundary","want":128}
+    ma72_test.go:212: {"calls":1,"index":4,"left":3,"logical_B":131072,"right":1,"shape":"snappy","type":"boundary","want":128}
+    ma72_test.go:212: {"calls":1,"index":5,"left":1,"logical_B":131072,"right":3,"shape":"snappy","type":"boundary","want":128}
+    ma72_test.go:212: {"calls":1,"index":6,"left":3,"logical_B":131072,"right":1,"shape":"snappy","type":"boundary","want":128}
+    ma72_test.go:212: {"calls":1,"index":7,"left":1,"logical_B":131072,"right":3,"shape":"snappy","type":"boundary","want":128}
+    ma72_test.go:212: {"boundary_count":80,"deep_B":174448,"kinds":{"1":46,"3":45},"rep":"87efe9548a4fb2c3107634d4b70c143db02616a843942ae4f2330bdaa50a6491","segs":91,"shape":"snappy","table_B":455,"target":"476ed0b41c90b8a35a1d3f62315477099f74face570ad65a1dcfd499f3ae5cfe","type":"scope"}
+=== RUN   TestMA72Boundary/zstd
+    ma72_test.go:212: {"calls":1,"index":1,"left":1,"logical_B":131072,"right":3,"shape":"zstd","type":"boundary","want":128}
+    ma72_test.go:212: {"calls":1,"index":2,"left":3,"logical_B":131072,"right":1,"shape":"zstd","type":"boundary","want":128}
+    ma72_test.go:212: {"calls":1,"index":3,"left":1,"logical_B":131072,"right":3,"shape":"zstd","type":"boundary","want":128}
+    ma72_test.go:212: {"calls":1,"index":4,"left":3,"logical_B":131072,"right":1,"shape":"zstd","type":"boundary","want":128}
+    ma72_test.go:212: {"calls":1,"index":5,"left":1,"logical_B":131072,"right":3,"shape":"zstd","type":"boundary","want":128}
+    ma72_test.go:212: {"calls":1,"index":6,"left":3,"logical_B":131072,"right":1,"shape":"zstd","type":"boundary","want":128}
+    ma72_test.go:212: {"calls":1,"index":7,"left":1,"logical_B":131072,"right":3,"shape":"zstd","type":"boundary","want":128}
+    ma72_test.go:212: {"boundary_count":80,"deep_B":174446,"kinds":{"1":46,"3":45},"rep":"40edc9737667292ad1418996209e3e6bb39a9bf2b73a02f3caf2d7da3c889c50","segs":91,"shape":"zstd","table_B":20281,"target":"b2707b2318a30396acfc9c132d50c76f14579e7a8e5a19c4a852749c58091758","type":"scope"}
+=== RUN   TestMA72Boundary/lz4
+    ma72_test.go:212: {"calls":1,"index":1,"left":1,"logical_B":131072,"right":3,"shape":"lz4","type":"boundary","want":128}
+    ma72_test.go:212: {"calls":1,"index":2,"left":3,"logical_B":131072,"right":1,"shape":"lz4","type":"boundary","want":128}
+    ma72_test.go:212: {"calls":1,"index":3,"left":1,"logical_B":131072,"right":3,"shape":"lz4","type":"boundary","want":128}
+    ma72_test.go:212: {"calls":1,"index":4,"left":3,"logical_B":131072,"right":1,"shape":"lz4","type":"boundary","want":128}
+    ma72_test.go:212: {"calls":1,"index":5,"left":1,"logical_B":131072,"right":3,"shape":"lz4","type":"boundary","want":128}
+    ma72_test.go:212: {"calls":1,"index":6,"left":3,"logical_B":131072,"right":1,"shape":"lz4","type":"boundary","want":128}
+    ma72_test.go:212: {"calls":1,"index":7,"left":1,"logical_B":131072,"right":3,"shape":"lz4","type":"boundary","want":128}
+    ma72_test.go:212: {"boundary_count":80,"deep_B":174779,"kinds":{"1":46,"3":45},"rep":"78d12cb46cd43415fb7fbdf0f4efbb884a3e31ebdd7887cc86b89538f7fe6e39","segs":91,"shape":"lz4","table_B":455,"target":"bed440202e641205c10cca6de489369e80f0cfa4ab5650736f0e656f8521cc7e","type":"scope"}
+=== RUN   TestMA72Boundary/sst
+    ma72_test.go:212: {"calls":1,"index":1,"left":1,"logical_B":76727,"right":3,"shape":"sst","type":"boundary","want":128}
+    ma72_test.go:212: {"calls":1,"index":2,"left":3,"logical_B":76725,"right":1,"shape":"sst","type":"boundary","want":128}
+    ma72_test.go:212: {"calls":1,"index":3,"left":1,"logical_B":75794,"right":3,"shape":"sst","type":"boundary","want":128}
+    ma72_test.go:212: {"calls":1,"index":4,"left":3,"logical_B":75791,"right":1,"shape":"sst","type":"boundary","want":128}
+    ma72_test.go:212: {"calls":1,"index":5,"left":1,"logical_B":74776,"right":3,"shape":"sst","type":"boundary","want":128}
+    ma72_test.go:212: {"calls":1,"index":6,"left":3,"logical_B":74773,"right":1,"shape":"sst","type":"boundary","want":128}
+    ma72_test.go:212: {"calls":1,"index":7,"left":1,"logical_B":73816,"right":3,"shape":"sst","type":"boundary","want":128}
+    ma72_test.go:212: {"boundary_count":80,"deep_B":76727,"kinds":{"1":75,"3":74},"rep":"77f4b27f6d18eafb9b5d8231e689fd4acf6f3839cbe494c7e962a3088931e1ea","segs":149,"shape":"sst","table_B":749,"target":"7634de48d98ad142e309556ef298794911f68269c6de1e8ef251c19c4b472edc","type":"scope"}
+--- PASS: TestMA72Boundary (1.71s)
+    --- PASS: TestMA72Boundary/synthetic (0.01s)
+    --- PASS: TestMA72Boundary/tar (1.39s)
+    --- PASS: TestMA72Boundary/snappy (0.03s)
+    --- PASS: TestMA72Boundary/zstd (0.21s)
+    --- PASS: TestMA72Boundary/lz4 (0.04s)
+    --- PASS: TestMA72Boundary/sst (0.03s)
+PASS

@@ -1,0 +1,26 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102214,7 +102214,22 @@
+ 	end := off + n
+ 	i, _ := slices.BinarySearchFunc(t.segs, off, func(s splSeg, x int64) int { return cmp.Compare(s.out+s.outLen, x+1) })
+ 	multiple := i+1 < len(t.segs) && t.segs[i+1].out < end
+-	window := splBodyWindow{src: d, size: t.plain}
++	limit := t.plain
++	if multiple {
++		last := sort.Search(len(t.segs), func(k int) bool { return t.segs[k].out >= end }) - 1
++		for ; last >= i; last-- {
++			s := &t.segs[last]
++			if s.kind == splCopy {
++				limit = s.plain + min(end-s.out, s.outLen)
++				break
++			}
++			if s.kind == splPage {
++				limit = s.plain + s.plainLen
++				break
++			}
++		}
++	}
++	window := splBodyWindow{src: d, size: limit}
+ 	for ; i < len(t.segs) && t.segs[i].out < end; i++ {
+ 		s := &t.segs[i]
+ 		body := d

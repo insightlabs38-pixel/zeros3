@@ -1,0 +1,39 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -101920,6 +101920,22 @@
+ 		return nil, fmt.Errorf("%w: recipe counts", errSplice)
+ 	}
+ 	var table []byte
++	if nt > 1 {
++		// A capacity hint only. The original ordered verification below
++		// remains responsible for every member and every error.
++		total := int64(0)
++		valid := true
++		for _, m := range r.Members[nc : nc+nt] {
++			if m.Role != repStored || m.Size < 0 || m.Size > splMaxTable-total {
++				valid = false
++				break
++			}
++			total += m.Size
++		}
++		if valid {
++			table = make([]byte, 0, total)
++		}
++	}
+ 	for i, m := range r.Members {
+ 		switch {
+ 		case i < int(nc):
+@@ -101934,7 +101950,12 @@
+ 			if err != nil {
+ 				return nil, err
+ 			}
+-			table = append(table, b...)
++			if nt == 1 {
++				// getExact returns an owned, authenticated immutable slice.
++				table = b
++			} else {
++				table = append(table, b...)
++			}
+ 		default:
+ 			if m.Role != repBody {
+ 				return nil, fmt.Errorf("%w: last member is not the body", errSplice)
