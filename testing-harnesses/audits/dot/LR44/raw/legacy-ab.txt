@@ -1,0 +1,28 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR44Compatible/many/stock-2         	       7	  18275909 ns/op	 4489282 B/op	      52 allocs/op
+BenchmarkLR44Compatible/many/stock-2         	       7	  18284134 ns/op	 4498448 B/op	      50 allocs/op
+BenchmarkLR44Compatible/many/stock-2         	       7	  17934324 ns/op	 4479936 B/op	      53 allocs/op
+BenchmarkLR44Compatible/many/specialized-2   	       8	  15862775 ns/op	 5473684 B/op	      93 allocs/op
+BenchmarkLR44Compatible/many/specialized-2   	       8	  27739030 ns/op	 5479115 B/op	      53 allocs/op
+BenchmarkLR44Compatible/many/specialized-2   	       1	 181752207 ns/op	 5520352 B/op	      56 allocs/op
+BenchmarkLR44Compatible/exact/stock-2        	      86	   1782401 ns/op	  625740 B/op	     493 allocs/op
+BenchmarkLR44Compatible/exact/stock-2        	      73	   1767697 ns/op	  626682 B/op	     493 allocs/op
+BenchmarkLR44Compatible/exact/stock-2        	      90	   1710293 ns/op	  627675 B/op	     493 allocs/op
+BenchmarkLR44Compatible/exact/specialized-2  	      92	   1532067 ns/op	  673124 B/op	     560 allocs/op
+BenchmarkLR44Compatible/exact/specialized-2  	     100	   1457502 ns/op	  674783 B/op	     560 allocs/op
+BenchmarkLR44Compatible/exact/specialized-2  	      98	   1530739 ns/op	  674226 B/op	     560 allocs/op
+BenchmarkLR44Compatible/gofmt/stock-2        	      26	   5087476 ns/op	 1433876 B/op	     683 allocs/op
+BenchmarkLR44Compatible/gofmt/stock-2        	      28	   5310184 ns/op	 1425859 B/op	     682 allocs/op
+BenchmarkLR44Compatible/gofmt/stock-2        	      27	   4955858 ns/op	 1430846 B/op	     681 allocs/op
+BenchmarkLR44Compatible/gofmt/specialized-2  	      37	   4172391 ns/op	 1512908 B/op	     749 allocs/op
+BenchmarkLR44Compatible/gofmt/specialized-2  	      38	   4044155 ns/op	 1509112 B/op	     750 allocs/op
+BenchmarkLR44Compatible/gofmt/specialized-2  	      39	   3987784 ns/op	 1515480 B/op	     749 allocs/op
+BenchmarkLR44Compatible/go-source/stock-2    	      15	   8860152 ns/op	 1818494 B/op	    1180 allocs/op
+BenchmarkLR44Compatible/go-source/stock-2    	      19	   7513333 ns/op	 1823455 B/op	    1179 allocs/op
+BenchmarkLR44Compatible/go-source/stock-2    	      16	   8849022 ns/op	 1826138 B/op	    1180 allocs/op
+BenchmarkLR44Compatible/go-source/specialized-2         	      19	   6634143 ns/op	 1945067 B/op	    1310 allocs/op
+BenchmarkLR44Compatible/go-source/specialized-2         	      27	   5491213 ns/op	 1932669 B/op	    1310 allocs/op
+BenchmarkLR44Compatible/go-source/specialized-2         	      24	   6158154 ns/op	 1944306 B/op	    1312 allocs/op
+PASS

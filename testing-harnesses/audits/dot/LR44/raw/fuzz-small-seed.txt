@@ -1,0 +1,16 @@
+=== RUN   TestLR44RecipeBounds
+--- PASS: TestLR44RecipeBounds (0.12s)
+=== RUN   FuzzLR44PackedBounds
+fuzz: elapsed: 0s, gathering baseline coverage: 0/3 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 3/3 completed, now fuzzing with 2 workers
+fuzz: elapsed: 3s, execs: 62074 (20684/sec), new interesting: 14 (total: 17)
+fuzz: elapsed: 6s, execs: 125944 (21295/sec), new interesting: 26 (total: 29)
+fuzz: elapsed: 9s, execs: 206800 (26949/sec), new interesting: 50 (total: 53)
+fuzz: elapsed: 12s, execs: 278342 (23848/sec), new interesting: 62 (total: 65)
+fuzz: elapsed: 15s, execs: 332511 (18048/sec), new interesting: 98 (total: 101)
+fuzz: elapsed: 18s, execs: 388183 (18566/sec), new interesting: 115 (total: 118)
+fuzz: elapsed: 20s, execs: 433216 (21770/sec), new interesting: 118 (total: 121)
+--- PASS: FuzzLR44PackedBounds (20.07s)
+=== NAME  
+PASS
+ok  	command-line-arguments	20.205s

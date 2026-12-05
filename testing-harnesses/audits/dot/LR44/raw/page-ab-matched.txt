@@ -1,0 +1,49 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR44Pages/many/-1-2      	     154	    699830 ns/op	    107666 metaB/op	         0 pageLoads/op	  962057 B/op	      16 allocs/op
+BenchmarkLR44Pages/many/-1-2      	     180	    631296 ns/op	    107666 metaB/op	         0 pageLoads/op	  964415 B/op	      16 allocs/op
+BenchmarkLR44Pages/many/-1-2      	     183	    632455 ns/op	    107666 metaB/op	         0 pageLoads/op	  964268 B/op	      16 allocs/op
+BenchmarkLR44Pages/many/0-2       	     728	    162367 ns/op	    109992 metaB/op	         0 pageLoads/op	  521440 B/op	      15 allocs/op
+BenchmarkLR44Pages/many/0-2       	     615	    168261 ns/op	    109992 metaB/op	         0 pageLoads/op	  521440 B/op	      15 allocs/op
+BenchmarkLR44Pages/many/0-2       	     597	    197696 ns/op	    109992 metaB/op	         0 pageLoads/op	  521440 B/op	      15 allocs/op
+BenchmarkLR44Pages/many/16-2      	    1170	    101663 ns/op	      9608 metaB/op	         1.000 pageLoads/op	  262076 B/op	      36 allocs/op
+BenchmarkLR44Pages/many/16-2      	    1111	    103563 ns/op	      9608 metaB/op	         1.000 pageLoads/op	  262120 B/op	      36 allocs/op
+BenchmarkLR44Pages/many/16-2      	    1012	    112591 ns/op	      9608 metaB/op	         1.000 pageLoads/op	  261993 B/op	      36 allocs/op
+BenchmarkLR44Pages/many/64-2      	    3014	    168545 ns/op	      6538 metaB/op	         1.000 pageLoads/op	  107136 B/op	      32 allocs/op
+BenchmarkLR44Pages/many/64-2      	    3604	     32907 ns/op	      6538 metaB/op	         1.000 pageLoads/op	  107136 B/op	      32 allocs/op
+BenchmarkLR44Pages/many/64-2      	    3814	     34024 ns/op	      6538 metaB/op	         1.000 pageLoads/op	  107136 B/op	      32 allocs/op
+BenchmarkLR44Pages/many/256-2     	    3066	     39671 ns/op	     11902 metaB/op	         1.000 pageLoads/op	  115456 B/op	      27 allocs/op
+BenchmarkLR44Pages/many/256-2     	    2934	     38324 ns/op	     11902 metaB/op	         1.000 pageLoads/op	  115456 B/op	      27 allocs/op
+BenchmarkLR44Pages/many/256-2     	    2576	     44457 ns/op	     11902 metaB/op	         1.000 pageLoads/op	  115456 B/op	      27 allocs/op
+BenchmarkLR44Pages/gofmt/-1-2     	     225	    496856 ns/op	     25257 metaB/op	         0 pageLoads/op	  257425 B/op	     245 allocs/op
+BenchmarkLR44Pages/gofmt/-1-2     	     243	    480244 ns/op	     25257 metaB/op	         0 pageLoads/op	  257168 B/op	     245 allocs/op
+BenchmarkLR44Pages/gofmt/-1-2     	     249	    494050 ns/op	     25257 metaB/op	         0 pageLoads/op	  258670 B/op	     245 allocs/op
+BenchmarkLR44Pages/gofmt/0-2      	     390	    305604 ns/op	     66619 metaB/op	         0 pageLoads/op	  147400 B/op	     244 allocs/op
+BenchmarkLR44Pages/gofmt/0-2      	     393	    318574 ns/op	     66619 metaB/op	         0 pageLoads/op	  147401 B/op	     244 allocs/op
+BenchmarkLR44Pages/gofmt/0-2      	     373	    339817 ns/op	     66619 metaB/op	         0 pageLoads/op	  147401 B/op	     244 allocs/op
+BenchmarkLR44Pages/gofmt/16-2     	     314	    395731 ns/op	     11560 metaB/op	         1.000 pageLoads/op	  185881 B/op	     201 allocs/op
+BenchmarkLR44Pages/gofmt/16-2     	     321	    383024 ns/op	     11560 metaB/op	         1.000 pageLoads/op	  184137 B/op	     201 allocs/op
+BenchmarkLR44Pages/gofmt/16-2     	     301	    377850 ns/op	     11560 metaB/op	         1.000 pageLoads/op	  185876 B/op	     201 allocs/op
+BenchmarkLR44Pages/gofmt/64-2     	     256	    542691 ns/op	     17061 metaB/op	         1.000 pageLoads/op	  252608 B/op	     220 allocs/op
+BenchmarkLR44Pages/gofmt/64-2     	     100	   2283589 ns/op	     17061 metaB/op	         1.000 pageLoads/op	  250281 B/op	     220 allocs/op
+BenchmarkLR44Pages/gofmt/64-2     	     205	    511675 ns/op	     17061 metaB/op	         1.000 pageLoads/op	  250489 B/op	     220 allocs/op
+BenchmarkLR44Pages/gofmt/256-2    	     189	    601826 ns/op	     24698 metaB/op	         1.000 pageLoads/op	  303249 B/op	     250 allocs/op
+BenchmarkLR44Pages/gofmt/256-2    	     219	    558332 ns/op	     24698 metaB/op	         1.000 pageLoads/op	  301887 B/op	     250 allocs/op
+BenchmarkLR44Pages/gofmt/256-2    	     206	    563502 ns/op	     24698 metaB/op	         1.000 pageLoads/op	  301198 B/op	     250 allocs/op
+BenchmarkLR44Pages/go-source/-1-2 	     230	    496254 ns/op	     31778 metaB/op	         0 pageLoads/op	  313559 B/op	     466 allocs/op
+BenchmarkLR44Pages/go-source/-1-2 	     242	    499858 ns/op	     31778 metaB/op	         0 pageLoads/op	  312831 B/op	     466 allocs/op
+BenchmarkLR44Pages/go-source/-1-2 	     241	    502516 ns/op	     31778 metaB/op	         0 pageLoads/op	  313932 B/op	     466 allocs/op
+BenchmarkLR44Pages/go-source/0-2  	     451	    323156 ns/op	     92581 metaB/op	         0 pageLoads/op	  178736 B/op	     465 allocs/op
+BenchmarkLR44Pages/go-source/0-2  	     404	    338564 ns/op	     92581 metaB/op	         0 pageLoads/op	  178736 B/op	     465 allocs/op
+BenchmarkLR44Pages/go-source/0-2  	     440	    265928 ns/op	     92581 metaB/op	         0 pageLoads/op	  178736 B/op	     465 allocs/op
+BenchmarkLR44Pages/go-source/16-2 	     370	    328569 ns/op	     12357 metaB/op	         1.000 pageLoads/op	  228393 B/op	     360 allocs/op
+BenchmarkLR44Pages/go-source/16-2 	     375	    333499 ns/op	     12357 metaB/op	         1.000 pageLoads/op	  228317 B/op	     360 allocs/op
+BenchmarkLR44Pages/go-source/16-2 	     356	    330367 ns/op	     12357 metaB/op	         1.000 pageLoads/op	  229537 B/op	     360 allocs/op
+BenchmarkLR44Pages/go-source/64-2 	     253	    435901 ns/op	     15831 metaB/op	         1.000 pageLoads/op	  330580 B/op	     380 allocs/op
+BenchmarkLR44Pages/go-source/64-2 	     283	    407920 ns/op	     15831 metaB/op	         1.000 pageLoads/op	  331626 B/op	     380 allocs/op
+BenchmarkLR44Pages/go-source/64-2 	     127	   1748613 ns/op	     15831 metaB/op	         1.000 pageLoads/op	  330813 B/op	     380 allocs/op
+BenchmarkLR44Pages/go-source/256-2         	     178	    630910 ns/op	     31424 metaB/op	         1.000 pageLoads/op	  498080 B/op	     472 allocs/op
+BenchmarkLR44Pages/go-source/256-2         	     165	    663764 ns/op	     31424 metaB/op	         1.000 pageLoads/op	  499080 B/op	     472 allocs/op
+BenchmarkLR44Pages/go-source/256-2         	     194	    587279 ns/op	     31424 metaB/op	         1.000 pageLoads/op	  498111 B/op	     472 allocs/op
+PASS

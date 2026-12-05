@@ -1,0 +1,45 @@
+=== RUN   TestLR44NativePack
+=== RUN   TestLR44NativePack/few
+    lr44_baseline_test.go:85: {"form":"stock","name":"few","pack_allocated_B":598016,"pack_logical_B":595834,"packs":1,"store_allocated_B":610304,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"packed","name":"few","pack_allocated_B":589824,"pack_logical_B":588273,"packs":1,"store_allocated_B":602112,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"packed/z","name":"few","pack_allocated_B":589824,"pack_logical_B":588279,"packs":1,"store_allocated_B":602112,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"dictionary","name":"few","pack_allocated_B":589824,"pack_logical_B":588273,"packs":1,"store_allocated_B":602112,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"json64/z","name":"few","pack_allocated_B":593920,"pack_logical_B":593019,"packs":1,"store_allocated_B":606208,"type":"native-pack"}
+=== RUN   TestLR44NativePack/medium
+    lr44_baseline_test.go:85: {"form":"stock","name":"medium","pack_allocated_B":688128,"pack_logical_B":685176,"packs":1,"store_allocated_B":700416,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"packed","name":"medium","pack_allocated_B":659456,"pack_logical_B":658665,"packs":1,"store_allocated_B":671744,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"packed/z","name":"medium","pack_allocated_B":667648,"pack_logical_B":666730,"packs":1,"store_allocated_B":679936,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"dictionary","name":"medium","pack_allocated_B":659456,"pack_logical_B":658664,"packs":1,"store_allocated_B":671744,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"json64/z","name":"medium","pack_allocated_B":671744,"pack_logical_B":671244,"packs":1,"store_allocated_B":684032,"type":"native-pack"}
+=== RUN   TestLR44NativePack/exact
+    lr44_baseline_test.go:85: {"form":"stock","name":"exact","pack_allocated_B":319488,"pack_logical_B":316093,"packs":1,"store_allocated_B":331776,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"packed","name":"exact","pack_allocated_B":307200,"pack_logical_B":305512,"packs":1,"store_allocated_B":319488,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"packed/z","name":"exact","pack_allocated_B":307200,"pack_logical_B":307130,"packs":1,"store_allocated_B":319488,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"dictionary","name":"exact","pack_allocated_B":307200,"pack_logical_B":305520,"packs":1,"store_allocated_B":319488,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"json64/z","name":"exact","pack_allocated_B":315392,"pack_logical_B":312620,"packs":1,"store_allocated_B":327680,"type":"native-pack"}
+=== RUN   TestLR44NativePack/relative
+    lr44_baseline_test.go:85: {"form":"stock","name":"relative","pack_allocated_B":319488,"pack_logical_B":317644,"packs":1,"store_allocated_B":331776,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"packed","name":"relative","pack_allocated_B":307200,"pack_logical_B":307058,"packs":1,"store_allocated_B":319488,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"packed/z","name":"relative","pack_allocated_B":311296,"pack_logical_B":308675,"packs":1,"store_allocated_B":323584,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"dictionary","name":"relative","pack_allocated_B":307200,"pack_logical_B":307056,"packs":1,"store_allocated_B":319488,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"json64/z","name":"relative","pack_allocated_B":315392,"pack_logical_B":314216,"packs":1,"store_allocated_B":327680,"type":"native-pack"}
+=== RUN   TestLR44NativePack/gofmt
+    lr44_baseline_test.go:85: {"form":"stock","name":"gofmt","pack_allocated_B":573440,"pack_logical_B":569561,"packs":1,"store_allocated_B":585728,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"packed","name":"gofmt","pack_allocated_B":552960,"pack_logical_B":549255,"packs":1,"store_allocated_B":565248,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"packed/z","name":"gofmt","pack_allocated_B":552960,"pack_logical_B":549995,"packs":1,"store_allocated_B":565248,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"dictionary","name":"gofmt","pack_allocated_B":552960,"pack_logical_B":549269,"packs":1,"store_allocated_B":565248,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"json64/z","name":"gofmt","pack_allocated_B":569344,"pack_logical_B":565921,"packs":1,"store_allocated_B":581632,"type":"native-pack"}
+=== RUN   TestLR44NativePack/go-source
+    lr44_baseline_test.go:85: {"form":"stock","name":"go-source","pack_allocated_B":339968,"pack_logical_B":339838,"packs":1,"store_allocated_B":352256,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"packed","name":"go-source","pack_allocated_B":319488,"pack_logical_B":317747,"packs":1,"store_allocated_B":331776,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"packed/z","name":"go-source","pack_allocated_B":319488,"pack_logical_B":317932,"packs":1,"store_allocated_B":331776,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"dictionary","name":"go-source","pack_allocated_B":319488,"pack_logical_B":317747,"packs":1,"store_allocated_B":331776,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"json64/z","name":"go-source","pack_allocated_B":335872,"pack_logical_B":333395,"packs":1,"store_allocated_B":348160,"type":"native-pack"}
+--- PASS: TestLR44NativePack (0.57s)
+    --- PASS: TestLR44NativePack/few (0.05s)
+    --- PASS: TestLR44NativePack/medium (0.07s)
+    --- PASS: TestLR44NativePack/exact (0.09s)
+    --- PASS: TestLR44NativePack/relative (0.10s)
+    --- PASS: TestLR44NativePack/gofmt (0.14s)
+    --- PASS: TestLR44NativePack/go-source (0.12s)
+PASS

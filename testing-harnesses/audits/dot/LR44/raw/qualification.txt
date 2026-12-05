@@ -1,0 +1,271 @@
+=== RUN   TestLR44Baseline
+=== RUN   TestLR44Baseline/few
+    lr44_baseline_test.go:85: {"expanded_B":40461,"fields_B":{"BaseSize":6,"DeflateLen":6,"Frames":31613,"Header":38,"HeaderLen":2,"Pad":1,"Root":114,"Size":6,"SourceSizes":351,"SourceTables":4,"Sources":8161,"Tail":1,"Trailer":14},"frame_fields_B":{"End":418,"Header":12416,"Program":7359,"Raw":256,"Start":412,"Sum":7359},"frames":64,"members":134,"members_logical_B":569743,"name":"few","pack_price_B":13147,"recipe_B":8347,"recipe_sha256":"cd057fd6566ef3cb8b26d029b27e5c5e9aa98132fb97e9d1dfe8ca00f57fd7dd","rep_B":13051,"same_program_output":64,"source_tables":0,"target_sha256":"ac5dc7750c8f7afbc96af3ab35351376262e6c3ca7201c293663e5830a4ca5ab","translated":0,"type":"baseline","unique_frame_digests":64}
+=== RUN   TestLR44Baseline/medium
+    lr44_baseline_test.go:85: {"expanded_B":261903,"fields_B":{"BaseSize":6,"DeflateLen":6,"Frames":253055,"Header":38,"HeaderLen":2,"Pad":1,"Root":114,"Size":6,"SourceSizes":351,"SourceTables":4,"Sources":8161,"Tail":1,"Trailer":14},"frame_fields_B":{"End":3336,"Header":99328,"Program":58938,"Raw":2048,"Start":3330,"Sum":58938},"frames":512,"members":582,"members_logical_B":570137,"name":"medium","pack_price_B":59087,"recipe_B":38606,"recipe_sha256":"0c6375719acc81188f8cab85025749711c8247a3c3b56d1c262855cf48f9f9be","rep_B":58991,"same_program_output":512,"source_tables":0,"target_sha256":"ac5dc7750c8f7afbc96af3ab35351376262e6c3ca7201c293663e5830a4ca5ab","translated":0,"type":"baseline","unique_frame_digests":512}
+=== RUN   TestLR44Baseline/many
+    lr44_baseline_test.go:85: {"expanded_B":1527953,"fields_B":{"BaseSize":6,"DeflateLen":6,"Frames":1519105,"Header":38,"HeaderLen":2,"Pad":1,"Root":114,"Size":6,"SourceSizes":351,"SourceTables":4,"Sources":8161,"Tail":1,"Trailer":14},"frame_fields_B":{"End":20008,"Header":595968,"Program":354011,"Raw":12288,"Start":20002,"Sum":354011},"frames":3072,"members":3142,"members_logical_B":572374,"name":"many","pack_price_B":317748,"recipe_B":210739,"recipe_sha256":"e17af90bbd987ce026523758ece9eadde1fc7747da1a836372370331f6e70d44","rep_B":317652,"same_program_output":3072,"source_tables":0,"target_sha256":"ac5dc7750c8f7afbc96af3ab35351376262e6c3ca7201c293663e5830a4ca5ab","translated":0,"type":"baseline","unique_frame_digests":3072}
+=== RUN   TestLR44Baseline/exact
+    lr44_baseline_test.go:85: {"expanded_B":171485,"fields_B":{"BaseSize":6,"DeflateLen":6,"Frames":140658,"Header":38,"HeaderLen":2,"Pad":1,"Root":111,"Size":6,"SourceSizes":55,"SourceTables":29383,"Sources":1060,"Tail":1,"Trailer":14},"frame_fields_B":{"End":852,"Header":101475,"Program":14982,"Raw":584,"Start":846,"Sum":15028},"frames":130,"members":139,"members_logical_B":287808,"name":"exact","pack_price_B":21139,"recipe_B":18320,"recipe_sha256":"ca44a065b4bca5ea698b60ffd67b9e713d84c150869eddfd307c7f2b837965b1","rep_B":23079,"same_program_output":66,"source_tables":130,"target_sha256":"7015f687410e33672ee41ae88b553a0b07925c5e693cc706fb39a39647e96672","translated":64,"type":"baseline","unique_frame_digests":132}
+=== RUN   TestLR44Baseline/relative
+    lr44_baseline_test.go:85: {"expanded_B":172354,"fields_B":{"BaseSize":6,"DeflateLen":6,"Frames":141519,"Header":38,"HeaderLen":2,"Pad":1,"Root":119,"Size":6,"SourceSizes":55,"SourceTables":29383,"Sources":1060,"Tail":1,"Trailer":14},"frame_fields_B":{"End":852,"Header":102427,"Program":14954,"Raw":584,"Start":846,"Sum":14965},"frames":130,"members":139,"members_logical_B":289210,"name":"relative","pack_price_B":21284,"recipe_B":18420,"recipe_sha256":"87dafd92d4ac483aed221884fbe3d807c84e59f039307b02b0b0e90c9d033a21","rep_B":23179,"same_program_output":66,"source_tables":130,"target_sha256":"113068ee0fde70b651c5ee3266626bfdcf9fc22e87176118c88c8b9db3d97fe1","translated":64,"type":"baseline","unique_frame_digests":132}
+=== RUN   TestLR44Baseline/gofmt
+    lr44_baseline_test.go:85: {"expanded_B":474105,"fields_B":{"BaseSize":6,"DeflateLen":6,"Frames":442031,"Header":38,"HeaderLen":2,"Pad":1,"Root":118,"Size":6,"SourceSizes":97,"SourceTables":29773,"Sources":1868,"Tail":1,"Trailer":14},"frame_fields_B":{"End":866,"Header":403376,"Program":14785,"Raw":576,"Start":860,"Sum":14783},"frames":128,"members":144,"members_logical_B":513988,"name":"gofmt","pack_price_B":47848,"recipe_B":42809,"recipe_sha256":"085f0d98cff638f4a7615c174c8290a4023b3d4a376051e6be1aa91d026c5a61","rep_B":47752,"same_program_output":64,"source_tables":128,"target_sha256":"b5f04a6c93fe247dd44dceb672b4753bd544dd4755f756917f6afab752bd3549","translated":64,"type":"baseline","unique_frame_digests":131}
+=== RUN   TestLR44Baseline/go-source
+    lr44_baseline_test.go:85: {"expanded_B":534036,"fields_B":{"BaseSize":6,"DeflateLen":6,"Frames":471944,"Header":38,"HeaderLen":2,"Pad":1,"Root":118,"Size":6,"SourceSizes":102,"SourceTables":59681,"Sources":1973,"Tail":1,"Trailer":14},"frame_fields_B":{"End":1642,"Header":394783,"Program":29590,"Raw":1152,"Start":1636,"Sum":29572},"frames":256,"members":273,"members_logical_B":267189,"name":"go-source","pack_price_B":59029,"recipe_B":53678,"recipe_sha256":"74f3c3e9d2603a2a152bb9b200ce809ef490b8b842e2e0207243bce75ed1de4f","rep_B":63009,"same_program_output":128,"source_tables":256,"target_sha256":"50d21c73953d429bc3a092c9e326e2a0736b5b35ad77a6dc563e686e695643c6","translated":128,"type":"baseline","unique_frame_digests":259}
+--- PASS: TestLR44Baseline (0.71s)
+    --- PASS: TestLR44Baseline/few (0.04s)
+    --- PASS: TestLR44Baseline/medium (0.05s)
+    --- PASS: TestLR44Baseline/many (0.16s)
+    --- PASS: TestLR44Baseline/exact (0.08s)
+    --- PASS: TestLR44Baseline/relative (0.10s)
+    --- PASS: TestLR44Baseline/gofmt (0.15s)
+    --- PASS: TestLR44Baseline/go-source (0.13s)
+=== RUN   TestLR44RecipeBounds
+--- PASS: TestLR44RecipeBounds (0.04s)
+=== RUN   TestLR44Exact
+=== RUN   TestLR44Exact/few
+    lr44_baseline_test.go:85: {"compressed":false,"form":"json64","name":"few","pack_price_B":11208,"plain_B":10949,"rep_B":15660,"type":"codec","wire_B":10956}
+    lr44_baseline_test.go:85: {"compressed":true,"form":"json64","name":"few","pack_price_B":10332,"plain_B":10949,"rep_B":10236,"type":"codec","wire_B":5532}
+    lr44_baseline_test.go:85: {"compressed":false,"form":"packed","name":"few","pack_price_B":5586,"plain_B":4768,"rep_B":9479,"type":"codec","wire_B":4775}
+    lr44_baseline_test.go:85: {"compressed":true,"form":"packed","name":"few","pack_price_B":5592,"plain_B":4768,"rep_B":9486,"type":"codec","wire_B":4782}
+    lr44_baseline_test.go:85: {"compressed":false,"form":"dictionary","name":"few","pack_price_B":5586,"plain_B":4768,"rep_B":9479,"type":"codec","wire_B":4775}
+    lr44_baseline_test.go:85: {"compressed":true,"form":"dictionary","name":"few","pack_price_B":5592,"plain_B":4768,"rep_B":9486,"type":"codec","wire_B":4782}
+=== RUN   TestLR44Exact/medium
+    lr44_baseline_test.go:85: {"compressed":false,"form":"json64","name":"medium","pack_price_B":49425,"plain_B":60241,"rep_B":80633,"type":"codec","wire_B":60248}
+    lr44_baseline_test.go:85: {"compressed":true,"form":"json64","name":"medium","pack_price_B":45155,"plain_B":60241,"rep_B":45059,"type":"codec","wire_B":24674}
+    lr44_baseline_test.go:85: {"compressed":false,"form":"packed","name":"medium","pack_price_B":32576,"plain_B":20385,"rep_B":40777,"type":"codec","wire_B":20392}
+    lr44_baseline_test.go:85: {"compressed":true,"form":"packed","name":"medium","pack_price_B":40641,"plain_B":20385,"rep_B":40545,"type":"codec","wire_B":20160}
+    lr44_baseline_test.go:85: {"compressed":false,"form":"dictionary","name":"medium","pack_price_B":32575,"plain_B":20385,"rep_B":40777,"type":"codec","wire_B":20392}
+    lr44_baseline_test.go:85: {"compressed":true,"form":"dictionary","name":"medium","pack_price_B":40641,"plain_B":20385,"rep_B":40545,"type":"codec","wire_B":20160}
+=== RUN   TestLR44Exact/many
+    lr44_baseline_test.go:85: {"cap_B":262144,"compressed":false,"form":"json64","name":"many","plain_B":341905,"result":"over-direct-recipe-cap","type":"codec","wire_B":341912}
+    lr44_baseline_test.go:85: {"compressed":true,"form":"json64","name":"many","pack_price_B":240282,"plain_B":341905,"rep_B":240186,"type":"codec","wire_B":133273}
+    lr44_baseline_test.go:85: {"compressed":false,"form":"packed","name":"many","pack_price_B":217001,"plain_B":109985,"rep_B":216905,"type":"codec","wire_B":109992}
+    lr44_baseline_test.go:85: {"compressed":true,"form":"packed","name":"many","pack_price_B":214675,"plain_B":109985,"rep_B":214579,"type":"codec","wire_B":107666}
+    lr44_baseline_test.go:85: {"compressed":false,"form":"dictionary","name":"many","pack_price_B":217001,"plain_B":109985,"rep_B":216905,"type":"codec","wire_B":109992}
+    lr44_baseline_test.go:85: {"compressed":true,"form":"dictionary","name":"many","pack_price_B":214675,"plain_B":109985,"rep_B":214579,"type":"codec","wire_B":107666}
+=== RUN   TestLR44Exact/exact
+    lr44_baseline_test.go:85: {"compressed":false,"form":"json64","name":"exact","pack_price_B":18166,"plain_B":136370,"rep_B":141136,"type":"codec","wire_B":136377}
+    lr44_baseline_test.go:85: {"compressed":true,"form":"json64","name":"exact","pack_price_B":17666,"plain_B":136370,"rep_B":19607,"type":"codec","wire_B":14849}
+    lr44_baseline_test.go:85: {"compressed":false,"form":"packed","name":"exact","pack_price_B":10558,"plain_B":36452,"rep_B":41218,"type":"codec","wire_B":36459}
+    lr44_baseline_test.go:85: {"compressed":true,"form":"packed","name":"exact","pack_price_B":12176,"plain_B":36452,"rep_B":14120,"type":"codec","wire_B":9362}
+    lr44_baseline_test.go:85: {"compressed":false,"form":"dictionary","name":"exact","pack_price_B":10566,"plain_B":36518,"rep_B":41284,"type":"codec","wire_B":36525}
+    lr44_baseline_test.go:85: {"compressed":true,"form":"dictionary","name":"exact","pack_price_B":12190,"plain_B":36518,"rep_B":14129,"type":"codec","wire_B":9371}
+=== RUN   TestLR44Exact/relative
+    lr44_baseline_test.go:85: {"compressed":false,"form":"json64","name":"relative","pack_price_B":18348,"plain_B":137322,"rep_B":142088,"type":"codec","wire_B":137329}
+    lr44_baseline_test.go:85: {"compressed":true,"form":"json64","name":"relative","pack_price_B":17856,"plain_B":137322,"rep_B":19754,"type":"codec","wire_B":14996}
+    lr44_baseline_test.go:85: {"compressed":false,"form":"packed","name":"relative","pack_price_B":10698,"plain_B":36544,"rep_B":41310,"type":"codec","wire_B":36551}
+    lr44_baseline_test.go:85: {"compressed":true,"form":"packed","name":"relative","pack_price_B":12315,"plain_B":36544,"rep_B":14211,"type":"codec","wire_B":9453}
+    lr44_baseline_test.go:85: {"compressed":false,"form":"dictionary","name":"relative","pack_price_B":10696,"plain_B":36610,"rep_B":41376,"type":"codec","wire_B":36617}
+    lr44_baseline_test.go:85: {"compressed":true,"form":"dictionary","name":"relative","pack_price_B":12311,"plain_B":36610,"rep_B":14212,"type":"codec","wire_B":9454}
+=== RUN   TestLR44Exact/gofmt
+    lr44_baseline_test.go:85: {"cap_B":262144,"compressed":false,"form":"json64","name":"gofmt","plain_B":439254,"result":"over-direct-recipe-cap","type":"codec","wire_B":439261}
+    lr44_baseline_test.go:85: {"compressed":true,"form":"json64","name":"gofmt","pack_price_B":44208,"plain_B":439254,"rep_B":44112,"type":"codec","wire_B":39169}
+    lr44_baseline_test.go:85: {"compressed":false,"form":"packed","name":"gofmt","pack_price_B":27542,"plain_B":66612,"rep_B":71562,"type":"codec","wire_B":66619}
+    lr44_baseline_test.go:85: {"compressed":true,"form":"packed","name":"gofmt","pack_price_B":28282,"plain_B":66612,"rep_B":30200,"type":"codec","wire_B":25257}
+    lr44_baseline_test.go:85: {"compressed":false,"form":"dictionary","name":"gofmt","pack_price_B":27556,"plain_B":66680,"rep_B":71630,"type":"codec","wire_B":66687}
+    lr44_baseline_test.go:85: {"compressed":true,"form":"dictionary","name":"gofmt","pack_price_B":28316,"plain_B":66680,"rep_B":30230,"type":"codec","wire_B":25287}
+=== RUN   TestLR44Exact/go-source
+    lr44_baseline_test.go:85: {"cap_B":262144,"compressed":false,"form":"json64","name":"go-source","plain_B":465437,"result":"over-direct-recipe-cap","type":"codec","wire_B":465444}
+    lr44_baseline_test.go:85: {"compressed":true,"form":"json64","name":"go-source","pack_price_B":52586,"plain_B":465437,"rep_B":56570,"type":"codec","wire_B":47239}
+    lr44_baseline_test.go:85: {"compressed":false,"form":"packed","name":"go-source","pack_price_B":36938,"plain_B":92574,"rep_B":101912,"type":"codec","wire_B":92581}
+    lr44_baseline_test.go:85: {"compressed":true,"form":"packed","name":"go-source","pack_price_B":37123,"plain_B":92574,"rep_B":41109,"type":"codec","wire_B":31778}
+    lr44_baseline_test.go:85: {"compressed":false,"form":"dictionary","name":"go-source","pack_price_B":36938,"plain_B":92706,"rep_B":102044,"type":"codec","wire_B":92713}
+    lr44_baseline_test.go:85: {"compressed":true,"form":"dictionary","name":"go-source","pack_price_B":37122,"plain_B":92706,"rep_B":41108,"type":"codec","wire_B":31777}
+--- PASS: TestLR44Exact (1.24s)
+    --- PASS: TestLR44Exact/few (0.04s)
+    --- PASS: TestLR44Exact/medium (0.06s)
+    --- PASS: TestLR44Exact/many (0.16s)
+    --- PASS: TestLR44Exact/exact (0.36s)
+    --- PASS: TestLR44Exact/relative (0.18s)
+    --- PASS: TestLR44Exact/gofmt (0.27s)
+    --- PASS: TestLR44Exact/go-source (0.17s)
+=== RUN   TestLR44NativeGrowth
+=== RUN   TestLR44NativeGrowth/16384
+    lr44_baseline_test.go:85: {"frames":130,"legacy_ok":true,"legacy_over_expansion_cap":false,"legacy_over_recipe_cap":false,"legacy_plain_B":171485,"legacy_wire_B":18320,"members":139,"native_pack_roundtrip":false,"packed_direct_rep":true,"packed_plain_B":36452,"packed_rep_B":14120,"packed_wire_B":9362,"result":"exact alternate","source_blocks":130,"stride":16384,"type":"growth"}
+=== RUN   TestLR44NativeGrowth/8192
+    lr44_baseline_test.go:85: {"frames":258,"legacy_ok":true,"legacy_over_expansion_cap":false,"legacy_over_recipe_cap":false,"legacy_plain_B":338078,"legacy_wire_B":35173,"members":267,"native_pack_roundtrip":false,"packed_direct_rep":true,"packed_plain_B":71893,"packed_rep_B":27599,"packed_wire_B":18488,"result":"exact alternate","source_blocks":258,"stride":8192,"type":"growth"}
+=== RUN   TestLR44NativeGrowth/4096
+    lr44_baseline_test.go:85: {"frames":514,"legacy_ok":true,"legacy_over_expansion_cap":false,"legacy_over_recipe_cap":false,"legacy_plain_B":673774,"legacy_wire_B":69262,"members":523,"native_pack_roundtrip":false,"packed_direct_rep":true,"packed_plain_B":142717,"packed_rep_B":53977,"packed_wire_B":36162,"result":"exact alternate","source_blocks":514,"stride":4096,"type":"growth"}
+=== RUN   TestLR44NativeGrowth/2048
+    lr44_baseline_test.go:85: {"frames":1026,"legacy_ok":true,"legacy_over_expansion_cap":false,"legacy_over_recipe_cap":false,"legacy_plain_B":1337200,"legacy_wire_B":136703,"members":1036,"native_pack_roundtrip":false,"packed_direct_rep":true,"packed_plain_B":283901,"packed_rep_B":107813,"packed_wire_B":72555,"result":"exact alternate","source_blocks":1026,"stride":2048,"type":"growth"}
+=== RUN   TestLR44NativeGrowth/1024
+    lr44_baseline_test.go:85: {"frames":2050,"legacy_ok":false,"legacy_over_expansion_cap":false,"legacy_over_recipe_cap":true,"legacy_plain_B":2681580,"legacy_wire_B":272701,"members":2060,"native_pack_roundtrip":true,"packed_direct_rep":true,"packed_plain_B":567566,"packed_rep_B":217160,"packed_wire_B":147085,"result":"exact alternate","source_blocks":2050,"stride":1024,"type":"growth"}
+=== RUN   TestLR44NativeGrowth/768
+    lr44_baseline_test.go:85: {"frames":2732,"legacy_ok":false,"legacy_over_expansion_cap":false,"legacy_over_recipe_cap":true,"legacy_plain_B":3575927,"legacy_wire_B":364831,"members":2743,"native_pack_roundtrip":false,"packed_direct_rep":false,"packed_plain_B":756690,"packed_rep_B":290643,"packed_wire_B":197345,"result":"exact alternate","source_blocks":2732,"stride":768,"type":"growth"}
+=== RUN   TestLR44NativeGrowth/640
+    lr44_baseline_test.go:85: {"frames":3278,"legacy_ok":false,"legacy_over_expansion_cap":true,"legacy_over_recipe_cap":true,"legacy_plain_B":4289656,"legacy_wire_B":441548,"members":3289,"native_pack_roundtrip":false,"packed_direct_rep":false,"packed_plain_B":907486,"packed_rep_B":350635,"packed_wire_B":238772,"result":"exact alternate","source_blocks":3278,"stride":640,"type":"growth"}
+=== RUN   TestLR44NativeGrowth/512
+    lr44_baseline_test.go:85: {"detail":"deflate: size limit exceeded: more than 4096 blocks","result":"source refused","stride":512,"type":"growth"}
+--- PASS: TestLR44NativeGrowth (0.95s)
+    --- PASS: TestLR44NativeGrowth/16384 (0.07s)
+    --- PASS: TestLR44NativeGrowth/8192 (0.07s)
+    --- PASS: TestLR44NativeGrowth/4096 (0.09s)
+    --- PASS: TestLR44NativeGrowth/2048 (0.11s)
+    --- PASS: TestLR44NativeGrowth/1024 (0.19s)
+    --- PASS: TestLR44NativeGrowth/768 (0.17s)
+    --- PASS: TestLR44NativeGrowth/640 (0.20s)
+    --- PASS: TestLR44NativeGrowth/512 (0.05s)
+=== RUN   TestLR44Compatible
+=== RUN   TestLR44Compatible/few
+=== RUN   TestLR44Compatible/medium
+=== RUN   TestLR44Compatible/many
+=== RUN   TestLR44Compatible/exact
+=== RUN   TestLR44Compatible/relative
+=== RUN   TestLR44Compatible/gofmt
+=== RUN   TestLR44Compatible/go-source
+--- PASS: TestLR44Compatible (0.69s)
+    --- PASS: TestLR44Compatible/few (0.03s)
+    --- PASS: TestLR44Compatible/medium (0.05s)
+    --- PASS: TestLR44Compatible/many (0.13s)
+    --- PASS: TestLR44Compatible/exact (0.09s)
+    --- PASS: TestLR44Compatible/relative (0.10s)
+    --- PASS: TestLR44Compatible/gofmt (0.18s)
+    --- PASS: TestLR44Compatible/go-source (0.12s)
+=== RUN   TestLR44NativePack
+=== RUN   TestLR44NativePack/few
+    lr44_baseline_test.go:85: {"form":"stock","name":"few","pack_allocated_B":598016,"pack_logical_B":595834,"packs":1,"store_allocated_B":610304,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"packed","name":"few","pack_allocated_B":589824,"pack_logical_B":588273,"packs":1,"store_allocated_B":602112,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"packed/z","name":"few","pack_allocated_B":589824,"pack_logical_B":588279,"packs":1,"store_allocated_B":602112,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"dictionary","name":"few","pack_allocated_B":589824,"pack_logical_B":588273,"packs":1,"store_allocated_B":602112,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"json64/z","name":"few","pack_allocated_B":593920,"pack_logical_B":593019,"packs":1,"store_allocated_B":606208,"type":"native-pack"}
+=== RUN   TestLR44NativePack/medium
+    lr44_baseline_test.go:85: {"form":"stock","name":"medium","pack_allocated_B":688128,"pack_logical_B":685176,"packs":1,"store_allocated_B":700416,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"packed","name":"medium","pack_allocated_B":659456,"pack_logical_B":658665,"packs":1,"store_allocated_B":671744,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"packed/z","name":"medium","pack_allocated_B":667648,"pack_logical_B":666730,"packs":1,"store_allocated_B":679936,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"dictionary","name":"medium","pack_allocated_B":659456,"pack_logical_B":658664,"packs":1,"store_allocated_B":671744,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"json64/z","name":"medium","pack_allocated_B":671744,"pack_logical_B":671244,"packs":1,"store_allocated_B":684032,"type":"native-pack"}
+=== RUN   TestLR44NativePack/exact
+    lr44_baseline_test.go:85: {"form":"stock","name":"exact","pack_allocated_B":319488,"pack_logical_B":316093,"packs":1,"store_allocated_B":331776,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"packed","name":"exact","pack_allocated_B":307200,"pack_logical_B":305512,"packs":1,"store_allocated_B":319488,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"packed/z","name":"exact","pack_allocated_B":307200,"pack_logical_B":307130,"packs":1,"store_allocated_B":319488,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"dictionary","name":"exact","pack_allocated_B":307200,"pack_logical_B":305520,"packs":1,"store_allocated_B":319488,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"json64/z","name":"exact","pack_allocated_B":315392,"pack_logical_B":312620,"packs":1,"store_allocated_B":327680,"type":"native-pack"}
+=== RUN   TestLR44NativePack/relative
+    lr44_baseline_test.go:85: {"form":"stock","name":"relative","pack_allocated_B":319488,"pack_logical_B":317644,"packs":1,"store_allocated_B":331776,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"packed","name":"relative","pack_allocated_B":307200,"pack_logical_B":307058,"packs":1,"store_allocated_B":319488,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"packed/z","name":"relative","pack_allocated_B":311296,"pack_logical_B":308675,"packs":1,"store_allocated_B":323584,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"dictionary","name":"relative","pack_allocated_B":307200,"pack_logical_B":307056,"packs":1,"store_allocated_B":319488,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"json64/z","name":"relative","pack_allocated_B":315392,"pack_logical_B":314216,"packs":1,"store_allocated_B":327680,"type":"native-pack"}
+=== RUN   TestLR44NativePack/gofmt
+    lr44_baseline_test.go:85: {"form":"stock","name":"gofmt","pack_allocated_B":573440,"pack_logical_B":569561,"packs":1,"store_allocated_B":585728,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"packed","name":"gofmt","pack_allocated_B":552960,"pack_logical_B":549255,"packs":1,"store_allocated_B":565248,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"packed/z","name":"gofmt","pack_allocated_B":552960,"pack_logical_B":549995,"packs":1,"store_allocated_B":565248,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"dictionary","name":"gofmt","pack_allocated_B":552960,"pack_logical_B":549269,"packs":1,"store_allocated_B":565248,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"json64/z","name":"gofmt","pack_allocated_B":569344,"pack_logical_B":565921,"packs":1,"store_allocated_B":581632,"type":"native-pack"}
+=== RUN   TestLR44NativePack/go-source
+    lr44_baseline_test.go:85: {"form":"stock","name":"go-source","pack_allocated_B":339968,"pack_logical_B":339838,"packs":1,"store_allocated_B":352256,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"packed","name":"go-source","pack_allocated_B":319488,"pack_logical_B":317747,"packs":1,"store_allocated_B":331776,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"packed/z","name":"go-source","pack_allocated_B":319488,"pack_logical_B":317932,"packs":1,"store_allocated_B":331776,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"dictionary","name":"go-source","pack_allocated_B":319488,"pack_logical_B":317747,"packs":1,"store_allocated_B":331776,"type":"native-pack"}
+    lr44_baseline_test.go:85: {"form":"json64/z","name":"go-source","pack_allocated_B":335872,"pack_logical_B":333395,"packs":1,"store_allocated_B":348160,"type":"native-pack"}
+--- PASS: TestLR44NativePack (0.65s)
+    --- PASS: TestLR44NativePack/few (0.06s)
+    --- PASS: TestLR44NativePack/medium (0.07s)
+    --- PASS: TestLR44NativePack/exact (0.09s)
+    --- PASS: TestLR44NativePack/relative (0.12s)
+    --- PASS: TestLR44NativePack/gofmt (0.18s)
+    --- PASS: TestLR44NativePack/go-source (0.14s)
+=== RUN   TestLR44PagePacks
+=== RUN   TestLR44PagePacks/medium
+    lr44_baseline_test.go:85: {"group":16,"name":"medium","pack_allocated_B":671744,"pack_logical_B":669899,"packs":1,"pages":32,"store_allocated_B":684032,"type":"page-pack"}
+    lr44_baseline_test.go:85: {"group":64,"name":"medium","pack_allocated_B":667648,"pack_logical_B":666066,"packs":1,"pages":8,"store_allocated_B":679936,"type":"page-pack"}
+    lr44_baseline_test.go:85: {"group":256,"name":"medium","pack_allocated_B":667648,"pack_logical_B":665317,"packs":1,"pages":2,"store_allocated_B":679936,"type":"page-pack"}
+=== RUN   TestLR44PagePacks/gofmt
+    lr44_baseline_test.go:85: {"group":16,"name":"gofmt","pack_allocated_B":557056,"pack_logical_B":553175,"packs":1,"pages":8,"store_allocated_B":569344,"type":"page-pack"}
+    lr44_baseline_test.go:85: {"group":64,"name":"gofmt","pack_allocated_B":552960,"pack_logical_B":550220,"packs":1,"pages":2,"store_allocated_B":565248,"type":"page-pack"}
+    lr44_baseline_test.go:85: {"group":256,"name":"gofmt","pack_allocated_B":552960,"pack_logical_B":549554,"packs":1,"pages":1,"store_allocated_B":565248,"type":"page-pack"}
+=== RUN   TestLR44PagePacks/go-source
+    lr44_baseline_test.go:85: {"group":16,"name":"go-source","pack_allocated_B":327680,"pack_logical_B":324786,"packs":1,"pages":16,"store_allocated_B":339968,"type":"page-pack"}
+    lr44_baseline_test.go:85: {"group":64,"name":"go-source","pack_allocated_B":323584,"pack_logical_B":319556,"packs":1,"pages":4,"store_allocated_B":335872,"type":"page-pack"}
+    lr44_baseline_test.go:85: {"group":256,"name":"go-source","pack_allocated_B":319488,"pack_logical_B":317679,"packs":1,"pages":1,"store_allocated_B":331776,"type":"page-pack"}
+--- PASS: TestLR44PagePacks (0.34s)
+    --- PASS: TestLR44PagePacks/medium (0.06s)
+    --- PASS: TestLR44PagePacks/gofmt (0.16s)
+    --- PASS: TestLR44PagePacks/go-source (0.12s)
+=== RUN   TestLR44Pages
+=== RUN   TestLR44Pages/medium
+    lr44_baseline_test.go:85: {"all_metadata_B":21641,"dir_B":3689,"group":16,"metadata_read_B":4250,"name":"medium","page_loads":1,"pages":32,"range_n":128,"start":0,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":21641,"dir_B":3689,"group":16,"metadata_read_B":4250,"name":"medium","page_loads":1,"pages":32,"range_n":128,"start":26,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":21641,"dir_B":3689,"group":16,"metadata_read_B":4250,"name":"medium","page_loads":1,"pages":32,"range_n":128,"start":94953,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":21641,"dir_B":3689,"group":16,"metadata_read_B":4250,"name":"medium","page_loads":1,"pages":32,"range_n":128,"start":189907,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":21641,"dir_B":3689,"group":16,"metadata_read_B":4250,"name":"medium","page_loads":1,"pages":32,"range_n":128,"start":284733,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":21641,"dir_B":3689,"group":16,"metadata_read_B":4250,"name":"medium","page_loads":1,"pages":32,"range_n":14,"start":284847,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":20705,"dir_B":2777,"group":64,"metadata_read_B":5018,"name":"medium","page_loads":1,"pages":8,"range_n":128,"start":0,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":20705,"dir_B":2777,"group":64,"metadata_read_B":5018,"name":"medium","page_loads":1,"pages":8,"range_n":128,"start":26,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":20705,"dir_B":2777,"group":64,"metadata_read_B":5018,"name":"medium","page_loads":1,"pages":8,"range_n":128,"start":94953,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":20705,"dir_B":2777,"group":64,"metadata_read_B":5018,"name":"medium","page_loads":1,"pages":8,"range_n":128,"start":189907,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":20705,"dir_B":2777,"group":64,"metadata_read_B":5018,"name":"medium","page_loads":1,"pages":8,"range_n":128,"start":284733,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":20705,"dir_B":2777,"group":64,"metadata_read_B":5018,"name":"medium","page_loads":1,"pages":8,"range_n":14,"start":284847,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":20359,"dir_B":2551,"group":256,"metadata_read_B":11512,"name":"medium","page_loads":1,"pages":2,"range_n":128,"start":0,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":20359,"dir_B":2551,"group":256,"metadata_read_B":11512,"name":"medium","page_loads":1,"pages":2,"range_n":128,"start":26,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":20359,"dir_B":2551,"group":256,"metadata_read_B":11512,"name":"medium","page_loads":1,"pages":2,"range_n":128,"start":94953,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":20359,"dir_B":2551,"group":256,"metadata_read_B":11398,"name":"medium","page_loads":1,"pages":2,"range_n":128,"start":189907,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":20359,"dir_B":2551,"group":256,"metadata_read_B":11398,"name":"medium","page_loads":1,"pages":2,"range_n":128,"start":284733,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":20359,"dir_B":2551,"group":256,"metadata_read_B":11398,"name":"medium","page_loads":1,"pages":2,"range_n":14,"start":284847,"type":"paged"}
+=== RUN   TestLR44Pages/many
+    lr44_baseline_test.go:85: {"all_metadata_B":116759,"dir_B":9047,"group":16,"metadata_read_B":9608,"name":"many","page_loads":1,"pages":192,"range_n":128,"start":0,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":116759,"dir_B":9047,"group":16,"metadata_read_B":9608,"name":"many","page_loads":1,"pages":192,"range_n":128,"start":26,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":116759,"dir_B":9047,"group":16,"metadata_read_B":10169,"name":"many","page_loads":2,"pages":192,"range_n":128,"start":94953,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":116759,"dir_B":9047,"group":16,"metadata_read_B":10169,"name":"many","page_loads":2,"pages":192,"range_n":128,"start":189907,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":116759,"dir_B":9047,"group":16,"metadata_read_B":9608,"name":"many","page_loads":1,"pages":192,"range_n":128,"start":284733,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":116759,"dir_B":9047,"group":16,"metadata_read_B":9608,"name":"many","page_loads":1,"pages":192,"range_n":14,"start":284847,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":111865,"dir_B":4297,"group":64,"metadata_read_B":6538,"name":"many","page_loads":1,"pages":48,"range_n":128,"start":0,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":111865,"dir_B":4297,"group":64,"metadata_read_B":6538,"name":"many","page_loads":1,"pages":48,"range_n":128,"start":26,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":111865,"dir_B":4297,"group":64,"metadata_read_B":8779,"name":"many","page_loads":2,"pages":48,"range_n":128,"start":94953,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":111865,"dir_B":4297,"group":64,"metadata_read_B":8779,"name":"many","page_loads":2,"pages":48,"range_n":128,"start":189907,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":111865,"dir_B":4297,"group":64,"metadata_read_B":6538,"name":"many","page_loads":1,"pages":48,"range_n":128,"start":284733,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":111865,"dir_B":4297,"group":64,"metadata_read_B":6538,"name":"many","page_loads":1,"pages":48,"range_n":14,"start":284847,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":110209,"dir_B":2941,"group":256,"metadata_read_B":11902,"name":"many","page_loads":1,"pages":12,"range_n":128,"start":0,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":110209,"dir_B":2941,"group":256,"metadata_read_B":11902,"name":"many","page_loads":1,"pages":12,"range_n":128,"start":26,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":110209,"dir_B":2941,"group":256,"metadata_read_B":20863,"name":"many","page_loads":2,"pages":12,"range_n":128,"start":94953,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":110209,"dir_B":2941,"group":256,"metadata_read_B":20727,"name":"many","page_loads":2,"pages":12,"range_n":128,"start":189907,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":110209,"dir_B":2941,"group":256,"metadata_read_B":11902,"name":"many","page_loads":1,"pages":12,"range_n":128,"start":284733,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":110209,"dir_B":2941,"group":256,"metadata_read_B":11902,"name":"many","page_loads":1,"pages":12,"range_n":14,"start":284847,"type":"paged"}
+=== RUN   TestLR44Pages/gofmt
+    lr44_baseline_test.go:85: {"all_metadata_B":27398,"dir_B":9362,"group":16,"metadata_read_B":11648,"name":"gofmt","page_loads":1,"pages":8,"range_n":128,"start":0,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":27398,"dir_B":9362,"group":16,"metadata_read_B":11648,"name":"gofmt","page_loads":1,"pages":8,"range_n":128,"start":26,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":27398,"dir_B":9362,"group":16,"metadata_read_B":11568,"name":"gofmt","page_loads":1,"pages":8,"range_n":128,"start":171014,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":27398,"dir_B":9362,"group":16,"metadata_read_B":11632,"name":"gofmt","page_loads":1,"pages":8,"range_n":128,"start":342029,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":27398,"dir_B":9362,"group":16,"metadata_read_B":11650,"name":"gofmt","page_loads":1,"pages":8,"range_n":128,"start":512916,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":27398,"dir_B":9362,"group":16,"metadata_read_B":11650,"name":"gofmt","page_loads":1,"pages":8,"range_n":14,"start":513030,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":25231,"dir_B":9065,"group":64,"metadata_read_B":17061,"name":"gofmt","page_loads":1,"pages":2,"range_n":128,"start":0,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":25231,"dir_B":9065,"group":64,"metadata_read_B":17061,"name":"gofmt","page_loads":1,"pages":2,"range_n":128,"start":26,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":25231,"dir_B":9065,"group":64,"metadata_read_B":17061,"name":"gofmt","page_loads":1,"pages":2,"range_n":128,"start":171014,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":25231,"dir_B":9065,"group":64,"metadata_read_B":17235,"name":"gofmt","page_loads":1,"pages":2,"range_n":128,"start":342029,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":25231,"dir_B":9065,"group":64,"metadata_read_B":17235,"name":"gofmt","page_loads":1,"pages":2,"range_n":128,"start":512916,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":25231,"dir_B":9065,"group":64,"metadata_read_B":17235,"name":"gofmt","page_loads":1,"pages":2,"range_n":14,"start":513030,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":24698,"dir_B":9018,"group":256,"metadata_read_B":24698,"name":"gofmt","page_loads":1,"pages":1,"range_n":128,"start":0,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":24698,"dir_B":9018,"group":256,"metadata_read_B":24698,"name":"gofmt","page_loads":1,"pages":1,"range_n":128,"start":26,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":24698,"dir_B":9018,"group":256,"metadata_read_B":24698,"name":"gofmt","page_loads":1,"pages":1,"range_n":128,"start":171014,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":24698,"dir_B":9018,"group":256,"metadata_read_B":24698,"name":"gofmt","page_loads":1,"pages":1,"range_n":128,"start":342029,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":24698,"dir_B":9018,"group":256,"metadata_read_B":24698,"name":"gofmt","page_loads":1,"pages":1,"range_n":128,"start":512916,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":24698,"dir_B":9018,"group":256,"metadata_read_B":24698,"name":"gofmt","page_loads":1,"pages":1,"range_n":14,"start":513030,"type":"paged"}
+=== RUN   TestLR44Pages/go-source
+    lr44_baseline_test.go:85: {"all_metadata_B":36562,"dir_B":10736,"group":16,"metadata_read_B":12341,"name":"go-source","page_loads":1,"pages":16,"range_n":128,"start":0,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":36562,"dir_B":10736,"group":16,"metadata_read_B":12341,"name":"go-source","page_loads":1,"pages":16,"range_n":128,"start":26,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":36562,"dir_B":10736,"group":16,"metadata_read_B":12366,"name":"go-source","page_loads":1,"pages":16,"range_n":128,"start":87820,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":36562,"dir_B":10736,"group":16,"metadata_read_B":12350,"name":"go-source","page_loads":1,"pages":16,"range_n":128,"start":175641,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":36562,"dir_B":10736,"group":16,"metadata_read_B":12400,"name":"go-source","page_loads":1,"pages":16,"range_n":128,"start":263334,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":36562,"dir_B":10736,"group":16,"metadata_read_B":12400,"name":"go-source","page_loads":1,"pages":16,"range_n":14,"start":263448,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":32908,"dir_B":10168,"group":64,"metadata_read_B":15629,"name":"go-source","page_loads":1,"pages":4,"range_n":128,"start":0,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":32908,"dir_B":10168,"group":64,"metadata_read_B":15629,"name":"go-source","page_loads":1,"pages":4,"range_n":128,"start":26,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":32908,"dir_B":10168,"group":64,"metadata_read_B":15989,"name":"go-source","page_loads":1,"pages":4,"range_n":128,"start":87820,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":32908,"dir_B":10168,"group":64,"metadata_read_B":15831,"name":"go-source","page_loads":1,"pages":4,"range_n":128,"start":175641,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":32908,"dir_B":10168,"group":64,"metadata_read_B":15963,"name":"go-source","page_loads":1,"pages":4,"range_n":128,"start":263334,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":32908,"dir_B":10168,"group":64,"metadata_read_B":15963,"name":"go-source","page_loads":1,"pages":4,"range_n":14,"start":263448,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":31424,"dir_B":10016,"group":256,"metadata_read_B":31424,"name":"go-source","page_loads":1,"pages":1,"range_n":128,"start":0,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":31424,"dir_B":10016,"group":256,"metadata_read_B":31424,"name":"go-source","page_loads":1,"pages":1,"range_n":128,"start":26,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":31424,"dir_B":10016,"group":256,"metadata_read_B":31424,"name":"go-source","page_loads":1,"pages":1,"range_n":128,"start":87820,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":31424,"dir_B":10016,"group":256,"metadata_read_B":31424,"name":"go-source","page_loads":1,"pages":1,"range_n":128,"start":175641,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":31424,"dir_B":10016,"group":256,"metadata_read_B":31424,"name":"go-source","page_loads":1,"pages":1,"range_n":128,"start":263334,"type":"paged"}
+    lr44_baseline_test.go:85: {"all_metadata_B":31424,"dir_B":10016,"group":256,"metadata_read_B":31424,"name":"go-source","page_loads":1,"pages":1,"range_n":14,"start":263448,"type":"paged"}
+--- PASS: TestLR44Pages (0.52s)
+    --- PASS: TestLR44Pages/medium (0.04s)
+    --- PASS: TestLR44Pages/many (0.12s)
+    --- PASS: TestLR44Pages/gofmt (0.19s)
+    --- PASS: TestLR44Pages/go-source (0.16s)
+=== RUN   TestLR44PageProof
+--- PASS: TestLR44PageProof (0.05s)
+PASS

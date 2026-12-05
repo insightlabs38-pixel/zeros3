@@ -1,5 +1,5 @@
 # ZeroS3 Dot research state
 
-- LR44 ACTIVE, owner 09f7bac05538d0826b532b0343e01d, heartbeat 2026-12-05T17:31:31Z, lease through 2026-12-05T18:16:31Z.
+- LR44 CLOSED: compact authenticated monolith promising; exact native pack, cold read, and growth controls complete. No rollout.
 - DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43; protected refs unchanged.
-- Phase A: ten cloud PDFs and seven actual native metadata baselines. Next: compact distinct digest/table layout with shared validation, compression and authenticated slicing controls.
+- Resume MA72 at contiguous DF39 line 101,763, deep canonical splice and child ranges. Reconcile closed upstream and Duet refs. Do not redo LR44 metadata encodings by default.

@@ -1,0 +1,39 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR44Baseline/few/inflate-2 	    1778	     67563 ns/op	  114886 B/op	       2 allocs/op
+BenchmarkLR44Baseline/few/json-2    	     272	    414186 ns/op	   34631 B/op	      26 allocs/op
+BenchmarkLR44Baseline/few/verified-plan-2         	     249	    476110 ns/op	  152984 B/op	      36 allocs/op
+BenchmarkLR44Baseline/few/cold-128-2              	     236	    507336 ns/op	  174296 B/op	      47 allocs/op
+BenchmarkLR44Baseline/few/warm-128-2              	    6981	     57551 ns/op	   20936 B/op	      11 allocs/op
+BenchmarkLR44Baseline/medium/inflate-2            	     300	    380418 ns/op	  468548 B/op	       2 allocs/op
+BenchmarkLR44Baseline/medium/json-2               	      40	   2584955 ns/op	  206706 B/op	      29 allocs/op
+BenchmarkLR44Baseline/medium/verified-plan-2      	      43	   3200902 ns/op	  683515 B/op	      41 allocs/op
+BenchmarkLR44Baseline/medium/cold-128-2           	      36	   2995316 ns/op	  728439 B/op	      53 allocs/op
+BenchmarkLR44Baseline/medium/warm-128-2           	    3811	     30466 ns/op	   50632 B/op	      11 allocs/op
+BenchmarkLR44Baseline/many/inflate-2              	      84	   1738776 ns/op	 2532209 B/op	       2 allocs/op
+BenchmarkLR44Baseline/many/json-2                 	       7	  15189022 ns/op	 1927189 B/op	      36 allocs/op
+BenchmarkLR44Baseline/many/verified-plan-2        	       6	  17038006 ns/op	 4482772 B/op	      49 allocs/op
+BenchmarkLR44Baseline/many/cold-128-2             	       7	  17848222 ns/op	 4667633 B/op	      68 allocs/op
+BenchmarkLR44Baseline/many/warm-128-2             	     772	    150254 ns/op	  197408 B/op	      20 allocs/op
+BenchmarkLR44Baseline/exact/inflate-2             	     577	    191671 ns/op	  516498 B/op	       3 allocs/op
+BenchmarkLR44Baseline/exact/json-2                	      78	   1527716 ns/op	  103914 B/op	     484 allocs/op
+BenchmarkLR44Baseline/exact/verified-plan-2       	      68	   1732809 ns/op	  625220 B/op	     493 allocs/op
+BenchmarkLR44Baseline/exact/cold-128-2            	      61	   1937480 ns/op	  703268 B/op	     538 allocs/op
+BenchmarkLR44Baseline/exact/warm-128-2            	     892	    523596 ns/op	   73152 B/op	      45 allocs/op
+BenchmarkLR44Baseline/relative/inflate-2          	     415	    261401 ns/op	  517105 B/op	       3 allocs/op
+BenchmarkLR44Baseline/relative/json-2             	      79	   1518072 ns/op	  104685 B/op	     487 allocs/op
+BenchmarkLR44Baseline/relative/verified-plan-2    	      72	   1771014 ns/op	  629413 B/op	     496 allocs/op
+BenchmarkLR44Baseline/relative/cold-128-2         	      64	   1894829 ns/op	  696437 B/op	     541 allocs/op
+BenchmarkLR44Baseline/relative/warm-128-2         	     829	    133491 ns/op	   73160 B/op	      45 allocs/op
+BenchmarkLR44Baseline/gofmt/inflate-2             	     162	    686167 ns/op	 1206352 B/op	       3 allocs/op
+BenchmarkLR44Baseline/gofmt/json-2                	      28	   4189817 ns/op	  216326 B/op	     670 allocs/op
+BenchmarkLR44Baseline/gofmt/verified-plan-2       	      24	   5117319 ns/op	 1432046 B/op	     681 allocs/op
+BenchmarkLR44Baseline/gofmt/cold-128-2            	      22	   5943521 ns/op	 1622314 B/op	     775 allocs/op
+BenchmarkLR44Baseline/gofmt/warm-128-2            	     264	    460371 ns/op	  186233 B/op	      93 allocs/op
+BenchmarkLR44Baseline/go-source/inflate-2         	     154	    803508 ns/op	 1515654 B/op	       4 allocs/op
+BenchmarkLR44Baseline/go-source/json-2            	      24	   4667841 ns/op	  293145 B/op	    1165 allocs/op
+BenchmarkLR44Baseline/go-source/verified-plan-2   	      20	   6473033 ns/op	 1822624 B/op	    1178 allocs/op
+BenchmarkLR44Baseline/go-source/cold-128-2        	       6	  37070147 ns/op	 1884085 B/op	    1224 allocs/op
+BenchmarkLR44Baseline/go-source/warm-128-2        	     132	    769456 ns/op	   74562 B/op	      47 allocs/op
+PASS

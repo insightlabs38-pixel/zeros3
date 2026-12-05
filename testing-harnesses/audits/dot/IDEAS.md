@@ -436,3 +436,6 @@ A measured distinct-seed sampler saves 75% on one stored ZIP and 87% on its repe
 
 ### MA71-IDEA-01: Compact authenticated translation indexes
 JSON recipes repeat fixed-length IDs and retain all geometry/tables; the 4 MiB expanded cap is distinct from pack bytes and cold allocation. LR44 should compare exact compact schemas, seek checkpoints and sparse table preparation to the ordinary compressed recipe and keep new wires experimental.
+
+### LR44-IDEA-01: Qualify opt-in compact translation recipes without silently increasing headroom
+An actual 2050-frame case crossed the old direct recipe cap but round-tripped through a real pack in a 217160 B compact full record. Above that the complete representation and source block limits still dominate. Before any use, plan version negotiation and migration, native descriptors where needed, independent signed reads and page-admission tradeoffs.

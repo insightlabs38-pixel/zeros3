@@ -1,0 +1,40 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR44NativeColdPlan/medium/stock-2   	      42	   3254213 ns/op	  951104 B/op	      73 allocs/op
+BenchmarkLR44NativeColdPlan/medium/stock-2   	      40	   3332543 ns/op	  956501 B/op	      74 allocs/op
+BenchmarkLR44NativeColdPlan/medium/stock-2   	      38	   3575816 ns/op	  957272 B/op	      73 allocs/op
+BenchmarkLR44NativeColdPlan/medium/packed-2  	     358	    375155 ns/op	  356677 B/op	      46 allocs/op
+BenchmarkLR44NativeColdPlan/medium/packed-2  	     276	    440354 ns/op	  356640 B/op	      46 allocs/op
+BenchmarkLR44NativeColdPlan/medium/packed-2  	     314	    395894 ns/op	  355482 B/op	      46 allocs/op
+BenchmarkLR44NativeColdPlan/medium/packed/z-2         	     318	    395916 ns/op	  405578 B/op	      46 allocs/op
+BenchmarkLR44NativeColdPlan/medium/packed/z-2         	     459	    339634 ns/op	  404391 B/op	      46 allocs/op
+BenchmarkLR44NativeColdPlan/medium/packed/z-2         	     402	    350896 ns/op	  404321 B/op	      46 allocs/op
+BenchmarkLR44NativeColdPlan/exact/stock-2             	      28	   5452264 ns/op	  792733 B/op	     561 allocs/op
+BenchmarkLR44NativeColdPlan/exact/stock-2             	      55	   2656191 ns/op	  789222 B/op	     559 allocs/op
+BenchmarkLR44NativeColdPlan/exact/stock-2             	      55	   2379484 ns/op	  785628 B/op	     559 allocs/op
+BenchmarkLR44NativeColdPlan/exact/packed-2            	     332	    385743 ns/op	  264994 B/op	     272 allocs/op
+BenchmarkLR44NativeColdPlan/exact/packed-2            	     336	    385682 ns/op	  265130 B/op	     272 allocs/op
+BenchmarkLR44NativeColdPlan/exact/packed-2            	     295	    436775 ns/op	  265642 B/op	     272 allocs/op
+BenchmarkLR44NativeColdPlan/exact/packed/z-2          	     315	    422992 ns/op	  239669 B/op	     273 allocs/op
+BenchmarkLR44NativeColdPlan/exact/packed/z-2          	     355	    402749 ns/op	  238325 B/op	     273 allocs/op
+BenchmarkLR44NativeColdPlan/exact/packed/z-2          	     398	    328774 ns/op	  238723 B/op	     273 allocs/op
+BenchmarkLR44NativeColdPlan/gofmt/stock-2             	      24	   5466200 ns/op	 1720878 B/op	     760 allocs/op
+BenchmarkLR44NativeColdPlan/gofmt/stock-2             	      22	   5730188 ns/op	 1696862 B/op	     758 allocs/op
+BenchmarkLR44NativeColdPlan/gofmt/stock-2             	      20	   5581956 ns/op	 1691414 B/op	     761 allocs/op
+BenchmarkLR44NativeColdPlan/gofmt/packed-2            	     164	    884574 ns/op	  440404 B/op	     281 allocs/op
+BenchmarkLR44NativeColdPlan/gofmt/packed-2            	     165	    752499 ns/op	  442754 B/op	     281 allocs/op
+BenchmarkLR44NativeColdPlan/gofmt/packed-2            	     175	    988419 ns/op	  441105 B/op	     281 allocs/op
+BenchmarkLR44NativeColdPlan/gofmt/packed/z-2          	      98	   1792990 ns/op	  458708 B/op	     282 allocs/op
+BenchmarkLR44NativeColdPlan/gofmt/packed/z-2          	     141	    887893 ns/op	  458737 B/op	     282 allocs/op
+BenchmarkLR44NativeColdPlan/gofmt/packed/z-2          	     142	    893871 ns/op	  457303 B/op	     282 allocs/op
+BenchmarkLR44NativeColdPlan/go-source/stock-2         	      19	   6644999 ns/op	 2142543 B/op	    1297 allocs/op
+BenchmarkLR44NativeColdPlan/go-source/stock-2         	      20	   6941786 ns/op	 2141803 B/op	    1296 allocs/op
+BenchmarkLR44NativeColdPlan/go-source/stock-2         	      21	   6560172 ns/op	 2159880 B/op	    1296 allocs/op
+BenchmarkLR44NativeColdPlan/go-source/packed-2        	     146	    989219 ns/op	  526141 B/op	     516 allocs/op
+BenchmarkLR44NativeColdPlan/go-source/packed-2        	      98	   1307373 ns/op	  526311 B/op	     516 allocs/op
+BenchmarkLR44NativeColdPlan/go-source/packed-2        	     136	    940069 ns/op	  525811 B/op	     516 allocs/op
+BenchmarkLR44NativeColdPlan/go-source/packed/z-2      	     130	    993991 ns/op	  534879 B/op	     517 allocs/op
+BenchmarkLR44NativeColdPlan/go-source/packed/z-2      	     135	    941361 ns/op	  532607 B/op	     517 allocs/op
+BenchmarkLR44NativeColdPlan/go-source/packed/z-2      	     144	    884788 ns/op	  538092 B/op	     517 allocs/op
+PASS

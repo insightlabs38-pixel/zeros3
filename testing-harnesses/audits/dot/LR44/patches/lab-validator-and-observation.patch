@@ -1,0 +1,30 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -100476,6 +100476,11 @@
+ 	if err := json.Unmarshal(plain, m); err != nil {
+ 		return nil, err
+ 	}
++	return l44ValidateTranslate(p)
++}
++
++func l44ValidateTranslate(p *deflateTranslatePlan) (*deflateTranslatePlan, error) {
++	m := &p.index
+ 	if m.BaseSize < 18 || m.BaseSize > bitPatchMaxObject || p.baseOffset < 10 || p.baseOffset > m.BaseSize-8 ||
+ 		len(m.Sources) < 1 || len(m.Sources) > bitPatchMaxSourceRecords || len(m.Sources) != len(m.SourceSizes) ||
+ 		m.Size < 18 || m.Size > bitPatchMaxObject || m.HeaderLen < 10 || m.HeaderLen != len(m.Header) ||
+@@ -100910,6 +100915,9 @@
+ 	wire := binary.LittleEndian.AppendUint32(nil, uint32(baseHeader))
+ 	wire = append(wire, encoding)
+ 	wire = append(wire, xdDeflate(index, packPriceLevel)...)
++	if l44ObserveTranslation != nil {
++		l44ObserveTranslation(idx, members, baseHeader, encoding, len(wire), len(index))
++	}
+ 	if len(wire) > repDirectMax {
+ 		return nil, nil, stats, errDeflateTranslate
+ 	}
+@@ -138573,3 +138581,5 @@
+ 	}
+ 	return c.get(id)
+ }
++
++var l44ObserveTranslation func(translateIndex, []repMember, int, byte, int, int)
