@@ -3,7 +3,7 @@
 - Batch: F20 Long-Lived Analytical Reuse and Semantic Cache Economics
 - State: **active** (claimed 2026-12-05T07:52Z)
 - Run token: 1c8d3b291a10ec1c11d029c5e9de54b4
-- Lease-until: 2026-12-05T08:54:33Z
+- Lease-until: 2026-12-05T09:23:47Z
 - Audit branch tip at claim: 4e8644d (F19 close: NEGATIVE_WITH_EVIDENCE; terminal close verified on remote)
 - Primary source pin: a87a40f (DF39 close, DF39_PARTIAL); engine zeros3.go sha256 4c796ba7, go.mod 9ecf9246
 - Development state at claim: research/next 2caeb6b (DF40 active, token cb42186f..., not a stable baseline)
@@ -13,11 +13,15 @@
 - Host: 4 vCPU, 15 GiB RAM, about 30 GB free disk
 
 ## Next step
-Run the 24-epoch dev lifecycle lanes (off, static, current executable binding, semantic identity, stale-digest
-mutant, kind masks), then the retrospective over real DF24..DF39 commits, then HOLDOUT.md.
+Rerun the semantic-identity lanes with research patch 3 (field-aware canary, trust revoked on failure); kind
+ablations and budget lanes are running; then the X1 retrospective over 16 real releases, poison variants, HOLDOUT.md.
 
 ## Progress
 - 2026-12-05T07:52Z: claim.
 - 08:10Z: startup reading done; plan-cache identity mapped (binds executable SHA-256; Go VCS stamp and build path
   make every commit, even doc-only, a cold cache). Static closure identity tool built (code/pcident). Research
   build series made in a disposable worktree on a87a40f (never pushed). Dev corpus and 2569-op trace ready.
+- 08:39Z: dev batch A done (9 lanes, all exact: 2,531 versions read, verify -deep clean). Cache on vs off: identical
+  plans every epoch, optimize CPU 184 vs 794 s. Upgrade schedule with executable binding 348 s; semantic identity
+  269 s. Canary found two design faults in the research patch (F entries carry store-state prices, so byte
+  comparison false-fails; trust was not revoked after a failure, so a rollback reused a mutant's entries).
