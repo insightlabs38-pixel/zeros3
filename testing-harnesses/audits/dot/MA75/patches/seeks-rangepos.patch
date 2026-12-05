@@ -1,0 +1,88 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -108058,6 +108058,9 @@
+ 	if off < 0 || n < 0 || n > o.FileLen-off {
+ 		return nil, s.stats(o), ncNumcoreErrRange7
+ 	}
++	if n == 0 {
++		return []byte{}, s.stats(o), nil
++	}
+ 	out := make([]byte, n)
+ 	end := off + n
+ 	var gaps []byte
+@@ -108115,7 +108118,18 @@
+ 			continue
+ 		}
+ 		wb := t.Win * int64(t.unit())
+-		for k := range t.W {
++		if len(t.W) == 0 {
++			continue
++		}
++		k0 := int(max(0, (off-t.Off)/wb))
++		k1 := int(min(int64(len(t.W)), 1+(end-1-t.Off)/wb))
++		p := t.pOff
++		for _, entry := range t.W[:k0] {
++			p += entry.PLen
++		}
++		for k := k0; k < k1; k++ {
++			pos := p
++			p += t.W[k].PLen
+ 			lo := t.Off + int64(k)*wb
+ 			hi := lo + wb
+ 			if hi > prev {
+@@ -108127,7 +108141,7 @@
+ 			ti, k := ti, k
+ 			jobs = append(jobs, func() error {
+ 				return fill(lo, hi, func(a, b int64) ([]byte, error) {
+-					win, err := s.window(ctx, o, 0, ti, int64(k))
++					win, err := s.windowAt(ctx, o, 0, ti, int64(k), pos)
+ 					if err != nil {
+ 						return nil, err
+ 					}
+@@ -111390,6 +111404,9 @@
+ 
+ // window returns the verified decoded bytes of one window of o (cached).
+ func (s *ncNumcore_session) window(ctx context.Context, o *ncNumcoreObject, depth, ti int, k int64) ([]byte, error) {
++	return s.windowAt(ctx, o, depth, ti, k, -1)
++}
++func (s *ncNumcore_session) windowAt(ctx context.Context, o *ncNumcoreObject, depth, ti int, k, pos int64) ([]byte, error) {
+ 	key := ncNumcore_winKey{o.FileSHA, ti, k}
+ 	if b := s.cache.get(key); b != nil {
+ 		return b, nil
+@@ -111397,7 +111414,13 @@
+ 	t := &o.T[ti]
+ 	_, n := t.winBytes(k)
+ 	out := make([]byte, n)
+-	if err := s.decodeWindow(ctx, o, depth, ti, k, out); err != nil {
++	var err error
++	if pos >= 0 {
++		err = s.decodeWindowAt(ctx, o, depth, ti, k, out, pos)
++	} else {
++		err = s.decodeWindow(ctx, o, depth, ti, k, out)
++	}
++	if err != nil {
+ 		return nil, err
+ 	}
+ 	s.cache.put(key, out)
+@@ -111410,11 +111433,20 @@
+ 		return err
+ 	}
+ 	t := &o.T[ti]
+-	wd := &t.W[k]
+ 	pos := t.pOff
+ 	for i := int64(0); i < k; i++ {
+ 		pos += t.W[i].PLen
+ 	}
++	return s.decodeWindowAt(ctx, o, depth, ti, k, dst, pos)
++}
++
++// decodeWindowAt uses the checked position from the ordered directory walk.
++func (s *ncNumcore_session) decodeWindowAt(ctx context.Context, o *ncNumcoreObject, depth, ti int, k int64, dst []byte, pos int64) error {
++	if err := ctx.Err(); err != nil {
++		return err
++	}
++	t := &o.T[ti]
++	wd := &t.W[k]
+ 	payload := make([]byte, wd.PLen)
+ 	if err := ncNumcore_readFull(o.r, payload, pos); err != nil {
+ 		return err

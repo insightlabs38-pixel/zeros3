@@ -1,0 +1,41 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -108164,7 +108164,8 @@
+ 	ctx, cancel := context.WithCancel(ctx)
+ 	defer cancel()
+ 	var next atomic.Int64
+-	var first atomic.Value
++	var once sync.Once
++	var first error
+ 	var wg sync.WaitGroup
+ 	for w := 0; w < workers; w++ {
+ 		wg.Add(1)
+@@ -108175,20 +108176,23 @@
+ 				if i >= len(jobs) {
+ 					return
+ 				}
+-				ncNumcoreDecodeTokens <- struct{}{}
++				select {
++				case ncNumcoreDecodeTokens <- struct{}{}:
++				case <-ctx.Done():
++					return
++				}
+ 				err := jobs[i]()
+ 				<-ncNumcoreDecodeTokens
+ 				if err != nil {
+-					first.CompareAndSwap(nil, err)
+-					cancel()
++					once.Do(func() { first = err; cancel() })
+ 					return
+ 				}
+ 			}
+ 		}()
+ 	}
+ 	wg.Wait()
+-	if e := first.Load(); e != nil {
+-		return e.(error)
++	if first != nil {
++		return first
+ 	}
+ 	return ctx.Err()
+ }

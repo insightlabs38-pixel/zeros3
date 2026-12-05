@@ -1,0 +1,26 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -108058,6 +108058,9 @@
+ 	if off < 0 || n < 0 || n > o.FileLen-off {
+ 		return nil, s.stats(o), ncNumcoreErrRange7
+ 	}
++	if n == 0 {
++		return []byte{}, s.stats(o), nil
++	}
+ 	out := make([]byte, n)
+ 	end := off + n
+ 	var gaps []byte
+@@ -108115,7 +108118,12 @@
+ 			continue
+ 		}
+ 		wb := t.Win * int64(t.unit())
+-		for k := range t.W {
++		if len(t.W) == 0 {
++			continue
++		}
++		k0 := int(max(0, (off-t.Off)/wb))
++		k1 := int(min(int64(len(t.W)), 1+(end-1-t.Off)/wb))
++		for k := k0; k < k1; k++ {
+ 			lo := t.Off + int64(k)*wb
+ 			hi := lo + wb
+ 			if hi > prev {
