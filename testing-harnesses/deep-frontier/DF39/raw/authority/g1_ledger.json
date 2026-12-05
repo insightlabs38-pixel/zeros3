@@ -1,0 +1,2605 @@
+{
+ "cdc_specific_tests": 290,
+ "classes": {
+  "accounting": {
+   "tests": [
+    "TestB4OnlineReclaimsDeadData",
+    "TestDF38CollectFailsClosed",
+    "TestDF38CollectRemoteFaults",
+    "TestDF38CreateCrashTable",
+    "TestDF38LegacyAdoption",
+    "TestDF38OnlineMaintenanceCollect",
+    "TestDF38OverlappingRootsRelease",
+    "TestDF38ReleaseAndInitCrashes",
+    "TestDF38TakeoverCrashes",
+    "TestDeleteObjects_HistoryPruneGC",
+    "TestFB03_MaintModel",
+    "TestIngestCrash_Matrix",
+    "TestP3_ReachabilityMatchesReference_Healthy",
+    "TestP3_RepackCrashPointsWithPipelinedStaging",
+    "TestPrune_PackedHistoryReclaimedByRepack",
+    "TestPrune_SharedAndRestoredRootsStayPinned",
+    "TestPrune_SnapshotSurvivesPruneThenGC",
+    "TestRepack_GCCrashDuringDeadPackRemoval",
+    "TestSnapshotGC_PinsOtherwiseUnreachableChunks"
+   ],
+   "tags": [
+    "gc-counts-components",
+    "maintenance-crash-converges",
+    "missing-component-refused",
+    "remote-collect-protects-live",
+    "snapshot-pins-after-gc",
+    "verify-deep-finds-corruption"
+   ]
+  },
+  "cdcbaseline": {
+   "tests": [
+    "TestAuthGroupEconomicsAreReported",
+    "TestB4AuthorityClosuresSurvivePasses",
+    "TestB5CrashCutsRecover",
+    "TestB5OnlineRelayoutUnderLoad",
+    "TestB5ReconRelayout",
+    "TestB5RepeatedSpanAdmitsAuthority",
+    "TestB5RevertAllKeepsPackFeature",
+    "TestB6BridgedTransition",
+    "TestB6HistoryApplyConverges",
+    "TestB6JointMoveOnly",
+    "TestB6NoBenefitKeepsCDC",
+    "TestB6OracleGap",
+    "TestB6RebaseRaisesBase",
+    "TestB6ScopedRun",
+    "TestB7LazyRepCandidates",
+    "TestB8IncumbentAndProfiles",
+    "TestB9CrashMatrix",
+    "TestB9CrossProcess",
+    "TestB9GroupFaults",
+    "TestB9GroupedLifecycle",
+    "TestB9MixedLegacyAndGrouped",
+    "TestFB13LocalizedRebaseRecovery"
+   ],
+   "tags": [
+    "admission-from-cdc-exact",
+    "maintenance-crash-converges",
+    "optimizer-exact-on-retired-content"
+   ]
+  },
+  "cdcref": {
+   "tests": [
+    "TestB9ActiveGroupReclaimed",
+    "TestDF0Diagnostics",
+    "TestDF0GenericRepairDiscovery",
+    "TestDF0LiveReadCostProbe",
+    "TestDF4RangeReuseTracksSignedRevision",
+    "TestDF5IncumbentCompiledRepair",
+    "TestDF5MetadataLastControl",
+    "TestDF5ScopedCompiledRepair",
+    "TestDF5ScopedRepairProcessCuts",
+    "TestDF5ScopedStreamRefusesInvalidBody",
+    "TestDFSatSignedScopeAndCorruption",
+    "TestFB15CheckedJournalSuffix",
+    "TestGF2NativeAuthority",
+    "TestGF7TranslatedAuthority",
+    "TestGF8CompiledSnapshotRepair",
+    "TestModelOrdinaryPutCrashPublication",
+    "TestRepAnalysisBudgets",
+    "TestRepCodecAnalysisDepth",
+    "TestRepConcurrentReadsMixedTiers",
+    "TestRepCopyObjectAndMultipart",
+    "TestRepCrashMatrix",
+    "TestRepELFSectionsPreserveGapsAndOverlaps",
+    "TestRepGitHostileFallback",
+    "TestRepGitProductionPackAndIdx",
+    "TestRepHostileObjectsNeverFailPut",
+    "TestRepKindLifecycleMatrix",
+    "TestRepLateCreationAndRetirementLeaveNamespaceUntouched",
+    "TestRepLifecycleChain",
+    "TestRepLiveRootFaultsFailClosed",
+    "TestRepManagedOrdinaryPutCrashFloor",
+    "TestRepMerkleRevisionChainSections",
+    "TestRepMerkleVirtualSectionReuse",
+    "TestRepOffModeMaintenanceKeepsRoots",
+    "TestRepSharedChildAcrossFormatsAndRootLifecycle",
+    "TestRepSharedVirtualComponentAcrossRoots",
+    "TestRepSourceCorruptionClassified",
+    "TestRepStructuredFallbackAndLifecycle",
+    "TestRepStructuredOrdinaryPutCrashFloor",
+    "TestRepTempFilesAreNeverRootsOrLiveness",
+    "TestRepVirtualComponentDescriptor",
+    "TestRepZ4ModelBaseSurvivesRootRetirement",
+    "TestRepZ4ModelGGUFAndUnsupportedModel"
+   ],
+   "tags": [
+    "damage-fails-closed",
+    "format-level-moves-with-records",
+    "format-stable-under-maintenance",
+    "gc-counts-components",
+    "maintenance-crash-converges",
+    "missing-component-refused",
+    "rep-crash-publication",
+    "rep-hostile-fallback",
+    "rep-lifecycle-exact",
+    "rep-model-base-survives-retirement",
+    "rep-shared-components",
+    "writes-and-reads-stay-exact-under-migration"
+   ]
+  },
+  "corruption": {
+   "tests": [
+    "TestB5BlockedCorruption",
+    "TestBulkFetch_ServerSideFailures",
+    "TestBulkRepair_PartialSuccessSurvivesBatchFailure",
+    "TestBundleDelta_PayloadRepairsCorruptDestinationCopyAndReusesExisting",
+    "TestBundle_CorruptExistingChunkIsRepairedFromVerifiedPayload",
+    "TestBundle_ExportIsDeterministicAndAtomic",
+    "TestCLI_Repair_EndToEndSmoke",
+    "TestCLI_Repair_ExitCodeNonzeroWhenUnresolved",
+    "TestCLI_Repair_RealProcessKillThenResume",
+    "TestCLI_VerifyRepairFrom_OneCommandDetectRepairReverify",
+    "TestDF23DiskCacheCorruption",
+    "TestDF23NativeDamage",
+    "TestDF23RemoteSpanFaults",
+    "TestDF24PlanCacheCannotHideRot",
+    "TestDF33BigDictDamage",
+    "TestFB03_MaintCrashDuringIsolatedPass",
+    "TestFB03_MaintIsolatesCorruptRecord",
+    "TestFB03_MaintProceedsAroundMissingLeaf",
+    "TestFork_RepairComposesAcrossSharedCorruptChunk",
+    "TestGC_MissingLiveChunkKeepsLiveData_K7",
+    "TestLayoutMatrix_RepairFindingsClassifyMissingAndCorrupt",
+    "TestLayoutMatrix_VerifyDetectsMissingAndCorruptChunks",
+    "TestP1C_BundleExportRefusesCorruptChunk",
+    "TestP1C_MaintenanceRefusesCorruptLiveRecord",
+    "TestP2_CachedEntriesAreRevalidatedAgainstStorage",
+    "TestP2_ChunkCacheNeverMasksCorruptionFromDiagnostics",
+    "TestP2_PipelinedStreamsFailSafeAndLeakNothing",
+    "TestP3_DeepVerifyFindsCorruptionBetweenPasses",
+    "TestP3_ReachabilityMatchesReference_Damage",
+    "TestPackCompression_DeepVerifyDetectsCompressedPayloadCorruption",
+    "TestPackCompression_RepackAbortsOnDamagedCompressedData",
+    "TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes",
+    "TestPackRun_HTTPCorruptionNeverReachesClient",
+    "TestPack_DuplicateCopiesCorruptionPreference",
+    "TestPack_PayloadAndRecordHeaderDamageFailSafely",
+    "TestPack_RepairReplacesCorruptPackedChunkFromPeer",
+    "TestReachability_DetectsCorruptionAmongLiveRoots",
+    "TestRepack_ConflictingPackedCopiesBlockDestructiveWork",
+    "TestRepack_IsolatesCorruptLiveSource",
+    "TestRepairFromPeer_IncompatiblePeerFailsClearly",
+    "TestRepair_CorruptChunkContentMismatchDetected",
+    "TestRepair_CorruptExistingChunkAtomicallyReplaced",
+    "TestRepair_HighWorkerCount_RaceAndCorrectness",
+    "TestRepair_LocalRestartResumesNaturally",
+    "TestRepair_ManyCorruptChunks_WorkerCountsProduceIdenticalStats",
+    "TestRepair_ManyMissingChunks_Concurrent",
+    "TestRepair_MissingChunkDetected",
+    "TestRepair_MissingChunkRestoredEndToEnd",
+    "TestRepair_MixedCorruptAndMissing_Concurrent",
+    "TestRepair_MultipleCorruptChunksDetected",
+    "TestRepair_OnePeerFailureAmongManySuccesses_Concurrent",
+    "TestRepair_PartialRepairPeerMissingSomeChunksReportsHonestly",
+    "TestRepair_PeerRestartBetweenAttempts",
+    "TestRepair_ResumeAfterPartialRunOnlyFetchesRemaining",
+    "TestRepair_RetainedHistoricalVersionChunkRepaired",
+    "TestRepair_SharedCorruptDigestAffectsAllReferencingObjects",
+    "TestRepair_StatsExactAccounting",
+    "TestRepair_WrongLengthChunkDetectedAsCorrupt",
+    "TestRepair_WrongPeerBytesAmongMany_Concurrent",
+    "TestReplicateNamespace_SourceChunkCorruptOneObjectFailsOthersSucceed",
+    "TestRestore_MissingHistoricalChunk_NoPartialMutation",
+    "TestStreamingGet_Corruption",
+    "TestVerify_DetectsCorruptChunkOnlyUnderDeep",
+    "TestVerify_DetectsMissingChunk"
+   ],
+   "tags": [
+    "cache-revalidated",
+    "damage-fails-closed",
+    "damage-is-isolated",
+    "export-refuses-corrupt",
+    "format-level-moves-with-records",
+    "format-stable-under-maintenance",
+    "gc-counts-components",
+    "gc-refuses-corrupt-record",
+    "layout-compact-tier-repack-exact",
+    "missing-component-refused",
+    "range-reads-bounded",
+    "repair-concurrent",
+    "repair-partial-honest",
+    "repair-peer-exact-stats",
+    "repair-resume",
+    "repair-shared-digest",
+    "restore-missing-no-mutation",
+    "stream-failsafe",
+    "verify-deep-finds-corruption"
+   ]
+  },
+  "hook": {
+   "tests": [
+    "TestAWSChunked_LargeObjectBoundedMemory",
+    "TestB10GroupStaleViews",
+    "TestC16DerivedBaseImportCuts",
+    "TestC16NamedBaseChecksScopeAndFrame",
+    "TestC16NamedBaseDecodedBudget",
+    "TestC16NamedBaseReplication",
+    "TestDF12NativeTreeClosure",
+    "TestDF27OnlineOptimizeChurn",
+    "TestDF2CompactAuthorityEdges",
+    "TestDF2LargeLegalFrame",
+    "TestDF30WindowedLifecycle",
+    "TestDF5DiscoveryMatchesBruteClosure",
+    "TestDF5ScopedMultiBaseSnapshot",
+    "TestDF7CompactedNumericRetainsImportanceMatrix",
+    "TestGF2NativeCrashBoundaries",
+    "TestGF3NativePhrasePanel",
+    "TestGF6ShapedSignedNegotiation",
+    "TestGF6SignedNegotiation",
+    "TestGF7PublicationCuts",
+    "TestP4DeferredBuildsAfterAcknowledgement",
+    "TestP4ReadCacheServesExactBytesAndStillVerifiesData",
+    "TestRepBundleBackfillFullDeltaAndReuse",
+    "TestRepCodecNestedProduction",
+    "TestRepCodecUnsupportedFallsBack",
+    "TestRepKindMatrixRoundTrip",
+    "TestRepModesAndFallbackCounters",
+    "TestRepZ4ModelStreamingModelLifecycle",
+    "TestStreamingPut_LargeObjectBoundedMemory"
+   ],
+   "tags": [
+    "admission-from-cdc-exact",
+    "large-streaming-put-bounded-memory",
+    "optimizer-exact-on-retired-content",
+    "rep-crash-publication",
+    "rep-lifecycle-exact",
+    "writes-and-reads-stay-exact-under-migration"
+   ]
+  },
+  "layout": {
+   "tests": [
+    "TestAuthPriceIsThePackWritersChoice",
+    "TestAuthPriceMatchesPackedBytes",
+    "TestB5BlockedRoundTrip",
+    "TestB5DictionaryCopy",
+    "TestB5RepeatedSpanAdmits",
+    "TestBundle_ExportIndependentOfPhysicalRepresentation",
+    "TestC13PresetPackPublication",
+    "TestC18PackDictionaryRepair",
+    "TestC18PackDictionaryRepairCuts",
+    "TestDF20RepackMinBenefit",
+    "TestDF23ColdManifestsSeparate",
+    "TestDF23DiskCacheEviction",
+    "TestDF23NativeColdRoundTrip",
+    "TestDF23NativeRemoteSpans",
+    "TestDF23RebalanceRecodeOffload",
+    "TestDF23RecodeCrashCuts",
+    "TestDF23RemoteSpanBlocked",
+    "TestDF23RemoteSpanRaw",
+    "TestDF31OffloadCuts",
+    "TestDF31OnlinePlacementLifecycle",
+    "TestDF31RemoteCompaction",
+    "TestDF31SharedOpenerDefersStubs",
+    "TestDF33BigDictLifecycle",
+    "TestDF33RemoteIndexCitedDict",
+    "TestDF36PrefetchChargesResidentBytes",
+    "TestDF37RotateActiveSegmentPlacesHistory",
+    "TestDF37RotateQuarterRule",
+    "TestDF37RotateThreshold",
+    "TestDF37RotateWaitsForQuiet",
+    "TestDF37RunnerContinuesBacklog",
+    "TestDirectPackLife_CrashMatrixConverges",
+    "TestDirectPackLife_RepackCompressesRawDirectPacksPreservingOrder",
+    "TestDirectPackLife_TierRebalanceBundlesAndLogicalHistoryUnchanged",
+    "TestDirectPack_ExistingCopiesInAnyTierAreReused",
+    "TestDirectPack_IdenticalAndShiftedUploadsWriteNoPayload",
+    "TestDirectPack_MultiplePacksAndPackSizes",
+    "TestDirectPack_RecordOrderFollowsObjectAndRepeatsWriteOnce",
+    "TestDirectPack_TailBelowMinimumStaysLoose",
+    "TestFB03_CasStatCost",
+    "TestFB03_PackFDCacheRetirement",
+    "TestFB03_PackFDCacheSealAndMove",
+    "TestFB03_PresenceWaitsForPublication",
+    "TestFB03_SegmentDedupAgainstLooseChunks",
+    "TestFB05RawCompressionAdmission",
+    "TestFB05RewriteBudgetRetiresDeadSeparately",
+    "TestFB06GenerationRoundTripAndFallback",
+    "TestFB07SealedRawCarry",
+    "TestLocality_CompactLayoutsEndToEnd",
+    "TestLocality_PackBoundariesAndTailFolding",
+    "TestLocality_RootObservationOrder",
+    "TestLocality_SingleChunkEmptyAndSharedObjects",
+    "TestP1B_CrashMatrix_ConcurrentGroups",
+    "TestP1B_MediumPack_DeadPacksCollectedByGC",
+    "TestP1B_MediumPack_SameManifestAsLoose",
+    "TestP1C_SmallPutUsesSegmentAndSurvivesRestart",
+    "TestP2_PipeliningIsAdaptiveToActiveStreams",
+    "TestP4SmallObjectComponentsShareTheSegmentAndSurviveMaintenance",
+    "TestPackCompression_AdaptivePolicyByDataClass",
+    "TestPackCompression_CrashPoints",
+    "TestPackCompression_MixedObjectReadsAndRanges",
+    "TestPackCompression_RepackSelectionUsesPhysicalBytes",
+    "TestPackRun_BadPackStopsFurtherRuns",
+    "TestPackRun_LocalityCoalescesDigestDoesNot",
+    "TestPackRun_NoncontiguousAndSingleChunk",
+    "TestPackRun_RangeFetchesOnlyNeededChunks",
+    "TestPackRun_RangesMatchOrdinaryReads",
+    "TestPackRun_TiersAndLooseCopyPreference",
+    "TestPack_CompactCLI",
+    "TestPack_CompactCrashPoints",
+    "TestPack_GCNeverTouchesPacks",
+    "TestPack_LogicalFeaturesOverPackedStore",
+    "TestPack_MixedManifestSpansLooseAndPacked",
+    "TestPack_PhysicalMatrix",
+    "TestPack_StoreFormatVersionGate",
+    "TestRepLargeObjectComponentsGoToPacks",
+    "TestRepack_KeepUnchangedChecksReplacement",
+    "TestTierPolicy_HottestReferenceWins",
+    "TestTierRebalance_CrashPointsConverge",
+    "TestTierRebalance_DriftAndDuplicatesConverge",
+    "TestTierRebalance_MinMisplacedDefersCostlyRewrites",
+    "TestTierRebalance_MixedPacksAreRewritten",
+    "TestTierRebalance_SharedCheckpointBlocksStayHot",
+    "TestTierRebalance_WholePackMoveKeepsBytes",
+    "TestTier_GCRemovesDeadPackFromItsTier",
+    "TestTier_InitSafety",
+    "TestTier_RepackGCPreserveTiersAndPaths"
+   ],
+   "tags": [
+    "export-refuses-corrupt",
+    "format-level-moves-with-records",
+    "format-stable-under-maintenance",
+    "layout-compact-tier-repack-exact",
+    "maintenance-crash-converges",
+    "range-reads-bounded",
+    "repair-peer-exact-stats"
+   ]
+  },
+  "revive": {
+   "tests": [
+    "TestBundle_PartialOverlapImportsOnlyMissingContent",
+    "TestCASBatch_IngestDuplicateAndLocalizedEdit"
+   ],
+   "tags": [
+    "export-refuses-corrupt",
+    "repair-peer-exact-stats",
+    "revive-on-write"
+   ]
+  },
+  "storelevel": {
+   "tests": [
+    "TestB5FeatureGate",
+    "TestDF23NativeFeatureGate",
+    "TestDF33BigDictPublicationKill",
+    "TestDirectPack_AdaptiveCompressionOptionStillValidPackV1",
+    "TestFB09LegacyCopy",
+    "TestModelNestedPublicationRaisesFloor",
+    "TestP1C_FormatRaiseIsRaceFreeAgainstReaders",
+    "TestP1C_Format_FirstSmallWriteRaisesLevelPolicyOffDoesNot",
+    "TestP1C_OldStoreAndPolicyChangesCoexist",
+    "TestP1C_SharedOpenerNeverDisturbsALiveWriter",
+    "TestPackCompression_StoreFormatBoundary",
+    "TestRepCrashAfterFormatRaiseBeforeFirstRoot",
+    "TestRepManagedCumulativeCompatibility",
+    "TestRepManagedNestedPublicationFloor",
+    "TestRepNegativeFormatControls",
+    "TestRepOptionalFailureNeverFailsPut",
+    "TestRepSmokeSQLiteRoundTrip",
+    "TestRepStructuredCumulativeModelCompatibility",
+    "TestRepSubstrateStoreRoundTrip",
+    "TestRepUpgradeLevelsDoNotMoveUntilFirstRoot",
+    "TestRepZ4ManagedDefaultAndMalformedFallback",
+    "TestRepZ4ManagedLifecycleAndCapability",
+    "TestTierRebalance_DryRunThenApplyOnLooseChunks",
+    "TestTier_CLI",
+    "TestTier_CompactIntoColdCrashPoints",
+    "TestTier_LifecycleCompactMoveReads",
+    "TestTier_MoveCrashPoints"
+   ],
+   "tags": [
+    "damage-fails-closed",
+    "format-level-moves-with-records",
+    "format-stable-under-maintenance",
+    "layout-compact-tier-repack-exact",
+    "maintenance-crash-converges",
+    "rep-crash-publication",
+    "rep-hostile-fallback"
+   ]
+  }
+ },
+ "tests": {
+  "TestAWSChunked_LargeObjectBoundedMemory": {
+   "class": "hook",
+   "tags": [
+    "large-streaming-put-bounded-memory"
+   ]
+  },
+  "TestAuthGroupEconomicsAreReported": {
+   "class": "cdcbaseline",
+   "tags": [
+    "admission-from-cdc-exact",
+    "optimizer-exact-on-retired-content"
+   ]
+  },
+  "TestAuthPriceIsThePackWritersChoice": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestAuthPriceMatchesPackedBytes": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestB10GroupStaleViews": {
+   "class": "hook",
+   "tags": [
+    "admission-from-cdc-exact",
+    "optimizer-exact-on-retired-content",
+    "rep-lifecycle-exact"
+   ]
+  },
+  "TestB4AuthorityClosuresSurvivePasses": {
+   "class": "cdcbaseline",
+   "tags": [
+    "admission-from-cdc-exact",
+    "optimizer-exact-on-retired-content"
+   ]
+  },
+  "TestB4OnlineReclaimsDeadData": {
+   "class": "accounting",
+   "tags": [
+    "gc-counts-components",
+    "maintenance-crash-converges"
+   ]
+  },
+  "TestB5BlockedCorruption": {
+   "class": "corruption",
+   "tags": [
+    "damage-fails-closed",
+    "verify-deep-finds-corruption",
+    "gc-refuses-corrupt-record"
+   ]
+  },
+  "TestB5BlockedRoundTrip": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestB5CrashCutsRecover": {
+   "class": "cdcbaseline",
+   "tags": [
+    "admission-from-cdc-exact",
+    "optimizer-exact-on-retired-content"
+   ]
+  },
+  "TestB5DictionaryCopy": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestB5FeatureGate": {
+   "class": "storelevel",
+   "tags": [
+    "format-level-moves-with-records",
+    "format-stable-under-maintenance"
+   ]
+  },
+  "TestB5OnlineRelayoutUnderLoad": {
+   "class": "cdcbaseline",
+   "tags": [
+    "admission-from-cdc-exact",
+    "optimizer-exact-on-retired-content"
+   ]
+  },
+  "TestB5ReconRelayout": {
+   "class": "cdcbaseline",
+   "tags": [
+    "admission-from-cdc-exact",
+    "optimizer-exact-on-retired-content"
+   ]
+  },
+  "TestB5RepeatedSpanAdmits": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestB5RepeatedSpanAdmitsAuthority": {
+   "class": "cdcbaseline",
+   "tags": [
+    "admission-from-cdc-exact",
+    "optimizer-exact-on-retired-content"
+   ]
+  },
+  "TestB5RevertAllKeepsPackFeature": {
+   "class": "cdcbaseline",
+   "tags": [
+    "admission-from-cdc-exact",
+    "optimizer-exact-on-retired-content"
+   ]
+  },
+  "TestB6BridgedTransition": {
+   "class": "cdcbaseline",
+   "tags": [
+    "admission-from-cdc-exact",
+    "optimizer-exact-on-retired-content"
+   ]
+  },
+  "TestB6HistoryApplyConverges": {
+   "class": "cdcbaseline",
+   "tags": [
+    "admission-from-cdc-exact",
+    "optimizer-exact-on-retired-content"
+   ]
+  },
+  "TestB6JointMoveOnly": {
+   "class": "cdcbaseline",
+   "tags": [
+    "admission-from-cdc-exact",
+    "optimizer-exact-on-retired-content"
+   ]
+  },
+  "TestB6NoBenefitKeepsCDC": {
+   "class": "cdcbaseline",
+   "tags": [
+    "admission-from-cdc-exact",
+    "optimizer-exact-on-retired-content"
+   ]
+  },
+  "TestB6OracleGap": {
+   "class": "cdcbaseline",
+   "tags": [
+    "admission-from-cdc-exact",
+    "optimizer-exact-on-retired-content"
+   ]
+  },
+  "TestB6RebaseRaisesBase": {
+   "class": "cdcbaseline",
+   "tags": [
+    "admission-from-cdc-exact",
+    "optimizer-exact-on-retired-content"
+   ]
+  },
+  "TestB6ScopedRun": {
+   "class": "cdcbaseline",
+   "tags": [
+    "admission-from-cdc-exact",
+    "optimizer-exact-on-retired-content"
+   ]
+  },
+  "TestB7LazyRepCandidates": {
+   "class": "cdcbaseline",
+   "tags": [
+    "admission-from-cdc-exact",
+    "optimizer-exact-on-retired-content"
+   ]
+  },
+  "TestB8IncumbentAndProfiles": {
+   "class": "cdcbaseline",
+   "tags": [
+    "admission-from-cdc-exact",
+    "optimizer-exact-on-retired-content"
+   ]
+  },
+  "TestB9ActiveGroupReclaimed": {
+   "class": "cdcref",
+   "tags": [
+    "rep-lifecycle-exact",
+    "rep-shared-components",
+    "missing-component-refused"
+   ]
+  },
+  "TestB9CrashMatrix": {
+   "class": "cdcbaseline",
+   "tags": [
+    "maintenance-crash-converges",
+    "admission-from-cdc-exact",
+    "optimizer-exact-on-retired-content"
+   ]
+  },
+  "TestB9CrossProcess": {
+   "class": "cdcbaseline",
+   "tags": [
+    "admission-from-cdc-exact",
+    "optimizer-exact-on-retired-content"
+   ]
+  },
+  "TestB9GroupFaults": {
+   "class": "cdcbaseline",
+   "tags": [
+    "admission-from-cdc-exact",
+    "optimizer-exact-on-retired-content"
+   ]
+  },
+  "TestB9GroupedLifecycle": {
+   "class": "cdcbaseline",
+   "tags": [
+    "admission-from-cdc-exact",
+    "optimizer-exact-on-retired-content"
+   ]
+  },
+  "TestB9MixedLegacyAndGrouped": {
+   "class": "cdcbaseline",
+   "tags": [
+    "admission-from-cdc-exact",
+    "optimizer-exact-on-retired-content"
+   ]
+  },
+  "TestBulkFetch_ServerSideFailures": {
+   "class": "corruption",
+   "tags": [
+    "repair-partial-honest"
+   ]
+  },
+  "TestBulkRepair_PartialSuccessSurvivesBatchFailure": {
+   "class": "corruption",
+   "tags": [
+    "repair-partial-honest"
+   ]
+  },
+  "TestBundleDelta_PayloadRepairsCorruptDestinationCopyAndReusesExisting": {
+   "class": "corruption",
+   "tags": [
+    "export-refuses-corrupt",
+    "repair-peer-exact-stats"
+   ]
+  },
+  "TestBundle_CorruptExistingChunkIsRepairedFromVerifiedPayload": {
+   "class": "corruption",
+   "tags": [
+    "export-refuses-corrupt",
+    "repair-peer-exact-stats"
+   ]
+  },
+  "TestBundle_ExportIndependentOfPhysicalRepresentation": {
+   "class": "layout",
+   "tags": [
+    "export-refuses-corrupt",
+    "repair-peer-exact-stats",
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestBundle_ExportIsDeterministicAndAtomic": {
+   "class": "corruption",
+   "tags": [
+    "export-refuses-corrupt",
+    "repair-peer-exact-stats"
+   ]
+  },
+  "TestBundle_PartialOverlapImportsOnlyMissingContent": {
+   "class": "revive",
+   "tags": [
+    "export-refuses-corrupt",
+    "repair-peer-exact-stats",
+    "revive-on-write"
+   ]
+  },
+  "TestC13PresetPackPublication": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestC16DerivedBaseImportCuts": {
+   "class": "hook",
+   "tags": [
+    "admission-from-cdc-exact",
+    "optimizer-exact-on-retired-content",
+    "rep-lifecycle-exact"
+   ]
+  },
+  "TestC16NamedBaseChecksScopeAndFrame": {
+   "class": "hook",
+   "tags": [
+    "admission-from-cdc-exact",
+    "optimizer-exact-on-retired-content",
+    "rep-lifecycle-exact"
+   ]
+  },
+  "TestC16NamedBaseDecodedBudget": {
+   "class": "hook",
+   "tags": [
+    "admission-from-cdc-exact",
+    "optimizer-exact-on-retired-content",
+    "rep-lifecycle-exact"
+   ]
+  },
+  "TestC16NamedBaseReplication": {
+   "class": "hook",
+   "tags": [
+    "admission-from-cdc-exact",
+    "optimizer-exact-on-retired-content",
+    "rep-lifecycle-exact"
+   ]
+  },
+  "TestC18PackDictionaryRepair": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestC18PackDictionaryRepairCuts": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestCASBatch_IngestDuplicateAndLocalizedEdit": {
+   "class": "revive",
+   "tags": [
+    "revive-on-write"
+   ]
+  },
+  "TestCLI_Repair_EndToEndSmoke": {
+   "class": "corruption",
+   "tags": [
+    "repair-peer-exact-stats",
+    "missing-component-refused"
+   ]
+  },
+  "TestCLI_Repair_ExitCodeNonzeroWhenUnresolved": {
+   "class": "corruption",
+   "tags": [
+    "repair-peer-exact-stats",
+    "missing-component-refused"
+   ]
+  },
+  "TestCLI_Repair_RealProcessKillThenResume": {
+   "class": "corruption",
+   "tags": [
+    "repair-peer-exact-stats",
+    "missing-component-refused"
+   ]
+  },
+  "TestCLI_VerifyRepairFrom_OneCommandDetectRepairReverify": {
+   "class": "corruption",
+   "tags": [
+    "repair-peer-exact-stats",
+    "missing-component-refused"
+   ]
+  },
+  "TestDF0Diagnostics": {
+   "class": "cdcref",
+   "tags": [
+    "rep-lifecycle-exact",
+    "rep-shared-components",
+    "missing-component-refused"
+   ]
+  },
+  "TestDF0GenericRepairDiscovery": {
+   "class": "cdcref",
+   "tags": [
+    "rep-lifecycle-exact",
+    "rep-shared-components",
+    "missing-component-refused"
+   ]
+  },
+  "TestDF0LiveReadCostProbe": {
+   "class": "cdcref",
+   "tags": [
+    "rep-lifecycle-exact",
+    "rep-shared-components",
+    "missing-component-refused"
+   ]
+  },
+  "TestDF12NativeTreeClosure": {
+   "class": "hook",
+   "tags": [
+    "admission-from-cdc-exact",
+    "optimizer-exact-on-retired-content",
+    "rep-lifecycle-exact"
+   ]
+  },
+  "TestDF20RepackMinBenefit": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestDF23ColdManifestsSeparate": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestDF23DiskCacheCorruption": {
+   "class": "corruption",
+   "tags": [
+    "damage-fails-closed",
+    "verify-deep-finds-corruption",
+    "gc-refuses-corrupt-record"
+   ]
+  },
+  "TestDF23DiskCacheEviction": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestDF23NativeColdRoundTrip": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestDF23NativeDamage": {
+   "class": "corruption",
+   "tags": [
+    "damage-fails-closed",
+    "verify-deep-finds-corruption",
+    "gc-refuses-corrupt-record"
+   ]
+  },
+  "TestDF23NativeFeatureGate": {
+   "class": "storelevel",
+   "tags": [
+    "format-level-moves-with-records",
+    "format-stable-under-maintenance"
+   ]
+  },
+  "TestDF23NativeRemoteSpans": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact",
+    "range-reads-bounded"
+   ]
+  },
+  "TestDF23RebalanceRecodeOffload": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestDF23RecodeCrashCuts": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestDF23RemoteSpanBlocked": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact",
+    "range-reads-bounded"
+   ]
+  },
+  "TestDF23RemoteSpanFaults": {
+   "class": "corruption",
+   "tags": [
+    "range-reads-bounded",
+    "damage-fails-closed",
+    "verify-deep-finds-corruption",
+    "gc-refuses-corrupt-record"
+   ]
+  },
+  "TestDF23RemoteSpanRaw": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact",
+    "range-reads-bounded"
+   ]
+  },
+  "TestDF24PlanCacheCannotHideRot": {
+   "class": "corruption",
+   "tags": [
+    "damage-fails-closed",
+    "verify-deep-finds-corruption",
+    "gc-refuses-corrupt-record"
+   ]
+  },
+  "TestDF27OnlineOptimizeChurn": {
+   "class": "hook",
+   "tags": [
+    "admission-from-cdc-exact",
+    "optimizer-exact-on-retired-content",
+    "rep-lifecycle-exact"
+   ]
+  },
+  "TestDF2CompactAuthorityEdges": {
+   "class": "hook",
+   "tags": [
+    "admission-from-cdc-exact",
+    "optimizer-exact-on-retired-content",
+    "rep-lifecycle-exact"
+   ]
+  },
+  "TestDF2LargeLegalFrame": {
+   "class": "hook",
+   "tags": [
+    "admission-from-cdc-exact",
+    "optimizer-exact-on-retired-content",
+    "rep-lifecycle-exact"
+   ]
+  },
+  "TestDF30WindowedLifecycle": {
+   "class": "hook",
+   "tags": [
+    "admission-from-cdc-exact",
+    "optimizer-exact-on-retired-content",
+    "rep-lifecycle-exact"
+   ]
+  },
+  "TestDF31OffloadCuts": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestDF31OnlinePlacementLifecycle": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestDF31RemoteCompaction": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestDF31SharedOpenerDefersStubs": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestDF33BigDictDamage": {
+   "class": "corruption",
+   "tags": [
+    "damage-fails-closed",
+    "verify-deep-finds-corruption",
+    "gc-refuses-corrupt-record"
+   ]
+  },
+  "TestDF33BigDictLifecycle": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestDF33BigDictPublicationKill": {
+   "class": "storelevel",
+   "tags": [
+    "format-level-moves-with-records",
+    "format-stable-under-maintenance"
+   ]
+  },
+  "TestDF33RemoteIndexCitedDict": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestDF36PrefetchChargesResidentBytes": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact",
+    "range-reads-bounded"
+   ]
+  },
+  "TestDF37RotateActiveSegmentPlacesHistory": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestDF37RotateQuarterRule": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestDF37RotateThreshold": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestDF37RotateWaitsForQuiet": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestDF37RunnerContinuesBacklog": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestDF38CollectFailsClosed": {
+   "class": "accounting",
+   "tags": [
+    "remote-collect-protects-live",
+    "gc-counts-components"
+   ]
+  },
+  "TestDF38CollectRemoteFaults": {
+   "class": "accounting",
+   "tags": [
+    "remote-collect-protects-live",
+    "gc-counts-components"
+   ]
+  },
+  "TestDF38CreateCrashTable": {
+   "class": "accounting",
+   "tags": [
+    "remote-collect-protects-live",
+    "gc-counts-components"
+   ]
+  },
+  "TestDF38LegacyAdoption": {
+   "class": "accounting",
+   "tags": [
+    "remote-collect-protects-live",
+    "gc-counts-components"
+   ]
+  },
+  "TestDF38OnlineMaintenanceCollect": {
+   "class": "accounting",
+   "tags": [
+    "remote-collect-protects-live",
+    "gc-counts-components"
+   ]
+  },
+  "TestDF38OverlappingRootsRelease": {
+   "class": "accounting",
+   "tags": [
+    "remote-collect-protects-live",
+    "gc-counts-components"
+   ]
+  },
+  "TestDF38ReleaseAndInitCrashes": {
+   "class": "accounting",
+   "tags": [
+    "remote-collect-protects-live",
+    "gc-counts-components"
+   ]
+  },
+  "TestDF38TakeoverCrashes": {
+   "class": "accounting",
+   "tags": [
+    "remote-collect-protects-live",
+    "gc-counts-components"
+   ]
+  },
+  "TestDF4RangeReuseTracksSignedRevision": {
+   "class": "cdcref",
+   "tags": [
+    "rep-lifecycle-exact",
+    "rep-shared-components",
+    "missing-component-refused"
+   ]
+  },
+  "TestDF5DiscoveryMatchesBruteClosure": {
+   "class": "hook",
+   "tags": [
+    "admission-from-cdc-exact",
+    "optimizer-exact-on-retired-content",
+    "rep-lifecycle-exact"
+   ]
+  },
+  "TestDF5IncumbentCompiledRepair": {
+   "class": "cdcref",
+   "tags": [
+    "rep-lifecycle-exact",
+    "rep-shared-components",
+    "missing-component-refused"
+   ]
+  },
+  "TestDF5MetadataLastControl": {
+   "class": "cdcref",
+   "tags": [
+    "rep-lifecycle-exact",
+    "rep-shared-components",
+    "missing-component-refused"
+   ]
+  },
+  "TestDF5ScopedCompiledRepair": {
+   "class": "cdcref",
+   "tags": [
+    "rep-lifecycle-exact",
+    "rep-shared-components",
+    "missing-component-refused"
+   ]
+  },
+  "TestDF5ScopedMultiBaseSnapshot": {
+   "class": "hook",
+   "tags": [
+    "admission-from-cdc-exact",
+    "optimizer-exact-on-retired-content",
+    "rep-lifecycle-exact"
+   ]
+  },
+  "TestDF5ScopedRepairProcessCuts": {
+   "class": "cdcref",
+   "tags": [
+    "rep-lifecycle-exact",
+    "rep-shared-components",
+    "missing-component-refused"
+   ]
+  },
+  "TestDF5ScopedStreamRefusesInvalidBody": {
+   "class": "cdcref",
+   "tags": [
+    "rep-lifecycle-exact",
+    "rep-shared-components",
+    "missing-component-refused"
+   ]
+  },
+  "TestDF7CompactedNumericRetainsImportanceMatrix": {
+   "class": "hook",
+   "tags": [
+    "admission-from-cdc-exact",
+    "optimizer-exact-on-retired-content",
+    "rep-lifecycle-exact"
+   ]
+  },
+  "TestDFSatSignedScopeAndCorruption": {
+   "class": "cdcref",
+   "tags": [
+    "rep-lifecycle-exact",
+    "rep-shared-components",
+    "missing-component-refused"
+   ]
+  },
+  "TestDeleteObjects_HistoryPruneGC": {
+   "class": "accounting",
+   "tags": [
+    "gc-counts-components",
+    "snapshot-pins-after-gc",
+    "maintenance-crash-converges"
+   ]
+  },
+  "TestDirectPackLife_CrashMatrixConverges": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact",
+    "maintenance-crash-converges"
+   ]
+  },
+  "TestDirectPackLife_RepackCompressesRawDirectPacksPreservingOrder": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestDirectPackLife_TierRebalanceBundlesAndLogicalHistoryUnchanged": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestDirectPack_AdaptiveCompressionOptionStillValidPackV1": {
+   "class": "storelevel",
+   "tags": [
+    "layout-compact-tier-repack-exact",
+    "format-level-moves-with-records",
+    "format-stable-under-maintenance"
+   ]
+  },
+  "TestDirectPack_ExistingCopiesInAnyTierAreReused": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestDirectPack_IdenticalAndShiftedUploadsWriteNoPayload": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestDirectPack_MultiplePacksAndPackSizes": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestDirectPack_RecordOrderFollowsObjectAndRepeatsWriteOnce": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestDirectPack_TailBelowMinimumStaysLoose": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestFB03_CasStatCost": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestFB03_MaintCrashDuringIsolatedPass": {
+   "class": "corruption",
+   "tags": [
+    "damage-fails-closed",
+    "verify-deep-finds-corruption",
+    "gc-refuses-corrupt-record"
+   ]
+  },
+  "TestFB03_MaintIsolatesCorruptRecord": {
+   "class": "corruption",
+   "tags": [
+    "damage-fails-closed",
+    "verify-deep-finds-corruption",
+    "gc-refuses-corrupt-record"
+   ]
+  },
+  "TestFB03_MaintModel": {
+   "class": "accounting",
+   "tags": [
+    "gc-counts-components",
+    "maintenance-crash-converges"
+   ]
+  },
+  "TestFB03_MaintProceedsAroundMissingLeaf": {
+   "class": "corruption",
+   "tags": [
+    "damage-fails-closed",
+    "verify-deep-finds-corruption",
+    "gc-refuses-corrupt-record"
+   ]
+  },
+  "TestFB03_PackFDCacheRetirement": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestFB03_PackFDCacheSealAndMove": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestFB03_PresenceWaitsForPublication": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestFB03_SegmentDedupAgainstLooseChunks": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestFB05RawCompressionAdmission": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestFB05RewriteBudgetRetiresDeadSeparately": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestFB06GenerationRoundTripAndFallback": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestFB07SealedRawCarry": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestFB09LegacyCopy": {
+   "class": "storelevel",
+   "tags": [
+    "format-level-moves-with-records",
+    "format-stable-under-maintenance"
+   ]
+  },
+  "TestFB13LocalizedRebaseRecovery": {
+   "class": "cdcbaseline",
+   "tags": [
+    "admission-from-cdc-exact",
+    "optimizer-exact-on-retired-content"
+   ]
+  },
+  "TestFB15CheckedJournalSuffix": {
+   "class": "cdcref",
+   "tags": [
+    "gc-counts-components"
+   ]
+  },
+  "TestFork_RepairComposesAcrossSharedCorruptChunk": {
+   "class": "corruption",
+   "tags": [
+    "repair-shared-digest"
+   ]
+  },
+  "TestGC_MissingLiveChunkKeepsLiveData_K7": {
+   "class": "corruption",
+   "tags": [
+    "missing-component-refused",
+    "gc-refuses-corrupt-record"
+   ]
+  },
+  "TestGF2NativeAuthority": {
+   "class": "cdcref",
+   "tags": [
+    "rep-lifecycle-exact",
+    "rep-shared-components",
+    "missing-component-refused"
+   ]
+  },
+  "TestGF2NativeCrashBoundaries": {
+   "class": "hook",
+   "tags": [
+    "rep-crash-publication"
+   ]
+  },
+  "TestGF3NativePhrasePanel": {
+   "class": "hook",
+   "tags": [
+    "admission-from-cdc-exact",
+    "optimizer-exact-on-retired-content",
+    "rep-lifecycle-exact"
+   ]
+  },
+  "TestGF6ShapedSignedNegotiation": {
+   "class": "hook",
+   "tags": [
+    "admission-from-cdc-exact",
+    "optimizer-exact-on-retired-content",
+    "rep-lifecycle-exact"
+   ]
+  },
+  "TestGF6SignedNegotiation": {
+   "class": "hook",
+   "tags": [
+    "admission-from-cdc-exact",
+    "optimizer-exact-on-retired-content",
+    "rep-lifecycle-exact"
+   ]
+  },
+  "TestGF7PublicationCuts": {
+   "class": "hook",
+   "tags": [
+    "rep-crash-publication"
+   ]
+  },
+  "TestGF7TranslatedAuthority": {
+   "class": "cdcref",
+   "tags": [
+    "rep-lifecycle-exact",
+    "rep-shared-components",
+    "missing-component-refused"
+   ]
+  },
+  "TestGF8CompiledSnapshotRepair": {
+   "class": "cdcref",
+   "tags": [
+    "rep-lifecycle-exact",
+    "rep-shared-components",
+    "missing-component-refused"
+   ]
+  },
+  "TestIngestCrash_Matrix": {
+   "class": "accounting",
+   "tags": [
+    "maintenance-crash-converges",
+    "gc-counts-components",
+    "snapshot-pins-after-gc"
+   ]
+  },
+  "TestLayoutMatrix_RepairFindingsClassifyMissingAndCorrupt": {
+   "class": "corruption",
+   "tags": [
+    "repair-peer-exact-stats",
+    "missing-component-refused"
+   ]
+  },
+  "TestLayoutMatrix_VerifyDetectsMissingAndCorruptChunks": {
+   "class": "corruption",
+   "tags": [
+    "verify-deep-finds-corruption",
+    "missing-component-refused"
+   ]
+  },
+  "TestLocality_CompactLayoutsEndToEnd": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact",
+    "range-reads-bounded"
+   ]
+  },
+  "TestLocality_PackBoundariesAndTailFolding": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact",
+    "range-reads-bounded"
+   ]
+  },
+  "TestLocality_RootObservationOrder": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact",
+    "range-reads-bounded"
+   ]
+  },
+  "TestLocality_SingleChunkEmptyAndSharedObjects": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact",
+    "range-reads-bounded"
+   ]
+  },
+  "TestModelNestedPublicationRaisesFloor": {
+   "class": "storelevel",
+   "tags": [
+    "format-level-moves-with-records",
+    "format-stable-under-maintenance"
+   ]
+  },
+  "TestModelOrdinaryPutCrashPublication": {
+   "class": "cdcref",
+   "tags": [
+    "rep-crash-publication"
+   ]
+  },
+  "TestP1B_CrashMatrix_ConcurrentGroups": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact",
+    "maintenance-crash-converges"
+   ]
+  },
+  "TestP1B_MediumPack_DeadPacksCollectedByGC": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestP1B_MediumPack_SameManifestAsLoose": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestP1C_BundleExportRefusesCorruptChunk": {
+   "class": "corruption",
+   "tags": [
+    "export-refuses-corrupt",
+    "repair-peer-exact-stats",
+    "format-level-moves-with-records",
+    "format-stable-under-maintenance"
+   ]
+  },
+  "TestP1C_FormatRaiseIsRaceFreeAgainstReaders": {
+   "class": "storelevel",
+   "tags": [
+    "format-level-moves-with-records",
+    "format-stable-under-maintenance"
+   ]
+  },
+  "TestP1C_Format_FirstSmallWriteRaisesLevelPolicyOffDoesNot": {
+   "class": "storelevel",
+   "tags": [
+    "format-level-moves-with-records",
+    "format-stable-under-maintenance"
+   ]
+  },
+  "TestP1C_MaintenanceRefusesCorruptLiveRecord": {
+   "class": "corruption",
+   "tags": [
+    "gc-refuses-corrupt-record",
+    "format-level-moves-with-records",
+    "format-stable-under-maintenance"
+   ]
+  },
+  "TestP1C_OldStoreAndPolicyChangesCoexist": {
+   "class": "storelevel",
+   "tags": [
+    "format-level-moves-with-records",
+    "format-stable-under-maintenance"
+   ]
+  },
+  "TestP1C_SharedOpenerNeverDisturbsALiveWriter": {
+   "class": "storelevel",
+   "tags": [
+    "format-level-moves-with-records",
+    "format-stable-under-maintenance"
+   ]
+  },
+  "TestP1C_SmallPutUsesSegmentAndSurvivesRestart": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact",
+    "format-level-moves-with-records",
+    "format-stable-under-maintenance"
+   ]
+  },
+  "TestP2_CachedEntriesAreRevalidatedAgainstStorage": {
+   "class": "corruption",
+   "tags": [
+    "cache-revalidated"
+   ]
+  },
+  "TestP2_ChunkCacheNeverMasksCorruptionFromDiagnostics": {
+   "class": "corruption",
+   "tags": [
+    "cache-revalidated"
+   ]
+  },
+  "TestP2_PipelinedStreamsFailSafeAndLeakNothing": {
+   "class": "corruption",
+   "tags": [
+    "stream-failsafe",
+    "damage-fails-closed"
+   ]
+  },
+  "TestP2_PipeliningIsAdaptiveToActiveStreams": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestP3_DeepVerifyFindsCorruptionBetweenPasses": {
+   "class": "corruption",
+   "tags": [
+    "verify-deep-finds-corruption",
+    "missing-component-refused"
+   ]
+  },
+  "TestP3_ReachabilityMatchesReference_Damage": {
+   "class": "corruption",
+   "tags": [
+    "verify-deep-finds-corruption",
+    "missing-component-refused",
+    "gc-counts-components"
+   ]
+  },
+  "TestP3_ReachabilityMatchesReference_Healthy": {
+   "class": "accounting",
+   "tags": [
+    "verify-deep-finds-corruption",
+    "missing-component-refused",
+    "gc-counts-components"
+   ]
+  },
+  "TestP3_RepackCrashPointsWithPipelinedStaging": {
+   "class": "accounting",
+   "tags": [
+    "maintenance-crash-converges",
+    "gc-counts-components",
+    "snapshot-pins-after-gc"
+   ]
+  },
+  "TestP4DeferredBuildsAfterAcknowledgement": {
+   "class": "hook",
+   "tags": [
+    "writes-and-reads-stay-exact-under-migration"
+   ]
+  },
+  "TestP4ReadCacheServesExactBytesAndStillVerifiesData": {
+   "class": "hook",
+   "tags": [
+    "writes-and-reads-stay-exact-under-migration"
+   ]
+  },
+  "TestP4SmallObjectComponentsShareTheSegmentAndSurviveMaintenance": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestPackCompression_AdaptivePolicyByDataClass": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestPackCompression_CrashPoints": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact",
+    "maintenance-crash-converges"
+   ]
+  },
+  "TestPackCompression_DeepVerifyDetectsCompressedPayloadCorruption": {
+   "class": "corruption",
+   "tags": [
+    "verify-deep-finds-corruption",
+    "missing-component-refused",
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestPackCompression_MixedObjectReadsAndRanges": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestPackCompression_RepackAbortsOnDamagedCompressedData": {
+   "class": "corruption",
+   "tags": [
+    "gc-refuses-corrupt-record",
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestPackCompression_RepackSelectionUsesPhysicalBytes": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestPackCompression_StoreFormatBoundary": {
+   "class": "storelevel",
+   "tags": [
+    "layout-compact-tier-repack-exact",
+    "format-level-moves-with-records",
+    "format-stable-under-maintenance"
+   ]
+  },
+  "TestPackRun_BadPackStopsFurtherRuns": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes": {
+   "class": "corruption",
+   "tags": [
+    "stream-failsafe",
+    "damage-fails-closed",
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestPackRun_HTTPCorruptionNeverReachesClient": {
+   "class": "corruption",
+   "tags": [
+    "stream-failsafe",
+    "damage-fails-closed",
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestPackRun_LocalityCoalescesDigestDoesNot": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact",
+    "range-reads-bounded"
+   ]
+  },
+  "TestPackRun_NoncontiguousAndSingleChunk": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestPackRun_RangeFetchesOnlyNeededChunks": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact",
+    "range-reads-bounded"
+   ]
+  },
+  "TestPackRun_RangesMatchOrdinaryReads": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact",
+    "range-reads-bounded"
+   ]
+  },
+  "TestPackRun_TiersAndLooseCopyPreference": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestPack_CompactCLI": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestPack_CompactCrashPoints": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact",
+    "maintenance-crash-converges"
+   ]
+  },
+  "TestPack_DuplicateCopiesCorruptionPreference": {
+   "class": "corruption",
+   "tags": [
+    "damage-fails-closed",
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestPack_GCNeverTouchesPacks": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestPack_LogicalFeaturesOverPackedStore": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestPack_MixedManifestSpansLooseAndPacked": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestPack_PayloadAndRecordHeaderDamageFailSafely": {
+   "class": "corruption",
+   "tags": [
+    "damage-fails-closed",
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestPack_PhysicalMatrix": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestPack_RepairReplacesCorruptPackedChunkFromPeer": {
+   "class": "corruption",
+   "tags": [
+    "repair-peer-exact-stats",
+    "missing-component-refused",
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestPack_StoreFormatVersionGate": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact",
+    "format-level-moves-with-records"
+   ]
+  },
+  "TestPrune_PackedHistoryReclaimedByRepack": {
+   "class": "accounting",
+   "tags": [
+    "gc-counts-components",
+    "snapshot-pins-after-gc",
+    "maintenance-crash-converges"
+   ]
+  },
+  "TestPrune_SharedAndRestoredRootsStayPinned": {
+   "class": "accounting",
+   "tags": [
+    "gc-counts-components",
+    "snapshot-pins-after-gc",
+    "maintenance-crash-converges"
+   ]
+  },
+  "TestPrune_SnapshotSurvivesPruneThenGC": {
+   "class": "accounting",
+   "tags": [
+    "gc-counts-components",
+    "snapshot-pins-after-gc",
+    "maintenance-crash-converges"
+   ]
+  },
+  "TestReachability_DetectsCorruptionAmongLiveRoots": {
+   "class": "corruption",
+   "tags": [
+    "verify-deep-finds-corruption",
+    "missing-component-refused"
+   ]
+  },
+  "TestRepAnalysisBudgets": {
+   "class": "cdcref",
+   "tags": [
+    "rep-hostile-fallback",
+    "damage-fails-closed"
+   ]
+  },
+  "TestRepBundleBackfillFullDeltaAndReuse": {
+   "class": "hook",
+   "tags": [
+    "rep-lifecycle-exact",
+    "writes-and-reads-stay-exact-under-migration"
+   ]
+  },
+  "TestRepCodecAnalysisDepth": {
+   "class": "cdcref",
+   "tags": [
+    "rep-hostile-fallback",
+    "damage-fails-closed",
+    "rep-lifecycle-exact",
+    "writes-and-reads-stay-exact-under-migration"
+   ]
+  },
+  "TestRepCodecNestedProduction": {
+   "class": "hook",
+   "tags": [
+    "rep-lifecycle-exact",
+    "writes-and-reads-stay-exact-under-migration"
+   ]
+  },
+  "TestRepCodecUnsupportedFallsBack": {
+   "class": "hook",
+   "tags": [
+    "rep-lifecycle-exact",
+    "writes-and-reads-stay-exact-under-migration"
+   ]
+  },
+  "TestRepConcurrentReadsMixedTiers": {
+   "class": "cdcref",
+   "tags": [
+    "rep-lifecycle-exact",
+    "rep-shared-components"
+   ]
+  },
+  "TestRepCopyObjectAndMultipart": {
+   "class": "cdcref",
+   "tags": [
+    "rep-lifecycle-exact",
+    "rep-shared-components"
+   ]
+  },
+  "TestRepCrashAfterFormatRaiseBeforeFirstRoot": {
+   "class": "storelevel",
+   "tags": [
+    "format-level-moves-with-records",
+    "format-stable-under-maintenance",
+    "rep-crash-publication"
+   ]
+  },
+  "TestRepCrashMatrix": {
+   "class": "cdcref",
+   "tags": [
+    "maintenance-crash-converges",
+    "rep-crash-publication"
+   ]
+  },
+  "TestRepELFSectionsPreserveGapsAndOverlaps": {
+   "class": "cdcref",
+   "tags": [
+    "rep-lifecycle-exact",
+    "rep-shared-components",
+    "missing-component-refused"
+   ]
+  },
+  "TestRepGitHostileFallback": {
+   "class": "cdcref",
+   "tags": [
+    "rep-hostile-fallback",
+    "damage-fails-closed"
+   ]
+  },
+  "TestRepGitProductionPackAndIdx": {
+   "class": "cdcref",
+   "tags": [
+    "rep-hostile-fallback",
+    "damage-fails-closed"
+   ]
+  },
+  "TestRepHostileObjectsNeverFailPut": {
+   "class": "cdcref",
+   "tags": [
+    "rep-hostile-fallback",
+    "damage-fails-closed"
+   ]
+  },
+  "TestRepKindLifecycleMatrix": {
+   "class": "cdcref",
+   "tags": [
+    "rep-lifecycle-exact",
+    "rep-shared-components"
+   ]
+  },
+  "TestRepKindMatrixRoundTrip": {
+   "class": "hook",
+   "tags": [
+    "rep-lifecycle-exact",
+    "writes-and-reads-stay-exact-under-migration"
+   ]
+  },
+  "TestRepLargeObjectComponentsGoToPacks": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestRepLateCreationAndRetirementLeaveNamespaceUntouched": {
+   "class": "cdcref",
+   "tags": [
+    "rep-lifecycle-exact",
+    "rep-shared-components"
+   ]
+  },
+  "TestRepLifecycleChain": {
+   "class": "cdcref",
+   "tags": [
+    "rep-lifecycle-exact",
+    "rep-shared-components"
+   ]
+  },
+  "TestRepLiveRootFaultsFailClosed": {
+   "class": "cdcref",
+   "tags": [
+    "rep-hostile-fallback",
+    "damage-fails-closed",
+    "missing-component-refused"
+   ]
+  },
+  "TestRepManagedCumulativeCompatibility": {
+   "class": "storelevel",
+   "tags": [
+    "format-level-moves-with-records",
+    "format-stable-under-maintenance"
+   ]
+  },
+  "TestRepManagedNestedPublicationFloor": {
+   "class": "storelevel",
+   "tags": [
+    "format-level-moves-with-records",
+    "format-stable-under-maintenance"
+   ]
+  },
+  "TestRepManagedOrdinaryPutCrashFloor": {
+   "class": "cdcref",
+   "tags": [
+    "format-level-moves-with-records",
+    "format-stable-under-maintenance",
+    "rep-crash-publication"
+   ]
+  },
+  "TestRepMerkleRevisionChainSections": {
+   "class": "cdcref",
+   "tags": [
+    "rep-lifecycle-exact",
+    "rep-shared-components"
+   ]
+  },
+  "TestRepMerkleVirtualSectionReuse": {
+   "class": "cdcref",
+   "tags": [
+    "rep-lifecycle-exact",
+    "rep-shared-components"
+   ]
+  },
+  "TestRepModesAndFallbackCounters": {
+   "class": "hook",
+   "tags": [
+    "rep-lifecycle-exact",
+    "writes-and-reads-stay-exact-under-migration"
+   ]
+  },
+  "TestRepNegativeFormatControls": {
+   "class": "storelevel",
+   "tags": [
+    "format-level-moves-with-records",
+    "format-stable-under-maintenance"
+   ]
+  },
+  "TestRepOffModeMaintenanceKeepsRoots": {
+   "class": "cdcref",
+   "tags": [
+    "rep-lifecycle-exact",
+    "rep-shared-components"
+   ]
+  },
+  "TestRepOptionalFailureNeverFailsPut": {
+   "class": "storelevel",
+   "tags": [
+    "rep-hostile-fallback",
+    "damage-fails-closed"
+   ]
+  },
+  "TestRepSharedChildAcrossFormatsAndRootLifecycle": {
+   "class": "cdcref",
+   "tags": [
+    "rep-lifecycle-exact",
+    "rep-shared-components"
+   ]
+  },
+  "TestRepSharedVirtualComponentAcrossRoots": {
+   "class": "cdcref",
+   "tags": [
+    "rep-lifecycle-exact",
+    "rep-shared-components"
+   ]
+  },
+  "TestRepSmokeSQLiteRoundTrip": {
+   "class": "storelevel",
+   "tags": [
+    "format-level-moves-with-records",
+    "format-stable-under-maintenance"
+   ]
+  },
+  "TestRepSourceCorruptionClassified": {
+   "class": "cdcref",
+   "tags": [
+    "rep-hostile-fallback",
+    "damage-fails-closed",
+    "missing-component-refused"
+   ]
+  },
+  "TestRepStructuredCumulativeModelCompatibility": {
+   "class": "storelevel",
+   "tags": [
+    "format-level-moves-with-records",
+    "format-stable-under-maintenance"
+   ]
+  },
+  "TestRepStructuredFallbackAndLifecycle": {
+   "class": "cdcref",
+   "tags": [
+    "format-level-moves-with-records",
+    "format-stable-under-maintenance",
+    "rep-lifecycle-exact",
+    "rep-shared-components"
+   ]
+  },
+  "TestRepStructuredOrdinaryPutCrashFloor": {
+   "class": "cdcref",
+   "tags": [
+    "format-level-moves-with-records",
+    "format-stable-under-maintenance",
+    "rep-lifecycle-exact",
+    "rep-shared-components",
+    "rep-crash-publication"
+   ]
+  },
+  "TestRepSubstrateStoreRoundTrip": {
+   "class": "storelevel",
+   "tags": [
+    "format-level-moves-with-records",
+    "format-stable-under-maintenance"
+   ]
+  },
+  "TestRepTempFilesAreNeverRootsOrLiveness": {
+   "class": "cdcref",
+   "tags": [
+    "rep-lifecycle-exact",
+    "rep-shared-components"
+   ]
+  },
+  "TestRepUpgradeLevelsDoNotMoveUntilFirstRoot": {
+   "class": "storelevel",
+   "tags": [
+    "format-level-moves-with-records",
+    "format-stable-under-maintenance"
+   ]
+  },
+  "TestRepVirtualComponentDescriptor": {
+   "class": "cdcref",
+   "tags": [
+    "rep-lifecycle-exact",
+    "rep-shared-components"
+   ]
+  },
+  "TestRepZ4ManagedDefaultAndMalformedFallback": {
+   "class": "storelevel",
+   "tags": [
+    "format-level-moves-with-records",
+    "format-stable-under-maintenance"
+   ]
+  },
+  "TestRepZ4ManagedLifecycleAndCapability": {
+   "class": "storelevel",
+   "tags": [
+    "format-level-moves-with-records",
+    "format-stable-under-maintenance"
+   ]
+  },
+  "TestRepZ4ModelBaseSurvivesRootRetirement": {
+   "class": "cdcref",
+   "tags": [
+    "rep-model-base-survives-retirement"
+   ]
+  },
+  "TestRepZ4ModelGGUFAndUnsupportedModel": {
+   "class": "cdcref",
+   "tags": [
+    "rep-hostile-fallback",
+    "damage-fails-closed"
+   ]
+  },
+  "TestRepZ4ModelStreamingModelLifecycle": {
+   "class": "hook",
+   "tags": [
+    "rep-lifecycle-exact",
+    "writes-and-reads-stay-exact-under-migration"
+   ]
+  },
+  "TestRepack_ConflictingPackedCopiesBlockDestructiveWork": {
+   "class": "corruption",
+   "tags": [
+    "damage-fails-closed",
+    "verify-deep-finds-corruption",
+    "gc-refuses-corrupt-record"
+   ]
+  },
+  "TestRepack_GCCrashDuringDeadPackRemoval": {
+   "class": "accounting",
+   "tags": [
+    "gc-counts-components",
+    "snapshot-pins-after-gc",
+    "maintenance-crash-converges"
+   ]
+  },
+  "TestRepack_IsolatesCorruptLiveSource": {
+   "class": "corruption",
+   "tags": [
+    "damage-fails-closed",
+    "verify-deep-finds-corruption",
+    "gc-refuses-corrupt-record"
+   ]
+  },
+  "TestRepack_KeepUnchangedChecksReplacement": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestRepairFromPeer_IncompatiblePeerFailsClearly": {
+   "class": "corruption",
+   "tags": [
+    "repair-partial-honest"
+   ]
+  },
+  "TestRepair_CorruptChunkContentMismatchDetected": {
+   "class": "corruption",
+   "tags": [
+    "repair-peer-exact-stats",
+    "missing-component-refused"
+   ]
+  },
+  "TestRepair_CorruptExistingChunkAtomicallyReplaced": {
+   "class": "corruption",
+   "tags": [
+    "repair-peer-exact-stats",
+    "missing-component-refused"
+   ]
+  },
+  "TestRepair_HighWorkerCount_RaceAndCorrectness": {
+   "class": "corruption",
+   "tags": [
+    "repair-concurrent",
+    "repair-peer-exact-stats",
+    "missing-component-refused"
+   ]
+  },
+  "TestRepair_LocalRestartResumesNaturally": {
+   "class": "corruption",
+   "tags": [
+    "repair-resume",
+    "repair-peer-exact-stats",
+    "missing-component-refused"
+   ]
+  },
+  "TestRepair_ManyCorruptChunks_WorkerCountsProduceIdenticalStats": {
+   "class": "corruption",
+   "tags": [
+    "repair-concurrent",
+    "repair-peer-exact-stats",
+    "missing-component-refused"
+   ]
+  },
+  "TestRepair_ManyMissingChunks_Concurrent": {
+   "class": "corruption",
+   "tags": [
+    "repair-concurrent",
+    "repair-peer-exact-stats",
+    "missing-component-refused"
+   ]
+  },
+  "TestRepair_MissingChunkDetected": {
+   "class": "corruption",
+   "tags": [
+    "repair-peer-exact-stats",
+    "missing-component-refused"
+   ]
+  },
+  "TestRepair_MissingChunkRestoredEndToEnd": {
+   "class": "corruption",
+   "tags": [
+    "repair-peer-exact-stats",
+    "missing-component-refused"
+   ]
+  },
+  "TestRepair_MixedCorruptAndMissing_Concurrent": {
+   "class": "corruption",
+   "tags": [
+    "repair-concurrent",
+    "repair-peer-exact-stats",
+    "missing-component-refused"
+   ]
+  },
+  "TestRepair_MultipleCorruptChunksDetected": {
+   "class": "corruption",
+   "tags": [
+    "repair-peer-exact-stats",
+    "missing-component-refused"
+   ]
+  },
+  "TestRepair_OnePeerFailureAmongManySuccesses_Concurrent": {
+   "class": "corruption",
+   "tags": [
+    "repair-concurrent",
+    "repair-peer-exact-stats",
+    "repair-partial-honest",
+    "missing-component-refused"
+   ]
+  },
+  "TestRepair_PartialRepairPeerMissingSomeChunksReportsHonestly": {
+   "class": "corruption",
+   "tags": [
+    "repair-partial-honest",
+    "repair-peer-exact-stats",
+    "missing-component-refused"
+   ]
+  },
+  "TestRepair_PeerRestartBetweenAttempts": {
+   "class": "corruption",
+   "tags": [
+    "repair-resume",
+    "repair-peer-exact-stats",
+    "missing-component-refused"
+   ]
+  },
+  "TestRepair_ResumeAfterPartialRunOnlyFetchesRemaining": {
+   "class": "corruption",
+   "tags": [
+    "repair-resume",
+    "repair-peer-exact-stats",
+    "missing-component-refused"
+   ]
+  },
+  "TestRepair_RetainedHistoricalVersionChunkRepaired": {
+   "class": "corruption",
+   "tags": [
+    "repair-shared-digest",
+    "repair-peer-exact-stats",
+    "missing-component-refused"
+   ]
+  },
+  "TestRepair_SharedCorruptDigestAffectsAllReferencingObjects": {
+   "class": "corruption",
+   "tags": [
+    "repair-shared-digest",
+    "repair-peer-exact-stats",
+    "missing-component-refused"
+   ]
+  },
+  "TestRepair_StatsExactAccounting": {
+   "class": "corruption",
+   "tags": [
+    "repair-peer-exact-stats",
+    "missing-component-refused"
+   ]
+  },
+  "TestRepair_WrongLengthChunkDetectedAsCorrupt": {
+   "class": "corruption",
+   "tags": [
+    "repair-peer-exact-stats",
+    "missing-component-refused"
+   ]
+  },
+  "TestRepair_WrongPeerBytesAmongMany_Concurrent": {
+   "class": "corruption",
+   "tags": [
+    "repair-concurrent",
+    "repair-peer-exact-stats",
+    "repair-partial-honest",
+    "missing-component-refused"
+   ]
+  },
+  "TestReplicateNamespace_SourceChunkCorruptOneObjectFailsOthersSucceed": {
+   "class": "corruption",
+   "tags": [
+    "damage-is-isolated"
+   ]
+  },
+  "TestRestore_MissingHistoricalChunk_NoPartialMutation": {
+   "class": "corruption",
+   "tags": [
+    "restore-missing-no-mutation"
+   ]
+  },
+  "TestSnapshotGC_PinsOtherwiseUnreachableChunks": {
+   "class": "accounting",
+   "tags": [
+    "gc-counts-components",
+    "snapshot-pins-after-gc",
+    "maintenance-crash-converges"
+   ]
+  },
+  "TestStreamingGet_Corruption": {
+   "class": "corruption",
+   "tags": [
+    "stream-failsafe",
+    "damage-fails-closed"
+   ]
+  },
+  "TestStreamingPut_LargeObjectBoundedMemory": {
+   "class": "hook",
+   "tags": [
+    "large-streaming-put-bounded-memory"
+   ]
+  },
+  "TestTierPolicy_HottestReferenceWins": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestTierRebalance_CrashPointsConverge": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact",
+    "maintenance-crash-converges"
+   ]
+  },
+  "TestTierRebalance_DriftAndDuplicatesConverge": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestTierRebalance_DryRunThenApplyOnLooseChunks": {
+   "class": "storelevel",
+   "tags": [
+    "layout-compact-tier-repack-exact",
+    "format-level-moves-with-records",
+    "format-stable-under-maintenance"
+   ]
+  },
+  "TestTierRebalance_MinMisplacedDefersCostlyRewrites": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestTierRebalance_MixedPacksAreRewritten": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestTierRebalance_SharedCheckpointBlocksStayHot": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestTierRebalance_WholePackMoveKeepsBytes": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact"
+   ]
+  },
+  "TestTier_CLI": {
+   "class": "storelevel",
+   "tags": [
+    "layout-compact-tier-repack-exact",
+    "format-level-moves-with-records",
+    "format-stable-under-maintenance"
+   ]
+  },
+  "TestTier_CompactIntoColdCrashPoints": {
+   "class": "storelevel",
+   "tags": [
+    "layout-compact-tier-repack-exact",
+    "maintenance-crash-converges",
+    "format-level-moves-with-records",
+    "format-stable-under-maintenance"
+   ]
+  },
+  "TestTier_GCRemovesDeadPackFromItsTier": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact",
+    "format-level-moves-with-records",
+    "format-stable-under-maintenance"
+   ]
+  },
+  "TestTier_InitSafety": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact",
+    "format-level-moves-with-records",
+    "format-stable-under-maintenance"
+   ]
+  },
+  "TestTier_LifecycleCompactMoveReads": {
+   "class": "storelevel",
+   "tags": [
+    "layout-compact-tier-repack-exact",
+    "format-level-moves-with-records",
+    "format-stable-under-maintenance"
+   ]
+  },
+  "TestTier_MoveCrashPoints": {
+   "class": "storelevel",
+   "tags": [
+    "layout-compact-tier-repack-exact",
+    "maintenance-crash-converges",
+    "format-level-moves-with-records",
+    "format-stable-under-maintenance"
+   ]
+  },
+  "TestTier_RepackGCPreserveTiersAndPaths": {
+   "class": "layout",
+   "tags": [
+    "layout-compact-tier-repack-exact",
+    "format-level-moves-with-records",
+    "format-stable-under-maintenance"
+   ]
+  },
+  "TestVerify_DetectsCorruptChunkOnlyUnderDeep": {
+   "class": "corruption",
+   "tags": [
+    "verify-deep-finds-corruption",
+    "missing-component-refused"
+   ]
+  },
+  "TestVerify_DetectsMissingChunk": {
+   "class": "corruption",
+   "tags": [
+    "verify-deep-finds-corruption",
+    "missing-component-refused"
+   ]
+  }
+ },
+ "required_tags": [
+  "admission-from-cdc-exact",
+  "cache-revalidated",
+  "damage-fails-closed",
+  "damage-is-isolated",
+  "differential-errors",
+  "differential-metadata",
+  "differential-reads",
+  "export-refuses-corrupt",
+  "format-level-moves-with-records",
+  "format-stable-under-maintenance",
+  "gc-counts-components",
+  "gc-refuses-corrupt-record",
+  "large-streaming-put-bounded-memory",
+  "layout-compact-tier-repack-exact",
+  "maintenance-crash-converges",
+  "missing-component-refused",
+  "optimizer-exact-on-retired-content",
+  "range-reads-bounded",
+  "remote-collect-protects-live",
+  "rep-crash-publication",
+  "rep-hostile-fallback",
+  "rep-lifecycle-exact",
+  "rep-model-base-survives-retirement",
+  "rep-shared-components",
+  "repair-concurrent",
+  "repair-partial-honest",
+  "repair-peer-exact-stats",
+  "repair-resume",
+  "repair-shared-digest",
+  "restore-missing-no-mutation",
+  "retirement-physical",
+  "revive-on-write",
+  "snapshot-pins-after-gc",
+  "stream-failsafe",
+  "verify-deep-finds-corruption",
+  "writes-and-reads-stay-exact-under-migration"
+ ],
+ "declared": {
+  "admission-from-cdc-exact": [
+   "TestAuthorityDeltaLifecycleAndReclaim"
+  ],
+  "cache-revalidated": [
+   "TestAuthorityEquivCorruptionClasses"
+  ],
+  "damage-fails-closed": [
+   "TestAuthorityEquivDifferential"
+  ],
+  "damage-is-isolated": [
+   "TestAuthorityEquivCorruptionClasses"
+  ],
+  "differential-errors": [
+   "TestAuthorityEquivDifferential"
+  ],
+  "differential-metadata": [
+   "TestAuthorityEquivDifferential"
+  ],
+  "differential-reads": [
+   "TestAuthorityEquivDifferential"
+  ],
+  "export-refuses-corrupt": [
+   "TestAuthorityEquivCorruptionClasses"
+  ],
+  "format-level-moves-with-records": [
+   "TestAuthorityEquivStoreLevel"
+  ],
+  "format-stable-under-maintenance": [
+   "TestAuthorityEquivMaintenanceKeepsFormat"
+  ],
+  "gc-counts-components": [
+   "TestAuthorityEquivAccounting"
+  ],
+  "gc-refuses-corrupt-record": [
+   "TestAuthorityEquivCorruptionClasses"
+  ],
+  "large-streaming-put-bounded-memory": [
+   "TestAuthorityEquivStreamingPutAndReadBoundedMemory"
+  ],
+  "layout-compact-tier-repack-exact": [
+   "TestAuthorityEquivPhysicalLayouts"
+  ],
+  "maintenance-crash-converges": [
+   "TestAuthorityEquivMaintenanceCrashPoints"
+  ],
+  "missing-component-refused": [
+   "TestAuthorityRetiredEquivalents"
+  ],
+  "optimizer-exact-on-retired-content": [
+   "TestDF39_G1HookOracleSequence"
+  ],
+  "range-reads-bounded": [
+   "TestAuthorityEquivRangeReadsFetchOnlyWhatTheyNeed"
+  ],
+  "remote-collect-protects-live": [
+   "TestDF38CollectLostUnprotectedStub"
+  ],
+  "rep-crash-publication": [
+   "TestAuthorityCrashMatrix"
+  ],
+  "rep-hostile-fallback": [
+   "TestAuthorityEquivHostileObjectsStayExact"
+  ],
+  "rep-lifecycle-exact": [
+   "TestAuthorityRepFormAcrossStructuralKinds"
+  ],
+  "rep-model-base-survives-retirement": [
+   "TestAuthorityZN7BaseRetentionRevertAndFeature"
+  ],
+  "rep-shared-components": [
+   "TestAuthorityRepFormAcrossStructuralKinds"
+  ],
+  "repair-concurrent": [
+   "TestAuthorityRetiredEquivalents"
+  ],
+  "repair-partial-honest": [
+   "TestAuthorityRepairCrashQualification"
+  ],
+  "repair-peer-exact-stats": [
+   "TestAuthorityRetiredEquivalents"
+  ],
+  "repair-resume": [
+   "TestAuthorityRetiredEquivalents"
+  ],
+  "repair-shared-digest": [
+   "TestAuthorityRetiredEquivalents"
+  ],
+  "restore-missing-no-mutation": [
+   "TestAuthorityEquivCorruptionClasses"
+  ],
+  "retirement-physical": [
+   "TestAuthorityEquivRetirementIsPhysical"
+  ],
+  "revive-on-write": [
+   "TestAuthorityEquivRetirementIsPhysical"
+  ],
+  "snapshot-pins-after-gc": [
+   "TestAuthorityRetiredEquivalents"
+  ],
+  "stream-failsafe": [
+   "TestAuthorityEquivCorruptionClasses"
+  ],
+  "verify-deep-finds-corruption": [
+   "TestAuthorityRetiredEquivalents"
+  ],
+  "writes-and-reads-stay-exact-under-migration": [
+   "TestAuthorityConcurrentOperations"
+  ]
+ }
+}
