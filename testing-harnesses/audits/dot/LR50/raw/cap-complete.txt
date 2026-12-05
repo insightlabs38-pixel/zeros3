@@ -1,0 +1,80 @@
+
+### cap-1-capped.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR50/auth1/healthy 	      19	   8932892 ns/op	 663.27 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 6980451 B/op	      14 allocs/op
+BenchmarkLR50/auth1/damaged 	      18	   9515689 ns/op	 622.65 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 6980451 B/op	      14 allocs/op
+PASS
+
+### cap-1-stock.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR50/auth1/healthy 	      18	  10010483 ns/op	 591.87 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth1/damaged 	      18	   9426000 ns/op	 628.57 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+PASS
+
+### cap-2-capped.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR50/auth1/healthy 	      19	   8473125 ns/op	 699.26 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 6980451 B/op	      14 allocs/op
+BenchmarkLR50/auth1/damaged 	      15	   9563461 ns/op	 619.54 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 6980452 B/op	      14 allocs/op
+PASS
+
+### cap-2-stock.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR50/auth1/healthy 	      15	  10023228 ns/op	 591.12 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438052 B/op	      14 allocs/op
+BenchmarkLR50/auth1/damaged 	      18	   9256975 ns/op	 640.05 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+PASS
+
+### cap-3-capped.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR50/auth1/healthy 	      19	   8645466 ns/op	 685.32 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 6980451 B/op	      14 allocs/op
+BenchmarkLR50/auth1/damaged 	      19	   9082786 ns/op	 652.32 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 6980451 B/op	      14 allocs/op
+PASS
+
+### cap-3-stock.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR50/auth1/healthy 	      15	   9713218 ns/op	 609.99 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438052 B/op	      14 allocs/op
+BenchmarkLR50/auth1/damaged 	      15	  17417117 ns/op	 340.18 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438052 B/op	      14 allocs/op
+PASS
+
+### cap-4-capped.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR50/auth1/healthy 	      19	   8576488 ns/op	 690.83 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 6980451 B/op	      14 allocs/op
+BenchmarkLR50/auth1/damaged 	      19	   9354147 ns/op	 633.40 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 6980451 B/op	      14 allocs/op
+PASS
+
+### cap-4-stock.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR50/auth1/healthy 	      18	   8616558 ns/op	 687.62 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth1/damaged 	      18	   9185324 ns/op	 645.04 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+PASS
+
+### cap-5-capped.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR50/auth1/healthy 	      19	   8616107 ns/op	 687.66 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 6980451 B/op	      14 allocs/op
+BenchmarkLR50/auth1/damaged 	      18	   9234003 ns/op	 641.64 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 6980451 B/op	      14 allocs/op
+PASS
+
+### cap-5-stock.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR50/auth1/healthy 	      18	   8650051 ns/op	 684.96 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth1/damaged 	      18	  21471099 ns/op	 275.95 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+PASS

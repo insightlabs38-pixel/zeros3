@@ -1,0 +1,477 @@
+
+### bench-1-bounded.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR50/auth0/encode  	       4	  43162130 ns/op	 747.89 MB/s	 2097928 B/op	      13 allocs/op
+BenchmarkLR50/auth0/healthy 	       4	  42419011 ns/op	 760.99 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 2098032 B/op	      14 allocs/op
+BenchmarkLR50/auth0/damaged 	       4	  48199682 ns/op	 669.72 MB/s	  39620411 pack-B/op	        38.00 pack-calls/op	 2098032 B/op	      14 allocs/op
+BenchmarkLR50/auth0/perstripe         	       3	 187507557 ns/op	 172.16 MB/s	  60366454 pack-B/op	        58.00 pack-calls/op	 2098037 B/op	      14 allocs/op
+BenchmarkLR50/auth1/encode            	      21	   8409810 ns/op	 704.53 MB/s	 2097928 B/op	      13 allocs/op
+BenchmarkLR50/auth1/healthy           	      24	   8209507 ns/op	 721.72 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 2098018 B/op	      14 allocs/op
+BenchmarkLR50/auth1/damaged           	      15	  12788402 ns/op	 463.30 MB/s	  10801280 pack-B/op	        11.00 pack-calls/op	 2098020 B/op	      14 allocs/op
+BenchmarkLR50/auth1/perstripe         	      14	  13646797 ns/op	 434.16 MB/s	  10801280 pack-B/op	        11.00 pack-calls/op	 2098020 B/op	      14 allocs/op
+BenchmarkLR50/auth2/encode            	      10	  17565158 ns/op	 740.81 MB/s	 2097928 B/op	      13 allocs/op
+BenchmarkLR50/auth2/healthy           	      10	  19722024 ns/op	 659.79 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 2098022 B/op	      14 allocs/op
+BenchmarkLR50/auth2/damaged           	       7	  23736964 ns/op	 548.19 MB/s	  20352449 pack-B/op	        20.00 pack-calls/op	 2098025 B/op	      14 allocs/op
+BenchmarkLR50/auth2/perstripe         	       7	  26743762 ns/op	 486.56 MB/s	  23927682 pack-B/op	        24.00 pack-calls/op	 2098025 B/op	      14 allocs/op
+PASS
+
+### bench-1-hash.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR50/auth0/encode  	       4	  44567423 ns/op	 724.30 MB/s	 2098664 B/op	      16 allocs/op
+BenchmarkLR50/auth0/healthy 	       4	  44763300 ns/op	 721.13 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth0/damaged 	       3	  60504845 ns/op	 533.52 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438069 B/op	      14 allocs/op
+BenchmarkLR50/auth0/perstripe         	       2	 144689558 ns/op	 223.10 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438080 B/op	      14 allocs/op
+BenchmarkLR50/auth1/encode            	      22	   8658839 ns/op	 684.26 MB/s	 2097864 B/op	      13 allocs/op
+BenchmarkLR50/auth1/healthy           	      18	   9380168 ns/op	 631.64 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth1/damaged           	      20	   9333798 ns/op	 634.78 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth1/perstripe         	      16	  10633000 ns/op	 557.22 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438052 B/op	      14 allocs/op
+BenchmarkLR50/auth2/encode            	      10	  17707053 ns/op	 734.87 MB/s	 2098088 B/op	      14 allocs/op
+BenchmarkLR50/auth2/healthy           	       9	  19901054 ns/op	 653.86 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438055 B/op	      14 allocs/op
+BenchmarkLR50/auth2/damaged           	       8	  21080358 ns/op	 617.28 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438056 B/op	      14 allocs/op
+BenchmarkLR50/auth2/perstripe         	       9	  20147640 ns/op	 645.85 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438055 B/op	      14 allocs/op
+PASS
+
+### bench-1-selected.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR50/auth0/encode  	       4	  41779666 ns/op	 772.63 MB/s	 2097928 B/op	      13 allocs/op
+BenchmarkLR50/auth0/healthy 	       3	  61259794 ns/op	 526.94 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438069 B/op	      14 allocs/op
+BenchmarkLR50/auth0/damaged 	       4	  52248788 ns/op	 617.82 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth0/perstripe         	       3	  76678018 ns/op	 420.99 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438069 B/op	      14 allocs/op
+BenchmarkLR50/auth1/encode            	      24	   8451283 ns/op	 701.07 MB/s	 2097928 B/op	      13 allocs/op
+BenchmarkLR50/auth1/healthy           	      21	   9370012 ns/op	 632.33 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth1/damaged           	      19	  10163558 ns/op	 582.96 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth1/perstripe         	      20	   9414285 ns/op	 629.36 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth2/encode            	       9	  20041536 ns/op	 649.27 MB/s	 2097928 B/op	      13 allocs/op
+BenchmarkLR50/auth2/healthy           	       8	  20972680 ns/op	 620.45 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438056 B/op	      14 allocs/op
+BenchmarkLR50/auth2/damaged           	       9	  19272948 ns/op	 675.16 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438055 B/op	      14 allocs/op
+BenchmarkLR50/auth2/perstripe         	       8	  20016209 ns/op	 650.09 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438056 B/op	      14 allocs/op
+PASS
+
+### bench-1-stock.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR50/auth0/encode  	       2	 108339627 ns/op	 297.96 MB/s	 2098696 B/op	      17 allocs/op
+BenchmarkLR50/auth0/healthy 	       4	  47290432 ns/op	 682.60 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth0/damaged 	       4	  45930912 ns/op	 702.80 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth0/perstripe         	       4	  46372719 ns/op	 696.11 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth1/encode            	      14	  12181050 ns/op	 486.41 MB/s	 2097896 B/op	      14 allocs/op
+BenchmarkLR50/auth1/healthy           	      16	  10460450 ns/op	 566.41 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438052 B/op	      14 allocs/op
+BenchmarkLR50/auth1/damaged           	      16	  15468961 ns/op	 383.02 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438052 B/op	      14 allocs/op
+BenchmarkLR50/auth1/perstripe         	      19	   9538717 ns/op	 621.15 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth2/encode            	       6	  31794963 ns/op	 409.26 MB/s	 2098120 B/op	      15 allocs/op
+BenchmarkLR50/auth2/healthy           	       9	  20338372 ns/op	 639.80 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438055 B/op	      14 allocs/op
+BenchmarkLR50/auth2/damaged           	       9	  19556362 ns/op	 665.38 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438055 B/op	      14 allocs/op
+BenchmarkLR50/auth2/perstripe         	       9	  19713354 ns/op	 660.08 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438055 B/op	      14 allocs/op
+PASS
+
+### bench-1-xor.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR50/auth0/encode  	       2	 128102879 ns/op	 251.99 MB/s	 2098696 B/op	      17 allocs/op
+BenchmarkLR50/auth0/healthy 	       4	  43578670 ns/op	 740.74 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth0/damaged 	       4	  44461883 ns/op	 726.02 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth0/perstripe         	       4	  49130227 ns/op	 657.04 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth1/encode            	      15	  11977411 ns/op	 494.68 MB/s	 2097896 B/op	      14 allocs/op
+BenchmarkLR50/auth1/healthy           	      21	   8917180 ns/op	 664.44 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth1/damaged           	      18	   9425960 ns/op	 628.58 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth1/perstripe         	      20	   9477446 ns/op	 625.16 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth2/encode            	       4	  59311776 ns/op	 219.39 MB/s	 2098120 B/op	      15 allocs/op
+BenchmarkLR50/auth2/healthy           	      10	  18053085 ns/op	 720.79 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438054 B/op	      14 allocs/op
+BenchmarkLR50/auth2/damaged           	       9	  19144687 ns/op	 679.69 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438055 B/op	      14 allocs/op
+BenchmarkLR50/auth2/perstripe         	       9	  22388243 ns/op	 581.22 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438055 B/op	      14 allocs/op
+PASS
+
+### bench-2-bounded.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR50/auth0/encode  	       4	  95725596 ns/op	 337.22 MB/s	 2097928 B/op	      13 allocs/op
+BenchmarkLR50/auth0/healthy 	       4	  43162176 ns/op	 747.89 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 2098032 B/op	      14 allocs/op
+BenchmarkLR50/auth0/damaged 	       4	  48159701 ns/op	 670.28 MB/s	  39620411 pack-B/op	        38.00 pack-calls/op	 2098032 B/op	      14 allocs/op
+BenchmarkLR50/auth0/perstripe         	       3	  61607189 ns/op	 523.97 MB/s	  60366454 pack-B/op	        58.00 pack-calls/op	 2098037 B/op	      14 allocs/op
+BenchmarkLR50/auth1/encode            	      19	   8471492 ns/op	 699.40 MB/s	 2097928 B/op	      13 allocs/op
+BenchmarkLR50/auth1/healthy           	      24	   8244628 ns/op	 718.64 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 2098018 B/op	      14 allocs/op
+BenchmarkLR50/auth1/damaged           	      15	  11740433 ns/op	 504.66 MB/s	  10801280 pack-B/op	        11.00 pack-calls/op	 2098020 B/op	      14 allocs/op
+BenchmarkLR50/auth1/perstripe         	      15	  11638112 ns/op	 509.10 MB/s	  10801280 pack-B/op	        11.00 pack-calls/op	 2098020 B/op	      14 allocs/op
+BenchmarkLR50/auth2/encode            	      10	  24509218 ns/op	 530.92 MB/s	 2097928 B/op	      13 allocs/op
+BenchmarkLR50/auth2/healthy           	       9	  18596812 ns/op	 699.71 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 2098023 B/op	      14 allocs/op
+BenchmarkLR50/auth2/damaged           	       7	  25416192 ns/op	 511.97 MB/s	  20352449 pack-B/op	        20.00 pack-calls/op	 2098025 B/op	      14 allocs/op
+BenchmarkLR50/auth2/perstripe         	       7	  26535017 ns/op	 490.39 MB/s	  23927682 pack-B/op	        24.00 pack-calls/op	 2098025 B/op	      14 allocs/op
+PASS
+
+### bench-2-hash.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR50/auth0/encode  	       4	  47417102 ns/op	 680.78 MB/s	 2098664 B/op	      16 allocs/op
+BenchmarkLR50/auth0/healthy 	       3	  59089357 ns/op	 546.30 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438069 B/op	      14 allocs/op
+BenchmarkLR50/auth0/damaged 	       4	  49537043 ns/op	 651.64 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth0/perstripe         	       4	  45192884 ns/op	 714.28 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth1/encode            	      24	   8314143 ns/op	 712.63 MB/s	 2097864 B/op	      13 allocs/op
+BenchmarkLR50/auth1/healthy           	      20	   9599929 ns/op	 617.18 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth1/damaged           	      20	   9398763 ns/op	 630.39 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth1/perstripe         	      21	   9354904 ns/op	 633.35 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth2/encode            	      10	  17486758 ns/op	 744.13 MB/s	 2098088 B/op	      14 allocs/op
+BenchmarkLR50/auth2/healthy           	       9	  18922648 ns/op	 687.66 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438055 B/op	      14 allocs/op
+BenchmarkLR50/auth2/damaged           	       9	  21416374 ns/op	 607.59 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438055 B/op	      14 allocs/op
+BenchmarkLR50/auth2/perstripe         	       8	  21137127 ns/op	 615.62 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438056 B/op	      14 allocs/op
+PASS
+
+### bench-2-selected.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR50/auth0/encode  	       4	  45086852 ns/op	 715.96 MB/s	 2097928 B/op	      13 allocs/op
+BenchmarkLR50/auth0/healthy 	       3	 179800383 ns/op	 179.53 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438069 B/op	      14 allocs/op
+BenchmarkLR50/auth0/damaged 	       4	  48806286 ns/op	 661.40 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth0/perstripe         	       4	  49409678 ns/op	 653.32 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth1/encode            	      22	   8504034 ns/op	 696.72 MB/s	 2097928 B/op	      13 allocs/op
+BenchmarkLR50/auth1/healthy           	      21	   8958762 ns/op	 661.36 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth1/damaged           	      19	   9813176 ns/op	 603.77 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth1/perstripe         	      18	   9902248 ns/op	 598.34 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth2/encode            	       9	  17980043 ns/op	 723.71 MB/s	 2097928 B/op	      13 allocs/op
+BenchmarkLR50/auth2/healthy           	       9	  18440874 ns/op	 705.63 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438055 B/op	      14 allocs/op
+BenchmarkLR50/auth2/damaged           	       2	 106712694 ns/op	 121.94 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438080 B/op	      14 allocs/op
+BenchmarkLR50/auth2/perstripe         	       8	  20825857 ns/op	 624.82 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438056 B/op	      14 allocs/op
+PASS
+
+### bench-2-stock.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR50/auth0/encode  	       3	  70389623 ns/op	 458.60 MB/s	 2098698 B/op	      17 allocs/op
+BenchmarkLR50/auth0/healthy 	       4	  45787599 ns/op	 705.00 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth0/damaged 	       4	  45817609 ns/op	 704.54 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth0/perstripe         	       4	  47934655 ns/op	 673.42 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth1/encode            	      16	  12017116 ns/op	 493.04 MB/s	 2097896 B/op	      14 allocs/op
+BenchmarkLR50/auth1/healthy           	      14	  14509209 ns/op	 408.36 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438052 B/op	      14 allocs/op
+BenchmarkLR50/auth1/damaged           	      19	   9516194 ns/op	 622.62 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth1/perstripe         	      16	  10131854 ns/op	 584.78 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438052 B/op	      14 allocs/op
+BenchmarkLR50/auth2/encode            	       6	  27259890 ns/op	 477.35 MB/s	 2098120 B/op	      15 allocs/op
+BenchmarkLR50/auth2/healthy           	       9	  19864173 ns/op	 655.07 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438055 B/op	      14 allocs/op
+BenchmarkLR50/auth2/damaged           	       9	  19625729 ns/op	 663.03 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438055 B/op	      14 allocs/op
+BenchmarkLR50/auth2/perstripe         	       8	  20146873 ns/op	 645.88 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438056 B/op	      14 allocs/op
+PASS
+
+### bench-2-xor.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR50/auth0/encode  	       3	  65345154 ns/op	 494.00 MB/s	 2098698 B/op	      17 allocs/op
+BenchmarkLR50/auth0/healthy 	       3	  62195631 ns/op	 519.01 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438069 B/op	      14 allocs/op
+BenchmarkLR50/auth0/damaged 	       4	  50980707 ns/op	 633.19 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth0/perstripe         	       4	  46377282 ns/op	 696.04 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth1/encode            	      16	  11881434 ns/op	 498.67 MB/s	 2097896 B/op	      14 allocs/op
+BenchmarkLR50/auth1/healthy           	      22	   8684436 ns/op	 682.25 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438050 B/op	      14 allocs/op
+BenchmarkLR50/auth1/damaged           	      19	   9984749 ns/op	 593.40 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth1/perstripe         	      19	   9229511 ns/op	 641.95 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth2/encode            	       7	  25268049 ns/op	 514.98 MB/s	 2098121 B/op	      15 allocs/op
+BenchmarkLR50/auth2/healthy           	       9	  19390257 ns/op	 671.08 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438055 B/op	      14 allocs/op
+BenchmarkLR50/auth2/damaged           	       9	  21079422 ns/op	 617.30 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438055 B/op	      14 allocs/op
+BenchmarkLR50/auth2/perstripe         	       8	  20338742 ns/op	 639.78 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438056 B/op	      14 allocs/op
+PASS
+
+### bench-3-bounded.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR50/auth0/encode  	       4	  43369015 ns/op	 744.32 MB/s	 2097928 B/op	      13 allocs/op
+BenchmarkLR50/auth0/healthy 	       4	  41794500 ns/op	 772.36 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 2098032 B/op	      14 allocs/op
+BenchmarkLR50/auth0/damaged 	       4	  48362124 ns/op	 667.47 MB/s	  39620411 pack-B/op	        38.00 pack-calls/op	 2098032 B/op	      14 allocs/op
+BenchmarkLR50/auth0/perstripe         	       3	  63739635 ns/op	 506.44 MB/s	  60366454 pack-B/op	        58.00 pack-calls/op	 2098037 B/op	      14 allocs/op
+BenchmarkLR50/auth1/encode            	      22	   9047490 ns/op	 654.87 MB/s	 2097928 B/op	      13 allocs/op
+BenchmarkLR50/auth1/healthy           	      21	   8294849 ns/op	 714.29 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 2098019 B/op	      14 allocs/op
+BenchmarkLR50/auth1/damaged           	      15	  24309577 ns/op	 243.73 MB/s	  10801280 pack-B/op	        11.00 pack-calls/op	 2098020 B/op	      14 allocs/op
+BenchmarkLR50/auth1/perstripe         	      14	  11943982 ns/op	 496.06 MB/s	  10801280 pack-B/op	        11.00 pack-calls/op	 2098020 B/op	      14 allocs/op
+BenchmarkLR50/auth2/encode            	      10	  18235802 ns/op	 713.56 MB/s	 2097928 B/op	      13 allocs/op
+BenchmarkLR50/auth2/healthy           	       9	  17889553 ns/op	 727.38 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 2098023 B/op	      14 allocs/op
+BenchmarkLR50/auth2/damaged           	       7	  23869659 ns/op	 545.14 MB/s	  20352449 pack-B/op	        20.00 pack-calls/op	 2098025 B/op	      14 allocs/op
+BenchmarkLR50/auth2/perstripe         	       7	  26555733 ns/op	 490.00 MB/s	  23927682 pack-B/op	        24.00 pack-calls/op	 2098025 B/op	      14 allocs/op
+PASS
+
+### bench-3-hash.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR50/auth0/encode  	       4	  44459794 ns/op	 726.06 MB/s	 2098664 B/op	      16 allocs/op
+BenchmarkLR50/auth0/healthy 	       4	  50459964 ns/op	 639.72 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth0/damaged 	       4	  46877404 ns/op	 688.61 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth0/perstripe         	       4	  49083417 ns/op	 657.66 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth1/encode            	      21	   8543068 ns/op	 693.54 MB/s	 2097864 B/op	      13 allocs/op
+BenchmarkLR50/auth1/healthy           	      20	   9370915 ns/op	 632.27 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth1/damaged           	      20	   9360761 ns/op	 632.95 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438053 B/op	      14 allocs/op
+BenchmarkLR50/auth1/perstripe         	      20	   9653007 ns/op	 613.79 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth2/encode            	       9	  18270419 ns/op	 712.21 MB/s	 2098088 B/op	      14 allocs/op
+BenchmarkLR50/auth2/healthy           	       9	  19906064 ns/op	 653.69 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438055 B/op	      14 allocs/op
+BenchmarkLR50/auth2/damaged           	       8	  20435115 ns/op	 636.77 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438056 B/op	      14 allocs/op
+BenchmarkLR50/auth2/perstripe         	       8	  20771461 ns/op	 626.46 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438056 B/op	      14 allocs/op
+PASS
+
+### bench-3-selected.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR50/auth0/encode  	       4	  43301616 ns/op	 745.48 MB/s	 2097928 B/op	      13 allocs/op
+BenchmarkLR50/auth0/healthy 	       3	  56945574 ns/op	 566.86 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438069 B/op	      14 allocs/op
+BenchmarkLR50/auth0/damaged 	       4	  50980324 ns/op	 633.19 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth0/perstripe         	       4	  50550529 ns/op	 638.58 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth1/encode            	      20	   9420565 ns/op	 628.94 MB/s	 2097928 B/op	      13 allocs/op
+BenchmarkLR50/auth1/healthy           	      21	  12231024 ns/op	 484.42 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth1/damaged           	      19	   9960503 ns/op	 594.84 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth1/perstripe         	      16	  11465537 ns/op	 516.76 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438052 B/op	      14 allocs/op
+BenchmarkLR50/auth2/encode            	       9	  22318981 ns/op	 583.02 MB/s	 2097928 B/op	      13 allocs/op
+BenchmarkLR50/auth2/healthy           	       9	  25457244 ns/op	 511.15 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438055 B/op	      14 allocs/op
+BenchmarkLR50/auth2/damaged           	       8	  21250605 ns/op	 612.33 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438056 B/op	      14 allocs/op
+BenchmarkLR50/auth2/perstripe         	       8	  21855121 ns/op	 595.39 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438056 B/op	      14 allocs/op
+PASS
+
+### bench-3-stock.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR50/auth0/encode  	       3	  61710141 ns/op	 523.10 MB/s	 2098698 B/op	      17 allocs/op
+BenchmarkLR50/auth0/healthy 	       3	  55220346 ns/op	 584.57 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438069 B/op	      14 allocs/op
+BenchmarkLR50/auth0/damaged 	       4	  95587305 ns/op	 337.71 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth0/perstripe         	       4	  46075696 ns/op	 700.59 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth1/encode            	      16	  11359800 ns/op	 521.57 MB/s	 2097896 B/op	      14 allocs/op
+BenchmarkLR50/auth1/healthy           	      21	   8612791 ns/op	 687.92 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth1/damaged           	      20	   9480838 ns/op	 624.94 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth1/perstripe         	      20	   9323131 ns/op	 635.51 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth2/encode            	       7	  26052279 ns/op	 499.47 MB/s	 2098121 B/op	      15 allocs/op
+BenchmarkLR50/auth2/healthy           	       9	  19558797 ns/op	 665.30 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438055 B/op	      14 allocs/op
+BenchmarkLR50/auth2/damaged           	       8	  23003868 ns/op	 565.66 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438056 B/op	      14 allocs/op
+BenchmarkLR50/auth2/perstripe         	       8	  30389088 ns/op	 428.19 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438056 B/op	      14 allocs/op
+PASS
+
+### bench-3-xor.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR50/auth0/encode  	       3	  61852020 ns/op	 521.90 MB/s	 2098698 B/op	      17 allocs/op
+BenchmarkLR50/auth0/healthy 	       4	  48670968 ns/op	 663.24 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth0/damaged 	       4	  44454306 ns/op	 726.15 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth0/perstripe         	       4	  48377670 ns/op	 667.26 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth1/encode            	      15	  12217254 ns/op	 484.96 MB/s	 2097899 B/op	      14 allocs/op
+BenchmarkLR50/auth1/healthy           	      20	   8935864 ns/op	 663.05 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth1/damaged           	      19	   9492433 ns/op	 624.17 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth1/perstripe         	      18	   9418209 ns/op	 629.09 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth2/encode            	       7	  26134436 ns/op	 497.90 MB/s	 2098121 B/op	      15 allocs/op
+BenchmarkLR50/auth2/healthy           	      10	  18724221 ns/op	 694.95 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438054 B/op	      14 allocs/op
+BenchmarkLR50/auth2/damaged           	       9	  20316780 ns/op	 640.48 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438060 B/op	      14 allocs/op
+BenchmarkLR50/auth2/perstripe         	       8	  30396198 ns/op	 428.09 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438056 B/op	      14 allocs/op
+PASS
+
+### bench-4-bounded.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR50/auth0/encode  	       4	  42622904 ns/op	 757.35 MB/s	 2097928 B/op	      13 allocs/op
+BenchmarkLR50/auth0/healthy 	       4	  43767998 ns/op	 737.53 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 2098032 B/op	      14 allocs/op
+BenchmarkLR50/auth0/damaged 	       4	  51277942 ns/op	 629.52 MB/s	  39620411 pack-B/op	        38.00 pack-calls/op	 2098032 B/op	      14 allocs/op
+BenchmarkLR50/auth0/perstripe         	       3	  62837727 ns/op	 513.71 MB/s	  60366454 pack-B/op	        58.00 pack-calls/op	 2098037 B/op	      14 allocs/op
+BenchmarkLR50/auth1/encode            	      22	   8443616 ns/op	 701.71 MB/s	 2097928 B/op	      13 allocs/op
+BenchmarkLR50/auth1/healthy           	      21	   8347382 ns/op	 709.79 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 2098019 B/op	      14 allocs/op
+BenchmarkLR50/auth1/damaged           	      13	  12568736 ns/op	 471.40 MB/s	  10801280 pack-B/op	        11.00 pack-calls/op	 2098020 B/op	      14 allocs/op
+BenchmarkLR50/auth1/perstripe         	      15	  11718776 ns/op	 505.59 MB/s	  10801280 pack-B/op	        11.00 pack-calls/op	 2098020 B/op	      14 allocs/op
+BenchmarkLR50/auth2/encode            	      10	  18462199 ns/op	 704.81 MB/s	 2097928 B/op	      13 allocs/op
+BenchmarkLR50/auth2/healthy           	       9	  17944635 ns/op	 725.14 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 2098023 B/op	      14 allocs/op
+BenchmarkLR50/auth2/damaged           	       7	  23324204 ns/op	 557.89 MB/s	  20352449 pack-B/op	        20.00 pack-calls/op	 2098025 B/op	      14 allocs/op
+BenchmarkLR50/auth2/perstripe         	       7	  49729148 ns/op	 261.67 MB/s	  23927682 pack-B/op	        24.00 pack-calls/op	 2098025 B/op	      14 allocs/op
+PASS
+
+### bench-4-hash.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR50/auth0/encode  	       4	  44621383 ns/op	 723.43 MB/s	 2098664 B/op	      16 allocs/op
+BenchmarkLR50/auth0/healthy 	       4	  44525044 ns/op	 724.99 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth0/damaged 	       3	 118253591 ns/op	 272.98 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438069 B/op	      14 allocs/op
+BenchmarkLR50/auth0/perstripe         	       4	  48587855 ns/op	 664.37 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth1/encode            	      21	   8675021 ns/op	 682.99 MB/s	 2097864 B/op	      13 allocs/op
+BenchmarkLR50/auth1/healthy           	      21	   9201274 ns/op	 643.92 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth1/damaged           	      20	  11676209 ns/op	 507.44 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth1/perstripe         	      20	   9668230 ns/op	 612.82 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth2/encode            	      10	  17255620 ns/op	 754.10 MB/s	 2098088 B/op	      14 allocs/op
+BenchmarkLR50/auth2/healthy           	       9	  18453609 ns/op	 705.14 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438055 B/op	      14 allocs/op
+BenchmarkLR50/auth2/damaged           	       9	  18953252 ns/op	 686.55 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438055 B/op	      14 allocs/op
+BenchmarkLR50/auth2/perstripe         	       9	  21397734 ns/op	 608.12 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438055 B/op	      14 allocs/op
+PASS
+
+### bench-4-selected.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR50/auth0/encode  	       4	  44433914 ns/op	 726.48 MB/s	 2097928 B/op	      13 allocs/op
+BenchmarkLR50/auth0/healthy 	       3	  55119957 ns/op	 585.64 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438069 B/op	      14 allocs/op
+BenchmarkLR50/auth0/damaged 	       4	  49637889 ns/op	 650.32 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth0/perstripe         	       4	  46545194 ns/op	 693.53 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth1/encode            	      22	   7924558 ns/op	 747.67 MB/s	 2097928 B/op	      13 allocs/op
+BenchmarkLR50/auth1/healthy           	      22	   8484280 ns/op	 698.34 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438050 B/op	      14 allocs/op
+BenchmarkLR50/auth1/damaged           	      20	   9178433 ns/op	 645.53 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth1/perstripe         	      20	  12467888 ns/op	 475.22 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth2/encode            	      10	  17743118 ns/op	 733.38 MB/s	 2097928 B/op	      13 allocs/op
+BenchmarkLR50/auth2/healthy           	      10	  18183224 ns/op	 715.63 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438054 B/op	      14 allocs/op
+BenchmarkLR50/auth2/damaged           	       9	  18918790 ns/op	 687.80 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438055 B/op	      14 allocs/op
+BenchmarkLR50/auth2/perstripe         	       9	  20083512 ns/op	 647.92 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438055 B/op	      14 allocs/op
+PASS
+
+### bench-4-stock.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR50/auth0/encode  	       3	  61628462 ns/op	 523.79 MB/s	 2098698 B/op	      17 allocs/op
+BenchmarkLR50/auth0/healthy 	       4	  47139769 ns/op	 684.78 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth0/damaged 	       4	  72758143 ns/op	 443.67 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth0/perstripe         	       4	  46963256 ns/op	 687.35 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth1/encode            	      16	  11761822 ns/op	 503.74 MB/s	 2097896 B/op	      14 allocs/op
+BenchmarkLR50/auth1/healthy           	      22	   9281830 ns/op	 638.34 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438050 B/op	      14 allocs/op
+BenchmarkLR50/auth1/damaged           	      20	   9455082 ns/op	 626.64 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth1/perstripe         	      20	   9358275 ns/op	 633.12 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth2/encode            	       7	  25692737 ns/op	 506.46 MB/s	 2098121 B/op	      15 allocs/op
+BenchmarkLR50/auth2/healthy           	       9	  20389700 ns/op	 638.19 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438055 B/op	      14 allocs/op
+BenchmarkLR50/auth2/damaged           	       9	  20585764 ns/op	 632.11 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438055 B/op	      14 allocs/op
+BenchmarkLR50/auth2/perstripe         	       8	  27656726 ns/op	 470.50 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438056 B/op	      14 allocs/op
+PASS
+
+### bench-4-xor.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR50/auth0/encode  	       3	  63622690 ns/op	 507.37 MB/s	 2098698 B/op	      17 allocs/op
+BenchmarkLR50/auth0/healthy 	       4	  45538658 ns/op	 708.86 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth0/damaged 	       4	  44242303 ns/op	 729.63 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth0/perstripe         	       4	  48308632 ns/op	 668.21 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth1/encode            	      15	  11830636 ns/op	 500.81 MB/s	 2097896 B/op	      14 allocs/op
+BenchmarkLR50/auth1/healthy           	      21	  16328055 ns/op	 362.87 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth1/damaged           	       8	  23262729 ns/op	 254.70 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438056 B/op	      14 allocs/op
+BenchmarkLR50/auth1/perstripe         	      20	   9103609 ns/op	 650.83 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth2/encode            	       7	  25231876 ns/op	 515.71 MB/s	 2098121 B/op	      15 allocs/op
+BenchmarkLR50/auth2/healthy           	      10	  17930540 ns/op	 725.71 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438054 B/op	      14 allocs/op
+BenchmarkLR50/auth2/damaged           	       9	  19078379 ns/op	 682.05 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438055 B/op	      14 allocs/op
+BenchmarkLR50/auth2/perstripe         	       9	  19883354 ns/op	 654.44 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438055 B/op	      14 allocs/op
+PASS
+
+### bench-5-bounded.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR50/auth0/encode  	       4	  44203003 ns/op	 730.28 MB/s	 2097928 B/op	      13 allocs/op
+BenchmarkLR50/auth0/healthy 	       4	  42564584 ns/op	 758.39 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 2098032 B/op	      14 allocs/op
+BenchmarkLR50/auth0/damaged 	       4	  50720701 ns/op	 636.43 MB/s	  39620411 pack-B/op	        38.00 pack-calls/op	 2098032 B/op	      14 allocs/op
+BenchmarkLR50/auth0/perstripe         	       3	  65443427 ns/op	 493.26 MB/s	  60366454 pack-B/op	        58.00 pack-calls/op	 2098037 B/op	      14 allocs/op
+BenchmarkLR50/auth1/encode            	      22	   8417451 ns/op	 703.89 MB/s	 2097928 B/op	      13 allocs/op
+BenchmarkLR50/auth1/healthy           	      24	   8340686 ns/op	 710.36 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 2098018 B/op	      14 allocs/op
+BenchmarkLR50/auth1/damaged           	      15	  13256289 ns/op	 446.95 MB/s	  10801280 pack-B/op	        11.00 pack-calls/op	 2098020 B/op	      14 allocs/op
+BenchmarkLR50/auth1/perstripe         	      15	  13239456 ns/op	 447.52 MB/s	  10801280 pack-B/op	        11.00 pack-calls/op	 2098020 B/op	      14 allocs/op
+BenchmarkLR50/auth2/encode            	      10	  17917504 ns/op	 726.24 MB/s	 2097928 B/op	      13 allocs/op
+BenchmarkLR50/auth2/healthy           	      10	  17325021 ns/op	 751.08 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 2098022 B/op	      14 allocs/op
+BenchmarkLR50/auth2/damaged           	       7	  23354097 ns/op	 557.18 MB/s	  20352449 pack-B/op	        20.00 pack-calls/op	 2098025 B/op	      14 allocs/op
+BenchmarkLR50/auth2/perstripe         	       7	  31382957 ns/op	 414.63 MB/s	  23927682 pack-B/op	        24.00 pack-calls/op	 2098025 B/op	      14 allocs/op
+PASS
+
+### bench-5-hash.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR50/auth0/encode  	       4	  44334174 ns/op	 728.12 MB/s	 2098664 B/op	      16 allocs/op
+BenchmarkLR50/auth0/healthy 	       4	  44264494 ns/op	 729.26 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth0/damaged 	       4	  45126386 ns/op	 715.33 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth0/perstripe         	       4	  46029456 ns/op	 701.30 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth1/encode            	      24	   8210702 ns/op	 721.61 MB/s	 2097864 B/op	      13 allocs/op
+BenchmarkLR50/auth1/healthy           	      21	   9015956 ns/op	 657.16 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438053 B/op	      14 allocs/op
+BenchmarkLR50/auth1/damaged           	      20	  11818950 ns/op	 501.31 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438053 B/op	      14 allocs/op
+BenchmarkLR50/auth1/perstripe         	      20	   9436474 ns/op	 627.88 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth2/encode            	      10	  18072135 ns/op	 720.03 MB/s	 2098088 B/op	      14 allocs/op
+BenchmarkLR50/auth2/healthy           	       9	  22686205 ns/op	 573.58 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438055 B/op	      14 allocs/op
+BenchmarkLR50/auth2/damaged           	       8	  20294515 ns/op	 641.18 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438056 B/op	      14 allocs/op
+BenchmarkLR50/auth2/perstripe         	       8	  20986096 ns/op	 620.05 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438056 B/op	      14 allocs/op
+PASS
+
+### bench-5-selected.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR50/auth0/encode  	       4	  43807322 ns/op	 736.87 MB/s	 2097928 B/op	      13 allocs/op
+BenchmarkLR50/auth0/healthy 	       4	  43003875 ns/op	 750.64 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth0/damaged 	       3	  70455951 ns/op	 458.16 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438069 B/op	      14 allocs/op
+BenchmarkLR50/auth0/perstripe         	       4	  51535965 ns/op	 626.37 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth1/encode            	      22	   9359380 ns/op	 633.05 MB/s	 2097928 B/op	      13 allocs/op
+BenchmarkLR50/auth1/healthy           	      21	   9372497 ns/op	 632.16 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth1/damaged           	      19	   9762327 ns/op	 606.92 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth1/perstripe         	      20	   9159264 ns/op	 646.88 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth2/encode            	      10	  17601819 ns/op	 739.27 MB/s	 2097928 B/op	      13 allocs/op
+BenchmarkLR50/auth2/healthy           	      10	  18137827 ns/op	 717.42 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438054 B/op	      14 allocs/op
+BenchmarkLR50/auth2/damaged           	       9	  19846769 ns/op	 655.64 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438055 B/op	      14 allocs/op
+BenchmarkLR50/auth2/perstripe         	       8	  31261721 ns/op	 416.24 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438056 B/op	      14 allocs/op
+PASS
+
+### bench-5-stock.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR50/auth0/encode  	       3	  60984220 ns/op	 529.32 MB/s	 2098698 B/op	      17 allocs/op
+BenchmarkLR50/auth0/healthy 	       4	  48077265 ns/op	 671.43 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth0/damaged 	       4	  45705257 ns/op	 706.27 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth0/perstripe         	       4	  47772418 ns/op	 675.71 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth1/encode            	      15	  12209897 ns/op	 485.26 MB/s	 2097896 B/op	      14 allocs/op
+BenchmarkLR50/auth1/healthy           	      21	  11144117 ns/op	 531.66 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth1/damaged           	      15	  17018418 ns/op	 348.15 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438052 B/op	      14 allocs/op
+BenchmarkLR50/auth1/perstripe         	      20	   9939015 ns/op	 596.13 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth2/encode            	       6	  27530265 ns/op	 472.66 MB/s	 2098120 B/op	      15 allocs/op
+BenchmarkLR50/auth2/healthy           	       9	  24165835 ns/op	 538.46 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438055 B/op	      14 allocs/op
+BenchmarkLR50/auth2/damaged           	       8	  20218002 ns/op	 643.61 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438056 B/op	      14 allocs/op
+BenchmarkLR50/auth2/perstripe         	       9	  24024577 ns/op	 541.63 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438055 B/op	      14 allocs/op
+PASS
+
+### bench-5-xor.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR50/auth0/encode  	       3	  62336412 ns/op	 517.84 MB/s	 2098698 B/op	      17 allocs/op
+BenchmarkLR50/auth0/healthy 	       4	  48496603 ns/op	 665.62 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth0/damaged 	       4	  43188942 ns/op	 747.42 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth0/perstripe         	       4	  55182793 ns/op	 584.97 MB/s	  32280379 pack-B/op	        31.00 pack-calls/op	 9438064 B/op	      14 allocs/op
+BenchmarkLR50/auth1/encode            	      14	  12661558 ns/op	 467.95 MB/s	 2097896 B/op	      14 allocs/op
+BenchmarkLR50/auth1/healthy           	      20	   9020712 ns/op	 656.81 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth1/damaged           	      19	   9851873 ns/op	 601.40 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth1/perstripe         	      19	   9878152 ns/op	 599.80 MB/s	   5924928 pack-B/op	         6.000 pack-calls/op	 9438051 B/op	      14 allocs/op
+BenchmarkLR50/auth2/encode            	       7	  32721629 ns/op	 397.67 MB/s	 2098121 B/op	      15 allocs/op
+BenchmarkLR50/auth2/healthy           	       9	  19550115 ns/op	 665.59 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438055 B/op	      14 allocs/op
+BenchmarkLR50/auth2/damaged           	       8	  21266012 ns/op	 611.89 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438056 B/op	      14 allocs/op
+BenchmarkLR50/auth2/perstripe         	       8	  21666310 ns/op	 600.58 MB/s	  13012417 pack-B/op	        13.00 pack-calls/op	 9438056 B/op	      14 allocs/op
+PASS
+
+### bench-order.txt
+1 1 stock
+2 1 selected
+3 1 hash
+4 1 xor
+5 1 bounded
+6 2 bounded
+7 2 xor
+8 2 hash
+9 2 selected
+10 2 stock
+11 3 stock
+12 3 selected
+13 3 hash
+14 3 xor
+15 3 bounded
+16 4 bounded
+17 4 xor
+18 4 hash
+19 4 selected
+20 4 stock
+21 5 stock
+22 5 selected
+23 5 hash
+24 5 xor
+25 5 bounded

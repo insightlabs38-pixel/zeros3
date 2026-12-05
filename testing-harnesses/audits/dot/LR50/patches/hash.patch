@@ -1,0 +1,42 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -3774,7 +3774,12 @@
+ // member and one XOR block. The trailer binds the complete pack and sidecar.
+ func encodePackParity(src io.Reader, size int64, bodySHA string, dst io.Writer) (packParityReport, error) {
+ 	var report packParityReport
+-	sideHash, fullHash, bodyHash := sha256.New(), sha256.New(), sha256.New()
++	sideHash, fullHash := sha256.New(), sha256.New()
++	bodyEnd := max(0, size-packFooterSize)
++	var bodyDigest [sha256.Size]byte
++	if bodyEnd == 0 {
++		bodyDigest = sha256.Sum256(nil)
++	}
+ 	out := io.MultiWriter(dst, sideHash)
+ 	header := binary.LittleEndian.AppendUint64([]byte(packParityMagic), uint64(size))
+ 	if _, err := out.Write(header); err != nil {
+@@ -3795,8 +3800,14 @@
+ 			sum := sha256.Sum256(block)
+ 			checksums = append(checksums, sum[:]...)
+ 			subtle.XORBytes(blockParity, blockParity, block)
+-			fullHash.Write(block)
+-			bodyHash.Write(block[:min(int64(len(block)), max(0, size-packFooterSize-off-pos))])
++			if at := bodyEnd - off - pos; at > 0 && at <= int64(len(block)) {
++				fullHash.Write(block[:at])
++				// Sum snapshots the state; hashing the footer continues from it.
++				fullHash.Sum(bodyDigest[:0])
++				fullHash.Write(block[at:])
++			} else {
++				fullHash.Write(block)
++			}
+ 		}
+ 		if _, err := out.Write(checksums); err != nil {
+ 			return report, err
+@@ -3806,7 +3817,7 @@
+ 		}
+ 		off += span
+ 	}
+-	if hex.EncodeToString(bodyHash.Sum(nil)) != bodySHA {
++	if hex.EncodeToString(bodyDigest[:]) != bodySHA {
+ 		return report, errors.New("pack changed while encoding parity")
+ 	}
+ 	digest := fullHash.Sum(nil)

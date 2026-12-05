@@ -1,0 +1,61 @@
+=== RUN   TestLR50ExactWire
+    parity_test.go:106: wire 0 80 d7fad4af90f28aa72d6b30131e53ae658798d167f7e1aa7754d5ce5d3e815181
+    parity_test.go:106: wire 1 113 2e694999ab19c949238b34314e31cb9200af5f0ce925d596c7cdd4a851b6d151
+    parity_test.go:106: wire 63 175 9746de9ce411770e6fdf30591826bc8b9cda90c990541160183a4defcb74eeaa
+    parity_test.go:106: wire 64 176 e298c9965c81818b02fab7af4264f3c84db361e4b95c33f4bd07d9de472cbeb7
+    parity_test.go:106: wire 65 177 539943f7e69e734c53a86e7bcb771210222f4f2135f77c3943036e0a99f5a20f
+    parity_test.go:106: wire 127 239 d5c31e069888afa6bdb0f69febafe62c0a11abc7b5a3faef79b5ed2e403a8415
+    parity_test.go:106: wire 128 240 1d1526761230464e89341b64aabbbf2848dfbefcbef6c12e05a7a61181fffcfb
+    parity_test.go:106: wire 129 241 bddf985182df44480bf7d0d359bf95f6cb1c5c42abbd69de4fa7d3d254c3f938
+    parity_test.go:106: wire 1048575 1048687 93b4572bbc13d0561d2d9fc8c7cbbd47af7daf5921eb03d70a6a9f26a6b138c3
+    parity_test.go:106: wire 1048576 1048688 63e2f44fd8ca7062c6d0bb1bd868d2aad6a00988dbc3e01732f0a92821d20bda
+    parity_test.go:106: wire 1048577 1048720 60c4673615fbb02d5c6078c98dbcbad147abb6daf48c3befdaa2b2dcf19086e0
+    parity_test.go:106: wire 1048639 1048720 66c69ec1ed864c077469898076492fe0bdeaf318601246ccf2622033f81fc63f
+    parity_test.go:106: wire 1048640 1048720 0565e5488ea788947eb450bf1a0a80edcae3feebec6bcb9f577ecce14488e374
+    parity_test.go:106: wire 1048641 1048720 30ef0dccf0415fb402427deed05e829dc59347ea27f9e232f155a5f56ed205c0
+    parity_test.go:106: wire 8388607 1048912 8022683f5adb9003da79656e1770a023d38fa94c9e52efcd99bb6ad769dac5a5
+    parity_test.go:106: wire 8388608 1048912 5dc7e907f53829563bdc2e7cf1d2ca5576807ee230d3a48305838d4252df4f4b
+    parity_test.go:106: wire 8388609 1048945 83672478b33ba113e30276ff950007c2729e6076fe765d958846897893f353ef
+    parity_test.go:106: wire 8388671 1049007 55c78fa777b7caaf1a7c5863a28c093f2a2320cc9964fa46094fc810fbe0f9aa
+    parity_test.go:106: wire 8388672 1049008 b9a437ce255daca5592d8a772d559b4c4ee32dbe1ad88e5071c8f35919e02b47
+    parity_test.go:106: wire 8388673 1049009 ff9fd9f92fa4ebb4fb48a17a31992d8b3f83e35f1bdffa11e1361230e5e8cff2
+    parity_test.go:106: wire 32280379 4195376 a88b70cc21166dbd0a1b48def60a67f75c9f4c0dd4660d10f7e097481a669bd1
+--- PASS: TestLR50ExactWire (0.96s)
+=== RUN   TestLR50Recover
+=== RUN   TestLR50Recover/healthy
+    parity_test.go:174: restore healthy 31 32280379 32280379 0 <nil>
+=== RUN   TestLR50Recover/first
+    parity_test.go:174: restore first 31 32280379 32280379 1 <nil>
+=== RUN   TestLR50Recover/middle
+    parity_test.go:174: restore middle 31 32280379 32280379 1 <nil>
+=== RUN   TestLR50Recover/last
+    parity_test.go:174: restore last 31 32280379 32280379 1 <nil>
+=== RUN   TestLR50Recover/three-stripes
+    parity_test.go:174: restore three-stripes 31 32280379 32280379 3 <nil>
+=== RUN   TestLR50Recover/footer-tail
+    parity_test.go:174: restore footer-tail 31 32280332 32280379 1 <nil>
+=== RUN   TestLR50Recover/same-stripe-double
+    parity_test.go:174: restore same-stripe-double 3 3145728 0 0 pack parity stripe at 0 has multiple damaged blocks
+=== RUN   TestLR50Recover/two-member-tail
+    parity_test.go:174: restore two-member-tail 31 31231784 25165824 0 pack parity stripe at 25165824 has multiple damaged blocks
+=== RUN   TestLR50Recover/side-parity
+    parity_test.go:174: restore side-parity 31 32280379 32280379 0 pack or parity digest mismatch
+=== RUN   TestLR50Recover/side-seal
+    parity_test.go:174: restore side-seal 31 32280379 32280379 0 pack or parity digest mismatch
+=== RUN   TestLR50Recover/bad-first-and-side
+    parity_test.go:174: restore bad-first-and-side 8 8388608 0 0 pack parity reconstruction differs at 0
+--- PASS: TestLR50Recover (4.71s)
+    --- PASS: TestLR50Recover/healthy (1.86s)
+    --- PASS: TestLR50Recover/first (0.50s)
+    --- PASS: TestLR50Recover/middle (0.26s)
+    --- PASS: TestLR50Recover/last (0.65s)
+    --- PASS: TestLR50Recover/three-stripes (0.29s)
+    --- PASS: TestLR50Recover/footer-tail (0.32s)
+    --- PASS: TestLR50Recover/same-stripe-double (0.01s)
+    --- PASS: TestLR50Recover/two-member-tail (0.24s)
+    --- PASS: TestLR50Recover/side-parity (0.24s)
+    --- PASS: TestLR50Recover/side-seal (0.26s)
+    --- PASS: TestLR50Recover/bad-first-and-side (0.03s)
+=== RUN   TestLR50Install
+--- PASS: TestLR50Install (0.15s)
+PASS

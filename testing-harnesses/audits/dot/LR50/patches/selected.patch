@@ -1,0 +1,80 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -3774,19 +3774,24 @@
+ // member and one XOR block. The trailer binds the complete pack and sidecar.
+ func encodePackParity(src io.Reader, size int64, bodySHA string, dst io.Writer) (packParityReport, error) {
+ 	var report packParityReport
+-	sideHash, fullHash, bodyHash := sha256.New(), sha256.New(), sha256.New()
++	sideHash, fullHash := sha256.New(), sha256.New()
++	bodyEnd := max(0, size-packFooterSize)
++	var bodyDigest [sha256.Size]byte
++	if bodyEnd == 0 {
++		bodyDigest = sha256.Sum256(nil)
++	}
+ 	out := io.MultiWriter(dst, sideHash)
+ 	header := binary.LittleEndian.AppendUint64([]byte(packParityMagic), uint64(size))
+ 	if _, err := out.Write(header); err != nil {
+ 		return report, err
+ 	}
+ 	original, parity := make([]byte, packParityBlock), make([]byte, packParityBlock)
++	var checksumBuf [packParityMembers * sha256.Size]byte
+ 	for off := int64(0); off < size; {
+ 		span := min(size-off, packParityStripe)
+ 		members := (span + packParityBlock - 1) / packParityBlock
+-		checksums := make([]byte, 0, members*sha256.Size)
++		checksums := checksumBuf[: 0 : members*sha256.Size]
+ 		blockParity := parity[:min(span, packParityBlock)]
+-		clear(blockParity)
+ 		for pos := int64(0); pos < span; pos += packParityBlock {
+ 			block := original[:min(span-pos, packParityBlock)]
+ 			if _, err := io.ReadFull(src, block); err != nil {
+@@ -3794,9 +3799,19 @@
+ 			}
+ 			sum := sha256.Sum256(block)
+ 			checksums = append(checksums, sum[:]...)
+-			subtle.XORBytes(blockParity, blockParity, block)
+-			fullHash.Write(block)
+-			bodyHash.Write(block[:min(int64(len(block)), max(0, size-packFooterSize-off-pos))])
++			if pos == 0 {
++				copy(blockParity, block)
++			} else {
++				subtle.XORBytes(blockParity, blockParity, block)
++			}
++			if at := bodyEnd - off - pos; at > 0 && at <= int64(len(block)) {
++				fullHash.Write(block[:at])
++				// Sum snapshots the state; hashing the footer continues from it.
++				fullHash.Sum(bodyDigest[:0])
++				fullHash.Write(block[at:])
++			} else {
++				fullHash.Write(block)
++			}
+ 		}
+ 		if _, err := out.Write(checksums); err != nil {
+ 			return report, err
+@@ -3806,7 +3821,7 @@
+ 		}
+ 		off += span
+ 	}
+-	if hex.EncodeToString(bodyHash.Sum(nil)) != bodySHA {
++	if hex.EncodeToString(bodyDigest[:]) != bodySHA {
+ 		return report, errors.New("pack changed while encoding parity")
+ 	}
+ 	digest := fullHash.Sum(nil)
+@@ -3860,9 +3875,16 @@
+ 				missing = pos
+ 				continue
+ 			}
+-			subtle.XORBytes(blockParity, blockParity, block)
+ 		}
+ 		if missing >= 0 {
++			// The seal still covers every parity byte. Only a damaged stripe
++			// needs its verified siblings XORed into that parity.
++			for pos := int64(0); pos < span; pos += packParityBlock {
++				if pos != missing {
++					block := stripe[pos:min(pos+packParityBlock, span)]
++					subtle.XORBytes(blockParity, blockParity, block)
++				}
++			}
+ 			block := stripe[missing:min(missing+packParityBlock, span)]
+ 			copy(block, blockParity)
+ 			idx := (missing / packParityBlock) * sha256.Size

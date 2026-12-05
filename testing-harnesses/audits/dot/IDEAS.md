@@ -559,3 +559,6 @@ do not assume fast-path history bounds establish HC equivalence.
 The exhaustive byte-price screen did not save any archive bytes on the actual
 producer matrix, including mixed compatible blocks. Seek distinct real histories
 before changing profile selection, and preserve the no-allocation append in isolation.
+
+- LR50 → MA84: healthy installation currently creates, fsyncs and verifies an entire disposable pack before deciding there is nothing to replace. Test a stage opened only on first reconstructed stripe, retain whole-pack and sidecar authentication, and price rereading any already verified prefix.
+- LR50: parity overhead includes a per-full-MiB tail parity for a partial stripe. Do not change v1 geometry without a separate failure-domain and per-pack distribution study; LESS and wide-LRC results do not predict local pack behavior.

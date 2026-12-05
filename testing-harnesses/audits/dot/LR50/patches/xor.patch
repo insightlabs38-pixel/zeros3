@@ -1,0 +1,20 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -3860,9 +3860,16 @@
+ 				missing = pos
+ 				continue
+ 			}
+-			subtle.XORBytes(blockParity, blockParity, block)
+ 		}
+ 		if missing >= 0 {
++			// The seal still covers every parity byte. Only a damaged stripe
++			// needs its verified siblings XORed into that parity.
++			for pos := int64(0); pos < span; pos += packParityBlock {
++				if pos != missing {
++					block := stripe[pos:min(pos+packParityBlock, span)]
++					subtle.XORBytes(blockParity, blockParity, block)
++				}
++			}
+ 			block := stripe[missing:min(missing+packParityBlock, span)]
+ 			copy(block, blockParity)
+ 			idx := (missing / packParityBlock) * sha256.Size

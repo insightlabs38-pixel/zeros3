@@ -1,0 +1,12 @@
+=== RUN   TestLR50MakeFixtures
+=== RUN   TestLR50MakeFixtures/go1.25.0.tar.gz
+    parity_test.go:64: archive=go1.25.0.tar.gz archive_bytes=32233067 records=492 pack=32280379 parity=4195376 pack_id=6d95540aeea9488c1a56a320b6ddeaf965526c157ac35d1ea1fa7805158f6bb4 full=750137deffbf092ec7be1a1960abf10b48fdc06bc074f691da782f713d3b92b4
+=== RUN   TestLR50MakeFixtures/libarchive-3.8.1.tar.gz
+    parity_test.go:64: archive=libarchive-3.8.1.tar.gz archive_bytes=5916112 records=91 pack=5924928 parity=1048848 pack_id=829f703caf931b94b2a3f4626cecfb543e059bcff31561f5e240e7d9132baff4 full=bcf97e2d828ce37484647a6cbd407f64a822795b17071cd3096301507ddda15c
+=== RUN   TestLR50MakeFixtures/sqlite-3.50.4.tar.gz
+    parity_test.go:64: archive=sqlite-3.50.4.tar.gz archive_bytes=12993233 records=199 pack=13012417 parity=2097648 pack_id=b13895e7bbe64a090c8fc59f3d7a16775164dff83957158a1b91c3d71624222b full=7e4650e40682bb777d0194de893967de89b78cb06a9a3e4625a79c28d4cccffb
+--- PASS: TestLR50MakeFixtures (0.38s)
+    --- PASS: TestLR50MakeFixtures/go1.25.0.tar.gz (0.23s)
+    --- PASS: TestLR50MakeFixtures/libarchive-3.8.1.tar.gz (0.05s)
+    --- PASS: TestLR50MakeFixtures/sqlite-3.50.4.tar.gz (0.10s)
+PASS
