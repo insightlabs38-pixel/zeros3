@@ -3,7 +3,7 @@
 - Batch: F20 Long-Lived Analytical Reuse and Semantic Cache Economics
 - State: **active** (claimed 2026-12-05T07:52Z)
 - Run token: 1c8d3b291a10ec1c11d029c5e9de54b4
-- Lease-until: 2026-12-05T10:08:35Z
+- Lease-until: 2026-12-05T10:17:10Z
 - Audit branch tip at claim: 4e8644d (F19 close: NEGATIVE_WITH_EVIDENCE; terminal close verified on remote)
 - Primary source pin: a87a40f (DF39 close, DF39_PARTIAL); engine zeros3.go sha256 4c796ba7, go.mod 9ecf9246
 - Development state at claim: research/next 2caeb6b (DF40 active, token cb42186f..., not a stable baseline)
@@ -13,8 +13,8 @@
 - Host: 4 vCPU, 15 GiB RAM, about 30 GB free disk
 
 ## Next step
-Finish batch C (semantic identity with research patch 3, reproducible-flag builds), then freeze HOLDOUT.md,
-fetch the holdout and run its lanes; X1 retrospective over 16 releases and poison variants queued (chain2).
+Holdout lanes running one at a time (code/batch_h.sh, then verification); then the X1 retrospective over the
+DF24-DF39 releases and the poisoned-entry variants (code/chain3.sh). Lifetime and capacity analysis drafted.
 
 ## Progress
 - 2026-12-05T07:52Z: claim.
@@ -31,7 +31,9 @@ fetch the holdout and run its lanes; X1 retrospective over 16 releases and poiso
 - 09:19Z: reproducible flags (-trimpath -buildvcs=false) give one identical executable for the other-path
   and doc-only builds; the CLI-string commit still changes it. Semantic identity with patch 3: 260.6 CPU-s vs
   348.2 executable-bound and 188.9 no-upgrade, 152 canary checks, 0 failures, identical plans every epoch.
-- 09:27Z: HOLDOUT.md frozen (H1-H9) before any holdout content fetch. Mutant m1 under patch 3: canary fails on
+- 09:23Z: HOLDOUT.md frozen (H1-H9) before any holdout content fetch. Mutant m1 under patch 3: canary fails on
   upgrade (15) and on rollback (18), each followed by a purge; plans still identical to cache-off. A digest guard
   (regenerate and compare the committed constant) flags m1 at build time and passes the doc and CLI commits.
   Registry metadata probe for the F21 gate: keep-last-2 prune removes the natural base of 132 of 3,673 releases.
+- 09:33Z: batch C verified exact; holdout fetched (sha512-checked) and its lanes started. Lifetime receipts:
+  no entry of the executable-bound lanes is reused after any identity change; semantic identity reuses 1,502.

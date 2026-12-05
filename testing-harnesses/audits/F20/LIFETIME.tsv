@@ -1,0 +1,31 @@
+event	artifact	outcome_now	needed	measured_cost	evidence
+same-directory rebuild, same commit	A01 plan cache	kept (identical executable: Go builds are reproducible in one directory)	yes	0	raw/builds-v2.tsv, builds-v3.tsv (e0r = e0)
+build in another path, same commit	A01	all entries unreachable (VCS stamp and paths enter the executable)	no	+11.5 CPU-s at epoch 6 (+43%) on dev	raw/lanes/epochs.tsv cur vs static, epoch 6
+build in another path, reproducible flags (-trimpath -buildvcs=false)	A01	kept (identical executable)	yes	0 (cur-repro epoch 6 within noise of static3)	raw/builds-v3.tsv r0 = r0p; raw/lanes/epochs.tsv cur-repro
+doc-only commit	A01	all entries unreachable	no	+28.6 CPU-s at epoch 9 (8.9x static)	epochs.tsv cur epoch 9
+doc-only commit, reproducible flags	A01	kept (identical executable)	yes	0	builds-v3.tsv r1 = r0; epochs.tsv cur-repro epoch 9
+CLI-string commit (code outside the producers)	A01	all entries unreachable, also with reproducible flags	no	+44.0 CPU-s at epoch 12 (14x static); cur-repro +46.8	epochs.tsv cur, cur-repro epoch 12
+doc or CLI commit	A01 semantic identity (research)	kept: producer digest unchanged; first 8 hits per kind recomputed by the canary	yes	+0.2 / +0.4 CPU-s at epochs 9 / 12	epochs.tsv sem3; raw/guard/digest-guard.tsv
+real producer change, digest regenerated (e3)	A01 any identity	all entries unreachable	yes (union digest; whether every kind needed it is not separable, see pcident)	+54 CPU-s at epoch 15	epochs.tsv sem3, cur epoch 15
+real producer change, digest NOT regenerated (mutant m1)	A01 semantic identity	stale entries reused in the upgrade pass; canary fails (8 of 8 F), purge of 1,683 entries at pass end	no reuse is allowed	about 1,500 stale hits served before the purge; plans unchanged here; next pass cold (+18.5 CPU-s)	raw/lanes/pclog-sem3-m1 (cfail, purge); epochs.tsv sem3-m1
+real producer change, digest NOT regenerated	digest guard test (regenerate and compare)	build fails	yes	0 at run time	raw/guard/digest-guard.tsv (39a601f2 FAIL)
+rollback to the previous binary after a real change	A01 any identity, default eviction	cold: the complete passes under the new binary evicted the old generation	no	+22 CPU-s at epoch 18 (12x static)	epochs.tsv cur, sem3 epoch 18
+rollback after a real change	A01 with retention of unused entries	warm	yes	+1.4 CPU-s; cache 101 MB (cur-ret) / 58 MB (sem3-ret) vs 15 MB	epochs.tsv cur-ret, sem3-ret; lanes.tsv cache_final
+rollback after mutant m1	A01 semantic identity	rollback binary is untrusted again (patch 3), canary fails on m1's entries, purge of 1,645	yes	about 1,500 stale hits before the purge; next pass cold	pclog-sem3-m1; epochs.tsv sem3-m1 epochs 18-19
+real releases DF32 to DF39	A01 semantic identity	producer digest changed at every release (static closure is 77% of all declarations, identical for every kind)	unknown per entry: see the X1 retrospective	semantic identity gives no release-to-release reuse	raw/retro/pcident-releases.txt, pc-df3*.json
+policy change in a pricing, search, publish or scope field	A01	kept (field cleared before keying)	yes	not measured	zeros3.go newPlanCache (reading)
+policy change in any other field	A01	all entries unreachable	not separable (whole-policy JSON)	not measured	zeros3.go newPlanCache (reading)
+complete optimize pass	A01	every entry the pass did not use is evicted	yes for dead contents; no for a later rollback or recurrence	evicted-complete misses: 5 of 11,456 in static3	raw/lanes/misses.tsv
+scoped or budget-bound pass	A01	used entries kept; new entries refused when full; unused evicted LRU to the budget less refused bytes	partly: refusal keeps low-value kinds and drops high-value ones	8 MiB budget: 569 vs 184 CPU-s (keeps 37% of the cache's saving)	lanes.tsv static-b8; raw/cachesim*.tsv
+gc after delete or prune	A01	entries untouched (keys are content and base lists); content that returns later is still analysed	yes	0	epochs.tsv epoch 18 static3 (recurrence 2.0 CPU-s)
+repack + compact	A01 F entries	key unchanged, but the entry fails its read-time check (store-state prices, live sparse pages): a bypassed hit	no	35 F recomputations at epoch 22, about +2 CPU-s	lane-*.jsonl reuse feature_misses epoch 22
+delete then recurrence of the same bytes	A01 and store	analysis kept; the bytes return from history (delete archives)	yes	0	epochs.tsv epoch 18 static3
+keep-last-2 prune	A01	entries of pruned contents swept at the next complete pass	yes	0	misses.tsv
+keep-last-2 prune	physical bases (F21 question)	pruned versions reclaimed at gc	on in-order histories yes: keeping them bought no bytes	no-prune control: +3.25 MB final, +24 CPU-s at epoch 19	lanes.tsv static-noprune; epochs.tsv
+process restart (every pass is a fresh process here)	A01	kept on disk; read and CRC-checked per entry	yes	in every lane	all lanes
+process restart	A07 chunk price memo, A08 per-pass memos	lost	partly (prices recomputed per pass)	not separated	zeros3.go (reading)
+any store change	A02 no-change memo	invalid (binds the executable file bytes and store inventory)	yes	not measured	zeros3.go authorityMemoKey (reading)
+store copied to another path	A01	kept (keys hold no path); A02 invalid	yes	not measured	reading
+corrupt or truncated entry	A01	miss, entry removed	yes	see poison receipts	raw/poison/poison.jsonl
+valid frame, wrong payload	A01	used as analysis; options re-encoded and proven at apply	n.a.	see poison receipts	raw/poison/poison.jsonl
+toolchain or target change	A01 semantic identity	all entries unreachable (runtime.Version, GOOS/GOARCH in the key)	yes (conservative)	not measured	patch (reading)
