@@ -1,0 +1,36 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -77670,13 +77670,14 @@
+ // consumed (and their CRC-32) is exact; compress/flate uses it directly because it
+ // implements io.ByteReader.
+ type repGTzreader struct {
+-	r    io.ReaderAt
+-	next int64 // source offset of the next byte to buffer
+-	end  int64
+-	buf  [4 << 10]byte
+-	i, n int
+-	h    int    // buf[h:i] is consumed but not yet folded into crc
+-	crc  uint32 // CRC-32 over the header bytes given to reset plus every consumed byte
++	copyBuf []byte // scratch used only while this reader owns an inflate stream
++	r       io.ReaderAt
++	next    int64 // source offset of the next byte to buffer
++	end     int64
++	buf     [4 << 10]byte
++	i, n    int
++	h       int    // buf[h:i] is consumed but not yet folded into crc
++	crc     uint32 // CRC-32 over the header bytes given to reset plus every consumed byte
+ }
+ 
+ // Port source: zeros3-z3/gitz3/pack.go
+@@ -77787,7 +77788,10 @@
+ 	fr := flate.NewReader(z)
+ 	defer fr.Close()
+ 	sink := &repGTadlerSink{h: adler32.New()}
+-	n, err := io.Copy(io.MultiWriter(sink, w), io.LimitReader(fr, want+1))
++	if z.copyBuf == nil {
++		z.copyBuf = make([]byte, 32<<10)
++	}
++	n, err := io.CopyBuffer(io.MultiWriter(sink, w), io.LimitReader(fr, want+1), z.copyBuf)
+ 	if err != nil {
+ 		return 0, repGTcorrupt("inflate: %v", err)
+ 	}

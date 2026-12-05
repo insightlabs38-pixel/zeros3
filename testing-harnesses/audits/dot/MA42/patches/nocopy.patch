@@ -1,0 +1,15 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -78237,7 +78237,11 @@
+ 				if len(b) > 64<<20-len(z) {
+ 					return repGTlimit("compressed entry exceeds 64 MiB")
+ 				}
+-				z = append(z, b...)
++				if nz == 1 {
++					z = b
++				} else {
++					z = append(z, b...)
++				}
+ 			}
+ 		} else {
+ 			return repGTErrUnsupported // plaintext/set forms remain research-only
