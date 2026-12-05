@@ -1,0 +1,5 @@
+# MA67: Cross-format canonical representations and retained reconstruction
+
+Provisional contiguous DF39 region 96,225–97,356. Confirm latest explicit upstream close and all protected refs. Code, diagnostics and patch publication stay on audit/dot.
+
+Read the full canonical construction and reconstruction path, including stream/source backing, transform choice, namespace identity, candidate costing, reuse of retained bytes and full authority verification. Distinguish rejected transformations, warm reuse and new opt-in construction, and qualify exact outcomes on both shared-transform and heterogeneous/incompressible shapes. Profile peak temp/heap footprint and repeated materialization with genuine generated fixtures, preserve each independent result and tested patch, and avoid repeating DF8/LR37 experiments unless an exact new mechanism or boundary warrants it. Do not weaken checks or change visible formats as a purported transparent improvement. Review ancillary hash/proof and staging calls without marking unrelated scope covered.
