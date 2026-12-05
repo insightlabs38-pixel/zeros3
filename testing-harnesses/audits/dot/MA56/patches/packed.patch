@@ -1,0 +1,73 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -89474,12 +89474,65 @@
+ 	if t == nil || !t.dirty {
+ 		return
+ 	}
+-	keys := slices.Collect(maps.Keys(t.m))
+-	slices.SortFunc(keys, func(a, b [16]byte) int {
+-		return cmp.Or(cmp.Compare(b2i(t.used[b]), b2i(t.used[a])), bytes.Compare(a[:], b[:]))
+-	})
++	keys := make([][16]byte, 0, len(t.m))
++	for k := range t.m {
++		keys = append(keys, k)
++	}
++
++	// Preserve used-first and exact byte order without two table lookups
++	// per sort comparison. No key in an unused suffix can displace a used key.
++	used := 0
++	for i, k := range keys {
++		if t.used[k] {
++			keys[used], keys[i] = keys[i], keys[used]
++			used++
++		}
++	}
++	less := func(a, b [16]byte) int { return bytes.Compare(a[:], b[:]) }
++	// Pick the needed lexicographic prefix before sorting very large
++	// priority groups. All keys sharing the boundary byte stay in
++	// the sorted prefilter, so the final exact prefix is unchanged.
++	sortPrefix := func(group [][16]byte, need int) {
++		if need >= len(group) || len(group)-need < 8192 {
++			slices.SortFunc(group, less)
++			return
++		}
++		var hist [256]int
++		for _, k := range group {
++			hist[k[0]]++
++		}
++		pivot, total := 0, hist[0]
++		for total < need {
++			pivot++
++			total += hist[pivot]
++		}
++		if len(group)-total < 8192 {
++			slices.SortFunc(group, less)
++			return
++		}
++		j := 0
++		for i, k := range group {
++			if int(k[0]) <= pivot {
++				group[i], group[j] = group[j], group[i]
++				j++
++			}
++		}
++		slices.SortFunc(group[:j], less)
++	}
++	sortPrefix(keys[:used], rgReadTabMax)
++	if used < rgReadTabMax {
++		sortPrefix(keys[used:], rgReadTabMax-used)
++	}
+ 	keys = keys[:min(len(keys), rgReadTabMax)]
+-	var w rgPW
++	// Exact varint output sizes, including unusual floating-point bit
++	// patterns, keep byte identity and avoid append growth.
++	encodedLen := func(x uint64) int { return (bits.Len64(x|1) + 6) / 7 }
++	n := encodedLen(uint64(len(keys))) + 17*len(keys)
++	for _, k := range keys {
++		c := t.m[k]
++		n += encodedLen(math.Float64bits(c.sparse)) + encodedLen(math.Float64bits(c.whole))
++	}
++	w := rgPW{b: make([]byte, 0, n)}
+ 	w.u(uint64(len(keys)))
+ 	for _, k := range keys {
+ 		w.b = append(w.b, k[:]...)

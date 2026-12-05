@@ -1,0 +1,12 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -89419,7 +89419,8 @@
+ 			}
+ 		}
+ 	}
+-	w := rgPW{}
++	var local [256]byte
++	w := rgPW{b: local[:0]}
+ 	seen := map[int32]int{} // depth-first ordinal: the closure's shape (shared bases, revisits)
+ 	var walk func(x int32) bool
+ 	walk = func(x int32) bool {

@@ -1,0 +1,36 @@
+File: selected.test
+Build ID: cdc495dc72e8f6bb7c0ed7c0bd1e31500bdca2a1
+Type: alloc_space
+Time: 2026-12-05 06:02:22 EST
+Showing nodes accounting for 209.88MB, 99.63% of 210.66MB total
+Dropped 73 nodes (cum <= 1.05MB)
+      flat  flat%   sum%        cum   cum%
+   80.11MB 38.03% 38.03%    80.11MB 38.03%  bytes.growSlice
+   66.41MB 31.52% 69.55%   193.03MB 91.63%  zeros3.(*rgGraph).saveReadTab
+   38.75MB 18.39% 87.94%   126.62MB 60.10%  zeros3.(*rgPlanCache).put
+   15.08MB  7.16% 95.10%    15.08MB  7.16%  zeros3.ma56CacheRows
+    3.44MB  1.63% 96.74%     3.44MB  1.63%  compress/flate.(*fastGen).addBlock
+    2.84MB  1.35% 98.08%     5.16MB  2.45%  compress/flate.NewWriter (inline)
+    1.48MB   0.7% 98.79%     1.48MB   0.7%  compress/flate.newFastEnc (inline)
+    1.13MB  0.54% 99.32%     1.13MB  0.54%  runtime/pprof.StartCPUProfile
+    0.65MB  0.31% 99.63%     2.32MB  1.10%  compress/flate.(*compressor).init
+         0     0% 99.63%    80.11MB 38.03%  bytes.(*Buffer).Write
+         0     0% 99.63%    80.11MB 38.03%  bytes.(*Buffer).grow
+         0     0% 99.63%    83.24MB 39.51%  compress/flate.(*Writer).Write (inline)
+         0     0% 99.63%    83.55MB 39.66%  compress/flate.(*compressor).deflateFast
+         0     0% 99.63%    83.24MB 39.51%  compress/flate.(*compressor).write
+         0     0% 99.63%     3.44MB  1.63%  compress/flate.(*fastEncL1).encode
+         0     0% 99.63%    78.77MB 37.39%  compress/flate.(*huffmanBitWriter).writeBlockDynamic
+         0     0% 99.63%     1.34MB  0.64%  compress/flate.(*huffmanBitWriter).writeBlockHuff
+         0     0% 99.63%    78.77MB 37.39%  compress/flate.(*huffmanBitWriter).writeTokens
+         0     0% 99.63%     1.22MB  0.58%  main.main
+         0     0% 99.63%     1.26MB   0.6%  runtime.main
+         0     0% 99.63%     1.17MB  0.55%  runtime/pprof.(*profileBuilder).build
+         0     0% 99.63%     1.17MB  0.55%  runtime/pprof.profileWriter
+         0     0% 99.63%   208.24MB 98.85%  testing.(*B).run1.func1
+         0     0% 99.63%   208.24MB 98.85%  testing.(*B).runN
+         0     0% 99.63%     1.22MB  0.58%  testing.(*M).Run
+         0     0% 99.63%     1.16MB  0.55%  testing.(*M).before
+         0     0% 99.63%     1.13MB  0.54%  testing/internal/testdeps.TestDeps.StartCPUProfile
+         0     0% 99.63%   208.11MB 98.79%  zeros3.BenchmarkMA56Save.func1
+         0     0% 99.63%     1.22MB  0.58%  zeros3.TestMain

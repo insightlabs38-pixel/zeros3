@@ -1,0 +1,38 @@
+File: stock.test
+Build ID: 75aa5285c52bc6761cb90bc4ebf31b82945dc0a1
+Type: cpu
+Time: 2026-12-05 06:02:18 EST
+Duration: 1.22s, Total samples = 1.17s (95.69%)
+Showing nodes accounting for 1.13s, 96.58% of 1.17s total
+Showing top 30 nodes out of 119
+      flat  flat%   sum%        cum   cum%
+     0.25s 21.37% 21.37%      0.25s 21.37%  internal/runtime/maps.ctrlGroup.matchH2 (inline)
+     0.16s 13.68% 35.04%      0.18s 15.38%  compress/flate.(*fastEncL1).encode
+     0.11s  9.40% 44.44%      0.55s 47.01%  runtime.mapaccess2
+     0.10s  8.55% 52.99%      0.10s  8.55%  runtime.memmove
+     0.06s  5.13% 58.12%      0.06s  5.13%  runtime.memequal128
+     0.04s  3.42% 61.54%      0.07s  5.98%  compress/flate.(*huffmanBitWriter).writeTokens
+     0.04s  3.42% 64.96%      0.04s  3.42%  internal/runtime/maps.memHashAES
+     0.04s  3.42% 68.38%      0.04s  3.42%  internal/runtime/syscall/linux.Syscall6
+     0.04s  3.42% 71.79%      0.04s  3.42%  runtime.memclrNoHeapPointers
+     0.03s  2.56% 74.36%      0.03s  2.56%  internal/runtime/maps.(*Map).directoryAt (inline)
+     0.02s  1.71% 76.07%      0.02s  1.71%  cmp.Compare[go.shape.int]
+     0.02s  1.71% 77.78%      0.02s  1.71%  cmpbody
+     0.02s  1.71% 79.49%      0.02s  1.71%  crypto/internal/fips140/sha256.blockSHANI
+     0.02s  1.71% 81.20%      0.03s  2.56%  internal/runtime/maps.(*Iter).Next
+     0.02s  1.71% 82.91%      0.02s  1.71%  internal/runtime/maps.(*groupsReference).group (inline)
+     0.02s  1.71% 84.62%      0.07s  5.98%  runtime.memhash128
+     0.01s  0.85% 85.47%      0.01s  0.85%  cmp.Or[go.shape.int]
+     0.01s  0.85% 86.32%      0.01s  0.85%  compress/flate.hashLen (inline)
+     0.01s  0.85% 87.18%      0.01s  0.85%  compress/flate.loadLE32[go.shape.int32] (inline)
+     0.01s  0.85% 88.03%      0.01s  0.85%  hash/crc32.castagnoliSSE42Triple
+     0.01s  0.85% 88.89%      0.01s  0.85%  internal/runtime/maps.(*ctrlGroup).get (inline)
+     0.01s  0.85% 89.74%      0.01s  0.85%  internal/runtime/maps.(*groupReference).key (inline)
+     0.01s  0.85% 90.60%      0.05s  4.27%  internal/runtime/maps.MemHash
+     0.01s  0.85% 91.45%      0.01s  0.85%  internal/runtime/maps.h1 (inline)
+     0.01s  0.85% 92.31%      0.01s  0.85%  internal/runtime/maps.makeProbeSeq (inline)
+     0.01s  0.85% 93.16%      0.06s  5.13%  maps.Keys[go.shape.map[[16]uint8]zeros3.rgReadCosts,go.shape.[16]uint8,go.shape.struct { zeros3.sparse float64; zeros3.whole float64; zeros3.hasWhole bool }].func1
+     0.01s  0.85% 94.02%      0.01s  0.85%  runtime.(*gcControllerState).releaseNextGCMarkWorker
+     0.01s  0.85% 94.87%      0.01s  0.85%  runtime.(*mspan).init
+     0.01s  0.85% 95.73%      0.01s  0.85%  runtime.(*sweepLocked).sweep
+     0.01s  0.85% 96.58%      0.04s  3.42%  runtime.mapIterNext

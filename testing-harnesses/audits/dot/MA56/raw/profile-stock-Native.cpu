@@ -1,0 +1,38 @@
+File: stock.test
+Build ID: 75aa5285c52bc6761cb90bc4ebf31b82945dc0a1
+Type: cpu
+Time: 2026-12-05 06:02:16 EST
+Duration: 1.66s, Total samples = 1.62s (97.75%)
+Showing nodes accounting for 1.08s, 66.67% of 1.62s total
+Showing top 30 nodes out of 345
+      flat  flat%   sum%        cum   cum%
+     0.20s 12.35% 12.35%      0.20s 12.35%  zeros3.(*dwDcoreIndex).insertM
+     0.08s  4.94% 17.28%      0.08s  4.94%  runtime.memclrNoHeapPointers
+     0.08s  4.94% 22.22%      0.09s  5.56%  runtime.typePointers.next
+     0.07s  4.32% 26.54%      0.13s  8.02%  runtime.tryDeferToSpanScan
+     0.05s  3.09% 29.63%      0.25s 15.43%  zeros3.(*dwDcoreIndex).insertMixed
+     0.04s  2.47% 32.10%      0.04s  2.47%  crypto/internal/fips140/sha256.blockSHANI
+     0.04s  2.47% 34.57%      0.04s  2.47%  runtime.findObject
+     0.04s  2.47% 37.04%      0.05s  3.09%  runtime.heapArenaOf (inline)
+     0.04s  2.47% 39.51%      0.19s 11.73%  runtime.scanObject
+     0.04s  2.47% 41.98%      0.08s  4.94%  runtime.scanblock
+     0.04s  2.47% 44.44%      0.04s  2.47%  slices.BinarySearch[go.shape.[]int64,go.shape.int64]
+     0.04s  2.47% 46.91%      0.04s  2.47%  zeros3.(*rsIndex).postings
+     0.03s  1.85% 48.77%      0.05s  3.09%  internal/runtime/maps.(*Map).putSlotSmallFast32
+     0.03s  1.85% 50.62%      0.04s  2.47%  runtime.step
+     0.02s  1.23% 51.85%      0.03s  1.85%  compress/flate.(*fastEncL6).encode
+     0.02s  1.23% 53.09%      0.02s  1.23%  compress/flate.(*huffmanDecoder).init
+     0.02s  1.23% 54.32%      0.02s  1.23%  internal/runtime/maps.ctrlGroup.matchH2 (inline)
+     0.02s  1.23% 55.56%      0.02s  1.23%  internal/runtime/syscall/linux.Syscall6
+     0.02s  1.23% 56.79%      0.45s 27.78%  runtime.mallocgc
+     0.02s  1.23% 58.02%      0.08s  4.94%  runtime.mapassign_fast32
+     0.02s  1.23% 59.26%      0.03s  1.85%  slices.insertionSortCmpFunc[go.shape.struct { zeros3.h uint64; zeros3.node int32 }]
+     0.02s  1.23% 60.49%      0.28s 17.28%  zeros3.(*dwDcoreIndex).indexBase
+     0.02s  1.23% 61.73%      0.02s  1.23%  zeros3.(*rgEval).objective
+     0.02s  1.23% 62.96%      0.02s  1.23%  zeros3.dwDcore_mix64 (inline)
+     0.01s  0.62% 63.58%      0.01s  0.62%  cmp.Or[go.shape.int] (inline)
+     0.01s  0.62% 64.20%      0.01s  0.62%  cmpbody
+     0.01s  0.62% 64.81%      0.01s  0.62%  compress/flate.(*decompressor).huffSym
+     0.01s  0.62% 65.43%      0.01s  0.62%  compress/flate.(*huffmanEncoder).generate
+     0.01s  0.62% 66.05%      0.01s  0.62%  compress/flate.loadLE64[go.shape.int32] (inline)
+     0.01s  0.62% 66.67%      0.01s  0.62%  encoding/binary.Uvarint

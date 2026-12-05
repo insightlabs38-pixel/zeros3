@@ -1,0 +1,31 @@
+File: stock.test
+Build ID: 75aa5285c52bc6761cb90bc4ebf31b82945dc0a1
+Type: alloc_space
+Time: 2026-12-05 06:02:19 EST
+Showing nodes accounting for 307.38MB, 99.11% of 310.14MB total
+Dropped 75 nodes (cum <= 1.55MB)
+      flat  flat%   sum%        cum   cum%
+  100.70MB 32.47% 32.47%   292.77MB 94.40%  zeros3.(*rgGraph).saveReadTab
+   64.54MB 20.81% 53.28%    64.54MB 20.81%  slices.AppendSeq[go.shape.[]go.shape.[16]uint8,go.shape.[16]uint8]-range1 (inline)
+   51.19MB 16.50% 69.79%    51.19MB 16.50%  encoding/binary.AppendUvarint (inline)
+   48.17MB 15.53% 85.32%    48.17MB 15.53%  bytes.growSlice
+   23.25MB  7.50% 92.82%    76.34MB 24.62%  zeros3.(*rgPlanCache).put
+   15.03MB  4.85% 97.66%    15.03MB  4.85%  zeros3.ma56CacheRows
+    2.19MB  0.71% 98.37%     2.19MB  0.71%  compress/flate.(*fastGen).addBlock
+    1.81MB  0.58% 98.95%     3.38MB  1.09%  compress/flate.NewWriter (inline)
+    0.51MB  0.16% 99.11%     1.58MB  0.51%  compress/flate.(*compressor).init
+         0     0% 99.11%    48.17MB 15.53%  bytes.(*Buffer).Write
+         0     0% 99.11%    48.17MB 15.53%  bytes.(*Buffer).grow
+         0     0% 99.11%    50.08MB 16.15%  compress/flate.(*Writer).Write (inline)
+         0     0% 99.11%    50.39MB 16.25%  compress/flate.(*compressor).deflateFast
+         0     0% 99.11%    50.08MB 16.15%  compress/flate.(*compressor).write
+         0     0% 99.11%     2.19MB  0.71%  compress/flate.(*fastEncL1).encode
+         0     0% 99.11%    47.26MB 15.24%  compress/flate.(*huffmanBitWriter).writeBlockDynamic
+         0     0% 99.11%    47.26MB 15.24%  compress/flate.(*huffmanBitWriter).writeTokens
+         0     0% 99.11%    64.54MB 20.81%  maps.Keys[go.shape.map[[16]uint8]zeros3.rgReadCosts,go.shape.[16]uint8,go.shape.struct { zeros3.sparse float64; zeros3.whole float64; zeros3.hasWhole bool }].func1 (inline)
+         0     0% 99.11%    64.54MB 20.81%  slices.AppendSeq[go.shape.[]go.shape.[16]uint8,go.shape.[16]uint8] (inline)
+         0     0% 99.11%    64.54MB 20.81%  slices.Collect[go.shape.[16]uint8] (inline)
+         0     0% 99.11%   307.83MB 99.26%  testing.(*B).run1.func1
+         0     0% 99.11%   307.83MB 99.26%  testing.(*B).runN
+         0     0% 99.11%    51.19MB 16.50%  zeros3.(*rgPW).u (inline)
+         0     0% 99.11%   307.80MB 99.25%  zeros3.BenchmarkMA56Save.func1

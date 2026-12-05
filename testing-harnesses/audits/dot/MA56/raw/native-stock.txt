@@ -1,0 +1,48 @@
+=== RUN   TestMA56KeyAndCost
+    ma56_native_test.go:145: MA56KEY scope=synthetic cases=12 receipt=d3b91258a780e76206bfcac5f14f0019de6be167b511c1a3137a3c5e9c42e2a8
+--- PASS: TestMA56KeyAndCost (0.00s)
+=== RUN   TestMA56SaveExact
+=== RUN   TestMA56SaveExact/0/sparse
+    ma56_native_test.go:215: MA56SAVE rows=0 shape=sparse raw=1 digest=6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d packed=53 pdigest=4c02abf971296043de37f3bd40cb9553e5694cd6ef06022efa6b39382bff274d
+=== RUN   TestMA56SaveExact/0/dense
+    ma56_native_test.go:215: MA56SAVE rows=0 shape=dense raw=1 digest=6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d packed=53 pdigest=4c02abf971296043de37f3bd40cb9553e5694cd6ef06022efa6b39382bff274d
+=== RUN   TestMA56SaveExact/0/compressible
+    ma56_native_test.go:215: MA56SAVE rows=0 shape=compressible raw=1 digest=6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d packed=53 pdigest=4c02abf971296043de37f3bd40cb9553e5694cd6ef06022efa6b39382bff274d
+=== RUN   TestMA56SaveExact/127/sparse
+    ma56_native_test.go:215: MA56SAVE rows=127 shape=sparse raw=4447 digest=c00115a43cdf301d4e4416b19dfcc003cb2e39c3e7c1ad31214fe8349a2759ee packed=4075 pdigest=d4c4c920e1c8077dc2e78f9786f8db18906693361c16cbc59835ecd58640ea7e
+=== RUN   TestMA56SaveExact/127/dense
+    ma56_native_test.go:215: MA56SAVE rows=127 shape=dense raw=4447 digest=d65d5d898648a02019f71f9a48b34287d4bc18ff93337cf9339cc8069ceaf475 packed=4079 pdigest=790a4a6f5dd20da92aadfaaecfd9ff1ef510ae2faa21d625f6116ff9be50a4b4
+=== RUN   TestMA56SaveExact/127/compressible
+    ma56_native_test.go:215: MA56SAVE rows=127 shape=compressible raw=2414 digest=c4a49d8caeda2a497e93d6e9f211c0ece0f588281a9e53ac091f6bb5e1c6476d packed=2466 pdigest=b6ec5bedec6f65b6541a37f90669f53b22147d963b3e1f3ec371190c0a8fc9e6
+=== RUN   TestMA56SaveExact/8192/sparse
+    ma56_native_test.go:215: MA56SAVE rows=8192 shape=sparse raw=286725 digest=fd11815efea16d64a2674c446bc43e746e9724411ff9b2a90c95603571423bfd packed=246674 pdigest=d1607e9ea9c10c89b1920229281a17175a3ccd45c3765ec5af2f476e8ea0bd9c
+=== RUN   TestMA56SaveExact/8192/dense
+    ma56_native_test.go:215: MA56SAVE rows=8192 shape=dense raw=286725 digest=064edfa57a55371d6ba25ce0f4d846707e140ce77e84a94e5f6c5b789350365a packed=246460 pdigest=11b0c1e30d7c5a67d13dc38e9759929c4138f24f722e67d7e60d1e01302f84db
+=== RUN   TestMA56SaveExact/8192/compressible
+    ma56_native_test.go:215: MA56SAVE rows=8192 shape=compressible raw=155650 digest=d8771cc93a343d52d5f2a2f80cee7d8cc8eb36412671dd5285bc55735d415df6 packed=155712 pdigest=2425d3c8e1937ea7fcc5d615aba97f8dc115f0951de4bd6e3e9cdf8b56ccaef9
+=== RUN   TestMA56SaveExact/131169/sparse
+    ma56_native_test.go:215: MA56SAVE rows=131169 shape=sparse raw=4587556 digest=9c2f3cd38ef8f7750c6a9909554fefb3f1ea075f556c8e72f27e0ff48981f553 packed=4057124 pdigest=723063be057be2607382fdb2b3279b995c476191ea538ab75d60abed41ce1a65
+=== RUN   TestMA56SaveExact/131169/dense
+    ma56_native_test.go:215: MA56SAVE rows=131169 shape=dense raw=4587556 digest=b720789d745b87a47b43b9c6658de0b6a3e860a8b30a61b17c1a0b9b29b4f86c packed=4048895 pdigest=4bc8e9c4a4ddd79b20daac9e49222af9db30596baa1914bfab33327f552e03c7
+=== RUN   TestMA56SaveExact/131169/compressible
+    ma56_native_test.go:215: MA56SAVE rows=131169 shape=compressible raw=2490371 digest=3db6b43506ba7569f542bab372df330047f736fc847555615d9d98c5efd5e0be packed=2365158 pdigest=0ff34eb8fd247846f5ed0350c608be9faee6935e6bd02c7621b5b3a0ea0bdd5e
+--- PASS: TestMA56SaveExact (1.10s)
+    --- PASS: TestMA56SaveExact/0/sparse (0.00s)
+    --- PASS: TestMA56SaveExact/0/dense (0.00s)
+    --- PASS: TestMA56SaveExact/0/compressible (0.00s)
+    --- PASS: TestMA56SaveExact/127/sparse (0.00s)
+    --- PASS: TestMA56SaveExact/127/dense (0.00s)
+    --- PASS: TestMA56SaveExact/127/compressible (0.00s)
+    --- PASS: TestMA56SaveExact/8192/sparse (0.02s)
+    --- PASS: TestMA56SaveExact/8192/dense (0.02s)
+    --- PASS: TestMA56SaveExact/8192/compressible (0.01s)
+    --- PASS: TestMA56SaveExact/131169/sparse (0.38s)
+    --- PASS: TestMA56SaveExact/131169/dense (0.38s)
+    --- PASS: TestMA56SaveExact/131169/compressible (0.28s)
+=== RUN   TestMA56AuthorityPlanAndReuse
+    ma56_native_test.go:246: MA56PLAN changes=5 cached_reads=18 plan=4184eeec2f5754e4130f166c11c34b5282345be4fa771ae4d3b25a4155674eb4
+--- PASS: TestMA56AuthorityPlanAndReuse (0.34s)
+=== RUN   TestMA56MemoryFloor
+    ma56_native_test.go:257: MA56FLOOR eight exact soft-limit controls
+--- PASS: TestMA56MemoryFloor (0.00s)
+PASS

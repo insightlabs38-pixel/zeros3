@@ -289,3 +289,9 @@ The focused reader avoids redundant raw/typed copies. A writer variant could pac
 
 ### MA55-IDEA-02: Keep posting-window cost synchronized with run count and cache policy
 New per-run scratch reduces allocation, not header/directory ReadAt calls or time spent checking the journal fence. Test whether hot repeats justify cache-level work on actual verified generation lifetime before adding naturally stale memo state.
+
+### MA56-IDEA-01: Exact persistent cache generation cost is distinct from authority storage
+An R entry is disposable and valid only under the existing model/executable identity. Re-evaluate any proposed selective retention on native churn, plus run-wide time/bytes and exact modeled output, not just same-cache loads. Keep legacy read semantics unless a new format has enough benefit and a deliberate invalidation rule.
+
+### MA56-IDEA-02: Measure selection memo entropy and actual distinct closures
+The in-pass memo encodes the ordered selected nodes before a lookup. A fingerprint alone cannot be plan authority. Instrument exact closure reuse, shared dependencies, read-model economics and connected optimizer time before proposing another map or hash. Oversized closures must still bypass exact memoization.

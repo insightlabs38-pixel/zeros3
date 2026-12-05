@@ -1,0 +1,204 @@
+
+=== prefix-exact-prefix.txt ===
+=== RUN   TestMA56SavePrefixExact
+    ma56_prefix_test.go:39: MA56PREFIX rows=139264 mode=sparse digest=c66bf3c91d003b6c5c200fd49363da8f3295af25e30f2675688542f5a21fb0d6
+    ma56_prefix_test.go:39: MA56PREFIX rows=139264 mode=dense digest=f4ddd1975c5ba6e31ab0e905993964ceebcda90e5c2439441d1097bd47189bd7
+    ma56_prefix_test.go:39: MA56PREFIX rows=139264 mode=sparse-ties digest=f911ceb38da548cfb5b023db385e348361e058e3679a76a19112550c5298519f
+    ma56_prefix_test.go:39: MA56PREFIX rows=139264 mode=dense-ties digest=80a1e3c6dc9139726c0dfa33283d48ab79415b5e6c8f35ba893d487b3093a334
+    ma56_prefix_test.go:39: MA56PREFIX rows=393216 mode=sparse digest=2c8089c855d617d61817eb9243e4bc1d134a7a791a71b60266332777bf4951ea
+    ma56_prefix_test.go:39: MA56PREFIX rows=393216 mode=dense digest=fc386d375045adc81bf0a45aed494bff37215be7265b7fce0ad624367efe8fa8
+    ma56_prefix_test.go:39: MA56PREFIX rows=393216 mode=sparse-ties digest=943b72656b3709420eacf6b23048a5327985fc11fc77530db22eb2bd9f54e10f
+    ma56_prefix_test.go:39: MA56PREFIX rows=393216 mode=dense-ties digest=80a1e3c6dc9139726c0dfa33283d48ab79415b5e6c8f35ba893d487b3093a334
+--- PASS: TestMA56SavePrefixExact (5.64s)
+PASS
+
+=== prefix-exact-split.txt ===
+=== RUN   TestMA56SavePrefixExact
+    ma56_prefix_test.go:39: MA56PREFIX rows=139264 mode=sparse digest=c66bf3c91d003b6c5c200fd49363da8f3295af25e30f2675688542f5a21fb0d6
+    ma56_prefix_test.go:39: MA56PREFIX rows=139264 mode=dense digest=f4ddd1975c5ba6e31ab0e905993964ceebcda90e5c2439441d1097bd47189bd7
+    ma56_prefix_test.go:39: MA56PREFIX rows=139264 mode=sparse-ties digest=f911ceb38da548cfb5b023db385e348361e058e3679a76a19112550c5298519f
+    ma56_prefix_test.go:39: MA56PREFIX rows=139264 mode=dense-ties digest=80a1e3c6dc9139726c0dfa33283d48ab79415b5e6c8f35ba893d487b3093a334
+    ma56_prefix_test.go:39: MA56PREFIX rows=393216 mode=sparse digest=2c8089c855d617d61817eb9243e4bc1d134a7a791a71b60266332777bf4951ea
+    ma56_prefix_test.go:39: MA56PREFIX rows=393216 mode=dense digest=fc386d375045adc81bf0a45aed494bff37215be7265b7fce0ad624367efe8fa8
+    ma56_prefix_test.go:39: MA56PREFIX rows=393216 mode=sparse-ties digest=943b72656b3709420eacf6b23048a5327985fc11fc77530db22eb2bd9f54e10f
+    ma56_prefix_test.go:39: MA56PREFIX rows=393216 mode=dense-ties digest=80a1e3c6dc9139726c0dfa33283d48ab79415b5e6c8f35ba893d487b3093a334
+--- PASS: TestMA56SavePrefixExact (6.00s)
+PASS
+
+=== prefix-exact-stock.txt ===
+=== RUN   TestMA56SavePrefixExact
+    ma56_prefix_test.go:39: MA56PREFIX rows=139264 mode=sparse digest=c66bf3c91d003b6c5c200fd49363da8f3295af25e30f2675688542f5a21fb0d6
+    ma56_prefix_test.go:39: MA56PREFIX rows=139264 mode=dense digest=f4ddd1975c5ba6e31ab0e905993964ceebcda90e5c2439441d1097bd47189bd7
+    ma56_prefix_test.go:39: MA56PREFIX rows=139264 mode=sparse-ties digest=f911ceb38da548cfb5b023db385e348361e058e3679a76a19112550c5298519f
+    ma56_prefix_test.go:39: MA56PREFIX rows=139264 mode=dense-ties digest=80a1e3c6dc9139726c0dfa33283d48ab79415b5e6c8f35ba893d487b3093a334
+    ma56_prefix_test.go:39: MA56PREFIX rows=393216 mode=sparse digest=2c8089c855d617d61817eb9243e4bc1d134a7a791a71b60266332777bf4951ea
+    ma56_prefix_test.go:39: MA56PREFIX rows=393216 mode=dense digest=fc386d375045adc81bf0a45aed494bff37215be7265b7fce0ad624367efe8fa8
+    ma56_prefix_test.go:39: MA56PREFIX rows=393216 mode=sparse-ties digest=943b72656b3709420eacf6b23048a5327985fc11fc77530db22eb2bd9f54e10f
+    ma56_prefix_test.go:39: MA56PREFIX rows=393216 mode=dense-ties digest=80a1e3c6dc9139726c0dfa33283d48ab79415b5e6c8f35ba893d487b3093a334
+--- PASS: TestMA56SavePrefixExact (7.42s)
+PASS
+
+=== prefix-prefix-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Prefix/sparse         	       2	 138054634 ns/op	76476100 B/op	     119 allocs/op
+BenchmarkMA56Prefix/dense          	       2	 137148163 ns/op	76474052 B/op	     124 allocs/op
+BenchmarkMA56Prefix/sparse-ties    	       1	 200181310 ns/op	68714328 B/op	     130 allocs/op
+BenchmarkMA56Prefix/dense-ties     	       1	 371059958 ns/op	68632392 B/op	     130 allocs/op
+PASS
+
+=== prefix-prefix-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Prefix/sparse         	       2	 136846127 ns/op	76476100 B/op	     119 allocs/op
+BenchmarkMA56Prefix/dense          	       2	 129299611 ns/op	76474052 B/op	     124 allocs/op
+BenchmarkMA56Prefix/sparse-ties    	       1	 211836808 ns/op	68714328 B/op	     130 allocs/op
+BenchmarkMA56Prefix/dense-ties     	       1	 398680543 ns/op	68632392 B/op	     130 allocs/op
+PASS
+
+=== prefix-prefix-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Prefix/sparse         	       2	 129792311 ns/op	76476100 B/op	     119 allocs/op
+BenchmarkMA56Prefix/dense          	       2	 125604330 ns/op	76474052 B/op	     124 allocs/op
+BenchmarkMA56Prefix/sparse-ties    	       1	 188595970 ns/op	68714312 B/op	     130 allocs/op
+BenchmarkMA56Prefix/dense-ties     	       2	 184386406 ns/op	68627980 B/op	     125 allocs/op
+PASS
+
+=== prefix-prefix-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Prefix/sparse         	       2	 130521796 ns/op	76476100 B/op	     119 allocs/op
+BenchmarkMA56Prefix/dense          	       2	 131985829 ns/op	76476840 B/op	     128 allocs/op
+BenchmarkMA56Prefix/sparse-ties    	       1	 190386731 ns/op	68714328 B/op	     130 allocs/op
+BenchmarkMA56Prefix/dense-ties     	       2	 188510116 ns/op	68627964 B/op	     125 allocs/op
+PASS
+
+=== prefix-prefix-5.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Prefix/sparse         	       2	 127665438 ns/op	76476100 B/op	     119 allocs/op
+BenchmarkMA56Prefix/dense          	       2	 130978184 ns/op	76474052 B/op	     124 allocs/op
+BenchmarkMA56Prefix/sparse-ties    	       2	 191179172 ns/op	68709900 B/op	     125 allocs/op
+BenchmarkMA56Prefix/dense-ties     	       1	 258588868 ns/op	68632408 B/op	     130 allocs/op
+PASS
+
+=== prefix-split-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Prefix/sparse         	       1	 195463504 ns/op	76480520 B/op	     124 allocs/op
+BenchmarkMA56Prefix/dense          	       1	 198613275 ns/op	76484616 B/op	     135 allocs/op
+BenchmarkMA56Prefix/sparse-ties    	       1	 186986536 ns/op	68714312 B/op	     130 allocs/op
+BenchmarkMA56Prefix/dense-ties     	       1	 331207239 ns/op	68632408 B/op	     130 allocs/op
+PASS
+
+=== prefix-split-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Prefix/sparse         	       1	 200687098 ns/op	76480520 B/op	     124 allocs/op
+BenchmarkMA56Prefix/dense          	       1	 183269228 ns/op	76484616 B/op	     135 allocs/op
+BenchmarkMA56Prefix/sparse-ties    	       2	 165605028 ns/op	68709900 B/op	     125 allocs/op
+BenchmarkMA56Prefix/dense-ties     	       1	 413029308 ns/op	68632360 B/op	     130 allocs/op
+PASS
+
+=== prefix-split-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Prefix/sparse         	       2	 194334016 ns/op	76476100 B/op	     119 allocs/op
+BenchmarkMA56Prefix/dense          	       1	 186146746 ns/op	76484616 B/op	     135 allocs/op
+BenchmarkMA56Prefix/sparse-ties    	       1	 196881856 ns/op	68714328 B/op	     130 allocs/op
+BenchmarkMA56Prefix/dense-ties     	       2	 194912556 ns/op	68627876 B/op	     125 allocs/op
+PASS
+
+=== prefix-split-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Prefix/sparse         	       2	 175619381 ns/op	76476100 B/op	     119 allocs/op
+BenchmarkMA56Prefix/dense          	       2	 278967896 ns/op	76474052 B/op	     124 allocs/op
+BenchmarkMA56Prefix/sparse-ties    	       2	 167015362 ns/op	68709900 B/op	     125 allocs/op
+BenchmarkMA56Prefix/dense-ties     	       1	 199838791 ns/op	68632408 B/op	     130 allocs/op
+PASS
+
+=== prefix-split-5.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Prefix/sparse         	       1	 180879933 ns/op	76480520 B/op	     124 allocs/op
+BenchmarkMA56Prefix/dense          	       1	 247569829 ns/op	76484616 B/op	     135 allocs/op
+BenchmarkMA56Prefix/sparse-ties    	       1	 188698155 ns/op	68714328 B/op	     130 allocs/op
+BenchmarkMA56Prefix/dense-ties     	       1	 182980962 ns/op	68632392 B/op	     130 allocs/op
+PASS
+
+=== prefix-stock-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Prefix/sparse         	       1	 540250215 ns/op	76480520 B/op	     124 allocs/op
+BenchmarkMA56Prefix/dense          	       1	1048880674 ns/op	76484616 B/op	     135 allocs/op
+BenchmarkMA56Prefix/sparse-ties    	       1	 387585654 ns/op	68714328 B/op	     130 allocs/op
+BenchmarkMA56Prefix/dense-ties     	       1	 993142921 ns/op	68632408 B/op	     130 allocs/op
+PASS
+
+=== prefix-stock-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Prefix/sparse         	       1	 516600689 ns/op	76480520 B/op	     124 allocs/op
+BenchmarkMA56Prefix/dense          	       1	 478546845 ns/op	76484616 B/op	     135 allocs/op
+BenchmarkMA56Prefix/sparse-ties    	       1	 675727452 ns/op	68714312 B/op	     130 allocs/op
+BenchmarkMA56Prefix/dense-ties     	       1	 666624524 ns/op	68632392 B/op	     130 allocs/op
+PASS
+
+=== prefix-stock-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Prefix/sparse         	       1	 754758334 ns/op	76480520 B/op	     124 allocs/op
+BenchmarkMA56Prefix/dense          	       1	 595225787 ns/op	76484616 B/op	     135 allocs/op
+BenchmarkMA56Prefix/sparse-ties    	       1	 396972934 ns/op	68714328 B/op	     130 allocs/op
+BenchmarkMA56Prefix/dense-ties     	       1	 740918628 ns/op	68632408 B/op	     130 allocs/op
+PASS
+
+=== prefix-stock-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Prefix/sparse         	       1	 610580468 ns/op	76480520 B/op	     124 allocs/op
+BenchmarkMA56Prefix/dense          	       1	 501385824 ns/op	76484616 B/op	     135 allocs/op
+BenchmarkMA56Prefix/sparse-ties    	       1	 391961239 ns/op	68714328 B/op	     130 allocs/op
+BenchmarkMA56Prefix/dense-ties     	       1	 654577783 ns/op	68632360 B/op	     130 allocs/op
+PASS
+
+=== prefix-stock-5.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Prefix/sparse         	       1	 490524653 ns/op	76480520 B/op	     124 allocs/op
+BenchmarkMA56Prefix/dense          	       1	 492326851 ns/op	76484616 B/op	     135 allocs/op
+BenchmarkMA56Prefix/sparse-ties    	       1	 374308960 ns/op	68714328 B/op	     130 allocs/op
+BenchmarkMA56Prefix/dense-ties     	       1	 553243262 ns/op	68632408 B/op	     130 allocs/op
+PASS

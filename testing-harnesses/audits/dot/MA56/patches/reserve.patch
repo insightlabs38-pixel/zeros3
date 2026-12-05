@@ -1,0 +1,11 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -89479,7 +89479,7 @@
+ 		return cmp.Or(cmp.Compare(b2i(t.used[b]), b2i(t.used[a])), bytes.Compare(a[:], b[:]))
+ 	})
+ 	keys = keys[:min(len(keys), rgReadTabMax)]
+-	var w rgPW
++	w := rgPW{b: make([]byte, 0, 10+37*len(keys))}
+ 	w.u(uint64(len(keys)))
+ 	for _, k := range keys {
+ 		w.b = append(w.b, k[:]...)

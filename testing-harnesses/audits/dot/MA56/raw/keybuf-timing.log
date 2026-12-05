@@ -1,0 +1,156 @@
+
+=== keybuf-keybuf-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Save/8192/sparse         	      19	   9367007 ns/op	 3262833 B/op	      73 allocs/op
+BenchmarkMA56Save/8192/dense          	      22	  10810987 ns/op	 3262769 B/op	      73 allocs/op
+BenchmarkMA56Save/8192/compressible   	      36	   5175724 ns/op	 2312770 B/op	      63 allocs/op
+BenchmarkMA56Save/131169/sparse       	       1	 193235459 ns/op	41900680 B/op	     110 allocs/op
+BenchmarkMA56Save/131169/dense        	       1	 486926224 ns/op	41880168 B/op	      99 allocs/op
+BenchmarkMA56Save/131169/compressible 	       2	 126375693 ns/op	27998876 B/op	      84 allocs/op
+PASS
+
+=== keybuf-keybuf-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Save/8192/sparse         	      21	   8077249 ns/op	 3262836 B/op	      73 allocs/op
+BenchmarkMA56Save/8192/dense          	      26	   7939046 ns/op	 3262708 B/op	      73 allocs/op
+BenchmarkMA56Save/8192/compressible   	      38	   4772160 ns/op	 2312759 B/op	      63 allocs/op
+BenchmarkMA56Save/131169/sparse       	       2	 146038613 ns/op	41890124 B/op	      99 allocs/op
+BenchmarkMA56Save/131169/dense        	       1	 160762107 ns/op	41880200 B/op	      99 allocs/op
+BenchmarkMA56Save/131169/compressible 	       1	 216455202 ns/op	28003304 B/op	      89 allocs/op
+PASS
+
+=== keybuf-keybuf-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Save/8192/sparse         	      19	   9638771 ns/op	 3262882 B/op	      73 allocs/op
+BenchmarkMA56Save/8192/dense          	      24	   7649957 ns/op	 3262735 B/op	      73 allocs/op
+BenchmarkMA56Save/8192/compressible   	      42	   4877424 ns/op	 2312738 B/op	      63 allocs/op
+BenchmarkMA56Save/131169/sparse       	       1	 187718286 ns/op	41900696 B/op	     110 allocs/op
+BenchmarkMA56Save/131169/dense        	       1	 221157028 ns/op	41880200 B/op	      99 allocs/op
+BenchmarkMA56Save/131169/compressible 	       1	 511370535 ns/op	28003304 B/op	      89 allocs/op
+PASS
+
+=== keybuf-keybuf-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Save/8192/sparse         	      25	   7542829 ns/op	 3262721 B/op	      73 allocs/op
+BenchmarkMA56Save/8192/dense          	      26	   7682426 ns/op	 3262706 B/op	      73 allocs/op
+BenchmarkMA56Save/8192/compressible   	      42	   4963191 ns/op	 2312736 B/op	      63 allocs/op
+BenchmarkMA56Save/131169/sparse       	       2	 160665788 ns/op	41890108 B/op	      99 allocs/op
+BenchmarkMA56Save/131169/dense        	       1	 563361674 ns/op	41880200 B/op	      99 allocs/op
+BenchmarkMA56Save/131169/compressible 	       2	 121061484 ns/op	27998876 B/op	      84 allocs/op
+PASS
+
+=== keybuf-packed-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Save/8192/sparse         	      36	   4833069 ns/op	 2020110 B/op	      47 allocs/op
+BenchmarkMA56Save/8192/dense          	      42	   4756129 ns/op	 2019994 B/op	      47 allocs/op
+BenchmarkMA56Save/8192/compressible   	      90	   2238945 ns/op	 1791032 B/op	      40 allocs/op
+BenchmarkMA56Save/131169/sparse       	       2	  98541424 ns/op	19979124 B/op	      61 allocs/op
+BenchmarkMA56Save/131169/dense        	       2	  92225226 ns/op	19964788 B/op	      56 allocs/op
+BenchmarkMA56Save/131169/compressible 	       3	  54856240 ns/op	17153824 B/op	      47 allocs/op
+PASS
+
+=== keybuf-packed-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Save/8192/sparse         	      33	   5108899 ns/op	 2020132 B/op	      47 allocs/op
+BenchmarkMA56Save/8192/dense          	      37	   5101219 ns/op	 2020054 B/op	      47 allocs/op
+BenchmarkMA56Save/8192/compressible   	     100	   2920607 ns/op	 1790960 B/op	      40 allocs/op
+BenchmarkMA56Save/131169/sparse       	       2	 108389600 ns/op	19981944 B/op	      65 allocs/op
+BenchmarkMA56Save/131169/dense        	       2	  90577420 ns/op	19964804 B/op	      56 allocs/op
+BenchmarkMA56Save/131169/compressible 	       3	  58052694 ns/op	17153824 B/op	      47 allocs/op
+PASS
+
+=== keybuf-packed-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Save/8192/sparse         	      34	   4922740 ns/op	 2020076 B/op	      47 allocs/op
+BenchmarkMA56Save/8192/dense          	      42	   4944581 ns/op	 2019994 B/op	      47 allocs/op
+BenchmarkMA56Save/8192/compressible   	     100	   2093371 ns/op	 1790960 B/op	      40 allocs/op
+BenchmarkMA56Save/131169/sparse       	       2	  97704374 ns/op	19979108 B/op	      61 allocs/op
+BenchmarkMA56Save/131169/dense        	       2	 105694368 ns/op	19964804 B/op	      56 allocs/op
+BenchmarkMA56Save/131169/compressible 	       3	  61203329 ns/op	17153824 B/op	      47 allocs/op
+PASS
+
+=== keybuf-packed-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Save/8192/sparse         	      38	   4925057 ns/op	 2020097 B/op	      47 allocs/op
+BenchmarkMA56Save/8192/dense          	      42	   4972417 ns/op	 2020026 B/op	      47 allocs/op
+BenchmarkMA56Save/8192/compressible   	      81	   5514777 ns/op	 1790880 B/op	      40 allocs/op
+BenchmarkMA56Save/131169/sparse       	       2	 126399004 ns/op	19979156 B/op	      61 allocs/op
+BenchmarkMA56Save/131169/dense        	       2	  92743976 ns/op	19964788 B/op	      56 allocs/op
+BenchmarkMA56Save/131169/compressible 	       3	  56802739 ns/op	17153824 B/op	      47 allocs/op
+PASS
+
+=== keybuf-stock-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Save/8192/sparse         	      21	   8466017 ns/op	 3636740 B/op	      88 allocs/op
+BenchmarkMA56Save/8192/dense          	      25	   8452724 ns/op	 3636673 B/op	      88 allocs/op
+BenchmarkMA56Save/8192/compressible   	      38	   6073371 ns/op	 2686711 B/op	      78 allocs/op
+BenchmarkMA56Save/131169/sparse       	       1	 216346638 ns/op	51097432 B/op	     137 allocs/op
+BenchmarkMA56Save/131169/dense        	       1	 216963078 ns/op	51076840 B/op	     126 allocs/op
+BenchmarkMA56Save/131169/compressible 	       2	 129396896 ns/op	37195612 B/op	     111 allocs/op
+PASS
+
+=== keybuf-stock-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Save/8192/sparse         	      24	   7856488 ns/op	 3636737 B/op	      88 allocs/op
+BenchmarkMA56Save/8192/dense          	      26	   7594697 ns/op	 3636660 B/op	      88 allocs/op
+BenchmarkMA56Save/8192/compressible   	      40	   4820328 ns/op	 2686700 B/op	      78 allocs/op
+BenchmarkMA56Save/131169/sparse       	       1	 163481748 ns/op	51097416 B/op	     137 allocs/op
+BenchmarkMA56Save/131169/dense        	       1	 163081756 ns/op	51076904 B/op	     126 allocs/op
+BenchmarkMA56Save/131169/compressible 	       2	 106302306 ns/op	37195612 B/op	     111 allocs/op
+PASS
+
+=== keybuf-stock-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Save/8192/sparse         	      19	   9188588 ns/op	 3636834 B/op	      88 allocs/op
+BenchmarkMA56Save/8192/dense          	      25	   7557846 ns/op	 3636673 B/op	      88 allocs/op
+BenchmarkMA56Save/8192/compressible   	      43	   4778399 ns/op	 2686685 B/op	      78 allocs/op
+BenchmarkMA56Save/131169/sparse       	       1	 435560606 ns/op	51097416 B/op	     137 allocs/op
+BenchmarkMA56Save/131169/dense        	       1	 198909946 ns/op	51076936 B/op	     126 allocs/op
+BenchmarkMA56Save/131169/compressible 	       2	 118706101 ns/op	37195612 B/op	     111 allocs/op
+PASS
+
+=== keybuf-stock-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Save/8192/sparse         	      22	   8079946 ns/op	 3636770 B/op	      88 allocs/op
+BenchmarkMA56Save/8192/dense          	      25	   7973577 ns/op	 3636672 B/op	      88 allocs/op
+BenchmarkMA56Save/8192/compressible   	      40	   5026206 ns/op	 2686701 B/op	      78 allocs/op
+BenchmarkMA56Save/131169/sparse       	       1	 166690429 ns/op	51097432 B/op	     137 allocs/op
+BenchmarkMA56Save/131169/dense        	       1	 171921420 ns/op	51076904 B/op	     126 allocs/op
+BenchmarkMA56Save/131169/compressible 	       2	 116751248 ns/op	37195612 B/op	     111 allocs/op
+PASS

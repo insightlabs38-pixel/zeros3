@@ -1,0 +1,60 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -89393,10 +89393,10 @@
+ 
+ const rgReadTabMax = 1 << 17
+ 
+-// readTab looks up v's closure; it returns the persistent key for storing a miss (nil: not keyable).
+-func (g *rgGraph) readTab(e *rgEval, v int32, whole bool) (rgReadCosts, *[16]byte, bool) {
++// readTab looks up v's closure and reports the exact persistent key and whether it can be stored.
++func (g *rgGraph) readTab(e *rgEval, v int32, whole bool) (rgReadCosts, [16]byte, bool, bool) {
+ 	if g.pc == nil {
+-		return rgReadCosts{}, nil, false
++		return rgReadCosts{}, [16]byte{}, false, false
+ 	}
+ 	if g.rtab == nil {
+ 		g.rtab = &rgReadTab{k: g.pc.key('R', fmt.Appendf(nil, "%v|%d", g.model, g.block)), m: map[[16]byte]rgReadCosts{}, used: map[[16]byte]bool{}}
+@@ -89453,7 +89453,7 @@
+ 		return true
+ 	}
+ 	if !walk(v) {
+-		return rgReadCosts{}, nil, false
++		return rgReadCosts{}, [16]byte{}, false, false
+ 	}
+ 	sum := sha256.Sum256(w.b)
+ 	var k [16]byte
+@@ -89462,10 +89462,10 @@
+ 	if ok && (c.hasWhole || !whole) {
+ 		g.rtab.used[k] = true
+ 		g.pc.st.ReadHits++
+-		return c, &k, true
++		return c, k, true, true
+ 	}
+ 	g.pc.st.ReadMisses++
+-	return rgReadCosts{}, &k, false
++	return rgReadCosts{}, k, true, false
+ }
+ 
+ // saveReadTab keeps the entries this pass used and those it added, within rgReadTabMax.
+@@ -90008,7 +90008,7 @@
+ 			if whole {
+ 				e.wh[v] = c.whole
+ 			}
+-		} else if c, pk, ok := e.g.readTab(e, v, whole); ok {
++		} else if c, pk, keyable, ok := e.g.readTab(e, v, whole); ok {
+ 			// DF24: the same closure was priced by an earlier pass
+ 			e.rc[v], e.wh[v] = c.sparse, c.whole
+ 			if key != nil {
+@@ -90024,9 +90024,9 @@
+ 			if whole {
+ 				e.wh[v] = e.g.wholeCost(e, v)
+ 			}
+-			if pk != nil {
+-				e.g.rtab.m[*pk] = rgReadCosts{e.rc[v], e.wh[v], whole}
+-				e.g.rtab.used[*pk], e.g.rtab.dirty = true, true
++			if keyable {
++				e.g.rtab.m[pk] = rgReadCosts{e.rc[v], e.wh[v], whole}
++				e.g.rtab.used[pk], e.g.rtab.dirty = true, true
+ 			}
+ 			if key != nil {
+ 				if mm.m == nil || len(mm.m) >= rgReadMemoMax {

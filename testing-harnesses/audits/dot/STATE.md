@@ -1,11 +1,5 @@
 # ZeroS3 Dot research state
 
-- MA56 ACTIVE, owner `8aa06e83a707fb4850d45c19ba9de7b4`, lease through 2026-12-05T11:41:53Z.
-- MA55 closed at db6cf4ab91a4c62e2bb5a2051491889e435ad84b. Freeze closed DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43; DF40 remains active.
-- Scope: authority CLI/memory controls, persistent optimizer read-cost keys, exact cache serialization and adjacent memo shape. See MA56/PLAN.md.
-
-- First exactness checkpoint: stock and combined prototype match all key, file, memory-floor and native optimizer receipts. The native restart reused 18 persisted read costs and selected the same five changes. Independent benchmark lanes are running.
-
-- Independently reproduced and fixed GOGC=off lifting the offline soft limit and positive MiB overflow. Stock failed only the affected controls; each isolated fix passed its lane. The store close/reopen and extended exact cache controls now pass on stock. Next: 3x-cap exact prefix, a genuinely nonescaping key buffer, and five matched selected pairs.
-
-- 393,216-row canonical cutoff: exact prefix across 8 stress controls. Five paired timings beat both stock and split-only sorting for naturally distributed keys, not uniformly on contrived first-byte ties. Current frontier: bounded stack key and exact key-slice capacity cohorts; all accepted mechanisms still require selected composition and race.
+- MA56 closed EFFECTIVE, 2026-12-05T11:06:29Z. Verified two offline configuration defects and exact cap-aware read-cache acceleration. Final sparse 393,216-row stress: 554 to 122 ms and 76.48 to 25.46 MB allocated; zero allocations on tiny/shared keys. The native close/reopen kept five identical decisions and reused 18 read costs.
+- Reviewed closed DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43 lines 88660–89562, plus adjacent read-cost/cache callers. Latest upstream observed fa57fbe5ea07013ee4e0b216cb113196bd9cc0ed. Independent experiments and tested patch composition are only on audit/dot.
+- Next LR37: exact persisted read-cost value compression with native file controls. Next implementation range begins at DF39 line 89564 or the equivalent on the newest closed pin. See MA56/NEXT.md. No lease claimed.

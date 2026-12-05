@@ -1,0 +1,15 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -89474,7 +89474,11 @@
+ 	if t == nil || !t.dirty {
+ 		return
+ 	}
+-	keys := slices.Collect(maps.Keys(t.m))
++	keys := make([][16]byte, 0, len(t.m))
++	for k := range t.m {
++		keys = append(keys, k)
++	}
++
+ 	slices.SortFunc(keys, func(a, b [16]byte) int {
+ 		return cmp.Or(cmp.Compare(b2i(t.used[b]), b2i(t.used[a])), bytes.Compare(a[:], b[:]))
+ 	})

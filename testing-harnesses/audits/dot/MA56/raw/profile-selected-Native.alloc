@@ -1,0 +1,38 @@
+File: selected.test
+Build ID: cdc495dc72e8f6bb7c0ed7c0bd1e31500bdca2a1
+Type: alloc_space
+Time: 2026-12-05 06:02:21 EST
+Showing nodes accounting for 1049.87MB, 93.79% of 1119.40MB total
+Dropped 314 nodes (cum <= 5.60MB)
+Showing top 30 nodes out of 61
+      flat  flat%   sum%        cum   cum%
+  208.08MB 18.59% 18.59%   208.08MB 18.59%  compress/flate.(*dictDecoder).init (inline)
+  206.06MB 18.41% 37.00%   206.09MB 18.41%  io.ReadAll
+     112MB 10.01% 47.00%      112MB 10.01%  zeros3.dwDcoreBuildIndex
+   95.54MB  8.54% 55.54%   100.93MB  9.02%  zeros3.newRSIndex
+   83.50MB  7.46% 63.00%    83.62MB  7.47%  zeros3.(*rsIndex).rank
+   76.34MB  6.82% 69.82%    76.34MB  6.82%  compress/flate.newFastEnc (inline)
+   58.28MB  5.21% 75.02%   151.42MB 13.53%  compress/flate.NewWriter (inline)
+   52.73MB  4.71% 79.73%    52.73MB  4.71%  zeros3.decodeRGFeatEntry
+   50.12MB  4.48% 84.21%   258.20MB 23.07%  compress/flate.NewReader
+   28.81MB  2.57% 86.78%    28.81MB  2.57%  encoding/binary.AppendUvarint (inline)
+   15.17MB  1.36% 88.14%    15.17MB  1.36%  zeros3.(*rgPR).layout
+   14.17MB  1.27% 89.41%    93.14MB  8.32%  compress/flate.(*compressor).init
+   13.35MB  1.19% 90.60%    13.35MB  1.19%  zeros3.(*rgGraph).rsShare
+   10.63MB  0.95% 91.55%    10.63MB  0.95%  compress/flate.(*fastGen).addBlock
+    5.67MB  0.51% 92.05%     5.67MB  0.51%  syscall.ByteSliceFromString
+    4.99MB  0.45% 92.50%     7.81MB   0.7%  zeros3.(*authRecord).marshal
+    4.62MB  0.41% 92.91%    35.45MB  3.17%  zeros3.(*rgGraph).decodeOptions
+    2.75MB  0.25% 93.16%  1068.40MB 95.44%  zeros3.(*rgGraph).generate
+    1.59MB  0.14% 93.30%     7.64MB  0.68%  zeros3.(*rgPlanCache).scan
+    1.04MB 0.093% 93.39%     7.14MB  0.64%  zeros3.(*rgGraph).cdcOpt
+    0.82MB 0.074% 93.47%     8.72MB  0.78%  zeros3.(*rgGraph).readTab
+    0.81MB 0.073% 93.54%   173.88MB 15.53%  zeros3.(*rgGraph).pairBegin
+    0.72MB 0.064% 93.60%    15.53MB  1.39%  zeros3.(*rgGraph).deltaShell
+    0.45MB  0.04% 93.64%     9.16MB  0.82%  zeros3.(*rgEval).readCost
+    0.44MB 0.039% 93.68%   275.17MB 24.58%  zeros3.(*rgGraph).memOptsPar
+    0.42MB 0.037% 93.72%    14.87MB  1.33%  zeros3.(*Store).rgBuild
+    0.38MB 0.034% 93.75%    97.35MB  8.70%  zeros3.(*rgGraph).warmVerify
+    0.18MB 0.016% 93.77%    30.56MB  2.73%  zeros3.(*rgPlanCache).put
+    0.13MB 0.011% 93.78%     5.72MB  0.51%  zeros3.(*Store).eachLiveManifest.func2
+    0.09MB 0.0084% 93.79%  1114.48MB 99.56%  zeros3.(*Store).AuthorityOptimize

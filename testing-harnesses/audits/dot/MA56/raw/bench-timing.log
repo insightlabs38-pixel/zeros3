@@ -1,0 +1,339 @@
+
+=== bench-all-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Key/tiny         	  915579	       214.2 ns/op	     256 B/op	       1 allocs/op
+BenchmarkMA56Key/shared       	  624231	       459.0 ns/op	     256 B/op	       1 allocs/op
+BenchmarkMA56Key/wide         	   71302	      5069 ns/op	    2328 B/op	       7 allocs/op
+BenchmarkMA56Key/rawtail      	   26048	      7320 ns/op	    5848 B/op	      11 allocs/op
+BenchmarkMA56Key/refusal      	   21069	      9022 ns/op	   12376 B/op	      14 allocs/op
+BenchmarkMA56Save/8192/sparse 	      33	   5497021 ns/op	 2394084 B/op	      62 allocs/op
+BenchmarkMA56Save/8192/dense  	      39	   5218074 ns/op	 2393994 B/op	      62 allocs/op
+BenchmarkMA56Save/8192/compressible         	      98	   2563172 ns/op	 2164914 B/op	      55 allocs/op
+BenchmarkMA56Save/131169/sparse             	       2	 128545304 ns/op	29175876 B/op	      88 allocs/op
+BenchmarkMA56Save/131169/dense              	       2	 102156516 ns/op	29161540 B/op	      83 allocs/op
+BenchmarkMA56Save/131169/compressible       	       3	  58069501 ns/op	26350560 B/op	      74 allocs/op
+BenchmarkMA56Native                         	      33	   5572777 ns/op	 5480768 B/op	    6040 allocs/op
+PASS
+
+=== bench-all-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Key/tiny         	  866934	       231.5 ns/op	     256 B/op	       1 allocs/op
+BenchmarkMA56Key/shared       	  565093	       452.3 ns/op	     256 B/op	       1 allocs/op
+BenchmarkMA56Key/wide         	   76023	      2544 ns/op	    2328 B/op	       7 allocs/op
+BenchmarkMA56Key/rawtail      	   23145	      7863 ns/op	    5848 B/op	      11 allocs/op
+BenchmarkMA56Key/refusal      	   20784	      9355 ns/op	   12376 B/op	      14 allocs/op
+BenchmarkMA56Save/8192/sparse 	      31	   5992008 ns/op	 2394101 B/op	      62 allocs/op
+BenchmarkMA56Save/8192/dense  	      40	   5133224 ns/op	 2393989 B/op	      62 allocs/op
+BenchmarkMA56Save/8192/compressible         	      92	   3424921 ns/op	 2164920 B/op	      55 allocs/op
+BenchmarkMA56Save/131169/sparse             	       2	 110069016 ns/op	29175892 B/op	      88 allocs/op
+BenchmarkMA56Save/131169/dense              	       2	 110669582 ns/op	29161524 B/op	      83 allocs/op
+BenchmarkMA56Save/131169/compressible       	       3	  65246338 ns/op	26350560 B/op	      74 allocs/op
+BenchmarkMA56Native                         	      33	   5820654 ns/op	 5480764 B/op	    6040 allocs/op
+PASS
+
+=== bench-all-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Key/tiny         	  919183	       243.0 ns/op	     256 B/op	       1 allocs/op
+BenchmarkMA56Key/shared       	  484420	       464.7 ns/op	     256 B/op	       1 allocs/op
+BenchmarkMA56Key/wide         	   72138	      2625 ns/op	    2328 B/op	       7 allocs/op
+BenchmarkMA56Key/rawtail      	   28074	      7303 ns/op	    5848 B/op	      11 allocs/op
+BenchmarkMA56Key/refusal      	   13515	     13034 ns/op	   12376 B/op	      14 allocs/op
+BenchmarkMA56Save/8192/sparse 	      27	   6237942 ns/op	 2394095 B/op	      62 allocs/op
+BenchmarkMA56Save/8192/dense  	      33	   5633514 ns/op	 2394035 B/op	      62 allocs/op
+BenchmarkMA56Save/8192/compressible         	      98	   4885983 ns/op	 2164971 B/op	      55 allocs/op
+BenchmarkMA56Save/131169/sparse             	       2	 108141900 ns/op	29175892 B/op	      88 allocs/op
+BenchmarkMA56Save/131169/dense              	       2	  94336894 ns/op	29161540 B/op	      83 allocs/op
+BenchmarkMA56Save/131169/compressible       	       3	  57232151 ns/op	26350560 B/op	      74 allocs/op
+BenchmarkMA56Native                         	      36	   7886004 ns/op	 5480820 B/op	    6041 allocs/op
+PASS
+
+=== bench-presize-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Save/8192/sparse         	      22	   7335678 ns/op	 2394218 B/op	      62 allocs/op
+BenchmarkMA56Save/8192/dense          	      26	   7370861 ns/op	 2394108 B/op	      62 allocs/op
+BenchmarkMA56Save/8192/compressible   	      44	   4735617 ns/op	 2165025 B/op	      55 allocs/op
+BenchmarkMA56Save/131169/sparse       	       2	 148407301 ns/op	29175892 B/op	      88 allocs/op
+BenchmarkMA56Save/131169/dense        	       1	 160095472 ns/op	29165968 B/op	      88 allocs/op
+BenchmarkMA56Save/131169/compressible 	       2	 117383664 ns/op	26352036 B/op	      76 allocs/op
+PASS
+
+=== bench-presize-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Save/8192/sparse         	      22	  11214171 ns/op	 2394391 B/op	      62 allocs/op
+BenchmarkMA56Save/8192/dense          	      25	  14146217 ns/op	 2394089 B/op	      62 allocs/op
+BenchmarkMA56Save/8192/compressible   	      36	   6389128 ns/op	 2165070 B/op	      55 allocs/op
+BenchmarkMA56Save/131169/sparse       	       1	 162325360 ns/op	29186464 B/op	      99 allocs/op
+BenchmarkMA56Save/131169/dense        	       1	 175502344 ns/op	29165968 B/op	      88 allocs/op
+BenchmarkMA56Save/131169/compressible 	       1	 282851857 ns/op	26356464 B/op	      81 allocs/op
+PASS
+
+=== bench-presize-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Save/8192/sparse         	      21	   7782178 ns/op	 2394238 B/op	      62 allocs/op
+BenchmarkMA56Save/8192/dense          	      20	   8126541 ns/op	 2394210 B/op	      62 allocs/op
+BenchmarkMA56Save/8192/compressible   	      43	   5266427 ns/op	 2165029 B/op	      55 allocs/op
+BenchmarkMA56Save/131169/sparse       	       2	 154982534 ns/op	29175860 B/op	      88 allocs/op
+BenchmarkMA56Save/131169/dense        	       1	 168077796 ns/op	29165968 B/op	      88 allocs/op
+BenchmarkMA56Save/131169/compressible 	       1	 193716284 ns/op	26356464 B/op	      81 allocs/op
+PASS
+
+=== bench-reserve-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Save/8192/sparse         	      10	  19736488 ns/op	 2411086 B/op	      63 allocs/op
+BenchmarkMA56Save/8192/dense          	      25	   8749408 ns/op	 2410505 B/op	      62 allocs/op
+BenchmarkMA56Save/8192/compressible   	      38	   5541632 ns/op	 2312513 B/op	      55 allocs/op
+BenchmarkMA56Save/131169/sparse       	       1	 169638244 ns/op	29448608 B/op	      99 allocs/op
+BenchmarkMA56Save/131169/dense        	       1	 186427833 ns/op	29428080 B/op	      88 allocs/op
+BenchmarkMA56Save/131169/compressible 	       2	 123839774 ns/op	28711332 B/op	      76 allocs/op
+PASS
+
+=== bench-reserve-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Save/8192/sparse         	      22	   7475489 ns/op	 2410554 B/op	      62 allocs/op
+BenchmarkMA56Save/8192/dense          	      26	   7317677 ns/op	 2410460 B/op	      62 allocs/op
+BenchmarkMA56Save/8192/compressible   	      46	   5236006 ns/op	 2312593 B/op	      55 allocs/op
+BenchmarkMA56Save/131169/sparse       	       1	 448350527 ns/op	29448608 B/op	      99 allocs/op
+BenchmarkMA56Save/131169/dense        	       1	 179683212 ns/op	29428112 B/op	      88 allocs/op
+BenchmarkMA56Save/131169/compressible 	       2	 114113800 ns/op	28711332 B/op	      76 allocs/op
+PASS
+
+=== bench-reserve-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Save/8192/sparse         	      18	  35469925 ns/op	 2411002 B/op	      62 allocs/op
+BenchmarkMA56Save/8192/dense          	      26	  14118387 ns/op	 2410492 B/op	      62 allocs/op
+BenchmarkMA56Save/8192/compressible   	      46	  15617421 ns/op	 2312472 B/op	      55 allocs/op
+BenchmarkMA56Save/131169/sparse       	       1	 226496150 ns/op	29448592 B/op	      99 allocs/op
+BenchmarkMA56Save/131169/dense        	       1	 170017734 ns/op	29428080 B/op	      88 allocs/op
+BenchmarkMA56Save/131169/compressible 	       2	 106483638 ns/op	28711332 B/op	      76 allocs/op
+PASS
+
+=== bench-scratch-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Key/tiny         	  800916	       219.5 ns/op	     272 B/op	       2 allocs/op
+BenchmarkMA56Key/shared       	  555756	       460.4 ns/op	     272 B/op	       2 allocs/op
+BenchmarkMA56Key/wide         	   67336	      2916 ns/op	    2616 B/op	       9 allocs/op
+BenchmarkMA56Key/rawtail      	   25503	      7697 ns/op	    6136 B/op	      13 allocs/op
+BenchmarkMA56Key/refusal      	   21734	      9221 ns/op	   12648 B/op	      15 allocs/op
+PASS
+
+=== bench-scratch-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Key/tiny         	  844249	       230.0 ns/op	     272 B/op	       2 allocs/op
+BenchmarkMA56Key/shared       	  526982	       464.2 ns/op	     272 B/op	       2 allocs/op
+BenchmarkMA56Key/wide         	   69207	      4032 ns/op	    2616 B/op	       9 allocs/op
+BenchmarkMA56Key/rawtail      	   27572	      6975 ns/op	    6136 B/op	      13 allocs/op
+BenchmarkMA56Key/refusal      	   21759	      8932 ns/op	   12648 B/op	      15 allocs/op
+PASS
+
+=== bench-scratch-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Key/tiny         	  825788	       249.6 ns/op	     272 B/op	       2 allocs/op
+BenchmarkMA56Key/shared       	  555030	       534.9 ns/op	     272 B/op	       2 allocs/op
+BenchmarkMA56Key/wide         	   47676	      3513 ns/op	    2616 B/op	       9 allocs/op
+BenchmarkMA56Key/rawtail      	   23775	      7910 ns/op	    6136 B/op	      13 allocs/op
+BenchmarkMA56Key/refusal      	   21656	      9122 ns/op	   12648 B/op	      15 allocs/op
+PASS
+
+=== bench-seen-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Key/tiny         	 1000000	       180.4 ns/op	      72 B/op	       3 allocs/op
+BenchmarkMA56Key/shared       	  416697	       495.6 ns/op	     360 B/op	       5 allocs/op
+BenchmarkMA56Key/wide         	   67735	      2839 ns/op	    3264 B/op	      12 allocs/op
+BenchmarkMA56Key/rawtail      	   10000	     19838 ns/op	    5632 B/op	      15 allocs/op
+BenchmarkMA56Key/refusal      	   20612	      9074 ns/op	   11248 B/op	      17 allocs/op
+PASS
+
+=== bench-seen-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Key/tiny         	 1000000	       187.9 ns/op	      72 B/op	       3 allocs/op
+BenchmarkMA56Key/shared       	  405224	       510.9 ns/op	     360 B/op	       5 allocs/op
+BenchmarkMA56Key/wide         	   71944	      2775 ns/op	    3264 B/op	      12 allocs/op
+BenchmarkMA56Key/rawtail      	   26749	      7246 ns/op	    5632 B/op	      15 allocs/op
+BenchmarkMA56Key/refusal      	   21075	      9141 ns/op	   11248 B/op	      17 allocs/op
+PASS
+
+=== bench-seen-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Key/tiny         	 1000000	       250.5 ns/op	      72 B/op	       3 allocs/op
+BenchmarkMA56Key/shared       	  385258	       551.0 ns/op	     360 B/op	       5 allocs/op
+BenchmarkMA56Key/wide         	   69584	      3007 ns/op	    3264 B/op	      12 allocs/op
+BenchmarkMA56Key/rawtail      	   14059	     11706 ns/op	    5632 B/op	      15 allocs/op
+BenchmarkMA56Key/refusal      	   23456	      8328 ns/op	   11248 B/op	      17 allocs/op
+PASS
+
+=== bench-split-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Save/8192/sparse         	      34	   5335630 ns/op	 3636628 B/op	      88 allocs/op
+BenchmarkMA56Save/8192/dense          	      38	   5300450 ns/op	 3636552 B/op	      88 allocs/op
+BenchmarkMA56Save/8192/compressible   	      63	   3051612 ns/op	 2686620 B/op	      78 allocs/op
+BenchmarkMA56Save/131169/sparse       	       2	 237421854 ns/op	51086828 B/op	     126 allocs/op
+BenchmarkMA56Save/131169/dense        	       2	  97095940 ns/op	51072508 B/op	     121 allocs/op
+BenchmarkMA56Save/131169/compressible 	       2	  80201798 ns/op	37195612 B/op	     111 allocs/op
+PASS
+
+=== bench-split-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Save/8192/sparse         	      31	   5239460 ns/op	 3636652 B/op	      88 allocs/op
+BenchmarkMA56Save/8192/dense          	      40	   5098770 ns/op	 3636541 B/op	      88 allocs/op
+BenchmarkMA56Save/8192/compressible   	      56	   3133740 ns/op	 2686638 B/op	      78 allocs/op
+BenchmarkMA56Save/131169/sparse       	       2	 135954354 ns/op	51086852 B/op	     126 allocs/op
+BenchmarkMA56Save/131169/dense        	       2	 108528472 ns/op	51072492 B/op	     121 allocs/op
+BenchmarkMA56Save/131169/compressible 	       4	  53250225 ns/op	37193398 B/op	     108 allocs/op
+PASS
+
+=== bench-split-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Save/8192/sparse         	      27	   7078980 ns/op	 3636694 B/op	      88 allocs/op
+BenchmarkMA56Save/8192/dense          	      39	   8571862 ns/op	 3636688 B/op	      88 allocs/op
+BenchmarkMA56Save/8192/compressible   	      87	   2951911 ns/op	 2686581 B/op	      78 allocs/op
+BenchmarkMA56Save/131169/sparse       	       2	 115032384 ns/op	51086852 B/op	     126 allocs/op
+BenchmarkMA56Save/131169/dense        	       2	  98253575 ns/op	51072508 B/op	     121 allocs/op
+BenchmarkMA56Save/131169/compressible 	       4	  58218626 ns/op	37193398 B/op	     108 allocs/op
+PASS
+
+=== bench-stock-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Key/tiny         	 1000000	       229.7 ns/op	      72 B/op	       3 allocs/op
+BenchmarkMA56Key/shared       	  376404	       542.2 ns/op	     360 B/op	       5 allocs/op
+BenchmarkMA56Key/wide         	   46744	      3876 ns/op	    3536 B/op	      13 allocs/op
+BenchmarkMA56Key/rawtail      	   25856	      7503 ns/op	    5904 B/op	      16 allocs/op
+BenchmarkMA56Key/refusal      	   19918	      9636 ns/op	   11520 B/op	      18 allocs/op
+BenchmarkMA56Save/8192/sparse 	      24	   8064104 ns/op	 3636737 B/op	      88 allocs/op
+BenchmarkMA56Save/8192/dense  	      25	   7541819 ns/op	 3636672 B/op	      88 allocs/op
+BenchmarkMA56Save/8192/compressible         	      43	   9668674 ns/op	 2686815 B/op	      78 allocs/op
+BenchmarkMA56Save/131169/sparse             	       1	 216663670 ns/op	51097432 B/op	     137 allocs/op
+BenchmarkMA56Save/131169/dense              	       1	 181862376 ns/op	51076936 B/op	     126 allocs/op
+BenchmarkMA56Save/131169/compressible       	       2	 114453286 ns/op	37195612 B/op	     111 allocs/op
+BenchmarkMA56Native                         	      33	   5761692 ns/op	 5478997 B/op	    6088 allocs/op
+PASS
+
+=== bench-stock-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Key/tiny         	 1000000	       298.7 ns/op	      72 B/op	       3 allocs/op
+BenchmarkMA56Key/shared       	  373215	       554.5 ns/op	     360 B/op	       5 allocs/op
+BenchmarkMA56Key/wide         	   40920	      3965 ns/op	    3536 B/op	      13 allocs/op
+BenchmarkMA56Key/rawtail      	   22846	      7981 ns/op	    5904 B/op	      16 allocs/op
+BenchmarkMA56Key/refusal      	   20788	      9103 ns/op	   11520 B/op	      18 allocs/op
+BenchmarkMA56Save/8192/sparse 	      22	   9016064 ns/op	 3636720 B/op	      88 allocs/op
+BenchmarkMA56Save/8192/dense  	      22	  12613650 ns/op	 3636974 B/op	      88 allocs/op
+BenchmarkMA56Save/8192/compressible         	      32	   9680710 ns/op	 2686756 B/op	      78 allocs/op
+BenchmarkMA56Save/131169/sparse             	       1	 175941047 ns/op	51097432 B/op	     137 allocs/op
+BenchmarkMA56Save/131169/dense              	       1	 301833429 ns/op	51076936 B/op	     126 allocs/op
+BenchmarkMA56Save/131169/compressible       	       2	 109502128 ns/op	37195612 B/op	     111 allocs/op
+BenchmarkMA56Native                         	      33	   5594983 ns/op	 5478986 B/op	    6088 allocs/op
+PASS
+
+=== bench-stock-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Key/tiny         	  847308	       194.5 ns/op	      72 B/op	       3 allocs/op
+BenchmarkMA56Key/shared       	  382624	       521.1 ns/op	     360 B/op	       5 allocs/op
+BenchmarkMA56Key/wide         	   50300	      3708 ns/op	    3536 B/op	      13 allocs/op
+BenchmarkMA56Key/rawtail      	   24993	      7447 ns/op	    5904 B/op	      16 allocs/op
+BenchmarkMA56Key/refusal      	   20868	     10461 ns/op	   11520 B/op	      18 allocs/op
+BenchmarkMA56Save/8192/sparse 	      10	  25399210 ns/op	 3637253 B/op	      89 allocs/op
+BenchmarkMA56Save/8192/dense  	      21	  11494370 ns/op	 3636974 B/op	      88 allocs/op
+BenchmarkMA56Save/8192/compressible         	      40	   5827085 ns/op	 2686700 B/op	      78 allocs/op
+BenchmarkMA56Save/131169/sparse             	       1	 216102480 ns/op	51097416 B/op	     137 allocs/op
+BenchmarkMA56Save/131169/dense              	       1	 176745736 ns/op	51076904 B/op	     126 allocs/op
+BenchmarkMA56Save/131169/compressible       	       2	 113188588 ns/op	37195612 B/op	     111 allocs/op
+BenchmarkMA56Native                         	      26	   6425898 ns/op	 5478820 B/op	    6088 allocs/op
+PASS
+
+=== bench-value-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Key/tiny         	 1000000	       188.6 ns/op	      56 B/op	       2 allocs/op
+BenchmarkMA56Key/shared       	  397161	       534.6 ns/op	     344 B/op	       4 allocs/op
+BenchmarkMA56Key/wide         	   54356	      3533 ns/op	    3520 B/op	      12 allocs/op
+BenchmarkMA56Key/rawtail      	   20012	      9116 ns/op	    5888 B/op	      15 allocs/op
+BenchmarkMA56Key/refusal      	   19893	      9272 ns/op	   11520 B/op	      18 allocs/op
+PASS
+
+=== bench-value-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Key/tiny         	 1000000	       186.4 ns/op	      56 B/op	       2 allocs/op
+BenchmarkMA56Key/shared       	  388208	       522.4 ns/op	     344 B/op	       4 allocs/op
+BenchmarkMA56Key/wide         	   51678	      6248 ns/op	    3520 B/op	      12 allocs/op
+BenchmarkMA56Key/rawtail      	   26179	      7428 ns/op	    5888 B/op	      15 allocs/op
+BenchmarkMA56Key/refusal      	   20461	      9288 ns/op	   11520 B/op	      18 allocs/op
+PASS
+
+=== bench-value-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA56Key/tiny         	  871783	       184.7 ns/op	      56 B/op	       2 allocs/op
+BenchmarkMA56Key/shared       	  357236	       597.5 ns/op	     344 B/op	       4 allocs/op
+BenchmarkMA56Key/wide         	   57385	      3226 ns/op	    3520 B/op	      12 allocs/op
+BenchmarkMA56Key/rawtail      	   25830	      7360 ns/op	    5888 B/op	      15 allocs/op
+BenchmarkMA56Key/refusal      	   19192	      9498 ns/op	   11520 B/op	      18 allocs/op
+PASS

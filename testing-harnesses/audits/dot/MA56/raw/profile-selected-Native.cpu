@@ -1,0 +1,38 @@
+File: selected.test
+Build ID: cdc495dc72e8f6bb7c0ed7c0bd1e31500bdca2a1
+Type: cpu
+Time: 2026-12-05 06:02:20 EST
+Duration: 1.58s, Total samples = 1.54s (97.74%)
+Showing nodes accounting for 1.06s, 68.83% of 1.54s total
+Showing top 30 nodes out of 318
+      flat  flat%   sum%        cum   cum%
+     0.09s  5.84%  5.84%      0.13s  8.44%  runtime.tryDeferToSpanScan
+     0.09s  5.84% 11.69%      0.14s  9.09%  zeros3.(*dwDcoreIndex).insertMixed
+     0.08s  5.19% 16.88%      0.08s  5.19%  internal/runtime/syscall/linux.Syscall6
+     0.08s  5.19% 22.08%      0.08s  5.19%  runtime.memclrNoHeapPointers
+     0.06s  3.90% 25.97%      0.07s  4.55%  internal/runtime/maps.(*Map).putSlotSmallFast32
+     0.06s  3.90% 29.87%      0.18s 11.69%  zeros3.(*rsIndex).rank
+     0.05s  3.25% 33.12%      0.17s 11.04%  runtime.scanObject
+     0.05s  3.25% 36.36%      0.05s  3.25%  runtime.typePointers.next
+     0.05s  3.25% 39.61%      0.05s  3.25%  zeros3.(*dwDcoreIndex).insertM
+     0.04s  2.60% 42.21%      0.04s  2.60%  encoding/binary.Uvarint
+     0.03s  1.95% 44.16%      0.03s  1.95%  internal/runtime/maps.ctrlGroup.matchH2 (inline)
+     0.03s  1.95% 46.10%      0.03s  1.95%  runtime.madvise
+     0.03s  1.95% 48.05%      0.03s  1.95%  zeros3.(*rgEval).addComps
+     0.03s  1.95% 50.00%      0.05s  3.25%  zeros3.(*rgGraph).rsShare
+     0.02s  1.30% 51.30%      0.02s  1.30%  crypto/internal/fips140/sha256.blockSHANI
+     0.02s  1.30% 52.60%      0.08s  5.19%  gcWriteBarrier
+     0.02s  1.30% 53.90%      0.02s  1.30%  internal/runtime/maps.memHash32AES
+     0.02s  1.30% 55.19%      0.02s  1.30%  runtime.(*bucket).mp
+     0.02s  1.30% 56.49%      0.05s  3.25%  runtime.findObject
+     0.02s  1.30% 57.79%      0.02s  1.30%  runtime.scanObjectsSmall
+     0.02s  1.30% 59.09%      0.07s  4.55%  runtime.scanblock
+     0.02s  1.30% 60.39%      0.02s  1.30%  runtime.spanOf (inline)
+     0.02s  1.30% 61.69%      0.02s  1.30%  slices.BinarySearch[go.shape.[]int32,go.shape.int32]
+     0.02s  1.30% 62.99%      0.06s  3.90%  zeros3.(*rgEval).invalidate
+     0.02s  1.30% 64.29%      0.02s  1.30%  zeros3.(*rsIndex).postings
+     0.02s  1.30% 65.58%      0.02s  1.30%  zeros3.dwDcore_rollNext
+     0.02s  1.30% 66.88%      0.02s  1.30%  zeros3.infBuild
+     0.01s  0.65% 67.53%      0.01s  0.65%  cmp.Compare[go.shape.int32]
+     0.01s  0.65% 68.18%      0.01s  0.65%  cmp.Or[go.shape.int]
+     0.01s  0.65% 68.83%      0.01s  0.65%  cmpbody

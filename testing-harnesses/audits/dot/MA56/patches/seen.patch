@@ -1,0 +1,52 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -89420,15 +89420,37 @@
+ 		}
+ 	}
+ 	w := rgPW{}
+-	seen := map[int32]int{} // depth-first ordinal: the closure's shape (shared bases, revisits)
++	// Same depth-first ordinal. Most closures can avoid the table
++	// entirely; larger closures spill without changing the byte key.
++	var inline [8]int32
++	var overflow map[int32]int
++	count := 0
+ 	var walk func(x int32) bool
+ 	walk = func(x int32) bool {
+-		if k, ok := seen[x]; ok {
++		if overflow == nil {
++			for k := 0; k < count; k++ {
++				if inline[k] == x {
++					w.u(uint64(k) + 1)
++					return true
++				}
++			}
++		} else if k, ok := overflow[x]; ok {
+ 			w.u(uint64(k) + 1)
+ 			return true
+ 		}
+ 		w.u(0)
+-		seen[x] = len(seen)
++		if count < len(inline) {
++			inline[count] = x
++		} else {
++			if overflow == nil {
++				overflow = make(map[int32]int, 16)
++				for k, v := range inline {
++					overflow[v] = k
++				}
++			}
++			overflow[x] = count
++		}
++		count++
+ 		nd := g.nodes[x]
+ 		w.u(uint64(b2i(nd.live)))
+ 		w.i(nd.size)
+@@ -89438,7 +89460,7 @@
+ 			return true
+ 		}
+ 		o := e.opt(x)
+-		if o.id == ([32]byte{}) || len(seen) > rgReadMemoNodes {
++		if o.id == ([32]byte{}) || count > rgReadMemoNodes {
+ 			return false
+ 		}
+ 		w.sha(o.id)

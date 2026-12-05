@@ -1,0 +1,19 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -89479,7 +89479,15 @@
+ 		return cmp.Or(cmp.Compare(b2i(t.used[b]), b2i(t.used[a])), bytes.Compare(a[:], b[:]))
+ 	})
+ 	keys = keys[:min(len(keys), rgReadTabMax)]
+-	var w rgPW
++	// Exact varint output sizes, including unusual floating-point bit
++	// patterns, keep byte identity and avoid append growth.
++	encodedLen := func(x uint64) int { return (bits.Len64(x|1) + 6) / 7 }
++	n := encodedLen(uint64(len(keys))) + 17*len(keys)
++	for _, k := range keys {
++		c := t.m[k]
++		n += encodedLen(math.Float64bits(c.sparse)) + encodedLen(math.Float64bits(c.whole))
++	}
++	w := rgPW{b: make([]byte, 0, n)}
+ 	w.u(uint64(len(keys)))
+ 	for _, k := range keys {
+ 		w.b = append(w.b, k[:]...)

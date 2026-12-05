@@ -1,0 +1,38 @@
+File: stock.test
+Build ID: 75aa5285c52bc6761cb90bc4ebf31b82945dc0a1
+Type: alloc_space
+Time: 2026-12-05 06:02:18 EST
+Showing nodes accounting for 919.58MB, 93.00% of 988.79MB total
+Dropped 321 nodes (cum <= 4.94MB)
+Showing top 30 nodes out of 57
+      flat  flat%   sum%        cum   cum%
+  184.65MB 18.67% 18.67%   184.65MB 18.67%  compress/flate.(*dictDecoder).init (inline)
+  172.41MB 17.44% 36.11%   172.47MB 17.44%  io.ReadAll
+     112MB 11.33% 47.44%      112MB 11.33%  zeros3.dwDcoreBuildIndex
+   83.34MB  8.43% 55.87%    87.89MB  8.89%  zeros3.newRSIndex
+   71.53MB  7.23% 63.10%    71.59MB  7.24%  zeros3.(*rsIndex).rank
+   66.89MB  6.76% 69.86%    66.89MB  6.76%  compress/flate.newFastEnc (inline)
+   52.09MB  5.27% 75.13%   133.27MB 13.48%  compress/flate.NewWriter (inline)
+   44.38MB  4.49% 79.62%   229.03MB 23.16%  compress/flate.NewReader
+   44.09MB  4.46% 84.08%    44.09MB  4.46%  zeros3.decodeRGFeatEntry
+   25.60MB  2.59% 86.67%    25.60MB  2.59%  encoding/binary.AppendUvarint (inline)
+   12.26MB  1.24% 87.91%    12.26MB  1.24%  zeros3.(*rgPR).layout
+   12.14MB  1.23% 89.14%    81.17MB  8.21%  compress/flate.(*compressor).init
+   11.43MB  1.16% 90.29%    11.43MB  1.16%  zeros3.(*rgGraph).rsShare
+   10.63MB  1.07% 91.37%    10.63MB  1.07%  compress/flate.(*fastGen).addBlock
+    3.96MB   0.4% 91.77%     6.21MB  0.63%  zeros3.(*authRecord).marshal
+    3.62MB  0.37% 92.13%    29.61MB  2.99%  zeros3.(*rgGraph).decodeOptions
+    2.57MB  0.26% 92.39%   941.76MB 95.24%  zeros3.(*rgGraph).generate
+    1.05MB  0.11% 92.50%     6.93MB   0.7%  zeros3.(*rgPlanCache).scan
+       1MB   0.1% 92.60%     6.59MB  0.67%  zeros3.(*rgGraph).cdcOpt
+    0.69MB  0.07% 92.67%   152.31MB 15.40%  zeros3.(*rgGraph).pairBegin
+    0.63MB 0.063% 92.74%    13.14MB  1.33%  zeros3.(*rgGraph).deltaShell
+    0.48MB 0.048% 92.78%    12.60MB  1.27%  zeros3.(*Store).rgBuild
+    0.48MB 0.048% 92.83%     8.25MB  0.83%  zeros3.(*rgEval).readCost
+    0.47MB 0.048% 92.88%     7.74MB  0.78%  zeros3.(*rgGraph).readTab
+    0.41MB 0.041% 92.92%   253.74MB 25.66%  zeros3.(*rgGraph).memOptsPar
+    0.28MB 0.029% 92.95%    83.31MB  8.43%  zeros3.(*rgGraph).warmVerify
+    0.25MB 0.026% 92.97%   984.15MB 99.53%  zeros3.(*Store).AuthorityOptimize
+    0.23MB 0.023% 93.00%    30.45MB  3.08%  zeros3.(*rgPlanCache).put
+    0.03MB 0.0032% 93.00%   113.42MB 11.47%  zeros3.newPackCompressor
+         0     0% 93.00%    14.04MB  1.42%  compress/flate.(*Writer).Close (inline)
