@@ -118,29 +118,34 @@ func TestMA78WarmDirectBody(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	ctx := s.newAuthCtx()
-	ctx.cc = nil
-	ab, _, e := ctx.body(sha256.Sum256(b), int64(len(b)), 1)
-	if e != nil {
-		t.Fatalf("fixture not admitted %v %+v", e, rep.Plans)
-	}
-	x, ok := ab.(*authZN7Body)
-	if !ok {
-		t.Fatalf("need native ZN7 body, got %T", ab)
-	}
-	// Native direct-range bridge serializes these in this object's reader.
-	x.directRange = true
-	rd := &ma78CountWrapper{back: x.obj.r}
-	x.obj.r = rd
-	for j := 0; j < 24; j++ {
-		i := off + int64(j%8)*256
-		p := make([]byte, 1024)
-		if n, e := x.ReadAt(p, i); e != nil || n != len(p) || !bytes.Equal(p, b[i:i+int64(len(p))]) {
-			t.Fatal(n, e)
+	for _, mode := range []string{"same-window", "wide"} {
+		ctx := s.newAuthCtx()
+		ctx.cc = nil
+		ab, _, e := ctx.body(sha256.Sum256(b), int64(len(b)), 1)
+		if e != nil {
+			t.Fatalf("fixture not admitted %v %+v", e, rep.Plans)
 		}
+		x, ok := ab.(*authZN7Body)
+		if !ok {
+			t.Fatalf("need native ZN7 body, got %T", ab)
+		}
+		// Native direct-range bridge serializes these in this object's reader.
+		x.directRange = true
+		rd := &ma78CountWrapper{back: x.obj.r}
+		x.obj.r = rd
+		for j := 0; j < 24; j++ {
+			i := off + int64(j%8)*256
+			if mode == "wide" {
+				i = off + int64(j%12)*(int64(len(target))-4096)/11
+			}
+			p := make([]byte, 1024)
+			if n, e := x.ReadAt(p, i); e != nil || n != len(p) || !bytes.Equal(p, b[i:i+int64(len(p))]) {
+				t.Fatal(n, e)
+			}
+		}
+		fmt.Printf("ma78-warm mode=%s calls=24 recordRead=%d recordBytes=%d verifiedPieces=%d pieceBytes=%d\n",
+			mode, rd.calls.Load(), rd.bytes.Load(), ctx.st.pieceReads.Load(), ctx.st.pieceBytes.Load())
 	}
-	fmt.Printf("ma78-warm distinct=8 calls=24 recordRead=%d recordBytes=%d verifiedPieces=%d pieceBytes=%d\n",
-		rd.calls.Load(), rd.bytes.Load(), ctx.st.pieceReads.Load(), ctx.st.pieceBytes.Load())
 }
 
 func BenchmarkMA78Gather(b *testing.B) {

@@ -1,0 +1,15 @@
+=== RUN   TestMA78NestedWorkingSets
+ma78-exact nested cache=65536 workers=1 sha=3233de72911299e0399acd98cee2a6a14db8ec03a1f859e405b8b61b0638856c
+ma78-nested cache=65536 workers=1 rootReads=8 middleReads=8 rootBytes=737614 middleBytes=73232 opens=2 windows=80
+ma78-exact nested cache=65536 workers=8 sha=3233de72911299e0399acd98cee2a6a14db8ec03a1f859e405b8b61b0638856c
+ma78-nested cache=65536 workers=8 rootReads=49 middleReads=49 rootBytes=4520759 middleBytes=456924 opens=2 windows=162
+ma78-exact nested cache=524288 workers=1 sha=3233de72911299e0399acd98cee2a6a14db8ec03a1f859e405b8b61b0638856c
+ma78-nested cache=524288 workers=1 rootReads=4 middleReads=8 rootBytes=368807 middleBytes=73232 opens=2 windows=76
+ma78-exact nested cache=524288 workers=8 sha=3233de72911299e0399acd98cee2a6a14db8ec03a1f859e405b8b61b0638856c
+ma78-nested cache=524288 workers=8 rootReads=12 middleReads=28 rootBytes=1111820 middleBytes=275326 opens=2 windows=104
+ma78-exact nested cache=2097152 workers=1 sha=3233de72911299e0399acd98cee2a6a14db8ec03a1f859e405b8b61b0638856c
+ma78-nested cache=2097152 workers=1 rootReads=4 middleReads=8 rootBytes=368807 middleBytes=73232 opens=2 windows=76
+ma78-exact nested cache=2097152 workers=8 sha=3233de72911299e0399acd98cee2a6a14db8ec03a1f859e405b8b61b0638856c
+ma78-nested cache=2097152 workers=8 rootReads=16 middleReads=37 rootBytes=1478574 middleBytes=346974 opens=2 windows=117
+--- PASS: TestMA78NestedWorkingSets (0.29s)
+PASS

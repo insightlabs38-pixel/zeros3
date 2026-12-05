@@ -1,5 +1,5 @@
 # ZeroS3 Dot research state
 
-- MA78 ACTIVE, owner 154290afcb13814e3b53b5f6789523, heartbeat 2026-12-05T19:43:13Z, lease through 2026-12-05T20:28:13Z. Closed DF40 71441eebdf2d614abc7c912fd19a150460d65c1b contiguous 112661–114297.
-- Matching authentic cold fan-in, cancellation, reordered native packed reads, warm per-body replay and exact directory outputs. Independent code and receipts are saved. Finish separate cold controls, bounded retention, native suite and race.
-- Prior LR47 5b85edc6bcfe76a985c9a01f85b822d8425d15a4. DF41 active at preflight; all publication only audit/dot.
+- MA78 closed EFFECTIVE, 2026-12-05T19:45:58Z, closed DF40 71441eebdf2d614abc7c912fd19a150460d65c1b contiguous lines 112661–114297. Exact verified reuse for nested windows, dependency/aux acquisition, packed row gathering, direct range body cache and native directory serialization.
+- Eight scoped race and eleven ordinary native tests, standalone build/vet and paired exact comparisons passed. Main production file unchanged; all patches under audit/dot.
+- Prior LR47 5b85edc6bcfe76a985c9a01f85b822d8425d15a4. Next MA79 starts 114298 at authZN7Info on DF40 if no newer explicit close. Next reconcile DF41 active changes and study real admission/factor-count paths. No lease claimed.

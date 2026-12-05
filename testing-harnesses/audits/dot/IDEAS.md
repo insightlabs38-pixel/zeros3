@@ -485,3 +485,10 @@ made the repeated larger archive and applied-reclaim wins possible. Use a
 small, independently validated chooser plus verified full-byte fallback;
 do not use low apparent rank, a single favorable window, or a sparse-read
 logical union as sufficient evidence. Olmicro remains a strong negative.
+
+### MA78-IDEA-01: Measure the independent lifetime of direct reader cache budgets
+Repeated native probes into the same verified ZN7 body can reuse decoded
+windows even when underlying pieces are already cache-hot. The tested
+cap is 4 MiB per body, with request-local resolver and gap state. Before
+raising it, compare wide churn, many parallel models and both direct
+authority and ordinary fallback sources at the same total RSS.

@@ -1,0 +1,156 @@
+variant=stock run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA78Directory/16/false-2         	   91938	      1286 ns/op	    1432 B/op	       6 allocs/op
+BenchmarkMA78Directory/16/true-2          	     748	    139730 ns/op	  284849 B/op	      70 allocs/op
+BenchmarkMA78Directory/128/false-2        	   17469	      5799 ns/op	   11160 B/op	      10 allocs/op
+BenchmarkMA78Directory/128/true-2         	    1117	    138604 ns/op	  302514 B/op	      71 allocs/op
+BenchmarkMA78Directory/16384/false-2      	     160	    705290 ns/op	 1537440 B/op	      26 allocs/op
+BenchmarkMA78Directory/16384/true-2       	     112	    970001 ns/op	 2138815 B/op	      82 allocs/op
+BenchmarkMA78Directory/65536/false-2      	      36	   3056555 ns/op	 6641056 B/op	      32 allocs/op
+BenchmarkMA78Directory/65536/true-2       	      37	   3220648 ns/op	 6800067 B/op	      87 allocs/op
+BenchmarkMA78Gather/memory/4-2            	     944	    296700 ns/op	1767.07 MB/s	       128.0 read/op	  524312 B/op	       2 allocs/op
+BenchmarkMA78Gather/memory/16-2           	     147	    751718 ns/op	 697.45 MB/s	       128.0 read/op	  524312 B/op	       2 allocs/op
+BenchmarkMA78Gather/modeled-read-cost/4-2 	       3	  43877552 ns/op	  11.95 MB/s	       128.0 read/op	  524354 B/op	       2 allocs/op
+BenchmarkMA78Gather/modeled-read-cost/16-2         	       3	  36058170 ns/op	  14.54 MB/s	       128.0 read/op	  524354 B/op	       2 allocs/op
+BenchmarkMA78Overlap/4096/1-2                      	      12	   9174394 ns/op	  57.15 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.000 opens/op	 6513533 B/op	    1073 allocs/op
+BenchmarkMA78Overlap/4096/4-2                      	      12	   9228805 ns/op	  56.81 MB/s	    791757 baseBytes/op	         8.583 baseRead/op	         1.333 opens/op	 8209293 B/op	    1113 allocs/op
+BenchmarkMA78Overlap/4096/8-2                      	      12	   9097176 ns/op	  57.63 MB/s	    729903 baseBytes/op	         7.917 baseRead/op	         1.000 opens/op	 7963290 B/op	    1111 allocs/op
+BenchmarkMA78Overlap/16384/1-2                     	      12	   9017553 ns/op	  58.14 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.000 opens/op	 5456328 B/op	     424 allocs/op
+BenchmarkMA78Overlap/16384/4-2                     	      15	   8591018 ns/op	  61.03 MB/s	    787550 baseBytes/op	         8.533 baseRead/op	         1.000 opens/op	 7133513 B/op	     463 allocs/op
+BenchmarkMA78Overlap/16384/8-2                     	      16	   7496322 ns/op	  69.94 MB/s	    680363 baseBytes/op	         7.375 baseRead/op	         1.000 opens/op	 6706092 B/op	     459 allocs/op
+BenchmarkMA78Overlap/65536/1-2                     	      12	   8417934 ns/op	  62.28 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.000 opens/op	 4626120 B/op	     172 allocs/op
+BenchmarkMA78Overlap/65536/4-2                     	      19	   5775017 ns/op	  90.79 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.000 opens/op	 4626480 B/op	     175 allocs/op
+BenchmarkMA78Overlap/65536/8-2                     	      18	   6148530 ns/op	  85.27 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.056 opens/op	 4627010 B/op	     179 allocs/op
+PASS
+variant=integrated run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA78Directory/16/false-2         	  107456	       921.6 ns/op	    1432 B/op	       6 allocs/op
+BenchmarkMA78Directory/16/true-2          	    1633	     70374 ns/op	  152984 B/op	      18 allocs/op
+BenchmarkMA78Directory/128/false-2        	   59296	      1909 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA78Directory/128/true-2         	    1860	     81594 ns/op	  206336 B/op	      11 allocs/op
+BenchmarkMA78Directory/16384/false-2      	     474	    247237 ns/op	  352256 B/op	       1 allocs/op
+BenchmarkMA78Directory/16384/true-2       	     312	    910384 ns/op	  786432 B/op	       2 allocs/op
+BenchmarkMA78Directory/65536/false-2      	       3	  47598530 ns/op	 1384448 B/op	       1 allocs/op
+BenchmarkMA78Directory/65536/true-2       	       2	  55662880 ns/op	 3112960 B/op	       2 allocs/op
+BenchmarkMA78Gather/memory/4-2            	     691	    147938 ns/op	3543.98 MB/s	         8.000 read/op	  528440 B/op	       4 allocs/op
+BenchmarkMA78Gather/memory/16-2           	     933	    150546 ns/op	3482.59 MB/s	        32.00 read/op	  528418 B/op	       4 allocs/op
+BenchmarkMA78Gather/modeled-read-cost/4-2 	      49	   2849979 ns/op	 183.96 MB/s	         8.000 read/op	  528443 B/op	       4 allocs/op
+BenchmarkMA78Gather/modeled-read-cost/16-2         	      13	  10890107 ns/op	  48.14 MB/s	        32.00 read/op	  528425 B/op	       4 allocs/op
+BenchmarkMA78Overlap/4096/1-2                      	       9	  12201658 ns/op	  42.97 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.000 opens/op	 6515247 B/op	    1086 allocs/op
+BenchmarkMA78Overlap/4096/4-2                      	      13	   8406043 ns/op	  62.37 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.000 opens/op	 6516258 B/op	    1092 allocs/op
+BenchmarkMA78Overlap/4096/8-2                      	      13	   7520981 ns/op	  69.71 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.000 opens/op	 6516796 B/op	    1097 allocs/op
+BenchmarkMA78Overlap/16384/1-2                     	      12	   8917781 ns/op	  58.79 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.000 opens/op	 5458354 B/op	     438 allocs/op
+BenchmarkMA78Overlap/16384/4-2                     	      19	   6013126 ns/op	  87.19 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.000 opens/op	 5458655 B/op	     441 allocs/op
+BenchmarkMA78Overlap/16384/8-2                     	      24	   4537175 ns/op	 115.55 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.000 opens/op	 5459284 B/op	     445 allocs/op
+BenchmarkMA78Overlap/65536/1-2                     	      14	   7681777 ns/op	  68.25 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.000 opens/op	 4628072 B/op	     186 allocs/op
+BenchmarkMA78Overlap/65536/4-2                     	      22	   4917305 ns/op	 106.62 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.000 opens/op	 4628562 B/op	     189 allocs/op
+BenchmarkMA78Overlap/65536/8-2                     	      22	   4868788 ns/op	 107.68 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.000 opens/op	 4629509 B/op	     194 allocs/op
+PASS
+variant=integrated run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA78Directory/16/false-2         	  122630	       899.8 ns/op	    1432 B/op	       6 allocs/op
+BenchmarkMA78Directory/16/true-2          	    1324	     81690 ns/op	  152985 B/op	      18 allocs/op
+BenchmarkMA78Directory/128/false-2        	   59124	      1886 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA78Directory/128/true-2         	    1384	    302247 ns/op	  206336 B/op	      11 allocs/op
+BenchmarkMA78Directory/16384/false-2      	     350	    294300 ns/op	  352256 B/op	       1 allocs/op
+BenchmarkMA78Directory/16384/true-2       	     267	    425394 ns/op	  786432 B/op	       2 allocs/op
+BenchmarkMA78Directory/65536/false-2      	      87	   1106169 ns/op	 1384448 B/op	       1 allocs/op
+BenchmarkMA78Directory/65536/true-2       	      67	   1501778 ns/op	 3112960 B/op	       2 allocs/op
+BenchmarkMA78Gather/memory/4-2            	     897	    148911 ns/op	3520.81 MB/s	         8.000 read/op	  528440 B/op	       4 allocs/op
+BenchmarkMA78Gather/memory/16-2           	     856	    132726 ns/op	3950.14 MB/s	        32.00 read/op	  528418 B/op	       4 allocs/op
+BenchmarkMA78Gather/modeled-read-cost/4-2 	      32	   2971688 ns/op	 176.43 MB/s	         8.000 read/op	  528444 B/op	       4 allocs/op
+BenchmarkMA78Gather/modeled-read-cost/16-2         	      10	  11331929 ns/op	  46.27 MB/s	        32.00 read/op	  528427 B/op	       4 allocs/op
+BenchmarkMA78Overlap/4096/1-2                      	      12	   9694778 ns/op	  54.08 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.000 opens/op	 6515312 B/op	    1086 allocs/op
+BenchmarkMA78Overlap/4096/4-2                      	      10	   9549642 ns/op	  54.90 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.000 opens/op	 6516328 B/op	    1092 allocs/op
+BenchmarkMA78Overlap/4096/8-2                      	      15	   7003404 ns/op	  74.86 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.000 opens/op	 6517366 B/op	    1098 allocs/op
+BenchmarkMA78Overlap/16384/1-2                     	      10	  10177362 ns/op	  51.52 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.000 opens/op	 5458280 B/op	     438 allocs/op
+BenchmarkMA78Overlap/16384/4-2                     	      24	   6121940 ns/op	  85.64 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.000 opens/op	 5458868 B/op	     441 allocs/op
+BenchmarkMA78Overlap/16384/8-2                     	      18	   5492692 ns/op	  95.45 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.000 opens/op	 5459221 B/op	     446 allocs/op
+BenchmarkMA78Overlap/65536/1-2                     	      13	   8256892 ns/op	  63.50 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.000 opens/op	 4628072 B/op	     186 allocs/op
+BenchmarkMA78Overlap/65536/4-2                     	      26	   5122333 ns/op	 102.35 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.000 opens/op	 4628432 B/op	     189 allocs/op
+BenchmarkMA78Overlap/65536/8-2                     	      16	   6874189 ns/op	  76.27 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.000 opens/op	 4628912 B/op	     193 allocs/op
+PASS
+variant=stock run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA78Directory/16/false-2         	   51720	      2258 ns/op	    1432 B/op	       6 allocs/op
+BenchmarkMA78Directory/16/true-2          	     334	    522476 ns/op	  284851 B/op	      70 allocs/op
+BenchmarkMA78Directory/128/false-2        	    9302	     15678 ns/op	   11160 B/op	      10 allocs/op
+BenchmarkMA78Directory/128/true-2         	     825	    122989 ns/op	  302515 B/op	      71 allocs/op
+BenchmarkMA78Directory/16384/false-2      	     150	    769130 ns/op	 1537440 B/op	      26 allocs/op
+BenchmarkMA78Directory/16384/true-2       	      86	   1423316 ns/op	 2138815 B/op	      82 allocs/op
+BenchmarkMA78Directory/65536/false-2      	      25	   5274984 ns/op	 6641064 B/op	      32 allocs/op
+BenchmarkMA78Directory/65536/true-2       	      38	   2712206 ns/op	 6800069 B/op	      87 allocs/op
+BenchmarkMA78Gather/memory/4-2            	     634	    181531 ns/op	2888.15 MB/s	       128.0 read/op	  524312 B/op	       2 allocs/op
+BenchmarkMA78Gather/memory/16-2           	     601	    176532 ns/op	2969.94 MB/s	       128.0 read/op	  524312 B/op	       2 allocs/op
+BenchmarkMA78Gather/modeled-read-cost/4-2 	       3	  46158008 ns/op	  11.36 MB/s	       128.0 read/op	  524365 B/op	       3 allocs/op
+BenchmarkMA78Gather/modeled-read-cost/16-2         	       3	  36847180 ns/op	  14.23 MB/s	       128.0 read/op	  524344 B/op	       2 allocs/op
+BenchmarkMA78Overlap/4096/1-2                      	      10	  10231006 ns/op	  51.25 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.000 opens/op	 6513388 B/op	    1072 allocs/op
+BenchmarkMA78Overlap/4096/4-2                      	      13	   7870472 ns/op	  66.61 MB/s	    873216 baseBytes/op	         9.462 baseRead/op	         1.077 opens/op	 8534150 B/op	    1120 allocs/op
+BenchmarkMA78Overlap/4096/8-2                      	      14	   7142083 ns/op	  73.41 MB/s	    856767 baseBytes/op	         9.286 baseRead/op	         1.000 opens/op	 8470244 B/op	    1124 allocs/op
+BenchmarkMA78Overlap/16384/1-2                     	      13	   8726941 ns/op	  60.08 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.000 opens/op	 5456326 B/op	     424 allocs/op
+BenchmarkMA78Overlap/16384/4-2                     	      10	   9683314 ns/op	  54.14 MB/s	    765014 baseBytes/op	         8.300 baseRead/op	         1.000 opens/op	 7047302 B/op	     461 allocs/op
+BenchmarkMA78Overlap/16384/8-2                     	      18	   6283596 ns/op	  83.44 MB/s	    732468 baseBytes/op	         7.944 baseRead/op	         1.000 opens/op	 6916874 B/op	     463 allocs/op
+BenchmarkMA78Overlap/65536/1-2                     	      13	   9194956 ns/op	  57.02 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.000 opens/op	 4626120 B/op	     172 allocs/op
+BenchmarkMA78Overlap/65536/4-2                     	      18	  20938172 ns/op	  25.04 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.056 opens/op	 4626482 B/op	     175 allocs/op
+BenchmarkMA78Overlap/65536/8-2                     	       2	  92585414 ns/op	   5.66 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.000 opens/op	 4626960 B/op	     179 allocs/op
+PASS
+variant=stock run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA78Directory/16/false-2         	   40100	      2381 ns/op	    1432 B/op	       6 allocs/op
+BenchmarkMA78Directory/16/true-2          	     746	    151426 ns/op	  284850 B/op	      70 allocs/op
+BenchmarkMA78Directory/128/false-2        	   10000	      9721 ns/op	   11160 B/op	      10 allocs/op
+BenchmarkMA78Directory/128/true-2         	     685	    188230 ns/op	  302513 B/op	      71 allocs/op
+BenchmarkMA78Directory/16384/false-2      	     100	   1102392 ns/op	 1537440 B/op	      26 allocs/op
+BenchmarkMA78Directory/16384/true-2       	      27	   4079432 ns/op	 2138816 B/op	      82 allocs/op
+BenchmarkMA78Directory/65536/false-2      	      22	   4546975 ns/op	 6641056 B/op	      32 allocs/op
+BenchmarkMA78Directory/65536/true-2       	      33	   3310357 ns/op	 6800066 B/op	      87 allocs/op
+BenchmarkMA78Gather/memory/4-2            	     639	    164459 ns/op	3187.95 MB/s	       128.0 read/op	  524312 B/op	       2 allocs/op
+BenchmarkMA78Gather/memory/16-2           	     733	    162537 ns/op	3225.66 MB/s	       128.0 read/op	  524312 B/op	       2 allocs/op
+BenchmarkMA78Gather/modeled-read-cost/4-2 	       3	  35670846 ns/op	  14.70 MB/s	       128.0 read/op	  524354 B/op	       2 allocs/op
+BenchmarkMA78Gather/modeled-read-cost/16-2         	       3	  34211555 ns/op	  15.32 MB/s	       128.0 read/op	  524344 B/op	       2 allocs/op
+BenchmarkMA78Overlap/4096/1-2                      	      12	  12910251 ns/op	  40.61 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.000 opens/op	 6513444 B/op	    1073 allocs/op
+BenchmarkMA78Overlap/4096/4-2                      	      12	  11405290 ns/op	  45.97 MB/s	    768649 baseBytes/op	         8.333 baseRead/op	         1.000 opens/op	 8116756 B/op	    1110 allocs/op
+BenchmarkMA78Overlap/4096/8-2                      	      10	   9593443 ns/op	  54.65 MB/s	    829976 baseBytes/op	         9.000 baseRead/op	         1.000 opens/op	 8363982 B/op	    1120 allocs/op
+BenchmarkMA78Overlap/16384/1-2                     	      10	   9707520 ns/op	  54.01 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.000 opens/op	 5456328 B/op	     424 allocs/op
+BenchmarkMA78Overlap/16384/4-2                     	       9	  10656795 ns/op	  49.20 MB/s	    727499 baseBytes/op	         7.889 baseRead/op	         1.000 opens/op	 6895781 B/op	     459 allocs/op
+BenchmarkMA78Overlap/16384/8-2                     	      10	  20170740 ns/op	  25.99 MB/s	    654770 baseBytes/op	         7.100 baseRead/op	         1.100 opens/op	 6603916 B/op	     456 allocs/op
+BenchmarkMA78Overlap/65536/1-2                     	       4	  75333971 ns/op	   6.96 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.000 opens/op	 4626120 B/op	     172 allocs/op
+BenchmarkMA78Overlap/65536/4-2                     	       7	  19417872 ns/op	  27.00 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.143 opens/op	 4626891 B/op	     175 allocs/op
+BenchmarkMA78Overlap/65536/8-2                     	      21	   6720425 ns/op	  78.01 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.048 opens/op	 4627280 B/op	     179 allocs/op
+PASS
+variant=integrated run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA78Directory/16/false-2         	   96559	      1136 ns/op	    1432 B/op	       6 allocs/op
+BenchmarkMA78Directory/16/true-2          	    1214	     89565 ns/op	  152985 B/op	      18 allocs/op
+BenchmarkMA78Directory/128/false-2        	   39793	      2894 ns/op	    3072 B/op	       1 allocs/op
+BenchmarkMA78Directory/128/true-2         	    1010	    109976 ns/op	  206336 B/op	      11 allocs/op
+BenchmarkMA78Directory/16384/false-2      	     373	    296730 ns/op	  352256 B/op	       1 allocs/op
+BenchmarkMA78Directory/16384/true-2       	     242	    464528 ns/op	  786432 B/op	       2 allocs/op
+BenchmarkMA78Directory/65536/false-2      	     129	    847979 ns/op	 1384453 B/op	       1 allocs/op
+BenchmarkMA78Directory/65536/true-2       	     100	   1015543 ns/op	 3112971 B/op	       2 allocs/op
+BenchmarkMA78Gather/memory/4-2            	    1170	    100558 ns/op	5213.81 MB/s	         8.000 read/op	  528440 B/op	       4 allocs/op
+BenchmarkMA78Gather/memory/16-2           	    1077	    108249 ns/op	4843.36 MB/s	        32.00 read/op	  528418 B/op	       4 allocs/op
+BenchmarkMA78Gather/modeled-read-cost/4-2 	      39	   2995355 ns/op	 175.03 MB/s	         8.000 read/op	  528443 B/op	       4 allocs/op
+BenchmarkMA78Gather/modeled-read-cost/16-2         	      12	  13497985 ns/op	  38.84 MB/s	        32.00 read/op	  528429 B/op	       4 allocs/op
+BenchmarkMA78Overlap/4096/1-2                      	      12	   9486538 ns/op	  55.27 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.000 opens/op	 6515486 B/op	    1087 allocs/op
+BenchmarkMA78Overlap/4096/4-2                      	      15	   7667961 ns/op	  68.37 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.000 opens/op	 6515912 B/op	    1090 allocs/op
+BenchmarkMA78Overlap/4096/8-2                      	      18	   8726388 ns/op	  60.08 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.000 opens/op	 6516273 B/op	    1093 allocs/op
+BenchmarkMA78Overlap/16384/1-2                     	       7	  24727424 ns/op	  21.20 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.000 opens/op	 5458282 B/op	     438 allocs/op
+BenchmarkMA78Overlap/16384/4-2                     	       6	  28776900 ns/op	  18.22 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.000 opens/op	 5458640 B/op	     441 allocs/op
+BenchmarkMA78Overlap/16384/8-2                     	      18	   5729493 ns/op	  91.51 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.000 opens/op	 5459146 B/op	     445 allocs/op
+BenchmarkMA78Overlap/65536/1-2                     	      14	   8233180 ns/op	  63.68 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.000 opens/op	 4628072 B/op	     186 allocs/op
+BenchmarkMA78Overlap/65536/4-2                     	      21	   5891064 ns/op	  89.00 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.000 opens/op	 4628646 B/op	     189 allocs/op
+BenchmarkMA78Overlap/65536/8-2                     	      16	   6159340 ns/op	  85.12 MB/s	    368807 baseBytes/op	         4.000 baseRead/op	         1.000 opens/op	 4629092 B/op	     193 allocs/op
+PASS
