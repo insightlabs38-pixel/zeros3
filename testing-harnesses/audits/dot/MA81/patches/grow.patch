@@ -1,0 +1,105 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -116581,7 +116581,11 @@
+ 		}
+ 	}
+ 	if e.h == nil {
+-		e.h = hcBrotliz3_newHasher(e.quality, e.lgwin, int(e.hint), int(e.rb.mask), e.legacy, hcBrotliz3_theDict.Load())
++		var work *hcBrotliz3_probeWork
++		if e.probe != nil {
++			work = e.probe.work
++		}
++		e.h = hcBrotliz3_newHasher(e.quality, e.lgwin, int(e.hint), int(e.rb.mask), e.legacy, hcBrotliz3_theDict.Load(), work)
+ 	}
+ 	// InitOrStitchToPreviousBlock
+ 	if bytes >= e.h.typeLen()-1 && pos >= 3 {
+@@ -117570,11 +117574,12 @@
+ 	dictMatches uint64
+ 	dict        *hcBrotliz3_encDict
+ 	t           *hcBrotliz3_hashTables
++	work        *hcBrotliz3_probeWork
+ 	mask        int  // ring-buffer mask: positions are absolute, bytes are read at pos&mask
+ 	legacy      bool // libbrotli <= 1.1.0: a probe that would leave the ring skips the candidate instead of ending the search
+ }
+ 
+-func hcBrotliz3_newHasher(quality, lgwin, sizeHint, mask int, legacy bool, dict *hcBrotliz3_encDict) *hcBrotliz3_hasher {
++func hcBrotliz3_newHasher(quality, lgwin, sizeHint, mask int, legacy bool, dict *hcBrotliz3_encDict, work *hcBrotliz3_probeWork) *hcBrotliz3_hasher {
+ 	h := &hcBrotliz3_hasher{dict: dict, blockBits: uint(quality - 1), mask: mask, legacy: legacy}
+ 	bucketBits := uint(15)
+ 	if sizeHint >= 1<<20 && lgwin >= 19 {
+@@ -117593,6 +117598,25 @@
+ 	default:
+ 		h.nLast = 16
+ 	}
++	if work != nil {
++		h.work = work
++		n := 1 << bucketBits
++		b := n << h.blockBits
++		t := &work.table
++		if cap(t.num) < n {
++			t.num = make([]uint16, n)
++		} else {
++			t.num = t.num[:n]
++			clear(t.num)
++		}
++		if cap(t.buckets) < b {
++			t.buckets = make([]uint32, b)
++		} else {
++			t.buckets = t.buckets[:b]
++		}
++		h.t, h.num, h.buckets = t, t.num, t.buckets
++		return h
++	}
+ 	// Bucket contents are only read below their counters, so recycled tables need just the
+ 	// counters cleared (the reference does not initialise the buckets either).
+ 	if t, ok := hcBrotliz3_hasherPool.Get().(*hcBrotliz3_hashTables); ok && len(t.num) == 1<<bucketBits && len(t.buckets) == (1<<bucketBits)<<h.blockBits {
+@@ -117612,11 +117636,18 @@
+ 	buckets []uint32
+ }
+ 
++// probeWork is owned by one sequential Derive walk; it is never returned to a shared pool.
++type hcBrotliz3_probeWork struct {
++	table hcBrotliz3_hashTables
++}
++
+ var hcBrotliz3_hasherPool sync.Pool
+ 
+ func (h *hcBrotliz3_hasher) release() {
+ 	if h.t != nil {
+-		hcBrotliz3_hasherPool.Put(h.t)
++		if h.work == nil {
++			hcBrotliz3_hasherPool.Put(h.t)
++		}
+ 		h.t, h.num, h.buckets = nil, nil, nil
+ 	}
+ }
+@@ -118619,6 +118650,7 @@
+ // cmdProbe compares the encoder's commands with the ones decoded from the producer's stream, block by block, so a
+ // wrong parameter guess is rejected after one input block instead of after the whole stream.
+ type hcBrotliz3_cmdProbe struct {
++	work    *hcBrotliz3_probeWork
+ 	exp     []hcBrotliz3TraceCmd
+ 	stored  map[int]bool // start offsets of the stream's uncompressed meta-blocks (they carry no commands)
+ 	base    int          // commands of earlier meta-blocks
+@@ -118733,6 +118765,10 @@
+ 		order = slices.DeleteFunc(order, func(q int) bool { return q == firstQuality })
+ 		order = append([]int{firstQuality}, order...)
+ 	}
++	var work *hcBrotliz3_probeWork
++	if len(body) < 1<<16 {
++		work = &hcBrotliz3_probeWork{}
++	}
+ 	bigFirst := len(body) >= 1<<20
+ 	for _, fl := range hcBrotliz3_flushCandidates(tr, body) {
+ 		// stage 1: the encoder's default block size; stage 2: an explicit one. Legacy ring handling only
+@@ -118751,7 +118787,9 @@
+ 								if empty && !hcBrotliz3_emptyPossible(r, len(body)) {
+ 									continue
+ 								}
+-								if r.matches(payload, body, hcBrotliz3_newCmdProbe(tr)) {
++								probe := hcBrotliz3_newCmdProbe(tr)
++								probe.work = work
++								if r.matches(payload, body, probe) {
+ 									return r, true
+ 								}
+ 							}

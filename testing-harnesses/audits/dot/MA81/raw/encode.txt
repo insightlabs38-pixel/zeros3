@@ -1,0 +1,48 @@
+lane=stock
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA81Encode/8188-2         	     500	    292592 ns/op	  100857 B/op	      61 allocs/op
+BenchmarkMA81Encode/65536-2        	      48	   2737751 ns/op	  600131 B/op	      72 allocs/op
+BenchmarkMA81Encode/219125-2       	       8	  17665536 ns/op	 3428642 B/op	      88 allocs/op
+PASS
+lane=bits
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA81Encode/8188-2         	     240	   1585479 ns/op	  119176 B/op	      61 allocs/op
+BenchmarkMA81Encode/65536-2        	      48	   2694874 ns/op	  600125 B/op	      72 allocs/op
+BenchmarkMA81Encode/219125-2       	      15	   9442241 ns/op	 2371757 B/op	      86 allocs/op
+PASS
+lane=entropy
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA81Encode/8188-2         	     517	    267161 ns/op	  100301 B/op	      61 allocs/op
+BenchmarkMA81Encode/65536-2        	      56	   2568047 ns/op	  754170 B/op	      78 allocs/op
+BenchmarkMA81Encode/219125-2       	      16	   8026246 ns/op	 3431628 B/op	      93 allocs/op
+PASS
+lane=entropy
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA81Encode/8188-2         	     564	    270100 ns/op	   83958 B/op	      61 allocs/op
+BenchmarkMA81Encode/65536-2        	      56	   2422760 ns/op	  603203 B/op	      78 allocs/op
+BenchmarkMA81Encode/219125-2       	      16	  17941760 ns/op	 3431677 B/op	      93 allocs/op
+PASS
+lane=bits
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA81Encode/8188-2         	     156	   2692047 ns/op	  138144 B/op	      61 allocs/op
+BenchmarkMA81Encode/65536-2        	      54	   3413581 ns/op	  756689 B/op	      72 allocs/op
+BenchmarkMA81Encode/219125-2       	      12	  11075378 ns/op	 3076298 B/op	      87 allocs/op
+PASS
+lane=stock
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA81Encode/8188-2         	     499	    295201 ns/op	  100891 B/op	      61 allocs/op
+BenchmarkMA81Encode/65536-2        	      54	   2805211 ns/op	  756691 B/op	      72 allocs/op
+BenchmarkMA81Encode/219125-2       	      16	   9268581 ns/op	 2900160 B/op	      87 allocs/op
+PASS

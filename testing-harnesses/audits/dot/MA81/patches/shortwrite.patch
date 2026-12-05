@@ -1,0 +1,25 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -116439,7 +116439,11 @@
+ 	if s.err != nil || len(s.e.w.buf) == 0 {
+ 		return
+ 	}
+-	_, s.err = s.out.Write(s.e.w.buf)
++	n, err := s.out.Write(s.e.w.buf)
++	if err == nil && n != len(s.e.w.buf) {
++		err = io.ErrShortWrite
++	}
++	s.err = err
+ 	s.e.w.buf = s.e.w.buf[:0]
+ }
+ 
+@@ -116485,6 +116489,9 @@
+ 				return s.err
+ 			}
+ 			s.emit()
++			if s.err != nil {
++				return s.err
++			}
+ 			if force && e.w.nacc != 0 { // InjectBytePaddingBlock: an empty metadata block pads to a byte boundary
+ 				e.w.write(6, 6)
+ 				e.w.align()

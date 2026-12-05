@@ -1,0 +1,60 @@
+lane=stock
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA81Probe/jquery32768.q7.br-2         	       1	 112337161 ns/op	   0.29 MB/s	70654416 B/op	     280 allocs/op
+BenchmarkMA81Probe/jquery32768.q11.br-2        	       1	 766773912 ns/op	   0.04 MB/s	156825056 B/op	    2125 allocs/op
+BenchmarkMA81Probe/markdown32768.q9.br-2       	       6	  16535226 ns/op	   1.98 MB/s	51232662 B/op	     126 allocs/op
+BenchmarkMA81Probe/markdown65536.q11.br-2      	       1	 402702824 ns/op	   0.16 MB/s	177115048 B/op	    2494 allocs/op
+BenchmarkMA81Probe/machine8192.q7.br-2         	     306	    319703 ns/op	  25.62 MB/s	  137829 B/op	      63 allocs/op
+PASS
+lane=grow
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA81Probe/jquery32768.q7.br-2         	       1	  97219116 ns/op	   0.34 MB/s	52499632 B/op	     254 allocs/op
+BenchmarkMA81Probe/jquery32768.q11.br-2        	       1	 140470845 ns/op	   0.23 MB/s	70119616 B/op	    2070 allocs/op
+BenchmarkMA81Probe/markdown32768.q9.br-2       	       6	  13563233 ns/op	   2.42 MB/s	51166624 B/op	     121 allocs/op
+BenchmarkMA81Probe/markdown65536.q11.br-2      	       1	 315312498 ns/op	   0.21 MB/s	177116760 B/op	    2495 allocs/op
+BenchmarkMA81Probe/machine8192.q7.br-2         	      20	   4233480 ns/op	   1.94 MB/s	16925600 B/op	      66 allocs/op
+PASS
+lane=sparse
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA81Probe/jquery32768.q7.br-2         	       2	  41840334 ns/op	   0.78 MB/s	 6579668 B/op	     280 allocs/op
+BenchmarkMA81Probe/jquery32768.q11.br-2        	       1	 225937168 ns/op	   0.15 MB/s	24191176 B/op	    2085 allocs/op
+BenchmarkMA81Probe/markdown32768.q9.br-2       	       9	  20403433 ns/op	   1.61 MB/s	 5243758 B/op	     143 allocs/op
+BenchmarkMA81Probe/markdown65536.q11.br-2      	       1	 332750665 ns/op	   0.20 MB/s	177116912 B/op	    2496 allocs/op
+BenchmarkMA81Probe/machine8192.q7.br-2         	     100	   1864317 ns/op	   4.39 MB/s	 1698160 B/op	      81 allocs/op
+PASS
+lane=sparse
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA81Probe/jquery32768.q7.br-2         	       6	  16168981 ns/op	   2.03 MB/s	 6576768 B/op	     276 allocs/op
+BenchmarkMA81Probe/jquery32768.q11.br-2        	       1	 117188647 ns/op	   0.28 MB/s	24191064 B/op	    2084 allocs/op
+BenchmarkMA81Probe/markdown32768.q9.br-2       	      14	   7452259 ns/op	   4.40 MB/s	 5243766 B/op	     143 allocs/op
+BenchmarkMA81Probe/markdown65536.q11.br-2      	       1	 251107846 ns/op	   0.26 MB/s	177116872 B/op	    2496 allocs/op
+BenchmarkMA81Probe/machine8192.q7.br-2         	      91	   1922543 ns/op	   4.26 MB/s	 1698160 B/op	      81 allocs/op
+PASS
+lane=grow
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA81Probe/jquery32768.q7.br-2         	       4	  26140336 ns/op	   1.25 MB/s	52499660 B/op	     254 allocs/op
+BenchmarkMA81Probe/jquery32768.q11.br-2        	       1	 641523922 ns/op	   0.05 MB/s	70113928 B/op	    2062 allocs/op
+BenchmarkMA81Probe/markdown32768.q9.br-2       	       8	  14476615 ns/op	   2.26 MB/s	51166622 B/op	     121 allocs/op
+BenchmarkMA81Probe/markdown65536.q11.br-2      	       1	 261343770 ns/op	   0.25 MB/s	185571176 B/op	    2500 allocs/op
+BenchmarkMA81Probe/machine8192.q7.br-2         	      26	   3489612 ns/op	   2.35 MB/s	16925604 B/op	      66 allocs/op
+PASS
+lane=stock
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA81Probe/jquery32768.q7.br-2         	       1	  80427240 ns/op	   0.41 MB/s	70654544 B/op	     282 allocs/op
+BenchmarkMA81Probe/jquery32768.q11.br-2        	       1	 157576144 ns/op	   0.21 MB/s	156824928 B/op	    2123 allocs/op
+BenchmarkMA81Probe/markdown32768.q9.br-2       	       7	  12631514 ns/op	   2.59 MB/s	51232497 B/op	     125 allocs/op
+BenchmarkMA81Probe/markdown65536.q11.br-2      	       1	 246940338 ns/op	   0.27 MB/s	177114784 B/op	    2492 allocs/op
+BenchmarkMA81Probe/machine8192.q7.br-2         	     340	    271357 ns/op	  30.19 MB/s	   82787 B/op	      63 allocs/op
+PASS
