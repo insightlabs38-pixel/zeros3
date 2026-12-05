@@ -1,0 +1,27 @@
+budget_MiB	policy	hits	non_compulsory_misses	modeled_regen_cpu_s	resident_MiB_passes
+4.0	engine	16849	13416	420.7	95.3
+4.0	engine-value	14773	15492	327.3	94.5
+4.0	lru	2589	27676	460.0	85.6
+4.0	lru+sweep	2589	27676	460.0	85.5
+4.0	gds	6660	23605	404.4	85.0
+4.0	gds+sweep	6725	23540	404.1	83.9
+4.0	belady	9987	20278	301.4	86.3
+4.0	belady-cost	15370	14895	221.3	86.8
+8.0	engine	23354	6911	320.8	179.0
+8.0	engine-value	18681	11584	152.1	176.4
+8.0	lru	10022	20243	403.0	161.5
+8.0	lru+sweep	10010	20255	403.0	158.2
+8.0	gds	15299	14966	254.7	161.5
+8.0	gds+sweep	15353	14912	254.7	153.5
+8.0	belady	24383	5882	190.2	157.4
+8.0	belady-cost	23257	7008	93.8	160.0
+16.0	engine	29506	759	102.8	285.6
+16.0	engine-value	25579	4686	18.4	281.5
+16.0	lru	25552	4713	141.7	275.3
+16.0	lru+sweep	25516	4749	141.7	210.2
+16.0	gds	24819	5446	4.7	279.5
+16.0	gds+sweep	27291	2974	2.7	207.5
+16.0	belady	30080	185	25.6	278.4
+16.0	belady-cost	28827	1438	1.8	276.9
+# cost model byte: per-kind cost (s per requested byte): {"F": 1.35e-07, "D": 0.0, "E": 0.0, "P": 3.67e-06, "L": 5.16e-07, "S": 0.00014, "R": 2.5e-06, "N": 0.0}
+# calibration: measured static 183.7 s, static-b8 569.4 s, static-b8-ret 581.7 s (excess over static = measured regeneration at 8 MiB)

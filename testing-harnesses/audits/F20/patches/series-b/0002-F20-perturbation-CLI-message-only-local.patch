@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: insightlabs38-pixel <insightlabs38@gmail.com>
+Date: Sat, 5 Dec 2026 08:06:32 +0000
+Subject: [PATCH 2/4] F20 perturbation: CLI message only (local)
+
+---
+ zeros3.go | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/zeros3.go b/zeros3.go
+index f0932c4c..9af9e101 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -119804,7 +119804,7 @@ func main() {
+ 	case "authority":
+ 		runAuthority(args)
+ 	default:
+-		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, locator-build, scrub, tier, probe, doctor, sync, replicate, repair, fork, snapshot, bundle, diff, inspect, or authority)\n", cmd)
++		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want one of: serve, stats, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, locator-build, scrub, tier, probe, doctor, sync, replicate, repair, fork, snapshot, bundle, diff, inspect, or authority)\n", cmd)
+ 		os.Exit(2)
+ 	}
+ }

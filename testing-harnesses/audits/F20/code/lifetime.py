@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """F20 lifetime of cached analysis, from the plan-cache event logs (pclog-<lane>.txt) and lane receipts.
 Writes in OUT_DIR:
-  survival.tsv    per lane: entries and bytes written; share ever reused; share reused after >= k code-identity
+  survival.tsv    per lane: entry instances (a key written again after removal is a new instance) and bytes written; share ever reused; share reused after >= k code-identity
                   changes since the entry was written (k = 1, 2, 3, rollback); first-reuse distance (epochs, median
                   and p90); hits per reused entry; never-used bytes; resident byte-passes split into useful (ends in a
                   later use) and dormant (never used again before removal or the end of the trace)
@@ -31,7 +31,8 @@ with open(os.path.join(OUT, "LIFETIME.jsonl"), "w") as lj:
     for l in lanes:
         recs = [json.loads(x) for x in open(os.path.join(D, f"lane-{l}.jsonl"))]
         cpu = {r["epoch"]: r["cpu_s"] for r in recs if r.get("phase") == "optimize"}
-        ents = {}                      # key -> [kind, epoch, gen, bytes, [hit epochs], removed_epoch]
+        ents = {}                      # key -> live instance [kind, epoch, gen, bytes, [(hit epoch, gen)], removed_epoch]
+        done = []                      # earlier instances of a key (removed, then written again)
         seen_sk, gone = {}, {}
         ep, binname, prev_bin, gen, rollback_gen = None, None, None, 0, None
         per = collections.defaultdict(collections.Counter)
@@ -63,6 +64,12 @@ with open(os.path.join(OUT, "LIFETIME.jsonl"), "w") as lj:
                 resident[ep] = int(f[4])
                 bytepass.append((ep, int(f[4])))
                 continue
+            if op == "vevict":   # research patch 4: evicted mid-pass to admit a higher-ranked kind
+                c[op] += 1
+                gone[f[2]] = "evicted-value"
+                if f[2] in ents and ents[f[2]][5] is None:
+                    ents[f[2]][5] = ep
+                continue
             if op in ("evict", "purge"):
                 c[op] += 1
                 if op == "purge":
@@ -84,6 +91,11 @@ with open(os.path.join(OUT, "LIFETIME.jsonl"), "w") as lj:
                     ents[k][4].append((ep, gen))
             elif op == "put":
                 c["put"] += 1
+                if k in ents:
+                    old = ents[k]
+                    if old[5] is None:
+                        old[5] = ep
+                    done.append(old)
                 ents[k] = [kind, ep, gen, int(f[4]), [], None]
                 gone.pop(k, None)
             if op in ("put", "hit", "skip", "big"):
@@ -100,17 +112,18 @@ with open(os.path.join(OUT, "LIFETIME.jsonl"), "w") as lj:
         for e in sorted(bins):
             if e - 1 in bins and bins[e] != bins[e - 1]:
                 pass
-        n = len(ents)
-        tot = sum(v[3] for v in ents.values())
-        reused = [v for v in ents.values() if v[4]]
+        inst = done + list(ents.values())   # every written instance
+        n = len(inst)
+        tot = sum(v[3] for v in inst)
+        reused = [v for v in inst if v[4]]
         def after(k):
-            sel = [v for v in ents.values() if any(g - v[2] >= k for _, g in v[4])]
+            sel = [v for v in inst if any(g - v[2] >= k for _, g in v[4])]
             return len(sel), sum(v[3] for v in sel)
-        rb = [v for v in ents.values() if rollback_gen is not None and v[2] < rollback_gen - 1 and
+        rb = [v for v in inst if rollback_gen is not None and v[2] < rollback_gen - 1 and
               any(g >= rollback_gen for _, g in v[4])]
         dist = [v[4][0][0] - v[1] for v in reused]
         useful = dormant = 0
-        for v in ents.values():
+        for v in inst:
             end = v[5] if v[5] is not None else last_ep
             life = max(0, end - v[1] + 1)
             used_until = max((x for x, _ in v[4]), default=v[1])

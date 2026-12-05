@@ -1,0 +1,143 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: insightlabs38-pixel <insightlabs38@gmail.com>
+Date: Sat, 5 Dec 2026 09:27:38 +0000
+Subject: [PATCH] F20 research patch 4: value-ranked eviction under budget
+ (local)
+
+---
+ zeros3.go | 83 +++++++++++++++++++++++++++++++++++++++++++++++--------
+ 1 file changed, 71 insertions(+), 12 deletions(-)
+
+diff --git a/zeros3.go b/zeros3.go
+index f0932c4c..a25a8277 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -94018,15 +94018,54 @@ type rgPlanCache struct {
+ 	params  [32]byte        // version, executable and generation policy
+ 	st      PlanReuse
+ 	// F20 research fields
+-	sparams [32]byte // params without code identity
+-	exe     [32]byte // this executable
+-	kinds   string   // ZEROS3_F20_KINDS: kinds read and written ("" = all)
+-	log     *os.File // ZEROS3_F20_PCLOG
+-	shadow  map[[32]byte][32]byte
+-	canary  bool         // this executable has not validated the entries under this identity
+-	cleft   map[byte]int // canary recomputations left per kind
+-	cstash  map[[32]byte][]byte
+-	written map[string]bool
++	sparams    [32]byte // params without code identity
++	exe        [32]byte // this executable
++	kinds      string   // ZEROS3_F20_KINDS: kinds read and written ("" = all)
++	log        *os.File // ZEROS3_F20_PCLOG
++	shadow     map[[32]byte][32]byte
++	canary     bool         // this executable has not validated the entries under this identity
++	cleft      map[byte]int // canary recomputations left per kind
++	cstash     map[[32]byte][]byte
++	written    map[string]bool
++	valueEvict bool            // ZEROS3_F20_EVICT=value
++	gone       map[string]bool // entries valueRoom removed this pass
++}
++
++// valueRoom (F20 research) makes room for a new entry of the given kind by evicting entries of strictly lower
++// rank, lowest rank first, then least recently used; it evicts nothing unless that frees enough.
++func (c *rgPlanCache) valueRoom(n int64, kind byte) {
++	r := rgF20Rank[kind]
++	var cand []int
++	var free int64
++	for i, e := range c.old {
++		if !c.gone[e.name] && e.kind != 0 && rgF20Rank[e.kind] < r {
++			cand = append(cand, i)
++			free += e.size
++		}
++	}
++	if c.total+n-free > c.budget {
++		return
++	}
++	slices.SortStableFunc(cand, func(a, b int) int { return cmp.Compare(rgF20Rank[c.old[a].kind], rgF20Rank[c.old[b].kind]) })
++	for _, i := range cand {
++		if c.total+n <= c.budget {
++			break
++		}
++		e := c.old[i]
++		if os.Remove(filepath.Join(c.dir, e.name)) == nil {
++			c.total -= e.size
++			c.st.Evicted++
++			if c.gone == nil {
++				c.gone = map[string]bool{}
++			}
++			c.gone[e.name] = true
++			if c.log != nil {
++				c.mu.Lock()
++				fmt.Fprintf(c.log, "vevict %c %s - %d\n", e.kind, e.name[:16], e.size)
++				c.mu.Unlock()
++			}
++		}
++	}
+ }
+ 
+ var rgExecSum = sync.OnceValues(func() ([32]byte, error) {
+@@ -94089,6 +94128,7 @@ func (s *Store) newPlanCache(pol OptimizePolicy) *rgPlanCache {
+ 	copy(c.sparams[:], sh.Sum(nil))
+ 	c.exe = exe
+ 	c.kinds = os.Getenv("ZEROS3_F20_KINDS")
++	c.valueEvict = os.Getenv("ZEROS3_F20_EVICT") == "value"
+ 	if lp := os.Getenv("ZEROS3_F20_PCLOG"); lp != "" {
+ 		if f, err := os.OpenFile(lp, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644); err == nil {
+ 			c.log = f
+@@ -94216,7 +94256,7 @@ func (c *rgPlanCache) put(kind byte, k [32]byte, raw []byte) {
+ 	zw.Write(raw)
+ 	zw.Close()
+ 	payload := z.Bytes()
+-	if len(payload) > rgPlanCacheEntry-64 || !c.room(int64(len(payload)+45)) {
++	if len(payload) > rgPlanCacheEntry-64 || !c.room(int64(len(payload)+45), kind) {
+ 		c.f20log("skip", kind, k, len(payload)+45)
+ 		return
+ 	}
+@@ -94275,8 +94315,14 @@ type rgPlanEnt struct {
+ 	name string
+ 	size int64
+ 	t    time.Time
++	kind byte // F20: read from the entry header in ZEROS3_F20_EVICT=value mode
+ }
+ 
++// rgF20Rank orders kinds by measured CPU value per resident byte (F20 dev ablations: S, P, R, L, F; D, E and N
++// within noise of zero). ZEROS3_F20_EVICT=value: when a new entry does not fit, room evicts entries of strictly
++// lower rank (lowest rank, then least recently used, first) instead of refusing the new entry.
++var rgF20Rank = map[byte]int{'N': 0, 'E': 0, 'D': 0, 'F': 1, 'L': 2, 'R': 3, 'P': 4, 'S': 5}
++
+ // scan lists the entries a pass found, least recently used first, and clears staging a crash left.
+ func (c *rgPlanCache) scan() {
+ 	if c.scanned {
+@@ -94302,7 +94348,17 @@ func (c *rgPlanCache) scan() {
+ 		if st, ok := info.Sys().(*syscall.Stat_t); ok {
+ 			n = max(n, st.Blocks*512)
+ 		}
+-		c.old = append(c.old, rgPlanEnt{e.Name(), n, info.ModTime()})
++		var kind byte
++		if c.valueEvict {
++			if f, err := os.Open(filepath.Join(c.dir, e.Name())); err == nil {
++				var h [5]byte
++				if _, err := io.ReadFull(f, h[:]); err == nil {
++					kind = h[4]
++				}
++				f.Close()
++			}
++		}
++		c.old = append(c.old, rgPlanEnt{e.Name(), n, info.ModTime(), kind})
+ 		c.total += n
+ 	}
+ 	slices.SortFunc(c.old, func(a, b rgPlanEnt) int { return cmp.Or(a.t.Compare(b.t), strings.Compare(a.name, b.name)) })
+@@ -94310,9 +94366,12 @@ func (c *rgPlanCache) scan() {
+ 
+ // room charges a new entry against the budget. False: the entry is not written. A pass never evicts
+ // during its run, when it cannot know which entries it still needs; finish does.
+-func (c *rgPlanCache) room(n int64) bool {
++func (c *rgPlanCache) room(n int64, kind byte) bool {
+ 	c.scan()
+ 	n = (n + 4095) &^ 4095 // allocation, not length: small entries hold whole blocks
++	if c.valueEvict && c.total+n > c.budget {
++		c.valueRoom(n, kind)
++	}
+ 	if c.total+n > c.budget || !cacheSpare(filepath.Dir(c.dir), n) {
+ 		c.st.Skipped++
+ 		c.skipped += n

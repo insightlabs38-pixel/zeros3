@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: insightlabs38-pixel <insightlabs38@gmail.com>
+Date: Sat, 5 Dec 2026 08:06:48 +0000
+Subject: [PATCH 3/4] F20 perturbation: sketch size 16->12, digest NOT
+ regenerated (mutant m1, local)
+
+---
+ zeros3.go | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/zeros3.go b/zeros3.go
+index 9af9e101..04d08c92 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -91288,7 +91288,7 @@ func (g *rgGraph) generate(ctx context.Context) error {
+ 			if sparseIndex != nil && nd.live {
+ 				sparsePages[v] = xdSparseFeatures(b)
+ 			}
+-			nd.sk = authFeatures(b, 16)
++			nd.sk = authFeatures(b, 12)
+ 			if region {
+ 				feats[v], lvls[v] = pol.Region.features(b)
+ 			}
+@@ -91310,9 +91310,9 @@ func (g *rgGraph) generate(ctx context.Context) error {
+ 			var sk []uint64
+ 			var err error
+ 			if region {
+-				sk, feats[v], lvls[v], err = pol.Region.sketchFeaturesAt(r, nd.size, 16)
++				sk, feats[v], lvls[v], err = pol.Region.sketchFeaturesAt(r, nd.size, 12)
+ 			} else {
+-				sk, err = authSketchAt(r, nd.size, 16)
++				sk, err = authSketchAt(r, nd.size, 12)
+ 			}
+ 			r.close()
+ 			if err != nil {

@@ -1,0 +1,308 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: insightlabs38-pixel <insightlabs38@gmail.com>
+Date: Sat, 5 Dec 2026 08:05:27 +0000
+Subject: [PATCH 1/3] F20 research patch (local only)
+
+---
+ zeros3.go | 196 +++++++++++++++++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 195 insertions(+), 1 deletion(-)
+
+diff --git a/zeros3.go b/zeros3.go
+index 86002af5..a58976ee 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -93999,6 +93999,10 @@ type PlanReuse struct {
+ 	Skipped         int   `json:"skipped,omitempty"` // entries not written: what this pass uses fills the budget
+ 	Bytes           int64 `json:"bytes"`             // directory size after eviction
+ 	Files           int   `json:"files"`
++	CanaryChecked   int   `json:"f20_canary_checked,omitempty"`
++	CanaryFailed    int   `json:"f20_canary_failed,omitempty"`
++	CanaryPurged    int   `json:"f20_canary_purged,omitempty"`
++	CanaryTrusted   bool  `json:"f20_canary_trusted,omitempty"`
+ }
+ 
+ type rgPlanCache struct {
+@@ -94013,6 +94017,16 @@ type rgPlanCache struct {
+ 	used    map[string]bool // entries this pass read or wrote (timestamps may be coarse)
+ 	params  [32]byte        // version, executable and generation policy
+ 	st      PlanReuse
++	// F20 research fields
++	sparams [32]byte          // params without code identity
++	exe     [32]byte          // this executable
++	kinds   string            // ZEROS3_F20_KINDS: kinds read and written ("" = all)
++	log     *os.File          // ZEROS3_F20_PCLOG
++	shadow  map[[32]byte][32]byte
++	canary  bool              // this executable has not validated the entries under this identity
++	cleft   map[byte]int      // canary recomputations left per kind
++	cstash  map[[32]byte][]byte
++	written map[string]bool
+ }
+ 
+ var rgExecSum = sync.OnceValues(func() ([32]byte, error) {
+@@ -94046,6 +94060,13 @@ func (s *Store) newPlanCache(pol OptimizePolicy) *rgPlanCache {
+ 	if err != nil {
+ 		return nil
+ 	}
++	// F20 research: ZEROS3_F20_IDENT=sem binds the producer identity (source-closure digest, toolchain, target)
++	// instead of the executable; the executable stays in the key's semantic shadow for logging only.
++	ident := exe
++	semMode := os.Getenv("ZEROS3_F20_IDENT") == "sem"
++	if semMode {
++		ident = rgPlanCacheProducerID()
++	}
+ 	// Fields that only price, search, publish or scope are cleared; everything else (including fields a
+ 	// later batch adds) binds the key, so an unknown dependence costs a miss, never a stale entry.
+ 	p := pol
+@@ -94059,9 +94080,23 @@ func (s *Store) newPlanCache(pol OptimizePolicy) *rgPlanCache {
+ 		return nil
+ 	}
+ 	h := sha256.New()
+-	fmt.Fprintf(h, "%s\x00%x\x00%s\x00%v\x00", rgPlanCacheVersion, exe, js, []any{pol.Region, pol.noZip, pol.canonNoDelta,
++	fmt.Fprintf(h, "%s\x00%x\x00%s\x00%v\x00", rgPlanCacheVersion, ident, js, []any{pol.Region, pol.noZip, pol.canonNoDelta,
++		pol.spliceNoRep, pol.spliceNoPage, pol.spliceNoDelta, pol.spliceAll, pol.survivorCDC, pol.noRestrictedStart, pol.recordBlock, pol.recordGroup, pol.noResidual, pol.noWindowCoding, pol.noDemote})
++	sh := sha256.New() // F20: the same parameters without any code identity (the key's semantic shadow)
++	fmt.Fprintf(sh, "%s\x00%x\x00%s\x00%v\x00", rgPlanCacheVersion, [32]byte{}, js, []any{pol.Region, pol.noZip, pol.canonNoDelta,
+ 		pol.spliceNoRep, pol.spliceNoPage, pol.spliceNoDelta, pol.spliceAll, pol.survivorCDC, pol.noRestrictedStart, pol.recordBlock, pol.recordGroup, pol.noResidual, pol.noWindowCoding, pol.noDemote})
+ 	c := &rgPlanCache{dir: filepath.Join(s.root, rgPlanCacheDir), budget: rgPlanCacheBudget, start: time.Now(), used: map[string]bool{}}
++	copy(c.sparams[:], sh.Sum(nil))
++	c.exe = exe
++	c.kinds = os.Getenv("ZEROS3_F20_KINDS")
++	if lp := os.Getenv("ZEROS3_F20_PCLOG"); lp != "" {
++		if f, err := os.OpenFile(lp, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644); err == nil {
++			c.log = f
++		}
++	}
++	if semMode {
++		c.canaryInit()
++	}
+ 	if n, err := strconv.ParseInt(os.Getenv("ZEROS3_PLAN_CACHE"), 10, 64); err == nil && n >= 0 {
+ 		c.budget = n << 20
+ 	}
+@@ -94081,17 +94116,50 @@ func (c *rgPlanCache) key(kind byte, parts ...[]byte) [32]byte {
+ 	}
+ 	var k [32]byte
+ 	copy(k[:], h.Sum(nil))
++	if c.log != nil {
++		sh := sha256.New()
++		sh.Write(c.sparams[:])
++		sh.Write([]byte{kind})
++		for _, p := range parts {
++			sh.Write(n[:binary.PutUvarint(n[:], uint64(len(p)))])
++			sh.Write(p)
++		}
++		c.mu.Lock()
++		if c.shadow == nil {
++			c.shadow = map[[32]byte][32]byte{}
++		}
++		c.shadow[k] = [32]byte(sh.Sum(nil))
++		c.mu.Unlock()
++	}
+ 	return k
+ }
+ 
++// f20log appends one event: op, kind, key, semantic shadow key, bytes.
++func (c *rgPlanCache) f20log(op string, kind byte, k [32]byte, n int) {
++	if c.log == nil {
++		return
++	}
++	c.mu.Lock()
++	sk := c.shadow[k]
++	fmt.Fprintf(c.log, "%s %c %x %x %d\n", op, kind, k[:8], sk[:8], n)
++	c.mu.Unlock()
++}
++
++func (c *rgPlanCache) kindOn(kind byte) bool { return c.kinds == "" || strings.IndexByte(c.kinds, kind) >= 0 }
++
+ func (c *rgPlanCache) path(k [32]byte) string { return filepath.Join(c.dir, hex.EncodeToString(k[:])) }
+ 
+ // get returns an entry's payload, or nil. A file that does not carry its own key and a valid CRC is
+ // removed: the next pass recomputes and rewrites it.
+ func (c *rgPlanCache) get(kind byte, k [32]byte) []byte {
++	if !c.kindOn(kind) {
++		c.f20log("off", kind, k, 0)
++		return nil
++	}
+ 	p := c.path(k)
+ 	f, err := os.Open(p)
+ 	if err != nil {
++		c.f20log("miss", kind, k, 0)
+ 		return nil
+ 	}
+ 	b, err := io.ReadAll(io.LimitReader(f, rgPlanCacheEntry+1))
+@@ -94104,11 +94172,17 @@ func (c *rgPlanCache) get(kind byte, k [32]byte) []byte {
+ 	if err != nil || !ok {
+ 		c.st.Corrupt++
+ 		os.Remove(p)
++		c.f20log("corrupt", kind, k, 0)
++		return nil
++	}
++	if c.canaryTake(kind, k, payload) {
++		c.f20log("canary", kind, k, len(b))
+ 		return nil
+ 	}
+ 	now := time.Now()
+ 	_ = os.Chtimes(p, now, now) // recency for eviction
+ 	c.use(p)
++	c.f20log("hit", kind, k, len(b))
+ 	return payload
+ }
+ 
+@@ -94127,7 +94201,12 @@ func rgPlanCacheOpen(b []byte, kind byte, k [32]byte) ([]byte, bool) {
+ 
+ // put writes an entry without fsync: a lost or torn entry is a miss.
+ func (c *rgPlanCache) put(kind byte, k [32]byte, raw []byte) {
++	if !c.kindOn(kind) {
++		return
++	}
++	c.canaryCheck(k, raw)
+ 	if len(raw) > rgPlanCacheEntry {
++		c.f20log("big", kind, k, len(raw))
+ 		return
+ 	}
+ 	var z bytes.Buffer
+@@ -94136,6 +94215,7 @@ func (c *rgPlanCache) put(kind byte, k [32]byte, raw []byte) {
+ 	zw.Close()
+ 	payload := z.Bytes()
+ 	if len(payload) > rgPlanCacheEntry-64 || !c.room(int64(len(payload)+45)) {
++		c.f20log("skip", kind, k, len(payload)+45)
+ 		return
+ 	}
+ 	b := make([]byte, 0, len(payload)+45)
+@@ -94166,6 +94246,13 @@ func (c *rgPlanCache) put(kind byte, k [32]byte, raw []byte) {
+ 	c.use(c.path(k))
+ 	c.st.Written++
+ 	c.st.WrittenBytes += int64(len(b))
++	c.mu.Lock()
++	if c.written == nil {
++		c.written = map[string]bool{}
++	}
++	c.written[filepath.Base(c.path(k))] = true
++	c.mu.Unlock()
++	c.f20log("put", kind, k, len(b))
+ }
+ 
+ // touch marks an entry this pass did not need to read as still live, if it exists.
+@@ -94243,6 +94330,7 @@ func (c *rgPlanCache) room(n int64) bool {
+ //     could not (a scoped pass cannot tell dead entries from other families' live ones);
+ //   - and while the filesystem is short of the space disposable state may use (cacheSpare).
+ func (c *rgPlanCache) finish(complete bool) {
++	c.canaryFinish()
+ 	c.scanned = false
+ 	c.scan()
+ 	target := max(c.budget-c.skipped, 0)
+@@ -94262,9 +94350,115 @@ func (c *rgPlanCache) finish(complete bool) {
+ 			c.total -= e.size
+ 			c.st.Evicted++
+ 			n++
++			if c.log != nil {
++				c.mu.Lock()
++				fmt.Fprintf(c.log, "evict - %s - %d\n", e.name[:16], e.size)
++				c.mu.Unlock()
++			}
+ 		}
+ 	}
+ 	c.st.Bytes, c.st.Files = c.total, len(c.old)-n
++	if c.log != nil {
++		fmt.Fprintf(c.log, "end - - - %d %d %v\n", c.total, c.st.Files, complete)
++		c.log.Close()
++		c.log = nil
++	}
++}
++
++// ---- F20 research: semantic producer identity and upgrade canary -------------------------------------------
++//
++// In ZEROS3_F20_IDENT=sem mode the key binds rgPlanCacheProducerID (a digest of the plan cache's producer
++// source closure, the toolchain and the target) instead of the executable. A new executable is not trusted
++// until it has recomputed a sample of the entries it would reuse: the first rgF20CanaryK hits per kind are
++// forced misses, and the recomputed payload must equal the cached one byte for byte. Any difference purges
++// every entry this pass did not write and leaves the executable untrusted; agreement records the executable
++// in plan-cache/IDENT so later passes reuse without recomputation.
++
++const rgF20CanaryK = 8
++
++// rgPlanCacheProducers is generated by testing-harnesses/audits/F20/code/pcident (union digest of the
++// plan-cache producer closure, excluding this declaration). A guard test must fail when it is stale.
++const rgPlanCacheProducers = "67247ab8d6729c53a64579a1bace82f4fd7d5cc81cd3cce8c877b1b5f369e3df"
++
++func rgPlanCacheProducerID() [32]byte {
++	return sha256.Sum256([]byte("zeros3 plan cache producers\x00" + rgPlanCacheProducers + "\x00" + runtime.Version() + "\x00" + runtime.GOOS + "/" + runtime.GOARCH))
++}
++
++func (c *rgPlanCache) identPath() string { return filepath.Join(c.dir, "IDENT") }
++
++func (c *rgPlanCache) canaryInit() {
++	c.use(c.identPath())
++	b, _ := os.ReadFile(c.identPath())
++	want := hex.EncodeToString(c.exe[:])
++	for _, l := range strings.Split(string(b), "\n") {
++		if l == want {
++			c.st.CanaryTrusted = true
++			return
++		}
++	}
++	c.canary, c.cleft, c.cstash = true, map[byte]int{}, map[[32]byte][]byte{}
++}
++
++// canaryTake reports whether a hit becomes a forced miss whose recomputation is compared at put.
++func (c *rgPlanCache) canaryTake(kind byte, k [32]byte, payload []byte) bool {
++	if !c.canary || strings.IndexByte("FDPLN", kind) < 0 {
++		return false // E and R accumulate across passes and S is a marker: not comparable by recomputation
++	}
++	c.mu.Lock()
++	defer c.mu.Unlock()
++	if c.cleft[kind] >= rgF20CanaryK {
++		return false
++	}
++	if _, ok := c.cstash[k]; ok {
++		return false
++	}
++	c.cleft[kind]++
++	c.cstash[k] = append([]byte(nil), payload...)
++	return true
++}
++
++func (c *rgPlanCache) canaryCheck(k [32]byte, raw []byte) {
++	if !c.canary {
++		return
++	}
++	c.mu.Lock()
++	old, ok := c.cstash[k]
++	if ok {
++		delete(c.cstash, k)
++		c.st.CanaryChecked++
++		if !bytes.Equal(old, raw) {
++			c.st.CanaryFailed++
++		}
++	}
++	c.mu.Unlock()
++}
++
++func (c *rgPlanCache) canaryFinish() {
++	if !c.canary {
++		return
++	}
++	if c.st.CanaryFailed > 0 {
++		c.scanned = false
++		c.scan()
++		for _, e := range c.old {
++			if c.written[e.name] || e.name == "IDENT" {
++				continue // written (or rewritten) by this pass
++			}
++			if os.Remove(filepath.Join(c.dir, e.name)) == nil {
++				c.st.CanaryPurged++
++				delete(c.used, e.name)
++			}
++		}
++		return
++	}
++	if c.st.CanaryChecked > 0 {
++		f, err := os.OpenFile(c.identPath(), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
++		if err == nil {
++			fmt.Fprintf(f, "%x\n", c.exe)
++			f.Close()
++			c.st.CanaryTrusted = true
++		}
++	}
+ }
+ 
+ // rgPlanCacheTrim removes plan-cache entries under root, least recently used first, until enough

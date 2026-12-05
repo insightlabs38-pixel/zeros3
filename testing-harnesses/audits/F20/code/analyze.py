@@ -9,6 +9,7 @@ Miss reasons (from the key and its semantic shadow, i.e. the same inputs with no
   identity     shadow key computed before under a different code identity (executable or producer digest)
   evicted-complete / evicted-budget   same real key written before, evicted by a complete pass / budget trim
   purged       same real key removed by a canary purge
+  evicted-value same real key evicted mid-pass by research patch 4 (value-ranked eviction)
   lost         same real key written before, gone without a logged eviction (overwritten, or never written: skip/big)
   canary       forced miss by the upgrade canary (recomputed and compared)
 usage: python3 -I analyze.py LANES_DIR [REF_LANE_FOR_PLANS=off-cur]"""
@@ -46,6 +47,9 @@ def misses(l):
             for (kind, k) in passbuf:  # evictions logged before end: classify now
                 gone[k] = "evicted-complete" if complete else "evicted-budget"
             passbuf = []
+            continue
+        if op == "vevict":  # research patch 4: evicted mid-pass to admit a higher-ranked kind
+            gone[f[2]] = "evicted-value"
             continue
         if op in ("evict", "purge"):
             if op == "purge":

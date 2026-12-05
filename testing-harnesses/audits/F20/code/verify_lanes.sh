@@ -4,9 +4,9 @@
 F=/home/user/f20; O=$1; T=$2; shift 2
 for L in "$@"; do
   S=$F/run/$L
-  F19_TRACE=$T F19_READ_STORE=$S F19_OUT=$O/read-$L.jsonl F19_LABEL=$L $F/bin2/f19read.test -test.run '^TestF19Read$' -test.count=1 -test.timeout 0 > $O/read-$L.log 2>&1
+  F19_TRACE=$T F19_READ_STORE=$S F19_OUT=$O/read-$L.jsonl F19_LABEL=$L $F/bin3/f19read.test -test.run '^TestF19Read$' -test.count=1 -test.timeout 0 > $O/read-$L.log 2>&1
   r=$?
-  $F/bin2/e0 verify -store $S -deep -json > $O/verify-$L.json 2> $O/verify-$L.err
+  $F/bin3/e0 verify -store $S -deep -json > $O/verify-$L.json 2> $O/verify-$L.err
   v=$?
   printf '%s\tread_rc=%s\tverify_rc=%s\t%s\n' "$L" "$r" "$v" "$(python3 -I -c "
 import json,sys
