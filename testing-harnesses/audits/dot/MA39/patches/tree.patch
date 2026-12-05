@@ -1,0 +1,13 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -71535,7 +71535,9 @@
+ 
+ // Port source: zeros3-z3/ir/ztrees.go
+ func repIRnewZTree(n int) *repIRztree {
+-	return &repIRztree{freq: make([]int, 2*n+2), ln: make([]int, 2*n+2), dad: make([]int, 2*n+2)}
++	span := 2*n + 2
++	s := make([]int, 3*span)
++	return &repIRztree{freq: s[:span:span], ln: s[span : 2*span : 2*span], dad: s[2*span:]}
+ }
+ 
+ // Port source: zeros3-z3/ir/ztrees.go

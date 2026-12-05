@@ -1,0 +1,23 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -72389,10 +72389,16 @@
+ 		if int64(off) > h.window || int(off) > len(out) || off == 0 {
+ 			return repZScorrupt("offset %d beyond the %d bytes of history", off, min(int64(len(out)), h.window))
+ 		}
+-		for rem := ml; rem > 0; {
+-			n := min(rem, int(off))
+-			out = append(out, out[len(out)-int(off):len(out)-int(off)+n]...)
+-			rem -= n
++		start := len(out)
++		d := int(off)
++		n := min(ml, d)
++		out = append(out, out[start-d:start-d+n]...)
++		// Each copied output prefix is periodic with this distance. Doubling
++		// grows the prefix without changing the overlap result.
++		for n < ml {
++			k := min(n, ml-n)
++			out = append(out, out[start:start+k]...)
++			n += k
+ 		}
+ 	}
+ 	out = append(out, lits[lp:]...)

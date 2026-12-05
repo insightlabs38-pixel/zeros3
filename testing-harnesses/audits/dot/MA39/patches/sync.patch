@@ -1,0 +1,84 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -70696,7 +70696,7 @@
+ 	rel := int(e.unitPos - wbase)
+ 	k := e.nunits
+ 	probe := e.cfg.Profile == repIRAutoProfile && (e.cfg.WorkPrice > 0 || k < e.cfg.ProbeFirst || k%e.cfg.ProbeEvery == 0)
+-	job := &repIRunitJob{k: k, plain: plain, rel: rel, plainLen: plainLen, runs: e.runs, done: make(chan struct{})}
++	job := &repIRunitJob{k: k, plain: plain, rel: rel, plainLen: plainLen, runs: e.runs}
+ 	if e.workers > 1 { // the ring is overwritten as the parse continues
+ 		job.plain, job.runs = repIRcloneBuf(plain), slices.Clone(e.runs)
+ 	}
+@@ -70755,8 +70755,8 @@
+ 		if job.data == nil {
+ 			return fmt.Errorf("ir: no profile could encode unit %d", k)
+ 		}
+-		close(job.done)
+ 	case e.workers > 1:
++		job.done = make(chan struct{})
+ 		prof := e.curProf
+ 		go func() {
+ 			e.sem <- struct{}{}
+@@ -70775,7 +70775,6 @@
+ 		if job.err != nil {
+ 			return fmt.Errorf("ir: predictive unit %d: %w", k, job.err)
+ 		}
+-		close(job.done)
+ 	}
+ 	e.pending = append(e.pending, job)
+ 	e.unitB = repIRuvarint(e.unitB, uint64(plainLen))
+@@ -70790,7 +70789,9 @@
+ func (e *repIRstreamEnc) drain(keep int) error {
+ 	for len(e.pending) > keep {
+ 		j := e.pending[0]
+-		<-j.done
++		if j.done != nil {
++			<-j.done
++		}
+ 		e.pending = e.pending[1:]
+ 		if j.err != nil {
+ 			return j.err
+@@ -70932,7 +70933,10 @@
+ 	// window, and the ring holds at most decodeAhead bytes beyond the unit being written.
+ 	var ahead []*repIRunitDecode
+ 	nextIssue := 0
+-	sem := make(chan struct{}, workers)
++	var sem chan struct{}
++	if workers > 1 {
++		sem = make(chan struct{}, workers)
++	}
+ 	issue := func() error {
+ 		for nextIssue < len(sk.Units) && len(ahead) < 2*workers {
+ 			if opt.ForegroundBusy != nil && len(ahead) >= max(1, workers/2) && opt.ForegroundBusy() {
+@@ -70957,15 +70961,18 @@
+ 			}
+ 			wbase := max(0, startPos[nextIssue]-repIRwarmMax)
+ 			pl := win.Read(wbase, end)
+-			d := &repIRunitDecode{done: make(chan struct{})}
++			d := &repIRunitDecode{}
+ 			k, rel, plainLen := nextIssue, int(startPos[nextIssue]-wbase), u.PlainLen
+ 			job := func() {
+-				defer close(d.done)
++				if d.done != nil {
++					defer close(d.done)
++				}
+ 				if d.runs, d.err = repIRnewPredictor(pl, 0).decodeUnitMode(data, rel, plainLen, opt.buckets); d.err != nil {
+ 					d.err = fmt.Errorf("unit %d: %w", k, d.err)
+ 				}
+ 			}
+ 			if workers > 1 {
++				d.done = make(chan struct{})
+ 				pl, data = repIRcloneBuf(pl), slices.Clone(data)
+ 				go func() {
+ 					sem <- struct{}{}
+@@ -70994,7 +71001,9 @@
+ 		}
+ 		d := ahead[0]
+ 		ahead = ahead[1:]
+-		<-d.done
++		if d.done != nil {
++			<-d.done
++		}
+ 		if d.err != nil {
+ 			return d.err
+ 		}

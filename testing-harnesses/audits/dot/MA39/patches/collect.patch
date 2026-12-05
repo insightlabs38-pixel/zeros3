@@ -1,0 +1,22 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -70623,11 +70623,14 @@
+ 	}
+ 	e.unitTok++
+ 	e.pos += int64(n)
+-	e.blkPlain += n
+-	if len(e.toks) < repIRmaxPredictTokens {
+-		e.toks = append(e.toks, t)
+-	} else {
+-		e.over = true
++	// Fixed and explicit dynamic headers never use the prediction tape.
++	if e.cur.Kind == repDFDynamic && !e.cfg.NoHeaderPred && !e.cfg.ExplicitDynamic && !e.over {
++		e.blkPlain += n
++		if len(e.toks) < repIRmaxPredictTokens {
++			e.toks = append(e.toks, t)
++		} else {
++			e.over = true
++		}
+ 	}
+ 	if err := e.w.Token(t); err != nil {
+ 		return err
