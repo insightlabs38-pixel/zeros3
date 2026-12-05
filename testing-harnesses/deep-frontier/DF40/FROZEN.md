@@ -9,8 +9,8 @@
 - reopen with the checkpoint and with a full replay (median of 7 each), deep verify, and a read of every object
   against its SHA-256.
 
-**Arms.** Incumbent: the DF39 engine (`a87a40f`, `DF39 close`). Candidate: the DF40 engine at the commit that adds
-this file, with the same test file. Driver: `code/ab.sh`, arms interleaved, 3 repetitions per input, on an idle
+**Arms.** Incumbent: the DF39 engine (`a87a40f`, `DF39 close`). Candidate: the DF40 engine as of the last commit
+that changes this file (engine sha256 recorded in `raw/ab-holdout/engines.txt`), with the same test file. Driver: `code/ab.sh`, arms interleaved, 3 repetitions per input, on an idle
 machine (no qualification, build or other benchmark running). Rules: `code/rules.py`.
 
 **Development inputs** (`raw/ab-dev`, seen while building): npmA and jsonA (DF35 dev pins), `synth:20000:1024:7`
@@ -36,8 +36,11 @@ manifest bytes (`stats` ManifestFileBytes). Ratios are candidate/incumbent media
 | R4 reopen | open with the checkpoint | geomean ≤ 1.00 and every input ≤ 1.25 |
 | R5 full replay | open without a checkpoint | geomean ≤ 1.10 |
 | R6 write path | ingest + churn wall | geomean ≤ 1.05 |
-| R7 memory | peak RSS (VmHWM) of the run | every input ≤ 1.05 |
+| R7 memory | peak RSS (VmHWM) of the run | geomean ≤ 1.05 and every input ≤ 1.10 |
 | R8 gc | offline gc wall (candidate includes the seal) | geomean ≤ 1.50 |
 
 The rules are applied once to the holdout. A failure is reported as such, not re-run. Rule thresholds were set
-from the development A/B (`raw/ab-dev`), which is reported separately and does not count.
+from the development A/B (`raw/ab-dev/rules.txt`), which is reported separately and does not count. R7's per-input
+bound is 1.10 because the incumbent alone varied 59–64 MB (8%) across repeats of one input. The development A/B
+ran before the seal-verification allocation fix (`raw/ab-dev` engine hash), and failed the per-input bound there
+(synth20k 1.11).

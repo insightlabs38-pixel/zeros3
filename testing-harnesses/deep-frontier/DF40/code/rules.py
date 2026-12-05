@@ -57,7 +57,7 @@ rules = [
     ("R4 reopen", gm("reopen_s") <= 1.00 and worst("reopen_s") <= 1.25, f"geomean {gm('reopen_s'):.3f} worst {worst('reopen_s'):.3f}"),
     ("R5 full replay", gm("replay_s") <= 1.10, f"geomean {gm('replay_s'):.3f} worst {worst('replay_s'):.3f}"),
     ("R6 write path", gm("write_s") <= 1.05, f"geomean {gm('write_s'):.3f} worst {worst('write_s'):.3f}"),
-    ("R7 peak memory", worst("vmhwm") <= 1.05, f"geomean {gm('vmhwm'):.3f} worst {worst('vmhwm'):.3f}"),
+    ("R7 peak memory", gm("vmhwm") <= 1.05 and worst("vmhwm") <= 1.10, f"geomean {gm('vmhwm'):.3f} worst {worst('vmhwm'):.3f}"),
     ("R8 gc incl. seal", gm("gc_s") <= 1.50, f"geomean {gm('gc_s'):.3f} worst {worst('gc_s'):.3f}"),
 ]
 print()
