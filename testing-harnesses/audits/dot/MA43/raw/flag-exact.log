@@ -1,0 +1,23 @@
+=== RUN   TestMA43Exact
+    frame_test.go:143: MA43 diagonal off ops=512 frames=4 dict=0 residual=4 bytes=625 wire=eac3c9022e52422b80e94e8299285a65eba4a27459fc03893bc82622181b9d0a
+    frame_test.go:143: MA43 diagonal residual ops=512 frames=4 dict=0 residual=4 bytes=625 wire=eac3c9022e52422b80e94e8299285a65eba4a27459fc03893bc82622181b9d0a
+    frame_test.go:143: MA43 diagonal dict ops=512 frames=4 dict=0 residual=4 bytes=625 wire=eac3c9022e52422b80e94e8299285a65eba4a27459fc03893bc82622181b9d0a
+    frame_test.go:143: MA43 diagonal window ops=512 frames=4 dict=0 residual=4 bytes=625 wire=eac3c9022e52422b80e94e8299285a65eba4a27459fc03893bc82622181b9d0a
+    frame_test.go:143: MA43 diagonal alternate ops=512 frames=2 dict=0 residual=2 bytes=460 wire=61ca6f9b57b33cd30f3f15c613e111f2426e6269e63709e15287bed45daba755
+    frame_test.go:143: MA43 detours off ops=512 frames=4 dict=0 residual=4 bytes=962 wire=b07811087acec483c5b38fd10fa0d504815e542c5f493102bca3f211a38a14b5
+    frame_test.go:143: MA43 detours residual ops=512 frames=4 dict=0 residual=4 bytes=962 wire=b07811087acec483c5b38fd10fa0d504815e542c5f493102bca3f211a38a14b5
+    frame_test.go:143: MA43 detours dict ops=512 frames=4 dict=0 residual=4 bytes=962 wire=b07811087acec483c5b38fd10fa0d504815e542c5f493102bca3f211a38a14b5
+    frame_test.go:143: MA43 detours window ops=512 frames=4 dict=0 residual=4 bytes=962 wire=b07811087acec483c5b38fd10fa0d504815e542c5f493102bca3f211a38a14b5
+    frame_test.go:143: MA43 detours alternate ops=512 frames=2 dict=0 residual=2 bytes=769 wire=6d7ded9f096222f190e0f5afb177930ffdee97cb437628818bc9478564fc0b01
+    frame_test.go:143: MA43 lua off ops=1235 frames=10 dict=0 residual=2 bytes=20929 wire=167d3eba3a000ae58c34bbe46781de07ea4d295df07e942b47fcadf98c82c6e7
+    frame_test.go:143: MA43 lua residual ops=1235 frames=10 dict=0 residual=2 bytes=20843 wire=d70ce6025c6f78b90ce01c1e66697b3926b853617d2426d66d6c5dd78dfd78c4
+    frame_test.go:143: MA43 lua dict ops=1235 frames=10 dict=10 residual=0 bytes=19802 wire=7999fffc65718fea87f73102e154cc98a574f4e7eb2996658c057ee286853299
+    frame_test.go:143: MA43 lua window ops=1235 frames=10 dict=9 residual=1 bytes=19917 wire=5e59cca6b7652e9172b363dfec5ebb1329d5646e61e1c5a28700716889b5446e
+    frame_test.go:143: MA43 lua alternate ops=1235 frames=5 dict=5 residual=0 bytes=19682 wire=149cdd1cce9318e01c4de69b3e52d64e71acd0815dc498e2a748de487faa9a34
+    frame_test.go:143: MA43 engine off ops=304 frames=8 dict=0 residual=0 bytes=4263 wire=3dc38c9fe2198792e593e22d70fa482f6c5c96790d777a99814b80cab641174c
+    frame_test.go:143: MA43 engine residual ops=304 frames=8 dict=0 residual=0 bytes=4263 wire=3dc38c9fe2198792e593e22d70fa482f6c5c96790d777a99814b80cab641174c
+    frame_test.go:143: MA43 engine dict ops=304 frames=8 dict=7 residual=0 bytes=3529 wire=1bb8d76561489604292b472a330a204eb44fcd82ff2b7f3ccaf2cf0d8466fec8
+    frame_test.go:143: MA43 engine window ops=304 frames=8 dict=7 residual=0 bytes=3587 wire=ee7eaa0109474d0c48982a5cacf09f96ea66bc1b089f01790a5b8ab8f890735f
+    frame_test.go:143: MA43 engine alternate ops=304 frames=7 dict=6 residual=0 bytes=3501 wire=c6f0d442b84bf0a29793fe52ae7ace1aac3d5f88912b3fdfb1e170601267f64b
+--- PASS: TestMA43Exact (1.00s)
+PASS

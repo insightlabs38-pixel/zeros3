@@ -1,0 +1,19 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -79162,10 +79162,12 @@
+ 				mode, best = xdModeResid|xdModeSplit|xdModeShift|xdModeDeflate, z
+ 			}
+ 		}
+-		if ops := xdDemote(f.ops, tgt, f.tpos); demote && ops != nil {
+-			if p := xdResidProgram(ops, at, size); p != nil {
+-				if z := xdDeflate(p, 6); len(z) < len(best) {
+-					mode, best = xdModeResid|xdModeSplit|xdModeShift|xdModeDeflate, z
++		if demote {
++			if ops := xdDemote(f.ops, tgt, f.tpos); ops != nil {
++				if p := xdResidProgram(ops, at, size); p != nil {
++					if z := xdDeflate(p, 6); len(z) < len(best) {
++						mode, best = xdModeResid|xdModeSplit|xdModeShift|xdModeDeflate, z
++					}
+ 				}
+ 			}
+ 		}

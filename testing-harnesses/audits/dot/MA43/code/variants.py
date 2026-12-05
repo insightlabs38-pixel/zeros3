@@ -69,5 +69,13 @@ if mode in ('dict-writer','combined'):
 			_ = w.Close()
 			z := out.Bytes()
 			if len(desc)+len(z) < len(best) {''')
-if mode not in {'flag','demote','dict-cap','dict-writer','combined'}: raise ValueError(mode)
+if mode in ('dict-index','combined'):
+ # Literal grams are seeded into pos before scanning any base. A gram
+ # deleted when common cannot be reintroduced during the base scan.
+ repl('common     map[uint64]bool\n','')
+ repl('pos: map[uint64][]uint32{}, common: map[uint64]bool{}','pos: map[uint64][]uint32{}')
+ repl('if !ok || x.common[g] {','if !ok {')
+ repl('x.common[g], x.pos[g] = true, nil','delete(x.pos, g)')
+ repl('if ok && p-q <= xdDictMax || x.common[g] || len(x.pos[g]) == 0 {','if ok && p-q <= xdDictMax || len(x.pos[g]) == 0 {')
+if mode not in {'flag','demote','dict-cap','dict-writer','dict-index','combined'}: raise ValueError(mode)
 Path(dst).write_text(s)

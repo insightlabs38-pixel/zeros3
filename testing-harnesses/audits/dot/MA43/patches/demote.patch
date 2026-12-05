@@ -1,0 +1,25 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -79081,7 +79081,21 @@
+ // elsewhere in the base inside a region that changed in place; as literals, residual extension can carry the
+ // surrounding diagonal across them (xdResidProgram). The caller keeps whichever coded program is smaller.
+ func xdDemote(ops []xdOp, tgt []byte, tpos int64) []xdOp {
+-	var out []xdOp
++	base, diag := -1, int64(0)
++	for _, o := range ops {
++		if o.base >= 0 {
++			d := o.off - o.tpos
++			if o.n < xdDemoteBelow && base >= 0 && (o.base != base || d != diag) {
++				return xdDemoteCandidate(ops, tgt, tpos)
++			}
++			base, diag = o.base, d
++		}
++	}
++	return nil
++}
++
++func xdDemoteCandidate(ops []xdOp, tgt []byte, tpos int64) []xdOp {
++	out := make([]xdOp, 0, len(ops))
+ 	pb, pd := -1, int64(0)
+ 	any := false
+ 	for _, o := range ops {
