@@ -1,0 +1,124 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -3835,6 +3835,12 @@
+ }
+ 
+ func recoverPackParity(pack io.ReaderAt, packSize int64, sidecar io.Reader, sideSize int64, dst io.Writer) (packParityReport, error) {
++	return recoverPackParityOnDamage(pack, packSize, sidecar, sideSize, dst, nil)
++}
++
++// onDamage is called before emitting the first repaired stripe. The bytes
++// emitted so far have all matched the sidecar and have no reconstruction.
++func recoverPackParityOnDamage(pack io.ReaderAt, packSize int64, sidecar io.Reader, sideSize int64, dst io.Writer, onDamage func(int64) error) (packParityReport, error) {
+ 	var report packParityReport
+ 	sideHash, fullHash := sha256.New(), sha256.New()
+ 	in := io.TeeReader(sidecar, sideHash)
+@@ -3885,6 +3891,11 @@
+ 			if sha256.Sum256(block) != [sha256.Size]byte(checksums[idx:idx+sha256.Size]) {
+ 				return report, fmt.Errorf("pack parity reconstruction differs at %d", off+missing)
+ 			}
++			if restored == 0 && onDamage != nil {
++				if err := onDamage(off); err != nil {
++					return report, err
++				}
++			}
+ 			restored++
+ 		}
+ 		if _, err := out.Write(stripe[:span]); err != nil {
+@@ -3950,6 +3961,14 @@
+ }
+ 
+ func restorePackParity(pack, sidecar, output string) (packParityReport, error) {
++	return withPackParityInputs(pack, sidecar, func(f *packFile, p *os.File, packSize, sideSize int64) (packParityReport, error) {
++		return stagePackParityOutput(output, func(dst *os.File) (packParityReport, error) {
++			return recoverPackParity(f, packSize, p, sideSize, dst)
++		}, true)
++	})
++}
++
++func withPackParityInputs(pack, sidecar string, use func(*packFile, *os.File, int64, int64) (packParityReport, error)) (packParityReport, error) {
+ 	f, err := openPackScan(pack)
+ 	if err != nil {
+ 		return packParityReport{}, err
+@@ -3968,9 +3987,69 @@
+ 	if err != nil {
+ 		return packParityReport{}, err
+ 	}
+-	return stagePackParityOutput(output, func(dst *os.File) (packParityReport, error) {
+-		return recoverPackParity(f, fi.Size(), p, pi.Size(), dst)
+-	}, true)
++	return use(f, p, fi.Size(), pi.Size())
++}
++
++// packParityLazyWriter initially discards already checked stripes. After the
++// first reconstruction, it writes to the install staging file.
++type packParityLazyWriter struct{ file *os.File }
++
++func (w *packParityLazyWriter) Write(p []byte) (int, error) {
++	if w.file == nil {
++		return len(p), nil
++	}
++	return w.file.Write(p)
++}
++
++func stageInstallPackParity(pack, sidecar, output string) (packParityReport, error) {
++	return withPackParityInputs(pack, sidecar, func(f *packFile, p *os.File, packSize, sideSize int64) (packParityReport, error) {
++		if sideSize > packParitySize(packParityStripe) {
++			return stagePackParityOutput(output, func(dst *os.File) (packParityReport, error) {
++				return recoverPackParity(f, packSize, p, sideSize, dst)
++			}, true)
++		}
++		var out packParityLazyWriter
++		defer func() {
++			if out.file != nil {
++				out.file.Close()
++			}
++		}()
++		report, err := recoverPackParityOnDamage(f, packSize, p, sideSize, &out, func(off int64) error {
++			if off != 0 {
++				return errors.New("single-stripe recovery has a verified prefix")
++			}
++			var err error
++			out.file, err = os.OpenFile(output, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
++			if err != nil {
++				return err
++			}
++			return nil
++		})
++		if err != nil {
++			return report, err
++		}
++		path := pack
++		if out.file != nil {
++			err := errors.Join(out.file.Sync(), out.file.Close())
++			out.file = nil
++			if err != nil {
++				return report, err
++			}
++			if err := syncDir(filepath.Dir(output)); err != nil {
++				return report, err
++			}
++			path = output
++		}
++		info, _, err := verifyPackFile(path)
++		if err != nil {
++			return report, err
++		}
++		if info.size != packSize && path == pack {
++			return report, errors.New("pack changed during parity install")
++		}
++		report.PackID = info.id
++		return report, nil
++	})
+ }
+ 
+ // installPackParity replaces a named pack while no server or maintenance
+@@ -4011,7 +4090,7 @@
+ 	}
+ 	defer os.RemoveAll(stage)
+ 	recovered := filepath.Join(stage, filepath.Base(pack))
+-	report, err = restorePackParity(pack, sidecar, recovered)
++	report, err = stageInstallPackParity(pack, sidecar, recovered)
+ 	if err != nil {
+ 		return report, err
+ 	}

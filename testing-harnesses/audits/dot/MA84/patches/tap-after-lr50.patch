@@ -1,0 +1,86 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -3467,9 +3467,17 @@
+ 		return info, nil, err
+ 	}
+ 	defer f.Close()
++	return verifyPackOpened(f, info, entries, accept, damaged, nil)
++}
++
++func verifyPackOpened(f *packFile, info packInfo, entries []packEntry, accept func(packEntry, []byte, []byte) bool, damaged func(string, int, packEntry, error), tap io.Writer) (packInfo, []packEntry, error) {
+ 	body := sha256.New()
+ 	dicts := fileDictFunc(f, entries)
+-	r := bufio.NewReaderSize(io.TeeReader(io.LimitReader(f, info.size-packFooterSize), body), 1<<20)
++	var proof io.Writer = body
++	if tap != nil {
++		proof = io.MultiWriter(body, tap)
++	}
++	r := bufio.NewReaderSize(io.TeeReader(io.LimitReader(f, info.size-packFooterSize), proof), 1<<20)
+ 	if _, err := io.CopyN(io.Discard, r, packHeaderSize); err != nil {
+ 		if damaged != nil {
+ 			damaged("pack-read", -1, packEntry{}, err)
+@@ -3934,18 +3942,60 @@
+ 	return report, syncDir(parent)
+ }
+ 
++// Capture the precise footer read by the structural validator. The resulting
++// sidecar never uses footer bytes from a second pathname or a later read.
++type parityLayoutReader struct {
++	io.ReaderAt
++	footerAt int64
++	footer   [packFooterSize]byte
++}
++
++func (r *parityLayoutReader) ReadAt(p []byte, off int64) (int, error) {
++	n, err := r.ReaderAt.ReadAt(p, off)
++	if err == nil && off == r.footerAt && n == len(r.footer) {
++		copy(r.footer[:], p)
++	}
++	return n, err
++}
++
+ func makePackParity(pack, sidecar string) (packParityReport, error) {
+-	info, _, err := verifyPackFile(pack)
++	f, err := openPackScan(pack)
+ 	if err != nil {
+ 		return packParityReport{}, err
+ 	}
+-	f, err := openPackScan(pack)
++	defer f.Close()
++	st, err := f.Stat()
+ 	if err != nil {
+ 		return packParityReport{}, err
+ 	}
+-	defer f.Close()
++	layout := &parityLayoutReader{ReaderAt: f, footerAt: st.Size() - packFooterSize}
++	entries, id, err := readPackLayout(layout, st.Size())
++	if err != nil {
++		return packParityReport{}, err
++	}
++	info := newPackInfo(hex.EncodeToString(id[:]), pack, st.Size(), entries)
+ 	return stagePackParityOutput(sidecar, func(dst *os.File) (packParityReport, error) {
+-		return encodePackParity(f, info.size, info.id, dst)
++		in, out := io.Pipe()
++		type result struct {
++			report packParityReport
++			err    error
++		}
++		done := make(chan result, 1)
++		go func() {
++			report, err := encodePackParity(in, info.size, info.id, dst)
++			in.CloseWithError(err)
++			done <- result{report, err}
++		}()
++		_, _, err := verifyPackOpened(f, info, entries, nil, nil, out)
++		if err == nil {
++			_, err = out.Write(layout.footer[:])
++		}
++		out.CloseWithError(err)
++		res := <-done
++		if err != nil {
++			return res.report, errors.Join(err, res.err)
++		}
++		return res.report, res.err
+ 	}, false)
+ }
+ 

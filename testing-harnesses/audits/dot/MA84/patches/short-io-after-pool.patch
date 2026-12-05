@@ -1,0 +1,64 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -121288,7 +121288,7 @@
+ 		return nil, fmt.Errorf("%w: header of %d bytes cannot hold a JSON object", repSTErrMalformed, n)
+ 	}
+ 	hdr := make([]byte, n)
+-	if _, err := r.ReadAt(hdr, 8); err != nil && !(err == io.EOF && n == uint64(len(hdr))) {
++	if err := repSTreadFullAt(r, hdr, 8); err != nil {
+ 		return nil, err
+ 	}
+ 	f := &repSTFile{Size: size, HeaderLen: int64(n), Header: hdr, DataStart: 8 + int64(n)}
+@@ -121299,6 +121299,18 @@
+ 	return f, nil
+ }
+ 
++// Accept an EOF only when ReaderAt supplied the complete slice.
++func repSTreadFullAt(r io.ReaderAt, p []byte, off int64) error {
++	n, err := r.ReadAt(p, off)
++	if err != nil && err != io.EOF {
++		return err
++	}
++	if n != len(p) {
++		return io.ErrUnexpectedEOF
++	}
++	return nil
++}
++
+ // Port source: zeros3-z3/st/st.go
+ func repSTisJSONSpace(c byte) bool { return c == ' ' || c == '\t' || c == '\n' || c == '\r' }
+ 
+@@ -121579,7 +121591,7 @@
+ 		return nil, fmt.Errorf("%w: read [%d,%d) outside tensor %q of %d bytes", repSTErrMalformed, off, off+n, t.Name, t.Size())
+ 	}
+ 	b := make([]byte, n)
+-	if _, err := r.ReadAt(b, f.DataStart+t.Begin+off); err != nil && !(err == io.EOF && int64(len(b)) == n) {
++	if err := repSTreadFullAt(r, b, f.DataStart+t.Begin+off); err != nil {
+ 		return nil, err
+ 	}
+ 	return b, nil
+@@ -121610,15 +121622,18 @@
+ func (f *repSTFile) Rebuild(w io.Writer, src io.ReaderAt) error {
+ 	var pre [8]byte
+ 	binary.LittleEndian.PutUint64(pre[:], uint64(f.HeaderLen))
+-	if _, err := w.Write(pre[:]); err != nil {
+-		return err
+-	}
+-	if _, err := w.Write(f.Header); err != nil {
+-		return err
++	for _, p := range [][]byte{pre[:], f.Header} {
++		n, err := w.Write(p)
++		if err != nil {
++			return err
++		}
++		if n != len(p) {
++			return io.ErrShortWrite
++		}
+ 	}
+ 	for i := range f.Tensors {
+ 		t := &f.Tensors[i]
+-		if _, err := io.Copy(w, io.NewSectionReader(src, f.DataStart+t.Begin, t.Size())); err != nil {
++		if _, err := io.CopyN(w, io.NewSectionReader(src, f.DataStart+t.Begin, t.Size()), t.Size()); err != nil {
+ 			return err
+ 		}
+ 	}

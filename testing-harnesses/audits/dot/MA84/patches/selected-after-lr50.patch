@@ -1,0 +1,405 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -3467,9 +3467,22 @@
+ 		return info, nil, err
+ 	}
+ 	defer f.Close()
++	return verifyPackOpened(f, info, entries, accept, damaged, nil)
++}
++
++// parityBodyProof is used only by makePackParity. Its encoder checks the
++// same stream against the original footer's body SHA before any sidecar is
++// published. Ordinary native verification never uses a delegated proof.
++type parityBodyProof struct{ stream *io.PipeWriter }
++
++func verifyPackOpened(f *packFile, info packInfo, entries []packEntry, accept func(packEntry, []byte, []byte) bool, damaged func(string, int, packEntry, error), tap *parityBodyProof) (packInfo, []packEntry, error) {
+ 	body := sha256.New()
+ 	dicts := fileDictFunc(f, entries)
+-	r := bufio.NewReaderSize(io.TeeReader(io.LimitReader(f, info.size-packFooterSize), body), 1<<20)
++	var proof io.Writer = body
++	if tap != nil {
++		proof = tap.stream
++	}
++	r := bufio.NewReaderSize(io.TeeReader(io.LimitReader(f, info.size-packFooterSize), proof), 1<<20)
+ 	if _, err := io.CopyN(io.Discard, r, packHeaderSize); err != nil {
+ 		if damaged != nil {
+ 			damaged("pack-read", -1, packEntry{}, err)
+@@ -3530,7 +3543,7 @@
+ 		}
+ 		return info, nil, err
+ 	}
+-	if hex.EncodeToString(body.Sum(nil)) != info.id {
++	if tap == nil && hex.EncodeToString(body.Sum(nil)) != info.id {
+ 		err := errors.New("pack: body checksum mismatch")
+ 		if damaged != nil {
+ 			damaged("pack-body", -1, packEntry{}, err)
+@@ -3835,6 +3848,12 @@
+ }
+ 
+ func recoverPackParity(pack io.ReaderAt, packSize int64, sidecar io.Reader, sideSize int64, dst io.Writer) (packParityReport, error) {
++	return recoverPackParityOnDamage(pack, packSize, sidecar, sideSize, dst, nil)
++}
++
++// onDamage is called before emitting the first repaired stripe. The bytes
++// emitted so far have all matched the sidecar and have no reconstruction.
++func recoverPackParityOnDamage(pack io.ReaderAt, packSize int64, sidecar io.Reader, sideSize int64, dst io.Writer, onDamage func(int64) error) (packParityReport, error) {
+ 	var report packParityReport
+ 	sideHash, fullHash := sha256.New(), sha256.New()
+ 	in := io.TeeReader(sidecar, sideHash)
+@@ -3885,6 +3904,11 @@
+ 			if sha256.Sum256(block) != [sha256.Size]byte(checksums[idx:idx+sha256.Size]) {
+ 				return report, fmt.Errorf("pack parity reconstruction differs at %d", off+missing)
+ 			}
++			if restored == 0 && onDamage != nil {
++				if err := onDamage(off); err != nil {
++					return report, err
++				}
++			}
+ 			restored++
+ 		}
+ 		if _, err := out.Write(stripe[:span]); err != nil {
+@@ -3934,22 +3958,72 @@
+ 	return report, syncDir(parent)
+ }
+ 
++// Capture the precise footer read by the structural validator. The resulting
++// sidecar never uses footer bytes from a second pathname or a later read.
++type parityLayoutReader struct {
++	io.ReaderAt
++	footerAt int64
++	footer   [packFooterSize]byte
++}
++
++func (r *parityLayoutReader) ReadAt(p []byte, off int64) (int, error) {
++	n, err := r.ReaderAt.ReadAt(p, off)
++	if err == nil && off == r.footerAt && n == len(r.footer) {
++		copy(r.footer[:], p)
++	}
++	return n, err
++}
++
+ func makePackParity(pack, sidecar string) (packParityReport, error) {
+-	info, _, err := verifyPackFile(pack)
++	f, err := openPackScan(pack)
+ 	if err != nil {
+ 		return packParityReport{}, err
+ 	}
+-	f, err := openPackScan(pack)
++	defer f.Close()
++	st, err := f.Stat()
+ 	if err != nil {
+ 		return packParityReport{}, err
+ 	}
+-	defer f.Close()
++	layout := &parityLayoutReader{ReaderAt: f, footerAt: st.Size() - packFooterSize}
++	entries, id, err := readPackLayout(layout, st.Size())
++	if err != nil {
++		return packParityReport{}, err
++	}
++	info := newPackInfo(hex.EncodeToString(id[:]), pack, st.Size(), entries)
+ 	return stagePackParityOutput(sidecar, func(dst *os.File) (packParityReport, error) {
+-		return encodePackParity(f, info.size, info.id, dst)
++		in, out := io.Pipe()
++		type result struct {
++			report packParityReport
++			err    error
++		}
++		done := make(chan result, 1)
++		go func() {
++			report, err := encodePackParity(in, info.size, info.id, dst)
++			in.CloseWithError(err)
++			done <- result{report, err}
++		}()
++		_, _, err := verifyPackOpened(f, info, entries, nil, nil, &parityBodyProof{stream: out})
++		if err == nil {
++			_, err = out.Write(layout.footer[:])
++		}
++		out.CloseWithError(err)
++		res := <-done
++		if err != nil {
++			return res.report, errors.Join(err, res.err)
++		}
++		return res.report, res.err
+ 	}, false)
+ }
+ 
+ func restorePackParity(pack, sidecar, output string) (packParityReport, error) {
++	return withPackParityInputs(pack, sidecar, func(f *packFile, p *os.File, packSize, sideSize int64) (packParityReport, error) {
++		return stagePackParityOutput(output, func(dst *os.File) (packParityReport, error) {
++			return recoverPackParity(f, packSize, p, sideSize, dst)
++		}, true)
++	})
++}
++
++func withPackParityInputs(pack, sidecar string, use func(*packFile, *os.File, int64, int64) (packParityReport, error)) (packParityReport, error) {
+ 	f, err := openPackScan(pack)
+ 	if err != nil {
+ 		return packParityReport{}, err
+@@ -3968,9 +4042,69 @@
+ 	if err != nil {
+ 		return packParityReport{}, err
+ 	}
+-	return stagePackParityOutput(output, func(dst *os.File) (packParityReport, error) {
+-		return recoverPackParity(f, fi.Size(), p, pi.Size(), dst)
+-	}, true)
++	return use(f, p, fi.Size(), pi.Size())
++}
++
++// packParityLazyWriter initially discards already checked stripes. After the
++// first reconstruction, it writes to the install staging file.
++type packParityLazyWriter struct{ file *os.File }
++
++func (w *packParityLazyWriter) Write(p []byte) (int, error) {
++	if w.file == nil {
++		return len(p), nil
++	}
++	return w.file.Write(p)
++}
++
++func stageInstallPackParity(pack, sidecar, output string) (packParityReport, error) {
++	return withPackParityInputs(pack, sidecar, func(f *packFile, p *os.File, packSize, sideSize int64) (packParityReport, error) {
++		if sideSize > packParitySize(packParityStripe) {
++			return stagePackParityOutput(output, func(dst *os.File) (packParityReport, error) {
++				return recoverPackParity(f, packSize, p, sideSize, dst)
++			}, true)
++		}
++		var out packParityLazyWriter
++		defer func() {
++			if out.file != nil {
++				out.file.Close()
++			}
++		}()
++		report, err := recoverPackParityOnDamage(f, packSize, p, sideSize, &out, func(off int64) error {
++			if off != 0 {
++				return errors.New("single-stripe recovery has a verified prefix")
++			}
++			var err error
++			out.file, err = os.OpenFile(output, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
++			if err != nil {
++				return err
++			}
++			return nil
++		})
++		if err != nil {
++			return report, err
++		}
++		path := pack
++		if out.file != nil {
++			err := errors.Join(out.file.Sync(), out.file.Close())
++			out.file = nil
++			if err != nil {
++				return report, err
++			}
++			if err := syncDir(filepath.Dir(output)); err != nil {
++				return report, err
++			}
++			path = output
++		}
++		info, _, err := verifyPackFile(path)
++		if err != nil {
++			return report, err
++		}
++		if info.size != packSize && path == pack {
++			return report, errors.New("pack changed during parity install")
++		}
++		report.PackID = info.id
++		return report, nil
++	})
+ }
+ 
+ // installPackParity replaces a named pack while no server or maintenance
+@@ -4011,7 +4145,7 @@
+ 	}
+ 	defer os.RemoveAll(stage)
+ 	recovered := filepath.Join(stage, filepath.Base(pack))
+-	report, err = restorePackParity(pack, sidecar, recovered)
++	report, err = stageInstallPackParity(pack, sidecar, recovered)
+ 	if err != nil {
+ 		return report, err
+ 	}
+@@ -121288,7 +121422,7 @@
+ 		return nil, fmt.Errorf("%w: header of %d bytes cannot hold a JSON object", repSTErrMalformed, n)
+ 	}
+ 	hdr := make([]byte, n)
+-	if _, err := r.ReadAt(hdr, 8); err != nil && !(err == io.EOF && n == uint64(len(hdr))) {
++	if err := repSTreadFullAt(r, hdr, 8); err != nil {
+ 		return nil, err
+ 	}
+ 	f := &repSTFile{Size: size, HeaderLen: int64(n), Header: hdr, DataStart: 8 + int64(n)}
+@@ -121299,6 +121433,18 @@
+ 	return f, nil
+ }
+ 
++// Accept an EOF only when ReaderAt supplied the complete slice.
++func repSTreadFullAt(r io.ReaderAt, p []byte, off int64) error {
++	n, err := r.ReadAt(p, off)
++	if err != nil && err != io.EOF {
++		return err
++	}
++	if n != len(p) {
++		return io.ErrUnexpectedEOF
++	}
++	return nil
++}
++
+ // Port source: zeros3-z3/st/st.go
+ func repSTisJSONSpace(c byte) bool { return c == ' ' || c == '\t' || c == '\n' || c == '\r' }
+ 
+@@ -121308,16 +121454,13 @@
+ 	if hdr[0] != '{' {
+ 		return fmt.Errorf("%w: header does not start with '{'", repSTErrMalformed)
+ 	}
+-	for i := len(hdr) - 1; i >= 0 && repSTisJSONSpace(hdr[i]); i-- {
+-		f.PadLen++
+-	}
+ 	dec := json.NewDecoder(bytes.NewReader(hdr))
+ 	dec.UseNumber()
+ 	if t, err := dec.Token(); err != nil || t != json.Delim('{') {
+ 		return fmt.Errorf("%w: header is not a JSON object", repSTErrMalformed)
+ 	}
+ 	f.byName = map[string]int{}
+-	seen := map[string]bool{}
++	sawMetadata := false
+ 	var tensors []repSTTensor
+ 	for dec.More() {
+ 		kt, err := dec.Token()
+@@ -121328,16 +121471,19 @@
+ 		if !ok {
+ 			return fmt.Errorf("%w: non-string key", repSTErrMalformed)
+ 		}
+-		if seen[key] {
+-			return fmt.Errorf("%w: duplicate key %q", repSTErrMalformed, key)
+-		}
+-		seen[key] = true
+ 		if key == "__metadata__" {
++			if sawMetadata {
++				return fmt.Errorf("%w: duplicate key %q", repSTErrMalformed, key)
++			}
++			sawMetadata = true
+ 			if err := f.parseMetadata(dec, opt); err != nil {
+ 				return err
+ 			}
+ 			continue
+ 		}
++		if _, seen := f.byName[key]; seen {
++			return fmt.Errorf("%w: duplicate key %q", repSTErrMalformed, key)
++		}
+ 		if len(tensors) >= opt.MaxTensors {
+ 			return fmt.Errorf("%w: more than %d tensors", repSTErrLimit, opt.MaxTensors)
+ 		}
+@@ -121345,6 +121491,7 @@
+ 		if err != nil {
+ 			return err
+ 		}
++		f.byName[key] = len(tensors)
+ 		tensors = append(tensors, t)
+ 		f.JSONOrder = append(f.JSONOrder, key)
+ 	}
+@@ -121359,6 +121506,7 @@
+ 			return fmt.Errorf("%w: data after the header object", repSTErrMalformed)
+ 		}
+ 	}
++	f.PadLen = len(hdr) - int(dec.InputOffset())
+ 	return f.validate(tensors, opt)
+ }
+ 
+@@ -121541,14 +121689,14 @@
+ 			return fmt.Errorf("%w: tensor %q has dtype %q", repSTErrUnsupDType, t.Name, t.DType)
+ 		}
+ 	}
+-	sort.SliceStable(ts, func(i, j int) bool {
+-		if ts[i].Begin != ts[j].Begin {
+-			return ts[i].Begin < ts[j].Begin
++	slices.SortFunc(ts, func(a, b repSTTensor) int {
++		if v := cmp.Compare(a.Begin, b.Begin); v != 0 {
++			return v
+ 		}
+-		if ts[i].End != ts[j].End {
+-			return ts[i].End < ts[j].End
++		if v := cmp.Compare(a.End, b.End); v != 0 {
++			return v
+ 		}
+-		return ts[i].Name < ts[j].Name
++		return cmp.Compare(a.Name, b.Name)
+ 	})
+ 	var next int64
+ 	for i := range ts {
+@@ -121577,7 +121725,7 @@
+ 		return nil, fmt.Errorf("%w: read [%d,%d) outside tensor %q of %d bytes", repSTErrMalformed, off, off+n, t.Name, t.Size())
+ 	}
+ 	b := make([]byte, n)
+-	if _, err := r.ReadAt(b, f.DataStart+t.Begin+off); err != nil && !(err == io.EOF && int64(len(b)) == n) {
++	if err := repSTreadFullAt(r, b, f.DataStart+t.Begin+off); err != nil {
+ 		return nil, err
+ 	}
+ 	return b, nil
+@@ -121608,15 +121756,18 @@
+ func (f *repSTFile) Rebuild(w io.Writer, src io.ReaderAt) error {
+ 	var pre [8]byte
+ 	binary.LittleEndian.PutUint64(pre[:], uint64(f.HeaderLen))
+-	if _, err := w.Write(pre[:]); err != nil {
+-		return err
+-	}
+-	if _, err := w.Write(f.Header); err != nil {
+-		return err
++	for _, p := range [][]byte{pre[:], f.Header} {
++		n, err := w.Write(p)
++		if err != nil {
++			return err
++		}
++		if n != len(p) {
++			return io.ErrShortWrite
++		}
+ 	}
+ 	for i := range f.Tensors {
+ 		t := &f.Tensors[i]
+-		if _, err := io.Copy(w, io.NewSectionReader(src, f.DataStart+t.Begin, t.Size())); err != nil {
++		if _, err := io.CopyN(w, io.NewSectionReader(src, f.DataStart+t.Begin, t.Size()), t.Size()); err != nil {
+ 			return err
+ 		}
+ 	}
+@@ -121795,7 +121946,13 @@
+ 	if b.pos < b.bpos || b.pos+n > b.bpos+int64(len(b.buf)) {
+ 		want := max(n, 1<<20)
+ 		want = min(want, b.limit-b.pos)
+-		nb := make([]byte, want)
++		// Returned byte slices are consumed before the next call to need.
++		nb := b.buf
++		if int64(cap(nb)) < want {
++			nb = make([]byte, want)
++		} else {
++			nb = nb[:want]
++		}
+ 		got, err := b.r.ReadAt(nb, b.pos)
+ 		if int64(got) < n {
+ 			if err == nil || err == io.EOF {
+@@ -121843,7 +122000,7 @@
+ 
+ // Port source: zeros3-z3/ggufz3/gguf.go
+ // skipString advances over a string and returns its length, keeping up to keep bytes.
+-func (b *repGGreader) skipString(lim repGGLimits, keep int) (string, error) {
++func (b *repGGreader) skipString(lim repGGLimits, keep int, retain bool) (string, error) {
+ 	n, err := b.u64()
+ 	if err != nil {
+ 		return "", err
+@@ -121856,7 +122013,10 @@
+ 	}
+ 	if int(n) <= keep {
+ 		s, err := b.need(int64(n))
+-		return string(s), err
++		if retain {
++			return string(s), err
++		}
++		return "", err
+ 	}
+ 	b.pos += int64(n)
+ 	return "", nil
+@@ -121879,7 +122039,7 @@
+ 	}
+ 	switch t {
+ 	case repGGTString:
+-		s, err := b.skipString(lim, 256)
++		s, err := b.skipString(lim, 256, depth == 0)
+ 		if depth == 0 {
+ 			kv.Str = s
+ 		}

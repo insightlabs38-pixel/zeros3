@@ -1,0 +1,250 @@
+
+### model-bench-1-control.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Models/gpt2.safetensors         	    2253	     78735 ns/op	      5992 read-B/op	         2.000 reads/op	   58512 B/op	    1223 allocs/op
+BenchmarkMA84Models/story.gguf               	    1147	    153747 ns/op	   1048576 read-B/op	         1.000 reads/op	 1062757 B/op	     558 allocs/op
+BenchmarkMA84Models/qwen.header              	      18	  12792674 ns/op	   6291456 read-B/op	         6.000 reads/op	 9925224 B/op	  303864 allocs/op
+BenchmarkMA84Models/oa.header.json.safetensorshdr         	     823	    248634 ns/op	     21576 read-B/op	         2.000 reads/op	  170096 B/op	    3690 allocs/op
+PASS
+
+### model-bench-1-parser.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Models/gpt2.safetensors         	    2026	     84383 ns/op	      5992 read-B/op	         2.000 reads/op	   51648 B/op	    1211 allocs/op
+BenchmarkMA84Models/story.gguf               	    1047	    199400 ns/op	   1048576 read-B/op	         1.000 reads/op	 1059904 B/op	     133 allocs/op
+BenchmarkMA84Models/qwen.header              	      18	  10671751 ns/op	   6291456 read-B/op	         6.000 reads/op	 6347120 B/op	     636 allocs/op
+BenchmarkMA84Models/oa.header.json.safetensorshdr         	     842	    217033 ns/op	     21576 read-B/op	         2.000 reads/op	  156672 B/op	    3676 allocs/op
+PASS
+
+### model-bench-1-pool.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Models/gpt2.safetensors         	    2547	     70829 ns/op	      5992 read-B/op	         2.000 reads/op	   51648 B/op	    1211 allocs/op
+BenchmarkMA84Models/story.gguf               	    1184	    162718 ns/op	   1048576 read-B/op	         1.000 reads/op	 1059904 B/op	     133 allocs/op
+BenchmarkMA84Models/qwen.header              	      32	  20553219 ns/op	   6291456 read-B/op	         6.000 reads/op	 1104240 B/op	     631 allocs/op
+BenchmarkMA84Models/oa.header.json.safetensorshdr         	     796	    239640 ns/op	     21576 read-B/op	         2.000 reads/op	  156672 B/op	    3676 allocs/op
+PASS
+
+### model-bench-1-ramp.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Models/gpt2.safetensors         	    2636	     79176 ns/op	      5992 read-B/op	         2.000 reads/op	   51648 B/op	    1211 allocs/op
+BenchmarkMA84Models/story.gguf               	    7398	     27278 ns/op	     65536 read-B/op	         1.000 reads/op	   76864 B/op	     133 allocs/op
+BenchmarkMA84Models/qwen.header              	      30	   6529338 ns/op	   6619136 read-B/op	         8.000 reads/op	 1431920 B/op	     633 allocs/op
+BenchmarkMA84Models/oa.header.json.safetensorshdr         	     818	    398754 ns/op	     21576 read-B/op	         2.000 reads/op	  156672 B/op	    3676 allocs/op
+PASS
+
+### model-bench-1-st.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Models/gpt2.safetensors         	    2326	     87858 ns/op	      5992 read-B/op	         2.000 reads/op	   51648 B/op	    1211 allocs/op
+BenchmarkMA84Models/story.gguf               	     913	    202655 ns/op	   1048576 read-B/op	         1.000 reads/op	 1062757 B/op	     558 allocs/op
+BenchmarkMA84Models/qwen.header              	      10	  40268664 ns/op	   6291456 read-B/op	         6.000 reads/op	 9925225 B/op	  303864 allocs/op
+BenchmarkMA84Models/oa.header.json.safetensorshdr         	     464	    564274 ns/op	     21576 read-B/op	         2.000 reads/op	  156672 B/op	    3676 allocs/op
+PASS
+
+### model-bench-2-control.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Models/gpt2.safetensors         	    2244	    192169 ns/op	      5992 read-B/op	         2.000 reads/op	   58512 B/op	    1223 allocs/op
+BenchmarkMA84Models/story.gguf               	     100	   1891644 ns/op	   1048576 read-B/op	         1.000 reads/op	 1062757 B/op	     558 allocs/op
+BenchmarkMA84Models/qwen.header              	      10	  17748618 ns/op	   6291456 read-B/op	         6.000 reads/op	 9925225 B/op	  303864 allocs/op
+BenchmarkMA84Models/oa.header.json.safetensorshdr         	     679	    301996 ns/op	     21576 read-B/op	         2.000 reads/op	  170096 B/op	    3690 allocs/op
+PASS
+
+### model-bench-2-parser.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Models/gpt2.safetensors         	    2107	    248841 ns/op	      5992 read-B/op	         2.000 reads/op	   51648 B/op	    1211 allocs/op
+BenchmarkMA84Models/story.gguf               	    1099	    161779 ns/op	   1048576 read-B/op	         1.000 reads/op	 1059904 B/op	     133 allocs/op
+BenchmarkMA84Models/qwen.header              	      30	   6169145 ns/op	   6291456 read-B/op	         6.000 reads/op	 6347120 B/op	     636 allocs/op
+BenchmarkMA84Models/oa.header.json.safetensorshdr         	     757	    235971 ns/op	     21576 read-B/op	         2.000 reads/op	  156672 B/op	    3676 allocs/op
+PASS
+
+### model-bench-2-pool.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Models/gpt2.safetensors         	    2140	     96354 ns/op	      5992 read-B/op	         2.000 reads/op	   51648 B/op	    1211 allocs/op
+BenchmarkMA84Models/story.gguf               	    1351	    149028 ns/op	   1048576 read-B/op	         1.000 reads/op	 1059904 B/op	     133 allocs/op
+BenchmarkMA84Models/qwen.header              	      33	   5893212 ns/op	   6291456 read-B/op	         6.000 reads/op	 1104240 B/op	     631 allocs/op
+BenchmarkMA84Models/oa.header.json.safetensorshdr         	     848	    223445 ns/op	     21576 read-B/op	         2.000 reads/op	  156672 B/op	    3676 allocs/op
+PASS
+
+### model-bench-2-ramp.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Models/gpt2.safetensors         	    1442	    133984 ns/op	      5992 read-B/op	         2.000 reads/op	   51648 B/op	    1211 allocs/op
+BenchmarkMA84Models/story.gguf               	    3654	    165590 ns/op	     65536 read-B/op	         1.000 reads/op	   76864 B/op	     133 allocs/op
+BenchmarkMA84Models/qwen.header              	      19	   9558998 ns/op	   6619136 read-B/op	         8.000 reads/op	 1431920 B/op	     633 allocs/op
+BenchmarkMA84Models/oa.header.json.safetensorshdr         	     894	    296210 ns/op	     21576 read-B/op	         2.000 reads/op	  156672 B/op	    3676 allocs/op
+PASS
+
+### model-bench-2-st.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Models/gpt2.safetensors         	    2434	     73586 ns/op	      5992 read-B/op	         2.000 reads/op	   51648 B/op	    1211 allocs/op
+BenchmarkMA84Models/story.gguf               	    1214	    186867 ns/op	   1048576 read-B/op	         1.000 reads/op	 1062757 B/op	     558 allocs/op
+BenchmarkMA84Models/qwen.header              	      14	  14204950 ns/op	   6291456 read-B/op	         6.000 reads/op	 9925225 B/op	  303864 allocs/op
+BenchmarkMA84Models/oa.header.json.safetensorshdr         	     680	    255880 ns/op	     21576 read-B/op	         2.000 reads/op	  156672 B/op	    3676 allocs/op
+PASS
+
+### model-bench-3-control.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Models/gpt2.safetensors         	    2054	     98861 ns/op	      5992 read-B/op	         2.000 reads/op	   58512 B/op	    1223 allocs/op
+BenchmarkMA84Models/story.gguf               	    1190	    174781 ns/op	   1048576 read-B/op	         1.000 reads/op	 1062757 B/op	     558 allocs/op
+BenchmarkMA84Models/qwen.header              	      13	  13216159 ns/op	   6291456 read-B/op	         6.000 reads/op	 9925225 B/op	  303864 allocs/op
+BenchmarkMA84Models/oa.header.json.safetensorshdr         	     781	    314871 ns/op	     21576 read-B/op	         2.000 reads/op	  170096 B/op	    3690 allocs/op
+PASS
+
+### model-bench-3-parser.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Models/gpt2.safetensors         	    2641	     75980 ns/op	      5992 read-B/op	         2.000 reads/op	   51648 B/op	    1211 allocs/op
+BenchmarkMA84Models/story.gguf               	    1314	    160202 ns/op	   1048576 read-B/op	         1.000 reads/op	 1059904 B/op	     133 allocs/op
+BenchmarkMA84Models/qwen.header              	      24	   8925305 ns/op	   6291456 read-B/op	         6.000 reads/op	 6347120 B/op	     636 allocs/op
+BenchmarkMA84Models/oa.header.json.safetensorshdr         	     524	    344453 ns/op	     21576 read-B/op	         2.000 reads/op	  156672 B/op	    3676 allocs/op
+PASS
+
+### model-bench-3-pool.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Models/gpt2.safetensors         	    1563	    116852 ns/op	      5992 read-B/op	         2.000 reads/op	   51648 B/op	    1211 allocs/op
+BenchmarkMA84Models/story.gguf               	     100	   3011776 ns/op	   1048576 read-B/op	         1.000 reads/op	 1059904 B/op	     133 allocs/op
+BenchmarkMA84Models/qwen.header              	      34	   7466526 ns/op	   6291456 read-B/op	         6.000 reads/op	 1104240 B/op	     631 allocs/op
+BenchmarkMA84Models/oa.header.json.safetensorshdr         	     578	    309934 ns/op	     21576 read-B/op	         2.000 reads/op	  156672 B/op	    3676 allocs/op
+PASS
+
+### model-bench-3-ramp.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Models/gpt2.safetensors         	    2818	     85352 ns/op	      5992 read-B/op	         2.000 reads/op	   51648 B/op	    1211 allocs/op
+BenchmarkMA84Models/story.gguf               	    7995	     38532 ns/op	     65536 read-B/op	         1.000 reads/op	   76864 B/op	     133 allocs/op
+BenchmarkMA84Models/qwen.header              	      37	   7334176 ns/op	   6619136 read-B/op	         8.000 reads/op	 1431920 B/op	     633 allocs/op
+BenchmarkMA84Models/oa.header.json.safetensorshdr         	     918	    369178 ns/op	     21576 read-B/op	         2.000 reads/op	  156672 B/op	    3676 allocs/op
+PASS
+
+### model-bench-3-st.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Models/gpt2.safetensors         	    1570	    439967 ns/op	      5992 read-B/op	         2.000 reads/op	   51648 B/op	    1211 allocs/op
+BenchmarkMA84Models/story.gguf               	     100	   2248111 ns/op	   1048576 read-B/op	         1.000 reads/op	 1062757 B/op	     558 allocs/op
+BenchmarkMA84Models/qwen.header              	      18	  13031134 ns/op	   6291456 read-B/op	         6.000 reads/op	 9925224 B/op	  303864 allocs/op
+BenchmarkMA84Models/oa.header.json.safetensorshdr         	     590	    290812 ns/op	     21576 read-B/op	         2.000 reads/op	  156672 B/op	    3676 allocs/op
+PASS
+
+### model-bench-4-control.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Models/gpt2.safetensors         	    2202	     78133 ns/op	      5992 read-B/op	         2.000 reads/op	   58512 B/op	    1223 allocs/op
+BenchmarkMA84Models/story.gguf               	    1143	    173444 ns/op	   1048576 read-B/op	         1.000 reads/op	 1062757 B/op	     558 allocs/op
+BenchmarkMA84Models/qwen.header              	      14	  16095953 ns/op	   6291456 read-B/op	         6.000 reads/op	 9925226 B/op	  303864 allocs/op
+BenchmarkMA84Models/oa.header.json.safetensorshdr         	     692	    256294 ns/op	     21576 read-B/op	         2.000 reads/op	  170096 B/op	    3690 allocs/op
+PASS
+
+### model-bench-4-parser.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Models/gpt2.safetensors         	    1952	    122881 ns/op	      5992 read-B/op	         2.000 reads/op	   51648 B/op	    1211 allocs/op
+BenchmarkMA84Models/story.gguf               	     984	    195322 ns/op	   1048576 read-B/op	         1.000 reads/op	 1059904 B/op	     133 allocs/op
+BenchmarkMA84Models/qwen.header              	      15	  12137416 ns/op	   6291456 read-B/op	         6.000 reads/op	 6347120 B/op	     636 allocs/op
+BenchmarkMA84Models/oa.header.json.safetensorshdr         	     514	    371068 ns/op	     21576 read-B/op	         2.000 reads/op	  156672 B/op	    3676 allocs/op
+PASS
+
+### model-bench-4-pool.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Models/gpt2.safetensors         	    2666	     67530 ns/op	      5992 read-B/op	         2.000 reads/op	   51648 B/op	    1211 allocs/op
+BenchmarkMA84Models/story.gguf               	    1316	    137873 ns/op	   1048576 read-B/op	         1.000 reads/op	 1059904 B/op	     133 allocs/op
+BenchmarkMA84Models/qwen.header              	      36	   5528059 ns/op	   6291456 read-B/op	         6.000 reads/op	 1104240 B/op	     631 allocs/op
+BenchmarkMA84Models/oa.header.json.safetensorshdr         	     930	    375726 ns/op	     21576 read-B/op	         2.000 reads/op	  156672 B/op	    3676 allocs/op
+PASS
+
+### model-bench-4-ramp.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Models/gpt2.safetensors         	    2294	     81397 ns/op	      5992 read-B/op	         2.000 reads/op	   51648 B/op	    1211 allocs/op
+BenchmarkMA84Models/story.gguf               	    8220	     27231 ns/op	     65536 read-B/op	         1.000 reads/op	   76864 B/op	     133 allocs/op
+BenchmarkMA84Models/qwen.header              	      32	   5941520 ns/op	   6619136 read-B/op	         8.000 reads/op	 1431920 B/op	     633 allocs/op
+BenchmarkMA84Models/oa.header.json.safetensorshdr         	     852	    202301 ns/op	     21576 read-B/op	         2.000 reads/op	  156672 B/op	    3676 allocs/op
+PASS
+
+### model-bench-4-st.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Models/gpt2.safetensors         	    2365	     95231 ns/op	      5992 read-B/op	         2.000 reads/op	   51648 B/op	    1211 allocs/op
+BenchmarkMA84Models/story.gguf               	    1190	    204138 ns/op	   1048576 read-B/op	         1.000 reads/op	 1062757 B/op	     558 allocs/op
+BenchmarkMA84Models/qwen.header              	      14	  16218007 ns/op	   6291456 read-B/op	         6.000 reads/op	 9925226 B/op	  303864 allocs/op
+BenchmarkMA84Models/oa.header.json.safetensorshdr         	     924	    215652 ns/op	     21576 read-B/op	         2.000 reads/op	  156672 B/op	    3676 allocs/op
+PASS
+
+### model-bench-5-control.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Models/gpt2.safetensors         	    2271	     88053 ns/op	      5992 read-B/op	         2.000 reads/op	   58512 B/op	    1223 allocs/op
+BenchmarkMA84Models/story.gguf               	    1202	    246483 ns/op	   1048576 read-B/op	         1.000 reads/op	 1062757 B/op	     558 allocs/op
+BenchmarkMA84Models/qwen.header              	       8	  27703960 ns/op	   6291456 read-B/op	         6.000 reads/op	 9925226 B/op	  303864 allocs/op
+BenchmarkMA84Models/oa.header.json.safetensorshdr         	     799	    476881 ns/op	     21576 read-B/op	         2.000 reads/op	  170096 B/op	    3690 allocs/op
+PASS
+
+### model-bench-5-parser.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Models/gpt2.safetensors         	    1759	    110867 ns/op	      5992 read-B/op	         2.000 reads/op	   51648 B/op	    1211 allocs/op
+BenchmarkMA84Models/story.gguf               	     894	    243159 ns/op	   1048576 read-B/op	         1.000 reads/op	 1059904 B/op	     133 allocs/op
+BenchmarkMA84Models/qwen.header              	      34	   6115187 ns/op	   6291456 read-B/op	         6.000 reads/op	 6347120 B/op	     636 allocs/op
+BenchmarkMA84Models/oa.header.json.safetensorshdr         	     955	    258397 ns/op	     21576 read-B/op	         2.000 reads/op	  156672 B/op	    3676 allocs/op
+PASS
+
+### model-bench-5-pool.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Models/gpt2.safetensors         	    1766	    116644 ns/op	      5992 read-B/op	         2.000 reads/op	   51648 B/op	    1211 allocs/op
+BenchmarkMA84Models/story.gguf               	    1369	    156986 ns/op	   1048576 read-B/op	         1.000 reads/op	 1059904 B/op	     133 allocs/op
+BenchmarkMA84Models/qwen.header              	      37	   6228814 ns/op	   6291456 read-B/op	         6.000 reads/op	 1104240 B/op	     631 allocs/op
+BenchmarkMA84Models/oa.header.json.safetensorshdr         	     937	    227339 ns/op	     21576 read-B/op	         2.000 reads/op	  156672 B/op	    3676 allocs/op
+PASS
+
+### model-bench-5-ramp.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Models/gpt2.safetensors         	    2728	     75416 ns/op	      5992 read-B/op	         2.000 reads/op	   51648 B/op	    1211 allocs/op
+BenchmarkMA84Models/story.gguf               	    5695	     43516 ns/op	     65536 read-B/op	         1.000 reads/op	   76864 B/op	     133 allocs/op
+BenchmarkMA84Models/qwen.header              	      31	   8026864 ns/op	   6619136 read-B/op	         8.000 reads/op	 1431920 B/op	     633 allocs/op
+BenchmarkMA84Models/oa.header.json.safetensorshdr         	     758	    342702 ns/op	     21576 read-B/op	         2.000 reads/op	  156672 B/op	    3676 allocs/op
+PASS
+
+### model-bench-5-st.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Models/gpt2.safetensors         	    1833	    110949 ns/op	      5992 read-B/op	         2.000 reads/op	   51648 B/op	    1211 allocs/op
+BenchmarkMA84Models/story.gguf               	    1010	    221475 ns/op	   1048576 read-B/op	         1.000 reads/op	 1062757 B/op	     558 allocs/op
+BenchmarkMA84Models/qwen.header              	      13	  17740478 ns/op	   6291456 read-B/op	         6.000 reads/op	 9925225 B/op	  303864 allocs/op
+BenchmarkMA84Models/oa.header.json.safetensorshdr         	     394	    435110 ns/op	     21576 read-B/op	         2.000 reads/op	  156672 B/op	    3676 allocs/op
+PASS

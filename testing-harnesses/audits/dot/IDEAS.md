@@ -562,3 +562,6 @@ before changing profile selection, and preserve the no-allocation append in isol
 
 - LR50 → MA84: healthy installation currently creates, fsyncs and verifies an entire disposable pack before deciding there is nothing to replace. Test a stage opened only on first reconstructed stripe, retain whole-pack and sidecar authentication, and price rereading any already verified prefix.
 - LR50: parity overhead includes a per-full-MiB tail parity for a partial stripe. Do not change v1 geometry without a separate failure-domain and per-pack distribution study; LESS and wide-LRC results do not predict local pack behavior.
+
+- MA84: larger local healthy installs can avoid full staging, but ungated lazy strategy reread 25.17 MB for a late failure. Consider a filesystem clone lane only if existing pack platform abstractions can preserve portability and the failure/identity gates. Keep evidence on the one-stripe default-sized candidate; do not trade I/O for speculative latency.
+- MA84: adaptive metadata refill helps tiny GGUF but increased Qwen reads 6→8 and 6.29→6.62 MB. Future selection needs a small-artifact or backend-aware guard and shaped local/remote results. Current retained refill only reuses storage.

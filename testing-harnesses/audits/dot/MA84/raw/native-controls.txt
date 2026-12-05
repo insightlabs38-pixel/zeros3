@@ -1,0 +1,1154 @@
+
+### model-control.txt
+=== RUN   TestMA84Models
+=== RUN   TestMA84Models/gpt2.safetensors
+    model_test.go:121: model gpt2.safetensors size=453864 available=453864 output=ffb59dc70347da5f4434c4fdd08b3729963191597145ef69e59446dc82a9473c read=5992 calls=2
+=== RUN   TestMA84Models/story.gguf
+    model_test.go:121: model story.gguf size=1185376 available=1185376 output=8a85e8a56f9574a276ac71866e9e99c1b6ec1d149716b01e23ae2794f9874a9b read=1048576 calls=1
+=== RUN   TestMA84Models/qwen.header
+    model_test.go:121: model qwen.header size=491400032 available=16777216 output=14e96c9a7d22116bb1729982145a8a13ceca6edea327cbf4341977b77ca1edec read=6291456 calls=6
+=== RUN   TestMA84Models/oa.header.json.safetensorshdr
+    model_test.go:121: model oa.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/ob.header.json.safetensorshdr
+    model_test.go:121: model ob.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/oc.header.json.safetensorshdr
+    model_test.go:121: model oc.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/od.header.json.safetensorshdr
+    model_test.go:121: model od.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/oe.header.json.safetensorshdr
+    model_test.go:121: model oe.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/of.header.json.safetensorshdr
+    model_test.go:121: model of.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/ra.header.json.safetensorshdr
+    model_test.go:121: model ra.header.json.safetensorshdr size=2969854224 available=20752 output=1bcf077b44724d7401ac57fe28f380fb00704fb5b5d29c26846899490a9d9fe6 read=20752 calls=2
+=== RUN   TestMA84Models/rb.header.json.safetensorshdr
+    model_test.go:121: model rb.header.json.safetensorshdr size=2969854224 available=20752 output=1bcf077b44724d7401ac57fe28f380fb00704fb5b5d29c26846899490a9d9fe6 read=20752 calls=2
+=== RUN   TestMA84Models/rc.header.json.safetensorshdr
+    model_test.go:121: model rc.header.json.safetensorshdr size=2969854224 available=20752 output=1bcf077b44724d7401ac57fe28f380fb00704fb5b5d29c26846899490a9d9fe6 read=20752 calls=2
+=== RUN   TestMA84Models/rd.header.json.safetensorshdr
+    model_test.go:121: model rd.header.json.safetensorshdr size=2969854224 available=20752 output=1bcf077b44724d7401ac57fe28f380fb00704fb5b5d29c26846899490a9d9fe6 read=20752 calls=2
+--- PASS: TestMA84Models (0.04s)
+    --- PASS: TestMA84Models/gpt2.safetensors (0.00s)
+    --- PASS: TestMA84Models/story.gguf (0.00s)
+    --- PASS: TestMA84Models/qwen.header (0.03s)
+    --- PASS: TestMA84Models/oa.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/ob.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/oc.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/od.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/oe.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/of.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/ra.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/rb.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/rc.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/rd.header.json.safetensorshdr (0.00s)
+=== RUN   TestMA84ModelLimits
+=== RUN   TestMA84ModelLimits/empty-padded
+    model_test.go:152: limit empty-padded d0c56fa1d5548bdafc7e5156a811d24d657681c54f7af0828caf7c4b6f094356
+=== RUN   TestMA84ModelLimits/ordered-empty
+    model_test.go:152: limit ordered-empty 21ec21894763ef372e79714e1815ea03db57bffcbe94968853013535f3a523ae
+=== RUN   TestMA84ModelLimits/dup
+    model_test.go:154: limit dup safetensors: malformed file: duplicate key "a"
+=== RUN   TestMA84ModelLimits/dup-metadata
+    model_test.go:154: limit dup-metadata safetensors: malformed file: duplicate key "__metadata__"
+=== RUN   TestMA84ModelLimits/tail
+    model_test.go:154: limit tail safetensors: malformed file: data after the header object
+=== RUN   TestMA84ModelLimits/dtype
+    model_test.go:154: limit dtype safetensors: unsupported dtype: tensor "a" has dtype "UNKNOWN"
+=== RUN   TestMA84ModelLimits/gap
+    model_test.go:154: limit gap safetensors: malformed file: hole of 1 bytes before tensor "a"
+=== RUN   TestMA84ModelLimits/count
+    model_test.go:154: limit count safetensors: limit exceeded: more than 1 tensors
+=== NAME  TestMA84ModelLimits
+    model_test.go:164: limit qwen-short-24 ggufz3: not a valid GGUF file: unexpected EOF
+    model_test.go:164: limit qwen-short-4096 ggufz3: not a valid GGUF file: unexpected EOF
+    model_test.go:164: limit qwen-short-65536 ggufz3: not a valid GGUF file: unexpected EOF
+    model_test.go:164: limit qwen-short-262144 ggufz3: not a valid GGUF file: unexpected EOF
+    model_test.go:164: limit qwen-short-1048576 ggufz3: not a valid GGUF file: unexpected EOF
+--- PASS: TestMA84ModelLimits (0.02s)
+    --- PASS: TestMA84ModelLimits/empty-padded (0.00s)
+    --- PASS: TestMA84ModelLimits/ordered-empty (0.00s)
+    --- PASS: TestMA84ModelLimits/dup (0.00s)
+    --- PASS: TestMA84ModelLimits/dup-metadata (0.00s)
+    --- PASS: TestMA84ModelLimits/tail (0.00s)
+    --- PASS: TestMA84ModelLimits/dtype (0.00s)
+    --- PASS: TestMA84ModelLimits/gap (0.00s)
+    --- PASS: TestMA84ModelLimits/count (0.00s)
+PASS
+
+### model-st.txt
+=== RUN   TestMA84Models
+=== RUN   TestMA84Models/gpt2.safetensors
+    model_test.go:121: model gpt2.safetensors size=453864 available=453864 output=ffb59dc70347da5f4434c4fdd08b3729963191597145ef69e59446dc82a9473c read=5992 calls=2
+=== RUN   TestMA84Models/story.gguf
+    model_test.go:121: model story.gguf size=1185376 available=1185376 output=8a85e8a56f9574a276ac71866e9e99c1b6ec1d149716b01e23ae2794f9874a9b read=1048576 calls=1
+=== RUN   TestMA84Models/qwen.header
+    model_test.go:121: model qwen.header size=491400032 available=16777216 output=14e96c9a7d22116bb1729982145a8a13ceca6edea327cbf4341977b77ca1edec read=6291456 calls=6
+=== RUN   TestMA84Models/oa.header.json.safetensorshdr
+    model_test.go:121: model oa.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/ob.header.json.safetensorshdr
+    model_test.go:121: model ob.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/oc.header.json.safetensorshdr
+    model_test.go:121: model oc.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/od.header.json.safetensorshdr
+    model_test.go:121: model od.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/oe.header.json.safetensorshdr
+    model_test.go:121: model oe.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/of.header.json.safetensorshdr
+    model_test.go:121: model of.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/ra.header.json.safetensorshdr
+    model_test.go:121: model ra.header.json.safetensorshdr size=2969854224 available=20752 output=1bcf077b44724d7401ac57fe28f380fb00704fb5b5d29c26846899490a9d9fe6 read=20752 calls=2
+=== RUN   TestMA84Models/rb.header.json.safetensorshdr
+    model_test.go:121: model rb.header.json.safetensorshdr size=2969854224 available=20752 output=1bcf077b44724d7401ac57fe28f380fb00704fb5b5d29c26846899490a9d9fe6 read=20752 calls=2
+=== RUN   TestMA84Models/rc.header.json.safetensorshdr
+    model_test.go:121: model rc.header.json.safetensorshdr size=2969854224 available=20752 output=1bcf077b44724d7401ac57fe28f380fb00704fb5b5d29c26846899490a9d9fe6 read=20752 calls=2
+=== RUN   TestMA84Models/rd.header.json.safetensorshdr
+    model_test.go:121: model rd.header.json.safetensorshdr size=2969854224 available=20752 output=1bcf077b44724d7401ac57fe28f380fb00704fb5b5d29c26846899490a9d9fe6 read=20752 calls=2
+--- PASS: TestMA84Models (0.03s)
+    --- PASS: TestMA84Models/gpt2.safetensors (0.00s)
+    --- PASS: TestMA84Models/story.gguf (0.00s)
+    --- PASS: TestMA84Models/qwen.header (0.02s)
+    --- PASS: TestMA84Models/oa.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/ob.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/oc.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/od.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/oe.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/of.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/ra.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/rb.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/rc.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/rd.header.json.safetensorshdr (0.00s)
+=== RUN   TestMA84ModelLimits
+=== RUN   TestMA84ModelLimits/empty-padded
+    model_test.go:152: limit empty-padded d0c56fa1d5548bdafc7e5156a811d24d657681c54f7af0828caf7c4b6f094356
+=== RUN   TestMA84ModelLimits/ordered-empty
+    model_test.go:152: limit ordered-empty 21ec21894763ef372e79714e1815ea03db57bffcbe94968853013535f3a523ae
+=== RUN   TestMA84ModelLimits/dup
+    model_test.go:154: limit dup safetensors: malformed file: duplicate key "a"
+=== RUN   TestMA84ModelLimits/dup-metadata
+    model_test.go:154: limit dup-metadata safetensors: malformed file: duplicate key "__metadata__"
+=== RUN   TestMA84ModelLimits/tail
+    model_test.go:154: limit tail safetensors: malformed file: data after the header object
+=== RUN   TestMA84ModelLimits/dtype
+    model_test.go:154: limit dtype safetensors: unsupported dtype: tensor "a" has dtype "UNKNOWN"
+=== RUN   TestMA84ModelLimits/gap
+    model_test.go:154: limit gap safetensors: malformed file: hole of 1 bytes before tensor "a"
+=== RUN   TestMA84ModelLimits/count
+    model_test.go:154: limit count safetensors: limit exceeded: more than 1 tensors
+=== NAME  TestMA84ModelLimits
+    model_test.go:164: limit qwen-short-24 ggufz3: not a valid GGUF file: unexpected EOF
+    model_test.go:164: limit qwen-short-4096 ggufz3: not a valid GGUF file: unexpected EOF
+    model_test.go:164: limit qwen-short-65536 ggufz3: not a valid GGUF file: unexpected EOF
+    model_test.go:164: limit qwen-short-262144 ggufz3: not a valid GGUF file: unexpected EOF
+    model_test.go:164: limit qwen-short-1048576 ggufz3: not a valid GGUF file: unexpected EOF
+--- PASS: TestMA84ModelLimits (0.01s)
+    --- PASS: TestMA84ModelLimits/empty-padded (0.00s)
+    --- PASS: TestMA84ModelLimits/ordered-empty (0.00s)
+    --- PASS: TestMA84ModelLimits/dup (0.00s)
+    --- PASS: TestMA84ModelLimits/dup-metadata (0.00s)
+    --- PASS: TestMA84ModelLimits/tail (0.00s)
+    --- PASS: TestMA84ModelLimits/dtype (0.00s)
+    --- PASS: TestMA84ModelLimits/gap (0.00s)
+    --- PASS: TestMA84ModelLimits/count (0.00s)
+PASS
+
+### model-parser.txt
+=== RUN   TestMA84Models
+=== RUN   TestMA84Models/gpt2.safetensors
+    model_test.go:121: model gpt2.safetensors size=453864 available=453864 output=ffb59dc70347da5f4434c4fdd08b3729963191597145ef69e59446dc82a9473c read=5992 calls=2
+=== RUN   TestMA84Models/story.gguf
+    model_test.go:121: model story.gguf size=1185376 available=1185376 output=8a85e8a56f9574a276ac71866e9e99c1b6ec1d149716b01e23ae2794f9874a9b read=1048576 calls=1
+=== RUN   TestMA84Models/qwen.header
+    model_test.go:121: model qwen.header size=491400032 available=16777216 output=14e96c9a7d22116bb1729982145a8a13ceca6edea327cbf4341977b77ca1edec read=6291456 calls=6
+=== RUN   TestMA84Models/oa.header.json.safetensorshdr
+    model_test.go:121: model oa.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/ob.header.json.safetensorshdr
+    model_test.go:121: model ob.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/oc.header.json.safetensorshdr
+    model_test.go:121: model oc.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/od.header.json.safetensorshdr
+    model_test.go:121: model od.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/oe.header.json.safetensorshdr
+    model_test.go:121: model oe.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/of.header.json.safetensorshdr
+    model_test.go:121: model of.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/ra.header.json.safetensorshdr
+    model_test.go:121: model ra.header.json.safetensorshdr size=2969854224 available=20752 output=1bcf077b44724d7401ac57fe28f380fb00704fb5b5d29c26846899490a9d9fe6 read=20752 calls=2
+=== RUN   TestMA84Models/rb.header.json.safetensorshdr
+    model_test.go:121: model rb.header.json.safetensorshdr size=2969854224 available=20752 output=1bcf077b44724d7401ac57fe28f380fb00704fb5b5d29c26846899490a9d9fe6 read=20752 calls=2
+=== RUN   TestMA84Models/rc.header.json.safetensorshdr
+    model_test.go:121: model rc.header.json.safetensorshdr size=2969854224 available=20752 output=1bcf077b44724d7401ac57fe28f380fb00704fb5b5d29c26846899490a9d9fe6 read=20752 calls=2
+=== RUN   TestMA84Models/rd.header.json.safetensorshdr
+    model_test.go:121: model rd.header.json.safetensorshdr size=2969854224 available=20752 output=1bcf077b44724d7401ac57fe28f380fb00704fb5b5d29c26846899490a9d9fe6 read=20752 calls=2
+--- PASS: TestMA84Models (0.03s)
+    --- PASS: TestMA84Models/gpt2.safetensors (0.00s)
+    --- PASS: TestMA84Models/story.gguf (0.00s)
+    --- PASS: TestMA84Models/qwen.header (0.02s)
+    --- PASS: TestMA84Models/oa.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/ob.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/oc.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/od.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/oe.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/of.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/ra.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/rb.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/rc.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/rd.header.json.safetensorshdr (0.00s)
+=== RUN   TestMA84ModelLimits
+=== RUN   TestMA84ModelLimits/empty-padded
+    model_test.go:152: limit empty-padded d0c56fa1d5548bdafc7e5156a811d24d657681c54f7af0828caf7c4b6f094356
+=== RUN   TestMA84ModelLimits/ordered-empty
+    model_test.go:152: limit ordered-empty 21ec21894763ef372e79714e1815ea03db57bffcbe94968853013535f3a523ae
+=== RUN   TestMA84ModelLimits/dup
+    model_test.go:154: limit dup safetensors: malformed file: duplicate key "a"
+=== RUN   TestMA84ModelLimits/dup-metadata
+    model_test.go:154: limit dup-metadata safetensors: malformed file: duplicate key "__metadata__"
+=== RUN   TestMA84ModelLimits/tail
+    model_test.go:154: limit tail safetensors: malformed file: data after the header object
+=== RUN   TestMA84ModelLimits/dtype
+    model_test.go:154: limit dtype safetensors: unsupported dtype: tensor "a" has dtype "UNKNOWN"
+=== RUN   TestMA84ModelLimits/gap
+    model_test.go:154: limit gap safetensors: malformed file: hole of 1 bytes before tensor "a"
+=== RUN   TestMA84ModelLimits/count
+    model_test.go:154: limit count safetensors: limit exceeded: more than 1 tensors
+=== NAME  TestMA84ModelLimits
+    model_test.go:164: limit qwen-short-24 ggufz3: not a valid GGUF file: unexpected EOF
+    model_test.go:164: limit qwen-short-4096 ggufz3: not a valid GGUF file: unexpected EOF
+    model_test.go:164: limit qwen-short-65536 ggufz3: not a valid GGUF file: unexpected EOF
+    model_test.go:164: limit qwen-short-262144 ggufz3: not a valid GGUF file: unexpected EOF
+    model_test.go:164: limit qwen-short-1048576 ggufz3: not a valid GGUF file: unexpected EOF
+--- PASS: TestMA84ModelLimits (0.01s)
+    --- PASS: TestMA84ModelLimits/empty-padded (0.00s)
+    --- PASS: TestMA84ModelLimits/ordered-empty (0.00s)
+    --- PASS: TestMA84ModelLimits/dup (0.00s)
+    --- PASS: TestMA84ModelLimits/dup-metadata (0.00s)
+    --- PASS: TestMA84ModelLimits/tail (0.00s)
+    --- PASS: TestMA84ModelLimits/dtype (0.00s)
+    --- PASS: TestMA84ModelLimits/gap (0.00s)
+    --- PASS: TestMA84ModelLimits/count (0.00s)
+PASS
+
+### model-pool.txt
+=== RUN   TestMA84Models
+=== RUN   TestMA84Models/gpt2.safetensors
+    model_test.go:121: model gpt2.safetensors size=453864 available=453864 output=ffb59dc70347da5f4434c4fdd08b3729963191597145ef69e59446dc82a9473c read=5992 calls=2
+=== RUN   TestMA84Models/story.gguf
+    model_test.go:121: model story.gguf size=1185376 available=1185376 output=8a85e8a56f9574a276ac71866e9e99c1b6ec1d149716b01e23ae2794f9874a9b read=1048576 calls=1
+=== RUN   TestMA84Models/qwen.header
+    model_test.go:121: model qwen.header size=491400032 available=16777216 output=14e96c9a7d22116bb1729982145a8a13ceca6edea327cbf4341977b77ca1edec read=6291456 calls=6
+=== RUN   TestMA84Models/oa.header.json.safetensorshdr
+    model_test.go:121: model oa.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/ob.header.json.safetensorshdr
+    model_test.go:121: model ob.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/oc.header.json.safetensorshdr
+    model_test.go:121: model oc.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/od.header.json.safetensorshdr
+    model_test.go:121: model od.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/oe.header.json.safetensorshdr
+    model_test.go:121: model oe.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/of.header.json.safetensorshdr
+    model_test.go:121: model of.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/ra.header.json.safetensorshdr
+    model_test.go:121: model ra.header.json.safetensorshdr size=2969854224 available=20752 output=1bcf077b44724d7401ac57fe28f380fb00704fb5b5d29c26846899490a9d9fe6 read=20752 calls=2
+=== RUN   TestMA84Models/rb.header.json.safetensorshdr
+    model_test.go:121: model rb.header.json.safetensorshdr size=2969854224 available=20752 output=1bcf077b44724d7401ac57fe28f380fb00704fb5b5d29c26846899490a9d9fe6 read=20752 calls=2
+=== RUN   TestMA84Models/rc.header.json.safetensorshdr
+    model_test.go:121: model rc.header.json.safetensorshdr size=2969854224 available=20752 output=1bcf077b44724d7401ac57fe28f380fb00704fb5b5d29c26846899490a9d9fe6 read=20752 calls=2
+=== RUN   TestMA84Models/rd.header.json.safetensorshdr
+    model_test.go:121: model rd.header.json.safetensorshdr size=2969854224 available=20752 output=1bcf077b44724d7401ac57fe28f380fb00704fb5b5d29c26846899490a9d9fe6 read=20752 calls=2
+--- PASS: TestMA84Models (0.03s)
+    --- PASS: TestMA84Models/gpt2.safetensors (0.00s)
+    --- PASS: TestMA84Models/story.gguf (0.00s)
+    --- PASS: TestMA84Models/qwen.header (0.02s)
+    --- PASS: TestMA84Models/oa.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/ob.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/oc.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/od.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/oe.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/of.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/ra.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/rb.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/rc.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/rd.header.json.safetensorshdr (0.00s)
+=== RUN   TestMA84ModelLimits
+=== RUN   TestMA84ModelLimits/empty-padded
+    model_test.go:152: limit empty-padded d0c56fa1d5548bdafc7e5156a811d24d657681c54f7af0828caf7c4b6f094356
+=== RUN   TestMA84ModelLimits/ordered-empty
+    model_test.go:152: limit ordered-empty 21ec21894763ef372e79714e1815ea03db57bffcbe94968853013535f3a523ae
+=== RUN   TestMA84ModelLimits/dup
+    model_test.go:154: limit dup safetensors: malformed file: duplicate key "a"
+=== RUN   TestMA84ModelLimits/dup-metadata
+    model_test.go:154: limit dup-metadata safetensors: malformed file: duplicate key "__metadata__"
+=== RUN   TestMA84ModelLimits/tail
+    model_test.go:154: limit tail safetensors: malformed file: data after the header object
+=== RUN   TestMA84ModelLimits/dtype
+    model_test.go:154: limit dtype safetensors: unsupported dtype: tensor "a" has dtype "UNKNOWN"
+=== RUN   TestMA84ModelLimits/gap
+    model_test.go:154: limit gap safetensors: malformed file: hole of 1 bytes before tensor "a"
+=== RUN   TestMA84ModelLimits/count
+    model_test.go:154: limit count safetensors: limit exceeded: more than 1 tensors
+=== NAME  TestMA84ModelLimits
+    model_test.go:164: limit qwen-short-24 ggufz3: not a valid GGUF file: unexpected EOF
+    model_test.go:164: limit qwen-short-4096 ggufz3: not a valid GGUF file: unexpected EOF
+    model_test.go:164: limit qwen-short-65536 ggufz3: not a valid GGUF file: unexpected EOF
+    model_test.go:164: limit qwen-short-262144 ggufz3: not a valid GGUF file: unexpected EOF
+    model_test.go:164: limit qwen-short-1048576 ggufz3: not a valid GGUF file: unexpected EOF
+--- PASS: TestMA84ModelLimits (0.01s)
+    --- PASS: TestMA84ModelLimits/empty-padded (0.00s)
+    --- PASS: TestMA84ModelLimits/ordered-empty (0.00s)
+    --- PASS: TestMA84ModelLimits/dup (0.00s)
+    --- PASS: TestMA84ModelLimits/dup-metadata (0.00s)
+    --- PASS: TestMA84ModelLimits/tail (0.00s)
+    --- PASS: TestMA84ModelLimits/dtype (0.00s)
+    --- PASS: TestMA84ModelLimits/gap (0.00s)
+    --- PASS: TestMA84ModelLimits/count (0.00s)
+PASS
+
+### model-ramp.txt
+=== RUN   TestMA84Models
+=== RUN   TestMA84Models/gpt2.safetensors
+    model_test.go:121: model gpt2.safetensors size=453864 available=453864 output=ffb59dc70347da5f4434c4fdd08b3729963191597145ef69e59446dc82a9473c read=5992 calls=2
+=== RUN   TestMA84Models/story.gguf
+    model_test.go:121: model story.gguf size=1185376 available=1185376 output=8a85e8a56f9574a276ac71866e9e99c1b6ec1d149716b01e23ae2794f9874a9b read=65536 calls=1
+=== RUN   TestMA84Models/qwen.header
+    model_test.go:121: model qwen.header size=491400032 available=16777216 output=14e96c9a7d22116bb1729982145a8a13ceca6edea327cbf4341977b77ca1edec read=6619136 calls=8
+=== RUN   TestMA84Models/oa.header.json.safetensorshdr
+    model_test.go:121: model oa.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/ob.header.json.safetensorshdr
+    model_test.go:121: model ob.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/oc.header.json.safetensorshdr
+    model_test.go:121: model oc.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/od.header.json.safetensorshdr
+    model_test.go:121: model od.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/oe.header.json.safetensorshdr
+    model_test.go:121: model oe.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/of.header.json.safetensorshdr
+    model_test.go:121: model of.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/ra.header.json.safetensorshdr
+    model_test.go:121: model ra.header.json.safetensorshdr size=2969854224 available=20752 output=1bcf077b44724d7401ac57fe28f380fb00704fb5b5d29c26846899490a9d9fe6 read=20752 calls=2
+=== RUN   TestMA84Models/rb.header.json.safetensorshdr
+    model_test.go:121: model rb.header.json.safetensorshdr size=2969854224 available=20752 output=1bcf077b44724d7401ac57fe28f380fb00704fb5b5d29c26846899490a9d9fe6 read=20752 calls=2
+=== RUN   TestMA84Models/rc.header.json.safetensorshdr
+    model_test.go:121: model rc.header.json.safetensorshdr size=2969854224 available=20752 output=1bcf077b44724d7401ac57fe28f380fb00704fb5b5d29c26846899490a9d9fe6 read=20752 calls=2
+=== RUN   TestMA84Models/rd.header.json.safetensorshdr
+    model_test.go:121: model rd.header.json.safetensorshdr size=2969854224 available=20752 output=1bcf077b44724d7401ac57fe28f380fb00704fb5b5d29c26846899490a9d9fe6 read=20752 calls=2
+--- PASS: TestMA84Models (0.02s)
+    --- PASS: TestMA84Models/gpt2.safetensors (0.00s)
+    --- PASS: TestMA84Models/story.gguf (0.00s)
+    --- PASS: TestMA84Models/qwen.header (0.01s)
+    --- PASS: TestMA84Models/oa.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/ob.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/oc.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/od.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/oe.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/of.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/ra.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/rb.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/rc.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/rd.header.json.safetensorshdr (0.00s)
+=== RUN   TestMA84ModelLimits
+=== RUN   TestMA84ModelLimits/empty-padded
+    model_test.go:152: limit empty-padded d0c56fa1d5548bdafc7e5156a811d24d657681c54f7af0828caf7c4b6f094356
+=== RUN   TestMA84ModelLimits/ordered-empty
+    model_test.go:152: limit ordered-empty 21ec21894763ef372e79714e1815ea03db57bffcbe94968853013535f3a523ae
+=== RUN   TestMA84ModelLimits/dup
+    model_test.go:154: limit dup safetensors: malformed file: duplicate key "a"
+=== RUN   TestMA84ModelLimits/dup-metadata
+    model_test.go:154: limit dup-metadata safetensors: malformed file: duplicate key "__metadata__"
+=== RUN   TestMA84ModelLimits/tail
+    model_test.go:154: limit tail safetensors: malformed file: data after the header object
+=== RUN   TestMA84ModelLimits/dtype
+    model_test.go:154: limit dtype safetensors: unsupported dtype: tensor "a" has dtype "UNKNOWN"
+=== RUN   TestMA84ModelLimits/gap
+    model_test.go:154: limit gap safetensors: malformed file: hole of 1 bytes before tensor "a"
+=== RUN   TestMA84ModelLimits/count
+    model_test.go:154: limit count safetensors: limit exceeded: more than 1 tensors
+=== NAME  TestMA84ModelLimits
+    model_test.go:164: limit qwen-short-24 ggufz3: not a valid GGUF file: unexpected EOF
+    model_test.go:164: limit qwen-short-4096 ggufz3: not a valid GGUF file: unexpected EOF
+    model_test.go:164: limit qwen-short-65536 ggufz3: not a valid GGUF file: unexpected EOF
+    model_test.go:164: limit qwen-short-262144 ggufz3: not a valid GGUF file: unexpected EOF
+    model_test.go:164: limit qwen-short-1048576 ggufz3: not a valid GGUF file: unexpected EOF
+--- PASS: TestMA84ModelLimits (0.01s)
+    --- PASS: TestMA84ModelLimits/empty-padded (0.00s)
+    --- PASS: TestMA84ModelLimits/ordered-empty (0.00s)
+    --- PASS: TestMA84ModelLimits/dup (0.00s)
+    --- PASS: TestMA84ModelLimits/dup-metadata (0.00s)
+    --- PASS: TestMA84ModelLimits/tail (0.00s)
+    --- PASS: TestMA84ModelLimits/dtype (0.00s)
+    --- PASS: TestMA84ModelLimits/gap (0.00s)
+    --- PASS: TestMA84ModelLimits/count (0.00s)
+PASS
+
+### model-io-result.txt
+=== RUN   TestMA84Models
+=== RUN   TestMA84Models/gpt2.safetensors
+    model_test.go:121: model gpt2.safetensors size=453864 available=453864 output=ffb59dc70347da5f4434c4fdd08b3729963191597145ef69e59446dc82a9473c read=5992 calls=2
+=== RUN   TestMA84Models/story.gguf
+    model_test.go:121: model story.gguf size=1185376 available=1185376 output=8a85e8a56f9574a276ac71866e9e99c1b6ec1d149716b01e23ae2794f9874a9b read=1048576 calls=1
+=== RUN   TestMA84Models/qwen.header
+    model_test.go:121: model qwen.header size=491400032 available=16777216 output=14e96c9a7d22116bb1729982145a8a13ceca6edea327cbf4341977b77ca1edec read=6291456 calls=6
+=== RUN   TestMA84Models/oa.header.json.safetensorshdr
+    model_test.go:121: model oa.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/ob.header.json.safetensorshdr
+    model_test.go:121: model ob.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/oc.header.json.safetensorshdr
+    model_test.go:121: model oc.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/od.header.json.safetensorshdr
+    model_test.go:121: model od.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/oe.header.json.safetensorshdr
+    model_test.go:121: model oe.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/of.header.json.safetensorshdr
+    model_test.go:121: model of.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/ra.header.json.safetensorshdr
+    model_test.go:121: model ra.header.json.safetensorshdr size=2969854224 available=20752 output=1bcf077b44724d7401ac57fe28f380fb00704fb5b5d29c26846899490a9d9fe6 read=20752 calls=2
+=== RUN   TestMA84Models/rb.header.json.safetensorshdr
+    model_test.go:121: model rb.header.json.safetensorshdr size=2969854224 available=20752 output=1bcf077b44724d7401ac57fe28f380fb00704fb5b5d29c26846899490a9d9fe6 read=20752 calls=2
+=== RUN   TestMA84Models/rc.header.json.safetensorshdr
+    model_test.go:121: model rc.header.json.safetensorshdr size=2969854224 available=20752 output=1bcf077b44724d7401ac57fe28f380fb00704fb5b5d29c26846899490a9d9fe6 read=20752 calls=2
+=== RUN   TestMA84Models/rd.header.json.safetensorshdr
+    model_test.go:121: model rd.header.json.safetensorshdr size=2969854224 available=20752 output=1bcf077b44724d7401ac57fe28f380fb00704fb5b5d29c26846899490a9d9fe6 read=20752 calls=2
+--- PASS: TestMA84Models (0.03s)
+    --- PASS: TestMA84Models/gpt2.safetensors (0.01s)
+    --- PASS: TestMA84Models/story.gguf (0.00s)
+    --- PASS: TestMA84Models/qwen.header (0.01s)
+    --- PASS: TestMA84Models/oa.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/ob.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/oc.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/od.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/oe.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/of.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/ra.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/rb.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/rc.header.json.safetensorshdr (0.00s)
+    --- PASS: TestMA84Models/rd.header.json.safetensorshdr (0.00s)
+=== RUN   TestMA84ModelLimits
+=== RUN   TestMA84ModelLimits/empty-padded
+    model_test.go:152: limit empty-padded d0c56fa1d5548bdafc7e5156a811d24d657681c54f7af0828caf7c4b6f094356
+=== RUN   TestMA84ModelLimits/ordered-empty
+    model_test.go:152: limit ordered-empty 21ec21894763ef372e79714e1815ea03db57bffcbe94968853013535f3a523ae
+=== RUN   TestMA84ModelLimits/dup
+    model_test.go:154: limit dup safetensors: malformed file: duplicate key "a"
+=== RUN   TestMA84ModelLimits/dup-metadata
+    model_test.go:154: limit dup-metadata safetensors: malformed file: duplicate key "__metadata__"
+=== RUN   TestMA84ModelLimits/tail
+    model_test.go:154: limit tail safetensors: malformed file: data after the header object
+=== RUN   TestMA84ModelLimits/dtype
+    model_test.go:154: limit dtype safetensors: unsupported dtype: tensor "a" has dtype "UNKNOWN"
+=== RUN   TestMA84ModelLimits/gap
+    model_test.go:154: limit gap safetensors: malformed file: hole of 1 bytes before tensor "a"
+=== RUN   TestMA84ModelLimits/count
+    model_test.go:154: limit count safetensors: limit exceeded: more than 1 tensors
+=== NAME  TestMA84ModelLimits
+    model_test.go:164: limit qwen-short-24 ggufz3: not a valid GGUF file: unexpected EOF
+    model_test.go:164: limit qwen-short-4096 ggufz3: not a valid GGUF file: unexpected EOF
+    model_test.go:164: limit qwen-short-65536 ggufz3: not a valid GGUF file: unexpected EOF
+    model_test.go:164: limit qwen-short-262144 ggufz3: not a valid GGUF file: unexpected EOF
+    model_test.go:164: limit qwen-short-1048576 ggufz3: not a valid GGUF file: unexpected EOF
+--- PASS: TestMA84ModelLimits (0.01s)
+    --- PASS: TestMA84ModelLimits/empty-padded (0.00s)
+    --- PASS: TestMA84ModelLimits/ordered-empty (0.00s)
+    --- PASS: TestMA84ModelLimits/dup (0.00s)
+    --- PASS: TestMA84ModelLimits/dup-metadata (0.00s)
+    --- PASS: TestMA84ModelLimits/tail (0.00s)
+    --- PASS: TestMA84ModelLimits/dtype (0.00s)
+    --- PASS: TestMA84ModelLimits/gap (0.00s)
+    --- PASS: TestMA84ModelLimits/count (0.00s)
+=== RUN   TestMA84ShortModelIO
+--- PASS: TestMA84ShortModelIO (0.00s)
+PASS
+
+### parity-control.txt
+=== RUN   TestMA84Install
+=== RUN   TestMA84Install/healthy
+    parity_test.go:120: install healthy input=32280379 operation_rchar=68782078 operation_write_bytes=32280576 restored=0 backup=false err=<nil>
+=== RUN   TestMA84Install/early
+    parity_test.go:120: install early input=32280379 operation_rchar=68782090 operation_write_bytes=32280576 restored=1 backup=true err=<nil>
+=== RUN   TestMA84Install/middle
+    parity_test.go:120: install middle input=32280379 operation_rchar=68782090 operation_write_bytes=32280576 restored=1 backup=true err=<nil>
+=== RUN   TestMA84Install/late
+    parity_test.go:120: install late input=32280379 operation_rchar=68782091 operation_write_bytes=32280576 restored=1 backup=true err=<nil>
+=== RUN   TestMA84Install/double
+    parity_test.go:120: install double input=32280379 operation_rchar=3146357 operation_write_bytes=0 restored=0 backup=false err=pack parity stripe at 0 has multiple damaged blocks
+=== RUN   TestMA84Install/seal-healthy
+    parity_test.go:120: install seal-healthy input=32280379 operation_rchar=36476112 operation_write_bytes=32280576 restored=0 backup=false err=pack or parity digest mismatch
+=== RUN   TestMA84Install/seal-degraded
+    parity_test.go:120: install seal-degraded input=32280379 operation_rchar=36476112 operation_write_bytes=32280576 restored=0 backup=false err=pack or parity digest mismatch
+=== RUN   TestMA84Install/active-lock
+    parity_test.go:120: install active-lock input=32280379 operation_rchar=131 operation_write_bytes=0 restored=0 backup=false err=store is currently in use by another process
+--- PASS: TestMA84Install (1.94s)
+    --- PASS: TestMA84Install/healthy (0.27s)
+    --- PASS: TestMA84Install/early (0.21s)
+    --- PASS: TestMA84Install/middle (0.20s)
+    --- PASS: TestMA84Install/late (0.21s)
+    --- PASS: TestMA84Install/double (0.40s)
+    --- PASS: TestMA84Install/seal-healthy (0.46s)
+    --- PASS: TestMA84Install/seal-degraded (0.12s)
+    --- PASS: TestMA84Install/active-lock (0.04s)
+=== RUN   TestMA84Create
+=== RUN   TestMA84Create/auth0.pack
+=== RUN   TestMA84Create/auth0.pack/ok
+    parity_test.go:183: create auth0.pack ok input=32280379 operation_rchar=64586489 operation_write_bytes=4198400 err=<nil>
+=== RUN   TestMA84Create/auth0.pack/payload
+    parity_test.go:183: create auth0.pack payload input=32280379 operation_rchar=1074372 operation_write_bytes=0 err=pack: record 0: chunk 35dad6e76126a3f7cb08dc737ff59fe691603c5890844b91727e64e5a2de48e1 is corrupt (content hash mismatch)
+=== RUN   TestMA84Create/auth0.pack/footer
+    parity_test.go:183: create auth0.pack footer input=32280379 operation_rchar=212 operation_write_bytes=0 err=pack: footer checksum mismatch
+=== RUN   TestMA84Create/auth0.pack/truncate
+    parity_test.go:183: create auth0.pack truncate input=32280379 operation_rchar=212 operation_write_bytes=0 err=pack: bad footer magic (truncated or unfinished pack)
+=== RUN   TestMA84Create/auth0.pack/existing
+    parity_test.go:183: create auth0.pack existing input=32280379 operation_rchar=64586490 operation_write_bytes=4198400 err=link <scratch>/TestMA84Createauth0.packexisting2316566224/001/.pack-parity-410390171 <scratch>/TestMA84Createauth0.packexisting2316566224/001/out: file exists
+=== RUN   TestMA84Create/auth1.pack
+=== RUN   TestMA84Create/auth1.pack/ok
+    parity_test.go:183: create auth1.pack ok input=5924928 operation_rchar=11854736 operation_write_bytes=1052672 err=<nil>
+=== RUN   TestMA84Create/auth1.pack/payload
+    parity_test.go:183: create auth1.pack payload input=5924928 operation_rchar=1053520 operation_write_bytes=0 err=pack: record 0: chunk ba651442c5c2b788b54d8c1884c8d22a1ece8c7669f7ab44d623d5e9bc6beb04 is corrupt (content hash mismatch)
+=== RUN   TestMA84Create/auth1.pack/footer
+    parity_test.go:183: create auth1.pack footer input=5924928 operation_rchar=212 operation_write_bytes=0 err=pack: footer checksum mismatch
+=== RUN   TestMA84Create/auth1.pack/truncate
+    parity_test.go:183: create auth1.pack truncate input=5924928 operation_rchar=212 operation_write_bytes=0 err=pack: bad footer magic (truncated or unfinished pack)
+=== RUN   TestMA84Create/auth1.pack/existing
+    parity_test.go:183: create auth1.pack existing input=5924928 operation_rchar=11854736 operation_write_bytes=1052672 err=link <scratch>/TestMA84Createauth1.packexisting3336878742/001/.pack-parity-1892136652 <scratch>/TestMA84Createauth1.packexisting3336878742/001/out: file exists
+=== RUN   TestMA84Create/auth2.pack
+=== RUN   TestMA84Create/auth2.pack/ok
+    parity_test.go:183: create auth2.pack ok input=13012417 operation_rchar=26035330 operation_write_bytes=2101248 err=<nil>
+=== RUN   TestMA84Create/auth2.pack/payload
+    parity_test.go:183: create auth2.pack payload input=13012417 operation_rchar=1059136 operation_write_bytes=0 err=pack: record 0: chunk 918d64b0f99a1d71deb94075122c7fbd34aa418c28ae82701d370c1efb45a4e6 is corrupt (content hash mismatch)
+=== RUN   TestMA84Create/auth2.pack/footer
+    parity_test.go:183: create auth2.pack footer input=13012417 operation_rchar=212 operation_write_bytes=0 err=pack: footer checksum mismatch
+=== RUN   TestMA84Create/auth2.pack/truncate
+    parity_test.go:183: create auth2.pack truncate input=13012417 operation_rchar=212 operation_write_bytes=0 err=pack: bad footer magic (truncated or unfinished pack)
+=== RUN   TestMA84Create/auth2.pack/existing
+    parity_test.go:183: create auth2.pack existing input=13012417 operation_rchar=26035330 operation_write_bytes=2101248 err=link <scratch>/TestMA84Createauth2.packexisting3545552361/001/.pack-parity-3297966616 <scratch>/TestMA84Createauth2.packexisting3545552361/001/out: file exists
+--- PASS: TestMA84Create (0.44s)
+    --- PASS: TestMA84Create/auth0.pack (0.28s)
+        --- PASS: TestMA84Create/auth0.pack/ok (0.13s)
+        --- PASS: TestMA84Create/auth0.pack/payload (0.01s)
+        --- PASS: TestMA84Create/auth0.pack/footer (0.01s)
+        --- PASS: TestMA84Create/auth0.pack/truncate (0.02s)
+        --- PASS: TestMA84Create/auth0.pack/existing (0.11s)
+    --- PASS: TestMA84Create/auth1.pack (0.05s)
+        --- PASS: TestMA84Create/auth1.pack/ok (0.02s)
+        --- PASS: TestMA84Create/auth1.pack/payload (0.00s)
+        --- PASS: TestMA84Create/auth1.pack/footer (0.00s)
+        --- PASS: TestMA84Create/auth1.pack/truncate (0.00s)
+        --- PASS: TestMA84Create/auth1.pack/existing (0.02s)
+    --- PASS: TestMA84Create/auth2.pack (0.09s)
+        --- PASS: TestMA84Create/auth2.pack/ok (0.04s)
+        --- PASS: TestMA84Create/auth2.pack/payload (0.01s)
+        --- PASS: TestMA84Create/auth2.pack/footer (0.00s)
+        --- PASS: TestMA84Create/auth2.pack/truncate (0.00s)
+        --- PASS: TestMA84Create/auth2.pack/existing (0.04s)
+=== RUN   TestMA84SmallInstall
+=== RUN   TestMA84SmallInstall/healthy
+    parity_test.go:231: small healthy read=12903811 wrote=5926912 restored=0 err=<nil>
+=== RUN   TestMA84SmallInstall/damage
+    parity_test.go:231: small damage read=12903811 wrote=5926912 restored=1 err=<nil>
+=== RUN   TestMA84SmallInstall/footer-truncated
+    parity_test.go:231: small footer-truncated read=12903791 wrote=5926912 restored=1 err=<nil>
+=== RUN   TestMA84SmallInstall/healthy-bad-seal
+    parity_test.go:231: small healthy-bad-seal read=6974135 wrote=5926912 restored=0 err=pack or parity digest mismatch
+--- PASS: TestMA84SmallInstall (0.16s)
+    --- PASS: TestMA84SmallInstall/healthy (0.04s)
+    --- PASS: TestMA84SmallInstall/damage (0.05s)
+    --- PASS: TestMA84SmallInstall/footer-truncated (0.04s)
+    --- PASS: TestMA84SmallInstall/healthy-bad-seal (0.02s)
+=== RUN   TestMA84Compressed
+    parity_test.go:286: compressed receipt records=16 coded=8 pack=13150 side=5b81cf3d70192b0b1f1316cacd2e22713f9f9f1999448142068987d3a7e92ae8
+--- PASS: TestMA84Compressed (0.02s)
+PASS
+
+### parity-gated.txt
+=== RUN   TestMA84Install
+=== RUN   TestMA84Install/healthy
+    parity_test.go:120: install healthy input=32280379 operation_rchar=68782072 operation_write_bytes=32280576 restored=0 backup=false err=<nil>
+=== RUN   TestMA84Install/early
+    parity_test.go:120: install early input=32280379 operation_rchar=68782084 operation_write_bytes=32280576 restored=1 backup=true err=<nil>
+=== RUN   TestMA84Install/middle
+    parity_test.go:120: install middle input=32280379 operation_rchar=68782085 operation_write_bytes=32280576 restored=1 backup=true err=<nil>
+=== RUN   TestMA84Install/late
+    parity_test.go:120: install late input=32280379 operation_rchar=68782085 operation_write_bytes=32280576 restored=1 backup=true err=<nil>
+=== RUN   TestMA84Install/double
+    parity_test.go:120: install double input=32280379 operation_rchar=3146351 operation_write_bytes=0 restored=0 backup=false err=pack parity stripe at 0 has multiple damaged blocks
+=== RUN   TestMA84Install/seal-healthy
+    parity_test.go:120: install seal-healthy input=32280379 operation_rchar=36476106 operation_write_bytes=32280576 restored=0 backup=false err=pack or parity digest mismatch
+=== RUN   TestMA84Install/seal-degraded
+    parity_test.go:120: install seal-degraded input=32280379 operation_rchar=36476106 operation_write_bytes=32280576 restored=0 backup=false err=pack or parity digest mismatch
+=== RUN   TestMA84Install/active-lock
+    parity_test.go:120: install active-lock input=32280379 operation_rchar=125 operation_write_bytes=0 restored=0 backup=false err=store is currently in use by another process
+--- PASS: TestMA84Install (1.92s)
+    --- PASS: TestMA84Install/healthy (0.20s)
+    --- PASS: TestMA84Install/early (0.22s)
+    --- PASS: TestMA84Install/middle (0.51s)
+    --- PASS: TestMA84Install/late (0.55s)
+    --- PASS: TestMA84Install/double (0.16s)
+    --- PASS: TestMA84Install/seal-healthy (0.11s)
+    --- PASS: TestMA84Install/seal-degraded (0.11s)
+    --- PASS: TestMA84Install/active-lock (0.04s)
+=== RUN   TestMA84Create
+=== RUN   TestMA84Create/auth0.pack
+=== RUN   TestMA84Create/auth0.pack/ok
+    parity_test.go:183: create auth0.pack ok input=32280379 operation_rchar=64586483 operation_write_bytes=4198400 err=<nil>
+=== RUN   TestMA84Create/auth0.pack/payload
+    parity_test.go:183: create auth0.pack payload input=32280379 operation_rchar=1074366 operation_write_bytes=0 err=pack: record 0: chunk 35dad6e76126a3f7cb08dc737ff59fe691603c5890844b91727e64e5a2de48e1 is corrupt (content hash mismatch)
+=== RUN   TestMA84Create/auth0.pack/footer
+    parity_test.go:183: create auth0.pack footer input=32280379 operation_rchar=206 operation_write_bytes=0 err=pack: footer checksum mismatch
+=== RUN   TestMA84Create/auth0.pack/truncate
+    parity_test.go:183: create auth0.pack truncate input=32280379 operation_rchar=206 operation_write_bytes=0 err=pack: bad footer magic (truncated or unfinished pack)
+=== RUN   TestMA84Create/auth0.pack/existing
+    parity_test.go:183: create auth0.pack existing input=32280379 operation_rchar=64586484 operation_write_bytes=4198400 err=link <scratch>/TestMA84Createauth0.packexisting1486091033/001/.pack-parity-1337873345 <scratch>/TestMA84Createauth0.packexisting1486091033/001/out: file exists
+=== RUN   TestMA84Create/auth1.pack
+=== RUN   TestMA84Create/auth1.pack/ok
+    parity_test.go:183: create auth1.pack ok input=5924928 operation_rchar=11854730 operation_write_bytes=1052672 err=<nil>
+=== RUN   TestMA84Create/auth1.pack/payload
+    parity_test.go:183: create auth1.pack payload input=5924928 operation_rchar=1053514 operation_write_bytes=0 err=pack: record 0: chunk ba651442c5c2b788b54d8c1884c8d22a1ece8c7669f7ab44d623d5e9bc6beb04 is corrupt (content hash mismatch)
+=== RUN   TestMA84Create/auth1.pack/footer
+    parity_test.go:183: create auth1.pack footer input=5924928 operation_rchar=206 operation_write_bytes=0 err=pack: footer checksum mismatch
+=== RUN   TestMA84Create/auth1.pack/truncate
+    parity_test.go:183: create auth1.pack truncate input=5924928 operation_rchar=206 operation_write_bytes=0 err=pack: bad footer magic (truncated or unfinished pack)
+=== RUN   TestMA84Create/auth1.pack/existing
+    parity_test.go:183: create auth1.pack existing input=5924928 operation_rchar=11854730 operation_write_bytes=1052672 err=link <scratch>/TestMA84Createauth1.packexisting3034722095/001/.pack-parity-2267035479 <scratch>/TestMA84Createauth1.packexisting3034722095/001/out: file exists
+=== RUN   TestMA84Create/auth2.pack
+=== RUN   TestMA84Create/auth2.pack/ok
+    parity_test.go:183: create auth2.pack ok input=13012417 operation_rchar=26035324 operation_write_bytes=2101248 err=<nil>
+=== RUN   TestMA84Create/auth2.pack/payload
+    parity_test.go:183: create auth2.pack payload input=13012417 operation_rchar=1059130 operation_write_bytes=0 err=pack: record 0: chunk 918d64b0f99a1d71deb94075122c7fbd34aa418c28ae82701d370c1efb45a4e6 is corrupt (content hash mismatch)
+=== RUN   TestMA84Create/auth2.pack/footer
+    parity_test.go:183: create auth2.pack footer input=13012417 operation_rchar=206 operation_write_bytes=0 err=pack: footer checksum mismatch
+=== RUN   TestMA84Create/auth2.pack/truncate
+    parity_test.go:183: create auth2.pack truncate input=13012417 operation_rchar=206 operation_write_bytes=0 err=pack: bad footer magic (truncated or unfinished pack)
+=== RUN   TestMA84Create/auth2.pack/existing
+    parity_test.go:183: create auth2.pack existing input=13012417 operation_rchar=26035324 operation_write_bytes=2101248 err=link <scratch>/TestMA84Createauth2.packexisting3927615506/001/.pack-parity-3898673058 <scratch>/TestMA84Createauth2.packexisting3927615506/001/out: file exists
+--- PASS: TestMA84Create (0.41s)
+    --- PASS: TestMA84Create/auth0.pack (0.23s)
+        --- PASS: TestMA84Create/auth0.pack/ok (0.10s)
+        --- PASS: TestMA84Create/auth0.pack/payload (0.01s)
+        --- PASS: TestMA84Create/auth0.pack/footer (0.01s)
+        --- PASS: TestMA84Create/auth0.pack/truncate (0.01s)
+        --- PASS: TestMA84Create/auth0.pack/existing (0.10s)
+    --- PASS: TestMA84Create/auth1.pack (0.06s)
+        --- PASS: TestMA84Create/auth1.pack/ok (0.02s)
+        --- PASS: TestMA84Create/auth1.pack/payload (0.00s)
+        --- PASS: TestMA84Create/auth1.pack/footer (0.01s)
+        --- PASS: TestMA84Create/auth1.pack/truncate (0.00s)
+        --- PASS: TestMA84Create/auth1.pack/existing (0.03s)
+    --- PASS: TestMA84Create/auth2.pack (0.10s)
+        --- PASS: TestMA84Create/auth2.pack/ok (0.04s)
+        --- PASS: TestMA84Create/auth2.pack/payload (0.01s)
+        --- PASS: TestMA84Create/auth2.pack/footer (0.00s)
+        --- PASS: TestMA84Create/auth2.pack/truncate (0.00s)
+        --- PASS: TestMA84Create/auth2.pack/existing (0.05s)
+=== RUN   TestMA84SmallInstall
+=== RUN   TestMA84SmallInstall/healthy
+    parity_test.go:231: small healthy read=12903805 wrote=0 restored=0 err=<nil>
+=== RUN   TestMA84SmallInstall/damage
+    parity_test.go:231: small damage read=12903805 wrote=5926912 restored=1 err=<nil>
+=== RUN   TestMA84SmallInstall/footer-truncated
+    parity_test.go:231: small footer-truncated read=12903785 wrote=5926912 restored=1 err=<nil>
+=== RUN   TestMA84SmallInstall/healthy-bad-seal
+    parity_test.go:231: small healthy-bad-seal read=6974129 wrote=0 restored=0 err=pack or parity digest mismatch
+--- PASS: TestMA84SmallInstall (0.16s)
+    --- PASS: TestMA84SmallInstall/healthy (0.04s)
+    --- PASS: TestMA84SmallInstall/damage (0.04s)
+    --- PASS: TestMA84SmallInstall/footer-truncated (0.04s)
+    --- PASS: TestMA84SmallInstall/healthy-bad-seal (0.02s)
+=== RUN   TestMA84Compressed
+    parity_test.go:286: compressed receipt records=16 coded=8 pack=13150 side=5b81cf3d70192b0b1f1316cacd2e22713f9f9f1999448142068987d3a7e92ae8
+--- PASS: TestMA84Compressed (0.02s)
+PASS
+
+### parity-lazy.txt
+=== RUN   TestMA84Install
+=== RUN   TestMA84Install/healthy
+    parity_test.go:120: install healthy input=32280379 operation_rchar=68782072 operation_write_bytes=0 restored=0 backup=false err=<nil>
+=== RUN   TestMA84Install/early
+    parity_test.go:120: install early input=32280379 operation_rchar=68782084 operation_write_bytes=32280576 restored=1 backup=true err=<nil>
+=== RUN   TestMA84Install/middle
+    parity_test.go:120: install middle input=32280379 operation_rchar=77170696 operation_write_bytes=32280576 restored=1 backup=true err=<nil>
+=== RUN   TestMA84Install/late
+    parity_test.go:120: install late input=32280379 operation_rchar=93947913 operation_write_bytes=32280576 restored=1 backup=true err=<nil>
+=== RUN   TestMA84Install/double
+    parity_test.go:120: install double input=32280379 operation_rchar=3146357 operation_write_bytes=0 restored=0 backup=false err=pack parity stripe at 0 has multiple damaged blocks
+=== RUN   TestMA84Install/seal-healthy
+    parity_test.go:120: install seal-healthy input=32280379 operation_rchar=36476112 operation_write_bytes=0 restored=0 backup=false err=pack or parity digest mismatch
+=== RUN   TestMA84Install/seal-degraded
+    parity_test.go:120: install seal-degraded input=32280379 operation_rchar=36476112 operation_write_bytes=32280576 restored=0 backup=false err=pack or parity digest mismatch
+=== RUN   TestMA84Install/active-lock
+    parity_test.go:120: install active-lock input=32280379 operation_rchar=131 operation_write_bytes=0 restored=0 backup=false err=store is currently in use by another process
+--- PASS: TestMA84Install (1.86s)
+    --- PASS: TestMA84Install/healthy (0.22s)
+    --- PASS: TestMA84Install/early (0.22s)
+    --- PASS: TestMA84Install/middle (0.17s)
+    --- PASS: TestMA84Install/late (0.49s)
+    --- PASS: TestMA84Install/double (0.43s)
+    --- PASS: TestMA84Install/seal-healthy (0.13s)
+    --- PASS: TestMA84Install/seal-degraded (0.11s)
+    --- PASS: TestMA84Install/active-lock (0.07s)
+=== RUN   TestMA84Create
+=== RUN   TestMA84Create/auth0.pack
+=== RUN   TestMA84Create/auth0.pack/ok
+    parity_test.go:183: create auth0.pack ok input=32280379 operation_rchar=64586489 operation_write_bytes=4198400 err=<nil>
+=== RUN   TestMA84Create/auth0.pack/payload
+    parity_test.go:183: create auth0.pack payload input=32280379 operation_rchar=1074371 operation_write_bytes=0 err=pack: record 0: chunk 35dad6e76126a3f7cb08dc737ff59fe691603c5890844b91727e64e5a2de48e1 is corrupt (content hash mismatch)
+=== RUN   TestMA84Create/auth0.pack/footer
+    parity_test.go:183: create auth0.pack footer input=32280379 operation_rchar=211 operation_write_bytes=0 err=pack: footer checksum mismatch
+=== RUN   TestMA84Create/auth0.pack/truncate
+    parity_test.go:183: create auth0.pack truncate input=32280379 operation_rchar=211 operation_write_bytes=0 err=pack: bad footer magic (truncated or unfinished pack)
+=== RUN   TestMA84Create/auth0.pack/existing
+    parity_test.go:183: create auth0.pack existing input=32280379 operation_rchar=64586489 operation_write_bytes=4198400 err=link <scratch>/TestMA84Createauth0.packexisting3021348319/001/.pack-parity-1782727302 <scratch>/TestMA84Createauth0.packexisting3021348319/001/out: file exists
+=== RUN   TestMA84Create/auth1.pack
+=== RUN   TestMA84Create/auth1.pack/ok
+    parity_test.go:183: create auth1.pack ok input=5924928 operation_rchar=11854735 operation_write_bytes=1052672 err=<nil>
+=== RUN   TestMA84Create/auth1.pack/payload
+    parity_test.go:183: create auth1.pack payload input=5924928 operation_rchar=1053519 operation_write_bytes=0 err=pack: record 0: chunk ba651442c5c2b788b54d8c1884c8d22a1ece8c7669f7ab44d623d5e9bc6beb04 is corrupt (content hash mismatch)
+=== RUN   TestMA84Create/auth1.pack/footer
+    parity_test.go:183: create auth1.pack footer input=5924928 operation_rchar=211 operation_write_bytes=0 err=pack: footer checksum mismatch
+=== RUN   TestMA84Create/auth1.pack/truncate
+    parity_test.go:183: create auth1.pack truncate input=5924928 operation_rchar=211 operation_write_bytes=0 err=pack: bad footer magic (truncated or unfinished pack)
+=== RUN   TestMA84Create/auth1.pack/existing
+    parity_test.go:183: create auth1.pack existing input=5924928 operation_rchar=11854735 operation_write_bytes=1052672 err=link <scratch>/TestMA84Createauth1.packexisting1287045864/001/.pack-parity-3875183007 <scratch>/TestMA84Createauth1.packexisting1287045864/001/out: file exists
+=== RUN   TestMA84Create/auth2.pack
+=== RUN   TestMA84Create/auth2.pack/ok
+    parity_test.go:183: create auth2.pack ok input=13012417 operation_rchar=26035329 operation_write_bytes=2101248 err=<nil>
+=== RUN   TestMA84Create/auth2.pack/payload
+    parity_test.go:183: create auth2.pack payload input=13012417 operation_rchar=1059136 operation_write_bytes=0 err=pack: record 0: chunk 918d64b0f99a1d71deb94075122c7fbd34aa418c28ae82701d370c1efb45a4e6 is corrupt (content hash mismatch)
+=== RUN   TestMA84Create/auth2.pack/footer
+    parity_test.go:183: create auth2.pack footer input=13012417 operation_rchar=212 operation_write_bytes=0 err=pack: footer checksum mismatch
+=== RUN   TestMA84Create/auth2.pack/truncate
+    parity_test.go:183: create auth2.pack truncate input=13012417 operation_rchar=212 operation_write_bytes=0 err=pack: bad footer magic (truncated or unfinished pack)
+=== RUN   TestMA84Create/auth2.pack/existing
+    parity_test.go:183: create auth2.pack existing input=13012417 operation_rchar=26035330 operation_write_bytes=2101248 err=link <scratch>/TestMA84Createauth2.packexisting3105688724/001/.pack-parity-1807275476 <scratch>/TestMA84Createauth2.packexisting3105688724/001/out: file exists
+--- PASS: TestMA84Create (0.43s)
+    --- PASS: TestMA84Create/auth0.pack (0.26s)
+        --- PASS: TestMA84Create/auth0.pack/ok (0.11s)
+        --- PASS: TestMA84Create/auth0.pack/payload (0.01s)
+        --- PASS: TestMA84Create/auth0.pack/footer (0.01s)
+        --- PASS: TestMA84Create/auth0.pack/truncate (0.02s)
+        --- PASS: TestMA84Create/auth0.pack/existing (0.11s)
+    --- PASS: TestMA84Create/auth1.pack (0.05s)
+        --- PASS: TestMA84Create/auth1.pack/ok (0.02s)
+        --- PASS: TestMA84Create/auth1.pack/payload (0.00s)
+        --- PASS: TestMA84Create/auth1.pack/footer (0.01s)
+        --- PASS: TestMA84Create/auth1.pack/truncate (0.00s)
+        --- PASS: TestMA84Create/auth1.pack/existing (0.02s)
+    --- PASS: TestMA84Create/auth2.pack (0.10s)
+        --- PASS: TestMA84Create/auth2.pack/ok (0.05s)
+        --- PASS: TestMA84Create/auth2.pack/payload (0.00s)
+        --- PASS: TestMA84Create/auth2.pack/footer (0.00s)
+        --- PASS: TestMA84Create/auth2.pack/truncate (0.00s)
+        --- PASS: TestMA84Create/auth2.pack/existing (0.04s)
+=== RUN   TestMA84SmallInstall
+=== RUN   TestMA84SmallInstall/healthy
+    parity_test.go:231: small healthy read=12903810 wrote=0 restored=0 err=<nil>
+=== RUN   TestMA84SmallInstall/damage
+    parity_test.go:231: small damage read=12903810 wrote=5926912 restored=1 err=<nil>
+=== RUN   TestMA84SmallInstall/footer-truncated
+    parity_test.go:231: small footer-truncated read=12903790 wrote=5926912 restored=1 err=<nil>
+=== RUN   TestMA84SmallInstall/healthy-bad-seal
+    parity_test.go:231: small healthy-bad-seal read=6974134 wrote=0 restored=0 err=pack or parity digest mismatch
+--- PASS: TestMA84SmallInstall (0.15s)
+    --- PASS: TestMA84SmallInstall/healthy (0.05s)
+    --- PASS: TestMA84SmallInstall/damage (0.04s)
+    --- PASS: TestMA84SmallInstall/footer-truncated (0.04s)
+    --- PASS: TestMA84SmallInstall/healthy-bad-seal (0.02s)
+=== RUN   TestMA84Compressed
+    parity_test.go:286: compressed receipt records=16 coded=8 pack=13150 side=5b81cf3d70192b0b1f1316cacd2e22713f9f9f1999448142068987d3a7e92ae8
+--- PASS: TestMA84Compressed (0.02s)
+PASS
+
+### parity-tap.txt
+=== RUN   TestMA84Install
+=== RUN   TestMA84Install/healthy
+    parity_test.go:120: install healthy input=32280379 operation_rchar=68782072 operation_write_bytes=32280576 restored=0 backup=false err=<nil>
+=== RUN   TestMA84Install/early
+    parity_test.go:120: install early input=32280379 operation_rchar=68782084 operation_write_bytes=32280576 restored=1 backup=true err=<nil>
+=== RUN   TestMA84Install/middle
+    parity_test.go:120: install middle input=32280379 operation_rchar=68782085 operation_write_bytes=32280576 restored=1 backup=true err=<nil>
+=== RUN   TestMA84Install/late
+    parity_test.go:120: install late input=32280379 operation_rchar=68782093 operation_write_bytes=32280576 restored=1 backup=true err=<nil>
+=== RUN   TestMA84Install/double
+    parity_test.go:120: install double input=32280379 operation_rchar=3146351 operation_write_bytes=0 restored=0 backup=false err=pack parity stripe at 0 has multiple damaged blocks
+=== RUN   TestMA84Install/seal-healthy
+    parity_test.go:120: install seal-healthy input=32280379 operation_rchar=36476106 operation_write_bytes=32280576 restored=0 backup=false err=pack or parity digest mismatch
+=== RUN   TestMA84Install/seal-degraded
+    parity_test.go:120: install seal-degraded input=32280379 operation_rchar=36476106 operation_write_bytes=32280576 restored=0 backup=false err=pack or parity digest mismatch
+=== RUN   TestMA84Install/active-lock
+    parity_test.go:120: install active-lock input=32280379 operation_rchar=125 operation_write_bytes=0 restored=0 backup=false err=store is currently in use by another process
+--- PASS: TestMA84Install (1.79s)
+    --- PASS: TestMA84Install/healthy (0.21s)
+    --- PASS: TestMA84Install/early (0.44s)
+    --- PASS: TestMA84Install/middle (0.58s)
+    --- PASS: TestMA84Install/late (0.20s)
+    --- PASS: TestMA84Install/double (0.07s)
+    --- PASS: TestMA84Install/seal-healthy (0.10s)
+    --- PASS: TestMA84Install/seal-degraded (0.12s)
+    --- PASS: TestMA84Install/active-lock (0.05s)
+=== RUN   TestMA84Create
+=== RUN   TestMA84Create/auth0.pack
+=== RUN   TestMA84Create/auth0.pack/ok
+    parity_test.go:183: create auth0.pack ok input=32280379 operation_rchar=32306104 operation_write_bytes=4198400 err=<nil>
+=== RUN   TestMA84Create/auth0.pack/payload
+    parity_test.go:183: create auth0.pack payload input=32280379 operation_rchar=1074366 operation_write_bytes=4096 err=pack: record 0: chunk 35dad6e76126a3f7cb08dc737ff59fe691603c5890844b91727e64e5a2de48e1 is corrupt (content hash mismatch)
+        pack: record 0: chunk 35dad6e76126a3f7cb08dc737ff59fe691603c5890844b91727e64e5a2de48e1 is corrupt (content hash mismatch)
+=== RUN   TestMA84Create/auth0.pack/footer
+    parity_test.go:183: create auth0.pack footer input=32280379 operation_rchar=206 operation_write_bytes=0 err=pack: footer checksum mismatch
+=== RUN   TestMA84Create/auth0.pack/truncate
+    parity_test.go:183: create auth0.pack truncate input=32280379 operation_rchar=206 operation_write_bytes=0 err=pack: bad footer magic (truncated or unfinished pack)
+=== RUN   TestMA84Create/auth0.pack/existing
+    parity_test.go:183: create auth0.pack existing input=32280379 operation_rchar=32306105 operation_write_bytes=4198400 err=link <scratch>/TestMA84Createauth0.packexisting2849748666/001/.pack-parity-3897272515 <scratch>/TestMA84Createauth0.packexisting2849748666/001/out: file exists
+=== RUN   TestMA84Create/auth1.pack
+=== RUN   TestMA84Create/auth1.pack/ok
+    parity_test.go:183: create auth1.pack ok input=5924928 operation_rchar=5929802 operation_write_bytes=1052672 err=<nil>
+=== RUN   TestMA84Create/auth1.pack/payload
+    parity_test.go:183: create auth1.pack payload input=5924928 operation_rchar=1053514 operation_write_bytes=4096 err=pack: record 0: chunk ba651442c5c2b788b54d8c1884c8d22a1ece8c7669f7ab44d623d5e9bc6beb04 is corrupt (content hash mismatch)
+        pack: record 0: chunk ba651442c5c2b788b54d8c1884c8d22a1ece8c7669f7ab44d623d5e9bc6beb04 is corrupt (content hash mismatch)
+=== RUN   TestMA84Create/auth1.pack/footer
+    parity_test.go:183: create auth1.pack footer input=5924928 operation_rchar=206 operation_write_bytes=0 err=pack: footer checksum mismatch
+=== RUN   TestMA84Create/auth1.pack/truncate
+    parity_test.go:183: create auth1.pack truncate input=5924928 operation_rchar=206 operation_write_bytes=0 err=pack: bad footer magic (truncated or unfinished pack)
+=== RUN   TestMA84Create/auth1.pack/existing
+    parity_test.go:183: create auth1.pack existing input=5924928 operation_rchar=5929802 operation_write_bytes=1052672 err=link <scratch>/TestMA84Createauth1.packexisting2586269979/001/.pack-parity-285490635 <scratch>/TestMA84Createauth1.packexisting2586269979/001/out: file exists
+=== RUN   TestMA84Create/auth2.pack
+=== RUN   TestMA84Create/auth2.pack/ok
+    parity_test.go:183: create auth2.pack ok input=13012417 operation_rchar=13022907 operation_write_bytes=2101248 err=<nil>
+=== RUN   TestMA84Create/auth2.pack/payload
+    parity_test.go:183: create auth2.pack payload input=13012417 operation_rchar=1059130 operation_write_bytes=4096 err=pack: record 0: chunk 918d64b0f99a1d71deb94075122c7fbd34aa418c28ae82701d370c1efb45a4e6 is corrupt (content hash mismatch)
+        pack: record 0: chunk 918d64b0f99a1d71deb94075122c7fbd34aa418c28ae82701d370c1efb45a4e6 is corrupt (content hash mismatch)
+=== RUN   TestMA84Create/auth2.pack/footer
+    parity_test.go:183: create auth2.pack footer input=13012417 operation_rchar=206 operation_write_bytes=0 err=pack: footer checksum mismatch
+=== RUN   TestMA84Create/auth2.pack/truncate
+    parity_test.go:183: create auth2.pack truncate input=13012417 operation_rchar=206 operation_write_bytes=0 err=pack: bad footer magic (truncated or unfinished pack)
+=== RUN   TestMA84Create/auth2.pack/existing
+    parity_test.go:183: create auth2.pack existing input=13012417 operation_rchar=13022907 operation_write_bytes=2101248 err=link <scratch>/TestMA84Createauth2.packexisting3313370702/001/.pack-parity-1134095821 <scratch>/TestMA84Createauth2.packexisting3313370702/001/out: file exists
+--- PASS: TestMA84Create (0.35s)
+    --- PASS: TestMA84Create/auth0.pack (0.20s)
+        --- PASS: TestMA84Create/auth0.pack/ok (0.11s)
+        --- PASS: TestMA84Create/auth0.pack/payload (0.01s)
+        --- PASS: TestMA84Create/auth0.pack/footer (0.01s)
+        --- PASS: TestMA84Create/auth0.pack/truncate (0.01s)
+        --- PASS: TestMA84Create/auth0.pack/existing (0.06s)
+    --- PASS: TestMA84Create/auth1.pack (0.05s)
+        --- PASS: TestMA84Create/auth1.pack/ok (0.02s)
+        --- PASS: TestMA84Create/auth1.pack/payload (0.00s)
+        --- PASS: TestMA84Create/auth1.pack/footer (0.00s)
+        --- PASS: TestMA84Create/auth1.pack/truncate (0.00s)
+        --- PASS: TestMA84Create/auth1.pack/existing (0.02s)
+    --- PASS: TestMA84Create/auth2.pack (0.09s)
+        --- PASS: TestMA84Create/auth2.pack/ok (0.03s)
+        --- PASS: TestMA84Create/auth2.pack/payload (0.01s)
+        --- PASS: TestMA84Create/auth2.pack/footer (0.00s)
+        --- PASS: TestMA84Create/auth2.pack/truncate (0.00s)
+        --- PASS: TestMA84Create/auth2.pack/existing (0.04s)
+=== RUN   TestMA84SmallInstall
+=== RUN   TestMA84SmallInstall/healthy
+    parity_test.go:231: small healthy read=12903804 wrote=5926912 restored=0 err=<nil>
+=== RUN   TestMA84SmallInstall/damage
+    parity_test.go:231: small damage read=12903804 wrote=5926912 restored=1 err=<nil>
+=== RUN   TestMA84SmallInstall/footer-truncated
+    parity_test.go:231: small footer-truncated read=12903784 wrote=5926912 restored=1 err=<nil>
+=== RUN   TestMA84SmallInstall/healthy-bad-seal
+    parity_test.go:231: small healthy-bad-seal read=6974128 wrote=5926912 restored=0 err=pack or parity digest mismatch
+--- PASS: TestMA84SmallInstall (0.15s)
+    --- PASS: TestMA84SmallInstall/healthy (0.03s)
+    --- PASS: TestMA84SmallInstall/damage (0.04s)
+    --- PASS: TestMA84SmallInstall/footer-truncated (0.05s)
+    --- PASS: TestMA84SmallInstall/healthy-bad-seal (0.03s)
+=== RUN   TestMA84Compressed
+    parity_test.go:286: compressed receipt records=16 coded=8 pack=13150 side=5b81cf3d70192b0b1f1316cacd2e22713f9f9f1999448142068987d3a7e92ae8
+--- PASS: TestMA84Compressed (0.02s)
+PASS
+
+### parity-tap-hash.txt
+=== RUN   TestMA84Install
+=== RUN   TestMA84Install/healthy
+    parity_test.go:122: install healthy input=32280379 operation_rchar=68782072 operation_write_bytes=32280576 restored=0 backup=false err=<nil>
+=== RUN   TestMA84Install/early
+    parity_test.go:122: install early input=32280379 operation_rchar=68782084 operation_write_bytes=32280576 restored=1 backup=true err=<nil>
+=== RUN   TestMA84Install/middle
+    parity_test.go:122: install middle input=32280379 operation_rchar=68782085 operation_write_bytes=32280576 restored=1 backup=true err=<nil>
+=== RUN   TestMA84Install/late
+    parity_test.go:122: install late input=32280379 operation_rchar=68782085 operation_write_bytes=32280576 restored=1 backup=true err=<nil>
+=== RUN   TestMA84Install/double
+    parity_test.go:122: install double input=32280379 operation_rchar=3146351 operation_write_bytes=0 restored=0 backup=false err=pack parity stripe at 0 has multiple damaged blocks
+=== RUN   TestMA84Install/seal-healthy
+    parity_test.go:122: install seal-healthy input=32280379 operation_rchar=36476106 operation_write_bytes=32280576 restored=0 backup=false err=pack or parity digest mismatch
+=== RUN   TestMA84Install/seal-degraded
+    parity_test.go:122: install seal-degraded input=32280379 operation_rchar=36476106 operation_write_bytes=32280576 restored=0 backup=false err=pack or parity digest mismatch
+=== RUN   TestMA84Install/active-lock
+    parity_test.go:122: install active-lock input=32280379 operation_rchar=125 operation_write_bytes=0 restored=0 backup=false err=store is currently in use by another process
+--- PASS: TestMA84Install (1.93s)
+    --- PASS: TestMA84Install/healthy (0.30s)
+    --- PASS: TestMA84Install/early (0.91s)
+    --- PASS: TestMA84Install/middle (0.19s)
+    --- PASS: TestMA84Install/late (0.19s)
+    --- PASS: TestMA84Install/double (0.07s)
+    --- PASS: TestMA84Install/seal-healthy (0.10s)
+    --- PASS: TestMA84Install/seal-degraded (0.10s)
+    --- PASS: TestMA84Install/active-lock (0.04s)
+=== RUN   TestMA84Create
+=== RUN   TestMA84Create/auth0.pack
+=== RUN   TestMA84Create/auth0.pack/ok
+    parity_test.go:189: create auth0.pack ok input=32280379 operation_rchar=32306104 operation_write_bytes=4198400 err=<nil>
+=== RUN   TestMA84Create/auth0.pack/payload
+    parity_test.go:189: create auth0.pack payload input=32280379 operation_rchar=1074366 operation_write_bytes=4096 err=pack: record 0: chunk 35dad6e76126a3f7cb08dc737ff59fe691603c5890844b91727e64e5a2de48e1 is corrupt (content hash mismatch)
+        pack: record 0: chunk 35dad6e76126a3f7cb08dc737ff59fe691603c5890844b91727e64e5a2de48e1 is corrupt (content hash mismatch)
+=== RUN   TestMA84Create/auth0.pack/footer
+    parity_test.go:189: create auth0.pack footer input=32280379 operation_rchar=206 operation_write_bytes=0 err=pack: footer checksum mismatch
+=== RUN   TestMA84Create/auth0.pack/body-seal
+    parity_test.go:189: create auth0.pack body-seal input=32280379 operation_rchar=32306105 operation_write_bytes=4198400 err=pack changed while encoding parity
+=== RUN   TestMA84Create/auth0.pack/truncate
+    parity_test.go:189: create auth0.pack truncate input=32280379 operation_rchar=206 operation_write_bytes=0 err=pack: bad footer magic (truncated or unfinished pack)
+=== RUN   TestMA84Create/auth0.pack/existing
+    parity_test.go:189: create auth0.pack existing input=32280379 operation_rchar=32306105 operation_write_bytes=4198400 err=link <scratch>/TestMA84Createauth0.packexisting1729862853/001/.pack-parity-3050104849 <scratch>/TestMA84Createauth0.packexisting1729862853/001/out: file exists
+=== RUN   TestMA84Create/auth1.pack
+=== RUN   TestMA84Create/auth1.pack/ok
+    parity_test.go:189: create auth1.pack ok input=5924928 operation_rchar=5929802 operation_write_bytes=1052672 err=<nil>
+=== RUN   TestMA84Create/auth1.pack/payload
+    parity_test.go:189: create auth1.pack payload input=5924928 operation_rchar=1053514 operation_write_bytes=4096 err=pack: record 0: chunk ba651442c5c2b788b54d8c1884c8d22a1ece8c7669f7ab44d623d5e9bc6beb04 is corrupt (content hash mismatch)
+        pack: record 0: chunk ba651442c5c2b788b54d8c1884c8d22a1ece8c7669f7ab44d623d5e9bc6beb04 is corrupt (content hash mismatch)
+=== RUN   TestMA84Create/auth1.pack/footer
+    parity_test.go:189: create auth1.pack footer input=5924928 operation_rchar=206 operation_write_bytes=0 err=pack: footer checksum mismatch
+=== RUN   TestMA84Create/auth1.pack/body-seal
+    parity_test.go:189: create auth1.pack body-seal input=5924928 operation_rchar=5929802 operation_write_bytes=1052672 err=pack changed while encoding parity
+=== RUN   TestMA84Create/auth1.pack/truncate
+    parity_test.go:189: create auth1.pack truncate input=5924928 operation_rchar=206 operation_write_bytes=0 err=pack: bad footer magic (truncated or unfinished pack)
+=== RUN   TestMA84Create/auth1.pack/existing
+    parity_test.go:189: create auth1.pack existing input=5924928 operation_rchar=5929802 operation_write_bytes=1052672 err=link <scratch>/TestMA84Createauth1.packexisting2966308088/001/.pack-parity-1757634557 <scratch>/TestMA84Createauth1.packexisting2966308088/001/out: file exists
+=== RUN   TestMA84Create/auth2.pack
+=== RUN   TestMA84Create/auth2.pack/ok
+    parity_test.go:189: create auth2.pack ok input=13012417 operation_rchar=13022907 operation_write_bytes=2101248 err=<nil>
+=== RUN   TestMA84Create/auth2.pack/payload
+    parity_test.go:189: create auth2.pack payload input=13012417 operation_rchar=1059130 operation_write_bytes=4096 err=pack: record 0: chunk 918d64b0f99a1d71deb94075122c7fbd34aa418c28ae82701d370c1efb45a4e6 is corrupt (content hash mismatch)
+        pack: record 0: chunk 918d64b0f99a1d71deb94075122c7fbd34aa418c28ae82701d370c1efb45a4e6 is corrupt (content hash mismatch)
+=== RUN   TestMA84Create/auth2.pack/footer
+    parity_test.go:189: create auth2.pack footer input=13012417 operation_rchar=206 operation_write_bytes=0 err=pack: footer checksum mismatch
+=== RUN   TestMA84Create/auth2.pack/body-seal
+    parity_test.go:189: create auth2.pack body-seal input=13012417 operation_rchar=13022907 operation_write_bytes=2101248 err=pack changed while encoding parity
+=== RUN   TestMA84Create/auth2.pack/truncate
+    parity_test.go:189: create auth2.pack truncate input=13012417 operation_rchar=206 operation_write_bytes=0 err=pack: bad footer magic (truncated or unfinished pack)
+=== RUN   TestMA84Create/auth2.pack/existing
+    parity_test.go:189: create auth2.pack existing input=13012417 operation_rchar=13022907 operation_write_bytes=2101248 err=link <scratch>/TestMA84Createauth2.packexisting3349562254/001/.pack-parity-2753219691 <scratch>/TestMA84Createauth2.packexisting3349562254/001/out: file exists
+--- PASS: TestMA84Create (0.42s)
+    --- PASS: TestMA84Create/auth0.pack (0.24s)
+        --- PASS: TestMA84Create/auth0.pack/ok (0.06s)
+        --- PASS: TestMA84Create/auth0.pack/payload (0.01s)
+        --- PASS: TestMA84Create/auth0.pack/footer (0.01s)
+        --- PASS: TestMA84Create/auth0.pack/body-seal (0.06s)
+        --- PASS: TestMA84Create/auth0.pack/truncate (0.02s)
+        --- PASS: TestMA84Create/auth0.pack/existing (0.07s)
+    --- PASS: TestMA84Create/auth1.pack (0.06s)
+        --- PASS: TestMA84Create/auth1.pack/ok (0.02s)
+        --- PASS: TestMA84Create/auth1.pack/payload (0.01s)
+        --- PASS: TestMA84Create/auth1.pack/footer (0.00s)
+        --- PASS: TestMA84Create/auth1.pack/body-seal (0.01s)
+        --- PASS: TestMA84Create/auth1.pack/truncate (0.00s)
+        --- PASS: TestMA84Create/auth1.pack/existing (0.01s)
+    --- PASS: TestMA84Create/auth2.pack (0.11s)
+        --- PASS: TestMA84Create/auth2.pack/ok (0.04s)
+        --- PASS: TestMA84Create/auth2.pack/payload (0.01s)
+        --- PASS: TestMA84Create/auth2.pack/footer (0.00s)
+        --- PASS: TestMA84Create/auth2.pack/body-seal (0.03s)
+        --- PASS: TestMA84Create/auth2.pack/truncate (0.01s)
+        --- PASS: TestMA84Create/auth2.pack/existing (0.03s)
+=== RUN   TestMA84SmallInstall
+=== RUN   TestMA84SmallInstall/healthy
+    parity_test.go:237: small healthy read=12903804 wrote=5926912 restored=0 err=<nil>
+=== RUN   TestMA84SmallInstall/damage
+    parity_test.go:237: small damage read=12903806 wrote=5926912 restored=1 err=<nil>
+=== RUN   TestMA84SmallInstall/footer-truncated
+    parity_test.go:237: small footer-truncated read=12903787 wrote=5926912 restored=1 err=<nil>
+=== RUN   TestMA84SmallInstall/healthy-bad-seal
+    parity_test.go:237: small healthy-bad-seal read=6974131 wrote=5926912 restored=0 err=pack or parity digest mismatch
+--- PASS: TestMA84SmallInstall (0.18s)
+    --- PASS: TestMA84SmallInstall/healthy (0.05s)
+    --- PASS: TestMA84SmallInstall/damage (0.06s)
+    --- PASS: TestMA84SmallInstall/footer-truncated (0.04s)
+    --- PASS: TestMA84SmallInstall/healthy-bad-seal (0.03s)
+=== RUN   TestMA84Compressed
+    parity_test.go:292: compressed receipt records=16 coded=8 pack=13150 side=5b81cf3d70192b0b1f1316cacd2e22713f9f9f1999448142068987d3a7e92ae8
+--- PASS: TestMA84Compressed (0.03s)
+PASS
+
+### selected-race.txt
+=== RUN   TestMA84Install
+=== RUN   TestMA84Install/healthy
+    parity_test.go:122: install healthy input=32280379 operation_rchar=68782094 operation_write_bytes=32280576 restored=0 backup=false err=<nil>
+=== RUN   TestMA84Install/early
+    parity_test.go:122: install early input=32280379 operation_rchar=68782095 operation_write_bytes=32280576 restored=1 backup=true err=<nil>
+=== RUN   TestMA84Install/middle
+    parity_test.go:122: install middle input=32280379 operation_rchar=68782095 operation_write_bytes=32280576 restored=1 backup=true err=<nil>
+=== RUN   TestMA84Install/late
+    parity_test.go:122: install late input=32280379 operation_rchar=68782095 operation_write_bytes=32280576 restored=1 backup=true err=<nil>
+=== RUN   TestMA84Install/double
+    parity_test.go:122: install double input=32280379 operation_rchar=3146361 operation_write_bytes=0 restored=0 backup=false err=pack parity stripe at 0 has multiple damaged blocks
+=== RUN   TestMA84Install/seal-healthy
+    parity_test.go:122: install seal-healthy input=32280379 operation_rchar=36476116 operation_write_bytes=32280576 restored=0 backup=false err=pack or parity digest mismatch
+=== RUN   TestMA84Install/seal-degraded
+    parity_test.go:122: install seal-degraded input=32280379 operation_rchar=36476116 operation_write_bytes=32280576 restored=0 backup=false err=pack or parity digest mismatch
+=== RUN   TestMA84Install/active-lock
+    parity_test.go:122: install active-lock input=32280379 operation_rchar=135 operation_write_bytes=0 restored=0 backup=false err=store is currently in use by another process
+--- PASS: TestMA84Install (3.37s)
+    --- PASS: TestMA84Install/healthy (0.72s)
+    --- PASS: TestMA84Install/early (0.47s)
+    --- PASS: TestMA84Install/middle (0.47s)
+    --- PASS: TestMA84Install/late (0.62s)
+    --- PASS: TestMA84Install/double (0.31s)
+    --- PASS: TestMA84Install/seal-healthy (0.27s)
+    --- PASS: TestMA84Install/seal-degraded (0.28s)
+    --- PASS: TestMA84Install/active-lock (0.18s)
+=== RUN   TestMA84Create
+=== RUN   TestMA84Create/auth0.pack
+=== RUN   TestMA84Create/auth0.pack/ok
+    parity_test.go:189: create auth0.pack ok input=32280379 operation_rchar=32306123 operation_write_bytes=4198400 err=<nil>
+=== RUN   TestMA84Create/auth0.pack/payload
+    parity_test.go:189: create auth0.pack payload input=32280379 operation_rchar=1074376 operation_write_bytes=4096 err=pack: record 0: chunk 35dad6e76126a3f7cb08dc737ff59fe691603c5890844b91727e64e5a2de48e1 is corrupt (content hash mismatch)
+        pack: record 0: chunk 35dad6e76126a3f7cb08dc737ff59fe691603c5890844b91727e64e5a2de48e1 is corrupt (content hash mismatch)
+=== RUN   TestMA84Create/auth0.pack/footer
+    parity_test.go:189: create auth0.pack footer input=32280379 operation_rchar=216 operation_write_bytes=0 err=pack: footer checksum mismatch
+=== RUN   TestMA84Create/auth0.pack/body-seal
+    parity_test.go:189: create auth0.pack body-seal input=32280379 operation_rchar=32306123 operation_write_bytes=4198400 err=pack changed while encoding parity
+=== RUN   TestMA84Create/auth0.pack/truncate
+    parity_test.go:189: create auth0.pack truncate input=32280379 operation_rchar=216 operation_write_bytes=0 err=pack: bad footer magic (truncated or unfinished pack)
+=== RUN   TestMA84Create/auth0.pack/existing
+    parity_test.go:189: create auth0.pack existing input=32280379 operation_rchar=32306115 operation_write_bytes=4198400 err=link <scratch>/TestMA84Createauth0.packexisting4151905750/001/.pack-parity-1698527553 <scratch>/TestMA84Createauth0.packexisting4151905750/001/out: file exists
+=== RUN   TestMA84Create/auth1.pack
+=== RUN   TestMA84Create/auth1.pack/ok
+    parity_test.go:189: create auth1.pack ok input=5924928 operation_rchar=5929812 operation_write_bytes=1052672 err=<nil>
+=== RUN   TestMA84Create/auth1.pack/payload
+    parity_test.go:189: create auth1.pack payload input=5924928 operation_rchar=1053533 operation_write_bytes=4096 err=pack: record 0: chunk ba651442c5c2b788b54d8c1884c8d22a1ece8c7669f7ab44d623d5e9bc6beb04 is corrupt (content hash mismatch)
+        pack: record 0: chunk ba651442c5c2b788b54d8c1884c8d22a1ece8c7669f7ab44d623d5e9bc6beb04 is corrupt (content hash mismatch)
+=== RUN   TestMA84Create/auth1.pack/footer
+    parity_test.go:189: create auth1.pack footer input=5924928 operation_rchar=217 operation_write_bytes=0 err=pack: footer checksum mismatch
+=== RUN   TestMA84Create/auth1.pack/body-seal
+    parity_test.go:189: create auth1.pack body-seal input=5924928 operation_rchar=5929813 operation_write_bytes=1052672 err=pack changed while encoding parity
+=== RUN   TestMA84Create/auth1.pack/truncate
+    parity_test.go:189: create auth1.pack truncate input=5924928 operation_rchar=218 operation_write_bytes=0 err=pack: bad footer magic (truncated or unfinished pack)
+=== RUN   TestMA84Create/auth1.pack/existing
+    parity_test.go:189: create auth1.pack existing input=5924928 operation_rchar=5929814 operation_write_bytes=1052672 err=link <scratch>/TestMA84Createauth1.packexisting896420098/001/.pack-parity-1781123137 <scratch>/TestMA84Createauth1.packexisting896420098/001/out: file exists
+=== RUN   TestMA84Create/auth2.pack
+=== RUN   TestMA84Create/auth2.pack/ok
+    parity_test.go:189: create auth2.pack ok input=13012417 operation_rchar=13022919 operation_write_bytes=2101248 err=<nil>
+=== RUN   TestMA84Create/auth2.pack/payload
+    parity_test.go:189: create auth2.pack payload input=13012417 operation_rchar=1059142 operation_write_bytes=4096 err=pack: record 0: chunk 918d64b0f99a1d71deb94075122c7fbd34aa418c28ae82701d370c1efb45a4e6 is corrupt (content hash mismatch)
+        pack: record 0: chunk 918d64b0f99a1d71deb94075122c7fbd34aa418c28ae82701d370c1efb45a4e6 is corrupt (content hash mismatch)
+=== RUN   TestMA84Create/auth2.pack/footer
+    parity_test.go:189: create auth2.pack footer input=13012417 operation_rchar=218 operation_write_bytes=0 err=pack: footer checksum mismatch
+=== RUN   TestMA84Create/auth2.pack/body-seal
+    parity_test.go:189: create auth2.pack body-seal input=13012417 operation_rchar=13022919 operation_write_bytes=2101248 err=pack changed while encoding parity
+=== RUN   TestMA84Create/auth2.pack/truncate
+    parity_test.go:189: create auth2.pack truncate input=13012417 operation_rchar=218 operation_write_bytes=0 err=pack: bad footer magic (truncated or unfinished pack)
+=== RUN   TestMA84Create/auth2.pack/existing
+    parity_test.go:189: create auth2.pack existing input=13012417 operation_rchar=13022919 operation_write_bytes=2101248 err=link <scratch>/TestMA84Createauth2.packexisting3682932784/001/.pack-parity-2761112992 <scratch>/TestMA84Createauth2.packexisting3682932784/001/out: file exists
+--- PASS: TestMA84Create (1.89s)
+    --- PASS: TestMA84Create/auth0.pack (1.12s)
+        --- PASS: TestMA84Create/auth0.pack/ok (0.21s)
+        --- PASS: TestMA84Create/auth0.pack/payload (0.08s)
+        --- PASS: TestMA84Create/auth0.pack/footer (0.09s)
+        --- PASS: TestMA84Create/auth0.pack/body-seal (0.41s)
+        --- PASS: TestMA84Create/auth0.pack/truncate (0.10s)
+        --- PASS: TestMA84Create/auth0.pack/existing (0.23s)
+    --- PASS: TestMA84Create/auth1.pack (0.25s)
+        --- PASS: TestMA84Create/auth1.pack/ok (0.04s)
+        --- PASS: TestMA84Create/auth1.pack/payload (0.02s)
+        --- PASS: TestMA84Create/auth1.pack/footer (0.02s)
+        --- PASS: TestMA84Create/auth1.pack/body-seal (0.04s)
+        --- PASS: TestMA84Create/auth1.pack/truncate (0.07s)
+        --- PASS: TestMA84Create/auth1.pack/existing (0.05s)
+    --- PASS: TestMA84Create/auth2.pack (0.44s)
+        --- PASS: TestMA84Create/auth2.pack/ok (0.09s)
+        --- PASS: TestMA84Create/auth2.pack/payload (0.06s)
+        --- PASS: TestMA84Create/auth2.pack/footer (0.03s)
+        --- PASS: TestMA84Create/auth2.pack/body-seal (0.10s)
+        --- PASS: TestMA84Create/auth2.pack/truncate (0.05s)
+        --- PASS: TestMA84Create/auth2.pack/existing (0.11s)
+=== RUN   TestMA84SmallInstall
+=== RUN   TestMA84SmallInstall/healthy
+    parity_test.go:237: small healthy read=12903816 wrote=0 restored=0 err=<nil>
+=== RUN   TestMA84SmallInstall/damage
+    parity_test.go:237: small damage read=12903816 wrote=5926912 restored=1 err=<nil>
+=== RUN   TestMA84SmallInstall/footer-truncated
+    parity_test.go:237: small footer-truncated read=12903796 wrote=5926912 restored=1 err=<nil>
+=== RUN   TestMA84SmallInstall/healthy-bad-seal
+    parity_test.go:237: small healthy-bad-seal read=6974140 wrote=0 restored=0 err=pack or parity digest mismatch
+--- PASS: TestMA84SmallInstall (0.44s)
+    --- PASS: TestMA84SmallInstall/healthy (0.08s)
+    --- PASS: TestMA84SmallInstall/damage (0.11s)
+    --- PASS: TestMA84SmallInstall/footer-truncated (0.17s)
+    --- PASS: TestMA84SmallInstall/healthy-bad-seal (0.07s)
+=== RUN   TestMA84Compressed
+    parity_test.go:292: compressed receipt records=16 coded=8 pack=13150 side=5b81cf3d70192b0b1f1316cacd2e22713f9f9f1999448142068987d3a7e92ae8
+--- PASS: TestMA84Compressed (0.09s)
+=== RUN   TestMA84Models
+=== RUN   TestMA84Models/gpt2.safetensors
+    model_test.go:121: model gpt2.safetensors size=453864 available=453864 output=ffb59dc70347da5f4434c4fdd08b3729963191597145ef69e59446dc82a9473c read=5992 calls=2
+=== RUN   TestMA84Models/story.gguf
+    model_test.go:121: model story.gguf size=1185376 available=1185376 output=8a85e8a56f9574a276ac71866e9e99c1b6ec1d149716b01e23ae2794f9874a9b read=1048576 calls=1
+=== RUN   TestMA84Models/qwen.header
+    model_test.go:121: model qwen.header size=491400032 available=16777216 output=14e96c9a7d22116bb1729982145a8a13ceca6edea327cbf4341977b77ca1edec read=6291456 calls=6
+=== RUN   TestMA84Models/oa.header.json.safetensorshdr
+    model_test.go:121: model oa.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/ob.header.json.safetensorshdr
+    model_test.go:121: model ob.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/oc.header.json.safetensorshdr
+    model_test.go:121: model oc.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/od.header.json.safetensorshdr
+    model_test.go:121: model od.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/oe.header.json.safetensorshdr
+    model_test.go:121: model oe.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/of.header.json.safetensorshdr
+    model_test.go:121: model of.header.json.safetensorshdr size=551009096 available=21576 output=b8fc293428e14dc1731a1ed1cd1068725a5afb7eb531f4e652c062b7040eb83c read=21576 calls=2
+=== RUN   TestMA84Models/ra.header.json.safetensorshdr
+    model_test.go:121: model ra.header.json.safetensorshdr size=2969854224 available=20752 output=1bcf077b44724d7401ac57fe28f380fb00704fb5b5d29c26846899490a9d9fe6 read=20752 calls=2
+=== RUN   TestMA84Models/rb.header.json.safetensorshdr
+    model_test.go:121: model rb.header.json.safetensorshdr size=2969854224 available=20752 output=1bcf077b44724d7401ac57fe28f380fb00704fb5b5d29c26846899490a9d9fe6 read=20752 calls=2
+=== RUN   TestMA84Models/rc.header.json.safetensorshdr
+    model_test.go:121: model rc.header.json.safetensorshdr size=2969854224 available=20752 output=1bcf077b44724d7401ac57fe28f380fb00704fb5b5d29c26846899490a9d9fe6 read=20752 calls=2
+=== RUN   TestMA84Models/rd.header.json.safetensorshdr
+    model_test.go:121: model rd.header.json.safetensorshdr size=2969854224 available=20752 output=1bcf077b44724d7401ac57fe28f380fb00704fb5b5d29c26846899490a9d9fe6 read=20752 calls=2
+--- PASS: TestMA84Models (0.30s)
+    --- PASS: TestMA84Models/gpt2.safetensors (0.01s)
+    --- PASS: TestMA84Models/story.gguf (0.00s)
+    --- PASS: TestMA84Models/qwen.header (0.13s)
+    --- PASS: TestMA84Models/oa.header.json.safetensorshdr (0.01s)
+    --- PASS: TestMA84Models/ob.header.json.safetensorshdr (0.01s)
+    --- PASS: TestMA84Models/oc.header.json.safetensorshdr (0.01s)
+    --- PASS: TestMA84Models/od.header.json.safetensorshdr (0.01s)
+    --- PASS: TestMA84Models/oe.header.json.safetensorshdr (0.01s)
+    --- PASS: TestMA84Models/of.header.json.safetensorshdr (0.02s)
+    --- PASS: TestMA84Models/ra.header.json.safetensorshdr (0.02s)
+    --- PASS: TestMA84Models/rb.header.json.safetensorshdr (0.02s)
+    --- PASS: TestMA84Models/rc.header.json.safetensorshdr (0.02s)
+    --- PASS: TestMA84Models/rd.header.json.safetensorshdr (0.04s)
+=== RUN   TestMA84ModelLimits
+=== RUN   TestMA84ModelLimits/empty-padded
+    model_test.go:152: limit empty-padded d0c56fa1d5548bdafc7e5156a811d24d657681c54f7af0828caf7c4b6f094356
+=== RUN   TestMA84ModelLimits/ordered-empty
+    model_test.go:152: limit ordered-empty 21ec21894763ef372e79714e1815ea03db57bffcbe94968853013535f3a523ae
+=== RUN   TestMA84ModelLimits/dup
+    model_test.go:154: limit dup safetensors: malformed file: duplicate key "a"
+=== RUN   TestMA84ModelLimits/dup-metadata
+    model_test.go:154: limit dup-metadata safetensors: malformed file: duplicate key "__metadata__"
+=== RUN   TestMA84ModelLimits/tail
+    model_test.go:154: limit tail safetensors: malformed file: data after the header object
+=== RUN   TestMA84ModelLimits/dtype
+    model_test.go:154: limit dtype safetensors: unsupported dtype: tensor "a" has dtype "UNKNOWN"
+=== RUN   TestMA84ModelLimits/gap
+    model_test.go:154: limit gap safetensors: malformed file: hole of 1 bytes before tensor "a"
+=== RUN   TestMA84ModelLimits/count
+    model_test.go:154: limit count safetensors: limit exceeded: more than 1 tensors
+=== NAME  TestMA84ModelLimits
+    model_test.go:164: limit qwen-short-24 ggufz3: not a valid GGUF file: unexpected EOF
+    model_test.go:164: limit qwen-short-4096 ggufz3: not a valid GGUF file: unexpected EOF
+    model_test.go:164: limit qwen-short-65536 ggufz3: not a valid GGUF file: unexpected EOF
+    model_test.go:164: limit qwen-short-262144 ggufz3: not a valid GGUF file: unexpected EOF
+    model_test.go:164: limit qwen-short-1048576 ggufz3: not a valid GGUF file: unexpected EOF
+--- PASS: TestMA84ModelLimits (0.33s)
+    --- PASS: TestMA84ModelLimits/empty-padded (0.00s)
+    --- PASS: TestMA84ModelLimits/ordered-empty (0.00s)
+    --- PASS: TestMA84ModelLimits/dup (0.00s)
+    --- PASS: TestMA84ModelLimits/dup-metadata (0.00s)
+    --- PASS: TestMA84ModelLimits/tail (0.00s)
+    --- PASS: TestMA84ModelLimits/dtype (0.00s)
+    --- PASS: TestMA84ModelLimits/gap (0.00s)
+    --- PASS: TestMA84ModelLimits/count (0.00s)
+=== RUN   TestMA84ShortModelIO
+--- PASS: TestMA84ShortModelIO (0.01s)
+PASS

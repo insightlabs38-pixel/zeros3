@@ -1,0 +1,325 @@
+
+### parity-bench-1-control.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Parity/create-auth0.pack         	       2	 128033630 ns/op	 3750676 B/op	      69 allocs/op
+BenchmarkMA84Parity/create-auth1.pack         	       8	  20434006 ns/op	 3688485 B/op	      65 allocs/op
+BenchmarkMA84Parity/create-auth2.pack         	       4	  45822028 ns/op	 3697850 B/op	      63 allocs/op
+BenchmarkMA84Parity/install-big-healthy       	       1	 142782966 ns/op	11111864 B/op	     128 allocs/op
+BenchmarkMA84Parity/install-big-late          	       2	 118296830 ns/op	11098456 B/op	     124 allocs/op
+BenchmarkMA84Parity/install-small-healthy     	       7	  22768316 ns/op	 8576096 B/op	     116 allocs/op
+BenchmarkMA84Parity/install-small-damaged     	       6	  25248172 ns/op	 8577145 B/op	     121 allocs/op
+PASS
+
+### parity-bench-1-gated.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Parity/create-auth0.pack         	       2	  89706787 ns/op	 3747812 B/op	      64 allocs/op
+BenchmarkMA84Parity/create-auth1.pack         	       8	  17673658 ns/op	 3686116 B/op	      65 allocs/op
+BenchmarkMA84Parity/create-auth2.pack         	       4	  36971812 ns/op	 3700006 B/op	      65 allocs/op
+BenchmarkMA84Parity/install-big-healthy       	       1	 219660343 ns/op	11111864 B/op	     128 allocs/op
+BenchmarkMA84Parity/install-big-late          	       2	 108139948 ns/op	11098456 B/op	     124 allocs/op
+BenchmarkMA84Parity/install-small-healthy     	       8	  18004370 ns/op	 8572558 B/op	      91 allocs/op
+BenchmarkMA84Parity/install-small-damaged     	       7	  26092742 ns/op	 8576089 B/op	     117 allocs/op
+PASS
+
+### parity-bench-1-lazy.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Parity/create-auth0.pack         	       2	  89743063 ns/op	 3747812 B/op	      64 allocs/op
+BenchmarkMA84Parity/create-auth1.pack         	       8	  18743793 ns/op	 3686099 B/op	      65 allocs/op
+BenchmarkMA84Parity/create-auth2.pack         	       4	 103690903 ns/op	 3700006 B/op	      65 allocs/op
+BenchmarkMA84Parity/install-big-healthy       	       2	  87744181 ns/op	11094440 B/op	      93 allocs/op
+BenchmarkMA84Parity/install-big-late          	       2	 117806340 ns/op	11130496 B/op	     121 allocs/op
+BenchmarkMA84Parity/install-small-healthy     	       9	  19691433 ns/op	 8572362 B/op	      91 allocs/op
+BenchmarkMA84Parity/install-small-damaged     	       6	  24684007 ns/op	 8609288 B/op	     120 allocs/op
+PASS
+
+### parity-bench-1-tap-hash.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Parity/create-auth0.pack         	       2	  80991412 ns/op	 3748020 B/op	      61 allocs/op
+BenchmarkMA84Parity/create-auth1.pack         	       9	  16468105 ns/op	 3685512 B/op	      61 allocs/op
+BenchmarkMA84Parity/create-auth2.pack         	       5	  30052262 ns/op	 3697776 B/op	      61 allocs/op
+BenchmarkMA84Parity/install-big-healthy       	       2	 107772182 ns/op	11100752 B/op	     119 allocs/op
+BenchmarkMA84Parity/install-big-late          	       2	 107057038 ns/op	11098456 B/op	     124 allocs/op
+BenchmarkMA84Parity/install-small-healthy     	       6	  28577570 ns/op	 8576734 B/op	     117 allocs/op
+BenchmarkMA84Parity/install-small-damaged     	       6	  30249547 ns/op	 8577217 B/op	     122 allocs/op
+PASS
+
+### parity-bench-1-tap.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Parity/create-auth0.pack         	       2	 123776112 ns/op	 3748364 B/op	      68 allocs/op
+BenchmarkMA84Parity/create-auth1.pack         	       4	  36619055 ns/op	 3686856 B/op	      66 allocs/op
+BenchmarkMA84Parity/create-auth2.pack         	       4	  38214269 ns/op	 3698410 B/op	      67 allocs/op
+BenchmarkMA84Parity/install-big-healthy       	       2	 100670200 ns/op	11100796 B/op	     119 allocs/op
+BenchmarkMA84Parity/install-big-late          	       2	 108425147 ns/op	11098456 B/op	     124 allocs/op
+BenchmarkMA84Parity/install-small-healthy     	       7	  26216785 ns/op	 8576158 B/op	     116 allocs/op
+BenchmarkMA84Parity/install-small-damaged     	       6	  24502412 ns/op	 8577198 B/op	     122 allocs/op
+PASS
+
+### parity-bench-2-control.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Parity/create-auth0.pack         	       2	  89233968 ns/op	 3747812 B/op	      64 allocs/op
+BenchmarkMA84Parity/create-auth1.pack         	       8	  19005938 ns/op	 3687458 B/op	      64 allocs/op
+BenchmarkMA84Parity/create-auth2.pack         	       4	  38160524 ns/op	 3700006 B/op	      65 allocs/op
+BenchmarkMA84Parity/install-big-healthy       	       2	 105824670 ns/op	11100796 B/op	     119 allocs/op
+BenchmarkMA84Parity/install-big-late          	       2	 115905366 ns/op	11098456 B/op	     124 allocs/op
+BenchmarkMA84Parity/install-small-healthy     	       6	  27833079 ns/op	 8576728 B/op	     117 allocs/op
+BenchmarkMA84Parity/install-small-damaged     	       6	  30640023 ns/op	 8577217 B/op	     122 allocs/op
+PASS
+
+### parity-bench-2-gated.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Parity/create-auth0.pack         	       2	 174200388 ns/op	 3747812 B/op	      64 allocs/op
+BenchmarkMA84Parity/create-auth1.pack         	       7	  20016879 ns/op	 3685570 B/op	      64 allocs/op
+BenchmarkMA84Parity/create-auth2.pack         	       4	  41048747 ns/op	 3697850 B/op	      63 allocs/op
+BenchmarkMA84Parity/install-big-healthy       	       2	 106032521 ns/op	11100752 B/op	     119 allocs/op
+BenchmarkMA84Parity/install-big-late          	       2	 107999018 ns/op	11098456 B/op	     124 allocs/op
+BenchmarkMA84Parity/install-small-healthy     	       8	  20435218 ns/op	 8572527 B/op	      91 allocs/op
+BenchmarkMA84Parity/install-small-damaged     	       6	  25451261 ns/op	 8576436 B/op	     117 allocs/op
+PASS
+
+### parity-bench-2-lazy.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Parity/create-auth0.pack         	       1	 154988943 ns/op	 3751992 B/op	      66 allocs/op
+BenchmarkMA84Parity/create-auth1.pack         	       7	  21896208 ns/op	 3689072 B/op	      65 allocs/op
+BenchmarkMA84Parity/create-auth2.pack         	       4	  42749268 ns/op	 3700006 B/op	      65 allocs/op
+BenchmarkMA84Parity/install-big-healthy       	       2	  86566139 ns/op	11094488 B/op	      93 allocs/op
+BenchmarkMA84Parity/install-big-late          	       1	 199607648 ns/op	11137376 B/op	     128 allocs/op
+BenchmarkMA84Parity/install-small-healthy     	       8	  17937299 ns/op	 8572560 B/op	      91 allocs/op
+BenchmarkMA84Parity/install-small-damaged     	       6	  27163962 ns/op	 8609257 B/op	     119 allocs/op
+PASS
+
+### parity-bench-2-tap-hash.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Parity/create-auth0.pack         	       2	  80328228 ns/op	 3748020 B/op	      61 allocs/op
+BenchmarkMA84Parity/create-auth1.pack         	       9	  16168140 ns/op	 3685512 B/op	      61 allocs/op
+BenchmarkMA84Parity/create-auth2.pack         	       5	  35930826 ns/op	 3697776 B/op	      61 allocs/op
+BenchmarkMA84Parity/install-big-healthy       	       2	 281721970 ns/op	11100752 B/op	     119 allocs/op
+BenchmarkMA84Parity/install-big-late          	       2	 104706998 ns/op	11098480 B/op	     125 allocs/op
+BenchmarkMA84Parity/install-small-healthy     	       6	  23974797 ns/op	 8576610 B/op	     116 allocs/op
+BenchmarkMA84Parity/install-small-damaged     	       7	  25212960 ns/op	 8576872 B/op	     122 allocs/op
+PASS
+
+### parity-bench-2-tap.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Parity/create-auth0.pack         	       2	  90025062 ns/op	 3748372 B/op	      68 allocs/op
+BenchmarkMA84Parity/create-auth1.pack         	       8	  21121129 ns/op	 3685845 B/op	      66 allocs/op
+BenchmarkMA84Parity/create-auth2.pack         	       4	 215234992 ns/op	 3698308 B/op	      65 allocs/op
+BenchmarkMA84Parity/install-big-healthy       	       2	 126247619 ns/op	11100752 B/op	     119 allocs/op
+BenchmarkMA84Parity/install-big-late          	       2	 111888046 ns/op	11098464 B/op	     125 allocs/op
+BenchmarkMA84Parity/install-small-healthy     	       6	  26966734 ns/op	 8576734 B/op	     117 allocs/op
+BenchmarkMA84Parity/install-small-damaged     	       6	  82692650 ns/op	 8577198 B/op	     122 allocs/op
+PASS
+
+### parity-bench-3-control.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Parity/create-auth0.pack         	       2	  97080040 ns/op	 3747880 B/op	      65 allocs/op
+BenchmarkMA84Parity/create-auth1.pack         	       8	  19202230 ns/op	 3685421 B/op	      64 allocs/op
+BenchmarkMA84Parity/create-auth2.pack         	       4	  36916921 ns/op	 3700006 B/op	      65 allocs/op
+BenchmarkMA84Parity/install-big-healthy       	       2	 130703684 ns/op	11100732 B/op	     119 allocs/op
+BenchmarkMA84Parity/install-big-late          	       2	 106176108 ns/op	11098456 B/op	     124 allocs/op
+BenchmarkMA84Parity/install-small-healthy     	       6	  28698337 ns/op	 8576722 B/op	     117 allocs/op
+BenchmarkMA84Parity/install-small-damaged     	       6	  25778659 ns/op	 8577210 B/op	     122 allocs/op
+PASS
+
+### parity-bench-3-gated.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Parity/create-auth0.pack         	       2	  91381268 ns/op	 3747880 B/op	      65 allocs/op
+BenchmarkMA84Parity/create-auth1.pack         	       8	  19654721 ns/op	 3686116 B/op	      65 allocs/op
+BenchmarkMA84Parity/create-auth2.pack         	       4	  50598485 ns/op	 3700006 B/op	      65 allocs/op
+BenchmarkMA84Parity/install-big-healthy       	       2	 114736086 ns/op	11100752 B/op	     119 allocs/op
+BenchmarkMA84Parity/install-big-late          	       2	 106420718 ns/op	11098456 B/op	     124 allocs/op
+BenchmarkMA84Parity/install-small-healthy     	       9	  17293640 ns/op	 8572380 B/op	      91 allocs/op
+BenchmarkMA84Parity/install-small-damaged     	       6	  26206063 ns/op	 8576472 B/op	     118 allocs/op
+PASS
+
+### parity-bench-3-lazy.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Parity/create-auth0.pack         	       2	  90490595 ns/op	 3747880 B/op	      65 allocs/op
+BenchmarkMA84Parity/create-auth1.pack         	       8	  19568377 ns/op	 3685421 B/op	      64 allocs/op
+BenchmarkMA84Parity/create-auth2.pack         	       4	  36954975 ns/op	 3700006 B/op	      65 allocs/op
+BenchmarkMA84Parity/install-big-healthy       	       2	  81293848 ns/op	11094488 B/op	      93 allocs/op
+BenchmarkMA84Parity/install-big-late          	       1	 177205270 ns/op	11137376 B/op	     128 allocs/op
+BenchmarkMA84Parity/install-small-healthy     	       9	  16693408 ns/op	 8572382 B/op	      91 allocs/op
+BenchmarkMA84Parity/install-small-damaged     	       7	  24177723 ns/op	 8608905 B/op	     119 allocs/op
+PASS
+
+### parity-bench-3-tap-hash.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Parity/create-auth0.pack         	       2	 103388565 ns/op	 3748020 B/op	      61 allocs/op
+BenchmarkMA84Parity/create-auth1.pack         	      10	  15379769 ns/op	 3685420 B/op	      61 allocs/op
+BenchmarkMA84Parity/create-auth2.pack         	       5	  28762471 ns/op	 3697776 B/op	      61 allocs/op
+BenchmarkMA84Parity/install-big-healthy       	       2	 100427818 ns/op	11100752 B/op	     119 allocs/op
+BenchmarkMA84Parity/install-big-late          	       2	 106976594 ns/op	11098456 B/op	     124 allocs/op
+BenchmarkMA84Parity/install-small-healthy     	       7	  20605162 ns/op	 8576162 B/op	     116 allocs/op
+BenchmarkMA84Parity/install-small-damaged     	       7	  45770911 ns/op	 8576861 B/op	     122 allocs/op
+PASS
+
+### parity-bench-3-tap.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Parity/create-auth0.pack         	       2	  86187292 ns/op	 3748236 B/op	      66 allocs/op
+BenchmarkMA84Parity/create-auth1.pack         	       8	  25234604 ns/op	 3685828 B/op	      66 allocs/op
+BenchmarkMA84Parity/create-auth2.pack         	       4	  40264930 ns/op	 3698410 B/op	      67 allocs/op
+BenchmarkMA84Parity/install-big-healthy       	       2	 101889125 ns/op	11100796 B/op	     119 allocs/op
+BenchmarkMA84Parity/install-big-late          	       2	 101648137 ns/op	11098456 B/op	     124 allocs/op
+BenchmarkMA84Parity/install-small-healthy     	       7	  23869768 ns/op	 8576274 B/op	     118 allocs/op
+BenchmarkMA84Parity/install-small-damaged     	       7	  38635497 ns/op	 8576861 B/op	     122 allocs/op
+PASS
+
+### parity-bench-4-control.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Parity/create-auth0.pack         	       2	  91299294 ns/op	 3747812 B/op	      64 allocs/op
+BenchmarkMA84Parity/create-auth1.pack         	       8	  18722137 ns/op	 3687458 B/op	      64 allocs/op
+BenchmarkMA84Parity/create-auth2.pack         	       4	  38356084 ns/op	 3700006 B/op	      65 allocs/op
+BenchmarkMA84Parity/install-big-healthy       	       2	 105543350 ns/op	11100796 B/op	     119 allocs/op
+BenchmarkMA84Parity/install-big-late          	       2	 110824024 ns/op	11098456 B/op	     124 allocs/op
+BenchmarkMA84Parity/install-small-healthy     	       6	  27232101 ns/op	 8576602 B/op	     116 allocs/op
+BenchmarkMA84Parity/install-small-damaged     	       6	  25497195 ns/op	 8577270 B/op	     123 allocs/op
+PASS
+
+### parity-bench-4-gated.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Parity/create-auth0.pack         	       2	  89810918 ns/op	 3750668 B/op	      68 allocs/op
+BenchmarkMA84Parity/create-auth1.pack         	       8	  18110148 ns/op	 3685421 B/op	      64 allocs/op
+BenchmarkMA84Parity/create-auth2.pack         	       4	  37351192 ns/op	 3700006 B/op	      65 allocs/op
+BenchmarkMA84Parity/install-big-healthy       	       1	 224168086 ns/op	11111776 B/op	     128 allocs/op
+BenchmarkMA84Parity/install-big-late          	       2	 117007194 ns/op	11098456 B/op	     124 allocs/op
+BenchmarkMA84Parity/install-small-healthy     	       9	  17191474 ns/op	 8572365 B/op	      91 allocs/op
+BenchmarkMA84Parity/install-small-damaged     	       6	  24688024 ns/op	 8576422 B/op	     117 allocs/op
+PASS
+
+### parity-bench-4-lazy.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Parity/create-auth0.pack         	       2	  88271296 ns/op	 3747812 B/op	      64 allocs/op
+BenchmarkMA84Parity/create-auth1.pack         	       8	  18741295 ns/op	 3686431 B/op	      64 allocs/op
+BenchmarkMA84Parity/create-auth2.pack         	       4	  38669409 ns/op	 3697850 B/op	      63 allocs/op
+BenchmarkMA84Parity/install-big-healthy       	       1	 228384681 ns/op	11101368 B/op	     100 allocs/op
+BenchmarkMA84Parity/install-big-late          	       2	 110157234 ns/op	11130496 B/op	     121 allocs/op
+BenchmarkMA84Parity/install-small-healthy     	       9	  17852107 ns/op	 8572378 B/op	      91 allocs/op
+BenchmarkMA84Parity/install-small-damaged     	       6	  24165523 ns/op	 8609261 B/op	     119 allocs/op
+PASS
+
+### parity-bench-4-tap-hash.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Parity/create-auth0.pack         	       3	  68398256 ns/op	 3746626 B/op	      60 allocs/op
+BenchmarkMA84Parity/create-auth1.pack         	      10	  15066064 ns/op	 3685977 B/op	      62 allocs/op
+BenchmarkMA84Parity/create-auth2.pack         	       5	  31749573 ns/op	 3697776 B/op	      61 allocs/op
+BenchmarkMA84Parity/install-big-healthy       	       2	 104301171 ns/op	11100796 B/op	     119 allocs/op
+BenchmarkMA84Parity/install-big-late          	       2	 111064314 ns/op	11098456 B/op	     124 allocs/op
+BenchmarkMA84Parity/install-small-healthy     	       6	  29607737 ns/op	 8576730 B/op	     118 allocs/op
+BenchmarkMA84Parity/install-small-damaged     	       6	  27461580 ns/op	 8577209 B/op	     122 allocs/op
+PASS
+
+### parity-bench-4-tap.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Parity/create-auth0.pack         	       2	  91750042 ns/op	 3751160 B/op	      71 allocs/op
+BenchmarkMA84Parity/create-auth1.pack         	       8	  18679118 ns/op	 3685845 B/op	      66 allocs/op
+BenchmarkMA84Parity/create-auth2.pack         	       4	  38201924 ns/op	 3698410 B/op	      67 allocs/op
+BenchmarkMA84Parity/install-big-healthy       	       2	 210167203 ns/op	11100752 B/op	     119 allocs/op
+BenchmarkMA84Parity/install-big-late          	       2	 104033335 ns/op	11098456 B/op	     124 allocs/op
+BenchmarkMA84Parity/install-small-healthy     	       6	  26151044 ns/op	 8576680 B/op	     117 allocs/op
+BenchmarkMA84Parity/install-small-damaged     	       6	  26605166 ns/op	 8577194 B/op	     122 allocs/op
+PASS
+
+### parity-bench-5-control.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Parity/create-auth0.pack         	       2	  94060790 ns/op	 3747812 B/op	      64 allocs/op
+BenchmarkMA84Parity/create-auth1.pack         	       8	  19623274 ns/op	 3686135 B/op	      65 allocs/op
+BenchmarkMA84Parity/create-auth2.pack         	       4	  38862482 ns/op	 3700006 B/op	      65 allocs/op
+BenchmarkMA84Parity/install-big-healthy       	       2	 122858328 ns/op	11100752 B/op	     119 allocs/op
+BenchmarkMA84Parity/install-big-late          	       2	 109714283 ns/op	11098456 B/op	     124 allocs/op
+BenchmarkMA84Parity/install-small-healthy     	       6	  25608305 ns/op	 8576721 B/op	     117 allocs/op
+BenchmarkMA84Parity/install-small-damaged     	       4	  37480146 ns/op	 8578350 B/op	     123 allocs/op
+PASS
+
+### parity-bench-5-gated.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Parity/create-auth0.pack         	       2	 143069214 ns/op	 3747812 B/op	      64 allocs/op
+BenchmarkMA84Parity/create-auth1.pack         	       8	  19600223 ns/op	 3685421 B/op	      64 allocs/op
+BenchmarkMA84Parity/create-auth2.pack         	       4	  40249690 ns/op	 3700006 B/op	      65 allocs/op
+BenchmarkMA84Parity/install-big-healthy       	       2	 102256119 ns/op	11100796 B/op	     119 allocs/op
+BenchmarkMA84Parity/install-big-late          	       2	 104565472 ns/op	11098456 B/op	     124 allocs/op
+BenchmarkMA84Parity/install-small-healthy     	       9	  17207885 ns/op	 8572298 B/op	      91 allocs/op
+BenchmarkMA84Parity/install-small-damaged     	       6	  23823574 ns/op	 8576469 B/op	     118 allocs/op
+PASS
+
+### parity-bench-5-lazy.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Parity/create-auth0.pack         	       2	  88739456 ns/op	 3747812 B/op	      64 allocs/op
+BenchmarkMA84Parity/create-auth1.pack         	       8	  17879424 ns/op	 3686101 B/op	      65 allocs/op
+BenchmarkMA84Parity/create-auth2.pack         	       4	  38222361 ns/op	 3700006 B/op	      65 allocs/op
+BenchmarkMA84Parity/install-big-healthy       	       2	  81683909 ns/op	11094488 B/op	      93 allocs/op
+BenchmarkMA84Parity/install-big-late          	       2	 113030710 ns/op	11130496 B/op	     121 allocs/op
+BenchmarkMA84Parity/install-small-healthy     	       7	  46455563 ns/op	 8572800 B/op	      91 allocs/op
+BenchmarkMA84Parity/install-small-damaged     	       7	  25738414 ns/op	 8608947 B/op	     119 allocs/op
+PASS
+
+### parity-bench-5-tap-hash.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Parity/create-auth0.pack         	       2	  78974928 ns/op	 3748012 B/op	      61 allocs/op
+BenchmarkMA84Parity/create-auth1.pack         	       9	  16618539 ns/op	 3685511 B/op	      61 allocs/op
+BenchmarkMA84Parity/create-auth2.pack         	       5	  28914880 ns/op	 3697776 B/op	      61 allocs/op
+BenchmarkMA84Parity/install-big-healthy       	       2	 136320315 ns/op	11100720 B/op	     119 allocs/op
+BenchmarkMA84Parity/install-big-late          	       2	 102703694 ns/op	11098456 B/op	     124 allocs/op
+BenchmarkMA84Parity/install-small-healthy     	       7	  26962543 ns/op	 8576284 B/op	     118 allocs/op
+BenchmarkMA84Parity/install-small-damaged     	       6	  24149480 ns/op	 8577145 B/op	     121 allocs/op
+PASS
+
+### parity-bench-5-tap.txt
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA84Parity/create-auth0.pack         	       2	  95835278 ns/op	 3748236 B/op	      66 allocs/op
+BenchmarkMA84Parity/create-auth1.pack         	       8	  21158302 ns/op	 3685845 B/op	      66 allocs/op
+BenchmarkMA84Parity/create-auth2.pack         	       4	  36641174 ns/op	 3698410 B/op	      67 allocs/op
+BenchmarkMA84Parity/install-big-healthy       	       2	 104541644 ns/op	11100732 B/op	     119 allocs/op
+BenchmarkMA84Parity/install-big-late          	       2	 116349314 ns/op	11098456 B/op	     124 allocs/op
+BenchmarkMA84Parity/install-small-healthy     	       7	  23513702 ns/op	 8576155 B/op	     116 allocs/op
+BenchmarkMA84Parity/install-small-damaged     	       7	  24551955 ns/op	 8576907 B/op	     122 allocs/op
+PASS
