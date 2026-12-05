@@ -1,0 +1,10 @@
+hypothesis	verdict	checks
+H1	PASS	cur@6 excess 7.8/saving 7.6=1.03:ok; cur@9 excess 7.9/saving 9.0=0.87:ok; cur@12 excess 21.9/saving 20.4=1.07:ok; cur@18 excess 22.4/saving 19.7=1.14:ok
+H2	PASS	sem3@6 excess 0.4/saving 7.6=0.05:ok; sem3@9 excess -0.6/saving 9.0=-0.07:ok; sem3@12 excess -0.1/saving 20.4=-0.01:ok; sem3 total 132.0 <= 0.85 x cur 168.3 (0.784):ok
+H3	PASS	sem3@15 excess 27.5/saving 24.9=1.11:ok
+H4	PASS	sem3 canary_failed 0 (checked 143):ok; sem3-ret canary_failed 0 (checked 143):ok
+H5	PASS	sem3-m1@15 cfail 8 purge 3706:ok; sem3-m1@18 cfail 8 purge 3680:ok
+H6	PASS	cur-ret@18 excess 0.8/saving 19.7=0.04:ok; sem3-ret@18 excess 0.5/saving 19.7=0.02:ok; cur@18 excess 22.4/saving 19.7=1.14:ok; sem3@18 excess 24.8/saving 19.7=1.26:ok
+H7	PASS	cur-repro@6 excess -0.0/saving 7.6=-0.00:ok; cur-repro@9 excess 0.6/saving 9.0=0.06:ok; cur-repro@12 excess 20.9/saving 20.4=1.02:ok
+H8	PASS	off-cur read 4844 objects mismatch 0 verify_rc 0:ok; static3 read 4844 objects mismatch 0 verify_rc 0:ok; cur read 4844 objects mismatch 0 verify_rc 0:ok; cur-ret read 4844 objects mismatch 0 verify_rc 0:ok; sem3 read 4844 objects mismatch 0 verify_rc 0:ok; sem3-ret read 4844 objects mismatch 0 verify_rc 0:ok; sem3-m1 read 4844 objects mismatch 0 verify_rc 0:ok; cur-repro read 4844 objects mismatch 0 verify_rc 0:ok; static-noprune read 4849 objects mismatch 0 verify_rc 0:ok; static3 plans 24/24 same as off-cur:ok; cur plans 24/24 same as off-cur:ok; cur-ret plans 24/24 same as off-cur:ok; sem3 plans 24/24 same as off-cur:ok; sem3-ret plans 24/24 same as off-cur:ok; cur-repro plans 24/24 same as off-cur:ok
+H9	PASS	static-noprune alloc 44089344 >= static3 43765760 - 1% (1.0074):ok; static-noprune epoch-19 CPU 13.6 >= static3 9.9:ok
