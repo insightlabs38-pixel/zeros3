@@ -1,0 +1,207 @@
+
+=== order-bucket-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA50Order/N64/uniform         	  659355	       153.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N64/mixed           	   38935	      2522 ns/op	    2048 B/op	       1 allocs/op
+BenchmarkMA50Order/N64/missing         	   43778	      2219 ns/op	    1792 B/op	       1 allocs/op
+BenchmarkMA50Order/N64/skewed          	  552969	       153.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N4096/uniform       	   10000	      9719 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N4096/mixed         	     128	   1117101 ns/op	  131072 B/op	       1 allocs/op
+BenchmarkMA50Order/N4096/missing       	     166	    818163 ns/op	  114688 B/op	       1 allocs/op
+BenchmarkMA50Order/N4096/skewed        	     518	    181418 ns/op	  131072 B/op	       1 allocs/op
+BenchmarkMA50Order/N65536/uniform      	     628	    156053 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N65536/mixed        	      16	   5024816 ns/op	 2097152 B/op	       1 allocs/op
+BenchmarkMA50Order/N65536/missing      	      22	   3760637 ns/op	 1802240 B/op	       1 allocs/op
+BenchmarkMA50Order/N65536/skewed       	      32	   3368162 ns/op	 2097152 B/op	       1 allocs/op
+BenchmarkMA50Order/N262144/uniform     	     156	    623670 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N262144/mixed       	       3	  30837708 ns/op	 8388608 B/op	       1 allocs/op
+BenchmarkMA50Order/N262144/missing     	       4	  23551797 ns/op	 7192576 B/op	       1 allocs/op
+BenchmarkMA50Order/N262144/skewed      	       4	  23383361 ns/op	 8388608 B/op	       1 allocs/op
+PASS
+
+=== order-bucket-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA50Order/N64/uniform         	  631428	       157.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N64/mixed           	   36952	      2522 ns/op	    2048 B/op	       1 allocs/op
+BenchmarkMA50Order/N64/missing         	   40802	      2182 ns/op	    1792 B/op	       1 allocs/op
+BenchmarkMA50Order/N64/skewed          	  651247	       155.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N4096/uniform       	    9586	      9956 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N4096/mixed         	     482	    188295 ns/op	  131072 B/op	       1 allocs/op
+BenchmarkMA50Order/N4096/missing       	     564	    162315 ns/op	  114688 B/op	       1 allocs/op
+BenchmarkMA50Order/N4096/skewed        	     559	    183444 ns/op	  131072 B/op	       1 allocs/op
+BenchmarkMA50Order/N65536/uniform      	     589	    158046 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N65536/mixed        	      22	   3637488 ns/op	 2097152 B/op	       1 allocs/op
+BenchmarkMA50Order/N65536/missing      	      24	   3456058 ns/op	 1802240 B/op	       1 allocs/op
+BenchmarkMA50Order/N65536/skewed       	       3	 100020154 ns/op	 2097152 B/op	       1 allocs/op
+BenchmarkMA50Order/N262144/uniform     	     154	    615968 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N262144/mixed       	       3	  31424129 ns/op	 8388608 B/op	       1 allocs/op
+BenchmarkMA50Order/N262144/missing     	       3	  27721498 ns/op	 7192576 B/op	       1 allocs/op
+BenchmarkMA50Order/N262144/skewed      	       4	  22135512 ns/op	 8388608 B/op	       1 allocs/op
+PASS
+
+=== order-bucket-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA50Order/N64/uniform         	  654480	       189.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N64/mixed           	   31532	      2884 ns/op	    2048 B/op	       1 allocs/op
+BenchmarkMA50Order/N64/missing         	   44980	      2124 ns/op	    1792 B/op	       1 allocs/op
+BenchmarkMA50Order/N64/skewed          	  666400	       147.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N4096/uniform       	    9417	      9421 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N4096/mixed         	     547	    175577 ns/op	  131072 B/op	       1 allocs/op
+BenchmarkMA50Order/N4096/missing       	     601	    153909 ns/op	  114688 B/op	       1 allocs/op
+BenchmarkMA50Order/N4096/skewed        	     576	    178282 ns/op	  131072 B/op	       1 allocs/op
+BenchmarkMA50Order/N65536/uniform      	     589	    153204 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N65536/mixed        	      24	   3812992 ns/op	 2097152 B/op	       1 allocs/op
+BenchmarkMA50Order/N65536/missing      	      32	   3089978 ns/op	 1802240 B/op	       1 allocs/op
+BenchmarkMA50Order/N65536/skewed       	      32	   3343110 ns/op	 2097152 B/op	       1 allocs/op
+BenchmarkMA50Order/N262144/uniform     	     158	    604550 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N262144/mixed       	       3	  33139661 ns/op	 8388608 B/op	       1 allocs/op
+BenchmarkMA50Order/N262144/missing     	       4	  21661052 ns/op	 7192576 B/op	       1 allocs/op
+BenchmarkMA50Order/N262144/skewed      	       3	  29870016 ns/op	 8388608 B/op	       1 allocs/op
+PASS
+
+=== order-stock-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA50Order/N64/uniform         	    3117	     26136 ns/op	    4032 B/op	       6 allocs/op
+BenchmarkMA50Order/N64/mixed           	    4858	     18348 ns/op	    4032 B/op	       6 allocs/op
+BenchmarkMA50Order/N64/missing         	    5515	     17144 ns/op	    4032 B/op	       6 allocs/op
+BenchmarkMA50Order/N64/skewed          	    6434	     16873 ns/op	    4032 B/op	       6 allocs/op
+BenchmarkMA50Order/N4096/uniform       	      44	   2315001 ns/op	  510528 B/op	      15 allocs/op
+BenchmarkMA50Order/N4096/mixed         	      42	   2368221 ns/op	  510528 B/op	      15 allocs/op
+BenchmarkMA50Order/N4096/missing       	      48	   1975929 ns/op	  354880 B/op	      14 allocs/op
+BenchmarkMA50Order/N4096/skewed        	      44	   2204750 ns/op	  510528 B/op	      15 allocs/op
+BenchmarkMA50Order/N65536/uniform      	       1	  82802509 ns/op	10234432 B/op	      26 allocs/op
+BenchmarkMA50Order/N65536/mixed        	       2	  56424171 ns/op	10234432 B/op	      26 allocs/op
+BenchmarkMA50Order/N65536/missing      	       2	  46222776 ns/op	10234432 B/op	      26 allocs/op
+BenchmarkMA50Order/N65536/skewed       	       2	  50665371 ns/op	10234432 B/op	      26 allocs/op
+BenchmarkMA50Order/N262144/uniform     	       1	 331013887 ns/op	41249344 B/op	      32 allocs/op
+BenchmarkMA50Order/N262144/mixed       	       1	 625157346 ns/op	41249344 B/op	      32 allocs/op
+BenchmarkMA50Order/N262144/missing     	       1	 256216314 ns/op	41249344 B/op	      32 allocs/op
+BenchmarkMA50Order/N262144/skewed      	       1	 290896414 ns/op	41249344 B/op	      32 allocs/op
+PASS
+
+=== order-stock-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA50Order/N64/uniform         	    5714	     16041 ns/op	    4032 B/op	       6 allocs/op
+BenchmarkMA50Order/N64/mixed           	    5816	     16586 ns/op	    4032 B/op	       6 allocs/op
+BenchmarkMA50Order/N64/missing         	    7533	     13373 ns/op	    4032 B/op	       6 allocs/op
+BenchmarkMA50Order/N64/skewed          	    6628	     16069 ns/op	    4032 B/op	       6 allocs/op
+BenchmarkMA50Order/N4096/uniform       	      39	   2367755 ns/op	  510528 B/op	      15 allocs/op
+BenchmarkMA50Order/N4096/mixed         	      42	   2439297 ns/op	  510528 B/op	      15 allocs/op
+BenchmarkMA50Order/N4096/missing       	      52	   1917573 ns/op	  354880 B/op	      14 allocs/op
+BenchmarkMA50Order/N4096/skewed        	      45	   2204819 ns/op	  510528 B/op	      15 allocs/op
+BenchmarkMA50Order/N65536/uniform      	       2	  53958942 ns/op	10234432 B/op	      26 allocs/op
+BenchmarkMA50Order/N65536/mixed        	       1	 201774404 ns/op	10234432 B/op	      26 allocs/op
+BenchmarkMA50Order/N65536/missing      	       2	  52934843 ns/op	10234432 B/op	      26 allocs/op
+BenchmarkMA50Order/N65536/skewed       	       2	  50703562 ns/op	10234432 B/op	      26 allocs/op
+BenchmarkMA50Order/N262144/uniform     	       1	 351746918 ns/op	41249344 B/op	      32 allocs/op
+BenchmarkMA50Order/N262144/mixed       	       1	 322641267 ns/op	41249344 B/op	      32 allocs/op
+BenchmarkMA50Order/N262144/missing     	       1	 313309173 ns/op	41249344 B/op	      32 allocs/op
+BenchmarkMA50Order/N262144/skewed      	       1	 716645736 ns/op	41249344 B/op	      32 allocs/op
+PASS
+
+=== order-stock-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA50Order/N64/uniform         	    6114	     15697 ns/op	    4032 B/op	       6 allocs/op
+BenchmarkMA50Order/N64/mixed           	    6124	     16491 ns/op	    4032 B/op	       6 allocs/op
+BenchmarkMA50Order/N64/missing         	    7177	     13503 ns/op	    4032 B/op	       6 allocs/op
+BenchmarkMA50Order/N64/skewed          	    6453	     15352 ns/op	    4032 B/op	       6 allocs/op
+BenchmarkMA50Order/N4096/uniform       	      46	   2213691 ns/op	  510528 B/op	      15 allocs/op
+BenchmarkMA50Order/N4096/mixed         	      42	   2299088 ns/op	  510528 B/op	      15 allocs/op
+BenchmarkMA50Order/N4096/missing       	      51	   1883451 ns/op	  354880 B/op	      14 allocs/op
+BenchmarkMA50Order/N4096/skewed        	      45	   2141456 ns/op	  510528 B/op	      15 allocs/op
+BenchmarkMA50Order/N65536/uniform      	       2	  55851554 ns/op	10234432 B/op	      26 allocs/op
+BenchmarkMA50Order/N65536/mixed        	       2	  50692774 ns/op	10234432 B/op	      26 allocs/op
+BenchmarkMA50Order/N65536/missing      	       2	  42579718 ns/op	10234432 B/op	      26 allocs/op
+BenchmarkMA50Order/N65536/skewed       	       2	  48479672 ns/op	10234432 B/op	      26 allocs/op
+BenchmarkMA50Order/N262144/uniform     	       1	 297818015 ns/op	41249344 B/op	      32 allocs/op
+BenchmarkMA50Order/N262144/mixed       	       1	 336583180 ns/op	41249344 B/op	      32 allocs/op
+BenchmarkMA50Order/N262144/missing     	       1	 257500420 ns/op	41249344 B/op	      32 allocs/op
+BenchmarkMA50Order/N262144/skewed      	       1	 293165919 ns/op	41249344 B/op	      32 allocs/op
+PASS
+
+=== order-stream-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA50Order/N64/uniform         	  513894	       191.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N64/mixed           	   21892	      4335 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N64/missing         	   24151	      4044 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N64/skewed          	  539548	       184.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N4096/uniform       	    8324	     11697 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N4096/mixed         	     241	    397082 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N4096/missing       	     230	    419572 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N4096/skewed        	     360	    269108 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N65536/uniform      	     204	    752596 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N65536/mixed        	       8	  10933120 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N65536/missing      	       9	   9712639 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N65536/skewed       	      10	   8594150 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N262144/uniform     	     100	    815835 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N262144/mixed       	       1	  88061141 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N262144/missing     	       1	 105498989 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N262144/skewed      	       2	  73236087 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+=== order-stream-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA50Order/N64/uniform         	  477537	       197.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N64/mixed           	   20040	      4567 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N64/missing         	   23725	      4018 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N64/skewed          	  443784	       211.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N4096/uniform       	    7609	     12299 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N4096/mixed         	     220	    416195 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N4096/missing       	     226	    423204 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N4096/skewed        	     354	    271935 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N65536/uniform      	     488	    199486 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N65536/mixed        	       8	  10526391 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N65536/missing      	       8	  10818092 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N65536/skewed       	      10	   8350145 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N262144/uniform     	     121	    815050 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N262144/mixed       	       1	 403085322 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N262144/missing     	       1	 108170805 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N262144/skewed      	       2	  77919462 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+=== order-stream-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA50Order/N64/uniform         	  454483	       188.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N64/mixed           	   22831	      4267 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N64/missing         	   24430	      3946 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N64/skewed          	  539846	       290.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N4096/uniform       	    8324	     11669 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N4096/mixed         	     241	    398557 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N4096/missing       	     232	    412024 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N4096/skewed        	     367	    271465 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N65536/uniform      	     516	    185806 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N65536/mixed        	       9	   9120389 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N65536/missing      	       9	  10008686 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N65536/skewed       	      12	   7661311 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N262144/uniform     	     127	    751058 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N262144/mixed       	       2	  68960158 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N262144/missing     	       2	  69536962 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA50Order/N262144/skewed      	       2	  62217550 ns/op	       0 B/op	       0 allocs/op
+PASS

@@ -1,0 +1,17 @@
+=== RUN   TestMA50RebaseReceipt
+=== RUN   TestMA50RebaseReceipt/false
+    native_test.go:362: seed_migration admitted=6 added=135223
+    native_test.go:376: MA50REBASE grouped=false apply=false targets=4 before=1 freed=525648 added=88851 hash=076512be59ed98930e30153e34e9b219c72d89dd33690d202ceb92e5b1444cfa
+    native_test.go:377: MA50REBASEWIRE {"dependency_base":"f19b4a60b216b7d34cdd57b3900d9c216ecefc1dd3cf21d242b9c56a148c05f0","retained_anchor":"b65408753452e5e3c0ae841bcc0db7e5e873569e9bfcf214359e1bd15dc2e933","targets":4,"rebased":0,"freed_record_extent_bytes":525648,"freed_hot_pack_extent_bytes":525248,"added_storage_bytes":88851,"staging_bytes":90112,"repack_source_file_bytes":1062919,"transition_cost_equivalent_bytes":115303,"elapsed_ns":0}
+    native_test.go:376: MA50REBASE grouped=false apply=true targets=4 before=1 freed=525648 added=88851 hash=664f7b5645e11589f808c8aeaf99b5fee07dd0f5d157701a94a2600d0a49639e
+    native_test.go:377: MA50REBASEWIRE {"dependency_base":"f19b4a60b216b7d34cdd57b3900d9c216ecefc1dd3cf21d242b9c56a148c05f0","retained_anchor":"b65408753452e5e3c0ae841bcc0db7e5e873569e9bfcf214359e1bd15dc2e933","targets":4,"rebased":4,"freed_record_extent_bytes":525648,"freed_hot_pack_extent_bytes":525248,"added_storage_bytes":88851,"staging_bytes":90112,"repack_source_file_bytes":1062919,"transition_cost_equivalent_bytes":115303,"elapsed_ns":0}
+=== RUN   TestMA50RebaseReceipt/true
+    native_test.go:362: seed_migration admitted=6 added=135223
+    native_test.go:376: MA50REBASE grouped=true apply=false targets=4 before=1 freed=525661 added=88799 hash=1aea6a5e0c85fb825f8227b6fb0321b8e0c829eee1090d2913d2c84466c33f48
+    native_test.go:377: MA50REBASEWIRE {"dependency_base":"f19b4a60b216b7d34cdd57b3900d9c216ecefc1dd3cf21d242b9c56a148c05f0","retained_anchor":"b65408753452e5e3c0ae841bcc0db7e5e873569e9bfcf214359e1bd15dc2e933","targets":4,"rebased":0,"freed_record_extent_bytes":525661,"freed_hot_pack_extent_bytes":525248,"added_storage_bytes":88799,"staging_bytes":90112,"repack_source_file_bytes":1062921,"transition_cost_equivalent_bytes":115303,"elapsed_ns":0}
+    native_test.go:376: MA50REBASE grouped=true apply=true targets=4 before=1 freed=525661 added=88799 hash=323752daddea49d83b6caffc6c1682bfd71bb82d4d899328df6ae6ccca2b5c48
+    native_test.go:377: MA50REBASEWIRE {"dependency_base":"f19b4a60b216b7d34cdd57b3900d9c216ecefc1dd3cf21d242b9c56a148c05f0","retained_anchor":"b65408753452e5e3c0ae841bcc0db7e5e873569e9bfcf214359e1bd15dc2e933","targets":4,"rebased":4,"freed_record_extent_bytes":525661,"freed_hot_pack_extent_bytes":525248,"added_storage_bytes":88799,"staging_bytes":90112,"repack_source_file_bytes":1062921,"transition_cost_equivalent_bytes":115303,"elapsed_ns":0}
+--- PASS: TestMA50RebaseReceipt (0.65s)
+    --- PASS: TestMA50RebaseReceipt/false (0.34s)
+    --- PASS: TestMA50RebaseReceipt/true (0.32s)
+PASS

@@ -1,0 +1,50 @@
+=== RUN   TestMA50NativeMaterialize
+=== RUN   TestMA50NativeMaterialize/group=false/authentic=false
+    native_test.go:139: MA50STATS grouped=false authentic=false missing=44 components=64 logical=3827621 physical=3833765 bytes=83049ec137f15fbb9d4b3fc54fff4a6cf90ca03488830df67c480238583f5063
+    native_test.go:147: MA50RETIRETRACE grouped=false authentic=false count=4 order=d13a9ea00bfbfcd8f130c00091ab81e91b4c778aadc69a0c22bf16d03af5c4e5
+    native_test.go:156: MA50REVERT grouped=false authentic=false chunks=59 records=4 materialized=5 floor=11 content=ee1dcc28165d1fb796ede3096e2fa281b54664384b4e9f7974adf76d04b98ffd
+=== RUN   TestMA50NativeMaterialize/group=false/authentic=true
+    native_test.go:139: MA50STATS grouped=false authentic=true missing=37 components=42 logical=4020572 physical=4024604 bytes=713e3395b6e3ce872d09c6e539851b8598734f813cbb09949f2356f36066b880
+    native_test.go:147: MA50RETIRETRACE grouped=false authentic=true count=4 order=4187afd4d26b0312fe5d8701c71433c25838d430a188b25512de9dc08810d68e
+    native_test.go:156: MA50REVERT grouped=false authentic=true chunks=39 records=4 materialized=5 floor=11 content=2112afc8700a06df28d6f9dcdc8a801b4e7dbcfccfe08e3bfd5debe0b7dc125d
+=== RUN   TestMA50NativeMaterialize/group=true/authentic=false
+    native_test.go:139: MA50STATS grouped=true authentic=false missing=44 components=64 logical=3827621 physical=3833765 bytes=35b5813e5fce9b2ca7316df406b0865767db5137a7f7107a4b9761880ad86f0e
+    native_test.go:147: MA50RETIRETRACE grouped=true authentic=false count=4 order=d13a9ea00bfbfcd8f130c00091ab81e91b4c778aadc69a0c22bf16d03af5c4e5
+    native_test.go:156: MA50REVERT grouped=true authentic=false chunks=59 records=4 materialized=5 floor=11 content=ee1dcc28165d1fb796ede3096e2fa281b54664384b4e9f7974adf76d04b98ffd
+=== RUN   TestMA50NativeMaterialize/group=true/authentic=true
+    native_test.go:139: MA50STATS grouped=true authentic=true missing=37 components=42 logical=4020572 physical=4024604 bytes=fca01fe5ed2bef00febbfa156c41744cdad3b824ba89df4ea33467421ae955a0
+    native_test.go:147: MA50RETIRETRACE grouped=true authentic=true count=4 order=4187afd4d26b0312fe5d8701c71433c25838d430a188b25512de9dc08810d68e
+    native_test.go:156: MA50REVERT grouped=true authentic=true chunks=39 records=4 materialized=5 floor=11 content=2112afc8700a06df28d6f9dcdc8a801b4e7dbcfccfe08e3bfd5debe0b7dc125d
+--- PASS: TestMA50NativeMaterialize (2.30s)
+    --- PASS: TestMA50NativeMaterialize/group=false/authentic=false (0.56s)
+    --- PASS: TestMA50NativeMaterialize/group=false/authentic=true (0.56s)
+    --- PASS: TestMA50NativeMaterialize/group=true/authentic=false (0.48s)
+    --- PASS: TestMA50NativeMaterialize/group=true/authentic=true (0.70s)
+=== RUN   TestMA50RebaseReceipt
+=== RUN   TestMA50RebaseReceipt/false
+    native_test.go:376: MA50REBASE grouped=false apply=false targets=4 before=1 freed=525648 added=88851 hash=076512be59ed98930e30153e34e9b219c72d89dd33690d202ceb92e5b1444cfa
+    native_test.go:377: MA50REBASEWIRE {"dependency_base":"f19b4a60b216b7d34cdd57b3900d9c216ecefc1dd3cf21d242b9c56a148c05f0","retained_anchor":"b65408753452e5e3c0ae841bcc0db7e5e873569e9bfcf214359e1bd15dc2e933","targets":4,"rebased":0,"freed_record_extent_bytes":525648,"freed_hot_pack_extent_bytes":525248,"added_storage_bytes":88851,"staging_bytes":90112,"repack_source_file_bytes":1062919,"transition_cost_equivalent_bytes":115303,"elapsed_ns":0}
+    native_test.go:376: MA50REBASE grouped=false apply=true targets=4 before=1 freed=525648 added=88851 hash=664f7b5645e11589f808c8aeaf99b5fee07dd0f5d157701a94a2600d0a49639e
+    native_test.go:377: MA50REBASEWIRE {"dependency_base":"f19b4a60b216b7d34cdd57b3900d9c216ecefc1dd3cf21d242b9c56a148c05f0","retained_anchor":"b65408753452e5e3c0ae841bcc0db7e5e873569e9bfcf214359e1bd15dc2e933","targets":4,"rebased":4,"freed_record_extent_bytes":525648,"freed_hot_pack_extent_bytes":525248,"added_storage_bytes":88851,"staging_bytes":90112,"repack_source_file_bytes":1062919,"transition_cost_equivalent_bytes":115303,"elapsed_ns":0}
+=== RUN   TestMA50RebaseReceipt/true
+    native_test.go:376: MA50REBASE grouped=true apply=false targets=4 before=1 freed=525661 added=88799 hash=1aea6a5e0c85fb825f8227b6fb0321b8e0c829eee1090d2913d2c84466c33f48
+    native_test.go:377: MA50REBASEWIRE {"dependency_base":"f19b4a60b216b7d34cdd57b3900d9c216ecefc1dd3cf21d242b9c56a148c05f0","retained_anchor":"b65408753452e5e3c0ae841bcc0db7e5e873569e9bfcf214359e1bd15dc2e933","targets":4,"rebased":0,"freed_record_extent_bytes":525661,"freed_hot_pack_extent_bytes":525248,"added_storage_bytes":88799,"staging_bytes":90112,"repack_source_file_bytes":1062921,"transition_cost_equivalent_bytes":115303,"elapsed_ns":0}
+    native_test.go:376: MA50REBASE grouped=true apply=true targets=4 before=1 freed=525661 added=88799 hash=323752daddea49d83b6caffc6c1682bfd71bb82d4d899328df6ae6ccca2b5c48
+    native_test.go:377: MA50REBASEWIRE {"dependency_base":"f19b4a60b216b7d34cdd57b3900d9c216ecefc1dd3cf21d242b9c56a148c05f0","retained_anchor":"b65408753452e5e3c0ae841bcc0db7e5e873569e9bfcf214359e1bd15dc2e933","targets":4,"rebased":4,"freed_record_extent_bytes":525661,"freed_hot_pack_extent_bytes":525248,"added_storage_bytes":88799,"staging_bytes":90112,"repack_source_file_bytes":1062921,"transition_cost_equivalent_bytes":115303,"elapsed_ns":0}
+--- PASS: TestMA50RebaseReceipt (0.22s)
+    --- PASS: TestMA50RebaseReceipt/false (0.12s)
+    --- PASS: TestMA50RebaseReceipt/true (0.11s)
+=== RUN   TestMA50RetirementOrder
+    order_test.go:81: MA50ORDER cases=175 entries=1009632 sha=caa1c182c33518142009880b32355db25b8c93bb1cf80868ed74427a620ea82f
+--- PASS: TestMA50RetirementOrder (0.57s)
+=== RUN   TestMA50RebaseCensus
+    rebase_test.go:72: MA50CENSUS authentic=false width=0 objects=55 unique=0
+    rebase_test.go:72: MA50CENSUS authentic=false width=1 objects=56 unique=55
+    rebase_test.go:72: MA50CENSUS authentic=false width=14 objects=56 unique=69
+    rebase_test.go:72: MA50CENSUS authentic=false width=3170 objects=56 unique=3225
+    rebase_test.go:72: MA50CENSUS authentic=true width=0 objects=55 unique=0
+    rebase_test.go:72: MA50CENSUS authentic=true width=1 objects=56 unique=55
+    rebase_test.go:72: MA50CENSUS authentic=true width=14 objects=56 unique=69
+    rebase_test.go:72: MA50CENSUS authentic=true width=3170 objects=56 unique=3215
+--- PASS: TestMA50RebaseCensus (0.06s)
+PASS

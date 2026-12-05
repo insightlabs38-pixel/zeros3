@@ -1,0 +1,189 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -85057,6 +85057,7 @@
+ 		return rep, err
+ 	}
+ 	depth := make(map[[32]byte]byte, len(files))
++	var levels uint8
+ 	for _, f := range files {
+ 		r, err := s.authLoad(f)
+ 		if err != nil {
+@@ -85064,6 +85065,7 @@
+ 		}
+ 		if r != nil {
+ 			depth[f] = r.Depth
++			levels |= 1 << r.Depth
+ 		}
+ 	}
+ 	rep.Records = len(depth)
+@@ -85093,19 +85095,49 @@
+ 		return rep, fmt.Errorf("authority revert: live manifests: %w", err)
+ 	}
+ 	fireTestHook(hookAuthRevertMaterial)
+-	order := slices.Collect(maps.Keys(depth))
+-	slices.SortFunc(order, func(a, b [32]byte) int { return cmp.Or(cmp.Compare(depth[b], depth[a]), bytes.Compare(a[:], b[:])) })
+-	for _, sha := range order {
++	if err := authVisitRetireOrder(files, depth, levels, func(sha [32]byte) error {
+ 		if err := s.authRetire(sha); err != nil {
+-			return rep, err
++			return err
+ 		}
+ 		rep.Retired++
++		return nil
++	}); err != nil {
++		return rep, err
+ 	}
+ 	lowered, err := s.authLowerFloor()
+ 	rep.LoweredTo = lowered
+ 	return rep, err
+ }
+ 
++// authVisitRetireOrder consumes authFiles' ascending unique SHA list. depth
++// is its subset of readable records and only has canonical depth values.
++func authVisitRetireOrder(files [][32]byte, depth map[[32]byte]byte, levels uint8, visit func([32]byte) error) error {
++	if levels == 0 {
++		return nil
++	}
++	if levels&(levels-1) == 0 && len(depth) == len(files) {
++		for _, sha := range files {
++			if err := visit(sha); err != nil {
++				return err
++			}
++		}
++		return nil
++	}
++	for d := authHardDepth; d >= 0; d-- {
++		if levels&(1<<d) == 0 {
++			continue
++		}
++		for _, sha := range files {
++			if rank, ok := depth[sha]; ok && int(rank) == d {
++				if err := visit(sha); err != nil {
++					return err
++				}
++			}
++		}
++	}
++	return nil
++}
++
+ // authLowerFloor removes the empty bodies tree and lowers FORMAT.json to the level
+ // the store needed before authority. It refuses while any record remains.
+ func (s *Store) authLowerFloor() (int, error) {
+@@ -85186,8 +85218,15 @@
+ 	defer b.Abort()
+ 	var off int64
+ 	h := sha256.New()
++	var buf []byte
+ 	for _, c := range man.Chunks {
+-		buf := make([]byte, c.Length)
++		// CAS staging consumes every chunk synchronously, retaining only its
++		// staged file. It is safe to reuse these bytes after staging.
++		if int64(cap(buf)) < c.Length {
++			buf = make([]byte, c.Length)
++		} else {
++			buf = buf[:c.Length]
++		}
+ 		if n, err := body.ReadAt(buf, off); n != len(buf) {
+ 			if err == nil || err == io.EOF {
+ 				err = errAuthMismatch
+@@ -85254,6 +85293,17 @@
+ 			dependents[base.SHA]++
+ 			st.MaxDirectDependents = max(st.MaxDirectDependents, dependents[base.SHA])
+ 		}
++		root := st.DependencyOnly != nil && rr.authRoots[r.SHA]
++		if r.Form != authFormRep {
++			// Pin/delta components already carry verified-width digests.
++			for _, p := range r.Pieces {
++				components.add(p.SHA, p.Len)
++				if root {
++					rr.directChunks.put(p.SHA, p.Len)
++				}
++			}
++			continue
++		}
+ 		chunks, err := s.authRecordChunks(r)
+ 		if err != nil {
+ 			return st, err
+@@ -85264,7 +85314,7 @@
+ 				return st, err
+ 			}
+ 			components.add(sum, c.Length)
+-			if st.DependencyOnly != nil && rr.authRoots[r.SHA] {
++			if root {
+ 				rr.directChunks.put(sum, c.Length)
+ 			}
+ 		}
+@@ -85324,6 +85374,40 @@
+ 	blob []byte
+ }
+ 
++type authRebaseRefWork struct{ seen map[[32]byte]bool }
++
++func (s *Store) authRebaseCountRefs(rec *authRecord, componentRefs map[[32]byte]int, work *authRebaseRefWork) error {
++	if work.seen == nil || len(work.seen) > 1024 {
++		work.seen = make(map[[32]byte]bool)
++	} else {
++		clear(work.seen)
++	}
++	add := func(sum [32]byte) {
++		if !work.seen[sum] {
++			work.seen[sum] = true
++			componentRefs[sum]++
++		}
++	}
++	if rec.Form != authFormRep {
++		for _, p := range rec.Pieces {
++			add(p.SHA)
++		}
++		return nil
++	}
++	refs, err := s.authRecordChunks(rec)
++	if err != nil {
++		return err
++	}
++	for _, c := range refs {
++		sum, err := decodeHexSHA256(c.SHA256)
++		if err != nil {
++			return err
++		}
++		add(sum)
++	}
++	return nil
++}
++
+ // authorityRebase releases one expired CDC pin by replacing its direct leaf
+ // deltas with programs over an independent retained version of the same key.
+ // The caller holds the exclusive store lock for planning and publication.
+@@ -85356,6 +85440,7 @@
+ 	records := make(map[[32]byte]*authRecord, len(rr.AuthLive))
+ 	children := map[[32]byte][][32]byte{}
+ 	componentRefs := make(map[[32]byte]int)
++	var refWork authRebaseRefWork
+ 	for _, id := range rr.AuthLive {
+ 		sha, _ := decodeHexSHA256(id)
+ 		rec, err := s.authLoad(sha)
+@@ -85369,21 +85454,10 @@
+ 		for _, base := range rec.Bases {
+ 			children[base.SHA] = append(children[base.SHA], sha)
+ 		}
+-		refs, err := s.authRecordChunks(rec)
+-		if err != nil {
++		if err := s.authRebaseCountRefs(rec, componentRefs, &refWork); err != nil {
+ 			return report, err
+ 		}
+-		seen := make(map[[32]byte]bool, len(refs))
+-		for _, c := range refs {
+-			sum, err := decodeHexSHA256(c.SHA256)
+-			if err != nil {
+-				return report, err
+-			}
+-			if !seen[sum] {
+-				seen[sum] = true
+-				componentRefs[sum]++
+-			}
+-		}
++
+ 	}
+ 	const maxObject, maxTargets, maxAnchors, maxStaging = 32 << 20, 8, 4, 16 << 20
+ 	anchors := make([][32]byte, 0, len(manifests))

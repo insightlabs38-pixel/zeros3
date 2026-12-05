@@ -1,0 +1,45 @@
+=== RUN   TestAuthorityRevertRestoresCDC
+--- PASS: TestAuthorityRevertRestoresCDC (0.30s)
+=== RUN   TestAuthorityRepFormAcrossStructuralKinds
+    zeros3_authority_test.go:2280: rep-form admissions map[rep:9]; frozen kinds covered map[]
+    zeros3_g1_test.go:32: G1 covered: rep-lifecycle-exact,rep-shared-components
+--- PASS: TestAuthorityRepFormAcrossStructuralKinds (1.41s)
+=== RUN   TestAuthorityStorageDiagnostics
+--- PASS: TestAuthorityStorageDiagnostics (0.21s)
+=== RUN   TestAuthorityRevertAllLowersFloorAndOldBinaryReopens
+    zeros3_authority_test.go:1036: git show dfbbc8b95a25814840a124df0b88be3d1ad44008:zeros3.go: exit status 128
+--- FAIL: TestAuthorityRevertAllLowersFloorAndOldBinaryReopens (0.00s)
+=== RUN   TestAuthorityRevertAllRefusesIncompleteNamespace
+=== RUN   TestAuthorityRevertAllRefusesIncompleteNamespace/last-object-page
+2026/12/05 03:34:27 zeros3: namespace generation damaged; stop the server, run `zeros3 journal inspect` and, to rebuild from the journal, `zeros3 journal salvage` (it keeps the original): namespace generation: corrupt page
+2026/12/05 03:34:27 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 407651, frame seq 1206, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+2026/12/05 03:34:27 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 407651, frame seq 1206, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+=== RUN   TestAuthorityRevertAllRefusesIncompleteNamespace/history-page
+2026/12/05 03:34:27 zeros3: namespace generation damaged; stop the server, run `zeros3 journal inspect` and, to rebuild from the journal, `zeros3 journal salvage` (it keeps the original): namespace generation: corrupt page
+2026/12/05 03:34:27 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 407651, frame seq 1206, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+2026/12/05 03:34:27 zeros3: namespace checkpoint journal/namespace-v4.zck damaged-body: not adopted; its trailer binds the journal to offset 407651, frame seq 1206, cause checkpoint-damaged-body: checkpoint: body damaged; its trailer binds this journal: namespace generation: checksum mismatch; rebuilding the namespace from the whole journal (its binding verifies, so nothing is lost; the next consolidation replaces the file)
+--- PASS: TestAuthorityRevertAllRefusesIncompleteNamespace (1.90s)
+    --- PASS: TestAuthorityRevertAllRefusesIncompleteNamespace/last-object-page (0.03s)
+    --- PASS: TestAuthorityRevertAllRefusesIncompleteNamespace/history-page (0.04s)
+=== RUN   TestB5RevertAllKeepsPackFeature
+--- PASS: TestB5RevertAllKeepsPackFeature (0.60s)
+=== RUN   TestB9GroupedLifecycle
+--- PASS: TestB9GroupedLifecycle (1.11s)
+=== RUN   TestFB13LocalizedRebaseRecovery
+=== RUN   TestFB13LocalizedRebaseRecovery/snapshot-keeps-base-rooted
+    zeros3_fb13_rebase_test.go:82: seed_migration admitted=6 added=135223
+=== RUN   TestFB13LocalizedRebaseRecovery/failed-proof-and-retry
+    zeros3_fb13_rebase_test.go:91: seed_migration admitted=6 added=135223
+    zeros3_fb13_rebase_test.go:96: before={Bodies:1 BodyBytes:400 Chunks:10 ChunkLogical:524288 ChunkBytes:525248 HotPackBytes:525248} dry={Base:f19b4a60b216b7d34cdd57b3900d9c216ecefc1dd3cf21d242b9c56a148c05f0 Anchor:b65408753452e5e3c0ae841bcc0db7e5e873569e9bfcf214359e1bd15dc2e933 Targets:4 Rebased:0 FreedRecordBytes:525648 FreedHotPackBytes:525248 AddedBytes:88851 StagingBytes:90112 RepackBytes:1062922 TransitionCost:115303 Elapsed:49.671157ms}
+    zeros3_fb13_rebase_test.go:132: after={Bodies:0 BodyBytes:0 Chunks:0 ChunkLogical:0 ChunkBytes:0 HotPackBytes:0} applied={Base:f19b4a60b216b7d34cdd57b3900d9c216ecefc1dd3cf21d242b9c56a148c05f0 Anchor:b65408753452e5e3c0ae841bcc0db7e5e873569e9bfcf214359e1bd15dc2e933 Targets:4 Rebased:4 FreedRecordBytes:525648 FreedHotPackBytes:525248 AddedBytes:88851 StagingBytes:90112 RepackBytes:1062922 TransitionCost:115303 Elapsed:47.346862ms}
+=== RUN   TestFB13LocalizedRebaseRecovery/partial-publication
+    zeros3_fb13_rebase_test.go:143: seed_migration admitted=6 added=135223
+    zeros3_fb13_rebase_test.go:177: cut after 1 verifiable replacement; resumed 3
+--- PASS: TestFB13LocalizedRebaseRecovery (1.17s)
+    --- PASS: TestFB13LocalizedRebaseRecovery/snapshot-keeps-base-rooted (0.26s)
+    --- PASS: TestFB13LocalizedRebaseRecovery/failed-proof-and-retry (0.51s)
+    --- PASS: TestFB13LocalizedRebaseRecovery/partial-publication (0.38s)
+=== RUN   TestFB13X9RetentionReplay
+    zeros3_fb13_rebase_test.go:184: set ZEROS3_FB13_X9 to the eight archived tree revisions
+--- SKIP: TestFB13X9RetentionReplay (0.00s)
+FAIL

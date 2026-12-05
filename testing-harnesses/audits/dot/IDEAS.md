@@ -232,3 +232,9 @@ The applying windowed path releases readers before exact proof, while several no
 
 ### MA49-IDEA-02: Only price-cache windows with a complete source/staging contract
 The guarded cached-size route does not make opening and indexing the chosen base redundant: a later read error has real visibility and fallback implications. It also does not authorize skipping exact encoding or CAS proof. Check precise lease/invalidation and path-independent early-out conditions if profiling warrants it. Preserve live-space rechecks.
+
+### MA50-IDEA-01: Preserve exactly the old-pin single-owner predicate without an unbounded census
+The localized rebase candidate ultimately asks for exactly one verified body owner per candidate component, not exact counts for all unrelated digests. A two-phase projected digest set and saturating 0/1/many cells may reduce retained state if projection is selective. Preserve complete graph, scope, per-body dedup and full checked representation closure even without any eligible pin. Test actual plan or refusal identity and mutation boundaries before proposing an engine change.
+
+### MA50-IDEA-02: Choose depth enumeration by tested budgets, not universal CPU claims
+Stable depth buckets use fewer lookups at scale but materially increase scratch over streaming. Compare heavy real namespaces with propagation costs included before considering automatic dispatch, and preserve explicit ascending SHA tie order and first failed-retirement position.

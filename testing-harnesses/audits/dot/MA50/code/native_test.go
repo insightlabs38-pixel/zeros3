@@ -2,9 +2,12 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
+	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"testing"
@@ -141,7 +144,7 @@ func TestMA50NativeMaterialize(t *testing.T) {
 				if ma50Missing(t, l.s, trace.target) == 0 {
 					t.Fatal("the second fixture must take the missing path again")
 				}
-				p, e := l.s.AuthorityRevertAll()
+				p, e := ma50NativeRetireTrace(t, l.s, group, real)
 				mustOK(t, e)
 				if p.Records == 0 || p.Retired != p.Records || p.LoweredTo == 0 {
 					t.Fatalf("unexpected revert %+v", p)
@@ -209,6 +212,172 @@ func BenchmarkMA50Storage(b *testing.B) {
 					b.Fatalf("missing native metrics %+v %v", h, e)
 				}
 			}
+		})
+	}
+}
+
+func ma50NativeRetireTrace(t *testing.T, s *Store, group, real bool) (AuthRevertReport, error) {
+	t.Helper()
+	prior, e := s.authFiles()
+	mustOK(t, e)
+	ranks := map[[32]byte]byte{}
+	for _, id := range prior {
+		r, e := s.authLoad(id)
+		mustOK(t, e)
+		if r != nil {
+			ranks[id] = r.Depth
+		}
+	}
+	expected := ma50Oracle(ranks)
+	cursor := 0
+	h := sha256.New()
+	prev := testHook
+	defer func() { testHook = prev }()
+	testHook = func(point string) {
+		if point != hookAuthAfterRetire {
+			return
+		}
+		have, e := s.authFiles()
+		mustOK(t, e)
+		keep := make(map[[32]byte]bool, len(have))
+		for _, id := range have {
+			keep[id] = true
+		}
+		var absent [][32]byte
+		for _, id := range prior {
+			if !keep[id] {
+				absent = append(absent, id)
+			}
+		}
+		if len(absent) != 1 || cursor >= len(expected) || absent[0] != expected[cursor] {
+			t.Fatalf("native retirement changed order at %d: removed %x expected whole order %x", cursor, absent, expected)
+		}
+		h.Write(absent[0][:])
+		cursor++
+		prior = have
+	}
+	r, e := s.AuthorityRevertAll()
+	if e == nil && cursor != len(expected) {
+		t.Fatalf("native retirement visits %d / %d", cursor, len(expected))
+	}
+	t.Logf("MA50RETIRETRACE grouped=%t authentic=%t count=%d order=%x", group, real, cursor, h.Sum(nil))
+	return r, e
+}
+
+// All paths here are private fixture temp directories created by the test.
+func ma50CloneStore(t *testing.T, src, dest string) {
+	t.Helper()
+	e := filepath.WalkDir(src, func(p string, entry fs.DirEntry, e error) error {
+		if e != nil {
+			return e
+		}
+		rel, e := filepath.Rel(src, p)
+		if e != nil {
+			return e
+		}
+		dst := filepath.Join(dest, rel)
+		if entry.IsDir() {
+			return os.MkdirAll(dst, 0700)
+		}
+		if !entry.Type().IsRegular() {
+			return fmt.Errorf("non-regular fixture path %s", rel)
+		}
+		in, e := os.Open(p)
+		if e != nil {
+			return e
+		}
+		defer in.Close()
+		out, e := os.OpenFile(dst, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+		if e != nil {
+			return e
+		}
+		_, e = io.Copy(out, in)
+		c := out.Close()
+		if e != nil {
+			return e
+		}
+		return c
+	})
+	mustOK(t, e)
+}
+
+func ma50RebaseLab(t *testing.T, group bool, versions [][]byte) (*authLab, map[string][]byte) {
+	t.Helper()
+	key := fmt.Sprintf("group-%t", group)
+	if use := os.Getenv("MA50_CLONE_REBASE"); use != "" {
+		d := t.TempDir()
+		ma50CloneStore(t, filepath.Join(use, key), d)
+		wire, e := os.ReadFile(filepath.Join(use, key+"-roots.json"))
+		mustOK(t, e)
+		var roots map[string][32]byte
+		mustOK(t, json.Unmarshal(wire, &roots))
+		contents := make(map[[32]byte][]byte)
+		for _, v := range versions {
+			contents[sha256.Sum256(v)] = v
+		}
+		hist := make(map[string][]byte)
+		for id, h := range roots {
+			v, ok := contents[h]
+			if !ok {
+				t.Fatal("unexpected retained fixture root")
+			}
+			hist[id] = v
+		}
+		l := &authLab{t: t, dir: d}
+		l.open()
+		t.Cleanup(l.close)
+		fb13CheckVersions(t, l, hist)
+		return l, hist
+	}
+	l, history := fb13RetentionFixture(t, versions, false)
+	if dest := os.Getenv("MA50_SAVE_REBASE"); dest != "" {
+		roots := make(map[string][32]byte)
+		for k, v := range history {
+			roots[k] = sha256.Sum256(v)
+		}
+		w, e := json.Marshal(roots)
+		mustOK(t, e)
+		mustOK(t, os.MkdirAll(dest, 0700))
+		l.close()
+		ma50CloneStore(t, l.dir, filepath.Join(dest, key))
+		mustOK(t, os.WriteFile(filepath.Join(dest, key+"-roots.json"), w, 0600))
+		l.open()
+	}
+	return l, history
+}
+
+func TestMA50RebaseReceipt(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline")
+	for _, group := range []bool{false, true} {
+		t.Run(fmt.Sprint(group), func(t *testing.T) {
+			if group {
+				b9Grouped(t, 64<<10)
+			} else {
+				authLegacyLayout(t)
+			}
+			versions := [][]byte{genRandomBytes(1180, 512<<10)}
+			for i := uint64(1); i <= 7; i++ {
+				versions = append(versions, authVersion(versions[len(versions)-1], 1180+i))
+			}
+			l, history := ma50RebaseLab(t, group, versions)
+			before := fb13DependencyBytes(t, l.s)
+			if before.Bodies == 0 {
+				t.Fatal("did not produce dependency-only native accounting")
+			}
+			for _, apply := range []bool{false, true} {
+				p, e := l.s.authorityRebase(context.Background(), "b", "series", apply, 0, 12)
+				mustOK(t, e)
+				if p.Targets == 0 || (apply && p.Rebased != p.Targets) {
+					t.Fatalf("native rebase did not select exact plan %+v", p)
+				}
+				p.Elapsed = 0
+				d, e := json.Marshal(p)
+				mustOK(t, e)
+				t.Logf("MA50REBASE grouped=%t apply=%t targets=%d before=%d freed=%d added=%d hash=%x", group, apply, p.Targets, before.Bodies, p.FreedRecordBytes, p.AddedBytes, sha256.Sum256(d))
+				t.Logf("MA50REBASEWIRE %s", d)
+			}
+			l.offline(func() {})
+			fb13CheckVersions(t, l, history)
 		})
 	}
 }

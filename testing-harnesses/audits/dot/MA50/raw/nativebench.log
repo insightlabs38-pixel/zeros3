@@ -1,0 +1,66 @@
+
+=== nativebench-combined-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA50Materialize/Authenticfalse         	       2	  32848331 ns/op	 5725296 B/op	    4001 allocs/op
+BenchmarkMA50Materialize/Authentictrue          	       2	  31958594 ns/op	 6556452 B/op	    3713 allocs/op
+BenchmarkMA50Storage/Groupedfalse               	       2	   3153486 ns/op	 1141784 B/op	    9776 allocs/op
+BenchmarkMA50Storage/Groupedtrue                	       2	    751864 ns/op	  406584 B/op	    2584 allocs/op
+PASS
+
+=== nativebench-combined-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA50Materialize/Authenticfalse         	       2	  34982142 ns/op	 5722508 B/op	    3997 allocs/op
+BenchmarkMA50Materialize/Authentictrue          	       2	  25607934 ns/op	 6556360 B/op	    3711 allocs/op
+BenchmarkMA50Storage/Groupedfalse               	       2	   3090080 ns/op	 1141784 B/op	    9776 allocs/op
+BenchmarkMA50Storage/Groupedtrue                	       2	   1300030 ns/op	  406608 B/op	    2584 allocs/op
+PASS
+
+=== nativebench-combined-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA50Materialize/Authenticfalse         	       2	  93159270 ns/op	 5728084 B/op	    4004 allocs/op
+BenchmarkMA50Materialize/Authentictrue          	       2	  29650977 ns/op	 6556352 B/op	    3711 allocs/op
+BenchmarkMA50Storage/Groupedfalse               	       2	   2799302 ns/op	 1141784 B/op	    9776 allocs/op
+BenchmarkMA50Storage/Groupedtrue                	       2	    600566 ns/op	  406584 B/op	    2584 allocs/op
+PASS
+
+=== nativebench-stock-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA50Materialize/Authenticfalse         	       2	 106757458 ns/op	 9128112 B/op	    4048 allocs/op
+BenchmarkMA50Materialize/Authentictrue          	       2	  34233387 ns/op	10240164 B/op	    3758 allocs/op
+BenchmarkMA50Storage/Groupedfalse               	       2	   3992562 ns/op	 1163976 B/op	   10212 allocs/op
+BenchmarkMA50Storage/Groupedtrue                	       2	    655283 ns/op	  428776 B/op	    3020 allocs/op
+PASS
+
+=== nativebench-stock-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA50Materialize/Authenticfalse         	       2	  32764978 ns/op	 9137736 B/op	    4057 allocs/op
+BenchmarkMA50Materialize/Authentictrue          	       2	 121021435 ns/op	10231512 B/op	    3745 allocs/op
+BenchmarkMA50Storage/Groupedfalse               	       2	   2986429 ns/op	 1163976 B/op	   10212 allocs/op
+BenchmarkMA50Storage/Groupedtrue                	       2	    700752 ns/op	  428776 B/op	    3020 allocs/op
+PASS
+
+=== nativebench-stock-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA50Materialize/Authenticfalse         	       2	  34504239 ns/op	 9137808 B/op	    4059 allocs/op
+BenchmarkMA50Materialize/Authentictrue          	       2	  39457636 ns/op	10229136 B/op	    3746 allocs/op
+BenchmarkMA50Storage/Groupedfalse               	       2	   3938380 ns/op	 1163976 B/op	   10212 allocs/op
+BenchmarkMA50Storage/Groupedtrue                	       2	    597056 ns/op	  428776 B/op	    3020 allocs/op
+PASS

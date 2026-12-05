@@ -1,0 +1,14 @@
+package main
+func ma50Census(rs []*authRecord)(map[[32]byte]int,error) {
+ var s *Store
+ counts:=make(map[[32]byte]int)
+ for _,r:=range rs{
+  refs,e:=s.authRecordChunks(r);if e!=nil{return nil,e}
+  seen:=make(map[[32]byte]bool,len(refs))
+  for _,c:=range refs{
+   k,e:=decodeHexSHA256(c.SHA256);if e!=nil{return nil,e}
+   if !seen[k]{seen[k]=true;counts[k]++}
+  }
+ }
+ return counts,nil
+}

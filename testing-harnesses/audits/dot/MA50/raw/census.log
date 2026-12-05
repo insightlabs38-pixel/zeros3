@@ -1,0 +1,60 @@
+
+=== census-rebase-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA50Census/W1         	    3036	     60127 ns/op	   92936 B/op	      19 allocs/op
+BenchmarkMA50Census/W24        	     456	    410143 ns/op	   92936 B/op	      19 allocs/op
+BenchmarkMA50Census/W256       	      38	   4417300 ns/op	  101968 B/op	      28 allocs/op
+PASS
+
+=== census-rebase-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA50Census/W1         	    2779	     65221 ns/op	   92936 B/op	      19 allocs/op
+BenchmarkMA50Census/W24        	     463	    458370 ns/op	   92936 B/op	      19 allocs/op
+BenchmarkMA50Census/W256       	      38	   4559968 ns/op	  101968 B/op	      28 allocs/op
+PASS
+
+=== census-rebase-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA50Census/W1         	    3040	     60359 ns/op	   92936 B/op	      19 allocs/op
+BenchmarkMA50Census/W24        	     465	    403383 ns/op	   92936 B/op	      19 allocs/op
+BenchmarkMA50Census/W256       	      40	   4414152 ns/op	  101968 B/op	      28 allocs/op
+PASS
+
+=== census-stock-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA50Census/W1         	    1441	    119896 ns/op	  170424 B/op	    1553 allocs/op
+BenchmarkMA50Census/W24        	      97	   3552532 ns/op	 2603448 B/op	   26641 allocs/op
+BenchmarkMA50Census/W256       	       6	  25911241 ns/op	29669816 B/op	  264209 allocs/op
+PASS
+
+=== census-stock-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA50Census/W1         	    1248	    124498 ns/op	  170424 B/op	    1553 allocs/op
+BenchmarkMA50Census/W24        	      70	   2240013 ns/op	 2603448 B/op	   26641 allocs/op
+BenchmarkMA50Census/W256       	       6	  26137210 ns/op	29669816 B/op	  264209 allocs/op
+PASS
+
+=== census-stock-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA50Census/W1         	    1462	    365920 ns/op	  170424 B/op	    1553 allocs/op
+BenchmarkMA50Census/W24        	      74	   2375275 ns/op	 2603448 B/op	   26641 allocs/op
+BenchmarkMA50Census/W256       	       9	  18501642 ns/op	29669816 B/op	  264209 allocs/op
+PASS

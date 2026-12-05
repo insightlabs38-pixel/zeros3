@@ -1,0 +1,8 @@
+package main
+func ma50Census(rs []*authRecord)(map[[32]byte]int,error) {
+ var s *Store
+ counts:=make(map[[32]byte]int)
+ var work authRebaseRefWork
+ for _,r:=range rs{if e:=s.authRebaseCountRefs(r,counts,&work);e!=nil{return nil,e}}
+ return counts,nil
+}
