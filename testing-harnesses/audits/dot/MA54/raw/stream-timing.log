@@ -1,0 +1,150 @@
+
+=== stream-merge-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Compaction/384         	     159	   1319297 ns/op	 1315322 B/op	     248 allocs/op
+BenchmarkMA54Compaction/8192        	      27	   7169891 ns/op	 3365992 B/op	     248 allocs/op
+BenchmarkMA54Compaction/32000       	       8	  30071617 ns/op	10216558 B/op	     248 allocs/op
+PASS
+
+=== stream-merge-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Compaction/384         	     157	   1328697 ns/op	 1315316 B/op	     248 allocs/op
+BenchmarkMA54Compaction/8192        	      30	   8883590 ns/op	 3365993 B/op	     248 allocs/op
+BenchmarkMA54Compaction/32000       	       5	  36415775 ns/op	10216555 B/op	     248 allocs/op
+PASS
+
+=== stream-merge-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Compaction/384         	     135	   1460078 ns/op	 1315157 B/op	     248 allocs/op
+BenchmarkMA54Compaction/8192        	      28	   7066794 ns/op	 3365992 B/op	     248 allocs/op
+BenchmarkMA54Compaction/32000       	       7	  28498608 ns/op	10216552 B/op	     248 allocs/op
+PASS
+
+=== stream-stock-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Compaction/384         	     160	   1302022 ns/op	 1266160 B/op	     247 allocs/op
+BenchmarkMA54Compaction/8192        	      19	  11147110 ns/op	 2317409 B/op	     247 allocs/op
+BenchmarkMA54Compaction/32000       	       5	  43614646 ns/op	 6120552 B/op	     247 allocs/op
+PASS
+
+=== stream-stock-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Compaction/384         	     100	   4049397 ns/op	 1266117 B/op	     247 allocs/op
+BenchmarkMA54Compaction/8192        	      16	  12486838 ns/op	 2317396 B/op	     247 allocs/op
+BenchmarkMA54Compaction/32000       	       4	  47801069 ns/op	 6120552 B/op	     247 allocs/op
+PASS
+
+=== stream-stock-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Compaction/384         	     144	   1486828 ns/op	 1266182 B/op	     247 allocs/op
+BenchmarkMA54Compaction/8192        	      18	  12474382 ns/op	 2317412 B/op	     247 allocs/op
+BenchmarkMA54Compaction/32000       	       5	  43950264 ns/op	 6120555 B/op	     247 allocs/op
+PASS
+
+=== stream-stream-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Compaction/384         	     189	   1176973 ns/op	 1266157 B/op	     247 allocs/op
+BenchmarkMA54Compaction/8192        	      31	   7545657 ns/op	 2317414 B/op	     247 allocs/op
+BenchmarkMA54Compaction/32000       	       8	  25412271 ns/op	 6120552 B/op	     247 allocs/op
+PASS
+
+=== stream-stream-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Compaction/384         	     100	   2840573 ns/op	 1266184 B/op	     247 allocs/op
+BenchmarkMA54Compaction/8192        	      25	  24098361 ns/op	 2317403 B/op	     247 allocs/op
+BenchmarkMA54Compaction/32000       	       7	  28676783 ns/op	 6120561 B/op	     247 allocs/op
+PASS
+
+=== stream-stream-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Compaction/384         	     172	   1290320 ns/op	 1266172 B/op	     247 allocs/op
+BenchmarkMA54Compaction/8192        	      27	   7367018 ns/op	 2317415 B/op	     247 allocs/op
+BenchmarkMA54Compaction/32000       	       8	  25506599 ns/op	 6120552 B/op	     247 allocs/op
+PASS
+
+=== stream-visit-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Compaction/384         	     169	   1241158 ns/op	  740461 B/op	     215 allocs/op
+BenchmarkMA54Compaction/8192        	      19	  10719228 ns/op	 1791848 B/op	     215 allocs/op
+BenchmarkMA54Compaction/32000       	       5	 116391378 ns/op	 5594987 B/op	     215 allocs/op
+PASS
+
+=== stream-visit-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Compaction/384         	     159	   1327891 ns/op	  740597 B/op	     215 allocs/op
+BenchmarkMA54Compaction/8192        	      18	  10745349 ns/op	 1791848 B/op	     215 allocs/op
+BenchmarkMA54Compaction/32000       	       5	  42487196 ns/op	 5594987 B/op	     215 allocs/op
+PASS
+
+=== stream-visit-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Compaction/384         	     178	   1220689 ns/op	  740418 B/op	     215 allocs/op
+BenchmarkMA54Compaction/8192        	      18	  10763677 ns/op	 1791848 B/op	     215 allocs/op
+BenchmarkMA54Compaction/32000       	       4	 114853342 ns/op	 5594984 B/op	     215 allocs/op
+PASS
+
+=== stream-visitstream-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Compaction/384         	     192	   1139375 ns/op	  740594 B/op	     215 allocs/op
+BenchmarkMA54Compaction/8192        	      34	  12497735 ns/op	 1791840 B/op	     215 allocs/op
+BenchmarkMA54Compaction/32000       	       8	  25302754 ns/op	 5594988 B/op	     215 allocs/op
+PASS
+
+=== stream-visitstream-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Compaction/384         	     177	   1153572 ns/op	  740512 B/op	     215 allocs/op
+BenchmarkMA54Compaction/8192        	      32	   8995326 ns/op	 1791848 B/op	     215 allocs/op
+BenchmarkMA54Compaction/32000       	       1	 331725698 ns/op	 5594984 B/op	     215 allocs/op
+PASS
+
+=== stream-visitstream-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Compaction/384         	     187	   1151116 ns/op	  740600 B/op	     215 allocs/op
+BenchmarkMA54Compaction/8192        	      33	  16214793 ns/op	 1791848 B/op	     215 allocs/op
+BenchmarkMA54Compaction/32000       	       8	  23305955 ns/op	 5594990 B/op	     215 allocs/op
+PASS

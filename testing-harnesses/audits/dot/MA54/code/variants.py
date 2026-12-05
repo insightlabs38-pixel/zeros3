@@ -317,4 +317,25 @@ if 'streamlarge' in m:
 	if count >= 128<<10 {order=ends[:]}
 	merged,err:=writeAuthSimilarityStageRunFrom(stage,report.Generation,entries,order)
 	if err != nil''')
+if 'streamlarge' in m:
+    # Dispatch once outside the encode loop. The ordinary in-place sort
+    # path retains the original per-entry operations.
+    a=s.index('	var merger authSimilarityTailStream')
+    b=s.index('	var trailer [4]byte',a)
+    old=s[a:b]
+    current=old.replace('	var merger authSimilarityTailStream\n	if ends!=nil {merger=authSimilarityNewTailStream(entries,ends)}', '	merger:=authSimilarityNewTailStream(entries,ends)').replace('		e:=entries[i]\n		if ends!=nil{e=merger.next()}', '		e:=merger.next()')
+    assert old!=current
+    ordinary='''	for i,e:=range entries {
+		if e.id==0||i!=0&&entries[i-1]==e{
+			return fmt.Errorf("%w: duplicate or zero catalog ID",errAuthSimilarityRun)
+		}
+		binary.LittleEndian.PutUint64(raw[:8],e.feature&layout.mask)
+		binary.LittleEndian.PutUint32(raw[layout.entry-4:],e.id)
+		if _,err:=body.Write(raw[:layout.entry]);err!=nil{return err}
+	}
+'''
+    s=s[:a]+'''	if ends==nil {
+'''+ordinary+'''	}else{
+'''+current+'''	}
+'''+s[b:]
 Path(sys.argv[2]).write_text(s)

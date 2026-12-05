@@ -1,0 +1,96 @@
+
+=== recheck-selected-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Catalog/thin/full         	      26	   7058476 ns/op	  445800 B/op	     674 allocs/op
+BenchmarkMA54Catalog/thin/refresh      	      34	   5906722 ns/op	 1695652 B/op	     644 allocs/op
+BenchmarkMA54Catalog/dense/full        	       7	  27588431 ns/op	10314861 B/op	   24657 allocs/op
+BenchmarkMA54Catalog/dense/refresh     	       7	  26529334 ns/op	11532368 B/op	   24576 allocs/op
+BenchmarkMA54Catalog/burst/full        	      14	  27415527 ns/op	  814300 B/op	    2741 allocs/op
+BenchmarkMA54Catalog/burst/refresh     	      16	  11799882 ns/op	 2010216 B/op	    2635 allocs/op
+BenchmarkMA54Compaction/384            	     128	   2026042 ns/op	 1266107 B/op	     247 allocs/op
+BenchmarkMA54Compaction/8192           	      16	  14094444 ns/op	 2317402 B/op	     247 allocs/op
+BenchmarkMA54Compaction/32000          	       7	  26749967 ns/op	 6120554 B/op	     247 allocs/op
+PASS
+
+=== recheck-selected-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Catalog/thin/full         	      31	   7016848 ns/op	  434427 B/op	     669 allocs/op
+BenchmarkMA54Catalog/thin/refresh      	      40	   5202638 ns/op	 1689524 B/op	     643 allocs/op
+BenchmarkMA54Catalog/dense/full        	       7	  28744387 ns/op	10314821 B/op	   24656 allocs/op
+BenchmarkMA54Catalog/dense/refresh     	       7	  63173416 ns/op	11532933 B/op	   24578 allocs/op
+BenchmarkMA54Catalog/burst/full        	      12	  15087302 ns/op	  848122 B/op	    2769 allocs/op
+BenchmarkMA54Catalog/burst/refresh     	      14	  13056543 ns/op	 2031302 B/op	    2649 allocs/op
+BenchmarkMA54Compaction/384            	     127	   1672230 ns/op	 1266133 B/op	     247 allocs/op
+BenchmarkMA54Compaction/8192           	      15	  12146855 ns/op	 2317407 B/op	     247 allocs/op
+BenchmarkMA54Compaction/32000          	       7	  29258945 ns/op	 6120554 B/op	     247 allocs/op
+PASS
+
+=== recheck-selected-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Catalog/thin/full         	      30	   7667005 ns/op	  436400 B/op	     670 allocs/op
+BenchmarkMA54Catalog/thin/refresh      	      32	  25089160 ns/op	 1763672 B/op	     645 allocs/op
+BenchmarkMA54Catalog/dense/full        	       4	  47552182 ns/op	10425760 B/op	   24728 allocs/op
+BenchmarkMA54Catalog/dense/refresh     	       7	  28009813 ns/op	11532874 B/op	   24578 allocs/op
+BenchmarkMA54Catalog/burst/full        	      13	  14820381 ns/op	  829955 B/op	    2755 allocs/op
+BenchmarkMA54Catalog/burst/refresh     	      16	  12096285 ns/op	 2010183 B/op	    2635 allocs/op
+BenchmarkMA54Compaction/384            	     100	   4699861 ns/op	 1266144 B/op	     247 allocs/op
+BenchmarkMA54Compaction/8192           	      15	  12852620 ns/op	 2317330 B/op	     247 allocs/op
+BenchmarkMA54Compaction/32000          	       7	  26830546 ns/op	 6120554 B/op	     247 allocs/op
+PASS
+
+=== recheck-stock-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Catalog/thin/full         	      33	   6464489 ns/op	  430669 B/op	     667 allocs/op
+BenchmarkMA54Catalog/thin/refresh      	      36	   5841097 ns/op	 1839121 B/op	     646 allocs/op
+BenchmarkMA54Catalog/dense/full        	       3	  79097333 ns/op	20202352 B/op	   85117 allocs/op
+BenchmarkMA54Catalog/dense/refresh     	       2	 137754754 ns/op	29435792 B/op	  145191 allocs/op
+BenchmarkMA54Catalog/burst/full        	       6	  32898200 ns/op	 1084272 B/op	    2945 allocs/op
+BenchmarkMA54Catalog/burst/refresh     	      15	  13254591 ns/op	 2028395 B/op	    2772 allocs/op
+BenchmarkMA54Compaction/384            	     127	   1695668 ns/op	 1266106 B/op	     247 allocs/op
+BenchmarkMA54Compaction/8192           	      15	  13416817 ns/op	 2317407 B/op	     247 allocs/op
+BenchmarkMA54Compaction/32000          	       4	  49744497 ns/op	 6120552 B/op	     247 allocs/op
+PASS
+
+=== recheck-stock-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Catalog/thin/full         	      32	   6515219 ns/op	  432576 B/op	     668 allocs/op
+BenchmarkMA54Catalog/thin/refresh      	      42	   5089974 ns/op	 1812909 B/op	     645 allocs/op
+BenchmarkMA54Catalog/dense/full        	       3	  69878918 ns/op	20204389 B/op	   85127 allocs/op
+BenchmarkMA54Catalog/dense/refresh     	       2	 195919906 ns/op	29437120 B/op	  145219 allocs/op
+BenchmarkMA54Catalog/burst/full        	      13	  14020024 ns/op	  829808 B/op	    2752 allocs/op
+BenchmarkMA54Catalog/burst/refresh     	      16	  11638324 ns/op	 2018544 B/op	    2765 allocs/op
+BenchmarkMA54Compaction/384            	     129	   1633730 ns/op	 1266116 B/op	     247 allocs/op
+BenchmarkMA54Compaction/8192           	      16	  15024981 ns/op	 2317417 B/op	     247 allocs/op
+BenchmarkMA54Compaction/32000          	       4	  49990241 ns/op	 6120552 B/op	     247 allocs/op
+PASS
+
+=== recheck-stock-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Catalog/thin/full         	      28	   7169261 ns/op	  440784 B/op	     672 allocs/op
+BenchmarkMA54Catalog/thin/refresh      	      45	   4661082 ns/op	 1802359 B/op	     644 allocs/op
+BenchmarkMA54Catalog/dense/full        	       3	  68275957 ns/op	20198984 B/op	   85082 allocs/op
+BenchmarkMA54Catalog/dense/refresh     	       1	 249851173 ns/op	29422072 B/op	  145197 allocs/op
+BenchmarkMA54Catalog/burst/full        	      15	  13204828 ns/op	  800744 B/op	    2731 allocs/op
+BenchmarkMA54Catalog/burst/refresh     	      16	  12240124 ns/op	 2018502 B/op	    2765 allocs/op
+BenchmarkMA54Compaction/384            	     100	   1909412 ns/op	 1266108 B/op	     247 allocs/op
+BenchmarkMA54Compaction/8192           	      16	  12101500 ns/op	 2317397 B/op	     247 allocs/op
+BenchmarkMA54Compaction/32000          	       3	  67446439 ns/op	 6120557 B/op	     247 allocs/op
+PASS

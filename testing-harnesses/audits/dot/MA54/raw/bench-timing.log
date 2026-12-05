@@ -1,0 +1,264 @@
+
+=== bench-all-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Catalog/thin/full         	      26	   6148033 ns/op	  445569 B/op	     674 allocs/op
+BenchmarkMA54Catalog/thin/refresh      	      34	   4751140 ns/op	 1676332 B/op	     493 allocs/op
+BenchmarkMA54Catalog/dense/full        	       6	  27491376 ns/op	10339529 B/op	   24673 allocs/op
+BenchmarkMA54Catalog/dense/refresh     	       6	  24702094 ns/op	11526384 B/op	   24423 allocs/op
+BenchmarkMA54Catalog/burst/full        	      10	  14865198 ns/op	  893853 B/op	    2800 allocs/op
+BenchmarkMA54Catalog/burst/refresh     	      12	  16024582 ns/op	 2058374 B/op	    2667 allocs/op
+BenchmarkMA54Compaction/384            	     108	   1484334 ns/op	  740491 B/op	     215 allocs/op
+BenchmarkMA54Compaction/8192           	      13	  11341750 ns/op	 1791848 B/op	     215 allocs/op
+BenchmarkMA54Compaction/32000          	       2	  93636100 ns/op	 5594984 B/op	     215 allocs/op
+BenchmarkMA54Journal                   	      18	   7894517 ns/op	12034030 B/op	   98361 allocs/op
+PASS
+
+=== bench-all-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Catalog/thin/full         	      26	   6174943 ns/op	  445803 B/op	     674 allocs/op
+BenchmarkMA54Catalog/thin/refresh      	      36	   4213210 ns/op	 1673903 B/op	     492 allocs/op
+BenchmarkMA54Catalog/dense/full        	       5	  29400783 ns/op	10373708 B/op	   24694 allocs/op
+BenchmarkMA54Catalog/dense/refresh     	       6	  24561995 ns/op	11526441 B/op	   24423 allocs/op
+BenchmarkMA54Catalog/burst/full        	      12	  15822427 ns/op	  846640 B/op	    2766 allocs/op
+BenchmarkMA54Catalog/burst/refresh     	       4	  36882340 ns/op	 2451770 B/op	    2921 allocs/op
+BenchmarkMA54Compaction/384            	     100	   1476384 ns/op	  740371 B/op	     215 allocs/op
+BenchmarkMA54Compaction/8192           	      14	  11035465 ns/op	 1791803 B/op	     215 allocs/op
+BenchmarkMA54Compaction/32000          	       4	  42595754 ns/op	 5594984 B/op	     215 allocs/op
+BenchmarkMA54Journal                   	      21	   7157275 ns/op	12034033 B/op	   98361 allocs/op
+PASS
+
+=== bench-all-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Catalog/thin/full         	      27	   5957913 ns/op	  443155 B/op	     673 allocs/op
+BenchmarkMA54Catalog/thin/refresh      	      37	   4472871 ns/op	 1701270 B/op	     492 allocs/op
+BenchmarkMA54Catalog/dense/full        	       6	  27706883 ns/op	10340768 B/op	   24687 allocs/op
+BenchmarkMA54Catalog/dense/refresh     	       7	  25730210 ns/op	11512740 B/op	   24421 allocs/op
+BenchmarkMA54Catalog/burst/full        	      12	  13491241 ns/op	  846804 B/op	    2769 allocs/op
+BenchmarkMA54Catalog/burst/refresh     	      13	  11071380 ns/op	 2043249 B/op	    2658 allocs/op
+BenchmarkMA54Compaction/384            	     128	   1288110 ns/op	  740519 B/op	     215 allocs/op
+BenchmarkMA54Compaction/8192           	      13	  15004699 ns/op	 1791840 B/op	     215 allocs/op
+BenchmarkMA54Compaction/32000          	       3	  49763954 ns/op	 5594984 B/op	     215 allocs/op
+BenchmarkMA54Journal                   	      22	   7200372 ns/op	12034031 B/op	   98361 allocs/op
+PASS
+
+=== bench-bin-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Journal 	      24	   6982446 ns/op	12033998 B/op	   98361 allocs/op
+PASS
+
+=== bench-bin-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Journal 	      21	   6726220 ns/op	12034001 B/op	   98361 allocs/op
+PASS
+
+=== bench-bin-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Journal 	      24	   6780321 ns/op	12033996 B/op	   98361 allocs/op
+PASS
+
+=== bench-memo-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Catalog/thin/full         	      22	   9794044 ns/op	  458645 B/op	     681 allocs/op
+BenchmarkMA54Catalog/thin/refresh      	      30	   5077081 ns/op	 1681613 B/op	     495 allocs/op
+BenchmarkMA54Catalog/dense/full        	       2	  78050057 ns/op	20271712 B/op	   85224 allocs/op
+BenchmarkMA54Catalog/dense/refresh     	       3	  68844194 ns/op	22113861 B/op	   91277 allocs/op
+BenchmarkMA54Catalog/burst/full        	      12	  13694954 ns/op	  846651 B/op	    2766 allocs/op
+BenchmarkMA54Catalog/burst/refresh     	      14	  11218421 ns/op	 2038593 B/op	    2779 allocs/op
+PASS
+
+=== bench-memo-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Catalog/thin/full         	      24	   6728684 ns/op	  451431 B/op	     677 allocs/op
+BenchmarkMA54Catalog/thin/refresh      	      34	   4233077 ns/op	 1768796 B/op	     494 allocs/op
+BenchmarkMA54Catalog/dense/full        	       3	  67101511 ns/op	20100717 B/op	   85149 allocs/op
+BenchmarkMA54Catalog/dense/refresh     	       3	  66098692 ns/op	22112805 B/op	   91257 allocs/op
+BenchmarkMA54Catalog/burst/full        	      13	  12603693 ns/op	  828542 B/op	    2753 allocs/op
+BenchmarkMA54Catalog/burst/refresh     	      15	  10687814 ns/op	 2027291 B/op	    2771 allocs/op
+PASS
+
+=== bench-memo-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Catalog/thin/full         	      24	  13031082 ns/op	  451663 B/op	     677 allocs/op
+BenchmarkMA54Catalog/thin/refresh      	      31	   5025371 ns/op	 1680148 B/op	     495 allocs/op
+BenchmarkMA54Catalog/dense/full        	       2	  77071836 ns/op	20273376 B/op	   85258 allocs/op
+BenchmarkMA54Catalog/dense/refresh     	       3	  66486631 ns/op	22118128 B/op	   91301 allocs/op
+BenchmarkMA54Catalog/burst/full        	      12	  13271365 ns/op	  846646 B/op	    2766 allocs/op
+BenchmarkMA54Catalog/burst/refresh     	      13	  10944070 ns/op	 2051535 B/op	    2787 allocs/op
+PASS
+
+=== bench-merge-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Compaction/384         	     129	   1324812 ns/op	 1315320 B/op	     248 allocs/op
+BenchmarkMA54Compaction/8192        	      22	   7649666 ns/op	 3365988 B/op	     248 allocs/op
+BenchmarkMA54Compaction/32000       	       6	  26048892 ns/op	10216552 B/op	     248 allocs/op
+PASS
+
+=== bench-merge-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Compaction/384         	     120	   1403108 ns/op	 1315334 B/op	     248 allocs/op
+BenchmarkMA54Compaction/8192        	      24	  12892131 ns/op	 3365994 B/op	     248 allocs/op
+BenchmarkMA54Compaction/32000       	       5	  32917905 ns/op	10216555 B/op	     248 allocs/op
+PASS
+
+=== bench-merge-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Compaction/384         	     133	   1261981 ns/op	 1315247 B/op	     248 allocs/op
+BenchmarkMA54Compaction/8192        	      20	   7310067 ns/op	 3365987 B/op	     248 allocs/op
+BenchmarkMA54Compaction/32000       	       6	  25235870 ns/op	10216552 B/op	     248 allocs/op
+PASS
+
+=== bench-roots-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Catalog/thin/full         	      24	   6819252 ns/op	  451615 B/op	     677 allocs/op
+BenchmarkMA54Catalog/thin/refresh      	      30	   5552113 ns/op	 1805851 B/op	     647 allocs/op
+BenchmarkMA54Catalog/dense/full        	       6	  26788946 ns/op	10339134 B/op	   24671 allocs/op
+BenchmarkMA54Catalog/dense/refresh     	       6	  27269231 ns/op	11546121 B/op	   24582 allocs/op
+BenchmarkMA54Catalog/burst/full        	      10	  14077258 ns/op	  893961 B/op	    2803 allocs/op
+BenchmarkMA54Catalog/burst/refresh     	      12	  12102472 ns/op	 2066716 B/op	    2798 allocs/op
+PASS
+
+=== bench-roots-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Catalog/thin/full         	      22	   6537644 ns/op	  458558 B/op	     680 allocs/op
+BenchmarkMA54Catalog/thin/refresh      	      26	   5404886 ns/op	 1828972 B/op	     647 allocs/op
+BenchmarkMA54Catalog/dense/full        	       6	  25441609 ns/op	10336022 B/op	   24668 allocs/op
+BenchmarkMA54Catalog/dense/refresh     	       6	  24365946 ns/op	11546052 B/op	   24581 allocs/op
+BenchmarkMA54Catalog/burst/full        	      12	  12784355 ns/op	  846611 B/op	    2766 allocs/op
+BenchmarkMA54Catalog/burst/refresh     	      15	  10291025 ns/op	 2027340 B/op	    2772 allocs/op
+PASS
+
+=== bench-roots-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Catalog/thin/full         	      28	   5766658 ns/op	  440699 B/op	     672 allocs/op
+BenchmarkMA54Catalog/thin/refresh      	      27	   5626796 ns/op	 1705973 B/op	     646 allocs/op
+BenchmarkMA54Catalog/dense/full        	       5	  28548239 ns/op	10374256 B/op	   24700 allocs/op
+BenchmarkMA54Catalog/dense/refresh     	       6	  24537023 ns/op	11546045 B/op	   24581 allocs/op
+BenchmarkMA54Catalog/burst/full        	      12	  13243295 ns/op	  846776 B/op	    2769 allocs/op
+BenchmarkMA54Catalog/burst/refresh     	      13	  10774569 ns/op	 2051510 B/op	    2787 allocs/op
+PASS
+
+=== bench-stock-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Catalog/thin/full         	      26	   6216113 ns/op	  445753 B/op	     674 allocs/op
+BenchmarkMA54Catalog/thin/refresh      	      32	   5137763 ns/op	 1829215 B/op	     646 allocs/op
+BenchmarkMA54Catalog/dense/full        	       2	  78123032 ns/op	20268540 B/op	   85209 allocs/op
+BenchmarkMA54Catalog/dense/refresh     	       2	 112493630 ns/op	29225996 B/op	  145187 allocs/op
+BenchmarkMA54Catalog/burst/full        	      10	  15122577 ns/op	  893839 B/op	    2800 allocs/op
+BenchmarkMA54Catalog/burst/refresh     	      13	  12131413 ns/op	 2051552 B/op	    2788 allocs/op
+BenchmarkMA54Compaction/384            	     100	   1804114 ns/op	 1265969 B/op	     247 allocs/op
+BenchmarkMA54Compaction/8192           	      10	  39820508 ns/op	 2317416 B/op	     247 allocs/op
+BenchmarkMA54Compaction/32000          	       3	  52163474 ns/op	 6120552 B/op	     247 allocs/op
+BenchmarkMA54Journal                   	      15	  10395663 ns/op	14131158 B/op	  131129 allocs/op
+PASS
+
+=== bench-stock-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Catalog/thin/full         	      24	   6840970 ns/op	  451648 B/op	     677 allocs/op
+BenchmarkMA54Catalog/thin/refresh      	      32	   5252680 ns/op	 1796418 B/op	     646 allocs/op
+BenchmarkMA54Catalog/dense/full        	       3	  85406678 ns/op	20097437 B/op	   85115 allocs/op
+BenchmarkMA54Catalog/dense/refresh     	       1	 157523171 ns/op	29212600 B/op	  145198 allocs/op
+BenchmarkMA54Catalog/burst/full        	      10	  14815568 ns/op	  893788 B/op	    2800 allocs/op
+BenchmarkMA54Catalog/burst/refresh     	      14	  10813369 ns/op	 2038983 B/op	    2787 allocs/op
+BenchmarkMA54Compaction/384            	     100	   3179603 ns/op	 1266145 B/op	     247 allocs/op
+BenchmarkMA54Compaction/8192           	      12	  12248324 ns/op	 2317417 B/op	     247 allocs/op
+BenchmarkMA54Compaction/32000          	       4	  44007934 ns/op	 6120552 B/op	     247 allocs/op
+BenchmarkMA54Journal                   	      18	   9165311 ns/op	14131152 B/op	  131129 allocs/op
+PASS
+
+=== bench-stock-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Catalog/thin/full         	      27	   5882503 ns/op	  443154 B/op	     673 allocs/op
+BenchmarkMA54Catalog/thin/refresh      	      32	   4998154 ns/op	 1796436 B/op	     646 allocs/op
+BenchmarkMA54Catalog/dense/full        	       2	  70048904 ns/op	20272116 B/op	   85257 allocs/op
+BenchmarkMA54Catalog/dense/refresh     	       2	 110767740 ns/op	29224120 B/op	  145180 allocs/op
+BenchmarkMA54Catalog/burst/full        	      12	  13490135 ns/op	  846615 B/op	    2766 allocs/op
+BenchmarkMA54Catalog/burst/refresh     	      13	  11596263 ns/op	 2051565 B/op	    2788 allocs/op
+BenchmarkMA54Compaction/384            	     100	   1554806 ns/op	 1266016 B/op	     247 allocs/op
+BenchmarkMA54Compaction/8192           	      10	  28045179 ns/op	 2317406 B/op	     247 allocs/op
+BenchmarkMA54Compaction/32000          	       3	  48268546 ns/op	 6120557 B/op	     247 allocs/op
+BenchmarkMA54Journal                   	      16	   9786619 ns/op	14131154 B/op	  131129 allocs/op
+PASS
+
+=== bench-visit-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Compaction/384         	     100	   1422260 ns/op	  740626 B/op	     215 allocs/op
+BenchmarkMA54Compaction/8192        	      14	  10818009 ns/op	 1791851 B/op	     215 allocs/op
+BenchmarkMA54Compaction/32000       	       4	  41678383 ns/op	 5594984 B/op	     215 allocs/op
+PASS
+
+=== bench-visit-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Compaction/384         	     100	   1454969 ns/op	  740636 B/op	     215 allocs/op
+BenchmarkMA54Compaction/8192        	      14	  11004291 ns/op	 1791829 B/op	     215 allocs/op
+BenchmarkMA54Compaction/32000       	       3	  55488764 ns/op	 5594984 B/op	     215 allocs/op
+PASS
+
+=== bench-visit-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA54Compaction/384         	     123	   1337503 ns/op	  740502 B/op	     215 allocs/op
+BenchmarkMA54Compaction/8192        	      14	  10869165 ns/op	 1791848 B/op	     215 allocs/op
+BenchmarkMA54Compaction/32000       	       4	  42622292 ns/op	 5594984 B/op	     215 allocs/op
+PASS

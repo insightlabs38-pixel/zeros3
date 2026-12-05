@@ -271,3 +271,9 @@ Locators keep exact first claims; changing the stored body-sha representation ne
 
 ### MA53-IDEA-03: Keep logical read accounting independent of the output sink
 A pin has an exact piece access schedule and a private cold budget. Deltas and representation readers can repeat windows or fall back to materialization, so generic split reads can change the metric. Check a direct counted read path against repeated-piece eviction and actual seek behavior as separate experiments.
+
+### MA54-IDEA-01: Stream compaction through the already required output verification
+Large staged compaction no longer allocates a second posting array, but still retains all input postings. Consider a bounded fan-in set of private run cursors with complete input CRC/digest checks and output-header backfill in scratch. Never publish before every input and the ordinary full final output verification succeed. Scope LR36 against verified output bytes, lookup, peak memory and exact descriptor costs.
+
+### MA54-IDEA-02: Extend root pruning only after measuring distinct history pressure
+Early root interning could avoid growing the input arena before an adjacent duplicate pass. Benchmark duplicate-heavy stable snapshots and unique-heavy histories separately. Keep every distinct UUID and expected manifest digest in stable order; reuse no proof across source fences.

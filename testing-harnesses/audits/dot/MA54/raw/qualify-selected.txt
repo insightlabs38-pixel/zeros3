@@ -1,0 +1,114 @@
+=== RUN   TestMA54StreamGateBoundary
+=== RUN   TestMA54StreamGateBoundary/0
+    ma54_gate_test.go:22: MA54GATE window=0 count=0 output=fa78e89cdafd1a1f7d9ad9e20d2b4d0daa5a064fcc40a9ca1eff4fe163deff7a
+=== RUN   TestMA54StreamGateBoundary/16383
+    ma54_gate_test.go:22: MA54GATE window=16383 count=131064 output=ff33c7fb51cc7393ef2d40362bcb6828dbfe5c741520d02f6ccf1d16e901d169
+=== RUN   TestMA54StreamGateBoundary/16384
+    ma54_gate_test.go:22: MA54GATE window=16384 count=131072 output=fc88238b36083b6775f9943b0e4479c307da4ee9c6e21d65b2a79c836027347f
+=== RUN   TestMA54StreamGateBoundary/16385
+    ma54_gate_test.go:22: MA54GATE window=16385 count=131080 output=3a5b014426fd79068fa5b534bdfba6629196f9e828452d441a04b3956a55430c
+--- PASS: TestMA54StreamGateBoundary (0.40s)
+    --- PASS: TestMA54StreamGateBoundary/0 (0.01s)
+    --- PASS: TestMA54StreamGateBoundary/16383 (0.20s)
+    --- PASS: TestMA54StreamGateBoundary/16384 (0.07s)
+    --- PASS: TestMA54StreamGateBoundary/16385 (0.12s)
+=== RUN   TestMA54Catalog
+=== RUN   TestMA54Catalog/thin
+    ma54_native_test.go:166: MA54CAT mode=thin/full objects=18 live=18 tombs=0 runs=1 catalog=a74353910b7c27c664e5b59d0e5a3f015bb09906128cf8757ea29dc5aac965d8 report=ca7ed54e85811ae04c50ead662204202cbbad012f0acfb23d53aedc0e8292755
+    ma54_native_test.go:167: MA54ROWS shape=thin acceptedSourceRefs=19
+    ma54_native_test.go:183: MA54CAT mode=thin/refresh objects=19 live=18 tombs=1 runs=2 catalog=b41b077a46b63fa12f1849a193466cb749855d1f6d4364e0e14b787833723d43 report=ec95ff2dc34fb897453b585e1e3ceeeb0ddaf6553a6734e2bf88d5b1791e5128
+=== RUN   TestMA54Catalog/dense
+    ma54_native_test.go:166: MA54CAT mode=dense/full objects=18 live=18 tombs=0 runs=1 catalog=a74353910b7c27c664e5b59d0e5a3f015bb09906128cf8757ea29dc5aac965d8 report=0f9ca6bb5acf7f4de90bbf62209b8e5cfa79841749473c7344370976d28c63e0
+    ma54_native_test.go:167: MA54ROWS shape=dense acceptedSourceRefs=19
+    ma54_native_test.go:183: MA54CAT mode=dense/refresh objects=19 live=18 tombs=1 runs=2 catalog=b41b077a46b63fa12f1849a193466cb749855d1f6d4364e0e14b787833723d43 report=9441adf557078c844bd0c8b16e5dc2492d374a08e14043801f9132e931183fc1
+=== RUN   TestMA54Catalog/burst
+    ma54_native_test.go:166: MA54CAT mode=burst/full objects=83 live=83 tombs=0 runs=1 catalog=9ccb99a1339a2e7c429168e0db768d1727a6e5487adc3de48735311d245173a2 report=74759cb69ba89b108a4be211e0aa4283e499375bba6079ba0c58b49d2ea45c61
+    ma54_native_test.go:167: MA54ROWS shape=burst acceptedSourceRefs=84
+    ma54_native_test.go:183: MA54CAT mode=burst/refresh objects=83 live=83 tombs=0 runs=2 catalog=9ccb99a1339a2e7c429168e0db768d1727a6e5487adc3de48735311d245173a2 report=12c403ece0f5d4686f6635b08cca9bfab1f499106349dfb970d15d1c453296a9
+--- PASS: TestMA54Catalog (0.20s)
+    --- PASS: TestMA54Catalog/thin (0.06s)
+    --- PASS: TestMA54Catalog/dense (0.10s)
+    --- PASS: TestMA54Catalog/burst (0.03s)
+=== RUN   TestMA54Compaction
+=== RUN   TestMA54Compaction/16
+    ma54_native_test.go:243: MA54TAIL row=16 count=128 digest=1deb7582c9034e5b6e9508eb048a3a58ba38ad1b8b69d493af5e331ce7d120f3
+=== RUN   TestMA54Compaction/384
+    ma54_native_test.go:243: MA54TAIL row=384 count=3072 digest=46fdebbf1bf1783313b0b71e9ff1f57b79930e9f2c5efdc38109579ce5f17485
+=== RUN   TestMA54Compaction/8192
+    ma54_native_test.go:243: MA54TAIL row=8192 count=65536 digest=330d0c6e4618c484189623e9237ac92d490bd132ffdfce2f1cc61780c8246c3a
+=== RUN   TestMA54Compaction/32000
+    ma54_native_test.go:243: MA54TAIL row=32000 count=256000 digest=240b7f9a35ed184ebc96967257a27280814d8cb109518b9b2d6aa059e6a98679
+--- PASS: TestMA54Compaction (0.26s)
+    --- PASS: TestMA54Compaction/16 (0.01s)
+    --- PASS: TestMA54Compaction/384 (0.01s)
+    --- PASS: TestMA54Compaction/8192 (0.05s)
+    --- PASS: TestMA54Compaction/32000 (0.19s)
+=== RUN   TestMA54CompactionDescriptor
+    ma54_native_test.go:280: MA54REFUSE mismatched descriptors and duplicate full merge refused
+--- PASS: TestMA54CompactionDescriptor (0.01s)
+=== RUN   TestMA54JournalSuffix
+    ma54_native_test.go:310: MA54JOURNAL bytes=960 roots=2 pruned=true receipt=fc4db970f9fa1e0df84d3a699022ea3ef94ed2438aca832f4bbc16fe5a9c3850
+--- PASS: TestMA54JournalSuffix (0.02s)
+=== RUN   TestMA54RootPairs
+    ma54_native_test.go:431: MA54PAIRS distinct expected digest remains in stable order
+--- PASS: TestMA54RootPairs (0.00s)
+=== RUN   TestC15SimilarityRunGeometry
+=== RUN   TestC15SimilarityRunGeometry/0
+=== RUN   TestC15SimilarityRunGeometry/8
+=== RUN   TestC15SimilarityRunGeometry/12
+=== RUN   TestC15SimilarityRunGeometry/16
+--- PASS: TestC15SimilarityRunGeometry (0.07s)
+    --- PASS: TestC15SimilarityRunGeometry/0 (0.00s)
+    --- PASS: TestC15SimilarityRunGeometry/8 (0.00s)
+    --- PASS: TestC15SimilarityRunGeometry/12 (0.01s)
+    --- PASS: TestC15SimilarityRunGeometry/16 (0.06s)
+=== RUN   TestAuthoritySimilarityRunLookup
+--- PASS: TestAuthoritySimilarityRunLookup (0.00s)
+=== RUN   TestAuthoritySimilarityRunCorruption
+=== RUN   TestAuthoritySimilarityRunCorruption/magic
+=== RUN   TestAuthoritySimilarityRunCorruption/zero_generation
+=== RUN   TestAuthoritySimilarityRunCorruption/truncated
+=== RUN   TestAuthoritySimilarityRunCorruption/first_directory
+=== RUN   TestAuthoritySimilarityRunCorruption/duplicate_posting
+=== RUN   TestAuthoritySimilarityRunCorruption/zero_ID
+=== RUN   TestAuthoritySimilarityRunCorruption/checksum
+--- PASS: TestAuthoritySimilarityRunCorruption (0.00s)
+    --- PASS: TestAuthoritySimilarityRunCorruption/magic (0.00s)
+    --- PASS: TestAuthoritySimilarityRunCorruption/zero_generation (0.00s)
+    --- PASS: TestAuthoritySimilarityRunCorruption/truncated (0.00s)
+    --- PASS: TestAuthoritySimilarityRunCorruption/first_directory (0.00s)
+    --- PASS: TestAuthoritySimilarityRunCorruption/duplicate_posting (0.00s)
+    --- PASS: TestAuthoritySimilarityRunCorruption/zero_ID (0.00s)
+    --- PASS: TestAuthoritySimilarityRunCorruption/checksum (0.00s)
+=== RUN   TestAuthoritySimilarityStage
+=== RUN   TestAuthoritySimilarityStage/interrupted-publish
+--- PASS: TestAuthoritySimilarityStage (0.03s)
+    --- PASS: TestAuthoritySimilarityStage/interrupted-publish (0.00s)
+=== RUN   TestAuthoritySimilarityRefresh
+--- PASS: TestAuthoritySimilarityRefresh (0.07s)
+=== RUN   TestAuthoritySimilaritySnapshotPinsAndReactivation
+--- PASS: TestAuthoritySimilaritySnapshotPinsAndReactivation (0.06s)
+=== RUN   TestAuthoritySimilarityPublicationRecovery
+=== RUN   TestAuthoritySimilarityPublicationRecovery/similarity-before-generation-sync
+=== RUN   TestAuthoritySimilarityPublicationRecovery/similarity-before-generation-rename
+=== RUN   TestAuthoritySimilarityPublicationRecovery/similarity-after-generation-rename
+=== RUN   TestAuthoritySimilarityPublicationRecovery/similarity-after-generation-sync
+=== RUN   TestAuthoritySimilarityPublicationRecovery/similarity-before-current-publish
+=== RUN   TestAuthoritySimilarityPublicationRecovery/similarity-after-current-publish
+=== RUN   TestAuthoritySimilarityPublicationRecovery/similarity-after-current-sync
+--- PASS: TestAuthoritySimilarityPublicationRecovery (0.33s)
+    --- PASS: TestAuthoritySimilarityPublicationRecovery/similarity-before-generation-sync (0.05s)
+    --- PASS: TestAuthoritySimilarityPublicationRecovery/similarity-before-generation-rename (0.05s)
+    --- PASS: TestAuthoritySimilarityPublicationRecovery/similarity-after-generation-rename (0.04s)
+    --- PASS: TestAuthoritySimilarityPublicationRecovery/similarity-after-generation-sync (0.04s)
+    --- PASS: TestAuthoritySimilarityPublicationRecovery/similarity-before-current-publish (0.03s)
+    --- PASS: TestAuthoritySimilarityPublicationRecovery/similarity-after-current-publish (0.03s)
+    --- PASS: TestAuthoritySimilarityPublicationRecovery/similarity-after-current-sync (0.09s)
+=== RUN   TestAuthoritySimilarityCompaction
+--- PASS: TestAuthoritySimilarityCompaction (0.18s)
+=== RUN   TestAuthoritySimilarityQueryBoundsResidentDirectories
+--- PASS: TestAuthoritySimilarityQueryBoundsResidentDirectories (0.03s)
+PASS
+ok  	zeros3	1.781s
+09e1db807bcb4dca1b5fc98288c0baa18d768e3413db5b4fa6048e2f7b632803  zeros3.go
+1e43999c100f8a8c97ddf58a305d701696090aff9f81451bb26fcb63e8a496c5  ../tmp/zeros3-ma54-selected
