@@ -1,11 +1,14 @@
 package main
 
 import (
+	"bytes"
+	"cmp"
 	"crypto/sha256"
 	"encoding/binary"
 	"fmt"
 	"math/rand"
 	"slices"
+	"sort"
 	"testing"
 	"time"
 )
@@ -69,6 +72,40 @@ func BenchmarkMA47Order(b *testing.B) {
 				for b.Loop() {
 					copy(row, g)
 					ma47Sort(row, true)
+				}
+			})
+		}
+	}
+}
+
+// The controls isolate comparator short-circuiting from the typed sorter.
+func BenchmarkMA47OrderAblations(b *testing.B) {
+	for _, shape := range []string{"unique", "ties", "mixed"} {
+		data := ma47Order(32768, shape)
+		for _, mode := range []string{"reflect-eager", "reflect-gated", "typed-eager", "typed-gated"} {
+			b.Run(shape+"/"+mode, func(b *testing.B) {
+				a := make([]*authObj, len(data))
+				eager := func(x, y *authObj) int { return -cmp.Or(x.t.Compare(y.t), bytes.Compare(x.sha[:], y.sha[:])) }
+				gated := func(x, y *authObj) int {
+					c := x.t.Compare(y.t)
+					if c == 0 {
+						c = bytes.Compare(x.sha[:], y.sha[:])
+					}
+					return -c
+				}
+				b.ReportAllocs()
+				for b.Loop() {
+					copy(a, data)
+					switch mode {
+					case "reflect-eager":
+						sort.Slice(a, func(i, j int) bool { return eager(a[i], a[j]) < 0 })
+					case "reflect-gated":
+						sort.Slice(a, func(i, j int) bool { return gated(a[i], a[j]) < 0 })
+					case "typed-eager":
+						slices.SortFunc(a, eager)
+					default:
+						slices.SortFunc(a, gated)
+					}
 				}
 			})
 		}

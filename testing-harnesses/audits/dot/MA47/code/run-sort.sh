@@ -18,3 +18,7 @@ for i in 1 2 3 4; do
   taskset -c 0 "./$m-sort.test" -test.run '^$' -test.bench '^BenchmarkMA47Order$' -test.benchtime=90ms -test.benchmem >"raw/sort/$m/$i.log"
  done
 done
+mkdir -p raw/sort-ablation
+for i in 1 2 3; do
+ taskset -c 0 ./stock-sort.test -test.run '^$' -test.bench '^BenchmarkMA47OrderAblations$' -test.benchtime=80ms -test.benchmem >"raw/sort-ablation/$i.log"
+done

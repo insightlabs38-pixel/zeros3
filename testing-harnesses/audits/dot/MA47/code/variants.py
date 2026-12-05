@@ -165,6 +165,16 @@ def exactsketch(p):
     return contiguous(single(fit(p)))
 modes={"stock":src,"fit":fit(src),"single":single(src),"contiguous":contiguous(src),"units":units(src),
        "reserve":reserve_pieces(src),"proof":buffers(src),"proof-main":buffers(src,True,False),"proof-probe":buffers(src,False,True),"sketch":exactsketch(src),"sort":migration_sort(src),"reference":migration_sort(buffers(reserve_pieces(units(exactsketch(src)))))}
-for m in (sys.argv[3:] or modes):
-    d=out/m;d.mkdir(exist_ok=True)
-    (d/"zeros3.go").write_text(modes[m])
+args=sys.argv[3:] or list(modes)
+if args[0]=="compose":
+    result=src
+    edits={"fit":fit,"single":single,"contiguous":contiguous,"units":units,"reserve":reserve_pieces,
+           "proof":buffers,"proof-main":lambda p:buffers(p,True,False),
+           "proof-probe":lambda p:buffers(p,False,True),"sort":migration_sort}
+    for m in args[1:]:
+        result=edits[m](result)
+    (out/"zeros3.go").write_text(result)
+else:
+    for m in args:
+        d=out/m;d.mkdir(exist_ok=True)
+        (d/"zeros3.go").write_text(modes[m])
