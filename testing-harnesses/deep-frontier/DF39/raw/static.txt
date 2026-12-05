@@ -1,0 +1,20 @@
+# DF39 static checks 2026-12-05T02:11:18Z at b1df19ec
+go version go1.27.0 linux/amd64
+## zeros3.go
+4c796ba796b25b23ec94b718ef19056a8059a193cf4720fa11c8abc0c813737d  zeros3.go
+## gofmt -l . testing-harnesses (empty = clean)
+## non-stdlib imports of zeros3.go (empty = none)
+## go.mod
+module zeros3
+
+go 1.27.0
+## CGO_ENABLED=0 -trimpath builds, twice
+5ebc6c26d1d7e6eebcd76d00361a94cedd2bef90308339c17bc7dca224262fad
+5ebc6c26d1d7e6eebcd76d00361a94cedd2bef90308339c17bc7dca224262fad
+## go vet
+vet-ok
+## toc
+PASS: Source map in ../zeros3.go -- all 54 entries point at their claimed lines
+PASS: Test map in ../zeros3_test.go -- all 40 entries point at their claimed lines
+## g1 ledger (static)
+{'hook': 27, 'cdcbaseline': 22, 'layout': 86, 'accounting': 19, 'corruption': 64, 'storelevel': 27, 'cdcref': 42, 'revive': 2} 289 tests; 36 invariants, 38 declared
