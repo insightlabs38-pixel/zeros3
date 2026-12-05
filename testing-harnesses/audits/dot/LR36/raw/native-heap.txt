@@ -1,0 +1,62 @@
+=== RUN   TestLR36CRCComposition
+    lr36_crc_test.go:26: LR36CRC checked=114 longest_file=3145728
+--- PASS: TestLR36CRCComposition (0.01s)
+=== RUN   TestLR36EncodedBands
+=== RUN   TestLR36EncodedBands/empty
+    lr36_native_test.go:92: LR36BAND shape=empty count=0 output=36 p=0 sha=a4be3f7b02978557d417633033b3617bf90a6eee9869ff3e2344e2d8f72673f5 hot=0
+=== RUN   TestLR36EncodedBands/small
+    lr36_native_test.go:92: LR36BAND shape=small count=41 output=528 p=0 sha=71679dd18bc6f68297d72b3ff5a3ba001a7ac7ad6c8f6a0c098afa6abcf902fa hot=12
+=== RUN   TestLR36EncodedBands/widened
+    lr36_native_test.go:92: LR36BAND shape=widened count=176497 output=1957883 p=12 sha=145bf28d25a97ef6930b29e9e16638da952fb5c8833fe4c5cef8889ca721800e hot=0
+=== RUN   TestLR36EncodedBands/mixed-legacy
+    lr36_native_test.go:92: LR36BAND shape=mixed-legacy count=248051 output=2742682 p=16 sha=3f3c6ed47985462ef014f5409fea5107a3dd1b99df69d9f48ad23050094fd2dd hot=64
+=== RUN   TestLR36EncodedBands/wide
+    lr36_native_test.go:92: LR36BAND shape=wide count=256000 output=2822172 p=16 sha=3d7376ae62a0fc122653de21136275e8580a0f6d266605f38bbf98ebf93cce61 hot=64
+--- PASS: TestLR36EncodedBands (0.60s)
+    --- PASS: TestLR36EncodedBands/empty (0.01s)
+    --- PASS: TestLR36EncodedBands/small (0.01s)
+    --- PASS: TestLR36EncodedBands/widened (0.09s)
+    --- PASS: TestLR36EncodedBands/mixed-legacy (0.11s)
+    --- PASS: TestLR36EncodedBands/wide (0.38s)
+=== RUN   TestLR36RefuseAndRetainSource
+=== RUN   TestLR36RefuseAndRetainSource/descriptor
+    lr36_native_test.go:126: LR36REFUSE case=descriptor error=similarity compaction input differs from its descriptor
+=== RUN   TestLR36RefuseAndRetainSource/duplicate
+    lr36_native_test.go:126: LR36REFUSE case=duplicate error=invalid similarity posting run: duplicate or zero catalog ID
+--- PASS: TestLR36RefuseAndRetainSource (0.02s)
+    --- PASS: TestLR36RefuseAndRetainSource/descriptor (0.01s)
+    --- PASS: TestLR36RefuseAndRetainSource/duplicate (0.01s)
+=== RUN   TestMA54StreamGateBoundary
+=== RUN   TestMA54StreamGateBoundary/0
+    ma54_gate_test.go:22: MA54GATE window=0 count=0 output=fa78e89cdafd1a1f7d9ad9e20d2b4d0daa5a064fcc40a9ca1eff4fe163deff7a
+=== RUN   TestMA54StreamGateBoundary/16383
+    ma54_gate_test.go:22: MA54GATE window=16383 count=131064 output=ff33c7fb51cc7393ef2d40362bcb6828dbfe5c741520d02f6ccf1d16e901d169
+=== RUN   TestMA54StreamGateBoundary/16384
+    ma54_gate_test.go:22: MA54GATE window=16384 count=131072 output=fc88238b36083b6775f9943b0e4479c307da4ee9c6e21d65b2a79c836027347f
+=== RUN   TestMA54StreamGateBoundary/16385
+    ma54_gate_test.go:22: MA54GATE window=16385 count=131080 output=3a5b014426fd79068fa5b534bdfba6629196f9e828452d441a04b3956a55430c
+--- PASS: TestMA54StreamGateBoundary (0.21s)
+    --- PASS: TestMA54StreamGateBoundary/0 (0.01s)
+    --- PASS: TestMA54StreamGateBoundary/16383 (0.06s)
+    --- PASS: TestMA54StreamGateBoundary/16384 (0.07s)
+    --- PASS: TestMA54StreamGateBoundary/16385 (0.08s)
+=== RUN   TestMA54Compaction
+=== RUN   TestMA54Compaction/16
+    ma54_native_test.go:243: MA54TAIL row=16 count=128 digest=1deb7582c9034e5b6e9508eb048a3a58ba38ad1b8b69d493af5e331ce7d120f3
+=== RUN   TestMA54Compaction/384
+    ma54_native_test.go:243: MA54TAIL row=384 count=3072 digest=46fdebbf1bf1783313b0b71e9ff1f57b79930e9f2c5efdc38109579ce5f17485
+=== RUN   TestMA54Compaction/8192
+    ma54_native_test.go:243: MA54TAIL row=8192 count=65536 digest=330d0c6e4618c484189623e9237ac92d490bd132ffdfce2f1cc61780c8246c3a
+=== RUN   TestMA54Compaction/32000
+    ma54_native_test.go:243: MA54TAIL row=32000 count=256000 digest=240b7f9a35ed184ebc96967257a27280814d8cb109518b9b2d6aa059e6a98679
+--- PASS: TestMA54Compaction (0.21s)
+    --- PASS: TestMA54Compaction/16 (0.01s)
+    --- PASS: TestMA54Compaction/384 (0.01s)
+    --- PASS: TestMA54Compaction/8192 (0.04s)
+    --- PASS: TestMA54Compaction/32000 (0.15s)
+=== RUN   TestMA54CompactionDescriptor
+    ma54_native_test.go:280: MA54REFUSE mismatched descriptors and duplicate full merge refused
+--- PASS: TestMA54CompactionDescriptor (0.20s)
+=== RUN   TestAuthoritySimilarityCompaction
+--- PASS: TestAuthoritySimilarityCompaction (0.41s)
+PASS

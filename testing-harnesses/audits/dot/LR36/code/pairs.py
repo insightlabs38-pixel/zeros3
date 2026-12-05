@@ -1,0 +1,22 @@
+from pathlib import Path
+from collections import defaultdict
+import re,sys
+from statistics import median
+axis=sys.argv[1] if len(sys.argv)>1 else 'bench'
+cells=defaultdict(dict)
+for file in sorted(Path("raw").glob(axis+"-*-*.txt")):
+    _, mode, trial = file.stem.split("-")
+    for line in file.read_text().splitlines():
+        match=re.match(r"Benchmark(?:MA54|LR36)(\S+)\s+\d+\s+([.\d]+) ns/op\s+(\d+) B/op\s+(\d+) allocs/op",line)
+        if not match: continue
+        cell,t,b,a=match.groups()
+        cells[cell,mode][trial]=(float(t),int(b),int(a))
+print("case\tmode\tpairs\tstock_ms\tvariant_ms\tpaired_time_ratio\tmin_ratio\tmax_ratio\tstock_B\tvariant_B")
+for (cell,mode),current in sorted(cells.items()):
+    if mode=="stock" or (cell,"stock") not in cells: continue
+    stock=cells[cell,"stock"]
+    k=sorted(set(stock)&set(current))
+    if not k: continue
+    r=[current[t][0]/stock[t][0] for t in k]
+    row=(cell,mode,len(k),median(stock[t][0] for t in k)/1e6,median(current[t][0] for t in k)/1e6,median(r),min(r),max(r),median(stock[t][1] for t in k),median(current[t][1] for t in k))
+    print(*[round(x,6) if isinstance(x,float) else x for x in row],sep="\t")
