@@ -149,6 +149,8 @@ def compactRing(s):
         old='''m.head = make([]uint32, 1<<hb)
 		m.prev = make([]uint32, size)'''
         assert old in f
+        f=f.replace('if hint := repZSshortFrameHint(window, hint); hint > 0 {\n\t\tm.smallHeads = make(map[uint32]uint32, min(hint, 8192))\n\t\tm.prev = make([]uint32, hint)',
+            'if short := repZSshortFrameHint(window, hint); short > 0 {\n\t\tm.smallHeads = make(map[uint32]uint32, min(short, 8192))\n\t\tm.prev = make([]uint32, short)',1)
         return f.replace(old,'''m.head = make([]uint32, 1<<hb)
         if hint>0 && hint<=64<<10 && int64(size)>=4*hint {
             // Keep dense hash buckets for small windows; only defer untouched
@@ -213,3 +215,44 @@ func (f *repPQFile) pagesWithProbe(r io.ReaderAt,c *repPQChunk,fn func(p *repPQP
     s=scope(s,'func (a *repPQAnalyzer) chunkPass(', 'func repPQfeed(',walk)
     return scope(s,'func (a *repPQAnalyzer) readPage(', 'func repPQsameBytes(',fetch)
 put('prefill', headerProbe(compactRing(final)))
+
+def receiptOnly(s):
+    # Same verified header and payload IDs, but no decoded bytes are retained.
+    # Compressor analysis is still run on both passes for every codec.
+    f=cache(s, True)
+    a=f.index('type repPQPageCache struct')
+    b=f.index('type repPQChunkPlan struct',a)
+    f=f[:a]+'''type repPQPageCache struct { header, payload [32]byte }
+const repPQTrialPageCount=128
+
+'''+f[b:]
+    f=f.replace('                levels,values,rec=r.levels,r.values,r.compression\n','',1)
+    f=f.replace('if err==nil && cached==nil {','if err==nil {',1)
+    a=f.index('        if pass1 && c.Codec==repPQCodecZstd')
+    b=f.index('\n\t\tif pass1 {\n\t\t\tinfo.Comp.Cmds',a)
+    f=f[:a]+'''        if pass1 && pi==len(plan.retainedPage) && pi<repPQTrialPageCount {
+            plan.retainedPage=append(plan.retainedPage,repPQPageCache{sha256.Sum256(hdr),sha256.Sum256(payload)})
+        }'''+f[b:]
+    f=f.replace('    cachedBytes int\n','').replace('; plan.cachedBytes=0','')
+    return f
+put('layout-receipt', receiptOnly(compactRing(final)))
+
+def snug(s):
+    i=s.index('func repZSnewMatchModelHint(')
+    s=s[:i]+"""// Known short decoded length is an allocation hint, not a different
+// history extent. reserve always keeps the declared window and can grow.
+func repZSshortBufferHint(hint int64) int64 {
+    if hint>0 && hint<=64<<10 { return hint }
+    return 0
+}
+
+"""+s[i:]
+    for old,new in [
+       ('p.hist.hint = repZSshortFrameHint(fh.window, p.lim.shortFrameHint)','p.hist.hint = repZSshortBufferHint(p.lim.shortFrameHint)'),
+       ('hint: repZSshortFrameHint(fh.window, hint)','hint: repZSshortBufferHint(hint)'),
+    ]:
+        assert s.count(old)==1
+        s=s.replace(old,new,1)
+    return s
+put('snug', snug(compactRing(final)))
+put('snug-layout-cache',snug(compactRing(cache(final,True))))

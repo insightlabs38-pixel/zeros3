@@ -1,0 +1,178 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -75084,6 +75084,15 @@
+ 	return 0
+ }
+ 
++// Known short decoded length is an allocation hint, not a different
++// history extent. reserve always keeps the declared window and can grow.
++func repZSshortBufferHint(hint int64) int64 {
++	if hint > 0 && hint <= 64<<10 {
++		return hint
++	}
++	return 0
++}
++
+ func repZSnewMatchModelHint(window, hint int64) *repZSmatchModel {
+ 	if window <= 0 || window > repZSmodelMaxWindow {
+ 		return nil
+@@ -75097,12 +75106,18 @@
+ 		size <<= 1
+ 	}
+ 	m := &repZSmatchModel{window: window, hbits: hb, mask: size - 1, lo: math.MaxInt64}
+-	if hint := repZSshortFrameHint(window, hint); hint > 0 {
+-		m.smallHeads = make(map[uint32]uint32, min(hint, 8192))
+-		m.prev = make([]uint32, hint)
++	if short := repZSshortFrameHint(window, hint); short > 0 {
++		m.smallHeads = make(map[uint32]uint32, min(short, 8192))
++		m.prev = make([]uint32, short)
+ 	} else {
+ 		m.head = make([]uint32, 1<<hb)
+-		m.prev = make([]uint32, size)
++		if hint > 0 && hint <= 64<<10 && int64(size) >= 4*hint {
++			// Keep dense hash buckets for small windows; only defer untouched
++			// predecessor storage. The on-wire hash and ring masks stay put.
++			m.prev = make([]uint32, hint)
++		} else {
++			m.prev = make([]uint32, size)
++		}
+ 	}
+ 	return m
+ }
+@@ -75110,11 +75125,13 @@
+ // materialize keeps the old bucket numbers and predecessor ring slots
+ // exactly. A short hint never limits a valid sequence of positions.
+ func (m *repZSmatchModel) materialize() {
+-	m.head = make([]uint32, 1<<m.hbits)
+-	for k, v := range m.smallHeads {
+-		m.head[k] = v
++	if m.smallHeads != nil {
++		m.head = make([]uint32, 1<<m.hbits)
++		for k, v := range m.smallHeads {
++			m.head[k] = v
++		}
++		m.smallHeads = nil
+ 	}
+-	m.smallHeads = nil
+ 	prev := make([]uint32, int(m.mask)+1)
+ 	copy(prev, m.prev)
+ 	m.prev = prev
+@@ -75147,12 +75164,11 @@
+ 	if limit > last {
+ 		limit = last
+ 	}
++	if int64(len(m.prev)) < int64(m.mask)+1 && limit > int64(len(m.prev)) {
++		m.materialize()
++	}
+ 	for m.smallHeads != nil && m.ins < limit {
+ 		slot := uint32(m.ins) & m.mask
+-		if slot >= uint32(len(m.prev)) {
+-			m.materialize()
+-			break
+-		}
+ 		h := m.hash(v.buf[m.ins-v.base:])
+ 		m.prev[slot] = m.smallHeads[h]
+ 		m.smallHeads[h] = uint32(m.ins) + 1
+@@ -75568,7 +75584,7 @@
+ 	p.st.Frames++
+ 	bmax := fh.blockMax()
+ 	p.hist.window = fh.window
+-	p.hist.hint = repZSshortFrameHint(fh.window, p.lim.shortFrameHint)
++	p.hist.hint = repZSshortBufferHint(p.lim.shortFrameHint)
+ 	p.hist.buf = p.hist.buf[:0]
+ 	p.hist.total = 0
+ 	p.model, p.window = nil, fh.window
+@@ -76449,7 +76465,7 @@
+ 		if err := put(m[:], f.Header); err != nil {
+ 			return n, err
+ 		}
+-		rf := &repZSreplayFrame{bmax: min(fh.blockMax(), repZSmaxBlock), hist: repZShistory{window: fh.window, hint: repZSshortFrameHint(fh.window, hint)}}
++		rf := &repZSreplayFrame{bmax: min(fh.blockMax(), repZSmaxBlock), hist: repZShistory{window: fh.window, hint: repZSshortBufferHint(hint)}}
+ 		for bi := range f.Blocks {
+ 			if f.Blocks[bi].Model {
+ 				rf.model = repZSnewMatchModelHint(fh.window, hint)
+@@ -126195,17 +126211,7 @@
+ }
+ 
+ // Port source: zeros3-z3/parquetz3/analyze.go
+-func repPQsameBytes(a, b []byte) bool {
+-	if len(a) != len(b) {
+-		return false
+-	}
+-	for i := range a {
+-		if a[i] != b[i] {
+-			return false
+-		}
+-	}
+-	return true
+-}
++func repPQsameBytes(a, b []byte) bool { return bytes.Equal(a, b) }
+ 
+ // Port source: zeros3-z3/parquetz3/analyze.go
+ // Chunk analyses one column chunk: it decides logical or opaque, verifies every page's
+@@ -126571,6 +126577,25 @@
+ // Port source: zeros3-z3/parquetz3/codec.go
+ // Analyze decompresses payload (which must hold exactly want bytes) and describes how to
+ // rebuild it. The returned recipe is verified: Replay(rec, body) equals payload.
++// repPQMatchWriter streams a verified replay against its exact original
++// payload without retaining another compressed page or changing error order.
++type repPQMatchWriter struct {
++	want     []byte
++	n        int
++	mismatch bool
++}
++
++func (w *repPQMatchWriter) Write(p []byte) (int, error) {
++	if len(p) > len(w.want)-w.n {
++		w.mismatch = true
++	} else {
++		end := w.n + len(p)
++		w.mismatch = w.mismatch || !bytes.Equal(w.want[w.n:end], p)
++		w.n = end
++	}
++	return len(p), nil
++}
++
+ func (c *repPQCompressor) Analyze(payload []byte, want int64) (body []byte, rec repPQCompRec, err error) {
+ 	switch c.Codec {
+ 	case repPQCodecNone:
+@@ -126604,7 +126629,9 @@
+ 		return body, repPQCompRec{ID: repPQCompSnapCmds, Cmds: repSNMarshal(cmds)}, nil
+ 	case repPQCodecZstd:
+ 		var plain, units bytes.Buffer
+-		res, err := repZSParse(bytes.NewReader(payload), &plain, &units, repZSOptions{repZSLimits: c.zstdLimits()})
++		bounds := c.zstdLimits()
++		bounds.shortFrameHint = want
++		res, err := repZSParse(bytes.NewReader(payload), &plain, &units, repZSOptions{repZSLimits: bounds})
+ 		if err != nil {
+ 			return nil, rec, repPQcorrupt("zstd page: %v", err)
+ 		}
+@@ -126614,15 +126641,12 @@
+ 		z := repPQappendUv(nil, uint64(len(res.Raw)))
+ 		z = append(append(z, res.Raw...), units.Bytes()...)
+ 		rec = repPQCompRec{ID: repPQCompZstd, Zstd: z}
+-		var out bytes.Buffer
+-		if err := c.replayZstd(&out, rec, plain.Bytes()); err != nil || !bytes.Equal(out.Bytes(), payload) {
++		out := repPQMatchWriter{want: payload}
++		if err := c.replayZstd(&out, rec, plain.Bytes()); err != nil || out.mismatch || out.n != len(payload) {
+ 			return nil, rec, fmt.Errorf("%w: zstd replay differs from the page (%v)", repPQErrUnsupported, err)
+ 		}
+ 		return plain.Bytes(), rec, nil
+ 	case repPQCodecLZ4Raw:
+-		if err := hcBrotliEnsureDict(); err != nil {
+-			return nil, rec, err
+-		}
+ 		body, seqs, err := hcLz4z3Decode(payload, int(want), hcLz4z3Limits{MaxDecoded: int(c.lim.MaxPage)})
+ 		if err != nil {
+ 			return nil, rec, repPQcorrupt("lz4_raw page: %v", err)
+@@ -126721,7 +126745,9 @@
+ 	}
+ 	skel := rec.Zstd[k : k+int(n)]
+ 	units := rec.Zstd[k+int(n):]
+-	_, err := repZSReplay(w, skel, bytes.NewReader(units), bytes.NewReader(body), c.zstdLimits())
++	bounds := c.zstdLimits()
++	bounds.shortFrameHint = int64(len(body))
++	_, err := repZSReplay(w, skel, bytes.NewReader(units), bytes.NewReader(body), bounds)
+ 	return err
+ }
+ 

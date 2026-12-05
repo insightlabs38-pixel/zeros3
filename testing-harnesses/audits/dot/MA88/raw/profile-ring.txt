@@ -1,0 +1,21 @@
+File: final.test
+Build ID: b09e447a5738e26e559e77b4a6e882249049c562
+Type: alloc_space
+Time: 2026-12-05 17:16:06 EST
+Showing nodes accounting for 23438.27kB, 100% of 23438.27kB total
+Showing top 14 nodes out of 43
+      flat  flat%   sum%        cum   cum%
+16540.02kB 70.57% 70.57% 16540.02kB 70.57%  command-line-arguments.(*repZShistory).reserve
+ 2200.25kB  9.39% 79.96%  2200.25kB  9.39%  command-line-arguments.repZSnewMatchModelHint
+ 1536.07kB  6.55% 86.51%  1536.07kB  6.55%  bytes.NewReader (inline)
+  587.37kB  2.51% 89.02%   587.37kB  2.51%  os.readFileContents
+  520.04kB  2.22% 91.23%   520.04kB  2.22%  command-line-arguments.repZSdecodeSeqs
+  517.02kB  2.21% 93.44%   517.02kB  2.21%  bytes.growSlice
+  512.75kB  2.19% 95.63%   512.75kB  2.19%  regexp.onePassCopy
+  512.50kB  2.19% 97.81%   512.50kB  2.19%  command-line-arguments.repZSbuildFSE
+  512.25kB  2.19%   100%  2048.32kB  8.74%  command-line-arguments.(*repZSmatchModel).encode
+         0     0%   100%   517.02kB  2.21%  bytes.(*Buffer).Write
+         0     0%   100%   517.02kB  2.21%  bytes.(*Buffer).grow
+         0     0%   100% 22338.15kB 95.31%  command-line-arguments.(*repPQCompressor).Analyze
+         0     0%   100% 10140.70kB 43.27%  command-line-arguments.(*repPQCompressor).replayZstd
+         0     0%   100%   520.04kB  2.22%  command-line-arguments.(*repZSparser).compressed

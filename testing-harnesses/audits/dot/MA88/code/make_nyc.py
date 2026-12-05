@@ -19,3 +19,8 @@ for lane,sz,rg in [('small',2048,8192),('large',65536,32768)]:
     pq.write_table(t,target,row_group_size=rg,data_page_size=sz,write_batch_size=256,
         use_dictionary=True,compression='zstd',compression_level=5,write_page_index=True,write_page_checksum=True)
     print(target.name, target.stat().st_size, hashlib.file_digest(target.open('rb'),'sha256').hexdigest())
+body=b.serialize().to_pybytes()
+frame=pa.Codec('zstd',compression_level=5).compress(body).to_pybytes()
+for name,data in [('nyc-frame.raw',body),('nyc-frame.zst',frame)]:
+    (out/name).write_bytes(data)
+    print(name,len(data),hashlib.sha256(data).hexdigest())

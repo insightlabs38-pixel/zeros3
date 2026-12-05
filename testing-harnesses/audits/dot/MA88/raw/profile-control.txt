@@ -1,0 +1,21 @@
+File: audit.test
+Build ID: 9d5e38f76c45a44e115c45a8484407a6f7291ef7
+Type: alloc_space
+Time: 2026-12-05 17:16:04 EST
+Showing nodes accounting for 99.68MB, 100% of 99.68MB total
+Showing top 14 nodes out of 41
+      flat  flat%   sum%        cum   cum%
+   64.34MB 64.55% 64.55%    64.34MB 64.55%  command-line-arguments.repZSnewMatchModelHint
+   18.41MB 18.47% 83.02%    18.41MB 18.47%  bufio.NewReaderSize (inline)
+   11.30MB 11.34% 94.36%    11.30MB 11.34%  command-line-arguments.(*repZShistory).reserve
+    1.50MB  1.50% 95.87%     1.50MB  1.50%  bytes.NewReader (inline)
+    1.10MB  1.10% 96.97%     1.10MB  1.10%  os.readFileContents
+    0.51MB  0.51% 97.48%     0.51MB  0.51%  command-line-arguments.(*repZSmatchModel).decode
+    0.51MB  0.51% 97.99%     0.51MB  0.51%  command-line-arguments.repZSdecodeSeqs
+    0.50MB   0.5% 98.49%    98.08MB 98.39%  command-line-arguments.(*repPQCompressor).Analyze
+    0.50MB   0.5% 99.00%     0.50MB   0.5%  regexp.onePassCopy
+    0.50MB   0.5% 99.50%     0.50MB   0.5%  command-line-arguments.(*repZSfseTable).initEnc
+    0.50MB   0.5%   100%     1.51MB  1.51%  command-line-arguments.(*repZSparser).compressed
+         0     0%   100%    40.71MB 40.84%  command-line-arguments.(*repPQCompressor).replayZstd
+         0     0%   100%     0.50MB   0.5%  command-line-arguments.(*repZSfseTable).stateAt
+         0     0%   100%     1.50MB  1.50%  command-line-arguments.(*repZSmatchModel).encode

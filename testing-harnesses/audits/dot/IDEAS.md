@@ -583,3 +583,11 @@ Lance/F3 separate data positioning from decoder cost; a 17,225-byte packed direc
 ### LR52-I2: Price the footer request rather than unconditionally reading 64 KiB
 
 Published Parquet geometries vary enough to invalidate one default. On the held-out NYC Yellow file 64KiB saves a request at 59,171 extra bytes; it needs at least 0.592ms per request at 100MB/s before memory, filesystem and intersecting work. On the 1MB wide fixture it saves no call. Keep the exact narrow path; revisit backend-guided request coalescence with known cache residency and a useful byte cap.
+
+### MA88-I1: Price whole-page verified results under native ingest concurrency
+
+A per-chunk, at most 2 MiB/256-page cache reduced some Zstd second-pass work without changing compressed bytes or trusting stale reads. It still performs original payload reads and hashes. Even the smaller history patch may change the cache's relative payoff; measure concurrent RSS, latest authority workload allocation, cache miss and admission-limited throughput before use. Compare against receipt-only metadata, a zero-retained path, and producer codec diversity. Do not use source-only identity or speculative writes to skip final publication proof.
+
+### MA88-I2: Fuse Parquet page window and exact content read only where rate warrants
+
+The small NYC page geometry saved 64 calls and 195,816 bytes by reusing the already returned header overlap; local elapsed varied. The larger page lane saved 8 calls and 14,340 bytes. Work is separate from the proven same-wire patch; validate across exact window/fragment policies and check cold remote request rate before selecting a default.

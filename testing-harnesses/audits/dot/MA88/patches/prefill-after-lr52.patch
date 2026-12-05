@@ -1,45 +1,50 @@
 --- a/zeros3.go
 +++ b/zeros3.go
-@@ -75102,7 +75102,13 @@
- 		m.prev = make([]uint32, hint)
+@@ -75097,12 +75097,16 @@
+ 		size <<= 1
+ 	}
+ 	m := &repZSmatchModel{window: window, hbits: hb, mask: size - 1, lo: math.MaxInt64}
+-	if hint := repZSshortFrameHint(window, hint); hint > 0 {
+-		m.smallHeads = make(map[uint32]uint32, min(hint, 8192))
+-		m.prev = make([]uint32, hint)
++	if short := repZSshortFrameHint(window, hint); short > 0 {
++		m.smallHeads = make(map[uint32]uint32, min(short, 8192))
++		m.prev = make([]uint32, short)
  	} else {
  		m.head = make([]uint32, 1<<hb)
 -		m.prev = make([]uint32, size)
-+		if hint > 0 && hint <= 64<<10 && int64(size) >= 4*hint {
-+			// Keep dense hash buckets for small windows; only defer untouched
-+			// predecessor storage. The on-wire hash and ring masks stay put.
-+			m.prev = make([]uint32, hint)
-+		} else {
-+			m.prev = make([]uint32, size)
-+		}
++        if hint>0 && hint<=64<<10 && int64(size)>=4*hint {
++            // Keep dense hash buckets for small windows; only defer untouched
++            // predecessor storage. The on-wire hash and ring masks stay put.
++            m.prev=make([]uint32,hint)
++        } else { m.prev = make([]uint32, size) }
  	}
  	return m
  }
-@@ -75110,11 +75116,13 @@
+@@ -75110,11 +75114,11 @@
  // materialize keeps the old bucket numbers and predecessor ring slots
  // exactly. A short hint never limits a valid sequence of positions.
  func (m *repZSmatchModel) materialize() {
 -	m.head = make([]uint32, 1<<m.hbits)
 -	for k, v := range m.smallHeads {
 -		m.head[k] = v
-+	if m.smallHeads != nil {
-+		m.head = make([]uint32, 1<<m.hbits)
-+		for k, v := range m.smallHeads {
-+			m.head[k] = v
-+		}
-+		m.smallHeads = nil
- 	}
+-	}
 -	m.smallHeads = nil
++    if m.smallHeads != nil {
++        m.head = make([]uint32, 1<<m.hbits)
++        for k,v:=range m.smallHeads { m.head[k]=v }
++        m.smallHeads=nil
++    }
  	prev := make([]uint32, int(m.mask)+1)
  	copy(prev, m.prev)
  	m.prev = prev
-@@ -75147,12 +75155,11 @@
+@@ -75147,12 +75151,11 @@
  	if limit > last {
  		limit = last
  	}
-+	if int64(len(m.prev)) < int64(m.mask)+1 && limit > int64(len(m.prev)) {
-+		m.materialize()
-+	}
++    if int64(len(m.prev))<int64(m.mask)+1 && limit>int64(len(m.prev)) {
++        m.materialize()
++    }
  	for m.smallHeads != nil && m.ins < limit {
  		slot := uint32(m.ins) & m.mask
 -		if slot >= uint32(len(m.prev)) {
@@ -49,28 +54,26 @@
  		h := m.hash(v.buf[m.ins-v.base:])
  		m.prev[slot] = m.smallHeads[h]
  		m.smallHeads[h] = uint32(m.ins) + 1
-@@ -126162,8 +126169,18 @@
+@@ -126162,8 +126165,16 @@
  // Port source: zeros3-z3/parquetz3/analyze.go
  // readPage fetches a page's payload and decompresses it with exact-replay analysis. For
  // v2 pages the level bytes are returned apart and only the value section is compressed.
 -func (a *repPQAnalyzer) readPage(c *repPQChunk, p *repPQPage, spec repPQcolSpec) (levels, values []byte, rec repPQCompRec, err error) {
 -	payload, err := repPQReadPayload(a.R, p)
 +func (a *repPQAnalyzer) readPage(c *repPQChunk, p *repPQPage, spec repPQcolSpec, probe []byte) (levels, values []byte, rec repPQCompRec, err error) {
-+	payload := make([]byte, p.Comp)
-+	n := copy(payload, probe)
-+	if n < len(payload) {
-+		if err := repPQreadFull(a.R, payload[n:], p.PayloadOff()+int64(n)); err != nil {
-+			// Fragmented ReaderAt implementations may require the original
-+			// complete page read. Do not substitute a partially filled buffer.
-+			if err = repPQreadFull(a.R, payload, p.PayloadOff()); err != nil {
-+				return nil, nil, rec, err
-+			}
-+		}
-+	}
++	payload := make([]byte,p.Comp)
++    n := copy(payload,probe)
++    if n<len(payload) {
++        if err:=repPQreadFull(a.R,payload[n:],p.PayloadOff()+int64(n));err!=nil {
++            // Fragmented ReaderAt implementations may require the original
++            // complete page read. Do not substitute a partially filled buffer.
++            if err=repPQreadFull(a.R,payload,p.PayloadOff());err!=nil { return nil,nil,rec,err }
++        }
++    }
  	if err != nil {
  		return nil, nil, rec, err
  	}
-@@ -126195,17 +126212,7 @@
+@@ -126195,17 +126206,7 @@
  }
  
  // Port source: zeros3-z3/parquetz3/analyze.go
@@ -85,11 +88,11 @@
 -	}
 -	return true
 -}
-+func repPQsameBytes(a, b []byte) bool { return bytes.Equal(a, b) }
++func repPQsameBytes(a, b []byte) bool { return bytes.Equal(a,b) }
  
  // Port source: zeros3-z3/parquetz3/analyze.go
  // Chunk analyses one column chunk: it decides logical or opaque, verifies every page's
-@@ -126254,12 +126261,12 @@
+@@ -126254,12 +126255,12 @@
  	if !pass1 {
  		d = plan.dict
  	}
@@ -104,51 +107,47 @@
  		if err != nil {
  			if errors.Is(err, repPQErrUnsupported) || errors.Is(err, repPQErrCorrupt) {
  				return repPQopq("page %d: %v", pi, err)
-@@ -126571,6 +126578,25 @@
+@@ -126571,6 +126572,21 @@
  // Port source: zeros3-z3/parquetz3/codec.go
  // Analyze decompresses payload (which must hold exactly want bytes) and describes how to
  // rebuild it. The returned recipe is verified: Replay(rec, body) equals payload.
 +// repPQMatchWriter streams a verified replay against its exact original
 +// payload without retaining another compressed page or changing error order.
-+type repPQMatchWriter struct {
-+	want     []byte
-+	n        int
-+	mismatch bool
-+}
++type repPQMatchWriter struct { want []byte; n int; mismatch bool }
 +
-+func (w *repPQMatchWriter) Write(p []byte) (int, error) {
-+	if len(p) > len(w.want)-w.n {
-+		w.mismatch = true
-+	} else {
-+		end := w.n + len(p)
-+		w.mismatch = w.mismatch || !bytes.Equal(w.want[w.n:end], p)
-+		w.n = end
-+	}
-+	return len(p), nil
++func (w *repPQMatchWriter) Write(p []byte)(int,error) {
++    if len(p) > len(w.want)-w.n {
++        w.mismatch = true
++    } else {
++        end:=w.n+len(p)
++        w.mismatch = w.mismatch || !bytes.Equal(w.want[w.n:end],p)
++        w.n=end
++    }
++    return len(p),nil
 +}
 +
  func (c *repPQCompressor) Analyze(payload []byte, want int64) (body []byte, rec repPQCompRec, err error) {
  	switch c.Codec {
  	case repPQCodecNone:
-@@ -126604,7 +126630,9 @@
+@@ -126604,7 +126620,9 @@
  		return body, repPQCompRec{ID: repPQCompSnapCmds, Cmds: repSNMarshal(cmds)}, nil
  	case repPQCodecZstd:
  		var plain, units bytes.Buffer
 -		res, err := repZSParse(bytes.NewReader(payload), &plain, &units, repZSOptions{repZSLimits: c.zstdLimits()})
 +		bounds := c.zstdLimits()
-+		bounds.shortFrameHint = want
-+		res, err := repZSParse(bytes.NewReader(payload), &plain, &units, repZSOptions{repZSLimits: bounds})
++        bounds.shortFrameHint = want
++        res, err := repZSParse(bytes.NewReader(payload), &plain, &units, repZSOptions{repZSLimits: bounds})
  		if err != nil {
  			return nil, rec, repPQcorrupt("zstd page: %v", err)
  		}
-@@ -126614,15 +126642,12 @@
+@@ -126614,15 +126632,12 @@
  		z := repPQappendUv(nil, uint64(len(res.Raw)))
  		z = append(append(z, res.Raw...), units.Bytes()...)
  		rec = repPQCompRec{ID: repPQCompZstd, Zstd: z}
 -		var out bytes.Buffer
 -		if err := c.replayZstd(&out, rec, plain.Bytes()); err != nil || !bytes.Equal(out.Bytes(), payload) {
-+		out := repPQMatchWriter{want: payload}
-+		if err := c.replayZstd(&out, rec, plain.Bytes()); err != nil || out.mismatch || out.n != len(payload) {
++        out := repPQMatchWriter{want: payload}
++        if err := c.replayZstd(&out, rec, plain.Bytes()); err != nil || out.mismatch || out.n != len(payload) {
  			return nil, rec, fmt.Errorf("%w: zstd replay differs from the page (%v)", repPQErrUnsupported, err)
  		}
  		return plain.Bytes(), rec, nil
@@ -159,31 +158,31 @@
  		body, seqs, err := hcLz4z3Decode(payload, int(want), hcLz4z3Limits{MaxDecoded: int(c.lim.MaxPage)})
  		if err != nil {
  			return nil, rec, repPQcorrupt("lz4_raw page: %v", err)
-@@ -126721,7 +126746,9 @@
+@@ -126721,7 +126736,9 @@
  	}
  	skel := rec.Zstd[k : k+int(n)]
  	units := rec.Zstd[k+int(n):]
 -	_, err := repZSReplay(w, skel, bytes.NewReader(units), bytes.NewReader(body), c.zstdLimits())
 +	bounds := c.zstdLimits()
-+	bounds.shortFrameHint = int64(len(body))
-+	_, err := repZSReplay(w, skel, bytes.NewReader(units), bytes.NewReader(body), bounds)
++    bounds.shortFrameHint = int64(len(body))
++    _, err := repZSReplay(w, skel, bytes.NewReader(units), bytes.NewReader(body), bounds)
  	return err
  }
  
-@@ -128686,6 +128713,12 @@
+@@ -128686,6 +128703,12 @@
  // exactly; a header or payload that crosses End is an error. fn gets the page with
  // Off/HdrLen set; the raw header is hdr (valid only during the call).
  func (f *repPQFile) Pages(r io.ReaderAt, c *repPQChunk, fn func(p *repPQPage, hdr []byte) error) error {
-+	return f.pagesWithProbe(r, c, func(p *repPQPage, hdr, probe []byte) error {
-+		return fn(p, hdr)
-+	})
++    return f.pagesWithProbe(r,c,func(p *repPQPage,hdr,probe []byte)error{
++        return fn(p,hdr)
++    })
 +}
 +
-+func (f *repPQFile) pagesWithProbe(r io.ReaderAt, c *repPQChunk, fn func(p *repPQPage, hdr, probe []byte) error) error {
++func (f *repPQFile) pagesWithProbe(r io.ReaderAt,c *repPQChunk,fn func(p *repPQPage,hdr,probe []byte)error) error {
  	off := c.Start
  	win := make([]byte, 0, 512)
  	n := 0
-@@ -128725,7 +128758,7 @@
+@@ -128725,7 +128748,7 @@
  		if p.End() > c.End || p.End() < p.Off {
  			return repPQcorrupt("page at %d (%d header + %d payload bytes) runs past its chunk end %d", off, p.HdrLen, p.Comp, c.End)
  		}

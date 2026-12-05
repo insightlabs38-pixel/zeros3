@@ -9,7 +9,18 @@ import (
 )
 
 func TestMA88RingFallback(t *testing.T) {
-	b := bytes.Repeat([]byte("clustered/source/data/000009/part=1/"), 480)
+	b := make([]byte, 17000)
+	x := uint32(0x98454c51)
+	for i := range b {
+		x ^= x << 13
+		x ^= x >> 17
+		x ^= x << 5
+		b[i] = byte(x)
+	}
+	for i := 150; i+64 < len(b); i += 251 {
+		copy(b[i:i+64], b[:64])
+	}
+
 	for _, window := range []int64{16384, 32768, 268435, 2 << 20} {
 		for _, hint := range []int64{1, 65, 512, 8192} {
 			a, c := repZSnewMatchModel(window), repZSnewMatchModelHint(window, hint)

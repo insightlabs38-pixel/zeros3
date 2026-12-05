@@ -1,7 +1,15 @@
 --- a/zeros3.go
 +++ b/zeros3.go
-@@ -75102,7 +75102,11 @@
- 		m.prev = make([]uint32, hint)
+@@ -75097,12 +75097,16 @@
+ 		size <<= 1
+ 	}
+ 	m := &repZSmatchModel{window: window, hbits: hb, mask: size - 1, lo: math.MaxInt64}
+-	if hint := repZSshortFrameHint(window, hint); hint > 0 {
+-		m.smallHeads = make(map[uint32]uint32, min(hint, 8192))
+-		m.prev = make([]uint32, hint)
++	if short := repZSshortFrameHint(window, hint); short > 0 {
++		m.smallHeads = make(map[uint32]uint32, min(short, 8192))
++		m.prev = make([]uint32, short)
  	} else {
  		m.head = make([]uint32, 1<<hb)
 -		m.prev = make([]uint32, size)
