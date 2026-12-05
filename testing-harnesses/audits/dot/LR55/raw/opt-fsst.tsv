@@ -1,0 +1,393 @@
+file	phase	headers	group	mode	workload	stored_B	directory_B	aux_B	reads_avg	fetched_avg_B	p50_ns	p95_ns	encode_ms	modes
+alp_extended.zstd.parquet.hseq	full	40	40	whole-zstd3	storage-only	297	0	0	0	0	0	0	0	
+alp_extended.zstd.parquet.hseq	full	40	40	whole-zstd9	storage-only	285	0	0	0	0	0	0	0	
+alp_extended.zstd.parquet.hseq	full	40	64	fsst	random-cold	627	36	423	2.0	591.0	7877	11397	11.097	fsst=1
+alp_extended.zstd.parquet.hseq	full	40	64	fsst	random-warm	627	36	423	1.0	168.0	7000	12720	11.097	fsst=1
+alp_extended.zstd.parquet.hseq	full	40	64	fsst	cluster-warm	627	36	423	1.0	168.0	3200	3635	11.097	fsst=1
+alp_extended.zstd.parquet.hseq	full	40	64	fsst-point	random-cold	911	36	423	3.0	599.0625	11101	29945	2.05	fsst-point=1
+alp_extended.zstd.parquet.hseq	full	40	64	fsst-point	random-warm	911	36	423	2.0	176.0625	8127	8463	2.05	fsst-point=1
+alp_extended.zstd.parquet.hseq	full	40	64	fsst-point	cluster-warm	911	36	423	2.0	176.29166666666666	8077	8833	2.05	fsst-point=1
+alp_extended.zstd.parquet.hseq	full	40	256	fsst	random-cold	627	36	423	2.0	591.0	8157	15734	2.773	fsst=1
+alp_extended.zstd.parquet.hseq	full	40	256	fsst	random-warm	627	36	423	1.0	168.0	6475	11978	2.773	fsst=1
+alp_extended.zstd.parquet.hseq	full	40	256	fsst	cluster-warm	627	36	423	1.0	168.0	5097	5819	2.773	fsst=1
+alp_extended.zstd.parquet.hseq	full	40	256	fsst-point	random-cold	911	36	423	3.0	599.0625	7676	10005	2.677	fsst-point=1
+alp_extended.zstd.parquet.hseq	full	40	256	fsst-point	random-warm	911	36	423	2.0	176.0625	5718	6409	2.677	fsst-point=1
+alp_extended.zstd.parquet.hseq	full	40	256	fsst-point	cluster-warm	911	36	423	2.0	176.29166666666666	5784	10035	2.677	fsst-point=1
+archive-delta-snappy.parquet.hseq	full	19	19	whole-zstd3	storage-only	287	0	0	0	0	0	0	0	
+archive-delta-snappy.parquet.hseq	full	19	19	whole-zstd9	storage-only	276	0	0	0	0	0	0	0	
+archive-delta-snappy.parquet.hseq	full	19	64	fsst	random-cold	508	36	362	2.0	472.0	6875	13660	2.245	fsst=1
+archive-delta-snappy.parquet.hseq	full	19	64	fsst	random-warm	508	36	362	1.0	110.0	4402	5739	2.245	fsst=1
+archive-delta-snappy.parquet.hseq	full	19	64	fsst	cluster-warm	508	36	362	1.0	110.0	3089	3335	2.245	fsst=1
+archive-delta-snappy.parquet.hseq	full	19	64	fsst-point	random-cold	645	36	362	3.0	455.5833333333333	6359	8202	1.891	fsst-point=1
+archive-delta-snappy.parquet.hseq	full	19	64	fsst-point	random-warm	645	36	362	2.0	93.58333333333333	4366	4617	1.891	fsst-point=1
+archive-delta-snappy.parquet.hseq	full	19	64	fsst-point	cluster-warm	645	36	362	2.0	93.60416666666667	4337	4477	1.891	fsst-point=1
+archive-delta-snappy.parquet.hseq	full	19	256	fsst	random-cold	508	36	362	2.0	472.0	9274	11317	2.099	fsst=1
+archive-delta-snappy.parquet.hseq	full	19	256	fsst	random-warm	508	36	362	1.0	110.0	6589	8372	2.099	fsst=1
+archive-delta-snappy.parquet.hseq	full	19	256	fsst	cluster-warm	508	36	362	1.0	110.0	4942	5288	2.099	fsst=1
+archive-delta-snappy.parquet.hseq	full	19	256	fsst-point	random-cold	645	36	362	3.0	455.5833333333333	6515	7101	2.334	fsst-point=1
+archive-delta-snappy.parquet.hseq	full	19	256	fsst-point	random-warm	645	36	362	2.0	93.58333333333333	4417	4877	2.334	fsst-point=1
+archive-delta-snappy.parquet.hseq	full	19	256	fsst-point	cluster-warm	645	36	362	2.0	93.60416666666667	6039	8093	2.334	fsst-point=1
+arrow-1024w-256rg-0idx-snappy.parquet.hseq	full	16384	16384	whole-zstd3	storage-only	2652	0	0	0	0	0	0	0	
+arrow-1024w-256rg-0idx-snappy.parquet.hseq	full	16384	16384	whole-zstd9	storage-only	2429	0	0	0	0	0	0	0	
+arrow-1024w-256rg-0idx-snappy.parquet.hseq	full	16384	64	fsst	random-cold	212614	2076	1386	2.0	2196.0	12298	17907	38.072	fsst=256
+arrow-1024w-256rg-0idx-snappy.parquet.hseq	full	16384	64	fsst	random-warm	212614	2076	1386	1.0	810.0	8673	14171	38.072	fsst=256
+arrow-1024w-256rg-0idx-snappy.parquet.hseq	full	16384	64	fsst	cluster-warm	212614	2076	1386	1.0	859.0	8678	13781	38.072	fsst=256
+arrow-1024w-256rg-0idx-snappy.parquet.hseq	full	16384	64	fsst-point	random-cold	328326	2076	1386	3.0	1666.6458333333333	15103	18427	28.266	fsst-point=256
+arrow-1024w-256rg-0idx-snappy.parquet.hseq	full	16384	64	fsst-point	random-warm	328326	2076	1386	2.0	280.6458333333333	7561	8092	28.266	fsst-point=256
+arrow-1024w-256rg-0idx-snappy.parquet.hseq	full	16384	64	fsst-point	cluster-warm	328326	2076	1386	2.0	282.375	7577	8062	28.266	fsst-point=256
+arrow-1024w-256rg-0idx-snappy.parquet.hseq	full	16384	256	fsst	random-cold	210118	540	1386	2.0	4611.0	34367	68653	21.28	fsst=64
+arrow-1024w-256rg-0idx-snappy.parquet.hseq	full	16384	256	fsst	random-warm	210118	540	1386	1.0	3225.0	43035	67251	21.28	fsst=64
+arrow-1024w-256rg-0idx-snappy.parquet.hseq	full	16384	256	fsst	cluster-warm	210118	540	1386	1.0	3421.0	26865	43836	21.28	fsst=64
+arrow-1024w-256rg-0idx-snappy.parquet.hseq	full	16384	256	fsst-point	random-cold	325062	540	1386	3.0	2434.6458333333335	21462	25699	23.992	fsst-point=64
+arrow-1024w-256rg-0idx-snappy.parquet.hseq	full	16384	256	fsst-point	random-warm	325062	540	1386	2.0	1048.6458333333333	17862	19148	23.992	fsst-point=64
+arrow-1024w-256rg-0idx-snappy.parquet.hseq	full	16384	256	fsst-point	cluster-warm	325062	540	1386	2.0	1050.375	18037	19580	23.992	fsst-point=64
+arrow-1024w-256rg-1idx-snappy.parquet.hseq	full	16384	16384	whole-zstd3	storage-only	1892	0	0	0	0	0	0	0	
+arrow-1024w-256rg-1idx-snappy.parquet.hseq	full	16384	16384	whole-zstd9	storage-only	1718	0	0	0	0	0	0	0	
+arrow-1024w-256rg-1idx-snappy.parquet.hseq	full	16384	64	fsst	random-cold	130513	2076	1397	2.0	1894.9583333333333	11908	17627	34.694	fsst=256
+arrow-1024w-256rg-1idx-snappy.parquet.hseq	full	16384	64	fsst	random-warm	130513	2076	1397	1.0	497.9583333333333	8047	13891	34.694	fsst=256
+arrow-1024w-256rg-1idx-snappy.parquet.hseq	full	16384	64	fsst	cluster-warm	130513	2076	1397	1.0	473.0	8082	13220	34.694	fsst=256
+arrow-1024w-256rg-1idx-snappy.parquet.hseq	full	16384	64	fsst-point	random-cold	246225	2076	1397	3.0	1672.8541666666667	10811	14872	19.733	fsst-point=256
+arrow-1024w-256rg-1idx-snappy.parquet.hseq	full	16384	64	fsst-point	random-warm	246225	2076	1397	2.0	275.8541666666667	7456	7611	19.733	fsst-point=256
+arrow-1024w-256rg-1idx-snappy.parquet.hseq	full	16384	64	fsst-point	cluster-warm	246225	2076	1397	2.0	275.4375	7496	7852	19.733	fsst-point=256
+arrow-1024w-256rg-1idx-snappy.parquet.hseq	full	16384	256	fsst	random-cold	128017	540	1397	2.0	3373.8333333333335	32845	57167	18.647	fsst=64
+arrow-1024w-256rg-1idx-snappy.parquet.hseq	full	16384	256	fsst	random-warm	128017	540	1397	1.0	1976.8333333333333	30676	56876	18.647	fsst=64
+arrow-1024w-256rg-1idx-snappy.parquet.hseq	full	16384	256	fsst	cluster-warm	128017	540	1397	1.0	1877.0	25112	43045	18.647	fsst=64
+arrow-1024w-256rg-1idx-snappy.parquet.hseq	full	16384	256	fsst-point	random-cold	242961	540	1397	3.0	2440.8541666666665	21082	24777	19.356	fsst-point=64
+arrow-1024w-256rg-1idx-snappy.parquet.hseq	full	16384	256	fsst-point	random-warm	242961	540	1397	2.0	1043.8541666666667	18007	26190	19.356	fsst-point=64
+arrow-1024w-256rg-1idx-snappy.parquet.hseq	full	16384	256	fsst-point	cluster-warm	242961	540	1397	2.0	1043.4375	24216	27721	19.356	fsst-point=64
+arrow-24w-4096rg-1idx-snappy.parquet.hseq	full	192	192	whole-zstd3	storage-only	1239	0	0	0	0	0	0	0	
+arrow-24w-4096rg-1idx-snappy.parquet.hseq	full	192	192	whole-zstd9	storage-only	1223	0	0	0	0	0	0	0	
+arrow-24w-4096rg-1idx-snappy.parquet.hseq	full	192	64	fsst	random-cold	2948	52	1366	2.0	1871.2708333333333	12168	16134	3.103	fsst=3
+arrow-24w-4096rg-1idx-snappy.parquet.hseq	full	192	64	fsst	random-warm	2948	52	1366	1.0	505.2708333333333	9630	17136	3.103	fsst=3
+arrow-24w-4096rg-1idx-snappy.parquet.hseq	full	192	64	fsst	cluster-warm	2948	52	1366	1.0	487.0	4131	5198	3.103	fsst=3
+arrow-24w-4096rg-1idx-snappy.parquet.hseq	full	192	64	fsst-point	random-cold	4304	52	1366	3.0	1642.9375	14857	18427	3.546	fsst-point=3
+arrow-24w-4096rg-1idx-snappy.parquet.hseq	full	192	64	fsst-point	random-warm	4304	52	1366	2.0	276.9375	11112	12369	3.546	fsst-point=3
+arrow-24w-4096rg-1idx-snappy.parquet.hseq	full	192	64	fsst-point	cluster-warm	4304	52	1366	2.0	274.3125	7311	8322	3.546	fsst-point=3
+arrow-24w-4096rg-1idx-snappy.parquet.hseq	full	192	256	fsst	random-cold	2922	36	1366	2.0	2886.0	24352	41443	3.461	fsst=1
+arrow-24w-4096rg-1idx-snappy.parquet.hseq	full	192	256	fsst	random-warm	2922	36	1366	1.0	1520.0	20291	34783	3.461	fsst=1
+arrow-24w-4096rg-1idx-snappy.parquet.hseq	full	192	256	fsst	cluster-warm	2922	36	1366	1.0	1520.0	4601	5598	3.461	fsst=1
+arrow-24w-4096rg-1idx-snappy.parquet.hseq	full	192	256	fsst-point	random-cold	4270	36	1366	3.0	2154.9375	17080	24036	3.422	fsst-point=1
+arrow-24w-4096rg-1idx-snappy.parquet.hseq	full	192	256	fsst-point	random-warm	4270	36	1366	2.0	788.9375	14367	17867	3.422	fsst-point=1
+arrow-24w-4096rg-1idx-snappy.parquet.hseq	full	192	256	fsst-point	cluster-warm	4270	36	1366	2.0	786.3125	14242	22063	3.422	fsst-point=1
+arrow-256w-256rg-1idx-snappy.parquet.hseq	full	8192	8192	whole-zstd3	storage-only	3090	0	0	0	0	0	0	0	
+arrow-256w-256rg-1idx-snappy.parquet.hseq	full	8192	8192	whole-zstd9	storage-only	2783	0	0	0	0	0	0	0	
+arrow-256w-256rg-1idx-snappy.parquet.hseq	full	8192	64	fsst	random-cold	73080	1052	1356	2.0	1905.875	11166	17266	11.656	fsst=128
+arrow-256w-256rg-1idx-snappy.parquet.hseq	full	8192	64	fsst	random-warm	73080	1052	1356	1.0	549.875	7827	12399	11.656	fsst=128
+arrow-256w-256rg-1idx-snappy.parquet.hseq	full	8192	64	fsst	cluster-warm	73080	1052	1356	1.0	573.0	7591	12880	11.656	fsst=128
+arrow-256w-256rg-1idx-snappy.parquet.hseq	full	8192	64	fsst-point	random-cold	130936	1052	1356	3.0	1632.125	15458	21382	12.632	fsst-point=128
+arrow-256w-256rg-1idx-snappy.parquet.hseq	full	8192	64	fsst-point	random-warm	130936	1052	1356	2.0	276.125	7586	12980	12.632	fsst-point=128
+arrow-256w-256rg-1idx-snappy.parquet.hseq	full	8192	64	fsst-point	cluster-warm	130936	1052	1356	2.0	276.75	7491	7872	12.632	fsst-point=128
+arrow-256w-256rg-1idx-snappy.parquet.hseq	full	8192	256	fsst	random-cold	71832	284	1356	2.0	3540.5	32764	69465	11.82	fsst=32
+arrow-256w-256rg-1idx-snappy.parquet.hseq	full	8192	256	fsst	random-warm	71832	284	1356	1.0	2184.5	31928	66230	11.82	fsst=32
+arrow-256w-256rg-1idx-snappy.parquet.hseq	full	8192	256	fsst	cluster-warm	71832	284	1356	1.0	2277.0	29559	45980	11.82	fsst=32
+arrow-256w-256rg-1idx-snappy.parquet.hseq	full	8192	256	fsst-point	random-cold	129304	284	1356	3.0	2400.125	29560	37196	11.64	fsst-point=32
+arrow-256w-256rg-1idx-snappy.parquet.hseq	full	8192	256	fsst-point	random-warm	129304	284	1356	2.0	1044.125	24031	26419	11.64	fsst-point=32
+arrow-256w-256rg-1idx-snappy.parquet.hseq	full	8192	256	fsst-point	cluster-warm	129304	284	1356	2.0	1044.75	17676	18548	11.64	fsst-point=32
+arrow-32x4097-64page-snappy.parquet.hseq	full	1120	1120	whole-zstd3	storage-only	601	0	0	0	0	0	0	0	
+arrow-32x4097-64page-snappy.parquet.hseq	full	1120	1120	whole-zstd9	storage-only	430	0	0	0	0	0	0	0	
+arrow-32x4097-64page-snappy.parquet.hseq	full	1120	64	fsst	random-cold	6148	172	273	2.0	595.0625	10180	16785	3.299	fsst=18
+arrow-32x4097-64page-snappy.parquet.hseq	full	1120	64	fsst	random-warm	6148	172	273	1.0	322.0625	8423	13130	3.299	fsst=18
+arrow-32x4097-64page-snappy.parquet.hseq	full	1120	64	fsst	cluster-warm	6148	172	273	1.0	325.0	6925	12399	3.299	fsst=18
+arrow-32x4097-64page-snappy.parquet.hseq	full	1120	64	fsst-point	random-cold	14060	172	273	3.0	543.3333333333334	9329	10737	3.882	fsst-point=18
+arrow-32x4097-64page-snappy.parquet.hseq	full	1120	64	fsst-point	random-warm	14060	172	273	2.0	270.3333333333333	7426	9284	3.882	fsst-point=18
+arrow-32x4097-64page-snappy.parquet.hseq	full	1120	64	fsst-point	cluster-warm	14060	172	273	2.0	273.0	7331	7511	3.882	fsst-point=18
+arrow-32x4097-64page-snappy.parquet.hseq	full	1120	256	fsst	random-cold	5979	68	273	2.0	1525.8333333333333	28823	48133	3.478	fsst=5
+arrow-32x4097-64page-snappy.parquet.hseq	full	1120	256	fsst	random-warm	5979	68	273	1.0	1252.8333333333333	29234	45759	3.478	fsst=5
+arrow-32x4097-64page-snappy.parquet.hseq	full	1120	256	fsst	cluster-warm	5979	68	273	1.0	1285.0	7776	13971	3.478	fsst=5
+arrow-32x4097-64page-snappy.parquet.hseq	full	1120	256	fsst-point	random-cold	13839	68	273	3.0	1287.3333333333333	19734	31678	3.886	fsst-point=5
+arrow-32x4097-64page-snappy.parquet.hseq	full	1120	256	fsst-point	random-warm	13839	68	273	2.0	1014.3333333333334	17762	23966	3.886	fsst-point=5
+arrow-32x4097-64page-snappy.parquet.hseq	full	1120	256	fsst-point	cluster-warm	13839	68	273	2.0	1041.0	28338	32029	3.886	fsst-point=5
+bss-1.0-NONE.parquet.hseq	full	98	98	whole-zstd3	storage-only	1388	0	0	0	0	0	0	0	
+bss-1.0-NONE.parquet.hseq	full	98	98	whole-zstd9	storage-only	1371	0	0	0	0	0	0	0	
+bss-1.0-NONE.parquet.hseq	full	98	64	fsst	random-cold	3312	44	1051	2.0	2162.0	10471	17546	3.978	fsst=2
+bss-1.0-NONE.parquet.hseq	full	98	64	fsst	random-warm	3312	44	1051	1.0	1111.0	7481	13560	3.978	fsst=2
+bss-1.0-NONE.parquet.hseq	full	98	64	fsst	cluster-warm	3312	44	1051	1.0	1116.0	4187	4827	3.978	fsst=2
+bss-1.0-NONE.parquet.hseq	full	98	64	fsst-point	random-cold	4006	44	1051	3.0	1300.25	14752	16865	3.679	fsst-point=2
+bss-1.0-NONE.parquet.hseq	full	98	64	fsst-point	random-warm	4006	44	1051	2.0	249.25	10570	11838	3.679	fsst-point=2
+bss-1.0-NONE.parquet.hseq	full	98	64	fsst-point	cluster-warm	4006	44	1051	2.0	301.3333333333333	7661	12078	3.679	fsst-point=2
+bss-1.0-NONE.parquet.hseq	full	98	256	fsst	random-cold	3299	36	1051	2.0	3263.0	16665	30797	3.425	fsst=1
+bss-1.0-NONE.parquet.hseq	full	98	256	fsst	random-warm	3299	36	1051	1.0	2212.0	12599	19620	3.425	fsst=1
+bss-1.0-NONE.parquet.hseq	full	98	256	fsst	cluster-warm	3299	36	1051	1.0	2212.0	4327	4948	3.425	fsst=1
+bss-1.0-NONE.parquet.hseq	full	98	256	fsst-point	random-cold	3989	36	1051	3.0	1476.25	11873	14352	3.201	fsst-point=1
+bss-1.0-NONE.parquet.hseq	full	98	256	fsst-point	random-warm	3989	36	1051	2.0	425.25	9374	9795	3.201	fsst-point=1
+bss-1.0-NONE.parquet.hseq	full	98	256	fsst-point	cluster-warm	3989	36	1051	2.0	437.3333333333333	9584	14692	3.201	fsst-point=1
+bss-2.0-LZ4.parquet.hseq	full	112	112	whole-zstd3	storage-only	2082	0	0	0	0	0	0	0	
+bss-2.0-LZ4.parquet.hseq	full	112	112	whole-zstd9	storage-only	2056	0	0	0	0	0	0	0	
+bss-2.0-LZ4.parquet.hseq	full	112	64	fsst	random-cold	4665	44	1172	2.0	2933.4375	12083	20782	4.396	fsst=2
+bss-2.0-LZ4.parquet.hseq	full	112	64	fsst	random-warm	4665	44	1172	1.0	1761.4375	9078	14482	4.396	fsst=2
+bss-2.0-LZ4.parquet.hseq	full	112	64	fsst	cluster-warm	4665	44	1172	1.0	2020.0	4602	5478	4.396	fsst=2
+bss-2.0-LZ4.parquet.hseq	full	112	64	fsst-point	random-cold	5457	44	1172	3.0	1443.5208333333333	10190	11307	4.412	fsst-point=2
+bss-2.0-LZ4.parquet.hseq	full	112	64	fsst-point	random-warm	5457	44	1172	2.0	271.5208333333333	7541	8223	4.412	fsst-point=2
+bss-2.0-LZ4.parquet.hseq	full	112	64	fsst-point	cluster-warm	5457	44	1172	2.0	308.5833333333333	7621	7982	4.412	fsst-point=2
+bss-2.0-LZ4.parquet.hseq	full	112	256	fsst	random-cold	4652	36	1172	2.0	4616.0	19650	26530	4.267	fsst=1
+bss-2.0-LZ4.parquet.hseq	full	112	256	fsst	random-warm	4652	36	1172	1.0	3444.0	15949	23605	4.267	fsst=1
+bss-2.0-LZ4.parquet.hseq	full	112	256	fsst	cluster-warm	4652	36	1172	1.0	3444.0	6600	8303	4.267	fsst=1
+bss-2.0-LZ4.parquet.hseq	full	112	256	fsst-point	random-cold	5440	36	1172	3.0	1663.5208333333333	13029	20711	4.903	fsst-point=1
+bss-2.0-LZ4.parquet.hseq	full	112	256	fsst-point	random-warm	5440	36	1172	2.0	491.5208333333333	10336	10886	4.903	fsst-point=1
+bss-2.0-LZ4.parquet.hseq	full	112	256	fsst-point	cluster-warm	5440	36	1172	2.0	500.5833333333333	10210	12108	4.903	fsst-point=1
+bss-2.0-SNAPPY.parquet.hseq	full	115	115	whole-zstd3	storage-only	2416	0	0	0	0	0	0	0	
+bss-2.0-SNAPPY.parquet.hseq	full	115	115	whole-zstd9	storage-only	2352	0	0	0	0	0	0	0	
+bss-2.0-SNAPPY.parquet.hseq	full	115	64	fsst	random-cold	4902	44	1057	2.0	2976.0625	11467	17246	4.608	fsst=2
+bss-2.0-SNAPPY.parquet.hseq	full	115	64	fsst	random-warm	4902	44	1057	1.0	1919.0625	9234	14051	4.608	fsst=2
+bss-2.0-SNAPPY.parquet.hseq	full	115	64	fsst	cluster-warm	4902	44	1057	1.0	2049.0	4692	8353	4.608	fsst=2
+bss-2.0-SNAPPY.parquet.hseq	full	115	64	fsst-point	random-cold	5715	44	1057	3.0	1338.7916666666667	10691	18638	4.889	fsst-point=2
+bss-2.0-SNAPPY.parquet.hseq	full	115	64	fsst-point	random-warm	5715	44	1057	2.0	281.7916666666667	8022	12800	4.889	fsst-point=2
+bss-2.0-SNAPPY.parquet.hseq	full	115	64	fsst-point	cluster-warm	5715	44	1057	2.0	302.25	7801	8333	4.889	fsst-point=2
+bss-2.0-SNAPPY.parquet.hseq	full	115	256	fsst	random-cold	4889	36	1057	2.0	4853.0	32919	45198	8.242	fsst=1
+bss-2.0-SNAPPY.parquet.hseq	full	115	256	fsst	random-warm	4889	36	1057	1.0	3796.0	24627	39429	8.242	fsst=1
+bss-2.0-SNAPPY.parquet.hseq	full	115	256	fsst	cluster-warm	4889	36	1057	1.0	3796.0	8588	9605	8.242	fsst=1
+bss-2.0-SNAPPY.parquet.hseq	full	115	256	fsst-point	random-cold	5698	36	1057	3.0	1565.5416666666667	21473	23696	6.862	fsst-point=1
+bss-2.0-SNAPPY.parquet.hseq	full	115	256	fsst-point	random-warm	5698	36	1057	2.0	508.5416666666667	16790	18688	6.862	fsst-point=1
+bss-2.0-SNAPPY.parquet.hseq	full	115	256	fsst-point	cluster-warm	5698	36	1057	2.0	506.25	16540	17025	6.862	fsst-point=1
+dd_none.parquet.hseq	full	18	18	whole-zstd3	storage-only	195	0	0	0	0	0	0	0	
+dd_none.parquet.hseq	full	18	18	whole-zstd9	storage-only	185	0	0	0	0	0	0	0	
+dd_none.parquet.hseq	full	18	64	fsst	random-cold	353	36	238	2.0	317.0	10376	13361	3.008	fsst=1
+dd_none.parquet.hseq	full	18	64	fsst	random-warm	353	36	238	1.0	79.0	6935	8814	3.008	fsst=1
+dd_none.parquet.hseq	full	18	64	fsst	cluster-warm	353	36	238	1.0	79.0	5057	5599	3.008	fsst=1
+dd_none.parquet.hseq	full	18	64	fsst-point	random-cold	483	36	238	3.0	326.1666666666667	10456	12399	3.21	fsst-point=1
+dd_none.parquet.hseq	full	18	64	fsst-point	random-warm	483	36	238	2.0	88.16666666666667	7521	7851	3.21	fsst-point=1
+dd_none.parquet.hseq	full	18	64	fsst-point	cluster-warm	483	36	238	2.0	88.8125	7461	7932	3.21	fsst-point=1
+dd_none.parquet.hseq	full	18	256	fsst	random-cold	353	36	238	2.0	317.0	10251	12049	3.299	fsst=1
+dd_none.parquet.hseq	full	18	256	fsst	random-warm	353	36	238	1.0	79.0	6995	8853	3.299	fsst=1
+dd_none.parquet.hseq	full	18	256	fsst	cluster-warm	353	36	238	1.0	79.0	5093	5498	3.299	fsst=1
+dd_none.parquet.hseq	full	18	256	fsst-point	random-cold	483	36	238	3.0	326.1666666666667	10330	12809	2.953	fsst-point=1
+dd_none.parquet.hseq	full	18	256	fsst-point	random-warm	483	36	238	2.0	88.16666666666667	7356	9995	2.953	fsst-point=1
+dd_none.parquet.hseq	full	18	256	fsst-point	cluster-warm	483	36	238	2.0	88.8125	7291	7892	2.953	fsst-point=1
+dd_snappy.parquet.hseq	full	18	18	whole-zstd3	storage-only	221	0	0	0	0	0	0	0	
+dd_snappy.parquet.hseq	full	18	18	whole-zstd9	storage-only	206	0	0	0	0	0	0	0	
+dd_snappy.parquet.hseq	full	18	64	fsst	random-cold	378	36	265	2.0	342.0	10095	12589	2.911	fsst=1
+dd_snappy.parquet.hseq	full	18	64	fsst	random-warm	378	36	265	1.0	77.0	7161	9284	2.911	fsst=1
+dd_snappy.parquet.hseq	full	18	64	fsst	cluster-warm	378	36	265	1.0	77.0	5133	5398	2.911	fsst=1
+dd_snappy.parquet.hseq	full	18	64	fsst-point	random-cold	508	36	265	3.0	353.0	10506	13200	2.959	fsst-point=1
+dd_snappy.parquet.hseq	full	18	64	fsst-point	random-warm	508	36	265	2.0	88.0	7436	7831	2.959	fsst-point=1
+dd_snappy.parquet.hseq	full	18	64	fsst-point	cluster-warm	508	36	265	2.0	88.0	7401	7602	2.959	fsst-point=1
+dd_snappy.parquet.hseq	full	18	256	fsst	random-cold	378	36	265	2.0	342.0	10155	12479	2.858	fsst=1
+dd_snappy.parquet.hseq	full	18	256	fsst	random-warm	378	36	265	1.0	77.0	7096	8663	2.858	fsst=1
+dd_snappy.parquet.hseq	full	18	256	fsst	cluster-warm	378	36	265	1.0	77.0	5098	5438	2.858	fsst=1
+dd_snappy.parquet.hseq	full	18	256	fsst-point	random-cold	508	36	265	3.0	353.0	10516	11988	2.732	fsst-point=1
+dd_snappy.parquet.hseq	full	18	256	fsst-point	random-warm	508	36	265	2.0	88.0	7491	7761	2.732	fsst-point=1
+dd_snappy.parquet.hseq	full	18	256	fsst-point	cluster-warm	508	36	265	2.0	88.0	7456	7772	2.732	fsst-point=1
+dd_zstd.parquet.hseq	full	18	18	whole-zstd3	storage-only	225	0	0	0	0	0	0	0	
+dd_zstd.parquet.hseq	full	18	18	whole-zstd9	storage-only	209	0	0	0	0	0	0	0	
+dd_zstd.parquet.hseq	full	18	64	fsst	random-cold	371	36	258	2.0	335.0	10486	12669	2.887	fsst=1
+dd_zstd.parquet.hseq	full	18	64	fsst	random-warm	371	36	258	1.0	77.0	7040	8753	2.887	fsst=1
+dd_zstd.parquet.hseq	full	18	64	fsst	cluster-warm	371	36	258	1.0	77.0	5148	5448	2.887	fsst=1
+dd_zstd.parquet.hseq	full	18	64	fsst-point	random-cold	501	36	258	3.0	346.0	10381	11978	2.849	fsst-point=1
+dd_zstd.parquet.hseq	full	18	64	fsst-point	random-warm	501	36	258	2.0	88.0	7401	7581	2.849	fsst-point=1
+dd_zstd.parquet.hseq	full	18	64	fsst-point	cluster-warm	501	36	258	2.0	88.0	7421	7771	2.849	fsst-point=1
+dd_zstd.parquet.hseq	full	18	256	fsst	random-cold	371	36	258	2.0	335.0	10095	12219	2.856	fsst=1
+dd_zstd.parquet.hseq	full	18	256	fsst	random-warm	371	36	258	1.0	77.0	7040	8773	2.856	fsst=1
+dd_zstd.parquet.hseq	full	18	256	fsst	cluster-warm	371	36	258	1.0	77.0	5173	5739	2.856	fsst=1
+dd_zstd.parquet.hseq	full	18	256	fsst-point	random-cold	501	36	258	3.0	346.0	10761	12309	2.762	fsst-point=1
+dd_zstd.parquet.hseq	full	18	256	fsst-point	random-warm	501	36	258	2.0	88.0	7697	8272	2.762	fsst-point=1
+dd_zstd.parquet.hseq	full	18	256	fsst-point	cluster-warm	501	36	258	2.0	88.0	7612	8082	2.762	fsst-point=1
+dict-2.0-SNAPPY.parquet.hseq	full	28	28	whole-zstd3	storage-only	471	0	0	0	0	0	0	0	
+dict-2.0-SNAPPY.parquet.hseq	full	28	28	whole-zstd9	storage-only	466	0	0	0	0	0	0	0	
+dict-2.0-SNAPPY.parquet.hseq	full	28	64	fsst	random-cold	1050	36	755	2.0	1014.0	13925	16785	4.369	fsst=1
+dict-2.0-SNAPPY.parquet.hseq	full	28	64	fsst	random-warm	1050	36	755	1.0	259.0	9159	11948	4.369	fsst=1
+dict-2.0-SNAPPY.parquet.hseq	full	28	64	fsst	cluster-warm	1050	36	755	1.0	259.0	5448	5729	4.369	fsst=1
+dict-2.0-SNAPPY.parquet.hseq	full	28	64	fsst-point	random-cold	1250	36	755	3.0	886.8541666666666	12564	13491	4.893	fsst-point=1
+dict-2.0-SNAPPY.parquet.hseq	full	28	64	fsst-point	random-warm	1250	36	755	2.0	131.85416666666666	8763	9745	4.893	fsst-point=1
+dict-2.0-SNAPPY.parquet.hseq	full	28	64	fsst-point	cluster-warm	1250	36	755	2.0	135.875	8593	8993	4.893	fsst-point=1
+dict-2.0-SNAPPY.parquet.hseq	full	28	256	fsst	random-cold	1050	36	755	2.0	1014.0	13340	16866	4.253	fsst=1
+dict-2.0-SNAPPY.parquet.hseq	full	28	256	fsst	random-warm	1050	36	755	1.0	259.0	9053	11928	4.253	fsst=1
+dict-2.0-SNAPPY.parquet.hseq	full	28	256	fsst	cluster-warm	1050	36	755	1.0	259.0	5453	5839	4.253	fsst=1
+dict-2.0-SNAPPY.parquet.hseq	full	28	256	fsst-point	random-cold	1250	36	755	3.0	886.8541666666666	12784	16164	4.255	fsst-point=1
+dict-2.0-SNAPPY.parquet.hseq	full	28	256	fsst-point	random-warm	1250	36	755	2.0	131.85416666666666	8693	9364	4.255	fsst-point=1
+dict-2.0-SNAPPY.parquet.hseq	full	28	256	fsst-point	cluster-warm	1250	36	755	2.0	135.875	8713	9164	4.255	fsst-point=1
+go-long-header-mixed.parquet.hseq	full	110	110	whole-zstd3	storage-only	34206	0	0	0	0	0	0	0	
+go-long-header-mixed.parquet.hseq	full	110	110	whole-zstd9	storage-only	31061	0	0	0	0	0	0	0	
+go-long-header-mixed.parquet.hseq	full	110	64	fsst	random-cold	79355	44	954	2.0	39463.583333333336	31733	44337	11.315	fsst=2
+go-long-header-mixed.parquet.hseq	full	110	64	fsst	random-warm	79355	44	954	1.0	38509.583333333336	26260	34221	11.315	fsst=2
+go-long-header-mixed.parquet.hseq	full	110	64	fsst	cluster-warm	79355	44	954	1.0	35165.0	17201	25198	11.315	fsst=2
+go-long-header-mixed.parquet.hseq	full	110	64	fsst-point	random-cold	80043	44	954	3.0	1865.875	17476	20871	8.643	fsst-point=2
+go-long-header-mixed.parquet.hseq	full	110	64	fsst-point	random-warm	80043	44	954	2.0	911.875	8868	10155	8.643	fsst-point=2
+go-long-header-mixed.parquet.hseq	full	110	64	fsst-point	cluster-warm	80043	44	954	2.0	933.5833333333334	8909	15754	8.643	fsst-point=2
+go-long-header-mixed.parquet.hseq	full	110	256	fsst	random-cold	79342	36	954	2.0	79306.0	59619	73992	8.228	fsst=1
+go-long-header-mixed.parquet.hseq	full	110	256	fsst	random-warm	79342	36	954	1.0	78352.0	48939	60160	8.228	fsst=1
+go-long-header-mixed.parquet.hseq	full	110	256	fsst	cluster-warm	79342	36	954	1.0	78352.0	32253	41362	8.228	fsst=1
+go-long-header-mixed.parquet.hseq	full	110	256	fsst-point	random-cold	80026	36	954	3.0	2079.875	16565	21853	7.552	fsst-point=1
+go-long-header-mixed.parquet.hseq	full	110	256	fsst-point	random-warm	80026	36	954	2.0	1125.875	11647	13601	7.552	fsst-point=1
+go-long-header-mixed.parquet.hseq	full	110	256	fsst-point	cluster-warm	80026	36	954	2.0	1117.5833333333333	11417	18318	7.552	fsst-point=1
+go-long-header-none.parquet.hseq	full	54	54	whole-zstd3	storage-only	17321	0	0	0	0	0	0	0	
+go-long-header-none.parquet.hseq	full	54	54	whole-zstd9	storage-only	15713	0	0	0	0	0	0	0	
+go-long-header-none.parquet.hseq	full	54	64	fsst	random-cold	36129	36	936	2.0	36093.0	28423	35924	7.271	fsst=1
+go-long-header-none.parquet.hseq	full	54	64	fsst	random-warm	36129	36	936	1.0	35157.0	25533	32790	7.271	fsst=1
+go-long-header-none.parquet.hseq	full	54	64	fsst	cluster-warm	36129	36	936	1.0	35157.0	16174	16675	7.271	fsst=1
+go-long-header-none.parquet.hseq	full	54	64	fsst-point	random-cold	36457	36	936	3.0	1854.125	10846	12239	6.85	fsst-point=1
+go-long-header-none.parquet.hseq	full	54	64	fsst-point	random-warm	36457	36	936	2.0	918.125	8508	9103	6.85	fsst-point=1
+go-long-header-none.parquet.hseq	full	54	64	fsst-point	cluster-warm	36457	36	936	2.0	735.1666666666666	7897	8453	6.85	fsst-point=1
+go-long-header-none.parquet.hseq	full	54	256	fsst	random-cold	36129	36	936	2.0	36093.0	28247	34783	7.037	fsst=1
+go-long-header-none.parquet.hseq	full	54	256	fsst	random-warm	36129	36	936	1.0	35157.0	24607	31788	7.037	fsst=1
+go-long-header-none.parquet.hseq	full	54	256	fsst	cluster-warm	36129	36	936	1.0	35157.0	16274	16965	7.037	fsst=1
+go-long-header-none.parquet.hseq	full	54	256	fsst-point	random-cold	36457	36	936	3.0	1854.125	10801	12568	6.819	fsst-point=1
+go-long-header-none.parquet.hseq	full	54	256	fsst-point	random-warm	36457	36	936	2.0	918.125	8462	8904	6.819	fsst-point=1
+go-long-header-none.parquet.hseq	full	54	256	fsst-point	cluster-warm	36457	36	936	2.0	735.1666666666666	7942	8904	6.819	fsst-point=1
+go-long-header-snappy.parquet.hseq	full	37	37	whole-zstd3	storage-only	28599	0	0	0	0	0	0	0	
+go-long-header-snappy.parquet.hseq	full	37	37	whole-zstd9	storage-only	25923	0	0	0	0	0	0	0	
+go-long-header-snappy.parquet.hseq	full	37	64	fsst	random-cold	74309	36	1023	2.0	74273.0	42199	48263	7.318	fsst=1
+go-long-header-snappy.parquet.hseq	full	37	64	fsst	random-warm	74309	36	1023	1.0	73250.0	35529	41743	7.318	fsst=1
+go-long-header-snappy.parquet.hseq	full	37	64	fsst	cluster-warm	74309	36	1023	1.0	73250.0	30446	31858	7.318	fsst=1
+go-long-header-snappy.parquet.hseq	full	37	64	fsst-point	random-cold	74535	36	1023	3.0	3125.6666666666665	11747	14081	7.517	fsst-point=1
+go-long-header-snappy.parquet.hseq	full	37	64	fsst-point	random-warm	74535	36	1023	2.0	2102.6666666666665	8909	9885	7.517	fsst-point=1
+go-long-header-snappy.parquet.hseq	full	37	64	fsst-point	cluster-warm	74535	36	1023	2.0	1826.125	8738	9244	7.517	fsst-point=1
+go-long-header-snappy.parquet.hseq	full	37	256	fsst	random-cold	74309	36	1023	2.0	74273.0	37727	51668	7.456	fsst=1
+go-long-header-snappy.parquet.hseq	full	37	256	fsst	random-warm	74309	36	1023	1.0	73250.0	35213	40792	7.456	fsst=1
+go-long-header-snappy.parquet.hseq	full	37	256	fsst	cluster-warm	74309	36	1023	1.0	73250.0	30516	31758	7.456	fsst=1
+go-long-header-snappy.parquet.hseq	full	37	256	fsst-point	random-cold	74535	36	1023	3.0	3125.6666666666665	11417	13380	7.328	fsst-point=1
+go-long-header-snappy.parquet.hseq	full	37	256	fsst-point	random-warm	74535	36	1023	2.0	2102.6666666666665	8933	9905	7.328	fsst-point=1
+go-long-header-snappy.parquet.hseq	full	37	256	fsst-point	cluster-warm	74535	36	1023	2.0	1826.125	8577	9154	7.328	fsst-point=1
+nyc-green-2025-01.parquet.hseq	full	42	42	whole-zstd3	storage-only	720	0	0	0	0	0	0	0	
+nyc-green-2025-01.parquet.hseq	full	42	42	whole-zstd9	storage-only	704	0	0	0	0	0	0	0	
+nyc-green-2025-01.parquet.hseq	full	42	64	fsst	random-cold	1420	36	994	2.0	1384.0	9154	12729	2.832	fsst=1
+nyc-green-2025-01.parquet.hseq	full	42	64	fsst	random-warm	1420	36	994	1.0	390.0	6435	10295	2.832	fsst=1
+nyc-green-2025-01.parquet.hseq	full	42	64	fsst	cluster-warm	1420	36	994	1.0	390.0	3355	3665	2.832	fsst=1
+nyc-green-2025-01.parquet.hseq	full	42	64	fsst-point	random-cold	1718	36	994	3.0	1183.0	8593	13230	2.437	fsst-point=1
+nyc-green-2025-01.parquet.hseq	full	42	64	fsst-point	random-warm	1718	36	994	2.0	189.0	6059	6329	2.437	fsst-point=1
+nyc-green-2025-01.parquet.hseq	full	42	64	fsst-point	cluster-warm	1718	36	994	2.0	186.08333333333334	5999	6229	2.437	fsst-point=1
+nyc-green-2025-01.parquet.hseq	full	42	256	fsst	random-cold	1420	36	994	2.0	1384.0	9289	13220	2.487	fsst=1
+nyc-green-2025-01.parquet.hseq	full	42	256	fsst	random-warm	1420	36	994	1.0	390.0	6124	9915	2.487	fsst=1
+nyc-green-2025-01.parquet.hseq	full	42	256	fsst	cluster-warm	1420	36	994	1.0	390.0	3380	3686	2.487	fsst=1
+nyc-green-2025-01.parquet.hseq	full	42	256	fsst-point	random-cold	1718	36	994	3.0	1183.0	8693	9414	2.584	fsst-point=1
+nyc-green-2025-01.parquet.hseq	full	42	256	fsst-point	random-warm	1718	36	994	2.0	189.0	6205	6480	2.584	fsst-point=1
+nyc-green-2025-01.parquet.hseq	full	42	256	fsst-point	cluster-warm	1718	36	994	2.0	186.08333333333334	6149	6329	2.584	fsst-point=1
+nyc-yellow-2024-02.parquet.hseq	full	174	174	whole-zstd3	storage-only	1466	0	0	0	0	0	0	0	
+nyc-yellow-2024-02.parquet.hseq	full	174	174	whole-zstd9	storage-only	1438	0	0	0	0	0	0	0	
+nyc-yellow-2024-02.parquet.hseq	full	174	64	fsst	random-cold	2956	52	1363	2.0	1889.375	12088	15994	3.243	fsst=3
+nyc-yellow-2024-02.parquet.hseq	full	174	64	fsst	random-warm	2956	52	1363	1.0	526.375	9033	13140	3.243	fsst=3
+nyc-yellow-2024-02.parquet.hseq	full	174	64	fsst	cluster-warm	2956	52	1363	1.0	569.0	4016	4787	3.243	fsst=3
+nyc-yellow-2024-02.parquet.hseq	full	174	64	fsst-point	random-cold	4186	52	1363	3.0	1622.1041666666667	10421	10926	3.141	fsst-point=3
+nyc-yellow-2024-02.parquet.hseq	full	174	64	fsst-point	random-warm	4186	52	1363	2.0	259.1041666666667	7582	7822	3.141	fsst-point=3
+nyc-yellow-2024-02.parquet.hseq	full	174	64	fsst-point	cluster-warm	4186	52	1363	2.0	275.4791666666667	7556	7762	3.141	fsst-point=3
+nyc-yellow-2024-02.parquet.hseq	full	174	256	fsst	random-cold	2930	36	1363	2.0	2894.0	21076	36585	3.122	fsst=1
+nyc-yellow-2024-02.parquet.hseq	full	174	256	fsst	random-warm	2930	36	1363	1.0	1531.0	16149	33711	3.122	fsst=1
+nyc-yellow-2024-02.parquet.hseq	full	174	256	fsst	cluster-warm	2930	36	1363	1.0	1531.0	4411	5298	3.122	fsst=1
+nyc-yellow-2024-02.parquet.hseq	full	174	256	fsst-point	random-cold	4152	36	1363	3.0	2080.1041666666665	16229	18398	3.641	fsst-point=1
+nyc-yellow-2024-02.parquet.hseq	full	174	256	fsst-point	random-warm	4152	36	1363	2.0	717.1041666666666	13425	13770	3.641	fsst-point=1
+nyc-yellow-2024-02.parquet.hseq	full	174	256	fsst-point	cluster-warm	4152	36	1363	2.0	715.4791666666666	13375	13800	3.641	fsst-point=1
+pa_brotli_q11.parquet.hseq	full	45	45	whole-zstd3	storage-only	714	0	0	0	0	0	0	0	
+pa_brotli_q11.parquet.hseq	full	45	45	whole-zstd9	storage-only	713	0	0	0	0	0	0	0	
+pa_brotli_q11.parquet.hseq	full	45	64	fsst	random-cold	1513	36	1070	2.0	1477.0	9113	13400	2.941	fsst=1
+pa_brotli_q11.parquet.hseq	full	45	64	fsst	random-warm	1513	36	1070	1.0	407.0	6144	10335	2.941	fsst=1
+pa_brotli_q11.parquet.hseq	full	45	64	fsst	cluster-warm	1513	36	1070	1.0	407.0	3380	3686	2.941	fsst=1
+pa_brotli_q11.parquet.hseq	full	45	64	fsst-point	random-cold	1832	36	1070	3.0	1270.7291666666667	8973	9624	2.905	fsst-point=1
+pa_brotli_q11.parquet.hseq	full	45	64	fsst-point	random-warm	1832	36	1070	2.0	200.72916666666666	6345	6570	2.905	fsst-point=1
+pa_brotli_q11.parquet.hseq	full	45	64	fsst-point	cluster-warm	1832	36	1070	2.0	198.54166666666666	6250	6610	2.905	fsst-point=1
+pa_brotli_q11.parquet.hseq	full	45	256	fsst	random-cold	1513	36	1070	2.0	1477.0	9534	13420	3.129	fsst=1
+pa_brotli_q11.parquet.hseq	full	45	256	fsst	random-warm	1513	36	1070	1.0	407.0	6104	10136	3.129	fsst=1
+pa_brotli_q11.parquet.hseq	full	45	256	fsst	cluster-warm	1513	36	1070	1.0	407.0	3380	3666	3.129	fsst=1
+pa_brotli_q11.parquet.hseq	full	45	256	fsst-point	random-cold	1832	36	1070	3.0	1270.7291666666667	8988	10526	2.946	fsst-point=1
+pa_brotli_q11.parquet.hseq	full	45	256	fsst-point	random-warm	1832	36	1070	2.0	200.72916666666666	6374	6620	2.946	fsst-point=1
+pa_brotli_q11.parquet.hseq	full	45	256	fsst-point	cluster-warm	1832	36	1070	2.0	198.54166666666666	6259	6530	2.946	fsst-point=1
+pa_delta.parquet.hseq	full	3	3	whole-zstd3	storage-only	161	0	0	0	0	0	0	0	
+pa_delta.parquet.hseq	full	3	3	whole-zstd9	storage-only	159	0	0	0	0	0	0	0	
+pa_delta.parquet.hseq	full	3	64	fsst	random-cold	272	36	203	2.0	236.0	5042	6530	1.786	fsst=1
+pa_delta.parquet.hseq	full	3	64	fsst	random-warm	272	36	203	1.0	33.0	3165	3365	1.786	fsst=1
+pa_delta.parquet.hseq	full	3	64	fsst	cluster-warm	272	36	203	1.0	33.0	2984	3044	1.786	fsst=1
+pa_delta.parquet.hseq	full	3	64	fsst-point	random-cold	297	36	203	3.0	236.45833333333334	5508	6760	1.803	fsst-point=1
+pa_delta.parquet.hseq	full	3	64	fsst-point	random-warm	297	36	203	2.0	33.458333333333336	3790	4076	1.803	fsst-point=1
+pa_delta.parquet.hseq	full	3	64	fsst-point	cluster-warm	297	36	203	2.0	34.0	3740	3986	1.803	fsst-point=1
+pa_delta.parquet.hseq	full	3	256	fsst	random-cold	272	36	203	2.0	236.0	4982	6169	1.588	fsst=1
+pa_delta.parquet.hseq	full	3	256	fsst	random-warm	272	36	203	1.0	33.0	3234	3356	1.588	fsst=1
+pa_delta.parquet.hseq	full	3	256	fsst	cluster-warm	272	36	203	1.0	33.0	2984	3065	1.588	fsst=1
+pa_delta.parquet.hseq	full	3	256	fsst-point	random-cold	297	36	203	3.0	236.45833333333334	5504	6200	1.706	fsst-point=1
+pa_delta.parquet.hseq	full	3	256	fsst-point	random-warm	297	36	203	2.0	33.458333333333336	3756	4086	1.706	fsst-point=1
+pa_delta.parquet.hseq	full	3	256	fsst-point	cluster-warm	297	36	203	2.0	34.0	3741	3915	1.706	fsst-point=1
+pa_gzip.parquet.hseq	full	15	15	whole-zstd3	storage-only	355	0	0	0	0	0	0	0	
+pa_gzip.parquet.hseq	full	15	15	whole-zstd9	storage-only	345	0	0	0	0	0	0	0	
+pa_gzip.parquet.hseq	full	15	64	fsst	random-cold	589	36	452	2.0	553.0	6359	7401	2.362	fsst=1
+pa_gzip.parquet.hseq	full	15	64	fsst	random-warm	589	36	452	1.0	101.0	4216	5237	2.362	fsst=1
+pa_gzip.parquet.hseq	full	15	64	fsst	cluster-warm	589	36	452	1.0	101.0	3049	3175	2.362	fsst=1
+pa_gzip.parquet.hseq	full	15	64	fsst-point	random-cold	698	36	452	3.0	531.0208333333334	6334	7171	2.163	fsst-point=1
+pa_gzip.parquet.hseq	full	15	64	fsst-point	random-warm	698	36	452	2.0	79.02083333333333	4337	4667	2.163	fsst-point=1
+pa_gzip.parquet.hseq	full	15	64	fsst-point	cluster-warm	698	36	452	2.0	76.0	4242	4406	2.163	fsst-point=1
+pa_gzip.parquet.hseq	full	15	256	fsst	random-cold	589	36	452	2.0	553.0	6329	7231	2.107	fsst=1
+pa_gzip.parquet.hseq	full	15	256	fsst	random-warm	589	36	452	1.0	101.0	4277	5238	2.107	fsst=1
+pa_gzip.parquet.hseq	full	15	256	fsst	cluster-warm	589	36	452	1.0	101.0	3049	3175	2.107	fsst=1
+pa_gzip.parquet.hseq	full	15	256	fsst-point	random-cold	698	36	452	3.0	531.0208333333334	6330	7712	2.093	fsst-point=1
+pa_gzip.parquet.hseq	full	15	256	fsst-point	random-warm	698	36	452	2.0	79.02083333333333	4422	4727	2.093	fsst-point=1
+pa_gzip.parquet.hseq	full	15	256	fsst-point	cluster-warm	698	36	452	2.0	76.0	4317	4547	2.093	fsst-point=1
+pa_nested.parquet.hseq	full	4	4	whole-zstd3	storage-only	138	0	0	0	0	0	0	0	
+pa_nested.parquet.hseq	full	4	4	whole-zstd9	storage-only	136	0	0	0	0	0	0	0	
+pa_nested.parquet.hseq	full	4	64	fsst	random-cold	239	36	171	2.0	203.0	5017	6239	1.529	fsst=1
+pa_nested.parquet.hseq	full	4	64	fsst	random-warm	239	36	171	1.0	32.0	3240	3776	1.529	fsst=1
+pa_nested.parquet.hseq	full	4	64	fsst	cluster-warm	239	36	171	1.0	32.0	2939	3074	1.529	fsst=1
+pa_nested.parquet.hseq	full	4	64	fsst-point	random-cold	271	36	171	3.0	206.04166666666666	5518	6470	1.546	fsst-point=1
+pa_nested.parquet.hseq	full	4	64	fsst-point	random-warm	271	36	171	2.0	35.041666666666664	3830	4066	1.546	fsst-point=1
+pa_nested.parquet.hseq	full	4	64	fsst-point	cluster-warm	271	36	171	2.0	32.0	3745	4076	1.546	fsst-point=1
+pa_nested.parquet.hseq	full	4	256	fsst	random-cold	239	36	171	2.0	203.0	5063	6430	2.599	fsst=1
+pa_nested.parquet.hseq	full	4	256	fsst	random-warm	239	36	171	1.0	32.0	3295	3615	2.599	fsst=1
+pa_nested.parquet.hseq	full	4	256	fsst	cluster-warm	239	36	171	1.0	32.0	2965	3084	2.599	fsst=1
+pa_nested.parquet.hseq	full	4	256	fsst-point	random-cold	271	36	171	3.0	206.04166666666666	5603	7522	1.495	fsst-point=1
+pa_nested.parquet.hseq	full	4	256	fsst-point	random-warm	271	36	171	2.0	35.041666666666664	3846	4136	1.495	fsst-point=1
+pa_nested.parquet.hseq	full	4	256	fsst-point	cluster-warm	271	36	171	2.0	32.0	3826	4056	1.495	fsst-point=1
+pa_zstd_v1.parquet.hseq	full	45	45	whole-zstd3	storage-only	706	0	0	0	0	0	0	0	
+pa_zstd_v1.parquet.hseq	full	45	45	whole-zstd9	storage-only	698	0	0	0	0	0	0	0	
+pa_zstd_v1.parquet.hseq	full	45	64	fsst	random-cold	1414	36	993	2.0	1378.0	9054	12909	4.109	fsst=1
+pa_zstd_v1.parquet.hseq	full	45	64	fsst	random-warm	1414	36	993	1.0	385.0	6464	10385	4.109	fsst=1
+pa_zstd_v1.parquet.hseq	full	45	64	fsst	cluster-warm	1414	36	993	1.0	385.0	3450	3756	4.109	fsst=1
+pa_zstd_v1.parquet.hseq	full	45	64	fsst-point	random-cold	1733	36	993	3.0	1193.2083333333333	8823	9505	2.703	fsst-point=1
+pa_zstd_v1.parquet.hseq	full	45	64	fsst-point	random-warm	1733	36	993	2.0	200.20833333333334	6229	6620	2.703	fsst-point=1
+pa_zstd_v1.parquet.hseq	full	45	64	fsst-point	cluster-warm	1733	36	993	2.0	198.9375	6179	6580	2.703	fsst-point=1
+pa_zstd_v1.parquet.hseq	full	45	256	fsst	random-cold	1414	36	993	2.0	1378.0	9063	13029	2.695	fsst=1
+pa_zstd_v1.parquet.hseq	full	45	256	fsst	random-warm	1414	36	993	1.0	385.0	6094	10375	2.695	fsst=1
+pa_zstd_v1.parquet.hseq	full	45	256	fsst	cluster-warm	1414	36	993	1.0	385.0	3410	3595	2.695	fsst=1
+pa_zstd_v1.parquet.hseq	full	45	256	fsst-point	random-cold	1733	36	993	3.0	1193.2083333333333	8774	14432	2.644	fsst-point=1
+pa_zstd_v1.parquet.hseq	full	45	256	fsst-point	random-warm	1733	36	993	2.0	200.20833333333334	6315	6841	2.644	fsst-point=1
+pa_zstd_v1.parquet.hseq	full	45	256	fsst-point	cluster-warm	1733	36	993	2.0	198.9375	6164	6300	2.644	fsst-point=1
+plain-2.0-LZ4.parquet.hseq	full	77	77	whole-zstd3	storage-only	1363	0	0	0	0	0	0	0	
+plain-2.0-LZ4.parquet.hseq	full	77	77	whole-zstd9	storage-only	1276	0	0	0	0	0	0	0	
+plain-2.0-LZ4.parquet.hseq	full	77	64	fsst	random-cold	2639	44	1166	2.0	2198.875	11142	16756	3.493	fsst=2
+plain-2.0-LZ4.parquet.hseq	full	77	64	fsst	random-warm	2639	44	1166	1.0	1032.875	8623	13511	3.493	fsst=2
+plain-2.0-LZ4.parquet.hseq	full	77	64	fsst	cluster-warm	2639	44	1166	1.0	1139.0	4026	4366	3.493	fsst=2
+plain-2.0-LZ4.parquet.hseq	full	77	64	fsst-point	random-cold	3186	44	1166	3.0	1427.4791666666667	10190	10757	3.55	fsst-point=2
+plain-2.0-LZ4.parquet.hseq	full	77	64	fsst-point	random-warm	3186	44	1166	2.0	261.4791666666667	7576	8082	3.55	fsst-point=2
+plain-2.0-LZ4.parquet.hseq	full	77	64	fsst-point	cluster-warm	3186	44	1166	2.0	283.6666666666667	7466	7611	3.55	fsst-point=2
+plain-2.0-LZ4.parquet.hseq	full	77	256	fsst	random-cold	2626	36	1166	2.0	2590.0	12659	19980	3.548	fsst=1
+plain-2.0-LZ4.parquet.hseq	full	77	256	fsst	random-warm	2626	36	1166	1.0	1424.0	9905	16726	3.548	fsst=1
+plain-2.0-LZ4.parquet.hseq	full	77	256	fsst	cluster-warm	2626	36	1166	1.0	1424.0	4041	4456	3.548	fsst=1
+plain-2.0-LZ4.parquet.hseq	full	77	256	fsst-point	random-cold	3169	36	1166	3.0	1504.9791666666667	10762	11408	3.405	fsst-point=1
+plain-2.0-LZ4.parquet.hseq	full	77	256	fsst-point	random-warm	3169	36	1166	2.0	338.9791666666667	8183	8543	3.405	fsst-point=1
+plain-2.0-LZ4.parquet.hseq	full	77	256	fsst-point	cluster-warm	3169	36	1166	2.0	335.6666666666667	8117	8493	3.405	fsst-point=1
+rle-2.0-SNAPPY.parquet.hseq	full	74	74	whole-zstd3	storage-only	1333	0	0	0	0	0	0	0	
+rle-2.0-SNAPPY.parquet.hseq	full	74	74	whole-zstd9	storage-only	1252	0	0	0	0	0	0	0	
+rle-2.0-SNAPPY.parquet.hseq	full	74	64	fsst	random-cold	2693	44	1226	2.0	2374.2916666666665	11938	17095	3.513	fsst=2
+rle-2.0-SNAPPY.parquet.hseq	full	74	64	fsst	random-warm	2693	44	1226	1.0	1148.2916666666667	9289	14291	3.513	fsst=2
+rle-2.0-SNAPPY.parquet.hseq	full	74	64	fsst	cluster-warm	2693	44	1226	1.0	1188.0	4066	4496	3.513	fsst=2
+rle-2.0-SNAPPY.parquet.hseq	full	74	64	fsst-point	random-cold	3219	44	1226	3.0	1503.6875	10340	11487	3.834	fsst-point=2
+rle-2.0-SNAPPY.parquet.hseq	full	74	64	fsst-point	random-warm	3219	44	1226	2.0	277.6875	7641	7952	3.834	fsst-point=2
+rle-2.0-SNAPPY.parquet.hseq	full	74	64	fsst-point	cluster-warm	3219	44	1226	2.0	284.1041666666667	7571	7812	3.834	fsst-point=2
+rle-2.0-SNAPPY.parquet.hseq	full	74	256	fsst	random-cold	2680	36	1226	2.0	2644.0	12388	18878	3.589	fsst=1
+rle-2.0-SNAPPY.parquet.hseq	full	74	256	fsst	random-warm	2680	36	1226	1.0	1418.0	9569	14492	3.589	fsst=1
+rle-2.0-SNAPPY.parquet.hseq	full	74	256	fsst	cluster-warm	2680	36	1226	1.0	1418.0	4066	4467	3.589	fsst=1
+rle-2.0-SNAPPY.parquet.hseq	full	74	256	fsst-point	random-cold	3202	36	1226	3.0	1552.6875	10741	11377	3.522	fsst-point=1
+rle-2.0-SNAPPY.parquet.hseq	full	74	256	fsst-point	random-warm	3202	36	1226	2.0	326.6875	8067	8442	3.522	fsst-point=1
+rle-2.0-SNAPPY.parquet.hseq	full	74	256	fsst-point	cluster-warm	3202	36	1226	2.0	324.1041666666667	7997	8293	3.522	fsst-point=1
+sqlite-delta-none.parquet.hseq	full	20	20	whole-zstd3	storage-only	252	0	0	0	0	0	0	0	
+sqlite-delta-none.parquet.hseq	full	20	20	whole-zstd9	storage-only	230	0	0	0	0	0	0	0	
+sqlite-delta-none.parquet.hseq	full	20	64	fsst	random-cold	523	36	364	2.0	487.0	6520	7902	2.421	fsst=1
+sqlite-delta-none.parquet.hseq	full	20	64	fsst	random-warm	523	36	364	1.0	123.0	4442	5808	2.421	fsst=1
+sqlite-delta-none.parquet.hseq	full	20	64	fsst	cluster-warm	523	36	364	1.0	123.0	3134	3345	2.421	fsst=1
+sqlite-delta-none.parquet.hseq	full	20	64	fsst-point	random-cold	667	36	364	3.0	461.9791666666667	6525	7121	2.134	fsst-point=1
+sqlite-delta-none.parquet.hseq	full	20	64	fsst-point	random-warm	667	36	364	2.0	97.97916666666667	4552	4737	2.134	fsst-point=1
+sqlite-delta-none.parquet.hseq	full	20	64	fsst-point	cluster-warm	667	36	364	2.0	98.0	4597	4857	2.134	fsst-point=1
+sqlite-delta-none.parquet.hseq	full	20	256	fsst	random-cold	523	36	364	2.0	487.0	6490	7822	2.078	fsst=1
+sqlite-delta-none.parquet.hseq	full	20	256	fsst	random-warm	523	36	364	1.0	123.0	4526	5778	2.078	fsst=1
+sqlite-delta-none.parquet.hseq	full	20	256	fsst	cluster-warm	523	36	364	1.0	123.0	3145	3385	2.078	fsst=1
+sqlite-delta-none.parquet.hseq	full	20	256	fsst-point	random-cold	667	36	364	3.0	461.9791666666667	6519	8283	1.971	fsst-point=1
+sqlite-delta-none.parquet.hseq	full	20	256	fsst-point	random-warm	667	36	364	2.0	97.97916666666667	4496	4677	1.971	fsst-point=1
+sqlite-delta-none.parquet.hseq	full	20	256	fsst-point	cluster-warm	667	36	364	2.0	98.0	4476	4607	1.971	fsst-point=1
+stream-py-flush-q9.parquet.hseq	full	1	1	whole-zstd3	storage-only	56	0	0	0	0	0	0	0	
+stream-py-flush-q9.parquet.hseq	full	1	1	whole-zstd9	storage-only	56	0	0	0	0	0	0	0	
+stream-py-flush-q9.parquet.hseq	full	1	64	fsst	random-cold	90	36	45	2.0	54.0	4402	4957	1.143	fsst=1
+stream-py-flush-q9.parquet.hseq	full	1	64	fsst	random-warm	90	36	45	1.0	9.0	2864	3015	1.143	fsst=1
+stream-py-flush-q9.parquet.hseq	full	1	64	fsst	cluster-warm	90	36	45	1.0	9.0	2874	3045	1.143	fsst=1
+stream-py-flush-q9.parquet.hseq	full	1	64	fsst-point	random-cold	101	36	45	3.0	65.0	5078	6199	1.043	fsst-point=1
+stream-py-flush-q9.parquet.hseq	full	1	64	fsst-point	random-warm	101	36	45	2.0	20.0	3556	3686	1.043	fsst-point=1
+stream-py-flush-q9.parquet.hseq	full	1	64	fsst-point	cluster-warm	101	36	45	2.0	20.0	3520	3655	1.043	fsst-point=1
+stream-py-flush-q9.parquet.hseq	full	1	256	fsst	random-cold	90	36	45	2.0	54.0	4427	5388	1.081	fsst=1
+stream-py-flush-q9.parquet.hseq	full	1	256	fsst	random-warm	90	36	45	1.0	9.0	2914	3565	1.081	fsst=1
+stream-py-flush-q9.parquet.hseq	full	1	256	fsst	cluster-warm	90	36	45	1.0	9.0	2884	3064	1.081	fsst=1
+stream-py-flush-q9.parquet.hseq	full	1	256	fsst-point	random-cold	101	36	45	3.0	65.0	5043	5388	1.067	fsst-point=1
+stream-py-flush-q9.parquet.hseq	full	1	256	fsst-point	random-warm	101	36	45	2.0	20.0	3565	3745	1.067	fsst-point=1
+stream-py-flush-q9.parquet.hseq	full	1	256	fsst-point	cluster-warm	101	36	45	2.0	20.0	3566	3706	1.067	fsst-point=1
