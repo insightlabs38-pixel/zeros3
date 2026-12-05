@@ -1,0 +1,19 @@
+=== RUN   TestMA81Writer
+sink	stop	input=262144/3065627	calls=1	error=fixture sink stopped
+sink	short	input=262144/3065627	calls=1	error=short write
+--- PASS: TestMA81Writer (0.61s)
+=== RUN   TestMA81ParallelExactness
+parallel calls=12 alloc_delta=196970032 post_gc_base=17489632 post_gc_end=17410920
+--- PASS: TestMA81ParallelExactness (2.90s)
+=== RUN   TestMA81SparseCollisionRows
+quality=5 active_rows=1025 small-cap=524288 spill-cap=73728
+quality=9 active_rows=1025 small-cap=1048576 spill-cap=1114112
+quality=7 active_rows=1025 small-cap=1048576 spill-cap=1114112
+quality=6 active_rows=1025 small-cap=1048576 spill-cap=1114112
+quality=8 active_rows=1025 small-cap=1048576 spill-cap=1114112
+quality=5 active_rows=1025 small-cap=1048576 spill-cap=1114112
+quality=9 active_rows=1025 small-cap=1048576 spill-cap=1114112
+exact collision cells compared 4991563
+--- PASS: TestMA81SparseCollisionRows (0.19s)
+PASS
+ok  	command-line-arguments	4.735s

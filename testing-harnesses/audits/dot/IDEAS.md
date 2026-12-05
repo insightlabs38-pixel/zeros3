@@ -522,3 +522,14 @@ distributions, not only bytes allocated per synthetic decode.
 Parquet LZ4 analysis and replay call the Brotli initialization helper on the shared
 codec path. Measure a fresh LZ4-only store or Parquet object first; keep this separate
 from Brotli dictionary bytes, grammar and identity verification.
+
+### MA81-IDEA-01: Derive policy with a independently justified work budget
+The cheap dense first attempt and sparse retries have different economics.
+Test larger and differently textured held-out assets before adjusting the
+16 KiB floor or row width; do not discard a candidate on a learned prediction
+without an explicit loss acceptance decision and exact byte gate.
+
+### MA81-IDEA-02: Reuse block entropy arrays only when selected post-profile
+The local one-histogram stack trial does not establish an end-to-end gain.
+Look for actual repeated large allocation sites in multi-meta-block writing,
+and avoid growing writer idle state to the largest one-off object.

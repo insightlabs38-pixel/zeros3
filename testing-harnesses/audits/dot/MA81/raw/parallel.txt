@@ -1,0 +1,18 @@
+lane=prune
+=== RUN   TestMA81ParallelExactness
+parallel calls=12 alloc_delta=931931656 post_gc_base=9097736 post_gc_end=9019920
+--- PASS: TestMA81ParallelExactness (0.69s)
+PASS
+elapsed=0.712 s max_rss=223836 KiB
+lane=picked
+=== RUN   TestMA81ParallelExactness
+parallel calls=12 alloc_delta=78919184 post_gc_base=638200 post_gc_end=559936
+--- PASS: TestMA81ParallelExactness (0.28s)
+PASS
+elapsed=0.290 s max_rss=31192 KiB
+lane=delay
+=== RUN   TestMA81ParallelExactness
+parallel calls=12 alloc_delta=129448768 post_gc_base=17480672 post_gc_end=559136
+--- PASS: TestMA81ParallelExactness (0.62s)
+PASS
+elapsed=0.632 s max_rss=119940 KiB

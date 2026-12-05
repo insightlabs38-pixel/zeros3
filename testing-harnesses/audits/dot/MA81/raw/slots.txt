@@ -1,0 +1,48 @@
+lane=slots4
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA81Probe/jquery32768.q7.br-2         	       7	 145602420 ns/op	   0.23 MB/s	16671260 B/op	     275 allocs/op
+BenchmarkMA81Probe/jquery32768.q11.br-2        	       9	  17447177 ns/op	   1.88 MB/s	13282833 B/op	     242 allocs/op
+BenchmarkMA81Probe/markdown32768.q9.br-2       	      21	   7567521 ns/op	   4.33 MB/s	11327325 B/op	     144 allocs/op
+PASS
+lane=delay
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA81Probe/jquery32768.q7.br-2         	       9	  16429340 ns/op	   1.99 MB/s	12190820 B/op	     269 allocs/op
+BenchmarkMA81Probe/jquery32768.q11.br-2        	       9	  15920730 ns/op	   2.06 MB/s	14150294 B/op	     240 allocs/op
+BenchmarkMA81Probe/markdown32768.q9.br-2       	      22	   6511183 ns/op	   5.03 MB/s	 8306034 B/op	     141 allocs/op
+PASS
+lane=slots16
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA81Probe/jquery32768.q7.br-2         	      10	  16993250 ns/op	   1.93 MB/s	10622249 B/op	     265 allocs/op
+BenchmarkMA81Probe/jquery32768.q11.br-2        	       9	  16964644 ns/op	   1.93 MB/s	 9399767 B/op	     234 allocs/op
+BenchmarkMA81Probe/markdown32768.q9.br-2       	      16	  70537145 ns/op	   0.46 MB/s	10552221 B/op	     138 allocs/op
+PASS
+lane=slots16
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA81Probe/jquery32768.q7.br-2         	      10	  14407894 ns/op	   2.27 MB/s	 8937412 B/op	     264 allocs/op
+BenchmarkMA81Probe/jquery32768.q11.br-2        	      12	  15790389 ns/op	   2.08 MB/s	 8464072 B/op	     234 allocs/op
+BenchmarkMA81Probe/markdown32768.q9.br-2       	      30	   5295545 ns/op	   6.19 MB/s	 5358938 B/op	     136 allocs/op
+PASS
+lane=delay
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA81Probe/jquery32768.q7.br-2         	      10	  14789551 ns/op	   2.22 MB/s	11629398 B/op	     269 allocs/op
+BenchmarkMA81Probe/jquery32768.q11.br-2        	      10	  15485198 ns/op	   2.12 MB/s	10033095 B/op	     238 allocs/op
+BenchmarkMA81Probe/markdown32768.q9.br-2       	      26	  47123620 ns/op	   0.70 MB/s	 9130572 B/op	     141 allocs/op
+PASS
+lane=slots4
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA81Probe/jquery32768.q7.br-2         	       9	  16393126 ns/op	   2.00 MB/s	15066848 B/op	     273 allocs/op
+BenchmarkMA81Probe/jquery32768.q11.br-2        	       9	  16437009 ns/op	   1.99 MB/s	15154268 B/op	     242 allocs/op
+BenchmarkMA81Probe/markdown32768.q9.br-2       	      27	   6970700 ns/op	   4.70 MB/s	11862033 B/op	     145 allocs/op
+PASS

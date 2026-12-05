@@ -1,0 +1,9 @@
+# Reproduce MA81
+
+Pin DF40 close 71441eebdf2d614abc7c912fd19a150460d65c1b and Go 1.27.0. Generate authentic/independent fixtures with LR48/code/fixtures.py and MA80/code/corpus.py; set MA81_LR and MA81_MA80 to the resulting directories. Set MA81_PARQUET to the pinned testdata/p7 for local signed native tests.
+
+1. Generate a candidate with variants.py SOURCE OUT MODES, then gofmt. Use no mode for stock, 'prune' for the logic already qualified in LR48, 'grow' and 'sparse' for broad alternatives, 'writer' for only sink behavior, and 'prune,sparse,writer,probes,delay' for the selected combined source. The 'slots4'/'slots16' flags adjust only the initial row width in that last recipe.
+2. Copy probe_test.go beside the source, and run go test -v zeros3.go probe_test.go. Compare lines beginning with 'receipt' across builds. Set MA81_EXPECT_WRITER=1 only for variants with the writer patch to assert the fixed behavior. Pair signed_test.go with the selected source to execute TestMA81SignedNative in a temporary local store.
+3. For selected workspace correctness and race, add parallel_test.go and sparse_rows_test.go, and run 'go test -race -run TestMA81' with explicit Go files (the focused race receipt uses Writer, ParallelExactness and SparseCollisionRows).
+4. Measure BenchmarkMA81Probe and BenchmarkMA81Encode with controlled GOGC, CPU affinity and matching fixture SHA. The comparison uses GOGC=54, GOMAXPROCS=2, CPU 8 for timing, ABBA/reversed ordering, and go test -benchmem. Bench outputs label lanes. rss.py records Linux process peak RSS for the isolated 4-caller check; do not use allocation bytes as RSS.
+5. For native fixtures, extract pinned zeros3_codec_test.go lines 689–962 with the corresponding imports and pinned brotliz3/lz4z3 fixture directories, then run TestHardBrotli* and TestHardLZ4*. The signed receipt and source are self-contained aside from pinned source/testdata. Verify build and go vet; git apply must reconstruct the tested source.

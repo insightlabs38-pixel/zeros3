@@ -1,0 +1,14 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -117935,6 +117935,11 @@
+ 	}
+ 	w.acc |= v << w.nacc
+ 	w.nacc += n
++	if w.nacc >= 32 {
++		w.buf = binary.LittleEndian.AppendUint32(w.buf, uint32(w.acc))
++		w.acc >>= 32
++		w.nacc -= 32
++	}
+ 	for w.nacc >= 8 {
+ 		w.buf = append(w.buf, byte(w.acc))
+ 		w.acc >>= 8

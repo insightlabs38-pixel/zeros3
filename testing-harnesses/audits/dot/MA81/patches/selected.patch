@@ -1,0 +1,218 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -116439,7 +116439,11 @@
+ 	if s.err != nil || len(s.e.w.buf) == 0 {
+ 		return
+ 	}
+-	_, s.err = s.out.Write(s.e.w.buf)
++	n, err := s.out.Write(s.e.w.buf)
++	if err == nil && n != len(s.e.w.buf) {
++		err = io.ErrShortWrite
++	}
++	s.err = err
+ 	s.e.w.buf = s.e.w.buf[:0]
+ }
+ 
+@@ -116485,6 +116489,9 @@
+ 				return s.err
+ 			}
+ 			s.emit()
++			if s.err != nil {
++				return s.err
++			}
+ 			if force && e.w.nacc != 0 { // InjectBytePaddingBlock: an empty metadata block pads to a byte boundary
+ 				e.w.write(6, 6)
+ 				e.w.align()
+@@ -116581,7 +116588,11 @@
+ 		}
+ 	}
+ 	if e.h == nil {
+-		e.h = hcBrotliz3_newHasher(e.quality, e.lgwin, int(e.hint), int(e.rb.mask), e.legacy, hcBrotliz3_theDict.Load())
++		var work *hcBrotliz3_probeWork
++		if e.probe != nil {
++			work = e.probe.work
++		}
++		e.h = hcBrotliz3_newHasher(e.quality, e.lgwin, int(e.hint), int(e.rb.mask), e.legacy, hcBrotliz3_theDict.Load(), work)
+ 	}
+ 	// InitOrStitchToPreviousBlock
+ 	if bytes >= e.h.typeLen()-1 && pos >= 3 {
+@@ -117570,11 +117581,12 @@
+ 	dictMatches uint64
+ 	dict        *hcBrotliz3_encDict
+ 	t           *hcBrotliz3_hashTables
++	work        *hcBrotliz3_probeWork
+ 	mask        int  // ring-buffer mask: positions are absolute, bytes are read at pos&mask
+ 	legacy      bool // libbrotli <= 1.1.0: a probe that would leave the ring skips the candidate instead of ending the search
+ }
+ 
+-func hcBrotliz3_newHasher(quality, lgwin, sizeHint, mask int, legacy bool, dict *hcBrotliz3_encDict) *hcBrotliz3_hasher {
++func hcBrotliz3_newHasher(quality, lgwin, sizeHint, mask int, legacy bool, dict *hcBrotliz3_encDict, work *hcBrotliz3_probeWork) *hcBrotliz3_hasher {
+ 	h := &hcBrotliz3_hasher{dict: dict, blockBits: uint(quality - 1), mask: mask, legacy: legacy}
+ 	bucketBits := uint(15)
+ 	if sizeHint >= 1<<20 && lgwin >= 19 {
+@@ -117593,6 +117605,30 @@
+ 	default:
+ 		h.nLast = 16
+ 	}
++	if work != nil {
++		h.work = work
++		n := 1 << bucketBits
++		if cap(work.table.num) < n {
++			work.table.num = make([]uint16, n)
++		} else {
++			work.table.num = work.table.num[:n]
++			clear(work.table.num)
++		}
++		if cap(work.small) < n*8 {
++			work.small = make([]uint32, n*8)
++		} else {
++			work.small = work.small[:n*8]
++		}
++		if cap(work.head) < n {
++			work.head = make([]uint32, n)
++		} else {
++			work.head = work.head[:n]
++			clear(work.head)
++		}
++		work.spill = work.spill[:0]
++		h.num = work.table.num
++		return h
++	}
+ 	// Bucket contents are only read below their counters, so recycled tables need just the
+ 	// counters cleared (the reference does not initialise the buckets either).
+ 	if t, ok := hcBrotliz3_hasherPool.Get().(*hcBrotliz3_hashTables); ok && len(t.num) == 1<<bucketBits && len(t.buckets) == (1<<bucketBits)<<h.blockBits {
+@@ -117612,6 +117648,12 @@
+ 	buckets []uint32
+ }
+ 
++// probeWork is owned by one sequential Derive walk; it is never returned to a shared pool.
++type hcBrotliz3_probeWork struct {
++	table              hcBrotliz3_hashTables
++	small, head, spill []uint32
++}
++
+ var hcBrotliz3_hasherPool sync.Pool
+ 
+ func (h *hcBrotliz3_hasher) release() {
+@@ -117636,8 +117678,39 @@
+ 	return (binary.LittleEndian.Uint32(data[p:]) * hcBrotliz3_hashMul32) >> h.shift
+ }
+ 
++// Inline the first eight collision slots. A promoted row retains exactly the original ring geometry.
++func (h *hcBrotliz3_hasher) bucket(key uint32) []uint32 {
++	if h.work == nil {
++		return h.buckets[key<<h.blockBits : (key+1)<<h.blockBits]
++	}
++	w := h.work
++	if head := w.head[key]; head != 0 {
++		return w.spill[head-1 : head-1+h.blockSize]
++	}
++	return w.small[key*8 : key*8+8]
++}
++func (h *hcBrotliz3_hasher) pushBucket(key uint32, bucket []uint32, at uint32) {
++	slot := uint32(h.num[key]) & h.blockMask
++	if slot >= uint32(len(bucket)) {
++		w := h.work
++		offset := len(w.spill)
++		w.spill = slices.Grow(w.spill, int(h.blockSize))
++		w.spill = w.spill[:offset+int(h.blockSize)]
++		w.head[key] = uint32(offset + 1)
++		dst := w.spill[offset:]
++		copy(dst, bucket)
++		bucket = dst
++	}
++	bucket[slot] = at
++	h.num[key]++
++}
++
+ func (h *hcBrotliz3_hasher) store(data []byte, ix int) {
+ 	key := h.key(data, ix)
++	if h.work != nil {
++		h.pushBucket(key, h.bucket(key), uint32(ix))
++		return
++	}
+ 	off := uint32(h.num[key])&h.blockMask + key<<h.blockBits
+ 	h.num[key]++
+ 	h.buckets[off] = uint32(ix)
+@@ -117678,7 +117751,7 @@
+ 	minScore, bestScore, bestLen := out.score, out.score, out.len
+ 	key := h.key(data, cur)
+ 	cm := cur & h.mask
+-	bucket := h.buckets[key<<h.blockBits : (key+1)<<h.blockBits]
++	bucket := h.bucket(key)
+ 	out.len, out.lenCodeDelta = 0, 0
+ 	for i := 0; i < h.nLast; i++ {
+ 		backward := uint64(int64(dc[i])) // size_t conversion of an int
+@@ -117767,8 +117840,12 @@
+ 			}
+ 		}
+ 	}
+-	bucket[uint32(h.num[key])&h.blockMask] = uint32(cur)
+-	h.num[key]++
++	if h.work != nil {
++		h.pushBucket(key, bucket, uint32(cur))
++	} else {
++		bucket[uint32(h.num[key])&h.blockMask] = uint32(cur)
++		h.num[key]++
++	}
+ 	if minScore == out.score {
+ 		h.searchStaticDictionary(data, cur, maxLength, dictDistance, maxDistance, out)
+ 	}
+@@ -118619,6 +118696,7 @@
+ // cmdProbe compares the encoder's commands with the ones decoded from the producer's stream, block by block, so a
+ // wrong parameter guess is rejected after one input block instead of after the whole stream.
+ type hcBrotliz3_cmdProbe struct {
++	work    *hcBrotliz3_probeWork
+ 	exp     []hcBrotliz3TraceCmd
+ 	stored  map[int]bool // start offsets of the stream's uncompressed meta-blocks (they carry no commands)
+ 	base    int          // commands of earlier meta-blocks
+@@ -118626,9 +118704,12 @@
+ }
+ 
+ func hcBrotliz3_newCmdProbe(tr *hcBrotliz3Trace) *hcBrotliz3_cmdProbe {
+-	p := &hcBrotliz3_cmdProbe{exp: tr.Cmds, stored: map[int]bool{}}
++	p := &hcBrotliz3_cmdProbe{exp: tr.Cmds}
+ 	for _, b := range tr.Blocks {
+ 		if b.Uncompressed {
++			if p.stored == nil {
++				p.stored = make(map[int]bool)
++			}
+ 			p.stored[b.Start] = true
+ 		}
+ 	}
+@@ -118733,11 +118814,18 @@
+ 		order = slices.DeleteFunc(order, func(q int) bool { return q == firstQuality })
+ 		order = append([]int{firstQuality}, order...)
+ 	}
++	var work *hcBrotliz3_probeWork
++	sparseEligible := len(body) >= 1<<14 && len(body) < 1<<16
++	template := hcBrotliz3_newCmdProbe(tr)
+ 	bigFirst := len(body) >= 1<<20
+ 	for _, fl := range hcBrotliz3_flushCandidates(tr, body) {
+ 		// stage 1: the encoder's default block size; stage 2: an explicit one. Legacy ring handling only
+ 		// matters once the data reaches the end of the ring, an empty finish only after a full block.
+-		for stage := 0; stage < 2; stage++ {
++		stages := 2
++		if len(body) < 1<<16 {
++			stages = 1
++		}
++		for stage := 0; stage < stages; stage++ {
+ 			for _, q := range order {
+ 				for _, big := range []bool{bigFirst, !bigFirst} {
+ 					for _, legacy := range []bool{false, true} {
+@@ -118751,9 +118839,14 @@
+ 								if empty && !hcBrotliz3_emptyPossible(r, len(body)) {
+ 									continue
+ 								}
+-								if r.matches(payload, body, hcBrotliz3_newCmdProbe(tr)) {
++								probe := *template
++								probe.work = work
++								if r.matches(payload, body, &probe) {
+ 									return r, true
+ 								}
++								if sparseEligible && work == nil {
++									work = &hcBrotliz3_probeWork{}
++								}
+ 							}
+ 						}
+ 					}

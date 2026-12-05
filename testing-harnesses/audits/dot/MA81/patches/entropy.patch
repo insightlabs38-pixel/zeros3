@@ -1,0 +1,38 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -118213,8 +118213,10 @@
+ }
+ 
+ func (b *hcBrotliz3_blockEncoder) storeCodes(w *hcBrotliz3_bitWriter, histo []uint32, n, alphabet int, sc *hcBrotliz3_huffScratch) {
+-	b.depths = make([]uint8, n*b.alpha)
+-	b.bits = make([]uint16, n*b.alpha)
++	if len(b.depths) != n*b.alpha {
++		b.depths = make([]uint8, n*b.alpha)
++		b.bits = make([]uint16, n*b.alpha)
++	}
+ 	for i := 0; i < n; i++ {
+ 		w.buildAndStoreHuffmanTree(histo[i*b.alpha:(i+1)*b.alpha], alphabet, b.depths[i*b.alpha:(i+1)*b.alpha], b.bits[i*b.alpha:(i+1)*b.alpha], sc)
+ 	}
+@@ -118418,6 +118420,22 @@
+ 		w.encodeContextMap(mb.litCtxMap, mb.nLitH, sc)
+ 	}
+ 	w.trivialContextMap(mb.nDistH, 2, sc)
++	// Common single-histogram meta-blocks borrow disjoint stack-backed entropy tables.
++	var litDepth [256]uint8
++	var litBits [256]uint16
++	var cmdDepth [hcBrotliz3_numCommandSymbols]uint8
++	var cmdBits [hcBrotliz3_numCommandSymbols]uint16
++	var distDepth [hcBrotliz3_numDistSymbols]uint8
++	var distBits [hcBrotliz3_numDistSymbols]uint16
++	if mb.nLitH == 1 {
++		lit.depths, lit.bits = litDepth[:], litBits[:]
++	}
++	if mb.nCmdH == 1 {
++		cmd.depths, cmd.bits = cmdDepth[:], cmdBits[:]
++	}
++	if mb.nDistH == 1 {
++		dist.depths, dist.bits = distDepth[:], distBits[:]
++	}
+ 	lit.storeCodes(w, mb.litH, mb.nLitH, 256, sc)
+ 	cmd.storeCodes(w, mb.cmdH, mb.nCmdH, hcBrotliz3_numCommandSymbols, sc)
+ 	dist.storeCodes(w, mb.distH, mb.nDistH, hcBrotliz3_numDistSymbols, sc)

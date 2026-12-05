@@ -1,0 +1,68 @@
+lane=prune
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA81Probe/machine8192.q7.br-2         	     538	    332639 ns/op	  24.63 MB/s	  114093 B/op	      63 allocs/op
+BenchmarkMA81Probe/machine8192.q7.br-2         	     607	    307780 ns/op	  26.62 MB/s	  110534 B/op	      63 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA81Probe/markdown65536.q11.br-2         	       1	 273091857 ns/op	   0.24 MB/s	177120976 B/op	    2505 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA81Encode/219125-2         	      19	   7503917 ns/op	 2372052 B/op	      87 allocs/op
+PASS
+lane=delay
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA81Probe/machine8192.q7.br-2         	     564	    280702 ns/op	  29.18 MB/s	  112617 B/op	      62 allocs/op
+BenchmarkMA81Probe/machine8192.q7.br-2         	     544	    867359 ns/op	   9.44 MB/s	   82754 B/op	      62 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA81Probe/markdown65536.q11.br-2         	       1	 293411424 ns/op	   0.22 MB/s	177117552 B/op	    2403 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA81Encode/219125-2         	      16	   7623676 ns/op	 2372098 B/op	      87 allocs/op
+PASS
+lane=delay
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA81Probe/machine8192.q7.br-2         	     592	    388891 ns/op	  21.07 MB/s	  111214 B/op	      62 allocs/op
+BenchmarkMA81Probe/machine8192.q7.br-2         	     546	    319380 ns/op	  25.65 MB/s	   82754 B/op	      62 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA81Probe/markdown65536.q11.br-2         	       1	 307602614 ns/op	   0.21 MB/s	177117400 B/op	    2402 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA81Encode/219125-2         	       9	  18889051 ns/op	 3311200 B/op	      87 allocs/op
+PASS
+lane=prune
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA81Probe/machine8192.q7.br-2         	     415	    436377 ns/op	  18.77 MB/s	  123385 B/op	      63 allocs/op
+BenchmarkMA81Probe/machine8192.q7.br-2         	     540	    378670 ns/op	  21.63 MB/s	   82786 B/op	      63 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA81Probe/markdown65536.q11.br-2         	       1	 309401924 ns/op	   0.21 MB/s	180365056 B/op	    2511 allocs/op
+PASS
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA81Encode/219125-2         	      18	   8203292 ns/op	 2371753 B/op	      86 allocs/op
+PASS
