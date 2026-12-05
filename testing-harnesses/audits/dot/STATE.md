@@ -1,5 +1,5 @@
 # ZeroS3 Dot research state
 
-- MA60 closed EFFECTIVE, 2026-12-05T13:01:38Z. Selected exact flat partition, survivor prefix and holder-list key changes. Independent representation-enumeration fix verified with simulated high costs and true codec/structural fixtures. Keep default search work behavior until a deliberately scoped policy is chosen.
-- Reviewed DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43 lines 92,273–92,694. Latest observed upstream fa57fbe5ea07013ee4e0b216cb113196bd9cc0ed.
-- Next MA61: arborescence and oracle solver, starting at DF39 line 92,695 or equivalent on newest explicitly closed development source. See MA60/NEXT.md. No active lease claimed.
+- MA61 ACTIVE, owner 794ef8e8553711c4e93a2e4695b559a9, lease through 2026-12-05T13:48:55Z.
+- MA60 closed 715a3bf89ce170d8c30cb2ed65bc1f993149e932; DF40 active at fa57fbe5e and Duet reconciled read-only. Exact closed DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43 lines 92,695–93,017.
+- Next: independent nested-cycle and brute-force controls for exact solver memory changes, then native selection and mostly-fixed exhaustive fallback. See MA61/PLAN.md.

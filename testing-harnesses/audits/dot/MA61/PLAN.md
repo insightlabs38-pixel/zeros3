@@ -1,0 +1,7 @@
+# MA61: Exact arborescence recovery and bounded oracle enumeration
+
+Tentative DF39 scope 92,695–93,017: arborescence construction and repair, rgEdmonds, sequential emulation, exhaustive oracle and feasibility. Reconcile latest closed source and all tracked branch refs before claiming.
+
+- Audit true edge ordering, equal weights, negative costs, disconnected root, contraction numbering, nested cycles, and original selected-edge ordering independently of sum of weights. Quantify actual contraction levels in native graphs. Test the in-place exact contraction hypothesis: preserve only previous-level to/index links and metadata, cache incoming weights before overwriting active edges, leave input slice untouched, and keep the original tie order. Separately measure reusing the recovery slice vs compacting active edges.
+- Use an independent exhaustive oracle on small graphs, including parallel edges, self edges, arbitrary roots, and missing reachability. Produce long nested cycles and a real archive/mixed engine optimizer pass; explicitly separate input-identity proof from performance under sparse, dense/degenerate, and no-contraction graphs.
+- Review sequential and exhaustive planner scopes for options with no eligible choices, safely bounded product accounting, deep single-choice partitions, and stable apply behavior. Measure allocation with many mostly fixed nodes and evaluate a conservative deterministic change only if native graph identity, objective and record proof hold. Keep speculative scheduling/quality changes separate.
