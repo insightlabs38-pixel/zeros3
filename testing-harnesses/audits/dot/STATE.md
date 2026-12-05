@@ -1,5 +1,5 @@
 # ZeroS3 Dot research state
 
-- MA90 EFFECTIVE: DF40 lines 126836–127316. Same-wire Parquet encoder identity, assembly buffers, grouped value stream and exact chunk decisions. Footer snapshot remains a read-consistency experiment only.
-- Next MA91 begins at DF40 127317 (physical metadata, footer, page reader). LR53 EFFECTIVE f96f2fb966199d5ac6d60c1103687d82ba0cb463.
-- DF41 remained active at qualification observation. Publish only on audit/dot.
+- MA91 ACTIVE: DF40 lines 127317–128210. Exact physical metadata, footer bounds and header-window strategy. LR52 metadata allocation already carried forward.
+- MA90 EFFECTIVE d864c8ed87e90692cf7c81053388fa7249c99017.
+- Publish exclusively on audit/dot; keep DF41 provisional without an explicit close.
