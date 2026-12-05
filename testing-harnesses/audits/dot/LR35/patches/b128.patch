@@ -1,0 +1,11 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -103494,7 +103494,7 @@
+ 	// as inserting each as it is found, but the batch's table probes (random over a table of up to 2^22 words)
+ 	// no longer wait behind the rolling hash, so their cache misses overlap (DF39: insert was 57% of the
+ 	// integrated profile's CPU).
+-	const batch = 64
++	const batch = 128
+ 	var hs [batch]uint64
+ 	var offs [batch]int64
+ 	n := 0

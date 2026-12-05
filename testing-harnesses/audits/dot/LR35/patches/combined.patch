@@ -1,0 +1,37 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -103518,12 +103518,30 @@
+ // batch: those loads are independent, so their cache misses are in flight together (a software prefetch; the
+ // sum only keeps them from being dropped), and the inserts that follow find their lines cached.
+ func (x *dwDcoreIndex) insertMixed(ms []uint64, offs []int64) {
+-	var touch uint64
+-	for _, m := range ms {
+-		touch += x.table[m>>x.tshift]
++	// For a small table the extra warm-up loads can cost more than they hide.
++	if len(x.table) > 4096 {
++		var t0, t1, t2, t3 uint64
++		i := 0
++		for ; i+3 < len(ms); i += 4 {
++			t0 += x.table[ms[i+0]>>x.tshift]
++			t1 += x.table[ms[i+1]>>x.tshift]
++			t2 += x.table[ms[i+2]>>x.tshift]
++			t3 += x.table[ms[i+3]>>x.tshift]
++		}
++		for _, m := range ms[i:] {
++			t0 += x.table[m>>x.tshift]
++		}
++		x.touch += t0 + t1 + t2 + t3
+ 	}
+-	x.touch += touch
++	emptyFast := x.p.MaxProbe > 0 && x.p.Slots > 0
+ 	for j, m := range ms {
++		slot := m >> x.tshift
++		if emptyFast && x.table[slot] == 0 {
++			tag := (m >> 8) & 0xffffff
++			x.table[slot] = tag<<dwDcore_posBits | uint64(offs[j]+1)
++			x.Anchors++
++			continue
++		}
+ 		x.insertM(m, offs[j])
+ 	}
+ }

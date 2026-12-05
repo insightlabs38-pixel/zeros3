@@ -1,0 +1,21 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -103518,11 +103518,14 @@
+ // batch: those loads are independent, so their cache misses are in flight together (a software prefetch; the
+ // sum only keeps them from being dropped), and the inserts that follow find their lines cached.
+ func (x *dwDcoreIndex) insertMixed(ms []uint64, offs []int64) {
+-	var touch uint64
+-	for _, m := range ms {
+-		touch += x.table[m>>x.tshift]
++	// For a small table the extra warm-up loads can cost more than they hide.
++	if len(x.table) > 4096 {
++		var touch uint64
++		for _, m := range ms {
++			touch += x.table[m>>x.tshift]
++		}
++		x.touch += touch
+ 	}
+-	x.touch += touch
+ 	for j, m := range ms {
+ 		x.insertM(m, offs[j])
+ 	}
