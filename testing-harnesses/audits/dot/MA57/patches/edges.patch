@@ -1,0 +1,79 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -89657,7 +89657,7 @@
+ 	}
+ 	e := newRGEvalLive(g, sel, live)
+ 	if g.pol.SurvivorWeight > 0 && g.survives != nil {
+-		e.surv = newRGEvalLive(g, sel, g.survivorMask())
++		e.surv = newRGEvalState(g, sel, g.survivorMask(), true)
+ 	}
+ 	return e
+ }
+@@ -89674,9 +89674,21 @@
+ // newRGEvalLive is an evaluation whose permanent requirements are the given contents. The survivor
+ // shadow uses it for byte accounting only: it never prices reads.
+ func newRGEvalLive(g *rgGraph, sel []int32, live []bool) *rgEval {
++	return newRGEvalState(g, sel, live, false)
++}
++
++// Byte-only states are updated via setRaw and only their storage accounting is
++// observed. They never walk reads, depths, or the invalidation queue.
++func newRGEvalState(g *rgGraph, sel []int32, live []bool, accountingOnly bool) *rgEval {
+ 	n := len(g.nodes)
+-	e := &rgEval{g: g, sel: make([]int32, n), req: make([]int32, n), ref: slices.Clone(g.ext), users: make([][]int32, n), live: live,
+-		metaOf: make([]int64, n), wrOf: make([]int64, n), rc: make([]float64, n), rcOK: make([]bool, n), wh: make([]float64, n), queued: make([]bool, n), dep: make([]int8, n), depOK: make([]bool, n), tmp: newRGTouch()}
++	e := &rgEval{g: g, sel: make([]int32, n), req: make([]int32, n), ref: slices.Clone(g.ext), live: live,
++		metaOf: make([]int64, n), wrOf: make([]int64, n)}
++	if !accountingOnly {
++		e.users = make([][]int32, n)
++		e.rc, e.wh = make([]float64, n), make([]float64, n)
++		e.rcOK, e.queued, e.depOK = make([]bool, n), make([]bool, n), make([]bool, n)
++		e.dep, e.tmp = make([]int8, n), newRGTouch()
++	}
+ 	for c, r := range e.ref {
+ 		if r > 0 {
+ 			e.bytes += g.cphys[c]
+@@ -89693,8 +89705,10 @@
+ 	for i := range g.nodes {
+ 		e.setRaw(int32(i), sel[i])
+ 	}
+-	for i := range g.nodes {
+-		e.dirty, e.queued[i] = append(e.dirty, int32(i)), true
++	if !accountingOnly {
++		for i := range g.nodes {
++			e.dirty, e.queued[i] = append(e.dirty, int32(i)), true
++		}
+ 	}
+ 	return e
+ }
+@@ -89782,7 +89796,9 @@
+ 			e.addComps(po, -1)
+ 		}
+ 		for _, b := range po.bases {
+-			e.users[b] = slices.DeleteFunc(e.users[b], func(u int32) bool { return u == v })
++			if e.users != nil {
++				e.users[b] = slices.DeleteFunc(e.users[b], func(u int32) bool { return u == v })
++			}
+ 			if was {
+ 				e.require(b, -1)
+ 			}
+@@ -89795,7 +89811,9 @@
+ 			e.addComps(no, 1)
+ 		}
+ 		for _, b := range no.bases {
+-			e.users[b] = append(e.users[b], v)
++			if e.users != nil {
++				e.users[b] = append(e.users[b], v)
++			}
+ 			if e.req[v] > 0 {
+ 				e.require(b, 1)
+ 			}
+@@ -93065,7 +93083,7 @@
+ 	if g.survives != nil {
+ 		mask, sv := g.survivorMask(), e.surv
+ 		if sv == nil {
+-			sv = newRGEvalLive(g, e.sel, mask)
++			sv = newRGEvalState(g, e.sel, mask, true)
+ 		}
+ 		st.SurvivorBytes = sv.bytes
+ 		for v, r := range sv.req {

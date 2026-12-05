@@ -1,0 +1,17 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -90009,8 +90009,12 @@
+ 				e.wh[v] = c.whole
+ 			}
+ 		} else if c, pk, ok := e.g.readTab(e, v, whole); ok {
+-			// DF24: the same closure was priced by an earlier pass
+-			e.rc[v], e.wh[v] = c.sparse, c.whole
++			// DF24: the same closure was priced by an earlier pass. As on an
++			// in-pass hit, an inactive whole model contributes no whole cost.
++			e.rc[v], e.wh[v] = c.sparse, 0
++			if whole {
++				e.wh[v] = c.whole
++			}
+ 			if key != nil {
+ 				if mm.m == nil || len(mm.m) >= rgReadMemoMax {
+ 					mm.m = make(map[string]rgReadCosts)

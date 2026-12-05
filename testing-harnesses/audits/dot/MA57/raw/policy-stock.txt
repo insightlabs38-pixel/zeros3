@@ -1,0 +1,13 @@
+=== RUN   TestMA57WholePriceCachePolicy
+=== RUN   TestMA57WholePriceCachePolicy/whole-0
+    ma57_policy_test.go:47: MA57POLICY whole=0 priming=3 cold-objective=767368.938 warm-objective=767368.938 hits=56 changes=5/5 same=true cold=01c1e0589cb13d42fcdeab9bfe4ab94c6e6ea9183fdb433b47097bb4f106fad2 warm=01c1e0589cb13d42fcdeab9bfe4ab94c6e6ea9183fdb433b47097bb4f106fad2
+=== RUN   TestMA57WholePriceCachePolicy/whole-2
+    ma57_policy_test.go:47: MA57POLICY whole=2 priming=3 cold-objective=818811.966 warm-objective=818811.966 hits=56 changes=5/5 same=true cold=8554c5e309907e30aa7bd890f73c079cd95c7d19e48c115a59bcb75c3b03e38a warm=8554c5e309907e30aa7bd890f73c079cd95c7d19e48c115a59bcb75c3b03e38a
+=== RUN   TestMA57WholePriceCachePolicy/whole--1
+    ma57_policy_test.go:47: MA57POLICY whole=-1 priming=3 cold-objective=767368.938 warm-objective=767368.938 hits=56 changes=5/5 same=false cold=01c1e0589cb13d42fcdeab9bfe4ab94c6e6ea9183fdb433b47097bb4f106fad2 warm=ec3e0d8eff96b266680f5222659445da5875e15e3707dfec624b091aaf4dee20
+    ma57_policy_test.go:49: persisted whole-price state changed an otherwise identical optimizer plan
+--- FAIL: TestMA57WholePriceCachePolicy (1.76s)
+    --- PASS: TestMA57WholePriceCachePolicy/whole-0 (0.58s)
+    --- PASS: TestMA57WholePriceCachePolicy/whole-2 (0.73s)
+    --- FAIL: TestMA57WholePriceCachePolicy/whole--1 (0.45s)
+FAIL

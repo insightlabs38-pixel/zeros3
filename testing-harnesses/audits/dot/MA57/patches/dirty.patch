@@ -1,0 +1,14 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -89693,8 +89693,9 @@
+ 	for i := range g.nodes {
+ 		e.setRaw(int32(i), sel[i])
+ 	}
+-	for i := range g.nodes {
+-		e.dirty, e.queued[i] = append(e.dirty, int32(i)), true
++	e.dirty = make([]int32, n)
++	for i := range e.dirty {
++		e.dirty[i], e.queued[i] = int32(i), true
+ 	}
+ 	return e
+ }

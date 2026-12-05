@@ -1,0 +1,12 @@
+=== RUN   TestMA57WholePriceCachePolicy
+=== RUN   TestMA57WholePriceCachePolicy/whole-0
+    ma57_policy_test.go:47: MA57POLICY whole=0 priming=3 cold-objective=767368.938 warm-objective=767368.938 hits=56 changes=5/5 same=true cold=01c1e0589cb13d42fcdeab9bfe4ab94c6e6ea9183fdb433b47097bb4f106fad2 warm=01c1e0589cb13d42fcdeab9bfe4ab94c6e6ea9183fdb433b47097bb4f106fad2
+=== RUN   TestMA57WholePriceCachePolicy/whole-2
+    ma57_policy_test.go:47: MA57POLICY whole=2 priming=3 cold-objective=818811.966 warm-objective=818811.966 hits=56 changes=5/5 same=true cold=8554c5e309907e30aa7bd890f73c079cd95c7d19e48c115a59bcb75c3b03e38a warm=8554c5e309907e30aa7bd890f73c079cd95c7d19e48c115a59bcb75c3b03e38a
+=== RUN   TestMA57WholePriceCachePolicy/whole--1
+    ma57_policy_test.go:47: MA57POLICY whole=-1 priming=3 cold-objective=767368.938 warm-objective=767368.938 hits=56 changes=5/5 same=true cold=01c1e0589cb13d42fcdeab9bfe4ab94c6e6ea9183fdb433b47097bb4f106fad2 warm=01c1e0589cb13d42fcdeab9bfe4ab94c6e6ea9183fdb433b47097bb4f106fad2
+--- PASS: TestMA57WholePriceCachePolicy (1.79s)
+    --- PASS: TestMA57WholePriceCachePolicy/whole-0 (0.52s)
+    --- PASS: TestMA57WholePriceCachePolicy/whole-2 (0.79s)
+    --- PASS: TestMA57WholePriceCachePolicy/whole--1 (0.49s)
+PASS
