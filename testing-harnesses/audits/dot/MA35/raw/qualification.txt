@@ -1,0 +1,71 @@
+=== exact
+MA35 exact fixture cells=216, complete usage and fixed budget ordering
+--- PASS: TestMA35PackUsageExact (1.75s)
+PASS
+=== affected
+MA35 exact fixture cells=216, complete usage and fixed budget ordering
+--- PASS: TestMA35PackUsageExact (1.78s)
+--- PASS: TestDF21LocatorRunsDifferential (2.91s)
+--- PASS: TestDF21LocatorRunsLifecycle (13.05s)
+--- PASS: TestDF37RotateActiveSegmentPlacesHistory (0.77s)
+--- PASS: TestDF37RotateThreshold (0.13s)
+--- PASS: TestDF37RotateConcurrentCommits (0.71s)
+--- PASS: TestDF37RotateSealFailure (0.07s)
+--- PASS: TestDF37RotateCrash (0.76s)
+--- PASS: TestDF37ContinuationRule (0.00s)
+--- PASS: TestDF37ClassifyOneWalk (0.43s)
+--- PASS: TestDF37RotateWaitsForQuiet (0.66s)
+--- PASS: TestDF37RotateQuarterRule (0.11s)
+--- PASS: TestFB03_LocOpenEquivalence (0.10s)
+--- PASS: TestFB03_LocMergeModel (13.10s)
+--- PASS: TestFB03_LocMergeSegments (0.44s)
+--- PASS: TestFB03_LocBackgroundMerge (1.85s)
+--- PASS: TestFB05RewriteBudgetRetiresDeadSeparately (0.12s)
+--- PASS: TestFB06GenerationRoundTripAndFallback (0.17s)
+--- PASS: TestFB06GenerationCannotResurrectRetiredPacks (0.27s)
+--- PASS: TestP1C_GCAndRepackReclaimDeadRecordsAndKeepLiveOnes (1.36s)
+PASS
+=== release-affected
+MA35 exact fixture cells=216, complete usage and fixed budget ordering
+--- PASS: TestMA35PackUsageExact (1.62s)
+--- PASS: TestDF21LocatorRunsDifferential (1.21s)
+--- PASS: TestDF21LocatorRunsLifecycle (9.30s)
+--- PASS: TestDF37RotateActiveSegmentPlacesHistory (1.63s)
+--- PASS: TestDF37RotateThreshold (0.26s)
+--- PASS: TestDF37RotateConcurrentCommits (1.88s)
+--- PASS: TestDF37RotateSealFailure (0.10s)
+--- PASS: TestDF37RotateCrash (0.16s)
+--- PASS: TestDF37ContinuationRule (0.00s)
+--- PASS: TestDF37ClassifyOneWalk (0.28s)
+--- PASS: TestDF37RotateWaitsForQuiet (0.47s)
+--- PASS: TestDF37RotateQuarterRule (0.08s)
+--- PASS: TestFB03_LocOpenEquivalence (0.10s)
+--- PASS: TestFB03_LocMergeModel (13.60s)
+--- PASS: TestFB03_LocMergeSegments (0.37s)
+--- PASS: TestFB03_LocBackgroundMerge (1.70s)
+--- PASS: TestFB05RewriteBudgetRetiresDeadSeparately (0.17s)
+--- PASS: TestFB06GenerationRoundTripAndFallback (0.21s)
+--- PASS: TestFB06GenerationCannotResurrectRetiredPacks (0.09s)
+--- PASS: TestP1C_GCAndRepackReclaimDeadRecordsAndKeepLiveOnes (0.18s)
+PASS
+=== release-race
+MA35 exact fixture cells=216, complete usage and fixed budget ordering
+--- PASS: TestMA35PackUsageExact (17.08s)
+--- PASS: TestDF21LocatorRunsDifferential (9.70s)
+--- PASS: TestDF37RotateConcurrentCommits (1.49s)
+--- PASS: TestFB03_LocBackgroundMerge (19.70s)
+--- PASS: TestFB05RewriteBudgetRetiresDeadSeparately (2.88s)
+PASS
+=== df38-smoke
+MA35 exact fixture cells=216, complete usage and fixed budget ordering
+--- PASS: TestMA35PackUsageExact (1.39s)
+--- PASS: TestDF37RotateConcurrentCommits (1.54s)
+--- PASS: TestFB05RewriteBudgetRetiresDeadSeparately (0.15s)
+PASS
+=== race
+LR24IDENTITY signed=22 snapshotAndExpired=ok
+--- PASS: TestMA35NativeRetention (61.72s)
+MA35 exact fixture cells=216, complete usage and fixed budget ordering
+--- PASS: TestMA35PackUsageExact (18.41s)
+PASS
+Standalone zero-dependency build PASS (DF37 split, sha256(source)=53e4631766a95339d5532a377904a0813ae99797011ef41a58fb197c33d5f22e)

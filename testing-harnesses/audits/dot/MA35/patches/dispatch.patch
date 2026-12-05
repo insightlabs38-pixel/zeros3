@@ -1,0 +1,93 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -8882,6 +8882,13 @@
+ }
+ 
+ func packUsagesForState(st *packState, live *liveSet) []packUsage {
++	if sparsePackUsages(st, live) {
++		return packUsagesForStateSparse(st, live)
++	}
++	return packUsagesForStateScan(st, live)
++}
++
++func packUsagesForStateScan(st *packState, live *liveSet) []packUsage {
+ 	us := make([]packUsage, len(st.packs))
+ 	for i, p := range st.packs {
+ 		us[i] = packUsage{idx: int32(i), tier: p.tier, Tier: p.tier.String(), ID: p.id, Size: p.size, Records: p.records - p.dicts, CompressedRecs: p.deflated, LogicalBytes: p.logical - p.dictBytes,
+@@ -8919,6 +8926,76 @@
+ 	}
+ 	return us
+ }
++func packUsagesForStateSparse(st *packState, live *liveSet) []packUsage {
++	us := make([]packUsage, len(st.packs))
++	for i, p := range st.packs {
++		us[i] = packUsage{idx: int32(i), tier: p.tier, Tier: p.tier.String(), ID: p.id, Size: p.size, Records: p.records - p.dicts, CompressedRecs: p.deflated, LogicalBytes: p.logical - p.dictBytes,
++			overhead: p.dictBytes + int64(p.dicts)*packRecordBytes}
++	}
++	fillSparsePackUsages(st, live, us)
++	for i := range us {
++		u := &us[i]
++		if st.packs[i].open {
++			continue // never a candidate: maintenance seals open segments first
++		}
++		u.DeadRecords = u.Records - u.LiveRecords
++		u.DeadBytes = u.Size - packFixedBytes - int64(u.Records)*packRecordBytes - u.overhead - u.LiveBytes
++		if u.Size > 0 {
++			u.Utilization = float64(u.livePhysical()) / float64(u.Size)
++		}
++		u.Reclaimable = u.Size - u.livePhysical()
++	}
++	if st.gone != nil {
++		us = slices.DeleteFunc(us, func(u packUsage) bool { return st.isGone(uint32(u.idx)) })
++	}
++	return us
++}
++
++func fillSparsePackUsages(st *packState, live *liveSet, us []packUsage) {
++
++	account := func(sum *[32]byte, manifest bool) {
++		r := st.best(sum)
++		if r == nil {
++			return
++		}
++		p := r.packIdx()
++		codec := byte(r.lc >> 24)
++		if st.packs[p].open || codec == packCodecDict || codec == packCodecNativeDict {
++			return
++		}
++		u := &us[p]
++		logical := int64(r.logical())
++		u.LiveRecords++
++		u.LiveBytes += int64(r.stored)
++		u.LiveLogicalBytes += logical
++		if manifest {
++			u.LiveManifestRecords++
++			u.LiveManifestLogicalBytes += logical
++		}
++	}
++	for i := range live.chunks.keys {
++		sum := &live.chunks.keys[i]
++		account(sum, live.manifests.has(*sum))
++	}
++	for i := range live.manifests.keys {
++		sum := &live.manifests.keys[i]
++		if !live.chunks.has(*sum) {
++			account(sum, true)
++		}
++	}
++
++}
++
++func sparsePackUsages(st *packState, live *liveSet) bool {
++	var largest int
++	for _, ix := range st.levels {
++		if ix.run != nil || ix.disk != nil {
++			return false
++		}
++		largest = max(largest, len(ix.recs))
++	}
++	return largest >= 4096 && live.chunks.len()+live.manifests.len() <= largest/64
++}
+ 
+ // PackSummary aggregates pack usage for stats and gc.
+ //

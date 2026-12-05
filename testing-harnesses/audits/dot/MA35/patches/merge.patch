@@ -1,0 +1,15 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -8888,7 +8888,11 @@
+ 			overhead: p.dictBytes + int64(p.dicts)*packRecordBytes}
+ 	}
+ 	hasManifests := live.anyManifests()
+-	for sum, loc := range st.primaries() {
++	walk := st.primaries()
++	if len(st.levels) > 1 && !slices.ContainsFunc(st.levels, func(ix *locIndex) bool { return ix.run != nil || ix.disk != nil }) {
++		walk = st.primariesMerged
++	}
++	for sum, loc := range walk {
+ 		if st.packs[loc.pack].open || loc.codec == packCodecDict || loc.codec == packCodecNativeDict {
+ 			continue
+ 		}

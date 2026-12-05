@@ -1,0 +1,89 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -8887,18 +8887,56 @@
+ 		us[i] = packUsage{idx: int32(i), tier: p.tier, Tier: p.tier.String(), ID: p.id, Size: p.size, Records: p.records - p.dicts, CompressedRecs: p.deflated, LogicalBytes: p.logical - p.dictBytes,
+ 			overhead: p.dictBytes + int64(p.dicts)*packRecordBytes}
+ 	}
+-	hasManifests := live.anyManifests()
+-	for sum, loc := range st.primaries() {
+-		if st.packs[loc.pack].open || loc.codec == packCodecDict || loc.codec == packCodecNativeDict {
+-			continue
+-		}
+-		if live.has(*sum) {
+-			us[loc.pack].LiveRecords++
+-			us[loc.pack].LiveBytes += int64(loc.stored)
+-			us[loc.pack].LiveLogicalBytes += int64(loc.logical)
+-			if hasManifests && live.hasManifest(*sum) {
+-				us[loc.pack].LiveManifestRecords++
+-				us[loc.pack].LiveManifestLogicalBytes += int64(loc.logical)
++
++	// Dense and disk-backed states keep their sequential scan, including the
++	// locator-run validation/fallback behavior. The largest resident level
++	// is a lower bound on the indexed digest count (duplicates across levels).
++	if sparsePackUsages(st, live) {
++		account := func(sum *[32]byte, manifest bool) {
++			r := st.best(sum)
++			if r == nil {
++				return
++			}
++			p := r.packIdx()
++			codec := byte(r.lc >> 24)
++			if st.packs[p].open || codec == packCodecDict || codec == packCodecNativeDict {
++				return
++			}
++			u := &us[p]
++			logical := int64(r.logical())
++			u.LiveRecords++
++			u.LiveBytes += int64(r.stored)
++			u.LiveLogicalBytes += logical
++			if manifest {
++				u.LiveManifestRecords++
++				u.LiveManifestLogicalBytes += logical
++			}
++		}
++		for i := range live.chunks.keys {
++			sum := &live.chunks.keys[i]
++			account(sum, live.manifests.has(*sum))
++		}
++		for i := range live.manifests.keys {
++			sum := &live.manifests.keys[i]
++			if !live.chunks.has(*sum) {
++				account(sum, true)
++			}
++		}
++	} else {
++		hasManifests := live.anyManifests()
++		for sum, loc := range st.primaries() {
++			if st.packs[loc.pack].open || loc.codec == packCodecDict || loc.codec == packCodecNativeDict {
++				continue
++			}
++			isManifest := hasManifests && live.manifests.has(*sum)
++			if isManifest || live.chunks.has(*sum) {
++				us[loc.pack].LiveRecords++
++				us[loc.pack].LiveBytes += int64(loc.stored)
++				us[loc.pack].LiveLogicalBytes += int64(loc.logical)
++				if isManifest {
++					us[loc.pack].LiveManifestRecords++
++					us[loc.pack].LiveManifestLogicalBytes += int64(loc.logical)
++				}
+ 			}
+ 		}
+ 	}
+@@ -8920,6 +8958,17 @@
+ 	return us
+ }
+ 
++func sparsePackUsages(st *packState, live *liveSet) bool {
++	var largest int
++	for _, ix := range st.levels {
++		if ix.run != nil || ix.disk != nil {
++			return false
++		}
++		largest = max(largest, len(ix.recs))
++	}
++	return largest >= 4096 && live.chunks.len()+live.manifests.len() <= largest/64
++}
++
+ // PackSummary aggregates pack usage for stats and gc.
+ //
+ // Records are counted once per physical copy. pack_file_bytes is physical

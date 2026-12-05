@@ -1,0 +1,38 @@
+MA35NATIVECROSS label=dense rep=0 lane=reference iters=128 cpuUS=105244
+MA35NATIVECROSS label=dense rep=0 lane=candidate iters=128 cpuUS=49165
+MA35NATIVECROSS label=dense rep=1 lane=candidate iters=128 cpuUS=50088
+MA35NATIVECROSS label=dense rep=1 lane=reference iters=128 cpuUS=115053
+MA35NATIVECROSS label=dense rep=2 lane=reference iters=128 cpuUS=164033
+MA35NATIVECROSS label=dense rep=2 lane=candidate iters=128 cpuUS=62018
+MA35NATIVECROSS label=dense rep=3 lane=candidate iters=128 cpuUS=76976
+MA35NATIVECROSS label=dense rep=3 lane=reference iters=128 cpuUS=152713
+MA35NATIVECROSS label=dense rep=4 lane=reference iters=128 cpuUS=139685
+MA35NATIVECROSS label=dense rep=4 lane=candidate iters=128 cpuUS=54441
+MA35NATIVECROSS label=dense rep=5 lane=candidate iters=128 cpuUS=74556
+MA35NATIVECROSS label=dense rep=5 lane=reference iters=128 cpuUS=122703
+MA35NATIVECROSS label=tagged rep=0 lane=reference iters=96 cpuUS=77179
+MA35NATIVECROSS label=tagged rep=0 lane=candidate iters=96 cpuUS=1017
+MA35NATIVECROSS label=tagged rep=1 lane=candidate iters=96 cpuUS=1050
+MA35NATIVECROSS label=tagged rep=1 lane=reference iters=96 cpuUS=78022
+MA35NATIVECROSS label=tagged rep=2 lane=reference iters=96 cpuUS=77633
+MA35NATIVECROSS label=tagged rep=2 lane=candidate iters=96 cpuUS=986
+MA35NATIVECROSS label=tagged rep=3 lane=candidate iters=96 cpuUS=919
+MA35NATIVECROSS label=tagged rep=3 lane=reference iters=96 cpuUS=78303
+MA35NATIVECROSS label=tagged rep=4 lane=reference iters=96 cpuUS=82236
+MA35NATIVECROSS label=tagged rep=4 lane=candidate iters=96 cpuUS=1082
+MA35NATIVECROSS label=tagged rep=5 lane=candidate iters=96 cpuUS=1049
+MA35NATIVECROSS label=tagged rep=5 lane=reference iters=96 cpuUS=79751
+MA35NATIVE shape archive=Python-3.13.0.tgz fragments=6144 levels=1 chunks=17 manifests=17
+MA35NATIVE_BENCH rep=0 x=baseline ns=355298 bytes=2688 alloc=1
+MA35NATIVE_BENCH rep=0 x=production ns=1945 bytes=2688 alloc=1
+MA35NATIVE_BENCH rep=1 x=production ns=2342 bytes=2688 alloc=1
+MA35NATIVE_BENCH rep=1 x=baseline ns=346204 bytes=2688 alloc=1
+MA35NATIVE_BENCH rep=2 x=baseline ns=320680 bytes=2688 alloc=1
+MA35NATIVE_BENCH rep=2 x=production ns=3139 bytes=2688 alloc=1
+MA35NATIVE pass=0 candidates=16 retired=4 deferred=12 rawWriteB=7677 sourceB=3271844
+MA35NATIVE pass=1 candidates=12 retired=3 deferred=9 rawWriteB=7682 sourceB=3271848
+MA35NATIVE pass=2 candidates=9 retired=3 deferred=6 rawWriteB=7680 sourceB=3271835
+LR24IDENTITY signed=32 snapshotAndExpired=ok
+MA35NATIVE exact end verified=16
+--- PASS: TestMA35NativeRetention (83.58s)
+PASS

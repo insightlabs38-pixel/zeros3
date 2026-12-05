@@ -1,0 +1,59 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -8887,18 +8887,45 @@
+ 		us[i] = packUsage{idx: int32(i), tier: p.tier, Tier: p.tier.String(), ID: p.id, Size: p.size, Records: p.records - p.dicts, CompressedRecs: p.deflated, LogicalBytes: p.logical - p.dictBytes,
+ 			overhead: p.dictBytes + int64(p.dicts)*packRecordBytes}
+ 	}
+-	hasManifests := live.anyManifests()
+-	for sum, loc := range st.primaries() {
+-		if st.packs[loc.pack].open || loc.codec == packCodecDict || loc.codec == packCodecNativeDict {
+-			continue
++
++	if len(st.levels) == 1 && st.gone == nil && st.levels[0].run == nil && st.levels[0].disk == nil {
++		recs := st.levels[0].recs
++		hasManifests := live.anyManifests()
++		for i := range recs {
++			r := &recs[i]
++			codec := byte(r.lc >> 24)
++			idx := r.packIdx()
++			if st.packs[idx].open || codec == packCodecDict || codec == packCodecNativeDict {
++				continue
++			}
++			manifest := hasManifests && live.manifests.has(r.sum)
++			if !manifest && !live.chunks.has(r.sum) {
++				continue
++			}
++			u := &us[idx]
++			logical := int64(r.logical())
++			u.LiveRecords++
++			u.LiveBytes += int64(r.stored)
++			u.LiveLogicalBytes += logical
++			if manifest {
++				u.LiveManifestRecords++
++				u.LiveManifestLogicalBytes += logical
++			}
+ 		}
+-		if live.has(*sum) {
+-			us[loc.pack].LiveRecords++
+-			us[loc.pack].LiveBytes += int64(loc.stored)
+-			us[loc.pack].LiveLogicalBytes += int64(loc.logical)
+-			if hasManifests && live.hasManifest(*sum) {
+-				us[loc.pack].LiveManifestRecords++
+-				us[loc.pack].LiveManifestLogicalBytes += int64(loc.logical)
++	} else {
++		hasManifests := live.anyManifests()
++		for sum, loc := range st.primaries() {
++			if st.packs[loc.pack].open || loc.codec == packCodecDict || loc.codec == packCodecNativeDict {
++				continue
++			}
++			if live.has(*sum) {
++				us[loc.pack].LiveRecords++
++				us[loc.pack].LiveBytes += int64(loc.stored)
++				us[loc.pack].LiveLogicalBytes += int64(loc.logical)
++				if hasManifests && live.hasManifest(*sum) {
++					us[loc.pack].LiveManifestRecords++
++					us[loc.pack].LiveManifestLogicalBytes += int64(loc.logical)
++				}
+ 			}
+ 		}
+ 	}
