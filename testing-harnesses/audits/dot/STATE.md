@@ -1,5 +1,5 @@
 # ZeroS3 Dot research state
 
-- LR30 closed PROMISING, 2026-12-05T06:24:29Z. DF39 composition pin and four recent primary full texts documented. A working exact mixed native prototype, 8,151 measured geometry requests and 51 whole matrix receipts. Sparse nginx trial improves held record reads at matched constructor overhead, with non-free calibration; no universal policy or default promotion. Native race, guard and standalone pass. See LR30/README.md.
-- Last MA: MA42 3908fb6aaf7a78957e53e04751656d0a8ed76c9b, exact Git pack and replay.
-- Next: MA43 systematic xdelta encoding and decoding region on latest explicitly closed base, DF39 lines 78350–80003 if DF40 remains active. Recheck development ref before claiming. LR30/NEXT.md lists three concrete independent experiments and duplication guards.
+- MA43 active. Owner 63e1dd252e6f9463752a6cbc5d539309, heartbeat 2026-12-05T06:25:30Z, lease until 2026-12-05T07:10:30Z. Closed DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43, systematic xdelta scope 78350–80003. DF40 7d19c2c3f77c3999cbb89efd13ae4b765e2c832c active and read-only.
+- Last completed LR30 0d7138c4d0dac45ca26e0e584fa729c63cdbdb6a, exact mixed native zstd and four primary sources. MA42 exact Git fixes closed separately.
+- Freeze four independent xdelta trial-work controls in MA43/SCOPE.md and code/variants.py before benchmarking; no MA43 patch claimed tested at this checkpoint.

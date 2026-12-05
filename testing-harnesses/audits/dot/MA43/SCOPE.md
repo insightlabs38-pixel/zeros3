@@ -1,0 +1,5 @@
+# MA43 xdelta frame microarchitecture
+
+Read-only DF39 `a87a40f288f58495b4ec8049522ff31cd2fb4d43`, physical `zeros3.go` lines 78350–80003: authority-section xdelta entry, sketch, sparse processing, versioned framing/encoding and exact decoding. Stop before body record layout. DF40 at 7d19c2c3 is still active in journal work and not the primary. DF16 already measured different selectors, dictionary formats and read/retention economics. This unit measures removable implementation work in the selected algorithms, with identical output required.
+
+Initial independent ablations: short-circuit disabled demotion; avoid building a demotion candidate when no qualifying diagonal change exists; allocate the exact dictionary capacity; reuse the DEFLATE writer only within trials of the same immutable dictionary; separately consider exact rolling-window max search with strictly identical tie rules. Benchmark isolated candidate work and actual envelope encode under clearly forced mode settings, not historical optimum settings. Inspect decode bounds, dict read, residual and existing compatibility tests before retaining any patch.
