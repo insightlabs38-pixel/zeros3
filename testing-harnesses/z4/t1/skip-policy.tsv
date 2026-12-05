@@ -121,6 +121,8 @@
 *	TestDF30CanonPasses	DF30_CANON not set (lab)	DF30_CANON (zeros3_df30_test.go)
 *	TestDF30WindowPanel	DF30_PAIRS not set (lab panel)	DF30_ANCHORS,DF30_OUT,DF30_PAIRS (zeros3_df30_test.go)
 *	TestDF31BenchServiceContinuity	set ZEROS3_DF31_BENCH=1 (DF31 lanes)	ZEROS3_DF31_BENCH,ZEROS3_DF31_LANES,ZEROS3_DF31_OUT (zeros3_df31_bench_linux_test.go)
+*	TestDF38Economics	set ZEROS3_DF38_ECON=1 (DF38 economics lane)	ZEROS3_DF38_ECON (zeros3_df38_econ_test.go)
+*	TestDF38MetadataScale	set ZEROS3_DF38_SCALE=1 (DF38 metadata scale lane)	ZEROS3_DF38_SCALE,ZEROS3_DF38_SCALE_MAX (zeros3_df38_econ_test.go)
 *	TestDF3CmarkLoosePlacement	requires known cmark fixtures	ZEROS3_DF3_FIXTURES (zeros3_df3_linux_test.go)
 *	TestDF3FixedBaselines	requires fixtures	ZEROS3_DF3_CONFIRM,ZEROS3_DF3_FIXTURES (zeros3_df3_linux_test.go)
 *	TestDF3NativePanel	requires pinned fixtures	ZEROS3_DF3_CONFIRM,ZEROS3_DF3_FIXTURES,ZEROS3_DF3_REVERSE (zeros3_df3_linux_test.go)

@@ -20,7 +20,7 @@ for f in RootManifest Registry Inventory BackupRecord; do
 # C12 mutants (about 1-2 min each)
 python3 -I code/mutants.py "$PWD" $W/mut
 # E1-E4 and E5
-DF38_ECON=1 go test -count=1 -v -run '^TestDF38Economics$' .
-DF38_SCALE=1 go test -count=1 -v -run '^TestDF38MetadataScale$' .
+ZEROS3_DF38_ECON=1 go test -count=1 -v -run '^TestDF38Economics$' .
+ZEROS3_DF38_SCALE=1 go test -count=1 -v -run '^TestDF38MetadataScale$' .
 ```
 Q1 qualification commands and receipts: `raw/qualification.txt`.

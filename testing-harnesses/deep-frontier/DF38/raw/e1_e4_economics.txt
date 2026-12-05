@@ -1,4 +1,4 @@
-# DF38 E1-E4 economics (TestDF38Economics, DF38_ECON=1), 2026-12-04T23:42:04Z; wire counts via a proxy in front of the in-process remote
+# DF38 E1-E4 economics (TestDF38Economics, ZEROS3_DF38_ECON=1), 2026-12-04T23:42:04Z; wire counts via a proxy in front of the in-process remote
 # 12 keys x ~1.1-1.2 MB random, one object per pack; each round: backup create, delete 2 keys + prune + gc, add 2 offloaded keys, collect (grace 0)
 collect	no-roots	roots=0	GET=2	GET_B=760	LIST=2	DELETE=0	deleted=0	kept_protected=0	bucket=12/12889248	live=12/12889248	retained_x=1.00
 create	round=1	objects=12	object_B=12889248	GET=14	GET_B=12890407	PUT=2	PUT_B=1850	HEAD=0	LIST=0	manifest_B=1078	inventory_B=4925	artifact_B=12931247	allocated_B=212992	source_remote_cache_B=0

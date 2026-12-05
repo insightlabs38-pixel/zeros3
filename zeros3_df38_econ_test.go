@@ -16,16 +16,16 @@ import (
 	"time"
 )
 
-// TestDF38MetadataScale (E5, opt-in: DF38_SCALE=1): root manifests of 10^4 to
+// TestDF38MetadataScale (E5, opt-in: ZEROS3_DF38_SCALE=1): root manifests of 10^4 to
 // 10^6 protected identifiers: manifest bytes, encode/decode time, the merge of
 // three 50%-overlapping roots into the collector's protected set, lookup cost,
 // and the heap the merge holds.
 func TestDF38MetadataScale(t *testing.T) {
-	if os.Getenv("DF38_SCALE") == "" {
-		t.Skip("set DF38_SCALE=1")
+	if os.Getenv("ZEROS3_DF38_SCALE") == "" {
+		t.Skip("set ZEROS3_DF38_SCALE=1 (DF38 metadata scale lane)")
 	}
 	sizes := []int{10_000, 100_000, 1_000_000}
-	if v := os.Getenv("DF38_SCALE_MAX"); v != "" {
+	if v := os.Getenv("ZEROS3_DF38_SCALE_MAX"); v != "" {
 		var max int
 		fmt.Sscan(v, &max)
 		sizes = slicesFilter(sizes, func(n int) bool { return n <= max })
@@ -107,15 +107,15 @@ func slicesFilter(in []int, keep func(int) bool) []int {
 	return out
 }
 
-// TestDF38Economics (E1-E4, opt-in: DF38_ECON=1): three overlapping roots
+// TestDF38Economics (E1-E4, opt-in: ZEROS3_DF38_ECON=1): three overlapping roots
 // over mixed churn (each round deletes two keys and adds two offloaded ones),
 // then release one by one. Prints, per step: remote requests/bytes, payload
 // objects/bytes in the bucket against what the live stubs need (DF37 and
 // grace-only retention keep only that after the grace period), and the
 // artifact's apparent versus allocated size.
 func TestDF38Economics(t *testing.T) {
-	if os.Getenv("DF38_ECON") == "" {
-		t.Skip("set DF38_ECON=1")
+	if os.Getenv("ZEROS3_DF38_ECON") == "" {
+		t.Skip("set ZEROS3_DF38_ECON=1 (DF38 economics lane)")
 	}
 	r := newDF22Remote(t)
 	dir, bodies := df38Setup(t, r, "econ", 12, 0)

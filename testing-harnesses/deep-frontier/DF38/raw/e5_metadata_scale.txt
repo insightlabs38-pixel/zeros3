@@ -1,4 +1,4 @@
-# DF38 E5 metadata scale (TestDF38MetadataScale, DF38_SCALE=1), 2026-12-04T23:42:04Z, 4 vCPU
+# DF38 E5 metadata scale (TestDF38MetadataScale, ZEROS3_DF38_SCALE=1), 2026-12-04T23:42:04Z, 4 vCPU
 # per size: 3 root manifests of n ids, each overlapping the previous by half; encode/decode ms per manifest;
 # merge3_ms = decode 3 + concatenate + p.merge() (the collector's code); heap_mib = bytes allocated during merge3;
 # lookup_ns includes formatting the probe key
