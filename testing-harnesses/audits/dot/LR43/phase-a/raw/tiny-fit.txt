@@ -1,0 +1,8 @@
+=== RUN   TestLR43NativeTrace
+=== RUN   TestLR43NativeTrace/exe
+    lr43_test.go:38: {"body_B":2097282,"budget":0,"calls":32,"kind":"exe","n":32,"ns":9574201,"shape":"twice","type":"trace"}
+    lr43_test.go:38: {"body_B":2097282,"budget":262144,"bypass":32,"calls":32,"decoded_B":0,"evictions":0,"hits":0,"joins":0,"kind":"exe","misses":0,"n":32,"ns":10379506,"resident_B":0,"shape":"twice","type":"trace"}
+    lr43_test.go:38: {"body_B":2359426,"budget":1048576,"bypass":16,"calls":32,"decoded_B":262144,"evictions":0,"hits":0,"joins":0,"kind":"exe","misses":16,"n":32,"ns":11668697,"resident_B":262144,"shape":"twice","type":"trace"}
+--- PASS: TestLR43NativeTrace (0.09s)
+    --- PASS: TestLR43NativeTrace/exe (0.09s)
+PASS
