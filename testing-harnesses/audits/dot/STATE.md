@@ -1,5 +1,5 @@
 # ZeroS3 Dot research state
 
-- MA44 closed EFFECTIVE, 2026-12-05T06:43:05Z. Closed DF39 body-record scope 80004–81496. Large native metadata marshal/parse allocations fell 81.4%/76.2% on the isolated 8,192-piece case, with exact canonical bytes. 600 exact cursor ranges, legacy/grouped lifecycle, two-client 48 signed operations, race, standalone. Selected reference proof includes optional enum no-benefit control; see MA44/README.md.
-- Last MA43 cc235c57c92d218e3a22519d93543796a20384e8, exact xdelta. Last LR30 0d7138c4d0dac45ca26e0e584fa729c63cdbdb6a.
-- Next LR31: exact compact chunk-prefix / piece-offset search (random first lookup separated from cursor-assisted reads), not locator or journal design. See MA44/NEXT.md. Recheck development close before choosing pin; DF40 was active in seal work.
+- LR31 ACTIVE: exact piece-offset predecessor. Owner `f2b16ca58b8994fc5e87d7c3c53090e9`, lease through 2026-12-05T07:30:48Z.
+- Audit parent 08b0cae9af393c46a359e219eab261344140a04d; qualified read-only development pin a87a40f288f58495b4ec8049522ff31cd2fb4d43 plus MA44 selected patch. DF40 still active at checked tip 0a48b3cfa08896b8042dec12e09a2a77bdb20f8e.
+- Next: four complete primary texts; compare flat64, flat32, sampled exact scan, and block-relative+verified model; freeze workload before measurement.
