@@ -64,7 +64,7 @@
  	state := map[int32]string{}
  	setStatus := func(v int32, st string) {
  		state[v] = st
-@@ -95424,6 +95445,104 @@
+@@ -95424,6 +95445,109 @@
  	return g.pol.xdPublish(blob, srcs, g.pol.WholeWeight, g.pol.ReadWeight), nil
  }
  
@@ -119,11 +119,16 @@
 +		a.valid = false
 +		return
 +	}
++	if rgApplyLagLimit != 0 && (q[0]-a.at-1 > rgApplyLagLimit || q[0]-a.at-1 < -rgApplyLagLimit) {
++		a.valid = false
++		return
++	}
 +	a.nextUse[sha] = q[1:]
 +	a.at++
 +}
 +
 +const rgApplyFuture = true
++const rgApplyLagLimit = 0
 +
 +func (a *rgApplyIndexAdvice) next(sha [32]byte) int {
 +	q := a.nextUse[sha]

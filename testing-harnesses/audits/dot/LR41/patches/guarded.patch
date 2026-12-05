@@ -1,0 +1,176 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -83373,11 +83373,12 @@
+ // authIdxCache keeps the single-base anchor indexes of the most recently used bases within a byte budget: a base
+ // is a candidate for several later targets and is indexed once, not once per target.
+ type authIdxCache struct {
+-	mu     sync.Mutex
+-	budget int64
+-	used   int64
+-	m      map[[32]byte]*authIdxEnt
+-	order  [][32]byte // oldest first
++	mu          sync.Mutex
++	budget      int64
++	used        int64
++	applyAdvice *rgApplyIndexAdvice
++	m           map[[32]byte]*authIdxEnt
++	order       [][32]byte // oldest first
+ }
+ 
+ type authIdxEnt struct {
+@@ -83392,6 +83393,9 @@
+ // get shares in-flight builds. Only completed, retained entries join the eviction list.
+ func (c *authIdxCache) get(sha [32]byte, b []byte, p dwDcoreParams) (*dwDcoreIndex, error) {
+ 	c.mu.Lock()
++	if a := c.applyAdvice; a != nil {
++		a.observe(sha)
++	}
+ 	e := c.m[sha]
+ 	if e == nil {
+ 		e = &authIdxEnt{}
+@@ -83414,9 +83418,22 @@
+ 			delete(c.m, sha)
+ 			return
+ 		}
++		a := c.applyAdvice
++		if a != nil && a.valid && !a.admit(sha, e.cost, c) {
++			delete(c.m, sha)
++			return
++		}
+ 		for c.used+e.cost > c.budget {
+-			old := c.order[0]
+-			c.order = c.order[1:]
++			at := 0
++			if a != nil && a.valid {
++				at = a.victim(c.order)
++			}
++			old := c.order[at]
++			if at == 0 {
++				c.order = c.order[1:]
++			} else {
++				c.order = slices.Delete(c.order, at, at+1)
++			}
+ 			c.used -= c.m[old].cost
+ 			delete(c.m, old)
+ 		}
+@@ -94888,6 +94905,10 @@
+ 	slices.SortFunc(changed, func(a, b int32) int {
+ 		return cmp.Or(cmp.Compare(e.depth(a), e.depth(b)), bytes.Compare(g.nodes[a].sha[:], g.nodes[b].sha[:]))
+ 	})
++	if g.xidx != nil && !g.pol.RetainDeltaPlans && !g.pol.FastReencode && len(changed) >= 32 {
++		g.xidx.applyAdvice = g.applyIndexAdvice(e, changed)
++		defer func() { g.xidx.applyAdvice = nil }()
++	}
+ 	state := map[int32]string{}
+ 	setStatus := func(v int32, st string) {
+ 		state[v] = st
+@@ -95424,6 +95445,109 @@
+ 	return g.pol.xdPublish(blob, srcs, g.pol.WholeWeight, g.pol.ReadWeight), nil
+ }
+ 
++// rgApplyIndexAdvice is local to serial publication and its joined preparation
++// workers. Cache lock serializes advisory reads and progress. Unexpected
++// index requests shut advice off, not encoding or validation.
++type rgApplyIndexAdvice struct {
++	nextUse map[[32]byte][]int
++	at      int
++	valid   bool
++}
++
++func (g *rgGraph) applyIndexAdvice(e *rgEval, changed []int32) *rgApplyIndexAdvice {
++	const limit = 1 << 16
++	if len(changed) > limit {
++		return nil
++	}
++	q := make(map[[32]byte][]int, min(len(changed), limit/2))
++	next := 0
++	for _, v := range changed {
++		o := e.opt(v)
++		if o.kind != rgDelta || o.win || o.sparse {
++			continue
++		}
++		order := o.enc
++		if order == nil {
++			order = o.bases
++		}
++		if len(order) > 1 && o.union {
++			continue
++		}
++		for _, u := range order {
++			next++
++			if next > limit {
++				return nil
++			}
++			sha := g.nodes[u].sha
++			q[sha] = append(q[sha], next)
++		}
++	}
++	if next < 32 {
++		return nil
++	}
++	return &rgApplyIndexAdvice{nextUse: q, valid: true}
++}
++func (a *rgApplyIndexAdvice) observe(sha [32]byte) {
++	if !a.valid {
++		return
++	}
++	q := a.nextUse[sha]
++	if len(q) == 0 {
++		a.valid = false
++		return
++	}
++	if rgApplyLagLimit != 0 && (q[0]-a.at-1 > rgApplyLagLimit || q[0]-a.at-1 < -rgApplyLagLimit) {
++		a.valid = false
++		return
++	}
++	a.nextUse[sha] = q[1:]
++	a.at++
++}
++
++const rgApplyFuture = true
++const rgApplyLagLimit = 64
++
++func (a *rgApplyIndexAdvice) next(sha [32]byte) int {
++	q := a.nextUse[sha]
++	if len(q) == 0 || rgApplyFuture && q[0] > a.at+128 {
++		return 0
++	}
++	return max(q[0], a.at+1)
++}
++func (a *rgApplyIndexAdvice) admit(sha [32]byte, n int64, c *authIdxCache) bool {
++	next := a.next(sha)
++	if next == 0 {
++		return false
++	}
++	if !rgApplyFuture {
++		return true
++	}
++	free := c.budget - c.used
++	for _, old := range c.order {
++		if free >= n {
++			return true
++		}
++		t := a.next(old)
++		if t == 0 || t >= next {
++			free += c.m[old].cost
++		}
++	}
++	return free >= n
++}
++func (a *rgApplyIndexAdvice) victim(order [][32]byte) int {
++	at, future := 0, -1
++	for i, old := range order {
++		t := a.next(old)
++		if t == 0 {
++			return i
++		}
++		if rgApplyFuture && t > future {
++			at, future = i, t
++		}
++	}
++	return at
++}
++
+ func (g *rgGraph) writeBlob(ctx context.Context, blob []byte, ends []int) ([]authPiece, error) {
+ 	if err := g.s.checkAuthDiskReserve(g.pol.ReserveFreeBytes, uint64(len(blob)), uint64(len(ends)+1)); err != nil {
+ 		return nil, err

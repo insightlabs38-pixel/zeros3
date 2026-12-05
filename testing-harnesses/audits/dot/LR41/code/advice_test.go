@@ -105,7 +105,24 @@ func TestLR41ConcurrentByteBound(t *testing.T) {
 		})
 	}
 	wg.Wait()
-	if !advice.valid || advice.at != 80 || cache.used > cache.budget {
+	if cache.used > cache.budget || advice.at > 80 || (advice.valid && advice.at != 80) || (!advice.valid && (rgApplyLagLimit == 0 || advice.at == 80)) {
 		t.Fatalf("mis-accounted concurrent forecast valid=%v used=%d cap=%d at=%d", advice.valid, cache.used, cache.budget, advice.at)
+	}
+}
+
+func TestLR41ForecastLagStopsOnce(t *testing.T) {
+	a, b := lr41Sum(9), lr41Sum(10)
+	adv := &rgApplyIndexAdvice{valid: true, nextUse: map[[32]byte][]int{a: {80}, b: {2}}}
+	adv.observe(a)
+	if rgApplyLagLimit > 0 {
+		if adv.valid || adv.at != 0 {
+			t.Fatal("large positional divergence was trusted")
+		}
+		adv.observe(b)
+		if adv.at != 0 || adv.valid {
+			t.Fatal("fallback restarted inside the same apply")
+		}
+	} else if !adv.valid || adv.at != 1 {
+		t.Fatal("control declined a predicted key")
 	}
 }

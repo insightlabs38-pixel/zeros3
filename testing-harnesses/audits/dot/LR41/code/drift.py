@@ -2,7 +2,7 @@
 import collections as c,csv,random,statistics as s,sys
 from pathlib import Path
 from replay import read_tape,replay
-def forecast_replay(tape,pred,seed,sz,w,budget,mode,brake=True):
+def forecast_replay(tape,pred,seed,sz,w,budget,mode,brake=True,lag_limit=None):
     use=c.defaultdict(c.deque)
     for i,k in enumerate(pred,1):use[k].append(i)
     mem=c.OrderedDict(seed)
@@ -13,7 +13,11 @@ def forecast_replay(tape,pred,seed,sz,w,budget,mode,brake=True):
         return max(use[k][0],p+1)
     for idx,k in enumerate(tape):
         if active:
-            if use[k]:p+=1;use[k].popleft()
+            if use[k]:
+                if lag_limit is not None and abs(use[k][0]-(p+1))>lag_limit:
+                    active=False;fallback=idx+1
+                else:
+                    p+=1;use[k].popleft()
             elif brake:active=False;fallback=idx+1
             else:p+=1
         if k in mem:mem.move_to_end(k);continue
@@ -58,6 +62,7 @@ def calc(file):
                 for brake in (True,False) if d else (True,):
                     x=[forecast_replay(tape,perturb(tape,41000+i,w,d),seed,sz,{k:1 for k in sz},budget,m,brake) for i in range(15)]
                     yield (Path(file).stem.removeprefix("index-"),m,w,d,int(brake),15,base,actual["B"],s.median(y[1] for y in x),max(y[1] for y in x),min(y[1] for y in x),s.median(y[3] for y in x),sum(y[5]>0 for y in x),max(y[5] for y in x))
-out=csv.writer(sys.stdout,delimiter="\t",lineterminator="\n")
-out.writerow(("family","mode","shuffle_window","drop_percent","brake","pairs","seq_lru_builds","actual_async_builds","median_builds","worst_builds","best_builds","median_advice_scans","fallback_cases","latest_fallback"))
-for f in sys.argv[1:]:out.writerows(calc(f))
+if __name__=="__main__":
+    out=csv.writer(sys.stdout,delimiter="\t",lineterminator="\n")
+    out.writerow(("family","mode","shuffle_window","drop_percent","brake","pairs","seq_lru_builds","actual_async_builds","median_builds","worst_builds","best_builds","median_advice_scans","fallback_cases","latest_fallback"))
+    for f in sys.argv[1:]:out.writerows(calc(f))

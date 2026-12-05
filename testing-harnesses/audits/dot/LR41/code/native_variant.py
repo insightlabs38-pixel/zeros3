@@ -7,7 +7,7 @@ def edit(a,b):
     global s
     assert s.count(a)==1,(a,s.count(a))
     s=s.replace(a,b,1)
-if mode not in ("dead","future","stock"):raise ValueError(mode)
+if mode not in ("dead","future","guarded","stock"):raise ValueError(mode)
 if mode!="stock":
     edit("budget int64\n\tused   int64\n\tm      map[[32]byte]*authIdxEnt",
       "budget int64\n\tused   int64\n\tapplyAdvice *rgApplyIndexAdvice\n\tm      map[[32]byte]*authIdxEnt")
@@ -82,10 +82,15 @@ func(a *rgApplyIndexAdvice)observe(sha [32]byte){
  if !a.valid{return}
  q:=a.nextUse[sha]
  if len(q)==0 {a.valid=false;return}
+ if rgApplyLagLimit!=0 && (q[0]-a.at-1>rgApplyLagLimit || q[0]-a.at-1 < -rgApplyLagLimit) {
+  a.valid=false
+  return
+ }
  a.nextUse[sha]=q[1:]
  a.at++
 }
 const rgApplyFuture=MODE
+const rgApplyLagLimit=LAG
 func(a *rgApplyIndexAdvice)next(sha [32]byte) int {
  q:=a.nextUse[sha]
  if len(q)==0 || rgApplyFuture && q[0]>a.at+128 {return 0}
@@ -113,5 +118,5 @@ func(a *rgApplyIndexAdvice)victim(order [][32]byte)int{
  return at
 }
 
-func (g *rgGraph) writeBlob(ctx context.Context, blob []byte, ends []int) ([]authPiece, error) {'''.replace("MODE",str(mode=="future").lower()))
+func (g *rgGraph) writeBlob(ctx context.Context, blob []byte, ends []int) ([]authPiece, error) {'''.replace("MODE",str(mode in ("future","guarded")).lower()).replace("LAG",str(64 if mode=="guarded" else 0)))
 Path(out).write_text(s)
