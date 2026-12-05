@@ -1,0 +1,168 @@
+
+=== kernel-baseline-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34Ownership/N128/W4/sparse         	    3003	     38759 ns/op	   43353 B/op	      16 allocs/op
+BenchmarkLR34Ownership/N8192/W4/sparse        	      28	   3631950 ns/op	 3142504 B/op	     147 allocs/op
+BenchmarkLR34Ownership/N65536/W4/empty        	       2	  51493880 ns/op	25180840 B/op	    1045 allocs/op
+BenchmarkLR34Ownership/N65536/W4/sparse       	       4	  28731856 ns/op	25181288 B/op	    1046 allocs/op
+BenchmarkLR34Ownership/N65536/W24/shared      	       3	  47439485 ns/op	    1144 B/op	       6 allocs/op
+BenchmarkLR34Ownership/N65536/W4/dense        	       3	  38549907 ns/op	25377448 B/op	    1046 allocs/op
+BenchmarkLR34Ownership/N65536/W24/cross       	       1	 155973955 ns/op	25183088 B/op	    1051 allocs/op
+PASS
+
+=== kernel-baseline-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34Ownership/N128/W4/sparse         	    2538	     41933 ns/op	   43353 B/op	      16 allocs/op
+BenchmarkLR34Ownership/N8192/W4/sparse        	      32	   3444211 ns/op	 3142504 B/op	     147 allocs/op
+BenchmarkLR34Ownership/N65536/W4/empty        	       2	  50103246 ns/op	25180840 B/op	    1045 allocs/op
+BenchmarkLR34Ownership/N65536/W4/sparse       	       4	  29686268 ns/op	25181288 B/op	    1046 allocs/op
+BenchmarkLR34Ownership/N65536/W24/shared      	       3	  46347396 ns/op	    1144 B/op	       6 allocs/op
+BenchmarkLR34Ownership/N65536/W4/dense        	       3	  37208369 ns/op	25377448 B/op	    1046 allocs/op
+BenchmarkLR34Ownership/N65536/W24/cross       	       1	 168295195 ns/op	25183088 B/op	    1051 allocs/op
+PASS
+
+=== kernel-baseline-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34Ownership/N128/W4/sparse         	    3534	     33543 ns/op	   43353 B/op	      16 allocs/op
+BenchmarkLR34Ownership/N8192/W4/sparse        	      46	   2521699 ns/op	 3142504 B/op	     147 allocs/op
+BenchmarkLR34Ownership/N65536/W4/empty        	       3	  34303066 ns/op	25180840 B/op	    1045 allocs/op
+BenchmarkLR34Ownership/N65536/W4/sparse       	       4	  28462381 ns/op	25181288 B/op	    1046 allocs/op
+BenchmarkLR34Ownership/N65536/W24/shared      	       3	  46362651 ns/op	    1144 B/op	       6 allocs/op
+BenchmarkLR34Ownership/N65536/W4/dense        	       3	  42316901 ns/op	25377448 B/op	    1046 allocs/op
+BenchmarkLR34Ownership/N65536/W24/cross       	       1	 185497323 ns/op	25183088 B/op	    1051 allocs/op
+PASS
+
+=== kernel-capint-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34Ownership/N128/W4/sparse         	    2746	     42815 ns/op	   43353 B/op	      16 allocs/op
+BenchmarkLR34Ownership/N8192/W4/sparse        	      34	   3638047 ns/op	 3142504 B/op	     147 allocs/op
+BenchmarkLR34Ownership/N65536/W4/empty        	       3	  47008911 ns/op	25180840 B/op	    1045 allocs/op
+BenchmarkLR34Ownership/N65536/W4/sparse       	       2	 119915070 ns/op	25181288 B/op	    1046 allocs/op
+BenchmarkLR34Ownership/N65536/W24/shared      	       3	  41247551 ns/op	    1144 B/op	       6 allocs/op
+BenchmarkLR34Ownership/N65536/W4/dense        	       3	  45881705 ns/op	25377448 B/op	    1046 allocs/op
+BenchmarkLR34Ownership/N65536/W24/cross       	       1	 216268651 ns/op	25183088 B/op	    1051 allocs/op
+PASS
+
+=== kernel-capint-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34Ownership/N128/W4/sparse         	    2809	     42280 ns/op	   43353 B/op	      16 allocs/op
+BenchmarkLR34Ownership/N8192/W4/sparse        	      33	   3146748 ns/op	 3142504 B/op	     147 allocs/op
+BenchmarkLR34Ownership/N65536/W4/empty        	       3	  41112099 ns/op	25180840 B/op	    1045 allocs/op
+BenchmarkLR34Ownership/N65536/W4/sparse       	       4	  32047738 ns/op	25181288 B/op	    1046 allocs/op
+BenchmarkLR34Ownership/N65536/W24/shared      	       3	  42411757 ns/op	    1144 B/op	       6 allocs/op
+BenchmarkLR34Ownership/N65536/W4/dense        	       3	  43336780 ns/op	25377448 B/op	    1046 allocs/op
+BenchmarkLR34Ownership/N65536/W24/cross       	       1	 215108806 ns/op	25183088 B/op	    1051 allocs/op
+PASS
+
+=== kernel-capint-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34Ownership/N128/W4/sparse         	    2685	     44601 ns/op	   43353 B/op	      16 allocs/op
+BenchmarkLR34Ownership/N8192/W4/sparse        	      31	   3466605 ns/op	 3142504 B/op	     147 allocs/op
+BenchmarkLR34Ownership/N65536/W4/empty        	       3	  41864433 ns/op	25180840 B/op	    1045 allocs/op
+BenchmarkLR34Ownership/N65536/W4/sparse       	       3	  35239493 ns/op	25181288 B/op	    1046 allocs/op
+BenchmarkLR34Ownership/N65536/W24/shared      	       3	  44203259 ns/op	    1144 B/op	       6 allocs/op
+BenchmarkLR34Ownership/N65536/W4/dense        	       2	  53027257 ns/op	25377448 B/op	    1046 allocs/op
+BenchmarkLR34Ownership/N65536/W24/cross       	       1	 229230333 ns/op	25183088 B/op	    1051 allocs/op
+PASS
+
+=== kernel-project-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34Ownership/N128/W4/sparse         	    9582	     10619 ns/op	     337 B/op	       3 allocs/op
+BenchmarkLR34Ownership/N8192/W4/sparse        	     124	    954325 ns/op	    4536 B/op	      10 allocs/op
+BenchmarkLR34Ownership/N65536/W4/empty        	      37	   2820103 ns/op	      48 B/op	       1 allocs/op
+BenchmarkLR34Ownership/N65536/W4/sparse       	      13	   9161538 ns/op	   37784 B/op	      16 allocs/op
+BenchmarkLR34Ownership/N65536/W24/shared      	       3	  47906933 ns/op	    9432 B/op	      12 allocs/op
+BenchmarkLR34Ownership/N65536/W4/dense        	       2	  54309476 ns/op	21185320 B/op	    1046 allocs/op
+BenchmarkLR34Ownership/N65536/W24/cross       	       2	  60133314 ns/op	   37784 B/op	      16 allocs/op
+PASS
+
+=== kernel-project-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34Ownership/N128/W4/sparse         	    9712	     10916 ns/op	     337 B/op	       3 allocs/op
+BenchmarkLR34Ownership/N8192/W4/sparse        	     100	   1005210 ns/op	    4536 B/op	      10 allocs/op
+BenchmarkLR34Ownership/N65536/W4/empty        	      38	   2807064 ns/op	      48 B/op	       1 allocs/op
+BenchmarkLR34Ownership/N65536/W4/sparse       	      12	   9052479 ns/op	   37784 B/op	      16 allocs/op
+BenchmarkLR34Ownership/N65536/W24/shared      	       3	  44733111 ns/op	    9432 B/op	      12 allocs/op
+BenchmarkLR34Ownership/N65536/W4/dense        	       2	  55087026 ns/op	21185320 B/op	    1046 allocs/op
+BenchmarkLR34Ownership/N65536/W24/cross       	       1	 107493321 ns/op	   37784 B/op	      16 allocs/op
+PASS
+
+=== kernel-project-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34Ownership/N128/W4/sparse         	    8406	     12485 ns/op	     337 B/op	       3 allocs/op
+BenchmarkLR34Ownership/N8192/W4/sparse        	      99	   1147858 ns/op	    4536 B/op	      10 allocs/op
+BenchmarkLR34Ownership/N65536/W4/empty        	      36	   3198138 ns/op	      48 B/op	       1 allocs/op
+BenchmarkLR34Ownership/N65536/W4/sparse       	      13	  10143581 ns/op	   37784 B/op	      16 allocs/op
+BenchmarkLR34Ownership/N65536/W24/shared      	       3	  43155631 ns/op	    9432 B/op	      12 allocs/op
+BenchmarkLR34Ownership/N65536/W4/dense        	       2	  50616852 ns/op	21185320 B/op	    1046 allocs/op
+BenchmarkLR34Ownership/N65536/W24/cross       	       2	  55590002 ns/op	   37784 B/op	      16 allocs/op
+PASS
+
+=== kernel-saturate-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34Ownership/N128/W4/sparse         	    1872	     56796 ns/op	   37337 B/op	      16 allocs/op
+BenchmarkLR34Ownership/N8192/W4/sparse        	      26	   4131706 ns/op	 2620392 B/op	     147 allocs/op
+BenchmarkLR34Ownership/N65536/W4/empty        	       2	  65634148 ns/op	20988712 B/op	    1045 allocs/op
+BenchmarkLR34Ownership/N65536/W4/sparse       	       3	  34261311 ns/op	20989160 B/op	    1046 allocs/op
+BenchmarkLR34Ownership/N65536/W24/shared      	       3	  41926002 ns/op	    1016 B/op	       6 allocs/op
+BenchmarkLR34Ownership/N65536/W4/dense        	       3	  37177101 ns/op	21185320 B/op	    1046 allocs/op
+BenchmarkLR34Ownership/N65536/W24/cross       	       1	 146094801 ns/op	20990960 B/op	    1051 allocs/op
+PASS
+
+=== kernel-saturate-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34Ownership/N128/W4/sparse         	    2944	     40547 ns/op	   37337 B/op	      16 allocs/op
+BenchmarkLR34Ownership/N8192/W4/sparse        	      32	  12372521 ns/op	 2620392 B/op	     147 allocs/op
+BenchmarkLR34Ownership/N65536/W4/empty        	       3	  47247852 ns/op	20988712 B/op	    1045 allocs/op
+BenchmarkLR34Ownership/N65536/W4/sparse       	       3	  38267002 ns/op	20989160 B/op	    1046 allocs/op
+BenchmarkLR34Ownership/N65536/W24/shared      	       3	  44445811 ns/op	    1016 B/op	       6 allocs/op
+BenchmarkLR34Ownership/N65536/W4/dense        	       3	  41144791 ns/op	21185320 B/op	    1046 allocs/op
+BenchmarkLR34Ownership/N65536/W24/cross       	       1	 164044361 ns/op	20990960 B/op	    1051 allocs/op
+PASS
+
+=== kernel-saturate-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34Ownership/N128/W4/sparse         	    2758	     42581 ns/op	   37337 B/op	      16 allocs/op
+BenchmarkLR34Ownership/N8192/W4/sparse        	      36	   3224948 ns/op	 2620392 B/op	     147 allocs/op
+BenchmarkLR34Ownership/N65536/W4/empty        	       3	  37505198 ns/op	20988712 B/op	    1045 allocs/op
+BenchmarkLR34Ownership/N65536/W4/sparse       	       3	  33920893 ns/op	20989160 B/op	    1046 allocs/op
+BenchmarkLR34Ownership/N65536/W24/shared      	       3	  44549691 ns/op	    1016 B/op	       6 allocs/op
+BenchmarkLR34Ownership/N65536/W4/dense        	       3	  41882784 ns/op	21185320 B/op	    1046 allocs/op
+BenchmarkLR34Ownership/N65536/W24/cross       	       1	 195425982 ns/op	20990960 B/op	    1051 allocs/op
+PASS

@@ -1,0 +1,144 @@
+
+=== native-baseline-thin-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34NativeRebase 	       4	  22654067 ns/op	24945922 B/op	    1999 allocs/op
+PASS
+
+=== native-baseline-thin-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34NativeRebase 	       4	  24421124 ns/op	24946078 B/op	    2002 allocs/op
+PASS
+
+=== native-baseline-thin-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34NativeRebase 	       4	  88344539 ns/op	24945982 B/op	    2000 allocs/op
+PASS
+
+=== native-baseline-wide-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34NativeRebase 	       4	  28011402 ns/op	28279452 B/op	   18137 allocs/op
+PASS
+
+=== native-baseline-wide-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34NativeRebase 	       4	  28519232 ns/op	28259430 B/op	   18128 allocs/op
+PASS
+
+=== native-baseline-wide-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34NativeRebase 	       4	  29127488 ns/op	28279476 B/op	   18136 allocs/op
+PASS
+
+=== native-project-thin-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34NativeRebase 	       4	  22152348 ns/op	24946698 B/op	    2008 allocs/op
+PASS
+
+=== native-project-thin-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34NativeRebase 	       4	  22567191 ns/op	24946662 B/op	    2008 allocs/op
+PASS
+
+=== native-project-thin-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34NativeRebase 	       4	  22769485 ns/op	24946890 B/op	    2010 allocs/op
+PASS
+
+=== native-project-wide-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34NativeRebase 	       4	  28090684 ns/op	28190344 B/op	   18136 allocs/op
+PASS
+
+=== native-project-wide-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34NativeRebase 	       4	  29513144 ns/op	28190196 B/op	   18135 allocs/op
+PASS
+
+=== native-project-wide-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34NativeRebase 	       4	  31236228 ns/op	28190144 B/op	   18134 allocs/op
+PASS
+
+=== native-saturate-thin-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34NativeRebase 	       4	  21880572 ns/op	24945418 B/op	    1998 allocs/op
+PASS
+
+=== native-saturate-thin-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34NativeRebase 	       4	  23277754 ns/op	24945462 B/op	    1999 allocs/op
+PASS
+
+=== native-saturate-thin-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34NativeRebase 	       4	  26039166 ns/op	24945542 B/op	    1999 allocs/op
+PASS
+
+=== native-saturate-wide-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34NativeRebase 	       4	  28034247 ns/op	28265148 B/op	   18135 allocs/op
+PASS
+
+=== native-saturate-wide-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34NativeRebase 	       4	  28818563 ns/op	28265256 B/op	   18137 allocs/op
+PASS
+
+=== native-saturate-wide-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34NativeRebase 	       4	  30755174 ns/op	28246640 B/op	   18134 allocs/op
+PASS

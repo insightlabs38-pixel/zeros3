@@ -1,0 +1,37 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34NativeRebase 	     103	  23670262 ns/op	26951070 B/op	   17971 allocs/op
+PASS
+File: native-project.test
+Build ID: 17768bcd84011975ac2f3860b60c5ed1f3d64264
+Type: cpu
+Time: 2026-12-05 03:46:04 EST
+Duration: 2.45s, Total samples = 2.43s (99.16%)
+Showing nodes accounting for 2.11s, 86.83% of 2.43s total
+Dropped 121 nodes (cum <= 0.01s)
+Showing top 22 nodes out of 140
+      flat  flat%   sum%        cum   cum%
+     0.61s 25.10% 25.10%      0.88s 36.21%  zeros3.(*dwDcoreIndex).insertMixed
+     0.27s 11.11% 36.21%      0.27s 11.11%  zeros3.(*dwDcoreIndex).insertM
+     0.25s 10.29% 46.50%      0.25s 10.29%  crypto/internal/fips140/sha256.blockSHANI
+     0.22s  9.05% 55.56%      0.25s 10.29%  zeros3.lzrcDecode
+     0.15s  6.17% 61.73%      0.15s  6.17%  runtime.memclrNoHeapPointers
+     0.15s  6.17% 67.90%      0.20s  8.23%  zeros3.(*dwDcoreIndex).bestNear
+     0.10s  4.12% 72.02%      0.11s  4.53%  zeros3.dwDcore_mix64 (inline)
+     0.07s  2.88% 74.90%      0.07s  2.88%  runtime.memmove
+     0.03s  1.23% 76.13%      0.03s  1.23%  internal/runtime/maps.memHashAES
+     0.03s  1.23% 77.37%      0.03s  1.23%  internal/runtime/syscall/linux.Syscall6
+     0.03s  1.23% 78.60%      0.04s  1.65%  runtime.scanblock
+     0.03s  1.23% 79.84%         1s 41.15%  zeros3.(*dwDcoreIndex).indexBase
+     0.02s  0.82% 80.66%      0.02s  0.82%  cmpbody
+     0.02s  0.82% 81.48%      0.02s  0.82%  memeqbody
+     0.02s  0.82% 82.30%      0.02s  0.82%  runtime.(*pageAlloc).update
+     0.02s  0.82% 83.13%      0.03s  1.23%  runtime.tryDeferToSpanScan
+     0.02s  0.82% 83.95%      0.21s  8.64%  zeros3.(*Store).analyzeManifest
+     0.02s  0.82% 84.77%      0.22s  9.05%  zeros3.(*dwDcoreIndex).MatchLocal
+     0.02s  0.82% 85.60%      0.03s  1.23%  zeros3.dwDcore_commonPrefix (inline)
+     0.01s  0.41% 86.01%      0.26s 10.70%  crypto/internal/fips140/sha256.(*Digest).Write
+     0.01s  0.41% 86.42%      0.02s  0.82%  encoding/json/jsontext.(*decoderState).consumeValue
+     0.01s  0.41% 86.83%      0.03s  1.23%  encoding/json/v2.makeString

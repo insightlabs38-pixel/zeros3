@@ -1,0 +1,37 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR34NativeRebase 	      98	  23491528 ns/op	27042775 B/op	   17972 allocs/op
+PASS
+File: native-baseline.test
+Build ID: d02a176d8b58099fac55263ec127f4ae40da7c2e
+Type: cpu
+Time: 2026-12-05 03:45:59 EST
+Duration: 2.31s, Total samples = 2.29s (98.93%)
+Showing nodes accounting for 1.96s, 85.59% of 2.29s total
+Dropped 116 nodes (cum <= 0.01s)
+Showing top 22 nodes out of 156
+      flat  flat%   sum%        cum   cum%
+     0.47s 20.52% 20.52%      0.81s 35.37%  zeros3.(*dwDcoreIndex).insertMixed
+     0.33s 14.41% 34.93%      0.34s 14.85%  zeros3.(*dwDcoreIndex).insertM
+     0.19s  8.30% 43.23%      0.19s  8.30%  crypto/internal/fips140/sha256.blockSHANI
+     0.16s  6.99% 50.22%      0.17s  7.42%  zeros3.(*dwDcoreIndex).bestNear
+     0.15s  6.55% 56.77%      0.15s  6.55%  runtime.memclrNoHeapPointers
+     0.12s  5.24% 62.01%      0.14s  6.11%  zeros3.lzrcDecode
+     0.10s  4.37% 66.38%      0.10s  4.37%  zeros3.dwDcore_mix64 (inline)
+     0.09s  3.93% 70.31%      0.09s  3.93%  internal/runtime/syscall/linux.Syscall6
+     0.06s  2.62% 72.93%      0.06s  2.62%  runtime.memmove
+     0.04s  1.75% 74.67%      0.04s  1.75%  encoding/json/internal/jsonwire.ConsumeSimpleString (inline)
+     0.03s  1.31% 75.98%      0.03s  1.31%  cmpbody
+     0.03s  1.31% 77.29%      0.03s  1.31%  compress/flate.(*fastEncL6).encode
+     0.03s  1.31% 78.60%      0.94s 41.05%  zeros3.(*dwDcoreIndex).indexBase
+     0.02s  0.87% 79.48%      0.03s  1.31%  bytes.Index
+     0.02s  0.87% 80.35%      0.06s  2.62%  encoding/json/jsontext.(*decoderState).consumeValue
+     0.02s  0.87% 81.22%      0.02s  0.87%  runtime.asyncPreempt
+     0.02s  0.87% 82.10%      0.02s  0.87%  runtime.nextFreeFast
+     0.02s  0.87% 82.97%      0.02s  0.87%  runtime.scanblock
+     0.02s  0.87% 83.84%      0.03s  1.31%  slices.partitionCmpFunc[go.shape.[32]uint8]
+     0.02s  0.87% 84.72%      0.19s  8.30%  zeros3.(*dwDcoreIndex).MatchLocal
+     0.01s  0.44% 85.15%      0.03s  1.31%  encoding/json/jsontext.(*decoderState).ReadValue
+     0.01s  0.44% 85.59%      0.03s  1.31%  internal/runtime/maps.(*table).uncheckedPutSlot

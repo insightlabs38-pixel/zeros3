@@ -1,0 +1,100 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -85374,18 +85374,25 @@
+ 	blob []byte
+ }
+ 
+-type authRebaseRefWork struct{ seen map[[32]byte]bool }
++type authRebaseRefWork struct {
++	seen      map[[32]byte]bool
++	projected bool
++}
+ 
+-func (s *Store) authRebaseCountRefs(rec *authRecord, componentRefs map[[32]byte]int, work *authRebaseRefWork) error {
++func (s *Store) authRebaseCountRefs(rec *authRecord, componentRefs map[[32]byte]uint8, work *authRebaseRefWork) error {
+ 	if work.seen == nil || len(work.seen) > 1024 {
+ 		work.seen = make(map[[32]byte]bool)
+ 	} else {
+ 		clear(work.seen)
+ 	}
+ 	add := func(sum [32]byte) {
++		count, found := componentRefs[sum]
++		if count >= 2 || work.projected && !found {
++			return
++		}
+ 		if !work.seen[sum] {
+ 			work.seen[sum] = true
+-			componentRefs[sum]++
++			componentRefs[sum] = count + 1
+ 		}
+ 	}
+ 	if rec.Form != authFormRep {
+@@ -85408,6 +85415,54 @@
+ 	return nil
+ }
+ 
++// authRebaseProjection finds a superset of possibly exclusive pin pieces.
++// No error here changes the ordered validation pass: an incomplete projection
++// goes back to the full counter and lets that pass report the original error.
++func authRebaseProjection(ctx context.Context, live []string, roots map[[32]byte]bool, direct *digestTable, load func([32]byte) (*authRecord, error)) (map[[32]byte]uint8, bool) {
++	const maxLoads, maxKeys = 64, 16384
++	var out map[[32]byte]uint8
++	loads := 0
++	for _, id := range live {
++		if ctx.Err() != nil {
++			return nil, false
++		}
++		sum, err := decodeHexSHA256(id)
++		if err != nil {
++			return nil, false
++		}
++		if roots[sum] {
++			continue
++		}
++		if loads == maxLoads {
++			return nil, false
++		}
++		loads++
++		r, err := load(sum)
++		if err != nil || r == nil {
++			return nil, false
++		}
++		if r.Form != authFormPin {
++			continue
++		}
++		for _, p := range r.Pieces {
++			if direct.has(p.SHA) {
++				continue
++			}
++			if _, ok := out[p.SHA]; ok {
++				continue
++			}
++			if len(out) == maxKeys {
++				return nil, false
++			}
++			if out == nil {
++				out = make(map[[32]byte]uint8)
++			}
++			out[p.SHA] = 0
++		}
++	}
++	return out, true
++}
++
+ // authorityRebase releases one expired CDC pin by replacing its direct leaf
+ // deltas with programs over an independent retained version of the same key.
+ // The caller holds the exclusive store lock for planning and publication.
+@@ -85439,8 +85494,11 @@
+ 	}
+ 	records := make(map[[32]byte]*authRecord, len(rr.AuthLive))
+ 	children := map[[32]byte][][32]byte{}
+-	componentRefs := make(map[[32]byte]int)
+-	var refWork authRebaseRefWork
++	componentRefs, projected := authRebaseProjection(ctx, rr.AuthLive, rr.authRoots, rr.directChunks, s.authLoad)
++	if !projected {
++		componentRefs = make(map[[32]byte]uint8)
++	}
++	refWork := authRebaseRefWork{projected: projected}
+ 	for _, id := range rr.AuthLive {
+ 		sha, _ := decodeHexSHA256(id)
+ 		rec, err := s.authLoad(sha)

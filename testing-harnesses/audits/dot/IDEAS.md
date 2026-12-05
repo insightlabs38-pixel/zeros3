@@ -238,3 +238,9 @@ The localized rebase candidate ultimately asks for exactly one verified body own
 
 ### MA50-IDEA-02: Choose depth enumeration by tested budgets, not universal CPU claims
 Stable depth buckets use fewer lookups at scale but materially increase scratch over streaming. Compare heavy real namespaces with propagation costs included before considering automatic dispatch, and preserve explicit ascending SHA tie order and first failed-retirement position.
+
+### LR34-IDEA-01: Profile exact anchor construction before optimizing census further
+Stock and projected native-wide profiles both attributed about 35-36% of sampled process CPU to insertMixed (cumulative). Audit exact anchor creation and possible pass-local reuse with provenance for pinned source bytes, duplicate-base identities, options and a hard memory cap. Warm rebase controls showed little room for projected counts alone. Keep physical plan checks before choosing a patch.
+
+### LR34-IDEA-02: Consider a verified request-local census during the primary walk
+A future measured experiment might consume the authoritative reachability walker once instead of repeating metadata reads. This requires retaining complete verified closure, exact per-body ownership, ordered diagnostics and no state across mutation. The optional small projection preserves all checks now; do not turn saturated counts into decrementable GC state.
