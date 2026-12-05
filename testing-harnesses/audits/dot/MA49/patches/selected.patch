@@ -1,0 +1,214 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -83347,27 +83347,28 @@
+ }
+ 
+ type authMigrator struct {
+-	ctx          context.Context
+-	gaps         int // failed source reads and deferred work: a result that skipped one is not reusable analysis (DF24)
+-	s            *Store
+-	pol          AuthPolicy
+-	objs         map[[32]byte]*authObj
+-	order        []*authObj
+-	refs         map[[32]byte]int // chunk -> distinct CDC-authoritative objects/closures using it
+-	phys         map[[32]byte]int64
+-	index        map[uint64][]int // feature -> order indexes (newest 64)
+-	sketch       map[int][]uint64
+-	done         []int // order indexes of objects eligible as bases (processed or bodied)
+-	indexedBases map[[32]byte]int
+-	repC         map[int]*authRepCand
+-	groups       map[int]*AuthGroup
+-	byKey        map[string][]int // bucket/key -> admitted-or-eligible base indexes
+-	depth        map[int]int
+-	zl           map[int]*authZN7Info // tensor layouts of model-shaped contents (nil entry: not a model)
+-	wc           *authWinCache        // decoded sources and windows shared by this pass's planning readers
+-	idx          *authIdxCache        // anchor indexes of bases, built once however many targets use them
+-	rep          AuthReport
+-	dryRep       bool // planning: representation candidates are built in memory, not staged (B7)
++	ctx                  context.Context
++	gaps                 int // failed source reads and deferred work: a result that skipped one is not reusable analysis (DF24)
++	s                    *Store
++	pol                  AuthPolicy
++	objs                 map[[32]byte]*authObj
++	order                []*authObj
++	refs                 map[[32]byte]int // chunk -> distinct CDC-authoritative objects/closures using it
++	phys                 map[[32]byte]int64
++	index                map[uint64][]int // feature -> order indexes (newest 64)
++	sketch               map[int][]uint64
++	done                 []int // order indexes of objects eligible as bases (processed or bodied)
++	indexedBases         map[[32]byte]int
++	repC                 map[int]*authRepCand
++	groups               map[int]*AuthGroup
++	byKey                map[string][]int // bucket/key -> admitted-or-eligible base indexes
++	depth                map[int]int
++	zl                   map[int]*authZN7Info // tensor layouts of model-shaped contents (nil entry: not a model)
++	wc                   *authWinCache        // decoded sources and windows shared by this pass's planning readers
++	idx                  *authIdxCache        // anchor indexes of bases, built once however many targets use them
++	rep                  AuthReport
++	dryRep               bool            // planning: representation candidates are built in memory, not staged (B7)
++	deltaPriceCompressor *packCompressor // private to the serial authority migration pass
+ }
+ 
+ // authIdxCache keeps the single-base anchor indexes of the most recently used bases within a byte budget: a base
+@@ -84154,14 +84155,32 @@
+ // deltaAddedBytes prices the exact record and its distinct pieces using the
+ // compaction codec. A piece owned solely by the target remains charged when
+ // the new record retains it.
++type authDeltaPriceWork struct {
++	target map[[32]byte]bool // immutable for this one target
++	pins   map[int]int64     // validated structural record size only
++}
++
+ func (m *authMigrator) deltaAddedBytes(o *authObj, rec *authRecord, blob []byte, pins []int, comp *packCompressor) (int64, error) {
+-	targetChunks := make(map[[32]byte]bool, len(o.man.Chunks))
+-	for _, c := range o.man.Chunks {
+-		sum, err := decodeHexSHA256(c.SHA256)
+-		if err != nil {
+-			return 0, err
++	return m.deltaAddedBytesWithWork(o, rec, blob, pins, comp, nil)
++}
++
++func (m *authMigrator) deltaAddedBytesWithWork(o *authObj, rec *authRecord, blob []byte, pins []int, comp *packCompressor, work *authDeltaPriceWork) (int64, error) {
++	var targetChunks map[[32]byte]bool
++	if work != nil {
++		targetChunks = work.target
++	}
++	if targetChunks == nil {
++		targetChunks = make(map[[32]byte]bool, len(o.man.Chunks))
++		for _, c := range o.man.Chunks {
++			sum, err := decodeHexSHA256(c.SHA256)
++			if err != nil {
++				return 0, err
++			}
++			targetChunks[sum] = true
++		}
++		if work != nil {
++			work.target = targetChunks
+ 		}
+-		targetChunks[sum] = true
+ 	}
+ 	var added int64
+ 	seen := make(map[[32]byte]bool)
+@@ -84192,15 +84211,28 @@
+ 		if base.hasRec {
+ 			continue
+ 		}
+-		pin, err := authPinFor(base)
+-		if err != nil {
+-			return 0, err
++		var n int64
++		if work != nil {
++			n = work.pins[j]
+ 		}
+-		body, err := pin.marshal()
+-		if err != nil {
+-			return 0, err
++		if n == 0 {
++			pin, err := authPinFor(base)
++			if err != nil {
++				return 0, err
++			}
++			body, err := pin.marshal()
++			if err != nil {
++				return 0, err
++			}
++			n = int64(len(body))
++			if work != nil {
++				if work.pins == nil {
++					work.pins = make(map[int]int64)
++				}
++				work.pins[j] = n
++			}
+ 		}
+-		added += int64(len(body))
++		added += n
+ 	}
+ 	return added, nil
+ }
+@@ -84290,12 +84322,14 @@
+ func authRefine(ops []dwDcoreOp, x *dwDcoreIndex, newBase int) ([]dwDcoreOp, int64) {
+ 	out := make([]dwDcoreOp, 0, len(ops))
+ 	var saved int64
++	var scratch []dwDcoreOp
+ 	for _, op := range ops {
+ 		if op.Base >= 0 || op.N < int64(x.p.Window+x.p.MinCopy) {
+ 			out = append(out, op)
+ 			continue
+ 		}
+-		for _, r := range x.Match(op.Lit) {
++		scratch = x.matchLocalInto(op.Lit, 0, scratch[:0])
++		for _, r := range scratch {
+ 			if r.Base >= 0 {
+ 				out = append(out, dwDcoreOp{TPos: op.TPos + r.TPos, N: r.N, Base: newBase, Off: r.Off})
+ 				saved += r.N
+@@ -84307,6 +84341,18 @@
+ 	return out, saved
+ }
+ 
++// deltaCompressor is a per-pass workspace. Only the serial planner prices
++// output, and the estimator consumes lengths before the next Encode resets it.
++func (m *authMigrator) deltaCompressor() *packCompressor {
++	if m.pol.PriceCurrentStorage {
++		return nil
++	}
++	if m.deltaPriceCompressor == nil {
++		m.deltaPriceCompressor = newPackCompressor()
++	}
++	return m.deltaPriceCompressor
++}
++
+ // bestDelta matches each candidate base once and refines the best estimated
+ // single-base program with further bases. It prices the exact encodings of the
+ // single-base programs and each useful refinement.
+@@ -84360,7 +84406,8 @@
+ 			order = append(order, k)
+ 		}
+ 	}
+-	comp := newCompressor(!pol.PriceCurrentStorage)
++	comp := m.deltaCompressor()
++	var costWork authDeltaPriceWork
+ 	var best *authCand
+ 	var bestSrcs []xdSrc
+ 	for _, k := range order {
+@@ -84394,7 +84441,7 @@
+ 			rec.Pieces = append(rec.Pieces, authPiece{sha256.Sum256(blob[start:end]), int64(end - start)})
+ 			start = end
+ 		}
+-		added, err := m.deltaAddedBytes(o, rec, blob, bj, comp)
++		added, err := m.deltaAddedBytesWithWork(o, rec, blob, bj, comp, &costWork)
+ 		if err != nil {
+ 			continue
+ 		}
+@@ -84416,7 +84463,7 @@
+ 				rec.Pieces = append(rec.Pieces, authPiece{sha256.Sum256(blob[start:end]), int64(end - start)})
+ 				start = end
+ 			}
+-			if added, err := m.deltaAddedBytes(o, &rec, blob, best.pins, comp); err == nil {
++			if added, err := m.deltaAddedBytesWithWork(o, &rec, blob, best.pins, comp, &costWork); err == nil {
+ 				best.rec, best.blob, best.added = &rec, blob, added
+ 			}
+ 		}
+@@ -84531,7 +84578,7 @@
+ 		}
+ 		if cached != nil {
+ 			// Reprice the plan's encoding against the state reached in this pass.
+-			added, err := m.deltaAddedBytes(o, cached.rec, cached.blob, cached.pins, newCompressor(!pol.PriceCurrentStorage))
++			added, err := m.deltaAddedBytes(o, cached.rec, cached.blob, cached.pins, m.deltaCompressor())
+ 			if err != nil {
+ 				return err
+ 			}
+@@ -103613,8 +103660,13 @@
+ // offsets that continue the previous COPY (aligned and resumed), takes a near match unless a far one is
+ // loc bytes longer, and drops far matches shorter than loc. loc = 0 is Match exactly.
+ func (x *dwDcoreIndex) MatchLocal(t []byte, loc int) []dwDcoreOp {
++	return x.matchLocalInto(t, loc, nil)
++}
++
++// matchLocalInto takes an empty private operation destination. It does not
++// hold the destination or mutate input bytes.
++func (x *dwDcoreIndex) matchLocalInto(t []byte, loc int, ops []dwDcoreOp) []dwDcoreOp {
+ 	w := x.p.Window
+-	var ops []dwDcoreOp
+ 	start := 0
+ 	emitLit := func(end int) {
+ 		if end > start {

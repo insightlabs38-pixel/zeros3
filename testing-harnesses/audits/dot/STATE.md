@@ -1,5 +1,5 @@
 # ZeroS3 Dot research state
 
-- MA49 ACTIVE, owner `fa328d829a85004e353381f6895171a0`, lease through 2026-12-05T09:01:25Z.
-- Five isolated changes plus composed source reproduced authentic and synthetic exact multi-base blobs/records; multi-base native publish/reopen passes stock. Warm isolated pricing and refinement show allocation opportunities, source/macro validation proceeds. DF40 remains active at 5007c546a91840b05f835444b016a61a0d6f11d0.
-- Next measure compressor trial reuse separately, full crossed grouped/loose × price checks, race and standalone.
+- MA49 ACTIVE, owner `fa328d829a85004e353381f6895171a0`, lease through 2026-12-05T09:06:41Z.
+- Selected exact patch, 12 crossed native plan/record receipts, focused lifecycle/race and standalone build preserved. Warm 12-target recompressed planner 111.39 to 97.39 MB/op, with noisy median wall time; recompressed allocation is not a latency claim.
+- Next complete repeated process-CPU confirmation versus stock and separate compressor-only control; close scoped verdict then start MA50. DF40 latest checked still active (811924600225abfcb2f1ae24fff066d13826d212).

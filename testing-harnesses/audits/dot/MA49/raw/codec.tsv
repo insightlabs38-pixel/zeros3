@@ -1,0 +1,9 @@
+case	mode	n	median_ns	min_ns	max_ns	B/op	allocs/op
+Best/authentic/Currentfalse	compressor	3	17064786.0	16002780.0	17914059.0	4369177	1242
+Best/authentic/Currentfalse	stock	3	17256348.0	16620031.0	33825762.0	5337642	1256
+Best/authentic/Currenttrue	compressor	3	16888577.0	16718936.0	42073138.0	4261574	1241
+Best/authentic/Currenttrue	stock	3	17074232.0	16687947.0	18372448.0	4261618	1242
+Best/synthetic/Currentfalse	compressor	3	17594013.0	14943584.0	47620300.0	2717288	538
+Best/synthetic/Currentfalse	stock	3	17326535.0	17066487.0	17658402.0	3685736	551
+Best/synthetic/Currenttrue	compressor	3	15340940.0	14653906.0	20075886.0	2540960	535
+Best/synthetic/Currenttrue	stock	3	16186798.0	15430577.0	16338624.0	2540960	535

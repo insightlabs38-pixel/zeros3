@@ -4,7 +4,7 @@ import sys
 src = Path(sys.argv[1]).read_text()
 dest = Path(sys.argv[2])
 modes = set(sys.argv[3:])
-assert modes <= {"refine","convert","cost","pin","serial"}
+assert modes <= {"refine","convert","cost","pin","serial","compressor"}
 def repl(old,new):
     global src
     assert src.count(old)==1, old
@@ -124,4 +124,26 @@ if "serial" in modes:
 		wg.Wait()
 	}
 '''+s[b:]+src[hi:]
+if "compressor" in modes:
+    marker = "\tdryRep       bool // planning: representation candidates are built in memory, not staged (B7)"
+    repl(marker, marker+"\n\tdeltaPriceCompressor *packCompressor // private to the serial authority migration pass")
+    repl("// bestDelta matches each candidate", """// deltaCompressor is a per-pass workspace. Only the serial planner prices
+// output, and the estimator consumes lengths before the next Encode resets it.
+func (m *authMigrator) deltaCompressor() *packCompressor {
+	if m.pol.PriceCurrentStorage {
+		return nil
+	}
+	if m.deltaPriceCompressor == nil {
+		m.deltaPriceCompressor = newPackCompressor()
+	}
+	return m.deltaPriceCompressor
+}
+
+// bestDelta matches each candidate""")
+    lo,hi,s=segment("func (m *authMigrator) bestDelta(","\n// source returns")
+    assert s.count("newCompressor(!pol.PriceCurrentStorage)")==1
+    src=src[:lo]+s.replace("newCompressor(!pol.PriceCurrentStorage)","m.deltaCompressor()")+src[hi:]
+    lo,hi,s=segment("func (m *authMigrator) process(","\nfunc (m *authMigrator) commit(")
+    assert s.count("newCompressor(!pol.PriceCurrentStorage)")==1
+    src=src[:lo]+s.replace("newCompressor(!pol.PriceCurrentStorage)","m.deltaCompressor()")+src[hi:]
 dest.write_text(src)

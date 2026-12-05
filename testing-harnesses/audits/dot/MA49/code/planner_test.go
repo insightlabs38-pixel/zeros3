@@ -276,22 +276,55 @@ func TestMA49Best(t *testing.T) {
 		}
 	}
 }
+func TestMA49CompressorReset(t *testing.T) {
+	// Alternate unrelated payload families and input order on one migrator.
+	// The cold controls use a fresh workspace on every explicit candidate pass.
+	for _, worker := range []int{1, 3} {
+		m, o, v, sk, srcs, ids := ma49BestFixture(t, "authentic", worker)
+		m.pol.PriceCurrentStorage = false
+		collect := sha256.New()
+		for i := range 4 {
+			if i%2 == 1 {
+				v = bytes.Clone(v)
+				for j := 511; j < len(v); j += 5210 {
+					v[j] ^= byte(i + 91)
+				}
+				o = &authObj{sha: sha256.Sum256(v), man: ma49Manifest(v, 4096)}
+				sk = authFeatures(v, 16)
+			}
+			c := m.bestDelta(o, v, sk, srcs, ids)
+			if c == nil {
+				t.Fatal("no recompressed candidate")
+			}
+			wire, e := c.rec.marshal()
+			if e != nil {
+				t.Fatal(e)
+			}
+			fmt.Fprintf(collect, "%d %x %x\n", c.added, sha256.Sum256(c.blob), sha256.Sum256(wire))
+		}
+		t.Logf("MA49RECOMPRESSED workers=%d sha=%x", worker, collect.Sum(nil))
+	}
+}
+
 func BenchmarkMA49Best(b *testing.B) {
 	for _, s := range []string{"synthetic", "authentic"} {
-		b.Run(s, func(b *testing.B) {
-			m, o, v, sk, srcs, ids := ma49BestFixture(b, s, 1)
-			for _, p := range srcs {
-				if _, e := m.idx.get(p.sha, p.data, dwDcoreDefaultParams()); e != nil {
-					b.Fatal(e)
+		for _, current := range []bool{false, true} {
+			b.Run(fmt.Sprintf("%s/Current%t", s, current), func(b *testing.B) {
+				m, o, v, sk, srcs, ids := ma49BestFixture(b, s, 1)
+				m.pol.PriceCurrentStorage = current
+				for _, p := range srcs {
+					if _, e := m.idx.get(p.sha, p.data, dwDcoreDefaultParams()); e != nil {
+						b.Fatal(e)
+					}
 				}
-			}
-			b.ReportAllocs()
-			for b.Loop() {
-				ma49BestSink = m.bestDelta(o, v, sk, srcs, ids)
-				if ma49BestSink == nil {
-					b.Fatal("no candidate")
+				b.ReportAllocs()
+				for b.Loop() {
+					ma49BestSink = m.bestDelta(o, v, sk, srcs, ids)
+					if ma49BestSink == nil {
+						b.Fatal("no candidate")
+					}
 				}
-			}
-		})
+			})
+		}
 	}
 }
