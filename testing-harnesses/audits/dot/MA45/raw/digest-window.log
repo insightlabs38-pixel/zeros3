@@ -1,0 +1,21 @@
+=== RUN   TestMA45NativeWindowSigned
+=== RUN   TestMA45NativeWindowSigned/zw2=true
+    window_test.go:63: MA45WINDOW zw2=true key=base frames=13 size=3145731
+    window_test.go:108: MA45HASH start=0 end=0 whole=false allocated_hash=false
+    window_test.go:108: MA45HASH start=32753 end=32785 whole=false allocated_hash=false
+    window_test.go:108: MA45HASH start=261886 end=265978 whole=false allocated_hash=false
+    window_test.go:108: MA45HASH start=3141635 end=3145730 whole=false allocated_hash=false
+    window_test.go:108: MA45HASH start=0 end=3145730 whole=true allocated_hash=true
+MA45SIGNED {"allocated_during_requests":392293536,"allocations":54395,"clients":2,"cpu_ns":1176470000,"latency_ns":{"head":[108284,213422],"put":[3058579,3192517],"range4":[2025516,1011626,2320490,9087755,1959106,1391880,539594,632584],"range64":[2940065,1390352,1045026,1384593,1300142,959041],"whole":[102881287,126320427,342782582,375642705,44111151,37979105]},"p50_p95_p99_ns":{"head":[108284,213422,213422],"put":[3058579,3192517,3192517],"range4":[1391880,9087755,9087755],"range64":[1300142,2940065,2940065],"whole":[102881287,375642705,375642705]},"uncoded_window":true,"wall_ns":587975775,"wire_receipt":"a915f4b4aad0eaab87ca331f52c39cdbd7ad9cc8e0342098b2adc7d087bf5913"}
+=== RUN   TestMA45NativeWindowSigned/zw2=false
+    window_test.go:63: MA45WINDOW zw2=false key=base frames=13 size=3145731
+    window_test.go:108: MA45HASH start=0 end=0 whole=false allocated_hash=false
+    window_test.go:108: MA45HASH start=32753 end=32785 whole=false allocated_hash=false
+    window_test.go:108: MA45HASH start=261886 end=265978 whole=false allocated_hash=false
+    window_test.go:108: MA45HASH start=3141635 end=3145730 whole=false allocated_hash=false
+    window_test.go:108: MA45HASH start=0 end=3145730 whole=true allocated_hash=true
+MA45SIGNED {"allocated_during_requests":475636688,"allocations":28608,"clients":2,"cpu_ns":276839000,"latency_ns":{"head":[99710,130897],"put":[3378462,1940277],"range4":[1081231,655770,447185,9943531,455713,321244,688243,497084],"range64":[671083,726521,742947,1151908,724483,1142734],"whole":[33854562,44612888,33113750,36563324,28741489,30582026]},"p50_p95_p99_ns":{"head":[99710,130897,130897],"put":[1940277,3378462,3378462],"range4":[497084,9943531,9943531],"range64":[726521,1151908,1151908],"whole":[33113750,44612888,44612888]},"uncoded_window":false,"wall_ns":145567092,"wire_receipt":"a915f4b4aad0eaab87ca331f52c39cdbd7ad9cc8e0342098b2adc7d087bf5913"}
+--- PASS: TestMA45NativeWindowSigned (3.51s)
+    --- PASS: TestMA45NativeWindowSigned/zw2=true (1.85s)
+    --- PASS: TestMA45NativeWindowSigned/zw2=false (1.66s)
+PASS

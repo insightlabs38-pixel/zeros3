@@ -1,0 +1,13 @@
+benchmark,samples,median_ns,median_B,median_allocs,min_ns,max_ns
+BenchmarkMA45ProgramCacheTrace/pair/16,3,38.2,0,0,37.82,38.76
+BenchmarkMA45ProgramCacheTrace/pair-mix/16,3,39.31,0,0,38.82,39.62
+BenchmarkMA45ProgramCacheTrace/rotating/16,3,38.18,0,0,38.06,38.53
+BenchmarkMA45ProgramCacheTrace/fanout/16,3,38.71,0,0,38.52,41.58
+BenchmarkMA45ProgramCacheTrace/pair/128,3,83.25,0,0,70.66,117.9
+BenchmarkMA45ProgramCacheTrace/pair-mix/128,3,73.95,0,0,73.21,105.3
+BenchmarkMA45ProgramCacheTrace/rotating/128,3,64.77,0,0,64.03,70.32
+BenchmarkMA45ProgramCacheTrace/fanout/128,3,49.05,0,0,47.8,49.65
+BenchmarkMA45ProgramCacheTrace/pair/768,3,310.0,0,0,293.4,317.4
+BenchmarkMA45ProgramCacheTrace/pair-mix/768,3,277.9,0,0,266.5,289.8
+BenchmarkMA45ProgramCacheTrace/rotating/768,3,298.1,0,0,272.9,300.5
+BenchmarkMA45ProgramCacheTrace/fanout/768,3,110.7,0,0,103.8,111.1

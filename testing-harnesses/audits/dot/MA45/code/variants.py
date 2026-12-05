@@ -39,6 +39,19 @@ def exec_edit(src,mode):
         return s
     return span(src,"func (x *authExecState) exec(","\nfunc authReadFull(",patch)
 
+def residual_hint(src):
+    src=span(src,"func (d *authDeltaBody) ReadAt(","// ---- windowed delta bodies",lambda s:one(s,"f.tpos+f.span-off))], off)","f.tpos+f.span-off))], off, f.mode&xdModeResid != 0)"))
+    src=span(src,"func (b *authWinBody) exec(","// unit returns",lambda s:one(one(s,"ops, err := b.unit(","ops, mayResidual, err := b.unit("),"b.x.exec(ops, b.bases, p[n:], off+int64(n))","b.x.exec(ops, b.bases, p[n:], off+int64(n), mayResidual)"))
+    def unit(s):
+        s=one(s,"([]xdOp, error) {","([]xdOp, bool, error) {")
+        s=one(s,"return nil, err","return nil, false, err")
+        return one(s,"return pr.ops, err","return pr.ops, b.wr.coded && sg.mode&xdModeResid != 0, err")
+    src=span(src,"func (b *authWinBody) unit(","// cached returns",unit)
+    def executor(s):
+        s=one(s,"p []byte, off int64) (int, error) {","p []byte, off int64, mayResidual bool) (int, error) {")
+        return one(s,"\t// residual copies:","\tif !mayResidual {\n\t\treturn n, nil\n\t}\n\t// residual copies:")
+    return span(src,"func (x *authExecState) exec(","\nfunc authReadFull(",executor)
+
 def global_mru(src):
     for key,end,indent in [("get","// load returns","\t"),("load","// authWinBody serves","\t\t")]:
         src=span(src,f"func (c *authWinCache) {key}(",end,lambda s:one(s,indent+"c.unlink(e)\n"+indent+"c.pushFront(e)",indent+"if e != c.head {\n"+indent+"\tc.unlink(e)\n"+indent+"\tc.pushFront(e)\n"+indent+"}"))
@@ -52,6 +65,18 @@ def local_mru(src):
 			copy(b.porder[i:last], b.porder[i+1:])
 			b.porder[last] = k
 		}"""))
+
+def near_mru(src):
+    return span(local_mru(src),"func (b *authWinBody) cached(","// authExecState",lambda s:one(s,"""			i := slices.Index(b.porder, k)
+			copy(b.porder[i:last], b.porder[i+1:])
+			b.porder[last] = k""","""			if b.porder[last-1] == k {
+				// A segment hit often alternates with its directory.
+				b.porder[last-1], b.porder[last] = b.porder[last], k
+			} else {
+				i := slices.Index(b.porder, k)
+				copy(b.porder[i:last], b.porder[i+1:])
+				b.porder[last] = k
+			}"""))
 
 def window_cursor(src):
     def patch(s):
@@ -75,12 +100,12 @@ def digest(src):
 	first, err := rd.next()"""))
 
 variants={"stock":src,**{m:exec_edit(src,m) for m in ("first","residual","ordered")},
-          "mru-global":global_mru(src),"mru-local":local_mru(src),"digest":digest(src),"cursor":window_cursor(src)}
+          "mru-global":global_mru(src),"mru-local":local_mru(src),"near-mru":near_mru(src),"residual-hint":residual_hint(src),"digest":digest(src),"cursor":window_cursor(src)}
 modes=sys.argv[3:] or list(variants)
 if modes and modes[0]=="compose":
     s=src
     for m in modes[1:]:
-        s=({"mru-global":global_mru,"mru-local":local_mru,"digest":digest,"cursor":window_cursor}[m](s) if m in ("mru-global","mru-local","digest","cursor") else exec_edit(s,m))
+        s=({"mru-global":global_mru,"mru-local":local_mru,"near-mru":near_mru,"residual-hint":residual_hint,"digest":digest,"cursor":window_cursor}[m](s) if m in ("mru-global","mru-local","near-mru","residual-hint","digest","cursor") else exec_edit(s,m))
     (out/"zeros3.go").write_text(s)
 else:
     for m in modes:
