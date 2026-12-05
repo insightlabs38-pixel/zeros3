@@ -1,0 +1,23 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -89452,10 +89452,16 @@
+ 		return rgReadCosts{}, [16]byte{}, false, false
+ 	}
+ 	if g.rtab == nil {
+-		g.rtab = &rgReadTab{k: g.pc.key('R', fmt.Appendf(nil, "%v|%d", g.model, g.block)), m: map[[16]byte]rgReadCosts{}, used: map[[16]byte]bool{}}
+-		if b := g.pc.get('R', g.rtab.k); b != nil {
+-			r := rgPR{b: b}
+-			for range r.n(18) {
++		g.rtab = &rgReadTab{k: g.pc.key('R', fmt.Appendf(nil, "%v|%d", g.model, g.block)), used: map[[16]byte]bool{}}
++		b := g.pc.get('R', g.rtab.k)
++		r := rgPR{b: b}
++		n := 0
++		if b != nil {
++			n = r.n(18)
++		}
++		g.rtab.m = make(map[[16]byte]rgReadCosts, min(n, rgReadTabMax))
++		if b != nil {
++			for range n {
+ 				var k [16]byte
+ 				if len(r.b) < 16 {
+ 					r.bad = true

@@ -1,0 +1,165 @@
+
+=== controls-timing-1.txt ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR37File/decimal-131072/stock/encode         	       3	  39125112 ns/op	17639856 B/op	      31 allocs/op
+BenchmarkLR37File/decimal-131072/stock/decode         	       2	  51426222 ns/op	35610712 B/op	    1162 allocs/op
+BenchmarkLR37File/decimal-131072/stock/decode-prealloc         	       2	  45294744 ns/op	23023248 B/op	     631 allocs/op
+BenchmarkLR37File/decimal-131072/stock6/encode                 	       1	  91104154 ns/op	17729968 B/op	      31 allocs/op
+BenchmarkLR37File/decimal-131072/stock6/decode                 	       2	  52743454 ns/op	35608960 B/op	    1095 allocs/op
+BenchmarkLR37File/decimal-131072/scale/encode                  	      13	  10113944 ns/op	14019312 B/op	      25 allocs/op
+BenchmarkLR37File/decimal-131072/scale/decode                  	       7	  16237089 ns/op	25096856 B/op	     620 allocs/op
+BenchmarkLR37File/decimal-131072/scale-gate/encode             	       2	  48961514 ns/op	31659168 B/op	      56 allocs/op
+BenchmarkLR37File/decimal-131072/scale-gate/decode             	       7	  15435712 ns/op	25096869 B/op	     620 allocs/op
+BenchmarkLR37File/noisy-131072/stock/encode                    	      16	   8467520 ns/op	19753712 B/op	      24 allocs/op
+BenchmarkLR37File/noisy-131072/stock/decode                    	       2	  47660280 ns/op	35739728 B/op	    1079 allocs/op
+BenchmarkLR37File/noisy-131072/stock/decode-prealloc           	       5	  21535394 ns/op	23152280 B/op	     548 allocs/op
+BenchmarkLR37File/noisy-131072/stock6/encode                   	       6	  18096293 ns/op	19958512 B/op	      24 allocs/op
+BenchmarkLR37File/noisy-131072/stock6/decode                   	       3	  37965694 ns/op	35740384 B/op	    1119 allocs/op
+BenchmarkLR37File/noisy-131072/scale/encode                    	      16	   6942678 ns/op	20826864 B/op	      26 allocs/op
+BenchmarkLR37File/noisy-131072/scale/decode                    	       6	  15465994 ns/op	29992600 B/op	     551 allocs/op
+BenchmarkLR37File/noisy-131072/scale-gate/encode               	       8	  13433252 ns/op	40580576 B/op	      50 allocs/op
+BenchmarkLR37File/noisy-131072/scale-gate/decode               	       8	  15065386 ns/op	29992600 B/op	     551 allocs/op
+BenchmarkLR37File/repeat-131072/stock/encode                   	       3	  36063545 ns/op	16902576 B/op	      31 allocs/op
+BenchmarkLR37File/repeat-131072/stock/decode                   	       2	  50764486 ns/op	35520936 B/op	    1217 allocs/op
+BenchmarkLR37File/repeat-131072/stock/decode-prealloc          	       2	  66109257 ns/op	22933488 B/op	     686 allocs/op
+BenchmarkLR37File/repeat-131072/stock6/encode                  	       2	  73994770 ns/op	16902576 B/op	      31 allocs/op
+BenchmarkLR37File/repeat-131072/stock6/decode                  	       2	  50878581 ns/op	35518720 B/op	    1083 allocs/op
+BenchmarkLR37File/repeat-131072/scale/encode                   	       9	  10880968 ns/op	14248688 B/op	      25 allocs/op
+BenchmarkLR37File/repeat-131072/scale/decode                   	       7	  15056892 ns/op	25042776 B/op	     733 allocs/op
+BenchmarkLR37File/repeat-131072/scale-gate/encode              	       3	  44465577 ns/op	31151264 B/op	      56 allocs/op
+BenchmarkLR37File/repeat-131072/scale-gate/decode              	       7	  15198152 ns/op	25042776 B/op	     733 allocs/op
+PASS
+
+=== controls-timing-2.txt ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR37File/decimal-131072/scale-gate/encode         	       2	  53336716 ns/op	31659176 B/op	      56 allocs/op
+BenchmarkLR37File/decimal-131072/scale-gate/decode         	       7	  27715042 ns/op	25096856 B/op	     620 allocs/op
+BenchmarkLR37File/decimal-131072/scale/encode              	      13	   8216353 ns/op	14019312 B/op	      25 allocs/op
+BenchmarkLR37File/decimal-131072/scale/decode              	       8	  15889958 ns/op	25096856 B/op	     620 allocs/op
+BenchmarkLR37File/decimal-131072/stock6/encode             	       2	  77723168 ns/op	17729968 B/op	      31 allocs/op
+BenchmarkLR37File/decimal-131072/stock6/decode             	       2	  46907862 ns/op	35608960 B/op	    1095 allocs/op
+BenchmarkLR37File/decimal-131072/stock/encode              	       3	  36984784 ns/op	17639856 B/op	      31 allocs/op
+BenchmarkLR37File/decimal-131072/stock/decode              	       2	  49131656 ns/op	35610704 B/op	    1162 allocs/op
+BenchmarkLR37File/decimal-131072/stock/decode-prealloc     	       2	  55652666 ns/op	23023248 B/op	     631 allocs/op
+BenchmarkLR37File/noisy-131072/scale-gate/encode           	       8	  15608252 ns/op	40580576 B/op	      50 allocs/op
+BenchmarkLR37File/noisy-131072/scale-gate/decode           	       6	  17685142 ns/op	29992616 B/op	     551 allocs/op
+BenchmarkLR37File/noisy-131072/scale/encode                	      14	  10094969 ns/op	20826864 B/op	      26 allocs/op
+BenchmarkLR37File/noisy-131072/scale/decode                	       8	  13784244 ns/op	29992600 B/op	     551 allocs/op
+BenchmarkLR37File/noisy-131072/stock6/encode               	       6	  41631786 ns/op	19958512 B/op	      24 allocs/op
+BenchmarkLR37File/noisy-131072/stock6/decode               	       2	  47140668 ns/op	35740384 B/op	    1119 allocs/op
+BenchmarkLR37File/noisy-131072/stock/encode                	      18	   7742473 ns/op	19753712 B/op	      24 allocs/op
+BenchmarkLR37File/noisy-131072/stock/decode                	       4	  26271280 ns/op	35739728 B/op	    1079 allocs/op
+BenchmarkLR37File/noisy-131072/stock/decode-prealloc       	       5	  20039508 ns/op	23152280 B/op	     548 allocs/op
+BenchmarkLR37File/repeat-131072/scale-gate/encode          	       2	  48896176 ns/op	31151264 B/op	      56 allocs/op
+BenchmarkLR37File/repeat-131072/scale-gate/decode          	       6	  20201531 ns/op	25042776 B/op	     733 allocs/op
+BenchmarkLR37File/repeat-131072/scale/encode               	       7	  14411262 ns/op	14248688 B/op	      25 allocs/op
+BenchmarkLR37File/repeat-131072/scale/decode               	       6	  17424783 ns/op	25042776 B/op	     733 allocs/op
+BenchmarkLR37File/repeat-131072/stock6/encode              	       2	  58219950 ns/op	16902576 B/op	      31 allocs/op
+BenchmarkLR37File/repeat-131072/stock6/decode              	       3	  55507948 ns/op	35518720 B/op	    1083 allocs/op
+BenchmarkLR37File/repeat-131072/stock/encode               	       2	  47425477 ns/op	16902576 B/op	      31 allocs/op
+BenchmarkLR37File/repeat-131072/stock/decode               	       2	  66019762 ns/op	35520944 B/op	    1217 allocs/op
+BenchmarkLR37File/repeat-131072/stock/decode-prealloc      	       2	  63709581 ns/op	22933488 B/op	     686 allocs/op
+PASS
+
+=== controls-timing-3.txt ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR37File/decimal-131072/stock/encode         	       2	  75411384 ns/op	17639856 B/op	      31 allocs/op
+BenchmarkLR37File/decimal-131072/stock/decode         	       2	  60407538 ns/op	35610712 B/op	    1162 allocs/op
+BenchmarkLR37File/decimal-131072/stock/decode-prealloc         	       2	  47347490 ns/op	23023248 B/op	     631 allocs/op
+BenchmarkLR37File/decimal-131072/stock6/encode                 	       2	  79032766 ns/op	17729968 B/op	      31 allocs/op
+BenchmarkLR37File/decimal-131072/stock6/decode                 	       2	  45725328 ns/op	35608960 B/op	    1095 allocs/op
+BenchmarkLR37File/decimal-131072/scale/encode                  	      14	   8412133 ns/op	14019312 B/op	      25 allocs/op
+BenchmarkLR37File/decimal-131072/scale/decode                  	       7	  14015952 ns/op	25096862 B/op	     620 allocs/op
+BenchmarkLR37File/decimal-131072/scale-gate/encode             	       2	  46529044 ns/op	31659168 B/op	      56 allocs/op
+BenchmarkLR37File/decimal-131072/scale-gate/decode             	       7	  14689124 ns/op	25096856 B/op	     620 allocs/op
+BenchmarkLR37File/noisy-131072/stock/encode                    	      18	   6651268 ns/op	19753712 B/op	      24 allocs/op
+BenchmarkLR37File/noisy-131072/stock/decode                    	       5	  22291169 ns/op	35739737 B/op	    1079 allocs/op
+BenchmarkLR37File/noisy-131072/stock/decode-prealloc           	       5	  20420163 ns/op	23152280 B/op	     548 allocs/op
+BenchmarkLR37File/noisy-131072/stock6/encode                   	       6	  16869739 ns/op	19958512 B/op	      24 allocs/op
+BenchmarkLR37File/noisy-131072/stock6/decode                   	       3	  39841439 ns/op	35740384 B/op	    1119 allocs/op
+BenchmarkLR37File/noisy-131072/scale/encode                    	      18	   6633448 ns/op	20826864 B/op	      26 allocs/op
+BenchmarkLR37File/noisy-131072/scale/decode                    	       7	  14726523 ns/op	29992600 B/op	     551 allocs/op
+BenchmarkLR37File/noisy-131072/scale-gate/encode               	       8	  33474509 ns/op	40580576 B/op	      50 allocs/op
+BenchmarkLR37File/noisy-131072/scale-gate/decode               	       5	  20317286 ns/op	29992600 B/op	     551 allocs/op
+BenchmarkLR37File/repeat-131072/stock/encode                   	       3	  36237222 ns/op	16902576 B/op	      31 allocs/op
+BenchmarkLR37File/repeat-131072/stock/decode                   	       3	  46483239 ns/op	35520941 B/op	    1217 allocs/op
+BenchmarkLR37File/repeat-131072/stock/decode-prealloc          	       3	  41715834 ns/op	22933488 B/op	     686 allocs/op
+BenchmarkLR37File/repeat-131072/stock6/encode                  	       2	  66104802 ns/op	16902576 B/op	      31 allocs/op
+BenchmarkLR37File/repeat-131072/stock6/decode                  	       3	  45589435 ns/op	35518720 B/op	    1083 allocs/op
+BenchmarkLR37File/repeat-131072/scale/encode                   	       7	  12909359 ns/op	14248688 B/op	      25 allocs/op
+BenchmarkLR37File/repeat-131072/scale/decode                   	       6	  17727006 ns/op	25042776 B/op	     733 allocs/op
+BenchmarkLR37File/repeat-131072/scale-gate/encode              	       2	  47293110 ns/op	31151264 B/op	      56 allocs/op
+BenchmarkLR37File/repeat-131072/scale-gate/decode              	       7	  19135065 ns/op	25042776 B/op	     733 allocs/op
+PASS
+
+=== controls-timing-4.txt ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR37File/decimal-131072/scale-gate/encode         	       2	  55231198 ns/op	31659176 B/op	      56 allocs/op
+BenchmarkLR37File/decimal-131072/scale-gate/decode         	       6	  16859470 ns/op	25096864 B/op	     620 allocs/op
+BenchmarkLR37File/decimal-131072/scale/encode              	      12	   9563858 ns/op	14019312 B/op	      25 allocs/op
+BenchmarkLR37File/decimal-131072/scale/decode              	       7	  21278732 ns/op	25096856 B/op	     620 allocs/op
+BenchmarkLR37File/decimal-131072/stock6/encode             	       2	  83409970 ns/op	17729968 B/op	      31 allocs/op
+BenchmarkLR37File/decimal-131072/stock6/decode             	       2	  53114716 ns/op	35608968 B/op	    1095 allocs/op
+BenchmarkLR37File/decimal-131072/stock/encode              	       3	  49514823 ns/op	17639856 B/op	      31 allocs/op
+BenchmarkLR37File/decimal-131072/stock/decode              	       2	  63040119 ns/op	35610704 B/op	    1162 allocs/op
+BenchmarkLR37File/decimal-131072/stock/decode-prealloc     	       2	  45511970 ns/op	23023248 B/op	     631 allocs/op
+BenchmarkLR37File/noisy-131072/scale-gate/encode           	       8	  17998622 ns/op	40580576 B/op	      50 allocs/op
+BenchmarkLR37File/noisy-131072/scale-gate/decode           	       9	  13154896 ns/op	29992605 B/op	     551 allocs/op
+BenchmarkLR37File/noisy-131072/scale/encode                	      16	   6452687 ns/op	20826864 B/op	      26 allocs/op
+BenchmarkLR37File/noisy-131072/scale/decode                	       9	  13530158 ns/op	29992600 B/op	     551 allocs/op
+BenchmarkLR37File/noisy-131072/stock6/encode               	       6	  16021227 ns/op	19958512 B/op	      24 allocs/op
+BenchmarkLR37File/noisy-131072/stock6/decode               	       3	  35435625 ns/op	35740384 B/op	    1119 allocs/op
+BenchmarkLR37File/noisy-131072/stock/encode                	      18	   7177789 ns/op	19753712 B/op	      24 allocs/op
+BenchmarkLR37File/noisy-131072/stock/decode                	       4	  23076908 ns/op	35739728 B/op	    1079 allocs/op
+BenchmarkLR37File/noisy-131072/stock/decode-prealloc       	       7	  16863487 ns/op	23152280 B/op	     548 allocs/op
+BenchmarkLR37File/repeat-131072/scale-gate/encode          	       2	 115536745 ns/op	31151264 B/op	      56 allocs/op
+BenchmarkLR37File/repeat-131072/scale-gate/decode          	       4	  23832149 ns/op	25042776 B/op	     733 allocs/op
+BenchmarkLR37File/repeat-131072/scale/encode               	       9	  11127147 ns/op	14248688 B/op	      25 allocs/op
+BenchmarkLR37File/repeat-131072/scale/decode               	       7	  14778981 ns/op	25042776 B/op	     733 allocs/op
+BenchmarkLR37File/repeat-131072/stock6/encode              	       2	  60547244 ns/op	16902576 B/op	      31 allocs/op
+BenchmarkLR37File/repeat-131072/stock6/decode              	       2	  48288264 ns/op	35518720 B/op	    1083 allocs/op
+BenchmarkLR37File/repeat-131072/stock/encode               	       3	  32624023 ns/op	16902576 B/op	      31 allocs/op
+BenchmarkLR37File/repeat-131072/stock/decode               	       2	  45347919 ns/op	35520936 B/op	    1217 allocs/op
+BenchmarkLR37File/repeat-131072/stock/decode-prealloc      	       3	  38758363 ns/op	22933488 B/op	     686 allocs/op
+PASS
+
+=== controls-timing-5.txt ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR37File/decimal-131072/stock/encode         	       3	  43957887 ns/op	17639856 B/op	      31 allocs/op
+BenchmarkLR37File/decimal-131072/stock/decode         	       2	  54304295 ns/op	35610712 B/op	    1162 allocs/op
+BenchmarkLR37File/decimal-131072/stock/decode-prealloc         	       3	  43373128 ns/op	23023253 B/op	     631 allocs/op
+BenchmarkLR37File/decimal-131072/stock6/encode                 	       2	  77871666 ns/op	17729968 B/op	      31 allocs/op
+BenchmarkLR37File/decimal-131072/stock6/decode                 	       2	  45401054 ns/op	35608960 B/op	    1095 allocs/op
+BenchmarkLR37File/decimal-131072/scale/encode                  	      13	  11697622 ns/op	14019312 B/op	      25 allocs/op
+BenchmarkLR37File/decimal-131072/scale/decode                  	       8	  14253749 ns/op	25096862 B/op	     620 allocs/op
+BenchmarkLR37File/decimal-131072/scale-gate/encode             	       2	  46007629 ns/op	31659168 B/op	      56 allocs/op
+BenchmarkLR37File/decimal-131072/scale-gate/decode             	       7	  14236302 ns/op	25096856 B/op	     620 allocs/op
+BenchmarkLR37File/noisy-131072/stock/encode                    	      19	   6488985 ns/op	19753712 B/op	      24 allocs/op
+BenchmarkLR37File/noisy-131072/stock/decode                    	       5	  23650012 ns/op	35739737 B/op	    1079 allocs/op
+BenchmarkLR37File/noisy-131072/stock/decode-prealloc           	       4	  24356636 ns/op	23152280 B/op	     548 allocs/op
+BenchmarkLR37File/noisy-131072/stock6/encode                   	       4	  22603546 ns/op	19958512 B/op	      24 allocs/op
+BenchmarkLR37File/noisy-131072/stock6/decode                   	       3	  38490820 ns/op	35740384 B/op	    1119 allocs/op
+BenchmarkLR37File/noisy-131072/scale/encode                    	      18	   6788328 ns/op	20826864 B/op	      26 allocs/op
+BenchmarkLR37File/noisy-131072/scale/decode                    	       8	  14135793 ns/op	29992600 B/op	     551 allocs/op
+BenchmarkLR37File/noisy-131072/scale-gate/encode               	       8	  14528467 ns/op	40580576 B/op	      50 allocs/op
+BenchmarkLR37File/noisy-131072/scale-gate/decode               	       7	  14908734 ns/op	29992600 B/op	     551 allocs/op
+BenchmarkLR37File/repeat-131072/stock/encode                   	       3	  36590878 ns/op	16902576 B/op	      31 allocs/op
+BenchmarkLR37File/repeat-131072/stock/decode                   	       2	  47673546 ns/op	35520944 B/op	    1217 allocs/op
+BenchmarkLR37File/repeat-131072/stock/decode-prealloc          	       2	  58918104 ns/op	22933488 B/op	     686 allocs/op
+BenchmarkLR37File/repeat-131072/stock6/encode                  	       2	  99977304 ns/op	16902576 B/op	      31 allocs/op
+BenchmarkLR37File/repeat-131072/stock6/decode                  	       3	  44175591 ns/op	35518720 B/op	    1083 allocs/op
+BenchmarkLR37File/repeat-131072/scale/encode                   	       9	  11004525 ns/op	14248688 B/op	      25 allocs/op
+BenchmarkLR37File/repeat-131072/scale/decode                   	       7	  15209823 ns/op	25042776 B/op	     733 allocs/op
+BenchmarkLR37File/repeat-131072/scale-gate/encode              	       3	  44753557 ns/op	31151264 B/op	      56 allocs/op
+BenchmarkLR37File/repeat-131072/scale-gate/decode              	       6	  17656252 ns/op	25042776 B/op	     733 allocs/op
+PASS

@@ -1,0 +1,255 @@
+
+=== train-timing-1.txt ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR37File/df24/stock/encode         	    2541	     40289 ns/op	  815024 B/op	      18 allocs/op
+BenchmarkLR37File/df24/stock/decode         	   26964	      4165 ns/op	   42208 B/op	      12 allocs/op
+BenchmarkLR37File/df24/stock/decode-prealloc         	   26257	      3888 ns/op	   41856 B/op	      11 allocs/op
+BenchmarkLR37File/df24/stock6/encode                 	    1322	     74183 ns/op	 1077168 B/op	      18 allocs/op
+BenchmarkLR37File/df24/stock6/decode                 	   26438	      4095 ns/op	   42208 B/op	      12 allocs/op
+BenchmarkLR37File/df24/scale/encode                  	    2509	     42232 ns/op	  815024 B/op	      20 allocs/op
+BenchmarkLR37File/df24/scale/decode                  	   29443	      3835 ns/op	   42528 B/op	      14 allocs/op
+BenchmarkLR37File/df24/scale-gate/encode             	    2712	     39946 ns/op	  815024 B/op	      18 allocs/op
+BenchmarkLR37File/df24/scale-gate/decode             	   26707	      3940 ns/op	   42208 B/op	      12 allocs/op
+BenchmarkLR37File/json-wide/stock/encode             	     730	    147520 ns/op	  875568 B/op	      23 allocs/op
+BenchmarkLR37File/json-wide/stock/decode             	     711	    143202 ns/op	  173048 B/op	      38 allocs/op
+BenchmarkLR37File/json-wide/stock/decode-prealloc    	    1059	    308954 ns/op	  129688 B/op	      25 allocs/op
+BenchmarkLR37File/json-wide/stock6/encode            	     358	    278948 ns/op	 1137712 B/op	      23 allocs/op
+BenchmarkLR37File/json-wide/stock6/decode            	     716	    154802 ns/op	  173016 B/op	      38 allocs/op
+BenchmarkLR37File/json-wide/scale/encode             	    1140	     88036 ns/op	  862960 B/op	      20 allocs/op
+BenchmarkLR37File/json-wide/scale/decode             	    2534	     51491 ns/op	  144960 B/op	      24 allocs/op
+BenchmarkLR37File/json-wide/scale-gate/encode        	     409	    306639 ns/op	 1738528 B/op	      43 allocs/op
+BenchmarkLR37File/json-wide/scale-gate/decode        	     847	    176240 ns/op	  173048 B/op	      38 allocs/op
+BenchmarkLR37File/json/stock/encode                  	     962	    104950 ns/op	  828464 B/op	      21 allocs/op
+BenchmarkLR37File/json/stock/decode                  	    2820	     36260 ns/op	   59952 B/op	      35 allocs/op
+BenchmarkLR37File/json/stock/decode-prealloc         	    4051	     28168 ns/op	   54704 B/op	      28 allocs/op
+BenchmarkLR37File/json/stock6/encode                 	     894	    123912 ns/op	 1090608 B/op	      21 allocs/op
+BenchmarkLR37File/json/stock6/decode                 	    3358	     33946 ns/op	   60144 B/op	      36 allocs/op
+BenchmarkLR37File/json/scale/encode                  	    2206	     48543 ns/op	  824432 B/op	      20 allocs/op
+BenchmarkLR37File/json/scale/decode                  	    9484	     10558 ns/op	   57216 B/op	      19 allocs/op
+BenchmarkLR37File/json/scale-gate/encode             	    1141	     90071 ns/op	  828464 B/op	      21 allocs/op
+BenchmarkLR37File/json/scale-gate/decode             	    3006	     34537 ns/op	   59952 B/op	      35 allocs/op
+BenchmarkLR37File/text-wide/stock/encode             	     685	    168422 ns/op	  881072 B/op	      23 allocs/op
+BenchmarkLR37File/text-wide/stock/decode             	     703	    385532 ns/op	  173280 B/op	      45 allocs/op
+BenchmarkLR37File/text-wide/stock/decode-prealloc    	     745	    139485 ns/op	  129920 B/op	      32 allocs/op
+BenchmarkLR37File/text-wide/stock6/encode            	     331	    334825 ns/op	 1141168 B/op	      23 allocs/op
+BenchmarkLR37File/text-wide/stock6/decode            	     639	    164261 ns/op	  173072 B/op	      39 allocs/op
+BenchmarkLR37File/text-wide/scale/encode             	    1398	     70893 ns/op	  862960 B/op	      20 allocs/op
+BenchmarkLR37File/text-wide/scale/decode             	    3118	     36122 ns/op	  144960 B/op	      24 allocs/op
+BenchmarkLR37File/text-wide/scale-gate/encode        	     433	    241652 ns/op	 1744032 B/op	      43 allocs/op
+BenchmarkLR37File/text-wide/scale-gate/decode        	    3030	     37206 ns/op	  144960 B/op	      24 allocs/op
+BenchmarkLR37File/text/stock/encode                  	    1080	     94898 ns/op	  829232 B/op	      21 allocs/op
+BenchmarkLR37File/text/stock/decode                  	    2923	     45451 ns/op	   60672 B/op	      45 allocs/op
+BenchmarkLR37File/text/stock/decode-prealloc         	    2430	     44320 ns/op	   55424 B/op	      38 allocs/op
+BenchmarkLR37File/text/stock6/encode                 	     690	    131295 ns/op	 1091376 B/op	      21 allocs/op
+BenchmarkLR37File/text/stock6/decode                 	    2916	     37827 ns/op	   60672 B/op	      45 allocs/op
+BenchmarkLR37File/text/scale/encode                  	    2148	     48101 ns/op	  824432 B/op	      20 allocs/op
+BenchmarkLR37File/text/scale/decode                  	   10000	     10363 ns/op	   57216 B/op	      19 allocs/op
+BenchmarkLR37File/text/scale-gate/encode             	    1006	     94468 ns/op	  829232 B/op	      21 allocs/op
+BenchmarkLR37File/text/scale-gate/decode             	    3016	     37957 ns/op	   60672 B/op	      45 allocs/op
+PASS
+
+=== train-timing-2.txt ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR37File/df24/scale-gate/encode         	    1777	     60632 ns/op	  815024 B/op	      18 allocs/op
+BenchmarkLR37File/df24/scale-gate/decode         	   18670	     10724 ns/op	   42208 B/op	      12 allocs/op
+BenchmarkLR37File/df24/scale/encode              	    2427	     44284 ns/op	  815024 B/op	      20 allocs/op
+BenchmarkLR37File/df24/scale/decode              	   25225	      4188 ns/op	   42528 B/op	      14 allocs/op
+BenchmarkLR37File/df24/stock6/encode             	    1452	     74239 ns/op	 1077168 B/op	      18 allocs/op
+BenchmarkLR37File/df24/stock6/decode             	   27454	      4198 ns/op	   42208 B/op	      12 allocs/op
+BenchmarkLR37File/df24/stock/encode              	    2637	     42709 ns/op	  815024 B/op	      18 allocs/op
+BenchmarkLR37File/df24/stock/decode              	   24547	      4364 ns/op	   42208 B/op	      12 allocs/op
+BenchmarkLR37File/df24/stock/decode-prealloc     	   23794	      4780 ns/op	   41856 B/op	      11 allocs/op
+BenchmarkLR37File/json-wide/scale-gate/encode    	     439	    238753 ns/op	 1738528 B/op	      43 allocs/op
+BenchmarkLR37File/json-wide/scale-gate/decode    	     724	    148462 ns/op	  173048 B/op	      38 allocs/op
+BenchmarkLR37File/json-wide/scale/encode         	    1358	     78664 ns/op	  862960 B/op	      20 allocs/op
+BenchmarkLR37File/json-wide/scale/decode         	    3086	     37137 ns/op	  144960 B/op	      24 allocs/op
+BenchmarkLR37File/json-wide/stock6/encode        	     489	    235605 ns/op	 1137712 B/op	      23 allocs/op
+BenchmarkLR37File/json-wide/stock6/decode        	     662	    140285 ns/op	  173016 B/op	      38 allocs/op
+BenchmarkLR37File/json-wide/stock/encode         	     718	    151788 ns/op	  875568 B/op	      23 allocs/op
+BenchmarkLR37File/json-wide/stock/decode         	     746	    151333 ns/op	  173048 B/op	      38 allocs/op
+BenchmarkLR37File/json-wide/stock/decode-prealloc         	    1026	    110122 ns/op	  129688 B/op	      25 allocs/op
+BenchmarkLR37File/json/scale-gate/encode                  	    1232	     90396 ns/op	  828464 B/op	      21 allocs/op
+BenchmarkLR37File/json/scale-gate/decode                  	    2860	     35537 ns/op	   59952 B/op	      35 allocs/op
+BenchmarkLR37File/json/scale/encode                       	    1915	     90196 ns/op	  824432 B/op	      20 allocs/op
+BenchmarkLR37File/json/scale/decode                       	   10670	     10057 ns/op	   57216 B/op	      19 allocs/op
+BenchmarkLR37File/json/stock6/encode                      	     806	    118892 ns/op	 1090608 B/op	      21 allocs/op
+BenchmarkLR37File/json/stock6/decode                      	    3534	     30863 ns/op	   60144 B/op	      36 allocs/op
+BenchmarkLR37File/json/stock/encode                       	    1257	     86726 ns/op	  828464 B/op	      21 allocs/op
+BenchmarkLR37File/json/stock/decode                       	    3180	     37446 ns/op	   59952 B/op	      35 allocs/op
+BenchmarkLR37File/json/stock/decode-prealloc              	    3868	     32776 ns/op	   54704 B/op	      28 allocs/op
+BenchmarkLR37File/text-wide/scale-gate/encode             	     411	    255894 ns/op	 1744032 B/op	      43 allocs/op
+BenchmarkLR37File/text-wide/scale-gate/decode             	    3066	     39145 ns/op	  144960 B/op	      24 allocs/op
+BenchmarkLR37File/text-wide/scale/encode                  	    1508	     71234 ns/op	  862960 B/op	      20 allocs/op
+BenchmarkLR37File/text-wide/scale/decode                  	    3166	     35082 ns/op	  144960 B/op	      24 allocs/op
+BenchmarkLR37File/text-wide/stock6/encode                 	     379	    274013 ns/op	 1141168 B/op	      23 allocs/op
+BenchmarkLR37File/text-wide/stock6/decode                 	     686	    156672 ns/op	  173072 B/op	      39 allocs/op
+BenchmarkLR37File/text-wide/stock/encode                  	     686	    175016 ns/op	  881072 B/op	      23 allocs/op
+BenchmarkLR37File/text-wide/stock/decode                  	     644	    184056 ns/op	  173280 B/op	      45 allocs/op
+BenchmarkLR37File/text-wide/stock/decode-prealloc         	     798	    137067 ns/op	  129920 B/op	      32 allocs/op
+BenchmarkLR37File/text/scale-gate/encode                  	    1226	    105347 ns/op	  829232 B/op	      21 allocs/op
+BenchmarkLR37File/text/scale-gate/decode                  	    2433	     39426 ns/op	   60672 B/op	      45 allocs/op
+BenchmarkLR37File/text/scale/encode                       	    1983	     92234 ns/op	  824432 B/op	      20 allocs/op
+BenchmarkLR37File/text/scale/decode                       	   10052	     10323 ns/op	   57216 B/op	      19 allocs/op
+BenchmarkLR37File/text/stock6/encode                      	     991	    108689 ns/op	 1091376 B/op	      21 allocs/op
+BenchmarkLR37File/text/stock6/decode                      	    2688	     37407 ns/op	   60672 B/op	      45 allocs/op
+BenchmarkLR37File/text/stock/encode                       	    1174	     89864 ns/op	  829232 B/op	      21 allocs/op
+BenchmarkLR37File/text/stock/decode                       	    2949	     36519 ns/op	   60672 B/op	      45 allocs/op
+BenchmarkLR37File/text/stock/decode-prealloc              	    3279	     34743 ns/op	   55424 B/op	      38 allocs/op
+PASS
+
+=== train-timing-3.txt ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR37File/df24/stock/encode         	    1479	     62362 ns/op	  815024 B/op	      18 allocs/op
+BenchmarkLR37File/df24/stock/decode         	   22896	      4487 ns/op	   42208 B/op	      12 allocs/op
+BenchmarkLR37File/df24/stock/decode-prealloc         	   23227	      4197 ns/op	   41856 B/op	      11 allocs/op
+BenchmarkLR37File/df24/stock6/encode                 	    1423	     75189 ns/op	 1077168 B/op	      18 allocs/op
+BenchmarkLR37File/df24/stock6/decode                 	   26260	      3984 ns/op	   42208 B/op	      12 allocs/op
+BenchmarkLR37File/df24/scale/encode                  	    2054	     44139 ns/op	  815024 B/op	      20 allocs/op
+BenchmarkLR37File/df24/scale/decode                  	   26096	      4218 ns/op	   42528 B/op	      14 allocs/op
+BenchmarkLR37File/df24/scale-gate/encode             	    2275	     48419 ns/op	  815024 B/op	      18 allocs/op
+BenchmarkLR37File/df24/scale-gate/decode             	   27502	      3830 ns/op	   42208 B/op	      12 allocs/op
+BenchmarkLR37File/json-wide/stock/encode             	     769	    139066 ns/op	  875568 B/op	      23 allocs/op
+BenchmarkLR37File/json-wide/stock/decode             	     844	    126901 ns/op	  173048 B/op	      38 allocs/op
+BenchmarkLR37File/json-wide/stock/decode-prealloc    	    1070	    100011 ns/op	  129688 B/op	      25 allocs/op
+BenchmarkLR37File/json-wide/stock6/encode            	     517	    322727 ns/op	 1137712 B/op	      23 allocs/op
+BenchmarkLR37File/json-wide/stock6/decode            	     100	    908958 ns/op	  173016 B/op	      38 allocs/op
+BenchmarkLR37File/json-wide/scale/encode             	    1497	     70667 ns/op	  862960 B/op	      20 allocs/op
+BenchmarkLR37File/json-wide/scale/decode             	    2749	     33873 ns/op	  144960 B/op	      24 allocs/op
+BenchmarkLR37File/json-wide/scale-gate/encode        	     286	    319803 ns/op	 1738528 B/op	      43 allocs/op
+BenchmarkLR37File/json-wide/scale-gate/decode        	     663	    175369 ns/op	  173048 B/op	      38 allocs/op
+BenchmarkLR37File/json/stock/encode                  	    1046	     90449 ns/op	  828464 B/op	      21 allocs/op
+BenchmarkLR37File/json/stock/decode                  	    3613	     33126 ns/op	   59952 B/op	      35 allocs/op
+BenchmarkLR37File/json/stock/decode-prealloc         	    4016	     29130 ns/op	   54704 B/op	      28 allocs/op
+BenchmarkLR37File/json/stock6/encode                 	     616	    192905 ns/op	 1090608 B/op	      21 allocs/op
+BenchmarkLR37File/json/stock6/decode                 	    3230	     32127 ns/op	   60144 B/op	      36 allocs/op
+BenchmarkLR37File/json/scale/encode                  	    2337	     46062 ns/op	  824432 B/op	      20 allocs/op
+BenchmarkLR37File/json/scale/decode                  	    9712	     10140 ns/op	   57216 B/op	      19 allocs/op
+BenchmarkLR37File/json/scale-gate/encode             	    1294	    115661 ns/op	  828464 B/op	      21 allocs/op
+BenchmarkLR37File/json/scale-gate/decode             	    3590	     30357 ns/op	   59952 B/op	      35 allocs/op
+BenchmarkLR37File/text-wide/stock/encode             	     687	    156552 ns/op	  881072 B/op	      23 allocs/op
+BenchmarkLR37File/text-wide/stock/decode             	     655	    162372 ns/op	  173280 B/op	      45 allocs/op
+BenchmarkLR37File/text-wide/stock/decode-prealloc    	     811	    142041 ns/op	  129920 B/op	      32 allocs/op
+BenchmarkLR37File/text-wide/stock6/encode            	     392	    267728 ns/op	 1141168 B/op	      23 allocs/op
+BenchmarkLR37File/text-wide/stock6/decode            	     696	    205010 ns/op	  173072 B/op	      39 allocs/op
+BenchmarkLR37File/text-wide/scale/encode             	     877	    277878 ns/op	  862960 B/op	      20 allocs/op
+BenchmarkLR37File/text-wide/scale/decode             	    2925	     36074 ns/op	  144960 B/op	      24 allocs/op
+BenchmarkLR37File/text-wide/scale-gate/encode        	     434	    248250 ns/op	 1744032 B/op	      43 allocs/op
+BenchmarkLR37File/text-wide/scale-gate/decode        	    3094	     34218 ns/op	  144960 B/op	      24 allocs/op
+BenchmarkLR37File/text/stock/encode                  	    1064	     92899 ns/op	  829232 B/op	      21 allocs/op
+BenchmarkLR37File/text/stock/decode                  	    2851	     41463 ns/op	   60672 B/op	      45 allocs/op
+BenchmarkLR37File/text/stock/decode-prealloc         	    3448	     33123 ns/op	   55424 B/op	      38 allocs/op
+BenchmarkLR37File/text/stock6/encode                 	     914	    113530 ns/op	 1091376 B/op	      21 allocs/op
+BenchmarkLR37File/text/stock6/decode                 	    2887	     36523 ns/op	   60672 B/op	      45 allocs/op
+BenchmarkLR37File/text/scale/encode                  	    2341	     47270 ns/op	  824432 B/op	      20 allocs/op
+BenchmarkLR37File/text/scale/decode                  	   10090	     10546 ns/op	   57216 B/op	      19 allocs/op
+BenchmarkLR37File/text/scale-gate/encode             	    1164	     90460 ns/op	  829232 B/op	      21 allocs/op
+BenchmarkLR37File/text/scale-gate/decode             	    2965	     36880 ns/op	   60672 B/op	      45 allocs/op
+PASS
+
+=== train-timing-4.txt ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR37File/df24/scale-gate/encode         	    1885	     50277 ns/op	  815024 B/op	      18 allocs/op
+BenchmarkLR37File/df24/scale-gate/decode         	   27193	      3940 ns/op	   42208 B/op	      12 allocs/op
+BenchmarkLR37File/df24/scale/encode              	    2580	     41525 ns/op	  815024 B/op	      20 allocs/op
+BenchmarkLR37File/df24/scale/decode              	   28264	      3761 ns/op	   42528 B/op	      14 allocs/op
+BenchmarkLR37File/df24/stock6/encode             	    1431	     71174 ns/op	 1077168 B/op	      18 allocs/op
+BenchmarkLR37File/df24/stock6/decode             	   27544	      3874 ns/op	   42208 B/op	      12 allocs/op
+BenchmarkLR37File/df24/stock/encode              	    2648	     65091 ns/op	  815024 B/op	      18 allocs/op
+BenchmarkLR37File/df24/stock/decode              	   24112	      4163 ns/op	   42208 B/op	      12 allocs/op
+BenchmarkLR37File/df24/stock/decode-prealloc     	   27418	      3909 ns/op	   41856 B/op	      11 allocs/op
+BenchmarkLR37File/json-wide/scale-gate/encode    	     430	    226729 ns/op	 1738528 B/op	      43 allocs/op
+BenchmarkLR37File/json-wide/scale-gate/decode    	     813	    134730 ns/op	  173048 B/op	      38 allocs/op
+BenchmarkLR37File/json-wide/scale/encode         	    1381	     70069 ns/op	  862960 B/op	      20 allocs/op
+BenchmarkLR37File/json-wide/scale/decode         	    3242	     37079 ns/op	  144960 B/op	      24 allocs/op
+BenchmarkLR37File/json-wide/stock6/encode        	     500	    215738 ns/op	 1137712 B/op	      23 allocs/op
+BenchmarkLR37File/json-wide/stock6/decode        	     793	    132120 ns/op	  173016 B/op	      38 allocs/op
+BenchmarkLR37File/json-wide/stock/encode         	     742	    141695 ns/op	  875568 B/op	      23 allocs/op
+BenchmarkLR37File/json-wide/stock/decode         	     852	    130145 ns/op	  173048 B/op	      38 allocs/op
+BenchmarkLR37File/json-wide/stock/decode-prealloc         	    1040	    104161 ns/op	  129688 B/op	      25 allocs/op
+BenchmarkLR37File/json/scale-gate/encode                  	    1267	     87977 ns/op	  828464 B/op	      21 allocs/op
+BenchmarkLR37File/json/scale-gate/decode                  	    3582	     31070 ns/op	   59952 B/op	      35 allocs/op
+BenchmarkLR37File/json/scale/encode                       	    2124	     47535 ns/op	  824432 B/op	      20 allocs/op
+BenchmarkLR37File/json/scale/decode                       	   10000	     10039 ns/op	   57216 B/op	      19 allocs/op
+BenchmarkLR37File/json/stock6/encode                      	     940	    110110 ns/op	 1090608 B/op	      21 allocs/op
+BenchmarkLR37File/json/stock6/decode                      	    3709	     30181 ns/op	   60144 B/op	      36 allocs/op
+BenchmarkLR37File/json/stock/encode                       	    1274	     86627 ns/op	  828464 B/op	      21 allocs/op
+BenchmarkLR37File/json/stock/decode                       	    3676	     43013 ns/op	   59952 B/op	      35 allocs/op
+BenchmarkLR37File/json/stock/decode-prealloc              	    3998	     27313 ns/op	   54704 B/op	      28 allocs/op
+BenchmarkLR37File/text-wide/scale-gate/encode             	     445	    237089 ns/op	 1744032 B/op	      43 allocs/op
+BenchmarkLR37File/text-wide/scale-gate/decode             	    3126	     34388 ns/op	  144960 B/op	      24 allocs/op
+BenchmarkLR37File/text-wide/scale/encode                  	    1574	     70238 ns/op	  862960 B/op	      20 allocs/op
+BenchmarkLR37File/text-wide/scale/decode                  	    3308	     36944 ns/op	  144960 B/op	      24 allocs/op
+BenchmarkLR37File/text-wide/stock6/encode                 	     378	    283055 ns/op	 1141168 B/op	      23 allocs/op
+BenchmarkLR37File/text-wide/stock6/decode                 	     657	    167202 ns/op	  173072 B/op	      39 allocs/op
+BenchmarkLR37File/text-wide/stock/encode                  	     685	    161360 ns/op	  881072 B/op	      23 allocs/op
+BenchmarkLR37File/text-wide/stock/decode                  	     681	    160930 ns/op	  173280 B/op	      45 allocs/op
+BenchmarkLR37File/text-wide/stock/decode-prealloc         	     766	    139292 ns/op	  129920 B/op	      32 allocs/op
+BenchmarkLR37File/text/scale-gate/encode                  	     975	     92651 ns/op	  829232 B/op	      21 allocs/op
+BenchmarkLR37File/text/scale-gate/decode                  	    2870	     37884 ns/op	   60672 B/op	      45 allocs/op
+BenchmarkLR37File/text/scale/encode                       	    2193	     49472 ns/op	  824432 B/op	      20 allocs/op
+BenchmarkLR37File/text/scale/decode                       	   10000	     10726 ns/op	   57216 B/op	      19 allocs/op
+BenchmarkLR37File/text/stock6/encode                      	     842	    133969 ns/op	 1091376 B/op	      21 allocs/op
+BenchmarkLR37File/text/stock6/decode                      	    2868	     39918 ns/op	   60672 B/op	      45 allocs/op
+BenchmarkLR37File/text/stock/encode                       	     957	     97252 ns/op	  829232 B/op	      21 allocs/op
+BenchmarkLR37File/text/stock/decode                       	    2527	     40439 ns/op	   60672 B/op	      45 allocs/op
+BenchmarkLR37File/text/stock/decode-prealloc              	    2965	     83003 ns/op	   55424 B/op	      38 allocs/op
+PASS
+
+=== train-timing-5.txt ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR37File/df24/stock/encode         	    2312	     42037 ns/op	  815024 B/op	      18 allocs/op
+BenchmarkLR37File/df24/stock/decode         	   27771	      3903 ns/op	   42208 B/op	      12 allocs/op
+BenchmarkLR37File/df24/stock/decode-prealloc         	   27150	      3758 ns/op	   41856 B/op	      11 allocs/op
+BenchmarkLR37File/df24/stock6/encode                 	    1341	     72849 ns/op	 1077168 B/op	      18 allocs/op
+BenchmarkLR37File/df24/stock6/decode                 	   27295	      3916 ns/op	   42208 B/op	      12 allocs/op
+BenchmarkLR37File/df24/scale/encode                  	    2485	     46065 ns/op	  815024 B/op	      20 allocs/op
+BenchmarkLR37File/df24/scale/decode                  	   28545	      3847 ns/op	   42528 B/op	      14 allocs/op
+BenchmarkLR37File/df24/scale-gate/encode             	    2652	     42811 ns/op	  815024 B/op	      18 allocs/op
+BenchmarkLR37File/df24/scale-gate/decode             	   28450	      3889 ns/op	   42208 B/op	      12 allocs/op
+BenchmarkLR37File/json-wide/stock/encode             	     734	    144371 ns/op	  875568 B/op	      23 allocs/op
+BenchmarkLR37File/json-wide/stock/decode             	     836	    129113 ns/op	  173048 B/op	      38 allocs/op
+BenchmarkLR37File/json-wide/stock/decode-prealloc    	    1064	    104059 ns/op	  129688 B/op	      25 allocs/op
+BenchmarkLR37File/json-wide/stock6/encode            	     500	    208775 ns/op	 1137712 B/op	      23 allocs/op
+BenchmarkLR37File/json-wide/stock6/decode            	     835	    132309 ns/op	  173016 B/op	      38 allocs/op
+BenchmarkLR37File/json-wide/scale/encode             	    1462	     70197 ns/op	  862960 B/op	      20 allocs/op
+BenchmarkLR37File/json-wide/scale/decode             	    3172	     33469 ns/op	  144960 B/op	      24 allocs/op
+BenchmarkLR37File/json-wide/scale-gate/encode        	     499	    224946 ns/op	 1738528 B/op	      43 allocs/op
+BenchmarkLR37File/json-wide/scale-gate/decode        	     730	    195742 ns/op	  173048 B/op	      38 allocs/op
+BenchmarkLR37File/json/stock/encode                  	     392	    260785 ns/op	  828464 B/op	      21 allocs/op
+BenchmarkLR37File/json/stock/decode                  	    3438	     32189 ns/op	   59952 B/op	      35 allocs/op
+BenchmarkLR37File/json/stock/decode-prealloc         	    3984	     27981 ns/op	   54704 B/op	      28 allocs/op
+BenchmarkLR37File/json/stock6/encode                 	     807	    155049 ns/op	 1090608 B/op	      21 allocs/op
+BenchmarkLR37File/json/stock6/decode                 	    3252	     33042 ns/op	   60144 B/op	      36 allocs/op
+BenchmarkLR37File/json/scale/encode                  	    1890	     48441 ns/op	  824432 B/op	      20 allocs/op
+BenchmarkLR37File/json/scale/decode                  	   10000	     10053 ns/op	   57216 B/op	      19 allocs/op
+BenchmarkLR37File/json/scale-gate/encode             	    1134	     89679 ns/op	  828464 B/op	      21 allocs/op
+BenchmarkLR37File/json/scale-gate/decode             	    3459	     31819 ns/op	   59952 B/op	      35 allocs/op
+BenchmarkLR37File/text-wide/stock/encode             	     664	    164879 ns/op	  881072 B/op	      23 allocs/op
+BenchmarkLR37File/text-wide/stock/decode             	     516	    205095 ns/op	  173280 B/op	      45 allocs/op
+BenchmarkLR37File/text-wide/stock/decode-prealloc    	     768	    140944 ns/op	  129920 B/op	      32 allocs/op
+BenchmarkLR37File/text-wide/stock6/encode            	     372	    286600 ns/op	 1141168 B/op	      23 allocs/op
+BenchmarkLR37File/text-wide/stock6/decode            	     654	    163990 ns/op	  173072 B/op	      39 allocs/op
+BenchmarkLR37File/text-wide/scale/encode             	    1429	     74746 ns/op	  862960 B/op	      20 allocs/op
+BenchmarkLR37File/text-wide/scale/decode             	    2853	     34939 ns/op	  144960 B/op	      24 allocs/op
+BenchmarkLR37File/text-wide/scale-gate/encode        	     454	    238504 ns/op	 1744032 B/op	      43 allocs/op
+BenchmarkLR37File/text-wide/scale-gate/decode        	    3109	     35916 ns/op	  144960 B/op	      24 allocs/op
+BenchmarkLR37File/text/stock/encode                  	     958	     98342 ns/op	  829232 B/op	      21 allocs/op
+BenchmarkLR37File/text/stock/decode                  	    3068	     67395 ns/op	   60672 B/op	      45 allocs/op
+BenchmarkLR37File/text/stock/decode-prealloc         	    2997	     35709 ns/op	   55424 B/op	      38 allocs/op
+BenchmarkLR37File/text/stock6/encode                 	     776	    123688 ns/op	 1091376 B/op	      21 allocs/op
+BenchmarkLR37File/text/stock6/decode                 	    3006	     41340 ns/op	   60672 B/op	      45 allocs/op
+BenchmarkLR37File/text/scale/encode                  	    1736	     53044 ns/op	  824432 B/op	      20 allocs/op
+BenchmarkLR37File/text/scale/decode                  	    9775	     10663 ns/op	   57216 B/op	      19 allocs/op
+BenchmarkLR37File/text/scale-gate/encode             	    1039	     98817 ns/op	  829232 B/op	      21 allocs/op
+BenchmarkLR37File/text/scale-gate/decode             	    2728	     41740 ns/op	   60672 B/op	      45 allocs/op
+PASS

@@ -295,3 +295,6 @@ An R entry is disposable and valid only under the existing model/executable iden
 
 ### MA56-IDEA-02: Measure selection memo entropy and actual distinct closures
 The in-pass memo encodes the ordered selected nodes before a lookup. A fingerprint alone cannot be plan authority. Instrument exact closure reuse, shared dependencies, read-model economics and connected optimizer time before proposing another map or hash. Oversized closures must still bypass exact memoization.
+
+### LR37-IDEA-01: Exact numeric encoding only after a cheap all-file eligibility signal
+For unusually diverse modeled costs, a fixed-frame exact decimal probe is promising, but SHA order loses telemetry adjacency and two compressions cost CPU on no-gain files. Price large real R maps and physical disk pages before another format experiment. Keep the legacy reader allocation improvement independent.

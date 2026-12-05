@@ -1,0 +1,300 @@
+
+=== holdout-timing-1.txt ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR37File/binary-wide/stock/encode         	     500	    325592 ns/op	  878896 B/op	      23 allocs/op
+BenchmarkLR37File/binary-wide/stock/decode         	     710	    215398 ns/op	  175064 B/op	      38 allocs/op
+BenchmarkLR37File/binary-wide/stock/decode-prealloc         	     764	    130910 ns/op	  131704 B/op	      25 allocs/op
+BenchmarkLR37File/binary-wide/stock6/encode                 	     441	    223059 ns/op	 1141040 B/op	      23 allocs/op
+BenchmarkLR37File/binary-wide/stock6/decode                 	     741	    148850 ns/op	  175184 B/op	      39 allocs/op
+BenchmarkLR37File/binary-wide/scale/encode                  	     538	    177492 ns/op	  888624 B/op	      25 allocs/op
+BenchmarkLR37File/binary-wide/scale/decode                  	     808	    131260 ns/op	  152672 B/op	      26 allocs/op
+BenchmarkLR37File/binary-wide/scale-gate/encode             	     286	    450403 ns/op	 1767520 B/op	      48 allocs/op
+BenchmarkLR37File/binary-wide/scale-gate/decode             	     758	    163635 ns/op	  175064 B/op	      38 allocs/op
+BenchmarkLR37File/binary/stock/encode                       	    1004	     96561 ns/op	  829232 B/op	      21 allocs/op
+BenchmarkLR37File/binary/stock/decode                       	    3063	     36250 ns/op	   73472 B/op	      33 allocs/op
+BenchmarkLR37File/binary/stock/decode-prealloc              	    3608	     28607 ns/op	   62816 B/op	      24 allocs/op
+BenchmarkLR37File/binary/stock6/encode                      	     932	    117173 ns/op	 1091376 B/op	      21 allocs/op
+BenchmarkLR37File/binary/stock6/decode                      	    2889	     35683 ns/op	   73520 B/op	      34 allocs/op
+BenchmarkLR37File/binary/scale/encode                       	    1104	     94603 ns/op	  830512 B/op	      23 allocs/op
+BenchmarkLR37File/binary/scale/decode                       	    3613	     29847 ns/op	   65968 B/op	      28 allocs/op
+BenchmarkLR37File/binary/scale-gate/encode                  	    1183	     91414 ns/op	  829232 B/op	      21 allocs/op
+BenchmarkLR37File/binary/scale-gate/decode                  	    2964	     35898 ns/op	   73472 B/op	      33 allocs/op
+BenchmarkLR37File/entropy-wide/stock/encode                 	     559	    251889 ns/op	  883120 B/op	      23 allocs/op
+BenchmarkLR37File/entropy-wide/stock/decode                 	     547	    178361 ns/op	  170944 B/op	      38 allocs/op
+BenchmarkLR37File/entropy-wide/stock/decode-prealloc        	     938	    119776 ns/op	  127584 B/op	      25 allocs/op
+BenchmarkLR37File/entropy-wide/stock6/encode                	     409	    245140 ns/op	 1145264 B/op	      23 allocs/op
+BenchmarkLR37File/entropy-wide/stock6/decode                	     757	    148639 ns/op	  170944 B/op	      38 allocs/op
+BenchmarkLR37File/entropy-wide/scale/encode                 	    1312	     81966 ns/op	  871152 B/op	      20 allocs/op
+BenchmarkLR37File/entropy-wide/scale/decode                 	    2496	     40152 ns/op	  151872 B/op	      24 allocs/op
+BenchmarkLR37File/entropy-wide/scale-gate/encode            	     459	    239220 ns/op	 1754272 B/op	      43 allocs/op
+BenchmarkLR37File/entropy-wide/scale-gate/decode            	     723	    151489 ns/op	  170944 B/op	      38 allocs/op
+BenchmarkLR37File/entropy/stock/encode                      	    1177	    104643 ns/op	  829232 B/op	      21 allocs/op
+BenchmarkLR37File/entropy/stock/decode                      	    3039	     37422 ns/op	   70144 B/op	      35 allocs/op
+BenchmarkLR37File/entropy/stock/decode-prealloc             	    3868	     30124 ns/op	   59488 B/op	      26 allocs/op
+BenchmarkLR37File/entropy/stock6/encode                     	     835	    120346 ns/op	 1091376 B/op	      21 allocs/op
+BenchmarkLR37File/entropy/stock6/decode                     	    2956	     35253 ns/op	   70144 B/op	      35 allocs/op
+BenchmarkLR37File/entropy/scale/encode                      	    2259	     49361 ns/op	  825328 B/op	      20 allocs/op
+BenchmarkLR37File/entropy/scale/decode                      	    9906	     10809 ns/op	   63744 B/op	      19 allocs/op
+BenchmarkLR37File/entropy/scale-gate/encode                 	    1016	     95812 ns/op	  829232 B/op	      21 allocs/op
+BenchmarkLR37File/entropy/scale-gate/decode                 	    2943	     36405 ns/op	   70144 B/op	      35 allocs/op
+BenchmarkLR37File/ladder-wide/stock/encode                  	     501	    212918 ns/op	  924080 B/op	      24 allocs/op
+BenchmarkLR37File/ladder-wide/stock/decode                  	     488	    332354 ns/op	  189616 B/op	      41 allocs/op
+BenchmarkLR37File/ladder-wide/stock/decode-prealloc         	     600	    177075 ns/op	  146256 B/op	      28 allocs/op
+BenchmarkLR37File/ladder-wide/stock6/encode                 	     289	    360709 ns/op	 1184816 B/op	      24 allocs/op
+BenchmarkLR37File/ladder-wide/stock6/decode                 	     523	    212748 ns/op	  189400 B/op	      39 allocs/op
+BenchmarkLR37File/ladder-wide/scale/encode                  	    1264	     89187 ns/op	  879088 B/op	      20 allocs/op
+BenchmarkLR37File/ladder-wide/scale/decode                  	    2028	     47936 ns/op	  165568 B/op	      26 allocs/op
+BenchmarkLR37File/ladder-wide/scale-gate/encode             	     378	    295959 ns/op	 1803168 B/op	      44 allocs/op
+BenchmarkLR37File/ladder-wide/scale-gate/decode             	    2140	     49723 ns/op	  165568 B/op	      26 allocs/op
+BenchmarkLR37File/ladder/stock/encode                       	     999	     95567 ns/op	  831408 B/op	      21 allocs/op
+BenchmarkLR37File/ladder/stock/decode                       	    2145	     49355 ns/op	   74400 B/op	      48 allocs/op
+BenchmarkLR37File/ladder/stock/decode-prealloc              	    2695	     40684 ns/op	   63744 B/op	      39 allocs/op
+BenchmarkLR37File/ladder/stock6/encode                      	     658	    158917 ns/op	 1092784 B/op	      21 allocs/op
+BenchmarkLR37File/ladder/stock6/decode                      	    2389	     46412 ns/op	   73984 B/op	      41 allocs/op
+BenchmarkLR37File/ladder/scale/encode                       	    2134	     50792 ns/op	  826096 B/op	      20 allocs/op
+BenchmarkLR37File/ladder/scale/decode                       	    8077	     11792 ns/op	   65728 B/op	      21 allocs/op
+BenchmarkLR37File/ladder/scale-gate/encode                  	    1149	     92632 ns/op	  831408 B/op	      21 allocs/op
+BenchmarkLR37File/ladder/scale-gate/decode                  	    2404	     48331 ns/op	   74400 B/op	      48 allocs/op
+PASS
+
+=== holdout-timing-2.txt ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR37File/binary-wide/scale-gate/encode         	     240	    377815 ns/op	 1767520 B/op	      48 allocs/op
+BenchmarkLR37File/binary-wide/scale-gate/decode         	     771	    143961 ns/op	  175064 B/op	      38 allocs/op
+BenchmarkLR37File/binary-wide/scale/encode              	     531	    248398 ns/op	  888624 B/op	      25 allocs/op
+BenchmarkLR37File/binary-wide/scale/decode              	     819	    129487 ns/op	  152672 B/op	      26 allocs/op
+BenchmarkLR37File/binary-wide/stock6/encode             	     400	    250531 ns/op	 1141040 B/op	      23 allocs/op
+BenchmarkLR37File/binary-wide/stock6/decode             	     696	    151141 ns/op	  175184 B/op	      39 allocs/op
+BenchmarkLR37File/binary-wide/stock/encode              	     634	    164139 ns/op	  878896 B/op	      23 allocs/op
+BenchmarkLR37File/binary-wide/stock/decode              	     723	    152184 ns/op	  175064 B/op	      38 allocs/op
+BenchmarkLR37File/binary-wide/stock/decode-prealloc     	     928	    120715 ns/op	  131704 B/op	      25 allocs/op
+BenchmarkLR37File/binary/scale-gate/encode              	     976	    102131 ns/op	  829232 B/op	      21 allocs/op
+BenchmarkLR37File/binary/scale-gate/decode              	    2814	     40825 ns/op	   73472 B/op	      33 allocs/op
+BenchmarkLR37File/binary/scale/encode                   	    1064	     96487 ns/op	  830512 B/op	      23 allocs/op
+BenchmarkLR37File/binary/scale/decode                   	    3640	     31090 ns/op	   65968 B/op	      28 allocs/op
+BenchmarkLR37File/binary/stock6/encode                  	     883	    126503 ns/op	 1091376 B/op	      21 allocs/op
+BenchmarkLR37File/binary/stock6/decode                  	    2553	     41342 ns/op	   73520 B/op	      34 allocs/op
+BenchmarkLR37File/binary/stock/encode                   	    1040	     92925 ns/op	  829232 B/op	      21 allocs/op
+BenchmarkLR37File/binary/stock/decode                   	    3094	     37482 ns/op	   73472 B/op	      33 allocs/op
+BenchmarkLR37File/binary/stock/decode-prealloc          	    3625	     30539 ns/op	   62816 B/op	      24 allocs/op
+BenchmarkLR37File/entropy-wide/scale-gate/encode        	     470	    231123 ns/op	 1754272 B/op	      43 allocs/op
+BenchmarkLR37File/entropy-wide/scale-gate/decode        	     768	    163105 ns/op	  170944 B/op	      38 allocs/op
+BenchmarkLR37File/entropy-wide/scale/encode             	    1405	     75831 ns/op	  871152 B/op	      20 allocs/op
+BenchmarkLR37File/entropy-wide/scale/decode             	    2958	     36245 ns/op	  151872 B/op	      24 allocs/op
+BenchmarkLR37File/entropy-wide/stock6/encode            	     465	    227368 ns/op	 1145264 B/op	      23 allocs/op
+BenchmarkLR37File/entropy-wide/stock6/decode            	     787	    138220 ns/op	  170944 B/op	      38 allocs/op
+BenchmarkLR37File/entropy-wide/stock/encode             	     692	    148268 ns/op	  883120 B/op	      23 allocs/op
+BenchmarkLR37File/entropy-wide/stock/decode             	     776	    145155 ns/op	  170944 B/op	      38 allocs/op
+BenchmarkLR37File/entropy-wide/stock/decode-prealloc    	     973	    119620 ns/op	  127584 B/op	      25 allocs/op
+BenchmarkLR37File/entropy/scale-gate/encode             	    1136	     92642 ns/op	  829232 B/op	      21 allocs/op
+BenchmarkLR37File/entropy/scale-gate/decode             	    2937	     36876 ns/op	   70144 B/op	      35 allocs/op
+BenchmarkLR37File/entropy/scale/encode                  	    1856	     49557 ns/op	  825328 B/op	      20 allocs/op
+BenchmarkLR37File/entropy/scale/decode                  	    9922	     10459 ns/op	   63744 B/op	      19 allocs/op
+BenchmarkLR37File/entropy/stock6/encode                 	     842	    123023 ns/op	 1091376 B/op	      21 allocs/op
+BenchmarkLR37File/entropy/stock6/decode                 	    2820	     39245 ns/op	   70144 B/op	      35 allocs/op
+BenchmarkLR37File/entropy/stock/encode                  	     930	    101671 ns/op	  829232 B/op	      21 allocs/op
+BenchmarkLR37File/entropy/stock/decode                  	    2407	     39275 ns/op	   70144 B/op	      35 allocs/op
+BenchmarkLR37File/entropy/stock/decode-prealloc         	    3446	     31702 ns/op	   59488 B/op	      26 allocs/op
+BenchmarkLR37File/ladder-wide/scale-gate/encode         	     319	    325267 ns/op	 1803168 B/op	      44 allocs/op
+BenchmarkLR37File/ladder-wide/scale-gate/decode         	    2241	     46942 ns/op	  165568 B/op	      26 allocs/op
+BenchmarkLR37File/ladder-wide/scale/encode              	    1194	     88902 ns/op	  879088 B/op	      20 allocs/op
+BenchmarkLR37File/ladder-wide/scale/decode              	    2311	     45057 ns/op	  165568 B/op	      26 allocs/op
+BenchmarkLR37File/ladder-wide/stock6/encode             	     298	    402503 ns/op	 1184816 B/op	      24 allocs/op
+BenchmarkLR37File/ladder-wide/stock6/decode             	     502	    218522 ns/op	  189400 B/op	      39 allocs/op
+BenchmarkLR37File/ladder-wide/stock/encode              	     444	    225280 ns/op	  924080 B/op	      24 allocs/op
+BenchmarkLR37File/ladder-wide/stock/decode              	     489	    212563 ns/op	  189616 B/op	      41 allocs/op
+BenchmarkLR37File/ladder-wide/stock/decode-prealloc     	     597	    186102 ns/op	  146256 B/op	      28 allocs/op
+BenchmarkLR37File/ladder/scale-gate/encode              	    1004	     96674 ns/op	  831408 B/op	      21 allocs/op
+BenchmarkLR37File/ladder/scale-gate/decode              	    2432	     47370 ns/op	   74400 B/op	      48 allocs/op
+BenchmarkLR37File/ladder/scale/encode                   	    1989	     53683 ns/op	  826096 B/op	      20 allocs/op
+BenchmarkLR37File/ladder/scale/decode                   	    9096	     11951 ns/op	   65728 B/op	      21 allocs/op
+BenchmarkLR37File/ladder/stock6/encode                  	     788	    142676 ns/op	 1092784 B/op	      21 allocs/op
+BenchmarkLR37File/ladder/stock6/decode                  	    2252	     47120 ns/op	   73984 B/op	      41 allocs/op
+BenchmarkLR37File/ladder/stock/encode                   	    1107	     99766 ns/op	  831408 B/op	      21 allocs/op
+BenchmarkLR37File/ladder/stock/decode                   	    2342	     47216 ns/op	   74400 B/op	      48 allocs/op
+BenchmarkLR37File/ladder/stock/decode-prealloc          	    2733	     39399 ns/op	   63744 B/op	      39 allocs/op
+PASS
+
+=== holdout-timing-3.txt ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR37File/binary-wide/stock/encode         	     584	    170452 ns/op	  878896 B/op	      23 allocs/op
+BenchmarkLR37File/binary-wide/stock/decode         	     768	    138399 ns/op	  175064 B/op	      38 allocs/op
+BenchmarkLR37File/binary-wide/stock/decode-prealloc         	     955	    122943 ns/op	  131704 B/op	      25 allocs/op
+BenchmarkLR37File/binary-wide/stock6/encode                 	     476	    250679 ns/op	 1141040 B/op	      23 allocs/op
+BenchmarkLR37File/binary-wide/stock6/decode                 	     783	    141847 ns/op	  175184 B/op	      39 allocs/op
+BenchmarkLR37File/binary-wide/scale/encode                  	     633	    174527 ns/op	  888624 B/op	      25 allocs/op
+BenchmarkLR37File/binary-wide/scale/decode                  	     800	    127105 ns/op	  152672 B/op	      26 allocs/op
+BenchmarkLR37File/binary-wide/scale-gate/encode             	     320	    409608 ns/op	 1767520 B/op	      48 allocs/op
+BenchmarkLR37File/binary-wide/scale-gate/decode             	     756	    145898 ns/op	  175064 B/op	      38 allocs/op
+BenchmarkLR37File/binary/stock/encode                       	    1089	     97611 ns/op	  829232 B/op	      21 allocs/op
+BenchmarkLR37File/binary/stock/decode                       	    2976	     45584 ns/op	   73472 B/op	      33 allocs/op
+BenchmarkLR37File/binary/stock/decode-prealloc              	    1976	     47576 ns/op	   62816 B/op	      24 allocs/op
+BenchmarkLR37File/binary/stock6/encode                      	     807	    133392 ns/op	 1091376 B/op	      21 allocs/op
+BenchmarkLR37File/binary/stock6/decode                      	    2721	     40275 ns/op	   73520 B/op	      34 allocs/op
+BenchmarkLR37File/binary/scale/encode                       	    1077	     95727 ns/op	  830512 B/op	      23 allocs/op
+BenchmarkLR37File/binary/scale/decode                       	    3014	     31334 ns/op	   65968 B/op	      28 allocs/op
+BenchmarkLR37File/binary/scale-gate/encode                  	    1114	     96236 ns/op	  829232 B/op	      21 allocs/op
+BenchmarkLR37File/binary/scale-gate/decode                  	    2574	     40887 ns/op	   73472 B/op	      33 allocs/op
+BenchmarkLR37File/entropy-wide/stock/encode                 	     582	    164083 ns/op	  883120 B/op	      23 allocs/op
+BenchmarkLR37File/entropy-wide/stock/decode                 	     746	    155947 ns/op	  170944 B/op	      38 allocs/op
+BenchmarkLR37File/entropy-wide/stock/decode-prealloc        	     850	    121971 ns/op	  127584 B/op	      25 allocs/op
+BenchmarkLR37File/entropy-wide/stock6/encode                	     405	    245411 ns/op	 1145264 B/op	      23 allocs/op
+BenchmarkLR37File/entropy-wide/stock6/decode                	     757	    144819 ns/op	  170944 B/op	      38 allocs/op
+BenchmarkLR37File/entropy-wide/scale/encode                 	    1393	     71976 ns/op	  871152 B/op	      20 allocs/op
+BenchmarkLR37File/entropy-wide/scale/decode                 	    2916	     37119 ns/op	  151872 B/op	      24 allocs/op
+BenchmarkLR37File/entropy-wide/scale-gate/encode            	     460	    228010 ns/op	 1754272 B/op	      43 allocs/op
+BenchmarkLR37File/entropy-wide/scale-gate/decode            	     752	    154031 ns/op	  170944 B/op	      38 allocs/op
+BenchmarkLR37File/entropy/stock/encode                      	    1159	     97918 ns/op	  829232 B/op	      21 allocs/op
+BenchmarkLR37File/entropy/stock/decode                      	    3118	     40196 ns/op	   70144 B/op	      35 allocs/op
+BenchmarkLR37File/entropy/stock/decode-prealloc             	    3289	     32488 ns/op	   59488 B/op	      26 allocs/op
+BenchmarkLR37File/entropy/stock6/encode                     	     806	    183639 ns/op	 1091376 B/op	      21 allocs/op
+BenchmarkLR37File/entropy/stock6/decode                     	    2529	     43361 ns/op	   70144 B/op	      35 allocs/op
+BenchmarkLR37File/entropy/scale/encode                      	    1993	     50944 ns/op	  825328 B/op	      20 allocs/op
+BenchmarkLR37File/entropy/scale/decode                      	   10332	     10446 ns/op	   63744 B/op	      19 allocs/op
+BenchmarkLR37File/entropy/scale-gate/encode                 	    1132	     91747 ns/op	  829232 B/op	      21 allocs/op
+BenchmarkLR37File/entropy/scale-gate/decode                 	    2905	     40496 ns/op	   70144 B/op	      35 allocs/op
+BenchmarkLR37File/ladder-wide/stock/encode                  	     418	    235806 ns/op	  924080 B/op	      24 allocs/op
+BenchmarkLR37File/ladder-wide/stock/decode                  	     421	    228986 ns/op	  189616 B/op	      41 allocs/op
+BenchmarkLR37File/ladder-wide/stock/decode-prealloc         	     620	    179184 ns/op	  146256 B/op	      28 allocs/op
+BenchmarkLR37File/ladder-wide/stock6/encode                 	     207	    464186 ns/op	 1184816 B/op	      24 allocs/op
+BenchmarkLR37File/ladder-wide/stock6/decode                 	     480	    219201 ns/op	  189400 B/op	      39 allocs/op
+BenchmarkLR37File/ladder-wide/scale/encode                  	    1134	     87631 ns/op	  879088 B/op	      20 allocs/op
+BenchmarkLR37File/ladder-wide/scale/decode                  	    2482	     47758 ns/op	  165568 B/op	      26 allocs/op
+BenchmarkLR37File/ladder-wide/scale-gate/encode             	     340	    319348 ns/op	 1803168 B/op	      44 allocs/op
+BenchmarkLR37File/ladder-wide/scale-gate/decode             	    2485	     47585 ns/op	  165568 B/op	      26 allocs/op
+BenchmarkLR37File/ladder/stock/encode                       	    1048	    110495 ns/op	  831408 B/op	      21 allocs/op
+BenchmarkLR37File/ladder/stock/decode                       	    1647	     59500 ns/op	   74400 B/op	      48 allocs/op
+BenchmarkLR37File/ladder/stock/decode-prealloc              	    2787	     44114 ns/op	   63744 B/op	      39 allocs/op
+BenchmarkLR37File/ladder/stock6/encode                      	     816	    135229 ns/op	 1092784 B/op	      21 allocs/op
+BenchmarkLR37File/ladder/stock6/decode                      	    2414	     43853 ns/op	   73984 B/op	      41 allocs/op
+BenchmarkLR37File/ladder/scale/encode                       	    1939	     50890 ns/op	  826096 B/op	      20 allocs/op
+BenchmarkLR37File/ladder/scale/decode                       	    9195	     11349 ns/op	   65728 B/op	      21 allocs/op
+BenchmarkLR37File/ladder/scale-gate/encode                  	    1107	     94785 ns/op	  831408 B/op	      21 allocs/op
+BenchmarkLR37File/ladder/scale-gate/decode                  	    2156	     52340 ns/op	   74400 B/op	      48 allocs/op
+PASS
+
+=== holdout-timing-4.txt ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR37File/binary-wide/scale-gate/encode         	     253	    393711 ns/op	 1767520 B/op	      48 allocs/op
+BenchmarkLR37File/binary-wide/scale-gate/decode         	     742	    149466 ns/op	  175064 B/op	      38 allocs/op
+BenchmarkLR37File/binary-wide/scale/encode              	     468	    211035 ns/op	  888624 B/op	      25 allocs/op
+BenchmarkLR37File/binary-wide/scale/decode              	     926	    131019 ns/op	  152672 B/op	      26 allocs/op
+BenchmarkLR37File/binary-wide/stock6/encode             	     406	    263172 ns/op	 1141040 B/op	      23 allocs/op
+BenchmarkLR37File/binary-wide/stock6/decode             	     710	    143316 ns/op	  175184 B/op	      39 allocs/op
+BenchmarkLR37File/binary-wide/stock/encode              	     688	    150931 ns/op	  878896 B/op	      23 allocs/op
+BenchmarkLR37File/binary-wide/stock/decode              	     788	    142740 ns/op	  175064 B/op	      38 allocs/op
+BenchmarkLR37File/binary-wide/stock/decode-prealloc     	     904	    117835 ns/op	  131704 B/op	      25 allocs/op
+BenchmarkLR37File/binary/scale-gate/encode              	    1114	    122305 ns/op	  829232 B/op	      21 allocs/op
+BenchmarkLR37File/binary/scale-gate/decode              	    2540	     40991 ns/op	   73472 B/op	      33 allocs/op
+BenchmarkLR37File/binary/scale/encode                   	    1108	     96676 ns/op	  830512 B/op	      23 allocs/op
+BenchmarkLR37File/binary/scale/decode                   	    3517	     31053 ns/op	   65968 B/op	      28 allocs/op
+BenchmarkLR37File/binary/stock6/encode                  	     868	    118284 ns/op	 1091376 B/op	      21 allocs/op
+BenchmarkLR37File/binary/stock6/decode                  	    3051	     35399 ns/op	   73520 B/op	      34 allocs/op
+BenchmarkLR37File/binary/stock/encode                   	    1197	     89677 ns/op	  829232 B/op	      21 allocs/op
+BenchmarkLR37File/binary/stock/decode                   	    2994	     38154 ns/op	   73472 B/op	      33 allocs/op
+BenchmarkLR37File/binary/stock/decode-prealloc          	    3361	     31456 ns/op	   62816 B/op	      24 allocs/op
+BenchmarkLR37File/entropy-wide/scale-gate/encode        	     460	    231433 ns/op	 1754272 B/op	      43 allocs/op
+BenchmarkLR37File/entropy-wide/scale-gate/decode        	     758	    145949 ns/op	  170944 B/op	      38 allocs/op
+BenchmarkLR37File/entropy-wide/scale/encode             	    1392	     77476 ns/op	  871152 B/op	      20 allocs/op
+BenchmarkLR37File/entropy-wide/scale/decode             	    2679	     39274 ns/op	  151872 B/op	      24 allocs/op
+BenchmarkLR37File/entropy-wide/stock6/encode            	     440	    256011 ns/op	 1145264 B/op	      23 allocs/op
+BenchmarkLR37File/entropy-wide/stock6/decode            	     716	    151174 ns/op	  170944 B/op	      38 allocs/op
+BenchmarkLR37File/entropy-wide/stock/encode             	     639	    169596 ns/op	  883120 B/op	      23 allocs/op
+BenchmarkLR37File/entropy-wide/stock/decode             	     739	    149164 ns/op	  170944 B/op	      38 allocs/op
+BenchmarkLR37File/entropy-wide/stock/decode-prealloc    	     819	    126568 ns/op	  127584 B/op	      25 allocs/op
+BenchmarkLR37File/entropy/scale-gate/encode             	     912	    101541 ns/op	  829232 B/op	      21 allocs/op
+BenchmarkLR37File/entropy/scale-gate/decode             	    3034	     36721 ns/op	   70144 B/op	      35 allocs/op
+BenchmarkLR37File/entropy/scale/encode                  	    1974	     47879 ns/op	  825328 B/op	      20 allocs/op
+BenchmarkLR37File/entropy/scale/decode                  	   10014	     10640 ns/op	   63744 B/op	      19 allocs/op
+BenchmarkLR37File/entropy/stock6/encode                 	     896	    118314 ns/op	 1091376 B/op	      21 allocs/op
+BenchmarkLR37File/entropy/stock6/decode                 	    2941	     36259 ns/op	   70144 B/op	      35 allocs/op
+BenchmarkLR37File/entropy/stock/encode                  	    1125	     93169 ns/op	  829232 B/op	      21 allocs/op
+BenchmarkLR37File/entropy/stock/decode                  	    2736	     37886 ns/op	   70144 B/op	      35 allocs/op
+BenchmarkLR37File/entropy/stock/decode-prealloc         	    3405	     38712 ns/op	   59488 B/op	      26 allocs/op
+BenchmarkLR37File/ladder-wide/scale-gate/encode         	     314	    338305 ns/op	 1803168 B/op	      44 allocs/op
+BenchmarkLR37File/ladder-wide/scale-gate/decode         	    2228	     51714 ns/op	  165568 B/op	      26 allocs/op
+BenchmarkLR37File/ladder-wide/scale/encode              	    1112	    100793 ns/op	  879088 B/op	      20 allocs/op
+BenchmarkLR37File/ladder-wide/scale/decode              	    2150	     47410 ns/op	  165568 B/op	      26 allocs/op
+BenchmarkLR37File/ladder-wide/stock6/encode             	     229	    413582 ns/op	 1184816 B/op	      24 allocs/op
+BenchmarkLR37File/ladder-wide/stock6/decode             	     482	    223583 ns/op	  189400 B/op	      39 allocs/op
+BenchmarkLR37File/ladder-wide/stock/encode              	     424	    229272 ns/op	  924080 B/op	      24 allocs/op
+BenchmarkLR37File/ladder-wide/stock/decode              	     457	    235708 ns/op	  189616 B/op	      41 allocs/op
+BenchmarkLR37File/ladder-wide/stock/decode-prealloc     	     463	    220797 ns/op	  146256 B/op	      28 allocs/op
+BenchmarkLR37File/ladder/scale-gate/encode              	    1011	    108498 ns/op	  831408 B/op	      21 allocs/op
+BenchmarkLR37File/ladder/scale-gate/decode              	    2443	     52073 ns/op	   74400 B/op	      48 allocs/op
+BenchmarkLR37File/ladder/scale/encode                   	    1917	     56747 ns/op	  826096 B/op	      20 allocs/op
+BenchmarkLR37File/ladder/scale/decode                   	    8256	     12335 ns/op	   65728 B/op	      21 allocs/op
+BenchmarkLR37File/ladder/stock6/encode                  	     654	    173642 ns/op	 1092784 B/op	      21 allocs/op
+BenchmarkLR37File/ladder/stock6/decode                  	    2323	     63380 ns/op	   73984 B/op	      41 allocs/op
+BenchmarkLR37File/ladder/stock/encode                   	     742	    123728 ns/op	  831408 B/op	      21 allocs/op
+BenchmarkLR37File/ladder/stock/decode                   	    1939	     56683 ns/op	   74400 B/op	      48 allocs/op
+BenchmarkLR37File/ladder/stock/decode-prealloc          	    2403	     43798 ns/op	   63744 B/op	      39 allocs/op
+PASS
+
+=== holdout-timing-5.txt ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR37File/binary-wide/stock/encode         	     525	    190691 ns/op	  878896 B/op	      23 allocs/op
+BenchmarkLR37File/binary-wide/stock/decode         	     795	    135511 ns/op	  175064 B/op	      38 allocs/op
+BenchmarkLR37File/binary-wide/stock/decode-prealloc         	    1018	    113988 ns/op	  131704 B/op	      25 allocs/op
+BenchmarkLR37File/binary-wide/stock6/encode                 	     452	    234505 ns/op	 1141040 B/op	      23 allocs/op
+BenchmarkLR37File/binary-wide/stock6/decode                 	     786	    147671 ns/op	  175184 B/op	      39 allocs/op
+BenchmarkLR37File/binary-wide/scale/encode                  	     606	    169828 ns/op	  888624 B/op	      25 allocs/op
+BenchmarkLR37File/binary-wide/scale/decode                  	     864	    126428 ns/op	  152672 B/op	      26 allocs/op
+BenchmarkLR37File/binary-wide/scale-gate/encode             	     290	    340370 ns/op	 1767520 B/op	      48 allocs/op
+BenchmarkLR37File/binary-wide/scale-gate/decode             	     757	    140791 ns/op	  175064 B/op	      38 allocs/op
+BenchmarkLR37File/binary/stock/encode                       	    1070	     93901 ns/op	  829232 B/op	      21 allocs/op
+BenchmarkLR37File/binary/stock/decode                       	    2839	     39298 ns/op	   73472 B/op	      33 allocs/op
+BenchmarkLR37File/binary/stock/decode-prealloc              	    3550	     29876 ns/op	   62816 B/op	      24 allocs/op
+BenchmarkLR37File/binary/stock6/encode                      	     855	    132494 ns/op	 1091376 B/op	      21 allocs/op
+BenchmarkLR37File/binary/stock6/decode                      	    2834	     40944 ns/op	   73520 B/op	      34 allocs/op
+BenchmarkLR37File/binary/scale/encode                       	    1066	     92673 ns/op	  830512 B/op	      23 allocs/op
+BenchmarkLR37File/binary/scale/decode                       	    3616	     29636 ns/op	   65968 B/op	      28 allocs/op
+BenchmarkLR37File/binary/scale-gate/encode                  	    1105	     92258 ns/op	  829232 B/op	      21 allocs/op
+BenchmarkLR37File/binary/scale-gate/decode                  	    2978	     36261 ns/op	   73472 B/op	      33 allocs/op
+BenchmarkLR37File/entropy-wide/stock/encode                 	     723	    172505 ns/op	  883120 B/op	      23 allocs/op
+BenchmarkLR37File/entropy-wide/stock/decode                 	     717	    143773 ns/op	  170944 B/op	      38 allocs/op
+BenchmarkLR37File/entropy-wide/stock/decode-prealloc        	     904	    117387 ns/op	  127584 B/op	      25 allocs/op
+BenchmarkLR37File/entropy-wide/stock6/encode                	     380	    250422 ns/op	 1145264 B/op	      23 allocs/op
+BenchmarkLR37File/entropy-wide/stock6/decode                	     700	    156429 ns/op	  170944 B/op	      38 allocs/op
+BenchmarkLR37File/entropy-wide/scale/encode                 	    1213	     88606 ns/op	  871152 B/op	      20 allocs/op
+BenchmarkLR37File/entropy-wide/scale/decode                 	    2362	     39814 ns/op	  151872 B/op	      24 allocs/op
+BenchmarkLR37File/entropy-wide/scale-gate/encode            	     392	    261308 ns/op	 1754272 B/op	      43 allocs/op
+BenchmarkLR37File/entropy-wide/scale-gate/decode            	     721	    154778 ns/op	  170944 B/op	      38 allocs/op
+BenchmarkLR37File/entropy/stock/encode                      	    1044	    100152 ns/op	  829232 B/op	      21 allocs/op
+BenchmarkLR37File/entropy/stock/decode                      	    2895	     38183 ns/op	   70144 B/op	      35 allocs/op
+BenchmarkLR37File/entropy/stock/decode-prealloc             	    3566	     30617 ns/op	   59488 B/op	      26 allocs/op
+BenchmarkLR37File/entropy/stock6/encode                     	     824	    143291 ns/op	 1091376 B/op	      21 allocs/op
+BenchmarkLR37File/entropy/stock6/decode                     	    2883	     36732 ns/op	   70144 B/op	      35 allocs/op
+BenchmarkLR37File/entropy/scale/encode                      	    1959	     52727 ns/op	  825328 B/op	      20 allocs/op
+BenchmarkLR37File/entropy/scale/decode                      	    9429	     10213 ns/op	   63744 B/op	      19 allocs/op
+BenchmarkLR37File/entropy/scale-gate/encode                 	    1158	     89149 ns/op	  829232 B/op	      21 allocs/op
+BenchmarkLR37File/entropy/scale-gate/decode                 	    3115	     36251 ns/op	   70144 B/op	      35 allocs/op
+BenchmarkLR37File/ladder-wide/stock/encode                  	     499	    234090 ns/op	  924080 B/op	      24 allocs/op
+BenchmarkLR37File/ladder-wide/stock/decode                  	     457	    240554 ns/op	  189616 B/op	      41 allocs/op
+BenchmarkLR37File/ladder-wide/stock/decode-prealloc         	     553	    215094 ns/op	  146256 B/op	      28 allocs/op
+BenchmarkLR37File/ladder-wide/stock6/encode                 	     241	    624909 ns/op	 1184816 B/op	      24 allocs/op
+BenchmarkLR37File/ladder-wide/stock6/decode                 	     513	    201618 ns/op	  189400 B/op	      39 allocs/op
+BenchmarkLR37File/ladder-wide/scale/encode                  	    1356	     85060 ns/op	  879088 B/op	      20 allocs/op
+BenchmarkLR37File/ladder-wide/scale/decode                  	    2300	     43707 ns/op	  165568 B/op	      26 allocs/op
+BenchmarkLR37File/ladder-wide/scale-gate/encode             	     356	    294608 ns/op	 1803168 B/op	      44 allocs/op
+BenchmarkLR37File/ladder-wide/scale-gate/decode             	    2521	     45039 ns/op	  165568 B/op	      26 allocs/op
+BenchmarkLR37File/ladder/stock/encode                       	    1126	    101512 ns/op	  831408 B/op	      21 allocs/op
+BenchmarkLR37File/ladder/stock/decode                       	    2296	     46836 ns/op	   74400 B/op	      48 allocs/op
+BenchmarkLR37File/ladder/stock/decode-prealloc              	    2656	     40057 ns/op	   63744 B/op	      39 allocs/op
+BenchmarkLR37File/ladder/stock6/encode                      	     756	    149073 ns/op	 1092784 B/op	      21 allocs/op
+BenchmarkLR37File/ladder/stock6/decode                      	    2234	     50326 ns/op	   73984 B/op	      41 allocs/op
+BenchmarkLR37File/ladder/scale/encode                       	    1887	     58200 ns/op	  826096 B/op	      20 allocs/op
+BenchmarkLR37File/ladder/scale/decode                       	    8679	     11838 ns/op	   65728 B/op	      21 allocs/op
+BenchmarkLR37File/ladder/scale-gate/encode                  	    1069	    109805 ns/op	  831408 B/op	      21 allocs/op
+BenchmarkLR37File/ladder/scale-gate/decode                  	    2046	     52989 ns/op	   74400 B/op	      48 allocs/op
+PASS

@@ -1,0 +1,12 @@
+=== RUN   TestLR37NativeReuse
+=== RUN   TestLR37NativeReuse/text-wide
+    lr37_native_test.go:110: LR37NATIVE family=text-wide rows=480 codec=false frame=16070 raw=16802 old=1d24f4cc89a70d0b51ef0ed14e2d667bf91b43a14ce15d6ab729cf8c00a14e33 changes=384 hits=480 plan=223df60b9272fc9ea8151786b64e389b7a77129509e05947149b844745558d06
+=== RUN   TestLR37NativeReuse/binary-wide
+    lr37_native_test.go:110: LR37NATIVE family=binary-wide rows=560 codec=false frame=10886 raw=19602 old=9ebbf40f89c2e8b24616ba3a7df07aada68c2c5bbb9c953a69b8ef290b2a298a changes=292 hits=560 plan=c8164673e9357362f7b93dbe88dd37fb02da3843e9a5d6589ae31f8ef8abccec
+=== RUN   TestLR37NativeReuse/ladder-wide
+    lr37_native_test.go:110: LR37NATIVE family=ladder-wide rows=640 codec=false frame=21412 raw=22402 old=64e68e0af83d56a122a9fcaf9b59f3227ac19ba43180a45a1ffffb7dbd95950c changes=320 hits=640 plan=1cf29e4f92394f52aa4dd5fe78e4c21287d319171b4894ec52a7bc90bb58b99b
+--- PASS: TestLR37NativeReuse (30.10s)
+    --- PASS: TestLR37NativeReuse/text-wide (10.10s)
+    --- PASS: TestLR37NativeReuse/binary-wide (5.11s)
+    --- PASS: TestLR37NativeReuse/ladder-wide (14.89s)
+PASS

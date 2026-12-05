@@ -1,0 +1,28 @@
+=== RUN   TestLR37NativeReuse
+=== RUN   TestLR37NativeReuse/text-wide
+    lr37_native_test.go:110: LR37NATIVE family=text-wide rows=480 codec=true frame=12008 raw=11956 old=5e603082431c294f964909b9543a3e3847030ede4c4c8e6e557ce1d933877fab changes=384 hits=480 plan=223df60b9272fc9ea8151786b64e389b7a77129509e05947149b844745558d06
+    lr37_native_test.go:122: LR37LEGACY family=text-wide rows=480 hits=480 plan=223df60b9272fc9ea8151786b64e389b7a77129509e05947149b844745558d06
+=== RUN   TestLR37NativeReuse/binary-wide
+    lr37_native_test.go:110: LR37NATIVE family=binary-wide rows=560 codec=false frame=10842 raw=19602 old=6590a5470e04ec1b9cd3f62b228d8f49ccbbefe83428e55838b8a63193cc1cbb changes=292 hits=560 plan=c8164673e9357362f7b93dbe88dd37fb02da3843e9a5d6589ae31f8ef8abccec
+=== RUN   TestLR37NativeReuse/ladder-wide
+    lr37_native_test.go:110: LR37NATIVE family=ladder-wide rows=640 codec=true frame=16187 raw=16135 old=54e0cc3e6fe270f3922361ff85d77e0fc14e8bf77b70d9de6bf50ae0d7d564cc changes=320 hits=640 plan=1cf29e4f92394f52aa4dd5fe78e4c21287d319171b4894ec52a7bc90bb58b99b
+    lr37_native_test.go:122: LR37LEGACY family=ladder-wide rows=640 hits=640 plan=1cf29e4f92394f52aa4dd5fe78e4c21287d319171b4894ec52a7bc90bb58b99b
+--- PASS: TestLR37NativeReuse (42.75s)
+    --- PASS: TestLR37NativeReuse/text-wide (14.55s)
+    --- PASS: TestLR37NativeReuse/binary-wide (5.50s)
+    --- PASS: TestLR37NativeReuse/ladder-wide (22.69s)
+=== RUN   TestLR37NativeEnvelope
+=== RUN   TestLR37NativeEnvelope/decimal
+    lr37_native_test.go:180: LR37ENVELOPE family=decimal old=17939 actual=12292 exact=ac0a538fc433bdb90c57bc24cb3f6e6606fc1d938cc7cafa9dca04bbaa90efaf
+=== RUN   TestLR37NativeEnvelope/repeat
+    lr37_native_test.go:180: LR37ENVELOPE family=repeat old=14501 actual=11928 exact=fddc617a2a60fd920de45afc07e0950aca7acbd044fd93ae332f011f531ba522
+=== RUN   TestLR37NativeEnvelope/edge
+    lr37_native_test.go:180: LR37ENVELOPE family=edge old=12834 actual=12834 exact=e251d4d5a59d472a83a073a657275ee95193bfbf3b12047706c77a7df668b35d
+=== RUN   TestLR37NativeEnvelope/noisy
+    lr37_native_test.go:180: LR37ENVELOPE family=noisy old=23082 actual=20628 exact=3815809ef7250e6fdbc7a6d92e3e47b0227aab78de1ccd113c045a26b00747bc
+--- PASS: TestLR37NativeEnvelope (0.01s)
+    --- PASS: TestLR37NativeEnvelope/decimal (0.00s)
+    --- PASS: TestLR37NativeEnvelope/repeat (0.00s)
+    --- PASS: TestLR37NativeEnvelope/edge (0.00s)
+    --- PASS: TestLR37NativeEnvelope/noisy (0.00s)
+PASS

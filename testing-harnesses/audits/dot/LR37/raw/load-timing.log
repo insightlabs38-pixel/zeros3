@@ -1,0 +1,150 @@
+
+=== load-prealloc-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR37Load/1024         	     564	    440108 ns/op	  289886 B/op	      59 allocs/op
+BenchmarkLR37Load/8192         	      75	   2773520 ns/op	 1966037 B/op	     108 allocs/op
+BenchmarkLR37Load/131072       	       4	  54448055 ns/op	30487810 B/op	     679 allocs/op
+PASS
+
+=== load-prealloc-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR37Load/1024         	     592	    343999 ns/op	  289887 B/op	      59 allocs/op
+BenchmarkLR37Load/8192         	      78	   2747469 ns/op	 1966038 B/op	     108 allocs/op
+BenchmarkLR37Load/131072       	       4	  50650280 ns/op	30487818 B/op	     679 allocs/op
+PASS
+
+=== load-prealloc-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR37Load/1024         	     600	    350862 ns/op	  289886 B/op	      59 allocs/op
+BenchmarkLR37Load/8192         	      70	   2752754 ns/op	 1966039 B/op	     108 allocs/op
+BenchmarkLR37Load/131072       	       5	  45484462 ns/op	30487824 B/op	     679 allocs/op
+PASS
+
+=== load-prealloc-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR37Load/1024         	     633	    367246 ns/op	  289886 B/op	      59 allocs/op
+BenchmarkLR37Load/8192         	      82	   2671538 ns/op	 1966037 B/op	     108 allocs/op
+BenchmarkLR37Load/131072       	       4	  45977948 ns/op	30487814 B/op	     679 allocs/op
+PASS
+
+=== load-prealloc-5.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR37Load/1024         	     571	    350577 ns/op	  289887 B/op	      59 allocs/op
+BenchmarkLR37Load/8192         	      79	   2772063 ns/op	 1966038 B/op	     108 allocs/op
+BenchmarkLR37Load/131072       	       4	  48688862 ns/op	30487818 B/op	     679 allocs/op
+PASS
+
+=== load-scale-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR37Load/1024         	    1562	    124279 ns/op	  281686 B/op	      58 allocs/op
+BenchmarkLR37Load/8192         	     260	    832376 ns/op	 1933246 B/op	     102 allocs/op
+BenchmarkLR37Load/131072       	      15	  35935242 ns/op	29833584 B/op	     669 allocs/op
+PASS
+
+=== load-scale-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR37Load/1024         	    1831	    111320 ns/op	  281686 B/op	      58 allocs/op
+BenchmarkLR37Load/8192         	     284	    763276 ns/op	 1933246 B/op	     102 allocs/op
+BenchmarkLR37Load/131072       	      16	  12688429 ns/op	29833584 B/op	     669 allocs/op
+PASS
+
+=== load-scale-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR37Load/1024         	    1938	    109872 ns/op	  281686 B/op	      58 allocs/op
+BenchmarkLR37Load/8192         	     265	    813072 ns/op	 1933246 B/op	     102 allocs/op
+BenchmarkLR37Load/131072       	       1	 285687317 ns/op	29833592 B/op	     669 allocs/op
+PASS
+
+=== load-scale-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR37Load/1024         	    1800	    115672 ns/op	  281686 B/op	      58 allocs/op
+BenchmarkLR37Load/8192         	     282	    767207 ns/op	 1933246 B/op	     102 allocs/op
+BenchmarkLR37Load/131072       	      15	  13053123 ns/op	29833584 B/op	     669 allocs/op
+PASS
+
+=== load-scale-5.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR37Load/1024         	    1960	    109411 ns/op	  281686 B/op	      58 allocs/op
+BenchmarkLR37Load/8192         	     284	    759924 ns/op	 1933246 B/op	     102 allocs/op
+BenchmarkLR37Load/131072       	      15	  25898100 ns/op	29833584 B/op	     669 allocs/op
+PASS
+
+=== load-stock-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR37Load/1024         	     436	   1011685 ns/op	  382445 B/op	      75 allocs/op
+BenchmarkLR37Load/8192         	      63	   3343741 ns/op	 2747319 B/op	     156 allocs/op
+BenchmarkLR37Load/131072       	       3	  64936883 ns/op	43075245 B/op	    1209 allocs/op
+PASS
+
+=== load-stock-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR37Load/1024         	     524	    406849 ns/op	  382444 B/op	      75 allocs/op
+BenchmarkLR37Load/8192         	      74	   3138824 ns/op	 2747321 B/op	     156 allocs/op
+BenchmarkLR37Load/131072       	       3	 131430347 ns/op	43075245 B/op	    1209 allocs/op
+PASS
+
+=== load-stock-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR37Load/1024         	     452	    433461 ns/op	  382444 B/op	      75 allocs/op
+BenchmarkLR37Load/8192         	      69	   3073206 ns/op	 2747323 B/op	     156 allocs/op
+BenchmarkLR37Load/131072       	       4	  52588788 ns/op	43075262 B/op	    1210 allocs/op
+PASS
+
+=== load-stock-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR37Load/1024         	     505	    419440 ns/op	  382444 B/op	      75 allocs/op
+BenchmarkLR37Load/8192         	      72	   3081741 ns/op	 2747325 B/op	     156 allocs/op
+BenchmarkLR37Load/131072       	       1	 366844619 ns/op	43075096 B/op	    1207 allocs/op
+PASS
+
+=== load-stock-5.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR37Load/1024         	     456	    460299 ns/op	  382444 B/op	      75 allocs/op
+BenchmarkLR37Load/8192         	      73	   3075654 ns/op	 2747321 B/op	     156 allocs/op
+BenchmarkLR37Load/131072       	       4	  53995267 ns/op	43075254 B/op	    1210 allocs/op
+PASS

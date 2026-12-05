@@ -1,5 +1,5 @@
 # ZeroS3 Dot research state
 
-- LR37 ACTIVE, owner 991d8cf7faf22c018efd752eac2053db, lease through 2026-12-05T12:03:28Z.
-- Frozen majority gate failed: one of three wide native holdouts saved a page. The other two kept identical old files; lossless dual encode still charged CPU. Raw, exact and alternate results preserved.
-- Next: qualify native experimental interoperability and isolated same-format map preallocation, report selection boundary, then resume the next implementation range.
+- LR37 closed NEGATIVE_WITH_EVIDENCE on the general cache-compression gate, 2026-12-05T11:23:57Z. One of three wide native holdouts saved a 4 KiB block. Keep exact scale code as an experiment; separately retain same-format loader patch.
+- Same-format native cache loading at 131,072 rows took 64.94 to 48.69 ms and 43.08 to 30.49 MB allocated in five pairs; cloned real stores kept identical plan and warm read counts.
+- Pin DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43. Latest upstream observed fa57fbe5ea07013ee4e0b216cb113196bd9cc0ed. Next MA57: candidate sets, reference accounting and evaluator/placement hot paths from line 89564 or its equivalent on the newest closed pin. No lease claimed.

@@ -1,0 +1,219 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -88674,7 +88674,9 @@
+ 		if s[0].Value.Kind() != metrics.KindUint64 || s[1].Value.Kind() != metrics.KindUint64 {
+ 			return
+ 		}
+-		want := authSoftLimit(bound, int64(min(s[0].Value.Uint64(), math.MaxInt64)), int64(min(s[1].Value.Uint64(), math.MaxInt64)))
++		// The runtime metric carries the signed GC percent in a uint64.
++		// Preserve negative values (GOGC=off) as no growth headroom.
++		want := authSoftLimit(bound, int64(min(s[0].Value.Uint64(), math.MaxInt64)), int64(s[1].Value.Uint64()))
+ 		if cur := debug.SetMemoryLimit(-1); want > cur || want < cur-cur/4 {
+ 			debug.SetMemoryLimit(want)
+ 		}
+@@ -88807,6 +88809,9 @@
+ 		os.Setenv("ZEROS3_CHUNK_CACHE_MIB", "0")
+ 	}
+ 	if os.Getenv("GOMEMLIMIT") == "" && *memMiB > 0 {
++		if *memMiB > math.MaxInt64>>20 {
++			log.Fatal("zeros3: authority: max-memory-mib is too large")
++		}
+ 		debug.SetMemoryLimit(*memMiB << 20)
+ 		go followSoftLimit(*memMiB << 20)
+ 	}
+@@ -89393,16 +89398,70 @@
+ 
+ const rgReadTabMax = 1 << 17
+ 
+-// readTab looks up v's closure; it returns the persistent key for storing a miss (nil: not keyable).
+-func (g *rgGraph) readTab(e *rgEval, v int32, whole bool) (rgReadCosts, *[16]byte, bool) {
++// rgReadKeyBytes keeps bounded closures private to the lookup frame. The spill
++// owns a separate allocation; neither append nor the result can retain local.
++type rgReadKeyBytes struct {
++	local [256]byte
++	n     int
++	spill []byte
++}
++
++func (w *rgReadKeyBytes) room(n int) bool {
++	if w.spill != nil {
++		return false
++	}
++	if n <= len(w.local)-w.n {
++		return true
++	}
++	w.spill = make([]byte, w.n, 2*len(w.local))
++	copy(w.spill, w.local[:w.n])
++	return false
++}
++func (w *rgReadKeyBytes) u(v uint64) {
++	if w.room(binary.MaxVarintLen64) {
++		w.n += binary.PutUvarint(w.local[w.n:], v)
++	} else {
++		w.spill = binary.AppendUvarint(w.spill, v)
++	}
++}
++func (w *rgReadKeyBytes) i(v int64) {
++	if w.room(binary.MaxVarintLen64) {
++		w.n += binary.PutVarint(w.local[w.n:], v)
++	} else {
++		w.spill = binary.AppendVarint(w.spill, v)
++	}
++}
++func (w *rgReadKeyBytes) sha(s [32]byte) {
++	if w.room(len(s)) {
++		copy(w.local[w.n:], s[:])
++		w.n += len(s)
++	} else {
++		w.spill = append(w.spill, s[:]...)
++	}
++}
++func (w *rgReadKeyBytes) sum() [32]byte {
++	if w.spill != nil {
++		return sha256.Sum256(w.spill)
++	}
++	return sha256.Sum256(w.local[:w.n])
++}
++
++// readTab looks up v's closure and reports the exact persistent key and whether it can be stored.
++func (g *rgGraph) readTab(e *rgEval, v int32, whole bool) (rgReadCosts, [16]byte, bool, bool) {
+ 	if g.pc == nil {
+-		return rgReadCosts{}, nil, false
++		return rgReadCosts{}, [16]byte{}, false, false
+ 	}
+ 	if g.rtab == nil {
+-		g.rtab = &rgReadTab{k: g.pc.key('R', fmt.Appendf(nil, "%v|%d", g.model, g.block)), m: map[[16]byte]rgReadCosts{}, used: map[[16]byte]bool{}}
+-		if b := g.pc.get('R', g.rtab.k); b != nil {
+-			r := rgPR{b: b}
+-			for range r.n(18) {
++		g.rtab = &rgReadTab{k: g.pc.key('R', fmt.Appendf(nil, "%v|%d", g.model, g.block)), used: map[[16]byte]bool{}}
++		b := g.pc.get('R', g.rtab.k)
++		r := rgPR{b: b}
++		n := 0
++		if b != nil {
++			n = r.n(18)
++		}
++		g.rtab.m = make(map[[16]byte]rgReadCosts, min(n, rgReadTabMax))
++		if b != nil {
++			for range n {
+ 				var k [16]byte
+ 				if len(r.b) < 16 {
+ 					r.bad = true
+@@ -89419,7 +89478,7 @@
+ 			}
+ 		}
+ 	}
+-	w := rgPW{}
++	var w rgReadKeyBytes
+ 	seen := map[int32]int{} // depth-first ordinal: the closure's shape (shared bases, revisits)
+ 	var walk func(x int32) bool
+ 	walk = func(x int32) bool {
+@@ -89453,19 +89512,19 @@
+ 		return true
+ 	}
+ 	if !walk(v) {
+-		return rgReadCosts{}, nil, false
++		return rgReadCosts{}, [16]byte{}, false, false
+ 	}
+-	sum := sha256.Sum256(w.b)
++	sum := w.sum()
+ 	var k [16]byte
+ 	copy(k[:], sum[:])
+ 	c, ok := g.rtab.m[k]
+ 	if ok && (c.hasWhole || !whole) {
+ 		g.rtab.used[k] = true
+ 		g.pc.st.ReadHits++
+-		return c, &k, true
++		return c, k, true, true
+ 	}
+ 	g.pc.st.ReadMisses++
+-	return rgReadCosts{}, &k, false
++	return rgReadCosts{}, k, true, false
+ }
+ 
+ // saveReadTab keeps the entries this pass used and those it added, within rgReadTabMax.
+@@ -89474,12 +89533,57 @@
+ 	if t == nil || !t.dirty {
+ 		return
+ 	}
+-	keys := slices.Collect(maps.Keys(t.m))
+-	slices.SortFunc(keys, func(a, b [16]byte) int {
+-		return cmp.Or(cmp.Compare(b2i(t.used[b]), b2i(t.used[a])), bytes.Compare(a[:], b[:]))
+-	})
++	keys := make([][16]byte, 0, len(t.m))
++	for k := range t.m {
++		keys = append(keys, k)
++	}
++
++	// Preserve used-first and exact byte order without two table lookups
++	// per sort comparison. No key in an unused suffix can displace a used key.
++	used := 0
++	for i, k := range keys {
++		if t.used[k] {
++			keys[used], keys[i] = keys[i], keys[used]
++			used++
++		}
++	}
++	less := func(a, b [16]byte) int { return bytes.Compare(a[:], b[:]) }
++	// Pick the needed lexicographic prefix before sorting very large
++	// priority groups. All keys sharing the boundary byte stay in
++	// the sorted prefilter, so the final exact prefix is unchanged.
++	sortPrefix := func(group [][16]byte, need int) {
++		if need >= len(group) || len(group)-need < 8192 {
++			slices.SortFunc(group, less)
++			return
++		}
++		var hist [256]int
++		for _, k := range group {
++			hist[k[0]]++
++		}
++		pivot, total := 0, hist[0]
++		for total < need {
++			pivot++
++			total += hist[pivot]
++		}
++		if len(group)-total < 8192 {
++			slices.SortFunc(group, less)
++			return
++		}
++		j := 0
++		for i, k := range group {
++			if int(k[0]) <= pivot {
++				group[i], group[j] = group[j], group[i]
++				j++
++			}
++		}
++		slices.SortFunc(group[:j], less)
++	}
++	sortPrefix(keys[:used], rgReadTabMax)
++	if used < rgReadTabMax {
++		sortPrefix(keys[used:], rgReadTabMax-used)
++	}
+ 	keys = keys[:min(len(keys), rgReadTabMax)]
+-	var w rgPW
++	w := rgPW{b: make([]byte, 0, 10+37*len(keys))}
+ 	w.u(uint64(len(keys)))
+ 	for _, k := range keys {
+ 		w.b = append(w.b, k[:]...)
+@@ -90008,7 +90112,7 @@
+ 			if whole {
+ 				e.wh[v] = c.whole
+ 			}
+-		} else if c, pk, ok := e.g.readTab(e, v, whole); ok {
++		} else if c, pk, keyable, ok := e.g.readTab(e, v, whole); ok {
+ 			// DF24: the same closure was priced by an earlier pass
+ 			e.rc[v], e.wh[v] = c.sparse, c.whole
+ 			if key != nil {
+@@ -90024,9 +90128,9 @@
+ 			if whole {
+ 				e.wh[v] = e.g.wholeCost(e, v)
+ 			}
+-			if pk != nil {
+-				e.g.rtab.m[*pk] = rgReadCosts{e.rc[v], e.wh[v], whole}
+-				e.g.rtab.used[*pk], e.g.rtab.dirty = true, true
++			if keyable {
++				e.g.rtab.m[pk] = rgReadCosts{e.rc[v], e.wh[v], whole}
++				e.g.rtab.used[pk], e.g.rtab.dirty = true, true
+ 			}
+ 			if key != nil {
+ 				if mm.m == nil || len(mm.m) >= rgReadMemoMax {
