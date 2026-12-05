@@ -1,0 +1,47 @@
+=== RUN   TestMA78DirectoryBytes
+ma78-exact directory n=0 coeff=false bytes=169 sha=520a3fdae12cc4ac30c1ff11675e6581f06a03f2fac6614f1d929148fb5e0db8
+ma78-exact directory n=0 coeff=true bytes=39617 sha=a2c4c459543945c363225e7037c3e5e672bf6c1686d7f46bbe816582747a9150
+ma78-exact directory n=3 coeff=false bytes=235 sha=123ba4f4fa94bca72e57708680a948ab4ac7c4473913fad1f352a606017e65cc
+ma78-exact directory n=3 coeff=true bytes=39683 sha=10a5e5c00ee33859e3058fba4233192ec57cb4e92c8336bbe95806d87442ff41
+ma78-exact directory n=63 coeff=false bytes=1447 sha=3532f807a1403b13296e1a89394c4507438225da8f36eb2416e22a4156622729
+ma78-exact directory n=63 coeff=true bytes=40895 sha=23a1b8dd3327d2fe0d5c6267523f6f0a024de9b346f66d59a0ddf76c26c09b53
+ma78-exact directory n=64 coeff=false bytes=1467 sha=d1aec233e3650182a07266d55ed56d4fbde1b50b4739590a70c628df7b4bf2ea
+ma78-exact directory n=64 coeff=true bytes=40915 sha=338a7feffb3fc66120a86d70e44b644c4d43cfba494edac0c3db5ef5b4c9d617
+ma78-exact directory n=128 coeff=false bytes=2747 sha=2ce45849266392de70cbdd482e87a02f19f175a821829c2a8f1081246ad264bf
+ma78-exact directory n=128 coeff=true bytes=42195 sha=17147f6c0cfded2e77fc5be6fa54c7c5304f8061c7dcd3f937b08c3bc4e78d77
+ma78-exact directory n=16384 coeff=false bytes=340172 sha=8a1ea2cbab9ab4bfb21a6a0a6bcefa683bf2e384d2aa9c48f92c4b8f944609ab
+ma78-exact directory n=16384 coeff=true bytes=379620 sha=86c7fc23ed3cf90b71e062bc3e41f1df00295fce565fc74328187c5087b7fb27
+ma78-exact directory n=65536 coeff=false bytes=1360092 sha=5593ce5cf0613fbec533e4f96b3017402d796926d9f8fa261dd1a86de06ea34d
+ma78-exact directory n=65536 coeff=true bytes=1399540 sha=b550925202f3a517b4e9413b84a8aa42557caec02f11ef4c9e3569fa0e112b38
+--- PASS: TestMA78DirectoryBytes (0.02s)
+=== RUN   TestMA78PackedPermutation
+ma78-packed heads=1 tensor=524288 readops=16 chunks=16 packbytes=1049504 sha=a9be8f973eb808b3e0b6684455526415fa500cb027f1bf833a5b86c4906b62d0
+ma78-packed heads=4 tensor=524288 readops=15 chunks=16 packbytes=1049504 sha=821b8ce51f0b5fc51aa78c0d5f67629f236c963a37e71915e5a4a473e2322b6a
+ma78-packed heads=16 tensor=524288 readops=13 chunks=23 packbytes=1543545 sha=2b339389280671a2bd7d3c82d00cfdec3e948513326a7c0f777a881f479e28a1
+ma78-packed heads=0 tensor=524288 readops=2 chunks=9 packbytes=570776 sha=a42576265845299c843788956c97d18ddcc88e010785aacdf46536f448298e71
+--- PASS: TestMA78PackedPermutation (0.03s)
+=== RUN   TestMA78WarmDirectBody
+ma78-warm distinct=8 calls=24 recordRead=24 recordBytes=554808 verifiedPieces=5 pieceBytes=192466
+--- PASS: TestMA78WarmDirectBody (0.10s)
+=== RUN   TestMA78AuthenticOverlap
+ma78-exact overlap tw=4096 bw=65536 workers=1 sha=3233de72911299e0399acd98cee2a6a14db8ec03a1f859e405b8b61b0638856c
+ma78-overlap tw=4096 bw=65536 workers=1 opens=1 baseReads=4 baseBytes=368807 allWindows=68 payload=439272
+ma78-exact overlap tw=4096 bw=65536 workers=4 sha=3233de72911299e0399acd98cee2a6a14db8ec03a1f859e405b8b61b0638856c
+ma78-overlap tw=4096 bw=65536 workers=4 opens=4 baseReads=16 baseBytes=1475228 allWindows=80 payload=1545693
+ma78-exact overlap tw=4096 bw=65536 workers=8 sha=3233de72911299e0399acd98cee2a6a14db8ec03a1f859e405b8b61b0638856c
+ma78-overlap tw=4096 bw=65536 workers=8 opens=8 baseReads=12 baseBytes=1109341 allWindows=76 payload=1179806
+ma78-exact overlap tw=32768 bw=32768 workers=4 sha=3233de72911299e0399acd98cee2a6a14db8ec03a1f859e405b8b61b0638856c
+ma78-overlap tw=32768 bw=32768 workers=4 opens=4 baseReads=8 baseBytes=368781 allWindows=16 payload=443234
+ma78-exact overlap tw=8192 bw=32768 workers=4 sha=3233de72911299e0399acd98cee2a6a14db8ec03a1f859e405b8b61b0638856c
+ma78-overlap tw=8192 bw=32768 workers=4 opens=4 baseReads=28 baseBytes=1289931 allWindows=60 payload=1362582
+--- PASS: TestMA78AuthenticOverlap (0.20s)
+=== RUN   TestMA78ConcurrentLookups
+ma78-lookups concurrent=16 resolver=16 aux=16
+--- PASS: TestMA78ConcurrentLookups (0.04s)
+=== RUN   TestMA78Permutations
+ma78-perm rows=512 cols=488 heads=4 calls=512 bytes=499712
+ma78-perm rows=64 cols=700 heads=4 calls=64 bytes=89600
+ma78-perm rows=130 cols=100 heads=4 calls=130 bytes=26000
+ma78-perm rows=48 cols=257 heads=4 calls=48 bytes=24672
+--- PASS: TestMA78Permutations (0.01s)
+PASS

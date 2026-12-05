@@ -1,0 +1,37 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -109610,6 +109610,10 @@
+ // ReadRange returns file bytes [off, off+n) decoding only the covering windows (each verified).
+ func (o *ncNumcoreObject) ReadRange(ctx context.Context, off, n int64, rv ncNumcoreResolver, opt ncNumcoreDecOpts) ([]byte, ncNumcoreDecStats, error) {
+ 	s := ncNumcore_newSession(rv, opt.CacheBytes)
++	return o.readRangeSession(ctx, off, n, opt, s)
++}
++
++func (o *ncNumcoreObject) readRangeSession(ctx context.Context, off, n int64, opt ncNumcoreDecOpts, s *ncNumcore_session) ([]byte, ncNumcoreDecStats, error) {
+ 	if off < 0 || n < 0 || n > o.FileLen-off {
+ 		return nil, s.stats(o), ncNumcoreErrRange7
+ 	}
+@@ -114203,6 +114207,7 @@
+ 	buf         []byte
+ 	boff        int64
+ 	directRange bool
++	rangeCache  *ncNumcoreWinCache
+ }
+ 
+ func (c *authCtx) newZN7(rec *authRecord, blob *pieceSeq, depth int) (authBody, error) {
+@@ -114262,7 +114267,14 @@
+ 	// Sequential reads retain the larger prefetch to amortize reconstruction.
+ 	if b.directRange && off >= 0 && off < b.rec.Size && len(p) > 0 {
+ 		n := min(int64(len(p)), b.rec.Size-off)
+-		data, _, err := b.obj.ReadRange(context.Background(), off, n, b.res, b.opt)
++		// This cache belongs only to the authenticated body's lifetime.
++		// Keep fresh gap/resolver state per read, and cap retained decoded bytes.
++		if b.rangeCache == nil {
++			b.rangeCache = ncNumcoreNewWinCache(4 << 20)
++		}
++		s := ncNumcore_newSession(b.res, b.opt.CacheBytes)
++		s.cache = b.rangeCache
++		data, _, err := b.obj.readRangeSession(context.Background(), off, n, b.opt, s)
+ 		if err != nil {
+ 			return 0, fmt.Errorf("%w: %v", errAuthMismatch, err)
+ 		}

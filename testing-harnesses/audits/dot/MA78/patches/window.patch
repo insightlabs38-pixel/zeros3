@@ -1,0 +1,124 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -112768,6 +112768,22 @@
+ 	return nil
+ }
+ 
++// ready rechecks after joining the scheduling path, without another lookup miss.
++func (c *ncNumcoreWinCache) ready(k ncNumcore_winKey) []byte {
++	c.mu.Lock()
++	defer c.mu.Unlock()
++	if e := c.m[k]; e != nil {
++		c.ll.MoveToFront(e)
++		return e.Value.(*ncNumcore_winEnt).data
++	}
++	return nil
++}
++
++type ncNumcore_winFlight struct {
++	key   ncNumcore_winKey
++	depth int
++}
++
+ func (c *ncNumcoreWinCache) put(k ncNumcore_winKey, data []byte) {
+ 	c.mu.Lock()
+ 	defer c.mu.Unlock()
+@@ -112789,14 +112805,62 @@
+ 	}
+ }
+ 
++// A flight joins identical cold operations only while one is in progress.
++// It does not cache errors. A waiter owns its own cancellation, and a
++// canceled leader is not evidence about a live waiter's requested value.
++type ncNumcore_call[V any] struct {
++	done  chan struct{}
++	value V
++	err   error
++}
++type ncNumcore_flight[K comparable, V any] struct {
++	mu      sync.Mutex
++	pending map[K]*ncNumcore_call[V]
++}
++
++func (g *ncNumcore_flight[K, V]) run(ctx context.Context, key K, load func() (V, error)) (V, error) {
++	var zero V
++	for {
++		if err := ctx.Err(); err != nil {
++			return zero, err
++		}
++		g.mu.Lock()
++		if old := g.pending[key]; old != nil {
++			g.mu.Unlock()
++			select {
++			case <-ctx.Done():
++				return zero, ctx.Err()
++			case <-old.done:
++				if errors.Is(old.err, context.Canceled) || errors.Is(old.err, context.DeadlineExceeded) {
++					continue
++				}
++				return old.value, old.err
++			}
++		}
++		c := &ncNumcore_call[V]{done: make(chan struct{})}
++		if g.pending == nil {
++			g.pending = map[K]*ncNumcore_call[V]{}
++		}
++		g.pending[key] = c
++		g.mu.Unlock()
++		c.value, c.err = load()
++		g.mu.Lock()
++		delete(g.pending, key)
++		close(c.done)
++		g.mu.Unlock()
++		return c.value, c.err
++	}
++}
++
+ // session is one decode context: resolver, bounded window cache, opened dependencies.
+ type ncNumcore_session struct {
+-	rv    ncNumcoreResolver
+-	cache *ncNumcoreWinCache
+-	mu    sync.Mutex
+-	open  map[ncNumcoreID]ncNumcoreStored
+-	aux   map[ncNumcoreID]*ncQcoreIMatrix
+-	gaps  map[ncNumcoreID][]byte
++	rv      ncNumcoreResolver
++	cache   *ncNumcoreWinCache
++	winWork ncNumcore_flight[ncNumcore_winFlight, []byte]
++	mu      sync.Mutex
++	open    map[ncNumcoreID]ncNumcoreStored
++	aux     map[ncNumcoreID]*ncQcoreIMatrix
++	gaps    map[ncNumcoreID][]byte
+ 	// accounting for range reads
+ 	payloadRead int64
+ 	rawRead     int64
+@@ -112949,14 +113013,21 @@
+ 	if b := s.cache.get(key); b != nil {
+ 		return b, nil
+ 	}
+-	t := &o.T[ti]
+-	_, n := t.winBytes(k)
+-	out := make([]byte, n)
+-	if err := s.decodeWindow(ctx, o, depth, ti, k, out); err != nil {
+-		return nil, err
+-	}
+-	s.cache.put(key, out)
+-	return out, nil
++	// An active decode depends only on deeper levels. Preserve that
++	// ordering for waiters as well, including when a dependency is refused.
++	return s.winWork.run(ctx, ncNumcore_winFlight{key, depth}, func() ([]byte, error) {
++		if b := s.cache.ready(key); b != nil {
++			return b, nil
++		}
++		t := &o.T[ti]
++		_, n := t.winBytes(k)
++		out := make([]byte, n)
++		if err := s.decodeWindow(ctx, o, depth, ti, k, out); err != nil {
++			return nil, err
++		}
++		s.cache.put(key, out)
++		return out, nil
++	})
+ }
+ 
+ // decodeWindow reads, rebuilds and authenticates window k of tensor ti into dst.

@@ -1,0 +1,62 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -113030,11 +113030,55 @@
+ 	}
+ 	rows := size / w / cols
+ 	rb := cols * w
+-	for r := int64(0); r < int64(n)/cols; r++ {
+-		sr := ref.Perm.srcRow(lo/cols+r, rows)
+-		if err := src.ReadTensor(ctx, int(ref.TIdx), sr*rb, buf[r*rb:(r+1)*rb]); err != nil {
+-			return ncNumcoreBase{}, err
++	heads := int64(ref.Perm.Heads)
++	first, total := lo/cols, int64(n)/cols
++	// The native permutation leaves identity/indivisible layouts unchanged.
++	if ref.Perm.Kind != 1 || heads == 0 || rows%(2*heads) != 0 {
++		if total != 0 {
++			if err := src.ReadTensor(ctx, int(ref.TIdx), lo*w, buf); err != nil {
++				return ncNumcoreBase{}, err
++			}
+ 		}
++		return ncNumcoreBase{DT: dt, Data: buf}, nil
++	}
++	half := rows / (2 * heads)
++	var scratch []byte
++	// Within each head, even and odd output rows each use a contiguous
++	// run in their source half. Read the two runs and scatter exactly.
++	for begin := first; begin < first+total; {
++		h := begin / (2 * half)
++		end := min(first+total, (h+1)*2*half)
++		for lane := int64(0); lane < 2; lane++ {
++			p := begin
++			if p&1 != lane {
++				p++
++			}
++			if p >= end {
++				continue
++			}
++			m := (end - p + 1) / 2
++			srcRow := h*2*half + lane*half + (p-h*2*half)/2
++			span := m * rb
++			if m == 1 {
++				dst := (p - first) * rb
++				if err := src.ReadTensor(ctx, int(ref.TIdx), srcRow*rb, buf[dst:dst+rb]); err != nil {
++					return ncNumcoreBase{}, err
++				}
++				continue
++			}
++			if int64(cap(scratch)) < span {
++				scratch = make([]byte, span)
++			}
++			run := scratch[:span]
++			if err := src.ReadTensor(ctx, int(ref.TIdx), srcRow*rb, run); err != nil {
++				return ncNumcoreBase{}, err
++			}
++			for i := int64(0); i < m; i++ {
++				dst := (p + 2*i - first) * rb
++				copy(buf[dst:dst+rb], run[i*rb:(i+1)*rb])
++			}
++		}
++		begin = end
+ 	}
+ 	return ncNumcoreBase{DT: dt, Data: buf}, nil
+ }

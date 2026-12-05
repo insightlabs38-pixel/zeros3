@@ -1,0 +1,53 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -112029,7 +112029,20 @@
+ 
+ // MarshalParams serializes p compactly.
+ func (p *ncNumcoreParams) Marshal() []byte {
+-	b := []byte{byte(p.Kind), byte(p.Res), byte(p.Gran), p.NB, p.Prec}
++	return p.appendTo(nil)
++}
++
++func (p *ncNumcoreParams) marshalLen() int {
++	size := func(x uint64) int { return (bits.Len64(x|1) + 6) / 7 }
++	step := 4
++	if p.Prec == 2 {
++		step = 2
++	}
++	return 5 + size(uint64(p.Block)) + size(uint64(p.Rank)) + size(uint64(len(p.Coef))) + step*len(p.Coef)
++}
++
++func (p *ncNumcoreParams) appendTo(b []byte) []byte {
++	b = append(b, byte(p.Kind), byte(p.Res), byte(p.Gran), p.NB, p.Prec)
+ 	b = binary.AppendUvarint(b, uint64(p.Block))
+ 	b = binary.AppendUvarint(b, uint64(p.Rank))
+ 	b = binary.AppendUvarint(b, uint64(len(p.Coef)))
+@@ -113416,6 +113429,16 @@
+ 
+ func (o *ncNumcoreObject) marshalDir() []byte {
+ 	w := &ncNumcore_dw{}
++	// Many short windows need at least 19 descriptor bytes each. Reserve
++	// once in that regime; do not change scratch behavior on small objects.
++	var nwin int64
++	for _, t := range o.T {
++		nwin += int64(len(t.W))
++	}
++	if nwin >= 64 {
++		capacity := min(int64(64<<20), nwin*21+64*int64(len(o.T))+64)
++		w.b = make([]byte, 0, capacity)
++	}
+ 	w.u(uint64(o.FileLen))
+ 	w.raw(o.FileSHA[:])
+ 	w.u(uint64(len(o.Bases)))
+@@ -113458,9 +113481,8 @@
+ 			w.u(uint64(t.Ref.Perm.Heads))
+ 		}
+ 		if t.P != nil {
+-			pb := t.P.Marshal()
+-			w.u(uint64(len(pb)))
+-			w.raw(pb)
++			w.u(uint64(t.P.marshalLen()))
++			w.b = t.P.appendTo(w.b)
+ 		}
+ 		if t.Q != nil {
+ 			w.u(uint64(t.Q.Arith))

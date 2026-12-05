@@ -1,0 +1,82 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -113030,11 +113030,75 @@
+ 	}
+ 	rows := size / w / cols
+ 	rb := cols * w
+-	for r := int64(0); r < int64(n)/cols; r++ {
+-		sr := ref.Perm.srcRow(lo/cols+r, rows)
+-		if err := src.ReadTensor(ctx, int(ref.TIdx), sr*rb, buf[r*rb:(r+1)*rb]); err != nil {
+-			return ncNumcoreBase{}, err
++	heads := int64(ref.Perm.Heads)
++	first, total := lo/cols, int64(n)/cols
++	// The native permutation leaves identity/indivisible layouts unchanged.
++	if ref.Perm.Kind != 1 || heads == 0 || rows%(2*heads) != 0 {
++		if total != 0 {
++			if err := src.ReadTensor(ctx, int(ref.TIdx), lo*w, buf); err != nil {
++				return ncNumcoreBase{}, err
++			}
+ 		}
++		return ncNumcoreBase{DT: dt, Data: buf}, nil
++	}
++	half := rows / (2 * heads)
++	var scratch []byte
++	var visited []bool
++	for begin := first; begin < first+total; {
++		h := begin / (2 * half)
++		end := min(first+total, (h+1)*2*half)
++		cnt := end - begin
++		stream := buf[(begin-first)*rb : (end-first)*rb]
++		firstCount := (cnt + 1) / 2
++		// Place each contiguous parity run in its own output section.
++		for q := int64(0); q < min(cnt, 2); q++ {
++			p := begin + q
++			lane := p & 1
++			sr := h*2*half + lane*half + (p-h*2*half)/2
++			a, b := int64(0), firstCount
++			if q != 0 {
++				a, b = firstCount, cnt
++			}
++			if err := src.ReadTensor(ctx, int(ref.TIdx), sr*rb, stream[a*rb:b*rb]); err != nil {
++				return ncNumcoreBase{}, err
++			}
++		}
++		if cnt > 2 {
++			if scratch == nil {
++				scratch = make([]byte, rb)
++			}
++			if int64(cap(visited)) < cnt {
++				visited = make([]bool, cnt)
++			} else {
++				visited = visited[:cnt]
++				clear(visited)
++			}
++			for i := int64(0); i < cnt; i++ {
++				if visited[i] {
++					continue
++				}
++				j := i
++				for {
++					visited[j] = true
++					prev := j / 2
++					if j&1 != 0 {
++						prev += firstCount
++					}
++					if prev == i {
++						if j != i {
++							copy(stream[j*rb:j*rb+rb], scratch)
++						}
++						break
++					}
++					if j == i {
++						copy(scratch, stream[i*rb:i*rb+rb])
++					}
++					copy(stream[j*rb:j*rb+rb], stream[prev*rb:prev*rb+rb])
++					j = prev
++				}
++			}
++		}
++		begin = end
+ 	}
+ 	return ncNumcoreBase{DT: dt, Data: buf}, nil
+ }
