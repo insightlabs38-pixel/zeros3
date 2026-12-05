@@ -1,0 +1,13 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -94386,6 +94386,10 @@
+ 
+ func (e *rgFeatEntry) encode() []byte {
+ 	var w rgPW
++	n := len(e.sk) + len(e.feats) + len(e.sparse) + len(e.prices)
++	if n >= 32 && n <= 1<<20 {
++		w.b = make([]byte, 0, 24+9*len(e.sk)+12*len(e.feats)+9*len(e.sparse)+2*len(e.prices))
++	}
+ 	w.u(uint64(len(e.sk)))
+ 	for _, x := range e.sk {
+ 		w.u(x)

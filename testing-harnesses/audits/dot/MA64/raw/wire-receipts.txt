@@ -1,0 +1,637 @@
+
+--- raw/bench-wire-ids-decode-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64Layout/8 	  101569	      1485 ns/op	        96.00 wire_B	    1128 B/op	      13 allocs/op
+BenchmarkMA64Layout/64         	   10000	     10042 ns/op	       720.0 wire_B	    6808 B/op	      27 allocs/op
+BenchmarkMA64Layout/512        	    2888	     45088 ns/op	      5778 wire_B	   51608 B/op	      39 allocs/op
+BenchmarkMA64Layout/2048       	     656	    172712 ns/op	     23120 wire_B	  269336 B/op	      49 allocs/op
+BenchmarkMA64Layout/8192       	     100	   1315729 ns/op	     92453 wire_B	 1460504 B/op	      62 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/4         	  183024	       616.8 ns/op	    2040 B/op	      11 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/4         	  197275	       620.9 ns/op	     344 B/op	       9 allocs/op
+BenchmarkMA64NodeWire/options-encode/4           	  173554	       657.5 ns/op	    1176 B/op	       9 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/32        	   24487	      4522 ns/op	   20728 B/op	      44 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/32        	   17518	      6366 ns/op	    3064 B/op	      40 allocs/op
+BenchmarkMA64NodeWire/options-encode/32          	   39691	      3226 ns/op	    5528 B/op	      12 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/128       	    6363	     27113 ns/op	   99832 B/op	     145 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/128       	    9271	     15683 ns/op	   12792 B/op	     138 allocs/op
+BenchmarkMA64NodeWire/options-encode/128         	   10000	     11426 ns/op	   24984 B/op	      16 allocs/op
+PASS
+
+--- raw/bench-wire-ids-decode-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64Layout/8 	   95479	      1221 ns/op	        96.00 wire_B	    1128 B/op	      13 allocs/op
+BenchmarkMA64Layout/64         	   20576	      5753 ns/op	       720.0 wire_B	    6808 B/op	      27 allocs/op
+BenchmarkMA64Layout/512        	    3418	     38126 ns/op	      5778 wire_B	   51608 B/op	      39 allocs/op
+BenchmarkMA64Layout/2048       	     741	    163589 ns/op	     23120 wire_B	  269336 B/op	      49 allocs/op
+BenchmarkMA64Layout/8192       	     174	    695086 ns/op	     92453 wire_B	 1460504 B/op	      62 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/4         	  192289	       586.9 ns/op	    2040 B/op	      11 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/4         	  193647	       608.7 ns/op	     344 B/op	       9 allocs/op
+BenchmarkMA64NodeWire/options-encode/4           	  182391	       624.6 ns/op	    1176 B/op	       9 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/32        	   28426	      4178 ns/op	   20728 B/op	      44 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/32        	   33646	      3729 ns/op	    3064 B/op	      40 allocs/op
+BenchmarkMA64NodeWire/options-encode/32          	   23160	      4654 ns/op	    5528 B/op	      12 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/128       	    6946	     16636 ns/op	   99832 B/op	     145 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/128       	   10000	     14364 ns/op	   12792 B/op	     138 allocs/op
+BenchmarkMA64NodeWire/options-encode/128         	   10000	     13836 ns/op	   24984 B/op	      16 allocs/op
+PASS
+
+--- raw/bench-wire-ids-decode-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64Layout/8 	   50202	      4036 ns/op	        96.00 wire_B	    1128 B/op	      13 allocs/op
+BenchmarkMA64Layout/64         	   21162	      5731 ns/op	       720.0 wire_B	    6808 B/op	      27 allocs/op
+BenchmarkMA64Layout/512        	    3447	     39281 ns/op	      5778 wire_B	   51608 B/op	      39 allocs/op
+BenchmarkMA64Layout/2048       	     723	    167634 ns/op	     23120 wire_B	  269336 B/op	      49 allocs/op
+BenchmarkMA64Layout/8192       	     100	   1019514 ns/op	     92453 wire_B	 1460504 B/op	      62 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/4         	  191271	       554.6 ns/op	    2040 B/op	      11 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/4         	  217706	       566.1 ns/op	     344 B/op	       9 allocs/op
+BenchmarkMA64NodeWire/options-encode/4           	  203162	       628.1 ns/op	    1176 B/op	       9 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/32        	   26692	      5441 ns/op	   20728 B/op	      44 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/32        	   23742	      4261 ns/op	    3064 B/op	      40 allocs/op
+BenchmarkMA64NodeWire/options-encode/32          	   42192	      2869 ns/op	    5528 B/op	      12 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/128       	    6924	     17298 ns/op	   99832 B/op	     145 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/128       	   10000	     13831 ns/op	   12792 B/op	     138 allocs/op
+BenchmarkMA64NodeWire/options-encode/128         	   10000	     10024 ns/op	   24984 B/op	      16 allocs/op
+PASS
+
+--- raw/bench-wire-ids-decode-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64Layout/8 	  108766	      1509 ns/op	        96.00 wire_B	    1128 B/op	      13 allocs/op
+BenchmarkMA64Layout/64         	   20246	      6118 ns/op	       720.0 wire_B	    6808 B/op	      27 allocs/op
+BenchmarkMA64Layout/512        	    3596	     40924 ns/op	      5778 wire_B	   51608 B/op	      39 allocs/op
+BenchmarkMA64Layout/2048       	     739	    159023 ns/op	     23120 wire_B	  269336 B/op	      49 allocs/op
+BenchmarkMA64Layout/8192       	     162	    725796 ns/op	     92453 wire_B	 1460504 B/op	      62 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/4         	  171866	       620.3 ns/op	    2040 B/op	      11 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/4         	  196573	       614.7 ns/op	     344 B/op	       9 allocs/op
+BenchmarkMA64NodeWire/options-encode/4           	  193348	       621.6 ns/op	    1176 B/op	       9 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/32        	   28285	      4163 ns/op	   20728 B/op	      44 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/32        	   30007	      4272 ns/op	    3064 B/op	      40 allocs/op
+BenchmarkMA64NodeWire/options-encode/32          	   41216	      2941 ns/op	    5528 B/op	      12 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/128       	    6434	     17745 ns/op	   99832 B/op	     145 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/128       	   10000	     20498 ns/op	   12792 B/op	     138 allocs/op
+BenchmarkMA64NodeWire/options-encode/128         	   10000	     10972 ns/op	   24984 B/op	      16 allocs/op
+PASS
+
+--- raw/bench-wire-ids-encode-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64Layout/8 	   79430	      1407 ns/op	        96.00 wire_B	    1128 B/op	      13 allocs/op
+BenchmarkMA64Layout/64         	   17958	      7345 ns/op	       720.0 wire_B	    6808 B/op	      27 allocs/op
+BenchmarkMA64Layout/512        	     930	    109418 ns/op	      5778 wire_B	   51608 B/op	      39 allocs/op
+BenchmarkMA64Layout/2048       	     723	    170780 ns/op	     23120 wire_B	  269336 B/op	      49 allocs/op
+BenchmarkMA64Layout/8192       	     130	   1007261 ns/op	     92453 wire_B	 1460504 B/op	      62 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/4         	  157269	       687.7 ns/op	    1432 B/op	       6 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/4         	   84834	      1309 ns/op	     952 B/op	      14 allocs/op
+BenchmarkMA64NodeWire/options-encode/4           	  209652	       724.1 ns/op	    1016 B/op	       7 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/32        	   35808	      3033 ns/op	   16536 B/op	      11 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/32        	   20967	      5614 ns/op	    7256 B/op	      73 allocs/op
+BenchmarkMA64NodeWire/options-encode/32          	   41023	      3045 ns/op	    5368 B/op	      10 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/128       	    9840	     17394 ns/op	   83352 B/op	      16 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/128       	    3913	     33392 ns/op	   29272 B/op	     267 allocs/op
+BenchmarkMA64NodeWire/options-encode/128         	    9849	     10429 ns/op	   24824 B/op	      14 allocs/op
+PASS
+
+--- raw/bench-wire-ids-encode-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64Layout/8 	  122245	       956.1 ns/op	        96.00 wire_B	    1128 B/op	      13 allocs/op
+BenchmarkMA64Layout/64         	   15105	      7678 ns/op	       720.0 wire_B	    6808 B/op	      27 allocs/op
+BenchmarkMA64Layout/512        	    3589	    109532 ns/op	      5778 wire_B	   51608 B/op	      39 allocs/op
+BenchmarkMA64Layout/2048       	     674	    173895 ns/op	     23120 wire_B	  269336 B/op	      49 allocs/op
+BenchmarkMA64Layout/8192       	     162	    741675 ns/op	     92453 wire_B	 1460504 B/op	      62 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/4         	  235316	       429.1 ns/op	    1432 B/op	       6 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/4         	  134470	       874.9 ns/op	     952 B/op	      14 allocs/op
+BenchmarkMA64NodeWire/options-encode/4           	  198920	       577.6 ns/op	    1016 B/op	       7 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/32        	   39087	      2996 ns/op	   16536 B/op	      11 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/32        	   21212	      5789 ns/op	    7256 B/op	      73 allocs/op
+BenchmarkMA64NodeWire/options-encode/32          	   39900	      3597 ns/op	    5368 B/op	      10 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/128       	   10431	     11574 ns/op	   83352 B/op	      16 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/128       	    6121	     20600 ns/op	   29272 B/op	     267 allocs/op
+BenchmarkMA64NodeWire/options-encode/128         	   10000	     10453 ns/op	   24824 B/op	      14 allocs/op
+PASS
+
+--- raw/bench-wire-ids-encode-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64Layout/8 	   94410	      1087 ns/op	        96.00 wire_B	    1128 B/op	      13 allocs/op
+BenchmarkMA64Layout/64         	   22780	      5273 ns/op	       720.0 wire_B	    6808 B/op	      27 allocs/op
+BenchmarkMA64Layout/512        	    3619	     39967 ns/op	      5778 wire_B	   51608 B/op	      39 allocs/op
+BenchmarkMA64Layout/2048       	     681	    165680 ns/op	     23120 wire_B	  269336 B/op	      49 allocs/op
+BenchmarkMA64Layout/8192       	     169	    713580 ns/op	     92453 wire_B	 1460504 B/op	      62 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/4         	  253957	       430.5 ns/op	    1432 B/op	       6 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/4         	  133754	       886.6 ns/op	     952 B/op	      14 allocs/op
+BenchmarkMA64NodeWire/options-encode/4           	  215008	       574.0 ns/op	    1016 B/op	       7 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/32        	   38965	      3039 ns/op	   16536 B/op	      11 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/32        	   21804	      5626 ns/op	    7256 B/op	      73 allocs/op
+BenchmarkMA64NodeWire/options-encode/32          	   24788	      4756 ns/op	    5368 B/op	      10 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/128       	    8449	     13586 ns/op	   83352 B/op	      16 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/128       	    5539	     28744 ns/op	   29272 B/op	     267 allocs/op
+BenchmarkMA64NodeWire/options-encode/128         	   10000	     17867 ns/op	   24824 B/op	      14 allocs/op
+PASS
+
+--- raw/bench-wire-ids-encode-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64Layout/8 	  106287	      1071 ns/op	        96.00 wire_B	    1128 B/op	      13 allocs/op
+BenchmarkMA64Layout/64         	   20258	      5752 ns/op	       720.0 wire_B	    6808 B/op	      27 allocs/op
+BenchmarkMA64Layout/512        	    3430	     38115 ns/op	      5778 wire_B	   51608 B/op	      39 allocs/op
+BenchmarkMA64Layout/2048       	     751	    163664 ns/op	     23120 wire_B	  269336 B/op	      49 allocs/op
+BenchmarkMA64Layout/8192       	     151	    760381 ns/op	     92453 wire_B	 1460504 B/op	      62 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/4         	  298890	       401.5 ns/op	    1432 B/op	       6 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/4         	  144916	      1198 ns/op	     952 B/op	      14 allocs/op
+BenchmarkMA64NodeWire/options-encode/4           	  227672	       766.8 ns/op	    1016 B/op	       7 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/32        	   42324	      2824 ns/op	   16536 B/op	      11 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/32        	   21870	      5525 ns/op	    7256 B/op	      73 allocs/op
+BenchmarkMA64NodeWire/options-encode/32          	   41372	      2706 ns/op	    5368 B/op	      10 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/128       	    9216	     13742 ns/op	   83352 B/op	      16 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/128       	    5230	     23250 ns/op	   29272 B/op	     267 allocs/op
+BenchmarkMA64NodeWire/options-encode/128         	    9531	     16978 ns/op	   24824 B/op	      14 allocs/op
+PASS
+
+--- raw/bench-wire-layout-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64Layout/8 	  153384	       804.0 ns/op	        96.00 wire_B	     840 B/op	       6 allocs/op
+BenchmarkMA64Layout/64         	   26402	      4683 ns/op	       720.0 wire_B	    3408 B/op	       6 allocs/op
+BenchmarkMA64Layout/512        	    7033	     40074 ns/op	      5778 wire_B	   24288 B/op	       6 allocs/op
+BenchmarkMA64Layout/2048       	     740	    146674 ns/op	     23120 wire_B	   94560 B/op	       6 allocs/op
+BenchmarkMA64Layout/8192       	     126	    937337 ns/op	     92453 wire_B	 1384744 B/op	      38 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/4         	  182826	       606.7 ns/op	    2040 B/op	      11 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/4         	  145978	       903.8 ns/op	     952 B/op	      14 allocs/op
+BenchmarkMA64NodeWire/options-encode/4           	  183105	       676.5 ns/op	    1176 B/op	       9 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/32        	   28220	      4315 ns/op	   20728 B/op	      44 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/32        	   20098	      6190 ns/op	    7256 B/op	      73 allocs/op
+BenchmarkMA64NodeWire/options-encode/32          	   40657	      2910 ns/op	    5528 B/op	      12 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/128       	    6333	     18630 ns/op	   99832 B/op	     145 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/128       	    5608	     21392 ns/op	   29272 B/op	     267 allocs/op
+BenchmarkMA64NodeWire/options-encode/128         	   10000	     11281 ns/op	   24984 B/op	      16 allocs/op
+PASS
+
+--- raw/bench-wire-layout-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64Layout/8 	   91497	      1154 ns/op	        96.00 wire_B	     840 B/op	       6 allocs/op
+BenchmarkMA64Layout/64         	   23074	      4899 ns/op	       720.0 wire_B	    3408 B/op	       6 allocs/op
+BenchmarkMA64Layout/512        	    7509	     38730 ns/op	      5778 wire_B	   24288 B/op	       6 allocs/op
+BenchmarkMA64Layout/2048       	     758	    153196 ns/op	     23120 wire_B	   94560 B/op	       6 allocs/op
+BenchmarkMA64Layout/8192       	     146	    914768 ns/op	     92453 wire_B	 1384744 B/op	      38 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/4         	  108084	       929.0 ns/op	    2040 B/op	      11 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/4         	  128946	      1397 ns/op	     952 B/op	      14 allocs/op
+BenchmarkMA64NodeWire/options-encode/4           	  115466	      1047 ns/op	    1176 B/op	       9 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/32        	   19092	      6283 ns/op	   20728 B/op	      44 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/32        	   12799	      9376 ns/op	    7256 B/op	      73 allocs/op
+BenchmarkMA64NodeWire/options-encode/32          	   28924	      4635 ns/op	    5528 B/op	      12 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/128       	    4354	     27169 ns/op	   99832 B/op	     145 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/128       	    3752	     51224 ns/op	   29272 B/op	     267 allocs/op
+BenchmarkMA64NodeWire/options-encode/128         	    6907	     48503 ns/op	   24984 B/op	      16 allocs/op
+PASS
+
+--- raw/bench-wire-layout-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64Layout/8 	  140587	       805.4 ns/op	        96.00 wire_B	     840 B/op	       6 allocs/op
+BenchmarkMA64Layout/64         	   25478	      4815 ns/op	       720.0 wire_B	    3408 B/op	       6 allocs/op
+BenchmarkMA64Layout/512        	    7119	     63186 ns/op	      5778 wire_B	   24288 B/op	       6 allocs/op
+BenchmarkMA64Layout/2048       	     920	    191176 ns/op	     23120 wire_B	   94560 B/op	       6 allocs/op
+BenchmarkMA64Layout/8192       	     127	    978967 ns/op	     92453 wire_B	 1384744 B/op	      38 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/4         	  171619	       677.2 ns/op	    2040 B/op	      11 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/4         	  131048	       917.3 ns/op	     952 B/op	      14 allocs/op
+BenchmarkMA64NodeWire/options-encode/4           	  194408	       652.3 ns/op	    1176 B/op	       9 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/32        	   24465	      4686 ns/op	   20728 B/op	      44 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/32        	   21325	      5678 ns/op	    7256 B/op	      73 allocs/op
+BenchmarkMA64NodeWire/options-encode/32          	   41991	      2933 ns/op	    5528 B/op	      12 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/128       	    6398	     18231 ns/op	   99832 B/op	     145 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/128       	    3858	     33455 ns/op	   29272 B/op	     267 allocs/op
+BenchmarkMA64NodeWire/options-encode/128         	   10000	     11299 ns/op	   24984 B/op	      16 allocs/op
+PASS
+
+--- raw/bench-wire-layout-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64Layout/8 	  155409	       741.7 ns/op	        96.00 wire_B	     840 B/op	       6 allocs/op
+BenchmarkMA64Layout/64         	   27774	      4348 ns/op	       720.0 wire_B	    3408 B/op	       6 allocs/op
+BenchmarkMA64Layout/512        	    7518	     34307 ns/op	      5778 wire_B	   24288 B/op	       6 allocs/op
+BenchmarkMA64Layout/2048       	     955	    128754 ns/op	     23120 wire_B	   94560 B/op	       6 allocs/op
+BenchmarkMA64Layout/8192       	     150	    774498 ns/op	     92453 wire_B	 1384744 B/op	      38 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/4         	  181551	       614.8 ns/op	    2040 B/op	      11 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/4         	  132915	       906.0 ns/op	     952 B/op	      14 allocs/op
+BenchmarkMA64NodeWire/options-encode/4           	  197916	       632.5 ns/op	    1176 B/op	       9 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/32        	   29208	      4370 ns/op	   20728 B/op	      44 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/32        	   20864	      5795 ns/op	    7256 B/op	      73 allocs/op
+BenchmarkMA64NodeWire/options-encode/32          	   36046	      4889 ns/op	    5528 B/op	      12 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/128       	    6688	     17826 ns/op	   99832 B/op	     145 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/128       	    5772	     21888 ns/op	   29272 B/op	     267 allocs/op
+BenchmarkMA64NodeWire/options-encode/128         	   10000	     10707 ns/op	   24984 B/op	      16 allocs/op
+PASS
+
+--- raw/bench-wire-selected-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64Layout/8 	  144554	      1018 ns/op	        96.00 wire_B	     840 B/op	       6 allocs/op
+BenchmarkMA64Layout/64         	   27135	      4692 ns/op	       720.0 wire_B	    3408 B/op	       6 allocs/op
+BenchmarkMA64Layout/512        	    7261	     38724 ns/op	      5778 wire_B	   24288 B/op	       6 allocs/op
+BenchmarkMA64Layout/2048       	     842	    140546 ns/op	     23120 wire_B	   94560 B/op	       6 allocs/op
+BenchmarkMA64Layout/8192       	     168	    731228 ns/op	     92453 wire_B	 1384744 B/op	      38 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/4         	  290695	       401.4 ns/op	    1432 B/op	       6 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/4         	  213374	       604.7 ns/op	     344 B/op	       9 allocs/op
+BenchmarkMA64NodeWire/options-encode/4           	  217866	       562.2 ns/op	    1016 B/op	       7 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/32        	   41869	      2882 ns/op	   16536 B/op	      11 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/32        	   33780	      3657 ns/op	    3064 B/op	      40 allocs/op
+BenchmarkMA64NodeWire/options-encode/32          	   43868	      3519 ns/op	    5368 B/op	      10 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/128       	    9570	     11702 ns/op	   83352 B/op	      16 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/128       	    6710	     16854 ns/op	   12792 B/op	     138 allocs/op
+BenchmarkMA64NodeWire/options-encode/128         	   12652	      9760 ns/op	   24824 B/op	      14 allocs/op
+PASS
+
+--- raw/bench-wire-selected-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64Layout/8 	  107912	       986.0 ns/op	        96.00 wire_B	     840 B/op	       6 allocs/op
+BenchmarkMA64Layout/64         	   20330	      6785 ns/op	       720.0 wire_B	    3408 B/op	       6 allocs/op
+BenchmarkMA64Layout/512        	    3110	     56069 ns/op	      5778 wire_B	   24288 B/op	       6 allocs/op
+BenchmarkMA64Layout/2048       	     642	    215727 ns/op	     23120 wire_B	   94560 B/op	       6 allocs/op
+BenchmarkMA64Layout/8192       	     100	   1063558 ns/op	     92453 wire_B	 1384744 B/op	      38 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/4         	  259972	       426.3 ns/op	    1432 B/op	       6 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/4         	  199845	       757.4 ns/op	     344 B/op	       9 allocs/op
+BenchmarkMA64NodeWire/options-encode/4           	  158251	       726.1 ns/op	    1016 B/op	       7 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/32        	   25284	      4496 ns/op	   16536 B/op	      11 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/32        	   20962	      5700 ns/op	    3064 B/op	      40 allocs/op
+BenchmarkMA64NodeWire/options-encode/32          	   21934	      5279 ns/op	    5368 B/op	      10 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/128       	    5893	     17132 ns/op	   83352 B/op	      16 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/128       	    7826	     17811 ns/op	   12792 B/op	     138 allocs/op
+BenchmarkMA64NodeWire/options-encode/128         	    9531	     16277 ns/op	   24824 B/op	      14 allocs/op
+PASS
+
+--- raw/bench-wire-selected-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64Layout/8 	   88484	      1367 ns/op	        96.00 wire_B	     840 B/op	       6 allocs/op
+BenchmarkMA64Layout/64         	   28149	      4372 ns/op	       720.0 wire_B	    3408 B/op	       6 allocs/op
+BenchmarkMA64Layout/512        	    5991	     35249 ns/op	      5778 wire_B	   24288 B/op	       6 allocs/op
+BenchmarkMA64Layout/2048       	     877	    223993 ns/op	     23120 wire_B	   94560 B/op	       6 allocs/op
+BenchmarkMA64Layout/8192       	     176	    673111 ns/op	     92453 wire_B	 1384744 B/op	      38 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/4         	  263479	       385.8 ns/op	    1432 B/op	       6 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/4         	  216370	       590.0 ns/op	     344 B/op	       9 allocs/op
+BenchmarkMA64NodeWire/options-encode/4           	  224215	       539.3 ns/op	    1016 B/op	       7 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/32        	   39981	      3599 ns/op	   16536 B/op	      11 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/32        	   17812	      6256 ns/op	    3064 B/op	      40 allocs/op
+BenchmarkMA64NodeWire/options-encode/32          	   45753	      3229 ns/op	    5368 B/op	      10 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/128       	    9690	     14535 ns/op	   83352 B/op	      16 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/128       	    9469	     13984 ns/op	   12792 B/op	     138 allocs/op
+BenchmarkMA64NodeWire/options-encode/128         	   10000	     10076 ns/op	   24824 B/op	      14 allocs/op
+PASS
+
+--- raw/bench-wire-selected-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64Layout/8 	  124755	       833.9 ns/op	        96.00 wire_B	     840 B/op	       6 allocs/op
+BenchmarkMA64Layout/64         	   24789	      5664 ns/op	       720.0 wire_B	    3408 B/op	       6 allocs/op
+BenchmarkMA64Layout/512        	    4208	     39384 ns/op	      5778 wire_B	   24288 B/op	       6 allocs/op
+BenchmarkMA64Layout/2048       	     981	    124703 ns/op	     23120 wire_B	   94560 B/op	       6 allocs/op
+BenchmarkMA64Layout/8192       	     172	    700737 ns/op	     92453 wire_B	 1384744 B/op	      38 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/4         	  251418	       426.7 ns/op	    1432 B/op	       6 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/4         	  211239	       602.9 ns/op	     344 B/op	       9 allocs/op
+BenchmarkMA64NodeWire/options-encode/4           	  232046	       560.0 ns/op	    1016 B/op	       7 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/32        	   39034	      5491 ns/op	   16536 B/op	      11 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/32        	   33696	      3567 ns/op	    3064 B/op	      40 allocs/op
+BenchmarkMA64NodeWire/options-encode/32          	   46315	      2631 ns/op	    5368 B/op	      10 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/128       	   10000	     11769 ns/op	   83352 B/op	      16 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/128       	   10000	     13867 ns/op	   12792 B/op	     138 allocs/op
+BenchmarkMA64NodeWire/options-encode/128         	   10000	     10280 ns/op	   24824 B/op	      14 allocs/op
+PASS
+
+--- raw/bench-wire-stock-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64Layout/8 	   71329	      1534 ns/op	        96.00 wire_B	    1128 B/op	      13 allocs/op
+BenchmarkMA64Layout/64         	   12193	      9343 ns/op	       720.0 wire_B	    6808 B/op	      27 allocs/op
+BenchmarkMA64Layout/512        	    2522	     52051 ns/op	      5778 wire_B	   51608 B/op	      39 allocs/op
+BenchmarkMA64Layout/2048       	     525	    288240 ns/op	     23120 wire_B	  269336 B/op	      49 allocs/op
+BenchmarkMA64Layout/8192       	     100	   1286039 ns/op	     92453 wire_B	 1460504 B/op	      62 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/4         	  113931	       970.5 ns/op	    2040 B/op	      11 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/4         	   92560	      1292 ns/op	     952 B/op	      14 allocs/op
+BenchmarkMA64NodeWire/options-encode/4           	  180283	       669.3 ns/op	    1176 B/op	       9 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/32        	   20808	      5794 ns/op	   20728 B/op	      44 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/32        	   17494	      6690 ns/op	    7256 B/op	      73 allocs/op
+BenchmarkMA64NodeWire/options-encode/32          	   35022	      3536 ns/op	    5528 B/op	      12 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/128       	    5698	     18377 ns/op	   99832 B/op	     145 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/128       	    6108	     22720 ns/op	   29272 B/op	     267 allocs/op
+BenchmarkMA64NodeWire/options-encode/128         	   10000	     13026 ns/op	   24984 B/op	      16 allocs/op
+PASS
+
+--- raw/bench-wire-stock-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64Layout/8 	  113184	       979.9 ns/op	        96.00 wire_B	    1128 B/op	      13 allocs/op
+BenchmarkMA64Layout/64         	   21745	      5633 ns/op	       720.0 wire_B	    6808 B/op	      27 allocs/op
+BenchmarkMA64Layout/512        	    2794	     44180 ns/op	      5778 wire_B	   51608 B/op	      39 allocs/op
+BenchmarkMA64Layout/2048       	     790	    165245 ns/op	     23120 wire_B	  269336 B/op	      49 allocs/op
+BenchmarkMA64Layout/8192       	     134	    881939 ns/op	     92453 wire_B	 1460504 B/op	      62 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/4         	  172915	      1115 ns/op	    2040 B/op	      11 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/4         	   47486	      2179 ns/op	     952 B/op	      14 allocs/op
+BenchmarkMA64NodeWire/options-encode/4           	   71743	      3808 ns/op	    1176 B/op	       9 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/32        	   29265	      4007 ns/op	   20728 B/op	      44 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/32        	   21676	      5942 ns/op	    7256 B/op	      73 allocs/op
+BenchmarkMA64NodeWire/options-encode/32          	   42325	      3217 ns/op	    5528 B/op	      12 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/128       	    6256	     20589 ns/op	   99832 B/op	     145 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/128       	    5119	     22669 ns/op	   29272 B/op	     267 allocs/op
+BenchmarkMA64NodeWire/options-encode/128         	   12602	      9629 ns/op	   24984 B/op	      16 allocs/op
+PASS
+
+--- raw/bench-wire-stock-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64Layout/8 	   97671	      1243 ns/op	        96.00 wire_B	    1128 B/op	      13 allocs/op
+BenchmarkMA64Layout/64         	   20892	      6367 ns/op	       720.0 wire_B	    6808 B/op	      27 allocs/op
+BenchmarkMA64Layout/512        	    3723	     48526 ns/op	      5778 wire_B	   51608 B/op	      39 allocs/op
+BenchmarkMA64Layout/2048       	     410	    249133 ns/op	     23120 wire_B	  269336 B/op	      49 allocs/op
+BenchmarkMA64Layout/8192       	     132	    963060 ns/op	     92453 wire_B	 1460504 B/op	      62 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/4         	  199861	       601.1 ns/op	    2040 B/op	      11 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/4         	  141834	      1097 ns/op	     952 B/op	      14 allocs/op
+BenchmarkMA64NodeWire/options-encode/4           	  104642	      1022 ns/op	    1176 B/op	       9 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/32        	   29236	      4050 ns/op	   20728 B/op	      44 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/32        	   22066	      5412 ns/op	    7256 B/op	      73 allocs/op
+BenchmarkMA64NodeWire/options-encode/32          	   42686	      2855 ns/op	    5528 B/op	      12 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/128       	    7054	     54163 ns/op	   99832 B/op	     145 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/128       	    4854	     33341 ns/op	   29272 B/op	     267 allocs/op
+BenchmarkMA64NodeWire/options-encode/128         	    8896	     13746 ns/op	   24984 B/op	      16 allocs/op
+PASS
+
+--- raw/bench-wire-stock-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64Layout/8 	  109911	       934.7 ns/op	        96.00 wire_B	    1128 B/op	      13 allocs/op
+BenchmarkMA64Layout/64         	   10000	     12138 ns/op	       720.0 wire_B	    6808 B/op	      27 allocs/op
+BenchmarkMA64Layout/512        	    3446	     47360 ns/op	      5778 wire_B	   51608 B/op	      39 allocs/op
+BenchmarkMA64Layout/2048       	     781	    180031 ns/op	     23120 wire_B	  269336 B/op	      49 allocs/op
+BenchmarkMA64Layout/8192       	     181	    660385 ns/op	     92453 wire_B	 1460504 B/op	      62 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/4         	  199404	       564.4 ns/op	    2040 B/op	      11 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/4         	  145906	       893.4 ns/op	     952 B/op	      14 allocs/op
+BenchmarkMA64NodeWire/options-encode/4           	  203664	       620.1 ns/op	    1176 B/op	       9 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/32        	   28468	      4130 ns/op	   20728 B/op	      44 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/32        	   20576	      5724 ns/op	    7256 B/op	      73 allocs/op
+BenchmarkMA64NodeWire/options-encode/32          	   32641	      3404 ns/op	    5528 B/op	      12 allocs/op
+BenchmarkMA64NodeWire/shortlist-encode/128       	    7028	     16836 ns/op	   99832 B/op	     145 allocs/op
+BenchmarkMA64NodeWire/shortlist-decode/128       	    6424	     21584 ns/op	   29272 B/op	     267 allocs/op
+BenchmarkMA64NodeWire/options-encode/128         	   10000	     11729 ns/op	   24984 B/op	      16 allocs/op
+PASS
+
+--- raw/bench-feature-feature-exact-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64Features/8         	  283830	       388.5 ns/op	       211.0 wire_B	     504 B/op	       6 allocs/op
+BenchmarkMA64Features/64        	   65316	      1745 ns/op	      1480 wire_B	    1536 B/op	       1 allocs/op
+BenchmarkMA64Features/256       	   25226	      4876 ns/op	      4040 wire_B	    4096 B/op	       1 allocs/op
+BenchmarkMA64Features/2048      	    3338	     44779 ns/op	     27823 wire_B	   28672 B/op	       1 allocs/op
+BenchmarkMA64Features/8192      	     500	    222120 ns/op	    110349 wire_B	  114688 B/op	       1 allocs/op
+PASS
+
+--- raw/bench-feature-feature-exact-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64Features/8         	  285265	       460.0 ns/op	       211.0 wire_B	     504 B/op	       6 allocs/op
+BenchmarkMA64Features/64        	   55923	      2128 ns/op	      1480 wire_B	    1536 B/op	       1 allocs/op
+BenchmarkMA64Features/256       	   17914	      6415 ns/op	      4040 wire_B	    4096 B/op	       1 allocs/op
+BenchmarkMA64Features/2048      	    4026	     35344 ns/op	     27823 wire_B	   28672 B/op	       1 allocs/op
+BenchmarkMA64Features/8192      	     732	    190978 ns/op	    110349 wire_B	  114688 B/op	       1 allocs/op
+PASS
+
+--- raw/bench-feature-feature-exact-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64Features/8         	  345559	       350.9 ns/op	       211.0 wire_B	     504 B/op	       6 allocs/op
+BenchmarkMA64Features/64        	   75574	      1629 ns/op	      1480 wire_B	    1536 B/op	       1 allocs/op
+BenchmarkMA64Features/256       	   17919	      7003 ns/op	      4040 wire_B	    4096 B/op	       1 allocs/op
+BenchmarkMA64Features/2048      	    2932	     39091 ns/op	     27823 wire_B	   28672 B/op	       1 allocs/op
+BenchmarkMA64Features/8192      	     850	    142287 ns/op	    110349 wire_B	  114688 B/op	       1 allocs/op
+PASS
+
+--- raw/bench-feature-feature-exact-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64Features/8         	  321998	       368.8 ns/op	       211.0 wire_B	     504 B/op	       6 allocs/op
+BenchmarkMA64Features/64        	   54895	      2334 ns/op	      1480 wire_B	    1536 B/op	       1 allocs/op
+BenchmarkMA64Features/256       	   23287	      5363 ns/op	      4040 wire_B	    4096 B/op	       1 allocs/op
+BenchmarkMA64Features/2048      	    4035	     54009 ns/op	     27823 wire_B	   28672 B/op	       1 allocs/op
+BenchmarkMA64Features/8192      	     594	    213529 ns/op	    110349 wire_B	  114688 B/op	       1 allocs/op
+PASS
+
+--- raw/bench-feature-feature-hint-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64Features/8         	  335130	       346.7 ns/op	       211.0 wire_B	     504 B/op	       6 allocs/op
+BenchmarkMA64Features/64        	   77349	      1580 ns/op	      1480 wire_B	    3584 B/op	       2 allocs/op
+BenchmarkMA64Features/256       	   27434	      4730 ns/op	      4040 wire_B	    9472 B/op	       2 allocs/op
+BenchmarkMA64Features/2048      	    4239	     36787 ns/op	     27823 wire_B	   68224 B/op	       2 allocs/op
+BenchmarkMA64Features/8192      	     892	    132364 ns/op	    110349 wire_B	  237568 B/op	       2 allocs/op
+PASS
+
+--- raw/bench-feature-feature-hint-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64Features/8         	  241375	       437.4 ns/op	       211.0 wire_B	     504 B/op	       6 allocs/op
+BenchmarkMA64Features/64        	   65466	      1674 ns/op	      1480 wire_B	    3584 B/op	       2 allocs/op
+BenchmarkMA64Features/256       	   21514	      5487 ns/op	      4040 wire_B	    9472 B/op	       2 allocs/op
+BenchmarkMA64Features/2048      	    3528	     32869 ns/op	     27823 wire_B	   68224 B/op	       2 allocs/op
+BenchmarkMA64Features/8192      	     934	    129717 ns/op	    110349 wire_B	  237568 B/op	       2 allocs/op
+PASS
+
+--- raw/bench-feature-feature-hint-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64Features/8         	  359594	       333.7 ns/op	       211.0 wire_B	     504 B/op	       6 allocs/op
+BenchmarkMA64Features/64        	   22250	      5024 ns/op	      1480 wire_B	    3584 B/op	       2 allocs/op
+BenchmarkMA64Features/256       	   19591	      5314 ns/op	      4040 wire_B	    9472 B/op	       2 allocs/op
+BenchmarkMA64Features/2048      	    3458	     34065 ns/op	     27823 wire_B	   68224 B/op	       2 allocs/op
+BenchmarkMA64Features/8192      	     910	    133431 ns/op	    110349 wire_B	  237568 B/op	       2 allocs/op
+PASS
+
+--- raw/bench-feature-feature-hint-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64Features/8         	  262046	       432.4 ns/op	       211.0 wire_B	     504 B/op	       6 allocs/op
+BenchmarkMA64Features/64        	   42314	      2689 ns/op	      1480 wire_B	    3584 B/op	       2 allocs/op
+BenchmarkMA64Features/256       	   25569	      4665 ns/op	      4040 wire_B	    9472 B/op	       2 allocs/op
+BenchmarkMA64Features/2048      	    4100	     31155 ns/op	     27823 wire_B	   68224 B/op	       2 allocs/op
+BenchmarkMA64Features/8192      	     890	    141565 ns/op	    110349 wire_B	  237568 B/op	       2 allocs/op
+PASS
+
+--- raw/bench-feature-stock-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64Features/8         	  365050	       326.6 ns/op	       211.0 wire_B	     504 B/op	       6 allocs/op
+BenchmarkMA64Features/64        	   63982	      2216 ns/op	      1480 wire_B	    5368 B/op	      10 allocs/op
+BenchmarkMA64Features/256       	   13243	      9066 ns/op	      4040 wire_B	   12536 B/op	      12 allocs/op
+BenchmarkMA64Features/2048      	    3252	     35692 ns/op	     27823 wire_B	  113400 B/op	      19 allocs/op
+BenchmarkMA64Features/8192      	     770	    158545 ns/op	    110349 wire_B	  514809 B/op	      24 allocs/op
+PASS
+
+--- raw/bench-feature-stock-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64Features/8         	  118731	      1609 ns/op	       211.0 wire_B	     504 B/op	       6 allocs/op
+BenchmarkMA64Features/64        	   37857	      2897 ns/op	      1480 wire_B	    5368 B/op	      10 allocs/op
+BenchmarkMA64Features/256       	   23382	      6292 ns/op	      4040 wire_B	   12536 B/op	      12 allocs/op
+BenchmarkMA64Features/2048      	    3354	     48212 ns/op	     27823 wire_B	  113400 B/op	      19 allocs/op
+BenchmarkMA64Features/8192      	     680	    181093 ns/op	    110349 wire_B	  514809 B/op	      24 allocs/op
+PASS
+
+--- raw/bench-feature-stock-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64Features/8         	  346998	       343.3 ns/op	       211.0 wire_B	     504 B/op	       6 allocs/op
+BenchmarkMA64Features/64        	   58101	      2010 ns/op	      1480 wire_B	    5368 B/op	      10 allocs/op
+BenchmarkMA64Features/256       	   23140	      5129 ns/op	      4040 wire_B	   12536 B/op	      12 allocs/op
+BenchmarkMA64Features/2048      	    2925	     40086 ns/op	     27823 wire_B	  113400 B/op	      19 allocs/op
+BenchmarkMA64Features/8192      	     746	    161545 ns/op	    110349 wire_B	  514809 B/op	      24 allocs/op
+PASS
+
+--- raw/bench-feature-stock-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64Features/8         	  254878	       400.1 ns/op	       211.0 wire_B	     504 B/op	       6 allocs/op
+BenchmarkMA64Features/64        	   50042	      2330 ns/op	      1480 wire_B	    5368 B/op	      10 allocs/op
+BenchmarkMA64Features/256       	   18550	      5870 ns/op	      4040 wire_B	   12536 B/op	      12 allocs/op
+BenchmarkMA64Features/2048      	    2551	     47726 ns/op	     27823 wire_B	  113400 B/op	      19 allocs/op
+BenchmarkMA64Features/8192      	     722	    179539 ns/op	    110349 wire_B	  514809 B/op	      24 allocs/op
+PASS
+
+--- raw/proof-stock.txt ---
+=== RUN   TestMA64Features
+    codec_test.go:100: MA64FEAT exact=1ead966e30bbcf9f618939570103c819cf7a59e51561be2b879764086e994380
+--- PASS: TestMA64Features (0.00s)
+=== RUN   TestMA64Nodes
+    codec_test.go:132: MA64NODES exact=23a3f484f89d2ced887153aec61ad0cec23cda84bf0eef22154b25a378eff1fc
+--- PASS: TestMA64Nodes (0.00s)
+=== RUN   TestMA64Layouts
+    codec_test.go:157: MA64LAYOUT exact=0a025a94ff8608d92edc66d1d3fed9f76a9acb1cf19fe78f3e3b1737ea292acd
+--- PASS: TestMA64Layouts (0.00s)
+=== RUN   TestMA64OptionWire
+    codec_test.go:180: MA64OPT exact=3ec136ebb95e7808bdd0cef897529b90ca20c00ab24cf1b7c0a93577d30d747b
+--- PASS: TestMA64OptionWire (0.00s)
+PASS
+
+--- raw/proof-selected.txt ---
+=== RUN   TestMA64Features
+    codec_test.go:100: MA64FEAT exact=1ead966e30bbcf9f618939570103c819cf7a59e51561be2b879764086e994380
+--- PASS: TestMA64Features (0.00s)
+=== RUN   TestMA64Nodes
+    codec_test.go:132: MA64NODES exact=23a3f484f89d2ced887153aec61ad0cec23cda84bf0eef22154b25a378eff1fc
+--- PASS: TestMA64Nodes (0.00s)
+=== RUN   TestMA64Layouts
+    codec_test.go:157: MA64LAYOUT exact=0a025a94ff8608d92edc66d1d3fed9f76a9acb1cf19fe78f3e3b1737ea292acd
+--- PASS: TestMA64Layouts (0.01s)
+=== RUN   TestMA64OptionWire
+    codec_test.go:180: MA64OPT exact=3ec136ebb95e7808bdd0cef897529b90ca20c00ab24cf1b7c0a93577d30d747b
+--- PASS: TestMA64OptionWire (0.00s)
+PASS
+
+--- raw/proof-layout.txt ---
+=== RUN   TestMA64Features
+    codec_test.go:100: MA64FEAT exact=1ead966e30bbcf9f618939570103c819cf7a59e51561be2b879764086e994380
+--- PASS: TestMA64Features (0.00s)
+=== RUN   TestMA64Nodes
+    codec_test.go:132: MA64NODES exact=23a3f484f89d2ced887153aec61ad0cec23cda84bf0eef22154b25a378eff1fc
+--- PASS: TestMA64Nodes (0.00s)
+=== RUN   TestMA64Layouts
+    codec_test.go:157: MA64LAYOUT exact=0a025a94ff8608d92edc66d1d3fed9f76a9acb1cf19fe78f3e3b1737ea292acd
+--- PASS: TestMA64Layouts (0.00s)
+=== RUN   TestMA64OptionWire
+    codec_test.go:180: MA64OPT exact=3ec136ebb95e7808bdd0cef897529b90ca20c00ab24cf1b7c0a93577d30d747b
+--- PASS: TestMA64OptionWire (0.00s)
+PASS
+
+--- raw/proof-ids-decode.txt ---
+=== RUN   TestMA64Features
+    codec_test.go:100: MA64FEAT exact=1ead966e30bbcf9f618939570103c819cf7a59e51561be2b879764086e994380
+--- PASS: TestMA64Features (0.00s)
+=== RUN   TestMA64Nodes
+    codec_test.go:132: MA64NODES exact=23a3f484f89d2ced887153aec61ad0cec23cda84bf0eef22154b25a378eff1fc
+--- PASS: TestMA64Nodes (0.00s)
+=== RUN   TestMA64Layouts
+    codec_test.go:157: MA64LAYOUT exact=0a025a94ff8608d92edc66d1d3fed9f76a9acb1cf19fe78f3e3b1737ea292acd
+--- PASS: TestMA64Layouts (0.01s)
+=== RUN   TestMA64OptionWire
+    codec_test.go:180: MA64OPT exact=3ec136ebb95e7808bdd0cef897529b90ca20c00ab24cf1b7c0a93577d30d747b
+--- PASS: TestMA64OptionWire (0.00s)
+PASS
+
+--- raw/proof-ids-encode.txt ---
+=== RUN   TestMA64Features
+    codec_test.go:100: MA64FEAT exact=1ead966e30bbcf9f618939570103c819cf7a59e51561be2b879764086e994380
+--- PASS: TestMA64Features (0.00s)
+=== RUN   TestMA64Nodes
+    codec_test.go:132: MA64NODES exact=23a3f484f89d2ced887153aec61ad0cec23cda84bf0eef22154b25a378eff1fc
+--- PASS: TestMA64Nodes (0.00s)
+=== RUN   TestMA64Layouts
+    codec_test.go:157: MA64LAYOUT exact=0a025a94ff8608d92edc66d1d3fed9f76a9acb1cf19fe78f3e3b1737ea292acd
+--- PASS: TestMA64Layouts (0.01s)
+=== RUN   TestMA64OptionWire
+    codec_test.go:180: MA64OPT exact=3ec136ebb95e7808bdd0cef897529b90ca20c00ab24cf1b7c0a93577d30d747b
+--- PASS: TestMA64OptionWire (0.00s)
+PASS
+
+--- raw/proof-feature-exact.txt ---
+=== RUN   TestMA64Features
+    codec_test.go:100: MA64FEAT exact=1ead966e30bbcf9f618939570103c819cf7a59e51561be2b879764086e994380
+--- PASS: TestMA64Features (0.00s)
+=== RUN   TestMA64Nodes
+    codec_test.go:132: MA64NODES exact=23a3f484f89d2ced887153aec61ad0cec23cda84bf0eef22154b25a378eff1fc
+--- PASS: TestMA64Nodes (0.00s)
+=== RUN   TestMA64Layouts
+    codec_test.go:157: MA64LAYOUT exact=0a025a94ff8608d92edc66d1d3fed9f76a9acb1cf19fe78f3e3b1737ea292acd
+--- PASS: TestMA64Layouts (0.01s)
+=== RUN   TestMA64OptionWire
+    codec_test.go:180: MA64OPT exact=3ec136ebb95e7808bdd0cef897529b90ca20c00ab24cf1b7c0a93577d30d747b
+--- PASS: TestMA64OptionWire (0.00s)
+PASS
+
+--- raw/proof-feature-hint.txt ---
+=== RUN   TestMA64Features
+    codec_test.go:100: MA64FEAT exact=1ead966e30bbcf9f618939570103c819cf7a59e51561be2b879764086e994380
+--- PASS: TestMA64Features (0.00s)
+=== RUN   TestMA64Nodes
+    codec_test.go:132: MA64NODES exact=23a3f484f89d2ced887153aec61ad0cec23cda84bf0eef22154b25a378eff1fc
+--- PASS: TestMA64Nodes (0.00s)
+=== RUN   TestMA64Layouts
+    codec_test.go:157: MA64LAYOUT exact=0a025a94ff8608d92edc66d1d3fed9f76a9acb1cf19fe78f3e3b1737ea292acd
+--- PASS: TestMA64Layouts (0.01s)
+=== RUN   TestMA64OptionWire
+    codec_test.go:180: MA64OPT exact=3ec136ebb95e7808bdd0cef897529b90ca20c00ab24cf1b7c0a93577d30d747b
+--- PASS: TestMA64OptionWire (0.00s)
+PASS

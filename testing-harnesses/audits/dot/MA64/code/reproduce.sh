@@ -20,6 +20,7 @@ native_build() {
  src "$v" "$dir"
  git -C "$repo" archive "$pin" go.mod $(git -C "$repo" ls-tree --name-only "$pin" | grep '^zeros3.*_test.go$') | tar -xf - -C "$dir"
  cp code/native_test.go "$dir/ma64_native_test.go"
+ if [[ $name == isolated-* ]]; then cp code/warm_isolation_test.go "$dir/ma64_warm_isolation_test.go"; fi
  if [[ $name == fixed-* ]]; then cp code/cache_fixed_test.go "$dir/ma64_cache_fixed_test.go"; fi
  ( cd "$dir"; go test -p=2 -c -o "../$name.test" )
 }
@@ -34,6 +35,9 @@ codec)
  for v in stock ids-encode ids-decode layout selected feature-hint feature-exact; do
   unit_build "$v" "$v" ""
   "tmp/$v.test" -test.v -test.run '^TestMA64' >"raw/proof-$v.txt"
+ done
+ for v in ids-encode ids-decode layout selected feature-hint feature-exact; do
+  cmp <(grep -oE 'MA64[A-Z]+ exact=[a-f0-9]+' raw/proof-stock.txt) <(grep -oE 'MA64[A-Z]+ exact=[a-f0-9]+' "raw/proof-$v.txt")
  done
  bash code/bench.sh
  for x in wire feature; do python3 code/summarize.py "$x" >"raw/$x-pairs.tsv"; done
@@ -71,6 +75,20 @@ native)
   done
  done
  for x in cache fixed; do python3 code/native_summary.py "$x" >"raw/$x-pairs.tsv"; done
+ ;;
+warm)
+ : "${MA64_FIXTURES:?fresh LR37 fixture parent required}"
+ for v in stock selected; do native_build "$v" "isolated-$v"; done
+ for f in text-wide ladder-wide; do for v in stock selected; do
+  MA64_FAMILY=$f MA64_WARM_PHASE=seed MA64_WARM_STORE="$PWD/tmp/isolated-$f-$v" GOMAXPROCS=1 taskset -c "${CPU_1:-0}" "tmp/isolated-$v.test" -test.run '^TestMA64IsolatedWarm$' -test.v >"raw/isolated-seed-$f-$v.txt"
+ done; done
+ for i in 1 2 3 4; do
+  if ((i%2)); then runs='stock selected'; cpu=${CPU_1:-0}; else runs='selected stock'; cpu=${CPU_2:-1}; fi
+  for f in text-wide ladder-wide; do for v in $runs; do
+   MA64_FAMILY=$f MA64_WARM_PHASE=warm MA64_WARM_STORE="$PWD/tmp/isolated-$f-$v" GOMAXPROCS=1 taskset -c "$cpu" "tmp/isolated-$v.test" -test.run '^TestMA64IsolatedWarm$' -test.v >"raw/isolated-$f-$v-$i.txt"
+  done; done
+ done
+ python3 code/warm_summary.py >raw/isolated-pairs.tsv
  ;;
 qualify)
  for v in selected fixed-native; do

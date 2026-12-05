@@ -1,0 +1,39 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -94384,8 +94384,36 @@
+ 	prices []int64 // per chunk: packPriceLen + record framing, -1 when not computed
+ }
+ 
++func rgFeatUBytes(x uint64) int { return max(1, (bits.Len64(x)+6)/7) }
++func rgFeatIBytes(x int64) int  { return rgFeatUBytes(uint64(x)<<1 ^ uint64(x>>63)) }
++
++func (e *rgFeatEntry) wireBytes() int {
++	n := rgFeatUBytes(uint64(len(e.sk))) + rgFeatUBytes(uint64(len(e.feats))) +
++		rgFeatUBytes(uint64(len(e.sparse))) + rgFeatUBytes(uint64(len(e.prices))) +
++		rgFeatUBytes(uint64(e.lvl)) + 2
++	for _, k := range e.sk {
++		n += rgFeatUBytes(k)
++	}
++	var prev uint32
++	for _, f := range e.feats {
++		n += rgFeatUBytes(f.h) + rgFeatIBytes(int64(f.pos)-int64(prev)) + rgFeatUBytes(uint64(f.lvl))
++		prev = f.pos
++	}
++	for _, k := range e.sparse {
++		n += rgFeatUBytes(k)
++	}
++	for _, p := range e.prices {
++		n += rgFeatIBytes(p)
++	}
++	return n
++}
++
+ func (e *rgFeatEntry) encode() []byte {
+ 	var w rgPW
++	n := len(e.sk) + len(e.feats) + len(e.sparse) + len(e.prices)
++	if n >= 32 && n <= 1<<20 {
++		w.b = make([]byte, 0, e.wireBytes())
++	}
+ 	w.u(uint64(len(e.sk)))
+ 	for _, x := range e.sk {
+ 		w.u(x)

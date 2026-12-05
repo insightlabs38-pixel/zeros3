@@ -376,3 +376,12 @@ Native-order masked holes saved 5.39 MB in one ladder shadow lane; isolated smal
 
 ### LR40-IDEA-03: Measure miss cost before choosing a segment eviction rule
 Recent-member LRU can preserve a very large sparse group's phase-specific members and give up many smaller keys. Whole-segment FIFO and per-key rewrite trade hit counts, payload worth, cleaning allocation and write work rather than determining one universal answer.
+
+### MA64-IDEA-01: Combine feature framing and immutable cache groups only after independent accounting
+Fixed-width identities save 10 to 12 percent encoded but about 3 percent whole loose-cache blocks. LR40's packed blocks attack a different layer, with framing and alignment interactions. Compare whole allocated bytes against both changes alone, including cleaner bookkeeping and warm hits. Do not add effect sizes.
+
+### MA64-IDEA-02: Measure disposable cache transition
+Q intentionally does not interpret F payloads. A patch deploy changes executable fingerprint anyway, but the old entries can temporarily occupy the quota. Warm only from the same binary, and test near-cap steady state and repeated-version transition separately.
+
+### MA64-IDEA-03: Size-only delta-shell marshaling
+Option estimator may allocate a complete placeholder authority record to price metadata. Inspect actual record piece counts and exact encoded length gates in later publication audit. This is a lead, not a tested patch.
