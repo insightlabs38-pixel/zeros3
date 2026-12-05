@@ -1,0 +1,21 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -79183,8 +79183,16 @@
+ 		for _, s := range segs {
+ 			dict = append(dict, srcs[s.base][s.off:s.off+s.n]...)
+ 		}
+-		for _, k := range try {
+-			z := xdDeflateDict(progs[k].prog, dict)
++		var out bytes.Buffer
++		w, _ := flate.NewWriterDict(&out, 6, dict)
++		for j, k := range try {
++			if j != 0 {
++				out.Reset()
++				w.Reset(&out) // same immutable dictionary for this candidate
++			}
++			_, _ = w.Write(progs[k].prog)
++			_ = w.Close()
++			z := out.Bytes()
+ 			if len(desc)+len(z) < len(best) {
+ 				mode, best = progs[k].flags|xdModeDeflate|xdModeDict, append(slices.Clone(desc), z...)
+ 			}

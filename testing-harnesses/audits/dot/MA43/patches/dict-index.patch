@@ -1,0 +1,42 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -79322,7 +79322,6 @@
+ 	windowOnly bool
+ 	srcs       [][]byte
+ 	pos        map[uint64][]uint32 // base<<28 | offset; nil when common
+-	common     map[uint64]bool
+ }
+ 
+ func xdGram(b []byte) uint64 {
+@@ -79332,7 +79331,7 @@
+ // xdBuildDictIndex records, for every gram of some frame's literals, where it occurs in the sources.
+ // A 2 MiB bit filter keeps the base scan to one probe per position for absent grams.
+ func xdBuildDictIndex(frames []xdEncFrame, srcs [][]byte) *xdDictIndex {
+-	x := &xdDictIndex{srcs: srcs, pos: map[uint64][]uint32{}, common: map[uint64]bool{}}
++	x := &xdDictIndex{srcs: srcs, pos: map[uint64][]uint32{}}
+ 	filter := make([]uint64, 1<<18)
+ 	slot := func(g uint64) uint64 { return (g * 0x9e3779b97f4a7c15) >> 40 }
+ 	for _, f := range frames {
+@@ -79355,11 +79354,11 @@
+ 				continue
+ 			}
+ 			l, ok := x.pos[g]
+-			if !ok || x.common[g] {
++			if !ok {
+ 				continue
+ 			}
+ 			if len(l) >= xdDictGramCap {
+-				x.common[g], x.pos[g] = true, nil
++				delete(x.pos, g)
+ 				continue
+ 			}
+ 			x.pos[g] = append(l, uint32(bi)<<28|uint32(p))
+@@ -79412,7 +79411,7 @@
+ 			g := xdGram(f.prog[p:])
+ 			q, ok := seen[g]
+ 			seen[g] = p
+-			if ok && p-q <= xdDictMax || x.common[g] || len(x.pos[g]) == 0 {
++			if ok && p-q <= xdDictMax || len(x.pos[g]) == 0 {
+ 				continue
+ 			}
+ 			if !ok {

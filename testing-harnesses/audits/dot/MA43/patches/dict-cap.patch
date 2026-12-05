@@ -1,0 +1,15 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -79179,7 +79179,11 @@
+ 	}
+ 	for _, segs := range idx.candidates(f) {
+ 		desc := xdDictDesc(segs)
+-		var dict []byte
++		nDict := int64(0)
++		for _, s := range segs {
++			nDict += s.n
++		}
++		dict := make([]byte, 0, nDict)
+ 		for _, s := range segs {
+ 			dict = append(dict, srcs[s.base][s.off:s.off+s.n]...)
+ 		}
