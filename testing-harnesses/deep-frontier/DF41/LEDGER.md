@@ -33,3 +33,9 @@
 - Cold economics (`raw/phaseC/`): cold/hot delta saving 0.78-0.80; 3 of 52 decisions flip, 8.6 KB total (D41-I3).
 - Work map: holdout 37.6% of plan CPU on zero-saving families; a sketch gate on DF34 root candidates saves 4.9-7.8%
   on random controls only, not adopted (D41-I5, I6).
+
+## Freeze and confirmation
+- FROZEN pushed in `1f8fe6bb` (candidate engine `324cd17f...`) before the h41 fetch. h41 fetched after that push:
+  1655 objects, 367 MB, no version skipped; trace 1686 ops (20 prunes). `scripts/validate.sh fast` then failed on
+  the source map (43 line numbers shifted by the insertions) and gofmt of two research copies. The fix touches
+  comments only: candidate engine `7b75af0f...`, identical code. The A/B runs this final identity; no rule changed.

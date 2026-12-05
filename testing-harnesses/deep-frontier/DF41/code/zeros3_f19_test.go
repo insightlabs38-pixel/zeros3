@@ -37,10 +37,10 @@ import (
 )
 
 type f19Op struct {
-	seq, epoch             int
-	op, key, fam, name     string
-	size                   int64
-	sha, arg               string
+	seq, epoch         int
+	op, key, fam, name string
+	size               int64
+	sha, arg           string
 }
 
 func f19Trace(t testing.TB) []f19Op {

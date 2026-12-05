@@ -25,7 +25,10 @@ func TestDF41Lane(t *testing.T) {
 	os.RemoveAll(root)
 	f, err := os.Open(os.Getenv("DF41_TRACE"))
 	mustOK(t, err)
-	type op struct{ epoch int; op, key, fam, name string }
+	type op struct {
+		epoch              int
+		op, key, fam, name string
+	}
 	var ops []op
 	sc := bufio.NewScanner(f)
 	for sc.Scan() {
