@@ -1,0 +1,8 @@
+2026/12/05 01:33:49 zeros3: authoritative body of manifest 01a243d6-0816-7a8a-b1bf-499c1c43d84e unreadable, trying its CDC chunk list: open /tmp/TestDF39OrphanBodyReusedDuringPassmaint-swapped759684998/001/chunks/dc/59/dc596532427865be9f49f28686e15fef9a00689037999cc360ef411ac23e48bb: no such file or directory
+--- FAIL: TestDF39OrphanBodyReusedDuringPass (0.21s)
+    --- FAIL: TestDF39OrphanBodyReusedDuringPass/maint-swapped (0.21s)
+        zeros3_df39_test.go:466: record present=true, want false
+FAIL
+FAIL	zeros3	0.215s
+FAIL
+rc=1

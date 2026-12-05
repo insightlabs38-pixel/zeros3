@@ -1,0 +1,124 @@
+TestAuthGroupEconomicsAreReported | zeros3_b3_test.go:1111: admitted: 0 plans
+TestAuthPriceIsThePackWritersChoice | zeros3_b3_test.go:2219: open PATH file does not exist
+TestAuthPriceMatchesPackedBytes | zeros3_b3_test.go:1057: open PATH file does not exist
+TestB10GroupStaleViews | zeros3_b10_test.go:303: revert helper at #0 failed unexpectedly: exit status 1
+TestB4AuthorityClosuresSurvivePasses | zeros3_b4_test.go:1015: admitted 0
+TestB4DeadDigestReusedDuringPass | zeros3_b4_test.go:311: reborn: chunk read failed: open PATH file does not exist (len 0 want 92160)
+TestB4OnlineReclaimsDeadData | zeros3_b4_test.go:214: pass: {tg:<nil> ExpiredUploads:0 RecordGroups:0x6513c192000 Pass:0 Started:2026-12-05 01:21:52.106105436 +0000 UTC Finished:202
+TestB5BlockedCorruption | zeros3_b5_test.go:254: writeat PATH negative offset
+TestB5BlockedRoundTrip | zeros3_b5_test.go:142: no blocked records: {RawCarryWriterSHABytes:0 RawCarrySealSHABytes:0 RawCarryFallback:false BenefitSkipped:0 BenefitSkippedByte
+TestB5CrashCutsRecover | zeros3_b5_test.go:422: admitted 0
+TestB5DictionaryCopy | zeros3_b5_test.go:299: dictionary records missing: {sha:[185 9 173 31 24 78 18 216 167 187 109 131 189 216 110 87 142 78 205 85 102 87 250 90 33 241 1
+TestB5FeatureGate | zeros3_b5_test.go:336: FORMAT.json: {
+TestB5OnlineRelayoutUnderLoad | zeros3_b5_test.go:422: admitted 0
+TestB5ReconRelayout | zeros3_b5_test.go:422: admitted 0
+TestB5RepeatedSpanAdmits | zeros3_b5_test.go:759: first read: 1 records, 0 partial
+TestB5RepeatedSpanAdmitsAuthority | zeros3_b5_test.go:422: admitted 0
+TestB5RevertAllKeepsPackFeature | zeros3_b5_test.go:422: admitted 0
+TestB6BridgedTransition | zeros3_b6_test.go:396: bridges 0 failed 0: [{SHA:H Key:x From:keep-delta To:cdc Bases:[] Depth:0 Status:done} {SHA:H Key:x From:keep-delta To:delta-lo
+TestB6HistoryApplyConverges | zeros3_b6_test.go:357: random control changed: {SHA:H Key:rand0 From:keep-delta To:cdc Bases:[] Depth:0 Status:done}
+TestB6JointMoveOnly | NOOUT
+TestB6NoBenefitKeepsCDC | zeros3_b6_test.go:506: changes on unrelated data: [{SHA:H Key:doc From:keep-delta To:cdc Bases:[] Depth:0 Status:done}]
+TestB6OracleGap | zeros3_b6_test.go:548: w=200: global 2.H+06 oracle 2.H+06 (gap 0.007)
+TestB6RebaseRaisesBase | zeros3_b6_test.go:442: no former base was raised: [{SHA:H Key:x From:keep-delta To:cdc Bases:[] Depth:0 Status:done} {SHA:H Key:x From:keep-delta To:d
+TestB6ScopedRun | zeros3_b6_test.go:744: out-of-scope record H rewritten
+TestB7LazyRepCandidates | zeros3_b7_test.go:326: 0 representation candidates
+TestB8IncumbentAndProfiles | zeros3_b8_test.go:509: noise.bin: &{SHA:[74 15 205 221 65 242 199 163 3 11 191 88 175 38 54 171 19 117 178 13 239 157 94 45 74 168 150 228 226 175 27 
+TestB9ActiveGroupReclaimed | zeros3_b9_test.go:1065: authority: body record missing: component H is not durable
+TestB9CrashMatrix | zeros3_b9_test.go:650: only 0 cuts reached
+TestB9CrossProcess | zeros3_b9_test.go:561: records before migration
+TestB9GroupFaults | zeros3_b9_test.go:320: fault not reached (0 group writes)
+TestB9GroupedLifecycle | zeros3_b9_test.go:171: only 0 deltas admitted
+TestB9MixedLegacyAndGrouped | zeros3_b9_test.go:266: want a mixed store before repack
+TestC13PresetPackPublication | zeros3_c13_test.go:148: preset publication left an invalid store: <nil> []
+TestC16DerivedBaseImportCuts | zeros3_c16_test.go:210: the exact base is absent from the fixture
+TestC16NamedBaseChecksScopeAndFrame | zeros3_c16_test.go:126: the exact base is absent from the fixture
+TestC16NamedBaseDecodedBudget | zeros3_c16_test.go:205: oversized base published a record: [[40 240 167 99 10 162 171 76 100 230 104 104 110 135 61 44 203 237 112 236 150 250 8 19 66
+TestC16NamedBaseReplication | zeros3_c16_test.go:62: the exact base is absent from the fixture
+TestC18PackDictionaryRepair | zeros3_c18_test.go:44: fixture did not publish a pack with redundant preset copies
+TestC18PackDictionaryRepairCuts | zeros3_c18_test.go:116: fixture did not publish a pack with redundant preset copies
+TestDF0Diagnostics | zeros3_df0_profile_linux_test.go:394: representation: object not in source: H: stat PATH file does not exist
+TestDF0GenericRepairDiscovery | zeros3_df0_repair_linux_test.go:18: representation: object not in source: H: stat PATH file does not exist
+TestDF0LiveReadCostProbe | zeros3_df0_profile_linux_test.go:406: representation: object not in source: H: stat PATH file does not exist
+TestDF12NativeTreeClosure | zeros3_df12_linux_test.go:961: authority: stale generation
+TestDF20RepackMinBenefit | zeros3_df20_test.go:117: first recompression should leave compressed and raw records: {RawCarryWriterSHABytes:0 RawCarrySealSHABytes:0 RawCarryFallbac
+TestDF22RemoteMultipartAndCredentials | zeros3_df22_remote_test.go:547: read without credentials: chunk read failed: open PATH file does not exist
+TestDF23ColdManifestsSeparate | zeros3_df23_test.go:418: repack wrote 1 packs
+TestDF23DiskCacheCorruption | zeros3_df23_test.go:542: damaged cache pages were not detected and refetched: {Gets:13 GetBytes:212992 Puts:0 PutBytes:0 Heads:0 Deletes:0 Lists:0 Pos
+TestDF23DiskCacheEviction | zeros3_df23_test.go:557: eviction: {Gets:75 GetBytes:2408448 Puts:0 PutBytes:0 Heads:0 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:301 Pag
+TestDF23NativeColdRoundTrip | zeros3_df23_codec_test.go:182: cold packs hold codecs map[1:4], want LZRC records and both dictionary copies
+TestDF23NativeDamage | zeros3_df23_codec_test.go:250: no cold pack with LZRC records in [PATH
+TestDF23NativeFeatureGate | zeros3_df23_codec_test.go:320: FORMAT.json: {
+TestDF23NativeRemoteSpans | zeros3_df23_codec_test.go:366: no LZRC pack was offloaded with a read index
+TestDF23RebalanceRecodeOffload | zeros3_df23_test.go:326: dry run: <nil> {DryRun:true Estimated:true LiveSetOK:true Issues:[] PolicyRules:0 RootCounts:map[current:3 history:3 multipar
+TestDF23RecodeCrashCuts | zeros3_df23_test.go:590: cut not reached: <nil>
+TestDF23RemoteSpanBlocked | zeros3_df23_test.go:205: no blocked records
+TestDF23RemoteSpanFaults | zeros3_df23_test.go:152: obj-a-0s: read of corrupt remote bytes succeeded
+TestDF23RemoteSpanRaw | zeros3_df23_test.go:96: 4 KiB ranges fetched 301056 bytes each, want at most two pages
+TestDF24PlanCacheCannotHideRot | zeros3_df24_test.go:341: chunk H is stored nowhere
+TestDF2CompactAuthorityEdges | zeros3_df2_basis_linux_test.go:296: authority: stale generation
+TestDF2LargeLegalFrame | zeros3_df2_large_linux_test.go:104: authority: stale generation
+TestDF30WindowedLifecycle | zeros3_df30_test.go:266: v1: delta body is not ZW3 (*main.authDeltaBody)
+TestDF31OffloadCuts | zeros3_df31_linux_test.go:409: remote-after-upload never reached
+TestDF31OnlinePlacementLifecycle | zeros3_df31_linux_test.go:226: fixture: 3 hot packs
+TestDF31RemoteCompaction | zeros3_df31_linux_test.go:479: bundles 4; compacted 0 member packs; 5 -> 5 remote objects (0 deleted); referenced 5
+TestDF31SharedOpenerDefersStubs | zeros3_df31_linux_test.go:327: pass without credentials: &{PolicyError: Skipped: MisplacedPacks:0 MisplacedLogicalBytes:0 CompactPacks:0 Packs:0 Sourc
+TestDF33BigDictDamage | zeros3_df33_test.go:321: no pack with a large dictionary
+TestDF33BigDictLifecycle | zeros3_df33_test.go:238: no cold dictionary above 32 KiB: [32768 32772]
+TestDF33BigDictPublicationKill | zeros3_df33_test.go:546: features [packlzrc]: the fence did not precede the pack
+TestDF33RemoteIndexCitedDict | zeros3_df33_test.go:491: nothing offloaded
+TestDF35SmallContextStoreLifecycle | zeros3_df35_test.go:323: open PATH file does not exist
+TestDF36PrefetchChargesResidentBytes | zeros3_df36_test.go:117: chunk of k0 is not packed
+TestDF37RotateActiveSegmentPlacesHistory | zeros3_df37_linux_test.go:115: 5 passes, rotated 0 B, placed 0 packs, cold 0; first pass eligible 0 B; 704 reads 4 writes
+TestDF37RotateQuarterRule | zeros3_df37_linux_test.go:702: pass 0: &{PolicyError: Skipped: MisplacedPacks:0 MisplacedLogicalBytes:0 CompactPacks:0 Packs:0 SourceBytes:0 PendingPa
+TestDF37RotateThreshold | zeros3_df37_linux_test.go:172: above-threshold rotation or no measurement: &{PolicyError: Skipped: MisplacedPacks:0 MisplacedLogicalBytes:0 CompactPac
+TestDF37RotateWaitsForQuiet | zeros3_df37_linux_test.go:607: first sight: &{PolicyError: Skipped: MisplacedPacks:0 MisplacedLogicalBytes:0 CompactPacks:0 Packs:0 SourceBytes:0 Pend
+TestDF37RunnerContinuesBacklog | NOOUT
+TestDF38CollectFailsClosed | zeros3_df38_test.go:482: refused: remote collect: remote registry is missing: the repository's protection state is unknown (it is never recreated impl
+TestDF38CollectRemoteFaults | zeros3_df38_test.go:541: collect after the fault: {DryRun:false LiveObjects:1 Deleted:[] Kept:0 PendingCleared:0 AbortedUploads:0 RetiredSidecars:6 St
+TestDF38CreateCrashTable | zeros3_df38_test.go:867: collect: {DryRun:false LiveObjects:1 Deleted:[] Kept:0 PendingCleared:0 AbortedUploads:0 RetiredSidecars:6 StubLessSidecars:0
+TestDF38LegacyAdoption | zeros3_df38_test.go:804: collect after adoption: {DryRun:false LiveObjects:1 Deleted:[] Kept:0 PendingCleared:0 AbortedUploads:0 RetiredSidecars:6 Stu
+TestDF38OnlineMaintenanceCollect | zeros3_df38_test.go:1073: online maintenance deleted protected objects: 7 -> 8
+TestDF38OverlappingRootsRelease | zeros3_df38_test.go:333: collect after releasing b1: {DryRun:false LiveObjects:1 Deleted:[packs/H.pack packs/H.pack packs/H.pack packs/H.pack packs/H.
+TestDF38ReleaseAndInitCrashes | zeros3_df38_test.go:894: collect after crash at managed-intent: {DryRun:false LiveObjects:1 Deleted:[] Kept:0 PendingCleared:0 AbortedUploads:0 Retire
+TestDF38TakeoverCrashes | zeros3_df38_test.go:1210: old owner before the takeover's write: {DryRun:false LiveObjects:1 Deleted:[] Kept:0 PendingCleared:0 AbortedUploads:0 Retir
+TestDF4RangeReuseTracksSignedRevision | zeros3_df4_overlay_linux_test.go:202: representation: object not in source: H: stat PATH file does not exist
+TestDF5DiscoveryMatchesBruteClosure | zeros3_df5_linux_test.go:140: memoized discovery disagrees with independent closure enumeration: got map[[207 99 207 81 122 122 60 53 248 6 222 166 42
+TestDF5IncumbentCompiledRepair | zeros3_df5_linux_test.go:51: representation: object not in source: H: stat PATH file does not exist
+TestDF5MetadataLastControl | zeros3_df5_linux_test.go:51: representation: object not in source: H: stat PATH file does not exist
+TestDF5ScopedCompiledRepair | zeros3_df5_linux_test.go:51: representation: object not in source: H: stat PATH file does not exist
+TestDF5ScopedMultiBaseSnapshot | zeros3_df5_linux_test.go:357: expected two bases, got &{SHA:[178 198 187 235 188 132 188 217 49 212 211 9 225 143 89 182 9 2 25 233 125 67 49 166 45 9
+TestDF5ScopedRepairProcessCuts | zeros3_df5_crash_linux_test.go:38: representation: object not in source: H: stat PATH file does not exist
+TestDF5ScopedStreamRefusesInvalidBody | zeros3_df5_linux_test.go:171: representation: object not in source: H: stat PATH file does not exist
+TestDF7CompactedNumericRetainsImportanceMatrix | zeros3_df7_linux_test.go:358: missing required source or importance matrix: [{SHA:[209 78 151 30 183 203 253 93 79 73 112 154 248 186 11 15 42 147 18 
+TestDFSatSignedScopeAndCorruption | zeros3_dfsat_safety_linux_test.go:101: representation: object not in source: H: stat PATH file does not exist
+TestFB03_CasStatCost | zeros3_fb03_cas_test.go:183: FB03_CASSTAT chunks=747 loose=1554 casStat_present_packed_ns=827 casStat_absent_ns=2088 packLookup_present_ns=42 os_stat_
+TestFB03_MaintCrashDuringIsolatedPass | zeros3_fb03_maint_test.go:326: the victim is referenced by no current object
+TestFB03_MaintIsolatesCorruptRecord | zeros3_fb03_maint_test.go:178: the victim is referenced by no current object
+TestFB03_MaintModel | zeros3_fb03_maint_test.go:512: round 0: 11 objects, damage none; {Damage: Reclaimed:729299 Retired:0 Held:0 Quar:0}
+TestFB03_MaintProceedsAroundMissingLeaf | zeros3_fb03_maint_test.go:257: pass over a missing loose leaf: <nil> {tg:<nil> ExpiredUploads:0 RecordGroups:0xH Pass:0 Started:2026-12-05 01:21:28.99
+TestFB03_PackFDCacheRetirement | zeros3_fb03_fd_test.go:224: serving GETs cached no pack descriptor
+TestFB03_PackFDCacheSealAndMove | zeros3_fb03_fd_test.go:281: open segments: serving cached no descriptor
+TestFB03_PresenceWaitsForPublication | zeros3_fb03_cas_test.go:235: after publication: stat PATH file does not exist
+TestFB03_SegmentDedupAgainstLooseChunks | zeros3_fb03_cas_test.go:122: small-200KB-segment-sink/first-copy-loose: growth 8038626 B (1.00483x logical), loose files 459 -> 459
+TestFB05RawCompressionAdmission | zeros3_fb05_test.go:229: stage_limit=900 deferred="replacement packs exceed the online staging byte budget" published=0 retired=0
+TestFB05RewriteBudgetRetiresDeadSeparately | zeros3_fb05_test.go:62: budget fixture "k000" is loose
+TestFB06GenerationRoundTripAndFallback | zeros3_fb06_test.go:153: locator generation hit=false, want true
+TestFB07SealedRawCarry | zeros3_fb07_test.go:299: raw carry hash accounting: {RawCarryWriterSHABytes:0 RawCarrySealSHABytes:0 RawCarryFallback:false BenefitSkipped:0 BenefitSk
+TestFB09LegacyCopy | zeros3_fb09_test.go:42: legacy copy requires a store without adopted body authority
+TestFB10MultipartCopyProvenance | zeros3_fb10_publication_test.go:163: read 20 source chunks, want reader=false
+TestFB13LocalizedRebaseRecovery | zeros3_fb13_rebase_test.go:81: seed_migration admitted=0 added=0
+TestFB15CheckedJournalSuffix | zeros3_fb15_model_test.go:353: reopened canonical roots differ from rebuilt hints
+TestGF2NativeAuthority | zeros3_gf2_authority_test.go:117: representation: object not in source: H: stat PATH file does not exist
+TestGF2NativeCrashBoundaries | zeros3_gf2_authority_test.go:334: unexpected commit boundary at cas-after-flush
+TestGF3NativePhrasePanel | zeros3_gf3_phrase_test.go:341: authority: stale generation
+TestGF6ShapedSignedNegotiation | zeros3_gf6_test.go:335: authority: corrupt body record: recorded depth 1 below the bases' 2
+TestGF6SignedNegotiation | zeros3_gf6_test.go:327: authority: corrupt body record: recorded depth 1 below the bases' 2
+TestGF7PublicationCuts | zeros3_gf7_test.go:350: unexpected translated publication boundary
+TestGF7TranslatedAuthority | zeros3_gf7_test.go:174: representation: object not in source: H: stat PATH file does not exist
+TestGF8CompiledSnapshotRepair | zeros3_gf8_test.go:29: representation: object not in source: H: stat PATH file does not exist
+TestRepELFSectionsPreserveGapsAndOverlaps | zeros3_rep_test.go:1323: ELF including unclaimed bytes: elf CDC: chunk read failed: open PATH file does not exist
+TestRepack_ConflictingPackedCopiesBlockDestructiveWork | zeros3_test.go:32543: apply err = authoritative live root set is corrupt or incomplete; refusing to delete anything
+TestRepack_IsolatesCorruptLiveSource | zeros3_test.go:32458: deep verify must report exactly the corrupt live chunk: [{Kind:corrupt Subject:chunk H Detail:content hash does not match its co
+TestRepack_KeepUnchangedChecksReplacement | zeros3_test.go:44374: chunk not packed
+TestTierRebalance_WholePackMoveKeepsBytes | zeros3_test.go:37778: dry-run: {DryRun:true Estimated:true LiveSetOK:true Issues:[] PolicyRules:0 RootCounts:map[current:1 history:1 multipart:0 snaps
