@@ -1,0 +1,36 @@
+variant=stock run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA74ColdIQ3-2   	       1	 145268088 ns/op	15121440 B/op	   10774 allocs/op
+PASS
+variant=table run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA74ColdIQ3-2   	      12	   9467691 ns/op	  240608 B/op	      18 allocs/op
+PASS
+variant=stock run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA74ColdIQ3-2   	       1	 276741500 ns/op	15121424 B/op	   10773 allocs/op
+PASS
+variant=table run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA74ColdIQ3-2   	      12	  10626792 ns/op	  240608 B/op	      18 allocs/op
+PASS
+variant=stock run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA74ColdIQ3-2   	       1	 167806661 ns/op	15121552 B/op	   10775 allocs/op
+PASS
+variant=table run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA74ColdIQ3-2   	      13	   9700748 ns/op	  240609 B/op	      18 allocs/op
+PASS
