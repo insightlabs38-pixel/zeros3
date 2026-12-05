@@ -31,3 +31,8 @@ standalone build/vet passed. Expanded process-kill matrix is an additional run
 still in progress at this checkpoint; it is not counted as a pass. The
 superseded pre-selection duplicate matrix was stopped after the ordinary
 tests so it would not contend with the selected run.
+
+**Supplemental qualification now complete.** The selected composition passed
+all 35 native process-kill cuts across legacy and grouped splice builds.
+The suite verified exact acknowledged objects, reclaim/reopen, deep proof
+and convergence after recovery. See [complete selected receipt](raw/root-selected-complete.txt).
