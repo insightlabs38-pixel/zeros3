@@ -1,0 +1,31 @@
+lane	arm	cur_modeled	collected_plan	hot	cold	cpu_s	maxrss_mb	verify	read(obj,mis,err,state)
+fam-esw-wasm:trace:r1	base	6015283	6015283	6328320	5115904	47.2	686	True	[3, 0, 0, 0]
+fam-esw-wasm:trace:r1	cand	6104920	6104920	6402048	5197824	55.3	643	True	[3, 0, 0, 0]
+fam-esw-wasm:trace:r2	base	6015283	6015283	6328320	5115904	44.0	706	True	[3, 0, 0, 0]
+fam-esw-wasm:trace:r2	cand	6104920	6104920	6402048	5197824	49.4	641	True	[3, 0, 0, 0]
+fam-mdi-json:trace:r1	base	788246	788246	835584	720896	0.7	78	True	[9, 0, 0, 0]
+fam-mdi-json:trace:r1	cand	788246	788246	835584	720896	0.6	73	True	[9, 0, 0, 0]
+fam-mdi-json:trace:r2	base	788246	788246	835584	716800	0.7	77	True	[9, 0, 0, 0]
+fam-mdi-json:trace:r2	cand	788246	788246	835584	720896	0.7	77	True	[9, 0, 0, 0]
+fam-rsp-node:trace:r1	base	32889104	32889104	32989184	28151808	209.4	1151	True	[3, 0, 0, 0]
+fam-rsp-node:trace:r1	cand	32889104	32889104	32989184	28151808	216.3	1148	True	[3, 0, 0, 0]
+fam-rsp-node:trace:r2	base	32889104	32889104	32989184	28217344	208.7	1144	True	[3, 0, 0, 0]
+fam-rsp-node:trace:r2	cand	32889104	32889104	32989184	28151808	205.9	1146	True	[3, 0, 0, 0]
+fam-sass-js:trace:r1	base	1082483	1018853	1122304	921600	3.5	167	True	[3, 0, 0, 0]
+fam-sass-js:trace:r1	cand	1018019	1018019	1060864	880640	4.0	165	True	[3, 0, 0, 0]
+fam-sass-js:trace:r2	base	1082483	1018853	1122304	921600	3.3	164	True	[3, 0, 0, 0]
+fam-sass-js:trace:r2	cand	1018019	1018019	1060864	880640	3.7	164	True	[3, 0, 0, 0]
+whole:native:r1	base	59893536	59893536	60653568	55074816	360.7	1264	True	[1651, 0, 0, 0]
+whole:native:r1	cand	59765424	59765424	60534784	54157312	359.7	1285	True	[1651, 0, 0, 0]
+whole:native:r2	base	59893536	59893536	60674048	55074816	347.0	1267	True	[1651, 0, 0, 0]
+whole:native:r2	cand	59765424	59765424	60538880	54468608	332.2	1284	True	[1651, 0, 0, 0]
+whole:trace:r1	base	59765424	59765424	60530688	54140928	374.8	1158	True	[1651, 0, 0, 0]
+whole:trace:r1	cand	59765424	59765424	60538880	54468608	342.5	1213	True	[1651, 0, 0, 0]
+whole:trace:r2	base	59765424	59765424	60547072	54476800	353.7	1160	True	[1651, 0, 0, 0]
+whole:trace:r2	cand	59765424	59765424	60534784	54472704	349.5	1215	True	[1651, 0, 0, 0]
+
+R1 exactness: PASS
+R2 escape: FAIL locked ['fam-sass-js:trace:r1', 'fam-sass-js:trace:r2'] escaped ['fam-sass-js:trace:r1', 'fam-sass-js:trace:r2'] regressed ['fam-esw-wasm:trace:r1', 'fam-esw-wasm:trace:r2']
+R3 whole hot alloc cand/base: {'whole:native': 0.9979, 'whole:trace': 1.0} PASS
+R4 cpu whole: {'whole:native': 0.978, 'whole:trace': 0.95} fam: {'fam-esw-wasm:trace': 1.148, 'fam-mdi-json:trace': 0.938, 'fam-rsp-node:trace': 1.01, 'fam-sass-js:trace': 1.123} PASS
+R5 rss geomean 0.991 worst 1.047 PASS
