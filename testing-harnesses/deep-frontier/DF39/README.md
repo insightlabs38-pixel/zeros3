@@ -1,12 +1,13 @@
 # DF39 · Native engine convergence, authority qualification and integrated efficiency
 
-**Verdict: VERDICT_PENDING.** The authority (retire-everything) qualification now measures the engine rather than
+**Verdict: DF39_PARTIAL.** The authority (retire-everything) qualification now measures the engine rather than
 its harness, and it found two real engine defects, both fixed:
 - Online maintenance could leave a body record that can never be served. Deep verify then reported permanent damage.
 - A failed body read lost its cause behind a missing-chunk error.
 
 DF38's P1B claim leak is fixed. The optimizer runs 0.83x faster on a frozen holdout with byte-identical output.
-Peak memory rose up to 1.15x, which fails one of six frozen rules.
+Peak memory rose up to 1.15x, which fails one of six frozen rules. That failure, and the optional DF38 cuts not
+done, make this PARTIAL. No known authority correctness defect remains.
 Engine `zeros3.go` sha256 `4c796ba7…`.
 [Method](METHOD.md) · [Frozen rules](FROZEN.md) · [Ledger](LEDGER.md) · [Ideas](IDEAS.md) · [Reproduce](REPRODUCE.md) ·
 [Audit dispositions](AUDIT_DISPOSITIONS.tsv)
@@ -33,7 +34,7 @@ Engine `zeros3.go` sha256 `4c796ba7…`.
 ## Results
 | check | DF38 | DF39 |
 |---|---|---|
-| authority lane (retire-everything) | 178 fail of 2089 | AUTH_PENDING |
+| authority lane (retire-everything), strict | 178 fail of 2089 | PASS 2096: 1860 pass, 236 policy skip; native 120 PASS |
 | root-qualify (strict, normal) | PASS | PASS 2216: 1969 pass, 247 policy skip (twice) |
 | optimize phase, holdout geomean | 1.00 | 0.832x (worst 0.855x), outcome identical |
 | integrated wall, holdout geomean | 1.00 | 0.866x |
@@ -44,8 +45,5 @@ Dot is still active (MA40); its 302 findings include no CRITICAL. All of them ar
 ([pointer](../DOT_BACKLOG.md)). The Duet F8-001 and F14-001 gates hold.
 
 ## Not done
-- the optional DF38 subprocess/ENOSPC lanes;
-- a `storeRepSource` virtual fallback;
-- a memory-neutral index cache.
-
-These are in [IDEAS](IDEAS.md), as handoffs DF40–DF44 may take. None is authorized here.
+The optional DF38 subprocess/ENOSPC lanes, a `storeRepSource` virtual fallback and a memory-neutral index cache are
+in [IDEAS](IDEAS.md) as handoffs DF40–DF44 may take. None is authorized here.

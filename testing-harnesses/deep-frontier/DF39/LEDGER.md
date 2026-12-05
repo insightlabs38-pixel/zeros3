@@ -72,7 +72,10 @@
     restart. Production has no commit-time publisher.
   - Classified `hook` (now 18 tests) with a ledger rule. The test binary changed, so root-qualify and the
     authority stage were both rerun. Run-1 receipts are kept, not overwritten.
-- **Authority run 2 (both lanes).** PENDING.
+- **Authority run 2 (02:51–03:09Z, `raw/authority/`).** PASS.
+  - Lane 1: 2096 selected, 1860 pass, 236 policy skip, 0 failing. Native lane: 120 selected, 109 pass, 11 skip.
+  - `g1_ledger.py --evidence` on both files: PASS. 290 exempt tests, 36 invariants, each declared by a passing
+    test (`raw/authority/g1_ledger.txt`).
 
 ## B. Defect cuts
 - **P1B claim leak (DF38 IDEAS).** Confirmed: an early failure or idempotent hit in `publish()` could unwind while the
@@ -110,9 +113,24 @@
 
 ## E. Qualification
 - **fast:** PASS, 110 s (`raw/fast/`).
-- **root-qualify:** PASS: 2216 selected, 1969 pass, 247 policy skip, 0 failing, 582 s wall
-  (`raw/qual/`; `t1-normal.json` stored gzip-compressed). `costs-normal.json`, `costs-normal.meta.json` and
-  `baseline-normal.tsv` refreshed from this run.
+- **root-qualify:** PASS twice with the same numbers: 2216 selected, 1969 pass, 247 policy skip, 0 failing.
+  - Run 1 (`raw/qual-run1/`) was on the binary before the DF27 classification; run 2 (`raw/qual/`) was on the final
+    test binary.
+  - Evidence JSON is stored gzip-compressed.
+  - `costs-normal.json`, `costs-normal.meta.json` and `baseline-normal.tsv` were refreshed from run 2.
 - **Static checks** (`raw/static.txt`): gofmt clean, vet OK, both source maps PASS, no non-stdlib import and no
   `require`, CGO_ENABLED=0 -trimpath builds reproducible (`5ebc6c26…`), static g1 ledger PASS.
-- **authority, race, fuzz, mutants:** PENDING.
+- **Race (t1run race mode, changed paths):** 126 selected, 112 pass, 14 policy skip, 0 failing (`raw/race/`). Ambient
+  credentials were withheld from the tests by the runner.
+- **Fuzz** (decoders unchanged; hygiene): FuzzXDeltaEnvelope and FuzzAuthRecord, 45 s each, PASS (`raw/fuzz/`).
+- **Mutants:** all killed (`raw/mutants/`):
+  - M-B4 (two forms)
+  - M-IDX
+  - G1 `g1NoReach`
+  - FB08 M2
+  - t1run parser
+- **Close:** DF39_PARTIAL.
+  - Authority qualification green; no known authority correctness defect.
+  - Phase C frozen rule R5 (memory) failed on the holdout, and the evaluated candidate is kept as measured.
+  - Optional DF38 cuts not done.
+  - No successor launched.
