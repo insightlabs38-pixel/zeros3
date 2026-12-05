@@ -1,0 +1,37 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -87431,6 +87431,26 @@
+ 	})
+ }
+ 
++// compactAdjacent removes only repeated expected bytes for the same UUID in
++// sorted complete roots. Under the stage's exclusive lock, one verification
++// of that immutable manifest suffices. Different expected hashes stay in order.
++func (r *authRoots) compactAdjacent() {
++	if len(r.refs) < 2 {
++		return
++	}
++	write := 1
++	for _, cur := range r.refs[1:] {
++		prev := r.refs[write-1]
++		if prev.sha == cur.sha && prev.n == cur.n &&
++			bytes.Equal(r.arena[prev.off:prev.off+uint32(prev.n)], r.arena[cur.off:cur.off+uint32(cur.n)]) {
++			continue
++		}
++		r.refs[write] = cur
++		write++
++	}
++	r.refs = r.refs[:write]
++}
++
+ // authDigestTable maps 32-byte content digests to a length without a Go map's
+ // per-slot overhead: dense key and value arrays indexed by an open-addressing
+ // table of half-full uint32 slots. Digests are uniform, so their first bytes hash.
+@@ -87670,6 +87690,7 @@
+ 		}
+ 	}
+ 	roots.sort()
++	roots.compactAdjacent()
+ 	return roots, nil
+ }
+ 

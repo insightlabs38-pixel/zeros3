@@ -1,0 +1,12 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -88012,7 +88012,8 @@
+ 				if err != nil {
+ 					return err
+ 				}
+-				p.ManifestSHA256 = hex.EncodeToString(sum[:])
++				roots.add(p.ManifestUUID, sum)
++				return nil
+ 			} else if err := json.Unmarshal(r.payload, &p); err != nil {
+ 				return err
+ 			}

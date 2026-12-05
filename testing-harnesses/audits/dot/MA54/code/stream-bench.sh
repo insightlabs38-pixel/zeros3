@@ -7,3 +7,4 @@ for i in 1 2 3;do
  done
 done
 python3 code/summarize.py stream >raw/stream-summary.tsv
+python3 code/pairs.py stream >raw/stream-pairs.tsv

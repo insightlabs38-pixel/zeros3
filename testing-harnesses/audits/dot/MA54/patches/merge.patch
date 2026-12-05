@@ -1,0 +1,117 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -87319,12 +87319,18 @@
+ }
+ 
+ func writeAuthSimilarityRun(w io.Writer, generation uint64, entries []authSimilarityEntry) error {
+-	slices.SortFunc(entries, func(a, b authSimilarityEntry) int {
+-		if n := cmp.Compare(a.feature, b.feature); n != 0 {
+-			return n
+-		}
+-		return cmp.Compare(a.id, b.id)
+-	})
++	return writeAuthSimilarityRunOrder(w, generation, entries, false)
++}
++
++func writeAuthSimilarityRunOrder(w io.Writer, generation uint64, entries []authSimilarityEntry, ordered bool) error {
++	if !ordered {
++		slices.SortFunc(entries, func(a, b authSimilarityEntry) int {
++			if n := cmp.Compare(a.feature, b.feature); n != 0 {
++				return n
++			}
++			return cmp.Compare(a.id, b.id)
++		})
++	}
+ 	crc := crc32.New(castagnoliTable)
+ 	out := bufio.NewWriterSize(w, 64<<10)
+ 	body := io.MultiWriter(out, crc)
+@@ -87836,12 +87842,15 @@
+ }
+ 
+ func writeAuthSimilarityStageRun(stage string, generation uint64, entries []authSimilarityEntry) (authSimilarityStageRun, error) {
++	return writeAuthSimilarityStageRunOrder(stage, generation, entries, false)
++}
++func writeAuthSimilarityStageRunOrder(stage string, generation uint64, entries []authSimilarityEntry, ordered bool) (authSimilarityStageRun, error) {
+ 	f, err := os.CreateTemp(stage, "run-*.zsr")
+ 	if err != nil {
+ 		return authSimilarityStageRun{}, err
+ 	}
+ 	defer f.Close()
+-	if err := writeAuthSimilarityRun(f, generation, entries); err != nil {
++	if err := writeAuthSimilarityRunOrder(f, generation, entries, ordered); err != nil {
+ 		return authSimilarityStageRun{}, err
+ 	}
+ 	if err := f.Sync(); err != nil {
+@@ -87884,15 +87893,18 @@
+ 	}
+ 	tail := report.Runs[start:]
+ 	entries := make([]authSimilarityEntry, 0, count)
+-	for _, desc := range tail {
++	var ends [minimumRuns]int
++	for i, desc := range tail {
+ 		path := filepath.Join(stage, desc.Name)
+ 		var err error
+ 		entries, err = appendAuthSimilarityRunEntries(path, report.Generation, desc, entries)
+ 		if err != nil {
+ 			return err
+ 		}
++		ends[i] = len(entries)
+ 	}
+-	merged, err := writeAuthSimilarityStageRun(stage, report.Generation, entries)
++	ordered := authSimilarityMergeRuns(entries, ends[:])
++	merged, err := writeAuthSimilarityStageRunOrder(stage, report.Generation, ordered, true)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -87905,6 +87917,51 @@
+ 	return nil
+ }
+ 
++// authSimilarityMergeRuns merges immutable sorted runs into a private array.
++func authSimilarityMergeRuns(entries []authSimilarityEntry, ends []int) []authSimilarityEntry {
++	type span struct{ at, end int }
++	var h [8]span // compactAuthSimilarityTail admits exactly eight runs
++	n, start := 0, 0
++	for _, end := range ends {
++		if start < end {
++			h[n] = span{start, end}
++			n++
++		}
++		start = end
++	}
++	less := func(a, b int) bool {
++		x, y := entries[h[a].at], entries[h[b].at]
++		return x.feature < y.feature || x.feature == y.feature && x.id < y.id
++	}
++	down := func(i int) {
++		for j := 2*i + 1; j < n; j = 2*i + 1 {
++			k := j + 1
++			if k < n && less(k, j) {
++				j = k
++			}
++			if !less(j, i) {
++				return
++			}
++			h[i], h[j] = h[j], h[i]
++			i = j
++		}
++	}
++	for j := n/2 - 1; j >= 0; j-- {
++		down(j)
++	}
++	out := make([]authSimilarityEntry, 0, len(entries))
++	for n > 0 {
++		out = append(out, entries[h[0].at])
++		h[0].at++
++		if h[0].at == h[0].end {
++			n--
++			h[0] = h[n]
++		}
++		down(0)
++	}
++	return out
++}
++
+ func appendAuthSimilarityRunEntries(path string, generation uint64, desc authSimilarityStageRun, dst []authSimilarityEntry) ([]authSimilarityEntry, error) {
+ 	f, err := os.Open(path)
+ 	if err != nil {

@@ -1,9 +1,10 @@
 from pathlib import Path
 from collections import defaultdict
-import re
+import re,sys
 from statistics import median
+axis=sys.argv[1] if len(sys.argv)>1 else 'bench'
 cells=defaultdict(dict)
-for file in sorted(Path("raw").glob("bench-*-*.txt")):
+for file in sorted(Path("raw").glob(axis+"-*-*.txt")):
     _, mode, trial = file.stem.split("-")
     for line in file.read_text().splitlines():
         match=re.match(r"BenchmarkMA54(\S+)\s+\d+\s+([.\d]+) ns/op\s+(\d+) B/op\s+(\d+) allocs/op",line)

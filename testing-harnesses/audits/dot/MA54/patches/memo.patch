@@ -1,0 +1,80 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -87398,8 +87398,13 @@
+ // authRoots is a compact list of manifest roots: the UUIDs share one arena and
+ // each root costs 40 bytes beyond its UUID, with nothing for the GC to scan.
+ type authRoots struct {
+-	arena []byte
+-	refs  []authRootRef
++	arena   []byte
++	refs    []authRootRef
++	checked []authCheckedRoot
++}
++type authCheckedRoot struct {
++	sum  [32]byte
++	size int64
+ }
+ 
+ type authRootRef struct {
+@@ -87737,20 +87742,38 @@
+ 	}
+ 	for i := range roots.len() {
+ 		root, sha := roots.uuid(i), roots.refs[i].sha
+-		man, err := s.readVerifiedManifest(root, sha)
+-		if err != nil {
+-			return report, err
++		var man manifestV1
++		var sum [32]byte
++		var size int64
++		var err error
++		priced := roots.checked != nil
++		if priced {
++			sum, size = roots.checked[i].sum, roots.checked[i].size
++		} else {
++			man, err = s.readVerifiedManifest(root, sha)
++			if err != nil {
++				return report, err
++			}
++			sum, err = decodeHexSHA256(man.ObjectSHA256)
++			size = man.TotalLength
+ 		}
+-		sum, err := decodeHexSHA256(man.ObjectSHA256)
+-		if err != nil || man.TotalLength < 0 {
++		if err != nil || size < 0 {
+ 			return report, fmt.Errorf("invalid similarity object identity for manifest %s", root)
+ 		}
+-		if size, ok := contents.get(sum); ok {
+-			if size != man.TotalLength {
++		if old, ok := contents.get(sum); ok {
++			if old != size {
+ 				return report, fmt.Errorf("inconsistent similarity object length for %x", sum)
+ 			}
+ 			continue
+ 		}
++		if priced {
++			// Existing catalog members needed no body or full manifest a
++			// second time. New objects still resolve from verified manifests.
++			man, err = s.readVerifiedManifest(root, sha)
++			if err != nil {
++				return report, err
++			}
++		}
+ 		raw := s.newAuthObjAt(man)
+ 		reader := &authSimilaritySketchReader{src: raw, hash: sha256.New()}
+ 		features, err := authSketchAt(reader, man.TotalLength, 16)
+@@ -87979,6 +88002,7 @@
+ 	// Large catch-ups can bulk-load the old catalog and read each new manifest once.
+ 	if pruned || len(prior.retired) > 0 || uint64(roots.len()) <= uint64(prior.Objects)/2 {
+ 		live = newAuthDigestTable(roots.len())
++		roots.checked = make([]authCheckedRoot, roots.len())
+ 		for i := range roots.len() {
+ 			man, err := s.readVerifiedManifest(roots.uuid(i), roots.refs[i].sha)
+ 			if err != nil {
+@@ -87989,6 +88013,7 @@
+ 				return report, err
+ 			}
+ 			live.put(sum, 0)
++			roots.checked[i] = authCheckedRoot{sum, man.TotalLength}
+ 		}
+ 	}
+ 	result, err := s.writeAuthSimilarityStage(report, roots, &prior, live, pruned)

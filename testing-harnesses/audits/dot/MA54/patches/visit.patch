@@ -1,0 +1,62 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -87105,6 +87105,12 @@
+ }
+ 
+ func openAuthSimilarityRun(src io.ReaderAt, size int64) (*authSimilarityRun, error) {
++	return openAuthSimilarityRunVisit(src, size, nil)
++}
++
++// visit consumes private staging rows only. An error (including a bad final
++// digest) means callers must discard them without publishing anything.
++func openAuthSimilarityRunVisit(src io.ReaderAt, size int64, visit func(uint64, uint32)) (*authSimilarityRun, error) {
+ 	var header [authSimilarityRunHeader + 4]byte
+ 	if size < int64(len(header)) {
+ 		return nil, fmt.Errorf("%w: truncated header", errAuthSimilarityRun)
+@@ -87167,6 +87173,9 @@
+ 			}
+ 			lastFeature, lastID = feature, id
+ 			r.highestID = max(r.highestID, id)
++			if visit != nil {
++				visit(feature|uint64(bucket)<<(64-r.prefix), id)
++			}
+ 		}
+ 	}
+ 	var trailer [4]byte
+@@ -87915,27 +87924,21 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	run, err := openAuthSimilarityRun(f, st.Size())
++	// Reuse the verified parser's ordered rows instead of opening a
++	// second section over the same bytes. Never expand beyond the already
++	// budgeted descriptor; publication still requires the full validation.
++	first := len(dst)
++	run, err := openAuthSimilarityRunVisit(f, st.Size(), func(feature uint64, id uint32) {
++		if uint64(len(dst)-first) < uint64(desc.Postings) {
++			dst = append(dst, authSimilarityEntry{feature, id})
++		}
++	})
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	if run.generation != generation || run.count != desc.Postings || hex.EncodeToString(run.digest[:]) != desc.SHA256 {
+ 		return nil, errors.New("similarity compaction input differs from its descriptor")
+ 	}
+-	reader := bufio.NewReaderSize(io.NewSectionReader(f, run.base, int64(run.count)*int64(run.entry)), 64<<10)
+-	var raw [authSimilarityMaxEntry]byte
+-	for bucket := 0; bucket+1 < len(run.directory); bucket++ {
+-		for i := run.directory[bucket]; i < run.directory[bucket+1]; i++ {
+-			if _, err := io.ReadFull(reader, raw[:run.entry]); err != nil {
+-				return nil, err
+-			}
+-			feature, id, ok := run.posting(raw[:run.entry])
+-			if !ok {
+-				return nil, errAuthSimilarityRun
+-			}
+-			dst = append(dst, authSimilarityEntry{feature | uint64(bucket)<<(64-run.prefix), id})
+-		}
+-	}
+ 	return dst, nil
+ }
+ 
