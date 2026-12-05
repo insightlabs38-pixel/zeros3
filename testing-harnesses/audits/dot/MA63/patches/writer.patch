@@ -1,0 +1,40 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -94125,15 +94125,34 @@
+ 	return b[hdr : len(b)-4], true
+ }
+ 
++// Keep at most two idle encoders. Each writer is checked out exclusively
++// and detached from the per-entry buffer before returning to the cache.
++var rgPlanCacheWriters = make(chan *flate.Writer, 2)
++
++func rgPlanCacheDeflate(dst io.Writer, raw []byte) {
++	var zw *flate.Writer
++	select {
++	case zw = <-rgPlanCacheWriters:
++		zw.Reset(dst)
++	default:
++		zw, _ = flate.NewWriter(dst, flate.BestSpeed)
++	}
++	zw.Write(raw)
++	zw.Close()
++	zw.Reset(io.Discard)
++	select {
++	case rgPlanCacheWriters <- zw:
++	default:
++	}
++}
++
+ // put writes an entry without fsync: a lost or torn entry is a miss.
+ func (c *rgPlanCache) put(kind byte, k [32]byte, raw []byte) {
+ 	if len(raw) > rgPlanCacheEntry {
+ 		return
+ 	}
+ 	var z bytes.Buffer
+-	zw, _ := flate.NewWriter(&z, flate.BestSpeed)
+-	zw.Write(raw)
+-	zw.Close()
++	rgPlanCacheDeflate(&z, raw)
+ 	payload := z.Bytes()
+ 	if len(payload) > rgPlanCacheEntry-64 || !c.room(int64(len(payload)+45)) {
+ 		return

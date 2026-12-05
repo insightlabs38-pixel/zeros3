@@ -1,0 +1,73 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -93822,6 +93822,7 @@
+ func (s *Store) authorityMemoKey(ctx context.Context, pol OptimizePolicy) ([32]byte, error) {
+ 	var key [32]byte
+ 	h := sha256.New()
++	h.Write([]byte("zeros3 authority analysis memo-both v2\x00"))
+ 	enc := json.NewEncoder(h)
+ 	if err := enc.Encode(pol); err != nil {
+ 		return key, err
+@@ -93829,20 +93830,22 @@
+ 	if err := enc.Encode(agWanted); err != nil {
+ 		return key, err
+ 	}
+-	path, err := os.Executable()
++	exe, err := rgExecSum()
+ 	if err != nil {
+ 		return key, err
+ 	}
+-	f, err := os.Open(path)
+-	if err != nil {
+-		return key, err
++	h.Write(exe[:])
++	var files int
++	var word [8]byte
++	u64 := func(x uint64) {
++		binary.LittleEndian.PutUint64(word[:], x)
++		h.Write(word[:])
+ 	}
+-	_, err = io.Copy(h, f)
+-	f.Close()
+-	if err != nil {
+-		return key, err
++	item := func(kind byte, rel string) {
++		h.Write([]byte{kind})
++		u64(uint64(len(rel)))
++		h.Write([]byte(rel))
+ 	}
+-	var files int
+ 	err = filepath.WalkDir(s.root, func(path string, d fs.DirEntry, err error) error {
+ 		if err != nil {
+ 			return err
+@@ -93889,9 +93892,8 @@
+ 			if st.Size > maxJournal {
+ 				return errors.New("authority memo: journal limit")
+ 			}
+-			if err := enc.Encode([]any{rel, st.Size}); err != nil {
+-				return err
+-			}
++			item('J', rel)
++			u64(uint64(st.Size))
+ 			f, err := os.Open(path)
+ 			if err != nil {
+ 				return err
+@@ -93900,7 +93902,17 @@
+ 			_, err = io.CopyN(h, f, st.Size)
+ 			return err
+ 		}
+-		return enc.Encode([]any{rel, st.Dev, st.Ino, st.Mode, st.Size, st.Blocks, st.Mtim, st.Ctim})
++		item('M', rel)
++		u64(uint64(st.Dev))
++		u64(uint64(st.Ino))
++		u64(uint64(st.Mode))
++		u64(uint64(st.Size))
++		u64(uint64(st.Blocks))
++		u64(uint64(st.Mtim.Sec))
++		u64(uint64(st.Mtim.Nsec))
++		u64(uint64(st.Ctim.Sec))
++		u64(uint64(st.Ctim.Nsec))
++		return nil
+ 	})
+ 	if err != nil {
+ 		return key, err

@@ -1,0 +1,32 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -93822,6 +93822,7 @@
+ func (s *Store) authorityMemoKey(ctx context.Context, pol OptimizePolicy) ([32]byte, error) {
+ 	var key [32]byte
+ 	h := sha256.New()
++	h.Write([]byte("zeros3 authority analysis memo-exe v2\x00"))
+ 	enc := json.NewEncoder(h)
+ 	if err := enc.Encode(pol); err != nil {
+ 		return key, err
+@@ -93829,19 +93830,11 @@
+ 	if err := enc.Encode(agWanted); err != nil {
+ 		return key, err
+ 	}
+-	path, err := os.Executable()
+-	if err != nil {
+-		return key, err
+-	}
+-	f, err := os.Open(path)
+-	if err != nil {
+-		return key, err
+-	}
+-	_, err = io.Copy(h, f)
+-	f.Close()
++	exe, err := rgExecSum()
+ 	if err != nil {
+ 		return key, err
+ 	}
++	h.Write(exe[:])
+ 	var files int
+ 	err = filepath.WalkDir(s.root, func(path string, d fs.DirEntry, err error) error {
+ 		if err != nil {
