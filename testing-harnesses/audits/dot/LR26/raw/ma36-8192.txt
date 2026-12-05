@@ -1,0 +1,19 @@
+LR26INGEST epoch=0 cap=8192 input=4194304 fragments=2048 cpuUS=644355 wallUS=24598314
+LR26META phase=ingest0 cap=8192 levels=4 runs=0 rows=0 resident=4096 diskB=0 diskSynopsisB=0 residentRecordB=212992 residentTableB=4720 builds=0 spills=0 merges=0 purges=0 writeB=0 writtenRows=0 fallbacks=0
+LR26INGEST epoch=1 cap=8192 input=2433024 fragments=1188 cpuUS=373050 wallUS=8517088
+LR26META phase=ingest1 cap=8192 levels=4 runs=0 rows=0 resident=6472 diskB=0 diskSynopsisB=0 residentRecordB=336544 residentTableB=9392 builds=0 spills=0 merges=0 purges=0 writeB=0 writtenRows=0 fallbacks=0
+LR26INGEST epoch=2 cap=8192 input=4194304 fragments=2048 cpuUS=1474538 wallUS=21010374
+LR26META phase=ingest2 cap=8192 levels=5 runs=1 rows=8044 resident=2524 diskB=471864 diskSynopsisB=22588 residentRecordB=131248 residentTableB=4308 builds=0 spills=1 merges=0 purges=0 writeB=471864 writtenRows=8044 fallbacks=0
+LR26META phase=before-prune cap=8192 levels=5 runs=1 rows=8044 resident=2524 diskB=471864 diskSynopsisB=22588 residentRecordB=131248 residentTableB=4308 builds=0 spills=1 merges=0 purges=0 writeB=471864 writtenRows=8044 fallbacks=0
+LR26META phase=after-prune-reopen cap=8192 levels=2 runs=1 rows=8044 resident=2524 diskB=471864 diskSynopsisB=22588 residentRecordB=131248 residentTableB=4100 builds=0 spills=0 merges=0 purges=0 writeB=0 writtenRows=0 fallbacks=0
+LR26SCAN phase=after-prune-reopen cap=8192 rep=0 primary=10568 cpuUS=1409 wallUS=1401 allocatedB=262816 mallocs=9
+LR26SCAN phase=after-prune-reopen cap=8192 rep=1 primary=10568 cpuUS=1122 wallUS=1119 allocatedB=262816 mallocs=9
+LR26SCAN phase=after-prune-reopen cap=8192 rep=2 primary=10568 cpuUS=1232 wallUS=1229 allocatedB=262816 mallocs=9
+LR26SCAN phase=after-prune-reopen cap=8192 rep=3 primary=10568 cpuUS=1228 wallUS=1225 allocatedB=262816 mallocs=9
+LR26MAINT pass=0 cap=8192 sourceB=3502222 outputB=53269 retired=4 deferred=2
+LR26META phase=maint0 cap=8192 levels=3 runs=1 rows=5520 resident=2566 diskB=325088 diskSynopsisB=16740 residentRecordB=133432 residentTableB=4168 builds=0 spills=0 merges=0 purges=1 writeB=325088 writtenRows=5520 fallbacks=0
+LR26MAINT pass=1 cap=8192 sourceB=2181234 outputB=38073 retired=2 deferred=0
+LR26META phase=maint1 cap=8192 levels=3 runs=1 rows=3948 resident=2596 diskB=233720 diskSynopsisB=13196 residentRecordB=134992 residentTableB=4232 builds=0 spills=0 merges=0 purges=2 writeB=558808 writtenRows=9468 fallbacks=0
+LR26SIGNED cap=8192 requests=36
+--- PASS: TestLR26ArchiveChurn (66.89s)
+PASS

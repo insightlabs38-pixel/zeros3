@@ -1,0 +1,21 @@
+LR26OPEN cap=0 cpuUS=79385 wallUS=83152
+LR26META phase=first cap=0 levels=1 runs=0 rows=0 resident=147328 diskB=0 diskSynopsisB=0 residentRecordB=7741396 residentTableB=262148 builds=0 spills=0 merges=0 purges=0 writeB=0 writtenRows=0 fallbacks=0
+LR26HEAP cap=0 phase=first deltaHeapB=7990888
+LR26OPEN cap=0 cpuUS=46283 wallUS=46636
+LR26META phase=reopen cap=0 levels=1 runs=0 rows=0 resident=147328 diskB=0 diskSynopsisB=0 residentRecordB=7741396 residentTableB=262148 builds=0 spills=0 merges=0 purges=0 writeB=0 writtenRows=0 fallbacks=0
+LR26HEAP cap=0 phase=reopen deltaHeapB=8005144
+LR26PROBE phase=uniform cap=0 coldHint=false n=768 hits=576 rep=0 cpuUS=53 wallUS=50 deviceReadB=0 rightRows=0
+LR26PROBE phase=uniform cap=0 coldHint=false n=768 hits=576 rep=1 cpuUS=76 wallUS=74 deviceReadB=0 rightRows=0
+LR26PROBE phase=uniform cap=0 coldHint=false n=768 hits=576 rep=2 cpuUS=28 wallUS=27 deviceReadB=0 rightRows=0
+LR26PROBE phase=uniform cap=0 coldHint=false n=768 hits=576 rep=3 cpuUS=21 wallUS=21 deviceReadB=0 rightRows=0
+LR26PROBE phase=uniform cap=0 coldHint=false n=768 hits=576 rep=4 cpuUS=19 wallUS=18 deviceReadB=0 rightRows=0
+LR26PROBE phase=uniform cap=0 coldHint=false n=768 hits=576 rep=5 cpuUS=29 wallUS=28 deviceReadB=0 rightRows=0
+LR26PROBE phase=uniform cap=0 coldHint=true n=768 hits=576 rep=0 cpuUS=19 wallUS=18 deviceReadB=0 rightRows=0
+LR26PROBE phase=uniform cap=0 coldHint=true n=768 hits=576 rep=1 cpuUS=19 wallUS=18 deviceReadB=0 rightRows=0
+LR26PROBE phase=uniform cap=0 coldHint=true n=768 hits=576 rep=2 cpuUS=34 wallUS=33 deviceReadB=0 rightRows=0
+LR26PROBE phase=uniform cap=0 coldHint=true n=768 hits=576 rep=3 cpuUS=19 wallUS=18 deviceReadB=0 rightRows=0
+LR26PROBE phase=uniform cap=0 coldHint=true n=768 hits=576 rep=4 cpuUS=19 wallUS=17 deviceReadB=0 rightRows=0
+LR26PROBE phase=uniform cap=0 coldHint=true n=768 hits=576 rep=5 cpuUS=18 wallUS=17 deviceReadB=0 rightRows=0
+LR26SIGNED cap=0 requests=32
+--- PASS: TestLR26ResidentReopen (0.56s)
+PASS

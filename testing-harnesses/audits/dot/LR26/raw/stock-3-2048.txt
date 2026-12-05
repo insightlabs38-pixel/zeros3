@@ -1,0 +1,21 @@
+LR26OPEN cap=2048 cpuUS=354477 wallUS=2252995
+LR26META phase=first cap=2048 levels=2 runs=2 rows=147328 resident=0 diskB=8688512 diskSynopsisB=451336 residentRecordB=0 residentTableB=0 builds=128 spills=0 merges=18 purges=0 writeB=26074496 writtenRows=441984 fallbacks=0
+LR26HEAP cap=2048 phase=first deltaHeapB=333408
+LR26OPEN cap=2048 cpuUS=3492 wallUS=5078
+LR26META phase=reopen cap=2048 levels=2 runs=2 rows=147328 resident=0 diskB=8688512 diskSynopsisB=451336 residentRecordB=0 residentTableB=0 builds=0 spills=0 merges=0 purges=0 writeB=0 writtenRows=0 fallbacks=0
+LR26HEAP cap=2048 phase=reopen deltaHeapB=337024
+LR26PROBE phase=uniform cap=2048 coldHint=false n=768 hits=576 rep=0 cpuUS=335 wallUS=332 deviceReadB=0 rightRows=603
+LR26PROBE phase=uniform cap=2048 coldHint=false n=768 hits=576 rep=1 cpuUS=258 wallUS=255 deviceReadB=0 rightRows=603
+LR26PROBE phase=uniform cap=2048 coldHint=false n=768 hits=576 rep=2 cpuUS=290 wallUS=279 deviceReadB=0 rightRows=603
+LR26PROBE phase=uniform cap=2048 coldHint=false n=768 hits=576 rep=3 cpuUS=238 wallUS=236 deviceReadB=0 rightRows=603
+LR26PROBE phase=uniform cap=2048 coldHint=false n=768 hits=576 rep=4 cpuUS=310 wallUS=308 deviceReadB=0 rightRows=603
+LR26PROBE phase=uniform cap=2048 coldHint=false n=768 hits=576 rep=5 cpuUS=337 wallUS=334 deviceReadB=0 rightRows=603
+LR26PROBE phase=uniform cap=2048 coldHint=true n=768 hits=576 rep=0 cpuUS=17196 wallUS=112700 deviceReadB=2150400 rightRows=603
+LR26PROBE phase=uniform cap=2048 coldHint=true n=768 hits=576 rep=1 cpuUS=24000 wallUS=516379 deviceReadB=2162688 rightRows=603
+LR26PROBE phase=uniform cap=2048 coldHint=true n=768 hits=576 rep=2 cpuUS=17442 wallUS=180373 deviceReadB=2158592 rightRows=603
+LR26PROBE phase=uniform cap=2048 coldHint=true n=768 hits=576 rep=3 cpuUS=25282 wallUS=352682 deviceReadB=2146304 rightRows=603
+LR26PROBE phase=uniform cap=2048 coldHint=true n=768 hits=576 rep=4 cpuUS=18263 wallUS=74328 deviceReadB=2146304 rightRows=603
+LR26PROBE phase=uniform cap=2048 coldHint=true n=768 hits=576 rep=5 cpuUS=15370 wallUS=63031 deviceReadB=2134016 rightRows=603
+LR26SIGNED cap=2048 requests=32
+--- PASS: TestLR26ResidentReopen (3.97s)
+PASS

@@ -1,0 +1,33 @@
+LR26META phase=locality-reopen cap=8192 levels=5 runs=5 rows=147328 resident=0 diskB=8633408 diskSynopsisB=396052 residentRecordB=0 residentTableB=0 builds=0 spills=0 merges=0 purges=0 writeB=0 writtenRows=0 fallbacks=0
+LR26PROBE phase=old-cacheoff=false cap=8192 coldHint=false n=768 hits=768 rep=0 cpuUS=226 wallUS=221 deviceReadB=0 rightRows=0
+LR26PROBE phase=old-cacheoff=false cap=8192 coldHint=false n=768 hits=768 rep=1 cpuUS=145 wallUS=142 deviceReadB=0 rightRows=0
+LR26PROBE phase=old-cacheoff=false cap=8192 coldHint=false n=768 hits=768 rep=2 cpuUS=130 wallUS=128 deviceReadB=0 rightRows=0
+LR26PROBE phase=old-cacheoff=false cap=8192 coldHint=false n=768 hits=768 rep=3 cpuUS=170 wallUS=166 deviceReadB=0 rightRows=0
+LR26PROBE phase=old-cacheoff=false cap=8192 coldHint=false n=768 hits=768 rep=4 cpuUS=96 wallUS=94 deviceReadB=0 rightRows=0
+LR26PROBE phase=old-cacheoff=false cap=8192 coldHint=false n=768 hits=768 rep=5 cpuUS=103 wallUS=101 deviceReadB=0 rightRows=0
+LR26PROBE phase=recent-cacheoff=false cap=8192 coldHint=false n=768 hits=768 rep=0 cpuUS=144 wallUS=142 deviceReadB=0 rightRows=0
+LR26PROBE phase=recent-cacheoff=false cap=8192 coldHint=false n=768 hits=768 rep=1 cpuUS=121 wallUS=118 deviceReadB=0 rightRows=0
+LR26PROBE phase=recent-cacheoff=false cap=8192 coldHint=false n=768 hits=768 rep=2 cpuUS=102 wallUS=99 deviceReadB=0 rightRows=0
+LR26PROBE phase=recent-cacheoff=false cap=8192 coldHint=false n=768 hits=768 rep=3 cpuUS=107 wallUS=104 deviceReadB=0 rightRows=0
+LR26PROBE phase=recent-cacheoff=false cap=8192 coldHint=false n=768 hits=768 rep=4 cpuUS=102 wallUS=100 deviceReadB=0 rightRows=0
+LR26PROBE phase=recent-cacheoff=false cap=8192 coldHint=false n=768 hits=768 rep=5 cpuUS=118 wallUS=115 deviceReadB=0 rightRows=0
+LR26PROBE phase=miss-cacheoff=false cap=8192 coldHint=false n=768 hits=0 rep=0 cpuUS=188 wallUS=185 deviceReadB=0 rightRows=0
+LR26PROBE phase=miss-cacheoff=false cap=8192 coldHint=false n=768 hits=0 rep=1 cpuUS=181 wallUS=178 deviceReadB=0 rightRows=0
+LR26PROBE phase=miss-cacheoff=false cap=8192 coldHint=false n=768 hits=0 rep=2 cpuUS=181 wallUS=178 deviceReadB=0 rightRows=0
+LR26PROBE phase=miss-cacheoff=false cap=8192 coldHint=false n=768 hits=0 rep=3 cpuUS=166 wallUS=164 deviceReadB=0 rightRows=0
+LR26PROBE phase=miss-cacheoff=false cap=8192 coldHint=false n=768 hits=0 rep=4 cpuUS=171 wallUS=169 deviceReadB=0 rightRows=0
+LR26PROBE phase=miss-cacheoff=false cap=8192 coldHint=false n=768 hits=0 rep=5 cpuUS=157 wallUS=155 deviceReadB=0 rightRows=0
+LR26PROBE phase=mixed-cacheoff=false cap=8192 coldHint=false n=768 hits=576 rep=0 cpuUS=171 wallUS=169 deviceReadB=0 rightRows=0
+LR26PROBE phase=mixed-cacheoff=false cap=8192 coldHint=false n=768 hits=576 rep=1 cpuUS=134 wallUS=131 deviceReadB=0 rightRows=0
+LR26PROBE phase=mixed-cacheoff=false cap=8192 coldHint=false n=768 hits=576 rep=2 cpuUS=124 wallUS=121 deviceReadB=0 rightRows=0
+LR26PROBE phase=mixed-cacheoff=false cap=8192 coldHint=false n=768 hits=576 rep=3 cpuUS=140 wallUS=138 deviceReadB=0 rightRows=0
+LR26PROBE phase=mixed-cacheoff=false cap=8192 coldHint=false n=768 hits=576 rep=4 cpuUS=84 wallUS=83 deviceReadB=0 rightRows=0
+LR26PROBE phase=mixed-cacheoff=false cap=8192 coldHint=false n=768 hits=576 rep=5 cpuUS=127 wallUS=124 deviceReadB=0 rightRows=0
+LR26PROBE phase=ordered-cacheoff=false cap=8192 coldHint=false n=768 hits=576 rep=0 cpuUS=109 wallUS=107 deviceReadB=0 rightRows=0
+LR26PROBE phase=ordered-cacheoff=false cap=8192 coldHint=false n=768 hits=576 rep=1 cpuUS=131 wallUS=128 deviceReadB=0 rightRows=0
+LR26PROBE phase=ordered-cacheoff=false cap=8192 coldHint=false n=768 hits=576 rep=2 cpuUS=109 wallUS=107 deviceReadB=0 rightRows=0
+LR26PROBE phase=ordered-cacheoff=false cap=8192 coldHint=false n=768 hits=576 rep=3 cpuUS=116 wallUS=114 deviceReadB=0 rightRows=0
+LR26PROBE phase=ordered-cacheoff=false cap=8192 coldHint=false n=768 hits=576 rep=4 cpuUS=112 wallUS=111 deviceReadB=0 rightRows=0
+LR26PROBE phase=ordered-cacheoff=false cap=8192 coldHint=false n=768 hits=576 rep=5 cpuUS=75 wallUS=74 deviceReadB=0 rightRows=0
+--- PASS: TestLR26QueryShape (0.80s)
+PASS
