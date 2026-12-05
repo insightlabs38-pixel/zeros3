@@ -1,4 +1,5 @@
 # ZeroS3 Dot research state
 
-- MA68 CLOSED EFFECTIVE: exact active-tail reads, no-dead/no-tomb/no-gap compaction guard, compact history and sparse staging with exact, modern/old binary, race and crash verification. DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43. Blind active-list reuse is not selected.
-- Next MA69: executable canonical representation, beginning at DF39 line 98,532 or equivalent declaration in the newest explicitly closed primary source. No protected branch changes.
+- MA69 ACTIVE, owner 528f15d42d3a92ccf68e4d6724be9c06, lease through 2026-12-05T17:22:00Z.
+- Source DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43, lines 98,532–99,475; executable normalization and exact range replay. DF40 remains active rather than explicitly closed.
+- MA68 closed fb0324c664f95ece688d50b66a433c21bc87098a. Next: validate staging/copy and restart hypotheses on native Go ELF/PE, then qualify exact authority behavior.
