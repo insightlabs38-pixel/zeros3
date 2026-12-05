@@ -571,3 +571,7 @@ before changing profile selection, and preserve the no-allocation append in isol
 - LR51: a storage-oriented BF16 exponent mode and a read-oriented nibble window are both credible on held-out models. Before engine integration, preregister format-floor and rollback behavior, hash/state boundaries, absolute vs XOR routing, actual post-prune base costs and per-version tiny random/read-heavy SLOs. Do not generalize to all quantized weights. Recheck ARM64/offload and frozen non-model controls independently.
 
 - MA86: a short actual SST frame can advertise a 2 MiB window. Keep model bucket/rank geometry while allowing its backing storage to scale with actual known plaintext; this same-wire SST-scoped fix should not be generalized to full Zstd streams without a pinned host and exact original-recipe stress. Separately price reusable header discovery and read-only closure metadata; publication-floor re-verification was deliberately not changed.
+
+### MA87-I1: Price a packed verified block-offset directory
+
+Two tables of 1077/618 blocks still materialize per-block framing on every cold recipe parse after borrowing digest identities. A validated offset directory could let ranges binary-search blocks with less retained scratch. It must still validate every original descriptor before returning any bytes. Compare metadata-only time and serving profiles with tiny and 10k-block tables. Bound caching per request and keep signed digest and work-budget behavior. Confidence medium pending measured read amplification and LR52/MA88.

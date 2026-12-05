@@ -1,0 +1,307 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -123660,6 +123660,11 @@
+ // restarts that are not strictly increasing entry boundaries (the first at 0), and a
+ // truncated restart array. fn may be nil.
+ func repSSWalkBlock(b []byte, lim repSSLimits, fn func(i int, key, val []byte) error) (*repSSLayout, error) {
++	return repSSWalkBlockMode(b, lim, fn, nil, true)
++}
++
++// The optional visitor receives keys only when the caller needs them.
++func repSSWalkBlockMode(b []byte, lim repSSLimits, fn func(i int, key, val []byte) error, visit func(key, val []byte, restart bool) error, keepLayout bool) (*repSSLayout, error) {
+ 	lim = lim.norm()
+ 	if len(b) < 4 {
+ 		return nil, repSScorrupt("block of %d bytes", len(b))
+@@ -123687,6 +123692,7 @@
+ 		prevRestart = offset
+ 	}
+ 	var key []byte
++	prevLen := 0
+ 	pos, ri, nextRestart := 0, 0, 0
+ 	for pos < payload {
+ 		isRestart := ri < restartCount && nextRestart == pos
+@@ -123706,8 +123712,8 @@
+ 			return nil, repSScorrupt("value length varint at %d", pos)
+ 		}
+ 		hdr := pos + n1 + n2 + n3
+-		if shared > uint64(len(key)) || (isRestart && shared != 0) {
+-			return nil, repSScorrupt("shared length %d with previous key of %d at %d", shared, len(key), pos)
++		if shared > uint64(prevLen) || (isRestart && shared != 0) {
++			return nil, repSScorrupt("shared length %d with previous key of %d at %d", shared, prevLen, pos)
+ 		}
+ 		if nonShared > uint64(lim.MaxRecordBytes) || vlen > uint64(lim.MaxRecordBytes) ||
+ 			nonShared > uint64(payload-hdr) || vlen > uint64(payload-hdr)-nonShared {
+@@ -123717,22 +123723,32 @@
+ 			return nil, repSSErrLimit
+ 		}
+ 		if isRestart {
+-			l.RestartIdx = append(l.RestartIdx, l.Entries)
++			if keepLayout {
++				l.RestartIdx = append(l.RestartIdx, l.Entries)
++			}
+ 			ri++
+ 			if ri < restartCount {
+ 				nextRestart = int(binary.LittleEndian.Uint32(b[payload+4*ri:]))
+ 			}
+ 		}
+-		key = append(key[:shared], b[hdr:hdr+int(nonShared)]...)
+-		val := b[hdr+int(nonShared) : hdr+int(nonShared)+int(vlen)]
+-		l.Shared = append(l.Shared, int(shared))
+-		if fn != nil {
+-			if err := fn(l.Entries, key, val); err != nil {
++		keyEnd := hdr + int(nonShared)
++		valueEnd := keyEnd + int(vlen)
++		prevLen = int(shared) + int(nonShared)
++		if keepLayout {
++			l.Shared = append(l.Shared, int(shared))
++		}
++		if fn != nil || visit != nil {
++			key = append(key[:shared], b[hdr:keyEnd]...)
++			if fn != nil {
++				if err := fn(l.Entries, key, b[keyEnd:valueEnd]); err != nil {
++					return nil, err
++				}
++			} else if err := visit(key, b[keyEnd:valueEnd], isRestart); err != nil {
+ 				return nil, err
+ 			}
+ 		}
+ 		l.Entries++
+-		pos = hdr + int(nonShared) + int(vlen)
++		pos = valueEnd
+ 	}
+ 	if pos != payload {
+ 		return nil, repSScorrupt("entries end at %d, payload ends at %d", pos, payload)
+@@ -123884,7 +123900,7 @@
+ 		return repSSrecipeErr("records beyond the last group")
+ 	}
+ 	for s := 0; s < c.S; s++ {
+-		b, err := c.get(c.rec.Digests[g*c.S+s])
++		b, err := c.get(c.rec.digest(g*c.S + s))
+ 		if err != nil {
+ 			return err
+ 		}
+@@ -124064,7 +124080,7 @@
+ 		bl := &rec.Blocks[bi]
+ 		var raw []byte
+ 		if rec.Form == repSSFormBlocks {
+-			b, err := get(rec.Digests[bi])
++			b, err := get(rec.digest(bi))
+ 			if err != nil {
+ 				return st, err
+ 			}
+@@ -124185,7 +124201,7 @@
+ 		}
+ 	}
+ 	if end > dataEnd && n > 0 {
+-		t, err := get(rec.Digests[len(rec.Digests)-1])
++		t, err := get(rec.digest(rec.digestCount() - 1))
+ 		if err != nil {
+ 			return st, err
+ 		}
+@@ -124770,17 +124786,30 @@
+ 	if size < repSSlegacyFooterLen {
+ 		return repSSFooter{}, repSScorrupt("file of %d bytes has no footer", size)
+ 	}
+-	var m [8]byte
+-	if err := repSSreadFull(r, m[:], size-8); err != nil {
+-		return repSSFooter{}, err
++	// Known formats all fit in one short suffix. If a ReaderAt cannot
++	// supply the larger suffix, retain the old magic-first retry semantics.
++	var scratch [repSSversionedFooterLen]byte
++	suffix := scratch[:min(size, repSSversionedFooterLen)]
++	cached := repSSreadFull(r, suffix, size-int64(len(suffix))) == nil
++	var magic uint64
++	if cached {
++		magic = binary.LittleEndian.Uint64(suffix[len(suffix)-8:])
++	} else {
++		var m [8]byte
++		if err := repSSreadFull(r, m[:], size-8); err != nil {
++			return repSSFooter{}, err
++		}
++		magic = binary.LittleEndian.Uint64(m[:])
+ 	}
+-	magic := binary.LittleEndian.Uint64(m[:])
+ 	var f repSSFooter
+ 	switch magic {
+ 	case repSSlegacyMagic:
+-		var b [repSSlegacyFooterLen]byte
+-		if err := repSSreadFull(r, b[:], size-repSSlegacyFooterLen); err != nil {
+-			return f, err
++		b := suffix[len(suffix)-repSSlegacyFooterLen:]
++		if !cached {
++			b = scratch[:repSSlegacyFooterLen]
++			if err := repSSreadFull(r, b, size-repSSlegacyFooterLen); err != nil {
++				return f, err
++			}
+ 		}
+ 		f.Family, f.Len = repSSFamilyLegacy, repSSlegacyFooterLen
+ 		f.Checksum = repSSCksumCRC32
+@@ -124797,9 +124826,11 @@
+ 		if size < repSSversionedFooterLen {
+ 			return f, repSScorrupt("file of %d bytes has no versioned footer", size)
+ 		}
+-		var b [repSSversionedFooterLen]byte
+-		if err := repSSreadFull(r, b[:], size-repSSversionedFooterLen); err != nil {
+-			return f, err
++		b := scratch[:]
++		if !cached {
++			if err := repSSreadFull(r, b, size-repSSversionedFooterLen); err != nil {
++				return f, err
++			}
+ 		}
+ 		f.Family, f.Len = repSSFamilyRocksDB, repSSversionedFooterLen
+ 		if magic == repSSpebbleMagic {
+@@ -124882,7 +124913,7 @@
+ 	b := &repSSRawBlock{Payload: buf[:h.Size]}
+ 	copy(b.Trailer[:], buf[h.Size:])
+ 	if verify && cksum == repSSCksumCRC32 {
+-		c := crc32.Update(crc32.Checksum(b.Payload, repSScastagnoli), repSScastagnoli, b.Trailer[:1])
++		c := crc32.Checksum(buf[:h.Size+1], repSScastagnoli)
+ 		c = (c>>15 | c<<17) + 0xa282ead8
+ 		if c != binary.LittleEndian.Uint32(b.Trailer[1:]) {
+ 			return nil, repSScorrupt("block at %d: checksum mismatch", h.Off)
+@@ -124989,7 +125020,8 @@
+ 	Groups          []uint32 // records per group
+ 	Trailers        []uint64 // one per record when trailersInRecipe
+ 	TailLen         int64
+-	Digests         []repSSID // groups x streams..., then the tail
++	Digests         []repSSID   // groups x streams..., then the tail
++	borrowedMembers []repMember // only for the native split parser
+ }
+ 
+ // Port source: zeros3-z3/sstz3/recipe.go
+@@ -125088,10 +125120,11 @@
+ 	n0 := len(b)
+ 	b = repSSappendUv(b, uint64(r.TailLen))
+ 	s.Framing += int64(len(b) - n0)
+-	for _, d := range r.Digests {
+-		b = append(b, d[:]...)
++	for i := 0; i < r.digestCount(); i++ {
++		id := r.digest(i)
++		b = append(b, id[:]...)
+ 	}
+-	s.Digests = int64(len(r.Digests) * 32)
++	s.Digests = int64(r.digestCount() * 32)
+ 	return b, s
+ }
+ 
+@@ -125179,8 +125212,15 @@
+ // ParseRecipe parses and bounds-checks a serialized recipe (head and digests). It
+ // allocates nothing from a declared count beyond what the remaining bytes could hold.
+ func repSSParseRecipe(b []byte, lim repSSLimits) (*repSSRecipe, error) {
++	return repSSParseRecipeParts(b, nil, false, lim)
++}
++
++// The native bridge already owns the digest identities. A split parse validates
++// the exact wire-equivalent total and digest count, without stitching a
++// temporary copy of the immutable recipe and members together.
++func repSSParseRecipeParts(b []byte, members []repMember, split bool, lim repSSLimits) (*repSSRecipe, error) {
+ 	lim = lim.norm()
+-	if int64(len(b)) > lim.MaxRecipe {
++	if int64(len(b)) > lim.MaxRecipe || split && int64(len(members)) > (lim.MaxRecipe-int64(len(b)))/sha256.Size {
+ 		return nil, repSSErrLimit
+ 	}
+ 	if len(b) < 2 || b[0] != repSSrecipeVersion && b[0] != repSSrecipeVersionHard {
+@@ -125221,6 +125261,9 @@
+ 				if r.err == nil && nr > uint64(len(b)-r.pos) {
+ 					r.fail("restart list")
+ 				}
++				if r.err == nil && nr > 0 {
++					ex.Restarts = make([]uint32, 0, min(nr, 64))
++				}
+ 				prev := uint64(0)
+ 				for k := uint64(0); k < nr && r.err == nil; k++ {
+ 					prev += r.uv(uint64(bl.Entries))
+@@ -125229,6 +125272,9 @@
+ 				if r.err == nil && uint64(bl.Entries) > uint64(len(b)-r.pos) {
+ 					r.fail("shared list")
+ 				}
++				if r.err == nil && bl.Entries > 0 {
++					ex.Shared = make([]uint32, 0, min(bl.Entries, 128))
++				}
+ 				for k := uint32(0); k < bl.Entries && r.err == nil; k++ {
+ 					ex.Shared = append(ex.Shared, uint32(r.uv(uint64(lim.MaxRecordBytes))))
+ 				}
+@@ -125263,6 +125309,9 @@
+ 		if r.err == nil && ng > uint64(len(b)-r.pos) {
+ 			r.fail("%d groups cannot fit in the recipe", ng)
+ 		}
++		if r.err == nil && ng > 0 {
++			rec.Groups = make([]uint32, 0, min(ng, 256))
++		}
+ 		var sum uint64
+ 		for i := uint64(0); i < ng && r.err == nil; i++ {
+ 			g := r.uv(totalEntries)
+@@ -125287,6 +125336,13 @@
+ 		return nil, repSSrecipeErr("blocks (%d) and tail (%d) do not add up to the size %d", totalSize, rec.TailLen, rec.Size)
+ 	}
+ 	n := rec.members()
++	if split {
++		if r.pos != len(b) || len(members) != n {
++			return nil, repSSrecipeErr("split recipe has %d trailing bytes or %d member identities; expected 0 and %d", len(b)-r.pos, len(members), n)
++		}
++		rec.borrowedMembers = members
++		return rec, nil
++	}
+ 	if uint64(len(b)-r.pos) != 32*uint64(n) {
+ 		return nil, repSSrecipeErr("%d digest bytes, expected %d", len(b)-r.pos, 32*n)
+ 	}
+@@ -125341,6 +125397,20 @@
+ 
+ // Port source: zeros3-z3/sstz3/recipe.go
+ // members is the number of digests the recipe lists.
++func (r *repSSRecipe) digest(i int) repSSID {
++	if r.borrowedMembers != nil {
++		return r.borrowedMembers[i].SHA
++	}
++	return r.Digests[i]
++}
++
++func (r *repSSRecipe) digestCount() int {
++	if r.borrowedMembers != nil {
++		return len(r.borrowedMembers)
++	}
++	return len(r.Digests)
++}
++
+ func (r *repSSRecipe) members() int {
+ 	if r.Form == repSSFormBlocks {
+ 		return len(r.Blocks) + 1
+@@ -125576,16 +125646,12 @@
+ 	if err != nil {
+ 		return err
+ 	}
+-	var lay *repSSLayout
+-	lay, err = repSSWalkBlock(dec, lim, nil)
+-	if err != nil {
++	// Validate the whole block before observing a prefix. The second walk
++	// consumes the restart bits directly and retains neither layout nor offsets.
++	if _, err := repSSWalkBlockMode(dec, lim, nil, nil, false); err != nil {
+ 		return err
+ 	}
+-	isRestart := map[int]bool{}
+-	for _, i := range lay.RestartIdx {
+-		isRestart[i] = true
+-	}
+-	_, err = repSSWalkBlock(dec, lim, func(i int, key, val []byte) error { return fn(key, val, isRestart[i]) })
++	_, err = repSSWalkBlockMode(dec, lim, nil, fn, false)
+ 	return err
+ }
+ 
+@@ -131575,15 +131641,12 @@
+ 	if len(c.Rep.Members) > 1<<18 || len(c.Rep.Recipe) > 16<<20 {
+ 		return nil, errRepLimit
+ 	}
+-	rec := make([]byte, 0, len(c.Rep.Recipe)+32*len(c.Rep.Members))
+-	rec = append(rec, c.Rep.Recipe...)
+ 	for i := range c.Rep.Members {
+ 		if c.Rep.Members[i].Role != repStored {
+ 			return nil, fmt.Errorf("%w: SST member %d is not a stored component", errRepCorrupt, i)
+ 		}
+-		rec = append(rec, c.Rep.Members[i].SHA[:]...)
+ 	}
+-	parsed, err := repSSParseRecipe(rec, repStructuredSSTLimits())
++	parsed, err := repSSParseRecipeParts(c.Rep.Recipe, c.Rep.Members, true, repStructuredSSTLimits())
+ 	if err != nil {
+ 		return nil, err
+ 	}

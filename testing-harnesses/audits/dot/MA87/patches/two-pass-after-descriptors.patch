@@ -1,0 +1,67 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -123663,14 +123663,8 @@
+ 	return repSSWalkBlockMode(b, lim, fn, nil, true)
+ }
+ 
+-type repSSMetaPiece struct {
+-	shared, start, keyEnd, valueEnd int
+-	restart                         bool
+-}
+-
+-// Validates the same block grammar with optional layout, keys or metadata
+-// cursor. Metadata observers only receive offsets, never publish state.
+-func repSSWalkBlockMode(b []byte, lim repSSLimits, fn func(i int, key, val []byte) error, piece func(repSSMetaPiece), keepLayout bool) (*repSSLayout, error) {
++// The optional visitor receives keys only when the caller needs them.
++func repSSWalkBlockMode(b []byte, lim repSSLimits, fn func(i int, key, val []byte) error, visit func(key, val []byte, restart bool) error, keepLayout bool) (*repSSLayout, error) {
+ 	lim = lim.norm()
+ 	if len(b) < 4 {
+ 		return nil, repSScorrupt("block of %d bytes", len(b))
+@@ -123743,15 +123737,16 @@
+ 		if keepLayout {
+ 			l.Shared = append(l.Shared, int(shared))
+ 		}
+-		if fn != nil {
++		if fn != nil || visit != nil {
+ 			key = append(key[:shared], b[hdr:keyEnd]...)
+-			if err := fn(l.Entries, key, b[keyEnd:valueEnd]); err != nil {
++			if fn != nil {
++				if err := fn(l.Entries, key, b[keyEnd:valueEnd]); err != nil {
++					return nil, err
++				}
++			} else if err := visit(key, b[keyEnd:valueEnd], isRestart); err != nil {
+ 				return nil, err
+ 			}
+ 		}
+-		if piece != nil {
+-			piece(repSSMetaPiece{int(shared), hdr, keyEnd, valueEnd, isRestart})
+-		}
+ 		l.Entries++
+ 		pos = valueEnd
+ 	}
+@@ -125651,20 +125646,13 @@
+ 	if err != nil {
+ 		return err
+ 	}
+-	// Retain validated offsets only; callbacks get no prefix observation
+-	// unless the entire metadata block passed structural validation.
+-	var pieces []repSSMetaPiece
+-	if _, err = repSSWalkBlockMode(dec, lim, nil, func(p repSSMetaPiece) { pieces = append(pieces, p) }, false); err != nil {
++	// Validate the whole block before observing a prefix. The second walk
++	// consumes the restart bits directly and retains neither layout nor offsets.
++	if _, err := repSSWalkBlockMode(dec, lim, nil, nil, false); err != nil {
+ 		return err
+ 	}
+-	var key []byte
+-	for _, p := range pieces {
+-		key = append(key[:p.shared], dec[p.start:p.keyEnd]...)
+-		if err := fn(key, dec[p.keyEnd:p.valueEnd], p.restart); err != nil {
+-			return err
+-		}
+-	}
+-	return nil
++	_, err = repSSWalkBlockMode(dec, lim, nil, fn, false)
++	return err
+ }
+ 
+ // Port source: zeros3-z3/sstz3/table.go
