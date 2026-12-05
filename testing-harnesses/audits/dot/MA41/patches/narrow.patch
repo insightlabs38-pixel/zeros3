@@ -1,0 +1,13 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -76590,6 +76590,10 @@
+ 				units = bufio.NewReaderSize(&unitReader{c: c, units: z.units, next: sg.unit, tr: tr}, 1<<12)
+ 				tr.Restarts++
+ 			}
++			// A single explicit block needs no speculative plaintext beyond itself.
++			if last == i+1 && rf.model == nil {
++				pw.narrow = true
++			}
+ 			err = z.block(rf, pw, units, sg, clip)
+ 		}
+ 		if err != nil {

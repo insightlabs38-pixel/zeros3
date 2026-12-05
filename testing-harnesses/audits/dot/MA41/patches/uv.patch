@@ -1,0 +1,11 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -74821,7 +74821,7 @@
+ 	if n <= 0 {
+ 		return 0, repZSbadIR("bad varint")
+ 	}
+-	if n != len(binary.AppendUvarint(nil, v)) {
++	if n != max(1, (bits.Len64(v)+6)/7) {
+ 		return 0, repZSbadIR("non-minimal varint")
+ 	}
+ 	r.p += n

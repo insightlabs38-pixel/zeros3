@@ -1,0 +1,23 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -75673,17 +75673,17 @@
+ 
+ // repSeekSection reads one tagged section of uvarints and returns what follows it.
+ func repSeekSection(b []byte, tag byte, max int) (vals []uint64, rest []byte, err error) {
+-	bad := fmt.Errorf("%w: seek index", errRepCorrupt)
++	bad := func() error { return fmt.Errorf("%w: seek index", errRepCorrupt) }
+ 	n, k := binary.Uvarint(b[min(1, len(b)):])
+ 	if len(b) == 0 || b[0] != tag || k <= 0 || n > uint64(max) || n > uint64(len(b)-1-k) {
+-		return nil, nil, bad
++		return nil, nil, bad()
+ 	}
+ 	b = b[1+k:]
+ 	vals = make([]uint64, n)
+ 	for i := range vals {
+ 		v, k := binary.Uvarint(b)
+ 		if k <= 0 {
+-			return nil, nil, bad
++			return nil, nil, bad()
+ 		}
+ 		vals[i], b = v, b[k:]
+ 	}
