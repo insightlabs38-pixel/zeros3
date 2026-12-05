@@ -1,0 +1,35 @@
+# DF41 ledger
+
+- **Run.** Token `782587fa69773e7aa94706b0c14ae2d0`; branch `research/next`; claim `7635c154` (19:15Z), lease 45 min,
+  heartbeats as empty fast-forward commits. Identity insightlabs38-pixel <insightlabs38@gmail.com>, no trailers.
+- **Start.** DF40 closed `71441eeb` (DF40_EFFECTIVE, engine sha256 `c33bf091...`). Preparation before the claim
+  (read-only, scratch worktree at `2e531f09`, whose `zeros3.go` is byte-identical to `71441eeb`) ran while DF40
+  held the lease; no research/next edits until the claim.
+- **Untouched refs.** `main` 2ac9caba; audit refs read only: `audit/dot` e3d8a776 (MA54 active: hold stands; no
+  CRITICAL; MA18-004 LOW on `optSched.take` overlaps the scheduler region and stays deferred),
+  `audit/df-f7-f14` 5c27a1be (F20 active; F19 at 4e8644d read for the trace harness).
+- **Inputs.** F19 dev/holdout re-fetched with F19's `fetch_f19.py`; manifests byte-identical to F19's
+  (`raw/manifest-f19-*.tsv`). These are development data here.
+
+## Phase A (reproduce, attribute)
+- F19 epoch analog on the current engine: esb-elf plans 9.22 MB vs 5.92 MB from CDC (+56%); whole dev +8.3% (41.47
+  vs 38.29 MB) — all of it esb-elf. ng-mjs and pdfw-js (F19 holdout lock-ins at DF32) no longer lock in (DF33/34
+  root candidates): the incumbent plans <= from-CDC. Holdout whole store: no gap.
+- Attribution (`raw/phaseA/family-diag-f19lanes.txt`): the oracle, the incumbent search and a search from a virtual
+  all-CDC start agree in every partition; the esb-elf root is pinned by `extDep` = a pruned version's record not yet
+  collected. After `gc -apply` the same planner reaches 5.92 MB; whole dev reaches 38.17 MB, below from-CDC.
+- Native DF27 runner (`code/zeros3_df41lane_test.go`): keep-last in the pass does not lock esb-elf in;
+  API prune before the slice does, and nothing re-plans after collection (base ends 9.22 MB modeled).
+
+## Phase B (mechanism; DESIGN.md)
+- Released start + scheduler release + prune notes. Native esb trace lane: 9.22 -> 5.69 MB modeled, alloc 11.04 ->
+  7.70 MB, +1 slice (+4.9 CPU-s on 42.6); reads exact, verify OK.
+- Whole-store A/B (dev/holdout x trace/native): modeled bytes identical, drained allocation within 0.1%, background
+  CPU +0..4% (`raw/phaseA/ab1-*`, `ab2-*`). Raw allocation differences were plan-cache size (D41-I8).
+- Tests `zeros3_df41_test.go`: 9 mutants, all killed (restore omitted, released plan published, gap without
+  transition/read cost, stale release, missing release hook, missing prune note, missing outside tracking).
+
+## Phase C (destination, work avoidance)
+- Cold economics (`raw/phaseC/`): cold/hot delta saving 0.78-0.80; 3 of 52 decisions flip, 8.6 KB total (D41-I3).
+- Work map: holdout 37.6% of plan CPU on zero-saving families; a sketch gate on DF34 root candidates saves 4.9-7.8%
+  on random controls only, not adopted (D41-I5, I6).

@@ -24283,6 +24283,12 @@ func (s *Store) commitPruneFrame(res *HistoryPruneResult, p journalPruneHistoryP
 	}
 	apply()
 	res.VersionsPruned += removed
+	// DF41: a prune removes dependents; the family's plan may now be held back by nothing.
+	if q := s.optQ.Load(); q != nil && removed > 0 {
+		for _, e := range p.Entries {
+			q.note(nsKey(e.Bucket, e.Key), 0)
+		}
+	}
 	return nil
 }
 
@@ -37125,6 +37131,12 @@ func (r *maintRunner) pass(ctx context.Context) {
 		r.s.maintPruneHistory(r.keepLast)
 	}
 	rep, err := r.s.maintainOnline(ctx, r.opt)
+	if q := r.sched; q != nil && err == nil {
+		q.release(func(sha [32]byte) (bool, error) {
+			rec, err := r.s.authLoad(sha)
+			return rec == nil && err == nil, err
+		})
+	}
 	if err == nil && !rep.Canceled && ctx.Err() == nil {
 		if sr, serr := r.s.maintainJournalSeal(sealMinBytes); serr != nil {
 			log.Printf("zeros3: maintenance: journal seal: %v", serr)
@@ -37542,6 +37554,9 @@ type optSched struct {
 	notBefore time.Time // duty gap or failure backoff
 	backoff   time.Duration
 	st        OptSchedStatus
+	// DF41: outside records that held back a slice's plan, with the families they held back. A pass
+	// that collects one makes its families due again (release).
+	blocked map[[32]byte][]optScope
 }
 
 // OptSchedStatus is the "optimize" member of GET /_zeros3/v1/maintenance.
@@ -37559,8 +37574,10 @@ type OptSchedStatus struct {
 	Converged      uint64          `json:"converged"`       // slices that finished their scope's work
 	DeferredSlices uint64          `json:"deferred_slices"` // slices the work budget cut short
 	Failures       uint64          `json:"failures"`
-	SpaceDeferred  uint64          `json:"space_deferred"` // slices skipped at the free-space floor
-	Overflows      uint64          `json:"overflows"`      // dirty-table collapses into the whole store
+	SpaceDeferred  uint64          `json:"space_deferred"`     // slices skipped at the free-space floor
+	Overflows      uint64          `json:"overflows"`          // dirty-table collapses into the whole store
+	Blocked        int             `json:"blocked,omitempty"`  // DF41: outside records holding back a plan
+	Released       uint64          `json:"released,omitempty"` // DF41: families made due again when collection removed them
 	MaxWaited      float64         `json:"max_waited_seconds"`
 	Last           *OptSliceReport `json:"last,omitempty"`
 }
@@ -37637,6 +37654,67 @@ func (q *optSched) note(ck string, n int64) {
 		}
 		f.sinceBytes += n
 	}
+}
+
+// block remembers the outside records that held back a slice's plan (DF41). The table is bounded like
+// the family table; past the bound a blocker is simply not tracked (the family re-plans on its next write).
+func (q *optSched) block(bs []OptimizeBlock) {
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	if q.blocked == nil {
+		q.blocked = map[[32]byte][]optScope{}
+	}
+	for _, b := range bs {
+		for _, sha := range b.shas {
+			if _, ok := q.blocked[sha]; !ok && len(q.blocked) >= q.limit {
+				continue
+			}
+			for _, sc := range b.scopes {
+				if !slices.Contains(q.blocked[sha], sc) {
+					q.blocked[sha] = append(q.blocked[sha], sc)
+				}
+			}
+		}
+	}
+	q.st.Blocked = len(q.blocked)
+}
+
+// release makes the families of collected blockers due again. gone reports whether a record no longer
+// exists; an error keeps the blocker for the next pass.
+func (q *optSched) release(gone func([32]byte) (bool, error)) {
+	q.mu.Lock()
+	shas := slices.Collect(maps.Keys(q.blocked))
+	q.mu.Unlock()
+	var free [][32]byte
+	for _, sha := range shas {
+		if ok, err := gone(sha); err == nil && ok {
+			free = append(free, sha)
+		}
+	}
+	if len(free) == 0 {
+		return
+	}
+	q.mu.Lock()
+	var scopes []optScope
+	for _, sha := range free {
+		for _, sc := range q.blocked[sha] {
+			if !slices.Contains(scopes, sc) {
+				scopes = append(scopes, sc)
+			}
+		}
+		delete(q.blocked, sha)
+	}
+	q.st.Blocked = len(q.blocked)
+	q.st.Released += uint64(len(scopes))
+	q.mu.Unlock()
+	for _, sc := range scopes {
+		q.noteScope(sc, 0)
+	}
+}
+
+// noteScope records a change of a whole family (a release or a retention change, not a commit).
+func (q *optSched) noteScope(sc optScope, n int64) {
+	q.note(sc.Bucket+"\x00"+sc.Prefix, n)
 }
 
 // collapse merges the table into the whole-store entry. Held: mu.
@@ -37874,6 +37952,9 @@ func (r *maintRunner) optimizeDue(ctx context.Context) bool {
 		out = optStuck
 	}
 	rep.Pass = err == nil && or.Applied+or.Retired > 0
+	if err == nil {
+		q.block(or.Blocked)
+	}
 	q.finish(scopes, whole, out, took, rep)
 	line, _ := json.Marshal(rep)
 	log.Printf("zeros3: optimize slice: %s", line)
@@ -90924,16 +91005,17 @@ type rgGraph struct {
 	planBytes   int
 	bestPlan    map[[32]byte][32]byte // smallest retained envelope of each target
 	planTight   bool
-	chunkRefs   map[[32]byte]int32 // eligible contents holding each CDC chunk (B7 share discount)
-	canonSt     CanonStats         // B8 canonical analysis
-	splSt       SpliceStats        // B10 deep-stream analysis
-	splShared   map[[32]byte]bool  // B10: nested containers several objects hold byte for byte
-	survives    []bool             // DF17: contents the survivor horizon keeps after a prune
-	readMemo    rgReadMemo         // DF17: modeled read costs by dependency-closure selection
-	pc          *rgPlanCache       // DF24: reusable immutable analysis (nil: none)
-	rtab        *rgReadTab         // DF24: modeled read costs of closures earlier passes priced
-	work        int64              // DF24: content bytes analysed afresh this pass
-	deferred    int                // DF24: analysis units the work budget deferred
+	chunkRefs   map[[32]byte]int32   // eligible contents holding each CDC chunk (B7 share discount)
+	canonSt     CanonStats           // B8 canonical analysis
+	splSt       SpliceStats          // B10 deep-stream analysis
+	splShared   map[[32]byte]bool    // B10: nested containers several objects hold byte for byte
+	survives    []bool               // DF17: contents the survivor horizon keeps after a prune
+	readMemo    rgReadMemo           // DF17: modeled read costs by dependency-closure selection
+	pc          *rgPlanCache         // DF24: reusable immutable analysis (nil: none)
+	extBy       map[int32][][32]byte // DF41: records outside the model that name a node as a base
+	rtab        *rgReadTab           // DF24: modeled read costs of closures earlier passes priced
+	work        int64                // DF24: content bytes analysed afresh this pass
+	deferred    int                  // DF24: analysis units the work budget deferred
 }
 
 // rgReadTab persists modeled read costs across passes, keyed by a closure's identity: in depth-first
@@ -92062,6 +92144,7 @@ func (s *Store) rgBuild(ctx context.Context, pol OptimizePolicy) (*rgGraph, erro
 	for _, nd := range g.nodes {
 		modeled[nd.sha] = true
 	}
+	g.extBy = map[int32][][32]byte{}
 	for sha, r := range recs {
 		if modeled[sha] {
 			continue
@@ -92072,6 +92155,7 @@ func (s *Store) rgBuild(ctx context.Context, pol OptimizePolicy) (*rgGraph, erro
 				if nd.extDep == 0 || int(r.Depth) < nd.extDep {
 					nd.extDep = int(r.Depth)
 				}
+				g.extBy[i] = append(g.extBy[i], sha)
 			}
 		}
 	}
@@ -94755,6 +94839,98 @@ type OptimizeReport struct {
 	Reuse            *PlanReuse       `json:"reuse,omitempty"`    // DF24 plan cache
 	WorkBytes        int64            `json:"work_bytes"`         // DF24: content bytes analysed afresh
 	Deferred         int              `json:"deferred,omitempty"` // DF24: analysis units the work budget deferred
+	Blocked          []OptimizeBlock  `json:"blocked,omitempty"`  // DF41: partitions records outside the model hold back
+}
+
+// OptimizeBlock is a partition whose plan records outside the model constrain (DF41): a record no root
+// the optimizer enumerates reaches (typically a pruned or deleted version not yet collected) names one of
+// its contents as a base. The plan keeps the constraint; Gap prices the released start (the same
+// candidates, the same physical inventory and transition writes, without the outside depth limits) so a
+// scheduler can re-plan the family once collection removes the records.
+type OptimizeBlock struct {
+	Keys    []string `json:"keys"`
+	Records []string `json:"records"`
+	Gap     float64  `json:"gap"`   // objective the released plan saves
+	Bytes   int64    `json:"bytes"` // retained bytes it saves
+	scopes  []optScope
+	shas    [][32]byte
+}
+
+// releasedSearch searches part from e's plan with the outside depths of pinned lifted, on a separate
+// evaluation; the depths are restored however it returns.
+func (g *rgGraph) releasedSearch(e *rgEval, part, pinned []int32) *rgEval {
+	depths := make([]int, len(pinned))
+	for i, v := range pinned {
+		depths[i], g.nodes[v].extDep = g.nodes[v].extDep, 0
+	}
+	defer func() {
+		for i, v := range pinned {
+			g.nodes[v].extDep = depths[i]
+		}
+	}()
+	ev := newRGEval(g, slices.Clone(e.sel))
+	j0, start := ev.objective(), snapshotSel(ev, part)
+	g.searchB7(ev, part, slices.Clone(e.sel))
+	g.searchGroups(ev, part)
+	if !ev.feasibleAll(part) || ev.objective() > j0 {
+		restoreSel(ev, part, start)
+	}
+	return ev
+}
+
+// releaseGaps prices, for each partition an outside record constrains, the plan the same search finds
+// once those records are gone. It never changes e or the graph: the outside depths are restored and the
+// released evaluation is discarded. Only a real plan change worth MinGain of the partition is reported.
+func (g *rgGraph) releaseGaps(e *rgEval) []OptimizeBlock {
+	var out []OptimizeBlock
+	for _, part := range g.parts {
+		var pinned []int32
+		movable := false
+		for _, v := range part {
+			if g.nodes[v].extDep > 0 && len(g.extBy[v]) > 0 {
+				pinned = append(pinned, v)
+			}
+			movable = movable || len(g.nodes[v].opts) > 1
+		}
+		if len(pinned) == 0 || !movable {
+			continue
+		}
+		ev := g.releasedSearch(e, part, pinned)
+		gap, saved := e.objective()-ev.objective(), e.retainedBytes()-ev.retainedBytes()
+		changed := slices.ContainsFunc(part, func(v int32) bool { return ev.sel[v] != e.sel[v] })
+		var stored int64
+		for _, v := range part {
+			for _, c := range e.opt(v).comps {
+				stored += g.cphys[c]
+			}
+		}
+		if !changed || gap <= 0 || gap < g.pol.MinGain*float64(stored) {
+			continue
+		}
+		b := OptimizeBlock{Gap: gap, Bytes: saved}
+		for _, v := range part {
+			if nd := g.nodes[v]; nd.obj != nil && nd.live {
+				ck := nsKey(nd.obj.bucket, nd.obj.key)
+				if !slices.Contains(b.Keys, nd.obj.key) {
+					b.Keys = append(b.Keys, nd.obj.key)
+				}
+				if sc := optScopeOf(ck); !slices.Contains(b.scopes, sc) {
+					b.scopes = append(b.scopes, sc)
+				}
+			}
+		}
+		for _, v := range pinned {
+			for _, sha := range g.extBy[v] {
+				if !slices.Contains(b.shas, sha) {
+					b.shas = append(b.shas, sha)
+					b.Records = append(b.Records, hex.EncodeToString(sha[:]))
+				}
+			}
+		}
+		slices.Sort(b.Keys)
+		out = append(out, b)
+	}
+	return out
 }
 
 const hookArchiveAfterGC = "authority-archive-after-gc"
@@ -95306,6 +95482,9 @@ func (s *Store) AuthorityOptimize(ctx context.Context, pol OptimizePolicy) (Opti
 	e, oracled := g.solve(pol.Algorithm, pol.ReadWeight)
 	rep.Planned = e.state(pol.Algorithm, true)
 	rep.Evals = e.evals
+	if pol.Algorithm != "current" && pol.Algorithm != "local" {
+		rep.Blocked = g.releaseGaps(e)
+	}
 	for _, alg := range []string{"single", "edmonds"} {
 		if pol.Oracle && pol.Algorithm == "global" {
 			ae, _ := g.solve(alg, pol.ReadWeight)
