@@ -1,0 +1,12 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -98312,7 +98312,8 @@
+ 		for _, e := range ents {
+ 			x.mu.RLock()
+ 			w := x.win[e.sha]
+-			outside := slices.ContainsFunc(x.older[e.sha], func(q uint64) bool { return !in[q] })
++			outside := w == e.loc && e.loc.kind == agTombFrame &&
++				slices.ContainsFunc(x.older[e.sha], func(q uint64) bool { return !in[q] })
+ 			x.mu.RUnlock()
+ 			if w != e.loc {
+ 				continue // superseded

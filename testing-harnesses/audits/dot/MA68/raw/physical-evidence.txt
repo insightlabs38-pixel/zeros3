@@ -1,0 +1,37 @@
+
+=== dense-stock ===
+=== RUN   TestMA68DenseCompaction
+=== RUN   TestMA68DenseCompaction/1
+    ma68_dense_test.go:39: dense keyparts=1 cycle=0 group_count=11 before_B=470856 after_B=470856 allocated_before=512000 allocated_after=512000 rewritten_groups=10 copied_B=328320
+    ma68_dense_test.go:39: dense keyparts=1 cycle=1 group_count=11 before_B=470856 after_B=470856 allocated_before=512000 allocated_after=512000 rewritten_groups=10 copied_B=328320
+    ma68_dense_test.go:39: dense keyparts=1 cycle=2 group_count=11 before_B=470856 after_B=470856 allocated_before=512000 allocated_after=512000 rewritten_groups=10 copied_B=328320
+    ma68_dense_test.go:51: dense fingerprint=425c3160513e7b2becae40948e2122d5dd847f5c4202f19a031aa54b364d14b4
+=== RUN   TestMA68DenseCompaction/2
+    ma68_dense_test.go:39: dense keyparts=2 cycle=0 group_count=15 before_B=600904 after_B=600904 allocated_before=643072 allocated_after=643072 rewritten_groups=0 copied_B=0
+    ma68_dense_test.go:39: dense keyparts=2 cycle=1 group_count=15 before_B=600904 after_B=600904 allocated_before=643072 allocated_after=643072 rewritten_groups=0 copied_B=0
+    ma68_dense_test.go:39: dense keyparts=2 cycle=2 group_count=15 before_B=600904 after_B=600904 allocated_before=643072 allocated_after=643072 rewritten_groups=0 copied_B=0
+    ma68_dense_test.go:51: dense fingerprint=1350ffc457b6f3d10f40139a8f4fd759cdf7aa11a6922b75b077741f7842f058
+=== RUN   TestMA68DenseCompaction/6
+    ma68_dense_test.go:39: dense keyparts=6 cycle=0 group_count=30 before_B=1093655 after_B=1093655 allocated_before=1191936 allocated_after=1191936 rewritten_groups=0 copied_B=0
+    ma68_dense_test.go:39: dense keyparts=6 cycle=1 group_count=30 before_B=1093655 after_B=1093655 allocated_before=1191936 allocated_after=1191936 rewritten_groups=0 copied_B=0
+    ma68_dense_test.go:39: dense keyparts=6 cycle=2 group_count=30 before_B=1093655 after_B=1093655 allocated_before=1191936 allocated_after=1191936 rewritten_groups=0 copied_B=0
+    ma68_dense_test.go:51: dense fingerprint=66f1e73352176e9061ac32b643216f207c9c615b6f38eae2658cb7bcd3acd3ef
+--- PASS: TestMA68DenseCompaction (0.12s)
+    --- PASS: TestMA68DenseCompaction/1 (0.04s)
+    --- PASS: TestMA68DenseCompaction/2 (0.02s)
+    --- PASS: TestMA68DenseCompaction/6 (0.06s)
+PASS
+
+=== actual-stock ===
+=== RUN   TestMA68LiveBodyFootprint
+    ma68_actual_test.go:80: live object_count=720 pass=0 logical=94224/94224 physical=102400/102400 bytes_copied=66048 groups_rewritten=8
+    ma68_actual_test.go:80: live object_count=720 pass=1 logical=94224/94224 physical=102400/102400 bytes_copied=66048 groups_rewritten=8
+--- PASS: TestMA68LiveBodyFootprint (0.28s)
+PASS
+
+=== actual-full ===
+=== RUN   TestMA68LiveBodyFootprint
+    ma68_actual_test.go:80: live object_count=720 pass=0 logical=94224/94224 physical=102400/102400 bytes_copied=0 groups_rewritten=0
+    ma68_actual_test.go:80: live object_count=720 pass=1 logical=94224/94224 physical=102400/102400 bytes_copied=0 groups_rewritten=0
+--- PASS: TestMA68LiveBodyFootprint (1.84s)
+PASS

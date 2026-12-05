@@ -1,0 +1,51 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -97578,18 +97578,24 @@
+ 
+ // agScan lists the valid frames of b (a whole group file from offset from). A region that fails is
+ // skipped when a valid frame follows it (damage); otherwise the scan ends there (a torn tail).
+-func agScan(b []byte, seq uint64, from int64) (ents []agEnt, end int64, sealed bool, damaged []string) {
++func agScan(b []byte, seq uint64, from int64) ([]agEnt, int64, bool, []string) {
++	return agScanSpan(b, seq, from, 0)
++}
++
++// agScanSpan uses the same on-disk locations even when b starts at a verified cursor.
++func agScanSpan(b []byte, seq uint64, from, base int64) (ents []agEnt, end int64, sealed bool, damaged []string) {
+ 	off := from
+-	for off < int64(len(b)) {
+-		kind, p, n, ok := agParse(b[off:])
++	limit := base + int64(len(b))
++	for off < limit {
++		kind, p, n, ok := agParse(b[off-base:])
+ 		if !ok {
+ 			next := int64(-1)
+-			for i := off + 1; i < int64(len(b)); {
+-				j := bytes.Index(b[i:], []byte(agFrameMagic))
++			for i := off + 1; i < limit; {
++				j := bytes.Index(b[i-base:], []byte(agFrameMagic))
+ 				if j < 0 {
+ 					break
+ 				}
+-				if _, _, _, ok := agParse(b[i+int64(j):]); ok {
++				if _, _, _, ok := agParse(b[i-base+int64(j):]); ok {
+ 					next = i + int64(j)
+ 					break
+ 				}
+@@ -97752,12 +97758,15 @@
+ 			return s.agReloadLocked()
+ 		}
+ 		if fi.Size() != g.size {
+-			b, err := io.ReadAll(io.NewSectionReader(g.f, 0, fi.Size()))
++			// The previously indexed prefix is immutable. Retain the exact old
++			// frame cursor and retry a torn/unrecognized suffix from that cursor.
++			base := min(g.end, fi.Size())
++			b, err := io.ReadAll(io.NewSectionReader(g.f, base, fi.Size()-base))
+ 			if err != nil {
+ 				return err
+ 			}
+ 			g.size = fi.Size()
+-			ents, end, sealed, dmg := agScan(b, g.seq, g.end)
++			ents, end, sealed, dmg := agScanSpan(b, g.seq, g.end, base)
+ 			g.end, g.damaged = end, append(g.damaged, dmg...)
+ 			x.apply(g, ents)
+ 			if sealed {

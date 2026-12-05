@@ -1,0 +1,98 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -97428,14 +97428,17 @@
+ }
+ 
+ type agGroup struct {
+-	seq     uint64
+-	f       *os.File // read handle; closed only under the index write lock
+-	end     int64    // end of the last valid frame
+-	size    int64    // file size when last looked at
+-	sealed  bool
+-	live    int64    // bytes of frames that decide their content
+-	ents    []agEnt  // every frame, kept for unsealed groups (the seal index)
+-	damaged []string // invalid regions skipped by the scan
++	seq        uint64
++	f          *os.File // read handle; closed only under the index write lock
++	end        int64    // end of the last valid frame
++	size       int64    // file size when last looked at
++	sealed     bool
++	live       int64    // bytes of frames that decide their content
++	frameBytes int64    // bytes of all indexed record/tomb frames, live or dead
++	sealAt     int64    // verified seal offset; zero without a valid trailer
++	sawTomb    bool     // tomb reclamation has separate rules
++	ents       []agEnt  // every frame, kept for unsealed groups (the seal index)
++	damaged    []string // invalid regions skipped by the scan
+ }
+ 
+ // agLog is the derived index of every group file.
+@@ -97524,7 +97527,11 @@
+ }
+ 
+ // agReadSeal returns the frames a sealed group's index lists, or ok false (the caller scans instead).
+-func agReadSeal(f *os.File, seq uint64, size int64) (ents []agEnt, end int64, ok bool) {
++func agReadSeal(f *os.File, seq uint64, size int64) ([]agEnt, int64, bool) {
++	return agReadSealAt(f, seq, size, nil)
++}
++
++func agReadSealAt(f *os.File, seq uint64, size int64, sealAt *int64) (ents []agEnt, end int64, ok bool) {
+ 	if size < agHeaderLen+agFrameOver+agTrailerLen {
+ 		return nil, 0, false
+ 	}
+@@ -97573,6 +97580,9 @@
+ 		prev = e.loc.off + e.loc.n
+ 		ents = append(ents, e)
+ 	}
++	if len(p) == 0 && sealAt != nil {
++		*sealAt = so
++	}
+ 	return ents, so + n + agTrailerLen, len(p) == 0
+ }
+ 
+@@ -97628,7 +97638,7 @@
+ 		f.Close()
+ 		return nil, fmt.Errorf("%w: %s header", errAG, filepath.Base(path))
+ 	}
+-	if ents, end, ok := agReadSeal(f, seq, g.size); ok {
++	if ents, end, ok := agReadSealAt(f, seq, g.size, &g.sealAt); ok {
+ 		g.ents, g.end, g.sealed = ents, end, true
+ 		return g, nil
+ 	}
+@@ -97652,6 +97662,8 @@
+ 		}
+ 		x.win[e.sha] = e.loc
+ 		g.live += e.loc.n
++		g.frameBytes += e.loc.n
++		g.sawTomb = g.sawTomb || e.loc.kind == agTombFrame
+ 	}
+ 	if !g.sealed {
+ 		g.ents = append(g.ents, ents...)
+@@ -98054,6 +98066,7 @@
+ 	}
+ 	x.mu.Lock()
+ 	g.sealed, g.end, g.size, g.ents, x.appending = true, at+int64(len(b)), at+int64(len(b)), nil, false
++	g.sealAt = at
+ 	x.mu.Unlock()
+ 	fireTestHook(hookAGSealed)
+ 	return nil
+@@ -98224,6 +98237,11 @@
+ 	DamagedRetained int   `json:"damaged_groups_retained,omitempty"`
+ }
+ 
++// allLiveDense excludes groups which cannot reclaim a record, tomb, or gap.
++func (g *agGroup) allLiveDense() bool {
++	return g.sealed && !g.sawTomb && g.live == g.frameBytes && g.sealAt == agHeaderLen+g.frameBytes
++}
++
+ // agCompact regroups legacy record files (when grouping is on) and rewrites sealed groups whose live
+ // fraction is below agCompactLive. The caller owns reclamation: an exclusive store lock, or online
+ // maintenance holding the reader lease. Readers of this process wait only for the index swap.
+@@ -98269,7 +98287,7 @@
+ 			rep.DamagedRetained++ // never rewritten: verify reports it, repair is explicit
+ 			continue
+ 		}
+-		if g.sealed && float64(g.live) < agCompactLive*float64(g.end-agHeaderLen) {
++		if g.sealed && !g.allLiveDense() && float64(g.live) < agCompactLive*float64(g.end-agHeaderLen) {
+ 			victims = append(victims, g)
+ 		}
+ 	}

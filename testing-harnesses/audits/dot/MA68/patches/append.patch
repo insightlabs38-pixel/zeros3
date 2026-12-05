@@ -1,0 +1,33 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -97935,17 +97935,25 @@
+ 		if err != nil {
+ 			return err
+ 		}
+-		var buf []byte
+ 		var ents []agEnt
+ 		off := g.end
+-		for len(frames) > 0 && (len(ents) == 0 || off+int64(len(frames[0])) <= agTargetBytes) {
+-			fr := frames[0]
++		batch, size := 0, 0
++		for batch < len(frames) && (batch == 0 || off+int64(len(frames[batch])) <= agTargetBytes) {
++			fr := frames[batch]
+ 			kind, p, n, _ := agParse(fr)
+ 			ents = append(ents, agEnt{agFrameSHA(kind, p), agLoc{g.seq, off, n, kind}})
+-			buf = append(buf, fr...)
+ 			off += n
+-			frames = frames[1:]
++			size += len(fr)
++			batch++
+ 		}
++		buf := frames[0] // the usual single-record commit needs no intermediate copy
++		if batch > 1 {
++			buf = make([]byte, 0, size)
++			for _, fr := range frames[:batch] {
++				buf = append(buf, fr...)
++			}
++		}
++		frames = frames[batch:]
+ 		if err := s.agWrite(g, buf, g.end, pub); err != nil {
+ 			return err
+ 		}

@@ -1,0 +1,338 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -97428,14 +97428,17 @@
+ }
+ 
+ type agGroup struct {
+-	seq     uint64
+-	f       *os.File // read handle; closed only under the index write lock
+-	end     int64    // end of the last valid frame
+-	size    int64    // file size when last looked at
+-	sealed  bool
+-	live    int64    // bytes of frames that decide their content
+-	ents    []agEnt  // every frame, kept for unsealed groups (the seal index)
+-	damaged []string // invalid regions skipped by the scan
++	seq        uint64
++	f          *os.File // read handle; closed only under the index write lock
++	end        int64    // end of the last valid frame
++	size       int64    // file size when last looked at
++	sealed     bool
++	live       int64    // bytes of frames that decide their content
++	frameBytes int64    // bytes of all indexed record/tomb frames, live or dead
++	sealAt     int64    // verified seal offset; zero without a valid trailer
++	sawTomb    bool     // tomb reclamation has separate rules
++	ents       []agEnt  // every frame, kept for unsealed groups (the seal index)
++	damaged    []string // invalid regions skipped by the scan
+ }
+ 
+ // agLog is the derived index of every group file.
+@@ -97446,7 +97449,7 @@
+ 	groups    map[uint64]*agGroup
+ 	last      uint64
+ 	win       map[[32]byte]agLoc
+-	older     map[[32]byte][]uint64 // groups holding superseded frames of a content (with multiplicity)
++	older     map[[32]byte][]uint64 // distinct groups holding superseded frames, in log order
+ }
+ 
+ func (s *Store) agDir() string { return filepath.Join(s.authDir(), agDirName) }
+@@ -97512,8 +97515,21 @@
+ 	return binary.LittleEndian.AppendUint64(b, seq)
+ }
+ 
++func agSealPayloadSize(ents []agEnt) int {
++	width := func(v uint64) int { return max(1, (bits.Len64(v)+6)/7) }
++	n := width(uint64(len(ents)))
++	for _, e := range ents {
++		n += 33 + width(uint64(e.loc.off)) + width(uint64(e.loc.n))
++	}
++	return n
++}
++
+ func agSealPayload(ents []agEnt) []byte {
+-	b := binary.AppendUvarint(nil, uint64(len(ents)))
++	return agSealAppend(make([]byte, 0, agSealPayloadSize(ents)), ents)
++}
++
++func agSealAppend(b []byte, ents []agEnt) []byte {
++	b = binary.AppendUvarint(b, uint64(len(ents)))
+ 	for _, e := range ents {
+ 		b = append(b, e.loc.kind)
+ 		b = append(b, e.sha[:]...)
+@@ -97524,7 +97540,11 @@
+ }
+ 
+ // agReadSeal returns the frames a sealed group's index lists, or ok false (the caller scans instead).
+-func agReadSeal(f *os.File, seq uint64, size int64) (ents []agEnt, end int64, ok bool) {
++func agReadSeal(f *os.File, seq uint64, size int64) ([]agEnt, int64, bool) {
++	return agReadSealAt(f, seq, size, nil)
++}
++
++func agReadSealAt(f *os.File, seq uint64, size int64, sealAt *int64) (ents []agEnt, end int64, ok bool) {
+ 	if size < agHeaderLen+agFrameOver+agTrailerLen {
+ 		return nil, 0, false
+ 	}
+@@ -97549,6 +97569,12 @@
+ 		return nil, 0, false
+ 	}
+ 	p = p[k:]
++	if cnt > uint64(len(p))/35 {
++		return nil, 0, false
++	}
++	if cnt != 0 {
++		ents = make([]agEnt, 0, cnt)
++	}
+ 	prev := int64(agHeaderLen)
+ 	for i := uint64(0); i < cnt; i++ {
+ 		if len(p) < 33 {
+@@ -97573,23 +97599,32 @@
+ 		prev = e.loc.off + e.loc.n
+ 		ents = append(ents, e)
+ 	}
++	if len(p) == 0 && sealAt != nil {
++		*sealAt = so
++	}
+ 	return ents, so + n + agTrailerLen, len(p) == 0
+ }
+ 
+ // agScan lists the valid frames of b (a whole group file from offset from). A region that fails is
+ // skipped when a valid frame follows it (damage); otherwise the scan ends there (a torn tail).
+-func agScan(b []byte, seq uint64, from int64) (ents []agEnt, end int64, sealed bool, damaged []string) {
++func agScan(b []byte, seq uint64, from int64) ([]agEnt, int64, bool, []string) {
++	return agScanSpan(b, seq, from, 0)
++}
++
++// agScanSpan uses the same on-disk locations even when b starts at a verified cursor.
++func agScanSpan(b []byte, seq uint64, from, base int64) (ents []agEnt, end int64, sealed bool, damaged []string) {
+ 	off := from
+-	for off < int64(len(b)) {
+-		kind, p, n, ok := agParse(b[off:])
++	limit := base + int64(len(b))
++	for off < limit {
++		kind, p, n, ok := agParse(b[off-base:])
+ 		if !ok {
+ 			next := int64(-1)
+-			for i := off + 1; i < int64(len(b)); {
+-				j := bytes.Index(b[i:], []byte(agFrameMagic))
++			for i := off + 1; i < limit; {
++				j := bytes.Index(b[i-base:], []byte(agFrameMagic))
+ 				if j < 0 {
+ 					break
+ 				}
+-				if _, _, _, ok := agParse(b[i+int64(j):]); ok {
++				if _, _, _, ok := agParse(b[i-base+int64(j):]); ok {
+ 					next = i + int64(j)
+ 					break
+ 				}
+@@ -97628,7 +97663,7 @@
+ 		f.Close()
+ 		return nil, fmt.Errorf("%w: %s header", errAG, filepath.Base(path))
+ 	}
+-	if ents, end, ok := agReadSeal(f, seq, g.size); ok {
++	if ents, end, ok := agReadSealAt(f, seq, g.size, &g.sealAt); ok {
+ 		g.ents, g.end, g.sealed = ents, end, true
+ 		return g, nil
+ 	}
+@@ -97642,22 +97677,38 @@
+ }
+ 
+ // apply makes frames the latest of their contents (caller holds mu for writing).
+-func (x *agLog) apply(g *agGroup, ents []agEnt) {
++func (x *agLog) indexEntries(g *agGroup, ents []agEnt) {
+ 	for _, e := range ents {
+ 		if prev, ok := x.win[e.sha]; ok {
+ 			if pg := x.groups[prev.seq]; pg != nil {
+ 				pg.live -= prev.n
+ 			}
+-			x.older[e.sha] = append(x.older[e.sha], prev.seq)
++			qs := x.older[e.sha]
++			if len(qs) == 0 || qs[len(qs)-1] != prev.seq {
++				x.older[e.sha] = append(qs, prev.seq)
++			}
+ 		}
+ 		x.win[e.sha] = e.loc
+ 		g.live += e.loc.n
++		g.frameBytes += e.loc.n
++		g.sawTomb = g.sawTomb || e.loc.kind == agTombFrame
+ 	}
++}
++
++func (x *agLog) apply(g *agGroup, ents []agEnt) {
++	x.indexEntries(g, ents)
+ 	if !g.sealed {
+ 		g.ents = append(g.ents, ents...)
+ 	}
+ }
+ 
++func (x *agLog) indexOpened(g *agGroup) {
++	x.indexEntries(g, g.ents)
++	if g.sealed {
++		g.ents = nil
++	}
++}
++
+ // agHasGroups reports, under the log's lock, whether any group has been indexed (a reload may be resetting it).
+ func (s *Store) agHasGroups() bool {
+ 	x := &s.auth.ag
+@@ -97700,12 +97751,7 @@
+ 		}
+ 		x.groups[q] = g
+ 		x.last = q
+-		fr := g.ents
+-		g.ents = nil
+-		x.apply(g, fr)
+-		if g.sealed {
+-			g.ents = nil
+-		}
++		x.indexOpened(g)
+ 	}
+ 	x.loaded = true
+ 	return nil
+@@ -97752,12 +97798,15 @@
+ 			return s.agReloadLocked()
+ 		}
+ 		if fi.Size() != g.size {
+-			b, err := io.ReadAll(io.NewSectionReader(g.f, 0, fi.Size()))
++			// The previously indexed prefix is immutable. Retain the exact old
++			// frame cursor and retry a torn/unrecognized suffix from that cursor.
++			base := min(g.end, fi.Size())
++			b, err := io.ReadAll(io.NewSectionReader(g.f, base, fi.Size()-base))
+ 			if err != nil {
+ 				return err
+ 			}
+ 			g.size = fi.Size()
+-			ents, end, sealed, dmg := agScan(b, g.seq, g.end)
++			ents, end, sealed, dmg := agScanSpan(b, g.seq, g.end, base)
+ 			g.end, g.damaged = end, append(g.damaged, dmg...)
+ 			x.apply(g, ents)
+ 			if sealed {
+@@ -97778,12 +97827,7 @@
+ 			return err
+ 		}
+ 		x.groups[next], x.last = g, next
+-		fr := g.ents
+-		g.ents = nil
+-		x.apply(g, fr)
+-		if g.sealed {
+-			g.ents = nil
+-		}
++		x.indexOpened(g)
+ 	}
+ }
+ 
+@@ -97935,17 +97979,25 @@
+ 		if err != nil {
+ 			return err
+ 		}
+-		var buf []byte
+ 		var ents []agEnt
+ 		off := g.end
+-		for len(frames) > 0 && (len(ents) == 0 || off+int64(len(frames[0])) <= agTargetBytes) {
+-			fr := frames[0]
++		batch, size := 0, 0
++		for batch < len(frames) && (batch == 0 || off+int64(len(frames[batch])) <= agTargetBytes) {
++			fr := frames[batch]
+ 			kind, p, n, _ := agParse(fr)
+ 			ents = append(ents, agEnt{agFrameSHA(kind, p), agLoc{g.seq, off, n, kind}})
+-			buf = append(buf, fr...)
+ 			off += n
+-			frames = frames[1:]
++			size += len(fr)
++			batch++
+ 		}
++		buf := frames[0] // the usual single-record commit needs no intermediate copy
++		if batch > 1 {
++			buf = make([]byte, 0, size)
++			for _, fr := range frames[:batch] {
++				buf = append(buf, fr...)
++			}
++		}
++		frames = frames[batch:]
+ 		if err := s.agWrite(g, buf, g.end, pub); err != nil {
+ 			return err
+ 		}
+@@ -98041,19 +98093,26 @@
+ func (s *Store) agSeal(g *agGroup) error {
+ 	x := &s.auth.ag
+ 	x.mu.RLock()
+-	fr := agFrame(agSealFrame, agSealPayload(g.ents))
+-	x.mu.RUnlock()
+ 	at := g.end
+ 	if g.size > g.end && len(g.damaged) > 0 {
+ 		at = g.size // never overwrite bytes after a damaged region: they may hold valid frames
+ 	}
+-	b := binary.LittleEndian.AppendUint64(fr, uint64(at))
++	n := agSealPayloadSize(g.ents)
++	b := make([]byte, 0, agFrameOver+n+agTrailerLen)
++	b = append(b, agFrameMagic...)
++	b = append(b, agSealFrame)
++	b = binary.LittleEndian.AppendUint32(b, uint32(n))
++	b = agSealAppend(b, g.ents)
++	b = binary.LittleEndian.AppendUint32(b, crc32.Checksum(b[4:], castagnoliTable))
++	x.mu.RUnlock()
++	b = binary.LittleEndian.AppendUint64(b, uint64(at))
+ 	b = append(b, agTrailMagic...)
+ 	if err := s.agWrite(g, b, at, false); err != nil {
+ 		return err
+ 	}
+ 	x.mu.Lock()
+ 	g.sealed, g.end, g.size, g.ents, x.appending = true, at+int64(len(b)), at+int64(len(b)), nil, false
++	g.sealAt = at
+ 	x.mu.Unlock()
+ 	fireTestHook(hookAGSealed)
+ 	return nil
+@@ -98224,6 +98283,11 @@
+ 	DamagedRetained int   `json:"damaged_groups_retained,omitempty"`
+ }
+ 
++// allLiveDense excludes groups which cannot reclaim a record, tomb, or gap.
++func (g *agGroup) allLiveDense() bool {
++	return g.sealed && !g.sawTomb && g.live == g.frameBytes && g.sealAt == agHeaderLen+g.frameBytes
++}
++
+ // agCompact regroups legacy record files (when grouping is on) and rewrites sealed groups whose live
+ // fraction is below agCompactLive. The caller owns reclamation: an exclusive store lock, or online
+ // maintenance holding the reader lease. Readers of this process wait only for the index swap.
+@@ -98269,7 +98333,7 @@
+ 			rep.DamagedRetained++ // never rewritten: verify reports it, repair is explicit
+ 			continue
+ 		}
+-		if g.sealed && float64(g.live) < agCompactLive*float64(g.end-agHeaderLen) {
++		if g.sealed && !g.allLiveDense() && float64(g.live) < agCompactLive*float64(g.end-agHeaderLen) {
+ 			victims = append(victims, g)
+ 		}
+ 	}
+@@ -98309,10 +98373,13 @@
+ 		if len(dmg) > 0 {
+ 			return fmt.Errorf("%w: group %016x changed under compaction", errAG, g.seq)
+ 		}
++		first := len(frames)
++		var keep int64
+ 		for _, e := range ents {
+ 			x.mu.RLock()
+ 			w := x.win[e.sha]
+-			outside := slices.ContainsFunc(x.older[e.sha], func(q uint64) bool { return !in[q] })
++			outside := w == e.loc && e.loc.kind == agTombFrame &&
++				slices.ContainsFunc(x.older[e.sha], func(q uint64) bool { return !in[q] })
+ 			x.mu.RUnlock()
+ 			if w != e.loc {
+ 				continue // superseded
+@@ -98325,8 +98392,19 @@
+ 				continue
+ 			}
+ 			frames = append(frames, b[e.loc.off:e.loc.off+e.loc.n])
++			keep += e.loc.n
+ 			rep.BytesCopied += e.loc.n
+ 		}
++		// Holding a few spans from a dead group otherwise pins its entire scan
++		// buffer until every victim is selected and the durable append finishes.
++		if keep > 0 && keep <= int64(len(b))/2 {
++			dense := make([]byte, 0, keep)
++			for i := first; i < len(frames); i++ {
++				at := len(dense)
++				dense = append(dense, frames[i]...)
++				frames[i] = dense[at:len(dense):len(dense)]
++			}
++		}
+ 	}
+ 	// A dropped tomb must not uncover its legacy file: unlink those first.
+ 	if err := s.agDropLegacy(legacy); err != nil {

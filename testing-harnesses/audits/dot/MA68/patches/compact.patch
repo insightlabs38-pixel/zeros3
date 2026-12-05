@@ -1,0 +1,31 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -98309,6 +98309,8 @@
+ 		if len(dmg) > 0 {
+ 			return fmt.Errorf("%w: group %016x changed under compaction", errAG, g.seq)
+ 		}
++		first := len(frames)
++		var keep int64
+ 		for _, e := range ents {
+ 			x.mu.RLock()
+ 			w := x.win[e.sha]
+@@ -98325,8 +98327,19 @@
+ 				continue
+ 			}
+ 			frames = append(frames, b[e.loc.off:e.loc.off+e.loc.n])
++			keep += e.loc.n
+ 			rep.BytesCopied += e.loc.n
+ 		}
++		// Holding a few spans from a dead group otherwise pins its entire scan
++		// buffer until every victim is selected and the durable append finishes.
++		if keep > 0 && keep <= int64(len(b))/2 {
++			dense := make([]byte, 0, keep)
++			for i := first; i < len(frames); i++ {
++				at := len(dense)
++				dense = append(dense, frames[i]...)
++				frames[i] = dense[at:len(dense):len(dense)]
++			}
++		}
+ 	}
+ 	// A dropped tomb must not uncover its legacy file: unlink those first.
+ 	if err := s.agDropLegacy(legacy); err != nil {

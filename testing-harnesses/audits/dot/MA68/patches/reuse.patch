@@ -1,0 +1,62 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -97642,7 +97642,7 @@
+ }
+ 
+ // apply makes frames the latest of their contents (caller holds mu for writing).
+-func (x *agLog) apply(g *agGroup, ents []agEnt) {
++func (x *agLog) indexEntries(g *agGroup, ents []agEnt) {
+ 	for _, e := range ents {
+ 		if prev, ok := x.win[e.sha]; ok {
+ 			if pg := x.groups[prev.seq]; pg != nil {
+@@ -97653,11 +97653,22 @@
+ 		x.win[e.sha] = e.loc
+ 		g.live += e.loc.n
+ 	}
++}
++
++func (x *agLog) apply(g *agGroup, ents []agEnt) {
++	x.indexEntries(g, ents)
+ 	if !g.sealed {
+ 		g.ents = append(g.ents, ents...)
+ 	}
+ }
+ 
++func (x *agLog) indexOpened(g *agGroup) {
++	x.indexEntries(g, g.ents)
++	if g.sealed {
++		g.ents = nil
++	}
++}
++
+ // agHasGroups reports, under the log's lock, whether any group has been indexed (a reload may be resetting it).
+ func (s *Store) agHasGroups() bool {
+ 	x := &s.auth.ag
+@@ -97700,12 +97711,7 @@
+ 		}
+ 		x.groups[q] = g
+ 		x.last = q
+-		fr := g.ents
+-		g.ents = nil
+-		x.apply(g, fr)
+-		if g.sealed {
+-			g.ents = nil
+-		}
++		x.indexOpened(g)
+ 	}
+ 	x.loaded = true
+ 	return nil
+@@ -97778,12 +97784,7 @@
+ 			return err
+ 		}
+ 		x.groups[next], x.last = g, next
+-		fr := g.ents
+-		g.ents = nil
+-		x.apply(g, fr)
+-		if g.sealed {
+-			g.ents = nil
+-		}
++		x.indexOpened(g)
+ 	}
+ }
+ 

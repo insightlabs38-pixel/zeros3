@@ -1,0 +1,23 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -97446,7 +97446,7 @@
+ 	groups    map[uint64]*agGroup
+ 	last      uint64
+ 	win       map[[32]byte]agLoc
+-	older     map[[32]byte][]uint64 // groups holding superseded frames of a content (with multiplicity)
++	older     map[[32]byte][]uint64 // distinct groups holding superseded frames, in log order
+ }
+ 
+ func (s *Store) agDir() string { return filepath.Join(s.authDir(), agDirName) }
+@@ -97648,7 +97648,10 @@
+ 			if pg := x.groups[prev.seq]; pg != nil {
+ 				pg.live -= prev.n
+ 			}
+-			x.older[e.sha] = append(x.older[e.sha], prev.seq)
++			qs := x.older[e.sha]
++			if len(qs) == 0 || qs[len(qs)-1] != prev.seq {
++				x.older[e.sha] = append(qs, prev.seq)
++			}
+ 		}
+ 		x.win[e.sha] = e.loc
+ 		g.live += e.loc.n

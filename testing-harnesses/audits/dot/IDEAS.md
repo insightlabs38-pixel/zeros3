@@ -415,3 +415,9 @@ A future index could leave the existing recipe digest unchanged if separately ke
 
 ### LR42-IDEA-02: Coalesce explicit spans under nested authority
 The request-local predicted extent traded fewer logical body calls for no extra bytes compared with narrow replay on two 64 KiB fixtures. Shape real nested hot/cold body-call costs and adjacent prefetch rather than importing the local sleep model.
+
+### MA68-IDEA-01: Preserve tight active-group resident capacity
+Reusing parsed active entries avoids a transient copy but retained 10–40% larger row extents on four of six shapes. If open time becomes significant, investigate exact sizing only with an allocator-correct retained-memory gate.
+
+### MA68-IDEA-02: Select group compaction by actual reclaimable work
+All-live, contiguous and tomb-free groups cannot shed record bytes. Keep the proven guard; test a broader byte-benefit estimate separately for mixed tombs, legacy overlap, skewed groups and format-block allocation before changing remaining threshold policy.
