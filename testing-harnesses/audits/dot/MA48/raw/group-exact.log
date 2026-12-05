@@ -1,0 +1,25 @@
+=== RUN   TestMA48OrderExact
+    planner_test.go:101: MA48ORDER shape=sparse n=1 checked=0 sha=2ea9ab9198d1638007400cd2c3bef1cc745b864b76011a0e1bc52180ac6452d4
+    planner_test.go:101: MA48ORDER shape=sparse n=17 checked=82 sha=4ff13a3eed25f9c82d861f1b566b787b611b3b6359bbe2b2e9bfa3d1aa958338
+    planner_test.go:101: MA48ORDER shape=sparse n=823 checked=1145 sha=04223aea20f84505d1e39bb87ec5cb561001ba8937a0e68d6569e4d90ecaffae
+    planner_test.go:101: MA48ORDER shape=sparse n=16001 checked=1829 sha=56c2b10ab4366d173e309d54c51307de48f2818a0c343d7179b27b18a5334c33
+    planner_test.go:101: MA48ORDER shape=mixed n=1 checked=0 sha=2ea9ab9198d1638007400cd2c3bef1cc745b864b76011a0e1bc52180ac6452d4
+    planner_test.go:101: MA48ORDER shape=mixed n=17 checked=82 sha=b299589b563e52cbc88fb0d5b9730c48170aaac84d2e827ec6e59b31765e31db
+    planner_test.go:101: MA48ORDER shape=mixed n=823 checked=1279 sha=c1a0ff8dd2f5e4dae0c46420e32248a0822507feca91e204e30a643ce81c58de
+    planner_test.go:101: MA48ORDER shape=mixed n=16001 checked=10638 sha=e32ca3f3a03347e4473b0e43579c83f94f7821095d6ef3eb35f7f247eb668cf4
+    planner_test.go:101: MA48ORDER shape=history n=1 checked=0 sha=2ea9ab9198d1638007400cd2c3bef1cc745b864b76011a0e1bc52180ac6452d4
+    planner_test.go:101: MA48ORDER shape=history n=17 checked=82 sha=4ff13a3eed25f9c82d861f1b566b787b611b3b6359bbe2b2e9bfa3d1aa958338
+    planner_test.go:101: MA48ORDER shape=history n=823 checked=1521 sha=2e602ed520e7f9a0bab96e2ed1de9e9a40b8ae3b6b523374a81241fee5aafe9b
+    planner_test.go:101: MA48ORDER shape=history n=16001 checked=28269 sha=c09fb285bc5e5ddf122e2f7c5c956ef045f9c929b6f2b1a90304338e703eb120
+    planner_test.go:101: MA48ORDER shape=ties n=1 checked=0 sha=2ea9ab9198d1638007400cd2c3bef1cc745b864b76011a0e1bc52180ac6452d4
+    planner_test.go:101: MA48ORDER shape=ties n=17 checked=82 sha=4ff13a3eed25f9c82d861f1b566b787b611b3b6359bbe2b2e9bfa3d1aa958338
+    planner_test.go:101: MA48ORDER shape=ties n=823 checked=1521 sha=dbb6052760a7915dc3f5c9cdf37b8785378800d2231eb7240ef730159ddb429e
+    planner_test.go:101: MA48ORDER shape=ties n=16001 checked=28269 sha=e7ecba98cf68d5ebd2fac3bc2801ad325de57fcfe1112b5a4dfbe081b567537b
+--- PASS: TestMA48OrderExact (0.28s)
+=== RUN   TestMA48GroupExact
+    planner_test.go:171: MA48GROUP members=1 unique=7 reclaim=1539 all=2158
+    planner_test.go:171: MA48GROUP members=8 unique=63 reclaim=18114 all=20023
+    planner_test.go:171: MA48GROUP members=47 unique=375 reclaim=106633 all=120020
+    planner_test.go:171: MA48GROUP members=128 unique=1035 reclaim=297288 all=332167
+--- PASS: TestMA48GroupExact (0.00s)
+PASS

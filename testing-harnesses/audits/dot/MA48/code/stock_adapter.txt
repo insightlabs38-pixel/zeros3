@@ -1,0 +1,5 @@
+package main
+func ma48FastGroup(m *authMigrator,indices []int)int64{
+	c:=m.groupCDCRefs(indices)
+	return m.groupReclaimable(indices,c)
+}
