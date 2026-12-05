@@ -1,0 +1,39 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -127561,14 +127561,29 @@
+ 			}
+ 			packed := b[pos : pos+size]
+ 			pos += size
+-			for j := 0; j < per && len(out) < count; j++ {
+-				var v uint64
+-				for bit := 0; bit < int(width); bit++ {
+-					at := j*int(width) + bit
+-					v |= uint64(packed[at/8]>>uint(at%8)&1) << uint(bit)
++			records := min(per, count-len(out))
++			var acc uint64
++			var have uint
++			off := 0
++			w := uint(width)
++			mask := (uint64(1) << w) - 1
++			for j := 0; j < records; j++ {
++				if have < w {
++					if off+4 <= len(packed) {
++						acc |= uint64(binary.LittleEndian.Uint32(packed[off:])) << have
++						have += 32
++						off += 4
++					} else {
++						for have < w {
++							acc |= uint64(packed[off]) << have
++							off++
++							have += 8
++						}
++					}
+ 				}
+-				// Parquet INT32 delta arithmetic wraps modulo 2^32. Lengths themselves
+-				// must remain nonnegative; signed overflow cannot allocate a huge record.
++				v := acc & mask
++				acc >>= w
++				have -= w
+ 				last = int64(int32(uint32(last) + uint32(mind) + uint32(v)))
+ 				if last < 0 {
+ 					return nil, 0, repPQcorrupt("negative delta length")

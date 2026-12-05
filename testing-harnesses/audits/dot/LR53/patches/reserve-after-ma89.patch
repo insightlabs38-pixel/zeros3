@@ -1,0 +1,23 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -127589,6 +127589,10 @@
+ 		return r, nil, e
+ 	}
+ 	pos := used
++	if count > 0 {
++		r.buf = make([]byte, 0, min(128<<10, len(b)-used+4*count))
++		r.ends = make([]int, 0, min(8192, count))
++	}
+ 	for _, n := range lengths {
+ 		if n > lim.MaxValue || n > len(b)-pos {
+ 			return r, nil, repPQcorrupt("delta string length")
+@@ -127611,7 +127615,8 @@
+ 	if e != nil || used != len(prefix) {
+ 		return nil, false
+ 	}
+-	out := append([]byte(nil), prefix...)
++	out := make([]byte, 0, len(prefix)+max(0, len(r.buf)-4*r.n))
++	out = append(out, prefix...)
+ 	for i, n := range lengths {
+ 		value := r.at(i)
+ 		if len(value) < 4 || int(binary.LittleEndian.Uint32(value)) != n || len(value) != n+4 {

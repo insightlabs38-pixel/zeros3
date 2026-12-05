@@ -1,0 +1,92 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -127491,7 +127491,7 @@
+ // deltaLengths decodes the DELTA_BINARY_PACKED length prefix. It retains the
+ // original prefix for replay, so block geometry, widths and padding stay exact.
+ // It deliberately bounds one page to 1M values and 64K-value blocks.
+-func repPQdeltaLengths(b []byte, count int) ([]int, int, error) {
++func repPQdeltaLengths(b []byte, count int) ([]int32, int, error) {
+ 	if count < 0 || count > 1<<20 {
+ 		return nil, 0, repPQunsupported("delta length count")
+ 	}
+@@ -127537,8 +127537,8 @@
+ 	if !ok || first < 0 || first > 1<<31-1 {
+ 		return nil, 0, repPQcorrupt("delta first length")
+ 	}
+-	out := make([]int, 0, count)
+-	out = append(out, int(first))
++	out := make([]int32, 0, min(count, 16384))
++	out = append(out, int32(first))
+ 	last := first
+ 	per := int(block / minis)
+ 	for len(out) < count {
+@@ -127561,19 +127561,34 @@
+ 			}
+ 			packed := b[pos : pos+size]
+ 			pos += size
+-			for j := 0; j < per && len(out) < count; j++ {
+-				var v uint64
+-				for bit := 0; bit < int(width); bit++ {
+-					at := j*int(width) + bit
+-					v |= uint64(packed[at/8]>>uint(at%8)&1) << uint(bit)
++			records := min(per, count-len(out))
++			var acc uint64
++			var have uint
++			off := 0
++			w := uint(width)
++			mask := (uint64(1) << w) - 1
++			for j := 0; j < records; j++ {
++				if have < w {
++					if off+4 <= len(packed) {
++						acc |= uint64(binary.LittleEndian.Uint32(packed[off:])) << have
++						have += 32
++						off += 4
++					} else {
++						for have < w {
++							acc |= uint64(packed[off]) << have
++							off++
++							have += 8
++						}
++					}
+ 				}
+-				// Parquet INT32 delta arithmetic wraps modulo 2^32. Lengths themselves
+-				// must remain nonnegative; signed overflow cannot allocate a huge record.
++				v := acc & mask
++				acc >>= w
++				have -= w
+ 				last = int64(int32(uint32(last) + uint32(mind) + uint32(v)))
+ 				if last < 0 {
+ 					return nil, 0, repPQcorrupt("negative delta length")
+ 				}
+-				out = append(out, int(last))
++				out = append(out, int32(last))
+ 			}
+ 		}
+ 	}
+@@ -127589,7 +127604,12 @@
+ 		return r, nil, e
+ 	}
+ 	pos := used
+-	for _, n := range lengths {
++	if count > 0 {
++		r.buf = make([]byte, 0, min(128<<10, len(b)-used+4*count))
++		r.ends = make([]int, 0, min(8192, count))
++	}
++	for _, length := range lengths {
++		n := int(length)
+ 		if n > lim.MaxValue || n > len(b)-pos {
+ 			return r, nil, repPQcorrupt("delta string length")
+ 		}
+@@ -127611,8 +127631,10 @@
+ 	if e != nil || used != len(prefix) {
+ 		return nil, false
+ 	}
+-	out := append([]byte(nil), prefix...)
+-	for i, n := range lengths {
++	out := make([]byte, 0, len(prefix)+max(0, len(r.buf)-4*r.n))
++	out = append(out, prefix...)
++	for i, length := range lengths {
++		n := int(length)
+ 		value := r.at(i)
+ 		if len(value) < 4 || int(binary.LittleEndian.Uint32(value)) != n || len(value) != n+4 {
+ 			return nil, false

@@ -1,0 +1,43 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -127491,6 +127491,18 @@
+ // deltaLengths decodes the DELTA_BINARY_PACKED length prefix. It retains the
+ // original prefix for replay, so block geometry, widths and padding stay exact.
+ // It deliberately bounds one page to 1M values and 64K-value blocks.
++// Use an in-window load only; the checked tail needs at most eight bytes.
++func repPQdeltaWindow(p []byte, bits uint) uint64 {
++	if len(p) >= 8 {
++		return binary.LittleEndian.Uint64(p)
++	}
++	var v uint64
++	for i := uint(0); i < (bits+7)/8; i++ {
++		v |= uint64(p[i]) << (8 * i)
++	}
++	return v
++}
++
+ func repPQdeltaLengths(b []byte, count int) ([]int, int, error) {
+ 	if count < 0 || count > 1<<20 {
+ 		return nil, 0, repPQunsupported("delta length count")
+@@ -127561,14 +127573,15 @@
+ 			}
+ 			packed := b[pos : pos+size]
+ 			pos += size
+-			for j := 0; j < per && len(out) < count; j++ {
++			records := min(per, count-len(out))
++			w := uint(width)
++			mask := (uint64(1) << w) - 1
++			for j := 0; j < records; j++ {
+ 				var v uint64
+-				for bit := 0; bit < int(width); bit++ {
+-					at := j*int(width) + bit
+-					v |= uint64(packed[at/8]>>uint(at%8)&1) << uint(bit)
++				if w != 0 {
++					at := uint(j) * w
++					v = repPQdeltaWindow(packed[at/8:], at%8+w) >> (at % 8) & mask
+ 				}
+-				// Parquet INT32 delta arithmetic wraps modulo 2^32. Lengths themselves
+-				// must remain nonnegative; signed overflow cannot allocate a huge record.
+ 				last = int64(int32(uint32(last) + uint32(mind) + uint32(v)))
+ 				if last < 0 {
+ 					return nil, 0, repPQcorrupt("negative delta length")

@@ -1,0 +1,5 @@
+# LR53 phase A: Exact native delta-length code and source evidence
+
+Seven original papers and theses (386 pages delivered, targeted thesis chapters), plus the 2026 Velox exact DELTA decoder report and current Apache format specification, guided four independent scalar Go kernels. Preserve Parquet's physical bit order and original width/byte-padding, instead of writing a FastLanes layout.
+
+All 1,980 local differential width/count/tail cases matched the unchanged parser across each lane. Six real DELTA_LENGTH_BYTE_ARRAY physical tables (240,000 total original lines across the Go, SQLite and libarchive release families; plain and Snappy) match per-page, source I/O, exact recipe/replay, and whole-output receipts in every variant. The first SQLite uncompressed comparison went 36.2→4.0 µs to unpack, with the native round trip 258.7→69.6 µs and 647→169 KB allocated using staged refill plus bounded materialization. Complete matched rounds, older-format/signed proof, fuzz, and whole decode/encode pricing continue before selecting the patch.

@@ -1,0 +1,51 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -127491,7 +127491,7 @@
+ // deltaLengths decodes the DELTA_BINARY_PACKED length prefix. It retains the
+ // original prefix for replay, so block geometry, widths and padding stay exact.
+ // It deliberately bounds one page to 1M values and 64K-value blocks.
+-func repPQdeltaLengths(b []byte, count int) ([]int, int, error) {
++func repPQdeltaLengths(b []byte, count int) ([]int32, int, error) {
+ 	if count < 0 || count > 1<<20 {
+ 		return nil, 0, repPQunsupported("delta length count")
+ 	}
+@@ -127537,8 +127537,8 @@
+ 	if !ok || first < 0 || first > 1<<31-1 {
+ 		return nil, 0, repPQcorrupt("delta first length")
+ 	}
+-	out := make([]int, 0, count)
+-	out = append(out, int(first))
++	out := make([]int32, 0, min(count, 16384))
++	out = append(out, int32(first))
+ 	last := first
+ 	per := int(block / minis)
+ 	for len(out) < count {
+@@ -127573,7 +127573,7 @@
+ 				if last < 0 {
+ 					return nil, 0, repPQcorrupt("negative delta length")
+ 				}
+-				out = append(out, int(last))
++				out = append(out, int32(last))
+ 			}
+ 		}
+ 	}
+@@ -127589,7 +127589,8 @@
+ 		return r, nil, e
+ 	}
+ 	pos := used
+-	for _, n := range lengths {
++	for _, length := range lengths {
++		n := int(length)
+ 		if n > lim.MaxValue || n > len(b)-pos {
+ 			return r, nil, repPQcorrupt("delta string length")
+ 		}
+@@ -127612,7 +127613,8 @@
+ 		return nil, false
+ 	}
+ 	out := append([]byte(nil), prefix...)
+-	for i, n := range lengths {
++	for i, length := range lengths {
++		n := int(length)
+ 		value := r.at(i)
+ 		if len(value) < 4 || int(binary.LittleEndian.Uint32(value)) != n || len(value) != n+4 {
+ 			return nil, false
