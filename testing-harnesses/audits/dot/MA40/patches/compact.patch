@@ -1,0 +1,87 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -72631,10 +72631,11 @@
+ 	symOff  []int32
+ 	symList []uint16
+ 	byBase  []uint16
+-	// Dense inverse of prev, built once the table has served enough lookups to repay
+-	// it: inv[sym*len(dec)+next] is the state prev would find, plus one (0: none).
+-	inv   []uint16
+-	calls int32
++	// Compact dense inverse of multi-state symbols, constructed on first hot use.
++	// invRow maps the symbol to a row; zeros in a row denote absent transitions.
++	invRow []uint8
++	inv    []uint16
++	calls  int32
+ }
+ 
+ // Port source: zeros3-z3/zstdz3/fse.go
+@@ -72671,6 +72672,7 @@
+ 		// Predefined tables are shared across concurrent parser/replay calls.
+ 		// Publish their encoding indexes fully initialized.
+ 		t.initEnc()
++		t.initInv()
+ 		repZSpredTables[i] = t
+ 	}
+ }
+@@ -72899,10 +72901,22 @@
+ // the state whose baseline is the greatest not above next, if its range contains next.
+ func (t *repZSfseTable) initInv() {
+ 	size := len(t.dec)
+-	t.inv = make([]uint16, len(t.counts)*size)
++	rows := 0
++	t.invRow = make([]uint8, len(t.counts))
++	for s := range t.counts {
++		if t.symOff[s+1]-t.symOff[s] > 1 {
++			t.invRow[s] = uint8(rows)
++			rows++
++		}
++	}
++	t.inv = make([]uint16, rows*size)
+ 	for s := range t.counts {
+ 		seg := t.byBase[t.symOff[s]:t.symOff[s+1]]
+-		row := t.inv[s*size : (s+1)*size]
++		if len(seg) < 2 {
++			continue
++		}
++		base := int(t.invRow[s]) * size
++		row := t.inv[base : base+size]
+ 		for i, u := range seg {
+ 			d := t.dec[u]
+ 			lo, hi := int(d.base), size
+@@ -72926,6 +72940,19 @@
+ 	if sym >= len(t.counts) {
+ 		return 0, 0, 0, false
+ 	}
++	seg := t.byBase[t.symOff[sym]:t.symOff[sym+1]]
++	if len(seg) == 0 {
++		return 0, 0, 0, false
++	}
++	if len(seg) == 1 {
++		u := seg[0]
++		d := t.dec[u]
++		delta := next - int(d.base)
++		if uint(delta) >= 1<<d.nb {
++			return 0, 0, 0, false
++		}
++		return int(u), uint32(delta), int(d.nb), true
++	}
+ 	if t.inv == nil && t.calls < 128 {
+ 		t.calls++
+ 		if t.calls == 128 {
+@@ -72933,14 +72960,13 @@
+ 		}
+ 	}
+ 	if t.inv != nil && uint(next) < uint(len(t.dec)) {
+-		u := t.inv[sym*len(t.dec)+next]
++		u := t.inv[int(t.invRow[sym])*len(t.dec)+next]
+ 		if u == 0 {
+ 			return 0, 0, 0, false
+ 		}
+ 		d := t.dec[u-1]
+ 		return int(u - 1), uint32(next - int(d.base)), int(d.nb), true
+ 	}
+-	seg := t.byBase[t.symOff[sym]:t.symOff[sym+1]]
+ 	// first index whose baseline exceeds next (an open-coded sort.Search: this is
+ 	// called once per sequence field and the closure dominated its cost)
+ 	lo, hi := 0, len(seg)

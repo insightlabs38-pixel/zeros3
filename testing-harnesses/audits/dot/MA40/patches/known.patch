@@ -1,0 +1,42 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -73878,7 +73878,7 @@
+ 	rec := repZSBlockRec{Last: last, Type: repZSBlockCompressed, LitMode: h.lit.mode, LitForm: h.lit.form,
+ 		Regen: uint32(h.lit.regen), TreeDesc: h.lit.treeDesc, NSeq: uint32(h.seq.n),
+ 		Modes: h.seq.modes, TabBytes: h.seq.tabBytes, Rank: rank}
+-	re, err := repZSbuildCompressed(&pre, &rec, out, trip)
++	re, err := repZSbuildCompressedUsing(&pre, &rec, out, trip, &h.seq.tabs)
+ 	if err == nil && bytes.Equal(re, content) {
+ 		p.st.TreeBytes += len(rec.TreeDesc)
+ 		if rec.NSeq > 0 {
+@@ -74307,6 +74307,10 @@
+ // buildCompressed re-emits a compressed block's bytes from its record, its plaintext,
+ // its sequences and the state it inherits (read-only).
+ func repZSbuildCompressed(st *repZScodingState, k *repZSBlockRec, plain []byte, trip []repZSseqRec) ([]byte, error) {
++	return repZSbuildCompressedUsing(st, k, plain, trip, nil)
++}
++
++func repZSbuildCompressedUsing(st *repZScodingState, k *repZSBlockRec, plain []byte, trip []repZSseqRec, parsed *[3]*repZSfseTable) ([]byte, error) {
+ 	lits := plain
+ 	if k.NSeq > 0 {
+ 		lits = make([]byte, 0, k.Regen)
+@@ -74396,9 +74400,16 @@
+ 	if k.NSeq == 0 {
+ 		return out, nil
+ 	}
+-	tabs, used, err := repZSparseSeqTables(k.Modes, k.TabBytes, st.fse)
+-	if err != nil || used != len(k.TabBytes) {
+-		return nil, repZSErrMismatch
++	var tabs [3]*repZSfseTable
++	if parsed != nil {
++		// Input scan already checked these exact modes and description bytes.
++		tabs = *parsed
++	} else {
++		t, used, err := repZSparseSeqTables(k.Modes, k.TabBytes, st.fse)
++		if err != nil || used != len(k.TabBytes) {
++			return nil, repZSErrMismatch
++		}
++		tabs = t
+ 	}
+ 	stream, err := repZSencodeSeqs(tabs, trip, k.Rank)
+ 	if err != nil {

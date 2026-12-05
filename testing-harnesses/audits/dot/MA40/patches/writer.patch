@@ -1,0 +1,35 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -74257,7 +74257,7 @@
+ }
+ 
+ // Port source: zeros3-z3/zstdz3/replay.go
+-func repZSencodeSeqs(tabs [3]*repZSfseTable, trip []repZSseqRec, rank [3]uint32) ([]byte, error) {
++func repZSencodeSeqs(dst []byte, tabs [3]*repZSfseTable, trip []repZSseqRec, rank [3]uint32) ([]byte, error) {
+ 	n := len(trip)
+ 	codes := func(i int) (c [3]int, ok bool) {
+ 		t := trip[i]
+@@ -74265,7 +74265,7 @@
+ 		ok = t.ml >= 3 && t.of >= 1 && c[repZSiLL] >= 0 && c[repZSiML] >= 0 && t.ll-repZSllBase[c[repZSiLL]] < 1<<repZSllBits[c[repZSiLL]] && t.ml-repZSmlBase[c[repZSiML]] < 1<<repZSmlBits[c[repZSiML]]
+ 		return
+ 	}
+-	var w repZSrevWriter
++	w := repZSrevWriter{buf: dst}
+ 	extras := func(i int, c [3]int) {
+ 		t := trip[i]
+ 		w.write(t.ll-repZSllBase[c[repZSiLL]], int(repZSllBits[c[repZSiLL]]))
+@@ -74400,13 +74400,9 @@
+ 	if err != nil || used != len(k.TabBytes) {
+ 		return nil, repZSErrMismatch
+ 	}
+-	stream, err := repZSencodeSeqs(tabs, trip, k.Rank)
+-	if err != nil {
+-		return nil, err
+-	}
+ 	out = append(out, k.Modes)
+ 	out = append(out, k.TabBytes...)
+-	return append(out, stream...), nil
++	return repZSencodeSeqs(out, tabs, trip, k.Rank)
+ }
+ 
+ // Port source: zeros3-z3/zstdz3/replay.go

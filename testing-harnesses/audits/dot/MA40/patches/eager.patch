@@ -1,0 +1,10 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -72671,6 +72671,7 @@
+ 		// Predefined tables are shared across concurrent parser/replay calls.
+ 		// Publish their encoding indexes fully initialized.
+ 		t.initEnc()
++		t.initInv()
+ 		repZSpredTables[i] = t
+ 	}
+ }
