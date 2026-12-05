@@ -28,7 +28,17 @@ func TestMA41StoreTrace(t *testing.T) {
 			if sg.block < 0 || sg.n < 4096 {
 				continue
 			}
-			for _, width := range []int64{4096, min(65536, sg.n)} {
+			// Include aligned, interior, and two-segment ranges without repeating cache keys.
+			type geometry struct{ off, n int64 }
+			cases := []geometry{{sg.off, 4096}, {sg.off, min(65536, sg.n)},
+				{sg.off + sg.n/2, min(4096, sg.n-sg.n/2)},
+				{sg.off + sg.n - 2048, min(4096, int64(len(raw))-sg.off-sg.n+2048)}}
+			seen := make(map[geometry]bool, len(cases))
+			for _, req := range cases {
+				if seen[req] {
+					continue
+				}
+				seen[req] = true
 				var a repReadStats
 				var c repCodecTrace
 				repSourceObserver = func(rs repReadStats, tr repCodecTrace) {
@@ -37,12 +47,12 @@ func TestMA41StoreTrace(t *testing.T) {
 					a.StoredBytes += rs.StoredBytes
 					c.add(tr)
 				}
-				got, e := seekRead(t, l.s, root, sg.off, width)
+				got, e := seekRead(t, l.s, root, req.off, req.n)
 				repSourceObserver = nil
-				if e != nil || !bytes.Equal(got, raw[sg.off:sg.off+width]) {
-					t.Fatalf("%s %d/%d exact: %v", name, sg.off, width, e)
+				if e != nil || !bytes.Equal(got, raw[req.off:req.off+req.n]) {
+					t.Fatalf("%s %d/%d exact: %v", name, req.off, req.n, e)
 				}
-				t.Logf("MA41TRACE family=%s offset=%d n=%d chunks=%d physicalPayload=%d logicalComponent=%d plain=%d units=%d rebuilt=%d", name, sg.off, width, a.Chunks, a.StoredBytes, a.LogicalBytes, c.PlainBytes, c.UnitBytes, c.OutBytes)
+				t.Logf("MA41TRACE family=%s offset=%d n=%d chunks=%d physicalPayload=%d logicalComponent=%d plain=%d units=%d rebuilt=%d", name, req.off, req.n, a.Chunks, a.StoredBytes, a.LogicalBytes, c.PlainBytes, c.UnitBytes, c.OutBytes)
 			}
 		}
 	}

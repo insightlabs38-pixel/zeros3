@@ -1,0 +1,67 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -74821,7 +74821,7 @@
+ 	if n <= 0 {
+ 		return 0, repZSbadIR("bad varint")
+ 	}
+-	if n != len(binary.AppendUvarint(nil, v)) {
++	if n != max(1, (bits.Len64(v)+6)/7) {
+ 		return 0, repZSbadIR("non-minimal varint")
+ 	}
+ 	r.p += n
+@@ -75673,17 +75673,17 @@
+ 
+ // repSeekSection reads one tagged section of uvarints and returns what follows it.
+ func repSeekSection(b []byte, tag byte, max int) (vals []uint64, rest []byte, err error) {
+-	bad := fmt.Errorf("%w: seek index", errRepCorrupt)
++	bad := func() error { return fmt.Errorf("%w: seek index", errRepCorrupt) }
+ 	n, k := binary.Uvarint(b[min(1, len(b)):])
+ 	if len(b) == 0 || b[0] != tag || k <= 0 || n > uint64(max) || n > uint64(len(b)-1-k) {
+-		return nil, nil, bad
++		return nil, nil, bad()
+ 	}
+ 	b = b[1+k:]
+ 	vals = make([]uint64, n)
+ 	for i := range vals {
+ 		v, k := binary.Uvarint(b)
+ 		if k <= 0 {
+-			return nil, nil, bad
++			return nil, nil, bad()
+ 		}
+ 		vals[i], b = v, b[k:]
+ 	}
+@@ -76590,6 +76590,10 @@
+ 				units = bufio.NewReaderSize(&unitReader{c: c, units: z.units, next: sg.unit, tr: tr}, 1<<12)
+ 				tr.Restarts++
+ 			}
++			// A single explicit block needs no speculative plaintext beyond itself.
++			if last == i+1 && rf.model == nil {
++				pw.narrow = true
++			}
+ 			err = z.block(rf, pw, units, sg, clip)
+ 		}
+ 		if err != nil {
+@@ -76698,14 +76702,20 @@
+ 			}
+ 			st.huff, tree = t, -1
+ 		}
+-		for x, j := range def {
+-			if j >= 0 {
++		for x := range def {
++			if j := def[x]; j >= 0 {
+ 				k := &f.Blocks[j]
+ 				tabs, used, err := repZSparseSeqTables(k.Modes, k.TabBytes, repZSpredTables)
+ 				if err != nil || used != len(k.TabBytes) {
+ 					return repCorrupt("zstd block %d tables", j)
+ 				}
+-				st.fse[x], def[x] = tabs[x], -1
++				// A definition has up to three tables; later entries with
++				// this same source block can use the completed parse.
++				for y := x; y < len(def); y++ {
++					if def[y] == j {
++						st.fse[y], def[y] = tabs[y], -1
++					}
++				}
+ 			}
+ 		}
+ 		return nil
