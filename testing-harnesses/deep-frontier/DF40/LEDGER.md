@@ -58,3 +58,10 @@
   - Fix: a sequential reader decodes the next 3 blocks on other cores. Reopen geomean became 0.85×.
   - Dev peak RSS was +8% on synth20k. The seal's verification allocated a 256 KiB block, a compressed buffer, an
     inflater and a file open per block. Reusing them cut the gc-phase rise from +34 MB to +7 MB.
+
+## Phase D: frozen holdout A/B
+- **07:52–08:31** (`raw/ab-holdout/`, run once, rules from FROZEN.md, no re-run). Inputs: H40-npm (881 objects),
+  H40-json (2842), synth 200k×192 B, synth 30k×2 KiB; 3 interleaved runs per arm against DF39 `a87a40f`.
+  - All 8 rules pass. Metadata geomean 0.434 (worst 0.489), store 0.803, reopen 0.922 (worst 1.229 on H40-json,
+    a 15 ms open), replay 0.899, write 0.947, peak RSS 1.022 (worst 1.047), gc incl. seal 1.153 (worst 1.552).
+  - Per mutation: journal 527→122 B (H40-json), 527→231 B (H40-npm); manifests ≈585→313 B everywhere.

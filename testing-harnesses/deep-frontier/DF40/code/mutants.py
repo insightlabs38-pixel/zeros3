@@ -1,5 +1,6 @@
 import subprocess, sys, json, shutil
-src='/home/user/zeros3/zeros3.go'
+import os
+src=os.path.join(os.getcwd(),'zeros3.go')  # run from the repository root; the file is restored after each mutant
 orig=open(src).read()
 M=[
  ("segment-digest-skipped", "	if !bytes.Equal(h.Sum(nil), s.meta.SHA[:]) {\n		return sealDamage(\"segment %s: SHA-256 differs", "	if false && !bytes.Equal(h.Sum(nil), s.meta.SHA[:]) {\n		return sealDamage(\"segment %s: SHA-256 differs"),
@@ -26,11 +27,11 @@ for name,a,b in M:
         s+='\nfunc mustOpenRW(p string) *os.File { f, _ := os.OpenFile(p, os.O_RDWR, 0); return f }\n'
     open(src,'w').write(s)
     try:
-        p=subprocess.run(['go','test','-count=1','-run','TestDF40(SealRoundTrip|SealDamageRefuses|CompactFrames|SealKill|ReopenReadsLittle)$','.'],cwd='/home/user/zeros3',capture_output=True,text=True,timeout=900)
+        p=subprocess.run(['go','test','-count=1','-run','TestDF40(SealRoundTrip|SealDamageRefuses|CompactFrames|SealKill|ReopenReadsLittle)$','.'],cwd=os.getcwd(),capture_output=True,text=True,timeout=900)
         out=p.stdout+p.stderr
         fails=[l.strip() for l in out.splitlines() if l.strip().startswith('--- FAIL') or 'build failed' in l]
         res[name]=("KILLED " if p.returncode!=0 else "SURVIVED ")+"; ".join(fails[:4])
     finally:
         open(src,'w').write(orig)
     print(name, res[name], flush=True)
-json.dump(res,open('/tmp/claude-0/s/730272975276/scratchpad/mut/result-%s.json'%('-'.join(sel) or 'all'),'w'),indent=1)
+print(json.dumps(res, indent=1))
