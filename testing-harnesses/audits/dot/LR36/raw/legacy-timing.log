@@ -1,0 +1,132 @@
+
+=== legacy-stock-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR36Legacy/384         	      34	  17703392 ns/op	 3408348 B/op	     220 allocs/op
+BenchmarkLR36Legacy/8192        	      12	  17848251 ns/op	 4442229 B/op	     220 allocs/op
+BenchmarkLR36Skew/even          	       8	  24896789 ns/op	 5839450 B/op	     220 allocs/op
+BenchmarkLR36Skew/uneven        	       9	  21534670 ns/op	 5980086 B/op	     220 allocs/op
+PASS
+
+=== legacy-stock-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR36Legacy/384         	      40	   5124400 ns/op	 3408100 B/op	     220 allocs/op
+BenchmarkLR36Legacy/8192        	      13	  15149177 ns/op	 4442180 B/op	     220 allocs/op
+BenchmarkLR36Skew/even          	       8	  23298447 ns/op	 5839454 B/op	     220 allocs/op
+BenchmarkLR36Skew/uneven        	       9	  22211374 ns/op	 5980084 B/op	     220 allocs/op
+PASS
+
+=== legacy-stock-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR36Legacy/384         	      38	   5679282 ns/op	 3408108 B/op	     220 allocs/op
+BenchmarkLR36Legacy/8192        	       1	 184773634 ns/op	 4442232 B/op	     220 allocs/op
+BenchmarkLR36Skew/even          	       8	  23150423 ns/op	 5839448 B/op	     220 allocs/op
+BenchmarkLR36Skew/uneven        	       9	  21783710 ns/op	 5980086 B/op	     220 allocs/op
+PASS
+
+=== legacy-tree16-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR36Legacy/384         	      46	   4249906 ns/op	 2446557 B/op	     204 allocs/op
+BenchmarkLR36Legacy/8192        	      25	   8785949 ns/op	 2481143 B/op	     204 allocs/op
+BenchmarkLR36Skew/even          	      13	  18549517 ns/op	  830947 B/op	     204 allocs/op
+BenchmarkLR36Skew/uneven        	      13	  16828405 ns/op	 1094432 B/op	     204 allocs/op
+PASS
+
+=== legacy-tree16-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR36Legacy/384         	      40	   5632244 ns/op	 2446688 B/op	     204 allocs/op
+BenchmarkLR36Legacy/8192        	      18	  10362866 ns/op	 2481138 B/op	     204 allocs/op
+BenchmarkLR36Skew/even          	      10	  26928694 ns/op	  830945 B/op	     204 allocs/op
+BenchmarkLR36Skew/uneven        	      10	  18275372 ns/op	 1094430 B/op	     204 allocs/op
+PASS
+
+=== legacy-tree16-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR36Legacy/384         	      50	   4245844 ns/op	 2446430 B/op	     204 allocs/op
+BenchmarkLR36Legacy/8192        	      27	  18364052 ns/op	 2481145 B/op	     204 allocs/op
+BenchmarkLR36Skew/even          	      13	  15409768 ns/op	  830946 B/op	     204 allocs/op
+BenchmarkLR36Skew/uneven        	      14	  15098374 ns/op	 1094435 B/op	     204 allocs/op
+PASS
+
+=== legacy-tree16fast-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR36Legacy/384         	      42	  10568904 ns/op	 2446543 B/op	     204 allocs/op
+BenchmarkLR36Legacy/8192        	      26	   7790732 ns/op	 2481124 B/op	     204 allocs/op
+BenchmarkLR36Skew/even          	      12	  16748344 ns/op	  830945 B/op	     204 allocs/op
+BenchmarkLR36Skew/uneven        	      12	  15186021 ns/op	 1094421 B/op	     204 allocs/op
+PASS
+
+=== legacy-tree16fast-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR36Legacy/384         	      51	   4154552 ns/op	 2446445 B/op	     204 allocs/op
+BenchmarkLR36Legacy/8192        	      27	   7574334 ns/op	 2481146 B/op	     204 allocs/op
+BenchmarkLR36Skew/even          	      13	  16294544 ns/op	  830946 B/op	     204 allocs/op
+BenchmarkLR36Skew/uneven        	      15	  14541224 ns/op	 1094437 B/op	     204 allocs/op
+PASS
+
+=== legacy-tree16fast-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR36Legacy/384         	      42	   4332642 ns/op	 2446705 B/op	     204 allocs/op
+BenchmarkLR36Legacy/8192        	      10	  23179015 ns/op	 2481121 B/op	     204 allocs/op
+BenchmarkLR36Skew/even          	      12	  15976956 ns/op	  830946 B/op	     204 allocs/op
+BenchmarkLR36Skew/uneven        	      12	  15061324 ns/op	 1094429 B/op	     204 allocs/op
+PASS
+
+=== legacy-tree16fastcompact-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR36Legacy/384         	      61	   3492209 ns/op	  308697 B/op	     204 allocs/op
+BenchmarkLR36Legacy/8192        	      30	   7352472 ns/op	  842986 B/op	     204 allocs/op
+BenchmarkLR36Skew/even          	      12	  15267225 ns/op	  831205 B/op	     204 allocs/op
+BenchmarkLR36Skew/uneven        	      14	  14877339 ns/op	 1094688 B/op	     203 allocs/op
+PASS
+
+=== legacy-tree16fastcompact-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR36Legacy/384         	      61	   4313363 ns/op	  308610 B/op	     204 allocs/op
+BenchmarkLR36Legacy/8192        	      25	   8223274 ns/op	  843000 B/op	     204 allocs/op
+BenchmarkLR36Skew/even          	      13	  15974231 ns/op	  831202 B/op	     204 allocs/op
+BenchmarkLR36Skew/uneven        	      12	  15163189 ns/op	 1094674 B/op	     203 allocs/op
+PASS
+
+=== legacy-tree16fastcompact-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR36Legacy/384         	      64	   3514028 ns/op	  308784 B/op	     204 allocs/op
+BenchmarkLR36Legacy/8192        	      32	   7048533 ns/op	  843004 B/op	     204 allocs/op
+BenchmarkLR36Skew/even          	      12	  15397358 ns/op	  831200 B/op	     204 allocs/op
+BenchmarkLR36Skew/uneven        	      12	  15298375 ns/op	 1094685 B/op	     203 allocs/op
+PASS

@@ -10,6 +10,7 @@ if [ ! -f full/zeros3_test.go ];then
  git -C "$repo" show "$ma54/gate_test.go" >full/ma54_gate_test.go
 fi
 cp code/native_test.go full/lr36_native_test.go
+if [ -f code/legacy_test.go ];then cp code/legacy_test.go full/lr36_legacy_test.go;fi
 for m in "$@";do
  python3 code/variants.py base/composed.go full/zeros3.go "$m"
  gofmt -w full/zeros3.go

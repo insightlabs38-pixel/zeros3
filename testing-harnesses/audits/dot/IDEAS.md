@@ -277,3 +277,9 @@ Large staged compaction no longer allocates a second posting array, but still re
 
 ### MA54-IDEA-02: Extend root pruning only after measuring distinct history pressure
 Early root interning could avoid growing the input arena before an adjacent duplicate pass. Benchmark duplicate-heavy stable snapshots and unique-heavy histories separately. Keep every distinct UUID and expected manifest digest in stable order; reuse no proof across source fences.
+
+### LR36-IDEA-01: Precompute the directory only when wire prefixes align sufficiently
+A destination prefix cannot be recovered from a coarser directory alone. If all input directories are already at least as fine as the new output, a metadata-observed histogram can avoid one output backpatch in a separate experiment. Fully validate every source and the canonical output anyway; compare higher file activation cost and avoid generalizing from legacy-width fixtures.
+
+### LR36-IDEA-02: Keep input read counters, bounds, and measured heap separate
+An exact one-pass cursor avoids an entire logical body reread, but the smaller buffer can keep the request count unchanged. Measure actual raw read requests and resident state under declared concurrent compaction and caching policies before claiming physical device bandwidth or foreground QoS.

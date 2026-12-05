@@ -1,0 +1,4 @@
+# Next MA55: similarity catalog reuse, tombstones, and publication fences
+Resume contiguous DF39 coverage from writeAuthSimilarityTombstones (line 88049), remapping against a newer closed development pin when possible. Follow generation/culling reads, catalog reuse and checks from stage descriptor through current-pointer publication and cached run loading. Measure repeated verified catalog and bounded allocation paths; preserve exact full-read checks, namespace and snapshot order, fail-closed handling and durable publication. No default weakening or persistent format change.
+
+LR36 tests immutable eight-input compaction, not write-stall scheduling, remote CAS, recovery-on-power-loss or replacing the index format. The big memory result does not extend automatically to another representation or directly quantify disk bandwidth. Recheck actual deployment inputs before extending beyond current run/count bounds.

@@ -1,0 +1,144 @@
+
+=== bench-heap-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR36Skew/even  	      15	  14356283 ns/op	  960339 B/op	     204 allocs/op
+BenchmarkLR36Skew/uneven         	      18	  11957808 ns/op	 1223818 B/op	     204 allocs/op
+BenchmarkMA54Compaction/384      	     752	    310608 ns/op	  422136 B/op	     204 allocs/op
+BenchmarkMA54Compaction/8192     	      63	   3679833 ns/op	  457003 B/op	     204 allocs/op
+BenchmarkMA54Compaction/32000    	      15	  15280089 ns/op	  960339 B/op	     204 allocs/op
+PASS
+
+=== bench-heap-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR36Skew/even  	      16	  14373655 ns/op	  960338 B/op	     204 allocs/op
+BenchmarkLR36Skew/uneven         	      19	  12169751 ns/op	 1223813 B/op	     204 allocs/op
+BenchmarkMA54Compaction/384      	     772	    318656 ns/op	  421988 B/op	     204 allocs/op
+BenchmarkMA54Compaction/8192     	      64	   7051943 ns/op	  456934 B/op	     204 allocs/op
+BenchmarkMA54Compaction/32000    	      14	  15923055 ns/op	  960867 B/op	     204 allocs/op
+PASS
+
+=== bench-heap-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR36Skew/even  	      15	  15119281 ns/op	  960710 B/op	     204 allocs/op
+BenchmarkLR36Skew/uneven         	      18	  13078851 ns/op	 1223810 B/op	     204 allocs/op
+BenchmarkMA54Compaction/384      	     750	    327199 ns/op	  422116 B/op	     204 allocs/op
+BenchmarkMA54Compaction/8192     	      58	   4046270 ns/op	  456956 B/op	     204 allocs/op
+BenchmarkMA54Compaction/32000    	      14	  27440561 ns/op	  960860 B/op	     204 allocs/op
+PASS
+
+=== bench-stock-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR36Skew/even  	      10	  22553153 ns/op	 5837772 B/op	     220 allocs/op
+BenchmarkLR36Skew/uneven         	      12	  18194038 ns/op	 5978856 B/op	     220 allocs/op
+BenchmarkMA54Compaction/384      	     363	    652865 ns/op	 1252673 B/op	     220 allocs/op
+BenchmarkMA54Compaction/8192     	      25	  18225381 ns/op	 2286930 B/op	     220 allocs/op
+BenchmarkMA54Compaction/32000    	       9	  22529328 ns/op	 5838201 B/op	     220 allocs/op
+PASS
+
+=== bench-stock-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR36Skew/even  	      12	  19502225 ns/op	 5837766 B/op	     220 allocs/op
+BenchmarkLR36Skew/uneven         	      12	  17997452 ns/op	 5978392 B/op	     220 allocs/op
+BenchmarkMA54Compaction/384      	     360	    664127 ns/op	 1252707 B/op	     220 allocs/op
+BenchmarkMA54Compaction/8192     	      24	   9883756 ns/op	 2286954 B/op	     220 allocs/op
+BenchmarkMA54Compaction/32000    	      10	  20282789 ns/op	 5838292 B/op	     220 allocs/op
+PASS
+
+=== bench-stock-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR36Skew/even  	      10	  21050350 ns/op	 5838325 B/op	     220 allocs/op
+BenchmarkLR36Skew/uneven         	       8	  45095073 ns/op	 5978390 B/op	     220 allocs/op
+BenchmarkMA54Compaction/384      	     328	    741906 ns/op	 1252727 B/op	     220 allocs/op
+BenchmarkMA54Compaction/8192     	      22	  10341728 ns/op	 2286963 B/op	     220 allocs/op
+BenchmarkMA54Compaction/32000    	       9	  22416835 ns/op	 5838280 B/op	     220 allocs/op
+PASS
+
+=== bench-tree-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR36Skew/even  	      18	  15190781 ns/op	  960337 B/op	     204 allocs/op
+BenchmarkLR36Skew/uneven         	      14	  14615877 ns/op	 1224212 B/op	     204 allocs/op
+BenchmarkMA54Compaction/384      	     793	    295010 ns/op	  422140 B/op	     204 allocs/op
+BenchmarkMA54Compaction/8192     	      70	   3498652 ns/op	  457032 B/op	     204 allocs/op
+BenchmarkMA54Compaction/32000    	      16	  13846705 ns/op	  960876 B/op	     204 allocs/op
+PASS
+
+=== bench-tree-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR36Skew/even  	      16	  13340880 ns/op	  960340 B/op	     204 allocs/op
+BenchmarkLR36Skew/uneven         	      14	  27349396 ns/op	 1224215 B/op	     204 allocs/op
+BenchmarkMA54Compaction/384      	     724	    301809 ns/op	  421968 B/op	     204 allocs/op
+BenchmarkMA54Compaction/8192     	      68	   3291718 ns/op	  456542 B/op	     204 allocs/op
+BenchmarkMA54Compaction/32000    	      18	  13165141 ns/op	  960771 B/op	     204 allocs/op
+PASS
+
+=== bench-tree-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR36Skew/even  	      16	  13612704 ns/op	  960338 B/op	     204 allocs/op
+BenchmarkLR36Skew/uneven         	      16	  12716707 ns/op	 1224162 B/op	     204 allocs/op
+BenchmarkMA54Compaction/384      	     798	    296589 ns/op	  422090 B/op	     204 allocs/op
+BenchmarkMA54Compaction/8192     	      70	   3236798 ns/op	  456980 B/op	     204 allocs/op
+BenchmarkMA54Compaction/32000    	      18	  12928106 ns/op	  960778 B/op	     204 allocs/op
+PASS
+
+=== bench-tree16-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR36Skew/even  	      16	  13789664 ns/op	  829264 B/op	     204 allocs/op
+BenchmarkLR36Skew/uneven         	      16	  14237112 ns/op	 1092738 B/op	     204 allocs/op
+BenchmarkMA54Compaction/384      	     790	    309251 ns/op	  290909 B/op	     204 allocs/op
+BenchmarkMA54Compaction/8192     	      61	   7277261 ns/op	  325901 B/op	     204 allocs/op
+BenchmarkMA54Compaction/32000    	      16	  13710343 ns/op	  829818 B/op	     204 allocs/op
+PASS
+
+=== bench-tree16-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR36Skew/even  	      15	  14587161 ns/op	  829264 B/op	     204 allocs/op
+BenchmarkLR36Skew/uneven         	      18	  12426175 ns/op	 1092739 B/op	     204 allocs/op
+BenchmarkMA54Compaction/384      	     822	    278878 ns/op	  291069 B/op	     204 allocs/op
+BenchmarkMA54Compaction/8192     	      67	   3253834 ns/op	  325861 B/op	     204 allocs/op
+BenchmarkMA54Compaction/32000    	      18	  13269862 ns/op	  829810 B/op	     204 allocs/op
+PASS
+
+=== bench-tree16-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR36Skew/even  	      18	  13894381 ns/op	  829576 B/op	     204 allocs/op
+BenchmarkLR36Skew/uneven         	      18	  22274764 ns/op	 1092738 B/op	     204 allocs/op
+BenchmarkMA54Compaction/384      	     770	    310391 ns/op	  291097 B/op	     204 allocs/op
+BenchmarkMA54Compaction/8192     	      64	   3354215 ns/op	  325959 B/op	     204 allocs/op
+BenchmarkMA54Compaction/32000    	      16	  13437677 ns/op	  829783 B/op	     204 allocs/op
+PASS

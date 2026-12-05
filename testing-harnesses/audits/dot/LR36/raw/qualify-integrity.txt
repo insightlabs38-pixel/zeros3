@@ -1,0 +1,10 @@
+=== RUN   TestLR36OrdinaryFileFailureKeepsPriorRuns
+=== RUN   TestLR36OrdinaryFileFailureKeepsPriorRuns/crc
+    lr36_integrity_test.go:56: LR36INTEGRITY crc properly refused, prior run set intact
+=== RUN   TestLR36OrdinaryFileFailureKeepsPriorRuns/short
+    lr36_integrity_test.go:56: LR36INTEGRITY short properly refused, prior run set intact
+--- PASS: TestLR36OrdinaryFileFailureKeepsPriorRuns (0.01s)
+    --- PASS: TestLR36OrdinaryFileFailureKeepsPriorRuns/crc (0.01s)
+    --- PASS: TestLR36OrdinaryFileFailureKeepsPriorRuns/short (0.01s)
+PASS
+ok  	zeros3	0.019s
