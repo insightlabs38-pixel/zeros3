@@ -1,0 +1,62 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -73518,18 +73518,19 @@
+ 
+ // Port source: zeros3-z3/zstdz3/parse.go
+ type repZSparser struct {
+-	br      *bufio.Reader
+-	plain   io.Writer
+-	units   io.Writer
+-	usizes  []uint32
+-	noModel bool
+-	ckEvery int
+-	cps     []repZSCheckpoint
+-	model   *repZSmatchModel // created on the first block that can use it
+-	window  int64
+-	lim     repZSLimits
+-	skel    repZSSkeleton
+-	st      repZSStats
++	br              *bufio.Reader
++	plain           io.Writer
++	units           io.Writer
++	usizes          []uint32
++	noModel         bool
++	ckEvery         int
++	cps             []repZSCheckpoint
++	model           *repZSmatchModel // created on the first block that can use it
++	modelNeedsReset bool
++	window          int64
++	lim             repZSLimits
++	skel            repZSSkeleton
++	st              repZSStats
+ 
+ 	blocks    int
+ 	decoded   int64
+@@ -73637,7 +73638,12 @@
+ 	p.hist.window = fh.window
+ 	p.hist.buf = p.hist.buf[:0]
+ 	p.hist.total = 0
+-	p.model, p.window = nil, fh.window
++	if p.model != nil && p.model.window == fh.window {
++		p.modelNeedsReset = true
++	} else {
++		p.model, p.modelNeedsReset = nil, false
++	}
++	p.window = fh.window
+ 	framePlain, fidx := p.st.PlainBytes, len(p.skel.Frames)
+ 	var st repZScodingState
+ 	rep := [3]uint32{1, 4, 8}
+@@ -73754,6 +73760,13 @@
+ 		p.model = repZSnewMatchModel(p.window)
+ 	}
+ 	if p.model != nil {
++		if p.modelNeedsReset {
++			// Delay clearing until we have a transformed block to verify.
++			clear(p.model.head)
++			clear(p.model.prev)
++			p.model.ins, p.model.lo = 0, math.MaxInt64
++			p.modelNeedsReset = false
++		}
+ 		end := total + int64(len(p.hist.buf)-start)
+ 		v := &repZSblockView{buf: p.hist.buf, base: total - int64(start), start: total, end: end}
+ 		if u, ok := p.model.encode(v, trip); ok {

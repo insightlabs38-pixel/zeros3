@@ -1,0 +1,20 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -73264,7 +73264,16 @@
+ 		if src >= last || q-src > m.window || src < v.base {
+ 			return
+ 		}
+-		if repZSlce(v.buf[src-v.base:], cur) >= repZSminMatch && fn(src) {
++		prev := v.buf[src-v.base:]
++		var eligible bool
++		if repZSminMatch == 4 {
++			// walk needs only a four-byte predicate; the callback still
++			// computes full match length when the selected rank requires it.
++			eligible = binary.LittleEndian.Uint32(prev) == binary.LittleEndian.Uint32(cur)
++		} else {
++			eligible = repZSlce(prev, cur) >= repZSminMatch
++		}
++		if eligible && fn(src) {
+ 			return
+ 		}
+ 		last = src

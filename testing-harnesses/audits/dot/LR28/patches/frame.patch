@@ -1,0 +1,20 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -73637,7 +73637,16 @@
+ 	p.hist.window = fh.window
+ 	p.hist.buf = p.hist.buf[:0]
+ 	p.hist.total = 0
+-	p.model, p.window = nil, fh.window
++	if p.model != nil && p.model.window == fh.window {
++		// Match-model state is per frame even when the allocations are not.
++		// Keep only an identical geometry, never a predecessor or reach.
++		clear(p.model.head)
++		clear(p.model.prev)
++		p.model.ins, p.model.lo = 0, math.MaxInt64
++	} else {
++		p.model = nil
++	}
++	p.window = fh.window
+ 	framePlain, fidx := p.st.PlainBytes, len(p.skel.Frames)
+ 	var st repZScodingState
+ 	rep := [3]uint32{1, 4, 8}

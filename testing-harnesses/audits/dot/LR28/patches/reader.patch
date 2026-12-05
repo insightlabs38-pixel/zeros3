@@ -1,0 +1,17 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -73292,9 +73292,13 @@
+ func (m *repZSmatchModel) encode(v *repZSblockView, trip []repZSseqRec) (out []byte, ok bool) {
+ 	pos := v.start
+ 	var rec []byte
++	var verify bytes.Reader
+ 	for _, t := range trip {
+ 		rec = m.encodeOne(rec[:0], v, pos, t)
+-		back, _, err := m.decodeOne(bytes.NewReader(rec), v, pos)
++		// The just-written record remains owned and unchanged until its
++		// verification returns. The checker itself can be reused per block.
++		verify.Reset(rec)
++		back, _, err := m.decodeOne(&verify, v, pos)
+ 		if err != nil || back != t {
+ 			return nil, false
+ 		}

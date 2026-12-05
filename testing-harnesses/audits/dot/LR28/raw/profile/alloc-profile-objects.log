@@ -1,0 +1,26 @@
+File: stock.test
+Build ID: 6f39409c4b2789ade68d9fb3de14c637a2fcd6f1
+Type: alloc_objects
+Time: 2026-12-04 20:46:30 EST
+Showing nodes accounting for 1096000, 98.66% of 1110906 total
+Dropped 125 nodes (cum <= 5554)
+Showing top 18 nodes out of 22
+      flat  flat%   sum%        cum   cum%
+   1026397 92.39% 92.39%    1026397 92.39%  bytes.NewReader (inline)
+     30971  2.79% 95.18%      48729  4.39%  zeros3.(*repZSfseTable).initEnc
+     17758  1.60% 96.78%      17758  1.60%  internal/reflectlite.Swapper
+      6712   0.6% 97.38%       6712   0.6%  zeros3.(*repZSrevWriter).write (inline)
+      5367  0.48% 97.87%      10394  0.94%  zeros3.repZSreadFSEDesc
+      4490   0.4% 98.27%    1031049 92.81%  zeros3.(*repZSmatchModel).encode
+      1740  0.16% 98.43%      41660  3.75%  zeros3.repZSbuildCompressed
+      1324  0.12% 98.55%       9478  0.85%  zeros3.repZSparseSeqTables
+       390 0.035% 98.58%      76353  6.87%  zeros3.(*repZSparser).compressed
+       350 0.032% 98.61%       7704  0.69%  zeros3.repZSscanBlock
+       339 0.031% 98.64%      24871  2.24%  zeros3.repZSdecodeSeqs
+       155 0.014% 98.66%    1107605 99.70%  zeros3.(*repZSparser).frame
+         7 0.00063% 98.66%    1107657 99.71%  zeros3.repZSParse
+         0     0% 98.66%      17758  1.60%  sort.Slice
+         0     0% 98.66%    1107885 99.73%  testing.(*B).run1.func1
+         0     0% 98.66%    1107983 99.74%  testing.(*B).runN
+         0     0% 98.66%      24235  2.18%  zeros3.(*repZSfseTable).rank
+         0     0% 98.66%      24494  2.20%  zeros3.(*repZSfseTable).stateAt

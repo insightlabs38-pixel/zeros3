@@ -1,0 +1,26 @@
+File: stock.test
+Build ID: 6f39409c4b2789ade68d9fb3de14c637a2fcd6f1
+Type: alloc_space
+Time: 2026-12-04 20:46:30 EST
+Showing nodes accounting for 186.95MB, 99.42% of 188.04MB total
+Dropped 113 nodes (cum <= 0.94MB)
+Showing top 18 nodes out of 34
+      flat  flat%   sum%        cum   cum%
+      72MB 38.29% 38.29%       72MB 38.29%  zeros3.repZSnewMatchModel (inline)
+   46.98MB 24.99% 63.28%    46.98MB 24.99%  bytes.NewReader (inline)
+   12.61MB  6.71% 69.98%    14.08MB  7.49%  zeros3.repZSdecodeSeqs
+   12.18MB  6.48% 76.46%    12.18MB  6.48%  zeros3.(*repZSrevWriter).write (inline)
+   11.09MB  5.90% 82.36%    11.09MB  5.90%  zeros3.(*repZSfseTable).initInv
+    9.66MB  5.14% 87.50%    56.64MB 30.12%  zeros3.(*repZSmatchModel).encode
+    7.88MB  4.19% 91.68%     7.88MB  4.19%  zeros3.(*repZShistory).reserve
+    4.26MB  2.27% 93.95%    30.79MB 16.37%  zeros3.repZSbuildCompressed
+       3MB  1.60% 95.55%        3MB  1.60%  bufio.NewReaderSize
+    2.39MB  1.27% 96.82%     2.93MB  1.56%  zeros3.(*repZSfseTable).initEnc
+    2.10MB  1.11% 97.93%     2.10MB  1.11%  zeros3.repZSbuildFSE
+    1.34MB  0.71% 98.64%     1.34MB  0.71%  os.readFileContents
+    1.10MB  0.59% 99.23%     1.10MB  0.59%  zeros3.repZSbuildHuff
+    0.16MB 0.087% 99.32%     2.26MB  1.20%  zeros3.repZSreadFSEDesc
+    0.09MB 0.048% 99.36%   183.51MB 97.59%  zeros3.(*repZSparser).frame
+    0.06MB 0.031% 99.40%     1.83MB  0.97%  zeros3.repZSscanBlock
+    0.03MB 0.014% 99.41%     2.08MB  1.11%  zeros3.repZSparseSeqTables
+    0.02MB 0.012% 99.42%     1.46MB  0.78%  zeros3.repZSreadHuffTree
