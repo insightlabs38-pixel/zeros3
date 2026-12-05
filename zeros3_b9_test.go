@@ -664,6 +664,7 @@ func TestB9OldBinaryRefuses(t *testing.T) {
 		t.Skip("builds the B8 binary")
 	}
 	old := buildBinaryAt(t, "1e261c299e52478f736ba88b803c53eed8298489")
+	t.Setenv("ZEROS3_JOURNAL_COMPACT", "off") // DF40: keep this test's fence (ag) the first unknown feature
 	b9Grouped(t, 4<<10)
 	l := newAuthLab(t)
 	b9SmallHistory(l, 17, 8, 2)

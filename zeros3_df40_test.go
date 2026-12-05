@@ -9,6 +9,7 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/binary"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -30,6 +31,13 @@ func df40Oracle(t *testing.T, raw []byte) (roots map[string]string, hist map[str
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(dir, "journal", "visibility.log"), raw, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	// The oracle declares the compact-payload feature (it reads what the
+	// journal says) but never checkpoints, seals or writes compactly itself.
+	format, _ := json.MarshalIndent(storeFormat{StoreFormatVersion: storeFormatVersion, CDCFormatVersion: cdcFormatVersion,
+		HashAlgorithm: "sha256", StoreID: newUUIDv7(), Features: []string{journalCompactFeature}}, "", "  ")
+	if err := os.WriteFile(filepath.Join(dir, "FORMAT.json"), format, 0o644); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("ZEROS3_NAMESPACE_CHECKPOINT", "off")
@@ -444,5 +452,196 @@ func TestDF40SealDamageRefuses(t *testing.T) {
 			}
 			df40WantRefusal(t, dir, name)
 		})
+	}
+}
+
+// df40PutPayloads returns the type-9 payloads of a journal stream.
+func df40PutPayloads(t *testing.T, raw []byte) (compact, js int) {
+	t.Helper()
+	_, applyErr, err := scanJournalRange(bytes.NewReader(raw), 0, int64(len(raw)), 0, true, func(r journalRecord) error {
+		if r.recType == recordTypePutObjectRootV2 {
+			if bytes.HasPrefix(r.payload, []byte(journalBinPut)) {
+				compact++
+			} else {
+				js++
+			}
+		}
+		return nil
+	})
+	if err != nil || applyErr != nil {
+		t.Fatal(err, applyErr)
+	}
+	return compact, js
+}
+
+// TestDF40CompactFrames: a new v1 store writes compact PUT payloads into v1
+// frames once its journalcompact fence is durable; replay is exact against the
+// oracle; a journal holding them without the fence refuses; the off switch
+// keeps JSON.
+func TestDF40CompactFrames(t *testing.T) {
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	if f := s.formatSnapshot(); slices.Contains(f.Features, journalCompactFeature) || f.JournalCompact != journalSealAuto {
+		t.Fatalf("fence or marker wrong before the first PUT: %+v", f)
+	}
+	r := rand.New(rand.NewPCG(40, 1))
+	df40Churn(t, s, r, 300)
+	if !slices.Contains(s.formatSnapshot().Features, journalCompactFeature) {
+		t.Fatal("compact frames written without the fence")
+	}
+	raw := df40Raw(t, s)
+	compact, js := df40PutPayloads(t, raw)
+	if compact < 150 || js != 0 {
+		t.Fatalf("compact=%d json=%d", compact, js)
+	}
+	want, hist := df40Namespace(t, s), df40History(t, s)
+	mustOK(t, s.Close())
+	oRoots, oHist, _ := df40Oracle(t, raw)
+	if !maps.Equal(oRoots, want) || !maps.Equal(oHist, hist) {
+		t.Fatal("oracle replay of compact frames differs from the live namespace")
+	}
+	t.Setenv("ZEROS3_NAMESPACE_CHECKPOINT", "off")
+	s, err = OpenStore(dir)
+	mustOK(t, err)
+	if !maps.Equal(df40Namespace(t, s), want) || !maps.Equal(df40History(t, s), hist) {
+		t.Fatal("full replay of compact frames differs")
+	}
+	v, err := s.Verify(true)
+	mustOK(t, err)
+	if !v.OK() {
+		t.Fatalf("deep verify: %+v", v)
+	}
+	mustOK(t, s.Close())
+
+	// Tamper: the fence withdrawn while compact frames remain.
+	fp := filepath.Join(dir, "FORMAT.json")
+	fb, err := os.ReadFile(fp)
+	mustOK(t, err)
+	mustOK(t, os.WriteFile(fp, bytes.Replace(fb, []byte(`"`+journalCompactFeature+`"`), []byte(`"journalseal"`), 1), 0o644))
+	if s, err := OpenStore(dir); err == nil {
+		s.Close()
+		t.Fatal("opened compact frames without their fence")
+	} else if !strings.Contains(err.Error(), "compact PUT lacks") {
+		t.Fatalf("unexpected refusal: %v", err)
+	}
+	mustOK(t, os.WriteFile(fp, fb, 0o644))
+
+	// The off switch: JSON payloads and no marker.
+	t.Setenv("ZEROS3_JOURNAL_COMPACT", "off")
+	off := t.TempDir()
+	s, err = OpenStore(off)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	df40Churn(t, s, r, 50)
+	if f := s.formatSnapshot(); f.JournalCompact != "" || slices.Contains(f.Features, journalCompactFeature) {
+		t.Fatalf("off switch left compact eligibility: %+v", f)
+	}
+	if c, _ := df40PutPayloads(t, df40Raw(t, s)); c != 0 {
+		t.Fatal("off switch wrote compact payloads")
+	}
+	mustOK(t, s.Close())
+}
+
+// df40CompatStore builds a store with the current engine: compact/seal as the
+// switches say, with churn when puts, sealed when seal.
+func df40CompatStore(t *testing.T, puts, seal bool) string {
+	t.Helper()
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	if puts {
+		df40Churn(t, s, rand.New(rand.NewPCG(39, 40)), 200)
+	}
+	if seal {
+		if rep := df40Seal(t, s); !rep.Punched {
+			t.Fatalf("seal did not retire the prefix: %+v", rep)
+		}
+	}
+	mustOK(t, s.Close())
+	return dir
+}
+
+// TestDF40Compat is the old/new binary matrix: DF39 (a87a40f) and a build that
+// predates FORMAT features (dfbb) against DF40 stores, and DF40 against stores
+// without the DF40 markers. Old builds refuse fenced stores without changing a
+// byte; unfenced stores stay readable by them.
+func TestDF40Compat(t *testing.T) {
+	if testing.Short() {
+		t.Skip("builds historical binaries")
+	}
+	df39 := buildBinaryAt(t, "a87a40f288f58495b4ec8049522ff31cd2fb4d43")
+	prefeature := buildOldBinary(t)
+	type cell struct {
+		name        string
+		compact     bool
+		puts, seal  bool
+		df39Opens   bool
+		df39Message string
+	}
+	for _, c := range []cell{
+		{"fresh-no-puts", true, false, false, true, ""},
+		{"compact", true, true, false, false, journalCompactFeature},
+		{"compact-sealed", true, true, true, false, journalCompactFeature},
+		{"json-sealed", false, true, true, false, journalSealFeature},
+		{"off", false, true, false, true, ""},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			if !c.compact {
+				t.Setenv("ZEROS3_JOURNAL_COMPACT", "off")
+			}
+			dir := df40CompatStore(t, c.puts, c.seal)
+			before := treeDigest(t, dir)
+			for _, args := range [][]string{{"stats", "-store", dir}, {"verify", "-store", dir}, {"gc", "-store", dir, "-apply"}} {
+				out, errOut, code := runZeros3CLI(t, df39, args...)
+				if c.df39Opens != (code == 0) || !c.df39Opens && !strings.Contains(out+errOut, c.df39Message) {
+					t.Fatalf("DF39 %v: code=%d out=%q err=%q", args, code, out, errOut)
+				}
+				if !c.df39Opens && treeDigest(t, dir) != before {
+					t.Fatal("DF39 changed a store it refused")
+				}
+			}
+			if c.puts && (c.compact || c.seal) {
+				for _, args := range [][]string{{"stats", "-store", dir}, {"verify", "-store", dir}} {
+					if out, errOut, code := runZeros3CLI(t, prefeature, args...); code == 0 {
+						t.Fatalf("pre-feature build %v accepted a fenced store: %q %q", args, out, errOut)
+					}
+				}
+				if treeDigest(t, dir) != before {
+					t.Fatal("the pre-feature build changed a store it refused")
+				}
+			}
+			// The current engine reads every cell, deep.
+			s, err := OpenStore(dir)
+			mustOK(t, err)
+			v, err := s.Verify(true)
+			mustOK(t, err)
+			if !v.OK() {
+				t.Fatalf("deep verify: %+v", v)
+			}
+			mustOK(t, s.Close())
+		})
+	}
+	// A store without the DF40 markers (as every earlier build creates them)
+	// is written by DF40 in the old shape and stays readable by DF39.
+	t.Setenv("ZEROS3_JOURNAL_COMPACT", "off")
+	t.Setenv("ZEROS3_JOURNAL_SEAL", "off")
+	dir := df40CompatStore(t, true, false)
+	t.Setenv("ZEROS3_JOURNAL_COMPACT", "")
+	t.Setenv("ZEROS3_JOURNAL_SEAL", "")
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	df40Churn(t, s, rand.New(rand.NewPCG(1, 2)), 50)
+	if rep := df40Seal(t, s); rep.Reason != "not sealable" {
+		t.Fatalf("sealed a store without the marker: %+v", rep)
+	}
+	if c, _ := df40PutPayloads(t, df40Raw(t, s)); c != 0 || len(s.formatSnapshot().Features) != 0 {
+		t.Fatal("DF40 upgraded a marker-free store implicitly")
+	}
+	mustOK(t, s.Close())
+	if out, errOut, code := runZeros3CLI(t, df39, "verify", "-store", dir); code != 0 {
+		t.Fatalf("DF39 refused a marker-free store DF40 wrote: %q %q", out, errOut)
 	}
 }

@@ -647,7 +647,7 @@ func TestNamespaceConcurrentConsolidation(t *testing.T) {
 // partial block is rehashed, and any changed byte anywhere in the prefix is caught.
 func TestNamespaceGenerationBlockHashes(t *testing.T) {
 	old := nsHashBlock
-	nsHashBlock = 4096
+	nsHashBlock = 1024 // DF40: compact frames; keep several blocks per round
 	t.Cleanup(func() { nsHashBlock = old })
 	dir := t.TempDir()
 	s := b3Store(t, dir, true)

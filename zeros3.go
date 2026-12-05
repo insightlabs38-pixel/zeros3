@@ -97,53 +97,53 @@ import (
 //    12564    Small-object segments (inline manifests, store level 11)
 //    13939    Manifests (immutable, JSON)
 //    14962    Visibility journal (append-only, checksummed)
-//    17115    Store: format, namespace, and object CRUD
-//    17851    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    20507    Sealed journal history: segments, descriptor, logical reader, seal and unseal (DF40)
-//    23728    Version history/restore, history pruning, ListObjectsV2
-//    24338    SigV4 authentication (header and presigned-URL)
-//    25409    Request payload checksums and S3-shaped XML error/response types
-//    25872    HTTP routing and S3 operation handlers
-//    26576    Conditional operations (PUT/GET/HEAD preconditions)
-//    27743    CopyObject
-//    28045    Multipart upload
-//    29501    Stats and reachability scanning
-//    31169    Verify
-//    31385    Store locking and safe offline GC
-//    31713    Offline compaction (`zeros3 compact`)
-//    33249    Pack reclamation and repacking (`zeros3 repack`)
-//    34245    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    34705    Online maintenance: epochs, pins, live GC and repack (B4)
-//    37338    Optimization scheduling: dirty families, bounded slices (DF27)
-//    37765    Physical tiers: status and pack movement (`zeros3 tier`)
-//    38278    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    39453    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    42644    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    45020    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    45931    Delta sync client, credentials, and parallel transfer
-//    49183    Bulk logical-chunk transport (v2)
-//    50095    Recursive directory sync
-//    50400    Remote replication (`zeros3 replicate`)
-//    51511    Peer-assisted corruption repair (`zeros3 repair`)
-//    52213    Namespace (prefix/bucket) replication
-//    54243    Copy-on-write namespace fork (`zeros3 fork`)
-//    54451    Snapshots and restore
-//    55943    Structural diff and inspect (introspection)
-//    58414    Portable snapshot bundles (`zeros3 bundle`)
-//    59655    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    60527    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    79777    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    90526    Global representation-graph optimization: closure cost, search, transitions (B6)
-//    96874    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//    97649    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//    98781    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//    99957    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   100901    Verified decoded-window cache (B9)
-//   103187    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   104477    Windowed and estimated similarity deltas (extracted dcore)
-//   106538    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   114618    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   120890    CLI dispatch, HTTP server/startup, and main
+//    17139    Store: format, namespace, and object CRUD
+//    17883    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    20539    Sealed journal history: segments, descriptor, logical reader, seal and unseal (DF40)
+//    23762    Version history/restore, history pruning, ListObjectsV2
+//    24372    SigV4 authentication (header and presigned-URL)
+//    25443    Request payload checksums and S3-shaped XML error/response types
+//    25906    HTTP routing and S3 operation handlers
+//    26610    Conditional operations (PUT/GET/HEAD preconditions)
+//    27777    CopyObject
+//    28079    Multipart upload
+//    29535    Stats and reachability scanning
+//    31203    Verify
+//    31419    Store locking and safe offline GC
+//    31747    Offline compaction (`zeros3 compact`)
+//    33283    Pack reclamation and repacking (`zeros3 repack`)
+//    34279    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    34739    Online maintenance: epochs, pins, live GC and repack (B4)
+//    37372    Optimization scheduling: dirty families, bounded slices (DF27)
+//    37799    Physical tiers: status and pack movement (`zeros3 tier`)
+//    38312    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    39487    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    42678    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    45054    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    45965    Delta sync client, credentials, and parallel transfer
+//    49217    Bulk logical-chunk transport (v2)
+//    50129    Recursive directory sync
+//    50434    Remote replication (`zeros3 replicate`)
+//    51545    Peer-assisted corruption repair (`zeros3 repair`)
+//    52247    Namespace (prefix/bucket) replication
+//    54277    Copy-on-write namespace fork (`zeros3 fork`)
+//    54485    Snapshots and restore
+//    55977    Structural diff and inspect (introspection)
+//    58452    Portable snapshot bundles (`zeros3 bundle`)
+//    59693    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    60565    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    79815    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    90567    Global representation-graph optimization: closure cost, search, transitions (B6)
+//    96915    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//    97690    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//    98822    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//    99998    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   100942    Verified decoded-window cache (B9)
+//   103228    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   104518    Windowed and estimated similarity deltas (extracted dcore)
+//   106579    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   114687    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   120959    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -15166,9 +15166,12 @@ type journalPutPayloadV2 struct {
 
 const (
 	journalBinFeature = "journalbin"
-	journalBinPut     = "ZJP1"
-	journalBinMD5     = 1
-	journalBinVersion = 2
+	// journalCompactFeature (DF40) admits compact PUT payloads in v1
+	// frames; journalbin alone admits them only in grouped (J2) journals.
+	journalCompactFeature = "journalcompact"
+	journalBinPut         = "ZJP1"
+	journalBinMD5         = 1
+	journalBinVersion     = 2
 )
 
 // Compact root identities use raw canonical UUIDs, digests and, when
@@ -15303,9 +15306,30 @@ func decodeJournalBinPut(b []byte, p *journalPutPayloadV2) ([32]byte, error) {
 	return digest, nil
 }
 
+func newStoreJournalCompact() bool { return os.Getenv("ZEROS3_JOURNAL_COMPACT") != "off" }
+
+// compactEligible: a v1 journal that has written (the feature) or may write
+// (auto) compact PUT payloads.
+func (f storeFormat) compactEligible() bool {
+	return slices.Contains(f.Features, journalCompactFeature) || f.JournalCompact == journalSealAuto
+}
+
+// compactPutAllowed reports whether a compact PUT payload may appear in this
+// store's journal: the J1 feature, or the J2 pair it was introduced with.
+func (f storeFormat) compactPutAllowed() bool {
+	return slices.Contains(f.Features, journalCompactFeature) ||
+		slices.Contains(f.Features, journalBinFeature) && slices.Contains(f.Features, journalGroupFeature)
+}
+
 func (s *Store) marshalJournalPut(p journalPutPayloadV2, digest [32]byte) ([]byte, error) {
-	if s.writeBinaryJournal {
+	if s.writeBinaryJournal || s.writeCompactJournal {
 		if b := encodeJournalBinPut(p, digest); b != nil && len(b) <= maxJournalPayload {
+			if !s.writeBinaryJournal {
+				// The fence is durable before the first compact frame is.
+				if err := s.ensureFeature(journalCompactFeature); err != nil {
+					return nil, err
+				}
+			}
 			return b, nil
 		}
 	}
@@ -17136,6 +17160,10 @@ type storeFormat struct {
 	// fence: older builds ignore it, and the journalseal feature is recorded only
 	// immediately before the first seal publishes anything.
 	JournalSeal string `json:"journal_seal,omitempty"`
+	// JournalCompact "auto" (DF40): the store may write compact PUT
+	// payloads into v1 frames; the journalcompact feature fences the
+	// first one. Older builds ignore the marker.
+	JournalCompact string `json:"journal_compact,omitempty"`
 }
 
 type objectEntry struct {
@@ -17208,6 +17236,7 @@ type Store struct {
 	writeBinaryManifests  bool
 	writeMetadataPages    bool
 	writeBinaryJournal    bool
+	writeCompactJournal   bool // DF40: compact PUT payloads in v1 frames
 	writeMultipartPages   bool
 	writeMultipartAdopt   bool
 	writeSnapshotPages    bool
@@ -17498,6 +17527,9 @@ func openStoreWithFeatures(root string, ownSegments, useCheckpoint, maintain, lo
 	if activateJournal && s.journal.group == nil {
 		s.Close()
 		return nil, errors.New("store: journal feature activation requires the opt-in J2 writer")
+	}
+	if s.journal != nil && s.journal.group == nil && ownSegments && s.formatSnapshot().compactEligible() {
+		s.writeCompactJournal = true
 	}
 	if research.binary {
 		if err := s.ensureFeature(journalBinFeature); err != nil {
@@ -22268,6 +22300,9 @@ func loadOrInitFormat(root, formatPath string) (storeFormat, error) {
 		// older build opens the store until then.
 		format.JournalSeal = journalSealAuto
 	}
+	if newStoreJournalCompact() && !slices.Contains(format.Features, journalGroupFeature) {
+		format.JournalCompact = journalSealAuto
+	}
 	data, err = json.MarshalIndent(format, "", "  ")
 	if err != nil {
 		return storeFormat{}, err
@@ -22718,8 +22753,7 @@ func (s *Store) applyRecord(rec journalRecord) error {
 		var sum [32]byte
 		var err error
 		if bytes.HasPrefix(rec.payload, []byte(journalBinPut)) {
-			format := s.formatSnapshot()
-			if !slices.Contains(format.Features, journalBinFeature) || !slices.Contains(format.Features, journalGroupFeature) {
+			if !s.formatSnapshot().compactPutAllowed() {
 				return fmt.Errorf("seq %d: compact PUT lacks its required format markers", rec.seq)
 			}
 			sum, err = decodeJournalBinPut(rec.payload, &p)
@@ -57382,6 +57416,10 @@ func copyLegacyStore(source, destination string) error {
 	if err != nil {
 		return err
 	}
+	if err := dst.clearNativeJournalMarkers(); err != nil {
+		dst.Close()
+		return err
+	}
 	closed := false
 	defer func() {
 		if !closed {
@@ -86560,8 +86598,11 @@ func (s *Store) authLowerFloor() (int, error) {
 	s.auth.mayHave.Store(false)
 	f := s.format
 	// Pack features describe pack records, not bodies: they stay while such packs may exist.
+	// Journal-shape features (DF40) describe journal frames and history files, which a
+	// revert never rewrites: they stay too.
 	keep := slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool {
-		return x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature
+		return x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature &&
+			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature
 	})
 	f.StoreFormatVersion, f.RequiredLevel, f.Features = max(f.RequiredLevel, storeFormatVersion), 0, keep
 	data, err := json.MarshalIndent(f, "", "  ")
@@ -114474,7 +114515,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != manifestBinFeature && x != journalBinFeature && x != journalSealFeature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != manifestBinFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature {
 			return x
 		}
 	}
@@ -114590,6 +114631,34 @@ func (s *Store) authorityFeatureUpgrade(apply bool) (AuthFeatureReport, error) {
 		rep.Applied = true
 	}
 	return rep, nil
+}
+
+// clearNativeJournalMarkers durably withdraws a fresh store's DF40 journal
+// eligibility (compact payloads, sealing) so it keeps the older journal shape.
+func (s *Store) clearNativeJournalMarkers() error {
+	s.formatMu.Lock()
+	defer s.formatMu.Unlock()
+	if slices.Contains(s.format.Features, journalCompactFeature) || slices.Contains(s.format.Features, journalSealFeature) {
+		return errors.New("store: native journal features are already in use")
+	}
+	s.writeCompactJournal = false
+	if s.format.JournalCompact == "" && s.format.JournalSeal == "" {
+		return nil
+	}
+	f := s.format
+	f.JournalCompact, f.JournalSeal = "", ""
+	data, err := json.MarshalIndent(f, "", "  ")
+	if err != nil {
+		return err
+	}
+	if err := writeFileDurable(filepath.Join(s.root, "tmp"), filepath.Join(s.root, "FORMAT.json"), data); err != nil {
+		return err
+	}
+	if err := syncDir(s.root); err != nil {
+		return err
+	}
+	s.format = f
+	return nil
 }
 
 func (s *Store) ensureFeature(name string) error {
