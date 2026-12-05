@@ -21857,6 +21857,18 @@ type publicationIntent struct {
 // checks equivalence again before staging any manifest, including when
 // racing publishers received the same prepared bytes.
 func (s *Store) publish(i publicationIntent) (*objectEntry, bool, error) {
+	if i.ingested != nil {
+		// A request never returns, or unwinds, while its deferred chunk publication still runs (and holds
+		// publication claims): every exit joins it. publishManifestJoined joins on its own path; this covers
+		// failures before it and the idempotent hit (DF39: the claims DF38's crash matrix saw once).
+		defer func() {
+			p := recover()
+			func() { defer func() { recover() }(); i.ingested.finishIngest() }()
+			if p != nil {
+				panic(p)
+			}
+		}()
+	}
 	fireTestHook(hookPublicationPrepared)
 	if !i.idempotent {
 		e, err := s.publishNew(i, false)
@@ -34405,6 +34417,9 @@ type MaintReport struct {
 	RepRootsDeleted   int `json:"representation_roots_deleted"`
 	AuthBodiesDeleted int `json:"authority_bodies_deleted"`
 	TmpFilesDeleted   int `json:"tmp_files_deleted"`
+	// BrokenRevived counts body records revived by a pin after the pass had
+	// reclaimed part of their closure; they are removed (DF39).
+	BrokenRevived int `json:"broken_revived,omitempty"`
 
 	BytesReclaimed      int64            `json:"bytes_reclaimed"`     // unlinked
 	NetBytesReclaimed   int64            `json:"net_bytes_reclaimed"` // unlinked minus written
@@ -34428,7 +34443,7 @@ type doomedFile struct {
 	path string
 	size int64
 	kind uint8
-	sha  [32]byte // fileAuthGrouped: the content
+	sha  [32]byte // fileAuthBody, fileAuthGrouped: the content
 }
 
 const (
@@ -34830,7 +34845,7 @@ func (s *Store) maintDeadFiles(ep *maintEpoch, rr *reachabilityResult, live *liv
 				add(doomedFile{authPinKey(sha), s.agPath(loc.seq), loc.n, fileAuthGrouped, sha})
 			}
 		} else if fi, err := os.Stat(s.authPath(sha)); err == nil && old(fi) {
-			add(doomedFile{authPinKey(sha), s.authPath(sha), fi.Size(), fileAuthBody, [32]byte{}})
+			add(doomedFile{authPinKey(sha), s.authPath(sha), fi.Size(), fileAuthBody, sha})
 		}
 	}
 	walk := func(dir string, visit func(path string, d fs.DirEntry) bool) error {
@@ -35250,6 +35265,7 @@ func (s *Store) maintUnlinkFiles(ep *maintEpoch, files []doomedFile, rep *MaintR
 	const batch = 256
 	dirs := map[string]bool{}
 	authTouched := false
+	var kept []doomedFile // revived body records
 	for lo := 0; lo < len(files); lo += batch {
 		part := files[lo:min(lo+batch, len(files))]
 		keys := make([][32]byte, len(part))
@@ -35262,6 +35278,9 @@ func (s *Store) maintUnlinkFiles(ep *maintEpoch, files []doomedFile, rep *MaintR
 		var grouped [][32]byte
 		for _, f := range part {
 			if slices.Contains(revived, f.key) {
+				if f.kind == fileAuthBody || f.kind == fileAuthGrouped {
+					kept = append(kept, f)
+				}
 				rep.RetainedPinned++
 				rep.RetainedPinnedBytes += f.size
 				continue
@@ -35306,6 +35325,12 @@ func (s *Store) maintUnlinkFiles(ep *maintEpoch, files []doomedFile, rep *MaintR
 			return fmt.Errorf("maintenance: removing: %w", err)
 		}
 	}
+	if len(kept) > 0 {
+		if err := s.maintDropBrokenRevived(ep, kept, dirs, rep); err != nil {
+			return err
+		}
+		authTouched = true
+	}
 	if authTouched {
 		s.authInvalidate()
 	}
@@ -35315,6 +35340,92 @@ func (s *Store) maintUnlinkFiles(ep *maintEpoch, files []doomedFile, rep *MaintR
 		}
 	}
 	return nil
+}
+
+// maintDropBrokenRevived removes revived body records whose closure the pass
+// already reclaimed: a pin that lands after the locator swap revives the record
+// file but not its packed components, and its pinner, finding a component
+// missing, fell back to the CDC chunks (mpinManifest) or failed. Nothing relies
+// on such a record, and keeping it would leave a body that can never be served
+// (DF39). A pinner whose closure was held pinned every component, so a kept
+// record stays whole. Removal can break a dependent, so it repeats to a fixpoint.
+func (s *Store) maintDropBrokenRevived(ep *maintEpoch, kept []doomedFile, dirs map[string]bool, rep *MaintReport) error {
+	for changed := true; changed; {
+		changed = false
+		s.authInvalidate()
+		for i := 0; i < len(kept); i++ {
+			f := kept[i]
+			keys := [][32]byte{f.key}
+			ch := make(chan struct{})
+			ep.pins.hold(keys, ch)
+			s.auth.pubMu.Lock()
+			held := s.authClosureHeld(f.sha, nil)
+			var err error
+			if !held {
+				fireTestHook(hookMaintBeforeFileUnlink)
+				if f.kind == fileAuthGrouped {
+					err = s.authRetireMany([][32]byte{f.sha}, true)
+				} else if err = os.Remove(f.path); err == nil || os.IsNotExist(err) {
+					err = nil
+					dirs[filepath.Dir(f.path)] = true
+				}
+			}
+			s.auth.pubMu.Unlock()
+			ep.pins.release(keys, ch, false)
+			if err != nil {
+				return fmt.Errorf("maintenance: removing a broken body: %w", err)
+			}
+			if !held {
+				rep.RetainedPinned--
+				rep.RetainedPinnedBytes -= f.size
+				rep.AuthBodiesDeleted++
+				rep.BrokenRevived++
+				if f.kind == fileAuthBody {
+					rep.BytesReclaimed += f.size
+				}
+				kept = slices.Delete(kept, i, i+1)
+				i--
+				changed = true
+				s.authInvalidate()
+			}
+		}
+	}
+	return nil
+}
+
+// authClosureHeld reports whether the body record of sha and its whole closure
+// (bases and components) are present, without pinning anything.
+func (s *Store) authClosureHeld(sha [32]byte, seen map[[32]byte]bool) bool {
+	if seen == nil {
+		seen = map[[32]byte]bool{}
+	}
+	if seen[sha] {
+		return true
+	}
+	seen[sha] = true
+	rec, err := s.authLoad(sha)
+	if err != nil || rec == nil {
+		return false
+	}
+	chunks, err := s.authRecordChunks(rec)
+	if err != nil {
+		return false
+	}
+	for _, c := range chunks {
+		sum, err := decodeHexSHA256(c.SHA256)
+		if err != nil {
+			return false
+		}
+		if n, err := s.casStat(sum); err != nil || n != c.Length {
+			return false
+		}
+	}
+	for _, b := range rec.Bases {
+		if !s.authClosureHeld(b.SHA, seen) {
+			return false
+		}
+	}
+	return true
 }
 
 // maintRetireGrouped retires condemned grouped records (keys are pin keys) with one tomb append.
@@ -52423,17 +52534,40 @@ func postNativeStream(ctx context.Context, cfg syncClientConfig, records []nativ
 
 const nativeWireFastMbit = 200
 
+// nativeWireProbe times one compression probe; a qualification seam (tests make the measurement deterministic).
+var nativeWireProbe = func(probe func()) time.Duration {
+	start := time.Now()
+	probe()
+	return time.Since(start)
+}
+
+// nativeWireWorth is the chooser's decision for a record of logical bytes whose sample of sample bytes encoded
+// to encoded bytes with codec in probeNanos: compress only when deflate saves at least 1/8 and the transfer
+// time saved on a linkMbit link is at least twice the estimated compression time of the whole record.
+func nativeWireWorth(sample, encoded int, codec byte, probeNanos float64, logical, linkMbit int) bool {
+	fraction := float64(logical) / float64(sample)
+	savedNanos := float64(sample-encoded) * fraction * 8000 / float64(linkMbit)
+	return codec == packCodecDeflate && encoded*8 <= sample*7 && savedNanos >= 2*probeNanos*fraction
+}
+
 func chooseNativeWireCodec(compressor *packCompressor, logical []byte, linkMbit int) ([]byte, byte) {
 	if len(logical) < 4096 {
 		return logical, packCodecRaw
 	}
 	sample := logical[:4096]
-	start := time.Now()
-	encoded, codec := compressor.encodeIndependent(sample)
-	probeNanos := float64(time.Since(start))
-	fraction := float64(len(logical)) / float64(len(sample))
-	savedNanos := float64(len(sample)-len(encoded)) * fraction * 8000 / float64(linkMbit)
-	if codec != packCodecDeflate || len(encoded)*8 > len(sample)*7 || savedNanos < 2*probeNanos*fraction {
+	var encoded []byte
+	var codec byte
+	probe := func() { encoded, codec = compressor.encodeIndependent(sample) }
+	probeNanos := float64(nativeWireProbe(probe))
+	if !nativeWireWorth(len(sample), len(encoded), codec, probeNanos, len(logical), linkMbit) &&
+		nativeWireWorth(len(sample), len(encoded), codec, 0, len(logical), linkMbit) {
+		// Only the time term refused: one wall-clock sample can include a preemption (Q1 L-20), so
+		// measure once more and keep the faster sample. Sustained load still refuses.
+		probeNanos = min(probeNanos, float64(nativeWireProbe(probe)))
+		if !nativeWireWorth(len(sample), len(encoded), codec, probeNanos, len(logical), linkMbit) {
+			return logical, packCodecRaw
+		}
+	} else if !nativeWireWorth(len(sample), len(encoded), codec, probeNanos, len(logical), linkMbit) {
 		return logical, packCodecRaw
 	}
 	return compressor.encodeIndependent(logical)
