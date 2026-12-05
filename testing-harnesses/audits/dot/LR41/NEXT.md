@@ -1,0 +1,5 @@
+# Continue after LR41
+
+1. Resume the contiguous implementation audit at the DF39 region-aware discovery section (MA66 from 95,448; use the declaration boundary rather than a rounded line). Confirm the next closed upstream source and rebase coverage only where semantic intervals changed. Review feature hashing/sampling, postings and candidate ranking through the canonical-discovery boundary. Preserve ties, windows, share/coverage weighting, and incompressible cases.
+2. Reuse the 48 MiB cache advice only as an independent guarded research patch. Compare it against no advice for current live workloads, and keep byte budget, actual builds, whole apply CPU/time, process memory and foreground concurrency separate. If workload phase changes are expected, inspect counterexample and fallback before proposing defaults.
+3. Union table reuse alone is a poor candidate on these tapes. If profiling again shows union cost, look for ways to share rolling-hash/anchor work without sharing table state across different joint masks or changing insertion order. Try a small exact trace before engine integration.

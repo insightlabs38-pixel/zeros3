@@ -394,3 +394,9 @@ Greedy replay in windows of 64 found 5.5 MB and 7.25 MB extra repeat-source byte
 
 ### MA65-IDEA-03: Union anchor construction is separate
 87 and 113 actual union builds bypass the single-base index cache. Look into exact sharing of fingerprint/anchor work without changing combined-table tie resolution or program output. A successful single-base admission policy cannot remove these builds by itself.
+
+### LR41-IDEA-01: Reserve useful index residency only where the future is really known
+Final apply selection supplied good native advice at 48 MiB; LR38's generation measurements did not. Preserve this phase boundary. Revisit only if paired end-to-end CPU and foreground latency or pressure justify the added lock-path logic.
+
+### LR41-IDEA-02: Separate rolling-anchor reuse from exact union table reuse
+The measured sum of ordered combinations almost never repeated, and compatible single-prefix seed tables were absent. A future exact experiment may reuse pure rolling-window fingerprints while still rebuilding the combined probes in the original order. Do not transfer union wins from single-base admission.

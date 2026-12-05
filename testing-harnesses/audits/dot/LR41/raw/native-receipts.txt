@@ -1,0 +1,279 @@
+
+--- raw/pair-binary-wide-dead-1.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=12397871437 bytes=5494592336 allocs=1687669 encodes=7548
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=448 normalized=acb4643a117f40ae45bf2716f5fd59d423c07d8f6ec12b92884f67770eb2e8a6
+    ma65_native_test.go:257: MA65NATIVE family=binary-wide procs=2 ns=8021702843 alloc_B=1096147480 allocs=358597 changes=448 applied=448 bridges=0 retired=0 written=155856 prepared=448 batches=56 scheduled=448 potential_reads=905 potential_B=62364672 duplicate=2 duplicate_B=89088 read_calls=905 read_B=62364672 records=560 record_B=121596 samples=33 schedule=5c3bd954dd1775b07000b70d95e5d1a9d668e4a0093c033819eaa65e3a27f324 plan=bad2da89c6e77f85666b64b96f25beec6b71d3b0394da0e66f8cdab765637ce6 rec=92ab8fc50bd97437f8e4ec3ed8ded3c67816596ad6bdc5aa4e26c8fa627eb620
+    lr41_lab_test.go:55: LR41INDEX builds=364 build_B=610207744 build_ns=692271506 hits=75 joins=0 bypasses=246 evictions=121 union=9 seed=32
+--- PASS: TestLR41NativeIndex (12.97s)
+PASS
+
+--- raw/pair-binary-wide-dead-2.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=7622207064 bytes=5493816616 allocs=1687725 encodes=7548
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=448 normalized=acb4643a117f40ae45bf2716f5fd59d423c07d8f6ec12b92884f67770eb2e8a6
+    ma65_native_test.go:257: MA65NATIVE family=binary-wide procs=2 ns=2989284950 alloc_B=1098083808 allocs=358711 changes=448 applied=448 bridges=0 retired=0 written=155856 prepared=448 batches=56 scheduled=448 potential_reads=905 potential_B=62364672 duplicate=2 duplicate_B=89088 read_calls=905 read_B=62364672 records=560 record_B=121596 samples=33 schedule=5c3bd954dd1775b07000b70d95e5d1a9d668e4a0093c033819eaa65e3a27f324 plan=bad2da89c6e77f85666b64b96f25beec6b71d3b0394da0e66f8cdab765637ce6 rec=92ab8fc50bd97437f8e4ec3ed8ded3c67816596ad6bdc5aa4e26c8fa627eb620
+    lr41_lab_test.go:55: LR41INDEX builds=364 build_B=610200576 build_ns=625457191 hits=75 joins=0 bypasses=246 evictions=121 union=9 seed=32
+--- PASS: TestLR41NativeIndex (8.32s)
+PASS
+
+--- raw/pair-binary-wide-dead-3.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=7692070730 bytes=5487265352 allocs=1687546 encodes=7548
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=448 normalized=acb4643a117f40ae45bf2716f5fd59d423c07d8f6ec12b92884f67770eb2e8a6
+    ma65_native_test.go:257: MA65NATIVE family=binary-wide procs=2 ns=3156856790 alloc_B=1095242448 allocs=358594 changes=448 applied=448 bridges=0 retired=0 written=155856 prepared=448 batches=56 scheduled=448 potential_reads=905 potential_B=62364672 duplicate=2 duplicate_B=89088 read_calls=905 read_B=62364672 records=560 record_B=121596 samples=33 schedule=5c3bd954dd1775b07000b70d95e5d1a9d668e4a0093c033819eaa65e3a27f324 plan=bad2da89c6e77f85666b64b96f25beec6b71d3b0394da0e66f8cdab765637ce6 rec=92ab8fc50bd97437f8e4ec3ed8ded3c67816596ad6bdc5aa4e26c8fa627eb620
+    lr41_lab_test.go:55: LR41INDEX builds=363 build_B=608012288 build_ns=650236661 hits=76 joins=0 bypasses=245 evictions=121 union=9 seed=32
+--- PASS: TestLR41NativeIndex (8.23s)
+PASS
+
+--- raw/pair-binary-wide-future-1.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=9884201097 bytes=5466940448 allocs=1687475 encodes=7548
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=448 normalized=acb4643a117f40ae45bf2716f5fd59d423c07d8f6ec12b92884f67770eb2e8a6
+    ma65_native_test.go:257: MA65NATIVE family=binary-wide procs=2 ns=5446524098 alloc_B=1075246352 allocs=358505 changes=448 applied=448 bridges=0 retired=0 written=155856 prepared=448 batches=56 scheduled=448 potential_reads=905 potential_B=62364672 duplicate=2 duplicate_B=89088 read_calls=905 read_B=62364672 records=560 record_B=121596 samples=33 schedule=5c3bd954dd1775b07000b70d95e5d1a9d668e4a0093c033819eaa65e3a27f324 plan=bad2da89c6e77f85666b64b96f25beec6b71d3b0394da0e66f8cdab765637ce6 rec=92ab8fc50bd97437f8e4ec3ed8ded3c67816596ad6bdc5aa4e26c8fa627eb620
+    lr41_lab_test.go:55: LR41INDEX builds=348 build_B=588251136 build_ns=522935853 hits=91 joins=0 bypasses=259 evictions=90 union=9 seed=32
+--- PASS: TestLR41NativeIndex (10.44s)
+PASS
+
+--- raw/pair-binary-wide-future-2.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=11148134795 bytes=5466002376 allocs=1687597 encodes=7548
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=448 normalized=acb4643a117f40ae45bf2716f5fd59d423c07d8f6ec12b92884f67770eb2e8a6
+    ma65_native_test.go:257: MA65NATIVE family=binary-wide procs=2 ns=6741312876 alloc_B=1074527224 allocs=358637 changes=448 applied=448 bridges=0 retired=0 written=155856 prepared=448 batches=56 scheduled=448 potential_reads=905 potential_B=62364672 duplicate=2 duplicate_B=89088 read_calls=905 read_B=62364672 records=560 record_B=121596 samples=33 schedule=5c3bd954dd1775b07000b70d95e5d1a9d668e4a0093c033819eaa65e3a27f324 plan=bad2da89c6e77f85666b64b96f25beec6b71d3b0394da0e66f8cdab765637ce6 rec=92ab8fc50bd97437f8e4ec3ed8ded3c67816596ad6bdc5aa4e26c8fa627eb620
+    lr41_lab_test.go:55: LR41INDEX builds=346 build_B=587113472 build_ns=875965001 hits=93 joins=0 bypasses=257 evictions=89 union=9 seed=32
+--- PASS: TestLR41NativeIndex (11.84s)
+PASS
+
+--- raw/pair-binary-wide-future-3.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=6787299422 bytes=5467872344 allocs=1687431 encodes=7548
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=448 normalized=acb4643a117f40ae45bf2716f5fd59d423c07d8f6ec12b92884f67770eb2e8a6
+    ma65_native_test.go:257: MA65NATIVE family=binary-wide procs=2 ns=2496230377 alloc_B=1075448344 allocs=358449 changes=448 applied=448 bridges=0 retired=0 written=155856 prepared=448 batches=56 scheduled=448 potential_reads=905 potential_B=62364672 duplicate=2 duplicate_B=89088 read_calls=905 read_B=62364672 records=560 record_B=121596 samples=33 schedule=5c3bd954dd1775b07000b70d95e5d1a9d668e4a0093c033819eaa65e3a27f324 plan=bad2da89c6e77f85666b64b96f25beec6b71d3b0394da0e66f8cdab765637ce6 rec=92ab8fc50bd97437f8e4ec3ed8ded3c67816596ad6bdc5aa4e26c8fa627eb620
+    lr41_lab_test.go:55: LR41INDEX builds=347 build_B=588224512 build_ns=580204392 hits=92 joins=0 bypasses=259 evictions=88 union=9 seed=32
+--- PASS: TestLR41NativeIndex (7.29s)
+PASS
+
+--- raw/pair-binary-wide-stock-1.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=14737463520 bytes=5559332752 allocs=1687621 encodes=7548
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=448 normalized=acb4643a117f40ae45bf2716f5fd59d423c07d8f6ec12b92884f67770eb2e8a6
+    ma65_native_test.go:257: MA65NATIVE family=binary-wide procs=2 ns=10145192807 alloc_B=1167843672 allocs=358658 changes=448 applied=448 bridges=0 retired=0 written=155856 prepared=448 batches=56 scheduled=448 potential_reads=905 potential_B=62364672 duplicate=2 duplicate_B=89088 read_calls=905 read_B=62364672 records=560 record_B=121596 samples=33 schedule=5c3bd954dd1775b07000b70d95e5d1a9d668e4a0093c033819eaa65e3a27f324 plan=bad2da89c6e77f85666b64b96f25beec6b71d3b0394da0e66f8cdab765637ce6 rec=92ab8fc50bd97437f8e4ec3ed8ded3c67816596ad6bdc5aa4e26c8fa627eb620
+    lr41_lab_test.go:55: LR41INDEX builds=406 build_B=684528640 build_ns=784768473 hits=33 joins=0 bypasses=0 evictions=408 union=9 seed=32
+--- PASS: TestLR41NativeIndex (15.25s)
+PASS
+
+--- raw/pair-binary-wide-stock-2.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=7768677274 bytes=5562976256 allocs=1687408 encodes=7548
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=448 normalized=acb4643a117f40ae45bf2716f5fd59d423c07d8f6ec12b92884f67770eb2e8a6
+    ma65_native_test.go:257: MA65NATIVE family=binary-wide procs=2 ns=3671664470 alloc_B=1169930624 allocs=358403 changes=448 applied=448 bridges=0 retired=0 written=155856 prepared=448 batches=56 scheduled=448 potential_reads=905 potential_B=62364672 duplicate=2 duplicate_B=89088 read_calls=905 read_B=62364672 records=560 record_B=121596 samples=33 schedule=5c3bd954dd1775b07000b70d95e5d1a9d668e4a0093c033819eaa65e3a27f324 plan=bad2da89c6e77f85666b64b96f25beec6b71d3b0394da0e66f8cdab765637ce6 rec=92ab8fc50bd97437f8e4ec3ed8ded3c67816596ad6bdc5aa4e26c8fa627eb620
+    lr41_lab_test.go:55: LR41INDEX builds=407 build_B=686702592 build_ns=724904267 hits=32 joins=0 bypasses=0 evictions=409 union=9 seed=32
+--- PASS: TestLR41NativeIndex (8.35s)
+PASS
+
+--- raw/pair-binary-wide-stock-3.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=7114164101 bytes=5563488080 allocs=1687469 encodes=7548
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=448 normalized=acb4643a117f40ae45bf2716f5fd59d423c07d8f6ec12b92884f67770eb2e8a6
+    ma65_native_test.go:257: MA65NATIVE family=binary-wide procs=2 ns=2668699005 alloc_B=1169894128 allocs=358465 changes=448 applied=448 bridges=0 retired=0 written=155856 prepared=448 batches=56 scheduled=448 potential_reads=905 potential_B=62364672 duplicate=2 duplicate_B=89088 read_calls=905 read_B=62364672 records=560 record_B=121596 samples=33 schedule=5c3bd954dd1775b07000b70d95e5d1a9d668e4a0093c033819eaa65e3a27f324 plan=bad2da89c6e77f85666b64b96f25beec6b71d3b0394da0e66f8cdab765637ce6 rec=92ab8fc50bd97437f8e4ec3ed8ded3c67816596ad6bdc5aa4e26c8fa627eb620
+    lr41_lab_test.go:55: LR41INDEX builds=407 build_B=686702592 build_ns=723929704 hits=32 joins=0 bypasses=0 evictions=409 union=9 seed=32
+--- PASS: TestLR41NativeIndex (7.77s)
+PASS
+
+--- raw/pair-ladder-wide-dead-1.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=13942030399 bytes=6718629416 allocs=1485494 encodes=8718
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=490 normalized=9bb1f2f2fd6a603c122bb8d28008750b02dca13518c1ff957391d934ff33bcc4
+    ma65_native_test.go:257: MA65NATIVE family=ladder-wide procs=2 ns=4621253937 alloc_B=1501371768 allocs=401034 changes=490 applied=490 bridges=0 retired=0 written=1218446 prepared=490 batches=62 scheduled=490 potential_reads=1094 potential_B=81832021 duplicate=9 duplicate_B=480399 read_calls=1094 read_B=81832021 records=615 record_B=138562 samples=32 schedule=728a05ff84baafdb38a2032451c7322f2ef3f2bba969dae2b3945b1ceb794d9f plan=92e2aeb65befbb96cab1bed0e9fafc3b40957c8e1f05479d50e007a560a46781 rec=e38438daeac152e067f2f4f8b86d8be65c7c1d3df2230313e59a70c7e157ba84
+    lr41_lab_test.go:55: LR41INDEX builds=303 build_B=553099873 build_ns=599161910 hits=74 joins=0 bypasses=175 evictions=120 union=113 seed=16
+--- PASS: TestLR41NativeIndex (14.77s)
+PASS
+
+--- raw/pair-ladder-wide-dead-2.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=13851736939 bytes=6717544440 allocs=1485217 encodes=8718
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=490 normalized=9bb1f2f2fd6a603c122bb8d28008750b02dca13518c1ff957391d934ff33bcc4
+    ma65_native_test.go:257: MA65NATIVE family=ladder-wide procs=2 ns=5444019329 alloc_B=1499965912 allocs=400783 changes=490 applied=490 bridges=0 retired=0 written=1218446 prepared=490 batches=62 scheduled=490 potential_reads=1094 potential_B=81832021 duplicate=9 duplicate_B=480399 read_calls=1094 read_B=81832021 records=615 record_B=138562 samples=32 schedule=728a05ff84baafdb38a2032451c7322f2ef3f2bba969dae2b3945b1ceb794d9f plan=92e2aeb65befbb96cab1bed0e9fafc3b40957c8e1f05479d50e007a560a46781 rec=e38438daeac152e067f2f4f8b86d8be65c7c1d3df2230313e59a70c7e157ba84
+    lr41_lab_test.go:55: LR41INDEX builds=301 build_B=549804863 build_ns=512885856 hits=76 joins=0 bypasses=173 evictions=120 union=113 seed=16
+--- PASS: TestLR41NativeIndex (14.41s)
+PASS
+
+--- raw/pair-ladder-wide-dead-3.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=12299617412 bytes=6717404544 allocs=1485062 encodes=8718
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=490 normalized=9bb1f2f2fd6a603c122bb8d28008750b02dca13518c1ff957391d934ff33bcc4
+    ma65_native_test.go:257: MA65NATIVE family=ladder-wide procs=2 ns=3906528531 alloc_B=1499810432 allocs=400600 changes=490 applied=490 bridges=0 retired=0 written=1218446 prepared=490 batches=62 scheduled=490 potential_reads=1094 potential_B=81832021 duplicate=9 duplicate_B=480399 read_calls=1094 read_B=81832021 records=615 record_B=138562 samples=32 schedule=728a05ff84baafdb38a2032451c7322f2ef3f2bba969dae2b3945b1ceb794d9f plan=92e2aeb65befbb96cab1bed0e9fafc3b40957c8e1f05479d50e007a560a46781 rec=e38438daeac152e067f2f4f8b86d8be65c7c1d3df2230313e59a70c7e157ba84
+    lr41_lab_test.go:55: LR41INDEX builds=301 build_B=549804863 build_ns=649742484 hits=76 joins=0 bypasses=173 evictions=120 union=113 seed=16
+--- PASS: TestLR41NativeIndex (12.94s)
+PASS
+
+--- raw/pair-ladder-wide-future-1.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=13361848961 bytes=6697821232 allocs=1485580 encodes=8718
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=490 normalized=9bb1f2f2fd6a603c122bb8d28008750b02dca13518c1ff957391d934ff33bcc4
+    ma65_native_test.go:257: MA65NATIVE family=ladder-wide procs=2 ns=4328598742 alloc_B=1474832184 allocs=401041 changes=490 applied=490 bridges=0 retired=0 written=1218446 prepared=490 batches=62 scheduled=490 potential_reads=1094 potential_B=81832021 duplicate=9 duplicate_B=480399 read_calls=1094 read_B=81832021 records=615 record_B=138562 samples=32 schedule=728a05ff84baafdb38a2032451c7322f2ef3f2bba969dae2b3945b1ceb794d9f plan=92e2aeb65befbb96cab1bed0e9fafc3b40957c8e1f05479d50e007a560a46781 rec=e38438daeac152e067f2f4f8b86d8be65c7c1d3df2230313e59a70c7e157ba84
+    lr41_lab_test.go:55: LR41INDEX builds=285 build_B=523551853 build_ns=562954051 hits=92 joins=0 bypasses=191 evictions=84 union=113 seed=16
+--- PASS: TestLR41NativeIndex (13.93s)
+PASS
+
+--- raw/pair-ladder-wide-future-2.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=13868761271 bytes=6691823792 allocs=1484813 encodes=8718
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=490 normalized=9bb1f2f2fd6a603c122bb8d28008750b02dca13518c1ff957391d934ff33bcc4
+    ma65_native_test.go:257: MA65NATIVE family=ladder-wide procs=2 ns=5295141893 alloc_B=1471879984 allocs=400342 changes=490 applied=490 bridges=0 retired=0 written=1218446 prepared=490 batches=62 scheduled=490 potential_reads=1094 potential_B=81832021 duplicate=9 duplicate_B=480399 read_calls=1094 read_B=81832021 records=615 record_B=138562 samples=32 schedule=728a05ff84baafdb38a2032451c7322f2ef3f2bba969dae2b3945b1ceb794d9f plan=92e2aeb65befbb96cab1bed0e9fafc3b40957c8e1f05479d50e007a560a46781 rec=e38438daeac152e067f2f4f8b86d8be65c7c1d3df2230313e59a70c7e157ba84
+    lr41_lab_test.go:55: LR41INDEX builds=286 build_B=522439198 build_ns=627190876 hits=91 joins=0 bypasses=192 evictions=84 union=113 seed=16
+--- PASS: TestLR41NativeIndex (14.48s)
+PASS
+
+--- raw/pair-ladder-wide-future-3.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=12478743150 bytes=6694853128 allocs=1485051 encodes=8718
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=490 normalized=9bb1f2f2fd6a603c122bb8d28008750b02dca13518c1ff957391d934ff33bcc4
+    ma65_native_test.go:257: MA65NATIVE family=ladder-wide procs=2 ns=3767850903 alloc_B=1475180288 allocs=400559 changes=490 applied=490 bridges=0 retired=0 written=1218446 prepared=490 batches=62 scheduled=490 potential_reads=1094 potential_B=81832021 duplicate=9 duplicate_B=480399 read_calls=1094 read_B=81832021 records=615 record_B=138562 samples=32 schedule=728a05ff84baafdb38a2032451c7322f2ef3f2bba969dae2b3945b1ceb794d9f plan=92e2aeb65befbb96cab1bed0e9fafc3b40957c8e1f05479d50e007a560a46781 rec=e38438daeac152e067f2f4f8b86d8be65c7c1d3df2230313e59a70c7e157ba84
+    lr41_lab_test.go:55: LR41INDEX builds=286 build_B=524097201 build_ns=463163108 hits=91 joins=0 bypasses=192 evictions=85 union=113 seed=16
+--- PASS: TestLR41NativeIndex (13.07s)
+PASS
+
+--- raw/pair-ladder-wide-stock-1.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=13354904882 bytes=6805396920 allocs=1484898 encodes=8718
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=490 normalized=9bb1f2f2fd6a603c122bb8d28008750b02dca13518c1ff957391d934ff33bcc4
+    ma65_native_test.go:257: MA65NATIVE family=ladder-wide procs=2 ns=4306276526 alloc_B=1581741392 allocs=400358 changes=490 applied=490 bridges=0 retired=0 written=1218446 prepared=490 batches=62 scheduled=490 potential_reads=1094 potential_B=81832021 duplicate=9 duplicate_B=480399 read_calls=1094 read_B=81832021 records=615 record_B=138562 samples=32 schedule=728a05ff84baafdb38a2032451c7322f2ef3f2bba969dae2b3945b1ceb794d9f plan=92e2aeb65befbb96cab1bed0e9fafc3b40957c8e1f05479d50e007a560a46781 rec=e38438daeac152e067f2f4f8b86d8be65c7c1d3df2230313e59a70c7e157ba84
+    lr41_lab_test.go:55: LR41INDEX builds=343 build_B=636972760 build_ns=597693144 hits=34 joins=0 bypasses=0 evictions=328 union=113 seed=16
+--- PASS: TestLR41NativeIndex (13.90s)
+PASS
+
+--- raw/pair-ladder-wide-stock-2.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=12824218926 bytes=6800657480 allocs=1484877 encodes=8718
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=490 normalized=9bb1f2f2fd6a603c122bb8d28008750b02dca13518c1ff957391d934ff33bcc4
+    ma65_native_test.go:257: MA65NATIVE family=ladder-wide procs=2 ns=3132744560 alloc_B=1581987464 allocs=400405 changes=490 applied=490 bridges=0 retired=0 written=1218446 prepared=490 batches=62 scheduled=490 potential_reads=1094 potential_B=81832021 duplicate=9 duplicate_B=480399 read_calls=1094 read_B=81832021 records=615 record_B=138562 samples=32 schedule=728a05ff84baafdb38a2032451c7322f2ef3f2bba969dae2b3945b1ceb794d9f plan=92e2aeb65befbb96cab1bed0e9fafc3b40957c8e1f05479d50e007a560a46781 rec=e38438daeac152e067f2f4f8b86d8be65c7c1d3df2230313e59a70c7e157ba84
+    lr41_lab_test.go:55: LR41INDEX builds=343 build_B=636972760 build_ns=452243482 hits=34 joins=0 bypasses=0 evictions=328 union=113 seed=16
+--- PASS: TestLR41NativeIndex (13.35s)
+PASS
+
+--- raw/pair-ladder-wide-stock-3.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=11767113435 bytes=6802899936 allocs=1484855 encodes=8718
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=490 normalized=9bb1f2f2fd6a603c122bb8d28008750b02dca13518c1ff957391d934ff33bcc4
+    ma65_native_test.go:257: MA65NATIVE family=ladder-wide procs=2 ns=3337120508 alloc_B=1582422752 allocs=400371 changes=490 applied=490 bridges=0 retired=0 written=1218446 prepared=490 batches=62 scheduled=490 potential_reads=1094 potential_B=81832021 duplicate=9 duplicate_B=480399 read_calls=1094 read_B=81832021 records=615 record_B=138562 samples=32 schedule=728a05ff84baafdb38a2032451c7322f2ef3f2bba969dae2b3945b1ceb794d9f plan=92e2aeb65befbb96cab1bed0e9fafc3b40957c8e1f05479d50e007a560a46781 rec=e38438daeac152e067f2f4f8b86d8be65c7c1d3df2230313e59a70c7e157ba84
+    lr41_lab_test.go:55: LR41INDEX builds=343 build_B=636972760 build_ns=526886358 hits=34 joins=0 bypasses=0 evictions=328 union=113 seed=16
+--- PASS: TestLR41NativeIndex (12.56s)
+PASS
+
+--- raw/pair-text-wide-dead-1.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=7719251138 bytes=5040478664 allocs=1097269 encodes=6591
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=384 normalized=ef98739efb45153eaaeab4b1744e581a38fdb1097113b3c68a3d77acc7b08494
+    ma65_native_test.go:257: MA65NATIVE family=text-wide procs=2 ns=2327070756 alloc_B=1096657216 allocs=315089 changes=384 applied=384 bridges=0 retired=0 written=818736 prepared=384 batches=48 scheduled=384 potential_reads=856 potential_B=60531904 duplicate=4 duplicate_B=294083 read_calls=856 read_B=60531904 records=480 record_B=108344 samples=32 schedule=6797a3dc3f01a1a860d3e573184f843f9de201fb5c8a006b748672799d202716 plan=e227515d406e1e7c56f98b7cdf5777566dfe68a457a96cadcc951d5516703b8b rec=4219347227e67f7393f44f02b854989535ab2988103eaaae79df46c5548da0fb
+    lr41_lab_test.go:55: LR41INDEX builds=228 build_B=396820965 build_ns=332939031 hits=69 joins=0 bypasses=132 evictions=101 union=87 seed=33
+--- PASS: TestLR41NativeIndex (8.15s)
+PASS
+
+--- raw/pair-text-wide-dead-2.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=8155284644 bytes=5034468528 allocs=1097066 encodes=6591
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=384 normalized=ef98739efb45153eaaeab4b1744e581a38fdb1097113b3c68a3d77acc7b08494
+    ma65_native_test.go:257: MA65NATIVE family=text-wide procs=2 ns=2542601554 alloc_B=1092799872 allocs=314924 changes=384 applied=384 bridges=0 retired=0 written=818736 prepared=384 batches=48 scheduled=384 potential_reads=856 potential_B=60531904 duplicate=4 duplicate_B=294083 read_calls=856 read_B=60531904 records=480 record_B=108344 samples=32 schedule=6797a3dc3f01a1a860d3e573184f843f9de201fb5c8a006b748672799d202716 plan=e227515d406e1e7c56f98b7cdf5777566dfe68a457a96cadcc951d5516703b8b rec=4219347227e67f7393f44f02b854989535ab2988103eaaae79df46c5548da0fb
+    lr41_lab_test.go:55: LR41INDEX builds=227 build_B=394637130 build_ns=357398149 hits=70 joins=0 bypasses=132 evictions=100 union=87 seed=33
+--- PASS: TestLR41NativeIndex (8.59s)
+PASS
+
+--- raw/pair-text-wide-dead-3.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=10748805493 bytes=5039258568 allocs=1096949 encodes=6591
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=384 normalized=ef98739efb45153eaaeab4b1744e581a38fdb1097113b3c68a3d77acc7b08494
+    ma65_native_test.go:257: MA65NATIVE family=text-wide procs=2 ns=4876337240 alloc_B=1096725080 allocs=314789 changes=384 applied=384 bridges=0 retired=0 written=818736 prepared=384 batches=48 scheduled=384 potential_reads=856 potential_B=60531904 duplicate=4 duplicate_B=294083 read_calls=856 read_B=60531904 records=480 record_B=108344 samples=32 schedule=6797a3dc3f01a1a860d3e573184f843f9de201fb5c8a006b748672799d202716 plan=e227515d406e1e7c56f98b7cdf5777566dfe68a457a96cadcc951d5516703b8b rec=4219347227e67f7393f44f02b854989535ab2988103eaaae79df46c5548da0fb
+    lr41_lab_test.go:55: LR41INDEX builds=228 build_B=396820965 build_ns=521462199 hits=69 joins=0 bypasses=132 evictions=101 union=87 seed=33
+--- PASS: TestLR41NativeIndex (11.43s)
+PASS
+
+--- raw/pair-text-wide-future-1.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=7849318978 bytes=5020446472 allocs=1097175 encodes=6591
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=384 normalized=ef98739efb45153eaaeab4b1744e581a38fdb1097113b3c68a3d77acc7b08494
+    ma65_native_test.go:257: MA65NATIVE family=text-wide procs=2 ns=2438086665 alloc_B=1077711632 allocs=315028 changes=384 applied=384 bridges=0 retired=0 written=818736 prepared=384 batches=48 scheduled=384 potential_reads=856 potential_B=60531904 duplicate=4 duplicate_B=294083 read_calls=856 read_B=60531904 records=480 record_B=108344 samples=32 schedule=6797a3dc3f01a1a860d3e573184f843f9de201fb5c8a006b748672799d202716 plan=e227515d406e1e7c56f98b7cdf5777566dfe68a457a96cadcc951d5516703b8b rec=4219347227e67f7393f44f02b854989535ab2988103eaaae79df46c5548da0fb
+    lr41_lab_test.go:55: LR41INDEX builds=213 build_B=374910510 build_ns=342239267 hits=84 joins=0 bypasses=127 evictions=90 union=87 seed=33
+--- PASS: TestLR41NativeIndex (8.51s)
+PASS
+
+--- raw/pair-text-wide-future-2.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=8246998122 bytes=5011311968 allocs=1097016 encodes=6591
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=384 normalized=ef98739efb45153eaaeab4b1744e581a38fdb1097113b3c68a3d77acc7b08494
+    ma65_native_test.go:257: MA65NATIVE family=text-wide procs=2 ns=2577878266 alloc_B=1069635720 allocs=314838 changes=384 applied=384 bridges=0 retired=0 written=818736 prepared=384 batches=48 scheduled=384 potential_reads=856 potential_B=60531904 duplicate=4 duplicate_B=294083 read_calls=856 read_B=60531904 records=480 record_B=108344 samples=32 schedule=6797a3dc3f01a1a860d3e573184f843f9de201fb5c8a006b748672799d202716 plan=e227515d406e1e7c56f98b7cdf5777566dfe68a457a96cadcc951d5516703b8b rec=4219347227e67f7393f44f02b854989535ab2988103eaaae79df46c5548da0fb
+    lr41_lab_test.go:55: LR41INDEX builds=211 build_B=370511128 build_ns=311377819 hits=86 joins=0 bypasses=125 evictions=90 union=87 seed=33
+--- PASS: TestLR41NativeIndex (8.69s)
+PASS
+
+--- raw/pair-text-wide-future-3.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=9999897004 bytes=5013998248 allocs=1097102 encodes=6591
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=384 normalized=ef98739efb45153eaaeab4b1744e581a38fdb1097113b3c68a3d77acc7b08494
+    ma65_native_test.go:257: MA65NATIVE family=text-wide procs=2 ns=3384543035 alloc_B=1073729264 allocs=314942 changes=384 applied=384 bridges=0 retired=0 written=818736 prepared=384 batches=48 scheduled=384 potential_reads=856 potential_B=60531904 duplicate=4 duplicate_B=294083 read_calls=856 read_B=60531904 records=480 record_B=108344 samples=32 schedule=6797a3dc3f01a1a860d3e573184f843f9de201fb5c8a006b748672799d202716 plan=e227515d406e1e7c56f98b7cdf5777566dfe68a457a96cadcc951d5516703b8b rec=4219347227e67f7393f44f02b854989535ab2988103eaaae79df46c5548da0fb
+    lr41_lab_test.go:55: LR41INDEX builds=212 build_B=372718617 build_ns=449012361 hits=85 joins=0 bypasses=124 evictions=93 union=87 seed=33
+--- PASS: TestLR41NativeIndex (10.48s)
+PASS
+
+--- raw/pair-text-wide-stock-1.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=8065116783 bytes=5106289520 allocs=1097293 encodes=6591
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=384 normalized=ef98739efb45153eaaeab4b1744e581a38fdb1097113b3c68a3d77acc7b08494
+    ma65_native_test.go:257: MA65NATIVE family=text-wide procs=2 ns=2552262370 alloc_B=1160966624 allocs=315073 changes=384 applied=384 bridges=0 retired=0 written=818736 prepared=384 batches=48 scheduled=384 potential_reads=856 potential_B=60531904 duplicate=4 duplicate_B=294083 read_calls=856 read_B=60531904 records=480 record_B=108344 samples=32 schedule=6797a3dc3f01a1a860d3e573184f843f9de201fb5c8a006b748672799d202716 plan=e227515d406e1e7c56f98b7cdf5777566dfe68a457a96cadcc951d5516703b8b rec=4219347227e67f7393f44f02b854989535ab2988103eaaae79df46c5548da0fb
+    lr41_lab_test.go:55: LR41INDEX builds=267 build_B=465714511 build_ns=441989491 hits=30 joins=0 bypasses=0 evictions=272 union=87 seed=33
+--- PASS: TestLR41NativeIndex (8.57s)
+PASS
+
+--- raw/pair-text-wide-stock-2.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=8719002949 bytes=5112746024 allocs=1097446 encodes=6591
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=384 normalized=ef98739efb45153eaaeab4b1744e581a38fdb1097113b3c68a3d77acc7b08494
+    ma65_native_test.go:257: MA65NATIVE family=text-wide procs=2 ns=2874357462 alloc_B=1171348464 allocs=315295 changes=384 applied=384 bridges=0 retired=0 written=818736 prepared=384 batches=48 scheduled=384 potential_reads=856 potential_B=60531904 duplicate=4 duplicate_B=294083 read_calls=856 read_B=60531904 records=480 record_B=108344 samples=32 schedule=6797a3dc3f01a1a860d3e573184f843f9de201fb5c8a006b748672799d202716 plan=e227515d406e1e7c56f98b7cdf5777566dfe68a457a96cadcc951d5516703b8b rec=4219347227e67f7393f44f02b854989535ab2988103eaaae79df46c5548da0fb
+    lr41_lab_test.go:55: LR41INDEX builds=267 build_B=465714511 build_ns=437708989 hits=30 joins=0 bypasses=0 evictions=272 union=87 seed=33
+--- PASS: TestLR41NativeIndex (9.23s)
+PASS
+
+--- raw/pair-text-wide-stock-3.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=9687199915 bytes=5106306552 allocs=1097126 encodes=6591
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=384 normalized=ef98739efb45153eaaeab4b1744e581a38fdb1097113b3c68a3d77acc7b08494
+    ma65_native_test.go:257: MA65NATIVE family=text-wide procs=2 ns=2763117254 alloc_B=1160925016 allocs=314876 changes=384 applied=384 bridges=0 retired=0 written=818736 prepared=384 batches=48 scheduled=384 potential_reads=856 potential_B=60531904 duplicate=4 duplicate_B=294083 read_calls=856 read_B=60531904 records=480 record_B=108344 samples=32 schedule=6797a3dc3f01a1a860d3e573184f843f9de201fb5c8a006b748672799d202716 plan=e227515d406e1e7c56f98b7cdf5777566dfe68a457a96cadcc951d5516703b8b rec=4219347227e67f7393f44f02b854989535ab2988103eaaae79df46c5548da0fb
+    lr41_lab_test.go:55: LR41INDEX builds=267 build_B=465714511 build_ns=471343135 hits=30 joins=0 bypasses=0 evictions=272 union=87 seed=33
+--- PASS: TestLR41NativeIndex (10.09s)
+PASS
+
+--- raw/serial-df32-future.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=1757514156 bytes=449955888 allocs=56779 encodes=306
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=0 normalized=26ee1de2ca9142347be249bd74d255406f83d00ffbb5d14318945c3925268259
+    ma65_native_test.go:257: MA65NATIVE family=df32 procs=1 ns=642542604 alloc_B=88053048 allocs=17085 changes=20 applied=20 bridges=0 retired=0 written=50507 prepared=0 batches=0 scheduled=0 potential_reads=0 potential_B=0 duplicate=0 duplicate_B=0 read_calls=44 read_B=6337455 records=26 record_B=5973 samples=28 schedule=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 plan=12d37700bd5b3c5086465b4c3f76a2ccc61b58527e38d474ef5cc4d01dd5e9ba rec=11fdb564c64e2d320700f236fd84e70a8c8ef06b63f0a91479fef3ce5a3f9e46
+    lr41_lab_test.go:55: LR41INDEX builds=9 build_B=28505173 build_ns=50576403 hits=7 joins=0 bypasses=0 evictions=4 union=4 seed=7
+--- PASS: TestLR41NativeIndex (2.03s)
+PASS
+
+--- raw/serial-df32-stock.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=927833113 bytes=449950312 allocs=56772 encodes=306
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=0 normalized=26ee1de2ca9142347be249bd74d255406f83d00ffbb5d14318945c3925268259
+    ma65_native_test.go:257: MA65NATIVE family=df32 procs=1 ns=253930511 alloc_B=88047280 allocs=17077 changes=20 applied=20 bridges=0 retired=0 written=50507 prepared=0 batches=0 scheduled=0 potential_reads=0 potential_B=0 duplicate=0 duplicate_B=0 read_calls=44 read_B=6337455 records=26 record_B=5973 samples=28 schedule=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 plan=12d37700bd5b3c5086465b4c3f76a2ccc61b58527e38d474ef5cc4d01dd5e9ba rec=11fdb564c64e2d320700f236fd84e70a8c8ef06b63f0a91479fef3ce5a3f9e46
+    lr41_lab_test.go:55: LR41INDEX builds=9 build_B=28505173 build_ns=18165157 hits=7 joins=0 bypasses=0 evictions=4 union=4 seed=7
+--- PASS: TestLR41NativeIndex (1.35s)
+PASS
+
+--- raw/serial-fanout-future.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=1202027120 bytes=155737944 allocs=115485 encodes=780
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=0 normalized=2100badf5aa8f67166b12a0cc45abb59218a104280aa2a90aeb9f71b96ed6918
+    ma65_native_test.go:257: MA65NATIVE family=fanout procs=1 ns=430382757 alloc_B=75692928 allocs=38273 changes=64 applied=64 bridges=0 retired=0 written=98411 prepared=0 batches=0 scheduled=0 potential_reads=0 potential_B=0 duplicate=0 duplicate_B=0 read_calls=128 read_B=12604519 records=65 record_B=15893 samples=33 schedule=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 plan=dec79347cb88efbb7465427fa3393beecd8287891c332831647f789e9a9cd28f rec=f1f984e3b37a481d7a6a08401676670c9123619e16a74f425b67b4c46ffd11f2
+    lr41_lab_test.go:55: LR41INDEX builds=0 build_B=0 build_ns=0 hits=64 joins=0 bypasses=0 evictions=0 union=0 seed=9
+--- PASS: TestLR41NativeIndex (1.57s)
+PASS
+
+--- raw/serial-fanout-stock.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=902221540 bytes=154652160 allocs=115450 encodes=780
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=0 normalized=2100badf5aa8f67166b12a0cc45abb59218a104280aa2a90aeb9f71b96ed6918
+    ma65_native_test.go:257: MA65NATIVE family=fanout procs=1 ns=365552019 alloc_B=75682760 allocs=38251 changes=64 applied=64 bridges=0 retired=0 written=98411 prepared=0 batches=0 scheduled=0 potential_reads=0 potential_B=0 duplicate=0 duplicate_B=0 read_calls=128 read_B=12604519 records=65 record_B=15893 samples=33 schedule=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 plan=dec79347cb88efbb7465427fa3393beecd8287891c332831647f789e9a9cd28f rec=f1f984e3b37a481d7a6a08401676670c9123619e16a74f425b67b4c46ffd11f2
+    lr41_lab_test.go:55: LR41INDEX builds=0 build_B=0 build_ns=0 hits=64 joins=0 bypasses=0 evictions=0 union=0 seed=9
+--- PASS: TestLR41NativeIndex (1.25s)
+PASS

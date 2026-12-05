@@ -1,5 +1,5 @@
 """Calibrate a transparent size-bucket proxy on stock text+ladder; hold binary/fanout out."""
-import bisect,csv,statistics as s,sys,collections as c
+import csv,statistics as s,sys,collections as c
 from pathlib import Path
 from replay import read_tape,replay,interval_greedy,fractional
 
@@ -10,11 +10,9 @@ holdout=("binary-wide","fanout")
 def data(f):
     return read(f"raw/capture-{f}.cost.tsv")
 byclass=c.defaultdict(list)
-bysha=c.defaultdict(list)
 for f in training:
     for k,n,slots,ns in data(f):
         byclass[slots].append((n+8*slots,ns))
-        bysha[k].append(ns)
 assert byclass
 classes=sorted((s.median(points[0] for points in rows),s.median(points[1] for points in rows),slots,len(rows)) for slots,rows in byclass.items())
 def est(k,footprint):

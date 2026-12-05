@@ -1,0 +1,72 @@
+
+--- raw/advice-guarded-race.txt ---
+=== RUN   TestLR41AdviceContracts
+--- PASS: TestLR41AdviceContracts (0.00s)
+=== RUN   TestLR41ChangeForecastShape
+--- PASS: TestLR41ChangeForecastShape (0.00s)
+=== RUN   TestLR41ConcurrentByteBound
+--- PASS: TestLR41ConcurrentByteBound (0.08s)
+=== RUN   TestLR41ForecastLagStopsOnce
+--- PASS: TestLR41ForecastLagStopsOnce (0.00s)
+PASS
+ok  	command-line-arguments	1.101s
+
+--- raw/advice-proof-final.txt ---
+=== RUN   TestLR41AdviceContracts
+--- PASS: TestLR41AdviceContracts (0.00s)
+=== RUN   TestLR41ChangeForecastShape
+--- PASS: TestLR41ChangeForecastShape (0.00s)
+=== RUN   TestLR41ConcurrentByteBound
+--- PASS: TestLR41ConcurrentByteBound (0.07s)
+PASS
+ok  	command-line-arguments	1.084s
+
+--- raw/advice-proof.txt ---
+=== RUN   TestLR41AdviceContracts
+--- PASS: TestLR41AdviceContracts (0.00s)
+=== RUN   TestLR41ChangeForecastShape
+--- PASS: TestLR41ChangeForecastShape (0.00s)
+=== RUN   TestLR41ConcurrentByteBound
+--- PASS: TestLR41ConcurrentByteBound (0.04s)
+PASS
+ok  	command-line-arguments	1.063s
+
+--- raw/guard-race.txt ---
+=== RUN   TestMA65ReportPartial
+    ma65_native_test.go:291: MA65PARTIAL applied=1 records=2 bytes=401 report=9d338f09fa2e7d49cbecde26a31fe3be9869c34e2c420a56573531d8d0d08a9e rec=c6ff1e74c77bc9a59cf2dcc8a4145ba4b3337960e58433739398c5603d88bbaf
+--- PASS: TestMA65ReportPartial (10.68s)
+=== RUN   TestB6BridgedTransition
+--- PASS: TestB6BridgedTransition (5.65s)
+=== RUN   TestDF32ParallelApplyExact
+--- PASS: TestDF32ParallelApplyExact (47.57s)
+=== RUN   TestDF32ParallelCancel
+--- PASS: TestDF32ParallelCancel (2.14s)
+PASS
+
+--- raw/native-binary-race.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=93887498256 bytes=8500089544 allocs=1769364 encodes=7548
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=448 normalized=acb4643a117f40ae45bf2716f5fd59d423c07d8f6ec12b92884f67770eb2e8a6
+    ma65_native_test.go:257: MA65NATIVE family=binary-wide procs=2 ns=11580140724 alloc_B=1509552856 allocs=369798 changes=448 applied=448 bridges=0 retired=0 written=155856 prepared=448 batches=56 scheduled=448 potential_reads=905 potential_B=62364672 duplicate=2 duplicate_B=89088 read_calls=905 read_B=62364672 records=560 record_B=121596 samples=33 schedule=5c3bd954dd1775b07000b70d95e5d1a9d668e4a0093c033819eaa65e3a27f324 plan=bad2da89c6e77f85666b64b96f25beec6b71d3b0394da0e66f8cdab765637ce6 rec=92ab8fc50bd97437f8e4ec3ed8ded3c67816596ad6bdc5aa4e26c8fa627eb620
+    lr41_lab_test.go:55: LR41INDEX builds=346 build_B=587113472 build_ns=10593758970 hits=93 joins=0 bypasses=258 evictions=87 union=9 seed=32
+--- PASS: TestLR41NativeIndex (96.37s)
+PASS
+
+--- raw/qualify-guarded.txt ---
+=== RUN   TestLR41AdviceContracts
+--- PASS: TestLR41AdviceContracts (0.00s)
+=== RUN   TestLR41ChangeForecastShape
+--- PASS: TestLR41ChangeForecastShape (0.00s)
+=== RUN   TestLR41ConcurrentByteBound
+--- PASS: TestLR41ConcurrentByteBound (0.06s)
+=== RUN   TestLR41ForecastLagStopsOnce
+--- PASS: TestLR41ForecastLagStopsOnce (0.00s)
+PASS
+ok  	command-line-arguments	1.075s
+a27294c625dd6c9bb61da5b74bf9b1c8646b3a607f02fa996c40d153b2c31ef8  ../../standalone-guarded
+
+--- raw/standalone-dead.txt ---
+2758105cb7cdddaeec9c1ce0efb5a08fab2ac89bfefc5d7dc341897b61dce9d6  ../../standalone-dead
+
+--- raw/standalone-future.txt ---
+be91680b335e26476ce51abbb96fc3b1543f717c92024b9acbf08e192c908e92  ../../standalone-future

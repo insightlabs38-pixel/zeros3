@@ -1,0 +1,300 @@
+
+--- raw/cpu-binary-wide-future-1.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=7350317421 bytes=5464583672 allocs=1687491 encodes=7548
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=448 normalized=acb4643a117f40ae45bf2716f5fd59d423c07d8f6ec12b92884f67770eb2e8a6
+    ma65_native_test.go:257: MA65NATIVE family=binary-wide procs=2 ns=2694319691 alloc_B=1075613648 allocs=358570 changes=448 applied=448 bridges=0 retired=0 written=155856 prepared=448 batches=56 scheduled=448 potential_reads=905 potential_B=62364672 duplicate=2 duplicate_B=89088 read_calls=905 read_B=62364672 records=560 record_B=121596 samples=33 schedule=5c3bd954dd1775b07000b70d95e5d1a9d668e4a0093c033819eaa65e3a27f324 plan=bad2da89c6e77f85666b64b96f25beec6b71d3b0394da0e66f8cdab765637ce6 rec=92ab8fc50bd97437f8e4ec3ed8ded3c67816596ad6bdc5aa4e26c8fa627eb620
+    lr41_lab_test.go:80: LR41INDEX builds=347 build_B=588210176 build_ns=629338403 hits=92 joins=0 bypasses=258 evictions=89 union=9 seed=32 budget=50331648
+    lr41_lab_test.go:81: LR41PHASE cpu_ns=1922621000 advised=439 remaining=0 valid=true
+--- PASS: TestLR41NativeIndex (7.85s)
+PASS
+
+--- raw/cpu-binary-wide-future-2.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=7789311390 bytes=5468677720 allocs=1687466 encodes=7548
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=448 normalized=acb4643a117f40ae45bf2716f5fd59d423c07d8f6ec12b92884f67770eb2e8a6
+    ma65_native_test.go:257: MA65NATIVE family=binary-wide procs=2 ns=3151598254 alloc_B=1076708400 allocs=358491 changes=448 applied=448 bridges=0 retired=0 written=155856 prepared=448 batches=56 scheduled=448 potential_reads=905 potential_B=62364672 duplicate=2 duplicate_B=89088 read_calls=905 read_B=62364672 records=560 record_B=121596 samples=33 schedule=5c3bd954dd1775b07000b70d95e5d1a9d668e4a0093c033819eaa65e3a27f324 plan=bad2da89c6e77f85666b64b96f25beec6b71d3b0394da0e66f8cdab765637ce6 rec=92ab8fc50bd97437f8e4ec3ed8ded3c67816596ad6bdc5aa4e26c8fa627eb620
+    lr41_lab_test.go:80: LR41INDEX builds=348 build_B=589335552 build_ns=530651825 hits=91 joins=0 bypasses=258 evictions=90 union=9 seed=32 budget=50331648
+    lr41_lab_test.go:81: LR41PHASE cpu_ns=1738124000 advised=439 remaining=0 valid=true
+--- PASS: TestLR41NativeIndex (9.02s)
+PASS
+
+--- raw/cpu-binary-wide-future-3.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=6722667644 bytes=5472112944 allocs=1687452 encodes=7548
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=448 normalized=acb4643a117f40ae45bf2716f5fd59d423c07d8f6ec12b92884f67770eb2e8a6
+    ma65_native_test.go:257: MA65NATIVE family=binary-wide procs=2 ns=2742098408 alloc_B=1075844288 allocs=358410 changes=448 applied=448 bridges=0 retired=0 written=155856 prepared=448 batches=56 scheduled=448 potential_reads=905 potential_B=62364672 duplicate=2 duplicate_B=89088 read_calls=905 read_B=62364672 records=560 record_B=121596 samples=33 schedule=5c3bd954dd1775b07000b70d95e5d1a9d668e4a0093c033819eaa65e3a27f324 plan=bad2da89c6e77f85666b64b96f25beec6b71d3b0394da0e66f8cdab765637ce6 rec=92ab8fc50bd97437f8e4ec3ed8ded3c67816596ad6bdc5aa4e26c8fa627eb620
+    lr41_lab_test.go:80: LR41INDEX builds=347 build_B=588224512 build_ns=635431794 hits=92 joins=0 bypasses=259 evictions=88 union=9 seed=32 budget=50331648
+    lr41_lab_test.go:81: LR41PHASE cpu_ns=1486521000 advised=439 remaining=0 valid=true
+--- PASS: TestLR41NativeIndex (7.38s)
+PASS
+
+--- raw/cpu-binary-wide-future-4.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=7559416095 bytes=5467659000 allocs=1687572 encodes=7548
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=448 normalized=acb4643a117f40ae45bf2716f5fd59d423c07d8f6ec12b92884f67770eb2e8a6
+    ma65_native_test.go:257: MA65NATIVE family=binary-wide procs=2 ns=2800445058 alloc_B=1075509328 allocs=358609 changes=448 applied=448 bridges=0 retired=0 written=155856 prepared=448 batches=56 scheduled=448 potential_reads=905 potential_B=62364672 duplicate=2 duplicate_B=89088 read_calls=905 read_B=62364672 records=560 record_B=121596 samples=33 schedule=5c3bd954dd1775b07000b70d95e5d1a9d668e4a0093c033819eaa65e3a27f324 plan=bad2da89c6e77f85666b64b96f25beec6b71d3b0394da0e66f8cdab765637ce6 rec=92ab8fc50bd97437f8e4ec3ed8ded3c67816596ad6bdc5aa4e26c8fa627eb620
+    lr41_lab_test.go:80: LR41INDEX builds=347 build_B=588224512 build_ns=611214743 hits=92 joins=0 bypasses=258 evictions=89 union=9 seed=32 budget=50331648
+    lr41_lab_test.go:81: LR41PHASE cpu_ns=1933621000 advised=439 remaining=0 valid=true
+--- PASS: TestLR41NativeIndex (7.97s)
+PASS
+
+--- raw/cpu-binary-wide-future-5.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=6380114131 bytes=5468968024 allocs=1687465 encodes=7548
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=448 normalized=acb4643a117f40ae45bf2716f5fd59d423c07d8f6ec12b92884f67770eb2e8a6
+    ma65_native_test.go:257: MA65NATIVE family=binary-wide procs=2 ns=2315952261 alloc_B=1077401880 allocs=358478 changes=448 applied=448 bridges=0 retired=0 written=155856 prepared=448 batches=56 scheduled=448 potential_reads=905 potential_B=62364672 duplicate=2 duplicate_B=89088 read_calls=905 read_B=62364672 records=560 record_B=121596 samples=33 schedule=5c3bd954dd1775b07000b70d95e5d1a9d668e4a0093c033819eaa65e3a27f324 plan=bad2da89c6e77f85666b64b96f25beec6b71d3b0394da0e66f8cdab765637ce6 rec=92ab8fc50bd97437f8e4ec3ed8ded3c67816596ad6bdc5aa4e26c8fa627eb620
+    lr41_lab_test.go:80: LR41INDEX builds=347 build_B=588224512 build_ns=490206878 hits=92 joins=0 bypasses=259 evictions=88 union=9 seed=32 budget=50331648
+    lr41_lab_test.go:81: LR41PHASE cpu_ns=1321591000 advised=439 remaining=0 valid=true
+--- PASS: TestLR41NativeIndex (6.84s)
+PASS
+
+--- raw/cpu-binary-wide-stock-1.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=7789223256 bytes=5561447568 allocs=1687607 encodes=7548
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=448 normalized=acb4643a117f40ae45bf2716f5fd59d423c07d8f6ec12b92884f67770eb2e8a6
+    ma65_native_test.go:257: MA65NATIVE family=binary-wide procs=2 ns=2708875139 alloc_B=1169742896 allocs=358628 changes=448 applied=448 bridges=0 retired=0 written=155856 prepared=448 batches=56 scheduled=448 potential_reads=905 potential_B=62364672 duplicate=2 duplicate_B=89088 read_calls=905 read_B=62364672 records=560 record_B=121596 samples=33 schedule=5c3bd954dd1775b07000b70d95e5d1a9d668e4a0093c033819eaa65e3a27f324 plan=bad2da89c6e77f85666b64b96f25beec6b71d3b0394da0e66f8cdab765637ce6 rec=92ab8fc50bd97437f8e4ec3ed8ded3c67816596ad6bdc5aa4e26c8fa627eb620
+    lr41_lab_test.go:80: LR41INDEX builds=407 build_B=686702592 build_ns=733217301 hits=32 joins=0 bypasses=0 evictions=409 union=9 seed=32 budget=50331648
+    lr41_lab_test.go:81: LR41PHASE cpu_ns=1630511000 advised=0 remaining=0 valid=false
+--- PASS: TestLR41NativeIndex (8.32s)
+PASS
+
+--- raw/cpu-binary-wide-stock-2.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=6849907369 bytes=5563654872 allocs=1687491 encodes=7548
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=448 normalized=acb4643a117f40ae45bf2716f5fd59d423c07d8f6ec12b92884f67770eb2e8a6
+    ma65_native_test.go:257: MA65NATIVE family=binary-wide procs=2 ns=2377868520 alloc_B=1169525632 allocs=358496 changes=448 applied=448 bridges=0 retired=0 written=155856 prepared=448 batches=56 scheduled=448 potential_reads=905 potential_B=62364672 duplicate=2 duplicate_B=89088 read_calls=905 read_B=62364672 records=560 record_B=121596 samples=33 schedule=5c3bd954dd1775b07000b70d95e5d1a9d668e4a0093c033819eaa65e3a27f324 plan=bad2da89c6e77f85666b64b96f25beec6b71d3b0394da0e66f8cdab765637ce6 rec=92ab8fc50bd97437f8e4ec3ed8ded3c67816596ad6bdc5aa4e26c8fa627eb620
+    lr41_lab_test.go:80: LR41INDEX builds=406 build_B=684507136 build_ns=636384106 hits=33 joins=0 bypasses=0 evictions=408 union=9 seed=32 budget=50331648
+    lr41_lab_test.go:81: LR41PHASE cpu_ns=1450151000 advised=0 remaining=0 valid=false
+--- PASS: TestLR41NativeIndex (7.32s)
+PASS
+
+--- raw/cpu-binary-wide-stock-3.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=6794869470 bytes=5563472648 allocs=1687394 encodes=7548
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=448 normalized=acb4643a117f40ae45bf2716f5fd59d423c07d8f6ec12b92884f67770eb2e8a6
+    ma65_native_test.go:257: MA65NATIVE family=binary-wide procs=2 ns=2312799921 alloc_B=1171778984 allocs=358425 changes=448 applied=448 bridges=0 retired=0 written=155856 prepared=448 batches=56 scheduled=448 potential_reads=905 potential_B=62364672 duplicate=2 duplicate_B=89088 read_calls=905 read_B=62364672 records=560 record_B=121596 samples=33 schedule=5c3bd954dd1775b07000b70d95e5d1a9d668e4a0093c033819eaa65e3a27f324 plan=bad2da89c6e77f85666b64b96f25beec6b71d3b0394da0e66f8cdab765637ce6 rec=92ab8fc50bd97437f8e4ec3ed8ded3c67816596ad6bdc5aa4e26c8fa627eb620
+    lr41_lab_test.go:80: LR41INDEX builds=407 build_B=686702592 build_ns=653391820 hits=32 joins=0 bypasses=0 evictions=409 union=9 seed=32 budget=50331648
+    lr41_lab_test.go:81: LR41PHASE cpu_ns=1640951000 advised=0 remaining=0 valid=false
+--- PASS: TestLR41NativeIndex (7.23s)
+PASS
+
+--- raw/cpu-binary-wide-stock-4.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=7506666975 bytes=5562551400 allocs=1687394 encodes=7548
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=448 normalized=acb4643a117f40ae45bf2716f5fd59d423c07d8f6ec12b92884f67770eb2e8a6
+    ma65_native_test.go:257: MA65NATIVE family=binary-wide procs=2 ns=2966021404 alloc_B=1170055344 allocs=358420 changes=448 applied=448 bridges=0 retired=0 written=155856 prepared=448 batches=56 scheduled=448 potential_reads=905 potential_B=62364672 duplicate=2 duplicate_B=89088 read_calls=905 read_B=62364672 records=560 record_B=121596 samples=33 schedule=5c3bd954dd1775b07000b70d95e5d1a9d668e4a0093c033819eaa65e3a27f324 plan=bad2da89c6e77f85666b64b96f25beec6b71d3b0394da0e66f8cdab765637ce6 rec=92ab8fc50bd97437f8e4ec3ed8ded3c67816596ad6bdc5aa4e26c8fa627eb620
+    lr41_lab_test.go:80: LR41INDEX builds=407 build_B=686702592 build_ns=806018032 hits=32 joins=0 bypasses=0 evictions=409 union=9 seed=32 budget=50331648
+    lr41_lab_test.go:81: LR41PHASE cpu_ns=2070521000 advised=0 remaining=0 valid=false
+--- PASS: TestLR41NativeIndex (7.98s)
+PASS
+
+--- raw/cpu-binary-wide-stock-5.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=6336618249 bytes=5566702240 allocs=1687476 encodes=7548
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=448 normalized=acb4643a117f40ae45bf2716f5fd59d423c07d8f6ec12b92884f67770eb2e8a6
+    ma65_native_test.go:257: MA65NATIVE family=binary-wide procs=2 ns=1959279825 alloc_B=1170144216 allocs=358448 changes=448 applied=448 bridges=0 retired=0 written=155856 prepared=448 batches=56 scheduled=448 potential_reads=905 potential_B=62364672 duplicate=2 duplicate_B=89088 read_calls=905 read_B=62364672 records=560 record_B=121596 samples=33 schedule=5c3bd954dd1775b07000b70d95e5d1a9d668e4a0093c033819eaa65e3a27f324 plan=bad2da89c6e77f85666b64b96f25beec6b71d3b0394da0e66f8cdab765637ce6 rec=92ab8fc50bd97437f8e4ec3ed8ded3c67816596ad6bdc5aa4e26c8fa627eb620
+    lr41_lab_test.go:80: LR41INDEX builds=407 build_B=686702592 build_ns=571766854 hits=32 joins=0 bypasses=0 evictions=409 union=9 seed=32 budget=50331648
+    lr41_lab_test.go:81: LR41PHASE cpu_ns=1387460000 advised=0 remaining=0 valid=false
+--- PASS: TestLR41NativeIndex (6.79s)
+PASS
+
+--- raw/cpu-ladder-wide-future-1.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=14842348960 bytes=6690619992 allocs=1485037 encodes=8718
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=490 normalized=9bb1f2f2fd6a603c122bb8d28008750b02dca13518c1ff957391d934ff33bcc4
+    ma65_native_test.go:257: MA65NATIVE family=ladder-wide procs=2 ns=3645800112 alloc_B=1471960024 allocs=400578 changes=490 applied=490 bridges=0 retired=0 written=1218446 prepared=490 batches=62 scheduled=490 potential_reads=1094 potential_B=81832021 duplicate=9 duplicate_B=480399 read_calls=1094 read_B=81832021 records=615 record_B=138562 samples=32 schedule=728a05ff84baafdb38a2032451c7322f2ef3f2bba969dae2b3945b1ceb794d9f plan=92e2aeb65befbb96cab1bed0e9fafc3b40957c8e1f05479d50e007a560a46781 rec=e38438daeac152e067f2f4f8b86d8be65c7c1d3df2230313e59a70c7e157ba84
+    lr41_lab_test.go:80: LR41INDEX builds=286 build_B=522439198 build_ns=463154546 hits=91 joins=0 bypasses=191 evictions=85 union=113 seed=16 budget=50331648
+    lr41_lab_test.go:81: LR41PHASE cpu_ns=3047214000 advised=377 remaining=0 valid=true
+--- PASS: TestLR41NativeIndex (16.08s)
+PASS
+
+--- raw/cpu-ladder-wide-future-2.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=11452138778 bytes=6691530768 allocs=1484966 encodes=8718
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=490 normalized=9bb1f2f2fd6a603c122bb8d28008750b02dca13518c1ff957391d934ff33bcc4
+    ma65_native_test.go:257: MA65NATIVE family=ladder-wide procs=2 ns=3234548593 alloc_B=1475019784 allocs=400530 changes=490 applied=490 bridges=0 retired=0 written=1218446 prepared=490 batches=62 scheduled=490 potential_reads=1094 potential_B=81832021 duplicate=9 duplicate_B=480399 read_calls=1094 read_B=81832021 records=615 record_B=138562 samples=32 schedule=728a05ff84baafdb38a2032451c7322f2ef3f2bba969dae2b3945b1ceb794d9f plan=92e2aeb65befbb96cab1bed0e9fafc3b40957c8e1f05479d50e007a560a46781 rec=e38438daeac152e067f2f4f8b86d8be65c7c1d3df2230313e59a70c7e157ba84
+    lr41_lab_test.go:80: LR41INDEX builds=285 build_B=525734795 build_ns=506295821 hits=92 joins=0 bypasses=192 evictions=81 union=113 seed=16 budget=50331648
+    lr41_lab_test.go:81: LR41PHASE cpu_ns=2328188000 advised=377 remaining=0 valid=true
+--- PASS: TestLR41NativeIndex (12.09s)
+PASS
+
+--- raw/cpu-ladder-wide-future-3.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=13868307007 bytes=6691991184 allocs=1485052 encodes=8718
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=490 normalized=9bb1f2f2fd6a603c122bb8d28008750b02dca13518c1ff957391d934ff33bcc4
+    ma65_native_test.go:257: MA65NATIVE family=ladder-wide procs=2 ns=3729543869 alloc_B=1474053976 allocs=400572 changes=490 applied=490 bridges=0 retired=0 written=1218446 prepared=490 batches=62 scheduled=490 potential_reads=1094 potential_B=81832021 duplicate=9 duplicate_B=480399 read_calls=1094 read_B=81832021 records=615 record_B=138562 samples=32 schedule=728a05ff84baafdb38a2032451c7322f2ef3f2bba969dae2b3945b1ceb794d9f plan=92e2aeb65befbb96cab1bed0e9fafc3b40957c8e1f05479d50e007a560a46781 rec=e38438daeac152e067f2f4f8b86d8be65c7c1d3df2230313e59a70c7e157ba84
+    lr41_lab_test.go:80: LR41INDEX builds=286 build_B=522439198 build_ns=510398535 hits=90 joins=1 bypasses=194 evictions=82 union=113 seed=16 budget=50331648
+    lr41_lab_test.go:81: LR41PHASE cpu_ns=3198654000 advised=377 remaining=0 valid=true
+--- PASS: TestLR41NativeIndex (14.46s)
+PASS
+
+--- raw/cpu-ladder-wide-future-4.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=13718257672 bytes=6695919080 allocs=1484953 encodes=8718
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=490 normalized=9bb1f2f2fd6a603c122bb8d28008750b02dca13518c1ff957391d934ff33bcc4
+    ma65_native_test.go:257: MA65NATIVE family=ladder-wide procs=2 ns=4293625119 alloc_B=1478269472 allocs=400511 changes=490 applied=490 bridges=0 retired=0 written=1218446 prepared=490 batches=62 scheduled=490 potential_reads=1094 potential_B=81832021 duplicate=9 duplicate_B=480399 read_calls=1094 read_B=81832021 records=615 record_B=138562 samples=32 schedule=728a05ff84baafdb38a2032451c7322f2ef3f2bba969dae2b3945b1ceb794d9f plan=92e2aeb65befbb96cab1bed0e9fafc3b40957c8e1f05479d50e007a560a46781 rec=e38438daeac152e067f2f4f8b86d8be65c7c1d3df2230313e59a70c7e157ba84
+    lr41_lab_test.go:80: LR41INDEX builds=286 build_B=524097201 build_ns=789795035 hits=91 joins=0 bypasses=192 evictions=85 union=113 seed=16 budget=50331648
+    lr41_lab_test.go:81: LR41PHASE cpu_ns=4250185000 advised=377 remaining=0 valid=true
+--- PASS: TestLR41NativeIndex (14.38s)
+PASS
+
+--- raw/cpu-ladder-wide-future-5.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=11873747141 bytes=6693592536 allocs=1484860 encodes=8718
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=490 normalized=9bb1f2f2fd6a603c122bb8d28008750b02dca13518c1ff957391d934ff33bcc4
+    ma65_native_test.go:257: MA65NATIVE family=ladder-wide procs=2 ns=3316795479 alloc_B=1475475632 allocs=400434 changes=490 applied=490 bridges=0 retired=0 written=1218446 prepared=490 batches=62 scheduled=490 potential_reads=1094 potential_B=81832021 duplicate=9 duplicate_B=480399 read_calls=1094 read_B=81832021 records=615 record_B=138562 samples=32 schedule=728a05ff84baafdb38a2032451c7322f2ef3f2bba969dae2b3945b1ceb794d9f plan=92e2aeb65befbb96cab1bed0e9fafc3b40957c8e1f05479d50e007a560a46781 rec=e38438daeac152e067f2f4f8b86d8be65c7c1d3df2230313e59a70c7e157ba84
+    lr41_lab_test.go:80: LR41INDEX builds=286 build_B=524097201 build_ns=535062515 hits=91 joins=0 bypasses=192 evictions=85 union=113 seed=16 budget=50331648
+    lr41_lab_test.go:81: LR41PHASE cpu_ns=2707069000 advised=377 remaining=0 valid=true
+--- PASS: TestLR41NativeIndex (12.92s)
+PASS
+
+--- raw/cpu-ladder-wide-stock-1.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=12705305954 bytes=6806759136 allocs=1485045 encodes=8718
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=490 normalized=9bb1f2f2fd6a603c122bb8d28008750b02dca13518c1ff957391d934ff33bcc4
+    ma65_native_test.go:257: MA65NATIVE family=ladder-wide procs=2 ns=3994078726 alloc_B=1584053888 allocs=400531 changes=490 applied=490 bridges=0 retired=0 written=1218446 prepared=490 batches=62 scheduled=490 potential_reads=1094 potential_B=81832021 duplicate=9 duplicate_B=480399 read_calls=1094 read_B=81832021 records=615 record_B=138562 samples=32 schedule=728a05ff84baafdb38a2032451c7322f2ef3f2bba969dae2b3945b1ceb794d9f plan=92e2aeb65befbb96cab1bed0e9fafc3b40957c8e1f05479d50e007a560a46781 rec=e38438daeac152e067f2f4f8b86d8be65c7c1d3df2230313e59a70c7e157ba84
+    lr41_lab_test.go:80: LR41INDEX builds=343 build_B=636972760 build_ns=530411341 hits=34 joins=0 bypasses=0 evictions=328 union=113 seed=16 budget=50331648
+    lr41_lab_test.go:81: LR41PHASE cpu_ns=2882389000 advised=0 remaining=0 valid=false
+--- PASS: TestLR41NativeIndex (13.29s)
+PASS
+
+--- raw/cpu-ladder-wide-stock-2.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=12054100392 bytes=6800407712 allocs=1484831 encodes=8718
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=490 normalized=9bb1f2f2fd6a603c122bb8d28008750b02dca13518c1ff957391d934ff33bcc4
+    ma65_native_test.go:257: MA65NATIVE family=ladder-wide procs=2 ns=3623791915 alloc_B=1581742048 allocs=400357 changes=490 applied=490 bridges=0 retired=0 written=1218446 prepared=490 batches=62 scheduled=490 potential_reads=1094 potential_B=81832021 duplicate=9 duplicate_B=480399 read_calls=1094 read_B=81832021 records=615 record_B=138562 samples=32 schedule=728a05ff84baafdb38a2032451c7322f2ef3f2bba969dae2b3945b1ceb794d9f plan=92e2aeb65befbb96cab1bed0e9fafc3b40957c8e1f05479d50e007a560a46781 rec=e38438daeac152e067f2f4f8b86d8be65c7c1d3df2230313e59a70c7e157ba84
+    lr41_lab_test.go:80: LR41INDEX builds=343 build_B=636972760 build_ns=600421844 hits=34 joins=0 bypasses=0 evictions=328 union=113 seed=16 budget=50331648
+    lr41_lab_test.go:81: LR41PHASE cpu_ns=2823117000 advised=0 remaining=0 valid=false
+--- PASS: TestLR41NativeIndex (12.68s)
+PASS
+
+--- raw/cpu-ladder-wide-stock-3.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=13109748602 bytes=6804763704 allocs=1485004 encodes=8718
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=490 normalized=9bb1f2f2fd6a603c122bb8d28008750b02dca13518c1ff957391d934ff33bcc4
+    ma65_native_test.go:257: MA65NATIVE family=ladder-wide procs=2 ns=3551907831 alloc_B=1581766368 allocs=400461 changes=490 applied=490 bridges=0 retired=0 written=1218446 prepared=490 batches=62 scheduled=490 potential_reads=1094 potential_B=81832021 duplicate=9 duplicate_B=480399 read_calls=1094 read_B=81832021 records=615 record_B=138562 samples=32 schedule=728a05ff84baafdb38a2032451c7322f2ef3f2bba969dae2b3945b1ceb794d9f plan=92e2aeb65befbb96cab1bed0e9fafc3b40957c8e1f05479d50e007a560a46781 rec=e38438daeac152e067f2f4f8b86d8be65c7c1d3df2230313e59a70c7e157ba84
+    lr41_lab_test.go:80: LR41INDEX builds=343 build_B=636972760 build_ns=613368825 hits=34 joins=0 bypasses=0 evictions=328 union=113 seed=16 budget=50331648
+    lr41_lab_test.go:81: LR41PHASE cpu_ns=2993663000 advised=0 remaining=0 valid=false
+--- PASS: TestLR41NativeIndex (14.20s)
+PASS
+
+--- raw/cpu-ladder-wide-stock-4.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=13226451623 bytes=6801091464 allocs=1484808 encodes=8718
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=490 normalized=9bb1f2f2fd6a603c122bb8d28008750b02dca13518c1ff957391d934ff33bcc4
+    ma65_native_test.go:257: MA65NATIVE family=ladder-wide procs=2 ns=3692945730 alloc_B=1583480472 allocs=400301 changes=490 applied=490 bridges=0 retired=0 written=1218446 prepared=490 batches=62 scheduled=490 potential_reads=1094 potential_B=81832021 duplicate=9 duplicate_B=480399 read_calls=1094 read_B=81832021 records=615 record_B=138562 samples=32 schedule=728a05ff84baafdb38a2032451c7322f2ef3f2bba969dae2b3945b1ceb794d9f plan=92e2aeb65befbb96cab1bed0e9fafc3b40957c8e1f05479d50e007a560a46781 rec=e38438daeac152e067f2f4f8b86d8be65c7c1d3df2230313e59a70c7e157ba84
+    lr41_lab_test.go:80: LR41INDEX builds=343 build_B=636972760 build_ns=584772914 hits=34 joins=0 bypasses=0 evictions=328 union=113 seed=16 budget=50331648
+    lr41_lab_test.go:81: LR41PHASE cpu_ns=3124765000 advised=0 remaining=0 valid=false
+--- PASS: TestLR41NativeIndex (13.79s)
+PASS
+
+--- raw/cpu-ladder-wide-stock-5.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=10413619150 bytes=6802497640 allocs=1484835 encodes=8718
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=490 normalized=9bb1f2f2fd6a603c122bb8d28008750b02dca13518c1ff957391d934ff33bcc4
+    ma65_native_test.go:257: MA65NATIVE family=ladder-wide procs=2 ns=3000614021 alloc_B=1583630352 allocs=400385 changes=490 applied=490 bridges=0 retired=0 written=1218446 prepared=490 batches=62 scheduled=490 potential_reads=1094 potential_B=81832021 duplicate=9 duplicate_B=480399 read_calls=1094 read_B=81832021 records=615 record_B=138562 samples=32 schedule=728a05ff84baafdb38a2032451c7322f2ef3f2bba969dae2b3945b1ceb794d9f plan=92e2aeb65befbb96cab1bed0e9fafc3b40957c8e1f05479d50e007a560a46781 rec=e38438daeac152e067f2f4f8b86d8be65c7c1d3df2230313e59a70c7e157ba84
+    lr41_lab_test.go:80: LR41INDEX builds=343 build_B=636972760 build_ns=476033796 hits=34 joins=0 bypasses=0 evictions=328 union=113 seed=16 budget=50331648
+    lr41_lab_test.go:81: LR41PHASE cpu_ns=2489268000 advised=0 remaining=0 valid=false
+--- PASS: TestLR41NativeIndex (11.00s)
+PASS
+
+--- raw/cpu-text-wide-future-1.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=8884498515 bytes=5013013008 allocs=1096964 encodes=6591
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=384 normalized=ef98739efb45153eaaeab4b1744e581a38fdb1097113b3c68a3d77acc7b08494
+    ma65_native_test.go:257: MA65NATIVE family=text-wide procs=2 ns=2893942900 alloc_B=1070054808 allocs=314800 changes=384 applied=384 bridges=0 retired=0 written=818736 prepared=384 batches=48 scheduled=384 potential_reads=856 potential_B=60531904 duplicate=4 duplicate_B=294083 read_calls=856 read_B=60531904 records=480 record_B=108344 samples=32 schedule=6797a3dc3f01a1a860d3e573184f843f9de201fb5c8a006b748672799d202716 plan=e227515d406e1e7c56f98b7cdf5777566dfe68a457a96cadcc951d5516703b8b rec=4219347227e67f7393f44f02b854989535ab2988103eaaae79df46c5548da0fb
+    lr41_lab_test.go:80: LR41INDEX builds=211 build_B=370511128 build_ns=305841176 hits=86 joins=0 bypasses=125 evictions=90 union=87 seed=33 budget=50331648
+    lr41_lab_test.go:81: LR41PHASE cpu_ns=2288610000 advised=297 remaining=0 valid=true
+--- PASS: TestLR41NativeIndex (9.40s)
+PASS
+
+--- raw/cpu-text-wide-future-2.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=9294491124 bytes=5015231080 allocs=1096957 encodes=6591
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=384 normalized=ef98739efb45153eaaeab4b1744e581a38fdb1097113b3c68a3d77acc7b08494
+    ma65_native_test.go:257: MA65NATIVE family=text-wide procs=2 ns=2955876676 alloc_B=1073753008 allocs=314765 changes=384 applied=384 bridges=0 retired=0 written=818736 prepared=384 batches=48 scheduled=384 potential_reads=856 potential_B=60531904 duplicate=4 duplicate_B=294083 read_calls=856 read_B=60531904 records=480 record_B=108344 samples=32 schedule=6797a3dc3f01a1a860d3e573184f843f9de201fb5c8a006b748672799d202716 plan=e227515d406e1e7c56f98b7cdf5777566dfe68a457a96cadcc951d5516703b8b rec=4219347227e67f7393f44f02b854989535ab2988103eaaae79df46c5548da0fb
+    lr41_lab_test.go:80: LR41INDEX builds=213 build_B=374910510 build_ns=361625171 hits=84 joins=0 bypasses=127 evictions=90 union=87 seed=33 budget=50331648
+    lr41_lab_test.go:81: LR41PHASE cpu_ns=2367546000 advised=297 remaining=0 valid=true
+--- PASS: TestLR41NativeIndex (9.69s)
+PASS
+
+--- raw/cpu-text-wide-future-3.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=10604887259 bytes=5013037536 allocs=1097065 encodes=6591
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=384 normalized=ef98739efb45153eaaeab4b1744e581a38fdb1097113b3c68a3d77acc7b08494
+    ma65_native_test.go:257: MA65NATIVE family=text-wide procs=2 ns=4404129034 alloc_B=1072768312 allocs=314909 changes=384 applied=384 bridges=0 retired=0 written=818736 prepared=384 batches=48 scheduled=384 potential_reads=856 potential_B=60531904 duplicate=4 duplicate_B=294083 read_calls=856 read_B=60531904 records=480 record_B=108344 samples=32 schedule=6797a3dc3f01a1a860d3e573184f843f9de201fb5c8a006b748672799d202716 plan=e227515d406e1e7c56f98b7cdf5777566dfe68a457a96cadcc951d5516703b8b rec=4219347227e67f7393f44f02b854989535ab2988103eaaae79df46c5548da0fb
+    lr41_lab_test.go:80: LR41INDEX builds=212 build_B=373818239 build_ns=480282543 hits=85 joins=0 bypasses=126 evictions=90 union=87 seed=33 budget=50331648
+    lr41_lab_test.go:81: LR41PHASE cpu_ns=2749623000 advised=297 remaining=0 valid=true
+--- PASS: TestLR41NativeIndex (11.04s)
+PASS
+
+--- raw/cpu-text-wide-future-4.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=7678164459 bytes=5019123408 allocs=1097265 encodes=6591
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=384 normalized=ef98739efb45153eaaeab4b1744e581a38fdb1097113b3c68a3d77acc7b08494
+    ma65_native_test.go:257: MA65NATIVE family=text-wide procs=2 ns=2418093234 alloc_B=1073720464 allocs=315044 changes=384 applied=384 bridges=0 retired=0 written=818736 prepared=384 batches=48 scheduled=384 potential_reads=856 potential_B=60531904 duplicate=4 duplicate_B=294083 read_calls=856 read_B=60531904 records=480 record_B=108344 samples=32 schedule=6797a3dc3f01a1a860d3e573184f843f9de201fb5c8a006b748672799d202716 plan=e227515d406e1e7c56f98b7cdf5777566dfe68a457a96cadcc951d5516703b8b rec=4219347227e67f7393f44f02b854989535ab2988103eaaae79df46c5548da0fb
+    lr41_lab_test.go:80: LR41INDEX builds=213 build_B=374910510 build_ns=353419958 hits=84 joins=0 bypasses=127 evictions=90 union=87 seed=33 budget=50331648
+    lr41_lab_test.go:81: LR41PHASE cpu_ns=1911007000 advised=297 remaining=0 valid=true
+--- PASS: TestLR41NativeIndex (8.14s)
+PASS
+
+--- raw/cpu-text-wide-future-5.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=9069150538 bytes=5017632392 allocs=1097152 encodes=6591
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=384 normalized=ef98739efb45153eaaeab4b1744e581a38fdb1097113b3c68a3d77acc7b08494
+    ma65_native_test.go:257: MA65NATIVE family=text-wide procs=2 ns=3307906766 alloc_B=1073863584 allocs=314940 changes=384 applied=384 bridges=0 retired=0 written=818736 prepared=384 batches=48 scheduled=384 potential_reads=856 potential_B=60531904 duplicate=4 duplicate_B=294083 read_calls=856 read_B=60531904 records=480 record_B=108344 samples=32 schedule=6797a3dc3f01a1a860d3e573184f843f9de201fb5c8a006b748672799d202716 plan=e227515d406e1e7c56f98b7cdf5777566dfe68a457a96cadcc951d5516703b8b rec=4219347227e67f7393f44f02b854989535ab2988103eaaae79df46c5548da0fb
+    lr41_lab_test.go:80: LR41INDEX builds=213 build_B=374926867 build_ns=326190731 hits=84 joins=0 bypasses=128 evictions=89 union=87 seed=33 budget=50331648
+    lr41_lab_test.go:81: LR41PHASE cpu_ns=1997096000 advised=297 remaining=0 valid=true
+--- PASS: TestLR41NativeIndex (9.52s)
+PASS
+
+--- raw/cpu-text-wide-stock-1.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=9283084383 bytes=5104488864 allocs=1097068 encodes=6591
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=384 normalized=ef98739efb45153eaaeab4b1744e581a38fdb1097113b3c68a3d77acc7b08494
+    ma65_native_test.go:257: MA65NATIVE family=text-wide procs=2 ns=3251329438 alloc_B=1162890056 allocs=314923 changes=384 applied=384 bridges=0 retired=0 written=818736 prepared=384 batches=48 scheduled=384 potential_reads=856 potential_B=60531904 duplicate=4 duplicate_B=294083 read_calls=856 read_B=60531904 records=480 record_B=108344 samples=32 schedule=6797a3dc3f01a1a860d3e573184f843f9de201fb5c8a006b748672799d202716 plan=e227515d406e1e7c56f98b7cdf5777566dfe68a457a96cadcc951d5516703b8b rec=4219347227e67f7393f44f02b854989535ab2988103eaaae79df46c5548da0fb
+    lr41_lab_test.go:80: LR41INDEX builds=267 build_B=465714511 build_ns=463875975 hits=30 joins=0 bypasses=0 evictions=272 union=87 seed=33 budget=50331648
+    lr41_lab_test.go:81: LR41PHASE cpu_ns=2465578000 advised=0 remaining=0 valid=false
+--- PASS: TestLR41NativeIndex (9.75s)
+PASS
+
+--- raw/cpu-text-wide-stock-2.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=9467749836 bytes=5106033112 allocs=1097057 encodes=6591
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=384 normalized=ef98739efb45153eaaeab4b1744e581a38fdb1097113b3c68a3d77acc7b08494
+    ma65_native_test.go:257: MA65NATIVE family=text-wide procs=2 ns=2877626336 alloc_B=1160803624 allocs=314861 changes=384 applied=384 bridges=0 retired=0 written=818736 prepared=384 batches=48 scheduled=384 potential_reads=856 potential_B=60531904 duplicate=4 duplicate_B=294083 read_calls=856 read_B=60531904 records=480 record_B=108344 samples=32 schedule=6797a3dc3f01a1a860d3e573184f843f9de201fb5c8a006b748672799d202716 plan=e227515d406e1e7c56f98b7cdf5777566dfe68a457a96cadcc951d5516703b8b rec=4219347227e67f7393f44f02b854989535ab2988103eaaae79df46c5548da0fb
+    lr41_lab_test.go:80: LR41INDEX builds=267 build_B=465714511 build_ns=432194911 hits=30 joins=0 bypasses=0 evictions=272 union=87 seed=33 budget=50331648
+    lr41_lab_test.go:81: LR41PHASE cpu_ns=1925133000 advised=0 remaining=0 valid=false
+--- PASS: TestLR41NativeIndex (9.90s)
+PASS
+
+--- raw/cpu-text-wide-stock-3.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=8689043950 bytes=5104277696 allocs=1097178 encodes=6591
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=384 normalized=ef98739efb45153eaaeab4b1744e581a38fdb1097113b3c68a3d77acc7b08494
+    ma65_native_test.go:257: MA65NATIVE family=text-wide procs=2 ns=2741928873 alloc_B=1160960408 allocs=314971 changes=384 applied=384 bridges=0 retired=0 written=818736 prepared=384 batches=48 scheduled=384 potential_reads=856 potential_B=60531904 duplicate=4 duplicate_B=294083 read_calls=856 read_B=60531904 records=480 record_B=108344 samples=32 schedule=6797a3dc3f01a1a860d3e573184f843f9de201fb5c8a006b748672799d202716 plan=e227515d406e1e7c56f98b7cdf5777566dfe68a457a96cadcc951d5516703b8b rec=4219347227e67f7393f44f02b854989535ab2988103eaaae79df46c5548da0fb
+    lr41_lab_test.go:80: LR41INDEX builds=266 build_B=464624975 build_ns=400278142 hits=31 joins=0 bypasses=0 evictions=271 union=87 seed=33 budget=50331648
+    lr41_lab_test.go:81: LR41PHASE cpu_ns=1987610000 advised=0 remaining=0 valid=false
+--- PASS: TestLR41NativeIndex (9.18s)
+PASS
+
+--- raw/cpu-text-wide-stock-4.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=8317147437 bytes=5102582320 allocs=1097109 encodes=6591
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=384 normalized=ef98739efb45153eaaeab4b1744e581a38fdb1097113b3c68a3d77acc7b08494
+    ma65_native_test.go:257: MA65NATIVE family=text-wide procs=2 ns=2632627943 alloc_B=1160972248 allocs=314941 changes=384 applied=384 bridges=0 retired=0 written=818736 prepared=384 batches=48 scheduled=384 potential_reads=856 potential_B=60531904 duplicate=4 duplicate_B=294083 read_calls=856 read_B=60531904 records=480 record_B=108344 samples=32 schedule=6797a3dc3f01a1a860d3e573184f843f9de201fb5c8a006b748672799d202716 plan=e227515d406e1e7c56f98b7cdf5777566dfe68a457a96cadcc951d5516703b8b rec=4219347227e67f7393f44f02b854989535ab2988103eaaae79df46c5548da0fb
+    lr41_lab_test.go:80: LR41INDEX builds=267 build_B=465714511 build_ns=433214833 hits=30 joins=0 bypasses=0 evictions=272 union=87 seed=33 budget=50331648
+    lr41_lab_test.go:81: LR41PHASE cpu_ns=1972665000 advised=0 remaining=0 valid=false
+--- PASS: TestLR41NativeIndex (8.84s)
+PASS
+
+--- raw/cpu-text-wide-stock-5.txt ---
+=== RUN   TestLR41NativeIndex
+    ma65_native_test.go:213: MA65COLD ns=7325065083 bytes=5103126288 allocs=1097186 encodes=6591
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=384 normalized=ef98739efb45153eaaeab4b1744e581a38fdb1097113b3c68a3d77acc7b08494
+    ma65_native_test.go:257: MA65NATIVE family=text-wide procs=2 ns=2133429434 alloc_B=1162671168 allocs=315038 changes=384 applied=384 bridges=0 retired=0 written=818736 prepared=384 batches=48 scheduled=384 potential_reads=856 potential_B=60531904 duplicate=4 duplicate_B=294083 read_calls=856 read_B=60531904 records=480 record_B=108344 samples=32 schedule=6797a3dc3f01a1a860d3e573184f843f9de201fb5c8a006b748672799d202716 plan=e227515d406e1e7c56f98b7cdf5777566dfe68a457a96cadcc951d5516703b8b rec=4219347227e67f7393f44f02b854989535ab2988103eaaae79df46c5548da0fb
+    lr41_lab_test.go:80: LR41INDEX builds=267 build_B=465714511 build_ns=386213448 hits=30 joins=0 bypasses=0 evictions=272 union=87 seed=33 budget=50331648
+    lr41_lab_test.go:81: LR41PHASE cpu_ns=1797448000 advised=0 remaining=0 valid=false
+--- PASS: TestLR41NativeIndex (7.77s)
+PASS
