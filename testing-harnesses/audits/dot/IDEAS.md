@@ -591,3 +591,11 @@ A per-chunk, at most 2 MiB/256-page cache reduced some Zstd second-pass work wit
 ### MA88-I2: Fuse Parquet page window and exact content read only where rate warrants
 
 The small NYC page geometry saved 64 calls and 195,816 bytes by reusing the already returned header overlap; local elapsed varied. The larger page lane saved 8 calls and 14,340 bytes. Work is separate from the proven same-wire patch; validate across exact window/fragment policies and check cold remote request rate before selecting a default.
+
+### MA89-I1: Charge outstanding page bytes globally, not just active replay count
+
+With current per-read parallelism a four-job lane of ordinary 1 MiB-class LZ4 pages retained a modeled 5.21 MB of payload buffers before considering codec working sets. A 4 MiB per-read experiment stayed exact but changed throughput in different directions at 4 vs 8 clients. Global clone/output reservations or context-level admission could cap queued bytes without reducing regular read parallelism. Require production request mix, actual RSS and p95 with independent caps; keep per-file amplification and validation unchanged.
+
+### MA89-I2: Price lazy opaque framing before cold range shortcuts
+
+The warm decoder saves about 74 KB for footer-only narrow reads on 1,024-column recipes. The recipe itself still must be verified and parsed at the outer API. An exact split recipe/working-set cache may reduce cold reads, but must retain all format and authenticated object checks. Include external offsets, old versions, and authority cache lifetime before considering any shortcut.

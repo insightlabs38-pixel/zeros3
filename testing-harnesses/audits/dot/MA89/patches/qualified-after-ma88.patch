@@ -1,0 +1,476 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -126817,37 +126817,60 @@
+ 	if err != nil {
+ 		return err
+ 	}
+-	v, _ := repPQreadUv(rec)
++	return lr.activate(rec, items, skip)
++}
++
++func (lr *repPQlevelReader) activate(rec []byte, items, skip uint64) error {
++	v, k := repPQreadUv(rec)
++	if k <= 0 || skip > items {
++		return repPQrecipeErr("invalid definition run")
++	}
++	if int(v&15) > lr.maxDef {
++		return repPQrecipeErr("definition level %d above %d", v&15, lr.maxDef)
++	}
+ 	lr.level, lr.remain = uint8(v&15), items-skip
+ 	return nil
+ }
+ 
+ // Port source: zeros3-z3/parquetz3/decode.go
+-func (lr *repPQlevelReader) read(n int) ([]uint8, error) {
+-	out := make([]uint8, 0, n)
+-	for len(out) < n {
++func (lr *repPQlevelReader) read(n int) ([]uint8, int, error) {
++	out := make([]uint8, n)
++	present := 0
++	for at := 0; at < n; {
+ 		if lr.remain == 0 {
+ 			rec, items, err := lr.cur.next()
+ 			if errors.Is(err, io.EOF) {
+-				return nil, repPQrecipeErr("the level stream ends before the page does")
++				return nil, 0, repPQrecipeErr("the level stream ends before the page does")
+ 			}
+ 			if err != nil {
+-				return nil, err
++				return nil, 0, err
+ 			}
+-			v, _ := repPQreadUv(rec)
+-			if int(v&15) > lr.maxDef {
+-				return nil, repPQrecipeErr("definition level %d above %d", v&15, lr.maxDef)
++			if err := lr.activate(rec, items, 0); err != nil {
++				return nil, 0, err
+ 			}
+-			lr.level, lr.remain = uint8(v&15), items
+ 			continue
+ 		}
+-		take := min(lr.remain, uint64(n-len(out)))
+-		for i := uint64(0); i < take; i++ {
+-			out = append(out, lr.level)
++		take := int(min(lr.remain, uint64(n-at)))
++		area := out[at : at+take]
++		if lr.level != 0 {
++			if take < 24 {
++				for i := range area {
++					area[i] = lr.level
++				}
++			} else {
++				area[0] = lr.level
++				for p := 1; p < take; p *= 2 {
++					copy(area[p:], area[:p])
++				}
++			}
++		}
++		if int(lr.level) == lr.maxDef {
++			present += take
+ 		}
+-		lr.remain -= take
++		at += take
++		lr.remain -= uint64(take)
+ 	}
+-	return out, nil
++	return out, present, nil
+ }
+ 
+ // Port source: zeros3-z3/parquetz3/decode.go
+@@ -126872,12 +126895,23 @@
+ 	cols      []repPQcolState
+ 	activeCol int // release old-column dictionaries; reconstruct on demand
+ 	cp        *repPQCompressor
++	narrow    bool
++	lazy      *repPQnarrowState
+ }
+ 
+ // Port source: zeros3-z3/parquetz3/decode.go
+-func repPQnewDecoder(rec *repPQRecipe, get repPQGetter, lim repPQLimits) *repPQdecoder {
+-	d := &repPQdecoder{activeCol: -1, rec: rec, lim: lim.norm(), cp: repPQNewCompressor(repPQCodecNone, lim)}
++type repPQnarrowState struct {
++	firstCol int
++	first    repPQcolState
++	more     map[int]*repPQcolState
++}
++
++func repPQnewDecoder(rec *repPQRecipe, get repPQGetter, lim repPQLimits, narrow bool) *repPQdecoder {
++	d := &repPQdecoder{activeCol: -1, narrow: narrow, rec: rec, lim: lim.norm(), cp: repPQNewCompressor(repPQCodecNone, lim)}
+ 	d.get = get
++	if narrow {
++		return d
++	}
+ 	d.cols = make([]repPQcolState, len(rec.Cols))
+ 	for i := range rec.Cols {
+ 		c := &rec.Cols[i]
+@@ -126887,6 +126921,34 @@
+ 	return d
+ }
+ 
++// Only tiny ranges in wide tables use lazy state. The first data column
++// is inline; larger ranges keep the sequential cursor array.
++func (d *repPQdecoder) state(ci int) *repPQcolState {
++	if !d.narrow {
++		return &d.cols[ci]
++	}
++	c := &d.rec.Cols[ci]
++	init := func() repPQcolState {
++		return repPQcolState{dictSeg: -1, spec: repPQcolSpec{Phys: c.Phys, TypeLen: c.TypeLen, MaxDef: c.MaxDef}}
++	}
++	if d.lazy == nil {
++		d.lazy = &repPQnarrowState{firstCol: ci, first: init()}
++	}
++	l := d.lazy
++	if ci == l.firstCol {
++		return &l.first
++	}
++	if existing := l.more[ci]; existing != nil {
++		return existing
++	}
++	if l.more == nil {
++		l.more = make(map[int]*repPQcolState)
++	}
++	x := init()
++	l.more[ci] = &x
++	return &x
++}
++
+ // Port source: zeros3-z3/parquetz3/decode.go
+ func (d *repPQdecoder) fetch(member int, want int64) ([]byte, error) {
+ 	b, err := d.get(d.rec.Digests[member])
+@@ -126904,7 +126966,7 @@
+ // Port source: zeros3-z3/parquetz3/decode.go
+ // position makes the column's cursors read from the given item positions.
+ func (d *repPQdecoder) position(ci int, vpos, lpos uint64, needLevels bool) error {
+-	cs := &d.cols[ci]
++	cs := d.state(ci)
+ 	col := &d.rec.Cols[ci]
+ 	if cs.v == nil {
+ 		cs.v = repPQnewCursor(d.get, &col.V, cs.spec.valueParser(), &d.stats)
+@@ -126940,6 +127002,11 @@
+ // Port source: zeros3-z3/parquetz3/decode.go
+ func (d *repPQdecoder) readValues(cs *repPQcolState, k int) (repPQrecs, error) {
+ 	r := repPQnewRecs(cs.spec)
++	// Keep early malformed-page allocation bounded. Growth still obeys the
++	// original checked page-byte limit as each record is consumed.
++	if w := r.fixed; w > 0 && k > 0 && int64(k) <= d.lim.MaxPage/int64(w) {
++		r.buf = make([]byte, 0, min(64<<10, int64(k)*int64(w)))
++	}
+ 	for i := 0; i < k; i++ {
+ 		rec, _, err := cs.v.next()
+ 		if errors.Is(err, io.EOF) {
+@@ -126967,7 +127034,7 @@
+ 		return nil, nil
+ 	}
+ 	s := &d.rec.Segs[si]
+-	cs := &d.cols[s.Col]
++	cs := d.state(s.Col)
+ 	if cs.dictSeg == si {
+ 		return cs.dict, nil
+ 	}
+@@ -126976,6 +127043,7 @@
+ 		return nil, repPQlimitErr("dictionary of %d entries", n)
+ 	}
+ 	var vals repPQrecs
++	var predicted map[string]uint32
+ 	if s.DictExplicit {
+ 		b, err := d.fetch(s.Member, -1)
+ 		if err != nil {
+@@ -126993,7 +127061,7 @@
+ 			return nil, err
+ 		}
+ 		vals = repPQnewRecs(cs.spec)
+-		seen := make(map[string]struct{}, min(n, 1<<16))
++		predicted = make(map[string]uint32, min(n, 1<<16))
+ 		for vals.n < n {
+ 			rec, _, err := cur.next()
+ 			if errors.Is(err, io.EOF) {
+@@ -127002,8 +127070,8 @@
+ 			if err != nil {
+ 				return nil, err
+ 			}
+-			if _, ok := seen[string(rec)]; !ok {
+-				seen[string(rec)] = struct{}{}
++			if _, ok := predicted[string(rec)]; !ok {
++				predicted[string(rec)] = uint32(vals.n)
+ 				vals.add(rec)
+ 				if int64(len(vals.buf)) > d.lim.MaxDict {
+ 					return nil, repPQlimitErr("dictionary above %d bytes", d.lim.MaxDict)
+@@ -127011,7 +127079,12 @@
+ 			}
+ 		}
+ 	}
+-	dd := repPQnewDict(vals)
++	var dd *repPQdict
++	if predicted != nil {
++		dd = &repPQdict{vals: vals, idx: predicted}
++	} else {
++		dd = repPQnewDict(vals)
++	}
+ 	cs.dictSeg, cs.dict = si, dd
+ 	return dd, nil
+ }
+@@ -127048,13 +127121,13 @@
+ 	s := &d.rec.Segs[si]
+ 	if d.activeCol != s.Col {
+ 		if d.activeCol >= 0 {
+-			prev := &d.cols[d.activeCol]
++			prev := d.state(d.activeCol)
+ 			prev.dict = nil
+ 			prev.dictSeg = -1
+ 		}
+ 		d.activeCol = s.Col
+ 	}
+-	cs := &d.cols[s.Col]
++	cs := d.state(s.Col)
+ 	pg := s.Page
+ 	rec, err := d.compRec(s)
+ 	if err != nil {
+@@ -127089,16 +127162,10 @@
+ 		}
+ 		pc := repPQpageContent{n: n, present: s.Present}
+ 		if col.MaxDef > 0 {
+-			if pc.defs, err = cs.l.read(n); err != nil {
++			if pc.defs, pc.present, err = cs.l.read(n); err != nil {
+ 				return nil, err
+ 			}
+ 			cs.lnext += uint64(n)
+-			pc.present = 0
+-			for _, v := range pc.defs {
+-				if int(v) == col.MaxDef {
+-					pc.present++
+-				}
+-			}
+ 			if pc.present != s.Present {
+ 				return nil, repPQrecipeErr("page holds %d non-null values, the recipe says %d", pc.present, s.Present)
+ 			}
+@@ -127137,49 +127204,103 @@
+ }
+ 
+ // repPQpageFinish replays the page's compression and prepends its header.
+-func repPQpageFinish(cp *repPQCompressor, j *repPQpageJob) ([]byte, error) {
++type repPQsegParts [3][]byte
++
++func (p repPQsegParts) size() int64 {
++	return int64(len(p[0])) + int64(len(p[1])) + int64(len(p[2]))
++}
++func (p repPQsegParts) write(w io.Writer, a, z int64) error {
++	for _, b := range p {
++		n := int64(len(b))
++		if a < n {
++			if err := repPQwriteExact(w, b[a:min(z, n)]); err != nil {
++				return err
++			}
++		}
++		if z <= n {
++			return nil
++		}
++		z -= n
++		a = max(0, a-n)
++	}
++	return nil
++}
++func (p repPQsegParts) joined() []byte {
++	if len(p[1]) == 0 && len(p[2]) == 0 {
++		return p[0]
++	}
++	out := make([]byte, 0, p.size())
++	for _, b := range p {
++		out = append(out, b...)
++	}
++	return out
++}
++
++// Produce independently held slices and verify their combined size before
++// selecting the requested physical bytes. No partial segment is returned.
++func repPQpageFinishParts(cp *repPQCompressor, j *repPQpageJob) (repPQsegParts, error) {
+ 	s, rec, levels, values := j.s, j.rec, j.levels, j.values
+-	pg := s.Page
+-	var err error
+-	var payload []byte
+-	if pg.Type == repPQPageDataV2 {
+-		v, err := cp.Replay(rec, values)
++	p := repPQsegParts{s.Hdr, nil, nil}
++	if rec.ID == repPQCompNone {
++		p[1], p[2] = levels, values
++	} else if s.Page.Type == repPQPageDataV2 {
++		var err error
++		p[1] = levels
++		p[2], err = cp.Replay(rec, values)
+ 		if err != nil {
+-			return nil, err
++			return repPQsegParts{}, err
+ 		}
+-		payload = append(append(make([]byte, 0, len(levels)+len(v)), levels...), v...)
+ 	} else {
+ 		body := values
+ 		if len(levels) > 0 {
+ 			body = append(append(make([]byte, 0, len(levels)+len(values)), levels...), values...)
+ 		}
+-		if payload, err = cp.Replay(rec, body); err != nil {
+-			return nil, err
++		var err error
++		p[1], err = cp.Replay(rec, body)
++		if err != nil {
++			return repPQsegParts{}, err
+ 		}
+ 	}
+-	if int64(len(payload)) != int64(pg.Comp) {
+-		return nil, repPQrecipeErr("page payload is %d bytes, its header says %d", len(payload), pg.Comp)
++	n := int64(len(p[1])) + int64(len(p[2]))
++	if n != int64(s.Page.Comp) {
++		return repPQsegParts{}, repPQrecipeErr("page payload is %d bytes, its header says %d", n, s.Page.Comp)
+ 	}
+-	return append(append(make([]byte, 0, len(s.Hdr)+len(payload)), s.Hdr...), payload...), nil
++	return p, nil
+ }
+ 
+-// Port source: zeros3-z3/parquetz3/decode.go
+-// seg rebuilds the bytes of one segment.
+-func (d *repPQdecoder) seg(si int) ([]byte, error) {
++func repPQpageFinish(cp *repPQCompressor, j *repPQpageJob) ([]byte, error) {
++	p, err := repPQpageFinishParts(cp, j)
++	if err != nil {
++		return nil, err
++	}
++	return p.joined(), nil
++}
++
++func (d *repPQdecoder) segParts(si int) (repPQsegParts, error) {
+ 	s := &d.rec.Segs[si]
+ 	switch s.Kind {
+ 	case repPQSegFrame:
+-		return s.Frame, nil
++		return repPQsegParts{s.Frame}, nil
+ 	case repPQSegFrameComp:
+-		return d.fetch(s.Member, s.Len)
++		b, err := d.fetch(s.Member, s.Len)
++		return repPQsegParts{b}, err
+ 	case repPQSegOpaque:
+ 		b, err := d.fetch(s.Member, int64(s.Page.Comp))
+-		if err != nil {
+-			return nil, err
+-		}
+-		return append(append(make([]byte, 0, len(s.Hdr)+len(b)), s.Hdr...), b...), nil
++		return repPQsegParts{s.Hdr, b}, err
+ 	}
+-	return d.page(si)
++	j, err := d.pagePrep(si)
++	if err != nil {
++		return repPQsegParts{}, err
++	}
++	return repPQpageFinishParts(d.cp, j)
++}
++
++func (d *repPQdecoder) seg(si int) ([]byte, error) {
++	p, err := d.segParts(si)
++	if err != nil {
++		return nil, err
++	}
++	return p.joined(), nil
+ }
+ 
+ // Port source: zeros3-z3/parquetz3/decode.go
+@@ -127206,11 +127327,26 @@
+ }
+ 
+ // Port source: zeros3-z3/parquetz3/decode.go
++// A misbehaving Writer may report a short write without an error; account
++// for that consistently in both sequential and ordered parallel replay.
++func repPQwriteExact(w io.Writer, p []byte) error {
++	if len(p) == 0 {
++		return nil
++	}
++	n, err := w.Write(p)
++	if err == nil && n != len(p) {
++		err = io.ErrShortWrite
++	}
++	return err
++}
++
+ func repPQdecodeRange(w io.Writer, rec *repPQRecipe, get repPQGetter, off, n int64, lim repPQLimits) (repPQRangeStats, error) {
+ 	if off < 0 || n < 0 || off > rec.Size || n > rec.Size-off {
+ 		return repPQRangeStats{}, repPQrecipeErr("range [%d,+%d) outside the %d byte file", off, n, rec.Size)
+ 	}
+-	d := repPQnewDecoder(rec, get, lim)
++	if n == 0 {
++		return repPQRangeStats{}, nil
++	}
+ 	end := off + n
+ 	// first overlapping segment by binary search over the derived offsets
+ 	lo, hi := 0, len(rec.Segs)
+@@ -127222,13 +127358,16 @@
+ 			hi = m
+ 		}
+ 	}
++	narrow := len(rec.Cols) > 16 &&
++		(lo+12 >= len(rec.Segs) || rec.Segs[lo+12].Off >= end)
++	d := repPQnewDecoder(rec, get, lim, narrow)
+ 	// Pages whose compression needs the exact Brotli or LZ4 replay are expensive and independent of one another:
+ 	// their replays run in a window of at most `workers` pages (the values of a page are still read in order), and
+ 	// the bytes leave in file order. A failing page ends the output exactly where the serial loop would have.
+ 	workers := repPQreplayWorkers()
+ 	type pending struct {
+ 		a, z int64
+-		b    []byte
++		list repPQsegParts
+ 		err  error
+ 		done chan struct{}
+ 	}
+@@ -127238,8 +127377,8 @@
+ 		if p.err != nil {
+ 			return p.err
+ 		}
+-		_, err := w.Write(p.b[p.a:p.z])
+-		p.b = nil
++		err := p.list.write(w, p.a, p.z)
++		p.list = repPQsegParts{}
+ 		return err
+ 	}
+ 	drain := func(keep int) error {
+@@ -127266,7 +127405,11 @@
+ 			}
+ 			j, err := d.pagePrep(si)
+ 			if err != nil {
+-				drain(0)
++				// A serial read would have returned the older page/sink
++				// error before preparing this job.
++				if older := drain(0); older != nil {
++					return d.stats, older
++				}
+ 				return d.stats, err
+ 			}
+ 			j.values, j.levels = bytes.Clone(j.values), bytes.Clone(j.levels) // the stream cursors reuse their buffers for the next page
+@@ -127277,25 +127420,25 @@
+ 				defer close(p.done)
+ 				repPQreplayTokens <- struct{}{}
+ 				defer func() { <-repPQreplayTokens }()
+-				b, err := repPQpageFinish(repPQNewCompressor(repPQCodecNone, d.lim), j)
+-				if err == nil && int64(len(b)) != total {
+-					err = repPQrecipeErr("segment rebuilt as %d bytes, expected %d", len(b), total)
++				b, err := repPQpageFinishParts(repPQNewCompressor(repPQCodecNone, d.lim), j)
++				if err == nil && b.size() != total {
++					err = repPQrecipeErr("segment rebuilt as %d bytes, expected %d", b.size(), total)
+ 				}
+-				p.b, p.err = b, err
++				p.list, p.err = b, err
+ 			}()
+ 			continue
+ 		}
+ 		if err := drain(0); err != nil {
+ 			return d.stats, err
+ 		}
+-		b, err := d.seg(si)
++		b, err := d.segParts(si)
+ 		if err != nil {
+ 			return d.stats, err
+ 		}
+-		if int64(len(b)) != s.Total {
+-			return d.stats, repPQrecipeErr("segment %d rebuilt as %d bytes, expected %d", si, len(b), s.Total)
++		if b.size() != s.Total {
++			return d.stats, repPQrecipeErr("segment %d rebuilt as %d bytes, expected %d", si, b.size(), s.Total)
+ 		}
+-		if _, err := w.Write(b[a:z]); err != nil {
++		if err := b.write(w, a, z); err != nil {
+ 			return d.stats, err
+ 		}
+ 	}
