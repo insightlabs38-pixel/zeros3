@@ -687,9 +687,11 @@ func TestDF40Compat(t *testing.T) {
 	// is written by DF40 in the old shape and stays readable by DF39.
 	t.Setenv("ZEROS3_JOURNAL_COMPACT", "off")
 	t.Setenv("ZEROS3_JOURNAL_SEAL", "off")
+	t.Setenv("ZEROS3_MANIFEST_BINARY", "off")
 	dir := df40CompatStore(t, true, false)
 	t.Setenv("ZEROS3_JOURNAL_COMPACT", "")
 	t.Setenv("ZEROS3_JOURNAL_SEAL", "")
+	t.Setenv("ZEROS3_MANIFEST_BINARY", "")
 	s, err := OpenStore(dir)
 	mustOK(t, err)
 	df40Churn(t, s, rand.New(rand.NewPCG(1, 2)), 50)
@@ -1069,12 +1071,12 @@ func TestDF40SealWriteFault(t *testing.T) {
 		mustOK(t, s.Close())
 		return dir, want
 	}
-	// A dry run sizes the segment so the second limit fails its last write.
+	// A dry run sizes the segment so the second limit fails halfway through it.
 	dry, _ := build(t)
 	dr, err := sealJournalStore(dry, false, 1)
 	mustOK(t, err)
 	seg := dr.Seal.NewStored
-	for _, limit := range []int64{8 << 10, seg - 16} {
+	for _, limit := range []int64{8 << 10, seg / 2} {
 		t.Run(fmt.Sprint(limit), func(t *testing.T) {
 			dir, want := build(t)
 			child := exec.Command(os.Args[0], "-test.run=^TestDF40SealWriteFault$", "-test.v")
@@ -1095,5 +1097,51 @@ func TestDF40SealWriteFault(t *testing.T) {
 			}
 			df40CheckStore(t, "after the retry", dir, want)
 		})
+	}
+}
+
+// TestDF40PrefeatureBinaryManifests (Phase C evidence): a build that predates
+// FORMAT features, given a store whose journal is JSON but whose manifests are
+// binary, fails stats and refuses gc ("refusing to delete anything"); every
+// object still reads exactly afterwards. (That build converts the small-object
+// segment file into a pack when it opens a store: pre-existing, content-preserving,
+// and the same for stores without binary manifests.)
+func TestDF40PrefeatureBinaryManifests(t *testing.T) {
+	if testing.Short() {
+		t.Skip("builds a historical binary")
+	}
+	prefeature := buildOldBinary(t)
+	t.Setenv("ZEROS3_JOURNAL_COMPACT", "off")
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	s.writeBinaryManifests = true
+	bodies := map[string][]byte{}
+	for i := 0; i < 40; i++ {
+		k := fmt.Sprintf("k%02d", i%25)
+		bodies[k] = []byte(strings.Repeat(k, 2000+i))
+		_, err := s.PutObject("b", k, bodies[k], "text/plain", nil)
+		mustOK(t, err)
+	}
+	mustOK(t, s.Close())
+	if _, errOut, code := runZeros3CLI(t, prefeature, "stats", "-store", dir); code == 0 || !strings.Contains(errOut, "manifest") {
+		t.Fatalf("pre-feature stats: code=%d %q", code, errOut)
+	}
+	if _, errOut, code := runZeros3CLI(t, prefeature, "gc", "-store", dir, "-apply"); code == 0 || !strings.Contains(errOut, "refusing to delete anything") {
+		t.Fatalf("pre-feature gc: code=%d %q", code, errOut)
+	}
+	s, err = OpenStore(dir)
+	mustOK(t, err)
+	defer s.Close()
+	for k, b := range bodies {
+		if _, got, err := s.GetObject("b", k); err != nil || !bytes.Equal(got, b) {
+			t.Fatalf("%s after the old build: %v", k, err)
+		}
+	}
+	v, err := s.Verify(true)
+	mustOK(t, err)
+	if !v.OK() {
+		t.Fatalf("deep verify after the old build: %+v", v)
 	}
 }

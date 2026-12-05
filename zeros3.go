@@ -98,52 +98,52 @@ import (
 //    13941    Manifests (immutable, JSON)
 //    14964    Visibility journal (append-only, checksummed)
 //    17141    Store: format, namespace, and object CRUD
-//    17885    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    20541    Sealed journal history: segments, descriptor, logical reader, seal and unseal (DF40)
-//    23784    Version history/restore, history pruning, ListObjectsV2
-//    24394    SigV4 authentication (header and presigned-URL)
-//    25465    Request payload checksums and S3-shaped XML error/response types
-//    25928    HTTP routing and S3 operation handlers
-//    26632    Conditional operations (PUT/GET/HEAD preconditions)
-//    27799    CopyObject
-//    28101    Multipart upload
-//    29557    Stats and reachability scanning
-//    31225    Verify
-//    31441    Store locking and safe offline GC
-//    31769    Offline compaction (`zeros3 compact`)
-//    33305    Pack reclamation and repacking (`zeros3 repack`)
-//    34301    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    34761    Online maintenance: epochs, pins, live GC and repack (B4)
-//    37394    Optimization scheduling: dirty families, bounded slices (DF27)
-//    37821    Physical tiers: status and pack movement (`zeros3 tier`)
-//    38334    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    39509    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    42700    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    45076    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    45987    Delta sync client, credentials, and parallel transfer
-//    49239    Bulk logical-chunk transport (v2)
-//    50151    Recursive directory sync
-//    50456    Remote replication (`zeros3 replicate`)
-//    51567    Peer-assisted corruption repair (`zeros3 repair`)
-//    52269    Namespace (prefix/bucket) replication
-//    54299    Copy-on-write namespace fork (`zeros3 fork`)
-//    54507    Snapshots and restore
-//    55999    Structural diff and inspect (introspection)
-//    58474    Portable snapshot bundles (`zeros3 bundle`)
-//    59715    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    60587    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    79837    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    90589    Global representation-graph optimization: closure cost, search, transitions (B6)
-//    96937    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//    97712    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//    98844    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   100020    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   100964    Verified decoded-window cache (B9)
-//   103250    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   104540    Windowed and estimated similarity deltas (extracted dcore)
-//   106601    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   114709    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   120981    CLI dispatch, HTTP server/startup, and main
+//    17891    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    20547    Sealed journal history: segments, descriptor, logical reader, seal and unseal (DF40)
+//    23793    Version history/restore, history pruning, ListObjectsV2
+//    24403    SigV4 authentication (header and presigned-URL)
+//    25474    Request payload checksums and S3-shaped XML error/response types
+//    25937    HTTP routing and S3 operation handlers
+//    26641    Conditional operations (PUT/GET/HEAD preconditions)
+//    27808    CopyObject
+//    28110    Multipart upload
+//    29566    Stats and reachability scanning
+//    31234    Verify
+//    31450    Store locking and safe offline GC
+//    31778    Offline compaction (`zeros3 compact`)
+//    33314    Pack reclamation and repacking (`zeros3 repack`)
+//    34310    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    34770    Online maintenance: epochs, pins, live GC and repack (B4)
+//    37403    Optimization scheduling: dirty families, bounded slices (DF27)
+//    37830    Physical tiers: status and pack movement (`zeros3 tier`)
+//    38343    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    39518    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    42709    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    45085    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    45996    Delta sync client, credentials, and parallel transfer
+//    49248    Bulk logical-chunk transport (v2)
+//    50160    Recursive directory sync
+//    50465    Remote replication (`zeros3 replicate`)
+//    51576    Peer-assisted corruption repair (`zeros3 repair`)
+//    52278    Namespace (prefix/bucket) replication
+//    54308    Copy-on-write namespace fork (`zeros3 fork`)
+//    54516    Snapshots and restore
+//    56008    Structural diff and inspect (introspection)
+//    58485    Portable snapshot bundles (`zeros3 bundle`)
+//    59726    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    60598    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    79848    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    90600    Global representation-graph optimization: closure cost, search, transitions (B6)
+//    96948    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//    97723    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//    98855    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   100031    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   100975    Verified decoded-window cache (B9)
+//   103261    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   104551    Windowed and estimated similarity deltas (extracted dcore)
+//   106612    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   114722    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   120994    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -17166,6 +17166,9 @@ type storeFormat struct {
 	// payloads into v1 frames; the journalcompact feature fences the
 	// first one. Older builds ignore the marker.
 	JournalCompact string `json:"journal_compact,omitempty"`
+	// ManifestBinary "auto" (DF40 Phase C): the store writes binary manifest
+	// records; the manifestbin feature fences the first one.
+	ManifestBinary string `json:"manifest_binary,omitempty"`
 }
 
 type objectEntry struct {
@@ -17532,6 +17535,9 @@ func openStoreWithFeatures(root string, ownSegments, useCheckpoint, maintain, lo
 	}
 	if s.journal != nil && s.journal.group == nil && ownSegments && s.formatSnapshot().compactEligible() {
 		s.writeCompactJournal = true
+	}
+	if ownSegments && s.formatSnapshot().ManifestBinary == journalSealAuto {
+		s.writeBinaryManifests = true
 	}
 	if research.binary {
 		if err := s.ensureFeature(journalBinFeature); err != nil {
@@ -22324,6 +22330,9 @@ func loadOrInitFormat(root, formatPath string) (storeFormat, error) {
 	}
 	if newStoreJournalCompact() && !slices.Contains(format.Features, journalGroupFeature) {
 		format.JournalCompact = journalSealAuto
+	}
+	if os.Getenv("ZEROS3_MANIFEST_BINARY") != "off" {
+		format.ManifestBinary = journalSealAuto
 	}
 	data, err = json.MarshalIndent(format, "", "  ")
 	if err != nil {
@@ -57785,7 +57794,9 @@ func runServe(args []string) {
 		}
 		log.Printf("zeros3: %s: serving read-only (writes are refused)", ro)
 	}
-	store.writeBinaryManifests = *binaryManifests
+	if *binaryManifests {
+		store.writeBinaryManifests = true
+	}
 	store.writeMetadataPages = *metadataPages
 	if *reserveFree >= 0 {
 		store.space.floor = *reserveFree << 20
@@ -114655,20 +114666,22 @@ func (s *Store) authorityFeatureUpgrade(apply bool) (AuthFeatureReport, error) {
 	return rep, nil
 }
 
-// clearNativeJournalMarkers durably withdraws a fresh store's DF40 journal
-// eligibility (compact payloads, sealing) so it keeps the older journal shape.
+// clearNativeJournalMarkers durably withdraws a fresh store's DF40 eligibility
+// (compact journal payloads, sealing, binary manifests) so it keeps the older
+// record shapes.
 func (s *Store) clearNativeJournalMarkers() error {
 	s.formatMu.Lock()
 	defer s.formatMu.Unlock()
-	if slices.Contains(s.format.Features, journalCompactFeature) || slices.Contains(s.format.Features, journalSealFeature) {
-		return errors.New("store: native journal features are already in use")
+	if slices.Contains(s.format.Features, journalCompactFeature) || slices.Contains(s.format.Features, journalSealFeature) ||
+		slices.Contains(s.format.Features, manifestBinFeature) {
+		return errors.New("store: DF40 record forms are already in use")
 	}
-	s.writeCompactJournal = false
-	if s.format.JournalCompact == "" && s.format.JournalSeal == "" {
+	s.writeCompactJournal, s.writeBinaryManifests = false, false
+	if s.format.JournalCompact == "" && s.format.JournalSeal == "" && s.format.ManifestBinary == "" {
 		return nil
 	}
 	f := s.format
-	f.JournalCompact, f.JournalSeal = "", ""
+	f.JournalCompact, f.JournalSeal, f.ManifestBinary = "", "", ""
 	data, err := json.MarshalIndent(f, "", "  ")
 	if err != nil {
 		return err

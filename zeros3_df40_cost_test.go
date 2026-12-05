@@ -264,6 +264,9 @@ func TestDF40Cost(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if os.Getenv("DF40_BINMAN") == "1" {
+		s.writeBinaryManifests = true
+	}
 	if err := s.CreateBucket("b"); err != nil {
 		t.Fatal(err)
 	}

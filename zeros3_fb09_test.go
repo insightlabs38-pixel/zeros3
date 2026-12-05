@@ -147,6 +147,7 @@ func TestFB09BinaryManifestGolden(t *testing.T) {
 }
 
 func TestFB09MixedManifestsAndBundle(t *testing.T) {
+	t.Setenv("ZEROS3_MANIFEST_BINARY", "off") // DF40: new stores default to binary; this test switches them on itself
 	dir := t.TempDir()
 	s, err := OpenStore(dir)
 	mustOK(t, err)

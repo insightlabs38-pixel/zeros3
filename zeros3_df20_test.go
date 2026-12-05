@@ -90,7 +90,8 @@ func TestDF20OnlineCompactionShardReadiness(t *testing.T) {
 // selection rewrites it on every pass) and still compresses a raw pack of
 // compressible records. Every object stays exact and the store verifies.
 func TestDF20RepackMinBenefit(t *testing.T) {
-	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
+	t.Setenv("ZEROS3_MANIFEST_BINARY", "off") // DF40: the fixture counts packs whose JSON manifest records compress
+	g1CDCSpecific(t, "layout")                // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	dir := t.TempDir()
 	s, err := OpenStore(dir)
 	mustOK(t, err)

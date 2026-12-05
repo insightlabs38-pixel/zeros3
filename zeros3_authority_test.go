@@ -1079,9 +1079,10 @@ func TestAuthorityOldBinaryRefusesAndLeavesStoreUntouched(t *testing.T) {
 		t.Fatal("an old binary mutated an authority store while refusing it")
 	}
 	// A store that never used authority keeps its old floor and stays usable by old binaries.
-	// DF40: compact journal frames fence new stores from old binaries (TestDF40Compat), so
-	// this authority claim is checked on a store created with them off.
+	// DF40: compact journal frames and binary manifests fence new stores from old binaries
+	// (TestDF40Compat), so this authority claim is checked on a store created with them off.
 	t.Setenv("ZEROS3_JOURNAL_COMPACT", "off")
+	t.Setenv("ZEROS3_MANIFEST_BINARY", "off")
 	plain := newAuthLab(t)
 	plain.put("x", genRandomBytes(5, 100_000))
 	plain.close()
