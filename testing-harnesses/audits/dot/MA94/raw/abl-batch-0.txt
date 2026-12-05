@@ -1,0 +1,61 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA94Genuine/bss-1.0-NONE.parquet/def/f32/1/decode         	     882	     47516 ns/op	  77.15 MB/s	  133712 B/op	      13 allocs/op
+BenchmarkMA94Genuine/bss-1.0-NONE.parquet/def/f32/1/explicit       	    1640	     27512 ns/op	   12536 B/op	      12 allocs/op
+BenchmarkMA94Genuine/bss-1.0-NONE.parquet/def/f32/1/predictor      	     771	     55579 ns/op	   12536 B/op	      12 allocs/op
+BenchmarkMA94Genuine/bss-1.0-NONE.parquet/def/fixed31/1/decode     	    9452	      4864 ns/op	  51.61 MB/s	   11480 B/op	       7 allocs/op
+BenchmarkMA94Genuine/bss-1.0-NONE.parquet/def/fixed31/1/explicit   	   15025	      2685 ns/op	     504 B/op	       6 allocs/op
+BenchmarkMA94Genuine/bss-1.0-NONE.parquet/def/fixed31/1/predictor  	    6986	      5950 ns/op	     504 B/op	       6 allocs/op
+BenchmarkMA94Genuine/bss-2.0-SNAPPY.parquet/def/f32/1/decode       	     835	     53706 ns/op	  68.26 MB/s	  133712 B/op	      13 allocs/op
+BenchmarkMA94Genuine/bss-2.0-SNAPPY.parquet/def/f32/1/explicit     	    1620	     26577 ns/op	   12536 B/op	      12 allocs/op
+BenchmarkMA94Genuine/bss-2.0-SNAPPY.parquet/def/f32/1/predictor    	     750	     54206 ns/op	   12536 B/op	      12 allocs/op
+BenchmarkMA94Genuine/bss-2.0-SNAPPY.parquet/def/fixed31/1/decode   	   10000	      5205 ns/op	  48.22 MB/s	   11480 B/op	       7 allocs/op
+BenchmarkMA94Genuine/bss-2.0-SNAPPY.parquet/def/fixed31/1/explicit 	   16057	      2577 ns/op	     504 B/op	       6 allocs/op
+BenchmarkMA94Genuine/bss-2.0-SNAPPY.parquet/def/fixed31/1/predictor         	    7216	      5860 ns/op	     504 B/op	       6 allocs/op
+BenchmarkMA94Genuine/bss-2.0-LZ4.parquet/def/f32/1/decode                   	     739	     57421 ns/op	  63.84 MB/s	  133712 B/op	      13 allocs/op
+BenchmarkMA94Genuine/bss-2.0-LZ4.parquet/def/f32/1/explicit                 	    1506	     32680 ns/op	   12536 B/op	      12 allocs/op
+BenchmarkMA94Genuine/bss-2.0-LZ4.parquet/def/f32/1/predictor                	     554	     64792 ns/op	   12536 B/op	      12 allocs/op
+BenchmarkMA94Genuine/bss-2.0-LZ4.parquet/def/fixed31/1/decode               	   10000	      5956 ns/op	  42.14 MB/s	   11480 B/op	       7 allocs/op
+BenchmarkMA94Genuine/bss-2.0-LZ4.parquet/def/fixed31/1/explicit             	   12369	      3217 ns/op	     504 B/op	       6 allocs/op
+BenchmarkMA94Genuine/bss-2.0-LZ4.parquet/def/fixed31/1/predictor            	    6368	      6255 ns/op	     504 B/op	       6 allocs/op
+BenchmarkMA94Genuine/dict-1.0-NONE.parquet/def/place/1/decode               	     685	     72882 ns/op	  64.58 MB/s	  141896 B/op	      13 allocs/op
+BenchmarkMA94Genuine/dict-1.0-NONE.parquet/def/place/1/explicit             	     946	     42399 ns/op	   17912 B/op	      13 allocs/op
+BenchmarkMA94Genuine/dict-1.0-NONE.parquet/def/place/1/predictor            	     564	     75920 ns/op	   17912 B/op	      13 allocs/op
+BenchmarkMA94Genuine/dict-1.0-NONE.parquet/dict/place/15/decode             	     732	     64973 ns/op	 544.04 MB/s	   82888 B/op	       6 allocs/op
+BenchmarkMA94Genuine/dict-1.0-NONE.parquet/dict/place/15/explicit           	     391	    109578 ns/op	  154360 B/op	      20 allocs/op
+BenchmarkMA94Genuine/dict-1.0-NONE.parquet/dict/place/15/predictor          	     331	    146241 ns/op	  154360 B/op	      20 allocs/op
+BenchmarkMA94Genuine/dict-1.0-NONE.parquet/dict/id/8/decode                 	     981	     59878 ns/op	 334.81 MB/s	   82888 B/op	       6 allocs/op
+BenchmarkMA94Genuine/dict-1.0-NONE.parquet/dict/id/8/explicit               	     589	     70576 ns/op	   84728 B/op	      18 allocs/op
+BenchmarkMA94Genuine/dict-1.0-NONE.parquet/dict/id/8/predictor              	     414	    108413 ns/op	   84728 B/op	      18 allocs/op
+BenchmarkMA94Genuine/dict-1.0-NONE.parquet/dict/place/13/decode             	    3538	     14697 ns/op	 575.70 MB/s	   21984 B/op	       4 allocs/op
+BenchmarkMA94Genuine/dict-1.0-NONE.parquet/dict/place/13/explicit           	    1944	     26519 ns/op	   34296 B/op	      15 allocs/op
+BenchmarkMA94Genuine/dict-1.0-NONE.parquet/dict/place/13/predictor          	    1225	     46548 ns/op	   34296 B/op	      15 allocs/op
+BenchmarkMA94Genuine/dict-2.0-SNAPPY.parquet/def/place/1/decode             	     702	     67520 ns/op	  69.71 MB/s	  141896 B/op	      13 allocs/op
+BenchmarkMA94Genuine/dict-2.0-SNAPPY.parquet/def/place/1/explicit           	    1105	     45449 ns/op	   17912 B/op	      13 allocs/op
+BenchmarkMA94Genuine/dict-2.0-SNAPPY.parquet/def/place/1/predictor          	     615	     74468 ns/op	   17912 B/op	      13 allocs/op
+BenchmarkMA94Genuine/dict-2.0-SNAPPY.parquet/dict/place/15/decode           	     901	     55129 ns/op	 641.18 MB/s	   82888 B/op	       6 allocs/op
+BenchmarkMA94Genuine/dict-2.0-SNAPPY.parquet/dict/place/15/explicit         	     450	    100609 ns/op	  154360 B/op	      20 allocs/op
+BenchmarkMA94Genuine/dict-2.0-SNAPPY.parquet/dict/place/15/predictor        	     247	    168260 ns/op	  154360 B/op	      20 allocs/op
+BenchmarkMA94Genuine/dict-2.0-SNAPPY.parquet/dict/id/8/decode               	     774	    103535 ns/op	 193.63 MB/s	   82888 B/op	       6 allocs/op
+BenchmarkMA94Genuine/dict-2.0-SNAPPY.parquet/dict/id/8/explicit             	     505	     80199 ns/op	   84728 B/op	      18 allocs/op
+BenchmarkMA94Genuine/dict-2.0-SNAPPY.parquet/dict/id/8/predictor            	     388	    119264 ns/op	   84728 B/op	      18 allocs/op
+BenchmarkMA94Genuine/dict-2.0-SNAPPY.parquet/bool/b/1/decode                	    1052	     46468 ns/op	  60.00 MB/s	   90064 B/op	       9 allocs/op
+BenchmarkMA94Genuine/dict-2.0-SNAPPY.parquet/bool/b/1/explicit              	    1323	     33747 ns/op	    8440 B/op	      11 allocs/op
+BenchmarkMA94Genuine/dict-2.0-SNAPPY.parquet/bool/b/1/predictor             	     330	    118243 ns/op	    8440 B/op	      11 allocs/op
+BenchmarkMA94Genuine/dict-2.0-SNAPPY.parquet/dict/place/13/decode           	    3106	     87697 ns/op	  96.48 MB/s	   21984 B/op	       4 allocs/op
+BenchmarkMA94Genuine/dict-2.0-SNAPPY.parquet/dict/place/13/explicit         	     705	     59667 ns/op	   34296 B/op	      15 allocs/op
+BenchmarkMA94Genuine/dict-2.0-SNAPPY.parquet/dict/place/13/predictor        	     543	    197691 ns/op	   34296 B/op	      15 allocs/op
+BenchmarkMA94Genuine/plain-2.0-LZ4.parquet/def/place/1/decode               	    1516	     61333 ns/op	  10.81 MB/s	   20440 B/op	       9 allocs/op
+BenchmarkMA94Genuine/plain-2.0-LZ4.parquet/def/place/1/explicit             	     386	     96761 ns/op	    1912 B/op	       8 allocs/op
+BenchmarkMA94Genuine/plain-2.0-LZ4.parquet/def/place/1/predictor            	    2218	     17752 ns/op	    1912 B/op	       8 allocs/op
+BenchmarkMA94Genuine/plain-2.0-LZ4.parquet/bool/b/1/decode                  	     100	    787485 ns/op	   3.54 MB/s	   90064 B/op	       9 allocs/op
+BenchmarkMA94Genuine/plain-2.0-LZ4.parquet/bool/b/1/explicit                	     805	     48915 ns/op	    8440 B/op	      11 allocs/op
+BenchmarkMA94Genuine/plain-2.0-LZ4.parquet/bool/b/1/predictor               	     422	     92682 ns/op	    8440 B/op	      11 allocs/op
+BenchmarkMA94Genuine/rle-2.0-SNAPPY.parquet/def/place/1/decode              	    3115	     13472 ns/op	  49.21 MB/s	   20440 B/op	       9 allocs/op
+BenchmarkMA94Genuine/rle-2.0-SNAPPY.parquet/def/place/1/explicit            	    8676	      6333 ns/op	    1912 B/op	       8 allocs/op
+BenchmarkMA94Genuine/rle-2.0-SNAPPY.parquet/def/place/1/predictor           	    4366	     11532 ns/op	    1912 B/op	       8 allocs/op
+BenchmarkMA94Genuine/rle-2.0-SNAPPY.parquet/bool/b/1/decode                 	    1022	     49314 ns/op	  56.54 MB/s	   90064 B/op	       9 allocs/op
+BenchmarkMA94Genuine/rle-2.0-SNAPPY.parquet/bool/b/1/explicit               	    1290	     32915 ns/op	    8440 B/op	      11 allocs/op
+BenchmarkMA94Genuine/rle-2.0-SNAPPY.parquet/bool/b/1/predictor              	     496	     91737 ns/op	    8440 B/op	      11 allocs/op
+PASS

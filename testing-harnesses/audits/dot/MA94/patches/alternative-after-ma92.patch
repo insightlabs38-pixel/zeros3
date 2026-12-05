@@ -1,0 +1,136 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -129594,6 +129594,9 @@
+ // Port source: zeros3-z3/parquetz3/rle.go
+ // readUv decodes a minimal uvarint; k <= 0 reports a short, overlong or non-minimal one.
+ func repPQreadUv(b []byte) (uint64, int) {
++	if len(b) != 0 && b[0] < 128 {
++		return uint64(b[0]), 1
++	}
+ 	v, k := binary.Uvarint(b)
+ 	if k > 0 && k != repPQuvLen(v) {
+ 		return 0, -1
+@@ -129644,18 +129647,41 @@
+ 			used += need
+ 			total := groups * 8
+ 			if bw == 0 { // zero-width values carry no bytes: nothing to loop over beyond n
+-				for len(vals) < n && total > 0 {
+-					vals = append(vals, 0)
+-					total--
+-				}
++				take := min(n-len(vals), total)
++				vals = append(vals, make([]T, take)...)
+ 				continue
+ 			}
++			at := len(vals)
++			take := min(total, n-at)
++			vals = slices.Grow(vals, take)[:at+take]
++			p0 := len(pad)
++			pad = slices.Grow(pad, total-take)[:p0+total-take]
++			// At most 31 bits remain before a 32-bit refill. Pads follow the same
++			// physical stream, including stale producer values past the logical tail.
++			var acc uint64
++			var avail, off int
++			mask := uint32((uint64(1) << uint(bw)) - 1)
+ 			for i := 0; i < total; i++ {
+-				v := repPQunpack(p, i, bw)
+-				if len(vals) < n {
+-					vals = append(vals, T(v))
++				if avail < bw {
++					if len(p)-off >= 4 {
++						acc |= uint64(binary.LittleEndian.Uint32(p[off:])) << uint(avail)
++						avail += 32
++						off += 4
++					} else {
++						for avail < bw {
++							acc |= uint64(p[off]) << uint(avail)
++							avail += 8
++							off++
++						}
++					}
++				}
++				v := uint32(acc) & mask
++				acc >>= uint(bw)
++				avail -= bw
++				if i < take {
++					vals[at+i] = T(v)
+ 				} else {
+-					pad = append(pad, v)
++					pad[p0+i-take] = v
+ 				}
+ 			}
+ 			continue
+@@ -129676,8 +129702,18 @@
+ 		}
+ 		used += vb
+ 		take := min(cnt, n-len(vals))
+-		for i := 0; i < take; i++ {
+-			vals = append(vals, T(v))
++		at := len(vals)
++		vals = slices.Grow(vals, take)[:at+take]
++		dst := vals[at:]
++		if len(dst) < 48 {
++			for i := range dst {
++				dst[i] = T(v)
++			}
++		} else {
++			dst[0] = T(v)
++			for filled := 1; filled < len(dst); {
++				filled += copy(dst[filled:], dst[:filled])
++			}
+ 		}
+ 		if cnt > take {
+ 			return nil, nil, nil, 0, repPQcorrupt("RLE run overshoots the value count")
+@@ -129689,16 +129725,23 @@
+ // Port source: zeros3-z3/parquetz3/rle.go
+ // unpack reads value i of width bw (LSB-first) from p.
+ func repPQunpack(p []byte, i, bw int) uint32 {
+-	var v uint64
++	if bw == 0 {
++		return 0
++	}
+ 	bit := i * bw
+-	for j := 0; j < bw; {
+-		by := p[(bit+j)>>3]
+-		off := (bit + j) & 7
+-		take := min(8-off, bw-j)
+-		v |= uint64((by>>uint(off))&(1<<uint(take)-1)) << uint(j)
+-		j += take
++	at, shift := bit>>3, uint(bit&7)
++	tail := p[at:]
++	var v uint64
++	if len(tail) >= 4 && int(shift)+bw <= 32 {
++		v = uint64(binary.LittleEndian.Uint32(tail))
++	} else if len(tail) >= 5 {
++		v = uint64(binary.LittleEndian.Uint32(tail)) | uint64(tail[4])<<32
++	} else {
++		for j, b := range tail {
++			v |= uint64(b) << uint(8*j)
++		}
+ 	}
+-	return uint32(v)
++	return uint32(v >> shift & ((uint64(1) << uint(bw)) - 1))
+ }
+ 
+ // Port source: zeros3-z3/parquetz3/rle.go
+@@ -129839,6 +129882,20 @@
+ // hybridEncodeStd encodes vals with the standard predictor.
+ func repPQhybridEncodeStd(vals []uint32, bw int) []byte {
+ 	e := repPQnewRLEEnc(bw)
++	if len(vals) >= 8 {
++		v := vals[0]
++		if vals[1] == v && vals[2] == v && vals[3] == v &&
++			vals[4] == v && vals[5] == v && vals[6] == v && vals[7] == v {
++			n := 8
++			for n < len(vals) && vals[n] == v {
++				n++
++			}
++			// At the first full identical group, put has emptied its staging
++			// buffer without emitting anything; subsequent repeats only increment.
++			e.cur, e.repeat = v, n
++			vals = vals[n:]
++		}
++	}
+ 	for _, v := range vals {
+ 		e.put(v)
+ 	}

@@ -1,0 +1,14 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -129019,6 +129019,11 @@
+ 	for _, h := range hdrs {
+ 		b = binary.AppendUvarint(b, h)
+ 	}
++	// Unspecified trailing values are reconstructed as zero by the original
++	// explicit-run decoder. Keep every preceding zero and all nonzero values.
++	for len(pad) != 0 && pad[len(pad)-1] == 0 {
++		pad = pad[:len(pad)-1]
++	}
+ 	b = binary.AppendUvarint(b, uint64(len(pad)))
+ 	var w repPQbitWriter
+ 	for _, v := range pad {

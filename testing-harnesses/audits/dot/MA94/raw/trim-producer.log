@@ -1,0 +1,13 @@
+=== RUN   TestMA94PadBundle
+    depth_test.go:103: padtrim bss-1.0-NONE.parquet explicit=false stock-produced=9948 read-recipe=9948 difference=0
+    depth_test.go:103: padtrim bss-1.0-NONE.parquet explicit=true stock-produced=45314 read-recipe=45314 difference=0
+    depth_test.go:103: padtrim dict-1.0-NONE.parquet explicit=false stock-produced=4423 read-recipe=4423 difference=0
+    depth_test.go:103: padtrim dict-1.0-NONE.parquet explicit=true stock-produced=23219 read-recipe=23219 difference=0
+    depth_test.go:103: padtrim dict-2.0-SNAPPY.parquet explicit=false stock-produced=4522 read-recipe=4522 difference=0
+    depth_test.go:103: padtrim dict-2.0-SNAPPY.parquet explicit=true stock-produced=25055 read-recipe=25055 difference=0
+    depth_test.go:103: padtrim rle-2.0-SNAPPY.parquet explicit=false stock-produced=10181 read-recipe=10181 difference=0
+    depth_test.go:103: padtrim rle-2.0-SNAPPY.parquet explicit=true stock-produced=31720 read-recipe=31720 difference=0
+    depth_test.go:103: padtrim levels-2.0-SNAPPY.parquet explicit=false stock-produced=3139 read-recipe=3139 difference=0
+    depth_test.go:103: padtrim levels-2.0-SNAPPY.parquet explicit=true stock-produced=10063 read-recipe=10063 difference=0
+--- PASS: TestMA94PadBundle (1.83s)
+PASS

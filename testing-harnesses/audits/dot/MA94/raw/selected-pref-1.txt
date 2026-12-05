@@ -1,0 +1,161 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA92Round/bss-1.0-NONE.parquet         	       1	 145492298 ns/op	  43.50 MB/s	58155240 B/op	   40329 allocs/op
+BenchmarkMA92Round/bss-2.0-SNAPPY.parquet       	       1	 172525081 ns/op	  27.08 MB/s	193143400 B/op	   45712 allocs/op
+BenchmarkMA92Round/dict-2.0-SNAPPY.parquet      	       1	  97247433 ns/op	   8.98 MB/s	126477192 B/op	   96119 allocs/op
+BenchmarkMA92Round/plain-2.0-LZ4.parquet        	       1	  96591243 ns/op	  11.06 MB/s	141080296 B/op	   28219 allocs/op
+BenchmarkMA94Genuine/bss-1.0-NONE.parquet/def/f32/1/decode         	     504	     76977 ns/op	  47.62 MB/s	  133712 B/op	      13 allocs/op
+BenchmarkMA94Genuine/bss-1.0-NONE.parquet/def/f32/1/explicit       	     559	     55204 ns/op	   12536 B/op	      12 allocs/op
+BenchmarkMA94Genuine/bss-1.0-NONE.parquet/def/f32/1/predictor      	     304	    101685 ns/op	   12536 B/op	      12 allocs/op
+BenchmarkMA94Genuine/bss-1.0-NONE.parquet/def/fixed31/1/decode     	    3832	      8058 ns/op	  31.15 MB/s	   11480 B/op	       7 allocs/op
+BenchmarkMA94Genuine/bss-1.0-NONE.parquet/def/fixed31/1/explicit   	   10000	      2668 ns/op	     504 B/op	       6 allocs/op
+BenchmarkMA94Genuine/bss-1.0-NONE.parquet/def/fixed31/1/predictor  	    4996	      5978 ns/op	     504 B/op	       6 allocs/op
+BenchmarkMA94Genuine/bss-2.0-SNAPPY.parquet/def/f32/1/decode       	     586	     58606 ns/op	  62.55 MB/s	  133712 B/op	      13 allocs/op
+BenchmarkMA94Genuine/bss-2.0-SNAPPY.parquet/def/f32/1/explicit     	    1108	     28439 ns/op	   12536 B/op	      12 allocs/op
+BenchmarkMA94Genuine/bss-2.0-SNAPPY.parquet/def/f32/1/predictor    	     534	     57043 ns/op	   12536 B/op	      12 allocs/op
+BenchmarkMA94Genuine/bss-2.0-SNAPPY.parquet/def/fixed31/1/decode   	    5110	      4961 ns/op	  50.59 MB/s	   11480 B/op	       7 allocs/op
+BenchmarkMA94Genuine/bss-2.0-SNAPPY.parquet/def/fixed31/1/explicit 	   10000	      2598 ns/op	     504 B/op	       6 allocs/op
+BenchmarkMA94Genuine/bss-2.0-SNAPPY.parquet/def/fixed31/1/predictor         	    5112	      5935 ns/op	     504 B/op	       6 allocs/op
+BenchmarkMA94Genuine/bss-2.0-LZ4.parquet/def/f32/1/decode                   	     511	     57273 ns/op	  64.01 MB/s	  133712 B/op	      13 allocs/op
+BenchmarkMA94Genuine/bss-2.0-LZ4.parquet/def/f32/1/explicit                 	     991	     49463 ns/op	   12536 B/op	      12 allocs/op
+BenchmarkMA94Genuine/bss-2.0-LZ4.parquet/def/f32/1/predictor                	     277	    106509 ns/op	   12536 B/op	      12 allocs/op
+BenchmarkMA94Genuine/bss-2.0-LZ4.parquet/def/fixed31/1/decode               	    4278	      5844 ns/op	  42.95 MB/s	   11480 B/op	       7 allocs/op
+BenchmarkMA94Genuine/bss-2.0-LZ4.parquet/def/fixed31/1/explicit             	   10000	      2868 ns/op	     504 B/op	       6 allocs/op
+BenchmarkMA94Genuine/bss-2.0-LZ4.parquet/def/fixed31/1/predictor            	    5307	      5863 ns/op	     504 B/op	       6 allocs/op
+BenchmarkMA94Genuine/dict-1.0-NONE.parquet/def/place/1/decode               	     493	     66307 ns/op	  70.99 MB/s	  141896 B/op	      13 allocs/op
+BenchmarkMA94Genuine/dict-1.0-NONE.parquet/def/place/1/explicit             	     883	     44610 ns/op	   17912 B/op	      13 allocs/op
+BenchmarkMA94Genuine/dict-1.0-NONE.parquet/def/place/1/predictor            	     402	     82415 ns/op	   17912 B/op	      13 allocs/op
+BenchmarkMA94Genuine/dict-1.0-NONE.parquet/dict/place/15/decode             	     446	     94131 ns/op	 375.52 MB/s	   82888 B/op	       6 allocs/op
+BenchmarkMA94Genuine/dict-1.0-NONE.parquet/dict/place/15/explicit           	     181	    162200 ns/op	  154360 B/op	      20 allocs/op
+BenchmarkMA94Genuine/dict-1.0-NONE.parquet/dict/place/15/predictor          	     139	    214694 ns/op	  154360 B/op	      20 allocs/op
+BenchmarkMA94Genuine/dict-1.0-NONE.parquet/dict/id/8/decode                 	     418	     85434 ns/op	 234.66 MB/s	   82888 B/op	       6 allocs/op
+BenchmarkMA94Genuine/dict-1.0-NONE.parquet/dict/id/8/explicit               	     336	     88528 ns/op	   84728 B/op	      18 allocs/op
+BenchmarkMA94Genuine/dict-1.0-NONE.parquet/dict/id/8/predictor              	     270	    118000 ns/op	   84728 B/op	      18 allocs/op
+BenchmarkMA94Genuine/dict-1.0-NONE.parquet/dict/place/13/decode             	    2185	     14270 ns/op	 592.90 MB/s	   21984 B/op	       4 allocs/op
+BenchmarkMA94Genuine/dict-1.0-NONE.parquet/dict/place/13/explicit           	    1255	     33198 ns/op	   34296 B/op	      15 allocs/op
+BenchmarkMA94Genuine/dict-1.0-NONE.parquet/dict/place/13/predictor          	     681	     59115 ns/op	   34296 B/op	      15 allocs/op
+BenchmarkMA94Genuine/dict-2.0-SNAPPY.parquet/def/place/1/decode             	     566	     59489 ns/op	  79.12 MB/s	  141896 B/op	      13 allocs/op
+BenchmarkMA94Genuine/dict-2.0-SNAPPY.parquet/def/place/1/explicit           	     867	     36119 ns/op	   17912 B/op	      13 allocs/op
+BenchmarkMA94Genuine/dict-2.0-SNAPPY.parquet/def/place/1/predictor          	     406	     70024 ns/op	   17912 B/op	      13 allocs/op
+BenchmarkMA94Genuine/dict-2.0-SNAPPY.parquet/dict/place/15/decode           	     595	     59873 ns/op	 590.38 MB/s	   82888 B/op	       6 allocs/op
+BenchmarkMA94Genuine/dict-2.0-SNAPPY.parquet/dict/place/15/explicit         	     307	     99025 ns/op	  154360 B/op	      20 allocs/op
+BenchmarkMA94Genuine/dict-2.0-SNAPPY.parquet/dict/place/15/predictor        	     235	    145311 ns/op	  154360 B/op	      20 allocs/op
+BenchmarkMA94Genuine/dict-2.0-SNAPPY.parquet/dict/id/8/decode               	     704	     50048 ns/op	 400.58 MB/s	   82888 B/op	       6 allocs/op
+BenchmarkMA94Genuine/dict-2.0-SNAPPY.parquet/dict/id/8/explicit             	     405	     81253 ns/op	   84728 B/op	      18 allocs/op
+BenchmarkMA94Genuine/dict-2.0-SNAPPY.parquet/dict/id/8/predictor            	     283	    117374 ns/op	   84728 B/op	      18 allocs/op
+BenchmarkMA94Genuine/dict-2.0-SNAPPY.parquet/bool/b/1/decode                	     589	     49620 ns/op	  56.19 MB/s	   90064 B/op	       9 allocs/op
+BenchmarkMA94Genuine/dict-2.0-SNAPPY.parquet/bool/b/1/explicit              	     792	     42163 ns/op	    8440 B/op	      11 allocs/op
+BenchmarkMA94Genuine/dict-2.0-SNAPPY.parquet/bool/b/1/predictor             	     331	     90380 ns/op	    8440 B/op	      11 allocs/op
+BenchmarkMA94Genuine/dict-2.0-SNAPPY.parquet/dict/place/13/decode           	    2475	     14378 ns/op	 588.47 MB/s	   21984 B/op	       4 allocs/op
+BenchmarkMA94Genuine/dict-2.0-SNAPPY.parquet/dict/place/13/explicit         	    1308	     28242 ns/op	   34296 B/op	      15 allocs/op
+BenchmarkMA94Genuine/dict-2.0-SNAPPY.parquet/dict/place/13/predictor        	     620	     50223 ns/op	   34296 B/op	      15 allocs/op
+BenchmarkMA94Genuine/plain-2.0-LZ4.parquet/def/place/1/decode               	    2289	     12054 ns/op	  55.00 MB/s	   20440 B/op	       9 allocs/op
+BenchmarkMA94Genuine/plain-2.0-LZ4.parquet/def/place/1/explicit             	    6127	      5011 ns/op	    1912 B/op	       8 allocs/op
+BenchmarkMA94Genuine/plain-2.0-LZ4.parquet/def/place/1/predictor            	    3160	      9587 ns/op	    1912 B/op	       8 allocs/op
+BenchmarkMA94Genuine/plain-2.0-LZ4.parquet/bool/b/1/decode                  	     694	     47191 ns/op	  59.08 MB/s	   90064 B/op	       9 allocs/op
+BenchmarkMA94Genuine/plain-2.0-LZ4.parquet/bool/b/1/explicit                	     834	     38891 ns/op	    8440 B/op	      11 allocs/op
+BenchmarkMA94Genuine/plain-2.0-LZ4.parquet/bool/b/1/predictor               	     392	     78841 ns/op	    8440 B/op	      11 allocs/op
+BenchmarkMA94Genuine/rle-2.0-SNAPPY.parquet/def/place/1/decode              	    3565	     10659 ns/op	  62.20 MB/s	   20440 B/op	       9 allocs/op
+BenchmarkMA94Genuine/rle-2.0-SNAPPY.parquet/def/place/1/explicit            	    6163	      5130 ns/op	    1912 B/op	       8 allocs/op
+BenchmarkMA94Genuine/rle-2.0-SNAPPY.parquet/def/place/1/predictor           	    3147	      9515 ns/op	    1912 B/op	       8 allocs/op
+BenchmarkMA94Genuine/rle-2.0-SNAPPY.parquet/bool/b/1/decode                 	     675	     48515 ns/op	  57.47 MB/s	   90064 B/op	       9 allocs/op
+BenchmarkMA94Genuine/rle-2.0-SNAPPY.parquet/bool/b/1/explicit               	     831	     37579 ns/op	    8440 B/op	      11 allocs/op
+BenchmarkMA94Genuine/rle-2.0-SNAPPY.parquet/bool/b/1/predictor              	     394	     79250 ns/op	    8440 B/op	      11 allocs/op
+BenchmarkMA94Controlled/literal/0/1024/decode                               	   39145	       670.1 ns/op	    4104 B/op	       2 allocs/op
+BenchmarkMA94Controlled/literal/0/1024/write                                	   81066	       348.7 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA94Controlled/homogeneous/0/1024/decode                           	   43809	       665.8 ns/op	    4104 B/op	       2 allocs/op
+BenchmarkMA94Controlled/homogeneous/0/1024/write                            	   92838	       327.8 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA94Controlled/literal/0/65536/decode                              	     931	     35157 ns/op	  262152 B/op	       2 allocs/op
+BenchmarkMA94Controlled/literal/0/65536/write                               	    1207	     23127 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA94Controlled/homogeneous/0/65536/decode                          	     789	     35931 ns/op	  262152 B/op	       2 allocs/op
+BenchmarkMA94Controlled/homogeneous/0/65536/write                           	    1620	     20253 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA94Controlled/literal/1/1024/decode                               	   12110	      2458 ns/op	    4104 B/op	       2 allocs/op
+BenchmarkMA94Controlled/literal/1/1024/write                                	    5161	      6048 ns/op	     504 B/op	       6 allocs/op
+BenchmarkMA94Controlled/homogeneous/1/1024/decode                           	   28426	      1029 ns/op	    4104 B/op	       2 allocs/op
+BenchmarkMA94Controlled/homogeneous/1/1024/write                            	   53143	       585.4 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA94Controlled/literal/1/65536/decode                              	     130	    223063 ns/op	  262152 B/op	       2 allocs/op
+BenchmarkMA94Controlled/literal/1/65536/write                               	      38	    683593 ns/op	   34296 B/op	      15 allocs/op
+BenchmarkMA94Controlled/homogeneous/1/65536/decode                          	     548	     48525 ns/op	  262152 B/op	       2 allocs/op
+BenchmarkMA94Controlled/homogeneous/1/65536/write                           	     885	     33599 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA94Controlled/literal/2/1024/decode                               	    8973	      3721 ns/op	    4104 B/op	       2 allocs/op
+BenchmarkMA94Controlled/literal/2/1024/write                                	    4092	      8204 ns/op	    1016 B/op	       7 allocs/op
+BenchmarkMA94Controlled/homogeneous/2/1024/decode                           	   29044	      1034 ns/op	    4104 B/op	       2 allocs/op
+BenchmarkMA94Controlled/homogeneous/2/1024/write                            	   53104	       556.9 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA94Controlled/literal/2/65536/decode                              	     134	    221155 ns/op	  262152 B/op	       2 allocs/op
+BenchmarkMA94Controlled/literal/2/65536/write                               	      49	    524485 ns/op	   84728 B/op	      18 allocs/op
+BenchmarkMA94Controlled/homogeneous/2/65536/decode                          	     704	     39229 ns/op	  262152 B/op	       2 allocs/op
+BenchmarkMA94Controlled/homogeneous/2/65536/write                           	     884	     36162 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA94Controlled/literal/5/1024/decode                               	    8311	      4328 ns/op	    4104 B/op	       2 allocs/op
+BenchmarkMA94Controlled/literal/5/1024/write                                	    3430	      9442 ns/op	    1912 B/op	       8 allocs/op
+BenchmarkMA94Controlled/homogeneous/5/1024/decode                           	   28234	      1044 ns/op	    4104 B/op	       2 allocs/op
+BenchmarkMA94Controlled/homogeneous/5/1024/write                            	   51208	       582.0 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA94Controlled/literal/5/65536/decode                              	     122	    240900 ns/op	  262152 B/op	       2 allocs/op
+BenchmarkMA94Controlled/literal/5/65536/write                               	      51	    585761 ns/op	  211704 B/op	      21 allocs/op
+BenchmarkMA94Controlled/homogeneous/5/65536/decode                          	     606	     48383 ns/op	  262152 B/op	       2 allocs/op
+BenchmarkMA94Controlled/homogeneous/5/65536/write                           	     866	     34927 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA94Controlled/literal/7/1024/decode                               	    7916	      4383 ns/op	    4104 B/op	       2 allocs/op
+BenchmarkMA94Controlled/literal/7/1024/write                                	    3090	      8895 ns/op	    3320 B/op	       9 allocs/op
+BenchmarkMA94Controlled/homogeneous/7/1024/decode                           	   41966	       704.3 ns/op	    4104 B/op	       2 allocs/op
+BenchmarkMA94Controlled/homogeneous/7/1024/write                            	   85388	       363.5 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA94Controlled/literal/7/65536/decode                              	     100	    253201 ns/op	  262152 B/op	       2 allocs/op
+BenchmarkMA94Controlled/literal/7/65536/write                               	      56	    617908 ns/op	  285432 B/op	      22 allocs/op
+BenchmarkMA94Controlled/homogeneous/7/65536/decode                          	     607	     49506 ns/op	  262152 B/op	       2 allocs/op
+BenchmarkMA94Controlled/homogeneous/7/65536/write                           	     832	     35553 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA94Controlled/literal/8/1024/decode                               	    6660	      4253 ns/op	    4104 B/op	       2 allocs/op
+BenchmarkMA94Controlled/literal/8/1024/write                                	    3440	     10272 ns/op	    3320 B/op	       9 allocs/op
+BenchmarkMA94Controlled/homogeneous/8/1024/decode                           	   27912	      1193 ns/op	    4104 B/op	       2 allocs/op
+BenchmarkMA94Controlled/homogeneous/8/1024/write                            	   49184	       619.3 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA94Controlled/literal/8/65536/decode                              	     133	    204174 ns/op	  262152 B/op	       2 allocs/op
+BenchmarkMA94Controlled/literal/8/65536/write                               	      90	    392092 ns/op	  285432 B/op	      22 allocs/op
+BenchmarkMA94Controlled/homogeneous/8/65536/decode                          	     922	     29953 ns/op	  262152 B/op	       2 allocs/op
+BenchmarkMA94Controlled/homogeneous/8/65536/write                           	    1591	     19302 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA94Controlled/literal/12/1024/decode                              	   10000	      3504 ns/op	    4104 B/op	       2 allocs/op
+BenchmarkMA94Controlled/literal/12/1024/write                               	    3979	      7984 ns/op	    5368 B/op	      10 allocs/op
+BenchmarkMA94Controlled/homogeneous/12/1024/decode                          	   33894	       855.2 ns/op	    4104 B/op	       2 allocs/op
+BenchmarkMA94Controlled/homogeneous/12/1024/write                           	   78358	       379.2 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA94Controlled/literal/12/65536/decode                             	     130	    230374 ns/op	  262152 B/op	       2 allocs/op
+BenchmarkMA94Controlled/literal/12/65536/write                              	      56	    608098 ns/op	  514808 B/op	      24 allocs/op
+BenchmarkMA94Controlled/homogeneous/12/65536/decode                         	     483	    351122 ns/op	  262152 B/op	       2 allocs/op
+BenchmarkMA94Controlled/homogeneous/12/65536/write                          	    1546	     19981 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA94Controlled/literal/15/1024/decode                              	   10000	      2979 ns/op	    4104 B/op	       2 allocs/op
+BenchmarkMA94Controlled/literal/15/1024/write                               	    4801	      7094 ns/op	    5368 B/op	      10 allocs/op
+BenchmarkMA94Controlled/homogeneous/15/1024/decode                          	   50644	       680.5 ns/op	    4104 B/op	       2 allocs/op
+BenchmarkMA94Controlled/homogeneous/15/1024/write                           	   89736	       360.2 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA94Controlled/literal/15/65536/decode                             	     154	    231391 ns/op	  262152 B/op	       2 allocs/op
+BenchmarkMA94Controlled/literal/15/65536/write                              	      36	    767350 ns/op	  514808 B/op	      24 allocs/op
+BenchmarkMA94Controlled/homogeneous/15/65536/decode                         	     568	     52057 ns/op	  262152 B/op	       2 allocs/op
+BenchmarkMA94Controlled/homogeneous/15/65536/write                          	    1335	     24425 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA94Controlled/literal/16/1024/decode                              	    6741	      4733 ns/op	    4104 B/op	       2 allocs/op
+BenchmarkMA94Controlled/literal/16/1024/write                               	    3046	     11324 ns/op	    8440 B/op	      11 allocs/op
+BenchmarkMA94Controlled/homogeneous/16/1024/decode                          	   28638	       978.2 ns/op	    4104 B/op	       2 allocs/op
+BenchmarkMA94Controlled/homogeneous/16/1024/write                           	   76196	       370.3 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA94Controlled/literal/16/65536/decode                             	     153	    191554 ns/op	  262152 B/op	       2 allocs/op
+BenchmarkMA94Controlled/literal/16/65536/write                              	      74	    534993 ns/op	  686841 B/op	      25 allocs/op
+BenchmarkMA94Controlled/homogeneous/16/65536/decode                         	     823	     33232 ns/op	  262152 B/op	       2 allocs/op
+BenchmarkMA94Controlled/homogeneous/16/65536/write                          	    1653	     18796 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA94Controlled/literal/24/1024/decode                              	    9346	      3168 ns/op	    4104 B/op	       2 allocs/op
+BenchmarkMA94Controlled/literal/24/1024/write                               	    3660	      9500 ns/op	   12536 B/op	      12 allocs/op
+BenchmarkMA94Controlled/homogeneous/24/1024/decode                          	   50071	       620.9 ns/op	    4104 B/op	       2 allocs/op
+BenchmarkMA94Controlled/homogeneous/24/1024/write                           	   90004	       336.0 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA94Controlled/literal/24/65536/decode                             	     146	    200888 ns/op	  262152 B/op	       2 allocs/op
+BenchmarkMA94Controlled/literal/24/65536/write                              	      58	    603229 ns/op	  908025 B/op	      26 allocs/op
+BenchmarkMA94Controlled/homogeneous/24/65536/decode                         	     993	     29002 ns/op	  262152 B/op	       2 allocs/op
+BenchmarkMA94Controlled/homogeneous/24/65536/write                          	    1410	     20042 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA94Controlled/literal/31/1024/decode                              	    8886	      6296 ns/op	    4104 B/op	       2 allocs/op
+BenchmarkMA94Controlled/literal/31/1024/write                               	    2004	     18089 ns/op	   12536 B/op	      12 allocs/op
+BenchmarkMA94Controlled/homogeneous/31/1024/decode                          	   28418	      1072 ns/op	    4104 B/op	       2 allocs/op
+BenchmarkMA94Controlled/homogeneous/31/1024/write                           	   49290	       620.1 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA94Controlled/literal/31/65536/decode                             	      79	    373637 ns/op	  262152 B/op	       2 allocs/op
+BenchmarkMA94Controlled/literal/31/65536/write                              	      33	    916607 ns/op	 1186552 B/op	      27 allocs/op
+BenchmarkMA94Controlled/homogeneous/31/65536/decode                         	     908	     43725 ns/op	  262152 B/op	       2 allocs/op
+BenchmarkMA94Controlled/homogeneous/31/65536/write                          	     896	     33627 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA94Controlled/literal/32/1024/decode                              	    6830	      4116 ns/op	    4104 B/op	       2 allocs/op
+BenchmarkMA94Controlled/literal/32/1024/write                               	    3130	     11219 ns/op	   17912 B/op	      13 allocs/op
+BenchmarkMA94Controlled/homogeneous/32/1024/decode                          	   50442	       615.0 ns/op	    4104 B/op	       2 allocs/op
+BenchmarkMA94Controlled/homogeneous/32/1024/write                           	   92224	       330.6 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA94Controlled/literal/32/65536/decode                             	     129	    229182 ns/op	  262152 B/op	       2 allocs/op
+BenchmarkMA94Controlled/literal/32/65536/write                              	      48	    832613 ns/op	 1186552 B/op	      27 allocs/op
+BenchmarkMA94Controlled/homogeneous/32/65536/decode                         	    1033	     28239 ns/op	  262152 B/op	       2 allocs/op
+BenchmarkMA94Controlled/homogeneous/32/65536/write                          	    1646	     19853 ns/op	       8 B/op	       1 allocs/op
+PASS

@@ -1,0 +1,76 @@
+=== RUN   TestMA92Physical
+    physical_test.go:108: physical bss-1.0-NONE.parquet exact=98 unsupported=0 encodings=map[9:98] fingerprint=ec941705e91f0b033caa826b00d8b7c92128855d37dc65e1f1d9d282ad7fe8d6
+    physical_test.go:108: physical bss-2.0-SNAPPY.parquet exact=115 unsupported=0 encodings=map[9:115] fingerprint=85280fc7b3a95dd906a1a2a48d1a7c964ec8531358c376c6abd1db1661984ecc
+    physical_test.go:108: physical bss-2.0-LZ4.parquet exact=112 unsupported=0 encodings=map[9:112] fingerprint=4f8cc9248b925a24bf2b21f53c6dc7f2aff6b75fbc33ef982e55e919a152d717
+    physical_test.go:108: physical dict-1.0-NONE.parquet exact=16 unsupported=0 encodings=map[0:4 8:12] fingerprint=86b31c6b7d37c22bd47ac5b02e05bd689540b2bc93e22dc15009e60752489398
+    physical_test.go:108: physical dict-2.0-SNAPPY.parquet exact=16 unsupported=0 encodings=map[3:4 8:12] fingerprint=a217ef6f9537fd3088db57f3b480b54199bbb7cf9a1b881aa4d32a31c65f7a80
+    physical_test.go:108: physical plain-2.0-LZ4.parquet exact=77 unsupported=0 encodings=map[0:73 3:4] fingerprint=64d231d9c210a55849a49c70957d58ba17b1048494b3359bb6552d6dcbc3304c
+    physical_test.go:108: physical rle-2.0-SNAPPY.parquet exact=70 unsupported=4 encodings=map[0:66 3:4] fingerprint=6129efb65d28249287f291f06f671b0ced2ba3376da31dc84596385fba7bc0cc
+--- PASS: TestMA92Physical (0.33s)
+=== RUN   TestMA92Native
+    physical_test.go:242: native bss-1.0-NONE.parquet 0 false wire=32974b2f222e28da98fbe2dd8543b21ad75d9bbafa133da71a2cf0a5caf92afc count=30a39b5f5f562669402153204fa6f94f66a794e43388e296dfde669648926f2c order=3c1af8679c01a74afc8e3b8b639e674ce4f27e3f59ed44c711436e8d95162007 logical=10 opaque=0
+    physical_test.go:242: native bss-1.0-NONE.parquet 1 true wire=55fbf6aefb0ebbb1f8cd066cd1763e943c7f11772bfe89c3755221b07d8c268c count=9f1654a007b097a4c95459e3cb66bab66f393f8a1303e6e465acd4a285032e00 order=1f3201a8d121374b23b24a629b22afcf97a0c82eca000f5237ca511b79e8fa5b logical=10 opaque=0
+    physical_test.go:242: native bss-1.0-NONE.parquet 2 false wire=c952d323268ca3e032fc71cb096049b74294c1676361b88f8734d5b416e94fb2 count=7e965f2d6defcdcf82afc4b80101a96e3e1ae1b2d75fff9e6982f4bbd771601d order=177b2be05b16ea16f8f601b505c6bb108bec1f27e59eb37ce0a72779f0203925 logical=10 opaque=0
+    physical_test.go:242: native bss-1.0-NONE.parquet 3 false wire=bf4f080c735fb05707d6c812ce12a7000ae8a40b9d2177a46aefcf4a857e3da5 count=65db8d0e78374662cc637dddc7b896296f0e4e137448776541f3239713145f1e order=014a97952c7f067c5103064355a344d68e0347f878d6b3e402512bb6025e6ad5 logical=10 opaque=0
+    physical_test.go:242: native bss-2.0-SNAPPY.parquet 0 false wire=f741a79096a515b161aa5aeabd07979e624ea9b6a4474bb4f71c37c99e009601 count=eec80a57373db3464d4f1ba87e9139e926dc129df1c0a96a3e2543845befc41f order=c6911ad89347be4b38a8f65bfbd4fcf344aaabeac1455523da1af74a4ecf533a logical=40 opaque=0
+    physical_test.go:242: native bss-2.0-SNAPPY.parquet 1 true wire=83a05db0cfdbffba83d67399cead3ea7ec790065f4b25f3105fba5405dd9fa32 count=ebff21aa17005b31f0a982e72ae1320faca3364b22803ed5298a20bcaec6e5ed order=9ce3b8c6ad7b1c3a3c0d1bf3208a0c8f371f1104345839d439c3c8943da8fbe1 logical=40 opaque=0
+    physical_test.go:242: native bss-2.0-SNAPPY.parquet 2 false wire=75f263d723a76fded967a72eeaa33e168080b5d8d5ffe822bde0178b8cf843a3 count=51bbcd6feb157cf4315da38d839834fc83841340dc32f0add900a3a0cf3659be order=8827ca127723953ab615a8b0788d5825ad9f02aa5d23be9d0c345a10c3894faa logical=40 opaque=0
+    physical_test.go:242: native bss-2.0-SNAPPY.parquet 3 false wire=c581f9cb1c7f90aa8f43c11e87885844a1dda1ecf7b8e1ce6f419bd3e24a7209 count=9049327c3eb3867507386a69e56a65342a24052ae3442fba38fd65e88f9154f8 order=110d1818a0152b3cc9a115186a4b6c6812880fd5257376b278b3b719c14b6fff logical=40 opaque=0
+    physical_test.go:242: native bss-2.0-LZ4.parquet 0 false wire=a75eeb66fceb256d9b75d8e58b6a8337c3251d48bd0c1479ca7c6e9cbed4c560 count=ea349f9a5eb0723859859c6af45117878291af96bace9057afa86d56e57610a4 order=544e43b793155acfbae66eba8f5e82ff92b2aa13d72f5348e2bcdee0475984e7 logical=30 opaque=0
+    physical_test.go:242: native bss-2.0-LZ4.parquet 1 true wire=ecdcdbca47e00d3e83b2726747ffcff9dee2b42406f4e9d02ca07ce73813c1ad count=f716dff0a1ad4759a3cd174ecae7d059954200cc0428b8afe3a8d07d880da02b order=353e2a490d2d6f247d3a537c601962a6be9ba0cfb09fea6736e1e0c57093cb9f logical=30 opaque=0
+    physical_test.go:242: native bss-2.0-LZ4.parquet 2 false wire=7793706ce0b0cc3861b8e72163353d453f0d38a2b3a357dcba9b8ce734922743 count=83b03d2d10936dfa2822aa09ccc87aea41a5db97eada25e178dc232f9e4b0d00 order=5ee20ad797e0c0aa5475988fc4802d8a9e60bb9c4081098765b82262082bffb6 logical=30 opaque=0
+    physical_test.go:242: native bss-2.0-LZ4.parquet 3 false wire=580c4a62f133fd7ce2a8939e0ae7315287932ce340322520b8f0f5a4636fe520 count=fa3a21e2544dd12d9b7ce9b8c67aa9125d699977186fd78819297454da9f1a23 order=a9b4941241d0c370ed692dae3ae0d1973f72b01e827b83859fb13cef5e28f13a logical=30 opaque=0
+    physical_test.go:242: native dict-1.0-NONE.parquet 0 false wire=a8e8d84d2c748e05d9b95a422df9f41deea84835892641a1bbf709f01ccec2b4 count=f2d6e76bcd9ac88435108c31292d32d0ee3d5c3848b1f76903e2e7046e491dc4 order=9071959d2505b9310613a54c4b0fd09b26b623ee6be2873577788036c26aca91 logical=16 opaque=0
+    physical_test.go:242: native dict-1.0-NONE.parquet 1 true wire=47f5aef96398644790ffd956f51a79fd7d82d4c4e360ac7bd4b7f5fa598dc55d count=6899d6ee4da2de8451dd0da1ac45f8bcfd3458ea43eccfec29b26470285de47c order=a6da12457c04ad1183d4854662d6b62c109dbce2c20a3278582a095eeae141cc logical=16 opaque=0
+    physical_test.go:242: native dict-1.0-NONE.parquet 2 false wire=7f3cdd0355432be971b9dbac8b8d45e34be3403e482ec6db0982c59928d2c387 count=0a6056d58d2e578fa4865ed3e4e56fa5663d75e28a3c558b1689469d94a0bc45 order=e103ddffd7f7ce203edd86059f36e80c78f69c6d9f06d5a4855639c0a04bc3ea logical=16 opaque=0
+    physical_test.go:242: native dict-1.0-NONE.parquet 3 false wire=4c6988694617649b9919b13a0b513995d9c6dd667d9fac468d79685a90cefbda count=9150c219307b1d0ec8feab93287ec77fca2389a2c0bd0fce570c471579f4d19c order=68715d5c44475e92666eae30e264de654e0d25fc2a4146fa6530f17327caf4eb logical=16 opaque=0
+    physical_test.go:242: native dict-2.0-SNAPPY.parquet 0 false wire=703e251fa849666643a23144e74a7ebe97a2596092f9d0f31b6aabee08bf6a94 count=ceac94df22989ed7d4c96c1f6ae54e291e2371aea894f889c87ec6153f0ce1ec order=9071959d2505b9310613a54c4b0fd09b26b623ee6be2873577788036c26aca91 logical=16 opaque=0
+    physical_test.go:242: native dict-2.0-SNAPPY.parquet 1 true wire=93a9fc126ea34d64a9368d00e6552aa863543b356bc388a5dcda9154c1ea027c count=0ab89c3ece6250e91063567e243c4afa4166100cd04d6ed2a118b2c9f2d332df order=5cf3a307dc49ae4752df04895bbad298fbe0e63b3c4e44c055c4d0b36f294424 logical=16 opaque=0
+    physical_test.go:242: native dict-2.0-SNAPPY.parquet 2 false wire=11fd1e43d50de2cabce3ddd602557a260a0eba107fb325fa7fce12b9c73a46ce count=d92ad58c59fd48bb7c24ad7361f2914ac5b7199255041e280d89946dc5ba0f3b order=e103ddffd7f7ce203edd86059f36e80c78f69c6d9f06d5a4855639c0a04bc3ea logical=16 opaque=0
+    physical_test.go:242: native dict-2.0-SNAPPY.parquet 3 false wire=7b36c6c74ea3989465eeee8d0353de3ceab4bcabacc015023482d83dacae0384 count=7b5f542fd10fc2c76fd0ed6472d77b3f3aebc56e23670a0c028809201be93793 order=68715d5c44475e92666eae30e264de654e0d25fc2a4146fa6530f17327caf4eb logical=16 opaque=0
+    physical_test.go:242: native plain-2.0-LZ4.parquet 0 false wire=4120d4818774372eefb8294f4eb90d0f29bb465cab7a5d426b6807b33500fe45 count=17c36216ee137e2bcb47909da1248b650c633745c26e742edea1b39dd6a18162 order=9071959d2505b9310613a54c4b0fd09b26b623ee6be2873577788036c26aca91 logical=16 opaque=0
+    physical_test.go:242: native plain-2.0-LZ4.parquet 1 true wire=b2b2471e0e4e2520b710891849e934435abb427e8b09fa209335861a108d3d30 count=42c10316a0a98ea4453090b12bad33316cef6b5fe0eb117153c6f3f714188438 order=71bfc11500f7c1ccedc9a1da9e7e4aac9ff5d220e79149be96c6bd45b0b1a6bd logical=16 opaque=0
+    physical_test.go:242: native plain-2.0-LZ4.parquet 2 false wire=afe6ff340eaae943916360f2d6513d2fb080a8616044a8b24f2b75772f415c78 count=7d6c086db0af9a2f7a642162f8ffc1aee8bc87f320db6a54342b758661765ec1 order=46cb2ed390ab8efa0c33346c4c1eed1b980fa82fc5ef45850862beccc4098f2b logical=16 opaque=0
+    physical_test.go:242: native plain-2.0-LZ4.parquet 3 false wire=621d299b050eeefb206d35e005665b4dcc762ef6561fb12fc895c8fa8d20601b count=3c392a0983ba1a319de4d919541089ce68cd88215633dd4b7b3ab38e7ea4eadb order=79848b311fc0333d48c15586d0f7b46c7b84436ba18417721ad43b363d45a143 logical=16 opaque=0
+    physical_test.go:242: native rle-2.0-SNAPPY.parquet 0 false wire=09259eed096e00a7308f731f350feb912665328edaebb6887e12d077baf18344 count=03c78737145a724076051846c4535150df2bf9e25f7a0c70e417c1350f6330e3 order=2b25069954806c105656eb4529521c478886348aaa9d0b4e58f15aaa8def6157 logical=12 opaque=4
+    physical_test.go:242: native rle-2.0-SNAPPY.parquet 1 true wire=918d694410e76921ee0f7fb0494a4e75b64678f4128c7001ea2dfbb8c1bc9cfd count=c57a85e3a5ecb198f2813fd9668560438290249bcf3c22edd8fc0272fa913d1d order=0aa3b440f77d1813c0e0c3ab4cf237a669133cc84db6c8a54a23b7b134ce9ce8 logical=12 opaque=4
+    physical_test.go:242: native rle-2.0-SNAPPY.parquet 2 false wire=c7c7e747f5fa53b0a10b163a63971920d4379ea75fcf731739f36d41e6caeb4e count=9c77d7b6bd00efa4ec55f0c38542c9245bdeed653d16c05bfdcf210110118e3a order=98b19401b70967b86ca2b64e9df5ea870ef6073a66c5d63eac1feb27b3349049 logical=12 opaque=4
+    physical_test.go:242: native rle-2.0-SNAPPY.parquet 3 false wire=d29c8a77f595ac7564a58c28b2dd7e9802b22f8a54ac8a57141c615b6d5e18b8 count=e3c8999ecbbba7e531d9e39c0f63aa2ab24fc81f476a81ede0f81baa927b9489 order=90a8567a23b719c96d6bf5ffa7929f742139fa102ea7d21a019543d2132a7ec8 logical=12 opaque=4
+--- PASS: TestMA92Native (10.40s)
+=== RUN   TestMA94Packing
+--- PASS: TestMA94Packing (0.15s)
+=== RUN   TestMA94RepeatAndWidths
+--- PASS: TestMA94RepeatAndWidths (0.07s)
+=== RUN   TestMA94Genuine
+    hybrid_test.go:188: genuine streams=map[bool:12 def:504 dict:24] widths=map[1:516 8:8 12:8 13:2 15:6] exact-runs=181051 pad=942 nonzero=0 fingerprint=53c7f611f12cb662f980585458148158b6007da992bc40c9c9a41c4bf36ecbe7
+--- PASS: TestMA94Genuine (0.43s)
+=== RUN   TestMA94NativeSigned
+    signed_test.go:51: root bss-1.0-NONE.parquet id=94237797f2417e407cdef16065082388330800d12432bb1eee7a883b1cb5069e recipe=cc21e8fa31280c2fe643e0610f2db36e7b76deb1673e936a6dfe0574574c4f10 members=30
+    signed_test.go:51: root dict-2.0-SNAPPY.parquet id=b1f77859dd4d715189e8055c599a121d1ebe81856fa2b6196485499344dad4e2 recipe=ca09b50a98856ca450be48a76e17f0f33916d1860573cd9804393116a1800478 members=26
+    signed_test.go:51: root rle-2.0-SNAPPY.parquet id=6c972e2fabf7295aaa01f0d5ed36b362df591eaf76026fb618f4a7ee5eb66753 recipe=a63fc22affd93b938eaf673053bd0d48a9311d9d878f8a59a4f30fbdefdd5dea members=28
+    signed_test.go:51: root alp_extended.zstd.parquet id=0eb819605b2fab2e6820387772bfb56530e987397461277afa915771fda86db0 recipe=5fa37de5ea797fe7d50ed1b4f574cb2ac01668a82430ffe718a70d9ee9b1f717 members=43
+    signed_test.go:86: signed bss-1.0-NONE.parquet 0-6329463 hash=f61e6295dd197917b9bdadd39d42817f16a7b685db75c9e0864ac629f4f5f64a
+    signed_test.go:86: signed bss-1.0-NONE.parquet 0-4096 hash=773826f7c7989c15fe09c2ba728c1e43f5790599992dee6ca3d1f7b6fc99d44d
+    signed_test.go:86: signed bss-1.0-NONE.parquet 3164731-3168827 hash=cc58821b9dfe80d217acd4d593a707aa45602e580f14a5d384681a1c9f8026fe
+    signed_test.go:86: signed bss-1.0-NONE.parquet 6329431-6329463 hash=d4998bdc9188ba34dd63ba2084752925bdf17859ec0abb35a7f2af1c768d83f5
+    signed_test.go:86: signed dict-2.0-SNAPPY.parquet 0-873650 hash=9646d3a874fc659df9c8d46162b131e5c73560279d5358b7360862edc4024794
+    signed_test.go:86: signed dict-2.0-SNAPPY.parquet 0-4096 hash=6f4e69cbd5d5c5b26982e69a97942a0c88f6a69ab5600b8338a7cc852c6c360d
+    signed_test.go:86: signed dict-2.0-SNAPPY.parquet 436825-440921 hash=ac0656abd881907eff36b07ced612fd8dadd67dafa5477dacdee32d075c57a62
+    signed_test.go:86: signed dict-2.0-SNAPPY.parquet 873618-873650 hash=d27504b6defa8c1ead362587506f70d3c024935bc76f335a848e6571c99f8950
+    signed_test.go:86: signed rle-2.0-SNAPPY.parquet 0-1041775 hash=ca7463b46f38d82a63cd4f5d9d3957c4fd87dbd1b019015a4cebc0699b9b2336
+    signed_test.go:86: signed rle-2.0-SNAPPY.parquet 0-4096 hash=53dfba89d3b190c8942ee217d11ba132fa08ce8538dcd28b54129a347f73e142
+    signed_test.go:86: signed rle-2.0-SNAPPY.parquet 520887-524983 hash=3add7383558cd1b83de374d555e5c2d9d536e16e8af91061a6d49fb984919a76
+    signed_test.go:86: signed rle-2.0-SNAPPY.parquet 1041743-1041775 hash=e3adf5b673e07adb0f6d3ad2ace1f880add2eb051c8a2af7544a90f192f2e37f
+    signed_test.go:86: signed alp_extended.zstd.parquet 0-218992 hash=b14ebd02c6584a451a9d1ca2d09504156254a7fb7316d0abb0efce38590bedb0
+    signed_test.go:86: signed alp_extended.zstd.parquet 0-4096 hash=d1cfef06e3a228f9d5c4261dec48ea4c8e75c2245fcbe9de502396973781d63c
+    signed_test.go:86: signed alp_extended.zstd.parquet 109496-113592 hash=df6bb5627eece721b9cd9295d71591e5c7ac50ed305d40375d25fa861278ebf3
+    signed_test.go:86: signed alp_extended.zstd.parquet 218960-218992 hash=4303a7010af4ccc2162beb97eb68c53a7fecf2e6fead2c77d046f60271b8f03f
+--- PASS: TestMA94NativeSigned (0.84s)
+=== RUN   TestMA94DeepDefinitions
+    depth_test.go:51: depth levels-1.0-NONE.parquet levels=map[2:5 3:5 4:4] wire=6d2400a1b547206377c9a06038e00dfb2bfcfe89665620612331bffd264a1126 chunks=6/0 order=eeab23b2ecd97b34e8438d6f599fa12b806f877382fd0b0bb045617a5a770b38 physical=09ace331c0175993791329d921c23989d0c83d07a8cd8cfbe07b9c92db1716b3
+    depth_test.go:51: depth levels-2.0-SNAPPY.parquet levels=map[2:5 3:5 4:4] wire=28033b22836d21b79e68aa5a3f334d4f149110deb3395001006eccfd659c944b chunks=6/0 order=eeab23b2ecd97b34e8438d6f599fa12b806f877382fd0b0bb045617a5a770b38 physical=09ace331c0175993791329d921c23989d0c83d07a8cd8cfbe07b9c92db1716b3
+--- PASS: TestMA94DeepDefinitions (0.06s)
+=== RUN   TestMA94PadBundle
+    depth_test.go:57: standalone historical reader comparison only
+--- SKIP: TestMA94PadBundle (0.00s)
+PASS
