@@ -1,0 +1,20 @@
+segment-digest-skipped KILLED --- FAIL: TestDF40SealDamageRefuses (2.39s); --- FAIL: TestDF40SealDamageRefuses/descriptor-wrong-digest (0.25s)
+block-crc-skipped KILLED --- FAIL: TestDF40SealDamageRefuses (2.55s); --- FAIL: TestDF40SealDamageRefuses/block-crc-stale (0.19s)
+punch-before-descriptor KILLED --- FAIL: TestDF40SealKill (2.42s); --- FAIL: TestDF40SealKill/seal-first-seal-before-descriptor (0.14s); --- FAIL: TestDF40SealKill/seal-incremental-seal-before-descriptor (0.21s)
+compact-gate-removed KILLED --- FAIL: TestDF40CompactFrames (0.11s)
+compact-fence-skipped KILLED --- FAIL: TestDF40SealRoundTrip (0.37s); --- FAIL: TestDF40SealRoundTrip/checkpoint (0.00s); --- FAIL: TestDF40SealRoundTrip/checkpointoff (0.00s); --- FAIL: TestDF40CompactFrames (0.08s)
+tail-state-misbound KILLED --- FAIL: TestDF40ReopenReadsLittle (1.97s)
+descriptor-hole-check-off KILLED --- FAIL: TestDF40SealDamageRefuses (2.47s); --- FAIL: TestDF40SealDamageRefuses/descriptor-missing (0.18s)
+unseal-dense-before-verify KILLED --- FAIL: TestDF40SealRoundTrip (0.35s); --- FAIL: TestDF40SealKill (2.42s); --- FAIL: TestDF40SealKill/unseal-sealed-unseal-dense-installed (0.23s); --- FAIL: TestDF40SealKill/unseal-sealed-unseal-descriptor-moved (0.20s)
+seal-index-not-checked-against-chain KILLED --- FAIL: TestDF40SealRoundTrip (0.34s); --- FAIL: TestDF40SealRoundTrip/checkpoint (0.00s); --- FAIL: TestDF40SealRoundTrip/checkpointoff (0.00s); --- FAIL: TestDF40SealDamageRefuses (2.55s)
+{
+ "segment-digest-skipped": "KILLED --- FAIL: TestDF40SealDamageRefuses (2.39s); --- FAIL: TestDF40SealDamageRefuses/descriptor-wrong-digest (0.25s)",
+ "block-crc-skipped": "KILLED --- FAIL: TestDF40SealDamageRefuses (2.55s); --- FAIL: TestDF40SealDamageRefuses/block-crc-stale (0.19s)",
+ "punch-before-descriptor": "KILLED --- FAIL: TestDF40SealKill (2.42s); --- FAIL: TestDF40SealKill/seal-first-seal-before-descriptor (0.14s); --- FAIL: TestDF40SealKill/seal-incremental-seal-before-descriptor (0.21s)",
+ "compact-gate-removed": "KILLED --- FAIL: TestDF40CompactFrames (0.11s)",
+ "compact-fence-skipped": "KILLED --- FAIL: TestDF40SealRoundTrip (0.37s); --- FAIL: TestDF40SealRoundTrip/checkpoint (0.00s); --- FAIL: TestDF40SealRoundTrip/checkpointoff (0.00s); --- FAIL: TestDF40CompactFrames (0.08s)",
+ "tail-state-misbound": "KILLED --- FAIL: TestDF40ReopenReadsLittle (1.97s)",
+ "descriptor-hole-check-off": "KILLED --- FAIL: TestDF40SealDamageRefuses (2.47s); --- FAIL: TestDF40SealDamageRefuses/descriptor-missing (0.18s)",
+ "unseal-dense-before-verify": "KILLED --- FAIL: TestDF40SealRoundTrip (0.35s); --- FAIL: TestDF40SealKill (2.42s); --- FAIL: TestDF40SealKill/unseal-sealed-unseal-dense-installed (0.23s); --- FAIL: TestDF40SealKill/unseal-sealed-unseal-descriptor-moved (0.20s)",
+ "seal-index-not-checked-against-chain": "KILLED --- FAIL: TestDF40SealRoundTrip (0.34s); --- FAIL: TestDF40SealRoundTrip/checkpoint (0.00s); --- FAIL: TestDF40SealRoundTrip/checkpointoff (0.00s); --- FAIL: TestDF40SealDamageRefuses (2.55s)"
+}

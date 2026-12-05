@@ -1,0 +1,10 @@
+# DF40 static checks at d37a408c (engine sha256 c33bf091e34ad50b…), 2026-12-05T18:57:54Z
+gofmt -l *.go: []
+go vet .: OK
+toc_check zeros3.go: PASS
+toc_check zeros3_test.go: PASS
+non-stdlib imports in zeros3.go: 0
+go.mod require lines: 0
+CGO_ENABLED=0 -trimpath build 1: d67786a94488f35bb872beab34b8f9a58760ca8b5f7a9e9a5a68d020a45a5ecb
+CGO_ENABLED=0 -trimpath build 2: d67786a94488f35bb872beab34b8f9a58760ca8b5f7a9e9a5a68d020a45a5ecb
+go version go1.27.0 linux/amd64

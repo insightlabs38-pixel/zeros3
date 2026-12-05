@@ -11,11 +11,23 @@ Q_OUT=testing-harnesses/deep-frontier/DF40/raw/qual T1_TIMEOUT=40m Q_UPDATE_COST
 ```
 
 ```bash
-Q_OUT=testing-harnesses/deep-frontier/DF40/raw/authority scripts/validate.sh authority
+T1_FRESH=1 Q_ACK=$PWD/testing-harnesses/deep-frontier/DF40/raw/ack-authority.tsv Q_OUT=testing-harnesses/deep-frontier/DF40/raw/authority scripts/validate.sh authority
+```
+
+Race lane over the changed paths (regexp in `raw/race/selection.txt`):
+
+```bash
+(cd testing-harnesses && go build -o /tmp/t1run ./harness/t1run) && /tmp/t1run -mode race -v -strict -run "$(cat testing-harnesses/deep-frontier/DF40/raw/race/selection.txt)" -summary /tmp/race.tsv
+```
+
+The pre-existing hook-lane race (`raw/fb03`), on any engine:
+
+```bash
+ZEROS3_G1_RETIRE_ALL=1 go test -count=60 -run '^TestFB03_ConcurrentSinksLinearizable$' .
 ```
 
 ```bash
-python3 testing-harnesses/z4/c1/g1_ledger.py /tmp/g1.json --evidence testing-harnesses/deep-frontier/DF40/raw/authority/authority.json testing-harnesses/deep-frontier/DF40/raw/authority/authority-native.json
+python3 testing-harnesses/z4/c1/g1_ledger.py /tmp/g1.json --evidence testing-harnesses/deep-frontier/DF40/raw/authority/authority.json testing-harnesses/deep-frontier/DF40/raw/authority/authority-native.json  # gunzip the committed .json.gz first
 ```
 
 Targeted DF40 checks (lifecycle, compatibility with DF39 and a pre-Features build, SIGKILL cuts, faults, backup):

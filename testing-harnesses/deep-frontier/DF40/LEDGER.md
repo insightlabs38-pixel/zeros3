@@ -94,3 +94,27 @@
   10:41Z. On resume, the remote tip was still this run's own heartbeat, with no foreign claim. The lease was renewed
   (`f7a8b3e4`) before any further work.
 - **authority run 3**, at the owner's direction ("try again") after run 2: see below.
+  - **Resume (18:25Z).** The run resumed from run 2's results and passed the test alone. The strict gate then
+    refused, as designed, because the same identity had failed before (`raw/authority-run3-resume`).
+  - **Fresh run (18:26–18:49Z, `raw/authority`, `T1_FRESH=1`).** The investigated failure was acknowledged once as
+    `prior-failure` (`raw/ack-authority.tsv`), following DF33's precedent. Result: PASS in both lanes.
+    - Hook lane: 2110 tests, 1873 pass, 237 policy skip, 0 failing.
+    - Native lane: 109 pass, 11 skip.
+    - The G1 ledger passes on this evidence: 291 exempt tests, 36 invariants, all declared and passing.
+    - F8-001 and F14-001 gate tests pass here and in root-qualify.
+- **race** (`raw/race`, t1run race mode, strict, changed paths): 118 tests, 99 pass, 19 policy skip, 0 failing.
+  Ambient credentials were withheld by the runner.
+- **mutants** (`raw/mutants-final.log`): rerun against the final engine `c33bf091`; all 9 killed.
+- **fuzz** (`raw/fuzz`): FuzzDF40SealDesc, FuzzDF40SealSegment and FuzzDF40SealBlock, 60 s each, clean.
+- **static and build** (`raw/static.txt`):
+  - gofmt and vet clean; both source maps PASS; no non-stdlib import, no `require`.
+  - `CGO_ENABLED=0 -trimpath` builds are reproducible (`d67786a9…` twice).
+  - The final `fast` passes.
+- **Identity.** Every commit since `a87a40f` was checked: author and committer `insightlabs38-pixel
+  <insightlabs38@gmail.com>`, no trailers. `main` is still `2ac9caba`.
+- **Accounting** (`raw/metadata-bytes.tsv`) and the binary matrix (`raw/compat-matrix.tsv`) are derived from the
+  evidence above.
+- **Verdict: DF40_EFFECTIVE.**
+  - Every B1–B3 and Phase C deliverable is built, and the frozen holdout passes all eight rules.
+  - The strict qualification passes, with one acknowledged pre-existing failure that is not DF40's.
+  - Handoffs: IDEAS 1–8.

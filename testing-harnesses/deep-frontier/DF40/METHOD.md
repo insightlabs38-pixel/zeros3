@@ -42,7 +42,7 @@
 | DF38 managed backup of a sealed store, reader and local restore | `TestDF40ManagedBackupSealed` |
 | B3: checkpoint open reads ≤ 1 sealed block | `TestDF40ReopenReadsLittle` |
 | fuzz: descriptor, segment index, block decoder (60 s each) | `FuzzDF40Seal*` |
-| 9 mutants, all killed | `raw/mutants.log` (`code/mutants.py`) |
+| 9 mutants, all killed (again on the final engine) | `raw/mutants.log`, `raw/mutants-final.log` (`code/mutants.py`) |
 
 ## E. Integrated A/B
 `code/ab.sh` builds the DF39 engine (`a87a40f`) and the candidate with the same profile test
