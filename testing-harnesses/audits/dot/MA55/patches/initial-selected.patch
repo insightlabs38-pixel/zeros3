@@ -1,0 +1,282 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -87187,6 +87187,19 @@
+ }
+ 
+ func (r *authSimilarityRun) lookupNewest(feature uint64, limit int) ([]uint32, error) {
++	var scratch authSimilarityLookupScratch
++	return r.lookupNewestInto(feature, limit, nil, &scratch)
++}
++
++// postingWindow owns one private ReaderAt scratch for its sequential run
++// lookups. No slice returned to a caller aliases these packed bytes.
++type authSimilarityLookupScratch struct {
++	bounds [8]byte
++	entry  [authSimilarityMaxEntry]byte
++	raw    [authSimilarityRunScanLimit * authSimilarityMaxEntry]byte
++}
++
++func (r *authSimilarityRun) lookupNewestInto(feature uint64, limit int, dst []uint32, scratch *authSimilarityLookupScratch) ([]uint32, error) {
+ 	bucket := feature >> (64 - r.prefix)
+ 	want := feature & r.mask
+ 	if limit <= 0 {
+@@ -87196,7 +87209,7 @@
+ 	if r.directory != nil {
+ 		start, end = r.directory[bucket], r.directory[bucket+1]
+ 	} else {
+-		var bounds [8]byte
++		bounds := &scratch.bounds
+ 		if _, err := r.src.ReadAt(bounds[:], int64(r.header)+int64(bucket)*4); err != nil {
+ 			return nil, err
+ 		}
+@@ -87210,7 +87223,7 @@
+ 		// Only the newest matches are needed. Find their upper bound, then
+ 		// read a bounded suffix which may also contain preceding features.
+ 		lo, hi := start, end
+-		var entry [authSimilarityMaxEntry]byte
++		entry := &scratch.entry
+ 		for lo < hi {
+ 			mid := lo + (hi-lo)/2
+ 			if _, err := r.src.ReadAt(entry[:r.entry], r.base+int64(mid)*int64(r.entry)); err != nil {
+@@ -87233,7 +87246,7 @@
+ 	if n == 0 {
+ 		return nil, nil
+ 	}
+-	var raw [authSimilarityRunScanLimit * authSimilarityMaxEntry]byte
++	raw := &scratch.raw
+ 	if _, err := r.src.ReadAt(raw[:n*r.entry], r.base+int64(start)*int64(r.entry)); err != nil {
+ 		return nil, err
+ 	}
+@@ -87258,7 +87271,7 @@
+ 	if len(ids) == 0 {
+ 		return nil, nil
+ 	}
+-	return slices.Clone(ids[max(0, len(ids)-limit):]), nil
++	return append(dst[:0], ids[max(0, len(ids)-limit):]...), nil
+ }
+ 
+ func inspectAuthSimilarityRun(args []string, out io.Writer) error {
+@@ -88080,22 +88093,51 @@
+ 		return err
+ 	}
+ 	size := int(report.Tombstones) * 4
+-	data, err := io.ReadAll(io.LimitReader(f, int64(size)+1))
+-	if err := errors.Join(err, f.Close()); err != nil {
++	ids := make([]uint32, report.Tombstones)
++	h := sha256.New()
++	buf := make([]byte, min(size, 16<<10))
++	var invalid bool
++	var prev uint32
++	index := 0
++	for rem := size; rem > 0; {
++		n := min(rem, len(buf))
++		if _, err := io.ReadFull(f, buf[:n]); err != nil {
++			if err == io.EOF || err == io.ErrUnexpectedEOF {
++				if closeErr := f.Close(); closeErr != nil {
++					return errors.Join(closeErr)
++				}
++				return errors.New("similarity tombstone digest or length mismatch")
++			}
++			return errors.Join(err, f.Close())
++		}
++		h.Write(buf[:n])
++		for j := 0; j < n; j += 4 {
++			id := binary.LittleEndian.Uint32(buf[j:])
++			invalid = invalid || id <= prev || id > report.Objects
++			ids[index], prev = id, id
++			index++
++		}
++		rem -= n
++	}
++	var extra [1]byte
++	n, err := io.ReadFull(f, extra[:])
++	if err == io.EOF {
++		err = nil
++	}
++	if err = errors.Join(err, f.Close()); err != nil {
+ 		return err
+ 	}
+-	sum := sha256.Sum256(data)
+-	if len(data) != size || hex.EncodeToString(sum[:]) != report.TombstonesSHA {
++	if n != 0 || hex.EncodeToString(h.Sum(nil)) != report.TombstonesSHA {
+ 		return errors.New("similarity tombstone digest or length mismatch")
+ 	}
+-	var prev uint32
+-	for i := 0; i < size; i += 4 {
+-		id := binary.LittleEndian.Uint32(data[i:])
+-		if id <= prev || id > report.Objects {
+-			return errors.New("invalid or unordered similarity tombstone ID")
+-		}
+-		report.retired = append(report.retired, id)
+-		prev = id
++	if invalid {
++		return errors.New("invalid or unordered similarity tombstone ID")
++	}
++	// Publish the typed list only after length, digest and order all pass.
++	if len(report.retired) == 0 {
++		report.retired = ids
++	} else {
++		report.retired = append(report.retired, ids...)
+ 	}
+ 	return nil
+ }
+@@ -88110,27 +88152,39 @@
+ 	if _, err := reader.Discard(12); err != nil {
+ 		return err
+ 	}
+-	var row [44]byte
+-	for i := uint32(0); i < prior.Objects; i++ {
+-		if _, err := io.ReadFull(reader, row[:]); err != nil {
++	for i := uint32(0); i < prior.Objects; {
++		rows := min(prior.Objects-i, uint32((32<<10)/44))
++		width := int(rows) * 44
++		data, err := reader.Peek(width)
++		if err != nil {
++			if err == io.EOF && len(data)%44 != 0 {
++				err = io.ErrUnexpectedEOF
++			}
+ 			return err
+ 		}
+-		var sum [32]byte
+-		copy(sum[:], row[4:36])
+-		_, wasRetired := slices.BinarySearch(prior.retired, i+1)
+-		isLive := false
+-		if live != nil {
+-			_, isLive = live.get(sum)
+-		}
+-		if (wasRetired || reconcile) && !isLive {
+-			*retired = append(*retired, i+1)
+-			if len(*retired) > authSimilarityMaxTombstones {
+-				return errAuthSimilarityNeedsRebuild
++		for j := 0; j < width; j += 44 {
++			row := data[j : j+44]
++			var sum [32]byte
++			copy(sum[:], row[4:36])
++			_, wasRetired := slices.BinarySearch(prior.retired, i+1)
++			isLive := false
++			if live != nil {
++				_, isLive = live.get(sum)
+ 			}
+-		} else if live == nil || isLive {
+-			contents.put(sum, int64(binary.LittleEndian.Uint64(row[36:])))
++			if (wasRetired || reconcile) && !isLive {
++				*retired = append(*retired, i+1)
++				if len(*retired) > authSimilarityMaxTombstones {
++					return errAuthSimilarityNeedsRebuild
++				}
++			} else if live == nil || isLive {
++				contents.put(sum, int64(binary.LittleEndian.Uint64(row[36:])))
++			}
++			i++
++		}
++		if _, err := out.Write(data); err != nil {
++			return err
+ 		}
+-		if _, err := out.Write(row[:]); err != nil {
++		if _, err := reader.Discard(width); err != nil {
+ 			return err
+ 		}
+ 	}
+@@ -88271,13 +88325,25 @@
+ 	if string(head[:4]) != "ZSC1" || binary.LittleEndian.Uint64(head[4:]) != report.Generation {
+ 		return errors.New("invalid similarity catalog version or generation")
+ 	}
+-	var row [44]byte
+-	for i := uint32(0); i < report.Objects; i++ {
+-		if _, err := io.ReadFull(reader, row[:]); err != nil {
++	for i := uint32(0); i < report.Objects; {
++		rows := min(report.Objects-i, uint32((32<<10)/44))
++		width := int(rows) * 44
++		data, err := reader.Peek(width)
++		for j := 0; j+44 <= len(data); j += 44 {
++			row := data[j : j+44]
++			if binary.LittleEndian.Uint32(row[:]) != i+1 || int64(binary.LittleEndian.Uint64(row[36:])) < 0 {
++				return errors.New("invalid similarity catalog row")
++			}
++			i++
++		}
++		if err != nil {
++			if err == io.EOF && len(data)%44 != 0 {
++				err = io.ErrUnexpectedEOF
++			}
+ 			return err
+ 		}
+-		if binary.LittleEndian.Uint32(row[:]) != i+1 || int64(binary.LittleEndian.Uint64(row[36:])) < 0 {
+-			return errors.New("invalid similarity catalog row")
++		if _, err := reader.Discard(width); err != nil {
++			return err
+ 		}
+ 	}
+ 	if hex.EncodeToString(h.Sum(nil)) != report.CatalogSHA {
+@@ -88625,31 +88691,63 @@
+ 	return q.postingWindow(feature, authSimilarityRunLimit)
+ }
+ 
++// mergeAuthPostingSuffix takes the newest distinct IDs from two sorted
++// unique inputs. dst is private and does not alias either input.
++func mergeAuthPostingSuffix(dst, a, b []uint32) []uint32 {
++	i, j, w := len(a)-1, len(b)-1, len(dst)
++	for w > 0 && (i >= 0 || j >= 0) {
++		var id uint32
++		if j < 0 || i >= 0 && a[i] > b[j] {
++			id = a[i]
++		} else {
++			id = b[j]
++		}
++		if i >= 0 && a[i] == id {
++			i--
++		}
++		if j >= 0 && b[j] == id {
++			j--
++		}
++		w--
++		dst[w] = id
++	}
++	return dst[w:]
++}
++
+ func (q *authSimilarityQuery) postingWindow(feature uint64, limit int) ([]uint32, error) {
++	if limit <= 0 || len(q.runs) == 0 {
++		return nil, nil
++	}
+ 	scanLimit := min(limit+len(q.report.retired), authSimilarityRunScanLimit)
++	var a, b [authSimilarityRunScanLimit]uint32
+ 	var best []uint32
++	dst := a[:scanLimit]
++	spare := b[:scanLimit]
++	var runScratch [authSimilarityRunScanLimit]uint32
++	var readScratch authSimilarityLookupScratch
+ 	for i := len(q.runs) - 1; i >= 0; i-- {
+ 		run := q.runs[i]
+ 		if len(best) == scanLimit && run.highestID <= best[0] {
+ 			continue
+ 		}
+-		ids, err := run.lookupNewest(feature, scanLimit)
++		ids, err := run.lookupNewestInto(feature, scanLimit, runScratch[:0], &readScratch)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		best = append(best, ids...)
+-		slices.Sort(best)
+-		best = slices.Compact(best)
+-		if len(best) > scanLimit {
+-			copy(best, best[len(best)-scanLimit:])
+-			best = best[:scanLimit]
++		if len(ids) == 0 {
++			continue
+ 		}
++		best = mergeAuthPostingSuffix(dst, best, ids)
++		dst, spare = spare, dst
++	}
++	if best == nil {
++		return nil, nil
+ 	}
+ 	best = slices.DeleteFunc(best, func(id uint32) bool {
+ 		_, retired := slices.BinarySearch(q.report.retired, id)
+ 		return retired
+ 	})
+-	return best[max(0, len(best)-limit):], nil
++	return slices.Clone(best[max(0, len(best)-limit):]), nil
+ }
+ 
+ // authSoftLimit is the soft heap limit of an offline maintenance process whose -max-memory-mib is bound, given the

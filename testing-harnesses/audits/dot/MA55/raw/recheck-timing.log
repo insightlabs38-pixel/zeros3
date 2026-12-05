@@ -1,0 +1,120 @@
+
+=== recheck-selected-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA55Tombs/16         	   55996	      3567 ns/op	     617 B/op	      10 allocs/op
+BenchmarkMA55Tombs/8192       	    4898	     41505 ns/op	   49642 B/op	      10 allocs/op
+BenchmarkMA55Tombs/131072     	     340	    572549 ns/op	  541163 B/op	      10 allocs/op
+BenchmarkMA55Tombs/1048576    	      37	   4701962 ns/op	 4211184 B/op	      10 allocs/op
+BenchmarkMA55Verify/512       	    7267	     25482 ns/op	   66176 B/op	       9 allocs/op
+BenchmarkMA55Verify/16384     	     417	    488047 ns/op	   66176 B/op	       9 allocs/op
+BenchmarkMA55Verify/131072    	      50	   3922011 ns/op	   66176 B/op	       9 allocs/op
+BenchmarkMA55Reuse/4096       	     811	    457609 ns/op	  316496 B/op	      22 allocs/op
+BenchmarkMA55Reuse/131072     	      15	  11405884 ns/op	 8300883 B/op	      33 allocs/op
+BenchmarkMA55Query/disjoint/R32/f10c12314781abe2         	   60601	      2976 ns/op	    2048 B/op	       2 allocs/op
+BenchmarkMA55Query/overlap/R128/f10c12314781abe2         	    6440	     27539 ns/op	    2048 B/op	       2 allocs/op
+BenchmarkMA55Query/retired/R128/f10c12314781abe2         	    4590	     38037 ns/op	    1920 B/op	       2 allocs/op
+BenchmarkMA55Query/overlap/R128/fa04f8                   	    2338	     86374 ns/op	    1792 B/op	       1 allocs/op
+PASS
+
+=== recheck-selected-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA55Tombs/16         	   65688	      3099 ns/op	     617 B/op	      10 allocs/op
+BenchmarkMA55Tombs/8192       	    5103	     38120 ns/op	   49641 B/op	      10 allocs/op
+BenchmarkMA55Tombs/131072     	     357	    569154 ns/op	  541163 B/op	      10 allocs/op
+BenchmarkMA55Tombs/1048576    	      42	   9597172 ns/op	 4211184 B/op	      10 allocs/op
+BenchmarkMA55Verify/512       	    7582	     27298 ns/op	   66176 B/op	       9 allocs/op
+BenchmarkMA55Verify/16384     	     399	    522244 ns/op	   66176 B/op	       9 allocs/op
+BenchmarkMA55Verify/131072    	      44	   4144273 ns/op	   66176 B/op	       9 allocs/op
+BenchmarkMA55Reuse/4096       	     764	    248039 ns/op	  316496 B/op	      22 allocs/op
+BenchmarkMA55Reuse/131072     	      16	  11122670 ns/op	 8300883 B/op	      33 allocs/op
+BenchmarkMA55Query/disjoint/R32/f10c12314781abe2         	   57691	      3025 ns/op	    2048 B/op	       2 allocs/op
+BenchmarkMA55Query/overlap/R128/f10c12314781abe2         	    5970	     62970 ns/op	    2048 B/op	       2 allocs/op
+BenchmarkMA55Query/retired/R128/f10c12314781abe2         	    4797	     36446 ns/op	    1920 B/op	       2 allocs/op
+BenchmarkMA55Query/overlap/R128/fa04f8                   	    2169	     88600 ns/op	    1792 B/op	       1 allocs/op
+PASS
+
+=== recheck-selected-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA55Tombs/16         	   47508	      3718 ns/op	     617 B/op	      10 allocs/op
+BenchmarkMA55Tombs/8192       	    4861	     41454 ns/op	   49641 B/op	      10 allocs/op
+BenchmarkMA55Tombs/131072     	     355	    549852 ns/op	  541163 B/op	      10 allocs/op
+BenchmarkMA55Tombs/1048576    	      36	   7776288 ns/op	 4211184 B/op	      10 allocs/op
+BenchmarkMA55Verify/512       	    6820	     25492 ns/op	   66176 B/op	       9 allocs/op
+BenchmarkMA55Verify/16384     	     411	    496610 ns/op	   66176 B/op	       9 allocs/op
+BenchmarkMA55Verify/131072    	      50	   3920840 ns/op	   66176 B/op	       9 allocs/op
+BenchmarkMA55Reuse/4096       	     807	    241280 ns/op	  316496 B/op	      22 allocs/op
+BenchmarkMA55Reuse/131072     	      13	  13446891 ns/op	 8300884 B/op	      33 allocs/op
+BenchmarkMA55Query/disjoint/R32/f10c12314781abe2         	   65041	      3015 ns/op	    2048 B/op	       2 allocs/op
+BenchmarkMA55Query/overlap/R128/f10c12314781abe2         	    7036	     28647 ns/op	    2048 B/op	       2 allocs/op
+BenchmarkMA55Query/retired/R128/f10c12314781abe2         	    5263	     36479 ns/op	    1920 B/op	       2 allocs/op
+BenchmarkMA55Query/overlap/R128/fa04f8                   	    1786	     99691 ns/op	    1792 B/op	       1 allocs/op
+PASS
+
+=== recheck-stock-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA55Tombs/16         	   44082	      3995 ns/op	    1112 B/op	      12 allocs/op
+BenchmarkMA55Tombs/8192       	    2174	     80769 ns/op	  222424 B/op	      39 allocs/op
+BenchmarkMA55Tombs/131072     	     181	   1125909 ns/op	 3590240 B/op	      56 allocs/op
+BenchmarkMA55Tombs/1048576    	       6	  74744205 ns/op	31090784 B/op	      71 allocs/op
+BenchmarkMA55Verify/512       	    5977	     33138 ns/op	   66224 B/op	      10 allocs/op
+BenchmarkMA55Verify/16384     	     336	    662865 ns/op	   66224 B/op	      10 allocs/op
+BenchmarkMA55Verify/131072    	      39	   5565391 ns/op	   66224 B/op	      10 allocs/op
+BenchmarkMA55Reuse/4096       	     784	    229844 ns/op	  316496 B/op	      22 allocs/op
+BenchmarkMA55Reuse/131072     	      16	  11344448 ns/op	 8300884 B/op	      33 allocs/op
+BenchmarkMA55Query/disjoint/R32/f10c12314781abe2         	   49923	     11700 ns/op	    2064 B/op	       4 allocs/op
+BenchmarkMA55Query/overlap/R128/f10c12314781abe2         	    2840	     70266 ns/op	   54736 B/op	      87 allocs/op
+BenchmarkMA55Query/retired/R128/f10c12314781abe2         	    1394	    140185 ns/op	   64216 B/op	      94 allocs/op
+BenchmarkMA55Query/overlap/R128/fa04f8                   	    1201	    353191 ns/op	  197376 B/op	     224 allocs/op
+PASS
+
+=== recheck-stock-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA55Tombs/16         	   57403	      3405 ns/op	    1112 B/op	      12 allocs/op
+BenchmarkMA55Tombs/8192       	    2662	     74843 ns/op	  222424 B/op	      39 allocs/op
+BenchmarkMA55Tombs/131072     	     187	   1101344 ns/op	 3590240 B/op	      56 allocs/op
+BenchmarkMA55Tombs/1048576    	      21	   9224601 ns/op	31090784 B/op	      71 allocs/op
+BenchmarkMA55Verify/512       	    6232	     32222 ns/op	   66224 B/op	      10 allocs/op
+BenchmarkMA55Verify/16384     	     302	   1165954 ns/op	   66224 B/op	      10 allocs/op
+BenchmarkMA55Verify/131072    	      42	   5146387 ns/op	   66224 B/op	      10 allocs/op
+BenchmarkMA55Reuse/4096       	     704	    275224 ns/op	  316496 B/op	      22 allocs/op
+BenchmarkMA55Reuse/131072     	      10	  22063676 ns/op	 8300883 B/op	      33 allocs/op
+BenchmarkMA55Query/disjoint/R32/f10c12314781abe2         	   57885	      3108 ns/op	    2064 B/op	       4 allocs/op
+BenchmarkMA55Query/overlap/R128/f10c12314781abe2         	    2734	     65713 ns/op	   54736 B/op	      87 allocs/op
+BenchmarkMA55Query/retired/R128/f10c12314781abe2         	    1723	    117126 ns/op	   64216 B/op	      94 allocs/op
+BenchmarkMA55Query/overlap/R128/fa04f8                   	    1246	    155787 ns/op	  197376 B/op	     224 allocs/op
+PASS
+
+=== recheck-stock-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA55Tombs/16         	   51164	      4049 ns/op	    1112 B/op	      12 allocs/op
+BenchmarkMA55Tombs/8192       	    2247	     79130 ns/op	  222426 B/op	      39 allocs/op
+BenchmarkMA55Tombs/131072     	     168	   1209776 ns/op	 3590240 B/op	      56 allocs/op
+BenchmarkMA55Tombs/1048576    	      12	  14616118 ns/op	31090784 B/op	      71 allocs/op
+BenchmarkMA55Verify/512       	    6014	     33535 ns/op	   66224 B/op	      10 allocs/op
+BenchmarkMA55Verify/16384     	     295	    794938 ns/op	   66224 B/op	      10 allocs/op
+BenchmarkMA55Verify/131072    	      18	  10152734 ns/op	   66224 B/op	      10 allocs/op
+BenchmarkMA55Reuse/4096       	     760	    259942 ns/op	  316496 B/op	      22 allocs/op
+BenchmarkMA55Reuse/131072     	      12	  15142250 ns/op	 8300884 B/op	      33 allocs/op
+BenchmarkMA55Query/disjoint/R32/f10c12314781abe2         	   63338	      3260 ns/op	    2064 B/op	       4 allocs/op
+BenchmarkMA55Query/overlap/R128/f10c12314781abe2         	    3247	     62093 ns/op	   54736 B/op	      87 allocs/op
+BenchmarkMA55Query/retired/R128/f10c12314781abe2         	    1956	    103465 ns/op	   64216 B/op	      94 allocs/op
+BenchmarkMA55Query/overlap/R128/fa04f8                   	    1275	    150894 ns/op	  197376 B/op	     224 allocs/op
+PASS

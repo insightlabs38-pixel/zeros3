@@ -4,6 +4,8 @@ import (
 	"encoding/binary"
 	"os"
 	"path/filepath"
+	"reflect"
+	"sync"
 	"testing"
 )
 
@@ -53,4 +55,28 @@ func TestMA55EmptyPostingWindow(t *testing.T) {
 	if n := testing.AllocsPerRun(100, func() { _, _ = q.postingWindow(ma55Hot, 64) }); n != 0 {
 		t.Fatalf("empty catalog allocated %v objects per query", n)
 	}
+}
+
+func TestMA55ConcurrentSharedQuery(t *testing.T) {
+	fixture := ma55Query(t, 96, "retired")
+	features := []uint64{ma55Hot, 9, 0xfa04f8}
+	var wg sync.WaitGroup
+	for worker := 0; worker < 8; worker++ {
+		wg.Add(1)
+		go func(seed int) {
+			defer wg.Done()
+			for j := 0; j < 64; j++ {
+				feature := features[(seed+j)%len(features)]
+				limit := 1 + (seed*17+j)%128
+				ref := ma55Newest(fixture, feature, limit)
+				got, e := fixture.q.postingWindow(feature, limit)
+				if e != nil || !reflect.DeepEqual(got, ref) {
+					t.Errorf("shared query worker=%d case=%d result=%v expected=%v err=%v", seed, j, got, ref, e)
+					return
+				}
+			}
+		}(worker)
+	}
+	wg.Wait()
+	t.Log("MA55CONCURRENT exact shared query results across eight concurrent readers")
 }

@@ -6,6 +6,7 @@ axis=sys.argv[1] if len(sys.argv)>1 else 'bench'
 cells=defaultdict(dict)
 for file in sorted(Path("raw").glob(axis+"-*-*.txt")):
     _, mode, trial = file.stem.split("-")
+    if not trial.isdigit(): continue
     for line in file.read_text().splitlines():
         match=re.match(r"BenchmarkMA55(\S+)\s+\d+\s+([.\d]+) ns/op\s+(\d+) B/op\s+(\d+) allocs/op",line)
         if not match: continue

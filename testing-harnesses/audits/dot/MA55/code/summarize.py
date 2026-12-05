@@ -4,6 +4,7 @@ import re,sys,statistics
 axis=sys.argv[1]
 d=defaultdict(list)
 for f in Path("raw").glob(axis+"-*.txt"):
+ if not f.stem.rsplit("-",1)[-1].isdigit(): continue
  mode=f.stem.split("-")[1]
  for l in f.read_text().splitlines():
   m=re.match(r"Benchmark(?:MA55)([^\s]+)\s+\d+\s+([.\d]+) ns/op\s+(\d+) B/op\s+(\d+) allocs/op",l)

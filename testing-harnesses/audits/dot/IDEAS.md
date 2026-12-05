@@ -283,3 +283,9 @@ A destination prefix cannot be recovered from a coarser directory alone. If all 
 
 ### LR36-IDEA-02: Keep input read counters, bounds, and measured heap separate
 An exact one-pass cursor avoids an entire logical body reread, but the smaller buffer can keep the request count unchanged. Measure actual raw read requests and resident state under declared concurrent compaction and caching policies before claiming physical device bandwidth or foreground QoS.
+
+### MA55-IDEA-01: Direct bounded tombstone writes need the existing durability contract
+The focused reader avoids redundant raw/typed copies. A writer variant could pack fixed chunks into a staged file, hashes and fsync before rename, then exact re-open. Do not alter the broad durable writer API or silently substitute weaker publication order.
+
+### MA55-IDEA-02: Keep posting-window cost synchronized with run count and cache policy
+New per-run scratch reduces allocation, not header/directory ReadAt calls or time spent checking the journal fence. Test whether hot repeats justify cache-level work on actual verified generation lifetime before adding naturally stale memo state.
