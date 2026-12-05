@@ -1,5 +1,5 @@
 # ZeroS3 Dot research state
 
-- MA54 closed EFFECTIVE, 2026-12-05T09:58:35Z. Duplicate-heavy native full build 78.12 to 26.79 ms and prune-refresh 112.49 to 24.54 ms in independent pairs. Selected large staged compaction 49.99 to 26.83 ms at 256,000 postings with 6.12 MB/op unchanged, exact catalog/run bytes and guard outcomes. Binary suffix digest reuse retained; other candidates preserved separately.
-- Audited closed DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43 rows 87371–88048. Latest upstream observed fa57fbe5ea07013ee4e0b216cb113196bd9cc0ed. Separate tried patches and selected/composed validation live only on audit/dot.
-- Next LR36: exact bounded immutable run compaction and memory/locality, including recent complete primary research and real file-compaction experiments. See MA54/NEXT.md. No lease claimed.
+- LR36 ACTIVE, owner `25ee3b15fd91962b94df584796c5d4fd`, lease through 2026-12-05T10:45:31Z.
+- MA54 closed at 437b632e0aeeba6894ef8e6f30d4d999dc732826; upstream observed fa57fbe5ea07013ee4e0b216cb113196bd9cc0ed. Reconcile latest official closed pin before experiments.
+- LR36: verified bounded input cursors for unchanged run compaction; primary full-text survey and native qualification. See LR36/PLAN.md.
