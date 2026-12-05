@@ -1,0 +1,145 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -89334,50 +89334,52 @@
+ var rgDefaultModel = rgModel{Fixed: 164, Node: 209, Rec: 128, Byte: 0.0064, RecB: 128, ByteB: 0.0064, RawByte: 0.0018, Copy: 0.0004, WRec: 340, WByte: 0.0018, WCopy: 0.0064}
+ 
+ type rgGraph struct {
+-	s           *Store
+-	pol         OptimizePolicy
+-	nodes       []*rgNode
+-	idx         map[[32]byte]int32
+-	cid         map[[32]byte]int32
+-	cphys       []int64
+-	cprice      []int64
+-	cpacked     []bool
+-	layoutOrder []int32
+-	csha        [][32]byte
+-	clen        []int64
+-	craw        []bool // stored (or priced) without compression
+-	ext         []int32
+-	block       int64
+-	grouped     bool // B9: records are priced as group entries (agEntryCost)
+-	model       rgModel
+-	encs        int
+-	skipped     int
+-	encNS       int64
+-	parts       [][]int32
+-	partOf      []int32
+-	wc          *authWinCache // decoded windows shared by the windowed encoders of planning and transitions
+-	xidx        *authIdxCache // base indexes built by generate, reused by encodeBlob (same parameters, same index)
+-	score       map[int32]int // candidate scoring scratch
+-	rs          *rsIndex      // B7 region fingerprints (discovery region)
+-	disc        *DiscoveryStats
+-	vops        map[int32]map[int32][]dwDcoreOp // plain programs discovery verified (target -> base), reused by the encoder
+-	preRank     map[int32][]rsCand              // DF28: shortlists ranked ahead by warmVerify, taken by regionCands
+-	preEst      map[[2]int32]rgPreEst           // DF28: (target, base) programs verified ahead, base-major
+-	plans       map[[32]byte][]byte             // bounded native envelopes for this optimizer invocation
+-	prep        map[*rgOpt]rgPrepared           // DF32: selected in-memory deltas encoded ahead of publication
+-	planBytes   int
+-	bestPlan    map[[32]byte][32]byte // smallest retained envelope of each target
+-	planTight   bool
+-	chunkRefs   map[[32]byte]int32 // eligible contents holding each CDC chunk (B7 share discount)
+-	canonSt     CanonStats         // B8 canonical analysis
+-	splSt       SpliceStats        // B10 deep-stream analysis
+-	splShared   map[[32]byte]bool  // B10: nested containers several objects hold byte for byte
+-	survives    []bool             // DF17: contents the survivor horizon keeps after a prune
+-	readMemo    rgReadMemo         // DF17: modeled read costs by dependency-closure selection
+-	pc          *rgPlanCache       // DF24: reusable immutable analysis (nil: none)
+-	rtab        *rgReadTab         // DF24: modeled read costs of closures earlier passes priced
+-	work        int64              // DF24: content bytes analysed afresh this pass
+-	deferred    int                // DF24: analysis units the work budget deferred
++	s            *Store
++	pol          OptimizePolicy
++	nodes        []*rgNode
++	idx          map[[32]byte]int32
++	cid          map[[32]byte]int32
++	cphys        []int64
++	cprice       []int64
++	cpacked      []bool
++	layoutOrder  []int32
++	csha         [][32]byte
++	clen         []int64
++	craw         []bool // stored (or priced) without compression
++	ext          []int32
++	block        int64
++	grouped      bool // B9: records are priced as group entries (agEntryCost)
++	model        rgModel
++	encs         int
++	skipped      int
++	encNS        int64
++	parts        [][]int32
++	partOf       []int32
++	wc           *authWinCache // decoded windows shared by the windowed encoders of planning and transitions
++	xidx         *authIdxCache // base indexes built by generate, reused by encodeBlob (same parameters, same index)
++	score        map[int32]int // candidate scoring scratch
++	rs           *rsIndex      // B7 region fingerprints (discovery region)
++	disc         *DiscoveryStats
++	vops         map[int32]map[int32][]dwDcoreOp // plain programs discovery verified (target -> base), reused by the encoder
++	preRank      map[int32][]rsCand              // DF28: shortlists ranked ahead by warmVerify, taken by regionCands
++	preEst       map[[2]int32]rgPreEst           // DF28: (target, base) programs verified ahead, base-major
++	plans        map[[32]byte][]byte             // bounded native envelopes for this optimizer invocation
++	prep         map[*rgOpt]rgPrepared           // DF32: selected in-memory deltas encoded ahead of publication
++	planBytes    int
++	bestPlan     map[[32]byte][32]byte // smallest retained envelope of each target
++	planTight    bool
++	chunkRefs    map[[32]byte]int32 // eligible contents holding each CDC chunk (B7 share discount)
++	canonSt      CanonStats         // B8 canonical analysis
++	splSt        SpliceStats        // B10 deep-stream analysis
++	splShared    map[[32]byte]bool  // B10: nested containers several objects hold byte for byte
++	survives     []bool             // DF17: contents the survivor horizon keeps after a prune
++	readMemo     rgReadMemo         // DF17: modeled read costs by dependency-closure selection
++	partSigNodes []int32
++	partSigBytes []byte
++	pc           *rgPlanCache // DF24: reusable immutable analysis (nil: none)
++	rtab         *rgReadTab   // DF24: modeled read costs of closures earlier passes priced
++	work         int64        // DF24: content bytes analysed afresh this pass
++	deferred     int          // DF24: analysis units the work budget deferred
+ }
+ 
+ // rgReadTab persists modeled read costs across passes, keyed by a closure's identity: in depth-first
+@@ -93450,7 +93452,18 @@
+ 	if g.pc == nil || g.pol.JointPlacement || g.pol.Oracle {
+ 		return sig, false
+ 	}
+-	nodes := slices.Clone(part)
++	// solve owns this graph's search state. Use only bounded scratch,
++	// and do not retain exceptional wide partitions across the pass.
++	reuse := len(part) <= 1024
++	var nodes []int32
++	var buf []byte
++	if reuse {
++		nodes = append(g.partSigNodes[:0], part...)
++		g.partSigNodes = nodes[:0]
++		buf = g.partSigBytes[:0]
++	} else {
++		nodes = slices.Clone(part)
++	}
+ 	slices.SortFunc(nodes, func(a, b int32) int { return bytes.Compare(g.nodes[a].sha[:], g.nodes[b].sha[:]) })
+ 	sp := g.pol
+ 	sp.Apply, sp.ReserveFreeBytes, sp.Pareto, sp.IndexedGeneration, sp.WorkBudget = false, 0, nil, "", 0
+@@ -93458,7 +93471,7 @@
+ 	if err != nil {
+ 		return sig, false
+ 	}
+-	w := rgPW{b: append(g.pc.params[:], pol...)}
++	w := rgPW{b: append(append(buf, g.pc.params[:]...), pol...)}
+ 	w.b = fmt.Appendf(w.b, "%v|%d|%v|", g.model, g.block, g.grouped)
+ 	for _, v := range nodes {
+ 		nd := g.nodes[v]
+@@ -93482,7 +93495,15 @@
+ 			}
+ 		}
+ 	}
+-	return g.pc.key('S', w.b), true
++	sig = g.pc.key('S', w.b)
++	if reuse {
++		if cap(w.b) <= 256<<10 {
++			g.partSigBytes = w.b[:0]
++		} else {
++			g.partSigBytes = nil
++		}
++	}
++	return sig, true
+ }
+ 
+ // searchB7 is the B6/B7 search of one partition: an arborescence start and the current start, each improved

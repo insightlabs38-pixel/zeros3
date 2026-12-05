@@ -349,3 +349,12 @@ Frozen anchors can depend on mutable targets. The exact byte model is not a depe
 
 ### LR39-IDEA-03: Pre-size sparse residual arrays
 A checked compatibility range and accurate arc counting can save substantially more than changing the cut algorithm. The independent packed/capacity ablations are preserved; require native residency/timing evidence before porting.
+
+### MA62-IDEA-01: Eliminate graph-wide copies on each independent hot path
+The scope snapshot improvement is separate from MA61's oracle clone. Composing both gave the strongest allocation reduction on many-partition cases. Retain the original per-node transitions and report objective; do not presume an optimization in one path cures all quadratic copying.
+
+### MA62-IDEA-02: Do not conflate report counts and authority state
+A CDC-selected payload can require a pin at req=1. The modeled accounting of required roots and outside dependents is the proof source, not merely the number of currently modeled users. Audit adjacent report counts against the evaluator before using them for investigation estimates.
+
+### MA62-IDEA-03: Reuse small cache signature buffers, not unbounded history
+At 512 nodes per part, bounded scratch materially reduces temporary encoding allocations. Variability on very wide parts argues for preserving their old path while measuring actual warm optimizer gains. Analyze top-level planner memo I/O separately in MA63.

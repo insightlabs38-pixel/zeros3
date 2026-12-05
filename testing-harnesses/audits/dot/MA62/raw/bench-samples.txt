@@ -1,0 +1,558 @@
+
+--- bench-scope-scope-1.txt ---
+BenchmarkMA62Scope/local/128         	    5962	     20623 ns/op	   13168 B/op	     154 allocs/op
+BenchmarkMA62Scope/global/128        	     558	    257822 ns/op	  126832 B/op	    2202 allocs/op
+BenchmarkMA62Scope/local/2048        	     358	    357795 ns/op	  204016 B/op	    2079 allocs/op
+BenchmarkMA62Scope/global/2048       	      19	   7144839 ns/op	17751280 B/op	   34847 allocs/op
+BenchmarkMA62Scope/local/8192        	      97	   1484371 ns/op	  870896 B/op	    8228 allocs/op
+BenchmarkMA62Scope/global/8192       	       2	 425383246 ns/op	272386544 B/op	  139300 allocs/op
+PASS
+
+--- bench-scope-scope-2.txt ---
+BenchmarkMA62Scope/local/128         	    6451	     22710 ns/op	   13168 B/op	     154 allocs/op
+BenchmarkMA62Scope/global/128        	     529	    303301 ns/op	  126832 B/op	    2202 allocs/op
+BenchmarkMA62Scope/local/2048        	     331	    387779 ns/op	  204016 B/op	    2079 allocs/op
+BenchmarkMA62Scope/global/2048       	      19	   7778581 ns/op	17751280 B/op	   34847 allocs/op
+BenchmarkMA62Scope/local/8192        	      81	   1623994 ns/op	  870896 B/op	    8228 allocs/op
+BenchmarkMA62Scope/global/8192       	       2	 112463739 ns/op	272386544 B/op	  139300 allocs/op
+PASS
+
+--- bench-scope-scope-3.txt ---
+BenchmarkMA62Scope/local/128         	    6498	     20965 ns/op	   13168 B/op	     154 allocs/op
+BenchmarkMA62Scope/global/128        	     565	    271342 ns/op	  126832 B/op	    2202 allocs/op
+BenchmarkMA62Scope/local/2048        	     316	    445579 ns/op	  204016 B/op	    2079 allocs/op
+BenchmarkMA62Scope/global/2048       	      16	   8255948 ns/op	17751281 B/op	   34847 allocs/op
+BenchmarkMA62Scope/local/8192        	      67	  10120925 ns/op	  870896 B/op	    8228 allocs/op
+BenchmarkMA62Scope/global/8192       	       2	  95161818 ns/op	272386552 B/op	  139300 allocs/op
+PASS
+
+--- bench-scope-scope-4.txt ---
+BenchmarkMA62Scope/local/128         	    6050	     21091 ns/op	   13168 B/op	     154 allocs/op
+BenchmarkMA62Scope/global/128        	     550	    279003 ns/op	  126832 B/op	    2202 allocs/op
+BenchmarkMA62Scope/local/2048        	     100	   4849463 ns/op	  204016 B/op	    2079 allocs/op
+BenchmarkMA62Scope/global/2048       	      10	  12670636 ns/op	17751281 B/op	   34847 allocs/op
+BenchmarkMA62Scope/local/8192        	     100	   1641660 ns/op	  870896 B/op	    8228 allocs/op
+BenchmarkMA62Scope/global/8192       	       2	  81077005 ns/op	272386552 B/op	  139300 allocs/op
+PASS
+
+--- bench-scope-scope-lazy-1.txt ---
+BenchmarkMA62Scope/local/128         	    6390	     21186 ns/op	   13168 B/op	     154 allocs/op
+BenchmarkMA62Scope/global/128        	     478	    288072 ns/op	  126832 B/op	    2202 allocs/op
+BenchmarkMA62Scope/local/2048        	     358	    364383 ns/op	  204016 B/op	    2079 allocs/op
+BenchmarkMA62Scope/global/2048       	      19	   7417592 ns/op	17751280 B/op	   34847 allocs/op
+BenchmarkMA62Scope/local/8192        	      94	   1497215 ns/op	  870896 B/op	    8228 allocs/op
+BenchmarkMA62Scope/global/8192       	       2	  79005088 ns/op	272386544 B/op	  139300 allocs/op
+PASS
+
+--- bench-scope-scope-lazy-2.txt ---
+BenchmarkMA62Scope/local/128         	    6790	     20683 ns/op	   13168 B/op	     154 allocs/op
+BenchmarkMA62Scope/global/128        	     540	    257221 ns/op	  126832 B/op	    2202 allocs/op
+BenchmarkMA62Scope/local/2048        	     354	    360598 ns/op	  204016 B/op	    2079 allocs/op
+BenchmarkMA62Scope/global/2048       	      19	   7246411 ns/op	17751281 B/op	   34847 allocs/op
+BenchmarkMA62Scope/local/8192        	      79	   1673805 ns/op	  870896 B/op	    8228 allocs/op
+BenchmarkMA62Scope/global/8192       	       2	  80907287 ns/op	272386544 B/op	  139300 allocs/op
+PASS
+
+--- bench-scope-scope-lazy-3.txt ---
+BenchmarkMA62Scope/local/128         	    6290	     23131 ns/op	   13168 B/op	     154 allocs/op
+BenchmarkMA62Scope/global/128        	     452	    315599 ns/op	  126832 B/op	    2202 allocs/op
+BenchmarkMA62Scope/local/2048        	     349	    441665 ns/op	  204016 B/op	    2079 allocs/op
+BenchmarkMA62Scope/global/2048       	      18	   8141832 ns/op	17751281 B/op	   34847 allocs/op
+BenchmarkMA62Scope/local/8192        	      86	   1586251 ns/op	  870896 B/op	    8228 allocs/op
+BenchmarkMA62Scope/global/8192       	       2	  90618392 ns/op	272386544 B/op	  139300 allocs/op
+PASS
+
+--- bench-scope-scope-lazy-4.txt ---
+BenchmarkMA62Scope/local/128         	    5854	     22867 ns/op	   13168 B/op	     154 allocs/op
+BenchmarkMA62Scope/global/128        	     514	    280013 ns/op	  126832 B/op	    2202 allocs/op
+BenchmarkMA62Scope/local/2048        	     352	    374629 ns/op	  204016 B/op	    2079 allocs/op
+BenchmarkMA62Scope/global/2048       	      18	   7335149 ns/op	17751280 B/op	   34847 allocs/op
+BenchmarkMA62Scope/local/8192        	     100	   1563407 ns/op	  870896 B/op	    8228 allocs/op
+BenchmarkMA62Scope/global/8192       	       2	  93015464 ns/op	272386552 B/op	  139300 allocs/op
+PASS
+
+--- bench-scope-stock-1.txt ---
+BenchmarkMA62Scope/local/128         	    3722	     36597 ns/op	   78704 B/op	     282 allocs/op
+BenchmarkMA62Scope/global/128        	     435	    319567 ns/op	  388976 B/op	    2714 allocs/op
+BenchmarkMA62Scope/local/2048        	      31	   4251172 ns/op	16981250 B/op	    4127 allocs/op
+BenchmarkMA62Scope/global/2048       	       7	  19212388 ns/op	84860144 B/op	   43039 allocs/op
+BenchmarkMA62Scope/local/8192        	       2	  75307468 ns/op	269306384 B/op	   16420 allocs/op
+BenchmarkMA62Scope/global/8192       	       1	 280086344 ns/op	1346128368 B/op	  172068 allocs/op
+PASS
+
+--- bench-scope-stock-2.txt ---
+BenchmarkMA62Scope/local/128         	    2071	    190843 ns/op	   78704 B/op	     282 allocs/op
+BenchmarkMA62Scope/global/128        	     411	    326064 ns/op	  388976 B/op	    2714 allocs/op
+BenchmarkMA62Scope/local/2048        	      33	   3957508 ns/op	16981248 B/op	    4127 allocs/op
+BenchmarkMA62Scope/global/2048       	       8	  17378410 ns/op	84860144 B/op	   43039 allocs/op
+BenchmarkMA62Scope/local/8192        	       2	  78581160 ns/op	269306392 B/op	   16420 allocs/op
+BenchmarkMA62Scope/global/8192       	       1	 349291136 ns/op	1346128368 B/op	  172068 allocs/op
+PASS
+
+--- bench-scope-stock-3.txt ---
+BenchmarkMA62Scope/local/128         	    3718	     35589 ns/op	   78704 B/op	     282 allocs/op
+BenchmarkMA62Scope/global/128        	     399	    345457 ns/op	  388976 B/op	    2714 allocs/op
+BenchmarkMA62Scope/local/2048        	      42	   3217955 ns/op	16981254 B/op	    4127 allocs/op
+BenchmarkMA62Scope/global/2048       	       7	  19026740 ns/op	84860144 B/op	   43039 allocs/op
+BenchmarkMA62Scope/local/8192        	       2	  63393384 ns/op	269306416 B/op	   16420 allocs/op
+BenchmarkMA62Scope/global/8192       	       1	 335891667 ns/op	1346128368 B/op	  172068 allocs/op
+PASS
+
+--- bench-scope-stock-4.txt ---
+BenchmarkMA62Scope/local/128         	    3772	     37646 ns/op	   78704 B/op	     282 allocs/op
+BenchmarkMA62Scope/global/128        	     427	    357192 ns/op	  388976 B/op	    2714 allocs/op
+BenchmarkMA62Scope/local/2048        	      39	   3726222 ns/op	16981249 B/op	    4127 allocs/op
+BenchmarkMA62Scope/global/2048       	       6	  21711056 ns/op	84860144 B/op	   43039 allocs/op
+BenchmarkMA62Scope/local/8192        	       2	  65243256 ns/op	269306400 B/op	   16420 allocs/op
+BenchmarkMA62Scope/global/8192       	       1	 341615979 ns/op	1346128384 B/op	  172068 allocs/op
+PASS
+
+--- bench-report-report-both-1.txt ---
+BenchmarkMA62Report/whole-false/64         	     739	    181975 ns/op	   38252 B/op	     346 allocs/op
+BenchmarkMA62Report/whole-true/64          	     775	    197427 ns/op	   38200 B/op	     346 allocs/op
+BenchmarkMA62Report/whole-false/1024       	      46	   3029381 ns/op	  619631 B/op	    5239 allocs/op
+BenchmarkMA62Report/whole-true/1024        	      51	   3300539 ns/op	  606008 B/op	    5155 allocs/op
+BenchmarkMA62Report/whole-false/4096       	       7	  73342647 ns/op	 2774764 B/op	   22734 allocs/op
+BenchmarkMA62Report/whole-true/4096        	       7	  17238543 ns/op	 2414395 B/op	   20521 allocs/op
+PASS
+
+--- bench-report-report-both-2.txt ---
+BenchmarkMA62Report/whole-false/64         	     741	    182721 ns/op	   38251 B/op	     346 allocs/op
+BenchmarkMA62Report/whole-true/64          	     784	    198165 ns/op	   38200 B/op	     346 allocs/op
+BenchmarkMA62Report/whole-false/1024       	      44	   3113357 ns/op	  620250 B/op	    5243 allocs/op
+BenchmarkMA62Report/whole-true/1024        	      48	   3618616 ns/op	  606008 B/op	    5155 allocs/op
+BenchmarkMA62Report/whole-false/4096       	       9	  14819036 ns/op	 2694683 B/op	   22242 allocs/op
+BenchmarkMA62Report/whole-true/4096        	      10	  13881006 ns/op	 2414395 B/op	   20521 allocs/op
+PASS
+
+--- bench-report-report-both-3.txt ---
+BenchmarkMA62Report/whole-false/64         	     753	    698549 ns/op	   38251 B/op	     346 allocs/op
+BenchmarkMA62Report/whole-true/64          	     705	    207996 ns/op	   38200 B/op	     346 allocs/op
+BenchmarkMA62Report/whole-false/1024       	      36	   3621372 ns/op	  623414 B/op	    5262 allocs/op
+BenchmarkMA62Report/whole-true/1024        	      38	   3446550 ns/op	  606008 B/op	    5155 allocs/op
+BenchmarkMA62Report/whole-false/4096       	       7	  19327042 ns/op	 2774764 B/op	   22734 allocs/op
+BenchmarkMA62Report/whole-true/4096        	      12	  13899233 ns/op	 2414394 B/op	   20521 allocs/op
+PASS
+
+--- bench-report-report-both-4.txt ---
+BenchmarkMA62Report/whole-false/64         	     760	    188879 ns/op	   38250 B/op	     346 allocs/op
+BenchmarkMA62Report/whole-true/64          	     718	    209144 ns/op	   38200 B/op	     346 allocs/op
+BenchmarkMA62Report/whole-false/1024       	      40	   4718306 ns/op	  621673 B/op	    5252 allocs/op
+BenchmarkMA62Report/whole-true/1024        	      16	  25642135 ns/op	  606009 B/op	    5155 allocs/op
+BenchmarkMA62Report/whole-false/4096       	       5	  25160462 ns/op	 2918913 B/op	   23619 allocs/op
+BenchmarkMA62Report/whole-true/4096        	       9	  15902093 ns/op	 2414394 B/op	   20521 allocs/op
+PASS
+
+--- bench-report-report-features-1.txt ---
+BenchmarkMA62Report/whole-false/64         	     614	    247278 ns/op	   38262 B/op	     346 allocs/op
+BenchmarkMA62Report/whole-true/64          	     100	   1877077 ns/op	   38200 B/op	     346 allocs/op
+BenchmarkMA62Report/whole-false/1024       	      18	   6730106 ns/op	  640819 B/op	    5370 allocs/op
+BenchmarkMA62Report/whole-true/1024        	      49	   3350159 ns/op	  606008 B/op	    5155 allocs/op
+BenchmarkMA62Report/whole-false/4096       	       7	  18193471 ns/op	 2774766 B/op	   22734 allocs/op
+BenchmarkMA62Report/whole-true/4096        	      10	  13594031 ns/op	 2414395 B/op	   20521 allocs/op
+PASS
+
+--- bench-report-report-features-2.txt ---
+BenchmarkMA62Report/whole-false/64         	     678	    228266 ns/op	   38256 B/op	     346 allocs/op
+BenchmarkMA62Report/whole-true/64          	     727	    206701 ns/op	   38200 B/op	     346 allocs/op
+BenchmarkMA62Report/whole-false/1024       	      44	   3258294 ns/op	  620250 B/op	    5243 allocs/op
+BenchmarkMA62Report/whole-true/1024        	      50	   3376468 ns/op	  606008 B/op	    5155 allocs/op
+BenchmarkMA62Report/whole-false/4096       	       8	  15221178 ns/op	 2729719 B/op	   22457 allocs/op
+BenchmarkMA62Report/whole-true/4096        	      10	  13876085 ns/op	 2414395 B/op	   20521 allocs/op
+PASS
+
+--- bench-report-report-features-3.txt ---
+BenchmarkMA62Report/whole-false/64         	     712	    203619 ns/op	   38254 B/op	     346 allocs/op
+BenchmarkMA62Report/whole-true/64          	     693	    207653 ns/op	   38200 B/op	     346 allocs/op
+BenchmarkMA62Report/whole-false/1024       	      42	   3303702 ns/op	  620928 B/op	    5247 allocs/op
+BenchmarkMA62Report/whole-true/1024        	      51	   3373841 ns/op	  606008 B/op	    5155 allocs/op
+BenchmarkMA62Report/whole-false/4096       	       8	  15250704 ns/op	 2729719 B/op	   22457 allocs/op
+BenchmarkMA62Report/whole-true/4096        	      10	  13249166 ns/op	 2414395 B/op	   20521 allocs/op
+PASS
+
+--- bench-report-report-features-4.txt ---
+BenchmarkMA62Report/whole-false/64         	     664	    196536 ns/op	   38257 B/op	     346 allocs/op
+BenchmarkMA62Report/whole-true/64          	     705	    219078 ns/op	   38200 B/op	     346 allocs/op
+BenchmarkMA62Report/whole-false/1024       	      34	   3742750 ns/op	  624438 B/op	    5269 allocs/op
+BenchmarkMA62Report/whole-true/1024        	      49	   3500959 ns/op	  606008 B/op	    5155 allocs/op
+BenchmarkMA62Report/whole-false/4096       	       7	  18186393 ns/op	 2774764 B/op	   22734 allocs/op
+BenchmarkMA62Report/whole-true/4096        	       7	  95297833 ns/op	 2414393 B/op	   20521 allocs/op
+PASS
+
+--- bench-report-report-scratch-1.txt ---
+BenchmarkMA62Report/whole-false/64         	     596	    252429 ns/op	   38264 B/op	     346 allocs/op
+BenchmarkMA62Report/whole-true/64          	     531	    273219 ns/op	   38200 B/op	     346 allocs/op
+BenchmarkMA62Report/whole-false/1024       	      31	   4370746 ns/op	  626222 B/op	    5280 allocs/op
+BenchmarkMA62Report/whole-true/1024        	      36	   4740141 ns/op	  606008 B/op	    5155 allocs/op
+BenchmarkMA62Report/whole-false/4096       	       7	  18103696 ns/op	 2774764 B/op	   22734 allocs/op
+BenchmarkMA62Report/whole-true/4096        	       8	  16283343 ns/op	 2414394 B/op	   20521 allocs/op
+PASS
+
+--- bench-report-report-scratch-2.txt ---
+BenchmarkMA62Report/whole-false/64         	     536	    263690 ns/op	   38271 B/op	     346 allocs/op
+BenchmarkMA62Report/whole-true/64          	     525	   1218203 ns/op	   38200 B/op	     346 allocs/op
+BenchmarkMA62Report/whole-false/1024       	      27	   5142503 ns/op	  629216 B/op	    5298 allocs/op
+BenchmarkMA62Report/whole-true/1024        	      36	   4619831 ns/op	  606008 B/op	    5155 allocs/op
+BenchmarkMA62Report/whole-false/4096       	       4	  31075733 ns/op	 3045042 B/op	   24394 allocs/op
+BenchmarkMA62Report/whole-true/4096        	       8	  18738335 ns/op	 2414394 B/op	   20521 allocs/op
+PASS
+
+--- bench-report-report-scratch-3.txt ---
+BenchmarkMA62Report/whole-false/64         	     573	    252083 ns/op	   38267 B/op	     346 allocs/op
+BenchmarkMA62Report/whole-true/64          	     542	    270473 ns/op	   38200 B/op	     346 allocs/op
+BenchmarkMA62Report/whole-false/1024       	      32	   4712748 ns/op	  625590 B/op	    5276 allocs/op
+BenchmarkMA62Report/whole-true/1024        	      30	   4599880 ns/op	  606008 B/op	    5155 allocs/op
+BenchmarkMA62Report/whole-false/4096       	       6	  22330887 ns/op	 2834828 B/op	   23103 allocs/op
+BenchmarkMA62Report/whole-true/4096        	       8	  17168102 ns/op	 2414394 B/op	   20521 allocs/op
+PASS
+
+--- bench-report-report-scratch-4.txt ---
+BenchmarkMA62Report/whole-false/64         	     506	    264948 ns/op	   38275 B/op	     346 allocs/op
+BenchmarkMA62Report/whole-true/64          	     560	    280726 ns/op	   38200 B/op	     346 allocs/op
+BenchmarkMA62Report/whole-false/1024       	      31	   4578783 ns/op	  626221 B/op	    5280 allocs/op
+BenchmarkMA62Report/whole-true/1024        	      28	   5071678 ns/op	  606009 B/op	    5155 allocs/op
+BenchmarkMA62Report/whole-false/4096       	       6	  20498653 ns/op	 2834828 B/op	   23103 allocs/op
+BenchmarkMA62Report/whole-true/4096        	       8	  19647886 ns/op	 2414394 B/op	   20521 allocs/op
+PASS
+
+--- bench-report-stock-1.txt ---
+BenchmarkMA62Report/whole-false/64         	     606	    226587 ns/op	   38263 B/op	     346 allocs/op
+BenchmarkMA62Report/whole-true/64          	     570	    251898 ns/op	   38200 B/op	     346 allocs/op
+BenchmarkMA62Report/whole-false/1024       	      33	   4059404 ns/op	  624997 B/op	    5272 allocs/op
+BenchmarkMA62Report/whole-true/1024        	      42	   4062230 ns/op	  606008 B/op	    5155 allocs/op
+BenchmarkMA62Report/whole-false/4096       	       7	  17740690 ns/op	 2774764 B/op	   22734 allocs/op
+BenchmarkMA62Report/whole-true/4096        	       9	  16000304 ns/op	 2414394 B/op	   20521 allocs/op
+PASS
+
+--- bench-report-stock-2.txt ---
+BenchmarkMA62Report/whole-false/64         	     601	    226637 ns/op	   38263 B/op	     346 allocs/op
+BenchmarkMA62Report/whole-true/64          	     580	    250894 ns/op	   38200 B/op	     346 allocs/op
+BenchmarkMA62Report/whole-false/1024       	      22	   9068382 ns/op	  634490 B/op	    5331 allocs/op
+BenchmarkMA62Report/whole-true/1024        	      13	  24194823 ns/op	  606008 B/op	    5155 allocs/op
+BenchmarkMA62Report/whole-false/4096       	       6	  21853468 ns/op	 2834825 B/op	   23103 allocs/op
+BenchmarkMA62Report/whole-true/4096        	       8	  16922596 ns/op	 2414394 B/op	   20521 allocs/op
+PASS
+
+--- bench-report-stock-3.txt ---
+BenchmarkMA62Report/whole-false/64         	     590	    249550 ns/op	   38265 B/op	     346 allocs/op
+BenchmarkMA62Report/whole-true/64          	     589	    248014 ns/op	   38200 B/op	     346 allocs/op
+BenchmarkMA62Report/whole-false/1024       	      31	   4370632 ns/op	  626222 B/op	    5280 allocs/op
+BenchmarkMA62Report/whole-true/1024        	      38	   4451928 ns/op	  606008 B/op	    5155 allocs/op
+BenchmarkMA62Report/whole-false/4096       	       3	  69286035 ns/op	 3255261 B/op	   25685 allocs/op
+BenchmarkMA62Report/whole-true/4096        	       5	  27252123 ns/op	 2414393 B/op	   20521 allocs/op
+PASS
+
+--- bench-report-stock-4.txt ---
+BenchmarkMA62Report/whole-false/64         	     495	    265111 ns/op	   38277 B/op	     346 allocs/op
+BenchmarkMA62Report/whole-true/64          	     518	    307265 ns/op	   38200 B/op	     346 allocs/op
+BenchmarkMA62Report/whole-false/1024       	      30	   4610847 ns/op	  626895 B/op	    5284 allocs/op
+BenchmarkMA62Report/whole-true/1024        	      36	   4830522 ns/op	  606008 B/op	    5155 allocs/op
+BenchmarkMA62Report/whole-false/4096       	       6	  22674936 ns/op	 2834825 B/op	   23103 allocs/op
+BenchmarkMA62Report/whole-true/4096        	       7	  17866272 ns/op	 2414393 B/op	   20521 allocs/op
+PASS
+
+--- stack-scope-lazy-1.txt ---
+BenchmarkMA62Scope/global/2048         	       1	   9623824 ns/op	17751280 B/op	   34847 allocs/op
+BenchmarkMA62Scope/global/8192         	       1	  98908610 ns/op	272386560 B/op	  139301 allocs/op
+PASS
+
+--- stack-scope-lazy-2.txt ---
+BenchmarkMA62Scope/global/2048         	       1	  11068332 ns/op	17751280 B/op	   34847 allocs/op
+BenchmarkMA62Scope/global/8192         	       1	  95197684 ns/op	272386560 B/op	  139301 allocs/op
+PASS
+
+--- stack-scope-lazy-3.txt ---
+BenchmarkMA62Scope/global/2048         	       1	   9890586 ns/op	17751296 B/op	   34847 allocs/op
+BenchmarkMA62Scope/global/8192         	       1	  84621489 ns/op	272386560 B/op	  139301 allocs/op
+PASS
+
+--- stack-scope-lazy-4.txt ---
+BenchmarkMA62Scope/global/2048         	       1	   9102677 ns/op	17751280 B/op	   34847 allocs/op
+BenchmarkMA62Scope/global/8192         	       1	  91309910 ns/op	272386560 B/op	  139301 allocs/op
+PASS
+
+--- stack-scope-oracle-1.txt ---
+BenchmarkMA62Scope/global/2048         	       1	   4358985 ns/op	  974064 B/op	   32799 allocs/op
+BenchmarkMA62Scope/global/8192         	       1	  15896423 ns/op	 3951088 B/op	  131108 allocs/op
+PASS
+
+--- stack-scope-oracle-2.txt ---
+BenchmarkMA62Scope/global/2048         	       1	   6047370 ns/op	  974064 B/op	   32799 allocs/op
+BenchmarkMA62Scope/global/8192         	       1	  20614768 ns/op	 3951088 B/op	  131108 allocs/op
+PASS
+
+--- stack-scope-oracle-3.txt ---
+BenchmarkMA62Scope/global/2048         	       1	   4215768 ns/op	  974064 B/op	   32799 allocs/op
+BenchmarkMA62Scope/global/8192         	       1	  15387656 ns/op	 3951088 B/op	  131108 allocs/op
+PASS
+
+--- stack-scope-oracle-4.txt ---
+BenchmarkMA62Scope/global/2048         	       1	   5090703 ns/op	  974064 B/op	   32799 allocs/op
+BenchmarkMA62Scope/global/8192         	       1	  15489270 ns/op	 3951088 B/op	  131108 allocs/op
+PASS
+
+--- stack-stock-1.txt ---
+BenchmarkMA62Scope/global/2048         	       1	  31483250 ns/op	84860144 B/op	   43039 allocs/op
+BenchmarkMA62Scope/global/8192         	       1	 934783277 ns/op	1346128384 B/op	  172069 allocs/op
+PASS
+
+--- stack-stock-2.txt ---
+BenchmarkMA62Scope/global/2048         	       1	  23087299 ns/op	84860160 B/op	   43040 allocs/op
+BenchmarkMA62Scope/global/8192         	       1	 324253320 ns/op	1346128368 B/op	  172068 allocs/op
+PASS
+
+--- stack-stock-3.txt ---
+BenchmarkMA62Scope/global/2048         	       1	  32849871 ns/op	84860144 B/op	   43039 allocs/op
+BenchmarkMA62Scope/global/8192         	       1	 329901458 ns/op	1346128400 B/op	  172069 allocs/op
+PASS
+
+--- stack-stock-4.txt ---
+BenchmarkMA62Scope/global/2048         	       1	  23493871 ns/op	84860160 B/op	   43039 allocs/op
+BenchmarkMA62Scope/global/8192         	       1	 873290790 ns/op	1346128384 B/op	  172069 allocs/op
+PASS
+
+--- siggated-signature-1.txt ---
+BenchmarkMA62SettledSignature/4         	   10692	      8770 ns/op	    2061 B/op	       6 allocs/op
+BenchmarkMA62SettledSignature/32        	   10000	     14831 ns/op	    2058 B/op	       6 allocs/op
+BenchmarkMA62SettledSignature/512       	     753	    127006 ns/op	    2440 B/op	       6 allocs/op
+BenchmarkMA62SettledSignature/8192      	       7	  12393899 ns/op	 5248813 B/op	      38 allocs/op
+PASS
+
+--- siggated-signature-2.txt ---
+BenchmarkMA62SettledSignature/4         	   13538	      8139 ns/op	    2060 B/op	       6 allocs/op
+BenchmarkMA62SettledSignature/32        	    6000	     15682 ns/op	    2059 B/op	       6 allocs/op
+BenchmarkMA62SettledSignature/512       	    1064	    105610 ns/op	    2326 B/op	       6 allocs/op
+BenchmarkMA62SettledSignature/8192      	      12	   7808393 ns/op	 5246752 B/op	      37 allocs/op
+PASS
+
+--- siggated-signature-3.txt ---
+BenchmarkMA62SettledSignature/4         	   14893	      7259 ns/op	    2060 B/op	       6 allocs/op
+BenchmarkMA62SettledSignature/32        	    8106	     10843 ns/op	    2058 B/op	       6 allocs/op
+BenchmarkMA62SettledSignature/512       	    1104	     89947 ns/op	    2317 B/op	       6 allocs/op
+BenchmarkMA62SettledSignature/8192      	      22	   4326703 ns/op	 5245427 B/op	      36 allocs/op
+PASS
+
+--- siggated-signature-4.txt ---
+BenchmarkMA62SettledSignature/4         	   17858	      5597 ns/op	    2059 B/op	       6 allocs/op
+BenchmarkMA62SettledSignature/32        	   10000	     12201 ns/op	    2058 B/op	       6 allocs/op
+BenchmarkMA62SettledSignature/512       	    1070	     88965 ns/op	    2325 B/op	       6 allocs/op
+BenchmarkMA62SettledSignature/8192      	      20	   5467818 ns/op	 5245594 B/op	      36 allocs/op
+PASS
+
+--- siggated-signature-gated-1.txt ---
+BenchmarkMA62SettledSignature/4         	   11340	      9390 ns/op	    2061 B/op	       6 allocs/op
+BenchmarkMA62SettledSignature/32        	    5958	    130353 ns/op	    2059 B/op	       6 allocs/op
+BenchmarkMA62SettledSignature/512       	    1026	    122403 ns/op	    2336 B/op	       6 allocs/op
+BenchmarkMA62SettledSignature/8192      	      16	   8500216 ns/op	 5276739 B/op	      37 allocs/op
+PASS
+
+--- siggated-signature-gated-2.txt ---
+BenchmarkMA62SettledSignature/4         	   14764	      7376 ns/op	    2060 B/op	       6 allocs/op
+BenchmarkMA62SettledSignature/32        	    6747	     14941 ns/op	    2058 B/op	       6 allocs/op
+BenchmarkMA62SettledSignature/512       	     847	    115265 ns/op	    2396 B/op	       6 allocs/op
+BenchmarkMA62SettledSignature/8192      	      10	  10999626 ns/op	 5276815 B/op	      38 allocs/op
+PASS
+
+--- siggated-signature-gated-3.txt ---
+BenchmarkMA62SettledSignature/4         	   18936	      6095 ns/op	    2059 B/op	       6 allocs/op
+BenchmarkMA62SettledSignature/32        	   10000	     11045 ns/op	    2058 B/op	       6 allocs/op
+BenchmarkMA62SettledSignature/512       	    1044	    110140 ns/op	    2332 B/op	       6 allocs/op
+BenchmarkMA62SettledSignature/8192      	      15	   5918665 ns/op	 5276754 B/op	      37 allocs/op
+PASS
+
+--- siggated-signature-gated-4.txt ---
+BenchmarkMA62SettledSignature/4         	   16462	      6102 ns/op	    2059 B/op	       6 allocs/op
+BenchmarkMA62SettledSignature/32        	    7947	     10942 ns/op	    2058 B/op	       6 allocs/op
+BenchmarkMA62SettledSignature/512       	    1240	     90854 ns/op	    2288 B/op	       6 allocs/op
+BenchmarkMA62SettledSignature/8192      	      19	   4971222 ns/op	 5276720 B/op	      37 allocs/op
+PASS
+
+--- siggated-stock-1.txt ---
+BenchmarkMA62SettledSignature/4         	    8157	     11243 ns/op	    5215 B/op	      10 allocs/op
+BenchmarkMA62SettledSignature/32        	    4729	     19906 ns/op	   20170 B/op	      14 allocs/op
+BenchmarkMA62SettledSignature/512       	     458	    248095 ns/op	  289646 B/op	      23 allocs/op
+BenchmarkMA62SettledSignature/8192      	       7	  12922185 ns/op	 5276828 B/op	      37 allocs/op
+PASS
+
+--- siggated-stock-2.txt ---
+BenchmarkMA62SettledSignature/4         	   11328	      9004 ns/op	    5213 B/op	      10 allocs/op
+BenchmarkMA62SettledSignature/32        	    6038	     17610 ns/op	   20170 B/op	      14 allocs/op
+BenchmarkMA62SettledSignature/512       	     644	    217129 ns/op	  289643 B/op	      23 allocs/op
+BenchmarkMA62SettledSignature/8192      	      10	  10070136 ns/op	 5276783 B/op	      37 allocs/op
+PASS
+
+--- siggated-stock-3.txt ---
+BenchmarkMA62SettledSignature/4         	   10230	      9358 ns/op	    5213 B/op	      10 allocs/op
+BenchmarkMA62SettledSignature/32        	    8830	     20199 ns/op	   20170 B/op	      14 allocs/op
+BenchmarkMA62SettledSignature/512       	     100	   2600528 ns/op	  289658 B/op	      23 allocs/op
+BenchmarkMA62SettledSignature/8192      	      14	   6275627 ns/op	 5276738 B/op	      36 allocs/op
+PASS
+
+--- siggated-stock-4.txt ---
+BenchmarkMA62SettledSignature/4         	   11444	      8795 ns/op	    5213 B/op	      10 allocs/op
+BenchmarkMA62SettledSignature/32        	    9763	     29510 ns/op	   20170 B/op	      14 allocs/op
+BenchmarkMA62SettledSignature/512       	     523	    181801 ns/op	  289645 B/op	      23 allocs/op
+BenchmarkMA62SettledSignature/8192      	      21	   4934738 ns/op	 5276683 B/op	      36 allocs/op
+PASS
+
+--- timing-group-true-report-features-1.txt ---
+    ma62_native_timing_test.go:59: MA62TIMING family=group-true lane=report loops=16 ns=977819 bytes=308848 allocs=2628 plan=d4acb397c2ca6ca60e56e94aaaebb1956f3314820a6201296461313f348408c8 options=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+    ma62_native_timing_test.go:59: MA62TIMING family=group-true lane=local loops=16 ns=229229 bytes=1239840 allocs=1063 plan=086149036dabfdb93a8f1e64dc26efb4cd332aa95f9f667dc9b7c0cee84230be options=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+    ma62_native_timing_test.go:59: MA62TIMING family=group-true lane=global loops=8 ns=2763428 bytes=6199344 allocs=11918 plan=e2bbbedc1fecaaeb77f3707613031b160a740e40daddd47289d4731666ae0024 options=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+PASS
+
+--- timing-group-true-report-features-2.txt ---
+    ma62_native_timing_test.go:59: MA62TIMING family=group-true lane=report loops=16 ns=1049369 bytes=308848 allocs=2628 plan=d4acb397c2ca6ca60e56e94aaaebb1956f3314820a6201296461313f348408c8 options=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+    ma62_native_timing_test.go:59: MA62TIMING family=group-true lane=local loops=16 ns=319789 bytes=1239840 allocs=1063 plan=086149036dabfdb93a8f1e64dc26efb4cd332aa95f9f667dc9b7c0cee84230be options=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+    ma62_native_timing_test.go:59: MA62TIMING family=group-true lane=global loops=8 ns=2893890 bytes=6199344 allocs=11918 plan=e2bbbedc1fecaaeb77f3707613031b160a740e40daddd47289d4731666ae0024 options=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+PASS
+
+--- timing-group-true-report-features-3.txt ---
+    ma62_native_timing_test.go:59: MA62TIMING family=group-true lane=report loops=16 ns=1022449 bytes=308848 allocs=2628 plan=d4acb397c2ca6ca60e56e94aaaebb1956f3314820a6201296461313f348408c8 options=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+    ma62_native_timing_test.go:59: MA62TIMING family=group-true lane=local loops=16 ns=234450 bytes=1239840 allocs=1063 plan=086149036dabfdb93a8f1e64dc26efb4cd332aa95f9f667dc9b7c0cee84230be options=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+    ma62_native_timing_test.go:59: MA62TIMING family=group-true lane=global loops=8 ns=3053967 bytes=6199344 allocs=11918 plan=e2bbbedc1fecaaeb77f3707613031b160a740e40daddd47289d4731666ae0024 options=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+PASS
+
+--- timing-group-true-selected-1.txt ---
+    ma62_native_timing_test.go:59: MA62TIMING family=group-true lane=report loops=16 ns=1453091 bytes=308850 allocs=2628 plan=d4acb397c2ca6ca60e56e94aaaebb1956f3314820a6201296461313f348408c8 options=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+    ma62_native_timing_test.go:59: MA62TIMING family=group-true lane=local loops=16 ns=73034 bytes=57888 allocs=550 plan=086149036dabfdb93a8f1e64dc26efb4cd332aa95f9f667dc9b7c0cee84230be options=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+    ma62_native_timing_test.go:59: MA62TIMING family=group-true lane=global loops=8 ns=1781962 bytes=1471536 allocs=9866 plan=e2bbbedc1fecaaeb77f3707613031b160a740e40daddd47289d4731666ae0024 options=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+PASS
+
+--- timing-group-true-selected-2.txt ---
+    ma62_native_timing_test.go:59: MA62TIMING family=group-true lane=report loops=16 ns=1453129 bytes=308848 allocs=2628 plan=d4acb397c2ca6ca60e56e94aaaebb1956f3314820a6201296461313f348408c8 options=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+    ma62_native_timing_test.go:59: MA62TIMING family=group-true lane=local loops=16 ns=88190 bytes=57888 allocs=550 plan=086149036dabfdb93a8f1e64dc26efb4cd332aa95f9f667dc9b7c0cee84230be options=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+    ma62_native_timing_test.go:59: MA62TIMING family=group-true lane=global loops=8 ns=2009274 bytes=1471536 allocs=9866 plan=e2bbbedc1fecaaeb77f3707613031b160a740e40daddd47289d4731666ae0024 options=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+PASS
+
+--- timing-group-true-selected-3.txt ---
+    ma62_native_timing_test.go:59: MA62TIMING family=group-true lane=report loops=16 ns=1434220 bytes=308848 allocs=2628 plan=d4acb397c2ca6ca60e56e94aaaebb1956f3314820a6201296461313f348408c8 options=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+    ma62_native_timing_test.go:59: MA62TIMING family=group-true lane=local loops=16 ns=73659 bytes=57888 allocs=550 plan=086149036dabfdb93a8f1e64dc26efb4cd332aa95f9f667dc9b7c0cee84230be options=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+    ma62_native_timing_test.go:59: MA62TIMING family=group-true lane=global loops=8 ns=1961129 bytes=1471536 allocs=9866 plan=e2bbbedc1fecaaeb77f3707613031b160a740e40daddd47289d4731666ae0024 options=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+PASS
+
+--- timing-group-true-stock-1.txt ---
+    ma62_native_timing_test.go:59: MA62TIMING family=group-true lane=report loops=16 ns=1403336 bytes=308848 allocs=2628 plan=d4acb397c2ca6ca60e56e94aaaebb1956f3314820a6201296461313f348408c8 options=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+    ma62_native_timing_test.go:59: MA62TIMING family=group-true lane=local loops=16 ns=238719 bytes=1239840 allocs=1063 plan=086149036dabfdb93a8f1e64dc26efb4cd332aa95f9f667dc9b7c0cee84230be options=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+    ma62_native_timing_test.go:59: MA62TIMING family=group-true lane=global loops=8 ns=3194389 bytes=6199344 allocs=11918 plan=e2bbbedc1fecaaeb77f3707613031b160a740e40daddd47289d4731666ae0024 options=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+PASS
+
+--- timing-group-true-stock-2.txt ---
+    ma62_native_timing_test.go:59: MA62TIMING family=group-true lane=report loops=16 ns=1592847 bytes=308848 allocs=2628 plan=d4acb397c2ca6ca60e56e94aaaebb1956f3314820a6201296461313f348408c8 options=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+    ma62_native_timing_test.go:59: MA62TIMING family=group-true lane=local loops=16 ns=278890 bytes=1239840 allocs=1063 plan=086149036dabfdb93a8f1e64dc26efb4cd332aa95f9f667dc9b7c0cee84230be options=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+    ma62_native_timing_test.go:59: MA62TIMING family=group-true lane=global loops=8 ns=2726512 bytes=6199344 allocs=11918 plan=e2bbbedc1fecaaeb77f3707613031b160a740e40daddd47289d4731666ae0024 options=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+PASS
+
+--- timing-group-true-stock-3.txt ---
+    ma62_native_timing_test.go:59: MA62TIMING family=group-true lane=report loops=16 ns=1504821 bytes=308848 allocs=2628 plan=d4acb397c2ca6ca60e56e94aaaebb1956f3314820a6201296461313f348408c8 options=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+    ma62_native_timing_test.go:59: MA62TIMING family=group-true lane=local loops=16 ns=254287 bytes=1239840 allocs=1063 plan=086149036dabfdb93a8f1e64dc26efb4cd332aa95f9f667dc9b7c0cee84230be options=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+    ma62_native_timing_test.go:59: MA62TIMING family=group-true lane=global loops=8 ns=2879162 bytes=6199344 allocs=11918 plan=e2bbbedc1fecaaeb77f3707613031b160a740e40daddd47289d4731666ae0024 options=83d59b9179dea100bf47f3ff1f454c362927826ac76bc3ef95400dce974bf9e7
+PASS
+
+--- timing-ladder-wide-report-features-1.txt ---
+    ma62_native_timing_test.go:59: MA62TIMING family=ladder-wide lane=report loops=16 ns=4413731 bytes=403232 allocs=3663 plan=87acd4824a28cabc16f7dafeb122b483521657a6401530f69e8231358e607bb4 options=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7
+    ma62_native_timing_test.go:59: MA62TIMING family=ladder-wide lane=local loops=16 ns=585959 bytes=434672 allocs=893 plan=71157d76bfd837605eb15053d7937542453e0dca8442fa551bd01439f9fe4e1f options=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7
+    ma62_native_timing_test.go:59: MA62TIMING family=ladder-wide lane=global loops=8 ns=67614599 bytes=6296592 allocs=161638 plan=ca6a75aa33f8dffcafc4482a43985bbbd74bedcc3ca560844f6e46401233f2a0 options=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7
+PASS
+
+--- timing-ladder-wide-report-features-2.txt ---
+    ma62_native_timing_test.go:59: MA62TIMING family=ladder-wide lane=report loops=16 ns=4035718 bytes=403232 allocs=3663 plan=87acd4824a28cabc16f7dafeb122b483521657a6401530f69e8231358e607bb4 options=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7
+    ma62_native_timing_test.go:59: MA62TIMING family=ladder-wide lane=local loops=16 ns=585621 bytes=434672 allocs=893 plan=71157d76bfd837605eb15053d7937542453e0dca8442fa551bd01439f9fe4e1f options=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7
+    ma62_native_timing_test.go:59: MA62TIMING family=ladder-wide lane=global loops=8 ns=90401656 bytes=6296592 allocs=161638 plan=ca6a75aa33f8dffcafc4482a43985bbbd74bedcc3ca560844f6e46401233f2a0 options=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7
+PASS
+
+--- timing-ladder-wide-report-features-3.txt ---
+    ma62_native_timing_test.go:59: MA62TIMING family=ladder-wide lane=report loops=16 ns=6850223 bytes=403232 allocs=3663 plan=87acd4824a28cabc16f7dafeb122b483521657a6401530f69e8231358e607bb4 options=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7
+    ma62_native_timing_test.go:59: MA62TIMING family=ladder-wide lane=local loops=16 ns=1193030 bytes=434672 allocs=893 plan=71157d76bfd837605eb15053d7937542453e0dca8442fa551bd01439f9fe4e1f options=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7
+    ma62_native_timing_test.go:59: MA62TIMING family=ladder-wide lane=global loops=8 ns=93589540 bytes=6296592 allocs=161638 plan=ca6a75aa33f8dffcafc4482a43985bbbd74bedcc3ca560844f6e46401233f2a0 options=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7
+PASS
+
+--- timing-ladder-wide-selected-1.txt ---
+    ma62_native_timing_test.go:59: MA62TIMING family=ladder-wide lane=report loops=16 ns=4588676 bytes=403232 allocs=3663 plan=87acd4824a28cabc16f7dafeb122b483521657a6401530f69e8231358e607bb4 options=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7
+    ma62_native_timing_test.go:59: MA62TIMING family=ladder-wide lane=local loops=16 ns=600369 bytes=90608 allocs=765 plan=71157d76bfd837605eb15053d7937542453e0dca8442fa551bd01439f9fe4e1f options=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7
+    ma62_native_timing_test.go:59: MA62TIMING family=ladder-wide lane=global loops=8 ns=72439160 bytes=4920336 allocs=161126 plan=ca6a75aa33f8dffcafc4482a43985bbbd74bedcc3ca560844f6e46401233f2a0 options=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7
+PASS
+
+--- timing-ladder-wide-selected-2.txt ---
+    ma62_native_timing_test.go:59: MA62TIMING family=ladder-wide lane=report loops=16 ns=4700313 bytes=403232 allocs=3663 plan=87acd4824a28cabc16f7dafeb122b483521657a6401530f69e8231358e607bb4 options=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7
+    ma62_native_timing_test.go:59: MA62TIMING family=ladder-wide lane=local loops=16 ns=584047 bytes=90608 allocs=765 plan=71157d76bfd837605eb15053d7937542453e0dca8442fa551bd01439f9fe4e1f options=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7
+    ma62_native_timing_test.go:59: MA62TIMING family=ladder-wide lane=global loops=8 ns=78191620 bytes=4920336 allocs=161126 plan=ca6a75aa33f8dffcafc4482a43985bbbd74bedcc3ca560844f6e46401233f2a0 options=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7
+PASS
+
+--- timing-ladder-wide-selected-3.txt ---
+    ma62_native_timing_test.go:59: MA62TIMING family=ladder-wide lane=report loops=16 ns=4431090 bytes=403232 allocs=3663 plan=87acd4824a28cabc16f7dafeb122b483521657a6401530f69e8231358e607bb4 options=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7
+    ma62_native_timing_test.go:59: MA62TIMING family=ladder-wide lane=local loops=16 ns=552673 bytes=90608 allocs=765 plan=71157d76bfd837605eb15053d7937542453e0dca8442fa551bd01439f9fe4e1f options=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7
+    ma62_native_timing_test.go:59: MA62TIMING family=ladder-wide lane=global loops=8 ns=63943653 bytes=4920336 allocs=161126 plan=ca6a75aa33f8dffcafc4482a43985bbbd74bedcc3ca560844f6e46401233f2a0 options=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7
+PASS
+
+--- timing-ladder-wide-stock-1.txt ---
+    ma62_native_timing_test.go:59: MA62TIMING family=ladder-wide lane=report loops=16 ns=4558274 bytes=403232 allocs=3663 plan=87acd4824a28cabc16f7dafeb122b483521657a6401530f69e8231358e607bb4 options=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7
+    ma62_native_timing_test.go:59: MA62TIMING family=ladder-wide lane=local loops=16 ns=775358 bytes=434672 allocs=893 plan=71157d76bfd837605eb15053d7937542453e0dca8442fa551bd01439f9fe4e1f options=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7
+    ma62_native_timing_test.go:59: MA62TIMING family=ladder-wide lane=global loops=8 ns=68956635 bytes=6296592 allocs=161638 plan=ca6a75aa33f8dffcafc4482a43985bbbd74bedcc3ca560844f6e46401233f2a0 options=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7
+PASS
+
+--- timing-ladder-wide-stock-2.txt ---
+    ma62_native_timing_test.go:59: MA62TIMING family=ladder-wide lane=report loops=16 ns=6652410 bytes=403232 allocs=3663 plan=87acd4824a28cabc16f7dafeb122b483521657a6401530f69e8231358e607bb4 options=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7
+    ma62_native_timing_test.go:59: MA62TIMING family=ladder-wide lane=local loops=16 ns=1013736 bytes=434672 allocs=893 plan=71157d76bfd837605eb15053d7937542453e0dca8442fa551bd01439f9fe4e1f options=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7
+    ma62_native_timing_test.go:59: MA62TIMING family=ladder-wide lane=global loops=8 ns=64135516 bytes=6296592 allocs=161638 plan=ca6a75aa33f8dffcafc4482a43985bbbd74bedcc3ca560844f6e46401233f2a0 options=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7
+PASS
+
+--- timing-ladder-wide-stock-3.txt ---
+    ma62_native_timing_test.go:59: MA62TIMING family=ladder-wide lane=report loops=16 ns=5190841 bytes=403232 allocs=3663 plan=87acd4824a28cabc16f7dafeb122b483521657a6401530f69e8231358e607bb4 options=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7
+    ma62_native_timing_test.go:59: MA62TIMING family=ladder-wide lane=local loops=16 ns=1044138 bytes=434672 allocs=893 plan=71157d76bfd837605eb15053d7937542453e0dca8442fa551bd01439f9fe4e1f options=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7
+    ma62_native_timing_test.go:59: MA62TIMING family=ladder-wide lane=global loops=8 ns=71846961 bytes=6296592 allocs=161638 plan=ca6a75aa33f8dffcafc4482a43985bbbd74bedcc3ca560844f6e46401233f2a0 options=fd4fbf01e453fe577fe84eebcf2b871dcad05c34dc5cc818ba9b7028d59e9fd7
+PASS
+
+--- timing-text-wide-report-features-1.txt ---
+    ma62_native_timing_test.go:59: MA62TIMING family=text-wide lane=report loops=16 ns=3830934 bytes=300256 allocs=2757 plan=78a5101fd6a7b15cb6ce55cca77a9d45b9db2d55356644612aa9a9fbfaa80dea options=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+    ma62_native_timing_test.go:59: MA62TIMING family=text-wide lane=local loops=16 ns=439039 bytes=263888 allocs=700 plan=e28a992b58bf642e73e76535cb7bf2bc69af7785c7a4517e4d341a9568e41160 options=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+    ma62_native_timing_test.go:59: MA62TIMING family=text-wide lane=global loops=8 ns=50697642 bytes=4344744 allocs=109166 plan=155f64503e1ec532f394dfec622ab0b0933947c5467aba56718c6aa0734d273d options=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+PASS
+
+--- timing-text-wide-report-features-2.txt ---
+    ma62_native_timing_test.go:59: MA62TIMING family=text-wide lane=report loops=16 ns=3096096 bytes=300256 allocs=2757 plan=78a5101fd6a7b15cb6ce55cca77a9d45b9db2d55356644612aa9a9fbfaa80dea options=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+    ma62_native_timing_test.go:59: MA62TIMING family=text-wide lane=local loops=16 ns=428121 bytes=263888 allocs=700 plan=e28a992b58bf642e73e76535cb7bf2bc69af7785c7a4517e4d341a9568e41160 options=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+    ma62_native_timing_test.go:59: MA62TIMING family=text-wide lane=global loops=8 ns=41714851 bytes=4344744 allocs=109166 plan=155f64503e1ec532f394dfec622ab0b0933947c5467aba56718c6aa0734d273d options=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+PASS
+
+--- timing-text-wide-report-features-3.txt ---
+    ma62_native_timing_test.go:59: MA62TIMING family=text-wide lane=report loops=16 ns=3144458 bytes=300256 allocs=2757 plan=78a5101fd6a7b15cb6ce55cca77a9d45b9db2d55356644612aa9a9fbfaa80dea options=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+    ma62_native_timing_test.go:59: MA62TIMING family=text-wide lane=local loops=16 ns=399003 bytes=263888 allocs=700 plan=e28a992b58bf642e73e76535cb7bf2bc69af7785c7a4517e4d341a9568e41160 options=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+    ma62_native_timing_test.go:59: MA62TIMING family=text-wide lane=global loops=8 ns=49915298 bytes=4344744 allocs=109166 plan=155f64503e1ec532f394dfec622ab0b0933947c5467aba56718c6aa0734d273d options=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+PASS
+
+--- timing-text-wide-selected-1.txt ---
+    ma62_native_timing_test.go:59: MA62TIMING family=text-wide lane=report loops=16 ns=3638817 bytes=300256 allocs=2757 plan=78a5101fd6a7b15cb6ce55cca77a9d45b9db2d55356644612aa9a9fbfaa80dea options=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+    ma62_native_timing_test.go:59: MA62TIMING family=text-wide lane=local loops=16 ns=380128 bytes=67280 allocs=604 plan=e28a992b58bf642e73e76535cb7bf2bc69af7785c7a4517e4d341a9568e41160 options=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+    ma62_native_timing_test.go:59: MA62TIMING family=text-wide lane=global loops=8 ns=42505672 bytes=3558312 allocs=108782 plan=155f64503e1ec532f394dfec622ab0b0933947c5467aba56718c6aa0734d273d options=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+PASS
+
+--- timing-text-wide-selected-2.txt ---
+    ma62_native_timing_test.go:59: MA62TIMING family=text-wide lane=report loops=16 ns=6322107 bytes=300256 allocs=2757 plan=78a5101fd6a7b15cb6ce55cca77a9d45b9db2d55356644612aa9a9fbfaa80dea options=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+    ma62_native_timing_test.go:59: MA62TIMING family=text-wide lane=local loops=16 ns=762068 bytes=67280 allocs=604 plan=e28a992b58bf642e73e76535cb7bf2bc69af7785c7a4517e4d341a9568e41160 options=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+    ma62_native_timing_test.go:59: MA62TIMING family=text-wide lane=global loops=8 ns=65511387 bytes=3558312 allocs=108782 plan=155f64503e1ec532f394dfec622ab0b0933947c5467aba56718c6aa0734d273d options=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+PASS
+
+--- timing-text-wide-selected-3.txt ---
+    ma62_native_timing_test.go:59: MA62TIMING family=text-wide lane=report loops=16 ns=3626722 bytes=300256 allocs=2757 plan=78a5101fd6a7b15cb6ce55cca77a9d45b9db2d55356644612aa9a9fbfaa80dea options=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+    ma62_native_timing_test.go:59: MA62TIMING family=text-wide lane=local loops=16 ns=394054 bytes=67280 allocs=604 plan=e28a992b58bf642e73e76535cb7bf2bc69af7785c7a4517e4d341a9568e41160 options=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+    ma62_native_timing_test.go:59: MA62TIMING family=text-wide lane=global loops=8 ns=42556127 bytes=3558312 allocs=108782 plan=155f64503e1ec532f394dfec622ab0b0933947c5467aba56718c6aa0734d273d options=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+PASS
+
+--- timing-text-wide-stock-1.txt ---
+    ma62_native_timing_test.go:59: MA62TIMING family=text-wide lane=report loops=16 ns=3611332 bytes=300256 allocs=2757 plan=78a5101fd6a7b15cb6ce55cca77a9d45b9db2d55356644612aa9a9fbfaa80dea options=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+    ma62_native_timing_test.go:59: MA62TIMING family=text-wide lane=local loops=16 ns=439351 bytes=263888 allocs=700 plan=e28a992b58bf642e73e76535cb7bf2bc69af7785c7a4517e4d341a9568e41160 options=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+    ma62_native_timing_test.go:59: MA62TIMING family=text-wide lane=global loops=8 ns=41769882 bytes=4344744 allocs=109166 plan=155f64503e1ec532f394dfec622ab0b0933947c5467aba56718c6aa0734d273d options=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+PASS
+
+--- timing-text-wide-stock-2.txt ---
+    ma62_native_timing_test.go:59: MA62TIMING family=text-wide lane=report loops=16 ns=3469968 bytes=300256 allocs=2757 plan=78a5101fd6a7b15cb6ce55cca77a9d45b9db2d55356644612aa9a9fbfaa80dea options=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+    ma62_native_timing_test.go:59: MA62TIMING family=text-wide lane=local loops=16 ns=423720 bytes=263888 allocs=700 plan=e28a992b58bf642e73e76535cb7bf2bc69af7785c7a4517e4d341a9568e41160 options=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+    ma62_native_timing_test.go:59: MA62TIMING family=text-wide lane=global loops=8 ns=41025717 bytes=4344744 allocs=109166 plan=155f64503e1ec532f394dfec622ab0b0933947c5467aba56718c6aa0734d273d options=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+PASS
+
+--- timing-text-wide-stock-3.txt ---
+    ma62_native_timing_test.go:59: MA62TIMING family=text-wide lane=report loops=16 ns=3705842 bytes=300256 allocs=2757 plan=78a5101fd6a7b15cb6ce55cca77a9d45b9db2d55356644612aa9a9fbfaa80dea options=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+    ma62_native_timing_test.go:59: MA62TIMING family=text-wide lane=local loops=16 ns=476277 bytes=263888 allocs=700 plan=e28a992b58bf642e73e76535cb7bf2bc69af7785c7a4517e4d341a9568e41160 options=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+    ma62_native_timing_test.go:59: MA62TIMING family=text-wide lane=global loops=8 ns=64381045 bytes=4344744 allocs=109166 plan=155f64503e1ec532f394dfec622ab0b0933947c5467aba56718c6aa0734d273d options=60ef9f9684695f14f0d2d7716401d11ff157d01d6d8485503eb2b217c641af1b
+PASS

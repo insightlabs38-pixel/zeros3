@@ -1,0 +1,22 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -93110,13 +93110,16 @@
+ 		st.MeanDepth += float64(d)
+ 		ps := rgProbes(nd.size)
+ 		var c4, c64, r4, d4 float64
+ 		for k, p := range ps {
+-			rs := g.readStats(e, v, p[0], p[1])
++			touch := newRGTouch()
++			g.touch(e, v, p[0], p[1], touch, 0)
++			us, records, decoded := g.cost(touch)
++			us += float64(p[1]-p[0]) * g.model.Copy * float64(1+max(d, 0))
+ 			if k < 8 {
+-				c4, r4, d4 = c4+rs.US/8, r4+float64(rs.Records)/8, d4+float64(rs.Decoded)/8
++				c4, r4, d4 = c4+us/8, r4+float64(records)/8, d4+float64(decoded)/8
+ 			} else {
+-				c64 += rs.US / 4
++				c64 += us / 4
+ 			}
+ 		}
+ 		st.Cold4KUS += c4
+ 		st.Cold64KUS += c64

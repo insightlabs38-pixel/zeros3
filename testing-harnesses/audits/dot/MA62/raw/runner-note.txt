@@ -1,0 +1,1 @@
+All 27 isolated native timing binaries emitted final PASS with complete per-lane measurements. A concurrent edit of the shell launcher caused it to fail parsing after the last child. Checked every measured child exit receipt and reran the deterministic independently invoked summary; no timing sample was repaired or dropped. The packaged launcher passes bash -n.

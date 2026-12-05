@@ -1,0 +1,15 @@
+=== RUN   TestMA62Native
+    ma62_native_test.go:70: MA62NATIVE family=df32 mode=current scope="" read=0 parts=8 bytes=1636273 evals=0 options=3ce8a29c759a4dca258f222345c806c133c6148bde6a8f01f2fc9a8bf92a7ed9 selection=01e993267473c2a4dcdf90e1be75367c18ea6a5c8a8e9cb2fba4a24d84bcf9e6 states=12b84b30689c01cfda7da17453dfc2d548e821181a54fa17922af76d56b61dcc
+    ma62_native_test.go:70: MA62NATIVE family=df32 mode=local scope="" read=0 parts=8 bytes=774028 evals=110 options=3ce8a29c759a4dca258f222345c806c133c6148bde6a8f01f2fc9a8bf92a7ed9 selection=82ab00d10967d989cbbf638d65cbfd49cc7391695267032d7165c6f775fe0ae6 states=f1f0d999591aa7cf716b92d2f7bca05db2d8400bf9f61fe721a98806c5440c3c
+    ma62_native_test.go:70: MA62NATIVE family=df32 mode=single scope="fam0/" read=0 parts=1 bytes=1468159 evals=177 options=e3b7e09aaaa38c3a3ff05f87ac11aba84b29c23ea59598bd4fb5402a53b15e07 selection=ed50c80c0461c234ffdd70f77e970a12a5b744880af4be3823d36d0eaf56b84b states=b85a6a9365445a7b70dd0ad0b3bbbb5a83e150f630a9bb24e4ac6901a5d005ae
+    ma62_native_test.go:70: MA62NATIVE family=df32 mode=edmonds scope="" read=0 parts=8 bytes=998460 evals=75 options=3ce8a29c759a4dca258f222345c806c133c6148bde6a8f01f2fc9a8bf92a7ed9 selection=31b869d8e74b39bed75536d37bf2321b744dad1578a3d62bfa8953ca49aab59c states=aa3d4e967d07d41149b1f6b6da3d2b54ba31245b14029ca2eb5f50cfdfd2f564
+    ma62_native_test.go:70: MA62NATIVE family=df32 mode=oracle scope="fam1/" read=0 parts=1 bytes=1486325 evals=226381 options=fd47ac390945b10b09458bdf1e86f671ed7632f6b1c365683ebf4c9533fcc415 selection=19cf49a94f9b59954d504f99ec7775eb0490806e6edf3665874c1fe661973931 states=e7b4c68694b46e9f34b6067ff750e34bfc4377acefc011bdb83303bfce0c2285
+    ma62_native_test.go:70: MA62NATIVE family=df32 mode=global scope="" read=0 parts=8 bytes=746774 evals=13905 options=3ce8a29c759a4dca258f222345c806c133c6148bde6a8f01f2fc9a8bf92a7ed9 selection=3418b566070c12524b58043abc56ac943b8d439c6cde9407d723d5360edabb9c states=5791f038e1b5c16617729cc601e03a1e5c785349c2e5ada2b04f6b941f4e7f05
+    ma62_native_test.go:70: MA62NATIVE family=df32 mode=global scope="" read=0.1 parts=8 bytes=748059 evals=11896 options=3ce8a29c759a4dca258f222345c806c133c6148bde6a8f01f2fc9a8bf92a7ed9 selection=72a4164fe65e495404dfdabbd42ecd190ac6dec2d8934839b7fbfe9ec98a8850 states=2d9f8e0b8e864fcff5c0d67d0762bd0a2f7cfe8388f7af81ecacd94d79940716
+--- PASS: TestMA62Native (36.21s)
+=== RUN   TestMA62PublishedNativePins
+    ma62_native_test.go:116: MA62APPLIED changed=20 state=38743496f045d213606975f29b797ee28a3372acaabd552c4120950934c6a337
+    ma62_native_test.go:166: MA62NATIVEPIN key="fam0/k2" extDepth=2 req=1 charged=4096 report_cdc=0 report_pins=2 required_pins=2
+--- PASS: TestMA62PublishedNativePins (10.06s)
+PASS
+ok  	zeros3	47.350s

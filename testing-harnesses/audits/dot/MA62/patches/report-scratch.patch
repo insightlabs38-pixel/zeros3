@@ -1,0 +1,38 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -90380,9 +90380,12 @@
+ 	f        rgFeatures // own and COPY-reached split
+ }
+ 
+ func (g *rgGraph) readStats(e *rgEval, v int32, a, b int64) rgReadStats {
+-	t := newRGTouch()
++	return g.readStatsTouch(e, v, a, b, newRGTouch())
++}
++
++func (g *rgGraph) readStatsTouch(e *rgEval, v int32, a, b int64, t rgTouch) rgReadStats {
+ 	g.touch(e, v, a, b, t, 0)
+ 	us, r, d := g.cost(t)
+ 	f := g.features(t)
+ 	return rgReadStats{us + float64(b-a)*g.model.Copy*float64(1+max(e.depth(v), 0)), r, d, f.nodes, f.infl[0] + f.infl[1], f}
+@@ -93077,8 +93080,9 @@
+ 			}
+ 		}
+ 	}
+ 	var live int
++	touch := newRGTouch()
+ 	for i, nd := range g.nodes {
+ 		v := int32(i)
+ 		if e.req[v] == 0 {
+ 			continue
+@@ -93110,9 +93114,10 @@
+ 		st.MeanDepth += float64(d)
+ 		ps := rgProbes(nd.size)
+ 		var c4, c64, r4, d4 float64
+ 		for k, p := range ps {
+-			rs := g.readStats(e, v, p[0], p[1])
++			touch.reset()
++			rs := g.readStatsTouch(e, v, p[0], p[1], touch)
+ 			if k < 8 {
+ 				c4, r4, d4 = c4+rs.US/8, r4+float64(rs.Records)/8, d4+float64(rs.Decoded)/8
+ 			} else {
+ 				c64 += rs.US / 4
