@@ -14,3 +14,32 @@
 | D10 | Holdout lanes run before the X1 retrospective builds and the poison variants (`code/chain3.sh` replaced chain2's tail) | the retrospective builds 16 releases and would contend with timed holdout lanes | running the retrospective first (holdout timings taken next to compile jobs) |
 | D11 | Capacity questions answered first with a metadata-only replay of the static lane's request stream (`code/cachesim.py`), calibrated against the measured 8 MiB lane, then one measured research lane | a replay compares many policies and budgets in seconds; it cannot see the extra requests a miss triggers, so a policy worth building is measured | measuring every policy as an engine patch (hours per policy) |
 | D12 | Research patch 4 (`ZEROS3_F20_EVICT=value`): when a new entry does not fit, evict entries of strictly lower kind rank (N, E, D < F < L < R < P < S, from the dev ablations' CPU value per byte) present at pass start, if that frees enough; otherwise refuse as today. Prediction frozen before its lanes ran (replay, byte cost model): regeneration at 8 MiB 320.8 -> 152.1 CPU-s, at 16 MiB 102.8 -> 18.4. Measured pass condition: the value lane's optimize CPU excess over the unbounded static lane is at most 60% of its same-binary control's at both 8 and 16 MiB, with plans identical to cache-off and exact read-back | the replay shows the engine's refuse-when-full rule keeps low-value entries (F) and drops delta options (P); a kind rank is the simplest rule that needs no per-entry cost bookkeeping | GreedyDual-Size (needs per-entry regeneration cost in the frame); a per-kind byte quota (needs tuning per workload) |
+
+## Decision table
+
+Source a87a40f (DF39 close). "Dev" and "holdout" as in HOLDOUT.md (H1-H9 frozen and pushed before the holdout
+fetch). CPU is optimize-step child user + system time summed over the 24-epoch trace; "excess" is a lane's CPU over
+the no-upgrade lane (static3). Dispositions are research recommendations; nothing here assigns implementation
+authority.
+
+| mechanism | actual benefit (measured) | complete costs | conditions | evidence level | alternatives | disposition |
+|---|---|---|---|---|---|---|
+| **Reproducible release flags** (F20-002, F20-I001) | Other-path and doc-only rebuilds keep the whole cache: excess 0.7 / 0.4 CPU-s dev, -0.0 / 0.6 holdout (vs 7.8-28.5) | None in the engine; executable loses its VCS stamp (version via -ldflags -X) | Rebuilds that change no Go source | Dev + holdout (H7 PASS) | Semantic identity (covers more, costs more) | **INTEGRATE_CANDIDATE** (build pipeline) |
+| **Semantic producer identity + digest guard** (F20-003, F20-006, F20-I002, F20-I013) | Upgrade-schedule optimize CPU 0.75x (dev) / 0.78x (holdout) of executable identity; 1,502 / 3,235 entries reused after an identity change; exact | Generated digest + go/types closure tool + CI guard; canary recomputations (143-152 per upgrade schedule); conservative closure is 77% of all declarations, so any change there invalidates everything | Commits outside the producer closure (CLI, docs, other subsystems); not across real releases (F20-004) | Dev + holdout (H2, H3, H4, H5 PASS) | Reproducible flags (cheaper, narrower); per-entry validity proofs (F20-I019) | **DEEPEN** (factored F entries, fail-fast canary, X1 on real releases) |
+| **Upgrade canary as the safety net** (F20-006, F20-012) | Catches a broad unbumped change on upgrade and rollback | Detects after stale hits were served (3,456 in the holdout mutant pass); 8 samples miss a 1% change 92% of the time | Only kinds comparable within a pass (F, D, P, L, N) | Dev + holdout (H5 PASS) | Build-time guard (decisive at build) | **REJECT as the gate**; keep only as a fail-fast tripwire (F20-I012) |
+| **Retain unused entries (rollback window)** (F20-007, F20-I004) | Rollback warm: excess 0.5-1.4 vs 21.9-24.8 CPU-s; holdout totals 146.6 vs 168.3 (cur), 113.1 vs 132.0 (sem3) | Final cache 2.1-6.8x the default lane's (47-101 MB vs 15-23 MB); dormant entry-byte-epochs 3-8x | Rollbacks or alternating binaries | Dev + holdout (H6 PASS) | Previous-generation window only (not built) | **DEEPEN** (bounded previous-generation window) |
+| **Value-ranked eviction under budget** (F20-008, F20-I008) | P4_BENEFIT | P4_COST | Budgets below the working set | P4_LEVEL | GreedyDual-Size with per-entry cost (F20-I009) | P4_DISP |
+| **Keep pruned versions (no prune)** (F20-009) | None on in-order histories | +0.74% (holdout) / +8% (dev) allocation, +3.7 / +21.4 CPU-s at the arrival epoch | In-order histories | Dev + holdout (H9 PASS) | Multi-line base reservoir (F21) | **REJECT** for in-order histories; multi-line case to F21 |
+| **Factored F entries** (F20-005, F20-I005) | Removes canary false alarms and 35 post-repack recomputations (about 2 CPU-s) | One more entry or a two-part frame per content | Live contents in packs | Reading + dev receipts | Field-aware canary (done in patch 3) | **DEEPEN** (small) |
+
+## Gap to production
+
+- Research patches 1-4 are switches in a disposable worktree; the engine's normal and authority suites were not run
+  on them, and they add no tests. A production change needs DF39-style qualification on both authority lanes.
+- `plan-cache/IDENT` (patch 3) is written without fsync or a lock; two concurrent passes of different executables
+  could race on it. Patch 4 mutates the budget accounting and a map from `put`; it relies on `put` being called from
+  one goroutine at a time, as the unpatched `room` already does, and was not run under the race detector.
+- The closure digest is generated by an external go/types tool; production would need it in CI (the guard) and a
+  policy for toolchain upgrades (the key includes runtime.Version, so every Go upgrade is a cold cache).
+- Value ranks come from one dev workload's ablations; a different workload may rank kinds differently.
+- One host, one sample per lane; the dev no-upgrade lanes differed by 2.8% in total, 2.6 CPU-s in one epoch.

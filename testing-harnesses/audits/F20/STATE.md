@@ -3,7 +3,7 @@
 - Batch: F20 Long-Lived Analytical Reuse and Semantic Cache Economics
 - State: **active** (claimed 2026-12-05T07:52Z)
 - Run token: 1c8d3b291a10ec1c11d029c5e9de54b4
-- Lease-until: 2026-12-05T10:29:13Z
+- Lease-until: 2026-12-05T10:48:30Z
 - Audit branch tip at claim: 4e8644d (F19 close: NEGATIVE_WITH_EVIDENCE; terminal close verified on remote)
 - Primary source pin: a87a40f (DF39 close, DF39_PARTIAL); engine zeros3.go sha256 4c796ba7, go.mod 9ecf9246
 - Development state at claim: research/next 2caeb6b (DF40 active, token cb42186f..., not a stable baseline)
@@ -42,3 +42,6 @@ lanes (code/chain4.sh); findings, handoff and F21_GATE.md.
 - 09:44Z: holdout done, H1-H9 all PASS as frozen (raw/holdout/holdout-verdicts.tsv). Every lane exact (4,844
   versions read back, verify -deep clean, plans identical to cache-off). Optimize CPU: cache off 427.7, no-upgrade
   81.5, executable-bound upgrades 168.3, semantic identity 132.0, retention 146.6 / 113.1 CPU-s.
+- 10:03Z: X1 retrospective done: across the 15 release upgrades DF24 to DF39, 20,726 same-key cached entries were
+  compared and none differed; every key changed at DF25 and DF30 (a new internal policy switch appended to the keyed
+  list) and DF34 added 136 entries. Executable identity discarded the whole cache at all 15. Poison variants next.
