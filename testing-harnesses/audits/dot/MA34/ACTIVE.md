@@ -1,0 +1,5 @@
+# MA34: predictor model, restart state and recipe assembly
+
+Start on qualified DF37 d168103a8cfccac9ca1e5a5ae8bb4426bd7b6356, zeros3.go 65828–67872. Prior MA33 ends at 65827. Reconcile newer commits before adopting a different tested pin. LR23 already covered exact candidate extension, held-out regressions and rejected-link workload; use those results, do not rerun the same compare variants.
+
+Inspect predictor profiles, range coder model init/updates, pooled window resets and chain-link layout, encode/decode unit lifecycle, exact token/code helpers, seek-index/skeleton serialization and admission. Test distinct improvements: bounded immutable lookup for frequently derived canonical length symbols, amortized state with exact reset/ownership if actual per-unit allocations justify it, and an independent common rejected-path layout only after measurement of cache/candidate shape. Gate with full native archive and seek identity, realistic small vs many-unit workloads, real byte/CPU effects and negative controls. Keep tested code where useful, even if a narrow mechanism loses the native gate. Never modify branches outside audit/dot.
