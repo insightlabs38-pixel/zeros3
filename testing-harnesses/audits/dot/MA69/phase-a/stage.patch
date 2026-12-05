@@ -1,0 +1,16 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -99313,8 +99313,11 @@
+ 		}
+ 	}()
+ 	digest := sha256.New()
+-	if _, err := io.MultiWriter(f, digest).Write(append(data, ut...)); err != nil {
+-		return nil, err
++	out := io.MultiWriter(f, digest)
++	for _, part := range [][]byte{data, ut} {
++		if _, err := out.Write(part); err != nil {
++			return nil, err
++		}
+ 	}
+ 	members, err := b.codecTable(t.marshal())
+ 	if err != nil {

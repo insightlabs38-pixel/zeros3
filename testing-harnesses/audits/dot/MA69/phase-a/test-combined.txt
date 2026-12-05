@@ -1,0 +1,123 @@
+=== RUN   TestMA69Native
+=== RUN   TestMA69Native/linux-amd64-v1-linked
+    ma69_test.go:150: identities object=881c882f5c54383fbf99151960c3a9ad482f0a4b6ce019ddec6d7ff1abb3fdfd canonical=50a58f600905d13768ceebb35bac62ea89dae6147d14332e92621d70455adaf7 recipe=f9af7f88e33a97c72d3da9103ea572b1e091294c09a5862f4148e1b4c1fcb2b6 units=3379 exceptions=0
+    ma69_test.go:158: range=raw-4k output=4096 read_B=4096 calls=1
+    ma69_test.go:158: range=code-early-4k output=4096 read_B=4621 calls=1
+    ma69_test.go:158: range=code-mid-4k output=4096 read_B=35853 calls=1
+    ma69_test.go:158: range=code-late-4k output=4096 read_B=63501 calls=1
+    ma69_test.go:158: range=code-cross-4k output=4096 read_B=69133 calls=1
+    ma69_test.go:158: range=code-tail-4k output=4096 read_B=67421 calls=3
+    ma69_test.go:158: range=code-64k output=65536 read_B=65849 calls=1
+    ma69_test.go:158: range=pointer-4k output=4096 read_B=4104 calls=1
+    ma69_test.go:158: range=whole output=1814346 read_B=1814346 calls=21
+    ma69_test.go:182: boundary checks=301
+=== RUN   TestMA69Native/linux-amd64-v1-stripped
+    ma69_test.go:150: identities object=e87ce65542bfd87bed769a1ea389c0b0226839acd30229f3b004b214e8297521 canonical=4659bda027f6b5834dc2cfaf6349c92359743754c281f256c4491f7a7cdd917c recipe=52c81eda683a6c4a857d6afa70233b2e35c40eee361406e219ab1f64d21603e6 units=2642 exceptions=0
+    ma69_test.go:158: range=raw-4k output=4096 read_B=4096 calls=1
+    ma69_test.go:158: range=code-early-4k output=4096 read_B=4621 calls=1
+    ma69_test.go:158: range=code-mid-4k output=4096 read_B=35853 calls=1
+    ma69_test.go:158: range=code-late-4k output=4096 read_B=63501 calls=1
+    ma69_test.go:158: range=code-cross-4k output=4096 read_B=69133 calls=1
+    ma69_test.go:158: range=code-tail-4k output=4096 read_B=67421 calls=3
+    ma69_test.go:158: range=code-64k output=65536 read_B=65849 calls=1
+    ma69_test.go:158: range=pointer-4k output=4096 read_B=4104 calls=1
+    ma69_test.go:158: range=whole output=1654908 read_B=1654908 calls=19
+    ma69_test.go:182: boundary checks=280
+=== RUN   TestMA69Native/windows-amd64-v1-linked
+    ma69_test.go:150: identities object=8cad0c096580ae9089bb0a60d7e88eafa4ce94d3503aea65ee6d1d320c2d554e canonical=4b19a76b4421aa18c3a48ac973e702a70d9b7649cae29947ceae31ec4dbedd9c recipe=efc4c8bded0242d6b46eb97061267025771df2f325f7ea342e94ecfef2feb8ac units=3503 exceptions=0
+    ma69_test.go:158: range=raw-4k output=4096 read_B=4104 calls=2
+    ma69_test.go:158: range=code-early-4k output=4096 read_B=4621 calls=1
+    ma69_test.go:158: range=code-mid-4k output=4096 read_B=35853 calls=1
+    ma69_test.go:158: range=code-late-4k output=4096 read_B=63501 calls=1
+    ma69_test.go:158: range=code-cross-4k output=4096 read_B=69133 calls=1
+    ma69_test.go:158: range=code-tail-4k output=4096 read_B=47869 calls=3
+    ma69_test.go:158: range=code-64k output=65536 read_B=65849 calls=1
+    ma69_test.go:158: range=pointer-4k output=4096 read_B=4104 calls=1
+    ma69_test.go:158: range=whole output=1944576 read_B=1944576 calls=16
+    ma69_test.go:182: boundary checks=245
+=== RUN   TestMA69Native/windows-amd64-v1-stripped
+    ma69_test.go:150: identities object=d63105edbe3518b30e115e5f1e094f9b270a975af828afb75e5ef381a220f8e2 canonical=dfdc38da51af2e1a5ce50f5145891c39741d31e85c26c4fbdf37c01ca9b895f9 recipe=a4f99bb1eec5d3a8569f0f9732ce6e5bb5d5b7c55fa506987beb945b88b7ba17 units=2729 exceptions=0
+    ma69_test.go:158: range=raw-4k output=4096 read_B=4104 calls=2
+    ma69_test.go:158: range=code-early-4k output=4096 read_B=4621 calls=1
+    ma69_test.go:158: range=code-mid-4k output=4096 read_B=35853 calls=1
+    ma69_test.go:158: range=code-late-4k output=4096 read_B=63501 calls=1
+    ma69_test.go:158: range=code-cross-4k output=4096 read_B=69133 calls=1
+    ma69_test.go:158: range=code-tail-4k output=4096 read_B=47869 calls=3
+    ma69_test.go:158: range=code-64k output=65536 read_B=65849 calls=1
+    ma69_test.go:158: range=pointer-4k output=4096 read_B=4104 calls=1
+    ma69_test.go:158: range=whole output=1799168 read_B=1799168 calls=14
+    ma69_test.go:182: boundary checks=224
+=== RUN   TestMA69Native/linux-arm64-v1-stripped
+    ma69_test.go:136: unsupported bytes=1638524 source_read_B=588 source_calls=4 err=representation: unsupported version or kind: executable: unsupported or malformed: ELF class, data or machine
+=== RUN   TestMA69Native/linux-amd64-v2-linked
+    ma69_test.go:150: identities object=81a255552aa899a3915364a2fb95c0d4542d7fc00a0a2f6a80e7804cb4eb2b88 canonical=fdd6db93e23306eba6b3a3be61e873aecbf29e36565be74945349d26a96d6761 recipe=83e0faf9157516847d57525b32127984babedc01cf44fb6dc09a1a9ead7f2c56 units=3379 exceptions=0
+    ma69_test.go:158: range=raw-4k output=4096 read_B=4096 calls=1
+    ma69_test.go:158: range=code-early-4k output=4096 read_B=4621 calls=1
+    ma69_test.go:158: range=code-mid-4k output=4096 read_B=35853 calls=1
+    ma69_test.go:158: range=code-late-4k output=4096 read_B=63501 calls=1
+    ma69_test.go:158: range=code-cross-4k output=4096 read_B=69133 calls=1
+    ma69_test.go:158: range=code-tail-4k output=4096 read_B=5277 calls=3
+    ma69_test.go:158: range=code-64k output=65536 read_B=65849 calls=1
+    ma69_test.go:158: range=pointer-4k output=4096 read_B=4104 calls=1
+    ma69_test.go:158: range=whole output=1818442 read_B=1818442 calls=21
+    ma69_test.go:182: boundary checks=308
+=== RUN   TestMA69Native/linux-amd64-v2-stripped
+    ma69_test.go:150: identities object=c9aa767eef0308f232ebd2e74d791939f883b24c71da3a82b159080d3a17b2a0 canonical=176d7eac353fe22f7c382c211e8b9d48b834d2288995d7ec0146598eeb744658 recipe=45da775c69930e1563449ee30b3a353afdc3006d7284fd95ce57cf7a1d6d3505 units=2642 exceptions=0
+    ma69_test.go:158: range=raw-4k output=4096 read_B=4096 calls=1
+    ma69_test.go:158: range=code-early-4k output=4096 read_B=4621 calls=1
+    ma69_test.go:158: range=code-mid-4k output=4096 read_B=35853 calls=1
+    ma69_test.go:158: range=code-late-4k output=4096 read_B=63501 calls=1
+    ma69_test.go:158: range=code-cross-4k output=4096 read_B=69133 calls=1
+    ma69_test.go:158: range=code-tail-4k output=4096 read_B=5277 calls=3
+    ma69_test.go:158: range=code-64k output=65536 read_B=65849 calls=1
+    ma69_test.go:158: range=pointer-4k output=4096 read_B=4104 calls=1
+    ma69_test.go:158: range=whole output=1659004 read_B=1659004 calls=19
+    ma69_test.go:182: boundary checks=287
+=== RUN   TestMA69Native/windows-amd64-v2-linked
+    ma69_test.go:150: identities object=68fb87a540bcdd7dd1bc0f311b5e8917b18eed9f8ea76048e10588bcfa5bb858 canonical=a080198e65289cfdd13ba6ca4176606d88c50e42d34007810eaf1001215a436e recipe=4bcc60c32f50ba37f25d228981cba85007bd6a8e287608998d1c8b99de3819b1 units=3503 exceptions=0
+    ma69_test.go:158: range=raw-4k output=4096 read_B=4104 calls=2
+    ma69_test.go:158: range=code-early-4k output=4096 read_B=4621 calls=1
+    ma69_test.go:158: range=code-mid-4k output=4096 read_B=35853 calls=1
+    ma69_test.go:158: range=code-late-4k output=4096 read_B=63501 calls=1
+    ma69_test.go:158: range=code-cross-4k output=4096 read_B=69133 calls=1
+    ma69_test.go:158: range=code-tail-4k output=4096 read_B=51261 calls=3
+    ma69_test.go:158: range=code-64k output=65536 read_B=65849 calls=1
+    ma69_test.go:158: range=pointer-4k output=4096 read_B=4104 calls=1
+    ma69_test.go:158: range=whole output=1948160 read_B=1948160 calls=16
+    ma69_test.go:182: boundary checks=245
+=== RUN   TestMA69Native/windows-amd64-v2-stripped
+    ma69_test.go:150: identities object=d63e8c319abdeb342a21079adbfacdd8542407a25bed1e8214d16e7a0459c23d canonical=0bfdd865b25ecb51f812f61fb95d9786426173f7ac7b246a1a412b1e359c880c recipe=9994cd9fc5ce4b9fd2013ed7c2805c03b6c729834b9bc1dd15126dc8d9e45247 units=2729 exceptions=0
+    ma69_test.go:158: range=raw-4k output=4096 read_B=4104 calls=2
+    ma69_test.go:158: range=code-early-4k output=4096 read_B=4621 calls=1
+    ma69_test.go:158: range=code-mid-4k output=4096 read_B=35853 calls=1
+    ma69_test.go:158: range=code-late-4k output=4096 read_B=63501 calls=1
+    ma69_test.go:158: range=code-cross-4k output=4096 read_B=69133 calls=1
+    ma69_test.go:158: range=code-tail-4k output=4096 read_B=51261 calls=3
+    ma69_test.go:158: range=code-64k output=65536 read_B=65849 calls=1
+    ma69_test.go:158: range=pointer-4k output=4096 read_B=4104 calls=1
+    ma69_test.go:158: range=whole output=1802752 read_B=1802752 calls=14
+    ma69_test.go:182: boundary checks=224
+=== RUN   TestMA69Native/gofmt-holdout
+    ma69_test.go:150: identities object=fe5c6dadec9921086c88f00a9b27dfd130b45c4bd331d7aed45ac20f41b77b8b canonical=c3599e6b0e9b9afc0158d46c4f3d72892a7b6675b204c145847ef384b9240010 recipe=05642f79b3c70e31f86266427171df846024312a8501792b1ea39a5163a1c45a units=4311 exceptions=0
+    ma69_test.go:158: range=raw-4k output=4096 read_B=4096 calls=1
+    ma69_test.go:158: range=code-early-4k output=4096 read_B=4613 calls=1
+    ma69_test.go:158: range=code-mid-4k output=4096 read_B=35845 calls=1
+    ma69_test.go:158: range=code-late-4k output=4096 read_B=63493 calls=1
+    ma69_test.go:158: range=code-cross-4k output=4096 read_B=69125 calls=1
+    ma69_test.go:158: range=code-tail-4k output=4096 read_B=37597 calls=3
+    ma69_test.go:158: range=code-64k output=65536 read_B=65849 calls=1
+    ma69_test.go:158: range=pointer-4k output=4096 read_B=4104 calls=1
+    ma69_test.go:158: range=whole output=3144728 read_B=3144733 calls=24
+    ma69_test.go:182: boundary checks=378
+--- PASS: TestMA69Native (0.69s)
+    --- PASS: TestMA69Native/linux-amd64-v1-linked (0.23s)
+    --- PASS: TestMA69Native/linux-amd64-v1-stripped (0.05s)
+    --- PASS: TestMA69Native/windows-amd64-v1-linked (0.06s)
+    --- PASS: TestMA69Native/windows-amd64-v1-stripped (0.06s)
+    --- PASS: TestMA69Native/linux-arm64-v1-stripped (0.00s)
+    --- PASS: TestMA69Native/linux-amd64-v2-linked (0.05s)
+    --- PASS: TestMA69Native/linux-amd64-v2-stripped (0.04s)
+    --- PASS: TestMA69Native/windows-amd64-v2-linked (0.06s)
+    --- PASS: TestMA69Native/windows-amd64-v2-stripped (0.04s)
+    --- PASS: TestMA69Native/gofmt-holdout (0.09s)
+PASS

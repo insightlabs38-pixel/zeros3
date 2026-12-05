@@ -1,0 +1,62 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -99026,7 +99026,7 @@
+ 		}
+ 		reg := slices.Clone(b[r.off : r.off+r.size]) // candidates are tested on original bytes, as the decoder sees them
+ 		out := b[r.off : r.off+r.size]
+-		var spans [][2]int64 // rewritten instructions, region indexes [candidate, slot end)
++		rs := exeRestartRuns{out: make([]uint16, (r.size+exeBlock-1)/exeBlock)}
+ 		for i := int64(0); i < r.size; {
+ 			slot, bias, ok := exeCandidate(reg, 0, i, r.size)
+ 			if !ok {
+@@ -99037,7 +99037,7 @@
+ 			target := r.va + uint64(slot) + 4 + uint64(bias) + uint64(int64(int32(raw)))
+ 			if h, ok := byVA[target]; ok {
+ 				binary.LittleEndian.PutUint32(out[slot:], h)
+-				spans = append(spans, [2]int64{i, slot + 4})
++				rs.add(i, slot+4)
+ 				i = slot + 4
+ 				continue
+ 			}
+@@ -99049,7 +99049,8 @@
+ 			}
+ 			i++
+ 		}
+-		t.restart = append(t.restart, exeRestarts(spans, r.size))
++		rs.flush()
++		t.restart = append(t.restart, rs.out)
+ 	}
+ 	return t, nil
+ }
+@@ -99090,6 +99091,31 @@
+ 	}
+ }
+ 
++// exeRestartRuns merges the integer intervals that cannot serve as restarts.
++type exeRestartRuns struct {
++	out         []uint16
++	from, until int64
++}
++
++func (q *exeRestartRuns) add(start, end int64) {
++	a, b := start+1, end+exeLookBack
++	if a > q.until {
++		q.flush()
++		q.from, q.until = a, b
++	} else {
++		q.until = max(q.until, b)
++	}
++}
++
++func (q *exeRestartRuns) flush() {
++	if q.until == 0 {
++		return
++	}
++	for k := (q.from + exeBlock - 1) / exeBlock; k < int64(len(q.out)) && k*exeBlock < q.until; k++ {
++		q.out[k] = uint16(min(q.until-k*exeBlock, 0xffff))
++	}
++}
++
+ // exeRestarts picks, per block, the first index at or after the block start where a decode may begin: no
+ // rewritten instruction ends within exeLookBack bytes before it or straddles it.
+ func exeRestarts(spans [][2]int64, size int64) []uint16 {

@@ -1,0 +1,43 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -99024,18 +99024,37 @@
+ 			}
+ 			continue
+ 		}
+-		reg := slices.Clone(b[r.off : r.off+r.size]) // candidates are tested on original bytes, as the decoder sees them
+ 		out := b[r.off : r.off+r.size]
++		last := int64(-exeLookBack - 4)
++		var old [4]byte
++		var halo [exeLookBack + 2]byte
+ 		var spans [][2]int64 // rewritten instructions, region indexes [candidate, slot end)
+ 		for i := int64(0); i < r.size; {
+-			slot, bias, ok := exeCandidate(reg, 0, i, r.size)
++			var slot int64
++			var bias uint8
++			var ok bool
++			if i-exeLookBack < last+4 {
++				// Candidate recognition looks behind at most five bytes, and
++				// each rewrite advances at least five. Only the last replaced
++				// slot can overlap the original bytes needed by this candidate.
++				a, b := max(0, i-exeLookBack), min(r.size, i+2)
++				copy(halo[:], out[a:b])
++				if p, q := max(a, last), min(b, last+4); p < q {
++					copy(halo[p-a:q-a], old[p-last:q-last])
++				}
++				slot, bias, ok = exeCandidate(halo[:b-a], a, i, r.size)
++			} else {
++				slot, bias, ok = exeCandidate(out, 0, i, r.size)
++			}
+ 			if !ok {
+ 				i++
+ 				continue
+ 			}
+-			raw := binary.LittleEndian.Uint32(reg[slot:])
++			raw := binary.LittleEndian.Uint32(out[slot:])
+ 			target := r.va + uint64(slot) + 4 + uint64(bias) + uint64(int64(int32(raw)))
+ 			if h, ok := byVA[target]; ok {
++				binary.LittleEndian.PutUint32(old[:], raw)
++				last = slot
+ 				binary.LittleEndian.PutUint32(out[slot:], h)
+ 				spans = append(spans, [2]int64{i, slot + 4})
+ 				i = slot + 4
