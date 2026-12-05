@@ -1,0 +1,89 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -109689,6 +109689,61 @@
+ 	return cost
+ }
+ 
++type ncNumcore_affChoice struct{ a, c float32 }
++
++// Share sample unpacking but preserve each candidate's native expression,
++// finite fallback and first-on-tie ordering.
++func ncNumcore_affCosts(d ncNumcoreDType, base ncNumcoreBase, target []byte, lo, hi, stride int, cands [4]ncNumcore_affChoice) (scores [4]int) {
++	w := d.Width()
++	mask := ncNumcoreMask(w)
++	var same [4]int
++	for j, c := range cands {
++		same[j] = j
++		for k := 0; k < j; k++ {
++			p := cands[k]
++			if math.Float32bits(c.a) == math.Float32bits(p.a) && math.Float32bits(c.c) == math.Float32bits(p.c) {
++				same[j] = k
++				break
++			}
++		}
++	}
++	for i := lo; i < hi; i += stride {
++		b := base.at(i)
++		tk := ncNumcoreKey(ncNumcoreLE(target, w, i), w)
++		finite := ncNumcoreFinite(b)
++		var fallback uint32
++		var have bool
++		for j, c := range cands {
++			if same[j] != j {
++				continue
++			}
++			var pv uint32
++			ok := false
++			if finite {
++				y := float64(float64(c.a)*b) + float64(c.c)
++				if ncNumcoreFinite(y) {
++					pv = ncNumcoreFromF64(d, y)
++					ok = true
++				}
++			}
++			if !ok {
++				if !have {
++					fallback = ncNumcore_idPred(d, base, i)
++					have = true
++				}
++				pv = fallback
++			}
++			scores[j] += ncNumcoreBitlen(ncNumcoreZigzag((tk-ncNumcoreKey(pv, w))&mask, w))
++		}
++	}
++	for j, k := range same {
++		if j != k {
++			scores[j] = scores[k]
++		}
++	}
++	return scores
++}
++
+ // FitAffineRobust chooses per group among identity, least-squares, scale-only and offset-only
+ // coefficients by the residual bit-length proxy instead of squared error (squared error is
+ // dominated by the few large movers and loses to identity on the typical element).
+@@ -109717,17 +109772,18 @@
+ 		for i := lo; i < hi; i += stride {
+ 			s.add(base.at(i), ncNumcoreToF64(tdt, ncNumcoreLE(target, w, i)))
+ 		}
+-		type cand struct{ a, c float32 }
+ 		a0, c0 := s.solve(0)
+ 		as, _ := s.solve(1)
+ 		_, co := s.solve(2)
+-		cands := []cand{{1, 0}, {ncNumcore_roundCoef(a0, prec), ncNumcore_roundCoef(c0, prec)}, {ncNumcore_roundCoef(as, prec), 0}, {1, ncNumcore_roundCoef(co, prec)}}
+-		best, bc := cands[0], ncNumcore_groupCost(tdt, base, target, lo, hi, stride, 1, 0)
+-		for _, c := range cands[1:] {
+-			if cc := ncNumcore_groupCost(tdt, base, target, lo, hi, stride, c.a, c.c); cc < bc {
+-				best, bc = c, cc
++		cands := [4]ncNumcore_affChoice{{1, 0}, {ncNumcore_roundCoef(a0, prec), ncNumcore_roundCoef(c0, prec)}, {ncNumcore_roundCoef(as, prec), 0}, {1, ncNumcore_roundCoef(co, prec)}}
++		scores := ncNumcore_affCosts(tdt, base, target, lo, hi, stride, cands)
++		pick := 0
++		for j := 1; j < len(scores); j++ {
++			if scores[j] < scores[pick] {
++				pick = j
+ 			}
+ 		}
++		best := cands[pick]
+ 		p.Coef[2*k], p.Coef[2*k+1] = best.a, best.c
+ 	}
+ 	return p

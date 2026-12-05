@@ -1,0 +1,45 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -109777,7 +109777,7 @@
+ 		raw = append(raw, byte(acc))
+ 	}
+ 	f := ncNumcore_normFreqs(cnt)
+-	tab, err := ncNumcore_newTab(f)
++	tab, err := ncNumcore_newEncodeTab(f)
+ 	if err != nil {
+ 		return nil, false
+ 	}
+@@ -110004,7 +110004,7 @@
+ 	for i := range cnt {
+ 		f := ncNumcore_normFreqs(cnt[i])
+ 		hdr = ncNumcore_appendFreqs(hdr, f)
+-		tabs[i], _ = ncNumcore_newTab(f)
++		tabs[i], _ = ncNumcore_newEncodeTab(f)
+ 	}
+ 	raw := make([]byte, 0, (rawBits+7)/8)
+ 	var acc uint64
+@@ -110972,6 +110972,24 @@
+ 	return t, nil
+ }
+ 
++// The encoder needs only frequencies and interval starts, not a decoded-slot table.
++func ncNumcore_newEncodeTab(freq []uint16) (*ncNumcore_ransTab, error) {
++	t := &ncNumcore_ransTab{freq: freq, start: make([]uint16, len(freq)+1)}
++	n := 0
++	for i, f := range freq {
++		t.start[i] = uint16(n)
++		n += int(f)
++		if n > ncNumcore_ransM {
++			return nil, ncNumcoreErrCorrupt
++		}
++	}
++	if n != 0 && n != ncNumcore_ransM {
++		return nil, ncNumcoreErrCorrupt
++	}
++	t.start[len(freq)] = uint16(n)
++	return t, nil
++}
++
+ func ncNumcore_appendFreqs(b []byte, f []uint16) []byte {
+ 	nz := 0
+ 	for _, v := range f {

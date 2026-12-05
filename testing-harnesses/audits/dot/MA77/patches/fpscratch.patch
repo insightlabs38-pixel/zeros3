@@ -1,0 +1,27 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -109753,7 +109753,6 @@
+ 	w := d.Width()
+ 	n := len(words) / w
+ 	cnt := make([]uint32, 1<<eb)
+-	syms := make([]uint8, n)
+ 	rawN := uint(8*w) - eb
+ 	raw := make([]byte, 0, n*int(rawN)/8+8)
+ 	var acc uint64
+@@ -109762,7 +109761,6 @@
+ 	for i := 0; i < n; i++ {
+ 		v := ncNumcoreLE(words, w, i)
+ 		e := (v >> sh) & (1<<eb - 1)
+-		syms[i] = uint8(e)
+ 		cnt[e]++
+ 		r := v&lowMask | (v>>(sh+eb))<<sh
+ 		acc |= uint64(r) << nacc
+@@ -109785,7 +109783,7 @@
+ 	out = binary.AppendUvarint(out, uint64(len(raw)))
+ 	enc := ncNumcore_newRansEnc()
+ 	for i := n - 1; i >= 0; i-- {
+-		s := int(syms[i])
++		s := int((ncNumcoreLE(words, w, i) >> sh) & (1<<eb - 1))
+ 		enc.put(i&1, uint32(tab.freq[s]), uint32(tab.start[s]))
+ 	}
+ 	out = append(out, enc.finish()...)

@@ -1,0 +1,21 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -109526,7 +109526,8 @@
+ 	}
+ 	mulD(om, k, Q)
+ 	ncNumcore_orth(Q, rows, k)
+-	W := make([]float64, cols*k)
++	// Omega is dead. The power and final transpose products clear their destination.
++	W := om
+ 	for it := 0; it < iters; it++ {
+ 		mulDT(Q, k, W)
+ 		ncNumcore_orth(W, cols, k)
+@@ -109534,7 +109535,7 @@
+ 		ncNumcore_orth(Q, rows, k)
+ 	}
+ 	// B = Q^T D  (k x cols) = (D^T Q)^T ; Z = D^T Q (cols x k)
+-	Z := make([]float64, cols*k)
++	Z := W
+ 	mulDT(Q, k, Z)
+ 	// small SVD of B via eigen-decomposition of Z^T Z (k x k): B B^T = Z^T Z
+ 	G := make([]float64, k*k)

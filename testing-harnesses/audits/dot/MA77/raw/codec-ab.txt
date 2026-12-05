@@ -1,0 +1,174 @@
+variant=stock run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA77Codecs/smb/4096/fpe-2         	    3369	     31093 ns/op	 131.73 MB/s	   23778 B/op	      33 allocs/op
+BenchmarkMA77Codecs/smb/4096/nrc-2         	    1471	     61724 ns/op	  66.36 MB/s	   23848 B/op	      31 allocs/op
+BenchmarkMA77Codecs/smb/4096/stock-ctx4-shift-2         	    3154	     46241 ns/op	  88.58 MB/s	   47432 B/op	      51 allocs/op
+BenchmarkMA77Codecs/smb/16384/fpe-2                     	    1141	     96043 ns/op	 170.59 MB/s	   62976 B/op	      38 allocs/op
+BenchmarkMA77Codecs/smb/16384/nrc-2                     	     552	    196514 ns/op	  83.37 MB/s	   44696 B/op	      35 allocs/op
+BenchmarkMA77Codecs/smb/16384/stock-ctx4-shift-2        	     939	    111629 ns/op	 146.77 MB/s	   80888 B/op	      57 allocs/op
+BenchmarkMA77Codecs/smb/65536/fpe-2                     	     216	    445888 ns/op	 146.98 MB/s	  227457 B/op	      47 allocs/op
+BenchmarkMA77Codecs/smb/65536/nrc-2                     	     151	    670822 ns/op	  97.70 MB/s	  128504 B/op	      39 allocs/op
+BenchmarkMA77Codecs/smb/65536/stock-ctx4-shift-2        	     261	    384793 ns/op	 170.31 MB/s	  214234 B/op	      65 allocs/op
+BenchmarkMA77Codecs/smb/131072/fpe-2                    	     100	   1003501 ns/op	 130.61 MB/s	  421890 B/op	      51 allocs/op
+BenchmarkMA77Codecs/smb/131072/nrc-2                    	      74	   1521437 ns/op	  86.15 MB/s	  239608 B/op	      41 allocs/op
+BenchmarkMA77Codecs/smb/131072/stock-ctx4-shift-2       	      87	   2790322 ns/op	  46.97 MB/s	  385756 B/op	      69 allocs/op
+BenchmarkMA77Codecs/p2/4096/fpe-2                       	    3768	     34142 ns/op	 119.97 MB/s	   23568 B/op	      33 allocs/op
+BenchmarkMA77Codecs/p2/4096/nrc-2                       	    1892	     51741 ns/op	  79.16 MB/s	   23848 B/op	      31 allocs/op
+BenchmarkMA77Codecs/p2/4096/stock-ctx4-shift-2          	    2863	     42413 ns/op	  96.57 MB/s	   47432 B/op	      51 allocs/op
+BenchmarkMA77Codecs/p2/16384/fpe-2                      	    1102	     92550 ns/op	 177.03 MB/s	   61520 B/op	      36 allocs/op
+BenchmarkMA77Codecs/p2/16384/nrc-2                      	     543	    224702 ns/op	  72.91 MB/s	   45224 B/op	      36 allocs/op
+BenchmarkMA77Codecs/p2/16384/stock-ctx4-shift-2         	     973	     96383 ns/op	 169.99 MB/s	   80024 B/op	      57 allocs/op
+BenchmarkMA77Codecs/p2/65536/fpe-2                      	     265	    350486 ns/op	 186.99 MB/s	  241872 B/op	      46 allocs/op
+BenchmarkMA77Codecs/p2/65536/nrc-2                      	     151	    683062 ns/op	  95.94 MB/s	  129656 B/op	      40 allocs/op
+BenchmarkMA77Codecs/p2/65536/stock-ctx4-shift-2         	     252	    377857 ns/op	 173.44 MB/s	  214233 B/op	      65 allocs/op
+BenchmarkMA77Codecs/p2/131072/fpe-2                     	     128	    777329 ns/op	 168.62 MB/s	  469073 B/op	      50 allocs/op
+BenchmarkMA77Codecs/p2/131072/nrc-2                     	      75	   1456458 ns/op	  89.99 MB/s	  239608 B/op	      41 allocs/op
+BenchmarkMA77Codecs/p2/131072/stock-ctx4-shift-2        	     129	    795151 ns/op	 164.84 MB/s	  385753 B/op	      69 allocs/op
+PASS
+variant=combined run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA77Codecs/smb/4096/fpe-2         	    4812	     24223 ns/op	 169.10 MB/s	   13456 B/op	      30 allocs/op
+BenchmarkMA77Codecs/smb/4096/nrc-2         	    3651	     38448 ns/op	 106.53 MB/s	    7976 B/op	      26 allocs/op
+BenchmarkMA77Codecs/smb/4096/stock-ctx4-shift-2         	    4530	     25414 ns/op	 161.17 MB/s	   14664 B/op	      47 allocs/op
+BenchmarkMA77Codecs/smb/16384/fpe-2                     	    1237	     86619 ns/op	 189.15 MB/s	   46516 B/op	      35 allocs/op
+BenchmarkMA77Codecs/smb/16384/nrc-2                     	     673	    173863 ns/op	  94.24 MB/s	   28824 B/op	      30 allocs/op
+BenchmarkMA77Codecs/smb/16384/stock-ctx4-shift-2        	     832	    121697 ns/op	 134.63 MB/s	   48120 B/op	      53 allocs/op
+BenchmarkMA77Codecs/smb/65536/fpe-2                     	     271	    623230 ns/op	 105.16 MB/s	  186418 B/op	      44 allocs/op
+BenchmarkMA77Codecs/smb/65536/nrc-2                     	     135	   1243058 ns/op	  52.72 MB/s	  112634 B/op	      34 allocs/op
+BenchmarkMA77Codecs/smb/65536/stock-ctx4-shift-2        	     100	   2551195 ns/op	  25.69 MB/s	  181465 B/op	      61 allocs/op
+BenchmarkMA77Codecs/smb/131072/fpe-2                    	     130	    819946 ns/op	 159.85 MB/s	  348080 B/op	      48 allocs/op
+BenchmarkMA77Codecs/smb/131072/nrc-2                    	     100	    948942 ns/op	 138.12 MB/s	  223736 B/op	      36 allocs/op
+BenchmarkMA77Codecs/smb/131072/stock-ctx4-shift-2       	     100	    979014 ns/op	 133.88 MB/s	  352986 B/op	      65 allocs/op
+BenchmarkMA77Codecs/p2/4096/fpe-2                       	    3862	     24828 ns/op	 164.98 MB/s	   13248 B/op	      30 allocs/op
+BenchmarkMA77Codecs/p2/4096/nrc-2                       	    2492	     37135 ns/op	 110.30 MB/s	    7976 B/op	      26 allocs/op
+BenchmarkMA77Codecs/p2/4096/stock-ctx4-shift-2          	    3414	     26910 ns/op	 152.21 MB/s	   14664 B/op	      47 allocs/op
+BenchmarkMA77Codecs/p2/16384/fpe-2                      	    1058	    105149 ns/op	 155.82 MB/s	   45056 B/op	      33 allocs/op
+BenchmarkMA77Codecs/p2/16384/nrc-2                      	     934	    105448 ns/op	 155.38 MB/s	   29352 B/op	      31 allocs/op
+BenchmarkMA77Codecs/p2/16384/stock-ctx4-shift-2         	    1219	     87396 ns/op	 187.47 MB/s	   47256 B/op	      53 allocs/op
+BenchmarkMA77Codecs/p2/65536/fpe-2                      	     290	    358924 ns/op	 182.59 MB/s	  200834 B/op	      43 allocs/op
+BenchmarkMA77Codecs/p2/65536/nrc-2                      	     214	    479842 ns/op	 136.58 MB/s	  113784 B/op	      35 allocs/op
+BenchmarkMA77Codecs/p2/65536/stock-ctx4-shift-2         	     234	    409922 ns/op	 159.87 MB/s	  181464 B/op	      61 allocs/op
+BenchmarkMA77Codecs/p2/131072/fpe-2                     	     130	    769058 ns/op	 170.43 MB/s	  395264 B/op	      47 allocs/op
+BenchmarkMA77Codecs/p2/131072/nrc-2                     	     120	    840833 ns/op	 155.88 MB/s	  223737 B/op	      36 allocs/op
+BenchmarkMA77Codecs/p2/131072/stock-ctx4-shift-2        	     100	    927174 ns/op	 141.37 MB/s	  352987 B/op	      65 allocs/op
+PASS
+variant=combined run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA77Codecs/smb/4096/fpe-2         	    4536	     22490 ns/op	 182.12 MB/s	   13456 B/op	      30 allocs/op
+BenchmarkMA77Codecs/smb/4096/nrc-2         	    3771	     32085 ns/op	 127.66 MB/s	    7976 B/op	      26 allocs/op
+BenchmarkMA77Codecs/smb/4096/stock-ctx4-shift-2         	    4246	     23879 ns/op	 171.53 MB/s	   14664 B/op	      47 allocs/op
+BenchmarkMA77Codecs/smb/16384/fpe-2                     	    1172	     86174 ns/op	 190.13 MB/s	   46517 B/op	      35 allocs/op
+BenchmarkMA77Codecs/smb/16384/nrc-2                     	     912	    129141 ns/op	 126.87 MB/s	   28824 B/op	      30 allocs/op
+BenchmarkMA77Codecs/smb/16384/stock-ctx4-shift-2        	     519	    232424 ns/op	  70.49 MB/s	   48120 B/op	      53 allocs/op
+BenchmarkMA77Codecs/smb/65536/fpe-2                     	      79	   1667484 ns/op	  39.30 MB/s	  186417 B/op	      44 allocs/op
+BenchmarkMA77Codecs/smb/65536/nrc-2                     	     104	    899861 ns/op	  72.83 MB/s	  112632 B/op	      34 allocs/op
+BenchmarkMA77Codecs/smb/65536/stock-ctx4-shift-2        	     248	    501214 ns/op	 130.75 MB/s	  181464 B/op	      61 allocs/op
+BenchmarkMA77Codecs/smb/131072/fpe-2                    	     136	    733069 ns/op	 178.80 MB/s	  348080 B/op	      48 allocs/op
+BenchmarkMA77Codecs/smb/131072/nrc-2                    	     100	    868935 ns/op	 150.84 MB/s	  223736 B/op	      36 allocs/op
+BenchmarkMA77Codecs/smb/131072/stock-ctx4-shift-2       	     135	    756767 ns/op	 173.20 MB/s	  352987 B/op	      65 allocs/op
+BenchmarkMA77Codecs/p2/4096/fpe-2                       	    4234	     21617 ns/op	 189.48 MB/s	   13248 B/op	      30 allocs/op
+BenchmarkMA77Codecs/p2/4096/nrc-2                       	    3453	     29437 ns/op	 139.14 MB/s	    7976 B/op	      26 allocs/op
+BenchmarkMA77Codecs/p2/4096/stock-ctx4-shift-2          	    3708	     24609 ns/op	 166.44 MB/s	   14664 B/op	      47 allocs/op
+BenchmarkMA77Codecs/p2/16384/fpe-2                      	    1174	     85837 ns/op	 190.87 MB/s	   45056 B/op	      33 allocs/op
+BenchmarkMA77Codecs/p2/16384/nrc-2                      	     711	    130417 ns/op	 125.63 MB/s	   29352 B/op	      31 allocs/op
+BenchmarkMA77Codecs/p2/16384/stock-ctx4-shift-2         	    1303	     80683 ns/op	 203.07 MB/s	   47256 B/op	      53 allocs/op
+BenchmarkMA77Codecs/p2/65536/fpe-2                      	     243	    468926 ns/op	 139.76 MB/s	  200832 B/op	      43 allocs/op
+BenchmarkMA77Codecs/p2/65536/nrc-2                      	     238	    421760 ns/op	 155.39 MB/s	  113784 B/op	      35 allocs/op
+BenchmarkMA77Codecs/p2/65536/stock-ctx4-shift-2         	     266	    422368 ns/op	 155.16 MB/s	  181464 B/op	      61 allocs/op
+BenchmarkMA77Codecs/p2/131072/fpe-2                     	     127	    800230 ns/op	 163.79 MB/s	  395264 B/op	      47 allocs/op
+BenchmarkMA77Codecs/p2/131072/nrc-2                     	     118	    843332 ns/op	 155.42 MB/s	  223736 B/op	      36 allocs/op
+BenchmarkMA77Codecs/p2/131072/stock-ctx4-shift-2        	     130	    769823 ns/op	 170.26 MB/s	  352986 B/op	      65 allocs/op
+PASS
+variant=stock run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA77Codecs/smb/4096/fpe-2         	    3670	     30638 ns/op	 133.69 MB/s	   23776 B/op	      33 allocs/op
+BenchmarkMA77Codecs/smb/4096/nrc-2         	    1490	     69340 ns/op	  59.07 MB/s	   23848 B/op	      31 allocs/op
+BenchmarkMA77Codecs/smb/4096/stock-ctx4-shift-2         	    3091	     34709 ns/op	 118.01 MB/s	   47434 B/op	      51 allocs/op
+BenchmarkMA77Codecs/smb/16384/fpe-2                     	    1274	    166588 ns/op	  98.35 MB/s	   62976 B/op	      38 allocs/op
+BenchmarkMA77Codecs/smb/16384/nrc-2                     	     274	    389780 ns/op	  42.03 MB/s	   44696 B/op	      35 allocs/op
+BenchmarkMA77Codecs/smb/16384/stock-ctx4-shift-2        	     842	    131270 ns/op	 124.81 MB/s	   80888 B/op	      57 allocs/op
+BenchmarkMA77Codecs/smb/65536/fpe-2                     	     207	    412341 ns/op	 158.94 MB/s	  227457 B/op	      47 allocs/op
+BenchmarkMA77Codecs/smb/65536/nrc-2                     	     150	    726504 ns/op	  90.21 MB/s	  128504 B/op	      39 allocs/op
+BenchmarkMA77Codecs/smb/65536/stock-ctx4-shift-2        	     261	    381871 ns/op	 171.62 MB/s	  214233 B/op	      65 allocs/op
+BenchmarkMA77Codecs/smb/131072/fpe-2                    	     134	    745822 ns/op	 175.74 MB/s	  421889 B/op	      51 allocs/op
+BenchmarkMA77Codecs/smb/131072/nrc-2                    	      76	   1371835 ns/op	  95.54 MB/s	  239608 B/op	      41 allocs/op
+BenchmarkMA77Codecs/smb/131072/stock-ctx4-shift-2       	     132	    771529 ns/op	 169.89 MB/s	  385754 B/op	      69 allocs/op
+BenchmarkMA77Codecs/p2/4096/fpe-2                       	    3326	     30786 ns/op	 133.05 MB/s	   23568 B/op	      33 allocs/op
+BenchmarkMA77Codecs/p2/4096/nrc-2                       	    1748	     56405 ns/op	  72.62 MB/s	   23848 B/op	      31 allocs/op
+BenchmarkMA77Codecs/p2/4096/stock-ctx4-shift-2          	    2826	     41714 ns/op	  98.19 MB/s	   47432 B/op	      51 allocs/op
+BenchmarkMA77Codecs/p2/16384/fpe-2                      	    1184	     91871 ns/op	 178.34 MB/s	   61520 B/op	      36 allocs/op
+BenchmarkMA77Codecs/p2/16384/nrc-2                      	     524	    183345 ns/op	  89.36 MB/s	   45224 B/op	      36 allocs/op
+BenchmarkMA77Codecs/p2/16384/stock-ctx4-shift-2         	    1056	     97148 ns/op	 168.65 MB/s	   80024 B/op	      57 allocs/op
+BenchmarkMA77Codecs/p2/65536/fpe-2                      	     304	    358850 ns/op	 182.63 MB/s	  241873 B/op	      46 allocs/op
+BenchmarkMA77Codecs/p2/65536/nrc-2                      	     146	    730676 ns/op	  89.69 MB/s	  129657 B/op	      40 allocs/op
+BenchmarkMA77Codecs/p2/65536/stock-ctx4-shift-2         	     229	    420288 ns/op	 155.93 MB/s	  214236 B/op	      65 allocs/op
+BenchmarkMA77Codecs/p2/131072/fpe-2                     	     100	    863191 ns/op	 151.85 MB/s	  469073 B/op	      50 allocs/op
+BenchmarkMA77Codecs/p2/131072/nrc-2                     	      72	   1419972 ns/op	  92.31 MB/s	  239608 B/op	      41 allocs/op
+BenchmarkMA77Codecs/p2/131072/stock-ctx4-shift-2        	     129	    781578 ns/op	 167.70 MB/s	  385756 B/op	      69 allocs/op
+PASS
+variant=stock run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA77Codecs/smb/4096/fpe-2         	    2433	     50185 ns/op	  81.62 MB/s	   23778 B/op	      33 allocs/op
+BenchmarkMA77Codecs/smb/4096/nrc-2         	     921	    104242 ns/op	  39.29 MB/s	   23848 B/op	      31 allocs/op
+BenchmarkMA77Codecs/smb/4096/stock-ctx4-shift-2         	    1372	     82679 ns/op	  49.54 MB/s	   47432 B/op	      51 allocs/op
+BenchmarkMA77Codecs/smb/16384/fpe-2                     	    1024	     97715 ns/op	 167.67 MB/s	   62976 B/op	      38 allocs/op
+BenchmarkMA77Codecs/smb/16384/nrc-2                     	     522	    182540 ns/op	  89.76 MB/s	   44696 B/op	      35 allocs/op
+BenchmarkMA77Codecs/smb/16384/stock-ctx4-shift-2        	     997	     92799 ns/op	 176.55 MB/s	   80888 B/op	      57 allocs/op
+BenchmarkMA77Codecs/smb/65536/fpe-2                     	     296	    334818 ns/op	 195.74 MB/s	  227457 B/op	      47 allocs/op
+BenchmarkMA77Codecs/smb/65536/nrc-2                     	     100	    946259 ns/op	  69.26 MB/s	  128504 B/op	      39 allocs/op
+BenchmarkMA77Codecs/smb/65536/stock-ctx4-shift-2        	     219	    489729 ns/op	 133.82 MB/s	  214236 B/op	      65 allocs/op
+BenchmarkMA77Codecs/smb/131072/fpe-2                    	     124	    823455 ns/op	 159.17 MB/s	  421890 B/op	      51 allocs/op
+BenchmarkMA77Codecs/smb/131072/nrc-2                    	      70	   1650990 ns/op	  79.39 MB/s	  239608 B/op	      41 allocs/op
+BenchmarkMA77Codecs/smb/131072/stock-ctx4-shift-2       	     124	    798092 ns/op	 164.23 MB/s	  385754 B/op	      69 allocs/op
+BenchmarkMA77Codecs/p2/4096/fpe-2                       	    3763	     27444 ns/op	 149.25 MB/s	   23568 B/op	      33 allocs/op
+BenchmarkMA77Codecs/p2/4096/nrc-2                       	    1868	     50180 ns/op	  81.63 MB/s	   23848 B/op	      31 allocs/op
+BenchmarkMA77Codecs/p2/4096/stock-ctx4-shift-2          	    3621	     36140 ns/op	 113.34 MB/s	   47432 B/op	      51 allocs/op
+BenchmarkMA77Codecs/p2/16384/fpe-2                      	    1164	     96678 ns/op	 169.47 MB/s	   61520 B/op	      36 allocs/op
+BenchmarkMA77Codecs/p2/16384/nrc-2                      	     536	    189308 ns/op	  86.55 MB/s	   45224 B/op	      36 allocs/op
+BenchmarkMA77Codecs/p2/16384/stock-ctx4-shift-2         	    1166	    108093 ns/op	 151.57 MB/s	   80024 B/op	      57 allocs/op
+BenchmarkMA77Codecs/p2/65536/fpe-2                      	     224	    430129 ns/op	 152.36 MB/s	  241873 B/op	      46 allocs/op
+BenchmarkMA77Codecs/p2/65536/nrc-2                      	     142	    704262 ns/op	  93.06 MB/s	  129656 B/op	      40 allocs/op
+BenchmarkMA77Codecs/p2/65536/stock-ctx4-shift-2         	     290	    449795 ns/op	 145.70 MB/s	  214233 B/op	      65 allocs/op
+BenchmarkMA77Codecs/p2/131072/fpe-2                     	     121	    821751 ns/op	 159.50 MB/s	  469073 B/op	      50 allocs/op
+BenchmarkMA77Codecs/p2/131072/nrc-2                     	      80	   3129795 ns/op	  41.88 MB/s	  239608 B/op	      41 allocs/op
+BenchmarkMA77Codecs/p2/131072/stock-ctx4-shift-2        	      43	   4930080 ns/op	  26.59 MB/s	  385754 B/op	      69 allocs/op
+PASS
+variant=combined run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA77Codecs/smb/4096/fpe-2         	    3348	     28440 ns/op	 144.02 MB/s	   13456 B/op	      30 allocs/op
+BenchmarkMA77Codecs/smb/4096/nrc-2         	    3883	     32422 ns/op	 126.33 MB/s	    7976 B/op	      26 allocs/op
+BenchmarkMA77Codecs/smb/4096/stock-ctx4-shift-2         	    2841	     32502 ns/op	 126.02 MB/s	   14664 B/op	      47 allocs/op
+BenchmarkMA77Codecs/smb/16384/fpe-2                     	    1351	     87141 ns/op	 188.02 MB/s	   46512 B/op	      35 allocs/op
+BenchmarkMA77Codecs/smb/16384/nrc-2                     	     760	    114581 ns/op	 142.99 MB/s	   28824 B/op	      30 allocs/op
+BenchmarkMA77Codecs/smb/16384/stock-ctx4-shift-2        	    1238	     87552 ns/op	 187.13 MB/s	   48120 B/op	      53 allocs/op
+BenchmarkMA77Codecs/smb/65536/fpe-2                     	     282	    357752 ns/op	 183.19 MB/s	  186416 B/op	      44 allocs/op
+BenchmarkMA77Codecs/smb/65536/nrc-2                     	     218	    437654 ns/op	 149.74 MB/s	  112632 B/op	      34 allocs/op
+BenchmarkMA77Codecs/smb/65536/stock-ctx4-shift-2        	     284	    371674 ns/op	 176.33 MB/s	  181465 B/op	      61 allocs/op
+BenchmarkMA77Codecs/smb/131072/fpe-2                    	     139	    746267 ns/op	 175.64 MB/s	  348080 B/op	      48 allocs/op
+BenchmarkMA77Codecs/smb/131072/nrc-2                    	     120	    847653 ns/op	 154.63 MB/s	  223736 B/op	      36 allocs/op
+BenchmarkMA77Codecs/smb/131072/stock-ctx4-shift-2       	     126	    792830 ns/op	 165.32 MB/s	  352986 B/op	      65 allocs/op
+BenchmarkMA77Codecs/p2/4096/fpe-2                       	    4444	     23073 ns/op	 177.52 MB/s	   13248 B/op	      30 allocs/op
+BenchmarkMA77Codecs/p2/4096/nrc-2                       	    3861	     28391 ns/op	 144.27 MB/s	    7976 B/op	      26 allocs/op
+BenchmarkMA77Codecs/p2/4096/stock-ctx4-shift-2          	    4290	     22908 ns/op	 178.80 MB/s	   14664 B/op	      47 allocs/op
+BenchmarkMA77Codecs/p2/16384/fpe-2                      	    1358	     75078 ns/op	 218.23 MB/s	   45056 B/op	      33 allocs/op
+BenchmarkMA77Codecs/p2/16384/nrc-2                      	    1000	    101993 ns/op	 160.64 MB/s	   29352 B/op	      31 allocs/op
+BenchmarkMA77Codecs/p2/16384/stock-ctx4-shift-2         	    1413	    101103 ns/op	 162.05 MB/s	   47256 B/op	      53 allocs/op
+BenchmarkMA77Codecs/p2/65536/fpe-2                      	     100	    856587 ns/op	  76.51 MB/s	  200833 B/op	      43 allocs/op
+BenchmarkMA77Codecs/p2/65536/nrc-2                      	     100	   1474112 ns/op	  44.46 MB/s	  113784 B/op	      35 allocs/op
+BenchmarkMA77Codecs/p2/65536/stock-ctx4-shift-2         	     241	    434483 ns/op	 150.84 MB/s	  181465 B/op	      61 allocs/op
+BenchmarkMA77Codecs/p2/131072/fpe-2                     	     126	    790532 ns/op	 165.80 MB/s	  395267 B/op	      47 allocs/op
+BenchmarkMA77Codecs/p2/131072/nrc-2                     	     100	    935656 ns/op	 140.09 MB/s	  223736 B/op	      36 allocs/op
+BenchmarkMA77Codecs/p2/131072/stock-ctx4-shift-2        	     132	    762948 ns/op	 171.80 MB/s	  352988 B/op	      65 allocs/op
+PASS
