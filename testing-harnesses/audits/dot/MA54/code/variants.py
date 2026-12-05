@@ -203,7 +203,7 @@ func authSimilarityMergeRuns(entries []authSimilarityEntry,ends []int) []authSim
 }
 
 func appendAuthSimilarityRunEntries(path string''')
-if 'stream' in m:
+if 'stream' in m or 'streamlarge' in m:
     assert 'merge' not in m
     a=s.index('func writeAuthSimilarityRun(')
     b=s.index('type authSimilarityStageReport',a)
@@ -309,4 +309,12 @@ func (x *authSimilarityTailStream) next()authSimilarityEntry{
 }
 
 func appendAuthSimilarityRunEntries(path string''')
+if 'streamlarge' in m:
+    rep('''	merged,err:=writeAuthSimilarityStageRunFrom(stage,report.Generation,entries,ends[:])
+	if err != nil''','''	// Use the heap at the demonstrated large-run scale. Smaller
+	// compactions keep the existing in-place sort path.
+	var order []int
+	if count >= 128<<10 {order=ends[:]}
+	merged,err:=writeAuthSimilarityStageRunFrom(stage,report.Generation,entries,order)
+	if err != nil''')
 Path(sys.argv[2]).write_text(s)

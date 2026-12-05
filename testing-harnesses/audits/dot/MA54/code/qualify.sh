@@ -9,6 +9,7 @@ mkdir -p tmp/composed
 cp base/zeros3.go tmp/composed/
 (cd tmp/composed;git apply --check ../prior-selected.patch;git apply ../prior-selected.patch)
 cp code/native_test.go full/ma54_native_test.go
+cp code/gate_test.go full/ma54_gate_test.go
 for m in selected composed;do
  origin=base/zeros3.go
  if [ "$m" = composed ];then origin=tmp/composed/zeros3.go;fi
@@ -21,9 +22,9 @@ for m in selected composed;do
  cp -a tmp/fixtures/. "$w/"
  (
   cd full
-  MA54_STORE="$w" go test -v -count=1 -timeout 9m -run '^TestMA54(Catalog|Compaction|CompactionDescriptor|JournalSuffix|RootPairs)$|^TestC15SimilarityRunGeometry$|^TestAuthoritySimilarity(RunLookup|RunCorruption|Stage|Refresh|SnapshotPinsAndReactivation|PublicationRecovery|Compaction|QueryBoundsResidentDirectories)$'
+  MA54_STORE="$w" go test -v -count=1 -timeout 9m -run '^TestMA54(Catalog|Compaction|CompactionDescriptor|JournalSuffix|RootPairs|StreamGateBoundary)$|^TestC15SimilarityRunGeometry$|^TestAuthoritySimilarity(RunLookup|RunCorruption|Stage|Refresh|SnapshotPinsAndReactivation|PublicationRecovery|Compaction|QueryBoundsResidentDirectories)$'
   if [ "$m" = composed ];then
-   MA54_STORE="$w" go test -race -count=1 -timeout 8m -run '^TestMA54(Catalog|Compaction|CompactionDescriptor|JournalSuffix|RootPairs)$|^TestC15SimilarityRunGeometry$|^TestAuthoritySimilarityRefresh$'
+   MA54_STORE="$w" go test -race -count=1 -timeout 8m -run '^TestMA54(Catalog|Compaction|CompactionDescriptor|JournalSuffix|RootPairs|StreamGateBoundary)$|^TestC15SimilarityRunGeometry$|^TestAuthoritySimilarityRefresh$'
   fi
   go build -trimpath -o "../tmp/zeros3-ma54-$m" zeros3.go
   sha256sum zeros3.go "../tmp/zeros3-ma54-$m"

@@ -8,7 +8,7 @@ if [ ! -f full/zeros3_test.go ];then
 fi
 cp code/native_test.go full/ma54_native_test.go
 for m in "$@";do
- case "$m" in stock) modes=();;all) modes=(roots visit memo bin);;visitstream) modes=(visit stream);;*) modes=("$m");;esac
+ case "$m" in stock) modes=();;all) modes=(roots visit memo bin);;visitstream) modes=(visit stream);;selected) read -ra modes <raw/selected.txt;;*) modes=("$m");;esac
  python3 code/variants.py base/zeros3.go full/zeros3.go "${modes[@]}"
  gofmt -w full/zeros3.go
  if [ "$m" != stock ];then

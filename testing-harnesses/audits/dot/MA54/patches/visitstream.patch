@@ -1,0 +1,237 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -87105,6 +87105,12 @@
+ }
+ 
+ func openAuthSimilarityRun(src io.ReaderAt, size int64) (*authSimilarityRun, error) {
++	return openAuthSimilarityRunVisit(src, size, nil)
++}
++
++// visit consumes private staging rows only. An error (including a bad final
++// digest) means callers must discard them without publishing anything.
++func openAuthSimilarityRunVisit(src io.ReaderAt, size int64, visit func(uint64, uint32)) (*authSimilarityRun, error) {
+ 	var header [authSimilarityRunHeader + 4]byte
+ 	if size < int64(len(header)) {
+ 		return nil, fmt.Errorf("%w: truncated header", errAuthSimilarityRun)
+@@ -87167,6 +87173,9 @@
+ 			}
+ 			lastFeature, lastID = feature, id
+ 			r.highestID = max(r.highestID, id)
++			if visit != nil {
++				visit(feature|uint64(bucket)<<(64-r.prefix), id)
++			}
+ 		}
+ 	}
+ 	var trailer [4]byte
+@@ -87319,12 +87328,18 @@
+ }
+ 
+ func writeAuthSimilarityRun(w io.Writer, generation uint64, entries []authSimilarityEntry) error {
+-	slices.SortFunc(entries, func(a, b authSimilarityEntry) int {
+-		if n := cmp.Compare(a.feature, b.feature); n != 0 {
+-			return n
+-		}
+-		return cmp.Compare(a.id, b.id)
+-	})
++	return writeAuthSimilarityRunFrom(w, generation, entries, nil)
++}
++
++func writeAuthSimilarityRunFrom(w io.Writer, generation uint64, entries []authSimilarityEntry, ends []int) error {
++	if ends == nil {
++		slices.SortFunc(entries, func(a, b authSimilarityEntry) int {
++			if n := cmp.Compare(a.feature, b.feature); n != 0 {
++				return n
++			}
++			return cmp.Compare(a.id, b.id)
++		})
++	}
+ 	crc := crc32.New(castagnoliTable)
+ 	out := bufio.NewWriterSize(w, 64<<10)
+ 	body := io.MultiWriter(out, crc)
+@@ -87339,21 +87354,47 @@
+ 	binary.LittleEndian.PutUint64(head[4:], generation)
+ 	binary.LittleEndian.PutUint64(head[12:], uint64(len(entries)))
+ 	buckets := 1 << layout.prefix
+-	i := 0
+-	for bucket := 0; bucket <= buckets; bucket++ {
+-		binary.LittleEndian.PutUint32(head[layout.header+bucket*4:], uint32(i))
+-		for i < len(entries) && int(entries[i].feature>>(64-layout.prefix)) == bucket {
+-			i++
++	if ends == nil {
++		i := 0
++		for bucket := 0; bucket <= buckets; bucket++ {
++			binary.LittleEndian.PutUint32(head[layout.header+bucket*4:], uint32(i))
++			for i < len(entries) && int(entries[i].feature>>(64-layout.prefix)) == bucket {
++				i++
++			}
++		}
++	} else {
++		// Sum exact bucket counts from the original sorted segments;
++		// prefix sums are the offsets of the same globally ordered stream.
++		for _, e := range entries {
++			bucket := int(e.feature >> (64 - layout.prefix))
++			at := layout.header + (bucket+1)*4
++			binary.LittleEndian.PutUint32(head[at:], binary.LittleEndian.Uint32(head[at:])+1)
++		}
++		var prefix uint32
++		for bucket := 1; bucket <= buckets; bucket++ {
++			at := layout.header + bucket*4
++			prefix += binary.LittleEndian.Uint32(head[at:])
++			binary.LittleEndian.PutUint32(head[at:], prefix)
+ 		}
+ 	}
+ 	if _, err := body.Write(head); err != nil {
+ 		return err
+ 	}
+ 	var raw [authSimilarityMaxEntry]byte
+-	for i, e := range entries {
+-		if e.id == 0 || i != 0 && entries[i-1] == e {
++	var merger authSimilarityTailStream
++	if ends != nil {
++		merger = authSimilarityNewTailStream(entries, ends)
++	}
++	var prev authSimilarityEntry
++	for i := range entries {
++		e := entries[i]
++		if ends != nil {
++			e = merger.next()
++		}
++		if e.id == 0 || i != 0 && prev == e {
+ 			return fmt.Errorf("%w: duplicate or zero catalog ID", errAuthSimilarityRun)
+ 		}
++		prev = e
+ 		binary.LittleEndian.PutUint64(raw[:8], e.feature&layout.mask)
+ 		binary.LittleEndian.PutUint32(raw[layout.entry-4:], e.id)
+ 		if _, err := body.Write(raw[:layout.entry]); err != nil {
+@@ -87836,12 +87877,16 @@
+ }
+ 
+ func writeAuthSimilarityStageRun(stage string, generation uint64, entries []authSimilarityEntry) (authSimilarityStageRun, error) {
++	return writeAuthSimilarityStageRunFrom(stage, generation, entries, nil)
++}
++
++func writeAuthSimilarityStageRunFrom(stage string, generation uint64, entries []authSimilarityEntry, ends []int) (authSimilarityStageRun, error) {
+ 	f, err := os.CreateTemp(stage, "run-*.zsr")
+ 	if err != nil {
+ 		return authSimilarityStageRun{}, err
+ 	}
+ 	defer f.Close()
+-	if err := writeAuthSimilarityRun(f, generation, entries); err != nil {
++	if err := writeAuthSimilarityRunFrom(f, generation, entries, ends); err != nil {
+ 		return authSimilarityStageRun{}, err
+ 	}
+ 	if err := f.Sync(); err != nil {
+@@ -87884,15 +87929,17 @@
+ 	}
+ 	tail := report.Runs[start:]
+ 	entries := make([]authSimilarityEntry, 0, count)
+-	for _, desc := range tail {
++	var ends [minimumRuns]int
++	for i, desc := range tail {
+ 		path := filepath.Join(stage, desc.Name)
+ 		var err error
+ 		entries, err = appendAuthSimilarityRunEntries(path, report.Generation, desc, entries)
+ 		if err != nil {
+ 			return err
+ 		}
++		ends[i] = len(entries)
+ 	}
+-	merged, err := writeAuthSimilarityStageRun(stage, report.Generation, entries)
++	merged, err := writeAuthSimilarityStageRunFrom(stage, report.Generation, entries, ends[:])
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -87905,6 +87952,56 @@
+ 	return nil
+ }
+ 
++type authSimilarityTailSpan struct{ at, end int }
++type authSimilarityTailStream struct {
++	entries []authSimilarityEntry
++	h       [8]authSimilarityTailSpan // the immutable tail currently contains eight runs
++	n       int
++}
++
++func authSimilarityNewTailStream(entries []authSimilarityEntry, ends []int) authSimilarityTailStream {
++	x := authSimilarityTailStream{entries: entries}
++	start := 0
++	for _, end := range ends {
++		if start < end {
++			x.h[x.n] = authSimilarityTailSpan{start, end}
++			x.n++
++		}
++		start = end
++	}
++	for i := x.n/2 - 1; i >= 0; i-- {
++		x.down(i)
++	}
++	return x
++}
++func (x *authSimilarityTailStream) less(a, b int) bool {
++	p, q := x.entries[x.h[a].at], x.entries[x.h[b].at]
++	return p.feature < q.feature || p.feature == q.feature && p.id < q.id
++}
++func (x *authSimilarityTailStream) down(i int) {
++	for j := 2*i + 1; j < x.n; j = 2*i + 1 {
++		k := j + 1
++		if k < x.n && x.less(k, j) {
++			j = k
++		}
++		if !x.less(j, i) {
++			return
++		}
++		x.h[i], x.h[j] = x.h[j], x.h[i]
++		i = j
++	}
++}
++func (x *authSimilarityTailStream) next() authSimilarityEntry {
++	e := x.entries[x.h[0].at]
++	x.h[0].at++
++	if x.h[0].at == x.h[0].end {
++		x.n--
++		x.h[0] = x.h[x.n]
++	}
++	x.down(0)
++	return e
++}
++
+ func appendAuthSimilarityRunEntries(path string, generation uint64, desc authSimilarityStageRun, dst []authSimilarityEntry) ([]authSimilarityEntry, error) {
+ 	f, err := os.Open(path)
+ 	if err != nil {
+@@ -87915,27 +88012,21 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	run, err := openAuthSimilarityRun(f, st.Size())
++	// Reuse the verified parser's ordered rows instead of opening a
++	// second section over the same bytes. Never expand beyond the already
++	// budgeted descriptor; publication still requires the full validation.
++	first := len(dst)
++	run, err := openAuthSimilarityRunVisit(f, st.Size(), func(feature uint64, id uint32) {
++		if uint64(len(dst)-first) < uint64(desc.Postings) {
++			dst = append(dst, authSimilarityEntry{feature, id})
++		}
++	})
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	if run.generation != generation || run.count != desc.Postings || hex.EncodeToString(run.digest[:]) != desc.SHA256 {
+ 		return nil, errors.New("similarity compaction input differs from its descriptor")
+ 	}
+-	reader := bufio.NewReaderSize(io.NewSectionReader(f, run.base, int64(run.count)*int64(run.entry)), 64<<10)
+-	var raw [authSimilarityMaxEntry]byte
+-	for bucket := 0; bucket+1 < len(run.directory); bucket++ {
+-		for i := run.directory[bucket]; i < run.directory[bucket+1]; i++ {
+-			if _, err := io.ReadFull(reader, raw[:run.entry]); err != nil {
+-				return nil, err
+-			}
+-			feature, id, ok := run.posting(raw[:run.entry])
+-			if !ok {
+-				return nil, errAuthSimilarityRun
+-			}
+-			dst = append(dst, authSimilarityEntry{feature | uint64(bucket)<<(64-run.prefix), id})
+-		}
+-	}
+ 	return dst, nil
+ }
+ 
