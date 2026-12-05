@@ -95,6 +95,12 @@ if 'value' in m:
 a=s.index('func (g *rgGraph) saveReadTab()')
 b=s.index('// spend charges',a)
 z=s[a:b]
+if 'keybuf' in m:
+    akey='\tkeys := slices.Collect(maps.Keys(t.m))'
+    assert z.count(akey)==1
+    z=z.replace(akey,'''	keys:=make([][16]byte,0,len(t.m))
+	for k:=range t.m {keys=append(keys,k)}
+''')
 if 'split' in m:
     old='''	slices.SortFunc(keys, func(a, b [16]byte) int {
 		return cmp.Or(cmp.Compare(b2i(t.used[b]), b2i(t.used[a])), bytes.Compare(a[:], b[:]))

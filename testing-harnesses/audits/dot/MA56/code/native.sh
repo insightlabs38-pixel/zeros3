@@ -9,7 +9,7 @@ fi
 cp code/native_test.go full/ma56_native_test.go
 for m in "$@";do
  cp code/stock.txt full/ma56_adapter_test.go
- case "$m" in stock) choices=();;all) choices=(scratch seen value split presize);;selected) read -ra choices <raw/selected.txt;;*) choices=("$m");;esac
+ case "$m" in stock) choices=();;all) choices=(scratch seen value split presize);;prefix) choices=(split prefix);;splitreserve) choices=(split reserve);;packed) choices=(keybuf split prefix presize);;stackval) choices=(stack value);;stackseen) choices=(stack seen value);;selected) read -ra choices <raw/selected.txt;;*) choices=("$m");;esac
  for x in "${choices[@]}";do if [ "$x" = value ];then cp code/value.txt full/ma56_adapter_test.go;fi;done
  python3 code/variants.py base/zeros3.go full/zeros3.go "${choices[@]}"
  gofmt -w full/zeros3.go

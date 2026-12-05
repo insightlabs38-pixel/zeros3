@@ -1,0 +1,26 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -89475,9 +89475,20 @@
+ 		return
+ 	}
+ 	keys := slices.Collect(maps.Keys(t.m))
+-	slices.SortFunc(keys, func(a, b [16]byte) int {
+-		return cmp.Or(cmp.Compare(b2i(t.used[b]), b2i(t.used[a])), bytes.Compare(a[:], b[:]))
+-	})
++	// Preserve used-first and exact byte order without two table lookups
++	// per sort comparison. No key in an unused suffix can displace a used key.
++	used := 0
++	for i, k := range keys {
++		if t.used[k] {
++			keys[used], keys[i] = keys[i], keys[used]
++			used++
++		}
++	}
++	less := func(a, b [16]byte) int { return bytes.Compare(a[:], b[:]) }
++	slices.SortFunc(keys[:used], less)
++	if used < rgReadTabMax {
++		slices.SortFunc(keys[used:], less)
++	}
+ 	keys = keys[:min(len(keys), rgReadTabMax)]
+ 	var w rgPW
+ 	w.u(uint64(len(keys)))
