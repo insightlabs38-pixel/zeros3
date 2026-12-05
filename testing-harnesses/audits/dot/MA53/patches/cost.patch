@@ -1,0 +1,65 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -81092,6 +81092,42 @@
+ 	return n, nil
+ }
+ 
++// coldCostAt is the pin-only measurement path. q is fresh and the caller
++// already validated and clamped the range. It still reads and verifies each
++// selected CAS piece exactly as one pieceSeq.ReadAt, including sparse spans.
++func (q *pieceSeq) coldCostAt(off, n int64) error {
++	for n > 0 && off < q.size {
++		i := sort.Search(len(q.offs), func(i int) bool { return q.offs[i] > off }) - 1
++		p := q.pieces[i]
++		lo := off - q.offs[i]
++		hi := min(p.Len, lo+n)
++		if i != q.lastI || lo < q.lastAt || hi > q.lastAt+int64(len(q.last)) {
++			var data []byte
++			var at int64
++			var err error
++			if q.c.sparse && q.c.ranged && hi-lo < p.Len {
++				data, at, err = q.c.readPieceSpan(p, lo, hi-lo)
++			} else {
++				data, err = q.c.readPiece(p)
++			}
++			if err != nil {
++				return err
++			}
++			q.lastI, q.last, q.lastAt = i, data, at
++		}
++		take := min(n, int64(len(q.last[lo-q.lastAt:])))
++		if take == 0 {
++			return io.ErrUnexpectedEOF
++		}
++		off += take
++		n -= take
++	}
++	if n != 0 {
++		return io.EOF
++	}
++	return nil
++}
++
+ type authPinBody struct {
+ 	c   *authCtx
+ 	rec *authRecord
+@@ -86901,7 +86937,18 @@
+ 	if off < 0 || off >= body.Size() || n <= 0 {
+ 		return 0, true, errors.New("authority: read cost range is outside the body")
+ 	}
+-	buf := make([]byte, min(n, body.Size()-off))
++	width := min(n, body.Size()-off)
++	// Pin availability and fetch accounting still use the verified piece
++	// reader with the same full-range span schedule. Avoid copying bytes
++	// to a disposable output buffer. Other body forms keep their path.
++	if pin, ok := body.(*authPinBody); ok {
++		if pin.q == nil {
++			pin.q = newPieceSeq(pin.c, pin.rec.Pieces)
++		}
++		err := pin.q.coldCostAt(off, width)
++		return ctx.fetched, true, err
++	}
++	buf := make([]byte, width)
+ 	if k, rerr := body.ReadAt(buf, off); k != len(buf) {
+ 		if rerr == nil {
+ 			rerr = io.ErrUnexpectedEOF

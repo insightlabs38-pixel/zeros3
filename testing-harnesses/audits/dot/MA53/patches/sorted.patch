@@ -1,0 +1,24 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -86963,15 +86963,16 @@
+ 	if s.auth.vidx != nil && s.auth.vkey == key {
+ 		return s.auth.vidx
+ 	}
+-	have := map[[32]byte]bool{}
++	// authFiles already returns digests in lexicographic order. Use the
++	// immutable inventory directly, rather than duplicating it in a map.
+ 	files, ferr := s.authFiles()
+-	for _, f := range files {
+-		have[f] = true
+-	}
+ 	idx := map[[32]byte]authVLoc{}
+ 	err := s.eachLiveManifest(nil, func(lm liveMan) error {
+ 		sha, err := decodeHexSHA256(lm.man.ObjectSHA256)
+-		if err != nil || !have[sha] {
++		if err != nil {
++			return nil
++		}
++		if _, ok := slices.BinarySearchFunc(files, sha, func(a, b [32]byte) int { return bytes.Compare(a[:], b[:]) }); !ok {
+ 			return nil
+ 		}
+ 		var off int64

@@ -123,6 +123,42 @@ func (q *pieceSeq) coldCostAt(off,n int64) error {
 }
 
 type authPinBody struct {''')
+if 'dir' in m:
+    a=s.index('func openAuthSimilarityRun(')
+    b=s.index('// lookup bounds reads',a)
+    z=s[a:b]
+    lo=z.index('	directory := make([]byte')
+    hi=z.index('	var raw [authSimilarityMaxEntry]byte',lo)
+    z=z[:lo]+'''	r := &authSimilarityRun{authSimilarityLayout: layout, src: src, size: size,
+		generation: gen, count: uint32(count), directory: make([]uint32, (int(layout.base)-layout.header)/4)}
+	crc, sha := crc32.New(castagnoliTable), sha256.New()
+	verified := io.MultiWriter(crc, sha)
+	verified.Write(header[:layout.header])
+
+	// Directory and postings share one verified stream and the same 64 KiB
+	// read buffer; retain only the decoded directory.
+	stream := io.NewSectionReader(src, int64(layout.header), size-int64(layout.header)-4)
+	reader := bufio.NewReaderSize(io.TeeReader(stream, verified), 64<<10)
+	var prev uint32
+	for i:=0;i<len(r.directory); {
+		n:=min(len(r.directory)-i, (64<<10)/4)
+		data,err:=reader.Peek(n*4)
+		if err!=nil{return nil,err}
+		for j:=0;j<n;j++ {
+			off := binary.LittleEndian.Uint32(data[j*4:])
+			if off<prev || off>r.count || i==0&&off!=0 {
+				return nil,fmt.Errorf("%w: bucket directory at %d",errAuthSimilarityRun,i)
+			}
+			r.directory[i],prev=off,off
+			i++
+		}
+		if _,err:=reader.Discard(n*4);err!=nil{return nil,err}
+	}
+	if prev != r.count {
+		return nil, fmt.Errorf("%w: bucket directory end", errAuthSimilarityRun)
+	}
+''' + z[hi:]
+    s=s[:a]+z+s[b:]
 if 'read' in m:
     a=s.index('func openAuthSimilarityRun(')
     b=s.index('// lookup bounds reads',a)

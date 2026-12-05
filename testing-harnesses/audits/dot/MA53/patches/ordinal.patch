@@ -1,0 +1,95 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -80245,7 +80245,7 @@
+ 	ag agLog // B9 grouped records (section 16e4)
+ 
+ 	vmu  sync.Mutex
+-	vidx map[[32]byte]authVLoc
++	vidx *authVIndex
+ 	vkey [2]uint64 // journal sequence and authority generation the index was built at
+ 	gen  atomic.Uint64
+ }
+@@ -86951,10 +86951,29 @@
+ 	off, ln int64
+ }
+ 
++// authVIndex stores a body digest once per contributing manifest rather
++// than once per CDC chunk. Logical first-claim order remains unchanged.
++type authVIndex struct {
++	bodies  [][32]byte
++	byChunk map[[32]byte]authVSlot
++}
++type authVSlot struct {
++	body    int
++	off, ln int64
++}
++
++func (x *authVIndex) find(sum [32]byte) (authVLoc, bool) {
++	p, ok := x.byChunk[sum]
++	if !ok {
++		return authVLoc{}, false
++	}
++	return authVLoc{x.bodies[p.body], p.off, p.ln}, true
++}
++
+ // authVirtualIndex maps the CDC chunks listed by live body-backed manifests to
+ // their position in the authoritative object. It is rebuilt on demand, never
+ // persisted, and only consulted when a chunk has no physical copy.
+-func (s *Store) authVirtualIndex() map[[32]byte]authVLoc {
++func (s *Store) authVirtualIndex() *authVIndex {
+ 	s.auth.vmu.Lock()
+ 	defer s.auth.vmu.Unlock()
+ 	s.journal.mu.Lock()
+@@ -86968,17 +86987,22 @@
+ 	for _, f := range files {
+ 		have[f] = true
+ 	}
+-	idx := map[[32]byte]authVLoc{}
++	idx := &authVIndex{byChunk: make(map[[32]byte]authVSlot)}
+ 	err := s.eachLiveManifest(nil, func(lm liveMan) error {
+ 		sha, err := decodeHexSHA256(lm.man.ObjectSHA256)
+ 		if err != nil || !have[sha] {
+ 			return nil
+ 		}
+ 		var off int64
++		body := -1
+ 		for _, c := range lm.man.Chunks {
+ 			if cs, err := decodeHexSHA256(c.SHA256); err == nil {
+-				if _, dup := idx[cs]; !dup {
+-					idx[cs] = authVLoc{sha, off, c.Length}
++				if _, dup := idx.byChunk[cs]; !dup {
++					if body < 0 {
++						body = len(idx.bodies)
++						idx.bodies = append(idx.bodies, sha)
++					}
++					idx.byChunk[cs] = authVSlot{body, off, c.Length}
+ 				}
+ 			}
+ 			off += c.Length
+@@ -86997,7 +87021,7 @@
+ 	if !s.authMay() {
+ 		return false
+ 	}
+-	_, ok := s.authVirtualIndex()[sum]
++	_, ok := s.authVirtualIndex().find(sum)
+ 	return ok
+ }
+ 
+@@ -87007,7 +87031,7 @@
+ 	if err == nil || !s.authMay() {
+ 		return n, err
+ 	}
+-	if loc, ok := s.authVirtualIndex()[sum]; ok {
++	if loc, ok := s.authVirtualIndex().find(sum); ok {
+ 		return loc.ln, nil
+ 	}
+ 	return n, err
+@@ -87020,7 +87044,7 @@
+ 	if err == nil || !s.authMay() {
+ 		return data, false, err
+ 	}
+-	loc, ok := s.authVirtualIndex()[sum]
++	loc, ok := s.authVirtualIndex().find(sum)
+ 	if !ok {
+ 		return nil, false, err
+ 	}

@@ -1,0 +1,33 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA53Scale/stock/F1         	       2	 101820256 ns/op	46160264 B/op	    1045 allocs/op
+BenchmarkMA53Scale/ordinal/F1       	       4	  70138644 ns/op	54278828 B/op	    1076 allocs/op
+BenchmarkMA53Scale/stock/F8         	       6	  21823358 ns/op	46160264 B/op	    1045 allocs/op
+BenchmarkMA53Scale/ordinal/F8       	       8	  22000646 ns/op	35855016 B/op	    1067 allocs/op
+BenchmarkMA53Scale/stock/F32        	       6	  21789452 ns/op	46070120 B/op	    1043 allocs/op
+BenchmarkMA53Scale/ordinal/F32      	       8	  17090198 ns/op	34085544 B/op	    1062 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA53Scale/stock/F1         	       4	  35678722 ns/op	46160264 B/op	    1045 allocs/op
+BenchmarkMA53Scale/ordinal/F1       	       6	  29962216 ns/op	54278824 B/op	    1076 allocs/op
+BenchmarkMA53Scale/stock/F8         	       6	  23036765 ns/op	46160266 B/op	    1045 allocs/op
+BenchmarkMA53Scale/ordinal/F8       	       7	  19404440 ns/op	35855016 B/op	    1067 allocs/op
+BenchmarkMA53Scale/stock/F32        	       6	  20012657 ns/op	46100168 B/op	    1043 allocs/op
+BenchmarkMA53Scale/ordinal/F32      	       7	  17422868 ns/op	34085544 B/op	    1062 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA53Scale/stock/F1         	       5	  26907265 ns/op	46160264 B/op	    1045 allocs/op
+BenchmarkMA53Scale/ordinal/F1       	       6	  26771865 ns/op	54278824 B/op	    1076 allocs/op
+BenchmarkMA53Scale/stock/F8         	       6	  20850918 ns/op	46160266 B/op	    1045 allocs/op
+BenchmarkMA53Scale/ordinal/F8       	       8	  17890245 ns/op	35855016 B/op	    1067 allocs/op
+BenchmarkMA53Scale/stock/F32        	       6	  20994014 ns/op	46130216 B/op	    1044 allocs/op
+BenchmarkMA53Scale/ordinal/F32      	       8	  17792971 ns/op	34085544 B/op	    1062 allocs/op
+PASS

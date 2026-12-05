@@ -1,0 +1,33 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -87349,14 +87349,29 @@
+ 	if _, err := body.Write(head); err != nil {
+ 		return err
+ 	}
++	// Fill only the capacity the buffered writer already owns. A complete
++	// batch is accounted into the same CRC and output stream once.
+ 	var raw [authSimilarityMaxEntry]byte
++	buf := out.AvailableBuffer()
+ 	for i, e := range entries {
+ 		if e.id == 0 || i != 0 && entries[i-1] == e {
+ 			return fmt.Errorf("%w: duplicate or zero catalog ID", errAuthSimilarityRun)
+ 		}
++		if cap(buf)-len(buf) < layout.entry {
++			if _, err := body.Write(buf); err != nil {
++				return err
++			}
++			if err := out.Flush(); err != nil {
++				return err
++			}
++			buf = out.AvailableBuffer()
++		}
+ 		binary.LittleEndian.PutUint64(raw[:8], e.feature&layout.mask)
+ 		binary.LittleEndian.PutUint32(raw[layout.entry-4:], e.id)
+-		if _, err := body.Write(raw[:layout.entry]); err != nil {
++		buf = append(buf, raw[:layout.entry]...)
++	}
++	if len(buf) > 0 {
++		if _, err := body.Write(buf); err != nil {
+ 			return err
+ 		}
+ 	}

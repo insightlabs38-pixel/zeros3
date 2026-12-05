@@ -1,0 +1,46 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -87152,21 +87152,35 @@
+ 	verified.Write(directory)
+ 	body := io.NewSectionReader(src, layout.base, size-layout.base-4)
+ 	reader := bufio.NewReaderSize(io.TeeReader(body, verified), 64<<10)
+-	var raw [authSimilarityMaxEntry]byte
++	// Validate bounded contiguous postings in place in the existing reader
++	// rather than copying each entry to a private array. Still inspect all
++	// entries before accepting the CRC/SHA and published run.
+ 	for bucket := 0; bucket+1 < len(r.directory); bucket++ {
+ 		start, end := r.directory[bucket], r.directory[bucket+1]
+ 		var lastFeature uint64
+ 		var lastID uint32
+-		for i := start; i < end; i++ {
+-			if _, err := io.ReadFull(reader, raw[:r.entry]); err != nil {
++		for i := start; i < end; {
++			count := min(end-i, uint32((32<<10)/r.entry))
++			width := int(count) * r.entry
++			data, err := reader.Peek(width)
++			for j := 0; j+r.entry <= len(data); j += r.entry {
++				feature, id, valid := r.posting(data[j : j+r.entry])
++				if !valid || id == 0 || i > start && (feature < lastFeature || feature == lastFeature && id <= lastID) {
++					return nil, fmt.Errorf("%w: posting order, feature or ID at %d", errAuthSimilarityRun, i)
++				}
++				lastFeature, lastID = feature, id
++				r.highestID = max(r.highestID, id)
++				i++
++			}
++			if err != nil {
++				if err == io.EOF && len(data)%r.entry != 0 {
++					err = io.ErrUnexpectedEOF
++				}
+ 				return nil, err
+ 			}
+-			feature, id, valid := r.posting(raw[:r.entry])
+-			if !valid || id == 0 || i > start && (feature < lastFeature || feature == lastFeature && id <= lastID) {
+-				return nil, fmt.Errorf("%w: posting order, feature or ID at %d", errAuthSimilarityRun, i)
++			if _, err := reader.Discard(width); err != nil {
++				return nil, err
+ 			}
+-			lastFeature, lastID = feature, id
+-			r.highestID = max(r.highestID, id)
+ 		}
+ 	}
+ 	var trailer [4]byte
