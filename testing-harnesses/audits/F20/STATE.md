@@ -3,7 +3,7 @@
 - Batch: F20 Long-Lived Analytical Reuse and Semantic Cache Economics
 - State: **active** (claimed 2026-12-05T07:52Z)
 - Run token: 1c8d3b291a10ec1c11d029c5e9de54b4
-- Lease-until: 2026-12-05T08:37:26Z
+- Lease-until: 2026-12-05T08:54:33Z
 - Audit branch tip at claim: 4e8644d (F19 close: NEGATIVE_WITH_EVIDENCE; terminal close verified on remote)
 - Primary source pin: a87a40f (DF39 close, DF39_PARTIAL); engine zeros3.go sha256 4c796ba7, go.mod 9ecf9246
 - Development state at claim: research/next 2caeb6b (DF40 active, token cb42186f..., not a stable baseline)
@@ -13,8 +13,11 @@
 - Host: 4 vCPU, 15 GiB RAM, about 30 GB free disk
 
 ## Next step
-Startup reading (F18 queue, F19 handoffs/ideas, DF24/28/32/39 cache economics), then RECONCILIATION.md and the
-lifetime map of reusable state in the DF39 engine.
+Run the 24-epoch dev lifecycle lanes (off, static, current executable binding, semantic identity, stale-digest
+mutant, kind masks), then the retrospective over real DF24..DF39 commits, then HOLDOUT.md.
 
 ## Progress
 - 2026-12-05T07:52Z: claim.
+- 08:10Z: startup reading done; plan-cache identity mapped (binds executable SHA-256; Go VCS stamp and build path
+  make every commit, even doc-only, a cold cache). Static closure identity tool built (code/pcident). Research
+  build series made in a disposable worktree on a87a40f (never pushed). Dev corpus and 2569-op trace ready.
