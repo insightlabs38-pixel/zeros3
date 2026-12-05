@@ -89,6 +89,11 @@ and reproducible-flag schedule), H (holdout), 4 (`chain4.sh`: patch 4 at 8 and 1
   (warm cache) plus epoch 3's writes; each variant damages the cache (payloads swapped between same-kind entries and
   re-framed with a valid CRC, per kind and all kinds; truncation; garbage files; directory removed mid-pass), runs
   optimize -apply, then the exact read-back and `verify -deep`; compared with the undamaged control.
+- Patch 4 verdict (`code/p4_eval.py`): totals of the 8 and 16 MiB pairs from `chain4.sh` (same bin4, rule off and
+  on) against the unbounded `static` (bin2) and `static3` (bin3) lanes, as frozen in DECISIONS D12 and D12a.
+- Engine tests: the 15 plan-cache tests (`TestDF24PlanCache*`, `TestDF28PlanCache*`, `TestDF28SpaceGateTrimsPlanCache`,
+  `TestAuthorityPlanCacheNeverHidesPhysicalCorruption`, `TestDF24IncrementalLifecycle`) on the patch-4 tree with each
+  switch combination (`raw/tests/plancache-tests.tsv`); run after the timed lanes.
 - `code/lines_probe.py` (registry metadata only): how often keep-last-N by key removes an arriving release's
   natural base (F21 gate).
 
@@ -101,4 +106,6 @@ Disclosed overlaps: the holdout fetch, three pcident runs and one `go vet` ran w
 seconds of CPU on a 4 vCPU host; CPU is child rusage, so the lane's own time is little affected); a `go vet` of
 the patch check (09:37Z) overlapped the holdout sem3 lane. The X1 builds and
 the poison runs are not timed results. Holdout lane stores reuse the dev lane names under run/ after the dev
-lanes were verified.
+lanes were verified. Budget lanes vary more between runs than unbounded ones: two
+8 MiB engine-rule lanes (bin2 and bin4, switches off) totalled 569.4 and 643.3 CPU-s, which is why D12 compares
+each value lane with a same-binary control run next to it.

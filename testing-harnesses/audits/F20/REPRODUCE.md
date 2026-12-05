@@ -44,7 +44,19 @@ python3 -I $F/code/lifetime.py $F/raw/lanes $F/raw/lifetime;  python3 -I $F/code
 F20_COSTMODEL=byte python3 -I $F/code/cachesim.py $F/raw/lanes $F/raw/cachesim-byte-v2.tsv 4 8 16
 python3 -I $F/code/lines_probe.py $F/raw/lines            # registry metadata only (F21 gate)
 python3 -I $F/code/holdout_eval.py $F/raw/holdout         # H1-H9 exactly as frozen
+python3 -I $F/code/p4_eval.py $F/raw/lanes4 $F/raw/lanes $F/raw/verify_4.log   # patch 4, D12/D12a as frozen
+python3 -I $F/code/poison.py $F/raw/poison                # damaged-cache variants (bin2, switches off)
 ```
+
+Engine tests on the patch-4 tree (after the timed lanes), each switch combination of `raw/tests/plancache-tests.tsv`:
+
+```bash
+R='^(TestDF24PlanCache|TestDF28PlanCache|TestDF28SpaceGateTrimsPlanCache|TestAuthorityPlanCacheNeverHidesPhysicalCorruption|TestDF24IncrementalLifecycle)'
+(cd /home/user/wt/eng4 && ZEROS3_F20_EVICT=value go test -count=1 -v -run "$R" .)
+```
+
+Ledgers (run in this directory): `python3 -I code/make_findings.py .`, `make_handoff.py .`, `make_lifetime_jsonl.py .`,
+`make_manifest.py .`.
 
 X1 retrospective: `code/retro_build.sh` builds DF24 to DF39 close releases (tags from the audit branch's DF close
 commits) with the `ZEROS3_F20_FIXEXE` line, `retro_snapshot.sh` writes the snapshot with DF24's applier,

@@ -36,8 +36,12 @@ authority.
 
 ## Gap to production
 
-- Research patches 1-4 are switches in a disposable worktree; the engine's normal and authority suites were not run
-  on them, and they add no tests. A production change needs DF39-style qualification on both authority lanes.
+- Research patches 1-4 are switches in a disposable worktree and add no tests. Only the engine's 15 plan-cache tests
+  were run on them (`raw/tests/plancache-tests.tsv`): all pass with the switches off and with value eviction at the
+  default budget; at a 1 MiB budget the same 4 fail with or without value eviction (they assume room). Semantic
+  identity fails `TestDF28PlanCacheUpgrade` by design, and its canary fails 6 more: it recomputes 8 entries per kind
+  on every store's first warm pass, not only after an upgrade. The normal and authority suites were not run; a
+  production change needs DF39-style qualification on both authority lanes.
 - `plan-cache/IDENT` (patch 3) is written without fsync or a lock; two concurrent passes of different executables
   could race on it. Patch 4 mutates the budget accounting and a map from `put`; it relies on `put` being called from
   one goroutine at a time, as the unpatched `room` already does, and was not run under the race detector.

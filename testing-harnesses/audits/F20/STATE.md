@@ -1,9 +1,9 @@
 # F20 state
 
 - Batch: F20 Long-Lived Analytical Reuse and Semantic Cache Economics
-- State: **active** (claimed 2026-12-05T07:52Z)
+- State: **closed: COMPLETE** (claimed 2026-12-05T07:52Z, closed 2026-12-05T10:24Z)
 - Run token: 1c8d3b291a10ec1c11d029c5e9de54b4
-- Lease-until: 2026-12-05T11:04:21Z
+- Lease-until: released at close
 - Audit branch tip at claim: 4e8644d (F19 close: NEGATIVE_WITH_EVIDENCE; terminal close verified on remote)
 - Primary source pin: a87a40f (DF39 close, DF39_PARTIAL); engine zeros3.go sha256 4c796ba7, go.mod 9ecf9246
 - Development state at claim: research/next 2caeb6b (DF40 active, token cb42186f..., not a stable baseline)
@@ -13,7 +13,8 @@
 - Host: 4 vCPU, 15 GiB RAM, about 30 GB free disk
 
 ## Next step
-Engine plan-cache tests on the patched tree (switches off and on), README, F21_GATE.md, manifest and the close.
+None for F20. F21 gate: GO, narrow and falsification first (F21_GATE.md); F21 needs its own claim, a capacity check
+and step 1 alone before anything else.
 
 ## Progress
 - 2026-12-05T07:52Z: claim.
@@ -52,3 +53,8 @@ Engine plan-cache tests on the patched tree (switches off and on), README, F21_G
   excess over unbounded from 459.6 to 231.1 CPU-s at 8 MiB (0.50x) and from 140.4 to 45.6 at 16 MiB (0.32x), plans
   identical to cache-off at every epoch, every version exact. Delta-option repeat misses 3,634 -> 286 at 8 MiB.
   FINDINGS (F20-001..013), HANDOFF (H01..H08) and LIFETIME.jsonl generated.
+- 10:24Z: engine plan-cache tests on the patch-4 tree (raw/tests/plancache-tests.tsv): all pass with the switches off
+  and with value eviction at the default budget; semantic identity fails TestDF28PlanCacheUpgrade by design and its
+  canary 6 DF24 warm-pass tests. README, METHOD, REPRODUCE, ARTIFACTS, F21_GATE and MANIFEST finished.
+- 10:24Z: close: COMPLETE. Every planned hypothesis evaluated (dev, frozen holdout H1-H9 PASS, X1, poison, patch 4
+  frozen D12 PASS). No CRITICAL or HIGH finding from F20; F8-002 HIGH carried (F20-H07). F21 gate GO (narrow).

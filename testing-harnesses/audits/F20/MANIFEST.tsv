@@ -1,0 +1,274 @@
+path	bytes	sha256	purpose
+ARTIFACTS.tsv	3934	5d901ce89bb5694ae7002c26c301c379aa782770f62bf96da232f10eb75478df	inventory of derived state
+DECISIONS.md	10358	84e632c2b998daaf05f6efe93e7ebe8bed5d8c8f0b11dac2cc3f87fa7dbdb16d	decisions, decision table, gap to production
+F21_GATE.md	5759	6741f50f109cdb29ae4e5df74ad33abb62b7f486ba8ffcf112fe156f9ae97da8	F21 gate verdict
+FINDINGS.jsonl	17922	35250305b40661ec013dde2919d61b58c1e350c92623eeefcc17fe0f65a1c0ec	findings ledger (JSON lines)
+FINDINGS.tsv	15665	ee5d1f89eec877d02436d4b7fd8a70a38ef96083bc95d7f182dcd6be265040ce	findings ledger
+HANDOFF.jsonl	3963	0c5ab95f2693530ee229bd3a47753d4605e17880ed2dff5fe14ec052756c7aae	other
+HANDOFF.tsv	3178	2c00712033358c0e14a6c663bb12ec8ab6a6f98f514c6adae2950e73ae2f0491	handoff to development and owner
+HOLDOUT.md	4805	a952031026c4bfecad0d966c18d7471e254fb2f2051b41c1fa6cedbda639a8a2	holdout selection and hypotheses frozen before the fetch
+IDEAS.md	10442	b661a79116d261cc65a5e6c8ceba963c71f90b80ca5df9f0766478cf69f602ec	ideas ledger
+LIFETIME.jsonl	21570	387f2fb768ddd3ea67734ba82a11597515decc645c3346e15b373129904454af	LIFETIME.tsv events and per-lane survival summaries (JSON lines)
+LIFETIME.tsv	6111	e4972d352a237141c441aa16239d818ccb1c8e26a903265492879ba02d7d7b52	artifact transition table (event -> outcome)
+METHOD.md	8994	5852f3e8a4944d06ff6192409f68ec60abab9b27bc3104aeb96ac713d5b06ce9	method
+README.md	3693	c39756577dc331b19734c25efb48ae4b60e8d1f0a888b3a3e20600e1fcb151c7	summary
+RECONCILIATION.md	4077	22f00bfd2fcd3a9b4af90378f4bbcc274579ccb7ef76e05aac82b277215b5cdb	reconciliation with F19, DF24, DF28 and the DF39 pin
+REPRODUCE.md	4623	c9782b5b60e9c5e636f74e40819767637fe1c39764afd97b89aa48e721a1a64b	reproduction steps
+STATE.md	5358	804cf04c4cf04ba506d80df38f49653ffa47c94dcedc1b8f467716c6f4559b07	state, lease and progress log
+code/analyze.py	6256	5279401a392e7deab3737486f3ed346b55e56d61bcaf5f64443f96236e79b7df	harness or analysis script
+code/batch_a.sh	771	e6a46ecf15bf42ac9dad78bca5d518b5571f5718f4a698d0a7d460f92d62b559	harness or analysis script
+code/batch_b.sh	915	da5341f2802729256eedccbfce03795cbc34c2031bb92ce09ea85d5e23159436	harness or analysis script
+code/batch_c.sh	830	cd0b937b0614a1596b285798344c3c12e914377601b90da187d668cfa3019430	harness or analysis script
+code/batch_h.sh	890	a6123ede3f42b0cd46e0e16af124b8da0265c57d009e902ce1a0a86d08d87c1c	harness or analysis script
+code/build_v3.sh	1043	63ad6f62aa9eba602c8926f9ddeb3aef13f215557cad02ebe0ffafb9fea0e690	harness or analysis script
+code/cachesim.py	8051	f9f36eefdf06b3cc523140e90ebd612ec2849ae623ac8992e1babd58006ea3b7	harness or analysis script
+code/chain1.sh	703	30e18cd23e0e6f82a754555ef65a8bf90f4e209d6cdf69486bd65a69e5c082d4	harness or analysis script
+code/chain2.sh	790	4b17ca09f37bd4ede8196cf2f2deda4e21da20f2c3088dae263c7477e60d2cc6	harness or analysis script
+code/chain3.sh	1323	4db599474cd0e7d86bfe2255ce56908f18a1896867525cb348a8ef5092bf4d54	harness or analysis script
+code/chain4.sh	1147	a619a7cd723c3839551af42610dac2416815bf5ba50d8e48630644ce7e3a1a45	harness or analysis script
+code/fetch_f19.py	5456	732a04cdf2d9220de140d2de53da9f510e5b4131bd29db8be18ae29bdc80e330	harness or analysis script
+code/fetch_f20.py	6150	1d53203adbe0e781d09c7318bfd612e66c3175370ee6d246c38be8ac7c6c2289	harness or analysis script
+code/gen_ident.sh	510	e8d51cce465a6465c6412c502c4e64e829eb49c1f0a852319e876ce56ad08093	harness or analysis script
+code/holdout_eval.py	4749	8ba03f5c6a0b47811267158c935992cdf6e9658c42ce9925c69a43d9dddbf841	harness or analysis script
+code/kindvalue.py	1725	f805cccfd29471737d9d07cdebbb7b46da456829e521edf61cb8abdaafddc1cc	harness or analysis script
+code/lifetime.py	7722	5a13625269dbef75cb958608f6f8fd1f361dabbbde27b318f5fc2d0566de3fea	harness or analysis script
+code/lines_probe.py	3339	a569d0dff847df06d56728a943ff20d646794858636a3726ee7ad41fbd1e80f0	harness or analysis script
+code/make_findings.py	18244	30f6a8426d19729f502ea10d15abb744163c4f708eb26e3a7f22f56acfd3daa4	harness or analysis script
+code/make_handoff.py	3931	d0c978e6d19c114c84a274c706e004ef9ac707e4f957b3ea5675f461689ced39	harness or analysis script
+code/make_lifetime_jsonl.py	1174	85db99a618fe569fdf7cb651a9d3e8d9d0728711c4075abb4cbfb1dae2fc9cd7	harness or analysis script
+code/make_manifest.py	2471	cefb4a7a8f274d05513e87100cc1b4edea7a6b9a37f2afee539ddc262b1fcff7	harness or analysis script
+code/make_trace_f20.py	5130	8e79a097a14cb02d1281e031d32e847ff06ec72f6580a5f81697c31d7766516d	harness or analysis script
+code/p4_eval.py	2409	a9fec0ca6972ae7073cb1720cb10022a8ac17d6812954d97e2c9eaffa276701a	harness or analysis script
+code/pcident/go.mod	26	b53e00afbbd7b7fe7ab7c2e92d0fbf56b4ea8376e6b0ddfcaeaf1058f0c0c72a	static closure digest tool (go/types)
+code/pcident/main.go	14409	c1b427144cd9042194f7aceab9fbf015b41219d1e6e968face00180ab136b0b2	static closure digest tool (go/types)
+code/peek.py	506	8ae6edd38dd5005e313ebedc43fd797429bc999dccede876d7c7d3ab1bda4fe0	harness or analysis script
+code/poison.py	5863	6ae9b04ef23caed3e4f1e0fbc89a65b361e3fb53617b46f84492b297bc07b1b6	harness or analysis script
+code/retro_build.sh	1278	4f0ccc19f520dc9dca4f82c84fc295885458c6ac3da7bcbf71c64c145472a57a	harness or analysis script
+code/retro_run.py	3685	81014a8da44295f518c1dd09eff9ff7966b41c35d0d5879f84e499c230c16564	harness or analysis script
+code/retro_snapshot.sh	905	ae7a86a39f22538c22064f2f5c622697e07fad23e9056c76eaf732eb77536473	harness or analysis script
+code/run_lane.py	5503	57d19d3cae09a5e92e9914e4d6b89346f3607eee76b13a3a62947e1afcb03f41	harness or analysis script
+code/verify_lanes.sh	876	5080fe6d02249756b62cb39d4f6edf3932109ede4cba9eaecc079b6063f02a7b	harness or analysis script
+code/zeros3_f20_apply_test.go	3431	c51bad6e300833902e4c6165e18990bf37f9c2ea5aa5e84d464c6d49aa7f1061	engine-side research test file (copied into a disposable worktree)
+patches/series-a/0001-F20-research-patch-local-only.patch	11174	fbda7960c38f10d1d11525a4acaf597e07750de513cdb75b92b98836d8ec242c	research patch series (format-patch) against a87a40f
+patches/series-a/0002-F20-research-patch-2-retention-and-canary-switches-l.patch	3593	2ac8eac85bd3b8eafd437398517d441a88030aa849608aad1121b05dddc4762f	research patch series (format-patch) against a87a40f
+patches/series-a/0003-F20-research-patch-3-canary-compares-content-fields-.patch	3178	1fe4f81ad5d701d9d47c3f465968ea7701581079798e542e38d06ecf9ae31e1a	research patch series (format-patch) against a87a40f
+patches/series-b/0001-F20-perturbation-doc-only-local.patch	720	1e78856a8f8ba6a02e05afac108f1ac84af255e627aef9e35e9a818095c64f64	research patch series (format-patch) against a87a40f
+patches/series-b/0002-F20-perturbation-CLI-message-only-local.patch	1142	c2eda1e85f0bdc2a84e5e890f272258615cd24110a402092f466028034ed1295	research patch series (format-patch) against a87a40f
+patches/series-b/0003-F20-perturbation-sketch-size-16-12-digest-NOT-regene.patch	1170	b1578558d02e5fc50fb1075f3ad9fdd9dcbf3ea4e936ff833098c3bdd245e3e6	research patch series (format-patch) against a87a40f
+patches/series-b/0004-F20-perturbation-sketch-size-16-12-digest-regenerate.patch	1075	04e155f2d1d5017b22951acd300ee4ec4d1f6c4c4c0136c1beed39f109456b6d	research patch series (format-patch) against a87a40f
+patches/series-c/0001-F20-research-patch-4-value-ranked-eviction-under-bud.patch	5570	55c6718c8fbb7328372a4f6b13f7f9bcf0903891707944418b53a5f4b1e0141a	research patch series (format-patch) against a87a40f
+raw/batch_a.log	108	59950c4263bc73d4b28c0900484e42ff8996f6948ededa243aa8475fb15e2c30	dev lane receipts and logs
+raw/batch_b.log	194	c296813b0f1af708bf9f21e6024c1bd3cc84edb00cbc530cc6a9c5562d1a717e	dev lane receipts and logs
+raw/batch_c.log	101	9c725e705a5ea9dbda31d59d5522b13ec597072123a01b5cad8f15031236a61c	dev lane receipts and logs
+raw/builds-v1.tsv	1073	0436fd4f568b1dd76912eb8fd3ba4e35c32dc1477910720499ca9b9a494438cc	build identity receipts
+raw/builds-v2.tsv	709	af573ff05d7611b28134567888343f39a04d537ee85f6752944a9b705b709eb3	build identity receipts
+raw/builds-v3.tsv	721	23bc944326a0273b8623649f2ef93d82ff1b70fa055927e47b8899ad85226402	build identity receipts
+raw/builds-v4.tsv	29	1ceaf5f6f863f71d77e78037026d011cac9855319d0991e7e7d5d26d10d8ffc4	build identity receipts
+raw/capacity/cachesim-byte-v2.tsv	1227	3532af55120d714de280b68be57341c94253bf161f0278f687b833358d06669e	capacity replay (model)
+raw/capacity/cachesim-byte.tsv	1340	b2df027eb972a7f3fdf4a69df69af2cb0a89a7c320039e4cb911575406945b06	capacity replay (model)
+raw/capacity/cachesim.tsv	1739	77f58c5b5139dd87c59c8c035363ecdc31196336a583bbd04c0ebd640b79b1ba	capacity replay (model)
+raw/chain4.log	70	5d5c8e75451e42448e16fbcda270e17aee7d4568d8d3815e931758c03f870494	dev lane receipts and logs
+raw/guard/digest-guard.tsv	289	1f450c47d43269466c146b2e152720802bbccddd3c3bdfb471b864fe405be25f	digest guard receipts
+raw/holdout-inputs.sha256	263	b2394a9da623c12bf09a1f5adc6a4d53f97235914e893f8defd4487237524652	frozen holdout lane receipts
+raw/holdout/batch_h.log	112	278d92d816ce7f85aee85baf0ae25827410d65675d3e3c580c08fd2f9df1ea4f	frozen holdout lane receipts
+raw/holdout/epochs.tsv	13947	982f27c3f7e860e4aec048116719303296ddd43238893189b068f012e04248a0	frozen holdout lane receipts
+raw/holdout/holdout-verdicts.tsv	1741	784d515865565284f2917763fc76675392c4b7900a77d189b8da604a1da7c5a8	frozen holdout lane receipts
+raw/holdout/lane-cur-repro.jsonl	25704	5127f191cab6f6d12c1ac6c3c679d238d97c5d2b5139bc99a108614f9a3b4b74	frozen holdout lane receipts
+raw/holdout/lane-cur-ret.jsonl	25444	3b58346d9d1d5e7725a889055ec36dadc58a837301cc1723bc5a5bf6c27da558	frozen holdout lane receipts
+raw/holdout/lane-cur.jsonl	25498	e60b58e92bfbf29e178d22ef002b29aaac9ae5e301032494702fc54f5b4d9727	frozen holdout lane receipts
+raw/holdout/lane-off-cur.jsonl	17099	17ac275c9be695c4b0b8b6b74790d857fa3510898c09d46b7c52412f5f652e7d	frozen holdout lane receipts
+raw/holdout/lane-sem3-m1.jsonl	26460	89c868a3f06ae50ac18f1d11e874f224faa5a7699849deaff484a0305ced96ee	frozen holdout lane receipts
+raw/holdout/lane-sem3-ret.jsonl	26168	992631bb7848aec483ced7a95c9016df85919e6d164cecbe5d0bcb9fcdfe0912	frozen holdout lane receipts
+raw/holdout/lane-sem3.jsonl	26317	599f73b8294bd070688bed383fc0a240e17bbcefac2993cb74b7766dcbb08f9f	frozen holdout lane receipts
+raw/holdout/lane-static-noprune.jsonl	25786	4fa0439bad777110a8f89518d426d8ee687ba91c440b4c26843e4b0cecea8d2f	frozen holdout lane receipts
+raw/holdout/lane-static3.jsonl	25581	0190367273bfb6bd835db65ded0521b7e7f962810c736774889c1b1c0d5da90d	frozen holdout lane receipts
+raw/holdout/lanes.tsv	1065	4da117ba964c6fe1b8a5c8fdcfaab1266f1c14a39b7d95a1e6007e09e4e72915	frozen holdout lane receipts
+raw/holdout/misses.tsv	3629	366b650ff4a641fea5510ed0d0e3e4cc09474e3fc8011e1fb19558ce20475769	frozen holdout lane receipts
+raw/holdout/pclog-sem3-m1.txt.gz	1360584	e5b720695dd9ff0e48a51ce386e906df30e3bfa3565def3b0ced5ad4611176e6	frozen holdout lane receipts
+raw/holdout/read-cur-repro.jsonl	3344	72cd06976ed4886c468210b58399e086f182853d449e64a45865f75b97e2dcb9	frozen holdout lane receipts
+raw/holdout/read-cur-repro.log	5	c26de83abdc9496cd1301470918ec39ecca1cf389ef0ae1c6504da1800d1c431	frozen holdout lane receipts
+raw/holdout/read-cur-ret.jsonl	3304	d4b89b52537993902c3b411ae70e2a50f3059c9995cf33b1084011a4be237749	frozen holdout lane receipts
+raw/holdout/read-cur-ret.log	5	c26de83abdc9496cd1301470918ec39ecca1cf389ef0ae1c6504da1800d1c431	frozen holdout lane receipts
+raw/holdout/read-cur.jsonl	3257	63e5be7431f4467c6e458b0d4261d61b7e21dfd987b2b81adac34bdebd4fedd2	frozen holdout lane receipts
+raw/holdout/read-cur.log	5	c26de83abdc9496cd1301470918ec39ecca1cf389ef0ae1c6504da1800d1c431	frozen holdout lane receipts
+raw/holdout/read-off-cur.jsonl	3308	5951510e62664fbe9ef4549de6fd2480792d41082de4383840eabaabbf98bd32	frozen holdout lane receipts
+raw/holdout/read-off-cur.log	5	c26de83abdc9496cd1301470918ec39ecca1cf389ef0ae1c6504da1800d1c431	frozen holdout lane receipts
+raw/holdout/read-sem3-m1.jsonl	3312	be216beaf195e60815ee95a959b6a2411c347860294b04472eabf10e6d71d510	frozen holdout lane receipts
+raw/holdout/read-sem3-m1.log	5	c26de83abdc9496cd1301470918ec39ecca1cf389ef0ae1c6504da1800d1c431	frozen holdout lane receipts
+raw/holdout/read-sem3-ret.jsonl	3336	784df5c17782ed01fbe034456ea7546e60cc7752d2119b06cfc84fef4b21706a	frozen holdout lane receipts
+raw/holdout/read-sem3-ret.log	5	c26de83abdc9496cd1301470918ec39ecca1cf389ef0ae1c6504da1800d1c431	frozen holdout lane receipts
+raw/holdout/read-sem3.jsonl	3292	519672d707cdcb011ee78550a42044a16c162b5917141dd3a5b3f284ccc4ec73	frozen holdout lane receipts
+raw/holdout/read-sem3.log	5	c26de83abdc9496cd1301470918ec39ecca1cf389ef0ae1c6504da1800d1c431	frozen holdout lane receipts
+raw/holdout/read-static-noprune.jsonl	3418	88abdbc606cc8666c2b4363007b524ac812556647f49c9a28ad3cc8a5e3a9d84	frozen holdout lane receipts
+raw/holdout/read-static-noprune.log	5	c26de83abdc9496cd1301470918ec39ecca1cf389ef0ae1c6504da1800d1c431	frozen holdout lane receipts
+raw/holdout/read-static3.jsonl	3325	2bee962d364cc40e5e62d8f82bef49b41759ab23d34cb3ab1c12f2c776eb7dc4	frozen holdout lane receipts
+raw/holdout/read-static3.log	5	c26de83abdc9496cd1301470918ec39ecca1cf389ef0ae1c6504da1800d1c431	frozen holdout lane receipts
+raw/holdout/verify-cur-repro.err	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	frozen holdout lane receipts
+raw/holdout/verify-cur-repro.json	606	473a51d7d4f83b8db56025d07ffaa9f98980357c26ad3f72546e22eeb3174d99	frozen holdout lane receipts
+raw/holdout/verify-cur-ret.err	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	frozen holdout lane receipts
+raw/holdout/verify-cur-ret.json	606	473a51d7d4f83b8db56025d07ffaa9f98980357c26ad3f72546e22eeb3174d99	frozen holdout lane receipts
+raw/holdout/verify-cur.err	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	frozen holdout lane receipts
+raw/holdout/verify-cur.json	606	473a51d7d4f83b8db56025d07ffaa9f98980357c26ad3f72546e22eeb3174d99	frozen holdout lane receipts
+raw/holdout/verify-off-cur.err	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	frozen holdout lane receipts
+raw/holdout/verify-off-cur.json	606	473a51d7d4f83b8db56025d07ffaa9f98980357c26ad3f72546e22eeb3174d99	frozen holdout lane receipts
+raw/holdout/verify-sem3-m1.err	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	frozen holdout lane receipts
+raw/holdout/verify-sem3-m1.json	606	473a51d7d4f83b8db56025d07ffaa9f98980357c26ad3f72546e22eeb3174d99	frozen holdout lane receipts
+raw/holdout/verify-sem3-ret.err	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	frozen holdout lane receipts
+raw/holdout/verify-sem3-ret.json	606	473a51d7d4f83b8db56025d07ffaa9f98980357c26ad3f72546e22eeb3174d99	frozen holdout lane receipts
+raw/holdout/verify-sem3.err	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	frozen holdout lane receipts
+raw/holdout/verify-sem3.json	606	473a51d7d4f83b8db56025d07ffaa9f98980357c26ad3f72546e22eeb3174d99	frozen holdout lane receipts
+raw/holdout/verify-static-noprune.err	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	frozen holdout lane receipts
+raw/holdout/verify-static-noprune.json	606	5cdef474fc735506ac36fcd4336715aea2b183428d8ae78fdc1b0f130577d4c5	frozen holdout lane receipts
+raw/holdout/verify-static3.err	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	frozen holdout lane receipts
+raw/holdout/verify-static3.json	606	473a51d7d4f83b8db56025d07ffaa9f98980357c26ad3f72546e22eeb3174d99	frozen holdout lane receipts
+raw/holdout/verify_h.log	750	f182ed09fe9c0f0810376a02eab5bc5a7c3de76acb2df61df591fa19b14c68ce	frozen holdout lane receipts
+raw/lanes/epochs.tsv	44505	b82d14deee1943cdaefa5a341565972ca077bc0c4d0d55ba4906b1765228ee85	dev lane receipts and logs
+raw/lanes/kindvalue.tsv	337	7da7f2c0121472880117cb528cdef4971faed6d3ce25d17bbafaab3b5d8b6720	dev lane receipts and logs
+raw/lanes/lane-cur-repro-ret.jsonl	25748	a6a8e913f7018a9e61104c8b179529d9ef6c7e2ced324db06f873214fff90177	dev lane receipts and logs
+raw/lanes/lane-cur-repro.jsonl	25886	b1ac40da74f5928087118936974211c3548aaa6324d5f3bae121ebc4e14a9eee	dev lane receipts and logs
+raw/lanes/lane-cur-ret.jsonl	25513	bc444e21ae33d29a6cdac263acef1ae5052d648ed3f13b41ea4be63435e8ba06	dev lane receipts and logs
+raw/lanes/lane-cur.jsonl	25712	c45fd69cdac42417980d5fc2166eda0fb1d406961c1e64de13b3f57a4bee931d	dev lane receipts and logs
+raw/lanes/lane-off-cur.jsonl	17196	df4da77c2ed2ab294934b990dc402914786cbf94f12f8914edf8b3d8ac5c0da7	dev lane receipts and logs
+raw/lanes/lane-off.jsonl	17066	55e01d9deeac10439fe14ca965bfa2e565192dbd6f6057f8f5a8d8d1c23941b7	dev lane receipts and logs
+raw/lanes/lane-sem-m1-nc.jsonl	25855	8fcf16dc2be242fdebce113fcb8ac8d021c34ba9df45e854661b3c98e482e971	dev lane receipts and logs
+raw/lanes/lane-sem-m1.jsonl	26625	db7d9d8df75292cffdfeaceeaea5bfcb80b8bccd60a50f1636803972f3d897c3	dev lane receipts and logs
+raw/lanes/lane-sem-ret.jsonl	26344	63eca65e0144febb67213f2df481de36a4605d24c225fd30a37b643ef88bdd81	dev lane receipts and logs
+raw/lanes/lane-sem.jsonl	26419	4fe5cea1b8f13a6e83547c530c5eb21ca43a5dab26ab8c3f64d2b6ae87086e53	dev lane receipts and logs
+raw/lanes/lane-sem3-m1-ret.jsonl	26528	709b2b9a84c85c62285ef767cd9033747bbd71abc01e39c70cab643f652b9bf5	dev lane receipts and logs
+raw/lanes/lane-sem3-m1.jsonl	26693	2a3afcb790d352342510fd5aa920071a6560afd59fe8519f84fedaf549ccc22e	dev lane receipts and logs
+raw/lanes/lane-sem3-ret.jsonl	26258	550a499585fd920da9d08f1c637e56404803186c159ff1982fe5c339ca695ba9	dev lane receipts and logs
+raw/lanes/lane-sem3.jsonl	26486	b06b61c4635ebc044cf7135cd0c167569699a325996bb93cffd28b0c0a1181d9	dev lane receipts and logs
+raw/lanes/lane-static-b8-ret.jsonl	26267	a66ffea1db7d421849df3dd0c08a2f12468a57d1314e577ffc6033f985705873	dev lane receipts and logs
+raw/lanes/lane-static-b8.jsonl	26132	e0e8dfcf5a08f2b7a1da0081299c5bee733ef44c3a6c160a0abe8aec0bbfb2e7	dev lane receipts and logs
+raw/lanes/lane-static-noD.jsonl	25829	1248e4a508c8190de15acb1779e26acd82b94b6d53cd33d8b0b0771b7e8fe065	dev lane receipts and logs
+raw/lanes/lane-static-noE.jsonl	25816	e0ab1654d615af2d54ee7a6a398ff394947a6f9a9df139cf99814aecc75bf483	dev lane receipts and logs
+raw/lanes/lane-static-noF.jsonl	25777	db957e0f3df673d44c6e25e65a3e969fddc52ffeda3e2afbd768fab2ae29e762	dev lane receipts and logs
+raw/lanes/lane-static-noL.jsonl	25794	8f10eabf0d3f854a839cd2174951f89dd2bd7968d0b7000a8b60e0d52f87118c	dev lane receipts and logs
+raw/lanes/lane-static-noN.jsonl	25825	337d0081c1696c2dd3ef3092bfd34165ed0603f3ba0f642f527eef8de6038e82	dev lane receipts and logs
+raw/lanes/lane-static-noP.jsonl	25859	8673982ccdbc1884940cf70ca03645d640661a0e06db9c3490433743d06604cb	dev lane receipts and logs
+raw/lanes/lane-static-noR.jsonl	25811	def9e4ee0f12efe61cdd37e12d3b397092b10442ebaea9695c271b164bd01911	dev lane receipts and logs
+raw/lanes/lane-static-noS.jsonl	25824	1f95c0a752fc10a14adf9f8c58fe922c4b614dddb530206821f7dbec15ef000e	dev lane receipts and logs
+raw/lanes/lane-static-noprune.jsonl	25950	de9867f2725624978e710d301930332e17f8eff117f31dd3d2f4acf951b87adf	dev lane receipts and logs
+raw/lanes/lane-static-ret.jsonl	25622	16381cbbbdbdf28fe06e57592638630bfe1b95f751124a154196456b0f169f58	dev lane receipts and logs
+raw/lanes/lane-static.jsonl	25673	94d20fe713e98787ba63a0f8fc46e17891bff67308c22316131158e9ff6879eb	dev lane receipts and logs
+raw/lanes/lane-static3.jsonl	25738	4087bd6a44401b69cf134e7a958d9e6271021df73ac22a31780794d5a54e38e1	dev lane receipts and logs
+raw/lanes/lanes.tsv	2938	888cae6df641ee78e8ee2267151a2235b8191be63bc659ccab5faaffad905a16	dev lane receipts and logs
+raw/lanes/misses.tsv	11222	0a3c01b8ad3788f3ecaa954a3e78446949f96b2978f2e7e93dc631563386e894	dev lane receipts and logs
+raw/lanes/pclog-sem3-m1.txt.gz	820872	959a8448ad5cd7a9f21c2952310538bbc1dfd47eac22e1f5c9b03e71082505e3	dev lane receipts and logs
+raw/lanes/read-cur-repro-ret.jsonl	2943	cc89c62384a11bf1673a3c385f66d440411b91d9436d96ed043d59597df7608c	dev lane receipts and logs
+raw/lanes/read-cur-repro.jsonl	2902	08668018bc2fa1248b795d72912b149d2b0ebefd87140f397ac36cf8633cd3d4	dev lane receipts and logs
+raw/lanes/read-cur-ret.jsonl	2877	e79c8cdd5aed7cd60e07e9648ea5ba9dddb4d8e217666c7314bf3a6d13a43493	dev lane receipts and logs
+raw/lanes/read-cur.jsonl	2797	0991573844bec1c2c3795a2dc4122edfb6431fbcb74b48a0bbff1e28bb2e3e4d	dev lane receipts and logs
+raw/lanes/read-off-cur.jsonl	2879	89ad2ef0427f36244e9ebd9a120ec7186fdef09b1ddbb57861d863ad1a9d5584	dev lane receipts and logs
+raw/lanes/read-off.jsonl	2816	846cc580d6504895df080497343db521f1e410aec48943803fef83f155ef0864	dev lane receipts and logs
+raw/lanes/read-sem-m1-nc.jsonl	2882	d342d6aaad357a68405c74e8dc58504dd41a034820583cfced87a8c2ece3af6f	dev lane receipts and logs
+raw/lanes/read-sem-m1.jsonl	2864	c6c2e487190e6f47b207f0a68a513000358fbb6a795490c17a600f1be7b0ff94	dev lane receipts and logs
+raw/lanes/read-sem-ret.jsonl	2878	ba311f536a9798e0b378eef1ac8dcae8fca1c8e816b6809b5a8a6877f7e0db10	dev lane receipts and logs
+raw/lanes/read-sem.jsonl	2791	035e95963fc792b9347d8030be2e62ba21039329013546ca72df198a0cdf548f	dev lane receipts and logs
+raw/lanes/read-sem3-m1-ret.jsonl	2910	166ccb0f5f65acfe34c655e992c98b43f54c85f3ec9ceceb4ce22c3f8fdfc36f	dev lane receipts and logs
+raw/lanes/read-sem3-m1.jsonl	2874	77a895516916447a1ed4ccf0475c170bb4af3c010be8805ada110791684b34f0	dev lane receipts and logs
+raw/lanes/read-sem3-ret.jsonl	2862	f41701b5cf36e5e82c145b69ab582ff6a179f458634572be7068f330a692dd18	dev lane receipts and logs
+raw/lanes/read-sem3.jsonl	2859	323e0da2221ece051135d6d8ebd0fec1109165f10f156bc7e78e73045c028609	dev lane receipts and logs
+raw/lanes/read-static-b8-ret.jsonl	2958	2dd237cc7f8722d9268862692e5ba558746b5448bde1c02d3da38a5adf44ac5a	dev lane receipts and logs
+raw/lanes/read-static-b8.jsonl	2878	3419ed920b5b350e1c91f05b35a96ba4216099328ac48c53bdbfa704d063e415	dev lane receipts and logs
+raw/lanes/read-static-noD.jsonl	2918	ec6e7541296de3325da9457854982d48922be6b22deb49fc8df1cb0e30d90c23	dev lane receipts and logs
+raw/lanes/read-static-noE.jsonl	2890	e808bbd326bc3c74740d6e1ae2260844169a577b880659efe7f3de6ced3173c7	dev lane receipts and logs
+raw/lanes/read-static-noF.jsonl	2915	1d2bc6ea2b47da0fc9891b678fcf476c153b5ae739d43b29d7f4e3d7eb00d301	dev lane receipts and logs
+raw/lanes/read-static-noL.jsonl	2896	4eb9250b723f0e402b59dcb400042087bfc1c5664bbd83d226553474f0ca77fc	dev lane receipts and logs
+raw/lanes/read-static-noN.jsonl	2871	8c456b5cee6253777a5c36db1a493a28a6a0408907a4d3b34e3a06c45090287f	dev lane receipts and logs
+raw/lanes/read-static-noP.jsonl	2894	ace1543a0db2b143567be6463341f6e0464e888b07221dd9f937a262637d444c	dev lane receipts and logs
+raw/lanes/read-static-noR.jsonl	2914	74d415f77d8956c1f7ef0615274486901fcdf09eeb2cf3c4e4fbc110c15cbd1a	dev lane receipts and logs
+raw/lanes/read-static-noS.jsonl	2874	a585642776fd87628723beaf13f786e07d14ebc529ba69643d42316f7c294b35	dev lane receipts and logs
+raw/lanes/read-static-noprune.jsonl	2959	4d63ceb2dad8bc95f4a49874d0ea841dd0239ecfd361748b781a79cf87568bd6	dev lane receipts and logs
+raw/lanes/read-static-ret.jsonl	2885	9579befd208e6da3693d67dda4c57f1c406bc0250927190a4a387e1b0fd91582	dev lane receipts and logs
+raw/lanes/read-static.jsonl	2849	7474d6b8da2e13602637d5e40fa2ea7f9e2293a0d77cac5b94d6c0d524bc3d9a	dev lane receipts and logs
+raw/lanes/read-static3.jsonl	2849	fc7afe08c0ded0a26524ba677b319864ee812c3df49b0d3039c6ad8839a8bb00	dev lane receipts and logs
+raw/lanes/verify-cur-repro-ret.json	606	31d96323ad840ce145e7ada61441c970bccc8f8f44389e3f74f08e5b48384e8a	dev lane receipts and logs
+raw/lanes/verify-cur-repro.json	606	31d96323ad840ce145e7ada61441c970bccc8f8f44389e3f74f08e5b48384e8a	dev lane receipts and logs
+raw/lanes/verify-cur-ret.json	606	31d96323ad840ce145e7ada61441c970bccc8f8f44389e3f74f08e5b48384e8a	dev lane receipts and logs
+raw/lanes/verify-cur.json	606	31d96323ad840ce145e7ada61441c970bccc8f8f44389e3f74f08e5b48384e8a	dev lane receipts and logs
+raw/lanes/verify-off-cur.json	606	31d96323ad840ce145e7ada61441c970bccc8f8f44389e3f74f08e5b48384e8a	dev lane receipts and logs
+raw/lanes/verify-off.json	606	31d96323ad840ce145e7ada61441c970bccc8f8f44389e3f74f08e5b48384e8a	dev lane receipts and logs
+raw/lanes/verify-sem-m1-nc.json	606	31d96323ad840ce145e7ada61441c970bccc8f8f44389e3f74f08e5b48384e8a	dev lane receipts and logs
+raw/lanes/verify-sem-m1.json	606	31d96323ad840ce145e7ada61441c970bccc8f8f44389e3f74f08e5b48384e8a	dev lane receipts and logs
+raw/lanes/verify-sem-ret.json	606	31d96323ad840ce145e7ada61441c970bccc8f8f44389e3f74f08e5b48384e8a	dev lane receipts and logs
+raw/lanes/verify-sem.json	606	31d96323ad840ce145e7ada61441c970bccc8f8f44389e3f74f08e5b48384e8a	dev lane receipts and logs
+raw/lanes/verify-sem3-m1-ret.json	606	31d96323ad840ce145e7ada61441c970bccc8f8f44389e3f74f08e5b48384e8a	dev lane receipts and logs
+raw/lanes/verify-sem3-m1.json	606	31d96323ad840ce145e7ada61441c970bccc8f8f44389e3f74f08e5b48384e8a	dev lane receipts and logs
+raw/lanes/verify-sem3-ret.json	606	31d96323ad840ce145e7ada61441c970bccc8f8f44389e3f74f08e5b48384e8a	dev lane receipts and logs
+raw/lanes/verify-sem3.json	606	31d96323ad840ce145e7ada61441c970bccc8f8f44389e3f74f08e5b48384e8a	dev lane receipts and logs
+raw/lanes/verify-static-b8-ret.json	606	31d96323ad840ce145e7ada61441c970bccc8f8f44389e3f74f08e5b48384e8a	dev lane receipts and logs
+raw/lanes/verify-static-b8.json	606	31d96323ad840ce145e7ada61441c970bccc8f8f44389e3f74f08e5b48384e8a	dev lane receipts and logs
+raw/lanes/verify-static-noD.json	606	31d96323ad840ce145e7ada61441c970bccc8f8f44389e3f74f08e5b48384e8a	dev lane receipts and logs
+raw/lanes/verify-static-noE.json	606	31d96323ad840ce145e7ada61441c970bccc8f8f44389e3f74f08e5b48384e8a	dev lane receipts and logs
+raw/lanes/verify-static-noF.json	606	31d96323ad840ce145e7ada61441c970bccc8f8f44389e3f74f08e5b48384e8a	dev lane receipts and logs
+raw/lanes/verify-static-noL.json	606	31d96323ad840ce145e7ada61441c970bccc8f8f44389e3f74f08e5b48384e8a	dev lane receipts and logs
+raw/lanes/verify-static-noN.json	606	31d96323ad840ce145e7ada61441c970bccc8f8f44389e3f74f08e5b48384e8a	dev lane receipts and logs
+raw/lanes/verify-static-noP.json	606	31d96323ad840ce145e7ada61441c970bccc8f8f44389e3f74f08e5b48384e8a	dev lane receipts and logs
+raw/lanes/verify-static-noR.json	606	31d96323ad840ce145e7ada61441c970bccc8f8f44389e3f74f08e5b48384e8a	dev lane receipts and logs
+raw/lanes/verify-static-noS.json	606	31d96323ad840ce145e7ada61441c970bccc8f8f44389e3f74f08e5b48384e8a	dev lane receipts and logs
+raw/lanes/verify-static-noprune.json	606	4322ef0af0fa7ce9755da1c983770ed518a1e91dd800f944427165b40289ea2f	dev lane receipts and logs
+raw/lanes/verify-static-ret.json	606	31d96323ad840ce145e7ada61441c970bccc8f8f44389e3f74f08e5b48384e8a	dev lane receipts and logs
+raw/lanes/verify-static.json	606	31d96323ad840ce145e7ada61441c970bccc8f8f44389e3f74f08e5b48384e8a	dev lane receipts and logs
+raw/lanes/verify-static3.json	606	31d96323ad840ce145e7ada61441c970bccc8f8f44389e3f74f08e5b48384e8a	dev lane receipts and logs
+raw/lanes4/epochs.tsv	10980	4205a61f6e14390d6294903cc91ddb6fc7afdbda6f0346c01a21f899c3c8fc38	research patch 4 lane receipts
+raw/lanes4/lane-s4-b16-value.jsonl	25992	646dd948ca2650d1c2bb59d988bea642c4997efcba200e3983dbb91ba5121e45	research patch 4 lane receipts
+raw/lanes4/lane-s4-b16.jsonl	25845	adb4ec07b4ec2e11513e21f695378045a5e62af16e0d78ee82729b3db7aba0e0	research patch 4 lane receipts
+raw/lanes4/lane-s4-b8-value.jsonl	26271	637ea6e26cef788f45313883583b256ab5950d0ffe85063c33c45be7e514c929	research patch 4 lane receipts
+raw/lanes4/lane-s4-b8.jsonl	25981	7bb179c6912fc6906d93f667b44211dd31fd09f638454cac43d11943d18924d6	research patch 4 lane receipts
+raw/lanes4/lanes.tsv	854	77c8a2af24130dd86c5717171917f8664df03ba83e5cfd5bf41e4b8f1bbf1e5d	research patch 4 lane receipts
+raw/lanes4/misses.tsv	3001	35ffe0beb1509857ab06509cd9726a84e38fb6e73ca4f0306f082ebbc5cf2c35	research patch 4 lane receipts
+raw/lanes4/p4-verdict.tsv	726	47508de6125d948c3ac076325df327b01af4c8962fe0f757769af17dd92c7ca0	research patch 4 lane receipts
+raw/lanes4/vevict-s4-b16-value.txt.gz	9608	2f3792c4f26b75f08e1582f97fadee1c3bd168ea89d6bcaac9a31d81e52562dd	research patch 4 lane receipts
+raw/lanes4/vevict-s4-b8-value.txt.gz	10259	c9ba1c1e1671e6efee469dfbffff8aca4a2396e0dd4b6ae74d843338dada2147	research patch 4 lane receipts
+raw/lifetime-holdout/LIFETIME.jsonl	24877	94367781c51f31dcc4ffe21dfe948fc178fc22837e37a3068920a2b93cb312eb	entry survival receipts
+raw/lifetime-holdout/survival.tsv	1313	89c1cefcf300c5365ab9ed836642f361e435e85aa7af66212a8f9e57f21b9a0d	entry survival receipts
+raw/lifetime/LIFETIME.jsonl	35471	ccc05aa410ea6b328a3a9e1ecbbeb3feb51e136288967564d1b65b8a52026700	entry survival receipts
+raw/lifetime/survival.tsv	1618	8d4f16ff19c3d3623d32469241e2377fdd81161a7501ecef802e4b46153c52dd	entry survival receipts
+raw/lines/lines-arrivals.tsv	107477	de4f83c312a74c5ef03b89646145a8a62d93a71b0ad1399ec7ea2d88c13cbe95	registry publish-order probe (F21 gate)
+raw/lines/lines.tsv	669	30b32f6d77b027fd43a8640e3ee203682205fcf60103fd4e4fdc08266002be4c	registry publish-order probe (F21 gate)
+raw/manifest-holdout.tsv	670338	d153a18b0476a8e6e25d00ab461336ee6a6acd21af308c854e5f34a7f8455634	corpus manifest (public package names, sizes, sha256)
+raw/pcident-a87a40f.json	18232	da7c49b80fbd5a6b950bd71734ec81a0ecdf33d89666724a664813cefe32decd	dev lane receipts and logs
+raw/poison/poison.jsonl	4127	64817c583e6473e1848ec33cecda0d34b0339cbfb3e2fa9af926d382627edb05	poisoned-entry receipts
+raw/poison/poison.log	4127	64817c583e6473e1848ec33cecda0d34b0339cbfb3e2fa9af926d382627edb05	poisoned-entry receipts
+raw/poison/read-control.jsonl	2612	87891505d00864d0406f469454f0d7498f7c7fc769a14ed900d632504f749185	poisoned-entry receipts
+raw/poison/read-garbage.jsonl	2630	ce11edb19f35fef6bd68fafa656415259dafdf6e25bd9b19b6f5b17d51473577	poisoned-entry receipts
+raw/poison/read-rmrace.jsonl	2609	fb6b99b37ec02e8830e0f7f63b4f2a6dca5046ee09886fadd514cba5bc848901	poisoned-entry receipts
+raw/poison/read-swap.jsonl	2544	4026f2cec4cb94584989d3b363c7dcc789321536f602fb3a3f98d5c809856dc0	poisoned-entry receipts
+raw/poison/read-swapD.jsonl	2608	b044334b5730836f54854e61e80a127822ce9a10d5969f4bc645d689df817c8a	poisoned-entry receipts
+raw/poison/read-swapE.jsonl	2610	ff0c4178d2315a0f13ddf59cb539b7315c2c360c952b13d29737379a2134ef9c	poisoned-entry receipts
+raw/poison/read-swapF.jsonl	2608	84c54d947661148830a2e07ad59b65dab9e638f8918726375cdc6ef485c7993c	poisoned-entry receipts
+raw/poison/read-swapL.jsonl	2600	bea476f9ed3dbbb149728c2154da83b15fb45f07bfebe14046cba57f965776f8	poisoned-entry receipts
+raw/poison/read-swapN.jsonl	2615	ae0aead47e003091ee8dbbf998e599ffd5a71a7e42b94384dfb9162da56d2487	poisoned-entry receipts
+raw/poison/read-swapP.jsonl	2599	2d595ecbc871fab94e5b86c028f831c16b96ba4266e73f501865d2219aeb8f3b	poisoned-entry receipts
+raw/poison/read-swapR.jsonl	2596	a4c0bb6b57fd64a9db450c902774792df20c0d7f741183fe425909dbef534a46	poisoned-entry receipts
+raw/poison/read-swapS.jsonl	2620	37829146aea4eabdbed400262b72e3dad9c0b226f605aa26a554f6a87b35e9e2	poisoned-entry receipts
+raw/poison/read-trunc.jsonl	2596	eabc467c429650198be717039a7e0b3822e6b8557d6e3a58bf11e1180c03d9d4	poisoned-entry receipts
+raw/poison/trace-e0-3.sha256	81	ab6f561e2ed676fc939d601beddc23e6b4508274d57b5ea9aac72c51b4e32f71	poisoned-entry receipts
+raw/retro/entries.sha256	1344	308ce3010837a76520ca1fcf15bc227e69faf177a52b59760381b6158e12c6d2	X1 retrospective receipts
+raw/retro/pc-df32.json	18249	84283d094974948225f9db164f015de61cc3df5699a3097b5dce4ce6de27dd86	X1 retrospective receipts
+raw/retro/pc-df33.json	18249	2ac88651f705b508254775538ac0861c5bcf157f7fc288070cdc74f91ee89899	X1 retrospective receipts
+raw/retro/pc-df34.json	18249	8b8129f1fce6010f227f93dd5bcd6a2b173663de368837058965b6950aa9bd08	X1 retrospective receipts
+raw/retro/pc-df35.json	18249	74d2399bafe34fcf5c57f0a7a9c001ffe602777eef75ee62c9c43ca003eeb1cd	X1 retrospective receipts
+raw/retro/pc-df36.json	18249	ef87f4eb5f532c4a3b016430cb527fcb03651dd6ea87a7877a7a9d9f7d137ccb	X1 retrospective receipts
+raw/retro/pc-df37.json	18249	41320a61e415cd4513eaff494ebcac53cd5826992ab2cc7176b3c10f0f8330d3	X1 retrospective receipts
+raw/retro/pc-df38.json	18249	e9354bb186f853b68da41a9fe55db71ef222cf0a0b1d4f46455fe04c113696bb	X1 retrospective receipts
+raw/retro/pc-df39.json	18249	7f8b24c6d19f23396abb4a2fe395267b9a2de942ebd0e165cb1f78348f28d57d	X1 retrospective receipts
+raw/retro/pcident-releases.txt	816	480ae1ce813d5e7e8134a1fb9f6fc3214f64379aaa2f0896b66ab28960c07e3b	X1 retrospective receipts
+raw/retro/retro-runs.tsv	1077	ade0f0c3e1cda6f3d74904737533ed74ca98d4b6eae416281816cdfd45e1c957	X1 retrospective receipts
+raw/retro/retro.tsv	2032	e243df93c541d99b331bf1c67311e3fee224352802c32f4478e2d8d2c47a33d1	X1 retrospective receipts
+raw/retro/retro_build.log	496	8b67862565312f4adb4f9feeae8562c86636b103b14b438d066fe99a8184fa4d	X1 retrospective receipts
+raw/retro/retro_run.log	1078	fafef60cb0e106c17049fcb1df5a51505e854a0e8ed2e81d8e7cca7bfbc64f3c	X1 retrospective receipts
+raw/retro/retro_snapshot.log	35	e4c576537e16c34ed307ebf22e6a8d9abfee7cf99e07fd44fe7f279d5cd73545	X1 retrospective receipts
+raw/tests/plancache-tests.tsv	1849	6fd69e8497b89fd659eb4620ca06a9e3cec6aff182c8a9f3698bfb70bef51196	dev lane receipts and logs
+raw/tests/tests-p4-ZEROS3_F20_EVICT-value.log	5080	45e865688d1c37a61767402c206bdb6ebc01f1cdafb3d15875d9022e40d88675	dev lane receipts and logs
+raw/tests/tests-p4-ZEROS3_F20_EVICT-value_ZEROS3_PLAN_CACHE-1.log	7184	0c601f3b1a705443127ae6c6c9b72582d91eaad5361ff636e706a12036cee3ed	dev lane receipts and logs
+raw/tests/tests-p4-ZEROS3_F20_IDENT-sem.log	8248	8aab20ef760bd6bc52dc349a0e9e08da3dcbd038147a8e9ee1e4c402f7596939	dev lane receipts and logs
+raw/tests/tests-p4-ZEROS3_PLAN_CACHE-1.log	7185	ed95c6b75b13ee46d8fa19d965125b495925dc00dad169b23fb6327642800a0b	dev lane receipts and logs
+raw/tests/tests-p4-off.log	29	b13d849665fad6abd2ba15eea6e5b111ce9626fa1ba28eeac20e24e459f1f3d2	dev lane receipts and logs
+raw/tests/tests-p4-on.log	8257	7f4de0d44b6ddb6bee4f59ae8b84ac55442798985f002855a726afbe87a05ed2	dev lane receipts and logs
+raw/tests/tests-p4-sem-nocanary.log	5521	78c221a61c1b09ba989302df0aa5b109de3200f4b4d4c4133e8c6b8b70d4c738	dev lane receipts and logs
+raw/verify_4.log	338	bf43c0057182eda1e7d8b59171d7122c129c8aaaa14ff17a1735bda1409a9749	dev lane receipts and logs
+raw/verify_a.log	738	dd1ee5aa0da7fb53c428de509717f0364e9f88a9170633acacb715f34ae0d9c8	dev lane receipts and logs
+raw/verify_b.log	1035	979e9040b8d82187ab3190ae8344504c164347d9d82dae20a7c7e2e3530c586c	dev lane receipts and logs
+raw/verify_c.log	591	04371eb6a1a5208c30bab80fb7b87e515e3fcc70687ce263c635e464214bbc21	dev lane receipts and logs
