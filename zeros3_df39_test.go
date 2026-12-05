@@ -6,7 +6,9 @@ import (
 	"crypto/sha256"
 	"fmt"
 	"math/rand/v2"
+	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -479,5 +481,207 @@ func TestDF39OrphanBodyReusedDuringPass(t *testing.T) {
 			mustOK(t, s2.Close())
 			b4Verify(t, dir, want)
 		})
+	}
+}
+
+// TestDF39IntegratedProfile drives one integrated workload through the public engine API and reports each phase's
+// wall time and the store's bytes: versioned PUTs of text-like and binary families, whole and range GETs,
+// overwrites, the serving optimizer, an online maintenance pass and a cold reopen with deep verify. It is a lab
+// lane (ZEROS3_DF39_PROFILE=seed[,scale]); CPU profiles come from -test.cpuprofile.
+func TestDF39IntegratedProfile(t *testing.T) {
+	spec := os.Getenv("ZEROS3_DF39_PROFILE")
+	if spec == "" {
+		t.Skip("set ZEROS3_DF39_PROFILE=seed[,scale] for the integrated profile")
+	}
+	var seed, scale uint64 = 1, 1
+	fmt.Sscanf(spec, "%d,%d", &seed, &scale)
+	dir := t.TempDir()
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	rnd := rand.New(rand.NewPCG(seed, 3939))
+	fams := int(24 * scale)
+	cur := map[string][]byte{}
+	var logical int64
+	phase := func(name string, f func()) {
+		t0 := time.Now()
+		f()
+		t.Logf("DF39P phase=%s wall_ms=%.1f store_bytes=%d logical=%d", name, float64(time.Since(t0).Microseconds())/1000, dirBytes(t, dir), logical)
+	}
+	body := func(i int) []byte {
+		n := 4<<10 + rnd.IntN(3<<20)
+		if i%3 == 2 {
+			return genRandomBytes(int64(seed)*1000+int64(i), n)
+		}
+		return b5Text(seed*1000+uint64(i), n)
+	}
+	phase("put", func() {
+		for i := range fams {
+			k := fmt.Sprintf("f%03d", i)
+			cur[k] = body(i)
+			logical += int64(len(cur[k]))
+			_, err := s.PutObject("b", k, cur[k], "application/octet-stream", nil)
+			mustOK(t, err)
+		}
+	})
+	phase("overwrite", func() {
+		for v := range 4 {
+			for i := range fams {
+				if i%3 == 2 && v%2 == 1 {
+					continue
+				}
+				k := fmt.Sprintf("f%03d", i)
+				cur[k] = b5Mutate(cur[k], seed*100+uint64(v*fams+i), 6)
+				logical += int64(len(cur[k]))
+				_, err := s.PutObject("b", k, cur[k], "application/octet-stream", nil)
+				mustOK(t, err)
+			}
+		}
+	})
+	read := func() {
+		for k, want := range cur {
+			_, got, err := s.GetObject("b", k)
+			if err != nil || !bytes.Equal(got, want) {
+				t.Fatalf("%s: %v", k, err)
+			}
+		}
+	}
+	phase("get", read)
+	phase("range", func() {
+		for k, want := range cur {
+			for range 8 {
+				off := rnd.IntN(len(want))
+				n := min(len(want)-off, 1+rnd.IntN(64<<10))
+				_, _, got, err := s.GetObjectRange("b", k, byteRange{int64(off), int64(off + n - 1)})
+				if err != nil || !bytes.Equal(got, want[off:off+n]) {
+					t.Fatalf("%s range: %v", k, err)
+				}
+			}
+		}
+	})
+	var opt OptimizeReport
+	phase("optimize", func() {
+		opt, err = s.AuthorityOptimize(t.Context(), defaultServeOptimizePolicy())
+		mustOK(t, err)
+	})
+	t.Logf("DF39P optimize report=%+v", opt)
+	if st, err := os.ReadFile("/proc/self/status"); err == nil { // peak RSS so far (Linux; absent elsewhere)
+		for _, l := range strings.Split(string(st), "\n") {
+			if strings.HasPrefix(l, "VmHWM:") {
+				t.Logf("DF39P peak_rss=%s", strings.Join(strings.Fields(l)[1:], ""))
+			}
+		}
+	}
+	t.Logf("DF39P outcome=%s", df39Outcome(t, s))
+	phase("maintain", func() {
+		_, err := s.maintainOnline(context.Background(), defaultMaintOptions())
+		mustOK(t, err)
+	})
+	phase("get-after", read)
+	mustOK(t, s.Close())
+	phase("reopen-verify", func() {
+		s2, err := OpenStore(dir)
+		mustOK(t, err)
+		defer s2.Close()
+		res, err := s2.Verify(true)
+		if err != nil || !res.OK() {
+			t.Fatalf("deep verify: %v %v", err, res.Issues)
+		}
+	})
+}
+
+// df39Outcome digests every body record (content, form, bases, pieces): two runs that admit the same bodies with
+// the same encodings have the same outcome.
+func df39Outcome(t *testing.T, s *Store) string {
+	t.Helper()
+	files, err := s.authFiles()
+	mustOK(t, err)
+	slices.SortFunc(files, func(a, b [32]byte) int { return bytes.Compare(a[:], b[:]) })
+	h := sha256.New()
+	for _, f := range files {
+		r, err := s.authLoad(f)
+		mustOK(t, err)
+		if r == nil {
+			continue
+		}
+		fmt.Fprintf(h, "%x %d %d %d|", r.SHA, r.Form, r.Size, r.Depth)
+		for _, b := range r.Bases {
+			fmt.Fprintf(h, "b%x;", b.SHA)
+		}
+		for _, p := range r.Pieces {
+			fmt.Fprintf(h, "p%x:%d;", p.SHA, p.Len)
+		}
+	}
+	return fmt.Sprintf("records=%d sha=%x", len(files), h.Sum(nil)[:8])
+}
+
+// df39SerialIndex builds an index the way DF38 did, one anchor inserted as it is found: the oracle for the batched
+// build, which must produce the same table.
+func df39SerialIndex(bases [][]byte, p dwDcoreParams) *dwDcoreIndex {
+	sizes := make([]int64, len(bases))
+	for i, b := range bases {
+		sizes[i] = int64(len(b))
+	}
+	starts, total, _ := dwDcore_layout(sizes)
+	x := &dwDcoreIndex{p: p, bases: bases, starts: starts, total: total}
+	for x.nbits = uint(p.MinSampleBits); x.total>>x.nbits > int64(p.MaxAnchors); x.nbits++ {
+	}
+	est := int(x.total>>x.nbits) + len(bases) + 64
+	tbits := uint(4)
+	for 1<<tbits < 2*est {
+		tbits++
+	}
+	x.table = make([]uint64, 1<<tbits)
+	x.tmask, x.tshift = 1<<tbits-1, 64-tbits
+	for bi, b := range bases {
+		w := p.Window
+		if len(b) < w {
+			continue
+		}
+		h := dwDcore_rollInit(b[:w])
+		for i := 0; ; i++ {
+			if x.sampled(h) {
+				x.insert(h, starts[bi]+int64(i))
+			}
+			if i+w >= len(b) {
+				break
+			}
+			h = dwDcore_rollNext(h, b[i], b[i+w], w)
+		}
+	}
+	return x
+}
+
+// The batched anchor insertion builds exactly the serial table (same anchors, same slots, same drops), for full
+// and sampled indexes, several bases, repetitive content that fills slots and probes, and tiny inputs.
+func TestDF39BatchedIndexEqualsSerial(t *testing.T) {
+	rep := bytes.Repeat([]byte("abcdefghijklmnopq"), 20000)
+	cases := []struct {
+		name  string
+		bases [][]byte
+		p     func(*dwDcoreParams)
+	}{
+		{"text", [][]byte{b5Text(7, 300<<10)}, nil},
+		{"random-sampled", [][]byte{genRandomBytes(8, 3<<20)}, nil},
+		{"multi", [][]byte{b5Text(9, 70<<10), genRandomBytes(10, 5), b5Text(11, 130<<10), nil, genRandomBytes(12, 63)}, nil},
+		{"repetitive", [][]byte{rep}, nil},
+		{"tight", [][]byte{b5Text(13, 200<<10), rep}, func(p *dwDcoreParams) { p.MaxAnchors, p.Slots, p.MaxProbe, p.Window = 4096, 2, 3, 5 }},
+		{"min-sample", [][]byte{b5Text(14, 90<<10)}, func(p *dwDcoreParams) { p.MinSampleBits = 3 }},
+		{"exact-batch", [][]byte{genRandomBytes(15, 64+15)}, nil},
+	}
+	for _, tc := range cases {
+		p := dwDcoreDefaultParams()
+		if tc.p != nil {
+			tc.p(&p)
+		}
+		want := df39SerialIndex(tc.bases, p)
+		got, err := dwDcoreBuildIndex(tc.bases, p)
+		mustOK(t, err)
+		if !slices.Equal(got.table, want.table) || got.Anchors != want.Anchors || got.Dropped != want.Dropped {
+			t.Fatalf("%s: batched index differs (anchors %d/%d dropped %d/%d)", tc.name, got.Anchors, want.Anchors, got.Dropped, want.Dropped)
+		}
+		if tc.name == "tight" && want.Dropped == 0 {
+			t.Fatal("tight case dropped nothing: probes and slots not exercised")
+		}
 	}
 }

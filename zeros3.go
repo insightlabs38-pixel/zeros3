@@ -89356,6 +89356,7 @@ type rgGraph struct {
 	parts       [][]int32
 	partOf      []int32
 	wc          *authWinCache // decoded windows shared by the windowed encoders of planning and transitions
+	xidx        *authIdxCache // base indexes built by generate, reused by encodeBlob (same parameters, same index)
 	score       map[int32]int // candidate scoring scratch
 	rs          *rsIndex      // B7 region fingerprints (discovery region)
 	disc        *DiscoveryStats
@@ -91196,7 +91197,10 @@ func (g *rgGraph) generate(ctx context.Context) error {
 	}
 	m := &authMigrator{ctx: ctx, s: s, pol: pol.AuthPolicy, wc: g.wc, refs: map[[32]byte]int{}, phys: map[[32]byte]int64{},
 		objs: map[[32]byte]*authObj{}, depth: map[int]int{}, repC: map[int]*authRepCand{}, groups: map[int]*AuthGroup{}, byKey: map[string][]int{}, index: map[uint64][]int{}, sketch: map[int][]uint64{}}
-	m.idx = &authIdxCache{budget: authIdxCacheBytes, m: map[[32]byte]*authIdxEnt{}}
+	if g.xidx == nil {
+		g.xidx = &authIdxCache{budget: authIdxCacheBytes, m: map[[32]byte]*authIdxEnt{}}
+	}
+	m.idx = g.xidx
 	var eligible []int32
 	for i, nd := range g.nodes {
 		if nd.live && !nd.fixed && nd.size >= pol.MinObject {
@@ -95376,21 +95380,34 @@ func (g *rgGraph) encodeBlob(ctx context.Context, nd *rgNode, o *rgOpt, rep *Opt
 		}
 	}
 	prm := dwDcoreDefaultParams()
+	// A single-base index is a function of the base and the parameters, so the one planning built (and cached)
+	// is the one encoding would build: reuse it (DF39: a fifth of the optimizer's index builds were these).
+	single := func(k int) (*dwDcoreIndex, error) {
+		if g.xidx != nil {
+			return g.xidx.get(srcs[k].sha, xs[k], prm)
+		}
+		return dwDcoreBuildIndex(xs[k:k+1], prm)
+	}
 	var ops []dwDcoreOp
 	if len(srcs) == 1 || o.union {
-		x, err := dwDcoreBuildIndex(xs, prm)
+		var x *dwDcoreIndex
+		if len(srcs) == 1 {
+			x, err = single(0)
+		} else {
+			x, err = dwDcoreBuildIndex(xs, prm)
+		}
 		if err != nil {
 			return nil, err
 		}
 		ops = x.MatchLocal(target, o.loc)
 	} else {
-		x0, err := dwDcoreBuildIndex(xs[:1], prm)
+		x0, err := single(0)
 		if err != nil {
 			return nil, err
 		}
 		ops = x0.MatchLocal(target, o.loc)
 		for k := 1; k < len(xs); k++ {
-			xk, err := dwDcoreBuildIndex(xs[k:k+1], prm)
+			xk, err := single(k)
 			if err != nil {
 				return nil, err
 			}
@@ -103376,6 +103393,7 @@ type dwDcoreIndex struct {
 	tshift uint
 	// Stats from the build (not used for correctness).
 	Anchors, Dropped int
+	touch            uint64 // insertMixed's prefetch loads land here (unused)
 }
 
 // layout assigns virtual starts to base sizes with checked arithmetic.
@@ -103472,19 +103490,47 @@ func (x *dwDcoreIndex) indexBase(bi int, b []byte) {
 	}
 	h := x.hash0(b)
 	vs := x.starts[bi]
+	// The anchors of a batch are hashed first and inserted afterwards, in position order: the table is the same
+	// as inserting each as it is found, but the batch's table probes (random over a table of up to 2^22 words)
+	// no longer wait behind the rolling hash, so their cache misses overlap (DF39: insert was 57% of the
+	// integrated profile's CPU).
+	const batch = 64
+	var hs [batch]uint64
+	var offs [batch]int64
+	n := 0
 	for i := 0; ; i++ {
 		if x.sampled(h) {
-			x.insert(h, vs+int64(i))
+			hs[n], offs[n] = dwDcore_mix64(h), vs+int64(i)
+			if n++; n == batch {
+				x.insertMixed(hs[:], offs[:])
+				n = 0
+			}
 		}
 		if i+w >= len(b) {
+			x.insertMixed(hs[:n], offs[:n])
 			return
 		}
 		h = dwDcore_rollNext(h, b[i], b[i+w], w)
 	}
 }
 
-func (x *dwDcoreIndex) insert(h uint64, voff int64) {
-	m := dwDcore_mix64(h)
+// insertMixed inserts anchors whose hashes are already mixed, in order. It first loads every home slot of the
+// batch: those loads are independent, so their cache misses are in flight together (a software prefetch; the
+// sum only keeps them from being dropped), and the inserts that follow find their lines cached.
+func (x *dwDcoreIndex) insertMixed(ms []uint64, offs []int64) {
+	var touch uint64
+	for _, m := range ms {
+		touch += x.table[m>>x.tshift]
+	}
+	x.touch += touch
+	for j, m := range ms {
+		x.insertM(m, offs[j])
+	}
+}
+
+func (x *dwDcoreIndex) insert(h uint64, voff int64) { x.insertM(dwDcore_mix64(h), voff) }
+
+func (x *dwDcoreIndex) insertM(m uint64, voff int64) {
 	slot := m >> x.tshift
 	tag := (m >> 8) & 0xffffff
 	n := 0
