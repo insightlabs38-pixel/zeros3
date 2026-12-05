@@ -1,0 +1,54 @@
+== 1.select1in7.log ==
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR30SelectionParse/lua/select1in7-3         	       3	  63626872 ns/op	   5.69 MB/s	    307190 unit-B	24275485 B/op	    1536 allocs/op
+BenchmarkLR30SelectionParse/nginx/select1in7-3       	       3	 217901153 ns/op	   4.72 MB/s	    913527 unit-B	41123613 B/op	   10255 allocs/op
+BenchmarkLR30SelectionParse/zstd-src-fragment/select1in7-3         	       3	 121386963 ns/op	  10.50 MB/s	    599401 unit-B	41389229 B/op	    7772 allocs/op
+PASS
+== 1.stock.log ==
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR30SelectionParse/lua/stock-3         	       3	  66324163 ns/op	   5.46 MB/s	    263068 unit-B	24054301 B/op	    1532 allocs/op
+BenchmarkLR30SelectionParse/nginx/stock-3       	       3	 210892489 ns/op	   4.88 MB/s	    802732 unit-B	40570360 B/op	   10222 allocs/op
+BenchmarkLR30SelectionParse/zstd-src-fragment/stock-3         	       3	 199130020 ns/op	   6.40 MB/s	    487583 unit-B	40851112 B/op	    7749 allocs/op
+PASS
+== 2.select1in7.log ==
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR30SelectionParse/lua/select1in7-3         	       3	  63122436 ns/op	   5.73 MB/s	    307190 unit-B	24275480 B/op	    1535 allocs/op
+BenchmarkLR30SelectionParse/nginx/select1in7-3       	       3	 279600790 ns/op	   3.68 MB/s	    913527 unit-B	41123576 B/op	   10255 allocs/op
+BenchmarkLR30SelectionParse/zstd-src-fragment/select1in7-3         	       3	 114437295 ns/op	  11.14 MB/s	    599401 unit-B	41389234 B/op	    7772 allocs/op
+PASS
+== 2.stock.log ==
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR30SelectionParse/lua/stock-3         	       3	  61630145 ns/op	   5.87 MB/s	    263068 unit-B	24056202 B/op	    1534 allocs/op
+BenchmarkLR30SelectionParse/nginx/stock-3       	       3	 207053757 ns/op	   4.97 MB/s	    802732 unit-B	40570328 B/op	   10222 allocs/op
+BenchmarkLR30SelectionParse/zstd-src-fragment/stock-3         	       3	 137963041 ns/op	   9.24 MB/s	    487583 unit-B	40851117 B/op	    7749 allocs/op
+PASS
+== 3.select1in7.log ==
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR30SelectionParse/lua/select1in7-3         	       3	  69801200 ns/op	   5.19 MB/s	    307190 unit-B	24275512 B/op	    1536 allocs/op
+BenchmarkLR30SelectionParse/nginx/select1in7-3       	       3	 209729862 ns/op	   4.90 MB/s	    913527 unit-B	41123576 B/op	   10254 allocs/op
+BenchmarkLR30SelectionParse/zstd-src-fragment/select1in7-3         	       3	 169116749 ns/op	   7.54 MB/s	    599401 unit-B	41389224 B/op	    7772 allocs/op
+PASS
+== 3.stock.log ==
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR30SelectionParse/lua/stock-3         	       3	 150382057 ns/op	   2.41 MB/s	    263068 unit-B	24054226 B/op	    1531 allocs/op
+BenchmarkLR30SelectionParse/nginx/stock-3       	       3	 197823923 ns/op	   5.20 MB/s	    802732 unit-B	40570440 B/op	   10223 allocs/op
+BenchmarkLR30SelectionParse/zstd-src-fragment/stock-3         	       3	 113509464 ns/op	  11.23 MB/s	    487583 unit-B	40853013 B/op	    7751 allocs/op
+PASS

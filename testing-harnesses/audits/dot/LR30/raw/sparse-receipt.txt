@@ -1,0 +1,14 @@
+194f86a9c0d6c8672b33f55b0a1b1fc58d8b6b9fc41d059b2c0e9234fc0f829e  raw/sparse-policy.log
+    sparse_policy_test.go:18: LR30STORE family=nginx lane=joint-sparse-model status=admitted alloc=8863744 logic=8861623 queries=339 exact=true
+    sparse_policy_test.go:34: LR30STORE family=nginx lane=joint-sparse-probe status=admitted alloc=8974336 logic=8972392 queries=339 exact=true
+    sparse_policy_test.go:58: LR30SPARSE family=nginx sampled=17 of=113
+    sparse_policy_test.go:67: LR30STORE family=nginx lane=joint-sparse-reach-5 status=admitted alloc=8884224 logic=8880800 queries=339 exact=true
+    sparse_policy_test.go:69: LR30POLICY family=nginx lane=joint-sparse-reach-5 pct=5 selected=8 nominal=21175 budget=21302 allocatedDelta=20480
+    sparse_policy_test.go:67: LR30STORE family=nginx lane=joint-sparse-trial-5 status=admitted alloc=8884224 logic=8880248 queries=339 exact=true
+    sparse_policy_test.go:69: LR30POLICY family=nginx lane=joint-sparse-trial-5 pct=5 selected=11 nominal=21083 budget=21302 allocatedDelta=20480
+    sparse_policy_test.go:67: LR30STORE family=nginx lane=joint-sparse-reach-12 status=admitted alloc=8908800 logic=8907081 queries=339 exact=true
+    sparse_policy_test.go:69: LR30POLICY family=nginx lane=joint-sparse-reach-12 pct=12 selected=15 nominal=50938 budget=51126 allocatedDelta=45056
+    sparse_policy_test.go:67: LR30STORE family=nginx lane=joint-sparse-trial-12 status=admitted alloc=8908800 logic=8906297 queries=339 exact=true
+    sparse_policy_test.go:69: LR30POLICY family=nginx lane=joint-sparse-trial-12 pct=12 selected=19 nominal=51008 budget=51126 allocatedDelta=45056
+PASS
+ok  	zeros3	47.572s
