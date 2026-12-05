@@ -1,0 +1,14 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -126940,6 +126940,11 @@
+ // Port source: zeros3-z3/parquetz3/decode.go
+ func (d *repPQdecoder) readValues(cs *repPQcolState, k int) (repPQrecs, error) {
+ 	r := repPQnewRecs(cs.spec)
++	// Keep early malformed-page allocation bounded. Growth still obeys the
++	// original checked page-byte limit as each record is consumed.
++	if w := r.fixed; w > 0 && k > 0 && int64(k) <= d.lim.MaxPage/int64(w) {
++		r.buf = make([]byte, 0, min(64<<10, int64(k)*int64(w)))
++	}
+ 	for i := 0; i < k; i++ {
+ 		rec, _, err := cs.v.next()
+ 		if errors.Is(err, io.EOF) {

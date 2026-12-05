@@ -1,0 +1,44 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -126976,6 +126976,7 @@
+ 		return nil, repPQlimitErr("dictionary of %d entries", n)
+ 	}
+ 	var vals repPQrecs
++	var predicted map[string]uint32
+ 	if s.DictExplicit {
+ 		b, err := d.fetch(s.Member, -1)
+ 		if err != nil {
+@@ -126993,7 +126994,7 @@
+ 			return nil, err
+ 		}
+ 		vals = repPQnewRecs(cs.spec)
+-		seen := make(map[string]struct{}, min(n, 1<<16))
++		predicted = make(map[string]uint32, min(n, 1<<16))
+ 		for vals.n < n {
+ 			rec, _, err := cur.next()
+ 			if errors.Is(err, io.EOF) {
+@@ -127002,8 +127003,8 @@
+ 			if err != nil {
+ 				return nil, err
+ 			}
+-			if _, ok := seen[string(rec)]; !ok {
+-				seen[string(rec)] = struct{}{}
++			if _, ok := predicted[string(rec)]; !ok {
++				predicted[string(rec)] = uint32(vals.n)
+ 				vals.add(rec)
+ 				if int64(len(vals.buf)) > d.lim.MaxDict {
+ 					return nil, repPQlimitErr("dictionary above %d bytes", d.lim.MaxDict)
+@@ -127011,7 +127012,12 @@
+ 			}
+ 		}
+ 	}
+-	dd := repPQnewDict(vals)
++	var dd *repPQdict
++	if predicted != nil {
++		dd = &repPQdict{vals: vals, idx: predicted}
++	} else {
++		dd = repPQnewDict(vals)
++	}
+ 	cs.dictSeg, cs.dict = si, dd
+ 	return dd, nil
+ }
