@@ -1,0 +1,9 @@
+# MA64: Derived-cache record encoding and warm reconstruction
+
+Start after LR40 closes. Provisional contiguous DF39 lines 94,290–94,848, through option decode and immediately before apply. Reconcile the latest explicit upstream close and Duet; use an exact immutable baseline, not an active moving development head. Respect MA63's evidence, LR40's prototype-only policy, and existing MA58/MA59 candidate cache work.
+
+- Establish real feature, estimate, shortlist, layout and option cache traffic, per record kind, with exact serialized bytes and full native reconstruction. Count output length, allocations and disk writes separately. Profile calls large enough to change cumulative planner cost, not just one small record.
+- Audit varint/length boundaries and apply the exact parse/accounting contracts to ordinary scratch format regressions and codec roundtrips. No vulnerability reproduction or malicious generator fields; preserve rejection/fallback and treat disk cache entries as disposable evidence only.
+- Compare independent changes in output sizing/scratch use, repeated SHA list and index translation, reconstruction of components/units/bases, and any safe count/field dedup. Require byte-identical formats for transparent changes and exact selected plans/reopening, plus a separate compatibility note if a research-only layout changes bytes.
+- Benchmark cold writes and verified warm hits against matched actual input and accounting, with changed-policy/changed-member fallback. Record non-wins and memory/CPU differences; do not conflate temporary cache savings with retained authority bytes.
+- Keep patches separate, run scoped tests and race/vet/standalone where applicable, publish only on audit/dot with the existing verified workflow. Preserve auditable failure receipts and continue sequentially.
