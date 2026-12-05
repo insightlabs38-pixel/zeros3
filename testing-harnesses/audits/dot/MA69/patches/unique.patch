@@ -1,0 +1,30 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -98809,20 +98809,20 @@
+ 	us = slices.Compact(us)
+ 	at := map[uint32]uint64{}
+ 	bad := map[uint32]bool{}
+-	byVA := map[uint64]bool{}
+ 	for _, u := range us {
+ 		if v, ok := at[u.hash]; ok && v != u.va {
+ 			bad[u.hash] = true
+ 		}
+ 		at[u.hash] = u.va
+ 	}
+-	return slices.DeleteFunc(us, func(u exeUnit) bool {
+-		if bad[u.hash] || byVA[u.va] {
+-			return true // a second name at one address keeps the first only
++	out := us[:0]
++	for _, u := range us {
++		if bad[u.hash] || len(out) > 0 && out[len(out)-1].va == u.va {
++			continue
+ 		}
+-		byVA[u.va] = true
+-		return false
+-	})
++		out = append(out, u)
++	}
++	return out
+ }
+ 
+ // exePclntab finds and reads a Go 1.18+ function table (pcHeader magic 0xfffffff0/1, x86, 8-byte pointers)

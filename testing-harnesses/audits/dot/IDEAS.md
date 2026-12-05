@@ -421,3 +421,9 @@ Reusing parsed active entries avoids a transient copy but retained 10–40% larg
 
 ### MA68-IDEA-02: Select group compaction by actual reclaimable work
 All-live, contiguous and tomb-free groups cannot shed record bytes. Keep the proven guard; test a broader byte-benefit estimate separately for mixed tombs, legacy overlap, skewed groups and format-block allocation before changing remaining threshold policy.
+
+### MA69-IDEA-01: Price later restart work and fixed metadata
+Clipping helped 4 KiB reads close to the restart, not late ones which still reconstruct the prefix. Compare finer or transient proof-derived restarts only if the measured request mix pays for the extra metadata and cannot already be satisfied by cached output windows.
+
+### MA69-IDEA-02: Cost-sensitive use of conditioned executable deltas
+A real linked variant may save meaningful delta bytes after normalization, while stripped builds retained little envelope benefit in this corpus. Admission needs native data/recipe cost and actual range work, not a universal transform preference.

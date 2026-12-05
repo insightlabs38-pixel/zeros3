@@ -1,0 +1,49 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -99277,6 +99277,36 @@
+ 	return t, nil
+ }
+ 
++// exeHeaderCandidate rejects known unsupported machines before staging the body.
++func exeHeaderCandidate(src io.ReaderAt, size int64) error {
++	if size < 64 {
++		return nil // let the ordinary parser keep its error classification
++	}
++	var h [64]byte
++	if err := repReadFullAt(src, h[:], 0); err != nil {
++		return err
++	}
++	switch {
++	case string(h[:4]) == "\x7fELF":
++		if h[4] != 2 || h[5] != 1 || binary.LittleEndian.Uint16(h[18:]) != 62 {
++			return fmt.Errorf("%w: %v: ELF class, data or machine", errRepUnsupported, errExe)
++		}
++	case string(h[:2]) == "MZ":
++		pe := int64(binary.LittleEndian.Uint32(h[0x3c:]))
++		if pe < 64 || pe+24 > size {
++			return fmt.Errorf("%w: %v: PE signature or machine", errRepUnsupported, errExe)
++		}
++		var p [24]byte
++		if err := repReadFullAt(src, p[:], pe); err != nil {
++			return err
++		}
++		if string(p[:4]) != "PE\x00\x00" || binary.LittleEndian.Uint16(p[4:]) != 0x8664 {
++			return fmt.Errorf("%w: %v: PE signature or machine", errRepUnsupported, errExe)
++		}
++	}
++	return nil
++}
++
+ // encodeExe builds the normalized executable representation (top level of a canonical build only).
+ func (b *repBuilder) encodeExe(src io.ReaderAt, size int64) (*repObject, error) {
+ 	if b.canon == nil || b.depth != 1 {
+@@ -99288,6 +99318,9 @@
+ 	if size > 512<<20 {
+ 		return nil, fmt.Errorf("%w: executable of %d bytes", errRepUnsupported, size)
+ 	}
++	if err := exeHeaderCandidate(src, size); err != nil {
++		return nil, err
++	}
+ 	data := make([]byte, size)
+ 	if err := repReadFullAt(src, data, 0); err != nil {
+ 		return nil, err

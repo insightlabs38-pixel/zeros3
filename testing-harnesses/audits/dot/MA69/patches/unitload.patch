@@ -1,0 +1,43 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -99151,12 +99151,19 @@
+ }
+ 
+ func exeParseUnits(b []byte) ([]exeUnit, map[uint32]uint64, error) {
++	return exeParseUnitMode(b, true)
++}
++
++func exeParseUnitMode(b []byte, list bool) ([]exeUnit, map[uint32]uint64, error) {
+ 	n, k := binary.Uvarint(b)
+ 	if k <= 0 || n > exeMaxUnits || n > uint64(len(b)) {
+ 		return nil, nil, errExe
+ 	}
+ 	b = b[k:]
+-	units := make([]exeUnit, 0, n)
++	var units []exeUnit
++	if list {
++		units = make([]exeUnit, 0, n)
++	}
+ 	m := make(map[uint32]uint64, n)
+ 	va := uint64(0)
+ 	for i := uint64(0); i < n; i++ {
+@@ -99171,7 +99178,9 @@
+ 			return nil, nil, errExe
+ 		}
+ 		m[h] = va
+-		units = append(units, exeUnit{va, h})
++		if list {
++			units = append(units, exeUnit{va, h})
++		}
+ 	}
+ 	if len(b) != 0 {
+ 		return nil, nil, errExe
+@@ -99359,7 +99368,7 @@
+ 	if err := repReadFullAt(body, ub, t.unitOff); err != nil {
+ 		return nil, nil, err
+ 	}
+-	if t.hashes, t.units, err = exeParseUnits(ub); err != nil {
++	if _, t.units, err = exeParseUnitMode(ub, false); err != nil {
+ 		return nil, nil, repCorrupt("executable unit table")
+ 	}
+ 	if c.env.Cache != nil {

@@ -1,0 +1,16 @@
+
+=== c-control-stock ===
+=== RUN   TestMA69Native
+=== RUN   TestMA69Native/x86-64-c-without-go
+    ma69_test.go:136: unsupported bytes=4208688 source_read_B=4209212 source_calls=4 err=representation: unsupported version or kind: executable: unsupported or malformed: no Go function table
+--- PASS: TestMA69Native (0.03s)
+    --- PASS: TestMA69Native/x86-64-c-without-go (0.03s)
+PASS
+
+=== c-control-combined ===
+=== RUN   TestMA69Native
+=== RUN   TestMA69Native/x86-64-c-without-go
+    ma69_test.go:136: unsupported bytes=4208688 source_read_B=4209276 source_calls=5 err=representation: unsupported version or kind: executable: unsupported or malformed: no Go function table
+--- PASS: TestMA69Native (0.02s)
+    --- PASS: TestMA69Native/x86-64-c-without-go (0.02s)
+PASS

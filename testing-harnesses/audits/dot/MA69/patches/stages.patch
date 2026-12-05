@@ -1,0 +1,104 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -99151,12 +99151,19 @@
+ }
+ 
+ func exeParseUnits(b []byte) ([]exeUnit, map[uint32]uint64, error) {
++	return exeParseUnitMode(b, true)
++}
++
++func exeParseUnitMode(b []byte, list bool) ([]exeUnit, map[uint32]uint64, error) {
+ 	n, k := binary.Uvarint(b)
+ 	if k <= 0 || n > exeMaxUnits || n > uint64(len(b)) {
+ 		return nil, nil, errExe
+ 	}
+ 	b = b[k:]
+-	units := make([]exeUnit, 0, n)
++	var units []exeUnit
++	if list {
++		units = make([]exeUnit, 0, n)
++	}
+ 	m := make(map[uint32]uint64, n)
+ 	va := uint64(0)
+ 	for i := uint64(0); i < n; i++ {
+@@ -99171,7 +99178,9 @@
+ 			return nil, nil, errExe
+ 		}
+ 		m[h] = va
+-		units = append(units, exeUnit{va, h})
++		if list {
++			units = append(units, exeUnit{va, h})
++		}
+ 	}
+ 	if len(b) != 0 {
+ 		return nil, nil, errExe
+@@ -99277,6 +99286,36 @@
+ 	return t, nil
+ }
+ 
++// exeHeaderCandidate rejects known unsupported machines before staging the body.
++func exeHeaderCandidate(src io.ReaderAt, size int64) error {
++	if size < 64 {
++		return nil // let the ordinary parser keep its error classification
++	}
++	var h [64]byte
++	if err := repReadFullAt(src, h[:], 0); err != nil {
++		return err
++	}
++	switch {
++	case string(h[:4]) == "\x7fELF":
++		if h[4] != 2 || h[5] != 1 || binary.LittleEndian.Uint16(h[18:]) != 62 {
++			return fmt.Errorf("%w: %v: ELF class, data or machine", errRepUnsupported, errExe)
++		}
++	case string(h[:2]) == "MZ":
++		pe := int64(binary.LittleEndian.Uint32(h[0x3c:]))
++		if pe < 64 || pe+24 > size {
++			return fmt.Errorf("%w: %v: PE signature or machine", errRepUnsupported, errExe)
++		}
++		var p [24]byte
++		if err := repReadFullAt(src, p[:], pe); err != nil {
++			return err
++		}
++		if string(p[:4]) != "PE\x00\x00" || binary.LittleEndian.Uint16(p[4:]) != 0x8664 {
++			return fmt.Errorf("%w: %v: PE signature or machine", errRepUnsupported, errExe)
++		}
++	}
++	return nil
++}
++
+ // encodeExe builds the normalized executable representation (top level of a canonical build only).
+ func (b *repBuilder) encodeExe(src io.ReaderAt, size int64) (*repObject, error) {
+ 	if b.canon == nil || b.depth != 1 {
+@@ -99288,6 +99327,9 @@
+ 	if size > 512<<20 {
+ 		return nil, fmt.Errorf("%w: executable of %d bytes", errRepUnsupported, size)
+ 	}
++	if err := exeHeaderCandidate(src, size); err != nil {
++		return nil, err
++	}
+ 	data := make([]byte, size)
+ 	if err := repReadFullAt(src, data, 0); err != nil {
+ 		return nil, err
+@@ -99313,8 +99355,11 @@
+ 		}
+ 	}()
+ 	digest := sha256.New()
+-	if _, err := io.MultiWriter(f, digest).Write(append(data, ut...)); err != nil {
+-		return nil, err
++	out := io.MultiWriter(f, digest)
++	for _, part := range [][]byte{data, ut} {
++		if _, err := out.Write(part); err != nil {
++			return nil, err
++		}
+ 	}
+ 	members, err := b.codecTable(t.marshal())
+ 	if err != nil {
+@@ -99359,7 +99404,7 @@
+ 	if err := repReadFullAt(body, ub, t.unitOff); err != nil {
+ 		return nil, nil, err
+ 	}
+-	if t.hashes, t.units, err = exeParseUnits(ub); err != nil {
++	if _, t.units, err = exeParseUnitMode(ub, false); err != nil {
+ 		return nil, nil, repCorrupt("executable unit table")
+ 	}
+ 	if c.env.Cache != nil {

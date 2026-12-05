@@ -1,0 +1,20 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -99063,11 +99063,13 @@
+ 			binary.LittleEndian.PutUint64(reg[o:], exeTag|uint64(h))
+ 			continue
+ 		}
+-		if _, clash := t.units[uint32(w)]; clash && w&^0xffffffff == exeTag {
+-			if len(t.except) >= exeMaxExceptions {
+-				return fmt.Errorf("%w: too many exceptions", errExe)
++		if w&^0xffffffff == exeTag {
++			if _, clash := t.units[uint32(w)]; clash {
++				if len(t.except) >= exeMaxExceptions {
++					return fmt.Errorf("%w: too many exceptions", errExe)
++				}
++				t.except[r.off+int64(o)] = true
+ 			}
+-			t.except[r.off+int64(o)] = true
+ 		}
+ 	}
+ 	return nil

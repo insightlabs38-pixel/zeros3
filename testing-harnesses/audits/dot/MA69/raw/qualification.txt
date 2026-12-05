@@ -1,0 +1,47 @@
+
+=== root-tests-qualified ===
+    ma69_oracle_test.go:41: checked 968 restart offsets across 256 deterministic geometries
+--- PASS: TestMA69RestartOracle (0.43s)
+--- PASS: TestMA69Native (1.11s)
+    --- PASS: TestMA69Native/linux-amd64-v1-linked (0.55s)
+    --- PASS: TestMA69Native/linux-amd64-v1-stripped (0.07s)
+    --- PASS: TestMA69Native/windows-amd64-v1-linked (0.08s)
+    --- PASS: TestMA69Native/windows-amd64-v1-stripped (0.06s)
+    --- PASS: TestMA69Native/linux-arm64-v1-stripped (0.00s)
+    --- PASS: TestMA69Native/linux-amd64-v2-linked (0.06s)
+    --- PASS: TestMA69Native/linux-amd64-v2-stripped (0.05s)
+    --- PASS: TestMA69Native/windows-amd64-v2-linked (0.07s)
+    --- PASS: TestMA69Native/windows-amd64-v2-stripped (0.07s)
+    --- PASS: TestMA69Native/gofmt-holdout (0.09s)
+--- PASS: TestB9ExeNormalizeExact (2.50s)
+--- PASS: TestB9ExeMalformed (5.07s)
+    zeros3_b9_test.go:918: planned 1310032 bytes with executables, 1353355 without; 6 normalized records
+--- PASS: TestB9ExeRepresentation (21.29s)
+--- PASS: TestB9WindowCache (18.17s)
+--- PASS: TestB9ExeRestoreEdges (0.00s)
+PASS
+
+=== race ===
+    ma69_oracle_test.go:41: checked 968 restart offsets across 256 deterministic geometries
+--- PASS: TestMA69RestartOracle (1.55s)
+--- PASS: TestMA69Native (3.27s)
+    --- PASS: TestMA69Native/linux-amd64-v1-linked (0.31s)
+    --- PASS: TestMA69Native/linux-amd64-v1-stripped (0.25s)
+    --- PASS: TestMA69Native/windows-amd64-v1-linked (0.29s)
+    --- PASS: TestMA69Native/windows-amd64-v1-stripped (0.32s)
+    --- PASS: TestMA69Native/linux-arm64-v1-stripped (0.01s)
+    --- PASS: TestMA69Native/linux-amd64-v2-linked (0.27s)
+    --- PASS: TestMA69Native/linux-amd64-v2-stripped (0.82s)
+    --- PASS: TestMA69Native/windows-amd64-v2-linked (0.28s)
+    --- PASS: TestMA69Native/windows-amd64-v2-stripped (0.25s)
+    --- PASS: TestMA69Native/gofmt-holdout (0.46s)
+--- PASS: TestB9ExeNormalizeExact (3.94s)
+--- PASS: TestB9ExeMalformed (32.69s)
+--- PASS: TestB9ExeRestoreEdges (0.00s)
+PASS
+
+=== vet ===
+PASS
+
+=== standalone ===
+PASS

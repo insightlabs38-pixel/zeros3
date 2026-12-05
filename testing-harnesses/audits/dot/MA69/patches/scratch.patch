@@ -1,0 +1,59 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -99381,10 +99381,11 @@
+ 		return err
+ 	}
+ 	end := off + n
++	var scratch []byte
+ 	copyRaw := func(a, b int64) error {
+ 		for a < b {
+ 			k := min(b-a, 1<<20)
+-			buf := make([]byte, k)
++			buf := exeScratch(&scratch, k)
+ 			if err := repReadFullAt(body, buf, a); err != nil {
+ 				return err
+ 			}
+@@ -99410,7 +99411,7 @@
+ 			pos = r.off
+ 		}
+ 		lo, hi := pos-r.off, min(end, r.off+r.size)-r.off
+-		if err := t.readRegion(ri, body, lo, hi, w); err != nil {
++		if err := t.readRegionInto(ri, body, lo, hi, w, &scratch); err != nil {
+ 			return err
+ 		}
+ 		pos = r.off + hi
+@@ -99420,12 +99421,24 @@
+ 
+ // readRegion writes region indexes [lo, hi) of region ri.
+ func (t *exeTables) readRegion(ri int, body io.ReaderAt, lo, hi int64, w io.Writer) error {
++	var scratch []byte
++	return t.readRegionInto(ri, body, lo, hi, w, &scratch)
++}
++
++func exeScratch(b *[]byte, n int64) []byte {
++	if int64(cap(*b)) < n {
++		*b = make([]byte, n)
++	}
++	return (*b)[:n]
++}
++
++func (t *exeTables) readRegionInto(ri int, body io.ReaderAt, lo, hi int64, w io.Writer, scratch *[]byte) error {
+ 	r := t.regions[ri]
+ 	if !r.code {
+ 		for a := lo; a < hi; {
+ 			b := min(hi, a+1<<20)
+ 			wlo, whi := a&^7, min(r.size, (b+7)&^7)
+-			buf := make([]byte, whi-wlo)
++			buf := exeScratch(scratch, whi-wlo)
+ 			if err := repReadFullAt(body, buf, r.off+wlo); err != nil {
+ 				return err
+ 			}
+@@ -99455,7 +99468,7 @@
+ 			q = point(k + 1)
+ 		}
+ 		base := max(0, p-exeLookBack)
+-		buf := make([]byte, q-base)
++		buf := exeScratch(scratch, q-base)
+ 		if err := repReadFullAt(body, buf, r.off+base); err != nil {
+ 			return err
+ 		}
