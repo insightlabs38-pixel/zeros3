@@ -1,0 +1,9 @@
+case	mode	n	median_ns	min_ns	max_ns	B/op	allocs/op
+Materialize/Authenticfalse	combined	3	34982142.0	32848331.0	93159270.0	5725296	4001
+Materialize/Authenticfalse	stock	3	34504239.0	32764978.0	106757458.0	9137736	4057
+Materialize/Authentictrue	combined	3	29650977.0	25607934.0	31958594.0	6556360	3711
+Materialize/Authentictrue	stock	3	39457636.0	34233387.0	121021435.0	10231512	3746
+Storage/Groupedfalse	combined	3	3090080.0	2799302.0	3153486.0	1141784	9776
+Storage/Groupedfalse	stock	3	3938380.0	2986429.0	3992562.0	1163976	10212
+Storage/Groupedtrue	combined	3	751864.0	600566.0	1300030.0	406584	2584
+Storage/Groupedtrue	stock	3	655283.0	597056.0	700752.0	428776	3020

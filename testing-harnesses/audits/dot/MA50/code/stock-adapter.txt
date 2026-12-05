@@ -1,0 +1,8 @@
+package main
+import ("bytes";"cmp";"maps";"slices")
+func ma50Visit(_ [][32]byte, depth map[[32]byte]byte, _ uint8, visit func([32]byte)error) error {
+ order:=slices.Collect(maps.Keys(depth))
+ slices.SortFunc(order,func(a,b [32]byte)int{return cmp.Or(cmp.Compare(depth[b],depth[a]),bytes.Compare(a[:],b[:]))})
+ for _,id:=range order {if e:=visit(id);e!=nil{return e}}
+ return nil
+}

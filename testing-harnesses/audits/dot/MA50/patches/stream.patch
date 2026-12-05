@@ -1,0 +1,72 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -85057,6 +85057,7 @@
+ 		return rep, err
+ 	}
+ 	depth := make(map[[32]byte]byte, len(files))
++	var levels uint8
+ 	for _, f := range files {
+ 		r, err := s.authLoad(f)
+ 		if err != nil {
+@@ -85064,6 +85065,7 @@
+ 		}
+ 		if r != nil {
+ 			depth[f] = r.Depth
++			levels |= 1 << r.Depth
+ 		}
+ 	}
+ 	rep.Records = len(depth)
+@@ -85093,19 +85095,49 @@
+ 		return rep, fmt.Errorf("authority revert: live manifests: %w", err)
+ 	}
+ 	fireTestHook(hookAuthRevertMaterial)
+-	order := slices.Collect(maps.Keys(depth))
+-	slices.SortFunc(order, func(a, b [32]byte) int { return cmp.Or(cmp.Compare(depth[b], depth[a]), bytes.Compare(a[:], b[:])) })
+-	for _, sha := range order {
++	if err := authVisitRetireOrder(files, depth, levels, func(sha [32]byte) error {
+ 		if err := s.authRetire(sha); err != nil {
+-			return rep, err
++			return err
+ 		}
+ 		rep.Retired++
++		return nil
++	}); err != nil {
++		return rep, err
+ 	}
+ 	lowered, err := s.authLowerFloor()
+ 	rep.LoweredTo = lowered
+ 	return rep, err
+ }
+ 
++// authVisitRetireOrder consumes authFiles' ascending unique SHA list. depth
++// is its subset of readable records and only has canonical depth values.
++func authVisitRetireOrder(files [][32]byte, depth map[[32]byte]byte, levels uint8, visit func([32]byte) error) error {
++	if levels == 0 {
++		return nil
++	}
++	if levels&(levels-1) == 0 && len(depth) == len(files) {
++		for _, sha := range files {
++			if err := visit(sha); err != nil {
++				return err
++			}
++		}
++		return nil
++	}
++	for d := authHardDepth; d >= 0; d-- {
++		if levels&(1<<d) == 0 {
++			continue
++		}
++		for _, sha := range files {
++			if rank, ok := depth[sha]; ok && int(rank) == d {
++				if err := visit(sha); err != nil {
++					return err
++				}
++			}
++		}
++	}
++	return nil
++}
++
+ // authLowerFloor removes the empty bodies tree and lowers FORMAT.json to the level
+ // the store needed before authority. It refuses while any record remains.
+ func (s *Store) authLowerFloor() (int, error) {

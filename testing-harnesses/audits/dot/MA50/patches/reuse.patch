@@ -1,0 +1,19 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -85186,8 +85186,15 @@
+ 	defer b.Abort()
+ 	var off int64
+ 	h := sha256.New()
++	var buf []byte
+ 	for _, c := range man.Chunks {
+-		buf := make([]byte, c.Length)
++		// CAS staging consumes every chunk synchronously, retaining only its
++		// staged file. It is safe to reuse these bytes after staging.
++		if int64(cap(buf)) < c.Length {
++			buf = make([]byte, c.Length)
++		} else {
++			buf = buf[:c.Length]
++		}
+ 		if n, err := body.ReadAt(buf, off); n != len(buf) {
+ 			if err == nil || err == io.EOF {
+ 				err = errAuthMismatch

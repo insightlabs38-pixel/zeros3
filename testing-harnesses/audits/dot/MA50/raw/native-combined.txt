@@ -1,0 +1,19 @@
+=== RUN   TestMA50NativeMaterialize
+=== RUN   TestMA50NativeMaterialize/group=false/authentic=false
+    native_test.go:136: MA50STATS grouped=false authentic=false missing=44 components=64 logical=3827621 physical=3833765 bytes=83049ec137f15fbb9d4b3fc54fff4a6cf90ca03488830df67c480238583f5063
+    native_test.go:153: MA50REVERT grouped=false authentic=false chunks=59 records=4 materialized=5 floor=11 content=ee1dcc28165d1fb796ede3096e2fa281b54664384b4e9f7974adf76d04b98ffd
+=== RUN   TestMA50NativeMaterialize/group=false/authentic=true
+    native_test.go:136: MA50STATS grouped=false authentic=true missing=37 components=42 logical=4020572 physical=4024604 bytes=713e3395b6e3ce872d09c6e539851b8598734f813cbb09949f2356f36066b880
+    native_test.go:153: MA50REVERT grouped=false authentic=true chunks=39 records=4 materialized=5 floor=11 content=2112afc8700a06df28d6f9dcdc8a801b4e7dbcfccfe08e3bfd5debe0b7dc125d
+=== RUN   TestMA50NativeMaterialize/group=true/authentic=false
+    native_test.go:136: MA50STATS grouped=true authentic=false missing=44 components=64 logical=3827621 physical=3833765 bytes=35b5813e5fce9b2ca7316df406b0865767db5137a7f7107a4b9761880ad86f0e
+    native_test.go:153: MA50REVERT grouped=true authentic=false chunks=59 records=4 materialized=5 floor=11 content=ee1dcc28165d1fb796ede3096e2fa281b54664384b4e9f7974adf76d04b98ffd
+=== RUN   TestMA50NativeMaterialize/group=true/authentic=true
+    native_test.go:136: MA50STATS grouped=true authentic=true missing=37 components=42 logical=4020572 physical=4024604 bytes=fca01fe5ed2bef00febbfa156c41744cdad3b824ba89df4ea33467421ae955a0
+    native_test.go:153: MA50REVERT grouped=true authentic=true chunks=39 records=4 materialized=5 floor=11 content=2112afc8700a06df28d6f9dcdc8a801b4e7dbcfccfe08e3bfd5debe0b7dc125d
+--- PASS: TestMA50NativeMaterialize (2.56s)
+    --- PASS: TestMA50NativeMaterialize/group=false/authentic=false (0.56s)
+    --- PASS: TestMA50NativeMaterialize/group=false/authentic=true (0.93s)
+    --- PASS: TestMA50NativeMaterialize/group=true/authentic=false (0.53s)
+    --- PASS: TestMA50NativeMaterialize/group=true/authentic=true (0.54s)
+PASS

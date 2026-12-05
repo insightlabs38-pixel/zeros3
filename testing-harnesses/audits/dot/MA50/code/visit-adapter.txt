@@ -1,0 +1,4 @@
+package main
+func ma50Visit(files [][32]byte,depth map[[32]byte]byte,levels uint8, visit func([32]byte)error)error {
+ return authVisitRetireOrder(files,depth,levels,visit)
+}

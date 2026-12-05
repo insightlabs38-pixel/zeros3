@@ -1,0 +1,29 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -85254,6 +85254,17 @@
+ 			dependents[base.SHA]++
+ 			st.MaxDirectDependents = max(st.MaxDirectDependents, dependents[base.SHA])
+ 		}
++		root := st.DependencyOnly != nil && rr.authRoots[r.SHA]
++		if r.Form != authFormRep {
++			// Pin/delta components already carry verified-width digests.
++			for _, p := range r.Pieces {
++				components.add(p.SHA, p.Len)
++				if root {
++					rr.directChunks.put(p.SHA, p.Len)
++				}
++			}
++			continue
++		}
+ 		chunks, err := s.authRecordChunks(r)
+ 		if err != nil {
+ 			return st, err
+@@ -85264,7 +85275,7 @@
+ 				return st, err
+ 			}
+ 			components.add(sum, c.Length)
+-			if st.DependencyOnly != nil && rr.authRoots[r.SHA] {
++			if root {
+ 				rr.directChunks.put(sum, c.Length)
+ 			}
+ 		}
