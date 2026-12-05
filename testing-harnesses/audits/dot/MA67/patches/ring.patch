@@ -1,0 +1,17 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -71030,7 +71030,13 @@
+ 	if workers == 0 {
+ 		workers = min(runtime.GOMAXPROCS(0), 4)
+ 	}
+-	win := repDFNewWindow(opt.MaxUnitPlain + 2*repIRwarmMax + 4096 + repIRdecodeAhead)
++	ringSize := opt.MaxUnitPlain + 2*repIRwarmMax + 4096 + repIRdecodeAhead
++	if section, ok := plain.(*io.SectionReader); ok {
++		// A section reader cannot supply bytes beyond its full size. Its entire
++		// history fits if it is shorter than the usual rolling window.
++		ringSize = int(min(int64(ringSize), section.Size()))
++	}
++	win := repDFNewWindow(ringSize)
+ 	var cc repIRcountCRC
+ 	sw := repDFNewStreamWriter(io.MultiWriter(&cc, w))
+ 	rd := &repIRplainFeed{r: plain, win: win}

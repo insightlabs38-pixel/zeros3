@@ -1,0 +1,38 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -97298,9 +97298,13 @@
+ 	}
+ 	// entries read their small slices in stream order: one read-ahead window instead of a body read each
+ 	var plain io.ReaderAt = body
+-	if j > i {
++	if j > i && (j-i > 1 || segs[i].kind == zipSegDeflate) {
+ 		last := &segs[j-1]
+-		plain = &zipAhead{ra: body, size: last.plain + last.plainLen} // never past what the range replays
++		limit := last.plain + last.plainLen
++		if last.kind == zipSegStored {
++			limit = last.plain + min(last.outLen, end-last.out)
++		}
++		plain = &zipAhead{ra: body, size: limit}
+ 	}
+ 	clip := func(k int, w io.Writer) error {
+ 		s := &segs[k]
+@@ -97322,9 +97326,16 @@
+ 			batch += segs[hi].plainLen
+ 			hi++
+ 		}
+-		if za, ok := plain.(*zipAhead); ok && batch > 0 && segs[lo].plain < za.size {
+-			var one [1]byte
+-			za.ReadAt(one[:], segs[lo].plain) // load the batch's span before its workers start
++		if za, ok := plain.(*zipAhead); ok && batch > 0 {
++			first := &segs[lo]
++			start := first.plain
++			if first.kind == zipSegStored {
++				start += max(0, off-first.out)
++			}
++			if start < za.size {
++				var one [1]byte
++				za.ReadAt(one[:], start) // load the batch's span before its workers start
++			}
+ 		}
+ 		outs, errs := make([][]byte, hi-lo), make([]error, hi-lo)
+ 		var wg sync.WaitGroup

@@ -403,3 +403,9 @@ The measured sum of ordered combinations almost never repeated, and compatible s
 
 ### MA66-IDEA-01: Virtual exact share runs in a shortlist key
 Wide fixtures frequently have uniform share reference counts per target, while the physical lists and every member currently bind the shortlist cache key. An alternative representation would need to replay the unnormalized integer sequence exactly, including differences between zero and one. Compare both retained feature/rank memory and CPU before changing the representation.
+
+### MA67-IDEA-01: Seek exact ZIP DEFLATE within one large entry
+The bounded ring only cuts allocation; current ZIP replay still covers the entire selected deflated entry. Test existing gzip bit-offset machinery on ZIP entries, rate-limit proof/index cost, and account for predicted dynamic blocks that may force a full-block header reconstruction.
+
+### MA67-IDEA-02: Tune body-call granularity by backing kind
+Bounded whole ZIP locally reduced byte work and heap but raised source calls. Replay shaped upstream costs, including remote/nested authority and cold open, before enabling a prefetch/window policy across all backings.

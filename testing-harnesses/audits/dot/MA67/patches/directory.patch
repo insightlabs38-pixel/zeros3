@@ -1,0 +1,20 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -96914,9 +96914,14 @@
+ 	if cdSize > zipMaxTable {
+ 		return nil, 0, fmt.Errorf("%w: zip central directory", errRepLimit)
+ 	}
+-	cd := make([]byte, cdSize)
+-	if err := repReadFullAt(src, cd, cdOff); err != nil {
+-		return nil, 0, err
++	var cd []byte
++	if start := cdOff - (size - tail); start >= 0 {
++		cd = buf[start : start+cdSize]
++	} else {
++		cd = make([]byte, cdSize)
++		if err := repReadFullAt(src, cd, cdOff); err != nil {
++			return nil, 0, err
++		}
+ 	}
+ 	out := make([]zipEntry, 0, n)
+ 	for p := int64(0); int64(len(out)) < n; {

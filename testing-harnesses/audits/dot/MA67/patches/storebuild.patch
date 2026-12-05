@@ -1,0 +1,66 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -97036,15 +97036,16 @@
+ 		sem := make(chan struct{}, workers)
+ 		var rerr error
+ 		var emu sync.Mutex
++		var readErr error
+ 		for _, j := range jobs[lo:hi] {
+-			buf := make([]byte, j.z.csize)
+-			if err := repReadFullAt(src, buf, j.data); err != nil {
+-				return nil, err
+-			}
+ 			if j.stored {
+-				j.plain, j.ok = buf, true
++				j.ok = true
+ 				continue
+ 			}
++			buf := make([]byte, j.z.csize)
++			if readErr = repReadFullAt(src, buf, j.data); readErr != nil {
++				break
++			}
+ 			wg.Add(1)
+ 			sem <- struct{}{}
+ 			go func(j *job, buf []byte) {
+@@ -97063,6 +97064,9 @@
+ 			}(j, buf)
+ 		}
+ 		wg.Wait()
++		if readErr != nil {
++			return nil, readErr
++		}
+ 		if rerr != nil {
+ 			return nil, rerr
+ 		}
+@@ -97073,12 +97077,19 @@
+ 			if err := raw(j.data); err != nil {
+ 				return nil, err
+ 			}
+-			if _, err := pw.Write(j.plain); err != nil {
+-				return nil, err
+-			}
+ 			if j.stored {
++				n, err := pw.ReadFrom(io.NewSectionReader(src, j.data, j.z.csize))
++				if err != nil {
++					return nil, err
++				}
++				if n != j.z.csize {
++					return nil, io.ErrUnexpectedEOF
++				}
+ 				table = binary.AppendUvarint(append(table, zipSegStored), uint64(j.z.csize))
+ 			} else {
++				if _, err := pw.Write(j.plain); err != nil {
++					return nil, err
++				}
+ 				table = binary.AppendUvarint(append(table, zipSegDeflate), uint64(j.z.usize))
+ 				table = binary.AppendUvarint(table, uint64(j.z.csize))
+ 				table = append(binary.AppendUvarint(table, uint64(len(j.skel))), j.skel...)
+@@ -97090,7 +97101,7 @@
+ 			segs++
+ 			plain += j.z.usize
+ 			cur = j.data + j.z.csize
+-			j.plain, j.units = nil, nil
++			j.plain, j.skel, j.units = nil, nil, nil
+ 			if len(table) > zipMaxTable {
+ 				return nil, fmt.Errorf("%w: zip table", errRepLimit)
+ 			}

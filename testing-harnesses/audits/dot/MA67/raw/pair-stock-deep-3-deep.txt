@@ -1,0 +1,22 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA67ZIPRead/raw-4    	  537181	       287.6 ns/op	         0 body_B/op	         0 body_calls/op	     112 B/op	       2 allocs/op
+BenchmarkMA67ZIPRead/stored4k-4         	   55806	      2271 ns/op	      4096 body_B/op	         1.000 body_calls/op	    4208 B/op	       3 allocs/op
+BenchmarkMA67ZIPRead/rawStored-4        	   32008	      3965 ns/op	      4096 body_B/op	         1.000 body_calls/op	    8384 B/op	       5 allocs/op
+BenchmarkMA67ZIPRead/storedDeflate-4    	     253	    557692 ns/op	     20244 body_B/op	         1.000 body_calls/op	 4252938 B/op	      23 allocs/op
+BenchmarkMA67ZIPRead/deflate4k-4        	     320	    494052 ns/op	     16148 body_B/op	         1.000 body_calls/op	 4244745 B/op	      22 allocs/op
+BenchmarkMA67ZIPRead/parallel-4         	      54	   2592991 ns/op	    182296 body_B/op	         3.000 body_calls/op	21627040 B/op	     236 allocs/op
+BenchmarkMA67ZIPRead/whole-4            	      10	  12262001 ns/op	  37947712 body_B/op	        39.00 body_calls/op	27987536 B/op	     289 allocs/op
+BenchmarkMA67ZIPDirectory/3-4           	   16213	      9339 ns/op	     25309 source_B/op	         1.000 source_calls/op	   27392 B/op	       2 allocs/op
+BenchmarkMA67ZIPDirectory/384-4         	    5994	     22451 ns/op	     65557 source_B/op	         1.000 source_calls/op	   90112 B/op	       2 allocs/op
+BenchmarkMA67ZIPDirectory/1280-4        	    2374	     51588 ns/op	    152597 source_B/op	         2.000 source_calls/op	  221184 B/op	       3 allocs/op
+BenchmarkMA67ZIPDirectory/2400-4        	    1647	    135183 ns/op	    228757 source_B/op	         2.000 source_calls/op	  335872 B/op	       3 allocs/op
+BenchmarkMA67ZIPBuild/mixed-18-4        	      37	   4036871 ns/op	31648531 B/op	     612 allocs/op
+--- BENCH: BenchmarkMA67ZIPBuild/mixed-18-4
+    ma67_test.go:315: recipe_root=eccbf49fd48c58641e6746f727e2b6f09a58c690417e7aecdac0d6db7f8ce249
+BenchmarkMA67ZIPBuild/two-large-stored-4         	       2	  82429573 ns/op	34620040 B/op	     805 allocs/op
+--- BENCH: BenchmarkMA67ZIPBuild/two-large-stored-4
+    ma67_test.go:315: recipe_root=99bbc8810337aa8206c72f00c74942dac50af7e8f782d0ac298324df081a991a
+PASS

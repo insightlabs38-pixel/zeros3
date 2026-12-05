@@ -1,0 +1,18 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -96984,11 +96984,12 @@
+ 		if to <= cur {
+ 			return nil
+ 		}
+-		buf := make([]byte, to-cur)
+-		if err := repReadFullAt(src, buf, cur); err != nil {
++		table = binary.AppendUvarint(append(table, zipSegRaw), uint64(to-cur))
++		start := len(table)
++		table = slices.Grow(table, int(to-cur))[:start+int(to-cur)]
++		if err := repReadFullAt(src, table[start:], cur); err != nil {
+ 			return err
+ 		}
+-		table = append(binary.AppendUvarint(append(table, zipSegRaw), uint64(len(buf))), buf...)
+ 		segs++
+ 		cur = to
+ 		return nil

@@ -1,0 +1,217 @@
+
+=== test-stock-final ===
+=== RUN   TestMA67ZIP
+=== RUN   TestMA67ZIP/raw
+    ma67_test.go:140: lane=raw output=12 body_calls=0 body_bytes=0
+=== RUN   TestMA67ZIP/stored4k
+    ma67_test.go:140: lane=stored4k output=4096 body_calls=1 body_bytes=16777216
+=== RUN   TestMA67ZIP/rawStored
+    ma67_test.go:140: lane=rawStored output=4160 body_calls=1 body_bytes=16777216
+=== RUN   TestMA67ZIP/storedDeflate
+    ma67_test.go:140: lane=storedDeflate output=20319 body_calls=1 body_bytes=20244
+=== RUN   TestMA67ZIP/deflate4k
+    ma67_test.go:140: lane=deflate4k output=4096 body_calls=1 body_bytes=16148
+=== RUN   TestMA67ZIP/parallel
+    ma67_test.go:140: lane=parallel output=183351 body_calls=2 body_bytes=33554432
+=== RUN   TestMA67ZIP/whole
+    ma67_test.go:140: lane=whole output=37950224 body_calls=5 body_bytes=71319316
+=== NAME  TestMA67ZIP
+    ma67_test.go:152: segments=37 derived_cache_charge=9374
+--- PASS: TestMA67ZIP (0.72s)
+    --- PASS: TestMA67ZIP/raw (0.00s)
+    --- PASS: TestMA67ZIP/stored4k (0.02s)
+    --- PASS: TestMA67ZIP/rawStored (0.01s)
+    --- PASS: TestMA67ZIP/storedDeflate (0.00s)
+    --- PASS: TestMA67ZIP/deflate4k (0.00s)
+    --- PASS: TestMA67ZIP/parallel (0.01s)
+    --- PASS: TestMA67ZIP/whole (0.22s)
+=== RUN   TestMA67WarmNative
+=== RUN   TestMA67WarmNative/raw
+    ma67_test.go:252: sample=0 warm=5 temporary_files=5 temporary_logical_B=3276800 temporary_allocated_B=3276800 canon_seconds=0.023502430 planned=291275
+    ma67_test.go:252: sample=1 warm=5 temporary_files=5 temporary_logical_B=3276800 temporary_allocated_B=3276800 canon_seconds=0.022482471 planned=291275
+    ma67_test.go:252: sample=2 warm=5 temporary_files=5 temporary_logical_B=3276800 temporary_allocated_B=3276800 canon_seconds=0.024144915 planned=291275
+    ma67_test.go:252: sample=3 warm=5 temporary_files=5 temporary_logical_B=3276800 temporary_allocated_B=3276800 canon_seconds=0.023349169 planned=291275
+    ma67_test.go:273: authority_fingerprints=4d93a9cbdf492320e1c5f60735a9c0ec76be3884a017d659f297c94776358a0a applied=5
+=== RUN   TestMA67WarmNative/sibling
+    ma67_test.go:252: sample=0 warm=5 temporary_files=5 temporary_logical_B=3276800 temporary_allocated_B=3276800 canon_seconds=0.054880556 planned=255707
+    ma67_test.go:252: sample=1 warm=5 temporary_files=5 temporary_logical_B=3276800 temporary_allocated_B=3276800 canon_seconds=0.033087961 planned=255707
+    ma67_test.go:252: sample=2 warm=5 temporary_files=5 temporary_logical_B=3276800 temporary_allocated_B=3276800 canon_seconds=0.032797421 planned=255707
+    ma67_test.go:252: sample=3 warm=5 temporary_files=5 temporary_logical_B=3276800 temporary_allocated_B=3276800 canon_seconds=0.030374348 planned=255707
+    ma67_test.go:273: authority_fingerprints=0f5e21bb10172f9768a42e61920ce0552583c522d8e5ad4bbfd4eb6e54222511 applied=4
+=== RUN   TestMA67WarmNative/distinct
+    ma67_test.go:252: sample=0 warm=5 temporary_files=5 temporary_logical_B=3276800 temporary_allocated_B=3276800 canon_seconds=0.064568828 planned=1167637
+    ma67_test.go:252: sample=1 warm=5 temporary_files=5 temporary_logical_B=3276800 temporary_allocated_B=3276800 canon_seconds=0.079534502 planned=1167637
+    ma67_test.go:252: sample=2 warm=5 temporary_files=5 temporary_logical_B=3276800 temporary_allocated_B=3276800 canon_seconds=0.066490866 planned=1167637
+    ma67_test.go:252: sample=3 warm=5 temporary_files=5 temporary_logical_B=3276800 temporary_allocated_B=3276800 canon_seconds=0.068073834 planned=1167637
+    ma67_test.go:273: authority_fingerprints=44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a applied=0
+--- PASS: TestMA67WarmNative (4.25s)
+    --- PASS: TestMA67WarmNative/raw (2.07s)
+    --- PASS: TestMA67WarmNative/sibling (1.28s)
+    --- PASS: TestMA67WarmNative/distinct (0.90s)
+=== RUN   TestB8CanonicalCrossFormat
+=== RUN   TestB8CanonicalCrossFormat/sequential_gzip
+--- PASS: TestB8CanonicalCrossFormat (10.72s)
+    --- PASS: TestB8CanonicalCrossFormat/sequential_gzip (0.10s)
+=== RUN   TestB8ZipExact
+--- PASS: TestB8ZipExact (4.86s)
+=== RUN   TestB8ZipTableFuzz
+--- PASS: TestB8ZipTableFuzz (0.16s)
+=== RUN   TestB8ConcurrentReads
+--- PASS: TestB8ConcurrentReads (6.61s)
+=== RUN   TestDF30CanonCache
+--- PASS: TestDF30CanonCache (8.00s)
+PASS
+
+=== test-deep-final ===
+=== RUN   TestMA67ZIP
+=== RUN   TestMA67ZIP/raw
+    ma67_test.go:140: lane=raw output=12 body_calls=0 body_bytes=0
+=== RUN   TestMA67ZIP/stored4k
+    ma67_test.go:140: lane=stored4k output=4096 body_calls=1 body_bytes=4096
+=== RUN   TestMA67ZIP/rawStored
+    ma67_test.go:140: lane=rawStored output=4160 body_calls=1 body_bytes=4096
+=== RUN   TestMA67ZIP/storedDeflate
+    ma67_test.go:140: lane=storedDeflate output=20319 body_calls=1 body_bytes=20244
+=== RUN   TestMA67ZIP/deflate4k
+    ma67_test.go:140: lane=deflate4k output=4096 body_calls=1 body_bytes=16148
+=== RUN   TestMA67ZIP/parallel
+    ma67_test.go:140: lane=parallel output=183351 body_calls=3 body_bytes=182296
+=== RUN   TestMA67ZIP/whole
+    ma67_test.go:140: lane=whole output=37950224 body_calls=39 body_bytes=37947712
+=== NAME  TestMA67ZIP
+    ma67_test.go:152: segments=37 derived_cache_charge=7191
+--- PASS: TestMA67ZIP (0.54s)
+    --- PASS: TestMA67ZIP/raw (0.00s)
+    --- PASS: TestMA67ZIP/stored4k (0.00s)
+    --- PASS: TestMA67ZIP/rawStored (0.00s)
+    --- PASS: TestMA67ZIP/storedDeflate (0.00s)
+    --- PASS: TestMA67ZIP/deflate4k (0.00s)
+    --- PASS: TestMA67ZIP/parallel (0.00s)
+    --- PASS: TestMA67ZIP/whole (0.22s)
+=== RUN   TestMA67WarmNative
+=== RUN   TestMA67WarmNative/raw
+    ma67_test.go:252: sample=0 warm=5 temporary_files=0 temporary_logical_B=0 temporary_allocated_B=0 canon_seconds=0.022493857 planned=291275
+    ma67_test.go:252: sample=1 warm=5 temporary_files=0 temporary_logical_B=0 temporary_allocated_B=0 canon_seconds=0.020565247 planned=291275
+    ma67_test.go:252: sample=2 warm=5 temporary_files=0 temporary_logical_B=0 temporary_allocated_B=0 canon_seconds=0.021380458 planned=291275
+    ma67_test.go:252: sample=3 warm=5 temporary_files=0 temporary_logical_B=0 temporary_allocated_B=0 canon_seconds=0.021088357 planned=291275
+    ma67_test.go:273: authority_fingerprints=94d5f69eb4e80d57db30185f052a3287c77c48e7d3838300ff550ded2a6c80e1 applied=5
+=== RUN   TestMA67WarmNative/sibling
+    ma67_test.go:252: sample=0 warm=5 temporary_files=1 temporary_logical_B=655360 temporary_allocated_B=655360 canon_seconds=0.028804328 planned=255707
+    ma67_test.go:252: sample=1 warm=5 temporary_files=1 temporary_logical_B=655360 temporary_allocated_B=655360 canon_seconds=0.029820993 planned=255707
+    ma67_test.go:252: sample=2 warm=5 temporary_files=1 temporary_logical_B=655360 temporary_allocated_B=655360 canon_seconds=0.028109791 planned=255707
+    ma67_test.go:252: sample=3 warm=5 temporary_files=1 temporary_logical_B=655360 temporary_allocated_B=655360 canon_seconds=0.029373217 planned=255707
+    ma67_test.go:273: authority_fingerprints=0f5e21bb10172f9768a42e61920ce0552583c522d8e5ad4bbfd4eb6e54222511 applied=4
+=== RUN   TestMA67WarmNative/distinct
+    ma67_test.go:252: sample=0 warm=5 temporary_files=5 temporary_logical_B=3276800 temporary_allocated_B=3276800 canon_seconds=0.067028192 planned=1167637
+    ma67_test.go:252: sample=1 warm=5 temporary_files=5 temporary_logical_B=3276800 temporary_allocated_B=3276800 canon_seconds=0.075704646 planned=1167637
+    ma67_test.go:252: sample=2 warm=5 temporary_files=5 temporary_logical_B=3276800 temporary_allocated_B=3276800 canon_seconds=0.237960501 planned=1167637
+    ma67_test.go:252: sample=3 warm=5 temporary_files=5 temporary_logical_B=3276800 temporary_allocated_B=3276800 canon_seconds=0.075364292 planned=1167637
+    ma67_test.go:273: authority_fingerprints=44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a applied=0
+--- PASS: TestMA67WarmNative (4.41s)
+    --- PASS: TestMA67WarmNative/raw (2.34s)
+    --- PASS: TestMA67WarmNative/sibling (0.63s)
+    --- PASS: TestMA67WarmNative/distinct (1.43s)
+=== RUN   TestB8CanonicalCrossFormat
+=== RUN   TestB8CanonicalCrossFormat/sequential_gzip
+--- PASS: TestB8CanonicalCrossFormat (9.81s)
+    --- PASS: TestB8CanonicalCrossFormat/sequential_gzip (0.09s)
+=== RUN   TestB8ZipExact
+--- PASS: TestB8ZipExact (5.46s)
+=== RUN   TestB8ZipTableFuzz
+--- PASS: TestB8ZipTableFuzz (0.20s)
+=== RUN   TestB8ConcurrentReads
+--- PASS: TestB8ConcurrentReads (9.12s)
+=== RUN   TestDF30CanonCache
+--- PASS: TestDF30CanonCache (8.59s)
+PASS
+
+=== test-clippedring ===
+=== RUN   TestMA67GzipProofOnly
+--- PASS: TestMA67GzipProofOnly (0.04s)
+=== RUN   TestMA67ZIP
+=== RUN   TestMA67ZIP/raw
+    ma67_test.go:140: lane=raw output=12 body_calls=0 body_bytes=0
+=== RUN   TestMA67ZIP/stored4k
+    ma67_test.go:140: lane=stored4k output=4096 body_calls=1 body_bytes=4096
+=== RUN   TestMA67ZIP/rawStored
+    ma67_test.go:140: lane=rawStored output=4160 body_calls=1 body_bytes=4096
+=== RUN   TestMA67ZIP/storedDeflate
+    ma67_test.go:140: lane=storedDeflate output=20319 body_calls=1 body_bytes=20244
+=== RUN   TestMA67ZIP/deflate4k
+    ma67_test.go:140: lane=deflate4k output=4096 body_calls=1 body_bytes=16148
+=== RUN   TestMA67ZIP/parallel
+    ma67_test.go:140: lane=parallel output=183351 body_calls=1 body_bytes=182296
+=== RUN   TestMA67ZIP/whole
+    ma67_test.go:140: lane=whole output=37950224 body_calls=5 body_bytes=71319316
+=== NAME  TestMA67ZIP
+    ma67_test.go:152: segments=37 derived_cache_charge=7191
+--- PASS: TestMA67ZIP (0.56s)
+    --- PASS: TestMA67ZIP/raw (0.00s)
+    --- PASS: TestMA67ZIP/stored4k (0.00s)
+    --- PASS: TestMA67ZIP/rawStored (0.00s)
+    --- PASS: TestMA67ZIP/storedDeflate (0.00s)
+    --- PASS: TestMA67ZIP/deflate4k (0.00s)
+    --- PASS: TestMA67ZIP/parallel (0.00s)
+    --- PASS: TestMA67ZIP/whole (0.09s)
+=== RUN   TestMA67WarmNative
+=== RUN   TestMA67WarmNative/raw
+    ma67_test.go:252: sample=0 warm=5 temporary_files=0 temporary_logical_B=0 temporary_allocated_B=0 canon_seconds=0.023049884 planned=291275
+    ma67_test.go:252: sample=1 warm=5 temporary_files=0 temporary_logical_B=0 temporary_allocated_B=0 canon_seconds=0.020978509 planned=291275
+    ma67_test.go:252: sample=2 warm=5 temporary_files=0 temporary_logical_B=0 temporary_allocated_B=0 canon_seconds=0.020515891 planned=291275
+    ma67_test.go:252: sample=3 warm=5 temporary_files=0 temporary_logical_B=0 temporary_allocated_B=0 canon_seconds=0.020719278 planned=291275
+    ma67_test.go:282: authority_fingerprints=766387239b96ad41da33088ad57561cdb8cdac06436b57351ee708420b48803e applied=5
+=== RUN   TestMA67WarmNative/sibling
+    ma67_test.go:252: sample=0 warm=5 temporary_files=1 temporary_logical_B=655360 temporary_allocated_B=655360 canon_seconds=0.040754700 planned=255707
+    ma67_test.go:252: sample=1 warm=5 temporary_files=1 temporary_logical_B=655360 temporary_allocated_B=655360 canon_seconds=0.032894586 planned=255707
+    ma67_test.go:252: sample=2 warm=5 temporary_files=1 temporary_logical_B=655360 temporary_allocated_B=655360 canon_seconds=0.038123215 planned=255707
+    ma67_test.go:252: sample=3 warm=5 temporary_files=1 temporary_logical_B=655360 temporary_allocated_B=655360 canon_seconds=0.030547326 planned=255707
+    ma67_test.go:282: authority_fingerprints=250a07c677329d000428f800a31bd55325adddc89c3634ee34c1b5eec292e74d applied=4
+=== RUN   TestMA67WarmNative/distinct
+    ma67_test.go:252: sample=0 warm=5 temporary_files=5 temporary_logical_B=3276800 temporary_allocated_B=3276800 canon_seconds=0.087459782 planned=1167637
+    ma67_test.go:252: sample=1 warm=5 temporary_files=5 temporary_logical_B=3276800 temporary_allocated_B=3276800 canon_seconds=0.071381686 planned=1167637
+    ma67_test.go:252: sample=2 warm=5 temporary_files=5 temporary_logical_B=3276800 temporary_allocated_B=3276800 canon_seconds=0.065217761 planned=1167637
+    ma67_test.go:252: sample=3 warm=5 temporary_files=5 temporary_logical_B=3276800 temporary_allocated_B=3276800 canon_seconds=0.066684404 planned=1167637
+    ma67_test.go:282: authority_fingerprints=44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a applied=0
+--- PASS: TestMA67WarmNative (4.17s)
+    --- PASS: TestMA67WarmNative/raw (1.96s)
+    --- PASS: TestMA67WarmNative/sibling (0.81s)
+    --- PASS: TestMA67WarmNative/distinct (1.40s)
+=== RUN   TestB8CanonicalCrossFormat
+=== RUN   TestB8CanonicalCrossFormat/sequential_gzip
+--- PASS: TestB8CanonicalCrossFormat (9.86s)
+    --- PASS: TestB8CanonicalCrossFormat/sequential_gzip (0.08s)
+=== RUN   TestB8ZipExact
+--- PASS: TestB8ZipExact (4.47s)
+=== RUN   TestB8ZipTableFuzz
+--- PASS: TestB8ZipTableFuzz (0.18s)
+=== RUN   TestB8ConcurrentReads
+--- PASS: TestB8ConcurrentReads (5.90s)
+=== RUN   TestDF30CanonCache
+--- PASS: TestDF30CanonCache (6.31s)
+PASS
+
+=== stock-normalized ===
+=== RUN   TestMA67WarmNative
+=== RUN   TestMA67WarmNative/raw
+    ma67_test.go:252: sample=0 warm=5 temporary_files=5 temporary_logical_B=3276800 temporary_allocated_B=3276800 canon_seconds=0.057728668 planned=291275
+    ma67_test.go:252: sample=1 warm=5 temporary_files=5 temporary_logical_B=3276800 temporary_allocated_B=3276800 canon_seconds=0.056879358 planned=291275
+    ma67_test.go:252: sample=2 warm=5 temporary_files=5 temporary_logical_B=3276800 temporary_allocated_B=3276800 canon_seconds=0.059323184 planned=291275
+    ma67_test.go:252: sample=3 warm=5 temporary_files=5 temporary_logical_B=3276800 temporary_allocated_B=3276800 canon_seconds=0.048186449 planned=291275
+    ma67_test.go:282: authority_fingerprints=766387239b96ad41da33088ad57561cdb8cdac06436b57351ee708420b48803e applied=5
+=== RUN   TestMA67WarmNative/sibling
+    ma67_test.go:252: sample=0 warm=5 temporary_files=5 temporary_logical_B=3276800 temporary_allocated_B=3276800 canon_seconds=0.031939631 planned=255707
+    ma67_test.go:252: sample=1 warm=5 temporary_files=5 temporary_logical_B=3276800 temporary_allocated_B=3276800 canon_seconds=0.034066809 planned=255707
+    ma67_test.go:252: sample=2 warm=5 temporary_files=5 temporary_logical_B=3276800 temporary_allocated_B=3276800 canon_seconds=0.047627171 planned=255707
+    ma67_test.go:252: sample=3 warm=5 temporary_files=5 temporary_logical_B=3276800 temporary_allocated_B=3276800 canon_seconds=0.041131925 planned=255707
+    ma67_test.go:282: authority_fingerprints=250a07c677329d000428f800a31bd55325adddc89c3634ee34c1b5eec292e74d applied=4
+=== RUN   TestMA67WarmNative/distinct
+    ma67_test.go:252: sample=0 warm=5 temporary_files=5 temporary_logical_B=3276800 temporary_allocated_B=3276800 canon_seconds=0.172615857 planned=1167637
+    ma67_test.go:252: sample=1 warm=5 temporary_files=5 temporary_logical_B=3276800 temporary_allocated_B=3276800 canon_seconds=0.083722189 planned=1167637
+    ma67_test.go:252: sample=2 warm=5 temporary_files=5 temporary_logical_B=3276800 temporary_allocated_B=3276800 canon_seconds=0.088561017 planned=1167637
+    ma67_test.go:252: sample=3 warm=5 temporary_files=5 temporary_logical_B=3276800 temporary_allocated_B=3276800 canon_seconds=0.077056951 planned=1167637
+    ma67_test.go:282: authority_fingerprints=44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a applied=0
+--- PASS: TestMA67WarmNative (7.28s)
+    --- PASS: TestMA67WarmNative/raw (4.50s)
+    --- PASS: TestMA67WarmNative/sibling (1.28s)
+    --- PASS: TestMA67WarmNative/distinct (1.49s)
+PASS

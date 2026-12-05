@@ -1,0 +1,41 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -97219,12 +97219,20 @@
+ 		_, err := w.Write(s.raw[lo:hi])
+ 		return err
+ 	case zipSegStored:
+-		buf := make([]byte, hi-lo)
+-		if k, _ := plain.ReadAt(buf, s.plain+lo); int64(k) != hi-lo {
+-			return fmt.Errorf("%w: zip plaintext short at %d", errRepShort, s.plain+lo)
++		buf := make([]byte, min(hi-lo, 1<<20))
++		for lo < hi {
++			p := buf[:min(int64(len(buf)), hi-lo)]
++			if k, _ := plain.ReadAt(p, s.plain+lo); k != len(p) {
++				return fmt.Errorf("%w: zip plaintext short at %d", errRepShort, s.plain+lo)
++			}
++			if k, err := w.Write(p); err != nil {
++				return err
++			} else if k != len(p) {
++				return io.ErrShortWrite
++			}
++			lo += int64(len(p))
+ 		}
+-		_, err := w.Write(buf)
+-		return err
++		return nil
+ 	}
+ 	cw := &repClip{w: w, a: lo, b: hi}
+ 	units := func(i int) ([]byte, error) {
+@@ -97304,7 +97312,11 @@
+ 	}
+ 	clip := func(k int, w io.Writer) error {
+ 		s := &segs[k]
+-		return zipWrite(s, plain, max(off, s.out)-s.out, min(end, s.out+s.outLen)-s.out, w)
++		lo, hi := max(off, s.out)-s.out, min(end, s.out+s.outLen)-s.out
++		if s.kind == zipSegStored && hi-lo >= zipAheadBytes {
++			return zipWrite(s, body, lo, hi, w)
++		}
++		return zipWrite(s, plain, lo, hi, w)
+ 	}
+ 	workers := min(runtime.GOMAXPROCS(0), 4)
+ 	if j-i < 8 || workers < 2 {

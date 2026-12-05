@@ -1,0 +1,55 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -97149,7 +97149,11 @@
+ 		return nil, bad("count")
+ 	}
+ 	segs := make([]zipSeg, 0, n)
+-	var out, plain, cost int64
++	// RAW bytes, skeletons and units keep the single assembled table alive.
++	// Charge its backing once, plus the segment and unit slice headers.
++	backing := int64(cap(t))
++	var out, plain, unitsCost int64
++	var retainsTable bool
+ 	for range n {
+ 		if len(t) == 0 {
+ 			return nil, bad("truncated")
+@@ -97163,6 +97167,7 @@
+ 				return nil, bad("raw")
+ 			}
+ 			s.raw, s.outLen, t = t[:l], l, t[l:]
++			retainsTable = true
+ 		case zipSegStored:
+ 			l, ok := uv()
+ 			if !ok || l < 1 {
+@@ -97189,6 +97194,10 @@
+ 			if !ok || nu != int64(len(sk.Units)) || sum > pl {
+ 				return nil, bad("units")
+ 			}
++			if nu > 0 {
++				s.units = make([][]byte, 0, nu)
++			}
++			retainsTable = true
+ 			for range nu {
+ 				l, ok := uv()
+ 				if !ok || l > int64(len(t)) {
+@@ -97200,14 +97209,18 @@
+ 			return nil, bad("segment type")
+ 		}
+ 		out, plain = out+s.outLen, plain+s.plainLen
+-		cost += int64(len(s.raw)+len(s.skel)) + 64
++		unitsCost += int64(cap(s.units)) * 24
+ 		segs = append(segs, s)
+ 	}
+ 	if len(t) != 0 || out != c.Rep.Size || plain != c.Rep.Members[nt].Size {
+ 		return nil, bad("totals")
+ 	}
+ 	if c.env.Cache != nil {
+-		c.env.Cache.putDerived(c.ID, segs, cost+int64(cap(segs))*120)
++		cost := 64 + int64(cap(segs))*120 + unitsCost
++		if retainsTable {
++			cost += backing
++		}
++		c.env.Cache.putDerived(c.ID, segs, cost)
+ 	}
+ 	return segs, nil
+ }
