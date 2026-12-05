@@ -1,5 +1,5 @@
 # ZeroS3 Dot research state
 
-- MA71 CLOSED: verified ordered member lookup and frame search qualify; smaller scratch and compiler alternatives preserved without a universal CPU claim.
-- DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43, contiguous coverage through 101,762.
-- Next LR44: literature and native tests for compact authenticated compiled translation metadata, then MA72 at 101,763 or reanchored latest closed equivalent.
+- LR44 ACTIVE, owner 09f7bac05538d0826b532b0343e01d, heartbeat 2026-12-05T17:27:43Z, lease through 2026-12-05T18:12:43Z.
+- DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43; protected refs reconciled.
+- Last: MA71 closed 0607506bcad4fba6e2f608552e7851db609a9fb5. Next: verify current full-text sources on compact authenticated metadata, price actual cold translation recipes and test alternative lab encodings.
