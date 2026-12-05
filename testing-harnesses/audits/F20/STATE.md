@@ -3,7 +3,7 @@
 - Batch: F20 Long-Lived Analytical Reuse and Semantic Cache Economics
 - State: **active** (claimed 2026-12-05T07:52Z)
 - Run token: 1c8d3b291a10ec1c11d029c5e9de54b4
-- Lease-until: 2026-12-05T09:57:05Z
+- Lease-until: 2026-12-05T10:04:00Z
 - Audit branch tip at claim: 4e8644d (F19 close: NEGATIVE_WITH_EVIDENCE; terminal close verified on remote)
 - Primary source pin: a87a40f (DF39 close, DF39_PARTIAL); engine zeros3.go sha256 4c796ba7, go.mod 9ecf9246
 - Development state at claim: research/next 2caeb6b (DF40 active, token cb42186f..., not a stable baseline)
@@ -13,8 +13,8 @@
 - Host: 4 vCPU, 15 GiB RAM, about 30 GB free disk
 
 ## Next step
-Rerun the semantic-identity lanes with research patch 3 (field-aware canary, trust revoked on failure); kind
-ablations and budget lanes are running; then the X1 retrospective over 16 real releases, poison variants, HOLDOUT.md.
+Finish batch C (semantic identity with research patch 3, reproducible-flag builds), then freeze HOLDOUT.md,
+fetch the holdout and run its lanes; X1 retrospective over 16 releases and poison variants queued (chain2).
 
 ## Progress
 - 2026-12-05T07:52Z: claim.
@@ -28,3 +28,6 @@ ablations and budget lanes are running; then the X1 retrospective over 16 real r
 - 09:13Z: batch B done (kind ablations, 8 MiB budget, cache-off on the upgrade schedule, no-prune probe), all
   exact. Delta options (P) carry almost all reuse value (503 of ~610 CPU-s saved); an 8 MiB budget triples
   optimize CPU. v3 builds and the semantic-identity reruns are next.
+- 09:38Z: reproducible flags (-trimpath -buildvcs=false) give one identical executable for the other-path
+  and doc-only builds; the CLI-string commit still changes it. Semantic identity with patch 3: 260.6 CPU-s vs
+  348.2 executable-bound and 188.9 no-upgrade, 152 canary checks, 0 failures, identical plans every epoch.
