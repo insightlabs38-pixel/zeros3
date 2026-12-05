@@ -1,0 +1,20 @@
+lane=stock
+=== RUN   TestMA83ColdCodecs
+LZ4 cold initialized-brotli=true allocation=865888 duration=1.533823ms recipe=8
+--- PASS: TestMA83ColdCodecs (0.09s)
+PASS
+lane=cold
+=== RUN   TestMA83ColdCodecs
+LZ4 cold initialized-brotli=false allocation=227032 duration=174.624µs recipe=8
+--- PASS: TestMA83ColdCodecs (0.09s)
+PASS
+lane=cold
+=== RUN   TestMA83ColdCodecs
+LZ4 cold initialized-brotli=false allocation=227032 duration=172.881µs recipe=8
+--- PASS: TestMA83ColdCodecs (0.09s)
+PASS
+lane=stock
+=== RUN   TestMA83ColdCodecs
+LZ4 cold initialized-brotli=true allocation=865888 duration=4.19639ms recipe=8
+--- PASS: TestMA83ColdCodecs (0.67s)
+PASS

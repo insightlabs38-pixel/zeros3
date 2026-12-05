@@ -1,0 +1,115 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -120622,6 +120622,48 @@
+ 	la.recs = append(la.recs, rec)
+ }
+ 
++func hcLz4z3_varPrice(v int) int { return (bits.Len64(uint64(v)|1) + 6) / 7 }
++func (r hcLz4z3Recipe) wirePrice() int {
++	n := 1
++	switch r.Kind {
++	case hcLz4z3KindPredicted:
++		return n + 1 + hcLz4z3_varPrice(r.Accel)
++	case hcLz4z3KindHybrid:
++		n += 1 + hcLz4z3_varPrice(r.Accel) + hcLz4z3_varPrice(r.Prefix)
++	}
++	n += hcLz4z3_varPrice(len(r.Seqs))
++	for i, s := range r.Seqs {
++		n += hcLz4z3_varPrice(s.Lit)
++		if s.Match != 0 || i+1 != len(r.Seqs) {
++			n += hcLz4z3_varPrice(s.Match-hcLz4z3_minMatch) + hcLz4z3_varPrice(s.Off)
++		}
++	}
++	return n
++}
++func (la *hcLz4z3_linkAnalysis) chooseBlock(i int, r hcLz4z3_linkRec) (best hcLz4z3Recipe, cost int, ok bool) {
++	c := la.c[i]
++	if r.seqs == nil && !r.exact[i] {
++		return best, 0, false
++	}
++	if r.seqs != nil {
++		best = hcLz4z3Recipe{Kind: hcLz4z3KindExplicit, Seqs: r.seqs}
++		cost = best.wirePrice()
++	}
++	var alt hcLz4z3Recipe
++	switch {
++	case r.exact[i]:
++		alt = hcLz4z3Recipe{Kind: hcLz4z3KindPredicted, Pred: c.pred, Accel: c.accel}
++	case r.k[i] > 0:
++		k := r.k[i]
++		alt = hcLz4z3Recipe{Kind: hcLz4z3KindHybrid, Pred: c.pred, Accel: c.accel, Prefix: k, Seqs: r.seqs[k:]}
++	default:
++		return best, cost, true
++	}
++	if n := alt.wirePrice(); cost == 0 || n < cost {
++		best, cost = alt, n
++	}
++	return best, cost, true
++}
+ func (la *hcLz4z3_linkAnalysis) emit(st *hcLz4z3FrameStats) []byte {
+ 	// the profile that lived longest has every sequence list it needs; ties go to the score
+ 	m, life := 0, func(c *hcLz4z3_linkCand) int {
+@@ -120635,22 +120677,40 @@
+ 			m = i
+ 		}
+ 	}
+-	var out []byte
++	if len(la.recs) == 0 {
++		return nil
++	}
++	framePrice := func(i int) (int, bool) {
++		n := 0
++		for _, r := range la.recs {
++			n += 1 + hcLz4z3_varPrice(r.n) + len(r.ext)
++			if r.tag&1 == 0 {
++				_, cost, ok := la.chooseBlock(i, r)
++				if !ok {
++					return 0, false
++				}
++				n += cost
++			}
++		}
++		return n, true
++	}
++	best, valid := framePrice(m)
++	for i := range la.c {
++		if i == m {
++			continue
++		}
++		if n, ok := framePrice(i); ok && (!valid || n < best) {
++			m, best, valid = i, n, true
++		}
++	}
++	out := make([]byte, 0, best)
+ 	for _, r := range la.recs {
+ 		out = append(out, r.tag)
+ 		out = binary.AppendUvarint(out, uint64(r.n))
+ 		if r.tag&1 == 0 {
+-			rc := hcLz4z3Recipe{Kind: hcLz4z3KindExplicit, Seqs: r.seqs}
+-			if r.exact[m] {
+-				rc = hcLz4z3Recipe{Kind: hcLz4z3KindPredicted, Pred: la.c[m].pred, Accel: la.c[m].accel}
+-			} else if r.k[m] > 0 {
+-				h := hcLz4z3Recipe{Kind: hcLz4z3KindHybrid, Pred: la.c[m].pred, Accel: la.c[m].accel, Prefix: r.k[m], Seqs: r.seqs[r.k[m]:]}
+-				if len(h.Marshal()) < len(rc.Marshal()) {
+-					rc = h
+-				}
+-			}
++			rc, _, _ := la.chooseBlock(m, r)
+ 			st.count(rc, len(r.seqs))
+-			out = append(out, rc.Marshal()...)
++			out = rc.appendTo(out)
+ 		}
+ 		out = append(out, r.ext...)
+ 	}
+@@ -120840,8 +120900,9 @@
+ }
+ 
+ // Marshal serializes the recipe canonically.
+-func (r hcLz4z3Recipe) Marshal() []byte {
+-	b := []byte{byte(r.Kind)}
++func (r hcLz4z3Recipe) Marshal() []byte { return r.appendTo(nil) }
++func (r hcLz4z3Recipe) appendTo(b []byte) []byte {
++	b = append(b, byte(r.Kind))
+ 	switch r.Kind {
+ 	case hcLz4z3KindPredicted:
+ 		b = append(b, byte(r.Pred))

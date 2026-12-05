@@ -1,0 +1,257 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -119691,6 +119691,81 @@
+ 	return h
+ }
+ 
++// The preview skips only recipe bytes. Full replay still performs all original
++// parsing and validations; mixed/higher-compression profiles use the old path.
++func hcLz4z3_fastWindowProfile(r hcLz4z3_rd, nb uint64, d hcLz4z3_descriptor, lim hcLz4z3Limits) (id, acc, last int, ok bool) {
++	last = -1
++	var total uint64
++	for i := uint64(0); i < nb; i++ {
++		tag, e := r.take(1)
++		if e != nil || tag[0] > 3 || tag[0]&2 != 0 && !d.bcks {
++			return 0, 0, -1, false
++		}
++		nPayload, e := r.uv(uint64(d.bmax))
++		if e != nil {
++			return 0, 0, -1, false
++		}
++		total += nPayload
++		if tag[0]&1 == 0 {
++			k, e := r.take(1)
++			if e != nil {
++				return 0, 0, -1, false
++			}
++			switch k[0] {
++			case hcLz4z3KindExplicit:
++			case hcLz4z3KindPredicted, hcLz4z3KindHybrid:
++				b, e := r.take(1)
++				if e != nil {
++					return 0, 0, -1, false
++				}
++				pred := int(b[0])
++				if pred != hcLz4z3PredLinkPrefix && pred != hcLz4z3PredLinkExt {
++					return 0, 0, -1, false
++				}
++				a, e := r.uv(65537)
++				if e != nil || a < 1 {
++					return 0, 0, -1, false
++				}
++				if id != 0 && (id != pred || acc != int(a)) {
++					return 0, 0, -1, false
++				}
++				id, acc, last = pred, int(a), int(i)
++				if k[0] == hcLz4z3KindHybrid {
++					if _, e = r.uv(uint64(lim.MaxSeqs)); e != nil {
++						return 0, 0, -1, false
++					}
++				}
++			default:
++				return 0, 0, -1, false
++			}
++			if k[0] != hcLz4z3KindPredicted {
++				n, e := r.uv(uint64(lim.MaxSeqs))
++				if e != nil || n > uint64(len(r.b)-r.i) {
++					return 0, 0, -1, false
++				}
++				for j := uint64(0); j < n; j++ {
++					if _, e = r.uv(uint64(lim.MaxDecoded)); e != nil {
++						return 0, 0, -1, false
++					}
++					if j+1 < n {
++						if _, e = r.uv(uint64(lim.MaxDecoded)); e != nil {
++							return 0, 0, -1, false
++						}
++						if v, e := r.uv(hcLz4z3_maxOff); e != nil || v < 1 {
++							return 0, 0, -1, false
++						}
++					}
++				}
++			}
++		}
++		if tag[0]&2 != 0 {
++			if _, e = r.take(4); e != nil {
++				return 0, 0, -1, false
++			}
++		}
++	}
++	return id, acc, last, nb != 0 && total >= 1<<20 && total/nb >= 1<<15
++}
+ func hcLz4z3_replayFrame(w io.Writer, r *hcLz4z3_rd, plain io.Reader, lim hcLz4z3Limits, total *int64) error {
+ 	hl, err := r.uv(64)
+ 	if err != nil {
+@@ -119716,6 +119791,17 @@
+ 	var lr hcLz4z3_linkRun
+ 	var frameN int64
+ 	frameHash := hcLz4z3_newDigest32(0)
++	var window, storage []byte
++	var fast *hcLz4z3Linked
++	lastFast := -1
++	sliding := false
++	if !d.indep && nb != 0 && (!d.csize || (binary.LittleEndian.Uint64(hdr[6:]) >= 1<<20 && binary.LittleEndian.Uint64(hdr[6:])/nb >= 1<<15)) {
++		var id, acc int
++		id, acc, lastFast, sliding = hcLz4z3_fastWindowProfile(*r, nb, d, lim)
++		if sliding && id != 0 {
++			fast = &hcLz4z3Linked{Ext: id == hcLz4z3PredLinkExt, Accel: acc}
++		}
++	}
+ 	for i := uint64(0); i < nb; i++ {
+ 		tag, err := r.take(1)
+ 		if err != nil {
+@@ -119739,18 +119825,41 @@
+ 		if frameN+int64(n) > int64(lim.MaxDecoded) {
+ 			return hcLz4z3ErrLimit
+ 		}
+-		if uint64(cap(blockBuf)) < n {
+-			blockBuf = make([]byte, n)
++		var p []byte
++		historyN := 0
++		if sliding {
++			historyN = len(window)
++			if cap(window)-historyN < int(n) {
++				if cap(storage) < historyN+int(n) {
++					storage = make([]byte, historyN+2*int(n))
++				}
++				copy(storage, window)
++				window = storage[:historyN]
++			}
++			window = window[:historyN+int(n)]
++			p = window[historyN:]
++		} else {
++			if uint64(cap(blockBuf)) < n {
++				blockBuf = make([]byte, n)
++			}
++			p = blockBuf[:n]
+ 		}
+-		p := blockBuf[:n]
+ 		if _, err := io.ReadFull(plain, p); err != nil {
+ 			return hcLz4z3_recipeErr("payload ended inside a block: %v", err)
+ 		}
+ 		var blk []byte
+ 		sz := uint32(n)
+ 		start := len(content)
++		var fastSeq []hcLz4z3Seq
++		var fastOK bool
++		if sliding {
++			origin := int(frameN) - historyN
++			if fast != nil && int(i) <= lastFast {
++				fastSeq, fastOK = fast.nextWindow(window, origin, int(frameN)+len(p))
++			}
++		}
+ 		frameN += int64(n)
+-		if !d.indep {
++		if !d.indep && !sliding {
+ 			content = append(content, p...)
+ 			lr.ends = append(lr.ends, len(content))
+ 		} else if d.ccks {
+@@ -119760,12 +119869,25 @@
+ 			blk, sz = p, uint32(n)|0x80000000
+ 		} else {
+ 			var hist []byte
+-			if !d.indep {
++			if sliding {
++				hist = window[:historyN]
++			} else if !d.indep {
+ 				hist = content[max(0, start-hcLz4z3_maxOff):start]
+ 			}
+ 			if !d.indep && hcLz4z3_isLinkPred(rc) {
+ 				var sq []hcLz4z3Seq
+-				if sq, err = lr.seqs(content, int(i), rc); err != nil {
++				if sliding {
++					if !fastOK {
++						return hcLz4z3_recipeErr("linked predictor overflows the block budget")
++					}
++					sq = fastSeq
++					if rc.Kind == hcLz4z3KindHybrid {
++						if rc.Prefix > len(sq) {
++							return hcLz4z3_recipeErr("prefix %d beyond %d predicted sequences", rc.Prefix, len(sq))
++						}
++						sq = append(append([]hcLz4z3Seq(nil), sq[:rc.Prefix]...), rc.Seqs...)
++					}
++				} else if sq, err = lr.seqs(content, int(i), rc); err != nil {
+ 					return err
+ 				}
+ 				if len(sq) > lim.MaxSeqs {
+@@ -119805,6 +119927,10 @@
+ 				return err
+ 			}
+ 		}
++		if sliding {
++			nKeep := min(len(window), 1<<16)
++			window = window[len(window)-nKeep:]
++		}
+ 		*total += int64(n)
+ 	}
+ 	if err := hcLz4z3_put(w, []byte{0, 0, 0, 0}); err != nil {
+@@ -119820,7 +119946,7 @@
+ 	var c uint32
+ 	switch ck[0] {
+ 	case 1:
+-		if d.indep {
++		if d.indep || sliding {
+ 			c = frameHash.sum()
+ 		} else {
+ 			c = hcLz4z3XXH32(content, 0)
+@@ -120456,7 +120582,23 @@
+ // Next predicts the block content[l.pos:end] under LZ4F's output budget (block length - 1).
+ // ok is false when the compressor would have overflowed the budget (LZ4F then stores the
+ // block raw); the table still advances exactly as far as the real compressor got.
+-func (l *hcLz4z3Linked) Next(content []byte, end int) (seqs []hcLz4z3Seq, ok bool) {
++func (l *hcLz4z3Linked) Next(content []byte, end int) ([]hcLz4z3Seq, bool) {
++	return hcLz4z3_linkFastNext[[0]byte](l, content, 0, end)
++}
++
++// nextWindow keeps table entries and output decisions absolute even when old input bytes are gone.
++func (l *hcLz4z3Linked) nextWindow(content []byte, origin, end int) ([]hcLz4z3Seq, bool) {
++	return hcLz4z3_linkFastNext[[1]byte](l, content, origin, end)
++}
++
++type hcLz4z3_linkReadMode interface{ ~[0]byte | ~[1]byte }
++
++func hcLz4z3_linkFastNext[M hcLz4z3_linkReadMode](l *hcLz4z3Linked, content []byte, origin, end int) (seqs []hcLz4z3Seq, ok bool) {
++	var mode M
++	if len(mode) == 0 {
++		origin = 0
++	}
++
+ 	start := l.pos
+ 	n := end - start
+ 	budget := n - 1
+@@ -120469,14 +120611,14 @@
+ 		}
+ 	}
+ 	l.pos, l.prev = end, n
+-	src := content[:end]
++	src := content[:end-origin]
+ 	accel := max(l.Accel, 1)
+ 	op, anchor := 0, start
+ 	if n >= hcLz4z3_mfLimit+1 {
+ 		mflimitPlusOne := end - hcLz4z3_mfLimit + 1
+ 		matchlimit := end - hcLz4z3_lastLiterals
+-		hashAt := func(p int) uint32 { return hcLz4z3_hash5(binary.LittleEndian.Uint64(src[p:]), hcLz4z3_hashLog) }
+-		r32 := func(p int) uint32 { return binary.LittleEndian.Uint32(src[p:]) }
++		hashAt := func(p int) uint32 { return hcLz4z3_hash5(binary.LittleEndian.Uint64(src[p-origin:]), hcLz4z3_hashLog) }
++		r32 := func(p int) uint32 { return binary.LittleEndian.Uint32(src[p-origin:]) }
+ 		ip := start
+ 		l.tab[hashAt(ip)] = uint32(ip)
+ 		ip++
+@@ -120513,7 +120655,7 @@
+ 					low = dictLow
+ 				}
+ 			}
+-			for ip > anchor && match > low && src[ip-1] == src[match-1] {
++			for ip > anchor && match > low && src[ip-1-origin] == src[match-1-origin] {
+ 				ip--
+ 				match--
+ 			}
+@@ -120528,7 +120670,7 @@
+ 			op += lit
+ 			for {
+ 				op += 2
+-				ml := hcLz4z3_count(src, ip+hcLz4z3_minMatch, match+hcLz4z3_minMatch, matchlimit)
++				ml := hcLz4z3_count(src, ip-origin+hcLz4z3_minMatch, match-origin+hcLz4z3_minMatch, matchlimit-origin)
+ 				seqs = append(seqs, hcLz4z3Seq{Lit: lit, Match: ml + hcLz4z3_minMatch, Off: ip - match})
+ 				ip += ml + hcLz4z3_minMatch
+ 				if op+6+(ml+240)/255 > budget {

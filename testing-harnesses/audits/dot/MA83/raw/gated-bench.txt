@@ -1,0 +1,60 @@
+lane=ma82
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA83Streams/checker.25093.ext0.lz4/analyze-2         	       2	  50153489 ns/op	50729744 B/op	    3893 allocs/op
+BenchmarkMA83Streams/checker.25093.ext0.lz4/replay-2          	       3	  39507013 ns/op	35792610 B/op	    1881 allocs/op
+BenchmarkMA83Streams/checker.63391.ext0.lz4/analyze-2         	       2	  55765661 ns/op	75813104 B/op	    2604 allocs/op
+BenchmarkMA83Streams/checker.63391.ext0.lz4/replay-2          	       3	  33399600 ns/op	38242456 B/op	     905 allocs/op
+BenchmarkMA83Streams/checker.25093.ext9.lz4/analyze-2         	       1	 225939559 ns/op	52509936 B/op	    4165 allocs/op
+BenchmarkMA83Streams/checker.25093.ext9.lz4/replay-2          	       1	 259752482 ns/op	34664328 B/op	    1856 allocs/op
+BenchmarkMA83Streams/checker.25093.mixHC.lz4/analyze-2        	       3	  54985225 ns/op	55114749 B/op	    5245 allocs/op
+BenchmarkMA83Streams/checker.25093.mixHC.lz4/replay-2         	       3	  42288669 ns/op	39096525 B/op	    1968 allocs/op
+BenchmarkMA83Streams/sqlite.25093.ext0.lz4/analyze-2          	      10	  15440435 ns/op	 9002594 B/op	     607 allocs/op
+BenchmarkMA83Streams/sqlite.25093.ext0.lz4/replay-2           	      30	   4621478 ns/op	 4204510 B/op	     226 allocs/op
+PASS
+lane=gated
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA83Streams/checker.25093.ext0.lz4/analyze-2         	       2	  54806051 ns/op	50730676 B/op	    3652 allocs/op
+BenchmarkMA83Streams/checker.25093.ext0.lz4/replay-2          	       3	  39773842 ns/op	35792642 B/op	    1881 allocs/op
+BenchmarkMA83Streams/checker.63391.ext0.lz4/analyze-2         	       2	  65578083 ns/op	75812320 B/op	    2506 allocs/op
+BenchmarkMA83Streams/checker.63391.ext0.lz4/replay-2          	       4	  39042228 ns/op	22551752 B/op	     883 allocs/op
+BenchmarkMA83Streams/checker.25093.ext9.lz4/analyze-2         	       1	 229817147 ns/op	52508080 B/op	    3920 allocs/op
+BenchmarkMA83Streams/checker.25093.ext9.lz4/replay-2          	       1	 211546345 ns/op	34664184 B/op	    1855 allocs/op
+BenchmarkMA83Streams/checker.25093.mixHC.lz4/analyze-2        	       2	  75794217 ns/op	52692960 B/op	    3651 allocs/op
+BenchmarkMA83Streams/checker.25093.mixHC.lz4/replay-2         	       3	  43065973 ns/op	39096525 B/op	    1968 allocs/op
+BenchmarkMA83Streams/sqlite.25093.ext0.lz4/analyze-2          	       7	  19951803 ns/op	 9009809 B/op	     582 allocs/op
+BenchmarkMA83Streams/sqlite.25093.ext0.lz4/replay-2           	      21	   8081427 ns/op	 4204497 B/op	     226 allocs/op
+PASS
+lane=gated
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA83Streams/checker.25093.ext0.lz4/analyze-2         	       3	  49664346 ns/op	50727757 B/op	    3647 allocs/op
+BenchmarkMA83Streams/checker.25093.ext0.lz4/replay-2          	       3	  35513981 ns/op	35792626 B/op	    1881 allocs/op
+BenchmarkMA83Streams/checker.63391.ext0.lz4/analyze-2         	       2	  59744815 ns/op	75812488 B/op	    2507 allocs/op
+BenchmarkMA83Streams/checker.63391.ext0.lz4/replay-2          	       5	  27232091 ns/op	22551745 B/op	     883 allocs/op
+BenchmarkMA83Streams/checker.25093.ext9.lz4/analyze-2         	       1	 209175928 ns/op	52507968 B/op	    3919 allocs/op
+BenchmarkMA83Streams/checker.25093.ext9.lz4/replay-2          	       1	 170826677 ns/op	34664184 B/op	    1855 allocs/op
+BenchmarkMA83Streams/checker.25093.mixHC.lz4/analyze-2        	       3	  44257496 ns/op	52692978 B/op	    3651 allocs/op
+BenchmarkMA83Streams/checker.25093.mixHC.lz4/replay-2         	       3	  35660912 ns/op	39096514 B/op	    1968 allocs/op
+BenchmarkMA83Streams/sqlite.25093.ext0.lz4/analyze-2          	       6	  18159796 ns/op	 9009812 B/op	     582 allocs/op
+BenchmarkMA83Streams/sqlite.25093.ext0.lz4/replay-2           	      13	   8565885 ns/op	 4204490 B/op	     226 allocs/op
+PASS
+lane=ma82
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA83Streams/checker.25093.ext0.lz4/analyze-2         	       2	  54456984 ns/op	50729800 B/op	    3894 allocs/op
+BenchmarkMA83Streams/checker.25093.ext0.lz4/replay-2          	       4	  35618181 ns/op	35792644 B/op	    1881 allocs/op
+BenchmarkMA83Streams/checker.63391.ext0.lz4/analyze-2         	       2	  76608790 ns/op	75813160 B/op	    2604 allocs/op
+BenchmarkMA83Streams/checker.63391.ext0.lz4/replay-2          	       4	  29730212 ns/op	38242480 B/op	     905 allocs/op
+BenchmarkMA83Streams/checker.25093.ext9.lz4/analyze-2         	       1	 224755145 ns/op	52509936 B/op	    4165 allocs/op
+BenchmarkMA83Streams/checker.25093.ext9.lz4/replay-2          	       1	 183467253 ns/op	34664200 B/op	    1855 allocs/op
+BenchmarkMA83Streams/checker.25093.mixHC.lz4/analyze-2        	       2	  51309003 ns/op	55114640 B/op	    5244 allocs/op
+BenchmarkMA83Streams/checker.25093.mixHC.lz4/replay-2         	       3	  40401132 ns/op	39096632 B/op	    1969 allocs/op
+BenchmarkMA83Streams/sqlite.25093.ext0.lz4/analyze-2          	      10	  17548043 ns/op	 9009967 B/op	     607 allocs/op
+BenchmarkMA83Streams/sqlite.25093.ext0.lz4/replay-2           	      28	   8404842 ns/op	 4204490 B/op	     226 allocs/op
+PASS

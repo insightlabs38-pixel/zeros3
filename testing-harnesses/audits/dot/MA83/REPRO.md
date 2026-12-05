@@ -1,0 +1,10 @@
+# Reproduce MA83
+
+Use closed DF40 71441eebdf2d614abc7c912fd19a150460d65c1b and Go 1.27.0. Generate the public bodies with LR48's fixture script and LR49's held-out script; run code/streams.py with those output folders and a new output folder. The script uses the independent system liblz4 1.10.0, creates fresh-input streaming buffers, and decodes every result with liblz4. Six mixed cases splice compatible blocks of two independent producer profiles with unchanged decoded bytes; they are not natural production-profile samples.
+
+- Set MA83_STREAMS to the stream fixture directory. Run streams_test.go against stock, price, and selected, comparing rows beginning with 'receipt'. BenchmarkMA83Streams records analyze/replay allocator and timing separately. Native measurements used Go 1.27.0, GOGC=54 and pinned CPU affinity.
+- For selected, apply MA82's selected.patch to the pinned source, then selected-after-ma82.patch. Alternatively run window.py MA82_SOURCE TEMP tuned,gated and variants.py TEMP SELECTED emit,cold; gofmt the result. These are independently useful options rather than changes to default policy or factored history layout.
+- window_test.go and gated_test.go inspect the fast-profile preflight and absolute carry state. explicit_test.go derives fully explicit native recipes from a real C frame and checks original bytes. price_test.go compares exact array append and budget pricing at varint boundaries.
+- Use rss_test.go TestMA83Prepare once with the baseline to create MA83_RECIPE from MA83_CASE, then use code/rss.py on isolated baseline and selected binaries with the same recipe and plain input. Peak KiB is process RSS, not per-call live data. The subprocess repeats twelve genuine replays.
+- Set MA83_COLD to the LR48 explicit fixture root and run cold_test.go in a fresh process. MA83_REQUIRE_LAZY=1 asserts the LZ4 path stays uninitialized while Brotli initializes normally.
+- Set MA83_PARQUET to pinned testdata/p7 for signed_test.go. Run signed, explicit-only, gated eligibility, and absolute-window tests under race; standalone vet/build use only selected zeros3.go.

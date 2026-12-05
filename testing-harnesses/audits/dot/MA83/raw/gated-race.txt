@@ -1,0 +1,15 @@
+=== RUN   TestMA83WindowAllExplicit
+explicit-only linked control 49 blocks: full original compressed bytes verified
+--- PASS: TestMA83WindowAllExplicit (0.24s)
+=== RUN   TestMA83GatedExplicitEligibility
+--- PASS: TestMA83GatedExplicitEligibility (0.13s)
+=== RUN   TestMA83SignedNative
+    signed_test.go:60: native=pa_lz4_raw.parquet components_bytes=102372
+    signed_test.go:60: native=rocksdb_lz4_small.sst components_bytes=29386
+signed whole/range receipts after GC, repack, compact and reopen: 8
+--- PASS: TestMA83SignedNative (1.37s)
+=== RUN   TestMA83NativeAbsoluteWindow
+compared native block/state transitions 43062
+--- PASS: TestMA83NativeAbsoluteWindow (14.32s)
+PASS
+ok  	command-line-arguments	17.070s

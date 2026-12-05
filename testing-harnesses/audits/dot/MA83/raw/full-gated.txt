@@ -1,0 +1,57 @@
+=== RUN   TestMA83NativeStreams
+receipt	checker.25093.ext0.lz4	881	123	123	0	0	852b8df1601a6c0e8dfa62bb9a6701f90c768368c6c03e4a5e4a36cc35cb7229
+receipt	checker.25093.ext9.lz4	881	123	123	0	0	03e6f9f6dac49a2ee5d6fa7aebbbae69d1109c04df64ccf53ae475f174458ef1
+receipt	checker.25093.ext12.lz4	881	123	123	0	0	a3273d2c00f4a6a6ea8cfa7fb36cdbeff2faab3fc5214bdb875678192c575f4d
+receipt	checker.25093.mixFast.lz4	516545	123	50	12	61	f21470d7681a156014209d6ad8594e05dea9eadcce809b47a72c7f083d7aaa04
+receipt	checker.25093.mixHC.lz4	436807	123	50	12	61	8bfaab2720209ddfbc0fe860fa4b2cfc1532807f5df0c569c3a5a345e3afe881
+receipt	checker.63391.ext0.lz4	364	49	49	0	0	ae315e4a5ece602b13776fef868dc381b72b80f8f1ab4463482024dfa05e16c3
+receipt	checker.63391.ext9.lz4	364	49	49	0	0	8e8e5f46594c939dfd124ada0d89ba2e63103b4bbf6eff80025eb31df37c9038
+receipt	checker.183301.ext0.lz4	140	17	17	0	0	44e064507ecd8e1063580d53e78e1048e932f6e1d69663721c1a8a16e05c8d24
+receipt	checker.183301.ext9.lz4	140	17	17	0	0	ce75700127b6480897b88c5f7150f4166e8d2582bd96e0496e9798cc9d3ffd11
+receipt	sqlite.25093.ext0.lz4	111	13	13	0	0	93b81d39d6752f29cb01dbce8e8bc9245b7fed512e20f5db1edcda40268cd5e1
+receipt	sqlite.25093.ext9.lz4	111	13	13	0	0	e8ee07517a32c5f2688e8c135d0bc22f59405398126b687d8993ec9354d60a28
+receipt	sqlite.25093.ext12.lz4	111	13	13	0	0	b009c0eb43e91616be280fee16cee88eb50254ea7ea3fb71e99135fc7d313fb8
+receipt	sqlite.25093.mixFast.lz4	54890	13	6	1	6	42ce23cd2ab0c0d1361b0216b0cb1ccd4e6bd8eb4eef025f3d895dd765b9e365
+receipt	sqlite.25093.mixHC.lz4	53058	13	6	1	6	0a4d4d1e8c5cfe485dc905c3e00a6a05a2ecf39c26297ac4ef4415f063df90ce
+receipt	sqlite.63391.ext0.lz4	56	5	5	0	0	523673600a8fc963e7ca0ebc8042df40ad1ea60d3a226eacbe0f36103a6aeb1e
+receipt	sqlite.63391.ext9.lz4	56	5	5	0	0	7895756ca735d2b15234fb3047325bfabd6ffe5990cd3f18961cf48d41d56f57
+receipt	mapdata.25093.ext0.lz4	104	12	12	0	0	1dfc8e50759afcbb197baef32bf2772dc836b9236e5f8e5ea2ea07354bed02df
+receipt	mapdata.25093.ext9.lz4	104	12	12	0	0	961f7f5a7c5476c52d6e0c13a1b6c62cba651f15739c301ac4390b325d438195
+receipt	mapdata.25093.ext12.lz4	104	12	12	0	0	5f3350239622282a56d09a997b851a6bc572e365e00d22c967c722c66d8cc048
+receipt	mapdata.25093.mixFast.lz4	16493	12	6	1	5	fcfc6e08fd39712847a7f7f7d6f26c1c22a1a1ba95e779fbb6248a2e3c738533
+receipt	mapdata.25093.mixHC.lz4	22716	12	6	1	5	579127b9c2132664e403a1ae9b4ba1e17b0ce416fa633fd39894c6efab804da6
+receipt	mapdata.63391.ext0.lz4	56	5	5	0	0	8f7b844dcdff84fba25e67aa9416c5b1b81905ee138f975e826be50f1ac27489
+receipt	mapdata.63391.ext9.lz4	56	5	5	0	0	2b49b46392e52cd06ef90558068af36023ecae5448edc186fbd944f20d594c65
+receipt	checker.65536.oneShot0.lz4	350	47	47	0	0	42834a3270801f8d85ae4e5ee4aac40a99ca3c0d0f6f692310658d4beabc1ac9
+receipt	checker.262144.oneShot0.lz4	105	12	12	0	0	0878d23bb797fada94bf24c2268d242eef506eb7a3cf7e7f9f35033a87ef7bed
+exact streams=25 blocks=951
+--- PASS: TestMA83NativeStreams (4.22s)
+=== RUN   TestMA83WindowProfile
+profile	checker.25093.ext0.lz4	eligible=false	id=7	accel=1	last=122
+profile	checker.25093.ext9.lz4	eligible=false	id=0	accel=0	last=-1
+profile	checker.25093.ext12.lz4	eligible=false	id=0	accel=0	last=-1
+profile	checker.25093.mixFast.lz4	eligible=false	id=0	accel=0	last=-1
+profile	checker.25093.mixHC.lz4	eligible=false	id=7	accel=1	last=121
+profile	checker.63391.ext0.lz4	eligible=true	id=7	accel=1	last=48
+profile	checker.63391.ext9.lz4	eligible=false	id=0	accel=0	last=-1
+profile	checker.183301.ext0.lz4	eligible=true	id=7	accel=1	last=16
+profile	checker.183301.ext9.lz4	eligible=false	id=0	accel=0	last=-1
+profile	sqlite.25093.ext0.lz4	eligible=false	id=7	accel=1	last=12
+profile	sqlite.25093.ext9.lz4	eligible=false	id=0	accel=0	last=-1
+profile	sqlite.25093.ext12.lz4	eligible=false	id=0	accel=0	last=-1
+profile	sqlite.25093.mixFast.lz4	eligible=false	id=0	accel=0	last=-1
+profile	sqlite.25093.mixHC.lz4	eligible=false	id=7	accel=1	last=11
+profile	sqlite.63391.ext0.lz4	eligible=false	id=6	accel=1	last=4
+profile	sqlite.63391.ext9.lz4	eligible=false	id=0	accel=0	last=-1
+profile	mapdata.25093.ext0.lz4	eligible=false	id=7	accel=1	last=11
+profile	mapdata.25093.ext9.lz4	eligible=false	id=0	accel=0	last=-1
+profile	mapdata.25093.ext12.lz4	eligible=false	id=0	accel=0	last=-1
+profile	mapdata.25093.mixFast.lz4	eligible=false	id=0	accel=0	last=-1
+profile	mapdata.25093.mixHC.lz4	eligible=false	id=7	accel=1	last=11
+profile	mapdata.63391.ext0.lz4	eligible=false	id=6	accel=1	last=4
+profile	mapdata.63391.ext9.lz4	eligible=false	id=0	accel=0	last=-1
+profile	checker.65536.oneShot0.lz4	eligible=true	id=6	accel=1	last=46
+profile	checker.262144.oneShot0.lz4	eligible=true	id=6	accel=1	last=11
+eligible type counts map[6:2 7:2] baseline fallbacks 21
+--- PASS: TestMA83WindowProfile (3.08s)
+PASS

@@ -1,0 +1,54 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -120622,6 +120622,24 @@
+ 	la.recs = append(la.recs, rec)
+ }
+ 
++func hcLz4z3_varPrice(v int) int { return (bits.Len64(uint64(v)|1) + 6) / 7 }
++func (r hcLz4z3Recipe) wirePrice() int {
++	n := 1
++	switch r.Kind {
++	case hcLz4z3KindPredicted:
++		return n + 1 + hcLz4z3_varPrice(r.Accel)
++	case hcLz4z3KindHybrid:
++		n += 1 + hcLz4z3_varPrice(r.Accel) + hcLz4z3_varPrice(r.Prefix)
++	}
++	n += hcLz4z3_varPrice(len(r.Seqs))
++	for i, s := range r.Seqs {
++		n += hcLz4z3_varPrice(s.Lit)
++		if s.Match != 0 || i+1 != len(r.Seqs) {
++			n += hcLz4z3_varPrice(s.Match-hcLz4z3_minMatch) + hcLz4z3_varPrice(s.Off)
++		}
++	}
++	return n
++}
+ func (la *hcLz4z3_linkAnalysis) emit(st *hcLz4z3FrameStats) []byte {
+ 	// the profile that lived longest has every sequence list it needs; ties go to the score
+ 	m, life := 0, func(c *hcLz4z3_linkCand) int {
+@@ -120645,12 +120663,12 @@
+ 				rc = hcLz4z3Recipe{Kind: hcLz4z3KindPredicted, Pred: la.c[m].pred, Accel: la.c[m].accel}
+ 			} else if r.k[m] > 0 {
+ 				h := hcLz4z3Recipe{Kind: hcLz4z3KindHybrid, Pred: la.c[m].pred, Accel: la.c[m].accel, Prefix: r.k[m], Seqs: r.seqs[r.k[m]:]}
+-				if len(h.Marshal()) < len(rc.Marshal()) {
++				if h.wirePrice() < rc.wirePrice() {
+ 					rc = h
+ 				}
+ 			}
+ 			st.count(rc, len(r.seqs))
+-			out = append(out, rc.Marshal()...)
++			out = rc.appendTo(out)
+ 		}
+ 		out = append(out, r.ext...)
+ 	}
+@@ -120840,8 +120858,9 @@
+ }
+ 
+ // Marshal serializes the recipe canonically.
+-func (r hcLz4z3Recipe) Marshal() []byte {
+-	b := []byte{byte(r.Kind)}
++func (r hcLz4z3Recipe) Marshal() []byte { return r.appendTo(nil) }
++func (r hcLz4z3Recipe) appendTo(b []byte) []byte {
++	b = append(b, byte(r.Kind))
+ 	switch r.Kind {
+ 	case hcLz4z3KindPredicted:
+ 		b = append(b, byte(r.Pred))

@@ -549,3 +549,13 @@ but requires exact offset translation and measurements of real linked inputs.
 Large overlapping runs can still reserve approximately half of the decoded
 block even when the reconstructed wire is tiny. Trial bounded prepricing only
 when sequence counts are low; retain the full match-data proof.
+
+### MA83-IDEA-01: Bounded replay for high-compression linked states
+The fast predictor retains absolute history coordinates under a bounded
+window. HC lazy profiles and chain state need their own proof and benchmarks;
+do not assume fast-path history bounds establish HC equivalence.
+
+### MA83-IDEA-02: Price frame profiles only if the alternative is reconstructable
+The exhaustive byte-price screen did not save any archive bytes on the actual
+producer matrix, including mixed compatible blocks. Seek distinct real histories
+before changing profile selection, and preserve the no-allocation append in isolation.
