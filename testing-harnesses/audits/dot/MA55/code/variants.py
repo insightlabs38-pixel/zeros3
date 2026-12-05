@@ -164,6 +164,7 @@ func (q *authSimilarityQuery) postingWindow(feature uint64,limit int)([]uint32,e
     s=s[:a]+z+s[b:]
 if 'readscratch' in m:
     assert 'merge' in m and 'lookup' in m
+    rep('if limit<=0{return nil,nil}', 'if limit<=0||len(q.runs)==0{return nil,nil}')
     rep('''	return r.lookupNewestInto(feature,limit,nil)
 }
 func (r *authSimilarityRun) lookupNewestInto(feature uint64,limit int,dst []uint32)([]uint32,error){

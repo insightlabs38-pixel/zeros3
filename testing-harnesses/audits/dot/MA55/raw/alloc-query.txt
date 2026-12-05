@@ -1,0 +1,20 @@
+File: stock.test
+Build ID: 1ac9ecbb2d79139b9b255cdb7fa969a79ba5e4ea
+Type: alloc_space
+Time: 2026-12-05 05:30:38 EST
+Showing nodes accounting for 443.21MB, 99.67% of 444.67MB total
+Dropped 6 nodes (cum <= 2.22MB)
+      flat  flat%   sum%        cum   cum%
+  416.11MB 93.58% 93.58%   416.11MB 93.58%  zeros3.(*authSimilarityRun).lookupNewest
+   15.43MB  3.47% 97.05%    15.43MB  3.47%  bufio.NewReaderSize (inline)
+   11.17MB  2.51% 99.56%    11.17MB  2.51%  bufio.NewWriterSize (inline)
+    0.50MB  0.11% 99.67%    28.05MB  6.31%  zeros3.ma55Query
+         0     0% 99.67%   444.16MB 99.89%  testing.(*B).run1.func1
+         0     0% 99.67%   444.16MB 99.89%  testing.(*B).runN
+         0     0% 99.67%   416.11MB 93.58%  zeros3.(*authSimilarityQuery).postingWindow
+         0     0% 99.67%   444.16MB 99.89%  zeros3.BenchmarkMA55Query.func1
+         0     0% 99.67%     7.98MB  1.79%  zeros3.openAuthSimilarityQuery
+         0     0% 99.67%    15.43MB  3.47%  zeros3.openAuthSimilarityRun
+         0     0% 99.67%     7.98MB  1.79%  zeros3.openVerifiedAuthSimilarityRun
+         0     0% 99.67%    11.17MB  2.51%  zeros3.writeAuthSimilarityRun
+         0     0% 99.67%    18.62MB  4.19%  zeros3.writeAuthSimilarityStageRun

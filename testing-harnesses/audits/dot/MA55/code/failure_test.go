@@ -44,3 +44,13 @@ func TestMA55CatalogOrdinaryFailures(t *testing.T) {
 		})
 	}
 }
+
+func TestMA55EmptyPostingWindow(t *testing.T) {
+	q := &authSimilarityQuery{}
+	if v, e := q.postingWindow(ma55Hot, 64); v != nil || e != nil {
+		t.Fatalf("empty result changed: %v %v", v, e)
+	}
+	if n := testing.AllocsPerRun(100, func() { _, _ = q.postingWindow(ma55Hot, 64) }); n != 0 {
+		t.Fatalf("empty catalog allocated %v objects per query", n)
+	}
+}

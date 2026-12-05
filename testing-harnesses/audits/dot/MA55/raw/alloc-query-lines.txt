@@ -1,0 +1,56 @@
+Total: 444.67MB
+ROUTINE ======================== zeros3.(*authSimilarityRun).lookupNewest in zeros3.go
+  416.11MB   416.11MB (flat, cum) 93.58% of Total
+         .          .  87189:func (r *authSimilarityRun) lookupNewest(feature uint64, limit int) ([]uint32, error) {
+         .          .  87190:	bucket := feature >> (64 - r.prefix)
+         .          .  87191:	want := feature & r.mask
+         .          .  87192:	if limit <= 0 {
+         .          .  87193:		return nil, nil
+         .          .  87194:	}
+         .          .  87195:	var start, end uint32
+         .          .  87196:	if r.directory != nil {
+         .          .  87197:		start, end = r.directory[bucket], r.directory[bucket+1]
+         .          .  87198:	} else {
+         .          .  87199:		var bounds [8]byte
+         .          .  87200:		if _, err := r.src.ReadAt(bounds[:], int64(r.header)+int64(bucket)*4); err != nil {
+         .          .  87201:			return nil, err
+         .          .  87202:		}
+         .          .  87203:		start, end = binary.LittleEndian.Uint32(bounds[:]), binary.LittleEndian.Uint32(bounds[4:])
+         .          .  87204:		if start > end || end > r.count {
+         .          .  87205:			return nil, fmt.Errorf("%w: bucket directory changed after verification", errAuthSimilarityRun)
+         .          .  87206:		}
+         .          .  87207:	}
+         .          .  87208:	limit = min(limit, authSimilarityRunScanLimit)
+         .          .  87209:	if end-start > authSimilarityRunScanLimit {
+         .          .  87210:		// Only the newest matches are needed. Find their upper bound, then
+         .          .  87211:		// read a bounded suffix which may also contain preceding features.
+         .          .  87212:		lo, hi := start, end
+         .          .  87213:		var entry [authSimilarityMaxEntry]byte
+         .          .  87214:		for lo < hi {
+         .          .  87215:			mid := lo + (hi-lo)/2
+         .          .  87216:			if _, err := r.src.ReadAt(entry[:r.entry], r.base+int64(mid)*int64(r.entry)); err != nil {
+         .          .  87217:				return nil, err
+         .          .  87218:			}
+         .          .  87219:			got, _, valid := r.posting(entry[:r.entry])
+         .          .  87220:			if !valid {
+         .          .  87221:				return nil, fmt.Errorf("%w: feature changed during lookup", errAuthSimilarityRun)
+         .          .  87222:			}
+         .          .  87223:			if got <= want {
+         .          .  87224:				lo = mid + 1
+         .          .  87225:			} else {
+         .          .  87226:				hi = mid
+         .          .  87227:			}
+         .          .  87228:		}
+         .          .  87229:		end = lo
+         .          .  87230:		start = end - min(end-start, uint32(limit))
+         .          .  87231:	}
+         .          .  87232:	n := int(end - start)
+         .          .  87233:	if n == 0 {
+         .          .  87234:		return nil, nil
+         .          .  87235:	}
+  416.11MB   416.11MB  87236:	var raw [authSimilarityRunScanLimit * authSimilarityMaxEntry]byte
+         .          .  87237:	if _, err := r.src.ReadAt(raw[:n*r.entry], r.base+int64(start)*int64(r.entry)); err != nil {
+         .          .  87238:		return nil, err
+         .          .  87239:	}
+         .          .  87240:	var matches [authSimilarityRunScanLimit]uint32
+         .          .  87241:	ids := matches[:0]
