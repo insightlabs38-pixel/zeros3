@@ -1,0 +1,45 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -97290,6 +97290,9 @@
+ 		tr := &repCodecTrace{}
+ 		pw := &repPlainWin{body: io.NewSectionReader(plain, s.plain, s.plainLen), size: s.plainLen, tr: tr,
+ 			narrow: os.Getenv("ZEROS3_ZIP_SEEK_AHEAD_LAB") != "1"}
++		if os.Getenv("ZEROS3_ZIP_SEEK_AHEAD_LAB") == "coalesce" {
++			s.seek.prefetchZipRange(pw, lo, hi)
++		}
+ 		return s.seek.deflateWith(nil, pw, repIRBucketReplay(), lo, hi, w)
+ 	}
+ 	cw := &repClip{w: w, a: lo, b: hi}
+@@ -97314,6 +97317,32 @@
+ 	return s.seek != nil && s.plainLen >= 256<<10 && hi > lo && hi-lo <= 128<<10 && (lo > 0 || hi < s.outLen)
+ }
+ 
++// prefetchZipRange coalesces the predicted plaintext extent of an exact range.
++// This is only a hint: the reader still requests its own required extents, and
++// a failed prefetch falls back to them. Whole verification does not use it.
++func (z *gzSeek) prefetchZipRange(pw *repPlainWin, lo, hi int64) {
++	first := sort.Search(len(z.bits), func(i int) bool { return z.bits[i]/8 >= lo }) - 1
++	last := sort.Search(len(z.bits), func(i int) bool { return z.bits[i] >= 8*hi }) - 1
++	first = max(0, first)
++	if last < first {
++		return
++	}
++	blockStart := sort.Search(len(z.sk.Blocks), func(i int) bool { return z.btok[i+1] > z.utok[first] })
++	blockEnd := sort.Search(len(z.sk.Blocks), func(i int) bool { return z.btok[i+1] >= z.utok[last]+z.sk.Units[last].NTokens })
++	for k := blockStart; k <= min(blockEnd, len(z.sk.Blocks)-1); k++ {
++		if z.sk.Blocks[k].Pred {
++			return // its regenerated Huffman header may need the rest of this block
++		}
++	}
++	from := max(0, z.upos[first]-repIRwarmMax)
++	to := z.upos[last] + int64(z.sk.Units[last].PlainLen)
++	if to-from > 0 && to-from <= 1<<20 {
++		if _, err := pw.at(from, to); err != nil {
++			pw.buf = pw.buf[:0]
++		}
++	}
++}
++
+ // zipAhead serves a ZIP's plaintext slices from a read-ahead window over the body (safe for concurrent entries).
+ type zipAhead struct {
+ 	mu   sync.Mutex

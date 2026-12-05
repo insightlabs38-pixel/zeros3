@@ -409,3 +409,9 @@ The bounded ring only cuts allocation; current ZIP replay still covers the entir
 
 ### MA67-IDEA-02: Tune body-call granularity by backing kind
 Bounded whole ZIP locally reduced byte work and heap but raised source calls. Replay shaped upstream costs, including remote/nested authority and cold open, before enabling a prefetch/window policy across all backings.
+
+### LR42-IDEA-01: Disposable, proof-derived ZIP seek metadata
+A future index could leave the existing recipe digest unchanged if separately keyed by that exact content and created only after whole replay. Quantify how often repeated narrow reads amortize construction and retained spill, and define versioning, invalidation and safe absence. Current tagged proof lab does not implement this.
+
+### LR42-IDEA-02: Coalesce explicit spans under nested authority
+The request-local predicted extent traded fewer logical body calls for no extra bytes compared with narrow replay on two 64 KiB fixtures. Shape real nested hot/cold body-call costs and adjacent prefetch rather than importing the local sleep model.

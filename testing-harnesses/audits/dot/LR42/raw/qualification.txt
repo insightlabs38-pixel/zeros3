@@ -1,0 +1,50 @@
+
+=== root-legacy ===
+--- PASS: TestB8CanonicalCrossFormat (10.06s)
+    --- PASS: TestB8CanonicalCrossFormat/sequential_gzip (0.10s)
+--- PASS: TestB8ZipExact (5.20s)
+--- PASS: TestB8ConcurrentReads (6.21s)
+--- PASS: TestDF30CanonCache (7.17s)
+PASS
+
+=== root-explicit ===
+--- PASS: TestB8CanonicalCrossFormat (9.98s)
+    --- PASS: TestB8CanonicalCrossFormat/sequential_gzip (0.09s)
+--- PASS: TestB8ZipExact (1.72s)
+--- PASS: TestB8ConcurrentReads (5.29s)
+--- PASS: TestDF30CanonCache (6.54s)
+PASS
+
+=== stored-race ===
+--- PASS: TestLR42NativeZIP (0.29s)
+    --- PASS: TestLR42NativeZIP/raw-deflate-stored (0.28s)
+        --- PASS: TestLR42NativeZIP/raw-deflate-stored/legacy (0.13s)
+    lr42_stored_edges_test.go:67: exact 648 ranges including variable stored-block padding
+--- PASS: TestLR42StoredBlockEdges (0.05s)
+PASS
+
+=== native-race ===
+--- PASS: TestLR42NativeZIP (16.68s)
+    --- PASS: TestLR42NativeZIP/json-default (16.68s)
+        --- PASS: TestLR42NativeZIP/json-default/explicit (16.52s)
+--- PASS: TestLR42IndexedWholeProof (5.84s)
+PASS
+
+=== coalesce-race ===
+--- PASS: TestLR42NativeZIP (16.61s)
+    --- PASS: TestLR42NativeZIP/json-default (16.61s)
+        --- PASS: TestLR42NativeZIP/json-default/explicit-coalesce (16.46s)
+--- PASS: TestLR42IndexedWholeProof (6.28s)
+PASS
+
+=== standalone-native ===
+PASS
+
+=== standalone-stored ===
+PASS
+
+=== vet-native ===
+PASS
+
+=== vet-stored ===
+PASS
