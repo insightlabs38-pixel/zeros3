@@ -1,0 +1,16 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -94386,6 +94386,13 @@
+ 
+ func (e *rgFeatEntry) encode() []byte {
+ 	var w rgPW
++	n := len(e.sk) + len(e.feats) + len(e.sparse) + len(e.prices)
++	if n >= 32 && n <= 1<<20 {
++		// For a bounded entry, a position delta spans at most 33
++		// zig-zag bits (five bytes), plus ten for its hash and two
++		// for its level. This is a one-pass bound, not a size scan.
++		w.b = make([]byte, 0, 24+10*(len(e.sk)+len(e.sparse)+len(e.prices))+17*len(e.feats))
++	}
+ 	w.u(uint64(len(e.sk)))
+ 	for _, x := range e.sk {
+ 		w.u(x)

@@ -1,0 +1,17 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -94583,9 +94583,12 @@
+ }
+ 
+ func (g *rgGraph) estKey(bases []int32) string {
+-	var b []byte
++	var scratch [4 * 40]byte
++	b := scratch[:0]
+ 	for _, u := range bases {
+-		b = append(b, rgSizeKey(g.nodes[u].sha, g.nodes[u].size)...)
++		n := g.nodes[u]
++		b = append(b, n.sha[:]...)
++		b = binary.LittleEndian.AppendUint64(b, uint64(n.size))
+ 	}
+ 	return string(b)
+ }

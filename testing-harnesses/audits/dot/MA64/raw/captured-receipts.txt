@@ -1,0 +1,300 @@
+
+--- raw/bench-estkey-estimate-key-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64EstimateKey/0         	43325389	         4.022 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA64EstimateKey/1         	 4878363	        30.64 ns/op	      48 B/op	       1 allocs/op
+BenchmarkMA64EstimateKey/2         	 4520005	        34.30 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA64EstimateKey/4         	 3033360	        52.09 ns/op	     160 B/op	       1 allocs/op
+BenchmarkMA64EstimateKey/8         	 1000000	       149.4 ns/op	     640 B/op	       2 allocs/op
+BenchmarkMA64EstimateKey/32        	  191662	       855.4 ns/op	    4800 B/op	       5 allocs/op
+PASS
+
+--- raw/bench-estkey-estimate-key-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64EstimateKey/0         	35141426	         4.627 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA64EstimateKey/1         	 3979137	        36.53 ns/op	      48 B/op	       1 allocs/op
+BenchmarkMA64EstimateKey/2         	 3209449	        50.56 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA64EstimateKey/4         	 1000000	       216.4 ns/op	     160 B/op	       1 allocs/op
+BenchmarkMA64EstimateKey/8         	  838812	       158.5 ns/op	     640 B/op	       2 allocs/op
+BenchmarkMA64EstimateKey/32        	  202246	       806.5 ns/op	    4800 B/op	       5 allocs/op
+PASS
+
+--- raw/bench-estkey-estimate-key-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64EstimateKey/0         	31825160	         4.126 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA64EstimateKey/1         	 4727106	        32.27 ns/op	      48 B/op	       1 allocs/op
+BenchmarkMA64EstimateKey/2         	 4025523	        48.18 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA64EstimateKey/4         	 1487754	        99.33 ns/op	     160 B/op	       1 allocs/op
+BenchmarkMA64EstimateKey/8         	  703458	       215.9 ns/op	     640 B/op	       2 allocs/op
+BenchmarkMA64EstimateKey/32        	  108151	      1248 ns/op	    4800 B/op	       5 allocs/op
+PASS
+
+--- raw/bench-estkey-estimate-key-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64EstimateKey/0         	30608478	         4.571 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA64EstimateKey/1         	 4677213	        31.67 ns/op	      48 B/op	       1 allocs/op
+BenchmarkMA64EstimateKey/2         	 4262425	        35.70 ns/op	      80 B/op	       1 allocs/op
+BenchmarkMA64EstimateKey/4         	 2774686	        84.13 ns/op	     160 B/op	       1 allocs/op
+BenchmarkMA64EstimateKey/8         	  900783	       163.2 ns/op	     640 B/op	       2 allocs/op
+BenchmarkMA64EstimateKey/32        	  212473	       780.1 ns/op	    4800 B/op	       5 allocs/op
+PASS
+
+--- raw/bench-estkey-stock-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64EstimateKey/0         	63686102	         2.368 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA64EstimateKey/1         	 1147974	       133.1 ns/op	     160 B/op	       3 allocs/op
+BenchmarkMA64EstimateKey/2         	 1017304	       149.4 ns/op	     352 B/op	       5 allocs/op
+BenchmarkMA64EstimateKey/4         	  603988	       371.6 ns/op	     752 B/op	       8 allocs/op
+BenchmarkMA64EstimateKey/8         	  336396	       551.4 ns/op	    1552 B/op	      13 allocs/op
+BenchmarkMA64EstimateKey/32        	   79699	      1845 ns/op	    7696 B/op	      40 allocs/op
+PASS
+
+--- raw/bench-estkey-stock-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64EstimateKey/0         	67653511	         2.278 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA64EstimateKey/1         	 1616188	        88.32 ns/op	     160 B/op	       3 allocs/op
+BenchmarkMA64EstimateKey/2         	 1000000	       207.0 ns/op	     352 B/op	       5 allocs/op
+BenchmarkMA64EstimateKey/4         	  376262	       429.6 ns/op	     752 B/op	       8 allocs/op
+BenchmarkMA64EstimateKey/8         	  271785	       563.9 ns/op	    1552 B/op	      13 allocs/op
+BenchmarkMA64EstimateKey/32        	   68854	      2419 ns/op	    7696 B/op	      40 allocs/op
+PASS
+
+--- raw/bench-estkey-stock-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64EstimateKey/0         	33730860	         4.770 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA64EstimateKey/1         	 1342646	       105.1 ns/op	     160 B/op	       3 allocs/op
+BenchmarkMA64EstimateKey/2         	 1000000	       222.7 ns/op	     352 B/op	       5 allocs/op
+BenchmarkMA64EstimateKey/4         	  363584	       390.7 ns/op	     752 B/op	       8 allocs/op
+BenchmarkMA64EstimateKey/8         	  284852	       946.9 ns/op	    1552 B/op	      13 allocs/op
+BenchmarkMA64EstimateKey/32        	   16531	      8040 ns/op	    7696 B/op	      40 allocs/op
+PASS
+
+--- raw/bench-estkey-stock-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64EstimateKey/0         	68051336	         2.434 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA64EstimateKey/1         	  589410	       302.7 ns/op	     160 B/op	       3 allocs/op
+BenchmarkMA64EstimateKey/2         	  747405	       262.8 ns/op	     352 B/op	       5 allocs/op
+BenchmarkMA64EstimateKey/4         	  596073	       274.7 ns/op	     752 B/op	       8 allocs/op
+BenchmarkMA64EstimateKey/8         	  307082	       507.7 ns/op	    1552 B/op	      13 allocs/op
+BenchmarkMA64EstimateKey/32        	   74318	      2114 ns/op	    7696 B/op	      40 allocs/op
+PASS
+
+--- raw/bench-realfeat-feature-exact-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64RealFeatureEncode/df32         	     295	    582847 ns/op	        28.00 frames/op	    401634 wire_B	  415744 B/op	      28 allocs/op
+BenchmarkMA64RealFeatureEncode/text-wide    	      27	   5336460 ns/op	       480.0 frames/op	   3359375 wire_B	 3560576 B/op	     480 allocs/op
+BenchmarkMA64RealFeatureEncode/ladder-wide  	      25	   6056459 ns/op	       640.0 frames/op	   4566617 wire_B	 4828160 B/op	     640 allocs/op
+BenchmarkMA64RealFeatureEncode/group-true   	     154	   1265502 ns/op	       517.0 frames/op	    739564 wire_B	  783232 B/op	     517 allocs/op
+PASS
+
+--- raw/bench-realfeat-feature-exact-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64RealFeatureEncode/df32         	     283	    701302 ns/op	        28.00 frames/op	    401634 wire_B	  415744 B/op	      28 allocs/op
+BenchmarkMA64RealFeatureEncode/text-wide    	      34	   5734395 ns/op	       480.0 frames/op	   3359375 wire_B	 3560576 B/op	     480 allocs/op
+BenchmarkMA64RealFeatureEncode/ladder-wide  	      20	   7309245 ns/op	       640.0 frames/op	   4566617 wire_B	 4828160 B/op	     640 allocs/op
+BenchmarkMA64RealFeatureEncode/group-true   	     139	   1125357 ns/op	       517.0 frames/op	    739564 wire_B	  783232 B/op	     517 allocs/op
+PASS
+
+--- raw/bench-realfeat-feature-exact-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64RealFeatureEncode/df32         	     295	    589539 ns/op	        28.00 frames/op	    401634 wire_B	  415744 B/op	      28 allocs/op
+BenchmarkMA64RealFeatureEncode/text-wide    	      25	   5581776 ns/op	       480.0 frames/op	   3359375 wire_B	 3560576 B/op	     480 allocs/op
+BenchmarkMA64RealFeatureEncode/ladder-wide  	      18	   8038186 ns/op	       640.0 frames/op	   4566617 wire_B	 4828160 B/op	     640 allocs/op
+BenchmarkMA64RealFeatureEncode/group-true   	      91	   1662253 ns/op	       517.0 frames/op	    739564 wire_B	  783232 B/op	     517 allocs/op
+PASS
+
+--- raw/bench-realfeat-feature-exact-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64RealFeatureEncode/df32         	     273	    563948 ns/op	        28.00 frames/op	    401634 wire_B	  415744 B/op	      28 allocs/op
+BenchmarkMA64RealFeatureEncode/text-wide    	      32	   5832110 ns/op	       480.0 frames/op	   3359375 wire_B	 3560576 B/op	     480 allocs/op
+BenchmarkMA64RealFeatureEncode/ladder-wide  	      22	   7428562 ns/op	       640.0 frames/op	   4566617 wire_B	 4828160 B/op	     640 allocs/op
+BenchmarkMA64RealFeatureEncode/group-true   	     138	   1292669 ns/op	       517.0 frames/op	    739564 wire_B	  783232 B/op	     517 allocs/op
+PASS
+
+--- raw/bench-realfeat-feature-hint-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64RealFeatureEncode/df32         	     100	   1969761 ns/op	        28.00 frames/op	    401634 wire_B	  921472 B/op	      56 allocs/op
+BenchmarkMA64RealFeatureEncode/text-wide    	      25	   5824975 ns/op	       480.0 frames/op	   3359375 wire_B	 7838976 B/op	     960 allocs/op
+BenchmarkMA64RealFeatureEncode/ladder-wide  	      18	   7732455 ns/op	       640.0 frames/op	   4566617 wire_B	10629504 B/op	    1256 allocs/op
+BenchmarkMA64RealFeatureEncode/group-true   	     187	    837200 ns/op	       517.0 frames/op	    739564 wire_B	 1120576 B/op	     523 allocs/op
+PASS
+
+--- raw/bench-realfeat-feature-hint-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64RealFeatureEncode/df32         	     310	    483285 ns/op	        28.00 frames/op	    401634 wire_B	  921472 B/op	      56 allocs/op
+BenchmarkMA64RealFeatureEncode/text-wide    	      34	   5858107 ns/op	       480.0 frames/op	   3359375 wire_B	 7838976 B/op	     960 allocs/op
+BenchmarkMA64RealFeatureEncode/ladder-wide  	      22	   6541933 ns/op	       640.0 frames/op	   4566617 wire_B	10629504 B/op	    1256 allocs/op
+BenchmarkMA64RealFeatureEncode/group-true   	     150	   1182841 ns/op	       517.0 frames/op	    739564 wire_B	 1120576 B/op	     523 allocs/op
+PASS
+
+--- raw/bench-realfeat-feature-hint-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64RealFeatureEncode/df32         	     325	    792525 ns/op	        28.00 frames/op	    401634 wire_B	  921472 B/op	      56 allocs/op
+BenchmarkMA64RealFeatureEncode/text-wide    	      36	   4406658 ns/op	       480.0 frames/op	   3359375 wire_B	 7838976 B/op	     960 allocs/op
+BenchmarkMA64RealFeatureEncode/ladder-wide  	      16	   8804630 ns/op	       640.0 frames/op	   4566617 wire_B	10629504 B/op	    1256 allocs/op
+BenchmarkMA64RealFeatureEncode/group-true   	     153	    967510 ns/op	       517.0 frames/op	    739564 wire_B	 1120576 B/op	     523 allocs/op
+PASS
+
+--- raw/bench-realfeat-feature-hint-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64RealFeatureEncode/df32         	     246	    619483 ns/op	        28.00 frames/op	    401634 wire_B	  921472 B/op	      56 allocs/op
+BenchmarkMA64RealFeatureEncode/text-wide    	      22	   6366328 ns/op	       480.0 frames/op	   3359375 wire_B	 7838976 B/op	     960 allocs/op
+BenchmarkMA64RealFeatureEncode/ladder-wide  	      24	   7148539 ns/op	       640.0 frames/op	   4566617 wire_B	10629504 B/op	    1256 allocs/op
+BenchmarkMA64RealFeatureEncode/group-true   	     100	   1341319 ns/op	       517.0 frames/op	    739564 wire_B	 1120576 B/op	     523 allocs/op
+PASS
+
+--- raw/bench-realfeat-feature-upper-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64RealFeatureEncode/df32         	     352	    433526 ns/op	        28.00 frames/op	    401634 wire_B	  596608 B/op	      28 allocs/op
+BenchmarkMA64RealFeatureEncode/text-wide    	      43	   4732496 ns/op	       480.0 frames/op	   3359375 wire_B	 4839424 B/op	     480 allocs/op
+BenchmarkMA64RealFeatureEncode/ladder-wide  	      19	   7161601 ns/op	       640.0 frames/op	   4566617 wire_B	 6605056 B/op	     640 allocs/op
+BenchmarkMA64RealFeatureEncode/group-true   	     159	   2036593 ns/op	       517.0 frames/op	    739564 wire_B	 1052288 B/op	     517 allocs/op
+PASS
+
+--- raw/bench-realfeat-feature-upper-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64RealFeatureEncode/df32         	     214	    702405 ns/op	        28.00 frames/op	    401634 wire_B	  596608 B/op	      28 allocs/op
+BenchmarkMA64RealFeatureEncode/text-wide    	      37	   4585326 ns/op	       480.0 frames/op	   3359375 wire_B	 4839424 B/op	     480 allocs/op
+BenchmarkMA64RealFeatureEncode/ladder-wide  	      27	   6072562 ns/op	       640.0 frames/op	   4566617 wire_B	 6605056 B/op	     640 allocs/op
+BenchmarkMA64RealFeatureEncode/group-true   	     165	    971239 ns/op	       517.0 frames/op	    739564 wire_B	 1052288 B/op	     517 allocs/op
+PASS
+
+--- raw/bench-realfeat-feature-upper-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64RealFeatureEncode/df32         	     333	    444854 ns/op	        28.00 frames/op	    401634 wire_B	  596608 B/op	      28 allocs/op
+BenchmarkMA64RealFeatureEncode/text-wide    	      39	   3857580 ns/op	       480.0 frames/op	   3359375 wire_B	 4839424 B/op	     480 allocs/op
+BenchmarkMA64RealFeatureEncode/ladder-wide  	      31	   7616047 ns/op	       640.0 frames/op	   4566617 wire_B	 6605056 B/op	     640 allocs/op
+BenchmarkMA64RealFeatureEncode/group-true   	     174	    910755 ns/op	       517.0 frames/op	    739564 wire_B	 1052288 B/op	     517 allocs/op
+PASS
+
+--- raw/bench-realfeat-feature-upper-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64RealFeatureEncode/df32         	     294	    502437 ns/op	        28.00 frames/op	    401634 wire_B	  596608 B/op	      28 allocs/op
+BenchmarkMA64RealFeatureEncode/text-wide    	      37	   4198628 ns/op	       480.0 frames/op	   3359375 wire_B	 4839424 B/op	     480 allocs/op
+BenchmarkMA64RealFeatureEncode/ladder-wide  	      30	   6097160 ns/op	       640.0 frames/op	   4566617 wire_B	 6605056 B/op	     640 allocs/op
+BenchmarkMA64RealFeatureEncode/group-true   	     162	    983261 ns/op	       517.0 frames/op	    739564 wire_B	 1052288 B/op	     517 allocs/op
+PASS
+
+--- raw/bench-realfeat-stock-1.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64RealFeatureEncode/df32         	     164	    844695 ns/op	        28.00 frames/op	    401634 wire_B	 1830692 B/op	     466 allocs/op
+BenchmarkMA64RealFeatureEncode/text-wide    	      22	   6305729 ns/op	       480.0 frames/op	   3359375 wire_B	13819909 B/op	    6860 allocs/op
+BenchmarkMA64RealFeatureEncode/ladder-wide  	      12	  12062006 ns/op	       640.0 frames/op	   4566617 wire_B	19145604 B/op	    8702 allocs/op
+BenchmarkMA64RealFeatureEncode/group-true   	      69	   2954821 ns/op	       517.0 frames/op	    739564 wire_B	 2414812 B/op	    4469 allocs/op
+PASS
+
+--- raw/bench-realfeat-stock-2.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64RealFeatureEncode/df32         	     150	   1006029 ns/op	        28.00 frames/op	    401634 wire_B	 1830691 B/op	     466 allocs/op
+BenchmarkMA64RealFeatureEncode/text-wide    	      16	   8461876 ns/op	       480.0 frames/op	   3359375 wire_B	13819909 B/op	    6860 allocs/op
+BenchmarkMA64RealFeatureEncode/ladder-wide  	      19	   8042487 ns/op	       640.0 frames/op	   4566617 wire_B	19145605 B/op	    8702 allocs/op
+BenchmarkMA64RealFeatureEncode/group-true   	     132	   1164051 ns/op	       517.0 frames/op	    739564 wire_B	 2414810 B/op	    4469 allocs/op
+PASS
+
+--- raw/bench-realfeat-stock-3.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64RealFeatureEncode/df32         	     219	    688974 ns/op	        28.00 frames/op	    401634 wire_B	 1830692 B/op	     466 allocs/op
+BenchmarkMA64RealFeatureEncode/text-wide    	      25	   6544024 ns/op	       480.0 frames/op	   3359375 wire_B	13819909 B/op	    6860 allocs/op
+BenchmarkMA64RealFeatureEncode/ladder-wide  	      18	   9463141 ns/op	       640.0 frames/op	   4566617 wire_B	19145606 B/op	    8702 allocs/op
+BenchmarkMA64RealFeatureEncode/group-true   	     136	   1130846 ns/op	       517.0 frames/op	    739564 wire_B	 2414810 B/op	    4469 allocs/op
+PASS
+
+--- raw/bench-realfeat-stock-4.txt ---
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA64RealFeatureEncode/df32         	     224	    648285 ns/op	        28.00 frames/op	    401634 wire_B	 1830691 B/op	     466 allocs/op
+BenchmarkMA64RealFeatureEncode/text-wide    	      27	   5488349 ns/op	       480.0 frames/op	   3359375 wire_B	13819908 B/op	    6860 allocs/op
+BenchmarkMA64RealFeatureEncode/ladder-wide  	      15	   9148940 ns/op	       640.0 frames/op	   4566617 wire_B	19145605 B/op	    8702 allocs/op
+BenchmarkMA64RealFeatureEncode/group-true   	     133	   1153523 ns/op	       517.0 frames/op	    739564 wire_B	 2414811 B/op	    4469 allocs/op
+PASS
+
+--- raw/realfeat-proof-feature-exact.txt ---
+=== RUN   TestMA64Features
+    codec_test.go:100: MA64FEAT exact=1ead966e30bbcf9f618939570103c819cf7a59e51561be2b879764086e994380
+--- PASS: TestMA64Features (0.00s)
+=== RUN   TestMA64ExperimentalFeatureWire
+--- PASS: TestMA64ExperimentalFeatureWire (0.01s)
+PASS
+
+--- raw/realfeat-proof-feature-hint.txt ---
+=== RUN   TestMA64Features
+    codec_test.go:100: MA64FEAT exact=1ead966e30bbcf9f618939570103c819cf7a59e51561be2b879764086e994380
+--- PASS: TestMA64Features (0.00s)
+=== RUN   TestMA64ExperimentalFeatureWire
+--- PASS: TestMA64ExperimentalFeatureWire (0.01s)
+PASS
+
+--- raw/realfeat-proof-feature-upper.txt ---
+=== RUN   TestMA64Features
+    codec_test.go:100: MA64FEAT exact=1ead966e30bbcf9f618939570103c819cf7a59e51561be2b879764086e994380
+--- PASS: TestMA64Features (0.00s)
+=== RUN   TestMA64ExperimentalFeatureWire
+--- PASS: TestMA64ExperimentalFeatureWire (0.01s)
+PASS
+
+--- raw/realfeat-proof-stock.txt ---
+=== RUN   TestMA64Features
+    codec_test.go:100: MA64FEAT exact=1ead966e30bbcf9f618939570103c819cf7a59e51561be2b879764086e994380
+--- PASS: TestMA64Features (0.01s)
+=== RUN   TestMA64ExperimentalFeatureWire
+--- PASS: TestMA64ExperimentalFeatureWire (0.01s)
+PASS
+
+--- raw/proof-estkey-estimate-key.txt ---
+=== RUN   TestMA64EstimateKey
+    estkey_test.go:27: MA64ESTKEY exact=990d2969b3f27e86da27a2dfa72fadecaf7c0270f8f8aa387d8129d6ab6aedb3
+--- PASS: TestMA64EstimateKey (0.00s)
+PASS
+
+--- raw/proof-estkey-stock.txt ---
+=== RUN   TestMA64EstimateKey
+    estkey_test.go:27: MA64ESTKEY exact=990d2969b3f27e86da27a2dfa72fadecaf7c0270f8f8aa387d8129d6ab6aedb3
+--- PASS: TestMA64EstimateKey (0.00s)
+PASS

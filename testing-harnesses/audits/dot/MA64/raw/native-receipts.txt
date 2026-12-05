@@ -1,0 +1,272 @@
+
+--- raw/final-df32-selected-1.txt ---
+=== RUN   TestMA64NativeCache
+    ma64_native_test.go:64: MA64NATIVE family=df32 warm_ns=24390064 warm_B=14430792 warm_allocs=22047 feature=28 option=102 shortlist=26 writes=0 cold_evals=13905 warm_evals=13905 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma64_native_test.go:90: MA64APPLY records=20 native=38743496f045d213606975f29b797ee28a3372acaabd552c4120950934c6a337
+--- PASS: TestMA64NativeCache (2.49s)
+PASS
+
+--- raw/final-df32-selected-2.txt ---
+=== RUN   TestMA64NativeCache
+    ma64_native_test.go:64: MA64NATIVE family=df32 warm_ns=25898054 warm_B=14430776 warm_allocs=22047 feature=28 option=102 shortlist=26 writes=0 cold_evals=13905 warm_evals=13905 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma64_native_test.go:90: MA64APPLY records=20 native=38743496f045d213606975f29b797ee28a3372acaabd552c4120950934c6a337
+--- PASS: TestMA64NativeCache (1.93s)
+PASS
+
+--- raw/final-df32-selected-3.txt ---
+=== RUN   TestMA64NativeCache
+    ma64_native_test.go:64: MA64NATIVE family=df32 warm_ns=16277798 warm_B=14430824 warm_allocs=22048 feature=28 option=102 shortlist=26 writes=0 cold_evals=13905 warm_evals=13905 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma64_native_test.go:90: MA64APPLY records=20 native=38743496f045d213606975f29b797ee28a3372acaabd552c4120950934c6a337
+--- PASS: TestMA64NativeCache (2.00s)
+PASS
+
+--- raw/final-df32-stock-1.txt ---
+=== RUN   TestMA64NativeCache
+    ma64_native_test.go:64: MA64NATIVE family=df32 warm_ns=18004863 warm_B=14674168 warm_allocs=23935 feature=28 option=102 shortlist=26 writes=0 cold_evals=13905 warm_evals=13905 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma64_native_test.go:90: MA64APPLY records=20 native=38743496f045d213606975f29b797ee28a3372acaabd552c4120950934c6a337
+--- PASS: TestMA64NativeCache (2.51s)
+PASS
+
+--- raw/final-df32-stock-2.txt ---
+=== RUN   TestMA64NativeCache
+    ma64_native_test.go:64: MA64NATIVE family=df32 warm_ns=22543115 warm_B=14674104 warm_allocs=23935 feature=28 option=102 shortlist=26 writes=0 cold_evals=13905 warm_evals=13905 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma64_native_test.go:90: MA64APPLY records=20 native=38743496f045d213606975f29b797ee28a3372acaabd552c4120950934c6a337
+--- PASS: TestMA64NativeCache (1.61s)
+PASS
+
+--- raw/final-df32-stock-3.txt ---
+=== RUN   TestMA64NativeCache
+    ma64_native_test.go:64: MA64NATIVE family=df32 warm_ns=15615118 warm_B=14674056 warm_allocs=23934 feature=28 option=102 shortlist=26 writes=0 cold_evals=13905 warm_evals=13905 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+    ma64_native_test.go:90: MA64APPLY records=20 native=38743496f045d213606975f29b797ee28a3372acaabd552c4120950934c6a337
+--- PASS: TestMA64NativeCache (1.73s)
+PASS
+
+--- raw/final-ladder-wide-selected-1.txt ---
+=== RUN   TestMA64NativeCache
+    ma64_native_test.go:64: MA64NATIVE family=ladder-wide warm_ns=389130926 warm_B=283778992 warm_allocs=593848 feature=640 option=2906 shortlist=640 writes=0 cold_evals=471728 warm_evals=468341 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+--- PASS: TestMA64NativeCache (12.64s)
+PASS
+
+--- raw/final-ladder-wide-selected-2.txt ---
+=== RUN   TestMA64NativeCache
+    ma64_native_test.go:64: MA64NATIVE family=ladder-wide warm_ns=481523028 warm_B=283778680 warm_allocs=593844 feature=640 option=2906 shortlist=640 writes=0 cold_evals=471728 warm_evals=468341 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+--- PASS: TestMA64NativeCache (13.08s)
+PASS
+
+--- raw/final-ladder-wide-selected-3.txt ---
+=== RUN   TestMA64NativeCache
+    ma64_native_test.go:64: MA64NATIVE family=ladder-wide warm_ns=324535964 warm_B=283778880 warm_allocs=593847 feature=640 option=2906 shortlist=640 writes=0 cold_evals=471728 warm_evals=468341 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+--- PASS: TestMA64NativeCache (11.35s)
+PASS
+
+--- raw/final-ladder-wide-stock-1.txt ---
+=== RUN   TestMA64NativeCache
+    ma64_native_test.go:64: MA64NATIVE family=ladder-wide warm_ns=353304217 warm_B=290695208 warm_allocs=647770 feature=640 option=2906 shortlist=640 writes=0 cold_evals=471728 warm_evals=468341 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+--- PASS: TestMA64NativeCache (13.53s)
+PASS
+
+--- raw/final-ladder-wide-stock-2.txt ---
+=== RUN   TestMA64NativeCache
+    ma64_native_test.go:64: MA64NATIVE family=ladder-wide warm_ns=376313667 warm_B=290694896 warm_allocs=647765 feature=640 option=2906 shortlist=640 writes=0 cold_evals=471728 warm_evals=468341 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+--- PASS: TestMA64NativeCache (13.09s)
+PASS
+
+--- raw/final-ladder-wide-stock-3.txt ---
+=== RUN   TestMA64NativeCache
+    ma64_native_test.go:64: MA64NATIVE family=ladder-wide warm_ns=459210987 warm_B=290695120 warm_allocs=647769 feature=640 option=2906 shortlist=640 writes=0 cold_evals=471728 warm_evals=468341 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+--- PASS: TestMA64NativeCache (12.67s)
+PASS
+
+--- raw/final-text-wide-selected-1.txt ---
+=== RUN   TestMA64NativeCache
+    ma64_native_test.go:64: MA64NATIVE family=text-wide warm_ns=258255090 warm_B=213753504 warm_allocs=437957 feature=480 option=2197 shortlist=480 writes=0 cold_evals=312479 warm_evals=312479 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+--- PASS: TestMA64NativeCache (12.46s)
+PASS
+
+--- raw/final-text-wide-selected-2.txt ---
+=== RUN   TestMA64NativeCache
+    ma64_native_test.go:64: MA64NATIVE family=text-wide warm_ns=366137005 warm_B=213753472 warm_allocs=437956 feature=480 option=2197 shortlist=480 writes=0 cold_evals=312479 warm_evals=312479 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+--- PASS: TestMA64NativeCache (9.66s)
+PASS
+
+--- raw/final-text-wide-selected-3.txt ---
+=== RUN   TestMA64NativeCache
+    ma64_native_test.go:64: MA64NATIVE family=text-wide warm_ns=333960640 warm_B=213808208 warm_allocs=437962 feature=480 option=2197 shortlist=480 writes=0 cold_evals=312479 warm_evals=312479 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+--- PASS: TestMA64NativeCache (8.60s)
+PASS
+
+--- raw/final-text-wide-stock-1.txt ---
+=== RUN   TestMA64NativeCache
+    ma64_native_test.go:64: MA64NATIVE family=text-wide warm_ns=287604737 warm_B=219733104 warm_allocs=479034 feature=480 option=2197 shortlist=480 writes=0 cold_evals=312479 warm_evals=312479 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+--- PASS: TestMA64NativeCache (9.97s)
+PASS
+
+--- raw/final-text-wide-stock-2.txt ---
+=== RUN   TestMA64NativeCache
+    ma64_native_test.go:64: MA64NATIVE family=text-wide warm_ns=282491270 warm_B=219787888 warm_allocs=479041 feature=480 option=2197 shortlist=480 writes=0 cold_evals=312479 warm_evals=312479 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+--- PASS: TestMA64NativeCache (9.11s)
+PASS
+
+--- raw/final-text-wide-stock-3.txt ---
+=== RUN   TestMA64NativeCache
+    ma64_native_test.go:64: MA64NATIVE family=text-wide warm_ns=253349940 warm_B=219733104 warm_allocs=479035 feature=480 option=2197 shortlist=480 writes=0 cold_evals=312479 warm_evals=312479 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+--- PASS: TestMA64NativeCache (8.82s)
+PASS
+
+--- raw/fixed-df32-fixed-native-1.txt ---
+=== RUN   TestMA64NativeFeatureCache
+    ma64_cache_fixed_test.go:84: MA64FIXED family=df32 kind=Q entries=28 encoded=356187 phys=430080 total_cache=1040384 total_write=400974 cold_ns=790603427 cold_B=510406504 warm_ns=17203514 warm_B=14292352 feature=28 option=102 shortlist=26 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+--- PASS: TestMA64NativeFeatureCache (1.00s)
+PASS
+
+--- raw/fixed-df32-fixed-native-2.txt ---
+=== RUN   TestMA64NativeFeatureCache
+    ma64_cache_fixed_test.go:84: MA64FIXED family=df32 kind=Q entries=28 encoded=356187 phys=430080 total_cache=1040384 total_write=400974 cold_ns=824230057 cold_B=510406568 warm_ns=15139872 warm_B=14292368 feature=28 option=102 shortlist=26 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+--- PASS: TestMA64NativeFeatureCache (1.18s)
+PASS
+
+--- raw/fixed-df32-fixed-native-3.txt ---
+=== RUN   TestMA64NativeFeatureCache
+    ma64_cache_fixed_test.go:84: MA64FIXED family=df32 kind=Q entries=28 encoded=356187 phys=430080 total_cache=1040384 total_write=400974 cold_ns=1422223225 cold_B=510408000 warm_ns=17323707 warm_B=14292304 feature=28 option=102 shortlist=26 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+--- PASS: TestMA64NativeFeatureCache (1.73s)
+PASS
+
+--- raw/fixed-df32-stock-1.txt ---
+=== RUN   TestMA64NativeFeatureCache
+    ma64_cache_fixed_test.go:84: MA64FIXED family=df32 kind=F entries=28 encoded=403090 phys=462848 total_cache=1073152 total_write=447877 cold_ns=1090379843 cold_B=510816296 warm_ns=16518321 warm_B=14667136 feature=28 option=102 shortlist=26 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+--- PASS: TestMA64NativeFeatureCache (1.38s)
+PASS
+
+--- raw/fixed-df32-stock-2.txt ---
+=== RUN   TestMA64NativeFeatureCache
+    ma64_cache_fixed_test.go:84: MA64FIXED family=df32 kind=F entries=28 encoded=403090 phys=462848 total_cache=1073152 total_write=447877 cold_ns=625996874 cold_B=510816800 warm_ns=17146449 warm_B=14667160 feature=28 option=102 shortlist=26 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+--- PASS: TestMA64NativeFeatureCache (0.77s)
+PASS
+
+--- raw/fixed-df32-stock-3.txt ---
+=== RUN   TestMA64NativeFeatureCache
+    ma64_cache_fixed_test.go:84: MA64FIXED family=df32 kind=F entries=28 encoded=403090 phys=462848 total_cache=1073152 total_write=447877 cold_ns=654070578 cold_B=510816144 warm_ns=15336740 warm_B=14667088 feature=28 option=102 shortlist=26 plan=9c07990252dc678b82d07770e9e21c7272ab2e9d8621fed8a86bcd1cb11bfefc
+--- PASS: TestMA64NativeFeatureCache (0.88s)
+PASS
+
+--- raw/fixed-ladder-wide-fixed-native-1.txt ---
+=== RUN   TestMA64NativeFeatureCache
+    ma64_cache_fixed_test.go:84: MA64FIXED family=ladder-wide kind=Q entries=640 encoded=4065649 phys=5263360 total_cache=21303296 total_write=5293162 cold_ns=12618947583 cold_B=8976722984 warm_ns=351148201 warm_B=288465352 feature=640 option=2906 shortlist=640 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+--- PASS: TestMA64NativeFeatureCache (13.07s)
+PASS
+
+--- raw/fixed-ladder-wide-fixed-native-2.txt ---
+=== RUN   TestMA64NativeFeatureCache
+    ma64_cache_fixed_test.go:84: MA64FIXED family=ladder-wide kind=Q entries=640 encoded=4065649 phys=5263360 total_cache=21303296 total_write=5293162 cold_ns=14212139350 cold_B=8976722112 warm_ns=335923391 warm_B=288465632 feature=640 option=2906 shortlist=640 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+--- PASS: TestMA64NativeFeatureCache (14.67s)
+PASS
+
+--- raw/fixed-ladder-wide-fixed-native-3.txt ---
+=== RUN   TestMA64NativeFeatureCache
+    ma64_cache_fixed_test.go:84: MA64FIXED family=ladder-wide kind=Q entries=640 encoded=4065649 phys=5263360 total_cache=21303296 total_write=5293162 cold_ns=12225680791 cold_B=8976721528 warm_ns=529917132 warm_B=288465696 feature=640 option=2906 shortlist=640 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+--- PASS: TestMA64NativeFeatureCache (12.87s)
+PASS
+
+--- raw/fixed-ladder-wide-stock-1.txt ---
+=== RUN   TestMA64NativeFeatureCache
+    ma64_cache_fixed_test.go:84: MA64FIXED family=ladder-wide kind=F entries=640 encoded=4599897 phys=5939200 total_cache=21979136 total_write=5827410 cold_ns=13710420095 cold_B=8980399088 warm_ns=645105432 warm_B=290704816 feature=640 option=2906 shortlist=640 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+--- PASS: TestMA64NativeFeatureCache (14.57s)
+PASS
+
+--- raw/fixed-ladder-wide-stock-2.txt ---
+=== RUN   TestMA64NativeFeatureCache
+    ma64_cache_fixed_test.go:84: MA64FIXED family=ladder-wide kind=F entries=640 encoded=4599897 phys=5939200 total_cache=21979136 total_write=5827410 cold_ns=15718880624 cold_B=8980400400 warm_ns=397656341 warm_B=290704600 feature=640 option=2906 shortlist=640 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+--- PASS: TestMA64NativeFeatureCache (16.24s)
+PASS
+
+--- raw/fixed-ladder-wide-stock-3.txt ---
+=== RUN   TestMA64NativeFeatureCache
+    ma64_cache_fixed_test.go:84: MA64FIXED family=ladder-wide kind=F entries=640 encoded=4599897 phys=5939200 total_cache=21979136 total_write=5827410 cold_ns=11825313619 cold_B=8980398576 warm_ns=419254105 warm_B=290704656 feature=640 option=2906 shortlist=640 plan=74d2d9c4c1aec3d2e5a5c62b556b7e28442bfa88ea970e4e1f2095682c019a0c
+--- PASS: TestMA64NativeFeatureCache (12.42s)
+PASS
+
+--- raw/fixed-lifecycle-fixed-native.txt ---
+=== RUN   TestDF24IncrementalLifecycle
+    zeros3_df24_test.go:535: initial: 5 changes, encodes 54 vs 54, reuse {FeatureHits:0 FeatureMisses:10 ShortlistHits:0 ShortlistMisses:8 EstimateHits:0 EstimateMisses:4 OptionHits:0 OptionMisses:18 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:0 ReadMisses:18 Corrupt:0 Written:39 WrittenBytes:207785 Evicted:0 Skipped:0 Bytes:339968 Files:39}
+    zeros3_df24_test.go:536: unchanged: 0 changes, encodes 54 vs 0, reuse {FeatureHits:2 FeatureMisses:8 ShortlistHits:8 ShortlistMisses:0 EstimateHits:0 EstimateMisses:0 OptionHits:18 OptionMisses:0 LayoutHits:0 LayoutMisses:5 SettledHits:0 ReadHits:10 ReadMisses:8 Corrupt:0 Written:17 WrittenBytes:184272 Evicted:0 Skipped:0 Bytes:372736 Files:47}
+    zeros3_df24_test.go:537: new version: 1 changes, encodes 81 vs 27, reuse {FeatureHits:10 FeatureMisses:1 ShortlistHits:4 ShortlistMisses:5 EstimateHits:4 EstimateMisses:2 OptionHits:18 OptionMisses:9 LayoutHits:5 LayoutMisses:0 SettledHits:2 ReadHits:18 ReadMisses:2 Corrupt:0 Written:17 WrittenBytes:34321 Evicted:5 Skipped:0 Bytes:442368 Files:58}
+    zeros3_df24_test.go:538: new family: 1 changes, encodes 87 vs 6, reuse {FeatureHits:10 FeatureMisses:3 ShortlistHits:9 ShortlistMisses:2 EstimateHits:0 EstimateMisses:0 OptionHits:27 OptionMisses:2 LayoutHits:5 LayoutMisses:1 SettledHits:2 ReadHits:19 ReadMisses:4 Corrupt:0 Written:10 WrittenBytes:52155 Evicted:0 Skipped:0 Bytes:491520 Files:66}
+    zeros3_df24_test.go:542: delete: 0 changes, encodes 87 vs 0, reuse {FeatureHits:11 FeatureMisses:2 ShortlistHits:11 ShortlistMisses:0 EstimateHits:0 EstimateMisses:0 OptionHits:29 OptionMisses:0 LayoutHits:6 LayoutMisses:1 SettledHits:3 ReadHits:22 ReadMisses:2 Corrupt:0 Written:5 WrittenBytes:23352 Evicted:0 Skipped:0 Bytes:499712 Files:68}
+    zeros3_df24_test.go:543: overwrite: 1 changes, encodes 102 vs 15, reuse {FeatureHits:13 FeatureMisses:1 ShortlistHits:9 ShortlistMisses:3 EstimateHits:0 EstimateMisses:2 OptionHits:29 OptionMisses:5 LayoutHits:7 LayoutMisses:0 SettledHits:3 ReadHits:24 ReadMisses:2 Corrupt:0 Written:11 WrittenBytes:23461 Evicted:3 Skipped:0 Bytes:544768 Files:75}
+--- PASS: TestDF24IncrementalLifecycle (3.25s)
+PASS
+
+--- raw/fixed-lifecycle-stock.txt ---
+=== RUN   TestDF24IncrementalLifecycle
+    zeros3_df24_test.go:535: initial: 5 changes, encodes 54 vs 54, reuse {FeatureHits:0 FeatureMisses:10 ShortlistHits:0 ShortlistMisses:8 EstimateHits:0 EstimateMisses:4 OptionHits:0 OptionMisses:18 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:0 ReadMisses:18 Corrupt:0 Written:39 WrittenBytes:233867 Evicted:0 Skipped:0 Bytes:360448 Files:39}
+    zeros3_df24_test.go:536: unchanged: 0 changes, encodes 54 vs 0, reuse {FeatureHits:2 FeatureMisses:8 ShortlistHits:8 ShortlistMisses:0 EstimateHits:0 EstimateMisses:0 OptionHits:18 OptionMisses:0 LayoutHits:0 LayoutMisses:5 SettledHits:0 ReadHits:10 ReadMisses:8 Corrupt:0 Written:17 WrittenBytes:208086 Evicted:0 Skipped:0 Bytes:393216 Files:47}
+    zeros3_df24_test.go:537: new version: 1 changes, encodes 81 vs 27, reuse {FeatureHits:10 FeatureMisses:1 ShortlistHits:4 ShortlistMisses:5 EstimateHits:4 EstimateMisses:2 OptionHits:18 OptionMisses:9 LayoutHits:5 LayoutMisses:0 SettledHits:2 ReadHits:18 ReadMisses:2 Corrupt:0 Written:17 WrittenBytes:37992 Evicted:5 Skipped:0 Bytes:466944 Files:58}
+    zeros3_df24_test.go:538: new family: 1 changes, encodes 87 vs 6, reuse {FeatureHits:10 FeatureMisses:3 ShortlistHits:9 ShortlistMisses:2 EstimateHits:0 EstimateMisses:0 OptionHits:27 OptionMisses:2 LayoutHits:5 LayoutMisses:1 SettledHits:2 ReadHits:19 ReadMisses:4 Corrupt:0 Written:10 WrittenBytes:58774 Evicted:0 Skipped:0 Bytes:524288 Files:66}
+    zeros3_df24_test.go:542: delete: 0 changes, encodes 87 vs 0, reuse {FeatureHits:11 FeatureMisses:2 ShortlistHits:11 ShortlistMisses:0 EstimateHits:0 EstimateMisses:0 OptionHits:29 OptionMisses:0 LayoutHits:6 LayoutMisses:1 SettledHits:3 ReadHits:22 ReadMisses:2 Corrupt:0 Written:5 WrittenBytes:26290 Evicted:0 Skipped:0 Bytes:532480 Files:68}
+    zeros3_df24_test.go:543: overwrite: 1 changes, encodes 102 vs 15, reuse {FeatureHits:13 FeatureMisses:1 ShortlistHits:9 ShortlistMisses:3 EstimateHits:0 EstimateMisses:2 OptionHits:29 OptionMisses:5 LayoutHits:7 LayoutMisses:0 SettledHits:3 ReadHits:24 ReadMisses:2 Corrupt:0 Written:11 WrittenBytes:26026 Evicted:3 Skipped:0 Bytes:581632 Files:75}
+--- PASS: TestDF24IncrementalLifecycle (3.05s)
+PASS
+
+--- raw/fixed-text-wide-fixed-native-1.txt ---
+=== RUN   TestMA64NativeFeatureCache
+    ma64_cache_fixed_test.go:84: MA64FIXED family=text-wide kind=Q entries=480 encoded=2990929 phys=3985408 total_cache=16117760 total_write=3949590 cold_ns=8932690690 cold_B=6779777040 warm_ns=320097818 warm_B=217715824 feature=480 option=2197 shortlist=480 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+--- PASS: TestMA64NativeFeatureCache (9.64s)
+PASS
+
+--- raw/fixed-text-wide-fixed-native-2.txt ---
+=== RUN   TestMA64NativeFeatureCache
+    ma64_cache_fixed_test.go:84: MA64FIXED family=text-wide kind=Q entries=480 encoded=2990929 phys=3985408 total_cache=16117760 total_write=3949590 cold_ns=7326087452 cold_B=6779726352 warm_ns=240706388 warm_B=217715808 feature=480 option=2197 shortlist=480 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+--- PASS: TestMA64NativeFeatureCache (7.63s)
+PASS
+
+--- raw/fixed-text-wide-fixed-native-3.txt ---
+=== RUN   TestMA64NativeFeatureCache
+    ma64_cache_fixed_test.go:84: MA64FIXED family=text-wide kind=Q entries=480 encoded=2990929 phys=3985408 total_cache=16117760 total_write=3949590 cold_ns=8942463031 cold_B=6779728600 warm_ns=249204130 warm_B=217716048 feature=480 option=2197 shortlist=480 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+--- PASS: TestMA64NativeFeatureCache (9.28s)
+PASS
+
+--- raw/fixed-text-wide-stock-1.txt ---
+=== RUN   TestMA64NativeFeatureCache
+    ma64_cache_fixed_test.go:84: MA64FIXED family=text-wide kind=F entries=480 encoded=3384335 phys=4497408 total_cache=16629760 total_write=4342996 cold_ns=9090490235 cold_B=6782086312 warm_ns=333885057 warm_B=219734208 feature=480 option=2197 shortlist=480 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+--- PASS: TestMA64NativeFeatureCache (9.53s)
+PASS
+
+--- raw/fixed-text-wide-stock-2.txt ---
+=== RUN   TestMA64NativeFeatureCache
+    ma64_cache_fixed_test.go:84: MA64FIXED family=text-wide kind=F entries=480 encoded=3384335 phys=4497408 total_cache=16629760 total_write=4342996 cold_ns=7168243243 cold_B=6782085576 warm_ns=271570932 warm_B=219734320 feature=480 option=2197 shortlist=480 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+--- PASS: TestMA64NativeFeatureCache (7.53s)
+PASS
+
+--- raw/fixed-text-wide-stock-3.txt ---
+=== RUN   TestMA64NativeFeatureCache
+    ma64_cache_fixed_test.go:84: MA64FIXED family=text-wide kind=F entries=480 encoded=3384335 phys=4497408 total_cache=16629760 total_write=4342996 cold_ns=11316637531 cold_B=6782138592 warm_ns=263536966 warm_B=219789088 feature=480 option=2197 shortlist=480 plan=cd79c9d8b2ae66dff8f0602d187aff9847938b05187182e1c490c2004715785c
+--- PASS: TestMA64NativeFeatureCache (11.66s)
+PASS
+
+--- raw/lifecycle-selected.txt ---
+=== RUN   TestDF24IncrementalLifecycle
+    zeros3_df24_test.go:535: initial: 5 changes, encodes 54 vs 54, reuse {FeatureHits:0 FeatureMisses:10 ShortlistHits:0 ShortlistMisses:8 EstimateHits:0 EstimateMisses:4 OptionHits:0 OptionMisses:18 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:0 ReadMisses:18 Corrupt:0 Written:39 WrittenBytes:233867 Evicted:0 Skipped:0 Bytes:360448 Files:39}
+    zeros3_df24_test.go:536: unchanged: 0 changes, encodes 54 vs 0, reuse {FeatureHits:2 FeatureMisses:8 ShortlistHits:8 ShortlistMisses:0 EstimateHits:0 EstimateMisses:0 OptionHits:18 OptionMisses:0 LayoutHits:0 LayoutMisses:5 SettledHits:0 ReadHits:10 ReadMisses:8 Corrupt:0 Written:17 WrittenBytes:208086 Evicted:0 Skipped:0 Bytes:393216 Files:47}
+    zeros3_df24_test.go:537: new version: 1 changes, encodes 81 vs 27, reuse {FeatureHits:10 FeatureMisses:1 ShortlistHits:4 ShortlistMisses:5 EstimateHits:4 EstimateMisses:2 OptionHits:18 OptionMisses:9 LayoutHits:5 LayoutMisses:0 SettledHits:2 ReadHits:18 ReadMisses:2 Corrupt:0 Written:17 WrittenBytes:37992 Evicted:5 Skipped:0 Bytes:466944 Files:58}
+    zeros3_df24_test.go:538: new family: 1 changes, encodes 87 vs 6, reuse {FeatureHits:10 FeatureMisses:3 ShortlistHits:9 ShortlistMisses:2 EstimateHits:0 EstimateMisses:0 OptionHits:27 OptionMisses:2 LayoutHits:5 LayoutMisses:1 SettledHits:2 ReadHits:19 ReadMisses:4 Corrupt:0 Written:10 WrittenBytes:58774 Evicted:0 Skipped:0 Bytes:524288 Files:66}
+    zeros3_df24_test.go:542: delete: 0 changes, encodes 87 vs 0, reuse {FeatureHits:11 FeatureMisses:2 ShortlistHits:11 ShortlistMisses:0 EstimateHits:0 EstimateMisses:0 OptionHits:29 OptionMisses:0 LayoutHits:6 LayoutMisses:1 SettledHits:3 ReadHits:22 ReadMisses:2 Corrupt:0 Written:5 WrittenBytes:26290 Evicted:0 Skipped:0 Bytes:532480 Files:68}
+    zeros3_df24_test.go:543: overwrite: 1 changes, encodes 102 vs 15, reuse {FeatureHits:13 FeatureMisses:1 ShortlistHits:9 ShortlistMisses:3 EstimateHits:0 EstimateMisses:2 OptionHits:29 OptionMisses:5 LayoutHits:7 LayoutMisses:0 SettledHits:3 ReadHits:24 ReadMisses:2 Corrupt:0 Written:11 WrittenBytes:26026 Evicted:3 Skipped:0 Bytes:581632 Files:75}
+--- PASS: TestDF24IncrementalLifecycle (3.16s)
+PASS
+
+--- raw/lifecycle-stock.txt ---
+=== RUN   TestDF24IncrementalLifecycle
+    zeros3_df24_test.go:535: initial: 5 changes, encodes 54 vs 54, reuse {FeatureHits:0 FeatureMisses:10 ShortlistHits:0 ShortlistMisses:8 EstimateHits:0 EstimateMisses:4 OptionHits:0 OptionMisses:18 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:0 ReadMisses:18 Corrupt:0 Written:39 WrittenBytes:233867 Evicted:0 Skipped:0 Bytes:360448 Files:39}
+    zeros3_df24_test.go:536: unchanged: 0 changes, encodes 54 vs 0, reuse {FeatureHits:2 FeatureMisses:8 ShortlistHits:8 ShortlistMisses:0 EstimateHits:0 EstimateMisses:0 OptionHits:18 OptionMisses:0 LayoutHits:0 LayoutMisses:5 SettledHits:0 ReadHits:10 ReadMisses:8 Corrupt:0 Written:17 WrittenBytes:208086 Evicted:0 Skipped:0 Bytes:393216 Files:47}
+    zeros3_df24_test.go:537: new version: 1 changes, encodes 81 vs 27, reuse {FeatureHits:10 FeatureMisses:1 ShortlistHits:4 ShortlistMisses:5 EstimateHits:4 EstimateMisses:2 OptionHits:18 OptionMisses:9 LayoutHits:5 LayoutMisses:0 SettledHits:2 ReadHits:18 ReadMisses:2 Corrupt:0 Written:17 WrittenBytes:37992 Evicted:5 Skipped:0 Bytes:466944 Files:58}
+    zeros3_df24_test.go:538: new family: 1 changes, encodes 87 vs 6, reuse {FeatureHits:10 FeatureMisses:3 ShortlistHits:9 ShortlistMisses:2 EstimateHits:0 EstimateMisses:0 OptionHits:27 OptionMisses:2 LayoutHits:5 LayoutMisses:1 SettledHits:2 ReadHits:19 ReadMisses:4 Corrupt:0 Written:10 WrittenBytes:58774 Evicted:0 Skipped:0 Bytes:524288 Files:66}
+    zeros3_df24_test.go:542: delete: 0 changes, encodes 87 vs 0, reuse {FeatureHits:11 FeatureMisses:2 ShortlistHits:11 ShortlistMisses:0 EstimateHits:0 EstimateMisses:0 OptionHits:29 OptionMisses:0 LayoutHits:6 LayoutMisses:1 SettledHits:3 ReadHits:22 ReadMisses:2 Corrupt:0 Written:5 WrittenBytes:26290 Evicted:0 Skipped:0 Bytes:532480 Files:68}
+    zeros3_df24_test.go:543: overwrite: 1 changes, encodes 102 vs 15, reuse {FeatureHits:13 FeatureMisses:1 ShortlistHits:9 ShortlistMisses:3 EstimateHits:0 EstimateMisses:2 OptionHits:29 OptionMisses:5 LayoutHits:7 LayoutMisses:0 SettledHits:3 ReadHits:24 ReadMisses:2 Corrupt:0 Written:11 WrittenBytes:26036 Evicted:3 Skipped:0 Bytes:581632 Files:75}
+--- PASS: TestDF24IncrementalLifecycle (3.44s)
+PASS
+
+--- raw/native-stock-cold-warm-first-assertion.txt ---
+=== RUN   TestMA64NativeCache
+    ma64_native_test.go:59: warm cache changed plan/transition states [78 106 135 156 43 232 30 78 187 17 35 60 225 194 95 230 144 201 18 180 166 108 81 104 176 102 186 202 22 98 22 212] [93 117 44 92 50 14 188 230 77 150 147 230 69 183 247 249 90 65 77 113 46 133 62 245 193 143 211 192 90 240 222 143]
+--- FAIL: TestMA64NativeCache (12.47s)
+FAIL
