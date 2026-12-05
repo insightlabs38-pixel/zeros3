@@ -1,0 +1,38 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -114387,6 +114387,26 @@
+ 	return info
+ }
+ 
++// A matching name is not sufficient for the planner's numeric encoder.
++func authZN7Compatible(t, b ncNumcoreTensor) bool {
++	if t.DT == ncNumcoreDRaw || b.DT == ncNumcoreDRaw {
++		return false
++	}
++	if t.DT.IsFloat() {
++		w := int64(b.DT.Width())
++		return b.DT.IsFloat() && b.Len%w == 0 && b.Len/w == t.Len/int64(t.DT.Width())
++	}
++	if b.DT == t.DT && b.Len == t.Len {
++		return true
++	} // existing copy/opaque lane
++	if t.DT.IsQuant() && b.DT.IsFloat() {
++		_, _, _, n, _, _, ok := ncNumcore_qgeom(&t)
++		w := int64(b.DT.Width())
++		return ok && b.Len%w == 0 && b.Len/w == n
++	}
++	return false
++}
++
+ // tryZN7 plans (and, when applying, commits) a ZN7 container for a model file whose earlier versions or float
+ // source are present. handled is false when the object is not a model with a usable base or the container does
+ // not pay: the generic paths then decide as before.
+@@ -114415,7 +114435,7 @@
+ 		}
+ 		var shared int64
+ 		for _, t := range tinfo.lay.T {
+-			if k, ok := tinfo.baseTensor(t, binfo); ok && t.DT != ncNumcoreDRaw && binfo.lay.T[k].DT != ncNumcoreDRaw {
++			if k, ok := tinfo.baseTensor(t, binfo); ok && authZN7Compatible(t, binfo.lay.T[k]) {
+ 				shared += min(t.Len, binfo.lay.T[k].Len)
+ 			}
+ 		}

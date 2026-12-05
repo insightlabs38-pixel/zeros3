@@ -1,0 +1,12 @@
+=== RUN   TestMA79CandidateSemantics
+--- PASS: TestMA79CandidateSemantics (0.21s)
+=== RUN   TestMA79CaptureAndCacheKey
+--- PASS: TestMA79CaptureAndCacheKey (0.01s)
+=== RUN   TestMA79CapturedPublishCancellation
+--- PASS: TestMA79CapturedPublishCancellation (0.00s)
+=== RUN   TestMA79AppliedCompatibility
+ma79-applied mode=clean candidates=0 form=delta reason="zn7" targetAdded=75174 nativeBytes=74630 nativeSHA=fe1697558bb90773e2e3cec44c548f61257200865a17b8f45c402ad138579e1a actualBase=true nativeEncodes=1 fileBytes=599473 allocated=630784 signed=8
+ma79-applied mode=shape-contaminated candidates=4 form=delta reason="zn7" targetAdded=75174 nativeBytes=74630 nativeSHA=fe1697558bb90773e2e3cec44c548f61257200865a17b8f45c402ad138579e1a actualBase=true nativeEncodes=1 fileBytes=877250 allocated=925696 signed=8
+ma79-applied mode=wide-program candidates=0 form=delta reason="zn7" targetAdded=1252251 nativeBytes=1250627 nativeSHA=84e1d86593dedbdae1a861a22ae55589d4a532aa9e425d11f6a9edeed35a2e28 actualBase=true nativeEncodes=2 fileBytes=3362918 allocated=3391488 signed=8
+--- PASS: TestMA79AppliedCompatibility (1.00s)
+PASS

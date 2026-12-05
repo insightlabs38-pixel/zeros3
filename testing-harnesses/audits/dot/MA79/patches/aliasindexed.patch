@@ -1,0 +1,73 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -114299,6 +114299,7 @@
+ 	lay     *ncNumcoreLayout
+ 	name    map[string]int
+ 	hfNames map[string]int
++	aliases []string // immutable prepared aliases indexed by target tensor
+ }
+ 
+ var zn7LlamaLayerNames = map[string]string{
+@@ -114357,6 +114358,22 @@
+ 	return k, ok
+ }
+ 
++func (target *authZN7Info) baseTensorIndex(i int, base *authZN7Info) (int, bool) {
++	t := target.lay.T[i]
++	if len(target.aliases) != len(target.lay.T) || !target.lay.llamaNames {
++		return target.baseTensor(t, base)
++	}
++	if k, ok := base.name[t.Name]; ok {
++		return k, true
++	}
++	a := target.aliases[i]
++	if a == "" {
++		return 0, false
++	}
++	k, ok := base.name[a]
++	return k, ok
++}
++
+ func (m *authMigrator) zn7Info(j int) *authZN7Info {
+ 	if v, ok := m.zl[j]; ok {
+ 		return v
+@@ -114368,15 +114385,17 @@
+ 	if mt := m.order[j].man.TotalLength; mt >= 4096 {
+ 		ra := m.s.newAuthObjAt(m.order[j].man)
+ 		if lay, err := authZN7Layout(ra, mt); err == nil && len(lay.T) > 0 {
+-			info = &authZN7Info{lay: lay, name: map[string]int{}}
++			info = &authZN7Info{lay: lay, name: make(map[string]int, len(lay.T))}
+ 			if lay.llamaNames {
+-				info.hfNames = map[string]int{}
++				info.hfNames = make(map[string]int, len(lay.T))
++				info.aliases = make([]string, len(lay.T))
+ 			}
+ 			for k, tensor := range lay.T {
+ 				info.name[tensor.Name] = k
+ 				if lay.llamaNames {
+ 					if alias := zn7LlamaHFName(tensor.Name); alias != "" {
+ 						info.hfNames[alias] = k
++						info.aliases[k] = alias
+ 					}
+ 				}
+ 			}
+@@ -114414,8 +114433,8 @@
+ 			continue
+ 		}
+ 		var shared int64
+-		for _, t := range tinfo.lay.T {
+-			if k, ok := tinfo.baseTensor(t, binfo); ok && t.DT != ncNumcoreDRaw && binfo.lay.T[k].DT != ncNumcoreDRaw {
++		for ti, t := range tinfo.lay.T {
++			if k, ok := tinfo.baseTensorIndex(ti, binfo); ok && t.DT != ncNumcoreDRaw && binfo.lay.T[k].DT != ncNumcoreDRaw {
+ 				shared += min(t.Len, binfo.lay.T[k].Len)
+ 			}
+ 		}
+@@ -114459,7 +114478,7 @@
+ 	cands := func(ti int) []ncNumcoreCand {
+ 		var out []ncNumcoreCand
+ 		for s, c := range cs {
+-			if k, ok := tinfo.baseTensor(tinfo.lay.T[ti], m.zn7Info(c.j)); ok {
++			if k, ok := tinfo.baseTensorIndex(ti, m.zn7Info(c.j)); ok {
+ 				out = append(out, ncNumcoreCand{Slot: s, TIdx: k})
+ 			}
+ 		}

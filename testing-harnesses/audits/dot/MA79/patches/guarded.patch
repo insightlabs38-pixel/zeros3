@@ -1,0 +1,62 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -114387,6 +114387,35 @@
+ 	return info
+ }
+ 
++// A replay cost is valid only for exactly these ordered encoder inputs.
++func authZN7PriceKey(id [32]byte, bases []ncNumcoreBaseIn, aux []ncNumcoreAuxIn, opt ncNumcoreEncOpts) [32]byte {
++	q := make([]byte, 0, 64+40*len(bases)+40*len(aux))
++	q = append(q, 0x5a, 0x37, 1)
++	q = append(q, id[:]...)
++	q = binary.AppendUvarint(q, uint64(len(bases)))
++	for _, x := range bases {
++		q = append(q, x.ID[:]...)
++		q = binary.AppendUvarint(q, uint64(x.Len))
++	}
++	q = binary.AppendUvarint(q, uint64(len(aux)))
++	for _, x := range aux {
++		q = append(q, x.ID[:]...)
++		q = binary.AppendUvarint(q, uint64(len(x.Data)))
++	}
++	q = binary.AppendUvarint(q, uint64(opt.Workers))
++	q = binary.AppendUvarint(q, uint64(opt.Window))
++	q = binary.AppendUvarint(q, uint64(opt.MaxStruct))
++	q = binary.AppendUvarint(q, uint64(opt.SampleEl))
++	var flag byte
++	for i, yes := range []bool{opt.NoNarrow, opt.Structured, opt.Exhaustive, opt.NoVerify, opt.CompactBases} {
++		if yes {
++			flag |= 1 << i
++		}
++	}
++	q = append(q, flag)
++	return sha256.Sum256(q)
++}
++
+ // tryZN7 plans (and, when applying, commits) a ZN7 container for a model file whose earlier versions or float
+ // source are present. handled is false when the object is not a model with a usable base or the container does
+ // not pay: the generic paths then decide as before.
+@@ -114480,8 +114509,12 @@
+ 	opts := ncNumcoreEncOpts{Workers: pol.workers(), CompactBases: pol.CompactNumericBases}
+ 	var usedAux []int
+ 	var added int64
+-	if c := pol.cache; c != nil && !pol.CompactNumericBases && c.znAdded[o.sha] != 0 {
+-		added = c.znAdded[o.sha]
++	var priceKey [32]byte
++	if pol.cache != nil && !pol.CompactNumericBases {
++		priceKey = authZN7PriceKey(o.sha, bases, aux, opts)
++	}
++	if c := pol.cache; c != nil && !pol.CompactNumericBases && c.znAdded[priceKey] != 0 {
++		added = c.znAdded[priceKey]
+ 	} else {
+ 		var cw authCountWriter
+ 		stats, err := ncNumcoreEncode(m.ctx, &cw, tgt, tinfo.lay, bases, cands, aux, opts)
+@@ -114512,7 +114545,7 @@
+ 				return false, nil
+ 			}
+ 		} else if c != nil && !pol.Apply {
+-			c.znAdded[o.sha] = added
++			c.znAdded[priceKey] = added
+ 		}
+ 	}
+ 	var pinCost int64

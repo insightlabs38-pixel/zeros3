@@ -1,0 +1,28 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA79PreparedAlias/recompute-2         	    4400	     29623 ns/op	   11968 B/op	     380 allocs/op
+BenchmarkMA79PreparedAlias/recompute-2         	    6240	     28572 ns/op	   11968 B/op	     380 allocs/op
+BenchmarkMA79PreparedAlias/recompute-2         	    6037	     27144 ns/op	   11969 B/op	     380 allocs/op
+BenchmarkMA79PreparedAlias/prepared-2          	   30588	      4821 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA79PreparedAlias/prepared-2          	   30891	      4676 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA79PreparedAlias/prepared-2          	   26976	      4837 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA79Ranking/24/full-sort-2            	   83034	      1622 ns/op	     472 B/op	       4 allocs/op
+BenchmarkMA79Ranking/24/full-sort-2            	   86668	      1903 ns/op	     472 B/op	       4 allocs/op
+BenchmarkMA79Ranking/24/full-sort-2            	   71810	      1689 ns/op	     472 B/op	       4 allocs/op
+BenchmarkMA79Ranking/24/bounded-2              	 1544210	        94.77 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA79Ranking/24/bounded-2              	 1381447	       134.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA79Ranking/24/bounded-2              	 1000000	       190.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA79Ranking/1024/full-sort-2          	    1042	    130666 ns/op	   16472 B/op	       4 allocs/op
+BenchmarkMA79Ranking/1024/full-sort-2          	    1104	    122452 ns/op	   16472 B/op	       4 allocs/op
+BenchmarkMA79Ranking/1024/full-sort-2          	    1351	    135812 ns/op	   16472 B/op	       4 allocs/op
+BenchmarkMA79Ranking/1024/bounded-2            	   49648	      2939 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA79Ranking/1024/bounded-2            	   35806	      3624 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA79Ranking/1024/bounded-2            	   49735	      4138 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA79Ranking/16384/full-sort-2         	      33	   4092681 ns/op	  262232 B/op	       4 allocs/op
+BenchmarkMA79Ranking/16384/full-sort-2         	      39	   3614152 ns/op	  262232 B/op	       4 allocs/op
+BenchmarkMA79Ranking/16384/full-sort-2         	      38	   3915796 ns/op	  262232 B/op	       4 allocs/op
+BenchmarkMA79Ranking/16384/bounded-2           	    2364	     55180 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA79Ranking/16384/bounded-2           	    2928	     45985 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA79Ranking/16384/bounded-2           	    3084	     58367 ns/op	       0 B/op	       0 allocs/op
+PASS

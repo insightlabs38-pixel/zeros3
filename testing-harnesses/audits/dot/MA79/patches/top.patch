@@ -1,0 +1,67 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -114387,6 +114387,29 @@
+ 	return info
+ }
+ 
++type authZN7Score struct {
++	j      int
++	shared int64
++}
++
++// Hold just the existing highest-scoring slots. Equal scores still prefer
++// the newest canonical order index, exactly like the full prior sort.
++func authZN7Rank(cs []authZN7Score, limit int, next authZN7Score) []authZN7Score {
++	i := 0
++	for i < len(cs) && (cs[i].shared > next.shared || (cs[i].shared == next.shared && cs[i].j >= next.j)) {
++		i++
++	}
++	if i >= limit {
++		return cs
++	}
++	if len(cs) < limit {
++		cs = append(cs, authZN7Score{})
++	}
++	copy(cs[i+1:], cs[i:])
++	cs[i] = next
++	return cs
++}
++
+ // tryZN7 plans (and, when applying, commits) a ZN7 container for a model file whose earlier versions or float
+ // source are present. handled is false when the object is not a model with a usable base or the container does
+ // not pay: the generic paths then decide as before.
+@@ -114400,11 +114423,9 @@
+ 		return false, nil
+ 	}
+ 	// candidate bases: earlier contents sharing tensors with it; ranked by shared payload bytes
+-	type bc struct {
+-		j      int
+-		shared int64
+-	}
+-	var cs []bc
++	limit := min(pol.MaxBases, 3)
++	var fixed [3]authZN7Score
++	cs := fixed[:0]
+ 	for _, j := range m.done {
+ 		if j == i || m.depth[j] >= pol.MaxDepth {
+ 			continue
+@@ -114420,18 +114441,12 @@
+ 			}
+ 		}
+ 		if shared >= o.man.TotalLength/4 {
+-			cs = append(cs, bc{j, shared})
++			cs = authZN7Rank(cs, limit, authZN7Score{j, shared})
+ 		}
+ 	}
+ 	if len(cs) == 0 {
+ 		return false, nil
+ 	}
+-	sort.Slice(cs, func(a, b int) bool {
+-		return cmp.Or(cmp.Compare(cs[b].shared, cs[a].shared), cmp.Compare(cs[b].j, cs[a].j)) < 0
+-	})
+-	if len(cs) > min(pol.MaxBases, 3) {
+-		cs = cs[:min(pol.MaxBases, 3)]
+-	}
+ 	tgt := m.s.newAuthObjAt(o.man)
+ 	tgt.ctx = m.ctx
+ 	defer tgt.close()

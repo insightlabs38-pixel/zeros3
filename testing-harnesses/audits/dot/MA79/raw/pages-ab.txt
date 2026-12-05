@@ -1,0 +1,42 @@
+variant=stock run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA79AppliedSizing/clean-2         	       3	  84735581 ns/op	         2.000 encodes/op	56221472 B/op	    6250 allocs/op
+BenchmarkMA79AppliedSizing/wide-program-2  	       1	 208284336 ns/op	         2.000 encodes/op	135898408 B/op	   23374 allocs/op
+PASS
+variant=end run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA79AppliedSizing/clean-2         	       5	  50128043 ns/op	         1.000 encodes/op	37727155 B/op	    4361 allocs/op
+BenchmarkMA79AppliedSizing/wide-program-2  	       1	 376219328 ns/op	         2.000 encodes/op	136667192 B/op	   23387 allocs/op
+PASS
+variant=end run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA79AppliedSizing/clean-2         	       4	  52913416 ns/op	         1.000 encodes/op	37522468 B/op	    4353 allocs/op
+BenchmarkMA79AppliedSizing/wide-program-2  	       1	 203221078 ns/op	         2.000 encodes/op	132484160 B/op	   23377 allocs/op
+PASS
+variant=stock run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA79AppliedSizing/clean-2         	       3	  78747742 ns/op	         2.000 encodes/op	56656040 B/op	    6246 allocs/op
+BenchmarkMA79AppliedSizing/wide-program-2  	       2	 184071056 ns/op	         2.000 encodes/op	131421064 B/op	   23355 allocs/op
+PASS
+variant=stock run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA79AppliedSizing/clean-2         	       3	  71861215 ns/op	         2.000 encodes/op	56128994 B/op	    6247 allocs/op
+BenchmarkMA79AppliedSizing/wide-program-2  	       2	 183113877 ns/op	         2.000 encodes/op	136556452 B/op	   23358 allocs/op
+PASS
+variant=end run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA79AppliedSizing/clean-2         	       4	  54497396 ns/op	         1.000 encodes/op	38451058 B/op	    4364 allocs/op
+BenchmarkMA79AppliedSizing/wide-program-2  	       1	 271722014 ns/op	         2.000 encodes/op	132739800 B/op	   23365 allocs/op
+PASS
