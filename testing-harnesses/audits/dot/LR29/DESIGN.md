@@ -1,0 +1,7 @@
+# LR29 pre-score protocol
+
+Baselines: immutable DF38 and the explicitly qualified MA40/LR28 composition reproduced on that pin; establish marginal differences against the latter, not against a moving DF39. Test model, all-explicit and a deterministic first-half-explicit mix of existing block decisions; keep proof and native direct checks. Native range body benchmark builds authenticated SHA-addressed table/units, validates through native parser, and uses the real zsSeek range reader with immutable in-memory backing. It is not a signed service benchmark. Plan separate signed scratch stores once a candidate merits it.
+
+Three code variants, each compared against the preceding stage: create predictor only when the requested frame segments need it; retain exact hash domain but statically bound the ring to the actual replayed span; then conditionally use sparse exact hash heads for short spans. Keep window, rank, collision ordering, reach fallback, original compressed bytes, limits and independent whole read unchanged. Do not claim that a shorter compressed range inherently has a short plaintext reach.
+
+Measure allocations, actual plaintext/units/re-encoded bytes, and paired elapsed separately. Freeze six held-out cells before tuning (Go net/http at Zstd 1 and 16, both models and mixed). Compare unit and exact metadata size for all explicit vs mixed vs modeled, with zstd seekable external frame control as cost context only (it rewrites compressed bytes and cannot serve as a drop-in replacement).
