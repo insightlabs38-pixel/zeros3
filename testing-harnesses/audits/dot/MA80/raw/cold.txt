@@ -1,0 +1,19 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA80ColdDictionary/alloc-baseline-2         	     187	   1114456 ns/op	  409352 B/op	     111 allocs/op
+BenchmarkMA80ColdDictionary/alloc-baseline-2         	     181	    988430 ns/op	  409355 B/op	     111 allocs/op
+BenchmarkMA80ColdDictionary/alloc-baseline-2         	     195	   1007099 ns/op	  409352 B/op	     111 allocs/op
+BenchmarkMA80ColdDictionary/alloc-baseline-2         	     193	   1746259 ns/op	  409353 B/op	     111 allocs/op
+BenchmarkMA80ColdDictionary/alloc-baseline-2         	     144	   1913544 ns/op	  409352 B/op	     111 allocs/op
+BenchmarkMA80ColdDictionary/bounded-2                	     188	   1179841 ns/op	  238474 B/op	      95 allocs/op
+BenchmarkMA80ColdDictionary/bounded-2                	     175	   1139116 ns/op	  238474 B/op	      95 allocs/op
+BenchmarkMA80ColdDictionary/bounded-2                	     198	    957220 ns/op	  238474 B/op	      95 allocs/op
+BenchmarkMA80ColdDictionary/bounded-2                	     198	    994378 ns/op	  238477 B/op	      95 allocs/op
+BenchmarkMA80ColdDictionary/bounded-2                	     186	   1050413 ns/op	  238474 B/op	      95 allocs/op
+BenchmarkMA80ColdDictionary/stream-2                 	     158	   1039917 ns/op	  179177 B/op	      98 allocs/op
+BenchmarkMA80ColdDictionary/stream-2                 	     100	   2540400 ns/op	  179178 B/op	      98 allocs/op
+BenchmarkMA80ColdDictionary/stream-2                 	     100	   2070731 ns/op	  179178 B/op	      98 allocs/op
+BenchmarkMA80ColdDictionary/stream-2                 	     100	   2626921 ns/op	  179178 B/op	      98 allocs/op
+BenchmarkMA80ColdDictionary/stream-2                 	     160	   1101026 ns/op	  179177 B/op	      98 allocs/op
+PASS

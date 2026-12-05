@@ -1,0 +1,34 @@
+=== RUN   TestAuthorityHardCodecsAdmissionAndExactness
+    zeros3_authority_test.go:7091: pa_brotli.parquet          111014 bytes: components   102368 bytes (0.92x)
+    zeros3_authority_test.go:7091: pa_brotli_q6.parquet       111010 bytes: components     2782 bytes (0.03x)
+    zeros3_authority_test.go:7091: pa_lz4_raw.parquet         140103 bytes: components     2764 bytes (0.02x)
+    zeros3_authority_test.go:7091: rocksdb_lz4_small.sst       51702 bytes: components    29386 bytes (0.57x)
+    zeros3_authority_test.go:7091: rocksdb_lz4hc_small.sst     49592 bytes: components    30006 bytes (0.61x)
+--- PASS: TestAuthorityHardCodecsAdmissionAndExactness (0.99s)
+=== RUN   TestHardBrotliMatchesPinnedProducerOutput
+--- PASS: TestHardBrotliMatchesPinnedProducerOutput (8.61s)
+=== RUN   TestHardLZ4MatchesPinnedProducerOutput
+    zeros3_codec_test.go:865: cli_B4_BX_frame.lz4          blocks predicted/hybrid/explicit = 3/0/0
+    zeros3_codec_test.go:865: cli_BD_fast_budget.lz4       blocks predicted/hybrid/explicit = 1/0/0
+    zeros3_codec_test.go:865: cli_BD_hc9_records.lz4       blocks predicted/hybrid/explicit = 4/0/0
+    zeros3_codec_test.go:865: cli_hc9_BD_frame.lz4         blocks predicted/hybrid/explicit = 1/0/0
+    zeros3_codec_test.go:865: cli_skippable_tail.lz4       blocks predicted/hybrid/explicit = 1/0/0
+    zeros3_codec_test.go:865: link_hc12_records.lz4        blocks predicted/hybrid/explicit = 3/0/0
+    zeros3_codec_test.go:865: link_hc9_mixed.lz4           blocks predicted/hybrid/explicit = 3/0/0
+    zeros3_codec_test.go:865: link_oneshot_records.lz4     blocks predicted/hybrid/explicit = 5/0/0
+    zeros3_codec_test.go:865: link_oneshot_records_fast4.lz4 blocks predicted/hybrid/explicit = 4/0/0
+    zeros3_codec_test.go:865: link_stream40k_mixed.lz4     blocks predicted/hybrid/explicit = 4/0/0
+--- PASS: TestHardLZ4MatchesPinnedProducerOutput (0.36s)
+=== RUN   TestHardBrotliStreamingProducers
+    zeros3_codec_test.go:926: py_chunk10k_q8.br           70970 bytes -> id 14, member 0 bytes
+    zeros3_codec_test.go:926: py_flush_q9.br              69950 bytes -> id 7, member 28 bytes
+    zeros3_codec_test.go:926: py_exact2blocks_q8.br       30893 bytes -> id 14, member 0 bytes
+    zeros3_codec_test.go:926: py_chunk32k_q9_big.br      375698 bytes -> id 7, member 4 bytes
+    zeros3_codec_test.go:926: py_oneshot_q8_w18_wrap.br   165210 bytes -> id 7, member 4 bytes
+    zeros3_codec_test.go:926: py_lgblock18_q7.br          67133 bytes -> id 7, member 4 bytes
+    zeros3_codec_test.go:926: arrow_stream_16k.br         94623 bytes -> id 14, member 0 bytes
+    zeros3_codec_test.go:926: arrow_stream_flush.br       61405 bytes -> id 7, member 13 bytes
+--- PASS: TestHardBrotliStreamingProducers (3.23s)
+=== RUN   TestHardBrotliConcurrentEncodersAreIndependent
+--- PASS: TestHardBrotliConcurrentEncodersAreIndependent (0.79s)
+PASS

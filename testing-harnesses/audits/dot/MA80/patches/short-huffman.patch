@@ -1,0 +1,43 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -115537,10 +115537,11 @@
+ func (h *hcBrotliz3_huff) build(lens []uint8) bool {
+ 	h.single = -1
+ 	h.count = [16]uint16{}
+-	nz, last := 0, 0
++	nz, last, maxLen := 0, 0, uint8(0)
+ 	for s, l := range lens {
+ 		if l != 0 {
+ 			h.count[l]++
++			maxLen = max(maxLen, l)
+ 			nz++
+ 			last = s
+ 		}
+@@ -115559,6 +115560,27 @@
+ 	if space != 1<<15 {
+ 		return false
+ 	}
++	if maxLen <= 8 {
++		// All codes terminate in the root lookup. Construct canonical codes in
++		// symbol order using only one starting code per length.
++		h.sorted = nil
++		h.root = [256]uint16{}
++		var codes [9]uint32
++		for l := 1; l <= int(maxLen); l++ {
++			codes[l] = (codes[l-1] + uint32(h.count[l-1])) << 1
++		}
++		for s, l := range lens {
++			if l == 0 {
++				continue
++			}
++			r := bits.Reverse32(codes[l]) >> (32 - l)
++			codes[l]++
++			for x := r; x < 256; x += 1 << l {
++				h.root[x] = uint16(l)<<10 | uint16(s)
++			}
++		}
++		return true
++	}
+ 	var offs [17]uint16
+ 	for l := 1; l <= 15; l++ {
+ 		offs[l+1] = offs[l] + h.count[l]

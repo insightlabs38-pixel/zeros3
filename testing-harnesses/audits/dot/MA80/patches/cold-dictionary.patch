@@ -1,0 +1,23 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -115449,11 +115449,18 @@
+ 			hcBrotliDictErr = err
+ 			return
+ 		}
+-		dict, err := io.ReadAll(flate.NewReader(bytes.NewReader(raw)))
+-		if err != nil {
++		r := flate.NewReader(bytes.NewReader(raw))
++		defer r.Close()
++		dict := make([]byte, 122784)
++		if _, err := io.ReadFull(r, dict); err != nil {
+ 			hcBrotliDictErr = err
+ 			return
+ 		}
++		var tail [1]byte
++		if n, err := io.ReadFull(r, tail[:]); n != 0 || err != io.EOF {
++			hcBrotliDictErr = hcBrotliz3ErrDictionary
++			return
++		}
+ 		hcBrotliDictErr = hcBrotliz3SetDictionary(dict)
+ 	})
+ 	return hcBrotliDictErr

@@ -511,3 +511,14 @@ Independent LZ4 blocks are promising without changing compressor decisions.
 Linked streams should retain their compact replay unless real workload
 economics can pay for selective materialization or producer-state
 checkpoints. Count actual pack fetch bytes before admission.
+
+### MA80-IDEA-01: Output sizing beyond a bounded first block
+Allocating the whole announced decoded block upfront trades growth traffic for
+larger upfront work on ordinary reads and some errors. The small first block gate
+survives qualification. Before broadening it, measure max live heap and pack-page
+distributions, not only bytes allocated per synthetic decode.
+
+### MA80-IDEA-02: Remove irrelevant dictionary initialization from LZ4-only flow
+Parquet LZ4 analysis and replay call the Brotli initialization helper on the shared
+codec path. Measure a fresh LZ4-only store or Parquet object first; keep this separate
+from Brotli dictionary bytes, grammar and identity verification.

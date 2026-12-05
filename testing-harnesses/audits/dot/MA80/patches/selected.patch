@@ -1,0 +1,216 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -115449,11 +115449,18 @@
+ 			hcBrotliDictErr = err
+ 			return
+ 		}
+-		dict, err := io.ReadAll(flate.NewReader(bytes.NewReader(raw)))
+-		if err != nil {
++		r := flate.NewReader(bytes.NewReader(raw))
++		defer r.Close()
++		dict := make([]byte, 122784)
++		if _, err := io.ReadFull(r, dict); err != nil {
+ 			hcBrotliDictErr = err
+ 			return
+ 		}
++		var tail [1]byte
++		if n, err := io.ReadFull(r, tail[:]); n != 0 || err != io.EOF {
++			hcBrotliDictErr = hcBrotliz3ErrDictionary
++			return
++		}
+ 		hcBrotliDictErr = hcBrotliz3SetDictionary(dict)
+ 	})
+ 	return hcBrotliDictErr
+@@ -115537,10 +115544,11 @@
+ func (h *hcBrotliz3_huff) build(lens []uint8) bool {
+ 	h.single = -1
+ 	h.count = [16]uint16{}
+-	nz, last := 0, 0
++	nz, last, maxLen := 0, 0, uint8(0)
+ 	for s, l := range lens {
+ 		if l != 0 {
+ 			h.count[l]++
++			maxLen = max(maxLen, l)
+ 			nz++
+ 			last = s
+ 		}
+@@ -115559,6 +115567,27 @@
+ 	if space != 1<<15 {
+ 		return false
+ 	}
++	if maxLen <= 8 {
++		// All codes terminate in the root lookup. Construct canonical codes in
++		// symbol order using only one starting code per length.
++		h.sorted = nil
++		h.root = [256]uint16{}
++		var codes [9]uint32
++		for l := 1; l <= int(maxLen); l++ {
++			codes[l] = (codes[l-1] + uint32(h.count[l-1])) << 1
++		}
++		for s, l := range lens {
++			if l == 0 {
++				continue
++			}
++			r := bits.Reverse32(codes[l]) >> (32 - l)
++			codes[l]++
++			for x := r; x < 256; x += 1 << l {
++				h.root[x] = uint16(l)<<10 | uint16(s)
++			}
++		}
++		return true
++	}
+ 	var offs [17]uint16
+ 	for l := 1; l <= 15; l++ {
+ 		offs[l+1] = offs[l] + h.count[l]
+@@ -115624,7 +115653,8 @@
+ // readHuff reads a prefix code over an alphabet of n symbols.
+ func hcBrotliz3_readHuff(r *hcBrotliz3_bitReader, n int, h *hcBrotliz3_huff) bool {
+ 	hskip := r.bits(2)
+-	lens := make([]uint8, n)
++	var lengths [704]uint8 // the command alphabet is the largest caller
++	lens := lengths[:n]
+ 	if hskip == 1 { // simple code
+ 		nsym := int(r.bits(2)) + 1
+ 		ab := hcBrotliz3_alphabetBits(n)
+@@ -115927,8 +115957,7 @@
+ 
+ // Decode decompresses a complete Brotli stream producing at most maxOut bytes.
+ func hcBrotliz3Decode(src []byte, maxOut int) ([]byte, error) {
+-	out, _, err := hcBrotliz3DecodeTrace(src, maxOut)
+-	return out, err
++	return hcBrotliz3_decode(src, maxOut, nil)
+ }
+ 
+ // DecodeTrace is Decode that also reports the meta-block structure.
+@@ -115938,6 +115967,36 @@
+ 	return out, tr, err
+ }
+ 
++// takeAligned returns already byte-aligned input without moving its logical cursor on refusal.
++func hcBrotliz3_takeAligned(r *hcBrotliz3_bitReader, n int) ([]byte, bool) {
++	if r.bad || r.nacc&7 != 0 {
++		return nil, false
++	}
++	start := r.pos - int(r.nacc>>3)
++	if n < 0 || n > len(r.b)-start {
++		return nil, false
++	}
++	r.acc, r.nacc, r.pos = 0, 0, start+n
++	return r.b[start:r.pos], true
++}
++
++// appendMatch implements Brotli's forward, potentially self-overlapping match.
++func hcBrotliz3_appendMatch(out []byte, dist, n int) []byte {
++	if n <= 16 {
++		for i := 0; i < n; i++ {
++			out = append(out, out[len(out)-dist])
++		}
++		return out
++	}
++	start := len(out)
++	out = slices.Grow(out, n)
++	out = out[:start+n]
++	done := copy(out[start:], out[start-dist:start])
++	for done < n {
++		done += copy(out[start+done:], out[start:start+done])
++	}
++	return out
++}
+ func hcBrotliz3_decode(src []byte, maxOut int, tr *hcBrotliz3Trace) ([]byte, error) {
+ 	d := hcBrotliz3_theDict.Load()
+ 	if d == nil {
+@@ -115957,14 +116016,18 @@
+ 		wbits = 8 + uint(m)
+ 	}
+ 	maxDist := 1<<wbits - 16
+-	tr.LgWin = int(wbits)
++	if tr != nil {
++		tr.LgWin = int(wbits)
++	}
+ 	var out []byte
+ 	ring := [4]int{16, 15, 11, 4}
+ 	ri := 0 // ring[(ri-1)&3] is the last distance
+ 	for !r.bad {
+ 		last := r.bits(1) == 1
+ 		if last && r.bits(1) == 1 {
+-			tr.EmptyLast = true
++			if tr != nil {
++				tr.EmptyLast = true
++			}
+ 			break
+ 		}
+ 		nib := r.bits(2)
+@@ -115982,10 +116045,14 @@
+ 				n++
+ 			}
+ 			r.alignByte()
+-			for ; n > 0 && !r.bad; n-- {
+-				r.bits(8)
++			if _, ok := hcBrotliz3_takeAligned(r, n); !ok {
++				for ; n > 0 && !r.bad; n-- {
++					r.bits(8)
++				}
++			}
++			if tr != nil {
++				tr.Markers = append(tr.Markers, len(out))
+ 			}
+-			tr.Markers = append(tr.Markers, len(out))
+ 			if last {
+ 				break
+ 			}
+@@ -116006,10 +116073,16 @@
+ 		bstart := len(out)
+ 		if !last && r.bits(1) == 1 { // uncompressed
+ 			r.alignByte()
+-			for i := 0; i < mlen && !r.bad; i++ {
+-				out = append(out, byte(r.bits(8)))
++			if b, ok := hcBrotliz3_takeAligned(r, mlen); ok {
++				out = append(out, b...)
++			} else {
++				for i := 0; i < mlen && !r.bad; i++ {
++					out = append(out, byte(r.bits(8)))
++				}
++			}
++			if tr != nil {
++				tr.Blocks = append(tr.Blocks, hcBrotliz3TraceBlock{bstart, len(out), true, false})
+ 			}
+-			tr.Blocks = append(tr.Blocks, hcBrotliz3TraceBlock{bstart, len(out), true, false})
+ 			continue
+ 		}
+ 		var bl, bi, bd hcBrotliz3_blockState
+@@ -116057,6 +116130,9 @@
+ 				return nil, hcBrotliz3ErrCorrupt
+ 			}
+ 		}
++		if len(out) == 0 && mlen <= 64<<10 {
++			out = slices.Grow(out, mlen)
++		}
+ 		end := len(out) + mlen
+ 		for len(out) < end && !r.bad {
+ 			if bi.count == 0 {
+@@ -116140,8 +116216,12 @@
+ 				if cp > end-len(out) {
+ 					return nil, hcBrotliz3ErrCorrupt
+ 				}
+-				for i := 0; i < cp; i++ {
+-					out = append(out, out[len(out)-dist])
++				if cp >= 64 {
++					out = hcBrotliz3_appendMatch(out, dist, cp)
++				} else {
++					for i := 0; i < cp; i++ {
++						out = append(out, out[len(out)-dist])
++					}
+ 				}
+ 				continue
+ 			}
+@@ -116160,7 +116240,9 @@
+ 				return nil, hcBrotliz3ErrCorrupt
+ 			}
+ 		}
+-		tr.Blocks = append(tr.Blocks, hcBrotliz3TraceBlock{bstart, len(out), false, last})
++		if tr != nil {
++			tr.Blocks = append(tr.Blocks, hcBrotliz3TraceBlock{bstart, len(out), false, last})
++		}
+ 		if last {
+ 			break
+ 		}

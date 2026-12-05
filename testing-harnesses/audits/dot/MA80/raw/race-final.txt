@@ -1,0 +1,11 @@
+=== RUN   TestAuthorityHardCodecsAdmissionAndExactness
+    zeros3_authority_test.go:7091: pa_brotli.parquet          111014 bytes: components     2760 bytes (0.02x)
+    zeros3_authority_test.go:7091: pa_brotli_q6.parquet       111010 bytes: components   102390 bytes (0.92x)
+    zeros3_authority_test.go:7091: pa_lz4_raw.parquet         140103 bytes: components     2764 bytes (0.02x)
+    zeros3_authority_test.go:7091: rocksdb_lz4_small.sst       51702 bytes: components    29386 bytes (0.57x)
+    zeros3_authority_test.go:7091: rocksdb_lz4hc_small.sst     49592 bytes: components    30006 bytes (0.61x)
+--- PASS: TestAuthorityHardCodecsAdmissionAndExactness (17.42s)
+=== RUN   TestHardBrotliConcurrentEncodersAreIndependent
+--- PASS: TestHardBrotliConcurrentEncodersAreIndependent (13.97s)
+PASS
+ok  	zeros3	32.483s

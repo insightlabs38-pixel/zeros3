@@ -1,0 +1,44 @@
+lane=selected
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA80TrueRelease/long-ts/traced=false-2         	       7	  28152032 ns/op	 108.90 MB/s	16922912 B/op	     114 allocs/op
+BenchmarkMA80TrueRelease/long-ts/traced=true-2          	       6	  29335474 ns/op	 104.50 MB/s	22138426 B/op	     144 allocs/op
+BenchmarkMA80TrueRelease/dictionary-text/traced=false-2 	     514	    633973 ns/op	 102.53 MB/s	   70736 B/op	      12 allocs/op
+BenchmarkMA80TrueRelease/dictionary-text/traced=true-2  	     478	    415005 ns/op	 156.62 MB/s	  256353 B/op	      30 allocs/op
+BenchmarkMA80TrueRelease/metadata-flush/traced=false-2  	      67	   2636616 ns/op	 125.24 MB/s	 1551568 B/op	      54 allocs/op
+BenchmarkMA80TrueRelease/metadata-flush/traced=true-2   	      78	   2725758 ns/op	 121.14 MB/s	 2712175 B/op	      81 allocs/op
+PASS
+lane=stock
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA80TrueRelease/long-ts/traced=false-2         	       6	  31852743 ns/op	  96.24 MB/s	22194656 B/op	     618 allocs/op
+BenchmarkMA80TrueRelease/long-ts/traced=true-2          	       5	  33035277 ns/op	  92.80 MB/s	22194600 B/op	     618 allocs/op
+BenchmarkMA80TrueRelease/dictionary-text/traced=false-2 	     343	    603744 ns/op	 107.66 MB/s	  477633 B/op	      66 allocs/op
+BenchmarkMA80TrueRelease/dictionary-text/traced=true-2  	     346	    570393 ns/op	 113.96 MB/s	  477632 B/op	      66 allocs/op
+BenchmarkMA80TrueRelease/metadata-flush/traced=false-2  	      40	   8585128 ns/op	  38.46 MB/s	 2715216 B/op	     119 allocs/op
+BenchmarkMA80TrueRelease/metadata-flush/traced=true-2   	      16	  19507557 ns/op	  16.93 MB/s	 2715214 B/op	     119 allocs/op
+PASS
+lane=stock
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA80TrueRelease/long-ts/traced=false-2         	       6	  42756046 ns/op	  71.70 MB/s	22194656 B/op	     618 allocs/op
+BenchmarkMA80TrueRelease/long-ts/traced=true-2          	       7	  24873907 ns/op	 123.25 MB/s	22194616 B/op	     618 allocs/op
+BenchmarkMA80TrueRelease/dictionary-text/traced=false-2 	     338	    607572 ns/op	 106.98 MB/s	  477632 B/op	      66 allocs/op
+BenchmarkMA80TrueRelease/dictionary-text/traced=true-2  	     336	    607459 ns/op	 107.00 MB/s	  477632 B/op	      66 allocs/op
+BenchmarkMA80TrueRelease/metadata-flush/traced=false-2  	      76	   7116282 ns/op	  46.40 MB/s	 2715213 B/op	     119 allocs/op
+BenchmarkMA80TrueRelease/metadata-flush/traced=true-2   	      57	   2874093 ns/op	 114.89 MB/s	 2715213 B/op	     119 allocs/op
+PASS
+lane=selected
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA80TrueRelease/long-ts/traced=false-2         	       7	  26632681 ns/op	 115.11 MB/s	16922944 B/op	     114 allocs/op
+BenchmarkMA80TrueRelease/long-ts/traced=true-2          	       7	  33861524 ns/op	  90.53 MB/s	22139204 B/op	     145 allocs/op
+BenchmarkMA80TrueRelease/dictionary-text/traced=false-2 	     633	    286922 ns/op	 226.54 MB/s	   70736 B/op	      12 allocs/op
+BenchmarkMA80TrueRelease/dictionary-text/traced=true-2  	     463	    408202 ns/op	 159.23 MB/s	  256354 B/op	      30 allocs/op
+BenchmarkMA80TrueRelease/metadata-flush/traced=false-2  	      96	   2113156 ns/op	 156.26 MB/s	 1551570 B/op	      54 allocs/op
+BenchmarkMA80TrueRelease/metadata-flush/traced=true-2   	      81	   2819655 ns/op	 117.11 MB/s	 2712106 B/op	      81 allocs/op
+PASS

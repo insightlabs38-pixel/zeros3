@@ -1,0 +1,17 @@
+# MA80: Brotli decoder and dictionary
+
+Pin: DF40 close 71441eebdf2d614abc7c912fd19a150460d65c1b, contiguous source lines 114778–116244. The embedded dictionary matches 122,784 bytes and 21 bucket layouts from libbrotli 1.1.0, plus all 1,633,984 dictionary word/transform combinations. No dictionary or transform implementation change was needed.
+
+| Finding | Evidence and selection |
+|---|---|
+| Ordinary decode built a trace that its caller discarded. | A 3.07 MB real TypeScript source reaches the 131,072-command trace cap. With ordinary decode skipping the private trace, the release screen used 16.93 rather than 22.19 MB per decode with the same bytes. Public traced decode retains exact commands, block positions and padding metadata. |
+| Byte-at-a-time stored/meta payloads ignored established byte alignment. | Consume validated aligned spans without re-reading the prefetched suffix; use the original loop when bytes are incomplete, preserving its trace/error behavior. The 512 KiB stored control fell from median 2.30 to 0.12 ms, 2.54 to 0.52 MB, and 32 to 2 allocations on ordinary decode. Keep. |
+| Overlap replay performed one append per output byte. | Copy the seed period and double the initialized region for matches at least 64 bytes; leave short copies inline. A 1 MiB repeat stress control fell from 4.44 to 0.33 ms and 5.24 to 1.05 MB; a separate period-17 stress control also improved. No claim of those gains on text or typical Parquet. |
+| Small buffers and Huffman setup paid avoidable backing-store costs. | Reserve only the first small compressed block, use fixed code-length scratch, and build canonical 8-bit-only trees directly without the long-code sorted array. 800 verified canonical trees and 51,200 symbol comparisons. Short 64-symbol build 686 → 384 ns and 128 → 0 B/op; mature short text release screen 0.67 → 0.36 ms and 477,729 → 70,992 B. |
+| The cold embedded dictionary used repeated growth and no explicit reader close. | Fixed exact-sized read and EOF check reduce measured cold allocation 409,352 → 238,474 B and preserve the old SHA check. Streaming base64 allocated even less but was slower here, so it was not selected. No startup-throughput claim. |
+
+Qualification separates ordinary and traced decodes: traced long TypeScript had much lower allocation count, but time varied and was not reliably better. Larger eager output reservation was rejected: the first wider trial added about 1.2 MB/op on 3.07 MB TypeScript. Inline per-type Huffman roots gave little on the larger inputs and were not selected. No codec bytes, format, policy defaults or persisted recipe schema changed. See REPRO.md and PATCHES.md for exact source reconstruction.
+
+Final selected build: all 142 independent inputs passed through both actual decoder entry points, all 1,633,984 transform comparisons passed, five native tests passed, and two native race checks passed. Two canonical Brotli Parquet objects retained native representations (102,368 B and 2,782 B of components); eight signed whole/range reads remained byte-exact after GC, repack, compaction and reopening, with deep verify. Standalone build, go vet and exact clean patch reconstruction also passed.
+
+The separately compiled final comparison confirms 70,736 vs 477,632 ordinary decoder B/op on 65 KB CommonMark. A quiet-order recheck of traced TypeScript measured 24.9–33.0 ms stock and 29.3–33.9 ms selected, while allocations fell from 618 to 144–145. Treat that throughput as mixed, not a general traced-path speedup.
