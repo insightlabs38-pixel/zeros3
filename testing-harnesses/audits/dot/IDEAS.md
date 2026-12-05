@@ -220,3 +220,9 @@ Bounded ranking still builds a score entry for each same-key history revision. I
 
 ### MA48-IDEA-02: Separate speculative group union staging from authoritative validation
 The first-occurrence accounting lane removes decoding work but adds memory to an already exact planning scan. A more compact ref representation may avoid this tradeoff only if concrete per-file quantities and first-price order survive all opt models and real deferred/error paths. Keep validated marshal and read checks. The tested reference uses only lower-risk dedup reuse and nonredundant price calls.
+
+### LR33-IDEA-01: Classify long-tail candidate work by live version depth
+A perfect score-one bound does not help if the native query must scan a long suffix of ineligible bases and has fewer than k proven higher-score positions. Test a cheap eligibility summary only if production history profiles actually show this shape, with windowed and whole-object limits plus depth and scoped-index invariants. Do not add a persisted field for an unconfirmed bottleneck.
+
+### LR33-IDEA-02: Port append-validated monotonicity only if planning profiles pay
+Checking all entries costs time when history has tens of thousands of candidates and almost none score. The optional tracked patch witnesses each append and preserves deliberate corruption-shaped in-memory test fallback; benchmark whole planner construction and realistic multi-key retention before adopting the extra bit and hot append check.

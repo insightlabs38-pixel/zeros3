@@ -1,0 +1,18 @@
+=== RUN   TestLR33NativeSnapshots
+=== RUN   TestLR33NativeSnapshots/oldest
+    native_test.go:85: LR33NATIVE route=oldest index=false k=2 plans=518 deltas=4 discoveries=0 queries=0 hash=e26d076eeb558d544416c8cd758662ffaddfcc8794a7c7ede545339133079838
+    native_test.go:85: LR33NATIVE route=oldest index=false k=8 plans=518 deltas=4 discoveries=0 queries=0 hash=e26d076eeb558d544416c8cd758662ffaddfcc8794a7c7ede545339133079838
+    native_test.go:85: LR33NATIVE route=oldest index=true k=2 plans=518 deltas=4 discoveries=256 queries=4 hash=e26d076eeb558d544416c8cd758662ffaddfcc8794a7c7ede545339133079838
+    native_test.go:85: LR33NATIVE route=oldest index=true k=8 plans=518 deltas=4 discoveries=256 queries=4 hash=e26d076eeb558d544416c8cd758662ffaddfcc8794a7c7ede545339133079838
+=== RUN   TestLR33NativeSnapshots/newest
+    native_test.go:85: LR33NATIVE route=newest index=false k=2 plans=518 deltas=4 discoveries=0 queries=0 hash=2a6bca1d5287b347137c716326f8b63237a86889394969ec1fb96cd4a6f06bf2
+    native_test.go:85: LR33NATIVE route=newest index=false k=8 plans=518 deltas=4 discoveries=0 queries=0 hash=2a6bca1d5287b347137c716326f8b63237a86889394969ec1fb96cd4a6f06bf2
+    native_test.go:85: LR33NATIVE route=newest index=true k=2 plans=518 deltas=4 discoveries=256 queries=4 hash=024e0475ed77e4568f77fe6565ee16b44276adfdbfff6f0373fd3fe5aaf0f914
+    native_test.go:85: LR33NATIVE route=newest index=true k=8 plans=518 deltas=4 discoveries=256 queries=4 hash=6f3106a8b56cc2f3cf00eaf0de241f96d16f36f3a082a97df60296956177ed1c
+--- PASS: TestLR33NativeSnapshots (7.03s)
+    --- PASS: TestLR33NativeSnapshots/oldest (4.39s)
+    --- PASS: TestLR33NativeSnapshots/newest (2.64s)
+=== RUN   TestLR33IndexedTieAndFailure
+    native_test.go:152: LR33INDEX matches=map[0:16 1:16] failure=true fallback=[1022 1020 1018 1016 1014 1012 1008 1006]
+--- PASS: TestLR33IndexedTieAndFailure (0.05s)
+PASS

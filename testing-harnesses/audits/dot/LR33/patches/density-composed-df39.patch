@@ -1,0 +1,198 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -83697,8 +83697,9 @@
+ 
+ func (m *authMigrator) groupCDCRefs(idxs []int) map[[32]byte]int {
+ 	inG := map[[32]byte]int{}
++	seen := map[[32]byte]bool{}
+ 	for _, i := range idxs {
+-		seen := map[[32]byte]bool{}
++		clear(seen)
+ 		for _, c := range m.order[i].man.Chunks {
+ 			if sum, err := decodeHexSHA256(c.SHA256); err == nil && !seen[sum] {
+ 				seen[sum] = true
+@@ -83809,12 +83810,15 @@
+ 			}
+ 			deltaRatio = deltaCost
+ 		}
+-		if all := m.groupChunkBytes(members); m.pol.RepSkipIfDeltaAtMost > 0 && deltaRatio >= 0 && all > 0 && float64(deltaRatio) <= m.pol.RepSkipIfDeltaAtMost*float64(all) {
+-			if cache != nil {
+-				cache.repAbort[kind] = true
+-				cache.rejected += len(members)
++		if m.pol.RepSkipIfDeltaAtMost > 0 && deltaRatio >= 0 {
++			all := m.groupChunkBytes(members)
++			if all > 0 && float64(deltaRatio) <= m.pol.RepSkipIfDeltaAtMost*float64(all) {
++				if cache != nil {
++					cache.repAbort[kind] = true
++					cache.rejected += len(members)
++				}
++				continue
+ 			}
+-			continue
+ 		}
+ 		bound = int64(float64(bound) * (1 - m.pol.MinSaving))
+ 		seen := map[[32]byte]bool{}
+@@ -83909,9 +83913,11 @@
+ 		if deltaRatio >= 0 && deltaCost < cdc {
+ 			against = "delta plan"
+ 		}
++		builtCDCBytes := cdc
+ 		if !abandoned {
+ 			builtCDCRefs := m.groupCDCRefs(built)
+-			builtBound := int64(float64(m.groupReclaimable(built, builtCDCRefs)) * (1 - m.pol.MinSaving))
++			builtCDCBytes = m.groupReclaimable(built, builtCDCRefs)
++			builtBound := int64(float64(builtCDCBytes) * (1 - m.pol.MinSaving))
+ 			bound = min(bound, builtBound)
+ 			var err error
+ 			union, err = m.priceRepGroup(built, builtCDCRefs)
+@@ -83922,7 +83928,7 @@
+ 		info := &AuthGroup{Kind: repKindName(kind), Members: len(members), AddedBytes: union, Against: against,
+ 			Required: m.pol.MinSaving, Admitted: !abandoned && union <= bound, Abandoned: abandoned}
+ 		if info.CDCBytes = cdc; !abandoned {
+-			info.CDCBytes = m.groupReclaimable(built, m.groupCDCRefs(built))
++			info.CDCBytes = builtCDCBytes
+ 			info.Members = len(built)
+ 		}
+ 		if ref := float64(info.CDCBytes); against == "delta plan" {
+@@ -83978,31 +83984,128 @@
+ }
+ 
+ func (m *authMigrator) candidates(i int, sk []uint64, windowed bool) []int {
+-	score := map[int]int{}
+-	for _, f := range sk {
+-		for _, j := range m.index[f] {
+-			score[j]++
+-		}
+-	}
++	history := m.byKey[m.order[i].bucket+"\x00"+m.order[i].key]
++	var extra map[int]int
+ 	if q := m.pol.similarity; q != nil && !q.failed {
+ 		m.rep.SimilarityQueries++
+ 		start := time.Now()
+-		extra, err := m.indexedCandidates(i, sk, windowed)
++		rows, err := m.indexedCandidates(i, sk, windowed)
+ 		m.rep.SimilarityLookupNanos += time.Since(start).Nanoseconds()
+ 		if err != nil {
+ 			q.failed = true
+ 		} else {
+-			m.rep.SimilarityMatches += len(extra)
+-			for j, n := range extra {
+-				score[j] += n
++			m.rep.SimilarityMatches += len(rows)
++			extra = rows
++		}
++	}
++	k := m.pol.Candidates
++	boundedHistory := len(history) >= 512 && k > 0 && k <= 8
++	hint := len(history)
++	if boundedHistory {
++		// Count possible unique score-map positions, without touching the posts.
++		// Saturate at the quarter-history budget; dense queries keep stock ranking.
++		budget := len(history) / 4
++		upper := len(extra)
++		for _, f := range sk {
++			if upper > budget {
++				break
++			}
++			n := len(m.index[f])
++			if n > budget-upper {
++				upper = budget + 1
++				break
++			}
++			upper += n
++		}
++		boundedHistory = upper <= budget
++		if boundedHistory {
++			for i := 1; i < len(history); i++ {
++				if history[i-1] >= history[i] {
++					boundedHistory = false
++					break
++				}
+ 			}
+ 		}
++		if boundedHistory {
++			hint = k + min(upper, len(sk)*4)
++		}
+ 	}
+-	// Same-key neighbours are always worth a trial: version histories are the common case.
+-	for _, j := range m.byKey[m.order[i].bucket+"\x00"+m.order[i].key] {
+-		score[j] += 1
++	score := make(map[int]int, hint)
++	for _, f := range sk {
++		for _, j := range m.index[f] {
++			score[j]++
++		}
++	}
++	for j, n := range extra {
++		score[j] += n
++	}
++	if boundedHistory {
++		// Known scores are complete after adding the exact same-key membership bonus.
++		for j := range score {
++			if _, ok := slices.BinarySearch(history, j); ok {
++				score[j]++
++			}
++		}
++		// Any unseen history-only index scores exactly one. If k known eligible
++		// candidates score strictly more, their identities already decide the outcome.
++		ls := 0
++		for j, n := range score {
++			if n > 1 && m.canUseDeltaBase(j, windowed) {
++				ls++
++				if ls == k {
++					break
++				}
++			}
++		}
++		// On a strict history, later positions win score-one ties. Retain at
++		// most k eligible history-only rows; every omitted row has k better peers.
++		for p := len(history) - 1; p >= 0 && ls < k; p-- {
++			j := history[p]
++			if _, ok := score[j]; !ok && m.canUseDeltaBase(j, windowed) {
++				score[j] = 1
++				ls++
++			}
++		}
++	} else {
++		for _, j := range history {
++			score[j]++
++		}
+ 	}
+ 	type cs struct{ j, n int }
++	if k := m.pol.Candidates; k > 0 && k <= 8 {
++		var best [8]cs
++		nBest := 0
++		for j, n := range score {
++			if !m.canUseDeltaBase(j, windowed) {
++				continue
++			}
++			if nBest == k {
++				z := best[nBest-1]
++				if n < z.n || n == z.n && j <= z.j {
++					continue
++				}
++			}
++			pos := min(nBest, k-1)
++			for pos > 0 {
++				z := best[pos-1]
++				if n < z.n || n == z.n && j <= z.j {
++					break
++				}
++				pos--
++			}
++			nBest = min(nBest+1, k)
++			copy(best[pos+1:nBest], best[pos:nBest-1])
++			best[pos] = cs{j, n}
++		}
++		if nBest == 0 {
++			return nil
++		}
++		out := make([]int, nBest)
++		for i := range out {
++			out[i] = best[i].j
++		}
++		return out
++	}
+ 	var all []cs
+ 	for j, n := range score {
+ 		if !m.canUseDeltaBase(j, windowed) {

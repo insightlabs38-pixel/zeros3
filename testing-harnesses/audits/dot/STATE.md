@@ -1,5 +1,5 @@
 # ZeroS3 Dot research state
 
-- LR33 ACTIVE, owner `778407e990a52701b572d72dc8138386`, lease through 2026-12-05T08:49:32Z.
-- Pinned MA48 reference on closed DF39. Five primary PDFs, including November 2026, read in full; notes and hashes in LR33/SOURCES.md. Exact ordered result test: 2,484 cases and 1,522,034 result positions agree in reference/binary/bound/merge lanes.
-- Next run full native snapshot and published index cases; pair timing and allocation ablations.
+- LR33 closed EFFECTIVE, 2026-12-05T08:10:40Z. Five complete primary texts (74 pages) and exact candidate proof. On the 65,536-version dense microbench, 2.36 MB to 72 KB per call; density guard preserves baseline allocation for dense 512/1,024. Eight native snapshot-delta plans match across authentic inputs and real indexed lookup. Three proof mutants rejected, focused race and standalone pass.
+- Closed source DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43; composed MA48 reference used as benchmark control. Last development observation DF40 active at 5007c546a91840b05f835444b016a61a0d6f11d0; protected branches unchanged by the audit.
+- Next MA49 picks up at xdFromDw after covered row 84277 (or relocate from the same symbol against next closed reference). See LR33/NEXT.md. No lease claimed for MA49.

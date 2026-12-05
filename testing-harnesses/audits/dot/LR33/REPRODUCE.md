@@ -1,0 +1,10 @@
+# LR33 reproduction
+Go 1.27.0, Linux/amd64/ext4. Use disposable scratch; tooling paths and allowed pinned CPUs should be local to your runner. Do not change any production branch.
+
+1. Recover source and go.mod from DF39 close `a87a40f288f58495b4ec8049522ff31cd2fb4d43`. Verify SHA-256 in `raw/source.sha256`. Apply `MA48/patches/reference.patch` to get the exact baseline. Independently apply `patches/density-composed-df39.patch` to clean DF39 to obtain the same final selected source without dependency on an earlier patch. Derivative LR33-only patches apply over the qualified MA48 reference, not clean DF39.
+2. Open all five primary texts through the URLs in SOURCES.md; confirm page totals using pdfinfo. Compare file hashes to raw/papers.sha256 (arXiv's unversioned PDF links may update revisions); PDFs aren't redistributed.
+3. Run `bash code/prepare.sh` once the exact baseline is in base/. It generates all synthetic actual-engine variants, applies their test files and compiles the binaries. The tracked test harness rebuilds valid ordered histories through the native append path; malformed controls remain untrusted and are checked exactly. No source inputs beyond base/zeros3.go and base/go.mod are needed for the synthetic matrix.
+4. Compile all test binaries before timing. code/bench.sh gives paired/alternated frozen designs; code/recheck.sh repeats dense and sparse crossovers. Use code/summarize.py to report medians, min/max, B/op and allocs. Never infer real closure throughput from the ranking microbenchmarks alone.
+5. Copy code/{candidates,native,proof}_test.go into the full pin's checkout. Set `LR33_FIXTURES` to authentic Lua and nginx uncompressed TAR (raw/fixtures.sha256). Run LR33 full native snapshots and real index tie/failure, named existing scope/alias/prior-generation/group lifecycle cases, then focused race, independently compare eight full-plan receipts (not the run timers) and do the single-file build. Run code/mutants.sh to recheck the proof edges.
+
+Optional small-query control: apply `patches/thin-on-density.patch` after density and rerun `BenchmarkLR33$/^N(17|511|512)$/^F(1|16)$/^S0$/^K8$`; no conclusive improvement.

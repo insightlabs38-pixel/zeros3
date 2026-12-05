@@ -1,0 +1,15 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -84036,8 +84036,10 @@
+ 			score[j]++
+ 		}
+ 	}
+-	for j, n := range extra {
+-		score[j] += n
++	if len(extra) != 0 {
++		for j, n := range extra {
++			score[j] += n
++		}
+ 	}
+ 	if boundedHistory {
+ 		// Known scores are complete after adding the exact same-key membership bonus.

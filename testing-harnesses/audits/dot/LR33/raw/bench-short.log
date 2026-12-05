@@ -1,0 +1,99 @@
+
+=== short-base-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR33/N17/F1/S0/K8         	   78940	      3026 ns/op	    1864 B/op	       6 allocs/op
+BenchmarkLR33/N511/F16/S0/K8       	    6446	     74103 ns/op	   18536 B/op	       4 allocs/op
+BenchmarkLR33/N512/F16/S0/K8       	    6808	     49659 ns/op	   18536 B/op	       4 allocs/op
+BenchmarkLR33/N512/F1/S0/K8        	   10000	     30406 ns/op	   18536 B/op	       4 allocs/op
+PASS
+
+=== short-base-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR33/N17/F1/S0/K8         	   84544	      3032 ns/op	    1864 B/op	       6 allocs/op
+BenchmarkLR33/N511/F16/S0/K8       	    6644	     47877 ns/op	   18536 B/op	       4 allocs/op
+BenchmarkLR33/N512/F16/S0/K8       	    6301	     51222 ns/op	   18536 B/op	       4 allocs/op
+BenchmarkLR33/N512/F1/S0/K8        	   10000	     25426 ns/op	   18536 B/op	       4 allocs/op
+PASS
+
+=== short-base-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR33/N17/F1/S0/K8         	   84778	      2935 ns/op	    1864 B/op	       6 allocs/op
+BenchmarkLR33/N511/F16/S0/K8       	    6714	     49629 ns/op	   18536 B/op	       4 allocs/op
+BenchmarkLR33/N512/F16/S0/K8       	    6092	     51772 ns/op	   18536 B/op	       4 allocs/op
+BenchmarkLR33/N512/F1/S0/K8        	   10000	     27459 ns/op	   18536 B/op	       4 allocs/op
+PASS
+
+=== short-density-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR33/N17/F1/S0/K8         	   81103	      3095 ns/op	    1864 B/op	       6 allocs/op
+BenchmarkLR33/N511/F16/S0/K8       	    6484	     50021 ns/op	   18536 B/op	       4 allocs/op
+BenchmarkLR33/N512/F16/S0/K8       	    6390	     48883 ns/op	   18536 B/op	       4 allocs/op
+BenchmarkLR33/N512/F1/S0/K8        	   23005	     10845 ns/op	    4520 B/op	      10 allocs/op
+PASS
+
+=== short-density-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR33/N17/F1/S0/K8         	   80683	      2994 ns/op	    1864 B/op	       6 allocs/op
+BenchmarkLR33/N511/F16/S0/K8       	    6558	     47262 ns/op	   18536 B/op	       4 allocs/op
+BenchmarkLR33/N512/F16/S0/K8       	    6595	     74561 ns/op	   18536 B/op	       4 allocs/op
+BenchmarkLR33/N512/F1/S0/K8        	   23977	     10701 ns/op	    4520 B/op	      10 allocs/op
+PASS
+
+=== short-density-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR33/N17/F1/S0/K8         	   69837	      3442 ns/op	    1864 B/op	       6 allocs/op
+BenchmarkLR33/N511/F16/S0/K8       	    6769	     50942 ns/op	   18536 B/op	       4 allocs/op
+BenchmarkLR33/N512/F16/S0/K8       	    6602	     52115 ns/op	   18536 B/op	       4 allocs/op
+BenchmarkLR33/N512/F1/S0/K8        	   22938	     11420 ns/op	    4520 B/op	      10 allocs/op
+PASS
+
+=== short-thin-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR33/N17/F1/S0/K8         	   88646	      5759 ns/op	    1864 B/op	       6 allocs/op
+BenchmarkLR33/N511/F16/S0/K8       	    5054	     55350 ns/op	   18536 B/op	       4 allocs/op
+BenchmarkLR33/N512/F16/S0/K8       	    6727	     48229 ns/op	   18536 B/op	       4 allocs/op
+BenchmarkLR33/N512/F1/S0/K8        	   24172	     10999 ns/op	    4520 B/op	      10 allocs/op
+PASS
+
+=== short-thin-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR33/N17/F1/S0/K8         	   79096	      3230 ns/op	    1864 B/op	       6 allocs/op
+BenchmarkLR33/N511/F16/S0/K8       	    6128	     50131 ns/op	   18536 B/op	       4 allocs/op
+BenchmarkLR33/N512/F16/S0/K8       	    6530	     53761 ns/op	   18536 B/op	       4 allocs/op
+BenchmarkLR33/N512/F1/S0/K8        	   12100	     19807 ns/op	    4520 B/op	      10 allocs/op
+PASS
+
+=== short-thin-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR33/N17/F1/S0/K8         	   77134	      3194 ns/op	    1864 B/op	       6 allocs/op
+BenchmarkLR33/N511/F16/S0/K8       	    6696	     81944 ns/op	   18536 B/op	       4 allocs/op
+BenchmarkLR33/N512/F16/S0/K8       	    6415	     52972 ns/op	   18536 B/op	       4 allocs/op
+BenchmarkLR33/N512/F1/S0/K8        	   18799	     13835 ns/op	    4520 B/op	      10 allocs/op
+PASS

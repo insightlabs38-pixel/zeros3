@@ -1,0 +1,179 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -83347,27 +83347,28 @@
+ }
+ 
+ type authMigrator struct {
+-	ctx          context.Context
+-	gaps         int // failed source reads and deferred work: a result that skipped one is not reusable analysis (DF24)
+-	s            *Store
+-	pol          AuthPolicy
+-	objs         map[[32]byte]*authObj
+-	order        []*authObj
+-	refs         map[[32]byte]int // chunk -> distinct CDC-authoritative objects/closures using it
+-	phys         map[[32]byte]int64
+-	index        map[uint64][]int // feature -> order indexes (newest 64)
+-	sketch       map[int][]uint64
+-	done         []int // order indexes of objects eligible as bases (processed or bodied)
+-	indexedBases map[[32]byte]int
+-	repC         map[int]*authRepCand
+-	groups       map[int]*AuthGroup
+-	byKey        map[string][]int // bucket/key -> admitted-or-eligible base indexes
+-	depth        map[int]int
+-	zl           map[int]*authZN7Info // tensor layouts of model-shaped contents (nil entry: not a model)
+-	wc           *authWinCache        // decoded sources and windows shared by this pass's planning readers
+-	idx          *authIdxCache        // anchor indexes of bases, built once however many targets use them
+-	rep          AuthReport
+-	dryRep       bool // planning: representation candidates are built in memory, not staged (B7)
++	ctx            context.Context
++	gaps           int // failed source reads and deferred work: a result that skipped one is not reusable analysis (DF24)
++	s              *Store
++	pol            AuthPolicy
++	objs           map[[32]byte]*authObj
++	order          []*authObj
++	refs           map[[32]byte]int // chunk -> distinct CDC-authoritative objects/closures using it
++	phys           map[[32]byte]int64
++	index          map[uint64][]int // feature -> order indexes (newest 64)
++	sketch         map[int][]uint64
++	done           []int // order indexes of objects eligible as bases (processed or bodied)
++	indexedBases   map[[32]byte]int
++	repC           map[int]*authRepCand
++	groups         map[int]*AuthGroup
++	byKey          map[string][]int // bucket/key -> admitted-or-eligible base indexes
++	historyOrdered bool             // true only for a fresh planner with monotonic append-validated bins
++	depth          map[int]int
++	zl             map[int]*authZN7Info // tensor layouts of model-shaped contents (nil entry: not a model)
++	wc             *authWinCache        // decoded sources and windows shared by this pass's planning readers
++	idx            *authIdxCache        // anchor indexes of bases, built once however many targets use them
++	rep            AuthReport
++	dryRep         bool // planning: representation candidates are built in memory, not staged (B7)
+ }
+ 
+ // authIdxCache keeps the single-base anchor indexes of the most recently used bases within a byte budget: a base
+@@ -83500,6 +83501,7 @@
+ 	t0 := time.Now()
+ 	m := &authMigrator{ctx: ctx, s: s, pol: pol, objs: map[[32]byte]*authObj{}, refs: map[[32]byte]int{}, phys: map[[32]byte]int64{},
+ 		index: map[uint64][]int{}, sketch: map[int][]uint64{}, depth: map[int]int{}, repC: map[int]*authRepCand{}, groups: map[int]*AuthGroup{}, byKey: map[string][]int{}}
++	m.historyOrdered = true
+ 	m.rep.StorageCostModel = "recompressed"
+ 	if pol.PriceCurrentStorage {
+ 		m.rep.StorageCostModel = "current-packs"
+@@ -83970,7 +83972,12 @@
+ 		m.indexedBases[m.order[i].sha] = i
+ 	}
+ 	k := m.order[i].bucket + "\x00" + m.order[i].key
+-	m.byKey[k] = append(m.byKey[k], i)
++	history := m.byKey[k]
++	if m.historyOrdered && len(history) != 0 && history[len(history)-1] >= i {
++		// Do not assert order again once any history failed the invariant.
++		m.historyOrdered = false
++	}
++	m.byKey[k] = append(history, i)
+ 	if sk := m.sketch[i]; sk != nil {
+ 		for _, f := range sk {
+ 			p := m.index[f]
+@@ -83985,29 +83992,91 @@
+ 
+ func (m *authMigrator) candidates(i int, sk []uint64, windowed bool) []int {
+ 	history := m.byKey[m.order[i].bucket+"\x00"+m.order[i].key]
+-	score := make(map[int]int, len(history))
+-	for _, f := range sk {
+-		for _, j := range m.index[f] {
+-			score[j]++
+-		}
+-	}
++	var extra map[int]int
+ 	if q := m.pol.similarity; q != nil && !q.failed {
+ 		m.rep.SimilarityQueries++
+ 		start := time.Now()
+-		extra, err := m.indexedCandidates(i, sk, windowed)
++		rows, err := m.indexedCandidates(i, sk, windowed)
+ 		m.rep.SimilarityLookupNanos += time.Since(start).Nanoseconds()
+ 		if err != nil {
+ 			q.failed = true
+ 		} else {
+-			m.rep.SimilarityMatches += len(extra)
+-			for j, n := range extra {
+-				score[j] += n
++			m.rep.SimilarityMatches += len(rows)
++			extra = rows
++		}
++	}
++	k := m.pol.Candidates
++	boundedHistory := len(history) >= 512 && k > 0 && k <= 8
++	hint := len(history)
++	if boundedHistory {
++		// Count possible unique score-map positions, without touching the posts.
++		// Saturate at the quarter-history budget; dense queries keep stock ranking.
++		budget := len(history) / 4
++		upper := len(extra)
++		for _, f := range sk {
++			if upper > budget {
++				break
+ 			}
++			n := len(m.index[f])
++			if n > budget-upper {
++				upper = budget + 1
++				break
++			}
++			upper += n
++		}
++		boundedHistory = upper <= budget
++		if boundedHistory && !m.historyOrdered {
++			for i := 1; i < len(history); i++ {
++				if history[i-1] >= history[i] {
++					boundedHistory = false
++					break
++				}
++			}
++		}
++		if boundedHistory {
++			hint = k + min(upper, len(sk)*4)
++		}
++	}
++	score := make(map[int]int, hint)
++	for _, f := range sk {
++		for _, j := range m.index[f] {
++			score[j]++
+ 		}
+ 	}
+-	// Same-key neighbours are always worth a trial: version histories are the common case.
+-	for _, j := range history {
+-		score[j] += 1
++	for j, n := range extra {
++		score[j] += n
++	}
++	if boundedHistory {
++		// Known scores are complete after adding the exact same-key membership bonus.
++		for j := range score {
++			if _, ok := slices.BinarySearch(history, j); ok {
++				score[j]++
++			}
++		}
++		// Any unseen history-only index scores exactly one. If k known eligible
++		// candidates score strictly more, their identities already decide the outcome.
++		ls := 0
++		for j, n := range score {
++			if n > 1 && m.canUseDeltaBase(j, windowed) {
++				ls++
++				if ls == k {
++					break
++				}
++			}
++		}
++		// On a strict history, later positions win score-one ties. Retain at
++		// most k eligible history-only rows; every omitted row has k better peers.
++		for p := len(history) - 1; p >= 0 && ls < k; p-- {
++			j := history[p]
++			if _, ok := score[j]; !ok && m.canUseDeltaBase(j, windowed) {
++				score[j] = 1
++				ls++
++			}
++		}
++	} else {
++		for _, j := range history {
++			score[j]++
++		}
+ 	}
+ 	type cs struct{ j, n int }
+ 	if k := m.pol.Candidates; k > 0 && k <= 8 {

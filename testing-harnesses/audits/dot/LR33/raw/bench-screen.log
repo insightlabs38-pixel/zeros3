@@ -1,0 +1,420 @@
+
+=== bench-base-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR33/N17/F1/S0/K2         	   23719	      3675 ns/op	    1816 B/op	       6 allocs/op
+BenchmarkLR33/N17/F1/S0/K8         	   36109	      2912 ns/op	    1864 B/op	       6 allocs/op
+BenchmarkLR33/N511/F16/S0/K2       	    2721	     47769 ns/op	   18488 B/op	       4 allocs/op
+BenchmarkLR33/N511/F16/S0/K8       	    2671	     46594 ns/op	   18536 B/op	       4 allocs/op
+BenchmarkLR33/N512/F16/S0/K2       	    2704	     47720 ns/op	   18488 B/op	       4 allocs/op
+BenchmarkLR33/N512/F16/S0/K8       	    2541	     48372 ns/op	   18536 B/op	       4 allocs/op
+BenchmarkLR33/N512/F1/S0/K2        	    5596	     24532 ns/op	   18488 B/op	       4 allocs/op
+BenchmarkLR33/N512/F1/S0/K8        	    5290	     26253 ns/op	   18536 B/op	       4 allocs/op
+BenchmarkLR33/N1024/F16/S0/K2      	    1292	     77070 ns/op	   36960 B/op	       6 allocs/op
+BenchmarkLR33/N1024/F16/S0/K8      	    1302	     77729 ns/op	   37008 B/op	       6 allocs/op
+BenchmarkLR33/N8192/F16/S0/K2      	     157	    571661 ns/op	  295568 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S0/K8      	     206	    481597 ns/op	  295616 B/op	      34 allocs/op
+BenchmarkLR33/N65536/F16/S0/K2     	       8	  12193020 ns/op	 2364560 B/op	     258 allocs/op
+BenchmarkLR33/N65536/F16/S0/K8     	      13	   7552626 ns/op	 2364608 B/op	     258 allocs/op
+BenchmarkLR33/N65536/F0/S0/K2      	      18	   6712362 ns/op	 2364560 B/op	     258 allocs/op
+BenchmarkLR33/N65536/F0/S0/K8      	      13	   6923293 ns/op	 2364608 B/op	     258 allocs/op
+BenchmarkLR33/N65536/F1/S2/K2      	      15	   6351875 ns/op	 2364560 B/op	     258 allocs/op
+BenchmarkLR33/N65536/F1/S2/K8      	       2	 118835225 ns/op	 2364608 B/op	     258 allocs/op
+BenchmarkLR33/N65536/F1/S3/K2      	      20	   4507715 ns/op	 2364544 B/op	     257 allocs/op
+BenchmarkLR33/N65536/F1/S3/K8      	      22	   5310024 ns/op	 2364544 B/op	     257 allocs/op
+BenchmarkLR33/N65536/F16/S7/K2     	      16	   5972680 ns/op	 2364560 B/op	     258 allocs/op
+BenchmarkLR33/N65536/F16/S7/K8     	      18	   5651629 ns/op	 2364608 B/op	     258 allocs/op
+BenchmarkLR33/N8192/F16/S4/K2      	     193	    521628 ns/op	  295568 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S4/K8      	     188	    531197 ns/op	  295616 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S5/K2      	     189	    544254 ns/op	  295568 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S5/K8      	     188	    509923 ns/op	  295616 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S6/K2      	     196	    508584 ns/op	  295568 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S6/K8      	     198	    536762 ns/op	  295616 B/op	      34 allocs/op
+PASS
+
+=== bench-base-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR33/N17/F1/S0/K2         	   30384	      3023 ns/op	    1816 B/op	       6 allocs/op
+BenchmarkLR33/N17/F1/S0/K8         	   35019	      2898 ns/op	    1864 B/op	       6 allocs/op
+BenchmarkLR33/N511/F16/S0/K2       	    2670	     49123 ns/op	   18488 B/op	       4 allocs/op
+BenchmarkLR33/N511/F16/S0/K8       	    2593	     51760 ns/op	   18536 B/op	       4 allocs/op
+BenchmarkLR33/N512/F16/S0/K2       	    2635	     54738 ns/op	   18488 B/op	       4 allocs/op
+BenchmarkLR33/N512/F16/S0/K8       	    2227	     54132 ns/op	   18536 B/op	       4 allocs/op
+BenchmarkLR33/N512/F1/S0/K2        	    2401	     83956 ns/op	   18488 B/op	       4 allocs/op
+BenchmarkLR33/N512/F1/S0/K8        	    4096	     29296 ns/op	   18536 B/op	       4 allocs/op
+BenchmarkLR33/N1024/F16/S0/K2      	    1227	     86055 ns/op	   36960 B/op	       6 allocs/op
+BenchmarkLR33/N1024/F16/S0/K8      	    1350	     79189 ns/op	   37008 B/op	       6 allocs/op
+BenchmarkLR33/N8192/F16/S0/K2      	     116	    790966 ns/op	  295568 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S0/K8      	     153	    622597 ns/op	  295616 B/op	      34 allocs/op
+BenchmarkLR33/N65536/F16/S0/K2     	       8	  11397536 ns/op	 2364560 B/op	     258 allocs/op
+BenchmarkLR33/N65536/F16/S0/K8     	      13	   7189573 ns/op	 2364608 B/op	     258 allocs/op
+BenchmarkLR33/N65536/F0/S0/K2      	      14	   6684977 ns/op	 2364560 B/op	     258 allocs/op
+BenchmarkLR33/N65536/F0/S0/K8      	      14	   7257526 ns/op	 2364608 B/op	     258 allocs/op
+BenchmarkLR33/N65536/F1/S2/K2      	      13	   7361685 ns/op	 2364560 B/op	     258 allocs/op
+BenchmarkLR33/N65536/F1/S2/K8      	      14	   6893828 ns/op	 2364608 B/op	     258 allocs/op
+BenchmarkLR33/N65536/F1/S3/K2      	      22	   4117215 ns/op	 2364544 B/op	     257 allocs/op
+BenchmarkLR33/N65536/F1/S3/K8      	      26	   4337016 ns/op	 2364544 B/op	     257 allocs/op
+BenchmarkLR33/N65536/F16/S7/K2     	      16	   6277772 ns/op	 2364560 B/op	     258 allocs/op
+BenchmarkLR33/N65536/F16/S7/K8     	      16	   6837798 ns/op	 2364608 B/op	     258 allocs/op
+BenchmarkLR33/N8192/F16/S4/K2      	     184	    541959 ns/op	  295568 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S4/K8      	     187	    533134 ns/op	  295616 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S5/K2      	     184	    539581 ns/op	  295568 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S5/K8      	     100	   1440859 ns/op	  295616 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S6/K2      	      51	   2306629 ns/op	  295568 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S6/K8      	     163	    601619 ns/op	  295616 B/op	      34 allocs/op
+PASS
+
+=== bench-base-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR33/N17/F1/S0/K2         	   31605	      3152 ns/op	    1816 B/op	       6 allocs/op
+BenchmarkLR33/N17/F1/S0/K8         	   31437	      3266 ns/op	    1864 B/op	       6 allocs/op
+BenchmarkLR33/N511/F16/S0/K2       	    2360	     56326 ns/op	   18488 B/op	       4 allocs/op
+BenchmarkLR33/N511/F16/S0/K8       	    2377	     56407 ns/op	   18536 B/op	       4 allocs/op
+BenchmarkLR33/N512/F16/S0/K2       	    2294	     56045 ns/op	   18488 B/op	       4 allocs/op
+BenchmarkLR33/N512/F16/S0/K8       	    2361	     62429 ns/op	   18536 B/op	       4 allocs/op
+BenchmarkLR33/N512/F1/S0/K2        	    5482	     51760 ns/op	   18488 B/op	       4 allocs/op
+BenchmarkLR33/N512/F1/S0/K8        	    3386	     33243 ns/op	   18536 B/op	       4 allocs/op
+BenchmarkLR33/N1024/F16/S0/K2      	    1136	     88312 ns/op	   36960 B/op	       6 allocs/op
+BenchmarkLR33/N1024/F16/S0/K8      	    1076	     95906 ns/op	   37008 B/op	       6 allocs/op
+BenchmarkLR33/N8192/F16/S0/K2      	      91	    953549 ns/op	  295568 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S0/K8      	     142	    678897 ns/op	  295616 B/op	      34 allocs/op
+BenchmarkLR33/N65536/F16/S0/K2     	       5	  17226852 ns/op	 2364560 B/op	     258 allocs/op
+BenchmarkLR33/N65536/F16/S0/K8     	       7	  14491964 ns/op	 2364608 B/op	     258 allocs/op
+BenchmarkLR33/N65536/F0/S0/K2      	       6	  14369386 ns/op	 2364560 B/op	     258 allocs/op
+BenchmarkLR33/N65536/F0/S0/K8      	       7	  12690649 ns/op	 2364608 B/op	     258 allocs/op
+BenchmarkLR33/N65536/F1/S2/K2      	       7	  13863558 ns/op	 2364560 B/op	     258 allocs/op
+BenchmarkLR33/N65536/F1/S2/K8      	       8	  11421552 ns/op	 2364608 B/op	     258 allocs/op
+BenchmarkLR33/N65536/F1/S3/K2      	      18	   7502290 ns/op	 2364544 B/op	     257 allocs/op
+BenchmarkLR33/N65536/F1/S3/K8      	      12	   7112339 ns/op	 2364544 B/op	     257 allocs/op
+BenchmarkLR33/N65536/F16/S7/K2     	       9	  10087993 ns/op	 2364560 B/op	     258 allocs/op
+BenchmarkLR33/N65536/F16/S7/K8     	      13	   7278547 ns/op	 2364608 B/op	     258 allocs/op
+BenchmarkLR33/N8192/F16/S4/K2      	     184	    529428 ns/op	  295568 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S4/K8      	     193	    748937 ns/op	  295616 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S5/K2      	     169	    559085 ns/op	  295568 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S5/K8      	     184	    593453 ns/op	  295616 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S6/K2      	     198	    539539 ns/op	  295568 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S6/K8      	     188	    512661 ns/op	  295616 B/op	      34 allocs/op
+PASS
+
+=== bench-binary-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR33/N17/F1/S0/K2         	   37666	      2702 ns/op	    1816 B/op	       6 allocs/op
+BenchmarkLR33/N17/F1/S0/K8         	   35851	      2908 ns/op	    1864 B/op	       6 allocs/op
+BenchmarkLR33/N511/F16/S0/K2       	    2706	     48961 ns/op	   18488 B/op	       4 allocs/op
+BenchmarkLR33/N511/F16/S0/K8       	    2670	     49994 ns/op	   18536 B/op	       4 allocs/op
+BenchmarkLR33/N512/F16/S0/K2       	     853	    110663 ns/op	   35224 B/op	      10 allocs/op
+BenchmarkLR33/N512/F16/S0/K8       	     985	    110766 ns/op	   35272 B/op	      10 allocs/op
+BenchmarkLR33/N512/F1/S0/K2        	    8764	     10274 ns/op	    4472 B/op	      10 allocs/op
+BenchmarkLR33/N512/F1/S0/K8        	   10000	     27693 ns/op	    4520 B/op	      10 allocs/op
+BenchmarkLR33/N1024/F16/S0/K2      	     709	    139035 ns/op	   35224 B/op	      10 allocs/op
+BenchmarkLR33/N1024/F16/S0/K8      	     847	    120146 ns/op	   35272 B/op	      10 allocs/op
+BenchmarkLR33/N8192/F16/S0/K2      	     358	    266126 ns/op	   72168 B/op	      15 allocs/op
+BenchmarkLR33/N8192/F16/S0/K8      	     478	    215241 ns/op	   72216 B/op	      15 allocs/op
+BenchmarkLR33/N65536/F16/S0/K2     	     315	    283457 ns/op	   72168 B/op	      15 allocs/op
+BenchmarkLR33/N65536/F16/S0/K8     	     432	    242820 ns/op	   72216 B/op	      15 allocs/op
+BenchmarkLR33/N65536/F0/S0/K2      	    5006	     19881 ns/op	      16 B/op	       1 allocs/op
+BenchmarkLR33/N65536/F0/S0/K8      	    5355	     18889 ns/op	      64 B/op	       1 allocs/op
+BenchmarkLR33/N65536/F1/S2/K2      	    2749	     34147 ns/op	    4472 B/op	      10 allocs/op
+BenchmarkLR33/N65536/F1/S2/K8      	    2708	     34343 ns/op	    4520 B/op	      10 allocs/op
+BenchmarkLR33/N65536/F1/S3/K2      	      58	   1627717 ns/op	    4456 B/op	       9 allocs/op
+BenchmarkLR33/N65536/F1/S3/K8      	      56	   1533552 ns/op	    4456 B/op	       9 allocs/op
+BenchmarkLR33/N65536/F16/S7/K2     	     139	    728731 ns/op	    2360 B/op	       4 allocs/op
+BenchmarkLR33/N65536/F16/S7/K8     	     139	    726845 ns/op	    2408 B/op	       4 allocs/op
+BenchmarkLR33/N8192/F16/S4/K2      	     170	    555118 ns/op	  295568 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S4/K8      	     187	    511610 ns/op	  295616 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S5/K2      	     206	    492443 ns/op	  295568 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S5/K8      	     189	    510167 ns/op	  295616 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S6/K2      	    4981	     46892 ns/op	    2360 B/op	       4 allocs/op
+BenchmarkLR33/N8192/F16/S6/K8      	    4560	     19358 ns/op	    2408 B/op	       4 allocs/op
+PASS
+
+=== bench-binary-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR33/N17/F1/S0/K2         	   30194	      2843 ns/op	    1816 B/op	       6 allocs/op
+BenchmarkLR33/N17/F1/S0/K8         	   33435	      3074 ns/op	    1864 B/op	       6 allocs/op
+BenchmarkLR33/N511/F16/S0/K2       	    2443	     51909 ns/op	   18488 B/op	       4 allocs/op
+BenchmarkLR33/N511/F16/S0/K8       	    2473	     49928 ns/op	   18536 B/op	       4 allocs/op
+BenchmarkLR33/N512/F16/S0/K2       	     930	    100657 ns/op	   35224 B/op	      10 allocs/op
+BenchmarkLR33/N512/F16/S0/K8       	     889	    123337 ns/op	   35272 B/op	      10 allocs/op
+BenchmarkLR33/N512/F1/S0/K2        	   10000	      9579 ns/op	    4472 B/op	      10 allocs/op
+BenchmarkLR33/N512/F1/S0/K8        	   10000	     10248 ns/op	    4520 B/op	      10 allocs/op
+BenchmarkLR33/N1024/F16/S0/K2      	     855	    116226 ns/op	   35224 B/op	      10 allocs/op
+BenchmarkLR33/N1024/F16/S0/K8      	     892	    120146 ns/op	   35272 B/op	      10 allocs/op
+BenchmarkLR33/N8192/F16/S0/K2      	     423	    216750 ns/op	   72168 B/op	      15 allocs/op
+BenchmarkLR33/N8192/F16/S0/K8      	     559	    186415 ns/op	   72216 B/op	      15 allocs/op
+BenchmarkLR33/N65536/F16/S0/K2     	     288	    300836 ns/op	   72168 B/op	      15 allocs/op
+BenchmarkLR33/N65536/F16/S0/K8     	     405	    282791 ns/op	   72216 B/op	      15 allocs/op
+BenchmarkLR33/N65536/F0/S0/K2      	    5316	     21060 ns/op	      16 B/op	       1 allocs/op
+BenchmarkLR33/N65536/F0/S0/K8      	    5115	     20471 ns/op	      64 B/op	       1 allocs/op
+BenchmarkLR33/N65536/F1/S2/K2      	    2424	     36058 ns/op	    4472 B/op	      10 allocs/op
+BenchmarkLR33/N65536/F1/S2/K8      	    2145	     41242 ns/op	    4520 B/op	      10 allocs/op
+BenchmarkLR33/N65536/F1/S3/K2      	      52	   1846992 ns/op	    4456 B/op	       9 allocs/op
+BenchmarkLR33/N65536/F1/S3/K8      	      58	   1632010 ns/op	    4456 B/op	       9 allocs/op
+BenchmarkLR33/N65536/F16/S7/K2     	     126	    792311 ns/op	    2360 B/op	       4 allocs/op
+BenchmarkLR33/N65536/F16/S7/K8     	     132	    756845 ns/op	    2408 B/op	       4 allocs/op
+BenchmarkLR33/N8192/F16/S4/K2      	     183	    520409 ns/op	  295568 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S4/K8      	     186	    517774 ns/op	  295616 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S5/K2      	     189	    530160 ns/op	  295568 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S5/K8      	     188	    549247 ns/op	  295616 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S6/K2      	    5071	     18661 ns/op	    2360 B/op	       4 allocs/op
+BenchmarkLR33/N8192/F16/S6/K8      	    5164	     19570 ns/op	    2408 B/op	       4 allocs/op
+PASS
+
+=== bench-binary-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR33/N17/F1/S0/K2         	   31148	      3074 ns/op	    1816 B/op	       6 allocs/op
+BenchmarkLR33/N17/F1/S0/K8         	   32158	      3300 ns/op	    1864 B/op	       6 allocs/op
+BenchmarkLR33/N511/F16/S0/K2       	    2732	     48664 ns/op	   18488 B/op	       4 allocs/op
+BenchmarkLR33/N511/F16/S0/K8       	    2424	     50828 ns/op	   18536 B/op	       4 allocs/op
+BenchmarkLR33/N512/F16/S0/K2       	     838	    103822 ns/op	   35224 B/op	      10 allocs/op
+BenchmarkLR33/N512/F16/S0/K8       	     981	    102968 ns/op	   35272 B/op	      10 allocs/op
+BenchmarkLR33/N512/F1/S0/K2        	   10000	      9842 ns/op	    4472 B/op	      10 allocs/op
+BenchmarkLR33/N512/F1/S0/K8        	   10000	     10764 ns/op	    4520 B/op	      10 allocs/op
+BenchmarkLR33/N1024/F16/S0/K2      	     822	    124418 ns/op	   35224 B/op	      10 allocs/op
+BenchmarkLR33/N1024/F16/S0/K8      	     854	    119826 ns/op	   35272 B/op	      10 allocs/op
+BenchmarkLR33/N8192/F16/S0/K2      	     488	    197042 ns/op	   72168 B/op	      15 allocs/op
+BenchmarkLR33/N8192/F16/S0/K8      	     543	    197274 ns/op	   72216 B/op	      15 allocs/op
+BenchmarkLR33/N65536/F16/S0/K2     	     440	    260608 ns/op	   72168 B/op	      15 allocs/op
+BenchmarkLR33/N65536/F16/S0/K8     	     451	    235061 ns/op	   72216 B/op	      15 allocs/op
+BenchmarkLR33/N65536/F0/S0/K2      	    5413	     27584 ns/op	      16 B/op	       1 allocs/op
+BenchmarkLR33/N65536/F0/S0/K8      	    4705	     19888 ns/op	      64 B/op	       1 allocs/op
+BenchmarkLR33/N65536/F1/S2/K2      	    2500	     38503 ns/op	    4472 B/op	      10 allocs/op
+BenchmarkLR33/N65536/F1/S2/K8      	    2498	     36414 ns/op	    4520 B/op	      10 allocs/op
+BenchmarkLR33/N65536/F1/S3/K2      	      50	   1802862 ns/op	    4456 B/op	       9 allocs/op
+BenchmarkLR33/N65536/F1/S3/K8      	      57	   1683764 ns/op	    4456 B/op	       9 allocs/op
+BenchmarkLR33/N65536/F16/S7/K2     	     132	    789107 ns/op	    2360 B/op	       4 allocs/op
+BenchmarkLR33/N65536/F16/S7/K8     	     128	    776045 ns/op	    2408 B/op	       4 allocs/op
+BenchmarkLR33/N8192/F16/S4/K2      	     180	    604740 ns/op	  295568 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S4/K8      	     189	    540083 ns/op	  295616 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S5/K2      	     194	    530850 ns/op	  295568 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S5/K8      	     187	    534608 ns/op	  295616 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S6/K2      	    5059	     19073 ns/op	    2360 B/op	       4 allocs/op
+BenchmarkLR33/N8192/F16/S6/K8      	    4636	     25212 ns/op	    2408 B/op	       4 allocs/op
+PASS
+
+=== bench-bound-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR33/N17/F1/S0/K2         	   35196	      2700 ns/op	    1816 B/op	       6 allocs/op
+BenchmarkLR33/N17/F1/S0/K8         	   34488	      2972 ns/op	    1864 B/op	       6 allocs/op
+BenchmarkLR33/N511/F16/S0/K2       	    2628	     48320 ns/op	   18488 B/op	       4 allocs/op
+BenchmarkLR33/N511/F16/S0/K8       	    2593	     47503 ns/op	   18536 B/op	       4 allocs/op
+BenchmarkLR33/N512/F16/S0/K2       	    1077	     98582 ns/op	   35224 B/op	      10 allocs/op
+BenchmarkLR33/N512/F16/S0/K8       	     969	    105377 ns/op	   35272 B/op	      10 allocs/op
+BenchmarkLR33/N512/F1/S0/K2        	   10000	      9959 ns/op	    4472 B/op	      10 allocs/op
+BenchmarkLR33/N512/F1/S0/K8        	   10000	     10730 ns/op	    4520 B/op	      10 allocs/op
+BenchmarkLR33/N1024/F16/S0/K2      	     715	    119545 ns/op	   35224 B/op	      10 allocs/op
+BenchmarkLR33/N1024/F16/S0/K8      	     902	    117032 ns/op	   35272 B/op	      10 allocs/op
+BenchmarkLR33/N8192/F16/S0/K2      	     512	    192290 ns/op	   72168 B/op	      15 allocs/op
+BenchmarkLR33/N8192/F16/S0/K8      	     549	    187653 ns/op	   72216 B/op	      15 allocs/op
+BenchmarkLR33/N65536/F16/S0/K2     	     358	    277512 ns/op	   72168 B/op	      15 allocs/op
+BenchmarkLR33/N65536/F16/S0/K8     	     416	    231928 ns/op	   72216 B/op	      15 allocs/op
+BenchmarkLR33/N65536/F0/S0/K2      	    4840	     21475 ns/op	      16 B/op	       1 allocs/op
+BenchmarkLR33/N65536/F0/S0/K8      	    5030	     20282 ns/op	      64 B/op	       1 allocs/op
+BenchmarkLR33/N65536/F1/S2/K2      	    3055	     31876 ns/op	    4472 B/op	      10 allocs/op
+BenchmarkLR33/N65536/F1/S2/K8      	    2650	     81141 ns/op	    4520 B/op	      10 allocs/op
+BenchmarkLR33/N65536/F1/S3/K2      	      61	   1644047 ns/op	    4456 B/op	       9 allocs/op
+BenchmarkLR33/N65536/F1/S3/K8      	      48	   1785365 ns/op	    4456 B/op	       9 allocs/op
+BenchmarkLR33/N65536/F16/S7/K2     	    2745	     36352 ns/op	    2360 B/op	       4 allocs/op
+BenchmarkLR33/N65536/F16/S7/K8     	    2816	     36707 ns/op	    2408 B/op	       4 allocs/op
+BenchmarkLR33/N8192/F16/S4/K2      	     186	    550446 ns/op	  295568 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S4/K8      	     170	    601964 ns/op	  295616 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S5/K2      	     183	    540021 ns/op	  295568 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S5/K8      	     186	    528802 ns/op	  295616 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S6/K2      	    5931	     17663 ns/op	    2360 B/op	       4 allocs/op
+BenchmarkLR33/N8192/F16/S6/K8      	    4723	     18226 ns/op	    2408 B/op	       4 allocs/op
+PASS
+
+=== bench-bound-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR33/N17/F1/S0/K2         	   35758	      2773 ns/op	    1816 B/op	       6 allocs/op
+BenchmarkLR33/N17/F1/S0/K8         	   35653	      3002 ns/op	    1864 B/op	       6 allocs/op
+BenchmarkLR33/N511/F16/S0/K2       	    2670	     51259 ns/op	   18488 B/op	       4 allocs/op
+BenchmarkLR33/N511/F16/S0/K8       	    2659	     48816 ns/op	   18536 B/op	       4 allocs/op
+BenchmarkLR33/N512/F16/S0/K2       	     950	    142486 ns/op	   35224 B/op	      10 allocs/op
+BenchmarkLR33/N512/F16/S0/K8       	     958	    103689 ns/op	   35272 B/op	      10 allocs/op
+BenchmarkLR33/N512/F1/S0/K2        	   10000	     22642 ns/op	    4472 B/op	      10 allocs/op
+BenchmarkLR33/N512/F1/S0/K8        	    9442	     11395 ns/op	    4520 B/op	      10 allocs/op
+BenchmarkLR33/N1024/F16/S0/K2      	     856	    115242 ns/op	   35224 B/op	      10 allocs/op
+BenchmarkLR33/N1024/F16/S0/K8      	     822	    117941 ns/op	   35272 B/op	      10 allocs/op
+BenchmarkLR33/N8192/F16/S0/K2      	     390	    242585 ns/op	   72168 B/op	      15 allocs/op
+BenchmarkLR33/N8192/F16/S0/K8      	     518	    211775 ns/op	   72216 B/op	      15 allocs/op
+BenchmarkLR33/N65536/F16/S0/K2     	     324	    295366 ns/op	   72168 B/op	      15 allocs/op
+BenchmarkLR33/N65536/F16/S0/K8     	     445	    226471 ns/op	   72216 B/op	      15 allocs/op
+BenchmarkLR33/N65536/F0/S0/K2      	    5151	     19724 ns/op	      16 B/op	       1 allocs/op
+BenchmarkLR33/N65536/F0/S0/K8      	    4972	     20604 ns/op	      64 B/op	       1 allocs/op
+BenchmarkLR33/N65536/F1/S2/K2      	    2890	     32876 ns/op	    4472 B/op	      10 allocs/op
+BenchmarkLR33/N65536/F1/S2/K8      	    3064	     31217 ns/op	    4520 B/op	      10 allocs/op
+BenchmarkLR33/N65536/F1/S3/K2      	      62	   1618857 ns/op	    4456 B/op	       9 allocs/op
+BenchmarkLR33/N65536/F1/S3/K8      	      51	   1828275 ns/op	    4456 B/op	       9 allocs/op
+BenchmarkLR33/N65536/F16/S7/K2     	    2799	     36127 ns/op	    2360 B/op	       4 allocs/op
+BenchmarkLR33/N65536/F16/S7/K8     	    2758	     35140 ns/op	    2408 B/op	       4 allocs/op
+BenchmarkLR33/N8192/F16/S4/K2      	     176	    546575 ns/op	  295568 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S4/K8      	     189	    549401 ns/op	  295616 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S5/K2      	     100	   1535957 ns/op	  295568 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S5/K8      	     103	    839085 ns/op	  295616 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S6/K2      	    4890	     17748 ns/op	    2360 B/op	       4 allocs/op
+BenchmarkLR33/N8192/F16/S6/K8      	    4879	     18752 ns/op	    2408 B/op	       4 allocs/op
+PASS
+
+=== bench-bound-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR33/N17/F1/S0/K2         	   35790	      2758 ns/op	    1816 B/op	       6 allocs/op
+BenchmarkLR33/N17/F1/S0/K8         	   33243	      3257 ns/op	    1864 B/op	       6 allocs/op
+BenchmarkLR33/N511/F16/S0/K2       	    2113	     52958 ns/op	   18488 B/op	       4 allocs/op
+BenchmarkLR33/N511/F16/S0/K8       	    2497	     72036 ns/op	   18536 B/op	       4 allocs/op
+BenchmarkLR33/N512/F16/S0/K2       	    1017	    104332 ns/op	   35224 B/op	      10 allocs/op
+BenchmarkLR33/N512/F16/S0/K8       	     951	    107838 ns/op	   35272 B/op	      10 allocs/op
+BenchmarkLR33/N512/F1/S0/K2        	   10000	     10493 ns/op	    4472 B/op	      10 allocs/op
+BenchmarkLR33/N512/F1/S0/K8        	   10000	     11195 ns/op	    4520 B/op	      10 allocs/op
+BenchmarkLR33/N1024/F16/S0/K2      	     829	    124395 ns/op	   35224 B/op	      10 allocs/op
+BenchmarkLR33/N1024/F16/S0/K8      	     848	    118609 ns/op	   35272 B/op	      10 allocs/op
+BenchmarkLR33/N8192/F16/S0/K2      	     417	    210663 ns/op	   72168 B/op	      15 allocs/op
+BenchmarkLR33/N8192/F16/S0/K8      	     492	    200242 ns/op	   72216 B/op	      15 allocs/op
+BenchmarkLR33/N65536/F16/S0/K2     	     411	    278696 ns/op	   72168 B/op	      15 allocs/op
+BenchmarkLR33/N65536/F16/S0/K8     	     451	    253284 ns/op	   72216 B/op	      15 allocs/op
+BenchmarkLR33/N65536/F0/S0/K2      	    4800	     19479 ns/op	      16 B/op	       1 allocs/op
+BenchmarkLR33/N65536/F0/S0/K8      	    5365	     21083 ns/op	      64 B/op	       1 allocs/op
+BenchmarkLR33/N65536/F1/S2/K2      	    3116	     31926 ns/op	    4472 B/op	      10 allocs/op
+BenchmarkLR33/N65536/F1/S2/K8      	    3440	     31191 ns/op	    4520 B/op	      10 allocs/op
+BenchmarkLR33/N65536/F1/S3/K2      	      63	   1613398 ns/op	    4456 B/op	       9 allocs/op
+BenchmarkLR33/N65536/F1/S3/K8      	      54	   1636229 ns/op	    4456 B/op	       9 allocs/op
+BenchmarkLR33/N65536/F16/S7/K2     	    3151	     35426 ns/op	    2360 B/op	       4 allocs/op
+BenchmarkLR33/N65536/F16/S7/K8     	    1986	     48340 ns/op	    2408 B/op	       4 allocs/op
+BenchmarkLR33/N8192/F16/S4/K2      	     170	    568881 ns/op	  295568 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S4/K8      	     176	    570668 ns/op	  295616 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S5/K2      	     175	    553391 ns/op	  295568 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S5/K8      	     190	    519758 ns/op	  295616 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S6/K2      	    5137	     17363 ns/op	    2360 B/op	       4 allocs/op
+BenchmarkLR33/N8192/F16/S6/K8      	    4797	     18777 ns/op	    2408 B/op	       4 allocs/op
+PASS
+
+=== bench-merge-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR33/N17/F1/S0/K2         	   34958	      2730 ns/op	    1816 B/op	       6 allocs/op
+BenchmarkLR33/N17/F1/S0/K8         	   33676	      2861 ns/op	    1864 B/op	       6 allocs/op
+BenchmarkLR33/N511/F16/S0/K2       	    2744	     46931 ns/op	   18488 B/op	       4 allocs/op
+BenchmarkLR33/N511/F16/S0/K8       	    2605	     47856 ns/op	   18536 B/op	       4 allocs/op
+BenchmarkLR33/N512/F16/S0/K2       	    1012	     99166 ns/op	   40600 B/op	      11 allocs/op
+BenchmarkLR33/N512/F16/S0/K8       	    1004	    103021 ns/op	   40648 B/op	      11 allocs/op
+BenchmarkLR33/N512/F1/S0/K2        	   10000	     10012 ns/op	    4472 B/op	      10 allocs/op
+BenchmarkLR33/N512/F1/S0/K8        	   10000	     11985 ns/op	    4520 B/op	      10 allocs/op
+BenchmarkLR33/N1024/F16/S0/K2      	     381	    569866 ns/op	   41752 B/op	      11 allocs/op
+BenchmarkLR33/N1024/F16/S0/K8      	     818	    123861 ns/op	   41800 B/op	      11 allocs/op
+BenchmarkLR33/N8192/F16/S0/K2      	     361	    258108 ns/op	   72168 B/op	      15 allocs/op
+BenchmarkLR33/N8192/F16/S0/K8      	     531	    218040 ns/op	   72216 B/op	      15 allocs/op
+BenchmarkLR33/N65536/F16/S0/K2     	     349	    278749 ns/op	   72168 B/op	      15 allocs/op
+BenchmarkLR33/N65536/F16/S0/K8     	     456	    222442 ns/op	   72216 B/op	      15 allocs/op
+BenchmarkLR33/N65536/F0/S0/K2      	    5276	     18916 ns/op	      16 B/op	       1 allocs/op
+BenchmarkLR33/N65536/F0/S0/K8      	    5246	     19299 ns/op	      64 B/op	       1 allocs/op
+BenchmarkLR33/N65536/F1/S2/K2      	    3074	     28526 ns/op	    4472 B/op	      10 allocs/op
+BenchmarkLR33/N65536/F1/S2/K8      	    3045	     28975 ns/op	    4520 B/op	      10 allocs/op
+BenchmarkLR33/N65536/F1/S3/K2      	      58	   1711980 ns/op	    4456 B/op	       9 allocs/op
+BenchmarkLR33/N65536/F1/S3/K8      	      60	   1647987 ns/op	    4456 B/op	       9 allocs/op
+BenchmarkLR33/N65536/F16/S7/K2     	    2506	     34905 ns/op	    2360 B/op	       4 allocs/op
+BenchmarkLR33/N65536/F16/S7/K8     	    2718	     40106 ns/op	    2408 B/op	       4 allocs/op
+BenchmarkLR33/N8192/F16/S4/K2      	     180	    550066 ns/op	  295568 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S4/K8      	     183	    540739 ns/op	  295616 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S5/K2      	     187	    550764 ns/op	  295568 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S5/K8      	     181	    536762 ns/op	  295616 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S6/K2      	    4990	     18262 ns/op	    2360 B/op	       4 allocs/op
+BenchmarkLR33/N8192/F16/S6/K8      	    4634	     56437 ns/op	    2408 B/op	       4 allocs/op
+PASS
+
+=== bench-merge-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR33/N17/F1/S0/K2         	   29635	      3005 ns/op	    1816 B/op	       6 allocs/op
+BenchmarkLR33/N17/F1/S0/K8         	   35347	      3010 ns/op	    1864 B/op	       6 allocs/op
+BenchmarkLR33/N511/F16/S0/K2       	    1920	     48997 ns/op	   18488 B/op	       4 allocs/op
+BenchmarkLR33/N511/F16/S0/K8       	    1902	     52031 ns/op	   18536 B/op	       4 allocs/op
+BenchmarkLR33/N512/F16/S0/K2       	     858	    104213 ns/op	   40600 B/op	      11 allocs/op
+BenchmarkLR33/N512/F16/S0/K8       	     962	    107812 ns/op	   40648 B/op	      11 allocs/op
+BenchmarkLR33/N512/F1/S0/K2        	   10000	     10184 ns/op	    4472 B/op	      10 allocs/op
+BenchmarkLR33/N512/F1/S0/K8        	   10000	     10765 ns/op	    4520 B/op	      10 allocs/op
+BenchmarkLR33/N1024/F16/S0/K2      	     862	    125568 ns/op	   41752 B/op	      11 allocs/op
+BenchmarkLR33/N1024/F16/S0/K8      	     889	    124420 ns/op	   41800 B/op	      11 allocs/op
+BenchmarkLR33/N8192/F16/S0/K2      	     440	    211150 ns/op	   72168 B/op	      15 allocs/op
+BenchmarkLR33/N8192/F16/S0/K8      	     520	    195768 ns/op	   72216 B/op	      15 allocs/op
+BenchmarkLR33/N65536/F16/S0/K2     	     328	    263852 ns/op	   72168 B/op	      15 allocs/op
+BenchmarkLR33/N65536/F16/S0/K8     	     427	    224924 ns/op	   72216 B/op	      15 allocs/op
+BenchmarkLR33/N65536/F0/S0/K2      	    5209	     19469 ns/op	      16 B/op	       1 allocs/op
+BenchmarkLR33/N65536/F0/S0/K8      	    5350	     19719 ns/op	      64 B/op	       1 allocs/op
+BenchmarkLR33/N65536/F1/S2/K2      	    3510	     54677 ns/op	    4472 B/op	      10 allocs/op
+BenchmarkLR33/N65536/F1/S2/K8      	    2935	     31588 ns/op	    4520 B/op	      10 allocs/op
+BenchmarkLR33/N65536/F1/S3/K2      	      57	   1589563 ns/op	    4456 B/op	       9 allocs/op
+BenchmarkLR33/N65536/F1/S3/K8      	      58	   1664637 ns/op	    4456 B/op	       9 allocs/op
+BenchmarkLR33/N65536/F16/S7/K2     	    3115	     32921 ns/op	    2360 B/op	       4 allocs/op
+BenchmarkLR33/N65536/F16/S7/K8     	    3012	     34923 ns/op	    2408 B/op	       4 allocs/op
+BenchmarkLR33/N8192/F16/S4/K2      	     198	    516622 ns/op	  295568 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S4/K8      	     199	    514916 ns/op	  295616 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S5/K2      	     181	    548419 ns/op	  295568 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S5/K8      	     187	    529933 ns/op	  295616 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S6/K2      	    4990	     17536 ns/op	    2360 B/op	       4 allocs/op
+BenchmarkLR33/N8192/F16/S6/K8      	    4938	     18986 ns/op	    2408 B/op	       4 allocs/op
+PASS
+
+=== bench-merge-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkLR33/N17/F1/S0/K2         	   27382	      3156 ns/op	    1816 B/op	       6 allocs/op
+BenchmarkLR33/N17/F1/S0/K8         	   34348	      3091 ns/op	    1864 B/op	       6 allocs/op
+BenchmarkLR33/N511/F16/S0/K2       	    2184	     49364 ns/op	   18488 B/op	       4 allocs/op
+BenchmarkLR33/N511/F16/S0/K8       	    2655	     48660 ns/op	   18536 B/op	       4 allocs/op
+BenchmarkLR33/N512/F16/S0/K2       	    1038	    102458 ns/op	   40600 B/op	      11 allocs/op
+BenchmarkLR33/N512/F16/S0/K8       	    1017	    102182 ns/op	   40648 B/op	      11 allocs/op
+BenchmarkLR33/N512/F1/S0/K2        	   10000	     10159 ns/op	    4472 B/op	      10 allocs/op
+BenchmarkLR33/N512/F1/S0/K8        	   10000	     10991 ns/op	    4520 B/op	      10 allocs/op
+BenchmarkLR33/N1024/F16/S0/K2      	     849	    120161 ns/op	   41752 B/op	      11 allocs/op
+BenchmarkLR33/N1024/F16/S0/K8      	     892	    121412 ns/op	   41800 B/op	      11 allocs/op
+BenchmarkLR33/N8192/F16/S0/K2      	     442	    203709 ns/op	   72168 B/op	      15 allocs/op
+BenchmarkLR33/N8192/F16/S0/K8      	     510	    200069 ns/op	   72216 B/op	      15 allocs/op
+BenchmarkLR33/N65536/F16/S0/K2     	     370	    266162 ns/op	   72168 B/op	      15 allocs/op
+BenchmarkLR33/N65536/F16/S0/K8     	     456	    217964 ns/op	   72216 B/op	      15 allocs/op
+BenchmarkLR33/N65536/F0/S0/K2      	    4890	     19935 ns/op	      16 B/op	       1 allocs/op
+BenchmarkLR33/N65536/F0/S0/K8      	    5288	     20630 ns/op	      64 B/op	       1 allocs/op
+BenchmarkLR33/N65536/F1/S2/K2      	    3052	     30680 ns/op	    4472 B/op	      10 allocs/op
+BenchmarkLR33/N65536/F1/S2/K8      	    2377	     39954 ns/op	    4520 B/op	      10 allocs/op
+BenchmarkLR33/N65536/F1/S3/K2      	      52	   1776958 ns/op	    4456 B/op	       9 allocs/op
+BenchmarkLR33/N65536/F1/S3/K8      	      62	   1579432 ns/op	    4456 B/op	       9 allocs/op
+BenchmarkLR33/N65536/F16/S7/K2     	    2888	     35888 ns/op	    2360 B/op	       4 allocs/op
+BenchmarkLR33/N65536/F16/S7/K8     	    2718	     38034 ns/op	    2408 B/op	       4 allocs/op
+BenchmarkLR33/N8192/F16/S4/K2      	     141	    648951 ns/op	  295568 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S4/K8      	     148	    679170 ns/op	  295616 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S5/K2      	     164	    638921 ns/op	  295568 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S5/K8      	     147	    698488 ns/op	  295616 B/op	      34 allocs/op
+BenchmarkLR33/N8192/F16/S6/K2      	    4766	     21237 ns/op	    2360 B/op	       4 allocs/op
+BenchmarkLR33/N8192/F16/S6/K8      	    4536	     21165 ns/op	    2408 B/op	       4 allocs/op
+PASS

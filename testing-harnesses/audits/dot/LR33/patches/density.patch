@@ -1,0 +1,107 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -83985,29 +83985,91 @@
+ 
+ func (m *authMigrator) candidates(i int, sk []uint64, windowed bool) []int {
+ 	history := m.byKey[m.order[i].bucket+"\x00"+m.order[i].key]
+-	score := make(map[int]int, len(history))
+-	for _, f := range sk {
+-		for _, j := range m.index[f] {
+-			score[j]++
+-		}
+-	}
++	var extra map[int]int
+ 	if q := m.pol.similarity; q != nil && !q.failed {
+ 		m.rep.SimilarityQueries++
+ 		start := time.Now()
+-		extra, err := m.indexedCandidates(i, sk, windowed)
++		rows, err := m.indexedCandidates(i, sk, windowed)
+ 		m.rep.SimilarityLookupNanos += time.Since(start).Nanoseconds()
+ 		if err != nil {
+ 			q.failed = true
+ 		} else {
+-			m.rep.SimilarityMatches += len(extra)
+-			for j, n := range extra {
+-				score[j] += n
++			m.rep.SimilarityMatches += len(rows)
++			extra = rows
++		}
++	}
++	k := m.pol.Candidates
++	boundedHistory := len(history) >= 512 && k > 0 && k <= 8
++	hint := len(history)
++	if boundedHistory {
++		// Count possible unique score-map positions, without touching the posts.
++		// Saturate at the quarter-history budget; dense queries keep stock ranking.
++		budget := len(history) / 4
++		upper := len(extra)
++		for _, f := range sk {
++			if upper > budget {
++				break
++			}
++			n := len(m.index[f])
++			if n > budget-upper {
++				upper = budget + 1
++				break
++			}
++			upper += n
++		}
++		boundedHistory = upper <= budget
++		if boundedHistory {
++			for i := 1; i < len(history); i++ {
++				if history[i-1] >= history[i] {
++					boundedHistory = false
++					break
++				}
+ 			}
+ 		}
++		if boundedHistory {
++			hint = k + min(upper, len(sk)*4)
++		}
+ 	}
+-	// Same-key neighbours are always worth a trial: version histories are the common case.
+-	for _, j := range history {
+-		score[j] += 1
++	score := make(map[int]int, hint)
++	for _, f := range sk {
++		for _, j := range m.index[f] {
++			score[j]++
++		}
++	}
++	for j, n := range extra {
++		score[j] += n
++	}
++	if boundedHistory {
++		// Known scores are complete after adding the exact same-key membership bonus.
++		for j := range score {
++			if _, ok := slices.BinarySearch(history, j); ok {
++				score[j]++
++			}
++		}
++		// Any unseen history-only index scores exactly one. If k known eligible
++		// candidates score strictly more, their identities already decide the outcome.
++		ls := 0
++		for j, n := range score {
++			if n > 1 && m.canUseDeltaBase(j, windowed) {
++				ls++
++				if ls == k {
++					break
++				}
++			}
++		}
++		// On a strict history, later positions win score-one ties. Retain at
++		// most k eligible history-only rows; every omitted row has k better peers.
++		for p := len(history) - 1; p >= 0 && ls < k; p-- {
++			j := history[p]
++			if _, ok := score[j]; !ok && m.canUseDeltaBase(j, windowed) {
++				score[j] = 1
++				ls++
++			}
++		}
++	} else {
++		for _, j := range history {
++			score[j]++
++		}
+ 	}
+ 	type cs struct{ j, n int }
+ 	if k := m.pol.Candidates; k > 0 && k <= 8 {
