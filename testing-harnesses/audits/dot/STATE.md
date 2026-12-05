@@ -1,5 +1,6 @@
 # ZeroS3 Dot research state
 
-- MA58 closed EFFECTIVE, 2026-12-05T12:06:51Z. Exact bounded ranking takes 12.00 to 1.57 ms, 2.76 MB to 12.6 kB at 32,768 tied candidates. Native 8,192-key alias metadata builder uses 17.67 to 15.14 MB allocated; individual scoped outside-root patch remains separate. Independently fixed io.Writer byte counts with unchanged envelope payload and piece boundaries.
-- Reviewed DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43 lines 90393–91192. Latest upstream observed fa57fbe5ea07013ee4e0b216cb113196bd9cc0ed.
-- Next: MA59 cold optimizer generate and actual phase attribution, starting at DF39 line 91193 or the equivalent in newest closed source. Repeated base-index evidence can drive the following LR38. No lease claimed.
+- MA59 ACTIVE, owner 399af230379ff54117d3921860eab6cf, lease through 2026-12-05T12:54:13Z.
+- MA58 closed 6210373d3f8c8d12b711c29bf727aba3e630fd9c. DF40 is still active at fa57fbe5e; closed pin DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43. Duet F21 is unrelated. Read-only refs in MA59/raw/refs-claim.txt.
+- Stock native local-read recovery test observed two missing options after the read recovered, on one and four planner workers. Fix and qualifications underway.
+- Next: separate generation timing and ordered tuple repeats, test window-index lifetime/forced collections, and verify the recovery patch. See MA59/PLAN.md.

@@ -1,0 +1,11 @@
+=== RUN   TestMA59TargetReadRecovery
+=== RUN   TestMA59TargetReadRecovery/workers-1
+    ma59_recovery_test.go:83: recovery divergence: gaps=0 trials=2 hits=2 options=5/7 graph=5863722118a04b58b2439be40994bc56ef859998a2eac8252178c8457438d00b/09b4c14849306ade9e594b37d0c51a6a004cd0a176431c66c0f14afe3e05d0a1
+=== RUN   TestMA59TargetReadRecovery/workers-4
+    ma59_recovery_test.go:83: recovery divergence: gaps=0 trials=2 hits=2 options=5/7 graph=5863722118a04b58b2439be40994bc56ef859998a2eac8252178c8457438d00b/09b4c14849306ade9e594b37d0c51a6a004cd0a176431c66c0f14afe3e05d0a1
+--- FAIL: TestMA59TargetReadRecovery (0.17s)
+    --- FAIL: TestMA59TargetReadRecovery/workers-1 (0.11s)
+    --- FAIL: TestMA59TargetReadRecovery/workers-4 (0.06s)
+FAIL
+exit status 1
+FAIL	zeros3	0.181s
