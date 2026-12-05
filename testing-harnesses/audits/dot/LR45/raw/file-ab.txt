@@ -1,0 +1,20 @@
+variant=stock
+=== RUN   TestMA73FileAboveAuthorityCutoff
+ma73-disk result=40eeedc78e024b6c885004474d97e170f636f16cecd2ebeaa44ca762835a7f8b size=35655723 record=8819 frames=35 indexB=35656233 indexCalls=35 encodeB=160235520 decodeB=35717120 tailB=65536
+--- PASS: TestMA73FileAboveAuthorityCutoff (0.68s)
+PASS
+variant=bound
+=== RUN   TestMA73FileAboveAuthorityCutoff
+ma73-disk result=40eeedc78e024b6c885004474d97e170f636f16cecd2ebeaa44ca762835a7f8b size=35655723 record=8819 frames=35 indexB=35656233 indexCalls=35 encodeB=160235520 decodeB=35717120 tailB=65536
+--- PASS: TestMA73FileAboveAuthorityCutoff (0.49s)
+PASS
+variant=bound-left-neartie
+=== RUN   TestMA73FileAboveAuthorityCutoff
+ma73-disk result=40eeedc78e024b6c885004474d97e170f636f16cecd2ebeaa44ca762835a7f8b size=35655723 record=8819 frames=35 indexB=35656233 indexCalls=35 encodeB=160235520 decodeB=35717120 tailB=65536
+--- PASS: TestMA73FileAboveAuthorityCutoff (0.57s)
+PASS
+variant=lru
+=== RUN   TestMA73FileAboveAuthorityCutoff
+ma73-disk result=40eeedc78e024b6c885004474d97e170f636f16cecd2ebeaa44ca762835a7f8b size=35655723 record=8819 frames=35 indexB=35656233 indexCalls=35 encodeB=160235520 decodeB=35717120 tailB=65536
+--- PASS: TestMA73FileAboveAuthorityCutoff (0.46s)
+PASS

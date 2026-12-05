@@ -1,0 +1,16 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -104053,6 +104053,13 @@
+ 
+ func (v *dwDcore_pageView) page(n int64) []byte {
+ 	if p, ok := v.pages[n]; ok {
++		for i, o := range v.order {
++			if o == n {
++				copy(v.order[i:], v.order[i+1:])
++				v.order[len(v.order)-1] = n
++				break
++			}
++		}
+ 		return p
+ 	}
+ 	off := n * v.psz

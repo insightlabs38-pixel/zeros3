@@ -1,0 +1,42 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -104175,8 +104175,8 @@
+ }
+ 
+ func (x *dwDcoreWIndex) near(v *dwDcore_pageView, t []byte, i, lo int, a, r int64) (n, back int, off int64) {
+-	for _, o := range [2]int64{a, r} {
+-		if o < 0 || o >= x.size || o == off && n > 0 {
++	for k, o := range [2]int64{a, r} {
++		if o < 0 || o >= x.size || (k != 0 && o == a) || (o == off && n > 0) {
+ 			continue
+ 		}
+ 		f := v.forward(o, t[i:])
+@@ -104204,14 +104204,22 @@
+ 		}
+ 		if e>>dwDcore_posBits == tag {
+ 			o := int64(e&dwDcore_posMask) - 1
++			penalty := 0
++			if loc > 0 && (hint < 0 || o-hint > dwDcoreNearRadius || hint-o > dwDcoreNearRadius) {
++				penalty = loc
++			}
++			bk := min(int64(i-lo), o)
++			// A later equal score loses by the original first-wins rule.
++			// Bound the most that either side can match before faulting a page.
++			maxForward := min(int64(len(t)-i), x.size-o)
++			if maxForward < int64(x.p.Window) || maxForward+bk-int64(penalty) <= int64(score) {
++				slot = (slot + 1) & x.tmask
++				continue
++			}
+ 			f := v.forward(o, t[i:])
+-			if f >= x.p.Window {
+-				bk := min(int64(i-lo), o)
++			if f >= x.p.Window && int64(f)+bk-int64(penalty) > int64(score) {
+ 				b := v.backward(o, t[i-int(bk):i])
+-				sc := f + b
+-				if loc > 0 && (hint < 0 || o-hint > dwDcoreNearRadius || hint-o > dwDcoreNearRadius) {
+-					sc -= loc
+-				}
++				sc := f + b - penalty
+ 				if sc > score {
+ 					score, n, back, off = sc, f+b, b, o-int64(b)
+ 				}
