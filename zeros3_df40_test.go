@@ -187,6 +187,11 @@ func TestDF40SealRoundTrip(t *testing.T) {
 	if !bytes.HasPrefix(all, mid) {
 		t.Fatal("logical journal prefix changed")
 	}
+	if err := s.nsConsolidate(true); err != nil { // B3: a checkpoint past the sealed end
+		t.Fatal(err)
+	}
+	df40Churn(t, s, r, 20)
+	all = df40Raw(t, s)
 	ns, contents := df40Namespace(t, s), df40Contents(t, s)
 	hist := df40History(t, s)
 	if err := s.Close(); err != nil {
@@ -273,6 +278,9 @@ func df40SealedStore(t *testing.T) (string, []byte) {
 	df40Churn(t, s, r, 300)
 	df40Seal(t, s)
 	df40Churn(t, s, r, 50)
+	if err := s.nsConsolidate(true); err != nil { // a checkpoint over all of it
+		t.Fatal(err)
+	}
 	all := df40Raw(t, s)
 	if err := s.Close(); err != nil {
 		t.Fatal(err)

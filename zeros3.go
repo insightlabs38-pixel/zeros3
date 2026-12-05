@@ -100,50 +100,50 @@ import (
 //    17115    Store: format, namespace, and object CRUD
 //    17851    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
 //    20507    Sealed journal history: segments, descriptor, logical reader, seal and unseal (DF40)
-//    23752    Version history/restore, history pruning, ListObjectsV2
-//    24362    SigV4 authentication (header and presigned-URL)
-//    25433    Request payload checksums and S3-shaped XML error/response types
-//    25896    HTTP routing and S3 operation handlers
-//    26600    Conditional operations (PUT/GET/HEAD preconditions)
-//    27767    CopyObject
-//    28069    Multipart upload
-//    29525    Stats and reachability scanning
-//    31193    Verify
-//    31409    Store locking and safe offline GC
-//    31737    Offline compaction (`zeros3 compact`)
-//    33273    Pack reclamation and repacking (`zeros3 repack`)
-//    34269    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    34729    Online maintenance: epochs, pins, live GC and repack (B4)
-//    37362    Optimization scheduling: dirty families, bounded slices (DF27)
-//    37789    Physical tiers: status and pack movement (`zeros3 tier`)
-//    38302    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    39477    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    42668    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    45044    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    45955    Delta sync client, credentials, and parallel transfer
-//    49207    Bulk logical-chunk transport (v2)
-//    50119    Recursive directory sync
-//    50424    Remote replication (`zeros3 replicate`)
-//    51535    Peer-assisted corruption repair (`zeros3 repair`)
-//    52237    Namespace (prefix/bucket) replication
-//    54267    Copy-on-write namespace fork (`zeros3 fork`)
-//    54475    Snapshots and restore
-//    55967    Structural diff and inspect (introspection)
-//    58438    Portable snapshot bundles (`zeros3 bundle`)
-//    59679    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    60551    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    79801    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    90550    Global representation-graph optimization: closure cost, search, transitions (B6)
-//    96898    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//    97673    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//    98805    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//    99981    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   100925    Verified decoded-window cache (B9)
-//   103211    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   104501    Windowed and estimated similarity deltas (extracted dcore)
-//   106562    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   114642    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   120914    CLI dispatch, HTTP server/startup, and main
+//    23728    Version history/restore, history pruning, ListObjectsV2
+//    24338    SigV4 authentication (header and presigned-URL)
+//    25409    Request payload checksums and S3-shaped XML error/response types
+//    25872    HTTP routing and S3 operation handlers
+//    26576    Conditional operations (PUT/GET/HEAD preconditions)
+//    27743    CopyObject
+//    28045    Multipart upload
+//    29501    Stats and reachability scanning
+//    31169    Verify
+//    31385    Store locking and safe offline GC
+//    31713    Offline compaction (`zeros3 compact`)
+//    33249    Pack reclamation and repacking (`zeros3 repack`)
+//    34245    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    34705    Online maintenance: epochs, pins, live GC and repack (B4)
+//    37338    Optimization scheduling: dirty families, bounded slices (DF27)
+//    37765    Physical tiers: status and pack movement (`zeros3 tier`)
+//    38278    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    39453    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    42644    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    45020    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    45931    Delta sync client, credentials, and parallel transfer
+//    49183    Bulk logical-chunk transport (v2)
+//    50095    Recursive directory sync
+//    50400    Remote replication (`zeros3 replicate`)
+//    51511    Peer-assisted corruption repair (`zeros3 repair`)
+//    52213    Namespace (prefix/bucket) replication
+//    54243    Copy-on-write namespace fork (`zeros3 fork`)
+//    54451    Snapshots and restore
+//    55943    Structural diff and inspect (introspection)
+//    58414    Portable snapshot bundles (`zeros3 bundle`)
+//    59655    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    60527    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    79777    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    90526    Global representation-graph optimization: closure cost, search, transitions (B6)
+//    96874    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//    97649    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//    98781    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//    99957    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   100901    Verified decoded-window cache (B9)
+//   103187    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   104477    Windowed and estimated similarity deltas (extracted dcore)
+//   106538    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   114618    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   120890    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -21161,8 +21161,9 @@ type SealReport struct {
 	Reason         string `json:"reason,omitempty"`
 }
 
-// sealOptions bounds one seal. limit 0 seals up to the published namespace
-// checkpoint; min is the smallest range worth a new segment.
+// sealOptions bounds one seal: up to limit, a frame boundary of the durable
+// journal whose frame has sequence limitSeq (0: the published namespace
+// checkpoint's); min is the smallest range worth a new segment.
 type sealOptions struct {
 	limit, limitSeq int64
 	min             int64
@@ -21553,40 +21554,27 @@ func (f storeFormat) sealEligible() bool {
 	return slices.Contains(f.Features, journalSealFeature) || f.JournalSeal == journalSealAuto
 }
 
-// maintainJournalSeal is the maintenance step: when at least min unsealed
-// journal bytes exist it publishes a namespace checkpoint covering them (if
-// the store publishes checkpoints and the published one does not cover them)
-// and seals up to it; it always retries a deferred retirement. Stores without
-// the journalseal feature and grouped journals are left alone.
+// maintainJournalSeal is the maintenance step: once at least min unsealed,
+// durable journal bytes exist it seals them, preferring to stop at the
+// published namespace checkpoint when that covers min bytes or more (an open
+// then reads no sealed byte beyond the segment digests), else at the durable
+// end. It publishes no checkpoint of its own: an uncovered sealed prefix is
+// replayed through the segments, every block checked. It always retries a
+// deferred retirement. Stores that are not seal-eligible and grouped journals
+// are left alone.
 func (s *Store) maintainJournalSeal(min int64) (SealReport, error) {
 	j := s.journal
 	if j == nil || j.log == nil || j.group != nil || !s.formatSnapshot().sealEligible() {
 		return SealReport{Reason: "not sealable"}, nil
 	}
 	sealed := j.log.sealedEnd()
-	end, _ := s.journalEnd()
-	if end-sealed >= min {
-		s.mu.Lock()
-		covered := int64(0)
-		if g := s.ns.gen; g != nil && g.meta.Published {
-			covered = g.meta.Offset
-		}
-		publish := s.ns.publish && !s.ns.busy && !s.ns.closing && covered-sealed < min
-		if publish {
-			s.ns.busy = true
-		}
-		s.mu.Unlock()
-		if publish {
-			err := s.nsConsolidate(true)
-			s.mu.Lock()
-			s.ns.busy = false
-			s.mu.Unlock()
-			if err != nil {
-				return SealReport{}, fmt.Errorf("publishing the checkpoint to seal up to: %w", err)
-			}
-		}
+	end, seq := s.journalEnd()
+	s.mu.Lock()
+	if g := s.ns.gen; g != nil && g.meta.Published && g.meta.Offset-sealed >= min {
+		end, seq = g.meta.Offset, g.meta.Sequence
 	}
-	return s.sealJournal(sealOptions{min: min})
+	s.mu.Unlock()
+	return s.sealJournal(sealOptions{limit: end, limitSeq: int64(seq), min: min})
 }
 
 // SealCommandReport is what `zeros3 journal seal` prints.
@@ -21595,9 +21583,8 @@ type SealCommandReport struct {
 	Seal     SealReport `json:"seal"`
 }
 
-// sealJournalStore seals an offline store's journal up to its durable end:
-// it publishes a namespace checkpoint first, then seals everything it covers.
-// A store without the journalseal feature is upgraded only with upgrade.
+// sealJournalStore seals an offline store's journal up to its durable end. A
+// store that predates sealing is upgraded only with upgrade.
 func sealJournalStore(root string, upgrade bool, min int64) (SealCommandReport, error) {
 	var out SealCommandReport
 	lock, err := acquireStoreLock(root, true)
@@ -21622,19 +21609,8 @@ func sealJournalStore(root string, upgrade bool, min int64) (SealCommandReport, 
 		}
 		out.Upgraded = true
 	}
-	end, _ := s.journalEnd()
-	s.mu.Lock()
-	covered := int64(-1)
-	if g := s.ns.gen; g != nil && g.meta.Published {
-		covered = g.meta.Offset
-	}
-	s.mu.Unlock()
-	if covered != end && end > 0 {
-		if err := s.nsConsolidate(true); err != nil {
-			return out, fmt.Errorf("publishing the namespace checkpoint: %w", err)
-		}
-	}
-	out.Seal, err = s.sealJournal(sealOptions{min: min})
+	end, seq := s.journalEnd()
+	out.Seal, err = s.sealJournal(sealOptions{limit: end, limitSeq: int64(seq), min: min})
 	return out, err
 }
 
