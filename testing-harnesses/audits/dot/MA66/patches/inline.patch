@@ -1,0 +1,17 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -95539,6 +95539,14 @@
+ 	lvl0 := p.level(int64(len(b)))
+ 	const slice = 4 << 20
+ 	parts := (n + slice - 1) / slice
++	if parts == 1 {
++		lvl := lvl0
++		f := rsScan(nil, b, 0, n, 0, &lvl, 2*p.MaxFeat+64)
++		if len(f) == 0 {
++			return nil, lvl
++		}
++		return rsNorm(f, lvl), lvl
++	}
+ 	outs := make([][]rsFeat, parts)
+ 	lvls := make([]uint8, parts)
+ 	var wg sync.WaitGroup

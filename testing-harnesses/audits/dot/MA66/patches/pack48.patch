@@ -1,0 +1,93 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -91361,7 +91361,7 @@
+ 			}
+ 		}
+ 		g.rs = newRSIndex(pol.Region, feats, lvls)
+-		g.disc.Features, g.disc.IndexBytes = int64(len(g.rs.hs)), g.rs.Bytes()
++		g.disc.Features, g.disc.IndexBytes = int64(len(g.rs.nodes)), g.rs.Bytes()
+ 	}
+ 	g.disc.ExtractSeconds = time.Since(tx).Seconds()
+ 	comp := newCompressor(!pol.PriceCurrentStorage)
+@@ -95604,13 +95604,14 @@
+ // postings per bucket (a lookup is a directory read and a short search), and each content's own
+ // fingerprints.
+ type rsIndex struct {
+-	p     rsParams
+-	hs    []uint64
+-	nodes []int32
+-	dir   []uint32
+-	shift uint8
+-	feats [][]rsFeat
+-	lvl   []uint8
++	p      rsParams
++	hs     []uint64
++	packed []byte
++	nodes  []int32
++	dir    []uint32
++	shift  uint8
++	feats  [][]rsFeat
++	lvl    []uint8
+ }
+ 
+ func newRSIndex(p rsParams, feats [][]rsFeat, lvl []uint8) *rsIndex {
+@@ -95619,7 +95620,7 @@
+ 		n += len(f)
+ 	}
+ 	b := min(max(bits.Len(uint(n/4)), 8), 22)
+-	x := &rsIndex{p: p, hs: make([]uint64, n), nodes: make([]int32, n), dir: make([]uint32, 1<<b+1), shift: uint8(64 - b), feats: feats, lvl: lvl}
++	x := &rsIndex{p: p, nodes: make([]int32, n), dir: make([]uint32, 1<<b+1), shift: uint8(64 - b), feats: feats, lvl: lvl}
+ 	// A counting sort on the top bits builds the directory and leaves small buckets to sort: the
+ 	// fingerprints are uniform, so this is linear where one comparison sort of every posting was not.
+ 	for _, fs := range feats {
+@@ -95644,20 +95645,48 @@
+ 			slices.SortFunc(bucket, func(a, b rsPost) int { return cmp.Or(cmp.Compare(a.h, b.h), cmp.Compare(a.node, b.node)) })
+ 		}
+ 	}
++	if x.shift <= 48 {
++		x.packed = make([]byte, 6*n)
++	} else {
++		x.hs = make([]uint64, n)
++	}
+ 	for k, q := range post {
+-		x.hs[k], x.nodes[k] = q.h, q.node
++		if x.packed != nil {
++			j := k * 6
++			binary.LittleEndian.PutUint32(x.packed[j:j+4], uint32(q.h))
++			binary.LittleEndian.PutUint16(x.packed[j+4:j+6], uint16(q.h>>32))
++		} else {
++			x.hs[k] = q.h
++		}
++		x.nodes[k] = q.node
+ 	}
+ 	return x
+ }
+ 
+ // Bytes is the index's retained size.
+ func (x *rsIndex) Bytes() int64 {
+-	return int64(cap(x.hs))*8 + int64(cap(x.nodes))*4 + int64(len(x.dir))*4 + int64(len(x.feats))*25
++	return int64(cap(x.packed)) + int64(cap(x.hs))*8 + int64(cap(x.nodes))*4 + int64(len(x.dir))*4 + int64(len(x.feats))*25
+ }
+ 
+ // postings returns the contents holding fingerprint h, ascending.
+ func (x *rsIndex) postings(h uint64) []int32 {
+ 	lo, hi := int(x.dir[h>>x.shift]), int(x.dir[h>>x.shift+1])
++	if x.packed != nil {
++		target := h & ((uint64(1) << 48) - 1)
++		v := func(i int) uint64 {
++			q := x.packed[i*6 : i*6+6]
++			return uint64(binary.LittleEndian.Uint32(q)) + uint64(binary.LittleEndian.Uint16(q[4:]))<<32
++		}
++		i := lo + sort.Search(hi-lo, func(k int) bool { return v(lo+k) >= target })
++		if i == hi || v(i) != target {
++			return x.nodes[i:i]
++		}
++		if i+1 == hi || v(i+1) != target {
++			return x.nodes[i : i+1]
++		}
++		k := i + 2 + sort.Search(hi-i-2, func(j int) bool { return v(i+2+j) > target })
++		return x.nodes[i:k]
++	}
+ 	i, j := lo, hi // first posting >= h
+ 	for i < j {
+ 		if m := int(uint(i+j) >> 1); x.hs[m] < h {

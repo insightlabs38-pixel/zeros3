@@ -1,0 +1,47 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -95656,7 +95656,7 @@
+ }
+ 
+ // postings returns the contents holding fingerprint h, ascending.
+-func (x *rsIndex) postings(h uint64) []int32 {
++func (x *rsIndex) postRange(h uint64) (uint32, uint32) {
+ 	lo, hi := int(x.dir[h>>x.shift]), int(x.dir[h>>x.shift+1])
+ 	i, j := lo, hi // first posting >= h
+ 	for i < j {
+@@ -95674,8 +95674,9 @@
+ 			k = m
+ 		}
+ 	}
+-	return x.nodes[i:k]
++	return uint32(i), uint32(k)
+ }
++func (x *rsIndex) postings(h uint64) []int32 { a, b := x.postRange(h); return x.nodes[a:b] }
+ 
+ func rsHolds(ns []int32, u int32) bool {
+ 	_, ok := slices.BinarySearch(ns, u)
+@@ -95704,11 +95705,12 @@
+ 		return nil
+ 	}
+ 	lt := x.lvl[v]
+-	pl := make([][]int32, len(tf))
++	pl := make([][2]uint32, len(tf))
+ 	rare, common := map[int32]int64{}, map[int32]int64{}
+ 	for i, f := range tf {
+-		ps := x.postings(f.h)
+-		pl[i] = ps
++		a, b := x.postRange(f.h)
++		pl[i] = [2]uint32{a, b}
++		ps := x.nodes[a:b]
+ 		n := 0
+ 		for _, u := range ps {
+ 			if u == v || f.lvl < x.lvl[u] {
+@@ -95756,7 +95758,7 @@
+ 		l := max(lt, x.lvl[u])
+ 		c := rsCand{u: u, bits: make([]uint64, (len(tf)+63)/64), w: int64(1) << l, lvl: l, share: share}
+ 		for i, f := range tf {
+-			if f.lvl >= l && rsHolds(pl[i], u) {
++			if f.lvl >= l && rsHolds(x.nodes[pl[i][0]:pl[i][1]], u) {
+ 				c.bits[i/64] |= 1 << (i % 64)
+ 				c.cov += c.weight(i)
+ 			}

@@ -1,0 +1,46 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -95500,23 +95500,40 @@
+ 
+ // rsScan appends the sampled windows of b starting in [a, e) at level *lvl or above; b[0] is content
+ // offset base. Adversarial input that samples too densely raises *lvl (memory stays O(limit)).
++var rsBzOut = func() (t [256]uint64) {
++	for k, v := range dwDcore_bzT {
++		t[k] = bits.RotateLeft64(v, rsWindow)
++	}
++	return
++}()
++
+ func rsScan(out []rsFeat, b []byte, a, e int, base int64, lvl *uint8, limit int) []rsFeat {
+ 	if e <= a || len(b) < a+rsWindow {
+ 		return out
+ 	}
+ 	h := dwDcore_rollInit(b[a : a+rsWindow])
++	mask := ^uint64(0) << (64 - min(*lvl, 64))
++	if *lvl > 64 {
++		return out
++	}
+ 	for i := a; ; i++ {
+-		if z := bits.LeadingZeros64(h * rsSampleK); z >= int(*lvl) {
+-			out = append(out, rsFeat{dwDcore_mix64(h), uint32(min((base+int64(i))>>rsPosShift, math.MaxUint32)), uint8(z)})
++		y := h * rsSampleK
++		if y&mask == 0 {
++			z := uint8(bits.LeadingZeros64(y))
++			out = append(out, rsFeat{dwDcore_mix64(h), uint32(min((base+int64(i))>>rsPosShift, math.MaxUint32)), z})
+ 			if len(out) > limit {
+ 				*lvl++
+ 				out = slices.DeleteFunc(out, func(f rsFeat) bool { return f.lvl < *lvl })
++				if *lvl > 64 {
++					return out
++				}
++				mask = ^uint64(0) << (64 - min(*lvl, 64))
+ 			}
+ 		}
+ 		if i+1 >= e {
+ 			return out
+ 		}
+-		h = dwDcore_rollNext(h, b[i], b[i+rsWindow], rsWindow)
++		h = bits.RotateLeft64(h, 1) ^ rsBzOut[b[i]] ^ dwDcore_bzT[b[i+rsWindow]]
+ 	}
+ }
+ 

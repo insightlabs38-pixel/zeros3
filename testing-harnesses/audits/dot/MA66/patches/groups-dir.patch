@@ -1,0 +1,88 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -91361,7 +91361,7 @@
+ 			}
+ 		}
+ 		g.rs = newRSIndex(pol.Region, feats, lvls)
+-		g.disc.Features, g.disc.IndexBytes = int64(len(g.rs.hs)), g.rs.Bytes()
++		g.disc.Features, g.disc.IndexBytes = int64(len(g.rs.nodes)), g.rs.Bytes()
+ 	}
+ 	g.disc.ExtractSeconds = time.Since(tx).Seconds()
+ 	comp := newCompressor(!pol.PriceCurrentStorage)
+@@ -95606,6 +95606,7 @@
+ type rsIndex struct {
+ 	p     rsParams
+ 	hs    []uint64
++	cuts  []uint32
+ 	nodes []int32
+ 	dir   []uint32
+ 	shift uint8
+@@ -95619,7 +95620,7 @@
+ 		n += len(f)
+ 	}
+ 	b := min(max(bits.Len(uint(n/4)), 8), 22)
+-	x := &rsIndex{p: p, hs: make([]uint64, n), nodes: make([]int32, n), dir: make([]uint32, 1<<b+1), shift: uint8(64 - b), feats: feats, lvl: lvl}
++	x := &rsIndex{p: p, nodes: make([]int32, n), dir: make([]uint32, 1<<b+1), shift: uint8(64 - b), feats: feats, lvl: lvl}
+ 	// A counting sort on the top bits builds the directory and leaves small buckets to sort: the
+ 	// fingerprints are uniform, so this is linear where one comparison sort of every posting was not.
+ 	for _, fs := range feats {
+@@ -95644,15 +95645,43 @@
+ 			slices.SortFunc(bucket, func(a, b rsPost) int { return cmp.Or(cmp.Compare(a.h, b.h), cmp.Compare(a.node, b.node)) })
+ 		}
+ 	}
++	uniq := 0
+ 	for k, q := range post {
+-		x.hs[k], x.nodes[k] = q.h, q.node
++		if k == 0 || q.h != post[k-1].h {
++			uniq++
++		}
++	}
++	// Only group if extra offsets pay for themselves with margin.
++	if n >= 1024 && 12*int64(uniq)+4 <= 7*int64(n) {
++		x.hs = make([]uint64, 0, uniq)
++		x.cuts = make([]uint32, 0, uniq+1)
++		b := min(max(bits.Len(uint(uniq/4)), 8), 22)
++		x.shift = uint8(64 - b)
++		x.dir = make([]uint32, 1<<b+1)
++		for k, q := range post {
++			x.nodes[k] = q.node
++			if k == 0 || q.h != post[k-1].h {
++				x.hs = append(x.hs, q.h)
++				x.cuts = append(x.cuts, uint32(k))
++				x.dir[q.h>>x.shift+1]++
++			}
++		}
++		x.cuts = append(x.cuts, uint32(n))
++		for k := 1; k < len(x.dir); k++ {
++			x.dir[k] += x.dir[k-1]
++		}
++	} else {
++		x.hs = make([]uint64, n)
++		for k, q := range post {
++			x.hs[k], x.nodes[k] = q.h, q.node
++		}
+ 	}
+ 	return x
+ }
+ 
+ // Bytes is the index's retained size.
+ func (x *rsIndex) Bytes() int64 {
+-	return int64(cap(x.hs))*8 + int64(cap(x.nodes))*4 + int64(len(x.dir))*4 + int64(len(x.feats))*25
++	return int64(cap(x.cuts))*4 + int64(cap(x.hs))*8 + int64(cap(x.nodes))*4 + int64(len(x.dir))*4 + int64(len(x.feats))*25
+ }
+ 
+ // postings returns the contents holding fingerprint h, ascending.
+@@ -95666,6 +95695,13 @@
+ 			j = m
+ 		}
+ 	}
++	if x.cuts != nil {
++		k := x.cuts[i]
++		if i < hi && x.hs[i] == h {
++			return x.nodes[k:x.cuts[i+1]]
++		}
++		return x.nodes[k:k]
++	}
+ 	k := hi // first posting > h: O(log n) for common fingerprints
+ 	for j := i; j < k; {
+ 		if m := int(uint(j+k) >> 1); x.hs[m] <= h {
