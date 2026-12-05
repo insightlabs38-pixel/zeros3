@@ -1,0 +1,52 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -89623,6 +89623,9 @@
+ 	req                      []int32
+ 	ref                      []int32
+ 	users                    [][]int32
++	invalidationStack        []int32
++	invalidationTags         []uint32
++	invalidationEpoch        uint32
+ 	metaOf                   []int64
+ 	wrOf                     []int64 // writes charged for v: its selection's, while v is required (B8: unrequired streams write nothing)
+ 	bytes                    int64   // components + record files
+@@ -89819,15 +89822,23 @@
+ }
+ 
+ func (e *rgEval) invalidate(v int32) {
+-	stack := []int32{v}
+-	seen := map[int32]bool{}
++	stack := append(e.invalidationStack[:0], v)
++	if e.invalidationTags == nil {
++		e.invalidationTags = make([]uint32, len(e.sel))
++	}
++	e.invalidationEpoch++
++	if e.invalidationEpoch == 0 {
++		clear(e.invalidationTags)
++		e.invalidationEpoch = 1
++	}
++	epoch := e.invalidationEpoch
+ 	for len(stack) > 0 {
+ 		x := stack[len(stack)-1]
+ 		stack = stack[:len(stack)-1]
+-		if seen[x] {
++		if e.invalidationTags[x] == epoch {
+ 			continue
+ 		}
+-		seen[x] = true
++		e.invalidationTags[x] = epoch
+ 		if e.rcOK[x] {
+ 			e.rcOK[x] = false
+ 			e.rsum -= e.weight(x) * e.rc[x]
+@@ -89839,6 +89850,11 @@
+ 		e.depOK[x] = false
+ 		stack = append(stack, e.users[x]...)
+ 	}
++	if cap(stack) <= 16384 {
++		e.invalidationStack = stack[:0]
++	} else {
++		e.invalidationStack = nil
++	}
+ }
+ 
+ func (e *rgEval) weight(v int32) float64 {

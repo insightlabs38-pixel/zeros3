@@ -1,0 +1,34 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -90355,8 +90355,16 @@
+ 	if !nd.live || nd.size == 0 {
+ 		return 0
+ 	}
+-	t := newRGTouch()
+-	t.whole = true
++	// Small whole reads can reuse the evaluation's sparse scratch. Larger
++	// objects keep the original transient-map lifetime on this path.
++	t := e.tmp
++	reuse := nd.size <= 2<<20 && t.m != nil && t.own != nil && t.replay != nil && t.dicts != nil
++	if reuse {
++		t.reset()
++	} else {
++		t = newRGTouch()
++	}
++	t.whole, t.structuredRange = true, false
+ 	g.touch(e, v, 0, nd.size, t, 0)
+ 	var recs, dec int64
+ 	for c := range t.m {
+@@ -90367,7 +90375,11 @@
+ 			}
+ 		}
+ 	}
+-	return g.model.Fixed + float64(recs)*g.model.WRec + float64(dec)*g.model.WByte + float64(nd.size)*g.model.WCopy*float64(max(e.depth(v), 0)) + *t.replay
++	replay := *t.replay
++	if reuse && (len(t.m) > 256 || len(t.dicts) > 128) {
++		e.tmp = newRGTouch()
++	}
++	return g.model.Fixed + float64(recs)*g.model.WRec + float64(dec)*g.model.WByte + float64(nd.size)*g.model.WCopy*float64(max(e.depth(v), 0)) + replay
+ }
+ 
+ // rgReadStats is the modeled physical work of a read.

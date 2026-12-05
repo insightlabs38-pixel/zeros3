@@ -126,6 +126,75 @@ if 'stack' in m or 'seenmap' in m or 'epoch' in m:
         z=z.replace('if seen[x] {','if e.invalidationTags[x] == epoch {').replace('seen[x] = true','e.invalidationTags[x] = epoch')
         s=s[:a]+z+s[b:]
 
+if 'lazy' in m:
+    assert 'epoch' not in m and 'seenmap' not in m
+    once('''	users                    [][]int32
+	metaOf''','''	users                    [][]int32
+	invalidationTags         []uint32
+	invalidationEpoch        uint32
+	metaOf''')
+    a=s.index('func (e *rgEval) invalidate(');b=s.index('func (e *rgEval) weight(',a)
+    z=s[a:b].replace('\tseen := map[int32]bool{}','''	var first [16]int32
+	n := 0
+	var epoch uint32
+	if e.invalidationTags != nil {
+		e.invalidationEpoch++
+		if e.invalidationEpoch == 0 {
+			clear(e.invalidationTags)
+			e.invalidationEpoch = 1
+		}
+		epoch = e.invalidationEpoch
+	}''')
+    z=z.replace('''		if seen[x] {
+			continue
+		}
+		seen[x] = true''','''		if epoch == 0 {
+			if slices.Contains(first[:n], x) {
+				continue
+			}
+			if n < len(first) {
+				first[n] = x
+				n++
+			} else {
+				e.invalidationTags = make([]uint32, len(e.sel))
+				e.invalidationEpoch, epoch = 1, 1
+				for _, y := range first {
+					e.invalidationTags[y] = epoch
+				}
+				e.invalidationTags[x] = epoch
+			}
+		} else {
+			if e.invalidationTags[x] == epoch {
+				continue
+			}
+			e.invalidationTags[x] = epoch
+		}''')
+    s=s[:a]+z+s[b:]
+
+if 'reuse' in m:
+    assert 'stack' not in m
+    once('''	users                    [][]int32
+''','''	users                    [][]int32
+	invalidationStack        []int32
+''')
+    a=s.index('func (e *rgEval) invalidate(');b=s.index('func (e *rgEval) weight(',a)
+    z=s[a:b].replace('stack := []int32{v}','stack := append(e.invalidationStack[:0], v)')
+    end='''	}
+}
+
+'''
+    assert z.endswith(end)
+    z=z[:-len(end)]+'''	}
+	if cap(stack) <= 16384 {
+		e.invalidationStack = stack[:0]
+	} else {
+		e.invalidationStack = nil
+	}
+}
+
+'''
+    s=s[:a]+z+s[b:]
+
 if 'probe' in m:
     once('''func rgProbes(size int64) [][2]int64 {
 	var out [][2]int64''','''func rgProbes(size int64) [][2]int64 {
@@ -160,6 +229,112 @@ if 'whole' in m:
 		e.tmp = newRGTouch()
 	}
 	return g.model.Fixed + float64(recs)*g.model.WRec + float64(dec)*g.model.WByte + float64(nd.size)*g.model.WCopy*float64(max(e.depth(v), 0)) + replay''')
+
+if 'wholebound' in m:
+    assert 'whole' not in m
+    once('''	t := newRGTouch()
+	t.whole = true
+	g.touch(e, v, 0, nd.size, t, 0)''','''	// Small whole reads can reuse the evaluation's sparse scratch. Larger
+	// objects keep the original transient-map lifetime on this path.
+	t := e.tmp
+	reuse := nd.size <= 2<<20 && t.m != nil && t.own != nil && t.replay != nil && t.dicts != nil
+	if reuse {
+		t.reset()
+	} else {
+		t = newRGTouch()
+	}
+	t.whole, t.structuredRange = true, false
+	g.touch(e, v, 0, nd.size, t, 0)''')
+    once('''	return g.model.Fixed + float64(recs)*g.model.WRec + float64(dec)*g.model.WByte + float64(nd.size)*g.model.WCopy*float64(max(e.depth(v), 0)) + *t.replay''',
+         '''	replay := *t.replay
+	if reuse && (len(t.m) > 256 || len(t.dicts) > 128) {
+		e.tmp = newRGTouch()
+	}
+	return g.model.Fixed + float64(recs)*g.model.WRec + float64(dec)*g.model.WByte + float64(nd.size)*g.model.WCopy*float64(max(e.depth(v), 0)) + replay''')
+
+if 'layout' in m:
+    once('	layoutOrder []int32','''	layoutOrder []int32
+	layoutRank []int32''')
+    once('	layoutBytes, layoutWrite int64','''	layoutBytes, layoutWrite int64
+	layoutBits []uint64
+	layoutActive int
+	layoutScratch []int32''')
+    once('''	slices.SortFunc(g.layoutOrder, func(a, b int32) int { return bytes.Compare(g.csha[a][:], g.csha[b][:]) })''','''	slices.SortFunc(g.layoutOrder, func(a, b int32) int { return bytes.Compare(g.csha[a][:], g.csha[b][:]) })
+	g.buildLayoutRank()''')
+    init = '''	if g.pol.JointPlacement && len(g.layoutRank) != 0 && len(g.layoutRank) == len(e.ref) {
+		e.layoutBits = make([]uint64,(len(g.layoutOrder)+63)/64)
+	}
+'''
+    if 'shadow' in m:
+        init = init.replace('if g.pol.JointPlacement', 'if !accountingOnly && g.pol.JointPlacement')
+    a=s.index('func newRGEvalState(' if 'shadow' in m else 'func newRGEvalLive(')
+    b=s.index('func (e *rgEval) opt(',a)
+    z=s[a:b]
+    z=z.replace('''	for c, r := range e.ref {
+		if r > 0 {''',init+'''	for c, r := range e.ref {
+		if r != 0 && e.layoutBits != nil {
+			e.setLayoutBit(int32(c), true)
+		}
+		if r > 0 {''')
+    s=s[:a]+z+s[b:]
+    a=s.index('func (e *rgEval) addComps(')
+    b=s.index('// require changes',a)
+    z=s[a:b]
+    needle='	for _, c := range o.comps {'
+    z=z.replace(needle,needle+'\n\t\twas := e.ref[c] != 0')
+    z=z.replace('''		}
+	}
+}
+
+''','''		}
+		if e.layoutBits != nil && was != (e.ref[c] != 0) {
+			e.setLayoutBit(c, !was)
+		}
+	}
+}
+
+// buildLayoutRank is shared across all projections for a frozen graph. Small
+// graphs keep the simple complete scan.
+func (g *rgGraph) buildLayoutRank() {
+	g.layoutRank = nil
+	if len(g.layoutOrder) < 8192 {
+		return
+	}
+	g.layoutRank = make([]int32, len(g.layoutOrder))
+	for i,c:=range g.layoutOrder {
+		g.layoutRank[c]=int32(i)
+	}
+}
+
+func(e *rgEval) setLayoutBit(c int32, set bool) {
+	idx:=e.g.layoutRank[c]
+	b:=uint64(1)<<uint(idx%64)
+	if set {
+		e.layoutBits[idx/64] |= b
+		e.layoutActive++
+	}else{
+		e.layoutBits[idx/64] &^= b
+		e.layoutActive--
+	}
+}
+
+''')
+    s=s[:a]+z+s[b:]
+    once('''	for _, c := range g.layoutOrder {
+		if e.ref[c] == 0 {''','''	order:=g.layoutOrder
+	if e.layoutBits != nil && e.layoutActive < len(order)/4 {
+		active:=e.layoutScratch[:0]
+		for i,word:=range e.layoutBits {
+			for word!=0 {
+				ord:=i*64+bits.TrailingZeros64(word)
+				active=append(active,g.layoutOrder[ord])
+				word &= word-1
+			}
+		}
+		e.layoutScratch,order=active,active
+	}
+	for _, c := range order {
+		if e.ref[c] == 0 {''')
 
 if 'wholegate' in m:
     once('''			// DF24: the same closure was priced by an earlier pass

@@ -1,0 +1,60 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -89623,6 +89623,8 @@
+ 	req                      []int32
+ 	ref                      []int32
+ 	users                    [][]int32
++	invalidationTags         []uint32
++	invalidationEpoch        uint32
+ 	metaOf                   []int64
+ 	wrOf                     []int64 // writes charged for v: its selection's, while v is required (B8: unrequired streams write nothing)
+ 	bytes                    int64   // components + record files
+@@ -89819,15 +89821,43 @@
+ }
+ 
+ func (e *rgEval) invalidate(v int32) {
+-	stack := []int32{v}
+-	seen := map[int32]bool{}
++	var small [32]int32
++	stack := append(small[:0], v)
++	var first [16]int32
++	n := 0
++	var epoch uint32
++	if e.invalidationTags != nil {
++		e.invalidationEpoch++
++		if e.invalidationEpoch == 0 {
++			clear(e.invalidationTags)
++			e.invalidationEpoch = 1
++		}
++		epoch = e.invalidationEpoch
++	}
+ 	for len(stack) > 0 {
+ 		x := stack[len(stack)-1]
+ 		stack = stack[:len(stack)-1]
+-		if seen[x] {
+-			continue
++		if epoch == 0 {
++			if slices.Contains(first[:n], x) {
++				continue
++			}
++			if n < len(first) {
++				first[n] = x
++				n++
++			} else {
++				e.invalidationTags = make([]uint32, len(e.sel))
++				e.invalidationEpoch, epoch = 1, 1
++				for _, y := range first {
++					e.invalidationTags[y] = epoch
++				}
++				e.invalidationTags[x] = epoch
++			}
++		} else {
++			if e.invalidationTags[x] == epoch {
++				continue
++			}
++			e.invalidationTags[x] = epoch
+ 		}
+-		seen[x] = true
+ 		if e.rcOK[x] {
+ 			e.rcOK[x] = false
+ 			e.rsum -= e.weight(x) * e.rc[x]

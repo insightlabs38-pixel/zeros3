@@ -1,0 +1,45 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -90313,7 +90313,13 @@
+ 
+ // rgProbes are the read offsets of the sparse model: 8 of 4 KiB, 4 of 64 KiB, spread over the content.
+ func rgProbes(size int64) [][2]int64 {
+-	var out [][2]int64
++	x := rgProbeArray(size)
++	return x[:]
++}
++
++func rgProbeArray(size int64) [12][2]int64 {
++	var out [12][2]int64
++	i := 0
+ 	for _, s := range []struct {
+ 		n   int
+ 		len int64
+@@ -90321,7 +90327,8 @@
+ 		l := min(s.len, size)
+ 		for k := range s.n {
+ 			off := (int64(2*k+1) * (size - l)) / int64(2*s.n)
+-			out = append(out, [2]int64{off, off + l})
++			out[i] = [2]int64{off, off + l}
++			i++
+ 		}
+ 	}
+ 	return out
+@@ -90334,7 +90341,7 @@
+ 		return 0
+ 	}
+ 	var c4, c64 float64
+-	for k, p := range rgProbes(nd.size) {
++	for k, p := range rgProbeArray(nd.size) {
+ 		e.tmp.reset()
+ 		g.touch(e, v, p[0], p[1], e.tmp, 0)
+ 		us, _, _ := g.cost(e.tmp)
+@@ -93108,7 +93115,7 @@
+ 		}
+ 		live++
+ 		st.MeanDepth += float64(d)
+-		ps := rgProbes(nd.size)
++		ps := rgProbeArray(nd.size)
+ 		var c4, c64, r4, d4 float64
+ 		for k, p := range ps {
+ 			rs := g.readStats(e, v, p[0], p[1])

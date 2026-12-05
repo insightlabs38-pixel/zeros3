@@ -1,0 +1,33 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -90355,8 +90355,15 @@
+ 	if !nd.live || nd.size == 0 {
+ 		return 0
+ 	}
+-	t := newRGTouch()
+-	t.whole = true
++	// The sparse model also uses this evaluation-private scratch. Reset on
++	// entry and drop its backing maps after a large whole-object traversal.
++	t := e.tmp
++	if t.m == nil || t.own == nil || t.replay == nil || t.dicts == nil {
++		t = newRGTouch()
++	} else {
++		t.reset()
++	}
++	t.whole, t.structuredRange = true, false
+ 	g.touch(e, v, 0, nd.size, t, 0)
+ 	var recs, dec int64
+ 	for c := range t.m {
+@@ -90367,7 +90374,11 @@
+ 			}
+ 		}
+ 	}
+-	return g.model.Fixed + float64(recs)*g.model.WRec + float64(dec)*g.model.WByte + float64(nd.size)*g.model.WCopy*float64(max(e.depth(v), 0)) + *t.replay
++	replay := *t.replay
++	if len(t.m) > 256 || len(t.dicts) > 128 {
++		e.tmp = newRGTouch()
++	}
++	return g.model.Fixed + float64(recs)*g.model.WRec + float64(dec)*g.model.WByte + float64(nd.size)*g.model.WCopy*float64(max(e.depth(v), 0)) + replay
+ }
+ 
+ // rgReadStats is the modeled physical work of a read.
