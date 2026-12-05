@@ -20612,9 +20612,10 @@ const (
 	fallocPunch = 0x02 | 0x01
 )
 
-// sealMinBytes is the smallest checkpoint-covered, unsealed range an automatic
-// seal (maintenance) writes as a new segment. An explicit seal may go lower.
-var sealMinBytes int64 = 4 << 20
+// sealMinBytes is the smallest unsealed, durable range an automatic seal
+// (maintenance, gc) writes as a new segment: about 300 KB of segment at the
+// measured ratio, so segment files stay few. An explicit seal may go lower.
+var sealMinBytes int64 = 1 << 20
 
 var errSealedHistory = errors.New("sealed journal history")
 
