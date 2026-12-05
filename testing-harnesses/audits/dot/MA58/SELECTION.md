@@ -1,0 +1,4 @@
+# Selection after independent ablation
+Select the exact bounded shortlist, compact history state, and removal of the duplicate membership map. The comparator-only experiment did not yield a repeatable gain. Compact external roots lower allocation on the scoped text fixture but show noisy/negative elapsed results and are not in the selected patch; test them separately on alias-heavy native metadata. The external ordinal seen-set and multi-piece envelope allocation are also independent. Do not claim lower full graph-build time from the three early samples.
+
+The next native alias-heavy cohort is fixed at 8,192 names and three distinct small bodies, with a version in one seventh of names and one eighth of names in scope. Use it as a stress lane for metadata and aliases, not as the only real builder benchmark.

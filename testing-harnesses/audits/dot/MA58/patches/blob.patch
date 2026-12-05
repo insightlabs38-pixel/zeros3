@@ -1,0 +1,34 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -90765,6 +90765,21 @@
+ // authRecordBlob reads a delta record's envelope.
+ func (s *Store) authRecordBlob(r *authRecord) ([]byte, error) {
+ 	var out []byte
++	if len(r.Pieces) > 1 {
++		// A length is a bounded allocation hint, never an authority over CAS.
++		const maxHint = 4 << 20
++		var n int64
++		for _, p := range r.Pieces {
++			if p.Len < 0 || p.Len > maxHint-n {
++				n = 0
++				break
++			}
++			n += p.Len
++		}
++		if n > 0 {
++			out = make([]byte, 0, int(n))
++		}
++	}
+ 	for _, p := range r.Pieces {
+ 		b, err := s.casRead(p.SHA)
+ 		if err != nil {
+@@ -90772,6 +90787,9 @@
+ 		}
+ 		out = append(out, b...)
+ 	}
++	if len(out) == 0 {
++		return nil, nil
++	}
+ 	return out, nil
+ }
+ 

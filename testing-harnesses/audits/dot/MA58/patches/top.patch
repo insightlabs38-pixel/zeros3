@@ -1,0 +1,80 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -91076,6 +91076,49 @@
+ 
+ // ---- candidate generation -----------------------------------------------------
+ 
++type rgCandidateRank struct {
++	u     int32
++	score int
++}
++
++// rgBoundedCandidates retains the exact ordered shortlist without sorting
++// every eligible node. Only use it for the normalized narrow candidate cap.
++func (g *rgGraph) rgBoundedCandidates(scores map[int32]int, k int, eligible func(int32, int) (int, bool)) []int32 {
++	var best [8]rgCandidateRank
++	n := 0
++	for u, v := range scores {
++		value, allowed := eligible(u, v)
++		if !allowed {
++			continue
++		}
++		x := rgCandidateRank{u, value}
++		j := n
++		for j > 0 {
++			prev := best[j-1]
++			if prev.score > value || prev.score == value && bytes.Compare(g.nodes[prev.u].sha[:], g.nodes[u].sha[:]) <= 0 {
++				break
++			}
++			j--
++		}
++		if j == k {
++			continue
++		}
++		if n < k {
++			n++
++		}
++		copy(best[j+1:n], best[j:n-1])
++		best[j] = x
++	}
++	if n == 0 {
++		return nil
++	}
++	out := make([]int32, n)
++	for i, b := range best[:n] {
++		out[i] = b.u
++	}
++	return out
++}
++
+ // rgCandidates ranks the other live nodes by shared sketch features (same-key neighbours get a bonus).
+ func (g *rgGraph) rgCandidates(v int32, inv map[uint64][]int32, byKey map[string][]int32) []int32 {
+ 	nd := g.nodes[v]
+@@ -91096,6 +91139,12 @@
+ 			score[u]++
+ 		}
+ 	}
++	if cap := g.pol.Candidates; cap > 0 && cap <= 8 {
++		return g.rgBoundedCandidates(score, cap, func(u int32, n int) (int, bool) {
++			un := g.nodes[u]
++			return n, (un.live || un.canon != nil) && un.obj != nil && g.canonOrderOK(v, u)
++		})
++	}
+ 	type cs struct {
+ 		u int32
+ 		n int
+@@ -91177,6 +91226,14 @@
+ 			}
+ 		}
+ 	}
++	if cap := g.pol.Candidates; cap > 0 && cap <= 8 {
++		return g.rgBoundedCandidates(score, cap, func(u int32, n int) (int, bool) {
++			if g.nodes[u].obj.key == target.obj.key {
++				n++
++			}
++			return n, true
++		}), nil
++	}
+ 	out := slices.Collect(maps.Keys(score))
+ 	for _, u := range out {
+ 		if g.nodes[u].obj.key == target.obj.key {

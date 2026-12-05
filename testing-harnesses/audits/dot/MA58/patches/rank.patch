@@ -1,0 +1,26 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -91109,7 +91109,10 @@
+ 		all = append(all, cs{u, n})
+ 	}
+ 	slices.SortFunc(all, func(a, b cs) int {
+-		return cmp.Or(cmp.Compare(b.n, a.n), bytes.Compare(g.nodes[a.u].sha[:], g.nodes[b.u].sha[:]))
++		if a.n != b.n {
++			return cmp.Compare(b.n, a.n)
++		}
++		return bytes.Compare(g.nodes[a.u].sha[:], g.nodes[b.u].sha[:])
+ 	})
+ 	var out []int32
+ 	for _, c := range all {
+@@ -91184,7 +91187,10 @@
+ 		}
+ 	}
+ 	slices.SortFunc(out, func(a, b int32) int {
+-		return cmp.Or(cmp.Compare(score[b], score[a]), bytes.Compare(g.nodes[a].sha[:], g.nodes[b].sha[:]))
++		if na, nb := score[a], score[b]; na != nb {
++			return cmp.Compare(nb, na)
++		}
++		return bytes.Compare(g.nodes[a].sha[:], g.nodes[b].sha[:])
+ 	})
+ 	return out[:min(len(out), g.pol.Candidates)], nil
+ }

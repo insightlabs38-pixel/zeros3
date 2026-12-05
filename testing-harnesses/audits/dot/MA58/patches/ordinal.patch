@@ -1,0 +1,16 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -90502,12 +90502,8 @@
+ 		}
+ 	}
+ 	// Records outside the model that name a node keep it required below their depth.
+-	modeled := map[[32]byte]bool{}
+-	for _, nd := range g.nodes {
+-		modeled[nd.sha] = true
+-	}
+ 	for sha, r := range recs {
+-		if modeled[sha] {
++		if _, modeled := g.idx[sha]; modeled {
+ 			continue
+ 		}
+ 		for _, b := range r.Bases {

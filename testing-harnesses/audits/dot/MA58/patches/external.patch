@@ -1,0 +1,28 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -90544,17 +90544,18 @@
+ }
+ 
+ func (g *rgGraph) extRefs(chunks []chunkRef) {
+-	seen := map[[32]byte]bool{}
++	seen := map[int32]bool{}
+ 	for _, c := range chunks {
+ 		sum, err := decodeHexSHA256(c.SHA256)
+-		if err != nil || seen[sum] {
++		if err != nil {
+ 			continue
+ 		}
+-		seen[sum] = true
+-		if id, ok := g.cid[sum]; ok {
+-			g.ext[id]++
+-		} else {
+-			id := g.comp(sum, c.Length, g.s.physChunk(sum, c.Length, map[[32]byte]int64{}, g.pol.PriceCurrentStorage))
++		id, ok := g.cid[sum]
++		if !ok {
++			id = g.comp(sum, c.Length, g.s.physChunk(sum, c.Length, map[[32]byte]int64{}, g.pol.PriceCurrentStorage))
++		}
++		if !seen[id] {
++			seen[id] = true
+ 			g.ext[id]++
+ 		}
+ 	}

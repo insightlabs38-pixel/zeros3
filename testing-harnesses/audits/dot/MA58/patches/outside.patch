@@ -1,0 +1,44 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -90416,7 +90416,11 @@
+ 		}
+ 		return (pol.Bucket == "" || bucket == pol.Bucket) && strings.HasPrefix(key, pol.Prefix)
+ 	}
+-	var outside []manifestV1
++	type externalRoot struct {
++		sha    [32]byte
++		chunks []chunkRef
++	}
++	var outside []externalRoot
+ 	newestT := map[string]time.Time{}
+ 	latest := map[string]int32{}
+ 	versions := map[string]map[int32]bool{}
+@@ -90429,7 +90433,7 @@
+ 			return nil
+ 		}
+ 		if scoped && !inScope(lm.bucket, lm.key) {
+-			outside = append(outside, lm.man)
++			outside = append(outside, externalRoot{sha, lm.man.Chunks})
+ 			return nil
+ 		}
+ 		i, ok := g.idx[sha]
+@@ -90525,8 +90529,8 @@
+ 			return nil, err
+ 		}
+ 	}
+-	for _, man := range outside {
+-		sha, _ := decodeHexSHA256(man.ObjectSHA256)
++	for _, root := range outside {
++		sha := root.sha
+ 		if _, ok := g.idx[sha]; ok {
+ 			continue
+ 		}
+@@ -90537,7 +90541,7 @@
+ 			}
+ 			g.extRefs(chunks)
+ 		} else {
+-			g.extRefs(man.Chunks)
++			g.extRefs(root.chunks)
+ 		}
+ 	}
+ 	return g, nil
