@@ -1,0 +1,198 @@
+aggregate object costs, sum across native files (unique nodes within each object)
+4096	flat-ctx64	ids	31935	516264	390	18720
+4096	flat-ctx64	raw	31935	648345	390	18720
+4096	flat-ctx64	zstd	31935	516398	390	18720
+4096	flat-fixed64	ids	34144	516375	415	19920
+4096	flat-fixed64	raw	34144	561300	415	19920
+4096	flat-fixed64	zstd	34144	516516	415	19920
+4096	flat-hash128	ids	29258	515828	311	14928
+4096	flat-hash128	raw	29258	648287	311	14928
+4096	flat-hash128	zstd	29258	515850	311	14928
+4096	flat-hash16	ids	53766	517430	993	47664
+4096	flat-hash16	raw	53766	561878	993	47664
+4096	flat-hash16	zstd	53766	517672	993	47664
+4096	flat-hash32	ids	39531	516690	601	28848
+4096	flat-hash32	raw	39531	596319	601	28848
+4096	flat-hash32	zstd	39531	516904	601	28848
+4096	flat-hash64	ids	32418	516252	404	19392
+4096	flat-hash64	raw	32418	648359	404	19392
+4096	flat-hash64	zstd	32418	516426	404	19392
+4096	tree-ctx64	ids	31935	516264	390	18720
+4096	tree-ctx64	raw	31935	648345	390	18720
+4096	tree-ctx64	zstd	31935	516398	390	18720
+4096	tree-hash64	ids	32418	516252	404	19392
+4096	tree-hash64	raw	32418	648359	404	19392
+4096	tree-hash64	zstd	32418	516426	404	19392
+512	flat-ctx64	ids	85968	3906299	1803	86544
+512	flat-ctx64	raw	85968	4107381	1803	86544
+512	flat-ctx64	zstd	85968	3906840	1803	86544
+512	flat-fixed64	ids	102824	3908858	1998	95904
+512	flat-fixed64	raw	102824	3956379	1998	95904
+512	flat-fixed64	zstd	102824	3909284	1998	95904
+512	flat-hash128	ids	56831	3895236	994	47712
+512	flat-hash128	raw	56831	4310805	994	47712
+512	flat-hash128	zstd	56831	3895633	994	47712
+512	flat-hash16	ids	269247	3915916	6539	313872
+512	flat-hash16	raw	269247	3957983	6539	313872
+512	flat-hash16	zstd	269247	3916854	6539	313872
+512	flat-hash32	ids	160757	3910262	3672	176256
+512	flat-hash32	raw	160757	3997622	3672	176256
+512	flat-hash32	zstd	160757	3911059	3672	176256
+512	flat-hash64	ids	94597	3908086	1999	95952
+512	flat-hash64	raw	94597	4108962	1999	95952
+512	flat-hash64	zstd	94597	3908581	1999	95952
+512	tree-ctx64	ids	57192	3937051	1857	89136
+512	tree-ctx64	raw	57246	4138081	1859	89232
+512	tree-ctx64	zstd	57192	3937592	1857	89136
+512	tree-hash64	ids	53114	3952484	2079	99792
+512	tree-hash64	raw	53915	4153303	2102	100896
+512	tree-hash64	zstd	53114	3952979	2079	99792
+authentic Snappy 4KiB target edit costs, globally deduplicated within each object
+edit	flat-ctx64	ids	1	2518	1	5240	140
+insert	flat-ctx64	ids	9	16798	10	41802	1113
+delete	flat-ctx64	ids	8	16609	8	39510	1113
+append	flat-ctx64	ids	8	14222	9	39266	1113
+edit	flat-ctx64	raw	1	2517	1	5240	140
+insert	flat-ctx64	raw	9	27046	10	41802	1113
+delete	flat-ctx64	raw	8	25211	8	39510	1113
+append	flat-ctx64	raw	8	15895	9	39266	1113
+edit	flat-fixed64	ids	1	2178	1	5240	175
+insert	flat-fixed64	ids	17	24052	10	41802	1453
+delete	flat-fixed64	ids	8	8576	8	39510	1453
+append	flat-fixed64	ids	8	3258	9	39266	1453
+edit	flat-fixed64	raw	1	2177	1	5240	175
+insert	flat-fixed64	raw	17	27764	10	41802	1453
+delete	flat-fixed64	raw	8	10651	8	39510	1453
+append	flat-fixed64	raw	8	4931	9	39266	1453
+edit	flat-hash16	ids	1	172	1	5240	513
+insert	flat-hash16	ids	9	3715	10	41802	3558
+delete	flat-hash16	ids	8	3525	8	39510	3558
+append	flat-hash16	ids	8	2342	9	39266	3558
+edit	flat-hash16	raw	1	171	1	5240	513
+insert	flat-hash16	raw	9	7435	10	41802	3558
+delete	flat-hash16	raw	8	5600	8	39510	3558
+append	flat-hash16	raw	8	4015	9	39266	3558
+edit	flat-hash64	ids	1	4593	1	5240	140
+insert	flat-hash64	ids	9	14824	10	41802	1148
+delete	flat-hash64	ids	8	14635	8	39510	1148
+append	flat-hash64	ids	8	10410	9	39266	1148
+edit	flat-hash64	raw	1	4592	1	5240	140
+insert	flat-hash64	raw	9	25072	10	41802	1148
+delete	flat-hash64	raw	8	23237	8	39510	1148
+append	flat-hash64	raw	8	12083	9	39266	1148
+edit	tree-hash64	ids	1	4593	1	5240	140
+insert	tree-hash64	ids	9	14824	10	41802	1148
+delete	tree-hash64	ids	8	14635	8	39510	1148
+append	tree-hash64	ids	8	10410	9	39266	1148
+edit	tree-hash64	raw	1	4592	1	5240	140
+insert	tree-hash64	raw	9	25072	10	41802	1148
+delete	tree-hash64	raw	8	23237	8	39510	1148
+append	tree-hash64	raw	8	12083	9	39266	1148
+synthetic control directory update costs, repeated across matched streams
+append-existing	flat-ctx64	raw	55	2608	5631	161156
+append-existing	flat-fixed64	raw	55	2118	5598	131652
+append-existing	flat-hash128	raw	55	2554	13773	251550
+append-existing	flat-hash16	raw	55	2305	13923	224269
+append-existing	flat-hash32	raw	55	2079	8114	147271
+append-existing	flat-hash64	raw	55	2382	5631	166873
+append-existing	tree-ctx64	raw	55	2009	5631	135973
+append-existing	tree-hash64	raw	55	2009	5631	134843
+insert-existing	flat-ctx64	raw	55	3675	22531	342939
+insert-existing	flat-fixed64	raw	55	13176	130265	1664933
+insert-existing	flat-hash128	raw	55	6917	47569	689790
+insert-existing	flat-hash16	raw	55	4134	14780	276843
+insert-existing	flat-hash32	raw	55	3660	10470	256753
+insert-existing	flat-hash64	raw	55	5055	22531	385546
+insert-existing	tree-ctx64	raw	55	3606	22531	327620
+insert-existing	tree-hash64	raw	55	5091	22531	361677
+remove-middle	flat-ctx64	raw	55	4252	22267	360030
+remove-middle	flat-fixed64	raw	55	12876	130001	1646453
+remove-middle	flat-hash128	raw	55	8585	47305	686519
+remove-middle	flat-hash16	raw	55	3178	14516	268782
+remove-middle	flat-hash32	raw	55	2626	10206	242585
+remove-middle	flat-hash64	raw	55	4791	22267	374374
+remove-middle	tree-ctx64	raw	55	3778	22267	344711
+remove-middle	tree-hash64	raw	55	4827	22267	350505
+replace-existing	flat-ctx64	raw	55	4384	9063	271757
+replace-existing	flat-fixed64	raw	55	2686	6126	160648
+replace-existing	flat-hash128	raw	55	8720	17205	453988
+replace-existing	flat-hash16	raw	55	3313	14648	235783
+replace-existing	flat-hash32	raw	55	3508	9565	198338
+replace-existing	flat-hash64	raw	55	4923	9063	268991
+replace-existing	tree-ctx64	raw	55	3910	9063	256472
+replace-existing	tree-hash64	raw	55	4959	9063	245122
+cold point metadata bytes/calls/serialized charged root
+4096	flat-ctx64	ids	1056	1.0	864	36
+4096	flat-ctx64	raw	1056	1.0	2028	36
+4096	flat-ctx64	zstd	1056	1.0	865	36
+4096	flat-fixed64	ids	1056	1.0	602	36
+4096	flat-fixed64	raw	1056	1.0	906	36
+4096	flat-fixed64	zstd	1056	1.0	604	36
+4096	flat-hash128	ids	1056	1.0	1487	36
+4096	flat-hash128	raw	1056	1.0	3798	36
+4096	flat-hash128	zstd	1056	1.0	1487	36
+4096	flat-hash16	ids	1056	1.0	288	36
+4096	flat-hash16	raw	1056	1.0	591	36
+4096	flat-hash16	zstd	1056	1.0	290	36
+4096	flat-hash32	ids	1056	1.0	512	36
+4096	flat-hash32	raw	1056	1.0	1103	36
+4096	flat-hash32	zstd	1056	1.0	513	36
+4096	flat-hash64	ids	1056	1.0	802	36
+4096	flat-hash64	raw	1056	1.0	1967	36
+4096	flat-hash64	zstd	1056	1.0	803	36
+4096	tree-ctx64	ids	1056	1.0	864	36
+4096	tree-ctx64	raw	1056	1.0	2028	36
+4096	tree-ctx64	zstd	1056	1.0	865	36
+4096	tree-hash64	ids	1056	1.0	802	36
+4096	tree-hash64	raw	1056	1.0	1967	36
+4096	tree-hash64	zstd	1056	1.0	803	36
+512	flat-ctx64	ids	1210	1.0	1638	103
+512	flat-ctx64	raw	1210	1.0	2694	103
+512	flat-ctx64	zstd	1210	1.0	1640	103
+512	flat-fixed64	ids	1210	1.0	906	36
+512	flat-fixed64	raw	1210	1.0	1182	36
+512	flat-fixed64	zstd	1210	1.0	908	36
+512	flat-hash128	ids	1210	1.0	3138	69
+512	flat-hash128	raw	1210	1.0	5267	69
+512	flat-hash128	zstd	1210	1.0	3141	69
+512	flat-hash16	ids	1210	1.0	466	171
+512	flat-hash16	raw	1210	1.0	728	171
+512	flat-hash16	zstd	1210	1.0	469	171
+512	flat-hash32	ids	1210	1.0	776	137
+512	flat-hash32	raw	1210	1.0	1295	137
+512	flat-hash32	zstd	1210	1.0	779	137
+512	flat-hash64	ids	1210	1.0	1522	103
+512	flat-hash64	raw	1210	1.0	2566	103
+512	flat-hash64	zstd	1210	1.0	1525	103
+512	tree-ctx64	ids	1210	1.182	1784	71
+512	tree-ctx64	raw	1210	1.182	2873	71
+512	tree-ctx64	zstd	1210	1.182	1787	71
+512	tree-hash64	ids	1210	1.2	1768	103
+512	tree-hash64	raw	1210	1.2	2707	70
+512	tree-hash64	zstd	1210	1.2	1771	103
+warm/cold metadata bytes per lookup; serialized cache exposure, not RSS
+flat-ctx64	ids	8-clusters	0	6144	6144	14838008	0	0	1.0	2415
+flat-ctx64	ids	8-clusters	16	6144	208	626557	5936	626557	0.034	102
+flat-ctx64	ids	8-clusters	4	6144	209	630166	5935	411239	0.034	103
+flat-ctx64	ids	uniform	0	6144	6144	13406800	0	0	1.0	2182
+flat-ctx64	ids	uniform	16	6144	1074	3402042	5070	1144246	0.175	554
+flat-ctx64	ids	uniform	4	6144	2079	7163583	4065	505191	0.338	1166
+flat-hash16	ids	8-clusters	0	6144	6144	3859924	0	0	1.0	628
+flat-hash16	ids	8-clusters	16	6144	284	215696	5860	215696	0.046	35
+flat-hash16	ids	8-clusters	4	6144	285	216532	5859	120647	0.046	35
+flat-hash16	ids	uniform	0	6144	6144	3830196	0	0	1.0	623
+flat-hash16	ids	uniform	16	6144	2177	1889906	3967	420171	0.354	308
+flat-hash16	ids	uniform	4	6144	2885	2588287	3259	161858	0.47	421
+flat-hash64	ids	8-clusters	0	6144	6144	11272660	0	0	1.0	1835
+flat-hash64	ids	8-clusters	16	6144	225	495198	5919	495198	0.037	81
+flat-hash64	ids	8-clusters	4	6144	226	498436	5918	351717	0.037	81
+flat-hash64	ids	uniform	0	6144	6144	11152655	0	0	1.0	1815
+flat-hash64	ids	uniform	16	6144	1258	3423152	4886	1015074	0.205	557
+flat-hash64	ids	uniform	4	6144	2242	6215769	3902	449891	0.365	1012
+tree-hash64	ids	8-clusters	0	6144	7552	12552804	0	0	1.229	2043
+tree-hash64	ids	8-clusters	16	6144	266	524463	7286	524463	0.043	85
+tree-hash64	ids	8-clusters	4	6144	284	548657	7268	331116	0.046	89
+tree-hash64	ids	uniform	0	6144	7552	12717941	0	0	1.229	2070
+tree-hash64	ids	uniform	16	6144	1519	3885581	6033	934117	0.247	632
+tree-hash64	ids	uniform	4	6144	2868	6790826	4684	388607	0.467	1105
+verified point lookups 54384 294912
