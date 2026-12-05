@@ -1,0 +1,10 @@
+variant,case,unit,stock_repeats,candidate_repeats,median_paired_ratio
+selected,BenchmarkMA44/path,ns/op,524.5;530.9;692.8,356.1;332.6;374.8,0.6264833301940103
+selected,BenchmarkMA44/path,B/op,402;402;402,226;226;226,0.5621890547263682
+selected,BenchmarkMA44/path,allocs/op,7;7;7,4;4;4,0.5714285714285714
+selected,BenchmarkMA44/pin-8192/marshal,ns/op,328225;338311;293402,173956;267559;185861,0.6334687561775312
+selected,BenchmarkMA44/pin-8192/marshal,B/op,1.53744e+06;1.53744e+06;1.53744e+06,286720;286720;286720,0.18649183057550214
+selected,BenchmarkMA44/pin-8192/marshal,allocs/op,27;27;27,1;1;1,0.037037037037037035
+selected,BenchmarkMA44/pin-8192/parse,ns/op,292547;301627;286685,162314;174195;168362,0.5775179277717181
+selected,BenchmarkMA44/pin-8192/parse,B/op,1.37873e+06;1.37873e+06;1.37873e+06,327848;327848;327848,0.2377898500794209
+selected,BenchmarkMA44/pin-8192/parse,allocs/op,22;22;22,3;3;3,0.13636363636363635

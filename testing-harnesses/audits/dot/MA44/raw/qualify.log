@@ -1,0 +1,40 @@
+=== RUN   TestMA44Exact
+    body_test.go:88: MA44 pin-1 bytes=107 wire=8dc8629dcaa9e68a59ea052051af3acce8d7390ed675c7ba7655684155bde285
+    body_test.go:88: MA44 pin-16 bytes=632 wire=bdba989ca0d28ce0aa5c96503e47d7d0e1ed6616cf6dbf6eac3f9f1ca4a7a906
+    body_test.go:88: MA44 pin-128 bytes=4541 wire=15102e28839a8b4d636304261bfbc6396ff0b5551e92cd3be83f12cf074d5282
+    body_test.go:88: MA44 pin-512 bytes=17931 wire=ec8ec7c646917a4d4a30faeb459be1ed11146d6b25dec538d1aa9dab256e7ca9
+    body_test.go:88: MA44 pin-8192 bytes=285766 wire=2d33b04fba668380c8b6c306179141f002e235094c51827f190f3978dae29ae4
+    body_test.go:88: MA44 delta-64 bytes=2376 wire=b7e72ce5a4d640cb249d6184e3f90e0572f5b8f14a61a82c620c9e4602289eab
+    body_test.go:88: MA44 rep bytes=173 wire=572f6b8bde015e3c083ca15d193ac1ff3c98b5f256d46dfb10d2e3dd0c6c8c1a
+    body_test.go:103: MA44 dictionary 16384 wire=461695fa527d08f2cc760804c8454374b109f5cb987a3451582e1d59bc4df727
+--- PASS: TestMA44Exact (0.01s)
+=== RUN   TestMA44Enumerate
+    body_test.go:140: MA44 inventory 1024 wire=29d3689157c7d7a9b1489d726490b3f59c5e894b4172c223f0c424f6cc1df700
+--- PASS: TestMA44Enumerate (0.03s)
+=== RUN   TestMA44PieceCursor
+    piece_cursor_test.go:47: MA44PIECE ranges=600 wire=4178517cd4c4f6bbf96bc643e6f7178c89ea89ebdfab9546ecb698e9d80b2640
+--- PASS: TestMA44PieceCursor (0.27s)
+=== RUN   TestMA44SignedBodyRecords
+=== RUN   TestMA44SignedBodyRecords/grouped=false
+MA44SIGNED {"allocated_during_requests":213551600,"allocations":11746,"clients":2,"cpu_ns":132795000,"grouped":false,"latency_ns":{"head":[186607,192250],"put":[2828451,5470790],"range4":[1157445,691473,1011826,580876,2219998,794107,714167,670941],"range64":[2202192,2122861,4360400,2592195,1165658,2278737],"whole":[10876588,9800865,12386126,14434925,13844940,16418501]},"object":"d774fffa83da2a96a3bd198369c1df12a0886033955ef4b8b82096ac5068f101","p50_p95_p99_ns":{"head":[186607,192250,192250],"put":[2828451,5470790,5470790],"range4":[714167,2219998,2219998],"range64":[2202192,4360400,4360400],"whole":[12386126,16418501,16418501]},"wall_ns":56394119}
+=== RUN   TestMA44SignedBodyRecords/grouped=true
+MA44SIGNED {"allocated_during_requests":213532224,"allocations":11168,"clients":2,"cpu_ns":174807000,"grouped":true,"latency_ns":{"head":[156560,139451],"put":[4466597,4091381],"range4":[2704004,8654146,854829,3027195,1375044,1620074,1011050,735704],"range64":[5414751,4264491,3228169,2961898,2211816,2245803],"whole":[12023073,12599959,18564077,16453704,16196871,17117221]},"object":"d774fffa83da2a96a3bd198369c1df12a0886033955ef4b8b82096ac5068f101","p50_p95_p99_ns":{"head":[139451,156560,156560],"put":[4091381,4466597,4466597],"range4":[1375044,8654146,8654146],"range64":[2961898,5414751,5414751],"whole":[16196871,18564077,18564077]},"wall_ns":73240968}
+--- PASS: TestMA44SignedBodyRecords (2.06s)
+    --- PASS: TestMA44SignedBodyRecords/grouped=false (0.93s)
+    --- PASS: TestMA44SignedBodyRecords/grouped=true (1.13s)
+=== RUN   TestAuthorityDeltaLifecycleAndReclaim
+    zeros3_authority_test.go:310: physical 11273090 -> 3895178 (0.346x), admitted 4/6
+    zeros3_g1_test.go:32: G1 covered: admission-from-cdc-exact
+--- PASS: TestAuthorityDeltaLifecycleAndReclaim (0.75s)
+=== RUN   TestAuthorityMalformedRecordsAndEnvelopes
+--- PASS: TestAuthorityMalformedRecordsAndEnvelopes (0.16s)
+=== RUN   TestAuthorityObjectRepairPreservesRecordUntilExactReplacement
+--- PASS: TestAuthorityObjectRepairPreservesRecordUntilExactReplacement (0.03s)
+=== RUN   TestB9GroupedLifecycle
+--- PASS: TestB9GroupedLifecycle (0.65s)
+=== RUN   TestB9MixedLegacyAndGrouped
+--- PASS: TestB9MixedLegacyAndGrouped (0.63s)
+PASS
+ok  	zeros3	4.590s
+ok  	zeros3	4.187s
+3a9ec53851deffdda68ac88ebd3bc03f3724858c8b2cfb7db5b3b456e241b60a  zeros3.go

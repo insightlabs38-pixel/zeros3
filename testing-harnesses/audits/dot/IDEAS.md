@@ -178,3 +178,11 @@ The initial mixed ext4 construction proof is feasible. Actual storage-based rank
 ### MA43-IDEA-01: Meter candidate compressor construction counters before broad planning changes
 
 Exact same-dictionary writer reuse reduces encoded-work allocation without changing any test envelope. Most remaining dictionary objective cost is input-dependent selection/scanning; isolate actual compressor construction and overlap-before-hashing counts under a few real-heavy archive profiles before retuning selectors or charging an end-to-end speed claim. Confidence: scoped stage improvements verified; broader mix unknown.
+
+### MA44-IDEA-01: Compare prefix-offset construction and exact random lookup as separate costs
+
+The request-local cursor improves adjacent cached reads without changing allocation. The independent costs of creating an 8-byte offset per piece and doing the first predecessor search remain. Compare simple 32-bit bounded tables, coarse anchors with local span sums, and a compact exact predecessor structure on actual CDC-derived heavy-tailed lengths, synthetic scale, separate random/sequential holdouts, and the 4 GiB transition. No wire change or default promotion until construction and request reuse are priced. Confidence: measured cursor benefit; broader index economics untested.
+
+### MA44-IDEA-02: Count prefetch work that becomes an immediate ordinary read
+
+In the legacy xdelta prefetch helper, fewer than two eligible compressed frame jobs can trigger a buffer read before returning without installing a prefetch result. Audit its actual CAS/cache consequences separately; a cheap eligibility pass could avoid a discarded allocation without relaxing verification. Compare one eligible frame, mixed dictionary/no-dictionary spans, and concurrently supplied decoders. Confidence: source observation only; no speed or correctness claim.
