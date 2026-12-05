@@ -1,0 +1,13 @@
+# MA96 EFFECTIVE: exact Snappy predictor and fragment replay
+
+Audited closed DF41 0b19341d42fc7d41d35b5f1b88e9794040a7d427, 130236–130559, plus the Parquet predictor/replay callers. Publish an apply-checked patch, not an engine edit. Existing profile order, IDs, wire bytes, page structure and explicit command fallback are unchanged. No storage gain is claimed.
+
+- Unneeded padded input copies were removed: the 15-byte reserve plus the 16-position inner-loop guard bounds the last eight-byte probe to the original slice. Native LE loads and XOR/trailing-zero match extension yield the exact same match.
+- The dynamic Castagnoli predictor needs a four-byte raw transition, not an escaping four-byte slice per input probe. Algebraically unroll the same table recurrence; independently compare against the original hardware/library route.
+- Analysis compares the length prefix and fragments in order with one call-owned scratch, returning on the first unequal fragment. Successful known-profile replay encodes directly into reserved output. The generic callback encoder and explicit recipe path remain unchanged.
+
+Three interleaved processes per arm, single pinned logical CPU and serial Go runtime. All nine body replay cases improve in paired medians (0.530–0.987×); all six analyze lanes allocate less (time 0.340–0.944×). For the 1,048,552-byte fare body CRC replay moved from 8.41 to 5.08 ms, 5,313,072 to 1,581,056 B/op, and 312,506 to 17 allocs/op. Pressure goes 0.537→0.317 ms; mixed 2.285→1.211 ms. The matched Parquet v1/v2 4 KiB read samples go 1.286→1.043 and 3.641→3.061 ms. Whole reads are 0.881/0.978×. Ingest is mixed at 1.109/0.861× and allocates 18–20% fewer bytes. Those two fixture measurements are not a general service latency promise; no multi-core throughput or cold device benchmark was attempted.
+
+4,528 independent baseline/candidate cells share the same fingerprint. Four Arrow Parquets provide 104 physical Snappy pages, 103 crossing fragmentation boundaries; libsnappy contributes three independently generated bodies; a Go producer SST contributes 455 blocks. Three layouts across the four Parquets plus three SST modes give 105 exact range and recipe/member comparisons. 24 signed S3 reads after reopen/deep verify. Includes deliberately forced explicit fallback and CRC transition cross-check. Focused race, fuzz (109,975 cases), vet and standalone build are in raw receipts; no full repository suite. The exploratory ablation is directional, not an isolated throughput claim on each mechanism.
+
+Next: strict Snappy parse/replay and command materialization, then independent literature on exact retained command representations. Preserve command forms, error ordering and copy validation.

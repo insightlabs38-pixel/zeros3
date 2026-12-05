@@ -1,0 +1,28 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA96Bodies/fare/reference/replay         	      26	   2652100 ns/op	 395.37 MB/s	 1843200 B/op	      17 allocs/op
+BenchmarkMA96Bodies/fare/cpp14/replay             	      16	   4035884 ns/op	 259.81 MB/s	 3538944 B/op	      49 allocs/op
+BenchmarkMA96Bodies/fare/cpp15/replay             	      19	   3891855 ns/op	 269.42 MB/s	 4063232 B/op	      49 allocs/op
+BenchmarkMA96Bodies/fare/crc15/replay             	       8	   8365330 ns/op	 125.34 MB/s	 5313070 B/op	  312506 allocs/op
+BenchmarkMA96Bodies/fare/analyze-wrong-first-false         	       8	   8289025 ns/op	 126.50 MB/s	16840656 B/op	      84 allocs/op
+BenchmarkMA96Bodies/fare/analyze-wrong-first-true          	       6	  10844097 ns/op	  96.69 MB/s	18241488 B/op	      95 allocs/op
+BenchmarkMA96Bodies/pressure/reference/replay              	     258	    269527 ns/op	1945.17 MB/s	 2228224 B/op	      12 allocs/op
+BenchmarkMA96Bodies/pressure/cpp14/replay                  	     176	    408109 ns/op	1284.65 MB/s	 3080192 B/op	      28 allocs/op
+BenchmarkMA96Bodies/pressure/cpp15/replay                  	     157	    445345 ns/op	1177.24 MB/s	 3342336 B/op	      28 allocs/op
+BenchmarkMA96Bodies/pressure/crc15/replay                  	     133	    536529 ns/op	 977.16 MB/s	 3363379 B/op	    5286 allocs/op
+BenchmarkMA96Bodies/pressure/analyze-wrong-first-false     	     152	    506068 ns/op	1035.98 MB/s	 3607504 B/op	      35 allocs/op
+BenchmarkMA96Bodies/pressure/analyze-wrong-first-true      	     144	    504294 ns/op	1039.62 MB/s	 2755536 B/op	      19 allocs/op
+BenchmarkMA96Bodies/mixed/reference/replay                 	     100	   2152815 ns/op	 195.51 MB/s	 1351680 B/op	      10 allocs/op
+BenchmarkMA96Bodies/mixed/cpp14/replay                     	      46	   1434734 ns/op	 293.37 MB/s	 2052096 B/op	      24 allocs/op
+BenchmarkMA96Bodies/mixed/cpp15/replay                     	      66	   1082054 ns/op	 388.99 MB/s	 2281472 B/op	      24 allocs/op
+BenchmarkMA96Bodies/mixed/crc15/replay                     	      36	   2163546 ns/op	 194.54 MB/s	 2564336 B/op	   70738 allocs/op
+BenchmarkMA96Bodies/mixed/analyze-wrong-first-false        	      32	   1965729 ns/op	 214.12 MB/s	 4817488 B/op	      46 allocs/op
+BenchmarkMA96Bodies/mixed/analyze-wrong-first-true         	      30	   2575492 ns/op	 163.43 MB/s	 6105040 B/op	      56 allocs/op
+BenchmarkMA96Round/snap-1.0-131072.parquet/ingest          	       1	  95562429 ns/op	  25.11 MB/s	158138832 B/op	   14012 allocs/op
+BenchmarkMA96Round/snap-1.0-131072.parquet/whole           	       2	  31034832 ns/op	  77.31 MB/s	61261120 B/op	    2280 allocs/op
+BenchmarkMA96Round/snap-1.0-131072.parquet/range4k         	      67	   1233574 ns/op	 2186104 B/op	     186 allocs/op
+BenchmarkMA96Round/snap-2.0-524288.parquet/ingest          	       1	  99648650 ns/op	  24.20 MB/s	175362320 B/op	   11373 allocs/op
+BenchmarkMA96Round/snap-2.0-524288.parquet/whole           	       3	  26722057 ns/op	  90.24 MB/s	59706741 B/op	     911 allocs/op
+BenchmarkMA96Round/snap-2.0-524288.parquet/range4k         	      21	   3424601 ns/op	 6107845 B/op	     113 allocs/op
+PASS
