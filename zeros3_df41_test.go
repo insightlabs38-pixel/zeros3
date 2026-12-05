@@ -95,6 +95,7 @@ func df41ReadAll(t *testing.T, s *Store, key string, want ...[]byte) {
 // transition writes and read cost. The maintenance pass that collects the record makes the family due
 // again, and the next slice publishes the released plan. Every retained version reads back exactly.
 func TestDF41ReleaseAfterCollection(t *testing.T) {
+	g1CDCSpecific(t, "cdcbaseline") // DF41: asserts the CDC-then-delta forms a fresh store plans; the hook already published a record per object
 	s, q, c, r := df41Store(t)
 	vs := df41Versions(1)
 	const key = "fam/obj"

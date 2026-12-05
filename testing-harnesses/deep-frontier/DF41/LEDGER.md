@@ -49,3 +49,13 @@
   `refreshSharedFormat` re-reads FORMAT.json once for a read-only open (same store ID, supported by this build, never
   for an owner); `hookOpenAfterFormat` makes `TestDF41SharedOpenAfterFormatRaise` deterministic (fails without the fix
   with DF40's exact error). Fixed engine: 0/200 alone.
+- root-qualify run 2 (`raw/qual-run2/`, engine 7b464621, test binary 1d4a5078): PASS, 2234: 1986 pass, 248 skip.
+- authority run 1 (`raw/authority-run1/`): native lane PASS (120: 109 pass, 11 skip). Hook lane 3 failures:
+  - `TestDF41ReleaseAfterCollection`: asserts the CDC-then-delta forms of a fresh store. The hook already published
+    a record per object, so the premise differs. Classed `cdcbaseline` (DF39's class) with a G1 ledger rule
+    (admission-from-cdc-exact, optimizer-exact-on-retired-content). Its invariants hold natively.
+  - `TestB4InFlightPutAcrossPass`, pre-existing hook artifact: under the hook with 2 CPU hogs, DF40 fails 10/150 and
+    DF41 12/150; normal mode with the same load 0/150 (`raw/flakes/`). The G1 hook does record work inside
+    `PutObject` after the operation left the gate, so the test's `putDone` lags.
+  - `TestFB03_ConcurrentSinksLinearizable`: DF40's known pre-existing hook flake (DF40 LEDGER, 12/60).
+  The classification changes the test binary, so both lanes rerun on the new identity.
