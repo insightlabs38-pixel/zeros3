@@ -1,0 +1,57 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -97242,11 +97242,12 @@
+ 
+ // zipAhead serves a ZIP's plaintext slices from a read-ahead window over the body (safe for concurrent entries).
+ type zipAhead struct {
+-	mu   sync.Mutex
+-	ra   io.ReaderAt
+-	size int64
+-	lo   int64
+-	buf  []byte
++	mu    sync.Mutex
++	ra    io.ReaderAt
++	size  int64
++	limit int64 // optional upper bound on speculative reads in this batch
++	lo    int64
++	buf   []byte
+ }
+ 
+ const zipAheadBytes = 16 << 20 // one batch's plaintext span
+@@ -97258,7 +97259,11 @@
+ 		return 0, repCorrupt("zip plaintext read %d+%d of %d", off, len(p), z.size)
+ 	}
+ 	if off < z.lo || off+int64(len(p)) > z.lo+int64(len(z.buf)) {
+-		n := min(max(int64(len(p)), zipAheadBytes), z.size-off)
++		end := z.size
++		if z.limit > 0 {
++			end = max(off+int64(len(p)), min(end, z.limit))
++		}
++		n := min(max(int64(len(p)), zipAheadBytes), end-off)
+ 		if int64(cap(z.buf)) < n {
+ 			z.buf = make([]byte, n)
+ 		}
+@@ -97322,6 +97327,23 @@
+ 			batch += segs[hi].plainLen
+ 			hi++
+ 		}
++		if hi-lo == 1 {
++			if za, ok := plain.(*zipAhead); ok {
++				za.limit = segs[lo].plain + segs[lo].plainLen
++			}
++			if err := clip(lo, w); err != nil {
++				return err
++			}
++			lo = hi
++			continue
++		}
++		if za, ok := plain.(*zipAhead); ok {
++			last := &segs[hi-1]
++			za.limit = last.plain + last.plainLen
++			if last.kind == zipSegStored {
++				za.limit = last.plain + min(last.outLen, end-last.out)
++			}
++		}
+ 		if za, ok := plain.(*zipAhead); ok && batch > 0 && segs[lo].plain < za.size {
+ 			var one [1]byte
+ 			za.ReadAt(one[:], segs[lo].plain) // load the batch's span before its workers start
