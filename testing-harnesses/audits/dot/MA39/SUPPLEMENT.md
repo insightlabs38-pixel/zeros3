@@ -1,0 +1,7 @@
+# MA39 supplementary checks
+
+The post-closure 5-pair fixed-work process CPU run used four complete parses *per* family (Lua and nginx) in each process. Signed/read and race work was no longer running. Same pinned DF38, same fixtures, same Go build, same three Go threads; alternate stock and geometric-copy order. User+system process CPU fell **7.6% paired median**, faster in all five pairs (−15.75% to −0.55%). Separate per-family elapsed medians were −5.6% Lua and −4.0% nginx, each with one sign change; these are not a service-throughput result. This supports the archive-level direction but not the original noisy −30% nginx elapsed estimate. The early isolated 8 KiB overlap measurements are fully separate.
+
+The supplemental older exhaustive Zstd reach-restart suite hit its 8-minute race timeout on the `reach.l9w23.zst` group; earlier covered cases included repeat tables and two archive windows. This sweep is **incomplete**, not a pass, and did not produce a completed failing comparison before the timeout. Scoped new race replay, focused reach/format and checkpoint tests, all 96 signed requests on the two pairs, and the standalone source build were already qualified before closure and remain unchanged. Do not retry the full expensive historical race sweep solely to replace a timeout with a status.
+
+[Raw fixed-work receipts](raw/confirm-zcopy/) · [Reproduction script](code/confirm-zcopy.sh)

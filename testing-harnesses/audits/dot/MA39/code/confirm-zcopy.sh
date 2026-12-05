@@ -2,13 +2,14 @@
 # Run from the MA39 scratch root after the rest of the timed work, using already built test binaries.
 set -euo pipefail
 : "${MA39_FIXTURES:?point at fixture root}"
-export GOMAXPROCS=3
+export GOMAXPROCS=3 LC_ALL=C
+TIMEFORMAT="%U,%S,%R"
 mkdir -p raw/confirm-zcopy
 for i in 1 2 3 4 5; do
   if ((i%2)); then order=(stock zcopy); else order=(zcopy stock); fi
   for lane in "${order[@]}"; do
     p="raw/confirm-zcopy/$i-$lane"
-    /usr/bin/time -f '%U,%S,%e' -o "$p.csv" "tmp/$lane.test" -test.run '^$' -test.bench '^BenchmarkMA39Zstd$' -test.benchtime=4x -test.count=1 -test.cpu=3 -test.benchmem > "$p.log"
+    { time "tmp/$lane.test" -test.run '^$' -test.bench '^BenchmarkMA39Zstd$' -test.benchtime=4x -test.count=1 -test.cpu=3 -test.benchmem > "$p.log"; } 2> "$p.csv"
   done
 done
 python3 - <<'PY'

@@ -1,0 +1,7 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkMA39Zstd/lua-3         	       4	  83089028 ns/op	   4.36 MB/s	31713944 B/op	  116846 allocs/op
+BenchmarkMA39Zstd/nginx-3       	       4	 385179026 ns/op	   2.67 MB/s	65374496 B/op	  373255 allocs/op
+PASS
