@@ -1,0 +1,81 @@
+=== RUN   TestLR51AllBits
+--- PASS: TestLR51AllBits (0.61s)
+=== RUN   TestLR51ActualPack
+    layout_test.go:640: pack	oa-embedding-holdout	BF16	plain	523520	510389	512000	3
+    layout_test.go:640: pack	oa-embedding-holdout	BF16	bytes	523520	416986	417792	3
+    layout_test.go:640: pack	oa-embedding-holdout	BF16	bits	523520	441440	442368	3
+    layout_test.go:640: pack	oa-embedding-holdout	BF16	fields	523520	399096	401408	3
+    layout_test.go:640: pack	oa-embedding-holdout	BF16	exp15	523520	393684	397312	3
+    layout_test.go:640: pack	oa-embedding-holdout	BF16	exp-window	523520	393572	397312	3
+    layout_test.go:640: pack	oa-embedding-holdout	BF16	exp-huff	523520	349535	352256	3
+    layout_test.go:640: pack	ra-embedding-holdout	BF16	plain	524288	525232	528384	3
+    layout_test.go:640: pack	ra-embedding-holdout	BF16	bytes	524288	414033	417792	3
+    layout_test.go:640: pack	ra-embedding-holdout	BF16	bits	524288	382816	385024	3
+    layout_test.go:640: pack	ra-embedding-holdout	BF16	fields	524288	399465	401408	3
+    layout_test.go:640: pack	ra-embedding-holdout	BF16	exp15	524288	394406	397312	3
+    layout_test.go:640: pack	ra-embedding-holdout	BF16	exp-window	524288	394284	397312	3
+    layout_test.go:640: pack	ra-embedding-holdout	BF16	exp-huff	524288	349333	352256	3
+    layout_test.go:640: pack	stories-lane1	F32	plain	131072	131440	135168	3
+    layout_test.go:640: pack	stories-lane1	F32	bytes	131072	104837	106496	3
+    layout_test.go:640: pack	stories-lane1	F32	bits	131072	101173	102400	3
+    layout_test.go:640: pack	stories-lane1	F32	fields	131072	102796	106496	3
+    layout_test.go:640: pack	smol-q_proj-holdout	BF16	plain	131072	131440	135168	3
+    layout_test.go:640: pack	smol-q_proj-holdout	BF16	bytes	131072	117397	118784	3
+    layout_test.go:640: pack	smol-q_proj-holdout	BF16	bits	131072	96768	98304	3
+    layout_test.go:640: pack	smol-q_proj-holdout	BF16	fields	131072	100927	102400	3
+    layout_test.go:640: pack	smol-q_proj-holdout	BF16	exp15	131072	98747	102400	3
+    layout_test.go:640: pack	smol-q_proj-holdout	BF16	exp-window	131072	98710	102400	3
+    layout_test.go:640: pack	smol-q_proj-holdout	BF16	exp-huff	131072	89108	90112	3
+    layout_test.go:640: pack	qwen-q_proj-holdout	BF16	plain	131072	131440	135168	3
+    layout_test.go:640: pack	qwen-q_proj-holdout	BF16	bytes	131072	104362	106496	3
+    layout_test.go:640: pack	qwen-q_proj-holdout	BF16	bits	131072	99746	102400	3
+    layout_test.go:640: pack	qwen-q_proj-holdout	BF16	fields	131072	100940	102400	3
+    layout_test.go:640: pack	qwen-q_proj-holdout	BF16	exp15	131072	98742	102400	3
+    layout_test.go:640: pack	qwen-q_proj-holdout	BF16	exp-window	131072	98700	102400	3
+    layout_test.go:640: pack	qwen-q_proj-holdout	BF16	exp-huff	131072	88929	90112	3
+    layout_test.go:640: pack	tinyllama-q_proj-holdout	BF16	plain	131072	131440	135168	3
+    layout_test.go:640: pack	tinyllama-q_proj-holdout	BF16	bytes	131072	105103	106496	3
+    layout_test.go:640: pack	tinyllama-q_proj-holdout	BF16	bits	131072	99692	102400	3
+    layout_test.go:640: pack	tinyllama-q_proj-holdout	BF16	fields	131072	99974	102400	3
+    layout_test.go:640: pack	tinyllama-q_proj-holdout	BF16	exp15	131072	98747	102400	3
+    layout_test.go:640: pack	tinyllama-q_proj-holdout	BF16	exp-window	131072	98705	102400	3
+    layout_test.go:640: pack	tinyllama-q_proj-holdout	BF16	exp-huff	131072	87564	90112	3
+--- PASS: TestLR51ActualPack (3.37s)
+=== RUN   TestLR51PackFramedEdge
+--- PASS: TestLR51PackFramedEdge (0.02s)
+=== RUN   TestLR51HuffPoolParallel
+=== RUN   TestLR51HuffPoolParallel/0
+=== PAUSE TestLR51HuffPoolParallel/0
+=== RUN   TestLR51HuffPoolParallel/1
+=== PAUSE TestLR51HuffPoolParallel/1
+=== RUN   TestLR51HuffPoolParallel/2
+=== PAUSE TestLR51HuffPoolParallel/2
+=== RUN   TestLR51HuffPoolParallel/3
+=== PAUSE TestLR51HuffPoolParallel/3
+=== RUN   TestLR51HuffPoolParallel/4
+=== PAUSE TestLR51HuffPoolParallel/4
+=== RUN   TestLR51HuffPoolParallel/5
+=== PAUSE TestLR51HuffPoolParallel/5
+=== RUN   TestLR51HuffPoolParallel/6
+=== PAUSE TestLR51HuffPoolParallel/6
+=== RUN   TestLR51HuffPoolParallel/7
+=== PAUSE TestLR51HuffPoolParallel/7
+=== CONT  TestLR51HuffPoolParallel/1
+=== CONT  TestLR51HuffPoolParallel/3
+=== CONT  TestLR51HuffPoolParallel/2
+=== CONT  TestLR51HuffPoolParallel/7
+=== CONT  TestLR51HuffPoolParallel/5
+=== CONT  TestLR51HuffPoolParallel/4
+=== CONT  TestLR51HuffPoolParallel/6
+=== CONT  TestLR51HuffPoolParallel/0
+--- PASS: TestLR51HuffPoolParallel (0.00s)
+    --- PASS: TestLR51HuffPoolParallel/1 (0.01s)
+    --- PASS: TestLR51HuffPoolParallel/3 (0.02s)
+    --- PASS: TestLR51HuffPoolParallel/2 (0.02s)
+    --- PASS: TestLR51HuffPoolParallel/7 (0.03s)
+    --- PASS: TestLR51HuffPoolParallel/5 (0.01s)
+    --- PASS: TestLR51HuffPoolParallel/4 (0.01s)
+    --- PASS: TestLR51HuffPoolParallel/6 (0.02s)
+    --- PASS: TestLR51HuffPoolParallel/0 (0.02s)
+PASS
+ok  	command-line-arguments	5.116s

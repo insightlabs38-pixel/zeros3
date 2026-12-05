@@ -567,3 +567,5 @@ before changing profile selection, and preserve the no-allocation append in isol
 - MA84: adaptive metadata refill helps tiny GGUF but increased Qwen reads 6→8 and 6.29→6.62 MB. Future selection needs a small-artifact or backend-aware guard and shaped local/remote results. Current retained refill only reuses storage.
 
 - MA85 → LR51: distinguish format-neutral byte/bit transpose improvements from any new persisted lane, as hot memory savings do not imply packed-byte gains. Use actual checkpoint-derived tensors (including held-out wider quantized widths), price CPU plus pack bytes and range-call overhead, and reject a change if it only helps random synthetic data.
+
+- LR51: a storage-oriented BF16 exponent mode and a read-oriented nibble window are both credible on held-out models. Before engine integration, preregister format-floor and rollback behavior, hash/state boundaries, absolute vs XOR routing, actual post-prune base costs and per-version tiny random/read-heavy SLOs. Do not generalize to all quantized weights. Recheck ARM64/offload and frozen non-model controls independently.

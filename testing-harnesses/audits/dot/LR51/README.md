@@ -1,0 +1,14 @@
+# LR51: Exact BF16 packed storage and native shuffle
+
+**EFFECTIVE** on DF40, with LR50→MA84→MA85 as the tuned control. [Eight primary full-text papers](SOURCES.md), 63 SHA-pinned input slices and small models from five absolute BF16 families plus controls, 1,503 exact initial price rows, and independent follow-up matrices, physical packs and verified reads. No production archive change was made.
+
+| Result | Decision |
+|---|---|
+| Huffman-code just the exponent; leave sign/mantissa exact | At 64 KiB records, held-out absolute BF16 packed bytes fell **14.15–21.84%** relative to ordinary byte planes across Olmicro, OLMo2, Qwen, SmolLM2 and TinyLlama. At the same 256 KiB cap, the gain remained **4.89–6.84%**. On one actual pack per family, allocated filesystem bytes totaled 1,167,360→974,848 B (16.49%). |
+| Fixed contiguous 15-exponent window with exact escapes | Held-out absolute bytes fell **4.20–12.44%** at 64 KiB. Across three preselected files and 32 identical request offsets, warm verified 4 KiB read median ratios were **0.39–0.49×** (64 KiB **0.43–0.47×**). Huffman reads were **0.88–1.16×** and **0.95–1.19×** respectively. A write benchmark on one BF16 embedding was ~0.29× with Huffman, because native packing often retained the effectively incompressible remainder. No workload-wide throughput claim. |
+| Exact native CPU transpose | Retained [selected-after-ma85.patch](patches/selected-after-ma85.patch): width 2 word-at-a-time gather, simple width 2/4 interleave, original fallback. At 256 KiB the individual width-2 trials were **0.65× encode**, **0.61× decode**. Every BF16 bit pattern, odd tails and uncommon-width fallback were checked. Native BF16 representations kept six identical root/recipe digests, and eight signed whole/range reads were exact after reopen/deep verification. |
+| Negative boundaries | Small-alphabet XOR results were not broad: the OLMo2 lineage grew at multiple caps, and even Huffman lost 0.32% in its 256 KiB XOR aggregate. Exponent coding is not a reasoning basis for packed quantized integers. The record cap is strict; prototype code falls back to byte planes before an oversized frame reaches the native reader. A matched geometry comparison is not an absolute cross-geometry storage promise. |
+
+Huffman and the nibble window are runnable **format prototypes**, not engine defaults. The exact same-wire CPU patch is independent. Production integration requires a format version/floor, unchanged integrity and read semantics, priced base retention and a stable policy. [Reproduction](code/run.sh) uses pinned public inputs; [native pricing](raw/window-summary.tsv), [physical bytes](raw/packed-summary.tsv), and [fixed query receipts](raw/runtime-summary.tsv) separate the claims.
+
+The storage frames passed race, bounded-record fallback and 128 concurrent Huffman round trips. The same-wire patch also passed standalone build and vet.

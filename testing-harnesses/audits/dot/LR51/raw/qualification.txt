@@ -1,0 +1,105 @@
+
+### wire-native.txt
+=== RUN   TestLR51NativeShuffle
+    shuffle_test.go:41: shuffle w=2 hash=9538c82b9be75b214fce7a6e65864cbeca2d9daef469f6a92328e11ca5f95e64
+    shuffle_test.go:41: shuffle w=4 hash=fdae0607219533e9a4fcd5c2d5556d80c7ddbd7ee2e4d97443891e79032c642f
+    shuffle_test.go:41: shuffle w=8 hash=7c1b86551719143325b536c0bafcde6f3ea8d5f2d1cc577a8827e65a3da13cc7
+    shuffle_test.go:41: shuffle w=18 hash=d984a165ce9acae76d8f2a4a2a64b9b86b18a90ec7529488ebe72f7e8fb9167d
+    shuffle_test.go:41: shuffle w=144 hash=0542ecb49f2395c2fa57aff41da56d29017c4b5cdee37755ee7451734a1c6a79
+    shuffle_test.go:41: shuffle w=4096 hash=a35ca6d7fc5e5aa8d886a5dc22700edd4f0d4c48be859d8e9c31cc26b64d1170
+--- PASS: TestLR51NativeShuffle (0.09s)
+=== RUN   TestLR51NativeWire
+    native_wire_test.go:69: native oa-embedding-holdout.bin rev=0 root=4bfdf2fe4e51a77b00509a9c1750e69fa3e0cb7f6007e3dcf0ca77bed52a7240 recipe=c2f7f7741ea1f93a792dde7acf760f509f0a1ab09d0dd6b84d68f41659299993 members=3
+    native_wire_test.go:69: native oa-embedding-holdout.bin rev=1 root=95ab1f21304de7f27f0d7e5d66e4e5eda1388e307924c1c29e47c6ed97ae69a8 recipe=c2f7f7741ea1f93a792dde7acf760f509f0a1ab09d0dd6b84d68f41659299993 members=3
+    native_wire_test.go:69: native oa-embedding-holdout.bin rev=2 root=2b4f64a141dae523f5a1f4ebdf64b4305a5eccc6201b1e6f447dc80a52c18edb recipe=c2f7f7741ea1f93a792dde7acf760f509f0a1ab09d0dd6b84d68f41659299993 members=3
+    native_wire_test.go:69: native smol-q_proj-holdout.bin rev=0 root=8a36c3799dfc64c64d8cc137e6f34d16d73cdf3e0c189c256501751165e5e368 recipe=c2f7f7741ea1f93a792dde7acf760f509f0a1ab09d0dd6b84d68f41659299993 members=3
+    native_wire_test.go:69: native smol-q_proj-holdout.bin rev=1 root=1b4fcdf5da2e61717d35746f16f7d2d6fe0e4ecb3a15da8744c5765d183a277a recipe=c2f7f7741ea1f93a792dde7acf760f509f0a1ab09d0dd6b84d68f41659299993 members=3
+    native_wire_test.go:69: native smol-q_proj-holdout.bin rev=2 root=00b0df3e960d89a7ce17317769a2fb5b428dc5ddfc5da968cea933bccc168104 recipe=c2f7f7741ea1f93a792dde7acf760f509f0a1ab09d0dd6b84d68f41659299993 members=3
+    native_wire_test.go:104: signed oa-embedding-holdout.bin 0-523599 hash=823c8b2d86800a1f06d3f76767bedee1e0677e12cf349aa1526d47828e8a694d
+    native_wire_test.go:104: signed oa-embedding-holdout.bin 1-4097 hash=b2aee0ca58e5b51a9b6769fb699e19a6dc0b01866e246fc4999c9a55fdc990ba
+    native_wire_test.go:104: signed oa-embedding-holdout.bin 261799-265895 hash=6a70699a5d182311ab5570cb7212ce96152961e4f475f20b913b12514a82dfb2
+    native_wire_test.go:104: signed oa-embedding-holdout.bin 519502-523599 hash=bfcb282cb1f5f62d791ec7cfe48ec43b1f52a25318cf7d99b3d8491c2b2a29f7
+    native_wire_test.go:104: signed smol-q_proj-holdout.bin 0-131150 hash=939a84caf0ca7d9cf6667f318199feb1928f5ce2473ee1ab8837a5f080636bb0
+    native_wire_test.go:104: signed smol-q_proj-holdout.bin 1-4097 hash=838f4e33237200226f8b659d6cceabd864fd193fe4bb5d3130b81bcb0d50a382
+    native_wire_test.go:104: signed smol-q_proj-holdout.bin 65575-69671 hash=3e40a2b6fe2f256fc67333a5a81f82700140016c9e0dc76628132e1be14c67f3
+    native_wire_test.go:104: signed smol-q_proj-holdout.bin 127053-131150 hash=874cd820acdccf818e43c9f05f5efdeaf3ed3cb2f0028f7c311ba5499f1da293
+--- PASS: TestLR51NativeWire (0.09s)
+PASS
+ok  	command-line-arguments	0.185s
+
+### wire-selected.txt
+=== RUN   TestLR51NativeShuffle
+    shuffle_test.go:41: shuffle w=2 hash=9538c82b9be75b214fce7a6e65864cbeca2d9daef469f6a92328e11ca5f95e64
+    shuffle_test.go:41: shuffle w=4 hash=fdae0607219533e9a4fcd5c2d5556d80c7ddbd7ee2e4d97443891e79032c642f
+    shuffle_test.go:41: shuffle w=8 hash=7c1b86551719143325b536c0bafcde6f3ea8d5f2d1cc577a8827e65a3da13cc7
+    shuffle_test.go:41: shuffle w=18 hash=d984a165ce9acae76d8f2a4a2a64b9b86b18a90ec7529488ebe72f7e8fb9167d
+    shuffle_test.go:41: shuffle w=144 hash=0542ecb49f2395c2fa57aff41da56d29017c4b5cdee37755ee7451734a1c6a79
+    shuffle_test.go:41: shuffle w=4096 hash=a35ca6d7fc5e5aa8d886a5dc22700edd4f0d4c48be859d8e9c31cc26b64d1170
+--- PASS: TestLR51NativeShuffle (0.89s)
+=== RUN   TestLR51NativeWire
+    native_wire_test.go:69: native oa-embedding-holdout.bin rev=0 root=4bfdf2fe4e51a77b00509a9c1750e69fa3e0cb7f6007e3dcf0ca77bed52a7240 recipe=c2f7f7741ea1f93a792dde7acf760f509f0a1ab09d0dd6b84d68f41659299993 members=3
+    native_wire_test.go:69: native oa-embedding-holdout.bin rev=1 root=95ab1f21304de7f27f0d7e5d66e4e5eda1388e307924c1c29e47c6ed97ae69a8 recipe=c2f7f7741ea1f93a792dde7acf760f509f0a1ab09d0dd6b84d68f41659299993 members=3
+    native_wire_test.go:69: native oa-embedding-holdout.bin rev=2 root=2b4f64a141dae523f5a1f4ebdf64b4305a5eccc6201b1e6f447dc80a52c18edb recipe=c2f7f7741ea1f93a792dde7acf760f509f0a1ab09d0dd6b84d68f41659299993 members=3
+    native_wire_test.go:69: native smol-q_proj-holdout.bin rev=0 root=8a36c3799dfc64c64d8cc137e6f34d16d73cdf3e0c189c256501751165e5e368 recipe=c2f7f7741ea1f93a792dde7acf760f509f0a1ab09d0dd6b84d68f41659299993 members=3
+    native_wire_test.go:69: native smol-q_proj-holdout.bin rev=1 root=1b4fcdf5da2e61717d35746f16f7d2d6fe0e4ecb3a15da8744c5765d183a277a recipe=c2f7f7741ea1f93a792dde7acf760f509f0a1ab09d0dd6b84d68f41659299993 members=3
+    native_wire_test.go:69: native smol-q_proj-holdout.bin rev=2 root=00b0df3e960d89a7ce17317769a2fb5b428dc5ddfc5da968cea933bccc168104 recipe=c2f7f7741ea1f93a792dde7acf760f509f0a1ab09d0dd6b84d68f41659299993 members=3
+    native_wire_test.go:104: signed oa-embedding-holdout.bin 0-523599 hash=823c8b2d86800a1f06d3f76767bedee1e0677e12cf349aa1526d47828e8a694d
+    native_wire_test.go:104: signed oa-embedding-holdout.bin 1-4097 hash=b2aee0ca58e5b51a9b6769fb699e19a6dc0b01866e246fc4999c9a55fdc990ba
+    native_wire_test.go:104: signed oa-embedding-holdout.bin 261799-265895 hash=6a70699a5d182311ab5570cb7212ce96152961e4f475f20b913b12514a82dfb2
+    native_wire_test.go:104: signed oa-embedding-holdout.bin 519502-523599 hash=bfcb282cb1f5f62d791ec7cfe48ec43b1f52a25318cf7d99b3d8491c2b2a29f7
+    native_wire_test.go:104: signed smol-q_proj-holdout.bin 0-131150 hash=939a84caf0ca7d9cf6667f318199feb1928f5ce2473ee1ab8837a5f080636bb0
+    native_wire_test.go:104: signed smol-q_proj-holdout.bin 1-4097 hash=838f4e33237200226f8b659d6cceabd864fd193fe4bb5d3130b81bcb0d50a382
+    native_wire_test.go:104: signed smol-q_proj-holdout.bin 65575-69671 hash=3e40a2b6fe2f256fc67333a5a81f82700140016c9e0dc76628132e1be14c67f3
+    native_wire_test.go:104: signed smol-q_proj-holdout.bin 127053-131150 hash=874cd820acdccf818e43c9f05f5efdeaf3ed3cb2f0028f7c311ba5499f1da293
+--- PASS: TestLR51NativeWire (0.58s)
+PASS
+ok  	command-line-arguments	2.492s
+
+### record-cap-negative.txt
+=== RUN   TestLR51Prices
+    layout_test.go:391: price	oa-embedding-fit	olmicro	BF16	fit	2	32768	plain	523520	523520	509524	16	14	8d98a8c13135f6b83c83bd1787fde8a534ec838af9c4debea26e40c3ddd2c279
+    layout_test.go:391: price	oa-embedding-fit	olmicro	BF16	fit	2	32768	bytes	523520	523520	431543	16	2	8d98a8c13135f6b83c83bd1787fde8a534ec838af9c4debea26e40c3ddd2c279
+    layout_test.go:391: price	oa-embedding-fit	olmicro	BF16	fit	2	32768	bits	523520	523536	480256	16	7	8d98a8c13135f6b83c83bd1787fde8a534ec838af9c4debea26e40c3ddd2c279
+    layout_test.go:391: price	oa-embedding-fit	olmicro	BF16	fit	2	32768	fields	523520	523536	403196	16	0	8d98a8c13135f6b83c83bd1787fde8a534ec838af9c4debea26e40c3ddd2c279
+    layout_test.go:391: price	oa-embedding-fit	olmicro	BF16	fit	2	32768	exp15	523520	393267	393267	16	16	8d98a8c13135f6b83c83bd1787fde8a534ec838af9c4debea26e40c3ddd2c279
+    layout_test.go:391: price	oa-embedding-fit	olmicro	BF16	fit	2	65536	plain	523520	523520	523520	8	8	8d98a8c13135f6b83c83bd1787fde8a534ec838af9c4debea26e40c3ddd2c279
+    layout_test.go:391: price	oa-embedding-fit	olmicro	BF16	fit	2	65536	bytes	523520	523520	428684	8	1	8d98a8c13135f6b83c83bd1787fde8a534ec838af9c4debea26e40c3ddd2c279
+    layout_test.go:391: price	oa-embedding-fit	olmicro	BF16	fit	2	65536	bits	523520	523528	437900	8	0	8d98a8c13135f6b83c83bd1787fde8a534ec838af9c4debea26e40c3ddd2c279
+    layout_test.go:391: price	oa-embedding-fit	olmicro	BF16	fit	2	65536	fields	523520	523528	401890	8	0	8d98a8c13135f6b83c83bd1787fde8a534ec838af9c4debea26e40c3ddd2c279
+    layout_test.go:391: price	oa-embedding-fit	olmicro	BF16	fit	2	65536	exp15	523520	393121	393121	8	8	8d98a8c13135f6b83c83bd1787fde8a534ec838af9c4debea26e40c3ddd2c279
+    layout_test.go:391: price	oa-embedding-fit	olmicro	BF16	fit	2	262144	plain	523520	523520	523520	2	2	8d98a8c13135f6b83c83bd1787fde8a534ec838af9c4debea26e40c3ddd2c279
+    layout_test.go:391: price	oa-embedding-fit	olmicro	BF16	fit	2	262144	bytes	523520	523520	376732	2	0	8d98a8c13135f6b83c83bd1787fde8a534ec838af9c4debea26e40c3ddd2c279
+    layout_test.go:377: oa-embedding-fit/bits decode: chunk add6aed2a268b54444c4bea46132b80d84e23fa28f9770d8cd7b448b91fc9bde: invalid lengths for codec 1 (logical 262145, stored 203012)
+--- FAIL: TestLR51Prices (0.86s)
+=== RUN   TestLR51ActualPack
+    layout_test.go:460: pack	oa-embedding-holdout	BF16	plain	523520	524368	528384	3
+    layout_test.go:460: pack	oa-embedding-holdout	BF16	bytes	523520	415029	417792	3
+    layout_test.go:460: pack	oa-embedding-holdout	BF16	bits	523520	441782	442368	3
+    layout_test.go:460: pack	oa-embedding-holdout	BF16	fields	523520	399128	401408	3
+    layout_test.go:460: pack	oa-embedding-holdout	BF16	exp15	523520	393680	397312	3
+    layout_test.go:460: pack	ra-embedding-holdout	BF16	plain	524288	525136	528384	3
+    layout_test.go:460: pack	ra-embedding-holdout	BF16	bytes	524288	412028	413696	3
+    layout_test.go:460: pack	ra-embedding-holdout	BF16	bits	524288	381103	385024	3
+    layout_test.go:460: pack	ra-embedding-holdout	BF16	fields	524288	399401	401408	3
+    layout_test.go:460: pack	ra-embedding-holdout	BF16	exp15	524288	394289	397312	3
+    layout_test.go:460: pack	stories-lane1	F32	plain	131072	131344	135168	3
+    layout_test.go:460: pack	stories-lane1	F32	bytes	131072	104408	106496	3
+    layout_test.go:460: pack	stories-lane1	F32	bits	131072	103630	106496	3
+    layout_test.go:460: pack	stories-lane1	F32	fields	131072	102681	106496	3
+    layout_test.go:460: pack	smol-q_proj-holdout	BF16	plain	131072	131344	135168	3
+    layout_test.go:460: pack	smol-q_proj-holdout	BF16	bytes	131072	104256	106496	3
+    layout_test.go:460: pack	smol-q_proj-holdout	BF16	bits	131072	96484	98304	3
+    layout_test.go:460: pack	smol-q_proj-holdout	BF16	fields	131072	100838	102400	3
+    layout_test.go:460: pack	smol-q_proj-holdout	BF16	exp15	131072	98633	102400	3
+    layout_test.go:460: pack	qwen-q_proj-holdout	BF16	plain	131072	131344	135168	3
+    layout_test.go:460: pack	qwen-q_proj-holdout	BF16	bytes	131072	103913	106496	3
+    layout_test.go:460: pack	qwen-q_proj-holdout	BF16	bits	131072	99643	102400	3
+    layout_test.go:460: pack	qwen-q_proj-holdout	BF16	fields	131072	100852	102400	3
+    layout_test.go:460: pack	qwen-q_proj-holdout	BF16	exp15	131072	98628	102400	3
+    layout_test.go:460: pack	tinyllama-q_proj-holdout	BF16	plain	131072	131344	135168	3
+    layout_test.go:460: pack	tinyllama-q_proj-holdout	BF16	bytes	131072	104972	106496	3
+    layout_test.go:460: pack	tinyllama-q_proj-holdout	BF16	bits	131072	99421	102400	3
+    layout_test.go:460: pack	tinyllama-q_proj-holdout	BF16	fields	131072	99886	102400	3
+    layout_test.go:460: pack	tinyllama-q_proj-holdout	BF16	exp15	131072	98632	102400	3
+--- PASS: TestLR51ActualPack (0.27s)
+FAIL

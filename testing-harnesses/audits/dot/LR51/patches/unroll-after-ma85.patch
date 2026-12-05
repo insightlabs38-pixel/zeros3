@@ -1,0 +1,48 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -122584,6 +122584,21 @@
+ 		copy(dst, src)
+ 		return
+ 	}
++	switch w {
++	case 2:
++		a, b := src[:e], src[e:2*e]
++		for i := range a {
++			dst[2*i], dst[2*i+1] = a[i], b[i]
++		}
++		return
++	case 4:
++		a, b, c, d := src[:e], src[e:2*e], src[2*e:3*e], src[3*e:4*e]
++		for i := range a {
++			k := 4 * i
++			dst[k], dst[k+1], dst[k+2], dst[k+3] = a[i], b[i], c[i], d[i]
++		}
++		return
++	}
+ 	for p := 0; p < w; p++ {
+ 		col := src[p*e : (p+1)*e]
+ 		for i, v := range col {
+@@ -122597,6 +122612,23 @@
+ // chunk by chunk, e elements per chunk.
+ // planeOne writes one already bounded chunk. Source and destination are distinct.
+ func repMDplaneOne(dst, src []byte, w int) {
++	switch w {
++	case 2:
++		n := len(src) / 2
++		a, b := dst[:n], dst[n:2*n]
++		for i := range a {
++			a[i], b[i] = src[i*2], src[i*2+1]
++		}
++		return
++	case 4:
++		n := len(src) / 4
++		a, b, c, d := dst[:n], dst[n:2*n], dst[2*n:3*n], dst[3*n:4*n]
++		for i := range a {
++			k := i * 4
++			a[i], b[i], c[i], d[i] = src[k], src[k+1], src[k+2], src[k+3]
++		}
++		return
++	}
+ 	e := len(src) / w
+ 	for p := 0; p < w; p++ {
+ 		col := dst[p*e : (p+1)*e]
