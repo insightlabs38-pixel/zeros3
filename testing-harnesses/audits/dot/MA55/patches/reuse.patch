@@ -1,0 +1,59 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -88110,27 +88110,39 @@
+ 	if _, err := reader.Discard(12); err != nil {
+ 		return err
+ 	}
+-	var row [44]byte
+-	for i := uint32(0); i < prior.Objects; i++ {
+-		if _, err := io.ReadFull(reader, row[:]); err != nil {
++	for i := uint32(0); i < prior.Objects; {
++		rows := min(prior.Objects-i, uint32((32<<10)/44))
++		width := int(rows) * 44
++		data, err := reader.Peek(width)
++		if err != nil {
++			if err == io.EOF && len(data)%44 != 0 {
++				err = io.ErrUnexpectedEOF
++			}
+ 			return err
+ 		}
+-		var sum [32]byte
+-		copy(sum[:], row[4:36])
+-		_, wasRetired := slices.BinarySearch(prior.retired, i+1)
+-		isLive := false
+-		if live != nil {
+-			_, isLive = live.get(sum)
+-		}
+-		if (wasRetired || reconcile) && !isLive {
+-			*retired = append(*retired, i+1)
+-			if len(*retired) > authSimilarityMaxTombstones {
+-				return errAuthSimilarityNeedsRebuild
++		for j := 0; j < width; j += 44 {
++			row := data[j : j+44]
++			var sum [32]byte
++			copy(sum[:], row[4:36])
++			_, wasRetired := slices.BinarySearch(prior.retired, i+1)
++			isLive := false
++			if live != nil {
++				_, isLive = live.get(sum)
++			}
++			if (wasRetired || reconcile) && !isLive {
++				*retired = append(*retired, i+1)
++				if len(*retired) > authSimilarityMaxTombstones {
++					return errAuthSimilarityNeedsRebuild
++				}
++			} else if live == nil || isLive {
++				contents.put(sum, int64(binary.LittleEndian.Uint64(row[36:])))
+ 			}
+-		} else if live == nil || isLive {
+-			contents.put(sum, int64(binary.LittleEndian.Uint64(row[36:])))
++			i++
++		}
++		if _, err := out.Write(data); err != nil {
++			return err
+ 		}
+-		if _, err := out.Write(row[:]); err != nil {
++		if _, err := reader.Discard(width); err != nil {
+ 			return err
+ 		}
+ 	}

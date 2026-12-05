@@ -1,0 +1,21 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -88111,13 +88111,17 @@
+ 		return err
+ 	}
+ 	var row [44]byte
++	rootID := 0
+ 	for i := uint32(0); i < prior.Objects; i++ {
+ 		if _, err := io.ReadFull(reader, row[:]); err != nil {
+ 			return err
+ 		}
+ 		var sum [32]byte
+ 		copy(sum[:], row[4:36])
+-		_, wasRetired := slices.BinarySearch(prior.retired, i+1)
++		for rootID < len(prior.retired) && prior.retired[rootID] < i+1 {
++			rootID++
++		}
++		wasRetired := rootID < len(prior.retired) && prior.retired[rootID] == i+1
+ 		isLive := false
+ 		if live != nil {
+ 			_, isLive = live.get(sum)

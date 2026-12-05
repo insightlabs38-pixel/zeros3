@@ -1,0 +1,92 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -87187,6 +87187,9 @@
+ }
+ 
+ func (r *authSimilarityRun) lookupNewest(feature uint64, limit int) ([]uint32, error) {
++	return r.lookupNewestInto(feature, limit, nil)
++}
++func (r *authSimilarityRun) lookupNewestInto(feature uint64, limit int, dst []uint32) ([]uint32, error) {
+ 	bucket := feature >> (64 - r.prefix)
+ 	want := feature & r.mask
+ 	if limit <= 0 {
+@@ -87258,7 +87261,7 @@
+ 	if len(ids) == 0 {
+ 		return nil, nil
+ 	}
+-	return slices.Clone(ids[max(0, len(ids)-limit):]), nil
++	return append(dst[:0], ids[max(0, len(ids)-limit):]...), nil
+ }
+ 
+ func inspectAuthSimilarityRun(args []string, out io.Writer) error {
+@@ -88625,31 +88628,62 @@
+ 	return q.postingWindow(feature, authSimilarityRunLimit)
+ }
+ 
++// mergeAuthPostingSuffix takes the newest distinct IDs from two sorted
++// unique inputs. dst is private and does not alias either input.
++func mergeAuthPostingSuffix(dst, a, b []uint32) []uint32 {
++	i, j, w := len(a)-1, len(b)-1, len(dst)
++	for w > 0 && (i >= 0 || j >= 0) {
++		var id uint32
++		if j < 0 || i >= 0 && a[i] > b[j] {
++			id = a[i]
++		} else {
++			id = b[j]
++		}
++		if i >= 0 && a[i] == id {
++			i--
++		}
++		if j >= 0 && b[j] == id {
++			j--
++		}
++		w--
++		dst[w] = id
++	}
++	return dst[w:]
++}
++
+ func (q *authSimilarityQuery) postingWindow(feature uint64, limit int) ([]uint32, error) {
++	if limit <= 0 {
++		return nil, nil
++	}
+ 	scanLimit := min(limit+len(q.report.retired), authSimilarityRunScanLimit)
++	var a, b [authSimilarityRunScanLimit]uint32
+ 	var best []uint32
++	dst := a[:scanLimit]
++	spare := b[:scanLimit]
++	var runScratch [authSimilarityRunScanLimit]uint32
+ 	for i := len(q.runs) - 1; i >= 0; i-- {
+ 		run := q.runs[i]
+ 		if len(best) == scanLimit && run.highestID <= best[0] {
+ 			continue
+ 		}
+-		ids, err := run.lookupNewest(feature, scanLimit)
++		ids, err := run.lookupNewestInto(feature, scanLimit, runScratch[:0])
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		best = append(best, ids...)
+-		slices.Sort(best)
+-		best = slices.Compact(best)
+-		if len(best) > scanLimit {
+-			copy(best, best[len(best)-scanLimit:])
+-			best = best[:scanLimit]
++		if len(ids) == 0 {
++			continue
+ 		}
++		best = mergeAuthPostingSuffix(dst, best, ids)
++		dst, spare = spare, dst
++	}
++	if best == nil {
++		return nil, nil
+ 	}
+ 	best = slices.DeleteFunc(best, func(id uint32) bool {
+ 		_, retired := slices.BinarySearch(q.report.retired, id)
+ 		return retired
+ 	})
+-	return best[max(0, len(best)-limit):], nil
++	return slices.Clone(best[max(0, len(best)-limit):]), nil
+ }
+ 
+ // authSoftLimit is the soft heap limit of an offline maintenance process whose -max-memory-mib is bound, given the

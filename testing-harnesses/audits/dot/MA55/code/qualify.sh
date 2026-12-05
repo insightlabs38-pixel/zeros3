@@ -8,6 +8,9 @@ mkdir -p tmp/composed
 cp base/zeros3.go tmp/composed/
 (cd tmp/composed;git apply --check ../lr36-selected.patch;git apply ../lr36-selected.patch)
 cp code/native_test.go full/ma55_native_test.go
+cp code/failure_test.go full/ma55_failure_test.go
+rm -f full/ma55_merge_test.go
+for option in "${choices[@]}";do if [ "$option" = merge ];then cp code/merge_test.go full/ma55_merge_test.go; fi; done
 affected='^TestMA55|^TestAuthoritySimilarity(HotPostingsAcrossRuns|QueryBoundsResidentDirectories|UsesScopedAliasForIndexedDiscovery|IndexedCandidatesScopeAndFallback|Stage|Refresh|SnapshotPinsAndReactivation|PublicationRecovery|Compaction|PhysicalMaintenance|PrunePreservesCurrentAcrossInterruption|RunCorruption|IndexInventory)$'
 for q in selected composed;do
  origin=base/zeros3.go

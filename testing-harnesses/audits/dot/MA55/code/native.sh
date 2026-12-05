@@ -8,7 +8,7 @@ if [ ! -f full/zeros3_test.go ];then
 fi
 cp code/native_test.go full/ma55_native_test.go
 for m in "$@";do
- case "$m" in stock) modes=();;all) modes=(tomb ret reuse verify merge lookup);;lookup) modes=(merge lookup);;selected) read -ra modes <raw/selected.txt;;*) modes=("$m");;esac
+ case "$m" in stock) modes=();;all) modes=(tomb ret reuse verify merge lookup);;lookup) modes=(merge lookup);;readscratch) modes=(merge lookup readscratch);;selected) read -ra modes <raw/selected.txt;;*) modes=("$m");;esac
  python3 code/variants.py base/zeros3.go full/zeros3.go "${modes[@]}"
  gofmt -w full/zeros3.go
  if [ "$m" != stock ];then

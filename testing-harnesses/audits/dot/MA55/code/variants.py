@@ -162,4 +162,31 @@ func (q *authSimilarityQuery) postingWindow(feature uint64,limit int)([]uint32,e
     else:
         z=z.replace('RUNSCRATCH','').replace('LOOKUP','run.lookupNewest(feature,scanLimit)')
     s=s[:a]+z+s[b:]
+if 'readscratch' in m:
+    assert 'merge' in m and 'lookup' in m
+    rep('''	return r.lookupNewestInto(feature,limit,nil)
+}
+func (r *authSimilarityRun) lookupNewestInto(feature uint64,limit int,dst []uint32)([]uint32,error){
+''','''	var scratch authSimilarityLookupScratch
+	return r.lookupNewestInto(feature,limit,nil,&scratch)
+}
+
+// postingWindow owns one private ReaderAt scratch for its sequential run
+// lookups. No slice returned to a caller aliases these packed bytes.
+type authSimilarityLookupScratch struct {
+	bounds [8]byte
+	entry [authSimilarityMaxEntry]byte
+	raw [authSimilarityRunScanLimit * authSimilarityMaxEntry]byte
+}
+func (r *authSimilarityRun) lookupNewestInto(feature uint64,limit int,dst []uint32,scratch *authSimilarityLookupScratch)([]uint32,error){
+''')
+    a=s.index('func (r *authSimilarityRun) lookupNewestInto(')
+    b=s.index('func inspectAuthSimilarityRun(',a)
+    z=s[a:b]
+    for old,new in [('var bounds [8]byte','bounds:=&scratch.bounds'),('var entry [authSimilarityMaxEntry]byte','entry:=&scratch.entry'),('var raw [authSimilarityRunScanLimit * authSimilarityMaxEntry]byte','raw:=&scratch.raw')]:
+        assert z.count(old)==1
+        z=z.replace(old,new)
+    s=s[:a]+z+s[b:]
+    rep('var runScratch [authSimilarityRunScanLimit]uint32','var runScratch [authSimilarityRunScanLimit]uint32\n	var readScratch authSimilarityLookupScratch')
+    rep('run.lookupNewestInto(feature,scanLimit,runScratch[:0])','run.lookupNewestInto(feature,scanLimit,runScratch[:0],&readScratch)')
 Path(sys.argv[2]).write_text(s)

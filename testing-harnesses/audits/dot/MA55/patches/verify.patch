@@ -1,0 +1,33 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -88271,13 +88271,25 @@
+ 	if string(head[:4]) != "ZSC1" || binary.LittleEndian.Uint64(head[4:]) != report.Generation {
+ 		return errors.New("invalid similarity catalog version or generation")
+ 	}
+-	var row [44]byte
+-	for i := uint32(0); i < report.Objects; i++ {
+-		if _, err := io.ReadFull(reader, row[:]); err != nil {
++	for i := uint32(0); i < report.Objects; {
++		rows := min(report.Objects-i, uint32((32<<10)/44))
++		width := int(rows) * 44
++		data, err := reader.Peek(width)
++		for j := 0; j+44 <= len(data); j += 44 {
++			row := data[j : j+44]
++			if binary.LittleEndian.Uint32(row[:]) != i+1 || int64(binary.LittleEndian.Uint64(row[36:])) < 0 {
++				return errors.New("invalid similarity catalog row")
++			}
++			i++
++		}
++		if err != nil {
++			if err == io.EOF && len(data)%44 != 0 {
++				err = io.ErrUnexpectedEOF
++			}
+ 			return err
+ 		}
+-		if binary.LittleEndian.Uint32(row[:]) != i+1 || int64(binary.LittleEndian.Uint64(row[36:])) < 0 {
+-			return errors.New("invalid similarity catalog row")
++		if _, err := reader.Discard(width); err != nil {
++			return err
+ 		}
+ 	}
+ 	if hex.EncodeToString(h.Sum(nil)) != report.CatalogSHA {
