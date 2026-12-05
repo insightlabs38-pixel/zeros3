@@ -1,0 +1,6 @@
+id	item	disposition	evidence	next	who
+F21-H01	Physical reservoir of pruned bases for byte savings	REJECT under measured conditions	F21-001, F21-003	None; reopen only under a changed assumption (F21-I001, F21-I002, F21-I004)	owner
+F21-H02	Layout preservation: carry coded records through repack instead of re-encoding	DEEPEN candidate (distinct question, saves work not bytes)	F21-I003; Dot LR24	Count rewrite bytes and encode CPU per pass on F20's dev trace	future queue (DF46/47 provisional)
+F21-H03	F8-002 HIGH: restored store copy reads acknowledged objects as missing (carried from F19-H01, F20-H07)	Owner decision	F8/F19 receipts	Owner decision on a remote retention floor	owner
+F21-H04	Any future retention policy	Owner decision required	D section of the F21 prompt; RETENTION_MODEL.md	Admission test = the conservation bound plus purge, closure and protected-root semantics	owner
+F21-H05	Plan-cache identity (analytical, from F20)	Unchanged from F20 handoff	F20-004, F20-I021	Output-based identity with a golden CI check	development queue

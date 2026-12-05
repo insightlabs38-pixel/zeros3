@@ -36,3 +36,9 @@ V(r) <= 0 at every r closes NEGATIVE.
 Per changed member, conditional LZMA2 sizes (64 MiB window, preset 1): |xz(base || v)| - |xz(base)| for b, L1 and L2
 (same path only), and the cost of holding b's member given L1 or L2. Tests whether the conservation bound
 (RETENTION_MODEL.md) also holds for an independent coder, and whether the engine leaves natural-base headroom unused.
+
+## Pricing sensitivity (exploratory, labelled)
+The same 96 arrivals rerun with `optimize -profile archive` on both lanes (F21_OPT_ARGS, outputs tagged -archive;
+`raw/step1/step1-archive.jsonl`, `archive-summary.tsv`, `archive-arrivals.tsv`). Not part of the frozen rule; it asks
+whether a storage-weighted planner finds natural-base savings the default (mixed) profile left. Counts of arrivals
+with positive gain or net use a 16 KiB floor (twice the per-store allocation noise).
