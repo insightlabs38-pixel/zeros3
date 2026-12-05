@@ -1,0 +1,13 @@
+=== RUN   TestMA49NativePublish
+=== RUN   TestMA49NativePublish/group=false/current=true
+    native_test.go:63: MA49PUBLISH grouped=false current=true apply=false plans=4 targetBases=[b933295eaa0e e4f6a6472809] targetPrice=1430 planSHA=885b241ed9919fe272bad78b562e9fd732022c49ec535614bb698302db1c9c69
+    native_test.go:63: MA49PUBLISH grouped=false current=true apply=true plans=4 targetBases=[b933295eaa0e e4f6a6472809] targetPrice=1430 planSHA=caf02fcea9c45ace547618f108164b3e6337f82d2d7eab247aed34eac7145c91
+    native_test.go:86: MA49STORED grouped=false pieces=1 recordSHA=ea5d60e53159e09298fe01f5477d99d744d058df793f4f458be3e828cd60d18d roots=4
+=== RUN   TestMA49NativePublish/group=true/current=false
+    native_test.go:63: MA49PUBLISH grouped=true current=false apply=false plans=4 targetBases=[9a43c33a7e1c e4f6a6472809] targetPrice=1436 planSHA=829af893768cb32353f67dce993678c96947ec89bc44e7571b576d3d7e916099
+    native_test.go:63: MA49PUBLISH grouped=true current=false apply=true plans=4 targetBases=[9a43c33a7e1c e4f6a6472809] targetPrice=1436 planSHA=4e0c4b6eca97e9ecb87aba4eeb22ad3b6f0bb80872996bb72becc099eac96815
+    native_test.go:86: MA49STORED grouped=true pieces=1 recordSHA=650f2f7b31e1e23aa6116777bf27ec668249b26a1ac5f7a8f307ebf42c3fef5a roots=4
+--- PASS: TestMA49NativePublish (1.95s)
+    --- PASS: TestMA49NativePublish/group=false/current=true (1.32s)
+    --- PASS: TestMA49NativePublish/group=true/current=false (0.63s)
+PASS

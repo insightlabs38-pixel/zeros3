@@ -1,0 +1,4 @@
+package main
+func ma49PriceAdapter(m *authMigrator,o *authObj,c *packCompressor) func(*authRecord,[]byte,[]int)(int64,error) {
+ return func(r *authRecord,b []byte,p []int)(int64,error){return m.deltaAddedBytes(o,r,b,p,c)}
+}
