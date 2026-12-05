@@ -1,0 +1,82 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -108445,27 +108445,45 @@
+ 		if needRows { // row aligned so permuted bases can be sampled
+ 			spans = ncNumcore_rowSpans(n, t.Cols, want)
+ 		}
+-		var tw []byte
++		var total int64
+ 		for _, sp := range spans {
+-			b, err := e.readTarget(t, sp[0], int(sp[1]-sp[0]))
+-			if err != nil {
++			total += (sp[1] - sp[0]) * w
++		}
++		tw := make([]byte, total)
++		var pos int64
++		for _, sp := range spans {
++			k := (sp[1] - sp[0]) * w
++			if err := ncNumcore_readFull(e.tgt, tw[pos:pos+k], t.Off+sp[0]*w); err != nil {
+ 				return 0, err
+ 			}
+-			tw = append(tw, b...)
++			pos += k
+ 		}
+ 		direct := ncNumcore_fpeProxy(t.DT, tw)
++		pred := make([]byte, total)
++		var scratch []byte
+ 		for i := range list {
+-			var pred []byte
++			pos = 0
++			c := list[i].c
++			ref := ncNumcoreRef{Slot: uint8(c.Slot), TIdx: uint32(c.TIdx), Perm: c.Perm}
+ 			for _, sp := range spans {
+-				b, err := ncNumcore_readRef(e.ctx, list[i].src, &ncNumcoreRef{Slot: uint8(list[i].c.Slot), TIdx: uint32(list[i].c.TIdx), Perm: list[i].c.Perm}, sp[0], int(sp[1]-sp[0]), t.DT, false)
+-				if err != nil {
+-					return 0, err
++				n := int(sp[1] - sp[0])
++				k := int64(n) * w
++				out := pred[pos : pos+k : pos+k]
++				buf := scratch
++				if list[i].dt == t.DT {
++					buf = out
+ 				}
+-				p, err := ncNumcore_predWindow(nil, t.DT, b, sp[0], int(sp[1]-sp[0]), t.Cols)
++				b, err := ncNumcore_readRefInto(e.ctx, list[i].src, &ref, sp[0], n, t.DT, false, buf)
+ 				if err != nil {
+ 					return 0, err
+ 				}
+-				pred = append(pred, p...)
++				if list[i].dt != t.DT {
++					scratch = b.Data
++					for j := range n {
++						ncNumcorePutLE(out, int(w), j, ncNumcore_idPred(t.DT, b, j))
++					}
++				}
++				pos += k
+ 			}
+ 			if bytes.Equal(pred, tw) {
+ 				list[i].cost = 0
+@@ -111446,6 +111464,10 @@
+ // a float tensor with the same element count semantics; for opaque copies lo/n are bytes of an
+ // identical-dtype tensor; for quant derivations the base is the float source.
+ func ncNumcore_readRef(ctx context.Context, src ncNumcoreSource, ref *ncNumcoreRef, lo int64, n int, tdt ncNumcoreDType, quant bool) (ncNumcoreBase, error) {
++	return ncNumcore_readRefInto(ctx, src, ref, lo, n, tdt, quant, nil)
++}
++
++func ncNumcore_readRefInto(ctx context.Context, src ncNumcoreSource, ref *ncNumcoreRef, lo int64, n int, tdt ncNumcoreDType, quant bool, buf []byte) (ncNumcoreBase, error) {
+ 	dt, size, cols, ok := src.Info(int(ref.TIdx))
+ 	if !ok {
+ 		return ncNumcoreBase{}, ncNumcoreErrMissing7
+@@ -111463,7 +111485,11 @@
+ 	if lo < 0 || n < 0 || int64(n) > (size/w)-lo {
+ 		return ncNumcoreBase{}, ncNumcoreErrFormat7
+ 	}
+-	buf := make([]byte, int64(n)*w)
++	if need := int64(n) * w; need > int64(cap(buf)) {
++		buf = make([]byte, need)
++	} else {
++		buf = buf[:need]
++	}
+ 	if ref.Perm.Kind == 0 {
+ 		if err := src.ReadTensor(ctx, int(ref.TIdx), lo*w, buf); err != nil {
+ 			return ncNumcoreBase{}, err

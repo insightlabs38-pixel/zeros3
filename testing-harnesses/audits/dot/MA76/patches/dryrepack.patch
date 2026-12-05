@@ -1,0 +1,17 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -108575,9 +108575,13 @@
+ 	nw, _ := ncNumcore_numWindows(t.Len, td.Win, td.unit())
+ 	total := 0.0
+ 	pl := &ncNumcore_tplan{ref: ref, src: src, win: td.Win}
++	var scratch []byte
+ 	for k := int64(0); k < nw; k++ {
+ 		_, n := td.winBytes(k)
+-		buf := make([]byte, n)
++		if n > int64(cap(scratch)) {
++			scratch = make([]byte, n)
++		}
++		buf := scratch[:n]
+ 		if err := ncNumcore_readFull(e.tgt, buf, t.Off+k*td.Win*int64(td.unit())); err != nil {
+ 			return 0, err
+ 		}

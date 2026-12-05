@@ -1,0 +1,42 @@
+=== RUN   TestMA76KeyProxyScore
+--- PASS: TestMA76KeyProxyScore (0.04s)
+=== RUN   TestMA76FloatOutput
+ma76-out float pythia c=1 perm=false full=false struct=false hash=4707fcf688fc3154b305ad221fac1572f02567d7c756e9b9b415bff8e425b603 bytes=40836 picks=[0] evaluations=1,0 modes=[0 0 3 0 0] depth=[1] narrow=0
+ma76-reads float pythia c=1 perm=false full=false struct=false target=35,53248 base=35,53248
+ma76-out float pythia c=8 perm=false full=false struct=false hash=8af27b94bcc3952bf7de0b7c10bad43476c193d291db5055ff53f36f24289916 bytes=41081 picks=[0] evaluations=11,0 modes=[0 0 3 0 0] depth=[1] narrow=0
+ma76-reads float pythia c=8 perm=false full=false struct=false target=43,54272 base=163,77824
+ma76-out float pythia c=8 perm=true full=false struct=false hash=8af27b94bcc3952bf7de0b7c10bad43476c193d291db5055ff53f36f24289916 bytes=41081 picks=[0] evaluations=11,0 modes=[0 0 3 0 0] depth=[1] narrow=0
+ma76-reads float pythia c=8 perm=true full=false struct=false target=23,54272 base=83,81920
+ma76-out float pythia c=5 perm=true full=true struct=false hash=defe7d8bf8ead902d45bc42aadd9c5c0c29a601971a56b33eafc721f6d27afc6 bytes=40976 picks=[0] evaluations=0,6 modes=[0 0 3 0 0] depth=[1] narrow=0
+ma76-reads float pythia c=5 perm=true full=true struct=false target=6,98304 base=207,393216
+ma76-out float pythia c=6 perm=false full=false struct=true hash=e3ce3be70f73c30d27ee20be2245b37d7810990380e834606c6e046a488e887b bytes=41011 picks=[0] evaluations=9,0 modes=[0 0 3 0 0] depth=[1] narrow=0
+ma76-reads float pythia c=6 perm=false full=false struct=true target=44,103424 base=148,123904
+ma76-out float smol c=1 perm=false full=false struct=false hash=47cb2aae7a5becd439bed30410a3a602506aa3bfe9a33f3c1bfd011ed7c4bd52 bytes=124478 picks=[0] evaluations=1,0 modes=[0 0 16 0 0] depth=[1] narrow=0
+ma76-reads float smol c=1 perm=false full=false struct=false target=48,265600 base=48,265600
+ma76-out float smol c=8 perm=false full=false struct=false hash=995423679ab28d1195f52b7ed85e02506ab6fb10351260964918e041860d26b8 bytes=124723 picks=[0] evaluations=11,0 modes=[0 0 16 0 0] depth=[1] narrow=0
+ma76-reads float smol c=8 perm=false full=false struct=false target=56,266624 base=176,290176
+ma76-out float smol c=8 perm=true full=false struct=false hash=995423679ab28d1195f52b7ed85e02506ab6fb10351260964918e041860d26b8 bytes=124723 picks=[0] evaluations=11,0 modes=[0 0 16 0 0] depth=[1] narrow=0
+ma76-reads float smol c=8 perm=true full=false struct=false target=21,267264 base=41,302976
+ma76-out float smol c=5 perm=true full=true struct=false hash=3699ba43c6f8aeb66ea59c174c6ca92d7b1d74cc8fbdccc2a5f06d2af2d1dab0 bytes=124602 picks=[3] evaluations=0,6 modes=[0 0 16 0 0] depth=[1] narrow=0
+ma76-reads float smol c=5 perm=true full=true struct=false target=48,784512 base=518,2092032
+ma76-out float smol c=6 perm=false full=false struct=true hash=046029471401fa4366518f2cd011940e3858dce88972a36dcf9d79d85bbba9c8 bytes=124653 picks=[0] evaluations=9,1 modes=[0 0 16 0 0] depth=[1] narrow=0
+ma76-reads float smol c=6 perm=false full=false struct=true target=57,528128 base=161,548608
+--- PASS: TestMA76FloatOutput (0.16s)
+=== RUN   TestMA76SampleFloor
+--- PASS: TestMA76SampleFloor (0.01s)
+=== RUN   TestMA76QuantPortfolio
+ma76-out quant Q4_0/F32 rows=48 weights=3 miss=false sb=384 ex=[1 1 -1 -1 384 384 384 384 9 9 9 9 13 13 13 13 0 0 -1 -1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1 -1 0 0 0 0 0 0 0 0 0 0 0 0] pick=ref:{0 0 {0 0}} q:{0 false 0 probe} win:256 depth:1 evals=86
+ma76-reads quant Q4_0/F32 miss=false target=5,29952
+ma76-out quant Q8_0/F16 rows=35 weights=2 miss=false sb=280 ex=[280 -1 280 -1 280 -1 0 -1 0 -1 0 -1] pick=ref:{0 0 {0 0}} q:{0 false -1 } win:256 depth:1 evals=15
+ma76-reads quant Q8_0/F16 miss=false target=4,36448
+ma76-out quant Q4_K/BF16 rows=48 weights=2 miss=false sb=48 ex=[0 0 -1 -1 48 48 45 45 0 0 0 0 0 0 -1 -1 0 0 0 0 0 0 0 0] pick=ref:{0 0 {0 0}} q:{0 false 0 probe} win:32 depth:1 evals=20
+ma76-reads quant Q4_K/BF16 miss=false target=2,11520
+ma76-out quant IQ4_XS/F32 rows=24 weights=2 miss=false sb=24 ex=[0 0 0 0 24 24 24 24 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] pick=ref:{0 0 {0 0}} q:{0 false 0 probe} win:32 depth:1 evals=48
+ma76-reads quant IQ4_XS/F32 miss=false target=4,13056
+ma76-out quant Q4_0/F32 rows=39 weights=2 miss=true sb=312 ex=[0 0 -1 -1 0 0 0 0 0 0 0 0 0 0 -1 -1 0 0 0 0 0 0 0 0] pick=none evals=50
+ma76-reads quant Q4_0/F32 miss=true target=5,26064
+--- PASS: TestMA76QuantPortfolio (0.73s)
+=== RUN   TestMA76NativeProxyBits
+ma76-out native proxy digest=196f9e845a5bed93e96c31fa15d2042d45dbe9e6cc12f17a676a5fab4ea6e575
+--- PASS: TestMA76NativeProxyBits (0.02s)
+PASS

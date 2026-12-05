@@ -1,0 +1,68 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -108399,6 +108399,47 @@
+ 	return (h + float64(raw)) / 8
+ }
+ 
++// Score ordered key residuals without materializing the residual or exponent slices.
++func ncNumcore_keyProxy(d ncNumcoreDType, target, pred []byte) float64 {
++	w := d.Width()
++	sh, mask := ncNumcore_expShiftMask(d)
++	n := len(target) / w
++	emax := 0
++	for i := 0; i < n; i++ {
++		emax = max(emax, int(ncNumcoreLE(pred, w, i)>>sh)&mask)
++	}
++	eb := max(0, emax-63)
++	var cnt [ncNumcoreNRCSyms]int
++	raw := 0
++	switch w {
++	case 4:
++		for i := 0; i < 4*n; i += 4 {
++			t, p := binary.LittleEndian.Uint32(target[i:]), binary.LittleEndian.Uint32(pred[i:])
++			l := bits.Len32(ncNumcore_zigzag4(ncNumcore_key4(t) - ncNumcore_key4(p)))
++			e := max(0, int(p>>sh)&mask-eb)
++			cnt[l+e]++
++			raw += max(0, l-1)
++		}
++	case 2:
++		for i := 0; i < 2*n; i += 2 {
++			t, p := binary.LittleEndian.Uint16(target[i:]), binary.LittleEndian.Uint16(pred[i:])
++			l := bits.Len16(ncNumcore_zigzag2(ncNumcore_key2(t) - ncNumcore_key2(p)))
++			e := max(0, int(uint32(p)>>sh)&mask-eb)
++			cnt[l+e]++
++			raw += max(0, l-1)
++		}
++	default:
++		return ncNumcore_nrcProxy(d, ncNumcoreMakeResidual(ncNumcoreRKey, w, target, pred), pred)
++	}
++	h := 0.0
++	for _, c := range cnt {
++		if c > 0 {
++			h -= float64(c) * math.Log2(float64(c)/float64(n))
++		}
++	}
++	return (h + float64(raw)) / 8
++}
++
+ func (e *ncNumcore_encoder) readTarget(t *ncNumcoreTensor, lo int64, n int) ([]byte, error) {
+ 	w := int64(ncNumcore_unitOf(t.DT, false))
+ 	buf := make([]byte, int64(n)*w)
+@@ -108470,7 +108511,7 @@
+ 			if bytes.Equal(pred, tw) {
+ 				list[i].cost = 0
+ 			} else {
+-				list[i].cost = ncNumcore_nrcProxy(t.DT, ncNumcoreMakeResidual(ncNumcoreRKey, int(w), tw, pred), pred)
++				list[i].cost = ncNumcore_keyProxy(t.DT, tw, pred)
+ 			}
+ 			e.st.CandEvals++
+ 		}
+@@ -108618,7 +108659,7 @@
+ 		if err != nil {
+ 			return math.Inf(1)
+ 		}
+-		c := ncNumcore_nrcProxy(t.DT, ncNumcoreMakeResidual(ncNumcoreRKey, w, tw, pred), pred)
++		c := ncNumcore_keyProxy(t.DT, tw, pred)
+ 		if p != nil {
+ 			c += float64(len(p.Marshal()))
+ 		}

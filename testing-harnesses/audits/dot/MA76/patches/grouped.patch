@@ -1,0 +1,296 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -108343,10 +108343,18 @@
+ // sampleSpans picks evenly spaced 64-element chunks covering about `want` of n elements.
+ func ncNumcore_sampleSpans(n int64, want int) [][2]int64 {
+ 	const ch = 64
++	if n <= 0 || want <= 0 {
++		return nil
++	}
+ 	if n <= int64(want) {
+ 		return [][2]int64{{0, n}}
+ 	}
+ 	k := int64(want / ch)
++	if k < 2 {
++		take := int64(min(ch, want))
++		lo := (n - take) / 2
++		return [][2]int64{{lo, lo + take}}
++	}
+ 	out := make([][2]int64, 0, k)
+ 	for i := int64(0); i < k; i++ {
+ 		lo := i * (n - ch) / (k - 1)
+@@ -108399,6 +108407,47 @@
+ 	return (h + float64(raw)) / 8
+ }
+ 
++// Score ordered key residuals without materializing the residual or exponent slices.
++func ncNumcore_keyProxy(d ncNumcoreDType, target, pred []byte) float64 {
++	w := d.Width()
++	sh, mask := ncNumcore_expShiftMask(d)
++	n := len(target) / w
++	emax := 0
++	for i := 0; i < n; i++ {
++		emax = max(emax, int(ncNumcoreLE(pred, w, i)>>sh)&mask)
++	}
++	eb := max(0, emax-63)
++	var cnt [ncNumcoreNRCSyms]int
++	raw := 0
++	switch w {
++	case 4:
++		for i := 0; i < 4*n; i += 4 {
++			t, p := binary.LittleEndian.Uint32(target[i:]), binary.LittleEndian.Uint32(pred[i:])
++			l := bits.Len32(ncNumcore_zigzag4(ncNumcore_key4(t) - ncNumcore_key4(p)))
++			e := max(0, int(p>>sh)&mask-eb)
++			cnt[l+e]++
++			raw += max(0, l-1)
++		}
++	case 2:
++		for i := 0; i < 2*n; i += 2 {
++			t, p := binary.LittleEndian.Uint16(target[i:]), binary.LittleEndian.Uint16(pred[i:])
++			l := bits.Len16(ncNumcore_zigzag2(ncNumcore_key2(t) - ncNumcore_key2(p)))
++			e := max(0, int(uint32(p)>>sh)&mask-eb)
++			cnt[l+e]++
++			raw += max(0, l-1)
++		}
++	default:
++		return ncNumcore_nrcProxy(d, ncNumcoreMakeResidual(ncNumcoreRKey, w, target, pred), pred)
++	}
++	h := 0.0
++	for _, c := range cnt {
++		if c > 0 {
++			h -= float64(c) * math.Log2(float64(c)/float64(n))
++		}
++	}
++	return (h + float64(raw)) / 8
++}
++
+ func (e *ncNumcore_encoder) readTarget(t *ncNumcoreTensor, lo int64, n int) ([]byte, error) {
+ 	w := int64(ncNumcore_unitOf(t.DT, false))
+ 	buf := make([]byte, int64(n)*w)
+@@ -108445,32 +108494,50 @@
+ 		if needRows { // row aligned so permuted bases can be sampled
+ 			spans = ncNumcore_rowSpans(n, t.Cols, want)
+ 		}
+-		var tw []byte
++		var total int64
+ 		for _, sp := range spans {
+-			b, err := e.readTarget(t, sp[0], int(sp[1]-sp[0]))
+-			if err != nil {
++			total += (sp[1] - sp[0]) * w
++		}
++		tw := make([]byte, total)
++		var pos int64
++		for _, sp := range spans {
++			k := (sp[1] - sp[0]) * w
++			if err := ncNumcore_readFull(e.tgt, tw[pos:pos+k], t.Off+sp[0]*w); err != nil {
+ 				return 0, err
+ 			}
+-			tw = append(tw, b...)
++			pos += k
+ 		}
+ 		direct := ncNumcore_fpeProxy(t.DT, tw)
++		pred := make([]byte, total)
++		var scratch []byte
+ 		for i := range list {
+-			var pred []byte
++			pos = 0
++			c := list[i].c
++			ref := ncNumcoreRef{Slot: uint8(c.Slot), TIdx: uint32(c.TIdx), Perm: c.Perm}
+ 			for _, sp := range spans {
+-				b, err := ncNumcore_readRef(e.ctx, list[i].src, &ncNumcoreRef{Slot: uint8(list[i].c.Slot), TIdx: uint32(list[i].c.TIdx), Perm: list[i].c.Perm}, sp[0], int(sp[1]-sp[0]), t.DT, false)
+-				if err != nil {
+-					return 0, err
++				n := int(sp[1] - sp[0])
++				k := int64(n) * w
++				out := pred[pos : pos+k : pos+k]
++				buf := scratch
++				if list[i].dt == t.DT {
++					buf = out
+ 				}
+-				p, err := ncNumcore_predWindow(nil, t.DT, b, sp[0], int(sp[1]-sp[0]), t.Cols)
++				b, err := ncNumcore_readRefInto(e.ctx, list[i].src, &ref, sp[0], n, t.DT, false, buf)
+ 				if err != nil {
+ 					return 0, err
+ 				}
+-				pred = append(pred, p...)
++				if list[i].dt != t.DT {
++					scratch = b.Data
++					for j := range n {
++						ncNumcorePutLE(out, int(w), j, ncNumcore_idPred(t.DT, b, j))
++					}
++				}
++				pos += k
+ 			}
+ 			if bytes.Equal(pred, tw) {
+ 				list[i].cost = 0
+ 			} else {
+-				list[i].cost = ncNumcore_nrcProxy(t.DT, ncNumcoreMakeResidual(ncNumcoreRKey, int(w), tw, pred), pred)
++				list[i].cost = ncNumcore_keyProxy(t.DT, tw, pred)
+ 			}
+ 			e.st.CandEvals++
+ 		}
+@@ -108486,15 +108553,18 @@
+ 	var direct float64
+ 	var err error
+ 	if e.o.Exhaustive {
+-		direct, err = e.fullCost(t, nil, nil)
+-		if err != nil {
++		lanes := make([]ncNumcore_fullLane, len(ok)+1)
++		lanes[0] = e.fullLane(t, nil, nil)
++		for i := range ok {
++			r := &ncNumcoreRef{Slot: uint8(ok[i].c.Slot), TIdx: uint32(ok[i].c.TIdx), Perm: ok[i].c.Perm}
++			lanes[i+1] = e.fullLane(t, r, ok[i].src)
++		}
++		if err = e.fullCosts(lanes); err != nil {
+ 			return nil, err
+ 		}
++		direct = lanes[0].cost
+ 		for i := range ok {
+-			r := &ncNumcoreRef{Slot: uint8(ok[i].c.Slot), TIdx: uint32(ok[i].c.TIdx), Perm: ok[i].c.Perm}
+-			if ok[i].cost, err = e.fullCost(t, r, ok[i].src); err != nil {
+-				return nil, err
+-			}
++			ok[i].cost = lanes[i+1].cost
+ 		}
+ 	} else {
+ 		if len(ok) > 3 { // stage 1: small sample over all candidates, keep the best three
+@@ -108592,6 +108662,68 @@
+ 	return total, nil
+ }
+ 
++// Each exact lane accumulates lengths in the original window order. Target
++// bytes are shared across all lanes with identical window geometry; base
++// readers, payload choices and scores remain independent.
++type ncNumcore_fullLane struct {
++	td   ncNumcoreTDir
++	pl   ncNumcore_tplan
++	cost float64
++}
++
++func (e *ncNumcore_encoder) fullLane(t *ncNumcoreTensor, ref *ncNumcoreRef, src ncNumcoreSource) ncNumcore_fullLane {
++	w := e.o.Window
++	if ref != nil && ref.Perm.Kind != 0 {
++		w = (w + t.Cols - 1) / t.Cols * t.Cols
++	}
++	return ncNumcore_fullLane{td: ncNumcoreTDir{DT: t.DT, Off: t.Off, Len: t.Len, Cols: t.Cols, Win: w, Ref: ref},
++		pl: ncNumcore_tplan{ref: ref, src: src, win: w}}
++}
++func (e *ncNumcore_encoder) fullCosts(lanes []ncNumcore_fullLane) error {
++	var scratch []byte
++	// Float oracle has at most two geometries (ordinary and row-aligned).
++	for i := range lanes {
++		t := &lanes[i].td
++		seen := false
++		for j := 0; j < i; j++ {
++			if lanes[j].td.Win == t.Win {
++				seen = true
++				break
++			}
++		}
++		if seen {
++			continue
++		}
++		nw, _ := ncNumcore_numWindows(t.Len, t.Win, t.unit())
++		var group []int
++		for j := i; j < len(lanes); j++ {
++			if lanes[j].td.Win == t.Win {
++				group = append(group, j)
++			}
++		}
++		for k := int64(0); k < nw; k++ {
++			_, n := t.winBytes(k)
++			if int64(cap(scratch)) < n {
++				scratch = make([]byte, n)
++			}
++			b := scratch[:n]
++			if err := ncNumcore_readFull(e.tgt, b, t.Off+k*t.Win*int64(t.unit())); err != nil {
++				return err
++			}
++			for _, j := range group {
++				l := &lanes[j]
++				_, payload, err := e.codeWindow(&l.td, &l.pl, k, b, true)
++				if err != nil {
++					return err
++				}
++				l.cost += float64(len(payload))
++			}
++		}
++		e.st.FullEvals += int64(len(group))
++	}
++	return nil
++}
++
+ // planStructured loads one bounded tensor pair and tries exact affine / low-rank predictors when
+ // cheap probes say the update is structured. It keeps the identity predictor otherwise.
+ func (e *ncNumcore_encoder) planStructured(t *ncNumcoreTensor, pl *ncNumcore_tplan, bdt ncNumcoreDType) error {
+@@ -108618,7 +108750,7 @@
+ 		if err != nil {
+ 			return math.Inf(1)
+ 		}
+-		c := ncNumcore_nrcProxy(t.DT, ncNumcoreMakeResidual(ncNumcoreRKey, w, tw, pred), pred)
++		c := ncNumcore_keyProxy(t.DT, tw, pred)
+ 		if p != nil {
+ 			c += float64(len(p.Marshal()))
+ 		}
+@@ -108809,6 +108941,7 @@
+ 	ex = make([]int64, len(vs))
+ 	got := make([]byte, len(want))
+ 	var b ncNumcoreBase
++	var input [2][]float32 // actual producer arithmetic treats each as read-only
+ 	bci := -1
+ 	for k, v := range vs {
+ 		if v.ci != bci {
+@@ -108816,8 +108949,16 @@
+ 				return nil, 0, err
+ 			}
+ 			bci = v.ci
++			input = [2][]float32{}
+ 		}
+-		if ncQcoreQuantize(got, q, ncNumcore_floatsOf(b, v.q.ViaF16), int(cols), v.qw, ncQcoreArith(v.q.Arith)) != nil {
++		mode := 0
++		if v.q.ViaF16 && b.DT != ncNumcoreDF16 {
++			mode = 1
++		}
++		if input[mode] == nil {
++			input[mode] = ncNumcore_floatsOf(b, mode != 0)
++		}
++		if ncQcoreQuantize(got, q, input[mode], int(cols), v.qw, ncQcoreArith(v.q.Arith)) != nil {
+ 			ex[k] = -1
+ 			continue
+ 		}
+@@ -109021,7 +109162,10 @@
+ 
+ // codeWindow chooses and builds the payload of one window. dry skips verification (cost probes).
+ func (e *ncNumcore_encoder) codeWindow(t *ncNumcoreTDir, pl *ncNumcore_tplan, k int64, tw []byte, dry bool) (ncNumcoreWDir, []byte, error) {
+-	wd := ncNumcoreWDir{Sum: ncNumcore_sum16(tw)}
++	var wd ncNumcoreWDir
++	if !dry {
++		wd.Sum = ncNumcore_sum16(tw)
++	}
+ 	var payload []byte
+ 	storeRaw := func() {
+ 		wd.Mode, wd.Coder, payload = ncNumcoreMRaw, ncNumcoreCStore, tw
+@@ -111446,6 +111590,10 @@
+ // a float tensor with the same element count semantics; for opaque copies lo/n are bytes of an
+ // identical-dtype tensor; for quant derivations the base is the float source.
+ func ncNumcore_readRef(ctx context.Context, src ncNumcoreSource, ref *ncNumcoreRef, lo int64, n int, tdt ncNumcoreDType, quant bool) (ncNumcoreBase, error) {
++	return ncNumcore_readRefInto(ctx, src, ref, lo, n, tdt, quant, nil)
++}
++
++func ncNumcore_readRefInto(ctx context.Context, src ncNumcoreSource, ref *ncNumcoreRef, lo int64, n int, tdt ncNumcoreDType, quant bool, buf []byte) (ncNumcoreBase, error) {
+ 	dt, size, cols, ok := src.Info(int(ref.TIdx))
+ 	if !ok {
+ 		return ncNumcoreBase{}, ncNumcoreErrMissing7
+@@ -111463,7 +111611,11 @@
+ 	if lo < 0 || n < 0 || int64(n) > (size/w)-lo {
+ 		return ncNumcoreBase{}, ncNumcoreErrFormat7
+ 	}
+-	buf := make([]byte, int64(n)*w)
++	if need := int64(n) * w; need > int64(cap(buf)) {
++		buf = make([]byte, need)
++	} else {
++		buf = buf[:need]
++	}
+ 	if ref.Perm.Kind == 0 {
+ 		if err := src.ReadTensor(ctx, int(ref.TIdx), lo*w, buf); err != nil {
+ 			return ncNumcoreBase{}, err

@@ -1,0 +1,180 @@
+variant=stock run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA76FloatPlan/smol/one-2         	     688	    200844 ns/op	     16384 bbytes/op	       128.0 bread/op	     16384 tbytes/op	       128.0 tread/op	  202354 B/op	     421 allocs/op
+BenchmarkMA76FloatPlan/smol/mixed-2       	     249	    554263 ns/op	     77824 bbytes/op	       448.0 bread/op	     17408 tbytes/op	       136.0 tread/op	  522730 B/op	    1164 allocs/op
+BenchmarkMA76FloatPlan/smol/permuted-2    	     253	    558320 ns/op	     92160 bbytes/op	        58.00 bread/op	     18432 tbytes/op	        16.00 tread/op	  556010 B/op	     219 allocs/op
+BenchmarkMA76FloatPlan/smol/oracle-2      	       3	  47244597 ns/op	   1830528 bbytes/op	        80.00 bread/op	   1569024 tbytes/op	        96.00 tread/op	14353370 B/op	    5142 allocs/op
+BenchmarkMA76FloatPlan/smol/structured-2  	       2	  58219134 ns/op	    339328 bbytes/op	       449.0 bread/op	    278912 tbytes/op	       137.0 tread/op	 9279720 B/op	    1345 allocs/op
+BenchmarkMA76FloatPlan/pythia/one-2       	     768	    178748 ns/op	     16384 bbytes/op	       128.0 bread/op	     16384 tbytes/op	       128.0 tread/op	  202353 B/op	     421 allocs/op
+BenchmarkMA76FloatPlan/pythia/mixed-2     	     201	    685937 ns/op	     77824 bbytes/op	       448.0 bread/op	     17408 tbytes/op	       136.0 tread/op	  522731 B/op	    1164 allocs/op
+BenchmarkMA76FloatPlan/pythia/permuted-2  	     165	    787775 ns/op	     94208 bbytes/op	       224.0 bread/op	     17408 tbytes/op	        68.00 tread/op	  538540 B/op	     637 allocs/op
+BenchmarkMA76FloatPlan/pythia/oracle-2    	      16	   9688939 ns/op	    344064 bbytes/op	        15.00 bread/op	    294912 tbytes/op	        18.00 tread/op	 3591832 B/op	    1397 allocs/op
+BenchmarkMA76FloatPlan/pythia/structured-2         	      60	   3176551 ns/op	    126976 bbytes/op	       449.0 bread/op	     66560 tbytes/op	       137.0 tread/op	  658291 B/op	    1169 allocs/op
+BenchmarkMA76QuantEval/Q4_0/F32/w0_b1-2            	     158	    925036 ns/op	  520272 B/op	      10 allocs/op
+BenchmarkMA76QuantEval/Q4_0/F32/w5_b2-2            	       1	 142564109 ns/op	 4944416 B/op	      56 allocs/op
+BenchmarkMA76QuantEval/Q4_0/F16/w5_b2-2            	       2	  66832151 ns/op	 2486512 B/op	      31 allocs/op
+BenchmarkMA76QuantEval/Q4_K/BF16/w3_b1-2           	       1	 155006241 ns/op	 1100464 B/op	      22 allocs/op
+BenchmarkMA76QuantEval/Q8_0/F32/w0_b1-2            	     100	   1423752 ns/op	  737364 B/op	      10 allocs/op
+PASS
+variant=combined run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA76FloatPlan/smol/one-2         	    1609	    113574 ns/op	     16384 bbytes/op	       128.0 bread/op	     16384 tbytes/op	       128.0 tread/op	   35688 B/op	      11 allocs/op
+BenchmarkMA76FloatPlan/smol/mixed-2       	     514	    277065 ns/op	     77824 bbytes/op	       448.0 bread/op	     17408 tbytes/op	       136.0 tread/op	   39272 B/op	      19 allocs/op
+BenchmarkMA76FloatPlan/smol/permuted-2    	     348	    392379 ns/op	     92160 bbytes/op	        58.00 bread/op	     18432 tbytes/op	        16.00 tread/op	   46184 B/op	      21 allocs/op
+BenchmarkMA76FloatPlan/smol/oracle-2      	       3	  39887149 ns/op	   1830528 bbytes/op	        80.00 bread/op	   1569024 tbytes/op	        96.00 tread/op	12878853 B/op	    5052 allocs/op
+BenchmarkMA76FloatPlan/smol/structured-2  	       2	  66246402 ns/op	    339328 bbytes/op	       449.0 bread/op	    278912 tbytes/op	       137.0 tread/op	 6436936 B/op	     188 allocs/op
+BenchmarkMA76FloatPlan/pythia/one-2       	    1546	     94410 ns/op	     16384 bbytes/op	       128.0 bread/op	     16384 tbytes/op	       128.0 tread/op	   35688 B/op	      11 allocs/op
+BenchmarkMA76FloatPlan/pythia/mixed-2     	     379	    374511 ns/op	     77824 bbytes/op	       448.0 bread/op	     17408 tbytes/op	       136.0 tread/op	   39272 B/op	      19 allocs/op
+BenchmarkMA76FloatPlan/pythia/permuted-2  	     284	    482122 ns/op	     94208 bbytes/op	       224.0 bread/op	     17408 tbytes/op	        68.00 tread/op	   40872 B/op	      21 allocs/op
+BenchmarkMA76FloatPlan/pythia/oracle-2    	      12	  10957048 ns/op	    344064 bbytes/op	        15.00 bread/op	    294912 tbytes/op	        18.00 tread/op	 3395210 B/op	    1385 allocs/op
+BenchmarkMA76FloatPlan/pythia/structured-2         	      38	   3147074 ns/op	    126976 bbytes/op	       449.0 bread/op	     66560 tbytes/op	       137.0 tread/op	  174824 B/op	      24 allocs/op
+BenchmarkMA76QuantEval/Q4_0/F32/w0_b1-2            	     241	    521885 ns/op	  323664 B/op	       8 allocs/op
+BenchmarkMA76QuantEval/Q4_0/F32/w5_b2-2            	       1	 187397318 ns/op	  618928 B/op	      11 allocs/op
+BenchmarkMA76QuantEval/Q4_0/F16/w5_b2-2            	       2	  74104474 ns/op	  323824 B/op	       9 allocs/op
+BenchmarkMA76QuantEval/Q4_K/BF16/w3_b1-2           	       1	 160804570 ns/op	  182960 B/op	       8 allocs/op
+BenchmarkMA76QuantEval/Q8_0/F32/w0_b1-2            	     147	    872642 ns/op	  475216 B/op	       8 allocs/op
+PASS
+variant=grouped run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA76FloatPlan/smol/one-2         	    1602	     85447 ns/op	     16384 bbytes/op	       128.0 bread/op	     16384 tbytes/op	       128.0 tread/op	   35688 B/op	      11 allocs/op
+BenchmarkMA76FloatPlan/smol/mixed-2       	     544	    237948 ns/op	     77824 bbytes/op	       448.0 bread/op	     17408 tbytes/op	       136.0 tread/op	   39272 B/op	      19 allocs/op
+BenchmarkMA76FloatPlan/smol/permuted-2    	     476	    255906 ns/op	     92160 bbytes/op	        58.00 bread/op	     18432 tbytes/op	        16.00 tread/op	   46184 B/op	      21 allocs/op
+BenchmarkMA76FloatPlan/smol/oracle-2      	       4	  31940938 ns/op	   1830528 bbytes/op	        80.00 bread/op	    261504 tbytes/op	        16.00 tread/op	12798296 B/op	    5049 allocs/op
+BenchmarkMA76FloatPlan/smol/structured-2  	       2	  58995351 ns/op	    339328 bbytes/op	       449.0 bread/op	    278912 tbytes/op	       137.0 tread/op	 6436936 B/op	     188 allocs/op
+BenchmarkMA76FloatPlan/pythia/one-2       	    1656	     71922 ns/op	     16384 bbytes/op	       128.0 bread/op	     16384 tbytes/op	       128.0 tread/op	   35688 B/op	      11 allocs/op
+BenchmarkMA76FloatPlan/pythia/mixed-2     	     553	    238838 ns/op	     77824 bbytes/op	       448.0 bread/op	     17408 tbytes/op	       136.0 tread/op	   39272 B/op	      19 allocs/op
+BenchmarkMA76FloatPlan/pythia/permuted-2  	     412	    306142 ns/op	     94208 bbytes/op	       224.0 bread/op	     17408 tbytes/op	        68.00 tread/op	   40872 B/op	      21 allocs/op
+BenchmarkMA76FloatPlan/pythia/oracle-2    	      20	   6644231 ns/op	    344064 bbytes/op	        15.00 bread/op	     49152 tbytes/op	         3.000 tread/op	 3314650 B/op	    1382 allocs/op
+BenchmarkMA76FloatPlan/pythia/structured-2         	      57	   2308898 ns/op	    126976 bbytes/op	       449.0 bread/op	     66560 tbytes/op	       137.0 tread/op	  174824 B/op	      24 allocs/op
+BenchmarkMA76QuantEval/Q4_0/F32/w0_b1-2            	     379	    364516 ns/op	  323664 B/op	       8 allocs/op
+BenchmarkMA76QuantEval/Q4_0/F32/w5_b2-2            	       1	 232178837 ns/op	  618928 B/op	      11 allocs/op
+BenchmarkMA76QuantEval/Q4_0/F16/w5_b2-2            	       2	  67282693 ns/op	  323824 B/op	       9 allocs/op
+BenchmarkMA76QuantEval/Q4_K/BF16/w3_b1-2           	       1	 123196119 ns/op	  182960 B/op	       8 allocs/op
+BenchmarkMA76QuantEval/Q8_0/F32/w0_b1-2            	     201	    703758 ns/op	  475216 B/op	       8 allocs/op
+PASS
+variant=grouped run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA76FloatPlan/smol/one-2         	    1561	     84262 ns/op	     16384 bbytes/op	       128.0 bread/op	     16384 tbytes/op	       128.0 tread/op	   35688 B/op	      11 allocs/op
+BenchmarkMA76FloatPlan/smol/mixed-2       	     568	    217584 ns/op	     77824 bbytes/op	       448.0 bread/op	     17408 tbytes/op	       136.0 tread/op	   39272 B/op	      19 allocs/op
+BenchmarkMA76FloatPlan/smol/permuted-2    	     589	    252285 ns/op	     92160 bbytes/op	        58.00 bread/op	     18432 tbytes/op	        16.00 tread/op	   46184 B/op	      21 allocs/op
+BenchmarkMA76FloatPlan/smol/oracle-2      	       5	  27173250 ns/op	   1830528 bbytes/op	        80.00 bread/op	    261504 tbytes/op	        16.00 tread/op	12798364 B/op	    5050 allocs/op
+BenchmarkMA76FloatPlan/smol/structured-2  	       3	  50835901 ns/op	    339328 bbytes/op	       449.0 bread/op	    278912 tbytes/op	       137.0 tread/op	 6436938 B/op	     188 allocs/op
+BenchmarkMA76FloatPlan/pythia/one-2       	    1982	     61987 ns/op	     16384 bbytes/op	       128.0 bread/op	     16384 tbytes/op	       128.0 tread/op	   35688 B/op	      11 allocs/op
+BenchmarkMA76FloatPlan/pythia/mixed-2     	     634	    222268 ns/op	     77824 bbytes/op	       448.0 bread/op	     17408 tbytes/op	       136.0 tread/op	   39272 B/op	      19 allocs/op
+BenchmarkMA76FloatPlan/pythia/permuted-2  	     546	    248549 ns/op	     94208 bbytes/op	       224.0 bread/op	     17408 tbytes/op	        68.00 tread/op	   40872 B/op	      21 allocs/op
+BenchmarkMA76FloatPlan/pythia/oracle-2    	      21	   7921277 ns/op	    344064 bbytes/op	        15.00 bread/op	     49152 tbytes/op	         3.000 tread/op	 3314646 B/op	    1382 allocs/op
+BenchmarkMA76FloatPlan/pythia/structured-2         	      64	   5703099 ns/op	    126976 bbytes/op	       449.0 bread/op	     66560 tbytes/op	       137.0 tread/op	  174824 B/op	      24 allocs/op
+BenchmarkMA76QuantEval/Q4_0/F32/w0_b1-2            	     351	    385216 ns/op	  323664 B/op	       8 allocs/op
+BenchmarkMA76QuantEval/Q4_0/F32/w5_b2-2            	       1	 118266710 ns/op	  618928 B/op	      11 allocs/op
+BenchmarkMA76QuantEval/Q4_0/F16/w5_b2-2            	       2	  59819090 ns/op	  323824 B/op	       9 allocs/op
+BenchmarkMA76QuantEval/Q4_K/BF16/w3_b1-2           	       1	 125084057 ns/op	  182960 B/op	       8 allocs/op
+BenchmarkMA76QuantEval/Q8_0/F32/w0_b1-2            	     199	    693046 ns/op	  475216 B/op	       8 allocs/op
+PASS
+variant=combined run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA76FloatPlan/smol/one-2         	    1887	     72311 ns/op	     16384 bbytes/op	       128.0 bread/op	     16384 tbytes/op	       128.0 tread/op	   35688 B/op	      11 allocs/op
+BenchmarkMA76FloatPlan/smol/mixed-2       	     574	    215186 ns/op	     77824 bbytes/op	       448.0 bread/op	     17408 tbytes/op	       136.0 tread/op	   39272 B/op	      19 allocs/op
+BenchmarkMA76FloatPlan/smol/permuted-2    	     602	    230403 ns/op	     92160 bbytes/op	        58.00 bread/op	     18432 tbytes/op	        16.00 tread/op	   46184 B/op	      21 allocs/op
+BenchmarkMA76FloatPlan/smol/oracle-2      	       4	  30745806 ns/op	   1830528 bbytes/op	        80.00 bread/op	   1569024 tbytes/op	        96.00 tread/op	12878888 B/op	    5052 allocs/op
+BenchmarkMA76FloatPlan/smol/structured-2  	       3	  48481755 ns/op	    339328 bbytes/op	       449.0 bread/op	    278912 tbytes/op	       137.0 tread/op	 6436944 B/op	     188 allocs/op
+BenchmarkMA76FloatPlan/pythia/one-2       	    1827	     69529 ns/op	     16384 bbytes/op	       128.0 bread/op	     16384 tbytes/op	       128.0 tread/op	   35688 B/op	      11 allocs/op
+BenchmarkMA76FloatPlan/pythia/mixed-2     	     598	    229823 ns/op	     77824 bbytes/op	       448.0 bread/op	     17408 tbytes/op	       136.0 tread/op	   39272 B/op	      19 allocs/op
+BenchmarkMA76FloatPlan/pythia/permuted-2  	     393	    724429 ns/op	     94208 bbytes/op	       224.0 bread/op	     17408 tbytes/op	        68.00 tread/op	   40872 B/op	      21 allocs/op
+BenchmarkMA76FloatPlan/pythia/oracle-2    	      14	   8502515 ns/op	    344064 bbytes/op	        15.00 bread/op	    294912 tbytes/op	        18.00 tread/op	 3395208 B/op	    1385 allocs/op
+BenchmarkMA76FloatPlan/pythia/structured-2         	      60	   2371198 ns/op	    126976 bbytes/op	       449.0 bread/op	     66560 tbytes/op	       137.0 tread/op	  174824 B/op	      24 allocs/op
+BenchmarkMA76QuantEval/Q4_0/F32/w0_b1-2            	     394	    373884 ns/op	  323664 B/op	       8 allocs/op
+BenchmarkMA76QuantEval/Q4_0/F32/w5_b2-2            	       1	 116459101 ns/op	  618928 B/op	      11 allocs/op
+BenchmarkMA76QuantEval/Q4_0/F16/w5_b2-2            	       2	  57713545 ns/op	  323824 B/op	       9 allocs/op
+BenchmarkMA76QuantEval/Q4_K/BF16/w3_b1-2           	       1	 121723355 ns/op	  182960 B/op	       8 allocs/op
+BenchmarkMA76QuantEval/Q8_0/F32/w0_b1-2            	     218	    613551 ns/op	  475216 B/op	       8 allocs/op
+PASS
+variant=stock run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA76FloatPlan/smol/one-2         	     787	    175255 ns/op	     16384 bbytes/op	       128.0 bread/op	     16384 tbytes/op	       128.0 tread/op	  202346 B/op	     421 allocs/op
+BenchmarkMA76FloatPlan/smol/mixed-2       	     320	    429550 ns/op	     77824 bbytes/op	       448.0 bread/op	     17408 tbytes/op	       136.0 tread/op	  522730 B/op	    1164 allocs/op
+BenchmarkMA76FloatPlan/smol/permuted-2    	     321	    423799 ns/op	     92160 bbytes/op	        58.00 bread/op	     18432 tbytes/op	        16.00 tread/op	  556010 B/op	     219 allocs/op
+BenchmarkMA76FloatPlan/smol/oracle-2      	       4	  30692126 ns/op	   1830528 bbytes/op	        80.00 bread/op	   1569024 tbytes/op	        96.00 tread/op	14353420 B/op	    5142 allocs/op
+BenchmarkMA76FloatPlan/smol/structured-2  	       3	  49323296 ns/op	    339328 bbytes/op	       449.0 bread/op	    278912 tbytes/op	       137.0 tread/op	 9279744 B/op	    1345 allocs/op
+BenchmarkMA76FloatPlan/pythia/one-2       	     987	    336142 ns/op	     16384 bbytes/op	       128.0 bread/op	     16384 tbytes/op	       128.0 tread/op	  202346 B/op	     421 allocs/op
+BenchmarkMA76FloatPlan/pythia/mixed-2     	     231	    527514 ns/op	     77824 bbytes/op	       448.0 bread/op	     17408 tbytes/op	       136.0 tread/op	  522728 B/op	    1164 allocs/op
+BenchmarkMA76FloatPlan/pythia/permuted-2  	     246	    518595 ns/op	     94208 bbytes/op	       224.0 bread/op	     17408 tbytes/op	        68.00 tread/op	  538537 B/op	     637 allocs/op
+BenchmarkMA76FloatPlan/pythia/oracle-2    	      19	   7388828 ns/op	    344064 bbytes/op	        15.00 bread/op	    294912 tbytes/op	        18.00 tread/op	 3591809 B/op	    1397 allocs/op
+BenchmarkMA76FloatPlan/pythia/structured-2         	      49	   2515008 ns/op	    126976 bbytes/op	       449.0 bread/op	     66560 tbytes/op	       137.0 tread/op	  658282 B/op	    1169 allocs/op
+BenchmarkMA76QuantEval/Q4_0/F32/w0_b1-2            	     242	    557954 ns/op	  520272 B/op	      10 allocs/op
+BenchmarkMA76QuantEval/Q4_0/F32/w5_b2-2            	       1	 121802165 ns/op	 4944304 B/op	      55 allocs/op
+BenchmarkMA76QuantEval/Q4_0/F16/w5_b2-2            	       2	  61437736 ns/op	 2486512 B/op	      31 allocs/op
+BenchmarkMA76QuantEval/Q4_K/BF16/w3_b1-2           	       1	 120637607 ns/op	 1100464 B/op	      22 allocs/op
+BenchmarkMA76QuantEval/Q8_0/F32/w0_b1-2            	     140	    974823 ns/op	  737360 B/op	      10 allocs/op
+PASS
+variant=stock run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA76FloatPlan/smol/one-2         	     744	    186281 ns/op	     16384 bbytes/op	       128.0 bread/op	     16384 tbytes/op	       128.0 tread/op	  202346 B/op	     421 allocs/op
+BenchmarkMA76FloatPlan/smol/mixed-2       	     292	    531575 ns/op	     77824 bbytes/op	       448.0 bread/op	     17408 tbytes/op	       136.0 tread/op	  522730 B/op	    1164 allocs/op
+BenchmarkMA76FloatPlan/smol/permuted-2    	     316	    492435 ns/op	     92160 bbytes/op	        58.00 bread/op	     18432 tbytes/op	        16.00 tread/op	  556010 B/op	     219 allocs/op
+BenchmarkMA76FloatPlan/smol/oracle-2      	       3	  46286184 ns/op	   1830528 bbytes/op	        80.00 bread/op	   1569024 tbytes/op	        96.00 tread/op	14353408 B/op	    5142 allocs/op
+BenchmarkMA76FloatPlan/smol/structured-2  	       1	 201787289 ns/op	    339328 bbytes/op	       449.0 bread/op	    278912 tbytes/op	       137.0 tread/op	 9279712 B/op	    1345 allocs/op
+BenchmarkMA76FloatPlan/pythia/one-2       	     280	    432622 ns/op	     16384 bbytes/op	       128.0 bread/op	     16384 tbytes/op	       128.0 tread/op	  202345 B/op	     421 allocs/op
+BenchmarkMA76FloatPlan/pythia/mixed-2     	     206	    606240 ns/op	     77824 bbytes/op	       448.0 bread/op	     17408 tbytes/op	       136.0 tread/op	  522729 B/op	    1164 allocs/op
+BenchmarkMA76FloatPlan/pythia/permuted-2  	     230	    594695 ns/op	     94208 bbytes/op	       224.0 bread/op	     17408 tbytes/op	        68.00 tread/op	  538541 B/op	     637 allocs/op
+BenchmarkMA76FloatPlan/pythia/oracle-2    	      18	   7784663 ns/op	    344064 bbytes/op	        15.00 bread/op	    294912 tbytes/op	        18.00 tread/op	 3591819 B/op	    1397 allocs/op
+BenchmarkMA76FloatPlan/pythia/structured-2         	      63	   2406682 ns/op	    126976 bbytes/op	       449.0 bread/op	     66560 tbytes/op	       137.0 tread/op	  658285 B/op	    1169 allocs/op
+BenchmarkMA76QuantEval/Q4_0/F32/w0_b1-2            	     198	    626858 ns/op	  520272 B/op	      10 allocs/op
+BenchmarkMA76QuantEval/Q4_0/F32/w5_b2-2            	       1	 123158536 ns/op	 4944304 B/op	      55 allocs/op
+BenchmarkMA76QuantEval/Q4_0/F16/w5_b2-2            	       2	  64799948 ns/op	 2486512 B/op	      31 allocs/op
+BenchmarkMA76QuantEval/Q4_K/BF16/w3_b1-2           	       1	 125624066 ns/op	 1100464 B/op	      22 allocs/op
+BenchmarkMA76QuantEval/Q8_0/F32/w0_b1-2            	     138	    995445 ns/op	  737360 B/op	      10 allocs/op
+PASS
+variant=combined run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA76FloatPlan/smol/one-2         	    1878	     65174 ns/op	     16384 bbytes/op	       128.0 bread/op	     16384 tbytes/op	       128.0 tread/op	   35691 B/op	      11 allocs/op
+BenchmarkMA76FloatPlan/smol/mixed-2       	     634	    211675 ns/op	     77824 bbytes/op	       448.0 bread/op	     17408 tbytes/op	       136.0 tread/op	   39272 B/op	      19 allocs/op
+BenchmarkMA76FloatPlan/smol/permuted-2    	     589	    732498 ns/op	     92160 bbytes/op	        58.00 bread/op	     18432 tbytes/op	        16.00 tread/op	   46184 B/op	      21 allocs/op
+BenchmarkMA76FloatPlan/smol/oracle-2      	       4	  31801692 ns/op	   1830528 bbytes/op	        80.00 bread/op	   1569024 tbytes/op	        96.00 tread/op	12878872 B/op	    5052 allocs/op
+BenchmarkMA76FloatPlan/smol/structured-2  	       3	  50760471 ns/op	    339328 bbytes/op	       449.0 bread/op	    278912 tbytes/op	       137.0 tread/op	 6436938 B/op	     188 allocs/op
+BenchmarkMA76FloatPlan/pythia/one-2       	    1953	     67449 ns/op	     16384 bbytes/op	       128.0 bread/op	     16384 tbytes/op	       128.0 tread/op	   35688 B/op	      11 allocs/op
+BenchmarkMA76FloatPlan/pythia/mixed-2     	     626	    224451 ns/op	     77824 bbytes/op	       448.0 bread/op	     17408 tbytes/op	       136.0 tread/op	   39272 B/op	      19 allocs/op
+BenchmarkMA76FloatPlan/pythia/permuted-2  	     502	    258341 ns/op	     94208 bbytes/op	       224.0 bread/op	     17408 tbytes/op	        68.00 tread/op	   40872 B/op	      21 allocs/op
+BenchmarkMA76FloatPlan/pythia/oracle-2    	      19	   6882060 ns/op	    344064 bbytes/op	        15.00 bread/op	    294912 tbytes/op	        18.00 tread/op	 3395225 B/op	    1385 allocs/op
+BenchmarkMA76FloatPlan/pythia/structured-2         	      62	   2180765 ns/op	    126976 bbytes/op	       449.0 bread/op	     66560 tbytes/op	       137.0 tread/op	  174824 B/op	      24 allocs/op
+BenchmarkMA76QuantEval/Q4_0/F32/w0_b1-2            	     312	    393981 ns/op	  323666 B/op	       8 allocs/op
+BenchmarkMA76QuantEval/Q4_0/F32/w5_b2-2            	       2	 113222812 ns/op	  618928 B/op	      11 allocs/op
+BenchmarkMA76QuantEval/Q4_0/F16/w5_b2-2            	       3	  57007834 ns/op	  323824 B/op	       9 allocs/op
+BenchmarkMA76QuantEval/Q4_K/BF16/w3_b1-2           	       1	 120193666 ns/op	  182960 B/op	       8 allocs/op
+BenchmarkMA76QuantEval/Q8_0/F32/w0_b1-2            	     100	   1689446 ns/op	  475216 B/op	       8 allocs/op
+PASS
+variant=grouped run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA76FloatPlan/smol/one-2         	    1178	    109688 ns/op	     16384 bbytes/op	       128.0 bread/op	     16384 tbytes/op	       128.0 tread/op	   35688 B/op	      11 allocs/op
+BenchmarkMA76FloatPlan/smol/mixed-2       	     502	    231496 ns/op	     77824 bbytes/op	       448.0 bread/op	     17408 tbytes/op	       136.0 tread/op	   39272 B/op	      19 allocs/op
+BenchmarkMA76FloatPlan/smol/permuted-2    	     518	    259734 ns/op	     92160 bbytes/op	        58.00 bread/op	     18432 tbytes/op	        16.00 tread/op	   46184 B/op	      21 allocs/op
+BenchmarkMA76FloatPlan/smol/oracle-2      	       4	  32106427 ns/op	   1830528 bbytes/op	        80.00 bread/op	    261504 tbytes/op	        16.00 tread/op	12798400 B/op	    5050 allocs/op
+BenchmarkMA76FloatPlan/smol/structured-2  	       3	  50233232 ns/op	    339328 bbytes/op	       449.0 bread/op	    278912 tbytes/op	       137.0 tread/op	 6436981 B/op	     188 allocs/op
+BenchmarkMA76FloatPlan/pythia/one-2       	    2006	     66144 ns/op	     16384 bbytes/op	       128.0 bread/op	     16384 tbytes/op	       128.0 tread/op	   35688 B/op	      11 allocs/op
+BenchmarkMA76FloatPlan/pythia/mixed-2     	     614	    226993 ns/op	     77824 bbytes/op	       448.0 bread/op	     17408 tbytes/op	       136.0 tread/op	   39272 B/op	      19 allocs/op
+BenchmarkMA76FloatPlan/pythia/permuted-2  	     523	    258170 ns/op	     94208 bbytes/op	       224.0 bread/op	     17408 tbytes/op	        68.00 tread/op	   40872 B/op	      21 allocs/op
+BenchmarkMA76FloatPlan/pythia/oracle-2    	      19	   7003958 ns/op	    344064 bbytes/op	        15.00 bread/op	     49152 tbytes/op	         3.000 tread/op	 3314641 B/op	    1382 allocs/op
+BenchmarkMA76FloatPlan/pythia/structured-2         	      62	   2321830 ns/op	    126976 bbytes/op	       449.0 bread/op	     66560 tbytes/op	       137.0 tread/op	  174824 B/op	      24 allocs/op
+BenchmarkMA76QuantEval/Q4_0/F32/w0_b1-2            	     358	    393478 ns/op	  323664 B/op	       8 allocs/op
+BenchmarkMA76QuantEval/Q4_0/F32/w5_b2-2            	       1	 159938734 ns/op	  618928 B/op	      11 allocs/op
+BenchmarkMA76QuantEval/Q4_0/F16/w5_b2-2            	       2	  89990838 ns/op	  323824 B/op	       9 allocs/op
+BenchmarkMA76QuantEval/Q4_K/BF16/w3_b1-2           	       1	 223491682 ns/op	  182960 B/op	       8 allocs/op
+BenchmarkMA76QuantEval/Q8_0/F32/w0_b1-2            	     208	    676766 ns/op	  475216 B/op	       8 allocs/op
+PASS

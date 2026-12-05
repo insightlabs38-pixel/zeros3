@@ -1,0 +1,21 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -108343,10 +108343,18 @@
+ // sampleSpans picks evenly spaced 64-element chunks covering about `want` of n elements.
+ func ncNumcore_sampleSpans(n int64, want int) [][2]int64 {
+ 	const ch = 64
++	if n <= 0 || want <= 0 {
++		return nil
++	}
+ 	if n <= int64(want) {
+ 		return [][2]int64{{0, n}}
+ 	}
+ 	k := int64(want / ch)
++	if k < 2 {
++		take := int64(min(ch, want))
++		lo := (n - take) / 2
++		return [][2]int64{{lo, lo + take}}
++	}
+ 	out := make([][2]int64, 0, k)
+ 	for i := int64(0); i < k; i++ {
+ 		lo := i * (n - ch) / (k - 1)

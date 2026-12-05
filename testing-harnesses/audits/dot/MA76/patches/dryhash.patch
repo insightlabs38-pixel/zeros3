@@ -1,0 +1,14 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -109021,7 +109021,10 @@
+ 
+ // codeWindow chooses and builds the payload of one window. dry skips verification (cost probes).
+ func (e *ncNumcore_encoder) codeWindow(t *ncNumcoreTDir, pl *ncNumcore_tplan, k int64, tw []byte, dry bool) (ncNumcoreWDir, []byte, error) {
+-	wd := ncNumcoreWDir{Sum: ncNumcore_sum16(tw)}
++	var wd ncNumcoreWDir
++	if !dry {
++		wd.Sum = ncNumcore_sum16(tw)
++	}
+ 	var payload []byte
+ 	storeRaw := func() {
+ 		wd.Mode, wd.Coder, payload = ncNumcoreMRaw, ncNumcoreCStore, tw

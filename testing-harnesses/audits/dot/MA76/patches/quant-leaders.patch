@@ -1,0 +1,92 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -108799,16 +108799,31 @@
+ 
+ // quantEval requantizes the first srows rows with every variant and counts the blocks that
+ // equal the target's (-1: the variant does not apply).
+-func (e *ncNumcore_encoder) quantEval(t *ncNumcoreTensor, vs []ncNumcore_qvariant, srows int64) (ex []int64, sb int64, err error) {
++func (e *ncNumcore_encoder) quantEval(t *ncNumcoreTensor, vs []ncNumcore_qvariant, srows int64) ([]int64, int64, error) {
++	return e.quantCounts(t, vs, srows, false)
++}
++
++// Keep exact scores for all possible leaders. Scope stopping to independent
++// simple producers; the full-profile prior still needs every exact score.
++func (e *ncNumcore_encoder) quantCounts(t *ncNumcoreTensor, vs []ncNumcore_qvariant, srows int64, prune bool) (ex []int64, sb int64, err error) {
+ 	q, el, by, _, cols, _, _ := ncNumcore_qgeom(t)
++	straight := q == ncQcoreQ4_0 || q == ncQcoreQ5_0 || q == ncQcoreQ4_1 || q == ncQcoreQ5_1 || q == ncQcoreQ8_0
++	prune = prune && straight && len(vs) >= 8 && srows >= 8
++	step := srows
++	if prune {
++		step = 4
++	}
++	perRow := cols / int64(el)
++	best := int64(-1)
+ 	sb = srows * cols / int64(el)
+ 	want := make([]byte, sb*int64(by))
+ 	if err := ncNumcore_readFull(e.tgt, want, t.Off); err != nil {
+ 		return nil, 0, err
+ 	}
+ 	ex = make([]int64, len(vs))
+-	got := make([]byte, len(want))
++	got := make([]byte, step*perRow*int64(by))
+ 	var b ncNumcoreBase
++	var input [2][]float32 // actual producer arithmetic treats each as read-only
+ 	bci := -1
+ 	for k, v := range vs {
+ 		if v.ci != bci {
+@@ -108816,16 +108831,40 @@
+ 				return nil, 0, err
+ 			}
+ 			bci = v.ci
++			input = [2][]float32{}
+ 		}
+-		if ncQcoreQuantize(got, q, ncNumcore_floatsOf(b, v.q.ViaF16), int(cols), v.qw, ncQcoreArith(v.q.Arith)) != nil {
+-			ex[k] = -1
+-			continue
++		mode := 0
++		if v.q.ViaF16 && b.DT != ncNumcoreDF16 {
++			mode = 1
++		}
++		if input[mode] == nil {
++			input[mode] = ncNumcore_floatsOf(b, mode != 0)
+ 		}
+-		for i := int64(0); i < sb; i++ {
+-			if bytes.Equal(got[i*int64(by):(i+1)*int64(by)], want[i*int64(by):(i+1)*int64(by)]) {
+-				ex[k]++
++		var invalid bool
++		for lo := int64(0); lo < srows; lo += step {
++			hi := min(lo+step, srows)
++			count := (hi - lo) * perRow
++			encoded := got[:count*int64(by)]
++			if ncQcoreQuantize(encoded, q, input[mode][lo*cols:hi*cols], int(cols), v.qw, ncQcoreArith(v.q.Arith)) != nil {
++				ex[k] = -1
++				invalid = true
++				break
++			}
++			start := lo * perRow
++			for i := int64(0); i < count; i++ {
++				if bytes.Equal(encoded[i*int64(by):(i+1)*int64(by)], want[(start+i)*int64(by):(start+i+1)*int64(by)]) {
++					ex[k]++
++				}
++			}
++			if prune && ex[k]+sb-hi*perRow < best {
++				ex[k] = -1 // Fewer exact blocks even if every remaining one matches.
++				break
+ 			}
+ 		}
++		if invalid {
++			continue
++		}
++		best = max(best, ex[k])
+ 		e.mu.Lock()
+ 		e.st.CandEvals++
+ 		e.mu.Unlock()
+@@ -108909,7 +108948,7 @@
+ 	vs := e.quantVariants(ti, t, n, cols)
+ 	var bestExact, sb int64
+ 	for limit := srows * 64; len(vs) > 0; srows = min(srows*8, rows) {
+-		ex, nb, err := e.quantEval(t, vs, srows)
++		ex, nb, err := e.quantCounts(t, vs, srows, true)
+ 		if err != nil {
+ 			return nil, err
+ 		}

@@ -1,0 +1,28 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -108809,6 +108809,7 @@
+ 	ex = make([]int64, len(vs))
+ 	got := make([]byte, len(want))
+ 	var b ncNumcoreBase
++	var input [2][]float32 // actual producer arithmetic treats each as read-only
+ 	bci := -1
+ 	for k, v := range vs {
+ 		if v.ci != bci {
+@@ -108816,8 +108817,16 @@
+ 				return nil, 0, err
+ 			}
+ 			bci = v.ci
++			input = [2][]float32{}
+ 		}
+-		if ncQcoreQuantize(got, q, ncNumcore_floatsOf(b, v.q.ViaF16), int(cols), v.qw, ncQcoreArith(v.q.Arith)) != nil {
++		mode := 0
++		if v.q.ViaF16 && b.DT != ncNumcoreDF16 {
++			mode = 1
++		}
++		if input[mode] == nil {
++			input[mode] = ncNumcore_floatsOf(b, mode != 0)
++		}
++		if ncQcoreQuantize(got, q, input[mode], int(cols), v.qw, ncQcoreArith(v.q.Arith)) != nil {
+ 			ex[k] = -1
+ 			continue
+ 		}
