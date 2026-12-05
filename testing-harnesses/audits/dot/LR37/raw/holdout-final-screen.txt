@@ -1,0 +1,113 @@
+=== RUN   TestLR37Screen
+=== RUN   TestLR37Screen/binary-wide
+    experiment_test.go:229: LR37SIZE split=holdout family=binary-wide rows=560 variant=stock frame=10810 alloc=12288 raw=19602 sha=93784d40dcd8321b41caa949df26063df36deb9573f1c2dbf8a115fce142c5a5
+    experiment_test.go:229: LR37SIZE split=holdout family=binary-wide rows=560 variant=stock6 frame=10783 alloc=12288 raw=19602 sha=955f5ec9120474ccfa188c82946e56c079c3087f7ffb6ef22b11f40ab07e0860
+    experiment_test.go:229: LR37SIZE split=holdout family=binary-wide rows=560 variant=scale-gate frame=10810 alloc=12288 raw=19602 sha=93784d40dcd8321b41caa949df26063df36deb9573f1c2dbf8a115fce142c5a5
+    experiment_test.go:229: LR37SIZE split=holdout family=binary-wide rows=560 variant=column frame=12956 alloc=16384 raw=17996 sha=6c8a0d001e007948e8a8849f82a913373ceb7a0fac080daa03fdfe00391610d3
+    experiment_test.go:229: LR37SIZE split=holdout family=binary-wide rows=560 variant=shuffle frame=17345 alloc=20480 raw=17996 sha=1d156bbf7d558a9e99ab3bc9481995f007573f29e5d2ab037fdeaba93df89a31
+    experiment_test.go:229: LR37SIZE split=holdout family=binary-wide rows=560 variant=varint frame=16373 alloc=16384 raw=19116 sha=3b431bf9cec3ec8571c4129041c4cec6ba1affe8d2ee387effc24b5028fcb602
+    experiment_test.go:229: LR37SIZE split=holdout family=binary-wide rows=560 variant=xor frame=17329 alloc=20480 raw=17277 sha=b35520305ece436ed2d330cefff78143a230677c85706cf5681a367b2fa79a94
+    experiment_test.go:229: LR37SIZE split=holdout family=binary-wide rows=560 variant=dict frame=10316 alloc=12288 raw=10264 sha=f102a6d15da384ce20d3a6d0b76ba0e0cfe5f19391cc15b426455e6299858f3d
+    experiment_test.go:229: LR37SIZE split=holdout family=binary-wide rows=560 variant=scale frame=13503 alloc=16384 raw=13905 sha=fc0d08fa14222c48b5e94c50ce57e2012540442e2b92448886aee788ac31146a
+    experiment_test.go:229: LR37SIZE split=holdout family=binary-wide rows=560 variant=key frame=12045 alloc=12288 raw=18215 sha=6220165681299b8f935dd3ce0054a0ca3e92e62d2bb944cb7d8c29f2aa2780ea
+    experiment_test.go:229: LR37SIZE split=holdout family=binary-wide rows=560 variant=key-shuffle frame=16710 alloc=20480 raw=18215 sha=10a2965931324b634c7979856615555fc6630a78258c104832a7f2701eab26bd
+    experiment_test.go:229: LR37SIZE split=holdout family=binary-wide rows=560 variant=key-xor frame=13890 alloc=16384 raw=17496 sha=0f221c6e5f248dfdc5622727384884da82703943bf9c8eff862e286fb9c044d3
+    experiment_test.go:229: LR37SIZE split=holdout family=binary-wide rows=560 variant=key-dict frame=10421 alloc=12288 raw=10483 sha=08db553d16904f802d798136db0d474a7fff363ace6c2af1bd25afc5132c02f5
+    experiment_test.go:229: LR37SIZE split=holdout family=binary-wide rows=560 variant=key-scale frame=11774 alloc=12288 raw=14124 sha=a6eb1a7a4c8d96bc16a7cc924c2dfe9bfb7fdb2b1796f8f84e1459798b6a38f6
+    experiment_test.go:229: LR37SIZE split=holdout family=binary-wide rows=560 variant=adaptive frame=10318 alloc=12288 raw=10266 sha=ee3ef97dfaa7ab55e08edbf7246da57d59d9e002dd1ad4c7637f7ac0c28c8330
+    experiment_test.go:229: LR37SIZE split=holdout family=binary-wide rows=560 variant=key-adaptive frame=10423 alloc=12288 raw=10485 sha=640dd2f008c241ab891443ff25d70013ac3b6f7d287f33d0054f807f143ff69d
+=== RUN   TestLR37Screen/binary
+    experiment_test.go:229: LR37SIZE split=holdout family=binary rows=120 variant=stock frame=2479 alloc=4096 raw=4201 sha=35bed29ae8647c81021dd93290e80e21347e8ee7e7e8ceca3efe1a0dc2ba4231
+    experiment_test.go:229: LR37SIZE split=holdout family=binary rows=120 variant=stock6 frame=2476 alloc=4096 raw=4201 sha=9da968eff4908f0c619b150f65155c5c504aa4be7baca00afd3b4cca4783c5fc
+    experiment_test.go:229: LR37SIZE split=holdout family=binary rows=120 variant=scale-gate frame=2479 alloc=4096 raw=4201 sha=35bed29ae8647c81021dd93290e80e21347e8ee7e7e8ceca3efe1a0dc2ba4231
+    experiment_test.go:229: LR37SIZE split=holdout family=binary rows=120 variant=column frame=3798 alloc=4096 raw=3860 sha=ad4744b41df37e1a7634589df404f44f19f26547c1a278969699884e6d91926b
+    experiment_test.go:229: LR37SIZE split=holdout family=binary rows=120 variant=shuffle frame=3798 alloc=4096 raw=3860 sha=6a52811d144945d75f4ba1659bd429ae54245d4d4703c5cd928f67293c89451b
+    experiment_test.go:229: LR37SIZE split=holdout family=binary rows=120 variant=varint frame=2878 alloc=4096 raw=4100 sha=cd41dbbcacf552f0bd0593390bf29ac7bcb480d5a7a577c63cb5eca42bb117ea
+    experiment_test.go:229: LR37SIZE split=holdout family=binary rows=120 variant=xor frame=3697 alloc=4096 raw=3673 sha=988f085438f3328a994abd3286895b2239ef31913489e96b88f7b0cf69db50ff
+    experiment_test.go:229: LR37SIZE split=holdout family=binary rows=120 variant=dict frame=2306 alloc=4096 raw=2254 sha=4b6e35a4198231eaba98bdc982468fcfc47e9ae92848611790a33bd2a27380df
+    experiment_test.go:229: LR37SIZE split=holdout family=binary rows=120 variant=scale frame=2618 alloc=4096 raw=2972 sha=65a836e478e77d6d7de95f87ab087eba52c15b78ff9ac75d8cf3642aa87dae76
+    experiment_test.go:229: LR37SIZE split=holdout family=binary rows=120 variant=key frame=3214 alloc=4096 raw=3959 sha=6346f481acbe3d66af969fae4e952a251fd0139600068e7c53f9ad8ca3142dcc
+    experiment_test.go:229: LR37SIZE split=holdout family=binary rows=120 variant=key-shuffle frame=3876 alloc=4096 raw=3959 sha=1edffe7ff9d172f8d3a0f2809b054fbc4d3b67337146a89f32acb029a3d40cfd
+    experiment_test.go:229: LR37SIZE split=holdout family=binary rows=120 variant=key-xor frame=3824 alloc=4096 raw=3772 sha=d9bbc7fa4ca02c718b9725ba3f4194749f56b01db9f8688316e41a1d90d18094
+    experiment_test.go:229: LR37SIZE split=holdout family=binary rows=120 variant=key-dict frame=2405 alloc=4096 raw=2353 sha=cc9cf0e2265c99fa42e25a51bdc05206649e03ffdcb67d79ba66e2e5c5637f91
+    experiment_test.go:229: LR37SIZE split=holdout family=binary rows=120 variant=key-scale frame=3123 alloc=4096 raw=3071 sha=c7f4c841c0c3e6ed8fd311dbb60363dec0f67742381d00811e4931897843a9ae
+    experiment_test.go:229: LR37SIZE split=holdout family=binary rows=120 variant=adaptive frame=2308 alloc=4096 raw=2256 sha=a0ea299f990fa2f188181c6fdc42538b1f8dfb13c3e89d65c9679dcf6618736a
+    experiment_test.go:229: LR37SIZE split=holdout family=binary rows=120 variant=key-adaptive frame=2407 alloc=4096 raw=2355 sha=53cc035bea8c9d03dad998cf8c8bf278cd47457b90a6e164dfe60162ca4376e6
+=== RUN   TestLR37Screen/entropy-wide
+    experiment_test.go:229: LR37SIZE split=holdout family=entropy-wide rows=600 variant=stock frame=12069 alloc=12288 raw=16202 sha=f2fc32b123d5ae01516023a41fe26578e6d4b1856984cba0856db4642e34bdf6
+    experiment_test.go:229: LR37SIZE split=holdout family=entropy-wide rows=600 variant=stock6 frame=11614 alloc=12288 raw=16202 sha=05cd49d9980c529412b7f684da0c5d61d172e83cd3d065d3e40c5281970a57e5
+    experiment_test.go:229: LR37SIZE split=holdout family=entropy-wide rows=600 variant=scale-gate frame=12069 alloc=12288 raw=16202 sha=f2fc32b123d5ae01516023a41fe26578e6d4b1856984cba0856db4642e34bdf6
+    experiment_test.go:229: LR37SIZE split=holdout family=entropy-wide rows=600 variant=column frame=14339 alloc=16384 raw=19281 sha=97c0e90ef4ab3b6c30e3080a872eb82d2878d5d5f2700fcfcd775e1be4daf3fd
+    experiment_test.go:229: LR37SIZE split=holdout family=entropy-wide rows=600 variant=shuffle frame=13939 alloc=16384 raw=19281 sha=d5d94181a252b26fd6eebb6ab48f539a0a099cf45e8e2ac55b69d5de834994cc
+    experiment_test.go:229: LR37SIZE split=holdout family=entropy-wide rows=600 variant=varint frame=15105 alloc=16384 raw=15681 sha=82c1c10acfa8ca003fc3117c334dbb2c1bc79e76fdcae369afc498c852c52e02
+    experiment_test.go:229: LR37SIZE split=holdout family=entropy-wide rows=600 variant=xor frame=14931 alloc=16384 raw=14879 sha=ba41bf6aecc1da64af923f29dec8e7386c2bbb7abafb5bf03e2fb9109f80b658
+    experiment_test.go:229: LR37SIZE split=holdout family=entropy-wide rows=600 variant=dict frame=10868 alloc=12288 raw=10816 sha=178753e5c9a47f8060f05a0793220a1cf4ca15f3f3fd15b595a8aad352c86696
+    experiment_test.go:229: LR37SIZE split=holdout family=entropy-wide rows=600 variant=scale frame=12971 alloc=16384 raw=12919 sha=5eed0b4fcb1fbb512ff3d6d85f7f75023f62bc81b888cfd8626632d60f117134
+    experiment_test.go:229: LR37SIZE split=holdout family=entropy-wide rows=600 variant=key frame=12188 alloc=12288 raw=19504 sha=70ff4f6d5b6f46b2dcb3209562197e04dc2b6b5c4642264b82ac055f40b673c1
+    experiment_test.go:229: LR37SIZE split=holdout family=entropy-wide rows=600 variant=key-shuffle frame=14019 alloc=16384 raw=19504 sha=6157216a2213b3ed0a57b4dba0da8ee0fd4a4826dcba265919f5ba164b6d1999
+    experiment_test.go:229: LR37SIZE split=holdout family=entropy-wide rows=600 variant=key-xor frame=15154 alloc=16384 raw=15102 sha=49ad688f0f0e59e487c6a53a7b5a8befa266778a45f1d68a8cda22cc1fc0d277
+    experiment_test.go:229: LR37SIZE split=holdout family=entropy-wide rows=600 variant=key-dict frame=11091 alloc=12288 raw=11039 sha=413298e0e26a795279bb5b33baabb7dcf238ef8ddaaa9b426c345fca44f3cb01
+    experiment_test.go:229: LR37SIZE split=holdout family=entropy-wide rows=600 variant=key-scale frame=13194 alloc=16384 raw=13142 sha=cd1dfe0571da3a728568a9dae10fc7891eef802bead8bb895a12b1c3bb1cbf20
+    experiment_test.go:229: LR37SIZE split=holdout family=entropy-wide rows=600 variant=adaptive frame=12892 alloc=16384 raw=12840 sha=f1e1ba595d8f637d85c1b9686fea78749b0fc64de6cd507610dacc7526c47506
+    experiment_test.go:229: LR37SIZE split=holdout family=entropy-wide rows=600 variant=key-adaptive frame=13115 alloc=16384 raw=13063 sha=0fd81b49db7a1b6b835a73400969184f9035e1fbf4c34356396c42a04b5323d6
+=== RUN   TestLR37Screen/entropy
+    experiment_test.go:229: LR37SIZE split=holdout family=entropy rows=120 variant=stock frame=2504 alloc=4096 raw=3241 sha=bdbbdc769381b5a8330f6c710e74484e0997d8727d7450ea41b261b0768a7c3f
+    experiment_test.go:229: LR37SIZE split=holdout family=entropy rows=120 variant=stock6 frame=2459 alloc=4096 raw=3241 sha=6a3af5e059477a2df7fd231a8c70b3e1c6a5bf2d0d14f02cf176af50674de53b
+    experiment_test.go:229: LR37SIZE split=holdout family=entropy rows=120 variant=scale-gate frame=2504 alloc=4096 raw=3241 sha=bdbbdc769381b5a8330f6c710e74484e0997d8727d7450ea41b261b0768a7c3f
+    experiment_test.go:229: LR37SIZE split=holdout family=entropy rows=120 variant=column frame=2996 alloc=4096 raw=3860 sha=3bc0a7798fd7ed1c28a62465acce4e08bb2316f885cadd7fad44040a2323aa00
+    experiment_test.go:229: LR37SIZE split=holdout family=entropy rows=120 variant=shuffle frame=2855 alloc=4096 raw=3860 sha=0d4a04200f79dfd27412f5741cf4fa6b7788770cc53ac7dd690be311a5e77b02
+    experiment_test.go:229: LR37SIZE split=holdout family=entropy rows=120 variant=varint frame=2818 alloc=4096 raw=3140 sha=01763b9da1b6ec5230cafce47f7bc8b1d940d6a6db14114e5a2adb7d9ce25503
+    experiment_test.go:229: LR37SIZE split=holdout family=entropy rows=120 variant=xor frame=3033 alloc=4096 raw=2981 sha=6c2b560dd71e88b5d9ac63a344e65b04d79faf9604166743788bb52016e1cf5e
+    experiment_test.go:229: LR37SIZE split=holdout family=entropy rows=120 variant=dict frame=2245 alloc=4096 raw=2193 sha=7e57dd5ccc404b0ef62c992cab5ac0293d2d3cf887c9459071e2f67d84abca57
+    experiment_test.go:229: LR37SIZE split=holdout family=entropy rows=120 variant=scale frame=2587 alloc=4096 raw=2535 sha=ecf48871c9023731d41d524e4bedd691e3985b639293fc31ac2dba45075b8c57
+    experiment_test.go:229: LR37SIZE split=holdout family=entropy rows=120 variant=key frame=2993 alloc=4096 raw=3956 sha=c1e32d6a332a5bd723f001a23ca016210161115dbbe7da2fffbef452398a08a7
+    experiment_test.go:229: LR37SIZE split=holdout family=entropy rows=120 variant=key-shuffle frame=2917 alloc=4096 raw=3956 sha=795e407a19bc1010dc7d971af21c045fb34e4cc56fb0acab296af823c72155a7
+    experiment_test.go:229: LR37SIZE split=holdout family=entropy rows=120 variant=key-xor frame=3129 alloc=4096 raw=3077 sha=69c79c9b84dc6947c6c5da1dbc3469cd73b6b4d8080271f8fab0ed109e6f1ad7
+    experiment_test.go:229: LR37SIZE split=holdout family=entropy rows=120 variant=key-dict frame=2341 alloc=4096 raw=2289 sha=bfdbc8e7007dd221f4f43424dcd1f71a458ecfc27b6b8340ae2f0fbb1ccec756
+    experiment_test.go:229: LR37SIZE split=holdout family=entropy rows=120 variant=key-scale frame=2683 alloc=4096 raw=2631 sha=67b4f4aed9d6841256ae2bc328c402f452f7058eea1539d0edf30224c52a32c5
+    experiment_test.go:229: LR37SIZE split=holdout family=entropy rows=120 variant=adaptive frame=2247 alloc=4096 raw=2195 sha=a2c43aafec9a0fd0d0dcb8d94d66526c317b129d4e8ae3dfffb1e8373efa0e55
+    experiment_test.go:229: LR37SIZE split=holdout family=entropy rows=120 variant=key-adaptive frame=2343 alloc=4096 raw=2291 sha=7ca4a37f3123cb950c260e5b5cb83efecedae1a58dbb763ef58e76c33b754c85
+=== RUN   TestLR37Screen/ladder-wide
+    experiment_test.go:229: LR37SIZE split=holdout family=ladder-wide rows=640 variant=stock frame=20412 alloc=20480 raw=22402 sha=76dce21ff8c259e7f6b9f9378d2ddfe505876bed08ffff880600bcbe8d8711b6
+    experiment_test.go:229: LR37SIZE split=holdout family=ladder-wide rows=640 variant=stock6 frame=18475 alloc=20480 raw=22402 sha=11fe315139365912a5d8985d7fba0c8112d340495450bb294d1448dd1944f332
+    experiment_test.go:229: LR37SIZE split=holdout family=ladder-wide rows=640 variant=scale-gate frame=16178 alloc=16384 raw=16126 sha=dfdb5af8291dc4f59424c31d663150a302d874c1f7b80cf312a6d170e5a972b0
+    experiment_test.go:229: LR37SIZE split=holdout family=ladder-wide rows=640 variant=column frame=20618 alloc=24576 raw=20566 sha=b079c6433437984b08ac4dc2480b7dcdcf92a6287078465d78eea9a9ce080336
+    experiment_test.go:229: LR37SIZE split=holdout family=ladder-wide rows=640 variant=shuffle frame=20156 alloc=20480 raw=20566 sha=731accb524be0fb00525f13d173cf581fbbc1639a36db85014438707e4891f8d
+    experiment_test.go:229: LR37SIZE split=holdout family=ladder-wide rows=640 variant=varint frame=21898 alloc=24576 raw=21846 sha=971b28d71ccbfa07434e3484747ee61888c5877af1caf21b6af2f7c68b16c05c
+    experiment_test.go:229: LR37SIZE split=holdout family=ladder-wide rows=640 variant=xor frame=20437 alloc=20480 raw=20385 sha=ac05c10598c5c5aceea8f6216fc39db9cbf8bb2d019a60b4c58034d80d7f25b5
+    experiment_test.go:229: LR37SIZE split=holdout family=ladder-wide rows=640 variant=dict frame=20158 alloc=20480 raw=20568 sha=7aae24ab4044e4922108bb3a2890cd2ef69efdf7c6a576f5f0907cef9613245a
+    experiment_test.go:229: LR37SIZE split=holdout family=ladder-wide rows=640 variant=scale frame=16178 alloc=16384 raw=16126 sha=dfdb5af8291dc4f59424c31d663150a302d874c1f7b80cf312a6d170e5a972b0
+    experiment_test.go:229: LR37SIZE split=holdout family=ladder-wide rows=640 variant=key frame=20853 alloc=24576 raw=20801 sha=916c4597f1d24814654f90556934f804b59bcc5e3e51cf013c8421f669669068
+    experiment_test.go:229: LR37SIZE split=holdout family=ladder-wide rows=640 variant=key-shuffle frame=20276 alloc=20480 raw=20801 sha=89e54578a6f829752e095b38b314e85390a421a1a3497da930be5faba17ebd8a
+    experiment_test.go:229: LR37SIZE split=holdout family=ladder-wide rows=640 variant=key-xor frame=20672 alloc=24576 raw=20620 sha=fe84159b64e9aa6e36921835d03540c237f0aa921b30f634edecf6f60b6a4398
+    experiment_test.go:229: LR37SIZE split=holdout family=ladder-wide rows=640 variant=key-dict frame=20277 alloc=20480 raw=20803 sha=06fda1a6b5da87fe527e0a727aa7cac08dd79b5f55a3338b1c3d68b152364471
+    experiment_test.go:229: LR37SIZE split=holdout family=ladder-wide rows=640 variant=key-scale frame=16413 alloc=20480 raw=16361 sha=5238c2ad4e994440d54cc0a1c3d2896db68b9db4efd28ff61d2221b8a03c4f43
+    experiment_test.go:229: LR37SIZE split=holdout family=ladder-wide rows=640 variant=adaptive frame=16180 alloc=16384 raw=16128 sha=10d8b035726b5be8eb5af13b2e65a0eab110fd4dfcb327639ecd13a790f3da16
+    experiment_test.go:229: LR37SIZE split=holdout family=ladder-wide rows=640 variant=key-adaptive frame=16415 alloc=20480 raw=16363 sha=d80da8919e580be7b0e5bbf6ca6649273b9adf6a28237b70dd4d90b82fd2e8e3
+=== RUN   TestLR37Screen/ladder
+    experiment_test.go:229: LR37SIZE split=holdout family=ladder rows=120 variant=stock frame=4105 alloc=8192 raw=4201 sha=40a6a87a76ce33c9e9d75c4f8ebad4674474750c19a7df05f3c2c6f782a13c73
+    experiment_test.go:229: LR37SIZE split=holdout family=ladder rows=120 variant=stock6 frame=3845 alloc=4096 raw=4201 sha=2f67eb651756f56a8176b2f2604cd3f284662768433dc190706295653ad1aa8d
+    experiment_test.go:229: LR37SIZE split=holdout family=ladder rows=120 variant=scale-gate frame=4105 alloc=8192 raw=4201 sha=40a6a87a76ce33c9e9d75c4f8ebad4674474750c19a7df05f3c2c6f782a13c73
+    experiment_test.go:229: LR37SIZE split=holdout family=ladder rows=120 variant=column frame=3912 alloc=4096 raw=3860 sha=f1dc8063c413502a2a7cd015b36e16b612aebbea252f0076eb5940d4ef1c9bc9
+    experiment_test.go:229: LR37SIZE split=holdout family=ladder rows=120 variant=shuffle frame=3850 alloc=4096 raw=3860 sha=769663b7710d7956510a2ea1ed33255d961010abebd378ed79e84f5085212162
+    experiment_test.go:229: LR37SIZE split=holdout family=ladder rows=120 variant=varint frame=4152 alloc=8192 raw=4100 sha=a8a295107bd5e5481118b922e9a7f2d6561463eb8f53410b9d684444ee555b07
+    experiment_test.go:229: LR37SIZE split=holdout family=ladder rows=120 variant=xor frame=3887 alloc=4096 raw=3835 sha=e626da55497cc96aeda5367e9b51a8d67861f0f5e0d6d6e384442e508c21c488
+    experiment_test.go:229: LR37SIZE split=holdout family=ladder rows=120 variant=dict frame=3852 alloc=4096 raw=3862 sha=033c7e934268d1b935542edf434b8b71311f0439e785aa8f9c624591a358803f
+    experiment_test.go:229: LR37SIZE split=holdout family=ladder rows=120 variant=scale frame=3059 alloc=4096 raw=3007 sha=e4e4408ed34b349c25804574210ef47e5519bbd1b24a0f217c8253549b1734c7
+    experiment_test.go:229: LR37SIZE split=holdout family=ladder rows=120 variant=key frame=4009 alloc=4096 raw=3957 sha=247f581573d4003dc03a1b9586fe0099c1f06fdcf4f472fc2b873cfa530b0e0f
+    experiment_test.go:229: LR37SIZE split=holdout family=ladder rows=120 variant=key-shuffle frame=3927 alloc=4096 raw=3957 sha=654b0472666f903ff3359ad45b5d01f54d13eb2d39230f81a9cd7613aefe7a4d
+    experiment_test.go:229: LR37SIZE split=holdout family=ladder rows=120 variant=key-xor frame=3984 alloc=4096 raw=3932 sha=104160fe60c6373c96391a46e23370463e168959af2c99f712704e2bbcea2bea
+    experiment_test.go:229: LR37SIZE split=holdout family=ladder rows=120 variant=key-dict frame=3928 alloc=4096 raw=3959 sha=393a3873a4b42eb6028352584a746536dd7c2e9bf42b09bf79b3b847f2df2bb8
+    experiment_test.go:229: LR37SIZE split=holdout family=ladder rows=120 variant=key-scale frame=3156 alloc=4096 raw=3104 sha=d969dc320f62567deb996477102d10318b13a8909b47210fb184596c9725bedc
+    experiment_test.go:229: LR37SIZE split=holdout family=ladder rows=120 variant=adaptive frame=3061 alloc=4096 raw=3009 sha=183f567933250ce84c6ea7e21c3cd7a38b644e51b8e8588e12027bcde3779280
+    experiment_test.go:229: LR37SIZE split=holdout family=ladder rows=120 variant=key-adaptive frame=3158 alloc=4096 raw=3106 sha=2715dc74cbba806ba88e02d77d69291928997a43db16e8d34a79c86dcc631ed9
+--- PASS: TestLR37Screen (0.09s)
+    --- PASS: TestLR37Screen/binary-wide (0.02s)
+    --- PASS: TestLR37Screen/binary (0.03s)
+    --- PASS: TestLR37Screen/entropy-wide (0.02s)
+    --- PASS: TestLR37Screen/entropy (0.01s)
+    --- PASS: TestLR37Screen/ladder-wide (0.01s)
+    --- PASS: TestLR37Screen/ladder (0.01s)
+=== RUN   TestLR37ShortControls
+--- PASS: TestLR37ShortControls (0.00s)
+PASS

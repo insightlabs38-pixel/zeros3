@@ -1,0 +1,25 @@
+=== RUN   TestLR37OrderControl
+    locality_test.go:38: LR37ORDER rows=640 coder=stock ordered=17939 sha_ordered=18281 ordered_payload=22394 sha_payload=22394
+    locality_test.go:38: LR37ORDER rows=640 coder=scale-gate ordered=12292 sha_ordered=12581 ordered_payload=12240 sha_payload=12529
+    locality_test.go:38: LR37ORDER rows=640 coder=column ordered=20618 sha_ordered=20618 ordered_payload=20566 sha_payload=20566
+    locality_test.go:38: LR37ORDER rows=640 coder=xor ordered=18888 sha_ordered=20338 ordered_payload=18836 sha_payload=20286
+    locality_test.go:38: LR37ORDER rows=640 coder=scale ordered=12292 sha_ordered=12581 ordered_payload=12240 sha_payload=12529
+    locality_test.go:38: LR37ORDER rows=640 coder=key-xor ordered=19524 sha_ordered=20570 ordered_payload=19472 sha_payload=20518
+    locality_test.go:38: LR37ORDER rows=640 coder=key-scale ordered=12675 sha_ordered=12637 ordered_payload=12876 sha_payload=12761
+    locality_test.go:38: LR37ORDER rows=8192 coder=stock ordered=223389 sha_ordered=226624 ordered_payload=286714 sha_payload=286714
+    locality_test.go:38: LR37ORDER rows=8192 coder=scale-gate ordered=135459 sha_ordered=160844 ordered_payload=156777 sha_payload=163375
+    locality_test.go:38: LR37ORDER rows=8192 coder=column ordered=183693 sha_ordered=192619 ordered_payload=263174 sha_payload=263174
+    locality_test.go:38: LR37ORDER rows=8192 coder=xor ordered=149917 sha_ordered=221244 ordered_payload=240984 sha_payload=262831
+    locality_test.go:38: LR37ORDER rows=8192 coder=scale ordered=135459 sha_ordered=160844 ordered_payload=156777 sha_payload=163375
+    locality_test.go:38: LR37ORDER rows=8192 coder=key-xor ordered=158288 sha_ordered=221738 ordered_payload=249153 sha_payload=262590
+    locality_test.go:38: LR37ORDER rows=8192 coder=key-scale ordered=143535 sha_ordered=160833 ordered_payload=164946 sha_payload=163134
+    locality_test.go:38: LR37ORDER rows=131072 coder=stock ordered=3579034 sha_ordered=3661953 ordered_payload=4587467 sha_payload=4587467
+    locality_test.go:38: LR37ORDER rows=131072 coder=scale-gate ordered=2126801 sha_ordered=2647714 ordered_payload=2508799 sha_payload=2678953
+    locality_test.go:38: LR37ORDER rows=131072 coder=column ordered=2909331 sha_ordered=3107998 ordered_payload=4210695 sha_payload=4210695
+    locality_test.go:38: LR37ORDER rows=131072 coder=xor ordered=2309923 sha_ordered=3607472 ordered_payload=3850352 sha_payload=4220525
+    locality_test.go:38: LR37ORDER rows=131072 coder=scale ordered=2126801 sha_ordered=2647714 ordered_payload=2508799 sha_payload=2678953
+    locality_test.go:38: LR37ORDER rows=131072 coder=key-xor ordered=2441455 sha_ordered=3532537 ordered_payload=3980856 sha_payload=4145929
+    locality_test.go:38: LR37ORDER rows=131072 coder=key-scale ordered=2257939 sha_ordered=2572096 ordered_payload=2639303 sha_payload=2604357
+--- PASS: TestLR37OrderControl (0.55s)
+PASS
+ok  	command-line-arguments	0.559s

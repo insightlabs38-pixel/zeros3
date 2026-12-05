@@ -1,0 +1,12 @@
+split	family	rows	stock_frame	16B_per_key	key_prefix_raw_savings	unique_cost_pairs	most_common_pair	adjacent_equal	present_whole	sparse_scale_best	whole_scale_best
+holdout	binary-wide	560	10810	8960	-219	39	60	30	560	330	500
+holdout	binary	120	2479	1920	-99	13	15	10	120	70	110
+holdout	entropy-wide	600	12069	9600	-223	75	60	16	0	395	600
+holdout	entropy	120	2504	1920	-96	21	15	3	0	90	120
+holdout	ladder-wide	640	20412	10240	-235	574	16	1	640	329	598
+holdout	ladder	120	4105	1920	-97	112	3	0	120	67	112
+train	df24	12	377	192	-12	12	1	0	0	9	12
+train	json-wide	480	10683	7680	-218	104	10	2	480	271	430
+train	json	100	2406	1600	-84	27	5	2	100	45	85
+train	text-wide	480	16069	7680	-213	450	7	2	480	265	443
+train	text	100	3430	1600	-85	96	3	0	100	55	92
