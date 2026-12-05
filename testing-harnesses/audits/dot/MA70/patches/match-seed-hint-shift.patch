@@ -1,0 +1,75 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -99919,6 +99919,32 @@
+ 
+ func gf2IndexSource(base []byte, cfg gf2MatchConfig) gf2Index {
+ 	slots := len(base) * cfg.alignments / cfg.stride
++	// Sample stripes rather than assuming that repetitive input is unique.
++	// The estimate only sizes the map; every position is still indexed.
++	if slots > 32768 {
++		const probe = 128
++		n := len(base) - 9
++		keys := make(map[uint64]struct{}, probe*cfg.alignments)
++		stripes := 8
++		for j := 0; j < stripes; j++ {
++			off := (j * n / (stripes - 1)) / cfg.stride * cfg.stride
++			for i := 0; i < probe/stripes; i++ {
++				pos := off + i*cfg.stride
++				if pos > n {
++					pos = off - i*cfg.stride
++				}
++				if pos < 0 {
++					continue
++				}
++				for shift := 0; shift < cfg.alignments; shift++ {
++					keys[gf2Word(base, pos*8+shift)] = struct{}{}
++				}
++			}
++		}
++		if len(keys)*2 < probe*cfg.alignments {
++			slots = max(32768, int(int64(slots)*int64(len(keys))*2/int64(probe*cfg.alignments)))
++		}
++	}
+ 	index := make(gf2Index, slots)
+ 	gf2IndexSourceRange(index, base, 0, len(base), cfg)
+ 	return index
+@@ -99926,9 +99952,11 @@
+ 
+ func gf2IndexSourceRange(index gf2Index, base []byte, lo, hi int, cfg gf2MatchConfig) {
+ 	for start := lo; start+8 < hi; start += cfg.stride {
++		word := binary.LittleEndian.Uint64(base[start:])
++		next := uint64(base[start+8])
+ 		for shift := 0; shift < cfg.alignments; shift++ {
+ 			bit := start*8 + shift
+-			key := gf2Word(base, bit)
++			key := word>>shift | next<<(64-shift)
+ 			hit := index[key]
+ 			if hit[0] == 0 {
+ 				hit[0] = uint32(bit) + 1
+@@ -99942,7 +99970,11 @@
+ func gf2MatchLength(base, target []byte, bit int) int {
+ 	n := min(len(base)-bit/8-(bit%8+7)/8, len(target))
+ 	at := 0
+-	for at+8 <= n && gf2Word(base, bit+8*at) == binary.LittleEndian.Uint64(target[at:]) {
++	for at+8 <= n {
++		xor := gf2Word(base, bit+8*at) ^ binary.LittleEndian.Uint64(target[at:])
++		if xor != 0 {
++			return at + bits.TrailingZeros64(xor)/8
++		}
+ 		at += 8
+ 	}
+ 	for at < n {
+@@ -100136,6 +100168,13 @@
+ 			out = append(out, source...)
+ 			continue
+ 		}
++		for length >= 8 {
++			x := binary.LittleEndian.Uint64(source) >> shift
++			x |= uint64(source[8]) << (64 - shift)
++			out = binary.LittleEndian.AppendUint64(out, x)
++			source = source[8:]
++			length -= 8
++		}
+ 		for i := range length {
+ 			out = append(out, source[i]>>shift|source[i+1]<<(8-shift))
+ 		}

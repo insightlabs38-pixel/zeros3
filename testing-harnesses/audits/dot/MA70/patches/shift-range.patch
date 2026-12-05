@@ -1,0 +1,123 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -99822,19 +99822,36 @@
+ 	if off < 0 || n < 0 || off > c.Rep.Size || n > c.Rep.Size-off {
+ 		return errBitPatch
+ 	}
++	if n == 0 {
++		return nil
++	}
+ 	sourceCount := len(p.sourceEnd)
+ 	sourceSize := p.sourceEnd[sourceCount-1]
+-	cache := make([][]byte, sourceCount)
++	var cache [][]byte
++	var sparse map[int][]byte
++	if sourceCount >= 128 && n <= 2*bitPatchFrameSize {
++		sparse = make(map[int][]byte)
++	} else {
++		cache = make([][]byte, sourceCount)
++	}
++	// Only the current COPY owns the assembled source span. Reuse across
++	// COPY commands, never across independent reads or retained outputs.
++	var joined []byte
+ 	load := func(at, need int) ([]byte, error) {
+ 		i := sort.SearchInts(p.sourceEnd, at+1)
+-		var joined []byte
++		joined = joined[:0]
+ 		for need > 0 && i < sourceCount {
+ 			start := 0
+ 			if i > 0 {
+ 				start = p.sourceEnd[i-1]
+ 			}
+ 			m := &c.Rep.Members[i]
+-			data := cache[i]
++			var data []byte
++			if cache == nil {
++				data = sparse[i]
++			} else {
++				data = cache[i]
++			}
+ 			if data == nil {
+ 				if err := c.decodeWork().reserveBytes(m.Size); err != nil {
+ 					return nil, err
+@@ -99843,7 +99860,18 @@
+ 				if err != nil {
+ 					return nil, err
+ 				}
+-				cache[i] = loaded
++				if cache == nil {
++					sparse[i] = loaded
++					if len(sparse) >= sourceCount/8 {
++						cache = make([][]byte, sourceCount)
++						for j, b := range sparse {
++							cache[j] = b
++						}
++						sparse = nil
++					}
++				} else {
++					cache[i] = loaded
++				}
+ 				data = loaded
+ 			}
+ 			take := min(need, p.sourceEnd[i]-at)
+@@ -99864,6 +99892,7 @@
+ 	position := int(off)
+ 	end := position + int(n)
+ 	hashes := c.Rep.Recipe[len(c.Rep.Recipe)-p.frames*sha256.Size:]
++	var frameScratch []byte
+ 	for position < end {
+ 		i := position / bitPatchFrameSize
+ 		first := i * bitPatchFrameSize
+@@ -99876,10 +99905,13 @@
+ 		if err != nil {
+ 			return err
+ 		}
+-		raw, err := bitPatchApplyFrame(program, full, sourceSize, load)
++		raw, err := bitPatchApplyFrameInto(program, full, sourceSize, load, frameScratch)
+ 		if err != nil {
+ 			return err
+ 		}
++		if program[0] != 0 {
++			frameScratch = raw[:0]
++		}
+ 		sum := sha256.Sum256(raw)
+ 		if !bytes.Equal(sum[:], hashes[i*sha256.Size:(i+1)*sha256.Size]) {
+ 			return fmt.Errorf("%w: bit-patch frame %d", errRepMismatch, i)
+@@ -100071,6 +100103,10 @@
+ }
+ 
+ func bitPatchApplyFrame(program []byte, size, baseSize int, load func(int, int) ([]byte, error)) ([]byte, error) {
++	return bitPatchApplyFrameInto(program, size, baseSize, load, nil)
++}
++
++func bitPatchApplyFrameInto(program []byte, size, baseSize int, load func(int, int) ([]byte, error), out []byte) ([]byte, error) {
+ 	if len(program) == 0 || size < 1 || size > bitPatchFrameSize || baseSize < 0 || baseSize > bitPatchMaxObject {
+ 		return nil, errBitPatch
+ 	}
+@@ -100082,7 +100118,11 @@
+ 	}
+ 	relative := program[0] == 2
+ 	var previousSourceEnd, previousOutputEnd int64
+-	out := make([]byte, 0, size)
++	if cap(out) < size {
++		out = make([]byte, 0, size)
++	} else {
++		out = out[:0]
++	}
+ 	program = program[1:]
+ 	for operations := 0; len(out) < size; operations++ {
+ 		if operations >= bitPatchFrameSize/4 {
+@@ -100136,6 +100176,13 @@
+ 			out = append(out, source...)
+ 			continue
+ 		}
++		for length >= 8 {
++			x := binary.LittleEndian.Uint64(source) >> shift
++			x |= uint64(source[8]) << (64 - shift)
++			out = binary.LittleEndian.AppendUint64(out, x)
++			source = source[8:]
++			length -= 8
++		}
+ 		for i := range length {
+ 			out = append(out, source[i]>>shift|source[i+1]<<(8-shift))
+ 		}

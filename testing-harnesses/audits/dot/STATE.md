@@ -1,5 +1,5 @@
 # ZeroS3 Dot research state
 
-- MA70 ACTIVE, owner 19196efed9819456ec5b3c0c8cf9c1, heartbeat 2026-12-05T17:09:47Z, lease through 2026-12-05T17:54:47Z.
-- DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43, lines 99,476–100,148.
-- Phase A: bounded FIFO and exact bit-patch scratch verified in initial native controls. Continue independent hot-lock/CRC ablations, index cardinality and native qualification. No protected branch edits.
+- MA70 CLOSED: ring allocator and exact bit-patch replay now qualify, concurrency/seed variants preserved with negatives.
+- DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43, coverage complete through line 100,148.
+- Next MA71: native DEFLATE translation read and compile path from line 100,149. Reconcile upstream closed state and Duet before claiming; continue without waiting on unrelated active development.

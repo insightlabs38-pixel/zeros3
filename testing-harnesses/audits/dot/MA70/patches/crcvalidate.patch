@@ -1,0 +1,43 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -99603,17 +99603,33 @@
+ func (c *winCache) get(k winKey, fill func() ([]byte, error)) ([]byte, error) {
+ 	sh := c.shard(k)
+ 	sh.mu.Lock()
+-	if el, ok := sh.ents[k]; ok {
++	// Integrity is checked even if the entry was evicted in the meantime.
++	// Do not touch recency based on an unverified snapshot.
++	for {
++		el := sh.ents[k]
++		if el == nil {
++			break
++		}
+ 		e := el.Value.(*winEnt)
+-		if crc32.Checksum(e.data, castagnoliTable) != e.crc {
+-			c.st.corrupt.Add(1)
+-			sh.remove(el)
+-		} else {
+-			sh.touch(el)
+-			sh.mu.Unlock()
++		front := e.protected && sh.prot.Front() == el
++		sh.mu.Unlock()
++		if crc32.Checksum(e.data, castagnoliTable) == e.crc {
++			if !front {
++				sh.mu.Lock()
++				if cur := sh.ents[k]; cur != nil && cur.Value.(*winEnt) == e {
++					sh.touch(cur)
++				}
++				sh.mu.Unlock()
++			}
+ 			c.st.hits.Add(1)
+ 			return e.data, nil
+ 		}
++		sh.mu.Lock()
++		if cur := sh.ents[k]; cur != nil && cur.Value.(*winEnt) == e {
++			c.st.corrupt.Add(1)
++			sh.remove(cur)
++			break
++		}
+ 	}
+ 	if f, ok := sh.flights[k]; ok {
+ 		sh.mu.Unlock()

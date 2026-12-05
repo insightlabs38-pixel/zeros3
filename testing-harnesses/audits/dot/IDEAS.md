@@ -430,3 +430,6 @@ A real linked variant may save meaningful delta bytes after normalization, while
 
 ### LR43-IDEA-01: A short transient exact slice is a different cache from a retained window
 Measure identical versus overlapping signed GETs and their output backpressure. An exact transient share cannot replace the broader overlap reuse of a 16 KiB fill; compare CPU, memory, calls, queueing and reader compatibility before routing policy changes.
+
+### MA70-IDEA-01: Predict seed density before paying for a sizing pass
+A measured distinct-seed sampler saves 75% on one stored ZIP and 87% on its repeated-tail control, but dense compressed data pays CPU for no space win. Prefer a conservative cheap gate or workspace budget and preserve all verified candidate positions; recheck hot signed whole behavior separately from compile allocation.

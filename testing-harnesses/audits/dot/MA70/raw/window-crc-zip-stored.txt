@@ -1,0 +1,20 @@
+=== RUN   TestLR43NativeTrace
+=== RUN   TestLR43NativeTrace/zip-stored
+    native_test.go:38: {"body_B":95675648,"budget":0,"calls":32,"kind":"zip-stored","n":32,"ns":33732488,"shape":"twice","type":"trace"}
+    native_test.go:38: {"body_B":246377600,"budget":0,"calls":80,"kind":"zip-stored","n":80,"ns":69065872,"shape":"hot","type":"trace"}
+    native_test.go:38: {"body_B":388289616,"budget":0,"calls":130,"kind":"zip-stored","n":130,"ns":192478727,"shape":"mix","type":"trace"}
+    native_test.go:38: {"body_B":480672000,"budget":0,"calls":160,"kind":"zip-stored","n":160,"ns":132378694,"shape":"phase","type":"trace"}
+    native_test.go:38: {"body_B":168168224,"budget":0,"calls":56,"kind":"zip-stored","n":56,"ns":38946103,"shape":"wide","type":"trace"}
+    native_test.go:38: {"body_B":95679744,"budget":262144,"bypass":16,"calls":32,"decoded_B":262144,"evictions":0,"hits":0,"joins":0,"kind":"zip-stored","misses":16,"n":32,"ns":21168065,"resident_B":0,"shape":"twice","type":"trace"}
+    native_test.go:38: {"body_B":246416000,"budget":262144,"bypass":5,"calls":80,"decoded_B":1228800,"evictions":0,"hits":0,"joins":0,"kind":"zip-stored","misses":75,"n":80,"ns":99724074,"resident_B":0,"shape":"hot","type":"trace"}
+    native_test.go:38: {"body_B":388494416,"budget":262144,"bypass":29,"calls":130,"decoded_B":1654784,"evictions":0,"hits":0,"joins":0,"kind":"zip-stored","misses":101,"n":130,"ns":187458737,"resident_B":0,"shape":"mix","type":"trace"}
+    native_test.go:38: {"body_B":481038080,"budget":262144,"bypass":10,"calls":160,"decoded_B":2457600,"evictions":0,"hits":0,"joins":0,"kind":"zip-stored","misses":150,"n":160,"ns":181899128,"resident_B":0,"shape":"phase","type":"trace"}
+    native_test.go:38: {"body_B":168315224,"budget":262144,"bypass":14,"calls":56,"decoded_B":688128,"evictions":0,"hits":0,"joins":0,"kind":"zip-stored","misses":42,"n":56,"ns":47756487,"resident_B":0,"shape":"wide","type":"trace"}
+    native_test.go:38: {"body_B":95679744,"budget":1048576,"bypass":16,"calls":32,"decoded_B":262144,"evictions":0,"hits":0,"joins":0,"kind":"zip-stored","misses":16,"n":32,"ns":27171864,"resident_B":262144,"shape":"twice","type":"trace"}
+    native_test.go:38: {"body_B":30799760,"budget":1048576,"bypass":5,"calls":10,"decoded_B":81920,"evictions":0,"hits":70,"joins":0,"kind":"zip-stored","misses":5,"n":80,"ns":18110981,"resident_B":81920,"shape":"hot","type":"trace"}
+    native_test.go:38: {"body_B":165538064,"budget":1048576,"bypass":29,"calls":58,"decoded_B":475136,"evictions":0,"hits":72,"joins":0,"kind":"zip-stored","misses":29,"n":130,"ns":45060845,"resident_B":475136,"shape":"mix","type":"trace"}
+    native_test.go:38: {"body_B":60127520,"budget":1048576,"bypass":10,"calls":20,"decoded_B":163840,"evictions":0,"hits":140,"joins":0,"kind":"zip-stored","misses":10,"n":160,"ns":16940400,"resident_B":163840,"shape":"phase","type":"trace"}
+    native_test.go:38: {"body_B":84133112,"budget":1048576,"bypass":14,"calls":28,"decoded_B":229376,"evictions":0,"hits":28,"joins":0,"kind":"zip-stored","misses":14,"n":56,"ns":25097086,"resident_B":229376,"shape":"wide","type":"trace"}
+--- PASS: TestLR43NativeTrace (1.20s)
+    --- PASS: TestLR43NativeTrace/zip-stored (1.20s)
+PASS

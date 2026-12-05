@@ -1,0 +1,29 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -99521,6 +99521,7 @@
+ 	flights     map[winKey]*winFlight
+ 	ghost       map[winKey]struct{} // keys touched once, not decoded whole (bounded, FIFO)
+ 	ghostQ      []winKey
++	ghostHead   int
+ }
+ 
+ const winGhost = 4096 // remembered first touches per shard
+@@ -99589,12 +99590,14 @@
+ 	if _, ok := sh.ghost[k]; ok {
+ 		return true
+ 	}
+-	if len(sh.ghostQ) >= winGhost {
+-		delete(sh.ghost, sh.ghostQ[0])
+-		sh.ghostQ = sh.ghostQ[1:]
++	if len(sh.ghostQ) == winGhost {
++		delete(sh.ghost, sh.ghostQ[sh.ghostHead])
++		sh.ghostQ[sh.ghostHead] = k
++		sh.ghostHead = (sh.ghostHead + 1) % winGhost
++	} else {
++		sh.ghostQ = append(sh.ghostQ, k)
+ 	}
+ 	sh.ghost[k] = struct{}{}
+-	sh.ghostQ = append(sh.ghostQ, k)
+ 	c.st.bypass.Add(1)
+ 	return false
+ }

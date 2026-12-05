@@ -1,0 +1,37 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -99603,17 +99603,27 @@
+ func (c *winCache) get(k winKey, fill func() ([]byte, error)) ([]byte, error) {
+ 	sh := c.shard(k)
+ 	sh.mu.Lock()
+-	if el, ok := sh.ents[k]; ok {
++	// The bytes were handed off as immutable by fill. A removed entry
++	// remains alive while this reader holds the pointer, and is checked.
++	for {
++		el := sh.ents[k]
++		if el == nil {
++			break
++		}
+ 		e := el.Value.(*winEnt)
+-		if crc32.Checksum(e.data, castagnoliTable) != e.crc {
+-			c.st.corrupt.Add(1)
+-			sh.remove(el)
+-		} else {
+-			sh.touch(el)
+-			sh.mu.Unlock()
++		sh.touch(el)
++		snapshot := sh.ents[k] // promotion can replace the original list node
++		sh.mu.Unlock()
++		if crc32.Checksum(e.data, castagnoliTable) == e.crc {
+ 			c.st.hits.Add(1)
+ 			return e.data, nil
+ 		}
++		sh.mu.Lock()
++		if sh.ents[k] == snapshot {
++			c.st.corrupt.Add(1)
++			sh.remove(snapshot)
++			break
++		}
+ 	}
+ 	if f, ok := sh.flights[k]; ok {
+ 		sh.mu.Unlock()

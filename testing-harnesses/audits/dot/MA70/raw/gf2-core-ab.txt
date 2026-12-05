@@ -1,0 +1,78 @@
+variant=stock run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA70ApplyBitFrame/16-2         	    2720	     69784 ns/op	 469.56 MB/s	   32770 B/op	       1 allocs/op
+BenchmarkMA70ApplyBitFrame/128-2        	    2916	     59814 ns/op	 547.83 MB/s	   32768 B/op	       1 allocs/op
+BenchmarkMA70ApplyBitFrame/1024-2       	    2827	     65412 ns/op	 500.95 MB/s	   32768 B/op	       1 allocs/op
+BenchmarkMA70ApplyBitFrame/32768-2      	    4258	     58642 ns/op	 558.78 MB/s	   32768 B/op	       1 allocs/op
+BenchmarkMA70BuildIndex/262144/periodic=true-2         	      10	  16413182 ns/op	18916656 B/op	    2050 allocs/op
+BenchmarkMA70BuildIndex/262144/periodic=false-2        	       3	  69177067 ns/op	18916656 B/op	    2050 allocs/op
+BenchmarkMA70BuildIndex/1048576/periodic=true-2        	       2	  86362512 ns/op	75661360 B/op	    8194 allocs/op
+BenchmarkMA70BuildIndex/1048576/periodic=false-2       	       1	 714741003 ns/op	75661360 B/op	    8194 allocs/op
+PASS
+variant=match+seed+hint+shift run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA70ApplyBitFrame/16-2         	    3985	     55732 ns/op	 587.95 MB/s	   32768 B/op	       1 allocs/op
+BenchmarkMA70ApplyBitFrame/128-2        	    7887	     23282 ns/op	1407.45 MB/s	   32768 B/op	       1 allocs/op
+BenchmarkMA70ApplyBitFrame/1024-2       	   12536	     15435 ns/op	2123.03 MB/s	   32768 B/op	       1 allocs/op
+BenchmarkMA70ApplyBitFrame/32768-2      	   10000	     16152 ns/op	2028.71 MB/s	   32768 B/op	       1 allocs/op
+BenchmarkMA70BuildIndex/262144/periodic=true-2         	      13	  12565450 ns/op	 9495441 B/op	    1031 allocs/op
+BenchmarkMA70BuildIndex/262144/periodic=false-2        	       2	  77585954 ns/op	18953656 B/op	    2055 allocs/op
+BenchmarkMA70BuildIndex/1048576/periodic=true-2        	       2	  78479838 ns/op	37869752 B/op	    4103 allocs/op
+BenchmarkMA70BuildIndex/1048576/periodic=false-2       	       1	 507195621 ns/op	75698304 B/op	    8199 allocs/op
+PASS
+variant=stock run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA70ApplyBitFrame/16-2         	    1764	    108984 ns/op	 300.67 MB/s	   32768 B/op	       1 allocs/op
+BenchmarkMA70ApplyBitFrame/128-2        	    2485	     78032 ns/op	 419.93 MB/s	   32768 B/op	       1 allocs/op
+BenchmarkMA70ApplyBitFrame/1024-2       	    2901	     57829 ns/op	 566.63 MB/s	   32768 B/op	       1 allocs/op
+BenchmarkMA70ApplyBitFrame/32768-2      	    5136	     47991 ns/op	 682.79 MB/s	   32768 B/op	       1 allocs/op
+BenchmarkMA70BuildIndex/262144/periodic=true-2         	       9	  19818480 ns/op	18916656 B/op	    2050 allocs/op
+BenchmarkMA70BuildIndex/262144/periodic=false-2        	       3	  50400534 ns/op	18916656 B/op	    2050 allocs/op
+BenchmarkMA70BuildIndex/1048576/periodic=true-2        	       2	  97831485 ns/op	75661416 B/op	    8194 allocs/op
+BenchmarkMA70BuildIndex/1048576/periodic=false-2       	       1	 323622475 ns/op	75661360 B/op	    8194 allocs/op
+PASS
+variant=match+seed+hint+shift run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA70ApplyBitFrame/16-2         	    4143	     45598 ns/op	 718.63 MB/s	   32769 B/op	       1 allocs/op
+BenchmarkMA70ApplyBitFrame/128-2        	    8062	     29068 ns/op	1127.28 MB/s	   32768 B/op	       1 allocs/op
+BenchmarkMA70ApplyBitFrame/1024-2       	   10000	     18866 ns/op	1736.89 MB/s	   32768 B/op	       1 allocs/op
+BenchmarkMA70ApplyBitFrame/32768-2      	   10000	     16475 ns/op	1988.93 MB/s	   32768 B/op	       1 allocs/op
+BenchmarkMA70BuildIndex/262144/periodic=true-2         	      13	  14008434 ns/op	 9495424 B/op	    1031 allocs/op
+BenchmarkMA70BuildIndex/262144/periodic=false-2        	       3	  52260258 ns/op	18953600 B/op	    2055 allocs/op
+BenchmarkMA70BuildIndex/1048576/periodic=true-2        	       3	  53553271 ns/op	37869696 B/op	    4103 allocs/op
+BenchmarkMA70BuildIndex/1048576/periodic=false-2       	       1	 297040670 ns/op	75698304 B/op	    8199 allocs/op
+PASS
+variant=stock run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA70ApplyBitFrame/16-2         	    1514	    104781 ns/op	 312.73 MB/s	   32768 B/op	       1 allocs/op
+BenchmarkMA70ApplyBitFrame/128-2        	    2682	     73651 ns/op	 444.91 MB/s	   32768 B/op	       1 allocs/op
+BenchmarkMA70ApplyBitFrame/1024-2       	    2352	     70317 ns/op	 466.00 MB/s	   32768 B/op	       1 allocs/op
+BenchmarkMA70ApplyBitFrame/32768-2      	    4345	     85899 ns/op	 381.47 MB/s	   32768 B/op	       1 allocs/op
+BenchmarkMA70BuildIndex/262144/periodic=true-2         	       7	  21597865 ns/op	18916656 B/op	    2050 allocs/op
+BenchmarkMA70BuildIndex/262144/periodic=false-2        	       2	 105440070 ns/op	18916656 B/op	    2050 allocs/op
+BenchmarkMA70BuildIndex/1048576/periodic=true-2        	       1	 170238841 ns/op	75661360 B/op	    8194 allocs/op
+BenchmarkMA70BuildIndex/1048576/periodic=false-2       	       1	 254896241 ns/op	75661360 B/op	    8194 allocs/op
+PASS
+variant=match+seed+hint+shift run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA70ApplyBitFrame/16-2         	    4641	     40752 ns/op	 804.09 MB/s	   32768 B/op	       1 allocs/op
+BenchmarkMA70ApplyBitFrame/128-2        	    8245	     21288 ns/op	1539.30 MB/s	   32768 B/op	       1 allocs/op
+BenchmarkMA70ApplyBitFrame/1024-2       	    9036	     17388 ns/op	1884.56 MB/s	   32768 B/op	       1 allocs/op
+BenchmarkMA70ApplyBitFrame/32768-2      	   10000	     15319 ns/op	2139.03 MB/s	   32768 B/op	       1 allocs/op
+BenchmarkMA70BuildIndex/262144/periodic=true-2         	      13	  13177805 ns/op	 9495424 B/op	    1031 allocs/op
+BenchmarkMA70BuildIndex/262144/periodic=false-2        	       4	  45784657 ns/op	18953600 B/op	    2055 allocs/op
+BenchmarkMA70BuildIndex/1048576/periodic=true-2        	       3	  63673312 ns/op	37869733 B/op	    4103 allocs/op
+BenchmarkMA70BuildIndex/1048576/periodic=false-2       	       1	 373617256 ns/op	75698304 B/op	    8199 allocs/op
+PASS

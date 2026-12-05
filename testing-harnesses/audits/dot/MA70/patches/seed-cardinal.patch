@@ -1,0 +1,47 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -99919,16 +99919,43 @@
+ 
+ func gf2IndexSource(base []byte, cfg gf2MatchConfig) gf2Index {
+ 	slots := len(base) * cfg.alignments / cfg.stride
++	if slots >= 128<<10 {
++		slots = gf2CardinalityHint(base, cfg, slots)
++	}
+ 	index := make(gf2Index, slots)
+ 	gf2IndexSourceRange(index, base, 0, len(base), cfg)
+ 	return index
+ }
+ 
++// Estimate pending distinct seeds by hashing every seed before sizing the
++// large map. A sampled key contributes once, no matter how often it occurs.
++// This only affects the capacity hint; the real index evaluates all seeds.
++func gf2CardinalityHint(base []byte, cfg gf2MatchConfig, slots int) int {
++	const scale = 1024
++	sample := make(map[uint64]struct{}, slots/scale)
++	for start := 0; start+8 < len(base); start += cfg.stride {
++		word := binary.LittleEndian.Uint64(base[start:])
++		next := uint64(base[start+8])
++		for phase := 0; phase < cfg.alignments; phase++ {
++			key := word>>phase | next<<(64-phase)
++			mixed := (key ^ (key >> 30)) * 0xbf58476d1ce4e5b9
++			mixed = (mixed ^ (mixed >> 27)) * 0x94d049bb133111eb
++			if (mixed^(mixed>>31))>>(64-10) == 0 {
++				sample[key] = struct{}{}
++			}
++		}
++	}
++	seen := len(sample)
++	return min(slots, max(32768, (seen+max(16, seen/8))*scale))
++}
++
+ func gf2IndexSourceRange(index gf2Index, base []byte, lo, hi int, cfg gf2MatchConfig) {
+ 	for start := lo; start+8 < hi; start += cfg.stride {
++		word := binary.LittleEndian.Uint64(base[start:])
++		next := uint64(base[start+8])
+ 		for shift := 0; shift < cfg.alignments; shift++ {
+ 			bit := start*8 + shift
+-			key := gf2Word(base, bit)
++			key := word>>shift | next<<(64-shift)
+ 			hit := index[key]
+ 			if hit[0] == 0 {
+ 				hit[0] = uint32(bit) + 1

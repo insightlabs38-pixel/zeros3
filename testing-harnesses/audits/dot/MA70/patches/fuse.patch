@@ -1,0 +1,140 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -99589,6 +99589,10 @@
+ 	if _, ok := sh.ghost[k]; ok {
+ 		return true
+ 	}
++	return c.rememberGhost(sh, k)
++}
++
++func (c *winCache) rememberGhost(sh *winShard, k winKey) bool {
+ 	if len(sh.ghostQ) >= winGhost {
+ 		delete(sh.ghost, sh.ghostQ[0])
+ 		sh.ghostQ = sh.ghostQ[1:]
+@@ -99601,6 +99605,13 @@
+ 
+ // get returns window k, decoding it with fill on a miss (once for concurrent callers).
+ func (c *winCache) get(k winKey, fill func() ([]byte, error)) ([]byte, error) {
++	b, err, _ := c.getIf(k, false, fill)
++	return b, err
++}
++
++// getIf combines the ghost check and entry lookup when no earlier direct
++// output remains to be flushed. A bad resident entry always triggers repair.
++func (c *winCache) getIf(k winKey, probation bool, fill func() ([]byte, error)) ([]byte, error, bool) {
+ 	sh := c.shard(k)
+ 	sh.mu.Lock()
+ 	if el, ok := sh.ents[k]; ok {
+@@ -99608,18 +99619,26 @@
+ 		if crc32.Checksum(e.data, castagnoliTable) != e.crc {
+ 			c.st.corrupt.Add(1)
+ 			sh.remove(el)
++			probation = false
+ 		} else {
+ 			sh.touch(el)
+ 			sh.mu.Unlock()
+ 			c.st.hits.Add(1)
+-			return e.data, nil
++			return e.data, nil, true
+ 		}
+ 	}
+ 	if f, ok := sh.flights[k]; ok {
+ 		sh.mu.Unlock()
+ 		c.st.joins.Add(1)
+ 		<-f.done
+-		return f.data, f.err
++		return f.data, f.err, true
++	}
++	if probation {
++		if _, ok := sh.ghost[k]; !ok {
++			c.rememberGhost(sh, k)
++			sh.mu.Unlock()
++			return nil, nil, false
++		}
+ 	}
+ 	f := &winFlight{done: make(chan struct{})}
+ 	sh.flights[k] = f
+@@ -99636,7 +99655,7 @@
+ 	}
+ 	sh.mu.Unlock()
+ 	close(f.done)
+-	return f.data, f.err
++	return f.data, f.err, true
+ }
+ 
+ // insert adds a window to probation and evicts (probation first) down to the shard budget.
+@@ -99718,30 +99737,29 @@
+ 		}
+ 		for k := off / winSize; k*winSize < end; k++ {
+ 			lo, hi := k*winSize, min(size, (k+1)*winSize)
+-			if !c.want(winKey{call.ID, k}) {
+-				if direct < 0 {
+-					direct = max(off, lo)
++			key := winKey{call.ID, k}
++			if direct >= 0 {
++				if !c.want(key) {
++					continue
+ 				}
+-				continue
+-			}
+-			if err := flush(lo); err != nil {
+-				return err
+-			}
+-			data, err := c.get(winKey{call.ID, k}, func() ([]byte, error) {
+-				produce, err := repRangeReader(call, lo, hi-lo)
+-				if err != nil || produce == nil {
+-					return nil, cmp.Or(err, fmt.Errorf("%w: no range reader", errRepUnsupported))
++				if err := flush(lo); err != nil {
++					return err
+ 				}
+-				var b bytes.Buffer
+-				b.Grow(int(hi - lo))
+-				if err := produce(&b); err != nil {
+-					return nil, err
++				data, err, _ := c.getIf(key, false, fillWin(call, lo, hi, k))
++				if err != nil {
++					return err
+ 				}
+-				if int64(b.Len()) != hi-lo {
+-					return nil, fmt.Errorf("%w: window %d produced %d of %d bytes", errRepShort, k, b.Len(), hi-lo)
++				a, b := max(off, lo)-lo, min(end, hi)-lo
++				if _, err := w.Write(data[a:b]); err != nil {
++					return err
+ 				}
+-				return b.Bytes(), nil
+-			})
++				continue
++			}
++			data, err, served := c.getIf(key, true, fillWin(call, lo, hi, k))
++			if !served {
++				direct = max(off, lo)
++				continue
++			}
+ 			if err != nil {
+ 				return err
+ 			}
+@@ -99754,6 +99772,24 @@
+ 	}
+ }
+ 
++func fillWin(call *repCall, lo, hi, k int64) func() ([]byte, error) {
++	return func() ([]byte, error) {
++		produce, err := repRangeReader(call, lo, hi-lo)
++		if err != nil || produce == nil {
++			return nil, cmp.Or(err, fmt.Errorf("%w: no range reader", errRepUnsupported))
++		}
++		var b bytes.Buffer
++		b.Grow(int(hi - lo))
++		if err := produce(&b); err != nil {
++			return nil, err
++		}
++		if int64(b.Len()) != hi-lo {
++			return nil, fmt.Errorf("%w: window %d produced %d of %d bytes", errRepShort, k, b.Len(), hi-lo)
++		}
++		return b.Bytes(), nil
++	}
++}
++
+ // An opt-in authority representation for byte-exact compressed artifacts.
+ // Source members are original verified CAS chunks. Target members are
+ // independently decodable frames. The recipe authenticates the output

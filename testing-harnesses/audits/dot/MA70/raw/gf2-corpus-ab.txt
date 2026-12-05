@@ -1,0 +1,40 @@
+variant=stock-range run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA70IndexCorpus/zip-deflate-2         	       1	 168718865 ns/op	   4.68 MB/s	   1578667 keys	37838440 B/op	    4106 allocs/op
+BenchmarkMA70IndexCorpus/gzip-2                	       1	 158796311 ns/op	   4.88 MB/s	   1550275 keys	37832864 B/op	    4099 allocs/op
+BenchmarkMA70IndexCorpus/exe-2                 	       1	 223752725 ns/op	   4.69 MB/s	   1654476 keys	75661488 B/op	    8196 allocs/op
+BenchmarkMA70IndexCorpus/zip-stored-2          	       1	 163556531 ns/op	   6.41 MB/s	    643332 keys	75661360 B/op	    8194 allocs/op
+BenchmarkMA70IndexCorpus/zip-tail-repeat-2     	       2	 119056472 ns/op	   8.81 MB/s	    366167 keys	75661360 B/op	    8194 allocs/op
+PASS
+variant=match+seed+hint+shift run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA70IndexCorpus/zip-deflate-2         	       1	 170107295 ns/op	   4.64 MB/s	   1578667 keys	37869808 B/op	    4104 allocs/op
+BenchmarkMA70IndexCorpus/gzip-2                	       1	 724245190 ns/op	   1.07 MB/s	   1550275 keys	37869696 B/op	    4103 allocs/op
+BenchmarkMA70IndexCorpus/exe-2                 	       1	 292416229 ns/op	   3.59 MB/s	   1654476 keys	75698416 B/op	    8200 allocs/op
+BenchmarkMA70IndexCorpus/zip-stored-2          	       1	 217467780 ns/op	   4.82 MB/s	    643332 keys	75698304 B/op	    8199 allocs/op
+BenchmarkMA70IndexCorpus/zip-tail-repeat-2     	       1	 166167538 ns/op	   6.31 MB/s	    366167 keys	75698304 B/op	    8199 allocs/op
+PASS
+variant=stock-range run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA70IndexCorpus/zip-deflate-2         	       1	 343115115 ns/op	   2.30 MB/s	   1578667 keys	37832752 B/op	    4098 allocs/op
+BenchmarkMA70IndexCorpus/gzip-2                	       1	 199515614 ns/op	   3.89 MB/s	   1550275 keys	37832752 B/op	    4098 allocs/op
+BenchmarkMA70IndexCorpus/exe-2                 	       1	 430461493 ns/op	   2.44 MB/s	   1654476 keys	75661488 B/op	    8196 allocs/op
+BenchmarkMA70IndexCorpus/zip-stored-2          	       1	 668147051 ns/op	   1.57 MB/s	    643332 keys	75661360 B/op	    8194 allocs/op
+BenchmarkMA70IndexCorpus/zip-tail-repeat-2     	       1	 153119669 ns/op	   6.85 MB/s	    366167 keys	75661472 B/op	    8195 allocs/op
+PASS
+variant=match+seed+hint+shift run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA70IndexCorpus/zip-deflate-2         	       1	 236485758 ns/op	   3.34 MB/s	   1578667 keys	37869696 B/op	    4103 allocs/op
+BenchmarkMA70IndexCorpus/gzip-2                	       1	 224114756 ns/op	   3.46 MB/s	   1550275 keys	37869808 B/op	    4104 allocs/op
+BenchmarkMA70IndexCorpus/exe-2                 	       1	 233293089 ns/op	   4.49 MB/s	   1654476 keys	75698416 B/op	    8200 allocs/op
+BenchmarkMA70IndexCorpus/zip-stored-2          	       1	 196609742 ns/op	   5.33 MB/s	    643332 keys	75698304 B/op	    8199 allocs/op
+BenchmarkMA70IndexCorpus/zip-tail-repeat-2     	       1	 160287281 ns/op	   6.54 MB/s	    366167 keys	75698304 B/op	    8199 allocs/op
+PASS

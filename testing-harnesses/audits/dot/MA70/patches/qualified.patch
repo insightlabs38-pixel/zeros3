@@ -1,0 +1,244 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -99521,6 +99521,7 @@
+ 	flights     map[winKey]*winFlight
+ 	ghost       map[winKey]struct{} // keys touched once, not decoded whole (bounded, FIFO)
+ 	ghostQ      []winKey
++	ghostHead   int
+ }
+ 
+ const winGhost = 4096 // remembered first touches per shard
+@@ -99589,12 +99590,14 @@
+ 	if _, ok := sh.ghost[k]; ok {
+ 		return true
+ 	}
+-	if len(sh.ghostQ) >= winGhost {
+-		delete(sh.ghost, sh.ghostQ[0])
+-		sh.ghostQ = sh.ghostQ[1:]
++	if len(sh.ghostQ) == winGhost {
++		delete(sh.ghost, sh.ghostQ[sh.ghostHead])
++		sh.ghostQ[sh.ghostHead] = k
++		sh.ghostHead = (sh.ghostHead + 1) % winGhost
++	} else {
++		sh.ghostQ = append(sh.ghostQ, k)
+ 	}
+ 	sh.ghost[k] = struct{}{}
+-	sh.ghostQ = append(sh.ghostQ, k)
+ 	c.st.bypass.Add(1)
+ 	return false
+ }
+@@ -99603,17 +99606,27 @@
+ func (c *winCache) get(k winKey, fill func() ([]byte, error)) ([]byte, error) {
+ 	sh := c.shard(k)
+ 	sh.mu.Lock()
+-	if el, ok := sh.ents[k]; ok {
++	// The bytes were handed off as immutable by fill. A removed entry
++	// remains alive while this reader holds the pointer, and is checked.
++	for {
++		el := sh.ents[k]
++		if el == nil {
++			break
++		}
+ 		e := el.Value.(*winEnt)
+-		if crc32.Checksum(e.data, castagnoliTable) != e.crc {
+-			c.st.corrupt.Add(1)
+-			sh.remove(el)
+-		} else {
+-			sh.touch(el)
+-			sh.mu.Unlock()
++		sh.touch(el)
++		snapshot := sh.ents[k] // promotion can replace the original list node
++		sh.mu.Unlock()
++		if crc32.Checksum(e.data, castagnoliTable) == e.crc {
+ 			c.st.hits.Add(1)
+ 			return e.data, nil
+ 		}
++		sh.mu.Lock()
++		if sh.ents[k] == snapshot {
++			c.st.corrupt.Add(1)
++			sh.remove(snapshot)
++			break
++		}
+ 	}
+ 	if f, ok := sh.flights[k]; ok {
+ 		sh.mu.Unlock()
+@@ -99629,10 +99642,16 @@
+ 	f.data, f.err = fill()
+ 	c.st.decodeNS.Add(int64(time.Since(t0)))
+ 	c.st.decoded.Add(int64(len(f.data)))
++	shardBudget := c.budget / winShards
++	retain := f.err == nil && int64(len(f.data)) <= shardBudget/2
++	var crc uint32
++	if retain {
++		crc = crc32.Checksum(f.data, castagnoliTable)
++	}
+ 	sh.mu.Lock()
+ 	delete(sh.flights, k)
+-	if f.err == nil {
+-		c.st.evict.Add(sh.insert(k, f.data, c.budget/winShards))
++	if retain {
++		c.st.evict.Add(sh.insert(k, f.data, shardBudget, crc))
+ 	}
+ 	sh.mu.Unlock()
+ 	close(f.done)
+@@ -99640,11 +99659,8 @@
+ }
+ 
+ // insert adds a window to probation and evicts (probation first) down to the shard budget.
+-func (sh *winShard) insert(k winKey, data []byte, budget int64) (evicted int64) {
+-	if int64(len(data)) > budget/2 {
+-		return 0
+-	}
+-	e := &winEnt{key: k, data: data, crc: crc32.Checksum(data, castagnoliTable)}
++func (sh *winShard) insert(k winKey, data []byte, budget int64, crc uint32) (evicted int64) {
++	e := &winEnt{key: k, data: data, crc: crc}
+ 	sh.ents[k] = sh.prob.PushFront(e)
+ 	sh.pbytes += int64(len(data))
+ 	sh.tot += int64(len(data))
+@@ -99822,19 +99838,36 @@
+ 	if off < 0 || n < 0 || off > c.Rep.Size || n > c.Rep.Size-off {
+ 		return errBitPatch
+ 	}
++	if n == 0 {
++		return nil
++	}
+ 	sourceCount := len(p.sourceEnd)
+ 	sourceSize := p.sourceEnd[sourceCount-1]
+-	cache := make([][]byte, sourceCount)
++	var cache [][]byte
++	var sparse map[int][]byte
++	if sourceCount >= 128 && n <= 2*bitPatchFrameSize {
++		sparse = make(map[int][]byte)
++	} else {
++		cache = make([][]byte, sourceCount)
++	}
++	// Only the current COPY owns the assembled source span. Reuse across
++	// COPY commands, never across independent reads or retained outputs.
++	var joined []byte
+ 	load := func(at, need int) ([]byte, error) {
+ 		i := sort.SearchInts(p.sourceEnd, at+1)
+-		var joined []byte
++		joined = joined[:0]
+ 		for need > 0 && i < sourceCount {
+ 			start := 0
+ 			if i > 0 {
+ 				start = p.sourceEnd[i-1]
+ 			}
+ 			m := &c.Rep.Members[i]
+-			data := cache[i]
++			var data []byte
++			if cache == nil {
++				data = sparse[i]
++			} else {
++				data = cache[i]
++			}
+ 			if data == nil {
+ 				if err := c.decodeWork().reserveBytes(m.Size); err != nil {
+ 					return nil, err
+@@ -99843,7 +99876,18 @@
+ 				if err != nil {
+ 					return nil, err
+ 				}
+-				cache[i] = loaded
++				if cache == nil {
++					sparse[i] = loaded
++					if len(sparse) >= sourceCount/8 {
++						cache = make([][]byte, sourceCount)
++						for j, b := range sparse {
++							cache[j] = b
++						}
++						sparse = nil
++					}
++				} else {
++					cache[i] = loaded
++				}
+ 				data = loaded
+ 			}
+ 			take := min(need, p.sourceEnd[i]-at)
+@@ -99864,6 +99908,7 @@
+ 	position := int(off)
+ 	end := position + int(n)
+ 	hashes := c.Rep.Recipe[len(c.Rep.Recipe)-p.frames*sha256.Size:]
++	var frameScratch []byte
+ 	for position < end {
+ 		i := position / bitPatchFrameSize
+ 		first := i * bitPatchFrameSize
+@@ -99876,10 +99921,13 @@
+ 		if err != nil {
+ 			return err
+ 		}
+-		raw, err := bitPatchApplyFrame(program, full, sourceSize, load)
++		raw, err := bitPatchApplyFrameInto(program, full, sourceSize, load, frameScratch)
+ 		if err != nil {
+ 			return err
+ 		}
++		if program[0] != 0 {
++			frameScratch = raw[:0]
++		}
+ 		sum := sha256.Sum256(raw)
+ 		if !bytes.Equal(sum[:], hashes[i*sha256.Size:(i+1)*sha256.Size]) {
+ 			return fmt.Errorf("%w: bit-patch frame %d", errRepMismatch, i)
+@@ -99926,9 +99974,11 @@
+ 
+ func gf2IndexSourceRange(index gf2Index, base []byte, lo, hi int, cfg gf2MatchConfig) {
+ 	for start := lo; start+8 < hi; start += cfg.stride {
++		word := binary.LittleEndian.Uint64(base[start:])
++		next := uint64(base[start+8])
+ 		for shift := 0; shift < cfg.alignments; shift++ {
+ 			bit := start*8 + shift
+-			key := gf2Word(base, bit)
++			key := word>>shift | next<<(64-shift)
+ 			hit := index[key]
+ 			if hit[0] == 0 {
+ 				hit[0] = uint32(bit) + 1
+@@ -99942,7 +99992,11 @@
+ func gf2MatchLength(base, target []byte, bit int) int {
+ 	n := min(len(base)-bit/8-(bit%8+7)/8, len(target))
+ 	at := 0
+-	for at+8 <= n && gf2Word(base, bit+8*at) == binary.LittleEndian.Uint64(target[at:]) {
++	for at+8 <= n {
++		xor := gf2Word(base, bit+8*at) ^ binary.LittleEndian.Uint64(target[at:])
++		if xor != 0 {
++			return at + bits.TrailingZeros64(xor)/8
++		}
+ 		at += 8
+ 	}
+ 	for at < n {
+@@ -100071,6 +100125,10 @@
+ }
+ 
+ func bitPatchApplyFrame(program []byte, size, baseSize int, load func(int, int) ([]byte, error)) ([]byte, error) {
++	return bitPatchApplyFrameInto(program, size, baseSize, load, nil)
++}
++
++func bitPatchApplyFrameInto(program []byte, size, baseSize int, load func(int, int) ([]byte, error), out []byte) ([]byte, error) {
+ 	if len(program) == 0 || size < 1 || size > bitPatchFrameSize || baseSize < 0 || baseSize > bitPatchMaxObject {
+ 		return nil, errBitPatch
+ 	}
+@@ -100082,7 +100140,11 @@
+ 	}
+ 	relative := program[0] == 2
+ 	var previousSourceEnd, previousOutputEnd int64
+-	out := make([]byte, 0, size)
++	if cap(out) < size {
++		out = make([]byte, 0, size)
++	} else {
++		out = out[:0]
++	}
+ 	program = program[1:]
+ 	for operations := 0; len(out) < size; operations++ {
+ 		if operations >= bitPatchFrameSize/4 {
+@@ -100136,6 +100198,13 @@
+ 			out = append(out, source...)
+ 			continue
+ 		}
++		for length >= 8 {
++			x := binary.LittleEndian.Uint64(source) >> shift
++			x |= uint64(source[8]) << (64 - shift)
++			out = binary.LittleEndian.AppendUint64(out, x)
++			source = source[8:]
++			length -= 8
++		}
+ 		for i := range length {
+ 			out = append(out, source[i]>>shift|source[i+1]<<(8-shift))
+ 		}

@@ -1,0 +1,81 @@
+variant=stock run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA70NativeHot/exe/same-shard=true-4         	  255739	       890.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA70NativeHot/exe/same-shard=false-4        	  788150	       285.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA70NativeHot/zip-stored/same-shard=true-4  	  249109	       868.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA70NativeHot/zip-stored/same-shard=false-4 	  808455	       251.9 ns/op	       0 B/op	       0 allocs/op
+PASS
+variant=fuse run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA70NativeHot/exe/same-shard=true-4         	  252187	       816.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA70NativeHot/exe/same-shard=false-4        	  840652	       252.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA70NativeHot/zip-stored/same-shard=true-4  	  253671	       835.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA70NativeHot/zip-stored/same-shard=false-4 	  681310	       303.4 ns/op	       0 B/op	       0 allocs/op
+PASS
+variant=crc run=1
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA70NativeHot/exe/same-shard=true-4         	  443210	       489.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA70NativeHot/exe/same-shard=false-4        	  592869	       334.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA70NativeHot/zip-stored/same-shard=true-4  	  428166	       492.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA70NativeHot/zip-stored/same-shard=false-4 	  758520	       263.7 ns/op	       0 B/op	       0 allocs/op
+PASS
+variant=stock run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA70NativeHot/exe/same-shard=true-4         	  252420	       886.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA70NativeHot/exe/same-shard=false-4        	  767184	       266.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA70NativeHot/zip-stored/same-shard=true-4  	  207752	       937.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA70NativeHot/zip-stored/same-shard=false-4 	  697789	       272.8 ns/op	       0 B/op	       0 allocs/op
+PASS
+variant=fuse run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA70NativeHot/exe/same-shard=true-4         	  233287	       885.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA70NativeHot/exe/same-shard=false-4        	  834661	       340.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA70NativeHot/zip-stored/same-shard=true-4  	  275289	       848.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA70NativeHot/zip-stored/same-shard=false-4 	  821324	       258.8 ns/op	       0 B/op	       0 allocs/op
+PASS
+variant=crc run=2
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA70NativeHot/exe/same-shard=true-4         	  415356	       491.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA70NativeHot/exe/same-shard=false-4        	  985598	       280.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA70NativeHot/zip-stored/same-shard=true-4  	  400690	       517.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA70NativeHot/zip-stored/same-shard=false-4 	  762231	       291.3 ns/op	       0 B/op	       0 allocs/op
+PASS
+variant=stock run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA70NativeHot/exe/same-shard=true-4         	  219998	       903.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA70NativeHot/exe/same-shard=false-4        	  723589	       261.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA70NativeHot/zip-stored/same-shard=true-4  	  226592	       899.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA70NativeHot/zip-stored/same-shard=false-4 	  778574	       324.8 ns/op	       0 B/op	       0 allocs/op
+PASS
+variant=fuse run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA70NativeHot/exe/same-shard=true-4         	  275247	       866.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA70NativeHot/exe/same-shard=false-4        	  852822	       250.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA70NativeHot/zip-stored/same-shard=true-4  	  250905	       946.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA70NativeHot/zip-stored/same-shard=false-4 	  812575	       278.2 ns/op	       0 B/op	       0 allocs/op
+PASS
+variant=crc run=3
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA70NativeHot/exe/same-shard=true-4         	  444350	       513.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA70NativeHot/exe/same-shard=false-4        	  736654	       269.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA70NativeHot/zip-stored/same-shard=true-4  	  459432	       509.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA70NativeHot/zip-stored/same-shard=false-4 	  702811	       299.0 ns/op	       0 B/op	       0 allocs/op
+PASS
