@@ -1,0 +1,37 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -128321,11 +128321,13 @@
+ 				return repPQlimitErr("%d row groups", n)
+ 			}
+ 			f.RowGroups = make([]repPQRowGroup, 0, min(n, 1024))
++			remaining := f.lim.MaxChunks
+ 			for i := 0; i < n; i++ {
+-				rg, err := f.parseRowGroup(r, i, &encodingLists)
++				rg, err := f.parseRowGroup(r, i, remaining, &encodingLists)
+ 				if err != nil {
+ 					return err
+ 				}
++				remaining -= len(rg.Chunks)
+ 				f.RowGroups = append(f.RowGroups, rg)
+ 			}
+ 			return nil
+@@ -128476,7 +128478,7 @@
+ }
+ 
+ // Port source: zeros3-z3/parquetz3/meta.go
+-func (f *repPQFile) parseRowGroup(r *repTCReader, idx int, lists *repPQEncodingLists) (repPQRowGroup, error) {
++func (f *repPQFile) parseRowGroup(r *repTCReader, idx, remaining int, lists *repPQEncodingLists) (repPQRowGroup, error) {
+ 	rg := repPQRowGroup{}
+ 	err := r.Struct(func(id int16, t repTCType) error {
+ 		switch {
+@@ -128491,6 +128493,10 @@
+ 			if n > f.lim.MaxColumns {
+ 				return repPQlimitErr("%d chunks in a row group", n)
+ 			}
++			if n > remaining {
++				return repPQlimitErr("more than %d column chunks", f.lim.MaxChunks)
++			}
++
+ 			capacity := min(n, 256)
+ 			// Only reserve a wider group if the remaining wire can fund at
+ 			// least sixteen bytes per declared chunk. Keep a hard small cap.
