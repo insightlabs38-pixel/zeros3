@@ -1,0 +1,649 @@
+corpus	repeat	targetMiB	budgetMiB	order	seal	epoch	phase	allocB	packAllocB	files	sealed	packedB	liveB	deadB	mixed	fullyDead	openB	sizes	candidate	deferred	sourceB	deferredB	writtenB	retired	reclaimedB	pending	signed
+bridge	1	1	4	mixed	forced	0	after-ingest	5459968	5427200	12	5	5416541	5406157	0	0	0	0	[474151 1184755 1184943 1185322 1387370]
+bridge	1	1	4	mixed	forced	0	before-maint	5468160	5427200	13	5	5416541	1182752	4223405	2	3	0	[474151 1184755 1184943 1185322 1387370]
+bridge	1	1	4	mixed	forced	0	pass0												4	0	1387370	0	394525	4	4231786	0
+bridge	1	1	4	mixed	forced	0	pass1												0	0	0	0	0	0	0	0
+bridge	1	1	4	mixed	forced	0	reopen	1626112	1585152	10	2	1579280	1182304	394128	1	0	0	[394525 1184755]
+bridge	1	1	4	mixed	forced		identity																				4
+bridge	1	1	4	mixed	forced	1	after-ingest	7077888	7028736	15	7	7007237	6599301	394128	1	0	0	[394525 487956 1184000 1184755 1185509 1185698 1384794]
+bridge	1	1	4	mixed	forced	1	before-maint	7086080	7028736	15	7	7007237	1970556	5022873	3	3	0	[394525 487956 1184000 1184755 1185509 1185698 1384794]
+bridge	1	1	4	mixed	forced	1	pass0												5	0	2568794	0	788685	5	5427957	0
+bridge	1	1	4	mixed	forced	1	pass1												0	0	0	0	0	0	0	0
+bridge	1	1	4	mixed	forced	1	reopen	2433024	2375680	11	3	2367965	1969757	394128	1	0	0	[394525 788685 1184755]
+bridge	1	1	4	mixed	forced		identity																				8
+bridge	1	1	4	mixed	forced	2	after-ingest	10833920	10768384	18	10	10747956	10331524	394128	1	0	0	[394525 788685 1028069 1184755 1185321 1185700 1185889 1186075 1186265 1422672]
+bridge	1	1	4	mixed	forced	2	before-maint	10846208	10768384	18	10	10747956	3153250	7572402	4	4	0	[394525 788685 1028069 1184755 1185321 1185700 1185889 1186075 1186265 1422672]
+bridge	1	1	4	mixed	forced	2	pass0												7	0	3794636	0	1184648	7	8379991	0
+bridge	1	1	4	mixed	forced	2	pass1												0	0	0	0	0	0	0	0
+bridge	1	1	4	mixed	forced	2	reopen	3641344	3563520	12	4	3552613	3151445	394128	1	0	0	[394525 788685 1184648 1184755]
+bridge	1	1	4	mixed	forced		identity																				14
+bridge	1	1	4	mixed	natural	0	after-ingest	5459968	5427200	12	5	4942389	4932949	0	0	0	473619	[1184755 1184942 1185322 1387370]
+bridge	1	1	4	mixed	natural	0	before-maint	5468160	5427200	13	5	4942389	1182752	3750197	2	2	473619	[1184755 1184942 1185322 1387370]
+bridge	1	1	4	mixed	natural	0	pass0												3	0	1387370	0	394525	3	3757634	0
+bridge	1	1	4	mixed	natural	0	pass1												0	0	0	0	0	0	0	0
+bridge	1	1	4	mixed	natural	0	reopen	2101248	2060288	11	3	1579280	1182304	394128	1	0	473619	[394525 1184755]
+bridge	1	1	4	mixed	natural		identity																				4
+bridge	1	1	4	mixed	natural	1	after-ingest	7548928	7499776	15	7	6597895	5717984	867335	2	0	882256	[394525 1184755 1184943 1185697 1263180 1384795]
+bridge	1	1	4	mixed	natural	1	before-maint	7557120	7499776	15	7	6597895	1970556	4614763	3	2	882256	[394525 1184755 1184943 1185697 1263180 1384795]
+bridge	1	1	4	mixed	natural	1	pass0												4	0	2647975	0	788685	4	5018615	0
+bridge	1	1	4	mixed	natural	1	pass1												0	0	0	0	0	0	0	0
+bridge	1	1	4	mixed	natural	1	reopen	3317760	3260416	12	4	2367965	1969757	394128	1	0	882256	[394525 788685 1184755]
+bridge	1	1	4	mixed	natural		identity																				8
+bridge	1	1	4	mixed	natural	2	after-ingest	11722752	11657216	19	11	10998383	9699675	1275444	2	0	632350	[394525 788685 1184755 1185132 1185511 1186076 1186077 1186644 1278304 1422674]
+bridge	1	1	4	mixed	natural	2	before-maint	11735040	11657216	19	11	10998383	3153252	7821867	4	4	632350	[394525 788685 1184755 1185132 1185511 1186076 1186077 1186644 1278304 1422674]
+bridge	1	1	4	mixed	natural	2	pass0												7	0	3558232	0	1184651	7	8630418	0
+bridge	1	1	4	mixed	natural	2	pass1												0	0	0	0	0	0	0	0
+bridge	1	1	4	mixed	natural	2	reopen	4276224	4198400	13	5	3552616	3151448	394128	1	0	632350	[394525 788685 1184651 1184755]
+bridge	1	1	4	mixed	natural		identity																				14
+bridge	1	2	4	clustered	forced	0	after-ingest	5455872	5423104	10	3	5416375	5406151	0	0	0	0	[869230 2177717 2369428]
+bridge	1	2	4	clustered	forced	0	before-maint	5464064	5423104	11	3	5416375	1182752	4223399	1	2	0	[869230 2177717 2369428]
+bridge	1	2	4	clustered	forced	0	pass0												2	0	0	0	0	2	3046947	0
+bridge	1	2	4	clustered	forced	0	pass1												0	0	0	0	0	0	0	0
+bridge	1	2	4	clustered	forced	0	reopen	2412544	2371584	9	1	2369428	1182752	1182564	1	0	0	[2369428]
+bridge	1	2	4	clustered	forced		identity																				4
+bridge	1	2	4	clustered	forced	1	after-ingest	7856128	7806976	12	4	7797223	6599747	1182564	1	0	0	[883412 2175334 2369049 2369428]
+bridge	1	2	4	clustered	forced	1	before-maint	7864320	7806976	12	4	7797223	1971004	5811307	2	2	0	[883412 2175334 2369049 2369428]
+bridge	1	2	4	clustered	forced	1	pass0												3	0	2369049	0	788687	3	5427795	0
+bridge	1	2	4	clustered	forced	1	pass1												0	0	0	0	0	0	0	0
+bridge	1	2	4	clustered	forced	1	reopen	3219456	3162112	10	2	3158115	1970207	1182564	1	0	0	[788687 2369428]
+bridge	1	2	4	clustered	forced		identity																				8
+bridge	1	2	4	clustered	forced	2	after-ingest	11616256	11550720	14	6	11537867	10331975	1182564	1	0	0	[788687 1423337 2212457 2369428 2371506 2372452]
+bridge	1	2	4	clustered	forced	2	before-maint	11628544	11550720	14	6	11537867	3153702	8360837	2	3	0	[788687 1423337 2212457 2369428 2371506 2372452]
+bridge	1	2	4	clustered	forced	2	pass0												3	0	0	0	0	3	6007300	0
+bridge	1	2	4	clustered	forced	2	pass1												0	0	0	0	0	0	0	0
+bridge	1	2	4	clustered	forced	2	reopen	5615616	5537792	11	3	5530567	3153702	2365873	2	0	0	[788687 2369428 2372452]
+bridge	1	2	4	clustered	forced		identity																				14
+bridge	1	2	4	mixed	forced	0	after-ingest	5455872	5423104	10	3	5416379	5406155	0	0	0	0	[869231 2177530 2369618]
+bridge	1	2	4	mixed	forced	0	before-maint	5464064	5423104	11	3	5416379	1182752	4223403	2	1	0	[869231 2177530 2369618]
+bridge	1	2	4	mixed	forced	0	pass0												3	1	2177530	2369618	394525	2	3046761	0
+bridge	1	2	4	mixed	forced	0	pass1												1	0	2369618	0	789106	1	2369618	0
+bridge	1	2	4	mixed	forced	0	reopen	1228800	1187840	10	2	1183631	1181359	0	0	0	0	[394525 789106]
+bridge	1	2	4	mixed	forced		identity																				4
+bridge	1	2	4	mixed	forced	1	after-ingest	6668288	6619136	13	5	6611428	6598356	0	0	0	0	[394525 789106 883413 2174955 2369429]
+bridge	1	2	4	mixed	forced	1	before-maint	6676480	6619136	13	5	6611428	1969611	4628745	2	1	0	[394525 789106 883413 2174955 2369429]
+bridge	1	2	4	mixed	forced	1	pass0												3	1	2369429	2174955	394111	2	3252842	0
+bridge	1	2	4	mixed	forced	1	pass1												1	0	2174955	0	394656	1	2174955	0
+bridge	1	2	4	mixed	forced	1	reopen	2039808	1982464	12	4	1972398	1968814	0	0	0	0	[394111 394525 394656 789106]
+bridge	1	2	4	mixed	forced		identity																				8
+bridge	1	2	4	mixed	forced	2	after-ingest	10436608	10371072	16	8	10352149	10330581	0	0	0	0	[394111 394525 394656 789106 1423337 2213025 2371130 2372259]
+bridge	1	2	4	mixed	forced	2	before-maint	10448896	10371072	16	8	10352149	3152309	7178272	3	1	0	[394111 394525 394656 789106 1423337 2213025 2371130 2372259]
+bridge	1	2	4	mixed	forced	2	pass0												4	2	2372259	4584155	395076	2	3795596	0
+bridge	1	2	4	mixed	forced	2	pass1												2	1	2371130	2213025	394937	1	2371130	0
+bridge	1	2	4	mixed	forced	2	reopen	5070848	4993024	15	7	4975436	3151056	1813932	1	0	0	[394111 394525 394656 394937 395076 789106 2213025]
+bridge	1	2	4	mixed	forced		identity																				14
+bridge	1	2	4	mixed	natural	0	after-ingest	5451776	5419008	10	3	4547148	4538636	0	0	0	868283	[2177531 2369617]
+bridge	1	2	4	mixed	natural	0	before-maint	5459968	5419008	11	3	4547148	1182751	3355885	2	0	868283	[2177531 2369617]
+bridge	1	2	4	mixed	natural	0	pass0												2	1	2177531	2369617	394525	1	2177531	0
+bridge	1	2	4	mixed	natural	0	pass1												1	0	2369617	0	789106	1	2369617	0
+bridge	1	2	4	mixed	natural	0	reopen	2097152	2056192	11	3	1183631	1181359	0	0	0	868283	[394525 789106]
+bridge	1	2	4	mixed	natural		identity																				4
+bridge	1	2	4	mixed	natural	1	after-ingest	7536640	7487488	13	5	6002985	5124106	867519	1	0	1475760	[394525 789106 2371123 2448231]
+bridge	1	2	4	mixed	natural	1	before-maint	7544832	7487488	13	5	6002985	1969611	4022014	2	0	1475760	[394525 789106 2371123 2448231]
+bridge	1	2	4	mixed	natural	1	pass0												2	1	2448231	2371123	394111	1	2448231	0
+bridge	1	2	4	mixed	natural	1	pass1												1	0	2371123	0	394656	1	2371123	0
+bridge	1	2	4	mixed	natural	1	reopen	3518464	3461120	13	5	1972398	1968814	0	0	0	1475760	[394111 394525 394656 789106]
+bridge	1	2	4	mixed	natural		identity																				8
+bridge	1	2	4	mixed	natural	2	after-ingest	11915264	11849728	17	9	11196755	9698731	1474248	1	0	632350	[394111 394525 394656 789106 2212835 2267943 2371507 2372072]
+bridge	1	2	4	mixed	natural	2	before-maint	11927552	11849728	17	9	11196755	3152309	8020670	3	1	632350	[394111 394525 394656 789106 2212835 2267943 2371507 2372072]
+bridge	1	2	4	mixed	natural	2	pass0												4	2	2372072	4480778	395076	2	4743579	0
+bridge	1	2	4	mixed	natural	2	pass1												2	1	2267943	2212835	394935	1	2267943	0
+bridge	1	2	4	mixed	natural	2	reopen	5705728	5627904	16	8	4975244	3151054	1813838	1	0	632350	[394111 394525 394656 394935 395076 789106 2212835]
+bridge	1	2	4	mixed	natural		identity																				14
+bridge	1	32	16	clustered	forced	0	after-ingest	5451776	5419008	8	1	5416220	5406156	0	0	0	0	[5416220]
+bridge	1	32	16	clustered	forced	0	before-maint	5459968	5419008	9	1	5416220	1182752	4223404	1	0	0	[5416220]
+bridge	1	32	16	clustered	forced	0	pass0												1	0	5416220	0	1183552	1	5416220	0
+bridge	1	32	16	clustered	forced	0	pass1												0	0	0	0	0	0	0	0
+bridge	1	32	16	clustered	forced	0	reopen	1224704	1183744	9	1	1183552	1181360	0	0	0	0	[1183552]
+bridge	1	32	16	clustered	forced		identity																				4
+bridge	1	32	16	clustered	forced	1	after-ingest	6664192	6615040	10	2	6611185	6598353	0	0	0	0	[1183552 5427633]
+bridge	1	32	16	clustered	forced	1	before-maint	6672384	6615040	10	2	6611185	1969610	4628743	1	0	0	[1183552 5427633]
+bridge	1	32	16	clustered	forced	1	pass0												1	0	5427633	0	788684	1	5427633	0
+bridge	1	32	16	clustered	forced	1	pass1												0	0	0	0	0	0	0	0
+bridge	1	32	16	clustered	forced	1	reopen	2031616	1974272	10	2	1972236	1968812	0	0	0	0	[788684 1183552]
+bridge	1	32	16	clustered	forced		identity																				8
+bridge	1	32	16	clustered	forced	2	after-ingest	10420224	10354688	11	3	10351748	10330580	0	0	0	0	[788684 1183552 8379512]
+bridge	1	32	16	clustered	forced	2	before-maint	10432512	10354688	11	3	10351748	3152307	7178273	1	0	0	[788684 1183552 8379512]
+bridge	1	32	16	clustered	forced	2	pass0												1	0	8379512	0	1184653	1	8379512	0
+bridge	1	32	16	clustered	forced	2	pass1												0	0	0	0	0	0	0	0
+bridge	1	32	16	clustered	forced	2	reopen	3239936	3162112	11	3	3156889	3150505	0	0	0	0	[788684 1183552 1184653]
+bridge	1	32	16	clustered	forced		identity																				14
+bridge	1	32	16	mixed	forced	0	after-ingest	5451776	5419008	8	1	5416221	5406157	0	0	0	0	[5416221]
+bridge	1	32	16	mixed	forced	0	before-maint	5459968	5419008	9	1	5416221	1182752	4223405	1	0	0	[5416221]
+bridge	1	32	16	mixed	forced	0	pass0												1	0	5416221	0	1183551	1	5416221	0
+bridge	1	32	16	mixed	forced	0	pass1												0	0	0	0	0	0	0	0
+bridge	1	32	16	mixed	forced	0	reopen	1224704	1183744	9	1	1183551	1181359	0	0	0	0	[1183551]
+bridge	1	32	16	mixed	forced		identity																				4
+bridge	1	32	16	mixed	forced	1	after-ingest	6664192	6615040	10	2	6611183	6598351	0	0	0	0	[1183551 5427632]
+bridge	1	32	16	mixed	forced	1	before-maint	6672384	6615040	10	2	6611183	1969610	4628741	1	0	0	[1183551 5427632]
+bridge	1	32	16	mixed	forced	1	pass0												1	0	5427632	0	788686	1	5427632	0
+bridge	1	32	16	mixed	forced	1	pass1												0	0	0	0	0	0	0	0
+bridge	1	32	16	mixed	forced	1	reopen	2031616	1974272	10	2	1972237	1968813	0	0	0	0	[788686 1183551]
+bridge	1	32	16	mixed	forced		identity																				8
+bridge	1	32	16	mixed	forced	2	after-ingest	10420224	10354688	11	3	10351747	10330579	0	0	0	0	[788686 1183551 8379510]
+bridge	1	32	16	mixed	forced	2	before-maint	10432512	10354688	11	3	10351747	3152308	7178271	1	0	0	[788686 1183551 8379510]
+bridge	1	32	16	mixed	forced	2	pass0												1	0	8379510	0	1184650	1	8379510	0
+bridge	1	32	16	mixed	forced	2	pass1												0	0	0	0	0	0	0	0
+bridge	1	32	16	mixed	forced	2	reopen	3239936	3162112	11	3	3156887	3150503	0	0	0	0	[788686 1183551 1184650]
+bridge	1	32	16	mixed	forced		identity																				14
+bridge	1	32	4	clustered	forced	0	after-ingest	5451776	5419008	8	1	5416218	5406154	0	0	0	0	[5416218]
+bridge	1	32	4	clustered	forced	0	before-maint	5459968	5419008	9	1	5416218	1182752	4223402	1	0	0	[5416218]
+bridge	1	32	4	clustered	forced	0	pass0												1	1	0	5416218	0	0	0	0
+bridge	1	32	4	clustered	forced	0	pass1												1	1	0	5416218	0	0	0	0
+bridge	1	32	4	clustered	forced	0	reopen	5459968	5419008	9	1	5416218	1182752	4223402	1	0	0	[5416218]
+bridge	1	32	4	clustered	forced		identity																				4
+bridge	1	32	4	clustered	forced	1	after-ingest	10899456	10850304	10	2	10843854	6599748	4223402	1	0	0	[5416218 5427636]
+bridge	1	32	4	clustered	forced	1	before-maint	10907648	10850304	10	2	10843854	1971004	8852146	2	0	0	[5416218 5427636]
+bridge	1	32	4	clustered	forced	1	pass0												2	2	0	10843854	0	0	0	0
+bridge	1	32	4	clustered	forced	1	pass1												2	2	0	10843854	0	0	0	0
+bridge	1	32	4	clustered	forced	1	reopen	10907648	10850304	10	2	10843854	1971004	8852146	2	0	0	[5416218 5427636]
+bridge	1	32	4	clustered	forced		identity																				8
+bridge	1	32	4	clustered	forced	2	after-ingest	19300352	19234816	11	3	19223367	10332773	8852146	2	0	0	[5416218 5427636 8379513]
+bridge	1	32	4	clustered	forced	2	before-maint	19312640	19234816	11	3	19223367	3154499	16030420	3	0	0	[5416218 5427636 8379513]
+bridge	1	32	4	clustered	forced	2	pass0												3	3	0	19223367	0	0	0	0
+bridge	1	32	4	clustered	forced	2	pass1												3	3	0	19223367	0	0	0	0
+bridge	1	32	4	clustered	forced	2	reopen	19312640	19234816	11	3	19223367	3154499	16030420	3	0	0	[5416218 5427636 8379513]
+bridge	1	32	4	clustered	forced		identity																				14
+bridge	1	32	4	mixed	forced	0	after-ingest	5451776	5419008	8	1	5416219	5406155	0	0	0	0	[5416219]
+bridge	1	32	4	mixed	forced	0	before-maint	5459968	5419008	9	1	5416219	1182752	4223403	1	0	0	[5416219]
+bridge	1	32	4	mixed	forced	0	pass0												1	1	0	5416219	0	0	0	0
+bridge	1	32	4	mixed	forced	0	pass1												1	1	0	5416219	0	0	0	0
+bridge	1	32	4	mixed	forced	0	reopen	5459968	5419008	9	1	5416219	1182752	4223403	1	0	0	[5416219]
+bridge	1	32	4	mixed	forced		identity																				4
+bridge	1	32	4	mixed	forced	1	after-ingest	10903552	10854400	10	2	10843854	6599747	4223403	1	0	0	[5416219 5427635]
+bridge	1	32	4	mixed	forced	1	before-maint	10911744	10854400	10	2	10843854	1971004	8852146	2	0	0	[5416219 5427635]
+bridge	1	32	4	mixed	forced	1	pass0												2	2	0	10843854	0	0	0	0
+bridge	1	32	4	mixed	forced	1	pass1												2	2	0	10843854	0	0	0	0
+bridge	1	32	4	mixed	forced	1	reopen	10911744	10854400	10	2	10843854	1971004	8852146	2	0	0	[5416219 5427635]
+bridge	1	32	4	mixed	forced		identity																				8
+bridge	1	32	4	mixed	forced	2	after-ingest	19300352	19234816	11	3	19223365	10332771	8852146	2	0	0	[5416219 5427635 8379511]
+bridge	1	32	4	mixed	forced	2	before-maint	19312640	19234816	11	3	19223365	3154499	16030418	3	0	0	[5416219 5427635 8379511]
+bridge	1	32	4	mixed	forced	2	pass0												3	3	0	19223365	0	0	0	0
+bridge	1	32	4	mixed	forced	2	pass1												3	3	0	19223365	0	0	0	0
+bridge	1	32	4	mixed	forced	2	reopen	19312640	19234816	11	3	19223365	3154499	16030418	3	0	0	[5416219 5427635 8379511]
+bridge	1	32	4	mixed	forced		identity																				14
+bridge	1	32	4	mixed	natural	0	after-ingest	5447680	5414912	8	1	0	0	0	0	0	5410745	[]
+bridge	1	32	4	mixed	natural	0	before-maint	5455872	5414912	9	1	0	0	0	0	0	5410745	[]
+bridge	1	32	4	mixed	natural	0	pass0												0	0	0	0	0	0	0	0
+bridge	1	32	4	mixed	natural	0	pass1												0	0	0	0	0	0	0	0
+bridge	1	32	4	mixed	natural	0	reopen	5455872	5414912	9	1	0	0	0	0	0	5410745	[]
+bridge	1	32	4	mixed	natural		identity																				4
+bridge	1	32	4	mixed	natural	1	after-ingest	10887168	10838016	9	1	0	0	0	0	0	10832581	[]
+bridge	1	32	4	mixed	natural	1	before-maint	10907648	10850304	9	1	10843773	1971004	8852145	1	0	0	[10843773]
+bridge	1	32	4	mixed	natural	1	pass0												1	1	0	10843773	0	0	0	0
+bridge	1	32	4	mixed	natural	1	pass1												1	1	0	10843773	0	0	0	0
+bridge	1	32	4	mixed	natural	1	reopen	10907648	10850304	9	1	10843773	1971004	8852145	1	0	0	[10843773]
+bridge	1	32	4	mixed	natural		identity																				8
+bridge	1	32	4	mixed	natural	2	after-ingest	19288064	19222528	10	2	10843773	1971004	8852145	1	0	8369879	[10843773]
+bridge	1	32	4	mixed	natural	2	before-maint	19300352	19222528	10	2	10843773	1971004	8852145	1	0	8369879	[10843773]
+bridge	1	32	4	mixed	natural	2	pass0												1	1	0	10843773	0	0	0	0
+bridge	1	32	4	mixed	natural	2	pass1												1	1	0	10843773	0	0	0	0
+bridge	1	32	4	mixed	natural	2	reopen	19300352	19222528	10	2	10843773	1971004	8852145	1	0	8369879	[10843773]
+bridge	1	32	4	mixed	natural		identity																				14
+bridge	1	8	4	mixed	forced	0	after-ingest	5455872	5423104	8	1	5416219	5406155	0	0	0	0	[5416219]
+bridge	1	8	4	mixed	forced	0	before-maint	5464064	5423104	9	1	5416219	1182752	4223403	1	0	0	[5416219]
+bridge	1	8	4	mixed	forced	0	pass0												1	1	0	5416219	0	0	0	0
+bridge	1	8	4	mixed	forced	0	pass1												1	1	0	5416219	0	0	0	0
+bridge	1	8	4	mixed	forced	0	reopen	5464064	5423104	9	1	5416219	1182752	4223403	1	0	0	[5416219]
+bridge	1	8	4	mixed	forced		identity																				4
+bridge	1	8	4	mixed	forced	1	after-ingest	10903552	10854400	10	2	10843855	6599748	4223403	1	0	0	[5416219 5427636]
+bridge	1	8	4	mixed	forced	1	before-maint	10911744	10854400	10	2	10843855	1971003	8852148	2	0	0	[5416219 5427636]
+bridge	1	8	4	mixed	forced	1	pass0												2	2	0	10843855	0	0	0	0
+bridge	1	8	4	mixed	forced	1	pass1												2	2	0	10843855	0	0	0	0
+bridge	1	8	4	mixed	forced	1	reopen	10911744	10854400	10	2	10843855	1971003	8852148	2	0	0	[5416219 5427636]
+bridge	1	8	4	mixed	forced		identity																				8
+bridge	1	8	4	mixed	forced	2	after-ingest	19300352	19234816	11	3	19223364	10332768	8852148	2	0	0	[5416219 5427636 8379509]
+bridge	1	8	4	mixed	forced	2	before-maint	19312640	19234816	11	3	19223364	3154498	16030418	3	0	0	[5416219 5427636 8379509]
+bridge	1	8	4	mixed	forced	2	pass0												3	3	0	19223364	0	0	0	0
+bridge	1	8	4	mixed	forced	2	pass1												3	3	0	19223364	0	0	0	0
+bridge	1	8	4	mixed	forced	2	reopen	19312640	19234816	11	3	19223364	3154498	16030418	3	0	0	[5416219 5427636 8379509]
+bridge	1	8	4	mixed	forced		identity																				14
+bridge	1	8	4	mixed	natural	0	after-ingest	5443584	5410816	8	1	0	0	0	0	0	5410747	[]
+bridge	1	8	4	mixed	natural	0	before-maint	5451776	5410816	9	1	0	0	0	0	0	5410747	[]
+bridge	1	8	4	mixed	natural	0	pass0												0	0	0	0	0	0	0	0
+bridge	1	8	4	mixed	natural	0	pass1												0	0	0	0	0	0	0	0
+bridge	1	8	4	mixed	natural	0	reopen	5451776	5410816	9	1	0	0	0	0	0	5410747	[]
+bridge	1	8	4	mixed	natural		identity																				4
+bridge	1	8	4	mixed	natural	1	after-ingest	10895360	10846208	10	2	8575728	4336692	4223404	1	0	2265358	[8575728]
+bridge	1	8	4	mixed	natural	1	before-maint	10903552	10846208	10	2	8575728	1576693	6983403	1	0	2265358	[8575728]
+bridge	1	8	4	mixed	natural	1	pass0												1	1	0	8575728	0	0	0	0
+bridge	1	8	4	mixed	natural	1	pass1												1	1	0	8575728	0	0	0	0
+bridge	1	8	4	mixed	natural	1	reopen	10903552	10846208	10	2	8575728	1576693	6983403	1	0	2265358	[8575728]
+bridge	1	8	4	mixed	natural		identity																				8
+bridge	1	8	4	mixed	natural	2	after-ingest	19288064	19222528	11	3	17009301	8123298	8852147	2	0	2211552	[8433573 8575728]
+bridge	1	8	4	mixed	natural	2	before-maint	19300352	19222528	11	3	17009301	2759907	14215538	2	0	2211552	[8433573 8575728]
+bridge	1	8	4	mixed	natural	2	pass0												2	2	0	17009301	0	0	0	0
+bridge	1	8	4	mixed	natural	2	pass1												2	2	0	17009301	0	0	0	0
+bridge	1	8	4	mixed	natural	2	reopen	19300352	19222528	11	3	17009301	2759907	14215538	2	0	2211552	[8433573 8575728]
+bridge	1	8	4	mixed	natural		identity																				14
+bridge	2	1	4	mixed	forced	0	after-ingest	5459968	5427200	12	5	5416539	5406155	0	0	0	0	[474151 1184754 1184943 1185321 1387370]
+bridge	2	1	4	mixed	forced	0	before-maint	5468160	5427200	13	5	5416539	1182751	4223404	2	3	0	[474151 1184754 1184943 1185321 1387370]
+bridge	2	1	4	mixed	forced	0	pass0												4	0	1387370	0	394525	4	4231785	0
+bridge	2	1	4	mixed	forced	0	pass1												0	0	0	0	0	0	0	0
+bridge	2	1	4	mixed	forced	0	reopen	1626112	1585152	10	2	1579279	1182303	394128	1	0	0	[394525 1184754]
+bridge	2	1	4	mixed	forced		identity																				4
+bridge	2	1	4	mixed	forced	1	after-ingest	7077888	7028736	15	7	7007236	6599300	394128	1	0	0	[394525 487956 1184000 1184754 1185509 1185698 1384794]
+bridge	2	1	4	mixed	forced	1	before-maint	7086080	7028736	15	7	7007236	1970555	5022873	3	3	0	[394525 487956 1184000 1184754 1185509 1185698 1384794]
+bridge	2	1	4	mixed	forced	1	pass0												5	0	2568794	0	788685	5	5427957	0
+bridge	2	1	4	mixed	forced	1	pass1												0	0	0	0	0	0	0	0
+bridge	2	1	4	mixed	forced	1	reopen	2433024	2375680	11	3	2367964	1969756	394128	1	0	0	[394525 788685 1184754]
+bridge	2	1	4	mixed	forced		identity																				8
+bridge	2	1	4	mixed	forced	2	after-ingest	10833920	10768384	18	10	10747953	10331521	394128	1	0	0	[394525 788685 1028069 1184754 1185320 1185700 1185888 1186074 1186265 1422673]
+bridge	2	1	4	mixed	forced	2	before-maint	10846208	10768384	18	10	10747953	3153249	7572400	4	4	0	[394525 788685 1028069 1184754 1185320 1185700 1185888 1186074 1186265 1422673]
+bridge	2	1	4	mixed	forced	2	pass0												7	0	3794635	0	1184650	7	8379989	0
+bridge	2	1	4	mixed	forced	2	pass1												0	0	0	0	0	0	0	0
+bridge	2	1	4	mixed	forced	2	reopen	3641344	3563520	12	4	3552614	3151446	394128	1	0	0	[394525 788685 1184650 1184754]
+bridge	2	1	4	mixed	forced		identity																				14
+bridge	2	1	4	mixed	natural	0	after-ingest	5459968	5427200	12	5	4942388	4932948	0	0	0	473619	[1184755 1184943 1185321 1387369]
+bridge	2	1	4	mixed	natural	0	before-maint	5468160	5427200	13	5	4942388	1182751	3750197	2	2	473619	[1184755 1184943 1185321 1387369]
+bridge	2	1	4	mixed	natural	0	pass0												3	0	1387369	0	394525	3	3757633	0
+bridge	2	1	4	mixed	natural	0	pass1												0	0	0	0	0	0	0	0
+bridge	2	1	4	mixed	natural	0	reopen	2101248	2060288	11	3	1579280	1182304	394128	1	0	473619	[394525 1184755]
+bridge	2	1	4	mixed	natural		identity																				4
+bridge	2	1	4	mixed	natural	1	after-ingest	7548928	7499776	15	7	6597893	5717982	867335	2	0	882257	[394525 1184755 1184943 1185695 1263180 1384795]
+bridge	2	1	4	mixed	natural	1	before-maint	7557120	7499776	15	7	6597893	1970556	4614761	3	2	882257	[394525 1184755 1184943 1185695 1263180 1384795]
+bridge	2	1	4	mixed	natural	1	pass0												4	0	2647975	0	788684	4	5018613	0
+bridge	2	1	4	mixed	natural	1	pass1												0	0	0	0	0	0	0	0
+bridge	2	1	4	mixed	natural	1	reopen	3317760	3260416	12	4	2367964	1969756	394128	1	0	882257	[394525 788684 1184755]
+bridge	2	1	4	mixed	natural		identity																				8
+bridge	2	1	4	mixed	natural	2	after-ingest	11722752	11657216	19	11	10998378	9699669	1275445	2	0	632351	[394525 788684 1184755 1185130 1185509 1186076 1186077 1186644 1278304 1422674]
+bridge	2	1	4	mixed	natural	2	before-maint	11735040	11657216	19	11	10998378	3153250	7821864	4	4	632351	[394525 788684 1184755 1185130 1185509 1186076 1186077 1186644 1278304 1422674]
+bridge	2	1	4	mixed	natural	2	pass0												7	0	3558230	0	1184651	7	8630414	0
+bridge	2	1	4	mixed	natural	2	pass1												0	0	0	0	0	0	0	0
+bridge	2	1	4	mixed	natural	2	reopen	4276224	4198400	13	5	3552615	3151447	394128	1	0	632351	[394525 788684 1184651 1184755]
+bridge	2	1	4	mixed	natural		identity																				14
+bridge	2	2	4	clustered	forced	0	after-ingest	5455872	5423104	10	3	5416379	5406155	0	0	0	0	[869230 2177720 2369429]
+bridge	2	2	4	clustered	forced	0	before-maint	5464064	5423104	11	3	5416379	1182751	4223404	1	2	0	[869230 2177720 2369429]
+bridge	2	2	4	clustered	forced	0	pass0												2	0	0	0	0	2	3046950	0
+bridge	2	2	4	clustered	forced	0	pass1												0	0	0	0	0	0	0	0
+bridge	2	2	4	clustered	forced	0	reopen	2412544	2371584	9	1	2369429	1182751	1182566	1	0	0	[2369429]
+bridge	2	2	4	clustered	forced		identity																				4
+bridge	2	2	4	clustered	forced	1	after-ingest	7856128	7806976	12	4	7797226	6599748	1182566	1	0	0	[883413 2175334 2369050 2369429]
+bridge	2	2	4	clustered	forced	1	before-maint	7864320	7806976	12	4	7797226	1971003	5811311	2	2	0	[883413 2175334 2369050 2369429]
+bridge	2	2	4	clustered	forced	1	pass0												3	0	2369050	0	788686	3	5427797	0
+bridge	2	2	4	clustered	forced	1	pass1												0	0	0	0	0	0	0	0
+bridge	2	2	4	clustered	forced	1	reopen	3219456	3162112	10	2	3158115	1970205	1182566	1	0	0	[788686 2369429]
+bridge	2	2	4	clustered	forced		identity																				8
+bridge	2	2	4	clustered	forced	2	after-ingest	11616256	11550720	14	6	11537868	10331974	1182566	1	0	0	[788686 1423337 2212458 2369429 2371506 2372452]
+bridge	2	2	4	clustered	forced	2	before-maint	11628544	11550720	14	6	11537868	3153700	8360840	2	3	0	[788686 1423337 2212458 2369429 2371506 2372452]
+bridge	2	2	4	clustered	forced	2	pass0												3	0	0	0	0	3	6007301	0
+bridge	2	2	4	clustered	forced	2	pass1												0	0	0	0	0	0	0	0
+bridge	2	2	4	clustered	forced	2	reopen	5615616	5537792	11	3	5530567	3153700	2365875	2	0	0	[788686 2369429 2372452]
+bridge	2	2	4	clustered	forced		identity																				14
+bridge	2	2	4	mixed	forced	0	after-ingest	5455872	5423104	10	3	5416379	5406155	0	0	0	0	[869231 2177530 2369618]
+bridge	2	2	4	mixed	forced	0	before-maint	5464064	5423104	11	3	5416379	1182751	4223404	2	1	0	[869231 2177530 2369618]
+bridge	2	2	4	mixed	forced	0	pass0												3	1	2177530	2369618	394525	2	3046761	0
+bridge	2	2	4	mixed	forced	0	pass1												1	0	2369618	0	789108	1	2369618	0
+bridge	2	2	4	mixed	forced	0	reopen	1228800	1187840	10	2	1183633	1181361	0	0	0	0	[394525 789108]
+bridge	2	2	4	mixed	forced		identity																				4
+bridge	2	2	4	mixed	forced	1	after-ingest	6668288	6619136	13	5	6611426	6598354	0	0	0	0	[394525 789108 883413 2174952 2369428]
+bridge	2	2	4	mixed	forced	1	before-maint	6676480	6619136	13	5	6611426	1969613	4628741	2	1	0	[394525 789108 883413 2174952 2369428]
+bridge	2	2	4	mixed	forced	1	pass0												3	1	2369428	2174952	394111	2	3252841	0
+bridge	2	2	4	mixed	forced	1	pass1												1	0	2174952	0	394656	1	2174952	0
+bridge	2	2	4	mixed	forced	1	reopen	2039808	1982464	12	4	1972400	1968816	0	0	0	0	[394111 394525 394656 789108]
+bridge	2	2	4	mixed	forced		identity																				8
+bridge	2	2	4	mixed	forced	2	after-ingest	10436608	10371072	16	8	10352149	10330581	0	0	0	0	[394111 394525 394656 789108 1423337 2213023 2371130 2372259]
+bridge	2	2	4	mixed	forced	2	before-maint	10448896	10371072	16	8	10352149	3152311	7178270	3	1	0	[394111 394525 394656 789108 1423337 2213023 2371130 2372259]
+bridge	2	2	4	mixed	forced	2	pass0												4	2	2372259	4584153	395076	2	3795596	0
+bridge	2	2	4	mixed	forced	2	pass1												2	1	2371130	2213023	394935	1	2371130	0
+bridge	2	2	4	mixed	forced	2	reopen	5070848	4993024	15	7	4975434	3151056	1813930	1	0	0	[394111 394525 394656 394935 395076 789108 2213023]
+bridge	2	2	4	mixed	forced		identity																				14
+bridge	2	2	4	mixed	natural	0	after-ingest	5451776	5419008	10	3	4547150	4538638	0	0	0	868283	[2177532 2369618]
+bridge	2	2	4	mixed	natural	0	before-maint	5459968	5419008	11	3	4547150	1182752	3355886	2	0	868283	[2177532 2369618]
+bridge	2	2	4	mixed	natural	0	pass0												2	1	2177532	2369618	394525	1	2177532	0
+bridge	2	2	4	mixed	natural	0	pass1												1	0	2369618	0	789108	1	2369618	0
+bridge	2	2	4	mixed	natural	0	reopen	2097152	2056192	11	3	1183633	1181361	0	0	0	868283	[394525 789108]
+bridge	2	2	4	mixed	natural		identity																				4
+bridge	2	2	4	mixed	natural	1	after-ingest	7536640	7487488	13	5	6002988	5124109	867519	1	0	1475760	[394525 789108 2371124 2448231]
+bridge	2	2	4	mixed	natural	1	before-maint	7544832	7487488	13	5	6002988	1969612	4022016	2	0	1475760	[394525 789108 2371124 2448231]
+bridge	2	2	4	mixed	natural	1	pass0												2	1	2448231	2371124	394111	1	2448231	0
+bridge	2	2	4	mixed	natural	1	pass1												1	0	2371124	0	394656	1	2371124	0
+bridge	2	2	4	mixed	natural	1	reopen	3518464	3461120	13	5	1972400	1968816	0	0	0	1475760	[394111 394525 394656 789108]
+bridge	2	2	4	mixed	natural		identity																				8
+bridge	2	2	4	mixed	natural	2	after-ingest	11919360	11853824	17	9	11196758	9698734	1474248	1	0	632351	[394111 394525 394656 789108 2212835 2267943 2371507 2372073]
+bridge	2	2	4	mixed	natural	2	before-maint	11931648	11853824	17	9	11196758	3152311	8020671	3	1	632351	[394111 394525 394656 789108 2212835 2267943 2371507 2372073]
+bridge	2	2	4	mixed	natural	2	pass0												4	2	2372073	4480778	395075	2	4743580	0
+bridge	2	2	4	mixed	natural	2	pass1												2	1	2267943	2212835	394935	1	2267943	0
+bridge	2	2	4	mixed	natural	2	reopen	5705728	5627904	16	8	4975245	3151055	1813838	1	0	632351	[394111 394525 394656 394935 395075 789108 2212835]
+bridge	2	2	4	mixed	natural		identity																				14
+bridge	2	32	16	clustered	forced	0	after-ingest	5451776	5419008	8	1	5416221	5406157	0	0	0	0	[5416221]
+bridge	2	32	16	clustered	forced	0	before-maint	5459968	5419008	9	1	5416221	1182752	4223405	1	0	0	[5416221]
+bridge	2	32	16	clustered	forced	0	pass0												1	0	5416221	0	1183551	1	5416221	0
+bridge	2	32	16	clustered	forced	0	pass1												0	0	0	0	0	0	0	0
+bridge	2	32	16	clustered	forced	0	reopen	1224704	1183744	9	1	1183551	1181359	0	0	0	0	[1183551]
+bridge	2	32	16	clustered	forced		identity																				4
+bridge	2	32	16	clustered	forced	1	after-ingest	6664192	6619136	10	2	6611187	6598355	0	0	0	0	[1183551 5427636]
+bridge	2	32	16	clustered	forced	1	before-maint	6676480	6619136	10	2	6611187	1969611	4628744	1	0	0	[1183551 5427636]
+bridge	2	32	16	clustered	forced	1	pass0												1	0	5427636	0	788686	1	5427636	0
+bridge	2	32	16	clustered	forced	1	pass1												0	0	0	0	0	0	0	0
+bridge	2	32	16	clustered	forced	1	reopen	2031616	1974272	10	2	1972237	1968813	0	0	0	0	[788686 1183551]
+bridge	2	32	16	clustered	forced		identity																				8
+bridge	2	32	16	clustered	forced	2	after-ingest	10424320	10358784	11	3	10351749	10330581	0	0	0	0	[788686 1183551 8379512]
+bridge	2	32	16	clustered	forced	2	before-maint	10436608	10358784	11	3	10351749	3152308	7178273	1	0	0	[788686 1183551 8379512]
+bridge	2	32	16	clustered	forced	2	pass0												1	0	8379512	0	1184650	1	8379512	0
+bridge	2	32	16	clustered	forced	2	pass1												0	0	0	0	0	0	0	0
+bridge	2	32	16	clustered	forced	2	reopen	3239936	3162112	11	3	3156887	3150503	0	0	0	0	[788686 1183551 1184650]
+bridge	2	32	16	clustered	forced		identity																				14
+bridge	2	32	16	mixed	forced	0	after-ingest	5455872	5423104	8	1	5416221	5406157	0	0	0	0	[5416221]
+bridge	2	32	16	mixed	forced	0	before-maint	5464064	5423104	9	1	5416221	1182752	4223405	1	0	0	[5416221]
+bridge	2	32	16	mixed	forced	0	pass0												1	0	5416221	0	1183551	1	5416221	0
+bridge	2	32	16	mixed	forced	0	pass1												0	0	0	0	0	0	0	0
+bridge	2	32	16	mixed	forced	0	reopen	1224704	1183744	9	1	1183551	1181359	0	0	0	0	[1183551]
+bridge	2	32	16	mixed	forced		identity																				4
+bridge	2	32	16	mixed	forced	1	after-ingest	6668288	6619136	10	2	6611183	6598351	0	0	0	0	[1183551 5427632]
+bridge	2	32	16	mixed	forced	1	before-maint	6676480	6619136	10	2	6611183	1969610	4628741	1	0	0	[1183551 5427632]
+bridge	2	32	16	mixed	forced	1	pass0												1	0	5427632	0	788684	1	5427632	0
+bridge	2	32	16	mixed	forced	1	pass1												0	0	0	0	0	0	0	0
+bridge	2	32	16	mixed	forced	1	reopen	2031616	1974272	10	2	1972235	1968811	0	0	0	0	[788684 1183551]
+bridge	2	32	16	mixed	forced		identity																				8
+bridge	2	32	16	mixed	forced	2	after-ingest	10424320	10358784	11	3	10351743	10330575	0	0	0	0	[788684 1183551 8379508]
+bridge	2	32	16	mixed	forced	2	before-maint	10436608	10358784	11	3	10351743	3152304	7178271	1	0	0	[788684 1183551 8379508]
+bridge	2	32	16	mixed	forced	2	pass0												1	0	8379508	0	1184652	1	8379508	0
+bridge	2	32	16	mixed	forced	2	pass1												0	0	0	0	0	0	0	0
+bridge	2	32	16	mixed	forced	2	reopen	3239936	3162112	11	3	3156887	3150503	0	0	0	0	[788684 1183551 1184652]
+bridge	2	32	16	mixed	forced		identity																				14
+bridge	2	32	4	clustered	forced	0	after-ingest	5451776	5419008	8	1	5416220	5406156	0	0	0	0	[5416220]
+bridge	2	32	4	clustered	forced	0	before-maint	5459968	5419008	9	1	5416220	1182752	4223404	1	0	0	[5416220]
+bridge	2	32	4	clustered	forced	0	pass0												1	1	0	5416220	0	0	0	0
+bridge	2	32	4	clustered	forced	0	pass1												1	1	0	5416220	0	0	0	0
+bridge	2	32	4	clustered	forced	0	reopen	5459968	5419008	9	1	5416220	1182752	4223404	1	0	0	[5416220]
+bridge	2	32	4	clustered	forced		identity																				4
+bridge	2	32	4	clustered	forced	1	after-ingest	10899456	10850304	10	2	10843857	6599749	4223404	1	0	0	[5416220 5427637]
+bridge	2	32	4	clustered	forced	1	before-maint	10907648	10850304	10	2	10843857	1971004	8852149	2	0	0	[5416220 5427637]
+bridge	2	32	4	clustered	forced	1	pass0												2	2	0	10843857	0	0	0	0
+bridge	2	32	4	clustered	forced	1	pass1												2	2	0	10843857	0	0	0	0
+bridge	2	32	4	clustered	forced	1	reopen	10907648	10850304	10	2	10843857	1971004	8852149	2	0	0	[5416220 5427637]
+bridge	2	32	4	clustered	forced		identity																				8
+bridge	2	32	4	clustered	forced	2	after-ingest	19296256	19230720	11	3	19223367	10332770	8852149	2	0	0	[5416220 5427637 8379510]
+bridge	2	32	4	clustered	forced	2	before-maint	19308544	19230720	11	3	19223367	3154498	16030421	3	0	0	[5416220 5427637 8379510]
+bridge	2	32	4	clustered	forced	2	pass0												3	3	0	19223367	0	0	0	0
+bridge	2	32	4	clustered	forced	2	pass1												3	3	0	19223367	0	0	0	0
+bridge	2	32	4	clustered	forced	2	reopen	19308544	19230720	11	3	19223367	3154498	16030421	3	0	0	[5416220 5427637 8379510]
+bridge	2	32	4	clustered	forced		identity																				14
+bridge	2	32	4	mixed	forced	0	after-ingest	5451776	5419008	8	1	5416219	5406155	0	0	0	0	[5416219]
+bridge	2	32	4	mixed	forced	0	before-maint	5459968	5419008	9	1	5416219	1182752	4223403	1	0	0	[5416219]
+bridge	2	32	4	mixed	forced	0	pass0												1	1	0	5416219	0	0	0	0
+bridge	2	32	4	mixed	forced	0	pass1												1	1	0	5416219	0	0	0	0
+bridge	2	32	4	mixed	forced	0	reopen	5459968	5419008	9	1	5416219	1182752	4223403	1	0	0	[5416219]
+bridge	2	32	4	mixed	forced		identity																				4
+bridge	2	32	4	mixed	forced	1	after-ingest	10899456	10850304	10	2	10843854	6599747	4223403	1	0	0	[5416219 5427635]
+bridge	2	32	4	mixed	forced	1	before-maint	10907648	10850304	10	2	10843854	1971004	8852146	2	0	0	[5416219 5427635]
+bridge	2	32	4	mixed	forced	1	pass0												2	2	0	10843854	0	0	0	0
+bridge	2	32	4	mixed	forced	1	pass1												2	2	0	10843854	0	0	0	0
+bridge	2	32	4	mixed	forced	1	reopen	10907648	10850304	10	2	10843854	1971004	8852146	2	0	0	[5416219 5427635]
+bridge	2	32	4	mixed	forced		identity																				8
+bridge	2	32	4	mixed	forced	2	after-ingest	19296256	19230720	11	3	19223361	10332767	8852146	2	0	0	[5416219 5427635 8379507]
+bridge	2	32	4	mixed	forced	2	before-maint	19308544	19230720	11	3	19223361	3154498	16030415	3	0	0	[5416219 5427635 8379507]
+bridge	2	32	4	mixed	forced	2	pass0												3	3	0	19223361	0	0	0	0
+bridge	2	32	4	mixed	forced	2	pass1												3	3	0	19223361	0	0	0	0
+bridge	2	32	4	mixed	forced	2	reopen	19308544	19230720	11	3	19223361	3154498	16030415	3	0	0	[5416219 5427635 8379507]
+bridge	2	32	4	mixed	forced		identity																				14
+bridge	2	32	4	mixed	natural	0	after-ingest	5443584	5410816	8	1	0	0	0	0	0	5410748	[]
+bridge	2	32	4	mixed	natural	0	before-maint	5451776	5410816	9	1	0	0	0	0	0	5410748	[]
+bridge	2	32	4	mixed	natural	0	pass0												0	0	0	0	0	0	0	0
+bridge	2	32	4	mixed	natural	0	pass1												0	0	0	0	0	0	0	0
+bridge	2	32	4	mixed	natural	0	reopen	5451776	5410816	9	1	0	0	0	0	0	5410748	[]
+bridge	2	32	4	mixed	natural		identity																				4
+bridge	2	32	4	mixed	natural	1	after-ingest	10883072	10833920	9	1	0	0	0	0	0	10832583	[]
+bridge	2	32	4	mixed	natural	1	before-maint	10903552	10846208	9	1	10843775	1971004	8852147	1	0	0	[10843775]
+bridge	2	32	4	mixed	natural	1	pass0												1	1	0	10843775	0	0	0	0
+bridge	2	32	4	mixed	natural	1	pass1												1	1	0	10843775	0	0	0	0
+bridge	2	32	4	mixed	natural	1	reopen	10903552	10846208	9	1	10843775	1971004	8852147	1	0	0	[10843775]
+bridge	2	32	4	mixed	natural		identity																				8
+bridge	2	32	4	mixed	natural	2	after-ingest	19283968	19218432	10	2	10843775	1971004	8852147	1	0	8369881	[10843775]
+bridge	2	32	4	mixed	natural	2	before-maint	19296256	19218432	10	2	10843775	1971004	8852147	1	0	8369881	[10843775]
+bridge	2	32	4	mixed	natural	2	pass0												1	1	0	10843775	0	0	0	0
+bridge	2	32	4	mixed	natural	2	pass1												1	1	0	10843775	0	0	0	0
+bridge	2	32	4	mixed	natural	2	reopen	19296256	19218432	10	2	10843775	1971004	8852147	1	0	8369881	[10843775]
+bridge	2	32	4	mixed	natural		identity																				14
+bridge	2	8	4	mixed	forced	0	after-ingest	5451776	5419008	8	1	5416217	5406153	0	0	0	0	[5416217]
+bridge	2	8	4	mixed	forced	0	before-maint	5459968	5419008	9	1	5416217	1182750	4223403	1	0	0	[5416217]
+bridge	2	8	4	mixed	forced	0	pass0												1	1	0	5416217	0	0	0	0
+bridge	2	8	4	mixed	forced	0	pass1												1	1	0	5416217	0	0	0	0
+bridge	2	8	4	mixed	forced	0	reopen	5459968	5419008	9	1	5416217	1182750	4223403	1	0	0	[5416217]
+bridge	2	8	4	mixed	forced		identity																				4
+bridge	2	8	4	mixed	forced	1	after-ingest	10899456	10850304	10	2	10843854	6599747	4223403	1	0	0	[5416217 5427637]
+bridge	2	8	4	mixed	forced	1	before-maint	10907648	10850304	10	2	10843854	1971002	8852148	2	0	0	[5416217 5427637]
+bridge	2	8	4	mixed	forced	1	pass0												2	2	0	10843854	0	0	0	0
+bridge	2	8	4	mixed	forced	1	pass1												2	2	0	10843854	0	0	0	0
+bridge	2	8	4	mixed	forced	1	reopen	10907648	10850304	10	2	10843854	1971002	8852148	2	0	0	[5416217 5427637]
+bridge	2	8	4	mixed	forced		identity																				8
+bridge	2	8	4	mixed	forced	2	after-ingest	19296256	19230720	11	3	19223365	10332769	8852148	2	0	0	[5416217 5427637 8379511]
+bridge	2	8	4	mixed	forced	2	before-maint	19308544	19230720	11	3	19223365	3154497	16030420	3	0	0	[5416217 5427637 8379511]
+bridge	2	8	4	mixed	forced	2	pass0												3	3	0	19223365	0	0	0	0
+bridge	2	8	4	mixed	forced	2	pass1												3	3	0	19223365	0	0	0	0
+bridge	2	8	4	mixed	forced	2	reopen	19308544	19230720	11	3	19223365	3154497	16030420	3	0	0	[5416217 5427637 8379511]
+bridge	2	8	4	mixed	forced		identity																				14
+bridge	2	8	4	mixed	natural	0	after-ingest	5443584	5410816	8	1	0	0	0	0	0	5410746	[]
+bridge	2	8	4	mixed	natural	0	before-maint	5451776	5410816	9	1	0	0	0	0	0	5410746	[]
+bridge	2	8	4	mixed	natural	0	pass0												0	0	0	0	0	0	0	0
+bridge	2	8	4	mixed	natural	0	pass1												0	0	0	0	0	0	0	0
+bridge	2	8	4	mixed	natural	0	reopen	5451776	5410816	9	1	0	0	0	0	0	5410746	[]
+bridge	2	8	4	mixed	natural		identity																				4
+bridge	2	8	4	mixed	natural	1	after-ingest	10895360	10846208	10	2	8575726	4336691	4223403	1	0	2265360	[8575726]
+bridge	2	8	4	mixed	natural	1	before-maint	10903552	10846208	10	2	8575726	1576693	6983401	1	0	2265360	[8575726]
+bridge	2	8	4	mixed	natural	1	pass0												1	1	0	8575726	0	0	0	0
+bridge	2	8	4	mixed	natural	1	pass1												1	1	0	8575726	0	0	0	0
+bridge	2	8	4	mixed	natural	1	reopen	10903552	10846208	10	2	8575726	1576693	6983401	1	0	2265360	[8575726]
+bridge	2	8	4	mixed	natural		identity																				8
+bridge	2	8	4	mixed	natural	2	after-ingest	19288064	19222528	11	3	17009302	8123299	8852147	2	0	2211553	[8433576 8575726]
+bridge	2	8	4	mixed	natural	2	before-maint	19300352	19222528	11	3	17009302	2759907	14215539	2	0	2211553	[8433576 8575726]
+bridge	2	8	4	mixed	natural	2	pass0												2	2	0	17009302	0	0	0	0
+bridge	2	8	4	mixed	natural	2	pass1												2	2	0	17009302	0	0	0	0
+bridge	2	8	4	mixed	natural	2	reopen	19300352	19222528	11	3	17009302	2759907	14215539	2	0	2211553	[8433576 8575726]
+bridge	2	8	4	mixed	natural		identity																				14
+bridge	3	1	4	mixed	forced	0	after-ingest	5459968	5427200	12	5	5416541	5406157	0	0	0	0	[474151 1184755 1184943 1185322 1387370]
+bridge	3	1	4	mixed	forced	0	before-maint	5468160	5427200	13	5	5416541	1182752	4223405	2	3	0	[474151 1184755 1184943 1185322 1387370]
+bridge	3	1	4	mixed	forced	0	pass0												4	0	1387370	0	394524	4	4231786	0
+bridge	3	1	4	mixed	forced	0	pass1												0	0	0	0	0	0	0	0
+bridge	3	1	4	mixed	forced	0	reopen	1626112	1585152	10	2	1579279	1182303	394128	1	0	0	[394524 1184755]
+bridge	3	1	4	mixed	forced		identity																				4
+bridge	3	1	4	mixed	forced	1	after-ingest	7077888	7028736	15	7	7007234	6599298	394128	1	0	0	[394524 487956 1184000 1184755 1185508 1185698 1384793]
+bridge	3	1	4	mixed	forced	1	before-maint	7086080	7028736	15	7	7007234	1970554	5022872	3	3	0	[394524 487956 1184000 1184755 1185508 1185698 1384793]
+bridge	3	1	4	mixed	forced	1	pass0												5	0	2568793	0	788686	5	5427955	0
+bridge	3	1	4	mixed	forced	1	pass1												0	0	0	0	0	0	0	0
+bridge	3	1	4	mixed	forced	1	reopen	2433024	2375680	11	3	2367965	1969757	394128	1	0	0	[394524 788686 1184755]
+bridge	3	1	4	mixed	forced		identity																				8
+bridge	3	1	4	mixed	forced	2	after-ingest	10833920	10768384	18	10	10747957	10331525	394128	1	0	0	[394524 788686 1028069 1184755 1185321 1185700 1185889 1186075 1186265 1422673]
+bridge	3	1	4	mixed	forced	2	before-maint	10846208	10768384	18	10	10747957	3153252	7572401	4	4	0	[394524 788686 1028069 1184755 1185321 1185700 1185889 1186075 1186265 1422673]
+bridge	3	1	4	mixed	forced	2	pass0												7	0	3794637	0	1184648	7	8379992	0
+bridge	3	1	4	mixed	forced	2	pass1												0	0	0	0	0	0	0	0
+bridge	3	1	4	mixed	forced	2	reopen	3641344	3563520	12	4	3552613	3151445	394128	1	0	0	[394524 788686 1184648 1184755]
+bridge	3	1	4	mixed	forced		identity																				14
+bridge	3	1	4	mixed	natural	0	after-ingest	5459968	5427200	12	5	4942389	4932949	0	0	0	473619	[1184755 1184943 1185322 1387369]
+bridge	3	1	4	mixed	natural	0	before-maint	5468160	5427200	13	5	4942389	1182751	3750198	2	2	473619	[1184755 1184943 1185322 1387369]
+bridge	3	1	4	mixed	natural	0	pass0												3	0	1387369	0	394524	3	3757634	0
+bridge	3	1	4	mixed	natural	0	pass1												0	0	0	0	0	0	0	0
+bridge	3	1	4	mixed	natural	0	reopen	2101248	2060288	11	3	1579279	1182303	394128	1	0	473619	[394524 1184755]
+bridge	3	1	4	mixed	natural		identity																				4
+bridge	3	1	4	mixed	natural	1	after-ingest	7548928	7499776	15	7	6597892	5717981	867335	2	0	882257	[394524 1184755 1184943 1185696 1263180 1384794]
+bridge	3	1	4	mixed	natural	1	before-maint	7557120	7499776	15	7	6597892	1970554	4614762	3	2	882257	[394524 1184755 1184943 1185696 1263180 1384794]
+bridge	3	1	4	mixed	natural	1	pass0												4	0	2647974	0	788686	4	5018613	0
+bridge	3	1	4	mixed	natural	1	pass1												0	0	0	0	0	0	0	0
+bridge	3	1	4	mixed	natural	1	reopen	3317760	3260416	12	4	2367965	1969757	394128	1	0	882257	[394524 788686 1184755]
+bridge	3	1	4	mixed	natural		identity																				8
+bridge	3	1	4	mixed	natural	2	after-ingest	11722752	11657216	19	11	10998382	9699673	1275445	2	0	632351	[394524 788686 1184755 1185132 1185511 1186076 1186076 1186643 1278305 1422674]
+bridge	3	1	4	mixed	natural	2	before-maint	11735040	11657216	19	11	10998382	3153251	7821867	4	4	632351	[394524 788686 1184755 1185132 1185511 1186076 1186076 1186643 1278305 1422674]
+bridge	3	1	4	mixed	natural	2	pass0												7	0	3558230	0	1184650	7	8630417	0
+bridge	3	1	4	mixed	natural	2	pass1												0	0	0	0	0	0	0	0
+bridge	3	1	4	mixed	natural	2	reopen	4276224	4198400	13	5	3552615	3151447	394128	1	0	632351	[394524 788686 1184650 1184755]
+bridge	3	1	4	mixed	natural		identity																				14
+bridge	3	2	4	clustered	forced	0	after-ingest	5455872	5423104	10	3	5416379	5406155	0	0	0	0	[869230 2177719 2369430]
+bridge	3	2	4	clustered	forced	0	before-maint	5464064	5423104	11	3	5416379	1182752	4223403	1	2	0	[869230 2177719 2369430]
+bridge	3	2	4	clustered	forced	0	pass0												2	0	0	0	0	2	3046949	0
+bridge	3	2	4	clustered	forced	0	pass1												0	0	0	0	0	0	0	0
+bridge	3	2	4	clustered	forced	0	reopen	2412544	2371584	9	1	2369430	1182752	1182566	1	0	0	[2369430]
+bridge	3	2	4	clustered	forced		identity																				4
+bridge	3	2	4	clustered	forced	1	after-ingest	7856128	7806976	12	4	7797221	6599743	1182566	1	0	0	[883411 2175333 2369047 2369430]
+bridge	3	2	4	clustered	forced	1	before-maint	7864320	7806976	12	4	7797221	1971002	5811307	2	2	0	[883411 2175333 2369047 2369430]
+bridge	3	2	4	clustered	forced	1	pass0												3	0	2369047	0	788684	3	5427791	0
+bridge	3	2	4	clustered	forced	1	pass1												0	0	0	0	0	0	0	0
+bridge	3	2	4	clustered	forced	1	reopen	3219456	3162112	10	2	3158114	1970204	1182566	1	0	0	[788684 2369430]
+bridge	3	2	4	clustered	forced		identity																				8
+bridge	3	2	4	clustered	forced	2	after-ingest	11616256	11550720	14	6	11537867	10331973	1182566	1	0	0	[788684 1423337 2212458 2369430 2371506 2372452]
+bridge	3	2	4	clustered	forced	2	before-maint	11628544	11550720	14	6	11537867	3153699	8360840	2	3	0	[788684 1423337 2212458 2369430 2371506 2372452]
+bridge	3	2	4	clustered	forced	2	pass0												3	0	0	0	0	3	6007301	0
+bridge	3	2	4	clustered	forced	2	pass1												0	0	0	0	0	0	0	0
+bridge	3	2	4	clustered	forced	2	reopen	5615616	5537792	11	3	5530566	3153699	2365875	2	0	0	[788684 2369430 2372452]
+bridge	3	2	4	clustered	forced		identity																				14
+bridge	3	2	4	mixed	forced	0	after-ingest	5455872	5423104	10	3	5416381	5406157	0	0	0	0	[869231 2177532 2369618]
+bridge	3	2	4	mixed	forced	0	before-maint	5464064	5423104	11	3	5416381	1182752	4223405	2	1	0	[869231 2177532 2369618]
+bridge	3	2	4	mixed	forced	0	pass0												3	1	2177532	2369618	394525	2	3046763	0
+bridge	3	2	4	mixed	forced	0	pass1												1	0	2369618	0	789105	1	2369618	0
+bridge	3	2	4	mixed	forced	0	reopen	1228800	1187840	10	2	1183630	1181358	0	0	0	0	[394525 789105]
+bridge	3	2	4	mixed	forced		identity																				4
+bridge	3	2	4	mixed	forced	1	after-ingest	6668288	6619136	13	5	6611427	6598355	0	0	0	0	[394525 789105 883413 2174955 2369429]
+bridge	3	2	4	mixed	forced	1	before-maint	6676480	6619136	13	5	6611427	1969610	4628745	2	1	0	[394525 789105 883413 2174955 2369429]
+bridge	3	2	4	mixed	forced	1	pass0												3	1	2369429	2174955	394110	2	3252842	0
+bridge	3	2	4	mixed	forced	1	pass1												1	0	2174955	0	394656	1	2174955	0
+bridge	3	2	4	mixed	forced	1	reopen	2039808	1982464	12	4	1972396	1968812	0	0	0	0	[394110 394525 394656 789105]
+bridge	3	2	4	mixed	forced		identity																				8
+bridge	3	2	4	mixed	forced	2	after-ingest	10436608	10371072	16	8	10352149	10330581	0	0	0	0	[394110 394525 394656 789105 1423337 2213025 2371130 2372261]
+bridge	3	2	4	mixed	forced	2	before-maint	10448896	10371072	16	8	10352149	3152307	7178274	3	1	0	[394110 394525 394656 789105 1423337 2213025 2371130 2372261]
+bridge	3	2	4	mixed	forced	2	pass0												4	2	2372261	4584155	395075	2	3795598	0
+bridge	3	2	4	mixed	forced	2	pass1												2	1	2371130	2213025	394937	1	2371130	0
+bridge	3	2	4	mixed	forced	2	reopen	5070848	4993024	15	7	4975433	3151053	1813932	1	0	0	[394110 394525 394656 394937 395075 789105 2213025]
+bridge	3	2	4	mixed	forced		identity																				14
+bridge	3	2	4	mixed	natural	0	after-ingest	5451776	5419008	10	3	4547150	4538638	0	0	0	868283	[2177532 2369618]
+bridge	3	2	4	mixed	natural	0	before-maint	5459968	5419008	11	3	4547150	1182752	3355886	2	0	868283	[2177532 2369618]
+bridge	3	2	4	mixed	natural	0	pass0												2	1	2177532	2369618	394525	1	2177532	0
+bridge	3	2	4	mixed	natural	0	pass1												1	0	2369618	0	789107	1	2369618	0
+bridge	3	2	4	mixed	natural	0	reopen	2097152	2056192	11	3	1183632	1181360	0	0	0	868283	[394525 789107]
+bridge	3	2	4	mixed	natural		identity																				4
+bridge	3	2	4	mixed	natural	1	after-ingest	7536640	7487488	13	5	6002986	5124107	867519	1	0	1475759	[394525 789107 2371124 2448230]
+bridge	3	2	4	mixed	natural	1	before-maint	7544832	7487488	13	5	6002986	1969611	4022015	2	0	1475759	[394525 789107 2371124 2448230]
+bridge	3	2	4	mixed	natural	1	pass0												2	1	2448230	2371124	394111	1	2448230	0
+bridge	3	2	4	mixed	natural	1	pass1												1	0	2371124	0	394656	1	2371124	0
+bridge	3	2	4	mixed	natural	1	reopen	3518464	3461120	13	5	1972399	1968815	0	0	0	1475759	[394111 394525 394656 789107]
+bridge	3	2	4	mixed	natural		identity																				8
+bridge	3	2	4	mixed	natural	2	after-ingest	11915264	11849728	17	9	11196755	9698732	1474247	1	0	632351	[394111 394525 394656 789107 2212834 2267942 2371507 2372073]
+bridge	3	2	4	mixed	natural	2	before-maint	11927552	11849728	17	9	11196755	3152310	8020669	3	1	632351	[394111 394525 394656 789107 2212834 2267942 2371507 2372073]
+bridge	3	2	4	mixed	natural	2	pass0												4	2	2372073	4480776	395075	2	4743580	0
+bridge	3	2	4	mixed	natural	2	pass1												2	1	2267942	2212834	394936	1	2267942	0
+bridge	3	2	4	mixed	natural	2	reopen	5705728	5627904	16	8	4975244	3151055	1813837	1	0	632351	[394111 394525 394656 394936 395075 789107 2212834]
+bridge	3	2	4	mixed	natural		identity																				14
+bridge	3	32	16	clustered	forced	0	after-ingest	5451776	5419008	8	1	5416221	5406157	0	0	0	0	[5416221]
+bridge	3	32	16	clustered	forced	0	before-maint	5459968	5419008	9	1	5416221	1182752	4223405	1	0	0	[5416221]
+bridge	3	32	16	clustered	forced	0	pass0												1	0	5416221	0	1183554	1	5416221	0
+bridge	3	32	16	clustered	forced	0	pass1												0	0	0	0	0	0	0	0
+bridge	3	32	16	clustered	forced	0	reopen	1224704	1183744	9	1	1183554	1181362	0	0	0	0	[1183554]
+bridge	3	32	16	clustered	forced		identity																				4
+bridge	3	32	16	clustered	forced	1	after-ingest	6660096	6615040	10	2	6611190	6598358	0	0	0	0	[1183554 5427636]
+bridge	3	32	16	clustered	forced	1	before-maint	6672384	6615040	10	2	6611190	1969614	4628744	1	0	0	[1183554 5427636]
+bridge	3	32	16	clustered	forced	1	pass0												1	0	5427636	0	788684	1	5427636	0
+bridge	3	32	16	clustered	forced	1	pass1												0	0	0	0	0	0	0	0
+bridge	3	32	16	clustered	forced	1	reopen	2031616	1974272	10	2	1972238	1968814	0	0	0	0	[788684 1183554]
+bridge	3	32	16	clustered	forced		identity																				8
+bridge	3	32	16	clustered	forced	2	after-ingest	10420224	10354688	11	3	10351750	10330582	0	0	0	0	[788684 1183554 8379512]
+bridge	3	32	16	clustered	forced	2	before-maint	10432512	10354688	11	3	10351750	3152309	7178273	1	0	0	[788684 1183554 8379512]
+bridge	3	32	16	clustered	forced	2	pass0												1	0	8379512	0	1184650	1	8379512	0
+bridge	3	32	16	clustered	forced	2	pass1												0	0	0	0	0	0	0	0
+bridge	3	32	16	clustered	forced	2	reopen	3239936	3162112	11	3	3156888	3150504	0	0	0	0	[788684 1183554 1184650]
+bridge	3	32	16	clustered	forced		identity																				14
+bridge	3	32	16	mixed	forced	0	after-ingest	5451776	5419008	8	1	5416220	5406156	0	0	0	0	[5416220]
+bridge	3	32	16	mixed	forced	0	before-maint	5459968	5419008	9	1	5416220	1182752	4223404	1	0	0	[5416220]
+bridge	3	32	16	mixed	forced	0	pass0												1	0	5416220	0	1183551	1	5416220	0
+bridge	3	32	16	mixed	forced	0	pass1												0	0	0	0	0	0	0	0
+bridge	3	32	16	mixed	forced	0	reopen	1224704	1183744	9	1	1183551	1181359	0	0	0	0	[1183551]
+bridge	3	32	16	mixed	forced		identity																				4
+bridge	3	32	16	mixed	forced	1	after-ingest	6668288	6619136	10	2	6611188	6598356	0	0	0	0	[1183551 5427637]
+bridge	3	32	16	mixed	forced	1	before-maint	6676480	6619136	10	2	6611188	1969611	4628745	1	0	0	[1183551 5427637]
+bridge	3	32	16	mixed	forced	1	pass0												1	0	5427637	0	788684	1	5427637	0
+bridge	3	32	16	mixed	forced	1	pass1												0	0	0	0	0	0	0	0
+bridge	3	32	16	mixed	forced	1	reopen	2031616	1974272	10	2	1972235	1968811	0	0	0	0	[788684 1183551]
+bridge	3	32	16	mixed	forced		identity																				8
+bridge	3	32	16	mixed	forced	2	after-ingest	10424320	10358784	11	3	10351747	10330579	0	0	0	0	[788684 1183551 8379512]
+bridge	3	32	16	mixed	forced	2	before-maint	10436608	10358784	11	3	10351747	3152306	7178273	1	0	0	[788684 1183551 8379512]
+bridge	3	32	16	mixed	forced	2	pass0												1	0	8379512	0	1184651	1	8379512	0
+bridge	3	32	16	mixed	forced	2	pass1												0	0	0	0	0	0	0	0
+bridge	3	32	16	mixed	forced	2	reopen	3239936	3162112	11	3	3156886	3150502	0	0	0	0	[788684 1183551 1184651]
+bridge	3	32	16	mixed	forced		identity																				14
+bridge	3	32	4	clustered	forced	0	after-ingest	5451776	5419008	8	1	5416218	5406154	0	0	0	0	[5416218]
+bridge	3	32	4	clustered	forced	0	before-maint	5459968	5419008	9	1	5416218	1182752	4223402	1	0	0	[5416218]
+bridge	3	32	4	clustered	forced	0	pass0												1	1	0	5416218	0	0	0	0
+bridge	3	32	4	clustered	forced	0	pass1												1	1	0	5416218	0	0	0	0
+bridge	3	32	4	clustered	forced	0	reopen	5459968	5419008	9	1	5416218	1182752	4223402	1	0	0	[5416218]
+bridge	3	32	4	clustered	forced		identity																				4
+bridge	3	32	4	clustered	forced	1	after-ingest	10899456	10850304	10	2	10843853	6599747	4223402	1	0	0	[5416218 5427635]
+bridge	3	32	4	clustered	forced	1	before-maint	10907648	10850304	10	2	10843853	1971003	8852146	2	0	0	[5416218 5427635]
+bridge	3	32	4	clustered	forced	1	pass0												2	2	0	10843853	0	0	0	0
+bridge	3	32	4	clustered	forced	1	pass1												2	2	0	10843853	0	0	0	0
+bridge	3	32	4	clustered	forced	1	reopen	10907648	10850304	10	2	10843853	1971003	8852146	2	0	0	[5416218 5427635]
+bridge	3	32	4	clustered	forced		identity																				8
+bridge	3	32	4	clustered	forced	2	after-ingest	19300352	19234816	11	3	19223364	10332770	8852146	2	0	0	[5416218 5427635 8379511]
+bridge	3	32	4	clustered	forced	2	before-maint	19312640	19234816	11	3	19223364	3154498	16030418	3	0	0	[5416218 5427635 8379511]
+bridge	3	32	4	clustered	forced	2	pass0												3	3	0	19223364	0	0	0	0
+bridge	3	32	4	clustered	forced	2	pass1												3	3	0	19223364	0	0	0	0
+bridge	3	32	4	clustered	forced	2	reopen	19312640	19234816	11	3	19223364	3154498	16030418	3	0	0	[5416218 5427635 8379511]
+bridge	3	32	4	clustered	forced		identity																				14
+bridge	3	32	4	mixed	forced	0	after-ingest	5451776	5419008	8	1	5416219	5406155	0	0	0	0	[5416219]
+bridge	3	32	4	mixed	forced	0	before-maint	5459968	5419008	9	1	5416219	1182752	4223403	1	0	0	[5416219]
+bridge	3	32	4	mixed	forced	0	pass0												1	1	0	5416219	0	0	0	0
+bridge	3	32	4	mixed	forced	0	pass1												1	1	0	5416219	0	0	0	0
+bridge	3	32	4	mixed	forced	0	reopen	5459968	5419008	9	1	5416219	1182752	4223403	1	0	0	[5416219]
+bridge	3	32	4	mixed	forced		identity																				4
+bridge	3	32	4	mixed	forced	1	after-ingest	10899456	10850304	10	2	10843851	6599744	4223403	1	0	0	[5416219 5427632]
+bridge	3	32	4	mixed	forced	1	before-maint	10907648	10850304	10	2	10843851	1971002	8852145	2	0	0	[5416219 5427632]
+bridge	3	32	4	mixed	forced	1	pass0												2	2	0	10843851	0	0	0	0
+bridge	3	32	4	mixed	forced	1	pass1												2	2	0	10843851	0	0	0	0
+bridge	3	32	4	mixed	forced	1	reopen	10907648	10850304	10	2	10843851	1971002	8852145	2	0	0	[5416219 5427632]
+bridge	3	32	4	mixed	forced		identity																				8
+bridge	3	32	4	mixed	forced	2	after-ingest	19296256	19230720	11	3	19223360	10332767	8852145	2	0	0	[5416219 5427632 8379509]
+bridge	3	32	4	mixed	forced	2	before-maint	19308544	19230720	11	3	19223360	3154497	16030415	3	0	0	[5416219 5427632 8379509]
+bridge	3	32	4	mixed	forced	2	pass0												3	3	0	19223360	0	0	0	0
+bridge	3	32	4	mixed	forced	2	pass1												3	3	0	19223360	0	0	0	0
+bridge	3	32	4	mixed	forced	2	reopen	19308544	19230720	11	3	19223360	3154497	16030415	3	0	0	[5416219 5427632 8379509]
+bridge	3	32	4	mixed	forced		identity																				14
+bridge	3	32	4	mixed	natural	0	after-ingest	5447680	5414912	8	1	0	0	0	0	0	5410747	[]
+bridge	3	32	4	mixed	natural	0	before-maint	5455872	5414912	9	1	0	0	0	0	0	5410747	[]
+bridge	3	32	4	mixed	natural	0	pass0												0	0	0	0	0	0	0	0
+bridge	3	32	4	mixed	natural	0	pass1												0	0	0	0	0	0	0	0
+bridge	3	32	4	mixed	natural	0	reopen	5455872	5414912	9	1	0	0	0	0	0	5410747	[]
+bridge	3	32	4	mixed	natural		identity																				4
+bridge	3	32	4	mixed	natural	1	after-ingest	10887168	10838016	9	1	0	0	0	0	0	10832583	[]
+bridge	3	32	4	mixed	natural	1	before-maint	10907648	10850304	9	1	10843775	1971004	8852147	1	0	0	[10843775]
+bridge	3	32	4	mixed	natural	1	pass0												1	1	0	10843775	0	0	0	0
+bridge	3	32	4	mixed	natural	1	pass1												1	1	0	10843775	0	0	0	0
+bridge	3	32	4	mixed	natural	1	reopen	10907648	10850304	9	1	10843775	1971004	8852147	1	0	0	[10843775]
+bridge	3	32	4	mixed	natural		identity																				8
+bridge	3	32	4	mixed	natural	2	after-ingest	19288064	19222528	10	2	10843775	1971004	8852147	1	0	8369878	[10843775]
+bridge	3	32	4	mixed	natural	2	before-maint	19300352	19222528	10	2	10843775	1971004	8852147	1	0	8369878	[10843775]
+bridge	3	32	4	mixed	natural	2	pass0												1	1	0	10843775	0	0	0	0
+bridge	3	32	4	mixed	natural	2	pass1												1	1	0	10843775	0	0	0	0
+bridge	3	32	4	mixed	natural	2	reopen	19300352	19222528	10	2	10843775	1971004	8852147	1	0	8369878	[10843775]
+bridge	3	32	4	mixed	natural		identity																				14
+bridge	3	8	4	mixed	forced	0	after-ingest	5451776	5419008	8	1	5416220	5406156	0	0	0	0	[5416220]
+bridge	3	8	4	mixed	forced	0	before-maint	5459968	5419008	9	1	5416220	1182752	4223404	1	0	0	[5416220]
+bridge	3	8	4	mixed	forced	0	pass0												1	1	0	5416220	0	0	0	0
+bridge	3	8	4	mixed	forced	0	pass1												1	1	0	5416220	0	0	0	0
+bridge	3	8	4	mixed	forced	0	reopen	5459968	5419008	9	1	5416220	1182752	4223404	1	0	0	[5416220]
+bridge	3	8	4	mixed	forced		identity																				4
+bridge	3	8	4	mixed	forced	1	after-ingest	10895360	10850304	10	2	10843857	6599749	4223404	1	0	0	[5416220 5427637]
+bridge	3	8	4	mixed	forced	1	before-maint	10907648	10850304	10	2	10843857	1971004	8852149	2	0	0	[5416220 5427637]
+bridge	3	8	4	mixed	forced	1	pass0												2	2	0	10843857	0	0	0	0
+bridge	3	8	4	mixed	forced	1	pass1												2	2	0	10843857	0	0	0	0
+bridge	3	8	4	mixed	forced	1	reopen	10907648	10850304	10	2	10843857	1971004	8852149	2	0	0	[5416220 5427637]
+bridge	3	8	4	mixed	forced		identity																				8
+bridge	3	8	4	mixed	forced	2	after-ingest	19300352	19234816	11	3	19223368	10332771	8852149	2	0	0	[5416220 5427637 8379511]
+bridge	3	8	4	mixed	forced	2	before-maint	19312640	19234816	11	3	19223368	3154497	16030423	3	0	0	[5416220 5427637 8379511]
+bridge	3	8	4	mixed	forced	2	pass0												3	3	0	19223368	0	0	0	0
+bridge	3	8	4	mixed	forced	2	pass1												3	3	0	19223368	0	0	0	0
+bridge	3	8	4	mixed	forced	2	reopen	19312640	19234816	11	3	19223368	3154497	16030423	3	0	0	[5416220 5427637 8379511]
+bridge	3	8	4	mixed	forced		identity																				14
+bridge	3	8	4	mixed	natural	0	after-ingest	5443584	5410816	8	1	0	0	0	0	0	5410748	[]
+bridge	3	8	4	mixed	natural	0	before-maint	5451776	5410816	9	1	0	0	0	0	0	5410748	[]
+bridge	3	8	4	mixed	natural	0	pass0												0	0	0	0	0	0	0	0
+bridge	3	8	4	mixed	natural	0	pass1												0	0	0	0	0	0	0	0
+bridge	3	8	4	mixed	natural	0	reopen	5451776	5410816	9	1	0	0	0	0	0	5410748	[]
+bridge	3	8	4	mixed	natural		identity																				4
+bridge	3	8	4	mixed	natural	1	after-ingest	10895360	10846208	10	2	8575729	4336692	4223405	1	0	2265360	[8575729]
+bridge	3	8	4	mixed	natural	1	before-maint	10903552	10846208	10	2	8575729	1576693	6983404	1	0	2265360	[8575729]
+bridge	3	8	4	mixed	natural	1	pass0												1	1	0	8575729	0	0	0	0
+bridge	3	8	4	mixed	natural	1	pass1												1	1	0	8575729	0	0	0	0
+bridge	3	8	4	mixed	natural	1	reopen	10903552	10846208	10	2	8575729	1576693	6983404	1	0	2265360	[8575729]
+bridge	3	8	4	mixed	natural		identity																				8
+bridge	3	8	4	mixed	natural	2	after-ingest	19288064	19222528	11	3	17009305	8123299	8852150	2	0	2211556	[8433576 8575729]
+bridge	3	8	4	mixed	natural	2	before-maint	19300352	19222528	11	3	17009305	2759907	14215542	2	0	2211556	[8433576 8575729]
+bridge	3	8	4	mixed	natural	2	pass0												2	2	0	17009305	0	0	0	0
+bridge	3	8	4	mixed	natural	2	pass1												2	2	0	17009305	0	0	0	0
+bridge	3	8	4	mixed	natural	2	reopen	19300352	19222528	11	3	17009305	2759907	14215542	2	0	2211556	[8433576 8575729]
+bridge	3	8	4	mixed	natural		identity																				14

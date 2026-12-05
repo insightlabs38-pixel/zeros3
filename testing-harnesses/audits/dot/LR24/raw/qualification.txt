@@ -1,0 +1,31 @@
+--- PASS: TestDF37RotateActiveSegmentPlacesHistory (2.00s)
+--- PASS: TestDF37RotateThreshold (0.63s)
+--- PASS: TestDF37RotateConcurrentCommits (0.82s)
+--- PASS: TestDF37RotateSealFailure (0.11s)
+--- PASS: TestDF37RotateCrash (0.13s)
+--- PASS: TestDF37RunnerContinuesBacklog (0.66s)
+--- PASS: TestDF37ContinuationRule (0.00s)
+--- PASS: TestDF37SealedPackKeyFNV (0.00s)
+--- PASS: TestDF37ClassifyOneWalk (0.48s)
+--- PASS: TestDF37RotateWaitsForQuiet (0.33s)
+--- PASS: TestDF37RotateQuarterRule (0.07s)
+--- PASS: TestFB05RewriteBudgetRetiresDeadSeparately (0.31s)
+--- PASS: TestP1C_SmallPutUsesSegmentAndSurvivesRestart (0.02s)
+--- PASS: TestP1C_GCAndRepackReclaimDeadRecordsAndKeepLiveOnes (0.11s)
+--- PASS: TestP1C_MultipartCopyAndBundleRoundTripThroughSegments (0.02s)
+--- PASS: TestP1C_TierMoveCarriesInlineManifests (0.13s)
+--- PASS: TestP1C_TierMoveAllSealsAndSkipsOpenSegments (0.07s)
+--- PASS: TestP2_CachedManifestSurvivesSegmentSealAndRepack (0.87s)
+--- PASS: TestDeleteObjects_HistoryPruneGC (0.03s)
+Race target=1 MiB, holdout, budget=4 MiB:
+LR24CONFIG targetB=1048576 budgetMiB=4 clustered=false natural=false keepEvery=8
+LR24IDENTITY signed=6 snapshotAndExpired=ok
+LR24IDENTITY signed=12 snapshotAndExpired=ok
+LR24IDENTITY signed=18 snapshotAndExpired=ok
+--- PASS: TestLR24SegmentRetention (4.76s)
+Race target=32 MiB, holdout, budget=4 MiB:
+LR24CONFIG targetB=33554432 budgetMiB=4 clustered=false natural=false keepEvery=8
+LR24IDENTITY signed=6 snapshotAndExpired=ok
+LR24IDENTITY signed=12 snapshotAndExpired=ok
+LR24IDENTITY signed=18 snapshotAndExpired=ok
+--- PASS: TestLR24SegmentRetention (2.49s)
