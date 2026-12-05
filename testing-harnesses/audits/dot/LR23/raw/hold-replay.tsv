@@ -1,0 +1,5 @@
+candidate	benchmark	pairs	stock_ns	new_ns	ns_paired_pct	faster_pairs	stock_B	new_B	stock_allocs	new_allocs	cpu_paired_pct	cpu_faster_pairs
+inline	BenchmarkLR23HoldoutReplay/grep	3	1131499743.000	1191324037.000	2.95	1	109092192	109092192	114622	114622	3.63	1
+inline	BenchmarkLR23HoldoutReplay/tar	3	1278918527.000	1199246653.000	-6.23	2	66537392	66537392	14433	14433	-4.74	2
+prefix	BenchmarkLR23HoldoutReplay/grep	3	1131499743.000	1127929939.000	2.91	1	109092192	109092192	114622	114622	1.71	1
+prefix	BenchmarkLR23HoldoutReplay/tar	3	1278918527.000	1230559004.000	-6.41	2	66537392	66537392	14433	14433	-5.85	2

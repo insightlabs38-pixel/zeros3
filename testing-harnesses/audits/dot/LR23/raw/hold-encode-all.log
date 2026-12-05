@@ -1,0 +1,150 @@
+
+=== FILE hold-encode-inline-1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23HoldoutEncode/grep/p0         	       1	1385642837 ns/op	  12.19 MB/s	1362171000 cpu-ns/op	87178064 B/op	  148626 allocs/op
+BenchmarkLR23HoldoutEncode/grep/p7         	       1	1042650614 ns/op	  16.20 MB/s	1042535000 cpu-ns/op	87384464 B/op	  150354 allocs/op
+BenchmarkLR23HoldoutEncode/tar/p0          	       1	1446779418 ns/op	  14.42 MB/s	1421367000 cpu-ns/op	10920336 B/op	   12665 allocs/op
+BenchmarkLR23HoldoutEncode/tar/p7          	       1	 922459823 ns/op	  22.62 MB/s	 920360000 cpu-ns/op	12109128 B/op	   13432 allocs/op
+PASS
+
+=== FILE hold-encode-inline-2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23HoldoutEncode/grep/p0         	       1	1146905010 ns/op	  14.73 MB/s	1146774000 cpu-ns/op	87178064 B/op	  148625 allocs/op
+BenchmarkLR23HoldoutEncode/grep/p7         	       1	1040954628 ns/op	  16.23 MB/s	1024166000 cpu-ns/op	87384496 B/op	  150355 allocs/op
+BenchmarkLR23HoldoutEncode/tar/p0          	       1	1280610491 ns/op	  16.30 MB/s	1266780000 cpu-ns/op	10920336 B/op	   12665 allocs/op
+BenchmarkLR23HoldoutEncode/tar/p7          	       1	 934832461 ns/op	  22.32 MB/s	 934583000 cpu-ns/op	12109128 B/op	   13432 allocs/op
+PASS
+
+=== FILE hold-encode-inline-3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23HoldoutEncode/grep/p0         	       1	1561717234 ns/op	  10.82 MB/s	1542388000 cpu-ns/op	87178032 B/op	  148625 allocs/op
+BenchmarkLR23HoldoutEncode/grep/p7         	       1	1107943515 ns/op	  15.25 MB/s	1107556000 cpu-ns/op	87384496 B/op	  150355 allocs/op
+BenchmarkLR23HoldoutEncode/tar/p0          	       1	1507723899 ns/op	  13.84 MB/s	1491578000 cpu-ns/op	10920336 B/op	   12665 allocs/op
+BenchmarkLR23HoldoutEncode/tar/p7          	       1	1003555740 ns/op	  20.80 MB/s	1003439000 cpu-ns/op	12109128 B/op	   13432 allocs/op
+PASS
+
+=== FILE hold-encode-inline-4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23HoldoutEncode/grep/p0         	       1	1195017564 ns/op	  14.14 MB/s	1189032000 cpu-ns/op	87178032 B/op	  148625 allocs/op
+BenchmarkLR23HoldoutEncode/grep/p7         	       1	 888519217 ns/op	  19.02 MB/s	 888352000 cpu-ns/op	87384480 B/op	  150355 allocs/op
+BenchmarkLR23HoldoutEncode/tar/p0          	       1	1262693648 ns/op	  16.53 MB/s	1257533000 cpu-ns/op	10920336 B/op	   12665 allocs/op
+BenchmarkLR23HoldoutEncode/tar/p7          	       1	 938273036 ns/op	  22.24 MB/s	 938169000 cpu-ns/op	12109128 B/op	   13432 allocs/op
+PASS
+
+=== FILE hold-encode-inline-5.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23HoldoutEncode/grep/p0         	       1	1198831878 ns/op	  14.09 MB/s	1198611000 cpu-ns/op	87178048 B/op	  148626 allocs/op
+BenchmarkLR23HoldoutEncode/grep/p7         	       1	 886753258 ns/op	  19.05 MB/s	 886613000 cpu-ns/op	87384480 B/op	  150354 allocs/op
+BenchmarkLR23HoldoutEncode/tar/p0          	       1	1308350497 ns/op	  15.95 MB/s	1308347000 cpu-ns/op	10920336 B/op	   12665 allocs/op
+BenchmarkLR23HoldoutEncode/tar/p7          	       1	 929055908 ns/op	  22.46 MB/s	 928689000 cpu-ns/op	12109128 B/op	   13432 allocs/op
+PASS
+
+=== FILE hold-encode-prefix-1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23HoldoutEncode/grep/p0         	       1	1225879894 ns/op	  13.78 MB/s	1209568000 cpu-ns/op	87178064 B/op	  148625 allocs/op
+BenchmarkLR23HoldoutEncode/grep/p7         	       1	1115557745 ns/op	  15.15 MB/s	1100610000 cpu-ns/op	87384480 B/op	  150355 allocs/op
+BenchmarkLR23HoldoutEncode/tar/p0          	       1	1353275317 ns/op	  15.42 MB/s	1353163000 cpu-ns/op	10920336 B/op	   12665 allocs/op
+BenchmarkLR23HoldoutEncode/tar/p7          	       1	1016504778 ns/op	  20.53 MB/s	1005253000 cpu-ns/op	12109128 B/op	   13432 allocs/op
+PASS
+
+=== FILE hold-encode-prefix-2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23HoldoutEncode/grep/p0         	       1	1198814548 ns/op	  14.09 MB/s	1185881000 cpu-ns/op	87178080 B/op	  148626 allocs/op
+BenchmarkLR23HoldoutEncode/grep/p7         	       1	 970830524 ns/op	  17.40 MB/s	 969723000 cpu-ns/op	87384464 B/op	  150354 allocs/op
+BenchmarkLR23HoldoutEncode/tar/p0          	       1	1301722822 ns/op	  16.03 MB/s	1283835000 cpu-ns/op	10920336 B/op	   12665 allocs/op
+BenchmarkLR23HoldoutEncode/tar/p7          	       1	1008571078 ns/op	  20.69 MB/s	 989007000 cpu-ns/op	12109128 B/op	   13432 allocs/op
+PASS
+
+=== FILE hold-encode-prefix-3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23HoldoutEncode/grep/p0         	       1	1154523104 ns/op	  14.63 MB/s	1154379000 cpu-ns/op	87178064 B/op	  148625 allocs/op
+BenchmarkLR23HoldoutEncode/grep/p7         	       1	 992448038 ns/op	  17.02 MB/s	 976893000 cpu-ns/op	87384496 B/op	  150355 allocs/op
+BenchmarkLR23HoldoutEncode/tar/p0          	       1	1326400720 ns/op	  15.73 MB/s	1326326000 cpu-ns/op	10920336 B/op	   12665 allocs/op
+BenchmarkLR23HoldoutEncode/tar/p7          	       1	 988446020 ns/op	  21.11 MB/s	 976026000 cpu-ns/op	12109128 B/op	   13432 allocs/op
+PASS
+
+=== FILE hold-encode-prefix-4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23HoldoutEncode/grep/p0         	       1	1084761306 ns/op	  15.58 MB/s	1084636000 cpu-ns/op	87178048 B/op	  148625 allocs/op
+BenchmarkLR23HoldoutEncode/grep/p7         	       1	 869894823 ns/op	  19.42 MB/s	 869758000 cpu-ns/op	87384480 B/op	  150355 allocs/op
+BenchmarkLR23HoldoutEncode/tar/p0          	       1	1246394210 ns/op	  16.74 MB/s	1240626000 cpu-ns/op	10920336 B/op	   12665 allocs/op
+BenchmarkLR23HoldoutEncode/tar/p7          	       1	 874821532 ns/op	  23.86 MB/s	 874730000 cpu-ns/op	12109128 B/op	   13432 allocs/op
+PASS
+
+=== FILE hold-encode-prefix-5.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23HoldoutEncode/grep/p0         	       1	1357725546 ns/op	  12.44 MB/s	1322417000 cpu-ns/op	87178064 B/op	  148626 allocs/op
+BenchmarkLR23HoldoutEncode/grep/p7         	       1	 935425826 ns/op	  18.06 MB/s	 934914000 cpu-ns/op	87384480 B/op	  150354 allocs/op
+BenchmarkLR23HoldoutEncode/tar/p0          	       1	1353216545 ns/op	  15.42 MB/s	1320124000 cpu-ns/op	10920336 B/op	   12665 allocs/op
+BenchmarkLR23HoldoutEncode/tar/p7          	       1	 952085263 ns/op	  21.92 MB/s	 952026000 cpu-ns/op	12109128 B/op	   13432 allocs/op
+PASS
+
+=== FILE hold-encode-stock-1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23HoldoutEncode/grep/p0         	       1	1319275986 ns/op	  12.81 MB/s	1292988000 cpu-ns/op	87178064 B/op	  148626 allocs/op
+BenchmarkLR23HoldoutEncode/grep/p7         	       1	 940110868 ns/op	  17.97 MB/s	 940079000 cpu-ns/op	87384464 B/op	  150354 allocs/op
+BenchmarkLR23HoldoutEncode/tar/p0          	       1	1323487435 ns/op	  15.77 MB/s	1301962000 cpu-ns/op	10920336 B/op	   12665 allocs/op
+BenchmarkLR23HoldoutEncode/tar/p7          	       1	 925990794 ns/op	  22.54 MB/s	 925076000 cpu-ns/op	12109128 B/op	   13432 allocs/op
+PASS
+
+=== FILE hold-encode-stock-2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23HoldoutEncode/grep/p0         	       1	1261653385 ns/op	  13.39 MB/s	1242163000 cpu-ns/op	87178064 B/op	  148625 allocs/op
+BenchmarkLR23HoldoutEncode/grep/p7         	       1	 953262396 ns/op	  17.72 MB/s	 953202000 cpu-ns/op	87384496 B/op	  150355 allocs/op
+BenchmarkLR23HoldoutEncode/tar/p0          	       1	1366150015 ns/op	  15.28 MB/s	1353458000 cpu-ns/op	10920336 B/op	   12665 allocs/op
+BenchmarkLR23HoldoutEncode/tar/p7          	       1	1053773800 ns/op	  19.80 MB/s	1053663000 cpu-ns/op	12109128 B/op	   13432 allocs/op
+PASS
+
+=== FILE hold-encode-stock-3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23HoldoutEncode/grep/p0         	       1	1261150445 ns/op	  13.40 MB/s	1250061000 cpu-ns/op	87178064 B/op	  148625 allocs/op
+BenchmarkLR23HoldoutEncode/grep/p7         	       1	 906396717 ns/op	  18.64 MB/s	 906231000 cpu-ns/op	87384480 B/op	  150355 allocs/op
+BenchmarkLR23HoldoutEncode/tar/p0          	       1	1319814939 ns/op	  15.81 MB/s	1307860000 cpu-ns/op	10920336 B/op	   12665 allocs/op
+BenchmarkLR23HoldoutEncode/tar/p7          	       1	 926969626 ns/op	  22.51 MB/s	 926821000 cpu-ns/op	12109128 B/op	   13432 allocs/op
+PASS
+
+=== FILE hold-encode-stock-4.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23HoldoutEncode/grep/p0         	       1	1131518439 ns/op	  14.93 MB/s	1124631000 cpu-ns/op	87178048 B/op	  148625 allocs/op
+BenchmarkLR23HoldoutEncode/grep/p7         	       1	 948117645 ns/op	  17.82 MB/s	 948014000 cpu-ns/op	87384480 B/op	  150355 allocs/op
+BenchmarkLR23HoldoutEncode/tar/p0          	       1	1261736563 ns/op	  16.54 MB/s	1261662000 cpu-ns/op	10920336 B/op	   12665 allocs/op
+BenchmarkLR23HoldoutEncode/tar/p7          	       1	 890290839 ns/op	  23.44 MB/s	 890196000 cpu-ns/op	12109128 B/op	   13432 allocs/op
+PASS
+
+=== FILE hold-encode-stock-5.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23HoldoutEncode/grep/p0         	       1	1446454282 ns/op	  11.68 MB/s	1407854000 cpu-ns/op	87178048 B/op	  148625 allocs/op
+BenchmarkLR23HoldoutEncode/grep/p7         	       1	 903845008 ns/op	  18.69 MB/s	 903757000 cpu-ns/op	87384496 B/op	  150355 allocs/op
+BenchmarkLR23HoldoutEncode/tar/p0          	       1	1596567976 ns/op	  13.07 MB/s	1554695000 cpu-ns/op	10920336 B/op	   12665 allocs/op
+BenchmarkLR23HoldoutEncode/tar/p7          	       1	1009465059 ns/op	  20.67 MB/s	1009040000 cpu-ns/op	12109128 B/op	   13432 allocs/op
+PASS

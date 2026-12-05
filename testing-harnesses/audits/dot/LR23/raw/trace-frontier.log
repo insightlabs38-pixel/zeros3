@@ -1,0 +1,21 @@
+=== RUN   TestLR23FrontierTrace
+=== RUN   TestLR23FrontierTrace/curl
+    lr23_trace_frontier_test.go:35: LR23COMPARES family=curl profile=0 frontierRejects=97501380 exactQueries=10081917 before4=3016502 before8=7000658 cacheExact=2122243 cacheExactShort=1350539
+=== RUN   TestLR23FrontierTrace/curl#01
+    lr23_trace_frontier_test.go:35: LR23COMPARES family=curl profile=7 frontierRejects=42846932 exactQueries=6468167 before4=2042609 before8=4598512 cacheExact=1644073 cacheExactShort=1024824
+=== RUN   TestLR23FrontierTrace/lua
+    lr23_trace_frontier_test.go:35: LR23COMPARES family=lua profile=0 frontierRejects=8966200 exactQueries=805199 before4=274875 before8=606488 cacheExact=202080 cacheExactShort=141437
+=== RUN   TestLR23FrontierTrace/lua#01
+    lr23_trace_frontier_test.go:35: LR23COMPARES family=lua profile=7 frontierRejects=4167704 exactQueries=581827 before4=195831 before8=436682 cacheExact=156953 cacheExactShort=105697
+=== RUN   TestLR23FrontierTrace/nginx
+    lr23_trace_frontier_test.go:35: LR23COMPARES family=nginx profile=0 frontierRejects=41582954 exactQueries=3827030 before4=1082372 before8=2531650 cacheExact=877311 cacheExactShort=520535
+=== RUN   TestLR23FrontierTrace/nginx#01
+    lr23_trace_frontier_test.go:35: LR23COMPARES family=nginx profile=7 frontierRejects=15400221 exactQueries=2332978 before4=622087 before8=1473457 cacheExact=627651 cacheExactShort=351131
+--- PASS: TestLR23FrontierTrace (3.45s)
+    --- PASS: TestLR23FrontierTrace/curl (1.40s)
+    --- PASS: TestLR23FrontierTrace/curl#01 (0.90s)
+    --- PASS: TestLR23FrontierTrace/lua (0.11s)
+    --- PASS: TestLR23FrontierTrace/lua#01 (0.08s)
+    --- PASS: TestLR23FrontierTrace/nginx (0.61s)
+    --- PASS: TestLR23FrontierTrace/nginx#01 (0.33s)
+PASS

@@ -1,0 +1,72 @@
+
+=== FILE hold-replay-inline-1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23HoldoutReplay/grep         	       1	1217210346 ns/op	   2.59 MB/s	1186557000 cpu-ns/op	109092192 B/op	  114622 allocs/op
+BenchmarkLR23HoldoutReplay/tar          	       1	1201190818 ns/op	   3.87 MB/s	1188717000 cpu-ns/op	66537392 B/op	   14433 allocs/op
+PASS
+
+=== FILE hold-replay-inline-2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23HoldoutReplay/grep         	       1	1118251475 ns/op	   2.82 MB/s	1118071000 cpu-ns/op	109092192 B/op	  114622 allocs/op
+BenchmarkLR23HoldoutReplay/tar          	       1	1199246653 ns/op	   3.87 MB/s	1199199000 cpu-ns/op	66537392 B/op	   14433 allocs/op
+PASS
+
+=== FILE hold-replay-inline-3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23HoldoutReplay/grep         	       1	1191324037 ns/op	   2.64 MB/s	1184090000 cpu-ns/op	109092192 B/op	  114622 allocs/op
+BenchmarkLR23HoldoutReplay/tar          	       1	1196706344 ns/op	   3.88 MB/s	1196514000 cpu-ns/op	66537392 B/op	   14433 allocs/op
+PASS
+
+=== FILE hold-replay-prefix-1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23HoldoutReplay/grep         	       1	1127929939 ns/op	   2.79 MB/s	1114814000 cpu-ns/op	109092192 B/op	  114622 allocs/op
+BenchmarkLR23HoldoutReplay/tar          	       1	1242875352 ns/op	   3.74 MB/s	1223404000 cpu-ns/op	66537392 B/op	   14433 allocs/op
+PASS
+
+=== FILE hold-replay-prefix-2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23HoldoutReplay/grep         	       1	1111591986 ns/op	   2.83 MB/s	1098770000 cpu-ns/op	109092192 B/op	  114622 allocs/op
+BenchmarkLR23HoldoutReplay/tar          	       1	1196995499 ns/op	   3.88 MB/s	1185294000 cpu-ns/op	66537392 B/op	   14433 allocs/op
+PASS
+
+=== FILE hold-replay-prefix-3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23HoldoutReplay/grep         	       1	1228812914 ns/op	   2.56 MB/s	1207098000 cpu-ns/op	109092328 B/op	  114624 allocs/op
+BenchmarkLR23HoldoutReplay/tar          	       1	1230559004 ns/op	   3.78 MB/s	1230457000 cpu-ns/op	66537392 B/op	   14433 allocs/op
+PASS
+
+=== FILE hold-replay-stock-1.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23HoldoutReplay/grep         	       1	1096065883 ns/op	   2.87 MB/s	1096049000 cpu-ns/op	109092192 B/op	  114622 allocs/op
+BenchmarkLR23HoldoutReplay/tar          	       1	1130276831 ns/op	   4.11 MB/s	1130195000 cpu-ns/op	66537392 B/op	   14433 allocs/op
+PASS
+
+=== FILE hold-replay-stock-2.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23HoldoutReplay/grep         	       1	1131499743 ns/op	   2.78 MB/s	1131506000 cpu-ns/op	109092176 B/op	  114622 allocs/op
+BenchmarkLR23HoldoutReplay/tar          	       1	1278918527 ns/op	   3.63 MB/s	1258925000 cpu-ns/op	66537392 B/op	   14433 allocs/op
+PASS
+
+=== FILE hold-replay-stock-3.log ===
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkLR23HoldoutReplay/grep         	       1	1157223345 ns/op	   2.72 MB/s	1142624000 cpu-ns/op	109092192 B/op	  114622 allocs/op
+BenchmarkLR23HoldoutReplay/tar          	       1	1447831913 ns/op	   3.21 MB/s	1420325000 cpu-ns/op	66537392 B/op	   14433 allocs/op
+PASS
