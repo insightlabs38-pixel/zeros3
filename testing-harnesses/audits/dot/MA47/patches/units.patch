@@ -1,0 +1,37 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -83081,18 +83081,9 @@
+ // authPieceEnds splits an in-memory blob the way authPieceWriter does: pieces of xdPieceSize, aligned to
+ // the header and frame programs when the blob is an xd envelope. It returns each piece's end offset.
+ func authPieceEnds(blob []byte) []int {
+-	var units []int64
+-	if h, more, err := xdParseHeader(blob); err == nil && !more && h.total == int64(len(blob)) {
+-		units = append(units, h.hdrLen)
+-		for _, f := range h.frames {
+-			units = append(units, f.plen)
+-		}
+-	} else {
+-		units = []int64{int64(len(blob))}
+-	}
+ 	var ends []int
+ 	start, end := 0, 0
+-	for _, n := range units {
++	unit := func(n int64) {
+ 		if fill := int64(end - start); fill > 0 && (fill+n > xdPieceSize || fill >= authAlignFill) {
+ 			ends, start = append(ends, end), end
+ 		}
+@@ -83100,6 +83091,14 @@
+ 			ends = append(ends, start+xdPieceSize)
+ 		}
+ 	}
++	if h, more, err := xdParseHeader(blob); err == nil && !more && h.total == int64(len(blob)) {
++		unit(h.hdrLen)
++		for _, f := range h.frames {
++			unit(f.plen)
++		}
++	} else {
++		unit(int64(len(blob)))
++	}
+ 	if end > start {
+ 		ends = append(ends, end)
+ 	}

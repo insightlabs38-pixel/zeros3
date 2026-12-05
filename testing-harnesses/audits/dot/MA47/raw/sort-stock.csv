@@ -1,0 +1,9 @@
+benchmark,samples,median_ns,median_B,median_allocs,min_ns,max_ns
+BenchmarkMA47Order/unique/4096,4,771191.5,56.0,2.0,738567.0,828755.0
+BenchmarkMA47Order/unique/65536,4,23346268.0,56.0,2.0,21699640.0,27105655.0
+BenchmarkMA47Order/ties/4096,4,835093.0,56.0,2.0,763666.0,1404113.0
+BenchmarkMA47Order/ties/65536,4,34197386.0,56.0,2.0,24861273.0,38281212.0
+BenchmarkMA47Order/mixed/4096,4,858256.5,56.0,2.0,799837.0,989269.0
+BenchmarkMA47Order/mixed/65536,4,25358855.5,56.0,2.0,24007082.0,32889932.0
+BenchmarkMA47Order/ordered/4096,4,44937.0,56.0,2.0,43744.0,58963.0
+BenchmarkMA47Order/ordered/65536,4,849753.0,56.0,2.0,780154.0,1139245.0

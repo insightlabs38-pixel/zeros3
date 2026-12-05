@@ -1,0 +1,17 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -82966,10 +82966,12 @@
+ 	if j < len(out) && out[j] == v {
+ 		return
+ 	}
+-	out = append(out, 0)
++	if len(out) < a.k {
++		out = append(out, 0)
++	}
+ 	copy(out[j+1:], out[j:])
+ 	out[j] = v
+-	a.out = out[:min(len(out), a.k)]
++	a.out = out
+ }
+ 
+ func authFeatures(b []byte, k int) []uint64 {

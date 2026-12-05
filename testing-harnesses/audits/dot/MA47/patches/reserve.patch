@@ -1,0 +1,22 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -83115,7 +83115,8 @@
+ 	defer b.Abort()
+ 	var ps []authPiece
+ 	off := 0
+-	for _, end := range authPieceEnds(blob) {
++	ends := authPieceEnds(blob)
++	for _, end := range ends {
+ 		if err := ctx.Err(); err != nil {
+ 			return nil, err
+ 		}
+@@ -83123,6 +83124,9 @@
+ 		if err != nil {
+ 			return nil, err
+ 		}
++		if ps == nil {
++			ps = make([]authPiece, 0, len(ends))
++		}
+ 		ps = append(ps, authPiece{sum, int64(end - off)})
+ 		off = end
+ 	}

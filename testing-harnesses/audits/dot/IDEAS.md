@@ -208,3 +208,9 @@ Exact ordered scratch partitions can shrink the explicit active arrays while wri
 
 ### LR32-IDEA-02: Observe real occupancy before dense reserve
 Whole-epoch dense capacity reduces size-class churn near full native tables but can be much more expensive just beyond a boundary. Inspect existing reachability events vs unique keys on multiple stores before hint tuning. Preserve full exact hashes and existing ordinal semantics; capacity uncertainty must affect cost only, never result validity.
+
+### MA47-IDEA-01: Minimize exact proof destination scratch further
+Main proof and cold probe contexts remain deliberately independent. Today a separate narrow probe destination is allocated once per proof. Consider reusing its already-consumed whole-proof buffer only if writer and hash lifetime are verified, size handling exact, and the next probe never mistakes failed bytes for evidence. This is a smaller candidate than the verified proof-buffer patch and is not promoted.
+
+### MA47-IDEA-02: Price actual oldest-index cache hit shapes before changing indexing
+authIdxCache already deduplicates concurrent index builds by exact immutable content identity and admits only complete builds. Measure depth/reuse profiles before replacing its simple order slice; do not reuse a build under differing index-policy parameters. No cache issue proven here, distinct from MA45's native program second-entry MRU.

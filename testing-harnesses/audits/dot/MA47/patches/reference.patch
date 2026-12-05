@@ -1,0 +1,215 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -82966,10 +82966,12 @@
+ 	if j < len(out) && out[j] == v {
+ 		return
+ 	}
+-	out = append(out, 0)
++	if len(out) < a.k {
++		out = append(out, 0)
++	}
+ 	copy(out[j+1:], out[j:])
+ 	out[j] = v
+-	a.out = out[:min(len(out), a.k)]
++	a.out = out
+ }
+ 
+ func authFeatures(b []byte, k int) []uint64 {
+@@ -82979,7 +82981,10 @@
+ 	// Bottom-k is mergeable: each worker scans the window starts of one slice (reading xdWindow-1 bytes past it) and
+ 	// the slices' sketches are merged, which is exactly the sketch of the whole.
+ 	const slice = 4 << 20
+-	n := len(b) - xdWindow + 1 // window starts
++	n := len(b) - xdWindow + 1
++	if n <= slice {
++		return authSketchRange(b, 0, n, k).out
++	} // window starts
+ 	parts := (n + slice - 1) / slice
+ 	sks := make([]authSketch, parts)
+ 	var wg sync.WaitGroup
+@@ -82990,16 +82995,7 @@
+ 		go func() {
+ 			defer func() { <-sem; wg.Done() }()
+ 			a, e := p*slice, min((p+1)*slice, n)
+-			sk := authSketch{k: k}
+-			h := xdWindowHash(b[a:])
+-			for i := a; ; i++ {
+-				sk.add(xdMix(h))
+-				if i+1 >= e {
+-					break
+-				}
+-				h = (h-(uint64(b[i])+1)*xdPow)*xdP + uint64(b[i+xdWindow]) + 1
+-			}
+-			sks[p] = sk
++			sks[p] = authSketchRange(b, a, e, k)
+ 		}()
+ 	}
+ 	wg.Wait()
+@@ -83012,6 +83008,20 @@
+ 	return sk.out
+ }
+ 
++// authSketchRange scans a validated contiguous range of window starts.
++func authSketchRange(b []byte, a, e, k int) authSketch {
++	sk := authSketch{k: k}
++	h := xdWindowHash(b[a:])
++	for i := a; ; i++ {
++		sk.add(xdMix(h))
++		if i+1 >= e {
++			break
++		}
++		h = (h-(uint64(b[i])+1)*xdPow)*xdP + uint64(b[i+xdWindow]) + 1
++	}
++	return sk
++}
++
+ // authSketchAt is authFeatures over a stream, in blocks, with no whole-object buffer.
+ // authSketchBufs holds the read buffers of authSketchAt: an index build
+ // sketches every content, most of them small, and a fresh 1 MiB buffer each
+@@ -83031,7 +83041,8 @@
+ 		if m == 0 && err != nil {
+ 			return nil, err
+ 		}
+-		for _, c := range buf[:m] {
++		head := min(xdWindow, m)
++		for _, c := range buf[:head] {
+ 			if n >= xdWindow {
+ 				h = (h-(uint64(ring[n%xdWindow])+1)*xdPow)*xdP + uint64(c) + 1
+ 			} else {
+@@ -83043,6 +83054,18 @@
+ 				sk.add(xdMix(h))
+ 			}
+ 		}
++		// Windows after the head are wholly inside this read buffer.
++		// Only the final ring state is required for the next read.
++		if m > head {
++			for i, c := range buf[head:m] {
++				h = (h-(uint64(buf[i])+1)*xdPow)*xdP + uint64(c) + 1
++				sk.add(xdMix(h))
++			}
++			n += m - head
++			for i, c := range buf[m-xdWindow : m] {
++				ring[(n-xdWindow+i)%xdWindow] = c
++			}
++		}
+ 		off += int64(m)
+ 	}
+ 	return sk.out, nil
+@@ -83081,18 +83104,9 @@
+ // authPieceEnds splits an in-memory blob the way authPieceWriter does: pieces of xdPieceSize, aligned to
+ // the header and frame programs when the blob is an xd envelope. It returns each piece's end offset.
+ func authPieceEnds(blob []byte) []int {
+-	var units []int64
+-	if h, more, err := xdParseHeader(blob); err == nil && !more && h.total == int64(len(blob)) {
+-		units = append(units, h.hdrLen)
+-		for _, f := range h.frames {
+-			units = append(units, f.plen)
+-		}
+-	} else {
+-		units = []int64{int64(len(blob))}
+-	}
+ 	var ends []int
+ 	start, end := 0, 0
+-	for _, n := range units {
++	unit := func(n int64) {
+ 		if fill := int64(end - start); fill > 0 && (fill+n > xdPieceSize || fill >= authAlignFill) {
+ 			ends, start = append(ends, end), end
+ 		}
+@@ -83100,6 +83114,14 @@
+ 			ends = append(ends, start+xdPieceSize)
+ 		}
+ 	}
++	if h, more, err := xdParseHeader(blob); err == nil && !more && h.total == int64(len(blob)) {
++		unit(h.hdrLen)
++		for _, f := range h.frames {
++			unit(f.plen)
++		}
++	} else {
++		unit(int64(len(blob)))
++	}
+ 	if end > start {
+ 		ends = append(ends, end)
+ 	}
+@@ -83115,7 +83137,8 @@
+ 	defer b.Abort()
+ 	var ps []authPiece
+ 	off := 0
+-	for _, end := range authPieceEnds(blob) {
++	ends := authPieceEnds(blob)
++	for _, end := range ends {
+ 		if err := ctx.Err(); err != nil {
+ 			return nil, err
+ 		}
+@@ -83123,6 +83146,9 @@
+ 		if err != nil {
+ 			return nil, err
+ 		}
++		if ps == nil {
++			ps = make([]authPiece, 0, len(ends))
++		}
+ 		ps = append(ps, authPiece{sum, int64(end - off)})
+ 		off = end
+ 	}
+@@ -83205,7 +83231,7 @@
+ 		b.wc = nil
+ 	}
+ 	h := sha256.New()
+-	buf := make([]byte, authReadPiece)
++	buf := make([]byte, min(authReadPiece, max(0, body.Size())))
+ 	for off := int64(0); off < body.Size(); {
+ 		if err := runCtx.Err(); err != nil {
+ 			return 0, 0, err
+@@ -83242,6 +83268,7 @@
+ 	if probes > 0 {
+ 		// Cold probes: fresh context so decoded state is not shared.
+ 		var tot int64
++		probeBuf := make([]byte, min(4096, max(0, rec.Size)))
+ 		rng := rand.New(rand.NewPCG(binary.LittleEndian.Uint64(rec.SHA[:8]), 7))
+ 		for i := 0; i < probes; i++ {
+ 			if err := runCtx.Err(); err != nil {
+@@ -83254,7 +83281,7 @@
+ 				return 0, 0, perr
+ 			}
+ 			off := rng.Int64N(max(1, rec.Size-4096))
+-			p4 := make([]byte, min(4096, rec.Size-off))
++			p4 := probeBuf[:min(4096, rec.Size-off)]
+ 			if n, perr := pb.ReadAt(p4, off); n != len(p4) {
+ 				return 0, 0, fmt.Errorf("probe read: %v", perr)
+ 			}
+@@ -83582,14 +83609,7 @@
+ 	if err != nil {
+ 		return m.rep, err
+ 	}
+-	sort.Slice(m.order, func(i, j int) bool {
+-		a, b := m.order[i], m.order[j]
+-		c := cmp.Or(a.t.Compare(b.t), bytes.Compare(a.sha[:], b.sha[:]))
+-		if pol.Order == "newest" {
+-			return c > 0
+-		}
+-		return c < 0
+-	})
++	authOrderMigration(m.order, pol.Order == "newest")
+ 	for _, o := range m.order {
+ 		if o.hasRec {
+ 			if err := m.countAuthorityClosure(o.sha, authoritySeen); err != nil {
+@@ -83636,6 +83656,20 @@
+ 	return m.rep, ctx.Err()
+ }
+ 
++// authOrderMigration sorts by the selected timestamp+exact-digest order.
++func authOrderMigration(order []*authObj, newest bool) {
++	slices.SortFunc(order, func(a, b *authObj) int {
++		c := a.t.Compare(b.t)
++		if c == 0 {
++			c = bytes.Compare(a.sha[:], b.sha[:])
++		}
++		if newest {
++			return -c
++		}
++		return c
++	})
++}
++
+ // authRepAbandonMin is the group size above which a representation group may be abandoned before all its
+ // members are built.
+ const authRepAbandonMin = 16

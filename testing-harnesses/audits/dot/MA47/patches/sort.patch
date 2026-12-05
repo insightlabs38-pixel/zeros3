@@ -1,0 +1,39 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -83582,14 +83582,7 @@
+ 	if err != nil {
+ 		return m.rep, err
+ 	}
+-	sort.Slice(m.order, func(i, j int) bool {
+-		a, b := m.order[i], m.order[j]
+-		c := cmp.Or(a.t.Compare(b.t), bytes.Compare(a.sha[:], b.sha[:]))
+-		if pol.Order == "newest" {
+-			return c > 0
+-		}
+-		return c < 0
+-	})
++	authOrderMigration(m.order, pol.Order == "newest")
+ 	for _, o := range m.order {
+ 		if o.hasRec {
+ 			if err := m.countAuthorityClosure(o.sha, authoritySeen); err != nil {
+@@ -83636,6 +83629,20 @@
+ 	return m.rep, ctx.Err()
+ }
+ 
++// authOrderMigration sorts by the selected timestamp+exact-digest order.
++func authOrderMigration(order []*authObj, newest bool) {
++	slices.SortFunc(order, func(a, b *authObj) int {
++		c := a.t.Compare(b.t)
++		if c == 0 {
++			c = bytes.Compare(a.sha[:], b.sha[:])
++		}
++		if newest {
++			return -c
++		}
++		return c
++	})
++}
++
+ // authRepAbandonMin is the group size above which a representation group may be abandoned before all its
+ // members are built.
+ const authRepAbandonMin = 16

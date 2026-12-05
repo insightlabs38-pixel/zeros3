@@ -1,0 +1,28 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -83205,7 +83205,7 @@
+ 		b.wc = nil
+ 	}
+ 	h := sha256.New()
+-	buf := make([]byte, authReadPiece)
++	buf := make([]byte, min(authReadPiece, max(0, body.Size())))
+ 	for off := int64(0); off < body.Size(); {
+ 		if err := runCtx.Err(); err != nil {
+ 			return 0, 0, err
+@@ -83242,6 +83242,7 @@
+ 	if probes > 0 {
+ 		// Cold probes: fresh context so decoded state is not shared.
+ 		var tot int64
++		probeBuf := make([]byte, min(4096, max(0, rec.Size)))
+ 		rng := rand.New(rand.NewPCG(binary.LittleEndian.Uint64(rec.SHA[:8]), 7))
+ 		for i := 0; i < probes; i++ {
+ 			if err := runCtx.Err(); err != nil {
+@@ -83254,7 +83255,7 @@
+ 				return 0, 0, perr
+ 			}
+ 			off := rng.Int64N(max(1, rec.Size-4096))
+-			p4 := make([]byte, min(4096, rec.Size-off))
++			p4 := probeBuf[:min(4096, rec.Size-off)]
+ 			if n, perr := pb.ReadAt(p4, off); n != len(p4) {
+ 				return 0, 0, fmt.Errorf("probe read: %v", perr)
+ 			}

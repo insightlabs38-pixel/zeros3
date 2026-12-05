@@ -1,0 +1,11 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -83205,7 +83205,7 @@
+ 		b.wc = nil
+ 	}
+ 	h := sha256.New()
+-	buf := make([]byte, authReadPiece)
++	buf := make([]byte, min(authReadPiece, max(0, body.Size())))
+ 	for off := int64(0); off < body.Size(); {
+ 		if err := runCtx.Err(); err != nil {
+ 			return 0, 0, err

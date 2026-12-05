@@ -1,0 +1,7 @@
+benchmark,samples,median_ns,median_B,median_allocs,min_ns,max_ns
+BenchmarkMA47Sketch/slice/small,4,19823.0,1008.0,15.0,18341.0,19962.0
+BenchmarkMA47Sketch/reader/small,4,19479.0,629.5,6.0,18842.0,21051.0
+BenchmarkMA47Sketch/slice/lua.tar,4,4788857.5,1008.0,15.0,4761026.0,4910952.0
+BenchmarkMA47Sketch/reader/lua.tar,4,6310061.5,40093.0,6.0,6133744.0,6580651.0
+BenchmarkMA47Sketch/slice/nginx.tar,4,28272833.5,1897.0,23.0,27467232.0,30058090.0
+BenchmarkMA47Sketch/reader/nginx.tar,4,36900497.0,262688.0,7.0,35115830.0,37307143.0

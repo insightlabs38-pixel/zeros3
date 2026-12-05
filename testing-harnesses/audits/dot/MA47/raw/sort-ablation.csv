@@ -1,0 +1,13 @@
+benchmark,samples,median_ns,median_B,median_allocs,min_ns,max_ns
+BenchmarkMA47OrderAblations/unique/reflect-eager,3,9681566.0,56,2,8042965.0,11552408.0
+BenchmarkMA47OrderAblations/unique/reflect-gated,3,7035960.0,56,2,6562773.0,46556729.0
+BenchmarkMA47OrderAblations/unique/typed-eager,3,7236195.0,0,0,6249198.0,7238576.0
+BenchmarkMA47OrderAblations/unique/typed-gated,3,5361984.0,0,0,4846756.0,5502213.0
+BenchmarkMA47OrderAblations/ties/reflect-eager,3,10042009.0,58,2,9727358.0,12196645.0
+BenchmarkMA47OrderAblations/ties/reflect-gated,3,9184343.0,56,2,9178476.0,9194160.0
+BenchmarkMA47OrderAblations/ties/typed-eager,3,8222583.0,0,0,8051683.0,8760130.0
+BenchmarkMA47OrderAblations/ties/typed-gated,3,8163326.0,0,0,7675543.0,8775759.0
+BenchmarkMA47OrderAblations/mixed/reflect-eager,3,9470976.0,56,2,8887624.0,10197749.0
+BenchmarkMA47OrderAblations/mixed/reflect-gated,3,8225282.0,56,2,7702057.0,8629783.0
+BenchmarkMA47OrderAblations/mixed/typed-eager,3,8590759.0,0,0,7612878.0,33502074.0
+BenchmarkMA47OrderAblations/mixed/typed-gated,3,6332131.0,0,0,6144164.0,6955991.0
