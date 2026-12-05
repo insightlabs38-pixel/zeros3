@@ -199,7 +199,13 @@ func TestMA65NativePublication(t *testing.T) {
 	if os.Getenv("MA65_RETAIN_CONTROL") == "1" {
 		p.RetainDeltaPlans = true
 	}
+	var coldA, coldB runtime.MemStats
+	runtime.ReadMemStats(&coldA)
+	coldStart := time.Now()
 	r, err := l.s.AuthorityOptimize(t.Context(), p)
+	coldNS := time.Since(coldStart).Nanoseconds()
+	runtime.ReadMemStats(&coldB)
+	t.Logf("MA65COLD ns=%d bytes=%d allocs=%d encodes=%d", coldNS, coldB.TotalAlloc-coldA.TotalAlloc, coldB.Mallocs-coldA.Mallocs, r.Encodes)
 	mustOK(t, err)
 	off()
 	if path := os.Getenv("MA65_DECK"); path != "" {

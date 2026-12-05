@@ -1,0 +1,23 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -95220,7 +95220,10 @@
+ // record is still proven against the store before it is published. Research paths (retained plans, fast
+ // re-encoding) and windowed options keep the serial encoder.
+ func (g *rgGraph) prepareDeltas(ctx context.Context, e *rgEval, changed []int32, v int32, state map[int32]string) {
+-	if _, ok := g.prep[e.opt(v)]; ok || g.pol.FastReencode || g.pol.RetainDeltaPlans || g.planWorkers() <= 1 {
++	if o := e.opt(v); g.plans[o.sum] != nil || g.pol.FastReencode || g.planWorkers() <= 1 {
++		return
++	}
++	if _, ok := g.prep[e.opt(v)]; ok {
+ 		return
+ 	}
+ 	if g.prep == nil {
+@@ -95231,7 +95234,7 @@
+ 	start := slices.Index(changed, v)
+ 	for _, u := range changed[max(start, 0):] {
+ 		o := e.opt(u)
+-		if state[u] != "" || o.kind != rgDelta || o.win {
++		if state[u] != "" || o.kind != rgDelta || o.win || g.plans[o.sum] != nil {
+ 			continue
+ 		}
+ 		if _, ok := g.prep[o]; ok {

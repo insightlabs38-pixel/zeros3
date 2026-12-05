@@ -1,0 +1,5 @@
+# Next: LR41
+
+The publication profile points more strongly to rebuilding anchor indexes than to report states, diagnostics or repeat source reads. Follow up with full-text primary literature on variable-size cache admission and eviction, cost-aware/forecast-aware decisions, in-flight coalescing, and shared or reusable anchor construction. Use MA65 exact index and preparation traces as the comparison base, but validate any promising result on a held-out native deck and under the same current 48 MiB budget.
+
+Demand-separated lanes: single-base reuse (resident hits, cold builds, in-flight joins) and multi-base union (uncached, related but semantically distinct). Include online recency, an exact or strong small-instance comparison, bounded plan-known lookahead, weighted CPU rather than treating resident bytes as miss cost, and resistant tail cases. Count memory, extra coordination and prediction overhead along with apply time. Leave mandatory blob hashing, verification, and publication order unchanged. Do not promote an offline replay win as measured engine acceleration.

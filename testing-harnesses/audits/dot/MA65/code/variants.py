@@ -5,7 +5,7 @@ src,dst,variant=sys.argv[1:]
 s=Path(src).read_text()
 modes={
  "stock":(),"status":("status",),"positions":("positions",),"inventory":("inventory",),
- "pieces":("pieces",),"sources":("sources",),"hybrid":("hybrid",),"selected":("status","positions","inventory","pieces","sources"),
+ "pieces":("pieces",),"sources":("sources",),"hybrid":("hybrid",),"meta":("meta",),"selected":("status","positions","inventory","pieces","sources"),
 }
 def ed(a,b):
  global s
@@ -82,6 +82,28 @@ func (g *rgGraph) apply(ctx context.Context, e *rgEval, rep *OptimizeReport) err
   assert s[p:q].count(a)==1
   s=s[:p]+s[p:q].replace(a,'defer b.Abort()\n\tvar ps []authPiece\n\tif len(ends)>1 {ps=make([]authPiece,0,len(ends))}\n\toff := 0',1)+s[q:]
 
+ elif mode=='meta':
+  p0=s.index('func (g *rgGraph) deltaShell(')
+  q0=s.index('\n}',p0)
+  a=s.index('\trec := authRecord{',p0,q0)
+  b=s.index('\to.write += o.meta',a,q0)
+  s=s[:a]+""" n,err:=g.deltaMetadataLen(nd.size,o.bases,ps)
+ if err!=nil {return err}
+ o.meta=g.roundMeta(n)
+"""+s[b:]
+  ed('func (g *rgGraph) deltaShell(', """// deltaMetadataLen prices the exact Delta authority record emitted by deltaShell
+// (generation one and the 16-word sketch), without materializing its digest,
+// hashes, zero sketch or CRC. The actual publication still marshals the record.
+func (g *rgGraph) deltaMetadataLen(size int64,bases []int32,pieces []authPiece) (int64,error) {
+ if size<1 || len(bases)>xdMaxBases || len(pieces)>authMaxPieces {return 0,errAuthLimit}
+ bytes:=func(v uint64) int {return max(1,(bits.Len64(v)+6)/7)}
+ n:=len(authMagic)+3+32+bytes(uint64(size))+1+1+16*8+1+bytes(uint64(len(pieces)))+4
+ for _,b:=range bases {n+=32+bytes(uint64(g.nodes[b].size))}
+ for _,p:=range pieces {n+=32+bytes(uint64(p.Len))}
+ return int64(n),nil
+}
+
+func (g *rgGraph) deltaShell(""")
  elif mode=='hybrid':
   ed('if _, ok := g.prep[e.opt(v)]; ok || g.pol.FastReencode || g.pol.RetainDeltaPlans || g.planWorkers() <= 1 {',
      'if o := e.opt(v); g.plans[o.sum] != nil || g.pol.FastReencode || g.planWorkers() <= 1 {\n  return\n }\n if _, ok := g.prep[e.opt(v)];ok {')

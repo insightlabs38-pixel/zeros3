@@ -1,0 +1,192 @@
+
+--- raw/profile-apply-cum-fanout.txt ---
+File: trace-stock.test
+Build ID: fae73e0efacac07f8975781a27e6d9d705f4c814
+Type: cpu
+Time: 2026-12-05 09:51:32 EST
+Duration: 1.34s, Total samples = 170ms (12.66%)
+Active filters:
+   tagfocus=phase:apply
+Showing nodes accounting for 90ms, 52.94% of 170ms total
+Showing top 35 nodes out of 80
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      120ms 70.59%  zeros3.(*rgGraph).encodeBlob
+         0     0%     0%      120ms 70.59%  zeros3.(*rgGraph).prepareDeltas.func1
+         0     0%     0%      120ms 70.59%  zeros3.rgParallel.func1
+         0     0%     0%       40ms 23.53%  crypto/internal/fips140/sha256.(*Digest).Write
+         0     0%     0%       40ms 23.53%  crypto/internal/fips140/sha256.block
+      40ms 23.53% 23.53%       40ms 23.53%  crypto/internal/fips140/sha256.blockSHANI
+         0     0% 23.53%       40ms 23.53%  testing.tRunner
+         0     0% 23.53%       40ms 23.53%  zeros3.(*Store).AuthorityOptimize
+         0     0% 23.53%       40ms 23.53%  zeros3.(*Store).authProveContext (inline)
+         0     0% 23.53%       40ms 23.53%  zeros3.(*Store).authProveWithOutput
+         0     0% 23.53%       40ms 23.53%  zeros3.(*dwDcoreIndex).MatchLocal
+      30ms 17.65% 41.18%       40ms 23.53%  zeros3.(*dwDcoreIndex).bestNear
+         0     0% 41.18%       40ms 23.53%  zeros3.(*lzrcEncoder).encodeBlock
+         0     0% 41.18%       40ms 23.53%  zeros3.(*rgGraph).apply
+         0     0% 41.18%       40ms 23.53%  zeros3.(*rgGraph).apply.func10
+         0     0% 41.18%       40ms 23.53%  zeros3.AuthPolicy.xdPublish
+         0     0% 41.18%       40ms 23.53%  zeros3.TestMA65NativePublication
+         0     0% 41.18%       40ms 23.53%  zeros3.xdLZRCPayload
+         0     0% 41.18%       40ms 23.53%  zeros3.xdLZRCRecode
+         0     0% 41.18%       30ms 17.65%  zeros3.(*Store).casRead
+         0     0% 41.18%       30ms 17.65%  zeros3.(*Store).casReadExcluding (inline)
+         0     0% 41.18%       30ms 17.65%  zeros3.(*Store).casReadH
+         0     0% 41.18%       30ms 17.65%  zeros3.(*Store).casReadWin
+         0     0% 41.18%       30ms 17.65%  zeros3.(*Store).manifestBytes
+         0     0% 41.18%       30ms 17.65%  zeros3.(*authCtx).readPiece
+         0     0% 41.18%       30ms 17.65%  zeros3.(*authDeltaBody).ReadAt
+         0     0% 41.18%       30ms 17.65%  zeros3.(*authExecState).exec
+         0     0% 41.18%       30ms 17.65%  zeros3.(*authPinBody).ReadAt
+         0     0% 41.18%       30ms 17.65%  zeros3.(*lzrcEncoder).parse
+         0     0% 41.18%       30ms 17.65%  zeros3.(*packState).readPackedRecord
+         0     0% 41.18%       30ms 17.65%  zeros3.(*packState).readPackedT (inline)
+         0     0% 41.18%       30ms 17.65%  zeros3.(*pieceSeq).ReadAt
+         0     0% 41.18%       30ms 17.65%  zeros3.authReadFull
+         0     0% 41.18%       20ms 11.76%  crypto/sha256.Sum256
+      20ms 11.76% 52.94%       20ms 11.76%  internal/runtime/syscall/linux.Syscall6
+
+--- raw/profile-apply-cum-ladder-wide.txt ---
+File: trace-stock.test
+Build ID: fae73e0efacac07f8975781a27e6d9d705f4c814
+Type: cpu
+Time: 2026-12-05 09:51:16 EST
+Duration: 16.48s, Total samples = 3.02s (18.32%)
+Active filters:
+   tagfocus=phase:apply
+Showing nodes accounting for 1.88s, 62.25% of 3.02s total
+Dropped 85 nodes (cum <= 0.02s)
+Showing top 35 nodes out of 202
+      flat  flat%   sum%        cum   cum%
+     0.01s  0.33%  0.33%      2.46s 81.46%  zeros3.rgParallel.func1
+         0     0%  0.33%      2.45s 81.13%  zeros3.(*rgGraph).encodeBlob
+         0     0%  0.33%      2.45s 81.13%  zeros3.(*rgGraph).prepareDeltas.func1
+         0     0%  0.33%      1.23s 40.73%  zeros3.dwDcoreBuildIndex
+     0.03s  0.99%  1.32%      1.16s 38.41%  zeros3.(*dwDcoreIndex).indexBase
+     0.48s 15.89% 17.22%      1.06s 35.10%  zeros3.(*dwDcoreIndex).insertMixed
+         0     0% 17.22%      0.80s 26.49%  zeros3.AuthPolicy.xdPublish
+         0     0% 17.22%      0.80s 26.49%  zeros3.xdLZRCRecode
+         0     0% 17.22%      0.78s 25.83%  zeros3.(*lzrcEncoder).encodeBlock
+         0     0% 17.22%      0.78s 25.83%  zeros3.xdLZRCPayload
+     0.09s  2.98% 20.20%      0.63s 20.86%  zeros3.(*lzrcEncoder).parse
+         0     0% 20.20%      0.61s 20.20%  sync.(*Once).Do (inline)
+         0     0% 20.20%      0.61s 20.20%  sync.(*Once).doSlow
+         0     0% 20.20%      0.61s 20.20%  zeros3.(*authIdxCache).get
+         0     0% 20.20%      0.61s 20.20%  zeros3.(*authIdxCache).get.func1
+         0     0% 20.20%      0.61s 20.20%  zeros3.(*rgGraph).encodeBlob.func1 (inline)
+     0.56s 18.54% 38.74%      0.58s 19.21%  zeros3.(*dwDcoreIndex).insertM
+         0     0% 38.74%      0.45s 14.90%  testing.tRunner
+         0     0% 38.74%      0.45s 14.90%  zeros3.(*Store).AuthorityOptimize
+         0     0% 38.74%      0.45s 14.90%  zeros3.(*rgGraph).apply
+         0     0% 38.74%      0.45s 14.90%  zeros3.TestMA65NativePublication
+     0.02s  0.66% 39.40%      0.44s 14.57%  zeros3.(*rgGraph).apply.func10
+     0.28s  9.27% 48.68%      0.37s 12.25%  zeros3.(*lzrcEncoder).find
+         0     0% 48.68%      0.30s  9.93%  runtime.mallocgc
+         0     0% 48.68%      0.25s  8.28%  zeros3.(*Store).authProveContext (inline)
+         0     0% 48.68%      0.25s  8.28%  zeros3.(*Store).authProveWithOutput
+     0.24s  7.95% 56.62%      0.24s  7.95%  internal/runtime/syscall/linux.Syscall6
+         0     0% 56.62%      0.24s  7.95%  syscall.RawSyscall6
+         0     0% 56.62%      0.22s  7.28%  runtime.makeslice
+         0     0% 56.62%      0.20s  6.62%  zeros3.(*Store).manifestBytes
+     0.17s  5.63% 62.25%      0.17s  5.63%  runtime.memclrNoHeapPointers
+         0     0% 62.25%      0.16s  5.30%  runtime.mallocgcLarge
+         0     0% 62.25%      0.14s  4.64%  os.ignoringEINTR (inline)
+         0     0% 62.25%      0.14s  4.64%  syscall.Syscall
+         0     0% 62.25%      0.14s  4.64%  zeros3.(*Store).authPublish (inline)
+
+--- raw/profile-apply-cum-text-wide.txt ---
+File: trace-stock.test
+Build ID: fae73e0efacac07f8975781a27e6d9d705f4c814
+Type: cpu
+Time: 2026-12-05 09:51:00 EST
+Duration: 10.51s, Total samples = 1.99s (18.93%)
+Active filters:
+   tagfocus=phase:apply
+Showing nodes accounting for 1.12s, 56.28% of 1.99s total
+Showing top 35 nodes out of 257
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      1.58s 79.40%  zeros3.(*rgGraph).encodeBlob
+         0     0%     0%      1.58s 79.40%  zeros3.(*rgGraph).prepareDeltas.func1
+         0     0%     0%      1.58s 79.40%  zeros3.rgParallel.func1
+         0     0%     0%      0.75s 37.69%  zeros3.dwDcoreBuildIndex
+     0.01s   0.5%   0.5%      0.68s 34.17%  zeros3.(*dwDcoreIndex).indexBase
+     0.21s 10.55% 11.06%      0.62s 31.16%  zeros3.(*dwDcoreIndex).insertMixed
+         0     0% 11.06%      0.46s 23.12%  zeros3.AuthPolicy.xdPublish
+         0     0% 11.06%      0.46s 23.12%  zeros3.xdLZRCRecode
+         0     0% 11.06%      0.44s 22.11%  zeros3.(*lzrcEncoder).encodeBlock
+         0     0% 11.06%      0.44s 22.11%  zeros3.xdLZRCPayload
+     0.40s 20.10% 31.16%      0.41s 20.60%  zeros3.(*dwDcoreIndex).insertM
+         0     0% 31.16%      0.34s 17.09%  testing.tRunner
+         0     0% 31.16%      0.34s 17.09%  zeros3.(*Store).AuthorityOptimize
+         0     0% 31.16%      0.34s 17.09%  zeros3.(*rgGraph).apply
+         0     0% 31.16%      0.34s 17.09%  zeros3.TestMA65NativePublication
+         0     0% 31.16%      0.33s 16.58%  sync.(*Once).Do (inline)
+         0     0% 31.16%      0.33s 16.58%  sync.(*Once).doSlow
+         0     0% 31.16%      0.33s 16.58%  zeros3.(*authIdxCache).get
+         0     0% 31.16%      0.33s 16.58%  zeros3.(*authIdxCache).get.func1
+         0     0% 31.16%      0.33s 16.58%  zeros3.(*rgGraph).apply.func10
+         0     0% 31.16%      0.33s 16.58%  zeros3.(*rgGraph).encodeBlob.func1 (inline)
+     0.08s  4.02% 35.18%      0.30s 15.08%  zeros3.(*lzrcEncoder).parse
+         0     0% 35.18%      0.24s 12.06%  zeros3.(*Store).authProveContext (inline)
+         0     0% 35.18%      0.24s 12.06%  zeros3.(*Store).authProveWithOutput
+         0     0% 35.18%      0.19s  9.55%  runtime.mallocgc
+     0.01s   0.5% 35.68%      0.18s  9.05%  syscall.RawSyscall6
+     0.17s  8.54% 44.22%      0.17s  8.54%  internal/runtime/syscall/linux.Syscall6
+         0     0% 44.22%      0.17s  8.54%  zeros3.(*authDeltaBody).ReadAt
+         0     0% 44.22%      0.15s  7.54%  zeros3.(*Store).manifestBytes
+     0.11s  5.53% 49.75%      0.15s  7.54%  zeros3.(*lzrcEncoder).find
+         0     0% 49.75%      0.14s  7.04%  runtime.makeslice
+         0     0% 49.75%      0.14s  7.04%  zeros3.(*authExecState).exec
+         0     0% 49.75%      0.13s  6.53%  crypto/internal/fips140/sha256.(*Digest).Write
+         0     0% 49.75%      0.13s  6.53%  crypto/internal/fips140/sha256.block
+     0.13s  6.53% 56.28%      0.13s  6.53%  crypto/internal/fips140/sha256.blockSHANI
+
+--- raw/trace-stock-fanout.txt ---
+=== RUN   TestMA65NativePublication
+    ma65_native_test.go:242: MA65NATIVE family=fanout procs=2 ns=465668715 alloc_B=77839584 allocs=38780 changes=64 applied=64 bridges=0 retired=0 written=98411 prepared=64 batches=8 scheduled=64 potential_reads=128 potential_B=12604519 duplicate=56 duplicate_B=5505024 read_calls=128 read_B=12604519 records=65 record_B=15893 samples=33 schedule=1d35865d9ac318008abe26b9f16bd045388a59094fc5108ede643b9784dcae3d plan=44a34139c42a94a42fd6cd1f011b6e214465a0c56c3daa7c197f9efe106e7ddb rec=f1f984e3b37a481d7a6a08401676670c9123619e16a74f425b67b4c46ffd11f2
+--- PASS: TestMA65NativePublication (1.34s)
+PASS
+
+--- raw/trace-stock-ladder-wide.txt ---
+=== RUN   TestMA65NativePublication
+    ma65_native_test.go:242: MA65NATIVE family=ladder-wide procs=2 ns=4776326118 alloc_B=1584319664 allocs=405114 changes=490 applied=490 bridges=0 retired=0 written=1218446 prepared=490 batches=62 scheduled=490 potential_reads=1094 potential_B=81832021 duplicate=9 duplicate_B=480399 read_calls=1094 read_B=81832021 records=615 record_B=138562 samples=32 schedule=728a05ff84baafdb38a2032451c7322f2ef3f2bba969dae2b3945b1ceb794d9f plan=92e2aeb65befbb96cab1bed0e9fafc3b40957c8e1f05479d50e007a560a46781 rec=e38438daeac152e067f2f4f8b86d8be65c7c1d3df2230313e59a70c7e157ba84
+--- PASS: TestMA65NativePublication (16.48s)
+PASS
+
+--- raw/trace-stock-text-wide.txt ---
+=== RUN   TestMA65NativePublication
+    ma65_native_test.go:242: MA65NATIVE family=text-wide procs=2 ns=3188679619 alloc_B=1161356920 allocs=318380 changes=384 applied=384 bridges=0 retired=0 written=818736 prepared=384 batches=48 scheduled=384 potential_reads=856 potential_B=60531904 duplicate=4 duplicate_B=294083 read_calls=856 read_B=60531904 records=480 record_B=108344 samples=32 schedule=6797a3dc3f01a1a860d3e573184f843f9de201fb5c8a006b748672799d202716 plan=e227515d406e1e7c56f98b7cdf5777566dfe68a457a96cadcc951d5516703b8b rec=4219347227e67f7393f44f02b854989535ab2988103eaaae79df46c5548da0fb
+--- PASS: TestMA65NativePublication (10.51s)
+PASS
+
+--- raw/index-native-df32.txt ---
+=== RUN   TestMA65IndexTrace
+    ma65_native_test.go:213: MA65COLD ns=792046730 bytes=453053072 allocs=57015 encodes=306
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=20 normalized=26ee1de2ca9142347be249bd74d255406f83d00ffbb5d14318945c3925268259
+    ma65_native_test.go:257: MA65NATIVE family=df32 procs=2 ns=149962812 alloc_B=89162056 allocs=16954 changes=20 applied=20 bridges=0 retired=0 written=50507 prepared=20 batches=3 scheduled=20 potential_reads=44 potential_B=6337455 duplicate=6 duplicate_B=830672 read_calls=44 read_B=6337455 records=26 record_B=5973 samples=28 schedule=3c7d8531c7ac73a2df3f42703ec06edc8a00a4380d1b1153096ad7e96f723503 plan=0d7fa3acd9a65b48330ae77b39eba29cc20ca65f92c85ab496fe2e55d144c57f rec=11fdb564c64e2d320700f236fd84e70a8c8ef06b63f0a91479fef3ce5a3f9e46
+--- PASS: TestMA65IndexTrace (1.03s)
+PASS
+
+--- raw/index-native-fanout.txt ---
+=== RUN   TestMA65IndexTrace
+    ma65_native_test.go:213: MA65COLD ns=721677266 bytes=158219096 allocs=116438 encodes=780
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=64 normalized=2100badf5aa8f67166b12a0cc45abb59218a104280aa2a90aeb9f71b96ed6918
+    ma65_native_test.go:257: MA65NATIVE family=fanout procs=2 ns=380051414 alloc_B=77801904 allocs=38620 changes=64 applied=64 bridges=0 retired=0 written=98411 prepared=64 batches=8 scheduled=64 potential_reads=128 potential_B=12604519 duplicate=56 duplicate_B=5505024 read_calls=128 read_B=12604519 records=65 record_B=15893 samples=33 schedule=1d35865d9ac318008abe26b9f16bd045388a59094fc5108ede643b9784dcae3d plan=44a34139c42a94a42fd6cd1f011b6e214465a0c56c3daa7c197f9efe106e7ddb rec=f1f984e3b37a481d7a6a08401676670c9123619e16a74f425b67b4c46ffd11f2
+--- PASS: TestMA65IndexTrace (1.21s)
+PASS
+
+--- raw/index-native-ladder-wide.txt ---
+=== RUN   TestMA65IndexTrace
+    ma65_native_test.go:213: MA65COLD ns=16151238722 bytes=6800582848 allocs=1489337 encodes=8718
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=490 normalized=9bb1f2f2fd6a603c122bb8d28008750b02dca13518c1ff957391d934ff33bcc4
+    ma65_native_test.go:257: MA65NATIVE family=ladder-wide procs=2 ns=7129538903 alloc_B=1582246336 allocs=404787 changes=490 applied=490 bridges=0 retired=0 written=1218446 prepared=490 batches=62 scheduled=490 potential_reads=1094 potential_B=81832021 duplicate=9 duplicate_B=480399 read_calls=1094 read_B=81832021 records=615 record_B=138562 samples=32 schedule=728a05ff84baafdb38a2032451c7322f2ef3f2bba969dae2b3945b1ceb794d9f plan=92e2aeb65befbb96cab1bed0e9fafc3b40957c8e1f05479d50e007a560a46781 rec=e38438daeac152e067f2f4f8b86d8be65c7c1d3df2230313e59a70c7e157ba84
+--- PASS: TestMA65IndexTrace (16.66s)
+PASS
+
+--- raw/index-native-text-wide.txt ---
+=== RUN   TestMA65IndexTrace
+    ma65_native_test.go:213: MA65COLD ns=12327038917 bytes=5108662936 allocs=1100585 encodes=6591
+    ma65_native_test.go:255: MA65RETAIN held=0 held_B=0 pruned=false reused=0 prepared=384 normalized=ef98739efb45153eaaeab4b1744e581a38fdb1097113b3c68a3d77acc7b08494
+    ma65_native_test.go:257: MA65NATIVE family=text-wide procs=2 ns=4961949004 alloc_B=1164017328 allocs=318225 changes=384 applied=384 bridges=0 retired=0 written=818736 prepared=384 batches=48 scheduled=384 potential_reads=856 potential_B=60531904 duplicate=4 duplicate_B=294083 read_calls=856 read_B=60531904 records=480 record_B=108344 samples=32 schedule=6797a3dc3f01a1a860d3e573184f843f9de201fb5c8a006b748672799d202716 plan=e227515d406e1e7c56f98b7cdf5777566dfe68a457a96cadcc951d5516703b8b rec=4219347227e67f7393f44f02b854989535ab2988103eaaae79df46c5548da0fb
+--- PASS: TestMA65IndexTrace (12.81s)
+PASS
