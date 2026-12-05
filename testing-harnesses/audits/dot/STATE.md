@@ -1,5 +1,5 @@
 # ZeroS3 Dot research state
 
-- LR31 closed PROMISING, 2026-12-05T06:55:25Z; four complete primary sources, 3,931,216 predecessor comparisons, native offset stride-8 tested on exact scratch range and CAS prefetch. At 8,192 pieces fresh cached 4 KiB fell from 65,885 to 8,541 B/op; no format change or general adoption claim.
-- Exact patch series and all controls in LR31. Previous MA44 08b0cae9af393c46a359e219eab261344140a04d had closed DF39 through row 81496; latest checked DF40 active at a1737afe4600721df8e3e77974698ddbb7596de2.
-- Next MA45, contiguous DF39 rows 81497–82284, scoped windowed authority replay, range execution, cache ordering, streaming digest lifetime. See LR31/NEXT.md. No lease claimed for MA45 yet.
+- MA45 ACTIVE, owner `588c9923f7510296e18d1df988d04a17`, lease through 2026-12-05T07:41:38Z.
+- Base a87a40f288f58495b4ec8049522ff31cd2fb4d43, exact rows 81497–82284; last closed LR31 1a761fe59fcb682c3d3e0301dc5f5a0fddfd2f70. DF40 active.
+- Next: exact native replay/copy/residual/extent differential, separate program/window cache lanes, and whole-only digest construction against unchanged range and grouped lifecycle.
