@@ -1,0 +1,48 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -8881,7 +8881,32 @@
+ 	return packUsagesForState(s.packSnap(), live)
+ }
+ 
++// A small digest-prefix mask can skip exact membership probes, never
++// locator validation. Bound setup by the number of marked entries and
++// leave resident-only state on the original ordered iterator.
+ func packUsagesForState(st *packState, live *liveSet) []packUsage {
++	if n := live.chunks.len() + live.manifests.len(); n <= 8192 {
++		for _, ix := range st.levels {
++			if ix.run != nil && ix.run.run.count >= 1024 && n <= ix.run.run.count/16 {
++				return packUsagesForSparseRun(st, live)
++			}
++		}
++	}
++	return packUsagesForVerifiedState(st, live, nil)
++}
++
++func packUsagesForSparseRun(st *packState, live *liveSet) []packUsage {
++	var prefix [1024]uint64
++	for _, keys := range [][][32]byte{live.chunks.keys, live.manifests.keys} {
++		for i := range keys {
++			v := binary.BigEndian.Uint16(keys[i][:2])
++			prefix[v>>6] |= uint64(1) << (v & 63)
++		}
++	}
++	return packUsagesForVerifiedState(st, live, &prefix)
++}
++
++func packUsagesForVerifiedState(st *packState, live *liveSet, prefix *[1024]uint64) []packUsage {
+ 	us := make([]packUsage, len(st.packs))
+ 	for i, p := range st.packs {
+ 		us[i] = packUsage{idx: int32(i), tier: p.tier, Tier: p.tier.String(), ID: p.id, Size: p.size, Records: p.records - p.dicts, CompressedRecs: p.deflated, LogicalBytes: p.logical - p.dictBytes,
+@@ -8892,6 +8917,12 @@
+ 		if st.packs[loc.pack].open || loc.codec == packCodecDict || loc.codec == packCodecNativeDict {
+ 			continue
+ 		}
++		if prefix != nil {
++			v := binary.BigEndian.Uint16(sum[:2])
++			if prefix[v>>6]&(uint64(1)<<(v&63)) == 0 {
++				continue
++			}
++		}
+ 		if live.has(*sum) {
+ 			us[loc.pack].LiveRecords++
+ 			us[loc.pack].LiveBytes += int64(loc.stored)

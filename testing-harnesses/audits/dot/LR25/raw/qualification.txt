@@ -1,0 +1,13 @@
+=== affected
+--- PASS: TestLR25NativeRunIntersection (8.59s)
+--- PASS: TestDF21LocatorRunsLifecycle (10.90s)
+--- PASS: TestDF37RotateConcurrentCommits (3.52s)
+--- PASS: TestFB03_LocBackgroundMerge (1.71s)
+--- PASS: TestFB05RewriteBudgetRetiresDeadSeparately (0.88s)
+--- PASS: TestFB06GenerationCannotResurrectRetiredPacks (0.08s)
+=== race
+--- PASS: TestLR25NativeRunIntersection (8.25s)
+--- PASS: TestDF21LocatorRunsLifecycle (43.29s)
+--- PASS: TestDF37RotateConcurrentCommits (1.72s)
+--- PASS: TestFB05RewriteBudgetRetiresDeadSeparately (3.37s)
+Standalone stdlib-only build passed. Production zeros3.go sha256: 50b1416ccbd000b11b8c8427786f059e38ae7c018cbdebcb7dc1f990106407a3
