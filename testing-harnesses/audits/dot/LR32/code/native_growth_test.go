@@ -94,3 +94,17 @@ func BenchmarkLR32NativeGrowth(b *testing.B) {
 		}
 	}
 }
+
+func TestLR32NativeRetained(t *testing.T) {
+	for _, n := range []int{32769, 65536, 65537, 98304, 131072} {
+		q := newDigestTable(n / 8)
+		for i, v := range lr32Fixture(n, "unique", 324512) {
+			q.put(v.key, v.n)
+			if i == n/2 && !q.has(v.key) {
+				t.Fatal("missing key")
+			}
+		}
+		h := lr32Hash{q}
+		t.Logf("LR32RETAIN n=%d keyCap=%d lengthCap=%d slots=%d retained=%d", n, cap(q.keys), cap(q.lens), len(q.slots), h.payload())
+	}
+}

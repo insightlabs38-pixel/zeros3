@@ -307,3 +307,19 @@ func BenchmarkLR32Spool(b *testing.B) {
 		})
 	}
 }
+
+// Same event stream and sizes as the scratch-spool benchmark, without files.
+func BenchmarkLR32SpoolNativeControl(b *testing.B) {
+	for _, shape := range []string{"unique", "repeat"} {
+		e := lr32Fixture(1<<17, shape, 322991)
+		for _, m := range []string{"hash-hint", "hash-events"} {
+			b.Run(shape+"/"+m, func(b *testing.B) {
+				b.ReportAllocs()
+				for b.Loop() {
+					lr32Sink = lr32Build(e, m)
+				}
+				b.ReportMetric(float64(lr32Sink.payload()), "retained-B")
+			})
+		}
+	}
+}

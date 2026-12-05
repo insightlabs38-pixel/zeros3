@@ -27,7 +27,7 @@ func (t *digestTable) slotAfterMiss(sum [32]byte, h uint64) uint64 {
 
 """
     return one(txt,"func (t *digestTable) grow() {",insert+"func (t *digestTable) grow() {")
-def reserve(txt):
+def reserve(txt, partial=False):
     old="\tn := 2 * len(t.slots)\n\tt.slots, t.mask"
     new="""	n := 2 * len(t.slots)
 	if len(t.keys) >= 1024 && cap(t.keys) < n/2 {
@@ -40,8 +40,14 @@ def reserve(txt):
 		t.keys, t.lens = keys, lens
 	}
 	t.slots, t.mask"""
+    if partial:
+        new=new.replace("if len(t.keys) >= 1024 && cap(t.keys) < n/2 {",
+                        "dense := len(t.keys) + len(t.keys)/2\n\tif len(t.keys) >= 1024 && cap(t.keys) < dense {")
+        new=new.replace("The slot array already budgets room for n/2 keys. Grow the\n\t\t// corresponding dense arrays together on this large transition.",
+                        "Limit immediate dense reserve to 1.5× the existing keys.\n\t\t// This still allows ordinary append growth within the new slot epoch.")
+        new=new.replace("len(t.keys), n/2", "len(t.keys), dense").replace("len(t.lens), n/2","len(t.lens), dense")
     return one(txt,old,new)
-modes={"stock":original,"defer":gate(original),"reserve":reserve(original),"both":reserve(gate(original))}
+modes={"stock":original,"defer":gate(original),"reserve":reserve(original),"both":reserve(gate(original)),"capped":reserve(gate(original),True)}
 for m in sys.argv[3:] or modes:
     d=out/m;d.mkdir(exist_ok=True)
     (d/"zeros3.go").write_text(base[:a]+modes[m]+base[e:])

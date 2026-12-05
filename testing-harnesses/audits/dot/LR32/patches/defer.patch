@@ -1,0 +1,50 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -29372,12 +29372,10 @@
+ // put records sum with length; a repeated digest takes the latest length, the
+ // way assignment to the map it replaces did.
+ func (t *digestTable) put(sum [32]byte, length int64) {
+-	if 2*(len(t.keys)+1) > len(t.slots) {
+-		t.grow()
+-	}
+ 	for h := t.hash(&sum) & t.mask; ; h = (h + 1) & t.mask {
+ 		p := t.slots[h]
+ 		if p == 0 {
++			h = t.slotAfterMiss(sum, h)
+ 			t.keys, t.lens = append(t.keys, sum), append(t.lens, length)
+ 			t.slots[h] = uint32(len(t.keys))
+ 			return
+@@ -29392,12 +29390,10 @@
+ // add records sum with length unless it is present, and returns its position
+ // and whether it was new.
+ func (t *digestTable) add(sum [32]byte, length int64) (int, bool) {
+-	if 2*(len(t.keys)+1) > len(t.slots) {
+-		t.grow()
+-	}
+ 	for h := t.hash(&sum) & t.mask; ; h = (h + 1) & t.mask {
+ 		p := t.slots[h]
+ 		if p == 0 {
++			h = t.slotAfterMiss(sum, h)
+ 			t.keys, t.lens = append(t.keys, sum), append(t.lens, length)
+ 			t.slots[h] = uint32(len(t.keys))
+ 			return len(t.keys) - 1, true
+@@ -29408,6 +29404,19 @@
+ 	}
+ }
+ 
++// slotAfterMiss grows only when a new key would cross the load bound.
++func (t *digestTable) slotAfterMiss(sum [32]byte, h uint64) uint64 {
++	if len(t.keys) < len(t.slots)/2 {
++		return h
++	}
++	t.grow()
++	h = t.hash(&sum) & t.mask
++	for t.slots[h] != 0 {
++		h = (h + 1) & t.mask
++	}
++	return h
++}
++
+ func (t *digestTable) grow() {
+ 	n := 2 * len(t.slots)
+ 	t.slots, t.mask = make([]uint32, n), uint64(n-1)

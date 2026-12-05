@@ -1,0 +1,5 @@
+benchmark,samples,median_ns,median_B,median_allocs,min_ns,max_ns
+BenchmarkLR32NativeGrowth/all-unique/65536,4,3172939.5,5898336.0,13.0,2799267.0,3355400.0
+BenchmarkLR32NativeGrowth/partial-after-grow/65536,4,3074248.0,5898336.0,13.0,2558953.0,3419269.0
+BenchmarkLR32NativeGrowth/all-unique/98304,4,5267283.0,12894304.0,16.0,4773911.0,6227873.0
+BenchmarkLR32NativeGrowth/partial-after-grow/98304,4,4937219.0,12189792.0,16.0,4351410.0,5271920.0

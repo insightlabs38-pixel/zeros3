@@ -1,0 +1,8 @@
+=== RUN   TestLR32NativeRetained
+    native_growth_test.go:108: LR32RETAIN n=32769 keyCap=37120 lengthCap=37888 slots=131072 retained=2015232
+    native_growth_test.go:108: LR32RETAIN n=65536 keyCap=68096 lengthCap=75776 slots=131072 retained=3309568
+    native_growth_test.go:108: LR32RETAIN n=65537 keyCap=68096 lengthCap=75776 slots=262144 retained=3833856
+    native_growth_test.go:108: LR32RETAIN n=98304 keyCap=98304 lengthCap=110592 slots=262144 retained=5079040
+    native_growth_test.go:108: LR32RETAIN n=131072 keyCap=161536 lengthCap=139264 slots=262144 retained=7331840
+--- PASS: TestLR32NativeRetained (0.12s)
+PASS

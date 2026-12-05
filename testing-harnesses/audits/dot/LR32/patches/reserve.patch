@@ -1,0 +1,18 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -29410,6 +29410,15 @@
+ 
+ func (t *digestTable) grow() {
+ 	n := 2 * len(t.slots)
++	if len(t.keys) >= 1024 && cap(t.keys) < n/2 {
++		// The slot array already budgets room for n/2 keys. Grow the
++		// corresponding dense arrays together on this large transition.
++		keys := make([][32]byte, len(t.keys), n/2)
++		lens := make([]int64, len(t.lens), n/2)
++		copy(keys, t.keys)
++		copy(lens, t.lens)
++		t.keys, t.lens = keys, lens
++	}
+ 	t.slots, t.mask = make([]uint32, n), uint64(n-1)
+ 	for i := range t.keys {
+ 		h := t.hash(&t.keys[i]) & t.mask

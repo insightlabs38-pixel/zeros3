@@ -1,0 +1,49 @@
+== native-qualify.log
+--- PASS: TestLR32Exact (1.12s)
+    native_growth_test.go:42: LR32GROW n=8 before=16 afterDuplicateAdd=16 afterDuplicatePut=16 afterNew=32 denseCap=16
+    native_growth_test.go:42: LR32GROW n=16 before=32 afterDuplicateAdd=32 afterDuplicatePut=32 afterNew=64 denseCap=32
+    native_growth_test.go:42: LR32GROW n=128 before=256 afterDuplicateAdd=256 afterDuplicatePut=256 afterNew=512 denseCap=256
+    native_growth_test.go:42: LR32GROW n=4096 before=8192 afterDuplicateAdd=8192 afterDuplicatePut=8192 afterNew=16384 denseCap=8192
+--- PASS: TestLR32NativeTableGrowth (0.00s)
+    native_growth_test.go:66: LR32THRESHOLD oldSlots=16384 currentSlots=16384 lengthSum=302075904
+--- PASS: TestLR32NativeTableThresholdPut (0.00s)
+    native_growth_test.go:108: LR32RETAIN n=32769 keyCap=65536 lengthCap=65536 slots=131072 retained=3145728
+    native_growth_test.go:108: LR32RETAIN n=65536 keyCap=65536 lengthCap=65536 slots=131072 retained=3145728
+    native_growth_test.go:108: LR32RETAIN n=65537 keyCap=131072 lengthCap=131072 slots=262144 retained=6291456
+    native_growth_test.go:108: LR32RETAIN n=98304 keyCap=131072 lengthCap=131072 slots=262144 retained=6291456
+    native_growth_test.go:108: LR32RETAIN n=131072 keyCap=131072 lengthCap=131072 slots=262144 retained=6291456
+--- PASS: TestLR32NativeRetained (0.10s)
+--- PASS: TestAuthorityDeltaLifecycleAndReclaim (0.85s)
+--- PASS: TestAuthorityGCFailsClosedOnMissingBase (0.23s)
+--- PASS: TestB9GroupedLifecycle (1.36s)
+--- PASS: TestB9MixedLegacyAndGrouped (0.95s)
+--- PASS: TestP3_ReachabilityMatchesReference_Healthy (2.64s)
+--- PASS: TestReachability_CoversAllThreeRootCategories (0.09s)
+PASS
+ok  	zeros3	5.693s
+3767828a0389c238409f4236bf5dac39f02c953a49a53ff7032cb8c3ca21ce6b  zeros3.go
+8314fdae103cf6398c51dc6080f957f5f19ae47684a0df367c456781fd80987d  ../tmp/lr32-qualified.test
+146780376799b80c4bd2c1e527beb0d72a3f7e363c5f67332994e222f4463766  ../tmp/lr32-engine
+== defer-qualify.log
+    native_growth_test.go:42: LR32GROW n=8 before=16 afterDuplicateAdd=16 afterDuplicatePut=16 afterNew=32 denseCap=16
+    native_growth_test.go:42: LR32GROW n=16 before=32 afterDuplicateAdd=32 afterDuplicatePut=32 afterNew=64 denseCap=32
+    native_growth_test.go:42: LR32GROW n=128 before=256 afterDuplicateAdd=256 afterDuplicatePut=256 afterNew=512 denseCap=256
+    native_growth_test.go:42: LR32GROW n=4096 before=8192 afterDuplicateAdd=8192 afterDuplicatePut=8192 afterNew=16384 denseCap=5376
+--- PASS: TestLR32NativeTableGrowth (0.00s)
+    native_growth_test.go:66: LR32THRESHOLD oldSlots=16384 currentSlots=16384 lengthSum=302075904
+--- PASS: TestLR32NativeTableThresholdPut (0.00s)
+    native_growth_test.go:108: LR32RETAIN n=32769 keyCap=37120 lengthCap=37888 slots=131072 retained=2015232
+    native_growth_test.go:108: LR32RETAIN n=65536 keyCap=68096 lengthCap=75776 slots=131072 retained=3309568
+    native_growth_test.go:108: LR32RETAIN n=65537 keyCap=68096 lengthCap=75776 slots=262144 retained=3833856
+    native_growth_test.go:108: LR32RETAIN n=98304 keyCap=98304 lengthCap=110592 slots=262144 retained=5079040
+    native_growth_test.go:108: LR32RETAIN n=131072 keyCap=161536 lengthCap=139264 slots=262144 retained=7331840
+--- PASS: TestLR32NativeRetained (0.12s)
+--- PASS: TestAuthorityGCFailsClosedOnMissingBase (0.17s)
+--- PASS: TestB9MixedLegacyAndGrouped (0.65s)
+--- PASS: TestP3_ReachabilityMatchesReference_Healthy (0.67s)
+--- PASS: TestReachability_CoversAllThreeRootCategories (0.06s)
+PASS
+ok  	zeros3	1.679s
+ok  	zeros3	3.718s
+8e51fa597b78e9432ea8853cb06d730f3c98174bca5b6c5638c84aa3add79046  zeros3.go
+96cb3db65dfbe297fafe3e3e2b6a4c7a161db6c1d43a94c4bf9ca2d6fae42503  ../tmp/lr32-defer-engine

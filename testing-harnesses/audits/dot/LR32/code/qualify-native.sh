@@ -25,8 +25,8 @@ export LR32_MISS_ONLY=1
 (
  cd full
  GOMAXPROCS=3 go test -c -o ../tmp/lr32-qualified.test
- ../tmp/lr32-qualified.test -test.count=1 -test.timeout=7m -test.v -test.run '^(TestLR32(Exact|NativeTableGrowth|NativeTableThresholdPut)|TestP3_ReachabilityMatchesReference_Healthy|TestReachability_CoversAllThreeRootCategories|TestAuthority(DeltaLifecycleAndReclaim|GCFailsClosedOnMissingBase)|TestB9(MixedLegacyAndGrouped|GroupedLifecycle))$'
- GOMAXPROCS=3 go test -race -count=1 -timeout=7m -run '^(TestLR32(NativeTableGrowth|NativeTableThresholdPut)|TestB9ConcurrentGrouped|TestP3_ReachabilityMatchesReference_Healthy)$' .
+ ../tmp/lr32-qualified.test -test.count=1 -test.timeout=7m -test.v -test.run '^(TestLR32(Exact|NativeTableGrowth|NativeTableThresholdPut|NativeRetained)|TestP3_ReachabilityMatchesReference_Healthy|TestReachability_CoversAllThreeRootCategories|TestAuthority(DeltaLifecycleAndReclaim|GCFailsClosedOnMissingBase)|TestB9(MixedLegacyAndGrouped|GroupedLifecycle))$'
+ GOMAXPROCS=3 go test -race -count=1 -timeout=7m -run '^(TestLR32(NativeTableGrowth|NativeTableThresholdPut|NativeRetained)|TestB9ConcurrentGrouped|TestP3_ReachabilityMatchesReference_Healthy)$' .
  GOMAXPROCS=3 go build -trimpath -o ../tmp/lr32-engine zeros3.go
  sha256sum zeros3.go ../tmp/lr32-qualified.test ../tmp/lr32-engine
 )>raw/native-qualify.log 2>&1

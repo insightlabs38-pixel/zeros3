@@ -1,0 +1,10 @@
+benchmark,samples,median_ns,median_B,median_allocs,min_ns,max_ns
+BenchmarkLR32NativeGrowth/filled-repeat/512,4,28154.5,32864.0,5.0,26954.0,133611.0
+BenchmarkLR32NativeGrowth/all-unique/512,4,21203.0,46176.0,13.0,19912.0,22231.0
+BenchmarkLR32NativeGrowth/partial-after-grow/512,4,45222.0,393312.0,4.0,42292.0,50532.0
+BenchmarkLR32NativeGrowth/filled-repeat/65536,4,8364176.0,9437280.0,7.0,5692276.0,14130386.0
+BenchmarkLR32NativeGrowth/all-unique/65536,4,2988577.5,5898336.0,13.0,2896235.0,3121692.0
+BenchmarkLR32NativeGrowth/partial-after-grow/65536,4,3033364.0,5898336.0,13.0,2808921.0,3868786.0
+BenchmarkLR32NativeGrowth/filled-repeat/98304,4,6265360.5,4980832.0,4.0,5925319.0,6891380.0
+BenchmarkLR32NativeGrowth/all-unique/98304,4,5690099.0,12894304.0,16.0,5202414.0,30331218.0
+BenchmarkLR32NativeGrowth/partial-after-grow/98304,4,5652783.0,12189792.0,16.0,5539485.0,5836483.0

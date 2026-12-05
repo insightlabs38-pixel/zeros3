@@ -202,3 +202,9 @@ The current two-generation chunk-price memo in contentPrice consults the map onc
 
 ### MA46-IDEA-02: Carry exact lifetime evidence into lookup proofs, not across scan epochs
 Authority reachability can avoid lossless representation round trips in a single exact scan. Reusing closure state across manifest enumeration passes would need fully proved authority/journal fences and handling of retired/replaced records, not just a static hash table. Related to LR32, not an implementation recommendation. Compare bounds in a scratch reproducible fixture without deleting user data.
+
+### LR32-IDEA-01: Admission only under an explicit scan-memory ceiling
+Exact ordered scratch partitions can shrink the explicit active arrays while writing and reading many additional metadata bytes. Do not select the layout because its final memory is small or a paper reports large gains. If a real store cannot retain a normal live table, compare partitioning with adaptive re-splitting, sequential output/join rather than random diagnostic replay, and explicit short/corrupt scratch proof and refusal. Current experiment rejects a concentrated oversized partition before writing. No migration, deletion or crash proof.
+
+### LR32-IDEA-02: Observe real occupancy before dense reserve
+Whole-epoch dense capacity reduces size-class churn near full native tables but can be much more expensive just beyond a boundary. Inspect existing reachability events vs unique keys on multiple stores before hint tuning. Preserve full exact hashes and existing ordinal semantics; capacity uncertainty must affect cost only, never result validity.
