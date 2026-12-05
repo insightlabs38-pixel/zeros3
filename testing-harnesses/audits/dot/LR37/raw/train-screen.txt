@@ -1,0 +1,90 @@
+=== RUN   TestLR37Screen
+=== RUN   TestLR37Screen/df24
+    experiment_test.go:203: LR37SIZE split=train family=df24 rows=12 variant=stock frame=377 alloc=4096 raw=325 sha=76a122aa383bea5f0d5083cf59f0760d9920b3bda1b07cdf5e79a49c60274348
+    experiment_test.go:203: LR37SIZE split=train family=df24 rows=12 variant=stock6 frame=377 alloc=4096 raw=325 sha=76a122aa383bea5f0d5083cf59f0760d9920b3bda1b07cdf5e79a49c60274348
+    experiment_test.go:203: LR37SIZE split=train family=df24 rows=12 variant=column frame=401 alloc=4096 raw=391 sha=8df7dba28d693beb22264a99bd46df22272ce807ae6304893b0658d4d4959868
+    experiment_test.go:203: LR37SIZE split=train family=df24 rows=12 variant=shuffle frame=396 alloc=4096 raw=391 sha=24870a48d01db92591cf56d942b4431f886edab88625173d4f382cd4283ff994
+    experiment_test.go:203: LR37SIZE split=train family=df24 rows=12 variant=varint frame=371 alloc=4096 raw=319 sha=6ef5d05d8fcbd52773a4461a90fb369ad2551aa64377cff6e4df88113073d6e7
+    experiment_test.go:203: LR37SIZE split=train family=df24 rows=12 variant=xor frame=357 alloc=4096 raw=305 sha=5f2b0a4c7b36ce9d52b0636c4970bc3bb4c839877a33469706e280e14a99043c
+    experiment_test.go:203: LR37SIZE split=train family=df24 rows=12 variant=dict frame=357 alloc=4096 raw=305 sha=114b586ec73ad0e55cbfd37a81cc981d6c9088709ec0ea66f65ad28adc37fec1
+    experiment_test.go:203: LR37SIZE split=train family=df24 rows=12 variant=scale frame=315 alloc=4096 raw=263 sha=0ab419242e9ecf4712c3ba68416fbb3c987de91f37704dc4f3c0181dae343081
+    experiment_test.go:203: LR37SIZE split=train family=df24 rows=12 variant=key frame=410 alloc=4096 raw=403 sha=406350e350a8aff3d9db796d13240e6e6d6612a3430b9faa88da10b9975898df
+    experiment_test.go:203: LR37SIZE split=train family=df24 rows=12 variant=key-shuffle frame=407 alloc=4096 raw=403 sha=a189ed946d282f54b9212522e9c80c65ae1d6253eb9591d5a3cdb31d59c259db
+    experiment_test.go:203: LR37SIZE split=train family=df24 rows=12 variant=key-xor frame=369 alloc=4096 raw=317 sha=bc0846068aebd2e1ec98d422cbeee2b09e8a2dd5d85e4466790ab9da379dc039
+    experiment_test.go:203: LR37SIZE split=train family=df24 rows=12 variant=key-dict frame=369 alloc=4096 raw=317 sha=501894aeb469b50865c72722edd647ef01c9e804b7e2bd67a4a3c1a4719a7fb9
+    experiment_test.go:203: LR37SIZE split=train family=df24 rows=12 variant=key-scale frame=327 alloc=4096 raw=275 sha=be2d02e1d537584488868c174d526a081762a87ee82f7f11fae813a203063084
+    experiment_test.go:203: LR37SIZE split=train family=df24 rows=12 variant=adaptive frame=317 alloc=4096 raw=265 sha=236e8ad6f1808d65fb17e4a212075d09efef32ec046df4cc3d8610de303a1fc7
+    experiment_test.go:203: LR37SIZE split=train family=df24 rows=12 variant=key-adaptive frame=329 alloc=4096 raw=277 sha=02401ecd30fd73f0cd9e8381168ece0f9217bb85fc636aac250ef29407bf03a1
+=== RUN   TestLR37Screen/json-wide
+    experiment_test.go:203: LR37SIZE split=train family=json-wide rows=480 variant=stock frame=10683 alloc=12288 raw=16802 sha=ac7259b20c175b51d61da79014ff54d382fd940b7167525e363d10ae9fc25058
+    experiment_test.go:203: LR37SIZE split=train family=json-wide rows=480 variant=stock6 frame=10383 alloc=12288 raw=16802 sha=7dc31535a5d021c1ee57426a7c5e480f880eb4e4d2c1579cb2ef16347615c47a
+    experiment_test.go:203: LR37SIZE split=train family=json-wide rows=480 variant=column frame=15478 alloc=16384 raw=15426 sha=2069a4f891dc13c74741c18ff41c4a0666f0394ce5315161865e03d6fdb24975
+    experiment_test.go:203: LR37SIZE split=train family=json-wide rows=480 variant=shuffle frame=15007 alloc=16384 raw=15426 sha=957a102e2cfcb18b8f0b4adbb6030426b888c3530ab5b690823147ed20780edc
+    experiment_test.go:203: LR37SIZE split=train family=json-wide rows=480 variant=varint frame=16438 alloc=20480 raw=16386 sha=3d57f638bfe2e1fbe29079c084e71031e69e9dc6d4bb2b81bf5aec0fb3927c38
+    experiment_test.go:203: LR37SIZE split=train family=json-wide rows=480 variant=xor frame=15123 alloc=16384 raw=15071 sha=e5852f8fd1c22961897aceefc0545101bacc32e56ba94359b3dee66fd5503b0f
+    experiment_test.go:203: LR37SIZE split=train family=json-wide rows=480 variant=dict frame=10304 alloc=12288 raw=10252 sha=4a034d02e8e2245d1b516b38cab3afcff66a476eccfa7966d9bf32ffc9ab470a
+    experiment_test.go:203: LR37SIZE split=train family=json-wide rows=480 variant=scale frame=11983 alloc=12288 raw=11931 sha=2a0bd34ada4520baaef9264e63f21c63f187f44f0d5cbd90d4ab5a911daefa2b
+    experiment_test.go:203: LR37SIZE split=train family=json-wide rows=480 variant=key frame=15696 alloc=16384 raw=15644 sha=699dd6ba24226dd9ca548bbc5f8a514880ff32b601d9b45875bbe70cd451a6b3
+    experiment_test.go:203: LR37SIZE split=train family=json-wide rows=480 variant=key-shuffle frame=15138 alloc=16384 raw=15644 sha=f4dc2e4d698f254ba7cca90a33ed5e77ce49be24ba24da32c1bd2c54397f60b8
+    experiment_test.go:203: LR37SIZE split=train family=json-wide rows=480 variant=key-xor frame=15341 alloc=16384 raw=15289 sha=80aab1b12668f927193798a58d0ce03537214b33310a7e5663b7636163fcb96d
+    experiment_test.go:203: LR37SIZE split=train family=json-wide rows=480 variant=key-dict frame=10522 alloc=12288 raw=10470 sha=73cf156817d417ad658749d69805f5713f6151dae24dacdaccfb6552d07a7b53
+    experiment_test.go:203: LR37SIZE split=train family=json-wide rows=480 variant=key-scale frame=12201 alloc=12288 raw=12149 sha=1ae6790871e22aa380f59fe66f3f55bad327d3e36f7e65c5413fb1af9cff487c
+    experiment_test.go:203: LR37SIZE split=train family=json-wide rows=480 variant=adaptive frame=11985 alloc=12288 raw=11933 sha=103385243aa9cf5905909e70f406f03c028e43cc106d207a7b977a084ce84c2b
+    experiment_test.go:203: LR37SIZE split=train family=json-wide rows=480 variant=key-adaptive frame=12203 alloc=12288 raw=12151 sha=7e9c98ec300c3271f098672f34930fd93214013186341bb7e45bec894dfa193e
+=== RUN   TestLR37Screen/json
+    experiment_test.go:203: LR37SIZE split=train family=json rows=100 variant=stock frame=2406 alloc=4096 raw=3501 sha=2ab40ad2aae59a95f93f68f9f6a35008f62132253d3b836600802f87f4607221
+    experiment_test.go:203: LR37SIZE split=train family=json rows=100 variant=stock6 frame=2343 alloc=4096 raw=3501 sha=4cc3ec960640170dd9897730bb13d374a42f1befde4e22f3d66afed3a7469bd4
+    experiment_test.go:203: LR37SIZE split=train family=json rows=100 variant=column frame=3192 alloc=4096 raw=3218 sha=e1c420eed9f96a083e5c6f2309a1bf48f31f18d4d234f7e284b0a5800cf783d4
+    experiment_test.go:203: LR37SIZE split=train family=json rows=100 variant=shuffle frame=3192 alloc=4096 raw=3218 sha=10e8bc2d1210a9bb08432dab33dcfe25df2b94b17ce640f4dfeb94068258fd6b
+    experiment_test.go:203: LR37SIZE split=train family=json rows=100 variant=varint frame=3470 alloc=4096 raw=3418 sha=fba21692fe784780169d0de9e2fd5db22bc37b96873d802e3d23b2a3fabdd80f
+    experiment_test.go:203: LR37SIZE split=train family=json rows=100 variant=xor frame=3195 alloc=4096 raw=3143 sha=868fb25f6df5d68f06fb94d680ffb2ce45f5393863b554dfff521fc51904a897
+    experiment_test.go:203: LR37SIZE split=train family=json rows=100 variant=dict frame=2230 alloc=4096 raw=2178 sha=a4d764d2ddbdb33eae13617c9586e630f45daf87778b596fbb3d6337ee71c1f4
+    experiment_test.go:203: LR37SIZE split=train family=json rows=100 variant=scale frame=2626 alloc=4096 raw=2574 sha=32083ab0ad01dd39db4bff892f9c4439f0b642cbc806d1c0e6db241c0aa61513
+    experiment_test.go:203: LR37SIZE split=train family=json rows=100 variant=key frame=3354 alloc=4096 raw=3302 sha=00967f4fb73ae2111713188b6a0fb88e88e59eb2dfd6abed32f98230d60d376e
+    experiment_test.go:203: LR37SIZE split=train family=json rows=100 variant=key-shuffle frame=3256 alloc=4096 raw=3302 sha=594da7488dfe74da9c4a018bb7f5073b7677c6ed679dc068f232c9dac1f5e21b
+    experiment_test.go:203: LR37SIZE split=train family=json rows=100 variant=key-xor frame=3279 alloc=4096 raw=3227 sha=8cf33b000bc674022a0617a82ef572ebf3d9f2ba763a4c72d07c24f9759faca1
+    experiment_test.go:203: LR37SIZE split=train family=json rows=100 variant=key-dict frame=2314 alloc=4096 raw=2262 sha=6debc3fd0ac7076edc949f3ad10bd5ed8b5ccb505123e97977c90130195f04f5
+    experiment_test.go:203: LR37SIZE split=train family=json rows=100 variant=key-scale frame=2684 alloc=4096 raw=2658 sha=8fae5b58636124a0ad7fb23bd3d6ed0a449a578277041386274a59e75300c1fc
+    experiment_test.go:203: LR37SIZE split=train family=json rows=100 variant=adaptive frame=2232 alloc=4096 raw=2180 sha=b8f5316d1c4b428674e8631776d795f7950b02b925178d0a77ca50d2f5550387
+    experiment_test.go:203: LR37SIZE split=train family=json rows=100 variant=key-adaptive frame=2316 alloc=4096 raw=2264 sha=c0475cb8d8c87e162ab9d91455f1099724c4d28f31d108c045f652dcf8d6e35e
+=== RUN   TestLR37Screen/text-wide
+    experiment_test.go:203: LR37SIZE split=train family=text-wide rows=480 variant=stock frame=16069 alloc=16384 raw=16802 sha=8c21f7b02133144c93777a0c2e43f7791cdd39078f431484637a7c1517260bc4
+    experiment_test.go:203: LR37SIZE split=train family=text-wide rows=480 variant=stock6 frame=14000 alloc=16384 raw=16802 sha=5e6af0806ed086b5a181a96572ac7cd40176c0c81900ad3c20c172c8adf23dcc
+    experiment_test.go:203: LR37SIZE split=train family=text-wide rows=480 variant=column frame=15478 alloc=16384 raw=15426 sha=d27a62caeba3bdae3822df30675de5e695e7321f5f453d07916eaa50e35b594a
+    experiment_test.go:203: LR37SIZE split=train family=text-wide rows=480 variant=shuffle frame=15135 alloc=16384 raw=15426 sha=8900d65df1dc81c967c3177670f1a0e0f279adb31691541fbc5e5f1f4e1e4b46
+    experiment_test.go:203: LR37SIZE split=train family=text-wide rows=480 variant=varint frame=16438 alloc=20480 raw=16386 sha=1804a488b386cf31f57a28b671b051a83819d27733ddb784c17ef4fe6e7abd95
+    experiment_test.go:203: LR37SIZE split=train family=text-wide rows=480 variant=xor frame=15260 alloc=16384 raw=15208 sha=de59d5ef2bafdcb8a9bc86eb457d293ca32ebc4d3c624d3ae86903b2280167bc
+    experiment_test.go:203: LR37SIZE split=train family=text-wide rows=480 variant=dict frame=15137 alloc=16384 raw=15428 sha=c6a4839ee899f97a3b1cd8b2ab165888017dbc138980d7b496b1f69a20325048
+    experiment_test.go:203: LR37SIZE split=train family=text-wide rows=480 variant=scale frame=12032 alloc=12288 raw=11980 sha=764019c40515f7216477b3e0d0ab51477ec9c4d158b8fdf76ef87dadc266b24a
+    experiment_test.go:203: LR37SIZE split=train family=text-wide rows=480 variant=key frame=15691 alloc=16384 raw=15639 sha=0608878c555fc074ae5d6410c40403732a951bc51aa2b4bedfd72e8f43bfaca5
+    experiment_test.go:203: LR37SIZE split=train family=text-wide rows=480 variant=key-shuffle frame=15272 alloc=16384 raw=15639 sha=e41d15f4ec1bd7cd94de8416f6233140e3b734dedda78c54a7d5cae6a0d52c48
+    experiment_test.go:203: LR37SIZE split=train family=text-wide rows=480 variant=key-xor frame=15473 alloc=16384 raw=15421 sha=4c7a3b33a235df78dbad7e9270b22f9301642623c67b0c2eec280d9649a74070
+    experiment_test.go:203: LR37SIZE split=train family=text-wide rows=480 variant=key-dict frame=15274 alloc=16384 raw=15641 sha=2d9c6bf08a14e9afd2f209b6ab5833824a446449232c486e85d72baea0355e1a
+    experiment_test.go:203: LR37SIZE split=train family=text-wide rows=480 variant=key-scale frame=12245 alloc=12288 raw=12193 sha=c0e43e83ae2434b2b1306158e0b065b112fc4e0dc0e4430a901fb72f0a7b67ce
+    experiment_test.go:203: LR37SIZE split=train family=text-wide rows=480 variant=adaptive frame=12034 alloc=12288 raw=11982 sha=83143b1c729bd46c9970382a2263b437257a62a1b6fc0768cb36f653d2de71ab
+    experiment_test.go:203: LR37SIZE split=train family=text-wide rows=480 variant=key-adaptive frame=12247 alloc=12288 raw=12195 sha=66a5472f12f8f475bfaedb4980cc4160c21c01b907347493a18570015634fe19
+=== RUN   TestLR37Screen/text
+    experiment_test.go:203: LR37SIZE split=train family=text rows=100 variant=stock frame=3430 alloc=4096 raw=3501 sha=f2a0ce811e4693d909d4f9f05f0cc8455d917ae249d1f6b12f3077e7d37f8bf5
+    experiment_test.go:203: LR37SIZE split=train family=text rows=100 variant=stock6 frame=3430 alloc=4096 raw=3501 sha=f2a0ce811e4693d909d4f9f05f0cc8455d917ae249d1f6b12f3077e7d37f8bf5
+    experiment_test.go:203: LR37SIZE split=train family=text rows=100 variant=column frame=3270 alloc=4096 raw=3218 sha=b8dd7be790dcf0c0b3db059b29060117820c62478c448acc91df418292b9f569
+    experiment_test.go:203: LR37SIZE split=train family=text rows=100 variant=shuffle frame=3222 alloc=4096 raw=3218 sha=874d11b4b4786d4fdc0f218f8f7429372c2950d95d4272b72c07b1eb1063d43e
+    experiment_test.go:203: LR37SIZE split=train family=text rows=100 variant=varint frame=3470 alloc=4096 raw=3418 sha=1cdf3f8f358b08efc828283ac7ddfaead93ebc9ec509b5a7381ee106549b42e4
+    experiment_test.go:203: LR37SIZE split=train family=text rows=100 variant=xor frame=3234 alloc=4096 raw=3182 sha=c4c3b5c87e5d31e7e37601fc830bbf16a4b4067be4ad76e71dfb546452dbc090
+    experiment_test.go:203: LR37SIZE split=train family=text rows=100 variant=dict frame=3224 alloc=4096 raw=3220 sha=a8a6e3ea9419a9383d5529df8fb98b47c9e59bf20b01c259e90e8d8a1838e487
+    experiment_test.go:203: LR37SIZE split=train family=text rows=100 variant=scale frame=2556 alloc=4096 raw=2504 sha=a31b499d9d419932f08cc6358021f3c20dee27b1d2662f347fad0f52c11c4418
+    experiment_test.go:203: LR37SIZE split=train family=text rows=100 variant=key frame=3355 alloc=4096 raw=3303 sha=694ede72e14510afda89d4136dbf819443f984028cca5b8982b2a45c426adbd4
+    experiment_test.go:203: LR37SIZE split=train family=text rows=100 variant=key-shuffle frame=3291 alloc=4096 raw=3303 sha=ae7ac764cdcb975b00af606df65d1507794d7e6c81269d75517a8bbd742099b7
+    experiment_test.go:203: LR37SIZE split=train family=text rows=100 variant=key-xor frame=3319 alloc=4096 raw=3267 sha=cb364524fe3aaea6f6c596698981c15d2c586ac4fbdb01e0f524174faab055c3
+    experiment_test.go:203: LR37SIZE split=train family=text rows=100 variant=key-dict frame=3292 alloc=4096 raw=3305 sha=69de89692d4531e170ff7d9fd2305e8dd741300512b6bdc1438d01bee178a472
+    experiment_test.go:203: LR37SIZE split=train family=text rows=100 variant=key-scale frame=2641 alloc=4096 raw=2589 sha=54175a0cfaa3faa26c15667db5422ab7bcb71b5178ff45998df497f5cb76526d
+    experiment_test.go:203: LR37SIZE split=train family=text rows=100 variant=adaptive frame=2558 alloc=4096 raw=2506 sha=3303d7e4cd5ea15830c6c79695aa6234ad7e0ca9d4ff254681fc3578d4a18446
+    experiment_test.go:203: LR37SIZE split=train family=text rows=100 variant=key-adaptive frame=2643 alloc=4096 raw=2591 sha=459b131265eb6dc44d3aabc97ab76e0cee76e946af71606321c6fe98347ae626
+--- PASS: TestLR37Screen (0.04s)
+    --- PASS: TestLR37Screen/df24 (0.02s)
+    --- PASS: TestLR37Screen/json-wide (0.01s)
+    --- PASS: TestLR37Screen/json (0.00s)
+    --- PASS: TestLR37Screen/text-wide (0.01s)
+    --- PASS: TestLR37Screen/text (0.00s)
+=== RUN   TestLR37ShortControls
+--- PASS: TestLR37ShortControls (0.00s)
+PASS

@@ -1,0 +1,33 @@
+=== RUN   TestLR37Screen
+=== RUN   TestLR37Screen/df24
+    experiment_test.go:229: LR37SIZE split=train family=df24 rows=12 variant=stock frame=377 alloc=4096 raw=325 sha=76a122aa383bea5f0d5083cf59f0760d9920b3bda1b07cdf5e79a49c60274348
+    experiment_test.go:229: LR37SIZE split=train family=df24 rows=12 variant=stock6 frame=377 alloc=4096 raw=325 sha=76a122aa383bea5f0d5083cf59f0760d9920b3bda1b07cdf5e79a49c60274348
+    experiment_test.go:229: LR37SIZE split=train family=df24 rows=12 variant=scale frame=315 alloc=4096 raw=263 sha=0ab419242e9ecf4712c3ba68416fbb3c987de91f37704dc4f3c0181dae343081
+    experiment_test.go:229: LR37SIZE split=train family=df24 rows=12 variant=scale-gate frame=377 alloc=4096 raw=325 sha=76a122aa383bea5f0d5083cf59f0760d9920b3bda1b07cdf5e79a49c60274348
+=== RUN   TestLR37Screen/json-wide
+    experiment_test.go:229: LR37SIZE split=train family=json-wide rows=480 variant=stock frame=10683 alloc=12288 raw=16802 sha=ac7259b20c175b51d61da79014ff54d382fd940b7167525e363d10ae9fc25058
+    experiment_test.go:229: LR37SIZE split=train family=json-wide rows=480 variant=stock6 frame=10383 alloc=12288 raw=16802 sha=7dc31535a5d021c1ee57426a7c5e480f880eb4e4d2c1579cb2ef16347615c47a
+    experiment_test.go:229: LR37SIZE split=train family=json-wide rows=480 variant=scale frame=11983 alloc=12288 raw=11931 sha=2a0bd34ada4520baaef9264e63f21c63f187f44f0d5cbd90d4ab5a911daefa2b
+    experiment_test.go:229: LR37SIZE split=train family=json-wide rows=480 variant=scale-gate frame=10683 alloc=12288 raw=16802 sha=ac7259b20c175b51d61da79014ff54d382fd940b7167525e363d10ae9fc25058
+=== RUN   TestLR37Screen/json
+    experiment_test.go:229: LR37SIZE split=train family=json rows=100 variant=stock frame=2406 alloc=4096 raw=3501 sha=2ab40ad2aae59a95f93f68f9f6a35008f62132253d3b836600802f87f4607221
+    experiment_test.go:229: LR37SIZE split=train family=json rows=100 variant=stock6 frame=2343 alloc=4096 raw=3501 sha=4cc3ec960640170dd9897730bb13d374a42f1befde4e22f3d66afed3a7469bd4
+    experiment_test.go:229: LR37SIZE split=train family=json rows=100 variant=scale frame=2626 alloc=4096 raw=2574 sha=32083ab0ad01dd39db4bff892f9c4439f0b642cbc806d1c0e6db241c0aa61513
+    experiment_test.go:229: LR37SIZE split=train family=json rows=100 variant=scale-gate frame=2406 alloc=4096 raw=3501 sha=2ab40ad2aae59a95f93f68f9f6a35008f62132253d3b836600802f87f4607221
+=== RUN   TestLR37Screen/text-wide
+    experiment_test.go:229: LR37SIZE split=train family=text-wide rows=480 variant=stock frame=16069 alloc=16384 raw=16802 sha=8c21f7b02133144c93777a0c2e43f7791cdd39078f431484637a7c1517260bc4
+    experiment_test.go:229: LR37SIZE split=train family=text-wide rows=480 variant=stock6 frame=14000 alloc=16384 raw=16802 sha=5e6af0806ed086b5a181a96572ac7cd40176c0c81900ad3c20c172c8adf23dcc
+    experiment_test.go:229: LR37SIZE split=train family=text-wide rows=480 variant=scale frame=12032 alloc=12288 raw=11980 sha=764019c40515f7216477b3e0d0ab51477ec9c4d158b8fdf76ef87dadc266b24a
+    experiment_test.go:229: LR37SIZE split=train family=text-wide rows=480 variant=scale-gate frame=12032 alloc=12288 raw=11980 sha=764019c40515f7216477b3e0d0ab51477ec9c4d158b8fdf76ef87dadc266b24a
+=== RUN   TestLR37Screen/text
+    experiment_test.go:229: LR37SIZE split=train family=text rows=100 variant=stock frame=3430 alloc=4096 raw=3501 sha=f2a0ce811e4693d909d4f9f05f0cc8455d917ae249d1f6b12f3077e7d37f8bf5
+    experiment_test.go:229: LR37SIZE split=train family=text rows=100 variant=stock6 frame=3430 alloc=4096 raw=3501 sha=f2a0ce811e4693d909d4f9f05f0cc8455d917ae249d1f6b12f3077e7d37f8bf5
+    experiment_test.go:229: LR37SIZE split=train family=text rows=100 variant=scale frame=2556 alloc=4096 raw=2504 sha=a31b499d9d419932f08cc6358021f3c20dee27b1d2662f347fad0f52c11c4418
+    experiment_test.go:229: LR37SIZE split=train family=text rows=100 variant=scale-gate frame=3430 alloc=4096 raw=3501 sha=f2a0ce811e4693d909d4f9f05f0cc8455d917ae249d1f6b12f3077e7d37f8bf5
+--- PASS: TestLR37Screen (0.04s)
+    --- PASS: TestLR37Screen/df24 (0.01s)
+    --- PASS: TestLR37Screen/json-wide (0.01s)
+    --- PASS: TestLR37Screen/json (0.01s)
+    --- PASS: TestLR37Screen/text-wide (0.00s)
+    --- PASS: TestLR37Screen/text (0.00s)
+PASS
