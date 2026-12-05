@@ -1,0 +1,3 @@
+# MA83: Linked LZ4 replay state, exact profile price and packing
+
+Start at DF40 source 120289 and complete the LZ4 substrate before section 17. Treat bounded history and carried absolute predictor state separately. Test a bounded fast-linked replay window on real linked frames and forced external-dictionary producers, with full-content fallback for HC and unsupported states. Measure authentic recipe price using only reconstructable candidates instead of prioritizing profile lifetime/exact hit count; preserve original byte identity. Draft a sub-lane for the recipe output scratch and LZ4-only dictionary setup if broader integration supports exactness. Leave protected refs untouched.
