@@ -301,3 +301,6 @@ For unusually diverse modeled costs, a fixed-frame exact decimal probe is promis
 
 ### MA57-IDEA-01: Profile actual pack-projection occupancy before using a retained rank bitmap
 A rank-indexed active projection preserves physical and rewrite arithmetic and wins dramatically on sparse synthetic native evaluator graphs. Above the sparse cutoff it falls back to the stock scan but still charges transition maintenance and rank/bitmap residency. Capture authenticated large real optimizer cohorts, the active fraction across trials and tail batches, and the end-to-end opportunity before adopting it.
+
+### MA58-IDEA-01: Scoped metadata compaction needs latency qualification
+Carrying only a decoded digest and needed external chunks reduces allocation on large alias-heavy states, but wall time was inconclusive. Price files, live residency, metadata scan time and actual scoped optimizer activity on several native stores before adopting it.

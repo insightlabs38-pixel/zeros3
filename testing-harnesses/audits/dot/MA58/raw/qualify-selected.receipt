@@ -1,0 +1,16 @@
+MA58RANK cases=784 receipt=3a732f993993b5913dfea02fffd09bcc1f3232cc902496cf97ff33ae59149a77
+MA58BUILD representative scopes=4 receipt=72bcaf8745836d32a5aa1d5601d8aeccd9fa3de7b07650184d3699f80793c705
+MA58BLOB mode=original pieces=31 bytes=2097152 sha=cb6d4558bace9686f1e6bbbaf668683fc55da39c39cae2bab7d39850a7857c67
+MA58BLOB mode=negative pieces=31 bytes=2097152 sha=cb6d4558bace9686f1e6bbbaf668683fc55da39c39cae2bab7d39850a7857c67
+MA58BLOB mode=overbounded pieces=31 bytes=2097152 sha=cb6d4558bace9686f1e6bbbaf668683fc55da39c39cae2bab7d39850a7857c67
+MA58BLOB mode=zero pieces=31 bytes=2097152 sha=cb6d4558bace9686f1e6bbbaf668683fc55da39c39cae2bab7d39850a7857c67
+MA58TIE [{0 0}] latest=0 many=false
+MA58TIE [{0 0} {0 0} {0 1}] latest=0 many=true
+MA58TIE [{0 1} {0 0} {0 1}] latest=1 many=true
+MA58TIE [{8 2} {7 1} {10 3} {9 4}] latest=3 many=true
+MA58TIE [{9 8} {5 4} {8 3} {9 2} {4 1} {11 8}] latest=8 many=true
+MA58TIE [{0 0} {0 1} {1 0} {0 3} {1 2} {3 8}] latest=8 many=true
+MA58PLAN scope=all changes=5 plan=590d46ddf3c26b4c27ba34ba9643803fc39fddec5bc2cab4900fb7f3d4e7f417
+MA58PLAN scope=inside changes=4 plan=9872a310aa939eff70f0a96772218b923af68fde4f5649ecd2c41061602ac940
+MA58PLAN scope=all-sketch changes=5 plan=eb50fa57f6172865e5b2b55e9ee3732e8baaf796b8de14074443141024282fd3
+MA58PLAN scope=inside-sketch changes=4 plan=c6d5be53af97dc9ede2225f11288abe146a26ec581020282f7ef2bfe0efc2ae0

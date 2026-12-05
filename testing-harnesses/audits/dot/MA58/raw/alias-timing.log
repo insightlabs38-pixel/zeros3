@@ -1,0 +1,135 @@
+
+=== alias-outside-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA58Aliases/all         	       5	 109326579 ns/op	17729276 B/op	  130969 allocs/op
+BenchmarkMA58Aliases/in          	       1	 511846079 ns/op	15355080 B/op	  108126 allocs/op
+PASS
+
+=== alias-outside-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA58Aliases/all         	       5	 100647804 ns/op	17729280 B/op	  130969 allocs/op
+BenchmarkMA58Aliases/in          	       7	  81152229 ns/op	15355100 B/op	  108125 allocs/op
+PASS
+
+=== alias-outside-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA58Aliases/all         	       5	 103409188 ns/op	17729299 B/op	  130969 allocs/op
+BenchmarkMA58Aliases/in          	       8	  75536122 ns/op	15355079 B/op	  108125 allocs/op
+PASS
+
+=== alias-outside-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA58Aliases/all         	       6	  94563863 ns/op	17672198 B/op	  130946 allocs/op
+BenchmarkMA58Aliases/in          	       7	 100282286 ns/op	15355061 B/op	  108125 allocs/op
+PASS
+
+=== alias-outside-5.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA58Aliases/all         	       5	 101730265 ns/op	17729332 B/op	  130970 allocs/op
+BenchmarkMA58Aliases/in          	       7	  75322981 ns/op	15355074 B/op	  108125 allocs/op
+PASS
+
+=== alias-selected-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA58Aliases/all         	       6	  86215016 ns/op	15141461 B/op	  114404 allocs/op
+BenchmarkMA58Aliases/in          	       6	  98739923 ns/op	21004845 B/op	  106039 allocs/op
+PASS
+
+=== alias-selected-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA58Aliases/all         	       6	  86219391 ns/op	15141417 B/op	  114404 allocs/op
+BenchmarkMA58Aliases/in          	       7	 125154345 ns/op	21004861 B/op	  106039 allocs/op
+PASS
+
+=== alias-selected-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA58Aliases/all         	       6	  89739028 ns/op	15141432 B/op	  114404 allocs/op
+BenchmarkMA58Aliases/in          	       6	  85207800 ns/op	21004862 B/op	  106039 allocs/op
+PASS
+
+=== alias-selected-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA58Aliases/all         	       7	  80077803 ns/op	15100579 B/op	  114387 allocs/op
+BenchmarkMA58Aliases/in          	       8	  80400685 ns/op	21004863 B/op	  106039 allocs/op
+PASS
+
+=== alias-selected-5.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA58Aliases/all         	       3	 181150351 ns/op	15425101 B/op	  114518 allocs/op
+BenchmarkMA58Aliases/in          	       6	  89585323 ns/op	21005800 B/op	  106040 allocs/op
+PASS
+
+=== alias-stock-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA58Aliases/all         	       5	 124621280 ns/op	17729318 B/op	  130970 allocs/op
+BenchmarkMA58Aliases/in          	       4	 126803265 ns/op	21318478 B/op	  108127 allocs/op
+PASS
+
+=== alias-stock-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA58Aliases/all         	       6	  88814075 ns/op	17672226 B/op	  130946 allocs/op
+BenchmarkMA58Aliases/in          	       7	  77634743 ns/op	21318437 B/op	  108127 allocs/op
+PASS
+
+=== alias-stock-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA58Aliases/all         	       6	 155953582 ns/op	17672172 B/op	  130946 allocs/op
+BenchmarkMA58Aliases/in          	       7	  84004779 ns/op	21318409 B/op	  108126 allocs/op
+PASS
+
+=== alias-stock-4.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA58Aliases/all         	       6	 137854580 ns/op	17672246 B/op	  130947 allocs/op
+BenchmarkMA58Aliases/in          	       7	  83943018 ns/op	21318440 B/op	  108127 allocs/op
+PASS
+
+=== alias-stock-5.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA58Aliases/all         	       5	 102545502 ns/op	17728195 B/op	  130968 allocs/op
+BenchmarkMA58Aliases/in          	       6	  93274948 ns/op	21319409 B/op	  108129 allocs/op
+PASS

@@ -17,3 +17,5 @@ bash code/aliases.sh "$REPO"
 bash code/qualify.sh "$REPO"
 ```
 Adapt CPU numbers 2 and 5 to the host and document affinity substitutions. Independent runs resume missing compiled/exact variants; do not compare averages from a different machine or source pin. Complete builder timings cover the actual rgBuild path, not the full generation/encoder/optimization pass. The alias-heavy profile is a constructed native cohort with authentic manifests and a very small number of unique bodies; report it separately. Apply any patch only to its pinned or explicitly verified source.
+
+Run bash code/writer.sh after the measured cohorts to reproduce the separate io.Writer diagnosis and full one-file build. Stock is expected to fail the nonempty count controls while keeping emitted bytes and piece ends exact.

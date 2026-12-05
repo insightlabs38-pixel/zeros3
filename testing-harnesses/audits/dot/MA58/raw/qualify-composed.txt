@@ -1,0 +1,73 @@
+=== RUN   TestMA58AliasPrepare
+    ma58_alias_test.go:12: explicit alias fixture directory required
+--- SKIP: TestMA58AliasPrepare (0.00s)
+=== RUN   TestMA58RankExact
+    ma58_native_test.go:114: MA58RANK cases=784 receipt=3a732f993993b5913dfea02fffd09bcc1f3232cc902496cf97ff33ae59149a77
+--- PASS: TestMA58RankExact (0.77s)
+=== RUN   TestMA58BuildExact
+    ma58_native_test.go:215: MA58BUILD representative scopes=4 receipt=72bcaf8745836d32a5aa1d5601d8aeccd9fa3de7b07650184d3699f80793c705
+--- PASS: TestMA58BuildExact (0.70s)
+=== RUN   TestMA58BlobHintExact
+=== RUN   TestMA58BlobHintExact/original
+    ma58_qualification_test.go:43: MA58BLOB mode=original pieces=31 bytes=2097152 sha=cb6d4558bace9686f1e6bbbaf668683fc55da39c39cae2bab7d39850a7857c67
+=== RUN   TestMA58BlobHintExact/negative
+    ma58_qualification_test.go:43: MA58BLOB mode=negative pieces=31 bytes=2097152 sha=cb6d4558bace9686f1e6bbbaf668683fc55da39c39cae2bab7d39850a7857c67
+=== RUN   TestMA58BlobHintExact/overbounded
+    ma58_qualification_test.go:43: MA58BLOB mode=overbounded pieces=31 bytes=2097152 sha=cb6d4558bace9686f1e6bbbaf668683fc55da39c39cae2bab7d39850a7857c67
+=== RUN   TestMA58BlobHintExact/zero
+    ma58_qualification_test.go:43: MA58BLOB mode=zero pieces=31 bytes=2097152 sha=cb6d4558bace9686f1e6bbbaf668683fc55da39c39cae2bab7d39850a7857c67
+--- PASS: TestMA58BlobHintExact (0.06s)
+    --- PASS: TestMA58BlobHintExact/original (0.00s)
+    --- PASS: TestMA58BlobHintExact/negative (0.01s)
+    --- PASS: TestMA58BlobHintExact/overbounded (0.00s)
+    --- PASS: TestMA58BlobHintExact/zero (0.01s)
+=== RUN   TestMA58HistoryTieModel
+    ma58_qualification_test.go:91: MA58TIE [{0 0}] latest=0 many=false
+    ma58_qualification_test.go:91: MA58TIE [{0 0} {0 0} {0 1}] latest=0 many=true
+    ma58_qualification_test.go:91: MA58TIE [{0 1} {0 0} {0 1}] latest=1 many=true
+    ma58_qualification_test.go:91: MA58TIE [{8 2} {7 1} {10 3} {9 4}] latest=3 many=true
+    ma58_qualification_test.go:91: MA58TIE [{9 8} {5 4} {8 3} {9 2} {4 1} {11 8}] latest=8 many=true
+    ma58_qualification_test.go:91: MA58TIE [{0 0} {0 1} {1 0} {0 3} {1 2} {3 8}] latest=8 many=true
+--- PASS: TestMA58HistoryTieModel (0.00s)
+=== RUN   TestMA58NativeOptimizerPlan
+=== RUN   TestMA58NativeOptimizerPlan/all
+    ma58_qualification_test.go:122: MA58PLAN scope=all changes=5 plan=590d46ddf3c26b4c27ba34ba9643803fc39fddec5bc2cab4900fb7f3d4e7f417
+=== RUN   TestMA58NativeOptimizerPlan/inside
+    ma58_qualification_test.go:122: MA58PLAN scope=inside changes=4 plan=9872a310aa939eff70f0a96772218b923af68fde4f5649ecd2c41061602ac940
+=== RUN   TestMA58NativeOptimizerPlan/all-sketch
+    ma58_qualification_test.go:122: MA58PLAN scope=all-sketch changes=5 plan=eb50fa57f6172865e5b2b55e9ee3732e8baaf796b8de14074443141024282fd3
+=== RUN   TestMA58NativeOptimizerPlan/inside-sketch
+    ma58_qualification_test.go:122: MA58PLAN scope=inside-sketch changes=4 plan=c6d5be53af97dc9ede2225f11288abe146a26ec581020282f7ef2bfe0efc2ae0
+--- PASS: TestMA58NativeOptimizerPlan (1.01s)
+    --- PASS: TestMA58NativeOptimizerPlan/all (0.20s)
+    --- PASS: TestMA58NativeOptimizerPlan/inside (0.04s)
+    --- PASS: TestMA58NativeOptimizerPlan/all-sketch (0.21s)
+    --- PASS: TestMA58NativeOptimizerPlan/inside-sketch (0.14s)
+=== RUN   TestDF17SurvivorShadow
+    zeros3_df17_linux_test.go:523: survivor closure 312238 -> 303020, visible 318044 -> 320594
+--- PASS: TestDF17SurvivorShadow (0.12s)
+=== RUN   TestDF17DefaultPlanUnchanged
+--- PASS: TestDF17DefaultPlanUnchanged (0.76s)
+=== RUN   TestDF24PlanCacheExact
+--- PASS: TestDF24PlanCacheExact (1.43s)
+=== RUN   TestDF24PlanCacheApplyEquivalent
+--- PASS: TestDF24PlanCacheApplyEquivalent (0.81s)
+=== RUN   TestDF24PlanCacheIncremental
+    zeros3_df24_test.go:222: new version: {FeatureHits:10 FeatureMisses:1 ShortlistHits:4 ShortlistMisses:5 EstimateHits:4 EstimateMisses:2 OptionHits:18 OptionMisses:9 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:0 ReadMisses:0 Corrupt:0 Written:16 WrittenBytes:37183 Evicted:0 Skipped:0 Bytes:0 Files:0} encs 27 of 54
+    zeros3_df24_test.go:224: overwrite: {FeatureHits:11 FeatureMisses:1 ShortlistHits:7 ShortlistMisses:3 EstimateHits:0 EstimateMisses:0 OptionHits:27 OptionMisses:4 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:0 ReadMisses:0 Corrupt:0 Written:8 WrittenBytes:20305 Evicted:0 Skipped:0 Bytes:0 Files:0} encs 12 of 54
+    zeros3_df24_test.go:227: delete: {FeatureHits:12 FeatureMisses:0 ShortlistHits:9 ShortlistMisses:1 EstimateHits:0 EstimateMisses:0 OptionHits:31 OptionMisses:0 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:0 ReadMisses:0 Corrupt:0 Written:1 WrittenBytes:118 Evicted:0 Skipped:0 Bytes:0 Files:0} encs 0 of 54
+--- PASS: TestDF24PlanCacheIncremental (1.09s)
+=== RUN   TestDF24PlanCacheRestart
+--- PASS: TestDF24PlanCacheRestart (0.23s)
+=== RUN   TestDF28PlanCacheRetention
+--- PASS: TestDF28PlanCacheRetention (1.48s)
+=== RUN   TestDF28PlanCacheScopedKeeps
+--- PASS: TestDF28PlanCacheScopedKeeps (0.99s)
+=== RUN   TestAuthoritySimilarityIndexedCandidatesScopeAndFallback
+--- PASS: TestAuthoritySimilarityIndexedCandidatesScopeAndFallback (0.12s)
+PASS
+ok  	zeros3	9.780s
+PASS
+ok  	zeros3	43.059s
+4c7a192b202c021c45ce9ba18f44221305b622f24345c6202356dfcb16a9412f  zeros3.go
+1a3154855d57061528d715d854110cc30dfe7909f543cdc3a9aa9db336c8c897  ../tmp/zeros3-ma58-composed

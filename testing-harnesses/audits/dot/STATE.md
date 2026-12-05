@@ -1,5 +1,5 @@
 # ZeroS3 Dot research state
 
-- MA58 ACTIVE, owner 0f4895057336cb1d3a49be9c777291cc, lease through 2026-12-05T12:45:20Z.
-- Selected five-pair rerun completed; bounded exact candidate ranking stays materially faster, full native builder timing is variable. Separate writer fix: standard io.Copy observed a false short write on stock even though all bytes and piece boundaries were correct; isolated fix and standalone build pass.
-- Next: finish alias-heavy native builder cohort and selected/composed optimizer, indexed regressions, CAS envelope and race qualification.
+- MA58 closed EFFECTIVE, 2026-12-05T12:06:51Z. Exact bounded ranking takes 12.00 to 1.57 ms, 2.76 MB to 12.6 kB at 32,768 tied candidates. Native 8,192-key alias metadata builder uses 17.67 to 15.14 MB allocated; individual scoped outside-root patch remains separate. Independently fixed io.Writer byte counts with unchanged envelope payload and piece boundaries.
+- Reviewed DF39 a87a40f288f58495b4ec8049522ff31cd2fb4d43 lines 90393–91192. Latest upstream observed fa57fbe5ea07013ee4e0b216cb113196bd9cc0ed.
+- Next: MA59 cold optimizer generate and actual phase attribution, starting at DF39 line 91193 or the equivalent in newest closed source. Repeated base-index evidence can drive the following LR38. No lease claimed.

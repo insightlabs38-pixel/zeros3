@@ -1,0 +1,258 @@
+
+=== independent-blob-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA58Build/all         	       1	 844374133 ns/op	39674416 B/op	   23335 allocs/op
+BenchmarkMA58Build/text-wide-01         	      38	   4878446 ns/op	 1342904 B/op	    8772 allocs/op
+PASS
+
+=== independent-blob-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA58Build/all         	       1	 976254431 ns/op	39674464 B/op	   23335 allocs/op
+BenchmarkMA58Build/text-wide-01         	      33	   5672289 ns/op	 1343001 B/op	    8772 allocs/op
+PASS
+
+=== independent-blob-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA58Build/all         	       1	 507042066 ns/op	39674632 B/op	   23335 allocs/op
+BenchmarkMA58Build/text-wide-01         	      48	   4739558 ns/op	 1342786 B/op	    8772 allocs/op
+PASS
+
+=== independent-external-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA58Build/all         	       1	 543510699 ns/op	39674328 B/op	   23333 allocs/op
+BenchmarkMA58Build/text-wide-01         	      44	   4867032 ns/op	 1342807 B/op	    8772 allocs/op
+PASS
+
+=== independent-external-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA58Build/all         	       1	 521956602 ns/op	39674472 B/op	   23334 allocs/op
+BenchmarkMA58Build/text-wide-01         	      44	   4692002 ns/op	 1342833 B/op	    8772 allocs/op
+PASS
+
+=== independent-external-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA58Build/all         	       1	 540905241 ns/op	39674472 B/op	   23334 allocs/op
+BenchmarkMA58Build/text-wide-01         	      48	   4624307 ns/op	 1342658 B/op	    8772 allocs/op
+PASS
+
+=== independent-history-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA58Build/all         	       1	 553753068 ns/op	39651208 B/op	   23125 allocs/op
+BenchmarkMA58Build/text-wide-01         	      45	   5064621 ns/op	 1340828 B/op	    8746 allocs/op
+PASS
+
+=== independent-history-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA58Build/all         	       1	 514711174 ns/op	39650856 B/op	   23123 allocs/op
+BenchmarkMA58Build/text-wide-01         	      51	   4436054 ns/op	 1340746 B/op	    8746 allocs/op
+PASS
+
+=== independent-history-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA58Build/all         	       1	 737025102 ns/op	39657240 B/op	   23136 allocs/op
+BenchmarkMA58Build/text-wide-01         	      46	   4454139 ns/op	 1340692 B/op	    8746 allocs/op
+PASS
+
+=== independent-ordinal-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA58Build/all         	       1	 511321347 ns/op	39596640 B/op	   23320 allocs/op
+BenchmarkMA58Build/text-wide-01         	      40	  13548566 ns/op	 1338752 B/op	    8765 allocs/op
+PASS
+
+=== independent-ordinal-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA58Build/all         	       1	 517935036 ns/op	39596760 B/op	   23322 allocs/op
+BenchmarkMA58Build/text-wide-01         	      45	   4510225 ns/op	 1338674 B/op	    8765 allocs/op
+PASS
+
+=== independent-ordinal-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA58Build/all         	       1	 494770086 ns/op	39596168 B/op	   23316 allocs/op
+BenchmarkMA58Build/text-wide-01         	      43	   4492431 ns/op	 1338578 B/op	    8765 allocs/op
+PASS
+
+=== independent-outside-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA58Build/all         	       1	 571592520 ns/op	39674168 B/op	   23332 allocs/op
+BenchmarkMA58Build/text-wide-01         	      43	   5076464 ns/op	 1179441 B/op	    8772 allocs/op
+PASS
+
+=== independent-outside-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA58Build/all         	       1	 553147982 ns/op	39674632 B/op	   23335 allocs/op
+BenchmarkMA58Build/text-wide-01         	      44	  12974073 ns/op	 1179299 B/op	    8771 allocs/op
+PASS
+
+=== independent-outside-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA58Build/all         	       1	 529709315 ns/op	39674608 B/op	   23336 allocs/op
+BenchmarkMA58Build/text-wide-01         	      45	  12163192 ns/op	 1179291 B/op	    8771 allocs/op
+PASS
+
+=== independent-rank-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA58Rank/47/true         	   43818	      4966 ns/op	    2000 B/op	       6 allocs/op
+BenchmarkMA58Rank/47/false        	   43596	      5033 ns/op	    2000 B/op	       6 allocs/op
+BenchmarkMA58Rank/2048/true       	     532	    413429 ns/op	  120294 B/op	      13 allocs/op
+BenchmarkMA58Rank/2048/false      	     520	    413828 ns/op	  120301 B/op	      13 allocs/op
+BenchmarkMA58Rank/32768/true      	      15	  12211819 ns/op	 2817201 B/op	      41 allocs/op
+BenchmarkMA58Rank/32768/false     	      18	  11889449 ns/op	 2790924 B/op	      38 allocs/op
+PASS
+
+=== independent-rank-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA58Rank/47/true         	   43796	      5131 ns/op	    2000 B/op	       6 allocs/op
+BenchmarkMA58Rank/47/false        	   44047	      5161 ns/op	    2000 B/op	       6 allocs/op
+BenchmarkMA58Rank/2048/true       	     536	    402398 ns/op	  120292 B/op	      13 allocs/op
+BenchmarkMA58Rank/2048/false      	     524	    417139 ns/op	  120299 B/op	      13 allocs/op
+BenchmarkMA58Rank/32768/true      	      14	  14280844 ns/op	 2828463 B/op	      42 allocs/op
+BenchmarkMA58Rank/32768/false     	      18	  12070728 ns/op	 2790924 B/op	      38 allocs/op
+PASS
+
+=== independent-rank-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA58Rank/47/true         	   38671	      9480 ns/op	    2000 B/op	       6 allocs/op
+BenchmarkMA58Rank/47/false        	   42506	      5152 ns/op	    2000 B/op	       6 allocs/op
+BenchmarkMA58Rank/2048/true       	     502	    420652 ns/op	  120311 B/op	      13 allocs/op
+BenchmarkMA58Rank/2048/false      	     536	    383318 ns/op	  120292 B/op	      13 allocs/op
+BenchmarkMA58Rank/32768/true      	      18	  11082009 ns/op	 2790924 B/op	      38 allocs/op
+BenchmarkMA58Rank/32768/false     	      19	  10714371 ns/op	 2784008 B/op	      37 allocs/op
+PASS
+
+=== independent-stock-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA58Rank/47/true         	   36622	      5580 ns/op	    2000 B/op	       6 allocs/op
+BenchmarkMA58Rank/47/false        	   33534	      5991 ns/op	    2000 B/op	       6 allocs/op
+BenchmarkMA58Rank/2048/true       	     436	    470515 ns/op	  120356 B/op	      13 allocs/op
+BenchmarkMA58Rank/2048/false      	     502	    489880 ns/op	  120311 B/op	      13 allocs/op
+BenchmarkMA58Rank/32768/true      	      19	  10997956 ns/op	 2784008 B/op	      37 allocs/op
+BenchmarkMA58Rank/32768/false     	      20	  10772978 ns/op	 2777785 B/op	      36 allocs/op
+BenchmarkMA58Build/all            	       1	 815880049 ns/op	39674936 B/op	   23336 allocs/op
+BenchmarkMA58Build/text-wide-01   	      32	   5816277 ns/op	 1342843 B/op	    8772 allocs/op
+PASS
+
+=== independent-stock-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA58Rank/47/true         	   40357	      5248 ns/op	    2000 B/op	       6 allocs/op
+BenchmarkMA58Rank/47/false        	   39086	     14476 ns/op	    2000 B/op	       6 allocs/op
+BenchmarkMA58Rank/2048/true       	     400	    521605 ns/op	  120386 B/op	      13 allocs/op
+BenchmarkMA58Rank/2048/false      	     416	    602069 ns/op	  120372 B/op	      13 allocs/op
+BenchmarkMA58Rank/32768/true      	      15	  13668749 ns/op	 2817201 B/op	      41 allocs/op
+BenchmarkMA58Rank/32768/false     	      16	  11806040 ns/op	 2807347 B/op	      40 allocs/op
+BenchmarkMA58Build/all            	       1	 543066515 ns/op	39674472 B/op	   23333 allocs/op
+BenchmarkMA58Build/text-wide-01   	      42	   5141918 ns/op	 1342844 B/op	    8772 allocs/op
+PASS
+
+=== independent-stock-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA58Rank/47/true         	   37845	     12865 ns/op	    2000 B/op	       6 allocs/op
+BenchmarkMA58Rank/47/false        	   38805	      5669 ns/op	    2000 B/op	       6 allocs/op
+BenchmarkMA58Rank/2048/true       	     397	    457615 ns/op	  120389 B/op	      13 allocs/op
+BenchmarkMA58Rank/2048/false      	     481	    432708 ns/op	  120324 B/op	      13 allocs/op
+BenchmarkMA58Rank/32768/true      	      15	  13400721 ns/op	 2817201 B/op	      41 allocs/op
+BenchmarkMA58Rank/32768/false     	      15	  12787991 ns/op	 2817201 B/op	      41 allocs/op
+BenchmarkMA58Build/all            	       1	 511217187 ns/op	39674160 B/op	   23330 allocs/op
+BenchmarkMA58Build/text-wide-01   	      45	   4489994 ns/op	 1342694 B/op	    8772 allocs/op
+PASS
+
+=== independent-top-1.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA58Rank/47/true         	  109381	      2311 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA58Rank/47/false        	   78218	      2588 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA58Rank/2048/true       	    2548	     79107 ns/op	      74 B/op	       1 allocs/op
+BenchmarkMA58Rank/2048/false      	    2716	     70233 ns/op	      70 B/op	       1 allocs/op
+BenchmarkMA58Rank/32768/true      	     136	   1545647 ns/op	   17405 B/op	       3 allocs/op
+BenchmarkMA58Rank/32768/false     	     120	   1736734 ns/op	   19724 B/op	       3 allocs/op
+PASS
+
+=== independent-top-2.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA58Rank/47/true         	   97080	      1936 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA58Rank/47/false        	  106204	      1993 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA58Rank/2048/true       	    3289	     69177 ns/op	      61 B/op	       1 allocs/op
+BenchmarkMA58Rank/2048/false      	    2728	     72552 ns/op	      70 B/op	       1 allocs/op
+BenchmarkMA58Rank/32768/true      	      38	   5829762 ns/op	   62252 B/op	       8 allocs/op
+BenchmarkMA58Rank/32768/false     	     112	   1634675 ns/op	   21131 B/op	       3 allocs/op
+PASS
+
+=== independent-top-3.txt ===
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA58Rank/47/true         	  113413	      1831 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA58Rank/47/false        	  100734	      2235 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA58Rank/2048/true       	    2905	     67423 ns/op	      67 B/op	       1 allocs/op
+BenchmarkMA58Rank/2048/false      	    2916	     78256 ns/op	      66 B/op	       1 allocs/op
+BenchmarkMA58Rank/32768/true      	     106	   1856272 ns/op	   22327 B/op	       3 allocs/op
+BenchmarkMA58Rank/32768/false     	      99	   1839519 ns/op	   23904 B/op	       3 allocs/op
+PASS

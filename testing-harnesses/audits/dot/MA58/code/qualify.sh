@@ -3,7 +3,7 @@ set -euo pipefail
 repo=${1:?repository}
 read -ra choices <raw/selected.txt
 test -n "${choices[*]}"
-prev=9e787351cc23c12fcd5177b05a4c94be57a3a3f2:testing-harnesses/audits/dot/MA57/patches/composed.patch
+prev=9e787351cc23c12fcd5177b05a4c84be57a3a3f2:testing-harnesses/audits/dot/MA57/patches/composed.patch
 git -C "$repo" show "$prev" >tmp/ma57.patch
 mkdir -p tmp/ma57
 cp base/zeros3.go tmp/ma57/
