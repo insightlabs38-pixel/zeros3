@@ -1,5 +1,5 @@
 # ZeroS3 Dot research state
 
-- MA91 EFFECTIVE: DF40 lines 127317–128210. Actual Parquet header/chunk resource limits checked early and adaptive fresh probes across narrow, wide and long/mixed statistics. Generic lookahead remains experimental.
-- Next LR54: recent original-bit floating-point encoding and compression research tied to exact replay; then MA92 starts DF40 128211 (physical page records and codec layouts).
-- MA90 EFFECTIVE d864c8ed87e90692cf7c81053388fa7249c99017. Publish exclusively on audit/dot; continue on closed DF40 until DF41 explicitly closes.
+- LR54 active: original-bit binary32/binary64 transforms with independently readable blocks. Research, reproducible prototypes and measurements only.
+- MA91 EFFECTIVE 260d5bcb44974fe807c6a10e9677a890c8bb8caf. MA91 qualified against closed DF40; DF41 subsequently closed PARTIAL at 0b19341d42fc7d41d35b5f1b88e9794040a7d427.
+- Next MA92 remaps the Parquet physical-page cursor formerly at DF40 128211 to closed DF41. Publication exclusively on audit/dot.

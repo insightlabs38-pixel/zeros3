@@ -1,0 +1,3 @@
+# LR54: independent exact floating-point blocks
+
+Compare raw, byte transpose, adjacent XOR, one decimal integer route plus bit-exact exceptions, and per-value routes or reference fallback where evidence warrants. Exercise independently fetched 4/16/64 KiB original blocks from held-out columnar and scientific/model samples, original IEEE payloads including separately labeled special-bit controls, and report directory/framing/cold-read costs. Prefer current full-text and primary papers but distinguish published papers/preprints. Neither successful logical value compression nor a per-block byte gain alone justifies changing ZeroS3 engine format.
