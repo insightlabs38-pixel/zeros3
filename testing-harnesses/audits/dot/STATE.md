@@ -1,5 +1,5 @@
 # ZeroS3 Dot research state
 
-- LR53 EFFECTIVE: widths 0–32 differential, 146 real Arrow DELTA_LENGTH_BYTE_ARRAY pages/240,000 rows, bounded same-wire word refill and materialization. Keep vector and dedicated-size alternatives separate.
-- MA89 EFFECTIVE d0e33e1dae489dd3b35b50722919617b2af16f33. MA90 starts DF40 126836 (delta and encoder), carry the LR53 patch and do not repeat the same decoder experiments.
-- Publish exclusively on audit/dot. DF41 remains active until explicitly closed.
+- MA90 ACTIVE: DF40 lines 126836–127316. Audit exact Parquet component/framing emission and bounded encoder state. Delta lengths already qualified in LR53 and are not repeated.
+- LR53 EFFECTIVE f96f2fb966199d5ac6d60c1103687d82ba0cb463.
+- Publish exclusively on audit/dot. DF41 remains provisional until explicit closure.
