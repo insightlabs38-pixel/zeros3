@@ -367,3 +367,12 @@ Opt-in no-change memo hits still pay the first executable hash. The new-process 
 
 ### MA63-IDEA-03: Audit duplicate explicit report solves separately
 Current and local modes each build a diagnostic evaluator and later request the same selected solver again. Pareto repeated weights may duplicate more work. This is a static lead, not a verified change. Check exact graph reads, evaluator transitions and visible reuse/report counters before retaining any evaluator or postponing the extra stats.
+
+### LR40-IDEA-01: Separate the data path, cache budget, and policy
+Packing authentic frame bytes saved about three-quarters of wide host allocations and preserved a full warm native plan. This does not implement persistent recency or a conservative peak-write budget. Compare a real mixed loose/packed layout against the MA63 pooled reader/writer before changing defaults.
+
+### LR40-IDEA-02: Charge physical holes only with a bound view of live ownership
+Native-order masked holes saved 5.39 MB in one ladder shadow lane; isolated small survivors still pinned disproportionately many pages. A sparse host allocation needs a checked live map and its own physical accounting. The current max(logical, allocated) plan-cache price intentionally obscures most hole relief.
+
+### LR40-IDEA-03: Measure miss cost before choosing a segment eviction rule
+Recent-member LRU can preserve a very large sparse group's phase-specific members and give up many smaller keys. Whole-segment FIFO and per-key rewrite trade hit counts, payload worth, cleaning allocation and write work rather than determining one universal answer.

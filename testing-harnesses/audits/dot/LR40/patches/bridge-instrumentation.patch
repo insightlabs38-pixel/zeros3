@@ -1,0 +1,65 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -94084,18 +94084,33 @@
+ 	return k
+ }
+ 
++// LR40 disposable warm-read experiment only. Current cache accounting,
++// write, and recency behavior is not replaced by this test overlay.
++var lr40PackFrame func(dir string, key [32]byte) ([]byte, error)
++var lr40PackTouch func(dir string, key [32]byte) bool
++
+ func (c *rgPlanCache) path(k [32]byte) string { return filepath.Join(c.dir, hex.EncodeToString(k[:])) }
+ 
+ // get returns an entry's payload, or nil. A file that does not carry its own key and a valid CRC is
+ // removed: the next pass recomputes and rewrites it.
+ func (c *rgPlanCache) get(kind byte, k [32]byte) []byte {
+ 	p := c.path(k)
+-	f, err := os.Open(p)
+-	if err != nil {
+-		return nil
++	var b []byte
++	var err error
++	fromPack := false
++	if lr40PackFrame != nil {
++		b, err = lr40PackFrame(c.dir, k)
++		fromPack = err == nil && b != nil
++	}
++	if !fromPack {
++		var f *os.File
++		f, err = os.Open(p)
++		if err != nil {
++			return nil
++		}
++		b, err = io.ReadAll(io.LimitReader(f, rgPlanCacheEntry+1))
++		f.Close()
+ 	}
+-	b, err := io.ReadAll(io.LimitReader(f, rgPlanCacheEntry+1))
+-	f.Close()
+ 	payload, ok := rgPlanCacheOpen(b, kind, k)
+ 	if ok && err == nil {
+ 		payload, err = io.ReadAll(io.LimitReader(flate.NewReader(bytes.NewReader(payload)), rgPlanCacheEntry+1))
+@@ -94106,8 +94121,10 @@
+ 		os.Remove(p)
+ 		return nil
+ 	}
+-	now := time.Now()
+-	_ = os.Chtimes(p, now, now) // recency for eviction
++	if !fromPack {
++		now := time.Now()
++		_ = os.Chtimes(p, now, now) // recency for eviction
++	}
+ 	c.use(p)
+ 	return payload
+ }
+@@ -94171,6 +94188,10 @@
+ // touch marks an entry this pass did not need to read as still live, if it exists.
+ func (c *rgPlanCache) touch(k [32]byte) {
+ 	p, now := c.path(k), time.Now()
++	if lr40PackTouch != nil && lr40PackTouch(c.dir, k) {
++		c.use(p)
++		return
++	}
+ 	if os.Chtimes(p, now, now) == nil {
+ 		c.use(p)
+ 	}

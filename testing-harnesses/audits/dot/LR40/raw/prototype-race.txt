@@ -1,0 +1,166 @@
+=== RUN   TestLR40PackGuard
+--- PASS: TestLR40PackGuard (0.00s)
+=== RUN   TestLR40NativeGeometry
+=== RUN   TestLR40NativeGeometry/df32
+    pack_test.go:146: LR40LOOSE family=df32 entries=177 alloc=1073152 logical=447877
+    pack_test.go:170: LR40PACK family=df32 method=native target=16384 files=32 alloc=516096 logical=455981 frames=177 exact=8d6b7432bd37b33a45880a4af579eeaf212f817f2ceae7fea13b7e5aaa29618f
+    pack_test.go:170: LR40PACK family=df32 method=native target=65536 files=8 alloc=471040 logical=455213 frames=177 exact=8d6b7432bd37b33a45880a4af579eeaf212f817f2ceae7fea13b7e5aaa29618f
+    pack_test.go:170: LR40PACK family=df32 method=native target=262144 files=2 alloc=458752 logical=455021 frames=177 exact=8d6b7432bd37b33a45880a4af579eeaf212f817f2ceae7fea13b7e5aaa29618f
+    pack_test.go:170: LR40PACK family=df32 method=native target=1048576 files=1 alloc=458752 logical=454989 frames=177 exact=8d6b7432bd37b33a45880a4af579eeaf212f817f2ceae7fea13b7e5aaa29618f
+    pack_test.go:170: LR40PACK family=df32 method=kind target=16384 files=32 alloc=516096 logical=455981 frames=177 exact=4460005623fce20debf6582ef640d3af133f6183254453807e78cf50cd6c3eb8
+    pack_test.go:170: LR40PACK family=df32 method=kind target=65536 files=8 alloc=471040 logical=455213 frames=177 exact=4460005623fce20debf6582ef640d3af133f6183254453807e78cf50cd6c3eb8
+    pack_test.go:170: LR40PACK family=df32 method=kind target=262144 files=2 alloc=458752 logical=455021 frames=177 exact=4460005623fce20debf6582ef640d3af133f6183254453807e78cf50cd6c3eb8
+    pack_test.go:170: LR40PACK family=df32 method=kind target=1048576 files=1 alloc=458752 logical=454989 frames=177 exact=4460005623fce20debf6582ef640d3af133f6183254453807e78cf50cd6c3eb8
+    pack_test.go:170: LR40PACK family=df32 method=key target=16384 files=33 alloc=516096 logical=456013 frames=177 exact=ccb8451b53ae40f85b2fbf6f0bf589fab05d74ad9e0cbd804203cead892b2bb7
+    pack_test.go:170: LR40PACK family=df32 method=key target=65536 files=9 alloc=471040 logical=455245 frames=177 exact=ccb8451b53ae40f85b2fbf6f0bf589fab05d74ad9e0cbd804203cead892b2bb7
+    pack_test.go:170: LR40PACK family=df32 method=key target=262144 files=2 alloc=458752 logical=455021 frames=177 exact=ccb8451b53ae40f85b2fbf6f0bf589fab05d74ad9e0cbd804203cead892b2bb7
+    pack_test.go:170: LR40PACK family=df32 method=key target=1048576 files=1 alloc=458752 logical=454989 frames=177 exact=ccb8451b53ae40f85b2fbf6f0bf589fab05d74ad9e0cbd804203cead892b2bb7
+=== RUN   TestLR40NativeGeometry/text-wide
+    pack_test.go:146: LR40LOOSE family=text-wide entries=3434 alloc=16625664 logical=4341521
+    pack_test.go:170: LR40PACK family=text-wide method=native target=16384 files=364 alloc=5193728 logical=4490529 frames=3434 exact=bcb43374b1582542888bab417ad34792026fa07da52a9bd9c81f1cac20c89884
+    pack_test.go:170: LR40PACK family=text-wide method=native target=65536 files=72 alloc=4591616 logical=4481185 frames=3434 exact=bcb43374b1582542888bab417ad34792026fa07da52a9bd9c81f1cac20c89884
+    pack_test.go:170: LR40PACK family=text-wide method=native target=262144 files=18 alloc=4505600 logical=4479457 frames=3434 exact=bcb43374b1582542888bab417ad34792026fa07da52a9bd9c81f1cac20c89884
+    pack_test.go:170: LR40PACK family=text-wide method=native target=1048576 files=5 alloc=4481024 logical=4479041 frames=3434 exact=bcb43374b1582542888bab417ad34792026fa07da52a9bd9c81f1cac20c89884
+    pack_test.go:170: LR40PACK family=text-wide method=kind target=16384 files=364 alloc=5193728 logical=4490529 frames=3434 exact=7dd9471d728a32a5a100254a2c90a61d4308f4a0794d45e7f4638c31c36d3ee9
+    pack_test.go:170: LR40PACK family=text-wide method=kind target=65536 files=72 alloc=4587520 logical=4481185 frames=3434 exact=7dd9471d728a32a5a100254a2c90a61d4308f4a0794d45e7f4638c31c36d3ee9
+    pack_test.go:170: LR40PACK family=text-wide method=kind target=262144 files=18 alloc=4505600 logical=4479457 frames=3434 exact=7dd9471d728a32a5a100254a2c90a61d4308f4a0794d45e7f4638c31c36d3ee9
+    pack_test.go:170: LR40PACK family=text-wide method=kind target=1048576 files=5 alloc=4489216 logical=4479041 frames=3434 exact=7dd9471d728a32a5a100254a2c90a61d4308f4a0794d45e7f4638c31c36d3ee9
+    pack_test.go:170: LR40PACK family=text-wide method=key target=16384 files=340 alloc=4997120 logical=4489761 frames=3434 exact=5ba8b9d37b4dd603300495495848443b3c520c9aabb3f8b06a2c8a681c860a25
+    pack_test.go:170: LR40PACK family=text-wide method=key target=65536 files=72 alloc=4587520 logical=4481185 frames=3434 exact=5ba8b9d37b4dd603300495495848443b3c520c9aabb3f8b06a2c8a681c860a25
+    pack_test.go:170: LR40PACK family=text-wide method=key target=262144 files=18 alloc=4505600 logical=4479457 frames=3434 exact=5ba8b9d37b4dd603300495495848443b3c520c9aabb3f8b06a2c8a681c860a25
+    pack_test.go:170: LR40PACK family=text-wide method=key target=1048576 files=5 alloc=4489216 logical=4479041 frames=3434 exact=5ba8b9d37b4dd603300495495848443b3c520c9aabb3f8b06a2c8a681c860a25
+=== RUN   TestLR40NativeGeometry/ladder-wide
+    pack_test.go:146: LR40LOOSE family=ladder-wide entries=4546 alloc=21979136 logical=5827410
+    pack_test.go:170: LR40PACK family=ladder-wide method=native target=16384 files=439 alloc=6815744 logical=6023298 frames=4546 exact=bd06bc1cb13c7715e9b3514499221d2a167faa44e6d11cebb21a6e9185f0d79e
+    pack_test.go:170: LR40PACK family=ladder-wide method=native target=65536 files=98 alloc=6144000 logical=6012386 frames=4546 exact=bd06bc1cb13c7715e9b3514499221d2a167faa44e6d11cebb21a6e9185f0d79e
+    pack_test.go:170: LR40PACK family=ladder-wide method=native target=262144 files=24 alloc=6041600 logical=6010018 frames=4546 exact=bd06bc1cb13c7715e9b3514499221d2a167faa44e6d11cebb21a6e9185f0d79e
+    pack_test.go:170: LR40PACK family=ladder-wide method=native target=1048576 files=6 alloc=6017024 logical=6009442 frames=4546 exact=bd06bc1cb13c7715e9b3514499221d2a167faa44e6d11cebb21a6e9185f0d79e
+    pack_test.go:170: LR40PACK family=ladder-wide method=kind target=16384 files=441 alloc=6828032 logical=6023362 frames=4546 exact=97905257d559c25e47e9b2e838755bd76701cdd281db0e979acb45481ac1a31f
+    pack_test.go:170: LR40PACK family=ladder-wide method=kind target=65536 files=99 alloc=6148096 logical=6012418 frames=4546 exact=97905257d559c25e47e9b2e838755bd76701cdd281db0e979acb45481ac1a31f
+    pack_test.go:170: LR40PACK family=ladder-wide method=kind target=262144 files=24 alloc=6045696 logical=6010018 frames=4546 exact=97905257d559c25e47e9b2e838755bd76701cdd281db0e979acb45481ac1a31f
+    pack_test.go:170: LR40PACK family=ladder-wide method=kind target=1048576 files=6 alloc=6012928 logical=6009442 frames=4546 exact=97905257d559c25e47e9b2e838755bd76701cdd281db0e979acb45481ac1a31f
+    pack_test.go:170: LR40PACK family=ladder-wide method=key target=16384 files=463 alloc=6766592 logical=6024066 frames=4546 exact=27347b0eb4bddc13aa40105068f477c78f2cb6704250694f2cc19895cf079d3d
+    pack_test.go:170: LR40PACK family=ladder-wide method=key target=65536 files=99 alloc=6172672 logical=6012418 frames=4546 exact=27347b0eb4bddc13aa40105068f477c78f2cb6704250694f2cc19895cf079d3d
+    pack_test.go:170: LR40PACK family=ladder-wide method=key target=262144 files=24 alloc=6053888 logical=6010018 frames=4546 exact=27347b0eb4bddc13aa40105068f477c78f2cb6704250694f2cc19895cf079d3d
+    pack_test.go:170: LR40PACK family=ladder-wide method=key target=1048576 files=6 alloc=6021120 logical=6009442 frames=4546 exact=27347b0eb4bddc13aa40105068f477c78f2cb6704250694f2cc19895cf079d3d
+=== RUN   TestLR40NativeGeometry/group-true
+    pack_test.go:146: LR40LOOSE family=group-true entries=553 alloc=2547712 logical=806057
+    pack_test.go:170: LR40PACK family=group-true method=native target=16384 files=42 alloc=868352 logical=829521 frames=553 exact=8e8318d6ba36eec3324ac22a904d18e18a2193250566275ad61e2ff905242d33
+    pack_test.go:170: LR40PACK family=group-true method=native target=65536 files=14 alloc=843776 logical=828625 frames=553 exact=8e8318d6ba36eec3324ac22a904d18e18a2193250566275ad61e2ff905242d33
+    pack_test.go:170: LR40PACK family=group-true method=native target=262144 files=4 alloc=831488 logical=828305 frames=553 exact=8e8318d6ba36eec3324ac22a904d18e18a2193250566275ad61e2ff905242d33
+    pack_test.go:170: LR40PACK family=group-true method=native target=1048576 files=1 alloc=831488 logical=828209 frames=553 exact=8e8318d6ba36eec3324ac22a904d18e18a2193250566275ad61e2ff905242d33
+    pack_test.go:170: LR40PACK family=group-true method=kind target=16384 files=42 alloc=868352 logical=829521 frames=553 exact=a12c93c1b489cc9743eff1a6db2651cfeb7bd00c0501d7fa9870c25f0027299d
+    pack_test.go:170: LR40PACK family=group-true method=kind target=65536 files=14 alloc=843776 logical=828625 frames=553 exact=a12c93c1b489cc9743eff1a6db2651cfeb7bd00c0501d7fa9870c25f0027299d
+    pack_test.go:170: LR40PACK family=group-true method=kind target=262144 files=4 alloc=835584 logical=828305 frames=553 exact=a12c93c1b489cc9743eff1a6db2651cfeb7bd00c0501d7fa9870c25f0027299d
+    pack_test.go:170: LR40PACK family=group-true method=kind target=1048576 files=1 alloc=831488 logical=828209 frames=553 exact=a12c93c1b489cc9743eff1a6db2651cfeb7bd00c0501d7fa9870c25f0027299d
+    pack_test.go:170: LR40PACK family=group-true method=key target=16384 files=41 alloc=864256 logical=829489 frames=553 exact=a577ec8fd9dd013101381199cc10f685e4f39dcec49d3ceef0e3fbdca1219643
+    pack_test.go:170: LR40PACK family=group-true method=key target=65536 files=15 alloc=843776 logical=828657 frames=553 exact=a577ec8fd9dd013101381199cc10f685e4f39dcec49d3ceef0e3fbdca1219643
+    pack_test.go:170: LR40PACK family=group-true method=key target=262144 files=4 alloc=835584 logical=828305 frames=553 exact=a577ec8fd9dd013101381199cc10f685e4f39dcec49d3ceef0e3fbdca1219643
+    pack_test.go:170: LR40PACK family=group-true method=key target=1048576 files=1 alloc=831488 logical=828209 frames=553 exact=a577ec8fd9dd013101381199cc10f685e4f39dcec49d3ceef0e3fbdca1219643
+--- PASS: TestLR40NativeGeometry (3.22s)
+    --- PASS: TestLR40NativeGeometry/df32 (0.09s)
+    --- PASS: TestLR40NativeGeometry/text-wide (1.23s)
+    --- PASS: TestLR40NativeGeometry/ladder-wide (1.75s)
+    --- PASS: TestLR40NativeGeometry/group-true (0.16s)
+=== RUN   TestLR40CleanNative
+=== RUN   TestLR40CleanNative/df32/native/bounded
+    clean_test.go:129: LR40CLEAN family=df32 group=native policy=bounded entries=177 live=114 live_frame_B=186793 initial_B=458752 punch_B=233472 punch_runs=3 after_B=225280 stock_charge_B=455021 mask_B=4096 compact_B=192512 compact_write_B=191385 compact_peak_B=651264
+=== RUN   TestLR40CleanNative/df32/native/shift
+    clean_test.go:129: LR40CLEAN family=df32 group=native policy=shift entries=177 live=37 live_frame_B=80243 initial_B=458752 punch_B=303104 punch_runs=6 after_B=155648 stock_charge_B=455021 mask_B=4096 compact_B=81920 compact_write_B=81755 compact_peak_B=540672
+=== RUN   TestLR40CleanNative/df32/native/region
+    clean_test.go:129: LR40CLEAN family=df32 group=native policy=region entries=177 live=44 live_frame_B=409000 initial_B=458752 punch_B=36864 punch_runs=1 after_B=421888 stock_charge_B=456830 mask_B=4096 compact_B=413696 compact_write_B=410824 compact_peak_B=872448
+=== RUN   TestLR40CleanNative/df32/native/sparse
+    clean_test.go:129: LR40CLEAN family=df32 group=native policy=sparse entries=177 live=2 live_frame_B=9230 initial_B=458752 punch_B=417792 punch_runs=3 after_B=40960 stock_charge_B=455021 mask_B=4096 compact_B=12288 compact_write_B=9342 compact_peak_B=471040
+=== RUN   TestLR40CleanNative/df32/kind/bounded
+    clean_test.go:129: LR40CLEAN family=df32 group=kind policy=bounded entries=177 live=114 live_frame_B=186793 initial_B=458752 punch_B=233472 punch_runs=3 after_B=225280 stock_charge_B=455021 mask_B=4096 compact_B=192512 compact_write_B=191385 compact_peak_B=651264
+=== RUN   TestLR40CleanNative/df32/kind/shift
+    clean_test.go:129: LR40CLEAN family=df32 group=kind policy=shift entries=177 live=37 live_frame_B=80243 initial_B=458752 punch_B=307200 punch_runs=7 after_B=155648 stock_charge_B=455021 mask_B=4096 compact_B=81920 compact_write_B=81755 compact_peak_B=540672
+=== RUN   TestLR40CleanNative/df32/kind/region
+    clean_test.go:129: LR40CLEAN family=df32 group=kind policy=region entries=177 live=44 live_frame_B=9221 initial_B=458752 punch_B=425984 punch_runs=2 after_B=32768 stock_charge_B=455021 mask_B=4096 compact_B=12288 compact_write_B=11013 compact_peak_B=471040
+=== RUN   TestLR40CleanNative/df32/kind/sparse
+    clean_test.go:129: LR40CLEAN family=df32 group=kind policy=sparse entries=177 live=2 live_frame_B=273 initial_B=458752 punch_B=425984 punch_runs=3 after_B=32768 stock_charge_B=455021 mask_B=4096 compact_B=4096 compact_write_B=385 compact_peak_B=462848
+=== RUN   TestLR40CleanNative/text-wide/native/bounded
+    clean_test.go:129: LR40CLEAN family=text-wide group=native policy=bounded entries=3434 live=110 live_frame_B=172823 initial_B=4505600 punch_B=4046848 punch_runs=20 after_B=458752 stock_charge_B=4479457 mask_B=4096 compact_B=180224 compact_write_B=177255 compact_peak_B=4685824
+=== RUN   TestLR40CleanNative/text-wide/native/shift
+    clean_test.go:129: LR40CLEAN family=text-wide group=native policy=shift entries=3434 live=882 live_frame_B=1161586 initial_B=4505600 punch_B=2031616 punch_runs=96 after_B=2527232 stock_charge_B=4479511 mask_B=4096 compact_B=1208320 compact_write_B=1197026 compact_peak_B=5713920
+=== RUN   TestLR40CleanNative/text-wide/native/region
+    clean_test.go:129: LR40CLEAN family=text-wide group=native policy=region entries=3434 live=858 live_frame_B=3499030 initial_B=4505600 punch_B=806912 punch_runs=5 after_B=3698688 stock_charge_B=4501858 mask_B=4096 compact_B=3559424 compact_write_B=3533798 compact_peak_B=8065024
+=== RUN   TestLR40CleanNative/text-wide/native/sparse
+    clean_test.go:129: LR40CLEAN family=text-wide group=native policy=sparse entries=3434 live=18 live_frame_B=51834 initial_B=4505600 punch_B=4096000 punch_runs=36 after_B=409600 stock_charge_B=4479457 mask_B=4096 compact_B=53248 compact_write_B=52586 compact_peak_B=4558848
+=== RUN   TestLR40CleanNative/text-wide/kind/bounded
+    clean_test.go:129: LR40CLEAN family=text-wide group=kind policy=bounded entries=3434 live=110 live_frame_B=172823 initial_B=4505600 punch_B=4030464 punch_runs=24 after_B=479232 stock_charge_B=4479457 mask_B=4096 compact_B=180224 compact_write_B=177255 compact_peak_B=4685824
+=== RUN   TestLR40CleanNative/text-wide/kind/shift
+    clean_test.go:129: LR40CLEAN family=text-wide group=kind policy=shift entries=3434 live=882 live_frame_B=1161586 initial_B=4505600 punch_B=2060288 punch_runs=104 after_B=2498560 stock_charge_B=4479457 mask_B=4096 compact_B=1204224 compact_write_B=1197026 compact_peak_B=5709824
+=== RUN   TestLR40CleanNative/text-wide/kind/region
+    clean_test.go:129: LR40CLEAN family=text-wide group=kind policy=region entries=3434 live=858 live_frame_B=859760 initial_B=4505600 punch_B=3387392 punch_runs=15 after_B=1118208 stock_charge_B=4483904 mask_B=4096 compact_B=901120 compact_write_B=894208 compact_peak_B=5406720
+=== RUN   TestLR40CleanNative/text-wide/kind/sparse
+    clean_test.go:129: LR40CLEAN family=text-wide group=kind policy=sparse entries=3434 live=18 live_frame_B=47911 initial_B=4505600 punch_B=4108288 punch_runs=35 after_B=397312 stock_charge_B=4479457 mask_B=4096 compact_B=49152 compact_write_B=48663 compact_peak_B=4554752
+=== RUN   TestLR40CleanNative/ladder-wide/native/bounded
+    clean_test.go:129: LR40CLEAN family=ladder-wide group=native policy=bounded entries=4546 live=108 live_frame_B=278172 initial_B=6041600 punch_B=5394432 punch_runs=26 after_B=647168 stock_charge_B=6010018 mask_B=4096 compact_B=286720 compact_write_B=282556 compact_peak_B=6328320
+=== RUN   TestLR40CleanNative/ladder-wide/native/shift
+    clean_test.go:129: LR40CLEAN family=ladder-wide group=native policy=shift entries=4546 live=1155 live_frame_B=1263689 initial_B=6041600 punch_B=3235840 punch_runs=103 after_B=2875392 stock_charge_B=6010136 mask_B=4096 compact_B=1323008 compact_write_B=1310081 compact_peak_B=7364608
+=== RUN   TestLR40CleanNative/ladder-wide/native/region
+    clean_test.go:129: LR40CLEAN family=ladder-wide group=native policy=region entries=4546 live=1136 live_frame_B=4749260 initial_B=6041600 punch_B=1044480 punch_runs=6 after_B=4997120 stock_charge_B=6038745 mask_B=4096 compact_B=4825088 compact_write_B=4795308 compact_peak_B=10866688
+=== RUN   TestLR40CleanNative/ladder-wide/native/sparse
+    clean_test.go:129: LR40CLEAN family=ladder-wide group=native policy=sparse entries=4546 live=24 live_frame_B=25679 initial_B=6041600 punch_B=5558272 punch_runs=48 after_B=483328 stock_charge_B=6010018 mask_B=4096 compact_B=28672 compact_write_B=26671 compact_peak_B=6070272
+=== RUN   TestLR40CleanNative/ladder-wide/kind/bounded
+    clean_test.go:129: LR40CLEAN family=ladder-wide group=kind policy=bounded entries=4546 live=108 live_frame_B=278172 initial_B=6045696 punch_B=5394432 punch_runs=30 after_B=655360 stock_charge_B=6010018 mask_B=4096 compact_B=286720 compact_write_B=282556 compact_peak_B=6332416
+=== RUN   TestLR40CleanNative/ladder-wide/kind/shift
+    clean_test.go:129: LR40CLEAN family=ladder-wide group=kind policy=shift entries=4546 live=1155 live_frame_B=1263689 initial_B=6045696 punch_B=3235840 punch_runs=97 after_B=2871296 stock_charge_B=6014273 mask_B=4096 compact_B=1318912 compact_write_B=1310081 compact_peak_B=7364608
+=== RUN   TestLR40CleanNative/ladder-wide/kind/region
+    clean_test.go:129: LR40CLEAN family=ladder-wide group=kind policy=region entries=4546 live=1136 live_frame_B=1222016 initial_B=6045696 punch_B=4493312 punch_runs=20 after_B=1552384 stock_charge_B=6016423 mask_B=4096 compact_B=1277952 compact_write_B=1267616 compact_peak_B=7323648
+=== RUN   TestLR40CleanNative/ladder-wide/kind/sparse
+    clean_test.go:129: LR40CLEAN family=ladder-wide group=kind policy=sparse entries=4546 live=24 live_frame_B=24833 initial_B=6045696 punch_B=5578752 punch_runs=46 after_B=466944 stock_charge_B=6010018 mask_B=4096 compact_B=28672 compact_write_B=25825 compact_peak_B=6074368
+=== RUN   TestLR40CleanNative/group-true/native/bounded
+    clean_test.go:129: LR40CLEAN family=group-true group=native policy=bounded entries=553 live=21 live_frame_B=37797 initial_B=831488 punch_B=737280 punch_runs=5 after_B=94208 stock_charge_B=828305 mask_B=4096 compact_B=40960 compact_write_B=38669 compact_peak_B=872448
+=== RUN   TestLR40CleanNative/group-true/native/shift
+    clean_test.go:129: LR40CLEAN family=group-true group=native policy=shift entries=553 live=134 live_frame_B=125019 initial_B=831488 punch_B=372736 punch_runs=22 after_B=466944 stock_charge_B=828305 mask_B=4096 compact_B=131072 compact_write_B=130411 compact_peak_B=962560
+=== RUN   TestLR40CleanNative/group-true/native/region
+    clean_test.go:129: LR40CLEAN family=group-true group=native policy=region entries=553 live=138 live_frame_B=187863 initial_B=831488 punch_B=598016 punch_runs=4 after_B=233472 stock_charge_B=828305 mask_B=4096 compact_B=196608 compact_write_B=193415 compact_peak_B=1028096
+=== RUN   TestLR40CleanNative/group-true/native/sparse
+    clean_test.go:129: LR40CLEAN family=group-true group=native policy=sparse entries=553 live=4 live_frame_B=2287 initial_B=831488 punch_B=765952 punch_runs=8 after_B=65536 stock_charge_B=828305 mask_B=4096 compact_B=4096 compact_write_B=2479 compact_peak_B=835584
+=== RUN   TestLR40CleanNative/group-true/kind/bounded
+    clean_test.go:129: LR40CLEAN family=group-true group=kind policy=bounded entries=553 live=21 live_frame_B=37797 initial_B=835584 punch_B=741376 punch_runs=6 after_B=94208 stock_charge_B=828305 mask_B=4096 compact_B=40960 compact_write_B=38669 compact_peak_B=876544
+=== RUN   TestLR40CleanNative/group-true/kind/shift
+    clean_test.go:129: LR40CLEAN family=group-true group=kind policy=shift entries=553 live=134 live_frame_B=125019 initial_B=835584 punch_B=385024 punch_runs=25 after_B=458752 stock_charge_B=828305 mask_B=4096 compact_B=131072 compact_write_B=130411 compact_peak_B=966656
+=== RUN   TestLR40CleanNative/group-true/kind/region
+    clean_test.go:129: LR40CLEAN family=group-true group=kind policy=region entries=553 live=138 live_frame_B=181633 initial_B=835584 punch_B=602112 punch_runs=4 after_B=233472 stock_charge_B=828305 mask_B=4096 compact_B=188416 compact_write_B=187185 compact_peak_B=1024000
+=== RUN   TestLR40CleanNative/group-true/kind/sparse
+    clean_test.go:129: LR40CLEAN family=group-true group=kind policy=sparse entries=553 live=4 live_frame_B=2023 initial_B=835584 punch_B=770048 punch_runs=7 after_B=65536 stock_charge_B=828305 mask_B=4096 compact_B=4096 compact_write_B=2215 compact_peak_B=839680
+--- PASS: TestLR40CleanNative (2.39s)
+    --- PASS: TestLR40CleanNative/df32/native/bounded (0.01s)
+    --- PASS: TestLR40CleanNative/df32/native/shift (0.01s)
+    --- PASS: TestLR40CleanNative/df32/native/region (0.01s)
+    --- PASS: TestLR40CleanNative/df32/native/sparse (0.01s)
+    --- PASS: TestLR40CleanNative/df32/kind/bounded (0.01s)
+    --- PASS: TestLR40CleanNative/df32/kind/shift (0.01s)
+    --- PASS: TestLR40CleanNative/df32/kind/region (0.01s)
+    --- PASS: TestLR40CleanNative/df32/kind/sparse (0.01s)
+    --- PASS: TestLR40CleanNative/text-wide/native/bounded (0.08s)
+    --- PASS: TestLR40CleanNative/text-wide/native/shift (0.09s)
+    --- PASS: TestLR40CleanNative/text-wide/native/region (0.16s)
+    --- PASS: TestLR40CleanNative/text-wide/native/sparse (0.07s)
+    --- PASS: TestLR40CleanNative/text-wide/kind/bounded (0.09s)
+    --- PASS: TestLR40CleanNative/text-wide/kind/shift (0.10s)
+    --- PASS: TestLR40CleanNative/text-wide/kind/region (0.10s)
+    --- PASS: TestLR40CleanNative/text-wide/kind/sparse (0.07s)
+    --- PASS: TestLR40CleanNative/ladder-wide/native/bounded (0.11s)
+    --- PASS: TestLR40CleanNative/ladder-wide/native/shift (0.13s)
+    --- PASS: TestLR40CleanNative/ladder-wide/native/region (0.16s)
+    --- PASS: TestLR40CleanNative/ladder-wide/native/sparse (0.12s)
+    --- PASS: TestLR40CleanNative/ladder-wide/kind/bounded (0.12s)
+    --- PASS: TestLR40CleanNative/ladder-wide/kind/shift (0.12s)
+    --- PASS: TestLR40CleanNative/ladder-wide/kind/region (0.12s)
+    --- PASS: TestLR40CleanNative/ladder-wide/kind/sparse (0.09s)
+    --- PASS: TestLR40CleanNative/group-true/native/bounded (0.02s)
+    --- PASS: TestLR40CleanNative/group-true/native/shift (0.02s)
+    --- PASS: TestLR40CleanNative/group-true/native/region (0.02s)
+    --- PASS: TestLR40CleanNative/group-true/native/sparse (0.01s)
+    --- PASS: TestLR40CleanNative/group-true/kind/bounded (0.02s)
+    --- PASS: TestLR40CleanNative/group-true/kind/shift (0.02s)
+    --- PASS: TestLR40CleanNative/group-true/kind/region (0.02s)
+    --- PASS: TestLR40CleanNative/group-true/kind/sparse (0.01s)
+=== RUN   TestLR40MaskBound
+--- PASS: TestLR40MaskBound (0.00s)
+PASS
+ok  	command-line-arguments	6.638s

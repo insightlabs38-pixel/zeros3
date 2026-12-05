@@ -1,0 +1,6 @@
+=== RUN   TestLR40NativeBridge
+    lr40_bridge_test.go:109: LR40BRIDGE family=df32 mode=loose ns=143996470 alloc=16825216 mallocs=25013 hits=222 pack_reads=0 files=2 loose_bytes=1073152 pack_bytes=458752 attach_ns=165600 plan=9b07014cb6f1b05d4fd519298d00a82412a05f35a95994630b7ec359162b8004
+    lr40_bridge_test.go:109: LR40BRIDGE family=df32 mode=pack ns=361061653 alloc=15776616 mallocs=23368 hits=222 pack_reads=175 files=2 loose_bytes=1073152 pack_bytes=458752 attach_ns=165600 plan=9b07014cb6f1b05d4fd519298d00a82412a05f35a95994630b7ec359162b8004
+--- PASS: TestLR40NativeBridge (10.22s)
+PASS
+ok  	zeros3	11.268s

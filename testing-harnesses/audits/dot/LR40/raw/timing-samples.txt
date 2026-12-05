@@ -1,0 +1,178 @@
+
+--- trace-lookup-loose-1.txt ---
+BenchmarkLR40ExactLookups/df32/loose         	     214	    657935 ns/op	      2819 frame_B/key	       157.0 keys/op	      4191 ns/key	  607216 B/op	    1256 allocs/op
+BenchmarkLR40ExactLookups/text-wide/loose    	       8	  17978935 ns/op	      1359 frame_B/key	      3158 keys/op	      5693 ns/key	 7418000 B/op	   25264 allocs/op
+BenchmarkLR40ExactLookups/ladder-wide/loose  	       4	  29460764 ns/op	      1376 frame_B/key	      4190 keys/op	      7031 ns/key	 9928400 B/op	   33520 allocs/op
+BenchmarkLR40ExactLookups/group-true/loose   	      39	   3830126 ns/op	      1465 frame_B/key	       550.0 keys/op	      6964 ns/key	 1273296 B/op	    4400 allocs/op
+PASS
+
+--- trace-lookup-loose-2.txt ---
+BenchmarkLR40ExactLookups/df32/loose         	     219	    770170 ns/op	      2819 frame_B/key	       157.0 keys/op	      4906 ns/key	  607216 B/op	    1256 allocs/op
+BenchmarkLR40ExactLookups/text-wide/loose    	       8	  14388250 ns/op	      1359 frame_B/key	      3158 keys/op	      4556 ns/key	 7418000 B/op	   25264 allocs/op
+BenchmarkLR40ExactLookups/ladder-wide/loose  	       5	  25690780 ns/op	      1376 frame_B/key	      4190 keys/op	      6131 ns/key	 9928400 B/op	   33520 allocs/op
+BenchmarkLR40ExactLookups/group-true/loose   	      57	   2371858 ns/op	      1465 frame_B/key	       550.0 keys/op	      4312 ns/key	 1273296 B/op	    4400 allocs/op
+PASS
+
+--- trace-lookup-loose-3.txt ---
+BenchmarkLR40ExactLookups/df32/loose         	     204	    645515 ns/op	      2819 frame_B/key	       157.0 keys/op	      4112 ns/key	  607218 B/op	    1256 allocs/op
+BenchmarkLR40ExactLookups/text-wide/loose    	       8	  15880896 ns/op	      1359 frame_B/key	      3158 keys/op	      5029 ns/key	 7418000 B/op	   25264 allocs/op
+BenchmarkLR40ExactLookups/ladder-wide/loose  	       4	  45865521 ns/op	      1376 frame_B/key	      4190 keys/op	     10946 ns/key	 9928400 B/op	   33520 allocs/op
+BenchmarkLR40ExactLookups/group-true/loose   	      57	   2206727 ns/op	      1465 frame_B/key	       550.0 keys/op	      4012 ns/key	 1273296 B/op	    4400 allocs/op
+PASS
+
+--- trace-lookup-loose-4.txt ---
+BenchmarkLR40ExactLookups/df32/loose         	     100	   1743590 ns/op	      2819 frame_B/key	       157.0 keys/op	     11106 ns/key	  607245 B/op	    1256 allocs/op
+BenchmarkLR40ExactLookups/text-wide/loose    	       7	  19324347 ns/op	      1359 frame_B/key	      3158 keys/op	      6119 ns/key	 7418000 B/op	   25264 allocs/op
+BenchmarkLR40ExactLookups/ladder-wide/loose  	       6	  22149750 ns/op	      1376 frame_B/key	      4190 keys/op	      5286 ns/key	 9928400 B/op	   33520 allocs/op
+BenchmarkLR40ExactLookups/group-true/loose   	      62	   2164462 ns/op	      1465 frame_B/key	       550.0 keys/op	      3935 ns/key	 1273296 B/op	    4400 allocs/op
+PASS
+
+--- trace-lookup-pack-hash-1.txt ---
+BenchmarkLR40ExactLookups/df32/pack-hash         	    1172	    115470 ns/op	      2819 frame_B/key	       157.0 keys/op	       735.5 ns/key	  460996 B/op	     157 allocs/op
+BenchmarkLR40ExactLookups/text-wide/pack-hash    	      67	   2009152 ns/op	      1359 frame_B/key	      3158 keys/op	       636.2 ns/key	 4532928 B/op	    3158 allocs/op
+BenchmarkLR40ExactLookups/ladder-wide/pack-hash  	      38	   3445685 ns/op	      1376 frame_B/key	      4190 keys/op	       822.4 ns/key	 6075264 B/op	    4190 allocs/op
+BenchmarkLR40ExactLookups/group-true/pack-hash   	     429	    370458 ns/op	      1465 frame_B/key	       550.0 keys/op	       673.6 ns/key	  853024 B/op	     550 allocs/op
+PASS
+
+--- trace-lookup-pack-hash-2.txt ---
+BenchmarkLR40ExactLookups/df32/pack-hash         	    1027	    132357 ns/op	      2819 frame_B/key	       157.0 keys/op	       843.0 ns/key	  460992 B/op	     157 allocs/op
+BenchmarkLR40ExactLookups/text-wide/pack-hash    	      60	   1967812 ns/op	      1359 frame_B/key	      3158 keys/op	       623.1 ns/key	 4533016 B/op	    3158 allocs/op
+BenchmarkLR40ExactLookups/ladder-wide/pack-hash  	      46	   2888865 ns/op	      1376 frame_B/key	      4190 keys/op	       689.5 ns/key	 6075264 B/op	    4190 allocs/op
+BenchmarkLR40ExactLookups/group-true/pack-hash   	     456	    312089 ns/op	      1465 frame_B/key	       550.0 keys/op	       567.4 ns/key	  853024 B/op	     550 allocs/op
+PASS
+
+--- trace-lookup-pack-hash-3.txt ---
+BenchmarkLR40ExactLookups/df32/pack-hash         	    1096	    122859 ns/op	      2819 frame_B/key	       157.0 keys/op	       782.5 ns/key	  460992 B/op	     157 allocs/op
+BenchmarkLR40ExactLookups/text-wide/pack-hash    	      57	   2144305 ns/op	      1359 frame_B/key	      3158 keys/op	       679.0 ns/key	 4533021 B/op	    3158 allocs/op
+BenchmarkLR40ExactLookups/ladder-wide/pack-hash  	      45	   2705180 ns/op	      1376 frame_B/key	      4190 keys/op	       645.6 ns/key	 6075264 B/op	    4190 allocs/op
+BenchmarkLR40ExactLookups/group-true/pack-hash   	     414	    500223 ns/op	      1465 frame_B/key	       550.0 keys/op	       909.5 ns/key	  853024 B/op	     550 allocs/op
+PASS
+
+--- trace-lookup-pack-hash-4.txt ---
+BenchmarkLR40ExactLookups/df32/pack-hash         	    1198	    115838 ns/op	      2819 frame_B/key	       157.0 keys/op	       737.8 ns/key	  460992 B/op	     157 allocs/op
+BenchmarkLR40ExactLookups/text-wide/pack-hash    	      73	   1848816 ns/op	      1359 frame_B/key	      3158 keys/op	       585.4 ns/key	 4533001 B/op	    3158 allocs/op
+BenchmarkLR40ExactLookups/ladder-wide/pack-hash  	      51	   2607639 ns/op	      1376 frame_B/key	      4190 keys/op	       622.3 ns/key	 6075264 B/op	    4190 allocs/op
+BenchmarkLR40ExactLookups/group-true/pack-hash   	     427	    297501 ns/op	      1465 frame_B/key	       550.0 keys/op	       540.9 ns/key	  853024 B/op	     550 allocs/op
+PASS
+
+--- trace-lookup-pack-open-1.txt ---
+BenchmarkLR40ExactLookups/df32/pack-open         	     258	    498590 ns/op	      2819 frame_B/key	       157.0 keys/op	      3176 ns/key	  497436 B/op	     628 allocs/op
+BenchmarkLR40ExactLookups/text-wide/pack-open    	      13	   9502762 ns/op	      1359 frame_B/key	      3158 keys/op	      3009 ns/key	 5265584 B/op	   12632 allocs/op
+BenchmarkLR40ExactLookups/ladder-wide/pack-open  	       9	  14454038 ns/op	      1376 frame_B/key	      4190 keys/op	      3450 ns/key	 7047344 B/op	   16760 allocs/op
+BenchmarkLR40ExactLookups/group-true/pack-open   	      73	   1755739 ns/op	      1465 frame_B/key	       550.0 keys/op	      3192 ns/key	  980624 B/op	    2200 allocs/op
+PASS
+
+--- trace-lookup-pack-open-2.txt ---
+BenchmarkLR40ExactLookups/df32/pack-open         	     270	    485490 ns/op	      2819 frame_B/key	       157.0 keys/op	      3092 ns/key	  497435 B/op	     628 allocs/op
+BenchmarkLR40ExactLookups/text-wide/pack-open    	      13	   9727476 ns/op	      1359 frame_B/key	      3158 keys/op	      3080 ns/key	 5265584 B/op	   12632 allocs/op
+BenchmarkLR40ExactLookups/ladder-wide/pack-open  	      10	  13811264 ns/op	      1376 frame_B/key	      4190 keys/op	      3296 ns/key	 7047344 B/op	   16760 allocs/op
+BenchmarkLR40ExactLookups/group-true/pack-open   	      92	   1531269 ns/op	      1465 frame_B/key	       550.0 keys/op	      2784 ns/key	  980624 B/op	    2200 allocs/op
+PASS
+
+--- trace-lookup-pack-open-3.txt ---
+BenchmarkLR40ExactLookups/df32/pack-open         	     283	    455237 ns/op	      2819 frame_B/key	       157.0 keys/op	      2900 ns/key	  497434 B/op	     628 allocs/op
+BenchmarkLR40ExactLookups/text-wide/pack-open    	      14	   9718021 ns/op	      1359 frame_B/key	      3158 keys/op	      3077 ns/key	 5265584 B/op	   12632 allocs/op
+BenchmarkLR40ExactLookups/ladder-wide/pack-open  	       9	  13704486 ns/op	      1376 frame_B/key	      4190 keys/op	      3271 ns/key	 7047344 B/op	   16760 allocs/op
+BenchmarkLR40ExactLookups/group-true/pack-open   	      86	   1548911 ns/op	      1465 frame_B/key	       550.0 keys/op	      2816 ns/key	  980624 B/op	    2200 allocs/op
+PASS
+
+--- trace-lookup-pack-open-4.txt ---
+BenchmarkLR40ExactLookups/df32/pack-open         	     306	    464933 ns/op	      2819 frame_B/key	       157.0 keys/op	      2961 ns/key	  497416 B/op	     628 allocs/op
+BenchmarkLR40ExactLookups/text-wide/pack-open    	      14	  10609214 ns/op	      1359 frame_B/key	      3158 keys/op	      3359 ns/key	 5265965 B/op	   12632 allocs/op
+BenchmarkLR40ExactLookups/ladder-wide/pack-open  	      10	  12673212 ns/op	      1376 frame_B/key	      4190 keys/op	      3025 ns/key	 7047344 B/op	   16760 allocs/op
+BenchmarkLR40ExactLookups/group-true/pack-open   	      79	   1730226 ns/op	      1465 frame_B/key	       550.0 keys/op	      3146 ns/key	  980624 B/op	    2200 allocs/op
+PASS
+
+--- trace-lookup-pack-sorted-1.txt ---
+BenchmarkLR40ExactLookups/df32/pack-sorted         	     720	    178042 ns/op	      2819 frame_B/key	       157.0 keys/op	      1134 ns/key	  460992 B/op	     157 allocs/op
+BenchmarkLR40ExactLookups/text-wide/pack-sorted    	      40	   5321596 ns/op	      1359 frame_B/key	      3158 keys/op	      1685 ns/key	 4533061 B/op	    3158 allocs/op
+BenchmarkLR40ExactLookups/ladder-wide/pack-sorted  	      40	   3360719 ns/op	      1376 frame_B/key	      4190 keys/op	       802.1 ns/key	 6075264 B/op	    4190 allocs/op
+BenchmarkLR40ExactLookups/group-true/pack-sorted   	     344	    367993 ns/op	      1465 frame_B/key	       550.0 keys/op	       669.1 ns/key	  853024 B/op	     550 allocs/op
+PASS
+
+--- trace-lookup-pack-sorted-2.txt ---
+BenchmarkLR40ExactLookups/df32/pack-sorted         	     849	    155124 ns/op	      2819 frame_B/key	       157.0 keys/op	       988.1 ns/key	  460998 B/op	     157 allocs/op
+BenchmarkLR40ExactLookups/text-wide/pack-sorted    	      46	   2624127 ns/op	      1359 frame_B/key	      3158 keys/op	       830.9 ns/key	 4532928 B/op	    3158 allocs/op
+BenchmarkLR40ExactLookups/ladder-wide/pack-sorted  	      30	   3869073 ns/op	      1376 frame_B/key	      4190 keys/op	       923.4 ns/key	 6075264 B/op	    4190 allocs/op
+BenchmarkLR40ExactLookups/group-true/pack-sorted   	     369	    391504 ns/op	      1465 frame_B/key	       550.0 keys/op	       711.8 ns/key	  853024 B/op	     550 allocs/op
+PASS
+
+--- trace-lookup-pack-sorted-3.txt ---
+BenchmarkLR40ExactLookups/df32/pack-sorted         	     867	    147570 ns/op	      2819 frame_B/key	       157.0 keys/op	       939.9 ns/key	  460992 B/op	     157 allocs/op
+BenchmarkLR40ExactLookups/text-wide/pack-sorted    	      45	   2664109 ns/op	      1359 frame_B/key	      3158 keys/op	       843.6 ns/key	 4532928 B/op	    3158 allocs/op
+BenchmarkLR40ExactLookups/ladder-wide/pack-sorted  	      34	   3723432 ns/op	      1376 frame_B/key	      4190 keys/op	       888.6 ns/key	 6075420 B/op	    4190 allocs/op
+BenchmarkLR40ExactLookups/group-true/pack-sorted   	     346	    384995 ns/op	      1465 frame_B/key	       550.0 keys/op	       700.0 ns/key	  853024 B/op	     550 allocs/op
+PASS
+
+--- trace-lookup-pack-sorted-4.txt ---
+BenchmarkLR40ExactLookups/df32/pack-sorted         	    1054	    133654 ns/op	      2819 frame_B/key	       157.0 keys/op	       851.3 ns/key	  460992 B/op	     157 allocs/op
+BenchmarkLR40ExactLookups/text-wide/pack-sorted    	      49	   2477442 ns/op	      1359 frame_B/key	      3158 keys/op	       784.5 ns/key	 4532928 B/op	    3158 allocs/op
+BenchmarkLR40ExactLookups/ladder-wide/pack-sorted  	      36	   3492524 ns/op	      1376 frame_B/key	      4190 keys/op	       833.5 ns/key	 6075264 B/op	    4190 allocs/op
+BenchmarkLR40ExactLookups/group-true/pack-sorted   	     384	    356896 ns/op	      1465 frame_B/key	       550.0 keys/op	       648.9 ns/key	  853024 B/op	     550 allocs/op
+PASS
+
+--- bridge-df32-1.txt ---
+    lr40_bridge_test.go:109: LR40BRIDGE family=df32 mode=loose ns=23261981 alloc=14667032 mallocs=23946 hits=222 pack_reads=0 files=2 loose_bytes=1073152 pack_bytes=458752 attach_ns=39750 plan=9b07014cb6f1b05d4fd519298d00a82412a05f35a95994630b7ec359162b8004
+    lr40_bridge_test.go:109: LR40BRIDGE family=df32 mode=pack ns=16503189 alloc=14588640 mallocs=22502 hits=222 pack_reads=175 files=2 loose_bytes=1073152 pack_bytes=458752 attach_ns=39750 plan=9b07014cb6f1b05d4fd519298d00a82412a05f35a95994630b7ec359162b8004
+PASS
+
+--- bridge-df32-2.txt ---
+    lr40_bridge_test.go:109: LR40BRIDGE family=df32 mode=pack ns=19977679 alloc=14582744 mallocs=22511 hits=222 pack_reads=175 files=2 loose_bytes=1073152 pack_bytes=458752 attach_ns=55373 plan=9b07014cb6f1b05d4fd519298d00a82412a05f35a95994630b7ec359162b8004
+    lr40_bridge_test.go:109: LR40BRIDGE family=df32 mode=loose ns=135963949 alloc=14673392 mallocs=23941 hits=222 pack_reads=175 files=2 loose_bytes=1073152 pack_bytes=458752 attach_ns=55373 plan=9b07014cb6f1b05d4fd519298d00a82412a05f35a95994630b7ec359162b8004
+PASS
+
+--- bridge-df32-3.txt ---
+    lr40_bridge_test.go:109: LR40BRIDGE family=df32 mode=loose ns=82512468 alloc=14667112 mallocs=23945 hits=222 pack_reads=0 files=2 loose_bytes=1073152 pack_bytes=458752 attach_ns=147202 plan=9b07014cb6f1b05d4fd519298d00a82412a05f35a95994630b7ec359162b8004
+    lr40_bridge_test.go:109: LR40BRIDGE family=df32 mode=pack ns=26940820 alloc=14588768 mallocs=22502 hits=222 pack_reads=175 files=2 loose_bytes=1073152 pack_bytes=458752 attach_ns=147202 plan=9b07014cb6f1b05d4fd519298d00a82412a05f35a95994630b7ec359162b8004
+PASS
+
+--- bridge-ladder-wide-1.txt ---
+    lr40_bridge_test.go:109: LR40BRIDGE family=ladder-wide mode=loose ns=421776834 alloc=290704176 mallocs=647770 hits=5719 pack_reads=0 files=24 loose_bytes=21979136 pack_bytes=6041600 attach_ns=4837606 plan=d84d68d5b3562a7ad7ba5ceafeb40a0025e88510ab2c5843b8357ffa25fe355e
+    lr40_bridge_test.go:109: LR40BRIDGE family=ladder-wide mode=pack ns=340562042 alloc=277440072 mallocs=597899 hits=5719 pack_reads=4190 files=24 loose_bytes=21979136 pack_bytes=6041600 attach_ns=4837606 plan=d84d68d5b3562a7ad7ba5ceafeb40a0025e88510ab2c5843b8357ffa25fe355e
+PASS
+
+--- bridge-ladder-wide-2.txt ---
+    lr40_bridge_test.go:109: LR40BRIDGE family=ladder-wide mode=pack ns=320701045 alloc=277442760 mallocs=597918 hits=5719 pack_reads=4190 files=24 loose_bytes=21979136 pack_bytes=6041600 attach_ns=617472 plan=d84d68d5b3562a7ad7ba5ceafeb40a0025e88510ab2c5843b8357ffa25fe355e
+    lr40_bridge_test.go:109: LR40BRIDGE family=ladder-wide mode=loose ns=465251444 alloc=290701880 mallocs=647755 hits=5719 pack_reads=4190 files=24 loose_bytes=21979136 pack_bytes=6041600 attach_ns=617472 plan=d84d68d5b3562a7ad7ba5ceafeb40a0025e88510ab2c5843b8357ffa25fe355e
+PASS
+
+--- bridge-ladder-wide-3.txt ---
+    lr40_bridge_test.go:109: LR40BRIDGE family=ladder-wide mode=loose ns=363857349 alloc=290704192 mallocs=647770 hits=5719 pack_reads=0 files=24 loose_bytes=21979136 pack_bytes=6041600 attach_ns=532413 plan=d84d68d5b3562a7ad7ba5ceafeb40a0025e88510ab2c5843b8357ffa25fe355e
+    lr40_bridge_test.go:109: LR40BRIDGE family=ladder-wide mode=pack ns=311275691 alloc=277440056 mallocs=597899 hits=5719 pack_reads=4190 files=24 loose_bytes=21979136 pack_bytes=6041600 attach_ns=532413 plan=d84d68d5b3562a7ad7ba5ceafeb40a0025e88510ab2c5843b8357ffa25fe355e
+PASS
+
+--- bridge-text-wide-1.txt ---
+    lr40_bridge_test.go:109: LR40BRIDGE family=text-wide mode=loose ns=276578242 alloc=219780480 mallocs=479041 hits=4379 pack_reads=0 files=18 loose_bytes=16625664 pack_bytes=4513792 attach_ns=388697 plan=94a0f940918162234dff2ed43990dd2ca17c27c7d59a7e787b754c8ea3696c0e
+    lr40_bridge_test.go:109: LR40BRIDGE family=text-wide mode=pack ns=213424358 alloc=209750240 mallocs=440902 hits=4379 pack_reads=3158 files=18 loose_bytes=16625664 pack_bytes=4513792 attach_ns=388697 plan=94a0f940918162234dff2ed43990dd2ca17c27c7d59a7e787b754c8ea3696c0e
+PASS
+
+--- bridge-text-wide-2.txt ---
+    lr40_bridge_test.go:109: LR40BRIDGE family=text-wide mode=pack ns=226500579 alloc=209744544 mallocs=440916 hits=4379 pack_reads=3158 files=18 loose_bytes=16625664 pack_bytes=4513792 attach_ns=365952 plan=94a0f940918162234dff2ed43990dd2ca17c27c7d59a7e787b754c8ea3696c0e
+    lr40_bridge_test.go:109: LR40BRIDGE family=text-wide mode=loose ns=276128096 alloc=219731552 mallocs=479022 hits=4379 pack_reads=3158 files=18 loose_bytes=16625664 pack_bytes=4513792 attach_ns=365952 plan=94a0f940918162234dff2ed43990dd2ca17c27c7d59a7e787b754c8ea3696c0e
+PASS
+
+--- bridge-text-wide-3.txt ---
+    lr40_bridge_test.go:109: LR40BRIDGE family=text-wide mode=loose ns=265519461 alloc=219725936 mallocs=479038 hits=4379 pack_reads=0 files=18 loose_bytes=16625664 pack_bytes=4513792 attach_ns=407464 plan=94a0f940918162234dff2ed43990dd2ca17c27c7d59a7e787b754c8ea3696c0e
+    lr40_bridge_test.go:109: LR40BRIDGE family=text-wide mode=pack ns=450482219 alloc=209750240 mallocs=440902 hits=4379 pack_reads=3158 files=18 loose_bytes=16625664 pack_bytes=4513792 attach_ns=407464 plan=94a0f940918162234dff2ed43990dd2ca17c27c7d59a7e787b754c8ea3696c0e
+PASS
+
+--- reopen-bench.txt ---
+BenchmarkLR40Reopen/df32/65536         	    1476	    111989 ns/op	   46162 B/op	     103 allocs/op
+BenchmarkLR40Reopen/df32/65536         	    1776	     88428 ns/op	   46162 B/op	     103 allocs/op
+BenchmarkLR40Reopen/df32/65536         	    1435	     88081 ns/op	   46162 B/op	     103 allocs/op
+BenchmarkLR40Reopen/df32/262144        	    2085	     71262 ns/op	   34273 B/op	      33 allocs/op
+BenchmarkLR40Reopen/df32/262144        	    1838	     76003 ns/op	   34273 B/op	      33 allocs/op
+BenchmarkLR40Reopen/df32/262144        	    1855	     74548 ns/op	   34273 B/op	      33 allocs/op
+BenchmarkLR40Reopen/df32/1048576       	    4045	     44459 ns/op	   33801 B/op	      19 allocs/op
+BenchmarkLR40Reopen/df32/1048576       	    4114	     36226 ns/op	   33801 B/op	      19 allocs/op
+BenchmarkLR40Reopen/df32/1048576       	    4554	     53707 ns/op	   33801 B/op	      19 allocs/op
+BenchmarkLR40Reopen/ladder-wide/65536  	      50	   2911912 ns/op	 1386218 B/op	    1021 allocs/op
+BenchmarkLR40Reopen/ladder-wide/65536  	      58	   2563474 ns/op	 1386053 B/op	    1021 allocs/op
+BenchmarkLR40Reopen/ladder-wide/65536  	      57	   2570784 ns/op	 1386053 B/op	    1021 allocs/op
+BenchmarkLR40Reopen/ladder-wide/262144 	      60	   2354362 ns/op	 1530505 B/op	     273 allocs/op
+BenchmarkLR40Reopen/ladder-wide/262144 	      72	   2299085 ns/op	 1530504 B/op	     273 allocs/op
+BenchmarkLR40Reopen/ladder-wide/262144 	      68	   2210721 ns/op	 1530502 B/op	     273 allocs/op
+BenchmarkLR40Reopen/ladder-wide/1048576         	      72	   2118087 ns/op	 1006447 B/op	      82 allocs/op
+BenchmarkLR40Reopen/ladder-wide/1048576         	      70	   2112991 ns/op	 1006447 B/op	      82 allocs/op
+BenchmarkLR40Reopen/ladder-wide/1048576         	      75	   2147062 ns/op	 1006446 B/op	      82 allocs/op
+PASS

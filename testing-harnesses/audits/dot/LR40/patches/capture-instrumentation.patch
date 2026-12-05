@@ -1,0 +1,76 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -94084,6 +94084,15 @@
+ 	return k
+ }
+ 
++// LR40 trace hook: set only by a disposable native measurement.
++var lr40CacheTrace func(op string, kind byte, key [32]byte, size int64)
++
++func lr40Record(op string, kind byte, key [32]byte, size int64) {
++	if lr40CacheTrace != nil {
++		lr40CacheTrace(op, kind, key, size)
++	}
++}
++
+ func (c *rgPlanCache) path(k [32]byte) string { return filepath.Join(c.dir, hex.EncodeToString(k[:])) }
+ 
+ // get returns an entry's payload, or nil. A file that does not carry its own key and a valid CRC is
+@@ -94092,6 +94101,7 @@
+ 	p := c.path(k)
+ 	f, err := os.Open(p)
+ 	if err != nil {
++		lr40Record("miss", kind, k, 0)
+ 		return nil
+ 	}
+ 	b, err := io.ReadAll(io.LimitReader(f, rgPlanCacheEntry+1))
+@@ -94104,11 +94114,13 @@
+ 	if err != nil || !ok {
+ 		c.st.Corrupt++
+ 		os.Remove(p)
++		lr40Record("bad", kind, k, int64(len(b)))
+ 		return nil
+ 	}
+ 	now := time.Now()
+ 	_ = os.Chtimes(p, now, now) // recency for eviction
+ 	c.use(p)
++	lr40Record("hit", kind, k, int64(len(b)))
+ 	return payload
+ }
+ 
+@@ -94135,7 +94147,9 @@
+ 	zw.Write(raw)
+ 	zw.Close()
+ 	payload := z.Bytes()
++	lr40Record("offer", kind, k, int64(len(payload)+45))
+ 	if len(payload) > rgPlanCacheEntry-64 || !c.room(int64(len(payload)+45)) {
++		lr40Record("refused", kind, k, int64(len(payload)+45))
+ 		return
+ 	}
+ 	b := make([]byte, 0, len(payload)+45)
+@@ -94166,6 +94180,7 @@
+ 	c.use(c.path(k))
+ 	c.st.Written++
+ 	c.st.WrittenBytes += int64(len(b))
++	lr40Record("write", kind, k, int64(len(b)))
+ }
+ 
+ // touch marks an entry this pass did not need to read as still live, if it exists.
+@@ -94173,6 +94188,7 @@
+ 	p, now := c.path(k), time.Now()
+ 	if os.Chtimes(p, now, now) == nil {
+ 		c.use(p)
++		lr40Record("touch", 0, k, 0)
+ 	}
+ }
+ 
+@@ -94261,6 +94277,9 @@
+ 		if os.Remove(filepath.Join(c.dir, e.name)) == nil {
+ 			c.total -= e.size
+ 			c.st.Evicted++
++			if k, err := decodeHexSHA256(e.name); err == nil {
++				lr40Record("evict", 0, k, e.size)
++			}
+ 			n++
+ 		}
+ 	}
