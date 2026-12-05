@@ -1,0 +1,4 @@
+# MA58 exactness notes
+A per-key state can represent multiplicity using only the latest ordinal and a sticky multiple flag: while the flag is false, all seen ordinals are identical to the stored latest. The strict CreatedAt comparison therefore preserves the old equal-time policy. Keep the first named version's contents/identity and the existing earliest metadata adjustment separate. External references and records that keep a dependency required must still be verified even when outside the modeled key scope.
+
+Only compare top-K against the complete incumbent sort at a normalized narrow positive cap. Digest ordering still uses the entire SHA, and the code must examine every candidate necessary under the prior eligibility/ranking rules. Do not confuse the capped shortlist with the separate forced archival/live root. Complete verified index content lookup remains unchanged before ranking. Rank, envelope capacity and builder memory changes are independent.
