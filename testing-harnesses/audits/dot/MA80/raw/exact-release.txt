@@ -1,0 +1,20 @@
+=== RUN   TestMA80RFCReferenceDictionary
+dictionary bytes=122784 sha256=20e42eb1b511c21806d4d227d07e5dd06877d8ce7b3a817f378f313653f35c70 layout=21 word-length buckets
+--- PASS: TestMA80RFCReferenceDictionary (0.00s)
+=== RUN   TestMA80ExactDecoderPanels
+random-stored.br compressed=524293 body=524288 trace=0 blocks=1 markers=0
+repeat-period1.br compressed=13 body=1048576 trace=1 blocks=1 markers=0
+repeat-period17.br compressed=75 body=1054000 trace=1 blocks=1 markers=0
+long-ts.br compressed=466814 body=3065627 trace=131072 blocks=1 markers=0
+long-ts-q11.br compressed=418573 body=3065627 trace=131072 blocks=1 markers=0
+dictionary-text.br compressed=15769 body=65000 trace=5235 blocks=1 markers=0
+metadata-flush.br compressed=187383 body=330204 trace=30373 blocks=2 markers=2
+metadata-stored.br compressed=524300 body=393216 trace=0 blocks=2 markers=1
+narrow-window.br compressed=106508 body=612345 trace=36573 blocks=3 markers=0
+mixed-repeat.br compressed=88872 body=555204 trace=30676 blocks=2 markers=1
+independent exact decoder panels 142
+--- PASS: TestMA80ExactDecoderPanels (3.61s)
+=== RUN   TestMA80DictionaryTransforms
+word-transform pairs=1633984
+--- PASS: TestMA80DictionaryTransforms (0.05s)
+PASS

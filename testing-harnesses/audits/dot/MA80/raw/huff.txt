@@ -1,0 +1,39 @@
+=== RUN   TestMA80HuffCanonical
+canonical trees=800; symbol stream comparisons=51200
+--- PASS: TestMA80HuffCanonical (0.00s)
+=== RUN   TestMA80HuffCanonical
+canonical trees=800; symbol stream comparisons=51200
+--- PASS: TestMA80HuffCanonical (0.00s)
+=== RUN   TestMA80HuffCanonical
+canonical trees=800; symbol stream comparisons=51200
+--- PASS: TestMA80HuffCanonical (0.00s)
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA80HuffBuild
+BenchmarkMA80HuffBuild/18/direct=false
+BenchmarkMA80HuffBuild/18/direct=false-2         	  597085	       272.2 ns/op	      48 B/op	       1 allocs/op
+BenchmarkMA80HuffBuild/18/direct=false-2         	  550591	       274.6 ns/op	      48 B/op	       1 allocs/op
+BenchmarkMA80HuffBuild/18/direct=false-2         	  594061	       271.4 ns/op	      48 B/op	       1 allocs/op
+BenchmarkMA80HuffBuild/18/direct=true
+BenchmarkMA80HuffBuild/18/direct=true-2          	  603981	       278.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA80HuffBuild/18/direct=true-2          	  674072	       282.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA80HuffBuild/18/direct=true-2          	  679411	       242.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA80HuffBuild/64/direct=false
+BenchmarkMA80HuffBuild/64/direct=false-2         	  222337	       689.1 ns/op	     128 B/op	       1 allocs/op
+BenchmarkMA80HuffBuild/64/direct=false-2         	  217292	       685.7 ns/op	     128 B/op	       1 allocs/op
+BenchmarkMA80HuffBuild/64/direct=false-2         	  226399	       695.5 ns/op	     128 B/op	       1 allocs/op
+BenchmarkMA80HuffBuild/64/direct=true
+BenchmarkMA80HuffBuild/64/direct=true-2          	  402844	       382.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA80HuffBuild/64/direct=true-2          	  414206	       387.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA80HuffBuild/64/direct=true-2          	  368748	       383.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA80HuffBuild/144/direct=false
+BenchmarkMA80HuffBuild/144/direct=false-2        	  100459	      1552 ns/op	     288 B/op	       1 allocs/op
+BenchmarkMA80HuffBuild/144/direct=false-2        	  106791	      1525 ns/op	     288 B/op	       1 allocs/op
+BenchmarkMA80HuffBuild/144/direct=false-2        	  102687	      1568 ns/op	     288 B/op	       1 allocs/op
+BenchmarkMA80HuffBuild/144/direct=true
+BenchmarkMA80HuffBuild/144/direct=true-2         	  188316	      1278 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA80HuffBuild/144/direct=true-2         	  213160	       712.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA80HuffBuild/144/direct=true-2         	  217471	       785.8 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	command-line-arguments	3.603s
