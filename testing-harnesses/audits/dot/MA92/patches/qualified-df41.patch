@@ -1,0 +1,321 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -125858,7 +125858,7 @@
+ // Port source: zeros3-z3/parquetz3/analyze.go
+ // EncodingName names an encoding for audits.
+ func repPQEncodingName(e int32) string {
+-	n := map[int32]string{0: "PLAIN", 2: "PLAIN_DICTIONARY", 3: "RLE", 4: "BIT_PACKED", 5: "DELTA_BINARY_PACKED", 6: "DELTA_LENGTH_BYTE_ARRAY", 7: "DELTA_BYTE_ARRAY", 8: "RLE_DICTIONARY", 9: "BYTE_STREAM_SPLIT"}
++	n := map[int32]string{0: "PLAIN", 2: "PLAIN_DICTIONARY", 3: "RLE", 4: "BIT_PACKED", 5: "DELTA_BINARY_PACKED", 6: "DELTA_LENGTH_BYTE_ARRAY", 7: "DELTA_BYTE_ARRAY", 8: "RLE_DICTIONARY", 9: "BYTE_STREAM_SPLIT", 10: "ALP"}
+ 	if s, ok := n[e]; ok {
+ 		return s
+ 	}
+@@ -128494,7 +128494,15 @@
+ 			return r, 0, repPQcorrupt("boolean page of %d values in %d bytes", n, len(b))
+ 		}
+ 		r.buf = make([]byte, n)
+-		for i := 0; i < n; i++ {
++		whole := n / 8
++		for j, x := range b[:whole] {
++			v := uint64(x)
++			v = (v | v<<28) & 0x0000000f0000000f
++			v = (v | v<<14) & 0x0003000300030003
++			v = (v | v<<7) & 0x0101010101010101
++			binary.LittleEndian.PutUint64(r.buf[j*8:], v)
++		}
++		for i := whole * 8; i < n; i++ {
+ 			r.buf[i] = b[i>>3] >> uint(i&7) & 1
+ 		}
+ 		r.n = n
+@@ -128520,6 +128528,12 @@
+ 			return r, 0, repPQunsupported("value of %d bytes exceeds the logical limit %d", l, lim.MaxValue)
+ 		}
+ 		pos += 4 + l
++		if i == 31 && n >= 64 {
++			capacity := min(n, 1<<16, len(b)/4)
++			reserve := make([]int, len(r.ends), capacity)
++			copy(reserve, r.ends)
++			r.ends = reserve
++		}
+ 		r.ends = append(r.ends, pos)
+ 	}
+ 	r.buf = b[:pos]
+@@ -128534,7 +128548,15 @@
+ 		return r.buf
+ 	}
+ 	out := make([]byte, (r.n+7)/8)
+-	for i := 0; i < r.n; i++ {
++	whole := r.n / 8
++	for j := range out[:whole] {
++		v := binary.LittleEndian.Uint64(r.buf[j*8:])
++		v |= v >> 4
++		v |= v >> 2
++		v |= v >> 1
++		out[j] = byte(((v & 0x0101010101010101) * 0x0102040810204080) >> 56)
++	}
++	for i := whole * 8; i < r.n; i++ {
+ 		if r.buf[i] != 0 {
+ 			out[i>>3] |= 1 << uint(i&7)
+ 		}
+@@ -128653,9 +128675,19 @@
+ 	if c.MaxDef == 0 {
+ 		return nil, true
+ 	}
+-	h, ok := repPQhybridPart(repPQdefsToU32(defs), c.levelBW(), lay.LvlExpl, lay.LvlHdrs, lay.LvlPad)
+-	if !ok {
+-		return nil, false
++	var h []byte
++	if lay.LvlExpl {
++		var ok bool
++		h, ok = repPQhybridEncodeRuns(defs, c.levelBW(), lay.LvlHdrs, lay.LvlPad)
++		if !ok {
++			return nil, false
++		}
++	} else {
++		e := repPQnewRLEEnc(c.levelBW())
++		for _, v := range defs {
++			e.put(uint32(v))
++		}
++		h = e.finish()
+ 	}
+ 	if pg.Type == repPQPageDataV2 {
+ 		return h, true
+@@ -128693,29 +128725,88 @@
+ 		h, ok := repPQhybridPart(idx, bw, lay.ValExpl, lay.ValHdrs, lay.ValPad)
+ 		return append([]byte{byte(bw)}, h...), ok
+ 	case pg.Enc == repPQEncRLE && c.Phys == repPQTBoolean:
+-		idx := make([]uint32, pc.vals.n)
+-		for i := range idx {
+-			idx[i] = uint32(pc.vals.buf[i] & 1)
++		var h []byte
++		ok := true
++		if lay.ValExpl {
++			// Decoded RLE booleans are canonical; arbitrary trusted callers of the
++			// helper have historically passed low bits only. Keep that behavior.
++			idx := make([]byte, pc.vals.n)
++			for i := range idx {
++				idx[i] = pc.vals.buf[i] & 1
++			}
++			h, ok = repPQhybridEncodeRuns(idx, 1, lay.ValHdrs, lay.ValPad)
++		} else {
++			e := repPQnewRLEEnc(1)
++			for _, v := range pc.vals.buf[:pc.vals.n] {
++				e.put(uint32(v & 1))
++			}
++			h = e.finish()
+ 		}
+-		h, ok := repPQhybridPart(idx, 1, lay.ValExpl, lay.ValHdrs, lay.ValPad)
+-		return append(binary.LittleEndian.AppendUint32(nil, uint32(len(h))), h...), ok
++		return append(binary.LittleEndian.AppendUint32(make([]byte, 0, 4+len(h)), uint32(len(h))), h...), ok
+ 	case pg.Enc == repPQEncByteStrSplt:
+ 		w := c.width()
+ 		if w == 0 || c.Phys == repPQTBoolean {
+ 			return nil, false
+ 		}
+ 		out := make([]byte, len(pc.vals.buf))
+-		n := pc.vals.n
+-		for i := 0; i < n; i++ {
+-			for j := 0; j < w; j++ {
+-				out[j*n+i] = pc.vals.buf[i*w+j]
+-			}
+-		}
++		repPQbyteSplit(out, pc.vals.buf, pc.vals.n, w, true)
+ 		return out, true
+ 	}
+ 	return nil, false
+ }
+ 
++// repPQbyteSplit transposes canonical fixed-width bytes, never float values.
++func repPQbyteSplit(dst, src []byte, n, w int, pack bool) {
++	switch w {
++	case 4:
++		if pack {
++			a, b, c, d := dst[:n], dst[n:2*n], dst[2*n:3*n], dst[3*n:4*n]
++			for i := range a {
++				u := binary.LittleEndian.Uint32(src[i*4:])
++				a[i], b[i], c[i], d[i] = byte(u), byte(u>>8), byte(u>>16), byte(u>>24)
++			}
++		} else {
++			a, b, c, d := src[:n], src[n:2*n], src[2*n:3*n], src[3*n:4*n]
++			for i := range a {
++				u := uint32(a[i]) | uint32(b[i])<<8 | uint32(c[i])<<16 | uint32(d[i])<<24
++				binary.LittleEndian.PutUint32(dst[i*4:], u)
++			}
++		}
++	case 8:
++		if pack {
++			a, b, c, d := dst[:n], dst[n:2*n], dst[2*n:3*n], dst[3*n:4*n]
++			e, f, g, h := dst[4*n:5*n], dst[5*n:6*n], dst[6*n:7*n], dst[7*n:8*n]
++			for i := range a {
++				u := binary.LittleEndian.Uint64(src[i*8:])
++				a[i], b[i], c[i], d[i] = byte(u), byte(u>>8), byte(u>>16), byte(u>>24)
++				e[i], f[i], g[i], h[i] = byte(u>>32), byte(u>>40), byte(u>>48), byte(u>>56)
++			}
++		} else {
++			a, b, c, d := src[:n], src[n:2*n], src[2*n:3*n], src[3*n:4*n]
++			e, f, g, h := src[4*n:5*n], src[5*n:6*n], src[6*n:7*n], src[7*n:8*n]
++			for i := range a {
++				u := uint64(a[i]) | uint64(b[i])<<8 | uint64(c[i])<<16 | uint64(d[i])<<24 |
++					uint64(e[i])<<32 | uint64(f[i])<<40 | uint64(g[i])<<48 | uint64(h[i])<<56
++				binary.LittleEndian.PutUint64(dst[i*8:], u)
++			}
++		}
++	default:
++		if pack {
++			for i := 0; i < n; i++ {
++				for j := 0; j < w; j++ {
++					dst[j*n+i] = src[i*w+j]
++				}
++			}
++		} else {
++			for i := 0; i < n; i++ {
++				for j := 0; j < w; j++ {
++					dst[i*w+j] = src[j*n+i]
++				}
++			}
++		}
++	}
++}
++
+ // Port source: zeros3-z3/parquetz3/page.go
+ // decodePage decodes the logical content of a data page from its uncompressed level
+ // bytes and value section (for v1 pages levels holds the prefixed hybrid stream at the
+@@ -128737,7 +128828,11 @@
+ 			}
+ 			hb = levels[4:]
+ 		}
+-		dv, hdrs, pad, used, err := repPQhybridDecode(hb, c.levelBW(), n)
++		bw := c.levelBW()
++		if bw > 8 {
++			return pc, lay, repPQcorrupt("definition level width %d", bw)
++		}
++		dv, hdrs, pad, used, err := repPQhybridDecodeAs[uint8](hb, bw, n)
+ 		if err != nil {
+ 			return pc, lay, err
+ 		}
+@@ -128745,13 +128840,12 @@
+ 			return pc, lay, repPQcorrupt("%d trailing level bytes", len(hb)-used)
+ 		}
+ 		lay.LvlHdrs, lay.LvlPad = hdrs, pad
+-		pc.defs = make([]uint8, n)
++		pc.defs = dv
+ 		pc.present = 0
+-		for i, v := range dv {
++		for _, v := range dv {
+ 			if int(v) > c.MaxDef {
+ 				return pc, lay, repPQcorrupt("definition level %d above %d", v, c.MaxDef)
+ 			}
+-			pc.defs[i] = uint8(v)
+ 			if int(v) == c.MaxDef {
+ 				pc.present++
+ 			}
+@@ -128789,6 +128883,11 @@
+ 		}
+ 		lay.ValBW, lay.ValHdrs, lay.ValPad = bw, hdrs, pad
+ 		pc.vals = repPQnewRecs(c)
++		if w := pc.vals.fixed; w != 0 && int64(len(idx)) <= lim.MaxPage/int64(w) {
++			pc.vals.buf = make([]byte, 0, len(idx)*w)
++		} else if w == 0 && len(idx) >= 32 && lim.MaxPage >= 4 {
++			pc.vals.ends = make([]int, 0, min(len(idx), 1<<16, int(lim.MaxPage/4)))
++		}
+ 		for _, ix := range idx {
+ 			if int(ix) >= d.vals.n {
+ 				return pc, lay, repPQcorrupt("dictionary index %d of %d", ix, d.vals.n)
+@@ -128797,7 +128896,7 @@
+ 			if int64(len(pc.vals.buf))+int64(len(value)) > lim.MaxPage {
+ 				return pc, lay, repPQlimitErr("canonical dictionary page bytes")
+ 			}
+-			pc.vals.add(d.vals.at(int(ix)))
++			pc.vals.add(value)
+ 		}
+ 	case pg.Enc == repPQEncRLE && c.Phys == repPQTBoolean:
+ 		if len(values) < 4 {
+@@ -128807,7 +128906,7 @@
+ 		if l < 0 || l > len(values)-4 || l != len(values)-4 {
+ 			return pc, lay, repPQcorrupt("RLE boolean length %d in %d bytes", l, len(values)-4)
+ 		}
+-		idx, hdrs, pad, used, err := repPQhybridDecode(values[4:], 1, pc.present)
++		idx, hdrs, pad, used, err := repPQhybridDecodeAs[uint8](values[4:], 1, pc.present)
+ 		if err != nil {
+ 			return pc, lay, err
+ 		}
+@@ -128816,10 +128915,7 @@
+ 		}
+ 		lay.ValBW, lay.ValHdrs, lay.ValPad = 1, hdrs, pad
+ 		pc.vals = repPQnewRecs(c)
+-		pc.vals.buf = make([]byte, len(idx))
+-		for i, v := range idx {
+-			pc.vals.buf[i] = byte(v)
+-		}
++		pc.vals.buf = idx
+ 		pc.vals.n = len(idx)
+ 	case pg.Enc == repPQEncByteStrSplt:
+ 		w := c.width()
+@@ -128828,11 +128924,7 @@
+ 		}
+ 		pc.vals = repPQnewRecs(c)
+ 		pc.vals.buf = make([]byte, len(values))
+-		for i := 0; i < pc.present; i++ {
+-			for j := 0; j < w; j++ {
+-				pc.vals.buf[i*w+j] = values[j*pc.present+i]
+-			}
+-		}
++		repPQbyteSplit(pc.vals.buf, values, pc.present, w, false)
+ 		pc.vals.n = pc.present
+ 	default:
+ 		return pc, lay, repPQunsupported("page encoding %d for physical type %d", pg.Enc, c.Phys)
+@@ -129517,11 +129609,17 @@
+ // run headers exactly as stored (so an unusual layout can be replayed) and the bytes used.
+ // The final bit-packed run may carry padding values past n (a producer may pad to a full
+ // block with stale data, not only to a group of eight); they are returned in pad.
+-func repPQhybridDecode(b []byte, bw, n int) (vals []uint32, hdrs []uint64, pad []uint32, used int, err error) {
++func repPQhybridDecode(b []byte, bw, n int) ([]uint32, []uint64, []uint32, int, error) {
++	return repPQhybridDecodeAs[uint32](b, bw, n)
++}
++
++// repPQhybridDecodeAs callers must choose an output type that can contain bw bits.
++// Its explicit padding remains uint32 because the layout shares it with dictionary streams.
++func repPQhybridDecodeAs[T ~uint8 | ~uint32](b []byte, bw, n int) (vals []T, hdrs []uint64, pad []uint32, used int, err error) {
+ 	if bw < 0 || bw > 32 {
+ 		return nil, nil, nil, 0, repPQcorrupt("bit width %d", bw)
+ 	}
+-	vals = make([]uint32, 0, min(n, 1<<16))
++	vals = make([]T, 0, min(n, 1<<16))
+ 	vb := (bw + 7) / 8
+ 	for len(vals) < n {
+ 		h, k := repPQreadUv(b[used:])
+@@ -129555,7 +129653,7 @@
+ 			for i := 0; i < total; i++ {
+ 				v := repPQunpack(p, i, bw)
+ 				if len(vals) < n {
+-					vals = append(vals, v)
++					vals = append(vals, T(v))
+ 				} else {
+ 					pad = append(pad, v)
+ 				}
+@@ -129579,7 +129677,7 @@
+ 		used += vb
+ 		take := min(cnt, n-len(vals))
+ 		for i := 0; i < take; i++ {
+-			vals = append(vals, v)
++			vals = append(vals, T(v))
+ 		}
+ 		if cnt > take {
+ 			return nil, nil, nil, 0, repPQcorrupt("RLE run overshoots the value count")
+@@ -129751,7 +129849,7 @@
+ // hybridEncodeRuns encodes vals under explicit run headers (as returned by hybridDecode):
+ // a bit-packed header takes groups*8 values, then pad values, then zeros; an RLE header
+ // repeats the next value. It returns ok=false when the headers do not fit vals and pad.
+-func repPQhybridEncodeRuns(vals []uint32, bw int, hdrs []uint64, pad []uint32) ([]byte, bool) {
++func repPQhybridEncodeRuns[T ~uint8 | ~uint32](vals []T, bw int, hdrs []uint64, pad []uint32) ([]byte, bool) {
+ 	var w repPQbitWriter
+ 	vb := (bw + 7) / 8
+ 	pos, pp := 0, 0
+@@ -129767,7 +129865,7 @@
+ 				v := uint32(0)
+ 				switch {
+ 				case pos < len(vals):
+-					v = vals[pos]
++					v = uint32(vals[pos])
+ 					pos++
+ 				case pp < len(pad):
+ 					v = pad[pp]

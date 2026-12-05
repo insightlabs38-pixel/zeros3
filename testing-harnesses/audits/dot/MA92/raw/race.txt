@@ -1,0 +1,23 @@
+=== RUN   TestMA92Physical
+    physical_test.go:108: physical bss-1.0-NONE.parquet exact=98 unsupported=0 encodings=map[9:98] fingerprint=ec941705e91f0b033caa826b00d8b7c92128855d37dc65e1f1d9d282ad7fe8d6
+    physical_test.go:108: physical bss-2.0-SNAPPY.parquet exact=115 unsupported=0 encodings=map[9:115] fingerprint=85280fc7b3a95dd906a1a2a48d1a7c964ec8531358c376c6abd1db1661984ecc
+    physical_test.go:108: physical bss-2.0-LZ4.parquet exact=112 unsupported=0 encodings=map[9:112] fingerprint=4f8cc9248b925a24bf2b21f53c6dc7f2aff6b75fbc33ef982e55e919a152d717
+    physical_test.go:108: physical dict-1.0-NONE.parquet exact=16 unsupported=0 encodings=map[0:4 8:12] fingerprint=86b31c6b7d37c22bd47ac5b02e05bd689540b2bc93e22dc15009e60752489398
+    physical_test.go:108: physical dict-2.0-SNAPPY.parquet exact=16 unsupported=0 encodings=map[3:4 8:12] fingerprint=a217ef6f9537fd3088db57f3b480b54199bbb7cf9a1b881aa4d32a31c65f7a80
+    physical_test.go:108: physical plain-2.0-LZ4.parquet exact=77 unsupported=0 encodings=map[0:73 3:4] fingerprint=64d231d9c210a55849a49c70957d58ba17b1048494b3359bb6552d6dcbc3304c
+    physical_test.go:108: physical rle-2.0-SNAPPY.parquet exact=70 unsupported=4 encodings=map[0:66 3:4] fingerprint=6129efb65d28249287f291f06f671b0ced2ba3376da31dc84596385fba7bc0cc
+--- PASS: TestMA92Physical (4.00s)
+=== RUN   TestMA92Bool
+--- PASS: TestMA92Bool (0.00s)
+=== RUN   TestMA92Splits
+--- PASS: TestMA92Splits (0.09s)
+=== RUN   TestMA92DictionaryLimit
+--- PASS: TestMA92DictionaryLimit (0.00s)
+=== RUN   TestMA92OfficialALPOpaque
+    alp_test.go:73: alp cut=0 metadata_chunks=30 data_pages=30 opaque=30 wire=5d9faae593752e9a74e2d88b84c9bce374d30dfe8e831ad8d64325a6c12c3fa8 order=90249eda3120ab744b14b5204bb6b3419470b38606b8c0e32052415490f2b6a4
+    alp_test.go:73: alp cut=1 metadata_chunks=30 data_pages=30 opaque=30 wire=cd99744c21f0b658bc3b96a9bf2d082cc8dc79d2b29501adabaed1be7e10e321 order=08ea70cc2f59d68b42ba81f8a537e6f13428995dc0fd834920c4045b052d5fc3
+    alp_test.go:73: alp cut=2 metadata_chunks=30 data_pages=30 opaque=30 wire=e8f0bfd6aeaa1a8230bb11acb1461fbccd100abbbaea790aa286f6c08c4b5218 order=f85ff5a8b9652a6f5d314ef6d50f96a4871565e7850c5111aaece231715ee5e8
+    alp_test.go:73: alp cut=3 metadata_chunks=30 data_pages=30 opaque=30 wire=0702a106cbdd07645fc8503024971e9ac1a2ea279971bf6f6371627e6f5a90d0 order=7a882c0629b68f8a68a3e1f1b16218435b351a6e93c409bb319fb3f99bf5931b
+--- PASS: TestMA92OfficialALPOpaque (1.88s)
+PASS
+ok  	command-line-arguments	6.991s

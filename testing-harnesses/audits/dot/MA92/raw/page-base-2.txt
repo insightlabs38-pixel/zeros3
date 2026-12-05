@@ -1,0 +1,40 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA92Page/bss-1.0-NONE.parquet/f32/9/decode         	     424	    209362 ns/op	 332.60 MB/s	  225872 B/op	      15 allocs/op
+BenchmarkMA92Page/bss-1.0-NONE.parquet/f32/9/encode         	     432	    179160 ns/op	 388.67 MB/s	  164088 B/op	      15 allocs/op
+BenchmarkMA92Page/bss-1.0-NONE.parquet/f64/9/decode         	     540	    121599 ns/op	 557.55 MB/s	  149336 B/op	      13 allocs/op
+BenchmarkMA92Page/bss-1.0-NONE.parquet/f64/9/encode         	     732	    106022 ns/op	 639.47 MB/s	  122104 B/op	      13 allocs/op
+BenchmarkMA92Page/bss-1.0-NONE.parquet/fixed3/9/decode      	     511	    138084 ns/op	 493.88 MB/s	  213568 B/op	      12 allocs/op
+BenchmarkMA92Page/bss-1.0-NONE.parquet/fixed3/9/encode      	     532	    132119 ns/op	 516.18 MB/s	  174968 B/op	      14 allocs/op
+BenchmarkMA92Page/bss-1.0-NONE.parquet/fixed4/9/decode      	     681	    122881 ns/op	 550.03 MB/s	  191040 B/op	      12 allocs/op
+BenchmarkMA92Page/bss-1.0-NONE.parquet/fixed4/9/encode      	     364	    199460 ns/op	 338.86 MB/s	  154872 B/op	      13 allocs/op
+BenchmarkMA92Page/bss-1.0-NONE.parquet/i32/9/decode         	     772	    133868 ns/op	 489.62 MB/s	  147464 B/op	       4 allocs/op
+BenchmarkMA92Page/bss-1.0-NONE.parquet/i32/9/encode         	     610	    111923 ns/op	 585.61 MB/s	  131088 B/op	       4 allocs/op
+BenchmarkMA92Page/bss-1.0-NONE.parquet/fixed8/9/decode      	     853	     86123 ns/op	 774.13 MB/s	  132304 B/op	      11 allocs/op
+BenchmarkMA92Page/bss-1.0-NONE.parquet/fixed8/9/encode      	     943	     90842 ns/op	 733.92 MB/s	  119032 B/op	      12 allocs/op
+BenchmarkMA92Page/bss-1.0-NONE.parquet/i64/9/decode         	    1123	     65586 ns/op	 999.36 MB/s	  106504 B/op	       4 allocs/op
+BenchmarkMA92Page/bss-1.0-NONE.parquet/i64/9/encode         	    1000	     73178 ns/op	 895.68 MB/s	   98320 B/op	       4 allocs/op
+BenchmarkMA92Page/bss-1.0-NONE.parquet/fixed12/9/decode     	    1078	     71975 ns/op	 922.01 MB/s	  112576 B/op	      10 allocs/op
+BenchmarkMA92Page/bss-1.0-NONE.parquet/fixed12/9/encode     	    1060	     76797 ns/op	 864.13 MB/s	  100856 B/op	      11 allocs/op
+BenchmarkMA92Page/bss-1.0-NONE.parquet/fixed16/9/decode     	     711	     88346 ns/op	 772.19 MB/s	  101056 B/op	       9 allocs/op
+BenchmarkMA92Page/bss-1.0-NONE.parquet/fixed16/9/encode     	     907	     77414 ns/op	 881.24 MB/s	   93656 B/op	      10 allocs/op
+BenchmarkMA92Page/bss-1.0-NONE.parquet/fixed31/9/decode     	    1053	     67506 ns/op	1032.88 MB/s	   87512 B/op	       9 allocs/op
+BenchmarkMA92Page/bss-1.0-NONE.parquet/fixed31/9/encode     	    1089	     70728 ns/op	 985.83 MB/s	   83960 B/op	       9 allocs/op
+BenchmarkMA92Page/dict-2.0-SNAPPY.parquet/place/8/decode    	     100	   1034422 ns/op	  38.72 MB/s	 3442864 B/op	      69 allocs/op
+BenchmarkMA92Page/dict-2.0-SNAPPY.parquet/place/8/encode    	      85	    748852 ns/op	  53.49 MB/s	  377080 B/op	      37 allocs/op
+BenchmarkMA92Page/dict-2.0-SNAPPY.parquet/id/8/decode       	     190	    359139 ns/op	  55.84 MB/s	  569032 B/op	      32 allocs/op
+BenchmarkMA92Page/dict-2.0-SNAPPY.parquet/id/8/encode       	     154	    455707 ns/op	  44.00 MB/s	  269064 B/op	      23 allocs/op
+BenchmarkMA92Page/dict-2.0-SNAPPY.parquet/binary/8/decode   	      91	   1841329 ns/op	  17.51 MB/s	 5013008 B/op	      71 allocs/op
+BenchmarkMA92Page/dict-2.0-SNAPPY.parquet/binary/8/encode   	     100	    666161 ns/op	  48.39 MB/s	  363512 B/op	      36 allocs/op
+BenchmarkMA92Page/dict-2.0-SNAPPY.parquet/b/3/decode        	     378	    189191 ns/op	  29.35 MB/s	  252432 B/op	      22 allocs/op
+BenchmarkMA92Page/dict-2.0-SNAPPY.parquet/b/3/encode        	     409	    239140 ns/op	  23.22 MB/s	  183800 B/op	      26 allocs/op
+BenchmarkMA92Page/plain-2.0-LZ4.parquet/place/0/decode      	    1807	     40636 ns/op	1645.52 MB/s	  110800 B/op	      25 allocs/op
+BenchmarkMA92Page/plain-2.0-LZ4.parquet/place/0/encode      	    6723	     14546 ns/op	4596.96 MB/s	   14200 B/op	       9 allocs/op
+BenchmarkMA92Page/plain-2.0-LZ4.parquet/id/0/decode         	    2568	     30327 ns/op	2161.10 MB/s	   81928 B/op	       3 allocs/op
+BenchmarkMA92Page/plain-2.0-LZ4.parquet/id/0/encode         	    1884	     51989 ns/op	1260.66 MB/s	   65544 B/op	       2 allocs/op
+BenchmarkMA92Page/plain-2.0-LZ4.parquet/binary/0/decode     	    3733	     22706 ns/op	3000.55 MB/s	   53560 B/op	      21 allocs/op
+BenchmarkMA92Page/plain-2.0-LZ4.parquet/binary/0/encode     	   10000	      9001 ns/op	7568.96 MB/s	    9208 B/op	       8 allocs/op
+BenchmarkMA92Page/plain-2.0-LZ4.parquet/b/3/decode          	     442	    155757 ns/op	  35.65 MB/s	  252432 B/op	      22 allocs/op
+BenchmarkMA92Page/plain-2.0-LZ4.parquet/b/3/encode          	     429	    170023 ns/op	  32.65 MB/s	  183800 B/op	      26 allocs/op
+PASS

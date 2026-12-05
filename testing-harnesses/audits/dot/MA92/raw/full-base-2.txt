@@ -1,0 +1,8 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA92Round/bss-1.0-NONE.parquet         	       1	 101086327 ns/op	  62.61 MB/s	58155240 B/op	   40329 allocs/op
+BenchmarkMA92Round/bss-2.0-SNAPPY.parquet       	       1	 223086888 ns/op	  20.94 MB/s	193143432 B/op	   45712 allocs/op
+BenchmarkMA92Round/dict-2.0-SNAPPY.parquet      	       1	 127043487 ns/op	   6.88 MB/s	126477176 B/op	   96119 allocs/op
+BenchmarkMA92Round/plain-2.0-LZ4.parquet        	       1	 127021235 ns/op	   8.41 MB/s	141080296 B/op	   28219 allocs/op
+PASS
