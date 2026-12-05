@@ -1,0 +1,15 @@
+=== RUN   TestLR28FrameReset
+=== RUN   TestLR28FrameReset/single
+    lr28_frame_test.go:77: LR28FRAME layout=single frames=1 bytes=86196335c8dfa1bde77026ac4e7ee6e463f938715d9f9ea9c6bacf8f07696ca9 skeleton=226387a7a0323717f23bbbdb029056bf541727c2a6dc96fff0a1bcdbb76c7aac units=815a2eeb41a3e09e79b8509acecd6b7478bab5f5710ac933f434e079d1f66d0b sizes=3c2dc207f2e4f05f6699a595137b57f6c823ef9c26e406aaba5416362d7250ff ck=d7733886375716b8da2d473a6bb8eb47df59cbf7e7ceb513b8d4317f944a5a29 stats=f78a4a94a45740c2a7a4200144f842e85e35515aac01c78439e2155af05a96fd
+=== RUN   TestLR28FrameReset/same
+    lr28_frame_test.go:77: LR28FRAME layout=same frames=3 bytes=840b660aef3f320c8dcce9afb1618f40222aa8b193c9ab8bfe3dc1957b4826dd skeleton=454e937d0bc30aeabf6a5a31d17a5d958f79d3ca7fde7f3e8808115253000609 units=f115e121f3dcb9faeaa6f511ed22f18a09ab78d5e54d4654aa3de26924bcab8f sizes=3bda41308a2656af0e0cef7074ff64854d69a4ac591c49246fd41b997907d723 ck=0281ff639c35ef7b3deada4ecbda3194fc26ffd140f2171a5f654911aea52b3f stats=aff2f660df24050b003a428414e742c04fc543b74ba3e2ac0f13291565933a09
+=== RUN   TestLR28FrameReset/mixed
+    lr28_frame_test.go:77: LR28FRAME layout=mixed frames=3 bytes=7689eaa70bfb66c0a9aa51b19784dd156f3ae4a1ce3ab6756ee256367a698678 skeleton=5b2c050e74194ee6f904d5e64487227ea90249318b6d724470a59e52346ffeae units=7d95869b8ba64d34c51f603cf09167491763e110790c1f7ade3c10a051f5d919 sizes=947c89bca37493f5983d7b8953ab9d52d10324678bae63c3aa4745875fda56f7 ck=a3fd90a034d3ecbfcc1669b01133e7e71e0791f6f9bc9f13cff6b48e09470a5b stats=d034b1b2f637162307590769a6e3f99117956f689cc9ac34604e81daceba52b4
+=== RUN   TestLR28FrameReset/rawtail
+    lr28_frame_test.go:77: LR28FRAME layout=rawtail frames=2 bytes=9747d0789ccc916cca39ad006e13983cc7fa65b3e0a48d81888b7078786d4383 skeleton=ef3b0554df6c85b53ed20784bb770b9d431c4b58359d0ac1446e97b55d26e55e units=815a2eeb41a3e09e79b8509acecd6b7478bab5f5710ac933f434e079d1f66d0b sizes=3c2dc207f2e4f05f6699a595137b57f6c823ef9c26e406aaba5416362d7250ff ck=1c2b3b81d32e57c15fe320072340f431cb3d0b1a77c12285435616e3c6cc77ba stats=c91c91decd817716a05ec5969baba853a22fd1df79ac1ae950b795a41e60cc12
+--- PASS: TestLR28FrameReset (1.41s)
+    --- PASS: TestLR28FrameReset/single (0.14s)
+    --- PASS: TestLR28FrameReset/same (0.37s)
+    --- PASS: TestLR28FrameReset/mixed (0.72s)
+    --- PASS: TestLR28FrameReset/rawtail (0.13s)
+PASS

@@ -1,0 +1,20 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -73619,6 +73619,8 @@
+ }
+ 
+ // Port source: zeros3-z3/zstdz3/parse.go
++var lr28FrameReuseForHeapTest = os.Getenv("LR28_DISABLE_REUSE") != "1"
++
+ func (p *repZSparser) frame() error {
+ 	fhd, err := p.br.Peek(1)
+ 	if err != nil {
+@@ -73638,7 +73640,7 @@
+ 	p.hist.window = fh.window
+ 	p.hist.buf = p.hist.buf[:0]
+ 	p.hist.total = 0
+-	if p.model != nil && p.model.window == fh.window {
++	if lr28FrameReuseForHeapTest && p.model != nil && p.model.window == fh.window {
+ 		p.modelNeedsReset = true
+ 	} else {
+ 		p.model, p.modelNeedsReset = nil, false

@@ -1,0 +1,120 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -72853,8 +72853,22 @@
+ 	}
+ 	t.byBase = append([]uint16(nil), t.symList...)
+ 	for s := 0; s < n; s++ {
+-		seg := t.byBase[t.symOff[s]:t.symOff[s+1]]
+-		sort.Slice(seg, func(i, j int) bool { return t.dec[seg[i]].base < t.dec[seg[j]].base })
++		lo, hi := t.symOff[s], t.symOff[s+1]
++		seg := t.byBase[lo:hi]
++		if len(seg) < 2 {
++			continue
++		}
++		slices.SortFunc(seg, func(a, b uint16) int {
++			return int(t.dec[a].base) - int(t.dec[b].base)
++		})
++		for i := 1; i < len(seg); i++ {
++			if t.dec[seg[i-1]].base == t.dec[seg[i]].base {
++				// Keep the old tie behavior even for equal baselines.
++				copy(seg, t.symList[lo:hi])
++				sort.Slice(seg, func(i, j int) bool { return t.dec[seg[i]].base < t.dec[seg[j]].base })
++				break
++			}
++		}
+ 	}
+ }
+ 
+@@ -73264,7 +73278,16 @@
+ 		if src >= last || q-src > m.window || src < v.base {
+ 			return
+ 		}
+-		if repZSlce(v.buf[src-v.base:], cur) >= repZSminMatch && fn(src) {
++		prev := v.buf[src-v.base:]
++		var eligible bool
++		if repZSminMatch == 4 {
++			// walk needs only a four-byte predicate; the callback still
++			// computes full match length when the selected rank requires it.
++			eligible = binary.LittleEndian.Uint32(prev) == binary.LittleEndian.Uint32(cur)
++		} else {
++			eligible = repZSlce(prev, cur) >= repZSminMatch
++		}
++		if eligible && fn(src) {
+ 			return
+ 		}
+ 		last = src
+@@ -73292,9 +73315,13 @@
+ func (m *repZSmatchModel) encode(v *repZSblockView, trip []repZSseqRec) (out []byte, ok bool) {
+ 	pos := v.start
+ 	var rec []byte
++	var verify bytes.Reader
+ 	for _, t := range trip {
+ 		rec = m.encodeOne(rec[:0], v, pos, t)
+-		back, _, err := m.decodeOne(bytes.NewReader(rec), v, pos)
++		// The just-written record remains owned and unchanged until its
++		// verification returns. The checker itself can be reused per block.
++		verify.Reset(rec)
++		back, _, err := m.decodeOne(&verify, v, pos)
+ 		if err != nil || back != t {
+ 			return nil, false
+ 		}
+@@ -73518,18 +73545,19 @@
+ 
+ // Port source: zeros3-z3/zstdz3/parse.go
+ type repZSparser struct {
+-	br      *bufio.Reader
+-	plain   io.Writer
+-	units   io.Writer
+-	usizes  []uint32
+-	noModel bool
+-	ckEvery int
+-	cps     []repZSCheckpoint
+-	model   *repZSmatchModel // created on the first block that can use it
+-	window  int64
+-	lim     repZSLimits
+-	skel    repZSSkeleton
+-	st      repZSStats
++	br              *bufio.Reader
++	plain           io.Writer
++	units           io.Writer
++	usizes          []uint32
++	noModel         bool
++	ckEvery         int
++	cps             []repZSCheckpoint
++	model           *repZSmatchModel // created on the first block that can use it
++	modelNeedsReset bool
++	window          int64
++	lim             repZSLimits
++	skel            repZSSkeleton
++	st              repZSStats
+ 
+ 	blocks    int
+ 	decoded   int64
+@@ -73637,7 +73665,12 @@
+ 	p.hist.window = fh.window
+ 	p.hist.buf = p.hist.buf[:0]
+ 	p.hist.total = 0
+-	p.model, p.window = nil, fh.window
++	if p.model != nil && p.model.window == fh.window {
++		p.modelNeedsReset = true
++	} else {
++		p.model, p.modelNeedsReset = nil, false
++	}
++	p.window = fh.window
+ 	framePlain, fidx := p.st.PlainBytes, len(p.skel.Frames)
+ 	var st repZScodingState
+ 	rep := [3]uint32{1, 4, 8}
+@@ -73754,6 +73787,13 @@
+ 		p.model = repZSnewMatchModel(p.window)
+ 	}
+ 	if p.model != nil {
++		if p.modelNeedsReset {
++			// Delay clearing until we have a transformed block to verify.
++			clear(p.model.head)
++			clear(p.model.prev)
++			p.model.ins, p.model.lo = 0, math.MaxInt64
++			p.modelNeedsReset = false
++		}
+ 		end := total + int64(len(p.hist.buf)-start)
+ 		v := &repZSblockView{buf: p.hist.buf, base: total - int64(start), start: total, end: end}
+ 		if u, ok := p.model.encode(v, trip); ok {

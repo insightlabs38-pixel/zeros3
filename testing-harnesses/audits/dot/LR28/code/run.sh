@@ -35,25 +35,34 @@ for f in lua lua-next nginx zstd-src-fragment synthetic-unique synthetic-repeat 
 done
 sha256sum fixtures/* > raw/corpus.sha256
 mapfile -t files < <(git -C "$repo" ls-tree --name-only "$pin" | grep -E '^zeros3.*\.go$')
-for v in stock reader prefix both frame-stock frame frame-lazy; do
+for v in stock reader prefix both frame-stock frame frame-lazy fse-stock fse-skip fse; do
  mkdir "variants/$v"
  git -C "$repo" archive "$pin" -- go.mod "${files[@]}" | tar -xf - -C "variants/$v"
  printf '%s  %s\n' 0baac9c6d1665ca1a690fb91d1b38388056b1d02fa3b53912c107e1f93a2b3e9 "variants/$v/zeros3.go" | sha256sum -c -
  cp "$unit/code/parse_test.go" "variants/$v/lr28_parse_test.go"
  [[ "$v" != frame* ]] || cp "$unit/code/frame_test.go" "variants/$v/lr28_frame_test.go"
- case "$v" in stock|frame-stock) ;; *) (cd "variants/$v" && git apply --check "$unit/patches/$v.patch" && git apply "$unit/patches/$v.patch");; esac
+ [[ "$v" != fse* ]] || cp "$unit/code/fse_test.go" "variants/$v/lr28_fse_test.go"
+ case "$v" in stock|frame-stock|fse-stock) ;; *) (cd "variants/$v" && git apply --check "$unit/patches/$v.patch" && git apply "$unit/patches/$v.patch");; esac
  (cd "variants/$v" && go test -c -o "../../tmp/$v.test" .)
- if [[ "$v" == frame* ]]; then base=frame-stock;proof=FrameReset; else base=stock;proof=ExactZstd; fi
- "./tmp/$v.test" -test.run "^TestLR28$proof$" -test.v -test.timeout=8m > "raw/proof-$v.log"
+ case "$v" in
+  frame*) base=frame-stock; proof='^TestLR28FrameReset$';;
+  fse*) base=fse-stock; proof='^(TestLR28ExactZstd|TestLR28FSE)$';;
+  *) base=stock;proof='^TestLR28ExactZstd$';;
+ esac
+ "./tmp/$v.test" -test.run "$proof" -test.v -test.timeout=8m > "raw/proof-$v.log"
  grep -oE 'LR28(WIRE|FRAME).*' "raw/proof-$v.log" | sort > "raw/match-$v.log"
  cmp "raw/match-$base.log" "raw/match-$v.log"
 done
-for v in reader prefix both frame frame-lazy; do
- if [[ "$v" == frame* ]];then base=frame-stock; family=Frame;else base=stock;family=Native;fi
+for v in reader prefix both frame frame-lazy fse-skip fse; do
+ case "$v" in
+  frame*) base=frame-stock; family='^BenchmarkLR28Frame$';time=150ms;fixture='';;
+  fse*) base=fse-stock; family='^BenchmarkLR28(FSE|Native)$';time=120ms;fixture=nginx;;
+  *) base=stock;family='^BenchmarkLR28Native$';time=100ms;fixture='';;
+ esac
  for i in 1 2 3 4 5;do
   if ((i%2)); then order=("$base" "$v");else order=("$v" "$base");fi
   for lane in "${order[@]}";do
-   "./tmp/$lane.test" -test.run '^$' -test.bench "^BenchmarkLR28$family$" -test.count=1 -test.benchtime=150ms -test.benchmem -test.cpu=3 > "raw/b-$v-$i-$lane.log"
+   LR28_FAMILY="$fixture" "./tmp/$lane.test" -test.run '^$' -test.bench "$family" -test.count=1 -test.benchtime="$time" -test.benchmem -test.cpu=3 > "raw/b-$v-$i-$lane.log"
   done
  done
 done
